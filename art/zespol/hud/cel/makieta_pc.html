@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../postac/postac.css"><link rel="stylesheet" href="cel.css">
+<style>
+.ghosthud .pf{transform:scale(.76);transform-origin:0 0}.pf-pvp{display:none}
+.mm{right:16px;top:52px;width:150px;height:150px}
+.menu{right:16px;top:10px;display:flex;gap:6px}
+.ab{left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:5px;padding:6px 8px}
+.expw{left:50%;transform:translateX(-50%);bottom:6px;width:640px}
+.trk{right:16px;top:222px;width:220px;padding:8px 10px;font-size:13px}
+.bbw{left:318px;top:18px}
+.addw{left:478px;top:166px}
+.tele{left:520px;top:400px;width:260px;height:120px;border-radius:50%;border:3px solid #FFB35CCC;background:radial-gradient(ellipse,#FFB35C33,#FFB35C11 60%,#0000 70%);box-shadow:0 0 30px #FFB35C55;transform:perspective(500px) rotateX(60deg)}
+</style></head><body>
+<div class="screen brama">
+  <div class="label-chip" data-rodzina-label></div>
+
+  <!-- przygaszona reszta HUD -->
+  <div class="ghosthud">
+    <div class="pf" style="left:14px;top:46px" data-hp="64" data-hpt="1 640/2 560" data-mp="50" data-mpt="370/740" data-en="82" data-ent="82/100"></div>
+    <div class="abs menu"><span class="ibtn"><img src="../ikony/svg/A/inventory.svg"></span><span class="ibtn"><img src="../ikony/svg/A/quests.svg"></span><span class="ibtn"><img src="../ikony/svg/A/map.svg"></span><span class="ibtn"><img src="../ikony/svg/A/menu.svg"></span></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs hud trk"><div class="hud-title">Cele</div><div class="hud-muted" style="margin-top:4px">Pokonaj Grimroka · 0/1</div></div>
+    <div class="abs hud ab"><span class="slot" data-h="miecz"><span class="key">1</span></span><span class="slot" data-h="wir"><span class="key">2</span></span><span class="slot" data-h="tarcza"><span class="key">3</span></span><span class="slot" data-h="wybuch"><span class="key">4</span></span><span class="slot" data-h="ogien"><span class="key">5</span></span><span class="slot sm" style="margin-left:8px;align-self:center" data-h="mikstura"><span class="key">Q</span></span></div>
+    <div class="abs bar exp thin expw"><i style="width:40%"></i></div>
+  </div>
+  <div class="abs tele"></div>
+
+  <!-- PASEK BOSSA -->
+  <div class="abs bbw">
+    <div class="hud bb">
+      <svg class="corner tl" viewBox="0 0 18 18"><path d="M1 17V5Q1 1 5 1h12" fill="none" stroke="#FF9F1C" stroke-width="2"/><circle cx="5" cy="5" r="2" fill="#FFD08A"/></svg>
+      <svg class="corner br" viewBox="0 0 18 18"><path d="M1 17V5Q1 1 5 1h12" fill="none" stroke="#FF9F1C" stroke-width="2"/><circle cx="5" cy="5" r="2" fill="#FFD08A"/></svg>
+      <div class="med" data-h="goblin"><div class="pips"><i class="done"></i><i class="on"></i><i></i></div></div>
+      <div class="row1"><span class="nm">Grimrok, Wódz Goblinów</span><span class="chip"><i class="hi" data-h="tarcza"></i>6</span></div>
+      <div class="bar hp"><i class="ghost" style="width:61%"></i><i style="width:58%"></i><div class="shieldfx"></div>
+        <span class="notch past" style="left:70%" data-p="II"></span><span class="notch" style="left:35%" data-p="III"></span>
+        <b><span>58%</span><span style="opacity:.85">Faza 2/3</span></b></div>
+      <div class="rage" style="--p:72%"><div><span class="ic" data-h="ogien"></span><span class="t">1:12</span><span class="l">do szału</span></div></div>
+      <div class="sub"><div class="cb hot"><i style="width:64%"></i><b><i class="hi" data-h="wir"></i><span class="n">Wir ostrzy</span><span class="s">1,1 s</span></b></div></div>
+    </div>
+  </div>
+
+  <!-- pomocnik (cel gracza) pod paskiem -->
+  <div class="abs addw">
+    <div class="hud add"><div class="med" data-h="zwiad"></div>
+      <div class="row1"><span style="color:var(--n-normal)">Goblin Zwiadowca</span><span class="hud-muted mu">Lv 19</span><span class="sb mu" style="margin-left:auto;color:#CFE6FF;display:flex;gap:3px;align-items:center"><i class="hi" data-h="tarcza"></i>osłania</span></div>
+      <div class="bar hp"><i style="width:35%"></i><b>35%</b></div>
+    </div>
+  </div>
+
+  
+  <span class="callout" data-n="1" style="left:150px;top:236px;max-width:250px">Romby = progi faz (70%, 35%); jasny = następny</span>
+  <span class="callout" data-n="2" style="left:990px;top:122px;max-width:180px">Zegar do szału (8 min), potem licznik furii</span>
+  <span class="callout" data-n="3" style="left:150px;top:290px;max-width:250px">Czar bossa w HUD: nazwa, czas, bursztyn = uciekaj</span>
+  <span class="callout" data-n="4" style="left:830px;top:176px;max-width:250px"><i class="hi" data-h="tarcza"></i>&nbsp;6 = ilu pomocników trzyma tarczę</span>
+</div>
+<script src="../_kit/kit.js"></script>
+<script src="../postac/postac.js"></script>
+<script src="cel.js"></script>
+</body></html>

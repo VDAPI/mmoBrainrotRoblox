@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="okno.css">
+<style>
+.sheet { height:880px; position:relative; }
+.ow.mini { --fw:10px; --hh:38px; --k:40px; }
+.ow.mini .plq { height:26px; font-size:14px; padding:0 26px; }
+.ow.mini .ow-x { width:26px; height:26px; font-size:17px; right:16px; } .ow.mini .ow-q { width:24px; height:24px; font-size:14px; left:16px; }
+.ow.mini .ow-head::before { left:44px; right:44px; }
+.ow.mini .ow-tabs { height:30px; } .ow.mini .ow-tab { height:26px; font-size:12px; padding:0 10px; } .ow.mini .ow-tab.on { height:30px; }
+.ow.mini .ow-board { padding:8px 16px 8px 10px; }
+.ow.mini .li { height:38px; font-size:12px; gap:8px; } .ow.mini .li .ic { width:28px; height:28px; } .ow.mini .li .ic .ry { width:21px; height:21px; } .ow.mini .li b { font-size:12px; } .ow.mini .li small { font-size:12px; } .ow.mini .li .rt { font-size:12px; }
+.ow.mini .ow-foot { height:44px; padding-top:8px; } .ow.mini .btn { height:28px; font-size:12px; padding:0 12px; }
+.ow.mini .ow-stab { height:34px; font-size:12px; } .ow.mini .ow-stab .ry, .ow.mini .ow-stab img { width:20px; height:20px; }
+.sizes { display:flex; gap:22px; align-items:flex-end; }
+.sz { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.sz .cap { font-size:14px; color:var(--muted); text-align:center; } .sz .cap b { color:var(--label); font-size:16px; display:block; }
+.row2 { display:grid; grid-template-columns:600px 1fr; gap:26px; }
+.mscreen { position:relative; width:614px; height:250px; border-radius:8px; overflow:hidden; background:#0b1020 url("../_kit/tlo_wjazd.jpg") center/cover; box-shadow:0 0 0 1px #FFFFFF22; }
+.mscreen::after { content:""; position:absolute; inset:0; background:#0006; }
+.mscreen .ow { position:absolute; }
+.mscreen .ow.mini { --fw:7px; --hh:30px; --k:30px; } .mscreen .plq { height:22px; font-size:12px; padding:0 20px; } .mscreen .ow-x { width:22px; height:22px; font-size:14px; right:12px; } .mscreen .ow-q { display:none; }
+.mscreen .ow-head::before { left:30px; right:30px; }
+.shelf { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+
+.pr { font-size:12px; text-align:center; color:var(--coin,#F2C94C); font-weight:800; margin-top:-2px; }
+.note { font-size:13px; color:var(--muted); margin-top:8px; }
+.tip.help { position:absolute; width:250px; z-index:30; }
+.motion { display:flex; gap:14px; align-items:center; margin-top:8px; }
+.fr { width:110px; height:58px; border-radius:6px; background:#0008; border:1px solid #FFFFFF18; display:flex; align-items:center; justify-content:center; position:relative; }
+.fr i { display:block; width:70px; height:40px; border-radius:4px; background:linear-gradient(180deg,var(--wood-hi),var(--wood-lo)); box-shadow:inset 0 0 0 5px var(--wood-mid), inset 0 0 0 6px #000, inset 0 12px 0 #0000; position:relative; }
+.fr i::after { content:""; position:absolute; left:6px; right:6px; top:12px; bottom:6px; background:var(--board); border-radius:2px; }
+.fr span { position:absolute; bottom:-18px; font-size:12px; color:var(--muted); white-space:nowrap; }
+</style></head><body>
+<div class="sheet">
+  <h1>Rama okna: rozmiary i układy</h1>
+  <p class="sub" data-rodzina-label></p>
+  <h2>Trzy rozmiary zamiast ~25 dowolnych</h2>
+  <div class="sizes">
+    <div class="sz">
+      <div class="ow mini" style="width:210px;height:196px">
+        <div class="ow-head"><div class="plqw"><div class="plq"><span>Teleport</span></div></div><div class="ow-x">×</div></div>
+        <div class="ow-body"><div class="ow-board"><div class="li"><div class="ic"><i data-i="tower"></i></div><b>Miasto</b><span class="rt coin">● 20</span></div><div class="li"><div class="ic"><i data-i="hill"></i></div><b>Przełęcz</b><span class="rt coin">● 45</span></div></div></div>
+        <div class="ow-foot"><span class="btn primary">Leć</span></div>
+      </div>
+      <div class="cap"><b>Małe · 520 × 460</b>wybór, pytanie, teleport</div>
+    </div>
+    <div class="sz">
+      <div class="ow mini" style="width:300px;height:240px">
+        <div class="ow-head"><div class="ow-q">?</div><div class="plqw"><div class="plq"><span>Ustawienia</span></div></div><div class="ow-x">×</div></div>
+        <div class="ow-tabs"><div class="ow-tab on">Grafika</div><div class="ow-tab">Dźwięk</div><div class="ow-tab">Klawisze</div></div>
+        <div class="ow-body"><div class="ow-board"><div class="li"><b>Cienie</b><span class="rt"><span class="toggle on"></span></span></div><div class="li"><b>Jakość</b><span class="rt">Średnia ▼</span></div><div class="li"><b>Mgła</b><span class="rt"><span class="toggle"></span></span></div><div class="ow-scroll"><i></i></div></div></div>
+      </div>
+      <div class="cap"><b>Średnie · 860 × 640</b>dziennik, mapa, ustawienia, ranking</div>
+    </div>
+    <div class="sz">
+      <div class="ow mini" style="width:380px;height:268px">
+        <div class="ow-head"><div class="ow-q">?</div><div class="plqw"><div class="plq"><span>Handlarz Ivo</span></div></div><div class="ow-x">×</div></div>
+        <div class="ow-tabs"><div class="ow-tab on">Kup</div><div class="ow-tab">Sprzedaj</div><div class="ow-tab">Odkup</div></div>
+        <div class="ow-body"><div class="ow-board"><div class="shelf"><div class="cellx"><i data-i="potion" data-c="r"></i></div><div class="cellx"><i data-i="meat"></i></div><div class="cellx"><i data-i="bow"></i></div><div class="cellx"><i data-i="axe"></i></div><div class="cellx"><i data-i="scroll"></i></div><div class="cellx"><i data-i="potion" data-c="b"></i></div><div class="cellx"><i data-i="candle"></i></div><div class="cellx"><i data-i="rope"></i></div><div class="cellx e"></div><div class="cellx e"></div></div></div></div>
+        <div class="ow-foot"><span class="btn">−  1  +</span><span class="btn primary">Kup · ● 30</span></div>
+      </div>
+      <div class="cap"><b>Duże · 1080 × 700</b>każde okno NPC, postać z plecakiem</div>
+    </div>
+    <div class="sz" style="align-self:stretch;flex:1">
+      <div class="cell" style="font-size:13px;line-height:1.4;height:100%">
+        <h3>Zasady ramy</h3>
+        Tytuł na środku. × zawsze w prawym rogu, (?) albo „◀ usługa” w lewym.<br>
+        Zakładki: u góry do 5, więcej → z boku.<br>
+        Główny przycisk: jeden, bursztynowy, w stopce.<br>Treść się przewija, rama nigdy nie zmienia rozmiaru.<br>Rozmiar w px wirtualnych, tu skala ok. 0,37.
+      </div>
+    </div>
+  </div>
+
+  <h2>Zakładki boczne z pomocą (?) · para usługa + plecak na PC</h2>
+  <div class="row2">
+    <div style="position:relative">
+      <div class="ow mini" style="width:600px;height:330px">
+        <div class="ow-head"><div class="ow-q" style="box-shadow:0 0 0 2px var(--accent2),0 0 0 3px #000,0 0 12px var(--accent2)">?</div><div class="plqw"><div class="plq"><i class="gem"></i><span>Osiągnięcia</span><i class="gem"></i></div></div><div class="ow-x">×</div></div>
+        <div class="ow-body">
+          <div class="ow-side" style="width:140px">
+            <div class="ow-stab on"><i data-i="swords"></i>Walka<span class="n">2</span></div>
+            <div class="ow-stab"><img src="../ikony/svg/A/map.svg">Odkrycia</div>
+            <div class="ow-stab"><img src="../ikony/svg/A/quests.svg">Zadania</div>
+            <div class="ow-stab"><i data-i="hammer"></i>Rzemiosło</div>
+            <div class="ow-stab"><img src="../ikony/svg/A/guild.svg">Gildia</div>
+          </div>
+          <div class="ow-board">
+            <div class="li sel"><div class="ic"><i data-i="wolf"></i></div><div style="flex:1"><b>Pogromca wilków</b><div class="prog"><i style="width:70%"></i></div></div><span class="rt">70/100</span></div>
+            <div class="li"><div class="ic"><i data-i="skull"></i></div><div style="flex:1"><b>Pierwszy boss</b><small>Ukończone</small></div><span class="rt good">✓</span></div>
+            <div class="li"><div class="ic"><i data-i="shield"></i></div><div style="flex:1"><b>Nietykalny</b><div class="prog"><i style="width:20%"></i></div></div><span class="rt">1/5</span></div>
+            <div class="li"><div class="ic"><i data-i="flame" data-c="a"></i></div><div style="flex:1"><b>Seria 10 walk</b><div class="prog"><i style="width:40%"></i></div></div><span class="rt">4/10</span></div>
+            <div class="ow-fade"></div><div class="ow-scroll"><i style="--h:50%"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip help" style="left:8px;top:244px;width:230px"><div class="name" style="font-size:14px">Pomoc: Osiągnięcia</div>Za każde dostajesz punkty i tytuły. Postęp liczy się sam.</div>
+    </div>
+    <div>
+      <div class="mscreen" style="height:262px">
+        <div class="ow mini" style="left:30px;top:48px;width:214px;height:204px">
+          <div class="ow-head"><div class="plqw"><div class="plq"><span>Plecak</span></div></div><div class="ow-x">×</div></div>
+          <div class="ow-body"><div class="ow-board" style="padding:8px"><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:4px"><div class="cellx r3"><i data-i="sword"></i></div><div class="cellx"><i data-i="shield"></i></div><div class="cellx"><i data-i="potion" data-c="r"></i></div><div class="cellx"><i data-i="log"></i></div><div class="cellx"><i data-i="ring"></i></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div></div></div></div>
+        </div>
+        <div class="ow mini" style="left:256px;top:10px;width:340px;height:242px">
+          <div class="ow-head"><div class="plqw"><div class="plq"><span>Handlarz Ivo</span></div></div><div class="ow-x">×</div></div>
+          <div class="ow-body"><div class="ow-board" style="padding:8px"><div class="shelf" style="gap:5px"><div class="cellx"><i data-i="potion" data-c="r"></i></div><div class="cellx"><i data-i="meat"></i></div><div class="cellx"><i data-i="bow"></i></div><div class="cellx"><i data-i="axe"></i></div><div class="cellx"><i data-i="scroll"></i></div><div class="cellx"><i data-i="potion" data-c="b"></i></div><div class="cellx"><i data-i="candle"></i></div><div class="cellx"><i data-i="rope"></i></div><div class="cellx e"></div><div class="cellx e"></div></div></div></div>
+          <div class="ow-foot" style="height:34px;padding-top:6px"><span class="btn primary" style="height:26px;font-size:12px">Kup</span></div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:6px">Para na PC: plecak po lewej, usługa po prawej, razem na środku, 12 px przerwy. Plecak niższy, wyrównany do dołu usługi. Otwieranie bez zmian: 93% → 100%, 16 px w górę, sprężyna; zamknięcie 0,12 s.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="okno.js"></script><script src="ryciny.js"></script><script src="../_kit/kit.js"></script>
+</body></html>

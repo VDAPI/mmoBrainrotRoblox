@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="smierc.css">
+<style>
+.left{position:absolute;left:44px;top:34px;width:330px;text-align:center}
+.lantern-ring{width:128px;height:128px}
+.lantern-ring .lan{width:52px;height:78px}
+.lantern-ring .glow{width:110px;height:110px}
+.lantern-ring .time{font-size:22px;bottom:-28px}
+.d-title{font-size:40px}
+.d-orn{width:240px}
+.d-killer{font-size:14px}
+.right{position:absolute;right:36px;top:24px;width:380px}
+.d-panel{padding:12px 14px}
+.d-foot{font-size:12px}
+.revive{padding:6px 10px;font-size:13px;margin-bottom:8px}
+.revive .halo{width:26px;height:26px;font-size:15px}
+.choice{height:64px}
+.choice .ic{width:22px;height:22px}
+.choice.sel::after{content:"✓";font-size:14px;right:8px;top:4px}
+.d-skip .btn{height:44px}
+</style></head><body>
+<div class="screen phone">
+  <div class="dead-world"></div><div class="dead-tint"></div><div class="frost"></div>
+  <div class="label-chip" data-rodzina-label style="left:auto;right:8px;top:auto;bottom:6px;font-size:12px"></div>
+  <div class="ghost"><div class="abs hud pad" style="left:12px;top:10px;width:190px;height:52px"></div><div class="abs" style="right:20px;bottom:20px;width:150px;height:150px;border-radius:50%;border:2px solid #fff3"></div></div>
+
+  <div class="left">
+    <div class="lantern-ring" data-p="0.62"><div class="glow" style="opacity:.6"></div><div class="lan" data-f="0.35"></div><div class="time">0:08</div></div>
+    <div class="d-title" style="margin-top:34px">Poległeś</div>
+    <div class="d-orn">◆</div>
+    <div class="d-killer">Pokonał cię <b>Wilk Szronu</b><span class="lv">Lv 38</span></div>
+  </div>
+
+  <div class="right abs hud iron d-panel">
+    <div class="revive"><span class="halo"><i class="ico" data-i="cross"></i></span><div>Mirela może cię wskrzesić<small>Kapłanka z grupy, 14 m</small></div></div>
+    <div class="d-q" style="margin-bottom:8px">Gdzie wstaniesz?</div>
+    <div class="d-choices">
+      <div class="choice sel"><i class="ico ic" data-i="castle"></i><span class="nm">Miasto</span><span class="pr">za darmo</span></div>
+      <div class="choice"><i class="ico ic" data-i="lantern"></i><span class="nm">Tutaj</span><span class="pr"><span class="coin">◉</span> 120</span></div>
+    </div>
+    <div class="d-skip" style="margin-top:8px"><span class="btn amber2">Wstań teraz za 5 <span class="gem"><i>◆</i></span></span></div>
+    <div class="d-foot" style="margin-top:7px"><span class="chip"><i class="ico" data-i="shield"></i>1 HP · 10 s <img class="info-i" src="../ikony/svg/A/st_info.svg"></span><span><span class="gem">◆</span> 42 · <span class="coin">◉</span> 3 410</span></div>
+  </div>
+  <div class="callout" data-n="1" style="left:14px;bottom:12px;max-width:330px">Telefon: dwie kolumny zamiast zmniejszonej wieży; kafle wyboru 64 px pod kciukiem</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="smierc.js"></script>
+</body></html>

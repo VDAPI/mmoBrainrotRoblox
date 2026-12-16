@@ -7793,6 +7793,38 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   0,95 / 0,75 / 0,79 (L40/60/82/100; wobec podgałęzi bez Trapera 1,17 / 1,11 / 0,86 / 0,93) — na 82–100 poniżej ~0,85,
   bo Traper to specjalista farmy; Tropem Rannego i Okrzyk Nagonki poza modelem solo. Wady ★: Jeden Strzał −2% (słaba),
   Pole Śmierci −25% poza pierścieniem, Plaga −10%. Farma po scaleniu walki z main (krótszy grind wszystkich).
+
+## HUD R02: przebudowa HUD i okien (2026-12-16, scalenie hud/r02)
+- 2026-12-16 HUD R02: przyjęte rekomendacje P1–P14 z `docs/zespol/hud/R01/PYTANIA.md` (rodzina A „Żelazo i bursztyn”:
+  HUD żelazny, okna drewniane, bursztynowa poświata gotowości; życie przy pasku akcji; główny przycisk bursztynowy; rozmowa
+  NPC w dolnym pasie; dymek w kolorze rzadkości; belka 6 + ☰ + ⚙; 2 mikstury + płaszcz V; własny czat; skok i strona
+  na telefonie; medal poziomu; wybór odrodzenia od razu; Minutniki pod Celami; czar bossa w HUD; limit 10 linii dymka).
+- 2026-12-16 HUD R02 (właściciel): HUD mniejszy niż makiety, w walce ≤ 30% ekranu PC (`tests/hudsummary.spec`), tryb
+  „Układ HUD” (`HudSlots`, `Logic/HudLayout`): gracz przesuwa, ukrywa i skaluje elementy, osobno PC i telefon.
+- 2026-12-16 HUD R02 uklad: na PC „konsola” nad paskiem akcji (portret, linia rzucania, cel), u góry tylko pasek bossa;
+  `Hud/init` rozcięty na `Portrait`, `ExpBar`, `EffectsRow`, `MenuBelt`.
+- 2026-12-16 HUD R02 pasek: odnowienie jako tarcza zegara z sekundami, GCD tylko cienka bursztynowa obwódka, jeden kanał
+  stanu (broń > zasięg > zasób); mikstury jako 2 okrągłe kule z poziomem płynu, płaszcz jako trzecia kula na V.
+- 2026-12-16 HUD R02 cel: ramka celu jednego kształtu w rozmiarze strefy (medalion w kolorze rangi, plakietka rangi), czar
+  celu w linii pod paskiem; nad głową bossa tylko cienka kreska (P13).
+- 2026-12-16 HUD R02 efekty: złe efekty pierwsze i większe, sekundy tylko w ostatnich 10 s, na telefonie złe + licznik
+  dobrych; źródło efektu w atrybucie `EffectFrom`; długie buffy jako jeden złoty medalion (`Hud/LongBuffs`).
+- 2026-12-16 HUD R02 telefon: łuki z `PhoneHud.ARCS` (wysoki 84/58 r 156 od warstwy 400, krótki 80/52 r 128), własny
+  skok w łuku, przytrzymanie 0,5 s otwiera dymek umiejętności; przyciski z ikonami HUD.
+- 2026-12-16 HUD R02 smierc / komunikaty / czat / modal / kolumna / minimapa: ekran śmierci w granacie bez krwi, jedna
+  owalna winieta; jeden medal poziomu i jeden baner wejścia; własny panel czatu na PC; rozmowa NPC w dolnym pasie;
+  panele kolumny jednej szerokości; minimapa jako żelazny medalion z belką 6 + ☰ + ⚙.
+- 2026-12-16 Scalenie HUD R02 z main (walka A–G): wygląd i układ z R02, zachowania z walki przeniesione na niego. Jeden
+  model slotu umiejętności (`Logic/SkillSlotState` R02; `UI/SkillSlotState` walka-G usunięty), łuk i miejsca telefonu z
+  R02 + miary walka-G (44 pt, `TOUCH_GAP`, `AIM`, `ARC_DEVICES` z 812×375, minimapa 0,4 pod 380, `M_LEFT` 284).
+- 2026-12-16 Scalenie HUD R02: klawisze grupy z walka-A (F1 = ja, F2–F5 członkowie w kolejności ramek, `PartyState.nth`);
+  `party_1..4` z R02 grupa usunięte. Skok R02 w łuku chowa się w walce (odpowiedź właściciela z walka-G).
+- 2026-12-16 Scalenie HUD R02: portret R02 z jednym paskiem zasobu klasy, znakiem ⚔/☾ i błyskiem mikstury (walka-E);
+  kule mikstur z błyskiem, „A”, żółtym licznikiem < 10, przygaszeniem przy pełnej puli i czerwonym pulsem (walka-E).
+- 2026-12-16 Scalenie HUD R02: ramka celu R02 pokazuje odległość poza zasięgiem własnego ataku klasy i „⚔ Ty / ⚔ imię”
+  w wierszu czaru (walka-A); celowanie w linii rzucania bursztynowe; czar przerywalny „⚡ nazwa” w linii czaru HUD.
+- 2026-12-16 Scalenie HUD R02: telefon pokazuje złe efekty + licznik dobrych (R02) zamiast 4 ikon walka-C
+  (`EFFECTS_PHONE`); ikony efektów biorą z walka-C ikonę na umiejętność, zdanie `effect.<kind>.short` i szczegóły.
 - Q-zasadzki (2026-12-16): typ zasadzki to rozszerzenie eskorty (`escort` z `ambush` / `wagon`, `Talk.ambushed`/`Talk.ambush`),
   nie nowy typ kroku: prowadzi Logic/Companion, walkę prowadzi `AmbushService` (jedna na punkt i serwer, wspólna dla graczy
   w pobliżu), liczby w `Data/AmbushRules` (fale 4 + 2/gracza, max 12; wrogowie poziom questa +1..+2; połowa fali bije wóz).

@@ -10,6 +10,10 @@
 -- Owner 2026-12-12 ("still tragic"): the painted frame of the shop (UiArt kosmetyki/<id>, the same picture as the
 -- wardrobe card) is drawn round the tile once loaded, FRAME_ART times the tile's side, the tile and its emblem inside
 -- its opening; the metalwork above stays only as the stand-in until the picture loads.
+-- HUD R02 postac (P1 medallion): `Ring` puts the HUD's forged iron ring round the tile (the atlas medallion
+-- hudframes/medallion, 128 px with a 70-px opening, so RING times the tile's side; a code drawing until its sheet has an
+-- id). A frame cosmetic replaces only that ring, in the same opening, so every shop frame fits without rescaling.
+-- `Warn` reddens the ring (the player's low health; mild on purpose, the screen's vignette is red too).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -35,11 +39,17 @@ export type Props = {
 	Background: Color3?,
 	Visible: UsedAs<boolean>?,
 	Content: any, -- what sits inside (the class emblem)
+	Ring: boolean?, -- HUD R02: the iron medallion ring round the tile (hidden while a frame cosmetic is worn)
+	Warn: UsedAs<boolean>?, -- HUD R02: the ring reddens (low health)
 }
 
 local BASE = CosmeticRules.FRAME_BASE -- the HUD portrait the thickness is given for
 local DIAGONALS = { 45, 135, 225, 315 } -- degrees on the band, counter-clockwise from the right
 local CREST = 90 -- the crest gem on top
+-- HUD R02: the medallion ring's side over its opening (the atlas piece is 128 px with a 70-px opening)
+local RING = 128 / 70
+local RING_RIVETS = { 32, 128, 150, 212, 326 } -- degrees, clockwise from the right (as the mock-up's rivets)
+local WARN_TINT = Theme.mix(Theme.Plain, Theme.Zone.Red, 0.32) -- the ring's tint on low health (an image multiply)
 
 type FrameDef = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
 
@@ -156,6 +166,116 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 		table.insert(settings, setting(i, angle, false))
 	end
 	table.insert(settings, setting(0, CREST, true))
+
+	-- HUD R02: the medallion ring (only with `Ring`, never with a frame cosmetic)
+	local ring: Instance? = nil
+	if props.Ring then
+		local ringShown = scope:Computed(function(use): boolean
+			return use(frame) == nil
+		end)
+		local warn = scope:Computed(function(use): boolean
+			return props.Warn ~= nil and use(props.Warn) == true
+		end)
+		local side = math.floor(size * RING + 0.5)
+		local id, region = UiArt.regionArt(UiArt.hudFrame("medallion"))
+		if id and region then
+			ring = scope:New("ImageLabel")({
+				Name = "Ring",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(side, side),
+				BackgroundTransparency = 1,
+				Image = id,
+				ImageRectOffset = Vector2.new(region.x, region.y),
+				ImageRectSize = Vector2.new(region.w, region.h),
+				ImageColor3 = scope:Computed(function(use): Color3
+					return if use(warn) then WARN_TINT else Theme.Plain
+				end),
+				ZIndex = 3,
+				Visible = ringShown,
+			})
+		else
+			-- the stand-in: hammered iron (a thick stroke lit from the top left), the bronze band, rivets on the iron
+			local iron = (side - size) / 2
+			local rivets: { Instance } = {}
+			for i, angle in RING_RIVETS do
+				local rad = math.rad(angle)
+				local r = size / 2 + iron * 0.72
+				table.insert(
+					rivets,
+					scope:New("Frame")({
+						Name = `Rivet{i}`,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, math.cos(rad) * r, 0.5, math.sin(rad) * r),
+						Size = UDim2.fromOffset(4, 4),
+						BackgroundColor3 = Theme.Brass.Light,
+						ZIndex = 4,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+							scope:New("UIStroke")({ Thickness = 1, Color = Theme.Shade, Transparency = 0.3 }),
+						},
+					})
+				)
+			end
+			ring = scope:New("Frame")({
+				Name = "Ring",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+				Visible = ringShown,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+					-- the iron
+					scope:New("UIStroke")({
+						Thickness = iron,
+						Color = Theme.Plain,
+						[Children] = scope:New("UIGradient")({
+							Rotation = 50,
+							Color = scope:Computed(function(use): ColorSequence
+								local hot = use(warn)
+								local light = if hot
+									then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.15)
+									else Theme.Iron.Hover
+								local dark = if hot
+									then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.75)
+									else Theme.Iron.Sunken
+								return ColorSequence.new({
+									ColorSequenceKeypoint.new(0, light:Lerp(Theme.Plain, 0.35)),
+									ColorSequenceKeypoint.new(0.35, light),
+									ColorSequenceKeypoint.new(1, dark),
+								})
+							end),
+						}),
+					}),
+					-- the bronze band in the iron and the dark seam inside it
+					scope:New("Frame")({
+						Name = "Band",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.new(1, 4, 1, 4),
+						BackgroundTransparency = 1,
+						ZIndex = 3,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+							scope:New("UIStroke")({
+								Thickness = math.max(2, math.floor(iron * 0.3)),
+								Color = Theme.Plain,
+								[Children] = scope:New("UIGradient")({
+									Rotation = 45,
+									Color = ColorSequence.new({
+										ColorSequenceKeypoint.new(0, Theme.Brass.Light),
+										ColorSequenceKeypoint.new(0.45, Theme.Brass.Bright),
+										ColorSequenceKeypoint.new(1, Theme.Brass.Dark),
+									}),
+								}),
+							}),
+						},
+					}),
+					rivets :: any,
+				},
+			})
+		end
+	end
 
 	return scope:New("Frame")({
 		Name = props.Name or "PortraitFrame",
@@ -275,6 +395,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 				Visible = painted,
 			}),
 			props.Content,
+			ring :: any,
 		} :: any,
 	})
 end

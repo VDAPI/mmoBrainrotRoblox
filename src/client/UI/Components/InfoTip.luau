@@ -9,6 +9,10 @@
 -- the "i", above it without room, beside it after that), inside the safe area 8 from its edges and clear of Roblox's
 -- top bar (Tooltip.SafeArea; it could reach under the bar); a text longer than MAX_LINES lines scrolls in it.
 --
+-- HUD R02 F0b-1 (art/zespol/hud/dymki, one family of popovers): the popover is the navy tooltip panel with a 2 px frame
+-- and forged corners (UI/Wood.corners) in brass, or in an item's rarity colour (`Rarity`, Data/Rarities id). A
+-- window's title band shows the same popover from a (?) (`Glyph = "?"`, `Ring`: a navy disc in a brass ring).
+--
 --   InfoTip.new(scope, { Text = Text.T(scope, "craft.info.long"), Title = ..., Surface = "paper", LayoutOrder = 2 })
 --
 -- Recipe "short line + (i)": docs/JAK-DODAC.md.
@@ -18,12 +22,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Device = require(script.Parent.Parent.Device)
+local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Popover = require(ReplicatedStorage.Shared.Logic.Popover)
 local Scale = require(script.Parent.Parent.Scale)
 local Theme = require(script.Parent.Parent.Theme)
 local TipText = require(ReplicatedStorage.Shared.Logic.TipText)
 local Tooltip = require(script.Parent.Tooltip)
+local Wood = require(script.Parent.Parent.Wood)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 
@@ -41,6 +47,10 @@ export type Props = {
 	Visible: UsedAs<boolean>?,
 	ZIndex: number?,
 	Name: string?,
+	-- HUD R02 (optional):
+	Glyph: string?, -- the letter on the disc (default "i"; a window's help "?")
+	Ring: boolean?, -- a navy disc in a brass ring with a light letter (a window's title band), not the brass disc
+	Rarity: UsedAs<number?>?, -- the popover's frame and corners in this rarity's colour (Data/Rarities id)
 }
 
 local DEFAULT_SIZE = 20
@@ -58,6 +68,7 @@ local InfoTip = {}
 local moduleScope = Fusion.scoped(Fusion)
 local shownText = moduleScope:Value(nil :: string?)
 local shownTitle = moduleScope:Value(nil :: string?)
+local shownRarity = moduleScope:Value(nil :: number?)
 local anchorAt = moduleScope:Value(Vector2.zero) -- virtual top left of the open "i" in the layer
 local anchorSize = moduleScope:Value(Vector2.zero)
 local owner: GuiObject? = nil
@@ -83,6 +94,7 @@ local function close()
 	end
 	shownText:set(nil)
 	shownTitle:set(nil)
+	shownRarity:set(nil)
 end
 
 -- Closes whatever popover is open (e.g. a window that hides its content).
@@ -95,7 +107,7 @@ function InfoTip.isOpen(object: GuiObject): boolean
 	return owner == object
 end
 
-local function open(object: GuiObject, text: string, title: string?, pin: boolean)
+local function open(object: GuiObject, text: string, title: string?, pin: boolean, rarity: number?)
 	if owner ~= object then
 		close()
 		owner = object
@@ -109,6 +121,7 @@ local function open(object: GuiObject, text: string, title: string?, pin: boolea
 	pinned = pin
 	place(object)
 	shownTitle:set(if title ~= "" then title else nil)
+	shownRarity:set(rarity)
 	shownText:set(text)
 end
 
@@ -120,6 +133,10 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 	local title = scope:Computed(function(use): string
 		return if props.Title then use(props.Title) else ""
 	end)
+	local rarityProp = props.Rarity
+	local function rarityNow(): number?
+		return if rarityProp ~= nil then Fusion.peek(rarityProp) else nil
+	end
 	local hovered = scope:Value(false)
 	local isOpen = scope:Value(false)
 	local size = props.Size or DEFAULT_SIZE
@@ -128,8 +145,10 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 	end)
 	-- iron: a gold circle with a dark letter (as the item tooltip's "i"); owner 2026-12-09: the window board is dark as
 	-- well, so the "i" is that brass disc with a dark letter on both surfaces
-	local base = Theme.Brass.Bright
-	local letter = Theme.Iron.Surface
+	-- HUD R02: `Ring` = a navy disc in a brass ring with a light letter (the (?) of a window's title band)
+	local ring = props.Ring == true
+	local base = if ring then Wood.Tokens.Plaque else Theme.Brass.Bright
+	local letter = if ring then Wood.Tokens.PlaqueText else Theme.Iron.Surface
 
 	local hit: GuiObject
 	hit = scope:New("TextButton")({
@@ -148,7 +167,7 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 		[OnEvent("MouseEnter")] = function()
 			hovered:set(true)
 			if UserInputService.MouseEnabled and not Fusion.peek(Device.Touch) and not (pinned and owner == hit) then
-				open(hit, Fusion.peek(text), Fusion.peek(title), false)
+				open(hit, Fusion.peek(text), Fusion.peek(title), false, rarityNow())
 			end
 		end,
 		[OnEvent("MouseLeave")] = function()
@@ -161,7 +180,7 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 			if owner == hit and pinned then
 				close()
 			else
-				open(hit, Fusion.peek(text), Fusion.peek(title), true)
+				open(hit, Fusion.peek(text), Fusion.peek(title), true, rarityNow())
 			end
 		end,
 	}) :: any
@@ -210,13 +229,23 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			(if ring
+				then scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = Theme.Stroke.Normal,
+					Color = Wood.Tokens.BrassMid,
+				})
+				else {}) :: any,
 			scope:New("TextLabel")({
 				Name = "Letter",
 				BackgroundTransparency = 1,
 				Size = UDim2.fromScale(1, 1),
-				Text = "i",
+				Text = props.Glyph or "i",
 				FontFace = Theme.Fonts.Display,
 				TextSize = scope:Computed(function(use): number
+					if ring then
+						return if use(Device.Touch) then Theme.TextSize.Large else Theme.TextSize.Body
+					end
 					return if use(Device.Touch) then Theme.TextSize.Body else Theme.TextSize.Small
 				end),
 				TextColor3 = letter,
@@ -280,28 +309,35 @@ function InfoTip.mount(scope: Scope, parent: Instance)
 			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(MAX_WIDTH, math.huge) }),
 		},
 	})
+	local boxPosition = scope:Computed(function(use): UDim2
+		local at: Vector2 = use(anchorAt)
+		local size: Vector2 = use(anchorSize)
+		local fit = use(boxSize)
+		local rect = Popover.place(
+			{ left = at.X, top = at.Y, right = at.X + size.X, bottom = at.Y + size.Y },
+			{ w = fit.X, h = fit.Y },
+			use(Tooltip.SafeArea)
+		)
+		return UDim2.fromOffset(rect.left, rect.top)
+	end)
+	local visible = scope:Computed(function(use): boolean
+		return use(shownText) ~= nil
+	end)
+	-- HUD R02: the frame in brass, or in the rarity's colour of the item it explains
+	local frameColor = scope:Computed(function(use): Color3
+		local rarity = use(shownRarity)
+		return if rarity then Theme.tint(Rarities.get(rarity).hex) else Wood.Tokens.BrassMid
+	end)
 	local box = scope:New("ScrollingFrame")({
 		Name = "InfoTip",
 		Parent = parent,
 		ZIndex = Z,
-		Visible = scope:Computed(function(use): boolean
-			return use(shownText) ~= nil
-		end),
+		Visible = visible,
 		Size = scope:Computed(function(use): UDim2
 			local size = use(boxSize)
 			return UDim2.fromOffset(size.X, size.Y)
 		end),
-		Position = scope:Computed(function(use): UDim2
-			local at: Vector2 = use(anchorAt)
-			local size: Vector2 = use(anchorSize)
-			local fit = use(boxSize)
-			local rect = Popover.place(
-				{ left = at.X, top = at.Y, right = at.X + size.X, bottom = at.Y + size.Y },
-				{ w = fit.X, h = fit.Y },
-				use(Tooltip.SafeArea)
-			)
-			return UDim2.fromOffset(rect.left, rect.top)
-		end),
+		Position = boxPosition,
 		CanvasSize = scope:Computed(function(use): UDim2
 			return UDim2.fromOffset(0, use(own).Y)
 		end),
@@ -309,13 +345,14 @@ function InfoTip.mount(scope: Scope, parent: Instance)
 		ScrollBarThickness = 4,
 		ScrollBarImageColor3 = Theme.Iron.TextMuted,
 		BorderSizePixel = 0,
-		BackgroundColor3 = Theme.Iron.Surface, -- S135: tooltips and popovers on iron
+		-- HUD R02: one family of popovers, the navy of the item tooltip (Theme.ItemTip)
+		BackgroundColor3 = Theme.ItemTip.Surface,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Color = Theme.Brass.Line,
-				Thickness = Theme.Stroke.Thin,
+				Color = frameColor,
+				Thickness = Theme.Stroke.Normal,
 			}),
 			scope:New("TextLabel")({
 				Name = "Text",
@@ -337,6 +374,21 @@ function InfoTip.mount(scope: Scope, parent: Instance)
 			}),
 		},
 	}) :: ScrollingFrame
+	-- the forged corners over the box (a sibling: the scrolling box would clip them)
+	scope:New("Frame")({
+		Name = "InfoTipCorners",
+		Parent = parent,
+		BackgroundTransparency = 1,
+		Interactable = false,
+		ZIndex = Z + 1,
+		Visible = visible,
+		Position = boxPosition,
+		Size = scope:Computed(function(use): UDim2
+			local size = use(boxSize)
+			return UDim2.fromOffset(size.X, size.Y)
+		end),
+		[Children] = Wood.corners(scope, { Color = frameColor, ZIndex = Z + 1 }),
+	})
 	-- every new text starts at its top
 	scope:Observer(shownText):onChange(function()
 		box.CanvasPosition = Vector2.zero

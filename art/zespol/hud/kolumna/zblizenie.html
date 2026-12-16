@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="kolumna.css">
+<style>
+.sheet{height:780px;position:relative;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+.st{position:relative;background:#0007;border:1px solid #FFFFFF16;border-radius:10px;padding:12px 12px 14px;height:620px}
+.st .z{zoom:1.04;position:relative;width:232px;margin:0 auto 0 24px}
+.st .col{position:relative;right:auto;top:auto;width:232px}
+.note{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.35;min-height:52px}
+.st .fly{position:relative;margin-top:8px;width:232px}
+.chipwrap{display:flex;justify-content:flex-end;margin-top:6px}
+.chipwrap .chip{position:relative}
+.fly .ph{gap:6px;padding:0 8px 0 11px}.fly .pt{font-size:13px}
+</style></head><body>
+<div class="sheet">
+  <h1>Kolumna paneli: stany</h1>
+  <div class="sub">Prawa kolumna PC pod minimapą, skala 1,04 dla czytelności. <span data-rodzina-label></span></div>
+  <div class="grid">
+    <div class="st"><div class="tag">1. Spokój</div><p class="note">Tylko Cele: 2 questy, śledzony na górze z →. Kolumna niska, świat widać.</p>
+      <div class="z"><div class="col" data-p="quests2"><div class="rail"></div></div></div></div>
+    <div class="st"><div class="tag">2. Pełna</div><p class="note">Boss, wydarzenie, Cele, Minutniki. Wszystkie jednej szerokości na jednej listwie.</p>
+      <div class="z"><div class="col" data-p="boss event questsFull timers"><div class="rail"></div></div></div></div>
+    <div class="st"><div class="tag">3. Zwinięte i „+N”</div><p class="note">Każdy panel to jedna linia: nazwa i jedna wartość. Za „+2” czekają medaliony, nie sama liczba.</p>
+      <div class="z"><div class="col" data-p="bossF eventF questsF timersF"><div class="rail"></div></div>
+        <div class="chipwrap"><div class="iron chip k-moon"><span class="mini k-moon"><svg><use href="#i-moon"/></svg></span><span class="mini k-tourn"><svg><use href="#i-cup"/></svg></span><b>+2</b></div></div>
+        <div class="iron flyout fly" data-p=""><div id="fl"></div></div>
+      </div></div>
+    <div class="st"><div class="tag">4. Najechany</div><p class="note">≡ (przesuń) i narożnik (rozmiar) widać tylko pod kursorem albo w trybie „Układ HUD”.</p>
+      <div class="z"><div class="col" data-p="quests2" id="hov"><div class="rail"></div></div></div></div>
+  </div>
+</div>
+<script src="../_kit/kit.js"></script><script src="kolumna.js"></script>
+<script>
+// lista „+N” (rozwinięta po kliknięciu chipa)
+document.getElementById('fl').outerHTML =
+ '<div class="ph k-moon"><span class="em">'+KOL.ic('moon')+'</span><span class="pt">Krwawy Księżyc</span><span class="pv hot">za 9:41</span></div>'+
+ '<div class="ph k-tourn"><span class="em">'+KOL.ic('cup')+'</span><span class="pt">Turniej</span><span class="pv hot">do 18:50</span></div>';
+var p=document.querySelector('#hov .pn'); p.classList.add('hover');
+p.insertAdjacentHTML('beforeend','<span class="grip">≡</span><span class="corner"></span>');
+</script></body></html>

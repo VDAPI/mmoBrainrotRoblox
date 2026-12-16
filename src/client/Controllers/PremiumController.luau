@@ -63,7 +63,7 @@ function PremiumController.Init(registry)
 	WindowManager.Register({
 		id = "premium",
 		titleKey = "window.shop.premium",
-		size = Vector2.new(900, 640),
+		size = WindowManager.Size("M"), -- HUD R02: was 900 x 640
 		build = function(s)
 			return PremiumShop.build(s, {
 				ShowModal = WindowManager.ShowModal,
@@ -83,7 +83,7 @@ function PremiumController.Init(registry)
 	WindowManager.Register({
 		id = "wardrobe",
 		titleKey = "window.wardrobe.title",
-		size = Vector2.new(980, 640),
+		size = WindowManager.Size("L"), -- HUD R02: was 980 x 640
 		build = function(s)
 			return Wardrobe(s, {
 				OpenShop = function(tab: string?)
@@ -112,7 +112,7 @@ function PremiumController.Init(registry)
 	WindowManager.Register({
 		id = "vip",
 		titleKey = "window.vip.title",
-		size = Vector2.new(760, 620),
+		size = WindowManager.Size("M"), -- HUD R02: was 760 x 620
 		build = function(s)
 			return VipWindow.build(s, {
 				OpenWardrobe = function()

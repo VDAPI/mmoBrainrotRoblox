@@ -1,0 +1,17 @@
+{
+"id": "hud.telefon",
+"dzial": "Interfejs: HUD",
+"tytul": "Sterowanie na telefonie",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Prawy róg telefonu: Atak z kutego żelaza, równy łuk 5 umiejętności i drugi równy łuk (Skok, 2 mikstury, Strona na końcu). Cel pod przytrzymaniem Ataku, Koń, Przynęta i Menu w jednej szufladzie przy mapie. 7 grup na ekranie. Koszt i odnowienie w środku koła. Tablet: 10 umiejętności naraz.",
+"zmiana": "Własny Skok zamiast przycisku Robloxa, który leżał pod Atakiem. Umiejętności na telefonie pokazują odnowienie, brak many i gotowość (dziś nic). Koła 44 px z odstępem ≥ 8 px (dziś 37 px, napisy wychodzą poza przycisk). Po prawej 12 stałych przycisków zamiast 15, rzadkie akcje w szufladzie.",
+"gdzie": "Ekran gry na telefonie i tablecie (dotyk), prawy dolny róg",
+"obrazy": [
+"makieta_tel.png",
+"zblizenie.png",
+"makieta_pc.png",
+"wariant_b.png"
+]
+}

@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="rama.css"><link rel="stylesheet" href="modal.css">
+<style>
+.sheet{height:900px;overflow:hidden;position:relative}
+.grid{display:grid;grid-template-columns:412px 412px 1fr;gap:22px;margin-top:6px}
+.stage{position:relative;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2A3658,#0E1424 75%);border:1px solid #FFFFFF14;display:flex;justify-content:center;align-items:flex-start;padding-top:44px}
+.cap{position:absolute;left:12px;top:8px;font:800 12px var(--body-font);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+.mod .titlebar .plaque{font-size:17px}
+.sheet .mod{width:388px}
+.sheet .inv{width:396px}
+.more{display:block;margin-top:8px}
+.slotbig{width:64px;height:64px}.slotbig .ry{width:46px;height:46px}
+.pm{width:332px}.pm .pfp{width:60px;height:60px;position:relative}
+.am .ttl .ic{flex:none;width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:#0B0D14;box-shadow:0 0 0 1px #000,inset 0 0 0 1px var(--r-heroic)}.am .ttl .ic .ry{width:22px;height:22px}
+.hud.am{padding:16px 10px 8px 16px}
+.slot.lg .ry{width:44px;height:44px}
+.prompts{display:flex;flex-direction:column;gap:14px;padding:44px 14px 14px}
+.note{font-size:13px;color:var(--muted);margin-top:4px}
+.am{position:relative;width:250px;padding:8px}
+.am .pmrow{height:34px}
+.am .ttl{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid #FFFFFF18;margin-bottom:4px;font:700 15px var(--title-font);color:var(--r-heroic)}
+.am .ptr{position:absolute;left:-9px;top:44px;width:0;height:0;border:8px solid transparent;border-right-color:var(--hud-edge);border-left:none}
+.phoneline{width:420px;height:52px;display:flex;align-items:center;gap:10px;padding:0 10px}
+.inv .kind.k{left:40px;top:38px;right:auto;bottom:auto}
+.phoneline .tx{flex:1;font:700 14px var(--body-font)}
+</style></head><body><div class="sheet">
+<h1>Okna potwierdzeń, zaproszenia, menu</h1>
+<div class="sub">Zbliżenie stanów · drewno dla pytań, żelazo dla rzeczy z HUD · <span data-rodzina-label></span></div>
+<div class="grid">
+  <!-- zakup -->
+  <div class="stage" style="height:392px"><span class="cap">Zakup za ◆</span>
+    <div class="mod has-seal" style="position:relative">
+      <div class="ow">
+        <div class="ow-head"><div class="plqw"><div class="plq"><span>Potwierdź zakup</span></div></div><div class="ow-x">×</div></div>
+        <div class="ow-body"><div class="ow-board">
+          <div class="goods"><span class="slot slotbig r-legend"><i data-i="helmet" data-c="a"></i></span><div><div class="nm">Hełm Zmierzchu</div><div class="sub">Strój · na zawsze</div></div></div>
+          <div class="ledger"><span><span class="lab">Masz</span><span class="gem">◆ 1 240</span></span><span class="arrow">➜</span><span><span class="lab">Po zakupie</span><span class="after">◆ 740</span></span></div>
+          <span class="more">Więcej ▸</span>
+        </div></div>
+        <div class="ow-foot"><span class="btn">Anuluj</span><span class="btn gemb">Kup za ◆ 500</span></div>
+      </div>
+      <div class="seal gem">◆</div>
+    </div>
+  </div>
+  <!-- nieodwracalne -->
+  <div class="stage" style="height:392px"><span class="cap">Nieodwracalne</span>
+    <div class="mod has-seal danger" style="position:relative">
+      <div class="ow">
+        <div class="ow-head"><div class="plqw"><div class="plq"><span>Usunąć postać?</span></div></div><div class="ow-x">×</div></div>
+        <div class="ow-body"><div class="ow-board">
+          <div class="msg">Wojmir (Lv 38) i cały jego ekwipunek znikną <b style="color:#FF9C8E">na zawsze</b>.</div>
+          <div class="field" style="margin-top:12px">Wojm<span style="color:var(--accent2)">|</span></div><div class="note" style="text-align:left">Wpisz imię postaci, żeby usunąć.</div>
+        </div></div>
+        <div class="ow-foot"><span class="btn">Zostaw</span><span class="btn danger" disabled>Usuń na zawsze</span></div>
+      </div>
+      <div class="seal red"><img src="../ikony/svg/A/st_warn.svg"></div>
+    </div>
+  </div>
+  <!-- menu gracza -->
+  <div class="stage" style="height:770px;grid-row:span 2"><span class="cap">Menu gracza</span>
+    <div class="hud pm">
+      <div class="hdr"><div class="pfp medal thin" style="--mc:#3E7A5A"><img class="sy" src="sylw.svg"></div><div><div class="nm">Lena <span class="tag">[ŚWT]</span></div><div class="meta"><span class="pvp"></span>Lv 36 · Łowczyni</div></div></div>
+      <div class="quick"><span class="qa"><img src="../ikony/svg/A/chat.svg">Szepnij</span><span class="qa"><img src="../ikony/svg/A/party.svg">Grupa</span><span class="qa"><i data-i="coin"></i>Handel</span><span class="qa off"><img src="../ikony/svg/A/pvp.svg">Pojedynek</span></div>
+      <div style="padding-top:6px">
+        <div class="pmrow hot"><img src="../ikony/svg/A/friends.svg">Dodaj do znajomych</div>
+        <div class="pmrow"><img src="../ikony/svg/A/mail.svg">Wyślij list</div>
+        <div class="pmrow"><img src="../ikony/svg/A/character.svg">Pokaż profil</div>
+        <div class="pmrow"><i data-i="boot"></i>Idź za nią</div>
+        <div class="pmrow off"><img src="../ikony/svg/A/guild.svg">Do gildii<span class="why">ma gildię</span></div>
+      </div>
+      <div class="pmfoot"><span class="pmrow"><img src="../ikony/svg/A/st_locked.svg">Ignoruj</span><span class="pmrow red"><img src="../ikony/svg/A/st_warn.svg">Zgłoś</span></div>
+    </div>
+    <div style="position:absolute;left:18px;right:18px;top:490px;font-size:14px;line-height:1.5;color:var(--muted)">
+      <b style="color:var(--label)">Dziś:</b> 13 równych przycisków, rząd 38, bez ikon; „Przestań iść za graczem” (23) łamie limit 18.<br>
+      <b style="color:var(--label)">Nowe:</b> 4 szybkie akcje z ikonami, lista po 40, „Ignoruj” i „Zgłoś” osobno na dole. Niedostępne: szare z powodem w tym samym wierszu (Pojedynek: dymek „tu nie można”).
+      <div style="margin-top:14px"><b style="color:var(--label)">Telefon:</b> to samo jako arkusz od dołu, rzędy 52.</div>
+    </div>
+  </div>
+  <!-- zaproszenia -->
+  <div class="stage" style="height:356px;grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;align-items:start;padding:36px 16px 12px;gap:14px 20px">
+    <span class="cap">Zaproszenia (Prompt) i menu przedmiotu</span>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="hud inv"><div class="av medal thin" style="--mc:#3E7A5A"><img class="sy" src="sylw.svg"></div><span class="kind k"><img src="../ikony/svg/A/party.svg"></span><div class="tx"><b>Lena</b><span class="meta">Lv 36 · Łowczyni</span><div>zaprasza Cię do grupy</div></div><span class="yes">✓</span><span class="no">×</span><div class="fuse"><i style="width:80%"></i></div></div>
+      <div class="hud inv"><div class="av medal thin" style="--mc:#7A5A2E"><img class="sy" src="sylw.svg"></div><span class="kind k"><i data-i="coin"></i></span><div class="tx"><b>Bors</b><span class="meta">Lv 41 · Wojownik</span><div>chce z Tobą handlować</div></div><span class="yes">✓</span><span class="no">×</span><div class="fuse"><i style="width:46%"></i></div></div>
+      <div class="hud inv"><div class="av medal thin" style="--mc:#5A4A8A"><img class="sy" src="sylw.svg"></div><span class="kind k"><img src="../ikony/svg/A/guild.svg"></span><div class="tx"><b>Ira</b><span class="meta">Lv 44</span><div>zaprasza do „Świt Przełęczy”</div></div><span class="yes">✓</span><span class="no">×</span><div class="fuse"><i style="width:30%"></i></div></div>
+      <div class="hud inv"><div class="av medal thin" style="--mc:#7A2E2E"><img class="sy" src="sylw.svg"></div><span class="kind k"><img src="../ikony/svg/A/pvp.svg"></span><div class="tx"><b>Kruk</b><span class="meta">Lv 39 · Łotr</span><div>wyzywa Cię na pojedynek</div></div><span class="yes">✓</span><span class="no">×</span><div class="fuse late"><i style="width:12%"></i></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="note"><b style="color:var(--label)">Lont</b> bursztynowy, ostatnie 5 s czerwony. <b style="color:var(--label)">Telefon:</b> jedna linia HUD, dotyk otwiera arkusz.</div>
+      <div class="hud phoneline"><div class="medal thin" style="position:relative;flex:none;width:40px;height:40px;--mc:#3E7A5A"><img class="sy" src="sylw.svg"></div><div class="tx">Lena: do grupy <span style="color:var(--accent2)">›</span></div><span class="yes" style="width:44px;height:44px">✓</span><span class="no">×</span></div>
+      <div style="display:flex;align-items:flex-start;gap:16px;margin-top:0">
+        <span class="slot lg r-heroic" style="margin-top:22px;flex:none"><i data-i="sword" data-c="b"></i></span>
+        <div class="hud am"><span class="ptr"></span><div class="ttl"><span class="ic"><i data-i="sword" data-c="b"></i></span>Ostrze Szronu</div>
+          <div class="pmrow hot"><i data-i="glove"></i>Załóż</div><div class="pmrow"><img src="../ikony/svg/A/st_info.svg">Porównaj</div><div class="pmrow"><i data-i="coin" data-c="a"></i>Sprzedaj</div><div class="pmrow" style="color:#FF9C8E"><i data-i="flame" data-c="r"></i>Zniszcz (przytrzymaj)</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><script src="rama.js"></script><script src="medal.js"></script><script src="ryciny.js"></script><script src="../_kit/kit.js"></script></body></html>

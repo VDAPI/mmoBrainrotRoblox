@@ -20,6 +20,9 @@
 -- S23: `overlay` windows (the dev panel) neither close other windows nor get closed by them; on desktop they
 -- open at the right edge. Esc closes the normal windows first and overlays last. Overlay hotkeys win over
 -- the other windows' keys; `enabled` hides a window's hotkey from players who may not use it.
+-- HUD R02 (okno): three window sizes (WindowManager.Size("S" | "M" | "L"), Logic/WindowFrame.SIZES; content scrolls
+-- inside them) and a (?) in the title bar's left corner for the main windows (HELP: ui.help.<window>, 1-2 sentences);
+-- a window's own Parts.Help wins over it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -60,6 +63,17 @@ export type WindowDef = {
 	build: (scope: Scope, close: () -> ()) -> Fusion.Child | Window.Parts,
 	overlay: boolean?, -- S23: stays open next to other windows
 	enabled: (() -> boolean)?, -- S23: hotkey only while this returns true
+	-- HUD R02 modal: builds the window's own root instead of Components/Window (the NPC talk band, UI/NpcWindow.frame);
+	-- it places itself, the rules, Esc and HudCover treat it as any window
+	frame: ((scope: Scope, props: FrameProps) -> GuiObject)?,
+}
+
+export type FrameProps = {
+	Content: Fusion.Child,
+	Close: () -> (),
+	Closing: Fusion.Value<boolean>,
+	ZIndex: Fusion.UsedAs<number>,
+	OnFocus: () -> (),
 }
 
 type OpenWindow = {
@@ -145,6 +159,32 @@ local function bringToFront(id: string)
 	window.z:set(zCounter)
 	bump()
 end
+
+-- HUD R02: the size of a window class (Logic/WindowFrame.SIZES), for `size` in a Register call.
+function WindowManager.Size(class: WindowFrame.SizeClass): Vector2
+	local size = WindowFrame.size(class)
+	return Vector2.new(size.w, size.h)
+end
+
+-- HUD R02 (okno, audit P3): the (?) help of the main windows, by window id (InfoTip, at most 240 characters).
+local HELP: { [string]: string } = {
+	character = "ui.help.character",
+	inventory = "ui.help.inventory",
+	skills = "ui.help.skills",
+	quests = "ui.help.quests",
+	map = "ui.help.map",
+	shop = "ui.help.shop",
+	blacksmith = "ui.help.forge",
+	weaponsmith = "ui.help.forge",
+	armorer = "ui.help.forge",
+	jeweler = "ui.help.forge",
+	wardrobe = "ui.help.wardrobe",
+	achievements = "ui.help.achievements",
+	auction = "ui.help.auction",
+	deposit = "ui.help.deposit",
+	alchemy = "ui.help.alchemy",
+	mail = "ui.help.mail",
+}
 
 function WindowManager.Register(def: WindowDef)
 	assert(defs[def.id] == nil, `WindowManager: window '{def.id}' registered twice`)
@@ -438,23 +478,34 @@ openWindow = function(id: string, offset: Vector2?)
 		WindowManager.Close(id)
 	end
 	local parts = partsOf(def.build(scope, close))
-	local root = Window(scope, {
-		Name = `Window_{id}`,
-		Title = if def.title then scope:Computed(def.title) else Text.T(scope, def.titleKey),
-		Size = def.size,
-		Place = place,
-		Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)
-		ZIndex = z,
-		Closing = closing,
-		OnClose = close,
-		OnFocus = function()
-			bringToFront(id)
-		end,
-		Footer = parts.Footer,
-		Scroll = parts.Scroll,
-		HeaderAction = headerAction(scope, id, parts.HeaderAction),
-		[Fusion.Children] = parts.Content,
-	}) :: GuiObject
+	local root = if def.frame
+		then def.frame(scope, {
+			Content = parts.Content,
+			Close = close,
+			Closing = closing,
+			ZIndex = z,
+			OnFocus = function()
+				bringToFront(id)
+			end,
+		})
+		else Window(scope, {
+				Name = `Window_{id}`,
+				Title = if def.title then scope:Computed(def.title) else Text.T(scope, def.titleKey),
+				Size = def.size,
+				Place = place,
+				Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)
+				ZIndex = z,
+				Closing = closing,
+				OnClose = close,
+				OnFocus = function()
+					bringToFront(id)
+				end,
+				Footer = parts.Footer,
+				Scroll = parts.Scroll,
+				HeaderAction = headerAction(scope, id, parts.HeaderAction),
+				Help = parts.Help or (if HELP[id] then Text.T(scope, HELP[id]) else nil),
+				[Fusion.Children] = parts.Content,
+			}) :: GuiObject
 	entry.root = root
 	root.Parent = UIController.GetLayer("Windows")
 	bringToFront(id)

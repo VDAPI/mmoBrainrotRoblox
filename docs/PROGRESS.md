@@ -58,6 +58,14 @@
 
 ## Niedokończone (kod)
 
+- **HUD R02 (przebudowa HUD i okien, 2026-12-16):** całość nieobejrzana w Studio / emulatorze telefonu (konsola PC,
+  „Układ HUD”, łuki i skok telefonu ze strażnikiem skoku Robloxa, dymek po przytrzymaniu, tarcze zegara na okrągłych
+  przyciskach, kule mikstur, ekran śmierci, czat, ramki rysowane kodem). Atlasy czekają na wgranie przez właściciela
+  (`art/ui/ui_hudicons_01/02.png`, `ui_hudframes_01.png`, `ui_hudfx_01.png`, `single/loading__brama.jpg`), potem id w
+  `Data/UiArtSheets` (wiersze `""`); id bramy do `src/first/Gate/Data.luau` `BACKDROP` (ReplicatedFirst nie czyta
+  Shared). Tablet bez zmian (łuki tabletu i skok gry na tablecie czekają). Serwer publikuje i `EffectFrom` (R02), i
+  `EffectBy` (walka-C, już nieczytany przez klienta) — do usunięcia jednego.
+
 - **Drzewka 2.0 Mag (2026-12-15, gałąź `zespol/drzewka/mag-int`, nie na `main`):** Mag na `MageTree`, ale model balansu
   (`tests/Balance`, `SkillModel`, fixture 1–20) zna tylko stare ścieżki Maga: baza klasy kupuje rzędy 1–2 każdego
   kierunku, nowe haki niewycenione, pasma T-SK4 / S147 / regiony poza zakresem (ok. 95 testów balansu). Czeka na sesję

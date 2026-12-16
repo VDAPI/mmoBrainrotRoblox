@@ -15,6 +15,9 @@
 -- Owner 2026-12-09 (the wooden board, UI/Wood; his reference's "Główne 1 ˄" bars): the header is a stone bar with
 -- white text, lighter under the pointer. The arrow is Builder Sans' ▲ turned (180° open, 90° folded), as in
 -- Hud/PanelHeader: the small triangles it had are in none of Roblox's fonts, which drew its logo (owner 2026-12-09).
+-- HUD R02 F0b-1 (art/zespol/hud/okno, the engraved section heading): no stone bar any more. The header is a brass
+-- diamond (filled while open, hollow while folded), the title in the display face in the label colour, and a brass
+-- line fading out to the right; under the pointer the row lights up a little. The whole row still folds and opens.
 --
 --   Section.new(scope, { Id = "charStats", Title = Text.T(scope, "character.section.stats"), Children = { ... } })
 --   Section.new(scope, { Id = ..., Title = ..., Summary = points, Accent = true, Build = function(s) ... end })
@@ -60,6 +63,11 @@ export type Props = {
 
 local HEADER_PC = Theme.Size.SectionHeader
 local ARROW_WIDTH = 18
+-- HUD R02: the brass diamond's side (turned 45°), the engraved title (the display face; the mock-up's 13 px at ~85%
+-- of 1080p = 17)
+local DIAMOND = 9
+local TITLE_FONT = Theme.Fonts.Display
+local TITLE_SIZE = Theme.TextSize.Small
 local ROW_GAP = 6
 local SUMMARY_PC = 26
 local SEND_DELAY = 0.4 -- s: the clicks of a moment go to the server as one SetSetting (rate limit 2/s)
@@ -145,6 +153,8 @@ function Section.new(scope: Scope, props: Props): Instance
 	local open = Section.Open(id)
 	local roles = Theme.surface(props.Surface)
 	local hovered = scope:Value(false)
+	-- the engraved title: the board's label colour
+	local titleColor = if props.Surface == "iron" then roles.Label else Wood.Tokens.Label
 	local summaryProp, accentProp, infoProp = props.Summary, props.Accent, props.Info
 	local summary = scope:Computed(function(use): string
 		local text = if summaryProp then use(summaryProp) else nil
@@ -194,8 +204,9 @@ function Section.new(scope: Scope, props: Props): Instance
 						Name = "Toggle",
 						Size = UDim2.fromScale(1, 1),
 						AutoButtonColor = false,
-						BackgroundColor3 = scope:Computed(function(use): Color3
-							return Wood.stoneFace(false, use(hovered))
+						BackgroundColor3 = Wood.Tokens.BrassHi,
+						BackgroundTransparency = scope:Computed(function(use): number
+							return if use(hovered) then 0.92 else 1
 						end),
 						Text = "",
 						[OnEvent("MouseEnter")] = function()
@@ -208,20 +219,11 @@ function Section.new(scope: Scope, props: Props): Instance
 							Sounds.play("click")
 							Section.toggle(id)
 						end,
-						[Children] = {
-							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							scope:New("UIStroke")({
-								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-								Thickness = Theme.Stroke.Thin,
-								Color = Theme.Stone.Edge,
-							}),
-							Wood.stoneLight(scope),
-							Wood.bevel(scope),
-						},
+						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					}),
 					scope:New("Frame")({
 						Name = "Row",
-						Size = UDim2.new(1, 0, 1, -Theme.Stroke.Thin),
+						Size = UDim2.fromScale(1, 1),
 						BackgroundTransparency = 1,
 						ZIndex = 2,
 						[Children] = {
@@ -232,21 +234,41 @@ function Section.new(scope: Scope, props: Props): Instance
 								Padding = UDim.new(0, ROW_GAP),
 							}),
 							scope:New("UIPadding")({
-								PaddingLeft = UDim.new(0, Theme.Padding.Small),
+								PaddingLeft = UDim.new(0, Theme.Padding.Tiny),
 								PaddingRight = UDim.new(0, Theme.Padding.Tiny),
 							}),
-							scope:New("TextLabel")({
+							-- the brass diamond: filled while open, hollow (a brass outline) while folded
+							scope:New("Frame")({
 								Name = "Arrow",
 								LayoutOrder = 1,
-								Size = UDim2.new(0, ARROW_WIDTH, 1, 0),
+								Size = UDim2.fromOffset(ARROW_WIDTH, ARROW_WIDTH),
 								BackgroundTransparency = 1,
-								Text = "▲",
-								Rotation = scope:Computed(function(use): number
-									return if use(open) then 180 else 90
-								end),
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Caption,
-								TextColor3 = Theme.Stone.TextMuted,
+								ZIndex = 2,
+								[Children] = scope:New("Frame")({
+									Name = "Diamond",
+									AnchorPoint = Vector2.new(0.5, 0.5),
+									Position = UDim2.fromScale(0.5, 0.5),
+									Size = UDim2.fromOffset(DIAMOND, DIAMOND),
+									Rotation = 45,
+									BackgroundColor3 = Theme.Plain,
+									BackgroundTransparency = scope:Computed(function(use): number
+										return if use(open) then 0 else 1
+									end),
+									BorderSizePixel = 0,
+									ZIndex = 2,
+									[Children] = {
+										Wood.brass(scope, -45),
+										scope:New("UIStroke")({
+											ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+											Thickness = scope:Computed(function(use): number
+												return if use(open) then Theme.Stroke.Thin else Theme.Stroke.Normal
+											end),
+											Color = scope:Computed(function(use): Color3
+												return if use(open) then Wood.Tokens.BrassEdge else Wood.Tokens.BrassMid
+											end),
+										}),
+									},
+								}),
 							}),
 							-- owner 2026-12-09 ("są ... w tytułach"): its width is measured (UI/TextMeasure); AutomaticSize
 							-- rounded it a pixel short under the UI scale and cut a title that fitted to "…"
@@ -254,25 +276,38 @@ function Section.new(scope: Scope, props: Props): Instance
 								Name = "Title",
 								LayoutOrder = 2,
 								Size = scope:Computed(function(use): UDim2
-									local width = TextMeasure.width(
-										use,
-										use(props.Title),
-										Theme.Fonts.BodyBold,
-										Theme.TextSize.Body
-									)
+									local width = TextMeasure.width(use, use(props.Title), TITLE_FONT, TITLE_SIZE)
 									return UDim2.new(0, width, 1, 0)
 								end),
 								BackgroundTransparency = 1,
 								Text = props.Title,
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Body,
-								TextColor3 = Theme.Stone.Text,
+								FontFace = TITLE_FONT,
+								TextSize = TITLE_SIZE,
+								TextColor3 = scope:Computed(function(use): Color3
+									return if use(hovered) then Wood.Tokens.Heading else titleColor
+								end),
+								TextStrokeColor3 = Wood.Tokens.Ink,
+								TextStrokeTransparency = 0.7,
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextWrapped = false,
 								TextTruncate = Enum.TextTruncate.AtEnd,
+								ZIndex = 2,
 								[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
 							}),
 							info,
+							-- the brass line to the right end, fading out
+							scope:New("Frame")({
+								Name = "Line",
+								LayoutOrder = 4,
+								Size = UDim2.fromOffset(0, Theme.Stroke.Thin),
+								BackgroundColor3 = Wood.Tokens.BrassMid,
+								BorderSizePixel = 0,
+								ZIndex = 2,
+								[Children] = {
+									scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+									scope:New("UIGradient")({ Transparency = NumberSequence.new(0.35, 1) }),
+								},
+							}),
 						},
 					}),
 				},

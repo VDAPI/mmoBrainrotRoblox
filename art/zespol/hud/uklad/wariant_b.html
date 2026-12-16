@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="uklad.css">
+<style>.callout{max-width:230px}</style></head><body>
+<!-- hud.uklad v1 (poprawka): WARIANT: elementy w swoich dzisiejszych miejscach (ja w lewym górnym rogu, cel u góry). Każdy element to prawdziwa makieta
+     z art/zespol/hud/<rzecz>/ w swojej ramce (cz_*.html), więc wygląd jest ich, a miejsce moje. -->
+<div class="screen">
+  <div class="label-chip" data-rodzina-label style="left:30px;top:590px"></div>
+  <iframe class="part" data-src="cz_mapa.html" data-q="v=a"></iframe>
+  <iframe class="part" data-src="cz_kolumna.html" data-q="v=b"></iframe>
+  <iframe class="part" data-src="cz_kom.html" data-q="v=b"></iframe>
+  <iframe class="part" data-src="cz_pasek.html" data-q="v=a"></iframe>
+  <iframe class="part" data-src="cz_postac.html" data-q="v=a&x=22&y=22"></iframe>
+  <iframe class="part" data-src="cz_cel.html" data-q="v=a&x=418&y=16"></iframe>
+  <!-- drużyna: lewa krawędź na wysokości oczu -->
+  <div class="party" style="left:30px;top:200px">
+    <div class="pm ir low"><i class="rv tr"></i><i class="rv br"></i><div class="em"><img src="../ikony/svg/A/sk_slash.svg"><span class="lvb">38</span></div>
+      <div class="top"><span class="nm">Rava</span><span class="pc">31%</span></div><div class="hp"><i style="width:31%"></i></div><div class="mp"><i style="width:54%"></i></div></div>
+    <div class="pm ir"><i class="rv tr"></i><i class="rv br"></i><div class="em"><img src="../ikony/svg/A/sk_heal.svg"><span class="lvb">37</span></div>
+      <div class="top"><span class="nm">Tomek</span><span class="pc">92%</span></div><div class="hp"><i style="width:92%"></i></div><div class="mp"><i style="width:70%"></i></div></div>
+    <div class="pm ir far"><i class="rv tr"></i><i class="rv br"></i><div class="em"><img src="../ikony/svg/A/sk_arrow.svg"><span class="lvb">39</span></div>
+      <div class="top"><span class="nm">Mira</span><span class="pc">96 m</span></div><div class="hp"><i style="width:100%"></i></div><div class="mp"><i style="width:82%"></i></div></div>
+    <div class="pm ir"><i class="rv tr"></i><i class="rv br"></i><div class="em"><img src="../ikony/svg/A/sk_shield.svg"><span class="lvb">40</span></div>
+      <svg class="crown" viewBox="0 0 20 14"><path d="M1 13 L2 3 L6.5 7.5 L10 1 L13.5 7.5 L18 3 L19 13 Z" fill="#F2C94C" stroke="#1A1006" stroke-width="1.2"/></svg>
+      <div class="top"><span class="nm">Borys</span><span class="pc">78%</span></div><div class="hp"><i style="width:78%"></i></div><div class="mp"><i style="width:40%"></i></div></div>
+  </div>
+  <div class="ir chat1" style="left:30px;top:536px;width:216px"><img src="../ikony/svg/A/chat.svg"><span><span class="ch">[Grupa] Mira:</span> już biegnę</span><span class="n">3</span></div>
+
+  <div class="callout" data-n="1" style="left:400px;top:190px;max-width:250px">Życie w rogu: od paska do życia 550 px drogi wzroku</div>
+  <div class="callout" data-n="2" style="left:270px;top:250px;max-width:180px">Lewy bok pełny od góry do czatu</div>
+  <div class="callout" data-n="3" style="left:700px;top:190px;max-width:230px">Cel u góry, komunikat pod nim</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="uklad.js"></script></body></html>

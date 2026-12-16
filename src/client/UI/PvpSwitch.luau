@@ -1,7 +1,7 @@
 --!strict
 -- The PvP switch request (S18, DESIGN §3.3), shared by the toggle button (Hud/PvpToggle, touch screens) and the
--- clickable dot on the portrait (UI plan phase 2: PC). Only in a yellow zone; a second click while it counts down
--- turns the switch back. The server answers on the state branches `pvp` and `character.pvpEnabled`.
+-- PvP shield on the portrait (UI plan phase 2: PC; HUD R02 postac: a 32-px shield instead of a dot). Only in a yellow
+-- zone; a second click while it counts down turns the switch back. The server answers on the state branches `pvp` and `character.pvpEnabled`.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

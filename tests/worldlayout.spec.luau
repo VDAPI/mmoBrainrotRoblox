@@ -121,6 +121,12 @@ local function windowSize(id: string): Size
 					if string.match(line, "^%s*size = NpcWindow%.SIZE,") then
 						w, h = tostring(WindowFrame.NPC.w), tostring(WindowFrame.NPC.h)
 					end
+					-- HUD R02: a size class (WindowManager.Size = Logic/WindowFrame.SIZES)
+					local class = string.match(line, '^%s*size = WindowManager%.Size%("(%u)"%),')
+					if class then
+						local size = WindowFrame.size(class)
+						w, h = tostring(size.w), tostring(size.h)
+					end
 					if w and h then
 						if current == id then
 							return { w = assert(tonumber(w)), h = assert(tonumber(h)) }
@@ -226,7 +232,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 	-- powroty/rankingi 2026-12-15: the rows counted under the podium as Data/Folds/World opens it on the device (PC and a
 	-- tablet; a phone has no podium); the pinned own row and the update time under the list, the week's card on the
 	-- right (the last week's winners folded in it).
-	T.it("rankings: the rows show 2 on a phone, 5 on PC, under the podium as it opens by default", function()
+	T.it("rankings: the rows show 2 on a phone, 3 on PC, under the podium as it opens by default", function()
 		local problems: { string } = {}
 		for _, screen in screens() do
 			local content = contentOf("rankings", screen)
@@ -244,7 +250,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 						table.insert(problems, `{screen.name}: no podium on {screen.device}`)
 					end
 					local rows = WorldLayout.rows(r.list, skip)
-					local want = wanted(screen.device, 2, 5)
+					-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 3 rows on PC under every block
+					local want = wanted(screen.device, 2, 3)
 					if rows < want then
 						table.insert(problems, `{screen.name} filter {filter} week {week}: {rows} rows < {want}`)
 					end
@@ -486,6 +493,68 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			T.expect(problems).toEqual({})
 		end
 	)
+
+	T.it("NPC talk band: low on the screen, the line fits, 4 answers and 4 matters show", function()
+		-- HUD R02 modal (P1): the band over the action bar (PC) or on the bottom edge (touch), never over the middle,
+		-- inside the layer with its medallion; the box holds the longest line, the answers start under it and show 4
+		-- (one column on PC, 2 x 2 on a phone), the "Sprawy" column shows 4 rows under its caption.
+		local problems: { string } = {}
+		local sample = WorldLayout.longestLine()
+		T.expect(TextCaps.chars(sample)).toBe(TextCaps.SURFACES.dialogPage.chars + 2)
+		for _, screen in screens() do
+			local layer = { w = screen.w, h = screen.h - screen.bar }
+			local band = WorldLayout.npcBand(layer, screen.device)
+			negatives(`{screen.name} band`, band.content, problems)
+			local r = band.rect
+			local middle = layer.h * (if screen.device == "phone" then 0.4 else 0.5)
+			if r.top < middle - 1e-6 then
+				table.insert(problems, `{screen.name}: the band's top {r.top} over the middle {middle}`)
+			end
+			if r.left + band.medalAt.x < 0 or r.right > layer.w or r.bottom > layer.h then
+				table.insert(problems, `{screen.name}: the band leaves the layer`)
+			end
+			if r.top + band.medalAt.y < 0 then
+				table.insert(problems, `{screen.name}: the medallion leaves the layer`)
+			end
+			if screen.device == "pc" and r.bottom > layer.h - WorldLayout.NPC_BAND_FLOOR + 1e-6 then
+				table.insert(problems, `{screen.name}: the band covers the action bar`)
+			end
+			local d = WorldLayout.npcDialog(band.content, screen.device)
+			negatives(`{screen.name} npc`, d, problems)
+			local width = d.line.right - d.line.left
+			local need = TextCaps.lines(sample, d.lineText, width) * d.lineText
+			if d.line.bottom - d.line.top < need then
+				table.insert(problems, `{screen.name}: the line box {d.line.bottom - d.line.top} < {need}`)
+			end
+			if d.lineText < WorldLayout.SMALL then
+				table.insert(problems, `{screen.name}: the line's text {d.lineText} < Small`)
+			end
+			if d.line.bottom > d.choicesTop or d.portrait.h > d.choicesTop then
+				table.insert(problems, `{screen.name}: the line runs into the answers`)
+			end
+			if d.line.right > d.side.left then
+				table.insert(problems, `{screen.name}: the line runs into the matters column`)
+			end
+			local answers = WorldLayout.rows(d.choices) * d.columns
+			if answers < 4 then
+				table.insert(problems, `{screen.name}: {answers} answers < 4`)
+			end
+			-- a reply (TextCaps reply characters) fits its cell in at most 2 lines on a phone, 1 on PC
+			local cell = (WorldLayout.npcMain(d) - (d.columns - 1) * d.choices.gap) / d.columns
+				- WorldLayout.NPC_KEY
+				- 20
+			local reply = string.rep("xxxxxx ", math.floor(TextCaps.SURFACES.reply.chars / 7))
+				.. string.rep("x", TextCaps.SURFACES.reply.chars % 7)
+			local replyLines = TextCaps.lines(reply, d.answerText, cell)
+			if replyLines > (if d.columns > 1 then 2 else 1) then
+				table.insert(problems, `{screen.name}: a reply takes {replyLines} lines in {cell}`)
+			end
+			if WorldLayout.rows(d.sideList) < 3 then
+				table.insert(problems, `{screen.name}: {WorldLayout.rows(d.sideList)} matters < 3`)
+			end
+		end
+		T.expect(problems).toEqual({})
+	end)
 
 	T.it("party and friends: 3 rows on a phone, 5 on PC (a full party)", function()
 		local problems: { string } = {}
@@ -802,7 +871,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				local picker = WorldLayout.areaPicker(body, screen.device, lines, open)
 				local folded = WorldLayout.rows(picker.list)
 				local withOpen = WorldLayout.rows(picker.list, picker.open)
-				if folded < wanted(screen.device, 3, 9) then
+				-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 8 names on PC (was 9)
+				if folded < wanted(screen.device, 3, 8) then
 					table.insert(problems, `{screen.name}: {folded} names under {lines} warning lines`)
 				end
 				if withOpen < wanted(screen.device, 1, 6) then
@@ -906,40 +976,48 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-11 ("Od znajomych…", "Moje i otrzy…" on the settings' cycling buttons): a cycling button with its
-	-- values' keys is as wide as the longest of them in pl and en (GameMenu's cycleWidth), each a button's 18
-	-- characters at most; the two loot rows keep 150 px, so their rarity names fit it.
-	T.it("settings: every cycling button shows its whole value", function()
+	-- Review 2026-11-11 ("Od znajomych…", "Moje i otrzy…" on the settings' cycling buttons): every value is shown whole.
+	-- HUD R02 kontrolki: the cycling buttons became Segmented (2-3 options) and Select (lists); each value stays within
+	-- a button's characters in pl and en, and tests/uifit.spec F8 measures the controls' widths.
+	T.it("settings: every segmented and listed value is shown whole", function()
 		local src = fs.readFile("src/client/UI/Screens/GameMenu.luau")
-		local min = constant("src/client/UI/Screens/GameMenu.luau", "local CYCLE_MIN = (%d+)")
-		local pad = constant("src/client/UI/Screens/GameMenu.luau", "local CYCLE_PAD = (%d+)")
 		local problems: { string } = {}
+		local keys: { string } = {}
 		local lists = 0
-		for keys in string.gmatch(src, "end, (%b{})%)") do
+		for list, prefix in string.gmatch(src, 'segmented%(scope, "%w+", "?%w+"?, {([^}]*)}, "([%w%.]+)"%)') do
 			lists += 1
-			for key in string.gmatch(keys, '"([%w%.]+)"') do
-				for lang, texts in { pl = pl, en = en } do
-					local text = assert(texts[key], key)
-					if utf8.len(text) > TextCaps.SURFACES.button.chars then
-						table.insert(problems, `{lang} {key}: "{text}" over a button's characters`)
-					end
-				end
+			for value in string.gmatch(list, '"(%w+)"') do
+				table.insert(keys, `{prefix}.{value}`)
 			end
 		end
-		-- quality, decor, camera, whispers, who may challenge to a duel, who may trade (2026-12-15; who may join moved
-		-- to the friends window's ⚙)
-		T.expect(lists).toBe(6)
-		T.expect(string.find(src, "Size = UDim2.fromOffset(cycleWidth(keys), 44),", 1, true) ~= nil).toBe(true)
-		-- the loot filters (no keys: CYCLE_MIN wide): "Wył.", "Wszystko" and the rarity names
-		local loot = { "menu.off", "menu.all" }
-		for _, id in { Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC } do
-			table.insert(loot, Rarities.get(id).nameKey)
+		-- quality, decor, camera; who may challenge to a duel and who may trade (2026-12-15; who may join moved to the
+		-- friends window's ⚙), whispers and the loot filters are Selects ("Friends and guild" is too long for a segment)
+		T.expect(lists).toBe(3)
+		T.expect(string.find(src, "Width = selectWidth(keys),", 1, true) ~= nil).toBe(true)
+		for _, key in
+			{
+				"menu.whispers.all",
+				"menu.whispers.friends",
+				"menu.off",
+				"menu.all",
+				"menu.duels.all",
+				"menu.duels.friends",
+				"menu.duels.none",
+				"menu.tradeFrom.all",
+				"menu.tradeFrom.friends",
+				"menu.tradeFrom.none",
+			}
+		do
+			table.insert(keys, key)
 		end
-		for _, key in loot do
+		for _, id in { Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC } do
+			table.insert(keys, Rarities.get(id).nameKey)
+		end
+		for _, key in keys do
 			for lang, texts in { pl = pl, en = en } do
-				local width = TextCaps.width(assert(texts[key], key), WorldLayout.BODY) + pad
-				if width > min then
-					table.insert(problems, `{lang} {key}: {width} px of {min}`)
+				local text = assert(texts[key], key)
+				if utf8.len(text) > TextCaps.SURFACES.button.chars then
+					table.insert(problems, `{lang} {key}: "{text}" over a button's characters`)
 				end
 			end
 		end

@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="sloty.css">
+<style>
+.sheet{height:640px;overflow:hidden;padding:22px 32px}
+.sheet h1{font-size:30px}.sheet .sub{font-size:16px;margin-bottom:12px}
+.lay{display:grid;grid-template-columns:420px 1fr;gap:18px}
+.cell h3{font-size:16px;margin-bottom:10px}
+.doll{position:relative;display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(4,72px);gap:12px 80px;justify-content:center;padding:8px 0}
+.doll .fig{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:160px;height:300px;opacity:.5}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.row2{display:flex;gap:18px;align-items:flex-end}
+.lbl{font-size:12px;color:var(--label);font-weight:700;text-align:center;margin-top:8px;width:76px}
+.up-row{display:flex;gap:8px;align-items:center}
+.up-row .k{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+.dd{position:relative;display:flex;gap:16px;align-items:center;height:96px}
+.cursor{position:absolute;font-size:20px;filter:drop-shadow(0 1px 1px #000)}
+</style></head><body><div class="sheet">
+<h1>Ekwipunek, sklep, przeciąganie, ulepszenie</h1>
+<p class="sub">Te same sloty wszędzie: postać, plecak, sklep, kowal, handel, poczta.</p>
+<div class="lay">
+ <div class="cell"><h3>Slot na postaci (72 px, puste = sylwetka)</h3>
+  <div class="doll">
+   <svg class="fig" viewBox="0 0 190 360"><g fill="#2E3754"><circle cx="95" cy="40" r="28"/><path d="M50 78h90l22 40-14 8-10-22 6 96H46l6-96-10 22-14-8z"/><path d="M52 200h38v150H52zM100 200h38v150h-38z"/></g></svg>
+   <i class="is eq" data-sil="necklace"></i><i class="is eq r3" data-ic="helmet" data-up="4"></i><i class="is eq" data-sil="talisman"></i>
+   <i class="is eq r4" data-ic="swords" data-up="8" data-f="live"></i><i class="is eq r2" data-ic="armor" data-up="2"></i><i class="is eq" data-sil="offhand" data-f="ok"></i>
+   <i class="is eq r5 live" data-ic="ring" data-f="bound"></i><i class="is eq" data-sil="gloves"></i><i class="is eq" data-sil="ring"></i>
+   <i class="is eq r1" data-ic="backpack"></i><i class="is eq" data-sil="boots"></i>
+  </div>
+  <div class="note">Zielony obwód = tu pasuje trzymany przedmiot (tarcza). Bez napisów: nazwa miejsca w dymku.</div></div>
+ <div style="display:flex;flex-direction:column;gap:16px">
+  <div class="cell"><h3>Kafelek w sklepie (cena pod ikoną)</h3>
+   <div class="row2">
+    <div><span class="tile"><i class="is r1" data-ic="sword"></i><span class="price"><i class="c"></i>120</span></span><div class="lbl">zwykły</div></div>
+    <div><span class="tile"><i class="is r2" data-ic="shield" data-f="better"></i><span class="price"><i class="c"></i>1 480</span></span><div class="lbl">lepszy ▲</div></div>
+    <div><span class="tile" style="position:relative"><span class="tag">−20%</span><i class="is r3" data-ic="bow"></i><span class="price"><s>5 000</s><i class="c"></i>4 000</span></span><div class="lbl">promocja</div></div>
+    <div><span class="tile"><i class="is r2" data-ic="potion_r" data-n="10"></i><span class="price poor"><i class="c"></i>2 400</span></span><div class="lbl">za drogo</div></div>
+    <div><span class="tile off"><i class="is r2" data-ic="wand" data-req="⊘" data-f="cls"></i><span class="price"><i class="c"></i>900</span></span><div class="lbl">nie ta klasa</div></div>
+    <div><span class="tile"><i class="is r3" data-ic="axe" data-req="Lv 42" data-f="high"></i><span class="price"><i class="c"></i>6 200</span></span><div class="lbl">za wysoki</div></div>
+    <div><span class="tile"><i class="is r1" data-ic="ore" data-n="7" data-f="mark"></i><span class="price"><i class="c"></i>35</span></span><div class="lbl">do sprzedaży</div></div>
+   </div></div>
+  <div class="cell"><h3>Przeciąganie (mysz) · na telefonie: stuknij, potem stuknij cel</h3>
+   <div class="dd">
+    <i class="is r4" data-ic="swords" data-f="src"></i>
+    <span style="color:var(--muted);font-size:22px">→</span>
+    <span style="position:relative;width:80px;height:80px"><i class="is r4" data-ic="swords" data-f="ghostdrag" style="position:absolute;left:4px;top:6px"></i><span class="hand" style="left:46px;top:46px"></span></span>
+    <span style="color:var(--muted);font-size:22px">→</span>
+    <i class="is r2" data-ic="axe" data-f="ok"></i><span class="mut" style="font-size:12px;width:80px">pasuje: zielony obwód</span>
+    <i class="is" data-sil="potion" data-f="bad"></i><span class="mut" style="font-size:12px;width:96px">nie pasuje: czerwony</span>
+   </div></div>
+  <div class="cell"><h3>Ulepszenie +0…+9 (+8 i +9 wymagają Rdzenia Legendy)</h3>
+   <div class="up-row">
+    <div><i class="is r3" data-s="56" data-ic="bow"></i><div class="k">+0</div></div>
+    <div><i class="is r3" data-s="56" data-ic="bow" data-up="1"></i><div class="k">+1</div></div>
+    <div><i class="is r3" data-s="56" data-ic="bow" data-up="3"></i><div class="k">+3</div></div>
+    <div><i class="is r3" data-s="56" data-ic="bow" data-up="4"></i><div class="k">+4</div></div>
+    <div><i class="is r3" data-s="56" data-ic="bow" data-up="6"></i><div class="k">+6</div></div>
+    <div><i class="is r3" data-s="56" data-ic="bow" data-up="7"></i><div class="k">+7</div></div>
+    <div><i class="is r4" data-s="56" data-ic="swords" data-up="8"></i><div class="k">+8</div></div>
+    <div><i class="is r4" data-s="56" data-ic="swords" data-up="9"></i><div class="k">+9</div></div>
+    <div style="font-size:12.5px;color:var(--muted);margin-left:10px;max-width:250px">Kolor liczby rośnie z poziomem: kremowy, złoty, płonąca plakietka. Zrozumiałe bez czytania.</div>
+   </div></div>
+ </div>
+</div>
+</div><script src="../_kit/kit.js"></script><script src="sloty.js"></script></body></html>

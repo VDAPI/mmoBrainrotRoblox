@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../postac/postac.css"><link rel="stylesheet" href="tel.css">
+<style>body{background:#000;margin:0}.fxs{position:absolute;display:flex;gap:6px}</style></head><body>
+<div class="screen phone">
+  <div class="reach" style="left:520px;top:120px;width:500px;height:500px;background:radial-gradient(circle,#FFB35C1C 0,#FFB35C0C 45%,#0000 70%)"></div>
+  <div class="notch"></div><div class="safe" style="left:47px"></div><div class="safe" style="left:797px"></div>
+  <!-- lewa strona: medalion postaci (hud.postac), Auto i Sprint pod nim, zadanie -->
+  <div class="pf" style="left:50px;top:6px" data-phone data-hp="64" data-ghost="70" data-hpt="1 640/2 560" data-mp="55" data-mpt="407/740" data-en="80" data-ent="80/100"></div>
+  <div class="fxs" style="left:176px;top:106px"><span class="fx" data-sym="star" data-col="#FFE08A"></span><span class="fx" data-sym="flame" data-col="#FFA060"></span><span class="fx debuff" data-sym="snow" data-col="#9FD4FF"></span></div>
+  <div class="iron" style="left:54px;top:160px;width:196px;height:34px;padding:0 10px;display:flex;align-items:center;gap:8px"><span class="t">Wilcze stado</span><span class="m">7/12</span></div>
+  <div class="zone" style="left:77px;top:212px;width:195px;height:132px"><b>Gałka Robloxa</b></div>
+  <div class="stick" style="left:118px;top:234px;width:112px;height:112px"></div>
+  <!-- góra: cel, minimapa -->
+  <div class="iron" style="left:312px;top:8px;width:178px;height:46px;padding:5px 9px"><div style="display:flex;align-items:center;gap:6px"><span class="t" style="color:#FFB4A8">Wilk Szronu</span><span class="lv" style="font-size:12px">38</span></div><div class="bar hp" style="height:11px;margin-top:5px"><i style="width:46%"></i></div></div>
+  <div class="abs minimap" style="left:697px;top:8px;width:100px;height:100px"></div>
+  <div class="abs bar exp thin" style="left:47px;top:364px;width:750px;height:4px;opacity:.8"><i style="width:38%"></i></div>
+
+  <div class="callout" data-n="1" style="left:300px;top:66px;max-width:210px">Atak i łuk 5 umiejętności, równy krok 35°</div>
+  <div class="callout" data-n="2" style="left:300px;top:112px;max-width:210px">Łuk 2, krok 24°: Skok, Mikstury, Strona na końcu</div>
+  <div class="callout" data-n="3" style="left:300px;top:158px;max-width:210px">Cel: przytrzymaj Atak. Koń, Przynęta, Menu w szufladzie</div>
+  <div class="callout" data-n="4" style="left:300px;top:204px;max-width:210px">7 grup: postać, zadanie, cel, mapa, róg, gałka, EXP</div>
+</div>
+<script>
+window.TEL={A:[718,292],atk:76,sw:62,safe:[47,0,797,369],minGap:8,
+ rings:[
+  {R:106,size:44,a0:158,da:34.75,items:[
+    {ic:'sk_whirl',st:'ready',cost:20},{ic:'sk_slash',cd:4,p:62},{ic:'sk_lightning',st:'ready',cost:35},
+    {ic:'sk_shield',st:'no',cost:60,ct:'bad'},{ic:'sk_fire',st:'ready',cost:45}]},
+  {R:168,size:44,a0:165,da:24,items:[
+    {ic:'jump'},{ic:'it_potion_hp',keep:1,n:12},{ic:'it_potion_mp',keep:1,n:8},{page:'1',pips:[1,0,1,1,0]}]}],
+ free:[{ic:'drawer',x:660,y:32,size:44},
+       {ic:'auto',st:'on',x:77,y:122,size:44},{ic:'sprint',st:'on',x:139,y:122,size:44}],
+ walls:[[747,58,52,'mapa'],[160,290,56,'gałka']]};
+</script>
+<script src="../_kit/kit.js"></script><script src="../postac/postac.js"></script><script src="tel.js"></script>
+</body></html>

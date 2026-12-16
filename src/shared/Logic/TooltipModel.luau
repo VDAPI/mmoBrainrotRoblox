@@ -42,6 +42,12 @@
 -- with `more`): the compact lines and, in place, only what they lack (ranges, the DPS's make-up, what the trait and the
 -- effects do, the full view's own lines). No details panels any more; no hint where the more view adds nothing.
 --
+-- HUD R02 dymki (owner 2026-12-15, R01/PYTANIA P5, P14): `Model.verdict` ("better" / "worse" / "same") is the plaque
+-- on the tooltip's top edge: ItemScore.isUpgrade against the item of the slot, the same call as the "Better item" card
+-- (LootComfortController), so the two never disagree (TooltipModel.verdict). The change column is the rows' own
+-- (`delta` + `deltaTone`, przedmioty/opisy 2026-12-15) in the navy tooltip's colours (UiPalette.itemTip.delta); the HUD
+-- R02 draft of a separate { text "▲12", tone } field gave way to it in the HUD R02 merge.
+--
 -- Line fields: `text` (may hold rich text), `role` (what the line is, for tests and the admin dump), `tone`
 -- (colour role), `hex` (explicit colour, overrides tone), `size`, `font`; bonus rows have `kind = "bonus"`,
 -- `quality` 0..1, `tier` (Data/Bonuses) and `legendary` / `mythic` from it. S62: weapons and off-hands get a "Trait"
@@ -69,6 +75,7 @@ local ItemName = require("./ItemName")
 local BuffCategories = require("../Data/BuffCategories")
 local ItemRoll = require("./ItemRoll")
 local ItemCompare = require("./ItemCompare")
+local ItemScore = require("./ItemScore")
 local ItemEffects = require("./ItemEffects")
 local ItemTraits = require("../Data/ItemTraits")
 local ItemValue = require("./ItemValue")
@@ -161,6 +168,7 @@ export type Ctx = {
 	view: ("compact" | "more" | "full")?,
 	now: number?, -- owner 2026-11-01: server time (os.time seconds) for the rest of an everlasting stone
 	derived: Derived?, -- owner 2026-12-15: the character's numbers for "After equipping" (the more view)
+	score: ItemScore.Context?, -- HUD R02 dymki: the verdict's score context (ItemScore.contextFor; default: class, level, pathId)
 }
 
 -- What StatCalc needs to recompute the character (the client's State "derived": the summed modifiers and the weapon,
@@ -172,7 +180,10 @@ export type Derived = {
 	weapon: StatCalc.Weapon?,
 }
 
-export type Model = { lines: { Line } }
+-- HUD R02 dymki: the plaque on the tooltip's top edge (TooltipModel.verdict).
+export type Verdict = "better" | "worse" | "same"
+
+export type Model = { lines: { Line }, verdict: Verdict? }
 
 local TooltipModel = {}
 
@@ -319,11 +330,12 @@ end
 
 -- Comparison (owner 2026-10-31) ------------------------------------------------------------------------------
 
--- Colours of the change next to a value: parchment roles, ItemTooltip draws each in the iron role of the same name.
+-- Colours of the change next to a value (HUD R02 dymki: the navy tooltip's comparison roles, UiPalette.itemTip.delta,
+-- drawn by ItemTooltip as they are).
 TooltipModel.DELTA_HEX = table.freeze({
-	good = UiPalette.paper.success,
-	bad = UiPalette.paper.danger,
-	same = UiPalette.paper.textMuted,
+	good = UiPalette.itemTip.delta.better,
+	bad = UiPalette.itemTip.delta.worse,
+	same = UiPalette.itemTip.delta.same,
 })
 
 -- 2026-10-31 (Studio check): an item of another class than the viewer's (ctx.class) is compared with nothing: no
@@ -2026,6 +2038,44 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 	return b.lines
 end
 
+-- HUD R02 dymki (R01 audit P2): the verdict on the tooltip's top edge, from the same call as the "Better item" card
+-- (LootComfortController: ItemScore.isUpgrade against ItemScore.replaced, i.e. the item of the slot; a two-hander
+-- against the weapon, not the off-hand it also takes off). "better" = that card would show it; "worse" = the worn item
+-- scores more than UPGRADE_MARGIN over it; "same" in between. nil: no comparison (ctx.compare empty, another class,
+-- not equipment, the item itself) or a level the character does not have yet (the card skips those too).
+local function verdictOf(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Verdict?
+	local c: Ctx = ctx or {}
+	local d = def or Items.get(item.id)
+	if not d or d.category ~= "equipment" or not d.slot or not c.class then
+		return nil
+	end
+	if not wornOf(item, d, c) then
+		return nil
+	end
+	local level = c.level or math.huge
+	if ItemRoll.requiredLevel(item) > level then
+		return nil
+	end
+	local equipped: ItemInstance? = nil
+	local compare: { ItemInstance } = c.compare or {}
+	for _, other in compare do
+		local otherDef = Items.get(other.id)
+		if otherDef and otherDef.slot == d.slot then
+			equipped = other
+			break
+		end
+	end
+	local score: ItemScore.Context = c.score or { classId = c.class :: string, level = c.level, pathId = c.pathId }
+	if ItemScore.isUpgrade(item, equipped, score, level) then
+		return "better"
+	end
+	if equipped and ItemScore.score(equipped, score) > ItemScore.score(item, score) * ItemWeights.UPGRADE_MARGIN then
+		return "worse"
+	end
+	return "same"
+end
+TooltipModel.verdict = verdictOf
+
 -- Builds the tooltip lines of `item` (def defaults to Items.get(item.id)): the full view, or with ctx.view "compact"
 -- the short one and with "more" the short one with what it lacks (TooltipModel.compactOf; the client's two views since
 -- 2026-12-09). ctx.view "full" on touch ends with "Less ▼" (role lessHint) too (tests, the admin dump).
@@ -2033,9 +2083,11 @@ function TooltipModel.build(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Model
 	local c: Ctx = ctx or {}
 	local lang = c.lang or Locale.getLanguage()
 	local model = buildFull(item, def, c, lang)
+	local verdict: Verdict? = verdictOf(item, def, c)
 	if c.view == "compact" or c.view == "more" then
-		return { lines = TooltipModel.compactOf(model.lines, item, c, lang, c.view == "more") }
+		return { lines = TooltipModel.compactOf(model.lines, item, c, lang, c.view == "more"), verdict = verdict }
 	end
+	model.verdict = verdict
 	if c.view == "full" and c.input == "touch" and #model.lines > 3 then
 		table.insert(model.lines, {
 			kind = "text",

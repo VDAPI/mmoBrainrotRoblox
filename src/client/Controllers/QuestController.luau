@@ -285,7 +285,7 @@ function QuestController.Init(registry)
 	WindowManager.Register({
 		id = "quests",
 		titleKey = "window.quests.title",
-		size = Vector2.new(1000, 640), -- Q-dziennik: three columns (QuestRows.LAYOUT, tests/worldlayout)
+		size = WindowManager.Size("L"), -- HUD R02 (was M); Q-dziennik: three columns (QuestRows.LAYOUT, tests/worldlayout)
 		hotkey = Enum.KeyCode.L,
 		build = function(s)
 			journalTab:set(wantTab or "now")

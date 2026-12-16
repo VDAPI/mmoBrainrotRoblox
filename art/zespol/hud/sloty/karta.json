@@ -1,0 +1,18 @@
+{
+"id": "hud.sloty",
+"dzial": "Interfejs: okna",
+"tytul": "Sloty i ramki rzadkości",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Slot przedmiotu w każdym oknie: ramki pięciu rzadkości z różnym kształtem narożników (ćwieki, złote okucia, korona), światło od dołu, znaczniki w stałych rogach, slot postaci z sylwetką i kafelek sklepu z ceną.",
+"zmiana": "Zaznaczenie i przeciąganie nie kasują już ramki rzadkości (obwód na zewnątrz). Nowe znaczniki: nowy ✦ i lepszy od założonego ▲. Za wysoki poziom: szara ikona i „Lv 42”. Rzadkość czytelna też bez koloru. +N zmienia kolor do +9, związany = ogniwo zamiast klucza. Po krytyku: rycinowe ikony przedmiotów SVG zamiast emoji, plecak w ramie hud.okno z zakładkami i stopką (Sortuj, Sprzedaj śmieci), grubsza ramka Zwykłego i jasny rant Heroicznego, większe znaczniki ▲ i związany.",
+"gdzie": "Plecak, postać, sklepy, kowal, handel, poczta, łup",
+"obrazy": [
+"zblizenie.png",
+"makieta_pc.png",
+"stany.png",
+"makieta_tel.png",
+"wariant_b.png"
+]
+}

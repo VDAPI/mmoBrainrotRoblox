@@ -7,18 +7,22 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local MAX_WIDTH = 220
+local ICON = 18 -- R02 ikony: footprints before the text (nothing until hudicons/walk loads)
+local ICON_KEY = UiArt.hudIcon("walk")
 
 local WalkPill = {}
 
@@ -40,6 +44,10 @@ function WalkPill.new(
 	onStop: () -> ()
 ): Instance
 	local label = WalkPill.label(scope)
+	local pictured = ArtIcon.Shown(scope, ICON_KEY)
+	local room = scope:Computed(function(use): number
+		return if use(pictured) then ICON + 4 else 0
+	end)
 	local button = scope:New("TextButton")({
 		Name = "WalkPill",
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -49,7 +57,7 @@ function WalkPill.new(
 			local name = use(label)
 			local text = if name then Text.get(use, "nav.pill", { name = name }) else ""
 			local width = TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Small)
-			return UDim2.fromOffset(width + 2 * (Theme.Padding.Small + 4), Theme.Size.MinTouch - 8)
+			return UDim2.fromOffset(width + 2 * (Theme.Padding.Small + 4) + use(room), Theme.Size.MinTouch - 8)
 		end),
 		AutoButtonColor = true,
 		BackgroundColor3 = Theme.Iron.Surface,
@@ -69,13 +77,22 @@ function WalkPill.new(
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 			scope:New("UIPadding")({
-				PaddingLeft = UDim.new(0, Theme.Padding.Small + 4),
+				PaddingLeft = scope:Computed(function(use): UDim
+					return UDim.new(0, Theme.Padding.Small + 4 + use(room))
+				end),
 				PaddingRight = UDim.new(0, Theme.Padding.Small + 4),
 			}),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Brass.Line,
+			}),
+			ArtIcon.Image(scope, {
+				Key = ICON_KEY,
+				Name = "Icon",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(0, -4, 0.5, 0),
+				Size = UDim2.fromOffset(ICON, ICON),
 			}),
 			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(MAX_WIDTH, math.huge) }),
 		},

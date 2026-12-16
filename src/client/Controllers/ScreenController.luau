@@ -20,6 +20,7 @@ local Gate = require(ReplicatedFirst.Gate)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
 local BackpackPanel = require(script.Parent.Parent.UI.Screens.BackpackPanel)
 local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
+local HudEditor = require(script.Parent.Parent.UI.Screens.HudEditor)
 local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local HudIntro = require(script.Parent.Parent.UI.HudIntro)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
@@ -301,7 +302,7 @@ local MENU: { Hud.MenuEntry } = {
 		hotkey = "K",
 		tooltipKey = "hud.menu.skills",
 		badge = SkillsAttention.badge,
-		badgeText = SkillsAttention.badgeText, -- audit R01 P2: "+N" points waiting
+		count = SkillsAttention.count, -- audit R01 P2: the points waiting, as the badge's number
 		visible = revealed("skills"),
 	},
 	{ id = "map", icon = "◎", hotkey = "M", tooltipKey = "hud.menu.map", visible = revealedInWorld("map") },
@@ -384,7 +385,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "skills",
 		titleKey = "window.skills.title",
-		size = Vector2.new(920, 640),
+		size = WindowManager.Size("L"), -- HUD R02: was 920 x 640
 		hotkey = HOTKEYS.skills,
 		build = function(scope: Scope)
 			return SkillsWindow(scope, { ShowModal = WindowManager.ShowModal, Preview = VfxController.Preview })
@@ -412,7 +413,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "inventory",
 		titleKey = "window.inventory.title",
-		size = Vector2.new(560, 660),
+		size = Vector2.new(560, 660), -- HUD R02: Logic/WindowFrame.BACKPACK (audit 2026-12-15: a whole page of 42)
 		hotkey = HOTKEYS.inventory,
 		build = function(scope: Scope)
 			return BackpackPanel(scope, { Actions = backpackActions })
@@ -424,7 +425,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "settings",
 		titleKey = "window.settings.title",
-		size = Vector2.new(720, 700),
+		size = WindowManager.Size("M"), -- HUD R02: was 640 x 700 (audit R01 ustawienia: the tab column, asked 720)
 		build = function(s, close)
 			return GameMenu(
 				s,
@@ -577,6 +578,12 @@ local function show(screen: "select" | "hud")
 			end,
 		}).Parent =
 			layer
+		-- HUD R02 (dostosowanie): the "Układ HUD" overlay over the HUD (opened by HudEditor.open)
+		HudEditor.mount(scope, UIController.GetLayer("Modals"), {
+			CloseWindows = WindowManager.CloseAll,
+			SetEscape = WindowManager.SetEscapeOverride,
+			SetHotkeys = WindowManager.SetHotkeysEnabled,
+		})
 		local name = State.Get({ "character", "name" })
 		if name then
 			Toast.push(Text.now("toast.enterWorld", { name = name }), "success")

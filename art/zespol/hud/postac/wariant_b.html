@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="postac.css">
+<style>
+.ob{position:absolute;width:330px;height:140px}
+.ob .orb{position:absolute;left:0;top:0;width:136px;height:136px;z-index:3}
+.ob .orb svg.arc{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 3px 6px #000)}
+.ob .orb .pf-por{left:30px;top:30px;width:76px;height:76px}
+.ob .pl{position:absolute;left:96px;top:30px;width:234px;height:76px;z-index:2;
+ clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);background:linear-gradient(180deg,var(--hud-edge),var(--hud-edge2) 55%,var(--hud-edge))}
+.ob .pl::before{content:"";position:absolute;inset:2px;clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%);background:var(--hud-bg),#121828}
+.ob .pi{position:absolute;left:44px;right:26px;top:6px;bottom:6px;display:flex;flex-direction:column;gap:4px}
+.ob .nm{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--title-font);font-weight:700;font-size:14px;color:var(--heading);text-shadow:0 1px 2px #000}
+.ob .hpn{font-family:var(--body-font);font-weight:900;font-size:20px;color:#FF8E7E;text-shadow:0 1px 2px #000,0 0 8px #C8362E88;line-height:1}
+.ob .hpn small{font-size:12px;color:var(--hud-muted);font-weight:700}
+.ob .pb{height:12px}
+.ob .pf-lv{left:68px;bottom:2px}
+.ob .pf-auto{left:104px;top:96px}
+.ob .pf-pvp{left:6px;top:6px}
+.ob .pf-vip{top:-4px}
+.panel{left:22px;top:470px;padding:12px 14px 22px;display:flex;gap:6px}
+.panel .ob{position:relative;transform:scale(.78);transform-origin:0 0;width:258px;height:118px}
+.cap{position:absolute;left:150px;top:116px;z-index:6;font-size:14px;font-size:12px;font-weight:700;color:var(--label);white-space:nowrap}
+.low .arcbg{stroke:#5A1410}
+.low .orb svg.arc{filter:drop-shadow(0 0 10px #FF3A2A)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gHpArc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7E1C18"/><stop offset=".5" stop-color="#C8362E"/><stop offset="1" stop-color="#FF7A66"/></linearGradient>
+<pattern id="gSh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#8FB7E6"/><rect width="3" height="6" fill="#DDEEFF"/></pattern></defs></svg>
+<div class="pf" id="src" style="display:none" data-hp="1"></div>
+<div class="screen brama">
+  <div class="label-chip" data-rodzina-label style="left:auto;right:10px;top:auto;bottom:10px"></div>
+  <div class="ghosthud">
+    <div class="abs minimap" style="right:22px;top:60px"></div>
+    <div class="abs" style="left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:5px"><span class="slot">🔥</span><span class="slot">⚔️</span><span class="slot">🛡️</span><span class="slot">💨</span><span class="slot">✨</span><span class="slot">🧪</span></div>
+  </div>
+  <div class="ob" style="left:16px;top:14px" data-hp="64" data-ghost="76" data-shield="12" data-hpt="1 640/2 560" data-mp="58" data-mpt="430/740" data-en="82" data-ent="82/100" data-auto="on" data-pips="011" data-pvp="y" data-vip="1"></div>
+  <div class="abs hud panel">
+    <div class="ob" data-hp="100" data-hpt="2 560/2 560" data-mp="90" data-en="100" data-pvp="g"><span class="cap">pełne</span></div>
+    <div class="ob low" data-hp="17" data-ghost="26" data-hpt="430/2 560" data-mp="20" data-en="30" data-pvp="r"><span class="cap">niskie (łuk pulsuje)</span></div>
+    <div class="ob" data-hp="58" data-shield="30" data-hpt="1 480/2 560" data-mp="60" data-en="60" data-pvp="g"><span class="cap">tarcza na łuku</span></div>
+  </div>
+  <div class="callout" data-n="1" style="left:350px;top:40px">Życie to gruby łuk wokół portretu (jak kula w Diablo); opada od góry</div>
+  <div class="callout" data-n="2" style="left:350px;top:84px">Duża liczba życia w płycie, mana i energia cienko pod nią</div>
+  <div class="callout" data-n="3" style="left:350px;top:128px">Mniej miejsca w poziomie (330 px), mocniejsza sylwetka; trudniejsze w Roblox (łuk z 9 obrazków lub maski)</div>
+</div>
+<script src="../_kit/kit.js"></script>
+<script src="postac.js"></script>
+<script>
+// wariant B: łuk życia 270° wokół medalionu
+(function(){
+var R=58,C=2*Math.PI*R,SPAN=0.75*C;
+function arc(cls,frac,off,col,w,extra){return '<circle cx="68" cy="68" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+(SPAN*frac)+' '+C+'" stroke-dashoffset="'+(-SPAN*off)+'" transform="rotate(45 68 68)" class="'+cls+'" '+(extra||'')+'/>';}
+document.querySelectorAll('.ob').forEach(function(el){
+ var d=el.dataset,hp=+d.hp/100,g=+(d.ghost||0)/100,s=+(d.shield||0)/100,cap=el.querySelector('.cap');
+ var a='<svg class="arc" viewBox="0 0 136 136">';
+ a+='<circle cx="68" cy="68" r="66" fill="#06080E"/><circle cx="68" cy="68" r="64" fill="url(#gIron)" stroke="#000" stroke-width="1.5"/>';
+ a+=arc('arcbg',1,0,'#0A0D16',13);
+ if(g) a+=arc('',g,0,'#FFFFFF',11);
+ a+=arc('',hp,0,'url(#gHpArc)',11);
+ if(s) a+=arc('',Math.min(s,1-hp),hp,'url(#gSh)',11);
+ a+='<circle cx="68" cy="68" r="51.5" fill="none" stroke="url(#gBand)" stroke-width="3"/><circle cx="68" cy="68" r="64.5" fill="none" stroke="url(#gBand)" stroke-width="2.5"/>';
+ for(var k=0;k<=8;k++){var an=Math.PI*(45+k*33.75)/180;a+='<line x1="'+(68+Math.cos(an)*52)+'" y1="'+(68+Math.sin(an)*52)+'" x2="'+(68+Math.cos(an)*64)+'" y2="'+(68+Math.sin(an)*64)+'" stroke="#000" stroke-width="1.4" opacity=".75"/>';}
+ a+='</svg>';
+ var t=(d.hpt||'').split('/');
+ var mp='<div class="pb mp"><i class="f" style="width:'+d.mp+'%"></i>'+(d.mpt?'<span class="n">'+d.mpt.replace('/','<small>/ ')+'</small></span>':'')+'</div>';
+ var en='<div class="pb en"><i class="f" style="width:'+d.en+'%"></i>'+(d.ent?'<span class="n">'+d.ent.replace('/','<small>/ ')+'</small></span>':'')+'</div>';
+ var h='<div class="pl"><div class="pi"><div class="nm"><span>Wojmir</span><span class="hpn">'+t[0]+'<small> / '+t[1]+'</small></span></div>'+mp+en+'</div></div>';
+ h+='<div class="orb">'+a+'<div class="pf-por" style="position:absolute">'+document.querySelector('#src .pf-por').innerHTML+'</div>';
+ h+='<div class="pf-lv">Lv 37</div>';
+ var pc={g:'#3E9A4A',y:'#D9A232',r:'#C4473A'}[d.pvp||'g'];
+ h+='<div class="pf-pvp"><svg viewBox="0 0 30 32" width="30" height="32"><path d="M15 1 L28 6 V16 C28 24 22 29 15 31 C8 29 2 24 2 16 V6 Z" fill="'+pc+'" stroke="#000" stroke-width="1.6"/></svg><span class="ic">'+(d.pvp=='g'?'🕊':'⚔')+'</span></div>';
+ if(d.vip) h+='<div class="pf-vip">♛ VIP</div>';
+ if(d.auto) h+='<div class="pf-auto on"><span class="arc"></span>A<span class="pf-pips"><i></i><i class="on"></i><i class="on"></i></span></div>';
+ h+='</div>';
+ el.innerHTML=h+(cap?cap.outerHTML:'');
+});
+})();
+</script>
+</body></html>

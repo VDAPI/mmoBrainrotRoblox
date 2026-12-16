@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../okno/okno.css"><link rel="stylesheet" href="../sloty/sloty.css"><link rel="stylesheet" href="dymki.css">
+<style>
+.ghost{opacity:.32;filter:saturate(.5)}
+.bp{left:646px;top:56px;width:622px;height:578px}
+.bp .ow-board{padding:12px 18px 14px 18px}
+.bp .ow-tab{font-size:14px} .bp .ow-tab .n{font-size:12px;height:18px;min-width:20px;border-radius:9px}
+.g{display:grid;grid-template-columns:repeat(8,64px);gap:6px;position:relative}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;font-weight:700}
+.capb{display:flex;align-items:center;gap:8px;color:var(--label)} .capb .bar{width:90px;height:8px;border-radius:4px;background:#0008;box-shadow:inset 0 0 0 1px #000} .capb .bar i{display:block;height:100%;width:65%;border-radius:4px;background:linear-gradient(var(--accent2),var(--accent))}
+.cursor{position:absolute;z-index:60;width:26px;height:26px;filter:drop-shadow(0 2px 2px #000)}
+.tipz{z-index:40}
+
+.cmp{width:476px;display:flex;padding:0}
+.rib{flex:none;width:100px;position:relative;display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:10px;border-radius:6px 0 0 6px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 70%,#2A1606) 0%,color-mix(in srgb,var(--rc) 38%,#140E10) 45%,#120E18 100%);
+  box-shadow:inset -2px 0 0 var(--rc),inset 0 1px 0 var(--rc2),inset -3px 0 0 #000}
+.rib .is{--s:68px}
+.rib .rar{font:800 14px var(--body-font);letter-spacing:.2em;color:#FFF1D0;text-shadow:0 1px 0 #000,0 0 8px var(--rc);writing-mode:vertical-rl;transform:rotate(180deg);
+  padding:10px 4px;border-radius:4px;background:#0008;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 70%,transparent)}
+.rib .vs{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;color:#D9DFEA;font-size:12px;font-weight:700}
+.rib .vs .is{--s:42px;opacity:.9}
+.tb{flex:1;padding:10px 12px 10px;min-width:0}
+.tb .nm{font-size:19px}
+.th,.tr{display:grid;grid-template-columns:1fr 64px 64px 50px;column-gap:6px;align-items:baseline;padding:2px 0}
+.th{font:800 12px var(--body-font);letter-spacing:.06em;color:#C4CEDC;border-bottom:1px solid var(--tip-rule);padding-bottom:4px;margin:8px 0 3px}
+.th span,.tr span{text-align:right}.th span:first-child,.tr span:first-child{text-align:left}
+.tr .o{color:#A6B3C6;font-variant-numeric:tabular-nums}.tr .v{color:var(--tip-val);font-weight:700;font-variant-numeric:tabular-nums}
+.tr.hi{background:linear-gradient(90deg,#FFFFFF0C,#0000);border-radius:4px;padding:5px 0;font-size:15px}
+.tr.hi .v{font:900 18px var(--title-font)}
+.tr.roll span:first-child{color:color-mix(in srgb,var(--r-legend) 80%,#fff)}
+.tr.lost span:first-child{color:var(--tip-bad)}
+.bars{display:flex;gap:4px;margin:8px 0 3px}.bars i{flex:1;height:6px;border-radius:3px;background:#22324A}.bars i.bg{background:linear-gradient(90deg,#5DA04A,#8FD07A)}.bars i.br{background:#C4473A}
+.dk.cmp .hd{display:none}
+.tophd{position:relative;margin:-10px -12px 0;padding:10px 12px 8px;border-radius:0 6px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,var(--tip-head)),var(--tip-head))}
+</style></head><body>
+<div class="screen dim">
+  <div class="label-chip" data-rodzina-label></div>
+  <div class="ghost">
+    <div class="abs hud pad" style="left:14px;top:48px;width:290px;height:70px"></div>
+    <div class="abs hud" style="left:330px;bottom:20px;width:600px;height:64px"></div>
+  </div>
+
+  <!-- plecak: rama hud.okno + sloty hud.sloty -->
+  <div class="ow abs bp">
+    <div class="ow-head"><div class="plqw"><div class="plq"><i class="gem"></i><span>Plecak</span><i class="gem"></i></div></div><div class="ow-x">×</div></div>
+    <div class="ow-tabs"><div class="ow-tab on">Wszystko <span class="n">26</span></div><div class="ow-tab">Broń</div><div class="ow-tab">Zbroja</div><div class="ow-tab">Zużywalne</div><div class="ow-tab">Surowce</div></div>
+    <div class="ow-body"><div class="ow-board">
+      <div class="hdr"><span class="coin">● 48 210</span><span class="capb">26 / 40<span class="bar"><i></i></span></span></div>
+      <div class="g"><i class="is r4" data-ic="swords" data-up="3" data-f="sel better"></i><i class="is r2" data-ic="axe" data-up="3"></i><i class="is r3" data-ic="bow" data-up="5" data-f="lock"></i><i class="is r1" data-ic="sword"></i><i class="is r2" data-ic="shield"></i><i class="is r1" data-ic="ore" data-n="40"></i><i class="is r1" data-ic="potion_r" data-n="12"></i><i class="is r2" data-ic="potion_b" data-n="5"></i><i class="is r5" data-ic="trident" data-up="2" data-f="bound"></i><i class="is r3" data-ic="boots" data-f="new"></i><i class="is r1" data-ic="helmet"></i><i class="is r2" data-ic="ring" data-f="new"></i><i class="is r1" data-ic="herb" data-n="23"></i><i class="is r3" data-ic="gem" data-n="3"></i><i class="is r2" data-ic="scroll" data-n="2"></i><i class="is r1" data-ic="bone" data-n="17"></i><i class="is r3" data-ic="wand" data-req="Lv 42" data-f="high"></i><i class="is r1" data-ic="gloves"></i><i class="is r2" data-ic="armor" data-up="1"></i><i class="is r1" data-ic="fish" data-n="6"></i><i class="is r4" data-ic="amulet"></i><i class="is r1" data-ic="meat" data-n="9"></i><i class="is r2" data-ic="key"></i><i class="is r1" data-ic="hide" data-n="31"></i><i class="is r1" data-ic="wood" data-n="50"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i><i class="is empty"></i></div>
+    </div></div>
+    <div class="ow-foot"><span class="btn">Sortuj</span><span class="btn primary">Sprzedaj śmieci</span></div>
+  </div>
+
+  <div class="abs dk cmp r-legend tipz" style="left:186px;top:166px">
+    <span class="beak r hdb" style="top:36px"></span><span class="verdict">▲ LEPSZY</span>
+    <div class="rib"><i class="is r4" data-ic="swords" data-up="3"></i><span class="rar">LEGENDARNY</span>
+      <div class="vs"><span>zamiast</span><i class="is r3" data-ic="sword" data-up="5"></i></div></div>
+    <div class="tb">
+      <div class="tophd"><div class="nm">Ostrze Zmierzchu</div>
+      <div class="ty">Miecz jednoręczny · zamiast <span style="color:#8CBBFF;font-weight:700">Hartowany Miecz</span></div></div>
+      <div class="bars"><i class="bg"></i><i class="bg"></i><i class="bg"></i><i class="bg"></i><i class="bg"></i><i class="bg"></i><i class="bg"></i><i class="br"></i><i></i></div>
+      <div class="ty" style="font-size:12.5px"><span class="good" style="font-weight:800">7 lepiej</span> · <span class="bad" style="font-weight:800">1 gorzej</span> · 1 bez zmian</div>
+      <div class="th"><span>Statystyka</span><span>Założ.</span><span>Ten</span><span>±</span></div>
+      <div class="tr hi"><span>DPS</span><span class="o">193</span><span class="v">231</span><span class="d up">▲38</span></div>
+      <div class="tr"><span>Obrażenia</span><span class="o">120–160</span><span class="v">142–188</span><span class="d up">▲24</span></div>
+      <div class="tr"><span>Szybkość</span><span class="o">1,40</span><span class="v">1,40</span><span class="d eq">=</span></div>
+      <div class="tr"><span>Siła</span><span class="o">26</span><span class="v">38</span><span class="d up">▲12</span></div>
+      <div class="tr"><span>Zręczność</span><span class="o">—</span><span class="v">21</span><span class="d up">▲21</span></div>
+      <div class="tr"><span>Pancerz <span class="mk">◆</span></span><span class="o">44</span><span class="v">54</span><span class="d up">▲10</span></div>
+      <div class="tr"><span>Trafienie kryt.</span><span class="o">4,0%</span><span class="v">6,0%</span><span class="d up">▲2,0</span></div>
+      <div class="tr lost"><span>Wytrzymałość</span><span class="o">15</span><span class="v" style="color:var(--tip-bad)">—</span><span class="d dn">▼15</span></div>
+      <div class="tr roll"><span>◆ Obr. od ognia</span><span class="o">—</span><span class="v">12%</span><span class="d up">▲12%</span></div>
+      <div class="tr roll"><span>◆ Kradzież życia</span><span class="o">—</span><span class="v">3%</span><span class="d up">▲3%</span></div>
+      <div class="fx2"><span class="g" data-g="fire"></span><div><div class="t">Żar Zmierzchu <em>· cecha</em></div><div class="x">Co 5. cios podpala wroga</div></div></div>
+      <div class="rule"></div>
+      <div class="ft"><span>Poziom 36 · wiąże się po założeniu</span><span class="coinv">1 240</span></div>
+      <div class="hint"><span><span class="kc">Alt</span> szczegóły</span><span><span class="kc">2×</span> załóż</span></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:716px;top:210px" viewBox="0 0 22 22"><path d="M2 2 L2 18 L7 13 L11 21 L14 19 L10 12 L17 12 Z" fill="#fff" stroke="#000" stroke-width="1.5"/></svg>
+
+  <div class="callout" data-n="1" style="left:14px;top:176px;width:160px">Jeden dymek: kolumny Założ. · Ten · ±</div>
+  <div class="callout" data-n="2" style="left:14px;top:240px;width:160px">Pasek wyniku: ile lepiej, ile gorzej</div>
+  <div class="callout" data-n="3" style="left:14px;top:304px;width:160px">Wstęga w kolorze rzadkości; założony mały pod spodem</div>
+  <div class="callout" data-n="4" style="left:14px;top:384px;width:160px">Ten sam układ na telefonie (jeden panel)</div>
+</div>
+<script src="../okno/okno.js"></script><script src="../_kit/kit.js"></script><script src="../sloty/sloty.js"></script><script src="dymki.js"></script>
+</body></html>

@@ -397,10 +397,10 @@ T.describe("SectionFold", function()
 		T.expect(string.find(types, "sections: { [string]: boolean }", 1, true) ~= nil).toBe(true)
 		local component = fs.readFile("src/client/UI/Components/Section.luau")
 		T.expect(string.find(component, '"SetSetting", "sections"', 1, true) ~= nil).toBe(true)
-		-- one header control: the arrow (Builder Sans' ▲ turned, owner 2026-12-09) says open or folded, the whole header
-		-- is the button
-		T.expect(string.find(component, 'Text = "▲"', 1, true) ~= nil).toBe(true)
-		T.expect(string.find(component, "if use(open) then 180 else 90", 1, true) ~= nil).toBe(true)
+		-- one header control: the brass diamond (HUD R02 F0b-1: filled while open, hollow while folded; no font glyph)
+		-- says open or folded, the whole header is the button
+		T.expect(string.find(component, 'Name = "Diamond"', 1, true) ~= nil).toBe(true)
+		T.expect(string.find(component, "return if use(open) then 0 else 1", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(component, "Theme.Size.MinTouch", 1, true) ~= nil).toBe(true)
 	end)
 

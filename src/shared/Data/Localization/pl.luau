@@ -302,9 +302,7 @@ return {
 	["item.backpack_20.name"] = "Płócienny Plecak",
 
 	-- HUD (S02)
-	["hud.expPct"] = "EXP {pct}%",
 	["hud.expMax"] = "Maksymalny poziom",
-	["hud.expTooltip"] = "Doświadczenie: {exp} / {need}",
 	["hud.auto"] = "Automaty: przynęta, łowy i mikstury",
 	["hud.waiting.bloodmoon"] = "Krwawy Księżyc: wyniki",
 	["hud.stack.chip"] = "Ukryte panele: {n}",
@@ -341,20 +339,9 @@ return {
 	["pvp.deny.targetDisabled"] = "Ten gracz ma wyłączone PvP.",
 
 	-- Death (DESIGN §3.4)
-	["death.title"] = "Zginąłeś",
-	["death.countdown"] = "Odrodzenie za {time}",
-	["death.nothingLost"] = "Nic nie tracisz.",
-	["death.respawnNow"] = "Teraz za {cost} ◆",
-	["death.topUp"] = "Doładuj walutę ◆",
 	["death.error.noShards"] = "Za mało Smoczej Waluty na szybkie odrodzenie.",
-	["death.shardsOwned"] = "Masz {shards} Smoczej Waluty",
 	["death.error.notDead"] = "Nie jesteś martwy.",
-	["death.choose"] = "Gdzie chcesz się odrodzić?",
 	["death.autoCity"] = "Inaczej: miasto za {time}",
-	["death.respawnCity"] = "Miasto (za darmo)",
-	["death.respawnHere"] = "Tutaj",
-	["death.respawnHereCost"] = "Tutaj (◉ {gold})",
-	["death.goldOwned"] = "Masz {gold} złota",
 	["death.error.gold"] = "Za mało złota na odrodzenie tutaj, miasto jest za darmo.",
 	["death.respawnEntrance"] = "U wejścia do lochu",
 	["death.protectionNote"] = "10 s ochrony po odrodzeniu.",
@@ -1534,7 +1521,6 @@ return {
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "Więcej", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
 	["hud.bar.hint"] = "PPM / przytrzymaj: przypnij", -- owner 2026-12-07: the "⋯" dropdown's hint
-	["hud.page"] = "⇄ {page}/2", -- walka-G: round 52 button (the long label did not fit)
 	["menu.quickCast"] = "Rzucanie na kursor",
 	["admin.usage.cd"] = "/cd off|on: wyłącz / włącz odnowienie umiejętności",
 	["admin.usage.res"] = "/res inf|off: nieskończona mana i energia",
@@ -1963,8 +1949,6 @@ return {
 	["party.promote"] = "Oddaj lidera",
 	["party.leave"] = "Opuść grupę",
 	["party.far"] = "daleko",
-	["party.chatGeneral"] = "Czat: Ogólny",
-	["party.chatParty"] = "Czat: Grupa",
 	["party.rules"] = "EXP i złoto dzielą członkowie w zasięgu 80 st.; kto nie walczy lub jest ponad {gap} poz. pod potworem, nie powiększa puli. Przedmiot dostaje członek jego klasy (losowanie przy kilku), a biżuterię, materiały i resztę losują wszyscy.",
 	["party.pool"] = "Pula EXP i złota: {pool}% · {each}% na osobę",
 	["party.poolNone"] = "Pula EXP i złota: +{per}% za członka obok",
@@ -3246,7 +3230,6 @@ return {
 	["pvp.dot.switching"] = "Trwa przełączanie PvP",
 	["pvp.dot.switchingIn"] = "Przełączanie PvP: {seconds} s",
 	["pvp.dot.locked"] = "PvP zablokowane: bezpieczna strefa lub walka",
-	["pvp.dot.toggle"] = "Ta kropka włącza i wyłącza PvP.",
 
 	-- S18: new weapon types
 	["itemBase.saber1h"] = "Szabla",
@@ -9700,7 +9683,6 @@ return {
 	["arena.history.agoH"] = "{n} godz. temu",
 	["arena.history.agoD"] = "{n} dni temu",
 	["arena.queueLeft.dungeon"] = "Wejście do lochu zdjęło cię z kolejki areny.",
-	["arena.panel.queue"] = "⌛ {mode} · {time}",
 	["arena.panel.waiting"] = "Kolejka {mode}: czeka {n}",
 	["arena.panel.round"] = "Runda {n} / {of}",
 	["arena.panel.potions"] = "Mikstury: {n}",
@@ -13113,6 +13095,219 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- HUD R02 dostosowanie: the "Układ HUD" layout mode (UI/Screens/HudEditor) and the names of HUD elements (Logic/HudLayout)
+	["hud.layout.title"] = "Układ HUD",
+	["hud.layout.hint"] = "Przeciągnij element, by go przesunąć. Kliknij, by wybrać.",
+	["hud.layout.hintTouch"] = "Przeciągnij element palcem. Dotknij, by wybrać.",
+	["hud.layout.done"] = "Gotowe",
+	["hud.layout.cancel"] = "Anuluj",
+	["hud.layout.resetAll"] = "Przywróć wszystko",
+	["hud.layout.hidden"] = "Ukryte ({n})",
+	["hud.layout.hiddenNone"] = "Nic nie jest ukryte.",
+	["hud.layout.show"] = "Pokaż",
+	["hud.layout.scaleDown"] = "Zmniejsz",
+	["hud.layout.scaleUp"] = "Powiększ",
+	["hud.layout.hide"] = "Ukryj",
+	["hud.layout.reset"] = "Domyślne miejsce i rozmiar",
+	["hud.layout.locked"] = "Tego elementu nie można ukryć",
+	["hud.layout.overlap"] = "Elementy zachodzą na siebie ({n})",
+	["hud.layout.scale"] = "{n}%",
+	["hud.layout.resetOne"] = "Przywróć",
+	["hud.layout.drag"] = "Przesuń",
+	["hud.layout.el.portrait"] = "Portret i życie",
+	["hud.layout.el.auto"] = "Przycisk Auto",
+	["hud.layout.el.effects"] = "Efekty",
+	["hud.layout.el.party"] = "Drużyna",
+	["hud.layout.el.bark"] = "Mowa postaci",
+	["hud.layout.el.target"] = "Cel",
+	["hud.layout.el.castBar"] = "Pasek rzucania",
+	["hud.layout.el.arena"] = "Arena",
+	["hud.layout.el.minimap"] = "Minimapa",
+	["hud.layout.el.menuBar"] = "Belka menu",
+	["hud.layout.el.guide"] = "Prowadzenie",
+	["hud.layout.el.waiting"] = "Rząd „coś czeka”",
+	["hud.layout.el.worldBoss"] = "Boss świata",
+	["hud.layout.el.worldEvent"] = "Wydarzenie świata",
+	["hud.layout.el.bloodMoon"] = "Krwawy Księżyc",
+	["hud.layout.el.tourney"] = "Turniej",
+	["hud.layout.el.elite"] = "Elity II",
+	["hud.layout.el.dailies"] = "Zlecenia dnia",
+	["hud.layout.el.timers"] = "Odliczanie",
+	["hud.layout.el.questTracker"] = "Questy",
+	["hud.layout.el.chip"] = "Ukryte panele (+N)",
+	["hud.layout.el.card"] = "Karta łupu",
+	["hud.layout.el.chat"] = "Czat",
+	["hud.layout.el.actionBar"] = "Pasek akcji",
+	["hud.layout.el.potions"] = "Mikstury",
+	["hud.layout.el.expBar"] = "Pasek doświadczenia",
+	["hud.layout.el.mail"] = "Poczta",
+	["hud.layout.el.pvp"] = "PvP",
+	["hud.layout.el.attack"] = "Atak",
+	["hud.layout.el.page"] = "Strona umiejętności",
+	["hud.layout.el.targetButton"] = "Wybór celu",
+	["hud.layout.el.sprint"] = "Bieg",
+	["hud.layout.el.mount"] = "Wierzchowiec",
+	["hud.layout.el.lureUse"] = "Płaszcz Wabienia",
+	-- HUD R02 okno: the (?) help of the main windows (WindowManager HELP, at most 240 characters)
+	["ui.help.character"] = "Przeciągnij przedmiot z plecaka na postać, aby go założyć. Punkty statystyk rozdajesz w sekcji Statystyki.",
+	["ui.help.inventory"] = "Kliknij przedmiot, aby wybrać akcję na dole okna, albo przeciągnij go do okna obok.",
+	["ui.help.skills"] = "Wybierz umiejętność, aby zobaczyć jej opis. Punkty umiejętności podnoszą rangi, a reset zwraca je wszystkie.",
+	["ui.help.quests"] = "Twoje questy w zakładkach według rodzaju. Śledzone questy widać na ekranie podczas gry.",
+	["ui.help.map"] = "Mapa pokazuje znane ci ziemie. Nieodkryte obszary zostają ukryte, dopóki do nich nie dotrzesz.",
+	["ui.help.shop"] = "Kup: wybierz towar i ilość. Sprzedaj: zaznacz przedmioty w plecaku albo przeciągnij je tutaj. Odkup oddaje rzeczy sprzedane przez pomyłkę.",
+	["ui.help.forge"] = "Wybierz zakładkę u góry, potem przeciągnij przedmiot z plecaka albo wybierz go z listy. Koszt widać przed potwierdzeniem.",
+	["ui.help.wardrobe"] = "Kliknij strój, aby go przymierzyć: podgląd nic nie kosztuje. Wygląd nie zmienia statystyk (zwierzaki dają 2 małe bonusy).",
+	["ui.help.achievements"] = "Osiągnięcia zdobywasz, grając: postęp liczy się sam. Niektóre dają tytuły.",
+	["ui.help.auction"] = "Wybierz kategorię albo wpisz nazwę i naciśnij Szukaj. Zapłaty i zwroty przychodzą pocztą.",
+	["ui.help.deposit"] = "Przeciągaj przedmioty między plecakiem a depozytem. Rzeczy w depozycie nie zajmują miejsca w plecaku.",
+	["ui.help.alchemy"] = "Zleć wywar z listy przepisów. Gotowe zamówienia odbierasz w kolumnie Zamówienia.",
+	["ui.help.mail"] = "Listy i ich załączniki czekają tu do odebrania. Zapłaty z aukcji też przychodzą pocztą.",
+	-- HUD R02 kontrolki
+	["ui.number.max"] = "Max",
+	["menu.hudLayout.open"] = "Ustaw",
+	["menu.hudLayout.editInfo"] = "Przesuń, ukryj albo powiększ elementy HUD. Reset przywraca ich miejsca.",
+	-- HUD R02 dymki
+	["tooltip.verdict.better"] = "▲ Lepszy", -- the item tooltip's plaque: equipping it is an upgrade (ItemScore)
+	["tooltip.verdict.worse"] = "▼ Gorszy", -- the item tooltip's plaque: the worn item scores clearly more
+	["tooltip.worn.show"] = "Pokaż założone", -- touch: turn the item tooltip to the worn item
+	["tooltip.worn.back"] = "Pokaż nowy", -- touch: turn it back to the item
+	-- HUD R02 smierc
+	["death.fallen"] = "Poległeś",
+	["death.killedBy"] = "Pokonał cię {name}",
+	["death.cause"] = "Przyczyna: {cause}",
+	["death.cause.poison"] = "trucizna",
+	["death.cause.burn"] = "podpalenie",
+	["death.cause.wounds"] = "głębokie rany",
+	["death.cause.admin"] = "wola bogów",
+	["death.cause.unknown"] = "nieznana",
+	["death.revive"] = "Kapłan może cię wskrzesić",
+	["death.reviveNear"] = "{name} · {n} m",
+	["death.where"] = "Gdzie wstaniesz?",
+	["death.tile.city"] = "Miasto",
+	["death.tile.here"] = "Tutaj",
+	["death.tile.entrance"] = "Wejście do lochu",
+	["death.tile.free"] = "za darmo",
+	["death.tile.gold"] = "◉ {gold} złota",
+	["death.tile.picked"] = "wybrane",
+	["death.riseNow"] = "Wstań teraz",
+	["death.protectionShort"] = "1 HP · 10 s ochrony",
+	["death.owned"] = "Masz ◆ {shards} · ◉ {gold}",
+	-- HUD R02 postac
+	["hud.vip"] = "VIP", -- the plaque after the name on the HUD portrait
+	["hud.portrait.hp"] = "Życie",
+	["hud.portrait.shield"] = "Tarcza pochłonie jeszcze {value}",
+	["hud.auto.part.lure"] = "Przynęta",
+	["hud.auto.part.grind"] = "Łowy",
+	["hud.auto.part.potion"] = "Mikstury",
+	["hud.auto.running"] = "Działa: {list}",
+	["hud.auto.idle"] = "Nic nie działa",
+	["pvp.shield.toggle"] = "Ta tarczka włącza i wyłącza PvP.",
+	-- HUD R02 pasek
+	["hud.potion.wait"] = "{s} s",
+	["hud.cast.seconds"] = "{s} s",
+	["hud.cast.interrupted"] = "Przerwano",
+	["hud.expLine"] = "Lv {level} · {pct}% · {exp} / {need}",
+	-- HUD R02 minimapa
+	["hud.clock.dawn"] = "Świt", -- the game clock's tooltip (Hud/GameClock): the part of the day
+	["hud.clock.day"] = "Dzień",
+	["hud.clock.dusk"] = "Zmierzch",
+	["hud.clock.night"] = "Noc",
+	["hud.clock.toDusk"] = "{part} · do zmroku {n} min", -- real minutes to the next dusk
+	["hud.clock.toDawn"] = "{part} · do świtu {n} min", -- real minutes to the next dawn
+	["hud.minimap.zoomIn"] = "Przybliż",
+	["hud.minimap.zoomOut"] = "Oddal",
+	["hud.bar.group.character"] = "Postać", -- the ☰ list's group headings (Hud/MenuBelt)
+	["hud.bar.group.social"] = "Społeczność",
+	["hud.bar.group.rivalry"] = "Rywalizacja",
+	["hud.bar.group.rewards"] = "Nagrody",
+	["hud.bar.pin"] = "Przypnij do belki",
+	["hud.bar.unpin"] = "Odepnij z belki",
+	-- HUD R02 cel
+	["hud.target.rank.elite"] = "ELITA", -- the target frame's rank plaque by the name
+	["hud.target.rank.elite2"] = "ELITA II",
+	["hud.target.rank.boss"] = "BOSS",
+	["hud.target.rank.pvp"] = "PVP", -- another player that may be attacked
+	["hud.target.cap"] = "maks. Lv {max}", -- a monster over the player's level cap
+	["hud.target.guards"] = "osłania", -- a boss helper that holds the boss's shield
+	["hud.boss.toEnrage"] = "do szału", -- under the time on the boss bar's clock
+	["hud.boss.toFury"] = "do furii",
+	["hud.boss.pulses"] = "×{n}", -- fury pulses so far
+	["hud.boss.fury"] = "furia {time} s", -- seconds to the next fury pulse
+	["hud.boss.adds"] = "osłona ×{n}", -- helpers still holding the boss's shield
+	["hud.boss.limit"] = "Limit {time}", -- the fight's hard time limit left
+	["hud.boss.strip.enrage"] = "szał {time}", -- a phone's boss strip
+	["hud.boss.strip.fury"] = "furia ×{n}",
+	["hud.cast.interrupt"] = "PRZERWIJ", -- a channel the party breaks with damage
+	["hud.castLine.seconds"] = "{time} s",
+	["hud.cast.channel"] = "Zaklęcie", -- a channel without a name of its own
+	["hud.layout.el.bossBar"] = "Pasek bossa",
+	-- HUD R02 kolumna
+	["hud.kolumna.arenaQueue"] = "{mode} · {time}", -- the arena's queue pill (its medallion replaces the glyph)
+	-- HUD R02 komunikaty
+	["hud.levelUp.medal"] = "POZIOM", -- the level-up medal's capitals over the number
+	["hud.levelUp.title"] = "Poziom w górę!", -- the fanfare's ribbon
+	["hud.levelUp.line"] = "Poziom {level}!", -- a phone's fanfare line
+	["hud.levelUp.stats"] = "statystyk", -- reward chip: "+5 statystyk"
+	["hud.levelUp.path"] = "ścieżki", -- reward chip: "+1 ścieżki"
+	["hud.levelUp.skills"] = "umiejętności", -- reward chip: "+1 umiejętności"
+	["hud.entry.levels"] = "Lv {range}", -- the entry banner's levels under the area's name
+	["hud.entry.zone.green"] = "bezpiecznie", -- the entry banner's zone chip
+	["hud.entry.zone.yellow"] = "PvP za zgodą",
+	["hud.entry.zone.red"] = "PvP",
+	["hud.legend.reveal"] = "Odsłoń ›", -- the legendary card's button: opens the reveal
+	["hud.legend.meta"] = "{rarity} · Lv {level}",
+	-- HUD R02 efekty
+	["hud.fx.sec"] = "{n} s", -- an effect's time left in its tooltip and list
+	["hud.fx.min"] = "{n} min",
+	["hud.fx.from"] = "Od: {names}", -- who put the effect on (players' names)
+	["hud.fx.fromYou"] = "Od ciebie",
+	["hud.fx.you"] = "ty", -- the local player among other names
+	["hud.fx.fromWorld"] = "Od wroga lub otoczenia",
+	["hud.fx.goodCount"] = "{n} ▲", -- a phone's counter of the good effects
+	["hud.fx.listGood"] = "Dobre · {n}", -- the list's header under the counter
+	["hud.fx.listMore"] = "Więcej · {n}", -- the list's header under '+N'
+	["hud.fx.longMin"] = "{n}m", -- the long buffs' medallion: minutes left
+	["hud.fx.longSec"] = "{n}s", -- its last minute in seconds
+	-- HUD R02 grupa
+	["party.row.dead"] = "Poległ", -- a party row of a fallen member (no countdown)
+	["party.row.deadIn"] = "Poległ · {time}", -- with the time to the respawn ("0:14")
+	["party.row.studs"] = "{n} st.", -- a far member: studs away, after an arrow
+	["party.row.away"] = "inna mapa", -- a member on a map without a name
+	["party.invitedFrom"] = "{name} (Lv {level}, {class}) zaprasza Cię do grupy",
+	-- HUD R02 czat
+	["chat.channel.general"] = "Ogólny", -- the map's (server's) channel: tab and input target
+	["chat.tab.all"] = "Wszystko",
+	["chat.pill.key"] = "Enter", -- the folded chat's key hint
+	["chat.pill.empty"] = "Czat", -- the folded chat before any line
+	["chat.input.placeholder"] = "Napisz wiadomość…", -- at most 20 characters
+	["chat.input.disabled"] = "Czat wyłączony", -- Roblox's settings do not let this account chat
+	["chat.input.whisperTo"] = "Szept: {name}", -- the input's target while whispering
+	["chat.whisper.from"] = "Szept od {name}:",
+	["chat.whisper.to"] = "Szept do {name}:",
+	["chat.error.noChannel"] = "Nie jesteś w kanale: {channel}.",
+	["chat.error.noReply"] = "Nikt jeszcze do ciebie nie szeptał. Szept: /w imię treść.",
+	["chat.status.filter"] = "Roblox nie przepuścił tej wiadomości.",
+	["chat.status.flood"] = "Za szybko. Odczekaj chwilę.",
+	["chat.status.privacy"] = "Ustawienia prywatności Roblox nie pozwalają na tę wiadomość.",
+	["chat.status.channel"] = "Nie możesz pisać w tym kanale.",
+	["chat.status.long"] = "Wiadomość jest za długa.",
+	["chat.status.unknown"] = "Nie udało się wysłać wiadomości.",
+	-- HUD R02 telefon
+	["hud.jump"] = "Skok", -- the phone's own jump button (its caption until the HUD icon is uploaded)
+	["hud.pageSwitch"] = "{first}⇄{second}", -- the phone's page button of the skill arc (the page shown is amber)
+	["hud.layout.el.jump"] = "Skok",
+	-- HUD R02 modal
+	["hud.modal.npc.matters"] = "Sprawy", -- the NPC band's right column: quests and services
+	["hud.modal.npc.ready"] = "Gotowe", -- a quest ready to hand in, at the right of its row
+	["hud.modal.quick.whisper"] = "Szepnij", -- the player menu's quick tiles (at most 10)
+	["hud.modal.quick.party"] = "Grupa",
+	["hud.modal.quick.trade"] = "Handel",
+	["hud.modal.quick.duel"] = "Pojedynek",
+	["hud.modal.menu.followStop"] = "Przestań śledzić", -- a list row, at most 18
+	["hud.modal.prompt.meta"] = "Lv {level} · {class}", -- an invitation's first line after the name
+	["hud.modal.premium.ledger"] = "Masz ◆ {have} → po zakupie ◆ {after}",
+	-- HUD R02 uklad2
+	["hud.layout.el.lootFeed"] = "Kronika łupu",
 	-- drzewka 2.0 Mag (2026-12-15, Data/Paths/MageTree: tree variant A v2; skill.* = the new skills of the design)
 	["path.destroyer.tree"] = "Obszar: rozlewasz status żywiołu na grupę i kasujesz ją.",
 	["path.arcanist.tree"] = "Jeden cel: zbierasz Ładunki Arkanów i rozładowujesz je w ofiarę.",
@@ -15350,7 +15545,6 @@ return {
 	-- walka-D (2026-12-15): monster cues and telegraphs
 	["combat.slip"] = "Wymknąłeś się!",
 	["combat.interrupt"] = "Przerwano!",
-	["cast.interruptedBar"] = "Przerwano",
 	["cast.interruptible"] = "⚡ {name}",
 	-- walka-A
 	["keys.attackTarget"] = "Atakuj cel",
@@ -15413,6 +15607,10 @@ return {
 	["effect.sighted.short"] = "Strzelec częściej trafia go krytycznie.",
 	["effect.arcaneCharge.short"] = "Ładunki wzmacniają następne czary.",
 	["effect.empowered.short"] = "Następne czary zadają więcej obrażeń.",
+	["effect.fear.short"] = "Nie może nic zrobić.",
+	["effect.silence.short"] = "Nie może używać umiejętności.",
+	["effect.anchor.short"] = "Nie może doskoczyć ani się teleportować.",
+	["effect.cell.short"] = "Słabiej się leczy.",
 	["effect.damageReduction.short"] = "Otrzymuje mniej obrażeń.",
 	["effect.shield.short"] = "Tarcza wchłania obrażenia.",
 	["effect.statBuff.short"] = "Lepsze statystyki na chwilę.",
@@ -15466,7 +15664,6 @@ return {
 	["death.hpSplit"] = "Za darmo: pełne życie. Tutaj: 1 pkt życia.",
 	["death.hpFull"] = "Wstaniesz z pełnym życiem.",
 	-- walka-G: the phone's own jump button (Hud/JumpButton, out of combat)
-	["hud.jump"] = "Skok",
 	-- R01 znaczniki
 	["menu.questGuideFull"] = "Pełne prowadzenie questa",
 	["menu.questGuideFull.info"] = "Strzałka nad głową i ślad na ziemi także na wyższych poziomach (domyślnie tylko do 20.). Wyłączone: tylko romb celu z odległością.",

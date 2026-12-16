@@ -1,0 +1,79 @@
+/* hud.minimapa R01: własne style prawego górnego rogu (na zmiennych kit.css, działa w ?r=A|B|C) */
+.ghosthud { position:absolute; inset:0; opacity:.32; filter:saturate(.6); }
+
+/* ===== listwa menu (jedna żelazna belka) ===== */
+.tray { display:flex; align-items:center; gap:4px; padding:5px 6px; }
+.tray .ibtn { width:40px; height:40px; font-size:19px; box-shadow:none; background:linear-gradient(180deg,#26304A,#151B2C); border:1px solid #00000099; outline:1px solid var(--hud-edge2); }
+.tray .ibtn.on { outline:1px solid var(--accent2); box-shadow:0 0 8px #FFB35C66, inset 0 0 6px #FFB35C33; }
+.tray .sep { width:2px; height:30px; margin:0 3px; background:linear-gradient(#0000,var(--hud-edge),#0000); }
+.tray .ibtn.sys { background:linear-gradient(180deg,#1A2033,#0F1422); color:var(--label); }
+/* ciche „nowe”: bursztynowa iskra, nie czerwony wykrzyknik */
+.spark { position:absolute; right:3px; top:3px; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 40% 40%,#FFE2A8,#FFB35C 55%,#C9741C); box-shadow:0 0 0 1.5px #0B0F18, 0 0 7px #FFB35C; }
+.cnt { position:absolute; z-index:3; right:-6px; top:-7px; min-width:19px; height:19px; padding:0 4px; border-radius:10px; background:linear-gradient(#FFCF7A,#E0913A); color:#1A1006; font-size:12px; border:1px solid #2A1A08; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 1.5px #0B0F18; }
+.cnt.urgent { background:linear-gradient(#E85A48,#A8362A); color:#fff; }
+
+/* ===== medalion minimapy ===== */
+.medal { position:absolute; }
+.medal .disc { position:absolute; border-radius:50%; overflow:hidden; box-shadow:inset 0 0 26px #000D; }
+.medal .rim { position:absolute; border-radius:50%; pointer-events:none;
+  background:conic-gradient(from 0deg, #4A5068, #2A3046, #535A74, #262B3E, #4A5068, #2A3046, #535A74, #262B3E, #4A5068);
+  -webkit-mask:radial-gradient(circle closest-side, #0000 calc(100% - 12.5px), #000 calc(100% - 12px));
+          mask:radial-gradient(circle closest-side, #0000 calc(100% - 12.5px), #000 calc(100% - 12px));
+  box-shadow:0 0 0 2px #000, 0 8px 22px #000B; }
+.medal .rimline { position:absolute; border-radius:50%; border:1.5px solid var(--hud-edge); pointer-events:none; }
+[data-r="C"] .medal .rimline { border-color:var(--lamp); box-shadow:0 0 14px #FFB35C55; }
+.medal svg.ticks { position:absolute; inset:0; pointer-events:none; }
+.medal .north { position:absolute; left:50%; transform:translateX(-50%); width:24px; height:24px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#2C3550,#0E1322); border:1.5px solid var(--hud-edge); color:var(--heading); font-family:var(--title-font); font-weight:900; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 4px #000; }
+.medal .stud { position:absolute; width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#3A4360,#151B2C); border:1.5px solid var(--hud-edge2); color:var(--hud-text); font-weight:800; font-size:16px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 4px #000; }
+/* tarcza strefy (PvP) zamiast kolorowego pierścienia */
+.shield { position:absolute; width:24px; height:28px; clip-path:polygon(50% 0,100% 14%,100% 52%,50% 100%,0 52%,0 14%); background:linear-gradient(#0B0F18,#0B0F18); display:flex; align-items:center; justify-content:center; }
+.shield::after { content:""; position:absolute; inset:2px; clip-path:polygon(50% 0,100% 14%,100% 52%,50% 100%,0 52%,0 14%); background:var(--sh,#6FB85A); }
+.shield.safe { --sh:linear-gradient(#8FD27A,#4F8E3E); } .shield.mid { --sh:linear-gradient(#F3CC63,#B8862A); } .shield.pvp { --sh:linear-gradient(#E85A48,#9A2A20); }
+
+/* zegar: półksiężyc w ramie */
+.clock { position:absolute; display:flex; align-items:center; gap:5px; height:24px; padding:0 9px 0 4px; border-radius:12px; background:linear-gradient(180deg,#1C2338,#0D1220); border:1px solid var(--hud-edge); box-shadow:0 2px 6px #000C; font-weight:700; font-size:12px; color:var(--hud-text); white-space:nowrap; }
+.clock .orb { width:17px; height:17px; border-radius:50%; flex:none; }
+.orb.moon { background:radial-gradient(circle at 65% 40%,#0000 45%,#E9EEF8 47%); box-shadow:inset -4px -1px 0 0 #DDE5F2; background:#0000; }
+.orb.dusk { background:radial-gradient(circle at 50% 60%,#FFE0A0,#FF9A3C 55%,#C2502A); box-shadow:0 0 8px #FF9A3C; }
+.orb.sun { background:radial-gradient(circle,#FFF6C8,#FFD25A 60%,#E8A23A); box-shadow:0 0 8px #FFD25A; }
+.orb.dawn { background:radial-gradient(circle at 50% 70%,#FFE6C8,#F3A6A0 60%,#9A6A9A); box-shadow:0 0 6px #F3A6A0; }
+
+/* nazwa obszaru: tablica pod medalionem */
+.areaplate { position:absolute; display:flex; align-items:center; justify-content:center; gap:7px; height:28px; padding:0 14px; background:linear-gradient(180deg,#1E2638F4,#121827F6); border:1px solid var(--hud-edge); border-radius:4px; box-shadow:0 3px 8px #000B, inset 0 1px 0 #FFFFFF14; white-space:nowrap; }
+.areaplate::before, .areaplate::after { content:""; position:absolute; top:50%; width:10px; height:10px; transform:translateY(-50%) rotate(45deg); background:#121827; border:1px solid var(--hud-edge); }
+.areaplate::before { left:-6px; border-right:none; border-top:none; } .areaplate::after { right:-6px; border-left:none; border-bottom:none; }
+[data-r="B"] .areaplate { clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%); }
+.areaplate .nm { font-family:var(--title-font); font-weight:700; font-size:14px; color:var(--heading); letter-spacing:.02em; }
+.areaplate .lvr { font-size:12px; font-weight:800; padding:1px 6px; border-radius:3px; background:#0B0F18; border:1px solid currentColor; }
+.lv-ok { color:#96D981; } .lv-hard { color:#F2BA52; } .lv-red { color:#FF8A7E; }
+
+/* belka prowadzenia */
+.guide { position:absolute; display:flex; align-items:center; gap:8px; height:30px; padding:0 6px 0 10px; font-size:13px; font-weight:600; }
+.guide .arr { color:var(--accent2); font-size:15px; font-weight:900; }
+.guide .dist { margin-left:auto; color:var(--hud-muted); font-weight:700; font-size:12px; }
+.guide .x { width:22px; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--hud-muted); background:#0B0F18; border:1px solid #FFFFFF18; font-size:12px; }
+
+/* rząd „czeka”: medaliki na łańcuszku */
+.waiting { position:absolute; display:flex; gap:8px; align-items:center; }
+.waiting::before { content:""; position:absolute; left:-10px; right:-4px; top:50%; height:2px; background:repeating-linear-gradient(90deg,var(--hud-edge2) 0 5px,#0000 5px 8px); z-index:-1; }
+.wmed { position:relative; width:36px; height:36px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#2C3550,#10152A); border:1.5px solid var(--hud-edge); display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 2px 6px #000C; }
+.wmed.fresh { box-shadow:0 0 0 2px #FFB35C55, 0 0 14px #FFB35C, 0 2px 6px #000C; border-color:var(--lampHot); }
+
+.keytip { position:absolute; white-space:nowrap; }
+
+/* ===== R01 poprawka: kute żelazo, ikony SVG z ikony/svg/A, teren mapy ===== */
+.iron { position:absolute; border-radius:5px; background:linear-gradient(180deg,#FFFFFF0C,#0000 35%), linear-gradient(180deg,#1C2232F4,#10141FF6);
+  border:2px solid #3A3F52; border-top-color:#9A8058; box-shadow:0 0 0 1px #000, inset 0 1px 0 #FFFFFF22, inset 0 -2px 0 #00000088, 0 6px 16px #000B; color:var(--hud-text); }
+[data-r="A"] .iron { border-top-color:#C29A5E; } [data-r="C"] .iron { border-color:#2C3A5C; border-top-color:#FFB35C99; }
+.iron > .rv { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--rivet); box-shadow:0 1px 1px #000; z-index:2; }
+.iron > .rv.tl { left:3px; top:3px; } .iron > .rv.tr { right:3px; top:3px; } .iron > .rv.bl { left:3px; bottom:3px; } .iron > .rv.br { right:3px; bottom:3px; }
+.tray.iron { display:flex; align-items:center; gap:4px; padding:6px 10px; }
+.tray .ibtn img, .wmed img, .arcb img, .gi { width:28px; height:28px; display:block; filter:drop-shadow(0 1px 1px #000); }
+.tray .ibtn.sys img { width:26px; height:26px; }
+.tray .ibtn.on img { filter:drop-shadow(0 0 4px #FFB35C88) brightness(1.08); }
+.wmed img { width:24px; height:24px; }
+.disc img.teren { position:absolute; inset:0; width:100%; height:100%; }
+.disc::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 0 12px 4px #000C, inset 0 0 0 1px #000; pointer-events:none; }
+.guide.iron { display:flex; align-items:center; gap:8px; height:30px; padding:0 6px 0 12px; font-size:13px; font-weight:600; }
+.guide .arr svg { display:block; }
+.clock { font-size:13px; height:26px; border:1px solid #3A3F52; border-top-color:#9A8058; }

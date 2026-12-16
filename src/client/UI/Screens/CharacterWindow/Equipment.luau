@@ -57,18 +57,20 @@ local POWER_HEIGHT = 54 -- the power bar: a Caption name over a Body number
 local DELTA_SIZE = 15 -- the change after a number (Caption)
 
 -- The glyph of an empty slot until its picture loads (P8: a boot, a coat, gloves instead of a skate and a kimono).
+-- R02 (hud.sloty #6; HUD R02 merge): plain one-colour shapes, never emoji, all drawn by a Roblox font (tests/glyphs)
+-- and none a cross (owner: no religious symbols; the sword is an upward arrow); "◎" means "bound" on a slot.
 local GLYPH: { [string]: string } = {
-	necklace = "📿",
-	helmet = "⛑",
-	talisman = "✴",
-	weapon = "⚔",
-	armor = "🧥",
-	offhand = "🛡",
-	ring1 = "💍",
-	ring2 = "💍",
-	gloves = "🧤",
-	backpack = "🎒",
-	boots = "🥾",
+	necklace = "▽",
+	helmet = "∩",
+	talisman = "☆",
+	weapon = "↑",
+	armor = "■",
+	offhand = "◊",
+	ring1 = "○",
+	ring2 = "○",
+	gloves = "∏",
+	backpack = "▣",
+	boots = "∟",
 }
 
 -- The power bar's numbers: the label key, its glyph and the GearPower field.

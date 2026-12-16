@@ -604,7 +604,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			local c = GearLayout.smithCraft(case.area)
 			check(case, { list = c.list })
 			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() + c.strip })
-			T.expect({ case.name, c.rows >= (if case.touch then 2 else 5) }).toEqual({ case.name, true })
+			-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 4 rows on PC in the L window (was 5)
+			T.expect({ case.name, c.rows >= (if case.touch then 2 else 4) }).toEqual({ case.name, true })
 			local h = c.list.bottom - c.list.top
 			T.expect({ case.name, c.rows * c.row + (c.rows - 1) * C.gap <= h }).toEqual({ case.name, true })
 			-- the full rows wherever two of them fit
@@ -1194,6 +1195,27 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				T.expect({ case.name, math.floor((case.area.w - 14 + V.gap) / (V.card.w + V.gap)) >= 5 })
 					.toEqual({ case.name, true })
 			end
+		end
+	)
+
+	T.it(
+		"a vendor card's price plaque (R02 hud.sloty): the longest amount stays inside the card, under the icon",
+		function()
+			local V = GearLayout.VENDOR
+			local source = fs.readFile("src/client/UI/Components/VendorShop.luau")
+			local icon = tonumber(string.match(source, "local PRICE_ICON = (%d+)")) :: number
+			local over = tonumber(string.match(source, "local PLAQUE_OVER = (%d+)")) :: number
+			local h = tonumber(string.match(source, "local PLAQUE_H = (%d+)")) :: number
+			T.expect({ icon ~= nil, over ~= nil, h ~= nil }).toEqual({ true, true, true })
+			-- the shelf writes whole amounts up to 99 999, then short ("120,5k"): the widest of both, in Small (17), with
+			-- the icon, a 3-px gap and the 2-px least padding a side, fits the card less 2 px a side
+			for _, amount in { Format.number(99999), Format.short(999900, ","), Format.short(999900, ".") } do
+				local need = icon + 3 + TextCaps.width(amount, 17) + 2 * 2
+				T.expect({ amount, need <= V.card.w - 4 }).toEqual({ amount, true })
+			end
+			-- the plaque lies over the icon's lower edge and ends inside the card
+			T.expect(6 + V.icon - over + h <= V.card.h).toBe(true)
+			T.expect(string.find(source, "VendorShop.plaqueWidth(priceWidth)", 1, true) ~= nil).toBe(true)
 		end
 	)
 

@@ -15,7 +15,7 @@
 -- (PickupLootNear; the prompt says "Zbierz (3)" over several, never the key: the prompt draws it); a bag is the
 -- dropper's for Config.Loot.reserved s (plate tag "twój"), then anyone near may take it ("wolny"; the server sends it to
 -- the players near it then); its last Config.Loot.blink s it counts down and blinks; near bags share the best one's
--- plate with the count of all their items; a pickup shows one loot line (Components/LootLine) and adds to the
+-- plate with the count of all their items; a pickup goes to the loot chronicle / loot line (LootComfortController) and adds to the
 -- session's summary (UI/LootSession).
 -- Audit lochy-R01 (owner 2026-12-15): a dungeon boss's reward is a closed chest (the bag's `chest`): no pillar, sound or
 -- rarity colour until its owner holds E for a second (the lid shakes, a slit of light in the best item's rarity colour
@@ -42,7 +42,6 @@ local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local LegendReveal = require(script.Parent.Parent.UI.Screens.LegendReveal)
 local LootBags = require(ReplicatedStorage.Shared.Logic.LootBags)
-local LootLine = require(script.Parent.Parent.UI.Components.LootLine)
 local LootLook = require(ReplicatedStorage.Shared.Logic.LootLook)
 local LootModel = require(script.Parent.Parent.Vfx.LootModel)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -879,7 +878,8 @@ local function openReveal(item: ItemInstance, titleKey: string?, auto: boolean?,
 			end
 		end
 	end
-	local title, line, accent = LegendReveal.summary(item, titleKey)
+	-- HUD R02 komunikaty P3: the card's own look with "Reveal ›" and "Equip" (LegendReveal.card); a boss chest's
+	-- reveal opens by itself for CHEST_REVEAL_SECONDS (`auto`), the first valuable drop's at once (`first`)
 	local function details(seconds: number?)
 		Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
 			return LegendReveal.view(s, {
@@ -891,16 +891,9 @@ local function openReveal(item: ItemInstance, titleKey: string?, auto: boolean?,
 			})
 		end, seconds, LegendReveal.backdrop(item))
 	end
-	Notify.card({
-		class = "legendary",
-		title = title,
-		line = line,
-		accent = accent,
-		details = function()
-			details(nil)
-		end,
-		action = if first then { text = Text.now("better.equip"), run = equip } else nil,
-	})
+	Notify.card(LegendReveal.card(item, titleKey, function()
+		details(nil)
+	end, equip))
 	if auto then
 		details(CHEST_REVEAL_SECONDS)
 	elseif first then
@@ -926,16 +919,11 @@ local function onPicked(items: { ItemInstance })
 			firstPick = item
 		end
 	end
-	-- The card names its item: the loot line leaves it out (one home); the rest is one line (audit przedmioty-lup P2).
+	-- The card names its item (one home). HUD R02 komunikaty P5: the other items go to the quiet loot chronicle over the
+	-- card slot on PC, one loot line on touch (audit przedmioty-lup P2, Components/LootLine; LootComfortController,
+	-- through OnPicked below), not to toasts.
 	local carded: ItemInstance? = reveal or firstPick
-	local rest: { ItemInstance } = {}
-	for _, item in items do
-		if item ~= carded then
-			table.insert(rest, item)
-		end
-	end
-	LootLine.push(rest)
-	LootSession.addItems(items)
+	LootSession.addItems(items) -- przedmioty/lup: the session in the journal
 	if reveal then
 		openReveal(reveal, nil, fromChest)
 	elseif firstPick then

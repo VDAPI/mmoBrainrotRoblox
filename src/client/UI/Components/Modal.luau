@@ -12,10 +12,18 @@
 -- screen, at most the screen less Roblox's top bar less 16 tall, centred under the bar (Logic/WindowFrame.modal).
 -- Owner 2026-12-09 (the wooden board, UI/Wood): a wooden frame with brass studs, the title centred on a dark plaque,
 -- the red ×, the message on the dark-brown board sunk into the wood, the buttons on the wood under it.
+-- HUD R02 F0b-1 (art/zespol/hud/modal P5, okno): the window's frame (UI/Wood: planks, brass fittings, the title on a
+-- brass ribbon, the navy board with a brass rim). Optional:
+--   Variant "danger"  a red frame with a red glow round it (and a red seal ring round the Icon)
+--   Icon / IconKey    a seal over the message: a glyph, or a Logic/UiArt picture with the glyph as its fallback
+--   Hold              seconds the confirm button must be held (a fill runs over it; letting go early drains it), for
+--                     things that cannot be undone but are too small for typing a name (destroying an item)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Button = require(script.Parent.Button)
+local ArtIcon = require(script.Parent.ArtIcon)
 local Details = require(script.Parent.Details)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Motion)
@@ -27,7 +35,7 @@ local Toggle = require(script.Parent.Toggle)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 local Wood = require(script.Parent.Parent.Wood)
 
-local Children, Out = Fusion.Children, Fusion.Out
+local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 
 type UsedAs<T> = Fusion.UsedAs<T>
 
@@ -60,6 +68,10 @@ export type Spec = {
 	-- Returns (ok, errorText?). Errors are already localized by the caller.
 	OnConfirm: ((text: string) -> (boolean, string?))?,
 	OnCancel: (() -> ())?,
+	-- HUD R02 (optional):
+	Icon: string?, -- the seal's glyph over the message (e.g. "!")
+	IconKey: string?, -- the seal's picture (Logic/UiArt key; the glyph shows until it is uploaded)
+	Hold: number?, -- seconds the confirm button must be held instead of a click
 }
 
 export type Props = Spec & {
@@ -68,6 +80,9 @@ export type Props = Spec & {
 }
 
 local DIM = 0.45 -- overlay transparency once the dialog is in place
+local SEAL = 56 -- HUD R02: the seal's diameter (the mock-up's medallion at ~85%)
+local GLOW = 8 -- a danger dialog's red glow past its frame
+local HOLD_DRAIN = 0.3 -- s: a hold let go early drains back in this long
 local PLAQUE_MARGIN = 14 -- the title plaque is its band less this much (owner 2026-12-09)
 
 local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
@@ -102,7 +117,7 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		props.Close()
 	end
 
-	local function confirm()
+	local function doConfirm()
 		if not Fusion.peek(canConfirm) then
 			return
 		end
@@ -123,9 +138,51 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		end)
 	end
 
+	-- HUD R02: `Hold` seconds of holding the confirm button instead of a click (Enter in the field does not confirm)
+	local hold = props.Hold
+	local holdProgress = scope:Value(0)
+	local holding = false
+	local holdLoop: RBXScriptConnection? = nil
+	local function stopLoop()
+		if holdLoop then
+			holdLoop:Disconnect()
+			holdLoop = nil
+		end
+	end
+	table.insert(scope, stopLoop)
+	local function setHolding(on: boolean)
+		if not hold then
+			return
+		end
+		holding = on and Fusion.peek(canConfirm)
+		if holdLoop or not holding then
+			return
+		end
+		holdLoop = RunService.Heartbeat:Connect(function(dt: number)
+			local rate = if holding then dt / hold else -dt / HOLD_DRAIN
+			local now = math.clamp(Fusion.peek(holdProgress) + rate, 0, 1)
+			holdProgress:set(now)
+			if holding and now >= 1 then
+				holding = false
+				holdProgress:set(0)
+				stopLoop()
+				doConfirm()
+			elseif not holding and now <= 0 then
+				stopLoop()
+			end
+		end)
+	end
+	local function confirm()
+		if hold then
+			return
+		end
+		doConfirm()
+	end
+
 	-- W28: the dialog opens and closes like a window, the dim behind it fades with it
 	local motion = Motion.progress(scope, props.Closing)
 	local compact = PhoneLayout.Compact
+	local danger = props.Variant == "danger"
 	local headerHeight = scope:Computed(function(use): number
 		return if use(compact) then WindowFrame.HEADER_COMPACT else WindowFrame.HEADER
 	end)
@@ -170,7 +227,8 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.TextMuted,
+		ScrollBarImageColor3 = Wood.Tokens.BrassMid,
+		ZIndex = 2,
 		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 		[Children] = {
 			-- grows with its content up to the room under the title bar, then scrolls
@@ -190,6 +248,33 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 				Padding = UDim.new(0, Theme.Padding.Medium),
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 			}),
+			if props.Icon or props.IconKey
+				then scope:New("Frame")({
+					Name = "Seal",
+					LayoutOrder = 1,
+					Size = UDim2.fromOffset(SEAL, SEAL),
+					BackgroundColor3 = Wood.Tokens.Plaque,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+						scope:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Thickness = Theme.Stroke.Thick,
+							Color = if danger then Wood.Tokens.Danger else Wood.Tokens.BrassMid,
+						}),
+						ArtIcon(scope, {
+							Key = props.IconKey,
+							Glyph = props.Icon or "!",
+							GlyphColor = if danger then Theme.Paper.Danger else Wood.Tokens.PlaqueText,
+							ImageScale = 0.7,
+							Size = UDim2.fromScale(1, 1),
+							Label = {
+								FontFace = Theme.Fonts.Display,
+								TextSize = Theme.TextSize.Title,
+							},
+						}),
+					},
+				}) :: any
+				else nil,
 			if props.Message
 				then scope:New("TextLabel")({
 					Name = "Message",
@@ -286,6 +371,68 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		return if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
 	end)
 
+	-- The confirm button; with `Hold`, a press over it fills it and confirms once full (letting go drains it).
+	local confirmSize = if props.CancelText
+		then UDim2.new(0.5, -Theme.Padding.Medium / 2, 1, 0)
+		else UDim2.fromScale(0.6, 1)
+	local confirmButton: Instance = Button(scope, {
+		LayoutOrder = 2,
+		Text = props.ConfirmText,
+		Variant = props.Variant or "primary",
+		Size = if hold then UDim2.fromScale(1, 1) else confirmSize,
+		Disabled = scope:Computed(function(use): boolean
+			return not use(canConfirm)
+		end),
+		OnClick = confirm,
+	})
+	if hold then
+		local function isPress(input: InputObject): boolean
+			return input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+		end
+		confirmButton = scope:New("Frame")({
+			Name = "Hold",
+			LayoutOrder = 2,
+			BackgroundTransparency = 1,
+			Size = confirmSize,
+			[Children] = {
+				confirmButton,
+				scope:New("TextButton")({
+					Name = "Press",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					Text = "",
+					AutoButtonColor = false,
+					ClipsDescendants = true,
+					ZIndex = 3,
+					[OnEvent("InputBegan")] = function(input: InputObject)
+						if isPress(input) then
+							setHolding(true)
+						end
+					end,
+					[OnEvent("InputEnded")] = function(input: InputObject)
+						if isPress(input) then
+							setHolding(false)
+						end
+					end,
+					[OnEvent("MouseLeave")] = function()
+						setHolding(false)
+					end,
+					[Children] = scope:New("Frame")({
+						Name = "Fill",
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.fromScale(use(holdProgress), 1)
+						end),
+						BackgroundColor3 = Theme.Plain,
+						BackgroundTransparency = 0.6,
+						BorderSizePixel = 0,
+						ZIndex = 3,
+					}),
+				}),
+			},
+		})
+	end
+
 	return scope:New("TextButton")({
 		Name = "ModalOverlay",
 		Size = UDim2.fromScale(1, 1),
@@ -311,8 +458,8 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 					return UDim2.fromOffset(r.right - r.left, 0)
 				end),
 				AutomaticSize = Enum.AutomaticSize.Y,
-				-- the wooden frame (its grain is a gradient over white); a danger dialog keeps a red frame
-				BackgroundColor3 = Theme.Plain,
+				-- the frame's dark background shows in the seams between planks (UI/Wood)
+				BackgroundColor3 = Wood.SEAM,
 				Active = true,
 
 				[Children] = {
@@ -320,11 +467,38 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Thickness = Theme.Size.FrameOuter,
-						Color = if props.Variant == "danger" then Theme.Wood.Danger else Theme.Wood.Edge,
+						Thickness = if danger then Theme.Stroke.Thick else Theme.Stroke.Normal,
+						Color = if danger then Wood.Tokens.DangerEdge else Theme.Wood.Edge,
 					}),
-					Wood.grain(scope),
-					Wood.studs(scope, compact, 3) :: any,
+					-- a danger dialog: a red glow round the frame
+					(if danger
+						then scope:New("Frame")({
+							Name = "Glow",
+							BackgroundTransparency = 1,
+							Size = UDim2.fromScale(1, 1),
+							Interactable = false,
+							[Children] = {
+								scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+								scope:New("UIStroke")({
+									ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+									Thickness = GLOW,
+									Color = Wood.Tokens.Danger,
+									Transparency = 0.6,
+								}),
+							},
+						})
+						else {}) :: any,
+					-- HUD R02: the wooden frame (planks, stiles, brass fittings; the atlas picture once uploaded)
+					Wood.frame(scope, {
+						Header = headerHeight,
+						Bottom = scope:Computed(function(use): number
+							return WindowFrame.FOOTER_GAP + WindowFrame.FOOTER + use(pad)
+						end),
+						Inset = inset,
+						Compact = compact,
+						ZIndex = 1,
+						FittingZIndex = 3,
+					}) :: any,
 					-- the title band, the board and the buttons, one under another (the studs stay out of the list)
 					scope:New("Frame")({
 						Name = "Stack",
@@ -345,6 +519,11 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 								end),
 								BackgroundTransparency = 1,
 								[Children] = {
+									Wood.rule(scope, {
+										Side = scope:Computed(function(use): number
+											return WindowFrame.CLOSE_INSET + use(closeWidth) + Theme.Padding.Small
+										end),
+									}),
 									Wood.plaque(scope, {
 										Text = props.Title,
 										TextSize = scope:Computed(function(use): number
@@ -415,9 +594,11 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 											scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 											scope:New("UIStroke")({
 												ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-												Thickness = Theme.Stroke.Normal,
-												Color = Theme.Wood.Inset,
+												Thickness = Theme.Stroke.Thin,
+												Color = Wood.Tokens.Ink,
 											}),
+											Wood.rim(scope, 1),
+											Wood.boardShadow(scope, 1),
 											body,
 										},
 									}),
@@ -456,18 +637,7 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 											OnClick = cancel,
 										}) :: any
 										else nil,
-									Button(scope, {
-										LayoutOrder = 2,
-										Text = props.ConfirmText,
-										Variant = props.Variant or "primary",
-										Size = if props.CancelText
-											then UDim2.new(0.5, -Theme.Padding.Medium / 2, 1, 0)
-											else UDim2.fromScale(0.6, 1),
-										Disabled = scope:Computed(function(use): boolean
-											return not use(canConfirm)
-										end),
-										OnClick = confirm,
-									}),
+									confirmButton,
 								},
 							}),
 						},

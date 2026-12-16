@@ -2,6 +2,10 @@
 -- Square button with a glyph icon (placeholder until real icons exist), optional hotkey badge and
 -- tooltip text. Minimum size respects the 44 px touch target. S59: optional "!" badge in the top-right corner.
 -- S119: optional `ArtKey` (Logic/UiArt): the white silhouette in the glyph colour replaces the glyph once loaded.
+-- R02 F0b-2 (family A, hud.minimapa): navy iron with an amber rim that lights up on hover; `Active` (its window is
+-- open) adds the glow of readiness. One mark in the top-right corner, by priority: `Urgent` / `Badge` a red "!",
+-- `Count` a number on an amber badge (something waits: 9+ above nine), `Spark` an amber ✽ (something new).
+-- `KeyInTip` moves the hotkey from the corner plaque into the tooltip ("Backpack (B)").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -27,14 +31,35 @@ export type Props = {
 	LayoutOrder: UsedAs<number>?,
 	Active: UsedAs<boolean>?, -- highlighted (e.g. window open)
 	Badge: UsedAs<boolean>?, -- S59: red "!" in the corner (something waits in the window)
-	BadgeText: UsedAs<string>?, -- audit R01 P2: the badge's text ("+3"; default "!"), the badge grows with it
 	Visible: UsedAs<boolean>?, -- S97: hidden while false (the mounts entry below the mount level)
 	Name: string?,
 	ArtKey: UsedAs<string?>?, -- S119
 	-- owner 2026-12-07 (Logic/HudBar): a right click, or a touch held SecondaryHold seconds, runs this instead of a click
 	OnSecondary: (() -> ())?,
 	SecondaryHold: number?,
+	-- R02: the corner mark (Urgent > Count > Spark; Badge = Urgent) and the hotkey in the tooltip
+	Urgent: UsedAs<boolean>?,
+	Count: UsedAs<number?>?,
+	Spark: UsedAs<boolean>?,
+	KeyInTip: boolean?,
 }
+
+local MARK = 16 -- the corner mark's side (px)
+
+-- The corner mark now: "urgent", "count", "spark" or nil.
+local function markOf(use: Fusion.Use, props: Props): string?
+	if (props.Urgent ~= nil and use(props.Urgent) == true) or (props.Badge ~= nil and use(props.Badge) == true) then
+		return "urgent"
+	end
+	local count = if props.Count ~= nil then use(props.Count) else nil
+	if count ~= nil and count > 0 then
+		return "count"
+	end
+	if props.Spark ~= nil and use(props.Spark) == true then
+		return "spark"
+	end
+	return nil
+end
 
 local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local hovered = scope:Value(false)
@@ -108,10 +133,31 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
-				Color = Theme.Brass.Line,
-				Transparency = scope:Computed(function(use): number
-					return if use(hovered) or use(props.Active) == true then 0 else 0.45
+				-- R02: the amber rim, lit while hovered or active
+				Color = scope:Computed(function(use): Color3
+					return if use(hovered) or use(props.Active) == true then Theme.Accent.Top else Theme.Iron.Border
 				end),
+				Transparency = scope:Computed(function(use): number
+					return if use(hovered) or use(props.Active) == true then 0 else 0.25
+				end),
+			}),
+			-- R02: the glow of readiness round an active button (its window is open)
+			scope:New("Frame")({
+				Name = "Glow",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(props.Active) == true
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 3,
+						Color = Theme.Glow.Ready,
+						Transparency = 0.6,
+					}),
+				},
 			}),
 			scope:New("UISizeConstraint")({
 				MinSize = Vector2.new(Theme.Size.MinTouch, Theme.Size.MinTouch),
@@ -123,7 +169,7 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 				Position = UDim2.fromScale(0.5, 0.5),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 			}),
-			if props.Hotkey
+			if props.Hotkey and not props.KeyInTip
 				then scope:New("TextLabel")({
 						Name = "Hotkey",
 						-- S136: the key on a small iron plaque in the corner
@@ -131,43 +177,67 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 						BackgroundTransparency = Theme.BadgeAlpha,
 						AnchorPoint = Vector2.new(1, 1),
 						Position = UDim2.new(1, -2, 1, -2),
-						Size = UDim2.fromOffset(18, 16),
+						Size = UDim2.fromOffset(Theme.Size.KeyHint, Theme.Size.KeyHint),
 						AutomaticSize = Enum.AutomaticSize.X,
 						Text = props.Hotkey,
 						Visible = scope:Computed(function(use): boolean
 							return (use(props.Hotkey) or "") ~= ""
 						end),
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
+						TextSize = Theme.TextSize.Tiny,
 						TextColor3 = Theme.Iron.Text,
 						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 					}) :: any
 				else nil,
-			if props.Badge
-				then scope:New("TextLabel")({
-					Name = "Badge",
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, 4, 0, -4),
-					Size = UDim2.fromOffset(18, 18),
-					AutomaticSize = if props.BadgeText then Enum.AutomaticSize.X else nil,
-					BackgroundColor3 = Theme.Iron.Danger,
-					Text = props.BadgeText or "!",
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Iron.DangerText,
-					ZIndex = 3,
-					Visible = props.Badge,
-					[Children] = {
-						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-						if props.BadgeText
-							then scope:New("UIPadding")({
-								PaddingLeft = UDim.new(0, 4),
-								PaddingRight = UDim.new(0, 4),
-							})
-							else nil,
-					} :: any,
-				}) :: any
-				else nil,
+			-- R02: one corner mark (urgent "!", a count, a spark)
+			scope:New("TextLabel")({
+				Name = "Badge",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, 4, 0, -4),
+				Size = UDim2.fromOffset(MARK, MARK),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if markOf(use, props) == "count" then Theme.Badge.Waiting else Theme.Badge.Urgent
+				end),
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if markOf(use, props) == "spark" then 1 else 0
+				end),
+				Text = scope:Computed(function(use): string
+					local mark = markOf(use, props)
+					if mark == "count" then
+						local count: number = (if props.Count ~= nil then use(props.Count) else nil) or 0
+						return if count > 9 then "9+" else tostring(count)
+					end
+					return if mark == "spark" then "✽" else "!"
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = scope:Computed(function(use): Color3
+					local mark = markOf(use, props)
+					if mark == "count" then
+						return Theme.Badge.WaitingText
+					end
+					return if mark == "spark" then Theme.Badge.New else Theme.Badge.UrgentText
+				end),
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = scope:Computed(function(use): number
+					return if markOf(use, props) == "spark" then 0.2 else 1
+				end),
+				ZIndex = 3,
+				Visible = scope:Computed(function(use): boolean
+					return markOf(use, props) ~= nil
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Color = Theme.Shade,
+						Transparency = scope:Computed(function(use): number
+							return if markOf(use, props) == "spark" then 1 else 0
+						end),
+					}),
+				},
+			}),
 		},
 	})
 
@@ -175,8 +245,23 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 	if onSecondary then
 		swallow = LongPress.bind(scope, button :: GuiButton, props.SecondaryHold or 0.55, onSecondary)
 	end
-	if props.Tooltip then
-		Tooltip.attach(scope, button :: GuiObject, props.Tooltip)
+	local tip = props.Tooltip
+	if tip ~= nil then
+		local hotkey = props.Hotkey
+		if props.KeyInTip and hotkey ~= nil then
+			-- R02: the key in the tooltip, not on the button
+			Tooltip.attach(
+				scope,
+				button :: GuiObject,
+				scope:Computed(function(use): string
+					local key = use(hotkey) or ""
+					local text = use(tip)
+					return if key ~= "" then `{text} ({key})` else text
+				end)
+			)
+		else
+			Tooltip.attach(scope, button :: GuiObject, tip)
+		end
 	end
 	return button
 end

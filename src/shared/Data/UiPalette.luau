@@ -5,16 +5,16 @@
 -- with its WCAG minimum (text 4.5:1, informative edges 3:1) and tests/uipalette.spec checks each one. Decorative lines
 -- (`rule`, `brass.line`, the wood's grain and seams) carry no information and are not in PAIRS.
 --
--- Owner 2026-12-09 (his plan "zrobić w stylu drewnianej tablicy": a wooden frame, tabs on top and on the left in the
--- colour of stone, a brown background inside and white text, like his reference quest journal): the window surface
--- keeps its role name `paper` but is the dark-brown board now (it was light parchment with dark ink); `wood` is the
--- frame, the title bar and the footer band around it, `stone` the tabs, the section bars and the plain buttons.
--- The rarities keep their parchment colours (Rarities.textHex / paperHex) for the wiki's light pages; the game draws
--- rarity names in their night colours on every surface (UI/ItemText).
+-- Owner 2026-12-09 (his plan "zrobić w stylu drewnianej tablicy"): a wooden frame, tabs on top and on the left in the
+-- colour of stone, a dark board inside and light text. R02 F0a (owner 2026-12-15, family A "Iron and amber"): the
+-- board is navy (`paper` keeps its role name), the frame dark oak (`wood`), the stone cold (`stone`), the HUD navy
+-- iron with an amber rim (`iron`), the primary button amber (`accent`). The rarities keep their parchment colours
+-- (Rarities.textHex / paperHex) for the wiki's light pages; the game draws rarity names in their night colours on
+-- every surface (UI/ItemText).
 --
 -- Two surfaces with the same roles:
---   paper  the inside of windows (the dark-brown board, white text)
---   iron   title bars of popovers, tooltips, HUD, overlays, nameplates (dark iron, parchment-coloured text)
+--   paper  the inside of windows (the navy board, light text)
+--   iron   title bars of popovers, tooltips, HUD, overlays, nameplates (navy iron, warm light text)
 -- Roles: surface (base), raised (slot, card), sunken (field, alternate row), hover, selected, text, textMuted, label
 -- (upper-case section labels), heading, border (informative edge), rule (decorative line), accent (primary button)
 -- with accentText, danger (error text and danger button) with dangerText (text on a danger button), success,
@@ -45,43 +45,47 @@ export type Surface = {
 
 export type Pair = { fg: string, bg: string, min: number, what: string }
 
+-- R02 F0a (family A "Iron and amber", owner 2026-12-15, art/zespol/hud/_kit/kit.css ?r=A): the board inside windows
+-- is the navy board (kit --board / --board2 / --board-sunk), its text cold white, labels and headings warm brass;
+-- the primary button is amber with dark text (P3: amber replaces the 2026-12-09 green).
 local paper: Surface = {
-	surface = "#2E2219", -- owner 2026-12-09: the board inside the wooden frame (S135 parchment #EFE3C6)
-	raised = "#3B2D21",
-	sunken = "#241A13",
-	hover = "#4A3829",
-	selected = "#523F2E",
-	text = "#F6F0E7",
-	textMuted = "#CDBEA9",
-	label = "#DCC7A2",
-	heading = "#F8E6BC",
-	border = "#937A5B",
-	rule = "#5E4935",
-	accent = "#3E7B2C", -- the reference's green button
-	accentText = "#FFFFFF",
-	danger = "#FF9C8E",
+	surface = "#1E2230", -- kit --board (owner 2026-12-09 brown board #2E2219, S135 parchment #EFE3C6)
+	raised = "#262B3C", -- kit --board2 (slot, card)
+	sunken = "#151925", -- kit --board-sunk (field, alternate row)
+	hover = "#2F3549",
+	selected = "#383F57",
+	text = "#EEF0F6",
+	textMuted = "#A9B1C6",
+	label = "#D9C39A",
+	heading = "#F4DDA6",
+	border = "#7C86A3",
+	rule = "#3A4157", -- kit --board-line
+	accent = "#C9862F", -- R02 P3: amber primary button (was the reference's green #3E7B2C)
+	accentText = "#1B1206",
+	danger = "#FF8A7E",
 	dangerText = "#2A1810",
 	success = "#96D981",
 	warning = "#F2BA52",
 	link = "#93C4F7",
 }
 
+-- R02 F0a: the HUD's navy iron (kit --hud-bg #1E2638 -> #141A29) with an amber rim (kit --hud-edge).
 local iron: Surface = {
-	surface = "#2A2016",
-	raised = "#3B2E1C",
-	sunken = "#211910",
-	hover = "#46371F",
-	selected = "#4E3D24",
-	text = "#F3E6C4",
-	textMuted = "#CDB98F",
-	label = "#D8C08A",
-	heading = "#E8C25A",
-	border = "#A08654",
-	rule = "#6B5434",
-	accent = "#4E6A26",
-	accentText = "#F3E6C4",
-	danger = "#FF8A7E",
-	dangerText = "#2A2016",
+	surface = "#1B2230",
+	raised = "#2A3344",
+	sunken = "#121722",
+	hover = "#323C50",
+	selected = "#3A4560", -- kit --slate
+	text = "#F1E7D2", -- kit --hud-text
+	textMuted = "#AFB6C8", -- kit --hud-muted
+	label = "#D9C39A",
+	heading = "#F0CB78",
+	border = "#B98A4A", -- kit --hud-edge (the amber rim)
+	rule = "#5E4A30", -- kit --hud-edge2
+	accent = "#C9862F",
+	accentText = "#1B1206",
+	danger = "#FFA196",
+	dangerText = "#1B1206",
 	success = "#8FD07A",
 	warning = "#E8B04A",
 	link = "#8DB8F0",
@@ -92,53 +96,71 @@ local UiPalette = {}
 UiPalette.paper = paper
 UiPalette.iron = iron
 
--- Window frame and accents: `frame` the strong edge (a selected card, a highlighted offer, the minimap's frame; S135 the
--- iron frame #4A3A24, a bright bronze on the dark board since 2026-12-09), `line` the inner brass line (decorative),
--- `bright` gold text accents on iron (guild tag, own name on the nameplate).
+-- Window frame and accents: `frame` the strong edge (a selected card, a highlighted offer, the minimap's frame),
+-- `line` the inner brass line (decorative), `bright` gold text accents on iron (guild tag, own name on the nameplate).
+-- R02 F0a: the brass ramp of family A, `light` -> `frame` -> `dark` (kit button edge #F3D9A0 -> #B98A4A -> #4E3416:
+-- okucia, rivets, the rim of the primary button and of the rarity fittings).
 UiPalette.brass = {
-	frame = "#B08A4E",
-	line = "#B89B5E",
+	light = "#F3D9A0",
+	frame = "#B98A4A",
+	dark = "#4E3416",
+	line = "#A8844E",
 	bright = "#E8C25A",
 }
 
--- Owner 2026-12-09: the wooden frame of windows and dialogs (UI/Wood): `base` / `light` / `dark` the planks' grain,
--- `seam` the joints between planks, `edge` the frame's outer line, `bevel` its lit inner edge, `inset` the dark line
--- round the board, `plaque` / `plaqueEdge` / `plaqueText` the title plaque, `close*` the red ×, `stud` / `studEdge`
--- the corner rivets, `primaryEdge` the light frame of a green button, `danger` / `dangerText` a red button.
-UiPalette.wood = {
-	base = "#6E4828",
-	light = "#85593A",
-	dark = "#553620",
-	seam = "#2F1D0F",
-	edge = "#1C1209",
-	bevel = "#A57B55",
-	inset = "#140D08",
-	plaque = "#25221F",
-	plaqueEdge = "#BEB6A9",
-	plaqueText = "#FFFFFF",
-	close = "#A8261D",
-	closeHover = "#C9342A",
-	closeEdge = "#EBD8C6",
-	closeText = "#FFFFFF",
-	stud = "#C9B48A",
-	studEdge = "#3A2614",
-	primaryEdge = "#B5DC9A",
-	danger = "#9E2B22",
-	dangerText = "#FFFFFF",
+-- R02 F0a (P3): the amber of the primary button and of every "on" state (toggle, slider fill, chosen segment's
+-- underline, selected row's stripe): `base` the face, `top` its lit top, `hot` the lamp-hot highlight, `deep` the
+-- bottom of its gradient, `text` dark text on it, `edgeLight` / `edgeDark` the brass rim, `glow` its halo.
+UiPalette.accent = {
+	base = "#C9862F",
+	top = "#E5A54A",
+	hot = "#FFD08A",
+	deep = "#96631F",
+	text = "#1B1206",
+	edgeLight = "#FFF0C8",
+	edgeDark = "#4E3416",
+	glow = "#FFB35C",
 }
 
--- Owner 2026-12-09: stone for the tabs (on top and on the left), the section bars and the plain buttons: `face` a
--- tab / button, `top` the lighter top of its gradient, `hover`, `selected` the chosen tab (white text), `edge` its dark
+-- Owner 2026-12-09, R02 F0a family A: the dark oak frame of windows and dialogs (UI/Wood): `base` / `light` / `dark`
+-- the planks' grain (kit #3E2C1F / #57402C / #24180F), `seam` the joints between planks, `edge` the frame's outer line,
+-- `bevel` its lit inner edge, `inset` the dark line round the board, `plaque` / `plaqueEdge` / `plaqueText` the title
+-- plaque, `close*` the red x, `stud` / `studEdge` the corner rivets, `primaryEdge` the light rim of the primary
+-- (amber) button, `danger` / `dangerText` a red button.
+UiPalette.wood = {
+	base = "#3E2C1F",
+	light = "#57402C",
+	dark = "#24180F",
+	seam = "#120C07",
+	edge = "#120C07",
+	bevel = "#7B5A3C",
+	inset = "#0B0F18",
+	plaque = "#141823",
+	plaqueEdge = "#C9A050",
+	plaqueText = "#F6E7C4",
+	close = "#A8362A",
+	closeHover = "#C4473A",
+	closeEdge = "#EBD8C6",
+	closeText = "#FFFFFF",
+	stud = "#D9B678",
+	studEdge = "#3A2A12",
+	primaryEdge = "#F3D9A0",
+	danger = "#8E2A20",
+	dangerText = "#FFF1EC",
+}
+
+-- Owner 2026-12-09, R02 F0a: cold stone for the tabs, the section bars and the plain buttons (kit --stone / --stone2):
+-- `face` a tab / button, `top` the lighter top of its gradient, `hover`, `selected` the chosen tab, `edge` its dark
 -- outline, `bevel` the light line on its top edge (decorative), `text` / `textMuted` (an unchosen tab's label).
 UiPalette.stone = {
-	face = "#4A4642",
-	top = "#5A5550",
-	hover = "#57524D",
-	selected = "#6E6963",
-	edge = "#24211F",
-	bevel = "#9D978E",
-	text = "#FFFFFF",
-	textMuted = "#D6D0C7",
+	face = "#3B4152",
+	top = "#4A5165",
+	hover = "#4F576C",
+	selected = "#5A6278",
+	edge = "#10131B",
+	bevel = "#8A93AE",
+	text = "#F1F3F8",
+	textMuted = "#C9CED9",
 }
 
 -- drzewka 2.0 (2026-12-15): the colour of a class direction in the skills window by its role (SkillsWindow/TreeTab):
@@ -152,13 +174,16 @@ UiPalette.direction = {
 	default = "#B08A4E",
 }
 
--- Resource bars: the fills on the dark `track` (>= 3:1 each).
+-- Resource bars: the fills on the dark `track` (>= 3:1 each; the shield and the heal too).
 UiPalette.resource = {
 	hp = "#D0402F",
 	mana = "#4A7BE0",
 	energy = "#D9B23A",
 	exp = "#9563DE",
-	track = "#1A140C",
+	track = "#0C0F18", -- R02 F0a: kit --track (navy black)
+	-- R02 F0a (hud.postac / hud.grupa): an absorb shield over the HP bar and an incoming heal after its fill
+	shield = "#CFE3FF",
+	heal = "#7DE06A",
 }
 
 -- PvP zones (S16; the wiki reads them from here since S135).
@@ -244,6 +269,62 @@ UiPalette.itemTip = {
 	good = "#8FD07A",
 	bad = "#FF8A7E",
 	caption = "#CFE6F5", -- "Założone" over the worn item's panel
+}
+
+-- R02 F0a (hud.dymki P5): the comparison column of the item tooltip: `better` / `worse` a stat above / below the worn
+-- item, `same` an equal one (muted, so the eye goes to the changes). Theme.ItemTipDelta.
+UiPalette.itemTip.delta = {
+	better = "#8FD07A",
+	worse = "#FF8A7E",
+	same = "#8C9AAE",
+}
+
+-- R02 F0a (hud.sloty P6): the "+N" upgrade plaque grows with the level: +1-3 cream, +4-6 gold, +7-9 a burning amber
+-- plaque (`flame` / `flameDeep` its fill, `flameText` its digits); the plaque behind cream and gold is iron.sunken.
+UiPalette.upgrade = {
+	low = "#EDE3CC",
+	mid = "#FFD36A",
+	flame = "#C9862F",
+	flameDeep = "#7A4A12",
+	flameText = "#FFF1C4",
+}
+
+-- R02 F0a: slot and button marks (hud.sloty P3/P4, hud.minimapa): `better` the green ▲ "better than worn" (fill
+-- `better`, glyph `betterText`), `new` the amber spark ✦ of a new item / a new thing in a menu, `waiting` the
+-- count badge (something waits: rewards to collect), `urgent` the red badge (act now), `req` the red strip
+-- "Lv 42" under an item the character cannot use yet, `bound` the chain ring of a bound item.
+UiPalette.badge = {
+	better = "#3E9A2E",
+	betterText = "#FFFFFF",
+	new = "#FFC46E",
+	waiting = "#C9862F",
+	waitingText = "#1B1206",
+	urgent = "#C4473A",
+	urgentText = "#FFFFFF",
+	req = "#7A1E18",
+	reqText = "#FFB4A8",
+	bound = "#B89CE0",
+}
+
+-- R02 F0a (family C's lamp light, kept in A): the glow of readiness (a skill off cooldown, a button to press, a
+-- hovered amber control) and of the lamp-hot highlight.
+UiPalette.glow = {
+	ready = "#E5A54A",
+	lamp = "#FFB35C",
+	hot = "#FFD08A",
+}
+
+-- R02 F0a (hud.sloty P1): an item slot's face (kit .is: `top` -> `bottom`), the empty slot, the Heroic inner rim and
+-- the state ring drawn 5 px OUTSIDE the slot (the rarity frame always stays): `hover`, `selected`, drop `ok` / `bad`.
+UiPalette.slot = {
+	top = "#283048",
+	bottom = "#121726",
+	empty = "#1A2133",
+	heroicRim = "#9CC4FF",
+	hover = "#F4EEE2",
+	selected = "#FFF2D2",
+	ok = "#7DE06A",
+	bad = "#FF6A5E",
 }
 
 -- S136: HUD tiles and monster / NPC plates are iron with this background transparency; their pairs are checked on the
@@ -521,7 +602,7 @@ local function buildPairs(): { Pair }
 		min = UiPalette.MIN_TEXT,
 		what = "brass.bright on iron.raised",
 	})
-	for _, key in { "hp", "mana", "energy", "exp" } do
+	for _, key in { "hp", "mana", "energy", "exp", "shield", "heal" } do
 		table.insert(out, {
 			fg = (UiPalette.resource :: any)[key],
 			bg = UiPalette.resource.track,
@@ -627,6 +708,37 @@ local function buildPairs(): { Pair }
 		add((tip :: any)[role], tip.header, UiPalette.MIN_TEXT, `itemTip.{role} on itemTip.header`)
 	end
 	add(tip.frame, tip.surface, UiPalette.MIN_EDGE, "itemTip.frame on itemTip.surface")
+	for key, hex in tip.delta :: { [string]: string } do
+		add(hex, tip.surface, UiPalette.MIN_TEXT, `itemTip.delta.{key} on itemTip.surface`)
+		add(hex, tip.header, UiPalette.MIN_TEXT, `itemTip.delta.{key} on itemTip.header`)
+	end
+	-- R02 F0a: the amber primary button (text on every tone of its face), the "on" toggle / chosen segment
+	local accent = UiPalette.accent
+	for _, bg in { "base", "top", "hot" } do
+		add(accent.text, (accent :: any)[bg], UiPalette.MIN_TEXT, `accent.text on accent.{bg}`)
+	end
+	add(accent.base, paper.surface, UiPalette.MIN_EDGE, "accent.base on paper.surface (a filled control)")
+	add(accent.base, paper.sunken, UiPalette.MIN_EDGE, "accent.base on paper.sunken (slider fill, toggle on)")
+	add(accent.top, paper.raised, UiPalette.MIN_EDGE, "accent.top on paper.raised (chosen segment underline)")
+	add(wood.plaqueText, wood.danger, UiPalette.MIN_TEXT, "wood.plaqueText on wood.danger")
+	-- R02 F0a: "+N" plaques and slot marks
+	local up = UiPalette.upgrade
+	add(up.low, iron.sunken, UiPalette.MIN_TEXT, "upgrade.low on iron.sunken")
+	add(up.mid, iron.sunken, UiPalette.MIN_TEXT, "upgrade.mid on iron.sunken")
+	add(up.flameText, up.flameDeep, UiPalette.MIN_TEXT, "upgrade.flameText on upgrade.flameDeep")
+	local b = UiPalette.badge
+	add(b.betterText, b.better, UiPalette.MIN_EDGE, "badge.betterText on badge.better (the ▲ glyph)")
+	add(b.waitingText, b.waiting, UiPalette.MIN_TEXT, "badge.waitingText on badge.waiting")
+	add(b.urgentText, b.urgent, UiPalette.MIN_TEXT, "badge.urgentText on badge.urgent")
+	add(b.reqText, b.req, UiPalette.MIN_TEXT, "badge.reqText on badge.req")
+	add(b.new, iron.surface, UiPalette.MIN_EDGE, "badge.new on iron.surface")
+	add(b.new, paper.raised, UiPalette.MIN_EDGE, "badge.new on paper.raised")
+	-- the slot's state ring outside the slot, on the board and on the HUD
+	for _, key in { "hover", "selected", "ok", "bad" } do
+		add((UiPalette.slot :: any)[key], paper.surface, UiPalette.MIN_EDGE, `slot.{key} on paper.surface`)
+		add((UiPalette.slot :: any)[key], iron.surface, UiPalette.MIN_EDGE, `slot.{key} on iron.surface`)
+	end
+	add(UiPalette.glow.ready, iron.surface, UiPalette.MIN_EDGE, "glow.ready on iron.surface")
 	-- Owner 2026-12-15 (minimap audit P3, P4): the map's symbol and dot colours on the dark plate, north on the rim
 	local map = UiPalette.map
 	for _, key in

@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="cel.css">
+<style>
+.mm{right:16px;top:52px;width:150px;height:150px}
+.ab{left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:5px;padding:6px 8px}
+.pf{left:14px;top:14px;width:270px;height:66px}
+/* boss B: segmenty faz + herb */
+.bossB{left:290px;top:18px;width:700px;height:120px}
+.crest{position:absolute;left:50%;top:0;transform:translateX(-50%);width:76px;height:88px;z-index:4;
+  clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);background:linear-gradient(180deg,#FF9F1C,#8A4A10);padding:3px}
+.crest>div{width:100%;height:100%;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);background:radial-gradient(circle at 50% 35%,#6B4A2E,#1E1009 75%);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;color:#F6E6C2}
+.crest>div .hs{width:56px;height:56px;filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 3px #000A)}
+.ribbon{position:absolute;top:20px;height:30px;display:flex;align-items:center;padding:0 18px;font-family:var(--title-font);font-weight:900;font-size:17px;color:var(--n-boss);text-shadow:0 1px 2px #000;
+  background:linear-gradient(180deg,#1E2638,#121827);border-top:1.5px solid var(--hud-edge);border-bottom:1.5px solid var(--hud-edge);box-shadow:0 4px 10px #000A}
+.ribbon.l{right:calc(50% + 34px);clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);justify-content:flex-end}
+.ribbon.r{left:calc(50% + 34px);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);font-family:var(--body-font);font-size:13px;color:var(--hud-text);gap:6px}
+.segs{position:absolute;left:0;right:0;top:94px;display:flex;gap:10px}
+.seg{position:relative;flex:1;height:22px;background:var(--track);border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1.5px var(--hud-edge2),inset 0 2px 4px #000C;overflow:hidden}
+.seg>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,var(--hp2),var(--hp) 62%,#7A1C17 70%,#5A120F)}
+.seg>i::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(#FFFFFF40,#FFFFFF08)}
+.seg.cur{box-shadow:0 0 0 2px var(--n-boss),0 0 14px #FF9F1C77,inset 0 2px 4px #000C}
+.seg.fut>i{filter:saturate(.35) brightness(.6)}
+.seg>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.seg .rn{font-family:var(--title-font);color:var(--elite-hi)}
+.fuse{position:absolute;left:120px;right:120px;top:124px;height:16px}
+.fuse .ln{position:absolute;left:0;right:0;top:7px;height:3px;background:#0008;border-radius:2px}
+.fuse .ln>i{position:absolute;left:0;top:0;bottom:0;width:64%;background:linear-gradient(90deg,#FFB35C00,#FFB35C);box-shadow:0 0 8px #FFB35C}
+.fuse .sp{position:absolute;left:64%;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(#FFF,#FFD08A 40%,#FFB35C00 70%)}
+.fuse .lb{position:absolute;left:50%;top:13px;transform:translateX(-50%);font-size:12px;font-weight:800;color:#FFD08A;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap}
+/* cel B: medalion z pierścieniem życia + wstęga */
+.ringT{position:absolute;display:flex;align-items:center}
+.ringT .rg{position:relative;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--hp2) var(--p),#20263A 0);padding:6px;box-shadow:0 0 0 2px #000,0 4px 10px #000A;z-index:3}
+.ringT .rg>div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 38%,#55648C,#1A2140 72%);border:2px solid var(--hud-edge);display:flex;align-items:center;justify-content:center;color:#F1E7D2;box-shadow:inset 0 0 0 2px #C9862F,inset 0 0 12px #000;background:radial-gradient(circle at 50% 30%,#535C70,#262C38 60%,#11141B)}
+.ringT .rg>div .hs{width:44px;height:44px;filter:drop-shadow(0 1px 0 #000)}
+.ribbon .hi{width:15px;height:15px}
+.fuse .lb .hi{width:14px;height:14px}
+.ringT .rg .pc{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);padding:0 6px;border-radius:8px;background:var(--hud-inner);border:1.5px solid var(--hud-edge);font-size:12px;font-weight:800;color:var(--hud-text)}
+.ringT .rb{margin-left:-14px;height:46px;padding:4px 16px 0 22px;background:linear-gradient(180deg,#1E2638F2,#121827F2);border-top:1.5px solid var(--hud-edge);border-bottom:1.5px solid var(--hud-edge);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.ringT .rb .n{font-family:var(--title-font);font-weight:700;font-size:16px;color:var(--n-normal);white-space:nowrap}
+.ringT .rb .s{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--hud-muted);font-weight:600}
+.ringT.elite .rg>div{border-color:var(--elite)} .ringT.elite .rb{border-color:var(--elite)} .ringT.elite .rb .n{color:var(--n-elite)}
+</style></head><body>
+<div class="screen brama">
+  <div class="label-chip" data-rodzina-label></div>
+  <div class="ghosthud">
+    <div class="abs hud pf"></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs hud ab"><span class="slot" data-h="miecz"></span><span class="slot" data-h="wir"></span><span class="slot" data-h="tarcza"></span><span class="slot" data-h="wybuch"></span><span class="slot" data-h="ogien"></span></div>
+  </div>
+
+  <div class="abs bossB">
+    <div class="crest"><div data-h="goblin"></div></div>
+    <div class="ribbon l">Grimrok, Wódz Goblinów</div>
+    <div class="ribbon r"><span style="display:flex;align-items:center;gap:3px;color:#CFE6FF"><i class="hi" data-h="tarcza"></i>6</span><span style="display:flex;align-items:center;gap:3px;color:#FF8A7E"><i class="hi" data-h="ogien"></i>1:12</span></div>
+    <div class="segs">
+      <div class="seg"><i style="width:0"></i><b><span class="rn">I</span><span></span></b></div>
+      <div class="seg cur"><i style="width:66%"></i><div class="shieldfx"></div><b><span class="rn">II</span><span>58%</span></b></div>
+      <div class="seg fut"><i style="width:100%"></i><b><span class="rn">III</span><span></span></b></div>
+    </div>
+    <div class="fuse"><div class="ln"><i></i></div><div class="sp"></div><div class="lb"><i class="hi" data-h="wir"></i> Wir ostrzy · 1,1 s</div></div>
+  </div>
+
+  <!-- pomocnik jako medalion z pierścieniem -->
+  <div class="ringT" style="left:500px;top:186px;--p:35%">
+    <div class="rg"><div data-h="zwiad"></div><span class="pc">35%</span></div>
+    <div class="rb"><div class="n">Goblin Zwiadowca</div><div class="s">Lv 19 · <i class="hi" data-h="tarcza" style="color:#CFE6FF"></i> osłania bossa</div></div>
+  </div>
+
+  <!-- poza lochem: elita -->
+  <div class="label-chip" style="left:40px;top:430px;font-size:12px">Poza lochem: elita</div>
+  <div class="ringT elite" style="left:40px;top:470px;--p:81%">
+    <div class="rg"><div data-h="wilk"></div><span class="pc">81%</span></div>
+    <div class="rb"><div class="n">Wilk Zamieci ★</div><div class="s">Lv 40 · 8 m</div></div>
+  </div>
+
+  <span class="callout" data-n="1" style="left:70px;top:120px;max-width:200px">Każda faza = osobny odcinek; trwająca świeci</span>
+  <span class="callout" data-n="2" style="left:1000px;top:240px;max-width:240px">Herb bossa nad paskiem, szał i tarcza na wstędze</span>
+  <span class="callout" data-n="3" style="left:900px;top:150px;max-width:220px">Czar jako lont z iskrą: lżej niż pasek</span>
+  <span class="callout" data-n="4" style="left:280px;top:300px;max-width:260px">Cel = medalion z pierścieniem życia (styl Lost Ark)</span>
+</div>
+<script src="../_kit/kit.js"></script>
+<script src="cel.js"></script>
+</body></html>

@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../okno/okno.css"><link rel="stylesheet" href="kontrolki.css">
+<style>
+.ghosthud{opacity:.3;filter:saturate(.6)}
+.setw{left:150px;top:84px;width:980px;height:520px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.grp{margin-bottom:10px}
+.srow{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 10px;font-size:14px;box-shadow:inset 0 -1px 0 #00000080, 0 1px 0 #FFFFFF08}
+.srow .lab{flex:1;white-space:nowrap}
+.srow .ico{width:18px;height:18px;color:var(--label);opacity:.9}
+.srows{margin:2px 0 0 14px}
+.setw .ow-board{padding:12px 24px 12px 18px}
+.foot{display:flex;align-items:center;gap:12px;width:100%;padding:0 22px}
+.setw .ow-foot{height:62px;padding-top:10px}
+.kin.wood{background:#0B0D14E6}
+.ring.r{border-radius:8px}
+</style></head><body>
+<div class="screen dim">
+ <div class="label-chip" data-rodzina-label></div>
+ <div class="ghosthud">
+  <div class="hud pad abs" style="left:14px;top:46px;width:230px;height:62px"></div>
+  <div class="minimap abs" style="right:16px;top:50px;width:150px;height:150px"></div>
+  <div class="hud abs" style="left:334px;top:654px;width:612px;height:56px"></div>
+ </div>
+
+ <div class="ow abs setw">
+  <div class="ow-head">
+   <div class="ow-q">?</div>
+   <div class="plqw"><div class="plq"><i class="gem"></i><span>Ustawienia</span><i class="gem"></i></div></div>
+   <div class="ow-x">×</div>
+  </div>
+  <div class="ow-body"><div class="ow-board">
+   <div class="cols2">
+    <div>
+     <div class="grp"><div class="ksec"><span class="ar"></span>Dźwięk<span class="rule"></span></div>
+      <div class="srows">
+       <div class="srow"><svg class="ico"><use href="#k-spk"/></svg><span class="lab">Efekty</span><span class="ksl" style="--v:80%;--w:170px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">80%</span></span></div>
+       <div class="srow"><svg class="ico"><use href="#k-note"/></svg><span class="lab">Muzyka</span><span class="ksl hov" style="--v:60%;--w:170px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">60%</span></span></div>
+       <div class="srow"><svg class="ico" style="opacity:.5"><use href="#k-mute"/></svg><span class="lab" style="color:var(--muted)">Otoczenie</span><span class="ksl" style="--v:0%;--w:170px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val" style="color:var(--muted)">0%</span></span></div>
+      </div></div>
+     <div class="grp"><div class="ksec"><span class="ar"></span>Grafika i kamera<span class="rule"></span></div>
+      <div class="srows">
+       <div class="srow"><svg class="ico"><use href="#k-eye"/></svg><span class="lab">Jakość grafiki</span><span class="kseg"><span>Niska</span><span class="on">Średnia</span><span>Wysoka</span></span></div>
+       <div class="srow"><svg class="ico"><use href="#k-cam"/></svg><span class="lab">Kamera</span><span class="kseg"><span class="on">Swobodna</span><span>Z góry</span></span></div>
+       <div class="srow"><span style="width:18px"></span><span class="lab">Czułość kamery</span><span class="ksl" style="--v:45%;--w:170px"><span class="tr"><span class="fi"></span><span class="mid" style="--m:50%"></span><span class="kn"></span></span><span class="val">0,9×</span></span></div>
+      </div></div>
+    </div>
+    <div>
+     <div class="grp"><div class="ksec"><span class="ar"></span>Walka<span class="rule"></span></div>
+      <div class="srows">
+       <div class="srow"><span class="lab">Automatyczny cel</span><span class="ki">i</span><span style="width:8px"></span><span class="ksw on"></span></div>
+       <div class="srow"><span class="lab">Odczucie trafień</span><span class="ki on">i</span><span style="width:8px"></span><span class="ksl" style="--v:70%;--w:120px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">70%</span></span></div>
+       <div class="srow"><span class="lab">Liczby obrażeń</span><span class="ksel" style="--w:184px"><span class="lb">Moje i otrzymane</span><span class="ch"><svg class="chev"><use href="#k-cv"/></svg></span></span></div>
+       <div class="srow"><span class="lab">Ostrzeżenie: mało życia</span><span class="ksw"></span></div>
+      </div></div>
+     <div class="grp" style="margin-top:14px"><div class="ksec fold"><span class="ar"></span>Interfejs<span class="rule"></span><span class="sum">Układ HUD: własny</span></div></div>
+     <div class="grp"><div class="ksec fold hov"><span class="ar"></span>Łup i handel<span class="rule"></span><span class="sum">Ukryj: Zwykłe</span></div></div>
+     <div class="grp"><div class="ksec fold"><span class="ar"></span>Społeczność<span class="rule"></span><span class="sum">Szepty: znajomi</span></div></div>
+    </div>
+   </div>
+   <div class="ow-scroll"><i style="--t:4%;--h:70%"></i></div>
+  </div></div>
+  <div class="ow-foot"><div class="foot">
+   <span class="kin wood" style="--w:200px"><span class="ph">Kod nagrody</span></span><span class="kb">Odbierz</span>
+   <span style="flex:1"></span>
+   <span class="kb g">Przywróć domyślne</span><span class="kb p">Gotowe</span>
+  </div></div>
+ </div>
+
+ <div class="ring r" style="left:980px;top:532px;width:118px;height:54px"></div>
+ <div class="callout" data-n="1" style="left:920px;top:626px;max-width:330px">Przyciski to tablice ze ściętymi rogami w mosiężnej obwódce</div>
+ <div class="ring r" style="left:180px;top:146px;width:142px;height:36px"></div>
+ <div class="callout" data-n="2" style="left:170px;top:34px;max-width:330px">Romb pełny = sekcja otwarta, pusty = zwinięta; bez paska, sama linia</div>
+ <div class="ring r" style="left:1000px;top:188px;width:100px;height:44px"></div>
+ <div class="callout" data-n="3" style="left:820px;top:34px;max-width:330px">Przełącznik 64 px: napis WŁ/WYŁ 12 px, włączony = świecący klejnot</div>
+ <div class="ring r" style="left:648px;top:350px;width:452px;height:124px"></div>
+ <div class="callout" data-n="4" style="left:580px;top:626px;max-width:360px">Zwinięta sekcja mówi po prawej, co w środku</div>
+</div>
+<script src="../okno/okno.js"></script><script src="ikony.js"></script><script src="../_kit/kit.js"></script></body></html>

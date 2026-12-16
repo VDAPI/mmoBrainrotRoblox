@@ -215,7 +215,7 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		T.expect(
 			TopBand.toastShift(600, width, TopBand.TOAST_TOP, { left = 300, top = 100, right = 590, bottom = 200 })
 		)
-			.toBe(TopBand.EDGE - 40)
+			.toBe(TopBand.EDGE - (600 - width) / 2)
 		-- package B: the band's toast moves beside a tile at the zone's end where it fits in the zone, else under it
 		local sw, sh = 1920, 1080
 		local zone = TopBand.zone({ w = sw, h = sh, bar = 0, device = "pc", items = {} })
@@ -261,8 +261,12 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 			.toBe(true)
 		local achievement = TopBand.BANNERS.achievement
 		local pushed = TopBand.underBars(achievement.top, 58, nil, k)
-		T.expect(math.abs(TopBand.toastTop({ achievement = true }, bar) - (pushed + 104 + TopBand.GAP)) < EPS)
-			.toBe(true)
+		T.expect(
+			math.abs(
+				TopBand.toastTop({ achievement = true }, bar)
+					- (pushed + achievement.bottom - achievement.top + TopBand.GAP)
+			) < EPS
+		).toBe(true)
 		T.expect(TopBand.toastTop({}, bar)).toBe(TopBand.TOAST_TOP)
 		-- package B: on every screen, with every bar, the band and everything placed in it stand GAP under the bar
 		local problems: { string } = {}
@@ -357,11 +361,13 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		T.expect(string.find(notify, "ctx.held = held", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(notify, "held[tostring(e.id)] = r.top", 1, true) ~= nil).toBe(true)
 		-- the tutorial's tile at its default place (the closing one) ends GAP over the cast bar, right over the bar (UI
-		-- package A: the cast bar stands in Logic/HudZones' cast line, Logic/TutorialTile places the tile)
+		-- package A: the cast bar stands in Logic/HudZones' cast line, Logic/TutorialTile places the tile); HUD R02
+		-- uklad-2: on PC GAP over the console over the bar (tests/tutorial.spec checks it keeps off the console)
 		local cast = fs.readFile("src/client/UI/Screens/Hud/CastBar.luau")
 		T.expect(string.find(cast, 'HudSlots.at(scope, "castLine")', 1, true) ~= nil).toBe(true)
 		local tile = fs.readFile("src/shared/Logic/TutorialTile.luau")
-		local over = "TutorialTile.OVER_BAR = HudZones.CAST_BAR.bottom + HudZones.CAST_BAR.h + TutorialTile.GAP"
+		local over =
+			"TutorialTile.OVER_BAR = HudZones.ACTION_BAR.bottom + HudZones.ACTION_BAR.slot + consoleHeight() + TutorialTile.GAP"
 		T.expect(string.find(tile, over, 1, true) ~= nil).toBe(true)
 		T.expect(string.find(tile, "h - TutorialTile.OVER_BAR - tall", 1, true) ~= nil).toBe(true)
 	end)
@@ -503,6 +509,60 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		-- the client reads the place from TopBand.bossBar (no number of its own)
 		local dungeon = fs.readFile("src/client/Controllers/DungeonController.luau")
 		T.expect(string.find(dungeon, "return TopBand.bossBar(device, size.X, size.Y)", 1, true) ~= nil).toBe(true)
+	end)
+end)
+
+T.describe("HUD R02 komunikaty: smaller looks and the loot chronicle", function()
+	T.it("the band's new looks are smaller than the old ones and fit every PC and tablet zone", function()
+		T.expect(TopBand.TOAST_WIDTH <= 440 and TopBand.TOAST_MIN < TopBand.TOAST_WIDTH).toBe(true)
+		T.expect(TopBand.BANNER.w < 900 and TopBand.BANNER_BIG.w < 980).toBe(true)
+		T.expect(TopBand.BANNERS.achievement.bottom - TopBand.BANNERS.achievement.top).toBe(TopBand.RIBBON.h)
+		for _, s in screens() do
+			if s.device ~= "phone" then
+				local zone = TopBand.zone(TopBand.context({
+					layerW = s.w,
+					layerH = s.h,
+					scale = 1,
+					topBar = s.bar,
+					device = s.device,
+				}))
+				local width = zone.right - zone.left
+				-- (the entry banner's name may be narrowed to the zone: it is a line without a box)
+				for name, size in { levelUp = TopBand.LEVEL_UP, ribbon = TopBand.RIBBON } do
+					T.expect({ s.name, name, size.w <= width }).toEqual({ s.name, name, true })
+				end
+			end
+		end
+		-- a phone's fanfare is one line, never taller than M's least line
+		T.expect(TopBand.LEVEL_UP.phone <= TopBand.PHONE_M.line).toBe(true)
+	end)
+
+	T.it("the loot chronicle stands over the tallest card, inside the PC corner, and only on PC", function()
+		for _, s in screens() do
+			local feed = TopBand.lootFeed(s.device, s.hudW, s.hudH)
+			if s.device ~= "pc" then
+				T.expect({ s.name, feed == nil }).toEqual({ s.name, true })
+			else
+				local r = feed :: Rect
+				local slot = HudZones.cardSlot(s.hudW, s.hudH, nil)
+				local tallest = 0
+				for _, h in HudZones.CARDS do
+					tallest = math.max(tallest, h)
+				end
+				T.expect({
+					s.name,
+					r.right == slot.right,
+					r.left >= slot.left,
+					r.top >= slot.top - EPS,
+					r.bottom - r.top == TopBand.FEED.line * TopBand.FEED.lines,
+				}).toEqual({ s.name, true, true, true, true })
+				-- clear of a card's place when the corner has room for both
+				if slot.bottom - slot.top >= tallest + TopBand.GAP + (r.bottom - r.top) then
+					T.expect({ s.name, r.bottom <= slot.bottom - tallest - TopBand.GAP + EPS })
+						.toEqual({ s.name, true })
+				end
+			end
+		end
 	end)
 end)
 

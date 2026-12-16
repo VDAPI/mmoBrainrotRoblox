@@ -523,14 +523,14 @@ function SocialController.Init(registry)
 	WindowManager.Register({
 		id = "trade",
 		titleKey = "window.trade.title",
-		size = Vector2.new(640, 660), -- audit 2026-12-15 (handel): gold buttons, the summary line, "Historia"
+		size = WindowManager.Size("M"), -- HUD R02: was 640 x 520 (audit handel: gold buttons, summary line, "Historia")
 		build = TradeWindow,
 	})
 	-- S133: friends and ignored players (key win_friends)
 	WindowManager.Register({
 		id = "friends",
 		titleKey = "window.friends.title",
-		size = Vector2.new(700, 640),
+		size = WindowManager.Size("M"), -- HUD R02: was 700 x 640
 		hotkey = Enum.KeyCode.Y, -- a fallback: WindowManager follows the win_friends action
 		build = function(s)
 			return FriendsWindow(s, {

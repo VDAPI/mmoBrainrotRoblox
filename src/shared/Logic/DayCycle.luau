@@ -89,6 +89,48 @@ function DayCycle.nightness(clock: number): number
 	return smooth(((DayCycle.DAWN + 0.75) - c) / 1.5)
 end
 
+-- HUD R02 minimapa (Hud/GameClock): the part of the day the HUD clock names. Dawn and dusk are the light's blends
+-- round DAWN and DUSK (DayCycle.nightness, widened to whole hours): dawn 5:00-7:00, day 7:00-18:00, dusk 18:00-20:00,
+-- night 20:00-5:00.
+export type Period = "dawn" | "day" | "dusk" | "night"
+
+function DayCycle.period(clock: number): Period
+	local c = clock % 24
+	if c >= DayCycle.DAWN - 1 and c < DayCycle.DAWN + 1 then
+		return "dawn"
+	elseif c >= DayCycle.DAWN + 1 and c < DayCycle.DUSK - 1 then
+		return "day"
+	elseif c >= DayCycle.DUSK - 1 and c < DayCycle.DUSK + 1 then
+		return "dusk"
+	end
+	return "night"
+end
+
+-- "21:40": the clock as hours and minutes, the minutes floored to `step` (default 10: the HUD clock is redrawn every
+-- 10 s, so a finer minute would only flicker).
+function DayCycle.hhmm(clock: number, step: number?): string
+	local c = clock % 24
+	local h = math.floor(c)
+	local s = math.max(1, step or 10)
+	local m = math.floor(math.floor((c - h) * 60 + 1e-6) / s) * s
+	return string.format("%02d:%02d", h, m)
+end
+
+-- Real seconds from `now` (shared time, the Workspace attributes as in DayCycle.shown) to the next turn of the light:
+-- dawn while it is night, dusk by day; the second value is true when that turn is the dusk. nil while an admin holds
+-- the hour (the clock does not run).
+function DayCycle.untilTurn(now: number, offset: any, hold: any, length: number, nightShare: number): (number?, boolean)
+	if type(hold) == "number" and hold == hold then
+		return nil, false
+	end
+	local extra = if type(offset) == "number" and offset == offset then offset else 0
+	local phase = DayCycle.phase(now + extra, length)
+	local clock = DayCycle.clockAt(phase, nightShare)
+	local toDusk = not DayCycle.isNight(clock)
+	local target = if toDusk then 1 - nightShare else 0
+	return ((target - phase) % 1) * length, toDusk
+end
+
 -- Stable pseudo-random number 0..1 from a position (same window, same answer every night).
 function DayCycle.hash(x: number, y: number, z: number): number
 	local n = math.sin(math.floor(x * 2) * 12.9898 + math.floor(y * 2) * 78.233 + math.floor(z * 2) * 37.719)

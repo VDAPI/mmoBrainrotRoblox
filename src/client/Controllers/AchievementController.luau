@@ -227,7 +227,7 @@ function AchievementController.Init(registry)
 		id = "achievements",
 		titleKey = "window.achievements.title",
 		-- owner 2026-12-09: the statistics book (the tabs on the left, the page, the bestiary's creature on the right)
-		size = Vector2.new(1040, 680),
+		size = WindowManager.Size("L"), -- HUD R02: was 1040 x 680
 		hotkey = Enum.KeyCode.N,
 		build = function(s)
 			return AchievementsWindow(s, {

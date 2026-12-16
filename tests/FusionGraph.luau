@@ -138,7 +138,6 @@ function FusionGraph.new(): Graph
 			end
 		end
 		assert(file, `FusionGraph: no module at {path}`)
-		local isInit = string.match(file, "/init%.luau?$") ~= nil
 		local chunk = luau.load(fs.readFile(file), {
 			debugName = file,
 			environment = {
@@ -151,8 +150,9 @@ function FusionGraph.new(): Graph
 						local found: string = assert(paths[target], "FusionGraph: require of a non-module")
 						return load(found)
 					end
-					-- a string path (src/shared): from the module's folder; "@self" is an init module's own folder
-					local base = if isInit then path else dirname(path)
+					-- a string path (src/shared): from the module's folder, as Lune resolves it (an init module's "./" is
+					-- its folder's sibling); "@self" is an init module's own folder
+					local base = dirname(path)
 					local rest = target
 					if string.sub(rest, 1, 6) == "@self/" then
 						base = path

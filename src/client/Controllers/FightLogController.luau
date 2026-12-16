@@ -101,7 +101,7 @@ function FightLogController.Init(registry)
 	WindowManager.Register({
 		id = "fightlog",
 		titleKey = "window.fightlog.title",
-		size = Vector2.new(640, 520),
+		size = WindowManager.Size("S"), -- HUD R02: was 640 x 520
 		build = function(s)
 			return FightLogWindow(s, {
 				Recent = FightLogController.Recent,

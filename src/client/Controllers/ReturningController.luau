@@ -227,7 +227,7 @@ function ReturningController.Init(registry)
 	WindowManager.Register({
 		id = "whatsnew",
 		titleKey = "changelog.window.title",
-		size = Vector2.new(720, 620),
+		size = WindowManager.Size("M"), -- HUD R02: was 720 x 620
 		build = function(s, close)
 			local entries = if letterNext then letterNow() else Returning.recent(Changelog.ENTRIES, Clock.now())
 			letterNext = false

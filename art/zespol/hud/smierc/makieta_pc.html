@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="smierc.css">
+<style>
+.col{position:absolute;left:50%;top:26px;width:468px;transform:translateX(-50%)}
+.lantern-ring{width:160px;height:160px}
+.lantern-ring .lan{width:66px;height:98px}
+.slot img{width:62%;height:62%}
+</style></head><body>
+<div class="screen">
+  <div class="dead-world"></div><div class="dead-tint"></div><div class="frost"></div>
+  <div class="label-chip" data-rodzina-label style="left:auto;right:10px;top:auto;bottom:10px"></div>
+
+  <!-- reszta HUD przygaszona -->
+  <div class="ghost">
+    <div class="abs hud pad" style="left:22px;top:22px;width:300px;height:84px"><div class="bar hp" style="margin-top:30px"><i style="width:0%"></i></div></div>
+    <div class="abs minimap" style="right:22px;top:60px"></div>
+    <div class="abs" style="left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:5px"><span class="slot"><img src="../ikony/svg/A/sk_fire.svg"></span><span class="slot"><img src="../ikony/svg/A/sk_slash.svg"></span><span class="slot"><img src="../ikony/svg/A/sk_shield.svg"></span><span class="slot"><img src="../ikony/svg/A/sprint.svg"></span><span class="slot"><img src="../ikony/svg/A/sk_heal.svg"></span><span class="slot empty"></span><span class="slot"><img src="../ikony/svg/A/it_potion_hp.svg"></span><span class="slot"><img src="../ikony/svg/A/it_potion_mp.svg"></span></div>
+  </div>
+
+  <div class="col">
+    <div class="lantern-ring" data-p="0.62"><div class="glow" style="opacity:.6"></div><div class="lan" data-f="0.35"></div><div class="time">0:08</div></div>
+    <div class="d-title" style="margin-top:40px">Poległeś</div>
+    <div class="d-orn">◆</div>
+    <div class="d-killer">Pokonał cię <b>Wilk Szronu</b><span class="lv">Lv 38</span> · Szronowa Przełęcz</div>
+
+    <div class="hud iron d-panel" style="margin-top:14px">
+      <div class="revive"><span class="halo"><i class="ico" data-i="cross"></i></span><div>Mirela może cię wskrzesić<small>Kapłanka z grupy, 14 m od ciebie</small></div></div>
+      <div class="d-q">Gdzie wstaniesz?</div>
+      <div class="d-choices">
+        <div class="choice sel"><span class="k">1</span><i class="ico ic" data-i="castle"></i><span class="nm">Miasto</span><span class="pr">za darmo</span></div>
+        <div class="choice"><span class="k">2</span><i class="ico ic" data-i="lantern"></i><span class="nm">Tutaj</span><span class="pr"><span class="coin">◉</span> 120 złota</span></div>
+      </div>
+      <div class="d-skip"><span class="btn amber2">Wstań teraz za 5 <span class="gem"><i>◆</i></span></span></div>
+      <div class="d-foot"><span class="chip"><i class="ico" data-i="shield"></i>1 HP · 10 s ochrony <img class="info-i" src="../ikony/svg/A/st_info.svg"></span><span>Masz <span class="gem">◆</span> 42 · <span class="coin">◉</span> 3 410</span></div>
+    </div>
+  </div>
+
+  <div class="callout" data-n="1" style="left:92px;top:96px">Latarnia gaśnie razem z licznikiem; zamiast czerwieni chłodny granat i szron</div>
+  <div class="callout" data-n="2" style="left:92px;top:250px">Kto cię zabił i gdzie: jedna linia (nowe pole serwera)</div>
+  <div class="callout" data-n="3" style="right:40px;top:330px;max-width:240px">Kapłan z grupy w pobliżu: widać, że warto czekać</div>
+  <div class="callout" data-n="4" style="right:40px;top:440px;max-width:240px">Wybór od razu: wstajesz, gdy licznik dobiegnie końca. Bez drugiego czekania</div>
+  <div class="callout" data-n="5" style="right:40px;top:548px;max-width:240px">Żelazna płyta z nitami jak reszta HUD; płatny skrót jako ciemny bursztyn (drugi stopień)</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="smierc.js"></script>
+</body></html>

@@ -16,6 +16,13 @@
 -- and hides instead of passing the floor), package B the message band. All numbers are virtual pixels of the HUD's
 -- layer (Screens, which starts under Roblox's top bar), measured from its top-left corner; w x h is that layer's size
 -- (`layer`).
+-- HUD R02 (owner 2026-12-15, R01/PYTANIA P2 and P6 accepted; plan docs/zespol/hud/R02-PLAN.md §0 and §5): on PC the
+-- player and the target stand over the action bar ("console", Z1 moved down: the portrait over the bar's left half,
+-- the target frame mirrored over its right half, the cast line between them), the top left corner is empty, the
+-- party rows start at eye height on the left edge (Z2) with the bark and the chat under them, the top band holds only
+-- the boss bar (with its add frame) and the arena panel, the card slot keeps the right corner. Every new size is about
+-- 85% of the R01 mock-ups (owner: "smaller and more readable than the mock-ups", HUD in a fight <= 30% of a PC screen,
+-- the centre free). A tablet keeps the layout before R02 (its own pass is package uklad-2).
 
 local HudBar = require("./HudBar")
 local HudStack = require("./HudStack")
@@ -50,6 +57,7 @@ export type State = {
 
 -- The places of one HUD state by name. A missing place is not shown in that state (or has no room).
 export type Zones = {
+	console: boolean?, -- HUD R02: PC's console (the portrait, cast line and target over the action bar)
 	portrait: Rect,
 	auto: Rect,
 	autoPopover: Rect?,
@@ -92,8 +100,12 @@ HudZones.AUTO_POPOVER = table.freeze({ w = 170, h = 72 })
 -- past it).
 HudZones.EFFECTS_CAP = 9
 
--- Z2. UI/Screens/PartyFrames: WIDTH x HEIGHT, a row every HudStack.PARTY_ROW from HudStack.PARTY_TOP.
+-- Z2. UI/Screens/PartyFrames: WIDTH x HEIGHT, a row every HudStack.PARTY_ROW from HudStack.PARTY_TOP (a tablet; PC
+-- before R02).
 HudZones.PARTY_FRAME = table.freeze({ w = 260, h = 58 })
+-- HUD R02 (hud.grupa P1: 393 x 90 at 1920, here ~80%): a PC party row, one every `row` from HudStack.PARTY_TOP (eye
+-- height on the left edge: the portrait left the corner above it). PartyFrames draws at most this (package grupa).
+HudZones.PARTY_PC = table.freeze({ w = 312, h = 72, row = 78 })
 HudZones.PARTY_MAX = 4
 -- Hud/BarkToast at its PC size. [proposed] GAP under the last party row: today it stands at x 16, 42 % down the
 -- screen, over party rows 3 and 4.
@@ -118,11 +130,35 @@ HudZones.TARGET = table.freeze({
 -- Controllers/DungeonController: the boss bar, 720 x 112 centred. The band starts at MARGIN like the target frame
 -- (the plan's 22..134, package B moves the bar there; today it stands at 16). [proposed] An add or player target goes
 -- GAP under the bar (today the target frame lies under it).
-HudZones.BOSS_BAR = table.freeze({ w = 720, h = 112 })
+-- HUD R02 (hud.cel: ~120 with the boss's cast line under the bar; 85% wide, 80% tall of 720 x 120): 612 x 96. On PC
+-- the band always keeps the room of the add frame (hud.cel P5: a low 330 x 46 frame under the bar, here 280 x 38), so
+-- the messages under the band never jump when an add is picked, and start where they did before R02 (172 at 1080p).
+HudZones.BOSS_BAR = table.freeze({ w = 612, h = 96 })
+HudZones.ADD_FRAME = table.freeze({ w = 280, h = 38 })
+-- A tablet keeps the band before R02 (package uklad-2 gives it its own): 720 wide, the boss bar's room 112 tall, the
+-- target frame and its effects at the top centre.
+HudZones.BAND_TABLET = table.freeze({ w = 720, h = 112 })
 -- Hud/ArenaPanel's match and return panels on PC and a tablet take this size (UI/HudSlots.sizeOf) and hold their rows
 -- in it (tests/hudzones.spec). [proposed] 68 tall, GAP under the target's effects (they stood at 70 and 160, over the
 -- target frame).
 HudZones.ARENA_PANEL = table.freeze({ w = 420, h = 68 })
+
+-- Z1 on PC (HUD R02, P2 "life and mana by the action bar"): the console over the action bar, GAP over its top, left to
+-- right the portrait (hud.postac 340 x 112 at 85%: the medallion and the wedge with the bars), the cast line and the
+-- target frame (hud.cel, TARGET h 78 at 85%), each `w` wide, GAP apart, so the three stay inside the bar's width.
+-- Over the portrait its own effects row (`effects` tall); the Auto button stands in the medallion (hud.postac P4,
+-- `auto` px at `autoAt` from the portrait's corner), its popover opens over it. Over the target frame its effect icons
+-- (left, `targetEffectsW`) and a player target's 'Actions' button (right, `actions`), so nothing of the target meets
+-- the action bar under it or the card slot right of it.
+HudZones.CONSOLE = table.freeze({
+	portrait = table.freeze({ w = 300, h = 94 }),
+	target = table.freeze({ w = 300, h = 66 }),
+	effects = 34,
+	auto = 36,
+	autoAt = table.freeze({ x = 66, y = 54 }),
+	targetEffectsW = 196,
+	actions = table.freeze({ w = 96, h = 34 }),
+})
 
 -- Z4. Hud/Minimap's frame (SIZE 220 + 44; its height is counted in HudStack.RIGHT_TOP) and Hud/NavBar's WIDTH (the
 -- guide bar), both right-aligned in the menu over the minimap (Hud/init).
@@ -135,6 +171,13 @@ HudZones.WAITING_MAX = 4
 -- so the slot starts where the centred backpack window (1240 wide) ends on a 16:9 screen: at 330 a legendary card
 -- met that window by 12 px and waited while the player looked at the new item (tests/hudzones.spec).
 HudZones.CARD_W = 318
+-- HUD R02 (audit uklad problem 2: the card slot lay over the PvP toggle's and the mail's corner spots): the buttons of
+-- the corner a PC really draws. PvP is the dot of the portrait there (UI/PvpSwitch) and the mail sits in the row under
+-- the minimap (Hud/WaitingRow), so none: HudStack.fixed's PC spots only bound the column. `cornerButtons`.
+HudZones.CORNER_PC = table.freeze({} :: { string })
+-- Places that stand inside another place by design (HUD R02): the Auto button in the portrait's medallion (hud.postac
+-- P4). Logic/HudZones' specs let exactly these pairs meet.
+HudZones.INSIDE = table.freeze({ auto = "portrait" } :: { [string]: string })
 HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, legend = 152 } :: { [string]: number })
 
 -- Z7. Hud/init's action bar: SKILL_SLOTS (Data/Skills.HOTBAR_SLOTS) slots of SLOT_SIZE, then a Gap frame
@@ -142,16 +185,22 @@ HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, 
 -- and the class resource) and, on PC with a mount,
 -- MountGap (Padding.Large) and the mount slot; every part `gap` apart (its UIListLayout), the bar 14 +
 -- Theme.Padding.Medium over the bottom. The widest bar (with the mount) is the zone.
-HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 2, bottom = 28 })
--- Hud/CastBar: 360 x 26, its bottom 100 over the layer's bottom.
-HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100 })
--- Hud/init's EXP bar: the full width less 8, 10 tall, 2 over the bottom.
+-- HUD R02 (package pasek, Hud/SkillBar SET_W / DIVIDER_W): on PC the skills group starts with the set switch (`set`
+-- wide) and has a diamond (`divider` wide) between slots 1-5 and 6-0, each `gap` apart in the list; a tablet and a
+-- phone hide that group, so only PC's width counts them (918 -> 962 at 1920). Audit R01 (sterowanie): 2 potion
+-- slots (Hud/PotionBar SHOWN); HUD R02 (owner R01/PYTANIA 7) keeps room for a third flask, the Cloak of Luring.
+HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28, set = 22, divider = 10 })
+-- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): in the console between the
+-- portrait and the target frame, `pc` (CONSOLE's column width, 22 tall: 85%), bottom-aligned with them.
+HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
+-- Hud/ExpBar: 10 tall, 2 over the bottom; a tablet's the full width less 2 x `inset`, PC's (HUD R02, audit uklad
+-- problem 7: the one thing that touched both edges) as wide as the action bar, under it.
 HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 2 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
 -- bar's top stood 20 over the bottom). A touch screen keeps Roblox's own top-left place, opened from the top bar.
--- UI plan package A: Hud/ChatDock shortens it so its top stays HudStack.CHAT_GAP screen px under the bark slot
--- (HudStack.chatHeightScale), down to HudStack.CHAT_MIN_H of its height.
+-- UI plan package A: shortened so its top stays HudStack.CHAT_GAP screen px under the bark slot, down to
+-- HudStack.CHAT_MIN_H of its height (HUD R02 czat: Hud/ChatPanel stands at the bottom of this place on PC).
 HudZones.CHAT = table.freeze({ height = 250, spread = 0.2 })
 
 -- Z8. The message zone: at most this wide, centred where the screen has room (`messageZone` cuts it short of Z1 and
@@ -170,9 +219,15 @@ HudZones.THUMB = PhoneHud.THUMB
 -- Final UI review 2026-11-10: the message band treats it as a modal dialog (UI/HudCover.SetDeath): a message that
 -- would meet it waits until the screen closes (its alert line, toasts and a phone's M line stood on its title and
 -- countdown).
--- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): `card` = the "Defeated by a player" card with its gap, added to the
--- height only after a PvP death (the content grows and scales as one).
-HudZones.DEATH = table.freeze({ w = 460, h = 440, share = 0.92, edge = 8, least = 0.5, card = 132 })
+-- HUD R02 (hud.smierc: 468 x ~600, here 85%): 396 x 510. 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): `card` =
+-- the "Defeated by a player" card with its gap, added to the height only after a PvP death (the content grows and
+-- scales as one).
+HudZones.DEATH = table.freeze({ w = 396, h = 510, share = 0.92, edge = 8, least = 0.5, card = 132 })
+-- HUD R02 uklad-2 (WPISY smierc, audit hud.smierc problem 7: the tower scaled down to 0.5 put its buttons under 44 pt):
+-- a phone's death card in two columns, `w` x `h` centred in the layer (85% of the mock-up's 764 pt), the lantern and the
+-- title in the left `split` of it, the choice plate (64-px tiles) in the rest, `gap` between them; scaled to fit a
+-- short layer `edge` from its top and bottom, never under `least` (64-px tiles stay >= 44 pt).
+HudZones.DEATH_PHONE = table.freeze({ w = 720, h = 360, split = 0.45, gap = 16, edge = 8, least = 0.8 })
 
 -- The elements of src/client/UI/Screens/Hud that package A moves onto a HudZones place, by their Name: the place and
 -- the file under Screens/Hud that builds them (a Name can repeat in another file: the bark's NPC portrait). Only A's
@@ -181,19 +236,19 @@ HudZones.DEATH = table.freeze({ w = 460, h = 440, share = 0.92, edge = 8, least 
 -- minimap, the guide bar and the waiting row in its list; the target frame stands at addFrame under the boss bar.
 export type Element = { place: string, file: string }
 local elements: { [string]: Element } = {
-	Portrait = { place = "portrait", file = "init" },
+	Portrait = { place = "portrait", file = "Portrait" },
 	AutoButton = { place = "auto", file = "AutoGroup" },
 	AutoPanel = { place = "autoPopover", file = "AutoGroup" },
-	EffectsRow = { place = "effects", file = "init" },
+	EffectsRow = { place = "effects", file = "EffectsRow" },
 	TargetFrame = { place = "target", file = "TargetFrame" },
 	PlayerMenu = { place = "targetActions", file = "TargetFrame" },
 	ArenaMatch = { place = "arenaPanel", file = "ArenaPanel" },
 	-- ArenaReturn: gone (audit arena_mecz 2026-12-15: the "Match over" card, Hud/ArenaResult, took its place)
-	Menu = { place = "menuBar", file = "init" },
+	Menu = { place = "menuBar", file = "MenuBelt" },
 	CastBar = { place = "castLine", file = "CastBar" },
 	PoolLabel = { place = "castLine", file = "PoolLabel" },
 	ActionBar = { place = "actionBar", file = "init" },
-	Exp = { place = "expBar", file = "init" },
+	Exp = { place = "expBar", file = "ExpBar" },
 	StackChip = { place = "chip", file = "StackChip" },
 }
 for _, element in elements do
@@ -229,7 +284,11 @@ local function others(state: State): number
 end
 
 -- Party row `i` (1-based).
-local function partyRow(i: number): Rect
+local function partyRow(i: number, touch: boolean?): Rect
+	if not touch then
+		local p = HudZones.PARTY_PC
+		return box(MARGIN, HudStack.PARTY_TOP + (i - 1) * p.row, p.w, p.h)
+	end
 	return box(
 		MARGIN,
 		HudStack.PARTY_TOP + (i - 1) * HudStack.PARTY_ROW,
@@ -238,9 +297,18 @@ local function partyRow(i: number): Rect
 	)
 end
 
--- The right edge of Z1: the Auto button's (the effects row ends there too).
-local function zoneOneRight(): number
+-- The right edge of what stands on the left under the top: a tablet's Z1 (the Auto button's; the effects row ends
+-- there too), PC's Z2 (HUD R02: the party rows and the bark, the portrait went down to the console).
+local function zoneOneRight(touch: boolean?): number
+	if not touch then
+		return MARGIN + math.max(HudZones.PARTY_PC.w, HudZones.BARK.w)
+	end
 	return HudStack.EXTRAS.x + HudStack.EXTRAS.w
+end
+
+-- The band's width: the boss bar's on PC (HUD R02), the band before R02 on a tablet.
+local function bandWidth(touch: boolean?): number
+	return if touch then HudZones.BAND_TABLET.w else HudZones.BOSS_BAR.w
 end
 
 local function minimapRect(w: number): Rect
@@ -266,16 +334,41 @@ type Band = {
 	arena: Rect?,
 }
 
+-- PC's band (HUD R02): only the boss bar with the add's low frame under it, or the arena panel; its bottom keeps the
+-- room of the bar and the add frame in every state, so the messages under it never jump (the target is the console's).
+local function pcBand(w: number, state: State): Band
+	local cx = w / 2
+	local out: Band = { rect = box(0, 0, 0, 0) }
+	local bottom = MARGIN + HudZones.BOSS_BAR.h + GAP + HudZones.ADD_FRAME.h
+	if state.bossBar then
+		local boss = centred(cx, MARGIN, HudZones.BOSS_BAR.w, HudZones.BOSS_BAR.h)
+		out.boss = boss
+		if state.add then
+			out.add = centred(cx, boss.bottom + GAP, HudZones.ADD_FRAME.w, HudZones.ADD_FRAME.h)
+		end
+	elseif state.arena == "match" or state.arena == "return" then
+		local arena = centred(cx, MARGIN, HudZones.ARENA_PANEL.w, HudZones.ARENA_PANEL.h)
+		out.arena = arena
+		bottom = math.max(bottom, arena.bottom)
+	end
+	out.rect =
+		{ left = cx - HudZones.BOSS_BAR.w / 2, top = MARGIN, right = cx + HudZones.BOSS_BAR.w / 2, bottom = bottom }
+	return out
+end
+
 local function band(w: number, state: State): Band
+	if not state.touch then
+		return pcBand(w, state)
+	end
 	local t = HudZones.TARGET
 	local cx = w / 2
+	local room = HudZones.BAND_TABLET
 	local out: Band = { rect = box(0, 0, 0, 0) }
 	local frame: Rect
 	local shown: boolean
 	if state.bossBar then
-		local boss = centred(cx, MARGIN, HudZones.BOSS_BAR.w, HudZones.BOSS_BAR.h)
-		out.boss = boss
-		frame = centred(cx, boss.bottom + GAP, t.w, t.h)
+		out.boss = centred(cx, MARGIN, HudZones.BOSS_BAR.w, HudZones.BOSS_BAR.h)
+		frame = centred(cx, MARGIN + room.h + GAP, t.w, t.h)
 		shown = state.add == true
 	else
 		frame = centred(cx, MARGIN, t.w, t.h)
@@ -299,8 +392,7 @@ local function band(w: number, state: State): Band
 		out.arena = arena
 		bottom = arena.bottom
 	end
-	out.rect =
-		{ left = cx - HudZones.BOSS_BAR.w / 2, top = MARGIN, right = cx + HudZones.BOSS_BAR.w / 2, bottom = bottom }
+	out.rect = { left = cx - room.w / 2, top = MARGIN, right = cx + room.w / 2, bottom = bottom }
 	return out
 end
 
@@ -308,14 +400,15 @@ end
 -- from GAP right of the target band (as wide as the boss bar whether or not one shows, so the bar never jumps and
 -- never meets the boss bar, the target frame or its 'Actions' button) to the right MARGIN. The minimap stands under
 -- the bar, so it only bounds the bar from below.
-function HudZones.menuSpace(w: number): number
-	return math.max(0, (w - MARGIN) - (w / 2 + HudZones.BOSS_BAR.w / 2 + GAP))
+-- `touch`: a tablet (its band is wider, HUD R02 keeps it).
+function HudZones.menuSpace(w: number, touch: boolean?): number
+	return math.max(0, (w - MARGIN) - (w / 2 + bandWidth(touch) / 2 + GAP))
 end
 
 -- Z4: the room of the HUD bar's second row (owner 2026-12-09, Logic/HudBar.rows): under the first row, level with the
 -- minimap's top, from GAP right of the target band to GAP left of the minimap.
-function HudZones.menuSpace2(w: number): number
-	return math.max(0, (minimapRect(w).left - GAP) - (w / 2 + HudZones.BOSS_BAR.w / 2 + GAP))
+function HudZones.menuSpace2(w: number, touch: boolean?): number
+	return math.max(0, (minimapRect(w).left - GAP) - (w / 2 + bandWidth(touch) / 2 + GAP))
 end
 
 -- Z3: the target band of a layer `w` wide: as wide as the boss bar, from MARGIN down to the lowest of its parts.
@@ -334,7 +427,7 @@ function HudZones.messageZone(w: number, h: number, state: State): Rect
 	end
 	local half = HudZones.MESSAGE.width / 2
 	return {
-		left = math.max(w / 2 - half, zoneOneRight() + GAP),
+		left = math.max(w / 2 - half, zoneOneRight(state.touch) + GAP),
 		top = top,
 		right = math.min(w / 2 + half, right - GAP),
 		bottom = math.max(top, h * HudZones.MESSAGE.bottom),
@@ -358,7 +451,7 @@ function HudZones.barkSlot(state: State): Rect?
 		return nil
 	end
 	local n = others(state)
-	local top = if n > 0 then partyRow(n).bottom + GAP else HudStack.PARTY_TOP
+	local top = if n > 0 then partyRow(n, false).bottom + GAP else HudStack.PARTY_TOP
 	return box(MARGIN, top, HudZones.BARK.w, HudZones.BARK.h)
 end
 
@@ -382,19 +475,33 @@ function HudZones.death(w: number, h: number, card: boolean?): Rect
 	return centred(w / 2, (h - ch) / 2, cw, ch)
 end
 
+-- A phone's death card on a w x h HUD layer: the card, its left column (lantern, title, killer line) and its right one
+-- (the reviver strip, the choice tiles, "Rise now"), and its UIScale.
+function HudZones.deathPhone(w: number, h: number): (Rect, Rect, Rect, number)
+	local d = HudZones.DEATH_PHONE
+	local k = math.clamp(math.min((h - 2 * d.edge) / d.h, (w - 2 * d.edge) / d.w), d.least, 1)
+	local cw, ch = d.w * k, d.h * k
+	local card = centred(w / 2, (h - ch) / 2, cw, ch)
+	local lw = cw * d.split
+	local left = box(card.left, card.top, lw, ch)
+	local right = box(card.left + lw + d.gap * k, card.top, cw - lw - d.gap * k, ch)
+	return card, left, right, k
+end
+
 -- The thumbstick zone of a touch layer w x h (nothing persistent belongs there).
 function HudZones.thumb(w: number, h: number): Rect
 	local t = HudZones.THUMB
 	return { left = w * t.x, top = h * t.y, right = w * (t.x + t.w), bottom = h * (t.y + t.h) }
 end
 
--- The action bar's width: the skill slots, the potions and, on PC, the mount.
+-- The action bar's width: the skill slots, the potions and, on PC, the set switch, the divider and the mount.
 function HudZones.actionBarWidth(touch: boolean): number
 	local b = HudZones.ACTION_BAR
 	local skills = b.slots * b.slot + (b.slots - 1) * b.gap
 	local potions = b.potions * b.slot + (b.potions - 1) * b.gap
 	local width = skills + b.gap + MARGIN + b.gap + potions
 	if not touch then
+		width += b.set + b.gap + b.divider + b.gap
 		width += b.gap + MARGIN + b.gap + b.slot
 	end
 	return width
@@ -405,16 +512,59 @@ local function actionBar(w: number, h: number, touch: boolean): Rect
 	return centred(w / 2, h - b.bottom - b.slot, HudZones.actionBarWidth(touch), b.slot)
 end
 
-local function expBar(w: number, h: number): Rect
+local function expBar(w: number, h: number, touch: boolean?): Rect
 	local e = HudZones.EXP_BAR
+	if not touch then
+		local bar = actionBar(w, h, false)
+		return { left = bar.left, top = h - e.bottom - e.h, right = bar.right, bottom = h - e.bottom }
+	end
 	return { left = e.inset, top = h - e.bottom - e.h, right = w - e.inset, bottom = h - e.bottom }
+end
+
+-- PC's console (HUD R02, HudZones.CONSOLE) over the action bar of a w x h layer: the portrait at the bar's left end,
+-- the target frame at its right end and the cast line centred between them, all bottom-aligned GAP over the bar; the
+-- portrait's effects row over it, the Auto button in its medallion, the target's effects and 'Actions' over it.
+type Console = {
+	portrait: Rect,
+	auto: Rect,
+	effects: Rect,
+	popover: Rect,
+	cast: Rect,
+	target: Rect,
+	targetEffects: Rect,
+	actions: Rect,
+}
+
+local function console(w: number, h: number): Console
+	local c = HudZones.CONSOLE
+	local bar = actionBar(w, h, false)
+	local bottom = bar.top - GAP
+	local portrait = box(bar.left, bottom - c.portrait.h, c.portrait.w, c.portrait.h)
+	local target = box(bar.right - c.target.w, bottom - c.target.h, c.target.w, c.target.h)
+	local cast = HudZones.CAST_BAR.pc
+	local effects = box(portrait.left, portrait.top - GAP - c.effects, c.portrait.w, c.effects)
+	return {
+		portrait = portrait,
+		auto = box(portrait.left + c.autoAt.x, portrait.top + c.autoAt.y, c.auto, c.auto),
+		effects = effects,
+		popover = box(
+			portrait.left,
+			effects.top - GAP - HudZones.AUTO_POPOVER.h,
+			HudZones.AUTO_POPOVER.w,
+			HudZones.AUTO_POPOVER.h
+		),
+		cast = centred((portrait.right + target.left) / 2, bottom - cast.h, cast.w, cast.h),
+		target = target,
+		targetEffects = box(target.left, target.top - GAP - c.effects, c.targetEffectsW, c.effects),
+		actions = box(target.right - c.actions.w, target.top - GAP - c.actions.h, c.actions.w, c.actions.h),
+	}
 end
 
 -- The estimated chat window on a w x h PC layer at UI scale `scale`, its height grown by `grow` (-0.2 .. 0.2 covers
 -- the estimate's spread): from MARGIN to HudStack.CHAT_GAP screen pixels left of the action bar, its top
--- HudStack.CHAT_GAP screen pixels under the bark slot of `state` (Hud/ChatDock: HudStack.chatHeightScale).
+-- HudStack.CHAT_GAP screen pixels under the bark slot of `state` (Hud/ChatPanel stands at its bottom).
 function HudZones.chat(w: number, h: number, scale: number, grow: number?, state: State?): Rect
-	local bottom = expBar(w, h).top - GAP
+	local bottom = expBar(w, h, false).top - GAP
 	local height = HudZones.CHAT.height * (1 + (grow or 0)) / scale
 	local slot = HudZones.barkSlot(state or {})
 	if slot then
@@ -469,15 +619,15 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 
 	local party: { Rect } = {}
 	for i = 1, n do
-		table.insert(party, partyRow(i))
+		table.insert(party, partyRow(i, touch))
 	end
 
 	-- owner 2026-12-07: the default pinned views (Logic/HudBar) as the bar fits them in its room, the "⋯" counted;
 	-- 2026-12-09: what passes the first row stands in the second, left of the minimap
 	local shownBar, secondRow, _, more = HudBar.rows(
 		HudBar.DEFAULT,
-		HudZones.menuSpace(w),
-		HudZones.menuSpace2(w),
+		HudZones.menuSpace(w, touch),
+		HudZones.menuSpace2(w, touch),
 		HudStack.ICON,
 		GAP,
 		#HudBar.VIEWS - #HudBar.DEFAULT
@@ -514,6 +664,44 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		stack, chip = HudZones.stack(w, h, state, state.column)
 	end
 
+	local zones: Zones
+	if not touch then
+		-- HUD R02 (P2): the console over the action bar; the target frame there while one is picked and no boss bar
+		-- holds it (a boss bar's add or player target stands in the band's add frame)
+		local c = console(w, h)
+		local kind = state.target or "none"
+		local shown = kind ~= "none" and not state.bossBar
+		zones = {
+			console = true,
+			portrait = c.portrait,
+			auto = c.auto,
+			autoPopover = if state.autoPopover then c.popover else nil,
+			effects = c.effects,
+			party = party,
+			bark = HudZones.barkSlot(state),
+			target = if shown then c.target else nil,
+			targetEffects = if shown then c.targetEffects else nil,
+			targetActions = if shown and kind == "player" then c.actions else nil,
+			bossBar = parts.boss,
+			addFrame = parts.add,
+			arenaPanel = parts.arena,
+			menuBar = box(w - MARGIN - menuW, MARGIN, menuW, HudStack.ICON),
+			menuBar2 = if menu2W > 0 then box(minimap.left - GAP - menu2W, minimap.top, menu2W, HudStack.ICON) else nil,
+			minimap = minimap,
+			guide = guide,
+			waiting = waitingRect,
+			column = column,
+			stack = stack,
+			chip = chip,
+			card = HudZones.cardSlot(w, h, nil),
+			corner = {},
+			castLine = c.cast,
+			actionBar = actionBar(w, h, false),
+			expBar = expBar(w, h, false),
+			chatEstimate = HudZones.chat(w, h, state.scale or 1, nil, state),
+		}
+		return zones
+	end
 	local portrait = HudStack.PORTRAIT
 	local effectsTop = MARGIN + portrait.h + GAP
 	return {
@@ -522,7 +710,12 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		autoPopover = if state.autoPopover
 			then box(auto.right + GAP, auto.top, HudZones.AUTO_POPOVER.w, HudZones.AUTO_POPOVER.h)
 			else nil,
-		effects = { left = MARGIN, top = effectsTop, right = zoneOneRight(), bottom = effectsTop + HudStack.EFFECTS },
+		effects = {
+			left = MARGIN,
+			top = effectsTop,
+			right = zoneOneRight(true),
+			bottom = effectsTop + HudStack.EFFECTS,
+		},
 		party = party,
 		bark = HudZones.barkSlot(state),
 		target = parts.target,
@@ -548,7 +741,7 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 			HudZones.CAST_BAR.h
 		),
 		actionBar = actionBar(w, h, touch),
-		expBar = expBar(w, h),
+		expBar = expBar(w, h, true),
 		chatEstimate = if touch then nil else HudZones.chat(w, h, state.scale or 1, nil, state),
 	}
 end
@@ -604,6 +797,9 @@ local ORDER = table.freeze({
 	"expBar",
 	"chatEstimate",
 })
+-- The target band's places that PC's console holds (HUD R02).
+local CONSOLE_TARGET =
+	table.freeze({ target = true, targetEffects = true, targetActions = true } :: { [string]: boolean })
 -- The overlays the player opens.
 HudZones.OVERLAYS = table.freeze({ autoPopover = true } :: { [string]: boolean })
 
@@ -615,10 +811,9 @@ function HudZones.list(zones: Zones): { Named }
 	for _, name in ORDER do
 		local rect: Rect? = byName[name]
 		if rect then
-			table.insert(
-				out,
-				{ name = name, zone = ZONE[name], rect = rect, overlay = HudZones.OVERLAYS[name] == true }
-			)
+			-- HUD R02: PC's target frame, its effects and 'Actions' stand in the console (Z1), not in the band
+			local zone = if zones.console and CONSOLE_TARGET[name] then "Z1" else ZONE[name]
+			table.insert(out, { name = name, zone = zone, rect = rect, overlay = HudZones.OVERLAYS[name] == true })
 		end
 	end
 	for i, rect in zones.party do

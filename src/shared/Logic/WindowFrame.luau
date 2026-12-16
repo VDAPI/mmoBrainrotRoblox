@@ -48,7 +48,36 @@ WindowFrame.PAIR_GAP = 12
 -- scroll when there is no room"): every window of an NPC (WindowRules.NPC: the dialogue, quests, shops, forge,
 -- alchemist, vault, stables, arena, ...) has this one size, the largest NPC window's (the auction's). Its content
 -- scrolls inside it. On a touch screen every window covers the screen anyway. Where it stands on PC: `npcPlace`.
-WindowFrame.NPC = table.freeze({ w = 1080, h = 700 })
+-- HUD R02 (okno, audit P5; owner 2026-12-15 "smaller than the mock-ups, a free screen first"): about 25 sizes became
+-- three, about 90% of the mock-up's 520 x 460 / 860 x 640 / 1080 x 700 (L keeps 1010 so the statistics book keeps
+-- two card columns beside its panel, and 650 so a full party of 5 shows; L stays under a third of a 1080p screen). A
+-- window's content scrolls inside its class; the frame never grows for it. S: a choice, a short list (the loot and
+-- fight logs, a profile, a dungeon); M: the journal, the settings, the friends, the shops of the menu; L: every NPC
+-- window, the skills, the map, the area picker, the achievements, the rankings, the party, the wardrobe. Controllers register `size = WindowManager.Size("M")`; tests/uiframe.spec holds every
+-- registered window to a class but the fixed ones below (FIXED).
+export type SizeClass = string -- "S" | "M" | "L"
+WindowFrame.SIZES = table.freeze({
+	S = table.freeze({ w = 470, h = 420 }),
+	M = table.freeze({ w = 780, h = 600 }),
+	L = table.freeze({ w = 1010, h = 650 }),
+}) :: { [SizeClass]: Size }
+-- The companion backpack beside a service (WindowRules.INVENTORY): narrower than M, so the pair fits a 1024-px PC
+-- (1707 virtual px) with an L service; WindowFrame.pair aligns its bottom with the service's (the mock-up's pair). Its
+-- grid keeps seven 64-px columns. HUD R02 merge: 660 high (audit 2026-12-15, main: a whole page of 42 slots with the
+-- hint line on PC, Logic/GearLayout.backpack), 10 over L.
+WindowFrame.BACKPACK = table.freeze({ w = 560, h = 660 })
+-- Windows outside the classes: the character window's three columns need 1240 (Logic/CharacterSections.LAYOUT:
+-- 260 + 500 + the statistics' 380 and two gutters), the companion backpack (BACKPACK) and the admin overlay.
+-- The pet's window stays smaller than S (owner 2026-12-15: "it never hides much of the world", PetController).
+WindowFrame.FIXED =
+	table.freeze({ character = true, inventory = true, dev = true, pet = true }) :: { [string]: boolean }
+
+-- The size of a class ("S", "M", "L"); an unknown class is an error (a typo in a registration).
+function WindowFrame.size(class: SizeClass): Size
+	return assert(WindowFrame.SIZES[class], `WindowFrame: no window size class '{class}'`)
+end
+
+WindowFrame.NPC = WindowFrame.SIZES.L
 
 local function box(left: number, top: number, w: number, h: number): Rect
 	return { left = left, top = top, right = left + w, bottom = top + h }
@@ -111,10 +140,14 @@ function WindowFrame.clampDrag(screen: Size, size: Size, offset: Point, topBar: 
 end
 
 -- The offsets of the companion backpack and of a service window opened next to it (WindowManager): side by side,
--- PAIR_GAP apart, the backpack on the left, the pair centred together.
+-- PAIR_GAP apart, the backpack on the left, the pair centred together. HUD R02 (the mock-up's pair): a lower backpack
+-- stands with its bottom on the service's bottom, the service stays centred vertically.
 function WindowFrame.pair(service: Size, backpack: Size): (Point, Point)
 	local half = (backpack.w + service.w + WindowFrame.PAIR_GAP) / 2
-	return { x = -half + backpack.w / 2, y = 0 }, { x = half - service.w / 2, y = 0 }
+	-- the shorter of the two drops so the bottoms align (the merged backpack, 660, is taller than an L service)
+	local drop = math.max(0, service.h - backpack.h) / 2
+	local serviceDrop = math.max(0, backpack.h - service.h) / 2
+	return { x = -half + backpack.w / 2, y = drop }, { x = half - service.w / 2, y = serviceDrop }
 end
 
 -- The PC offset of an NPC window (WindowFrame.NPC). Owner 2026-12-09 ("menus from NPCs don't show in the centre";

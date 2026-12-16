@@ -1,0 +1,17 @@
+{
+"id": "hud.grupa",
+"dzial": "Interfejs: HUD",
+"tytul": "Ramki grupy i czat",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Ramki 4 członków grupy (lewy górny róg) i czat (lewy dolny). Nowe: kuta żelazna płytka z małym medalionem jak ramka gracza (obręcz w kolorze klasy, poziom, korona lidera), efekty jako rycinowe symbole, stany pokazane kształtem, czat zwijany do 1 linii.",
+"zmiana": "Kapłan widzi swój cel (bursztyn), leczenie w drodze i tarcze; poniżej 35% czerwona płytka; poległy szary z czaszką i czasem; daleko z kierunkiem; F1–F4 = cel; gotowość na herbach; liczby 12 px; telefon 4 kafle z paskiem 7 px i czerwoną obwódką; czat w walce 1 linia, rozwinięty z zakładkami.",
+"gdzie": "HUD: lewy górny róg (grupa), lewy dolny (czat); telefon: linia stosu; jeszcze nie w grze",
+"obrazy": [
+"makieta_pc.png",
+"zblizenie.png",
+"makieta_tel.png",
+"wariant_b.png"
+]
+}

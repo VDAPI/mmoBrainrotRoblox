@@ -841,12 +841,11 @@ local function Creator(scope: Scope, props: Props): Instance
 		Size = scope:Computed(function(use): UDim2
 			return size(use(creatorLayout).panel)
 		end),
-		BackgroundColor3 = Theme.Plain,
+		BackgroundColor3 = Theme.Wood.Base, -- R02: flat wood (the grain gradient left Wood with family A)
 		BorderSizePixel = 0,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 			scope:New("UIStroke")({ Color = Theme.Wood.Edge, Thickness = Theme.Stroke.Normal }),
-			Wood.grain(scope),
 			Wood.board(scope, { Top = Wood.INSET, Inset = Wood.INSET, Bottom = Wood.INSET }),
 			scope:New("ScrollingFrame")({
 				Name = "Scroll",

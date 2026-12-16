@@ -45,16 +45,16 @@ function SkillsAttention.attention(scope: Scope): Fusion.Computed<PathView.Atten
 	end)
 end
 
--- Audit R01 okno-umiejetnosci P2 (2026-12-16): the HUD's skills button says how many points wait ("+3": the free
--- skill points of the worn pool while a rank can be bought, plus the free tree points while a node can be bought;
--- TreeLayout.pointsBadge), "!" for a breakpoint choice alone, nothing otherwise.
-function SkillsAttention.badgeText(scope: Scope): Fusion.Computed<string>
+-- Audit R01 okno-umiejetnosci P2 (2026-12-16): the HUD's skills button counts the points that wait (the free skill
+-- points of the worn pool while a rank can be bought, plus the free tree points while a node can be bought), as its
+-- amber number (IconButton Count, Hud/MenuBelt `count`); nil otherwise (a breakpoint choice alone keeps the spark).
+function SkillsAttention.count(scope: Scope): Fusion.Computed<number?>
 	local attention = SkillsAttention.attention(scope)
-	return scope:Computed(function(use): string
+	return scope:Computed(function(use): number?
 		local a = use(attention)
 		local character = characterOf(use)
-		if not a or not character or not a.any then
-			return "!"
+		if not a or not character then
+			return nil
 		end
 		local n = 0
 		if a.skills then
@@ -64,7 +64,7 @@ function SkillsAttention.badgeText(scope: Scope): Fusion.Computed<string>
 		if a.points then
 			n += math.max(0, Paths.free(character))
 		end
-		return TreeLayout.pointsBadge(n, n > 0) or "!"
+		return if TreeLayout.pointsBadge(n, n > 0) then n else nil
 	end)
 end
 
