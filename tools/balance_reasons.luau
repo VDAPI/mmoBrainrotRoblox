@@ -17,7 +17,15 @@ export type ModuleEntry = { path: string, pick: { string }?, omit: { string }? }
 
 local LOOKS = { "look", "size", "aura", "color", "icon", "glyph", "parts", "colors", "scale" }
 
-return {
+-- walka-E (2026-12-15): expToNext x4.9 and every quest EXP derived from it (shares of expToNext, Data/Quests)
+local WALKA_E_EXP: { Reason } = {
+	{
+		session = "2026-12-15",
+		why = "walka-E (owner 2026-12-15: 1 -> 100 in 60-80 h for a player drinking potions): expToNext x4.9 at every level (quest rewards are shares of it); the short rest, potions as a rescue and 4-6 s ordinary monsters made the chain pace ~15 h and the rest pace ~24 h; now chain Warrior ~73 h, Hunter ~62, Mage ~60, Cleric ~96, rest ~110-130 h",
+	},
+}
+
+local M = {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
 		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
@@ -46,6 +54,8 @@ return {
 		-- S94: the smith recipes (generated from Bases x tiers): only the materials (S94 K2 adds fur and scale)
 		{ path = "Data/Crafting", pick = { "materials" } },
 		{ path = "Data/Families", omit = LOOKS },
+		-- walka-D (2026-12-15): monster temperaments (aggro, help, flee, spread, catch-up run, light abilities, statuses)
+		{ path = "Data/Temperaments" },
 		-- 2026-12-10: feastById repeats `feasts`
 		{ path = "Data/GuildSkills", omit = { "feastById", table.unpack(LOOKS) } },
 		-- S159g: guild levels, guild EXP per activity, weekly goals and their rewards, vault and rank defaults; goalById
@@ -156,6 +166,9 @@ return {
 		{ path = "Data/WanderingMerchant", omit = { "spots", "look", "dyes", "blessingLines", "groups" } },
 		-- S149: the world boss (UTC schedule, the arena spot, contribution threshold, reward, item rarities)
 		{ path = "Data/WorldBoss" },
+		-- Warrior tree A (art/zespol/drzewka/wojownik/HAKI.md): the fixed parts of the Warrior's new path hooks; skill
+		-- lists, keys and weapon types are not balance
+		{ path = "Data/WarriorRules", omit = { "skills", "skillKey", "twoHanded" } },
 		-- S152: the season pass pace (points per source, tier size, the daily monster limit, the growing cap, the catch-up,
 		-- grace days); the seasons themselves (dates, tiers, reward lists) and the lookups are not balance
 		{ path = "Data/Seasons", omit = { "SEASONS", "list", "KILL_SOURCES", "WEEK" } },
@@ -4309,6 +4322,10 @@ return {
 				session = "S109",
 				why = "regenerated (S109 audit): story weights of 20-99 and contracts 1-3 without EXP; 1-19 unchanged but L3 0.500 (clamped) -> 0.875, 20 0.575 -> 1.231, 21-36 1.04-1.15, 37-44 0.90-0.98, 45-71 0.843-0.844, 72-99 0.803-0.804 (L99 0.512 -> 0.804); no level clamped, hours of grinding per level x1.000",
 			},
+			{
+				session = "2026-12-15",
+				why = "walka-E: regenerated (lune run tools/quest_budget.luau) after expToNext x4.9, the short rest, percent potions and faster ordinary monsters",
+			},
 		},
 		["Quests/Main:STORY_STEP"] = {
 			{
@@ -5033,6 +5050,10 @@ return {
 			{
 				session = "2026-12-15",
 				why = "powroty-rankingi: EXP per minute of grinding per level from the pace model (tools/week_rate.luau, Warrior, the hunting-ground kind of the level): 1 point = 1 minute of typical EXP gain, so level 20 and 90 have equal chances",
+			},
+			{
+				session = "2026-12-16",
+				why = "walka/scalenie: regenerated (tools/week_rate.luau) after walka-E's pace (expToNext x4.9 with the quest budget's monster EXP, ordinary monsters HP x0.7, short rest): 1 point stays 1 minute of typical EXP gain",
 			},
 		},
 		["Leaderboards:WEEK_POINTS*"] = {
@@ -5817,17 +5838,32 @@ return {
 				session = "2026-12-11",
 				why = "owner 2026-12-11 ('hits once and runs off'): the target is fought until it dies; only one whose HP has not gone down for 20 s (unreachable) is given up and left alone 30 s (technical, no pace number)",
 			},
+			-- walka-A
+			{
+				session = "2026-12-15",
+				why = "walka-A (audit walka-autoatak P4/P5, owner 2026-12-15): no kill for 60 s ends the hunt (180 s burned paid time), up to 3 marked skills cast by the hunt, a marked heal only under 60 % HP (no pace number: the reward share keeps EXP per hour)",
+			},
 		},
 		["Progression:autoGrindExpPct"] = {
 			{
 				session = "S134d",
 				why = "new: owner answer 4d, EXP of kills while Auto Hunt walks for the player x0.7 (source autoGrind, outside the weekly EXP ranking); pace solo 1-100 unchanged (hand play)",
 			},
+			-- walka-A
+			{
+				session = "2026-12-15",
+				why = "walka-A (SPOJNE pkt 16, decision S134d kept): the hunt casts 1-3 marked skills, fights are 1.2x shorter (FightSim.SKILL_DPS); per kill fight + rest + break + walk (tests/Balance.pace, 4 classes, levels 10-40) falls to 0.86, so x0.7 -> x0.6 keeps EXP and gold per hour of the hunt as before (the audit's 35-40 % read SKILL_DPS as x2.2)",
+			},
 		},
 		["Progression:autoGrindGoldPct"] = {
 			{
 				session = "S134d",
 				why = "new: gold of kills while hunting x0.7 like the EXP (AFK gold would flood the economy); item drops unchanged",
+			},
+			-- walka-A
+			{
+				session = "2026-12-15",
+				why = "walka-A (SPOJNE pkt 16, decision S134d kept): the hunt casts 1-3 marked skills, fights are 1.2x shorter (FightSim.SKILL_DPS); per kill fight + rest + break + walk (tests/Balance.pace, 4 classes, levels 10-40) falls to 0.86, so x0.7 -> x0.6 keeps EXP and gold per hour of the hunt as before (the audit's 35-40 % read SKILL_DPS as x2.2)",
 			},
 		},
 		["Items/Consumables:[scroll_hunt]*"] = {
@@ -7111,30 +7147,50 @@ return {
 				session = "S143",
 				why = "new: Stalwart (+1 % max HP) takes Fortitude's one rank (rows and need unchanged)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[4].nodes[guardian_intercept]*"] = {
 			{ session = "S143", why = "removed: Intercept is the one-handed O1" },
 		},
 		["Paths/Warrior:[guardian].rows[4].nodes[guardian_twinGuard]*"] = {
 			{ session = "S143", why = "new: Twin Guard (Intercept covers a second ally) takes Intercept's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[7].nodes[guardian_lastBastion]*"] = {
 			{ session = "S143", why = "moved to row 8 (the capstone, DESIGN-18 §7)" },
 		},
 		["Paths/Warrior:[guardian].rows[7].nodes[guardian_bashMastery]*"] = {
 			{ session = "S143", why = "new: Shield Bash Mastery (+0.5 s stun) takes Last Bastion's rank in row 7" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[8].nodes[guardian_shieldWall]*"] = {
 			{ session = "S143", why = "removed: Shield Wall is the one-handed U" },
 		},
 		["Paths/Warrior:[guardian].rows[8].nodes[guardian_lastBastion]*"] = {
 			{ session = "S143", why = "Last Bastion is the Guardian's capstone (row 8)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].rows[1].nodes[berserker_cleave]*"] = {
 			{ session = "S143", why = "removed: Cleave is the two-handed A1" },
 		},
 		["Paths/Warrior:[berserker].rows[1].nodes[berserker_scars]*"] = {
 			{ session = "S143", why = "new: Scars (+1 % max HP) take Cleave's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].rows[4].nodes[berserker_rend]*"] = {
 			{ session = "S143", why = "removed: Rend is the two-handed S2" },
@@ -7143,6 +7199,10 @@ return {
 			{
 				session = "S143",
 				why = "new: Frenzy (+0.3 % damage per Fury stack, only with Rage) takes Rend's one rank",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
 			},
 		},
 		["Paths/Warrior:[berserker].rows[7].nodes[berserker_titansWrath]*"] = {
@@ -7153,24 +7213,40 @@ return {
 				session = "S143",
 				why = "new: Reaper (Execute below 35 % instead of 30 %) takes Titan's Wrath's one rank",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[standard].rows[1].nodes[standard_battleCry]*"] = {
 			{ session = "S143", why = "removed: Battle Cry is the Warrior's common C3" },
 		},
 		["Paths/Warrior:[standard].rows[1].nodes[standard_pennant]*"] = {
 			{ session = "S143", why = "new: Pennant (+3 % armour) takes Battle Cry's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[standard].rows[4].nodes[standard_warBanner]*"] = {
 			{ session = "S143", why = "removed: War Banner is the one-handed K2" },
 		},
 		["Paths/Warrior:[standard].rows[4].nodes[standard_herald]*"] = {
 			{ session = "S143", why = "new: Herald (Battle Cry +4 s) takes War Banner's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[standard].rows[7].nodes[standard_crushingBlow]*"] = {
 			{ session = "S143", why = "removed: Crushing Blow is the one-handed S2" },
 		},
 		["Paths/Warrior:[standard].rows[7].nodes[standard_drill]*"] = {
 			{ session = "S143", why = "new: Drill (War Banner cooldown x0.85) takes Crushing Blow's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[11].nodes[guardian_shieldWall2]*"] = {
 			{ session = "S143", why = "removed: row 11 upgrades the capstone, and Shield Wall is the one-handed U" },
@@ -7180,23 +7256,43 @@ return {
 				session = "S143",
 				why = "new: the capstone's upgrade (Last Bastion +1 / 2 s, reduction +2.5 / 5 points; Unbroken Wall's numbers)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].rows[2].nodes[berserker_rhythm].values.rhythmMax*"] = {
 			{
 				session = "S143",
 				why = "4-10 -> 2-4: on top of Rage's 6 stacks the cap is 8 / 9 / 10 (with 4-10 every rank hit maxStacks 10)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].reference[defender]*"] = {
 			{ session = "S143", why = "Unbroken Wall (Shield Wall) -> Unyielding Bastion (Last Bastion) in row 11" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].reference[loner]*"] = {
 			{ session = "S143", why = "Unbroken Wall (Shield Wall) -> Unyielding Bastion (Last Bastion) in row 11" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].reference[fury]*"] = {
 			{
 				session = "S143",
 				why = "the Two-Handed build: Battle Rhythm before the other directions' rows 1-2 (Fury from Rage at 20), the replaced nodes, Sunder / Execute / War Stomp in the rotation",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
 			},
 		},
 		["Paths/Warrior:[berserker].reference[butcher]*"] = {
@@ -8125,9 +8221,17 @@ return {
 				session = "S146",
 				why = "the node order: Rending Cuts (row 5) before Amok and the Standard-Bearer's row 1 (Cleave 10A's bleed stacks need its duration: R4 at 45 0 -> 0.26)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].reference[butcher].nodes*"] = {
 			{ session = "S146", why = "the node order of the fury build (Rending Cuts before Amok)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Skills/Cleric:[devotion].values.heal[2]"] = {
 			{ session = "S146", why = "25 -> 9: see heal[1] (T-SK5 at 95-100)" },
@@ -9953,6 +10057,18 @@ return {
 				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
 			},
 		},
+		["WarriorRules:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: fixed rules of the new Warrior hooks (parry x0.5, challenged memory/cap, Duel circle, bleed burst, interrupt lock, exposed, ward, Arena Law, still stance, shared last stand lock)",
+			},
+		},
+		["Skills/Warrior:[duel]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: new Champion skill Duel (level 26, +15/20% both ways, others -20/25%, 30 s, 25 energy)",
+			},
+		},
 		["GuildProgress:Rules.ledgerMax"] = {
 			{
 				session = "2026-12-15",
@@ -10528,6 +10644,28 @@ return {
 				why = "lochy-R01 (owner 2026-12-15, Morvane P8): the Warrior's named piece of Morvane, Crypt Warden's Plate (heavy armour, 45)",
 			},
 		},
+		-- drzewka 2.0 (owner 2026-12-15): the Warrior tree, variant A (zespol/drzewka/wojownik/A/PROJEKT.md)
+		["Paths/Warrior:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior file is a TreeDef (Guardian / Berserker / Champion, trunk 5 rows + branches of 9, keystones with drawbacks); every node and reference build rewritten",
+			},
+		},
+		["Skills/Warrior:[lastBastion].unlock"] = {
+			{ session = "2026-12-15", why = "drzewka wojownik A: 60 -> 26, the Guardian trunk's skill row" },
+		},
+		["Skills/Warrior:[carnage].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: 60 -> 26, the Berserker trunk's skill row, any weapon",
+			},
+		},
+		["Skills/Warrior:[advanceOrder].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: 60 -> 52, the skill row of the Guardian's Banner branch",
+			},
+		},
 		["Quests/Main:byId.miraSign.*"] = {
 			{
 				session = "2026-12-15",
@@ -10686,6 +10824,10 @@ return {
 			{
 				session = "2026-12-16",
 				why = "Q-integracja: regenerated after merging Q-poboczne (side 8%) and Q-fabula (story 14%) together (lune run tools/quest_budget.luau)",
+			},
+			{
+				session = "2026-12-16",
+				why = "walka/scalenie: regenerated after merging the quests of main with walka-E (expToNext x4.9, potion gifts below their new level moved to Medium); third decimal only (lune run tools/quest_budget.luau)",
 			},
 		},
 		["QuestBudget:TARGET.main"] = {
@@ -12198,6 +12340,574 @@ return {
 				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): a new stat: a higher chance of quest items from kills (the travel pets, up to +25 %)",
 			},
 		},
+		-- walka-E (2026-12-15): resources and pace (rest, potions, ordinary monsters, level advantage, Elite pairs)
+		["Items/Consumables:[potion_hp_1].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_1].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_1].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_1].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_2].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_2].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_3].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_3].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_4].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_4].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_5].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_5].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_3].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_1].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_2].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_2].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_3].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_3].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_4].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_4].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_5].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_5].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_3].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_1].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_2].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_2].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_3].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_3].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_4].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_4].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_5].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_5].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_3].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Config:PotionCooldown"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["LevelCurves:curves.potionCooldown*"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Stats:Formula.hpRegenPct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: HP and mana 3 % a second 5 s after the last hit, reached over a 3 s ramp (ResourceService), ~30 s to full instead of ~90 s; standing on a hunting ground falls from ~78 % to ~40 % of the time (Balance.pace restShare)",
+			},
+		},
+		["Stats:Formula.manaRestPct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: HP and mana 3 % a second 5 s after the last hit, reached over a 3 s ramp (ResourceService), ~30 s to full instead of ~90 s; standing on a hunting ground falls from ~78 % to ~40 % of the time (Balance.pace restShare)",
+			},
+		},
+		["Stats:Formula.regenRamp"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: HP and mana 3 % a second 5 s after the last hit, reached over a 3 s ramp (ResourceService), ~30 s to full instead of ~90 s; standing on a hunting ground falls from ~78 % to ~40 % of the time (Balance.pace restShare)",
+			},
+		},
+		["Combat:variants.normal.hpMul"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P4): ordinary monsters fall in 4-6 s (Warrior / Hunter / Mage; Cleric ~8 s) instead of 6-8 s: their HP x0.7; Elites, Elite II and bosses unchanged",
+			},
+		},
+		["Combat:levelGapFrom"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P5): the level advantage counts from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %): 5 levels above ~ +18 %, the cap of 10 steps at 12 levels (+60 %); the player feels growing stronger on lower grounds, the EXP penalty from 6 levels below keeps the hunting grounds",
+			},
+		},
+		["Combat:levelGapDmg"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P5): the level advantage counts from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %): 5 levels above ~ +18 %, the cap of 10 steps at 12 levels (+60 %); the player feels growing stronger on lower grounds, the EXP penalty from 6 levels below keeps the hunting grounds",
+			},
+		},
+		["Combat:levelGapCrit"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P5): the level advantage counts from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %): 5 levels above ~ +18 %, the cap of 10 steps at 12 levels (+60 %); the player feels growing stronger on lower grounds, the EXP penalty from 6 levels below keeps the hunting grounds",
+			},
+		},
+		["Combat:elitePairMul"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P3): each Elite of a cave pair has x0.6 HP and damage (in place of the group damage x0.85): a pair costs ~110-130 % of the player's HP instead of 150-227 %, winnable with a potion",
+			},
+		},
+		["Config:Lure.maxPulled"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P6): the Cloak of Luring pulls at most 6 monsters (was 15: 9 of them killed a Warrior in ~9 s, while potions made him immortal)",
+			},
+		},
+		["Config:AutoPotion.dungeonDelay"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-zasoby Q3): Auto Potions stay in the boss dungeon but react like a human: a kind is drunk 0.5 s after it is wanted and the HP threshold counts at most 60 %",
+			},
+		},
+		["Config:AutoPotion.dungeonMaxPct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-zasoby Q3): Auto Potions stay in the boss dungeon but react like a human: a kind is drunk 0.5 s after it is wanted and the HP threshold counts at most 60 %",
+			},
+		},
+		-- walka-E: expToNext x4.9 and the quest EXP derived from it
+		["LevelCurves:curves.expToNext[1][2]"] = WALKA_E_EXP,
+		["LevelCurves:curves.expToNext[2][2]"] = WALKA_E_EXP,
+		["LevelCurves:curves.expToNext[3][2]"] = WALKA_E_EXP,
+		["LevelCurves:curves.expToNext[4][2]"] = WALKA_E_EXP,
+		["Quests/Boss:byId.boss_azgor.reward.exp"] = WALKA_E_EXP,
+		["Quests/Boss:byId.boss_grimrok.reward.exp"] = WALKA_E_EXP,
+		["Quests/Boss:byId.boss_morvane.reward.exp"] = WALKA_E_EXP,
+		["Quests/Boss:byId.boss_vaelgrath.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:STORY_SCALE[20]"] = WALKA_E_EXP,
+		["Quests/Main:STORY_SCALE[45]"] = WALKA_E_EXP,
+		["Quests/Main:STORY_SCALE[70]"] = WALKA_E_EXP,
+		["Quests/Main:byId.arrival.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.ashRoad.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.ashen.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.azgor.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.banditOrders.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.banditRoad.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.barrow.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.boars.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.burntTemple.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.coldFire.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.crypt.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.cryptGate.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.cult.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.deadOasis.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.deepforge.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.dragonTemple.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.dragonsBrood.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.elderHeart.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.emberCores.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.ents.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.eveOfBattle.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.firstHunt.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.forgeChains.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.frostRuins.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.frostSign.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.frostpeak.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.frozenHold.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.frozenLake.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.gearUp.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.giants.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.glacier.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.goblinCamp.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.golems.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.grimrok.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.harpyRocks.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.healer.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.herbs.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.houseOfVael.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.iceGrotto.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.iceWatch.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.lostHunters.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.mammothTundra.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.mineDepths.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.moonstone.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.morvane.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.mosshollow.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.oathWords.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.orcs.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.portal.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.queensLegacy.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.ruins.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.runesOfBinding.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.smith.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.snowInSummer.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.swamp.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.toDuskwood.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.trappersCamp.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.turncoat.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.vaelgrath.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.voiceOfWinter.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.warCouncil.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.warcampCages.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.warrenCharms.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.werewolves.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.witchCounsel.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.wolfFangs.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.wolves.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.wyrmSpire.reward.exp"] = WALKA_E_EXP,
+		["Quests/Main:byId.wyvernLair.reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:BAND_SCALE[20]"] = WALKA_E_EXP,
+		["Quests/Side:BAND_SCALE[45]"] = WALKA_E_EXP,
+		["Quests/Side:BAND_SCALE[70]"] = WALKA_E_EXP,
+		["Quests/Side:byArc.apiary[side_clayJars].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.apiary[side_oldShaggy].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.apiary[side_smokedHives].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.apiary[side_stolenHoney].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashCaravans[side_ash_avenue].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashCaravans[side_ash_mirror].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashCaravans[side_ash_wagons].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashCrags[side_ash_eyes].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashCrags[side_ash_lookout].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashCrags[side_ash_nest].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashOasis[side_ash_cask].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashOasis[side_ash_seals].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashOasis[side_ash_wells].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashProspector[side_ash_claim].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashProspector[side_ash_columns].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashProspector[side_ash_partners].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashProspector[side_ash_silver].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashRuins[side_ash_chimneys].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashRuins[side_ash_heirlooms].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashRuins[side_ash_names].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashSalamanders[side_ash_den].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashSalamanders[side_ash_glands].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashSalamanders[side_ash_salve].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashSpring[side_ash_drum].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashSpring[side_ash_fang].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashSpring[side_ash_rite].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashTombs[side_ash_altar].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashTombs[side_ash_king].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashTombs[side_ash_masks].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ashTombs[side_ash_wards].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.cemetery[side_householdRoll].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.cemetery[side_nameless].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.cemetery[side_restingPlace].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.cemetery[side_servantTokens].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.charms[side_hexCharms].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.charms[side_hexPouches].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.charms[side_witchCauldron].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.farm[side_fence].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.farm[side_grainCart].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.farm[side_granary].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.farm[side_rabbits].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.farm[side_sheep].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ferry[side_eelTraps].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ferry[side_trollHoard].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ferry[side_trollToll].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.forest[side_logs].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.forest[side_roast].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.forest[side_shiny].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.forest[side_woodcutter].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_bones[side_fp_stampede].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_bones[side_fp_tusks].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_bones[side_fp_warhorn].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_cairn[side_fp_flask].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_cairn[side_fp_howl].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_cairn[side_fp_ribbons].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_horn[side_fp_boulders].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_horn[side_fp_horn].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_horn[side_fp_matriarch].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_icefish[side_fp_boat].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_icefish[side_fp_hoard].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_icefish[side_fp_icehole].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_saga[side_fp_colossi].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_saga[side_fp_thrones].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_saga[side_fp_verse].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_squire[side_fp_shields].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_squire[side_fp_spurs].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_squire[side_fp_squire].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_trappers[side_fp_ledge].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_trappers[side_fp_sledge].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_trappers[side_fp_snares].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_wyrms[side_fp_bonetrail].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_wyrms[side_fp_clutches].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_wyrms[side_fp_letter].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.fp_wyrms[side_fp_treatise].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.goblins[side_foreman].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.goblins[side_totem].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.lanterns[side_boneTree].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.lanterns[side_darkLanterns].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.lanterns[side_lampLighter].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.lanterns[side_moonOil].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.masons[side_apprentice].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.masons[side_batRoost].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.masons[side_roadCut].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.mill[side_mill].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.mill[side_smugglers].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.pond[side_father].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.pond[side_net].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.pond[side_toads].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.pond[side_venom].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.quarry[side_ore].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.quarry[side_tools].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.quarry[side_tunnels].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ravine[side_bears].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ravine[side_den].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.ravine[side_hunter].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.road[side_goods].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.road[side_wagon].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.road[side_wanted].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.rot[side_ghoulBurrows].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.rot[side_rotCure].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.rot[side_rotSap].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.shrine[side_shrine].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.shrine[side_stoneCircle].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.stable[side_stable_harness].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.stable[side_stable_ride].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.stable[side_stable_stallion].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.waymarks[side_cultCages].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.waymarks[side_falseMarks].reward.exp"] = WALKA_E_EXP,
+		["Quests/Side:byArc.waymarks[side_lostLetters].reward.exp"] = WALKA_E_EXP,
+		-- walka-E (2026-12-15): ordinary monster loot x0.3 and potion gifts one tier lower
+		["Combat:goldVariantMultiplier.normal"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest instead of minutes), so each pays x0.3 gold, item chance and materials: gold, items and materials per hour of hunting stay where the owner set the prices",
+			},
+		},
+		["Combat:normalMaterialMul"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest instead of minutes), so each pays x0.3 gold, item chance and materials: gold, items and materials per hour of hunting stay where the owner set the prices",
+			},
+		},
+		["Rarities:itemDrops.normal.chance"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.057 keeps a Unique for the class every 1-2 levels (0.44 a level at 10, S32 floor 0.4 there) (d5 2-4 per hour of grinding) and the items per hour of hunting",
+			},
+		},
+		["Quests/Main:byId.herbs.reward.items[potion_hp_1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level",
+			},
+		},
+		["Quests/Main:byId.herbs.reward.items[potion_hp_2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level",
+			},
+		},
+		["Quests/Main:byId.moonstone.reward.items[potion_hp_2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level",
+			},
+		},
+		["Quests/Main:byId.moonstone.reward.items[potion_hp_3].n"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level",
+			},
+		},
+		["Rarities:dropWeights.elite[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: the short rest makes cave Elites fall ~3x more often per hour; Heroic weight 6 -> 2 (freed share to Unique) keeps a Heroic about every 1-2 h of Elites (d5, S32 drops)",
+			},
+		},
+		["Rarities:dropWeights.elite[3]"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: the short rest makes cave Elites fall ~3x more often per hour; Heroic weight 6 -> 2 (freed share to Unique) keeps a Heroic about every 1-2 h of Elites (d5, S32 drops)",
+			},
+		},
+		["WorldEvents:reward.expKills"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: 1.9 -> 8.6 (worst L19 Cleric 2.97 %), the S101 rule (largest one-decimal value keeping one event every 2 h <= 3 % of every level) after expToNext x4.9 and the faster kills",
+			},
+		},
+		["WorldEvents:reward.goldKills"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: 18 -> 60, the same event gold after Combat.goldVariantMultiplier.normal 1 -> 0.3",
+			},
+		},
+		["WorldEvents:kinds.invasion.expMul"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E: 1.4 -> 1.45, 3 players in an invasion still earn >= 1.0 x grinding with potions (4-6 s ordinary monsters, the short rest)",
+			},
+		},
+		-- walka-D
+		["Temperaments:*"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-ai/telegrafy/statusy (owner accepted): family temperaments, light abilities of normal monsters and Elites, Elite statuses",
+			},
+		},
 		["WorldEvents:schedule*"] = {
 			{
 				session = "2026-12-15",
@@ -12230,3 +12940,13 @@ return {
 		},
 	} :: { [string]: { Reason } },
 }
+
+-- walka-E (2026-12-15): every hunting contract's EXP is a share of expToNext (tools/contracts_gen.luau), so x4.9 too
+for n = 1, 99 do
+	local key = `Quests/Contracts:byId.contract_{n}.reward.exp`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, WALKA_E_EXP[1])
+	M.reasons[key] = list
+end
+
+return M

@@ -196,9 +196,10 @@ T.describe("Area profiles: rewards", function()
 		local kind = B.GENERIC :: any
 		local plain = MonsterStats.compute(kind, 10, "normal", 2)
 		local loot = MonsterStats.compute(kind, 10, "normal", 2, AreaProfiles.get("loot"))
-		T.expect(loot.maxHp).toBe(math.floor(MonsterStats.baseHp(plain.level) * 1.25 + 0.5))
+		local normal = Combat.variants.normal.hpMul -- walka-E: 0.7
+		T.expect(loot.maxHp).toBe(math.floor(MonsterStats.baseHp(plain.level) * normal * 1.25 + 0.5))
 		T.expect(loot.attack).toBeNear(plain.attack * 1.1, 1e-6)
-		T.expect(Combat.variants.normal.hpMul).toBe(1)
+		T.expect(normal).toBe(0.7)
 	end)
 
 	T.it("raise the top rarity but never above the source's cap", function()

@@ -1621,7 +1621,7 @@ local function buildApi(source: Source)
 	end
 
 	-- Nodes that work now: rank > 0, row level reached, node.weapon fits (every row; S138: no main path and no
-	-- direction weapon). Order: row, then path order, then place in the row.
+	-- direction weapon); drzewka 2.0: never a `soon` node (its hook is not in the code yet). Order: row, then path order, then place in the row.
 	local function activeNodes(character: Char, weapons: WeaponTypes): { ActiveNode }
 		local out: { ActiveNode } = {}
 		local state = stateOf(character)
@@ -1637,6 +1637,7 @@ local function buildApi(source: Source)
 								rank > 0
 								and (node.weapon == nil or weaponOk(node.weapon, weapons))
 								and not skillSoon(node)
+								and not node.soon
 							then
 								table.insert(out, {
 									node = variantOf(node, weapons),
@@ -1788,7 +1789,7 @@ local function buildApi(source: Source)
 			-- drzewka 2.0 (Cleric A): `modifies` = more modify entries of the same node (a keystone that changes
 			-- several skills), read like `modify`
 			local list: { any } = { active.node.modify }
-			for _, more in active.node.modifies or {} do
+			for _, more in (active.node.modifies or {}) :: { any } do
 				table.insert(list, more)
 			end
 			for _, modify in list do

@@ -217,6 +217,14 @@ local SkillVfx: { [string]: Entry } = {
 		shake = 0.7,
 		hitstop = 0.06,
 	}),
+	-- Warrior tree A: the Champion's Duel (a red-orange fury, never a dark red)
+	duel = e({
+		color = "#E2483A",
+		sound = "",
+		sg = true,
+		castFx = { "sgwDuelCast" },
+		impact = { "sgwDuelFlash", "sgwDuelRing", "sgwDuelEmbers" },
+	}),
 	-- S74 path skills (ROZWOJ 10.3-10.5)
 	intercept = e({
 		color = "#E8C25A",

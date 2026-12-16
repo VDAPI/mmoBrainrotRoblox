@@ -859,7 +859,7 @@ side({
 	choices = Talk.onPage(4, {
 		Talk.answer("promise"),
 		Talk.answer("save"),
-		Talk.answer("come", Talk.gift("potion_hp_3", 2)),
+		Talk.answer("come", Talk.gift("potion_hp_2", 2)), -- walka-E: Large from 25
 	}),
 	recall = { p1 = "side_boneTree", done = "side_lampLighter" },
 })

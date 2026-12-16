@@ -331,6 +331,12 @@ function Damage.playerArmor(armor: number): number
 	return math.max(0, armor) * Combat.playerArmorMul
 end
 
+-- walka-E (walka-tempo P7): the share (0-1) a player's shown armour takes off a physical blow of a monster of the
+-- player's own level (Damage.playerArmor, the same reduction as a real hit); the character window's (i).
+function Damage.armorShare(armor: number, level: number): number
+	return Damage.reduction(Damage.playerArmor(armor), math.max(1, level))
+end
+
 -- Builds Attacker/Defender tables from StatCalc values (players).
 function Damage.fromStats(level: number, values: { [string]: number }): (Attacker, Defender)
 	return {

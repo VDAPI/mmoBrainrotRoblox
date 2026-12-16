@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CharacterSections = require(ReplicatedStorage.Shared.Logic.CharacterSections)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Damage = require(ReplicatedStorage.Shared.Logic.Damage)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -54,7 +55,8 @@ local SECTIONS: { [string]: string } = {
 }
 
 -- The sources of a value and its cap ("Broń: +62", "Siła: +94", "Limit: 60%").
-local function sources(use: Fusion.Use, def: Stats.StatDef, d: any, mark: string): { string }
+-- walka-E: the armour adds its share against monsters of the own `level` (Logic/Damage.armorShare).
+local function sources(use: Fusion.Use, def: Stats.StatDef, d: any, mark: string, level: number): { string }
 	local lines: { string } = {}
 	local parts = if type(d) == "table" then d.breakdown[def.id] else nil
 	if parts then
@@ -68,6 +70,11 @@ local function sources(use: Fusion.Use, def: Stats.StatDef, d: any, mark: string
 	if def.cap then
 		local cap = CharacterSections.statValue(def, def.cap, mark)
 		table.insert(lines, Text.get(use, "character.cap", { cap = cap }))
+	end
+	if def.id == "armor" then
+		local values = if type(d) == "table" and type(d.values) == "table" then d.values else {}
+		local share = Damage.armorShare(values.armor or 0, level)
+		table.insert(lines, Text.get(use, "character.armorShare", { pct = math.round(share * 100) }))
 	end
 	return lines
 end
@@ -211,7 +218,7 @@ local function DerivedList(scope: Scope, props: Props): { Instance }
 						return ""
 					end
 					local mark = Text.get(use, "format.decimal")
-					local rest = sources(use, def, use(derived), mark)
+					local rest = sources(use, def, use(derived), mark, use(levelNow))
 					local head = `<b>{effect(use, def, mark)}</b>`
 					return if #rest > 0 then `{head} {table.concat(rest, " · ")}` else head
 				end),
@@ -260,7 +267,7 @@ local function DerivedList(scope: Scope, props: Props): { Instance }
 					scope:Computed(function(use): string
 						local mark = Text.get(use, "format.decimal")
 						local lines = { Text.get(use, def.nameKey), effect(use, def, mark) }
-						for _, text in sources(use, def, use(derived), mark) do
+						for _, text in sources(use, def, use(derived), mark, use(levelNow)) do
 							table.insert(lines, text)
 						end
 						return table.concat(lines, "\n")

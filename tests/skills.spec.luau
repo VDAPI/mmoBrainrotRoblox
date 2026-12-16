@@ -1707,9 +1707,9 @@ T.describe("Warrior S74", function()
 		rend = "twohand",
 		carnage = "berserker",
 		warBanner = "onehand",
-		advanceOrder = "standard",
+		advanceOrder = "guardian", -- drzewka 2.0: the Guardian's Banner branch
 	}
-	local ON_PATH: { [string]: string } = { carnage = "berserker", advanceOrder = "standard", lastBastion = "guardian" }
+	local ON_PATH: { [string]: string } = { carnage = "berserker", advanceOrder = "guardian", lastBastion = "guardian" }
 	local function skill(id: string): SkillData.SkillDef
 		return SkillData.get(id) :: SkillData.SkillDef
 	end
@@ -1885,11 +1885,13 @@ T.describe("S75 Warrior base and path skills", function()
 			"unstoppable:50",
 		})
 		T.expect(onPath).toEqual({
-			lastBastion = "guardian:60",
-			carnage = "berserker:60",
-			advanceOrder = "standard:60",
+			-- drzewka 2.0 (Warrior tree A): the trunks' skill rows 26, the Banner branch's 52
+			lastBastion = "guardian:26",
+			carnage = "berserker:26",
+			advanceOrder = "guardian:52",
+			duel = "champion:26", -- Warrior tree A (the Champion's trunk)
 		})
-		T.expect(actives).toBe(24)
+		T.expect(actives).toBe(25) -- Warrior tree A: + Duel
 	end)
 
 	T.it("Battle Cry works on the Warrior only (team copy comes from the Commander's Voice node)", function()

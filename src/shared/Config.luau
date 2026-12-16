@@ -374,7 +374,7 @@ local Config = {
 	EffectRadius = 150,
 
 	-- Items (DESIGN §5.5, §9).
-	PotionCooldown = 1.5, -- seconds, per potion kind
+	PotionCooldown = 6, -- seconds, per potion kind; walka-E: one interval at every level (was 1.5 x a level curve)
 	-- S122 (DESIGN-17 §3): Elixir of Wholeness (potion_full): own cooldown, uses per character and UTC day. Where it
 	-- does not work: Logic/UseBlocks.LISTS.fullElixir.
 	FullElixir = { cooldown = 180, dailyLimit = 10 },
@@ -382,11 +382,24 @@ local Config = {
 	-- its HUD button: one use pulls every ordinary idle monster within `radius` studs and `levelGap` levels onto the
 	-- player at once (at most `maxPulled` fighting the player), then waits `cooldown` s (a use that pulls nothing does
 	-- not start it); `pullThreat` = threat of the pull (any real hit outweighs it); `tick` = LureService loop step.
-	Lure = { cooldown = 30, radius = 40, levelGap = 10, maxPulled = 15, pullThreat = 1, tick = 1 },
+	-- walka-E (owner 2026-12-15, walka-tempo P6): at most 6 fighting (was 15: 9 monsters killed a Warrior in ~9 s).
+	Lure = { cooldown = 30, radius = 40, levelGap = 10, maxPulled = 6, pullThreat = 1, tick = 1 },
 	-- S134d: Auto Potions (account.autoPotion, Logic/AutoPotion): the HP / class resource thresholds the player may set
 	-- (% of the maximum, `step` apart; 0 switches a threshold off), the default thresholds, the AutoPotionService loop
 	-- step and how often "no potion" may be said per kind (s). Where it does not work: Logic/UseBlocks.LISTS.autoPotion.
-	AutoPotion = { minPct = 10, maxPct = 90, step = 5, hp = 50, res = 30, tick = 0.25, noneEvery = 60 },
+	-- walka-E (owner 2026-12-15): in a dungeon run the HP threshold counts at most `dungeonMaxPct` and a kind is drunk
+	-- only after it has been wanted for `dungeonDelay` s (a human's reaction, not a 0.25 s reflex).
+	AutoPotion = {
+		minPct = 10,
+		maxPct = 90,
+		step = 5,
+		hp = 50,
+		res = 30,
+		tick = 0.25,
+		noneEvery = 60,
+		dungeonMaxPct = 60,
+		dungeonDelay = 0.5,
+	},
 	-- S134d: Auto Hunt (account.autoGrind, Logic/AutoGrind). The banked time runs only while hunting, at most
 	-- `dailySeconds` per UTC day; `scrollSeconds` = one Scroll of the Hunt. AutoGrindService: loop step `tick`, the bank
 	-- saved every `saveEvery` s; stops: no kill for `stuckSeconds`, `leaveMargin` studs outside the hunting ground,
@@ -398,7 +411,7 @@ local Config = {
 		scrollSeconds = 1800,
 		tick = 1,
 		saveEvery = 60,
-		stuckSeconds = 180,
+		stuckSeconds = 60, -- walka-A (audit walka-autoatak P5): 180 burned paid time for 3 minutes
 		leaveMargin = 40,
 		bossRadius = 90,
 		levelGap = 10,
@@ -410,6 +423,10 @@ local Config = {
 		-- seconds (unreachable) is given up, and left alone for skipSeconds
 		giveUpSeconds = 20,
 		skipSeconds = 30,
+		-- walka-A (audit walka-autoatak P4): skills the hunt casts by itself (marked "A" on the bar) and the HP below which
+		-- a marked heal is cast
+		autoSkills = 3,
+		healBelowPct = 60,
 	},
 	-- S132 (DESIGN-17 §9a): class looks; looks only, not balance (not in CONFIG_KEYS). maxPieces = procedural parts
 	-- one character may wear (outfit + hairstyle + the S122 lure cape, Logic/CharacterLook.resolve); avatarScale =
@@ -465,7 +482,27 @@ local Config = {
 	-- studs; Auto Hunt gathers its bags within `huntRange`; the plate counts down and blinks in the last `blink` s;
 	-- near bags (`cluster` studs) share one plate; the HUD shows the free backpack slots at `fewSlots` or fewer; a
 	-- party's equipment from rarity `queueFrom` (Heroic) goes by turns (Logic/PartyLoot), the rest at random.
-	Loot = { reserved = 60, shareRange = 45, huntRange = 40, blink = 20, cluster = 6, fewSlots = 5, queueFrom = 3 },
+	-- walka-B (audit walka-reakcje P2, P7): a new drop flies out of the dead monster's body (flySeconds s, an arc
+	-- `arc` studs high) to a spot just past its edge (`gap` studs) towards us, several drops of one moment in a fan
+	-- (`fan` degrees apart, within `fanWindow` s and `fanNear` studs; P7 "pick all at once" is the gather-all above).
+	-- Looks only: the server's pickup point and range stay. The spot is at most `maxShift` studs from the server's
+	-- point, so a prompt in range of the look is always within LootService's range + tolerance (12 + 4).
+	Loot = {
+		reserved = 60,
+		shareRange = 45,
+		huntRange = 40,
+		blink = 20,
+		cluster = 6,
+		fewSlots = 5,
+		queueFrom = 3,
+		flySeconds = 0.45,
+		arc = 2.5,
+		gap = 1.2,
+		fan = 28,
+		fanWindow = 0.4,
+		fanNear = 3,
+		maxShift = 3.5,
+	},
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).
@@ -548,7 +585,19 @@ local Config = {
 			sizeMax = 4,
 			count = 12,
 			ringSeconds = 0.5,
+			-- walka-B (audit walka-reakcje P1, P5): the puff waits for the body to hit the ground (`delay` s) and stays low
+			-- at its feet (`low` x the size: dust, not a cloud over the fall); an Elite's death rings gold, an Elite II's
+			-- also flashes a light
+			delay = 0.55,
+			low = 0.6,
+			elite = "#FFD27A",
 		},
+		-- walka-B (audit walka-reakcje P1): the body lies `hold` s and fades over `fade` s, looks only (the server
+		-- removes it after CorpseSeconds): `lead` s before that a local copy of its look takes over (as a boss's clone),
+		-- at most maxCopies at once and within `range` studs; otherwise (low quality, far) the look fades over the last
+		-- `fallback` s of CorpseSeconds
+		-- (`plateLinger`: s the HP plate stays after the death, its bar draining to zero)
+		corpse = { hold = 1.6, fade = 1, lead = 0.15, maxCopies = 4, range = 90, fallback = 0.6, plateLinger = 0.35 },
 		fullIn = 160,
 		fullOut = 180,
 		fullInLow = 110,
@@ -764,6 +813,8 @@ local Config = {
 			-- S105: chapter IV and the finale (the Frost Peaks, 70-100): the great potions before the Grotto and the rite
 			potion_hp_5 = 2,
 			potion_mana_5 = 2,
+			-- walka-E: the Medium potion (from 10) for chapter II answers before level 25 (the Large is from 25 now)
+			potion_hp_2 = 2,
 		},
 	},
 	-- NPC comments during quests (S101b, Logic/Barks + BarkController; client only, no effect on play). Seconds
@@ -997,6 +1048,8 @@ local Config = {
 			maxStrength = 1.5,
 			maxStuds = 1.2,
 			level = { low = 0.6, medium = 0.85, high = 1 } :: { [string]: number },
+			-- walka-B: the springy return of a jolt (Hz): slow enough for 30 frames a second
+			hz = 9,
 		},
 	},
 	-- Sound effects (S111, DESIGN-16 §3, Data/Sfx, SfxController): positional voices at once (a phone is touch without a
@@ -1134,6 +1187,11 @@ local Config = {
 		minSeconds = 5,
 		keep = 5,
 		cardSeconds = 12,
+		-- walka-C: a fight with ordinary monsters ends this many seconds after the last blow; the client keeps this many
+		-- of them besides the `keep` big fights; blows on the player kept for "Last hits".
+		fieldIdle = 6,
+		keepField = 5,
+		lastHits = 8,
 	},
 	-- S134f: low health warning (Logic/LowHp, Hud/LowHpVignette): on below onPct, off above offPct (hysteresis),
 	-- full strength at fullPct; heartbeat interval from beatSlow to beatFast (s); vignette alpha cap. Not balance.
@@ -1374,6 +1432,21 @@ local Config = {
 	-- Streaming (S20, decision in docs/DECYZJE.md): also set in default.project.json (Workspace properties).
 	StreamingTargetRadius = 512,
 	StreamingMinRadius = 128,
+	-- walka-F (audyt walka-smierc): the death screen's "Defeated by..." card and the moment of death. `hits` blows within
+	-- `window` s before death are kept (DeathService ring, Logic/DeathRecap); `levelGap` levels above = the "come back later"
+	-- tip; `crowd` distinct attackers = the "one at a time" tip. A party Cleric with Resurrection on the bar within
+	-- `clericRange` studs of the body shows "can resurrect you" + "Wait" (holds the return to the city `waitSeconds`).
+	-- The screen and the grey world come `screenDelay` s after death (the fall plays first, `fallSeconds`).
+	DeathRecap = table.freeze({
+		hits = 5,
+		window = 10,
+		levelGap = 5,
+		crowd = 3,
+		clericRange = 60,
+		waitSeconds = 120,
+		screenDelay = 0.8,
+		fallSeconds = 0.9,
+	}),
 }
 
 return table.freeze(Config)

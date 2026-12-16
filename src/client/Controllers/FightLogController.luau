@@ -5,6 +5,8 @@
 -- "fightlog" window (UI/Screens/FightLogWindow), opened from the card, the boss reward card and the party window.
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the card is one
 -- of UI/Notify's cards (FightCard.push: the PC corner, a phone's M zone) with the full table behind 'Szczegóły'.
+-- walka-C (audit walka-liczby P8): fights with ordinary monsters ("field") come too, without a card; the list keeps
+-- the last `keep` big fights and the last `keepField` field fights, newest first.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -59,14 +61,37 @@ local function onSummary(raw: any)
 	if not summary then
 		return
 	end
-	local list = table.clone(Fusion.peek(FightLogController.Recent))
+	local before = Fusion.peek(FightLogController.Recent)
+	-- the fight the window shows now, kept by reference through the trimming below
+	local shown = before[Fusion.peek(FightLogController.Selected)]
+	local list = table.clone(before)
 	table.insert(list, 1, summary)
-	while #list > CFG.keep do
-		table.remove(list)
+	-- walka-C: the field fights and the big ones each keep their own count
+	local field, big = 0, 0
+	for i = 1, #list do
+		local isField = list[i].kind == "field"
+		field += if isField then 1 else 0
+		big += if isField then 0 else 1
+	end
+	for i = #list, 1, -1 do
+		local isField = list[i].kind == "field"
+		if isField and field > CFG.keepField then
+			table.remove(list, i)
+			field -= 1
+		elseif not isField and big > CFG.keep then
+			table.remove(list, i)
+			big -= 1
+		end
 	end
 	FightLogController.Recent:set(list)
-	FightLogController.Selected:set(1)
-	if summary.kind ~= "boss" and State.Get({ "account", "settings", "fightCard" }) ~= false then
+	-- walka-C: a field fight does not pull the open window away from the fight it shows
+	if summary.kind == "field" then
+		FightLogController.Selected:set(if shown then table.find(list, shown) or 1 else 1)
+	else
+		FightLogController.Selected:set(1)
+	end
+	local quiet = summary.kind == "boss" or summary.kind == "field" -- walka-C: a field fight has no card
+	if not quiet and State.Get({ "account", "settings", "fightCard" }) ~= false then
 		showCard(summary)
 	end
 end

@@ -352,7 +352,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 			Button(scope, {
 				Name = "Set",
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 0, 0, 0),
+				Position = UDim2.fromScale(1, 0),
 				Size = UDim2.fromOffset(118, CELL.button),
 				TextSize = Theme.TextSize.Small,
 				Text = scope:Computed(function(use): string

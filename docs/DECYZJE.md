@@ -6573,6 +6573,7 @@
 - Interfejs znika cały (HUD, okna, inne ScreenGui, tabliczki, czat i dymki, pasek Roblox, kursor), muzyka gry wycisza
   się (podkład idzie w montażu); liczby obrażeń zostają. Czarny ekran między ujęciami i 1 s stopklatki na początku
   ujęcia ułatwiają cięcie. Potwory ujęcia znikają przy następnym; zegar wraca na koniec (`/daytime auto`).
+
 ## 2026-12-10 /film: walka z bossem i umiejętności klasy (plan filmu 1 v2)
 - `/film boss` gra trzy przeloty kamery wokół najbliższego bossa tam, gdzie stoi postać (bez teleportu), promień rośnie
   z wysokością bossa (1–4x). `/film skills` wybiera ujęcie klasy postaci: 3 umiejętności na 5 potworach poz. 100.
@@ -7087,6 +7088,28 @@
 - Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
   `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.
 
+### Drzewka 2.0: Wojownik wariant A scalony (dane + haki, 2026-12-15)
+- `Data/Paths/Warrior` zwraca `TreeDef` (`version = 1`, 102 węzły, kierunki Strażnik / Berserker / Czempion); gracze z
+  węzłami Wojownika dostają darmowy reset przez migrację `treeVersion` (test w `tests/tree.spec`).
+- Węzeł `soon = true` (KONTRAKT §1.1): hak bez kodu, kupić można, efektów nie daje (z wadą zwornika), okno
+  `paths.error.soon` „Wkrótce”. 55 węzłów Wojownika, lista `art/zespol/drzewka/wojownik/BRAKI-HAKOW.md`.
+- Zew Krwi: `furyAnyDamage` → istniejący `furyDamage` (HAKI.md) i +0,3 → 1% szybkości ataku za stos Furii (`furySpeed`,
+  jak dawny Bitewny Rytm), żeby T-SK2 Furii na 20 (S91, ≤ 2,888) zostało w paśmie.
+- Wylew: próg 3 stosów krwawień (hak `bleedBurst`); Odsłonięcie po Egzekucji / Wyroku (4 s); liczby wad Opiekuna i
+  Prawa Areny, czas Odsłonięcia i blokada ratunku 1 HP (90 s, też Ostatnia Reduta zamiast 120) czytane z `Data/WarriorRules`.
+- Chorąży w modelu balansu = build `guardian.commander` (dawny `standard.commander`), `standard.warden` → `guardian.parry`;
+  fixture 1–20 przepisany dla kluczy Wojownika, wpisy Wojownika z `ALLOWED_1_20_DIFFS` usunięte (556), 4 nowe dla Elity II
+  z węzłami. Wiersze 21–100, które padły, w raporcie (`GLOBAL_REPORT_ONLY`, `S146_REPORT`, `S147_REPORT`, R4
+  `cleave:10a`); dla właściciela: `S134.grimrok.skills2` (1–20) w `S134_REPORT`: duet z Berserkerem na 19. bije Grimroka
+  w 5,85 min (pasmo 6–8), bo Zew Krwi daje Furię bez Szału od 10. (każda wartość `furyAny` zostaje pod 6).
+- R7 (S147, Łowca / Furia Wojownika na 45–100): na 70 i 100 iloraz 1,36 / 1,42 (pasmo ≤ 1,35), bo build odniesienia
+  Furii wydaje punkty na węzły `soon`. Reguła spec „nigdy wiersz R7 w raporcie” ma jeden wyjątek: powód zaczynający
+  się od `drzewka-2.0:`; wyjątek znika, gdy haki z BRAKI-HAKOW.md wejdą do kodu.
+- Sesja wpisów `GLOBAL_REPORT_ONLY` to `2026-12-15` (nie „drzewka-2.0”: `Balance.sessionNumber` czyta tylko S<n> lub
+  datę); why zaczyna się od `drzewka-2.0:`.
+- Po scaleniu z pvp_balans (`Damage.pvpKnee`, mnożnik poziomu): F.half Parowania (`guardian.defender`) na 100 = 0,77
+  (pasmo ≤ 0,55), wiersz w `GLOBAL_REPORT_ONLY` (`drzewka-2.0:`), wraca razem z hakami Strażnika.
+
 ### Alchemia: trzej alchemicy, ALCH-1 (właściciel 2026-12-15, wariant B, pakiet 1)
 - Trzech alchemików z usługą `alchemy`, receptura ma `npc` z grupy (`Data/Recipes.NPC_GROUPS`): Ysolde `blessing`,
   Fabian Destylator (`alchemist_distiller`) `potion`/`elixir`/`oil`, Orvel (`alchemist_transmuter`)
@@ -7198,6 +7221,126 @@
 - HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
   „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
 
+### walka-E: zasoby i tempo (właściciel 2026-12-15, audyty walka-zasoby, walka-tempo, SPOJNE 9/12/13/15/16)
+- walka-E: odpoczynek życie i mana 3 %/s po 5 s bez walki (narastanie 3 s, `Data/Stats.hpRegenPct/manaRestPct/regenRamp`);
+  mikstury leczą % puli (30/40/50/55/60 %, od 1/10/25/45/70), jeden odstęp 6 s na każdym poziomie (zmienia odp. 28 / S54).
+- walka-E: `expToNext` ×4,9 na każdym poziomie: 1→100 z miksturami Wojownik ~73 h, Łowca ~62, Mag ~60 (Kapłan ~96),
+  samym odpoczynkiem ~110–130 h. Zwykłe potwory życie ×0,7 (pada w 4–6 s), za to złoto/przedmioty/materiały ×0,3
+  (godzina łowiska daje tyle co przed); Heroiczny z Elity 6 → 2. Elity solo bez zmian, para Elit ×0,6 życia i obrażeń.
+- walka-E: przewaga poziomu od 3 poziomów (+6 %, kryt +3 % za poziom), Przynęta max 6, Samoczynne Mikstury w lochu:
+  opóźnienie 0,5 s, próg HP najwyżej 60 %. Winieta <25 % jedyną warstwą „ból” (atrybut klienta `LowHpPain`), ukryta przy
+  atrybucie gracza `SpawnProtected` (ustawia pas F). Pominięte: +20 % obrażeń Kapłana (balans klasy), ostrzeżenie
+  Przynęty i tabela czasów w oknie Elit (GUST „Funkcje”).
+- walka-E (dokończenie): zlecenia przeliczone (`contracts_gen`, EXP ×4,9), Wydarzenie świata `expKills` 8,6 (reguła S101,
+  najgorszy L19 Kapłan 2,97 %), szansa przedmiotu ze zwykłego 0,057 (L10 Unikat na poziom 0,44: cel S32 przy 10 obniżony
+  do 0,4, bo wyższa szansa łamie limit 4 Unikatów/h na 20–100); firstHunt 0,6 → 0,65 i gearUp 0,4 → 0,35 (poziom 3 po
+  pierwszym polowaniu, ta sama suma); test neutralności bazy questów: ±2 % poniżej 20 (zaokrąglenia ×4,9, baza zamrożona).
+
+## 2026-12-15 walka-D: potwory, telegrafy, statusy od elit
+- walka-D: temperamenty rodzin w jednej tabeli `Data/Temperaments` (aggro, wołanie, ucieczka, podejście); zwierzęta 12 kroków,
+  16 od poz. 10, do poz. 5 nie atakują pierwsze; humanoidy wołają grupę w 20 kroków i uciekają raz przy 25% HP na 3 s;
+  nieumarli i żywiołaki nigdy nie uciekają, żywiołaki rzucają się dopiero z 8 kroków.
+- walka-D: zwykłe potwory i Elity rzucają lekką wersję zdolności rodzaju (×0,7 rozmiaru, ×1,5 ataku, co 10–14 s,
+  zapowiedź ≥ 1 s); efekt żywiołu (trucizna, podpalenie, spowolnienie) nakładają tylko Elity i Elity II, nigdy ogłuszenie.
+- walka-D: zwykły cios omija się statystyką uniku; ruchem kręgi i pociski (opis S159 poprawiony). Ogłuszenie w czasie
+  czaru potwora (poza bossami) przerywa go naprawdę: krąg pęka, „Przerwano!”, pełne odnowienie od przerwania.
+- walka-D: alarm i baner śmiertelnego ciosu tylko dla gracza w obszarze (+4 kroki); obrysy i podgląd celowania gracza
+  blade z kreską koloru klasy.
+
+## 2026-12-15 walka-A: cel i podstawowy atak (audyty walka-cel, walka-autoatak, SPOJNE 1-3, 15, 16)
+- walka-A: znacznik celu = jeden jasny pierścień pod każdym celem (`TargetRingController`): złoty, pulsuje, gdy postać
+  bije (`TargetController.Engaged`); przerywany stalowy, gdy cel tylko zaznaczony. Nigdy czerwień. Kolorowe kręgi grup
+  (S19, `GroupRingController`, opcja „Kręgi grup potworów”) usunięte; grupa = „×N” zwykłym kolorem na tabliczce.
+- walka-A: obrys celu jasny dla wszystkich, widoczny przez przeszkody (AlwaysOnTop, wypełnienie 0,9); błysk trafienia
+  (`CombatFxController.flash`) zwalnia swój Highlight po 0,2 s. Elita na tabliczce złota (`UiPalette.plate.elite`
+  `#FFD166`, było czerwone); w ramce celu ranga tylko ★, bez słowa.
+- walka-A: Tab / Shift+Tab i przycisk „Cel” telefonu = `TargetController.CycleTarget(backward?)` po jednej liście
+  (`Logic/TargetCycle`: najpierw bijący nas, potem najbliżsi; kolejność trzymana 2 s między naciśnięciami; tylko
+  widoczni, gracze tylko gdy wolno ich bić). Lista graczy Robloxa wyłączona (Tab jej nie zwija).
+- walka-A: auto-wybory (Tab, auto-cel, odpowiedź w miejscu, najbliższy dla stukniętej umiejętności, cel Samodzielnych
+  Łowów na serwerze) biorą tylko cele w linii wzroku (raycast, klient 0,2 s pamięci); klik ręczny bez zmian.
+- walka-A: atak wraca sam 0,3 s po zatrzymaniu, gdy ten sam cel jest w zasięgu (bez nowego ustawienia: GUST „Funkcje”);
+  klawisz „Atakuj cel” (` domyślnie); klik w ziemię w walce nie kasuje celu (tylko Q / Esc); walczący wręcz podchodzi do
+  potwora, który go bije; komunikat „Za daleko od celu” zastąpiony kolorem odległości w ramce (zielona / pomarańczowa).
+- walka-A: ramka celu pokazuje, kogo bije potwór („⚔ Ty” czerwono / „⚔ imię”; telefon sam ⚔). F1 = ja, F2–F5 =
+  członkowie drużyny (klawisze do zmiany). Tabliczki potworów: skala z odległością (jak gracze), pasek HP tylko ranny /
+  walczący / cel, dalej niż 60 m samo imię, ikona łowiska tylko na celu, strzałka ▼ nad celem.
+- walka-A: Samodzielne Łowy rzucają 1–3 umiejętności oznaczone „A” (Shift + prawy klik na pasku,
+  `character.autoSkills`, `MarkAutoSkill`); leczenie tylko poniżej 60% życia; umiejętność gracza i skok nie przerywają
+  łowów; utknięcie 60 s (było 180); okienko podsumowania na koniec (nie po przejęciu sterowania ani śmierci).
+- walka-A: udział nagrody łowów 70% → 60% (nie 35–40% z audytu): w modelu balansu `FightSim.SKILL_DPS` = ×1,2 (nie
+  ×2,2), a czas na zabicie to walka + odpoczynek + przejście (`tests/Balance.pace`, 4 klasy, poz. 10–40: ×0,86), więc
+  60% trzyma dzisiejsze doświadczenie i złoto na godzinę (S134d).
+
+## walka-B (2026-12-15): trafienia i reakcje
+- walka-B: jeden „przepis trafienia” w `Data/HitFx.tiers` (zwykłe / mocne = kryt / zabójstwo / cios w gracza) dla
+  ataku i umiejętności; kolumny: zatrzymanie (min. 2 klatki urządzenia, `Logic/HitFeel`), błysk, wstrząs, dźwięk,
+  odchylenie ciała (×1 / ×1,5 / ×1,6). Serwer dokłada `kb = true` do „dmg” ciosu kończącego (`CombatService`).
+- walka-B: zabójstwo przy Samodzielnych Łowach i cudze = połowa (`HitFx.quietKill`); dźwięk finiszu = istniejący
+  `skill.execute`. Cios w gracza od 8% maks. HP: ciepłe pomarańczowe brzegi ekranu od strony potwora, poniżej linii
+  winiety (`Config.LowHp.onPct`) tylko krótki, przycięty błysk; postać gracza błyska ciepło, nie biało.
+- walka-B: wstrząs kamery = jedno szarpnięcie z kierunkiem i sprężysty powrót 9 Hz (`Config.Vfx.shake.hz`) zamiast
+  drgań 13–29 Hz. Suwak „Odczucie trafień” przeniesiony do Menu → Walka, 0–150% co 25% (`HitFx.feelMax/feelStep`,
+  `SettingsService` przyjmuje do 1,5); bez osobnego przełącznika błysków (GUST „Funkcje”).
+- walka-B: ciało zwykłego potwora leży 1,6 s i znika do 2,6 s jako lokalna kopia (jak u bossów; serwer bez zmian,
+  `Config.MonsterLook.corpse`, max 4 kopie naraz, do 90 studów); dym śmierci po 0,55 s nisko przy stopach; elita:
+  złoty pierścień, Elita II także rozbłysk i drgnięcie kamery. Tabliczka HP dogasa 0,35 s.
+- walka-B: łup wylatuje łukiem 0,45 s z piersi potwora na miejsce za krawędzią ciała w stronę gracza, kilka worków
+  wachlarzem (`Config.Loot`); miejsce podnoszenia na serwerze bez zmian; E zbiera do 6 worków w zasięgu.
+- walka-B: humanoidy (BipedMotion) ogłuszone: głowa w dół, kołysanie 0,8 Hz, gardę opuszczają; zamrożone: poza stoi.
+  Pominięte: P8 (sprzątanie SkillJuice, wg pasa), P9 (nowe dźwięki broni: wybór i wgranie CC0 przez właściciela),
+  wspólna tabliczka „3 łupy” (reakcje P7, druga część).
+
+## 2026-12-15 walka-C: liczby i statusy (audyty walka-liczby, walka-statusy)
+- walka-C: nagrody z zabójstw w ciągu 1,5 s sumują się w jeden napis nad linią rzucania („+480 EXP · +42 zł ×4”,
+  `Logic/RewardTally`, `Hud/RewardTicker`); bez „+0 zł”, złoty kolor tylko dla łupu (napis nad głową znika).
+- walka-C: kolor liczb = dobrze/źle dla mnie: mój unik, blok, pudło potwora i tarcza w całości błękitne („guard”), mój cios
+  bez skutku szary, obrażenia sojusznika z drużyny przygaszona czerwień („ally”), krwawienie przydymiony róż. Kryt
+  „✽1 038!” ciepły pomarańcz (✦ nie ma w fontach Robloxa), „↩ Wraca” zamiast „Odwrót”, tarcza w całości „🛡 0”.
+- walka-C: kryt leczenia „+1 240!”, część pochłonięta przez tarczę „80 (🛡120)” (`ResourceService.LastSoaked`), ciernie
+  „※7”, scalone ciosy „1 240 ×5”; nazwa umiejętności 21 px w kolorze umiejętności, moje ciosy umiejętności z obrysem w tym
+  kolorze. Liczby skalują się ze skalą UI (0,7–1,15, min. 14 px), telefon max 4 liczby nad celem; bez nowego ustawienia.
+- walka-C: tryb tłumu sam: przy ≥ 8 innych graczach w 60 m „Wszystkie” działa jak „Moje i otrzymane”.
+- walka-C: „Ostatnie walki” po każdej walce: walka z potworami spoza bossa / Elity II / Inwazji to walka „field” gracza
+  (koniec 6 s po ostatnim ciosie albo przy śmierci, bez karty), zakładki „Tabela” / „Kto cię bił”; ostatnie ciosy w gracza
+  daje `FightLogService.LastHits(player, n)` (karta śmierci pasa F), wąskie okno ma listę walk jako rozwijane pole.
+- walka-C: ikony efektów w kolejności kontrola → ochrona → obrażenia co sekundę → reszta złych → dobre → liczniki
+  (`Logic/EffectOrder`), złe i dobre jako dwie grupy z kreską w jednym rzędzie (strefy HUD trzymają miejsce na jeden rząd;
+  dwa rzędy zepchnęłyby wiersze drużyny), telefon 4 ikony, kontrola nigdy za „+N”; dobre efekty
+  `statBuff`/`damageReduction`/`hot`/`shield` po jednej ikonie na umiejętność („statBuff/battleCry:…”); na celu moje
+  efekty pełne, cudze przygaszone (atrybut `EffectBy`); dymek: nazwa + jedno zdanie, pod Alt siła/czas/kumulacje/kto/
+  kombinacja; liczniki „2/4” (Chłód) i złote „3/3” (Podpalenie, gdy kumulacji > 1).
+- walka-C: „Zamrożony!” / „Ogłuszony!” / „Unieruchomiony!” nad potworem z dźwiękiem przy wejściu kontroli (napis znika
+  razem z liczbami przy „Wyłączone”, bez osobnego przełącznika); aura osłabienia bez kropli, Rzeź pomarańczowa, prowokacja
+  pomarańczowa. Lodu nie upraszczam do 3 statusów: wymaga zmiany danych umiejętności Maga (frostbite/deepChill/chill
+  w Skills) — do decyzji sesji Maga.
+
+## walka-F (śmierć, 2026-12-15)
+- walka-F: ekran śmierci ma kartę „Pokonał cię…” (`Logic/DeathRecap`: sprawca z poziomem i rangą, cios kończący, jedna rada wg typu, 5 ostatnich ciosów z 10 s pod (i)); bufor ciosów trzyma `DeathService` z `ResourceService.Damaged`, nazwę ciosu daje `CombatService.CurrentBlow`.
+- walka-F: jeden krok: miejsce wybiera się od razu i działa po liczniku; pełne życie w mieście, u wejścia do lochu i w najbliższym punkcie, 1 pkt życia tylko w płatnym „Tutaj”; atrybut gracza `SpawnProtected` przez 10 s ochrony. Kleryk z drużyny (Wskrzeszenie na pasku, 60 kroków) = „Czekaj” (2 min bez auto-powrotu). Kara bez zmian (S20), kapliczki (P7) nie.
+- walka-F: ciało gracza nie rozpada się (`BreakJointsOnDeath = false`), pada na kolano i bok (`CharacterService.PlayDeathFall`); ekran, szarość świata i niski dzwon (`ui.death`) po 0,8 s.
+- walka-G (audyt walki „telefon”, 2026-12-15): łuk umiejętności na telefonie pokazuje to samo co pasek PC (jeden model
+  `UI/SkillSlotState` dla `SkillBar` i `MobileSkills`); łuk promień 150 / krok 24° (140 na warstwie < 360 wysokości),
+  minimapa 0,4 na warstwie < 380; każdy cel dotyku ≥ 44 punkty ekranu i ≥ 4 px od sąsiada (`PhoneHud.problems`).
+- walka-G: skok Robloxa schowany na telefonie na stałe; własny „Skok” tylko poza walką, w rzędzie mikstur (nie „nad
+  sprintem”: 216 px nad dołem wchodził na pasek rzucania na niskich warstwach i na pasek przewodnika). Kamera nowego
+  konta „auto” = z góry na dotyku, swobodna na PC; stare konta zostają przy „free”. Celowanie przeciąganiem: start i
+  anulowanie 30 pkt, pełny zasięg 90 pkt (`PhoneHud.AIM`). Przesuwanie stron palcem po łuku i dymek z nazwą (P8) pominięte
+  (reguła GUST „Funkcje”; kolizja z celowaniem).
+
+## 2026-12-15 walka/scalenie: siedem pasów walki na main
+- scalenie: Elita rzuca słabszą kopię zdolności rodzaju z audytu elit (`MonsterAbilities.own`, ELITE_OWN), zwykły potwór
+  lekką wersję walka-D (`MonsterMind.light`); efekty żywiołu od Elit (walka-D) zostają. Kolor Elity `#FFC94D` (audyt elit).
+- scalenie: ekran śmierci walka-F + z main karta „Pokonał cię gracz” (stoi w miejscu karty walka-F, gdy jest), „Wróć do
+  walki (n)” przy wejściu do lochu, znak rangi z `Nameplate.badge` (korona bossa); powrót w walce z bossem z
+  `Config.Boss.returnHp`, 1 HP tylko w płatnym miejscu śmierci.
+- scalenie: HP ×0,7 zwykłych potworów (walka-E) skraca fale goblinów Grimroka (lochy-R01): 2 graczy z umiejętnościami
+  ~5,9 min wobec pasma 6–8; wiersz `S134.grimrok.skills2` tylko w raporcie do decyzji pakietu balansu.
+- scalenie: Mistrz Wędkarz po drugiej stronie chaty Wita (obrót 15 → −35) (jego tabliczka stała za tabliczką Wita, `npcplates.spec`).
+- scalenie (recenzja): przerwanie castu = jeden napis i dźwięk (pasek „Przerwano” albo napis nad potworem, bez
+  „Ogłuszony!” + hit.crit tej chwili); przy winiecie niskiego HP brak brzegów ciosu; worek łupu najwyżej
+  `Config.Loot.maxShift` (3,5) od punktu serwera; karta śmierci ma własny bufor (DeathService), martwe
+  `FightLogService.LastHits` usunięte; panel dev F8 (F2 = `target_party1`).
 ### Łowca A P6b: Snajper (2026-12-15)
 - Węzły Snajpera to przełączniki z prefiksem `marks*` (HunterRules.HOOKS, P6b; `weakSpot` S77 i `executioner` Wojownika
   są zajęte): marksWeakSpot, marksPatience, marksExecutioner, marksKingsArrow, marksDeadlyArrow, marksFinisher,
@@ -7467,12 +7610,30 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przychodzi przez `PetLevels.FREE`; 5 petów sezonowych ma kategorię i wzrost poniżej darmowego najlepszego.
 - Scalenie z Kotłem Eksperymentów: osiągnięcia `cauldron1..3` są czynami Kroniki w serii 5/15/25/30 (tytuły Uczeń
   Kotła / Szalony Alchemik / Mistrz Kotła z rzadkością, aura „Opary Kotła” za wszystkie 30 receptur).
+
+### walka/scalenie: scalenie z main (2026-12-16)
+- Mikstury: dwa sloty z walka-E i powrót do najbliższej jakości z audytu R01 (`Logic/Potions.fallback`) działają razem
+  (PotionBar: slot `res` + fallback; PotionService: `slotPotion` + `auto`). Napary Fabiana (ALCH-1) leczą % puli:
+  zwykła mikstura × 1,15 (Duży 58 %, Wielki 63 %, Potężny 69 %).
+- Łup: „zbierz wszystko” po stronie serwera (audyt przedmioty-lup, klawisz F) zastępuje E z walka-B P7; z walka-B zostaje
+  wylot łupu z ciała (P2). `Config.Loot.gatherMax` usunięte.
+- Ustawienia w zakładkach (audyt R01): walka-G „auto” kamery, walka-B „Odczucie trafień” (0–150 %) i usunięte kręgi grup
+  (walka-A) przeniesione do zakładek; Shift + PPM znaczy umiejętność Auto Polowania (zwykły PPM nic nie robi).
+- Dziennik walki: walka „field” (walka-C) nie zalicza wyczynów Kroniki (to zwykłe polowanie).
 ## Audyt sklepów, faza 2 (2026-12-15, właściciel przyjął wszystkie propozycje)
 - Kupiec klasowy: domyślnie próg gracza + następny (ShopGroups.near), ▲/= i poziom na karcie, „Kup ulepszenia” (remote BuySet, wszystko albo nic), Kleryk ciężka/lekka zbroja osobno, Mag pasek broni na żywioł; czerwona cena, gdy nie stać (VendorShop.Entry.Short). Przesunięcie towaru o 2 poziomy w dół: później.
 - Sprzedaż: odkup w danych postaci (20, 24 h, cenne przypięte), „Sprzedaj śmieci ›” z podglądem (SellAll zostaje dla „Porządków” w plecaku: sprzedaż trafia do odkupu jako jedna paczka, BuybackBatch ją odkupuje), 2 zakładki, prawy klik sprzedaje, zwrot zakupu 5 min (Refund).
 - Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
 - Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
 - Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+- walka/scalenie (2. scalenie z main, 2026-12-16): typy drzewa Kapłana pod luau-lsp (`TRUNK_ROWS`/`BRANCH_ROWS: {{any}}`,
+  `PathNode.modifies`, pętle po `fields or {}` rzutowane), `pcall` wokół `pollCursed` w closure; `effect.empowered` zostaje
+  „Inwokacja Mocy” (walka-C), `effect.exposedCrit` z main. 54 testy balansu Łowcy (Drzewka 2.0, „P8 rebalances”) padają
+  tak samo na main przed scaleniem: nie ruszane tutaj.
+- walka/scalenie (3. scalenie, Q-fabula / Q-poboczne): `Balance.LEGACY_SIDE` mnożone krzywą `expToNext` jak `LEGACY_EXP`
+  (model bazowy S94 znów neutralny: L3 0,987); prezenty mikstur z nowych questów main zostają Średnie poniżej 25;
+  `MONSTER_EXP_MUL` przeliczone (zmiana na 3. miejscu po przecinku); test zmiany wyglądu: dolna granica 1,4 % (Wojownik
+  100: 1,499 %).
 ## 2026-12-16 Kuźnia pod Górą i Dziedziniec Żelaznej Przysięgi w mieście (integracja-kuznia-koszary)
 - Całe budynki z Blendera stoją 1:1 (bez dopasowania do działki); położenie w `Data/Town/models.luau`, reszta
   z generowanych `Data/Town/Models/*` (`tools/kit/town_models.py`). Bez modelu w `Assets.Kit.city` stoi stary budynek.
@@ -7482,3 +7643,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
 - Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
   wnętrza.
+- walka/scalenie (4. scalenie, Kuźnia i Dziedziniec z Blendera): typy pod luau-lsp: listy `collide` generowanych modeli
+  jako `{ any }` (też w `tools/kit/town_models.py`), `Town/models` jako `{ any }` zwracane jako `{ TownModelPlace }`,
+  `Town.TownModelGeo` eksportowany, `base: string` w `Util/TownModels`.

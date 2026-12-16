@@ -296,9 +296,9 @@ SkillModel.PATH_TARGETS = {
 	target(
 		"guardian.group",
 		"Warrior",
-		"standard",
+		"guardian",
 		"group/fury",
-		"standard.commander",
+		"guardian.commander",
 		L20,
 		0.55,
 		nil,
@@ -311,9 +311,9 @@ SkillModel.PATH_TARGETS = {
 	target(
 		"standard.support",
 		"Warrior",
-		"standard",
+		"guardian",
 		"support",
-		"standard.commander",
+		"guardian.commander",
 		L45,
 		4.90,
 		5.10,
@@ -328,9 +328,9 @@ SkillModel.PATH_TARGETS = {
 	target(
 		"standard.support",
 		"Warrior",
-		"standard",
+		"guardian",
 		"support",
-		"standard.commander",
+		"guardian.commander",
 		L45,
 		4.90,
 		5.10,
@@ -342,7 +342,7 @@ SkillModel.PATH_TARGETS = {
 			reportAt = { 45, 70 },
 		}
 	),
-	target("standard.S", "Warrior", "standard", "S", "standard.commander", L45, 0.55, nil, "ROZWOJ 7.5", {
+	target("standard.S", "Warrior", "guardian", "S", "guardian.commander", L45, 0.55, nil, "ROZWOJ 7.5", {
 		project = { [100] = 0.74 },
 	}),
 	target(
@@ -362,9 +362,9 @@ SkillModel.PATH_TARGETS = {
 	target(
 		"warrior.solo",
 		"Warrior",
-		"standard",
+		"guardian",
 		"pace/fury",
-		"standard.commander",
+		"guardian.commander",
 		L20,
 		nil,
 		1.50,
@@ -873,7 +873,7 @@ SkillModel.PATH_TARGETS = {
 	target("support.elites", "Warrior", "guardian", "elites", "guardian.loner", L45, 1, 1, "ROZWOJ 7.5, 10.6", {
 		report = "poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)",
 	}),
-	target("support.elites", "Warrior", "standard", "elites", "standard.commander", L45, 1, 1, "ROZWOJ 7.5, 10.6", {
+	target("support.elites", "Warrior", "guardian", "elites", "guardian.commander", L45, 1, 1, "ROZWOJ 7.5, 10.6", {
 		report = "poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)",
 	}),
 	target("support.elites", "Cleric", "healer", "elites", "healer.solo", L45, 1, 1, "ROZWOJ 7.5, 9.6", {
@@ -898,8 +898,8 @@ for _, classId in B.CLASSES do
 				"guardian.loner",
 				"berserker.fury",
 				"berserker.butcher",
-				"standard.commander",
-				"standard.warden",
+				"guardian.commander",
+				"guardian.parry",
 			},
 			Hunter = {
 				"base",
@@ -1256,6 +1256,9 @@ SkillModel.R4_UTILITY = {
 
 -- S89 (F4): measured options a single number cannot bring into the band (printed; DECYZJE S89, list for the owner).
 SkillModel.R4_REPORT = {
+	-- drzewka 2.0 (2026-12-15): Cleave's 5 s bleed stacks (10A) only when it outlasts the 7 s cooldown; the old row-1
+	-- node that lengthened it is gone, the new one (Rending Cuts, bleedDuration) is `soon` (BRAKI-HAKOW.md)
+	["cleave:10a"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (Rozdzierające Cięcia, bleedDuration)",
 	["renew:5a"] = "dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29",
 	-- S90 (G1, H4)
 	["falcon:5a"] = "z Królewskim Sokołem (od 60.) ptak zostaje do końca walki, więc +4 s czasu nic nie daje (0 na 100)",
@@ -1276,7 +1279,6 @@ SkillModel.R4_DIFF_REPORT = {
 SkillModel.R4_PATH_BUILDS = {
 	guardian = "guardian.defender",
 	berserker = "berserker.fury",
-	standard = "standard.commander",
 	healer = "healer.dungeon",
 	fortune = "fortune.plunder",
 	slayer = "slayer.solo",
@@ -1287,6 +1289,8 @@ SkillModel.R4_PATH_BUILDS = {
 	scout = "scout.partyHunter",
 	destroyer = "destroyer.destroyerExp",
 	arcanist = "arcanist.arcanistBoss",
+	-- Warrior tree A: the Champion's Duel on the Slayer's build (drzewka 2.0)
+	champion = "champion.slayer",
 } :: { [string]: string }
 SkillModel.R4_CLASS_BUILDS = {
 	Warrior = "berserker.fury",
@@ -1313,13 +1317,13 @@ SkillModel.R4_SUPPORT_BUILDS = {
 	huntersMark = "scout.partyHunter",
 	-- S143 (DESIGN-18 §6.2): the one-handed pool on the Sword and Shield builds (the Standard-Bearer deals the damage,
 	-- the Guardian guards); the two-handed pool stays on "Furia" (R4_CLASS_BUILDS)
-	mightyStrike = "standard.commander",
-	shieldSweep = "standard.commander",
-	shieldBash = "standard.commander",
-	crushingBlow = "standard.commander",
-	earthquake = "standard.commander",
-	vindicate = "standard.commander",
-	warBanner = "standard.commander",
+	mightyStrike = "guardian.commander",
+	shieldSweep = "guardian.commander",
+	shieldBash = "guardian.commander",
+	crushingBlow = "guardian.commander",
+	earthquake = "guardian.commander",
+	vindicate = "guardian.commander",
+	warBanner = "guardian.commander",
 	intercept = "guardian.defender",
 	shieldWall = "guardian.defender",
 	heal = "healer.dungeon",
@@ -1495,7 +1499,7 @@ do
 		{
 			{ "Warrior", "berserker", "berserker.fury", "właściciel (F4)" },
 			{ "Cleric", "slayer", "slayer.solo", "właściciel (F4)" },
-			{ "Warrior", "standard", "standard.commander", nil },
+			{ "Warrior", "guardian", "guardian.commander", nil },
 			{ "Cleric", "healer", "healer.dungeon", "właściciel (F4)" },
 			{ "Warrior", "guardian", "guardian.defender", "tylko raport (E3)" },
 			{ "Cleric", "fortune", "fortune.plunder", "tylko raport (E3)" },
@@ -2167,6 +2171,7 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 	areaLingering = true,
 	-- S86 class mechanics
 	furyMax = true,
+	furyAny = true, -- Warrior tree A: Fury without Rage (Logic/Fury.cap in furyMax)
 	furySpeed = true,
 	furyDamage = true,
 	furyLifesteal = true,
@@ -2610,7 +2615,7 @@ local CARNAGE = PathData.HOOK_RULES.carnage
 -- mirrors StatusEffectService.FuryMax: the furyMax hook, at most HOOK_RULES.fury.maxStacks, only with Rage (S143,
 -- Logic/Fury.cap); 0 = no Fury
 local function furyMax(state: any): number
-	return Fury.cap(hook(state, "furyMax"), hook(state, "rage"), FURY.maxStacks)
+	return Fury.cap(hook(state, "furyMax"), hook(state, "rage"), FURY.maxStacks, hook(state, "furyAny"))
 end
 
 -- mirrors StatusEffectService.AddFury: one hit that dealt damage; Carnage adds HOOK_RULES.carnage.furyGain, S143 the
@@ -5468,12 +5473,13 @@ end
 
 -- mirrors PotionService: the biggest allowed quality (Balance.potionHps rule) every Potions.interval(L), drunk when
 -- the pool has room for it or a ready cast lacks the resource (DECYZJE).
-local function potionAmount(resource: string, level: number): number
+-- walka-E: a potion restores a share of the pool (Logic/Potions.restore of `pool`).
+local function potionAmount(resource: string, level: number, pool: number): number
 	local best = 0
 	for q = 1, 5 do
 		local def: any = Items.get(`potion_{resource}_{q}`)
 		if def and (def.level or 1) <= level then
-			best = math.max(best, def.use.amount)
+			best = math.max(best, Potions.restore(def, pool))
 		end
 	end
 	return best
@@ -5762,10 +5768,11 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 			end
 		end
 	end
-	local potionAmountNow = if o.potions then potionAmount(sp.resource, sp.level) else 0
+	local resourcePool = if sp.resource == "energy" then sp.p.values.maxEnergy else sp.p.values.maxMana
+	local potionAmountNow = if o.potions then potionAmount(sp.resource, sp.level, resourcePool or 0) else 0
 	local potionEvery = Potions.interval(sp.level)
 	local nextPotion = 0
-	local hpPotion = if o.hpPotions then potionAmount("hp", sp.level) else 0
+	local hpPotion = if o.hpPotions then potionAmount("hp", sp.level, sp.p.values.maxHp) else 0
 	local nextHpPotion = 0
 	local sealStill = traitParam("runicSeal", "still")
 	local steps = math.floor(T / A.dt + 0.5)
@@ -8391,7 +8398,7 @@ end
 -- Berserker, the Inquisitor), 4 x (1 + B) + S (the Standard-Bearer), heal and shields per second on the tank over the
 -- boss window (the Healer; the trait situation `dungeon`).
 local function r6Metric(build: Build, L: number): number
-	if build.pathId == "standard" then
+	if build.key == "guardian.commander" then -- drzewka 2.0: the Standard-Bearer is the Guardian's Banner branch
 		return SkillModel.standardSupport(build, L).value
 	end
 	-- S90 (G3): the Scout's 4 x (1 + B) + S, the Trapper, the Destroyer and the Arcanist in their PATH_METRIC

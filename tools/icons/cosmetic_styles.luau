@@ -28,10 +28,20 @@ table.sort(out, function(a, b)
 	return a.id < b.id
 end)
 local path = process.args[1] or "build/icons/cosmetic_styles.json"
-fs.writeFile(path, serde.encode("json", { heights = {
-	feet = CosmeticStyles.FEET,
-	head = CosmeticStyles.HEAD,
-	above = CosmeticStyles.ABOVE,
-	back = CosmeticStyles.BACK,
-}, cosmetics = out }, true))
+fs.writeFile(
+	path,
+	serde.encode(
+		"json",
+		{
+			heights = {
+				feet = CosmeticStyles.FEET,
+				head = CosmeticStyles.HEAD,
+				above = CosmeticStyles.ABOVE,
+				back = CosmeticStyles.BACK,
+			},
+			cosmetics = out,
+		},
+		true
+	)
+)
 print(`{#out} effect cosmetics -> {path}`)

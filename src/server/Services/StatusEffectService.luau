@@ -56,6 +56,8 @@ local SkillData = require(Shared.Data.Skills)
 local Spring = require(Shared.Logic.Spring)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
+local WarriorHooks = require(Shared.Logic.WarriorHooks)
+local WarriorRules = require(Shared.Data.WarriorRules)
 
 local Log = require(Shared.Util.Log)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -146,6 +148,7 @@ local DEBUFFS = {
 	sighted = true, -- S77: Draw a Bead, the source's crit on the bearer (FromSource); never the bearer's stats
 	chill = true, -- S141 (Logic/Chill): the source's chill counter (StacksFrom / TakeStacks)
 	deepChill = true, -- S141: the source's Deep Chill on a boss: +% damage from that player (SourceValue)
+	challenged = true, -- Warrior tree A (Duel, WarriorService): the source's challenged enemy
 	exposedCrit = true, -- Kapłan A (pakiet J, Doom): +% crit chance for every attacker's hits on the bearer (Max)
 	torment = true, -- Hunter A P4 (Dive's Torment): only its healCut (HealCut), no stats
 }
@@ -163,7 +166,7 @@ local PUBLISH_INTERVAL = 1
 -- S63: publication state per entity id: refresh waiting, last publish (server time), last text per model.
 local pending: { [string]: boolean } = {}
 local lastPublish: { [string]: number } = {}
-local lastEncoded: { [string]: { model: Instance, text: string?, sources: string? } } = {}
+local lastEncoded: { [string]: { model: Instance, text: string?, sources: string?, owners: string? } } = {}
 
 local function forget(id: string)
 	effects[id] = nil
@@ -197,6 +200,8 @@ local function publish(entity: any)
 	local list = effects[id]
 	local listed: { EffectStack.Listed } = {}
 	local sourced: { EffectStack.Sourced } = {}
+	local owned: { EffectStack.Owned } = {} -- walka-C: who applied what (monsters only)
+	local monster = entity.kind == "monster"
 	if list then
 		local combined: { [string]: number } = {}
 		for _, effect in list do
@@ -210,20 +215,29 @@ local function publish(entity: any)
 				end
 				value = total
 			end
-			table.insert(
-				listed,
-				{ kind = effect.kind, expiresAt = effect.expiresAt, value = value, stacks = effect.stacks }
-			)
+			-- walka-C: the skill splits good kinds into one icon per skill (EffectStack.SPLIT_KINDS)
+			table.insert(listed, {
+				kind = effect.kind,
+				expiresAt = effect.expiresAt,
+				value = value,
+				stacks = effect.stacks,
+				skillId = effect.skillId,
+			})
 			table.insert(sourced, { kind = effect.kind, expiresAt = effect.expiresAt, skillId = effect.skillId })
+			if monster then
+				table.insert(owned, { kind = effect.kind, expiresAt = effect.expiresAt, sourceKey = effect.sourceKey })
+			end
 		end
 	end
 	local text = EffectStack.encode(listed, t)
 	local sources = EffectStack.encodeSources(sourced, t)
+	local owners = if monster then EffectStack.encodeOwners(owned, t) else nil
 	local last = lastEncoded[id]
-	if last and last.model == model and last.text == text and last.sources == sources then
+	if last and last.model == model and last.text == text and last.sources == sources and last.owners == owners then
 		return
 	end
-	lastEncoded[id] = { model = model, text = text, sources = sources }
+	lastEncoded[id] = { model = model, text = text, sources = sources, owners = owners }
+	model:SetAttribute("EffectBy", owners) -- walka-C: the target frame's "mine" (EffectStack.encodeOwners)
 	-- owner 2026-12-07: the skills behind the kinds first, so the client's aura picks its look with the new list
 	model:SetAttribute("EffectSources", sources)
 	model:SetAttribute("Effects", text)
@@ -382,6 +396,15 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 			tickAmount = Traits.pvpTick(tickAmount)
 		end
 	end
+	-- Warrior tree A (Data/WarriorRules.bleedStacks): the source's bleedStacks hook lets its bleeds stack instead of
+	-- refreshing
+	local maxStacks = options.maxStacks
+	if kind == "bleed" and options.source then
+		local stackHook = hookOf(options.source, "bleedStacks")
+		if stackHook > 0 then
+			maxStacks = WarriorHooks.bleedMaxStacks(maxStacks, stackHook, WarriorRules.bleedStacks.max)
+		end
+	end
 	local list = effects[entity.id]
 	if not list then
 		list = {}
@@ -445,7 +468,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	local state = EffectStack.restack(old, {
 		unit = unit,
 		tickUnit = tickAmount,
-		maxStacks = options.maxStacks,
+		maxStacks = maxStacks,
 		duration = duration,
 		now = t,
 		tickInterval = TICK_INTERVAL,
@@ -468,10 +491,10 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	if options.accumulate and tickAmount then
 		-- S65 (ROZWOJ 7.2): the tick comes only from accumulate (stacks x tick would count earlier hits twice).
 		local total = tickAmount * EffectStack.ticksBetween(t + TICK_INTERVAL, t + duration, TICK_INTERVAL)
-		local maxStacks = options.maxStacks or 1
+		local limitStacks = maxStacks or 1
 		e.tickAmount, e.nextTick = EffectStack.accumulate(schedule, {
 			total = total,
-			limit = if maxStacks > 1 and not options.uncapped then maxStacks else nil,
+			limit = if limitStacks > 1 and not options.uncapped then limitStacks else nil,
 			duration = duration,
 			now = t,
 			interval = TICK_INTERVAL,
@@ -783,6 +806,33 @@ function StatusEffectService.TakeStacks(entity: any, kind: string, player: Playe
 	return 0
 end
 
+-- Warrior tree A (Bleed Burst, Logic/WarriorHooks.restOf): removes every running entry of `kind` that `player`
+-- applied and returns the unpaid rest of their ticks (0 without one).
+function StatusEffectService.DrainDot(entity: any, kind: string, player: Player): number
+	local list = entity and effects[entity.id]
+	if not list then
+		return 0
+	end
+	local sourceKey = `p{player.UserId}`
+	local t = now()
+	local rest = 0
+	local removed = false
+	for i = #list, 1, -1 do
+		local effect = list[i]
+		if effect.kind == kind and effect.sourceKey == sourceKey and effect.expiresAt > t then
+			if effect.tickAmount and effect.nextTick then
+				rest += WarriorHooks.restOf(effect.tickAmount, effect.nextTick, effect.expiresAt, TICK_INTERVAL)
+			end
+			table.remove(list, i)
+			removed = true
+		end
+	end
+	if removed then
+		changed(entity, kind)
+	end
+	return rest
+end
+
 -- S80: takes one stack off the running entry of `kind` with the most stacks and returns one stack's value; the last
 -- stack removes the entry. The icons see the change at once (S63).
 function StatusEffectService.UseStack(entity: any, kind: string): number?
@@ -1018,7 +1068,12 @@ local furyShown: { [Player]: { model: Instance, stacks: number, max: number } } 
 -- Fury cap of a player: the furyMax hook (Rage and the Berserker's nodes), at most HOOK_RULES.fury.maxStacks; S143:
 -- only with Rage (the rage hook, Logic/Fury.cap); 0 = no Fury.
 function StatusEffectService.FuryMax(player: Player): number
-	return Fury.cap(hookOf(player, "furyMax"), hookOf(player, "rage"), HOOK_RULES.fury.maxStacks)
+	return Fury.cap(
+		hookOf(player, "furyMax"),
+		hookOf(player, "rage"),
+		HOOK_RULES.fury.maxStacks,
+		hookOf(player, "furyAny")
+	)
 end
 
 function StatusEffectService.FuryStacks(player: Player): number
@@ -1184,6 +1239,14 @@ function StatusEffectService.RegisterReductionProvider(provider: ReductionProvid
 	table.insert(reductionProviders, provider)
 end
 
+-- Warrior tree A (Arena Law, Ward): % more damage taken, same arguments as a ReductionProvider; the sum multiplies the
+-- blow after the reductions (before shields).
+local amplifiers: { ReductionProvider } = {}
+
+function StatusEffectService.RegisterAmplifier(provider: ReductionProvider)
+	table.insert(amplifiers, provider)
+end
+
 -- ResourceService damage filter: invulnerability, damage reduction (Logic/EffectStack: multiplicative, capped),
 -- absorb shields, mana shield.
 local function damageFilter(player: Player, amount: number, source: string, attacker: any?): number
@@ -1211,6 +1274,13 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 	local reduction = EffectStack.reduction(entries)
 	if reduction > 0 then
 		amount *= 1 - reduction / 100
+	end
+	local more = 0
+	for _, provider in amplifiers do
+		more += math.max(0, provider(player, source, attacker))
+	end
+	if more > 0 then
+		amount *= 1 + more / 100
 	end
 	-- Absorb shields soak damage first.
 	local unshielded = amount

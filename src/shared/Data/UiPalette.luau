@@ -250,7 +250,8 @@ UiPalette.HUD_TILES = {
 
 -- S136: monster name colours on the plate (DESIGN §15.1: Elite gold, Elite II purple, boss orange), lightened from the
 -- S18 values to reach 4.5:1 on the HUD tile. Elites audit 2026-12-15 (one mark everywhere, no red): Elite gold (was
--- salmon red #FF9080), the colour of its ★ and of its ring on the ground.
+-- salmon red #FF9080), the colour of its ★ and of its ring on the ground. walka-A (audit walka-cel P5): red is
+-- kept for "it hits you".
 UiPalette.plate = {
 	normal = "#F3E6C4",
 	elite = "#FFC94D",

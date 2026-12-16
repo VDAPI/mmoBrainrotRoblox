@@ -846,7 +846,7 @@ return {
 		{ kind = "cyl", c = { 9.46, 4.53 }, r = 4, z = { 3, 3.5 } },
 		{ kind = "cyl", c = { -9.46, 21.47 }, r = 4, z = { 3, 3.5 } },
 		{ kind = "cyl", c = { 9.46, 21.47 }, r = 4, z = { 3, 3.5 } },
-	},
+	} :: { any },
 	lights = {
 		{ kind = "point", p = { 0, 13, 6.5 }, range = 30, brightness = 2.5, color = "#FF7A30" },
 		{ kind = "point", p = { -17, 13, 9 }, range = 20, brightness = 2, color = "#FF7A30" },

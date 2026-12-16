@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych a81c18b3 (`wiki/src/data/meta.json`).
+> Odcisk danych 00e444fe (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -61,9 +61,9 @@ Legendarny losuje 1 efekt z puli legendarnej swojej klasy, Mityczny 1 legendarny
 | Źródło | Szansa | Liczba | Sufit | Udział rzadkości |
 |---|---|---|---|---|
 | bossowie (wspólny łup) | 100% | 1 | Mityczny | Heroiczny 65%, Unikatowy 35% |
-| Elity | 75% | 1 | Heroiczny | Zwykły 45%, Heroiczny 6%, Unikatowy 49% |
+| Elity | 75% | 1 | Heroiczny | Zwykły 45%, Heroiczny 2%, Unikatowy 53% |
 | Elity II | 100% | 1–2 | Legendarny | Heroiczny 13,3%, Legendarny 1,7%, Unikatowy 85% |
-| zwykłe potwory | 20% | 1 | Unikatowy | Zwykły 70%, Unikatowy 30% |
+| zwykłe potwory | 5,7% | 1 | Unikatowy | Zwykły 70%, Unikatowy 30% |
 
 Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazwane Mityki tylko bossowie.
 
@@ -1316,13 +1316,13 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
 | Prosta Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Łowi w słodkiej wodzie; lepsze wędki ma Mistrz Wędkarski. | 300 | 25 |
-| Duży Napar Energii | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Duży Napar Energii | Mikstura | 25 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
 | Wielki Napar Energii | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
 | Potężny Napar Energii | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
-| Duży Napar Życia | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Duży Napar Życia | Mikstura | 25 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
 | Wielki Napar Życia | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
 | Potężny Napar Życia | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
-| Duży Napar Many | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Duży Napar Many | Mikstura | 25 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
 | Wielki Napar Many | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
 | Potężny Napar Many | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
 | Pieczęć Hrimvalda | Zwój | 1 | Lodowa pieczęć Praojca. Od 100. poziomu użyj jej, a zamieni się w przedmiot Hrimvalda Twojej klasy (najpierw ten, którego brakuje). | — | 1 |
@@ -1337,19 +1337,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Suchar Tropiciela | Mikstura | 1 | Przysmak zwierzaka: +30 PD. Najwyżej 2 dziennie. | 15 | 5 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
-| Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |
-| Duża Mikstura Energii | Mikstura | 1 | — | 250 | 62 |
+| Średnia Mikstura Energii | Mikstura | 10 | — | 60 | 15 |
+| Duża Mikstura Energii | Mikstura | 25 | — | 250 | 62 |
 | Wielka Mikstura Energii | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Energii | Mikstura | 70 | — | 1800 | 450 |
 | Eliksir Pełni | Mikstura | 1 | Gęsty, złoty napój z królewskich pracowni alchemików. Jeden łyk przywraca pełnię sił. | — | 1 |
 | Mała Mikstura Życia | Mikstura | 1 | — | 10 | 2 |
-| Średnia Mikstura Życia | Mikstura | 1 | — | 60 | 15 |
-| Duża Mikstura Życia | Mikstura | 1 | — | 250 | 62 |
+| Średnia Mikstura Życia | Mikstura | 10 | — | 60 | 15 |
+| Duża Mikstura Życia | Mikstura | 25 | — | 250 | 62 |
 | Wielka Mikstura Życia | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Życia | Mikstura | 70 | — | 1800 | 450 |
 | Mała Mikstura Many | Mikstura | 1 | — | 10 | 2 |
-| Średnia Mikstura Many | Mikstura | 1 | — | 60 | 15 |
-| Duża Mikstura Many | Mikstura | 1 | — | 250 | 62 |
+| Średnia Mikstura Many | Mikstura | 10 | — | 60 | 15 |
+| Duża Mikstura Many | Mikstura | 25 | — | 250 | 62 |
 | Wielka Mikstura Many | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Many | Mikstura | 70 | — | 1800 | 450 |
 | Kamień Przemiany Bonusu | Zwój | 1 | Kowal bierze jeden przy każdej przemianie premii, razem ze złotem i esencją. Związany z kontem. | — | 1 |

@@ -100,6 +100,7 @@ local MotionFx = require(script.Parent.Parent.Vfx.MotionFx)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local State = require(script.Parent.Parent.UI.State)
+local HitFeel = require(ReplicatedStorage.Shared.Logic.HitFeel)
 local RiderPose = require(ReplicatedStorage.Shared.Logic.RiderPose)
 local UserInputService = game:GetService("UserInputService")
 
@@ -114,6 +115,8 @@ local SPAWN_SECONDS = 1.2 -- window in which a real model plays its "spawn" clip
 local PICK_EVERY = 0.25 -- seconds between choosing which monsters animate
 local DEATH_SECONDS = Gait.DEATH_SECONDS
 local LOOK = Config.MonsterLook
+-- walka-B: the device's frame time, smoothed in step (Hitstop's floor of Data/HitFx.minFrames frames)
+local frameSeconds = 1 / 60
 -- S117: looks only.
 local SAME_ATTACK = 0.1 -- seconds: more telegraphs of one attack (count, target "all") pose it once
 local CHARGE_HIT = 0.3 -- a hit during a gather leans the body this much (it never restarts the gather)
@@ -162,6 +165,7 @@ type MonsterState = {
 	hitAt: number,
 	flinchAt: number, -- S117: the last flinch from a blow (MonsterHit's hitEvery gate; Hitstop leaves it)
 	hitDir: Vector3?, -- S113: flat unit direction of the last blow (from the attacker to the monster; S117 reads it)
+	hitPower: number, -- walka-B: the lean of the last blow (Data/HitFx tier `lean`: 1, a critical 1.5, the kill 1.6)
 	deadAt: number?,
 	-- S117
 	plan: string?,
@@ -549,6 +553,7 @@ local function track(model: Instance)
 		hitAt = -math.huge,
 		flinchAt = -math.huge,
 		hitDir = nil,
+		hitPower = 1,
 		deadAt = nil,
 		plan = plan,
 		weapon = if look then look.weapon else nil,
@@ -721,7 +726,7 @@ local function hitPush(s: MonsterState): (number, number)
 		return 0, 0
 	end
 	local into = s.root.CFrame:VectorToObjectSpace(dir)
-	local k = if s.bossId then LOOK.bossHitScale else 1
+	local k = (if s.bossId then LOOK.bossHitScale else 1) * s.hitPower
 	return into.X * k, into.Z * k
 end
 
@@ -939,6 +944,7 @@ local function bipedStep(s: MonsterState, rig: any, now: number, frame: number, 
 		action = s.bipedAction,
 		hitAt = if s.deadAt then nil else s.hitAt,
 		hitSide = hitSide,
+		hitPower = s.hitPower,
 		look = if s.deadAt then nil else bipedLook(s),
 		-- a flyer paces its wings by the server's gait and flutters stunned / holds frozen (Logic/FlyerMotion)
 		gait = s.model:GetAttribute("Gait"),
@@ -1028,6 +1034,10 @@ local function stepGhosts(now: number, frame: number)
 end
 
 local function step(dt: number)
+	-- walka-B: the device's frame, smoothed (Hitstop's floor of HitFx.minFrames frames)
+	if dt > 0 and dt < 0.25 then
+		frameSeconds += (dt - frameSeconds) * 0.1
+	end
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
@@ -1238,14 +1248,18 @@ end
 
 -- A monster was hit; `from` (the attacker's position) gives the direction of the blow (S113: MonsterState.hitDir).
 -- S117: at most one flinch per Config.MonsterLook.hitEvery s (an area hitting many times does not shake it on and on).
-function AnimationController.MonsterHit(model: Model, from: Vector3?)
+-- walka-B: `power` the lean's strength (the hit recipe's `lean`: a critical 1.5, the killing blow 1.6; nil = 1); a
+-- stronger blow (and the killing one) is never swallowed by the hitEvery gate.
+function AnimationController.MonsterHit(model: Model, from: Vector3?, power: number?)
 	local s = monsters[model]
 	if s then
 		local now = Clock.now()
-		if now - s.flinchAt < LOOK.hitEvery then
+		local strength = power or 1
+		if now - s.flinchAt < LOOK.hitEvery and strength <= s.hitPower then
 			return
 		end
 		s.flinchAt = now
+		s.hitPower = strength
 		s.hitAt = now
 		s.combatUntil = now + 6
 		local push = if from then s.root.Position - from else nil
@@ -2395,9 +2409,12 @@ end
 -- Hitstop (S28): the skill motion of `model` (and a monster's attack) stands still for `seconds`. S113: also the basic
 -- attack (its pose, or its clip's track) and a skill's clip.
 function AnimationController.Hitstop(model: Model, seconds: number)
-	-- W01: the "Hit feel" option (settings.shake 0..1) also scales the hitstop; 0 = none
-	local feel = State.Get({ "account", "settings", "shake" })
-	seconds *= if type(feel) == "number" then math.clamp(feel, 0, 1) else 1
+	-- W01: the "Hit feel" option (settings.shake 0..1.5) also scales the hitstop; 0 = none. walka-B: never shorter than
+	-- Data/HitFx.minFrames frames of this device (Logic/HitFeel), so a phone at 30 frames a second sees it.
+	seconds = HitFeel.scaleHitstop(seconds, HitFeel.feel(State.Get({ "account", "settings", "shake" })), frameSeconds)
+	if seconds <= 0 then
+		return
+	end
 	local play = skills[model]
 	local now = os.clock()
 	if play and not play.frozenAt then

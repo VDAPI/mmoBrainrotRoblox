@@ -466,7 +466,8 @@ T.describe("Wiki export: consistency", function()
 				local n = loot.rolls
 				local p = loot.itemChance
 				local sigma = math.sqrt(p * (1 - p) / n)
-				if math.abs(loot.itemMeasured - p) > 3 * sigma + 1e-9 then
+				-- walka-E: + 1/n continuity correction (a small chance, 0.057 on ordinary monsters, skews the binomial)
+				if math.abs(loot.itemMeasured - p) > 3 * sigma + 1 / n + 1e-9 then
 					error(`{m.id}: item chance {p}, measured {loot.itemMeasured}`)
 				end
 				local seen: { [string]: number } = {}
@@ -858,7 +859,12 @@ T.describe("Wiki export: building blocks", function()
 		-- S75: a hidden skill id that is also a monster ability id (Warrior's "cleave") is the ability in monsters.json
 		local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
 		for id in all do
-			leaks(`"{id}"`, id, if MonsterAbilities.byId[id] then "monsters.json" else nil)
+			-- Warrior tree A: the Champion's Duel shares its id with the quest objective type "duel" (quests.json)
+			local skip = if MonsterAbilities.byId[id]
+				then "monsters.json"
+				elseif id == "duel" then "quests.json"
+				else nil
+			leaks(`"{id}"`, id, skip)
 		end
 		for _, path in PathData.list do
 			if path.wiki == false then
@@ -1162,7 +1168,7 @@ T.describe("Wiki export: skill planner (S82)", function()
 		T.expect(#d.skills.paths).toBe(count(published))
 		for _, path in d.skills.paths do
 			T.expect(published[path.id] ~= nil).toBe(true)
-			T.expect(#path.rows).toBe(#GamePaths.rowsFor(path.class))
+			T.expect(#path.rows).toBe(#published[path.id].rows) -- Drzewka 2.0: a direction has its own row count
 			checkText(path.name, path.id)
 			checkText(path.desc, path.id)
 			T.expect(path.weapon).toBeNil() -- S148: a direction has no weapon (DESIGN-18 §7)

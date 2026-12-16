@@ -69,11 +69,15 @@ function AutoPotion.clampThreshold(pct: any): number
 	return math.clamp(stepped, c.minPct, c.maxPct)
 end
 
--- The kinds to drink now (HP first): a kind whose threshold is on and whose fill (%) is at or under it.
-function AutoPotion.wants(state: State?, hpPct: number, resPct: number): { Kind }
+-- The kinds to drink now (HP first): a kind whose threshold is on and whose fill (%) is at or under it. walka-E:
+-- `dungeon` = in a dungeon run, where the HP threshold counts at most Config.AutoPotion.dungeonMaxPct.
+function AutoPotion.wants(state: State?, hpPct: number, resPct: number, dungeon: boolean?): { Kind }
 	local s = stateOf(state)
 	local out: { Kind } = {}
 	local hp = AutoPotion.clampThreshold(s.hp)
+	if dungeon then
+		hp = math.min(hp, Config.AutoPotion.dungeonMaxPct)
+	end
 	local res = AutoPotion.clampThreshold(s.res)
 	if hp > 0 and hpPct <= hp then
 		table.insert(out, "hp")
@@ -82,6 +86,12 @@ function AutoPotion.wants(state: State?, hpPct: number, resPct: number): { Kind 
 		table.insert(out, "res")
 	end
 	return out
+end
+
+-- walka-E: whether a kind wanted since `since` (os.clock) may be drunk at `now`: at once outside a dungeon, after
+-- Config.AutoPotion.dungeonDelay inside one.
+function AutoPotion.ready(since: number, now: number, dungeon: boolean?): boolean
+	return not dungeon or now - since >= Config.AutoPotion.dungeonDelay
 end
 
 -- The service's own purchase rule (on top of Logic/Premium.canBuy's price and limits): nothing more once it is owned

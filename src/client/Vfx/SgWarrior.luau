@@ -2720,6 +2720,54 @@ pieces.sgwFuryDraw = function(ctx: Ctx)
 	end)
 end
 
+-- Duel (Warrior tree A, Champion) --------------------------------------------------------------------------------------
+-- The blade raised at the enemy: fury-red sparks run up the weapon; on the challenged one a burst of rays, a ring of
+-- red-orange light closing round them on the ground and embers rising (energy and sparks only, nothing like blood).
+
+pieces.sgwDuelCast = function(ctx: Ctx)
+	local hand = partOf(ctx, "rightHand")
+	gather(ctx, hand, "spark", FURY, 2.5, 40, ctx.seconds, { size = { 0.28, 0.08 }, parallel = true })
+	stream(ctx, partOf(ctx, "chest"), "glow", FURY, 14, ctx.seconds, {
+		speed = { 0, 0 },
+		life = { 0.15, 0.25 },
+		size = { 1.2, 2.4 },
+		alpha = { 0.65, 1 },
+		locked = true,
+	})
+end
+
+pieces.sgwDuelFlash = function(ctx: Ctx)
+	local at = SgKit.point(ctx.target, "chest") or ctx.at
+	if at then
+		heart(ctx, at, FURY, 3.5, "rays", 6)
+	end
+end
+
+pieces.sgwDuelRing = function(ctx: Ctx)
+	local at = SgKit.point(ctx.target, "feet") or ctx.at
+	if not at then
+		return
+	end
+	local g = SgKit.ground(at)
+	for i = 0, 1 do
+		SgKit.after(i * 0.14, function()
+			SgKit.disc(g, "ring", 1.4, FURY, { from = 4.5, grow = 0.85, seconds = 0.5, alpha = 0.2 })
+		end)
+	end
+	ring(ctx, g + UP * 0.4, "spark", SPARK, 24, 9, { life = { 0.3, 0.45 }, size = { 0.3, 0.08 } })
+end
+
+pieces.sgwDuelEmbers = function(ctx: Ctx)
+	local simple = ctx.simple
+	local model = ctx.target
+	SgKit.after(0.25, function()
+		local feet = SgKit.point(model, "feet")
+		if feet then
+			SgKit.embers(feet, EMBER, 18, 2.5, { simple = simple, life = { 0.7, 1.2 } })
+		end
+	end)
+end
+
 return {
 	pieces = pieces,
 }

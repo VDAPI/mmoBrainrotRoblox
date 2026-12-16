@@ -189,7 +189,8 @@ def write_data(name, info):
         else:
             s = '{ kind = "cyl", c = %s, r = %s, z = %s }' % (vec(c['c']), num(c['r']), vec(c['z']))
         lines.append('\t\t%s,' % s)
-    lines.append('\t},')
+    # a mixed list (box / ramp / cyl): typed as { any } so luau-lsp does not unify the kinds
+    lines.append('\t} :: { any },')
     lines.append('\tlights = {')
     for l in info['lights']:
         if l['kind'] == 'point':

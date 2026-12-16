@@ -41,15 +41,73 @@ T.describe("Phone HUD (W29)", function()
 		end
 	end)
 
-	T.it("every touch target is at least 44 points on its short side", function()
-		for name, place in PhoneHud.PLACES do
-			if place.touch then
-				local side = math.min(place.w, place.h) * PhoneHud.SCALE
-				if side < PhoneHud.MIN_TOUCH * PhoneHud.SCALE - 1e-6 then
-					error(`{name}: {side} points`)
+	T.it("every touch target is at least 44 points on the screen on its short side", function()
+		-- walka-G: measured in points of the screen (virtual x 44 / 52), not virtual pixels: "44" in the grid was 37
+		T.expect(PhoneHud.MIN_POINTS).toBe(44)
+		for _, d in PhoneHud.ARC_DEVICES do
+			for _, bar in { 0, 36, 58 } do
+				local w, h = PhoneHud.area(d, bar)
+				for name, place in PhoneHud.places(w, h) do
+					if place.touch then
+						local side = PhoneHud.points(math.min(place.w, place.h))
+						if side < PhoneHud.MIN_POINTS - 1e-6 then
+							error(`{d.name} bar {bar} {name}: {side} points`)
+						end
+					end
 				end
 			end
 		end
+		-- a fault shows: a 44-virtual button is 37 points
+		T.expect(math.round(PhoneHud.points(44))).toBe(37)
+	end)
+
+	T.it("walka-G: the arc is wide (radius 150, step 24) and a fingertip fits between its buttons", function()
+		T.expect(PhoneHud.RADIUS).toBe(150)
+		for i = 2, #PhoneHud.ANGLES do
+			T.expect(PhoneHud.ANGLES[i - 1] - PhoneHud.ANGLES[i]).toBe(24)
+		end
+		for _, d in PhoneHud.ARC_DEVICES do
+			for _, bar in { 0, 36, 58 } do
+				local w, h = PhoneHud.area(d, bar)
+				local places = PhoneHud.places(w, h)
+				local where = `{d.name} bar {bar}`
+				-- the whole grid holds on the shortest layer too (overlaps, off the layer, small or crowded targets)
+				local clashes, outside, faults = PhoneHud.problems(w, h)
+				T.expect({ where, clashes, outside, faults }).toEqual({ where, {}, {}, {} })
+				local least = math.huge
+				for i = 2, #PhoneHud.ANGLES do
+					local a = PhoneHud.rect(places[`skill{i - 1}`], w, h)
+					local b = PhoneHud.rect(places[`skill{i}`], w, h)
+					least = math.min(least, PhoneHud.gap(a, b))
+				end
+				-- the old arc (125 / 25) left 2 virtual pixels; the wide one 10 (6 on the shortest layer)
+				T.expect({ where, least >= PhoneHud.TOUCH_GAP }).toEqual({ where, true })
+				if h >= PhoneHud.RADIUS_SHORT_BELOW then
+					T.expect({ where, PhoneHud.points(least) >= 8 }).toEqual({ where, true })
+				end
+				-- clear of the minimap and its buttons by at least 4
+				local top = PhoneHud.rect(places.skill5, w, h)
+				for _, name in { "minimap", "menuToggle", "pvp" } do
+					T.expect({ where, name, PhoneHud.gap(top, PhoneHud.rect(places[name], w, h)) >= 4 })
+						.toEqual({ where, name, true })
+				end
+			end
+		end
+		-- the page and target buttons are round 52, the page's dots stand over the page, the jump in the arc's crook
+		local page, target = PhoneHud.PLACES.page, PhoneHud.PLACES.targetButton
+		T.expect({ page.w, page.h, page.round, target.w, target.h, target.round })
+			.toEqual({ 52, 52, true, 52, 52, true })
+		T.expect(PhoneHud.PLACES.pageDots.y >= page.y + page.h).toBe(true)
+		T.expect(PhoneHud.PLACES.jump.control).toBe(true)
+	end)
+
+	T.it("walka-G: two touch targets closer than the gap are a fault", function()
+		local function r(l: number, t: number, s: number, round: boolean): PhoneHud.Rect
+			return { left = l, top = t, right = l + s, bottom = t + s, round = round }
+		end
+		T.expect(PhoneHud.gap(r(0, 0, 10, false), r(13, 0, 10, false))).toBe(3)
+		T.expect(PhoneHud.gap(r(0, 0, 10, true), r(20, 0, 10, true))).toBe(10)
+		T.expect(PhoneHud.gap(r(0, 0, 10, false), r(5, 5, 10, false))).toBe(0)
 	end)
 
 	T.it("UI plan phase 1: the emote button left the sprint row (a tile of the game menu now)", function()
@@ -120,8 +178,8 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 					T.expect(PhoneHud.stackBottom(h)).toBe(math.min(h - 28, math.round(0.58 * h) - 8))
 					T.expect({ where, PhoneHud.stackLines(h) >= 1 }).toEqual({ where, true })
 					lines[where] = PhoneHud.stackLines(h)
-					-- the minimap at 0.5 when the layer is under 420 high, else 0.6
-					T.expect(PhoneHud.minimapScale(h)).toBe(if h < 420 then 0.5 else 0.6)
+					-- the minimap at 0.6 from 420 high, 0.5 from 380 (walka-G), else 0.4
+					T.expect(PhoneHud.minimapScale(h)).toBe(if h >= 420 then 0.6 elseif h >= 380 then 0.5 else 0.4)
 					-- the open drawer (left of its button, Hud/init) never reaches the PvP toggle under the button
 					local places = PhoneHud.places(w, h)
 					local toggle = PhoneHud.rect(places.menuToggle, w, h)
@@ -140,7 +198,9 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 	)
 
 	T.it("the right thumb's controls are at least 52, every other touch target at least 44", function()
-		for _, name in { "attack", "skill1", "skill2", "skill3", "skill4", "skill5", "menuToggle", "sprint", "mount" } do
+		for _, name in
+			{ "attack", "skill1", "skill2", "skill3", "skill4", "skill5", "menuToggle", "sprint", "mount", "jump" }
+		do
 			local place = assert(PhoneHud.PLACES[name], name)
 			T.expect({ name, place.control == true, math.min(place.w, place.h) >= PhoneHud.CONTROL }).toEqual({
 				name,
@@ -167,9 +227,9 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 			T.expect(auto.y).toBe(effects.y)
 			local popover = fs.readFile("src/client/UI/Screens/Hud/AutoGroup.luau")
 			T.expect(string.find(popover, "PhoneHud.AUTO_POPOVER", 1, true) ~= nil).toBe(true)
-			-- the '⋯' actions button: 44 x 44 right of the target
+			-- the '⋯' actions button: 52 x 52 right of the target
 			local target, actions = PhoneHud.PLACES.target, PhoneHud.PLACES.targetActions
-			T.expect({ actions.w, actions.h }).toEqual({ 44, 44 })
+			T.expect({ actions.w, actions.h }).toEqual({ 52, 52 }) -- walka-G: 44 points
 			T.expect(actions.x >= target.x + target.w).toBe(true)
 			-- the cast line and the target's effects in the M zone
 			for _, d in PhoneHud.DEVICES do
