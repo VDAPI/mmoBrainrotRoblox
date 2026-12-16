@@ -1,0 +1,77 @@
+{
+ "id": "postac-R03",
+ "tytul": "Garderoba od nowa: runda 3",
+ "obszar": "postac",
+ "data": "2026-12-16",
+ "opis": "Cztery kolejne stroje na smukłym ciele, po jednym dla każdej klasy. Każdy robił osobny agent, startując od dwóch wariantów, a niezależny krytyk przepuścił je po 3–5 wersjach. Głowa to goły klocek, twarze i fryzury dojdą w grze.",
+ "karty": [
+  {
+   "id": "postac.rycerz_zmierzchu",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Rycerz Zmierzchu (Wojownik)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v5",
+   "opis": "Rycerz w granacie, stali i złocie: granatowy tabard z latarnią zakonu i zębatym dołem, stalowy naplecznik i płyty z malowanym złotym filigranem, naramiennik z 3 płyt, ciemna półpeleryna na jednym ramieniu z jasną podszewką i złotym sygnetem latarni. Podpis: duża mosiężna latarnia zakonu na łańcuchu przy łopatce (w grze świeci). Drobiazgi: medal zakonu na łańcuchu, rozeta, pas z ćwiekami i klamrą-latarnią, kolczuga, nagolenniki, rękawice.",
+   "zmiana": "To najtrudniejszy strój tej rundy, przeszedł 5 wersji. Z kamery gracza był „granatowym prostokątem”, więc dostał jasną podszewkę peleryny, stalowe plecy, zębaty tabard i dużą latarnię na plecach. Okrągły znak na plecach zmieniłem na pionowy, bo mylił się z aureolą Kapłana. Krytyk chce jeszcze większej latarni, odsuniętej od peleryny.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Wojownika.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R03/rycerz_zmierzchu/v5_widoki.png",
+    "/mnt/project-files/zespol/postac/R03/rycerz_zmierzchu/v5_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R03/rycerz_zmierzchu/v5_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R03/rycerz_zmierzchu/v5_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.mag_szronu",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Mag Szronu (Mag)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Śliwkowa szata ze śnieżnym adamaszkiem i szronem przy dole, jasna lodowa szata spodnia, lodowo-błękitna kapa z soplami i pieczęcią szronu na plecach, gruby kołnierz ze śnieżnego futra. Podpis: wysokie klastry kryształów lodu na barkach. Drobiazgi: wisior z odłamkiem lodu, kryształowe karwasze z runami, srebrne zapinki-śnieżynki z bursztynem, pas z klamrą, 3 fiolki, sakwa, buty z futrem.",
+   "zmiana": "Po krytyku: kryształy wyższe i rozchylone na zewnątrz (wcześniej wyglądały, jakby rosły z głowy), zapinki jako śnieżynki zamiast gwiazd (żeby nie mylić z Astrologiem), lżejszy kołnierz, rzadszy wzór na szacie (wcześniej wyglądał jak świąteczny sweter).",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Maga.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R03/mag_szronu/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R03/mag_szronu/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R03/mag_szronu/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R03/mag_szronu/v4_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.lowca_nocy",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Łowca Nocy (Łowca)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Ciemny strój skórzano-granatowy: rdzawa chusta zasłaniająca dół twarzy (oczy widać) z dwoma końcami, które w biegu powiewają, skośny bandolier z nożami do rzucania przez pierś i plecy, granatowy półpłaszcz z rdzawą podszewką i srebrnym półksiężycem, kusza na skos na plecach. Drobiazgi: kubrak z klamrami i nitami, pikowane rękawy z łatą na łokciu, 2 sakwy, fiolki, nóż u pasa, karwasze, wysokie buty z wywiniętą cholewą.",
+   "zmiana": "Po krytyku: końce chusty unoszą się w ruchu, szerszy i jaśniejszy bandolier (z noży widać też na plecach), srebro szare zamiast białego, ciemne podeszwy, ciemniejszy płaszcz (żeby od tyłu nie przypominał Strażnika Bramy).",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Łowcy. Chusta to osobna ozdoba twarzy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R03/lowca_nocy/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R03/lowca_nocy/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R03/lowca_nocy/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R03/lowca_nocy/v3_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.zakon_lampy",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Zakon Lampy (Kapłan)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v5",
+   "opis": "Kapłan-bojownik w oliwkowej komży na kolczudze. Podpis: duża mosiężna latarnia z bursztynowym szkłem na krótkim drzewcu za plecami, nad barkiem (w grze świeci). Granatowy kaptur zsunięty na plecy, granatowy szkaplerz z lampkami z przodu, stalowa tarcza-medalion, skórzane pasy na krzyż, trzy czerwone pieczęcie woskowe na wstążkach, naramienniki ze skóry i stali, karwasze, sakwa, wysokie buty.",
+   "zmiana": "Po krytyku latarnia przeszła z pasa na drzewce nad barkiem, bo przy pasie z kamery gracza była niewidoczna. Napisz, czy wolisz ją przy pasie. Do tego kaptur z bryłą, szkaplerz, komża rozcięta po bokach i rozszerzona u dołu, większe pieczęcie. Krytyk chce jeszcze trochę węższej talii.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Kapłana.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R03/zakon_lampy/v5_widoki.png",
+    "/mnt/project-files/zespol/postac/R03/zakon_lampy/v5_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R03/zakon_lampy/v5_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R03/zakon_lampy/v5_kamera_przod.png"
+   ]
+  }
+ ]
+}
