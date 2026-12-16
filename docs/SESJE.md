@@ -17644,3 +17644,20 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
 - `tools/kit/town_models.py` (`KIT`, `kit_models`: GLB ze znacznikiem + `Data/KitColors.luau`), `Data/Kit` (`anchor`,
   `SPRUCE`, latarnie, mur), `Util/KitAssets` (`paintNamed`, malowanie szablonu, `anchor`), `Util/TownModels` (malowanie
   przez `KitAssets.paintNamed`), test `kit.spec` (kolory i kotwice). Paczka: 8 GLB kitu w `do_wgrania/miasto-R03/`.
+### zespol/postac/integracja-v1: ciało B v3 i 4 stroje R01/R02 w grze (2026-12-16)
+- Scalone pliki końcowe z gałęzi `cialo_b-v3`, `straznik_bramy-v3`, `astrolog-v4`, `kaplan_switu-v4`,
+  `straznik_lasu-v3` (skrypty `tools/postac/`, `WPISY.md`, pomiary ciała; bez renderów wersji pośrednich i bez GLB z
+  głową szablonu, repo publiczne). Strażnik Bramy i Astrolog przebudowani na ciele B v3 (ich skrypty biorą wymiary z
+  `cialo_b`): Astrolog 75/72 przebić rest/walk (na B v2 81/80), Strażnik Bramy 58 (na B v2 27, głównie buty w chodzie).
+- `tools/postac/roblox_b.py` (nowe): ciało B jak szablon Roblox (`body_b.fbx`: kości, `<Part>_Geo`, `_OuterCage`,
+  `_Att`, atlas kolorów ze skórą przezroczystą), klatka ciała B, warstwy `lb_<strój>_<warstwa>.fbx` z klatkami, zestawy
+  `kb_<strój>.fbx` (części sztywne i podgląd pocięty po częściach ciała, znaczniki `__ref/__up/__fwd`), generuje
+  `Data/OutfitsB.luau`. Paczka: `do_wgrania/postac-R02` (52 pliki, `LISTA.md`, `podglad.png`, `raport.json`).
+- Kod: `Util/BodyB` (podmiana części przez `ReplaceBodyPartR15`, HipHeight z łańcucha stawów nóg, powrót do klocka ze
+  schowka albo manekina, podgląd bez fizyki ręcznie), `AvatarBuild.placeOutfitB` (warstwy, części sztywne, podgląd,
+  świecenie), `applyProcedural` zwraca zmianę ciała, `CosmeticService.applyLook` zsiada i wsiada przy zmianie ciała,
+  `CharacterLook.resolve` niesie `bodyB`, 4 stroje w `Data/Cosmetics` (klasowe, 1300 Odłamków, oferta tygodnia),
+  nazwy pl/en, `sort_imports.luau` (`body_b`, `kb_*` → `Assets.BodyB`, `lb_*` → `Assets.Layered`).
+- Pliki: `tools/postac/*`, `src/shared/Util/BodyB.luau`, `src/shared/Data/OutfitsB.luau`, `Util/AvatarBuild.luau`,
+  `Data/{BodyLooks,ClassLooks,Cosmetics}.luau`, `Logic/CharacterLook.luau`, `Services/CosmeticService.luau`,
+  `Localization/{pl,en}.luau`, `tools/studio/sort_imports.luau`, `docs/JAK-DODAC.md`, `docs/zespol/postac/KARTA.md`.

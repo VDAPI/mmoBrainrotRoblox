@@ -1,0 +1,137 @@
+{
+ "wersja": "v3",
+ "trojkaty_na_czesc": {
+  "LowerTorso": 160,
+  "UpperTorso": 352,
+  "Head": 2714,
+  "LeftUpperArm": 288,
+  "LeftLowerArm": 168,
+  "LeftHand": 164,
+  "RightUpperArm": 288,
+  "RightLowerArm": 168,
+  "RightHand": 164,
+  "LeftUpperLeg": 168,
+  "LeftLowerLeg": 168,
+  "LeftFoot": 282,
+  "RightUpperLeg": 168,
+  "RightLowerLeg": 168,
+  "RightFoot": 282
+ },
+ "trojkaty_bez_glowy": 2988,
+ "trojkaty_glowa": 2714,
+ "trojkaty_razem": 5702,
+ "limit_bez_glowy": 3000,
+ "wzrost": 5.362,
+ "wzrost_w_glowach": 4.46,
+ "klatka_do_talii": 1.326,
+ "barki_tulow": 1.662,
+ "szerokosc_z_rekawami_na_linii_barku": 1.662,
+ "rekaw_ponad_linie_barku": 0.0,
+ "szerokosc_z_rekawami_0_12_pod_linia_barku": 1.772,
+ "szerokosc_rekawow_najszersza": 2.297,
+ "szerokosc_z_rekami": 2.298,
+ "glebokosc": 1.244,
+ "v2_dla_porownania": {
+  "wzrost": 5.259,
+  "szerokosc_z_rekawami_na_linii_barku": 2.165,
+  "rekaw_ponad_linie_barku": 0.1,
+  "klatka_do_talii": 1.26,
+  "szerokosc_z_rekami": 2.398,
+  "trojkaty_bez_glowy": 2840
+ },
+ "objetosc_czesci_dodatnia": {
+  "LowerTorso": 0.5678,
+  "UpperTorso": 1.3395,
+  "Head": 1.1948,
+  "LeftUpperArm": 0.0787,
+  "LeftLowerArm": 0.0837,
+  "LeftHand": 0.0339,
+  "RightUpperArm": 0.0787,
+  "RightLowerArm": 0.0837,
+  "RightHand": 0.0339,
+  "LeftUpperLeg": 0.32,
+  "LeftLowerLeg": 0.1804,
+  "LeftFoot": 0.1528,
+  "RightUpperLeg": 0.32,
+  "RightLowerLeg": 0.1804,
+  "RightFoot": 0.1528
+ },
+ "podeszwa_z": -2.223,
+ "stawy": {
+  "Root": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Waist": [
+   0.0,
+   0.0,
+   0.46
+  ],
+  "Neck": [
+   0.0,
+   0.0,
+   1.86
+  ],
+  "LeftShoulder": [
+   0.95,
+   0.0,
+   1.37
+  ],
+  "LeftElbow": [
+   0.96,
+   0.0,
+   0.8
+  ],
+  "LeftWrist": [
+   0.96,
+   0.0,
+   0.08
+  ],
+  "LeftHip": [
+   0.34,
+   0.0,
+   -0.03
+  ],
+  "LeftKnee": [
+   0.34,
+   0.0,
+   -1.02
+  ],
+  "LeftAnkle": [
+   0.34,
+   0.0,
+   -1.95
+  ],
+  "RightShoulder": [
+   -0.95,
+   0.0,
+   1.37
+  ],
+  "RightElbow": [
+   -0.96,
+   0.0,
+   0.8
+  ],
+  "RightWrist": [
+   -0.96,
+   0.0,
+   0.08
+  ],
+  "RightHip": [
+   -0.34,
+   0.0,
+   -0.03
+  ],
+  "RightKnee": [
+   -0.34,
+   0.0,
+   -1.02
+  ],
+  "RightAnkle": [
+   -0.34,
+   0.0,
+   -1.95
+  ]
+ }
+}

@@ -48,6 +48,9 @@ export type OutfitSpec = {
 	-- owner 2026-12-07: a Blender kit (Data/ClassKits) worn instead of the garments and their catalog pieces once its
 	-- model is in Assets.ClassLooks
 	kit: string?,
+	-- owner 2026-12-16 (postac R02): an outfit made on body B (Data/OutfitsB id): worn with body B, its layered layers
+	-- and rigid pieces once they are in the place (Util/BodyB.ready), instead of the kit; until then the kit
+	bodyB: string?,
 }
 export type Layers = {
 	chest: OutfitSpec?,

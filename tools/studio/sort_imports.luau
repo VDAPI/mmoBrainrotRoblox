@@ -13,6 +13,10 @@
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
+--   body_b, kb_*   -> ReplicatedStorage.Assets.BodyB (2026-12-16, tools/postac/roblox_b.py: body B, the slim R15 body,
+--                     its parts renamed from `<Part>_Geo`, the skin showing through the texture: AlphaMode Overlay;
+--                     the B outfits' kits of stand-ins and rigid pieces, both sides drawn)
+--   lb_*           -> ReplicatedStorage.Assets.Layered.<name> (the B outfits' layers, like lc_* below)
 --   lc_*           -> ReplicatedStorage.Assets.Layered.<name> (2026-12-11: the layers of the layered class looks,
 --                     tools/layered; an Accessory whose MeshPart "Handle" keeps the WrapLayer and the attachment, made
 --                     here from the imported model)
@@ -35,6 +39,8 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "bush_", folder = "Gather" },
 	{ prefix = "loot_", folder = "Loot" },
 	{ prefix = "gear_", folder = "MountGear" },
+	{ prefix = "kb_", folder = "BodyB" },
+	{ prefix = "body_b", folder = "BodyB" },
 }
 
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
@@ -42,7 +48,16 @@ local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fer
 
 -- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
 local function layered(name: string): boolean
-	return string.sub(name, 1, 3) == "lc_"
+	return string.sub(name, 1, 3) == "lc_" or string.sub(name, 1, 3) == "lb_"
+end
+
+-- 2026-12-16: body B as Import 3D makes it (a rig Model with a Humanoid; its parts carry WrapTargets)
+local function isBodyB(item: Instance): boolean
+	if not item:IsA("Model") or not item:FindFirstChildWhichIsA("Humanoid", true) then
+		return false
+	end
+	local lower = item:FindFirstChild("LowerTorso", true) or item:FindFirstChild("LowerTorso_Geo", true)
+	return lower ~= nil and lower:FindFirstChildWhichIsA("WrapTarget") ~= nil
 end
 
 local function folder(parent: Instance, name: string): Instance
@@ -79,6 +94,9 @@ end
 local function fileName(item: Instance): string?
 	if route(item.Name) or layered(item.Name) then
 		return item.Name
+	end
+	if isBodyB(item) then
+		return "body_b"
 	end
 	local meshes: { MeshPart } = {}
 	for _, d in item:GetDescendants() do
@@ -291,6 +309,26 @@ for _, item in workspace:GetChildren() do
 		for _, d in item:GetDescendants() do
 			if d:IsA("MeshPart") and string.sub(d.Name, 1, 3) == "lr_" then
 				d.DoubleSided = true
+			end
+		end
+		if target == "BodyB" then
+			for _, d in item:GetDescendants() do
+				if d:IsA("MeshPart") then
+					local part = string.match(d.Name, "^(%a+)_Geo$")
+					if part then
+						d.Name = part
+					end
+					if name == "body_b" then
+						-- the skin cells of the atlas are transparent: the part's Color (the look's skin) shows
+						for _, look in d:GetChildren() do
+							if look:IsA("SurfaceAppearance") then
+								(look :: any).AlphaMode = Enum.AlphaMode.Overlay
+							end
+						end
+					else
+						d.DoubleSided = true
+					end
+				end
 			end
 		end
 		if KIT_ALPHA[name] then

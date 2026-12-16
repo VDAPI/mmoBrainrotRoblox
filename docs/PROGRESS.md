@@ -58,6 +58,13 @@
 
 ## Niedokończone (kod)
 
+- **Ciało B i 4 stroje (postac R02, 2026-12-16):** paczka `do_wgrania/postac-R02` czeka na wgranie (`LISTA.md`);
+  do tego czasu stroje Strażnik Bramy, Astrolog Zmierzchu, Kapłan Świtu i Strażnik Lasu wyglądają jak podstawowy zestaw
+  klasy. Nieobejrzane w Studio: czy Import 3D zrobił z `body_b.fbx` części z WrapTarget i RigAttachment (gra dokłada
+  brakujące attachmenty z `Data/OutfitsB`), tekstury i AlphaMode skóry, HipHeight po `ReplaceBodyPartR15` z suwakami,
+  dopasowanie warstw. Klatki zewnętrzne warstw nie obejmują wszystkich punktów (`raport.json`, do 0,2–0,6 studa w
+  zakryciach); peleryny Strażników bez pochylania w ruchu; brak ikon garderoby dla 4 strojów (emoji).
+
 - **HUD R02 (przebudowa HUD i okien, 2026-12-16):** całość nieobejrzana w Studio / emulatorze telefonu (konsola PC,
   „Układ HUD”, łuki i skok telefonu ze strażnikiem skoku Robloxa, dymek po przytrzymaniu, tarcze zegara na okrągłych
   przyciskach, kule mikstur, ekran śmierci, czat, ramki rysowane kodem). Atlasy czekają na wgranie przez właściciela

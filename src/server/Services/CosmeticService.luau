@@ -34,6 +34,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 local AvatarBuild = require(Shared.Util.AvatarBuild)
+local BodyB = require(Shared.Util.BodyB)
 local BodyLooks = require(Shared.Data.BodyLooks)
 local CharacterLook = require(Shared.Logic.CharacterLook)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
@@ -266,8 +267,18 @@ local function applyLook(player: Player)
 	if not data or not model or not spec then
 		return
 	end
+	-- owner 2026-12-16 (postac R02): body B on, off or rescaled sets a new HipHeight (Util/BodyB); a rider gets off
+	-- first and on again over it (the S97 RefreshLook way), so the mount keeps the new height under it
+	local mounts = mountService()
+	local riding = (BodyB.worn(model) or (spec.mode == "class" and BodyB.ready(spec.bodyB))) and mounts.IsRiding(player)
+	if riding then
+		mounts.Dismount(player, "look")
+	end
 	-- S132: the class look (outfit and dye are in the spec), then the effects as before; never applyOutfit / applyDye
 	AvatarBuild.applyProcedural(model, spec)
+	if riding and player.Character == model then
+		mounts.Ride(player, true)
+	end
 	CosmeticLook.applyEffects(model, data.cosmetics.equipped)
 end
 

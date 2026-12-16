@@ -150,6 +150,11 @@ BodyLooks.hairs = table.freeze({
 -- no hair yet; false = back to their textures' limits.
 BodyLooks.kitHair = true
 
+-- Owner 2026-12-16 (postac R02, the slim body B accepted): where body B (Util/BodyB, Data/OutfitsB) is worn. "outfits":
+-- with the wardrobe outfits made on it (OutfitSpec.bodyB), once the body and the outfit are in the place; the older
+-- outfits keep the block body their kits were fitted to. "off": never.
+BodyLooks.BODY_B = "outfits" :: "outfits" | "off"
+
 -- Owner 2026-12-08 night: the hairstyles modelled only in the face kit (no Roblox hair of their own) wear the Roblox hair
 -- of a close one while the place's kit has no pieces of them (an older import); the creator offers them only once it
 -- has (Util/AvatarBuild.hairAvailable).

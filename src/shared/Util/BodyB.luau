@@ -1,0 +1,396 @@
+--!strict
+-- Body B (owner 2026-12-16, docs/zespol/postac/KARTA.md: the slim stylised R15 body, accepted at 100) on a model, and
+-- what its outfits need from the place. The body is ReplicatedStorage.Assets.BodyB.body_b (Studio Import 3D of
+-- body_b.fbx from tools/postac/roblox_b.py, sorted by tools/studio/sort_imports.luau): 15 MeshParts, each with its
+-- WrapTarget cage (layered clothing fits on it) and its attachments. A live character gets the parts through
+-- Humanoid:ReplaceBodyPartR15 (Roblox scales them with the body sliders and joins them by their rig attachments), then
+-- a HipHeight measured down its legs; a preview figure (anchored, outside the Workspace) gets them placed by hand.
+-- The head is never swapped (the block head keeps the faces and the hair). Every block part taken off is kept per
+-- model, so the look can go back to the block body; a model without them takes the mannequin's. Without the asset
+-- (or a part of it) nothing is swapped. Looks only.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local BodyLooks = require("../Data/BodyLooks")
+local OutfitsB = require("../Data/OutfitsB")
+
+local BodyB = {}
+
+-- ReplicatedStorage.Assets.<FOLDER>: the body model and the outfits' kits (kb_<outfit>)
+BodyB.FOLDER = "BodyB"
+BodyB.MODEL = "body_b"
+-- attribute on every part of body B worn by a model
+BodyB.ATTRIBUTE = "VaelthornBodyB"
+
+-- The parts swapped (all but the head), with their Enum.BodyPartR15 names.
+BodyB.PARTS = table.freeze({
+	"UpperTorso",
+	"LowerTorso",
+	"LeftUpperArm",
+	"LeftLowerArm",
+	"LeftHand",
+	"RightUpperArm",
+	"RightLowerArm",
+	"RightHand",
+	"LeftUpperLeg",
+	"LeftLowerLeg",
+	"LeftFoot",
+	"RightUpperLeg",
+	"RightLowerLeg",
+	"RightFoot",
+})
+
+-- the standard R15 block figure's parts relative to its root (Util/AvatarBuild BLOCK_PARTS): a preview's way back
+local BLOCK_AT: { [string]: Vector3 } = {
+	UpperTorso = Vector3.new(0, 0.45, 0),
+	LowerTorso = Vector3.new(0, -0.55, 0),
+	LeftUpperArm = Vector3.new(-1.5, 0.66, 0),
+	RightUpperArm = Vector3.new(1.5, 0.66, 0),
+	LeftLowerArm = Vector3.new(-1.5, -0.45, 0),
+	RightLowerArm = Vector3.new(1.5, -0.45, 0),
+	LeftHand = Vector3.new(-1.5, -1.12, 0),
+	RightHand = Vector3.new(1.5, -1.12, 0),
+	LeftUpperLeg = Vector3.new(-0.5, -1.35, 0),
+	RightUpperLeg = Vector3.new(0.5, -1.35, 0),
+	LeftLowerLeg = Vector3.new(-0.5, -2.55, 0),
+	RightLowerLeg = Vector3.new(0.5, -2.55, 0),
+	LeftFoot = Vector3.new(-0.5, -3.3, 0),
+	RightFoot = Vector3.new(0.5, -3.3, 0),
+}
+
+-- the legs' joints, top down (the part holding the Motor6D)
+local LEG_CHAIN = {
+	{ "LowerTorso", "Root" },
+	{ "LeftUpperLeg", "LeftHip" },
+	{ "LeftLowerLeg", "LeftKnee" },
+	{
+		"LeftFoot",
+		"LeftAnkle",
+	},
+}
+
+local warned: { [string]: boolean } = {}
+local function warnOnce(key: string, text: string)
+	if not warned[key] then
+		warned[key] = true
+		warn(`[BodyB] {text}`)
+	end
+end
+
+local function vec(t: { number }): Vector3
+	return Vector3.new(t[1], t[2], t[3])
+end
+
+local function folder(): Instance?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	return assets and assets:FindFirstChild(BodyB.FOLDER)
+end
+
+-- A part of the body model by its R15 name (Import 3D may keep the mesh's "<Part>_Geo").
+local function templatePart(model: Instance, name: string): MeshPart?
+	for _, candidate in { name, name .. "_Geo" } do
+		local found = model:FindFirstChild(candidate, true)
+		if found and found:IsA("MeshPart") then
+			return found
+		end
+	end
+	return nil
+end
+
+local function bodyModel(): Instance?
+	local f = folder()
+	return f and f:FindFirstChild(BodyB.MODEL)
+end
+
+-- Whether the whole body is in the place.
+function BodyB.available(): boolean
+	local model = bodyModel()
+	if not model then
+		return false
+	end
+	for _, name in BodyB.PARTS do
+		if not templatePart(model, name) then
+			warnOnce(`part:{name}`, `Assets.BodyB.body_b has no {name}: the block body stays`)
+			return false
+		end
+	end
+	return true
+end
+
+-- The outfit's kit of stand-ins and rigid pieces (Assets.BodyB.kb_<outfit>).
+function BodyB.kit(outfit: string): Instance?
+	local def = OutfitsB.outfits[outfit]
+	local f = folder()
+	return if def and f then f:FindFirstChild(def.kit) else nil
+end
+
+-- A layer of a B outfit: Assets.Layered.<asset>, an Accessory whose Handle carries a WrapLayer.
+function BodyB.layer(asset: string): Accessory?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local layered = assets and assets:FindFirstChild("Layered")
+	local template = layered and layered:FindFirstChild(asset)
+	local handle = template and template:FindFirstChild("Handle")
+	if template and template:IsA("Accessory") and handle and handle:FindFirstChildOfClass("WrapLayer") then
+		return template
+	end
+	return nil
+end
+
+-- Whether a B outfit can be worn: the body, its kit and every layer in the place (a missing layer would leave the
+-- body bare there), and body B allowed (Data/BodyLooks.BODY_B).
+function BodyB.ready(outfit: string?): boolean
+	if outfit == nil or BodyLooks.BODY_B == "off" then
+		return false
+	end
+	local def = OutfitsB.outfits[outfit]
+	if not def or not BodyB.available() or not BodyB.kit(outfit) then
+		return false
+	end
+	for _, asset in def.layers do
+		if not BodyB.layer(asset) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Whether `model` wears body B now.
+function BodyB.worn(model: Model): boolean
+	local torso = model:FindFirstChild("UpperTorso")
+	return torso ~= nil and torso:GetAttribute(BodyB.ATTRIBUTE) == true
+end
+
+-- the block parts a model took off (weak: they go with the model)
+local stash: { [Model]: { [string]: BasePart } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function clean(part: BasePart)
+	for _, child in part:GetChildren() do
+		if child:IsA("JointInstance") or child:IsA("Constraint") or child:IsA("LuaSourceContainer") then
+			child:Destroy()
+		end
+	end
+end
+
+-- A part of body B ready to go on: its attachments complete (an import that made none, Data/OutfitsB), the block
+-- part's physics and colour.
+local function bodyPart(name: string, old: BasePart?): MeshPart?
+	local model = bodyModel()
+	local source = model and templatePart(model, name)
+	if not source then
+		return nil
+	end
+	local part = source:Clone()
+	part.Name = name
+	clean(part)
+	local at: { [string]: OutfitsB.Vec } = OutfitsB.attachments[name] or {}
+	for attachment, position in at do
+		if not part:FindFirstChild(attachment) then
+			local a = Instance.new("Attachment")
+			a.Name = attachment
+			a.Position = vec(position)
+			a.Parent = part
+		end
+	end
+	part.Anchored = if old then old.Anchored else false
+	part.CanCollide = if old then old.CanCollide else false
+	part.CanQuery = if old then old.CanQuery else true
+	part.CanTouch = if old then old.CanTouch else true
+	part.Massless = if old then old.Massless else false
+	part.CollisionGroup = if old then old.CollisionGroup else part.CollisionGroup
+	part.Color = if old then old.Color else part.Color
+	part:SetAttribute(BodyB.ATTRIBUTE, true)
+	return part
+end
+
+local function live(model: Model): Humanoid?
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid and model:IsDescendantOf(Workspace) and model:FindFirstChild("HumanoidRootPart") then
+		return humanoid
+	end
+	return nil
+end
+
+-- The rest CFrame of a joint's child from its parent (Motor6D: C0 * C1^-1, the animation left out).
+local function restStep(part: Instance?, joint: string): CFrame?
+	local motor = part and part:FindFirstChild(joint)
+	if motor and motor:IsA("Motor6D") then
+		return motor.C0 * motor.C1:Inverse()
+	end
+	return nil
+end
+
+-- HipHeight of a live R15 character: from the root's bottom down the left leg's joints to the sole.
+function BodyB.hipHeight(model: Model): number?
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return nil
+	end
+	local at = CFrame.identity
+	local last: BasePart? = nil
+	for _, step in LEG_CHAIN do
+		local part = model:FindFirstChild(step[1])
+		local rest = restStep(part, step[2])
+		if not rest or not part or not part:IsA("BasePart") then
+			return nil
+		end
+		at *= rest
+		last = part
+	end
+	local foot = last :: BasePart
+	local sole = (at * CFrame.new(0, -foot.Size.Y / 2, 0)).Position.Y
+	local hip = -root.Size.Y / 2 - sole
+	return if hip > 0.1 and hip < 20 then hip else nil
+end
+
+local function enumPart(name: string): Enum.BodyPartR15?
+	local ok, item = pcall(function()
+		return (Enum.BodyPartR15 :: any)[name]
+	end)
+	return if ok then item else nil
+end
+
+-- Puts `parts` (name -> part) on a live character through Humanoid:ReplaceBodyPartR15; the old ones go to the stash
+-- when `keep`. False when Roblox refused one (the rest stays swapped: the next apply tries again).
+local function replaceLive(humanoid: Humanoid, model: Model, parts: { [string]: BasePart }, keep: boolean): boolean
+	local all = true
+	local kept = stash[model] or {}
+	for name, part in parts do
+		local old = model:FindFirstChild(name)
+		local which = enumPart(name)
+		if not which then
+			part:Destroy()
+			all = false
+			continue
+		end
+		if keep and old and old:IsA("BasePart") and old:GetAttribute(BodyB.ATTRIBUTE) ~= true and not kept[name] then
+			local archivable = old.Archivable
+			old.Archivable = true
+			local copy = old:Clone()
+			old.Archivable = archivable
+			clean(copy)
+			kept[name] = copy
+		end
+		local ok, done = pcall(function()
+			return humanoid:ReplaceBodyPartR15(which :: Enum.BodyPartR15, part)
+		end)
+		if not ok or done ~= true then
+			warnOnce(`replace:{name}`, `ReplaceBodyPartR15({name}) failed: {tostring(done)}`)
+			part:Destroy()
+			all = false
+		end
+	end
+	stash[model] = kept
+	return all
+end
+
+-- A preview figure (anchored, no physics): the parts placed by hand from where the lower torso stands.
+local function replacePreview(model: Model, parts: { [string]: BasePart }, blockFrame: CFrame?)
+	local lower = model:FindFirstChild("LowerTorso")
+	-- body B's lower torso where the old one stands (the block's and body B's are centred alike on the hips)
+	local base = if lower and lower:IsA("BasePart")
+		then lower.CFrame * CFrame.new(-vec(OutfitsB.parts.LowerTorso.at))
+		else CFrame.identity
+	local kept = stash[model] or {}
+	for name, part in parts do
+		local old = model:FindFirstChild(name)
+		if old and old:IsA("BasePart") then
+			if old:GetAttribute(BodyB.ATTRIBUTE) ~= true and not kept[name] then
+				kept[name] = old
+				old.Parent = nil
+			else
+				old:Destroy()
+			end
+		end
+		if part:GetAttribute(BodyB.ATTRIBUTE) == true then
+			part.CFrame = base * CFrame.new(vec(OutfitsB.parts[name].at))
+		elseif blockFrame then
+			part.CFrame = blockFrame * CFrame.new(BLOCK_AT[name])
+		end
+		part.Parent = model
+	end
+	stash[model] = kept
+end
+
+-- Body B on `model` (true when a part changed). Never the head; nothing without the asset.
+function BodyB.wear(model: Model): boolean
+	if BodyB.worn(model) then
+		-- a description applied over it (the sliders) rescales the parts and resets HipHeight: measured again
+		local humanoid = live(model)
+		local hip = if humanoid then BodyB.hipHeight(model) else nil
+		if humanoid and hip and math.abs(humanoid.HipHeight - hip) > 0.01 then
+			humanoid.HipHeight = hip
+			return true
+		end
+		return false
+	end
+	if not BodyB.available() then
+		return false
+	end
+	local parts: { [string]: BasePart } = {}
+	for _, name in BodyB.PARTS do
+		local old = model:FindFirstChild(name)
+		local part = bodyPart(name, if old and old:IsA("BasePart") then old else nil)
+		if not part then
+			for _, made in parts do
+				made:Destroy()
+			end
+			return false
+		end
+		parts[name] = part
+	end
+	local humanoid = live(model)
+	if humanoid then
+		replaceLive(humanoid, model, parts, true)
+		local hip = BodyB.hipHeight(model)
+		if hip then
+			humanoid.HipHeight = hip
+		end
+	else
+		replacePreview(model, parts, nil)
+	end
+	return true
+end
+
+-- The block body back on `model` (true when a part changed): the parts it took off, or the mannequin's.
+function BodyB.remove(model: Model): boolean
+	if not BodyB.worn(model) then
+		return false
+	end
+	local kept = stash[model] or {}
+	local mannequin = ReplicatedStorage:FindFirstChild("VaelthornMannequin")
+	local parts: { [string]: BasePart } = {}
+	for _, name in BodyB.PARTS do
+		local source: Instance? = kept[name]
+		if not source and mannequin then
+			source = mannequin:FindFirstChild(name)
+		end
+		if not source or not source:IsA("BasePart") then
+			warnOnce("restore", "no block part to put back (no stash, no mannequin): body B stays")
+			return false
+		end
+		local current = model:FindFirstChild(name)
+		local part = source:Clone()
+		clean(part)
+		part:SetAttribute(BodyB.ATTRIBUTE, nil)
+		if current and current:IsA("BasePart") then
+			part.Color = current.Color
+		end
+		parts[name] = part
+	end
+	stash[model] = nil
+	local humanoid = live(model)
+	if humanoid then
+		replaceLive(humanoid, model, parts, false)
+		local hip = BodyB.hipHeight(model)
+		if hip then
+			humanoid.HipHeight = hip
+		end
+	else
+		local root = model:FindFirstChild("HumanoidRootPart")
+		replacePreview(model, parts, if root and root:IsA("BasePart") then root.CFrame else nil)
+	end
+	return true
+end
+
+return BodyB

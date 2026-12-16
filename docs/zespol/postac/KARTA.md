@@ -43,11 +43,11 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 ## Rzeczy
 | Id | Rola | Pliki / gałąź | Wersja | Krytyk | Stan |
 |---|---|---|---|---|---|
-| `postac.cialo` (B smukłe) | modelarz-postaci | `tools/postac/cialo_b.py`, `plansza_cialo.py`; `zespol/postac/cialo_b-v3` | v3 | 3.8 (plansza czytelna) | **zaakceptowane 100** (R01): właściciel wybrał smukłe B; A i C odpadły; czeka na integrację |
-| `postac.straznik_bramy` | modelarz-postaci | `tools/postac/stroje/straznik_bramy*.py`; `zespol/postac/straznik_bramy-v3` | v3 | 4.0 | **zaakceptowane 100** (R01), czeka na integrację |
-| `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog*.py`; `zespol/postac/astrolog-v4` | v4 | 4.0 | **zaakceptowane 100** (R01), czeka na integrację |
-| `postac.kaplan_switu` | modelarz-postaci | `tools/postac/stroje/kaplan_switu*.py`; `zespol/postac/kaplan_switu-vN` | – | – | R02 w pracy |
-| `postac.straznik_lasu` | modelarz-postaci | `tools/postac/stroje/straznik_lasu*.py`; `zespol/postac/straznik_lasu-vN` | – | – | R02 w pracy |
+| `postac.cialo` (B smukłe) | modelarz-postaci | `tools/postac/cialo_b.py`, `plansza_cialo.py`; `zespol/postac/cialo_b-v3` | v3 | 3.8 (plansza czytelna) | **zaakceptowane 100** (R01); zintegrowane 2026-12-16 (`roblox_b.py`, `Util/BodyB`), paczka `postac-R02` czeka na wgranie |
+| `postac.straznik_bramy` | modelarz-postaci | `tools/postac/stroje/straznik_bramy*.py`; `zespol/postac/straznik_bramy-v3` | v3 | 4.0 | **zaakceptowane 100** (R01); zintegrowane na B v3 2026-12-16 (`outfit_b_straznik_bramy`) |
+| `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog*.py`; `zespol/postac/astrolog-v4` | v4 | 4.0 | **zaakceptowane 100** (R01); zintegrowane na B v3 2026-12-16 (`outfit_b_astrolog`) |
+| `postac.kaplan_switu` | modelarz-postaci | `tools/postac/stroje/kaplan_switu*.py`; `zespol/postac/kaplan_switu-v4` | v4 | 3.8 | **zaakceptowane 100** (R02); zintegrowane 2026-12-16 (`outfit_b_kaplan_switu`) |
+| `postac.straznik_lasu` | modelarz-postaci | `tools/postac/stroje/straznik_lasu*.py`; `zespol/postac/straznik_lasu-v3` | v3 | – | **zaakceptowane 100** (R02); zintegrowane 2026-12-16 (`outfit_b_straznik_lasu`) |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.

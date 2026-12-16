@@ -1002,8 +1002,8 @@ local function classOutfit(
 		e.weekly = true
 	end
 	for k, v in (extra or {}) :: { [string]: any } do
-		if k == "shirt" or k == "pants" then
-			e.outfit[k] = v -- the outfit's classic clothing
+		if k == "shirt" or k == "pants" or k == "bodyB" then
+			e.outfit[k] = v -- the outfit's classic clothing; owner 2026-12-16: its body B look (Data/OutfitsB)
 		else
 			e[k] = v
 		end
@@ -1491,6 +1491,62 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
+
+-- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
+-- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the
+-- place (Util/BodyB.ready) the class's base kit and these garments stand in.
+classOutfit("outfit_b_straznik_bramy", "Warrior", 1300, "🛡", {
+	main = "#2F4652",
+	second = "#8A3A2A",
+	trim = "#B08A4A",
+	leather = "#4A3322",
+	metal = "#5E646A",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("belt", "leather"),
+	wear("fur_collar", "leather"),
+	wear("cape", "second"),
+}, { bodyB = "straznik_bramy" })
+classOutfit("outfit_b_astrolog", "Mage", 1300, "★", {
+	main = "#1E2A44",
+	second = "#2F4652",
+	trim = "#D9B45E",
+	leather = "#3B2A1F",
+	metal = "#B08A4A",
+	gilt = "#FFB35C",
+}, {
+	wear("robe_skirt", "main"),
+	wear("high_collar", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "astrolog" })
+classOutfit("outfit_b_kaplan_switu", "Cleric", 1300, "☀", {
+	main = "#E2DBCB",
+	second = "#2F4652",
+	trim = "#D9B45E",
+	leather = "#5A3D28",
+	metal = "#D2AE5C",
+	gilt = "#FFB35C",
+}, {
+	wear("robe_skirt", "main"),
+	wear("tabard", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "kaplan_switu" })
+classOutfit("outfit_b_straznik_lasu", "Hunter", 1300, "☘", {
+	main = "#1E3A3A",
+	second = "#7A5A2E",
+	trim = "#CFC7B6",
+	leather = "#2A1E16",
+	metal = "#B08A4A",
+}, {
+	wear("leather_vest", "leather"),
+	wear("hood", "main"),
+	wear("cape", "main"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+}, { bodyB = "straznik_lasu" })
 
 -- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
 -- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice

@@ -606,6 +606,16 @@
   figurze `rigid` z `AvatarBuild.applyProcedural`: ViewportFrame i posąg bez Humanoida nie dopasowują warstw, surowe
   stały obok ciała) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
   wyłączony: własne wagi). Test `layeredlook.spec`.
+- **Ciało B / strój warstwowy na ciele B** (postac R02, 2026-12-16): strój modelowany na `tools/postac/cialo_b.py`
+  (moduł `tools/postac/stroje/<id>.py`, warstwy jako obiekty skórowane na kości R15, GLB + mapy kolor / normal / MR),
+  wpis w `OUTFITS` w `tools/postac/roblox_b.py` (`glb`, `maps`, `layers` od spodu, `rigid` = warstwy sztywne, `glow`,
+  `hood`), budowa `python -I tools/postac/roblox_b.py --templates <szablony> --src <katalog z <id>/> --out <paczka>
+  --data src/shared/Data/OutfitsB.luau` (bpy 5.3.1, wątki Cycles 1), potem stylua. Wyjście: `body_b.fbx`,
+  `lb_<id>_<warstwa>.fbx` (≤ 4000 trójkątów, przerywa), `kb_<id>.fbx`, tekstury, `raport.json`. W grze: wpis
+  `classOutfit(..., { bodyB = "<id>" })` w `Data/Cosmetics` + nazwa `cosmetic.<id>` pl/en; `Util/BodyB.ready` pilnuje,
+  że ciało, zestaw i wszystkie warstwy są w miejscu (inaczej zestaw klasy). Import: Import 3D (ciało jako rig R15,
+  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Szablonów Roblox ani
+  plików z ich siatek (głowa, klatki, FBX) nie commitujemy.
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele

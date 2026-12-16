@@ -639,6 +639,8 @@ export type LookSpec = {
 	kit: string?,
 	kitColors: { [string]: string }?,
 	kitDrop: { [number]: boolean }?,
+	-- owner 2026-12-16: the outfit's body B look (Data/OutfitsB id; Util/AvatarBuild wears it once it is in the place)
+	bodyB: string?,
 }
 
 local function int(n: any): number
@@ -1043,6 +1045,9 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		out.kit = kit
 		out.kitColors = ClassKit.colors(colors :: any)
 		out.kitDrop = kitDrop
+	end
+	if spec and not bare and spec.bodyB then
+		out.bodyB = spec.bodyB
 	end
 	-- the head, lashes and brows come from the description too: a change re-applies it
 	out.catalogKey = CharacterLook.catalogKey(out)

@@ -1,0 +1,855 @@
+"""Body B and its outfits for Roblox (postac integration R02, 2026-12-16; owner: B v3 and four outfits, all 100).
+
+Turns the accepted Blender work into what Studio imports and the game reads:
+
+1. Body B (tools/postac/cialo_b.py v3) as an R15 body like Roblox's own template (BlockyCharacter.fbx): the armature,
+   `<Part>_Geo` meshes (one bone each), `<Part>_OuterCage` (the part's WrapTarget cage) and `<Name>_Att` markers. The
+   cages are Roblox's block body cages (topology and UVs of the template, so layered clothing matches them through the
+   UVs) moved onto body B: each point mapped from the block part's box to body B's part (along the limb between its
+   joints) and then onto body B's surface, 0.03 out. The head stays the template's block head (faces and hair), with
+   its own cage. The base clothes (shirt, trousers, boots) are a small colour atlas; the skin cells are transparent, so
+   the part's Color (the look's skin) shows through (SurfaceAppearance AlphaMode Overlay or a MeshPart texture).
+2. Every outfit (its own script's GLB, rebuilt on body B v3: tools/postac/stroje/*.py) as layered clothing: one FBX
+   per layer (the R15 armature, the skinned layer, `<name>_InnerCage` / `_OuterCage`, `BodyFront_Att`), bottom to top;
+   the first layer's inner cage is body B's cage (the clothing template's topology), each next one's the outer cage of
+   the one under it (lclib.fit_outer). Bones Roblox does not know (the capes' `Cape`) go to UpperTorso. Rigid pieces
+   (the Dawn Priest's halo) are no layer: they and every layer cut by body part (the previews' stand-ins, a figure no
+   layered clothing fits on) go into one static FBX per outfit, `kb_<outfit>`, with the __ref / __up / __fwd markers.
+3. `src/shared/Data/OutfitsB.luau` (generated): body B's parts at rest (centre and size, Roblox axes), the rig and
+   accessory attachments of every part (for an import that made none), and each outfit's layers, pieces and lights.
+
+Roblox axes in the generated data: X = the figure's right, Y up, -Z its front (Blender: -X, Z, Y). The templates are
+Roblox's files: never in the repo, nor anything made from their meshes (the head, the cages): the output goes to the
+package folder only.
+
+CLI (bpy 5.3.1 as a module, Python 3.13):
+    python -I tools/postac/roblox_b.py --templates DIR --src DIR --out DIR [--data src/shared/Data/OutfitsB.luau]
+`--src` holds the outfits' builds (<id>/<files> of OUTFITS below, made by their scripts on body B v3, no renders):
+    straznik_bramy.py --variant v3 --only glb, straznik_lasu.py --variant v3 --only glb,
+    astrolog.py --variant v4 --no-render, kaplan_switu.py --variant v4 --no-render
+"""
+
+import json
+import math
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "layered"))
+sys.path.insert(0, HERE)
+
+import bpy  # noqa: E402,I001 (first: bpy as a module brings bmesh and mathutils)
+from mathutils import Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+from mathutils.kdtree import KDTree  # noqa: E402
+
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+
+import cialo_b  # noqa: E402
+import lclib  # noqa: E402
+
+CAGE_GAP = 0.03  # body cage over body B's surface
+LAYER_GAP = 0.02  # an outer cage over its layer
+LAYER_LIMIT = 4000  # Roblox: triangles of one layered accessory
+
+# ---------------------------------------------------------------------------------------------------------------
+# the outfits (the owner's acceptance 2026-12-16; class and names: docs/zespol/postac/KARTA.md)
+
+OUTFITS = {
+    "straznik_bramy": {
+        "glb": "v3_straznik_bramy.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png"},
+        "layers": ["Koszula", "Spodnie", "Przeszywanica", "Buty", "Pas", "Naramiennik", "Karwasze", "Szal",
+                   "Peleryna"],
+        "rigid": [],
+    },
+    "astrolog": {
+        "glb": "v4_astrolog.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Tunika", "L2_Szata", "L3_Wierzch", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        "rigid": [],
+        # art/zespol/postac/astrolog/WPISY.md v4: the astrolabe's crystal (Blender coordinates)
+        "glow": {"at": (0.0, -0.79, 1.10), "part": "UpperTorso", "color": "#FFB35C", "light": "#FFAD52",
+                 "size": 0.16, "range": 4.0, "brightness": 1.5},
+    },
+    "kaplan_switu": {
+        "glb": "v4_kaplan_switu.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Alba", "L2_Szata", "L3_Wierzch", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        # the halo: a rigid accessory on the back (art/zespol/postac/kaplan_switu/WPISY.md), its glow at its boss
+        "rigid": ["L5_Aureola"],
+        "glow": {"at": "L5_Aureola", "part": "UpperTorso", "color": "#FFB35C", "light": "#FFBE6E", "size": 0.18,
+                 "range": 6.0, "brightness": 1.2},
+    },
+    "straznik_lasu": {
+        "glb": "v3_straznik_lasu.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
+                 "rough": "v3_rough.png"},
+        "layers": ["Koszula", "Spodnie", "Kaftan", "Kubrak", "Buty", "Pas", "Karwasze", "Peleryna", "Kolczan"],
+        "rigid": [],
+        "hood": True,  # the hood is part of the cape layer: the hair stays off
+    },
+}
+
+PARTS = [p for p in lclib.PARTS]  # 15 R15 parts
+LIMB_PARTS = [p for p in PARTS if p != "Head"]
+BONE_OF_GROUP = {"Root": "LowerTorso", "HumanoidRootNode": "LowerTorso", "Cape": "UpperTorso"}
+
+# Roblox's attachment points (marker `<Name>_Att` in the template) -> the part that holds them
+ATT_PART = {
+    "Root_Att": "LowerTorso", "WaistCenter_Att": "LowerTorso", "WaistFront_Att": "LowerTorso",
+    "WaistBack_Att": "LowerTorso", "BodyFront_Att": "UpperTorso", "BodyBack_Att": "UpperTorso",
+    "Neck_Att": "UpperTorso", "LeftCollar_Att": "UpperTorso", "RightCollar_Att": "UpperTorso",
+    "LeftShoulder_Att": "LeftUpperArm", "RightShoulder_Att": "RightUpperArm", "LeftGrip_Att": "LeftHand",
+    "RightGrip_Att": "RightHand", "LeftFoot_Att": "LeftFoot", "RightFoot_Att": "RightFoot",
+    "FaceCenter_Att": "Head", "FaceFront_Att": "Head", "Hair_Att": "Head", "Hat_Att": "Head",
+}
+# the template's head attachments (the head is the template's, unchanged)
+HEAD_ATT = {"FaceCenter_Att": (0.0, 0.0, 2.443), "FaceFront_Att": (0.0, -0.6, 2.538), "Hair_Att": (0.0, 0.0, 3.144),
+            "Hat_Att": (0.0, 0.0, 3.144)}
+
+# R15 Motor6D joints: name -> (parent part, child part, cialo_b joint)
+RIG = {
+    "Root": ("HumanoidRootPart", "LowerTorso", "Root"),
+    "Waist": ("LowerTorso", "UpperTorso", "Waist"),
+    "Neck": ("UpperTorso", "Head", "Neck"),
+    "LeftShoulder": ("UpperTorso", "LeftUpperArm", "LeftShoulder"),
+    "LeftElbow": ("LeftUpperArm", "LeftLowerArm", "LeftElbow"),
+    "LeftWrist": ("LeftLowerArm", "LeftHand", "LeftWrist"),
+    "RightShoulder": ("UpperTorso", "RightUpperArm", "RightShoulder"),
+    "RightElbow": ("RightUpperArm", "RightLowerArm", "RightElbow"),
+    "RightWrist": ("RightLowerArm", "RightHand", "RightWrist"),
+    "LeftHip": ("LowerTorso", "LeftUpperLeg", "LeftHip"),
+    "LeftKnee": ("LeftUpperLeg", "LeftLowerLeg", "LeftKnee"),
+    "LeftAnkle": ("LeftLowerLeg", "LeftFoot", "LeftAnkle"),
+    "RightHip": ("LowerTorso", "RightUpperLeg", "RightHip"),
+    "RightKnee": ("RightUpperLeg", "RightLowerLeg", "RightKnee"),
+    "RightAnkle": ("RightLowerLeg", "RightFoot", "RightAnkle"),
+}
+
+
+def rbx(v):
+    """Blender (x, y, z) -> Roblox (X right, Y up, -Z front)."""
+    return (-v[0], v[2], v[1])
+
+
+def r3(v):
+    return [round(float(c), 4) for c in v]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# body B's cage
+
+
+def block_cages(templates):
+    """The block body's part cages (world space, the template's own meshes and UVs) and their boxes."""
+    new = lclib.import_fbx(os.path.join(templates, lclib.BLOCKY))
+    cages = {}
+    for o in new:
+        if o.type == "MESH" and o.name.endswith("_OuterCage"):
+            cages[o.name[: -len("_OuterCage")]] = lclib.baked_mesh(o, "BlockCage_" + o.name)
+    lclib.remove(new)
+    return cages
+
+
+def box(points):
+    lo = Vector([min(p[i] for p in points) for i in range(3)])
+    hi = Vector([max(p[i] for p in points) for i in range(3)])
+    return lo, hi
+
+
+def b_span(body, part):
+    """Body B's part along z between its joints (the block cages split the body at the joints too)."""
+    j = body.joints
+    lo, hi = body.part_boxes[part]
+    side = "Left" if part.startswith("Left") else "Right"
+    kind = part[len(side):] if part.startswith(("Left", "Right")) else part
+    if kind == "UpperTorso":
+        return j["Waist"].z, 2.008
+    if kind == "LowerTorso":
+        return j["LeftHip"].z, j["Waist"].z
+    if kind == "UpperArm":
+        return j[side + "Elbow"].z, hi.z
+    if kind == "LowerArm":
+        return j[side + "Wrist"].z + 0.06, j[side + "Elbow"].z
+    if kind == "Hand":
+        return lo.z, j[side + "Wrist"].z + 0.06
+    if kind == "UpperLeg":
+        return j[side + "Knee"].z, j[side + "Hip"].z + 0.02
+    if kind == "LowerLeg":
+        return body.part_boxes[side + "Foot"][1].z, j[side + "Knee"].z
+    if kind == "Foot":
+        return lo.z, hi.z  # the boot's shaft and its cuff go 0.28 over the ankle
+    raise KeyError(part)
+
+
+def part_bvh(ob):
+    me = ob.data
+    mw = ob.matrix_world
+    verts = [mw @ v.co for v in me.vertices]
+    return BVHTree.FromPolygons(verts, [tuple(p.vertices) for p in me.polygons]), verts
+
+
+def fit_part_cage(body, part, cage_me):
+    """Moves the block part's cage onto body B's part: box to box (z between the joints), then onto the surface."""
+    pts = [v.co.copy() for v in cage_me.vertices]
+    blo, bhi = box(pts)
+    bvh, verts = part_bvh(body.geo[part])
+    glo, ghi = box(verts)
+    z0, z1 = b_span(body, part)
+    out, nrm = [], []
+    for p in pts:
+        t = [(p[i] - blo[i]) / max(1e-6, bhi[i] - blo[i]) for i in range(3)]
+        q = Vector((glo.x + t[0] * (ghi.x - glo.x), glo.y + t[1] * (ghi.y - glo.y), z0 + t[2] * (z1 - z0)))
+        loc, n, _i, _d = bvh.find_nearest(q)
+        out.append(loc + n * CAGE_GAP)
+        nrm.append(n.copy())
+    return out, nrm
+
+
+def body_cage(body, templates):
+    """Body B's part cages (`body.part_cages`: part -> (mesh, points)) and its cage in the clothing template's topology
+    (`body.cage`, `body.vparts`, `body.normals`), like lclib.load_body does for the block body."""
+    cages = block_cages(templates)
+    body.part_cages = {}
+    cage_pos, cage_part, cage_nrm = [], [], []
+    for part, me in cages.items():
+        if part == "Head":
+            pts = [v.co.copy() for v in me.vertices]  # the template's head, unchanged
+            hc = sum(pts, Vector()) / len(pts)
+            nrm = [(p - hc).normalized() for p in pts]
+        else:
+            pts, nrm = fit_part_cage(body, part, me)
+        for v, p in zip(me.vertices, pts):
+            v.co = p
+        me.update()
+        body.part_cages[part] = me
+        uv = me.uv_layers.active.data
+        for poly in me.polygons:
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index
+                cage_pos.append((lclib.uv_key(uv[li].uv), pts[vi]))
+                cage_part.append(part)
+                cage_nrm.append(nrm[vi])
+    tnew = lclib.import_fbx(os.path.join(templates, lclib.TEMPLATE))
+    tcage = next(o for o in tnew if o.name == lclib.TEMPLATE_CAGE)
+    tme = lclib.baked_mesh(tcage, "BodyCageB")
+    lclib.remove(tnew)
+    kd = KDTree(len(cage_pos))
+    for i, (key, _) in enumerate(cage_pos):
+        kd.insert(key, i)
+    kd.balance()
+    uv = tme.uv_layers.active.data
+    acc = [[] for _ in tme.vertices]
+    nacc = [Vector() for _ in tme.vertices]
+    parts = [set() for _ in tme.vertices]
+    worst = 0.0
+    for poly in tme.polygons:
+        for li in poly.loop_indices:
+            _, idx, dist = kd.find(lclib.uv_key(uv[li].uv))
+            worst = max(worst, dist)
+            vi = tme.loops[li].vertex_index
+            p = cage_pos[idx][1]
+            if all((p - q).length > 1e-6 for q in acc[vi]):
+                acc[vi].append(p)
+                nacc[vi] += cage_nrm[idx]
+            parts[vi].add(cage_part[idx])
+    spread = 0.0
+    for vi, pts in enumerate(acc):
+        mid = sum(pts, Vector()) / len(pts)
+        spread = max(spread, max((p - mid).length for p in pts))
+        tme.vertices[vi].co = mid
+    tme.update()
+    body.cage = lclib.link(bpy.data.objects.new("BodyCageB", tme))
+    body.cage.hide_render = True
+    body.vparts = parts
+    normals = []
+    for vi, ps in enumerate(parts):
+        regions = {lclib.PART_REGION[p] for p in ps}
+        n = nacc[vi]
+        normals.append(n.normalized() if len(regions) == 1 and n.length > 1e-6 else Vector())
+    body.normals = normals
+    body.cage_uv_worst = worst
+    body.cage_seam_spread = spread
+    return body
+
+
+def cage_coverage(body):
+    """Body B's points outside their part's cage (signed distance > 0) per part: count and worst."""
+    rep = {}
+    for part in LIMB_PARTS:
+        me = body.part_cages[part]
+        bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+        ob = body.geo[part]
+        bad, worst = 0, 0.0
+        for v in ob.data.vertices:
+            p = ob.matrix_world @ v.co
+            loc, n, _i, _d = bvh.find_nearest(p)
+            s = (p - loc).dot(n)
+            if s > 0:
+                bad += 1
+                worst = max(worst, s)
+        rep[part] = {"poza_klatka": bad, "najdalej": round(worst, 3), "punkty": len(ob.data.vertices)}
+    return rep
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# body B's colours as a small atlas (skin transparent: the part's Color shows)
+
+BODY_CELLS = [
+    ("B_Skin", None),
+    ("B_Shirt", cialo_b.SHIRT),
+    ("B_Trousers", cialo_b.TROUSERS),
+    ("B_Shoe", cialo_b.SHOE),
+    ("B_Sole", cialo_b.SOLE),
+]
+BODY_ATLAS = 64  # 4 x 4 cells of 16 px
+
+
+def body_atlas(body, out):
+    px = np.zeros((BODY_ATLAS, BODY_ATLAS, 4), dtype=np.uint8)
+    cell = BODY_ATLAS // 4
+    for i, (_name, hexc) in enumerate(BODY_CELLS):
+        if hexc is None:
+            continue
+        r, g, b = (int(hexc.lstrip("#")[k : k + 2], 16) for k in (0, 2, 4))
+        y0, x0 = (i // 4) * cell, (i % 4) * cell
+        px[y0 : y0 + cell, x0 : x0 + cell] = (r, g, b, 255)
+    path = os.path.join(out, "body_b_atlas.png")
+    Image.fromarray(px, "RGBA").save(path)
+    img = bpy.data.images.load(path)
+    mat = bpy.data.materials.new("body_b")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    mat.node_tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    bsdf.inputs["Roughness"].default_value = 0.8
+    for part, ob in body.geo.items():
+        me = ob.data
+        uvl = me.uv_layers.get("map1") or me.uv_layers.new(name="map1")
+        me.uv_layers.active = uvl
+        names = [m.name if m else "" for m in me.materials]
+        for poly in me.polygons:
+            mname = names[poly.material_index] if poly.material_index < len(names) else "B_Skin"
+            k = next((i for i, (n, _) in enumerate(BODY_CELLS) if mname.startswith(n)), 0)
+            cu = ((k % 4) + 0.5) / 4
+            cv = 1.0 - ((k // 4) + 0.5) / 4
+            for j, li in enumerate(poly.loop_indices):
+                a = 2 * math.pi * j / max(3, len(poly.loop_indices))
+                uvl.data[li].uv = (cu + 0.06 * math.cos(a) / 4, cv + 0.06 * math.sin(a) / 4)
+        me.materials.clear()
+        me.materials.append(mat)
+        for poly in me.polygons:
+            poly.material_index = 0
+    return path
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# export helpers
+
+
+def select_only(objs, active):
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = active
+
+
+def fbx(path, objs, active):
+    select_only(objs, active)
+    bpy.ops.export_scene.fbx(
+        filepath=path,
+        use_selection=True,
+        object_types={"ARMATURE", "MESH", "EMPTY"},
+        global_scale=1.0,
+        apply_unit_scale=True,
+        apply_scale_options="FBX_SCALE_UNITS",
+        axis_forward="-Z",
+        axis_up="Y",
+        add_leaf_bones=False,
+        use_armature_deform_only=False,
+        bake_anim=False,
+        path_mode="COPY",
+        embed_textures=True,
+        mesh_smooth_type="FACE",
+    )
+    return path
+
+
+def att_mesh(name, at):
+    """A small cube marker (the template's markers are spheres; the importer only reads where it stands)."""
+    me = bpy.data.meshes.new(name)
+    s = 0.05
+    vs = [(x * s, y * s, z * s) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]
+    fs = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
+    me.from_pydata(vs, [], fs)
+    me.update()
+    ob = lclib.link(bpy.data.objects.new(name, me))
+    ob.location = at
+    return ob
+
+
+def parent_to_bone(ob, arm, bone):
+    mw = ob.matrix_world.copy()
+    ob.parent = arm
+    ob.parent_type = "BONE"
+    ob.parent_bone = bone
+    bpy.context.view_layer.update()
+    ob.matrix_world = mw
+
+
+def attachments(body):
+    """Every attachment point of body B (world, Blender): cialo_b's and the template head's."""
+    pts = {k: Vector(v) for k, v in cialo_b.ATT.items()}
+    for k, v in HEAD_ATT.items():
+        pts[k] = Vector(v)
+    return pts
+
+
+def export_body(body, out):
+    """body_b.fbx: like BlockyCharacter.fbx (armature, `<Part>_Geo`, `<Part>_OuterCage`, `<Name>_Att`)."""
+    arm = body.arm
+    arm.name = "Armature"
+    objs = [arm]
+    for part, ob in body.geo.items():
+        ob.name = part + "_Geo"
+        ob.data.name = part + "_Geo"
+        objs.append(ob)
+    for part, me in body.part_cages.items():
+        me.name = part + "_OuterCage"
+        ob = lclib.link(bpy.data.objects.new(part + "_OuterCage", me))
+        ob.hide_render = True
+        objs.append(ob)
+    for name, at in attachments(body).items():
+        ob = att_mesh(name, at)
+        parent_to_bone(ob, arm, ATT_PART[name])
+        objs.append(ob)
+    path = fbx(os.path.join(out, "body_b.fbx"), objs, arm)
+    return path, objs
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# outfits
+
+
+def split_mr(src, out_dir, stem):
+    """A combined map (G roughness, B metalness) as Roblox's two grey maps."""
+    im = np.asarray(Image.open(src).convert("RGB"))
+    rough = os.path.join(out_dir, f"{stem}_rough.png")
+    metal = os.path.join(out_dir, f"{stem}_metal.png")
+    Image.fromarray(im[..., 1], "L").save(rough)
+    Image.fromarray(im[..., 2], "L").save(metal)
+    return metal, rough
+
+
+def outfit_maps(oid, cfg, src, out):
+    """Copies the outfit's maps into the package under Roblox's names: <id>_color / _normal / _metal / _rough."""
+    maps = {}
+    for kind, name in cfg["maps"].items():
+        path = os.path.join(src, oid, name)
+        if kind == "mr":
+            maps["metal"], maps["rough"] = split_mr(path, out, oid)
+            continue
+        dest = os.path.join(out, f"{oid}_{kind}.png")
+        shutil.copyfile(path, dest)
+        maps[kind] = dest
+    return maps
+
+
+def outfit_material(oid, maps):
+    mat = bpy.data.materials.new(f"mat_{oid}")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+
+    def image(path, colour):
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(path)
+        if not colour:
+            tex.image.colorspace_settings.name = "Non-Color"
+        return tex
+
+    nt.links.new(image(maps["color"], True).outputs["Color"], bsdf.inputs["Base Color"])
+    if "normal" in maps:
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(image(maps["normal"], False).outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    if "metal" in maps:
+        nt.links.new(image(maps["metal"], False).outputs["Color"], bsdf.inputs["Metallic"])
+    if "rough" in maps:
+        nt.links.new(image(maps["rough"], False).outputs["Color"], bsdf.inputs["Roughness"])
+    return mat
+
+
+def import_layers(path):
+    """The outfit's layer meshes from its GLB, in world space, without their own armature."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    layers = {}
+    for o in new:
+        if o.type == "MESH" and o.vertex_groups and not o.name.startswith("Body_"):
+            me = o.data.copy()
+            me.transform(o.matrix_world)
+            layers[o.name] = (me, [g.name for g in o.vertex_groups])
+    lclib.remove(new)
+    return layers
+
+
+def dominant(me, gnames):
+    """Per vertex: the R15 part with the largest weight (unknown bones folded into theirs)."""
+    out = []
+    for v in me.vertices:
+        acc = {}
+        for g in v.groups:
+            name = gnames[g.group]
+            name = BONE_OF_GROUP.get(name, name)
+            if name in PARTS:
+                acc[name] = acc.get(name, 0.0) + g.weight
+        out.append(max(acc, key=acc.get) if acc else "UpperTorso")
+    return out
+
+
+def skinned_layer(name, me, gnames, arm, mat):
+    """A layer object on body B's armature: vertex groups only of R15 parts (Cape -> UpperTorso, root -> LowerTorso),
+    at most 4 a vertex, normalised; regions for lclib.fit_outer."""
+    weights = []
+    for v in me.vertices:
+        acc = {}
+        for g in v.groups:
+            bone = BONE_OF_GROUP.get(gnames[g.group], gnames[g.group])
+            if bone in PARTS:
+                acc[bone] = acc.get(bone, 0.0) + g.weight
+        top = sorted(acc.items(), key=lambda kv: -kv[1])[:4] or [("UpperTorso", 1.0)]
+        tot = sum(w for _, w in top) or 1.0
+        weights.append([(b, w / tot) for b, w in top])
+    me.name = name
+    me.materials.clear()
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.material_index = 0
+    ob = lclib.link(bpy.data.objects.new(name, me))
+    ob.vertex_groups.clear()  # (the GLB's weights read above; this drops them from the mesh)
+    groups = {}
+    for vi, ws in enumerate(weights):
+        for bone, w in ws:
+            if bone not in groups:
+                groups[bone] = ob.vertex_groups.new(name=bone)
+            groups[bone].add([vi], w, "REPLACE")
+    mod = ob.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm
+    ob.parent = arm
+    regions = []
+    for ws in weights:
+        regions.append({"trunk": "t", "armL": "l", "armR": "r", "head": "h"}[lclib.PART_REGION[ws[0][0]]])
+    ob["regions"] = "".join(regions)
+    return ob
+
+
+def tris_of(me):
+    return sum(len(p.vertices) - 2 for p in me.polygons)
+
+
+def cut_by_part(name, me, parts_of_vertex, mat):
+    """The layer cut into static pieces by body part (a face goes to the part most of its points belong to)."""
+    out = {}
+    for poly in me.polygons:
+        votes = {}
+        for vi in poly.vertices:
+            votes[parts_of_vertex[vi]] = votes.get(parts_of_vertex[vi], 0) + 1
+        part = max(votes, key=votes.get)
+        out.setdefault(part, []).append(poly)
+    uvl = me.uv_layers.active.data if me.uv_layers.active else None
+    pieces = {}
+    for part, polys in out.items():
+        verts, faces, uvs, remap = [], [], [], {}
+        for poly in polys:
+            f = []
+            for li, vi in zip(poly.loop_indices, poly.vertices):
+                if vi not in remap:
+                    remap[vi] = len(verts)
+                    verts.append(tuple(me.vertices[vi].co))
+                f.append(remap[vi])
+                uvs.append(tuple(uvl[li].uv) if uvl else (0.0, 0.0))
+            faces.append(f)
+        pname = f"{name}__{part}"
+        pm = bpy.data.meshes.new(pname)
+        pm.from_pydata(verts, [], faces)
+        pm.update()
+        uv = pm.uv_layers.new(name="map1")
+        for li, val in enumerate(uvs):
+            uv.data[li].uv = val
+        for p in pm.polygons:
+            p.use_smooth = True
+        pm.materials.append(mat)
+        pieces[pname] = (lclib.link(bpy.data.objects.new(pname, pm)), part)
+    return pieces
+
+
+def markers(prefix):
+    """The kit frame's markers (Util/MarkerFrame): a 1-stud cube at the origin, 2 studs up and 2 forward."""
+    obs = []
+    for suffix, at in (("__ref", (0, 0, 0)), ("__up", (0, 0, 2)), ("__fwd", (0, -2, 0))):
+        me = bpy.data.meshes.new(prefix + suffix)
+        s = 0.5
+        vs = [(x * s, y * s, z * s) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]
+        fs = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
+        me.from_pydata(vs, [], fs)
+        me.update()
+        ob = lclib.link(bpy.data.objects.new(prefix + suffix, me))
+        ob.location = at
+        obs.append(ob)
+    return obs
+
+
+def mesh_centre(ob):
+    vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    lo, hi = box(vs)
+    return (lo + hi) / 2
+
+
+def export_outfit(body, oid, cfg, src, out, report):
+    maps = outfit_maps(oid, cfg, src, out)
+    mat = outfit_material(oid, maps)
+    layers = import_layers(os.path.join(src, oid, cfg["glb"]))
+    missing = [n for n in cfg["layers"] + cfg["rigid"] if n not in layers]
+    if missing:
+        raise SystemExit(f"{oid}: layers missing in the GLB: {missing} (has {sorted(layers)})")
+    extra = sorted(set(layers) - set(cfg["layers"]) - set(cfg["rigid"]))
+    if extra:
+        raise SystemExit(f"{oid}: GLB layers not listed in OUTFITS: {extra}")
+    inner = [v.co.copy() for v in body.cage.data.vertices]
+    names, kit_objs, pieces, rep = [], [], {}, {"warstwy": {}}
+    for lname in cfg["layers"]:
+        me, gnames = layers[lname]
+        asset = f"lb_{oid}_{ascii_name(lname)}"
+        t = tris_of(me)
+        if t > LAYER_LIMIT:
+            raise SystemExit(f"{asset}: {t} triangles > {LAYER_LIMIT}")
+        parts_of = dominant(me, gnames)
+        cut = cut_by_part(asset, me.copy(), parts_of, mat)
+        for pname, (pob, part) in cut.items():
+            kit_objs.append(pob)
+            pieces[pname] = part
+        ob = skinned_layer(asset, me, gnames, body.arm, mat)
+        outer, _n = lclib.fit_outer(body, inner, [ob], gap=LAYER_GAP, reach=1.6, extra=0.9, midplane=True)
+        bad, worst = lclib.check_inside(body, outer, [ob])
+        att_src = cialo_b.ATT["BodyFront_Att"]
+        att = att_mesh("BodyFront_Att", att_src)
+        parent_to_bone(att, body.arm, "UpperTorso")
+        cage = lclib.link(bpy.data.objects.new("Cage", None))
+        ic = lclib.cage_object(body, asset + "_InnerCage", inner)
+        oc = lclib.cage_object(body, asset + "_OuterCage", outer)
+        ic.parent = cage
+        oc.parent = cage
+        fbx(os.path.join(out, asset + ".fbx"), [body.arm, ob, att, cage, ic, oc], body.arm)
+        lclib.remove([att, ic, oc, cage, ob])
+        rep["warstwy"][asset] = {"trojkaty": t, "poza_klatka": bad, "najdalej": round(worst, 3)}
+        names.append(asset)
+        inner = outer
+    rigid = {}
+    for lname in cfg["rigid"]:
+        me, gnames = layers[lname]
+        asset = f"lb_{oid}_{ascii_name(lname)}"
+        parts_of = dominant(me, gnames)
+        cut = cut_by_part(asset, me, parts_of, mat)
+        for pname, (pob, part) in cut.items():
+            kit_objs.append(pob)
+            pieces[pname] = part
+            rigid[pname] = part
+        rep["warstwy"][asset] = {"trojkaty": tris_of(me), "sztywna": True}
+    kit = f"kb_{oid}"
+    kit_objs.extend(markers(kit))
+    glow = None
+    g = cfg.get("glow")
+    if g:
+        at = g["at"]
+        if isinstance(at, str):
+            # the glow at the middle of the rigid piece of that layer (the halo's boss)
+            prefix = f"lb_{oid}_{ascii_name(at)}__"
+            cands = [o for o in kit_objs if o.name.startswith(prefix)]
+            at = mesh_centre(cands[0]) if cands else Vector((0, 0.8, 2.4))
+        glow = {"part": g["part"], "at": Vector(at), "color": g["color"], "light": g["light"], "size": g["size"],
+                "range": g["range"], "brightness": g["brightness"]}
+    for o in kit_objs:
+        o.data.name = o.name
+    fbx(os.path.join(out, kit + ".fbx"), kit_objs, kit_objs[0])
+    total = sum(v["trojkaty"] for v in rep["warstwy"].values())
+    rep["razem"] = total
+    report[oid] = rep
+    lclib.remove(kit_objs)
+    return {"layers": names, "kit": kit, "pieces": pieces, "rigid": rigid, "glow": glow, "maps": maps,
+            "hood": cfg.get("hood", False)}
+
+
+def ascii_name(name):
+    base = name.split("_", 1)[1] if name[:1] == "L" and name[1:2].isdigit() and "_" in name else name
+    table = str.maketrans("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ", "acelnoszzACELNOSZZ")
+    return base.translate(table).lower()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# generated game data
+
+
+def part_rest(body):
+    """Each part's centre and size at rest (its mesh's box, as Roblox centres a MeshPart), Roblox axes."""
+    rest = {}
+    for part, ob in body.geo.items():
+        lo, hi = box([ob.matrix_world @ v.co for v in ob.data.vertices])
+        c = (lo + hi) / 2
+        size = hi - lo
+        rest[part] = {"at": rbx(c), "size": (size.x, size.z, size.y), "centre": c}
+    return rest
+
+
+def rig_attachments(body, rest):
+    """Per part: Roblox's rig attachments (`<Joint>RigAttachment` on both parts of a joint) and the accessory ones
+    (`<Name>Attachment`), part-local positions in Roblox axes."""
+    out = {p: {} for p in PARTS}
+    for joint, (parent, child, j) in RIG.items():
+        at = body.joints[j]
+        for part in (parent, child):
+            if part == "HumanoidRootPart":
+                continue
+            out[part][joint + "RigAttachment"] = rbx(at - rest[part]["centre"])
+    for name, at in attachments(body).items():
+        if name == "Root_Att":
+            continue  # Roblox's RootAttachment is the HumanoidRootPart's
+        part = ATT_PART[name]
+        out[part][name[: -len("_Att")] + "Attachment"] = rbx(at - rest[part]["centre"])
+    return out
+
+
+def lua_num(c):
+    c = round(float(c), 4)
+    return f"{c:.4f}".rstrip("0").rstrip(".") if abs(c) >= 1e-4 else "0"
+
+
+def lua_vec(v):
+    return "{ " + ", ".join(lua_num(c) for c in v) + " }"
+
+
+def write_luau(path, body, rest, rigs, outfits):
+    feet = min(body.part_boxes[p][0].z for p in ("LeftFoot", "RightFoot"))
+    hip = body.joints["LeftHip"].z
+    lines = [
+        "--!strict",
+        "-- GENERATED by tools/postac/roblox_b.py (postac integration R02, 2026-12-16): body B v3 (tools/postac/cialo_b.py) and",
+        "-- its outfits as Roblox imports them (Downloads\\do_wgrania\\postac-R02). Roblox axes: X = the figure's right, Y",
+        "-- up, -Z its front. `parts`: each body part's rest centre (from the root joint) and size, the size its MeshPart",
+        "-- has before the body sliders; `attachments`: the part-local rig and accessory attachments (an import that made",
+        "-- none gets these, Util/BodyB). `outfits`: the layered layers bottom to top (Assets.Layered.<asset>), the kit of",
+        "-- static stand-ins (Assets.BodyB.<kit>: every layer cut by body part for a figure no layered clothing fits on,",
+        "-- `<layer>__<part>`) and its rigid pieces worn in the game too, and the glow of a lit gem (a Neon ball and a",
+        "-- PointLight, part-local). Looks only.",
+        "",
+        "export type Vec = { number }",
+        "export type Part = { at: Vec, size: Vec }",
+        "export type Glow = {",
+        "\tpart: string,",
+        "\tat: Vec,",
+        "\tcolor: string,",
+        "\tlight: string,",
+        "\tsize: number,",
+        "\trange: number,",
+        "\tbrightness: number,",
+        "}",
+        "export type Outfit = {",
+        "\tlayers: { string },",
+        "\tkit: string,",
+        "\tpieces: { [string]: string }, -- stand-in or rigid piece -> the body part it goes on",
+        "\trigid: { [string]: boolean }, -- pieces worn in the game too (not covered by a layer)",
+        "\tglow: Glow?,",
+        "\thood: boolean?, -- a hood among the layers: the hair is not drawn",
+        "}",
+        "",
+        "local OutfitsB = {}",
+        "",
+        "-- the hip joint over the soles at scale 1 (the block body: 2.04)",
+        f"OutfitsB.LEGS = {hip - feet:.4f}",
+        "",
+        "OutfitsB.parts = table.freeze({",
+    ]
+    for p in PARTS:
+        lines.append(f"\t{p} = {{ at = {lua_vec(rest[p]['at'])}, size = {lua_vec(rest[p]['size'])} }},")
+    lines += ["} :: { [string]: Part })", "", "OutfitsB.attachments = table.freeze({"]
+    for p in PARTS:
+        lines.append(f"\t{p} = table.freeze({{")
+        for name in sorted(rigs[p]):
+            lines.append(f"\t\t{name} = {lua_vec(rigs[p][name])},")
+        lines.append("\t} :: { [string]: Vec }),")
+    lines += ["} :: { [string]: { [string]: Vec } })", "", "OutfitsB.outfits = table.freeze({"]
+    for oid, o in outfits.items():
+        lines.append(f"\t{oid} = {{")
+        lines.append("\t\tlayers = { " + ", ".join(f'"{n}"' for n in o["layers"]) + " },")
+        lines.append(f'\t\tkit = "{o["kit"]}",')
+        lines.append("\t\tpieces = {")
+        for pname in sorted(o["pieces"]):
+            lines.append(f'\t\t\t{pname} = "{o["pieces"][pname]}",')
+        lines.append("\t\t},")
+        lines.append("\t\trigid = {" + ",".join(f" {n} = true" for n in sorted(o["rigid"])) + (" }," if o["rigid"] else "},"))
+        g = o["glow"]
+        if g:
+            local = rbx(g["at"] - rest[g["part"]]["centre"])
+            lines.append(
+                f'\t\tglow = {{ part = "{g["part"]}", at = {lua_vec(local)}, color = "{g["color"]}", '
+                f'light = "{g["light"]}", size = {lua_num(g["size"])}, range = {lua_num(g["range"])}, '
+                f'brightness = {lua_num(g["brightness"])} }},'
+            )
+        if o.get("hood"):
+            lines.append("\t\thood = true,")
+        lines.append("\t},")
+    lines += ["} :: { [string]: Outfit })", "", "return table.freeze(OutfitsB)", ""]
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+
+def main():
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--templates", required=True)
+    ap.add_argument("--src", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--data", default="")
+    ap.add_argument("--only", default=",".join(OUTFITS))
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    templates = args.templates.rstrip("/") + "/"
+    lclib.clear()
+    r = bpy.context.scene.render
+    r.threads_mode = "FIXED"
+    r.threads = 1
+    body = cialo_b.build(templates)
+    body.arm.name = "Armature"
+    body_cage(body, templates)
+    cover = cage_coverage(body)
+    rest = part_rest(body)
+    rigs = rig_attachments(body, rest)
+    body_atlas(body, args.out)
+    report = {"klatka_ciala": {"uv_najgorzej": round(body.cage_uv_worst, 5),
+                               "szew_rozrzut": round(body.cage_seam_spread, 4), "czesci": cover}}
+    print("body cage", json.dumps(report["klatka_ciala"], ensure_ascii=False))
+    outfits = {}
+    for oid in args.only.split(","):
+        outfits[oid] = export_outfit(body, oid, OUTFITS[oid], args.src, args.out, report)
+        print(oid, json.dumps(report[oid], ensure_ascii=False))
+    export_body(body, args.out)
+    with open(os.path.join(args.out, "raport.json"), "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=1)
+    if args.data:
+        write_luau(args.data, body, rest, rigs, outfits)
+        print("data", args.data)
+
+
+if __name__ == "__main__":
+    main()

@@ -7888,3 +7888,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   odcinek schodkowy, wieża, rampa, słupek i latarnia ścienna czekają na gniazda w generatorze.
 
 - 2026-12-16 (miasto, Studio): modele z Import 3D zachowują kierunek GLB, więc `Util/TownModels.placeGeo` nie obraca ich o 180° (kuźnia i koszary stały tyłem do ulicy).
+- postac R02, integracja ciała B i 4 strojów (2026-12-16): ciało B (smukłe R15 v3) nosi postać tylko w strojach
+  zrobionych na nim (`OutfitSpec.bodyB`, `Data/BodyLooks.BODY_B = "outfits"`); starsze stroje zostają na klocku, do
+  którego dopasowano ich zestawy. Głowa zostaje (klocek z twarzami), własny awatar Roblox nigdy nie dostaje ciała B.
+- Klatka ciała B = klatki części szablonu Roblox (topologia i UV z `BlockyCharacter.fbx`) przeniesione na powierzchnię
+  ciała B (+0,03); warstwy stroju: pierwsza klatka wewnętrzna = klatka ciała B, kolejne = zewnętrzna poprzedniej.
+  Kości spoza R15 (peleryny `Cape`) idą do UpperTorso: peleryny Strażników nie pochylają się w ruchu (layered nie ma
+  własnych kości); pochylanie 18°/45° zostaje otwarte (ewentualnie peleryna jako część sztywna z ClothSway).
+- Stroje B w grze: warstwy z własnymi teksturami (bez barw ról i barwnika), aureola Kapłana jako część sztywna, świecenie
+  aureoli i kryształu Astrologa = kula Neon + PointLight z danych; w podglądzie garderoby i na posągach warstwy pocięte
+  po częściach ciała (`kb_<strój>`). Do czasu wgrania paczki strój wygląda jak podstawowy zestaw klasy.

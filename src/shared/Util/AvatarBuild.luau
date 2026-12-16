@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
+local BodyB = require("./BodyB")
 local BodyLooks = require("../Data/BodyLooks")
 local CharacterLook = require("../Logic/CharacterLook")
 local ClassKit = require("../Logic/ClassKit")
@@ -24,6 +25,7 @@ local FaceParts = require("../Data/FaceParts")
 local HairTint = require("../Logic/HairTint")
 local LookBuild = require("./LookBuild")
 local MarkerFrame = require("./MarkerFrame")
+local OutfitsB = require("../Data/OutfitsB")
 
 local AvatarBuild = {}
 
@@ -1933,6 +1935,112 @@ local function placeLayered(ctx: Ctx, worn: { string }, colors: { [string]: stri
 	end
 end
 
+-- Owner 2026-12-16 (postac R02): a piece of a B outfit's kit by its exact name (Import 3D may wrap a piece in a Model
+-- named after it, "<name>_Node").
+local function kitPiece(kit: Instance, name: string): BasePart?
+	for _, item in kit:GetDescendants() do
+		if item:IsA("BasePart") then
+			if MarkerFrame.baseName(item.Name) == name then
+				return item
+			end
+			local parent = item.Parent
+			if parent and parent ~= kit and parent:IsA("Model") then
+				local node = string.gsub(MarkerFrame.baseName(parent.Name), "_Node$", "")
+				if node == name then
+					return item
+				end
+			end
+		end
+	end
+	return nil
+end
+
+-- Owner 2026-12-16: an outfit made on body B (Data/OutfitsB, tools/postac/roblox_b.py), the body already on. In the
+-- game its layered layers (their own textures, one WrapLayer order after another from LayeredLooks.ORDER) and the
+-- kit's rigid pieces; on a preview or a rigid figure (no layered clothing fits there) every piece of the kit, the
+-- layers cut by body part. Each piece is welded where it stood on body B at rest, grown with its part (the sliders).
+-- The lit gem: a Neon ball with a PointLight.
+local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
+	local def = OutfitsB.outfits[id]
+	local kit = BodyB.kit(id)
+	if not def or not kit then
+		return
+	end
+	if not standIns then
+		for k, asset in def.layers do
+			local template = BodyB.layer(asset)
+			if template then
+				local clone = template:Clone()
+				LookBuild.stripScripts(clone)
+				local handle = clone:FindFirstChild("Handle")
+				local wrap = handle and handle:FindFirstChildOfClass("WrapLayer")
+				if wrap then
+					wrap.Order = LayeredLooks.ORDER + k - 1
+					pcall(function()
+						(wrap :: any).AutoSkin = Enum.WrapLayerAutoSkin.Disabled
+					end)
+				end
+				wear(ctx, clone)
+			end
+		end
+	end
+	local frame, scale = MarkerFrame.read(kit, ClassKits.MARKERS)
+	if not frame then
+		warnOnce(`kitb:{id}`, `Assets.BodyB.{def.kit} has no __ref / __up / __fwd markers: no rigid pieces`)
+	end
+	for name, partName in def.pieces do
+		local to = ctx.part(partName)
+		local rest = OutfitsB.parts[partName]
+		local source = if frame and to and rest and (standIns or def.rigid[name]) then kitPiece(kit, name) else nil
+		if not source or not frame or not to or not rest then
+			continue
+		end
+		local item = source:Clone()
+		LookBuild.stripScripts(item)
+		for _, child in item:GetChildren() do
+			if child:IsA("JointInstance") or child:IsA("Constraint") then
+				child:Destroy()
+			end
+		end
+		local local0 = frame:ToObjectSpace(source.CFrame)
+		local offset = CFrame.new(vec(rest.at)):Inverse() * (CFrame.new(local0.Position * scale) * local0.Rotation)
+		local grow = to.Size / vec(rest.size)
+		item.Size = item.Size * scale * grow
+		item.Anchored = false
+		item.CanCollide = false
+		item.CanQuery = false
+		item.CanTouch = false
+		item.Massless = true
+		item.Parent = ctx.folder
+		weld(item, to, CFrame.new(offset.Position * grow) * offset.Rotation)
+	end
+	local glow = def.glow
+	local to = glow and ctx.part(glow.part)
+	local rest = glow and OutfitsB.parts[glow.part]
+	if glow and to and rest then
+		local grow = to.Size / vec(rest.size)
+		local ball = piece(
+			ctx,
+			to,
+			Vector3.one * glow.size,
+			CFrame.new(vec(glow.at) * grow),
+			Color3.fromHex(glow.color),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		if ball then
+			ball.Name = "OutfitGlow"
+			ball.Transparency = 0.35
+			local light = Instance.new("PointLight")
+			light.Color = Color3.fromHex(glow.light)
+			light.Range = glow.range
+			light.Brightness = glow.brightness
+			light.Shadows = false
+			light.Parent = ball
+		end
+	end
+end
+
 -- The Roblox hairstyle of the look (Data/BodyLooks.hairs, loaded by the server), tinted with the hair colour; false
 -- when there is none (the procedural hairstyle is drawn instead). A hairstyle modelled only in the face kit wears its
 -- stand-in (Data/BodyLooks.hairStandIn) when the kit could not place it.
@@ -2020,9 +2128,21 @@ end
 -- `rigid` (owner 2026-12-13, "another outfit on the statues' chest", the same in the wardrobe): the layered looks'
 -- rigid stand-ins instead of the layers, for a figure no layered clothing fits on: a ViewportFrame never fits one
 -- (the raw layers stood off the body in their rest pose) and neither does a statue without its Humanoid.
-function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec, preview: boolean?, rigid: boolean?)
+function AvatarBuild.applyProcedural(
+	model: Model,
+	spec: CharacterLook.LookSpec,
+	preview: boolean?,
+	rigid: boolean?
+): boolean
 	AvatarBuild.clearProcedural(model)
 	local blocky = BodyLooks.current().blocky -- Studio test 2026-11-01: a block head keeps its decal face
+	-- owner 2026-12-16 (postac R02): an outfit made on body B wears body B once the body and the outfit are in the
+	-- place; any other look the block body (Util/BodyB). True when the body changed (a live character's HipHeight too)
+	local outfitB = if spec.mode == "class" and BodyB.ready(spec.bodyB) then spec.bodyB else nil
+	local bodyChanged = if outfitB then BodyB.wear(model) else BodyB.remove(model)
+	if outfitB and not BodyB.worn(model) then
+		outfitB = nil -- Roblox refused the parts: the kit as before
+	end
 	if preview == true and spec.mode == "class" then
 		if spec.face and not blocky then
 			swapHead(model, spec.face.id)
@@ -2043,7 +2163,10 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 	end
 	-- (a) body colours
 	for name, p in parts do
-		local hex = spec.body[name] or spec.body[R6_PART[name] or ""]
+		-- body B wears its base clothes in its texture; the rest of it is skin (the part's colour shows through)
+		local hex = if outfitB and p:GetAttribute(BodyB.ATTRIBUTE) == true
+			then spec.skin
+			else spec.body[name] or spec.body[R6_PART[name] or ""]
 		if hex then
 			p:SetAttribute(COLOR_ATTRIBUTE, p.Color)
 			p.Color = Color3.fromHex(hex)
@@ -2090,11 +2213,19 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 	local layered = LayeredLook.worn(spec.kit, preview == true or rigid == true, function(asset: string): boolean
 		return layeredTemplate(asset) ~= nil
 	end)
-	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors, layered)
+	local kitWorn = outfitB == nil
+		and spec.kit ~= nil
+		and spec.kitColors ~= nil
+		and placeKit(ctx, spec.kit, spec.kitColors, layered)
 	if kitWorn and spec.kitColors and #layered > 0 then
 		placeLayered(ctx, layered, spec.kitColors)
 	end
-	local hatted = kitWorn and ClassKit.coversHair(spec.kit)
+	if outfitB then
+		placeOutfitB(ctx, outfitB, preview == true or rigid == true)
+		kitWorn = true -- (the garments, shoes and catalog pieces it replaces stay off, as under a kit)
+	end
+	local hooded = outfitB ~= nil and OutfitsB.outfits[outfitB].hood == true
+	local hatted = (kitWorn and outfitB == nil and ClassKit.coversHair(spec.kit)) or hooded
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
 		local clothes = ReplicatedStorage:FindFirstChild(AvatarBuild.CLOTHES)
@@ -2181,6 +2312,7 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 			drawFace(ctx, face)
 		end
 	end
+	return bodyChanged
 end
 
 -- W09 (the mannequin), W31 (the NPCs): every part of a figure built outside the Workspace where its joint (Motor6D /
