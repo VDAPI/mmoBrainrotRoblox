@@ -11,7 +11,8 @@ local TrackerFold = require("../src/shared/Logic/TrackerFold")
 T.describe("TrackerFold", function()
 	T.it("without a setting only the quests (and the tracker itself) stand open (UI plan phase 1)", function()
 		-- UI plan phase 3: the Elite II timers ("e2") stand open too (the group shows only while a timer runs)
-		local open = { all = true, quests = true, e2 = true, feast = true, tourney = true }
+		-- owner 2026-12-16: the daily contracts' rows under their HUD line ("dailies") stand open too
+		local open = { all = true, quests = true, e2 = true, feast = true, tourney = true, dailies = true }
 		for _, id in TrackerFold.GROUPS do
 			T.expect(TrackerFold.isFolded(nil, id)).toBe(not open[id])
 			T.expect(TrackerFold.isFolded({}, id)).toBe(not open[id])

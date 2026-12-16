@@ -540,23 +540,41 @@ type Corner = {
 	actions: Rect,
 }
 
+-- Owner 2026-12-16 after testing R02 ("the interface seems very small; the portrait with my HP, energy and nick seems
+-- very small"): PC draws the portrait, its effects row, the Auto button and the target frame up to FRAME_BOOST times
+-- their FRAME_PC size (Hud/Portrait, Hud/EffectsRow, Hud/TargetFrame through a UIScale, so text and bars grow too):
+-- as large as the room between the corner and the target band's widest part (the arena panel) allows, never under 1.
+-- 1.18 on every 16:9 PC screen (they lay out 1920 wide), ~1.0 on the narrowest (1024 x 600 at the 0.6 floor).
+HudZones.FRAME_BOOST = 1.18
+
+-- The scale of PC's top left corner on a layer `w` wide (1 on a touch screen: a tablet and a phone keep theirs).
+function HudZones.frameScale(w: number, touch: boolean?): number
+	if touch then
+		return 1
+	end
+	local c = HudZones.FRAME_PC
+	local room = w / 2 - HudZones.ARENA_PANEL.w / 2 - GAP - MARGIN - GAP
+	return math.clamp(room / (c.portrait.w + c.target.w), 1, HudZones.FRAME_BOOST)
+end
+
 local function topLeft(w: number, h: number): Corner
 	local c = HudZones.FRAME_PC
-	local portrait = box(MARGIN, MARGIN, c.portrait.w, c.portrait.h)
-	local effects = box(portrait.left, portrait.bottom + GAP, c.portrait.w, c.effects)
-	local target = box(portrait.right + GAP, portrait.top, c.target.w, c.target.h)
-	local targetEffects = box(target.left, target.bottom + GAP, c.targetEffectsW, c.effects)
+	local k = HudZones.frameScale(w, false)
+	local portrait = box(MARGIN, MARGIN, c.portrait.w * k, c.portrait.h * k)
+	local effects = box(portrait.left, portrait.bottom + GAP, c.portrait.w * k, c.effects * k)
+	local target = box(portrait.right + GAP, portrait.top, c.target.w * k, c.target.h * k)
+	local targetEffects = box(target.left, target.bottom + GAP, c.targetEffectsW * k, c.effects * k)
 	local cast = HudZones.CAST_BAR.pc
 	local bar = actionBar(w, h, false)
 	return {
 		portrait = portrait,
-		auto = box(portrait.left + c.autoAt.x, portrait.top + c.autoAt.y, c.auto, c.auto),
+		auto = box(portrait.left + c.autoAt.x * k, portrait.top + c.autoAt.y * k, c.auto * k, c.auto * k),
 		effects = effects,
 		popover = box(portrait.left, effects.bottom + GAP, HudZones.AUTO_POPOVER.w, HudZones.AUTO_POPOVER.h),
 		cast = centred(w / 2, bar.top - GAP - cast.h, cast.w, cast.h),
 		target = target,
 		targetEffects = targetEffects,
-		actions = box(target.right - c.actions.w, targetEffects.top, c.actions.w, c.actions.h),
+		actions = box(target.right - c.actions.w * k, targetEffects.top, c.actions.w * k, c.actions.h * k),
 	}
 end
 
@@ -632,7 +650,10 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		GAP,
 		#HudBar.VIEWS - #HudBar.DEFAULT
 	)
-	local menuW = HudBar.width(#shownBar + (if more then 1 else 0), HudStack.ICON, GAP)
+	-- owner 2026-12-16 (four default views, 48-px icons on the belt, Hud/MenuBelt): the ☰ and the gear are two fixed
+	-- cells of their own, so the place counts both (4 x 48 + the separator, ☰ and gear: 333 px in 352)
+	local fixed = if touch then (if more then 1 else 0) else 2
+	local menuW = HudBar.width(#shownBar + fixed, HudStack.ICON, GAP)
 	local menu2W = HudBar.width(#secondRow, HudStack.ICON, GAP)
 	local minimap = minimapRect(w)
 	local guide = if state.guide

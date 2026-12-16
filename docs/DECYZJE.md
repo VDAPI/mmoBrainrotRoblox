@@ -7932,3 +7932,21 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   za końcami), więc kit rozciąga ciało modelu (`span` w Data/Kit, `KitSeat.stretch`), nie pudło, a odcinek sięga
   `OVERLAP` 0,6 za każdy koniec; mur kończy się 5 (nie 6) od środka baszty, na zboczu odcinek dzieli się na pół,
   gdy grunt pod nim różni się o > 2,5 (min. 10); test `townwall.spec` pilnuje braku luk na każdej linii muru.
+- 2026-12-16 właściciel po teście (HUD za mały): PC rysuje portret, jego efekty, Auto i ramkę celu do
+  `HudZones.FRAME_BOOST` = 1,18 rozmiaru `FRAME_PC` (UIScale, więc tekst i paski też), tyle ile mieści się do pasa celu
+  (`HudZones.frameScale`: 1,18 na każdym PC 16:9, ~1,0 na 1024×600). Globalna skala UI (`UiScale`) zostaje: przy 1,12
+  okna rosły i karta łupu wchodziła na okno plecaka (test hudzones), a pas celu nachodził na ramkę celu przy 1655 px.
+  Zajętość w walce dalej ≤ 30% (limit bez zmian).
+- 2026-12-16 właściciel po teście (belka): domyślnie 4 widoki (plecak, umiejętności, dziennik, mapa), ikony 48 (było 44),
+  na belce najwyżej `HudBar.BELT_MAX` = 6 przypiętych (więcej odmowa + toast); lista ☰ pokazuje wszystkie widoki, każdy
+  z przełącznikiem „Pokaż na belce” i licznikiem n/6. Strefa `menuBar` liczy ☰ i zębatkę jako 2 stałe komórki.
+- 2026-12-16 właściciel po teście (przesuwanie): uchwyt „≡” paneli (`UI/HudDrag.frame`) to języczek na środku górnej
+  krawędzi panelu, „↘” w jego rogu, oba tylko po najechaniu (PC) i w czasie przeciągania; dotyk przesuwa w „Układ HUD”.
+  Przeciąganie liczy od warstwy HUD (`HudSlots.layer`), nie od rodzica panelu. Edytor dostał ten sam języczek na ramce.
+- 2026-12-16 właściciel po teście (Zlecenia dnia): klik w nagłówek zwija wiersze (`TrackerFold` „dailies”, domyślnie
+  otwarte), tablicę otwiera osobny przycisk „Tablica” w nagłówku (`PanelHeader` `Action`) i klik w wiersze.
+- 2026-12-16 właściciel po teście (wierzchowce): przycisk wierzchowca (PC i dotyk) pokazuje nieruchomy podgląd
+  aktywnego wierzchowca ze skórką (`MountLook.preview`, widok z boku); bez niego ikona `hudicons/mount`. Ikon
+  wierzchowców w atlasie nie ma.
+- 2026-12-16 właściciel po teście (czat): licznik nieprzeczytanych w środku zakładki (szerokość mierzona), zakładki
+  przewijają się w poziomie zamiast wchodzić pod pinezkę, nazwa kanału w polu wpisu najwyżej 45% szerokości.

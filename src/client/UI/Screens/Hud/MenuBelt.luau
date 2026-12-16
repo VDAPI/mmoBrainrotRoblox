@@ -92,7 +92,8 @@ export type Props = {
 
 -- HUD R02 (P1, ~85% of the mock-up): the belt's icons (the touch size), their gap, the plate's padding round them and
 -- the separator before the ☰; the belt is HudStack.ICON (52) tall like the zone that holds it.
-local BELT = table.freeze({ icon = Theme.Size.MinTouch, gap = 4, pad = 8, sep = 5 })
+-- Owner 2026-12-16 after testing R02 ("I want them bigger"): 48 (was MinTouch 44) inside the 52-tall belt.
+local BELT = table.freeze({ icon = 48, gap = 4, pad = 8, sep = 5 })
 local FIXED_CELLS = 2 -- the ☰ and the gear
 local ORDER_SEP, ORDER_LIST, ORDER_GEAR = 900, 901, 902
 local RIVET = 4
@@ -105,10 +106,14 @@ local MINIMAP_H = HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * Hud
 -- (`more`); the room is the belt's on PC and a tablet (Logic/HudZones.menuSpace: never into the target band, the boss
 -- bar or the minimap) and the drawer's cells on a phone. Owner 2026-12-09: `onBar2` is the second row's (under the
 -- first, left of the minimap).
+-- Owner 2026-12-16: `listed` is every view the ☰ list shows (the belt's too, each row with its "show on the belt"
+-- switch), `rows` only the ones without a cell on the belt (the ☰'s count and a phone drawer's list button).
 type BarLayout = {
 	onBar: { [string]: number },
 	onBar2: { [string]: number },
 	rows: { string },
+	listed: { string },
+	pins: number,
 	order: { [string]: number },
 	more: boolean,
 }
@@ -203,18 +208,36 @@ local function barModel(scope: Scope, props: Props): BarModel
 		local rows = HudBar.dropdown(rest, pins, function(id: string): boolean
 			return shown(use, id)
 		end)
+		local listed: { string } = {}
 		local order: { [string]: number } = {}
-		for _, id in rows do
-			order[id] = listOrder(id)
+		for _, id in HudBar.VIEWS do
+			if shown(use, id) then
+				table.insert(listed, id)
+				order[id] = listOrder(id)
+			end
 		end
-		return { onBar = onBar, onBar2 = onBar2, rows = rows, order = order, more = #rows > 0 }
+		return {
+			onBar = onBar,
+			onBar2 = onBar2,
+			rows = rows,
+			listed = listed,
+			pins = #pins,
+			order = order,
+			more = #rows > 0,
+		}
 	end)
 	local open = scope:Value(false)
 	local function toggle(id: string)
 		if id == HudBar.GEAR then
 			return
 		end
-		local nextBar = HudBar.toggle(Fusion.peek(pinned), id)
+		local now = Fusion.peek(pinned)
+		if not table.find(now, id) and HudBar.full(now) then
+			-- owner 2026-12-16: the belt holds HudBar.BELT_MAX views; one has to go first
+			Toast.push(Text.now("hud.bar.full", { max = HudBar.BELT_MAX }), "info", 4)
+			return
+		end
+		local nextBar = HudBar.toggle(now, id)
 		live:set(nextBar)
 		Net.Send("SetSetting", "hudBar", nextBar)
 	end
@@ -437,7 +460,8 @@ end
 -- group; icon, name, key, an amber spark for something new and a pin): a click opens the view, a right click, a held
 -- touch or the pin pins or unpins it. Under the belt's right end on PC and a tablet, left of the drawer's button on a
 -- phone; it scrolls where the screen is short.
-local DROPDOWN = table.freeze({ w = 250, row = 34, head = 22, pad = 6, hint = 24, pin = 24 })
+-- Owner 2026-12-16: the row's "show on the belt" switch (`pin` wide, a `track` x `knob` toggle) instead of a rivet.
+local DROPDOWN = table.freeze({ w = 280, row = 36, head = 22, pad = 6, hint = 24, pin = 46, track = 36, knob = 14 })
 -- HUD R02 (R02-PLAN §5): the "HUD layout" entry (UI/Screens/HudEditor), the dropdown's last row and a drawer cell
 local LAYOUT_ORDER = 1000
 local LAYOUT_GLYPH = "▣"
@@ -506,7 +530,7 @@ local function groupHead(scope: Scope, model: BarModel, group: string, index: nu
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Bottom,
 		Visible = scope:Computed(function(use): boolean
-			for _, id in use(model.layout).rows do
+			for _, id in use(model.layout).listed do
 				if HudBar.GROUP_OF[id] == group then
 					return true
 				end
@@ -539,23 +563,41 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 		[OnEvent("Activated")] = function()
 			model.toggle(entry.id)
 		end,
-		-- a brass rivet: filled while pinned, a ring while not
+		-- owner 2026-12-16: a switch "show on the belt": amber with the knob right while pinned, iron with the knob left
+		-- while not, dimmed while the belt is full
 		[Children] = scope:New("Frame")({
+			Name = "Track",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(10, 10),
-			BackgroundColor3 = Theme.Brass.Bright,
+			Size = UDim2.fromOffset(DROPDOWN.track, DROPDOWN.knob + 6),
+			BackgroundColor3 = scope:Computed(function(use): Color3
+				return if use(pinnedNow) then Theme.Accent.Base else Theme.Iron.Sunken
+			end),
 			BackgroundTransparency = scope:Computed(function(use): number
-				return if use(pinnedNow) then 0 else 1
+				return if not use(pinnedNow) and use(model.layout).pins >= HudBar.BELT_MAX then 0.6 else 0
 			end),
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 				scope:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = 1.5,
+					Thickness = 1,
 					Color = scope:Computed(function(use): Color3
+						return if use(pinnedNow) then Theme.Brass.Bright else Theme.Iron.Border
+					end),
+				}),
+				scope:New("Frame")({
+					Name = "Knob",
+					AnchorPoint = scope:Computed(function(use): Vector2
+						return if use(pinnedNow) then Vector2.new(1, 0.5) else Vector2.new(0, 0.5)
+					end),
+					Position = scope:Computed(function(use): UDim2
+						return if use(pinnedNow) then UDim2.new(1, -3, 0.5, 0) else UDim2.new(0, 3, 0.5, 0)
+					end),
+					Size = UDim2.fromOffset(DROPDOWN.knob, DROPDOWN.knob),
+					BackgroundColor3 = scope:Computed(function(use): Color3
 						return if use(pinnedNow) then Theme.Brass.Bright else Theme.Iron.TextMuted
 					end),
+					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 				}),
 			},
 		}),
@@ -700,14 +742,14 @@ local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fu
 		local layout = use(model.layout)
 		local groups: { [string]: boolean } = {}
 		local heads = 0
-		for _, id in layout.rows do
+		for _, id in layout.listed do
 			local group = HudBar.GROUP_OF[id]
 			if group and not groups[group] then
 				groups[group] = true
 				heads += 1
 			end
 		end
-		local want = DROPDOWN.hint + heads * DROPDOWN.head + (#layout.rows + 1) * DROPDOWN.row + 2 * DROPDOWN.pad
+		local want = DROPDOWN.hint + heads * DROPDOWN.head + (#layout.listed + 1) * DROPDOWN.row + 2 * DROPDOWN.pad
 		local top: UDim2 = use(position)
 		return math.max(DROPDOWN.row * 2, math.min(want, size.Y - math.max(0, top.Y.Offset) - HudStack.MARGIN))
 	end)
@@ -732,7 +774,10 @@ local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fu
 				BackgroundTransparency = 1,
 				Position = UDim2.fromOffset(DROPDOWN.pad + 4, DROPDOWN.pad),
 				Size = UDim2.new(1, -2 * DROPDOWN.pad - 8, 0, DROPDOWN.hint - 4),
-				Text = Text.T(scope, "hud.bar.hint"),
+				-- owner 2026-12-16: what the switch does and how many places the belt has left
+				Text = scope:Computed(function(use): string
+					return Text.get(use, "hud.bar.hint", { n = use(model.layout).pins, max = HudBar.BELT_MAX })
+				end),
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Tiny,
 				TextColor3 = Theme.Iron.TextMuted,

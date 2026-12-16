@@ -744,8 +744,11 @@ local function Portrait(scope: Scope, props: Props?): Instance
 						local place = use(PhoneLayout.Places).portrait
 						return if place then math.min(place.w / PORTRAIT.w, place.h / PORTRAIT.h) else 1
 					end
-					local rect = use(HudSlots.Zones).portrait
-					return math.min(1, (rect.right - rect.left) / PORTRAIT.w, (rect.bottom - rect.top) / PORTRAIT.h)
+					local zones = use(HudSlots.Zones)
+					local rect = zones.portrait
+					local fit = math.min((rect.right - rect.left) / PORTRAIT.w, (rect.bottom - rect.top) / PORTRAIT.h)
+					-- owner 2026-12-16 ("very small"): PC's corner grows to its zone (HudZones.frameScale)
+					return if zones.topLeft == true then fit else math.min(1, fit)
 				end),
 			}),
 			wedge(scope, low),

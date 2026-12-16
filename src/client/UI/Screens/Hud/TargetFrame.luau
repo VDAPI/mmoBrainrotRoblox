@@ -39,6 +39,7 @@ local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
+local Scale = require(script.Parent.Parent.Parent.Scale)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
 local Medallion = require(script.Parent.Parent.Parent.Components.Medallion)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
@@ -381,6 +382,15 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		local zones = use(HudSlots.Zones)
 		return zones.addFrame or zones.target
 	end)
+	-- owner 2026-12-16 after testing R02 ("very small"): beside the portrait on PC the frame is drawn at its FRAME_PC
+	-- size under a UIScale of the corner's scale (Logic/HudZones.frameScale), so its text grows with it
+	local boost = scope:Computed(function(use): number
+		local zones = use(HudSlots.Zones)
+		if use(compact) or zones.topLeft ~= true or zones.addFrame ~= nil then
+			return 1
+		end
+		return HudZones.frameScale((use(Scale.HudSize) :: Vector2).X, false)
+	end)
 	local size = PhoneLayout.Size(
 		scope,
 		"target",
@@ -389,7 +399,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			if not r then
 				return UDim2.fromOffset(HudZones.FRAME_PC.target.w, HudZones.FRAME_PC.target.h)
 			end
-			return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
+			local k = use(boost)
+			return UDim2.fromOffset((r.right - r.left) / k, (r.bottom - r.top) / k)
 		end)
 	)
 	local layout = scope:Computed(function(use): TargetHud.FrameLayout
@@ -417,11 +428,13 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			if not r or not place then
 				return nil
 			end
+			-- in the frame's own (unscaled) pixels
+			local k = use(boost)
 			return {
-				x = place.left - r.left,
-				y = place.top - r.top,
-				w = place.right - place.left,
-				h = place.bottom - place.top,
+				x = (place.left - r.left) / k,
+				y = (place.top - r.top) / k,
+				w = (place.right - place.left) / k,
+				h = (place.bottom - place.top) / k,
 			}
 		end)
 	end
@@ -534,6 +547,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			return not (i.variant == "boss" and type(use(boss)) == "table")
 		end),
 		[Children] = {
+			scope:New("UIScale")({ Scale = boost }),
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,

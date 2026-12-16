@@ -426,22 +426,34 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		-- owner 2026-12-16 (changes HUD R02's P2 console): the portrait in the top left corner with the Auto button in
 		-- the medallion, its effects row and the Auto popover under it; the target frame right of it, top-aligned, its
 		-- effects and 'Actions' under it; only the cast line stays over the action bar (479..1441, HUD R02 pasek: 962)
+		-- owner 2026-12-16 after testing R02 ("very small"): the corner at HudZones.FRAME_BOOST (1.18) of FRAME_PC
 		T.expect(busy.topLeft).toBe(true)
-		T.expect(busy.portrait).toEqual(rect(22, 22, 322, 116))
-		T.expect(busy.auto).toEqual(rect(88, 76, 124, 112))
+		T.expect(HudZones.frameScale(w)).toBe(1.18)
+		T.expect(HudZones.frameScale(w, true)).toBe(1)
+		local function near(got: Rect?, want: Rect)
+			local r = assert(got, "a place")
+			for _, key in { "left", "top", "right", "bottom" } do
+				T.expect((r :: any)[key]).toBeNear((want :: any)[key], 0.01)
+			end
+		end
+		near(busy.portrait, rect(22, 22, 376, 132.92))
+		near(busy.auto, rect(99.88, 85.72, 142.36, 128.2))
 		T.expect(inside(busy.auto, busy.portrait)).toBe(true)
-		T.expect(busy.effects).toEqual(rect(22, 124, 322, 158))
-		T.expect(busy.autoPopover).toEqual(rect(22, 166, 192, 238))
-		T.expect(busy.target).toEqual(rect(330, 22, 630, 88))
-		T.expect(busy.targetEffects).toEqual(rect(330, 96, 526, 130))
-		T.expect(busy.targetActions).toEqual(rect(534, 96, 630, 130))
+		near(busy.effects, rect(22, 140.92, 376, 181.04))
+		near(busy.autoPopover, rect(22, 189.04, 192, 261.04))
+		near(busy.target, rect(384, 22, 738, 99.88))
+		near(busy.targetEffects, rect(384, 107.88, 615.28, 148))
+		near(busy.targetActions, rect(624.72, 107.88, 738, 148))
+		-- the narrowest PC (1024 x 600 at the 0.6 floor) keeps about FRAME_PC
+		local nw = HudZones.layer(1024, 600, false, 58)
+		T.expect(HudZones.frameScale(nw) < 1.02).toBe(true)
 		T.expect(busy.castLine).toEqual(rect(810, 908, 1110, 930))
 		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))
 		T.expect(busy.bark).toEqual(rect(22, 516, 402, 592))
-		-- owner 2026-12-07: the default bar of Logic/HudBar, clear of the target band; HUD R02 P6: six views and one more
-		-- cell (Hud/MenuBelt draws 6 x 44 + the ☰ and the gear, 395 px, inside it)
-		T.expect(busy.menuBar).toEqual(rect(1486, 22, 1898, 74))
+		-- owner 2026-12-07: the default bar of Logic/HudBar, clear of the target band; owner 2026-12-16: four views and
+		-- the two fixed cells (Hud/MenuBelt draws 4 x 48 + the separator, the ☰ and the gear, 333 px, inside it)
+		T.expect(busy.menuBar).toEqual(rect(1546, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
 		-- uklad-2: the lane as wide as the panels and the tracker (280)

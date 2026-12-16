@@ -36,6 +36,11 @@ local ALLOWED: { [string]: { Allowed } } = {
 		},
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the look preview" },
 	},
+	-- owner 2026-12-16: the HUD's mount button shows the character's mount in a small viewport
+	["UI/Screens/Hud/MountButton.luau"] = {
+		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
+		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
+	},
 	["UI/Screens/MountWindow.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },

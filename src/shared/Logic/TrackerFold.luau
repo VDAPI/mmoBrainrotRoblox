@@ -14,6 +14,8 @@ local TrackerFold = {}
 -- nearest event)
 -- Q-cele (2026-12-15): "extras", the tracker's one folding line of the hunting contracts and the tracked achievements
 -- ("Łowy 2 · Osiągnięcia 1"), folded by default; "contracts" and "ach" stay known (saved settings) but unused there
+-- Owner 2026-12-16 after testing R02 ("I cannot fold the daily contracts, the board opens"): "dailies", the open
+-- contracts under the line of Hud/DailyPanel, open by default (its header folds them, a button of its own opens the board)
 TrackerFold.GROUPS = table.freeze({
 	"all",
 	"quests",
@@ -26,6 +28,7 @@ TrackerFold.GROUPS = table.freeze({
 	"tourney",
 	"events",
 	"extras",
+	"dailies",
 })
 
 -- Folded until the player opens them (each header carries its progress): UI plan phase 1 (owner 2026-10-31, too much

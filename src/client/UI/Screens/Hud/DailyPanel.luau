@@ -9,6 +9,9 @@
 -- line. A click or a tap opens the notice board window (props.Open, UI/Screens/QuestBoard); on the waiting chest the
 -- header's click opens the chest at once (DailyChest). Moved and scaled like the event panels
 -- (UI/HudDrag, HudLayout "dailies").
+-- Owner 2026-12-16 after testing R02 ("I cannot fold the daily contracts: when I try, the notice board opens"): the
+-- header line folds and opens the rows (Logic/TrackerFold "dailies", on the account); the board opens from the small
+-- "Tablica" button at the header's end (PanelHeader Action, its own click) and from the rows.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -20,6 +23,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
@@ -31,6 +35,7 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
+local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -142,14 +147,33 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 	end)
 	local compact = PhoneLayout.Compact
 	local forced = HudSlots.forced(scope, "dailies")
+	-- the player's fold of the rows (the tracker's group folds; a click shows at once until the save comes back)
+	local savedFold = State.Value({ "account", "settings", "trackerFold" })
+	local liveFold = scope:Value(nil :: { [string]: boolean }?)
+	scope:Observer(savedFold):onChange(function()
+		local live = Fusion.peek(liveFold)
+		if live and TrackerFold.same(live, Fusion.peek(savedFold)) then
+			liveFold:set(nil)
+		end
+	end)
+	local folded = scope:Computed(function(use): boolean
+		local live = use(liveFold)
+		return TrackerFold.isFolded(if live then live else use(savedFold), "dailies")
+	end)
+	local function toggleFold()
+		local now = Fusion.peek(liveFold) or Fusion.peek(savedFold)
+		local nextFold = TrackerFold.with(now, "dailies", not TrackerFold.isFolded(now, "dailies"))
+		liveFold:set(nextFold)
+		Net.Send("SetSetting", "trackerFold", nextFold)
+	end
 	local header = PanelHeader.Height(scope)
 	local function rowHeight(use: Fusion.Use): number
 		return if use(touch) then ROW_TOUCH else ROW_PC
 	end
-	-- the rows under the line: none on a phone
+	-- the rows under the line: none on a phone, none while the player folded them
 	local function rowCount(use: Fusion.Use): number
 		local l = use(line)
-		if not l or use(compact) then
+		if not l or use(compact) or use(folded) then
 			return 0
 		end
 		return #l.rows
@@ -279,8 +303,16 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 						end),
 						KeepValue = true,
 						Open = scope:Computed(function(use): boolean
-							return drawnRows(use) > 0
+							return not use(folded) and drawnRows(use) > 0
 						end),
+						-- owner 2026-12-16: the board has its own button; the line folds
+						Action = {
+							Text = Text.T(scope, "dailies.hud.board"),
+							Tip = Text.T(scope, "dailies.hud.boardTip"),
+							OnClick = function()
+								props.Open()
+							end,
+						},
 						Color = scope:Computed(function(use): Color3
 							local l = use(line)
 							if l and l.ready then
@@ -289,14 +321,17 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 							return Theme.Brass.Bright
 						end),
 						OnClick = function()
-							if Fusion.peek(forced) then
-								HudSlots.bring("dailies")
-							end
 							-- powroty merge: the waiting chest opens with this one click, wherever the player is
 							local l = Fusion.peek(line)
 							if l and l.ready then
 								task.spawn(NetCall.invoke, "DailyChest")
+							elseif Fusion.peek(forced) then
+								-- the column folded it: it stays open in the column before the others
+								HudSlots.bring("dailies")
+							elseif l and (#l.rows > 0 or Fusion.peek(folded)) and not Fusion.peek(compact) then
+								toggleFold()
 							else
+								-- nothing to fold (a phone's one line, the day's last line): the board
 								props.Open()
 							end
 						end,

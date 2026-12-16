@@ -35,7 +35,13 @@ local LEGACY: { [string]: string } = { settings = "menu" }
 -- with the character's equipment and statistics, the skills, the journal, the world map), the party and the guild.
 -- HUD R02 (owner question 6, hud.minimapa P1): six views; the ☰ (every other view) and the gear stand after them on
 -- their own, so neither the Dragon Shop nor the gear is a default pin any more (the shop is the ☰'s "Rewards" row).
-HudBar.DEFAULT = table.freeze({ "inventory", "skills", "quests", "map", "party", "guild" })
+-- Owner 2026-12-16 after testing R02 ("too many icons in the top right corner and I do not know how to hide some; I
+-- want them bigger, the ones I do not need under the three dots"): four views by default (the backpack, the skills,
+-- the journal, the world map), everything else under the ☰, where each row has a "show on the belt" switch.
+HudBar.DEFAULT = table.freeze({ "inventory", "skills", "quests", "map" })
+-- Owner 2026-12-16: at most this many pinned views stand on the belt (the ☰ and the gear besides); a pin past it is
+-- refused (HudBar.toggle, the ☰ list says the belt is full) and an older bar's extra pins are listed under the ☰.
+HudBar.BELT_MAX = 6
 
 -- HUD R02 (P6): the gear (the settings window) always stands last on the belt, after the ☰; it is never a pin of its
 -- own (a bar saved with it keeps it in the list, the belt skips it: HudBar.beltPins).
@@ -137,8 +143,19 @@ function HudBar.isPinned(saved: any, id: string): boolean
 	return table.find(HudBar.pinned(saved), id) ~= nil
 end
 
+-- Owner 2026-12-16: the belt holds BELT_MAX pinned views already (the gear not counted), so another pin is refused.
+function HudBar.full(saved: any): boolean
+	local n = 0
+	for _, id in HudBar.pinned(saved) do
+		if id ~= HudBar.GEAR then
+			n += 1
+		end
+	end
+	return n >= HudBar.BELT_MAX
+end
+
 -- A new setting with `id` pinned (at the end of the bar) or unpinned. The last pinned view stays (an empty bar would
--- read as the default one); an unknown id changes nothing.
+-- read as the default one); an unknown id changes nothing, nor does a pin while the belt is full (HudBar.full).
 function HudBar.toggle(saved: any, id: string): { string }
 	local list = HudBar.pinned(saved)
 	if not HudBar.isView(id) then
@@ -149,7 +166,7 @@ function HudBar.toggle(saved: any, id: string): { string }
 		if #list > 1 then
 			table.remove(list, at)
 		end
-	else
+	elseif not HudBar.full(list) then
 		table.insert(list, id)
 	end
 	return list
@@ -249,7 +266,7 @@ end
 -- HUD R02 (P6): the belt in `width` px: the pinned views, a separator `sep` px wide, then `fixed` cells that always
 -- show (the ☰ and the gear), so they never wander into a second row or a dropdown. The pinned views the first row has
 -- no room for go on in the second row (`width2`, 0 = none), and what fits neither is listed under the ☰. Returns the
--- first row's views, the second row's and the rest.
+-- first row's views, the second row's and the rest. Owner 2026-12-16: never more than BELT_MAX views on the belt.
 function HudBar.belt(
 	pinned: { string },
 	width: number,
@@ -260,8 +277,8 @@ function HudBar.belt(
 	sep: number
 ): ({ string }, { string }, { string })
 	local room = width - fixed * (icon + gap) - sep
-	local real = HudBar.slots(room, icon, gap)
-	local real2 = HudBar.slots(width2, icon, gap)
+	local real = math.min(HudBar.slots(room, icon, gap), HudBar.BELT_MAX)
+	local real2 = math.min(HudBar.slots(width2, icon, gap), HudBar.BELT_MAX - real)
 	local row1: { string } = {}
 	local row2: { string } = {}
 	local rest: { string } = {}

@@ -1520,7 +1520,7 @@ return {
 	["hud.targetButton"] = "Cel",
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "Więcej", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
-	["hud.bar.hint"] = "PPM / przytrzymaj: przypnij", -- owner 2026-12-07: the "⋯" dropdown's hint
+	["hud.bar.hint"] = "Pokaż na belce: {n}/{max}", -- owner 2026-12-07: the "⋯" dropdown's hint
 	["menu.quickCast"] = "Rzucanie na kursor",
 	["admin.usage.cd"] = "/cd off|on: wyłącz / włącz odnowienie umiejętności",
 	["admin.usage.res"] = "/res inf|off: nieskończona mana i energia",
@@ -5829,6 +5829,8 @@ return {
 	["dailies.hud.title"] = "Zlecenia dnia",
 	["dailies.hud.chest"] = "Skrzynia dnia!",
 	["dailies.hud.open"] = "Odbierz",
+	["dailies.hud.board"] = "Tablica",
+	["dailies.hud.boardTip"] = "Otwórz tablicę ogłoszeń",
 	["dailies.hud.tomorrow"] = "Jutro: dzień {day}",
 	["dailies.tab.day"] = "Dzień",
 	["dailies.tab.week"] = "Tydzień",
@@ -13271,8 +13273,9 @@ return {
 	["hud.bar.group.social"] = "Społeczność",
 	["hud.bar.group.rivalry"] = "Rywalizacja",
 	["hud.bar.group.rewards"] = "Nagrody",
-	["hud.bar.pin"] = "Przypnij do belki",
-	["hud.bar.unpin"] = "Odepnij z belki",
+	["hud.bar.pin"] = "Pokaż na belce",
+	["hud.bar.unpin"] = "Schowaj z belki (zostaje w tej liście)",
+	["hud.bar.full"] = "Belka mieści {max} ikon: najpierw schowaj jedną",
 	-- HUD R02 cel
 	["hud.target.rank.elite"] = "ELITA", -- the target frame's rank plaque by the name
 	["hud.target.rank.elite2"] = "ELITA II",

@@ -25,6 +25,8 @@ T.describe("HUD panel headers (package A review, owner 2026-11-10)", function()
 		graph.stubs["src/client/UI/Components/InfoTip"] = {}
 		graph.stubs["src/client/UI/Components/ArtIcon"] = {}
 		graph.stubs["src/client/UI/Sounds"] = {}
+		graph.stubs["src/client/UI/Components/Tooltip"] = {}
+		graph.stubs["src/client/UI/TextMeasure"] = {}
 		graph.stubs["src/client/UI/Theme"] = { Size = { MinTouch = 44 } }
 		local PanelHeader = graph.require(HUD .. "PanelHeader")
 		T.expect(PanelHeader.showsValue("12:34", false, nil)).toBe(true)
@@ -69,5 +71,24 @@ T.describe("HUD panel headers (package A review, owner 2026-11-10)", function()
 		local after = string.sub(tracker, more :: number, (more :: number) + 160)
 		T.expect(string.find(after, "Theme.TextSize.Small", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(after, "Theme.TextSize.Caption", 1, true)).toBeNil()
+	end)
+	T.it("owner 2026-12-16: the daily contracts' header folds; the board opens only from its own button", function()
+		local daily = fs.readFile(HUD .. "DailyPanel.luau")
+		local header = fs.readFile(HUD .. "PanelHeader.luau")
+		-- the fold is the account's tracker fold "dailies" (open by default)
+		T.expect(
+			string.find(daily, 'TrackerFold.isFolded(if live then live else use(savedFold), "dailies")', 1, true) ~= nil
+		)
+			.toBe(true)
+		-- the header line's click folds (the chest and the column's own fold aside) before it would open the board
+		local click = assert(string.find(daily, "the waiting chest opens with this one click", 1, true), "the click")
+		local fold = assert(string.find(daily, "toggleFold()", click, true), "the click folds")
+		local open = assert(string.find(daily, "props.Open()", click, true), "the board")
+		T.expect(fold < open).toBe(true)
+		-- the board has its own button in the header (PanelHeader `Action`): a TextButton over the line's toggle
+		T.expect(string.find(daily, 'Text = Text.T(scope, "dailies.hud.board")', 1, true) ~= nil).toBe(true)
+		T.expect(string.find(header, "actionProp.OnClick()", 1, true) ~= nil).toBe(true)
+		local action = assert(string.find(header, 'Name = "Action"', 1, true), "the action button")
+		T.expect(string.find(header, "ZIndex = 3", action, true) ~= nil).toBe(true)
 	end)
 end)

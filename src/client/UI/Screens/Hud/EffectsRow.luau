@@ -12,6 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EffectIcons = require(script.Parent.EffectIcons)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuildBadge = require(script.Parent.GuildBadge)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
+local Scale = require(script.Parent.Parent.Parent.Scale)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local LongBuffs = require(script.Parent.LongBuffs)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -33,7 +35,24 @@ export type Props = {
 
 local function EffectsRow(scope: Scope, props: Props): Instance
 	local compact = PhoneLayout.Compact
-	local size = PhoneLayout.Size(scope, "effects", HudSlots.sizeOf(scope, "effects"))
+	-- owner 2026-12-16 after testing R02 ("very small"): PC's row grows with the portrait (Logic/HudZones.frameScale):
+	-- drawn at the zone's size over that scale under a UIScale, so the icons grow too
+	local boost = scope:Computed(function(use): number
+		if use(compact) or use(HudSlots.Zones).topLeft ~= true then
+			return 1
+		end
+		return HudZones.frameScale((use(Scale.HudSize) :: Vector2).X, false)
+	end)
+	local zoneSize = HudSlots.sizeOf(scope, "effects")
+	local size = PhoneLayout.Size(
+		scope,
+		"effects",
+		scope:Computed(function(use): UDim2
+			local full: UDim2 = use(zoneSize)
+			local k = use(boost)
+			return UDim2.fromOffset(full.X.Offset / k, full.Y.Offset / k)
+		end)
+	)
 	local guildState = State.Value({ "guild" })
 	local inGuild = scope:Computed(function(use): boolean
 		local g = use(guildState)
@@ -88,6 +107,7 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 		Size = size,
 		BackgroundTransparency = 1,
 		[Children] = {
+			scope:New("UIScale")({ Scale = boost }),
 			build(PC, false),
 			build(PHONE, true),
 		},

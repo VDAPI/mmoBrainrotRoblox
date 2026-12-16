@@ -624,6 +624,39 @@ function HudEditor.mount(scope: Scope, parent: Instance, props: MountProps?): In
 				},
 			}),
 		}
+		-- owner 2026-12-16 after testing R02 ("the move handle should be on the element"): a "≡" tab on the middle of the
+		-- box's top edge says where to take it (the whole box drags too)
+		table.insert(
+			children,
+			s:New("TextButton")({
+				Name = "MoveGrip",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0),
+				Size = s:Computed(function(use): UDim2
+					local g = use(grip)
+					return UDim2.fromOffset(math.floor(g * 1.6), math.floor(g * 0.6))
+				end),
+				BackgroundColor3 = Theme.Iron.Raised,
+				BackgroundTransparency = 0.1,
+				AutoButtonColor = true,
+				Text = "≡",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Brass.Bright,
+				ZIndex = 3,
+				[OnEvent("InputBegan")] = function(input: InputObject)
+					begin(id, "move", input)
+				end,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					s:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Color = Theme.Brass.Line,
+					}),
+				},
+			})
+		)
 		if def.resize then
 			-- the size grip on the bottom-right corner (the quest tracker's width and height)
 			table.insert(

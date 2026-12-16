@@ -1520,7 +1520,7 @@ return {
 	["hud.targetButton"] = "Target",
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "More", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
-	["hud.bar.hint"] = "RMB / hold: pin", -- owner 2026-12-07: the "⋯" dropdown's hint
+	["hud.bar.hint"] = "Show on the belt: {n}/{max}", -- owner 2026-12-07: the "⋯" dropdown's hint
 	["menu.quickCast"] = "Cast at cursor",
 	["admin.usage.cd"] = "/cd off|on: disable / enable your skill cooldowns",
 	["admin.usage.res"] = "/res inf|off: infinite mana and energy",
@@ -5831,6 +5831,8 @@ return {
 	["dailies.hud.title"] = "Daily contracts",
 	["dailies.hud.chest"] = "Daily chest!",
 	["dailies.hud.open"] = "Collect",
+	["dailies.hud.board"] = "Board",
+	["dailies.hud.boardTip"] = "Open the notice board",
 	["dailies.hud.tomorrow"] = "Tomorrow: day {day}",
 	["dailies.tab.day"] = "Day",
 	["dailies.tab.week"] = "Week",
@@ -13273,8 +13275,9 @@ return {
 	["hud.bar.group.social"] = "Social",
 	["hud.bar.group.rivalry"] = "Rivalry",
 	["hud.bar.group.rewards"] = "Rewards",
-	["hud.bar.pin"] = "Pin to the belt",
-	["hud.bar.unpin"] = "Unpin from the belt",
+	["hud.bar.pin"] = "Show on the belt",
+	["hud.bar.unpin"] = "Hide from the belt (it stays in this list)",
+	["hud.bar.full"] = "The belt holds {max} icons: hide one first",
 	-- HUD R02 cel
 	["hud.target.rank.elite"] = "ELITE", -- the target frame's rank plaque by the name
 	["hud.target.rank.elite2"] = "ELITE II",

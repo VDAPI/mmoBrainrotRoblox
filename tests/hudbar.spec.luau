@@ -40,7 +40,9 @@ describe("HudBar: the pinned views", function()
 	end)
 
 	it("HUD R02 P6: the default bar holds the six most used windows, all of them views, without the gear", function()
-		expect(HudBar.DEFAULT).toEqual({ "inventory", "skills", "quests", "map", "party", "guild" })
+		-- owner 2026-12-16 after testing R02: four by default, the rest under the ☰
+		expect(HudBar.DEFAULT).toEqual({ "inventory", "skills", "quests", "map" })
+		expect(#HudBar.DEFAULT <= 4).toBe(true)
 		expect(table.find(HudBar.DEFAULT :: { string }, HudBar.GEAR)).toBe(nil)
 		expect(HudBar.valid(HudBar.DEFAULT)).toBe(true)
 		expect(HudBar.pinned(nil)).toEqual(HudBar.DEFAULT)
@@ -81,6 +83,30 @@ describe("HudBar: the pinned views", function()
 		expect(HudBar.same({ "map", "skills" }, { "skills", "map" })).toBe(false)
 		expect(HudBar.same(nil, HudBar.DEFAULT)).toBe(true)
 	end)
+
+	it(
+		"owner 2026-12-16: the belt holds at most BELT_MAX pins; a pin past it is refused, unpinning still works",
+		function()
+			local six = { "inventory", "skills", "quests", "map", "party", "guild" }
+			expect(HudBar.BELT_MAX).toBe(6)
+			expect(HudBar.full(six)).toBe(true)
+			expect(HudBar.full(HudBar.DEFAULT)).toBe(false)
+			expect(HudBar.toggle(six, "friends")).toEqual(six)
+			expect(HudBar.toggle(six, "guild")).toEqual({ "inventory", "skills", "quests", "map", "party" })
+			-- the gear of an old saved bar takes no place
+			local withGear = table.clone(six)
+			table.remove(withGear)
+			table.insert(withGear, "menu")
+			expect(HudBar.full(withGear)).toBe(false)
+			-- an older bar with more pins: only BELT_MAX on the belt, the rest under the ☰
+			local eight = table.clone(six)
+			table.insert(eight, "friends")
+			table.insert(eight, "mail")
+			local r1, r2, rest = HudBar.belt(eight, 10000, 10000, 48, 4, 2, 9)
+			expect(#r1 + #r2).toBe(6)
+			expect(rest).toEqual({ "friends", "mail" })
+		end
+	)
 end)
 
 describe("HudBar.fit: the bar adjusts to its room", function()

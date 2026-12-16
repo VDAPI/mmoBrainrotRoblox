@@ -17675,3 +17675,13 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
 - Paczka `do_wgrania/postac-R02-poprawka` (3 FBX, `POPRAWKA.txt`, `raport.json`); `postac-R02/LISTA.md`: 30 warstw.
 - Pliki: `tools/postac/roblox_b.py`, `tools/layered/lclib.py`, `src/shared/Data/OutfitsB.luau`,
   `src/shared/Util/BodyB.luau`, `tools/studio/sort_imports.luau`, `docs/{DECYZJE,SESJE,PROGRESS}.md`, dane wiki.
+
+### fix/hud-owner-test: poprawki HUD po teście właściciela (2026-12-16)
+- Większy narożnik PC (`HudZones.FRAME_BOOST`, `frameScale`; Portrait, EffectsRow, TargetFrame, AutoGroup), belka
+  4 + ☰ + ⚙ z ikonami 48 i limitem 6 (`HudBar.DEFAULT/BELT_MAX/full`, przełączniki w liście ☰), uchwyty paneli na
+  panelu (`HudDrag`, `HudEditor`), zwijanie Zleceń dnia z osobnym przyciskiem tablicy (`PanelHeader.Action`,
+  `TrackerFold` „dailies”), podgląd wierzchowca w przycisku (`MountButton`), czat bez nakładania (`ChatPanel`).
+- Pliki: `src/shared/Logic/{HudZones,HudBar,TrackerFold}.luau`, `src/client/UI/HudDrag.luau`,
+  `src/client/UI/Screens/HudEditor.luau`, `src/client/UI/Screens/Hud/{Portrait,EffectsRow,TargetFrame,AutoGroup,
+  MenuBelt,PanelHeader,DailyPanel,MountButton,ChatPanel}.luau`, `Localization/{pl,en}.luau`, testy hudzones, hudbar,
+  panelheader, trackerfold.

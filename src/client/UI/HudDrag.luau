@@ -15,6 +15,11 @@
 -- while it is open, a layout just sent, else the saved one; Logic/HudLayout per device), a drop saves the whole
 -- per-device value, the element registers with UI/HudSlots (the editor frames it, the player may hide it) and its own
 -- grips step aside while the editor is open (UI/Screens/HudEditor moves it then).
+-- Owner 2026-12-16 after testing R02 ("the move handle should be ON the element that moves, like in the Goals, not
+-- beside it; it is a bit buggy and unintuitive"): the "≡" grip is a tab on the middle of the panel's top edge and the
+-- "↘" its corner, both shown while the pointer is over the panel (PC) or a drag runs; a touch screen moves panels in
+-- the "HUD layout" editor. A drag measures from the HUD's layer (UI/HudSlots.layer), not the panel's parent, so a
+-- panel in a frame of the layer no longer jumps by that frame's offset when it is picked up.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -41,9 +46,9 @@ local HudDrag = {}
 -- Owner 2026-10-21: the column itself is Logic/HudStack (UI/HudSlots).
 HudDrag.RIGHT_TOP = HudStack.RIGHT_TOP
 
-local TAB_W, TAB_H = 20, 30
-local TAB_TOUCH_W, TAB_TOUCH_H = 30, 44
-local CORNER, CORNER_TOUCH = 18, 28
+local TAB_W, TAB_H = 44, 14 -- the "≡" tab on the top edge (half over it)
+local CORNER = 18
+local HIDE_AFTER = 0.4 -- seconds the grips stay after the pointer leaves the panel
 local DEAD_ZONE = 6 -- screen pixels a grip's pointer moves before the element does
 
 export type Handle = {
@@ -146,7 +151,8 @@ function HudDrag.new(
 			return
 		end
 		local k = Scale.get()
-		local at = (frame.AbsolutePosition - parent.AbsolutePosition) / k
+		local origin = HudSlots.layer() or parent
+		local at = (frame.AbsolutePosition - origin.AbsolutePosition) / k
 		local size = frame.AbsoluteSize / k
 		drag = {
 			mode = mode,
@@ -277,21 +283,26 @@ export type FrameProps = {
 
 -- The outer frame of a movable event panel (see the header).
 function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instance
-	-- HUD R02: the panel's own grips step aside while the layout editor is open
+	-- HUD R02: the panel's own grips step aside while the layout editor is open; owner 2026-12-16: on the panel, shown
+	-- while the pointer is over it (PC) or a drag runs, never on touch (the layout editor moves panels there)
+	local hovered = scope:Value(false)
+	local leaveAt = 0
 	local gripsShown = scope:Computed(function(use): boolean
-		return not use(HudSlots.Editing)
+		return not use(HudSlots.Editing) and use(Device.Touch) ~= true and use(hovered)
 	end)
-	-- the tab faces the middle of the screen: left of a panel on the right half, right of one on the left half
-	local tabLeft = scope:Computed(function(use): boolean
-		local at = use(handle.corner)
-		local screen = use(Scale.HudSize)
-		if at then
-			return at.X > screen.X / 2
-		end
-		-- the built-in place (a UI/HudSlots slot is an offset from the left edge)
-		local position: UDim2 = use(props.Position)
-		return position.X.Scale * screen.X + position.X.Offset >= screen.X / 2
-	end)
+	local function enter()
+		leaveAt = 0
+		hovered:set(true)
+	end
+	local function leave()
+		local mark = os.clock()
+		leaveAt = mark
+		task.delay(HIDE_AFTER, function()
+			if leaveAt == mark then
+				hovered:set(false)
+			end
+		end)
+	end
 	local frame = scope:New("Frame")({
 		Name = props.Name,
 		AnchorPoint = scope:Computed(function(use): Vector2
@@ -303,44 +314,46 @@ function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instanc
 		end),
 		Size = props.Size,
 		BackgroundTransparency = 1,
+		[OnEvent("MouseEnter")] = enter,
+		[OnEvent("MouseLeave")] = leave,
 		[Children] = {
 			scope:New("UIScale")({ Scale = handle.scale }),
 			props.Content,
 			scope:New("TextButton")({
 				Name = "MoveGrip",
 				Visible = gripsShown,
-				AnchorPoint = scope:Computed(function(use): Vector2
-					return if use(tabLeft) then Vector2.new(1, 0) else Vector2.zero
-				end),
-				Position = scope:Computed(function(use): UDim2
-					return if use(tabLeft) then UDim2.fromOffset(-2, 0) else UDim2.new(1, 2, 0, 0)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return if use(Device.Touch)
-						then UDim2.fromOffset(TAB_TOUCH_W, TAB_TOUCH_H)
-						else UDim2.fromOffset(TAB_W, TAB_H)
-				end),
-				BackgroundColor3 = Theme.Iron.Surface,
-				BackgroundTransparency = Theme.HudAlpha,
-				AutoButtonColor = false,
+				-- a tab on the middle of the top edge, half over it, so it covers neither the medallion nor the arrow
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0),
+				Size = UDim2.fromOffset(TAB_W, TAB_H),
+				BackgroundColor3 = Theme.Iron.Raised,
+				BackgroundTransparency = 0.1,
+				AutoButtonColor = true,
 				Text = "≡",
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Iron.TextMuted,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Brass.Bright,
+				ZIndex = 4,
+				[OnEvent("MouseEnter")] = enter,
 				[OnEvent("InputBegan")] = function(input: InputObject)
 					handle.begin("move", input)
 				end,
-				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Color = Theme.Brass.Line,
+					}),
+				},
 			}),
 			scope:New("TextButton")({
 				Name = "SizeGrip",
 				Visible = gripsShown,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, -2, 1, -2),
-				Size = scope:Computed(function(use): UDim2
-					local side = if use(Device.Touch) then CORNER_TOUCH else CORNER
-					return UDim2.fromOffset(side, side)
-				end),
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.fromScale(1, 1),
+				Size = UDim2.fromOffset(CORNER, CORNER),
+				[OnEvent("MouseEnter")] = enter,
 				BackgroundTransparency = 1,
 				AutoButtonColor = false,
 				Text = "↘",

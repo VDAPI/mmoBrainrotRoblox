@@ -16,6 +16,9 @@
 -- `chatEstimate`, registered as HUD element "chat" (UI/HudSlots.bind: the player moves, scales or hides it). A touch
 -- screen keeps Roblox's own window (Hud/ChatDock): the thumbstick has the lower left corner there.
 -- The chat frame cosmetics were removed by the owner on 2026-12-12: a line has no frame around the name.
+-- Owner 2026-12-16 after testing R02 ("in the chat many elements run into each other"): a tab's unread count stands
+-- inside the tab (its width measured with it), the tabs scroll sideways inside their row instead of running under the
+-- pin, the input's channel name takes at most TARGET_SHARE of the input (cut with "…"), the counts are measured.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -66,6 +69,15 @@ local TICK = 0.25 -- s: the fade and fold clock (only while something floats or 
 -- Background transparency of the open panel: nearly clear until the mouse is over it or the input has focus.
 local IDLE_ALPHA = 0.8
 local HOT_ALPHA = 0.2
+local TAB_PAD = 8 -- a tab's text padding on each side
+local BADGE_GAP = 4 -- between a tab's text and its count
+local TARGET_SHARE = 0.45 -- the input's channel name takes at most this share of the input
+
+-- The width of an unread count's badge ("3", "12", "99+").
+local function badgeWidth(use: Fusion.Use, n: number): number
+	local text = if n > 99 then "99+" else tostring(n)
+	return math.max(16, TextMeasure.width(use, text, Theme.Fonts.BodyBold, SMALL_TEXT) + 6)
+end
 
 local COLORS: { [string]: Color3 } = {
 	general = Theme.Iron.Text,
@@ -200,28 +212,43 @@ local function TabButton(s: Scope, tab: Tab): Instance
 	local on = s:Computed(function(use): boolean
 		return use(ChatPanel.Tab) == tab
 	end)
+	local textW = s:Computed(function(use): number
+		return TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, SMALL_TEXT)
+	end)
 	return s:New("TextButton")({
 		Name = `Tab_{tab}`,
 		LayoutOrder = table.find(ChatChannels.TABS, tab) or 0,
 		Size = s:Computed(function(use): UDim2
-			return UDim2.new(0, TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, SMALL_TEXT) + 12, 1, 0)
+			local n = use(count)
+			local extra = if n > 0 then BADGE_GAP + badgeWidth(use, n) else 0
+			return UDim2.new(0, use(textW) + 2 * TAB_PAD + extra, 1, 0)
 		end),
 		BackgroundColor3 = Theme.Iron.Hover,
 		BackgroundTransparency = s:Computed(function(use): number
 			return if use(on) then 0.4 else 1
 		end),
 		AutoButtonColor = false,
-		Text = label,
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = SMALL_TEXT,
-		TextColor3 = s:Computed(function(use): Color3
-			return if use(on) then Theme.Iron.Heading else Theme.Iron.TextMuted
-		end),
+		Text = "",
 		[OnEvent("Activated")] = function()
 			selectTab(tab)
 		end,
 		[Children] = {
 			s:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+			s:New("TextLabel")({
+				Name = "Label",
+				Position = UDim2.fromOffset(TAB_PAD, 0),
+				Size = s:Computed(function(use): UDim2
+					return UDim2.new(0, use(textW), 1, 0)
+				end),
+				BackgroundTransparency = 1,
+				Text = label,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = SMALL_TEXT,
+				TextColor3 = s:Computed(function(use): Color3
+					return if use(on) then Theme.Iron.Heading else Theme.Iron.TextMuted
+				end),
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
 			-- the chosen tab's amber underline
 			s:New("Frame")({
 				Name = "Underline",
@@ -232,14 +259,13 @@ local function TabButton(s: Scope, tab: Tab): Instance
 				BackgroundColor3 = Theme.Accent.Top,
 				Visible = on,
 			}),
-			-- unread count
+			-- unread count, inside the tab after its name
 			s:New("TextLabel")({
 				Name = "Unread",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 2, 0, -4),
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -TAB_PAD, 0.5, 0),
 				Size = s:Computed(function(use): UDim2
-					local n = use(count)
-					return UDim2.fromOffset(if n > 9 then 22 else 16, 15)
+					return UDim2.fromOffset(badgeWidth(use, use(count)), 15)
 				end),
 				Visible = s:Computed(function(use): boolean
 					return use(count) > 0
@@ -518,8 +544,9 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 				Position = UDim2.fromOffset(30, 0),
 				Size = scope:Computed(function(use): UDim2
 					local right = 0
-					if use(unreadTotal) > 0 then
-						right += 26
+					local n = use(unreadTotal)
+					if n > 0 then
+						right += badgeWidth(use, n) + 4
 					end
 					right += TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, SMALL_TEXT)
 					return UDim2.new(1, -(30 + right + 8), 1, 0)
@@ -549,7 +576,9 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 					local key = TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, SMALL_TEXT)
 					return UDim2.new(1, -(key + 10), 0.5, 0)
 				end),
-				Size = UDim2.fromOffset(22, 16),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(badgeWidth(use, use(unreadTotal)), 16)
+				end),
 				Visible = scope:Computed(function(use): boolean
 					return use(unreadTotal) > 0
 				end),
@@ -626,11 +655,18 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 		Size = UDim2.new(1, -2 * PAD, 0, TABS_H),
 		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("Frame")({
+			-- the tabs scroll sideways in their room (six Polish names pass ~300 px), never under the pin
+			scope:New("ScrollingFrame")({
 				Name = "List",
 				Size = UDim2.new(1, -(TABS_H + PAD), 1, 0),
 				BackgroundTransparency = 1,
-				ClipsDescendants = false,
+				BorderSizePixel = 0,
+				ClipsDescendants = true,
+				ScrollingDirection = Enum.ScrollingDirection.X,
+				ScrollBarThickness = 0,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.X,
+				ElasticBehavior = Enum.ElasticBehavior.Never,
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
@@ -701,14 +737,20 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 	local targetText = scope:Computed(function(use): string
 		return `{targetLabel(use)} ›`
 	end)
+	-- the channel name's width: measured, at most TARGET_SHARE of the input (a long whisper name is cut)
+	local rootW = scope:Value(ChatPanel.BASE_W)
+	local targetW = scope:Computed(function(use): number
+		local want = TextMeasure.width(use, use(targetText), Theme.Fonts.BodyBold, SMALL_TEXT) + 6
+		local room = (use(rootW) - 2 * PAD - 12) * TARGET_SHARE
+		return math.min(want, math.max(40, room))
+	end)
 	local textBox = scope:New("TextBox")({
 		Name = "Box",
 		Position = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(TextMeasure.width(use, use(targetText), Theme.Fonts.BodyBold, SMALL_TEXT) + 10, 0)
+			return UDim2.fromOffset(use(targetW) + 4, 0)
 		end),
 		Size = scope:Computed(function(use): UDim2
-			local w = TextMeasure.width(use, use(targetText), Theme.Fonts.BodyBold, SMALL_TEXT) + 10
-			return UDim2.new(1, -(w + 4), 1, 0)
+			return UDim2.new(1, -(use(targetW) + 4), 1, 0)
 		end),
 		BackgroundTransparency = 1,
 		ClearTextOnFocus = false,
@@ -774,15 +816,11 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 			scope:New("TextButton")({
 				Name = "Target",
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(
-						0,
-						TextMeasure.width(use, use(targetText), Theme.Fonts.BodyBold, SMALL_TEXT) + 6,
-						1,
-						0
-					)
+					return UDim2.new(0, use(targetW), 1, 0)
 				end),
 				BackgroundTransparency = 1,
 				Text = targetText,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = SMALL_TEXT,
 				TextColor3 = scope:Computed(function(use): Color3
@@ -835,6 +873,9 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 
 	local root = scope:New("Frame")({
 		Name = "ChatPanel",
+		[OnChange("Size")] = function(size: UDim2)
+			rootW:set(size.X.Offset)
+		end,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = HudSlots.point(scope, "chatEstimate", 0, 1),
 		-- as tall as the zone lets it (under the bark slot with a full party), never over BASE_W x OPEN_H

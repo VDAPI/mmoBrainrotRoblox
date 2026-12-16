@@ -25,6 +25,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
+local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -57,6 +59,9 @@ export type Props = {
 	Name: string?,
 	LayoutOrder: UsedAs<number>?,
 	Visible: UsedAs<boolean>?,
+	-- owner 2026-12-16 after testing R02 (the daily contracts' header opened the board instead of folding): a small
+	-- button of its own after the arrow ("Tablica ›"); it takes its own clicks, so the rest of the line only folds
+	Action: { Text: UsedAs<string>, Tip: UsedAs<string>?, OnClick: () -> () }?,
 }
 
 local PanelHeader = {}
@@ -521,6 +526,50 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 		)
 		else {}
 	local medallion: any = if kind then PanelHeader.medallion(scope, kind, medallionSide, { LayoutOrder = 1 }) else {}
+	-- the action button's width (its text measured, so "Tablica" and "Board" both fit), 0 without one
+	local actionProp = props.Action
+	local actionW = scope:Computed(function(use): number
+		if not actionProp then
+			return 0
+		end
+		local text: string = use(actionProp.Text)
+		return TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 12
+	end)
+	local action: any = {}
+	if actionProp then
+		local button = scope:New("TextButton")({
+			Name = "Action",
+			LayoutOrder = 6,
+			Size = scope:Computed(function(use): UDim2
+				local h: number = use(height)
+				return UDim2.fromOffset(use(actionW), math.max(18, h - 10))
+			end),
+			AutoButtonColor = true,
+			BackgroundColor3 = Theme.Iron.Raised,
+			BackgroundTransparency = 0.2,
+			Text = actionProp.Text,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Tiny,
+			TextColor3 = Theme.Brass.Bright,
+			ZIndex = 3,
+			[OnEvent("Activated")] = function()
+				Sounds.play("click")
+				actionProp.OnClick()
+			end,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = Theme.Stroke.Thin,
+					Color = Theme.Brass.Line,
+				}),
+			},
+		})
+		if actionProp.Tip then
+			Tooltip.attach(scope, button :: GuiObject, actionProp.Tip)
+		end
+		action = button
+	end
 	return scope:New("Frame")({
 		Name = props.Name or "Header",
 		LayoutOrder = props.LayoutOrder,
@@ -580,6 +629,10 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 							if use(hasInfo) then
 								taken += INFO + ROW_GAP
 							end
+							local extra: number = use(actionW)
+							if extra > 0 then
+								taken += extra + ROW_GAP
+							end
 							return UDim2.new(1, -taken, 1, 0)
 						end),
 						BackgroundTransparency = 1,
@@ -620,6 +673,7 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 						TextSize = Theme.TextSize.Tiny,
 						TextColor3 = Theme.Iron.TextMuted,
 					}),
+					action,
 				},
 			}),
 		},

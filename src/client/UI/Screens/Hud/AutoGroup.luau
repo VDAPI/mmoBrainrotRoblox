@@ -115,15 +115,18 @@ local function AutoGroup(scope: Scope): { Instance }
 		end
 		local screen: Vector2 = use(Scale.HudSize)
 		local s = HudLayout.scaleOf(pe)
+		-- owner 2026-12-16: the portrait also carries PC's corner scale (its zone's size, HudZones.frameScale); the
+		-- button's own size is its zone's already
+		local k = HudZones.frameScale(screen.X, false)
 		local px, py = HudLayout.inside(
 			(pe.x :: number) * screen.X,
 			(pe.y :: number) * screen.Y,
-			frame.portrait.w * s,
-			frame.portrait.h * s,
+			frame.portrait.w * s * k,
+			frame.portrait.h * s * k,
 			screen.X,
 			screen.Y
 		)
-		return { x = px + frame.autoAt.x * s, y = py + frame.autoAt.y * s, s = s }
+		return { x = px + frame.autoAt.x * s * k, y = py + frame.autoAt.y * s * k, s = s }
 	end)
 	local builtIn = PhoneLayout.Position(scope, "auto", HudSlots.at(scope, "auto"))
 	local size = PhoneLayout.Size(scope, "auto", HudSlots.sizeOf(scope, "auto"))
