@@ -31,6 +31,7 @@ local Npcs = require(Shared.Data.Npcs)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Log = require(Shared.Util.Log)
+local PaidGold = require(Shared.Logic.PaidGold)
 local Mail = require(Shared.Logic.Mail)
 local Net = require(Shared.Net)
 local Notify = require(script.Parent.Parent.Market.Notify)
@@ -53,6 +54,7 @@ local MailService = {
 		"NameService",
 		"SocialService",
 		"WorldService", -- P3: the mailboxes stand on the built maps
+		"PlayerPolicyService",
 	},
 }
 
@@ -89,6 +91,7 @@ local NpcService: any
 local NameService: any
 local SocialService: any
 local WorldService: any
+local PlayerPolicyService: any
 
 local store: KeyStore.KeyStore
 local boxes: { [Player]: Mail.Box } = {}
@@ -736,6 +739,21 @@ end
 -- Sends a letter to a character by name. Order: checks, recipient (NameService), ignore, filter (all yield), checks
 -- again, then gold, postage and items leave the character before the parcel is written; a failed write gives them
 -- back. Returns (ok, errorKey?).
+-- AUD-sklep (2026-12-15): gold bought in the Dragon Shop goes to another account only where PolicyService allows
+-- trading paid items (Logic/PaidGold); the own account's other characters may always get it.
+local function paidGoldOk(player: Player, char: Types.CharacterData, gold: number, userId: number): (boolean, string?)
+	if userId == player.UserId then
+		return true, nil
+	end
+	return PaidGold.canGive(
+		gold,
+		char.gold,
+		char.paidGold,
+		PlayerPolicyService.PaidTradingAllowed(player),
+		"mail.error.paidGold"
+	)
+end
+
 local function sendLetter(player: Player, letter: any): (boolean, string?)
 	local char = character(player)
 	if not char then
@@ -815,6 +833,10 @@ local function sendLetter(player: Player, letter: any): (boolean, string?)
 	if not mayWrite then
 		return false, strangerErr
 	end
+	local paidOk, paidErr = paidGoldOk(player, char, gold, userId)
+	if not paidOk then
+		return false, paidErr
+	end
 	if SocialService.IgnoresUser(player, userId) then
 		return false, "social.error.youIgnore"
 	end
@@ -840,6 +862,10 @@ local function sendLetter(player: Player, letter: any): (boolean, string?)
 	end
 	if char.gold < gold + fee then
 		return false, "mail.error.gold"
+	end
+	local stillOk, stillErr = paidGoldOk(player, char, gold, userId)
+	if not stillOk then
+		return false, stillErr
 	end
 	for slot, uid in uids do
 		local item = InventoryService.Get(player, slot)
@@ -971,6 +997,7 @@ function MailService.Init(registry)
 	NameService = registry.Get("NameService")
 	SocialService = registry.Get("SocialService")
 	WorldService = registry.Get("WorldService")
+	PlayerPolicyService = registry.Get("PlayerPolicyService")
 	store = KeyStore.new(Config.MailStoreName, DataService.HasDataStoreAccess)
 end
 

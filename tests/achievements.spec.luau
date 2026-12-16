@@ -114,7 +114,7 @@ T.describe("Achievements data (S151)", function()
 					end
 				end
 			end
-			T.expect(n).toBe(5) -- 2026-12-12: the two chat frame rewards are gone; 2026-12-15: + 2 of the series of days
+			T.expect(n).toBe(6) -- 2026-12-12: the two chat frame rewards are gone; 2026-12-15: + 2 of the series of days; ALCH-2: aura_cauldron
 			-- and the other way round: an obtain.achievement names the achievement that gives it
 			for _, cosmetic in Cosmetics.list do
 				local achId = cosmetic.obtain and cosmetic.obtain.achievement

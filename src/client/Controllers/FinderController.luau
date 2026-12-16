@@ -81,7 +81,7 @@ local function onJoined(userId: any, name: any, classId: any, level: any)
 	if type(userId) ~= "number" then
 		return
 	end
-	Sounds.play("levelUp")
+	Sounds.play("invite")
 	Prompt.push({
 		class = "invite",
 		icon = "👥",

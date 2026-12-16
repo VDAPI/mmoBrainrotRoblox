@@ -2705,6 +2705,16 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 		m.maxHp = math.floor(m.maxHp * fewHp + 0.5)
 		m.attack *= fewDamage
 	end
+	-- audit lochy R01 P3 (owner 2026-12-15): the world boss's HP follows the crowd (Logic/WorldBoss.hpScale; the
+	-- channel breaks from that HP too, WorldBossService)
+	if def.world then
+		local WorldBoss = (require :: any)("../src/shared/Logic/WorldBoss")
+		local crowd = WorldBoss.hpScale(n)
+		if crowd ~= 1 then
+			m = table.clone(m)
+			m.maxHp = math.floor(m.maxHp * crowd + 0.5)
+		end
+	end
 	local function memberDps(i: number, p: Player, target: any): number
 		return Balance.dps(p, target) * (if o.dpsMul then o.dpsMul[i] or 1 else 1)
 	end
@@ -7011,9 +7021,12 @@ Balance.S149 = {
 	boss = "hrimvald",
 	level = 99, -- the parties of the time rows (players of level 99, convention gear)
 	teams = { 5, 10, 15, 20 },
-	ten = { 9, 12 }, -- minutes of 10 players (and at most enrageAfter)
+	-- audit lochy R01 P3 (owner 2026-12-15): the HP follows the crowd (5 = 45 %, 20 = 100 %), so every crowd of 5-20
+	-- fights about 5-12 min and 5 players win too (S149 was 10 players 9-12 min at full HP, 5 never win)
+	ten = { 6, 9 }, -- minutes of 10 players (and at most enrageAfter)
 	twenty = { 5, 7 }, -- minutes of 20 players
-	fiveLevel = 100, -- 5 players of level 100 still lose
+	five = { 8, 13 }, -- minutes of 5 players of fiveLevel
+	fiveLevel = 100, -- the 5 players' level
 	avoid = { 0.60, 0.90 }, -- the biggest big blow / HP of a Mage L100 (convention gear)
 	avoidTank = 0.70, -- ... of a Warrior L100
 	hit = 0.50, -- the biggest blow that cannot be dodged / HP of a Mage L100
@@ -7126,6 +7139,8 @@ function Balance.targetsS149(): { TargetRow }
 				low, high = S.ten[1], math.min(S.ten[2], def.enrageAfter / 60)
 			elseif n == 20 then
 				low, high = S.twenty[1], S.twenty[2]
+			elseif n == 5 then
+				low, high = S.five[1], S.five[2]
 			end
 			add(`team{n}{at}`, "time", `{name}, {n} graczy L{lv}{suffix}: min`, seconds[n] / 60, low, high, nil, lv)
 		end
@@ -7134,14 +7149,14 @@ function Balance.targetsS149(): { TargetRow }
 			add(`faster{n + 5}{at}`, "time", label, seconds[n + 5] / seconds[n], nil, 1 - 1e-9, nil, L)
 		end
 	end
-	-- 5 players of level 100 never win: the channel stays whole or the time runs out (2026-12-15: the golden circle no
-	-- longer kills a small group standing in it)
+	-- audit lochy R01 P3 (owner 2026-12-15): 5 players of level 100 win before the enrage (the HP of the crowd; S149
+	-- was "5 never win", which left the morning terms with nothing): the channel broken and the time under it
 	do
 		local five = Balance.bossFight(bossId, Balance.team(5, S.fiveLevel))
 		local mech = five.mechanics
-		local loses = not mech.channelBroken or five.seconds > def.timeLimit
-		local label = `{name}: 5 graczy L{S.fiveLevel} przegrywa (1 = tak)`
-		add("five.loses", "mechanics", label, if loses then 1 else 0, 1, nil, nil, S.fiveLevel)
+		local wins = mech.channelBroken and five.seconds < def.enrageAfter
+		local label = `{name}: 5 graczy L{S.fiveLevel} wygrywa przed szałem (1 = tak)`
+		add("five.wins", "mechanics", label, if wins then 1 else 0, 1, nil, nil, S.fiveLevel)
 	end
 	-- the blows on a Mage and a Warrior of level 100 in a party of 10
 	local team = Balance.team(10, L)
@@ -7168,15 +7183,11 @@ function Balance.targetsS149(): { TargetRow }
 		"Mage",
 		100
 	)
-	-- the channel: 10 players break it in time, 5 do not
+	-- the channel: 10 and (audit lochy R01 P3: the HP of the crowd) 5 players break it in time
 	for _, n in { 10, 5 } do
 		local mech = Balance.bossFight(bossId, Balance.team(n, L)).mechanics
 		local label = `{name}: przerwanie zaklęcia, {n} graczy L{L}: s`
-		if n == 10 then
-			add("channel10", "mechanics", label, mech.channelSeconds, nil, mech.channelLimit, nil, L)
-		else
-			add("channel5", "mechanics", label, mech.channelSeconds, mech.channelLimit + 1e-9, nil, nil, L)
-		end
+		add(`channel{n}`, "mechanics", label, mech.channelSeconds, nil, mech.channelLimit, nil, L)
 	end
 	-- three brands: the others in a circle and the branded one (one blast each, on a Mage L100)
 	do
@@ -8708,7 +8719,12 @@ function Balance.sessionNumber(session: string?): number?
 	end
 	-- 2026-12-07: a dated session ("2026-12-07", work after the numbered series) comes after every S<n>
 	local y, m, d = string.match(session or "", "^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
-	return if y then 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number else nil
+	if y then
+		return 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number
+	end
+	-- 2026-12-15: a team round's session ("ALCH-1", docs/ZESPOL.md) comes after every dated one
+	local round = string.match(session or "", "^%u+%-(%d+)$")
+	return if round then 2e8 + tonumber(round) :: number else nil
 end
 
 -- The reasons of `key`: its own entries and those of the longest matching prefix ending in "*" (a newer bulk shift
@@ -9945,6 +9961,7 @@ end
 
 export type MountMaterial = { id: string, n: number, kills: number, kind: string? }
 export type MountUpgrade = {
+	tier: number, -- 2026-12-15: the mount tier (Data/Mounts.UPGRADE[tier])
 	to: number, -- mount level after the step
 	level: number, -- character level needed
 	gold: number,
@@ -9952,6 +9969,7 @@ export type MountUpgrade = {
 	share: number, -- gold / income
 	speedMul: number,
 	mountTime: number,
+	cond: number, -- Condition the step needs
 	mats: { MountMaterial },
 }
 
@@ -9970,42 +9988,59 @@ local function bestPartKind(id: string, level: number): (string?, number)
 	return bestKind, best
 end
 
--- Every step of Data/Mounts.UPGRADE against the gold of the level it needs (the same income as G9 of S84) and the kills
--- its parts take from the best kind of that band.
+-- Every step of Data/Mounts.UPGRADE (every tier, 2026-12-15) against the gold of the level it needs (the same income as
+-- G9 of S84) and the kills its parts take from the best kind of that band.
 function Balance.mountUpgrades(): { MountUpgrade }
 	local out: { MountUpgrade } = {}
-	for to = 2, Config.Mount.maxLevel do
-		local step = MountData.UPGRADE[to]
-		local income = 0
-		for _, c in Balance.CLASSES do
-			income += Balance.levelIncome(c, step.level)
-		end
-		income = math.max(1e-9, income / #Balance.CLASSES)
-		local mats: { MountMaterial } = {}
-		for _, m in step.materials do
-			local kind, per = bestPartKind(m.id, step.level)
-			table.insert(mats, {
-				id = m.id,
-				n = m.n,
-				kind = kind,
-				kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+	for tier, steps in MountData.UPGRADE do
+		for to = 2, Config.Mount.maxLevel do
+			local step = steps[to]
+			local income = 0
+			for _, c in Balance.CLASSES do
+				income += Balance.levelIncome(c, step.level)
+			end
+			income = math.max(1e-9, income / #Balance.CLASSES)
+			local mats: { MountMaterial } = {}
+			for _, m in step.materials do
+				local kind, per = bestPartKind(m.id, step.level)
+				table.insert(mats, {
+					id = m.id,
+					n = m.n,
+					kind = kind,
+					kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+				})
+			end
+			table.insert(out, {
+				tier = tier,
+				to = to,
+				level = step.level,
+				gold = step.gold,
+				income = income,
+				share = step.gold / income,
+				speedMul = MountLogic.tierMul(tier, to),
+				mountTime = MountLogic.mountTime(to),
+				cond = MountData.CONDITION.toLevel[to] or 0,
+				mats = mats,
 			})
 		end
-		table.insert(out, {
-			to = to,
-			level = step.level,
-			gold = step.gold,
-			income = income,
-			share = step.gold / income,
-			speedMul = MountLogic.speedMul(to),
-			mountTime = MountLogic.mountTime(to),
-			mats = mats,
-		})
 	end
+	table.sort(out, function(a, b)
+		if a.tier ~= b.tier then
+			return a.tier < b.tier
+		end
+		return a.to < b.to
+	end)
 	return out
 end
 
-export type MountDrop = { boss: string, mount: string?, mountChance: number, kills: number, days: number }
+export type MountDrop = {
+	boss: string,
+	mount: string?,
+	mountChance: number,
+	kills: number,
+	days: number,
+	pity: number, -- 2026-12-15: the kill that gives it for sure (Logic/Mounts.pityKills)
+}
 
 -- The boss mounts (Data/Mounts.BOSS_DROPS): expected kills and days at the daily limit of kills.
 function Balance.mountDrops(): { MountDrop }
@@ -10020,6 +10055,7 @@ function Balance.mountDrops(): { MountDrop }
 				mountChance = drop.mountChance,
 				kills = kills,
 				days = kills / Config.Boss.dailyRuns,
+				pity = MountLogic.pityKills(drop.mountChance),
 			})
 		end
 	end

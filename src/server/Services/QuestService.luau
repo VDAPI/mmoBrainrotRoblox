@@ -66,6 +66,7 @@ local QuestService = {
 		"SideQuestService",
 		"ContractService", -- S99: hunting contracts (ContractService.Handle)
 		"CosmeticService", -- S97: Reward.cosmetic (the Dragonslayer's mount skin of the quest vaelgrath)
+		"StatService", -- owner 2026-12-15: questDrop (a travel pet) raises the chance of a quest item
 	},
 	-- S155: (player, questId) after a story quest was accepted; TutorialService (the "quest" step)
 	MainAccepted = Signal.new(),
@@ -75,6 +76,7 @@ local PlayerStateService: any
 local CharacterService: any
 local InventoryService: any
 local LevelService: any
+local StatService: any
 local CombatService: any
 local NpcService: any
 local ZoneService: any
@@ -942,6 +944,7 @@ function QuestService.Init(registry)
 	CharacterService = registry.Get("CharacterService")
 	InventoryService = registry.Get("InventoryService")
 	LevelService = registry.Get("LevelService")
+	StatService = registry.Get("StatService")
 	CombatService = registry.Get("CombatService")
 	NpcService = registry.Get("NpcService")
 	ZoneService = registry.Get("ZoneService")
@@ -983,6 +986,7 @@ function QuestService.Start()
 				level = info.level,
 				mapId = info.mapId,
 				areaId = info.areaId,
+				collectMul = 1 + StatService.GetValue(player, "questDrop") / 100, -- QuestLogic.amount
 			})
 		end
 	end)

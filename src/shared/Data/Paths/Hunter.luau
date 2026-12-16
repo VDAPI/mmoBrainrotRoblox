@@ -1,74 +1,143 @@
 --!strict
--- Hunter paths (docs/ROZWOJ.md 11): marksman (single target), trapper (area, traps, poison), scout (party support: marks, falcon, Elite scouting).
--- Numbers are the ROZWOJ 11 starting values ({ rank 1, rank max }, linear); the balance sessions tune them. S144
--- (DESIGN-18 §6.3, §7): the skill nodes went to the weapon pools (Bow, Crossbow) and left nodes of the same ranks
--- (rows and need unchanged); skill nodes only in rows 4 and 8: the Scout's capstone is the Drive (row 8; the Royal
--- Falcon keystone moved to row 10), the Marksman's and the Trapper's capstones are keystones that change a rule (Dead
--- Eye: Logic/DeadEye; Master Trapper: Logic/Crossbow.tipFor) and their rows 4 hold no skill. Nodes that strengthen the
--- falcon, the traps or the aim work while that skill is in the active pool (S138). Shape:
--- Data/Paths/Warrior (S75). Rank-dependent numbers sit in `values`, passive names the field, in modify.bp a number is
--- { ref = "<field>" }. Hooks are the S76 / S77 names (CombatService, Skills/Context, Skills/Companion, Movement.trap);
--- minimapEliteBonus (S78) is read by PartyService and the minimap. `reference` and `itemWeights` never reach the
--- wiki; S148: the directions are published there (DESIGN-18 §14).
+-- Hunter A (docs/zespol/drzewka/lowca/A/PROJEKT.md, KONTRAKT §1-§2): the Hunter's tree in the Drzewka 2.0 model. From
+-- level 10 the first trunk point picks one of three directions for good (marksman / trapper / scout; each works with
+-- the bow and the crossbow: the direction is "how I play", the weapon "what I fight with"). A trunk of 5 rows (10 / 16
+-- / 22 / 28 / 34) teaches the rule; from 40 two branches of 6 rows (40 / 46 / 52 / 60 / 68 / 76) and a keystone (82).
+-- No ranks: a node or a diamond (choice row) costs 3, a keystone 8, its numbers are in its effect. Points as before
+-- (floor(level / 2), 50 at 100): trunk 15 + a full branch 26 + any 3 nodes of the other branch 9 = 50 (two full
+-- branches would be 59). Branch rows open by level and the whole trunk (any rows of the side branch, e.g. 40 + 60 +
+-- 76); the keystone needs the 6 nodes of its own branch (18 branch points), so never in the side branch; at most one.
+-- Every node is passive.hooks = { <hook> = <values field> }; the hooks and the package that reads each are listed in
+-- Data/HunterRules.HOOKS (a hook > 0 switches its rule on, the fixed numbers live in Data/HunterRules/*; the
+-- Marksman's marks* hooks are switches of value 1). Texts:
+-- tree.hunter.node.<nodeId>.name / .desc / .drawback (P0; P7 polishes them). `reference` and `itemWeights` never reach
+-- the wiki.
 
 local SkillData = require("../Skills")
 local Types = require("./Types")
 
 type PathNode = Types.PathNode
-type PathRow = Types.PathRow
+type TreeRow = Types.TreeRow
 
-local function node(pathId: string, name: string, kind: string, maxRank: number, glyph: string, fields: any): PathNode
+local NODE_COST = 3 -- PROJEKT §4: a node or a diamond
+local KEYSTONE_COST = 8 -- PROJEKT §4: a keystone
+local TRUNK_POINTS = 15 -- 5 trunk rows x NODE_COST: every branch row needs the whole trunk
+local KEYSTONE_NEED = 18 -- 6 nodes of its own branch x NODE_COST
+
+-- Crossbow variants (PROJEKT: "kusza ..."): the Hunter's crossbow types
+local CROSSBOW = { main = { "crossbow", "heavycrossbow" } }
+
+-- values / passive.hooks of `hooks` (one values field per hook, named like the hook)
+local function hooked(out: any, hooks: { [string]: number })
+	local values: { [string]: any } = {}
+	local fields: { [string]: string } = {}
+	for hook, value in hooks do
+		values[hook] = value
+		fields[hook] = hook
+	end
+	out.values = values
+	out.passive = { hooks = fields }
+end
+
+-- A node of one rank, cost 3.
+local function node(id: string, glyph: string, hooks: { [string]: number }, extra: { [string]: any }?): PathNode
 	local out: any = {
-		id = `{pathId}_{name}`,
-		kind = kind,
-		maxRank = maxRank,
+		id = id,
+		kind = "passive",
+		maxRank = 1,
+		cost = NODE_COST,
 		glyph = glyph,
-		nameKey = `path.{pathId}.{name}.name`,
-		descKey = `path.{pathId}.{name}.desc`,
+		nameKey = `tree.hunter.node.{id}.name`,
+		descKey = `tree.hunter.node.{id}.desc`,
 	}
-	for key, value in fields do
+	hooked(out, hooks)
+	for key, value in (extra or {}) :: { [string]: any } do
 		out[key] = value
 	end
 	return out :: PathNode
 end
 
--- A skill node: the skill's own glyph and texts.
-local function skill(pathId: string, skillId: string): PathNode
+-- A keystone: cost 8, a drawback text, optionally `disables`.
+local function keystone(id: string, glyph: string, hooks: { [string]: number }, extra: { [string]: any }?): PathNode
+	local fields: { [string]: any } =
+		{ kind = "keystone", cost = KEYSTONE_COST, drawbackKey = `tree.hunter.node.{id}.drawback` }
+	for key, value in (extra or {}) :: { [string]: any } do
+		fields[key] = value
+	end
+	return node(id, glyph, hooks, fields)
+end
+
+-- A direction skill node (id <direction>_<skillId>, cost 3, the skill's glyph); `textId` = the node id of its texts
+-- (tree.hunter.node.*), `hooks` = hooks it switches on with the skill.
+local function skill(dirId: string, skillId: string, textId: string?, hooks: { [string]: number }?): PathNode
 	local def = SkillData.get(skillId)
 	assert(def, `Paths/Hunter: unknown skill {skillId}`)
+	assert(def.path == dirId, `Paths/Hunter: {skillId} needs path {dirId}`)
+	local id = `{dirId}_{skillId}`
+	local texts = textId or id
 	local out: any = {
-		id = `{pathId}_{skillId}`,
+		id = id,
 		kind = "skill",
 		maxRank = 1,
+		cost = NODE_COST,
 		skill = skillId,
 		glyph = def.glyph,
-		nameKey = def.nameKey,
-		descKey = def.descKey,
+		nameKey = `tree.hunter.node.{texts}.name`,
+		descKey = `tree.hunter.node.{texts}.desc`,
 	}
+	if hooks then
+		hooked(out, hooks)
+	end
 	return out :: PathNode
 end
 
-local function row(choice: boolean, nodes: { PathNode }): PathRow
-	return { choice = choice, nodes = nodes }
+-- Trunk rows: 10 / 16 / 22 / 28 / 34, need 0 / 3 / 6 / 9 / 12 trunk points.
+local TRUNK_LEVELS = { 10, 16, 22, 28, 34 }
+local function trunk(rows: { { any } }): { TreeRow }
+	local out: { TreeRow } = {}
+	for i, spec in rows do
+		table.insert(out, { level = TRUNK_LEVELS[i], need = (i - 1) * NODE_COST, kind = spec[1], nodes = spec[2] })
+	end
+	return out
 end
 
-local function ref(field: string): any
-	return { ref = field }
+-- Branch rows: 40 / 46 / 52 / 60 / 68 / 76 open by level and the whole trunk (scope "trunk": free order in the side
+-- branch, PROJEKT §4), then the keystone at 82 with the 6 nodes of its own branch (scope "branch").
+local BRANCH_LEVELS = { 40, 46, 52, 60, 68, 76 }
+local function branch(dirId: string, id: string, glyph: string, rows: { { any } }, ks: PathNode): Types.BranchDef
+	local out: { TreeRow } = {}
+	for i, spec in rows do
+		table.insert(out, {
+			level = BRANCH_LEVELS[i],
+			need = TRUNK_POINTS,
+			needScope = "trunk",
+			kind = spec[1],
+			nodes = spec[2],
+		})
+	end
+	table.insert(out, { level = 82, need = KEYSTONE_NEED, needScope = "branch", kind = "keystone", nodes = { ks } })
+	return {
+		id = id,
+		nameKey = `tree.hunter.branch.{dirId}.{id}.name`,
+		descKey = `tree.hunter.branch.{dirId}.{id}.desc`,
+		glyph = glyph,
+		rows = out,
+	}
 end
-
--- team hook (S57 marker; S138: 1/3 below TEAM_FULL_POINTS in the direction)
-local TEAM_DIP = 1 / 3
 
 local M, T, S = "marksman", "trapper", "scout"
 
-local marksman: Types.PathDef = {
+-- 1. Marksman (gold, one target / boss): Focus ----------------------------------------------------------------------
+local marksman: Types.DirectionDef = {
 	id = M,
 	class = "Hunter",
 	order = 1,
 	role = "damage",
-	nameKey = "path.marksman.name",
-	descKey = "path.marksman.desc",
+	nameKey = "tree.hunter.dir.marksman.name",
+	descKey = "tree.hunter.dir.marksman.desc",
 	titleId = "path_marksman",
+	-- the direction's signature weapons (S138: PathDef.weapon blocks nothing; every node works with a bow and a
+	-- crossbow): item weights, the balance model's weapon spread (R5) and the icon
 	weapon = { main = { "longbow", "heavycrossbow" } },
 	statPlan = { dex = 4, vit = 1 },
 	itemWeights = {
@@ -91,129 +160,114 @@ local marksman: Types.PathDef = {
 			harrying = 0.3,
 		},
 	},
-	rows = {
-		row(false, {
-			-- S144: Piercing Arrow is the Crossbow's A1; True Fletching takes its one rank
-			node(M, "fletching", "passive", 1, "→", {
-				values = { fletching = 3 },
-				passive = { flat = { critDmg = "fletching" } },
-			}),
-			node(M, "steadyHand", "passive", 3, "✋", {
-				values = { steadyHand = { 1, 3 } },
-				passive = { flat = { critChance = "steadyHand" } },
-			}),
-		}),
-		row(false, {
-			node(M, "rhythm", "modify", 3, "♬", {
-				values = { rhythm = { 20, 50 } },
-				modify = { skill = "aimedShot", bp = { critCdr = ref("rhythm") } },
-			}),
-			node(M, "precision", "passive", 3, "☆", {
-				values = { precision = { 5, 15 } },
-				passive = { flat = { critDmg = "precision" } },
-			}),
-		}),
-		row(true, {
-			node(M, "weakSpot", "passive", 3, "⊙", {
-				values = { weakSpot = { 3, 9 } },
-				passive = { hooks = { weakSpot = "weakSpot" } },
-			}),
-			node(M, "slayer", "passive", 3, "👑", {
-				values = { slayer = { 4, 12 } },
-				passive = { hooks = { bossDamage = "slayer", eliteDamage = "slayer" } },
-			}),
-		}),
-		row(false, {
-			-- S144: Draw a Bead is the Hunter's common C3; Patience takes its one rank (Draw a Bead +1 crit point)
-			node(M, "patience", "modify", 1, "◎", {
-				values = { patience = 1 },
-				modify = { skill = "drawBead", bp = { values = { crit = ref("patience") } } },
-			}),
-			node(M, "heldBreath", "modify", 3, "○", {
-				values = { heldBreath = { 0.25, 0.75 } },
-				modify = { skill = "drawBead", bp = { add = { effectDuration = ref("heldBreath") } } },
-			}),
-		}),
-		row(false, {
-			node(M, "longShot", "modify", 3, "→", {
-				values = { longShot = { 3, 8 } },
-				modify = { skill = "aimedShot", bp = { values = { dmg = ref("longShot") } } },
-			}),
-			node(M, "keenSight", "passive", 3, "◉", {
-				values = { keenSight = { 0.3, 0.9 } },
-				passive = { flat = { critChance = "keenSight" } },
-			}),
-		}),
-		row(true, {
-			node(M, "coupDeGrace", "passive", 3, "⚰", {
-				values = { coupDeGrace = { 1.7, 5 } },
-				passive = { hooks = { executioner = "coupDeGrace" } },
-			}),
-			node(M, "reflex", "passive", 3, "⚡", {
-				values = { reflex = { 2, 6 } },
-				passive = { flat = { dodge = "reflex" } },
-			}),
-		}),
-		row(false, {
-			-- S144: Storm Arrow is the Bow's U; Poise takes its one rank
-			node(M, "poise", "passive", 1, "⚖", {
-				values = { poise = 0.5 },
-				passive = { flat = { critChance = "poise" } },
-			}),
-			node(M, "tempest", "modify", 3, "⚡", {
-				values = { tempest = { 0.92, 0.78 } },
-				modify = { skill = "stormArrow", bp = { mul = { cooldown = ref("tempest") } } },
-			}),
-		}),
-		-- S144: Heartseeker is the Bow's S3; the capstone is the keystone Dead Eye (DESIGN-18 §7: no skill in row 8 of the
-		-- Marksman): the main hits of one-target skills on a target at deadEye % health or more always crit, with any
-		-- weapon (Logic/DeadEye; Skills/Context, the model)
-		row(false, {
-			node(M, "deadEye", "keystone", 1, "◉", {
-				values = { deadEye = 80, deadEyeDmg = 10 },
-				passive = { flat = { critDmg = "deadEyeDmg" }, hooks = { deadEye = "deadEye" } },
-			}),
-		}),
-		row(true, {
-			node(M, "deadlyTip", "modify", 3, "↗", {
-				values = { deadlyTip = { 25, 36 } },
-				-- the breakpoint overrides the finisher fields it gives (S76): the threshold, not the multiplier
-				modify = { skill = "heartseeker", bp = { finisher = { hp = ref("deadlyTip") } } },
-			}),
-			node(M, "sniper", "modify", 3, "◎", {
-				values = { sniper = { -0.2, -0.6 } },
-				modify = { skill = "heartseeker", bp = { add = { castTime = ref("sniper") } } },
-			}),
-		}),
-		row(false, {
-			node(M, "grit", "passive", 3, "❤", {
-				values = { grit = { 4, 11 } },
-				passive = { pct = { maxHp = "grit" } },
-			}),
-			node(M, "coldBlood", "passive", 3, "❄", {
-				values = { coldBlood = { 7, 21 } },
-				passive = { pct = { armor = "coldBlood" } },
-			}),
-		}),
-		row(false, {
-			node(M, "heartseeker2", "modify", 2, "👑", {
-				values = { kingslayer = { 15, 30 } },
-				modify = { skill = "heartseeker", bp = { values = { dmg = ref("kingslayer") } } },
-			}),
-		}),
+	trunk = trunk({
+		-- Focus: the value is the bow's bonus %, the crossbow's in its variant (HunterRules/Focus reads its own numbers)
+		{
+			"normal",
+			{
+				node(
+					"marksman_focus",
+					"◎",
+					{ focus = 30 },
+					{ variants = { { weapon = CROSSBOW, values = { focus = 50 } } } }
+				),
+			},
+		},
+		-- Dead Eye: the hook is the health threshold % of a sure crit (Logic/DeadEye): a target at full health
+		{ "normal", { node("marksman_deadEye", "◉", { deadEye = 100 }) } },
+		{
+			"choice",
+			{
+				node("marksman_patience", "○", { marksPatience = 1 }),
+				node("marksman_quickHand", "✋", { focusOnDisengage = 1 }),
+			},
+		},
+		{ "normal", { node("marksman_weakSpot", "⊙", { marksWeakSpot = 1 }) } },
+		{
+			"choice",
+			{
+				node("marksman_slayer", "👑", { focusBoss = 2 }),
+				node("marksman_executioner", "⚰", { marksExecutioner = 1 }),
+			},
+		},
+	}),
+	branches = {
+		branch(
+			M,
+			"kingslayer",
+			"👑",
+			{
+				{ "normal", { node("marksman_kingsHead", "↗", { marksKingsArrow = 1 }) } },
+				{
+					"choice",
+					{
+						node("marksman_deadlyHead", "☆", { marksDeadlyArrow = 1 }),
+						node("marksman_longBreath", "≈", { focusCharges = 3 }),
+					},
+				},
+				{ "normal", { node("marksman_splitArmor", "⚒", { marksSplitArmor = 1 }) } },
+				{
+					"choice",
+					{
+						node("marksman_countdown", "⌛", { marksCountdown = 1 }),
+						node("marksman_verdict", "⚖", { marksVerdict = 1 }),
+					},
+				},
+				{ "normal", { node("marksman_unshaken", "⛰", { marksUnmoved = 1 }) } },
+				{
+					"choice",
+					{
+						node("marksman_sharedTarget", "∞", { marksSharedTarget = 1 }),
+						node("marksman_loneWolf", "◐", { marksLoneWolf = 1 }),
+					},
+				},
+			},
+			keystone(
+				"marksman_oneShot",
+				"◉",
+				{ marksOneShot = 1 },
+				{ disables = { nodes = { "marksman_countdown" } } }
+			)
+		),
+		branch(M, "bountyHunter", "⚜", {
+			{ "normal", { node("marksman_quarryTrail", "👁", { focusOnEliteHit = 1 }) } },
+			{
+				"choice",
+				{
+					node("marksman_finisher", "↘", { marksFinisher = 1 }),
+					node("marksman_pursuit", "»", { pursuit = 40 }),
+				},
+			},
+			{ "normal", { node("marksman_trophies", "⚜", { trophies = 1 }) } },
+			{
+				"choice",
+				{
+					node("marksman_sighting", "⚠", { spotRare = 1 }),
+					node("marksman_partySpoils", "⚖", { trophyParty = 1 }),
+				},
+			},
+			{ "normal", { node("marksman_hunterEye", "⊙", { hunterEye = 1 }) } },
+			{
+				"choice",
+				{
+					node("marksman_headhunter", "☆", { eliteHunt = 5 }),
+					node("marksman_trophySeal", "▣", { trophySeal = 15 }),
+				},
+			},
+		}, keystone("marksman_contract", "✉", { contract = 40 })),
 	},
-	reference = {},
 }
 
-local trapper: Types.PathDef = {
+-- 2. Trapper (green, area / traps / poison): Hunter's Snare --------------------------------------------------------
+local trapper: Types.DirectionDef = {
 	id = T,
 	class = "Hunter",
 	order = 2,
 	role = "damage",
-	nameKey = "path.trapper.name",
-	descKey = "path.trapper.desc",
+	nameKey = "tree.hunter.dir.trapper.name",
+	descKey = "tree.hunter.dir.trapper.desc",
 	titleId = "path_trapper",
-	weapon = { main = { "crossbow", "bow" } },
+	weapon = { main = { "crossbow", "bow" } }, -- signature weapons (see the Marksman)
 	statPlan = { dex = 3, vit = 1 },
 	itemWeights = {
 		stats = {
@@ -232,150 +286,105 @@ local trapper: Types.PathDef = {
 			harrying = 0.3,
 		},
 	},
-	rows = {
-		row(false, {
-			-- S144: Frost Trap is the Crossbow's K1; Hunter's Leathers take its one rank
-			node(T, "leathers", "passive", 1, "▣", {
-				values = { leathers = 1 },
-				passive = { pct = { maxHp = "leathers" } },
-			}),
-			node(T, "venom", "passive", 3, "☠", {
-				values = { venom = { 10, 30 } },
-				passive = { hooks = { poisonDamage = "venom" } },
-			}),
-		}),
-		row(false, {
-			node(T, "virulence", "modify", 3, "⚗", {
-				values = { virulence = { 2, 6 } },
-				modify = {
-					skill = "venomArrow",
-					bp = { add = { effectDuration = ref("virulence") }, poisonStacks = 3 },
+	trunk = trunk({
+		-- Venom Tips: poison stacks per hit (the crossbow 2)
+		{
+			"normal",
+			{
+				node(
+					"trapper_venomTips",
+					"☠",
+					{ venomTips = 1 },
+					{ variants = { { weapon = CROSSBOW, values = { venomTips = 2 } } } }
+				),
+			},
+		},
+		{ "skill", { skill(T, "huntersSnare", nil, { huntersSnare = 1 }) } },
+		{
+			"choice",
+			{
+				node("trapper_huntingGround", "⛺", { huntingGround = 30 }),
+				node("trapper_lure", "🌿", { snareLure = 6 }),
+			},
+		},
+		{ "normal", { node("trapper_contagion", "☣", { contagion = 1 }) } },
+		{
+			"choice",
+			{
+				node("trapper_thrift", "⚖", { thrift = 5 }),
+				node("trapper_toxicologist", "⚕", { toxicologist = 15 }),
+			},
+		},
+	}),
+	branches = {
+		branch(T, "snarer", "⛓", {
+			{ "normal", { node("trapper_blastSnares", "✽", { snareBlast = 60 }) } },
+			{
+				"choice",
+				{
+					node("trapper_denseSnares", "⁜", { snareTriple = 3 }),
+					node("trapper_snareChain", "⛓", { snareChain = 1 }),
 				},
-			}),
-			node(T, "thrift", "passive", 3, "⚖", {
-				values = { thrift = { 10, 30 } },
-				passive = { hooks = { trapCost = "thrift" } },
-			}),
-		}),
-		row(true, {
-			node(T, "contagion", "passive", 3, "☣", {
-				values = { contagion = { 1, 3 } },
-				passive = { hooks = { poisonSpread = "contagion" } },
-			}),
-			node(T, "toxicologist", "passive", 3, "⚕", {
-				values = { toxicologist = { 4, 10 } },
-				passive = { hooks = { poisonedGuard = "toxicologist" } },
-			}),
-		}),
-		row(false, {
-			-- S144: Venom Snare is the Crossbow's A2; Bait takes its one rank (Venom Snare's poison +10 points)
-			node(T, "bait", "modify", 1, "🌿", {
-				values = { bait = 10 },
-				modify = { skill = "venomSnare", bp = { values = { poison = ref("bait") } } },
-			}),
-			node(T, "huntingGround", "passive", 3, "⛺", {
-				values = { huntingGround = { 2, 5 } },
-				passive = { hooks = { areaSkillDamage = "huntingGround" } },
-			}),
-		}),
-		row(false, {
-			node(T, "bitingRain", "modify", 3, "☂", {
-				values = { bitingWave = { 4, 11 }, bitingField = { 2.5, 7.5 } },
-				modify = {
-					skill = "arrowRain",
-					bp = {
-						firstWave = ref("bitingWave"),
-						lingering = { kind = "poison", duration = 4, pct = ref("bitingField") },
-					},
+			},
+			{ "normal", { node("trapper_thornRain", "☂", { thornRain = 30 }) } },
+			{
+				"choice",
+				{
+					-- Entrapment: the old trap hook (Skills/Types/Movement.trap): + seconds of every trap's hold
+					node("trapper_entrapment", "⛓", { trapRootDuration = 1 }),
+					node("trapper_exposed", "◎", { snareExposed = 15 }),
 				},
-			}),
-			node(T, "spoils", "passive", 3, "⚡", {
-				values = { spoils = { 1, 2 } },
-				passive = { hooks = { trapEnergy = "spoils" } },
-			}),
-		}),
-		row(true, {
-			node(T, "blastTrap", "modify", 3, "✽", {
-				values = { blastDmg = { 12, 38 }, blastPoison = { 9, 25 } },
-				modify = {
-					skill = "frostTrap",
-					bp = {
-						values = { dmg = ref("blastDmg"), poison = ref("blastPoison") },
-						-- the same effect as Frost Trap 5B: it merges, the poison values add up (S78 D4)
-						effect = { kind = "poison", duration = 6, value = "poison" },
-					},
+			},
+			-- Snare Master: Hunter's Snare 2 charges (the value = extra charges, as disengageCharges: an entry of
+			-- Logic/SkillCharges' charge hooks, P3 / P9)
+			{ "normal", { node("trapper_snareMaster", "※", { huntersSnareCharges = 1 }) } },
+			{
+				"choice",
+				{
+					node("trapper_fortress", "🛡", { snareFortress = 20 }),
+					node("trapper_mobileSnares", "⇐", { snareMobile = 1 }),
 				},
-			}),
-			node(T, "entrap", "passive", 3, "⛓", {
-				values = { entrap = { 0.5, 1.5 } },
-				passive = { hooks = { trapRootDuration = "entrap" } },
-			}),
-		}),
-		row(false, {
-			-- S144: Camouflage is the Crossbow's O1; Stalker takes its one rank
-			node(T, "stalker", "passive", 1, "◐", {
-				values = { stalker = 1 },
-				passive = { flat = { dodge = "stalker" } },
-			}),
-			node(T, "ambush", "modify", 3, "◐", {
-				values = { ambush = { 0.9, 0.7 } },
-				modify = { skill = "camouflage", bp = { mul = { cooldown = ref("ambush") } } },
-			}),
-		}),
-		-- S144: Snarefield is the Crossbow's U; the capstone is the keystone Master Trapper (DESIGN-18 §7: no skill in row
-		-- 8 of the Trapper): every hit of a trap adds a stack of the tip poison worth at least masterTip % without the
-		-- tip's gap (Logic/Crossbow.tipFor; Toxic Tips not needed), and every poison of the Hunter is stronger
-		row(false, {
-			node(T, "masterTrapper", "keystone", 1, "⛓", {
-				values = { masterTip = 15, masterVenom = 10 },
-				passive = { hooks = { masterTrapper = "masterTip", poisonDamage = "masterVenom" } },
-			}),
-		}),
-		row(true, {
-			node(T, "denseSnares", "modify", 3, "⁜", {
-				values = { denseSnares = { 1, 3 } },
-				modify = { skill = "snarefield", bp = { add = { hits = ref("denseSnares") } } },
-			}),
-			node(T, "numbingVenom", "passive", 3, "≈", {
-				values = { numbingVenom = { 10, 20 } },
-				passive = { hooks = { poisonSlow = "numbingVenom" } },
-			}),
-		}),
-		row(false, {
-			node(T, "basilisk", "passive", 3, "🐍", {
-				values = { basilisk = { 2.5, 7.5 } },
-				passive = { hooks = { poisonDamage = "basilisk" } },
-			}),
-			node(T, "woodsman", "passive", 3, "🌲", {
-				values = { woodsman = { 5, 14 } },
-				passive = { pct = { maxHp = "woodsman" } },
-			}),
-		}),
-		row(false, {
-			node(T, "snarefield2", "modify", 2, "◆", {
-				values = { deathField = { 24, 47 } },
-				modify = {
-					skill = "snarefield",
-					bp = {
-						values = { poison = ref("deathField") },
-						effect = { kind = "poison", duration = 6, value = "poison" },
-					},
+			},
+		}, keystone("trapper_killingField", "◆", { snareRing = 1 })),
+		branch(T, "poisoner", "☠", {
+			{ "normal", { node("trapper_virulence", "⚗", { poisonCap = 8 }) } },
+			{
+				"choice",
+				{
+					node("trapper_venomBurst", "✽", { venomBurst = 1 }),
+					node("trapper_paralysis", "≈", { paralysis = 30 }),
 				},
-			}),
-		}),
+			},
+			{ "normal", { node("trapper_toxicCloud", "☁", { toxicCloud = 1 }) } },
+			{
+				"choice",
+				{
+					node("trapper_epidemic", "☣", { epidemic = 3 }),
+					node("trapper_basilisk", "🐍", { basilisk = 1 }),
+				},
+			},
+			{ "normal", { node("trapper_corrosive", "⚗", { corrosive = 15 }) } },
+			{
+				"choice",
+				{
+					node("trapper_reaper", "⚰", { reaper = 2 }),
+					node("trapper_forestRemedy", "🌲", { forestCure = 3 }),
+				},
+			},
+		}, keystone("trapper_plague", "☣", { plague = 2 })),
 	},
-	reference = {},
 }
 
-local scout: Types.PathDef = {
+-- 3. Falconer (blue, support / control / PvP): the falcon and Dive --------------------------------------------------
+local scout: Types.DirectionDef = {
 	id = S,
 	class = "Hunter",
 	order = 3,
 	role = "support",
-	nameKey = "path.scout.name",
-	descKey = "path.scout.desc",
+	nameKey = "tree.hunter.dir.scout.name",
+	descKey = "tree.hunter.dir.scout.desc",
 	titleId = "path_scout",
-	weapon = { main = { "shortbow", "bow" } },
+	weapon = { main = { "shortbow", "bow", "crossbow" } }, -- signature weapons; the crossbow of "Cień Areny" (PROJEKT §5)
 	statPlan = { dex = 3, vit = 2 },
 	itemWeights = {
 		stats = {
@@ -394,143 +403,107 @@ local scout: Types.PathDef = {
 			easyPrey = 0.3,
 		},
 	},
-	rows = {
-		row(false, {
-			-- S144: Agility is the Bow's P2; Fleet Foot takes its one rank
-			node(S, "fleet", "passive", 1, "→", {
-				values = { fleet = 3 },
-				passive = { flat = { moveSpeed = "fleet" } },
-			}),
-			node(S, "eye", "passive", 3, "👁", {
-				values = { eye = { 60, 180 } },
-				passive = { hooks = { minimapEliteBonus = "eye" } },
-				dipScale = TEAM_DIP, -- team hook (S57 marker; S138: 1/3 below TEAM_FULL_POINTS in the direction)
-			}),
-		}),
-		row(false, {
-			node(S, "spotting", "passive", 3, "◎", {
-				values = { spotting = { 2, 6 } },
-				passive = { hooks = { spotOnHit = "spotting" } },
-				dipScale = TEAM_DIP, -- team hook (S57 marker; S138: 1/3 below TEAM_FULL_POINTS in the direction)
-			}),
-			node(S, "vigilance", "passive", 3, "⚠", {
-				values = { vigilance = { 10, 20 } },
-				passive = { hooks = { vigilanceMove = "vigilance" } },
-				dipScale = TEAM_DIP, -- team hook (S57 marker; S138: 1/3 below TEAM_FULL_POINTS in the direction)
-			}),
-		}),
-		row(true, {
-			node(S, "quickFingers", "passive", 3, "»", {
-				values = { quickFingers = { 3, 9 } },
-				passive = { flat = { atkSpeed = "quickFingers" } },
-			}),
-			node(S, "lightStep", "passive", 3, "〰", {
-				values = { lightStep = { 2, 6 } },
-				passive = { flat = { dodge = "lightStep" } },
-			}),
-		}),
-		row(false, {
-			-- S144: the Falcon is the Bow's K2; Falconer takes its one rank (the Falcon stays 2 s longer)
-			node(S, "falconer", "modify", 1, "⌒", {
-				values = { falconer = 2 },
-				modify = { skill = "falcon", bp = { add = { duration = ref("falconer") } } },
-			}),
-			node(S, "talons", "modify", 3, "∨", {
-				values = { talons = { 10, 29 } },
-				modify = { skill = "falcon", bp = { values = { dmg = ref("talons") } } },
-			}),
-		}),
-		row(false, {
-			node(S, "bond", "passive", 3, "∞", {
-				-- bondDive only for the text: falconBond x HOOK_RULES.royalFalcon.bondDive (Skills/Companion)
-				values = { bond = { 1.3, 3.8 }, bondDive = { 13, 38 } },
-				passive = { hooks = { falconBond = "bond" } },
-			}),
-			node(S, "hardy", "passive", 3, "⛰", {
-				values = { hardy = { 0.8, 2.5 } },
-				passive = { pct = { maxHp = "hardy" } },
-			}),
-		}),
-		row(true, {
-			node(S, "retreat", "modify", 3, "⇐", {
-				values = { retreat = { 0.9, 0.7 } },
-				modify = { skill = "disengage", bp = { mul = { cooldown = ref("retreat") } } },
-			}),
-			node(S, "warning", "passive", 3, "🛡", {
-				values = { warning = { 5, 15 } },
-				passive = { hooks = { vigilanceGuard = "warning" } },
-			}),
-		}),
-		row(false, {
-			-- S144: Hunter's Mark is the Hunter's common C2; Keen Mark takes its one rank (+0.5 vulnerability points)
-			node(S, "keenMark", "modify", 1, "◎", {
-				values = { keenMark = 0.5 },
-				modify = { skill = "huntersMark", bp = { values = { vuln = ref("keenMark") } } },
-			}),
-			node(S, "trail", "modify", 3, "→", {
-				values = { trail = { 10, 20 } },
-				modify = { skill = "huntersMark", bp = { markJump = ref("trail") } },
-			}),
-		}),
-		-- S144: the Drive is the Scout's capstone (row 8, DESIGN-18 §7); the Royal Falcon keystone moved to row 10
-		row(false, { skill(S, "drive") }),
-		row(true, {
-			node(S, "quickMark", "modify", 3, "⌛", {
-				values = { quickMark = { 0.91, 0.74 } },
-				modify = { skill = "huntersMark", bp = { mul = { cooldown = ref("quickMark") } } },
-			}),
-			node(S, "duet", "passive", 3, "∞", {
-				values = { duet = { 10, 30 } },
-				passive = { hooks = { falconDamage = "duet" } },
-			}),
-		}),
-		row(false, {
-			-- the first keystone of the game: the rule lives in Skills/Companion (S77), the numbers in
-			-- HOOK_RULES.royalFalcon. S144: row 10 (was the capstone of row 8; the Drive took row 8)
-			node(S, "royalFalcon", "keystone", 1, "👑", {
-				values = { on = { 1, 1 } },
-				passive = { hooks = { royalFalcon = "on" } },
-			}),
-			node(S, "beater", "modify", 3, "🚩", {
-				values = { beater = { 1.8, 5.5 } },
-				-- one kind each (S75 add.<kind>Duration): the 10B root stays 1 s
-				modify = {
-					skill = "drive",
-					bp = { add = { vulnerabilityDuration = ref("beater"), slowDuration = ref("beater") } },
+	trunk = trunk({
+		-- Falcon Companion: the permanent falcon (hook falconCompanion) and the direction skill Dive
+		{ "skill", { skill(S, "falconDive", "scout_companion", { falconCompanion = 1 }) } },
+		{ "normal", { node("scout_marked", "◎", { falconMark = 6 }) } },
+		{
+			"choice",
+			{
+				node("scout_vigilance", "⚠", { vigilance = 15 }),
+				node("scout_warning", "🛡", { warning = 15 }),
+			},
+		},
+		{ "skill", { skill(S, "drive") } },
+		{
+			"choice",
+			{
+				node("scout_blinding", "○", { diveBlind = 20 }),
+				node("scout_talons", "∨", { falconTalons = 2 }),
+			},
+		},
+	}),
+	branches = {
+		branch(S, "guide", "⌒", {
+			{ "normal", { node("scout_woundedTrail", "→", { woundedTrail = 20 }) } },
+			{
+				"choice",
+				{
+					node("scout_whistle", "♬", { diveInterrupt = 1 }),
+					node("scout_guardFalcon", "🛡", { falconGuard = 15 }),
 				},
-			}),
-		}),
-		row(false, {
-			node(S, "royalFalcon2", "passive", 2, "👑", {
-				values = { sovereignPace = { 19, 38 }, sovereignMark = { 0.1, 0.2 } },
-				passive = { hooks = { falconInterval = "sovereignPace", spotBonus = "sovereignMark" } },
-			}),
-		}),
+			},
+			{ "normal", { node("scout_rallyingCry", "🚩", { nagCry = 15 }) } },
+			{
+				"choice",
+				{
+					node("scout_quickMark", "⌛", { markFast = 50 }),
+					node("scout_deepMark", "◉", { markDeep = 4 }),
+				},
+			},
+			{ "normal", { node("scout_falconShield", "▣", { diveShield = 10 }) } },
+			{
+				"choice",
+				{
+					node("scout_tandem", "∞", { duetDive = 1 }),
+					node("scout_commander", "☆", { commander = 10 }),
+				},
+			},
+		}, keystone("scout_lordOfHunt", "👑", { sovereign = 15 })),
+		branch(S, "skirmisher", "〰", {
+			{ "normal", { node("scout_momentum", "»", { momentum = 40 }) } },
+			{
+				"choice",
+				{
+					-- Retreat: Disengage 2 charges (P6d, Scout.CHARGE_HOOKS: the value = extra charges; with Elusive 3)
+					node("scout_retreat", "⇐", { disengageCharges = 1 }),
+					node("scout_shadowStep", "◐", { shadowStep = 1 }),
+				},
+			},
+			{ "normal", { node("scout_bindingShot", "⛓", { momentumRoot = 1 }) } },
+			{
+				"choice",
+				{
+					node("scout_decoy", "◇", { decoy = 2 }),
+					node("scout_torment", "⚕", { diveHealCut = 20 }),
+				},
+			},
+			{ "normal", { node("scout_lightFoot", "〰", { momentumOnDodge = 3 }) } },
+			{
+				"choice",
+				{
+					node("scout_duel", "⚔", { duel = 15 }),
+					node("scout_harassment", "≈", { harass = 50 }),
+				},
+			},
+		}, keystone("scout_elusive", "⚡", { momentumElusive = 1, disengageCharges = 2, frailty = 25 })),
 	},
-	reference = {},
 }
 
--- Model builds (ROZWOJ 7.5, 11.3-11.5; shape in Data/Paths/Types): each spends exactly pointsAt(100) = 50 points.
--- r7Exempt (Trapper, 15.4.2) and notInZone are read by the balance model, never by the game.
--- S144 (DESIGN-18 §6.3, §13): one build per pool and leading direction (the Marksman with a longbow and the Scout with a
--- shortbow in the Bow pool, the Trapper with a crossbow in the Crossbow pool), the moved skill nodes replaced by the
--- nodes of the same ranks, `ranks` = the order the model buys skill ranks in. A rotation lists the skills of both pools
--- (a skill of the other pool has no rank and is skipped), so the model measures a build with the other weapon too (S90).
+-- Model builds (ROZWOJ 7.5; shape in Data/Paths/Types): each spends exactly pointsFor(100) = 50 points: the trunk (15),
+-- the main branch with its keystone (26) and three nodes of the other branch (9), bought in that order. Two per
+-- direction (ids kept from the old tree for the balance model's targets); r7Exempt (the Trapper, 15.4.2) and
+-- notInZone are read by the balance model, never by the game. A rotation lists the skills of both pools (a skill of the
+-- other pool has no rank and is skipped), so the model measures a build with the other weapon too (S90).
 local function build(
 	id: string,
 	main: string,
 	stats: { [string]: number },
-	nodes: { { any } },
+	nodes: { string },
 	bp: { [string]: "a" | "b" },
 	rotation: { { [string]: any } },
 	ranks: { string },
 	r7Exempt: boolean?
 ): Types.ReferenceBuild
+	local list: { { any } } = {}
+	for _, nodeId in nodes do
+		table.insert(list, { nodeId :: any, 1 })
+	end
 	return {
 		id = id,
 		r7Exempt = r7Exempt,
 		weapon = { main = main, offhand = "quiver" },
-		nodes = nodes,
+		nodes = list,
 		bp = bp,
 		stats = stats,
 		rotation = rotation,
@@ -539,35 +512,8 @@ local function build(
 end
 
 -- Marksman ------------------------------------------------------------------------------------------------------
-local function marksmanNodes(row3: string, row6: string, row9: string): { { any } }
-	return {
-		{ "marksman_fletching", 1 },
-		{ "marksman_steadyHand", 3 },
-		{ "scout_fleet", 1 },
-		{ "scout_eye", 1 },
-		{ "trapper_leathers", 1 },
-		{ "trapper_venom", 2 },
-		{ "marksman_rhythm", 3 },
-		{ "marksman_precision", 3 },
-		{ "scout_spotting", 3 },
-		{ row3, 3 },
-		{ "marksman_patience", 1 },
-		{ "marksman_heldBreath", 3 },
-		{ "marksman_longShot", 3 },
-		{ "marksman_keenSight", 3 },
-		{ row6, 3 },
-		{ "marksman_poise", 1 },
-		{ "marksman_tempest", 3 },
-		{ "marksman_deadEye", 1 },
-		{ row9, 3 },
-		{ "marksman_grit", 3 },
-		{ "marksman_coldBlood", 3 },
-		{ "marksman_heartseeker2", 2 },
-	}
-end
-
--- S144: the one target skills of both pools first (Bow: Aimed Shot, Heartseeker, Storm Arrow; Crossbow: Heavy Bolt,
--- the Executioner's Bolt on the poison stacks, Venom Arrow); Pinning Shot as a filler
+-- the one target skills of both pools first (Bow: Aimed Shot, Heartseeker, Storm Arrow; Crossbow: Heavy Bolt, the
+-- Executioner's Bolt, Venom Arrow); Pinning Shot as a filler
 local MARKSMAN_RANKS = {
 	"aimedShot",
 	"heavyBolt",
@@ -598,11 +544,29 @@ local MARKSMAN_RANKS = {
 }
 
 marksman.reference = {
+	-- Kingslayer (boss): One Shot, so Verdict instead of Countdown; Quarry Trail, Finisher and the Hunter's Eye of the
+	-- Bounty Hunter
 	build(
 		"kingslayer",
-		"longbow", -- S144: the Bow (was the heavy crossbow); the balance model also runs it with the heavy crossbow
+		"longbow", -- the balance model also runs it with the heavy crossbow
 		marksman.statPlan :: any,
-		marksmanNodes("marksman_slayer", "marksman_coupDeGrace", "marksman_deadlyTip"),
+		{
+			"marksman_focus",
+			"marksman_deadEye",
+			"marksman_patience",
+			"marksman_weakSpot",
+			"marksman_slayer",
+			"marksman_kingsHead",
+			"marksman_deadlyHead",
+			"marksman_splitArmor",
+			"marksman_verdict",
+			"marksman_unshaken",
+			"marksman_loneWolf",
+			"marksman_oneShot",
+			"marksman_quarryTrail",
+			"marksman_finisher",
+			"marksman_hunterEye",
+		},
 		{
 			["aimedShot:5"] = "b",
 			["drawBead:5"] = "b",
@@ -632,73 +596,55 @@ marksman.reference = {
 		},
 		MARKSMAN_RANKS
 	),
-	build(
-		"eliteHunter",
-		"longbow",
-		marksman.statPlan :: any,
-		marksmanNodes("marksman_weakSpot", "marksman_reflex", "marksman_sniper"),
-		{
-			["drawBead:5"] = "b",
-			["drawBead:10"] = "b",
-			["stormArrow:5"] = "b",
-			["stormArrow:10"] = "b",
-			["heartseeker:5"] = "b",
-			["heartseeker:10"] = "b",
-			["heavyBolt:5"] = "a",
-			["heavyBolt:10"] = "a",
-			["deadlyBolt:5"] = "b",
-			["deadlyBolt:10"] = "b",
-			["pinningShot:5"] = "b",
-			["pinningShot:10"] = "b",
-		},
-		{
-			{ skill = "drawBead" },
-			{ skill = "heartseeker", notInZone = true },
-			{ skill = "stormArrow" },
-			{ skill = "volley", minEnemies = 3 },
-			{ skill = "arrowRain", minEnemies = 3 },
-			{ skill = "piercingArrow", minEnemies = 3 },
-			{ skill = "deadlyBolt" },
-			{ skill = "aimedShot" },
-			{ skill = "heavyBolt" },
-			{ skill = "venomArrow" },
-			{ skill = "doubleShot" },
-			{ skill = "pinningShot" },
-		},
-		MARKSMAN_RANKS
-	),
+	-- Bounty Hunter (Elites): Contract; King's Head, Long Breath and Split Armor of the Kingslayer
+	build("eliteHunter", "longbow", marksman.statPlan :: any, {
+		"marksman_focus",
+		"marksman_deadEye",
+		"marksman_quickHand",
+		"marksman_weakSpot",
+		"marksman_executioner",
+		"marksman_quarryTrail",
+		"marksman_pursuit",
+		"marksman_trophies",
+		"marksman_sighting",
+		"marksman_hunterEye",
+		"marksman_headhunter",
+		"marksman_contract",
+		"marksman_kingsHead",
+		"marksman_longBreath",
+		"marksman_splitArmor",
+	}, {
+		["drawBead:5"] = "b",
+		["drawBead:10"] = "b",
+		["stormArrow:5"] = "b",
+		["stormArrow:10"] = "b",
+		["heartseeker:5"] = "b",
+		["heartseeker:10"] = "b",
+		["heavyBolt:5"] = "a",
+		["heavyBolt:10"] = "a",
+		["deadlyBolt:5"] = "b",
+		["deadlyBolt:10"] = "b",
+		["pinningShot:5"] = "b",
+		["pinningShot:10"] = "b",
+	}, {
+		{ skill = "drawBead" },
+		{ skill = "heartseeker", notInZone = true },
+		{ skill = "stormArrow" },
+		{ skill = "volley", minEnemies = 3 },
+		{ skill = "arrowRain", minEnemies = 3 },
+		{ skill = "piercingArrow", minEnemies = 3 },
+		{ skill = "deadlyBolt" },
+		{ skill = "aimedShot" },
+		{ skill = "heavyBolt" },
+		{ skill = "venomArrow" },
+		{ skill = "doubleShot" },
+		{ skill = "pinningShot" },
+	}, MARKSMAN_RANKS),
 }
 
 -- Trapper -------------------------------------------------------------------------------------------------------
--- The 8 ranks outside the path (ROZWOJ gives none): rows 1 of the Marksman and the Scout, as in the 11.6 measurement.
-local function trapperNodes(row3: string, row6: string, row9: string): { { any } }
-	return {
-		{ "trapper_leathers", 1 },
-		{ "trapper_venom", 3 },
-		{ "marksman_fletching", 1 },
-		{ "marksman_steadyHand", 3 },
-		{ "scout_fleet", 1 },
-		{ "scout_eye", 3 },
-		{ "trapper_virulence", 3 },
-		{ "trapper_thrift", 3 },
-		{ row3, 3 },
-		{ "trapper_bait", 1 },
-		{ "trapper_huntingGround", 3 },
-		{ "trapper_bitingRain", 3 },
-		{ "trapper_spoils", 3 },
-		{ row6, 3 },
-		{ "trapper_stalker", 1 },
-		{ "trapper_ambush", 3 },
-		{ "trapper_masterTrapper", 1 },
-		{ row9, 3 },
-		{ "trapper_basilisk", 3 },
-		{ "trapper_woodsman", 3 },
-		{ "trapper_snarefield2", 2 },
-	}
-end
-
--- S144: the Crossbow's area, traps and poison first (Piercing Bolt, Venom Arrow and Toxic Tips feed the Executioner's
--- Bolt), then the Bow's for the other weapon
+-- the Crossbow's area, traps and poison first, then the Bow's; Hunter's Snare (both weapons) last, so the old builds'
+-- skill ranks stay comparable for the balance model (P8 decides its place)
 local TRAPPER_RANKS = {
 	"heavyBolt",
 	"piercingArrow",
@@ -726,14 +672,32 @@ local TRAPPER_RANKS = {
 	"falcon",
 	"disengage",
 	"windstep",
+	"huntersSnare",
 }
 
 trapper.reference = {
+	-- Poacher (Snarer, crossbow): Killing Field; Virulence, Venom Burst and the Toxic Cloud of the Poisoner
 	build(
 		"poacher",
 		"crossbow", -- the balance model also runs it with the bow (S90)
 		trapper.statPlan :: any,
-		trapperNodes("trapper_contagion", "trapper_blastTrap", "trapper_denseSnares"),
+		{
+			"trapper_venomTips",
+			"trapper_huntersSnare",
+			"trapper_huntingGround",
+			"trapper_contagion",
+			"trapper_thrift",
+			"trapper_blastSnares",
+			"trapper_denseSnares",
+			"trapper_thornRain",
+			"trapper_entrapment",
+			"trapper_snareMaster",
+			"trapper_fortress",
+			"trapper_killingField",
+			"trapper_virulence",
+			"trapper_venomBurst",
+			"trapper_toxicCloud",
+		},
 		{
 			["frostTrap:5"] = "b",
 			["frostTrap:10"] = "b",
@@ -749,6 +713,7 @@ trapper.reference = {
 		},
 		{
 			{ skill = "snarefield", opener = true },
+			{ skill = "huntersSnare" },
 			{ skill = "venomSnare" },
 			{ skill = "arrowRain" },
 			{ skill = "volley" },
@@ -764,87 +729,49 @@ trapper.reference = {
 		TRAPPER_RANKS,
 		true
 	),
-	build(
-		"poisoner",
-		"crossbow", -- S144: the Crossbow (was the bow: the traps and the poison are the Crossbow's school)
-		trapper.statPlan :: any,
-		trapperNodes("trapper_toxicologist", "trapper_blastTrap", "trapper_numbingVenom"),
-		{
-			["frostTrap:5"] = "b",
-			["frostTrap:10"] = "b",
-			["venomSnare:5"] = "b",
-			["venomSnare:10"] = "b",
-			["snarefield:10"] = "b",
-			["arrowRain:10"] = "b",
-			["venomArrow:10"] = "b",
-			["heavyBolt:5"] = "a",
-			["heavyBolt:10"] = "b",
-			["netShot:5"] = "b",
-			["netShot:10"] = "b",
-			["deadlyBolt:5"] = "b",
-			["deadlyBolt:10"] = "a",
-		},
-		{
-			{ skill = "venomSnare" },
-			{ skill = "venomArrow" },
-			{ skill = "deadlyBolt" },
-			{ skill = "snarefield" },
-			{ skill = "frostTrap" },
-			{ skill = "heavyBolt" },
-			{ skill = "aimedShot" },
-			{ skill = "piercingArrow" },
-			{ skill = "doubleShot" },
-			{ skill = "arrowRain" },
-			{ skill = "netShot", minEnemies = 3 },
-			{ skill = "volley", minEnemies = 3 },
-		},
-		TRAPPER_RANKS,
-		true
-	),
+	-- PROJEKT §5 "Plaga z łuku" (Poisoner, bow): Hunter's Snare -> Arrow Rain with the cloud -> Volley, the poison
+	-- jumps through the pack by itself; Lure, Toxicologist, Venom Burst, Epidemic, Reaper, Plague; Blast Snares, Snare
+	-- Chain and Snare Master of the Snarer (40 / 46 / 68)
+	build("poisoner", "bow", trapper.statPlan :: any, {
+		"trapper_venomTips",
+		"trapper_huntersSnare",
+		"trapper_lure",
+		"trapper_contagion",
+		"trapper_toxicologist",
+		"trapper_virulence",
+		"trapper_venomBurst",
+		"trapper_toxicCloud",
+		"trapper_epidemic",
+		"trapper_corrosive",
+		"trapper_reaper",
+		"trapper_plague",
+		"trapper_blastSnares",
+		"trapper_snareChain",
+		"trapper_snareMaster",
+	}, {
+		["arrowRain:5"] = "b",
+		["arrowRain:10"] = "b",
+		["volley:5"] = "b",
+		["volley:10"] = "b",
+		["heartseeker:5"] = "b",
+	}, {
+		{ skill = "huntersSnare", opener = true },
+		{ skill = "arrowRain" },
+		{ skill = "volley" },
+		{ skill = "heartseeker" },
+		{ skill = "doubleShot" },
+		{ skill = "aimedShot" },
+		{ skill = "venomSnare" },
+		{ skill = "venomArrow" },
+		{ skill = "deadlyBolt" },
+		{ skill = "heavyBolt" },
+		{ skill = "piercingArrow" },
+		{ skill = "pinningShot" },
+	}, TRAPPER_RANKS, true),
 }
 
--- Scout ---------------------------------------------------------------------------------------------------------
-local function scoutNodes(row3: string, row6: string, row9: string): { { any } }
-	return {
-		{ "scout_fleet", 1 },
-		{ "scout_eye", 3 },
-		{ "marksman_fletching", 1 },
-		{ "marksman_steadyHand", 3 },
-		{ "scout_spotting", 3 },
-		{ "scout_vigilance", 3 },
-		{ "marksman_rhythm", 3 },
-		{ "marksman_precision", 3 },
-		{ row3, 3 },
-		{ "scout_falconer", 1 },
-		{ "scout_talons", 3 },
-		{ "scout_bond", 3 },
-		{ "scout_hardy", 3 },
-		{ row6, 3 },
-		{ "scout_keenMark", 1 },
-		{ "scout_trail", 3 },
-		{ "scout_drive", 1 },
-		{ row9, 3 },
-		{ "scout_royalFalcon", 1 },
-		{ "scout_beater", 3 },
-		{ "scout_royalFalcon2", 2 },
-	}
-end
-
--- S144: the Bow's falcon and marks first (Hunter's Mark from 12, the Falcon from 33)
-local SCOUT_ROTATION: { { [string]: any } } = {
-	{ skill = "huntersMark" },
-	{ skill = "falcon", opener = true },
-	{ skill = "drive", minEnemies = 3 },
-	{ skill = "aimedShot" },
-	{ skill = "heavyBolt" },
-	{ skill = "venomArrow" },
-	{ skill = "doubleShot" },
-	{ skill = "deadlyBolt" },
-	{ skill = "piercingArrow" },
-	{ skill = "pinningShot" },
-	{ skill = "arrowRain", minEnemies = 3 },
-	{ skill = "volley", minEnemies = 3 },
-}
+-- Falconer ------------------------------------------------------------------------------------------------------
+-- the Bow's falcon and marks first (as the old builds); Dive last (P8 decides its place)
 local SCOUT_RANKS = {
 	"aimedShot",
 	"heavyBolt",
@@ -873,47 +800,105 @@ local SCOUT_RANKS = {
 	"netShot",
 	"snarefield",
 	"camouflage",
+	"falconDive",
 }
 
 scout.reference = {
-	-- the model build of ROZWOJ 7.5 for the Hunter (support); the balance model also runs it with the shortbow (S90)
-	build(
-		"partyHunter",
-		"bow",
-		scout.statPlan :: any,
-		scoutNodes("scout_lightStep", "scout_warning", "scout_quickMark"),
-		{
-			["huntersMark:10"] = "b",
-			["drive:5"] = "b",
-			["disengage:5"] = "b",
-			["disengage:10"] = "b",
-			["pinningShot:5"] = "b",
-			["pinningShot:10"] = "b",
-			["windstep:5"] = "b",
-			["windstep:10"] = "b",
-		},
-		SCOUT_ROTATION,
-		SCOUT_RANKS
-	),
-	build(
-		"tracker",
-		"shortbow",
-		scout.statPlan :: any,
-		scoutNodes("scout_quickFingers", "scout_retreat", "scout_duet"),
-		{
-			["huntersMark:5"] = "b",
-			["huntersMark:10"] = "b",
-			["drive:5"] = "b",
-			["disengage:5"] = "b",
-			["disengage:10"] = "b",
-			["pinningShot:5"] = "b",
-			["pinningShot:10"] = "b",
-			["windstep:5"] = "b",
-			["windstep:10"] = "b",
-		},
-		SCOUT_ROTATION,
-		SCOUT_RANKS
-	),
+	-- the model build of ROZWOJ 7.5 for the Hunter (support), the Guide with a bow: Lord of the Hunt; Momentum,
+	-- Retreat and Binding Shot of the Skirmisher
+	build("partyHunter", "bow", scout.statPlan :: any, {
+		"scout_falconDive",
+		"scout_marked",
+		"scout_vigilance",
+		"scout_drive",
+		"scout_talons",
+		"scout_woundedTrail",
+		"scout_guardFalcon",
+		"scout_rallyingCry",
+		"scout_deepMark",
+		"scout_falconShield",
+		"scout_commander",
+		"scout_lordOfHunt",
+		"scout_momentum",
+		"scout_retreat",
+		"scout_bindingShot",
+	}, {
+		["huntersMark:10"] = "b",
+		["drive:5"] = "b",
+		["disengage:5"] = "b",
+		["disengage:10"] = "b",
+		["pinningShot:5"] = "b",
+		["pinningShot:10"] = "b",
+		["windstep:5"] = "b",
+		["windstep:10"] = "b",
+	}, {
+		{ skill = "huntersMark" },
+		{ skill = "falcon", opener = true },
+		{ skill = "falconDive" },
+		{ skill = "drive", minEnemies = 3 },
+		{ skill = "aimedShot" },
+		{ skill = "heavyBolt" },
+		{ skill = "venomArrow" },
+		{ skill = "doubleShot" },
+		{ skill = "deadlyBolt" },
+		{ skill = "piercingArrow" },
+		{ skill = "pinningShot" },
+		{ skill = "arrowRain", minEnemies = 3 },
+		{ skill = "volley", minEnemies = 3 },
+	}, SCOUT_RANKS),
+	-- PROJEKT §5 "Cień Areny" (Skirmisher, crossbow): Disengage -> a full-Momentum shot (roots) -> Dive with Torment on
+	-- the healer -> Camouflage and sure crits; Blinding, Shadow Step, Torment (not the Decoy), Harassment, Elusive;
+	-- Wounded Trail, Whistle and Quick Mark of the Guide (40 / 46 / 60)
+	build("tracker", "crossbow", scout.statPlan :: any, {
+		"scout_falconDive",
+		"scout_marked",
+		"scout_vigilance",
+		"scout_drive",
+		"scout_blinding",
+		"scout_momentum",
+		"scout_shadowStep",
+		"scout_bindingShot",
+		"scout_torment",
+		"scout_lightFoot",
+		"scout_harassment",
+		"scout_elusive",
+		"scout_woundedTrail",
+		"scout_whistle",
+		"scout_quickMark",
+	}, {
+		["huntersMark:5"] = "b",
+		["huntersMark:10"] = "b",
+		["drive:5"] = "b",
+		["camouflage:5"] = "b",
+		["camouflage:10"] = "b",
+		["heavyBolt:5"] = "b",
+		["heavyBolt:10"] = "b",
+	}, {
+		{ skill = "huntersMark" },
+		{ skill = "falconDive" },
+		{ skill = "camouflage" },
+		{ skill = "heavyBolt" },
+		{ skill = "deadlyBolt" },
+		{ skill = "venomArrow" },
+		{ skill = "piercingArrow" },
+		{ skill = "drive", minEnemies = 3 },
+		{ skill = "aimedShot" },
+		{ skill = "doubleShot" },
+		{ skill = "pinningShot" },
+	}, SCOUT_RANKS),
 }
 
-return { marksman, trapper, scout } :: { Types.PathDef }
+local tree: Types.TreeDef = {
+	-- 1: Hunter A, the first TreeDef of the class (the old 11-row paths' nodes go back with a free reset, KONTRAKT §5)
+	version = 1,
+	layout = {
+		chooseLevel = 10,
+		directionPick = "firstPoint",
+		branchPick = "firstPoint",
+		side = { max = 1 }, -- any rows of the side branch, only the budget limits it (PROJEKT §4)
+		keystoneMax = 1,
+	},
+	directions = { marksman, trapper, scout },
+}
+
+return tree

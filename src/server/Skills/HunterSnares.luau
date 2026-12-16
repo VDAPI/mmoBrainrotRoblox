@@ -135,6 +135,21 @@ function HunterSnares.addRing(player: Player, at: Vector3, radius: number, lifet
 	table.insert(list, { at = at, radius = radius, expires = os.clock() + lifetime })
 end
 
+-- Hunter A P6c (Services/HunterVenomService: Venom Tips, Thrift, Hunting Ground): fn(player, at, radius, caught) after
+-- one of "your snares" sprang (Skills/Types/Movement fire); caught = the enemies in its circle.
+export type SpringListener = (player: Player, at: Vector3, radius: number, caught: { any }) -> ()
+local springListeners: { SpringListener } = {}
+
+function HunterSnares.onSpring(fn: SpringListener)
+	table.insert(springListeners, fn)
+end
+
+function HunterSnares.sprang(player: Player, at: Vector3, radius: number, caught: { any })
+	for _, fn in springListeners do
+		fn(player, at, radius, caught)
+	end
+end
+
 -- Snare Chain: sets off the player's other armed snares within Snare.chainRadius of `at` (each once: a snare leaves
 -- the list before its spring runs, so chains never loop).
 function HunterSnares.chain(player: Player, at: Vector3)

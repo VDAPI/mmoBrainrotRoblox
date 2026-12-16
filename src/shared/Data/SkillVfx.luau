@@ -540,6 +540,8 @@ local SkillVfx: { [string]: Entry } = {
 		flash = 1.2,
 		size = 0.6,
 		sg = true,
+		-- P4: the cast sends only the bird's dive event (Skills/Companion.flyDive), which plays these
+		extras = { falconDive = { "sghFalconStrike", "sghFalconDive", "sghFalconWake" } },
 	}),
 	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills: the Bow's in the class colour and the wind's pale green, the
 	-- Crossbow's in iron brown and the poison's green

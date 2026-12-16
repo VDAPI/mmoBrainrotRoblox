@@ -3,14 +3,15 @@
 -- Damage, healing, shields and damage taken for an ally count alike (weighted by `share`); the reward threshold is a
 -- share of all points or an HP equivalent, whichever is lower. Pure, no data requires.
 
-export type Contribution = { dmg: number, heal: number, shield: number, intercept: number }
+-- audit lochy R01 P2: `taken` = the world boss's blows taken as his target (the tank; Logic/WorldBoss.points counts it)
+export type Contribution = { dmg: number, heal: number, shield: number, intercept: number, taken: number? }
 -- The fields of Data/WorldEvents.share and Data/WorldBoss.share this module reads.
 export type Share = { min: number, healMul: number, shieldMul: number, interceptMul: number }
 
 local Contribution = {}
 
 function Contribution.empty(): Contribution
-	return { dmg = 0, heal = 0, shield = 0, intercept = 0 }
+	return { dmg = 0, heal = 0, shield = 0, intercept = 0, taken = 0 }
 end
 
 -- Points of a contribution: damage + healing, shields and intercepted damage times their multipliers.

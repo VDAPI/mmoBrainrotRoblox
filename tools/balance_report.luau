@@ -2567,18 +2567,27 @@ do
 	tableOut({ "klasa · próg", "u sprzedawcy", "kuźnia (złoto + rudy)", "minuty zarobku" }, rows)
 end
 
--- Mounts (S97) ------------------------------------------------------------------------------------------------------
+-- Mounts (S97; 2026-12-15 tiers) ------------------------------------------------------------------------------------
 
 do
-	add("## Wierzchowce (S97)")
+	add("## Wierzchowce (S97, tiery 2026-12-15)")
 	add()
 	add(
-		"Ulepszanie u stajennego (`Data/Mounts.UPGRADE`, ten sam koszt dla każdego wierzchowca): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma 4–8."
+		"Podkucie u stajennego (`Data/Mounts.UPGRADE[tier]`, osobno dla każdego tieru) i Kondycja (`Data/Mounts.CONDITION`): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma tieru 1,5–4."
 	)
 	add()
 	local rows: { { string } } = {}
 	local total, totalGold = 0, 0
+	local function closeTier(tier: number)
+		table.insert(rows, { `T{tier} 1 → 5`, "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "", "" })
+		total, totalGold = 0, 0
+	end
+	local lastTier = nil
 	for _, row in B.mountUpgrades() do
+		if lastTier and row.tier ~= lastTier then
+			closeTier(lastTier)
+		end
+		lastTier = row.tier
 		local mats: { string } = {}
 		for _, m in row.mats do
 			table.insert(mats, `{m.n} {m.id} ({m.kind or "–"}: {m.kills})`)
@@ -2586,29 +2595,33 @@ do
 		total += row.share
 		totalGold += row.gold
 		table.insert(rows, {
-			`{row.to - 1} → {row.to}`,
+			`T{row.tier} {row.to - 1} → {row.to}`,
 			tostring(row.level),
 			fmtValue(row.gold, "i"),
 			fmtValue(row.income, "i"),
 			fmtValue(row.share, "2"),
 			table.concat(mats, ", "),
+			fmtValue(row.cond, "i"),
 			`×{fmtValue(row.speedMul, "2")}`,
 			fmtValue(row.mountTime, "1"),
 		})
 	end
-	table.insert(rows, { "1 → 10", "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "" })
+	if lastTier then
+		closeTier(lastTier)
+	end
 	tableOut({
-		"poziom wierzchowca",
+		"tier, poziom wierzchowca",
 		"poziom postaci",
 		"złoto",
 		"dochód poziomu",
 		"udział",
 		"części (rodzaj: zabicia)",
+		"Kondycja",
 		"szybkość",
 		"wsiadanie s",
 	}, rows)
 	add(
-		"Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia."
+		"Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia; pewny najpóźniej przy zabiciu `BOSS_PITY / szansa` (osobisty licznik)."
 	)
 	add()
 	local drops: { { string } } = {}
@@ -2618,10 +2631,11 @@ do
 			row.mount or "–",
 			fmtValue(row.mountChance * 100, "1") .. "%",
 			fmtValue(row.kills, "i"),
+			fmtValue(row.pity, "i"),
 			fmtValue(row.days, "1"),
 		})
 	end
-	tableOut({ "boss", "wierzchowiec", "szansa", "zabicia średnio", "dni przy limicie" }, drops)
+	tableOut({ "boss", "wierzchowiec", "szansa", "zabicia średnio", "pewny przy", "dni przy limicie" }, drops)
 end
 
 -- Quest EXP budget (S98) ------------------------------------------------------------------------------------------

@@ -394,6 +394,25 @@ local list: { TitleDef } = {
 		req = { kind = "cosmetic", id = "title_firststeps" },
 		color = "#C9B48A",
 	},
+	-- alchemia: kociol (2026-12-15): pages of the Book of Alchemy (Data/Achievements cauldron1..3: 5, 15, 30 recipes)
+	{
+		id = "ach_cauldron_apprentice",
+		nameKey = "title.ach_cauldron_apprentice",
+		req = { kind = "achievement", id = "cauldron1" },
+		color = "#9FCB7A",
+	},
+	{
+		id = "ach_mad_alchemist",
+		nameKey = "title.ach_mad_alchemist",
+		req = { kind = "achievement", id = "cauldron2" },
+		color = "#C77BFF",
+	},
+	{
+		id = "ach_cauldron_master",
+		nameKey = "title.ach_cauldron_master",
+		req = { kind = "achievement", id = "cauldron3" },
+		color = "#5AE0A8",
+	},
 }
 
 -- S59: character.title when the player hid the title; nil = never chose, the main path title shows

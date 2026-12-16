@@ -169,7 +169,7 @@ local function row(
 				"premium.weekly.discount",
 				{ pct = math.floor(CosmeticData.weekly.discount * 100 + 0.5) }
 			)
-			else nil,
+			else Text.T(scope, "premium.tag.look"), -- AUD-sklep (audit sklep-robux P5): the honest label
 		button = buttons,
 		buttonWidth = BUTTONS_WIDTH,
 		tooltip = scope:Computed(function(use): string

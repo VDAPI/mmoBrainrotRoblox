@@ -42,6 +42,8 @@ local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
 local Mark = require(ReplicatedStorage.Shared.Logic.Mark)
 local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
+local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
+local HunterScout = require(script.Parent.Parent.HunterScout)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Push = require(script.Parent.Parent.Push)
 local Shock = require(ReplicatedStorage.Shared.Logic.Shock)
@@ -705,6 +707,10 @@ Offense.circleTarget = function(ctx)
 			ctx.fx({ v = "echo", p = point, r = radius })
 			hitAll(ctx, ctx.enemiesInCircle(point, radius), ctx.value("dmg") * echo.pct / 100, false, { from = point })
 		end)
+	end
+	-- Hunter A P6d: Rallying Cry (nagCry) keeps the Drive's circle as a party zone
+	if ctx.skill.id == HunterRules.Scout.CRY_SKILL then
+		HunterScout.cry(ctx, point, radius)
 	end
 	return true, nil
 end

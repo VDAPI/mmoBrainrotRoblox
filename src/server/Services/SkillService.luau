@@ -63,6 +63,10 @@ local Faith = require(Shared.Logic.Faith)
 local HealerCrown = require(Shared.Logic.HealerCrown)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Frontline = require(Shared.Logic.Frontline)
+local Falcon = require(Shared.Logic.Falcon)
+local HunterMarksman = require(Shared.Logic.HunterMarksman)
+local HunterRules = require(Shared.Data.HunterRules)
+local HunterScout = require(Shared.Logic.HunterScout)
 local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
@@ -77,10 +81,12 @@ local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Rng = require(Shared.Logic.Rng)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
+local SkillCharges = require(Shared.Logic.SkillCharges)
 local Spring = require(Shared.Logic.Spring)
 local Sun = require(Shared.Logic.Sun)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
 local FrontlineRoad = require(script.Parent.Parent.Skills.Frontline)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -90,6 +96,7 @@ local Types = require(Shared.Types)
 
 local log = Log.new("SkillService")
 local crownRng = Rng.new() -- Cleric A G2: Second Chance's d6 (Logic/HealerCrown.resets)
+local SCOUT = HunterRules.Scout -- Hunter A P6d: Quick Mark, Retreat / Elusive charges
 
 local SkillService = {
 	Name = "SkillService",
@@ -939,6 +946,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill.radius = grown
 		end
 	end
+	-- Hunter A P6b (King's Arrow, Logic/HunterMarksman.aimTime): the S3 of either pool aims shorter
+	if (skill.castTime or 0) > 0 and skill.role == "S3" and CombatService.Hook(player, "marksKingsArrow") > 0 then
+		skill = table.clone(skill)
+		skill.castTime = HunterMarksman.aimTime(skill.castTime :: number)
+	end
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -1018,7 +1030,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		leapAlly = true
 	end
 	local offensive = Skills.offensive(skill) and not leapAlly -- S74
-	if offensive and ZoneService.GetPvpZone(player) == "green" then
+	-- start-R02: the goblin raid of a new character's first minutes is fought in the city (server/TutorialRaid)
+	if offensive and ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.active(player) then
 		return false, "cast.error.safeZone"
 	end
 	if skill.target == "enemy" and not leapAlly then
@@ -1027,10 +1040,18 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		local isEnemy = (target.kind == "monster" and target.monster and target.monster:IsAlive())
 			or (target.kind == "player" and target.player and (PvpService.CanAttack(player, target.player)))
-		if not isEnemy then
+		-- Hunter A P4 (Falcon Shield, HunterRules.Falcon): Dive on an ally of the help group shields them
+		local allyDive = not isEnemy
+			and skill.needsFalcon == true
+			and target.kind == "player"
+			and target.player ~= nil
+			and not ResourceService.IsDead(target.player)
+			and PartyService.AreAllies(player, target.player)
+			and CombatService.Hook(player, "diveShield") > 0
+		if not isEnemy and not allyDive then
 			return false, "cast.error.invalidTarget"
 		end
-		if CombatService.OverCap(player, target) then
+		if isEnemy and CombatService.OverCap(player, target) then
 			return false, "cast.error.overLevel" -- S157 (Logic/LevelLock)
 		end
 		-- 2026-12-11: measured to the target's body, not its centre (a huge boss's centre is ~25 studs up)
@@ -1053,6 +1074,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		if offset.Magnitude > range then
 			point = root.Position + offset.Unit * range
 		end
+	end
+
+	-- Hunter A P4 (Dive): the caster's falcon; with the permanent falcon's node a Dive out of combat releases it now
+	if skill.needsFalcon and not Companion.ready(player, true) then
+		return false, "cast.error.noFalcon"
 	end
 
 	-- S80 (ROZWOJ 12.5): Arcane Charges now; a weapon change (or the end of combat) takes them off
@@ -1222,8 +1248,22 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
 		local cooldown = Skills.cooldown(skill, rank, Crossbow.cdrFor(skill.pool, rt.cdr, rt.reload), behaviour)
-		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges)
-		castCharges(rt, skillId, t, cooldown, Spring.charges(behaviour))
+		-- Hunter A P6d (Logic/HunterScout): Quick Mark (markFast) on the Hunter's Mark
+		if skillId == SCOUT.MARK_SKILL then
+			cooldown = HunterScout.markCooldown(cooldown, CombatService.Hook(player, "markFast"))
+		end
+		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges).
+		-- Hunter A P6d (Logic/SkillCharges): Retreat / Elusive add Disengage charges (disengageCharges hook); P6e: Snare
+		-- Master adds a Hunter's Snare charge (huntersSnareCharges hook, HunterRules.Snare.CHARGE_HOOKS)
+		local chargeHook, chargeCap = SkillCharges.hookFor(SCOUT.CHARGE_HOOKS, skillId), SCOUT.maxDisengageCharges
+		if not chargeHook then
+			chargeHook, chargeCap =
+				SkillCharges.hookFor(HunterRules.Snare.CHARGE_HOOKS, skillId), HunterRules.Snare.masterCharges
+		end
+		local castMax = if chargeHook
+			then SkillCharges.count(Spring.charges(behaviour), CombatService.Hook(player, chargeHook), chargeCap)
+			else Spring.charges(behaviour)
+		castCharges(rt, skillId, t, cooldown, castMax)
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
 	end
@@ -1346,7 +1386,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		finished()
 		return true, nil
 	end
-	local handler = HANDLERS[skill.type]
+	-- Hunter A P4: a falcon skill (Dive) is the falcon's own handler, whatever its target type
+	local handler = if skill.needsFalcon then Support.falconDive else HANDLERS[skill.type]
 	if not handler then
 		refund()
 		return false, "error.internal"
@@ -1467,6 +1508,27 @@ end
 -- Cleric A G1 (Steady Hand): the uninterruptible hook keeps `player`'s channel through `event` (Logic/Channel.resists).
 local function steady(player: Player, event: Channel.Event): boolean
 	return Channel.resists(event, SkillService.PassiveHook(player, HealerTrunk.HOOKS.uninterruptible))
+end
+
+-- Hunter A P4 (the Falconer's permanent falcon, Services/HunterFalconService): a Context of `skillId` as the player
+-- would cast it now, also without knowing it (the Crossbow, the Bow's Falcon not bought): the bought rank, else the
+-- rank the character's level allows, at least 1 (Logic/Falcon.rank), with their breakpoint choices and nodes. Nil
+-- without a character of the skill's class, a body or an entity.
+function SkillService.ContextFor(player: Player, skillId: string): Context.Ctx?
+	local char = character(player)
+	local def = SkillData.get(skillId)
+	if not char or not def or def.class ~= char.class then
+		return nil
+	end
+	local caster = EntityService.GetPlayerEntity(player)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not caster or not root then
+		return nil
+	end
+	local rank = Falcon.rank(Paths.skillRank(char, skillId), Skills.rankAt(def, char.level))
+	local skill, behaviour = Paths.effectiveFor(char, skillId, Paths.weaponTypesOf(char.equipment), rank)
+	return Context.new(player, skill, rank, char, caster, root, services, behaviour)
 end
 
 -- S140 Phoenix Heart ---------------------------------------------------------------------------------------------

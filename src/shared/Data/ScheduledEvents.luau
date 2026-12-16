@@ -91,7 +91,9 @@ return table.freeze({
 	-- Blood Moon rules (DESIGN-17 §7). Balance ledger: tools/balance_reasons.luau, session S129.
 	bloodMoon = table.freeze({
 		regions = table.freeze({ "duskwood", "ashen", "frostpeak" }), -- open regions forced red (no Meadows 1-20: owner 2026-12-11)
-		points = table.freeze({ player = 10, elite = 1, elite2 = 5 }),
+		-- audit R01 P4 (owner 2026-12-15): a way to the ranking for PvE, Elite 1 -> 3, Elite II 5 -> 10; a monster's
+		-- points go to its credit (the best damage dealer and their party in range, like its EXP)
+		points = table.freeze({ player = 10, elite = 3, elite2 = 10 }),
 		-- a victim this many levels (or more) below the killer gives 0 points; 2026-12-15 pvp_ochrona (audit P8): the PvP
 		-- level protection's gap (was 8), so such a victim is reachable only when it provoked the killer and never pays
 		levelGap = Config.PvpProtection.gap,

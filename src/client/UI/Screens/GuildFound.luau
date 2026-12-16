@@ -112,7 +112,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			)
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 				Toast.push(Text.now("guild.founded.toast", { name = Fusion.peek(name) }), "success")
 				onDone()
 			else

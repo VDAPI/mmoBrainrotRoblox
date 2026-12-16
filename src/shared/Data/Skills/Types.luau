@@ -93,8 +93,10 @@ export type EffectKind =
 	-- standing shot (HunterRules.Focus); Momentum: stacks of the Skirmisher's moving shot (HunterRules.Momentum)
 	| "focus"
 	| "momentum"
-	-- Hunter A: Trophy Seal, a spent Trophy: value = % damage (HunterRules.Trophies.seal*)
+	-- Hunter A: Trophy Seal, an Elite kill's seal (works by itself, spends nothing): value = % damage on monsters
+	-- (HunterRules.Trophies.seal*); Headhunter: value = % damage on monsters, stacks (headhunter*). TrophyService
 	| "trophySeal"
+	| "headhunter"
 	-- Kapłan A (pakiet C, Logic/Hammer): own; the Slayer's Embers, stacks up to the emberStacks hook (Data/Skills.HAMMER)
 	| "embers"
 	-- Kapłan A (pakiet J, Logic/Hex): Doom on an enemy with full Misfortune stacks; value = % crit chance for every

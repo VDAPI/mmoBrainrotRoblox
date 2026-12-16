@@ -33,7 +33,7 @@ local function AuctionWindow(scope: Scope, props: Props): Window.Parts
 	local view = scope:Computed(function(use, s: Scope): View
 		local tab = use(props.Tab)
 		if tab == "sell" then
-			return Sell(s)
+			return Sell(s, props.ShowModal)
 		elseif tab == "mine" then
 			return Mine(s, props.ShowModal)
 		end

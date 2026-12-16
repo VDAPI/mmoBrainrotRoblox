@@ -48,6 +48,7 @@ local EffectStack = require(Shared.Logic.EffectStack)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Fury = require(Shared.Logic.Fury)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local HunterScout = require(Shared.Logic.HunterScout)
 local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
 local Bastion = require(Shared.Logic.Bastion)
@@ -146,6 +147,7 @@ local DEBUFFS = {
 	chill = true, -- S141 (Logic/Chill): the source's chill counter (StacksFrom / TakeStacks)
 	deepChill = true, -- S141: the source's Deep Chill on a boss: +% damage from that player (SourceValue)
 	exposedCrit = true, -- Kapłan A (pakiet J, Doom): +% crit chance for every attacker's hits on the bearer (Max)
+	torment = true, -- Hunter A P4 (Dive's Torment): only its healCut (HealCut), no stats
 }
 -- S65 kinds without a table entry: nextBasic (one-shot bonus of the next basic attack, Full Draw; only a basic attack
 -- consumes it, so it never collides with nextShot), runeSeal (marker of a glowing Runic Seal; CombatService puts it
@@ -318,6 +320,12 @@ local CROWD_CONTROL: { [string]: boolean } =
 -- S143: what Unstoppable (full Fury) keeps off a player; knockbacks are kept off in Skills/Context.
 local UNSTOPPABLE: { [string]: boolean } = { stun = true }
 
+-- Combat hooks (items and path nodes) read through CombatService.Hook. CombatService.Init sets the reader, so this
+-- service never requires CombatService (CombatService depends on it, S53). Default: every hook is 0.
+local hookOf: (player: Player, id: string) -> number = function(_player: Player, _id: string): number
+	return 0
+end
+
 -- Applies (or refreshes) an effect. True when it was applied; callers may ignore the result.
 function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOptions): boolean
 	if not entity or options.duration <= 0 then
@@ -404,6 +412,10 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	end
 	local e = effect :: Effect
 	local unit = options.value or 0
+	-- Hunter A P6d (Logic/HunterScout): Harass, the source's slows are stronger (hook 0 = as before)
+	if kind == "slow" and options.source then
+		unit = HunterScout.slow(unit, hookOf(options.source, "harass"))
+	end
 	if kind == "shield" and entity.kind == "player" and entity.player then
 		unit *= shieldScale(entity.player)
 	end
@@ -991,12 +1003,6 @@ function StatusEffectService.CleanseOnDeath(player: Player)
 			effect.onEnd = nil
 		end
 	end
-end
-
--- Combat hooks (items and path nodes) read through CombatService.Hook. CombatService.Init sets the reader, so this
--- service never requires CombatService (CombatService depends on it, S53). Default: every hook is 0.
-local hookOf: (player: Player, id: string) -> number = function(_player: Player, _id: string): number
-	return 0
 end
 
 function StatusEffectService.SetHookReader(reader: (player: Player, id: string) -> number)

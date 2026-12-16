@@ -289,10 +289,13 @@ local Config = {
 	Vip = {
 		dailyShards = 15, -- Dragon Shards on the first VIP moment of a UTC day (account.vip.shardDay)
 		auctionExtraListings = 5, -- on top of Data/Market Auction.maxListings
-		auctionFeeMul = 0.5, -- sale fee multiplier, fixed on the listing when it is listed (deposit unchanged)
+		-- sale fee multiplier, fixed on the listing when it is listed (deposit unchanged). AUD-sklep (2026-12-15, audit vip
+		-- P6, owner accepted): 1 = the same 5 % as everyone (was 0.5 since S121); VIP keeps the extra listings
+		auctionFeeMul = 1,
 		freeRecallCooldown = 600, -- seconds between free returns to the city (the Stone of Return channel)
 		freeRespawnsPerDay = 1, -- instant respawns for free per UTC day (account.vip.respawnDay / respawnN)
 		statusRefresh = 1800, -- seconds: safety re-check of the subscription status while in game
+		endWarnDays = 3, -- AUD-sklep (audit vip P5): a toast this many days before a non-renewing subscription ends
 	},
 	-- S22: after the countdown the player picks "city" or "here"; no pick in this many seconds = the city.
 	DeathChoiceTimeout = 60,
@@ -434,8 +437,24 @@ local Config = {
 		},
 		maxSeconds = 14 * 24 * 3600,
 	},
+	-- przedmioty/depozyt (audyt-plecak2, owner 2026-12-15): the account vault (Logic/Deposit, DepositService). Starts at
+	-- baseSize; the banker sells upgradeSlots more per step for character gold (a gold sink outside the pace model; ~2
+	-- levels of income at 20, ~4-5 at 45-70, like the backpacks), the "Skarbiec" pass adds Products.VAULT_PASS_SLOTS on
+	-- top. The account's gold in the vault (shared by the characters, no fee) is capped at maxGold.
+	Deposit = {
+		baseSize = 60,
+		upgradeSlots = 10,
+		upgradePrices = { 5000, 20000, 60000, 150000 },
+		maxGold = 1000000000,
+	},
 	LootLifetime = 120, -- seconds a loot bag stays
-	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
+	LootPickupRange = 12, -- studs (+ lag tolerance in LootService); "gather all" takes every bag you may take within it
+	-- przedmioty/lup (audit 2026-12-15, owner): a bag is only its dropper's for `reserved` s, then anyone near may take
+	-- it until it expires (personal reward bags stay the owner's); a free bag is sent to players within `shareRange`
+	-- studs; Auto Hunt gathers its bags within `huntRange`; the plate counts down and blinks in the last `blink` s;
+	-- near bags (`cluster` studs) share one plate; the HUD shows the free backpack slots at `fewSlots` or fewer; a
+	-- party's equipment from rarity `queueFrom` (Heroic) goes by turns (Logic/PartyLoot), the rest at random.
+	Loot = { reserved = 60, shareRange = 45, huntRange = 40, blink = 20, cluster = 6, fewSlots = 5, queueFrom = 3 },
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).
@@ -448,8 +467,8 @@ local Config = {
 	-- Sprint (S18, DESIGN §24): walk speed multiplier while the sprint key is held.
 	SprintMultiplier = 1.35,
 	-- Mounts (S96, docs/DESIGN-15.md §2): from character level `minLevel`. Riding walk speed =
-	-- Stats.Formula.walkSpeed x mul, mul rising linearly from baseMul (mount level 1) to maxMul (mount level
-	-- maxLevel), one cap for every mount, times (1 + gear moveSpeed / 100) with the usual 30 cap; skill / path
+	-- Stats.Formula.walkSpeed x mul (Logic/Mounts.speedMul: the mount's tier and level, see Mount below), times
+	-- (1 + gear moveSpeed x gearOnMount / 100) with the usual 30 cap on the gear points; skill / path
 	-- speed buffs and sprint do not apply, slows do (S63 speed factor). Mounting takes mountTime seconds standing
 	-- still (mountTimeFast from mount level fastFromLevel); moving more than moveLimit studs, taking damage or using
 	-- a skill interrupts it. Levels are raised in S97.
@@ -458,15 +477,21 @@ local Config = {
 	-- Owner 2026-12-11: an Elite II locks only from 25 levels above (byVariant overrides the gap per variant; dungeon
 	-- bosses and their helpers keep `gap`).
 	LevelLock = { gap = 10, byVariant = { elite2 = 25 } },
+	-- Owner 2026-12-15 (mount tiers, docs/zespol/pety/R02/LICZBY.md §4, the "calmer" variant): every mount has a tier
+	-- (Data/Mounts `tier`) and 5 levels. Tier t starts at baseMul + tierStep x (t - 1) and reaches the next tier's start
+	-- at maxLevel (tier 1: x2.0 -> x2.15, tier 5: x2.6 -> x2.75). Gear moveSpeed counts x gearOnMount in the saddle
+	-- (Logic/Mounts.walkSpeed). A level needs Condition (riding, feeding: Data/Mounts.CONDITION) and the stablemaster's
+	-- shoeing (Data/Mounts.UPGRADE). moveLimit = studs the rider may move while mounting (not a speed cap).
 	Mount = {
 		minLevel = 20,
-		baseMul = 2.0, -- owner: 1.6 -> 2.0 and 2.0 -> 2.6 (a horse felt barely faster than the sprint, x1.35)
-		maxMul = 2.6,
-		maxLevel = 10,
+		baseMul = 2.0, -- owner: 1.6 -> 2.0 (a horse felt barely faster than the sprint, x1.35)
+		tierStep = 0.15,
+		maxLevel = 5,
 		mountTime = 1.5,
 		mountTimeFast = 1.0,
-		fastFromLevel = 5,
+		fastFromLevel = 3,
 		moveLimit = 2.5,
+		gearOnMount = 0.5,
 	},
 	-- Client decorations (S20, DESIGN §3.7): chunk size and radius per "World detail" setting (studs).
 	DecorChunk = 128,
@@ -681,9 +706,24 @@ local Config = {
 		useMoveLimit = 3,
 	},
 	-- Owner 2026-12-10 (the first hour): the golden world guide keeps leading a new character after the tutorial, up to
-	-- this level (Logic/StoryGuide); not a balance number.
+	-- this level (Logic/StoryGuide); not a balance number. start-R02 (owner 2026-12-15): 15 -> 20, the end of chapter I.
 	Onboarding = {
-		guideMaxLevel = 15,
+		guideMaxLevel = 20,
+		-- start-R02 (owner 2026-12-15, Logic/HudReveal): the HUD grows with the level after the tutorial; a view not
+		-- listed shows when the tutorial ends. `peek`: from this level the views of a later level (`locked`) stand
+		-- grey with a padlock and their level; the others stay hidden until their level.
+		hud = {
+			premium = 3,
+			party = 3,
+			friends = 3,
+			season = 5,
+			guild = 10, -- or once the character is in a guild
+			rankings = 10,
+			bloodmoon = 10,
+			whatsnew = 10,
+			vip = 20,
+		},
+		hudPeek = 18,
 	},
 	-- Quest marks (S98, DESIGN-15 §3.1): an offer more than `greyGap` levels under the character shows a grey "!"
 	-- instead of a gold one.
@@ -952,6 +992,12 @@ local Config = {
 		lowQualityOther = 0.5,
 		previewWait = 3, -- seconds AnimLab `sfx` / `sfx try` waits for a sound to load before it answers
 		allEvery = 1.5, -- seconds between two keys of AnimLab `sfx all`
+		-- Audit R01 P7: the music dips by `amount` under a key with `duck` (level-up fanfare, legendary loot, a boss's
+		-- big attack): down in `fadeIn` s, held `hold` s after the last such sound, back up in `fadeOut` s
+		duck = { amount = 0.4, hold = 2, fadeIn = 0.15, fadeOut = 0.8 },
+		-- Audit R01 P2: the own mount's hoofbeats: one step every `stride` studs travelled (horizontal), only faster
+		-- than `minSpeed` studs/s and never closer than `minStep` s; the ground is looked for `probe` studs down
+		hoof = { stride = 7, minSpeed = 6, minStep = 0.18, probe = 14 },
 	},
 	-- S110 AnimLab (docs/ANIMACJE.md, Studio + admin only): the stage floats `layout.height` studs above the admin;
 	-- offsets in studs from its centre C (the actor stands in C facing -Z). Limits of the /animlab arguments.
@@ -1210,6 +1256,13 @@ local Config = {
 		underMax = 34,
 		-- Studs kept between the camera and a wall it would pass through.
 		wallMargin = 1.5,
+		-- Audit R01 (sterowanie P5): the hidden Roblox zoom under the top camera stays at least this far (studs), so a
+		-- hard scroll never drops it into first person (mouse locked in the middle, click-walk off)
+		topRobloxMinZoom = 8,
+		-- the Roblox default restored in the free mode
+		freeMinZoom = 0.5,
+		-- studs per press of I / O in the top mode (the wheel: CameraController WHEEL_STEP)
+		keyZoomStep = 6,
 	},
 	-- W02: the asset kit (Data/Kit, ReplicatedStorage.Assets.Kit): models in place of the generators' trees, rocks and
 	-- bushes. `enabled = false` (or the map in `skipMaps`) builds the old pieces, for comparing; the admin command /kit

@@ -427,7 +427,7 @@ local function duelMore(info: { [string]: any }): (s: Scope, phone: boolean) -> 
 end
 
 local function showInvite(kind: InviteKind, from: string, seconds: number, guild: string?, info: { [string]: any }?)
-	Sounds.play("levelUp")
+	Sounds.play("invite")
 	local old = invites[kind]
 	if old then
 		old.close() -- the server keeps one invitation of a kind: the newest

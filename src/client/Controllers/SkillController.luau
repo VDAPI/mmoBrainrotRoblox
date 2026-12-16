@@ -672,7 +672,8 @@ function SkillController.AimEnd(slot: number, cast: boolean)
 	end
 end
 
--- Drag & drop: skills from the tree onto the bar, between bar slots; right-click clears a slot.
+-- Drag & drop: skills from the tree onto the bar, between bar slots; a slot dragged off the bar clears it (audit R01,
+-- before: a right click).
 local function setSlot(slot: number, skillId: string?)
 	task.spawn(function()
 		local ok, err = Net.Invoke("SetHotbar", slot, skillId)
@@ -720,6 +721,13 @@ function SkillController.Init(registry)
 			return kind == "skill" or kind == "bar"
 		end,
 		drop = onDrop,
+		-- Audit R01 (sterowanie P3): a bar skill dragged off the bar leaves it (the right click no longer clears)
+		dropOutside = function(from: string)
+			local kind, rest = parse(from)
+			if kind == "bar" then
+				SkillController.ClearSlot(tonumber(rest) :: number)
+			end
+		end,
 		activate = function(slotId: string)
 			local kind, rest = parse(slotId)
 			if kind == "bar" then

@@ -9,11 +9,11 @@ tags: [Events, Monsters, Rewards]
 
 ## When and where
 
-About every <Stat path="mechanics.worldEvents.intervalMin" /> minutes (shifted by up to ± <Stat path="mechanics.worldEvents.jitterMin" /> minutes) each server starts one world event. It picks an open region where players are: the more people in a region, the more likely the event lands there. Caves, dungeons and the city never take part. While no region has anyone in it, the event waits.
+Every hour at :<Stat path="mechanics.worldEvents.minute" /> (the same time on every server) one world event starts; it skips the hours of the world boss and the Blood Moon. The next ones are in the "Events" group of the Timers panel. It picks an open region where players are: the more people in a region, the more likely the event lands there. Caves, dungeons and the city never take part. While no region has anyone in it, the event waits.
 
 The hunting ground is chosen for the level of the players in that region, so the event's monsters are close to your level. The same ground does not come twice in a row while another one fits.
 
-<Stat path="mechanics.worldEvents.warnMin" /> minutes before the start the whole server sees an announcement in the chat and a banner naming the ground and the region. A second one comes at the start.
+<Stat path="mechanics.worldEvents.warnMin" /> minutes before the start the characters it rewards (up to <Stat path="mechanics.worldEvents.maxLevelAbove" /> levels above it) see a banner naming the ground and the region. A second one comes at the start. The phases, the Elite II and the end go only to the players in the event's zone. The event panel shows on every map as one line with "Guide".
 
 ## Invasion
 

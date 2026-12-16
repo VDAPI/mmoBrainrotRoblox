@@ -155,7 +155,7 @@ T.describe("ItemRoll", function()
 				end
 			end
 		end
-		T.expect(named).toBe(22) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate
+		T.expect(named).toBe(24) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate; boss świata P5: + ring, amulet
 		T.expect(B.NAMED_LINE_MAX).toBe(2.5)
 	end)
 
@@ -922,7 +922,7 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },
-		crossbow = { "trapper" },
+		crossbow = { "trapper", "scout" }, -- Hunter A (P6a): the Falconer's "Cień Areny" crossbow (PROJEKT §5)
 		heavycrossbow = { "marksman" },
 		quiver = { "marksman", "trapper", "scout" },
 		wand = { "destroyer", "arcanist" },

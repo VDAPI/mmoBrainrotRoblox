@@ -1608,7 +1608,7 @@ export type CharacterResult = {
 	spent: number,
 	free: number,
 	unbought: { { node: string, reason: string } },
-	rankChecks: number, -- ranks bought, each through Paths.canBuy
+	rankChecks: number, -- points of the ranks bought, each through Paths.canBuy (a rank costs node.cost)
 	pool: string, -- S137: the weapon pool of the build
 	skillFree: number, -- S137: skill points left in the pool
 }
@@ -1662,9 +1662,18 @@ function SkillModel.builds(classId: string): { Build }
 	local spec = SkillModel.BASE[classId]
 	local nodes: { { any } } = {}
 	local inBase: { [string]: boolean } = {}
-	for _, path in Paths.pathsOf(classId) do
+	for i, path in Paths.pathsOf(classId) do
+		-- Drzewka 2.0 (a TreeDef class, Hunter A P6a): one direction only (the others are closed), the first node of
+		-- each of its first rows (a diamond holds one)
+		local tree = Paths.treeOf(classId) ~= nil
+		if tree and i > 1 then
+			break
+		end
 		for r = 1, spec.rows do
-			for _, node in path.rows[r].nodes do
+			for n, node in path.rows[r].nodes do
+				if tree and n > 1 then
+					break
+				end
 				table.insert(nodes, { node.id, node.maxRank })
 				inBase[node.id] = true
 			end
@@ -1896,7 +1905,8 @@ function SkillModel.character(build: Build, L: number, element: string?): Charac
 					end
 					done[i] = true
 					bought = true
-					checks += 1
+					-- Drzewka 2.0: a rank costs node.cost points (Hunter A: 3 / 8), so the checks count points
+					checks += Paths.nodeCost((Paths.findNode(nodeId)) :: any)
 					break
 				end
 			end

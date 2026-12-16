@@ -15,6 +15,7 @@
 
 local fs = require("@lune/fs")
 
+local BackpackPages = require("../src/shared/Logic/BackpackPages")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local Combat = require("../src/shared/Data/Combat")
 local Config = require("../src/shared/Config")
@@ -42,7 +43,7 @@ type Size = GearLayout.Size
 -- The registered sizes (the NPC windows: UI/NpcWindow = WindowFrame.NPC, owner 2026-12-07) (ScreenController, NpcController, MarketController, PremiumController, SocialController).
 local WINDOWS: { [string]: Size } = {
 	character = { w = 1240, h = 720 },
-	inventory = { w = 560, h = 640 },
+	inventory = { w = 560, h = 660 }, -- audit 2026-12-15: a whole page of 42 with the hint line on PC
 	skills = { w = 920, h = 640 },
 	blacksmith = WindowFrame.NPC,
 	auction = WindowFrame.NPC,
@@ -334,25 +335,44 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		for _, case in backpackCases() do
 			local slot = if case.touch then GearLayout.BACKPACK.touchSlot else GearLayout.BACKPACK.slot
 			for _, hinted in { false, true } do
-				local b = GearLayout.backpack(case.area, slot, hinted, case.touch)
-				local rects: { [string]: Rect } =
-					{ header = b.header, tabs = b.tabs, grid = b.grid, actions = b.actions }
-				if b.hint then
-					rects.hint = b.hint
-				end
-				check(case, rects)
-				inFooter(case, "actions", b.actions)
-				T.expect({ case.name, hinted, b.rows >= (if case.touch then 2 else 5) })
-					.toEqual({ case.name, hinted, true })
-				T.expect({ case.name, b.columns >= 6 }).toEqual({ case.name, true })
-				-- the grid really holds those rows (its padding and the gaps between them)
-				local B = GearLayout.BACKPACK
-				T.expect({ case.name, hinted, b.grid.bottom - b.grid.top >= 4 + b.rows * slot + (b.rows - 1) * B.gap })
-					.toEqual({ case.name, hinted, true })
-				if case.touch then
-					-- the sort button (the header's height) and the action buttons are touch targets
-					T.expect({ case.name, b.header.bottom - b.header.top, b.actions.bottom - b.actions.top })
-						.toEqual({ case.name, GearLayout.TOUCH, GearLayout.TOUCH })
+				for _, paged in { false, true } do
+					local b = GearLayout.backpack(case.area, slot, hinted, case.touch, paged)
+					local rects: { [string]: Rect } =
+						{ header = b.header, tabs = b.tabs, grid = b.grid, actions = b.actions }
+					if b.hint then
+						rects.hint = b.hint
+					end
+					if b.pages then
+						rects.pages = b.pages
+					end
+					T.expect({ case.name, paged, b.pages ~= nil }).toEqual({ case.name, paged, paged })
+					check(case, rects)
+					inFooter(case, "actions", b.actions)
+					T.expect({ case.name, hinted, b.rows >= (if case.touch then 2 else 5) })
+						.toEqual({ case.name, hinted, true })
+					-- audit 2026-12-15 (pages of 42): a page is 6 rows of 7, so the grid keeps 7 columns beside the page
+					-- tabs, and on PC a whole page shows without scrolling
+					T.expect({ case.name, paged, b.columns }).toEqual({ case.name, paged, BackpackPages.COLUMNS })
+					if not case.touch then
+						T.expect({ case.name, hinted, b.rows >= BackpackPages.PAGE / BackpackPages.COLUMNS })
+							.toEqual({ case.name, hinted, true })
+					end
+					if b.pages then
+						-- the page tabs are touch targets wide
+						T.expect(b.pages.right - b.pages.left >= GearLayout.TOUCH).toBe(true)
+					end
+					-- the grid really holds those rows (its padding and the gaps between them)
+					local B = GearLayout.BACKPACK
+					T.expect({
+						case.name,
+						hinted,
+						b.grid.bottom - b.grid.top >= 4 + b.rows * slot + (b.rows - 1) * B.gap,
+					}).toEqual({ case.name, hinted, true })
+					if case.touch then
+						-- the sort button (the header's height) and the action buttons are touch targets
+						T.expect({ case.name, b.header.bottom - b.header.top, b.actions.bottom - b.actions.top })
+							.toEqual({ case.name, GearLayout.TOUCH, GearLayout.TOUCH })
+					end
 				end
 			end
 		end
@@ -759,11 +779,12 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			T.expect({ case.name, sell.button.left, sell.button.right })
 				.toEqual({ case.name, sell.form.left, sell.form.right })
 			local browse = GearLayout.auctionBrowse(case.area)
-			check(case, { filters = browse.filters, results = browse.results })
-			-- "Szukaj" under the filters, the pager (two page buttons and the page line between them) under the results
+			check(case, { bar = browse.bar, results = browse.results })
+			-- Auction v2 (P4): the chip strip is a touch target high and the results take the view's whole width
+			T.expect({ case.name, browse.bar.bottom - browse.bar.top >= GearLayout.TOUCH }).toEqual({ case.name, true })
+			T.expect({ case.name, browse.results.right - browse.results.left }).toEqual({ case.name, case.area.w })
+			-- "Szukaj" and the pager (two page buttons and the page line between them) in the footer row
 			footerRow(case, { search = browse.search, pager = browse.pager }, { "search", "pager" })
-			T.expect({ case.name, browse.search.right <= browse.filters.right + 0.001 }).toEqual({ case.name, true })
-			T.expect({ case.name, browse.pager.left >= browse.results.left - 0.001 }).toEqual({ case.name, true })
 			local line = browse.pager.right - browse.pager.left - 2 * (GearLayout.BROWSE.pageButton + 10)
 			T.expect({ case.name, line >= 200 }).toEqual({ case.name, true })
 			-- review 2026-11-11: the page line wraps between ◀ and ▶ (it ran under them on a 667x375 phone), two lines
@@ -773,13 +794,14 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					Locale.T("auction.hint", nil, lang),
 					Locale.T("auction.loading", nil, lang),
 					Locale.T("auction.page", { page = 999, pages = 999, total = Format.number(99999) }, lang),
+					Locale.T("auction.page.more", { page = 999, pages = 999, total = Format.number(99999) }, lang),
 				}
 				for _, text in texts do
 					T.expect({ case.name, lang, text, TextCaps.lines(text, 17, line) <= 2 })
 						.toEqual({ case.name, lang, text, true })
 				end
 			end
-			T.expect({ case.name, browse.filters.bottom - browse.filters.top >= 2 * GearLayout.TOUCH })
+			T.expect({ case.name, browse.results.bottom - browse.results.top >= 2 * GearLayout.TOUCH })
 				.toEqual({ case.name, true })
 		end
 		-- the page line between the page buttons wraps
@@ -828,15 +850,17 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				end
 				return out .. "…"
 			end
-			-- a recipe row's line under its name: the ingredients (counts up to 99), the gold and the time
-			local function ingredients(lang: string, recipe: Recipes.Recipe): string
-				local parts: { string } = {}
-				for _, ingredient in recipe.ingredients do
-					table.insert(parts, `{ItemName.get(lang, ingredient.id)} 99/{ingredient.n}`)
+			-- ALCH-1 (audit P8): a recipe row's ingredient chips (the item's 22-px slot, 3 px, "have/need" with have at most
+			-- need, Small 17, chipGap apart) for the largest order the recipe takes
+			local function chipsWidth(recipe: Recipes.Recipe): number
+				local C = GearLayout.ALCHEMY
+				local n = Recipes.orderSize(recipe, Recipes.ORDER_SIZES[#Recipes.ORDER_SIZES])
+				local width = 0
+				for i, ingredient in recipe.ingredients do
+					local need = Format.number(ingredient.n * n)
+					width += C.chipIcon + 3 + TextCaps.width(`{need}/{need}`, 17) + (if i > 1 then C.chipGap else 0)
 				end
-				table.insert(parts, `◉ {Format.number(recipe.gold)}`)
-				table.insert(parts, "⌛ 59 min")
-				return table.concat(parts, "  ")
+				return width
 			end
 			for _, case in cases("alchemy", nil, true) do
 				local a = GearLayout.alchemy(case.area)
@@ -867,18 +891,21 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 						end
 					end
 				end
-				-- the recipes' line (Small 17, two lines in its 40-px label; 220 px of the row are the item and "Zamów", 10
-				-- the list's scroll bar) keeps its two lines beside a wide queue
-				if wide then
-					local recipes = a.recipes.right - a.recipes.left - 10 - 220
-					for _, lang in { "pl", "en" } do
-						for _, recipe in Recipes.list do
-							local line = ingredients(lang, recipe)
-							T.expect({ case.name, line, TextCaps.lines(line, 17, recipes) <= 2 })
-								.toEqual({ case.name, line, true })
-						end
-					end
+				-- ALCH-1: every recipe's chips keep one line in its row (the list's width less its scroll bar's padding and
+				-- the frame's room), at the largest order size, and the time beside the name stays whole
+				local row =
+					GearLayout.alchemyRow(a.recipes.right - a.recipes.left - A.inset - theme("Theme.Stroke").Room)
+				T.expect({ case.name, row.name > 0 }).toEqual({ case.name, true })
+				T.expect({ case.name, TextCaps.width("⌛ 6:00:00", 17) <= A.time }).toEqual({ case.name, true })
+				for _, recipe in Recipes.list do
+					T.expect({ case.name, recipe.id, chipsWidth(recipe) <= row.chips })
+						.toEqual({ case.name, recipe.id, true })
 				end
+				-- Ysolde's tiles, pills, effect and row fit the recipes' height
+				local bless = GearLayout.alchemyBless({ w = a.recipes.right - a.recipes.left, h = case.area.h })
+				T.expect({ case.name, bless.row.bottom <= case.area.h }).toEqual({ case.name, true })
+				-- the order sizes and "Tylko gotowe" stand left of "Odbierz wszystko" in the footer row
+				footerRow(case, { sizes = a.sizes, filter = a.filter, collect = a.collect }, { "sizes", "filter" })
 			end
 			local source = fs.readFile("src/client/UI/Screens/AlchemyWindow.luau")
 			local _, dense = string.gsub(source, "Tall = true,%s+Dense = true,", "")
@@ -910,9 +937,11 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				{
 					"local ICON = 44",
 					"Inset = ICON + 4,",
-					"Size = UDim2.new(1, -220, 0, 40),",
+					"local R = GearLayout.alchemyRow(ctx.width)",
+					"width = recipes.right - recipes.left - GearLayout.ALCHEMY.inset - Theme.Stroke.Room,",
+					"Size = UDim2.fromOffset(R.chips, A.row - 36 - pad),",
 					'scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),',
-					'scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10) }),',
+					"PaddingRight = UDim.new(0, GearLayout.ALCHEMY.inset),",
 				}
 			do
 				T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
@@ -944,11 +973,16 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				T.expect({ case.name, lang, fit.scroll }).toEqual({ case.name, lang, false })
 			end
 		end
-		local groups =
-			{ "alchemy.group.blessing", "alchemy.group.travel", "alchemy.group.material", "alchemy.group.elixir" }
-		for _, case in cases("alchemy", nil, true) do
-			local recipes = GearLayout.alchemy(case.area).recipes
-			fits(case, groups, recipes.right - recipes.left)
+		-- ALCH-1: every alchemist's own tabs (Data/Recipes.NPC_GROUPS)
+		for _, groupIds in Recipes.NPC_GROUPS do
+			local keys = {}
+			for _, id in groupIds do
+				table.insert(keys, `alchemy.group.{id}`)
+			end
+			for _, case in cases("alchemy", nil, true) do
+				local recipes = GearLayout.alchemy(case.area).recipes
+				fits(case, keys, recipes.right - recipes.left)
+			end
 		end
 		local filters = {
 			"inventory.filter.all",
@@ -966,9 +1000,13 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		-- the alchemist's strip is Components/Tabs right above its list
 		local alchemy = fs.readFile("src/client/UI/Screens/AlchemyWindow.luau")
 		T.expect(
-			string.find(alchemy, '{ id = "blessing", label = Text.T(scope, "alchemy.group.blessing") }', 1, true) ~= nil
-		)
-			.toBe(true)
+			string.find(
+				alchemy,
+				"table.insert(tabs, { id = id :: string, label = Text.T(scope, `alchemy.group.{id}`) })",
+				1,
+				true
+			) ~= nil
+		).toBe(true)
 	end)
 
 	T.it("the appearance window: the preview next to the picker, inside the content (no 792 px in 776)", function()

@@ -424,7 +424,7 @@ end
 
 function PartyController.Start()
 	Net.On("PartyInvited", function(fromName: string, seconds: number)
-		Sounds.play("levelUp")
+		Sounds.play("invite")
 		showInvite(fromName, seconds)
 	end)
 

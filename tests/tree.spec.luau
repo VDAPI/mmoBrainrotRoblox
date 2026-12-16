@@ -118,6 +118,209 @@ T.describe("Drzewka 2.0: shape", function()
 	end)
 end)
 
+-- One rule changed in a copy of the fixture's def (a row of a branch; path = { direction, branch, row }).
+local function patchedRow(path: { number }, patch: (row: any) -> ()): any
+	local def = Fixture.withLayout({})
+	local dirs = table.clone(def.directions)
+	local dir = table.clone(dirs[path[1]])
+	local branches = table.clone(dir.branches)
+	local branch = table.clone(branches[path[2]])
+	local rows = table.clone(branch.rows)
+	local row = table.clone(rows[path[3]])
+	row.nodes = table.clone(row.nodes)
+	patch(row)
+	rows[path[3]] = row
+	branch.rows = rows
+	branches[path[2]] = branch
+	dir.branches = branches
+	dirs[path[1]] = dir
+	def.directions = dirs
+	return def
+end
+
+T.describe("Drzewka 2.0: class requests (Mage, Cleric)", function()
+	T.it("a romb: kind choice, `choice = true` in any kind, a polish row with 2+ nodes", function()
+		local duel = P.source.path("tDuel")
+		local arena, slayer = duel.branches[2], duel.branches[1]
+		T.expect(arena.rows[1].kind).toBe("normal")
+		T.expect(arena.rows[1].choice).toBe(true)
+		T.expect(arena.rows[4].kind).toBe("polish")
+		T.expect(arena.rows[4].choice).toBe(true)
+		T.expect(slayer.rows[1].choice).toBe(false)
+		T.expect(P.source.path("tGuard").branches[1].rows[4].choice).toBe(false) -- a polish row of one node
+		local c = char(40)
+		trunk(P, c, "tDuel", "txDuel")
+		buy(P, c, "tDuel_arena1")
+		T.expect(errOf(P, c, "tDuel_arena1x")).toBe("paths.error.choice")
+		-- the polish romb: one of the two
+		local d = char(60)
+		trunk(P, d, "tDuel", "txDuel")
+		toKeystone(P, d, "tDuel", "slayer")
+		buy(P, d, "tDuel_slayerCrown")
+		T.expect(errOf(P, d, "tDuel_slayer4")).toBe("paths.error.choice")
+		-- a romb of one node is a broken row
+		T.expect(function()
+			PathTree.expand(
+				"Warrior",
+				patchedRow({ 1, 1, 2 }, function(row: any)
+					row.kind = "normal"
+					row.choice = true
+					row.nodes = { row.nodes[1] }
+				end)
+			)
+		end).toThrow("choice with one node")
+		-- choice = true on a keystone row (two keystones, one to pick) is fine
+		local def = patchedRow({ 1, 2, 3 }, function(row: any)
+			local other = table.clone(row.nodes[1])
+			other.id = "tGuard_wardKs2"
+			table.insert(row.nodes, other)
+			row.choice = true
+		end)
+		local tree = PathTree.expand("Warrior", def)
+		T.expect(tree.directions[1].branches[2].rows[3].choice).toBe(true)
+	end)
+
+	T.it("names and descriptions may repeat (only ids are unique)", function()
+		local duel = P.source.path("tDuel")
+		local a, b = duel.branches[1].rows[4].nodes[2], duel.branches[2].rows[4].nodes[2]
+		T.expect(a.id ~= b.id).toBe(true)
+		T.expect(a.nameKey).toBe(b.nameKey)
+		T.expect(a.descKey).toBe(b.descKey)
+		local seen: { [string]: boolean } = {}
+		for _, path in P.treeOf("Warrior").directions do
+			for _, row in path.rows do
+				for _, n in row.nodes do
+					T.expect(seen[n.id]).toBeNil()
+					seen[n.id] = true
+				end
+			end
+		end
+	end)
+
+	T.it("direction colour and role, bridgeMax are checked", function()
+		T.expect(P.source.path("tGuard").color).toBe("#C8A040")
+		T.expect(P.source.path("tFury").color).toBeNil()
+		local bad = Fixture.withLayout({})
+		local dirs = table.clone(bad.directions)
+		local guard = table.clone(dirs[1])
+		guard.color = "gold"
+		dirs[1] = guard
+		bad.directions = dirs
+		T.expect(function()
+			PathTree.expand("Warrior", bad)
+		end).toThrow("#RRGGBB")
+		T.expect(function()
+			PathTree.expand("Warrior", Fixture.withLayout({ bridgeMax = -1 }))
+		end).toThrow("bridgeMax")
+	end)
+
+	T.it("a skill node of a missing skill loads, may be bought and never works", function()
+		T.expect(P.source.skill("txSoon")).toBeNil()
+		local soon = P.findNode("tDuel_txSoon")
+		T.expect(soon ~= nil).toBe(true)
+		T.expect(P.skillSoon(soon)).toBe(true)
+		T.expect(P.skillSoon(P.findNode("tDuel_txDuel"))).toBe(false)
+		local c = char(30)
+		trunk(P, c, "tDuel", "txDuel")
+		buy(P, c, "tDuel_txSoon")
+		local ids = {}
+		for _, entry in P.activeNodes(c, {}) do
+			ids[entry.node.id] = true
+		end
+		T.expect(ids.tDuel_txSoon).toBeNil()
+		T.expect(ids.tDuel_txDuel).toBe(true)
+		T.expect(table.find(P.availableSkills(c), "txSoon")).toBeNil()
+		local view = PathView.with(P).tree(c)
+		local row = view.directions[3].trunk[3]
+		T.expect(row.nodes[2].id).toBe("tDuel_txSoon")
+		T.expect(row.nodes[2].active).toBe(false)
+		T.expect(row.nodes[2].inactiveKey).toBe("paths.error.skillSoon")
+		T.expect(row.nodes[1].inactiveKey).toBeNil()
+		for _, lang in { pl, en } do
+			T.expect(type((lang :: any)["paths.error.skillSoon"])).toBe("string")
+			T.expect(type((lang :: any)["paths.error.bridgeMax"])).toBe("string")
+		end
+	end)
+
+	T.it("findNode and the direction lookups work in the new model", function()
+		local node, path, row = P.findNode("tGuard_wall1")
+		T.expect(node and node.id).toBe("tGuard_wall1")
+		T.expect(path and path.id).toBe("tGuard")
+		T.expect(row).toBe(P.source.path("tGuard").branches[1].first)
+		T.expect((P.findNode("tGuard_nope"))).toBeNil()
+		T.expect(P.source.path("tDuel").tree).toBe(true)
+		-- the game data: every direction of a class in the new model is in PathData.get / byId, every node is found
+		for _, classId in Classes.order do
+			local tree = PathData.treeOf(classId)
+			if tree then
+				for _, dir in tree.directions do
+					T.expect(PathData.get(dir.id)).toBe(dir)
+					T.expect(PathData.byId[dir.id]).toBe(dir)
+					for _, r in dir.rows do
+						for _, n in r.nodes do
+							local found, owner = GamePaths.findNode(n.id)
+							T.expect({ n.id, found == n, owner == dir }).toEqual({ n.id, true, true })
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("hooks, modify, aura and luck add up through the shared functions", function()
+		local c = char(40)
+		trunk(P, c, "tDuel", "txDuel")
+		for _, id in { "tDuel_hook", "tDuel_mod", "tDuel_aura", "tDuel_luck" } do
+			buy(P, c, id, 2)
+		end
+		T.expect(P.passiveTotals(c, {}).hooks.damagePerEnemy).toBe(4)
+		local mods = P.skillMods(c, "txDuel", {})
+		T.expect(#mods).toBe(1)
+		T.expect(mods[1].values.dmg).toBe(20)
+		local auras = P.auras(c, {})
+		T.expect(#auras).toBe(1)
+		T.expect(auras[1].nodeId).toBe("tDuel_aura")
+		T.expect(auras[1].category).toBe("allyAttack")
+		T.expect(auras[1].stats.physAtk).toBe(6)
+		T.expect(P.luck(c, {}).gold).toBe(2)
+		-- trunk passives too (flat str of t1a: 3 at rank 3)
+		T.expect(P.passiveTotals(c, {}).flat.str ~= nil).toBe(true)
+	end)
+
+	T.it("PathView.tree carries the keys the window draws", function()
+		local c = char(30)
+		trunk(P, c, "tGuard", "txBulwark")
+		buy(P, c, "tFury_bridge")
+		local view = PathView.with(P).tree(c)
+		local guard, fury = view.directions[1], view.directions[2]
+		T.expect(guard.role).toBe("tank")
+		T.expect(guard.color).toBe("#C8A040")
+		T.expect(fury.role).toBe("damage")
+		T.expect(fury.color).toBeNil()
+		local wall = guard.branches[1]
+		T.expect(wall.nameKey).toBe("path.tGuard.wall.name")
+		T.expect(wall.descKey).toBe("path.tGuard.wall.desc")
+		T.expect(wall.glyph).toBe("*")
+		T.expect(wall.weaponLabel).toBeNil()
+		T.expect(view.directions[3].branches[2].weaponLabel).toBe("path.tDuel.arena.weapon")
+		local t1a = guard.trunk[1].nodes[1]
+		T.expect(t1a.nameKey).toBe("path.tGuard.t1a.name")
+		T.expect(t1a.descKey).toBe("path.tGuard.t1a.desc")
+		T.expect(t1a.glyph).toBe("*")
+		T.expect(t1a.bridge).toBeNil()
+		T.expect(t1a.canRefund).toBe(true)
+		T.expect(t1a.refundKey).toBeNil()
+		local bridge = fury.branches[1].rows[1].nodes[3]
+		T.expect(bridge.id).toBe("tFury_bridge")
+		T.expect(bridge.bridge and bridge.bridge["for"][1]).toBe("tGuard")
+		T.expect(bridge.rank).toBe(1)
+		T.expect(bridge.canRefund).toBe(true)
+		local duelBridge = view.directions[3].branches[1].rows[1].nodes[3]
+		T.expect(duelBridge.id).toBe("tDuel_bridge")
+		T.expect(duelBridge.reasonKey).toBe("paths.error.bridgeMax")
+	end)
+end)
+
 T.describe("Drzewka 2.0: direction (§3.1, §3.2, §3.6)", function()
 	T.it("nothing before chooseLevel", function()
 		T.expect(errOf(P, char(9), "tGuard_t1a")).toBe("paths.error.chooseLevel")
@@ -169,6 +372,39 @@ T.describe("Drzewka 2.0: touch (§3.2)", function()
 		local c = char(20)
 		buy(api, c, "tGuard_t1a")
 		T.expect(errOf(api, c, "tFury_t1a")).toBe("paths.error.otherDirection")
+	end)
+
+	T.it("Cleric-like touch (fromRow 2, maxPoints 4): rows 15 / 20 need 0 / 2", function()
+		local api = GamePaths.withSource(Fixture.sourceWith({ touch = { rows = 2, fromRow = 2, maxPoints = 4 } }))
+		local c = char(20)
+		buy(api, c, "tGuard_t1a")
+		T.expect(errOf(api, c, "tFury_t1a")).toBe("paths.error.touchRows") -- row 10 is not a touch row
+		buy(api, c, "tFury_t2a") -- row 15: need 0 (2 - 2)
+		T.expect(errOf(api, c, "tFury_txFrenzy")).toBe("paths.error.need") -- row 20: need 2 (4 - 2), have 1
+		buy(api, c, "tFury_t2a")
+		buy(api, c, "tFury_txFrenzy")
+		buy(api, c, "tFury_t2a") -- 4 points
+		T.expect(api.partPoints(c.path.nodes, api.source.path("tFury"), nil)).toBe(4)
+		T.expect(c.path.touch).toBe("tFury")
+		T.expect(errOf(api, c, "tFury_t2a")).toBe("paths.error.maxRank")
+		local d = char(20)
+		buy(api, d, "tGuard_t1a")
+		buy(api, d, "tFury_t2a", 3)
+		buy(api, d, "tFury_txFrenzy")
+		T.expect(errOf(api, d, "tDuel_t2a")).toBe("paths.error.touchUsed")
+		-- maxPoints counts the touch's points
+		local small = GamePaths.withSource(Fixture.sourceWith({ touch = { rows = 2, fromRow = 2, maxPoints = 2 } }))
+		local e = char(20)
+		buy(small, e, "tGuard_t1a")
+		buy(small, e, "tFury_t2a", 2)
+		T.expect(errOf(small, e, "tFury_txFrenzy")).toBe("paths.error.touchRows")
+		-- the window shows the touch's need (from row fromRow) for another direction's trunk
+		local view = PathView.with(api).tree(c)
+		local fury = view.directions[2]
+		T.expect(fury.state).toBe("touch")
+		T.expect(fury.trunk[2].need).toBe(0)
+		T.expect(fury.trunk[3].need).toBe(2)
+		T.expect(view.directions[1].trunk[2].need).toBe(2) -- the own trunk keeps its need
 	end)
 
 	T.it("fromRow and maxPoints", function()
@@ -279,9 +515,34 @@ T.describe("Drzewka 2.0: cost, points, bridge (§1.1, §2)", function()
 		local d = char(30)
 		trunk(P, d, "tDuel", "txDuel")
 		T.expect(errOf(P, d, "tFury_bridge")).toBe("paths.error.bridgeOnly")
+		-- the owner of the bridge's direction never buys it
 		local e = char(30)
 		trunk(P, e, "tFury", "txFrenzy")
-		buy(P, e, "tFury_bridge") -- an ordinary node for its own direction
+		T.expect(errOf(P, e, "tFury_bridge")).toBe("paths.error.bridgeOnly")
+	end)
+
+	T.it("layout.bridgeMax (default 1) bridges per character", function()
+		local c = char(30)
+		trunk(P, c, "tGuard", "txBulwark")
+		buy(P, c, "tFury_bridge")
+		T.expect(errOf(P, c, "tDuel_bridge")).toBe("paths.error.bridgeMax")
+		-- a second bridge (an admin map) does not stay
+		local both = P.clampToLevel(
+			char(30, { tGuard_t1a = 3, tGuard_t1b = 2, tGuard_t2a = 3, tFury_bridge = 1, tDuel_bridge = 1 }),
+			30
+		)
+		T.expect(both.nodes.tFury_bridge).toBe(1)
+		T.expect(both.nodes.tDuel_bridge).toBeNil()
+		T.expect(both.dir).toBe("tGuard") -- bridges never make the direction
+		local two = GamePaths.withSource(Fixture.sourceWith({ bridgeMax = 2 }))
+		local d = char(30)
+		trunk(two, d, "tGuard", "txBulwark")
+		buy(two, d, "tFury_bridge")
+		buy(two, d, "tDuel_bridge")
+		local none = GamePaths.withSource(Fixture.sourceWith({ bridgeMax = 0 }))
+		local e = char(30)
+		trunk(none, e, "tGuard", "txBulwark")
+		T.expect(errOf(none, e, "tFury_bridge")).toBe("paths.error.bridgeMax")
 	end)
 end)
 
@@ -517,14 +778,39 @@ end)
 
 -- Every class in the new model: at 100 the legal maximum (trunk, main branch, side branches' first rows, a touch)
 -- is more than the points, but a direction with any one main branch fits.
+-- A row's most points; a romb counts its dearest node; bridge nodes never count (their owner cannot buy them).
 local function rowCost(row: any): number
 	local total, best = 0, 0
 	for _, node in row.nodes do
-		local cost = node.maxRank * (node.cost or 1)
-		total += cost
-		best = math.max(best, cost)
+		if node.bridge == nil then
+			local cost = node.maxRank * (node.cost or 1)
+			total += cost
+			best = math.max(best, cost)
+		end
 	end
 	return if row.choice then best else total
+end
+
+-- The dearest `max` bridges open to `dirId` (layout.bridgeMax, default 1).
+local function bridgeCost(tree: any, dirId: string): number
+	local costs: { number } = {}
+	for _, path in tree.directions do
+		for _, row in path.rows do
+			for _, node in row.nodes do
+				if node.bridge and table.find(node.bridge["for"], dirId) then
+					table.insert(costs, node.maxRank * (node.cost or 1))
+				end
+			end
+		end
+	end
+	table.sort(costs, function(a: number, b: number): boolean
+		return a > b
+	end)
+	local total = 0
+	for i = 1, math.min(#costs, tree.layout.bridgeMax or 1) do
+		total += costs[i]
+	end
+	return total
 end
 
 local function budgetProblems(api: any, classId: string): { string }
@@ -582,7 +868,7 @@ local function budgetProblems(api: any, classId: string): { string }
 			table.sort(sides, function(a: number, b: number): boolean
 				return a > b
 			end)
-			local total = trunkCost + full[main.id] + touch
+			local total = trunkCost + full[main.id] + touch + bridgeCost(tree, path.id)
 			for i = 1, math.min(layout.side.max, #sides) do
 				total += sides[i]
 			end

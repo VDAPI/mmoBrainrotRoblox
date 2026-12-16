@@ -19,9 +19,6 @@ export type PathNode = {
 	-- option: works only while that option is chosen at rank `at` (default 5) of the target skill. Every number in
 	-- `bp` that depends on the node rank is { ref = "<values field>" } (Logic/Paths.skillMods resolves it).
 	modify: { skill: string, option: ("a" | "b")?, at: number?, bp: any }?,
-	-- drzewka 2.0 (Cleric A keystones): more modify entries of the same node, each read like `modify`
-	-- (Logic/Paths.skillMods)
-	modifies: { { skill: string, option: ("a" | "b")?, at: number?, bp: any } }?,
 	-- S61: a party aura (PartyAuraService). category = a Data/BuffCategories ally* id. For categories with stats
 	-- (allyAttack, allyHaste, allyCrit, allyMove, allyVigor) the keys of `stats` are the category's stats (stat -> values
 	-- field); for a value category (allyGuard) `stats` holds exactly one key, `value`, e.g. the Guardian's cover:
@@ -58,7 +55,7 @@ export type NodeVariant = {
 -- also carry their own level, need, scope, kind, branch (nil = trunk) and index inside their part (Data/Paths/Tree).
 export type TreeRowKind = "normal" | "choice" | "skill" | "keystone" | "polish"
 export type PathRow = {
-	choice: boolean,
+	choice: boolean, -- a romb: at most one node of the row (Data/Paths/Tree: kind "choice", `choice = true`, polish with 2+)
 	nodes: { PathNode },
 	level: number?,
 	need: number?,
@@ -116,6 +113,7 @@ export type PathDef = {
 	wiki: boolean?, -- false = unpublished on the wiki (ROZWOJ 3.5; every direction published since S148)
 	-- Drzewka 2.0 (Data/Paths/Tree.expand): set on the direction of a TreeDef class; rows = trunk + every branch
 	tree: boolean?,
+	color: string?, -- drzewka 2.0: the direction's colour as "#RRGGBB" (the window's accent; Data has no Color3)
 	trunk: { PathRow }?,
 	branches: { Branch }?,
 }
@@ -126,7 +124,8 @@ export type TreeRow = {
 	need: number, -- points spent in the lower rows of its scope
 	needScope: ("trunk" | "branch")?, -- default: trunk rows and the first branch row "trunk", other branch rows "branch"
 	kind: TreeRowKind,
-	choice: boolean?, -- a polish row that is also a choice (buy at most one node of it; the Cleric's crown)
+	-- a romb (pick at most one node) in any kind; kind "choice" is the short form, a polish row with 2+ nodes is one too
+	choice: boolean?,
 	nodes: { PathNode },
 }
 export type BranchDef = {
@@ -150,6 +149,7 @@ export type DirectionDef = {
 	statPlan: { [string]: number }?,
 	itemWeights: ItemWeights.ItemWeights?,
 	wiki: boolean?,
+	color: string?, -- "#RRGGBB" (the window's accent of the direction)
 	trunk: { TreeRow },
 	branches: { BranchDef },
 	reference: { ReferenceBuild }?,
@@ -161,6 +161,7 @@ export type Layout = {
 	side: { max: number, maxRows: number? },
 	touch: { rows: number, fromRow: number?, maxPoints: number? }?,
 	keystoneMax: number,
+	bridgeMax: number?, -- bridge nodes (PathNode.bridge) a character may own; default 1
 	pointsEvery: number?, -- default Progression.pathPointsEvery
 	pointsBonus: number?, -- extra points from layout.chooseLevel on; default 0
 }

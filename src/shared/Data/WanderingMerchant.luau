@@ -247,8 +247,11 @@ return table.freeze({
 		interval = 3 * 3600, -- every 3 h
 		offset = 5400, -- 01:30, 04:30, ..., 22:30 UTC: off the full hours of the other events
 		duration = 45 * 60, -- 45 min
-		warn = table.freeze({ 600, 60 }), -- announcements before the arrival (seconds, descending)
+		warn = table.freeze({ 600 }), -- announcements before the arrival (seconds, descending; audit R01 P4: 10 min only)
 		leaving = 300, -- "he packs up" this many seconds before the end
+		-- audit R01 P4 (world events): the banners a visit shows, 2 instead of 5 (the warning and the arrival; the
+		-- calendar of the Timers panel and the map caption tell the rest)
+		banners = table.freeze({ warn = true, arrive = true, leaving = false, left = false }),
 		salt = 4111, -- moves the seed away from other seeded rolls
 	}),
 	npc = "wanderer", -- Data/Npcs id (Npcs.WANDERER, outside Npcs.list: it has no fixed place)

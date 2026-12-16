@@ -26,12 +26,20 @@
 -- via = "worldBoss"); nothing is sent or moved in Studio. P2 the branch's `crowd` (the living players in the circle)
 -- and `gather` (a fuller server exists). A boss alone in his circle for a minute heals (Data/WorldBoss.emptyHeal), and
 -- the named item never repeats while the class's other one is missing (character.worldBossGot).
+-- Audit lochy R01 round 2 (owner 2026-12-15): P3 the boss's HP follows the crowd (Logic/WorldBoss.hpScale, the most
+-- fighters of the last minute: at the spawn, while untouched and at every phase, the HP share kept) and a fight he
+-- left pays a consolation for the phases broken (EXP and gold only); P4 EXP and gold times the factor (x0.5..x1), the
+-- threshold 1 % of the points; P2 the branch's `mine` with the place, the factor and the way to the threshold, and the
+-- boss's blows on his target count (`taken`, the tank); P5 a character under the named items' level gets the seal
+-- (Pieczęć Hrimvalda, use.kind "seal": one of its class's items from that level); P8 the circle stays free of PvP for
+-- the marker's linger after the kill; P1 the branch carries the enrage for the top bar.
 
 local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
@@ -40,6 +48,7 @@ local Binding = require(Shared.Logic.Binding)
 local Boss = require(script.Parent.Parent.Entities.Boss)
 local Clock = require(Shared.Util.Clock)
 local Contribution = require(Shared.Logic.Contribution)
+local EventCalendar = require(Shared.Logic.EventCalendar)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
@@ -113,6 +122,13 @@ type Fight = {
 	endedAt: number?, -- Clock time of the kill or the leave
 	closed: boolean, -- the marker is gone (linger over); the occurrence stays so the boss never comes back
 	emptySince: number?, -- os.clock since the circle of the standing boss is empty (Data/WorldBoss.emptyHeal)
+	-- audit lochy R01 P3: the boss's full HP and channel HP at the spawn, the share of it he stands with now and at
+	-- which phase it was set; the fighters counted every schedule step (os.clock, n) for the peak of the window
+	baseMaxHp: number?,
+	baseChannelHp: number?,
+	hpMul: number,
+	scaledPhase: number,
+	crowdLog: { { t: number, n: number } },
 }
 
 local PlayerStateService: any
@@ -141,6 +157,7 @@ local forcedCount = 0
 local lastSchedule: number? = nil -- Clock time of the previous schedule step (warnings cross once)
 local lastPublish = 0
 local lastSent: { [Player]: string } = {}
+local barSent: { [Player]: string } = {} -- audit lochy R01 P1: the top bar (state `boss`) this service set
 local finished: { [string]: boolean } = {} -- occurrences already fought on this server (never twice)
 -- audit R01 P1: the other servers' last gathering messages (Logic/WorldBossGather), when this server sent its own
 local book: Gather.Book = {}
@@ -209,6 +226,18 @@ local function bossAlive(f: Fight?): boolean
 	return boss ~= nil and boss:IsAlive()
 end
 
+-- Audit lochy R01 P8: the circle is free of PvP while the boss lives and for the marker's linger after the kill.
+local function circleSafe(f: Fight?): boolean
+	if bossAlive(f) then
+		return true
+	end
+	return f ~= nil
+		and f.state == "slain"
+		and not f.closed
+		and f.endedAt ~= nil
+		and now() < f.endedAt + Data.schedule.linger
+end
+
 -- The fighters: living, playing players in the circle on the map.
 local function fighters(): { Player }
 	local out = {}
@@ -228,7 +257,12 @@ end
 
 -- Contribution ------------------------------------------------------------------------------------------------
 
-local function bankAdd(f: Fight, player: Player, field: "dmg" | "heal" | "shield" | "intercept", amount: number)
+local function bankAdd(
+	f: Fight,
+	player: Player,
+	field: "dmg" | "heal" | "shield" | "intercept" | "taken",
+	amount: number
+)
 	if amount <= 0 or amount ~= amount then
 		return
 	end
@@ -237,7 +271,7 @@ local function bankAdd(f: Fight, player: Player, field: "dmg" | "heal" | "shield
 		c = Contribution.empty()
 		f.bank[player] = c
 	end
-	c[field] += amount
+	c[field] = (c[field] or 0) + amount
 	if f.chars[player] == nil then
 		local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 		if char then
@@ -295,6 +329,99 @@ local function liveOf(f: Fight): WorldBoss.Live
 	end
 	local crowd = if f.state == "warn" or f.state == "active" then #fighters() else 0
 	return { phase = f.state, hp = hp, bossPhase = f.bossPhase, channel = channel, crowd = crowd }
+end
+
+-- Audit lochy R01 P1: the dungeon's top boss bar (state `boss`, Controllers/DungeonController) for a player near the
+-- fighting boss: the same fields as DungeonService's, server time (Workspace), the clock to the enrage then the leave,
+-- `world` and the circle's `crowd`. nil while no boss fights.
+local function barOf(f: Fight, crowd: number): { [string]: any }?
+	local boss = f.boss
+	if f.state ~= "active" or not boss or not boss:IsAlive() then
+		return nil
+	end
+	local monster = boss.monster
+	local server = Workspace:GetServerTimeNow()
+	local def = WorldBoss.def()
+	local value: { [string]: any } = {
+		id = def.id,
+		nameKey = def.nameKey,
+		hp = math.max(0, math.floor(monster.hp)),
+		maxHp = monster.stats.maxHp,
+		phase = boss.phase,
+		endsAt = math.floor(server + (f.occ.endsAt - now()) + 0.5),
+		enrageAt = nil,
+		enraged = boss.enraged,
+		staggered = boss:IsStaggered(),
+		channel = nil,
+		world = true,
+		crowd = crowd,
+	}
+	if def.enrageAfter then
+		value.enrageAt = math.floor(server - (os.clock() - boss.startedAt) + def.enrageAfter + 0.5)
+	end
+	local channel = boss:ChannelState()
+	if channel then
+		value.channel = {
+			id = channel.id,
+			endsAt = server + math.max(0, channel.endsAt - os.clock()),
+			need = channel.need,
+			done = math.min(channel.done, channel.need),
+		}
+	end
+	return value
+end
+
+-- Whether a player stands near enough for the top bar (Logic/WorldBoss.barNear).
+local function nearBar(player: Player): boolean
+	local x, z = relative(player)
+	return x ~= nil and z ~= nil and WorldBoss.barNear(WorldBoss.spot(), x, z)
+end
+
+-- The crowd's HP (audit lochy R01 P3) --------------------------------------------------------------------------
+
+-- Counts the fighters (every schedule step) and forgets the counts older than the window.
+local function sampleCrowd(f: Fight)
+	local t = os.clock()
+	table.insert(f.crowdLog, { t = t, n = #fighters() })
+	local window = Data.crowdHp.window
+	while #f.crowdLog > 0 and f.crowdLog[1].t < t - window do
+		table.remove(f.crowdLog, 1)
+	end
+end
+
+-- The most fighters of the window (at least the ones in the circle now).
+local function crowdPeak(f: Fight): number
+	local n = #fighters()
+	for _, sample in f.crowdLog do
+		n = math.max(n, sample.n)
+	end
+	return n
+end
+
+-- Sets the boss's max HP (and the HP its channels break from) to the crowd's share, keeping his HP share.
+local function rescale(f: Fight, boss: Boss.Boss)
+	local monster = boss.monster
+	if not boss:IsAlive() then
+		return
+	end
+	if not f.baseMaxHp then
+		f.baseMaxHp = monster.stats.maxHp
+		f.baseChannelHp = boss.channelHp
+	end
+	local mul = WorldBoss.hpScale(crowdPeak(f))
+	f.scaledPhase = boss.phase
+	if math.abs(mul - f.hpMul) < 0.005 then
+		return
+	end
+	local share = boss:HpFraction()
+	local maxHp = math.max(1, math.floor((f.baseMaxHp :: number) * mul + 0.5))
+	monster.stats.maxHp = maxHp
+	monster.hp = math.max(1, math.min(maxHp, math.floor(share * maxHp + 0.5)))
+	boss.channelHp = (f.baseChannelHp or maxHp) * mul
+	monster.model:SetAttribute("MaxHp", maxHp)
+	monster.model:SetAttribute("Hp", math.ceil(monster.hp))
+	log:info("%s: HP x%.2f for %d fighter(s), phase %d", f.occ.id, mul, crowdPeak(f), boss.phase)
+	f.hpMul = mul
 end
 
 -- Gathering across servers (audit R01 P1) ----------------------------------------------------------------------
@@ -378,7 +505,9 @@ local function publishTo(
 	per: { [Player]: number },
 	total: number,
 	idle: WorldBoss.Idle,
-	gatherN: number?
+	gatherN: number?,
+	places: { [Player]: number }?,
+	ranked: number?
 )
 	if not PlayerStateService.HasState(player) then
 		return
@@ -393,7 +522,7 @@ local function publishTo(
 		if char then
 			ok, reason = WorldBoss.canReward(account, char.level, points, total, f.occ.id)
 		end
-		value.mine = WorldBoss.mineOf(points, total, ok, reason)
+		value.mine = WorldBoss.mineOf(points, total, ok, reason, places and places[player], ranked)
 		-- audit R01 P1: "Join the fight" only for a character of the reward's level
 		if gatherN and char and char.level >= WorldBoss.minLevel() then
 			value.gather = gatherN
@@ -407,6 +536,27 @@ local function publishTo(
 	PlayerStateService.Set(player, { "worldBoss" }, value)
 end
 
+-- Audit lochy R01 P1: the top bar of a player near the fighting boss (state `boss`; cleared only when this service set
+-- it, so a dungeon's bar is never touched), only on a change.
+local function publishBar(player: Player, bar: { [string]: any }?)
+	if not PlayerStateService.HasState(player) then
+		return
+	end
+	if not bar then
+		if barSent[player] then
+			barSent[player] = nil
+			PlayerStateService.Set(player, { "boss" }, nil)
+		end
+		return
+	end
+	local key = HttpService:JSONEncode(bar)
+	if barSent[player] == key then
+		return
+	end
+	barSent[player] = key
+	PlayerStateService.Set(player, { "boss" }, bar)
+end
+
 local function publishAll()
 	lastPublish = os.clock()
 	local f = current
@@ -415,14 +565,19 @@ local function publishAll()
 	local base: WorldBoss.Public? = nil
 	local per, total = {}, 0
 	local gatherN: number? = nil
+	local places: { [Player]: number }? = nil
+	local ranked = 0
 	if f and not f.closed then
 		base = WorldBoss.publicOf(f.occ, liveOf(f))
 		per, total = contributions(f)
+		places, ranked = WorldBoss.places(per)
 		local target = gatherTarget(f)
 		gatherN = if target then target.n else nil
 	end
+	local bar = if f and not f.closed then barOf(f, if base then base.crowd else 0) else nil
 	for _, player in Players:GetPlayers() do
-		publishTo(player, if base then f else nil, base, per, total, idle, gatherN)
+		publishTo(player, if base then f else nil, base, per, total, idle, gatherN, places, ranked)
+		publishBar(player, if bar and nearBar(player) then bar else nil)
 	end
 end
 
@@ -468,6 +623,8 @@ local function rollItems(
 	pity: number,
 	got: { string }?
 ): ({ Types.ItemInstance }, number, string?)
+	-- audit lochy R01 P5: under the named items' level the seal stands for the named item (got is written when it
+	-- turns into one, never here)
 	local items: { Types.ItemInstance } = {}
 	local drop = WorldBoss.rollItem(level, classId, rng, share.f)
 	if drop then
@@ -485,7 +642,16 @@ local function rollItems(
 	else
 		log:warn("no world boss item at level %d for %s", level, classId)
 	end
-	local namedId, dry = WorldBoss.rollNamed(classId, share.f, pity, rng, got)
+	local rolledId, dry = WorldBoss.rollNamed(classId, share.f, pity, rng, got)
+	local namedId: string? = nil
+	if rolledId then
+		local id, sealed = WorldBoss.namedDrop(rolledId, level)
+		if sealed then
+			table.insert(items, ItemRoll.makeStack(id, 1, InventoryService.NewUid()))
+		else
+			namedId = id
+		end
+	end
 	if namedId then
 		local def = Items.get(namedId)
 		if def then
@@ -515,6 +681,48 @@ local function addGot(player: Player, namedId: string?)
 	end
 end
 
+-- Audit lochy R01 P5 (owner 2026-12-15): the seal at `index` (use.kind "seal") turns into one of the class's named
+-- items (the ones the character has not got first, Logic/WorldBoss.namedLeft) from the items' level; under it the
+-- player hears from which level.
+local function useSeal(player: Player, index: number): (boolean, string?)
+	local item = InventoryService.Get(player, index)
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not item or item.id ~= Data.reward.named.seal or not char then
+		return false, "inventory.cannotUse"
+	end
+	local level = WorldBoss.namedLevel()
+	if char.level < level then
+		return false, "worldboss.seal.level" -- "from level 100" (tests/worldboss.spec holds the text to namedLevel)
+	end
+	local list = WorldBoss.namedLeft(char.class, char.worldBossGot)
+	if #list == 0 then
+		return false, "inventory.cannotUse"
+	end
+	local namedId = rng:pick(list)
+	local def = Items.get(namedId)
+	if not def then
+		return false, "inventory.cannotUse"
+	end
+	local named = ItemRoll.rollItem(namedId, def.level, Rarities.MYTHIC, rng, InventoryService.NewUid(), char.class)
+	Binding.apply(named, "boss")
+	if def.elemental then
+		named.el = Data.reward.named.element
+	end
+	-- the seal's place frees only when it was the last of its stack
+	if (item.n or 1) > 1 and not InventoryService.CanFit(player, { named }) then
+		return false, "inventory.full"
+	end
+	InventoryService.ConsumeAt(player, index)
+	local leftover = InventoryService.AddItem(player, named)
+	if leftover > 0 then
+		log:warn("%s: Hrimvald item %s did not fit after the seal", player.Name, namedId)
+	end
+	addGot(player, namedId)
+	Analytics.custom(player, "WorldBossSeal")
+	Net.Fire(player, "Toast", "worldboss.seal.done", { item = `@{def.nameKey}` }, "success")
+	return true, nil
+end
+
 local function analyticsOf(player: Player, items: { Types.ItemInstance })
 	for _, item in items do
 		local def = Items.get(item.id)
@@ -526,9 +734,11 @@ local function analyticsOf(player: Player, items: { Types.ItemInstance })
 	end
 end
 
--- EXP, gold, materials and the items of one winner here; returns the items for the fight summary.
-local function giveReward(player: Player, char: Types.CharacterData, share: Share): { any }
-	local r = WorldBoss.reward(char.level, true)
+-- EXP, gold, materials and the items of one winner here; returns the items for the fight summary. Audit lochy R01 P3:
+-- `phase` set = the boss left in that phase: the consolation (EXP and gold of WorldBoss.failMul), no item, the pity kept.
+local function giveReward(player: Player, char: Types.CharacterData, share: Share, phase: number?): { any }
+	local won = phase == nil
+	local r = WorldBoss.reward(char.level, won, phase, share.f)
 	LevelService.GiveExp(player, r.exp, "worldBoss")
 	if r.gold > 0 then
 		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
@@ -539,11 +749,15 @@ local function giveReward(player: Player, char: Types.CharacterData, share: Shar
 	local expBonus = StatService.GetValue(player, "expBonus")
 	local shownExp = if char.level >= 100 then 0 else math.floor(r.exp * (1 + expBonus / 100))
 	Net.Fire(player, "CombatFx", { { k = "reward", exp = shownExp, gold = r.gold } })
-	local items, dry, namedId =
-		rollItems(char.level, char.class, share, tonumber(char.worldBossPity) or 0, char.worldBossGot)
-	PlayerStateService.Set(player, { "character", "worldBossPity" }, dry)
-	addGot(player, namedId)
-	analyticsOf(player, items)
+	local items: { Types.ItemInstance } = {}
+	if won then
+		local dry, namedId
+		items, dry, namedId =
+			rollItems(char.level, char.class, share, tonumber(char.worldBossPity) or 0, char.worldBossGot)
+		PlayerStateService.Set(player, { "character", "worldBossPity" }, dry)
+		addGot(player, namedId)
+		analyticsOf(player, items)
+	end
 	if #items > 0 then
 		if not InventoryService.IsTradeLocked(player) and InventoryService.CanFit(player, items) then
 			for _, item in items do
@@ -556,7 +770,7 @@ local function giveReward(player: Player, char: Types.CharacterData, share: Shar
 			task.spawn(mailItems, player, char.id, items, share)
 		end
 	end
-	Analytics.custom(player, "WorldBossReward", char.level)
+	Analytics.custom(player, if won then "WorldBossReward" else "WorldBossConsolation", char.level)
 	local listed = {}
 	for _, item in items do
 		table.insert(listed, { id = item.id, r = item.rarity, up = item.up, n = item.n })
@@ -569,6 +783,7 @@ local function giveReward(player: Player, char: Types.CharacterData, share: Shar
 		items = listed,
 		share = share.pct,
 		f = share.f,
+		failPhase = phase, -- audit lochy R01 P3: the consolation card ("phase 2 broken: 25 % of the EXP")
 	})
 	return listed
 end
@@ -577,9 +792,15 @@ end
 -- the materials go by mail to the character that fought; the EXP and the named-item pity ride in the parcel
 -- (`worldBoss`) and are applied the next time that character's mailbox is read (MailService, ApplyPending). The
 -- occurrence id is the parcel's `once` key: one parcel per account and occurrence across all servers. Yields.
-local function mailAbsent(who: Winner, share: Share, occId: string)
-	local r = WorldBoss.reward(who.level, true)
-	local items, dry, namedId = rollItems(who.level, who.class, share, who.pity, who.got)
+local function mailAbsent(who: Winner, share: Share, occId: string, phase: number?)
+	local won = phase == nil
+	local r = WorldBoss.reward(who.level, won, phase, share.f)
+	local items: { Types.ItemInstance } = {}
+	local dry: number = who.pity
+	local namedId: string? = nil
+	if won then
+		items, dry, namedId = rollItems(who.level, who.class, share, who.pity, who.got)
+	end
 	local sent, err = MailService.Send(who.userId, {
 		from = "system",
 		subjectKey = "mail.subject.worldBossAbsent",
@@ -588,7 +809,13 @@ local function mailAbsent(who: Winner, share: Share, occId: string)
 		items = items,
 		charId = who.charId,
 		once = occId,
-		worldBoss = { occ = occId, exp = r.exp, named = dry == 0, namedId = namedId },
+		worldBoss = {
+			occ = occId,
+			exp = r.exp,
+			named = won and dry == 0,
+			namedId = namedId,
+			fail = if won then nil else true,
+		},
 	})
 	if sent then
 		log:info("world boss reward of absent %s mailed (%s, %d items)", who.name, occId, #items)
@@ -601,7 +828,15 @@ end
 -- after they arrived): once per account and occurrence (account.worldBoss.last, as a reward here).
 function WorldBossService.ApplyPending(
 	player: Player,
-	list: { { occ: string, exp: number, named: boolean, namedId: string? } }
+	list: {
+		{
+			occ: string,
+			exp: number,
+			named: boolean,
+			namedId: string?,
+			fail: boolean?,
+		}
+	}
 )
 	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not char then
@@ -617,13 +852,16 @@ function WorldBossService.ApplyPending(
 			LevelService.GiveExp(player, exp, "worldBoss")
 			total += exp
 		end
-		local dry = tonumber(char.worldBossPity) or 0
-		PlayerStateService.Set(player, { "character", "worldBossPity" }, if entry.named then 0 else dry + 1)
-		if type(entry.namedId) == "string" then
-			addGot(player, entry.namedId)
+		-- audit lochy R01 P3: a consolation keeps the pity and is no rewarded fight
+		if entry.fail ~= true then
+			local dry = tonumber(char.worldBossPity) or 0
+			PlayerStateService.Set(player, { "character", "worldBossPity" }, if entry.named then 0 else dry + 1)
+			if type(entry.namedId) == "string" then
+				addGot(player, entry.namedId)
+			end
+			QuestEvents.fire(player, "worldboss", { occId = entry.occ, bossId = WorldBoss.def().id })
+			SeasonService.Add(player, "worldBoss")
 		end
-		QuestEvents.fire(player, "worldboss", { occId = entry.occ, bossId = WorldBoss.def().id })
-		SeasonService.Add(player, "worldBoss")
 		Analytics.custom(player, "WorldBossRewardMailed", char.level)
 	end
 	Net.Fire(player, "Toast", "worldboss.pending", { exp = total }, "info")
@@ -631,8 +869,8 @@ end
 
 -- Rewards every winner (the check and the account write without a yield between them): one still here with the same
 -- character at once, S149c: one gone by mail (mailAbsent). Returns the participants and the rewarded, and the items
--- for the fight summary.
-local function rewardAll(f: Fight): (number, number, { [Player]: { any } })
+-- for the fight summary. Audit lochy R01 P3: `phase` set = the boss left in it (the consolation).
+local function rewardAll(f: Fight, phase: number?): (number, number, { [Player]: { any } })
 	local per, total = contributions(f)
 	local participants, rewarded = 0, 0
 	local drops: { [Player]: { any } } = {}
@@ -659,7 +897,7 @@ local function rewardAll(f: Fight): (number, number, { [Player]: { any } })
 			-- S149c: gone: the level and the share decide, the account's claim is checked when the parcel is applied
 			if WorldBoss.canReward(nil, who.level, points, total, f.occ.id) then
 				rewarded += 1
-				task.spawn(mailAbsent, who, share, f.occ.id)
+				task.spawn(mailAbsent, who, share, f.occ.id, phase)
 			end
 			continue
 		end
@@ -678,8 +916,10 @@ local function rewardAll(f: Fight): (number, number, { [Player]: { any } })
 		if not f.forced then
 			PlayerStateService.Set(player, { "account", "worldBoss" }, { last = f.occ.id })
 		end
-		local done, result = pcall(giveReward, player, char, share)
-		if done then
+		local done, result = pcall(giveReward, player, char, share, phase)
+		if done and phase ~= nil then
+			rewarded += 1 -- the consolation: no rewarded fight (quests, season), no drops
+		elseif done then
 			rewarded += 1
 			drops[player] = result
 			-- S151: a rewarded world boss fight (achievements)
@@ -721,6 +961,12 @@ local function newFight(occ: Occurrence, forced: boolean): Fight
 		spawnedAt = nil,
 		endedAt = nil,
 		closed = done, -- fought here already (an admin occurrence took its place) or over: never again
+		emptySince = nil,
+		baseMaxHp = nil,
+		baseChannelHp = nil,
+		hpMul = 1,
+		scaledPhase = 1,
+		crowdLog = {},
 	}
 end
 
@@ -799,6 +1045,7 @@ local function spawnBoss(f: Fight): boolean
 	monster.home = ground
 	f.boss = boss
 	f.spawnedAt = now()
+	rescale(f, boss) -- audit lochy R01 P3: the crowd's HP
 	FightLogService.Bind(f.fightId, monster)
 	AnnounceService.Server("worldboss.spawn", { boss = bossArg(), map = mapArg(), at = atArg() })
 	log:info(
@@ -866,6 +1113,11 @@ local function leave(f: Fight, silent: boolean?)
 		f.boss = nil
 	end
 	despawnHelpers(f)
+	-- audit lochy R01 P3: the phases broken pay a consolation (never on an admin stop)
+	if not silent and WorldBoss.failMul(f.bossPhase) > 0 then
+		local participants, rewarded = rewardAll(f, f.bossPhase)
+		log:info("%s left in phase %d: %d of %d consoled", f.occ.id, f.bossPhase, rewarded, participants)
+	end
 	if f.fightId then
 		if silent then
 			FightLogService.Drop(f.fightId)
@@ -930,11 +1182,20 @@ local function stepSchedule()
 	if f.state == "warn" and t >= f.occ.startsAt then
 		f.state = "active"
 	end
+	if f.state == "warn" or f.state == "active" then
+		sampleCrowd(f) -- audit lochy R01 P3
+	end
 	if f.state == "active" then
 		if t >= f.occ.endsAt then
 			leave(f)
 		elseif not f.boss then
 			spawnBoss(f)
+		else
+			-- audit lochy R01 P3: an untouched boss follows the crowd gathering round him
+			local boss = f.boss :: Boss.Boss
+			if boss:IsAlive() and boss:HpFraction() >= 0.999 then
+				rescale(f, boss)
+			end
 		end
 	end
 	if
@@ -983,6 +1244,10 @@ local function stepBoss()
 		return
 	end
 	boss:Step(os.clock())
+	-- audit lochy R01 P3: a new phase counts the crowd again
+	if boss.phase ~= f.scaledPhase then
+		rescale(f, boss)
+	end
 	healAlone(f, boss)
 	for monster in f.helpers do
 		if monster.state == "dead" or monster.model.Parent == nil then
@@ -991,15 +1256,14 @@ local function stepBoss()
 	end
 end
 
--- Blocks world events (S101) in [startsAt - warn[2], endsAt] of every occurrence (and a forced one).
+-- Blocks world events (S101) in [startsAt - warn[2], endsAt] of every occurrence (and a forced one); audit R01 P8:
+-- an occurrence that already ended here (killed or gone, `finished`) frees the rest of its window
+-- (Logic/EventCalendar.bossBlocks, the same rule as the HUD's calendar).
 local function blocks(from: number, to: number): boolean
 	local s = Data.schedule
 	local near = s.warn[#s.warn] or 0
-	local timeLimit = WorldBoss.def().timeLimit
-	for _, occ in WorldBoss.list(from - timeLimit - 1, to + near + 1) do
-		if occ.startsAt - near < to and occ.endsAt > from then
-			return true
-		end
+	if EventCalendar.bossBlocks(from, to, finished) then
+		return true
 	end
 	local f = current
 	if f and f.forced and not f.closed and (f.state == "warn" or f.state == "active") then
@@ -1268,8 +1532,9 @@ function WorldBossService.Start()
 	WorldEventService.AddBlocker(blocks, "worldboss.name")
 	-- no PvP in the circle while the boss lives (either side inside)
 	PvpService.AddFightRule(function(attacker: Player, target: Player): string?
-		-- S156: the vestibule is free of PvP at every hour, the circle while the boss lives
-		local alive = bossAlive(current)
+		-- S156: the vestibule is free of PvP at every hour, the circle while the boss lives (audit lochy R01 P8: and
+		-- the linger after the kill)
+		local alive = circleSafe(current)
 		local spot = WorldBoss.spot()
 		for _, player in { attacker, target } do
 			local x, z = relative(player)
@@ -1307,8 +1572,21 @@ function WorldBossService.Start()
 			bankAdd(f, guard, "intercept", moved)
 		end
 	end)
+	-- audit lochy R01 P2: the boss's blows on the player he fights (the tank) count (Data/WorldBoss.share.takenMul)
+	ResourceService.Damaged:Connect(function(player: Player, amount: number, _source: string, attacker: any?)
+		local f = current
+		local boss = if f then f.boss else nil
+		if f and boss and fighting(f) and attacker == boss.monster and boss.monster.target == player then
+			if inArena(player) then
+				bankAdd(f, player, "taken", amount)
+			end
+		end
+	end)
+	-- audit lochy R01 P5: the seal turns into a named item from the items' level
+	InventoryService.UseHandlers.seal = useSeal
 	CharacterService.CharacterEntered:Connect(function(player: Player)
 		lastSent[player] = nil
+		barSent[player] = nil
 		task.spawn(onArrival, player)
 	end)
 	-- audit R01 P1: the gathering across servers and "Join the fight"
@@ -1319,6 +1597,7 @@ function WorldBossService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastSent[player] = nil
+		barSent[player] = nil
 		joinCooldown[player] = nil
 		arrived[player] = nil
 	end)

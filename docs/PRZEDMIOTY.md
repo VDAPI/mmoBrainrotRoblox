@@ -1,16 +1,16 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 5f541e30 (`wiki/src/data/meta.json`).
+> Odcisk danych 08473e80 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
 | Rzadkość | Kolor | Bonusy | Efekty legendarne | Efekty mityczne | Mnożnik statystyk | Mnożnik zakresu linii | Mnożnik wartości |
 |---|---|---|---|---|---|---|---|
 | Zwykły | `#9DA3AB` | 0 | 0 | 0 | ×1 | ×1 | ×1 |
-| Unikatowy | `#F2D33A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
-| Heroiczny | `#3D8BFF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
-| Legendarny | `#FF9F1C` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
+| Unikatowy | `#F7E36A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
+| Heroiczny | `#4C95FF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
+| Legendarny | `#FF7F1F` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
 | Mityczny | `#E5302A` | 3 | 1 | 1 | ×1,22 | ×1,1 | ×40 |
 
 ## Efekty przedmiotów Legendarnych i Mitycznych
@@ -1175,11 +1175,13 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Rozłupywacz Grimroka | Grimrok, Wódz Goblinów | 20 | obr. 72, szybkość 1,05 | +{v}% Ataku fizycznego +6%, +{v} Siły +6, Przeciw ludziom i plemionom +{v}% +12% |
 | Kieł Wodza | Grimrok, Wódz Goblinów | 20 | Atak magiczny % 5,2, Atak fizyczny % 5,2 | +{v}% Szansy na krytyk +4%, +{v}% Wampiryzmu +2%, +{v} Zręczności +6 |
 | Totem Plemienia | Grimrok, Wódz Goblinów | 20 | Pancerz 27,7, hp 83,2, Odporność magiczna 27,7 | +{v} Witalności +6, +{v}% Życia +5%, Odporność na ludzi i plemiona {v}% +8% |
+| Amulet Wiecznej Zimy | — | 100 | hp 856,8 | +{v} Intelektu +26, Przebicie magii {v}% +9%, +{v}% Odporności na lód +16% |
 | Topór Praojca | — | 100 | obr. 535, szybkość 0,8 | +{v}% Ataku fizycznego +12%, +{v} Siły +38, +{v}% Obrażeń krytycznych +44% |
 | Łuk Zamieci | — | 100 | obr. 465, szybkość 0,78 | +{v}% Ataku fizycznego +8%, +{v} Zręczności +29, +{v}% Szansy na krytyk +4% |
 | Pastorał Pierwszego Śniegu | — | 100 | obr. 158, obr. mag. 475, szybkość 0,8 | +{v}% Ataku magicznego +10%, +{v} Intelektu +30, +{v}% mocy leczenia +11% |
 | Korona Szronowego Kurhanu | — | 100 | Pancerz 204,4, hp 257,6 | +{v} Witalności +26, +{v} Pancerza +110, +{v}% Odporności na lód +16% |
 | Płaszcz Białej Grani | — | 100 | Pancerz 242,2, Unik 3,5, hp 357 | +{v} Zręczności +28, +{v}% Życia +7%, +{v}% Odporności na lód +16% |
+| Pierścień Szronowej Cięciwy | — | 100 | Atak magiczny % 9,1, Atak fizyczny % 9,1 | +{v} Zręczności +26, +{v}% Szansy na krytyk +4%, +{v}% Odporności na lód +16% |
 | Szata Lodowego Snu | — | 100 | Pancerz 142,8, hp 214,2, mana 357, Odporność magiczna 198,8 | +{v} Intelektu +28, +{v} Many +200, +{v}% Odporności na lód +16% |
 | Tarcza z Kurhanu | — | 100 | Pancerz 228,2, hp 574 | +{v} Pancerza +185, +{v}% Życia +7%, +{v}% Odporności na lód +16% |
 | Kostur Wiecznej Zimy | — | 100 | obr. 0, obr. mag. 465, szybkość 0,85 | +{v}% Ataku magicznego +10%, +{v} Intelektu +32, Przebicie magii {v}% +11% |
@@ -1201,7 +1203,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Kieł Dzika | 7 | — | kowal (200 przepisów) |
 | Krucze Pióro | 7 | — | kowal (54 przepisów), alchemik (3 receptur) |
 | Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
-| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (1 receptur) |
+| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (2 receptur) |
 | Kora Enta | 28 | — | kowal (60 przepisów) |
 | Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
@@ -1229,19 +1231,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Rekin Mgielny | 46 | — | — |
 | Stary Wąsacz | 800 | — | — |
 | Szczupak | 14 | — | — |
-| Mroźna Łuska | 120 | — | kowal (392 przepisów) |
+| Mroźna Łuska | 120 | — | kowal (392 przepisów), alchemik (1 receptur) |
 | Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
-| Ucho Goblina | 10 | — | kowal (6 przepisów) |
-| Rdzeń Golema | 70 | — | kowal (15 przepisów) |
+| Ucho Goblina | 10 | — | kowal (6 przepisów), alchemik (3 receptur) |
+| Rdzeń Golema | 70 | — | kowal (15 przepisów), alchemik (1 receptur) |
 | Proch z Kurhanu | 30 | — | kowal (25 przepisów) |
 | Pióro Harpii | 115 | — | kowal (21 przepisów) |
-| Ognik | 28 | zbieractwo | alchemik (6 receptur) |
-| Szronolist | 60 | zbieractwo | alchemik (6 receptur) |
-| Wiązówka | 5 | zbieractwo | alchemik (5 receptur) |
-| Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
-| Psianka | 12 | zbieractwo | alchemik (6 receptur) |
+| Ognik | 28 | zbieractwo | alchemik (10 receptur) |
+| Szronolist | 60 | zbieractwo | alchemik (10 receptur) |
+| Wiązówka | 5 | zbieractwo | alchemik (14 receptur) |
+| Księżycowy Płatek | 120 | zbieractwo | alchemik (7 receptur) |
+| Psianka | 12 | zbieractwo | alchemik (4 receptur) |
 | Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (910 przepisów) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (910 przepisów), alchemik (5 receptur) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
 | Skóra Mamuta | 125 | — | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
@@ -1249,19 +1251,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (2 receptur) |
 | Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
 | Ruda Srebra | 35 | zbieractwo | kowal (692 przepisów) |
-| Żarzące Serce | 200 | alchemik | kowal (240 przepisów) |
-| Rdzeń Mrozu | 400 | alchemik | kowal (338 przepisów) |
-| Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | — | kowal (242 przepisów), alchemik (1 receptur) |
+| Żarzące Serce | 200 | alchemik | kowal (240 przepisów), alchemik (2 receptur) |
+| Rdzeń Mrozu | 400 | alchemik | kowal (338 przepisów), alchemik (8 receptur) |
+| Serce Starodrzewu | 40 | alchemik | kowal (90 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | alchemik | kowal (242 przepisów), alchemik (2 receptur) |
 | Gwiezdny Metal | 600 | — | kowal (55 przepisów) |
 | Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
 | Totem Szamana | 14 | — | kowal (10 przepisów) |
 | Pajęczy Jedwab | 12 | — | kowal (40 przepisów), alchemik (2 receptur) |
-| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (2 receptur) |
+| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (3 receptur) |
 | Jad Ropuchy | 6 | — | kowal (50 przepisów), alchemik (3 receptur) |
 | Kieł Trolla | 28 | — | kowal (125 przepisów) |
-| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (1 receptur) |
+| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (2 receptur) |
 | Wiedźmi Talizman | 34 | — | kowal (15 przepisów) |
 | Wilcza Skóra | 4 | — | kowal (24 przepisów), alchemik (2 receptur) |
 | Skóra Wywerny | 65 | — | kowal (60 przepisów) |
@@ -1280,9 +1282,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Plecak Wędrowca | Plecak | 8 | 45 miejsc | — | 375 |
 | Plecak Łowcy | Plecak | 15 | 60 miejsc | — | 1250 |
 | Wzmocniony Plecak | Plecak | 25 | 80 miejsc | — | 7500 |
-| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1000 |
-| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1500 |
-| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 2000 |
+| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1 |
+| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1 |
+| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 1 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 20 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 80 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 180 |
@@ -1314,6 +1316,25 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
 | Prosta Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Łowi w słodkiej wodzie; lepsze wędki ma Mistrz Wędkarski. | 300 | 25 |
+| Duży Napar Energii | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Energii | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Energii | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Duży Napar Życia | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Życia | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Życia | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Duży Napar Many | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Many | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Many | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Pieczęć Hrimvalda | Zwój | 1 | Lodowa pieczęć Praojca. Od 100. poziomu użyj jej, a zamieni się w przedmiot Hrimvalda Twojej klasy (najpierw ten, którego brakuje). | — | 1 |
+| Olej Myśliwego | Mikstura | 15 | — | — | 1 |
+| Olej Łowcy Potworów | Mikstura | 25 | — | — | 1 |
+| Smocza Smoła | Mikstura | 70 | — | — | 1 |
+| Olej Kamieniołupa | Mikstura | 50 | — | — | 1 |
+| Olej Kata | Mikstura | 30 | — | — | 1 |
+| Srebrny Olej | Mikstura | 35 | — | — | 1 |
+| Smocza Kość | Mikstura | 1 | Przysmak zwierzaka: +400 PD. | — | 1 |
+| Miodowe Serce | Mikstura | 1 | Przysmak zwierzaka: +120 PD. | — | 1 |
+| Suchar Tropiciela | Mikstura | 1 | Przysmak zwierzaka: +30 PD. Najwyżej 2 dziennie. | 15 | 5 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
 | Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |
@@ -1345,4 +1366,34 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Wieczny Kamień Podróży | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie (także przed lochem) albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
 | Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Zwykły kamień, zużywa się. | 100 | 5 |
 | Wieczny Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
+| Napar Wędkarza | Mikstura | 1 | Pachnie mułem i deszczem. Ryby jakby wolniejsze. | — | 1 |
+| Eliksir Zorzy | Mikstura | 1 | Niebo północy zamknięte w szkle. | — | 15 |
+| Jesienny Wiatr | Mikstura | 1 | Pachnie mokrym lasem w październiku. | — | 15 |
+| Oddech Topielca | Mikstura | 1 | Kto to pił, czuje wodę w płucach. | — | 15 |
+| Smoczy Oddech | Mikstura | 1 | Pali w gardle. Dym idzie nosem. | — | 15 |
+| Żar Paleniska | Mikstura | 1 | Gorący w dłoni nawet po godzinie. | — | 15 |
+| Pióra Harpii | Mikstura | 1 | Lekki, wietrzny napój ze szczytów. | — | 15 |
+| Świetliki Mokradeł | Mikstura | 1 | Na dnie coś mruga, choć to tylko woda. | — | 15 |
+| Leśny Duch | Mikstura | 1 | Las zaczyna szeptać po imieniu. | — | 15 |
+| Szronowy Oddech | Mikstura | 1 | Oddech paruje nawet w lecie. | — | 15 |
+| Wywar Zbieracza | Mikstura | 1 | Gęsty, ziemisty wywar. Ręce same wiedzą, gdzie szukać. | — | 1 |
+| Mikstura Olbrzyma | Mikstura | 1 | Ciężka jak kamień. Kości trzeszczą, gdy rosną. | — | 15 |
+| Złota Łuska | Mikstura | 1 | Lśni jak skarb, którego nikt nie zgubił. | — | 15 |
+| Lekka Stopa | Mikstura | 1 | Lekki jak pióro napój. Droga sama ucieka spod nóg. | — | 1 |
+| Oczy Sowy | Mikstura | 1 | Noc przestaje być ciemna. | — | 15 |
+| Woda Kwiecista | Mikstura | 1 | Wiosna zamknięta w flakonie. | — | 15 |
+| Blask Pielgrzyma | Mikstura | 1 | Ciepłe światło nad głową, jak po długiej drodze. | — | 15 |
+| Szadź | Mikstura | 1 | Lód krąży wokół jak drobne lusterka. | — | 15 |
+| Rubinowa Poświata | Mikstura | 1 | Ciepły, czerwony blask jak węgle w kominku. | — | 15 |
+| Pieśń Run | Mikstura | 1 | Starsze niż miasto znaki budzą się pod stopami. | — | 15 |
+| Opary Cienia | Mikstura | 1 | Kto to wypije, staje się półcieniem. | — | 15 |
+| Wywar Skurczenia | Mikstura | 1 | Świat nagle robi się większy. | — | 15 |
+| Tlący Się Płaszcz | Mikstura | 1 | Dymi, choć nic się nie pali. | — | 15 |
+| Gwiezdny Pył | Mikstura | 1 | Odrobina nocnego nieba na skórze. | — | 15 |
+| Kamienna Skóra | Mikstura | 1 | Skóra szarzeje i sypie się z niej piasek. | — | 15 |
+| Iskry Burzy | Mikstura | 1 | Włosy stają dęba, w powietrzu czuć burzę. | — | 15 |
+| Ekstrakt Tropiciela | Mikstura | 1 | Gorzki wyciąg. Ziemia mówi, gdzie co rośnie. | — | 1 |
+| Ognik Wiedźmy | Mikstura | 1 | Fioletowe światełka, które nie chcą odejść. | — | 15 |
+| Bladość Upiora | Mikstura | 1 | Zimny jak dotyk z tamtej strony. | — | 15 |
+| Opar Wywerny | Mikstura | 1 | Zielonkawy, duszący opar. Lepiej stać z wiatrem. | — | 15 |
 | Zwój Przemiany | Zwój | 1 | Kowal przelosuje nim naraz wszystkie premie jednego przedmiotu (płacisz trzykrotność złota jednej przemiany, bez esencji). Związany z kontem. | — | 1 |

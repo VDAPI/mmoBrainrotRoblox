@@ -10,7 +10,7 @@
 --   v = dieFace (S70)  a face of Fortune's dice on an ally (aura in the face's colour); angelSave (S70) the Guardian
 --       Angel's save; Roll of the Dice throws two small golden dice from the hand at the motion's release
 --   v = falconStrike / falconDive / falconCircle / falconEnd (S77)  the Scout's falcon (one bird per caster id, kept
---       `d` seconds after each event); traps with a `trigger` list play it when they spring (S77)
+--       `d` seconds after each event; Hunter A P4: `b` = 2 the second bird); traps with a `trigger` list play it when they spring (S77)
 --   v = detonate (S140) Combustion's blast of the target's burns; phoenixSave (S140) Phoenix Heart's save
 --   v = shatter (S141) Shatter breaks a freeze (or a boss's Deep Chill) of the target
 --   v = finale (S142) Ball Lightning's last wave bursts (knockback and stun around `p`, radius `r`)
@@ -435,6 +435,13 @@ end
 
 local function casterKey(data: { [string]: any }): string?
 	return if type(data.c) == "string" then data.c else nil
+end
+
+-- Hunter A P4: the falcon's key: the caster's id, ":2" for the second bird (`b` = 2: the Bow's Falcon beside the
+-- permanent falcon, Skills/Companion)
+local function birdKey(data: { [string]: any }): string?
+	local id = casterKey(data)
+	return if id and data.b == 2 then id .. ":2" else id
 end
 
 -- Owner 2026-11-10 (skill juice, Vfx/Juice): the shared punch of a skill's blow at `at` (one step lighter when
@@ -1223,7 +1230,7 @@ local function piece(
 			Library.tether(caster, target, color, seconds, tex)
 		end
 	elseif name == "falcon" then
-		falconOf(casterKey(data), caster, color, simple, seconds)
+		falconOf(birdKey(data), caster, color, simple, seconds)
 	elseif WkFx.has(name) then
 		-- walka-wk: the Warrior and Cleric pieces (Vfx/WkFx), sized like the ones above
 		WkFx.pieces[name]({
@@ -1744,14 +1751,14 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			end
 			phaseSound(skill, "strike", hit, caster, data)
 		end
-		local falcon = falconOf(casterKey(data), caster, color, simple, tonumber(data.d) or 4)
+		local falcon = falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 4)
 		if falcon then
 			falcon.strike(target, dive)
 		end
 	elseif v == "falconCircle" then
-		falconOf(casterKey(data), caster, color, simple, tonumber(data.d) or 4)
+		falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 4)
 	elseif v == "falconEnd" then
-		local id = casterKey(data)
+		local id = birdKey(data)
 		local falcon = if id then falcons[id] else nil
 		if id and falcon then
 			falcons[id] = nil
@@ -2011,7 +2018,9 @@ local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops:
 	end
 end
 
-function VfxController.Preview(model: Model, skillId: string, target: Model?)
+-- PROMO-AKTORZY 2026-12-15: `ally` (the film actors' heals, Admin/FilmActors) is who a heal, buff or shield lands on
+-- instead of the model itself.
+function VfxController.Preview(model: Model, skillId: string, target: Model?, ally: Model?)
 	local skill = SkillData.get(skillId)
 	if not skill or skill.type == "passive" then
 		return
@@ -2146,7 +2155,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			or skill.type == "heal"
 			or skill.type == "resurrect"
 		then
-			data.t = id or model
+			data.t = if ally and ally.Parent then ally else id or model
 			data.d = 2
 		elseif skill.type == "guard" then
 			data.t = id or model

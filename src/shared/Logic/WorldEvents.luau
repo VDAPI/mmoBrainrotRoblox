@@ -1,6 +1,6 @@
 --!strict
--- World events (S101, docs/DESIGN-15.md §4): pure rules WorldEventService runs. The schedule (one event per server
--- about every hour), the region (weighted by players), the hunting ground (median level of the players there), the
+-- World events (S101, docs/DESIGN-15.md §4): pure rules WorldEventService runs. The event window (audit R01 P2: the
+-- fixed starts are Logic/EventCalendar), the region (weighted by players), the hunting ground (median level of the players there), the
 -- kind, the Elite II scale by players, the Invasion zone (S134d: spawn points, population, refill, phases), the champion's route, the contribution (damage, healing, shields,
 -- intercepted damage), the reward threshold, the reward and the chest. The HUD reads `progressOf`.
 -- Points are map-relative (like Data/Spawns); every random choice goes through the given Rng.
@@ -72,21 +72,6 @@ end
 
 -- Schedule (B1) ---------------------------------------------------------------------------------------------
 
--- First start after the server started at `now`.
-function WorldEvents.firstStart(now: number, rng: Rng.Rng): number
-	return now + rng:float(Data.schedule.first[1], Data.schedule.first[2])
-end
-
--- Next start from the PLANNED start of the previous event (one an hour on average whatever its length), never
--- before `notBefore` (the end of the current event + the gap).
-function WorldEvents.nextStart(plannedStart: number, rng: Rng.Rng, notBefore: number?): number
-	local at = plannedStart + Data.schedule.interval + rng:float(-Data.schedule.jitter, Data.schedule.jitter)
-	if notBefore and at < notBefore then
-		return notBefore
-	end
-	return at
-end
-
 -- S129: how long a world event starting now may last at most (the warning when announced, then the longest kind):
 -- WorldEventService checks [now, now + window) against Logic/Schedule.blocking (the Blood Moon).
 function WorldEvents.window(warn: boolean): number
@@ -98,11 +83,6 @@ function WorldEvents.window(warn: boolean): number
 		end
 	end
 	return (if warn then Data.schedule.warn else 0) + longest
-end
-
--- No player in an open region: the next try.
-function WorldEvents.retryAt(now: number): number
-	return now + Data.schedule.retry
 end
 
 -- Region, hunting ground and kind (B2) ----------------------------------------------------------------------
@@ -592,6 +572,12 @@ end
 function WorldEvents.eligible(points: number, total: number, eventLevel: number, charLevel: number): boolean
 	return Contribution.eligible(points, total, Data.share.hpEquivalent * MonsterStats.baseHp(eventLevel), Data.share)
 		and charLevel <= eventLevel + Data.share.maxLevelAbove
+end
+
+-- Audit R01 P4: whether the event's warning and start concern a character (its banners and the panel off the event's
+-- map): from notice.below levels under the event up to maxLevelAbove over it, where the reward still comes.
+function WorldEvents.concerns(eventLevel: number, charLevel: number): boolean
+	return charLevel >= eventLevel - Data.notice.below and charLevel <= eventLevel + Data.share.maxLevelAbove
 end
 
 -- The event reward of a character: EXP (no quest budget multiplier: events stand outside it, DESIGN-15 §4) with

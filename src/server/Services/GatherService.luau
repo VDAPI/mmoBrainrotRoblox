@@ -1,10 +1,16 @@
 --!strict
 -- Gathering (DESIGN §12): ore veins and herb bushes built from Data/GatherNodes as models tagged
--- "GatherNode" (attributes Kind, Uid, Available). StartGather checks distance, tool and that nobody else is
--- gathering the node, then holds for the node's time on the server (state branch `gather` = { endsAt,
--- duration, kind } drives the client bar). Moving > 3 studs or taking damage interrupts. Loot goes to the
--- backpack, the node hides and respawns after its timer (per server). Fishing spots are nodes too
--- (FishingService runs their minigame).
+-- "GatherNode" (attributes Kind, Uid, Available, Spot). StartGather checks distance, tool and that this player has
+-- not gathered the node yet, then holds for the node's time on the server (state branch `gather` = { endsAt,
+-- duration, kind } drives the client bar). Moving > 3 studs or taking damage interrupts. Loot goes to the backpack.
+-- Fishing spots are nodes too (FishingService runs their minigame).
+-- Owner 2026-12-15 (audit R01 zbieranie P1): nodes are personal. A gathered node stays for everyone else; for this
+-- player it is spent until its respawn (`spent`, by user id and Logic/GatherSpot spot, kept while the server runs),
+-- mirrored to the state branch `gatherSpent` = { [spot] = server time } (the client dims the node, shows its timer,
+-- greys it on the minimap). Any number of players may gather one node at the same time.
+-- P3: while gathering the weapon (or the fishing rod) goes away; an ore gather puts the pickaxe in the hand
+-- (Util/PickBuild). The character's attributes GatherAct (category), GatherTime (seconds), GatherAt (the node's
+-- point) let every client play the motion and the effects (Controllers/GatherLookController).
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -15,10 +21,13 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local ClassKits = require(Shared.Data.ClassKits)
+local Clock = require(Shared.Util.Clock)
+local Experiment = require(Shared.Logic.Experiment)
 local FishingSpots = require(Shared.Logic.FishingSpots)
 local GatherLayout = require(Shared.Logic.GatherLayout)
 local GatherLooks = require(Shared.Data.GatherLooks)
 local GatherMesh = require(Shared.Logic.GatherMesh)
+local GatherSpot = require(Shared.Logic.GatherSpot)
 local LookBuild = require(Shared.Util.LookBuild)
 local MarkerFrame = require(Shared.Util.MarkerFrame)
 local GatherNodes = require(Shared.Data.GatherNodes)
@@ -26,6 +35,7 @@ local MapTerrain = require(Shared.Logic.MapTerrain)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
+local PickBuild = require(Shared.Util.PickBuild)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Rng = require(Shared.Logic.Rng)
 
@@ -38,6 +48,8 @@ local GatherService = {
 		"CharacterService",
 		"WorldService",
 		"MountService", -- S96: gathering dismounts
+		"EquipmentService", -- 2026-12-15: the weapon goes away while gathering
+		-- FishingService (puts the rod away) is taken in Init without a dependency: it depends on this service
 	},
 }
 
@@ -49,8 +61,7 @@ export type Node = {
 	kind: GatherNodes.NodeKind,
 	position: Vector3,
 	model: Model,
-	available: boolean,
-	busyBy: Player?,
+	spot: string,
 	map: string?, -- owner 2026-12-15: the map it stands on (ShoalService)
 	x: number?, -- map-relative spot
 	z: number?,
@@ -62,30 +73,20 @@ local ResourceService: any
 local CharacterService: any
 local WorldService: any
 local MountService: any
+local EquipmentService: any
+local FishingService: any
 
 local rng = Rng.new()
 local nodes: { [string]: Node } = {}
 -- Active gathering per player: node uid + token for interrupting.
 local active: { [Player]: { uid: string, token: number } } = {}
 local tokenCounter = 0
+-- 2026-12-15 (P1): spots each player gathered, until when (server time); by user id, so a rejoin keeps them.
+local spent: { [number]: { [string]: number } } = {}
 
 local function rootOf(player: Player): BasePart?
 	local model = player.Character
 	return model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-end
-
-local function setVisible(node: Node, visible: boolean)
-	node.available = visible
-	node.model:SetAttribute("Available", visible)
-	for _, part in node.model:GetDescendants() do
-		if part:IsA("BasePart") then
-			local base = part:GetAttribute("BaseTransparency")
-			part.Transparency = if visible then (if type(base) == "number" then base else 0) else 1
-			part.CanCollide = visible and part:GetAttribute("Solid") == true
-		elseif part:IsA("Light") then
-			part.Enabled = visible
-		end
-	end
 end
 
 local function part(model: Model, props: { [string]: any }): Part
@@ -374,11 +375,12 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("Kind", kind.id)
 	model:SetAttribute("Uid", uid)
+	local spot = GatherSpot.key(mapId, kind.id, x, z)
 	model:SetAttribute("Available", true)
+	model:SetAttribute("Spot", spot)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
-	local node: Node =
-		{ uid = uid, kind = kind, position = at, model = model, available = true, map = mapId, x = x, z = z }
+	local node: Node = { uid = uid, kind = kind, position = at, model = model, spot = spot, map = mapId, x = x, z = z }
 	nodes[uid] = node
 	return node
 end
@@ -414,16 +416,47 @@ function GatherService.InRange(player: Player, node: Node): boolean
 	return GatherService.Distance(player, node) <= range
 end
 
+-- The look of gathering on the character (P3): attributes for every client, the pickaxe for ore, the weapon away.
+local function showGather(player: Player, node: Node, duration: number)
+	local model = player.Character
+	if not model then
+		return
+	end
+	if model:GetAttribute("RodOut") == true then
+		FishingService.Stow(player)
+	end
+	EquipmentService.SetStowed(player, true)
+	if node.kind.category == "ore" then
+		PickBuild.attach(model)
+	end
+	local anchor = node.model.PrimaryPart
+	model:SetAttribute("GatherAt", if anchor then anchor.Position else node.position)
+	model:SetAttribute("GatherKind", node.kind.id)
+	model:SetAttribute("GatherTime", duration)
+	model:SetAttribute("GatherAct", node.kind.category)
+end
+
+local function hideGather(player: Player, model: Model?)
+	if model then
+		PickBuild.remove(model)
+		model:SetAttribute("GatherAct", nil)
+		model:SetAttribute("GatherTime", nil)
+		model:SetAttribute("GatherKind", nil)
+		model:SetAttribute("GatherAt", nil)
+	end
+	if model and model:GetAttribute("RodOut") == true then
+		return -- the rod came out meanwhile: the weapon stays away
+	end
+	EquipmentService.SetStowed(player, false)
+end
+
 local function stop(player: Player, notify: boolean)
 	local current = active[player]
 	if not current then
 		return
 	end
 	active[player] = nil
-	local node = nodes[current.uid]
-	if node and node.busyBy == player then
-		node.busyBy = nil
-	end
+	hideGather(player, player.Character)
 	if PlayerStateService.HasState(player) then
 		PlayerStateService.Set(player, { "gather" }, nil)
 	end
@@ -436,6 +469,50 @@ function GatherService.Busy(player: Player): boolean
 	return active[player] ~= nil
 end
 
+-- Server time until which `player` cannot gather `spot` again (nil: free).
+local function spentUntil(player: Player, spot: string): number?
+	local list = spent[player.UserId]
+	local untilTime = list and list[spot]
+	if untilTime and untilTime > Workspace:GetServerTimeNow() then
+		return untilTime
+	end
+	return nil
+end
+
+-- The player's spent spots into the state branch `gatherSpent` (after a fresh state tree).
+local function mirrorSpent(player: Player)
+	if not PlayerStateService.HasState(player) then
+		return
+	end
+	local list = spent[player.UserId]
+	if list then
+		GatherSpot.prune(list, Workspace:GetServerTimeNow())
+	end
+	PlayerStateService.Set(player, { "gatherSpent" }, if list then table.clone(list) else {})
+end
+
+-- `player` gathered `node`: spent for them until its respawn; the state entry goes when the time is over.
+local function markSpent(player: Player, node: Node)
+	local userId = player.UserId
+	local list = spent[userId]
+	if not list then
+		list = {}
+		spent[userId] = list
+	end
+	local untilTime = Workspace:GetServerTimeNow() + node.kind.respawn
+	list[node.spot] = untilTime
+	PlayerStateService.Set(player, { "gatherSpent", node.spot }, untilTime)
+	task.delay(node.kind.respawn, function()
+		local now = spent[userId]
+		if now and now[node.spot] == untilTime then
+			now[node.spot] = nil
+			if player.Parent and PlayerStateService.HasState(player) then
+				PlayerStateService.Set(player, { "gatherSpent", node.spot }, nil)
+			end
+		end
+	end)
+end
+
 local function rollLoot(node: Node): { { id: string, n: number } }
 	local result = {}
 	for _, entry in node.kind.loot do
@@ -446,8 +523,28 @@ local function rollLoot(node: Node): { { id: string, n: number } }
 	return result
 end
 
+-- alchemia: kociol (2026-12-15): gatherings while the Gatherer's Draught works (every Experiments.GATHER_EVERY-th gives
+-- one more of its first drop); the count starts anew when the potion ends.
+local gathered: { [Player]: number } = {}
+
+local function gathererBonus(player: Player, loot: { { id: string, n: number } })
+	local char: any = PlayerStateService.GetCharacter(player)
+	local state = if char then Experiment.sanitize(char.cauldron) else nil
+	if not Experiment.isActive(state, "gatherer", Clock.now()) then
+		gathered[player] = nil
+		return
+	end
+	local n = (gathered[player] or 0) + 1
+	gathered[player] = n
+	local bonus = Experiment.gatherBonus(n)
+	if bonus > 0 and loot[1] then
+		loot[1].n += bonus
+	end
+end
+
 local function finish(player: Player, node: Node)
 	local loot = rollLoot(node)
+	gathererBonus(player, loot)
 	local stacks = {}
 	for _, drop in loot do
 		table.insert(stacks, ItemRoll.makeStack(drop.id, drop.n, "check"))
@@ -465,12 +562,7 @@ local function finish(player: Player, node: Node)
 			{ kind = node.kind.id, category = node.kind.category, itemId = drop.id, n = drop.n }
 		)
 	end
-	setVisible(node, false)
-	task.delay(node.kind.respawn, function()
-		if nodes[node.uid] == node then
-			setVisible(node, true)
-		end
-	end)
+	markSpent(player, node)
 end
 
 local function startGather(player: Player, uid: string): (boolean, string?, number?)
@@ -481,11 +573,8 @@ local function startGather(player: Player, uid: string): (boolean, string?, numb
 	if not PlayerStateService.GetCharacter(player) or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
 	end
-	if not node.available then
-		return false, "gather.depleted"
-	end
-	if node.busyBy and node.busyBy ~= player then
-		return false, "gather.busy"
+	if spentUntil(player, node.spot) then
+		return false, "gather.depleted" -- the client hides the prompt of a spent node; this is a late press
 	end
 	if active[player] then
 		return false, "gather.already"
@@ -505,8 +594,8 @@ local function startGather(player: Player, uid: string): (boolean, string?, numb
 	tokenCounter += 1
 	local token = tokenCounter
 	active[player] = { uid = uid, token = token }
-	node.busyBy = player
 	local duration = node.kind.time
+	showGather(player, node, duration)
 	PlayerStateService.Set(player, { "gather" }, {
 		endsAt = Workspace:GetServerTimeNow() + duration,
 		duration = duration,
@@ -523,10 +612,12 @@ local function startGather(player: Player, uid: string): (boolean, string?, numb
 				return
 			end
 			local now = rootOf(player)
+			local model = player.Character
 			if
 				not now
 				or ((now.Position - start) * Vector3.new(1, 0, 1)).Magnitude > GatherNodes.MOVE_LIMIT
 				or ResourceService.IsDead(player)
+				or (model ~= nil and model:GetAttribute("RodOut") == true) -- the rod came out
 			then
 				stop(player, true)
 				return
@@ -537,21 +628,24 @@ local function startGather(player: Player, uid: string): (boolean, string?, numb
 			return
 		end
 		stop(player, false)
-		if node.available then
+		if not spentUntil(player, node.spot) then
 			finish(player, node)
 		end
 	end)
 	return true, nil, duration
 end
 
--- Admin /nodes respawn.
+-- Admin /nodes respawn: every player's gathered nodes are free again; returns how many were spent.
 function GatherService.RespawnAll(): number
 	local count = 0
-	for _, node in nodes do
-		if not node.available then
-			setVisible(node, true)
+	for _, list in spent do
+		for _ in list do
 			count += 1
 		end
+	end
+	table.clear(spent)
+	for _, player in Players:GetPlayers() do
+		mirrorSpent(player)
 	end
 	return count
 end
@@ -563,6 +657,8 @@ function GatherService.Init(registry)
 	CharacterService = registry.Get("CharacterService")
 	WorldService = registry.Get("WorldService")
 	MountService = registry.Get("MountService")
+	EquipmentService = registry.Get("EquipmentService")
+	FishingService = registry.Get("FishingService")
 end
 
 function GatherService.Start()
@@ -590,6 +686,24 @@ function GatherService.Start()
 		end
 	end)
 
+	PlayerStateService.Ready:Connect(mirrorSpent)
+	for _, player in Players:GetPlayers() do
+		mirrorSpent(player)
+	end
+	-- spent spots of players who left are dropped once their time is over
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			local now = Workspace:GetServerTimeNow()
+			for userId, list in spent do
+				GatherSpot.prune(list, now)
+				if next(list) == nil then
+					spent[userId] = nil
+				end
+			end
+		end
+	end)
+
 	Net.Handle("StartGather", startGather)
 	Net.On("CancelGather", function(player: Player)
 		stop(player, false)
@@ -604,6 +718,7 @@ function GatherService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		stop(player, false)
+		gathered[player] = nil
 	end)
 end
 

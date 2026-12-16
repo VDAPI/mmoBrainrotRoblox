@@ -100,9 +100,30 @@ export type BuildSet = {
 	barPool: string?,
 	respecFree: boolean,
 	poolsVersion: number,
+	-- audit przedmioty-ekwipunek P7: the uids of the weapon and off-hand worn when the set was left (put on again by a
+	-- switch back, EquipmentService.EquipGear); nil = none remembered
+	gear: { weapon: string?, offhand: string? }?,
 }
--- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
-export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }
+-- start-R02: `loan` = a mount lent by the level 10 gift (Data/Tutorial.GIFTS loan), ridden before Config.Mount.minLevel
+-- for `left` more seconds of play (Logic/Mounts.loanView); nil in older saves and once it is given back.
+export type MountLoan = { id: string, left: number }
+-- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel). Owner 2026-12-15 (tiers): `cond` =
+-- Condition toward the next level; `daily` = today's (UTC day) Condition from riding and oats fed; `pity` = boss kills
+-- without that boss's mount; `refund` = what the tier migration still owes (MountService pays it on entering);
+-- `v` = 2 once the levels follow the tiers (Logic/Mounts.migrateState).
+export type MountEntry = { lvl: number, cond: number? }
+export type MountDaily = { day: number, ride: number, oats: number }
+export type MountRefund = { gold: number, materials: { [string]: number } }
+export type MountState = {
+	owned: { [string]: MountEntry },
+	active: string?,
+	riding: boolean,
+	v: number?,
+	daily: MountDaily?,
+	pity: { [string]: number }?,
+	refund: MountRefund?,
+	loan: MountLoan?,
+}
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
@@ -206,6 +227,9 @@ export type CharacterData = {
 	respecFree: boolean,
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
+	-- audyt postac-okno P4 (2026-12-15): stat points go by the plan on level-up (nil: no choice yet,
+	-- Logic/CharacterPower.autoStats)
+	autoStats: boolean?,
 	buildOther: BuildSet?,
 	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
 	treeVersion: { [string]: number }?,
@@ -214,11 +238,17 @@ export type CharacterData = {
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item
 	gold: number,
+	-- AUD-sklep (2026-12-15): gold of the Dragon Shop gold packs still in the purse (Logic/PaidGold; nil = none, no
+	-- migration): it may not go to another player while PolicyService forbids trading paid items
+	paidGold: number?,
 	location: Location,
 	hp: number,
 	mana: number,
 	energy: number,
 	blessing: { id: string, expiresAt: number }?,
+	-- ALCH-1: the weapon oil beside the blessing (Data/Blessings.OILS, OilService): family and Clock expiry; nil = none
+	-- (no migration)
+	oil: { family: string, expiresAt: number }?,
 	-- Kaplan A I1 (Loaded Dice, behaviour rollFavorite): the die face the player chose (a face name; nil = none)
 	diceFace: string?,
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
@@ -234,7 +264,11 @@ export type CharacterData = {
 	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
-	alchemy: { { recipeId: string, readyAt: number } },
+	-- ALCH-1: `n` = the order's size (Data/Recipes.ORDER_SIZES; nil = 1, older orders), cost, time and result x n
+	alchemy: { { recipeId: string, readyAt: number, n: number? } },
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment.State): found pages (recipe id -> UTC
+	-- day), active Strange Potion effects (id -> Clock end), UTC day of the first brew, brews; reconcile + sanitize on load
+	cauldron: { found: { [string]: number }, fx: { [string]: number }, since: number, brews: number },
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)
@@ -531,6 +565,8 @@ export type Settings = {
 	-- S14 options window
 	musicVolume: number,
 	ambientVolume: number, -- S26: area ambience loops (birds, wind, frogs, the waterfall)
+	masterVolume: number, -- audit R01 P7: main volume, scales every sound group
+	uiVolume: number, -- audit R01 P7: interface sounds (clicks, rewards, alarms), apart from combat's volume
 	quality: string, -- "high" | "medium" | "low" (W01: graphics level, Config.Graphics)
 	minimapRotate: boolean,
 	minimapZoom: number, -- owner 2026-12-15: the minimap's zoom step (1 = farthest; Hud/Minimap ZOOMS)
@@ -560,6 +596,7 @@ export type Settings = {
 	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
+	petRing: boolean, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (Hud/PetRing)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
@@ -567,6 +604,8 @@ export type Settings = {
 	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
+	seen: { [string]: boolean }, -- start-R02: one-time hints and cards already shown (Logic/FirstTime)
+	unlockFresh: { [string]: boolean }, -- start-R02: unlocked HUD views not opened yet (Logic/FirstTime)
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
@@ -596,6 +635,10 @@ export type VipState = {
 	respawnN: number,
 	recallAt: number,
 	months: { [string]: boolean },
+	-- AUD-sklep (2026-12-15, audit vip P5): the end time (unix) of the subscription already warned about (0 = none)
+	-- and whether a subscription was seen active (the letter after it ends); no migration, Vip.sanitize
+	endWarned: number?,
+	subSeen: boolean?,
 }
 
 -- S152 (docs/DESIGN.md §21b): the season pass of the account (Logic/Season): the season id ("" = none), its points,
@@ -635,7 +678,7 @@ export type AccountData = {
 	characters: { [string]: CharacterData }, -- "1".."5" -> character (S121: slots 4-5 need passes to create)
 	lastCharacter: number?,
 	dragonShards: number,
-	deposit: { size: number, items: { [string]: ItemInstance } },
+	deposit: { size: number, items: { [string]: ItemInstance }, gold: number }, -- audyt-plecak2: gold (reconcile)
 	-- S132: classOutfits = the worn outfit per class (class id -> outfit id; none = the class's default look, migration 9
 	-- moved equipped.outfit here)
 	cosmetics: {
@@ -644,7 +687,21 @@ export type AccountData = {
 		classOutfits: { [string]: string },
 		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
 	},
-	pets: { owned: { [string]: boolean }, equipped: string? },
+	-- owner 2026-12-15 (pets variant A): levels = pet id -> { lv, xp }, daily = today's PD counters (Logic/PetProgress)
+	pets: {
+		owned: { [string]: boolean },
+		equipped: string?,
+		levels: { [string]: { lv: number, xp: number } },
+		daily: {
+			day: number,
+			fight: number,
+			feed: number,
+			rusk: number,
+			bought: number,
+			task: number,
+			taskDone: boolean,
+		},
+	},
 	settings: Settings,
 	purchases: { [string]: number },
 	dailyLimits: { day: number, protectScrolls: number }, -- pre-S120, read-only (Logic/Premium.limitsOf)
@@ -693,6 +750,7 @@ export type SlotSummary = {
 	class: ClassId,
 	level: number,
 	map: string,
+	look: any?, -- start-R02 kreator (P8): the character's look (Data/ClassLooks.Look) for the slot card's figure
 }
 
 export type SessionPhase = "loading" | "select" | "playing"

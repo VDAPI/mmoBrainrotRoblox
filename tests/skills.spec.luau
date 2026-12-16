@@ -1987,7 +1987,7 @@ T.describe("Hunter S77", function()
 		venomSnare = { path = "crossbow", unlock = 26 },
 		snarefield = { path = "crossbow", unlock = 60 },
 		falcon = { path = "bow", unlock = 33 },
-		drive = { path = "scout", unlock = 60 },
+		drive = { path = "scout", unlock = 28 }, -- Hunter A (P6a): the Falconer's trunk, row 4
 	}
 
 	T.it("the six S77 skills: path or pool, delivery, unlock, A and B on 5 and 10", function()
@@ -2093,8 +2093,8 @@ T.describe("S78 Hunter base, B options and nodes", function()
 			"quickReload:50",
 		})
 		T.expect(passives).toBe(5)
-		-- Hunter A (P0): the direction skills Hunter's Snare and Dive, opened by no node yet
-		T.expect(onPath).toEqual({ drive = "scout:60", huntersSnare = "hunterA:16", falconDive = "hunterA:10" })
+		-- Hunter A (P6a): the direction skills on their directions' trunks (Data/Paths/Hunter skill nodes)
+		T.expect(onPath).toEqual({ drive = "scout:28", huntersSnare = "trapper:16", falconDive = "scout:10" })
 		T.expect(actives).toBe(24) -- Hunter A (P0): + Hunter's Snare and Dive
 	end)
 
@@ -2133,21 +2133,23 @@ T.describe("S78 Hunter base, B options and nodes", function()
 	local CROSSBOW = { main = "crossbow" }
 	local BOW = { main = "bow" }
 
-	T.it("Marksman: Aimed Shot, Heartseeker, any weapon (S138)", function()
-		local aimed = eff("aimedShot", "marksman", { marksman_longShot = 3 }, { ["aimedShot:5"] = "b" }, LONGBOW)
-		T.expect(Skills.valueAt(aimed, "dmg", 10)).toBeNear(271, 1e-9)
-		local _, rhythm = eff("aimedShot", "marksman", { marksman_rhythm = 3 }, {}, LONGBOW)
-		T.expect(rhythm.critCdr).toBeNear(50, 1e-9)
-		local heart = eff("heartseeker", "marksman", { marksman_heartseeker2 = 2 }, { ["heartseeker:5"] = "a" }, HEAVY)
-		T.expect(Skills.valueAt(heart, "dmg", 10)).toBeNear(357, 1e-9)
-		local tip = eff("heartseeker", "marksman", { marksman_deadlyTip = 3 }, {}, HEAVY)
-		T.expect(tip.finisher.hp).toBeNear(36, 1e-9)
-		T.expect(tip.finisher.mul).toBe(2)
-		local sniper = eff("heartseeker", "marksman", { marksman_sniper = 3 }, {}, HEAVY)
-		T.expect(sniper.castTime).toBeNear(0.9, 1e-9)
-		-- S138: no direction weapon: Long Shot (row 5) works with a bow as with a longbow
-		local bow = eff("aimedShot", "marksman", { marksman_longShot = 3 }, { ["aimedShot:5"] = "b" }, BOW)
-		T.expect(Skills.valueAt(bow, "dmg", 10)).toBeNear(271, 1e-9)
+	-- Hunter A (P6a): the tree's nodes switch rules on (passive.hooks, Data/HunterRules), none changes a skill's numbers,
+	-- so a skill is the same with every bow and crossbow (S138) and with any build
+	T.it("Hunter A: no tree node modifies a skill; Aimed Shot the same with a longbow and a bow", function()
+		for _, path in GamePaths.pathsOf("Hunter") do
+			for _, row in path.rows do
+				for _, n in row.nodes do
+					T.expect({ n.id, n.modify }).toEqual({ n.id, nil })
+				end
+			end
+		end
+		local full = { marksman_focus = 1, marksman_deadEye = 1, marksman_weakSpot = 1 }
+		local aimed = eff("aimedShot", "marksman", full, { ["aimedShot:5"] = "b" }, LONGBOW)
+		local bow = eff("aimedShot", "marksman", full, { ["aimedShot:5"] = "b" }, BOW)
+		T.expect(Skills.valueAt(bow, "dmg", 10)).toBe(Skills.valueAt(aimed, "dmg", 10))
+		T.expect(#GamePaths.skillMods(hunter("marksman", full, {}), "heartseeker", HEAVY)).toBe(0)
+		local drive = eff("drive", "scout", {}, { ["drive:10"] = "b" }, BOW)
+		T.expect(effectsOf(drive.effects, "root")[1].duration).toBeNear(1, 1e-9)
 	end)
 
 	T.it("base B options: Venom Arrow, Volley, Hunter's Mark, Disengage", function()
@@ -2171,29 +2173,6 @@ T.describe("S78 Hunter base, B options and nodes", function()
 		T.expect({ buff.kind, buff.stats.dodge, buff.duration, buff.category })
 			.toEqual({ "statBuff", "dodgeBp", 4, "own" })
 		T.expect(Skills.valueAt(leap, "dodgeBp", 10)).toBeNear(20, 1e-9)
-	end)
-
-	T.it("Trapper: Frost Trap 5B + Blast Trap merge one poison, Virulence, Biting Rain", function()
-		local trap = eff("frostTrap", "trapper", { trapper_blastTrap = 3 }, { ["frostTrap:5"] = "b" }, CROSSBOW)
-		T.expect(Skills.valueAt(trap, "poison", 10)).toBeNear(34, 1e-9)
-		T.expect(Skills.valueAt(trap, "dmg", 10)).toBeNear(38, 1e-9)
-		T.expect(#effectsOf(trap.effects, "poison")).toBe(1)
-		local arrow, behaviour = eff("venomArrow", "trapper", { trapper_virulence = 3 }, {}, CROSSBOW)
-		T.expect(effectsOf(arrow.effects, "poison")[1].duration).toBeNear(12, 1e-9)
-		T.expect(behaviour.poisonStacks).toBe(3)
-		local _, rain = eff("arrowRain", "trapper", { trapper_bitingRain = 3 }, {}, CROSSBOW)
-		T.expect(rain.firstWave).toBeNear(11, 1e-9)
-		T.expect({ rain.lingering.kind, rain.lingering.duration }).toEqual({ "poison", 4 })
-		T.expect(rain.lingering.pct).toBeNear(7.5, 1e-9)
-	end)
-
-	T.it("Scout: Falcon with Sharp Talons, the Drive with Seasoned Beater (root stays 1 s)", function()
-		local falcon = eff("falcon", "scout", { scout_talons = 3 }, { ["falcon:10"] = "a" }, BOW)
-		T.expect(Skills.valueAt(falcon, "dmg", 10)).toBeNear(87, 1e-9)
-		local drive = eff("drive", "scout", { scout_beater = 3 }, { ["drive:10"] = "b" }, BOW)
-		T.expect(effectsOf(drive.effects, "vulnerability")[1].duration).toBeNear(13.5, 1e-9)
-		T.expect(effectsOf(drive.effects, "slow")[1].duration).toBeNear(8.5, 1e-9)
-		T.expect(effectsOf(drive.effects, "root")[1].duration).toBeNear(1, 1e-9)
 	end)
 
 	T.it("identical effects from two sources merge (ROZWOJ 2.7)", function()

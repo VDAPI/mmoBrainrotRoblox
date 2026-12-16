@@ -31,6 +31,7 @@ HudMenu.TILES = table.freeze({
 	"season",
 	"login",
 	"vip",
+	"vipRecall", -- AUD-sklep (audit vip P7): the VIP's free return to the city, only with VIP (was in the settings)
 	"whatsnew",
 })
 

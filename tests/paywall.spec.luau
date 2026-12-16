@@ -41,10 +41,11 @@ local ALLOWED_SUBSCRIPTIONS: { [string]: string } = { vip = "comfort and looks, 
 local ALLOWED_VIP_KEYS: { [string]: string } = {
 	dailyShards = "premium currency: buys only what passes this test",
 	auctionExtraListings = "comfort: more listings at once",
-	auctionFeeMul = "comfort: a lower sale fee, fixed on the listing",
+	auctionFeeMul = "comfort: a sale fee multiplier, fixed on the listing (1 since AUD-sklep: the same fee)",
 	freeRecallCooldown = "travel: the Stone of Return's channel without a stone",
 	freeRespawnsPerDay = "time: an instant respawn once a day",
 	statusRefresh = "technical: subscription re-check interval",
+	endWarnDays = "technical: a reminder before a subscription that does not renew ends",
 }
 local VIP_POWER_WORDS = { "exp", "gold", "drop", "luck", "stat", "dmg", "hp" }
 local ALLOWED_SHOP_KINDS: { [string]: string } = {
@@ -519,23 +520,26 @@ T.describe("Paywall (S120, DESIGN-17 §0.2)", function()
 		end
 	end)
 
-	T.it("7. premium mounts start no higher than the boss mounts (S97, mounts.spec)", function()
-		local bossTop = 0
-		for _, def in Mounts.list do
-			if def.source == "boss" then
-				bossTop = math.max(bossTop, def.startLevel)
+	T.it(
+		"7. premium mounts are never faster than the first boss's mount (S97, 2026-12-15 tiers, mounts.spec)",
+		function()
+			local bossLow = math.huge
+			for _, def in Mounts.list do
+				if def.source == "boss" then
+					bossLow = math.min(bossLow, def.tier)
+				end
+			end
+			T.expect(bossLow < math.huge).toBe(true)
+			for _, entry in Products.mounts do
+				local def = Mounts.get(entry.mount)
+				if not def then
+					error(`mounts.{entry.key}: unknown mount {entry.mount}`)
+				end
+				T.expect({ entry.key, def.source }).toEqual({ entry.key, "premium" })
+				T.expect({ entry.key, def.tier <= bossLow }).toEqual({ entry.key, true })
 			end
 		end
-		T.expect(bossTop > 0).toBe(true)
-		for _, entry in Products.mounts do
-			local def = Mounts.get(entry.mount)
-			if not def then
-				error(`mounts.{entry.key}: unknown mount {entry.mount}`)
-			end
-			T.expect({ entry.key, def.source }).toEqual({ entry.key, "premium" })
-			T.expect({ entry.key, def.startLevel <= bossTop }).toEqual({ entry.key, true })
-		end
-	end)
+	)
 
 	T.it("8. no forbidden key anywhere in what is sold", function()
 		scan(Products.shop, "shop")
@@ -1344,9 +1348,14 @@ T.describe("S129 Blood Moon", function()
 		T.expect(BloodMoon.paidRespawnBlocked(false, "meadows")).toBe(false)
 	end)
 
-	T.it("the Elixir of Wholeness and the Cloak of Luring are blocked during the event", function()
-		T.expect(BloodMoon.consumableBlocked(true)).toBe(true)
-		T.expect(BloodMoon.consumableBlocked(false)).toBe(false)
+	T.it("the Elixir of Wholeness and the Cloak of Luring are blocked during the event in its regions", function()
+		-- audit R01 P2: only the event's regions and their caves; the Meadows and the city play on as usual
+		T.expect(BloodMoon.consumableBlocked(true, "duskwood")).toBe(true)
+		T.expect(BloodMoon.consumableBlocked(true, "frostpeak")).toBe(true)
+		T.expect(BloodMoon.consumableBlocked(true, "meadows")).toBe(false)
+		T.expect(BloodMoon.consumableBlocked(true, "city")).toBe(false)
+		T.expect(BloodMoon.consumableBlocked(true, nil)).toBe(false)
+		T.expect(BloodMoon.consumableBlocked(false, "duskwood")).toBe(false)
 		T.expect(table.find(UseBlocks.LISTS.fullElixir, "bloodMoon") ~= nil).toBe(true)
 		T.expect(table.find(UseBlocks.LISTS.lure, "bloodMoon") ~= nil).toBe(true)
 		T.expect(UseBlocks.PENDING.bloodMoon).toBeNil()
@@ -2248,6 +2257,40 @@ T.describe("Paywall: Hunter A Trophies are never bought", function()
 			noTrophy(Shops, "Shops")
 		end
 	)
+
+	-- P5: the Huntmaster's Trophy cosmetics (Data/Cosmetics obtain.hunt = "trophy") are never sold for shards or Robux
+	T.it("the Trophy cosmetics cost nothing in shards, never in the offer of the week or a product", function()
+		local HuntShop = require("../src/shared/Data/HuntShop")
+		local trophyIds: { [string]: boolean } = {}
+		for _, def in Cosmetics.list do
+			if def.obtain and def.obtain.hunt == "trophy" then
+				trophyIds[def.id] = true
+				T.expect({ def.id, def.price, def.weekly == true }).toEqual({ def.id, 0, false })
+			end
+		end
+		for _, entry in HuntShop.ENTRIES do
+			if entry.currency == "trophy" then
+				T.expect({ entry.key, entry.kind, trophyIds[entry.id] == true })
+					.toEqual({ entry.key, "cosmetic", true })
+			end
+		end
+		local function scan(value: any, where: string, seen: { [any]: boolean })
+			if type(value) == "string" and trophyIds[value] then
+				error(`{where}: gives the Trophy cosmetic {value}`, 0)
+			elseif type(value) == "table" and not seen[value] then
+				seen[value] = true
+				for k, v in value do
+					scan(k, where, seen)
+					scan(v, `{where}.{tostring(k)}`, seen)
+				end
+			end
+		end
+		local raw: any = Products
+		for _, field in { "shop", "passes", "subscriptions", "starterPacks", "mounts", "shardPacks" } do
+			scan(raw[field] or {}, `Products.{field}`, {})
+		end
+		scan(Shops, "Shops", {})
+	end)
 end)
 
 return nil

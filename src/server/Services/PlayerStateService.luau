@@ -19,6 +19,7 @@ local CharacterFactory = require(Shared.Logic.CharacterFactory)
 local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
+local PaidGold = require(Shared.Logic.PaidGold)
 local PathOps = require(Shared.Logic.PathOps)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
@@ -86,6 +87,14 @@ function PlayerStateService.Set(player: Player, path: Path, value: any)
 	local entry = getEntry(player)
 	PathOps.set(entry.root, path, value)
 	queue(player, entry, { op = "set", path = path, value = value })
+	-- AUD-sklep (2026-12-15): the bought gold shrinks with the purse (Logic/PaidGold), whoever spent it
+	if #path == 2 and path[1] == "character" and path[2] == "gold" then
+		local char = entry.root.character
+		local paid = if type(char) == "table" then char.paidGold else nil
+		if paid ~= nil and PaidGold.afterPurse(value, paid) ~= paid then
+			PlayerStateService.Set(player, { "character", "paidGold" }, PaidGold.afterPurse(value, paid))
+		end
+	end
 end
 
 function PlayerStateService.Update(player: Player, path: Path, fn: (any) -> any): any

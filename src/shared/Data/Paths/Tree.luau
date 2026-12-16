@@ -23,8 +23,9 @@ local function expandRow(row: TreeRow, branch: string?, index: number, where: st
 	assert(KINDS[row.kind], `Paths: {where} row {index} has kind {row.kind}`)
 	assert(type(row.level) == "number" and type(row.need) == "number", `Paths: {where} row {index} needs level / need`)
 	assert(#row.nodes > 0, `Paths: {where} row {index} has no nodes`)
-	-- a polish row may also be a choice (row.choice: the Cleric's crown, "1 of 2")
-	local choice = row.kind == "choice" or (row.kind == "polish" and row.choice == true)
+	assert(row.choice == nil or type(row.choice) == "boolean", `Paths: {where} row {index} has choice {row.choice}`)
+	-- a romb (pick one): kind "choice", `choice = true` in any kind, or a polish row with 2+ nodes
+	local choice = row.kind == "choice" or row.choice == true or (row.kind == "polish" and #row.nodes >= 2)
 	if choice then
 		assert(#row.nodes >= 2, `Paths: {where} row {index} is a choice with one node`)
 	end
@@ -41,6 +42,8 @@ local function expandRow(row: TreeRow, branch: string?, index: number, where: st
 		end
 		local cost = node.cost
 		assert(cost == nil or (cost >= 1 and cost == math.floor(cost)), `Paths: {node.id} has cost {cost}`)
+		-- a skill node may name a skill Data/Skills does not have yet: no error here (Logic/Paths keeps it inactive,
+		-- paths.error.skillSoon); names and descriptions may repeat (only node ids are unique, Data/Paths)
 	end
 	-- default scope: the trunk and the first branch row count trunk points, other branch rows their branch's
 	local scope: "trunk" | "branch" = if row.needScope
@@ -70,11 +73,19 @@ local function expand(classId: string, def: TreeDef): Tree
 		layout.branchPick == "firstPoint" or layout.branchPick == "explicit",
 		`Paths: the {classId} layout has branchPick {layout.branchPick}`
 	)
+	assert(
+		layout.bridgeMax == nil or (type(layout.bridgeMax) == "number" and layout.bridgeMax >= 0),
+		`Paths: the {classId} layout has bridgeMax {layout.bridgeMax}`
+	)
 	assert(#def.directions >= 2 and #def.directions <= 4, `Paths: the {classId} tree needs 2..4 directions`)
 	local directions: { PathDef } = {}
 	for _, dir in def.directions do
 		assert(dir.class == classId, `Paths: {dir.id} is in the {classId} tree but has class {dir.class}`)
 		assert(#dir.trunk > 0, `Paths: {dir.id} has no trunk`)
+		assert(
+			dir.color == nil or (type(dir.color) == "string" and string.match(dir.color, "^#%x%x%x%x%x%x$") ~= nil),
+			`Paths: {dir.id} has color {dir.color} (want "#RRGGBB")`
+		)
 		assert(#dir.branches >= 2 and #dir.branches <= 3, `Paths: {dir.id} needs 2..3 branches`)
 		local rows: { PathRow } = {}
 		local trunk: { PathRow } = {}
@@ -132,6 +143,7 @@ local function expand(classId: string, def: TreeDef): Tree
 			reference = reference,
 			wiki = dir.wiki,
 			tree = true,
+			color = dir.color,
 			trunk = trunk,
 			branches = branches,
 		})
