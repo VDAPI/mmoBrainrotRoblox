@@ -92,7 +92,28 @@ VARIANTS = {
     # v2 (from v1a): the hood and the big quiver stay; the rope is a coil at the back hip (the bandolier crowded the
     # capelet, the strap and the clasp and hid the strap's diagonal), no back satchel; no bow (it crossed the quiver)
     "v2": dict(hood=True, rope="hip", bow=False, seed=5),
+    # v3 (from v2, critic R05 3.8): rust / dark barred fletchings in a higher, wider fan, longer dark pheasant
+    # feathers, a darker quiver with broad brass bands; dark leather gaiters laced on the outside and plain boot shafts
+    # (apart from the Forest Warden's cream cross-gartered wraps and turned cuffs); a cooler darker olive capelet with
+    # a darker hem, worn shoulders and a hood with a seam, two folds and a darker rolled rim; a long smooth tooled bracer
+    # (left) and a short plain cuff (right); base AO baked with the arms held out (no dark tear stains on the sides)
+    "v3": dict(hood=True, rope="hip", bow=False, seed=5, v3=True),
 }
+
+V3 = False  # set by use_variant(); the painters read the palette and this flag
+
+
+def use_variant(variant):
+    """v3 palette: the capelet ~1.5 tones darker and cooler (still olive), cognac less orange, the quiver two tones
+    darker than the capelet, dark gaiters instead of cream wraps."""
+    global V3, OLIVE, OLIVE_L, OLIVE_D, TUNIC, TUNIC_L, JERK, JERK2, QUIV, QUIV2, WRAP
+    V3 = bool(VARIANTS[variant].get("v3"))
+    if V3:
+        OLIVE, OLIVE_L, OLIVE_D = "#585E3C", "#727A52", "#3A3F27"
+        TUNIC, TUNIC_L = "#52502F", "#6A6840"
+        JERK, JERK2 = "#6C4A32", "#7C583E"
+        QUIV, QUIV2 = "#40241A", "#4E2E20"
+        WRAP = "#5F5242"
 
 
 # weights
@@ -212,6 +233,15 @@ def islands(variant):
     I["steel_s"] = I["iron"]
     I["bracer"] = island("bracer", "leather", 1.4, base=JERK, base2=JERK2, edges="tb", stitch="tb", tool=True,
                          soft=True)
+    if cfg.get("v3"):
+        # v3: a long smooth hard bracer with a tooled border and motif (no lattice); the right cuff plain and short
+        for nm in ("bracer", "wrap", "bootcuff"):
+            K.ISL.pop(nm, None)
+        I["bracer"] = island("bracer", "leather", 1.5, base=JERK, base2=JERK2, edges="tb", stitch="tb", emboss=True,
+                             hard=True)
+        I["cuff_r"] = island("cuff_r", "leather", 1.2, base=DARKL2, base2=JERK, edges="tb", stitch="tb", soft=True)
+        I["wrap"] = island("wrap", "gaiter", 1.1, edges="tb", stitch="tb")
+        I["hoodrim"] = island("hoodrim", "cape", 1.1, roll=True, rim=True)
     I["cape"] = island("cape", "cape", 1.05)
     I["cape_in"] = island("cape_in", "cape_in", 0.5)
     if cfg["hood"]:
@@ -498,6 +528,17 @@ def build_boot_left(I, right=False):
     rows.reverse()
     K.shell(cuff, rows, 0.018, I["bootcuff"], I["leather_in"], lambda p: Vector((p.x - sc.x, p.y - sc.y, 0)).normalized(),
             closed=True)
+    if V3:
+        # v3: no turned-down cuff (that was the Forest Warden's boot): a plain shaft with a stitched top edge and a
+        # thin rolled welt, a pull-on tab at the back
+        cuff = Sub()
+        zt, hx, hy = prof[-1]
+        welt = K.ring(Vector((sc.x, sc.y, zt - 0.012)), X, Y, hx + 0.008, hy + 0.008, 2.1, 12,
+                      mod=lambda t, z=zt: 1 + 0.012 * math.sin(3 * t + z * 11))
+        K.tube(cuff, welt, 0.016, I["strap"], count=4, closed_path=True, up=Z)
+        tb = Vector((sc.x, sc.y + hy + 0.012, zt - 0.03))
+        K.ribbon(cuff, [tb + Vector((0, 0.004, -0.04)), tb + Vector((0, 0.012, 0.03)), tb + Vector((0, 0.006, 0.075))],
+                 [Vector((0, 1, 0))] * 3, 0.05, 0.012, I["strap"], I["leather_in"], inner=False)
     # an ankle strap round the boot with a small brass buckle on the outside
     tg = Sub()
     zs = a.z + 0.08
@@ -534,6 +575,34 @@ def build_wraps_left(I):
     top = K.ring(Vector((c.x, c.y, WRAP_TOP + 0.015)), X, Y, 0.284, 0.29, 2.0, 12)
     s.grid([rows[-1], top], I["wrap"], v0=vs[-1], gb=False)
     th = Sub()
+    if V3:
+        # v3: dark leather gaiters laced up the outside (a zigzag thong between two eyelet rows, uneven pull), a strap
+        # with a small iron buckle under the knee, the knot's ends hanging; no cross-gartering
+        def at(z, t, off=0.010):
+            r = float(np.interp(z, [q[0] for q in prof], [q[1] for q in prof])) + off
+            return Vector((c.x + math.cos(t) * r, c.y + math.sin(t) * (r + 0.006), z))
+        zl = [z0 + 0.07 + (WRAP_TOP - 0.10 - z0 - 0.07) * k / 7 + 0.008 * ((k * 5) % 3 - 1) for k in range(8)]
+        pts = [at(z, (0.16 if k % 2 == 0 else -0.16) + 0.03 * math.sin(2.7 * k), 0.012) for k, z in enumerate(zl)]
+        K.tube(th, pts, 0.010, I["lace"], count=3)
+        kp = at(WRAP_TOP - 0.085, 0.02, 0.022)
+        K.blob(th, kp, (0.02, 0.022, 0.02), I["lace"], nu=6, nv=3)
+        for dz, dy in ((-0.11, 0.02), (-0.15, -0.022)):
+            K.tube(th, [kp, kp + Vector((0.012, dy * 0.5, dz * 0.5)), kp + Vector((0.008, dy, dz))],
+                   [0.009, 0.008, 0.006], I["lace"], count=3, caps=False)
+        zs = WRAP_TOP - 0.035
+        path, nrm = [], []
+        for i in range(12):
+            t = 2 * PI * i / 12
+            q = at(zs + 0.012 * math.sin(t + 0.6), t, 0.012)
+            path.append(q)
+            nrm.append(Vector((q.x - c.x, q.y - c.y, 0)).normalized())
+        K.ribbon(th, path, nrm, 0.042, 0.010, I["strap"], I["leather_in"], closed_path=True, inner=False)
+        bc = at(zs, -0.55, 0.026)
+        nb = Vector((bc.x - c.x, bc.y - c.y, 0)).normalized()
+        K.tube(th, [bc + Z * 0.026 + nb * 0.003, bc - Z * 0.026 + nb * 0.003], 0.008, I["iron"], count=3, metal=True)
+        K.tube(th, [bc - nb.cross(Z) * 0.02 + Z * 0.024, bc - nb.cross(Z) * 0.02 - Z * 0.024], 0.007, I["iron"],
+               count=3, metal=True)
+        return s, th
     zb = ANK.z + 0.52
     for sgn in (1, -1):
         path, nrm = [], []
@@ -637,6 +706,10 @@ def build_tabs_left(I, tabs=TABS_L):
                 f = k / 3
                 t = tc + (f - 0.5) * 2 * w
                 x, y = K.se(t, a + off, b + off, EXP)
+                if V3 and j == 1:
+                    # v3: a little more room over the skirt at the back (it poked out there in a running stride)
+                    k_ = 1 + 0.014 * smooth(0.32, 0.46, y) / max(0.3, math.hypot(x, y))
+                    x, y = x * k_, y * k_
                 zz = z
                 if j == 3:
                     zz = z + rnd * (2 * f - 1) ** 2
@@ -823,6 +896,14 @@ def plume_card(s, base, d, out, ln, wd, I):
 # bracers and sleeve ties (Karwasze)
 
 
+def bracer_drop(y, z):
+    """v3: how much the long bracer's upper part is lowered at the front (y < 0, the elbow's crease)."""
+    return BRACER_CUT * smooth(0.60, 0.745, z) * smooth(0.0, -0.20, y) ** 1.2
+
+
+BRACER_CUT = 0.16
+
+
 def build_bracer_left(I, short=False):
     """The archer's bracer (left forearm): a long tooled cognac shell open on the inside, laced across the opening,
     leather bands top and bottom; short (right wrist): a cuff to mid forearm."""
@@ -830,10 +911,38 @@ def build_bracer_left(I, short=False):
     prof = [(0.25, 0.214), (0.30, 0.216), (0.43, 0.230), (0.54, 0.244), (0.605, 0.256)]
     if short:
         prof = [(0.25, 0.214), (0.31, 0.218), (0.38, 0.224), (0.44, 0.232)]
+    isl = I["bracer"]
+    if V3:
+        # v3: the bracer ~70 % of the forearm (wrist 0.08 .. elbow 0.80), flaring to the elbow, hard and smooth; the
+        # right cuff short and plain (its own island, no lattice)
+        prof = [(0.25, 0.216), (0.33, 0.221), (0.45, 0.234), (0.57, 0.249), (0.67, 0.262), (0.745, 0.272)]
+        if short:
+            prof = [(0.25, 0.214), (0.30, 0.217), (0.355, 0.222)]
+            isl = I["cuff_r"]
     T0 = 2.02  # v2: wider opening on the body side (the forearm rests on the belt there)
     rows = [K.ring(Vector((AX, 0, z)), X, Y, r + 0.004, r + 0.014, 2.3, 11, t0=-T0, t1=T0,
                    mod=lambda t, z=z: 1 + 0.012 * math.sin(4 * t + 9 * z)) for z, r in prof]
-    K.shell(s, rows, 0.024, I["bracer"], I["leather_in"], lambda p: Vector((p.x - AX, p.y, 0)).normalized())
+    if V3 and not short:
+        # the top edge cut lower over the elbow's crease (front) than at its point (back): room for a bent elbow
+        rows = [[Vector((q.x, q.y, q.z - bracer_drop(q.y, q.z))) for q in row] for row in rows]
+    K.shell(s, rows, 0.024 if not V3 else 0.028, isl, I["leather_in"], lambda p: Vector((p.x - AX, p.y, 0)).normalized())
+    if V3 and short:
+        path, nrm = [], []
+        z, r = prof[-1][0] + 0.008, prof[-1][1] + 0.016
+        for i in range(9):
+            t = -1.96 + 3.92 * i / 8
+            x, y = K.se(t, r, r + 0.01, 2.2)
+            path.append(Vector((AX + x, y, z + 0.005 * math.sin(2 * t))))
+            nrm.append(Vector((x, y, 0)).normalized())
+        K.ribbon(s, path, nrm, 0.032, 0.010, I["strap"], I["leather_in"], inner=False)
+        return s
+    if V3:
+        # a curved brass plate on the outside where the string slaps, two iron rivets
+        pr = [K.ring(Vector((AX, 0, z)), X, Y, rr + 0.022, rr + 0.032, 2.3, 5, t0=-0.46, t1=0.46)
+              for z, rr in ((0.41, 0.236), (0.49, 0.244), (0.575, 0.252))]
+        K.shell(s, pr, 0.008, I["brass"], I["brass"], lambda p: Vector((p.x - AX, p.y, 0)).normalized(), metal=True)
+        for z, rr in ((0.425, 0.238), (0.56, 0.250)):
+            K.blob(s, Vector((AX + rr + 0.032, -0.0, z)), (0.012, 0.016, 0.016), I["iron"], nu=5, nv=2, metal=True)
     ztop = prof[-1][0] + 0.01
     for z, r, ph in ((ztop, prof[-1][1] + 0.012, 0.0), (0.255, 0.228, 0.6)):
         # v2: the bands are open on the body side like the shell (the forearm rests against the hip there)
@@ -841,12 +950,15 @@ def build_bracer_left(I, short=False):
         for i in range(9):
             t = -1.96 + 3.92 * i / 8
             x, y = K.se(t, r, r + 0.01, 2.2)
-            path.append(Vector((AX + x, y, z + 0.006 * math.sin(2 * t + ph))))
+            zz = z + 0.006 * math.sin(2 * t + ph)
+            if V3:
+                zz -= bracer_drop(y, zz)
+            path.append(Vector((AX + x, y, zz)))
             nrm.append(Vector((x, y, 0)).normalized())
         K.ribbon(s, path, nrm, 0.04, 0.012, I["strap"], I["leather_in"], inner=False)
     # v2: the lacing is a laced seam on the front of the forearm (zigzag between two eyelet rows, uneven pull)
-    n = 6 if not short else 3
-    zs = [0.31 + (prof[-1][0] - 0.36) * k / (n - 1) + (0.008 * ((k * 7) % 3 - 1)) for k in range(n)]
+    n = (6 if not V3 else 8) if not short else 3
+    zs = [0.31 + ((prof[-1][0] - 0.36) if not V3 else 0.29) * k / (n - 1) + (0.008 * ((k * 7) % 3 - 1)) for k in range(n)]
     pts = []
     for k, z in enumerate(zs):
         r = float(np.interp(z, [q[0] for q in prof], [q[1] for q in prof])) + 0.020
@@ -854,7 +966,7 @@ def build_bracer_left(I, short=False):
         x, y = K.se(t, r, r + 0.01, 2.3)
         pts.append(Vector((AX + x, y, z)))
     K.tube(s, pts, 0.010, I["lace"], count=3)
-    if not short:
+    if not short and not V3:
         # a brass stud plate on the outside (where the string slaps)
         pc = Vector((AX + 0.255, 0.0, 0.46))
         K.disc(s, pc, X, Z, 0.055, 0.012, I["brass"], I["brass"], count=10, rows=2, metal=True, dome=0.01)
@@ -1070,6 +1182,10 @@ def build_hood(I, cbvh, drop):
     blunt, slightly crooked point on the shoulder blades; a rolled hem along its outline."""
     nj, nk = 7, 9
     hw, top, hl, puff = D2R(HOOD["w"]), HOOD["top"], HOOD["l"], HOOD["puff"]
+    if V3:
+        # v3: flatter cloth (less of a lump), a little longer, two folds pressed in at sx -0.45 / +0.40
+        hl, puff = hl + 0.06, puff * 0.62
+        nk = 11
     rows = []
     for j in range(nj):
         f = j / (nj - 1)
@@ -1081,6 +1197,9 @@ def build_hood(I, cbvh, drop):
             z = top - hl * f - 0.05 * (1 - sx * sx) * f * (1 - f) * 4 + 0.03 * sx * f
             env = 0.14 + puff * math.exp(-((f - 0.18) / 0.28) ** 2)
             off = 0.035 + env * max(0.0, math.cos(sx * PI / 2)) ** 0.75
+            if V3:
+                fo = math.exp(-((sx + 0.45) / 0.13) ** 2) + 0.8 * math.exp(-((sx - 0.40) / 0.12) ** 2)
+                off = max(0.03, off - 0.045 * fo * math.sin(PI * min(1.0, f * 1.3 + 0.1)))
             row.append(hood_point(cbvh, ph, z, off)[0])
         rows.append(row)
     rows.reverse()
@@ -1089,7 +1208,10 @@ def build_hood(I, cbvh, drop):
     rows.reverse()
     edge = [rows[j][0] for j in range(nj)] + [rows[j][nk - 1] for j in reversed(range(nj - 1))]
     rim = [q + Vector((q.x, q.y, 0)).normalized() * 0.012 for q in edge]
-    K.tube(drop, rim, (0.028, 0.02), I["roll"], count=4, up=Z, caps=False)
+    if V3:
+        K.tube(drop, rim, (0.034, 0.024), I["hoodrim"], count=4, up=Z, caps=False)
+    else:
+        K.tube(drop, rim, (0.028, 0.02), I["roll"], count=4, up=Z, caps=False)
     return rows
 
 
@@ -1289,6 +1411,7 @@ def back_y(bvh, x, z):
 
 QUIVER_B, QUIVER_T = Vector((-0.38, 0.0, 0.36)), Vector((0.56, 0.0, 1.64))
 QUIVER_RA, QUIVER_RB = 0.13, 0.19  # depth (off the back) and width across the back
+FAN_OUT = Vector((0.0, 0.03, 0.19))  # v3: the arrows' fan leans out over the left shoulder, away from the head
 
 
 def quiver_frame(bvh):
@@ -1348,6 +1471,15 @@ def build_quiver(I, bvh, rng):
     # brass bands
     for f, k in ((0.09, 0.97), (0.86, 1.06)):
         c = Bq + ax * (L * f)
+        if V3:
+            # v3: broad flat bands (twice the v2 tube's width) that read from the game camera
+            pts, nrm = [], []
+            for i in range(14):
+                a = 2 * PI * i / 14
+                pts.append(c + N_[0] * ((QUIVER_RA * k + 0.008) * math.cos(a)) + B_[0] * ((QUIVER_RB * k + 0.008) * math.sin(a)))
+                nrm.append(N_[0] * math.cos(a) + B_[0] * math.sin(a))
+            K.ribbon(s, pts, nrm, 0.046, 0.010, I["brass"], I["brass"], closed_path=True, metal=True, inner=False)
+            continue
         ring = [c + N_[0] * ((QUIVER_RA * k + 0.01) * math.cos(2 * PI * i / 14)) +
                 B_[0] * ((QUIVER_RB * k + 0.01) * math.sin(2 * PI * i / 14)) for i in range(14)]
         K.tube(s, ring, 0.011, I["brass"], count=3, closed_path=True, up=ax, metal=True)
@@ -1399,10 +1531,17 @@ def build_quiver(I, bvh, rng):
         spread = 0.30 + 0.14 * rng.random()
         d = (ax + N_[-1] * (a * spread) + B_[-1] * (b * spread * 1.2)).normalized()
         ln = 0.80 + 0.20 * rng.random()
+        if V3:
+            # v3: a higher, wider fan (longer arrows, the spread pushed away from the head)
+            spread = 0.44 + 0.16 * rng.random()
+            d = (ax + N_[-1] * (a * spread) + B_[-1] * (b * spread * 1.3) + FAN_OUT).normalized()
+            ln = 1.02 + 0.24 * rng.random()
         p1 = q0 + d * ln
         K.tube(s, [q0, p1], 0.012, I["shaft_w"], count=3, caps=False)
         fl_ = 0.28 + 0.06 * rng.random()
         fw = 0.085 + 0.03 * rng.random()
+        if V3:
+            fl_, fw = fl_ * 1.15, fw * 1.2
         rot0 = rng.random() * 2 * PI
         for rr_ in range(3):
             ang = rot0 + rr_ * 2 * PI / 3
@@ -1420,7 +1559,11 @@ def build_quiver(I, bvh, rng):
     for e, ln, tw in ((1, 0.46, 0.10), (-1, 0.38, -0.06)):
         b0 = mouth + N_[-1] * (QUIVER_RA * 1.15) + B_[-1] * (0.05 * e) - ax * 0.10
         dd = (ax + N_[-1] * 0.45 + B_[-1] * (0.30 * e + tw)).normalized()
-        plume_card(s, b0, dd, N_[-1], ln, 0.09, I)
+        if V3:
+            # v3: ~50 % longer, dark and barred, leaning out past the fan
+            ln = ln * 1.5
+            dd = (ax + N_[-1] * 0.40 + B_[-1] * (0.30 * e + tw) + FAN_OUT * 0.8).normalized()
+        plume_card(s, b0, dd, N_[-1], ln, 0.09 if not V3 else 0.11, I)
     MEAS["kolczan"] = {"dlugosc": round(L, 3), "strzaly": len(arrows), "stopa": [round(c, 3) for c in Bq],
                        "wylot": [round(c, 3) for c in Tq],
                        "lotki_najwyzej_z": round(max(q.z for q in s.co), 3),
@@ -1536,6 +1679,7 @@ def bvh_of(*subs):
 
 def build_outfit(variant):
     cfg = VARIANTS[variant]
+    use_variant(variant)
     K.reset_islands()
     MEAS.clear()
     I = islands(variant)
@@ -1745,6 +1889,42 @@ def st_wrap(U, V, isl):
     return np.clip(col, 0, 1), hgt
 
 
+def st_gaiter(U, V, isl):
+    """v3: dark grey-brown leather gaiters (u round from the outside, v up): oiled grain, soft vertical creases at the
+    ankle, the lacing slit on the outside with two rows of iron eyelets, stitched top and bottom edges, mud from below
+    and rubbed lighter on the shin's front."""
+    g = isl.gb
+    sub = K.Island("tmp", "leather")
+    sub.gb, sub.params = g, dict(base=WRAP, base2="#6E604C", vein_f=12, vein_w=0.004, vein_c=1.15, edges="tb",
+                                 stitch="tb", soft=True)
+    col, hgt = st_leather(U, V, sub)
+    L = g[1] - g[0]
+    vb = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
+    n = K.fbm(U, V, 6, 4, 143)
+    cr = np.sin(2 * PI * (U / 0.055 + 0.4 * n))
+    cm = K.sstep(0.45, 0.0, vb) * K.sstep(0.6, 1.0, cr)
+    col = col * (1 - 0.22 * cm)[..., None]
+    hgt = hgt - 0.004 * cm
+    u0 = g[0] + L - 0.075
+    du = U - u0
+    du = np.where(du > L / 2, du - L, np.where(du < -L / 2, du + L, du))
+    col = np.where((np.abs(du) < 0.010)[..., None], C("#241C16"), col)
+    hgt = np.where(np.abs(du) < 0.010, hgt - 0.006, hgt)
+    for e in (-1, 1):
+        per = 0.072
+        cv = (np.round((V - g[2]) / per - 0.5) + 0.5) * per + g[2]
+        r = np.sqrt((V - cv) ** 2 + (du - e * 0.042) ** 2)
+        ring = (r > 0.006) & (r < 0.013)
+        col = np.where(ring[..., None], C(IRON) * (0.7 + 0.3 * n[..., None]), col)
+        col = np.where((r <= 0.006)[..., None], C("#16110D"), col)
+        hgt = np.where(ring, hgt + 0.005, hgt)
+    front = wrapd(U, g[0] + L * 0.5 - 0.075, L)
+    col = K.lerp(col, col * 1.3 + 0.03, K.sstep(0.10, 0.0, front) * K.sstep(0.55, 0.75, n + 0.2) * 0.5)
+    mud = K.sstep(0.35, 0.0, vb) * K.sstep(0.4, 0.65, K.fbm(U, V, 7, 4, 144) + 0.3 * (1 - vb))
+    col = K.lerp(col, C("#3E3428"), mud * 0.6)
+    return np.clip(col, 0, 1), hgt
+
+
 def st_leather(U, V, isl):
     p = isl.params
     base, base2 = C(p.get("base", "#3B2A1F")), C(p.get("base2", "#3B2A1F"))
@@ -1768,6 +1948,29 @@ def st_leather(U, V, isl):
         m = d < 0.004
         col = np.where(m[..., None], col * 0.6, col)
         hgt = np.where(m, hgt - 0.004, hgt)
+    if p.get("emboss") and isl.gb:
+        # v3: the bracer's tooling: a double border line, a sinuous vine with alternate leaves along the outside's
+        # middle (u centre), punched dots in the gaps; smooth hardened leather polished lighter on the high points
+        g = isl.gb
+        d = edist(U, V, isl, "lrtb")
+        bl = (np.abs(d - 0.032) < 0.0035) | (np.abs(d - 0.046) < 0.0025)
+        col = np.where(bl[..., None], col * 0.55, col)
+        hgt = np.where(bl, hgt - 0.005, hgt)
+        cu = (g[0] + g[1]) / 2
+        x = U - cu - 0.022 * np.sin((V - g[2]) * 2 * PI / 0.16)
+        vine = (np.abs(x) < 0.0045) & (d > 0.06)
+        ph = np.mod((V - g[2]) / 0.08, 1.0)
+        side = np.where(np.mod(np.floor((V - g[2]) / 0.08), 2) == 0, 1.0, -1.0)
+        lx, ly = (x - side * 0.03) / 0.022, (ph - 0.5) / 0.42
+        leaf = (lx ** 2 + ly ** 2 < 1.0) & (lx ** 2 + ly ** 2 > 0.55) & (d > 0.06)
+        tool = vine | leaf
+        col = np.where(tool[..., None], col * 0.55, col)
+        hgt = np.where(tool, hgt - 0.005, hgt)
+        dots = (d > 0.06) & ~tool & (np.abs(x) > 0.065) & (K.vnoise(U, V, 60, 29) > 0.84)
+        col = np.where(dots[..., None], col * 0.65, col)
+    if p.get("hard"):
+        hl = K.sstep(0.45, 0.85, K.fbm(U, V, 3, 3, 30))
+        col = K.lerp(col, col * 1.25 + 0.02, hl * 0.4)
     if p.get("leaf_tool") and isl.gb:
         g = isl.gb
         cu, cv = (g[0] + g[1]) / 2, (g[2] + g[3]) / 2
@@ -1995,6 +2198,9 @@ def st_cape(U, V, isl):
         if p.get("collar"):
             st = (np.abs(np.mod(V - g[2], 0.10) - 0.05) < 0.005) & K.dash(U, 0.03)
             col = np.where(st[..., None], C(CREAM) * 0.85, col)
+        if p.get("rim"):
+            # v3: the hood's turned-back rim, darker than the hood (the edge reads as cloth, not a lump)
+            col = K.lerp(col, C(OLIVE_D) * (0.8 + 0.3 * n[..., None]), 0.55) * 0.85
         return np.clip(col, 0, 1), hgt
     if p.get("hood"):
         # gather creases fanning down from the nape (top), uneven
@@ -2004,6 +2210,22 @@ def st_cape(U, V, isl):
         hgt = hgt - 0.006 * cm
         col = K.lerp(col, C(OLIVE_L) * 1.05, K.sstep(0.6, 1.0, vt) * 0.25)
         col = wear(col, U, V, isl, "lr", 0.05, "#A09C70", 0.45)
+        if V3:
+            # v3: a centre seam with an irregular pale stitch each side, the two pressed folds shaded, darker point
+            cu = (g[0] + g[1]) / 2
+            du = np.abs(U - cu - 0.006 * np.sin(V * 23))
+            col = np.where((du < 0.006)[..., None], col * 0.55, col)
+            hgt = np.where(du < 0.006, hgt - 0.005, hgt)
+            stc = (np.abs(du - 0.017) < 0.0035) & K.dash(V, 0.034)
+            col = np.where(stc[..., None], K.lerp(col, C("#CFC7B6"), 0.6), col)
+            Lh = g[1] - g[0]
+            for fu, k in ((0.5 - 0.45 * 0.5, 1.0), (0.5 + 0.40 * 0.5, 0.8)):
+                df = (U - g[0] - Lh * fu) / (Lh * 0.05)
+                sh = np.exp(-df ** 2) * k
+                col = col * (1 - 0.28 * sh)[..., None]
+                col = K.lerp(col, col * 1.18, np.exp(-((df + 1.6) ** 2)) * 0.5 * k)
+                hgt = hgt - 0.006 * sh
+            col = col * (0.80 + 0.20 * K.sstep(0.0, 0.35, vt))[..., None]
         return np.clip(col, 0, 1), hgt
     # light from above: faded shoulders, a darker hem
     col = col * (0.84 + 0.24 * K.sstep(0.0, 1.0, vt))[..., None]
@@ -2011,17 +2233,28 @@ def st_cape(U, V, isl):
     # vertical fold shading (uneven)
     fold = np.sin(2 * PI * (U / 0.33 + 0.5 * K.fbm(U * 0.4, V * 0.2, 2, 2, 174)))
     col = col * (0.95 + 0.07 * fold * K.sstep(1.0, 0.2, vt))[..., None]
+    if V3:
+        # v3: the hem and the lowest ~20 % two tones darker (damp, earth), the shoulders rubbed and faded where the
+        # strap and the quiver ride, with pale broken fibres
+        col = col * (1 - 0.30 * K.sstep(0.24, 0.04, vt))[..., None]
+        uf = (U - g[0]) / max(1e-3, L)
+        sh = (np.exp(-((uf - 0.21) / 0.075) ** 2) + 0.8 * np.exp(-((uf - 0.79) / 0.07) ** 2)) * K.sstep(0.5, 0.95, vt)
+        rub = sh * K.sstep(0.35, 0.65, K.fbm(U, V, 9, 4, 177) + 0.15)
+        col = K.lerp(col, C("#8E9070") * (0.85 + 0.3 * n[..., None]), rub * 0.55)
+        fib = (np.abs(K.fbm(U, V, 14, 2, 178) - 0.5) < 0.004) & (sh > 0.3)
+        col = np.where(fib[..., None], K.lerp(col, C("#C8C4AA"), 0.6), col)
+    stc = C("#CFC7B6")
     # panel seams at uneven spacing
     for su in (0.23, 0.5, 0.74):
         du = np.abs(U - g[0] - L * su)
         col = np.where((du < 0.007)[..., None], col * 0.6, col)
         hgt = np.where(du < 0.007, hgt - 0.005, hgt)
         st = (np.abs(du - 0.018) < 0.004) & K.dash(V, 0.034)
-        col = np.where(st[..., None], C("#A89C78"), col)
+        col = np.where(st[..., None], K.lerp(col, stc, 0.6) if V3 else C("#A89C78"), col)
     # the hem: a cream running stitch above the dags, earth and wear
     vb = V - g[2]
     st = (np.abs(vb - 0.065 - 0.008 * np.sin(U * 9)) < 0.005) & K.dash(U, 0.04, 0.6)
-    col = np.where(st[..., None], C(CREAM) * 0.9, col)
+    col = np.where(st[..., None], K.lerp(col, stc, 0.6) if V3 else C(CREAM) * 0.9, col)
     hgt = np.where(st, hgt + 0.003, hgt)
     mud = K.sstep(0.55, 0.78, K.fbm(U, V, 8, 4, 176) + 0.3 * K.sstep(0.12, 0.0, vb)) * K.sstep(0.14, 0.0, vb)
     col = K.lerp(col, C("#3E3424"), mud * 0.4)
@@ -2189,6 +2422,15 @@ def st_plume(U, V, isl):
     y = V / 0.48
     barb = np.sin(2 * PI * (y * 34 - np.abs(x) * 5)) > 0.1
     base = K.lerp(C("#A88456"), C("#D8C49A"), K.sstep(0.0, 0.6, y))
+    if V3:
+        # v3: dark pheasant-brown with pale bars
+        barb = np.sin(2 * PI * (y * 34 - np.abs(x) * 5)) > 0.1
+        col = K.lerp(C("#3A281C"), C("#5A3E2A"), K.sstep(0.0, 0.7, y)) * (0.85 + 0.15 * barb)[..., None]
+        bars = np.abs(np.mod(y * 8 + np.abs(x) * 0.7, 1.0) - 0.5) < 0.12
+        col = np.where((bars & (y > 0.08) & (y < 0.92))[..., None], C("#C2A676") * (0.88 + 0.18 * barb[..., None]), col)
+        col = np.where((y > 0.92)[..., None], col * 0.6, col)
+        col = np.where((np.abs(x) < 0.07)[..., None], C("#D8CCB0"), col)
+        return np.clip(col, 0, 1), 0.002 * barb
     col = base[None, None, :] * (0.85 + 0.12 * barb)[..., None] if base.ndim == 1 else base * (0.85 + 0.12 * barb)[..., None]
     bars = np.abs(np.mod(y * 7 + np.abs(x) * 0.6, 1.0) - 0.5) < 0.13
     col = np.where((bars & (y > 0.1))[..., None], C("#3E2A1C") * (0.9 + 0.2 * barb[..., None]), col)
@@ -2204,6 +2446,21 @@ def st_feather(U, V, isl):
     x = U / 0.075
     y = V / 0.26
     barb = np.sin(2 * PI * (y * 26 - x * 6)) > 0.2
+    if V3:
+        # v3: rust (#A2442F) with dark bars, or dark brown with pale bars / a rust band: no cream (reads at 1x)
+        if p.get("dark") or p.get("tip"):
+            col = C("#3A3029")[None, None, :] * (0.84 + 0.16 * barb)[..., None]
+            if p.get("tip"):
+                col = np.where(((y > 0.45) & (y < 0.75))[..., None], C("#A2442F") * (0.9 + 0.12 * barb[..., None]), col)
+            else:
+                band = np.abs(np.mod(y * 4.0 + x * 0.4, 1.0) - 0.5) < 0.12
+                col = np.where(band[..., None], C("#B8A27E") * (0.9 + 0.12 * barb[..., None]), col)
+        else:
+            col = C("#A2442F")[None, None, :] * (0.84 + 0.18 * barb)[..., None]
+            band = np.abs(np.mod(y * 3.2 + x * 0.4, 1.0) - 0.5) < 0.12
+            col = np.where(band[..., None], C("#2E1E16") * (0.9 + 0.15 * barb[..., None]), col)
+        col = np.where((x < 0.08)[..., None], C("#D8CCB0"), col)
+        return np.clip(col, 0, 1), 0.002 * barb
     base = C("#5A5248") if p.get("dark") else C(CREAM)
     col = base[None, None, :] * (0.84 + 0.16 * barb)[..., None]
     if p.get("dark"):
@@ -2285,14 +2542,14 @@ def st_suede(U, V, isl):
 
 STYLES = {
     "tunic": st_tunic, "lining": st_lining, "linen": st_linen, "wool": st_wool, "wrap": st_wrap,
-    "leather": st_leather, "jerkin": st_jerkin, "suede": st_suede, "sole": st_sole, "brass": st_brass,
+    "leather": st_leather, "gaiter": st_gaiter, "jerkin": st_jerkin, "suede": st_suede, "sole": st_sole, "brass": st_brass,
     "iron": st_iron, "cape": st_cape, "cape_in": st_cape_in, "antler": st_antler, "cord": st_cord,
     "feather": st_feather, "plume": st_plume, "wood": st_wood, "quiver": st_quiver, "rope": st_rope,
     "bowwood": st_bowwood, "kerchief": st_kerchief,
 }
 
 # (metalness, roughness) per style: Roblox SurfaceAppearance MetalnessMap / RoughnessMap
-MR = {"brass": (1.0, 0.40), "iron": (1.0, 0.48), "leather": (0.0, 0.62), "jerkin": (0.0, 0.58), "quiver": (0.0, 0.55),
+MR = {"brass": (1.0, 0.40), "iron": (1.0, 0.48), "leather": (0.0, 0.62), "gaiter": (0.0, 0.66), "jerkin": (0.0, 0.58), "quiver": (0.0, 0.55),
       "suede": (0.0, 0.85), "sole": (0.0, 0.8), "antler": (0.0, 0.45), "wood": (0.0, 0.7), "bowwood": (0.0, 0.55),
       "rope": (0.0, 0.88), "feather": (0.0, 0.8), "plume": (0.0, 0.8)}
 
@@ -2326,6 +2583,8 @@ def paint(isls):
         n /= np.linalg.norm(n, axis=-1, keepdims=True)
         nrm[y0:y0 + h, x0:x0 + w] = n
         m, r = MR.get(isl.style, (0.0, 0.9))
+        if isl.params.get("hard"):
+            r = 0.46
         met[y0:y0 + h, x0:x0 + w] = m
         rough[y0:y0 + h, x0:x0 + w] = r - 0.08 * np.clip(hh * 20, 0, 1) if r < 0.9 else r
     return col, nrm, met, rough
@@ -2349,12 +2608,41 @@ def skin_body(body):
 BASE_LAYERS = ("Koszula", "Spodnie", "Kaftan", "Kubrak", "Buty")
 
 
-def bake_split_ao(objs, P):
+def arms_out(body, deg):
+    """Hold both arms out sideways (deg 0 = back to rest): v3 bakes the base layers' AO like this, so the hanging
+    arms and sleeves leave no dark tear stains on the tunic's and the jerkin's sides."""
+    arm = body.arm
+    for side, sg in (("Left", 1.0), ("Right", -1.0)):
+        for bn in (side + "UpperArm",):
+            b = arm.data.bones[bn]
+            ax = (b.matrix_local.to_3x3().inverted() @ Y).normalized()
+            pb = arm.pose.bones[bn]
+            best = None
+            for sgn in (1.0, -1.0):
+                pb.matrix_basis = Matrix.Rotation(math.radians(deg * sgn), 4, ax)
+                bpy.context.view_layer.update()
+                ob = body.parts[side + "LowerArm"]
+                e = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                m = e.to_mesh()
+                reach = max((ob.matrix_world @ v.co).x * sg for v in m.vertices)
+                e.to_mesh_clear()
+                if best is None or reach > best[0]:
+                    best = (reach, sgn)
+            pb.matrix_basis = Matrix.Rotation(math.radians(deg * best[1]), 4, ax)
+            bpy.context.view_layer.update()
+
+
+def bake_split_ao(objs, P, body=None):
     outer = [ob for k, ob in objs.items() if k not in BASE_LAYERS]
     base = [ob for k, ob in objs.items() if k in BASE_LAYERS]
     for ob in outer:
         ob.hide_render = True
+    if V3 and body is not None:
+        arms_out(body, 70.0)
     ao_base = K.bake_ao(base, samples=24, distance=0.32)
+    if V3 and body is not None:
+        body.pose("rest")
+        bpy.context.view_layer.update()
     for ob in outer:
         ob.hide_render = False
     ao = K.bake_ao(outer, samples=24, distance=0.32)
@@ -2559,7 +2847,7 @@ def make(variant, templates, out, bake=True):
     if not bake:
         return body, objs, tris, P, None
     col, nrm, met, rough = paint(K.ISL.values())
-    ao = bake_split_ao(objs, P)
+    ao = bake_split_ao(objs, P, body)
     for isl in K.ISL.values():
         if isl.shared and isl.rect:
             x0, y0, w, h = isl.rect
@@ -2569,6 +2857,22 @@ def make(variant, templates, out, bake=True):
         # v3: the lining faces the body, so the bake turns it black; keep half of it (the painted gradient does the rest)
         x0, y0, w, h = cin.rect
         ao[y0:y0 + h, x0:x0 + w] = 0.45 + 0.55 * ao[y0:y0 + h, x0:x0 + w]
+    if V3:
+        # v3: the jerkin's AO without the round dark spots where the sleeves come out of its armholes: per height
+        # (v) at least the 75th percentile round the body (the belt's and the tabs' shadows come from other rows)
+        isl = K.ISL.get("jerk")
+        if isl is not None and isl.rect:
+            x0, y0, w, h = isl.rect
+            blk = ao[y0:y0 + h, x0:x0 + w]
+            ax_ = 0 if isl.rot else 1
+            pct = np.percentile(blk, 75, axis=ax_, keepdims=True)
+            ao[y0:y0 + h, x0:x0 + w] = np.maximum(blk, pct)
+        # v3: deeper contact shadow on the capelet and the hood (under the hood, the strap and the quiver)
+        for nm in ("cape", "hood"):
+            isl = K.ISL.get(nm)
+            if isl is not None and isl.rect:
+                x0, y0, w, h = isl.rect
+                ao[y0:y0 + h, x0:x0 + w] = np.clip(ao[y0:y0 + h, x0:x0 + w], 0, 1) ** 1.8
     a = np.clip(ao, 0, 1) ** 0.9
     dirt = np.ones((K.ATLAS, K.ATLAS, 3)) * np.array([0.24, 0.24, 0.20])
     col = col * (a[..., None] + (1 - a[..., None]) * dirt)
@@ -2579,8 +2883,13 @@ def make(variant, templates, out, bake=True):
              "metal": os.path.join(out, "%s_metal.png" % variant), "rough": os.path.join(out, "%s_rough.png" % variant)}
     img.save(paths["color"])
     Image.fromarray((np.flipud(nrm * 0.5 + 0.5) * 255).astype(np.uint8)).save(paths["normal"])
-    Image.fromarray((np.flipud(met) * 255).astype(np.uint8)).save(paths["metal"])
-    Image.fromarray((np.flipud(np.clip(rough, 0, 1)) * 255).astype(np.uint8)).save(paths["rough"])
+    mi = Image.fromarray((np.flipud(met) * 255).astype(np.uint8))
+    ri = Image.fromarray((np.flipud(np.clip(rough, 0, 1)) * 255).astype(np.uint8))
+    if V3:
+        # v3: metalness and roughness maps at 512 (the brief allows MR 512)
+        mi, ri = mi.resize((512, 512), Image.BILINEAR), ri.resize((512, 512), Image.BILINEAR)
+    mi.save(paths["metal"])
+    ri.save(paths["rough"])
     mats = K.outfit_materials(paths["color"], paths["normal"], "TR_" + variant)
     for ob in objs.values():
         ob.data.materials.clear()
@@ -2591,7 +2900,9 @@ def make(variant, templates, out, bake=True):
 
 TITLES = {"v1a": "Tropiciel v1a - duzy kolczan na skos plecow (lotki nad lewym barkiem), pelerynka z kapturem, lina przez bark",
           "v1b": "Tropiciel v1b - kolczan na skos, luk cisowy w druga strone, pelerynka z kolnierzem i chusta, lina przy biodrze",
-          "v2": "Tropiciel v2 - duzy kolczan na skos (lotki nad lewym barkiem), pelerynka z kapturem, zwoj liny przy biodrze"}
+          "v2": "Tropiciel v2 - duzy kolczan na skos (lotki nad lewym barkiem), pelerynka z kapturem, zwoj liny przy biodrze",
+          "v3": "Tropiciel v3 - rdzawe lotki wysokim wachlarzem nad lewym barkiem, ciemny kolczan z szerokimi obreczami, "
+                "sztylpy sznurowane z boku, dlugi karwasz"}
 
 
 def add_face_preview():
@@ -2981,6 +3292,27 @@ def clip_check(body, objs, P, poses=("walk", "run", "run2"), reach=0.30):
     return report
 
 
+def head_check(body, objs, poses=("rest", "walk", "run", "run2")):
+    """v3: the arrows' fan and the feathers against the block head (clip_check leaves the head out): intersecting
+    triangle pairs and the nearest gap of the quiver's load to the head per pose."""
+    out = {}
+    for pose in poses:
+        set_pose(body, pose)
+        hm = world_mesh(body.parts["Head"])
+        ht = BVHTree.FromPolygons(hm[0], hm[2])
+        res = {}
+        for k in ("Kolczan", "Peleryna"):
+            m = world_mesh(objs[k])
+            res[k] = len(BVHTree.FromPolygons(m[0], m[2]).overlap(ht))
+        m = world_mesh(objs["Kolczan"])
+        gap = min((ht.find_nearest(q)[3] for q in m[0] if q.z > 1.9), default=9.0)
+        res["odstep_kolczan_glowa"] = round(gap, 3)
+        out[pose] = res
+    set_pose(body, "rest")
+    print("head", out)
+    return out
+
+
 def silhouette(body, objs):
     """The outline from the back at rest: width in z bands (head level: the fletchings; shoulders; waist; tabs) and the
     highest point of the quiver's load."""
@@ -3027,6 +3359,27 @@ ACCESSORIES["v2"] = [a for a in ACCESSORIES["v1a"] if not a.startswith(("zwoj li
     "rzemyk z koralikiem z poroza i 2 piorkami pod klamra pasa kolczana",
     "karwasz luczniczy (lewe przedramie, otwarty od strony ciala, sznurowany z przodu, mosiezna plytka)"]
 
+ACCESSORIES["v3"] = [a for a in ACCESSORIES["v2"] if not a.startswith(
+    ("duzy kolczan", "11 strzal", "2 dlugie piora", "kaptur", "mankiet", "owijacze", "wysokie buty", "karwasz"))] + [
+    "duzy kolczan na skos plecow (ciemna skora, 2 tony ciemniej od pelerynki): wytloczona strzala, sznurowany szew, "
+    "2 szerokie mosiezne obrecze (pas 0,046), kieszonka z klapka, fredzle przy stopie",
+    "11 strzal wysokim wachlarzem nad lewym barkiem (lotki rdzawe w ciemne paski, ciemne w jasne paski, ciemne z "
+    "rdzawym pasem)",
+    "2 dlugie ciemne piora bazancie w jasne paski przy wylocie kolczana (0,69 i 0,57)",
+    "kaptur opuszczony na plecach (szew srodkowy, 2 falty, ciemniejszy wywiniety brzeg)",
+    "karwasz luczniczy (lewe przedramie, ~70%: twarda gladka skora z tloczonym pnaczem, mosiezna wygieta plytka z "
+    "2 nitami od zewnatrz, sznurowany z przodu)",
+    "krotki gladki mankiet (prawy nadgarstek, z paskiem)",
+    "skorzane sztylpy sznurowane z boku (x2): zelazne oczka, pasek z zelazna klamra pod kolanem, konce rzemienia",
+    "wysokie buty z gladka cholewa bez wywiniecia (rolowany brzeg, uszko z tylu, pasek z klamra) (x2)"]
+LAYERS_V3 = ["Koszula (len kremowy: kolnierz, mankiety)", "Kaftan (len oliwkowy ciemny, rozciety dol)",
+             "Kubrak (skora koniakowa przygaszona, sznurowanie, patki)",
+             "Peleryna-pelerynka (welna oliwkowa chlodna, ciemny rabek, przetarte barki)"]
+MATERIALS_V3 = ["len (koszula, kaftan)", "welna (pelerynka, spodnie)",
+                "skora (kubrak, pas, buty, sztylpy, karwasz twardy, kolczan, sakwy, pochwa)",
+                "konopie (lina), pierze (lotki, piora)", "poroze (rekojesc, kolki, koralik), drewno (strzaly)",
+                "mosiadz i zelazo (klamry, obrecze, zapinka, plytka karwasza, oczka sztylp)"]
+
 
 def write_report(path, variant, tris, rep, extra=None):
     import json
@@ -3036,10 +3389,11 @@ def write_report(path, variant, tris, rep, extra=None):
         "rzecz": "postac.tropiciel", "wersja": variant, "cialo": "cialo_b v3",
         "trojkaty": {"warstwy": tris, "razem": sum(tris.values()), "limit_razem": 11700, "limit_warstwa": 4000,
                      "max_warstwa": max(nonhead.values())},
-        "warstwy_ubioru": LAYERS_TXT,
-        "materialy": MATERIALS,
+        "warstwy_ubioru": LAYERS_V3 if variant == "v3" else LAYERS_TXT,
+        "materialy": MATERIALS_V3 if variant == "v3" else MATERIALS,
         "akcesoria": ACCESSORIES.get(variant, ACCESSORIES["v1a"]),
         "atlas": {"rozmiar": K.ATLAS, "normal": True, "metal": True, "szorstkosc": True,
+                  "mr_rozmiar": 512 if variant == "v3" else K.ATLAS,
                   "wypelnienie_proc": round(100.0 * sum(i.rect[2] * i.rect[3] for i in K.ISL.values() if i.rect)
                                             / K.ATLAS ** 2, 1)},
         "przebicia": {
@@ -3094,6 +3448,7 @@ def main():
         if "check" in only:
             rep = clip_check(body, objs, P)
             sil = silhouette(body, objs)
+            MEAS["glowa"] = head_check(body, objs)
             print("silhouette", sil)
             print("meas", MEAS)
             write_report(args.report or os.path.join(args.out, "%s_pomiary.json" % v), v, tris, rep,
