@@ -78,9 +78,10 @@ local FRAME = {
 	event = sequence(Theme.Announce.EventFrame, Theme.Announce.EventFrame),
 }
 
--- HUD R02: the signs the server's texts lead with (loot.announce*: ⚜, ❖ and another server's globe), cut off the
--- drawn line: the medallion stands for them.
-local LEADS = { "🌐", "⚜", "❖" }
+-- HUD R02: the signs the server's texts lead with (loot.announceMythic*: ❖), cut off the drawn line: the medallion
+-- stands for them. R02b (2026-12-16): the texts lost their colour emoji (⚜, another server's globe); a cross-server
+-- line is known by its key (Options.crossServer), so `global` stays false here.
+local LEADS = { "❖" }
 function Announcement.plain(text: string): (string, boolean)
 	local out = text
 	local global = false
@@ -91,7 +92,6 @@ function Announcement.plain(text: string): (string, boolean)
 		for _, lead in LEADS do
 			if string.sub(out, 1, #lead) == lead then
 				out = string.sub(out, #lead + 1)
-				global = global or lead == "🌐"
 				changed = true
 			end
 		end
