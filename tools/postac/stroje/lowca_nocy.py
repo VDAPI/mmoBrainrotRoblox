@@ -68,8 +68,10 @@ LINEN, LINEN_D = "#7C776E", "#5E5A53"
 PLUM, PLUM_L, PLUM_D = "#4E3A52", "#665070", "#34263A"
 GRAPHITE = "#3F434A"
 NAVY, NAVY_L, NAVY_D = "#2F3B55", "#4B5A78", "#1E2639"
+NAVY2 = "#36445F"  # v2: a step lighter (the cloak read almost black in the Roblox maps)
 JERK, JERK2 = "#3B2E27", "#47382F"
-TAN, TAN2 = "#7A5A3E", "#8E6C4C"  # the bandolier: lighter leather, the diagonal reads on the dark jerkin
+TAN, TAN2 = "#7A5A3E", "#8E6C4C"
+TAN_V2, TAN2_V2 = "#9C714A", "#B4885C"  # the bandolier: lighter leather, the diagonal reads on the dark jerkin
 LEATH_D, LEATH_D2 = "#30251E", "#3C2F26"
 BOOT, BOOT2 = "#2C231E", "#3A2E27"
 RUST, RUST_D, RUST_L = "#A2442F", "#7A3426", "#C0623F"
@@ -82,6 +84,12 @@ VARIANTS = {
     "v1a": dict(cloak="half", bow="diag", tails="left", ncol=25, nrow=11, folds=5, fold=0.10, flare=0.16),
     "v1b": dict(cloak="capelet", bow="up", tails="both", ncol=27, nrow=7, folds=6, fold=0.07, flare=0.14),
 }
+# v2 (v1a chosen: the slanting half-cloak and the diagonal crossbow break the outline from behind, v1b's capelet reads
+# as a generic shoulder cape): a compact scarf island (the roll and the knot apart: the band got 4x the pixels), a
+# diagonal over-wrap round the head, fewer slanting turns painted on the band, a bigger knot, wider and longer loose
+# ends that twist less (they read flat from behind), a lighter tan bandolier with dark loops (the knives read on it),
+# a silver-thread crescent and stars on the cloak's left shoulder blade, the cloak a step lighter and denser in texels
+VARIANTS["v2"] = dict(VARIANTS["v1a"], v2=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -194,8 +202,11 @@ def islands(variant):
                         rim=True)
     I["band"] = island("band", "leather", 1.3, base="#33271F", base2="#3F3128", edges="lr", stitch="lr",
                        rivets="c", rim=True)
-    I["bando"] = island("bando", "leather", 1.3, base=TAN, base2=TAN2, edges="lr", stitch="lr", rivets="lr", rim=True)
-    I["loop"] = island("loop", "leather", 1.3, shared=True, base="#5A4230", base2="#6A4E38", edges="lr", stitch="lr")
+    v2 = cfg.get("v2", False)
+    I["bando"] = island("bando", "leather", 1.3, base=TAN_V2 if v2 else TAN, base2=TAN2_V2 if v2 else TAN2, edges="lr",
+                        stitch="lr", rivets="lr", rim=True)
+    I["loop"] = island("loop", "leather", 1.3, shared=True, base="#3A2A20" if v2 else "#5A4230",
+                       base2="#46342A" if v2 else "#6A4E38", edges="lr", stitch="lr")
     I["pouch"] = island("pouch", "leather", 1.3, base="#4A3A2E", base2="#57463A", edges="", seam_back=True,
                         shared=True)
     I["flap"] = island("flap", "leather", 1.4, base="#30261F", base2="#3D3128", edges="lrt", stitch="lrt",
@@ -208,11 +219,14 @@ def islands(variant):
     I["chain"] = island("chain", "chain", 1.6, shared=True)
     I["bracer"] = island("bracer", "leather", 1.4, base="#3A2C23", base2="#4A3A2E", edges="tb", stitch="tb",
                          rivets="tb", rim=True, tool=True)
-    I["cloak"] = island("cloak", "cloak", 1.0, kind=cfg["cloak"])
+    I["cloak"] = island("cloak", "cloak", 1.3 if v2 else 1.0, kind=cfg["cloak"], v2=v2)
     I["cloak_in"] = island("cloak_in", "cloak_in", 0.5)
     if cfg["cloak"] == "capelet":
         I["collar"] = island("collar", "cloak", 1.3, collar=True)
-    I["scarf"] = island("scarf", "scarf", 1.5, band=True)
+    I["scarf"] = island("scarf", "scarf", 1.5, band=True, v2=v2)
+    I["scarf_k"] = island("scarf_k", "scarf", 1.4, knot=True) if v2 else I["scarf"]
+    if v2:
+        I["wrap"] = island("wrap", "scarf", 1.5, tail=True, wrap=True)
     I["bib"] = island("bib", "scarf", 1.5, bib=True)
     I["tail"] = island("tail", "scarf", 1.6, tail=True)
     I["scarf_in"] = island("scarf_in", "scarf_in", 0.5, shared=True)
@@ -990,7 +1004,21 @@ def build_scarf(I, cfg):
     I["scarf"].params["L"] = us[-1]
     # the rolled top edge (a soft tube along the top row)
     top = [Vector((q.x * 1.012, q.y * 1.012, q.z + 0.004)) for q in rows[-1]]
-    K.tube(s, top, (0.026, 0.02), I["scarf"], count=4, closed_path=True, up=Z)
+    K.tube(s, top, (0.026, 0.02), I["scarf_k"], count=4, closed_path=True, up=Z)
+    if cfg.get("v2"):
+        # v2: one turn of the scarf wound diagonally over the cowl, from the knot at the back (z 2.30) round by the
+        # left cheek and the chin down to the nape (z 1.99), where it tucks under
+        wp, wn = [], []
+        for i in range(21):
+            f = i / 20
+            t = PI / 2 - 2 * PI * f  # back -> left -> front -> right -> back
+            z = 2.30 - 0.31 * f - 0.04 * math.sin(2 * PI * f)
+            r = scarf_r(t, z) * (1 + 0.012 * math.sin(7 * t + z * 23)) + 0.026
+            q = Vector((math.cos(t) * r, math.sin(t) * r, z))
+            wp.append(q)
+            wn.append(Vector((math.cos(t), math.sin(t), 0.0)))
+        K.ribbon(s, wp, wn, [0.10 + 0.07 * math.sin(PI * min(1.0, i / 20 * 1.15)) for i in range(21)], 0.02, I["wrap"],
+                 I["scarf_in"], inner=False, rims=False)
     # the bib: a triangle of cloth hanging from the cowl's front over the chest
     bib = Sub()
     brows = []
@@ -1013,12 +1041,15 @@ def build_scarf(I, cfg):
                count=4)
     s.extend(bib)
     # the knot at the back of the head
-    kn = Vector((0.06 if cfg["tails"] == "left" else 0.0, 0.70, 2.30))
-    K.blob(s, kn, (0.11, 0.075, 0.085), I["scarf"], nu=8, nv=4, bump=lambda th, ph: 1 + 0.10 * math.sin(3 * th + 1.0))
+    kk = 1.35 if cfg.get("v2") else 1.0
+    kn = Vector((0.06 if cfg["tails"] == "left" else 0.0, 0.70 + 0.03 * (kk - 1), 2.30))
+    K.blob(s, kn, (0.11 * kk, 0.075 * kk, 0.085 * kk), I["scarf_k"], nu=8, nv=4,
+           bump=lambda th, ph: 1 + 0.10 * math.sin(3 * th + 1.0))
     for e in (-1, 1):
-        lp = [kn + Vector((0.04 * e, 0.0, 0.03)), kn + Vector((0.14 * e, 0.06, 0.10)), kn + Vector((0.20 * e, 0.07, 0.02)),
-              kn + Vector((0.13 * e, 0.05, -0.05)), kn + Vector((0.04 * e, 0.0, -0.02))]
-        K.tube(s, lp, (0.045, 0.026), I["scarf"], count=5, up=Y, caps=False)
+        lp = [kn + Vector((0.04 * e, 0.0, 0.03)) * kk, kn + Vector((0.14 * e, 0.06, 0.10)) * kk,
+              kn + Vector((0.20 * e, 0.07, 0.02)) * kk, kn + Vector((0.13 * e, 0.05, -0.05)) * kk,
+              kn + Vector((0.04 * e, 0.0, -0.02)) * kk]
+        K.tube(s, lp, (0.045 * kk, 0.026 * kk), I["scarf_k"], count=5, up=Y, caps=False)
     # the loose ends
     if cfg["tails"] == "left":
         ends = ((Vector((0.12, 0.0, -0.02)), Vector((0.70, 0.55, -0.72)), 1.40, 0.21, 0.0),
@@ -1026,24 +1057,29 @@ def build_scarf(I, cfg):
     else:
         ends = ((Vector((0.08, 0.0, -0.03)), Vector((0.46, 0.52, -0.74)), 1.25, 0.20, 0.0),
                 (Vector((-0.08, 0.0, -0.03)), Vector((-0.42, 0.48, -0.70)), 1.1, 0.19, 1.9))
+    if cfg.get("v2"):
+        ends = ((Vector((0.14, 0.04, -0.03)), Vector((0.80, 0.42, -0.80)), 1.50, 0.27, 0.0),
+                (Vector((0.04, 0.04, -0.06)), Vector((0.40, 0.48, -0.80)), 1.12, 0.23, 1.7))
     for off, d, ln, w0, ph in ends:
-        scarf_tail(s, kn + off, d.normalized(), ln, w0, ph, I)
+        scarf_tail(s, kn + off, d.normalized(), ln, w0, ph, I, twist=0.28 if cfg.get("v2") else 0.55,
+                   face_back=cfg.get("v2", False))
     MEAS["chusta"] = {"gora_przod_z": SCARF_TOP_FRONT, "gora_tyl_z": SCARF_TOP_BACK, "oczy_z": 2.60,
                       "konce": [round(e[2], 2) for e in ends]}
     return s
 
 
-def scarf_tail(s, p0, d, ln, w0, phase, I, n=9):
+def scarf_tail(s, p0, d, ln, w0, phase, I, n=9, twist=0.55, face_back=False):
     """A loose end of the scarf: a ribbon from the knot along d, waving (a sine across the ribbon and a twist) and
-    curling a little, tapering to a cut point with a short rust fringe."""
-    up = Z if abs(d.dot(Z)) < 0.95 else X
+    curling a little, tapering to a cut point with a short rust fringe. face_back (v2): its broad side faces back
+    (width in the x-z plane), so it reads full width from the player camera behind the figure."""
+    up = (Y if face_back else Z) if abs(d.dot(Y if face_back else Z)) < 0.95 else X
     side = d.cross(up).normalized()
     nrm0 = side.cross(d).normalized()
     rows = []
     for k in range(n):
         f = k / (n - 1)
         c = p0 + d * (ln * f) + nrm0 * (0.10 * math.sin(2 * PI * (1.3 * f) + phase) * f) - Z * (0.10 * f * f)
-        tw = 0.55 * math.sin(2 * PI * 0.9 * f + phase)
+        tw = twist * math.sin(2 * PI * 0.9 * f + phase)
         sd = (side * math.cos(tw) + nrm0 * math.sin(tw)).normalized()
         nn = sd.cross(d).normalized()
         w = w0 * (1 - 0.35 * f) if k < n - 1 else 0.03
@@ -1681,7 +1717,7 @@ def st_cloak(U, V, isl):
     n = K.fbm(U, V, 3, 4, 171)
     n2 = K.fbm(U, V, 7, 4, 172)
     tw = np.sin(2 * PI * (U + V) / 0.022)
-    col = K.lerp(C(NAVY), C(NAVY_D), K.sstep(0.35, 0.68, n))
+    col = K.lerp(C(NAVY2 if p.get("v2") else NAVY), C(NAVY_D), K.sstep(0.35, 0.68, n) * (0.8 if p.get("v2") else 1.0))
     col = K.lerp(col, C(NAVY_L), K.sstep(0.62, 0.85, n2) * 0.45)
     fine = K.vnoise(U, V, 140, 174)
     col = col * (0.90 + 0.06 * tw + 0.08 * fine)[..., None]
@@ -1710,6 +1746,21 @@ def st_cloak(U, V, isl):
         col = np.where((du < 0.008)[..., None], col * 0.55, col)
         st = (np.abs(du - 0.02) < 0.0045) & K.dash(V, 0.034)
         col = np.where(st[..., None], C(THREAD) * 0.75, col)
+    if p.get("v2") and p.get("kind") == "half":
+        # v2: a crescent moon and three stars embroidered in silver-grey thread on the left shoulder blade (free of the
+        # crossbow), with a thin rust outline stitch: the night hunter's mark, readable from the player camera
+        cu, cv, R = g[0] + 0.47 * L, g[2] + 0.66 * (g[3] - g[2]), 0.19
+        m = crescent_mask(U, V, cu, cv, R, -0.5)
+        edge = m & ~crescent_mask(U, V, cu, cv, R * 0.93, -0.5)
+        col = np.where(m[..., None], C(THREAD) * (0.78 + 0.25 * n2[..., None]) * (0.92 + 0.08 * tw[..., None]), col)
+        col = np.where(edge[..., None], C(RUST) * 0.9, col)
+        hgt = np.where(m, hgt + 0.01, hgt)
+        for su, sv, sr in ((0.22, 0.17, 0.045), (0.30, 0.02, 0.032), (0.16, -0.12, 0.026)):
+            du, dv = U - (cu + su), V - (cv + sv)
+            star = (np.abs(du) * np.abs(dv) < sr * sr * 0.05) & (np.abs(du) + np.abs(dv) < sr)
+            star |= (du * du + dv * dv) < (sr * 0.22) ** 2
+            col = np.where(star[..., None], C("#E2E6EC"), col)
+            hgt = np.where(star, hgt + 0.008, hgt)
     # the hem band: thorny vine and crescents in silver-grey thread, rust piping above
     vb = V - g[2]
     HB = 0.17
@@ -1774,7 +1825,17 @@ def st_scarf(U, V, isl):
     col = np.where((dm < 0.08)[..., None], col * 1.18 + 0.01, col)
     col = K.lerp(col, C(SCARF_L), K.sstep(0.62, 0.85, K.fbm(U, V, 3, 3, 252)) * 0.35)
     hgt = 0.002 * weave + 0.002 * (dm < 0.08)
-    if p.get("band"):
+    if p.get("band") and p.get("v2"):
+        # v2: three slanting turns round the head (pitch 0.21, slope 0.22), a soft shadow under each turn's edge, its
+        # upper edge catching light; soft creases between
+        s_ = (V - g[2] + (U - g[0]) * 0.22) / 0.21
+        fr = np.mod(s_, 1.0)
+        col = col * (0.72 + 0.32 * K.sstep(0.0, 0.30, fr))[..., None]
+        col = K.lerp(col, C(SCARF_L) * 1.15, K.sstep(0.86, 1.0, fr) * 0.45)
+        cr = np.sin(2 * PI * (U - g[0]) / 0.31 + 3.0 * K.fbm(U, V, 2, 2, 254))
+        col = col * (0.93 + 0.08 * cr)[..., None]
+        hgt = hgt + 0.008 * K.sstep(0.0, 0.30, fr)
+    elif p.get("band"):
         # turns of cloth round the head: diagonal bands (pitch 0.12) with a shadow under each turn's edge
         s_ = (V - g[2] + (U - g[0]) * 0.10) / 0.12
         fr = np.mod(s_, 1.0)
@@ -1783,10 +1844,15 @@ def st_scarf(U, V, isl):
         hgt = hgt + 0.012 * K.sstep(0.0, 0.25, fr)
         vt = V - g[2]
         top = g[3] - V
+        stripe = C("#2A2A30") if p.get("v2") else C(RUST)
         for v0 in (0.05,):
-            col = np.where((np.abs(top - v0) < 0.007)[..., None], C(RUST) * (0.85 + 0.2 * n[..., None]), col)
-            col = np.where((np.abs(vt - v0) < 0.009)[..., None], C(RUST) * (0.8 + 0.2 * n[..., None]), col)
-        col = K.lerp(col, C("#7A7E8C"), K.sstep(0.025, 0.0, top) * 0.5)
+            col = np.where((np.abs(top - v0) < 0.007)[..., None], stripe * (0.85 + 0.2 * n[..., None]), col)
+            col = np.where((np.abs(vt - v0) < 0.009)[..., None], stripe * (0.8 + 0.2 * n[..., None]), col)
+        col = K.lerp(col, C("#7A7E8C") if not p.get("v2") else C("#B0705A"), K.sstep(0.025, 0.0, top) * 0.5)
+    if p.get("knot"):
+        tw = np.sin(2 * PI * (U * 0.7 + V) / 0.07)
+        col = col * (0.82 + 0.2 * tw)[..., None]
+        hgt = hgt + 0.006 * tw
     if p.get("bib"):
         d = edist(U, V, isl, "lrb")
         col = np.where(((d > 0.025) & (d < 0.042))[..., None], C(RUST) * (0.85 + 0.2 * n[..., None]), col)
@@ -1795,8 +1861,10 @@ def st_scarf(U, V, isl):
         col = col * (0.9 + 0.1 * fold)[..., None]
     if p.get("tail"):
         vt = (V - g[2]) / max(1e-3, g[3] - g[2])
+        if p.get("wrap"):
+            vt = vt * 0.0 + 0.5  # the over-wrap: no end stripes, just the edges
         for v0 in (0.80, 0.86):
-            col = np.where((np.abs(vt - v0) < 0.012)[..., None], C(RUST) * (0.85 + 0.2 * n[..., None]), col)
+            col = np.where((np.abs(vt - v0) < 0.012)[..., None], C("#2A2A30") * (0.85 + 0.2 * n[..., None]), col)
         d = edist(U, V, isl, "lr")
         col = K.lerp(col, C("#767A88"), K.sstep(0.02, 0.0, d) * 0.6)
         ripple = np.sin(2 * PI * (V - g[2]) / 0.12)
@@ -1975,12 +2043,13 @@ def make(variant, templates, out, bake=True):
         if isl.shared and isl.rect:
             x0, y0, w, h = isl.rect
             ao[y0:y0 + h, x0:x0 + w] = 1.0
-    for nm in ("cloak_in", "scarf"):
+    for nm, keep in (("cloak_in", 0.5), ("scarf", 0.5), ("bando", 0.7 if VARIANTS[variant].get("v2") else 0.0)):
         isl = K.ISL.get(nm)
-        if isl is not None and isl.rect:
-            # the lining faces the body and the scarf's turns face the head: the bake turns them too dark
+        if isl is not None and isl.rect and keep:
+            # the lining faces the body and the scarf's turns face the head: the bake turns them too dark; v2: the
+            # bandolier under the knives too (it lost its tan under their shadow)
             x0, y0, w, h = isl.rect
-            ao[y0:y0 + h, x0:x0 + w] = 0.5 + 0.5 * ao[y0:y0 + h, x0:x0 + w]
+            ao[y0:y0 + h, x0:x0 + w] = keep + (1 - keep) * ao[y0:y0 + h, x0:x0 + w]
     a = np.clip(ao, 0, 1) ** 0.9
     dirt = np.ones((K.ATLAS, K.ATLAS, 3)) * np.array([0.22, 0.22, 0.26])
     col = col * (a[..., None] + (1 - a[..., None]) * dirt)

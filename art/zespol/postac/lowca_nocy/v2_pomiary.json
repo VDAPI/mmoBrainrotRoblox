@@ -1,0 +1,98 @@
+{
+ "rzecz": "postac.lowca_nocy",
+ "wersja": "v2",
+ "cialo": "cialo_b v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 240,
+   "Spodnie": 510,
+   "Kaftan": 1680,
+   "Kubrak": 1760,
+   "Buty": 1436,
+   "Pas": 2368,
+   "Karwasze": 720,
+   "Peleryna": 1300,
+   "Kusza": 592,
+   "Chusta": 1024
+  },
+  "razem": 11630,
+  "limit_razem": 11700,
+  "limit_warstwa": 4000,
+  "max_warstwa": 2368,
+  "chusta_akcesorium_glowy": 1024,
+  "limit_ozdoba_glowy": 1500
+ },
+ "warstwy_ubioru": [
+  "Kaftan (welna sliwkowa)",
+  "Kubrak (skora, paski)",
+  "Polplaszcz (welna granatowa, podszewka rdzawa)",
+  "Chusta (welna grafitowa, sztywne akcesorium glowy)"
+ ],
+ "materialy": [
+  "welna (kaftan sliwkowy, spodnie grafitowe, plaszcz granatowy, chusta grafitowa)",
+  "skora (kubrak, paski, pas, sakwy, buty, karwasze, pochwy)",
+  "len (mankiety)",
+  "metal: srebro (nity, zapinka, lancuszek, pierscienie) i stal (klamry, luk kuszy, ostrza)",
+  "drewno orzechowe (lozysko kuszy)",
+  "szklo (fiolki)"
+ ],
+ "akcesoria": [
+  "chusta na dolna polowe glowy (sztywne akcesorium glowy): kaptur-kolnierz, trojkat na piersi z fredzlem, wezel z tylu i dwa luzne konce z rdzawymi paskami",
+  "bandolier przez piers i plecy z 5 nozami do rzucania (pierscienie glowic ze srebra) i stalowa klamra",
+  "kusza na plecach (orzech z srebrna inkrustacja, stalowy luk, cieciwa, strzemie, zamek)",
+  "srebrna zapinka-polksiezyc na polplaszczu i lancuszek przez piers",
+  "pas z klamra i srebrnymi nitami",
+  "dwie sakwy ze srebrnymi guzami",
+  "trzy fiolki (morska, fioletowa, zielona) w skorzanym uchwycie",
+  "noz u pasa w pochwie",
+  "karwasze skorzane z trzema paskami i klamrami (x2)",
+  "wysokie buty z wywinieta cholewa i dwoma paskami (x2)",
+  "kubrak spiety trzema paskami z klamrami"
+ ],
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "metal": true,
+  "szorstkosc": true,
+  "wypelnienie_proc": 92.8
+ },
+ "przebicia": {
+  "metoda": "clip_check: (1) wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Kaftan, Kubrak, Buty) zakryte w spoczynku i odsloniete w pozie; (2) przeciecia trojkatow: Peleryna (czesc wiszaca, z<1.4), Kusza i Chusta z kazda warstwa i z cialem (Chusta takze z glowa) w spoczynku, chodzie i biegu",
+  "pozy": {
+   "walk": "lclib walk + Cape 18 st.",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape 45 st."
+  },
+  "razem": 0,
+  "lista": [],
+  "rest": 0,
+  "walk": 0,
+  "run": 0
+ },
+ "sylwetka_tyl": {
+  "glowa_z2.0-2.5": 1.343,
+  "barki_z1.35-1.60": 2.034,
+  "pas_z0.3-0.6": 2.451,
+  "dol_z-0.4-0.0": 2.023,
+  "konce_chusty_max_y_za_glowa": 0.801,
+  "konce_chusty_max_x": 1.239
+ },
+ "chusta_odstep_od_glowy_min": 0.0133,
+ "rabek": {
+  "najnizej_z": -0.389,
+  "najwyzej_z": 0.838
+ },
+ "kusza": {
+  "dlugosc": 1.501,
+  "rozpietosc_luku": 1.4,
+  "odstep_od_plecow": 0.1
+ },
+ "chusta": {
+  "gora_przod_z": 2.4,
+  "gora_tyl_z": 2.47,
+  "oczy_z": 2.6,
+  "konce": [
+   1.5,
+   1.12
+  ]
+ }
+}
