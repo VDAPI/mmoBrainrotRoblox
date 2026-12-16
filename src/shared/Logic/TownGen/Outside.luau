@@ -9,6 +9,7 @@ local Houses = require("./Houses")
 local KitSeat = require("../KitSeat")
 local Palette = require("./Palette")
 local Parts = require("./Parts")
+local PassTerrain = require("../PassTerrain")
 local Props = require("./Props")
 local Structures = require("./Structures")
 local TownGeom = require("../TownGeom")
@@ -396,6 +397,7 @@ local function forest(city: any, ground: Ground, out: { Build })
 		table.insert(clear, { f.x, f.z, 32 })
 	end
 	local river = city.terrain.river
+	local passes = PassTerrain.forMap("city")
 	local tiles: { [string]: any } = {}
 	local rng = Blueprint.new(8080).rng
 	local x = -half + spacing / 2
@@ -421,6 +423,9 @@ local function forest(city: any, ground: Ground, out: { Build })
 						break
 					end
 				end
+			end
+			if ok and #passes > 0 and PassTerrain.onCorridor(passes, px, pz, 8) then
+				ok = false -- open world S1: the floor and the walls of a walked pass (Logic/PassTerrain)
 			end
 			if ok then
 				-- R06: every channel of the river (the main course alone on the old plan)

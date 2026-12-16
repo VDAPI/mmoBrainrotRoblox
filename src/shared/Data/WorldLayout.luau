@@ -28,10 +28,11 @@ end
 
 -- Map offsets of the prototype (world studs; y stays 0). City (0, 0) size 1200 spans -600..600.
 --   meadows 2016: west edge at x 600 = the city's east edge, its west canyon (z 0) faces the east gate (467, 60);
---   duskwood 1952: x -1376..576, south edge at z -974, about 370 studs of gorge north of the city's edge (z -600).
+--   duskwood 1952: x -1376..576, south edge at z -976, about 370 studs of gorge north of the city's edge (z -600).
+--   Every offset lies on the 4-stud voxel grid (Terrain:WriteVoxels takes grid-aligned regions only; -1950 was not).
 WorldLayout.PROTO_OFFSETS = table.freeze({
 	meadows = table.freeze({ x = 1608, z = 0 }),
-	duskwood = table.freeze({ x = -400, z = -1950 }),
+	duskwood = table.freeze({ x = -400, z = -1952 }),
 })
 
 -- Maps of the one continuous world (walked between; location.map follows the position, server RegionWatcher).

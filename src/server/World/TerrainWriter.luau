@@ -21,6 +21,88 @@ export type Options = {
 	topOf: ((x0: number, z0: number, side: number) -> number)?,
 }
 
+-- Converts one block's material names to Enum values (cell [i][j][k]: x, y, z) for WriteVoxels.
+local function enumBlock(
+	block: any,
+	enums: { [string]: Enum.Material },
+	nx: number,
+	ny: number,
+	nz: number
+): { { { Enum.Material } } }
+	local mats: { { { Enum.Material } } } = table.create(nx)
+	for i = 1, nx do
+		local plane = table.create(ny)
+		for j = 1, ny do
+			local row = table.create(nz)
+			local names = block.materials[i][j]
+			for k = 1, nz do
+				row[k] = enums[names[k]] or Enum.Material.Air
+			end
+			plane[j] = row
+		end
+		mats[i] = plane
+	end
+	return mats
+end
+
+export type RectOptions = {
+	bottom: number, -- y (relative to the origin) of the lowest voxel layer
+	top: number, -- y of the top of the highest layer, at least
+	pace: (() -> ())?, -- called after every block
+	-- y of the top of the block at (x0, z0) of `w` x `d` studs, at least `top`
+	topOf: ((x0: number, z0: number, w: number, d: number) -> number)?,
+}
+
+-- Open world S1 (World/PassWriter): writes the rectangle [x0, x1] x [z0, z1] (relative to `origin`, all on the
+-- 4-stud grid) in blocks of up to BLOCK studs; the last block of a row or column is cut to the rectangle, so nothing
+-- past it is written (a neighbour map's terrain lies there). Returns the number of blocks and the WriteVoxels time.
+function TerrainWriter.writeRect(
+	origin: Vector3,
+	x0: number,
+	z0: number,
+	x1: number,
+	z1: number,
+	voxels: VoxelsFn,
+	materials: { string },
+	options: RectOptions
+): (number, number)
+	assert(x0 % VOXEL == 0 and z0 % VOXEL == 0 and x1 % VOXEL == 0 and z1 % VOXEL == 0, "writeRect: off the grid")
+	assert(options.bottom % VOXEL == 0, "writeRect: bottom off the grid")
+	local terrain = workspace.Terrain
+	local enums: { [string]: Enum.Material } = {}
+	for _, name in materials do
+		enums[name] = (Enum.Material :: any)[name]
+	end
+	local B = TerrainWriter.BLOCK
+	local bottom = options.bottom
+	local count = 0
+	local writing = 0
+	for bx = x0, x1 - 1, B do
+		local w = math.min(B, x1 - bx)
+		for bz = z0, z1 - 1, B do
+			local d = math.min(B, z1 - bz)
+			local top = options.top
+			if options.topOf then
+				top = math.max(top, options.topOf(bx, bz, w, d))
+			end
+			local nx, nz = w // VOXEL, d // VOXEL
+			local ny = (top - bottom) // VOXEL
+			local block = voxels(bx, bz, nx, nz, bottom, ny)
+			local mats = enumBlock(block, enums, nx, ny, nz)
+			local min = origin + Vector3.new(bx, bottom, bz)
+			local region = Region3.new(min, min + Vector3.new(w, ny * VOXEL, d))
+			local started = os.clock()
+			terrain:WriteVoxels(region, VOXEL, mats, block.occupancy)
+			writing += os.clock() - started
+			count += 1
+			if options.pace then
+				options.pace()
+			end
+		end
+	end
+	return count, writing
+end
+
 -- Writes the square [-half - margin, half + margin] of a map. `origin` is the map offset (on the 4-stud grid).
 function TerrainWriter.write(
 	origin: Vector3,
@@ -49,19 +131,7 @@ function TerrainWriter.write(
 			end
 			local ny = (top - bottom) // VOXEL
 			local block = voxels(bx, bz, n, n, bottom, ny)
-			local mats: { { { Enum.Material } } } = table.create(n)
-			for i = 1, n do
-				local plane = table.create(ny)
-				for j = 1, ny do
-					local row = table.create(n)
-					local names = block.materials[i][j]
-					for k = 1, n do
-						row[k] = enums[names[k]] or Enum.Material.Air
-					end
-					plane[j] = row
-				end
-				mats[i] = plane
-			end
+			local mats = enumBlock(block, enums, n, ny, n)
 			local min = origin + Vector3.new(bx, bottom, bz)
 			local region = Region3.new(min, min + Vector3.new(B, ny * VOXEL, B))
 			local started = os.clock()

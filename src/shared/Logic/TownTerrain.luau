@@ -8,9 +8,12 @@
 -- (outside only), ramps (override: the road height at the nearest point of the ramp polyline), the ground of the
 -- whole Blender buildings (2026-12-16, Logic/TownModels) and the river
 -- (together `planHeight`), then the level pads of the ordinary houses (2026-10-31, Logic/LotPads).
+-- Open world S1 prototype (Data/WorldLayout): outside the walls the walked passes from the city's gates (Logic/PassTerrain,
+-- Wolf Gorge from the north-west gate) take over the ground near their corridors, after the moat and before the ramps.
 
 local KitSeat = require("./KitSeat")
 local LotPads = require("./LotPads")
+local PassTerrain = require("./PassTerrain")
 local TerrainLayers = require("./TerrainLayers")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
@@ -22,6 +25,16 @@ local city = Town.city
 local T = city.terrain
 
 local smoothstep = TerrainLayers.smoothstep
+
+-- Open world S1: the passes over the city's outside ground (empty when the prototype is off: nothing changes).
+local PASSES: { PassTerrain.Pass } = PassTerrain.forMap("city")
+local NO_PASSES: { PassTerrain.Pass } = {}
+TownTerrain.PASS_WALL_CLEAR = 20 -- the passes keep off the walls' foot (studs), then fade in over another 40
+
+-- Weight of the city's own ground against a pass at a point outside the walls `dWall` studs from them (0 at the wall).
+local function passMask(dWall: number): number
+	return smoothstep((dWall - TownTerrain.PASS_WALL_CLEAR) / 40)
+end
 
 -- Smooth deterministic noise from sines, about 0..1 (S26: shared with the Meadows in Logic/TerrainLayers).
 TownTerrain.noise = TerrainLayers.sineNoise
@@ -82,7 +95,7 @@ end
 -- The plan's ground height (map-relative y) at x/z, without the house pads, whether the pads may raise it (not a
 -- ramp's road, not the river and its banks) and whether a prop's spot must keep it (a ramp's road, the moat:
 -- Logic/LotPads).
-local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, boolean)
+local function plan(x: number, z: number, noRamps: boolean?, passes: { PassTerrain.Pass }?): (number, boolean, boolean)
 	local h = 0
 	local free = true
 	local wet = false
@@ -109,6 +122,10 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 	if not inside then
 		local m = 1 - smoothstep(math.abs(dWall - T.moat.center) / T.moat.half)
 		h += (T.moat.bed - h) * m
+		local over = passes or PASSES
+		if #over > 0 then
+			h = (PassTerrain.overlay(over, x, z, h, passMask(dWall)))
+		end
 	end
 	if not noRamps then
 		local rampY = TownTerrain.rampAt(x, z)
@@ -145,6 +162,11 @@ end
 -- The plan's ground (the Python reference, docs/miasto/tools/plan.py): no house pads. `noRamps` skips the ramp layer.
 function TownTerrain.planHeight(x: number, z: number, noRamps: boolean?): number
 	return (plan(x, z, noRamps))
+end
+
+-- Open world S1: the plan's ground with the open world's passes over it, whatever the place's switch (tests).
+function TownTerrain.openHeight(x: number, z: number): number
+	return (plan(x, z, nil, PassTerrain.forMap("city", true)))
 end
 
 -- The bases of the city's small props that stand on the ground (each { x, z, radius }): the street lamps' posts, the
@@ -191,6 +213,26 @@ function TownTerrain.heightAt(x: number, z: number, noRamps: boolean?): number
 	local h, free, wet = plan(x, z, noRamps)
 	return LotPads.at(TownTerrain.pads(), x, z, h, free, wet)
 end
+
+-- Open world S1: `heightAt` without the passes (Logic/PassGap blends the strip past the city's square from it).
+function TownTerrain.baseHeight(x: number, z: number): number
+	local h, free, wet = plan(x, z, nil, NO_PASSES)
+	return LotPads.at(TownTerrain.pads(), x, z, h, free, wet)
+end
+
+-- Open world S1: the map-relative top of a terrain block (World/TerrainWriter `topOf`) where a pass's walls and
+-- mountains stand over the writer's fixed top; nil when no pass touches the city (the writer keeps its top).
+TownTerrain.blockTop = if #PASSES > 0
+	then function(x0: number, z0: number, side: number): number
+		local top = -math.huge
+		for i = 0, side, 16 do
+			for k = 0, side, 16 do
+				top = math.max(top, TownTerrain.heightAt(x0 + i, z0 + k))
+			end
+		end
+		return math.ceil((top + 12) / 4) * 4
+	end
+	else nil
 
 -- Open walkable ground for placing a character (S21): inside the walls, not in the river, not inside a house,
 -- special building or stall footprint (with `margin` studs around it). Used to validate a saved logout position
@@ -358,10 +400,17 @@ end
 -- Surface material at (x, z) for ground height `h` and slope `slope` (rise per stud; 0 when unknown).
 -- First match wins: river bed, arena sand (W28: its forecourt paved), squares, ramps, streets, river banks, steep ground (rock), gardens,
 -- cemetery, then the base: lawn inside the walls; moat, roads, fields and forest outside (no Grass anywhere: LAWN).
-function TownTerrain.materialAt(x: number, z: number, h: number, slope: number): string
+function TownTerrain.materialAt(x: number, z: number, h: number, slope: number, passes: { PassTerrain.Pass }?): string
 	local river = T.river
 	if h < river.water then
 		return "Mud"
+	end
+	local over = passes or PASSES
+	if #over > 0 and PassTerrain.touches(over, x, z) and not TownGeom.inPoly(city.wall, x, z) then
+		local mat = PassTerrain.materialOver(over, x, z, h, slope, passMask(TownGeom.edgeDist(city.wall, x, z)))
+		if mat then
+			return mat
+		end
 	end
 	local arena = city.arena
 	if math.abs(x - arena.x) <= arena.half and math.abs(z - arena.z) <= arena.half then

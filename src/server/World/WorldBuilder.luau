@@ -20,11 +20,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Build = require(script.Parent.Build)
+local PassWriter = require(script.Parent.PassWriter)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 
 local log = Log.new("WorldBuilder")
 
@@ -307,6 +309,18 @@ function WorldBuilder.buildLate()
 	if not root then
 		return
 	end
+	-- open world S1 prototype: the walked passes' strips between the maps, their walls, the city edge's gaps
+	-- (World/PassWriter; the strips need no map but the city's folder for the edge)
+	if WorldLayout.proto and WorldBuilder.built.city then
+		local started = os.clock()
+		building = "passes"
+		local ok, err = pcall(PassWriter.writeAll, root, pacer())
+		if ok then
+			WorldBuilder.lateSeconds.passes = os.clock() - started
+		else
+			log:error("open world passes failed: %s", tostring(err))
+		end
+	end
 	for _, id in table.clone(WorldBuilder.late) do
 		local map = Maps.get(id)
 		if map and not WorldBuilder.built[id] then
@@ -379,6 +393,13 @@ function WorldBuilder.rebuild(mapId: string): boolean
 	WorldBuilder.portals = portals
 	-- Gathering node models are owned by GatherService and stay in place.
 	local ok = buildMap(map, root, false)
+	if ok and WorldLayout.proto and PassWriter.touches(mapId) then
+		-- open world S1: the cleared square reached into a pass's strip; the city's edge wall stands uncut again
+		local done, err = pcall(PassWriter.writeAll, root, pacer())
+		if not done then
+			log:error("open world passes failed after rebuilding %s: %s", mapId, tostring(err))
+		end
+	end
 	if ok then
 		WorldBuilder.MapBuilt:Fire(mapId)
 	end

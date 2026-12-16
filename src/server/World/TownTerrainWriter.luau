@@ -25,6 +25,8 @@ function TownTerrainWriter.write(origin: Vector3, half: number, yields: boolean?
 		margin = TownTerrainWriter.MARGIN,
 		yields = yields,
 		pace = pace,
+		-- open world S1: a pass's walls and mountains stand over TOP (nil when the prototype is off)
+		topOf = TownTerrain.blockTop,
 	})
 	return count
 end

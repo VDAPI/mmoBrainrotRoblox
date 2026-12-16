@@ -14,10 +14,12 @@
 local AreaTypes = require("../Data/Areas/Types")
 local Areas = require("../Data/Areas")
 local MapRim = require("./MapRim")
+local PassTerrain = require("./PassTerrain")
 local Shapes = require("../Data/Terrain")
 local TerrainLayers = require("./TerrainLayers")
 local TunnelCover = require("./TunnelCover")
 local ShapeTypes = require("../Data/Terrain/Types")
+local WorldLayout = require("../Data/WorldLayout")
 
 local RegionTerrain = {}
 
@@ -120,6 +122,7 @@ export type Info = {
 	iceBed: number?, -- bed under the water under that ice (frozen lakes; the voxels put water between)
 	bedMat: string?,
 	hole: number?, -- water level of an ice hole here
+	pass: number?, -- open world S1: weight of a walked pass over the ground here (Logic/PassTerrain; nil: none)
 }
 
 export type Crossing = {
@@ -189,7 +192,16 @@ export type Terrain = {
 	glacierAt: (x: number, z: number) -> boolean,
 	mountainAt: (x: number, z: number) -> boolean,
 	moraineAt: (x: number, z: number) -> boolean,
+	-- open world S1 prototype (Logic/PassTerrain; only on a map of the open world, else nil): the ground before the
+	-- walked passes go over it (Logic/PassGap blends the strip between the maps from it) and the rim's wall
+	-- segments without the ones the passes' own walls replace (World/RegionLayout)
+	baseHeight: ((x: number, z: number) -> number)?,
+	passCut: ((segments: { { number } }) -> { { number } })?,
 }
+
+-- Options of `new`: `open` = build the map as a part of the open world (default: off; `get` passes the place's
+-- switch, Data/WorldLayout).
+export type Options = { open: boolean? }
 
 -- Spatial index of polyline segments ---------------------------------------------------------------------------
 
@@ -303,8 +315,15 @@ RegionTerrain.cellSeam = cellSeam
 
 -- Builds the height function of one map --------------------------------------------------------------------------
 
-function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): Terrain
+function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, options: Options?): Terrain
 	local SEED = shape.seed
+	-- open world S1 prototype: the walked passes into this map (Logic/PassTerrain) and the map's world offset
+	local OPEN = options ~= nil and options.open == true
+	local PASSES = if OPEN then PassTerrain.forMap(shape.map, true) else {}
+	local OFFSET = WorldLayout.offset(shape.map, true) or { x = 0, z = 0 }
+	if #PASSES == 0 then
+		OPEN = false
+	end
 	local LAKE = shape.lakeLevel
 	local VALLEY = if shape.valley then shape.valley.slope else 0.17
 	local VALLEY_REACH = if shape.valley then shape.valley.reach else 50
@@ -1100,7 +1119,26 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 
 	-- 2026-12-08: the foothills, cliffs and mountains of the free edge (Logic/MapRim) are part of the raw ground (the
 	-- flats of the portals in its canyons and of the cave mouths at its foot level them like any other ground)
-	local RIM: MapRim.Rim? = if shape.rim then MapRim.new(shape.rim) else nil
+	local rimConfig: MapRim.Config? = shape.rim
+	if OPEN and rimConfig then
+		-- the passes' canyons through the free edge, calm (no edge noise) along them
+		local cfg = table.clone(rimConfig)
+		local canyons = table.clone(cfg.canyons or {})
+		local calm = table.clone(cfg.calm or {})
+		for _, pass in PASSES do
+			local c = pass.canyon(shape.map, OFFSET)
+			if c then
+				table.insert(canyons, c)
+				for _, spot in pass.calm(shape.map, OFFSET) do
+					table.insert(calm, spot)
+				end
+			end
+		end
+		cfg.canyons = canyons
+		cfg.calm = calm
+		rimConfig = cfg
+	end
+	local RIM: MapRim.Rim? = if rimConfig then MapRim.new(rimConfig) else nil
 	local lastRim, lastRimX, lastRimZ = -math.huge, math.huge, math.huge
 	local function rimAt(x: number, z: number): number
 		if RIM == nil then
@@ -2366,6 +2404,56 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 		return lastDry
 	end
 
+	if OPEN then
+		-- open world S1 prototype: the walked passes take over the ground near their corridors (world studs), with
+		-- their own surface where they weigh more than half
+		local OX, OZ = OFFSET.x, OFFSET.z
+		local baseSample = T.sample
+		local baseMaterial = T.materialAt
+		function T.baseHeight(x: number, z: number): number
+			return (baseSample(x, z))
+		end
+		function T.sample(x: number, z: number): (number, Info)
+			local h, info = baseSample(x, z)
+			local over, w = PassTerrain.overlay(PASSES, x + OX, z + OZ, h)
+			if w > 0 then
+				info.pass = w
+				h = over
+			end
+			return h, info
+		end
+		function T.materialAt(x: number, z: number, h: number, slope: number, info: Info): string
+			if info.pass and info.pass > 0.5 then
+				local mat = PassTerrain.materialOver(PASSES, x + OX, z + OZ, h, slope)
+				if mat then
+					return mat
+				end
+			end
+			return baseMaterial(x, z, h, slope, info)
+		end
+		-- the rim's walls in a pass's corridor, where the pass stands its own walls, go
+		function T.passCut(segments: { { number } }): { { number } }
+			local out: { { number } } = {}
+			for _, seg in segments do
+				local mx, mz = (seg[1] + seg[3]) / 2 + OX, (seg[2] + seg[4]) / 2 + OZ
+				local keep = true
+				for _, pass in PASSES do
+					local walls = pass.shape.walls
+					local s0, s1 = pass.at(walls.from), pass.at(walls.to)
+					local d, s = pass.near(mx, mz)
+					if d < pass.halfAt(s) + walls.gap + 30 and s > s0 and s < s1 - 10 then
+						keep = false
+						break
+					end
+				end
+				if keep then
+					table.insert(out, seg)
+				end
+			end
+			return out
+		end
+	end
+
 	return T
 end
 
@@ -2382,7 +2470,7 @@ function RegionTerrain.get(mapId: string): Terrain?
 	if not shape or not areas then
 		return nil
 	end
-	local terrain = RegionTerrain.new(shape, areas)
+	local terrain = RegionTerrain.new(shape, areas, { open = WorldLayout.isOpen(mapId) })
 	cache[mapId] = terrain
 	return terrain
 end
