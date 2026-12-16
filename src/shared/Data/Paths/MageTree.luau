@@ -195,7 +195,7 @@ local destroyer = {
 				passive = { hooks = { vortexGuard = "mantle" } },
 			}),
 			node(D, "cascade", "passive", "≈", 3, {
-				values = { cascade = 3 },
+				values = { cascade = 0.1 },
 				passive = { hooks = { areaKillMana = "cascade" } },
 			}),
 		}),
@@ -403,7 +403,7 @@ local arcanist = {
 		row(13, 2, "normal", {
 			node(A, "recoup", "passive", "⇄", 2, {
 				-- a Discharge of recoupCharges+ charges gives back recoup % of the mana of the spells since the last one
-				values = { recoup = 15, recoupCharges = 4 },
+				values = { recoup = 5, recoupCharges = 4 },
 				passive = { hooks = { recoup = "recoup", recoupCharges = "recoupCharges" } },
 			}),
 		}),
@@ -863,9 +863,10 @@ local runist = {
 -- Reference builds (balance model only, never the game or the wiki; tests/Balance, tests/SkillModel) ------------------
 -- drzewka 2.0 (2026-12-15): the ten builds of the old Data/Paths/Mage keep their ids, weapons, breakpoints, rotations,
 -- rank orders and bars; their nodes are the new tree's in row order: the Destroyer's main branch Doom (it has
--- Cataclysm) with the first three rows of Storm, the Arcanist's main branch Executor (Arcane Torrent) with the first
--- three rows of Duelist (44 + 6 = 50 points). The model does not price most new hooks yet (WDROZENIE); the balance
--- sessions tune the builds, and the Runist gets its own when its numbers are modelled.
+-- Cataclysm) with the first three rows of Storm, the Arcanist's main branch Duelist (Counterspell) with the first three
+-- rows of Executor (44 + 6 = 50 points; 2026-12-16: Last Drop blocks regeneration, so an Executor build has no finite
+-- T-SK4). The model prices the hooks (tests/SkillModel Hunt.tree*); the Runist gets its own builds when its numbers
+-- are modelled.
 
 local function build(
 	id: string,
@@ -1066,12 +1067,12 @@ local FIRE_SINGLE_RANKS = {
 	"flameWave",
 	"kindling",
 	"meteor",
-	"arcaneDischarge",
 	"immolate",
+	"arcaneDischarge",
 	"combustion",
 	"focus",
 	"phoenixHeart",
-	"arcaneTorrent",
+	"counterspell",
 	"meteorStorm",
 	"evocation",
 	"blink",
@@ -1111,7 +1112,7 @@ local ICE_SINGLE_RANKS = {
 	"focus",
 	"frozenOrb",
 	"iceBlood",
-	"arcaneTorrent",
+	"counterspell",
 	"blizzard",
 	"evocation",
 	"blink",
@@ -1151,7 +1152,7 @@ local LIGHTNING_SINGLE_RANKS = {
 	"focus",
 	"conductor",
 	"ballLightning",
-	"arcaneTorrent",
+	"counterspell",
 	"tempest",
 	"evocation",
 	"blink",
@@ -1174,7 +1175,7 @@ local FIRE_AREA_BAR = {
 	"firebolt",
 }
 local FIRE_SINGLE_BAR = {
-	"arcaneTorrent",
+	"counterspell",
 	"arcaneDischarge",
 	"pyroblast",
 	"immolate",
@@ -1197,7 +1198,7 @@ local ICE_AREA_BAR = {
 	"iceShard",
 }
 local ICE_SINGLE_BAR = {
-	"arcaneTorrent",
+	"counterspell",
 	"arcaneDischarge",
 	"deepFreeze",
 	"glacialSpike",
@@ -1221,7 +1222,7 @@ local LIGHTNING_AREA_BAR = {
 	"lightningBolt",
 }
 local LIGHTNING_SINGLE_BAR = {
-	"arcaneTorrent",
+	"counterspell",
 	"arcaneDischarge",
 	"thunderStrike",
 	"lightningLance",
@@ -1248,6 +1249,10 @@ destroyer.reference = {
 			{ skill = "firewall" },
 			{ skill = "fireball" },
 			{ skill = "chainLightning" },
+			-- drzewka 2.0: the second spells of the fire, ice and lightning pools (the tree has no area-cost passive on one dummy)
+			{ skill = "flameWave" },
+			{ skill = "hailstorm" },
+			{ skill = "thunderStrike" },
 			{ skill = "iceShard" },
 			{ skill = "lightningBolt" }, -- S142: the lightning pool's S1 (Fire Bolt is fire only)
 			{ skill = "firebolt" },
@@ -1293,7 +1298,7 @@ destroyer.reference = {
 		"destroyerFire",
 		"staff",
 		destroyer.statPlan :: any,
-		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		destroyerNodes("destroyer_hordes", "destroyer_mantle"),
 		FIRE_AREA_BP,
 		{
 			{ skill = "elementalVortex", minEnemies = 2 },
@@ -1317,7 +1322,7 @@ destroyer.reference = {
 		"destroyerIce",
 		"staff",
 		destroyer.statPlan :: any,
-		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		destroyerNodes("destroyer_hordes", "destroyer_mantle"),
 		merged(withBase({}), ICE_AREA_BP),
 		{
 			{ skill = "elementalVortex", minEnemies = 2 },
@@ -1341,7 +1346,7 @@ destroyer.reference = {
 		"destroyerLightning",
 		"staff",
 		destroyer.statPlan :: any,
-		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		destroyerNodes("destroyer_hordes", "destroyer_mantle"),
 		merged(withBase({}), LIGHTNING_AREA_BP),
 		{
 			{ skill = "elementalVortex", minEnemies = 2 },
@@ -1364,6 +1369,10 @@ destroyer.reference = {
 
 -- Arcanist ------------------------------------------------------------------------------------------------------
 -- S140: Arcane Ward and Quick Discharge for the moved skill nodes, Arcane Mind's two more ranks (will 3 -> 1).
+-- 2026-12-15 (balance, drzewka 2.0): the Arcanist's builds play the Duelist as their main branch (Duel Oath: the boss
+-- is the challenged target) with the first three rows of the Executor (Mana Well, Execution, Pierce). The Executor's
+-- keystone Last Drop stops the mana regeneration in combat, so a build that takes it has no T-SK4 (demand / regeneration;
+-- a question for the owner, docs/DECYZJE.md); the main branch is chosen by the first branch point (`firstPoint`).
 local function arcanistNodes(row16: string): { { any } }
 	return {
 		{ "arcanist_arcaneDischarge", 1 },
@@ -1371,26 +1380,25 @@ local function arcanistNodes(row16: string): { { any } }
 		{ row16, 1 },
 		{ "arcanist_brand", 1 },
 		{ "arcanist_invocation", 1 },
-		{ "arcanist_manaWell", 1 },
-		{ "arcanist_execution", 1 },
-		{ "arcanist_pierce", 1 },
-		{ "arcanist_arcaneTorrent", 1 },
-		{ "arcanist_unbroken", 1 },
-		{ "arcanist_fuel", 1 },
-		{ "arcanist_lastDrop", 1 },
-		{ "arcanist_torrentEcho", 1 },
-		{ "arcanist_decay", 1 },
-		-- the side branch (Duelist) last: its points never decide the main branch
 		{ "arcanist_mirror", 1 },
 		{ "arcanist_shadowStep", 1 },
 		{ "arcanist_powerWindow", 1 },
+		{ "arcanist_counterspell", 1 },
+		{ "arcanist_mageHunter", 1 },
+		{ "arcanist_counterMaster", 1 },
+		{ "arcanist_duelOath", 1 },
+		{ "arcanist_duelEnd", 1 },
+		{ "arcanist_noEscape", 1 },
+		-- the side branch (Executor) last: its points never decide the main branch
+		{ "arcanist_manaWell", 1 },
+		{ "arcanist_execution", 1 },
+		{ "arcanist_pierce", 1 },
 	}
 end
 
 local ARCANIST_ROTATION: { { [string]: any } } = {
 	{ skill = "evocation", maxManaPct = 35 },
 	{ skill = "arcaneDischarge", minCharges = 4 },
-	{ skill = "arcaneTorrent", minManaPct = 90 }, -- "at full mana", with room for regeneration
 	{ skill = "meteor" },
 	{ skill = "fireball" },
 	{ skill = "firewall" },
@@ -1398,6 +1406,7 @@ local ARCANIST_ROTATION: { { [string]: any } } = {
 	{ skill = "chainLightning" },
 	{ skill = "iceShard" },
 	{ skill = "lightningBolt" }, -- S142
+	{ skill = "counterspell" }, -- 2026-12-15: the Duelist's skill (40), a damaging spell on cooldown
 	{ skill = "firebolt" },
 }
 
@@ -1428,12 +1437,12 @@ arcanist.reference = {
 		{
 			{ skill = "evocation", maxManaPct = 35 },
 			{ skill = "arcaneDischarge", minCharges = 4 },
-			{ skill = "arcaneTorrent", minManaPct = 90 },
 			{ skill = "pyroblast" },
 			{ skill = "immolate" },
 			{ skill = "combustion" },
 			{ skill = "meteor" },
 			{ skill = "fireball" },
+			{ skill = "counterspell" },
 			{ skill = "firebolt" },
 		},
 		nil,
@@ -1451,13 +1460,13 @@ arcanist.reference = {
 		{
 			{ skill = "evocation", maxManaPct = 35 },
 			{ skill = "arcaneDischarge", minCharges = 4 },
-			{ skill = "arcaneTorrent", minManaPct = 90 },
 			{ skill = "deepFreeze" },
 			{ skill = "glacialSpike" },
 			{ skill = "shatter" },
 			{ skill = "frostNova" },
 			{ skill = "frozenOrb" },
 			{ skill = "hailstorm" },
+			{ skill = "counterspell" },
 			{ skill = "iceShard" },
 		},
 		nil,
@@ -1475,12 +1484,12 @@ arcanist.reference = {
 		{
 			{ skill = "evocation", maxManaPct = 35 },
 			{ skill = "arcaneDischarge", minCharges = 4 },
-			{ skill = "arcaneTorrent", minManaPct = 90 },
 			{ skill = "thunderStrike" },
 			{ skill = "lightningLance" },
 			{ skill = "staticShock" },
 			{ skill = "firewall" },
 			{ skill = "chainLightning" },
+			{ skill = "counterspell" },
 			{ skill = "lightningBolt" },
 		},
 		nil,

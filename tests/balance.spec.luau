@@ -1875,21 +1875,37 @@ T.describe("Skill model (S85)", function()
 			for _, classId in B.CLASSES do
 				for _, build in SkillModel.builds(classId) do
 					local at100 = SkillModel.character(build, 100)
-					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= at100.spent then
+					-- drzewka 2.0: a tree node costs `cost` points per rank, so canBuy counts ranks, not points
+					local ranks = 0
+					for _, rank in at100.character.path.nodes do
+						ranks += rank
+					end
+					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= ranks then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
-					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19)
-					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
+					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0: a tree
+					-- class picks its direction with the first trunk point (layout.chooseLevel, 10)
+					local dir19 = if Paths.treeOf(classId) then build.pathId or Paths.pathsOf(classId)[1].id else nil
+					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(dir19)
 					local at20 = SkillModel.character(build, 20)
 					if at20.spent ~= Paths.pointsAt(20) and #at20.unbought == 0 then
 						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
 					end
 					if build.base then
-						T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						-- drzewka 2.0: a tree class's base plays its first direction (no direction for an old class)
+						local own = if Paths.treeOf(classId) then Paths.pathsOf(classId)[1].id else nil
+						T.expect(Paths.mainOf(at20.character)).toBe(own)
 						local rows = SkillModel.BASE[classId].rows
+						local tree = Paths.treeOf(classId) ~= nil
 						for nodeId in at100.character.path.nodes do
-							local _, _, row = Paths.findNode(nodeId)
-							if (row or 99) > rows then
+							local _, path, row = Paths.findNode(nodeId)
+							-- drzewka 2.0: a tree class's base is its first direction's trunk (SkillModel.TREE_BASE_LEVEL)
+							local over = if tree
+									and path
+									and row
+								then (path :: any).rows[row].level > SkillModel.TREE_BASE_LEVEL
+								else (row or 99) > rows
+							if over then
 								error(`{classId} base buys {nodeId} in row {row}`, 0)
 							end
 						end
@@ -2536,7 +2552,21 @@ T.describe("SkillModel: class mechanics (S86)", function()
 		function()
 			local arc = SkillModel.byKey("arcanist.arcanistBoss")
 			local L = 100
-			local b = only(arc, "arcaneTorrent")
+			-- drzewka 2.0: Arcane Torrent is the Executor's skill (row 40); the reference builds take the Duelist, so the
+			-- test build buys the trunk and the Executor up to it
+			local b = only(arc, "arcaneTorrent", {
+				nodes = {
+					{ "arcanist_arcaneDischarge", 1 },
+					{ "arcanist_recoup", 1 },
+					{ "arcanist_resonance", 1 },
+					{ "arcanist_brand", 1 },
+					{ "arcanist_invocation", 1 },
+					{ "arcanist_manaWell", 1 },
+					{ "arcanist_execution", 1 },
+					{ "arcanist_pierce", 1 },
+					{ "arcanist_arcaneTorrent", 1 },
+				},
+			})
 			-- lightning: on one target the weapon element adds nothing to the ticks (fire would burn, ice chill); the
 			-- runestaff's Runic Seal off (it lights after 1.5 s of standing and would raise the later ticks)
 			local sp =

@@ -165,7 +165,7 @@ return Build.class("Mage", "mana", "magic", {
 				selfEffect = { kind = "damageReduction", duration = 4, value = 20, target = "self", category = "own" },
 			},
 		}, {
-			a = { lingering = { pct = 5, duration = 4, kind = "frost", slow = 40 } },
+			a = { lingering = { pct = 6, duration = 4, kind = "frost", slow = 40 } },
 			b = { echo = { delay = 1.5, pct = 19 } },
 		}),
 		glyph = "✳",
@@ -280,7 +280,7 @@ return Build.class("Mage", "mana", "magic", {
 		burnStacks = 2,
 		values = { dmg = { 90, 380 } },
 		breakpoints = Build.bp2(
-			{ a = { splash = { radius = 5, pct = 12 } }, b = { values = { dmg = 45 } } },
+			{ a = { splash = { radius = 5, pct = 11.5 } }, b = { values = { dmg = 45 } } },
 			{ a = { add = { burnStacks = 1 } }, b = { values = { dmg = 80 } } }
 		),
 		glyph = "✽",
@@ -316,7 +316,7 @@ return Build.class("Mage", "mana", "magic", {
 		values = { dmg = { 80, 140 }, detonate = { 60, 105 }, stun = 1 },
 		breakpoints = Build.bp2(
 			{ a = { add = { radius = 2 } }, b = { values = { detonate = 14 } } },
-			{ a = { values = { stun = 0.5 } }, b = { mul = { cooldown = 0.8 } } }
+			{ a = { values = { stun = 0.5 } }, b = { mul = { cooldown = 0.785 } } }
 		),
 		glyph = "✽",
 	},
@@ -336,7 +336,7 @@ return Build.class("Mage", "mana", "magic", {
 		finisher = { hp = 30, mul = 1.5 },
 		values = { dmg = { 180, 283.3 }, vsBurning = { 10, 16 } }, -- S147: rank 10 300 -> 283.3 (rank 8 pinned, Data/SkillCurves)
 		breakpoints = Build.bp2(
-			{ a = { splash = { radius = 5, pct = 8 } }, b = { values = { vsBurning = 5 } } },
+			{ a = { splash = { radius = 5, pct = 11 } }, b = { values = { vsBurning = 5 } } },
 			{ a = { execute = 50 }, b = { values = { dmg = 60 } } }
 		),
 		glyph = "🔥",
@@ -364,7 +364,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 460, -- S147: 174 -> 460 (T-SK4 of the Destroyer at 100)
+		cost = 230, -- S147: 174 -> 460 (T-SK4 of the Destroyer at 100); drzewka 2.0: 460 -> 230
 		cooldown = 50,
 		range = 38,
 		radius = 16,
@@ -398,7 +398,7 @@ return Build.class("Mage", "mana", "magic", {
 		adaptive = true,
 		values = { dmg = { 6.2, 8.3 } },
 		breakpoints = Build.bp2({ a = { add = { radius = 2 } }, b = { values = { dmg = 1.2 } } }, {
-			a = { add = { hits = 3 } },
+			a = { add = { hits = 2 } },
 			b = {
 				selfEffect = { kind = "damageReduction", duration = 6, value = 20, target = "self", category = "own" },
 			},
@@ -413,7 +413,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 220, -- S147: 119 -> 220 (T-SK4 of the Destroyer at 100)
+		cost = 120, -- S147: 119 -> 220 (T-SK4 of the Destroyer at 100); drzewka 2.0: 220 -> 120
 		cooldown = 30,
 		range = 38,
 		radius = 12,
@@ -501,8 +501,8 @@ return Build.class("Mage", "mana", "magic", {
 		range = 38,
 		values = { dmg = { 57, 69 }, perCharge = 4.1 },
 		breakpoints = Build.bp2(
-			{ a = { values = { perCharge = 5 } }, b = { mul = { cooldown = 0.8 } } },
-			{ a = { execute = 40 }, b = { splash = { radius = 5, pct = 11 } } }
+			{ a = { values = { perCharge = 4.8 } }, b = { mul = { cooldown = 0.8 } } },
+			{ a = { execute = 40 }, b = { splash = { radius = 5, pct = 13 } } }
 		),
 		glyph = "✴",
 	},
@@ -645,7 +645,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "target",
 		delivery = "ranged",
-		cost = 45,
+		cost = 60, -- drzewka 2.0: 45 -> 60 (T-SK4 of the Arcanist with ice at 45)
 		cooldown = 20,
 		range = 38,
 		element = "ice",
@@ -703,7 +703,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 270, -- S147: 170 -> 270 (T-SK4 of the Destroyer at 100)
+		cost = 135, -- S147: 170 -> 270 (T-SK4 of the Destroyer at 100); drzewka 2.0: 270 -> 135
 		cooldown = 50,
 		range = 38,
 		radius = 12,
@@ -891,7 +891,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 360, -- S147: 170 -> 360 (T-SK4 of the Destroyer at 100)
+		cost = 180, -- S147: 170 -> 360 (T-SK4 of the Destroyer at 100); drzewka 2.0: 360 -> 180
 		cooldown = 50,
 		range = 38,
 		radius = 12,
@@ -964,13 +964,13 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "projectile",
 		delivery = "ranged",
-		cost = 25,
+		cost = 65, -- drzewka 2.0: 25 -> 65 (T-SK4 of the Arcanist from 90, where it takes a bar slot)
 		cooldown = 14,
 		range = 35,
 		values = { dmg = { 45, 70 }, counterLock = 3 },
 		breakpoints = Build.bp2(
-			{ a = { values = { counterLock = 1 } }, b = { mul = { cooldown = 0.8 } } },
-			{ a = { values = { dmg = 25 } }, b = { values = { counterRefund = 50 } } }
+			{ a = { values = { counterLock = 1 } }, b = { mul = { cooldown = 0.88 } } },
+			{ a = { values = { dmg = 15 } }, b = { values = { counterRefund = 50 } } }
 		),
 		glyph = "⊙",
 	},

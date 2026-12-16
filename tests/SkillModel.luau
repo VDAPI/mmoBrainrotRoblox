@@ -67,6 +67,9 @@ local Hunt: any = {
 	Snare = require("../src/shared/Logic/Snare"),
 	-- S145: the Cleric's schools (one table with the Hunter's rules: the file is at the limit of 200 locals)
 	Faith = require("../src/shared/Logic/Faith"),
+	-- drzewka 2.0 (the Mage tree, server/Skills/Tree/*): the pure rules of the Destroyer's and the Arcanist's nodes
+	TreeDestroyer = require("../src/shared/Logic/TreeDestroyer"),
+	TreeArcanist = require("../src/shared/Logic/TreeArcanist"),
 }
 local Burn = require("../src/shared/Logic/Burn")
 local Chill = require("../src/shared/Logic/Chill")
@@ -1226,6 +1229,9 @@ SkillModel.R4_UTILITY = {
 	["elementalVortex:5a"] = "geometria albo czas kontroli",
 	["elementalVortex:10b"] = "wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)",
 	["cataclysm:5a"] = "geometria albo czas kontroli",
+	-- drzewka 2.0: Counterspell's lock and refund need a casting enemy (a dummy never casts)
+	["counterspell:5a"] = "blokada przerwanego czaru (kontrola; manekin nie rzuca)",
+	["counterspell:10b"] = "zwrot many za przerwanie (manekin nie rzuca)",
 	["manaShield:5a"] = "wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)",
 	["manaShield:5b"] = "wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)",
 	["manaShield:10a"] = "wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)",
@@ -1663,6 +1669,9 @@ local function classRotation(classId: string, keep: (string) -> boolean): { { [s
 	return out
 end
 
+-- drzewka 2.0: the last trunk row level of a tree class's base (the trunk ends at 24, the branches start at 28)
+SkillModel.TREE_BASE_LEVEL = 24
+
 -- S85 (B1, B2): the class base first (BASE; base.loadout when Balance.LOADOUT differs), then every reference build of
 -- every path in Paths order. Builds and rotations are data only; nothing here sorts or filters a priority.
 function SkillModel.builds(classId: string): { Build }
@@ -1674,8 +1683,24 @@ function SkillModel.builds(classId: string): { Build }
 	local spec = SkillModel.BASE[classId]
 	local nodes: { { any } } = {}
 	local inBase: { [string]: boolean } = {}
-	for _, path in Paths.pathsOf(classId) do
-		for r = 1, spec.rows do
+	-- drzewka 2.0: a tree class plays one direction (KONTRAKT §3), so its base is the trunk of its first direction (rows
+	-- up to TREE_BASE_LEVEL; Mage: the Destroyer's Vortex, Spill, Hordes, Trace and Mantle, the first node of a choice
+	-- row bought); an old class takes the first rows of every path
+	local treeClass = Paths.treeOf(classId) ~= nil
+	for i, path in Paths.pathsOf(classId) do
+		if treeClass and i > 1 then
+			break
+		end
+		local last = spec.rows
+		if treeClass then
+			last = 0
+			for r, row in path.rows do
+				if row.level <= SkillModel.TREE_BASE_LEVEL then
+					last = r
+				end
+			end
+		end
+		for r = 1, last do
 			for _, node in path.rows[r].nodes do
 				table.insert(nodes, { node.id, node.maxRank })
 				inBase[node.id] = true
@@ -2036,7 +2061,12 @@ function SkillModel.player(build: Build, L: number, opts: PlayerOpts?): any
 	end
 	local ch = SkillModel.character(build, L, if build.classId == "Mage" then element else nil)
 	local character = ch.character
-	local weapons = { main = build.weapon.main, offhand = build.weapon.offhand }
+	-- drzewka 2.0: the Mage weapon's element picks the ELEMENT nodes' variants (Paths.variantOf, KONTRAKT 1.1)
+	local weapons = {
+		main = build.weapon.main,
+		offhand = build.weapon.offhand,
+		element = if build.classId == "Mage" then element else nil,
+	}
 	local gearOpts: any = if o.gear then table.clone(o.gear :: any) else {}
 	gearOpts.weapon = build.weapon.main
 	gearOpts.offhand = if build.weapon.offhand then build.weapon.offhand else false
@@ -2223,6 +2253,53 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 	chillFreeze = true,
 	deepChill = true,
 	iceBlood = true,
+	-- drzewka 2.0 Mage (Logic/TreeDestroyer, Logic/TreeArcanist; mirrors server/Skills/Tree/Destroyer and Arcanist):
+	-- Burden, Calm, Apocalypse (with its lockout and the projectiles' cut), Focus Ring, Horde Breaker, Doom Echo,
+	-- Storm's Wrath, Chain of Elements, Star Crater, Detonation, the Elemental Trail's ice and lightning; Recoup, Last
+	-- Drop, Fuel, Pierce, Stacking, Brand, Decay, Duel Oath
+	burden = true,
+	burdenCast = true,
+	calm = true,
+	calmWait = true,
+	apocalypse = true,
+	apocalypseCap = true,
+	apocalypseMissiles = true,
+	apocalypseLock = true,
+	focusRing = true,
+	hordes = true,
+	hordesMin = true,
+	doomEcho = true,
+	wrath = true,
+	chainCd = true,
+	chainJumps = true,
+	chainSlow = true,
+	starCrater = true,
+	detonateBlast = true,
+	detonateShatter = true,
+	detonateJumps = true,
+	traceFreeze = true,
+	traceBolt = true,
+	recoup = true,
+	recoupCharges = true,
+	lastDrop = true,
+	lastDropMax = true,
+	fuel = true,
+	fuelWindow = true,
+	pierce = true,
+	pierceTime = true,
+	stacking = true,
+	stackingMax = true,
+	brand = true,
+	brandBurn = true,
+	brandCastSlow = true,
+	brandJumps = true,
+	brandJumpPct = true,
+	decay = true,
+	decayShare = true,
+	oathTime = true,
+	oathDmg = true,
+	chargeMax = true,
+	split = true,
 }
 -- Hooks that change no metric (threat, movement, minimap, kills of a dying group's spread, radius of areas every dummy
 -- stands in, the mana shield's price): docs/SESJE.md S86 names the reason of each.
@@ -2235,6 +2312,44 @@ local HOOKS_NONE: { [string]: boolean } = {
 	vigilanceGuard = true,
 	vigilanceMove = true,
 	poisonSpread = true,
+	-- drzewka 2.0 Mage: movement and pulls (Gravity, Rift, Tailwind, Sky on Fire's second pull, Leap through no
+	-- Blink of a rotation), the radius every dummy stands in (Calm's), interrupts and stuns the dummies never feel
+	-- (Bedrock, Counterspell's lock, Escapist, Mirror Shield, the oath's flight and range, Break Rune), a dying group's
+	-- spread (Spill: a dummy never dies, the clear fight measures Cascade), the chain target choice among equal dummies
+	-- (Converge), PvP and allies (Torrent's Gift, Read Moves, No Escape, Duel's End), Torrent Echo (a Torrent the model
+	-- never stops early is recast after its 25 s cooldown, past the 4 s window)
+	gravity = true,
+	rift = true,
+	tailwind = true,
+	skyfire = true,
+	leap = true,
+	calmRadius = true,
+	bedrock = true,
+	spillJumps = true,
+	spillSlow = true,
+	converge = true,
+	torrentEcho = true,
+	torrentGift = true,
+	mirror = true,
+	escapistHp = true,
+	escapistCd = true,
+	counterCharges = true,
+	counterBlink = true,
+	readMoves = true,
+	noEscape = true,
+	duelEnd = true,
+	duelEndMana = true,
+	oathRange = true,
+	oathMana = true,
+	oathPvpDmg = true,
+	oathPvpGuard = true,
+	manaWellGuard = true,
+	breakRune = true,
+	blinkTrail = true,
+	shadowStep = true,
+	mageHunter = true, -- a dummy never casts nor wears a shield
+	doomStar = true, -- every wave of the model's circles strikes the dummies already
+	arcaneWard = true, -- the dummies never control the player
 }
 
 local function staticUnmodelled(sp: any): { string }
@@ -2710,7 +2825,7 @@ local function giveCharges(state: any, stacks: number?)
 	local running = c.expiresAt > state.t + EPS
 	local st = EffectStack.restack(if running then { stacks = c.stacks, value = 0, expiresAt = c.expiresAt } else nil, {
 		unit = 0,
-		maxStacks = CHARGES.max,
+		maxStacks = Hunt.TreeArcanist.chargeMax(pathHook(state, "chargeMax")), -- drzewka 2.0 (Overflow)
 		duration = CHARGES.duration,
 		now = state.t,
 		stacks = stacks,
@@ -3814,6 +3929,9 @@ damage = function(ctx: Ctx, tg: any, percent: number, options: { [string]: any }
 		force = math.min(1, force + share)
 		keepCrit = share >= 1
 	end
+	if not state.control then
+		multiplier *= Hunt.treeDamageMul(ctx, tg, o) -- drzewka 2.0 (TreeHooks.damageMul)
+	end
 	local before = tg.hp
 	local amount = dealDamage(state, tg, {
 		magic = ctx.magic,
@@ -3902,6 +4020,9 @@ damage = function(ctx: Ctx, tg: any, percent: number, options: { [string]: any }
 		-- the first crit of the cast: expected share of the cooldown (the chance of this hit)
 		ctx.critCdrUsed = true
 		state.cd[ctx.id] = (state.cd[ctx.id] or 0) - ctx.cooldown * critCdr / 100 * (state.lastCrit or 0)
+	end
+	if amount > 0 then
+		Hunt.treeOnHit(ctx, tg, percent, amount, o) -- drzewka 2.0 (TreeHooks.afterHit)
 	end
 	return amount
 end
@@ -4283,6 +4404,7 @@ H.circleTarget = function(ctx)
 				end
 			end
 			lingering(ctx, dmg, w, 0)
+			Hunt.treeWave(ctx, w, w == hits) -- drzewka 2.0 (Destroyer.onWave: Star Crater, Detonation)
 			local split = ctx.bp.split
 			if w == 1 and split then
 				local reach = SPLIT_RADIUS + CIRCLE_TOLERANCE
@@ -4986,7 +5108,14 @@ H.beam = function(ctx)
 		return false
 	end
 	local dmg, growth = Skills.valueAt(ctx.def, "dmg", ctx.rank), Skills.valueAt(ctx.def, "growth", ctx.rank)
-	local ticks = Skills.beamTicks(ctx.def)
+	-- drzewka 2.0 mirrors Arcanist.adjustSkill: Last Drop, the Torrent runs lastDropMax s until the mana ends
+	local lastDrop = pathHook(state, "lastDropMax")
+	local beamDef = ctx.def
+	if lastDrop > 0 and (beamDef.duration or 0) < lastDrop then
+		beamDef = table.clone(beamDef)
+		beamDef.duration = lastDrop
+	end
+	local ticks = Skills.beamTicks(beamDef)
 	local interval = ctx.def.interval or 0.5
 	local duration = ticks * interval
 	state.channelToken += 1
@@ -5012,7 +5141,9 @@ H.beam = function(ctx)
 			end
 			state.beamTicks += 1
 			if tg.hp > 0 then
-				damage(ctx, tg, Skills.beamTickPct(dmg, growth, n), { primary = true, consumeShot = n == 1 })
+				local tick = Skills.beamTickPct(dmg, growth, n)
+				damage(ctx, tg, tick, { primary = true, consumeShot = n == 1 })
+				Hunt.torrentTick(ctx, tg, n, tick) -- drzewka 2.0 (Arcanist torrentTick)
 			end
 			if n == ticks then
 				state.channel = nil
@@ -5160,7 +5291,7 @@ end
 local function costMods(state: any): Skills.CostMods
 	return {
 		costReduce = current(state).values.costReduce or 0,
-		hooks = state.sp.pathHooks,
+		hooks = Hunt.treeCostHooks(state, state.sp.pathHooks), -- drzewka 2.0 (TreeHooks.costHooks)
 		charges = if chargesEnabled(state) then chargesNow(state) else 0,
 	}
 end
@@ -5275,6 +5406,7 @@ local function finished(ctx: Ctx)
 	if ctx.empowerReserved then
 		state.empowered.stacks = math.max(0, state.empowered.stacks - 1) -- StatusEffectService.UseStack
 	end
+	Hunt.treeAfterCast(state, ctx) -- drzewka 2.0 (TreeHooks.afterCast)
 	local offensive = Skills.offensive(ctx.def)
 	if (offensive or ctx.def.type == "trap") and not state.control then
 		local draw = hook(state, "traitFullDraw")
@@ -5333,6 +5465,423 @@ local function completeChannel(ctx: Ctx)
 	end
 end
 
+-- Drzewka 2.0 Mage (server/Skills/Tree/Destroyer and Arcanist through TreeHooks; the pure rules of
+-- Logic/TreeDestroyer and Logic/TreeArcanist). Fight state: treeLastCast (Calm), treeLock (Apocalypse), treeEcho (Doom
+-- Echo), treeLastArea (Horde Breaker), treeSpent (Recoup), treeStack (Stacking), treeOath (Duel Oath), treeTorrentAt
+-- (Fuel), treeTrace / treeBoltAt (Elemental Trail). Hits from these hooks pass `tree = true` (no chains of their own).
+
+-- mirrors Destroyer isHeavy: the data definition's cooldown decides "heavy" (breakpoints never take a spell out)
+function Hunt.heavy(id: string, def: any): boolean
+	return Hunt.TreeDestroyer.isHeavy(SkillData.get(id) or def)
+end
+
+-- mirrors Destroyer baseCooldown (Chain of Elements)
+function Hunt.baseCooldown(id: string, def: any): number
+	local base = SkillData.get(id)
+	return (base and base.cooldown) or def.cooldown or 0
+end
+
+-- mirrors TreeHooks.beforeCast: Destroyer (Burden / Calm / Apocalypse on the cast, the last area cast of Horde
+-- Breaker), Arcanist (Stacking on its target, Fuel on a Discharge right after the Torrent, Recoup's mana of the spells
+-- that build the charges). `cost` = what the cast paid (Skills.cost with the CostMods of the moment).
+function Hunt.treeBeforeCast(state: any, ctx: any, cost: number)
+	local def = ctx.def
+	local heavy = Hunt.heavy(ctx.id, def)
+	ctx.treeHeavy = heavy
+	local wait = pathHook(state, "calmWait")
+	local calm = wait > 0
+		and ctx.tag == "area"
+		and ctx.spell
+		and Hunt.TreeDestroyer.calmReady(state.treeLastCast, state.t, wait)
+	state.treeLastCast = state.t
+	if ctx.tag == "area" and ctx.spell then
+		state.treeLastArea = ctx
+	end
+	ctx.castMul *= Hunt.TreeDestroyer.powerMul({
+		heavy = heavy,
+		calm = calm == true,
+		burden = pathHook(state, "burden"),
+		calmPct = pathHook(state, "calm"),
+		apocalypse = pathHook(state, "apocalypse"),
+		apocalypseCap = pathHook(state, "apocalypseCap"),
+	})
+	if not ctx.spell then
+		return
+	end
+	local per = pathHook(state, "stacking")
+	local tg = alive(state)[1]
+	if per > 0 and tg and ctx.tag ~= "area" then
+		local bonus, nextState = Hunt.TreeArcanist.stack(state.treeStack, tg.id, per, pathHook(state, "stackingMax"))
+		state.treeStack = nextState
+		if bonus > 0 then
+			ctx.treeStack = { tg = tg, bonus = bonus }
+		end
+	end
+	if ctx.consumes then
+		local fuel = pathHook(state, "fuel")
+		if fuel > 0 and Hunt.TreeArcanist.recent(state.treeTorrentAt, state.t, pathHook(state, "fuelWindow")) then
+			ctx.castMul *= 1 + fuel / 100
+			state.treeTorrentAt = nil
+		end
+	elseif pathHook(state, "recoup") > 0 then
+		state.treeSpent = (state.treeSpent or 0) + cost
+	end
+end
+
+-- mirrors TreeHooks.afterCast: Apocalypse's lockout after a heavy spell, Doom Echo armed by Cataclysm, Recoup's mana
+-- back on a Discharge of recoupCharges+ charges.
+function Hunt.treeAfterCast(state: any, ctx: any)
+	if ctx.treeHeavy and pathHook(state, "apocalypse") > 0 then
+		local lock = pathHook(state, "apocalypseLock")
+		if lock > 0 then
+			state.treeLock = state.t + lock
+		end
+	end
+	if ctx.id == "cataclysm" and pathHook(state, "doomEcho") > 0 then
+		state.treeEcho = true
+	end
+	if ctx.consumes then
+		local back = Hunt.TreeArcanist.recoup(
+			state.treeSpent or 0,
+			ctx.chargesSpent or 0,
+			pathHook(state, "recoupCharges"),
+			pathHook(state, "recoup")
+		)
+		if back > 0 and state.resource == "mana" then
+			state.gainReturn(back)
+		end
+		state.treeSpent = 0
+	end
+end
+
+-- mirrors Destroyer.cooldown: Doom Echo, the next heavy spell after Cataclysm recovers doomEcho x faster.
+function Hunt.treeCooldown(state: any, id: string, def: any, seconds: number): number
+	if state.treeEcho and id ~= "cataclysm" and Hunt.heavy(id, def) then
+		state.treeEcho = nil
+		return Hunt.TreeDestroyer.echoCooldown(seconds, pathHook(state, "doomEcho"))
+	end
+	return seconds
+end
+
+-- mirrors Destroyer.castTime: Burden of Power, heavy spells take burdenCast s longer.
+function Hunt.treeCastTime(state: any, id: string, def: any, seconds: number): number
+	local extra = pathHook(state, "burdenCast")
+	if extra > 0 and pathHook(state, "burden") > 0 and Hunt.heavy(id, def) then
+		return seconds + extra
+	end
+	return seconds
+end
+
+-- mirrors Destroyer.costHooks: Horde Breaker's area cost cut only after an area cast that hit hordesMin+ enemies.
+function Hunt.treeCostHooks(state: any, hooks: { [string]: number }): { [string]: number }
+	local cut = hooks.hordes or 0
+	if cut == 0 then
+		return hooks
+	end
+	local last = state.treeLastArea
+	if not Hunt.TreeDestroyer.hordesActive(if last then last.treeCount else 0, hooks.hordesMin or 0) then
+		return hooks
+	end
+	local out = table.clone(hooks)
+	out.areaCost = (out.areaCost or 0) + cut
+	return out
+end
+
+-- mirrors TreeHooks.damageMul: Destroyer (Focus Ring on an area hit of one enemy, Apocalypse's projectiles; Burden,
+-- Calm and Apocalypse ride on castMul), Arcanist (Stacking on its target, Duel Oath on the challenged; PvE numbers).
+function Hunt.treeDamageMul(ctx: any, tg: any, o: { [string]: any }): number
+	local state = ctx.state
+	local mul = 1
+	if not o.lingering then
+		mul *= Hunt.TreeDestroyer.focusMul(
+			ctx.tag,
+			o.areaHits or 1,
+			o.secondary == true,
+			false,
+			pathHook(state, "focusRing")
+		)
+		local stack = ctx.treeStack
+		if stack and stack.tg == tg then
+			mul *= 1 + stack.bonus / 100
+		end
+		local oath = state.treeOath
+		if oath and oath.tg == tg and state.t <= oath.untilT + EPS and pathHook(state, "oathTime") > 0 then
+			mul *= (Hunt.TreeArcanist.oath(
+				false,
+				{ oathDmg = pathHook(state, "oathDmg"), oathGuard = 0, oathPvpDmg = 0, oathPvpGuard = 0 }
+			))
+		end
+	end
+	local missiles = pathHook(state, "apocalypseMissiles")
+	if pathHook(state, "apocalypse") > 0 and missiles ~= 0 then
+		mul *= Hunt.TreeDestroyer.missileMul(ctx.def.type, missiles)
+	end
+	return mul
+end
+
+-- The next living dummy not in `skip` (Destroyer pickNext / Arcanist nearestEnemy: the dummies stand together,
+-- ASSUMPTIONS.dummySpread).
+function Hunt.nextTarget(state: any, skip: { [any]: boolean }): any?
+	for _, x in alive(state) do
+		if not skip[x] then
+			return x
+		end
+	end
+	return nil
+end
+
+-- mirrors Destroyer burn of a chain / detonation (Burn.tick of the hit, CombatService.ApplyBurn)
+function Hunt.treeBurn(state: any, tg: any, amount: number, stacks: number)
+	if amount > 0 then
+		applyBurn(state, tg, Burn.tick(amount, stacks, dotBonus(state, "burn")), stacks)
+	end
+end
+
+-- mirrors TreeHooks.onSpellHit after a hit: Destroyer (the lightning mark, the Elemental Trail's ice counter and
+-- lightning bolt on its zone ticks, Storm's Wrath, Chain of Elements), Arcanist (a Discharge's main hit: Duel Oath,
+-- Brand, Pierce). The Torrent's ticks: Hunt.torrentTick.
+function Hunt.treeOnHit(ctx: any, tg: any, percent: number, amount: number, o: { [string]: any })
+	local state = ctx.state
+	if o.tree or state.control then
+		return
+	end
+	local rules = Hunt.TreeDestroyer.Rules
+	ctx.treeHits = ctx.treeHits or {}
+	local first = not ctx.treeHits[tg]
+	if first then
+		ctx.treeHits[tg] = true
+		if not o.lingering then
+			ctx.treeCount = (ctx.treeCount or 0) + 1
+		end
+	end
+	if
+		ctx.element == "lightning"
+		and ctx.def.adaptive
+		and not o.noAdaptive
+		and (pathHook(state, "spillJumps") > 0 or pathHook(state, "detonateJumps") > 0 or pathHook(state, "leap") > 0)
+	then
+		apply(state, tg, "shocked", { duration = rules.shocked, skillId = "destroyer", category = "treeMark" })
+	end
+	if o.lingering and o.noAdaptive then
+		local need = pathHook(state, "traceFreeze")
+		if need > 0 and ctx.element == "ice" then
+			state.treeTrace = state.treeTrace or {}
+			local count, freezes = Hunt.TreeDestroyer.traceTick(state.treeTrace[tg], state.t, need)
+			state.treeTrace[tg] = count
+			if freezes then
+				applyEffect(ctx, tg, { kind = "freeze", duration = rules.traceFreeze })
+			end
+		end
+		local every = pathHook(state, "traceBolt")
+		if every > 0 and ctx.element == "lightning" and state.t - (state.treeBoltAt or -math.huge) + EPS >= every then
+			state.treeBoltAt = state.t
+			damage(ctx, tg, percent * rules.traceBoltPct / 100, { secondary = true, noAdaptive = true, tree = true })
+		end
+		return
+	end
+	if o.secondary or o.lingering or o.plain then
+		return
+	end
+	local wrath = pathHook(state, "wrath")
+	if wrath > 0 and ctx.id ~= "elementalVortex" and first and (ctx.treeWrath or 0) < 5 and ctx.spell then
+		ctx.treeWrath = (ctx.treeWrath or 0) + 1
+		local ready = state.cd.elementalVortex
+		if ready and ready > state.t then
+			state.cd.elementalVortex = math.max(state.t, ready - wrath)
+		end
+	end
+	local chainCd = pathHook(state, "chainCd")
+	if
+		not ctx.treeChained
+		and ctx.spell
+		and Hunt.TreeDestroyer.chains(ctx.tag, Hunt.baseCooldown(ctx.id, ctx.def), chainCd)
+	then
+		ctx.treeChained = true
+		local skip: { [any]: boolean } = table.clone(ctx.treeHits)
+		skip[tg] = true
+		for _ = 1, math.max(1, math.floor(pathHook(state, "chainJumps") + 0.5)) do
+			local other = Hunt.nextTarget(state, skip)
+			if not other then
+				break
+			end
+			skip[other] = true
+			local got =
+				damage(ctx, other, percent * rules.chainPct / 100, { secondary = true, noAdaptive = true, tree = true })
+			if got > 0 and ctx.element == "fire" then
+				Hunt.treeBurn(state, other, got, rules.chainBurnStacks)
+			elseif got > 0 and ctx.element == "ice" and pathHook(state, "chainSlow") > 0 then
+				apply(state, other, "slow", {
+					duration = rules.chainSlowDuration,
+					value = pathHook(state, "chainSlow"),
+					skillId = "destroyer_chain",
+					category = "enemySlow",
+				})
+			elseif got > 0 and ctx.element == "lightning" then
+				apply(
+					state,
+					other,
+					"shocked",
+					{ duration = rules.shocked, skillId = "destroyer", category = "treeMark" }
+				)
+			end
+		end
+	end
+	if not (o.primary and ctx.consumes) then
+		return
+	end
+	local oathTime = pathHook(state, "oathTime")
+	if oathTime > 0 then
+		state.treeOath = { tg = tg, untilT = state.t + oathTime } -- a challenge, or the same one refreshed
+	end
+	local brand = pathHook(state, "brand")
+	if brand > 0 then
+		local untilT = state.t + brand
+		local wasBranded = (tg.treeBrand or 0) > state.t + EPS
+		tg.treeBrand = untilT
+		if pathHook(state, "brandBurn") > 0 and not wasBranded then
+			-- mirrors Arcanist.watch (4 Hz, once a second): StatusEffect.Extend of the player's burn by 1 s in its last second
+			local function keep()
+				if (tg.treeBrand or 0) <= state.t + EPS or tg.hp <= 0 then
+					return
+				end
+				local e = tg.effects[`burn|{Burn.KEY}|`]
+				if e and e.expiresAt > state.t + EPS and e.expiresAt - state.t <= 1 + EPS then
+					e.expiresAt += 1
+				end
+				schedule(state, state.t + 1, keep)
+			end
+			schedule(state, state.t + 1, keep)
+		end
+		local slow = pathHook(state, "brandCastSlow")
+		if slow > 0 then
+			apply(state, tg, "attackSlow", {
+				duration = brand,
+				value = slow,
+				skillId = "arcanist_brand",
+				category = "enemyAttackSlow",
+			})
+		end
+		local jumps = math.floor(pathHook(state, "brandJumps"))
+		local skip: { [any]: boolean } = { [tg] = true }
+		for _ = 1, jumps do
+			local other = Hunt.nextTarget(state, skip)
+			if not other then
+				break
+			end
+			skip[other] = true
+			damage(
+				ctx,
+				other,
+				percent * pathHook(state, "brandJumpPct") / 100,
+				{ secondary = true, consumeShot = false, tree = true }
+			)
+		end
+	end
+	local pierce = pathHook(state, "pierce")
+	if pierce > 0 and (ctx.chargesSpent or 0) >= CHARGES.max then
+		apply(state, tg, "vulnerability", {
+			duration = pathHook(state, "pierceTime"),
+			value = pierce,
+			skillId = "arcanist_pierce",
+		})
+	end
+end
+
+-- mirrors Destroyer.onWave for Cataclysm: Star Crater (every wave past the first leaves an Elemental Trail zone,
+-- Context.lingering hookOnly) and Detonation on the last wave (fire: a blast around each burning dummy; ice: the frozen
+-- or Deep-Chilled shatter; lightning: a chain over the shocked).
+function Hunt.treeWave(ctx: any, w: number, last: boolean)
+	local state = ctx.state
+	if ctx.id ~= "cataclysm" then
+		return
+	end
+	local dmg = Skills.valueAt(ctx.def, "dmg", ctx.rank)
+	if w > 1 and pathHook(state, "starCrater") > 0 then
+		local zoneCtx = table.clone(ctx)
+		zoneCtx.bp = {}
+		lingering(zoneCtx, dmg, 1, 0)
+	end
+	if not last then
+		return
+	end
+	local rules = Hunt.TreeDestroyer.Rules
+	local inside = alive(state)
+	if ctx.element == "fire" then
+		local blast = pathHook(state, "detonateBlast")
+		if blast > 0 then
+			for _, tg in inside do
+				if burnStacksOf(state, tg) > 0 then
+					for _, other in alive(state) do -- dummySpread 0: every dummy within detonationRadius
+						damage(ctx, other, dmg * blast / 100, { secondary = true, noAdaptive = true, tree = true })
+					end
+				end
+			end
+		end
+	elseif ctx.element == "ice" then
+		local shatter = pathHook(state, "detonateShatter")
+		if shatter > 0 then
+			for _, tg in inside do
+				local frozen = has(state, tg, "freeze")
+				if frozen or maxOf(state, tg, "deepChill") > 0 then
+					damage(ctx, tg, dmg * shatter / 100, { secondary = true, noAdaptive = true, tree = true })
+					if frozen then
+						for key, e in tg.effects do
+							if e.kind == "freeze" then
+								tg.effects[key] = nil
+							end
+						end
+					end
+				end
+			end
+		end
+	elseif ctx.element == "lightning" then
+		local jumps = math.floor(pathHook(state, "detonateJumps") + 0.5)
+		if jumps > 0 then
+			local n = 0
+			for _, tg in inside do
+				if n > jumps then
+					break
+				end
+				if has(state, tg, "shocked") then
+					n += 1
+					damage(ctx, tg, dmg * rules.chainPct / 100, { secondary = true, noAdaptive = true, tree = true })
+				end
+			end
+		end
+	end
+end
+
+-- mirrors Arcanist torrentTick on a main beam tick: Fuel (a charge every second), Split (a second dummy), Decay (a
+-- burst of decayShare % of what the beam gathered every `decay` s); the tick time arms Fuel's Discharge window.
+function Hunt.torrentTick(ctx: any, tg: any, n: number, percent: number)
+	local state = ctx.state
+	state.treeTorrentAt = state.t
+	local interval = ctx.def.interval or 0.5
+	local perSecond = math.max(1, math.floor(1 / interval + 0.5))
+	if pathHook(state, "fuel") > 0 and n % perSecond == 0 and chargesEnabled(state) then
+		giveCharges(state, nil)
+	end
+	local split = pathHook(state, "split")
+	if split > 0 then
+		local other = Hunt.nextTarget(state, { [tg] = true })
+		if other then
+			damage(ctx, other, percent * split / 100, { secondary = true, consumeShot = false, tree = true })
+		end
+	end
+	local every = pathHook(state, "decay")
+	if every > 0 then
+		ctx.treeGathered = (ctx.treeGathered or 0) + percent
+		local ticks = math.max(1, math.floor(every / interval + 0.5))
+		if n % ticks == 0 then
+			local burst = Hunt.TreeArcanist.decay(ctx.treeGathered, pathHook(state, "decayShare"))
+			ctx.treeGathered = 0
+			if burst > 0 and tg.hp > 0 then
+				damage(ctx, tg, burst, { consumeShot = false, noProc = true, tree = true })
+			end
+		end
+	end
+end
+
 -- mirrors SkillService.cast (S85 C1, D1, E1; S86): the cost (Skills.cost with Arcane Charges) and the mana share
 -- before it (resonance) at the cast, GCD and cooldown at the cast, the castMul snapshot (Skills.dischargeFactor /
 -- chargeDamageFactor, empowered), then: a channel stands its duration (the model casts nothing meanwhile; basic
@@ -5386,7 +5935,8 @@ local function cast(state: any, item: any): boolean
 		state.pool -= cost
 	end
 	state.gcd = state.t + SkillData.GCD
-	state.cd[item.id] = state.t + item.cooldown
+	Hunt.treeBeforeCast(state, ctx, cost) -- drzewka 2.0 (TreeHooks.beforeCast)
+	state.cd[item.id] = state.t + Hunt.treeCooldown(state, item.id, def, item.cooldown)
 	state.casts[item.id] = (state.casts[item.id] or 0) + 1
 	if Skills.offensive(def) or def.type == "trap" then
 		state.offensiveCasts += 1
@@ -5422,7 +5972,7 @@ local function cast(state: any, item: any): boolean
 			state.gcd = 0
 		end
 	end
-	local castTime = def.castTime or 0
+	local castTime = Hunt.treeCastTime(state, item.id, def, def.castTime or 0) -- drzewka 2.0 (Burden of Power)
 	if castTime > 0 then
 		-- B10 mirrors SkillService startChannel(ctx, onDone, onRefund) kind "castTime": no basic attacks, another
 		-- skill refused; the shot at the end without the hit delay (Logic/Channel: damage never ends the aim)
@@ -5734,6 +6284,11 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 	-- top-up at A.energyPotionRate unless `potions = false` (income of T-SK4 like the regen)
 	local potionTopUp = if sp.resource == "energy" and o.potions ~= false then A.energyPotionRate else 0
 	local regen = if sp.resource == "mana" then p0.values.manaRegen or 0 else p0.values.energyRegenCombat or 0
+	-- drzewka 2.0 mirrors ResourceService.SetManaRegenBlock (Last Drop): no mana regeneration in combat
+	local regenBlocked = sp.resource == "mana" and (sp.pathHooks.lastDrop or 0) > 0
+	if regenBlocked then
+		regen = 0
+	end
 	state.regen = regen + potionTopUp
 	local items: { any } = {}
 	if o.skills ~= false then
@@ -5813,7 +6368,8 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 			basicSwing(state)
 		end
 		local blocked = false
-		if #items > 0 and channel == nil and t + EPS >= state.gcd then
+		-- drzewka 2.0 mirrors Destroyer.canCast: Apocalypse's lockout refuses every cast
+		if #items > 0 and channel == nil and t + EPS >= state.gcd and t + EPS >= (state.treeLock or 0) then
 			for _, item in items do
 				if t + EPS < (state.cd[item.id] or 0) then
 					continue
@@ -5876,6 +6432,9 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 		end
 		local p = current(state)
 		local r = if sp.resource == "mana" then p.values.manaRegen or 0 else p.values.energyRegenCombat or 0
+		if regenBlocked then
+			r = 0
+		end
 		state.gain((r + potionTopUp) * A.dt)
 		if o.sample then
 			o.sample(state)

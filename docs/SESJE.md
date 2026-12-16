@@ -17040,3 +17040,8 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Testy: `paths.spec` (stare reguły tylko dla klas w starym modelu, nowe testy drzewa Maga), `tree.spec` (przykład starej
   klasy: Kapłan), `skills.spec`, `titles.spec`, `items.spec`, `treelayout.spec` (prawdziwy widok Maga);
   `tools/WikiData/Skills` (poziom rzędu drzewa); `balance_reasons` (Paths/Mage, DestroyerRules, unlocki).
+## 2026-12-16 drzewka 2.0 Mag: model balansu (gałąź zespol/drzewka/mag-int)
+- Model zna MageTree: baza = pień Niszczyciela, haki wycenione, warianty ELEMENT działają; Piętno (ogień) bez
+  nieograniczonego podpalenia (silnik). T-SK4 wszystkich buildów Maga w pasmach (koszty ultimate, krzywa many, Ładunki,
+  Odzysk, Kontrzaklęcie, Głębokie Zamrożenie). Fixture 1–20 przegenerowany w kluczach Maga. Otwarte pasma i pytania:
+  DECYZJE „Drzewka 2.0 Mag: model balansu”.

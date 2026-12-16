@@ -10265,5 +10265,110 @@ return {
 				why = "drzewka 2.0: Arcane Torrent is the skill of the Executor branch, row 40 (was 60)",
 			},
 		},
+		["LevelCurves:curves.manaCost.Mage[5][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 45 1.096 -> 1.22 (T-SK4 of the Destroyer and the Arcanist with ice >= 2.0 at 45; the tree has no cost passive on one dummy)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[6][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 50 1.3 -> 1.41 (T-SK4 of the ice variants >= 2.0 at 50)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[7][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 55 1.4 -> 1.47 (keeps the curve rising after 50)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[8][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 60 1.55 -> 1.5 (the Arcanist with lightning <= 2.4 at 60, where Lightning Lance joins the bar)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[9][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 70 1.865 -> 1.6 (the Destroyer's variants <= 2.8 at 69-70: Cascade's mana returns are gone after Apocalypse and the area-cost passive works only on 4+ enemies)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[10][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 100 2.1 -> 1.95 (with the cheaper ultimates the Destroyer's variants <= 2.8 at 90-100; manaCost x manaFlow still never falls)",
+			},
+		},
+		["Skills/Mage:[meteorStorm].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 460 -> 230; S147 raised it against Cascade's returns, which the tree's Destroyer loses with Apocalypse (T-SK4 <= 2.8 at 90-100)",
+			},
+		},
+		["Skills/Mage:[blizzard].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 270 -> 135, as Rain of Meteors (T-SK4 of the Destroyer with ice at 90-100)",
+			},
+		},
+		["Skills/Mage:[tempest].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 360 -> 180, as Rain of Meteors (T-SK4 of the Destroyer with lightning at 90-100)",
+			},
+		},
+		["Skills/Mage:[cataclysm].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 220 -> 120 (back near the pre-S147 119): Cataclysm from 40 with Doom Echo put destroyerBoss at 2.97 on 45-55 (band 1.6-2.8)",
+			},
+		},
+		["Skills/Mage:[deepFreeze].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 45 -> 60 (T-SK4 of the Arcanist with ice >= 2.0 at 45 and 90-100)",
+			},
+		},
+		["Skills/init:ARCANE_CHARGES.cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 4.3 -> 8 % per charge (the Arcanist's T-SK4 into 2.0-2.4 with Recoup's returns; the Destroyer has no charges)",
+			},
+		},
+		["Skills/Mage:[arcaneDischarge].breakpoints[5].a.values.perCharge"] = {
+			{ session = "2026-12-16", why = "drzewka 2.0 balance: 5 -> 4.8 (R4 0.172 -> 0.165, band 0.08-0.17)" },
+		},
+		["Skills/Mage:[arcaneDischarge].breakpoints[10].b.splash.pct"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 11 -> 13 (R4 0.151 -> 0.178 at 100, band 0.17-0.28)",
+			},
+		},
+		["Skills/Mage:[combustion].breakpoints[10].b.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 0.8 -> 0.785 (R4 of the Destroyer with fire: 0.255 / 0.106 -> 0.255 / 0.189 at 70 / 100; the cast count is whole)",
+			},
+		},
+		["Skills/Mage:[elementalVortex].breakpoints[10].a.add.hits"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: +3 -> +2 hits (R4 0.302 -> 0.201 with the tree's Vortex from 10)",
+			},
+		},
+		["Skills/Mage:[frostNova].breakpoints[10].a.lingering.pct"] = {
+			{ session = "2026-12-16", why = "drzewka 2.0 balance: 5 -> 6 (R4 0.147 -> 0.177 on destroyerIce)" },
+		},
+		["Skills/Mage:[immolate].breakpoints[5].a.splash.pct"] = {
+			{ session = "2026-12-16", why = "drzewka 2.0 balance: 8 -> 11 (R4 0.061 -> 0.086 on arcanistFire at 100)" },
+		},
+		["Skills/Mage:[pyroblast].breakpoints[5].a.splash.pct"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 12 -> 11.5 (|A - B| 0.052 -> 0.046 on arcanistFire)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

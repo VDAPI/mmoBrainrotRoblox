@@ -378,14 +378,19 @@ function Arcanist.watch(player: Player)
 			end
 		end
 	end
-	-- Brand (fire): your burn on a branded target does not run out
+	-- Brand (fire): your burn on a branded target does not run out. It is topped up only in its last second: pushing it
+	-- 1 s further every second kept its unpaid rest at the full duration, so every new burn (EffectStack.accumulate)
+	-- added its whole total for good and the burn grew without a limit (balance model, drzewka 2.0)
 	local brands = s.brands
 	if brands then
 		for entity, untilAt in brands do
 			if t >= untilAt or not alive(entity) then
 				brands[entity] = nil
 			elseif (s.brandTick or 0) <= t and hook(player, "brandBurn") > 0 then
-				services.StatusEffect.Extend(entity, player, Burn.KEY, 1)
+				local burn = services.StatusEffect.FromSource(entity, "burn", player)
+				if burn and burn.expiresAt - t <= 1 then
+					services.StatusEffect.Extend(entity, player, Burn.KEY, 1)
+				end
 			end
 		end
 		if (s.brandTick or 0) <= t then

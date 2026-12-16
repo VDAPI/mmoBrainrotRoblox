@@ -7131,3 +7131,42 @@
 - Wartość węzła Odłamki: `shardSplash` (klucz `shards` jest zakazany na wiki, `WikiData/Leak`); hak dalej `shards`.
 - Tytuł `path_runist` (bez grafiki w atlasie `tytuly/`). Węzeł Więzy po angielsku „Binding” (kolizja odmiany z cechą
   Bonebreaker w `data.spec`).
+
+## Drzewka 2.0 Mag: model balansu (2026-12-16, gałąź zespol/drzewka/mag-int, balansista)
+- Model (`tests/SkillModel.luau`): baza klasy drzewka = pień pierwszego kierunku do rzędu 24 (`TREE_BASE_LEVEL`; Mag:
+  Wir, Rozlew, Hordy, Ślad, Płaszcz). Wycenione haki Zagłady, Burzy, Pojedynkowicza i Egzekutora (`Hunt.tree*`, każdy
+  `-- mirrors`); bez efektu na manekinie w `HOOKS_NONE`. Poprawka modelu: broń Maga podaje żywioł, więc warianty węzłów
+  ELEMENT działają (wcześniej zawsze wartości bazowe).
+- Silnik: Piętno (ogień) przedłuża podpalenie tylko w jego ostatniej sekundzie (`Skills/Tree/Arcanist.watch`). Przedłużanie
+  co sekundę trzymało niespłaconą resztę na pełnym czasie, więc każde nowe podpalenie (`EffectStack.accumulate`) dodawało
+  się na stałe i rosło bez limitu (Arkanista z ogniem: x13 obrażeń na 1 celu).
+- Buildy wzorcowe Arkanisty: główna gałąź to Pojedynkowicz (Kontrzaklęcie), a Egzekutor jest boczny. Ostatnia Kropla
+  blokuje regenerację, więc T-SK4 Egzekutora jest nieskończone (pytanie do właściciela). Niszczyciel z żywiołem bierze
+  Płaszcz, a Exp Kaskadę (0,1). Exp rzuca też drugie czary pul (Fala Płomieni, Grad, Uderzenie Pioruna).
+- Liczby (`tools/balance_reasons.luau`, 2026-12-16):
+  - koszt Deszczu Meteorów, Zamieci i Nawałnicy x0,5, Kataklizmu 220 → 120 (S147 podniósł je pod zwroty Kaskady, a
+    Apokalipsa ją wyłącza);
+  - `manaCost.Mage` 45/50/55/60/70/100 = 1,22/1,41/1,47/1,5/1,6/1,95;
+  - `ARCANE_CHARGES.cost` 4,3 → 8;
+  - Odzysk 15 → 5;
+  - Kontrzaklęcie 25 → 65 (5B x0,88, 10A +15; 5A i 10B w `R4_UTILITY`);
+  - Głębokie Zamrożenie 45 → 60;
+  - przełomy R4: Wyładowanie, Wir, Mroźna Nova, Spopielenie, Pożoga, Pirobuch.
+  Wszystkie T-SK4 asertowane (S147, regiony, G10) w paśmie.
+- Fixture 1–20: nowa baza 2026-12-16 tylko w kluczach Maga i drużynach Grimroka bez wsparcia (dwa buildy Maga): 530
+  zmian i 64 nowe wpisy. Przyczyny to Wir i Wyładowanie od 10, baza = pień Niszczyciela i brak starych pasywek. 301
+  wpisów `ALLOWED_1_20_DIFFS` tych kluczy usunięto (wchłonięte przez fixture).
+- Otwarte (pytania do właściciela, cele pasm niezmienione):
+  - S147 r9: błyskawica/ogień 1,08–1,09 (cel 1,1–1,2), lód/ogień 0,82/0,845 na 45/70 (0,85–0,95), deepChill Arkanisty na
+    20 0,38 (≥ 0,5), obszar ogień/błyskawica 0,91 na 45 (≥ 1), obrażenia przyjmowane błyskawica/ogień 0,987/0,989 (≥ 1).
+    Piętno lodu i błyskawicy nie daje nic na 1 celu, a Detonacja błyskawicy podnosi obszar błyskawicy.
+    Propozycja: wartości wariantów Piętna/Detonacji albo nowe cele r9 dla drzewka.
+  - Strażniki T-SK1/T-SK2 (≤ wartości na 45/70): ashen 50 (destroyerIce, arcanistFire, arcanistLightning 1,70–2,04
+    wobec 1,64–1,94 na 45), duskwood 44 (arcanistFire 1,780 / Overload 1,503 wobec 1,78 / 1,50 na 45), frostpeak
+    destroyerLightning 90/95 i arcanistLightning 90. Punkty drzewka przychodzą co 4 poziomy (44, 48), więc 50 ma węzeł
+    więcej niż 45. Propozycja: odniesienie strażnika do najbliższego poziomu z punktem albo lista S147 dla drzewka.
+  - S91.r1 arcanistLightning na 20: 2,797 (≤ 2,7255): Ładunki 8% podnoszą koszt na 20.
+  - Łąki L13 eliteEncounter Maga: 1,254 (≤ 1,25).
+  - destroyer.single na 45: 0,98 (1,05–1,2).
+  - r4 Kataklizm 10A (strefa żywiołu) na Exp L100: 0 (strefa żywiołu poza wartością umiejętności w modelu).
+  - T1 elementalSpark (ogień, arcanistBoss@wand, L70): 0,0600x przy górnej granicy 0,060.

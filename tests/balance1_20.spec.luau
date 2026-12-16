@@ -10,7 +10,8 @@
 -- moved; S134i: the Meadows' Elite II hideouts, new rows only; S140: the Mage's fire pool, Mage keys only; S141: the
 -- Mage's ice pool, Mage keys only; S142: the Mage's lightning pool, Mage keys and Grimrok's parties without
 -- support; S143: the Warrior's pools, Warrior keys and the rows holding a Warrior; S144: the Hunter's pools, Hunter keys
--- and the rows holding a Hunter; S145: the Cleric's pools, Cleric keys and the rows holding a Cleric). Full list of the
+-- and the rows holding a Hunter; S145: the Cleric's pools, Cleric keys and the rows holding a Cleric; 2026-12-16: the
+-- Mage tree, Mage keys only). Full list of the
 -- differences: build/balance1_20_diff.txt.
 -- Can be required from a small runner (no process.exit).
 
@@ -79,9 +80,13 @@ T.describe("Balance 1-20 fixture (S83; strict from S91)", function()
 	-- S145: the Cleric's two pools (Scepter and Staff, Mace and Flail), the common skills and the directions' nodes: 274
 	-- changed entries (67 rows), all in the Cleric's keys or in rows that hold a Cleric (T-SK6 of Grimrok, Grimrok's
 	-- parties, the W + M + Ł + K parties of the Elite IIs of the Meadows' caves); docs/DECYZJE.md S145
-	T.it("the fixture is the S145 baseline (the Cleric's pools)", function()
+	-- 2026-12-16: drzewka 2.0 Mag (MageTree: Vortex and Discharge from 10, the base is the Destroyer's trunk, the old
+	-- Mage passives gone): 530 changed and 64 new entries (301 of them were ALLOWED_1_20_DIFFS entries, removed), all in the
+	-- Mage's keys or in Grimrok's parties without support (two Mage builds); docs/DECYZJE.md "Drzewka 2.0 Mag:
+	-- model balansu"
+	T.it("the fixture is the 2026-12-16 baseline (the Mage tree)", function()
 		local file = BalanceTables.readFixture()
-		T.expect(file and file.meta and file.meta.session).toBe("S145")
+		T.expect(file and file.meta and file.meta.session).toBe("2026-12-16")
 	end)
 
 	T.it("every fixture key is still in the 1-20 tables", function()
