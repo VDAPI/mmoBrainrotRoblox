@@ -39,8 +39,9 @@ describe("HudBar: the pinned views", function()
 		expect(#HudBar.pinned(old)).toBe(#HudBar.VIEWS)
 	end)
 
-	it("the default bar holds the most used windows and the gear, all of them views", function()
-		expect(HudBar.DEFAULT).toEqual({ "inventory", "skills", "quests", "map", "party", "guild", "premium", "menu" })
+	it("HUD R02 P6: the default bar holds the six most used windows, all of them views, without the gear", function()
+		expect(HudBar.DEFAULT).toEqual({ "inventory", "skills", "quests", "map", "party", "guild" })
+		expect(table.find(HudBar.DEFAULT :: { string }, HudBar.GEAR)).toBe(nil)
 		expect(HudBar.valid(HudBar.DEFAULT)).toBe(true)
 		expect(HudBar.pinned(nil)).toEqual(HudBar.DEFAULT)
 		expect(HudBar.pinned({})).toEqual(HudBar.DEFAULT)
@@ -239,12 +240,53 @@ describe("HudBar: the bar never meets the target band", function()
 
 	it("the HUD wires the fit, the setting and the server's validator", function()
 		local hud = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
-		expect(string.find(hud, "HudBar.rows(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "HudBar.belt(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, "HudZones.menuSpace(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, "HudZones.menuSpace2(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, 'Net.Send("SetSetting", "hudBar"', 1, true) ~= nil).toBe(true)
 		local server = fs.readFile("src/server/Services/SettingsService.luau")
 		expect(string.find(server, "HudBar.valid(value)", 1, true) ~= nil).toBe(true)
+	end)
+end)
+
+describe("HudBar.belt: HUD R02 P6, six pins, the ☰ and the gear in fixed cells", function()
+	it("keeps the fixed cells and the separator out of the pins' room", function()
+		local room = HudBar.width(5, ICON, GAP) + GAP + 2 * (ICON + GAP) + 9
+		local r1, r2, rest = HudBar.belt({ "a", "b", "c", "d", "e", "f", "g" }, room, 0, ICON, GAP, 2, 9)
+		expect(r1).toEqual({ "a", "b", "c", "d", "e" })
+		expect(r2).toEqual({})
+		expect(rest).toEqual({ "f", "g" })
+		-- a second row takes what passes the first; no room at all lists everything under the ☰
+		r1, r2, rest =
+			HudBar.belt({ "a", "b", "c", "d", "e", "f", "g" }, room, HudBar.width(1, ICON, GAP), ICON, GAP, 2, 9)
+		expect(r2).toEqual({ "f" })
+		expect(rest).toEqual({ "g" })
+		r1, r2, rest = HudBar.belt({ "a" }, 10, 0, ICON, GAP, 2, 9)
+		expect(r1).toEqual({})
+		expect(rest).toEqual({ "a" })
+	end)
+
+	it("skips the gear of an old saved bar", function()
+		expect(HudBar.beltPins({ "map", "menu", "guild" })).toEqual({ "map", "guild" })
+	end)
+
+	it("a 1920-wide PC layer shows the six default pins, the ☰ and the gear in one row", function()
+		local w = HudZones.layer(1920, 1080, false, 58)
+		local r1, r2, rest = HudBar.belt(HudBar.DEFAULT :: { string }, HudZones.menuSpace(w), 0, 44, 4, 2, 9)
+		expect(r1).toEqual(HudBar.DEFAULT)
+		expect(#r2 + #rest).toBe(0)
+	end)
+
+	it("every view but the gear has a group of the ☰ list", function()
+		for _, id in HudBar.VIEWS do
+			if id ~= HudBar.GEAR then
+				local group = HudBar.GROUP_OF[id]
+				expect({ id, group ~= nil and table.find(HudBar.GROUPS :: { string }, group) ~= nil }).toEqual({
+					id,
+					true,
+				})
+			end
+		end
 	end)
 end)
 

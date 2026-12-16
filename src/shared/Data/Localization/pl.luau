@@ -12007,4 +12007,19 @@ return {
 	["hud.cast.seconds"] = "{s} s",
 	["hud.cast.interrupted"] = "Przerwano",
 	["hud.expLine"] = "Lv {level} · {pct}% · {exp} / {need}",
+	-- HUD R02 minimapa
+	["hud.clock.dawn"] = "Świt", -- the game clock's tooltip (Hud/GameClock): the part of the day
+	["hud.clock.day"] = "Dzień",
+	["hud.clock.dusk"] = "Zmierzch",
+	["hud.clock.night"] = "Noc",
+	["hud.clock.toDusk"] = "{part} · do zmroku {n} min", -- real minutes to the next dusk
+	["hud.clock.toDawn"] = "{part} · do świtu {n} min", -- real minutes to the next dawn
+	["hud.minimap.zoomIn"] = "Przybliż",
+	["hud.minimap.zoomOut"] = "Oddal",
+	["hud.bar.group.character"] = "Postać", -- the ☰ list's group headings (Hud/MenuBelt)
+	["hud.bar.group.social"] = "Społeczność",
+	["hud.bar.group.rivalry"] = "Rywalizacja",
+	["hud.bar.group.rewards"] = "Nagrody",
+	["hud.bar.pin"] = "Przypnij do belki",
+	["hud.bar.unpin"] = "Odepnij z belki",
 }

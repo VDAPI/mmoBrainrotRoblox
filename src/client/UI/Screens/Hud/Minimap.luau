@@ -3,6 +3,12 @@
 -- the player arrow (camera heading), nearby monsters (bigger dots for elites), NPCs with their service
 -- glyph, portals, dungeon gates and gathering nodes. One caption below (UI plan phase 4: the area or the map), the zone
 -- colour on the ring, zoom + / − (on PC under the pointer).
+-- HUD R02 (hud.minimapa P3-P5, ~85% of the mock-up): an iron medallion: one forged rim with a scale of ticks and an
+-- "N" rivet (no second, zone-coloured ring), the zone as a small shield on the rim (its tooltip names it), + / − as two
+-- rivets on the rim under the pointer (no dead strip beside the disc); under it the game clock (Hud/GameClock) and the
+-- area plate: the name in a fixed size (cut with "…", whole in the tooltip) and the levels on a chip in the band's
+-- colour. The frame keeps the zone's size (Logic/HudZones.MINIMAP_W x the minimap's height). On a phone the plate
+-- steps away (the area banner names an area on entry) and the clock stays readable (its own counter-scale).
 -- S22: monster areas filled stronger in the band colour relative to the player (redrawn after a level-up),
 -- level ranges written on them at the closest zoom, the current area's name in its band colour.
 -- S25: a click / tap opens the world map centred on the player; quest marks (! / ?) over NPCs, own map marks,
@@ -40,8 +46,11 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GameClock = require(script.Parent.GameClock) -- HUD R02
 local GroupColors = require(script.Parent.Parent.Parent.GroupColors)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
+local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local MapSketch = require(script.Parent.Parent.Parent.MapSketch)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
@@ -63,6 +72,7 @@ local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
 local State = require(script.Parent.Parent.Parent.State)
 local ScoutRange = require(ReplicatedStorage.Shared.Logic.ScoutRange)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -76,8 +86,25 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local SIZE = 220
-local NAME_MIN = 11 -- the smallest text of the area's name under the minimap
+local SIZE = 188 -- HUD R02: the disc (was 220; ~85% of the mock-up)
+-- HUD R02: the frame (the zone's size: Logic/HudZones.MINIMAP_W wide, the height HudStack.RIGHT_TOP counts), the
+-- forged rim round the disc and the medallion's centre in the frame (right-aligned, INSET from its top-right corner)
+local FRAME_W = HudZones.MINIMAP_W
+local FRAME_H = HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP
+local RIM = 7
+local OUTER = SIZE + 2 * RIM
+local INSET = 4
+local CX, CY = FRAME_W - INSET - OUTER / 2, INSET + OUTER / 2
+local RIM_R = SIZE / 2 + RIM / 2 -- radius of the rim's middle line (the rivets, ticks and the shield sit on it)
+local TICKS = 24
+local RIVET = 18 -- the "N" rivet and the zone shield
+local NIT = 22 -- a zoom rivet (drawn); its button keeps the touch size
+local NIT_ANGLES = { plus = 215, minus = 245 } -- degrees clockwise from north
+local SHIELD_ANGLE = 45
+-- the row under the medallion: the area plate right-aligned, the game clock left of it
+local ROW_Y = INSET + OUTER + 6
+local PLATE_W, PLATE_H = 186, 26
+local CHIP_PAD = 6
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
 local MONSTER_RANGE = 140
 local MONSTER_DOTS = 60
@@ -194,7 +221,12 @@ local function glyph(parent: Instance, text: string, color: string, position: Ve
 	return label
 end
 
-export type Props = { ShowWindow: (id: string) -> () }
+export type Props = {
+	ShowWindow: (id: string) -> (),
+	-- HUD R02: the frame's place in the HUD's layer (it stands on its own, UI/HudSlots.bind "minimap")
+	Position: Fusion.UsedAs<UDim2>?,
+	AnchorPoint: Fusion.UsedAs<Vector2>?,
+}
 
 local function Minimap(scope: Scope, props: Props): Instance
 	local labelsCovered = scope:Value(false) -- UI plan phase 2: an open window covers the minimap
@@ -219,7 +251,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	}) :: Frame
 	canvas.Parent = holder
 	local rotating = State.Value({ "account", "settings", "minimapRotate" })
-	local northPosition = scope:Value(UDim2.new(0.5, 0, 0, 12))
+	local northPosition = scope:Value(UDim2.new(0.5, 0, 0.5, -RIM_R))
 	local dynamic = scope:New("Frame")({
 		Name = "Dynamic",
 		BackgroundTransparency = 1,
@@ -611,12 +643,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 					holder.Rotation = -heading
 					arrowRotation:set(characterHeading - heading)
 					local angle = math.rad(-heading)
-					local r = SIZE / 2 - 12
-					northPosition:set(UDim2.new(0.5, math.sin(angle) * r, 0.5, -math.cos(angle) * r))
+					-- HUD R02: the "N" rivet runs round the rim
+					northPosition:set(UDim2.new(0.5, math.sin(angle) * RIM_R, 0.5, -math.cos(angle) * RIM_R))
 				else
 					holder.Rotation = 0
 					arrowRotation:set(characterHeading)
-					northPosition:set(UDim2.new(0.5, 0, 0, 12))
+					northPosition:set(UDim2.new(0.5, 0, 0.5, -RIM_R))
 				end
 			end
 			accumulator += dt
@@ -859,24 +891,59 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end)
 	)
 
-	local function zoomButton(text: string, delta: number, order: number): Instance
-		return scope:New("TextButton")({
-			LayoutOrder = order,
+	-- HUD R02: a point on the rim's middle line, `deg` clockwise from north, in the medallion's frame
+	local function onRim(deg: number): UDim2
+		local a = math.rad(deg)
+		return UDim2.new(0.5, math.sin(a) * RIM_R, 0.5, -math.cos(a) * RIM_R)
+	end
+
+	-- UI plan phase 4: + and − show while the pointer is over the minimap (always on a touch screen)
+	local hovered = scope:Value(false)
+	local zoomShown = scope:Computed(function(use): boolean
+		-- W29: no zoom on a phone in landscape (the map window zooms)
+		if use(PhoneLayout.Compact) then
+			return false
+		end
+		return use(Device.Touch) == true or use(hovered)
+	end)
+
+	-- HUD R02 (P3): a zoom rivet on the rim: a small iron nit with + / −, its button the touch size round it.
+	local function zoomButton(text: string, delta: number, deg: number, tipKey: string): Instance
+		local button = scope:New("TextButton")({
+			Name = if delta > 0 then "ZoomIn" else "ZoomOut",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = onRim(deg),
 			Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
-			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = Theme.HudAlpha,
-			Text = text,
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Large,
-			TextColor3 = Theme.Iron.Text,
-			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-				scope:New("UIStroke")({ Color = Theme.Brass.Line, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
-			},
+			BackgroundTransparency = 1,
+			Text = "",
+			ZIndex = 12,
+			Visible = zoomShown,
 			[OnEvent("Activated")] = function()
 				zoomIndex:set(math.clamp(Fusion.peek(zoomIndex) + delta, 1, #ZOOMS))
 			end,
+			[Children] = scope:New("TextLabel")({
+				Name = "Nit",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(NIT, NIT),
+				BackgroundColor3 = Theme.Iron.Raised,
+				Text = text,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.Heading,
+				ZIndex = 12,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1.5,
+						Color = Theme.Brass.Frame,
+					}),
+				},
+			}),
 		})
+		Tooltip.attach(scope, button :: GuiObject, Text.T(scope, tipKey))
+		return button
 	end
 
 	local mapName = scope:Computed(function(use): string
@@ -896,34 +963,32 @@ local function Minimap(scope: Scope, props: Props): Instance
 		local range = `{area.lv[1]}–{area.lv[2]}`
 		return Text.get(use, "area.label", { name = Text.get(use, area.nameKey), range = range })
 	end)
-	local caption = scope:New("TextLabel")({
-		Name = "MapName",
-		Visible = scope:Computed(function(use): boolean
-			return not use(labelsCovered)
-		end),
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.fromScale(1, 1),
-		Size = UDim2.fromOffset(SIZE + 30, 36),
+	-- HUD R02 (P5): the plate's chip: the area's levels ("12–18"), empty outside an area
+	local levels = scope:Computed(function(use): string
+		local area = use(AreaState.Current)
+		return if area then `{area.lv[1]}–{area.lv[2]}` else ""
+	end)
+	local bandColor = scope:Computed(function(use): Color3
+		local area = use(AreaState.Current)
+		if not area then
+			return Theme.Iron.Text
+		end
+		return Theme.readable(LevelBand.COLORS[AreaAdvice.bandOf(area, use(level) or 1)], "iron")
+	end)
+	local chipFont, chipSize = Theme.Fonts.BodyBold, Theme.TextSize.Tiny
+	local chipW = scope:Computed(function(use): number
+		local text = use(levels)
+		return if text == "" then 0 else TextMeasure.width(use, text, chipFont, chipSize) + 2 * CHIP_PAD
+	end)
+	local plate = scope:New("Frame")({
+		Name = "AreaPlate",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromOffset(FRAME_W, ROW_Y),
+		Size = UDim2.fromOffset(PLATE_W, PLATE_H),
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
-		RichText = true,
-		Text = scope:Computed(function(use): string
-			local area = use(areaName)
-			if area then
-				return AreaProfileText.escape(area)
-					.. AreaProfileText.iconRich((use(AreaState.Current) :: any).profile, " ", "iron")
-			end
-			return AreaProfileText.escape(use(mapName))
-		end),
-		TextScaled = true,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.Display,
-		TextColor3 = scope:Computed(function(use): Color3
-			local area = use(AreaState.Current)
-			if not area then
-				return Theme.Iron.Text
-			end
-			return Theme.readable(LevelBand.COLORS[AreaAdvice.bandOf(area, use(level) or 1)], "iron")
+		Visible = scope:Computed(function(use): boolean
+			return not use(labelsCovered) and not use(PhoneLayout.Compact)
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -932,50 +997,194 @@ local function Minimap(scope: Scope, props: Props): Instance
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Brass.Line,
 			}),
-			scope:New("UIPadding")({
-				PaddingLeft = UDim.new(0, Theme.Padding.Small),
-				PaddingRight = UDim.new(0, Theme.Padding.Small),
-				PaddingTop = UDim.new(0, 6),
-				PaddingBottom = UDim.new(0, 6),
+			-- the name: a fixed size, cut with "…" (the tooltip holds it whole), its profile's icon after it
+			scope:New("TextLabel")({
+				Name = "MapName",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(CHIP_PAD + 2, 0),
+				Size = scope:Computed(function(use): UDim2
+					local chip = use(chipW)
+					return UDim2.new(1, -(CHIP_PAD + 2) - (if chip > 0 then chip + 2 * 4 else CHIP_PAD), 1, 0)
+				end),
+				RichText = true,
+				Text = scope:Computed(function(use): string
+					local area = use(AreaState.Current)
+					if area then
+						return AreaProfileText.escape(Text.get(use, area.nameKey))
+							.. AreaProfileText.iconRich((area :: any).profile, " ", "iron")
+					end
+					return AreaProfileText.escape(use(mapName))
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.Heading,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
-			-- a long area name shrinks before it is cut (Studio test 2026-12-14: at Caption "Nawiedzone Ruiny · 24–31"
-			-- lost its levels)
-			scope:New("UITextSizeConstraint")({
-				MaxTextSize = Theme.TextSize.Body,
-				MinTextSize = NAME_MIN,
+			-- the levels on a chip ringed in the band's colour
+			scope:New("TextLabel")({
+				Name = "Levels",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -4, 0.5, 0),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(use(chipW), PLATE_H - 8)
+				end),
+				BackgroundColor3 = Theme.Iron.Sunken,
+				Visible = scope:Computed(function(use): boolean
+					return use(levels) ~= ""
+				end),
+				Text = levels,
+				FontFace = chipFont,
+				TextSize = chipSize,
+				TextColor3 = bandColor,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Color = bandColor,
+						Transparency = 0.3,
+					}),
+				},
 			}),
 		},
-	}) :: TextLabel
+	}) :: Frame
 	Tooltip.attach(
 		scope,
-		caption,
+		plate,
 		scope:Computed(function(use): string
 			local area = use(areaName)
 			local map = use(mapName)
 			return if area and map ~= "" then `{map} · {area}` else area or map
 		end)
 	)
-	-- UI plan phase 4: + and − show while the pointer is over the minimap (always on a touch screen)
-	local hovered = scope:Value(false)
+
+	-- HUD R02 (P3): the zone as a small shield on the rim (green / amber / red), its name in the tooltip
+	local pvpKind = scope:Computed(function(use): string?
+		local z = use(zone)
+		return if type(z) == "table" and ZONE_COLORS[z.pvp] then z.pvp else nil
+	end)
+	local shield = scope:New("Frame")({
+		Name = "ZoneShield",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = onRim(SHIELD_ANGLE),
+		Size = UDim2.fromOffset(RIVET - 4, RIVET),
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			local kind = use(pvpKind)
+			return if kind then ZONE_COLORS[kind] else Theme.Iron.Heading
+		end),
+		Visible = scope:Computed(function(use): boolean
+			return use(pvpKind) ~= nil
+		end),
+		ZIndex = 11,
+		[Children] = {
+			-- a shield: round shoulders, a pointed foot (the lower corners rounded more)
+			scope:New("UICorner")({ CornerRadius = UDim.new(0.35, 0) }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = 1.5,
+				Color = Theme.Shade,
+			}),
+			scope:New("UIGradient")({
+				Rotation = 90,
+				Transparency = NumberSequence.new(0, 0.25),
+			}),
+		},
+	}) :: Frame
+	Tooltip.attach(
+		scope,
+		shield,
+		scope:Computed(function(use): string
+			local kind = use(pvpKind)
+			return if kind then Text.get(use, `zone.{kind}`) else ""
+		end)
+	)
+
+	-- HUD R02 (P3): the scale of ticks on the rim (every third longer)
+	local ticks: { Instance } = {}
+	for i = 0, TICKS - 1 do
+		local deg = i * 360 / TICKS
+		local long = i % 3 == 0
+		table.insert(
+			ticks,
+			scope:New("Frame")({
+				Name = "Tick",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = onRim(deg),
+				Size = UDim2.fromOffset(2, if long then RIM - 1 else RIM - 3),
+				Rotation = deg,
+				BorderSizePixel = 0,
+				BackgroundColor3 = Theme.Brass.Line,
+				BackgroundTransparency = if long then 0.1 else 0.45,
+			})
+		)
+	end
+
+	-- HUD R02: the phone's counter-scale of the clock (the minimap is drawn at 0.5-0.6 there)
+	local clockScale = scope:Computed(function(use): number
+		if not use(PhoneLayout.Compact) then
+			return 1
+		end
+		local place = use(PhoneLayout.Places).minimap
+		local s = if place then place.scale or 1 else 1
+		return if s > 0 then 1 / s else 1
+	end)
+	local clock = GameClock.new(scope, {
+		Hidden = labelsCovered,
+		AnchorPoint = scope:Computed(function(use): Vector2
+			return if use(PhoneLayout.Compact) then Vector2.new(0, 1) else Vector2.new(1, 0.5)
+		end),
+		Position = scope:Computed(function(use): UDim2
+			if use(PhoneLayout.Compact) then
+				return UDim2.fromOffset(0, FRAME_H)
+			end
+			return UDim2.fromOffset(FRAME_W - PLATE_W - 6, ROW_Y + PLATE_H / 2)
+		end),
+	})
+	scope:New("UIScale")({ Scale = clockScale, Parent = clock })
 
 	local root = scope:New("Frame")({
 		Name = "Minimap",
-		LayoutOrder = 2,
+		Position = props.Position,
+		AnchorPoint = props.AnchorPoint,
 		[OnEvent("MouseEnter")] = function()
 			hovered:set(true)
 		end,
 		[OnEvent("MouseLeave")] = function()
 			hovered:set(false)
 		end,
-		Size = UDim2.fromOffset(SIZE + 44, SIZE + 46),
+		Size = UDim2.fromOffset(FRAME_W, FRAME_H),
 		BackgroundTransparency = 1,
 		[Children] = {
 			PhoneLayout.UIScale(scope, "minimap"), -- W29
+			-- HUD R02 (P3): the forged iron rim under the disc (one ring: no zone-coloured second one), its dark outer edge
+			scope:New("Frame")({
+				Name = "Rim",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(CX, CY),
+				Size = UDim2.fromOffset(OUTER, OUTER),
+				BackgroundColor3 = Theme.Iron.Hover,
+				ZIndex = 1,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIGradient")({
+						Rotation = 90,
+						Color = ColorSequence.new(Theme.Iron.Hover, Theme.Iron.Sunken),
+					}),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1.5,
+						Color = Theme.Shade,
+					}),
+					ticks :: any,
+				},
+			}),
 			scope:New("CanvasGroup")({
 				Name = "Disc",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(CX, CY),
 				Size = UDim2.fromOffset(SIZE, SIZE),
+				ZIndex = 2,
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					local map = Maps.get(use(mapId) or "")
 					return MapSketch.background(if map then map.biome else "grass")
@@ -1012,76 +1221,63 @@ local function Minimap(scope: Scope, props: Props): Instance
 						-- S119: the player silhouette (turns with the label) once loaded.
 						[Children] = ArtIcon.Image(scope, { Key = PLAYER_ART, Tint = Theme.Iron.Link, ZIndex = 10 }),
 					}),
+				},
+			}),
+			-- HUD R02: the thin brass line where the disc meets the rim, the rivets and the shield on the rim
+			scope:New("Frame")({
+				Name = "Medallion",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(CX, CY),
+				Size = UDim2.fromOffset(OUTER, OUTER),
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+				[Children] = {
+					scope:New("Frame")({
+						Name = "Hairline",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(SIZE + 2, SIZE + 2),
+						BackgroundTransparency = 1,
+						ZIndex = 3,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+							scope:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								Thickness = 1,
+								Color = Theme.Brass.Frame,
+								Transparency = 0.2,
+							}),
+						},
+					}),
 					scope:New("TextLabel")({
 						Name = "North",
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = northPosition,
-						Size = UDim2.fromOffset(16, 16),
-						BackgroundTransparency = 1,
+						Size = UDim2.fromOffset(RIVET, RIVET),
+						BackgroundColor3 = Theme.Iron.Sunken,
 						Text = "N",
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
+						TextSize = Theme.TextSize.Tiny,
 						TextColor3 = Theme.Iron.Heading,
-						ZIndex = 10,
+						ZIndex = 11,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+							scope:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								Thickness = 1.5,
+								Color = Theme.Brass.Frame,
+							}),
+						},
 					}),
+					shield,
+					zoomButton("+", 1, NIT_ANGLES.plus, "hud.minimap.zoomIn"),
+					zoomButton("−", -1, NIT_ANGLES.minus, "hud.minimap.zoomOut"),
 				},
 			}),
-			-- S136: the brass frame around the disc
-			scope:New("Frame")({
-				Name = "Frame",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, -SIZE / 2, 0, SIZE / 2),
-				Size = UDim2.fromOffset(SIZE + 6, SIZE + 6),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					scope:New("UIStroke")({ Thickness = Theme.Size.FrameOuter, Color = Theme.Brass.Frame }),
-				},
-			}),
-			-- Ring with the zone colour
-			scope:New("Frame")({
-				Name = "Ring",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
-				Size = UDim2.fromOffset(SIZE, SIZE),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					scope:New("UIStroke")({
-						Thickness = Theme.Stroke.Thick,
-						Color = scope:Computed(function(use): Color3
-							local z = use(zone)
-							return if type(z) == "table"
-								then ZONE_COLORS[z.pvp] or Theme.Iron.Heading
-								else Theme.Iron.Heading
-						end),
-					}),
-				},
-			}),
-			scope:New("Frame")({
-				Name = "Zoom",
-				-- W29: no zoom buttons on a phone in landscape (scaled they would be under MinTouch; the map window zooms);
-				-- UI plan phase 4: on PC only under the pointer
-				Visible = scope:Computed(function(use): boolean
-					if use(PhoneLayout.Compact) then
-						return false
-					end
-					return use(Device.Touch) == true or use(hovered)
-				end),
-				AnchorPoint = Vector2.new(0, 0),
-				Position = UDim2.fromOffset(0, SIZE - 2 * Theme.Size.MinTouch - 6),
-				Size = UDim2.fromOffset(Theme.Size.MinTouch, 2 * Theme.Size.MinTouch + 6),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-					zoomButton("+", 1, 1),
-					zoomButton("−", -1, 2),
-				},
-			}),
-			-- UI plan phase 4 (plan §3 row 12): one caption under the disc instead of two lines: the monster area the
-			-- player stands in (S20: its name and levels in its band colour, S33: its profile's icon) or, outside one,
-			-- the map's or the zone's name; the tooltip names both. It sits inside the frame, so nothing hangs under it.
-			caption,
+			-- UI plan phase 4 (plan §3 row 12): one caption under the disc: the monster area the player stands in or,
+			-- outside one, the map's or the zone's name; HUD R02: on a plate with a level chip, the clock beside it
+			clock,
+			plate,
 		},
 	}) :: Frame
 	-- UI plan phase 2 (Studio audit 2026-10-31): the caption steps out of sight while an open window covers the minimap

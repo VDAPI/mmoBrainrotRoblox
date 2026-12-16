@@ -439,8 +439,9 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))
 		T.expect(busy.bark).toEqual(rect(22, 516, 402, 592))
-		-- owner 2026-12-07: the default bar of Logic/HudBar (eight views and the "⋯"), clear of the target band
-		T.expect(busy.menuBar).toEqual(rect(1366, 22, 1898, 74))
+		-- owner 2026-12-07: the default bar of Logic/HudBar, clear of the target band; HUD R02 P6: six views and one more
+		-- cell (Hud/MenuBelt draws 6 x 44 + the ☰ and the gear, 395 px, inside it)
+		T.expect(busy.menuBar).toEqual(rect(1486, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
 		T.expect(busy.column).toEqual(rect(1598, 356 + 52 + 52, 1898, 830))
@@ -510,8 +511,13 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(t.effectsW).toBe(26 * 8 + 28)
 		T.expect(t.effectsH).toBe(26 + 14)
 		-- the minimap's frame (its height is in HudStack.RIGHT_TOP), the guide bar, the arena panel, the party rows
-		has(hud .. "Minimap.luau", "local SIZE = 220")
-		has(hud .. "Minimap.luau", "UDim2.fromOffset(SIZE + 44, SIZE + 46)")
+		-- HUD R02 minimapa: the frame keeps the zone's size, the medallion (disc 188) stands inside it
+		has(hud .. "Minimap.luau", "local FRAME_W = HudZones.MINIMAP_W")
+		has(
+			hud .. "Minimap.luau",
+			"local FRAME_H = HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP"
+		)
+		has(hud .. "Minimap.luau", "Size = UDim2.fromOffset(FRAME_W, FRAME_H)")
 		T.expect(HudZones.MINIMAP_W).toBe(220 + 44)
 		T.expect(HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP).toBe(220 + 46)
 		has(hud .. "NavBar.luau", `local WIDTH = {HudZones.GUIDE_W}`)
