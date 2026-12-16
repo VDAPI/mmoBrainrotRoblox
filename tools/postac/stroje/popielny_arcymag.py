@@ -35,9 +35,18 @@ Versions (renders art/zespol/postac/popielny_arcymag/vN_*; the script applies th
        mask with a carved brow and fewer cracks, a black coal with glowing cracks (an amber egg read as a beetle),
        a graphite robe lining with ember only at the edges (a red lining showed through the back in the walk as a
        grid of red cells), a shorter under-skirt, the back hem 0.06 shorter (the running foot); 0 clipping
+  v3   (default; critic 3.6 on v2: the cut 1:1 the Frost Mage's) its own cut: warm ash graphite (#3D3836-ish,
+       recesses #2B2725, wear #6E6660) with the lower quarter of the robe and the capelet scorched to ash #8A827A;
+       an asymmetric capelet (the right side ~0.4 longer at the back, the left shorter, burnt back into bays and
+       holes); the back of the hem split into three burnt tongues of different length (denser columns at the back);
+       the grimoire 1.5x behind the right hip on two chains 0.5 under the belt, a Neon ember stone on its cover; ash
+       strips to the knees; the bone mask with 3 big + 2 small horns at their own angles, pores, yellowed hollows,
+       light rims, one thin strap with a round buckle; the ember hierarchy (collar top and hem 0.24 deep and hot,
+       cuffs and capelet edges ~45% narrower and broken), uneven collar teeth; the only PointLight in the collar,
+       the pendant's coal Neon only; wool instead of velvet sheen (it read navy under the blue sky)
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/popielny_arcymag.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|both] [--no-render] [--fast]   (default v2)
+     [--variant v1a|v1b|v2|v3|both] [--no-render] [--fast]   (default v3)
 The kit (popielny_arcymag_geo / _kit / _paint) is the Mag Szronu v4 kit (zespol/postac/mag_szronu-v4, itself the
 Kapłan Świtu v4 kit) with flame / ember motifs and the smouldering-edge painter added.
 """
@@ -113,6 +122,9 @@ COPPER = "#B0643A"
 
 def pal():
     """Per-variant colours of the under-robe, the over-robe and the outer layer."""
+    if cut3():
+        return {"under": CHAR_RED, "under_band": SOOT3, "robe": ASH_G, "robe_band": ASH_G_D, "damask": "#45403D",
+                "outer": CAPE3, "outer_band": SOOT3, "outer_lining": EMBER_D, "thread": SILVER_T}
     if v2():
         return {"under": CHAR_RED, "under_band": SOOT, "robe": GRAPHITE, "robe_band": SOOT, "damask": "#3E3C43",
                 "outer": "#827C77", "outer_band": SOOT, "outer_lining": EMBER_D, "thread": SILVER_T}
@@ -141,6 +153,23 @@ def v4s():
 
 def v2():
     return VARIANT not in ("v1a", "v1b")
+
+
+def cut3():
+    """v3: the Ashen Archmage's own cut (an asymmetric burnt capelet, a back hem split into three tongues, the book
+    behind the right hip), the warm ash-graphite palette and the ember hierarchy."""
+    return VARIANT == "v3"
+
+
+# v3 palette: warm ash graphite (no navy cast), its recesses, its worn spots, the ashy scorch on the lower quarter
+ASH_G = "#413833"  # ~#3D3836 pushed a touch warmer: the dusk key and rim lights are blue
+ASH_G_D = "#2B2725"
+ASH_G_W = "#6E6660"
+ASH_BURN = "#8A827A"
+CAPE3 = "#766B62"  # the capelet: a step lighter, warm charcoal-ash (the back reads grey-charcoal in the 1x camera)
+SOOT3 = "#2E2A28"
+SOOT3_L = "#4A4340"
+NEON = "#FF8A3C"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -194,6 +223,46 @@ def on_skirt(t_deg, z, out=0.0):
     a, b, cy, amp = skirt_at(z)
     x, y = G.se(math.radians(t_deg), a + amp + out, b + amp + out, SK_N)
     return Vector((x, y + cy, z))
+
+
+def ring_w(c, a, b, n, count, t0, t1, k=0.4):
+    """v3: an open superellipse ring whose columns crowd at the back (t = 90) and thin out at the front edges
+    (u + k sin(2 pi u) / 2 pi): the back hem's tongues and slits get the columns."""
+    pts = []
+    for i in range(count):
+        u = i / (count - 1)
+        uu = u + k * math.sin(2 * math.pi * u) / (2 * math.pi)
+        x, y = G.se(math.radians(t0 + (t1 - t0) * uu), a, b, n)
+        pts.append(c + X * x + Y * y)
+    return pts
+
+
+def back_tongues(row, cy):
+    """v3: the back of the hem split into three burnt tongues of different length (tips -0.02 / +0.14 / +0.30 from
+    the hem line) by two deep slits (0.58-0.62 up) and two shallower ones at the side panels; each tongue a rounded
+    point, a little skewed. t = the angle round the skirt (90 = the back, > 90 = the wearer's right)."""
+    edges = [(34.0, 0.26), (68.0, 0.78), (102.0, 0.72), (142.0, 0.30)]
+    tips = [0.16, -0.03, 0.30]
+    skew = [0.25, -0.15, 0.2]
+    for p in row:
+        t = math.degrees(math.atan2(p.y - cy, p.x))
+        if t < -90:
+            t += 360
+        dz = 0.0
+        if edges[0][0] - 14 <= t < edges[0][0]:
+            dz = edges[0][1] * ss(edges[0][0] - 14, edges[0][0], t) ** 2
+        elif edges[-1][0] < t <= edges[-1][0] + 14:
+            dz = edges[-1][1] * ss(edges[-1][0] + 14, edges[-1][0], t) ** 2
+        else:
+            for k in range(3):
+                (e0, l0), (e1, l1) = edges[k], edges[k + 1]
+                if e0 <= t <= e1:
+                    mid = (e0 + e1) / 2 + skew[k] * (e1 - e0) / 2 * 0.5
+                    u = (t - mid) / ((mid - e0) if t < mid else (e1 - mid))
+                    lift = l0 if u < 0 else l1
+                    dz = tips[k] + (lift - tips[k]) * abs(u) ** 2.3
+                    break
+        p.z += dz
 
 
 def outward(t_deg):
@@ -446,12 +515,15 @@ def lay_damask(col, spacing=0.24, size=0.05, relief=0.22, seed=4):
 
 
 def lay_ember_edge(where="bottom", depth=0.15, seed=1, jag=0.55, crust=0.5, veins=1.0, sparks=1.0, holes=0,
-                   hot=1.0):
+                   hot=1.0, gaps=0.0, edge_k=1.0, holes_side=0.0, scorch_k=1.0):
     """The signature: a smouldering edge. From the edge in: a thin patchy ash crust, a hot orange band
     (#FFD58E -> #FFB35C), ember red (#A2442F), char (soot black with grain), then a scorched blend into the cloth.
     The boundary wanders (two noise octaves) so no band is a ruler line; glowing cracks (veins) run in from the
     ember into the char, sparks speckle the scorch, optional burn holes (char spot with a glowing rim) near the hem.
-    where: bottom / top / edges (open edges) / both (bottom + edges)."""
+    where: bottom / top / edges (open edges) / both (bottom + edges).
+    v3 (the ember hierarchy): edge_k > 1 makes the open edges' band narrower than the bottom's (distance scaled);
+    gaps (0..1) breaks the band into runs: in the gaps the hot band cools to ember red / char; holes_side -1 / 1
+    puts the burn holes only on the canvas' left / right half (su < 0 = the wearer's left on the open rings)."""
     def f(cv):
         rng = np.random.default_rng(seed)
         if where == "bottom":
@@ -459,14 +531,17 @@ def lay_ember_edge(where="bottom", depth=0.15, seed=1, jag=0.55, crust=0.5, vein
         elif where == "top":
             d = cv.H - cv.sv
         elif where == "edges":
-            d = cv.edge.copy() if not cv.closed else np.full_like(cv.sv, 9.0)
+            d = cv.edge.copy() * edge_k if not cv.closed else np.full_like(cv.sv, 9.0)
         else:
-            d = np.minimum(cv.sv, cv.edge if not cv.closed else 9.0)
+            d = np.minimum(cv.sv, cv.edge * edge_k if not cv.closed else 9.0)
         n1 = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.11), rng)
         n2 = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.035), rng)
         n3 = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), rng)
         de = d + depth * (jag * 0.5 * n1 + 0.16 * n2)
         t = de / depth
+        if gaps > 0:  # runs and breaks along the edge (cells ~0.3 studs): the hot band cools in the breaks
+            gn = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.30), np.random.default_rng(seed + 977))
+            t = t + 0.55 * gaps * np.clip((gn + 0.05) / 0.35, 0, 1)
         ember = _stops(t, [(-0.2, "#8E8780"), (0.0, EMBER_HOT), (0.16, EMBER), (0.40, EMBER_R), (0.62, EMBER_D),
                            (0.80, "#1C1817"), (1.0, "#211D1C")])
         if hot != 1.0:
@@ -474,7 +549,7 @@ def lay_ember_edge(where="bottom", depth=0.15, seed=1, jag=0.55, crust=0.5, vein
         # the char keeps a coarse grain (never a flat black)
         ember = ember * (1 + 0.18 * n2[..., None] * (t > 0.6)[..., None])
         blend = np.clip((t - 0.85) / 0.65, 0, 1) ** 1.2
-        scorch = 1 - 0.45 * np.clip(1 - (t - 0.85) / 1.2, 0, 1) * (t > 0.85)
+        scorch = 1 - 0.45 * scorch_k * np.clip(1 - (t - 0.85) / 1.2, 0, 1) * (t > 0.85)
         cv.img = ember * (1 - blend[..., None]) + cv.img * (scorch * blend)[..., None]
         # the ash crust at the very edge: patchy pale grey flakes
         cr = (t < 0.05 + 0.12 * n3) & (t > -1.0) & (n3 > 0.05)
@@ -540,6 +615,8 @@ def lay_ember_edge(where="bottom", depth=0.15, seed=1, jag=0.55, crust=0.5, vein
         # burn holes near the hem
         for _ in range(holes):
             su = r.uniform(-cv.W / 2 * 0.9, cv.W / 2 * 0.9)
+            if holes_side:
+                su = holes_side * abs(su) * r.uniform(0.25, 1.0) / 0.9 if abs(su) > 0.02 else holes_side * 0.2
             sv = depth * r.uniform(1.4, 3.2)
             if sv > cv.H * 0.9:
                 continue
@@ -578,7 +655,7 @@ def lay_scorch(height=0.6, amount=0.35, seed=3, tongues=1.0):
     return f
 
 
-def lay_ash_dust(amount=0.12, seed=5, specks=1.0):
+def lay_ash_dust(amount=0.12, seed=5, specks=1.0, col="#8C8680"):
     """Ash dust on dark cloth: lighter grey worn patches and fine specks (a soot field never reads as a flat
     black hole)."""
     def f(cv):
@@ -586,7 +663,7 @@ def lay_ash_dust(amount=0.12, seed=5, specks=1.0):
         n = P.value_noise(cv.h, cv.w, max(5, cv.ppu * 0.12), rng)
         n2 = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.02), rng)
         patch = np.clip((n - 0.15) / 0.6, 0, 1) * (0.6 + 0.4 * n2)
-        ash = P.hexf("#8C8680")
+        ash = P.hexf(col)
         k = (amount * patch)[..., None]
         cv.img = cv.img * (1 - k) + ash[None, None, :] * k
         if specks > 0:
@@ -599,6 +676,35 @@ def lay_ash_dust(amount=0.12, seed=5, specks=1.0):
                 d.ellipse((x - e, y - e, x + e, y + e), fill=(150, 144, 136, int(r.uniform(40, 110))))
             a = np.asarray(lay, np.float32) / 255.0
             cv.img = cv.img * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
+    return f
+
+
+def lay_ash_burn(frac=0.25, col=ASH_BURN, seed=11, strength=0.75, char=ASH_G_D):
+    """v3: the lower quarter of a cloth scorched to pale ash (#8A827A): an irregular front of tongues and bays
+    (height varies 0.45..1.35 of frac across the width, two noise octaves), a thin dark char line along the front,
+    mottled ash inside (lighter flakes, darker smudges) - not a straight band."""
+    def f(cv):
+        rng = np.random.default_rng(seed)
+        r = random.Random(seed)
+        xs = (cv.U[0] - 0.5) * cv.W
+        prof = np.zeros(cv.w, np.float32)
+        for _ in range(int(cv.W * 2.5) + 2):
+            c = r.uniform(-cv.W / 2, cv.W / 2)
+            wd = r.uniform(0.06, 0.22)
+            prof = np.maximum(prof, r.uniform(0.3, 1.0) * np.exp(-((xs - c) / wd) ** 2))
+        n1 = P.value_noise(cv.h, cv.w, max(5, cv.ppu * 0.10), rng)
+        n2 = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.03), rng)
+        front = cv.H * frac * (0.70 + 0.65 * prof)[None, :] * (1 + 0.18 * n1)
+        dist = cv.sv - front  # < 0 inside the burn
+        inside = np.clip(-dist / 0.06, 0, 1)
+        mott = 0.75 + 0.25 * n2 + 0.12 * n1
+        a = P.hexf(col)[None, None, :] * mott[..., None]
+        k = (strength * inside * (0.7 + 0.3 * np.clip(n1 + 0.5, 0, 1)))[..., None]
+        cv.img = cv.img * (1 - k) + a * k
+        line = np.exp(-(dist / 0.022) ** 2) * (0.65 + 0.35 * n2)
+        kl = (0.75 * line)[..., None]
+        cv.img = cv.img * (1 - kl) + P.hexf(char)[None, None, :] * kl
+        cv.hgt = np.where(inside > 0.5, cv.hgt - 0.08 * (0.5 + 0.5 * n2), cv.hgt)
     return f
 
 
@@ -625,14 +731,14 @@ def lay_bandage(width=0.09, slope=0.55, col=ASH_PALE, seed=7, gap=0.01):
     return f
 
 
-def lay_fire_sigil(sv_top, r, col=SILVER_T, ground=SOOT):
+def lay_fire_sigil(sv_top, r, col=SILVER_T, ground=SOOT, su0=0.0):
     """The flame sigil on the back: a soot disc, a brass-thread double ring with eight flame runes between the
     rings, a big triple flame inside (ember red, orange, a pale-gold core), sparks round the outside."""
     def f(cv):
         c = P.rgb8(P.hexf(col))
 
         def draw(d):
-            x, y = cv.px(0.0, cv.H - sv_top)
+            x, y = cv.px(su0, cv.H - sv_top)
             R = r * cv.ppu
             g = P.rgb8(P.hexf(ground))
             d.ellipse((x - R * 1.06, y - R * 1.06, x + R * 1.06, y + R * 1.06), fill=g)
@@ -730,12 +836,18 @@ def lay_bone(seed=3):
         n2 = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.012), rng)
         cv.mul(1 + 0.07 * n + 0.05 * n2)
         soot = np.clip((P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.09), rng) - 0.25) / 0.5, 0, 1)
-        k = (0.45 * soot)[..., None]
-        cv.img = cv.img * (1 - k) + P.hexf("#3E3631")[None, None, :] * k
+        if cut3():  # v3: old bone: yellowed (#8E7F62) in the hollows instead of soot, a little soot only
+            k = (0.70 * soot)[..., None]
+            cv.img = cv.img * (1 - k) + P.hexf("#8E7F62")[None, None, :] * k
+            k = (0.18 * np.clip(soot - 0.5, 0, 1))[..., None]
+            cv.img = cv.img * (1 - k) + P.hexf("#3E3631")[None, None, :] * k
+        else:
+            k = (0.45 * soot)[..., None]
+            cv.img = cv.img * (1 - k) + P.hexf("#3E3631")[None, None, :] * k
         r = random.Random(seed)
         lay = Image.new("L", (cv.w, cv.h), 0)
         d = ImageDraw.Draw(lay)
-        for _ in range(int(cv.W * cv.H * (30 if v2() else 140)) + 3):
+        for _ in range(int(cv.W * cv.H * (70 if cut3() else 30 if v2() else 140)) + 3):
             x, y = r.uniform(0, cv.w), r.uniform(0, cv.h)
             pts = [(x, y)]
             a = r.uniform(0, 2 * math.pi)
@@ -757,6 +869,28 @@ def lay_bone(seed=3):
         cv.mul(k.astype(np.float32))
         # a carved groove along the brow (two thirds up)
         cv.mul((1 - 0.30 * np.exp(-((cv.sv - 0.62 * cv.H) / 0.012) ** 2)).astype(np.float32))
+        if cut3():
+            # yellowing pooled in the groove and the lower carved edge (the hollows)
+            hol = np.exp(-((cv.sv - 0.62 * cv.H) / 0.03) ** 2) + np.exp(-cv.sv / 0.05)
+            k = (0.45 * np.clip(hol, 0, 1))[..., None]
+            cv.img = cv.img * (1 - k) + P.hexf("#8E7F62")[None, None, :] * k
+            # lighter worn rims: the top edge (the horns) and the open sides catch the light
+            rim = np.exp(-np.maximum(cv.H - cv.sv, 0) / 0.022)
+            if not cv.closed:
+                rim = np.maximum(rim, np.exp(-np.maximum(cv.edge, 0) / 0.018))
+            k = (0.55 * rim)[..., None]
+            cv.img = cv.img * (1 - k) + P.hexf("#E6DCC2")[None, None, :] * k
+            # pores: tiny dark pits with a lit lower lip
+            lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
+            d = ImageDraw.Draw(lay)
+            for _ in range(int(cv.W * cv.H * 900) + 20):
+                x, y = r.uniform(0, cv.w), r.uniform(0, cv.h)
+                e = r.uniform(0.0025, 0.006) * cv.ppu
+                d.ellipse((x - e, y - e, x + e, y + e), fill=(92, 80, 60, int(r.uniform(90, 170))))
+                d.point((x, y + e + 1), fill=(236, 226, 200, 90))
+            a = np.asarray(lay, np.float32) / 255.0
+            cv.img = cv.img * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
+            cv.hgt = cv.hgt - 0.2 * a[..., 3]
     return f
 
 
@@ -934,6 +1068,80 @@ def styles(variant):
     st["book_pages"] = dict(col="#D8C9A6", weave=0.0, slub=0.0, mottle=0.05, fold_amount=0.0, layers=[lay_pages()])
     st["chainlinks"] = dict(kind="silver", col=BRASS, tarnish=0.1, engrave=engrave_links(), density=0.6)
     st["copper"] = dict(kind="brass", col=COPPER, patina=0.12)
+    if cut3():
+        st["book_cover"] = dict(col="#6E3A28", weave=0.0, slub=0.0, mottle=0.14, fold_amount=0.0, density=1.6,
+                                layers=[lay_tooled_cover()])
+        st.update(styles_v3(pl, th, emb, cap))
+    return st
+
+
+def styles_v3(pl, th, emb, cap):
+    """v3: warm ash graphite (recesses #2B2725, worn #6E6660), the lower quarter of the robe and the capelet scorched
+    to ash (#8A827A), the ember hierarchy: widest and hottest on the collar's top edge and the robe's hem (depth
+    0.26), 40-50% narrower and broken into runs on the cuffs and the capelets' edges."""
+    st = {}
+    wear = lay_ash_dust(0.22, 145, 0.5, ASH_G_W)
+    robe_edge = [lay_band("edges", 0.075, pl["robe_band"], th, motif="flamerune", motif_col=EMBER_R, spacing=0.12,
+                          motif_size=0.34),
+                 lay_band("edges", 0.012, BRASS, BRASS, motif="dots", motif_col=BRASS, lines=0, spacing=1)]
+    st["lining_robe"] = dict(col=ASH_G_D, weave=0.0, slub=0.0, mottle=0.08, fold_amount=0.18, density=0.4,
+                             edge_light=0.0, layers=[
+        lay_band("edges", 0.10, EMBER_D, EMBER_D, motif="dots", motif_col=EMBER_D, lines=0, spacing=1),
+        lay_ember_edge("both", 0.12, 143, veins=0.0, sparks=0.3, edge_k=2.0)])
+    st["robe_torso"] = dict(col=ASH_G, weave=0.0, slub=0.03, mottle=0.08, fold_amount=0.22, relief=emb,
+                            ridge=0.5, layers=[
+        lay_linen_folds(0.4, 0.06), lay_damask(pl["damask"], 0.36, 0.08), wear,
+        lay_sewn_seams((-0.45, 0.45), 0.78, 1.12), lay_side_fold((-0.45, 0.45), top_frac=0.24)]
+        + robe_edge + [lay_band_shadows([], edges=0.09),
+                       lay_ember_edge("edges", 0.03, 147, veins=0.0, sparks=0.3, crust=0.2, gaps=0.6), cap])
+    st["robe_skirt"] = dict(col=ASH_G, weave=0.0, slub=0.03, mottle=0.08, fold_amount=0.34, relief=emb,
+                            ridge=0.5, layers=[
+        lay_linen_folds(0.42, 0.06), lay_damask(pl["damask"], 0.40, 0.09, 0.22, 9), wear,
+        lay_sewn_seams((-0.62, -0.18, 0.18, 0.62), 0.78, 1.12), lay_creases(11, 0.45, 3, 0.18),
+        lay_side_fold((-0.62, 0.62), top_frac=0.0),
+        lay_ash_burn(0.25, ASH_BURN, 149, 0.92)]
+        + robe_edge + [lay_band_shadows([], edges=0.09),
+                       lay_ember_edge("both", 0.24, 151, holes=6, hot=1.06, edge_k=2.2, crust=0.6, veins=0.35,
+                                      sparks=0.5, scorch_k=0.2), cap])
+    st["sleeve"] = dict(col=ASH_G, weave=0.0, slub=0.03, mottle=0.08, fold_amount=0.34, relief=emb, ridge=0.5,
+                        layers=[
+        lay_linen_folds(0.3, 0.06), lay_damask(pl["damask"], 0.34, 0.075, 0.22, 13), wear,
+        lay_scorch(0.30, 0.25, 15),
+        lay_band("bottom", 0.06, pl["robe_band"], th, motif="rune", motif_col=th, spacing=0.07,
+                 offset=0.62, motif_size=0.36),
+        lay_sewn_seams((0.0,), 0.78, 1.12), lay_creases(5, 0.25, 11, 0.12),
+        lay_band_shadows([(0.62, 0.68)]),
+        lay_ember_edge("bottom", 0.13, 153, holes=1, gaps=0.6, hot=0.92, veins=0.5), cap])
+    st["capelet"] = dict(col=CAPE3, weave=0.0, slub=0.03, mottle=0.09, fold_amount=0.30, relief=emb, ridge=0.4,
+                         layers=[
+        lay_linen_folds(0.36, 0.06), lay_ash_dust(0.16, 155, 0.5, ASH_G_W), lay_creases(8, 0.5, 157, 0.14),
+        lay_ash_burn(0.25, ASH_BURN, 159, 0.85),
+        lay_fire_sigil(0.62, 0.17, th, ground=SOOT3, su0=0.30),
+        lay_band("edges", 0.06, pl["outer_band"], th, motif="rune", motif_col=th, spacing=0.09,
+                 motif_size=0.34),
+        lay_band_shadows([], edges=0.06),
+        lay_ember_edge("both", 0.13, 161, holes=9, holes_side=-1.0, gaps=0.55, edge_k=1.6, hot=0.92, veins=0.5,
+                       scorch_k=0.3), cap])
+    st["tier"] = dict(col=SOOT3_L, weave=0.0, slub=0.03, mottle=0.10, fold_amount=0.26, relief=emb, ridge=0.4,
+                      layers=[
+        lay_linen_folds(0.3, 0.06), lay_ash_dust(0.20, 163, 0.8, ASH_G_W), lay_lines_v(0.09, ASH_G_D, 0.005),
+        lay_band("top", 0.05, ASH_G_D, th, motif="rune", motif_col=th, spacing=0.08, motif_size=0.36),
+        lay_band("edges", 0.045, ASH_G_D, th, motif="flamerune", motif_col=EMBER_R, spacing=0.09, motif_size=0.36),
+        lay_ember_edge("both", 0.12, 165, holes=2, holes_side=-1.0, gaps=0.6, edge_k=1.6, hot=0.92), cap])
+    st["collar"] = dict(col=SOOT3_L, weave=0.0, slub=0.03, mottle=0.09, fold_amount=0.0, relief=emb, layers=[
+        lay_ash_dust(0.14, 167, 0.6, ASH_G_W), lay_lines_v(0.07, ASH_G_D, 0.006),
+        lay_band("bottom", 0.06, ASH_G_D, th, motif="rune", motif_col=th, spacing=0.08, motif_size=0.36,
+                 offset=0.02),
+        lay_ember_edge("top", 0.24, 169, jag=0.8, hot=1.08, crust=0.35), cap])
+    st["lining_collar"] = dict(col=EMBER_D, weave=0.0, slub=0.0, mottle=0.1, fold_amount=0.0, density=0.6,
+                               edge_light=0.0, layers=[
+        lay_lines_v(0.07, "#3E1812", 0.008), lay_ember_edge("top", 0.32, 171, jag=0.8, sparks=1.5, hot=1.08)])
+    st["strip"] = dict(col="#7A726B", weave=0.0, slub=0.05, mottle=0.10, fold_amount=0.0, layers=[
+        lay_ash_dust(0.18, 173, 0.6, "#A59D94"), lay_scorch(0.45, 0.45, 175, 1.5),
+        lay_band("top", 0.05, SOOT3, th, motif="rune", motif_col=th, spacing=0.08),
+        lay_ember_edge("bottom", 0.09, 177, jag=1.0, holes=2, gaps=0.4)])
+    st["trousers"] = dict(col="#2A2624", weave=0.04, weave_period=0.03, slub=0.0, mottle=0.07, layers=[
+        lay_sewn_seams((0.0,), 0.8, 1.08), lay_ash_dust(0.10, 41, 0.5, ASH_G_W)])
     return st
 
 
@@ -1002,7 +1210,8 @@ def fur_tufts(specs, name, layer, wt, out_fn):
     return pcs
 
 
-def ragged(row, up, down, seed, closed=False, edge_fade=0.0, spacing=(1.2, 3.4), width=(0.7, 1.9), along=None):
+def ragged(row, up, down, seed, closed=False, edge_fade=0.0, spacing=(1.2, 3.4), width=(0.7, 1.9), along=None,
+           depth=(0.35, 1.0)):
     """Burnt tatters on a hem row (in place): tongues of irregular width, depth and spacing hang down (by up to
     `down`), the cloth between them is burnt back up (by up to `up`); no even row of teeth. along(p, dz) applies the
     offset (default: z). Returns the per-point tatter profile (1 = a tongue's tip)."""
@@ -1011,7 +1220,7 @@ def ragged(row, up, down, seed, closed=False, edge_fade=0.0, spacing=(1.2, 3.4),
     peaks = []
     c = r.uniform(0, spacing[0])
     while c < n + (0 if not closed else 0):
-        peaks.append((c, r.uniform(*width), r.uniform(0.35, 1.0)))
+        peaks.append((c, r.uniform(*width), r.uniform(*depth)))
         c += r.uniform(*spacing)
     prof = []
     for i in range(n):
@@ -1156,7 +1365,10 @@ def over_robe():
     for z in zs:
         a, b, cy, amp = skirt_at(z)
         g = interp(z, zs, SK_G[::-1])
-        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 45, -90 + g, 270 - g))
+        if cut3():
+            rows.append(ring_w(Vector((0, cy, z)), a, b, SK_N, 45, -90 + g, 270 - g, 0.42))
+        else:
+            rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 45, -90 + g, 270 - g))
         cents.append(Vector((0, cy, z)))
         amps.append(amp)
     rows, F = fold_rows(rows, cents, amps, 12, phase=0.4, edge_fade=0.08, closed=False)
@@ -1174,8 +1386,14 @@ def over_robe():
     if v2():  # the back hem a little shorter: the running foot kicked up into it (depth 0.013)
         for p in rows[0]:
             p.z += 0.06 * ss(0.3, 0.8, p.y)
+    if cut3():
+        back_tongues(rows[0], SK_CY[-1])
+        for j in (1, 2, 3):
+            for i, p in enumerate(rows[j]):
+                p.z = max(p.z, rows[j - 1][i].z + (0.12 if j == 1 else 0.10))
     for i, p in enumerate(rows[1]):
         p.z = max(p.z, rows[0][i].z + 0.12)
+
     def skirt_w(p):  # v2: a wider left/right blend at the back (no crease folding the lining out in the run)
         if v4s():  # v4: below the knee the front and side panels follow the thigh / shin about half as much (they
             # swung out ~45 deg like a rigid plate in the 3/4 walk / run); over the thigh as in v3 (the leg is close)
@@ -1227,6 +1445,12 @@ def capelet():
         p.z = 1.08 - 0.50 * back ** 1.4 - 0.05 * max(math.cos(t) ** 2, 0.0) ** 6
         if back > 0.3:
             p.y = max(p.y, 0.62 * math.sin(t))
+    if cut3():  # v3: asymmetric: the right shoulder ~0.4 longer (most at the back right), the left shorter
+        for p in rows[0]:
+            t = math.atan2(p.y - 0.05, p.x)
+            back = max(math.sin(t), 0.0)
+            rgt, lft = ss(0.15, -0.55, p.x), ss(-0.15, 0.55, p.x)
+            p.z += -0.40 * rgt * (0.22 + 0.78 * back ** 0.8) + 0.13 * lft * (0.4 + 0.6 * back)
     for j in (1, 2):
         for i, p in enumerate(rows[j]):
             t = math.atan2(p.y - 0.05, p.x)
@@ -1238,7 +1462,21 @@ def capelet():
     def along(p, dz):
         t = math.atan2(p.y - 0.05, p.x)
         p.z += dz * (0.55 + 0.45 * max(math.sin(t), 0.0))
-    ragged(rows[0], 0.05, 0.16, 41, edge_fade=0.05, spacing=(1.3, 3.2), width=(0.8, 1.8), along=along)
+    if cut3():  # the left side burnt back in deep bays (with the painted holes), long tatters on the right
+        def along3(p, dz):
+            t = math.atan2(p.y - 0.05, p.x)
+            k = 0.55 + 0.45 * max(math.sin(t), 0.0)
+            if dz > 0:
+                k *= 0.6 + 1.8 * ss(-0.1, 0.5, p.x)
+            else:
+                k *= 0.8 + 0.5 * ss(0.1, -0.5, p.x)
+            p.z += dz * k
+        ragged(rows[0], 0.06, 0.16, 41, edge_fade=0.05, spacing=(1.0, 2.6), width=(0.6, 1.5), along=along3,
+               depth=(0.25, 1.0))
+        for i, p in enumerate(rows[1]):
+            p.z = max(p.z, rows[0][i].z + 0.06)
+    else:
+        ragged(rows[0], 0.05, 0.16, 41, edge_fade=0.05, spacing=(1.3, 3.2), width=(0.8, 1.8), along=along)
     cents = [Vector((0, r[3], r[0])) for r in prof]
     rows, F = fold_rows(rows, cents, [0.02, 0.014, 0.008, 0.0, 0.0, 0.0, 0.0, 0.0], 13, edge_fade=0.06,
                         closed=False)
@@ -1394,8 +1632,12 @@ def stand_collar(hb):
             row.append(Vector((x, y + 0.04 + 0.10 * s_ ** 1.5 * back, z)))
         rows.append(row)
     push_out_head(rows, hb, 0.06)
-    ragged(rows[-1], 0.05, 0.20, 81, edge_fade=0.08, spacing=(1.1, 2.6), width=(0.6, 1.3),
-           along=lambda p, dz: setattr(p, "z", p.z - dz))
+    if cut3():  # v3: flame teeth of very uneven height (0.07..0.25, +-50% round the mean) and spacing
+        ragged(rows[-1], 0.05, 0.25, 83, edge_fade=0.08, spacing=(0.9, 2.9), width=(0.5, 1.4),
+               along=lambda p, dz: setattr(p, "z", p.z - dz), depth=(0.28, 1.0))
+    else:
+        ragged(rows[-1], 0.05, 0.20, 81, edge_fade=0.08, spacing=(1.1, 2.6), width=(0.6, 1.3),
+               along=lambda p, dz: setattr(p, "z", p.z - dz))
     for i, p in enumerate(rows[-2]):  # the row under the points keeps clear of them
         p.z = min(p.z, rows[-1][i].z - 0.08)
     return [Piece("stand_collar", "L3_Plaszcz", "velvet", "collar", "UpperTorso", rows=rows, closed=False,
@@ -1409,6 +1651,11 @@ def head_pt(hb, theta, z, out):
     hit = hb.ray_cast(o, d, 3.0)
     h = (hit[0] - o).length if hit[0] is not None else 0.6
     return o + d * (h + out)
+
+
+# v3 horns on the brow's top row: column -> (height, sideways lean, outward tilt) (fractions of the height)
+HORNS3 = {2: (0.07, -0.55, 0.35), 4: (0.22, -0.45, 0.15), 7: (0.31, 0.12, 0.05), 9: (0.09, 0.6, 0.4),
+          11: (0.19, 0.55, 0.28)}
 
 
 def bone_mask(hb):
@@ -1432,7 +1679,16 @@ def bone_mask(hb):
             zt = 3.02 - 0.05 * e ** 2
             z = lerp(zb, zt, s_)
             p = head_pt(hb, th, z, out + 0.012 * (1 - e) + 0.01 * s_)
-            if j == 3 and i in horns:
+            if cut3() and j == 3 and i in HORNS3:  # v3: 3 big + 2 small horns, each at its own angle
+                h, lean, tilt = HORNS3[i]
+                rad = Vector((p.x, p.y, 0)).normalized()
+                tang = Z.cross(rad).normalized()
+                p.z += h
+                p += tang * (lean * h) + rad * (tilt * h)
+            elif cut3() and j == 2 and i in HORNS3 and HORNS3[i][0] > 0.15:  # a thicker base under a big horn
+                p.z += 0.03
+                p += Vector((p.x, p.y, 0)).normalized() * 0.008
+            elif j == 3 and i in horns:
                 h = horns[i]
                 p.z += h
                 p += (p - Vector((0, 0, p.z))).normalized() * (0.25 * h)
@@ -1461,6 +1717,23 @@ def bone_mask(hb):
         pcs.append(Piece(f"mask_cheek_{nm}", "L5_Maska", "bone", "bone", wt, rows=rows, closed=False,
                          double={"thick": 0.03, "style": "bone", "slot": "bone"},
                          inside=Vector((0, 0, 2.6))))
+    if cut3():  # v3: one thin strap round the back of the head and a small round buckle (no box, no tails)
+        path = [head_pt(hb, -90 + 60 + 240 * k / 19, 2.90, 0.026) for k in range(20)]
+        pcs.append(Piece("mask_strap", "L5_Maska", "leather", "strap", wt,
+                         rows=G.tube_rows(path, 0.016, 4, closed_path=False), closed=True, uvmode="norm",
+                         caps=(path[0], path[-1]), inside=Vector((0, 0, 2.90))))
+        bk = head_pt(hb, 104, 2.90, 0.04)
+        o = Vector((bk.x, bk.y, 0)).normalized()
+        side = Z.cross(o).normalized()
+        ring = [bk + side * (math.cos(2 * math.pi * q / 8) * 0.045) + Z * (math.sin(2 * math.pi * q / 8) * 0.04)
+                for q in range(8)]
+        pcs.append(Piece("mask_buckle", "L5_Maska", "metal", "silver", wt, rows=G.tube_rows(ring, 0.011, 3),
+                         closed=True, uvmode="norm", inside=bk))
+        tongue = [bk - side * 0.045, bk + side * 0.05]
+        pcs.append(Piece("mask_prong", "L5_Maska", "metal", "silver", wt,
+                         rows=G.tube_rows(tongue, 0.008, 3, closed_path=False), closed=True, uvmode="norm",
+                         caps=(tongue[0], tongue[1]), inside=bk, share="mask_prong"))
+        return pcs
     # the strap round the head (behind the brow plate's ends)
     path = [head_pt(hb, -90 + 60 + 240 * k / 19, 2.92, 0.03) for k in range(20)]
     pcs.append(Piece("mask_strap", "L5_Maska", "leather", "strap", wt,
@@ -1512,7 +1785,10 @@ def pendant():
     for sx in (1, -1):
         pcs += chain_tube(Vector((sx * 0.32, -0.46, 1.70)), bail + Vector((0, 0, 0.02)),
                           Vector((sx * 0.04, -0.06, -0.03)), f"chain_pend{'L' if sx > 0 else 'R'}", wire=0.011)
-    K.CFG["glow"].append((top - Z * 0.15 + Vector((0, -0.18, 0)), 0.6))
+    if cut3():  # v3: the coal is a Neon part (no light); the only PointLight is in the collar
+        K.CFG["neon"].append((top - Z * 0.17 + Vector((0, -0.05, 0)), 0.07, "UpperTorso"))
+    else:
+        K.CFG["glow"].append((top - Z * 0.15 + Vector((0, -0.18, 0)), 0.6))
     return pcs
 
 
@@ -1586,7 +1862,7 @@ def belts():
     pcs.append(Piece("hip_buckle", "L4_Pas", "metal", "silver", "LowerTorso", verts=v, faces=f, inside=c))
     pcs += vials()
     pcs += pouch()
-    pcs += book()
+    pcs += book3() if cut3() else book()
     pcs += ash_strips()
     return pcs
 
@@ -1632,6 +1908,71 @@ def pouch():
 
 
 BOOK_T = -118.0
+
+
+def skirt_like(p):
+    """The weights of the over-robe's skirt (v4 softened) at p: what hangs on the skirt moves with it."""
+    return w_skirt(p, 0.3 + 0.18 * skirt_back(p), LOWER, 0.3 + 0.32 * ss(-0.5, -1.4, p.z))
+
+
+BOOK3_T = 124.0
+
+
+def book3():
+    """v3: the grimoire behind the right hip (seen from the player's camera behind): 1.5x the v2 book, hanging on two
+    chains ~0.5 studs under the hip belt, lying on the skirt's flare; tooled leather covers, brass corners and
+    clasp, a big ember stone on the cover (a Neon part in the game)."""
+    t = BOOK3_T
+    W, H, T = 0.51, 0.66, 0.18
+    ztop = belt_pt(t).z - 0.50
+    zc = ztop - 0.03 - H / 2
+    up = (on_skirt(t, ztop) - on_skirt(t, ztop - H)).normalized()
+    side = Vector((-math.sin(math.radians(t)), math.cos(math.radians(t)), 0))
+    o = side.cross(up).normalized()
+    if o.dot(outward(t)) < 0:
+        o = -o
+    c = on_skirt(t, zc, 0.0) + o * (T / 2 + 0.07)
+    rot = G.mat_look(o, up)
+    ax = rot @ X
+    upr = rot @ Z
+    wt = w_fixed(skirt_like(c))
+    pcs = []
+    v, f = G.rounded_box(c, (W - 0.04, T - 0.045, H - 0.04), 0.008, rot, 1)
+    pcs.append(Piece("book_pages", "L4_Pas", "linen", "book_pages", wt, verts=v, faces=f, inside=c))
+    for k, sg in enumerate((1, -1)):
+        cc = c + o * (sg * (T / 2 - 0.012))
+        v, f = G.rounded_box(cc, (W, 0.024, H), 0.008, rot, 1)
+        pcs.append(Piece(f"book_cover_{k}", "L4_Pas", "leather", "book_cover", wt, verts=v, faces=f, inside=cc,
+                         share="book_cover"))
+    sc = c - ax * (W / 2 - 0.006)
+    v, f = G.rounded_box(sc, (0.04, T, H), 0.014, rot, 1)
+    pcs.append(Piece("book_spine", "L4_Pas", "leather", "belt", wt, verts=v, faces=f, inside=sc))
+    for k, (sx_, sz_) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
+        cc = c + o * (T / 2 + 0.005) + ax * (sx_ * (W / 2 - 0.05)) + upr * (sz_ * (H / 2 - 0.05))
+        tri = [(sx_ * 0.06, sz_ * 0.06), (sx_ * -0.06, sz_ * 0.06), (sx_ * 0.06, sz_ * -0.06)]
+        if sx_ * sz_ < 0:
+            tri = tri[::-1]
+        v, f = G.prism(tri, 0.016, cc, rot)
+        pcs.append(Piece(f"book_corner_{k}", "L4_Pas", "metal", "silver_plain", wt, verts=v, faces=f, inside=cc,
+                         share="book_corner"))
+    cl = c + ax * (W / 2 + 0.008)
+    v, f = G.rounded_box(cl, (0.04, T + 0.04, 0.09), 0.008, rot, 1)
+    pcs.append(Piece("book_clasp", "L4_Pas", "metal", "silver", wt, verts=v, faces=f, inside=cl))
+    gc = c + o * (T / 2 + 0.006)
+    pcs += ember_clasp(gc + upr * 0.01, o, 0.15, "book_flame", "L4_Pas", wt, gem_r=0.07)
+    K.CFG["neon"].append((gc + o * 0.035 - upr * 0.012, 0.05, wt))
+    rt = c + upr * (H / 2 + 0.035)
+    ring = [rt + ax * (math.cos(2 * math.pi * q / 8) * 0.04) + upr * (math.sin(2 * math.pi * q / 8) * 0.04)
+            for q in range(8)]
+    pcs.append(Piece("book_ring", "L4_Pas", "metal", "silver_plain", wt, rows=G.tube_rows(ring, 0.011, 3),
+                     closed=True, uvmode="norm", inside=rt, share="claws"))
+    for k, dt in enumerate((-7.0, 9.0)):
+        a = belt_pt(t + dt, 0.035)
+        b = rt + upr * 0.035
+        cw = w_fixed(skirt_like((a + b) / 2))
+        pcs += chain_tube(a, b, o * 0.03 + Vector((0, 0, -0.02)), f"chain_book{k or ''}", layer="L4_Pas", weights=cw,
+                          wire=0.013, seg=9)
+    return pcs
 
 
 def book():
@@ -1685,15 +2026,24 @@ def ash_strips():
     """Ash cloth strips hanging from the belt (two at the back, one at the front left), burnt at the ends; they
     move with the skirt under them."""
     pcs = []
-    for k, (t, ln, wd) in enumerate(((112.0, 1.25, 0.15), (138.0, 0.95, 0.12), (-34.0, 0.70, 0.12))):
+    specs = ((112.0, 1.25, 0.15), (138.0, 0.95, 0.12), (-34.0, 0.70, 0.12))
+    if cut3():  # v3: to the knees (z -0.6 .. -1.0), each its own length and width, clear of the book
+        specs = ((58.0, 1.42, 0.17), (90.0, 1.10, 0.13), (-34.0, 0.98, 0.14), (242.0, 1.22, 0.12))
+    for k, (t, ln, wd) in enumerate(specs):
         rows = []
+        n = 4 if cut3() else 3
         zs = [0.46 - ln * q / 6 for q in range(7)]
         for z in zs:
             mid = on_skirt(t, min(z, 0.44), 0.05 + 0.004 * (0.46 - z))
             side = Vector((-math.sin(math.radians(t)), math.cos(math.radians(t)), 0))
-            rows.append([mid - side * wd / 2, mid, mid + side * wd / 2])
+            rows.append([mid + side * (wd * (q / (n - 1) - 0.5)) for q in range(n)])
         rows = rows[::-1]
-        ragged(rows[0], 0.04, 0.06, 91 + k, spacing=(0.8, 1.6), width=(0.6, 1.0))
+        if cut3():
+            ragged(rows[0], 0.10, 0.08, 191 + k, spacing=(0.7, 1.6), width=(0.5, 1.1), depth=(0.3, 1.0))
+            for i, q in enumerate(rows[1]):
+                q.z = max(q.z, rows[0][i].z + 0.05)
+        else:
+            ragged(rows[0], 0.04, 0.06, 91 + k, spacing=(0.8, 1.6), width=(0.6, 1.0))
 
         def wt(p, t=t):
             return w_skirt(p, 0.3 + 0.18 * skirt_back(p), LOWER, 0.3 + 0.32 * ss(-0.5, -1.4, p.z))
@@ -1810,6 +2160,9 @@ def boots():
 
 def outfit(variant, body):
     K.CFG["glow"] = []
+    K.CFG["neon"] = []
+    if cut3():  # v3: the outfit's only PointLight, inside the collar behind the head (WPISY.md)
+        K.CFG["glow"].append((Vector((0, 0.40, 2.12)), 5.0))
     hb = head_bvh(body)
     pcs = under_robe()
     rb = over_robe()
@@ -1875,6 +2228,8 @@ TITLES = {
     "v1b": "Popielny Arcymag v1b - popielna szata, dlugi plaszcz sadzy z pieczecia ognia, wysoki kolnierz, maska z kosci",
     "v2": "Popielny Arcymag v2 - v1a + druga warstwa kapy z sadzy (szersze barki), pieczec nizej, adamaszek tonalny, "
           "wieksza ksiega, ciemniejsza kosc maski",
+    "v3": "Popielny Arcymag v3 - popielaty grafit, asymetryczna wypalona kapa, tyl szaty w 3 jezykach, ksiega za prawym "
+          "biodrem (Neon), maska z kosci z rogami, hierarchia zaru",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "szata spodnia (welna) + rekawy-bandaze + spodnie",
@@ -1887,6 +2242,43 @@ LAYER_NAMES = {"L1_Spodnia": "szata spodnia (welna) + rekawy-bandaze + spodnie",
                "L6_Buty": "buty (skora) z bandazami, mosiezne klamry"}
 
 
+def make_neon(body, specs):
+    """Render stand-ins for the game's Neon parts (not layered clothing, not in the GLB, not counted): small emissive
+    icospheres skinned like the part they sit on. specs [(centre, radius, weights)]."""
+    import bmesh
+    mat = bpy.data.materials.new("neon")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = tuple(P.hexf(NEON)) + (1.0,)
+    em.inputs["Strength"].default_value = 3.5
+    outn = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(em.outputs["Emission"], outn.inputs["Surface"])
+    obs = []
+    for k, (c, r, wt) in enumerate(specs):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+        me = bpy.data.meshes.new(f"neon_{k}")
+        bm.to_mesh(me)
+        bm.free()
+        ob = lclib.link(bpy.data.objects.new(f"neon_{k}", me))
+        ob.location = (0, 0, 0)
+        for v in me.vertices:
+            v.co = v.co + c
+        me.materials.append(mat)
+        w = wt(c) if callable(wt) else {wt: 1.0}
+        for b, x in w.items():
+            if x > 1e-3:
+                ob.vertex_groups.new(name=b).add(list(range(len(me.vertices))), x, "REPLACE")
+        mod = ob.modifiers.new("Armature", "ARMATURE")
+        mod.object = body.arm
+        ob.parent = body.arm
+        obs.append(ob)
+    return obs
+
+
 def build_variant(variant, templates, out, render=True, fast=False, check=True):
     global VARIANT
     VARIANT = variant
@@ -1894,6 +2286,11 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     body = cialo_b.build(templates)
     pcs = outfit(variant, body)
     sty = styles(variant)
+    if cut3():  # v3: wool, not velvet: the render's sheen caught the blue sky and read navy (Roblox has no sheen)
+        for p in pcs:
+            if p.slot == "velvet":
+                p.slot = "linen"
+        K.SLOT_PROPS["silk"] = (0.5, 0.0, 0.1, 0.0)
     K.CFG.update({"bg": GRAPHITE, "shadow_prefixes": ("chain_", "clasp_", "pendant", "vial", "book", "mask"),
                   "shadow_rims": (), "receivers": ("L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas"),
                   "glow_col": (1.0, 0.62, 0.30),
@@ -1998,15 +2395,22 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         print(f"[{variant}] clipping by group", result["clip_groups"])
         result["clip_pieces"] = {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in
                                  sorted(result_clip.items(), key=lambda kv: -kv[1])}
+    neon = make_neon(body, K.CFG.get("neon", []))
     if render:
         result["sheet"] = K.sheet_render(body, out, f"{variant}_widoki.png", TITLES[variant])
         if os.environ.get("MS_SHEET_ONLY"):  # quick look while iterating
+            return result
+        if os.environ.get("MS_QUICK"):  # the sheet and the player's camera only
+            result["player"] = K.player_render(body, out, f"{variant}_kamera_gracza.png", 160.0,
+                                               "kamera gracza: zza plecow, 35 st., 35 studow, chod")
             return result
         result["close"] = K.closeup_render(out, f"{variant}_zblizenie.png")
         result["player"] = K.player_render(body, out, f"{variant}_kamera_gracza.png", 160.0,
                                            "kamera gracza: zza plecow, 35 st., 35 studow, chod")
         result["player_front"] = K.player_render(body, out, f"{variant}_kamera_przod.png", -30.0,
                                                  "kamera gracza: z przodu, 35 st., 35 studow, chod")
+        for ob in neon:  # only what a SurfaceAppearance has
+            ob.hide_render = True
         result["roblox"] = K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
     return result
 
@@ -2062,7 +2466,9 @@ def measurements(variant, r):
         "limity": {"stroj": 11700, "warstwa": 4000},
         "w_limicie": r["total"] <= 11700 and max(r["tris"].values()) <= 4000,
         "warstwy": LAYER_NAMES,
-        "materialy": {"welna (szaty, kapa/plaszcz, kolnierz)": [pal()["under"], pal()["robe"], pal()["outer"], SOOT_L],
+        "materialy": {"welna (szaty, kapa/plaszcz, kolnierz)": [pal()["under"], pal()["robe"], pal()["outer"],
+                                                                 SOOT3_L if cut3() else SOOT_L]
+                      + ([ASH_G_D, ASH_G_W, ASH_BURN] if cut3() else []),
                       "jedwab (podszewki zaru)": EMBER_D, "len (bandaze, popielne pasy)": ASH_PALE,
                       "kosc (maska)": BONE, "mosiadz ciemny (klamry, zapinki, karwasze, klatka, okucia)": BRASS,
                       "skora (pasy, buty, okladka ksiegi, rzemien maski)": LEATHER,
@@ -2075,6 +2481,8 @@ def measurements(variant, r):
                       "fiolki zaru": count(("vial_",)) // 3, "sakwa z guzikiem": 1,
                       "popielne pasy przy pasie": count(("ash_strip",)), "bandaze butow (wałek + koniec)": 2,
                       "klamry butow": count(("boot_buckle",))},
+        "neon_poza_warstwami": ["kamien na okladce ksiegi (Neon)", "wegiel wisiora (Neon)"] if cut3() else [],
+        "pointlight": "1, w kolnierzu za glowa" if cut3() else "wisior",
         "elementy_lancuchow": count(("chain_",)),
         "tekstury": {"atlas": f"1024 ({variant}_atlas.png)", "normal": f"1024 ({variant}_normal.png)",
                      "mr": f"512 ({variant}_mr.png)", "emisja": "brak (Roblox: tylko kolor, normal, MR)",
@@ -2097,7 +2505,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
