@@ -47,7 +47,7 @@ UiWindows.list = table.freeze({
 	wanderer = win("S136", "paper", { "UI/Screens/WanderingMerchantWindow.luau" }), -- S159w
 	portalshop = win("S136", "paper", { "UI/Screens/PortalShopWindow.luau" }), -- S160k
 	expfreeze = win("S136", "paper", { "UI/Screens/ExpFreezeWindow.luau" }), -- shop audit 2026-12-15 (P3)
-	angler = win("S136", "paper", { "UI/Screens/AnglerWindow.luau" }), -- owner 2026-12-15: the Master Angler
+	angler = win("S136", "paper", { "UI/Screens/AnglerWindow.luau", "UI/Screens/AnglerOrders.luau" }), -- owner 2026-12-15: the Master Angler
 	auction = win("S136", "paper", { "UI/Screens/AuctionWindow" }),
 	-- powroty merge 2026-12-15: the one window of the daily / weekly notices (any board, the HUD line, the journal)
 	questboard = win("S136", "paper", { "UI/Screens/QuestBoard.luau" }),
@@ -91,6 +91,7 @@ UiWindows.SCREENS = table.freeze({
 	["UI/Screens/Cutscene.luau"] = "iron",
 	["UI/Screens/EmoteWheel.luau"] = "iron",
 	["UI/Screens/FishingGame.luau"] = "iron",
+	["UI/Screens/CatchCard.luau"] = "iron", -- lowienie-R02: the card after a catch
 	["UI/Screens/FightCard.luau"] = "iron",
 	["UI/Screens/CharacterSelect/init.luau"] = "iron", -- the veil over the world
 	["UI/Screens/CharacterSelect/SlotCard.luau"] = "paper",

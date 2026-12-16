@@ -1215,6 +1215,8 @@ function Basics.titles(ctx: any): any
 				req.name = Names.of(`quest.arc.{r.arc}`)
 			elseif r.kind == "sideRegion" and type(r.region) == "string" then
 				req.name = Names.of(`map.{r.region}.name`)
+			elseif r.kind == "fishAtlas" and type(r.spot) == "string" then
+				req.name = Names.of(`gather.fishing_{r.spot}`)
 			end
 			-- an arena season title carries the season in game ("{season}"): the wiki shows its plain name (S128)
 			local name = if (t :: any).seasonArg then Names.of(`{t.nameKey}.plain`) else Names.of(t.nameKey)

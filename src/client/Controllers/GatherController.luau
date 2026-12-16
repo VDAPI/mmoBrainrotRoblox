@@ -20,12 +20,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fish = require(ReplicatedStorage.Shared.Data.Fish)
+local CatchCard = require(script.Parent.Parent.UI.Screens.CatchCard)
 local FishingGame = require(script.Parent.Parent.UI.Screens.FishingGame)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherLooks = require(ReplicatedStorage.Shared.Data.GatherLooks)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
 local GatherSpot = require(ReplicatedStorage.Shared.Logic.GatherSpot)
-local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
@@ -52,6 +52,9 @@ local GatherLookController: any
 local fishingPhase = scope:Value(nil :: string?)
 local fishingParams = scope:Value(nil :: FishingGame.Params?)
 local fishingRound = scope:Value(0)
+-- owner 2026-12-16 (lowienie-R02): the catch card after a catch (UI/Screens/CatchCard)
+local catchCard = scope:Value(nil :: CatchCard.Catch?)
+local catchShown = scope:Value(0)
 local currentSession: string? = nil
 -- audit P5 (2026-12-15): the last cast (spot uid + aim) and until when Space / A casts it again after a catch
 local lastCast: { uid: string, aim: Vector3?, untilAt: number }? = nil
@@ -568,7 +571,6 @@ local function offerRecast()
 			ContextActionService:UnbindAction(RECAST_ACTION)
 		end
 	end)
-	Toast.push(Text.now("fish.recast"), "info", 3)
 end
 
 local function onFinish(hits: number)
@@ -582,15 +584,9 @@ local function onFinish(hits: number)
 		local ok, err, result = Net.Invoke("FishingResult", sessionId, hits)
 		if ok and result then
 			Sounds.play("fishCatch")
-			-- owner 2026-12-15: a find (Data/Fish finds) says so; a chest find has no item of its own
-			if result.fish then
-				local n = tonumber(result.n) or 1
-				local name = ItemText.name(result.fish) .. (if n > 1 then ` ×{n}` else "")
-				Toast.push(Text.now(if result.find then "fish.found" else "fish.caught", { name = name }), "success", 4)
-			end
-			if result.chest then
-				Toast.push(Text.now("fish.chest", { gold = result.gold or 0 }), "success", 5)
-			end
+			-- owner 2026-12-16 (lowienie-R02): the catch card instead of the toasts
+			catchCard:set(result)
+			catchShown:set(Fusion.peek(catchShown) + 1)
 			offerRecast()
 		else
 			toastError(err)
@@ -635,6 +631,7 @@ function GatherController.Init(registry)
 		PressSignal = pressSignal,
 	}).Parent =
 		UIController.GetLayer("Windows")
+	CatchCard.new(scope, { Card = catchCard, Shown = catchShown }).Parent = UIController.GetLayer("Windows")
 
 	WindowManager.Register({
 		id = "stonepicker",

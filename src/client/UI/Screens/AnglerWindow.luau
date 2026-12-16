@@ -3,10 +3,15 @@
 -- carried = "Buy" (its level, gold and, for the Leviathan rod, Master +5 and a legendary fish), carried = "Upgrade
 -- +N" with its cost (gold and fish). The bar's second line is the rod's fishing numbers; the rules sit behind the "i".
 -- Drawn by Components/VendorShop like every NPC that sells items. Works only at the Master Angler.
+-- Owner 2026-12-16 (lowienie-R02): two tabs, "Wędki" (the rods) and "Zamówienia" (UI/Screens/AnglerOrders, with a
+-- counter of the orders ready to hand in).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Angler = require(ReplicatedStorage.Shared.Logic.Angler)
+local AnglerOrders = require(script.Parent.AnglerOrders)
+local FishOrders = require(ReplicatedStorage.Shared.Logic.FishOrders)
+local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
@@ -22,6 +27,8 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
+
+local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -170,7 +177,7 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 		return out
 	end)
 
-	return VendorShop.new(scope, {
+	local shop = VendorShop.new(scope, {
 		Groups = scope:Computed(function(use): { VendorShop.Group }
 			return { { Id = "rods", Title = Text.get(use, "angler.group.rods") } }
 		end),
@@ -187,6 +194,51 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 		Info = scope:Computed(function(use): string?
 			return Text.get(use, "angler.intro")
 		end),
+	})
+
+	local tab = scope:Value("rods")
+	local ready = scope:Computed(function(use): number
+		local inv = use(inventory)
+		local state = use(angler)
+		local _, n = FishOrders.summary(state and state.orders, function(id: string): number
+			return count(inv, id)
+		end)
+		return n
+	end)
+	return scope:New("Frame")({
+		Name = "Angler",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		[Children] = {
+			Tabs(scope, {
+				Selected = tab,
+				Tabs = {
+					{ id = "rods", label = Text.T(scope, "angler.tab.rods") },
+					{ id = "orders", label = Text.T(scope, "angler.tab.orders"), count = ready },
+				},
+			}),
+			scope:New("Frame")({
+				Position = UDim2.fromOffset(0, Theme.Size.TabHeight + 6),
+				Size = UDim2.new(1, 0, 1, -(Theme.Size.TabHeight + 6)),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(tab) == "rods"
+				end),
+				[Children] = shop,
+			}),
+			scope:New("Frame")({
+				Position = UDim2.fromOffset(0, Theme.Size.TabHeight + 6),
+				Size = UDim2.new(1, 0, 1, -(Theme.Size.TabHeight + 6)),
+				BackgroundTransparency = 1,
+				[Children] = AnglerOrders(scope, {
+					NpcId = props.NpcId,
+					Busy = busy,
+					Visible = scope:Computed(function(use): boolean
+						return use(tab) == "orders" and isAngler(use(props.NpcId))
+					end),
+				}),
+			}),
+		},
 	})
 end
 

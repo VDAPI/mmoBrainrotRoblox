@@ -360,7 +360,9 @@ export type CharacterData = {
 	expFrozenUntil: number?, -- owner 2026-12-11: Util/Clock seconds the bought freeze ends at
 	-- owner 2026-12-15 (fishing, Logic/Angler.State; nil = nothing yet, no migration): rod id -> upgrade level, the UTC
 	-- day of `shards` and the rare-material shards fished that day
-	angler: { plus: { [string]: number }?, day: number?, shards: number? }?,
+	angler: { plus: { [string]: number }?, day: number?, shards: number?, orders: any? }?,
+	-- owner 2026-12-16 (lowienie-R02): the Fish Atlas, species -> count and record kilograms (Logic/FishAtlas)
+	fishAtlas: { [string]: { n: number, kg: number? } }?,
 	levelDownAt: number?, -- unused since owner 2026-12-12 removed the level down (kept for old saves)
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)

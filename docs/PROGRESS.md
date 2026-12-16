@@ -90,7 +90,7 @@
 - **Skrzynia bossa lochu (2026-12-15, audyt lochy-R01):** nieobejrzana w Studio Play (przytrzymanie E, szpara, scena
   otwarcia, pierścień skrzyń w drużynie); `ui.loot.mythic` bez dźwięku (gra dźwięk legendy); 16 nazwanych legend bez
   własnych modeli i ikon (wygląd typu); słup legendy/mityka widzi tylko właściciel skrzyni.
-- **Łowienie, żywe łowiska (2026-12-15):** nieobejrzane w Studio Play (okno Mistrza Wędkarskiego, kolor wędki, ławica).
+- **Łowienie, żywe łowiska (2026-12-15):** nieobejrzane w Studio Play (okno Mistrza Wędkarskiego, kolor wędki, ławica); karta połowu, Atlas Ryb i zamówienia (2026-12-16) też nieobejrzane.
   Brak: znacznik ławicy na mapie i minimapie, łowiska na Wybrzeżu Mgieł (wątek świata), modele 4 nowych wędek i ikony
   znalezisk (na razie aliasy).
 

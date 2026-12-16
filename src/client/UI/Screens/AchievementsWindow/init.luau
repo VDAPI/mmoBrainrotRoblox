@@ -9,6 +9,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AtlasTab = require(script.AtlasTab)
 local BestiaryTab = require(script.BestiaryTab)
 local Chronicle = require(script.Chronicle)
 local Context = require(script.Context)
@@ -27,7 +28,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = Context.Props
 
-local function book(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device): Instance
+local function book(scope: Scope, ctx: Context.Ctx, atlas: AtlasTab.Atlas, device: WorldLayout.Device): Instance
 	local B = WorldLayout.STATS_BOOK
 	local phone = device == "phone"
 	local side = if phone then B.sidePhone else B.side
@@ -48,9 +49,19 @@ local function book(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 				return `{Context.TAB_GLYPH[id] or "•"}  {Text.get(use, `stats.tab.{id}`)}`
 			end),
 		})
+		-- lowienie-R02: the Fish Atlas right after the bestiary
+		if id == StatsBook.BESTIARY then
+			table.insert(tabs, {
+				id = AtlasTab.TAB,
+				label = scope:Computed(function(use): string
+					return `{AtlasTab.GLYPH}  {Text.get(use, "stats.tab.fish")}`
+				end),
+			})
+		end
 	end
 	local bestiary = scope:Computed(function(use): boolean
-		return use(ctx.tab) == StatsBook.BESTIARY
+		local tab = use(ctx.tab)
+		return tab == StatsBook.BESTIARY or tab == AtlasTab.TAB
 	end)
 	return scope:New("Frame")({
 		Name = "Book",
@@ -78,24 +89,28 @@ local function book(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 						Size = UDim2.fromScale(1, 1),
 						BackgroundTransparency = 1,
 						Visible = scope:Computed(function(use): boolean
-							return use(ctx.tab) ~= Chronicle.TAB
+							local tab = use(ctx.tab)
+							return tab ~= Chronicle.TAB and tab ~= AtlasTab.TAB
 						end),
 						[Children] = Stats.page(scope, ctx, device),
 					}),
 					Chronicle.page(scope, ctx, device),
 					BestiaryTab.list(scope, ctx, device),
+					AtlasTab.list(scope, ctx, atlas, device),
 				},
 			}),
 			if panel > 0 then BestiaryTab.panel(scope, ctx, panel) else BestiaryTab.sheet(scope, ctx),
+			if panel > 0 then AtlasTab.panel(scope, ctx, atlas, panel) else AtlasTab.sheet(scope, ctx, atlas),
 		},
 	})
 end
 
 local function AchievementsWindow(scope: Scope, props: Props): Fusion.Child
 	local ctx = Context.new(scope, props)
+	local atlas = AtlasTab.state(scope)
 	-- the layout follows the input device (touch = full-screen window, the skills window pattern; a phone compact)
 	local layout = scope:Computed(function(use, s: Scope): Instance
-		return book(s, ctx, WorldLayout.device(use(Device.Touch), use(PhoneLayout.Compact)))
+		return book(s, ctx, atlas, WorldLayout.device(use(Device.Touch), use(PhoneLayout.Compact)))
 	end)
 	return layout :: any
 end
