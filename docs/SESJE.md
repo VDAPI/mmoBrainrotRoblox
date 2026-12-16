@@ -17024,6 +17024,7 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Pliki: `src/shared/Data/Paths/{Warrior,Types}.luau`, `Logic/{Paths,PathView}.luau`, Localization pl/en,
   `tests/{tree,paths,balance}.spec.luau`, `tests/{Balance,BalanceTables,SkillModel}.luau`, `tests/fixtures/balance_*.json`,
   `tools/balance_reasons.luau`, `docs/zespol/drzewka/KONTRAKT.md`.
+
 ## ALCH-1: alchemia, pakiet 1 „trzej alchemicy” (2026-12-15, gałąź alch/mistrzowie)
 - Dane: `Data/Recipes` (`npc`, `NPC_GROUPS`, `groupsOf`, `ORDER_SIZES`, `orderSize`, `single`; Błog. V, napary, oleje,
   wymiana, zioła wg poziomu), `Data/Blessings` (`OILS`, `OIL_VALUE`, `OIL_DURATION`), `Data/Items/Consumables`

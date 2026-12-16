@@ -314,16 +314,6 @@ function StatusEffectService.SetPvpScales(heal: Scale, shield: Scale)
 	shieldScale = shield
 end
 
--- Combat hooks (items and path nodes) read through CombatService.Hook. CombatService.Init sets the reader, so this
--- service never requires CombatService (CombatService depends on it, S53). Default: every hook is 0.
-local hookOf: (player: Player, id: string) -> number = function(_player: Player, _id: string): number
-	return 0
-end
-
-function StatusEffectService.SetHookReader(reader: (player: Player, id: string) -> number)
-	hookOf = reader
-end
-
 -- Effects shortened in PvP (S63: attack slow too, STATY 8).
 -- S65: frostbite lives as long as the ice slow that set it, so PvP halves it the same way.
 local CROWD_CONTROL: { [string]: boolean } =

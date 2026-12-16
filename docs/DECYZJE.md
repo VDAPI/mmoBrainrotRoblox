@@ -7106,6 +7106,9 @@
   się od `drzewka-2.0:`; wyjątek znika, gdy haki z BRAKI-HAKOW.md wejdą do kodu.
 - Sesja wpisów `GLOBAL_REPORT_ONLY` to `2026-12-15` (nie „drzewka-2.0”: `Balance.sessionNumber` czyta tylko S<n> lub
   datę); why zaczyna się od `drzewka-2.0:`.
+- Po scaleniu z pvp_balans (`Damage.pvpKnee`, mnożnik poziomu): F.half Parowania (`guardian.defender`) na 100 = 0,77
+  (pasmo ≤ 0,55), wiersz w `GLOBAL_REPORT_ONLY` (`drzewka-2.0:`), wraca razem z hakami Strażnika.
+
 ### Alchemia: trzej alchemicy, ALCH-1 (właściciel 2026-12-15, wariant B, pakiet 1)
 - Trzech alchemików z usługą `alchemy`, receptura ma `npc` z grupy (`Data/Recipes.NPC_GROUPS`): Ysolde `blessing`,
   Fabian Destylator (`alchemist_distiller`) `potion`/`elixir`/`oil`, Orvel (`alchemist_transmuter`)

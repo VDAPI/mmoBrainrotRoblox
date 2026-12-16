@@ -9663,6 +9663,8 @@ return {
 			{
 				session = "2026-12-15",
 				why = "drzewka wojownik A: new Champion skill Duel (level 26, +15/20% both ways, others -20/25%, 30 s, 25 energy)",
+			},
+		},
 		["GuildProgress:Rules.ledgerMax"] = {
 			{
 				session = "2026-12-15",
@@ -10206,6 +10208,8 @@ return {
 			{
 				session = "2026-12-15",
 				why = "drzewka wojownik A: 60 -> 52, the skill row of the Guardian's Banner branch",
+			},
+		},
 		-- przedmioty/slot
 		["Rarities:get.f(1).frame.pips"] = {
 			{

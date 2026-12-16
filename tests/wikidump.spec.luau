@@ -1167,7 +1167,7 @@ T.describe("Wiki export: skill planner (S82)", function()
 		T.expect(#d.skills.paths).toBe(count(published))
 		for _, path in d.skills.paths do
 			T.expect(published[path.id] ~= nil).toBe(true)
-			T.expect(#path.rows).toBe(#GamePaths.rowsFor(path.class))
+			T.expect(#path.rows).toBe(#published[path.id].rows) -- Drzewka 2.0: a direction has its own row count
 			checkText(path.name, path.id)
 			checkText(path.desc, path.id)
 			T.expect(path.weapon).toBeNil() -- S148: a direction has no weapon (DESIGN-18 §7)

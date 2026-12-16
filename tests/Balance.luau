@@ -8388,6 +8388,9 @@ do
 			"path.marksman.kingslayer.L70.marksman.r7",
 			"path.marksman.kingslayer.L100.marksman.r7",
 			"path.berserker.fury.L100.all.r1",
+			-- after the merge with pvp_balans (Damage.pvpKnee, the level multiplier): Parry of the new
+			-- guardian.defender in PvP / PvE at 100 is 0.77 (band <= 0.55)
+			"F.half|parry · L100",
 		}
 	do
 		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
