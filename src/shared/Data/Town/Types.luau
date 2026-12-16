@@ -227,5 +227,18 @@ export type TownModelPlace = {
 	arena: { x: number, z: number, exit: { number }? }?,
 }
 export type TownModel = TownModelPlace & { geo: TownModelGeo }
+-- R06 (2026-12-16, tools/kit/bridge_models.py, Town/BridgeModels): the Blender model of a plan bridge (by its id).
+-- Blender units and axes of the bridge: x east along it (the plan's local +Z end, `y2`), y north, z up, the origin its
+-- middle on the water; placed at the bridge's x, z turned by rot + 90 (Logic/ModelFrame.bridge).
+export type TownBridgeModel = {
+	model: string, -- Assets.Kit.city.<model> (colours: Data/KitColors)
+	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
+	half: number, -- the half width of the walkable deck strip the slabs cover
+	deck: { { number } }, -- the deck's profile { x, top } from the west end to the east end
+	wheel: { p: { number }, r: number }?, -- a water wheel (meshes `_anim_wheel_`): its axle point, turning about y
+	lights: { { p: { number }, range: number, brightness: number, color: string } },
+	-- { kind = "slab", a = { x, top }, b = { x, top }, y = { y0, y1 }, t } (a pitched deck slab) | ModelBox
+	collide: { any },
+}
 
 return nil

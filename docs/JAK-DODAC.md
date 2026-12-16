@@ -696,6 +696,10 @@ Table; front modelu ku -Z ramki), bez modelu prosty klocek. Targ na Wyspie (R06)
 `regen.sh` → `city.stalls` / `city.market` / `city.marketWays`; `Props.all` stawia propy, `town.spec` pilnuje Wyspy,
 przejść i odstępów. Kilka kramów jednego rodzaju: id `stall_<rodzaj>_<n>`. Nowy model kitu z pliku wielu węzłów: wpis w `KIT`
 w `town_models.py`, `<nazwa>=<plik.glb>` bierze siatki pustaka `<nazwa>` (reszta KitColors zostaje).
+Most z Blendera (miasto R06): GLB i kolory przez `KIT` w `town_models.py`, dane (pomost, kolizja, światła, koło) przez
+`python3 tools/kit/bridge_models.py <v02.glb>` (wpis w `BRIDGES`: id mostu planu, model, profil pomostu) →
+`Data/Town/BridgeModels.luau`; `TownModels.placeBridges` stawia go zamiast `Bridge_<id>`; `bridgemodels.spec` pilnuje
+dopasowania do `city.bridges`.
 
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
 - Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz

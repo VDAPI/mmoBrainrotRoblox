@@ -8012,6 +8012,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Kompanii”; Kamień Mapy w mieście ma też targ, Wysoki Brzeg, 4 mosty i Staw Maga (`TownSpots`: id mostu = 6 studów za
   końcem wschodnim, `<id>-` za zachodnim). Ramki `UiArt` mapy miasta nie zmieniam (generowana; stary obrazek ma zostać
   odrzucony do nowego importu, który weźmie kadr 1200 z `city.svg`). `validate.py` i `render.py` usunięte.
+- 2026-12-16 (miasto R06, mosty z Blendera): pięć mostów `miasto.mosty v02` to modele kitu (`Assets.Kit.city`,
+  kolory w `KitColors`) stawiane przez `TownModels.placeBridges` w miejscu mostu planu (pivot na wodzie, obrót
+  `rot + 90`, `ModelFrame.bridge`); obecny model usuwa `Bridge_<id>` generatora (`TownModels.skip`), bez modelu most
+  generatora zostaje. Plan bez zmian (kanały, przyczółki i długości już pasowały 1:1).
+- 2026-12-16 (miasto R06, mosty): kolizja z `tools/kit/bridge_models.py`: pomost to pochylone płyty po profilu (schody
+  Królewskiego i stopnie Maga jako rampa po noskach), reszta to skrzynki z kolumn siatek (balustrada domknięta w jedną
+  ścianę), filary od dna do 2,5 nad wodą, pod łukami można przepłynąć. Latarnie mostów (siatki `_lantern_` i światła)
+  świecą nocą jak latarnie generatora (`TownFx` `lamp`); koło Młyńskiego kręci `TownFx` `wheel`/`wheelAxle` (20°/s
+  jak młyn, nie 0,25 obr./s z WPISÓW). Odwrócone płyty pomostu Maga (pojedyncze czworokąty) obraca eksport kitu.
 - 2026-12-16 (otwarty świat S1, prototyp): miasto + Łąki + Bór w jednym ciągłym terenie, włączane atrybutem
   Workspace `VaelOpenWorld = true` (Studio, tryb edycji, przed Play); bez atrybutu gra działa jak dotąd. Wyjątek od
   „Data bez API Roblox”: `Data/WorldLayout` czyta ten jeden atrybut (pcall, w Lune wyłączone). Offsety prototypu:

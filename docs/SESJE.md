@@ -17738,6 +17738,15 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   `Localization/{pl,en}.luau`, testy, `wiki/public/img/maps/city.svg`, dane wiki, `docs/{MAPA-KODU,JAK-DODAC}.md`,
   `docs/miasto/{MIASTO.md,plan_B_top.png}`.
 
+### Miasto R06: mosty z Blendera w grze (2026-12-16)
+- Pięć mostów z `zespol/miasto/mosty-v1` (`v02.glb`): Kupiecki, Królewski, Zamkowy, Młyński, Maga zastępują mosty
+  generatora, gdy model jest w `Assets.Kit.city`; kolizja pomostu (płyty po profilu) i reszty (skrzynki z siatek),
+  światła z pustaków GLB (nocą), koło wodne Młyńskiego kręci się po stronie klienta.
+- Paczka `do_wgrania/miasto-R06` (5 GLB ze znacznikiem `__ref`, `CO-WGRAC.txt`); `sort_imports` rozpoznaje nazwy.
+- Test `bridgemodels.spec` (model na każdy most, długość, końce pomostu na y1/y2 i na terenie planu, płyty, obrót,
+  koło); `kit.spec` liczy modele mostów jako używane.
+- Pliki: `tools/kit/{bridge_models,town_models}.py`, `Data/Town/{BridgeModels,Types,init}.luau`, `Data/KitColors.luau`,
+  `Logic/ModelFrame.luau`, `Util/TownModels.luau`, `server/World/Layouts/city.luau`, testy, `docs/JAK-DODAC.md`.
 ## Otwarty świat S1: prototyp (2026-12-16, wątek „Zaplanuj otwarty świat bez portali”)
 Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLayout`, `Data/WorldWays`, `Data/Terrain/Passes`,
 `Logic/{WorldSeam,TownWays,PassTerrain,PassGap,WorldRegions,LightBlend,WorldPerf}`, `World/PassWriter`,

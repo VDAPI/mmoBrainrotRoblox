@@ -150,6 +150,10 @@ return function(ctx: Build.Context)
 	for id in placed do
 		log:info("town model %s placed", id)
 	end
+	-- R06 (2026-12-16): the Blender bridges in place of the generator's (left out above, Util/TownModels.skip)
+	for id in TownModels.placeBridges(ctx.origin, ctx.folder) do
+		log:info("town bridge %s placed", id)
+	end
 	-- 2026-12-16: the arena's and the tournament's Hall of Fame on the Champions' Square (its generated props stayed
 	-- out above, Util/TownModels.skip)
 	if placed.placCzempionow then

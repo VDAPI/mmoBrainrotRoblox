@@ -1252,6 +1252,9 @@ KIT = {
     **{'city_stall_%s_01' % k: 'stragany v03_b.glb' for k in ('bread', 'cloth', 'pottery', 'fish', 'herbs', 'general')},
     **{'city_market_%s_01' % k: 'stragany v03_b.glb'
        for k in ('cart', 'barrels', 'crates', 'applebasket', 'basketrack', 'priceboard', 'well', 'table')},
+    # miasto R06 (2026-12-16): the five bridges of plan B (art miasto.mosty v02, one root empty each, its pivot the
+    # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py
+    **{'city_bridge_%s_01' % k: 'mosty v02.glb' for k in ('merchant', 'royal', 'castle', 'mill', 'mage')},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
@@ -1271,7 +1274,40 @@ def kit_node(name, objs):
     for ob in list(bpy.data.objects):
         if ob not in keep:
             bpy.data.objects.remove(ob)
+    if name.startswith('city_bridge_'):
+        flip_lone_tiles(keep)
     return keep
+
+
+def flip_lone_tiles(objs):
+    """miasto R06 (the bridges): a lone sheet (an island of at most 4 faces, all facing down: the Mage's deck slabs, one
+    quad each) is a tile whose top recalc_face_normals turned over; Roblox draws one side only, so it is turned up."""
+    for ob in objs:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)  # the importer splits every flat face's corners
+        bm.normal_update()
+        seen, flip = set(), []
+        for f in bm.faces:
+            if f.index in seen:
+                continue
+            island, stack = [], [f]
+            seen.add(f.index)
+            while stack:
+                g = stack.pop()
+                island.append(g)
+                for e in g.edges:
+                    for h in e.link_faces:
+                        if h.index not in seen:
+                            seen.add(h.index)
+                            stack.append(h)
+            if len(island) <= 4 and all(g.normal.z < -0.5 for g in island):
+                flip.extend(island)
+        if flip:
+            bmesh.ops.reverse_faces(bm, faces=flip)
+            print('FLIP', ob.name, len(flip))
+        bm.to_mesh(ob.data)
+        bm.free()
 
 
 def kit_existing():

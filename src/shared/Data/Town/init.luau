@@ -11,6 +11,7 @@ export type Spot = Types.Spot
 export type TownModel = Types.TownModel
 export type TownModelGeo = Types.TownModelGeo
 export type TownModelFame = Types.TownModelFame
+export type TownBridgeModel = Types.TownBridgeModel
 
 local city: Types.City = require("@self/city")
 local extra: { [string]: Types.Spot } = require("@self/npcExtra")
@@ -150,6 +151,8 @@ Town.city = city
 Town.fame = fame
 -- 2026-12-16: the whole Blender buildings (Town/models + their generated geometry), in plan order
 Town.models = models
+-- R06 (2026-12-16): the Blender models of the plan's bridges by bridge id (Util/TownModels.placeBridges)
+Town.bridgeModels = require("@self/BridgeModels") :: { [string]: Types.TownBridgeModel }
 
 function Town.model(id: string): Types.TownModel?
 	for _, model in models do

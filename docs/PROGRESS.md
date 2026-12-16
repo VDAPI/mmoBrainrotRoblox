@@ -93,8 +93,10 @@
   nieobejrzane w Studio (oś i skala po Import 3D, kolory z danych, kolizja schodów i placu, chowanie dachu kuźni,
   światła). Bez modelu stoją stare budynki generatora; rojo sourcemap i luau-lsp nie uruchomione.
 - **Miasto R06, układ B (2026-12-16):** plan „Miasto Dwóch Brzegów” w kodzie (mur 711 tys. st², mapa 1200); nieobejrzany
-  w Studio (czas budowy terenu, liczba części na starcie wobec `maxParts` 8800, wysokości przyczółków mostów). Mosty to
-  wciąż mosty generatora (modele z `zespol/miasto/mosty-v1` niewpięte); portale nadal w 4 bramach. Domknięcia R06:
+  w Studio (czas budowy terenu, liczba części na starcie wobec `maxParts` 8800, wysokości przyczółków mostów). Pięć mostów
+  z Blendera wpiętych (`Data/Town/BridgeModels`, `TownModels.placeBridges`), czekają na wgranie
+  (`do_wgrania/miasto-R06`); do tego czasu mosty generatora; nieobejrzane w Studio (oś po Import 3D, kolizja pomostu
+  i ścian liczona z siatek, latarnie nocą, kręcenie koła Młyńskiego, łączna liczba części kolizji ok. 1550); portale nadal w 4 bramach. Domknięcia R06:
   targ na Wyspie (20 kramów jodełką, 14 propów), koło wodne Kuźni (części generatora, nie model), miejsca Kamienia
   Mapy (targ, Wysoki Brzeg, mosty, Staw Maga) nieobejrzane w Studio (kąty i kotwice modeli kramów, kręcenie koła,
   lądowania). Malowany obrazek mapy miasta stary (odrzucany, okno rysuje szkic); nowy obrazek = nowy zrzut i import
