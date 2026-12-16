@@ -31,7 +31,7 @@ Mroczny Bór (NW) → Spalone Pustkowia (NE) → Lodowe Szczyty (cała północ)
 
 | Kraina | Poziomy | Rozmiar v2 | Pole wobec dziś | Wnętrze |
 |---|---|---|---|---|
-| Szepczące Łąki | 1–20 | ok. 5800 × 3600 | ok. 4× | miasto w środku, rzeka, 3 lasy, jezioro, 3 klify; 4 bramy miasta = 4 drogi |
+| Szepczące Łąki | 1–20 | ok. 5800 × 3600 | ok. 4× | miasto w środku, rzeka przez miasto (§13), 3 lasy, jezioro, 3 klify; 5 bram miasta = 4 drogi + ścieżka |
 | Mroczny Bór | 20–45 | ok. 4500 × 3500 | ok. 3× | 5 gęstych lasów, jezioro, bagno, urwiska; trakt przez Serce Puszczy |
 | Spalone Pustkowia | 45–70 | ok. 4500 × 3500 | ok. 3× | wulkan w środku, rzeki lawy dzielą krainę, trakt okrąża wulkan |
 | Lodowe Szczyty | 70–100 | ok. 10600 × 3500 | ok. 7× (do przycięcia po S1) | lodowiec, jezioro, 3 klify; pętla przez tundrę i świątynię do Iglicy |
@@ -264,3 +264,29 @@ Układ v2 i wybrzeże v3 przyjęte. Do tego:
   z podstawową wędką. Ten plan nie stawia w porcie innego rybaka.
 - **Wędkarstwo i alchemicy** dostają własne nowe wątki (zakłada koordynator); ten plan tylko rezerwuje im miejsce
   (port: wędki, alchemik: w mieście / osadach).
+
+## 13. Rzeka przez miasto i 5 bram (układ miasta B, 2026-12-16)
+
+Właściciel wybrał układ miasta B „Miasto Dwóch Brzegów” (gałąź `zespol/miasto/uklad-v1`,
+`docs/zespol/miasto/UKLAD.md` §2 i §6). Mapa Łąk v4 jest do niego dopasowana:
+
+- **Bieg rzeki Łąk:** z kanionu na północy (spod Gór, granica z Borem) w dół do **wodospadu w klifie Jaskini Mchów**
+  (ok. x −100, z −800), potem **Wodną Bramą** w północnym murze (ok. x −135, z −470) do miasta: Staw Maga ze Skałą
+  Maga, dwa ramiona wokół Wyspy Sukiennic, wypływ **Kratą Rzeczną** w południowym murze (ok. x +125, z +470), przy
+  Moście Młyńskim. Za miastem rzeka skręca na południowy zachód, płynie **przez Wieś Młyńską** (młyn na rzece, most
+  na drodze do Dębowego Lasu) i dalej starym korytem do morza, na zachód od Portu Mgieł. Wcześniej (v3) płynęła ok.
+  500 st. na zachód od miasta.
+- **Bramy i drogi Łąk** (współrzędne względem środka miasta, z mapy układu B):
+
+  | Brama | Miejsce w murze | Droga |
+  |---|---|---|
+  | Brama Wąwozu | NW (−400, −285) | główny trakt do Posterunku Wąwozu i Wilczego Wąwozu (Bór) |
+  | Brama Kupiecka | E (+470, +60) | główny Kupiecki Trakt (Obóz Bandytów, Stara Sztolnia) |
+  | Brama Młyńska | S (−60, +450) | boczna droga do Wsi Młyńskiej, dalej Krucze Pole i Nadmorski Trakt |
+  | Brama Wilcza | W (−465, +45) | boczna droga do Wilczych Wzgórz, ścieżka do Kryjówki Przemytników |
+  | Furtka Królicza | SE (+350, +330) | ścieżka na Polanę Królików |
+
+- **Żadna droga poza miastem nie przecina rzeki między miastem a wsią**: Brama Młyńska jest na zachodnim brzegu,
+  rzeka płynie na wschód od drogi. Mosty poza miastem: we Wsi Młyńskiej i na Nadmorskim Trakcie (§12).
+- Obrys miasta na mapie świata: ok. 940 × 905 st. (promień ok. 470), zamiast 800.
+- Rysunki: `img/v4/laki.png`, `img/v4/okolice_miasta.png`, `img/v4/swiat_v4.png` (rysuje `tools/swiat/mapa_v2.py`).

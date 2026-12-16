@@ -35,6 +35,11 @@ FUTURE = [  # dashed outlines: room for later regions
     ((6400, -2400), (1100, 2600), "Wschodnie\nStepy\n(przyszła\nkraina)"),
 ]
 CITY = (0, 0)
+# city layout B (docs/zespol/miasto/UKLAD.md §2): river in at Wodna Brama (N), out at Krata Rzeczna (S)
+CITY_RIVER = [(-135, -470), (-90, -330), (-50, -250), (-20, -120), (0, -60), (5, 250), (60, 330), (125, 470)]
+CITY_ARMS = [[(0, -60), (-60, 40), (-60, 200), (5, 250)], [(0, -60), (65, 40), (70, 200), (5, 250)]]
+CITY_GATES = [(-400, -285, "Brama Wąwozu"), (-465, 45, "Brama Wilcza"), (470, 60, "Brama Kupiecka"),
+              (-60, 450, "Brama Młyńska"), (350, 330, "Furtka Królicza"), (-135, -470, "Wodna Brama")]
 
 # terrain features inside regions (blockers that shape the roads)
 FORESTS = [  # dense forest with collision: (x, z, rx, rz)
@@ -56,7 +61,7 @@ CLIFFS = [  # cliff lines inside regions (you cannot climb them)
 ]
 RIVERS = [
     [(-150, -5100), (-60, -4400), (40, -3700), (-40, -3000), (60, -2200), (-80, -1500)],  # canyon river
-    [(-80, -1500), (-700, -1100), (-1000, -500), (-600, 300), (-500, 900), (-900, 1500), (-700, 2400), (-850, 3000), (-800, 3400)],  # Meadows river to the sea
+    [(-80, -1500), (-140, -1150), (-100, -870), (-135, -460), (-60, -150), (0, 0), (60, 200), (125, 450), (60, 800), (-280, 1080), (-650, 1250), (-900, 1500), (-700, 2400), (-850, 3000), (-800, 3400)],  # Meadows river to the sea
 ]
 LAVA = [[(2950, -3300), (3300, -2800), (3700, -2500)], [(2950, -3300), (2500, -2900), (2300, -2500)]]
 VOLCANO = (2950, -3350)
@@ -82,6 +87,7 @@ PLACES = [
     ("Wieś Młyńska", "", -450, 1150, "town"),
     ("Posterunek Wąwozu", "", -1250, -950, "post"),
     ("Przystań Rybaka", "", 950, 1500, "post"),
+    ("Wodospad spod gór", "", -100, -760, "mark"),
     # Duskwood
     ("Wilcze Ostępy", "20–25", -1700, -2000, "hunt"),
     ("Wilcza Nora", "21–31", -1250, -2300, "cave"),
@@ -138,17 +144,17 @@ PLACES = [
 # roads: (kind, points). main = trakt, side = boczna droga, trail = ścieżka
 ROADS = [
     # city gates
-    ("main", [(-300, -280), (-700, -600), (-1050, -850), (-1250, -950)]),  # NW gate -> Wolf Gorge outpost
-    ("main", [(400, 0), (900, 150), (1700, 250), (2350, 500)]),  # E gate -> Merchant Road
-    ("side", [(0, 400), (-200, 800), (-450, 1150)]),  # S gate -> mill village
-    ("side", [(-400, 0), (-900, 250), (-1250, 350)]),  # W gate -> Wolf Hills
+    ("main", [(-400, -285), (-750, -620), (-1050, -850), (-1250, -950)]),  # NW Brama Wąwozu -> Wolf Gorge outpost
+    ("main", [(470, 60), (900, 150), (1700, 250), (2350, 500)]),  # E Brama Kupiecka -> Merchant Road
+    ("side", [(-60, 450), (-200, 800), (-450, 1150)]),  # S Brama Młyńska -> mill village
+    ("side", [(-465, 45), (-900, 250), (-1250, 350)]),  # W Brama Wilcza -> Wolf Hills
     # Meadows loops
     ("side", [(-450, 1150), (100, 1300), (250, 1600)]),
     ("side", [(-450, 1150), (-1100, 1050), (-1750, 1000)]),
     ("side", [(250, 1600), (700, 1500), (950, 1500), (1350, 1450)]),
     ("side", [(2350, 500), (2600, 1000), (2500, 1500), (1900, 2050), (1350, 1450)]),
     ("side", [(1700, 250), (1900, -300), (1950, -750)]),
-    ("trail", [(650, 650), (400, 0)]),
+    ("trail", [(650, 650), (350, 330)]),  # SE Furtka Królicza
     ("trail", [(-1250, 350), (-1900, 0), (-2500, -500)]),
     ("trail", [(-1750, 1000), (-2300, 700), (-2500, 200), (-2500, -500)]),
     ("trail", [(-1250, -950), (-700, -650), (-250, -950)]),
@@ -425,8 +431,25 @@ def render(v, detail, title, sub, out):
         cx_, cy_ = v.p(hx, hz)
         d.rectangle([cx_ - q, cy_ - q * 0.7, cx_ + q, cy_ + q * 0.7], fill=(150, 90, 60), outline=(50, 30, 20))
     # city and port town
-    for (tx_, tz_), trad, tname in [(CITY, 400, "MIASTO"), ((150, 3200), 190, "PORT MGIEŁ")]:
+    for (tx_, tz_), trad, tname in [(CITY, 470, "MIASTO"), ((150, 3200), 190, "PORT MGIEŁ")]:
         draw_town(d, v, r, ui, tx_, tz_, trad, tname)
+    # city layout B "Miasto Dwóch Brzegów": the river crosses the city N->S, pond, two arms round the island
+    wr = max(3, int(50 * v.s))
+    d.line([v.p(*q) for q in CITY_RIVER], fill=(84, 140, 196), width=wr, joint="curve")
+    d.polygon(blob(v, -50, -250, 150, 95, 7, j=0.08), fill=(84, 140, 196))  # Staw Maga
+    d.polygon(blob(v, -40, -255, 55, 38, 8, j=0.05), fill=(120, 110, 100))  # Skała Maga
+    for arm in CITY_ARMS:
+        d.line([v.p(*q) for q in arm], fill=(84, 140, 196), width=max(2, int(32 * v.s)), joint="curve")
+    d.polygon(blob(v, 5, 90, 55, 140, 9, j=0.05), fill=(196, 180, 150))  # Wyspa Sukiennic
+    if detail:
+        for gx, gz, gname in CITY_GATES:
+            px, py = v.p(gx, gz)
+            q = 8 * ui
+            d.rectangle([px - q, py - q, px + q, py + q], fill=(60, 50, 45), outline=(255, 226, 120), width=2)
+            if v.s > 0.3:
+                right = gx > 0
+                text(d, (px + (12 if right else -12) * ui, py), gname, font(int(12 * ui), True), (255, 226, 120),
+                     "lm" if right else "rm")
     # places
     if detail:
         for name, lv, x, z, kind in PLACES:
@@ -517,9 +540,12 @@ def main():
     render(View(-3200, 3200, 1500, 4600, 0.40), True, "Wybrzeże Mgieł (port, bez limitu lvl)",
            "Nadmorski Trakt z Łąk do Portu Mgieł. Molo, statki, kupcy. Kapitan: rejsy na nowe wyspy WKRÓTCE.",
            out / "wybrzeze.png")
-    render(View(-3300, 3300, -1900, 2700, 0.38), True, "Szepczące Łąki v2 (lvl 1–20)",
-           "Miasto w środku. Trakt na zachód do Wilczego Wąwozu, na wschód Kupiecki Trakt. Skróty: przez jaskinię i starą sztolnię.",
+    render(View(-3300, 3300, -1900, 2700, 0.38), True, "Szepczące Łąki v4 (lvl 1–20): rzeka przez miasto",
+           "Rzeka Łąk spod gór płynie przez miasto (Miasto Dwóch Brzegów), potem obok Wsi Młyńskiej do morza. Mosty na każdej drodze.",
            out / "laki.png")
+    render(View(-1700, 1700, -1300, 1500, 0.75), True, "Okolice miasta: 5 bram, rzeka przez miasto",
+           "Wodna Brama (N) i Krata Rzeczna (S) z układu B. Bramy: Wąwozu, Wilcza, Kupiecka, Młyńska, Furtka Królicza.",
+           out / "okolice_miasta.png")
     render(View(-5200, 600, -5500, -1100, 0.42), True, "Mroczny Bór v2 (lvl 20–45)",
            "Trakt przez Serce Puszczy do Mglistego Rozstaju. Do Pustkowi: Spalony Bród albo Wiszący Most. Wysoko: Szlak Olbrzymów.",
            out / "bor.png")
