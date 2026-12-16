@@ -7837,3 +7837,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Q-zasadzki: `banditRoad` = wóz kupców z Mirą od kamienia mapy Kupieckiego Traktu, zasadzka na rozstajach (2 fale,
   zwiadowca ucieka do obozu); `side_ash_king` = Ezra osłaniany przed mumiami z piasku (2 fale) zamiast „zabij 8 mumii”.
   Lucjan nie prowadzi wozu (jego wóz jest rozbity w łuku pobocznym).
+- Q-teksty (właściciel 2026-12-16): imię NPC po angielsku = imię polskie bez polskich liter (Waclaw, Oldrzych,
+  Kazimierz); duble w pl rozdzielone: Łowczy Bartosz → Dalibor, Zarządca Ignacy → Kazimierz, wspólnik Stach → Dusan.
+  Zakon Lodowej Straży = „Frost Watch”, twierdza Lodowa Strażnica = „Ice Watch”, kraina = „Frostpeak”. Słownik i lista
+  par: `docs/zespol/questy/SLOWNIK.md` + `tests/questnames.spec.luau`.
+- Q-teksty: `.progress` (poboczne, bossowie) i `.text` (fabuła) to „po co” w głosie NPC (Opowieść ▸ i rozmowa w toku),
+  nie powtórka celów; cel mówi `.goal` (teraz też bossowie). En: skróty w mowie potocznej, pełne formy u kapłanów,
+  duchów, skalda, uczonej i szamanki.

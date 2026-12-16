@@ -17576,3 +17576,15 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   (`BarkController`, ogólne `companion.line.*`), tracker „Chroń wóz · fala 1/2 · wóz 80%” (`QuestText`).
 - Dane: `banditRoad`, `side_ash_king`; teksty pl/en; `tests/ambush.spec`; księga balansu (AmbushRules, banditRoad),
   `ALLOWED_1_20_DIFFS` (10 wierszy dropu 1–20), wiki przegenerowana. Notatka testu: `docs/zespol/questy/R01/TEST-ZASADZKI.md`.
+
+## Q-teksty (2026-12-15)
+Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPOJNE §6–7). Tylko Localization, docs, testy.
+- `.goal` dla 4 questów bossów; test `questterms` sprawdza teraz fabułę, poboczne i bossów (≤60 znaków pl+en).
+- Opowieść: 108 `.progress` pobocznych, 4 bossów i 84 `.text` fabuły przepisane na motywację (bez wyliczanek i
+  „(Elity)”); pominięte teksty z `R01/OTWARTY-SWIAT-TEKSTY.md` i samouczek (arrival–gearUp, wolves, endAndBeginning).
+- „Przerzedź” (20× → 2× w samouczku) i „Weź to” przy nagrodach (20 linii) zróżnicowane; 521 tekstów en z naturalnymi
+  skrótami; jedna nazwa Frost Watch / Ice Watch / Frostpeak; 21 imion en jak w pl; błąd Ysolde (orki → gobliny).
+- Nowe: `docs/zespol/questy/SLOWNIK.md`, `tests/questnames.spec.luau` (lista par pl→en, zakazane warianty, duble imion).
+- Wiki: `lune run tools/wikidump.luau` (imiona i nazwy w quests/npcs/items).
+- Brak: warianty `contract.text` — klucz nie ma czytelnika w kodzie (zlecenia nie otwierają rozmowy), więc warianty
+  wymagają zmiany UI tablicy (poza zakresem). Strony oferty >3 i tytuły en w Title Case — nie ruszane.
