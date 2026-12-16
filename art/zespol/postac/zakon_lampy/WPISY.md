@@ -8,7 +8,26 @@ trójkąty po tej samej przekątnej co podszewka, części wspólne dziedziczą 
 Ciało: `tools/postac/cialo_b.py` v3.
 
 Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/zakon_lampy.py --templates <szablony> --out <dir> --variant v4`
-(domyślnie v4; `v1a`, `v1b`, `v2`, `v3` też; `--no-render --fast` = tylko liczby i test przebić; `--preview` = sam arkusz widoków).
+(domyślnie v5; `v1a`, `v1b`, `v2`, `v3`, `v4` też; `ZL_PLAYER=1` = tylko dwie kamery gracza; `--no-render --fast` = tylko liczby i test przebić; `--preview` = sam arkusz widoków).
+
+## v5: latarnia na drzewcu nad barkiem (zastępuje hak u pasa z v1–v4)
+- Krytyk 3.8 na v4: latarnia u pasa i kaptur nie czytały się z kamery gracza. v5 przenosi latarnię na krótkie
+  drzewce z żelaznym hakiem, przypięte skórzanymi opaskami wzdłuż prawej strony pleców (nowa warstwa `L5_Drzewce`,
+  wagi 100% `UpperTorso`, sztywna). Latarnia wisi na haku obok głowy nad prawym barkiem: z obu kamer gracza
+  (35 studów, zza pleców i z przodu) jest osobną jasną plamą poza obrysem ciała (jak aureola Kapłana Świtu).
+- Kość `Lantern` jest teraz dzieckiem `UpperTorso`, głowa kości = dół haka w (−1.08, 0.82, 3.585) w układzie stroju.
+  W grze: `L5_Drzewce` jako sztywny Accessory/MeshPart na `UpperTorso` (np. BackAttachment, Massless, CanCollide
+  false), `LanternHook_Att` na drzewcu w punkcie haka, latarnia na `BallSocketConstraint` jak niżej (kąty kołysania
+  bez zmian; na zewnątrz = od głowy, w stronę −x). Hak u pasa (`lantern_hook`) w v5 nie istnieje.
+- Korpus latarni ~35% większy (skala promienia 2.0, wysokości 1.72; v4 1.5/1.5). Płomień Neon i PointLight: środek
+  szkła ok. 0.41 studa nad dnem latarni (przy tej skali), wymiary kropli ×1.3.
+- Test par v5 (`vN_pomiary.json` → `przebicia.latarnia_drzewce_pary`): latarnia vs głowa, prawa ręka i dłoń,
+  naramienniki, drzewce; drzewce vs głowa, ręka, naramienniki.
+
+## v5: co jeszcze do integracji
+- Komża: spódnica w trzech płatach (`komza_skirt` tył, `komza_skirt_fl`, `komza_skirt_fr`) z bocznymi rozcięciami,
+  dół rozkloszowany 18%; wagi jak dawna spódnica.
+- Kolczuga 0.15 dłuższa (dół −1.13, tył 0.06 krócej za łydkami).
 
 ## Latarnia: światło i kołysanie (layered clothing nie ma emisji)
 - Warstwa `L5_Latarnia` to sztywny MeshPart (nie layered clothing). W GLB jest skinowana w 100% do własnej kości
@@ -48,6 +67,13 @@ jedyny ciepły akcent: czerwony wosk #A2442F (pieczęcie; bez plam, bez krwi) i 
 - Atlas koloru 1024 (`vN_atlas.png`), normal 1024 (`vN_normal.png`), MR 512 (`vN_mr.png`: R sheen, G szorstkość,
   B metal; mapa płatów materiału). Kolczuga jest malowana (pierścienie z połyskiem i dziurą, wypukłe w normalu),
   przeszywanica pikowana w romby, len komży ze szwami, załamaniami i kurzem przy rąbku.
+
+## Przebicia (v5)
+- Test główny: 14 / 13 / 13 (rest / walk / run), jak w v4 (tylko pacha pod rękawem i 1 punkt spodni w biegu).
+  Wstążki pieczęci na naramienniku krótsze i odchylone do przodu (1.5× dłuższe biły w przedramię w biegu: 2 → 0);
+  dłuższa kolczuga 0.06 krótsza z tyłu za łydkami (1 przebicie w biegu → 0).
+- Latarnia: 0 wierzchołków w ciele; odstęp od głowy ≥ 0.42, od prawej ręki i dłoni ≥ 0.88, od naramiennika ≥ 0.45,
+  od drzewca ≥ 0.14; drzewce od głowy 0.26, od ręki ≥ 0.52, od naramiennika ≥ 0.37 (wszystkie pozy).
 
 ## Przebicia (v4)
 - Test główny bez zmian; v4 dokłada parę latarnia ↔ buty, łydki, stopy, lewa dłoń i przedramię (`vN_pomiary.json` →

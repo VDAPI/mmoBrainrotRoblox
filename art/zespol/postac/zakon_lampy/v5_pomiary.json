@@ -1,0 +1,213 @@
+{
+  "rzecz": "postac.zakon_lampy",
+  "wersja": "v5",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Przeszywanica": 944,
+    "L2_Kolczuga": 1708,
+    "L3_Komza": 2698,
+    "L4_Pas": 1344,
+    "L5_Drzewce": 300,
+    "L5_Latarnia": 638,
+    "L5_Ozdoby": 1004,
+    "L5_Zbroja": 2040,
+    "L6_Buty": 988
+  },
+  "trojkaty_razem": 11664,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Przeszywanica": "przeszywanica pikowana + spodnie (welna, len)",
+    "L2_Kolczuga": "kolczuga: tulow, spodnica do kolan, rekawy (stal)",
+    "L3_Komza": "komza z oliwkowego lnu + kaptur / szkaplerz i kolnierz (len, welna)",
+    "L4_Pas": "pas, pasy na krzyz, sakwa, hak latarni (skora, mosiadz, zelazo)",
+    "L5_Zbroja": "naramienniki (skora + stal) i karwasze (skora + stal)",
+    "L5_Ozdoby": "tarcza-medalion, pieczecie woskowe ze wstazkami (stal, mosiadz, wosk, pergamin)",
+    "L5_Latarnia": "latarnia na wlasnej kosci (mosiadz, szklo)",
+    "L6_Buty": "wysokie buty z wywinieta cholewa (skora, mosiadz)",
+    "L5_Drzewce": "drzewce z hakiem na plecach, sztywno na UpperTorso (jesion, zelazo, mosiadz, skora)"
+  },
+  "materialy": {
+    "len oliwkowo-szary (komza)": "#878369",
+    "welna granat (kaptur/szkaplerz, przeszywanica)": "#1E2A44",
+    "stal (kolczuga, naramienniki, karwasze, medalion)": "#8C9298",
+    "skora (pasy, naramienniki, karwasze, buty)": "#5A3D28",
+    "mosiadz + szklo (latarnia, sprzaczki, nity)": "#B08A4A",
+    "wosk czerwony (pieczecie)": "#A2442F"
+  },
+  "akcesoria": {
+    "latarnia na haku (wlasna kosc)": 1,
+    "tarcza-medalion z lampa": 1,
+    "pasy na krzyz": 2,
+    "pieczecie woskowe ze wstazkami": 3,
+    "naramienniki": 2,
+    "karwasze z plytka": 2,
+    "sakwa": 1,
+    "sprzaczki": 3,
+    "kaptur": 1
+  },
+  "elementy_lancuchow": 1,
+  "tekstury": {
+    "atlas": "1024 (v5_atlas.png)",
+    "normal": "1024 (v5_normal.png)",
+    "mr": "512 (v5_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.75
+  },
+  "szerokosci_studs": {
+    "barki": 2.761,
+    "talia": 2.508,
+    "dol": 1.279
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 94.2,
+  "latarnia_kolysanie_st": {
+    "rest": {
+      "do_tylu": 0.0,
+      "na_zewnatrz": -0.0
+    },
+    "walk": {
+      "do_tylu": 14.0,
+      "na_zewnatrz": 4.0
+    },
+    "run": {
+      "do_tylu": 30.0,
+      "na_zewnatrz": 8.0
+    }
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 14,
+    "walk": 13,
+    "run": 13,
+    "grupy": {
+      "rest": {
+        "tulow_stroju>tulow": 4,
+        "tulow_stroju>ramie": 6,
+        "rekaw>reka": 4
+      },
+      "walk": {
+        "tulow_stroju>tulow": 4,
+        "tulow_stroju>ramie": 5,
+        "rekaw>reka": 4
+      },
+      "run": {
+        "tulow_stroju>tulow": 4,
+        "tulow_stroju>ramie": 4,
+        "nogi_poly": 1,
+        "rekaw>reka": 4
+      }
+    },
+    "elementy": {
+      "rest:gamb_torso>UpperTorso": 2,
+      "rest:mail_torso>UpperTorso": 2,
+      "walk:gamb_torso>UpperTorso": 2,
+      "walk:mail_torso>UpperTorso": 2,
+      "run:gamb_torso>UpperTorso": 2,
+      "run:mail_torso>UpperTorso": 2,
+      "rest:gamb_torso>RightUpperArm": 1,
+      "rest:gamb_torso>LeftUpperArm": 1,
+      "rest:mail_torso>RightUpperArm": 1,
+      "rest:mail_torso>LeftUpperArm": 1,
+      "rest:mail_sleeve_Left>LeftUpperArm": 1,
+      "rest:mail_sleeve_Right>RightUpperArm": 1,
+      "rest:komza_torso>LeftUpperArm": 1,
+      "rest:komza_torso>RightUpperArm": 1,
+      "rest:komza_sleeve_Left>LeftUpperArm": 1,
+      "rest:komza_sleeve_Right>RightUpperArm": 1,
+      "walk:gamb_torso>RightUpperArm": 1,
+      "walk:gamb_torso>LeftUpperArm": 1,
+      "walk:mail_torso>RightUpperArm": 1,
+      "walk:mail_torso>LeftUpperArm": 1,
+      "walk:mail_sleeve_Left>LeftUpperArm": 1,
+      "walk:mail_sleeve_Right>RightUpperArm": 1,
+      "walk:komza_torso>LeftUpperArm": 1,
+      "walk:komza_sleeve_Left>LeftUpperArm": 1,
+      "walk:komza_sleeve_Right>RightUpperArm": 1,
+      "run:gamb_torso>RightUpperArm": 1,
+      "run:gamb_torso>LeftUpperArm": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:mail_torso>LeftUpperArm": 1,
+      "run:mail_sleeve_Left>LeftUpperArm": 1,
+      "run:mail_sleeve_Right>RightUpperArm": 1,
+      "run:komza_torso>LeftUpperArm": 1,
+      "run:komza_sleeve_Left>LeftUpperArm": 1,
+      "run:komza_sleeve_Right>RightUpperArm": 1
+    },
+    "latarnia_drzewce_pary": {
+      "rest": {
+        "latarnia_wewnatrz": 0,
+        "latarnia_min_odstep_glowa": 0.417,
+        "latarnia_min_odstep_ramie_dlon": 0.882,
+        "latarnia_min_odstep_naramiennik": 0.454,
+        "latarnia_min_odstep_drzewce": 0.138,
+        "drzewce_min_odstep_glowa": 0.264,
+        "drzewce_min_odstep_ramie": 0.522,
+        "drzewce_min_odstep_naramiennik": 0.372
+      },
+      "walk": {
+        "latarnia_wewnatrz": 0,
+        "latarnia_min_odstep_glowa": 0.572,
+        "latarnia_min_odstep_ramie_dlon": 1.137,
+        "latarnia_min_odstep_naramiennik": 0.705,
+        "latarnia_min_odstep_drzewce": 0.233,
+        "drzewce_min_odstep_glowa": 0.264,
+        "drzewce_min_odstep_ramie": 0.57,
+        "drzewce_min_odstep_naramiennik": 0.372
+      },
+      "run": {
+        "latarnia_wewnatrz": 0,
+        "latarnia_min_odstep_glowa": 0.745,
+        "latarnia_min_odstep_ramie_dlon": 1.512,
+        "latarnia_min_odstep_naramiennik": 1.095,
+        "latarnia_min_odstep_drzewce": 0.251,
+        "drzewce_min_odstep_glowa": 0.264,
+        "drzewce_min_odstep_ramie": 0.581,
+        "drzewce_min_odstep_naramiennik": 0.374
+      }
+    }
+  },
+  "sylwetka_bez_rak_studs": {
+    "talia_pod_pasem": {
+      "szerokosc": 1.953,
+      "glebokosc": 1.163
+    },
+    "dol_komzy": {
+      "szerokosc": 2.108,
+      "glebokosc": 1.593
+    }
+  },
+  "kaptur": {
+    "czubek_z": 1.06,
+    "czubek_poza_plecami": 0.5,
+    "max_poza_lopatkami": 0.506,
+    "walek_promien_max": 0.16
+  },
+  "latarnia_drzewce": {
+    "dol": [
+      -0.47,
+      0.6,
+      0.74
+    ],
+    "gora": [
+      -0.6,
+      0.82,
+      3.56
+    ],
+    "punkt_haka": [
+      -1.08,
+      0.82,
+      3.585
+    ],
+    "skala_promien_wysokosc": [
+      2.0,
+      1.72
+    ],
+    "skala_v4": 1.5,
+    "wysiegnik_haka_od_drzewca": 0.48,
+    "kosc": "Lantern (rodzic UpperTorso)"
+  }
+}
