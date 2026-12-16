@@ -59,6 +59,10 @@ EffectRow.KINDS = table.freeze({
 	carnage = { glyph = "◆", good = true }, -- S72: Carnage
 	arcaneCharge = { glyph = "∞", good = true, count = true }, -- S80: Arcane Charges
 	empowered = { glyph = "★", good = true, count = true }, -- S80: Empowering Invocation (uses left)
+	fear = { glyph = "!", good = false }, -- drzewka 2.0 Mag (Runist): cannot act
+	silence = { glyph = "×", good = false }, -- drzewka 2.0 Mag (Runist): no skills
+	anchor = { glyph = "↓", good = false }, -- drzewka 2.0 Mag (Runist): no dash or blink
+	cell = { glyph = "▣", good = false }, -- drzewka 2.0 Mag (Runist's Cell): weaker healing
 	-- Hunter A (Data/HunterRules): Focus charges and Momentum stacks (Hud/HunterMeter too), the Trophy Seal's bonus,
 	-- Headhunter (+% per Elite); Kapłan A (pakiet C): the Slayer's Embers (merged with main 2026-12-16)
 	focus = { glyph = "◎", good = true, count = true },

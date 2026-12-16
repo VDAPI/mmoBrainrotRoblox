@@ -21,6 +21,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Log = require(Shared.Util.Log)
 
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Falcon = require(Shared.Logic.Falcon)
@@ -28,6 +29,7 @@ local HunterRules = require(Shared.Data.HunterRules)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 
+local log = Log.new("HunterFalconService")
 local RULES = HunterRules.Falcon
 local FALCON_SKILL = "falcon" -- the Bow's Falcon (K2): the permanent falcon strikes with its numbers
 
@@ -105,17 +107,33 @@ local function incomingModifier(player: Player, _source: string, _attacker: any?
 	return guarded[player] or 0
 end
 
+local function releaseIfFighting(player: Player)
+	if
+		not Companion.hasPermanent(player)
+		and hook(player, "falconCompanion") > 0
+		and ResourceService.InCombat(player)
+	then
+		release(player)
+	end
+end
+
+-- Przegląd Łowcy A W3: no error ends the loop; a failed guard scan drops every guard (no frozen -15 %), one player's
+-- error never stops the others' falcons.
 local function scan()
-	guarded = scanGuards()
+	local ok, found = pcall(scanGuards :: any)
+	if ok then
+		guarded = found
+	else
+		guarded = {}
+		log:error("guard scan: %s", tostring(found))
+	end
 	for _, player in Players:GetPlayers() do
-		if
-			not Companion.hasPermanent(player)
-			and hook(player, "falconCompanion") > 0
-			and ResourceService.InCombat(player)
-		then
-			release(player)
+		local fine, err = pcall(releaseIfFighting :: any, player)
+		if not fine then
+			log:error("falcon for %s: %s", player.Name, tostring(err))
 		end
 	end
+	Companion.sweepMarks()
 end
 
 -- Marked Prey and Lord of the Hunt's drawback (CombatService.RegisterShotModifier).
@@ -167,6 +185,11 @@ function HunterFalconService.Start()
 	Companion.setSummoner(release)
 	CombatService.RegisterShotModifier(shotModifier)
 	CombatService.Crit:Connect(onCrit)
+	CombatService.MonsterKilled:Connect(function(info: any)
+		if info.entityId and info.entityId ~= "" then
+			Companion.forgetTarget(info.entityId)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastDuet[player] = nil
 		guarded[player] = nil
@@ -174,7 +197,11 @@ function HunterFalconService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(RULES.scan)
-			scan()
+			local ok, err = pcall(scan :: any)
+			if not ok then
+				guarded = {}
+				log:error("scan: %s", tostring(err))
+			end
 		end
 	end)
 end

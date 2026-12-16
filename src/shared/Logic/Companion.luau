@@ -6,7 +6,14 @@
 -- with more objectives of `during` left it then stays with the player like a follower). At most one companion at a
 -- time (the story before side quests); one map. Failing (the player dead or lost while led) sends it back to its start; it
 -- never dies. Positions are map-relative flat points (y = 0).
+-- Q-zasadzki (2026-12-16): a leader keeps the plain route's nodes (start, via, goal) and the last one it passed is its
+-- checkpoint: failing sends it back there, not to its start (only when the escort has ambushes: the other escorts keep
+-- going back to their start, their `back` lines name it). An escort with `ambush` (Logic/Ambush) stops at the
+-- next ambush node not yet won (action "ambush"; CompanionService then holds it with `hold` while AmbushService runs the
+-- fight) and never passes it before. A leader slows down in turns (Logic/Ambush.turnFactor); `smooth` (a wagon behind it)
+-- never jumps in front of a player who runs ahead.
 
+local Ambush = require("./Ambush")
 local CavePlan = require("./CavePlan")
 local Config = require("../Config")
 local Locale = require("../Util/Locale")
@@ -47,6 +54,12 @@ export type State = {
 	-- the farthest it got along its route and the seconds since it got farther
 	bestAlong: number?,
 	sinceBest: number?,
+	-- Q-zasadzki: lead: the plain route (start, via, goal; kept when the route is swapped for the pathfound one), the
+	-- last node passed and its point (the checkpoint failing sends it back to when `checkpoints`)
+	nodes: { Point }?,
+	node: number?,
+	checkpoint: Flat?,
+	checkpoints: boolean?,
 }
 
 export type Input = {
@@ -59,9 +72,15 @@ export type Input = {
 	now: number,
 	finished: boolean?, -- every objective of `during` is done while the quest is still active (the follow end)
 	more: boolean?, -- lead: an objective of `during` after the escort is still open (it stays on as a follower)
+	-- Q-zasadzki (lead): `hold` = an ambush fight runs (it stands, never fails or arrives on its own); `ambushNode` =
+	-- the route node of the next ambush not won (it stops there: action "ambush"); `smooth` = no jumps in front of a
+	-- player ahead (a wagon rolls behind it)
+	hold: boolean?,
+	ambushNode: number?,
+	smooth: boolean?,
 }
 
-export type ActionKind = "walk" | "stand" | "teleport" | "arrived" | "reset" | "despawn" | "spawn"
+export type ActionKind = "walk" | "stand" | "teleport" | "arrived" | "reset" | "despawn" | "spawn" | "ambush"
 -- `face`: stand turned towards the point (a leader waiting for the player); `repath`: walk there along a fresh path
 -- (a leader got stuck on the pathfound route).
 -- `hurry`: walk at the follower's speed (a leader whose player went ahead along the route).
@@ -343,7 +362,43 @@ function Companion.newState(def: CompanionDef, from: Flat, objective: Objective?
 		waitingDead = false,
 		lastNow = nil,
 		resume = mode == "lead",
+		nodes = if mode == "lead" then Companion.route(def, objective, from) else nil,
+		node = 1,
+		checkpoint = nil,
+		checkpoints = objective ~= nil and objective.ambush ~= nil,
 	}
+end
+
+-- Q-zasadzki: the studs along `nodes` of each node.
+local function nodeAlongs(nodes: { Point }): { number }
+	local out = { 0 }
+	for i = 2, #nodes do
+		local a, b = nodes[i - 1], nodes[i]
+		out[i] = out[i - 1] + math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2)
+	end
+	return out
+end
+
+-- Q-zasadzki: the nodes a leader at `figure` has passed since node `from` (it is within nodeReach of each along the
+-- plain route), stopping before `ambushNode`. Returns the last node passed and whether it stands at the ambush node.
+function Companion.passNodes(nodes: { Point }, figure: Flat, from: number, ambushNode: number?): (number, boolean)
+	if #nodes < 2 then
+		return from, false
+	end
+	local reach = Config.Companion.nodeReach
+	local along = NavPath.progress(nodes, flat(figure.x, figure.z), 1).along
+	local alongs = nodeAlongs(nodes)
+	local node = from
+	for k = from + 1, #nodes - 1 do
+		if along < alongs[k] - reach then
+			break
+		end
+		if ambushNode and k >= ambushNode then
+			return node, k == ambushNode
+		end
+		node = k
+	end
+	return node, false
 end
 
 -- Lead (owner 2026-12-08, relog mid-escort): where a leader joining again picks up its walk when the player stands
@@ -405,6 +460,11 @@ end
 local function goBack(s: State): (State, Action)
 	s.phase = "back"
 	s.resume = false
+	-- Q-zasadzki: an escort with ambushes goes back to its last checkpoint, not its start
+	local checkpoint = s.checkpoint
+	if s.checkpoints and checkpoint and s.mode == "lead" then
+		s.from = { x = checkpoint.x, z = checkpoint.z }
+	end
 	s.walking = false
 	s.stillFor = 0
 	s.stuck = 0
@@ -412,6 +472,12 @@ local function goBack(s: State): (State, Action)
 	s.segment = 1
 	s.waitingDead = false
 	return s, act("reset")
+end
+
+-- Q-zasadzki: an ambush fight lost (the body fell, the player away too long): back to the last checkpoint (with
+-- `checkpoints`, else the start); the figure goes (action "reset") and comes back when the player does.
+function Companion.fail(state: State): (State, Action)
+	return goBack(copy(state))
 end
 
 local function stepFollow(s: State, input: Input, figure: Flat, dt: number): (State, Action)
@@ -509,7 +575,7 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 			theirsAlong = theirs.along
 		end
 	end
-	if ahead and theirsAlong and (d > c.catchUp or -lag > c.leadLeap) then
+	if ahead and theirsAlong and (d > c.catchUp or (-lag > c.leadLeap and not input.smooth)) then
 		s.phase = "lead"
 		s.walking = false
 		s.stillFor = 0
@@ -526,6 +592,23 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 		end
 	else
 		s.farFor = 0
+	end
+	-- Q-zasadzki: the nodes it passed (its checkpoint) and the ambush ahead
+	local nodes = s.nodes
+	if nodes and #nodes >= 2 then
+		local node, atAmbush = Companion.passNodes(nodes, figure, s.node or 1, input.ambushNode)
+		if node ~= (s.node or 1) then
+			s.node = node
+			s.checkpoint = { x = nodes[node].x, z = nodes[node].z }
+		end
+		if atAmbush then
+			s.phase = "lead"
+			s.walking = false
+			s.stillFor = 0
+			s.farFor = 0
+			s.sinceBest = 0
+			return s, act("ambush")
+		end
 	end
 	if goal and distance(figure, goal) <= goal.radius and d <= c.leadWait then
 		s.phase = "arrived"
@@ -592,7 +675,8 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 			to = flat(point.x, point.z),
 			repath = s.stuck > 0,
 			hurry = ahead,
-			speed = Companion.leadSpeed(lag),
+			-- owner 2026-12-16: slower in the turns (a wagon does not take a bend at full speed)
+			speed = Companion.leadSpeed(lag) * Ambush.turnFactor(s.route, progress.along, c),
 		}
 end
 
@@ -670,6 +754,18 @@ function Companion.step(state: State, input: Input): (State, Action)
 	end
 	if s.phase == "join" then
 		s.phase = if s.mode == "lead" then "lead" else "follow"
+		return s, act("stand")
+	end
+	if s.mode == "lead" and input.hold then
+		-- Q-zasadzki: an ambush fight runs; AmbushService / CompanionService decide how it ends
+		s.phase = "lead"
+		s.walking = false
+		s.stillFor = 0
+		s.farFor = 0
+		s.sinceBest = 0
+		if input.figure then
+			return s, face(input.player)
+		end
 		return s, act("stand")
 	end
 	if s.mode == "lead" then
@@ -761,6 +857,11 @@ function Companion.validate(list: { any }?): { string }
 				if not (Locale.has(objective.place or "", "pl") and Locale.has(objective.place or "", "en")) then
 					bad(`escort place {tostring(objective.place)} has no text`)
 				end
+				-- Q-zasadzki: the ambushes on the way
+				local ambush = Ambush.validate(objective)
+				if ambush ~= "" then
+					bad(ambush)
+				end
 				-- CompanionService finds a path for every leg of the route: none longer than legMax
 				local start = Companion.fromOf(def)
 				local route = if start then Companion.route(def, objective, start) else {}
@@ -778,7 +879,7 @@ function Companion.validate(list: { any }?): { string }
 		end
 		if def.lines ~= nil then
 			for event, n in def.lines :: any do
-				if not table.find({ "join", "wait", "arrive", "back" }, event) then
+				if not table.find({ "join", "wait", "arrive", "back", "ambush", "cleared", "retreat" }, event) then
 					bad(`unknown companion line {tostring(event)}`)
 				elseif type(n) ~= "number" or n ~= math.floor(n) or n < 1 or n > 4 then
 					bad(`{event}: {tostring(n)} variants (1..4)`)

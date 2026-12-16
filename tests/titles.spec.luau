@@ -120,19 +120,19 @@ T.describe("Titles", function()
 end)
 
 T.describe("Path titles (S59; S138: the leading direction)", function()
-	-- two real Mage directions under test titles (Titles reads the leading direction through Logic/Paths)
+	-- two real Cleric directions (tree 2.0) under test titles (Titles reads the leading direction through Logic/Paths)
 	local LIST: { any } = {
 		{ id = "wanderer", nameKey = "title.wanderer", req = { kind = "level", value = 10 }, color = "#FFFFFF" },
 		{
 			id = "path_a",
 			nameKey = "title.path_a",
-			req = { kind = "mainPath", path = "destroyer" },
+			req = { kind = "mainPath", path = "healer" },
 			color = "#FFFFFF",
 		},
 		{
 			id = "path_b",
 			nameKey = "title.path_b",
-			req = { kind = "mainPath", path = "arcanist" },
+			req = { kind = "mainPath", path = "inquisitor" },
 			color = "#FFFFFF",
 		},
 	}
@@ -143,7 +143,7 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 
 	-- powroty/tytuly 2026-12-15: nothing chosen = no title (it was the leading direction's title)
 	T.it("nothing shows when nothing was chosen; the path title unlocks with its direction", function()
-		local c = hero("destroyer", nil)
+		local c = hero("healer", nil)
 		T.expect(Titles.shown(c, LIST)).toBeNil()
 		local set = {}
 		for _, id in Titles.unlocked(c, LIST) do
@@ -152,22 +152,23 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 		T.expect(set.wanderer).toBe(true)
 		T.expect(set.path_a).toBe(true)
 		T.expect(set.path_b).toBeNil()
-		-- below MAIN_MIN_POINTS no direction leads: no path title
-		local thin = hero("destroyer", nil)
-		for id in thin.path.nodes do
-			thin.path.nodes[id] = nil
-			break
-		end
+		-- no point in a direction: no direction leads, no path title (every class is on a tree since the Mage 2.0: one
+		-- trunk point already leads, so MAIN_MIN_POINTS no longer applies)
+		local thin = hero("healer", nil)
+		table.clear(thin.path.nodes)
 		T.expect(Titles.isUnlocked(thin, "path_a", LIST)).toBe(false)
+		-- drzewka 2.0 (the Mage): the direction of the first trunk point leads, from one point on
+		local mage = { class = "Mage", level = 100, path = { nodes = { runist_weaveRune = 1 }, bp = {} } }
+		T.expect(Titles.isUnlocked(mage, "path_runist")).toBe(true)
 	end)
 
 	T.it("a choice, a hidden title and a choice that is no longer unlocked", function()
-		T.expect(Titles.shown(hero("destroyer", "wanderer"), LIST)).toBe("wanderer")
-		T.expect(Titles.shown(hero("destroyer", Titles.NONE), LIST)).toBeNil()
-		local c = hero("destroyer", "path_a")
+		T.expect(Titles.shown(hero("healer", "wanderer"), LIST)).toBe("wanderer")
+		T.expect(Titles.shown(hero("healer", Titles.NONE), LIST)).toBeNil()
+		local c = hero("healer", "path_a")
 		T.expect(Titles.shown(c, LIST)).toBe("path_a")
-		-- the Arcanist leads now: the chosen Destroyer title locks and nothing shows (no fallback since powroty/tytuly)
-		local other = hero("arcanist", "path_a")
+		-- the other direction leads now: the chosen title locks and nothing shows (no fallback since powroty/tytuly)
+		local other = hero("inquisitor", "path_a")
 		T.expect(Titles.isUnlocked(other, "path_a", LIST)).toBe(false)
 		T.expect(Titles.shown(other, LIST)).toBeNil()
 		T.expect(Titles.shown(hero(nil, nil), LIST)).toBeNil()

@@ -5565,9 +5565,10 @@ function Balance.targetsS92(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g45 = SkillModel.guards(build, 45)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g45 = SkillModel.guardRef(build, lv, 45)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -5587,7 +5588,7 @@ function Balance.targetsS92(): { TargetRow }
 						and (g :: any)[field] <= (g45 :: any)[field]
 					then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma {string.format(
+							`poza zasięgiem dźwigni S92: na {g45.at[field]} blok ścieżek S89–S90 trzyma {string.format(
 								"%.2f",
 								(g45 :: any)[field]
 							)}`
@@ -6074,9 +6075,10 @@ function Balance.targetsS93(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g45 = SkillModel.guards(build, 45)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g45 = SkillModel.guardRef(build, lv, 45)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -6094,7 +6096,10 @@ function Balance.targetsS93(): { TargetRow }
 						rows[#rows].report = "tylko raport (T-SK3 podstawy, S90 I3)"
 					elseif at45 > limit and v > limit and v <= at45 + 1e-9 then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S93: na 45 (pasmo S92) build ma już {string.format("%.2f", at45)}`
+							`poza zasięgiem dźwigni S93: na {g45.at[field]} (pasmo S92) build ma już {string.format(
+								"%.2f",
+								at45
+							)}`
 					end
 				end
 			end
@@ -6597,9 +6602,10 @@ function Balance.targetsS94(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g70 = SkillModel.guards(build, 70)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g70 = SkillModel.guardRef(build, lv, 70)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -6617,7 +6623,10 @@ function Balance.targetsS94(): { TargetRow }
 						rows[#rows].report = "tylko raport (T-SK3 podstawy, S90 I3)"
 					elseif at70 > limit and v > limit and v <= at70 + 1e-9 then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już {string.format("%.2f", at70)}`
+							`poza zasięgiem dźwigni S94: na {g70.at[field]} (pasmo S93) build ma już {string.format(
+								"%.2f",
+								at70
+							)}`
 					end
 				end
 			end
@@ -7598,6 +7607,9 @@ do
 				"path.guardian.defender.L100.guardian.ehp",
 				"path.guardian.commander.L100.r6.guardian",
 				"R.meadows.eliteEncounter.meadows_burrow.goblinScout.13.Mage",
+				-- drzewka 2.0 (2026-12-16): no stat passives up to row 12, so the with-nodes row equals the no-nodes row
+				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@destroyer.destroyerExp",
+				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@arcanist.arcanistBoss",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.31.trio",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.38.trio",
 				"R.frostpeak.eliteEncounter.frostpeak_grotto.yeti.71.Mage",

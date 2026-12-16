@@ -154,7 +154,12 @@ local function reset(player: Player, ids: { string }): boolean
 	return any
 end
 
-local function shotModifier(player: Player, target: any, _params: any, options: any?): (number, boolean?, number?)
+local function shotModifier(
+	player: Player,
+	target: any,
+	_params: any,
+	options: any?
+): (number, boolean?, number?, (() -> ())?)
 	local on = active[player]
 	if not on then
 		return 1
@@ -166,6 +171,7 @@ local function shotModifier(player: Player, target: any, _params: any, options: 
 	local pct = HunterMarksman.hpPct(hp, maxHp)
 	local mul = 1
 	local crit: boolean? = nil
+	local landed: (() -> ())? = nil
 	if on.marksWeakSpot then
 		local state = weak[player]
 		if not state then
@@ -173,7 +179,14 @@ local function shotModifier(player: Player, target: any, _params: any, options: 
 			weak[player] = state
 		end
 		local selected = CombatService.GetTarget(player)
-		mul *= HunterMarksman.weakSpot(state, target.id, if selected then selected.id else nil, noProc)
+		-- Przegląd Łowcy A W2: a stack only for a hit that lands (worked on a copy, kept in `landed`)
+		local probe = { target = state.target, stacks = state.stacks }
+		mul *= HunterMarksman.weakSpot(probe, target.id, if selected then selected.id else nil, noProc)
+		local kept = state
+		landed = function()
+			kept.target = probe.target
+			kept.stacks = probe.stacks
+		end
 	end
 	if on.marksFinisher then
 		mul *= HunterMarksman.finisherMul(role, pct)
@@ -200,7 +213,7 @@ local function shotModifier(player: Player, target: any, _params: any, options: 
 			lastS3[player] = { entity = target.id, at = os.clock(), hpBefore = pct }
 		end
 	end
-	return mul, crit
+	return mul, crit, nil, landed
 end
 
 local function onCrit(player: Player, target: any, options: any?)
@@ -262,14 +275,15 @@ local function onKill(info: any)
 	end
 end
 
--- Patience: the Hunter's Mark cast on the selected target is kept while it lives.
+-- Patience: the Hunter's Mark cast on the selected monster is kept while it lives (a player's mark keeps its own
+-- time: Przegląd Łowcy A D5).
 local function onCast(player: Player, skillId: string)
 	local on = active[player]
 	if skillId ~= RULES.patienceSkill or not on or not on.marksPatience then
 		return
 	end
 	local target = CombatService.GetTarget(player)
-	if target then
+	if target and target.kind == "monster" then
 		marked[player] = { entity = target, since = os.clock() }
 	end
 end

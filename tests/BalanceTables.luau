@@ -2752,16 +2752,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.692053623,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|10|Mag HP"] = {
-		before = 0.1743053677,
-		after = 0.1434540072,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|10|Mag s"] = {
-		before = 6.35207622,
-		after = 4.448832409,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|10|Wojownik HP"] = {
 		before = 0.1400915722,
 		after = 0.1072371541,
@@ -2790,16 +2780,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|11|Kapłan s"] = {
 		before = 9.820691498,
 		after = 6.874484048,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|11|Mag HP"] = {
-		before = 0.175930551,
-		after = 0.1444895866,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|11|Mag s"] = {
-		before = 6.369933381,
-		after = 4.458953367,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|11|Wojownik HP"] = {
@@ -2832,16 +2812,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.961728443,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|12|Mag HP"] = {
-		before = 0.1775726614,
-		after = 0.1460268949,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|12|Mag s"] = {
-		before = 6.392659414,
-		after = 4.47486159,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|12|Wojownik HP"] = {
 		before = 0.1404327383,
 		after = 0.1073365233,
@@ -2870,16 +2840,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|13|Kapłan s"] = {
 		before = 10.17778391,
 		after = 7.127078654,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|13|Mag HP"] = {
-		before = 0.1777872675,
-		after = 0.1458249096,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|13|Mag s"] = {
-		before = 6.406911633,
-		after = 4.486493676,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|13|Wojownik HP"] = {
@@ -2912,16 +2872,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 7.166643156,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|14|Mag HP"] = {
-		before = 0.178694208,
-		after = 0.1466903867,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|14|Mag s"] = {
-		before = 6.398344391,
-		after = 4.475872005,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|14|Wojownik HP"] = {
 		before = 0.1402858652,
 		after = 0.1071042368,
@@ -2950,16 +2900,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|15|Kapłan s"] = {
 		before = 10.13217814,
 		after = 7.091461513,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|15|Mag HP"] = {
-		before = 0.1747568076,
-		after = 0.1434760683,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|15|Mag s"] = {
-		before = 6.212218507,
-		after = 4.347901096,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|15|Wojownik HP"] = {
@@ -2992,16 +2932,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 7.132445726,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|16|Mag HP"] = {
-		before = 0.1751792072,
-		after = 0.1438891482,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|16|Mag s"] = {
-		before = 6.205303431,
-		after = 4.344305076,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|16|Wojownik HP"] = {
 		before = 0.1361529807,
 		after = 0.1041691481,
@@ -3030,16 +2960,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|17|Kapłan s"] = {
 		before = 10.33275949,
 		after = 7.237443763,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|17|Mag HP"] = {
-		before = 0.1749042917,
-		after = 0.1436011505,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|17|Mag s"] = {
-		before = 6.191487493,
-		after = 4.336744951,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|17|Wojownik HP"] = {
@@ -3072,16 +2992,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 7.253590154,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|18|Mag HP"] = {
-		before = 0.174849052,
-		after = 0.1435193543,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|18|Mag s"] = {
-		before = 6.182165889,
-		after = 4.326523801,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|18|Wojownik HP"] = {
 		before = 0.1356210347,
 		after = 0.1037212731,
@@ -3110,16 +3020,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|19|Kapłan s"] = {
 		before = 10.49603875,
 		after = 7.347227123,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|19|Mag HP"] = {
-		before = 0.174347243,
-		after = 0.1430458179,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|19|Mag s"] = {
-		before = 6.162897755,
-		after = 4.314028428,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|19|Wojownik HP"] = {
@@ -3152,16 +3052,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 3.464894367,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|1|Mag HP"] = {
-		before = 0.07775308357,
-		after = 0.06532751328,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|1|Mag s"] = {
-		before = 4.29157479,
-		after = 2.985443332,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|1|Wojownik HP"] = {
 		before = 0.06510784217,
 		after = 0.05164476493,
@@ -3190,16 +3080,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|20|Kapłan s"] = {
 		before = 10.28348595,
 		after = 7.194208277,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|20|Mag HP"] = {
-		before = 0.1712785634,
-		after = 0.1407517522,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|20|Mag s"] = {
-		before = 6.015944354,
-		after = 4.20868535,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|20|Wojownik HP"] = {
@@ -3232,16 +3112,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 4.592812059,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|2|Mag HP"] = {
-		before = 0.1150500337,
-		after = 0.09564131847,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|2|Mag s"] = {
-		before = 5.495304415,
-		after = 3.817790436,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|2|Wojownik HP"] = {
 		before = 0.1002371996,
 		after = 0.07774497949,
@@ -3270,16 +3140,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|3|Kapłan s"] = {
 		before = 8.790403634,
 		after = 6.132839745,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|3|Mag HP"] = {
-		before = 0.1586476205,
-		after = 0.1310540424,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|3|Mag s"] = {
-		before = 6.955751916,
-		after = 4.852850174,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|3|Wojownik HP"] = {
@@ -3312,16 +3172,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.265753978,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|4|Mag HP"] = {
-		before = 0.1657714532,
-		after = 0.1373857147,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|4|Mag s"] = {
-		before = 6.878947579,
-		after = 4.827331635,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|4|Wojownik HP"] = {
 		before = 0.14634764,
 		after = 0.1117012642,
@@ -3350,16 +3200,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|5|Kapłan s"] = {
 		before = 8.584693971,
 		after = 5.997525925,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|5|Mag HP"] = {
-		before = 0.1614996389,
-		after = 0.1336795013,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|5|Mag s"] = {
-		before = 6.35698355,
-		after = 4.441180288,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|5|Wojownik HP"] = {
@@ -3392,16 +3232,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.193286628,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|6|Mag HP"] = {
-		before = 0.1673844737,
-		after = 0.1380021953,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|6|Mag s"] = {
-		before = 6.433728138,
-		after = 4.494148332,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|6|Wojownik HP"] = {
 		before = 0.1406627171,
 		after = 0.1075911246,
@@ -3430,16 +3260,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|7|Kapłan s"] = {
 		before = 9.268224322,
 		after = 6.468156551,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|7|Mag HP"] = {
-		before = 0.1721578834,
-		after = 0.1416739893,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|7|Mag s"] = {
-		before = 6.509382483,
-		after = 4.542801672,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|7|Wojownik HP"] = {
@@ -3472,16 +3292,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.642997175,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["1 na 1 z potworem na poziomie gracza|8|Mag HP"] = {
-		before = 0.1758387127,
-		after = 0.1446688155,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|8|Mag s"] = {
-		before = 6.562364539,
-		after = 4.596986327,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["1 na 1 z potworem na poziomie gracza|8|Wojownik HP"] = {
 		before = 0.144007924,
 		after = 0.1101080602,
@@ -3510,16 +3320,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["1 na 1 z potworem na poziomie gracza|9|Kapłan s"] = {
 		before = 9.816948829,
 		after = 6.863364658,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|9|Mag HP"] = {
-		before = 0.1782048094,
-		after = 0.146339011,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["1 na 1 z potworem na poziomie gracza|9|Mag s"] = {
-		before = 6.60177701,
-		after = 4.615528083,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["1 na 1 z potworem na poziomie gracza|9|Wojownik HP"] = {
@@ -3604,13 +3404,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.4515333891,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 0.4460395449,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
 		before = 9.897692701,
-		after = 31.06524865,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 30.68727519,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.051545271,
@@ -3619,13 +3419,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 0.7049810833,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 0.6932293894,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
 		before = 17.44932922,
-		after = 48.50231051,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 47.69380044,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.094544849,
@@ -3634,13 +3434,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 0.8647405078,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 0.8481658123,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
 		before = 22.78309408,
-		after = 59.49367099,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 58.35334106,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.047140357,
@@ -3674,13 +3474,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.2389365393,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 0.2373898263,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
 		before = 4.376443066,
-		after = 16.43870239,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+		after = 16.33228939,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|2 graczy HP"] = {
 		before = 1.324751933,
@@ -3852,11 +3652,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7937205544,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
 	},
-	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|4 graczy HP"] = {
-		before = 0.6653157714,
-		after = 0.6613780982,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; drzewka-2.0: Wojownik w drużynie na nowym drzewku",
-	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|solo HP"] = {
 		before = 2.731231687,
 		after = 2.67353646,
@@ -3891,11 +3686,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.830485532,
 		after = 0.8524556087,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: przebudowa drzewka Wojownika (wariant A): Wojownik w drużynie z węzłami",
-	},
-	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|4 graczy HP"] = {
-		before = 0.6865670518,
-		after = 0.7116250852,
-		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %; drzewka-2.0: Wojownik w drużynie na nowym drzewku",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|solo HP"] = {
 		before = 2.795734839,
@@ -4137,21 +3927,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6408013683,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity solo (poziom spawnera = poziom gracza, +2)|Mage 10|HP"] = {
-		before = 0.8234014109,
-		after = 0.882388992,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity solo (poziom spawnera = poziom gracza, +2)|Mage 15|HP"] = {
-		before = 0.734336405,
-		after = 0.7828399975,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity solo (poziom spawnera = poziom gracza, +2)|Mage 18|HP"] = {
-		before = 0.704011172,
-		after = 0.7495250458,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|para HP"] = {
 		before = 1.511414558,
 		after = 0.6347711142,
@@ -4295,51 +4070,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter|spotkanie HP"] = {
 		before = 1.071250274,
 		after = 0.8251286264,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 2.07460738,
-		after = 0.959513532,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.8282808506,
-		after = 0.884236436,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 1.139862483,
-		after = 0.90305571,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage destroyer.destroyerExp|para HP"] = {
-		before = 2.07460738,
-		after = 0.959513532,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.8282808506,
-		after = 0.884236436,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 1.139862483,
-		after = 0.90305571,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage|para HP"] = {
-		before = 2.137871364,
-		after = 0.9889708666,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage|pojedyncza HP"] = {
-		before = 0.8536836851,
-		after = 0.9113068209,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage|spotkanie HP"] = {
-		before = 1.174730605,
-		after = 0.9307228323,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior champion.slayer|para HP"] = {
@@ -4520,51 +4250,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter|spotkanie HP"] = {
 		before = 1.051483842,
 		after = 0.8091297802,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 2.041583507,
-		after = 0.9457294158,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.8153891726,
-		after = 0.8713274506,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 1.121937756,
-		after = 0.8899279419,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage destroyer.destroyerExp|para HP"] = {
-		before = 2.041583507,
-		after = 0.9457294158,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.8153891726,
-		after = 0.8713274506,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 1.121937756,
-		after = 0.8899279419,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage|para HP"] = {
-		before = 2.103993232,
-		after = 0.9748336622,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage|pojedyncza HP"] = {
-		before = 0.8404577947,
-		after = 0.8980671848,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage|spotkanie HP"] = {
-		before = 1.156341654,
-		after = 0.9172588041,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior champion.slayer|para HP"] = {
@@ -4750,51 +4435,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter|spotkanie HP"] = {
 		before = 0.9906022035,
 		after = 0.7611939059,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.925147834,
-		after = 0.8908326493,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7698270238,
-		after = 0.8204869636,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 1.058657226,
-		after = 0.838073385,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.925147834,
-		after = 0.8908326493,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7698270238,
-		after = 0.8204869636,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 1.058657226,
-		after = 0.838073385,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage|para HP"] = {
-		before = 1.984169536,
-		after = 0.9183291534,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage|pojedyncza HP"] = {
-		before = 0.7935637165,
-		after = 0.8457412865,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage|spotkanie HP"] = {
-		before = 1.091215171,
-		after = 0.8638882532,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior berserker.fury|para HP"] = {
@@ -5002,51 +4642,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.778019522,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.838781025,
-		after = 0.8564667385,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7361523779,
-		after = 0.7882600026,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 1.01180954,
-		after = 0.8053116866,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.838781025,
-		after = 0.8564667385,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7361523779,
-		after = 0.7882600026,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 1.01180954,
-		after = 0.8053116866,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage|para HP"] = {
-		before = 1.895007113,
-		after = 0.8828418593,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage|pojedyncza HP"] = {
-		before = 0.758800425,
-		after = 0.8124621368,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage|spotkanie HP"] = {
-		before = 1.042852097,
-		after = 0.8300570674,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior champion.slayer|para HP"] = {
 		before = 1.666413456,
 		after = 0.7164966888,
@@ -5232,51 +4827,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7412713007,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.801356447,
-		after = 0.8369381325,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7213838886,
-		after = 0.7702430885,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.9913770283,
-		after = 0.7869168495,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.801356447,
-		after = 0.8369381325,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7213838886,
-		after = 0.7702430885,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.9913770283,
-		after = 0.7869168495,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage|para HP"] = {
-		before = 1.856405269,
-		after = 0.862699807,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage|pojedyncza HP"] = {
-		before = 0.743565091,
-		after = 0.7938803597,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage|spotkanie HP"] = {
-		before = 1.021775136,
-		after = 0.8110852215,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior champion.slayer|para HP"] = {
 		before = 1.631131219,
 		after = 0.7013559113,
@@ -5455,51 +5005,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter|spotkanie HP"] = {
 		before = 0.9035592558,
 		after = 0.6957287573,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.6946424,
-		after = 0.7873958372,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.6796687823,
-		after = 0.7245971287,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.9334121866,
-		after = 0.7402968059,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.6946424,
-		after = 0.7873958372,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.6796687823,
-		after = 0.7245971287,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.9334121866,
-		after = 0.7402968059,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage|para HP"] = {
-		before = 1.746598628,
-		after = 0.8117117293,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage|pojedyncza HP"] = {
-		before = 0.7006348659,
-		after = 0.7469063617,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage|spotkanie HP"] = {
-		before = 0.9621258064,
-		after = 0.7631077036,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior berserker.fury|para HP"] = {
@@ -5707,51 +5212,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7453641718,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.925147834,
-		after = 0.8908326493,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7698270238,
-		after = 0.8204869636,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.7698270238,
-		after = 0.8204869636,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.925147834,
-		after = 0.8908326493,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7698270238,
-		after = 0.8204869636,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.7698270238,
-		after = 0.8204869636,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage|para HP"] = {
-		before = 1.984169536,
-		after = 0.9183291534,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage|pojedyncza HP"] = {
-		before = 0.7935637165,
-		after = 0.8457412865,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage|spotkanie HP"] = {
-		before = 0.7935637165,
-		after = 0.8457412865,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior berserker.fury|para HP"] = {
 		before = 1.662775754,
 		after = 0.7141214808,
@@ -5925,51 +5385,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter|spotkanie HP"] = {
 		before = 0.6901616055,
 		after = 0.7133809659,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.893629782,
-		after = 0.8758425291,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7574337028,
-		after = 0.8063606105,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.7574337028,
-		after = 0.8063606105,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.893629782,
-		after = 0.8758425291,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7574337028,
-		after = 0.8063606105,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.7574337028,
-		after = 0.8063606105,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage|para HP"] = {
-		before = 1.95172089,
-		after = 0.9028943585,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage|pojedyncza HP"] = {
-		before = 0.7808029809,
-		after = 0.8311963627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage|spotkanie HP"] = {
-		before = 0.7808029809,
-		after = 0.8311963627,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior berserker.fury|para HP"] = {
@@ -6147,51 +5562,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7016812043,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.859767898,
-		after = 0.8604665146,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7441550339,
-		after = 0.7921787643,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.7441550339,
-		after = 0.7921787643,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.86834283,
-		after = 0.8642941926,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7474947212,
-		after = 0.7957345049,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.7474947212,
-		after = 0.7957345049,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage|para HP"] = {
-		before = 1.925689585,
-		after = 0.8910043078,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage|pojedyncza HP"] = {
-		before = 0.7705702318,
-		after = 0.82025658,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage|spotkanie HP"] = {
-		before = 0.7705702318,
-		after = 0.82025658,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior berserker.fury|para HP"] = {
 		before = 1.608908782,
 		after = 0.6913173418,
@@ -6337,21 +5707,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7356065792,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.586547472,
-		after = 0.6913208427,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.586547472,
-		after = 0.6913208427,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Mage|para HP"] = {
-		before = 1.635358152,
-		after = 0.7128001026,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior berserker.fury|para HP"] = {
 		before = 1.7885749,
 		after = 0.7725999758,
@@ -6495,21 +5850,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter|para HP"] = {
 		before = 1.597950866,
 		after = 0.6965014959,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.530891887,
-		after = 0.6676579268,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.537889414,
-		after = 0.6705853159,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Mage|para HP"] = {
-		before = 1.585260728,
-		after = 0.6914468209,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior berserker.fury|para HP"] = {
@@ -6670,51 +6010,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter|spotkanie HP"] = {
 		before = 0.7988537696,
 		after = 0.8356184256,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.999638855,
-		after = 0.9297262084,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7989220983,
-		after = 0.8562081145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.7989220983,
-		after = 0.8562081145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.999638855,
-		after = 0.9297262084,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7989220983,
-		after = 0.8562081145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.7989220983,
-		after = 0.8562081145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage|para HP"] = {
-		before = 2.060531975,
-		after = 0.9582408716,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage|pojedyncza HP"] = {
-		before = 0.8234014109,
-		after = 0.882388992,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage|spotkanie HP"] = {
-		before = 0.8234014109,
-		after = 0.882388992,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior berserker.fury|para HP"] = {
@@ -6892,51 +6187,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7745685498,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 1.930692523,
-		after = 0.8971740403,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.7719309707,
-		after = 0.8265780376,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.7719309707,
-		after = 0.8265780376,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage destroyer.destroyerExp|para HP"] = {
-		before = 1.930692523,
-		after = 0.8971740403,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.7719309707,
-		after = 0.8265780376,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.7719309707,
-		after = 0.8265780376,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage|para HP"] = {
-		before = 1.989733155,
-		after = 0.9248066686,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage|pojedyncza HP"] = {
-		before = 0.7956827604,
-		after = 0.8519596521,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage|spotkanie HP"] = {
-		before = 0.7956827604,
-		after = 0.8519596521,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior champion.slayer|para HP"] = {
 		before = 1.695333265,
 		after = 0.7281136657,
@@ -6985,21 +6235,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Hunter|spotkanie HP"] = {
 		before = 0.8131377133,
 		after = 0.852216575,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Mage|para HP"] = {
-		before = 2.196685467,
-		after = 1.020944565,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Mage|pojedyncza HP"] = {
-		before = 0.876551411,
-		after = 0.9413122351,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Mage|spotkanie HP"] = {
-		before = 0.876551411,
-		after = 0.9413122351,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Warrior|para HP"] = {
@@ -7137,51 +6372,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.8882319052,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage arcanist.arcanistBoss|para HP"] = {
-		before = 2.094884858,
-		after = 0.9722231825,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
-		before = 0.8360003665,
-		after = 0.8959517201,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage arcanist.arcanistBoss|spotkanie HP"] = {
-		before = 0.8360003665,
-		after = 0.8959517201,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage destroyer.destroyerExp|para HP"] = {
-		before = 2.094884858,
-		after = 0.9722231825,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage destroyer.destroyerExp|pojedyncza HP"] = {
-		before = 0.8360003665,
-		after = 0.8959517201,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage destroyer.destroyerExp|spotkanie HP"] = {
-		before = 0.8360003665,
-		after = 0.8959517201,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage|para HP"] = {
-		before = 2.158682289,
-		after = 1.002044975,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage|pojedyncza HP"] = {
-		before = 0.8616186243,
-		after = 0.9233507112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage|spotkanie HP"] = {
-		before = 0.8616186243,
-		after = 0.9233507112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior berserker.fury|para HP"] = {
 		before = 1.901560514,
 		after = 0.8154451088,
@@ -7242,21 +6432,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.9792693761,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Mage|para HP"] = {
-		before = 2.422180956,
-		after = 1.127016735,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Mage|pojedyncza HP"] = {
-		before = 0.9645785501,
-		after = 1.039260998,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Mage|spotkanie HP"] = {
-		before = 0.9645785501,
-		after = 1.039260998,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Warrior|para HP"] = {
 		before = 2.194228676,
 		after = 0.9396760905,
@@ -7290,21 +6465,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Hunter|spotkanie HP"] = {
 		before = 0.9160513928,
 		after = 0.9622182627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Mage|para HP"] = {
-		before = 2.362678786,
-		after = 1.096966798,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Mage|pojedyncza HP"] = {
-		before = 0.9413430356,
-		after = 1.011583978,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Mage|spotkanie HP"] = {
-		before = 0.9413430356,
-		after = 1.011583978,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Warrior|para HP"] = {
@@ -8437,216 +7597,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.3142555124,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|1 na 1 HP"] = {
-		before = 0.1690940953,
-		after = 0.1391875791,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|1 na 1 s"] = {
-		before = 6.35207622,
-		after = 4.448832409,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|Elita HP"] = {
-		before = 0.7989220983,
-		after = 0.8562081145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|grupa 4 HP"] = {
-		before = 0.9060711283,
-		after = 0.7070374938,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|grupa średnio HP"] = {
-		before = 0.4683617733,
-		after = 0.3714006969,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|1 na 1 HP"] = {
-		before = 0.1690940953,
-		after = 0.1391875791,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|1 na 1 s"] = {
-		before = 6.35207622,
-		after = 4.448832409,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|Elita HP"] = {
-		before = 0.7989220983,
-		after = 0.8562081145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|grupa 4 HP"] = {
-		before = 0.9060711283,
-		after = 0.7070374938,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|grupa średnio HP"] = {
-		before = 0.4683617733,
-		after = 0.3714006969,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|1 na 1 HP"] = {
-		before = 0.1695037154,
-		after = 0.1391850968,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|1 na 1 s"] = {
-		before = 6.212218507,
-		after = 4.347901096,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|Elita HP"] = {
-		before = 0.7123589357,
-		after = 0.7594545865,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|grupa 4 HP"] = {
-		before = 0.9053970568,
-		after = 0.704286432,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|grupa średnio HP"] = {
-		before = 0.4684490216,
-		after = 0.3703955666,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|1 na 1 HP"] = {
-		before = 0.1695037154,
-		after = 0.1391850968,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|1 na 1 s"] = {
-		before = 6.212218507,
-		after = 4.347901096,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|Elita HP"] = {
-		before = 0.7123589357,
-		after = 0.7594545865,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|grupa 4 HP"] = {
-		before = 0.9053970568,
-		after = 0.704286432,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|grupa średnio HP"] = {
-		before = 0.4684490216,
-		after = 0.3703955666,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|1 na 1 HP"] = {
-		before = 0.168964624,
-		after = 0.1387600119,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|1 na 1 s"] = {
-		before = 6.152191752,
-		after = 4.305546715,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|Elita HP"] = {
-		before = 0.6798470847,
-		after = 0.7238394591,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|grupa 4 HP"] = {
-		before = 0.9012972299,
-		after = 0.7009792857,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|grupa średnio HP"] = {
-		before = 0.4665143289,
-		after = 0.3688431039,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|1 na 1 HP"] = {
-		before = 0.1695785228,
-		after = 0.1392149806,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|1 na 1 s"] = {
-		before = 6.182165889,
-		after = 4.326523801,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|Elita HP"] = {
-		before = 0.6828734569,
-		after = 0.7270622432,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|grupa 4 HP"] = {
-		before = 0.9051693454,
-		after = 0.7038462412,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|grupa średnio HP"] = {
-		before = 0.4684267964,
-		after = 0.3702594387,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|1 na 1 HP"] = {
-		before = 0.1657155899,
-		after = 0.1362494979,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|1 na 1 s"] = {
-		before = 5.986776139,
-		after = 4.188279603,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|grupa 4 HP"] = {
-		before = 0.8806599739,
-		after = 0.6851165877,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|grupa średnio HP"] = {
-		before = 0.4563400425,
-		after = 0.3610121528,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|1 na 1 HP"] = {
-		before = 0.1657155899,
-		after = 0.1362494979,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|1 na 1 s"] = {
-		before = 5.986776139,
-		after = 4.188279603,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|grupa 4 HP"] = {
-		before = 0.8806599739,
-		after = 0.6851165877,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|grupa średnio HP"] = {
-		before = 0.4563400425,
-		after = 0.3610121528,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|1 na 1 HP"] = {
-		before = 0.1663134897,
-		after = 0.1366921833,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|1 na 1 s"] = {
-		before = 6.015944354,
-		after = 4.20868535,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|grupa 4 HP"] = {
-		before = 0.8844311225,
-		after = 0.6879061301,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|grupa średnio HP"] = {
-		before = 0.4582026481,
-		after = 0.3623902453,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 berserker.fury|1 na 1 HP"] = {
 		before = 0.1400915722,
 		after = 0.1072371541,
@@ -9087,24 +8037,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2757381724,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
-	["Grimrok (poziom 20)|1|max cios Mag"] = {
-		before = 0.6906253291,
-		after = 0.7311158573,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok (poziom 20)|1|tank HP/min"] = {
 		before = 3.468658223,
 		after = 3.277160842,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|1|zwykły cios Mag"] = {
-		before = 0.08868176327,
-		after = 0.09388106784,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|2|max cios Mag"] = {
-		before = 0.6906253291,
-		after = 0.7311158573,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok (poziom 20)|2|tank HP/min"] = {
@@ -9112,29 +8047,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 3.277160842,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Grimrok (poziom 20)|2|zwykły cios Mag"] = {
-		before = 0.08868176327,
-		after = 0.09388106784,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|3|max cios Mag"] = {
-		before = 0.6906253291,
-		after = 0.7311158573,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok (poziom 20)|3|tank HP/min"] = {
 		before = 3.468658223,
 		after = 3.277160842,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|3|zwykły cios Mag"] = {
-		before = 0.08868176327,
-		after = 0.09388106784,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|4|max cios Mag"] = {
-		before = 0.6906253291,
-		after = 0.7311158573,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok (poziom 20)|4|tank HP/min"] = {
@@ -9142,35 +8057,15 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 3.277160842,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Grimrok (poziom 20)|4|zwykły cios Mag"] = {
-		before = 0.08868176327,
-		after = 0.09388106784,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|5|max cios Mag"] = {
-		before = 0.6906253291,
-		after = 0.7311158573,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok (poziom 20)|5|tank HP/min"] = {
 		before = 3.468658223,
 		after = 3.277160842,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok (poziom 20)|5|zwykły cios Mag"] = {
-		before = 0.08868176327,
-		after = 0.09388106784,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok bez wsparcia (S91)|3|limit s"] = {
 		before = 480,
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
-	},
-	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
-		before = 7.078807274,
-		after = 25.317720034,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|3|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9182,20 +8077,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6619680728,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
-	["Grimrok bez wsparcia (S91)|3|walka s"] = {
-		before = 209.0035485,
-		after = 231.248039225,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
-	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
-	},
-	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
-		before = 5.759342685,
-		after = 23.391135079,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9207,20 +8092,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.66204148,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
-	["Grimrok bez wsparcia (S91)|4|walka s"] = {
-		before = 179.3597051,
-		after = 213.626688635,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
-	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
-	},
-	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
-		before = 4.401317629,
-		after = 19.906486694,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9231,11 +8106,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.04764179566,
 		after = 0.6621039812,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
-	},
-	["Grimrok bez wsparcia (S91)|5|walka s"] = {
-		before = 141.7199113,
-		after = 181.784522986,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
 		before = 129.9929034,
@@ -9267,11 +8137,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 28.69310076,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
-		before = 0.7636364211,
-		after = 0.9700890016,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|fazy tarczy s"] = {
 		before = 57.28999622,
 		after = 40.09070986,
@@ -9282,16 +8147,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 58.10690872,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
-		before = 0.9778271246,
-		after = 0.4,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2|cios do uniknięcia Mag"] = {
-		before = 0.7865455138,
-		after = 0.9991916717,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|2|fazy tarczy s"] = {
 		before = 57.44577066,
 		after = 40.19971854,
@@ -9301,16 +8156,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 56.11480082,
 		after = 58.16993604,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
-		before = 1.007161938,
-		after = 0.4,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|cios do uniknięcia Mag"] = {
-		before = 0.7636364211,
-		after = 0.8084075013,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|fazy tarczy s"] = {
 		before = 36.48890007,
@@ -9327,16 +8172,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.935205121,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|wspólny cios Mag"] = {
-		before = 0.6518847497,
-		after = 0.4,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3|cios do uniknięcia Mag"] = {
-		before = 0.7865455138,
-		after = 0.8326597264,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|3|fazy tarczy s"] = {
 		before = 36.78861945,
 		after = 25.7441421,
@@ -9351,16 +8186,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 6.156153709,
 		after = 6.9476564,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3|wspólny cios Mag"] = {
-		before = 0.6714412922,
-		after = 0.4,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|cios do uniknięcia Mag"] = {
-		before = 0.7636364211,
-		after = 0.8084075013,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|fazy tarczy s"] = {
 		before = 29.85572481,
@@ -9377,16 +8202,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.149137415,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|wspólny cios Mag"] = {
-		before = 0.4889135623,
-		after = 0.4,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4|cios do uniknięcia Mag"] = {
-		before = 0.7865455138,
-		after = 0.8326597264,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|4|fazy tarczy s"] = {
 		before = 30.40750737,
 		after = 21.27873297,
@@ -9402,35 +8217,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.15821452,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|4|wspólny cios Mag"] = {
-		before = 0.5035809692,
-		after = 0.4,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|cios do uniknięcia Mag"] = {
-		before = 0.7636364211,
-		after = 0.8084075013,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|fazy tarczy s"] = {
-		before = 24.27942186,
-		after = 17.22477834,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
 		before = 4.057716802,
 		after = 5.369304492,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; Łowca A P6a: the Hunter's Drzewka 2.0 tree; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; Łowca A P6a: the Hunter's Drzewka 2.0 tree",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|wspólny cios Mag"] = {
-		before = 0.3911308498,
-		after = 0.4,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5|cios do uniknięcia Mag"] = {
-		before = 0.7865455138,
-		after = 0.8326597264,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|fazy tarczy s"] = {
 		before = 24.64307962,
@@ -9441,11 +8231,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 4.11942388,
 		after = 5.375756446,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5|wspólny cios Mag"] = {
-		before = 0.4028647753,
-		after = 0.4,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|1"] = {
 		before = 0.1156774216,
@@ -9865,216 +8650,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 5|średnio"] = {
 		before = 0.4611435126,
 		after = 0.3573149892,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|1"] = {
-		before = 0.1743053677,
-		after = 0.1434540072,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|2"] = {
-		before = 0.4112009152,
-		after = 0.3292653745,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|3"] = {
-		before = 0.6679412763,
-		after = 0.526515328,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|4"] = {
-		before = 0.9337388343,
-		after = 0.7285671816,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|czas średnio s"] = {
-		before = 14.29217149,
-		after = 10.00987292,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|średnio"] = {
-		before = 0.4826980291,
-		after = 0.3827297238,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|1"] = {
-		before = 0.1747568076,
-		after = 0.1434760683,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|2"] = {
-		before = 0.4115844317,
-		after = 0.3286673136,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|3"] = {
-		before = 0.6679516086,
-		after = 0.5249557347,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|4"] = {
-		before = 0.9332070995,
-		after = 0.7258612612,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|czas średnio s"] = {
-		before = 13.97749164,
-		after = 9.782777465,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|średnio"] = {
-		before = 0.4828713389,
-		after = 0.3817611374,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|1"] = {
-		before = 0.174849052,
-		after = 0.1435193543,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|2"] = {
-		before = 0.411652608,
-		after = 0.3286262805,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|3"] = {
-		before = 0.6679279423,
-		after = 0.5247596246,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|4"] = {
-		before = 0.9330541619,
-		after = 0.7254714091,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|czas średnio s"] = {
-		before = 13.90987325,
-		after = 9.734678551,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|średnio"] = {
-		before = 0.4828906079,
-		after = 0.381654308,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|1"] = {
-		before = 0.07775308357,
-		after = 0.06532751328,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|2"] = {
-		before = 0.1784620475,
-		after = 0.1449329302,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|3"] = {
-		before = 0.2852236673,
-		after = 0.2269609124,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|4"] = {
-		before = 0.394489999,
-		after = 0.309652078,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|czas średnio s"] = {
-		before = 9.656043276,
-		after = 6.717247497,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|średnio"] = {
-		before = 0.207343956,
-		after = 0.1662661729,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|1"] = {
-		before = 0.1712785634,
-		after = 0.1407517522,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|2"] = {
-		before = 0.4024689619,
-		after = 0.3215401308,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|3"] = {
-		before = 0.6523158388,
-		after = 0.5127396379,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|4"] = {
-		before = 0.9106062456,
-		after = 0.708210789,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|czas średnio s"] = {
-		before = 13.5358748,
-		after = 9.469542039,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|średnio"] = {
-		before = 0.4717941541,
-		after = 0.3731040927,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|1"] = {
-		before = 0.1150500337,
-		after = 0.09564131847,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|2"] = {
-		before = 0.2690592759,
-		after = 0.2169224834,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|3"] = {
-		before = 0.4347923342,
-		after = 0.3443566228,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|4"] = {
-		before = 0.6057439892,
-		after = 0.4741834219,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|czas średnio s"] = {
-		before = 12.36443493,
-		after = 8.590028481,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|średnio"] = {
-		before = 0.3147924748,
-		after = 0.2509858096,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|1"] = {
-		before = 0.1614996389,
-		after = 0.1336795013,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|2"] = {
-		before = 0.3811745759,
-		after = 0.3068716302,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|3"] = {
-		before = 0.6192990424,
-		after = 0.4907223987,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|4"] = {
-		before = 0.865844842,
-		after = 0.6790447518,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|czas średnio s"] = {
-		before = 14.30321299,
-		after = 9.992655649,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|średnio"] = {
-		before = 0.4475037513,
-		after = 0.3567026519,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 10|1"] = {
@@ -10667,66 +9242,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 1172,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
-	["Kotwica L20 (S91)|Mage arcanist.arcanistBoss|EHP"] = {
-		before = 23.25761818,
-		after = 22.03210459,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage arcanist.arcanistFire|EHP"] = {
-		before = 23.25761818,
-		after = 22.03210459,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage arcanist.arcanistIce|EHP"] = {
-		before = 23.25761818,
-		after = 22.03210459,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage arcanist.arcanistLightning|EHP"] = {
-		before = 23.25761818,
-		after = 22.03210459,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage arcanist.arcanistOverload|EHP"] = {
-		before = 23.25761818,
-		after = 22.03210459,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage base.loadout|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage base|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage destroyer.destroyerBoss|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage destroyer.destroyerExp|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage destroyer.destroyerFire|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage destroyer.destroyerIce|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Kotwica L20 (S91)|Mage destroyer.destroyerLightning|EHP"] = {
-		before = 30.15626252,
-		after = 29.07050112,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
 		before = 1.789726389,
 		after = 1.671479711,
@@ -10805,21 +9320,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Kotwica L20 (S91)|konwencja Hunter 20: 1 na 1 s / HP, grupa|T-SK3"] = {
 		before = 0.4109469737,
 		after = 0.3142555124,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Kotwica L20 (S91)|konwencja Mage 20: 1 na 1 s / HP, grupa|R1"] = {
-		before = 6.015944354,
-		after = 4.20868535,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Kotwica L20 (S91)|konwencja Mage 20: 1 na 1 s / HP, grupa|T-SK2"] = {
-		before = 0.1712785634,
-		after = 0.1407517522,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Kotwica L20 (S91)|konwencja Mage 20: 1 na 1 s / HP, grupa|T-SK3"] = {
-		before = 0.4717941541,
-		after = 0.3731040927,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Kotwica L20 (S91)|konwencja Warrior 20: 1 na 1 s / HP, grupa|R1"] = {
@@ -11155,66 +9655,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 5|Unikatowy"] = {
 		before = 0.1033506601,
 		after = 0.1062397742,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Heroiczny"] = {
-		before = 0.2266119874,
-		after = 0.2396351362,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Legendarny"] = {
-		before = 0.2673998988,
-		after = 0.2827648316,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Mityczny"] = {
-		before = 0.3081233473,
-		after = 0.3252902591,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Unikatowy"] = {
-		before = 0.1129361472,
-		after = 0.1194511582,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Heroiczny"] = {
-		before = 0.2270346199,
-		after = 0.2396535095,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Legendarny"] = {
-		before = 0.2800693066,
-		after = 0.2960861654,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Mityczny"] = {
-		before = 0.3447379489,
-		after = 0.3653137339,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Unikatowy"] = {
-		before = 0.1156738514,
-		after = 0.1228787864,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Heroiczny"] = {
-		before = 0.2104280718,
-		after = 0.220562543,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Legendarny"] = {
-		before = 0.2268116983,
-		after = 0.2399383726,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Mityczny"] = {
-		before = 0.3191116179,
-		after = 0.3347476514,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Unikatowy"] = {
-		before = 0.1056451469,
-		after = 0.1092200482,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Rodzaje Łąk: nagroda względem wytrzymałości|rabbit|EXP/s ÷ zwykły"] = {
@@ -12202,36 +10642,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 17.57380217,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 3|HP"] = {
-		before = 0.829044861,
-		after = 0.6475272051,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 3|s"] = {
-		before = 25.29111397,
-		after = 17.64496323,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 5|HP"] = {
-		before = 0.8324758356,
-		after = 0.6499112765,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 5|s"] = {
-		before = 23.11399219,
-		after = 16.14813153,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 6|HP"] = {
-		before = 0.8640454354,
-		after = 0.6722128678,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 6|s"] = {
-		before = 23.39303551,
-		after = 16.34072333,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Trzy wilki na poziomie gracza (bez umiejętności)|Warrior 3|HP"] = {
 		before = 0.7565946579,
 		after = 0.5478241956,
@@ -12716,136 +11126,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 921,
 		after = 912,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistBoss 10|EHP"] = {
-		before = 23.8023895,
-		after = 22.44845976,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistBoss 15|EHP"] = {
-		before = 23.36788225,
-		after = 22.11303738,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistFire 10|EHP"] = {
-		before = 23.8023895,
-		after = 22.44845976,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistFire 15|EHP"] = {
-		before = 23.36788225,
-		after = 22.11303738,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistIce 10|EHP"] = {
-		before = 23.8023895,
-		after = 22.44845976,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistIce 15|EHP"] = {
-		before = 23.36788225,
-		after = 22.11303738,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistLightning 10|EHP"] = {
-		before = 23.8023895,
-		after = 22.44845976,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistLightning 15|EHP"] = {
-		before = 23.36788225,
-		after = 22.11303738,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistOverload 10|EHP"] = {
-		before = 23.8023895,
-		after = 22.44845976,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistOverload 15|EHP"] = {
-		before = 23.36788225,
-		after = 22.11303738,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base 10|EHP"] = {
-		before = 28.45057793,
-		after = 27.21170632,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base 5|EHP"] = {
-		before = 28.66295586,
-		after = 27.10771361,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base.loadout 10|EHP"] = {
-		before = 28.45057793,
-		after = 27.21170632,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base.loadout 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base.loadout 5|EHP"] = {
-		before = 28.66295586,
-		after = 27.10771361,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerBoss 10|EHP"] = {
-		before = 29.28599457,
-		after = 28.010745,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerBoss 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerExp 10|EHP"] = {
-		before = 29.28599457,
-		after = 28.010745,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerExp 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerFire 10|EHP"] = {
-		before = 29.28599457,
-		after = 28.010745,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerFire 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerIce 10|EHP"] = {
-		before = 29.28599457,
-		after = 28.010745,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerIce 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerLightning 10|EHP"] = {
-		before = 29.28599457,
-		after = 28.010745,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerLightning 15|EHP"] = {
-		before = 29.70928382,
-		after = 28.57213918,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|DPS 1 cel 60 s"] = {
 		before = 115.1361029,

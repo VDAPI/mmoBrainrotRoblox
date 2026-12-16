@@ -1,0 +1,17 @@
+{
+ "id": "postac-R02",
+ "tytul": "Garderoba od nowa: runda 2",
+ "obszar": "postac",
+ "data": "2026-12-16",
+ "opis": "Dwa kolejne stroje na wybranym smukłym ciele, w tym samym standardzie co Strażnik Bramy i Astrolog. Każdy robił osobny agent: dwa warianty na start, potem poprawki aż krytyk zaliczył (Kapłan 4 wersje, Łowca 3). Głowa to goły klocek, twarze i fryzury z gry dojdą w grze.",
+ "karty": [
+  {"id": "postac.kaplan_switu", "dzial": "Postacie i stroje", "tytul": "Strój: Kapłan Świtu (Kapłan)", "autor": "Modelarz postaci", "etap": "Model", "wersja": "v4",
+   "opis": "Biało-złota szata w kształt litery A, za głową duże złote słońce-aureola z granatową emalią (z tyłu czyta się jak tarcza słońca). Długa granatowa stuła haftowana w złote słońca i krzyże, kapa ze słońcem wyszytym na plecach. Drobiazgi: kadzielnica na trzech łańcuszkach, wisior-słońce, zapinki, bransolety z bursztynem, pierścienie, sznur z chwostami, skórzany pas ze sprzączką-słońcem, sandały.",
+   "zmiana": "Po krytyku: promienie aureoli jaśniejsze i szersze (nie wyglądają już jak nastroszone włosy), okrągłe barki zamiast kanciastych, słońca na rękawach, jasna podszewka, poły łagodniej idą za nogą w biegu. Krytyk proponuje jeszcze trochę mniejszą tarczę, żeby wystawał czubek głowy: napisz, jak wolisz.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Kapłana. Słońce może świecić w grze (osobna świecąca część).", "obrazy": ["/mnt/project-files/zespol/postac/R02/kaplan_switu/v4_widoki.png", "/mnt/project-files/zespol/postac/R02/kaplan_switu/v4_zblizenie.png", "/mnt/project-files/zespol/postac/R02/kaplan_switu/v4_kamera_gracza.png", "/mnt/project-files/zespol/postac/R02/kaplan_switu/v4_kamera_przod.png"]},
+  {"id": "postac.straznik_lasu", "dzial": "Postacie i stroje", "tytul": "Strój: Strażnik Lasu (Łowca)", "autor": "Modelarz postaci", "etap": "Model", "wersja": "v3",
+   "opis": "Długa mchowa peleryna rozszerzona ku dołowi, z postrzępionym rąbkiem i frędzlami z liści (zielenie, ochra, rdza), opuszczony szpiczasty kaptur, liściasta narzutka na barkach. Pod spodem sznurowany skórzany kubrak na zielonym kaftanie. Drobiazgi: zapinka z poroża, sznur z żołędziami, karwasze z kory, kołczan z 9 strzałami, pas z mosiężną klamrą, sakwa, nóż z rogową rękojeścią, owijacze na łydkach.",
+   "zmiana": "Po krytyku: prawdziwy kaptur zamiast wałka przy szyi, peleryna w kształt dzwonu zamiast prostokąta, liście nieregularne zamiast równych rzędów, zielona podszewka zamiast czarnej, większa zapinka i żołędzie, zero przebić w biegu.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Łowcy.", "obrazy": ["/mnt/project-files/zespol/postac/R02/straznik_lasu/v3_widoki.png", "/mnt/project-files/zespol/postac/R02/straznik_lasu/v3_zblizenie.png", "/mnt/project-files/zespol/postac/R02/straznik_lasu/v3_kamera_gracza.png", "/mnt/project-files/zespol/postac/R02/straznik_lasu/v3_kamera_przod.png"]}
+ ]
+}

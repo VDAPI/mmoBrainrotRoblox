@@ -16918,6 +16918,16 @@ Zgłoszenia właściciela z gry na żywo.
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
 
+## 2026-12-15 drzewka 2.0 Mag: mechaniki Arkanisty (gałąź zespol/drzewka/mag-arcanist)
+- `server/Skills/Tree/Arcanist.luau` (moduł TreeHooks): Odzysk, Przeciążenie (cap Ładunków `chargeMax`), Naznaczenie
+  (warianty żywiołu), Tajemna Osłona, Odłamek Arkanów, cała gałąź Pojedynkowicz i Egzekutor;
+  most Runa Przerwania (`RuneService.InRuneOf` Runisty, wczytywany leniwie), Czytanie Ruchów (sygnał przy starcie
+  czaru wyzwanego; ikona nad głową czeka na klienta).
+- `shared/Logic/TreeArcanist.luau` + `tests/treearcanist.spec.luau`; nowa umiejętność `counterspell` (Data/Skills/Mage,
+  SkillMotions, SkillVfx, Sfx, SgMage, teksty, `skill_timing`); `MageTree` węzły Arkanisty z `passive.hooks`.
+- Wspólne: `SkillService` (`GiveCharges`, `Casting`, cap z haka), `ResourceService.SetManaRegenBlock`,
+  `Monster.InterruptCast`; `tests/paths.spec` pomija nowe umiejętności MageTree do przełączenia (TREE_ONLY).
+
 ## 2026-12-15 audyt-mapa faza 2 (wątek „Ulepsz mapę świata i minimapę”)
 
 5 gałęzi `zespol/mapa/*` scalonych: minimapa-s (Hud/Minimap, UiPalette.map, minimapZoom), mapa-symbole (MapMarkers,
@@ -17073,6 +17083,24 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
 - Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
 - Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
+
+## 2026-12-15 drzewka 2.0 Mag: integracja i przełączenie (gałąź zespol/drzewka/mag-int)
+- Scalone: `zespol/drzewka/mag` (dane + okno K), `mag-arcanist` (z Niszczycielem), `mag-runist`, `origin/main` (silnik).
+- `Data/Paths/Mage.luau` → `return require("./MageTree")`; `MageTree`: rzędy 30 / 88 jako `choice`, buildy wzorcowe;
+  `Data/Skills/Mage` unlock 10 / 40; `Data/Titles` + teksty `title.path_runist`; 22 krótkie opisy węzłów (`.short`).
+- `Logic/TreeLayout`: most z `node.node.bridge` (widok `PathView.tree`), rząd z `choice` z widoku.
+- Testy: `paths.spec` (stare reguły tylko dla klas w starym modelu, nowe testy drzewa Maga), `tree.spec` (przykład starej
+  klasy: Kapłan), `skills.spec`, `titles.spec`, `items.spec`, `treelayout.spec` (prawdziwy widok Maga);
+  `tools/WikiData/Skills` (poziom rzędu drzewa); `balance_reasons` (Paths/Mage, DestroyerRules, unlocki).
+## 2026-12-16 drzewka 2.0 Mag: model balansu (gałąź zespol/drzewka/mag-int)
+- Model zna MageTree: baza = pień Niszczyciela, haki wycenione, warianty ELEMENT działają; Piętno (ogień) bez
+  nieograniczonego podpalenia (silnik). T-SK4 wszystkich buildów Maga w pasmach (koszty ultimate, krzywa many, Ładunki,
+  Odzysk, Kontrzaklęcie, Głębokie Zamrożenie). Fixture 1–20 przegenerowany w kluczach Maga. Otwarte pasma i pytania:
+  DECYZJE „Drzewka 2.0 Mag: model balansu”.
+- Integracja (scalony main z poprawką silnika 958c4bb9): rzędy 30 / 88 MageTree w docelowej postaci, okno K z polami
+  widoku. Decyzje właściciela: strażniki T-SK1/2/3 drzewek z odniesieniem o tej samej liczbie punktów
+  (`SkillModel.guardRef`), T-SK4 Ostatniej Kropli z Inwokacji i Odzysku, odchyłki r9 / r1 / R4 / T1 / destroyer.single
+  dostrojone liczbami. Otwarte: Łąki L13 eliteEncounter Maga z węzłami 1,254 (DECYZJE).
 
 
 ## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
@@ -17538,3 +17566,13 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   `Wood.frame`, `Sfx gather.herb` przywrócony, `PartyState.HARMFUL.challenged`, wiersze `""` w `Data/UiArtSheets`.
 - Testy: `phonehud.spec` (łuk walka-G → miary na łukach R02), `keybinds.spec` (F1–F5), `textargs.spec`, fixture
   `textcaps/A` (`effect.fromSkill`); dane wiki z `wikidump`.
+## Q-zasadzki (2026-12-15)
+- Zasadzki na eskortach (audyt `questy/zabij.md`): `Logic/Ambush` (fale, rabusie, osłony, kroki walki, zdrowie wozu,
+  zakręty, walidacja), `Data/AmbushRules`, `Services/AmbushService` (fale zza krzaków / piasku / skał z obu stron drogi,
+  okrzyki, rabusie przez `Monster.Decoy` z zamachem `MonsterWindup`, zwiadowca), `World/QuestWagon` (wóz z mułem, toczenie
+  po śladzie, przewrócenie z kurzem, pasek HP, osłony), `CompanionService` (wóz, start/koniec walki, punkt kontrolny,
+  stan `companion.ambush` / `from`), `Logic/Companion` (węzły trasy, `hold`, `ambushNode`, `smooth`, `Companion.fail`,
+  zwalnianie na zakrętach), remote `AmbushCry` (dymek w `CompanionController`), linie `ambush/cleared/retreat`
+  (`BarkController`, ogólne `companion.line.*`), tracker „Chroń wóz · fala 1/2 · wóz 80%” (`QuestText`).
+- Dane: `banditRoad`, `side_ash_king`; teksty pl/en; `tests/ambush.spec`; księga balansu (AmbushRules, banditRoad),
+  `ALLOWED_1_20_DIFFS` (10 wierszy dropu 1–20), wiki przegenerowana. Notatka testu: `docs/zespol/questy/R01/TEST-ZASADZKI.md`.

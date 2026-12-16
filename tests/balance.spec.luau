@@ -1921,10 +1921,18 @@ T.describe("Skill model (S85)", function()
 						if not (tree and build.base) then
 							T.expect(Paths.mainOf(at20.character)).toBe(early)
 						end
-						local rows = SkillModel.BASE[classId].rows
+						local spec = SkillModel.BASE[classId]
+						local rows = spec.rows
 						for nodeId in at100.character.path.nodes do
-							local _, _, row = Paths.findNode(nodeId)
-							if (row or 99) > rows then
+							local _, path, row = Paths.findNode(nodeId)
+							-- drzewka 2.0: a tree class's base may reach its trunk rows up to spec.treeLevel (Mage)
+							local over = if tree
+									and spec.treeLevel
+									and path
+									and row
+								then (path :: any).rows[row].level > spec.treeLevel
+								else (row or 99) > rows
+							if over then
 								error(`{classId} base buys {nodeId} in row {row}`, 0)
 							end
 						end
@@ -2603,7 +2611,21 @@ T.describe("SkillModel: class mechanics (S86)", function()
 		function()
 			local arc = SkillModel.byKey("arcanist.arcanistBoss")
 			local L = 100
-			local b = only(arc, "arcaneTorrent")
+			-- drzewka 2.0: Arcane Torrent is the Executor's skill (row 40); the reference builds take the Duelist, so the
+			-- test build buys the trunk and the Executor up to it
+			local b = only(arc, "arcaneTorrent", {
+				nodes = {
+					{ "arcanist_arcaneDischarge", 1 },
+					{ "arcanist_recoup", 1 },
+					{ "arcanist_resonance", 1 },
+					{ "arcanist_brand", 1 },
+					{ "arcanist_invocation", 1 },
+					{ "arcanist_manaWell", 1 },
+					{ "arcanist_execution", 1 },
+					{ "arcanist_pierce", 1 },
+					{ "arcanist_arcaneTorrent", 1 },
+				},
+			})
 			-- lightning: on one target the weapon element adds nothing to the ticks (fire would burn, ice chill); the
 			-- runestaff's Runic Seal off (it lights after 1.5 s of standing and would raise the later ticks)
 			local sp =
@@ -3309,4 +3331,25 @@ T.describe("Energy potions matter (S158)", function()
 			end
 		end
 	end)
+end)
+
+-- drzewka 2.0 (owner 2026-12-16): Last Drop stays; with it the mana comes back in combat only from Evocation and
+-- Recoup, so T-SK4 of the Executor boss build (Last Drop from 72) counts those two and is finite.
+T.describe("Drzewka 2.0 Mage: Last Drop T-SK4", function()
+	T.it(
+		"the Executor boss build with Last Drop has a finite T-SK4: mana comes only from Evocation and Recoup",
+		function()
+			-- owner 2026-12-16: T-SK4 of a Last Drop build counts the returns of Evocation and Recoup (not infinity);
+			-- the arcanistBoss T-SK4 rows stay report-only (DECYZJE "Drzewka 2.0 Mag: decyzje właściciela")
+			local SkillModel = (require :: any)("./SkillModel")
+			local build = SkillModel.build("arcanist.arcanistBoss", "Mage")
+			for _, L in { 72, 84, 100 } do
+				T.expect({ L, SkillModel.character(build, L).character.path.nodes.arcanist_lastDrop }).toEqual({ L, 1 })
+				local m = SkillModel.metrics(build, L)
+				T.expect({ L, m.regen }).toEqual({ L, 0 })
+				T.expect({ L, m.returns > 0 }).toEqual({ L, true })
+				T.expect({ L, m.tsk4 > 0 and m.tsk4 < math.huge }).toEqual({ L, true })
+			end
+		end
+	)
 end)

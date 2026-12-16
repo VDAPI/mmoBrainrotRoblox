@@ -10,8 +10,8 @@
 --     kill restarts headhunterDuration s).
 --   Shot modifier (CombatService.RegisterShotModifier): on monsters the seal and Headhunter, and the keystone Contract
 --     (`contract`: the first Elite / boss hit +contractBonus %, anything else -contractPenalty %; Logic/Trophies).
---   Quarry Trail (`focusOnEliteHit`): the first damage on each Elite gives Focus (HunterFocusService.GrantCharge when P1
---     is in, else one stack of the effect "focus" through StatusEffectService) and the Elites near the hunter go on the
+--   Quarry Trail (`focusOnEliteHit`): the first damage on each Elite gives Focus (HunterFocusService.GrantCharge: one
+--     charge of its own entry, within the limit) and the Elites near the hunter go on the
 --     party's minimaps (as with Sighting).
 --   Pursuit (`pursuit`): every pursuitTick s near a living Elite: +pursuitMove % move speed (a short statBuff) and
 --     pursuitEnergy energy a second.
@@ -35,7 +35,6 @@ local Trophies = require(Shared.Logic.Trophies)
 local log = Log.new("TrophyService")
 
 local Rules = HunterRules.Trophies
-local Focus = HunterRules.Focus
 
 local TrophyService = {
 	Name = "TrophyService",
@@ -197,19 +196,9 @@ local function onDamaged(monster: any, player: Player)
 	end
 	seen.ids[id] = true
 	seen.n += 1
-	if HunterFocusService and type(HunterFocusService.GrantCharge) == "function" then
+	-- Przegląd Łowcy A W1: the one Focus entry of HunterFocusService, within its charge limit
+	if HunterFocusService then
 		HunterFocusService.GrantCharge(player)
-		return
-	end
-	local entity = EntityService.GetPlayerEntity(player)
-	if entity then
-		StatusEffectService.Apply(entity, "focus", {
-			duration = Focus.effectDuration,
-			value = Focus.bonus,
-			source = player,
-			skillId = "focus",
-			maxStacks = Focus.maxCharges,
-		})
 	end
 end
 
@@ -316,7 +305,7 @@ function TrophyService.Init(registry)
 	EntityService = registry.Get("EntityService")
 	PartyService = registry.Get("PartyService")
 	ResourceService = registry.Get("ResourceService")
-	-- P1 (Focus) may not be in yet: without it Quarry Trail sets the "focus" effect itself
+	-- Quarry Trail grants through HunterFocusService (no Focus without it)
 	local ok, focus = pcall(registry.Get, "HunterFocusService")
 	HunterFocusService = if ok then focus else nil
 end

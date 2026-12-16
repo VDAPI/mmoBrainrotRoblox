@@ -12,7 +12,16 @@ type ChoicePage = Types.ChoicePage
 type CompanionDef = Types.CompanionDef
 type Objective = Types.Objective
 
-export type Lines = { join: number?, wait: number?, arrive: number?, back: number? }
+export type Lines = {
+	join: number?,
+	wait: number?,
+	arrive: number?,
+	back: number?,
+	ambush: number?, -- Q-zasadzki
+	cleared: number?,
+	retreat: number?,
+}
+type QuestAmbush = Types.QuestAmbush
 
 local Talk = {}
 
@@ -113,6 +122,26 @@ function Talk.joinAt(def: CompanionDef, at: string): CompanionDef
 	def.from = { x = p.x, z = p.z }
 	def.fromAt = at
 	return def
+end
+
+-- Q-zasadzki (2026-12-16): an escort with ambushes on the way (`wagon`: a covered wagon rolls behind the companion).
+function Talk.ambushed(escort: Objective, ambush: { QuestAmbush }, wagon: boolean?): Objective
+	local out = table.clone(escort)
+	out.ambush = ambush
+	out.wagon = wagon
+	return out
+end
+
+-- Q-zasadzki: one ambush point (`at` = index into the escort's via) of `waves` waves of `monster`.
+function Talk.ambush(
+	at: number,
+	waves: number,
+	monster: string,
+	cover: ("bush" | "sand" | "rock")?,
+	cry: string?,
+	scout: { x: number, z: number }?
+): QuestAmbush
+	return { at = at, waves = waves, monster = monster, cover = cover, cry = cry, scout = scout }
 end
 
 return table.freeze(Talk)

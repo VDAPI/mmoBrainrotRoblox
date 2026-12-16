@@ -142,8 +142,14 @@ local function sample(player: Player, dt: number, now: number)
 	end
 end
 
--- The charged shot (CombatService shot modifier): one charge for the bonus and the pierce.
-local function shotModifier(player: Player, target: any, params: any, options: any?): (number, boolean?, number?)
+-- The charged shot (CombatService shot modifier): one charge for the bonus and the pierce, spent only when the hit
+-- lands (the 4th return: not on a dodge).
+local function shotModifier(
+	player: Player,
+	target: any,
+	params: any,
+	options: any?
+): (number, boolean?, number?, (() -> ())?)
 	if not holders[player] or not HunterFocus.spends(options) then
 		return 1
 	end
@@ -156,19 +162,40 @@ local function shotModifier(player: Player, target: any, params: any, options: a
 	if not entity or StatusEffectService.Stacks(entity, "focus") <= 0 then
 		return 1
 	end
-	StatusEffectService.UseStack(entity, "focus")
 	local mul, pierce = HunterFocus.shot(crossbow(player))
-	if options and options.skill then
-		spent[player] = { skill = options.skill, at = clock }
-	else
-		spent[player] = nil
-	end
+	local copy: any = nil
 	if options and options.basic then
-		local copy = table.clone(params)
+		copy = table.clone(params)
 		copy.forceCrit = nil
-		pending[player] = { target = target, params = copy, pierce = pierce, at = clock }
 	end
-	return mul, nil, pierce
+	local function landed()
+		StatusEffectService.UseStack(entity, "focus")
+		if options and options.skill then
+			spent[player] = { skill = options.skill, at = clock }
+		else
+			spent[player] = nil
+		end
+		if copy then
+			pending[player] = { target = target, params = copy, pierce = pierce, at = clock }
+		end
+	end
+	return mul, nil, pierce, landed
+end
+
+-- One more charge (Trophy rules: Game Trail), within the character's limit; nothing without the `focus` hook.
+function HunterFocusService.GrantCharge(player: Player)
+	if not holders[player] then
+		return
+	end
+	local entity = EntityService.GetPlayerEntity(player)
+	if not entity then
+		return
+	end
+	local max = maxOf(player)
+	local charges = StatusEffectService.Stacks(entity, "focus")
+	if charges < max then
+		give(player, entity, charges + 1, max)
+	end
 end
 
 -- A charged basic shot that hit a monster goes on to the nearest monster behind it (pierce % of the blow, no procs).

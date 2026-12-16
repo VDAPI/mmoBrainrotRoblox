@@ -163,6 +163,17 @@ UiPalette.stone = {
 	textMuted = "#C9CED9",
 }
 
+-- drzewka 2.0 (2026-12-15): the colour of a class direction in the skills window by its role (SkillsWindow/TreeTab):
+-- a graphic (stripe, frame, line); its text goes through Theme.readable.
+UiPalette.direction = {
+	damage = "#C8553D",
+	tank = "#5B8DB8",
+	healer = "#6FAE5C",
+	support = "#D4A84B",
+	luck = "#9B6FC8",
+	default = "#B08A4E",
+}
+
 -- Resource bars: the fills on the dark `track` (>= 3:1 each; the shield and the heal too).
 UiPalette.resource = {
 	hp = "#D0402F",

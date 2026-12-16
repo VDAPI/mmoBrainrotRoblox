@@ -602,6 +602,7 @@ local CORE: { [string]: number } = {
 	manaShield = 4,
 	evocation = 3.5,
 	arcaneDischarge = 2.5,
+	counterspell = 2, -- drzewka 2.0
 	arcaneTorrent = 1.6,
 	elementalVortex = 4,
 	cataclysm = 6,

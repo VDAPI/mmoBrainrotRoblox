@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Context = require(script.Parent.Context)
+local Definitions = require(ReplicatedStorage.Shared.Net.Definitions)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -41,9 +42,14 @@ export type Actions = {
 	resetSkills: () -> (),
 	-- S139
 	cancelRanks: () -> (),
+	-- drzewka 2.0: the main branch of a class with layout.branchPick "explicit"
+	chooseBranch: (directionId: string, branchId: string) -> (),
 }
 
 local Actions = {}
+
+-- drzewka 2.0: "Choose branch" shows only once the server has the remote (the engine adds it)
+Actions.HAS_CHOOSE_BRANCH = (Definitions :: any).ChooseBranch ~= nil
 
 -- Slot ("1".."8") holding `id` on `bar`, or nil.
 function Actions.slotOf(bar: any, id: string): string?
@@ -278,6 +284,11 @@ function Actions.new(ctx: Context.Ctx): Actions
 		end,
 		cancelRanks = function()
 			ctx.reserve:set({})
+		end,
+		chooseBranch = function(directionId: string, branchId: string)
+			if Actions.HAS_CHOOSE_BRANCH then
+				invoke("ChooseBranch", { directionId, branchId })
+			end
 		end,
 	}
 	return actions

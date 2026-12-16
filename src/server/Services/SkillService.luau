@@ -71,8 +71,11 @@ local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Context = require(script.Parent.Parent.Skills.Context)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
+local TreeArcanist = require(Shared.Logic.TreeArcanist) -- drzewka 2.0 (Overflow's charge cap)
 local Log = require(Shared.Util.Log)
 local Movement = require(script.Parent.Parent.Skills.Types.Movement)
+local RuneTypes = require(script.Parent.Parent.Skills.Types.Rune) -- drzewka 2.0 Mag (Runist)
 local Net = require(Shared.Net)
 local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
@@ -147,7 +150,7 @@ local settling: { [Player]: number } = {}
 type Handler = (ctx: Context.Ctx) -> (boolean, string?)
 
 local HANDLERS: { [string]: Handler } = {}
-for _, group in { Offense, Movement, Support } do
+for _, group in { Offense, Movement, Support, RuneTypes } do
 	for kind, handler in group do
 		HANDLERS[kind] = handler
 	end
@@ -527,7 +530,7 @@ end
 local function giveCharges(player: Player, caster: any, stacks: number?)
 	StatusEffectService.Apply(caster, "arcaneCharge", {
 		duration = CHARGES.duration,
-		maxStacks = CHARGES.max,
+		maxStacks = TreeArcanist.chargeMax(SkillService.PassiveHook(player, "chargeMax")), -- drzewka 2.0 Overflow
 		stacks = stacks,
 		source = player,
 		category = "own",
@@ -599,7 +602,8 @@ local function completeChannel(player: Player, ctx: Context.Ctx)
 	local char = character(player)
 	local grant = ctx.bp.grantCharges
 	if grant and grant > 0 and char and chargesEnabled(char) then
-		giveCharges(player, ctx.caster, Skills.chargesAfterGain(chargesOf(player, ctx.caster), grant))
+		local max = TreeArcanist.chargeMax(SkillService.PassiveHook(player, "chargeMax")) -- drzewka 2.0 Overflow
+		giveCharges(player, ctx.caster, TreeArcanist.gain(chargesOf(player, ctx.caster), grant, max))
 	end
 	local empower = ctx.bp.empower
 	if empower and empower.uses > 0 then
@@ -796,7 +800,10 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 			if not root or ResourceService.IsDead(player) then
 				table.insert(events, "death")
 			else
-				if StatusEffectService.IsDisabled(ctx.caster) then
+				if
+					StatusEffectService.IsDisabled(ctx.caster)
+					and not TreeHooks.uninterruptible(player, channel.def) -- drzewka 2.0 (Bedrock)
+				then
 					table.insert(events, "disabled")
 				end
 				local settleUntil = settling[player]
@@ -969,6 +976,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		skill = table.clone(skill)
 		skill.castTime = HunterMarksman.aimTime(skill.castTime :: number)
 	end
+	skill, behaviour = TreeHooks.adjustSkill(player, skill, behaviour) -- drzewka 2.0 (changed copies or the same)
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -1009,6 +1017,10 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	local boosted = HealerCrown.boostReady(boostHook, skillId, rt.boostUsedAt, t)
 	if not rt.noCooldowns and (t < rt.gcd or (not boosted and t < (rt.cooldowns[skillId] or 0))) then
 		return false, "cast.error.cooldown"
+	end
+	local treeOk, treeErr = TreeHooks.canCast(player, skill) -- drzewka 2.0
+	if not treeOk then
+		return false, treeErr or "cast.error.disabled"
 	end
 	if boosted and skill.castTime then
 		skill = table.clone(skill)
@@ -1108,7 +1120,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- Cost (S54: one formula with the bar and the description; Mage mana grows with the character level).
 	local costMods: Skills.CostMods = {
 		costReduce = StatService.GetValue(player, "costReduce"), -- S62 item saving
-		hooks = passiveHooks(player), -- S76: trapCost; S79: areaCost / spellCost; S80: chargeCost
+		-- S76: trapCost; S79: areaCost / spellCost; S80: chargeCost; drzewka 2.0: tree modules may change them
+		hooks = TreeHooks.costHooks(player, skill, passiveHooks(player)),
 		charges = charges, -- S80: Skills.cost counts them for damaging spells only
 	}
 	local cost = Skills.cost(skill, rank, char.level, char.class, costMods)
@@ -1259,6 +1272,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 	end
 	ctx.castMul = castMul
+	TreeHooks.beforeCast(ctx) -- drzewka 2.0
 	if boosted then
 		ctx.healBoost = HealerCrown.boostMul(boostHook) -- G2 Rescue Flash
 	end
@@ -1281,6 +1295,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		local castMax = if chargeHook
 			then SkillCharges.count(Spring.charges(behaviour), CombatService.Hook(player, chargeHook), chargeCap)
 			else Spring.charges(behaviour)
+		cooldown = TreeHooks.cooldown(player, skill, cooldown) -- drzewka 2.0
 		castCharges(rt, skillId, t, cooldown, castMax)
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
@@ -1332,6 +1347,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			giveCharges(player, caster, nil)
 		end
 		releaseEmpower(true)
+		TreeHooks.afterCast(ctx) -- drzewka 2.0
 		-- Cleric A G2, Second Breath / Second Chance: one roll per fight drops this skill's cooldown
 		if not rt.noCooldowns then
 			local fight = ResourceService.CombatStart(player)
@@ -1434,7 +1450,12 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 
 	-- S76 (ROZWOJ 11.3, 14.3): aim first; the shot fires at the end without the motion's hit delay and without a new
 	-- range check (the arrow flies). A target that died or stopped being an enemy meanwhile gives everything back.
-	local castTime = skill.castTime or 0
+	local castTime = TreeHooks.castTime(player, skill, skill.castTime or 0) -- drzewka 2.0
+	if castTime ~= (skill.castTime or 0) then
+		skill = table.clone(skill)
+		skill.castTime = castTime
+		ctx.skill = skill
+	end
 	if castTime > 0 then
 		ctx.fx({
 			v = "cast",
@@ -1489,7 +1510,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		if
 			player.Parent == nil
 			or ResourceService.IsDead(player)
-			or StatusEffectService.IsDisabled(caster)
+			or (StatusEffectService.IsDisabled(caster) and not TreeHooks.uninterruptible(player, skill)) -- drzewka 2.0
 			or player.Character ~= model
 		then
 			refund()
@@ -1665,6 +1686,20 @@ function SkillService.Init(registry)
 		end,
 		PassiveHook = SkillService.PassiveHook,
 		ReduceCooldown = SkillService.ReduceCooldown, -- S76: critCdr
+		-- drzewka 2.0 (Arcanist): adds `gain` Arcane Charges (up to the cap); the skill of the caster's running channel,
+		-- aim or beam (nil = none)
+		GiveCharges = function(p: Player, gain: number)
+			local entity = EntityService.GetPlayerEntity(p)
+			local char = character(p)
+			if entity and char and chargesEnabled(char) and gain > 0 then
+				local max = TreeArcanist.chargeMax(SkillService.PassiveHook(p, "chargeMax"))
+				giveCharges(p, entity, TreeArcanist.gain(chargesOf(p, entity), gain, max))
+			end
+		end,
+		Casting = function(p: Player): string?
+			local rt = runtimes[p]
+			return if rt and rt.channel then rt.channel.skillId else nil
+		end,
 		ReduceCooldowns = SkillService.ReduceCooldowns, -- Kapłan A (pakiet C): Forge of Wrath
 		WeaponElement = weaponElement,
 		WeaponSpeed = weaponSpeed,
@@ -1673,6 +1708,7 @@ function SkillService.Init(registry)
 	Banner.folder()
 	-- S65: shared helpers of Skills/Context (most wounded ally, heal an ally) for CombatService's Saving Blow.
 	Context.bind(services)
+	TreeHooks.bind(services) -- drzewka 2.0
 	-- Kapłan A (pakiet J, Ill Omen): CombatService breaks a tripped player's channel the way Rebuke does
 	CombatService.SetInterrupt(services.Interrupt)
 
@@ -1701,7 +1737,7 @@ function SkillService.Start()
 		local channel = rt and rt.channel
 		if moved and channel then
 			local stop, refund = Channel.stops(channel.kind, "knockback", channel.def)
-			if stop then
+			if stop and not TreeHooks.uninterruptible(moved, channel.def) then -- drzewka 2.0
 				closeChannel(moved, false, "cast.interrupted", refund, "knockback")
 			end
 		end
@@ -1863,7 +1899,12 @@ function SkillService.Start()
 			-- S70: Logic/Channel decides (Prayer 10B steadfast keeps praying)
 			-- S76: never an aim (Channel.stops "castTime")
 			local channel = runtime(player).channel
-			if channel and not steady(player, "damage") and (Channel.stops(channel.kind, "damage", channel.def)) then
+			if
+				channel
+				and not steady(player, "damage")
+				and Channel.stops(channel.kind, "damage", channel.def)
+				and not TreeHooks.uninterruptible(player, channel.def) -- drzewka 2.0 (Bedrock)
+			then
 				interruptChannel(player, "cast.interrupted")
 			end
 			-- Cleric A, Last Ward: an allied Cleric's free Shield of Faith below the hook % of max HP
@@ -1927,6 +1968,7 @@ function SkillService.Start()
 		settling[player] = nil -- S96
 		poolLock[player] = nil -- S137
 		phoenixReady[player] = nil -- S140
+		TreeHooks.playerRemoving(player) -- drzewka 2.0
 		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
 		Dice.forget(player) -- Kaplan A I1
 		SpringRoad.forget(player) -- Cleric A F: Dew's window, Twin Springs' fields

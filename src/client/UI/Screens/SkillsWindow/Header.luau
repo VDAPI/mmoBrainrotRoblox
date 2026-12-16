@@ -117,7 +117,9 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 		end
 		-- the directions tab
 		local attention = use(ctx.attention)
-		local free = use(ctx.free)
+		-- drzewka 2.0: the tree view's free points (costs per node), no leading direction (the state line under it)
+		local tree = use(ctx.tree)
+		local free = if tree and type(tree.free) == "number" then tree.free else use(ctx.free)
 		table.insert(
 			out,
 			label(
@@ -128,7 +130,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				true
 			)
 		)
-		if not touch then
+		if not touch and not tree then
 			local leading = PathView.leading(c)
 			local leadingDef = if leading.pathId then PathData.get(leading.pathId) else nil
 			table.insert(

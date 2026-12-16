@@ -55,6 +55,23 @@ local PLACES: { [string]: Place } = {
 	["meadows.burrowMouth"] = { map = "meadows", cave = "meadows_burrow", dz = 26 }, -- before the warren's mouth
 	["meadows.toadmire"] = { map = "meadows", x = -630, z = 430 }, -- the middle of the Toadmire
 	-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope
+	-- Q-zasadzki: the merchants' wagon (banditRoad): from the map stone of the Merchant Road east past the bandit
+	-- crossroads (via 6, the ambush) to the road below Bear Ravine
+	["meadows.mapStoneRoad"] = { map = "meadows", x = -40, z = 128 },
+	["meadows.ravineRoad"] = { map = "meadows", x = 500, z = 302 },
+	["meadows.route.mapStoneToRavine"] = {
+		map = "meadows",
+		path = {
+			{ x = 2, z = 140 },
+			{ x = 12, z = 182 },
+			{ x = 60, z = 205 },
+			{ x = 130, z = 250 },
+			{ x = 220, z = 320 },
+			{ x = 300, z = 370 }, -- the bandit crossroads
+			{ x = 370, z = 345 },
+			{ x = 430, z = 306 },
+		},
+	},
 	["meadows.route.shrineToRuins"] = {
 		map = "meadows",
 		path = { { x = -560, z = -120 }, { x = -420, z = -250 }, { x = -280, z = -330 } },

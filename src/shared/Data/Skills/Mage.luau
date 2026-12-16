@@ -165,7 +165,7 @@ return Build.class("Mage", "mana", "magic", {
 				selfEffect = { kind = "damageReduction", duration = 4, value = 20, target = "self", category = "own" },
 			},
 		}, {
-			a = { lingering = { pct = 5, duration = 4, kind = "frost", slow = 40 } },
+			a = { lingering = { pct = 6, duration = 4, kind = "frost", slow = 40 } },
 			b = { echo = { delay = 1.5, pct = 19 } },
 		}),
 		glyph = "✳",
@@ -280,7 +280,7 @@ return Build.class("Mage", "mana", "magic", {
 		burnStacks = 2,
 		values = { dmg = { 90, 380 } },
 		breakpoints = Build.bp2(
-			{ a = { splash = { radius = 5, pct = 12 } }, b = { values = { dmg = 45 } } },
+			{ a = { splash = { radius = 5, pct = 11.5 } }, b = { values = { dmg = 45 } } },
 			{ a = { add = { burnStacks = 1 } }, b = { values = { dmg = 80 } } }
 		),
 		glyph = "✽",
@@ -308,15 +308,15 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "target",
 		delivery = "ranged",
-		cost = 45,
+		cost = 38, -- drzewka 2.0: 45 -> 38 (T-SK4 of the fire Destroyer at 50 with Combustion ranked earlier)
 		cooldown = 16,
 		range = 38,
 		radius = 6,
 		element = "fire",
-		values = { dmg = { 80, 140 }, detonate = { 60, 105 }, stun = 1 },
+		values = { dmg = { 80, 140 }, detonate = { 60, 105 }, stun = 1.5 }, -- drzewka 2.0: stun 1 -> 1.5 (S147 r9 taken)
 		breakpoints = Build.bp2(
 			{ a = { add = { radius = 2 } }, b = { values = { detonate = 14 } } },
-			{ a = { values = { stun = 0.5 } }, b = { mul = { cooldown = 0.8 } } }
+			{ a = { values = { stun = 0.5 } }, b = { mul = { cooldown = 0.785 } } }
 		),
 		glyph = "✽",
 	},
@@ -336,7 +336,7 @@ return Build.class("Mage", "mana", "magic", {
 		finisher = { hp = 30, mul = 1.5 },
 		values = { dmg = { 180, 283.3 }, vsBurning = { 10, 16 } }, -- S147: rank 10 300 -> 283.3 (rank 8 pinned, Data/SkillCurves)
 		breakpoints = Build.bp2(
-			{ a = { splash = { radius = 5, pct = 8 } }, b = { values = { vsBurning = 5 } } },
+			{ a = { splash = { radius = 5, pct = 11 } }, b = { values = { vsBurning = 5 } } },
 			{ a = { execute = 50 }, b = { values = { dmg = 60 } } }
 		),
 		glyph = "🔥",
@@ -364,7 +364,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 460, -- S147: 174 -> 460 (T-SK4 of the Destroyer at 100)
+		cost = 230, -- S147: 174 -> 460 (T-SK4 of the Destroyer at 100); drzewka 2.0: 460 -> 230
 		cooldown = 50,
 		range = 38,
 		radius = 16,
@@ -386,7 +386,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "elementalVortex",
 		path = "destroyer",
-		unlock = 26,
+		unlock = 10,
 		maxLevel = 10,
 		type = "circleSelf",
 		delivery = "melee",
@@ -398,7 +398,7 @@ return Build.class("Mage", "mana", "magic", {
 		adaptive = true,
 		values = { dmg = { 6.2, 8.3 } },
 		breakpoints = Build.bp2({ a = { add = { radius = 2 } }, b = { values = { dmg = 1.2 } } }, {
-			a = { add = { hits = 3 } },
+			a = { add = { hits = 2 } },
 			b = {
 				selfEffect = { kind = "damageReduction", duration = 6, value = 20, target = "self", category = "own" },
 			},
@@ -409,11 +409,11 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "cataclysm",
 		path = "destroyer",
-		unlock = 60,
+		unlock = 40,
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 220, -- S147: 119 -> 220 (T-SK4 of the Destroyer at 100)
+		cost = 120, -- S147: 119 -> 220 (T-SK4 of the Destroyer at 100); drzewka 2.0: 220 -> 120
 		cooldown = 30,
 		range = 38,
 		radius = 12,
@@ -423,7 +423,7 @@ return Build.class("Mage", "mana", "magic", {
 		adaptive = true,
 		values = { dmg = { 36.6, 36.6 } },
 		breakpoints = Build.bp2({ a = { add = { radius = 3 } }, b = { values = { dmg = 6 } } }, {
-			a = { lingering = { pct = 34, duration = 4, kind = "element" } },
+			a = { lingering = { pct = 70, duration = 4, kind = "element" } }, -- drzewka 2.0: 34 -> 70 (R4 with Skyfire)
 			b = { echo = { delay = 0.8, pct = 136 } },
 		}),
 		glyph = "✽",
@@ -492,7 +492,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "arcaneDischarge",
 		path = "arcanist",
-		unlock = 26,
+		unlock = 10,
 		maxLevel = 10,
 		type = "projectile",
 		delivery = "ranged",
@@ -501,8 +501,8 @@ return Build.class("Mage", "mana", "magic", {
 		range = 38,
 		values = { dmg = { 57, 69 }, perCharge = 4.1 },
 		breakpoints = Build.bp2(
-			{ a = { values = { perCharge = 5 } }, b = { mul = { cooldown = 0.8 } } },
-			{ a = { execute = 40 }, b = { splash = { radius = 5, pct = 11 } } }
+			{ a = { values = { perCharge = 4.8 } }, b = { mul = { cooldown = 0.8 } } },
+			{ a = { execute = 40 }, b = { splash = { radius = 5, pct = 13 } } }
 		),
 		glyph = "✴",
 	},
@@ -510,7 +510,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "arcaneTorrent",
 		path = "arcanist",
-		unlock = 60,
+		unlock = 40,
 		maxLevel = 10,
 		type = "beam",
 		delivery = "ranged",
@@ -521,7 +521,7 @@ return Build.class("Mage", "mana", "magic", {
 		interval = 0.5,
 		values = { dmg = { 122, 140 }, growth = 1.62, drain = 0.73 },
 		breakpoints = Build.bp2(
-			{ a = { values = { growth = 4.37 } }, b = { channelMove = 50 } },
+			{ a = { values = { growth = 3.8 } }, b = { channelMove = 50 } }, -- drzewka 2.0: 4.37 -> 3.8 (R4, Executor boss build)
 			{ a = { values = { dmg = 32 } }, b = { splash = { radius = 4, pct = 10 } } }
 		),
 		glyph = "≈",
@@ -645,7 +645,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "target",
 		delivery = "ranged",
-		cost = 45,
+		cost = 60, -- drzewka 2.0: 45 -> 60 (T-SK4 of the Arcanist with ice at 45)
 		cooldown = 20,
 		range = 38,
 		element = "ice",
@@ -703,7 +703,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 270, -- S147: 170 -> 270 (T-SK4 of the Destroyer at 100)
+		cost = 135, -- S147: 170 -> 270 (T-SK4 of the Destroyer at 100); drzewka 2.0: 270 -> 135
 		cooldown = 50,
 		range = 38,
 		radius = 12,
@@ -891,7 +891,7 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
-		cost = 360, -- S147: 170 -> 360 (T-SK4 of the Destroyer at 100)
+		cost = 180, -- S147: 170 -> 360 (T-SK4 of the Destroyer at 100); drzewka 2.0: 360 -> 180
 		cooldown = 50,
 		range = 38,
 		radius = 12,
@@ -953,5 +953,123 @@ return Build.class("Mage", "mana", "magic", {
 		values = { magAtk = { 1, 6 } },
 		passive = { pct = { magAtk = "magAtk" } },
 		glyph = "✽",
+	},
+	-- drzewka 2.0 (Mage tree A, Arcanist / Duelist row 40): Counterspell. A fast bolt; its hit breaks the channel, aim or
+	-- beam of a player (that skill stays locked counterLock s) or the cast of a monster (its ability too; Elite II: no
+	-- lock; a boss's attacks are not casts). Skills/Tree/Arcanist reads values.counterLock / counterRefund (10B).
+	{
+		id = "counterspell",
+		path = "arcanist",
+		unlock = 40,
+		maxLevel = 10,
+		type = "projectile",
+		delivery = "ranged",
+		cost = 65, -- drzewka 2.0: 25 -> 65 (T-SK4 of the Arcanist from 90, where it takes a bar slot)
+		cooldown = 14,
+		range = 35,
+		values = { dmg = { 45, 70 }, counterLock = 3 },
+		breakpoints = Build.bp2(
+			{ a = { values = { counterLock = 1 } }, b = { mul = { cooldown = 0.88 } } },
+			{ a = { values = { dmg = 15 } }, b = { values = { counterRefund = 50 } } }
+		),
+		glyph = "⊙",
+	},
+	-- drzewka 2.0 (Destroyer, Storm row 40): a small blast of the weapon's status with charges (server/Skills/Tree/Destroyer:
+	-- DestroyerRules.burstCharges, one back every `cooldown` s; Deluge raises them, Cyclone's Eye gives one back).
+	{
+		id = "elementalBurst",
+		path = "destroyer",
+		unlock = 40,
+		maxLevel = 10,
+		type = "circleTarget",
+		delivery = "ranged",
+		cost = 25,
+		cooldown = 4,
+		range = 32,
+		radius = 5,
+		adaptive = true,
+		values = { dmg = { 60, 110 } },
+		breakpoints = Build.bp2({ a = { add = { radius = 1.5 } }, b = { values = { dmg = 15 } } }, {
+			a = { split = { count = 2, pct = 40, radius = 5 } },
+			b = { mul = { cooldown = 0.75 } },
+		}),
+		glyph = "✳",
+	},
+	-- drzewka 2.0 Mag, Runist (zespol/drzewka/mag/WDROZENIE.md): the direction's three skills on the rune system
+	-- (RuneService, Logic/Runes, Data/Skills.RUNE). Weave Rune: a rune at the point for `duration` s (at most RUNE.max
+	-- of them); every pulse allies inside get allyEffects, enemies inside a dmg % tick of the weapon's element (its
+	-- status). Woven Shields: a shield on the caster and values.allies allies within `radius` (alone: x RUNE.aloneMul).
+	-- Seal Cage: a cage at the point for `duration` s: a dmg % blow, then enemies inside cannot leave it (bosses and Elite
+	-- II are only slowed RUNE.cageBossSlow %).
+	{
+		id = "weaveRune",
+		path = "runist",
+		unlock = 10,
+		maxLevel = 10,
+		type = "rune",
+		delivery = "ranged",
+		cost = 30,
+		cooldown = 6,
+		range = 30,
+		radius = 6,
+		duration = 20,
+		adaptive = true,
+		values = { dmg = { 6, 9 }, armor = { 8, 16 } },
+		allyEffects = {
+			{
+				kind = "statBuff",
+				duration = 1.5,
+				stats = { armor = "armor", mres = "armor" },
+				pct = true,
+				target = "allies",
+				category = "allyVigor",
+			},
+		},
+		breakpoints = Build.bp2({ a = { add = { radius = 2 } }, b = { values = { armor = 4 } } }, {
+			a = { add = { duration = 10 } },
+			b = { mul = { cooldown = 0.75 } },
+		}),
+		glyph = "◈",
+	},
+	{
+		id = "wovenShields",
+		path = "runist",
+		unlock = 40,
+		maxLevel = 10,
+		type = "shield",
+		target = "self",
+		delivery = "ranged",
+		cost = 60,
+		cooldown = 30,
+		radius = 20,
+		duration = 8,
+		adaptive = true,
+		values = { shieldHp = { 8, 12 }, shieldMag = { 10, 15 }, allies = 3 },
+		breakpoints = Build.bp2({ a = { add = { duration = 2 } }, b = { values = { shieldHp = 2 } } }, {
+			a = { values = { allies = 1 } },
+			b = { mul = { cooldown = 0.8 } },
+		}),
+		glyph = "🛡",
+	},
+	{
+		id = "sealCage",
+		path = "runist",
+		unlock = 40,
+		maxLevel = 10,
+		type = "rune",
+		cage = true,
+		delivery = "ranged",
+		cost = 70,
+		cooldown = 24,
+		range = 30,
+		radius = 8,
+		duration = 4,
+		adaptive = true,
+		values = { dmg = { 40, 60 } },
+		breakpoints = Build.bp2({ a = { add = { radius = 2 } }, b = { values = { dmg = 10 } } }, {
+			a = { add = { duration = 1.5 } },
+			b = { mul = { cooldown = 0.8 } },
+		}),
+		glyph = "⛓",
 	},
 })

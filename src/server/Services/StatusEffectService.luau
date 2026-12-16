@@ -56,6 +56,7 @@ local SkillData = require(Shared.Data.Skills)
 local Spring = require(Shared.Logic.Spring)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local WarriorHooks = require(Shared.Logic.WarriorHooks)
 local WarriorRules = require(Shared.Data.WarriorRules)
 
@@ -148,6 +149,10 @@ local DEBUFFS = {
 	sighted = true, -- S77: Draw a Bead, the source's crit on the bearer (FromSource); never the bearer's stats
 	chill = true, -- S141 (Logic/Chill): the source's chill counter (StacksFrom / TakeStacks)
 	deepChill = true, -- S141: the source's Deep Chill on a boss: +% damage from that player (SourceValue)
+	-- drzewka 2.0 Mag (Runist): fear = disabled like a stun, silence = no skills / abilities, anchor = no dash
+	fear = true,
+	silence = true,
+	anchor = true,
 	challenged = true, -- Warrior tree A (Duel, WarriorService): the source's challenged enemy
 	exposedCrit = true, -- Kapłan A (pakiet J, Doom): +% crit chance for every attacker's hits on the bearer (Max)
 	torment = true, -- Hunter A P4 (Dive's Torment): only its healCut (HealCut), no stats
@@ -266,7 +271,7 @@ end
 -- Kinds that change the player's stats (StatService modifier source) and walk speed.
 local STAT_KINDS: { [string]: boolean } = { statBuff = true, attackSlow = true, expired = true, cleanse = true }
 local MOVE_KINDS: { [string]: boolean } =
-	{ slow = true, root = true, stun = true, freeze = true, expired = true, cleanse = true }
+	{ slow = true, root = true, stun = true, freeze = true, fear = true, expired = true, cleanse = true }
 
 local function changed(entity: any, kind: string)
 	publish(entity)
@@ -328,7 +333,7 @@ local function fireEnd(entity: any, effect: Effect)
 	local onEnd = effect.onEnd
 	effect.onEnd = nil
 	if onEnd then
-		task.spawn(onEnd, entity, effect.initial or 0, math.max(0, effect.value))
+		task.spawn(onEnd, entity, effect.initial or 0, math.max(0, effect.value)) -- drzewka 2.0: Runist shields read the rest
 	end
 end
 
@@ -348,8 +353,16 @@ end
 
 -- Effects shortened in PvP (S63: attack slow too, STATY 8).
 -- S65: frostbite lives as long as the ice slow that set it, so PvP halves it the same way.
-local CROWD_CONTROL: { [string]: boolean } =
-	{ stun = true, root = true, slow = true, freeze = true, attackSlow = true, frostbite = true }
+local CROWD_CONTROL: { [string]: boolean } = {
+	stun = true,
+	root = true,
+	slow = true,
+	freeze = true,
+	attackSlow = true,
+	frostbite = true,
+	fear = true,
+	silence = true,
+}
 
 -- S143: what Unstoppable (full Fury) keeps off a player; knockbacks are kept off in Skills/Context.
 local UNSTOPPABLE: { [string]: boolean } = { stun = true }
@@ -556,6 +569,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	if kind == "stun" and source and not options.spreadCopy then
 		StatusEffectService.Stunned:Fire(entity, source, options.duration)
 	end
+	TreeHooks.onStatusApplied(entity, kind, options :: any, source) -- drzewka 2.0
 	return true
 end
 
@@ -968,7 +982,9 @@ function StatusEffectService.Consume(entity: any, kind: string): number?
 end
 
 function StatusEffectService.IsDisabled(entity: any): boolean
-	return StatusEffectService.Has(entity, "stun") or StatusEffectService.Has(entity, "freeze")
+	return StatusEffectService.Has(entity, "stun")
+		or StatusEffectService.Has(entity, "freeze")
+		or StatusEffectService.Has(entity, "fear") -- drzewka 2.0 Mag (Runist's Rune Circle, fire)
 end
 
 function StatusEffectService.IsRooted(entity: any): boolean

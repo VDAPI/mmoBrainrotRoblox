@@ -642,6 +642,12 @@
    Gra (`Util/MountGear`) skaluje i ustawia zestaw po kościach, `Anim/QuadRig` kopiuje ruch kości ciała na kości zestawu.
 4. Wygląd jest per wierzchowiec: `account.cosmetics.mountSkins[mountId]`; garderoba pokazuje wygląd na jego zwierzęciu.
 
+## Mechanika węzła drzewka 2.0 (TreeHooks, 2026-12-15)
+1. Węzeł w `Data/Paths/<Klasa>Tree`: `values` + `passive.hooks = { <hak> = "<pole>" }` (warianty żywiołu: pełne `values`).
+2. Logika w `server/Skills/Tree/<Kierunek>.luau` (moduł z polami z nagłówka `Skills/Tree/init.luau`: canCast, cooldown,
+   damageMul, onSpellHit, onKill, onWave, onEnemyDeath ...); nazwa modułu w `MODULE_NAMES`. Czyste reguły w
+   `Logic/Tree<Kierunek>.luau` + `tests/tree<kierunek>.spec.luau`; liczby spoza węzłów w `Data/Paths/<Kierunek>Rules`.
+
 ## Cel questa ze spotkaniem (Q-typy-zadan, 2026-12-15)
 Typy `packLeader`, `defend`, `track`, `mechanic`, `miniboss` (opis pól: `Data/Quests/Types`, reguły:
 `Data/QuestSpawnRules`). Wpisz cel w `Data/Quests/Main` / `Side` jako tabelę, np.

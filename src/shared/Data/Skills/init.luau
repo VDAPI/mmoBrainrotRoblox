@@ -50,7 +50,7 @@ return table.freeze({
 	-- seconds, lost out of combat and on death); each charge gives +`damage` % to spells other than the consumer and
 	-- +`cost` % to the cost of every damaging spell. Charges exist only for a caster who may use `consumer`
 	-- (Logic/Paths.skillUsable: the node bought and the arcanist's weapon). Not exported to the wiki.
-	ARCANE_CHARGES = table.freeze({ max = 4, duration = 15, damage = 1, cost = 4.3, consumer = "arcaneDischarge" }), -- S90: damage 2 -> 1, cost 15 -> 4.3
+	ARCANE_CHARGES = table.freeze({ max = 4, duration = 15, damage = 1, cost = 8, consumer = "arcaneDischarge" }), -- S90: damage 2 -> 1, cost 15 -> 4.3; drzewka 2.0: 4.3 -> 8
 	-- S80: Empowering Invocation lasts this long; its value and uses come from the channel's `empower`.
 	EMPOWERED = table.freeze({ duration = 15 }),
 	AREA_MIN_HITS = 2, -- S79 (ROZWOJ 12.3): area bonuses need this many enemies hit; secondary hits always count
@@ -179,7 +179,7 @@ return table.freeze({
 		threshold = 4,
 		counter = 5,
 		deepPct = 10,
-		deepDuration = 4,
+		deepDuration = 6,
 		barrierSlow = 2,
 		barrierGap = 1,
 	}),
@@ -206,6 +206,40 @@ return table.freeze({
 		wardCap = 20,
 		brandRadius = 8,
 		brandSkills = table.freeze({ brandOfLight = true } :: { [string]: boolean }),
+	}),
+	-- drzewka 2.0 Mag, Runist (Logic/Runes, RuneService): runes on the ground. `max` per Mage (Field Lord: its hook),
+	-- the service passes every `tick` s, a rune pulses every `pulse` s. Small runes (Spill Rune, Focus Rune) have
+	-- `smallRadius`; a Focus Rune gives `focusMana` % max mana a second, a Spill Rune slows `spillSlow` %. Rune Burst
+	-- (the fading rune) reaches its radius x the Wybuchowe Runy hook, slows `burstSlowFor` s. The lightning Rune
+	-- Circle stuns `circleStun` s; Ward Field shields `wardPct` % max HP for `wardFor` s; Last Breath `breathPct` % for
+	-- `breathFor` s; Unbroken Circle's angel lasts `angelFor` s (renewed) and heals `angelHeal` %. Rune Web lines are
+	-- `webWidth` studs wide and slow `webSlow` %. Bond Chain jumps within `chainRadius`; Woven Shields alone x `aloneMul`;
+	-- Great Shield = `greatPct` % max HP; Shield Retort hits `retortPct` % within `retortRadius`; the transferred Mana
+	-- Shield turns `transferPct` % of the Mage's mana into the ally's shield. Cage: bosses slowed `cageBossSlow` %.
+	RUNE = table.freeze({
+		max = 3,
+		tick = 0.25,
+		pulse = 1,
+		smallRadius = 4,
+		focusMana = 2,
+		spillSlow = 30,
+		burstSlowFor = 3,
+		circleStun = 1,
+		wardPct = 4,
+		wardFor = 4,
+		breathPct = 15,
+		breathFor = 5,
+		angelFor = 2,
+		angelHeal = 20,
+		webWidth = 1.5,
+		webSlow = 30,
+		chainRadius = 8,
+		aloneMul = 2,
+		greatPct = 100,
+		retortPct = 40,
+		retortRadius = 8,
+		transferPct = 30,
+		cageBossSlow = 50,
 	}),
 	-- Cleric A, the Bastion road (package E, Logic/Bastion): the rules around the node values (the hooks wardenSave %,
 	-- autoShield % and fortressShield % and the Shield of Faith breakpoint fields extraTargets / shieldPass come from the
