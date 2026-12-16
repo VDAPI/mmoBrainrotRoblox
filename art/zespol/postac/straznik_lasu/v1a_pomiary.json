@@ -1,0 +1,513 @@
+{
+ "rzecz": "postac.straznik_lasu",
+ "wersja": "v1a",
+ "cialo": "cialo_b v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 576,
+   "Spodnie": 414,
+   "Kaftan": 1584,
+   "Kubrak": 1604,
+   "Buty": 1856,
+   "Pas": 1144,
+   "Karwasze": 792,
+   "Peleryna": 2350,
+   "Kolczan": 438
+  },
+  "razem": 10758,
+  "limit_razem": 12000,
+  "limit_warstwa": 4000,
+  "max_warstwa": 2350
+ },
+ "warstwy_ubioru": [
+  "Koszula (len)",
+  "Kaftan (welna)",
+  "Kubrak (skora)",
+  "Peleryna z kapturem (welna-mech, liscie)"
+ ],
+ "materialy": [
+  "len (koszula, owijacze)",
+  "welna (kaftan, spodnie, peleryna-mech)",
+  "skora (kubrak, pas, buty, kolczan/torba)",
+  "kora (karwasze)",
+  "rog/poroze (zapinka, kolki, rekojesc)",
+  "liscie (fredzle, strzepy)",
+  "mosiadz (klamra, okucia)"
+ ],
+ "akcesoria": [
+  "zapinka z poroza (toggle z odnoga) na sznurach",
+  "sznur z dwoma zoledziami",
+  "karwasze z kory (x2, sznurowane)",
+  "kolczan ze strzalami (7, lotki) na pasie przez piers",
+  "pas z mosiezna klamra",
+  "sakwa z kolkiem z poroza",
+  "noz mysliwski w pochwie (rekojesc z poroza)",
+  "sznurek z trzema zoledziami przy pasie",
+  "owijacze z rzemieniami na krzyz",
+  "kolki z poroza przy cholewach"
+ ],
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "metal": true,
+  "szorstkosc": true,
+  "wypelnienie_proc": 94.9
+ },
+ "przebicia": {
+  "metoda": "clip_check: wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Kaftan, Kubrak, Buty) zakryte w spoczynku i odsloniete w pozie; Peleryna (czesc wiszaca, z<1.4) przeciecia trojkatow z kazda warstwa i z cialem",
+  "pozy": {
+   "walk": "lclib walk + Cape 12 st.",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape 22 st."
+  },
+  "razem": 718,
+  "lista": [
+   {
+    "poza": "rest",
+    "co": "Peleryna",
+    "przez": "Kaftan",
+    "ile": 31,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.21,
+      0.08,
+      1.17
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Kaftan",
+    "przez": "Kubrak",
+    "ile": 4,
+    "glebokosc": 0.298,
+    "gdzie": [
+     [
+      0.69,
+      -0.04,
+      1.6
+     ],
+     [
+      -0.78,
+      -0.0,
+      1.11
+     ],
+     [
+      -0.77,
+      0.13,
+      1.24
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Kaftan",
+    "przez": "Peleryna",
+    "ile": 1,
+    "glebokosc": 0.025,
+    "gdzie": [
+     [
+      1.14,
+      -0.13,
+      1.24
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "Buty",
+    "ile": 177,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      0.04,
+      1.15,
+      -0.26
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "Kaftan",
+    "ile": 49,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.16,
+      0.25,
+      1.37
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "Karwasze",
+    "ile": 30,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.16,
+      0.6,
+      0.82
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "body:RightFoot",
+    "ile": 54,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      -0.26,
+      1.11,
+      -0.25
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "body:RightLowerLeg",
+    "ile": 42,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      -0.26,
+      1.11,
+      -0.25
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "body:RightUpperArm",
+    "ile": 14,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      -1.18,
+      -0.11,
+      1.18
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:LeftUpperArm",
+    "przez": "Kubrak",
+    "ile": 1,
+    "glebokosc": 0.021,
+    "gdzie": [
+     [
+      0.81,
+      0.29,
+      1.27
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:LeftUpperLeg",
+    "przez": "Kaftan",
+    "ile": 2,
+    "glebokosc": 0.087,
+    "gdzie": [
+     [
+      0.15,
+      -0.01,
+      0.21
+     ],
+     [
+      0.27,
+      -0.06,
+      0.26
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightLowerArm",
+    "przez": "Kaftan",
+    "ile": 3,
+    "glebokosc": 0.033,
+    "gdzie": [
+     [
+      -1.05,
+      -0.31,
+      0.82
+     ],
+     [
+      -0.99,
+      -0.32,
+      0.79
+     ],
+     [
+      -0.93,
+      -0.32,
+      0.79
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightLowerLeg",
+    "przez": "Spodnie",
+    "ile": 4,
+    "glebokosc": 0.033,
+    "gdzie": [
+     [
+      -0.23,
+      0.54,
+      -0.97
+     ],
+     [
+      -0.3,
+      0.56,
+      -1.01
+     ],
+     [
+      -0.38,
+      0.56,
+      -1.01
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightUpperArm",
+    "przez": "Kaftan",
+    "ile": 4,
+    "glebokosc": 0.024,
+    "gdzie": [
+     [
+      -1.09,
+      -0.35,
+      0.84
+     ],
+     [
+      -1.08,
+      -0.41,
+      0.81
+     ],
+     [
+      -1.01,
+      -0.38,
+      0.78
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightUpperLeg",
+    "przez": "Kaftan",
+    "ile": 2,
+    "glebokosc": 0.078,
+    "gdzie": [
+     [
+      -0.27,
+      0.1,
+      0.25
+     ],
+     [
+      -0.15,
+      0.05,
+      0.2
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightUpperLeg",
+    "przez": "Spodnie",
+    "ile": 3,
+    "glebokosc": 0.087,
+    "gdzie": [
+     [
+      -0.14,
+      0.53,
+      -0.97
+     ],
+     [
+      -0.42,
+      0.48,
+      -1.01
+     ],
+     [
+      -0.6,
+      0.62,
+      -0.89
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Kaftan",
+    "przez": "Kubrak",
+    "ile": 2,
+    "glebokosc": 0.3,
+    "gdzie": [
+     [
+      0.69,
+      0.03,
+      1.6
+     ],
+     [
+      -0.69,
+      -0.02,
+      1.6
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Koszula",
+    "przez": "Peleryna",
+    "ile": 3,
+    "glebokosc": 0.05,
+    "gdzie": [
+     [
+      1.01,
+      0.77,
+      0.36
+     ],
+     [
+      1.0,
+      0.74,
+      0.38
+     ],
+     [
+      1.0,
+      0.71,
+      0.41
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "Kaftan",
+    "ile": 59,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.21,
+      0.11,
+      1.21
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "Karwasze",
+    "ile": 92,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.17,
+      0.43,
+      0.92
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "Koszula",
+    "ile": 48,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.11,
+      0.57,
+      0.47
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "body:LeftHand",
+    "ile": 54,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.09,
+      0.56,
+      0.47
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "body:LeftLowerArm",
+    "ile": 32,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.11,
+      0.57,
+      0.47
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "body:RightUpperArm",
+    "ile": 4,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      -1.18,
+      -0.1,
+      1.17
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "body:LeftUpperLeg",
+    "przez": "Kaftan",
+    "ile": 2,
+    "glebokosc": 0.067,
+    "gdzie": [
+     [
+      0.15,
+      -0.07,
+      0.2
+     ],
+     [
+      0.27,
+      -0.13,
+      0.24
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "body:RightUpperLeg",
+    "przez": "Kaftan",
+    "ile": 1,
+    "glebokosc": 0.02,
+    "gdzie": [
+     [
+      -0.15,
+      0.1,
+      0.19
+     ]
+    ]
+   }
+  ],
+  "rest": 31,
+  "walk": 297,
+  "run": 390
+ }
+}
