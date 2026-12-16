@@ -422,3 +422,9 @@ def plinth(x, y, z, rot, w, h, stone='kamien_jasny', dark='kamien', trim='zloto'
         box((0, -w / 2 - 0.1, 1.1 + (h - 2.4) * 0.5), (w * 0.6, 0.08, 1.0), trim, M)
         box((0, -w / 2 - 0.14, 1.1 + (h - 2.4) * 0.5), (w * 0.5, 0.04, 0.12), 'kamien_sadza', M)  # engraved line
     return z + h
+
+
+# v03 (2026-12-16): the v02 figures above stay only so the v02a/v02b renders can be rebuilt; new builds use
+# heroes.build_statue / heroes.build_plinth (smooth IK limbs, layered plate, patinated bronze or grey marble,
+# gothic plinth with the name carved in stone).
+from heroes import build_statue, build_plinth  # noqa: E402,F401

@@ -26,3 +26,22 @@ R15 w marmurze: właściciel uznał ją za brzydką (12-12 i 12-15). Zamiast teg
 - Imię mistrza na złotej tabliczce cokołu (SurfaceGui), kolor chorągwi za posągiem = kolor mistrza, sezon/turniej
   w podpisie. Wygląd zapisywany po meczu (StatueLooks) może zostać dla tabliczki/koloru.
 - Zostają: Hala Sław 1 na 1 (zachód) i turnieju (wschód), Ogień Czempionów, droga od północnej bramy areny.
+
+## v03 posągi (2026-12-16, po krytyku 2/5: „plastikowy brąz, rurki i kule, prymitywne twarze, aureola jak ikona
+ładowania, wiszące cięciwy, tabliczki jak przyciski”)
+- `heroes.py`: kończyny jako gładkie rury po splajnie z profilem mięśni, łokcie i kolana z IK (8 głów wzrostu), zbroja
+  warstwowa (napierśnik z grzbietem, fartuch z lam, taszki, naramienniki z 3 lam podnoszone z ramieniem, nałokcice,
+  nakolanniki, nagolenice, obojczyk), płaszcze z fałdami jako bryły. Twarzy brak: hełm garnczkowy z pióropuszem
+  (wojownik), głęboki kaptur z brodą (mag), kaptur z chustą (łowca), maska z krzyżową szczeliną i słonecznym diademem
+  (kapłan).
+- Brąz matowy, zielono-szara patyna w zagłębieniach i na górnych płaszczyznach (AO + szum), jaśniejsze wytarte krawędzie
+  (pointiness); złoto tylko na brzegach i herbach. Marmur chłodny szary z ciemnymi szczelinami.
+- Cięciwa jednym kawałkiem: górny koniec łuku → palce → dolny koniec; strzała na cięciwie. Słońce kapłana to pełna
+  złota tarcza z promieniami na drzewcu; krąg run maga to cienki złoty pierścień z sześcioma stojącymi znakami.
+- Cokół gotycki (`build_plinth`): stopnie, kolumienki w narożach, ostrołukowa płycina z herbem w kamieniu (skrzyżowane
+  miecze albo słońce), imię i „CZEMPION SEZONU/TURNIEJU” wypukłymi literami z tego samego kamienia, gzyms, pinakle.
+- Budżet: ok. 12,6–19,7 tys. trójkątów surowo, Decimate do 10 tys. na posąg (render z tą wersją).
+- `render_heroes.py --cls warrior,mage,hunter,cleric,group [--mat bronze|marble|mixed]`; rendery w
+  /mnt/project-files/zespol/pvp/R03/plac/posag_*.png, posagi_razem.png (brąz + marmur), posag_cleric_marble.png.
+- API: `statues.build_statue(cls, material, location, rotation, height=11.0)` (to samo w `heroes`),
+  `statues.build_plinth(location, rotation, width, height, name, crest)` → wysokość wierzchu.
