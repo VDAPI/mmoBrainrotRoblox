@@ -496,12 +496,14 @@ CombatService.Hook = hook
 -- mul multiplies the hit (1 = none), forceCrit makes it crit, pierce = % of the hit a pierce of the caller passes on to
 -- the next enemy behind (the largest of the hit; read with CombatService.ShotPierce right after DealDamage). The
 -- modifier spends its own resource (Focus, Momentum) itself; options.noProc / basic / skill / delivery tell the hit.
+-- It runs only on a valid target (a living monster, a player PvpService.CanAttack allows). A 4th return, landed, is
+-- called once the hit is resolved and not dodged: spend charges and apply effects on the target there.
 export type ShotModifier = (
 	player: Player,
 	target: any,
 	params: Damage.Params,
 	options: any?
-) -> (number, boolean?, number?)
+) -> (number, boolean?, number?, (() -> ())?)
 -- An incoming modifier: fn(player, source ("monster" | "pvp" | "intercept" | ...), attacker (monster object or Player)?)
 -- -> % less damage taken: one own entry of the damage reduction (multiplicative with the other own entries, under the
 -- BuffCategories damageReduction cap), like StatusEffectService.RegisterReductionProvider. 0 = nothing.
@@ -1992,6 +1994,19 @@ function CombatService.DealDamage(
 	end
 	-- Any attack ends the attacker's respawn protection (S22).
 	StatusEffectService.BreakRespawnShield(player)
+	-- Przegląd Łowcy A K1: the target is valid before any one-shot buff or shot modifier spends itself (a dead monster,
+	-- a player one may not attack); the branches below check it again.
+	if targetEntity.kind == "monster" then
+		if not targetEntity.monster or not targetEntity.monster:IsAlive() then
+			return nil
+		end
+	elseif
+		not targetEntity.player
+		or not PvpService.CanAttack(player, targetEntity.player)
+		or not playerAlive(targetEntity.player)
+	then
+		return nil
+	end
 	local selfEntity = EntityService.GetPlayerEntity(player)
 	local params = table.clone(baseParams)
 	if options and options.basic then
@@ -2018,11 +2033,14 @@ function CombatService.DealDamage(
 			extra *= 1 + bonus / 100
 		end
 	end
-	-- Hunter A (P0): shot modifiers (Focus, Momentum, Trophy rules); none registered = no change
+	-- Hunter A (P0): shot modifiers (Focus, Momentum, Trophy rules); none registered = no change. Runs after the target
+	-- checks above; what a modifier spends or applies on the target goes in its `landed` callback (only a hit that is
+	-- not dodged).
+	local pierce = 0
+	local landed: { () -> () }? = nil
 	if #shotModifiers > 0 then
-		local pierce = 0
 		for _, modifier in shotModifiers do
-			local mul, crit, extraPierce = modifier(player, targetEntity, params, options)
+			local mul, crit, extraPierce, onLanded = modifier(player, targetEntity, params, options)
 			extra *= mul
 			if crit then
 				params.forceCrit = true
@@ -2030,8 +2048,11 @@ function CombatService.DealDamage(
 			if extraPierce and extraPierce > pierce then
 				pierce = extraPierce
 			end
+			if onLanded then
+				landed = landed or {}
+				table.insert(landed :: { () -> () }, onLanded)
+			end
 		end
-		shotPierce[player] = if pierce > 0 then pierce else nil
 	end
 	-- S77: Draw a Bead, only the caster's hits (ROZWOJ 11.3).
 	local sight = StatusEffectService.FromSource(targetEntity, "sighted", player)
@@ -2232,6 +2253,11 @@ function CombatService.DealDamage(
 	end
 
 	ResourceService.MarkCombat(player)
+	if landed and not result.dodged then
+		for _, onLanded in landed do
+			onLanded()
+		end
+	end
 	if not result.dodged then
 		CombatService.PlayerHit:Fire(player, targetEntity, result, options)
 	end
@@ -2305,6 +2331,10 @@ function CombatService.DealDamage(
 		and playerAlive(pvpTarget)
 	then
 		tryCounter(pvpTarget, selfEntity, true)
+	end
+	-- Przegląd Łowcy A D2: written last, so a DealDamage nested in this hit (procs, sparks) cannot wipe it
+	if #shotModifiers > 0 then
+		shotPierce[player] = if pierce > 0 and not result.dodged then pierce else nil
 	end
 	return result
 end
@@ -2532,6 +2562,10 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 	end
 	if target.kind == "monster" and (not target.monster or not target.monster:IsAlive()) then
 		state.target = nil
+		return
+	end
+	-- Przegląd Łowcy A K1: no swing at a player one may not attack (party, safe zone, no PvP flag)
+	if target.kind == "player" and not (target.player and PvpService.CanAttack(player, target.player)) then
 		return
 	end
 	-- S157: a monster over the level cap stays selected, but the attack stops with a message

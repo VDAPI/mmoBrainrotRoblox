@@ -370,6 +370,15 @@ function Companion.hasPermanent(player: Player): boolean
 	return slots ~= nil and slots.perm ~= nil
 end
 
+-- Marked Prey: drops the marks on a target that is gone (a killed monster) / every expired mark (Falcon.sweep).
+function Companion.forgetTarget(targetId: string)
+	marks[targetId] = nil
+end
+
+function Companion.sweepMarks()
+	Falcon.sweep(marks, os.clock())
+end
+
 -- Marked Prey: the hunters whose falcon marked `targetId` (entity id) and whose mark still lasts.
 function Companion.markers(targetId: string): { Player }
 	if marks[targetId] == nil then
