@@ -316,16 +316,83 @@ function WorldLayout.questDialog(content: Size, device: Device, hasChoice: boole
 	}
 end
 
--- NPC dialog ----------------------------------------------------------------------------------------------------------
--- The portrait, the name and role, the NPC's line (a greeting or a line of at most TextCaps dialogPage characters, in
--- quotes, the (i) of its `.info` at the right) and the choices under it: the line's box holds the longest line, so it
--- never runs into the choices.
+-- NPC dialog ---------------------------------------------------------------------------------------------------------
+-- HUD R02 modal (P1, owner 2026-12-15: "rozmowa w dolnym pasie"): the talk is a band at the bottom of the screen, over
+-- the action bar, never the 1080 x 700 window in the centre (the NPC and the world stay in sight; service windows keep
+-- WindowFrame.NPC). `npcBand` is the band's rectangle on the windows' layer and its chrome: the wood round the board,
+-- the medallion with the NPC's portrait standing out of the top-left corner, the name plaque right of it on the top
+-- edge, the × on the top-right corner. `npcDialog` lays out the board: left the NPC's line (at most TextCaps
+-- dialogPage characters, in quotes, right of the medallion's overhang) and under it the answers 1-4 (one column on PC,
+-- 2 x 2 on a phone, each holding a TextCaps reply), right the "Sprawy" column (quests, then services; it scrolls).
+-- The band is about 85% of the mock-up's 884 x 258 (1280 px screen) in the layer's virtual pixels, smaller on a phone.
+
+-- The band on PC (virtual px of the 1920 x 1080 base layer) and on touch (1280 x 720 base).
+WorldLayout.NPC_BAND = table.freeze({
+	pc = table.freeze({ w = 1100, h = 300, medal = 112, side = 330, inset = 18 }),
+	tablet = table.freeze({ w = 1000, h = 280, medal = 96, side = 300, inset = 16 }),
+	phone = table.freeze({ w = 980, h = 236, medal = 72, side = 210, inset = 12 }),
+})
+-- What the band keeps clear of under it: the action bar (Logic/HudZones.ACTION_BAR: bottom 28 + slot 56) and a gap;
+-- a touch screen's band stands on the bottom edge (the arc and the stick hide under it while it shows).
+WorldLayout.NPC_BAND_FLOOR = 28 + 56 + 12
+WorldLayout.NPC_BAND_EDGE = 8
+-- How far the medallion stands out of the band (left and up) and the plaque's height on the top edge.
+WorldLayout.NPC_MEDAL_OUT = table.freeze({ x = 18, y = 0.55 })
+WorldLayout.NPC_PLAQUE = 40
+-- One answer row (PC; a phone's 2 x 2 cell is MinTouch tall), the gap between rows and the key badge.
+WorldLayout.NPC_ANSWER = 40
+WorldLayout.NPC_ANSWER_TOUCH = 44
+WorldLayout.NPC_GAP = 6
+WorldLayout.NPC_KEY = 26
+-- The "Sprawy" column's caption line and its rows.
+WorldLayout.NPC_SIDE_CAPTION = 22
+WorldLayout.NPC_SIDE_ROW = 40
+
+export type NpcBand = {
+	rect: Rect, -- on the windows' layer
+	inset: number, -- the wood round the board
+	medal: number, -- the medallion's diameter
+	medalAt: { x: number, y: number }, -- its top-left corner from the band's top-left (negative: outside)
+	plaqueAt: { x: number, y: number }, -- the plaque's left end and its centre line, from the band's top-left
+	content: Size, -- the board inside the wood (npcDialog's content)
+}
+
+function WorldLayout.npcBand(screen: Size, device: Device): NpcBand
+	local spec = WorldLayout.NPC_BAND[device]
+	local edge = WorldLayout.NPC_BAND_EDGE
+	local w = math.max(320, math.min(spec.w, screen.w - 2 * edge))
+	local h = spec.h
+	local medal = spec.medal
+	local bottom = if device == "pc" then screen.h - WorldLayout.NPC_BAND_FLOOR else screen.h - edge
+	-- never over the screen's middle line (a phone's: 40% from the top), even on a short layer (lower, not taller)
+	local top = math.max(screen.h * (if device == "phone" then 0.4 else 0.5) + edge, bottom - h)
+	h = math.max(medal, bottom - top)
+	local left = math.floor((screen.w - w) / 2)
+	local out = WorldLayout.NPC_MEDAL_OUT
+	local medalAt = { x = -math.min(out.x, left), y = -math.floor(medal * out.y) }
+	return {
+		rect = { left = left, top = top, right = left + w, bottom = top + h },
+		inset = spec.inset,
+		medal = medal,
+		medalAt = medalAt,
+		plaqueAt = { x = medalAt.x + medal + 8, y = 0 },
+		content = { w = w - 2 * spec.inset, h = h - 2 * spec.inset },
+	}
+end
+
+-- The board's layout. `portrait` is the medallion's room in the board's top-left corner (the part of the medallion
+-- inside the band), `line` the NPC's line right of it, `choices` the answers under both, `side` the "Sprawy" column.
 export type NpcDialog = {
 	portrait: Size,
 	line: Rect,
 	lines: number,
 	choicesTop: number,
 	choices: List,
+	columns: number, -- answers per row (2 x 2 on touch)
+	lineText: number, -- the line's text size (Theme.TextSize.Body, a phone's Small)
+	answerText: number, -- the answers' text size (Theme.TextSize.Body, touch Small: 2 lines in a cell)
+	side: Rect,
+	sideList: List,
 }
 
 -- The longest line a box must hold: TextCaps dialogPage characters in words of six letters, plus the quotes.
@@ -343,22 +410,50 @@ end
 WorldLayout.longestLine = longestLine
 
 function WorldLayout.npcDialog(content: Size, device: Device): NpcDialog
+	local spec = WorldLayout.NPC_BAND[device]
 	local phone = device == "phone"
-	local portrait = if phone then { w = 88, h = 104 } else { w = 120, h = 140 }
-	local left = portrait.w + 16
-	-- the (i) at the right; a window not measured yet (0 wide) gets a narrow box for one frame, never a negative one
-	local width = math.max(120, content.w - left - 32)
-	local lines = TextCaps.lines(longestLine(), WorldLayout.BODY, width)
-	local lineTop = 56
-	local height = lines * (WorldLayout.BODY + 2)
-	local choicesTop = math.max(portrait.h, lineTop + height) + (if phone then 10 else 14)
+	local gap = WorldLayout.NPC_GAP
+	-- the medallion's part inside the board: right of its overhang, down to its lower edge
+	local out = WorldLayout.NPC_MEDAL_OUT
+	local inside = {
+		w = math.max(0, spec.medal - out.x - spec.inset + 8),
+		h = math.max(0, spec.medal - math.floor(spec.medal * out.y) - spec.inset),
+	}
+	local sideW = math.min(spec.side, math.floor(content.w * 0.4))
+	local mainW = math.max(160, content.w - sideW - 16)
+	local lineLeft = inside.w + 10
+	-- a band not measured yet (0 wide) gets a narrow box for one frame, never a negative one
+	local width = math.max(120, mainW - lineLeft)
+	local lineText = if phone then WorldLayout.SMALL else WorldLayout.BODY
+	local lines = TextCaps.lines(longestLine(), lineText, width)
+	local height = lines * (lineText + 2)
+	local lineTop = 2
+	local choicesTop = math.max(inside.h, lineTop + height) + (if phone then 6 else 10)
+	local row = if device == "pc" then WorldLayout.NPC_ANSWER else WorldLayout.NPC_ANSWER_TOUCH
+	local captionH = WorldLayout.NPC_SIDE_CAPTION
+	local sideLeft = content.w - sideW
 	return {
-		portrait = portrait,
-		line = { left = left, top = lineTop, right = left + width, bottom = lineTop + height },
+		portrait = inside,
+		line = { left = lineLeft, top = lineTop, right = lineLeft + width, bottom = lineTop + height },
 		lines = lines,
 		choicesTop = choicesTop,
-		choices = { top = choicesTop, height = content.h - choicesTop, row = 52, gap = 8 },
+		choices = { top = choicesTop, height = math.max(0, content.h - choicesTop), row = row, gap = gap },
+		columns = if device == "pc" then 1 else 2,
+		lineText = lineText,
+		answerText = if device == "pc" then WorldLayout.BODY else WorldLayout.SMALL,
+		side = { left = sideLeft, top = 0, right = content.w, bottom = content.h },
+		sideList = {
+			top = captionH + 4,
+			height = math.max(0, content.h - captionH - 4),
+			row = if device == "pc" then WorldLayout.NPC_SIDE_ROW else WorldLayout.NPC_ANSWER_TOUCH,
+			gap = gap,
+		},
 	}
+end
+
+-- The width of the answers' column (the board less the "Sprawy" column and the gap between them).
+function WorldLayout.npcMain(d: NpcDialog): number
+	return d.side.left - 16
 end
 
 -- Party ---------------------------------------------------------------------------------------------------------------
