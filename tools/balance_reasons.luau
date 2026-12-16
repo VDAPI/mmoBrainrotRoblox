@@ -1235,6 +1235,10 @@ local M = {
 		},
 		["Skills/Cleric:[shieldOfFaith].breakpoints[10].b.values.shieldHp"] = {
 			{ session = "S89", why = "R4: 10B +3 -> +7 % max HP, gain 0.09 -> 0.20" },
+			{
+				session = "2026-12-15",
+				why = "+7 -> +5 % max HP: drzewka 2.0 Kapłana, Bastion (berło + tarcza) bez węzłów Inteligencji starego pnia, R4 10B 0.32 -> 0.23 na 70",
+			},
 		},
 		["Skills/Cleric:[purify].breakpoints[10].b.mul.cooldown"] = {
 			{ session = "S89", why = "R4: 10B cooldown x0.6 -> x0.85, gain 0.80 -> 0.20" },
@@ -3124,15 +3128,31 @@ local M = {
 		},
 		["SkillCurves:knots.heal.healHp[5]"] = {
 			{ session = "S92", why = "new, 16.89 pinned (rank 5 at 19 before S92)" },
+			{
+				session = "2026-12-15",
+				why = "16.89 -> 18.9: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["SkillCurves:knots.heal.healHp[6]"] = {
 			{ session = "S92", why = "new 17.9 (G2): rank 6 (L23) near rank 10; T-SK5 0.249 -> 0.269 at 30" },
+			{
+				session = "2026-12-15",
+				why = "17.9 -> 20: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["SkillCurves:knots.heal.healMag[5]"] = {
 			{ session = "S92", why = "new, 9.78 pinned (rank 5 at 19 before S92)" },
+			{
+				session = "2026-12-15",
+				why = "9.78 -> 10.95: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["SkillCurves:knots.heal.healMag[6]"] = {
 			{ session = "S92", why = "new 11.6 (G2): rank 6 (L23) with the heal knot of 25" },
+			{
+				session = "2026-12-15",
+				why = "11.6 -> 13: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["Quests/Main:byId.werewolves.reward.exp"] = {
 			{ session = "S92", why = "fraction 0.9 -> 1.7 (F2): h(21) / h(20) 1.89 -> 1.24 (<= 1.30)" },
@@ -5130,6 +5150,10 @@ local M = {
 				session = "2026-12-09",
 				why = "owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats",
 			},
+			{
+				session = "2026-12-15",
+				why = "shop audit (owner accepted): upgrades 25% cheaper (stone 30 x2, effect stone 45, dust 10, shards 40, crystal 60: at most 165 a week instead of 235) and Gladiator's Edge 1000 (was 1500): at 294 tokens a week (3 matches a day, 50% wins) the first look takes about 7 weeks instead of about 17 after the upgrades; the other looks stay the long goal",
+			},
 		},
 		["Arena:BLESSING_PRICE*"] = {
 			{
@@ -6510,6 +6534,30 @@ local M = {
 				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
 			},
 		},
+		["Skills/init:SUN*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan B: Slayer Sun road (pierce line 3 studs wide; Scorch resets after 8 s; Zenith beam 0.5 s ticks for 6 s at 25 % of the ray, 0.6 % max mana a tick, jumps 50 %)",
+			},
+		},
+		["Skills/init:HEX*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan J: Fortune's Enemy's Misfortune road (stacks 6 s, max 3, x0.5 on bosses; Black Cat 8 studs; Ill Omen stun 0.5 s, 6 s per enemy; Cursed Chance 30 studs)",
+			},
+		},
+		["Combat:pvp.missCap"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan J: SPEC risk 3, misfortune misses of a player on a player at most 25%",
+			},
+		},
+		["Skills/init:FRONTLINE*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan H: Healer Frontline road (Sacrifice keeps 10% HP; Leap to the Wounded lands 2 studs before the ally; Poured Light 15 studs)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",
@@ -7880,71 +7928,151 @@ local M = {
 		},
 		["Paths/Cleric:[healer].rows[1].nodes[healer_renew]*"] = {
 			{ session = "S145", why = "removed: Renew is the light pool's S2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[1].nodes[healer_solace]*"] = {
 			{ session = "S145", why = "new: Solace (+2 % healing) takes Renew's one rank (rows and need unchanged)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[4].nodes[healer_sanctuary]*"] = {
 			{ session = "S145", why = "removed: Sanctuary is the light pool's A2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[4].nodes[healer_prayer]*"] = {
 			{ session = "S145", why = "new: Prayer is the Healer's row 4 skill (was Fortune's row 7)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[7].nodes[healer_divineIntervention]*"] = {
 			{ session = "S145", why = "moved to row 8 (the Healer's capstone)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[7].nodes[healer_halo]*"] = {
 			{ session = "S145", why = "new: Halo (Circle of Light +2 studs) takes Divine Intervention's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[8].nodes[healer_guardianAngel]*"] = {
 			{ session = "S145", why = "removed: Guardian Angel is the light pool's U" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[8].nodes[healer_divineIntervention]*"] = {
 			{ session = "S145", why = "Divine Intervention moved from row 7 to row 8 (the capstone)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[1].nodes[fortune_resurrection]*"] = {
 			{ session = "S145", why = "removed: Resurrection is the Cleric's common C3" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[1].nodes[fortune_clover]*"] = {
 			{ session = "S145", why = "new: Four-Leaf Clover (+0.5 crit points) takes Resurrection's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[7].nodes[fortune_prayer]*"] = {
 			{ session = "S145", why = "removed: Prayer is the Healer's row 4 skill" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[7].nodes[fortune_coin]*"] = {
 			{
 				session = "S145",
 				why = "new: Coin Toss (Roll of the Dice's Wind face +1 attack speed point) takes Prayer's one rank",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[1].nodes[inquisitor_purify]*"] = {
 			{ session = "S145", why = "removed: Purify is the light pool's K2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[1].nodes[inquisitor_vow]*"] = {
 			{
 				session = "S145",
 				why = "new: Vow (+1 % holy damage) takes Purify's one rank; not HP: the S32 group of the Cleric at 20 stays >= 0.30",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[4].nodes[inquisitor_brandOfLight]*"] = {
 			{ session = "S145", why = "removed: Brand of Light is the hammer pool's S2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[4].nodes[inquisitor_conviction]*"] = {
 			{ session = "S145", why = "new: Conviction (+0.5 crit points) takes Brand of Light's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[7].nodes[inquisitor_auraOfEndurance]*"] = {
 			{ session = "S145", why = "removed: the Aura of Endurance is the hammer pool's O1" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[7].nodes[inquisitor_enduring]*"] = {
 			{ session = "S145", why = "new: Enduring Faith (the aura +1 % HP) takes the aura's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[8].nodes[inquisitor_hammerOfHeaven]*"] = {
 			{ session = "S145", why = "removed: Hammer of Heaven is the hammer pool's U" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[8].nodes[inquisitor_wanderingBrand]*"] = {
 			{
 				session = "S145",
 				why = "new keystone (the Inquisitor's capstone, DESIGN-18 §7): a brand skill's burn lands on the nearest other enemy within 8 studs for 60 % (Logic/Faith.brandShare) and holy damage +5 %, with any weapon",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
 			},
 		},
 		["Paths/Cleric:[healer].reference[dungeon]*"] = {
@@ -7952,11 +8080,19 @@ local M = {
 				session = "S145",
 				why = "the light pool build (a scepter): the replaced nodes, Miracle and Light Ray in the rotation, the rank order",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].reference[solo]*"] = {
 			{
 				session = "S145",
 				why = "the light pool build with the holy staff: the replaced nodes, Light Ray and Blinding Light in the rotation, damage ranks first",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
 			},
 		},
 		["Paths/Cleric:[fortune].reference[plunder]*"] = {
@@ -7964,15 +8100,27 @@ local M = {
 				session = "S145",
 				why = "the hammer pool build (a mace and a relic): the replaced nodes, Brand of Light, Judgement, Holy Chains and Consecrate in the rotation, the rank order",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].reference[solo]*"] = {
 			{
 				session = "S145",
 				why = "the hammer pool build: the replaced nodes, Heal below 50 % for Purify's self heal, the pool's new skills in the rotation, the rank order",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].reference[bulwark]*"] = {
 			{ session = "S145", why = "the hammer pool build with a shield: the same changes as the solo build" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		-- S146 (DESIGN-18 §13): balance 21-100 after the rework, the Warrior and the Cleric (docs/SESJE.md S146)
 		["Skills/Warrior:[fortitude].values.hp[2]"] = {
@@ -8562,6 +8710,10 @@ local M = {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: teleport stones dearer: 3 Map Stones 480 -> 2100, a Dungeon Stone 450 -> 2100 (Portal Master 800 / 2400)",
+			},
+			{
+				session = "2026-12-15",
+				why = "SKLEPY-2026-12-15, shops audit P2-P4 (owner accepted): no Unique gear (Heroic 97 / Legendary 3), Heroic 1080 -> 260 x level (about 3x the smith's ~86 x L instead of 12x), item level = the buyer's level (not the map's); a rarity a stop (gear 6: Heroic 85 / Legendary 15, legend core 150 marks 1, Scroll of Protection 400 x level 2, caravan dye 12000 2), the core and the scroll left the pools, the dye is only a rarity; one local material a region visit (the region's rare material 1 for ~8x value, a Legendary recipe part 5 for ~4x value)",
 			},
 		},
 		["WanderingMerchant:consumables[stone_dungeon]*"] = {
@@ -9364,6 +9516,12 @@ local M = {
 				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
 			},
 		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[reroll_stone]*"] = {
+			{
+				session = "2026-12-15",
+				why = "shop audit (owner accepted): a small free PvE road to the Stone of Bonus Transmutation, 2% from every Elite II (respawn 5-8 min: about one stone per 3-5 hours of one Elite II); the arena (2 a week) stays the faster free road, the Dragon Shop (10 a day) the paid one",
+			},
+		},
 		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_emberheart].chance nil 0*"] = {
 			{
 				session = "2026-12-11",
@@ -10127,6 +10285,30 @@ local M = {
 				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
 			},
 		},
+		["Shops:BUYBACK_SIZE"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback keeps 20 sold items (valuable ones pinned) instead of 10",
+			},
+		},
+		["Shops:BUYBACK_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback is saved in the character for 24 h (relog, character switch, Arena)",
+			},
+		},
+		["Shops:REFUND_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: a purchase is returned for the full price within 5 minutes while unused",
+			},
+		},
+		["Shops:REFUND_KEEP"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: the last 10 purchases can be returned",
+			},
+		},
 		-- 2026-12-15 lochy azgor-vaelgrath
 		["BossTuning:chains*"] = {
 			{
@@ -10596,6 +10778,59 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		-- drzewka 2.0 (2026-12-15): the Cleric tree rebuilt as a TreeDef (zespol/drzewka/kaplan/A SPEC): every node, road,
+		-- crown and model build is new (one rank per node, costs 1-6), so the whole module moves at once
+		["Paths/Cleric:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): Uzdrowiciel / Pogromca / Fortuna, 3 drogi każdy, węzły 1 rangi, koszty 1/2/2, 3/4/4/5/6, korona 3; Fortuna bez relikwii, szczęście w limitach Data/Luck, sumy w drodze = sufity: bossLegendary 6 (znak) + 7 (Złota Gorączka) = 13, bossExtra 17 (Los Bossa) + 8 (Złoty Dotyk) = 25, bossUpgrade 35 (Uszlachetnienie), gold 15, elite2 20 (Sakwa lub Magnes)",
+			},
+		},
+		["Skills/Cleric:[fortuneDice].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "26 -> 10: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność kierunku w pniu Fortuny",
+			},
+		},
+		["Skills/Cleric:[prayer].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "26 -> 15: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność kierunku w pniu Uzdrowiciela",
+			},
+		},
+		["Skills/Cleric:[wheelOfFortune].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "60 -> 40: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność drogi Szczęście Drużyny",
+			},
+		},
+		["Skills/Cleric:[divineIntervention].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "60 -> 48: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność drogi Bastion (Zasłona Światła)",
+			},
+		},
+		["Skills/Cleric:[heal].values.healHp[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "16 -> 18: drzewka 2.0 Kapłana, węzły leczenia starego pnia (Ukojenie, Błogosławione Dłonie, do +11 %) zniknęły; T-SK5 na 20 w paśmie [0,22; 0,35]",
+			},
+		},
+		["Skills/Cleric:[heal].values.healHp[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "18 -> 20.8: jak healHp[1] (+12 % Leczenia) i +4 % rangi 10 (T-SK5 Bastionu >= 0,25 na 65-80)",
+			},
+		},
+		["Skills/Cleric:[heal].values.healMag[1]"] = {
+			{ session = "2026-12-15", why = "8 -> 9: jak healHp[1] (+12 % Leczenia)" },
+		},
+		["Skills/Cleric:[heal].values.healMag[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "12 -> 14: jak healHp[1] (+12 % Leczenia) i +4 % rangi 10 (T-SK5 Bastionu >= 0,25 na 65-80)",
 			},
 		},
 		["PetLevels:*"] = {

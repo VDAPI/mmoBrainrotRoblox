@@ -913,7 +913,7 @@ function ItemController.Tidy()
 		end
 		-- the last quick sale, bought back whole
 		local count, total = 0, 0
-		for _, entry in State.Get({ "buyback" }) or {} do
+		for _, entry in State.Get({ "character", "buyback" }) or {} do
 			if type(entry) == "table" and entry.batch then
 				count += 1
 				total += tonumber(entry.price) or 0

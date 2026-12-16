@@ -21,7 +21,6 @@ local fs = require("@lune/fs")
 
 local Locale = require("../src/shared/Util/Locale")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
-local PortalData = require("../src/shared/Data/PortalShop")
 local T = require("./Test")
 local TextCaps = require("../src/shared/Logic/TextCaps")
 local WindowFrame = require("../src/shared/Logic/WindowFrame")
@@ -141,20 +140,15 @@ describe("uifit", function()
 
 	it("F2 the Portal Master's buttons hold every label on one line in both languages", function()
 		local path = "src/client/UI/Screens/PortalShopWindow.luau"
-		local buttonWidth = number(path, "local buttonWidth = (%d+)")
+		local buttonWidth = number(path, "local BUTTON_WIDTH = (%d+)")
 		local room = buttonWidth - 2 * PADDING.Medium
 		local bad = {}
 		for _, lang in LANGS do
-			for _, entry in PortalData.list do
-				local labels = {
-					Locale.T("portalshop.buyGold", { price = entry.gold }, lang),
-					Locale.T("portalshop.buyShards", { price = entry.piece }, lang),
-					Locale.T("portalshop.buyPerm", {}, lang),
-				}
-				for _, label in labels do
-					if width(label, TEXT.Small) > room then
-						table.insert(bad, `{lang} "{label}"`)
-					end
+			-- shop audit 2026-12-15 (P4): the bar's switch and the two buy buttons
+			for _, key in { "shop.buy", "portalshop.buyPerm", "portalshop.toPerm", "portalshop.toPiece" } do
+				local label = Locale.T(key, {}, lang)
+				if width(label, TEXT.Small) > room then
+					table.insert(bad, `{lang} "{label}"`)
 				end
 			end
 		end

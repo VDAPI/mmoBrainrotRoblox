@@ -1785,11 +1785,18 @@ local function buildApi(source: Source)
 		end
 		local state = stateOf(character)
 		for _, active in activeNodes(character, weapons) do
-			local modify = active.node.modify
-			if modify and modify.skill == skillId then
-				if modify.option == nil or Skills.chosen(skill, modify.at or 5, state.bp) == modify.option then
-					local values = nodeValues(active.node, active.rank, 1)
-					table.insert(out, resolveRefs(modify.bp, values, active.scale, false))
+			-- drzewka 2.0 (Cleric A): `modifies` = more modify entries of the same node (a keystone that changes
+			-- several skills), read like `modify`
+			local list: { any } = { active.node.modify }
+			for _, more in (active.node.modifies or {}) :: { any } do
+				table.insert(list, more)
+			end
+			for _, modify in list do
+				if modify.skill == skillId then
+					if modify.option == nil or Skills.chosen(skill, modify.at or 5, state.bp) == modify.option then
+						local values = nodeValues(active.node, active.rank, 1)
+						table.insert(out, resolveRefs(modify.bp, values, active.scale, false))
+					end
 				end
 			end
 		end

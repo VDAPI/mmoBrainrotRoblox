@@ -209,6 +209,17 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			if tip and tip ~= "" then
 				Tooltip.attach(s, row :: GuiObject, tip)
 			end
+			if onClick then
+				s:New("TextButton")({
+					Name = "Hit",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					Text = "",
+					ZIndex = 2,
+					Parent = row,
+					[OnEvent("Activated")] = onClick,
+				})
+			end
 			return row
 		end
 	end

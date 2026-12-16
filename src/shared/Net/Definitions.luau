@@ -92,7 +92,7 @@ local Definitions: { [string]: Definition } = {
 	MountUpgrade = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) at the stablemaster, S97
 	MountSetActive = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id), S97
 	MountFeed = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) oats for gold, 2026-12-15
-	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index)
+	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index); the sold items land in the buyback as one batch (shop audit)
 	SellAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
 	ToggleLock = { kind = "function", dir = "c2s", rate = 6, args = { "integer" } },
 	AdminClient = { kind = "event", dir = "s2c" }, -- (action, arg?) client-side admin helpers: "mapcache", "perf" (S20), "town" (S21), "portalpick", "anim" (S22), "nav", "navdebug" (S25)
@@ -141,12 +141,16 @@ local Definitions: { [string]: Definition } = {
 	RerollDice = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- Kaplan A I1 (Die in Hand): reroll my die face once
 	SpendPurse = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- Kapłan A K (Purse): every kept coin into one Gold Rush Fever
 	SetDiceFace = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- Kaplan A I1 (Loaded Dice): face name, "" = none
+	EndBeam = { kind = "event", dir = "c2s", rate = 6, args = {} }, -- Kapłan A (pakiet B, Zenith): the held beam's key was let go
 	SkillFx = { kind = "event", dir = "s2c" }, -- skill visuals for players nearby
 
 	-- City (S06). All validate the distance to the NPC on the server.
 	Buy = { kind = "function", dir = "c2s", rate = 6, args = { "string", "string", "integer" }, repeatable = true }, -- (npcId, itemId, n)
+	BuySet = { kind = "function", dir = "c2s", rate = 1, args = { "string", "table" } }, -- (npcId, { entry key }) class vendor's "Buy upgrades", all or nothing
 	Sell = { kind = "function", dir = "c2s", rate = 8, args = { "string", "table" } }, -- (npcId, { index }); S134f: 4 → 8
-	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } }, -- (npcId, buyback index)
+	-- shop audit 2026-12-15: (npcId, sold item uid); "Sell junk" sells through Sell (SellAll: the backpack's quick sale)
+	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
+	Refund = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } }, -- (npcId, purchase uid), 5 min
 	HealMe = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ResetLevelExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-08: (npcId) the Monk of Oblivion
 	BuyExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- owner 2026-12-11: (npcId, option id) the monk's timed EXP freeze
@@ -324,8 +328,8 @@ local Definitions: { [string]: Definition } = {
 	ContractTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ContractAcceptOne = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } },
 	ContractAbandon = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
-	-- S160k: (stone item id of Data/PortalShop, "gold" | "piece" | "perm", amount of a purchase by the piece) at the
-	-- Portal Master for gold or Dragon Shards (Logic/PortalShop; owner 2026-12-08: no free copies)
+	-- S160k: (stone item id of Data/PortalShop, "gold" | "perm", amount of a purchase by the piece) at the Portal
+	-- Master: by the piece for gold, everlasting for Dragon Shards (Logic/PortalShop; shop audit 2026-12-15 P4)
 	PortalShopBuy = {
 		kind = "function",
 		dir = "c2s",

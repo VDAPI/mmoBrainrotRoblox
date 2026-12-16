@@ -2,7 +2,8 @@
 -- Item slot interaction shared by the backpack, equipment and potion bar (DESIGN §23):
 --   mouse : click selects, drag & drop moves, double-click activates (equip / use / unequip)
 --   touch : tap selects, tap another slot moves there, tap the selected slot again activates,
---           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...); on PC a right-click does
+--           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...); on PC a right-click does too
+--           (with a trader open a right-click on a backpack item sells it, shop audit 2026-12-15)
 --   audit 2026-12-15: Shift + click runs the owner's quick move (`quick`: into the open deposit and out of it)
 -- Slots register with an id ("inv:5", "eq:weapon", "pot:hp"); ItemController sets the drop/activate handlers.
 -- S31: "view:*" slots (shop rows, buyback, crafting, mail, auction, quest rewards ...) are owned here: no drag,
@@ -43,6 +44,8 @@ DragDrop.VaultHandler = nil :: ((index: number) -> ())?
 -- the open shop's toggle (returns true when it took the click).
 DragDrop.Marked = scope:Value({} :: { [string]: string })
 DragDrop.MarkHandler = nil :: ((slotId: string) -> boolean)?
+-- Shop audit 2026-12-15 (P4): the open shop sells the marked slots (the phone's sell bar under the backpack).
+DragDrop.SellMarked = nil :: (() -> ())?
 -- Audit czat 2026-12-15: a Shift+click on a slot shows its item in the chat (ItemController sets it; true = handled).
 DragDrop.LinkHandler = nil :: ((slotId: string) -> boolean)?
 -- Slot id being dragged and the pointer position for the drag preview, in GUI space (InputObject.Position); the
@@ -215,6 +218,15 @@ function DragDrop.register(ownerScope: Fusion.Scope<any>, object: GuiObject, slo
 					or not hasItem(slotId)
 					or blocked(Vector2.new(input.Position.X, input.Position.Y))
 				then
+					return
+				end
+				-- shop audit 2026-12-15 (P4): with a trader open a right-click on a backpack item sells it (valuable ones
+				-- ask first, the rest can be bought back)
+				local sell = DragDrop.SellHandler
+				local index = string.match(slotId, "^inv:(%d+)$")
+				if sell and index then
+					pressed = nil
+					sell(tonumber(index) :: number)
 					return
 				end
 				local owner = ownerOf(slotId)

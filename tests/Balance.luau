@@ -256,7 +256,7 @@ Balance.TRAIT_TARGETS = {
 	}),
 	traitTarget("reaping", "guardian.loner", "axe1h", "shield", { "solo" }, { report = { "boss" } }),
 	traitTarget("bonebreaker", "guardian.defender", "mace1h", "shield", { "tank" }),
-	traitTarget("bonebreaker", "inquisitor.solo", "mace1h", "shield", { "tank" }),
+	traitTarget("bonebreaker", "slayer.solo", "mace1h", "shield", { "tank" }),
 	traitTarget("bonebreaker", "fortune.plunder", "mace1h", "relic", { "tank" }),
 	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }, {
 		nodesOff = { "berserker_executioner" },
@@ -277,7 +277,7 @@ Balance.TRAIT_TARGETS = {
 	traitTarget("parry", "guardian.defender", "sword1h", "shield", { "tank" }),
 	traitTarget("parry", "standard.commander", "sword1h", "shield", { "tank" }),
 	traitTarget("parry", "healer.dungeon", "scepter", "shield", { "tank" }),
-	traitTarget("parry", "inquisitor.bulwark", "mace1h", "shield", { "tank" }),
+	traitTarget("parry", "slayer.bulwark", "mace1h", "shield", { "tank" }),
 	traitTarget("harrying", "scout.partyHunter", "shortbow", "quiver", { "solo" }),
 	traitTarget("toxicBarbs", "trapper.poacher", "bow", "quiver", { "single", "elite" }, {
 		nodesOff = { "trapper_venom", "trapper_basilisk" },
@@ -334,7 +334,7 @@ Balance.TRAIT_TARGETS = {
 	traitTarget("anointment", "healer.dungeon", "scepter", "shield", { "dungeon" }),
 	traitTarget("anointment", "fortune.plunder", "scepter", "relic", { "dungeon" }),
 	traitTarget("savingBlow", "healer.dungeon", "holystaff", nil, { "dungeon" }, { report = { "solo" } }),
-	traitTarget("concussion", "inquisitor.solo", "flail1h", "shield", { "group" }, { report = { "boss" } }),
+	traitTarget("concussion", "slayer.solo", "flail1h", "shield", { "group" }, { report = { "boss" } }),
 	traitTarget("concussion", "fortune.plunder", "flail1h", "relic", { "group" }, { report = { "boss" } }),
 } :: { TraitTarget }
 
@@ -410,8 +410,8 @@ Balance.TYPE_SETS = {
 		sets = { { main = "runestaff" }, { main = "wand", offhand = "tome" } },
 	},
 	{
-		path = "inquisitor",
-		build = "inquisitor.solo",
+		path = "slayer",
+		build = "slayer.solo",
 		measure = "dps",
 		sets = { { main = "mace1h", offhand = "shield" }, { main = "flail1h", offhand = "shield" } },
 	},
@@ -838,12 +838,17 @@ Balance.COMBAT_BUILD = {
 	Warrior = "berserker.fury",
 	Hunter = "marksman.kingslayer",
 	Mage = "arcanist.arcanistBoss",
-	Cleric = "inquisitor.solo",
+	Cleric = "slayer.solo",
 } :: { [string]: string }
 
 local variantsCache: { [string]: { Variant } } = {}
 -- S91 (B1): the player variants of the convention at `level`: "bez węzłów" first, then every reference build of the
 -- class trimmed to the level; builds that buy the same nodes at this level are counted once (the first key).
+-- drzewka 2.0 Kapłana: the Fortune direction's three roads share their nodes up to 18 (the trunk and one touch) and
+-- the party road comes first; the 1-20 rows keep the name "fortune.plunder" (the only Fortune build before 2.0, the
+-- key of tests/fixtures/balance_1_20.json)
+local ROW_NAME_1_20: { [string]: boolean } = { ["fortune.plunder"] = true }
+
 function Balance.buildsAt(classId: string, level: number): { Variant }
 	local cacheKey = `{classId}|{level}`
 	local cached = variantsCache[cacheKey]
@@ -875,6 +880,13 @@ function Balance.buildsAt(classId: string, level: number): { Variant }
 		if not seen[set] then
 			seen[set] = true
 			table.insert(out, { key = build.key, nodes = build.key, set = set })
+		elseif ROW_NAME_1_20[build.key] then
+			-- drzewka 2.0: the row keeps the build's name of the 1-20 fixture (same nodes, an earlier build first)
+			for i, v in out do
+				if v.set == set then
+					out[i] = { key = build.key, nodes = build.key, set = set }
+				end
+			end
 		end
 	end
 	variantsCache[cacheKey] = out
@@ -3448,7 +3460,7 @@ Balance.S91 = {
 		{ classId = "Warrior", key = "standard.commander" },
 		-- S145 (session rule 4): the Inquisitor plays the Mace and Flail pool (a mace); the light pool's T-SK5 at 20 is a
 		-- row of Balance.targetsS145
-		{ classId = "Cleric", key = "inquisitor.solo" },
+		{ classId = "Cleric", key = "slayer.solo" },
 		-- S144 (session rule 4): the Hunter with a bow (the Bow pool: the Marksman's longbow, the Trapper with a bow) and
 		-- with a crossbow (the Crossbow pool: the Trapper's crossbow, the Marksman with the heavy crossbow)
 		{ classId = "Hunter", key = "marksman.kingslayer" },
@@ -3506,7 +3518,7 @@ Balance.S91 = {
 		"berserker.fury",
 		"marksman.kingslayer",
 		"arcanist.arcanistBoss",
-		"inquisitor.solo",
+		"slayer.solo",
 		"destroyer.destroyerBoss",
 	},
 }
@@ -4312,7 +4324,7 @@ Balance.S145 = {
 	levels = { 20, 45, 70, 100 },
 	-- the light pool (the dungeon Healer, a scepter) and the hammer pool (the Inquisitor, a mace)
 	light = "healer.dungeon",
-	hammer = "inquisitor.solo",
+	hammer = "slayer.solo",
 	fortune = "fortune.plunder",
 	-- T-SK5 at 20 (session rule 4): not below the S91 value (0.221, G10 printed since S91) and within the S87 band's top
 	tsk5At20 = { 0.22, 0.35 },
@@ -4427,7 +4439,7 @@ Balance.S146 = {
 	-- R9 Cleric (§6.4): the light pool's heal per second on the boss's tank in the T-SK6 band (the dungeon Healer,
 	-- T-SK6 = R9 of the light pool), the hammer pool's damage against "Furia" in the Inquisitor's bands (ROZWOJ 9.6)
 	light = "healer.dungeon",
-	hammer = "inquisitor.solo",
+	hammer = "slayer.solo",
 	tsk6 = { 1.0, 2.0 },
 	hammerRatio = {
 		[45] = { 0.80, 0.86 },
@@ -4440,7 +4452,7 @@ Balance.S146 = {
 		{ pool = "twohand", build = "berserker.fury", classId = "Warrior" },
 		{ pool = "onehand", build = "guardian.defender", classId = "Warrior" },
 		{ pool = "onehand", build = "standard.commander", classId = "Warrior" },
-		{ pool = "hammer", build = "inquisitor.solo", classId = "Cleric" },
+		{ pool = "hammer", build = "slayer.solo", classId = "Cleric" },
 	},
 	r1Band = { 1.6, 2.0 },
 	r1Rel = 1.15,
@@ -4450,7 +4462,7 @@ Balance.S146 = {
 		{ pool = "onehand", build = "standard.commander", classId = "Warrior" },
 		{ pool = "twohand", build = "berserker.fury", classId = "Warrior" },
 		{ pool = "light", build = "healer.dungeon", classId = "Cleric" },
-		{ pool = "hammer", build = "inquisitor.solo", classId = "Cleric" },
+		{ pool = "hammer", build = "slayer.solo", classId = "Cleric" },
 	},
 	r5Spread = 0.10,
 	-- R6 (S89 E3, now the build's leading direction): a point of rows 4-11 within 0.6-1.5 x the mean (L100)
@@ -4460,7 +4472,7 @@ Balance.S146 = {
 		{ build = "standard.commander", classId = "Warrior" },
 		{ build = "healer.dungeon", classId = "Cleric" },
 		{ build = "fortune.plunder", classId = "Cleric" },
-		{ build = "inquisitor.solo", classId = "Cleric" },
+		{ build = "slayer.solo", classId = "Cleric" },
 	},
 	r6Band = { 0.6, 1.5 },
 	-- T-SK5 (ROZWOJ 0, 7.5): one Heal of the light pool 25-35 % of the tank's HP (the Defender)
@@ -4498,10 +4510,12 @@ Balance.S146_REPORT = {
 	-- R6 of the other directions (S89: the Inquisitor and the Healer F4, the Guardian and Fortune E3)
 	["S146.r6.guardian.*"] = "właściciel (E3, S89): rzędy 4–11 Strażnika to obrona i groźba (EHP, nie obrażenia)",
 	["S146.r6.fortune.*"] = "właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką)",
-	["S146.r6.inquisitor.*"] = "właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką)",
+	["S146.r6.slayer.*"] = "właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką)",
 	["S146.r6.healer.*"] = "właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką)",
 	-- owner 2026-12-11: armour x2.2 makes the Standard-Bearer's armour / protection rows worth more, so its weakest
 	-- third falls against the average (0.55 at 100); defence by design, not damage
+	-- drzewka 2.0 Kapłana (pakiet 0): the Hammer road without the Judge's hooks (D, M2) in the model
+	["S146.r9.hammer.ratio.*"] = "drzewko 2.0 Kapłana, nowe cele po balansie: Młot Pogromcy bez haków D / M2 w modelu (0,57–0,77 Furii)",
 	["S146.r6.standard.commander.low"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: rzędy obrony Chorążego zyskują, najsłabsza trzecia część 0,55 na 100 (obrona z założenia)",
 } :: { [string]: string }
 
@@ -6211,8 +6225,8 @@ do
 			"Cleric.healer.dungeon",
 			"Cleric.healer.solo",
 			"Cleric.fortune.plunder",
-			"Cleric.inquisitor.solo",
-			"Cleric.inquisitor.bulwark",
+			"Cleric.slayer.solo",
+			"Cleric.slayer.bulwark",
 		}
 	do
 		for _, metric in { "tsk1", "tsk2" } do
@@ -6779,10 +6793,10 @@ do
 			{ "tsk2", "Cleric.healer.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 			{ "tsk1", "Cleric.fortune.plunder", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 			{ "tsk2", "Cleric.fortune.plunder", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk1", "Cleric.inquisitor.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk2", "Cleric.inquisitor.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk1", "Cleric.inquisitor.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk2", "Cleric.inquisitor.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk1", "Cleric.slayer.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk2", "Cleric.slayer.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk1", "Cleric.slayer.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk2", "Cleric.slayer.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 		}
 	do
 		for _, lv in spec[3] do
@@ -8297,6 +8311,35 @@ do
 		}
 	do
 		add(key, "2026-12-11", flowWhy)
+	end
+end
+
+-- drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): rows 21-100 of the Cleric that the new tree moves before its balance
+-- session (the mechanics of packages B, D, G2, H, J, J2, M2 are not in the model yet); never a 1-20 row
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local why = "drzewko 2.0 Kapłana, nowe cele po balansie"
+	local function add(key: string, detail: string)
+		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+		R[key] = { session = "2026-12-15", why = `{why}: {detail}` }
+	end
+	for _, L in { 45, 70, 100 } do
+		add(`path.slayer.solo.L{L}.inquisitor.ratio`, "Młot bez Wyroku i haków M2 (killMomentum, lastWord) w modelu")
+	end
+	for _, L in { 70, 100 } do
+		add(`path.slayer.solo.L{L}.inquisitor.hp`, "Pogromca bez węzłów przeżycia starego Inkwizytora")
+	end
+	add("G.fortune", "Fortuna nie daje stałego monsterItem (tylko Gorączka z monet, pakiet K, poza modelem)")
+	for _, map in { "ashen", "frostpeak" } do
+		for _, tsk in { "tsk1", "tsk2" } do
+			for _, build in { "healer.frontline", "slayer.sun", "fortune.party", "fortune.hex" } do
+				add(`R.{map}.guard.{tsk}.Cleric.{build}.*`, "nowy build wzorcowy drzewka (strażnik L / L20)")
+			end
+		end
+		add(
+			`R.{map}.guard.tsk3.Cleric.slayer.sun.*`,
+			"Słońce: obszar 2,09 > areaCap 2,0 (haki pakietu B poza modelem)"
+		)
 	end
 end
 

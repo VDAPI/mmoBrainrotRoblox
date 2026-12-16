@@ -307,6 +307,7 @@ EffectStack.VALUE_KINDS = table.freeze({
 	runeSeal = true, -- S65
 	frostbite = true, -- S65
 	deepChill = true, -- S141
+	exposedCrit = true, -- Kapłan A (pakiet J)
 } :: { [string]: boolean })
 
 -- walka-C: good kinds many skills give (Battle Cry, haste and a party aura are all statBuff): one entry per skill.

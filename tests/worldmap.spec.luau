@@ -33,7 +33,12 @@ describe("World map data", function()
 				local keys = { `npc.{npc.id}.role` }
 				for _, service in npc.services do
 					table.insert(keys, `npc.service.{service}`)
-					table.insert(keys, `worldmap.search.{service}`)
+					-- shop audit 2026-12-15 (P1): a shop's search words are its own goods
+					if service == "shop" then
+						table.insert(keys, `worldmap.search.shop.{npc.shop}`)
+					else
+						table.insert(keys, `worldmap.search.{service}`)
+					end
 				end
 				for _, key in keys do
 					if pl[key] == nil or en[key] == nil then

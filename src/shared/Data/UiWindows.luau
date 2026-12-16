@@ -46,6 +46,7 @@ UiWindows.list = table.freeze({
 	huntshop = win("S136", "paper", { "UI/Screens/HuntShopWindow.luau" }),
 	wanderer = win("S136", "paper", { "UI/Screens/WanderingMerchantWindow.luau" }), -- S159w
 	portalshop = win("S136", "paper", { "UI/Screens/PortalShopWindow.luau" }), -- S160k
+	expfreeze = win("S136", "paper", { "UI/Screens/ExpFreezeWindow.luau" }), -- shop audit 2026-12-15 (P3)
 	angler = win("S136", "paper", { "UI/Screens/AnglerWindow.luau" }), -- owner 2026-12-15: the Master Angler
 	auction = win("S136", "paper", { "UI/Screens/AuctionWindow" }),
 	-- powroty merge 2026-12-15: the one window of the daily / weekly notices (any board, the HUD line, the journal)

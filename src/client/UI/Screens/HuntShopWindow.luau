@@ -180,7 +180,8 @@ local function HuntShopWindow(scope: Scope, props: Props): Fusion.Child
 			local notes: { string } = {}
 			local badge: string? = nil
 			if entry.weeklyLimit then
-				local n = HuntShop.boughtThisWeek(entry, state, week)
+				-- shop audit 2026-12-15: one counter everywhere, what is left (the arena shop's too)
+				local n = math.max(0, entry.weeklyLimit - HuntShop.boughtThisWeek(entry, state, week))
 				badge = `{n}/{entry.weeklyLimit}`
 				table.insert(notes, Text.get(use, "huntshop.weekly", { n = n, max = entry.weeklyLimit }))
 			end

@@ -3,6 +3,9 @@
 -- limit; Hunter A P5: Trophies for the Trophy entries), what an entry gives at a level (potions of the level's
 -- quality) and the weekly counter. Pure (Lune): the server (HuntShopService), the window and tests/huntshop.spec use the
 -- same functions.
+-- Shop audit 2026-12-15 (P5): players see the marks as "Odznaki Łowieckie" / "Hunting Badges" (not "Trofea": the
+-- Hunter class's own Trophies); the ids stay "marks". Essence: a weekly limit only where it is a reward (here, the
+-- arena, the caravan); gold shops sell it without one.
 
 local Classes = require("../Data/Classes")
 local Data = require("../Data/HuntShop")

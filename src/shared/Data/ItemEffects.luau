@@ -419,7 +419,8 @@ fx("brandOfLight_mercy", {
 	bp = { healWounded = 20 },
 	score = support(4),
 })
--- S134g: replaces judgement_verdict (stunSplash: the Inquisitor's Final Verdict node already sets it, B2)
+-- S134g: replaces judgement_verdict (stunSplash: the Inquisitor's Final Verdict node set it, B2; drzewka 2.0 removed
+-- that node, the Slayer's Wave spreads stuns through its own hook stunSpread)
 fx("judgement_reckoning", {
 	tier = "mythic",
 	class = "Cleric",

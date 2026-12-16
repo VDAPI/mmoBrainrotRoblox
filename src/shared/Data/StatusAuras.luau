@@ -538,6 +538,7 @@ StatusAuras.kinds = table.freeze({
 	weaken = { style = "weakened", priority = 34, color = "#8E6BC9" },
 	attackSlow = { style = "weakened", priority = 33, color = "#8E6BC9" },
 	misfortune = { style = "weakened", priority = 32, color = "#6F6A8F" },
+	exposedCrit = { style = "marked", priority = 37, color = "#9B6FD6" }, -- Kapłan A (pakiet J): Doom
 } :: { [string]: Kind })
 
 -- Skills whose effects take another style than their kind's (the loops the cast used to play once on the caster).

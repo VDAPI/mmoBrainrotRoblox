@@ -7145,6 +7145,17 @@
 - Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
 - Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
   (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+### Kapłan: drzewko 2.0 (drzewka/kaplan pakiet 0, 2026-12-15, projekt A v2, SPEC)
+- `Data/Paths/Cleric` jako TreeDef (version 1, darmowy reset): kierunki Uzdrowiciel / Pogromca (dawny Inkwizytor,
+  `slayer`, tytuł `path_slayer`) / Kapłan Fortuny, po 3 drogi, zworniki z wadą, korona „1 z 2” ze wspólnymi tekstami.
+- Umiejętności: Kość Losu od 10, Modlitwa od 15, Koło Fortuny od 40, Zasłona Światła (dawna Boska Interwencja) od 48;
+  Gniew Światła zamiast Boskiego Gniewu. Leczenie +12 % (para i węzły krzywej): węzły leczenia starego pnia zniknęły,
+  T-SK5 na 20 zostaje w paśmie [0,22; 0,35].
+- 1–20: ok. 90 nowych wpisów `ALLOWED_1_20_DIFFS` (nowy pień 10/15/20 Kapłana: Pogromca i Fortuna zabijają elity
+  Łąk 10–18 ok. 6,5 % wolniej, Uzdrowiciel na 20 bez zmian w T-SK5). Wiersze 1–20 Fortuny zachowują nazwę
+  `fortune.plunder` (`Balance.buildsAt`).
+- Cele Kapłana 21–100 bez zgody z nowym drzewkiem: raport (`Balance.GLOBAL_REPORT_ONLY`, „drzewko 2.0 Kapłana, nowe
+  cele po balansie”), do sesji balansu po pakietach mechanik B, D, G2, H, J, J2, M2.
 
 
 ### Łowca A P4: Sokół Towarzysz i Nurkuj (2026-12-15)
@@ -7553,3 +7564,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Ustawienia w zakładkach (audyt R01): walka-G „auto” kamery, walka-B „Odczucie trafień” (0–150 %) i usunięte kręgi grup
   (walka-A) przeniesione do zakładek; Shift + PPM znaczy umiejętność Auto Polowania (zwykły PPM nic nie robi).
 - Dziennik walki: walka „field” (walka-C) nie zalicza wyczynów Kroniki (to zwykłe polowanie).
+## Audyt sklepów, faza 2 (2026-12-15, właściciel przyjął wszystkie propozycje)
+- Kupiec klasowy: domyślnie próg gracza + następny (ShopGroups.near), ▲/= i poziom na karcie, „Kup ulepszenia” (remote BuySet, wszystko albo nic), Kleryk ciężka/lekka zbroja osobno, Mag pasek broni na żywioł; czerwona cena, gdy nie stać (VendorShop.Entry.Short). Przesunięcie towaru o 2 poziomy w dół: później.
+- Sprzedaż: odkup w danych postaci (20, 24 h, cenne przypięte), „Sprzedaj śmieci ›” z podglądem (SellAll zostaje dla „Porządków” w plecaku: sprzedaż trafia do odkupu jako jedna paczka, BuybackBatch ją odkupuje), 2 zakładki, prawy klik sprzedaje, zwrot zakupu 5 min (Refund).
+- Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
+- Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
+- Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+- walka/scalenie (2. scalenie z main, 2026-12-16): typy drzewa Kapłana pod luau-lsp (`TRUNK_ROWS`/`BRANCH_ROWS: {{any}}`,
+  `PathNode.modifies`, pętle po `fields or {}` rzutowane), `pcall` wokół `pollCursed` w closure; `effect.empowered` zostaje
+  „Inwokacja Mocy” (walka-C), `effect.exposedCrit` z main. 54 testy balansu Łowcy (Drzewka 2.0, „P8 rebalances”) padają
+  tak samo na main przed scaleniem: nie ruszane tutaj.

@@ -57,6 +57,10 @@ export type NpcDef = {
 	ghost: boolean?, -- S103: a pale, half-transparent figure with a cold light (NpcService)
 	-- S104: id of a main quest; the NPC is shown to a character once that quest is active or done (Logic/NpcVisibility)
 	showFrom: string?,
+	-- Shop audit 2026-12-15 (P1): the NPC sells something; `npc.<id>.offer` says what (the line under the name over
+	-- the head and in the dialog). Set from OFFERS below. A "shop" NPC's button and window title are
+	-- `shop.name.<shop>`, its map search words `worldmap.search.shop.<shop>` (Logic/MapSearch).
+	offer: boolean?,
 }
 
 local LIST: { NpcDef } = {}
@@ -232,13 +236,14 @@ npc({
 	colors = { body = "#2F3540", accent = "#C9A45C" },
 	icon = "🏦",
 })
+-- Shop audit 2026-12-15 (P2): Master Eldwin only talks now; his two reset scrolls (Data/Shops "teacher") are sold by
+-- the Monk of Oblivion, so every reset is in one place.
 npc({
 	id = "teacher",
 	map = "city",
 	nameKey = "npc.teacher.name",
 	greetingKey = "npc.teacher.greeting",
-	services = { "shop" },
-	shop = "teacher",
+	services = { "talk" },
 	position = { x = -118, z = 50 },
 	facing = 0,
 	colors = { body = "#4A3B6B", accent = "#B455FF" },
@@ -395,12 +400,13 @@ townsfolk("portalmaster", { body = "#2E3A6B", accent = "#7FB8FF" }, "◈", { ser
 
 -- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across the street from the Portal Master (Data/Town/npcExtra):
 -- for gold the EXP of the current level goes back to 0 (Logic/ExpReset, ExpResetService). Owner 2026-12-10: he also
--- freezes the EXP and takes one level down for gold, to stay in a level range (Logic/ExpFreeze, ExpFreezeService).
+-- freezes the EXP for gold, to stay in a level range (Logic/ExpFreeze, ExpFreezeService; its own window). Shop audit
+-- 2026-12-15 (P2): he also sells Eldwin's reset scrolls (Data/Shops "teacher"): three buttons, every reset here.
 townsfolk(
 	"oblivion_monk",
 	{ body = "#3B3650", accent = "#B9A9E3" },
 	"⌛",
-	{ services = { "talk", "expfreeze", "expreset" } } -- owner 2026-12-12: no level down any more
+	{ services = { "talk", "expfreeze", "shop", "expreset" }, shop = "teacher" }
 )
 
 -- S102: an NPC of a region map standing on a prepared spot of Areas.byMap[map].npcSpots (S27 on the Meadows, S103-S108
@@ -551,6 +557,32 @@ local WANDERER: NpcDef = {
 	wiki = false,
 }
 byId[WANDERER.id] = WANDERER
+
+-- Shop audit 2026-12-15 (P1): the NPCs whose line under the name says what they sell (`npc.<id>.offer`).
+local OFFERS: { [string]: boolean } = {
+	healer = true,
+	blacksmith = true,
+	vendor_warrior = true,
+	vendor_cleric = true,
+	vendor_hunter = true,
+	vendor_mage = true,
+	fence = true,
+	merchant = true,
+	backpacker = true,
+	huntmaster = true,
+	portalmaster = true,
+	oblivion_monk = true,
+	fisher_wit = true,
+	miner_dobromir = true,
+	trainer = true,
+	angler_master = true,
+}
+for id in OFFERS do
+	local def = byId[id]
+	if def then
+		def.offer = true
+	end
+end
 
 return table.freeze({
 	list = LIST,

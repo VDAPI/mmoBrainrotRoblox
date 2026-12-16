@@ -287,6 +287,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		-- Hunter A (Data/HunterRules.Trophies): bound Trophies; no migration, reconcile adds it to older characters
 		hunt = { trophies = 0, week = 0, weekGot = 0 },
 		visitedMaps = { [Config.StartingMap] = true },
+		buyback = {}, -- shop audit 2026-12-15 (Logic/ShopSell; reconcile, no migration)
+		bought = {},
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
 		-- owner 2026-12-15: v = the tier levels (an older save without it is moved once, Logic/Mounts.migrateState)

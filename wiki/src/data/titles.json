@@ -14,7 +14,7 @@
     {"color":"#8EC5FF","id":"warlord","name":{"en":"Warlord","pl":"Watażka"},"req":{"kind":"pvpKills","value":100}},
     {"color":"#EFE3C6","id":"path_healer","name":{"en":"Healer","pl":"Uzdrowiciel"},"req":{"kind":"mainPath","path":"healer"}},
     {"color":"#EFE3C6","id":"path_fortune","name":{"en":"Fortune's Chosen","pl":"Wybraniec Fortuny"},"req":{"kind":"mainPath","path":"fortune"}},
-    {"color":"#EFE3C6","id":"path_inquisitor","name":{"en":"Inquisitor","pl":"Inkwizytor"},"req":{"kind":"mainPath","path":"inquisitor"}},
+    {"color":"#EFE3C6","id":"path_slayer","name":{"en":"Fist of Light","pl":"Pięść Światła"},"req":{"kind":"mainPath","path":"slayer"}},
     {"color":"#EFE3C6","id":"path_guardian","name":{"en":"Guardian","pl":"Strażnik"},"req":{"kind":"mainPath","path":"guardian"}},
     {"color":"#EFE3C6","id":"path_berserker","name":{"en":"Berserker","pl":"Berserker"},"req":{"kind":"mainPath","path":"berserker"}},
     {"color":"#EFE3C6","id":"path_standard","name":{"en":"Standard-Bearer","pl":"Chorąży"},"req":{"kind":"mainPath","path":"standard"}},

@@ -17320,3 +17320,9 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Pliki: `src/client/UI/Screens/Hud/PotionBar.luau`, `src/server/Services/PotionService.luau`,
   `src/client/Controllers/LootController.luau`, `src/client/UI/Screens/GameMenu.luau`, `src/shared/Data/SettingsTabs.luau`,
   `src/shared/Data/Items/Consumables.luau`, `src/shared/Data/Sfx.luau`, `tests/BalanceTables.luau`, `tools/balance_reasons.luau`.
+## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
+- Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
+  DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;
+  Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
+  Buyback(uid); SellAll i BuybackBatch (plecak) działają na trwałym odkupie. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
+- Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).
