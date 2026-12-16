@@ -94,7 +94,15 @@ VARIANTS = {
 # their length (v1's diagonal creases read as rope), the sash ends flaring further out past the hips, a lacquered
 # rust-red bow with ochre bands and cream sinew (v1's dark horn vanished on the vest), thicker limbs
 VARIANTS["v2"] = dict(VARIANTS["v1a"], v2=True)
+# v3 (critic 4.0 on v2: silhouette 3): a wider, lower turban (cap ~2.0 wide, top ~3.4) wound with four spiral strands
+# crossing over the crown at different angles instead of the quilted dome, no light cream band at the bottom (a dark
+# ochre roll hugging the head), irregular cloth folds; the loose end 2.2 long in three bent segments leaning ~20 deg
+# towards the left shoulder; the bow tilted so its upper tip stands above the right shoulder; darker sleeves with a
+# kilim band at the shoulder, a pleated, frayed back skirt panel, uneven dune waves on the vest's back, duller
+# trousers; Koszula merged into Kaftan and Karwasze into Pas (7 layers)
+VARIANTS["v3"] = dict(VARIANTS["v2"], v3=True)
 V2 = False  # set per build
+W3 = False  # v3 changes (set per build)
 V3 = True  # the copied helpers' v3 paths (dark-edged metal, wider boot sole) are on for every variant
 
 
@@ -237,7 +245,12 @@ def islands(variant):
     I["turban"] = island("turban", "turban", 1.2)
     I["tband_a"] = island("tband_a", "tband", 1.5, color=OCHRE_L)
     I["tband_b"] = island("tband_b", "tband", 1.5, color=RUST)
-    I["tband_c"] = island("tband_c", "tband", 1.5, color=CREAM, stripe=INDIGO)
+    if cfg.get("v3"):
+        # v3: the bottom roll dark ochre with a rust pinstripe (v2's light cream band read as a gap under the turban)
+        I["tband_c"] = island("tband_c", "tband", 1.3, color=OCHRE_D, stripe=RUST_D, roll=True)
+        I["tband_e"] = island("tband_e", "tband", 1.5, color="#9A6A32", stripe=INDIGO)
+    else:
+        I["tband_c"] = island("tband_c", "tband", 1.5, color=CREAM, stripe=INDIGO)
     I["tband_d"] = island("tband_d", "tband", 1.5, color=OCHRE)
     I["ttail"] = island("ttail", "tband", 1.6, color=OCHRE, tail=True, stripe=INDIGO)
     I["turban_in"] = island("turban_in", "sash_in", 0.4, shared=True)
@@ -333,13 +346,23 @@ def build_torso(I, dome=False):
 def build_skirt_left(I):
     s = Sub()
     g = 0.03
-    n = 15
+    n = 21 if W3 else 15
     rows = []
     for k, (z, a, b) in enumerate(SKIRT):
         amp = 0.02 * (1 - k / (len(SKIRT) - 1))
-        rows.append(K.ring(Vector((0, 0, z)), X, Y, a, b, EXP, n, t0=-PI / 2 + g, t1=PI / 2 - g,
-                           mod=lambda t, amp=amp: 1 + amp * math.sin(6 * t + 0.6)))
-    K.shell(s, rows, 0.03, I["skirt"], I["lining"], lambda p: Vector((p.x, p.y, 0)).normalized())
+        if W3:
+            # v3: the back panel hangs in uneven folds, deeper towards the hem
+            bk = 0.034 * (1 - k / (len(SKIRT) - 1)) ** 1.3
+
+            def mod(t, amp=amp, bk=bk):
+                return (1 + amp * math.sin(6 * t + 0.6) + bk * smooth(0.25, 0.65, t) *
+                        math.sin(9 * t + 0.5 + 0.6 * math.sin(4 * t)) * (0.7 + 0.3 * math.sin(3 * t + 1.1)))
+        else:
+            def mod(t, amp=amp):
+                return 1 + amp * math.sin(6 * t + 0.6)
+        rows.append(K.ring(Vector((0, 0, z)), X, Y, a, b, EXP, n, t0=-PI / 2 + g, t1=PI / 2 - g, mod=mod))
+    io, us, vs, _ = K.shell(s, rows, 0.03, I["skirt"], I["lining"], lambda p: Vector((p.x, p.y, 0)).normalized())
+    I["skirt"].params["L"] = us[-1]
     return s
 
 
@@ -382,6 +405,8 @@ def build_sleeve_left(I, elbow=False):
             s.co[i] = Vector((p.x - SLEEVE_SHEAR * (p.z - SH.z), p.y, p.z))
     I["sleeve"].params["seam_u"] = us[-1] * 0.5
     I["sleeve"].params["v_end"] = vs[1]
+    I["sleeve"].params["vz"] = ([0.25] + [q[0] for q in prof] + [SH.z + 0.22 * math.sin(PI / 2 * k / 4)
+                                                                 for k in range(1, 4)], list(vs[:len(prof) + 4]))
     I["sleeve"].params["L"] = us[-1]
     return s
 
@@ -1066,8 +1091,19 @@ TURBAN_ROWS_V2 = [
 TURBAN_TOP_V2 = 3.55
 
 
+TURBAN_ROWS_V3 = [  # v3: wider (the strands add ~0.08 a side: ~2.0 in all) and lower (strands' top ~3.4)
+    ("rel", 0.0, 0.652, 0.656, 5.0), ("rel", 0.07, 0.775, 0.779, 4.0), ("abs", 2.89, 0.885, 0.889, 3.0),
+    ("abs", 2.98, 0.930, 0.934, 2.7), ("abs", 3.08, 0.915, 0.919, 2.5), ("abs", 3.17, 0.830, 0.833, 2.4),
+    ("abs", 3.24, 0.640, 0.642, 2.2), ("abs", 3.285, 0.340, 0.341, 2.1)]
+TURBAN_TOP_V3 = 3.30
+
+
 def trows():
-    return TURBAN_ROWS_V2 if V2 else TURBAN_ROWS
+    return TURBAN_ROWS_V3 if W3 else TURBAN_ROWS_V2 if V2 else TURBAN_ROWS
+
+
+def turban_top():
+    return TURBAN_TOP_V3 if W3 else TURBAN_TOP_V2 if V2 else TURBAN_TOP
 
 
 def turban_row_z(kind, z, t):
@@ -1144,8 +1180,10 @@ def build_turban(I, cfg):
         rows.append(row)
     io, us, vs, ii = K.shell(s, rows, 0.02, I["turban"], I["turban_in"], lambda p: Vector((p.x, p.y, 0.3)).normalized(),
                              closed=True, inner=False)
-    s.cap(io[-1], us, vs[-1], Vector((0, 0, TURBAN_TOP_V2 if V2 else TURBAN_TOP)), I["turban"])
+    s.cap(io[-1], us, vs[-1], Vector((0, 0, turban_top())), I["turban"])
     I["turban"].params["L"] = us[-1]
+    if W3:
+        return build_turban_v3(s, I, cfg, rows)
 
     def fr(t, c):
         return math.exp(-((math.atan2(math.sin(t - c), math.cos(t - c))) / 0.38) ** 2)
@@ -1196,9 +1234,192 @@ def build_turban(I, cfg):
             "spoczynek": round(a0, 1), "chod": round(a0 + sw["walk"], 1), "bieg": round(a0 + sw["run"], 1),
             "w_bok": round(math.degrees(math.atan2(ch.x, -ch.z)), 1)}
     MEAS["zawoj"] = {"dol_przod_z": round(turban_zb(-PI / 2), 3), "dol_tyl_z": round(turban_zb(PI / 2), 3),
-                     "gora_z": TURBAN_TOP_V2 if V2 else TURBAN_TOP, "oczy_z": 2.62, "szerokosc": round(2 * turban_r(0.0, 3.08) + 0.1, 3),
+                     "gora_z": turban_top(), "oczy_z": 2.62, "szerokosc": round(2 * turban_r(0.0, 3.08) + 0.1, 3),
                      "konce": [round(e[3], 2) for e in ends]}
     return s, tails
+
+
+TURBAN_C0 = Vector((0.0, 0.0, 2.92))  # v3: the strands' loops are planes through this point, tilted
+# (island, azimuth of the tilt axis, tilt deg, lift over the cap, width, phase): four strands wound round the cap, each
+# loop crossing the crown at its own angle (a spiral seen from above), stacked by their lift
+TURBAN_STRANDS = [("tband_d", 0.35, 40.0, 0.010, 0.34, 0.0), ("tband_b", 2.05, 48.0, 0.028, 0.30, 1.3),
+                  ("tband_a", 3.70, 34.0, 0.046, 0.36, 2.4), ("tband_e", 5.05, 54.0, 0.064, 0.28, 3.7)]
+TAIL_SEGS_V3 = [(Vector((0.62, 0.14, -1.0)), 0.78), (Vector((0.36, -0.02, -1.0)), 0.80), (Vector((0.04, 0.10, -1.0)), 0.62)]
+
+
+def strand_path(cap, az, tilt, n=22, zmin=0.075):
+    """A strand's centre line round the cap: the cap cut by a plane through TURBAN_C0 tilted by `tilt` about the axis
+    at azimuth `az`; where the cut would run below the bottom edge (zb + zmin) it follows the edge instead (tucked
+    into the lower turns). Smoothed and cast back on the cap: [(point, outward normal)]."""
+    e1 = Vector((math.cos(az), math.sin(az), 0.0))
+    h = Vector((-math.sin(az), math.cos(az), 0.0))
+    e2 = (h * math.cos(D2R(tilt)) + Z * math.sin(D2R(tilt))).normalized()
+    pts = []
+    for i in range(n):
+        th = 2 * PI * i / n
+        d = (e1 * math.cos(th) + e2 * math.sin(th)).normalized()
+        loc = cap.ray_cast(TURBAN_C0, d, 3.0)[0]
+        t = math.atan2(d.y, d.x)
+        zl = turban_zb(t) + zmin
+        if loc is None or loc.z < zl:
+            r = turban_r(t, zl)
+            loc = Vector((r * math.cos(t), r * math.sin(t), zl))
+        pts.append(loc)
+    for _ in range(2):
+        pts = [(pts[i - 1] + pts[i] * 2 + pts[(i + 1) % n]) / 4 for i in range(n)]
+    out = []
+    for q in pts:
+        d = (q - TURBAN_C0).normalized()
+        loc, nrm, _, _ = cap.ray_cast(TURBAN_C0, d, 3.0)
+        if loc is None:
+            loc, nrm = q, d
+        t = math.atan2(loc.y, loc.x)
+        if loc.z < turban_zb(t) + zmin - 0.01:
+            r = turban_r(t, turban_zb(t) + zmin)
+            loc = Vector((r * math.cos(t), r * math.sin(t), turban_zb(t) + zmin))
+            nrm = Vector((math.cos(t), math.sin(t), 0.25))
+        nrm = nrm.normalized()
+        if nrm.dot(loc - TURBAN_C0) < 0:
+            nrm = -nrm
+        out.append((loc, nrm))
+    return out
+
+
+def turban_strand(s, isl, path, lift, w, ph):
+    """A wound strand: rows across it (4 points: the edges tucked down, an uneven doubled fold between them that
+    drifts along the strand), its width breathing, lying `lift` over the cap; no lining or rims (it lies on the cap)."""
+    n = len(path)
+    rows = []
+    for i, (q, nrm) in enumerate(path):
+        tg = (path[(i + 1) % n][0] - path[i - 1][0]).normalized()
+        sd = nrm.cross(tg).normalized()
+        a = 2 * PI * i / n
+        ww = w * (1 + 0.14 * math.sin(2 * a + ph) + 0.06 * math.sin(5 * a + 2 * ph))
+        f1 = 0.052 * (1 + 0.35 * math.sin(3 * a + ph))
+        f2 = 0.036 * (1 + 0.45 * math.sin(4 * a + 1.7 * ph + 1.0))
+        sh = 0.10 * math.sin(2 * a + 0.5 * ph)  # the fold drifts across the strand
+        c = q + nrm * lift
+        rows.append([c - sd * (ww * 0.5) + nrm * 0.004, c + sd * (ww * (sh - 0.17)) + nrm * f1,
+                     c + sd * (ww * (sh + 0.20)) + nrm * f2, c + sd * (ww * 0.5) + nrm * 0.004])
+    K.shell(s, rows, 0.016, isl, isl, lambda q: Vector((q.x, q.y, q.z - TURBAN_C0.z)).normalized(), closed=False,
+            closed_v=True, inner=False, rims=False)
+    return rows
+
+
+def turban_tail_v3(s, p0, segs, w0, phase, I, n=13, isl="ttail"):
+    """v3: the loose end in three bent segments (out towards the left shoulder, down past it, flaring back at the
+    end), its broad side facing back, a slight wave and twist, tapering to a cut end with a short fringe."""
+    total = sum(ln for _, ln in segs)
+    bounds = np.cumsum([0.0] + [ln for _, ln in segs])
+
+    def dir_at(l):
+        d = Vector()
+        for k, (dk, _) in enumerate(segs):
+            lo = bounds[k] - (0.18 if k else 9.0)
+            hi = bounds[k + 1] + (0.18 if k < len(segs) - 1 else 9.0)
+            wgt = smooth(lo, lo + 0.36, l) * (1 - smooth(hi - 0.36, hi, l)) if 0 < k < len(segs) - 1 else (
+                (1 - smooth(hi - 0.36, hi, l)) if k == 0 else smooth(lo, lo + 0.36, l))
+            d += dk.normalized() * wgt
+        return d.normalized()
+
+    cs = [p0.copy()]
+    ds = [dir_at(0.0)]
+    steps = 8
+    for k in range(1, n):
+        q = cs[-1].copy()
+        for j in range(steps):
+            l = total * ((k - 1) + (j + 0.5) / steps) / (n - 1)
+            q = q + dir_at(l) * (total / (n - 1) / steps)
+        cs.append(q)
+        ds.append(dir_at(total * k / (n - 1)))
+    rows = []
+    for k in range(n):
+        f = k / (n - 1)
+        d = ds[k]
+        side = d.cross(Y).normalized()
+        nrm0 = side.cross(d).normalized()
+        if nrm0.y < 0:
+            nrm0 = -nrm0
+        c = cs[k] + nrm0 * (0.035 * math.sin(2 * PI * 1.6 * f + phase) * f)
+        tw = 0.20 * math.sin(2 * PI * 1.1 * f + phase)
+        sd = (side * math.cos(tw) + nrm0 * math.sin(tw)).normalized()
+        nn = sd.cross(d).normalized()
+        if nn.y < 0:
+            nn = -nn
+        w = w0 * (1 - 0.32 * f) if k < n - 1 else w0 * 0.45
+        curl = 0.03 * (1 - 0.6 * f)
+        rows.append([c - sd * (w / 2) - nn * curl, c + nn * 0.012, c + sd * (w / 2) - nn * curl])
+    K.shell(s, rows, 0.014, I[isl], I["turban_in"], lambda q: Y)
+    end = rows[-1][1]
+    side = ds[-1].cross(Y).normalized()
+    for dx in (-0.065, -0.022, 0.022, 0.065):
+        q = end + side * dx
+        K.tube(s, [q, q + ds[-1] * 0.09 - Z * 0.02], [0.010, 0.006], I["fringe"], count=3, caps=False)
+    return end, cs
+
+
+def build_turban_v3(s, I, cfg, rows):
+    """v3 turban on the wide low cap `s`: four strands spiralling over the crown at different angles (ochre, rust,
+    light ochre, dark ochre with indigo pinstripes), a dark ochre roll hugging the head along the bottom edge (no light
+    band, no gap), the bronze brooch where the strands lie at the front with a short indigo plume, one long loose end
+    in three bent segments down the back, leaning out towards the left shoulder (bone TurbanTailL)."""
+    # the cap's outer surface only (the shell's rims would catch the rays from inside)
+    m, nt = len(rows), len(rows[0])
+    pts = [tuple(q) for r in rows for q in r] + [(0.0, 0.0, turban_top())]
+    polys = [(j * nt + i, j * nt + (i + 1) % nt, (j + 1) * nt + (i + 1) % nt, (j + 1) * nt + i)
+             for j in range(m - 1) for i in range(nt)]
+    polys += [((m - 1) * nt + i, (m - 1) * nt + (i + 1) % nt, m * nt) for i in range(nt)]
+    cap = BVHTree.FromPolygons(pts, polys)
+    turban_band(s, I["tband_c"], lambda t: turban_zb(t) + 0.045, 0.115, lambda t: 0.004, nt=18, bulge=0.034)
+    for isl, az, tilt, lift, w, ph in TURBAN_STRANDS:
+        turban_strand(s, I[isl], strand_path(cap, az, tilt), lift, w, ph)
+    allb = BVHTree.FromPolygons([tuple(q) for q in s.co], s.faces)
+    nb = Vector((0, -1, 0.15)).normalized()
+    hit = allb.ray_cast(Vector((0.0, 0.0, 2.99)), nb, 3.0)[0]
+    bc = hit + nb * 0.022
+    K.disc(s, bc, nb, Z, 0.085, 0.02, I["coin"], I["bronze"], count=10, rows=2, metal=True, dome=0.014)
+    K.blob(s, bc + nb * 0.03, (0.036, 0.026, 0.04), I["stone"], axes=(X, nb, Z), nu=8, nv=4)
+    for k in range(6):
+        a = 2 * PI * k / 6 + PI / 6
+        K.blob(s, bc + nb * 0.018 + X * (0.060 * math.cos(a)) + Z * (0.060 * math.sin(a)), (0.012, 0.012, 0.012),
+               I["bronze"], nu=4, nv=2, metal=True)
+    ztop = max(q.z for q in s.co)
+    if cfg.get("plume"):
+        base = bc + nb * 0.005 + Z * 0.05 + Y * 0.04
+        pp, pw = [], []
+        for k in range(6):
+            f = k / 5
+            pp.append(base + Z * (0.30 * f) + Y * (0.14 * f * f) + X * (0.05 * f))
+            pw.append(0.022 + 0.075 * math.sin(PI * min(1.0, f * 1.05)) ** 0.7)
+        K.ribbon(s, pp, [Vector((0, -1, 0.1)).normalized()] * len(pp), pw, 0.008, I["feather"], I["feather"])
+        K.tube(s, [base - Z * 0.02, base + Z * 0.10], 0.012, I["bronze"], count=4, metal=True)
+    # the loose end: from under the bottom roll at the back-left
+    t0 = 0.98
+    z0 = 2.72
+    r0 = turban_r(t0, z0) + 0.03
+    p0 = Vector((r0 * math.cos(t0), r0 * math.sin(t0), z0))
+    ts = Sub()
+    end, cs = turban_tail_v3(ts, p0, TAIL_SEGS_V3, 0.34, 0.6, I)
+    ln = sum(l for _, l in TAIL_SEGS_V3)
+    ch = end - p0
+    d = ch.normalized()
+    bone = "TurbanTailL"
+    sw = {k: tail_swing(bone, k) for k in TAIL_SWING}
+    a0 = math.degrees(math.atan2(ch.y, -ch.z))
+    MEAS.setdefault("zawoj_konce_kat_od_plecow_st", {})[bone] = {
+        "spoczynek": round(a0, 1), "chod": round(a0 + sw["walk"], 1), "bieg": round(a0 + sw["run"], 1),
+        "w_bok": round(math.degrees(math.atan2(ch.x, -ch.z)), 1),
+        "segmenty_w_bok": [round(math.degrees(math.atan2(v.x, -v.z)), 1) for v, _ in TAIL_SEGS_V3]}
+    zs = [q.z for q in s.co if q.z > 2.5]
+    rs = [math.hypot(q.x, q.y) for q in s.co if q.z > 2.5]
+    MEAS["zawoj"] = {"dol_przod_z": round(turban_zb(-PI / 2), 3), "dol_tyl_z": round(turban_zb(PI / 2), 3),
+                     "gora_z_bez_piora": round(ztop, 3),
+                     "gora_z_z_piorem": round(max(zs), 3), "oczy_z": 2.62,
+                     "szerokosc_x": round(max(q.x for q in s.co) - min(q.x for q in s.co), 3),
+                     "glebokosc_y": round(max(q.y for q in s.co) - min(q.y for q in s.co), 3),
+                     "promien_max": round(max(rs), 3), "pasma": len(TURBAN_STRANDS),
+                     "koniec_dlugosc": round(ln, 2), "koniec_punkty": [[round(c, 2) for c in q] for q in cs[::4]]}
+    return s, [(ts, p0, d, ln, bone)]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1215,6 +1436,9 @@ def build_bow(I, bvh):
     (painted), a rust cord grip wrap, bone tips (siyahs) curling forward past the nocks, a string from nock to nock."""
     s = Sub()
     B, N = Vector((0.16, 0.0, 0.24)), Vector((-0.66, 0.0, 2.22))
+    if W3:
+        # v3: tilted further out, so the upper tip stands clear above the right shoulder in the player camera
+        B, N = Vector((0.14, 0.0, 0.30)), Vector((-0.92, 0.0, 2.42))
     A = (N - B).normalized()
     L = (N - B).length
     W = Y.cross(A).normalized()
@@ -1249,7 +1473,8 @@ def build_bow(I, bvh):
     # the grip wrap
     mid = nk // 2
     K.tube(s, [pts[mid - 1], pts[mid], pts[mid + 1]], [(0.036, 0.048)] * 3, I["cord"], count=6, up=Y, caps=False)
-    MEAS["luk"] = {"dlugosc": round(L, 3), "wygiecie": brace, "odstep_od_plecow": 0.085}
+    MEAS["luk"] = {"dlugosc": round(L, 3), "wygiecie": brace, "odstep_od_plecow": 0.085,
+                   "gorna_koncowka": [round(c, 3) for c in max(pts, key=lambda q: q.z)]}
     return s
 
 
@@ -1393,9 +1618,10 @@ def add_tail_bones(body):
 
 
 def build_outfit(variant):
-    global V2
+    global V2, W3
     cfg = VARIANTS[variant]
     V2 = cfg.get("v2", False)
+    W3 = cfg.get("v3", False)
     K.reset_islands()
     MEAS.clear()
     I = islands(variant)
@@ -1471,6 +1697,13 @@ def build_outfit(variant):
     for ts, root, d, ln, bone in tails:
         p.add(ts, tail_w(root, d, ln, bone))
     SCARF_TAILS[:] = [(root, bone) for _, root, _, _, bone in tails]
+    if W3:
+        # v3: 7 WrapLayers instead of 9 - the linen cuffs go with the tunic, the bracers and armbands with the chest
+        # sash's layer
+        for src, dst in (("Koszula", "Kaftan"), ("Karwasze", "Pas")):
+            P[dst].sub.extend(P[src].sub)
+            P[dst].w.extend(P[src].w)
+            del P[src]
     return P, I
 
 
@@ -1766,6 +1999,10 @@ def st_tunic(U, V, isl):
     if p.get("sleeve"):
         ve = p.get("v_end", g[2] + 0.05)
         L = p.get("L", g[1] - g[0])
+        if W3:
+            # v3: the sleeves a shade darker and warmer (#B89E74): v2's pale sand read as bare arms from the camera
+            col = col * (C("#B39870") / C(SAND))[None, None, :]
+            col = K.lerp(col, C("#A88C62"), K.sstep(0.55, 0.8, K.fbm(U * 0.5, V * 2.5, 4, 3, 138)) * 0.35)
         du = wrapd(U, p["seam_u"], L)
         col = np.where((du < 0.007)[..., None], col * 0.6, col)
         st = (np.abs(du - 0.018) < 0.004) & K.dash(V, 0.03)
@@ -1800,7 +2037,29 @@ def st_tunic(U, V, isl):
         st = (np.abs(V - (ve + 0.045)) < 0.006) & K.dash(U, 0.03)
         col = np.where(st[..., None], C(RUST_L), col)
         hgt = np.where(band, 0.014, hgt)
-        col = col * (0.92 + 0.14 * K.sstep(0.4, 1.0, vt))[..., None]
+        col = col * (0.92 + (0.06 if W3 else 0.14) * K.sstep(0.4, 1.0, vt))[..., None]
+        if W3 and "vz" in p:
+            # v3: a kilim band round the upper arm above the armband (rust ground, stepped indigo diamonds with cream
+            # hearts, ochre zig-zag edges, dark ochre rules), worn lighter on the outside
+            zs, vz = p["vz"]
+            v0, v1 = float(np.interp(1.105, zs, vz)), float(np.interp(1.275, zs, vz))
+            kb = (V > v0) & (V < v1)
+            kc = C(RUST_D) * (0.85 + 0.25 * n[..., None])
+            cu = np.mod(U, 0.13) - 0.065
+            cv = V - (v0 + v1) / 2
+            st_ = np.round(np.abs(cu) / 0.018) + np.round(np.abs(cv) / 0.018)
+            kc = np.where((st_ <= 3)[..., None], C(INDIGO), kc)
+            kc = np.where((st_ <= 1)[..., None], C(CREAM), kc)
+            zz = np.abs(np.mod(U / 0.04, 1.0) - 0.5) * 2
+            for e, sg in ((v0, 1), (v1, -1)):
+                zig = np.abs((V - e) * sg - (0.012 + 0.014 * zz)) < 0.005
+                kc = np.where(zig[..., None], C(OCHRE_L), kc)
+                kc = np.where((np.abs((V - e) * sg) < 0.006)[..., None], C(OCHRE_D) * 0.8, kc)
+            uo = L * 23 / 24
+            kc = K.lerp(kc, C(SAND_L), K.sstep(0.6, 0.85, K.fbm(U, V, 14, 3, 139)) * 0.35 *
+                        K.sstep(0.25, 0.0, wrapd(U, uo, L)))
+            col = np.where(kb[..., None], kc, col)
+            hgt = np.where(kb, hgt + 0.008, hgt)
     if p.get("hem"):
         d = edist(U, V, isl, "blr")
         vb = V - g[2]
@@ -1823,6 +2082,24 @@ def st_tunic(U, V, isl):
         pip = (np.abs(vb - HB - 0.008) < 0.008) & (d > 0.03)
         col = np.where(pip[..., None], C(CREAM) * (0.85 + 0.2 * n[..., None]), col)
         hgt = np.where(pip, 0.018, hgt)
+        if W3 and "L" in p:
+            # v3: the back panel (behind the hip seam) creased and frayed: soft vertical crease shadows, the hem band
+            # rubbed through to faded cotton in patches, loose threads hanging off the hem
+            back = K.sstep(0.48, 0.62, (U - g[0]) / max(1e-3, p["L"]))
+            cr = np.sin(2 * PI * (U / 0.11 + 0.9 * K.fbm(U * 0.6, V * 0.15, 2, 2, 171)))
+            cr2 = K.sstep(0.82, 1.0, np.abs(np.sin(2 * PI * (U / 0.23 + 1.3 * K.fbm(U, V * 0.2, 1.5, 2, 172)))))
+            fade = K.sstep(0.0, 0.55, 1 - vb / 0.65)
+            col = col * (1 - back[..., None] * fade[..., None] * (0.07 * (0.5 - 0.5 * cr) + 0.12 * cr2)[..., None])
+            hgt = hgt - back * fade * (0.004 * (0.5 - 0.5 * cr) + 0.006 * cr2)
+            worn = K.sstep(0.58, 0.72, K.fbm(U, V, 7, 4, 173)) * back * (vb < HB + 0.01)
+            col = K.lerp(col, C("#B9A786") * (0.85 + 0.2 * n[..., None]), worn * 0.75)
+            hgt = hgt - worn * 0.008
+            th = np.mod(U, 0.017) < 0.006
+            ln = 0.012 + 0.05 * K.fbm(np.floor(U / 0.017) * 0.017, U * 0 + 1.0, 40, 2, 174) ** 2
+            fray = th & (vb < ln) & (back > 0.5) & (K.fbm(U, V, 9, 2, 175) > 0.45)
+            col = np.where(fray[..., None], C("#D2C29E") * (0.8 + 0.3 * n[..., None]), col)
+            notch = (vb < 0.012 + 0.012 * K.fbm(U, V, 25, 2, 176)) & (back > 0.5)
+            col = np.where(notch[..., None], col * 0.6, col)
         col = wear(col, U, V, isl, "blr", 0.05, "#E2D4B4", 0.35)
         # side seams of the skirt panel
         col = col * (0.94 + 0.08 * K.sstep(0.0, 0.3, vb))[..., None]
@@ -1835,9 +2112,10 @@ def st_trou(U, V, isl):
     g = isl.gb
     n = K.fbm(U, V, 5, 4, 13)
     tw = np.sin(2 * PI * (U + V) / 0.026)
-    col = C(INDIGO)[None, None, :] * (0.86 + 0.26 * n + 0.06 * tw)[..., None]
-    col = K.lerp(col, C(INDIGO_L), K.sstep(0.6, 0.85, K.fbm(U, V, 3, 3, 14)) * 0.45)
-    col = K.lerp(col, C(INDIGO_D), K.sstep(0.55, 0.8, K.fbm(U * 0.4, V * 3, 4, 3, 15)) * 0.35)
+    ind, ind_l, ind_d = (("#2F3F66", "#4A5880", "#202A45") if W3 else (INDIGO, INDIGO_L, INDIGO_D))
+    col = C(ind)[None, None, :] * (0.86 + 0.26 * n + 0.06 * tw)[..., None]
+    col = K.lerp(col, C(ind_l), K.sstep(0.6, 0.85, K.fbm(U, V, 3, 3, 14)) * 0.45)
+    col = K.lerp(col, C(ind_d), K.sstep(0.55, 0.8, K.fbm(U * 0.4, V * 3, 4, 3, 15)) * 0.35)
     hgt = 0.002 * tw
     L = g[1] - g[0]
     for su in (0.0, L * 0.5):
@@ -1852,11 +2130,14 @@ def st_trou(U, V, isl):
         kv = 1.22 + cialo_b.JOINTS["LeftKnee"][2]
         uk = L * (3 * PI / 2 - PI / 12) / (2 * PI)
         r = np.sqrt((wrapd(U, uk, L) / 0.15) ** 2 + ((vb - kv) / 0.14) ** 2)
-        col = K.lerp(col, C(INDIGO_L) * 1.15, K.sstep(1.0, 0.2, r) * 0.4)
+        col = K.lerp(col, C(ind_l) * 1.15, K.sstep(1.0, 0.2, r) * 0.4)
         for k, dv in enumerate((-0.05, 0.0, 0.05)):
             arc = np.abs(vb - kv - dv - 1.2 * wrapd(U, L * (PI / 2 - PI / 12) / (2 * PI), L) ** 2) < 0.006
             arc &= wrapd(U, L * (PI / 2 - PI / 12) / (2 * PI), L) < 0.10
             col = np.where(arc[..., None], col * 0.65, col)
+    if W3:
+        lum = (col * np.array([0.30, 0.59, 0.11])).sum(-1, keepdims=True)
+        col = col * 0.85 + lum * 0.15
     return np.clip(col, 0, 1), hgt
 
 
@@ -1886,8 +2167,32 @@ def st_vest(U, V, isl):
     col = np.where(st[..., None], C(THREAD) * 0.9, col)
     col = np.where((V > yoke)[..., None], col * 0.92, col)
     back = (U > L * 0.30) & (U < L * 0.70) & (V < yoke - 0.05) & (V > g[2] + 0.30)
-    wv = V - g[2] + 0.04 * np.sin(2 * PI * U / 0.30)
-    dune = back & (np.abs(np.mod(wv, 0.10) - 0.05) < 0.005)
+    if W3:
+        # v3: hand-tooled dune lines - spacing +-30 %, own amplitude, wavelength and ends per line, three broken
+        rng = np.random.default_rng(157)
+        dune = np.zeros(U.shape, bool)
+        v = g[2] + 0.31
+        k = 0
+        while v < yoke - 0.07:
+            amp = rng.uniform(0.010, 0.034)
+            lam = rng.uniform(0.26, 0.42)
+            ph = rng.uniform(0, 2 * PI)
+            wd = rng.uniform(0.0035, 0.0060)
+            u0 = L * (0.30 + rng.uniform(0.0, 0.05))
+            u1 = L * (0.70 - rng.uniform(0.0, 0.05))
+            line = (np.abs(V - v - amp * np.sin(2 * PI * U / lam + ph) - 0.004 * np.sin(2 * PI * U / 0.13 + 2 * ph))
+                    < wd) & (U > u0) & (U < u1)
+            if k in (1, 4, 6):
+                gc = L * rng.uniform(0.40, 0.60)
+                gw = L * rng.uniform(0.025, 0.05)
+                line &= np.abs(U - gc) > gw
+            dune |= line
+            v += 0.10 * rng.uniform(0.70, 1.30)
+            k += 1
+        dune &= back | ((U > L * 0.28) & (U < L * 0.72) & (V < yoke - 0.05) & (V > g[2] + 0.28))
+    else:
+        wv = V - g[2] + 0.04 * np.sin(2 * PI * U / 0.30)
+        dune = back & (np.abs(np.mod(wv, 0.10) - 0.05) < 0.005)
     col = np.where(dune[..., None], col * 0.62, col)
     hgt = np.where(dune, hgt - 0.005, hgt)
     sc = K.sstep(0.6, 0.8, K.fbm(U, V, 6, 3, 152))
@@ -2047,6 +2352,22 @@ def st_turban(U, V, isl):
     n = K.fbm(U, V, 5, 4, 331)
     weave = 0.5 + 0.25 * (np.sin(2 * PI * U / 0.013) + np.sin(2 * PI * V / 0.013))
     col = C(OCHRE)[None, None, :] * (0.86 + 0.24 * n + 0.05 * weave)[..., None]
+    if W3:
+        # v3: no wound pattern of its own (the strands carry it): loose, irregular cloth folds - crease lines
+        # bending in a warped field, of uneven depth and length, gathered in soft billows, the crown sun-bleached
+        vt = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
+        ang = 2 * PI * K.fbm(U * 0.7, V * 0.7, 1.1, 2, 335)
+        wu, wv = U + 0.25 * K.fbm(U, V, 2.0, 2, 336), V + 0.25 * K.fbm(U, V, 2.0, 2, 337)
+        ph = (wu * np.cos(ang) + wv * np.sin(ang)) / 0.16
+        fold = np.abs(np.mod(ph, 1.0) - 0.5) * 2
+        depth = K.sstep(0.35, 0.75, K.fbm(U, V, 3.5, 3, 338))
+        crease = K.sstep(0.80, 1.0, fold) * depth
+        bill = K.fbm(U, V, 2.2, 3, 339)
+        col = col * (0.88 + 0.20 * bill)[..., None] * (1 - 0.30 * crease)[..., None]
+        col = K.lerp(col, C(OCHRE_L) * 1.05, K.sstep(0.15, 0.0, fold) * depth * 0.25)
+        col = K.lerp(col, C("#E2C08A"), K.sstep(0.6, 1.0, vt) * 0.30)
+        hgt = 0.012 * bill - 0.008 * crease + 0.002 * weave
+        return np.clip(col, 0, 1), hgt
     s_ = (V - g[2] + (U - g[0]) * 0.45) / 0.34 + 1.2 * K.fbm(U, V, 1.5, 2, 332)
     fr = np.mod(s_, 1.0)
     col = col * (0.80 + 0.24 * K.sstep(0.0, 0.5, fr))[..., None]
@@ -2291,6 +2612,7 @@ def skin_body(body):
 
 BASE_LAYERS = ("Koszula", "Spodnie", "Kaftan", "Kamizelka", "Buty")
 TITLES = {"v1a": "Wydmowy Biegacz v1a - zawoj z koncem na plecach, 3 szarfy z wezlem z lewej, luk refleksyjny i kolczan",
+          "v3": "Wydmowy Biegacz v3 - szeroki zawoj ze spiralnymi pasmami, koniec ku lewemu barkowi, luk nad prawym barkiem",
           "v1b": "Wydmowy Biegacz v1b - zawoj z dwoma koncami, szarfy z wezlem z prawej, trzy oszczepy na plecach"}
 
 
@@ -2304,6 +2626,8 @@ def bake_split_ao(objs, P):
         ob.hide_render = False
     ao = K.bake_ao(outer, samples=24, distance=0.32)
     for k in BASE_LAYERS:
+        if k not in P:
+            continue
         for isl in set(P[k].sub.isl):
             if isl.rect and not isl.shared:
                 x0, y0, w, h = isl.rect
@@ -2690,7 +3014,8 @@ def clip_check(body, objs, P, poses=("walk", "run", "run2"), reach=0.30):
     and the body (the turban also against the head), at rest and in the poses."""
     inner = {"body:" + k: (ob, None) for k, ob in body.parts.items() if k not in ("Head", "LeftHand", "RightHand")}
     for name in BASE_IN:
-        inner[name] = (objs[name], outer_verts(P[name]))
+        if name in objs:
+            inner[name] = (objs[name], outer_verts(P[name]))
     set_pose(body, "rest")
     rest = {k: world_mesh(ob) for k, ob in objs.items()}
     bv = {k: BVHTree.FromPolygons(m[0], m[2]) for k, m in rest.items()}
@@ -2732,6 +3057,8 @@ def clip_check(body, objs, P, poses=("walk", "run", "run2"), reach=0.30):
         cur.update({k: world_mesh(ob) for k, ob in body_parts.items()})
         trees = {k: BVHTree.FromPolygons(m[0], m[2]) for k, m in cur.items()}
         for who in OUTER:
+            if who not in trees:
+                continue
             for k, t2 in trees.items():
                 if k == who or (pose, k, who) in report or (k == "body:Head" and who != "Zawoj"):
                     continue
@@ -2806,7 +3133,7 @@ def silhouette(body, objs):
 
 LAYERS_TXT = ["Kaftan (bawelna piaskowa, tkany brzeg indygo/rdza)", "Kamizelka (jasna skora, sznurowanie, braz)",
               "Szarfy x3 w pasie (indygo, rdza, ochra) + szarfa przez piers (rdza, kilim)",
-              "Zawoj (ochra, 4 owiniete pasma, akcesorium glowy; koniec na kosci)"]
+              "Zawoj (ochra, 4 spiralne pasma przez wierzch, akcesorium glowy; koniec na kosci)"]
 MATERIALS = ["bawelna (tunika piaskowa, spodnie indygo, szarfy, zawoj ochrowy)",
              "len (mankiety, owijacze lydek i nadgarstka)", "skora (kamizelka, buty, karwasz, sakwa, pochwa, kolczan)",
              "skora kozia (buklak)", "braz i miedz z patyna (opaski, bransolety, naszyjnik z monetami, brosza, "
@@ -2824,6 +3151,12 @@ ACCESSORIES = {
             "brazowe opaski na ramionach (x2)", "owijacze lydek z rdzawymi podwiazkami na krzyz (x2)",
             "kamizelka sznurowana z brazowymi oczkami"],
 }
+ACCESSORIES["v3"] = ["zawoj (akcesorium glowy): szeroka niska czapa (~2,0 x 0,7) z 4 spiralnymi pasmami przez wierzch "
+                     "(ochra, rdza, jasna ochra, ciemna ochra z indygo), ciemny walek przy glowie, brosza z karneolem, "
+                     "indygo pioro, koniec 2,2 w 3 zagietych segmentach ku lewemu barkowi (kosc TurbanTailL)"] + \
+    ACCESSORIES["v1a"][1:]
+ACCESSORIES["v3"][9] = "karwasz luczniczy z brazowa plakietka (lewe przedramie; warstwa Pas)"
+ACCESSORIES["v3"].append("pas kilimu na rekawach przy barku (rdza, indygo, krem)")
 ACCESSORIES["v1b"] = [a for a in ACCESSORIES["v1a"] if not a.startswith(("luk", "kolczan"))]
 ACCESSORIES["v1b"][0] = ACCESSORIES["v1b"][0].replace("indygo pioro, dlugi koniec na plecy (kosc TurbanTailL)",
                                                       "dwa konce na plecy (kosci TurbanTailL/R)")
@@ -2846,9 +3179,10 @@ def write_report(path, variant, tris, rep, extra=None):
                   "wypelnienie_proc": round(100.0 * sum(i.rect[2] * i.rect[3] for i in K.ISL.values() if i.rect)
                                             / K.ATLAS ** 2, 1)},
         "przebicia": {
-            "metoda": "clip_check: (1) wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, "
-                      "Kaftan, Kamizelka, Buty) zakryte w spoczynku i odsloniete w pozie; (2) przeciecia trojkatow "
-                      "kazdej warstwy zewnetrznej (Szarfy, Pas, Karwasze, Luk, Zawoj) z kazda inna warstwa i z cialem "
+            "metoda": "clip_check: (1) wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, %s) zakryte w "
+                      "spoczynku i odsloniete w pozie; (2) przeciecia trojkatow kazdej warstwy zewnetrznej (%s) z kazda "
+                      "inna warstwa i z cialem " % (", ".join(k for k in BASE_IN if k in tris),
+                                                    ", ".join(k for k in OUTER if k in tris)) +
                       "(Zawoj takze z glowa) w spoczynku, chodzie i biegu",
             "pozy": {"walk": "lclib walk + Cape %g st., konce zawoju +%g st." % (CAPE_SWING["walk"], TAIL_SWING["walk"]),
                      "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape %g st., konce zawoju +%g st." % (
