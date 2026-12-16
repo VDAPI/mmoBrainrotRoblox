@@ -61,7 +61,8 @@ end
 
 -- The width (virtual pixels, SLACK included) a one-line label needs to show `text` whole in `font` at `size`.
 function TextMeasure.width(use: Fusion.Use, text: string, font: Font, size: number): number
-	if text == "" then
+	-- a text not loaded yet (nil from a Computed) measures as empty instead of erroring in GetTextBoundsParams
+	if type(text) ~= "string" or text == "" or typeof(font) ~= "Font" or type(size) ~= "number" then
 		return 0
 	end
 	local exact = use(widthValue(text, font, size))

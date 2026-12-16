@@ -289,7 +289,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		local autoToken = 0
 		table.insert(
 			scope,
-			PotionFeedback.Drunk:Connect(function(resource: string, _restored: number, auto: boolean)
+			PotionFeedback.onDrunk(function(resource: string, _restored: number, auto: boolean)
 				if not alive or resource ~= entry.kind then
 					return
 				end

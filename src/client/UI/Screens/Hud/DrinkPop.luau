@@ -67,7 +67,7 @@ local function DrinkPop(scope: Scope, props: Props): Instance
 	})
 	table.insert(
 		scope,
-		PotionFeedback.Drunk:Connect(function(resource: string, restored: number, _auto: boolean)
+		PotionFeedback.onDrunk(function(resource: string, restored: number, _auto: boolean)
 			local isHp = resource == "hp"
 			local target = if isHp then hpVeil else resVeil
 			local rect = if isHp then props.HpRect else props.ResRect

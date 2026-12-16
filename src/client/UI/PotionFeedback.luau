@@ -11,4 +11,14 @@ local PotionFeedback = {
 	Drunk = Signal.new(),
 }
 
+-- Listens to `Drunk`; returns a function that stops listening. Put THAT function in a Fusion scope, never the
+-- Signal's connection: Fusion 0.3 (whichLivesLonger) reads `[1]` of every table in a scope, and a Signal connection
+-- errors on unknown keys ("Attempt to get Connection::1"), which broke the whole HUD build (2026-12-16).
+function PotionFeedback.onDrunk(fn: (resource: string, restored: number, auto: boolean) -> ()): () -> ()
+	local connection = PotionFeedback.Drunk:Connect(fn)
+	return function()
+		connection:Disconnect()
+	end
+end
+
 return PotionFeedback
