@@ -17,14 +17,18 @@
 local HttpService = game:GetService("HttpService")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local Build = require(script.Parent.Build)
+local TerrainWriter = require(script.Parent.TerrainWriter)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local WorldPerf = require(ReplicatedStorage.Shared.Logic.WorldPerf)
 
 local log = Log.new("WorldBuilder")
 
@@ -44,6 +48,11 @@ WorldBuilder.MapBuilt = Signal.new() -- S45: (mapId) after a background build or
 -- 2026-12-08: the longest stretch a paced build ran without a pause, and the map it was in. Logged after the startup
 -- build; a live server kills the script past its limit (about 10 s there, often twice as slow as Studio).
 WorldBuilder.longestRun = { seconds = 0, map = "" }
+-- Open world S1 measurement (Logic/WorldPerf, docs/zespol/swiat/S1-POMIAR.md): per-map wall seconds and terrain work
+-- seconds of the last build, and the times of the startup and background builds, for one "[S1 pomiar]" log line.
+WorldBuilder.mapSeconds = {} :: { [string]: number }
+WorldBuilder.mapTerrain = {} :: { [string]: number }
+WorldBuilder.timing = { started = 0, startup = 0, late = 0, ready = 0 }
 
 -- Work slice of a background build before it yields a frame.
 local SLICE = 0.010
@@ -159,6 +168,7 @@ local function buildMap(map: Maps.MapDef, root: Instance, nodes: boolean, pace: 
 		return false
 	end
 	local started = os.clock()
+	local terrainBefore = TerrainWriter.totals.seconds
 	building = map.id
 	local ctx = Build.new(map, root)
 	ctx.pace = pace
@@ -173,8 +183,11 @@ local function buildMap(map: Maps.MapDef, root: Instance, nodes: boolean, pace: 
 	collect(ctx, nodes)
 	publishSketch(ctx)
 	WorldBuilder.built[map.id] = true
-	log:info("built %s in %.2f s (%d parts, %d nodes)", map.id, os.clock() - started, ctx.parts, #ctx.nodes)
+	local seconds = os.clock() - started
+	log:info("built %s in %.2f s (%d parts, %d nodes)", map.id, seconds, ctx.parts, #ctx.nodes)
 	WorldBuilder.partCounts[map.id] = ctx.parts
+	WorldBuilder.mapSeconds[map.id] = seconds
+	WorldBuilder.mapTerrain[map.id] = TerrainWriter.totals.seconds - terrainBefore
 	local limit = map.maxParts or Config.MaxPartsPerMap
 	if ctx.parts > limit then
 		log:warn("map %s has %d parts (limit %d)", map.id, ctx.parts, limit)
@@ -242,6 +255,50 @@ local function forMode(map: Maps.MapDef, mode: string): boolean
 	return map.serverModes ~= nil and table.find(map.serverModes, mode) ~= nil
 end
 
+-- Open world S1 measurement: one "[S1 pomiar]" line once every map stands (Logic/WorldPerf.startupLine). Reads only
+-- what the builds recorded and the engine's memory counters; changes nothing.
+local MEMORY_TAGS = { "TerrainVoxels", "PhysicsParts", "PhysicsCollision", "Instances", "LuaHeap" }
+
+local function logSummary(mode: string)
+	local maps: { WorldPerf.MapRow } = {}
+	for id, seconds in WorldBuilder.mapSeconds do
+		table.insert(maps, {
+			id = id,
+			seconds = seconds,
+			parts = WorldBuilder.partCounts[id] or 0,
+			terrain = WorldBuilder.mapTerrain[id] or 0,
+			late = WorldBuilder.lateSeconds[id] ~= nil,
+		})
+	end
+	local memory: number? = nil
+	pcall(function()
+		memory = Stats:GetTotalMemoryUsageMb()
+	end)
+	local tags = {}
+	for _, name in MEMORY_TAGS do
+		local ok, mb = pcall(function(): number
+			return Stats:GetMemoryUsageMbForTag((Enum.DeveloperMemoryTag :: any)[name])
+		end)
+		if ok and type(mb) == "number" then
+			table.insert(tags, { name = name, mb = mb })
+		end
+	end
+	local t = WorldBuilder.timing
+	print(WorldPerf.startupLine({ -- the line starts with WorldPerf.PREFIX
+		proto = WorldLayout.proto,
+		mode = mode,
+		startup = t.startup,
+		late = t.late,
+		ready = t.ready,
+		terrain = TerrainWriter.totals.seconds,
+		blocks = TerrainWriter.totals.blocks,
+		longest = WorldBuilder.longestRun,
+		memory = memory,
+		tags = tags,
+		maps = maps,
+	}))
+end
+
 -- Builds every map into Workspace.World (idempotent: rebuilds if already present).
 -- Live servers kill a script that runs without yielding for too long ("Script timeout: exhausted allowed
 -- execution time", first publish 2026-10-14), so the startup build pauses for a frame every STARTUP_SLICE seconds.
@@ -262,6 +319,7 @@ function WorldBuilder.build(mode: string?): Folder
 	root.Name = "World"
 	root.Parent = Workspace
 	local started = os.clock()
+	WorldBuilder.timing.started = started
 	local ids = {}
 	for id in Maps.byId do
 		table.insert(ids, id)
@@ -291,11 +349,16 @@ function WorldBuilder.build(mode: string?): Folder
 		os.clock() - started,
 		#WorldBuilder.late
 	)
+	WorldBuilder.timing.startup = os.clock() - started
 	local run = WorldBuilder.longestRun
 	if run.seconds > LONG_RUN then
 		log:warn("longest run without a pause: %.2f s in %s (split that step with ctx.pace)", run.seconds, run.map)
 	else
 		log:info("longest run without a pause: %.2f s in %s", run.seconds, run.map)
+	end
+	if serverMode ~= "world" then
+		WorldBuilder.timing.ready = os.clock() - started
+		logSummary(serverMode) -- no background build on this server (WorldService.Start)
 	end
 	return root
 end
@@ -307,6 +370,7 @@ function WorldBuilder.buildLate()
 	if not root then
 		return
 	end
+	local lateStarted = os.clock()
 	for _, id in table.clone(WorldBuilder.late) do
 		local map = Maps.get(id)
 		if map and not WorldBuilder.built[id] then
@@ -320,7 +384,10 @@ function WorldBuilder.buildLate()
 		end
 	end
 	table.clear(WorldBuilder.late)
+	WorldBuilder.timing.late = os.clock() - lateStarted
+	WorldBuilder.timing.ready = os.clock() - WorldBuilder.timing.started
 	WorldBuilder.auditInvisible(root)
+	logSummary("world")
 end
 
 -- 2026-12-09 (owner: floating on invisible things): the invisible parts that collide, by name, except the intended
