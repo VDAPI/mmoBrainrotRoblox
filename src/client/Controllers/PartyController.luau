@@ -11,6 +11,10 @@
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): "<name> invites you
 -- to a party (N s)" with ✓, × and the bar of the time left, no longer a box over the middle of the screen. A newer
 -- invitation takes the older one's place.
+-- HUD R02 grupa (audit hud.grupa P3): F1-F4 (Data/Keybinds party_1..4, rebindable) target the party members in the
+-- order of their rows; a right click on a row opens the player menu; the row of the current target is outlined
+-- (PartyFrames Options). The invitation names the inviter's level and class (PartyInvited carries user id, level and
+-- class for the prompt's portrait; `PartyController.Inviter` keeps them while the prompt shows).
 
 local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
@@ -19,15 +23,19 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
+local GuiService = game:GetService("GuiService")
+local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
+local PartyState = require(ReplicatedStorage.Shared.Logic.PartyState)
 local PartyFrames = require(script.Parent.Parent.UI.Screens.PartyFrames)
 local PartyWindow = require(script.Parent.Parent.UI.Screens.PartyWindow)
 local PlayerMenu = require(script.Parent.Parent.UI.Screens.PlayerMenu)
@@ -52,6 +60,9 @@ local TargetController: any
 local SocialController: any
 
 local invite: Notify.Handle? = nil
+-- HUD R02 grupa: who invites now (for the prompt's portrait), nil without an invitation
+export type Inviter = { userId: number, name: string, level: number, class: string }
+PartyController.Inviter = scope:Value(nil :: Inviter?)
 local menuFor = scope:Value(nil :: Player?)
 local menuAt = scope:Value(Vector2.zero)
 
@@ -59,19 +70,39 @@ local invoke = NetCall.invoke
 
 local function respond(accept: boolean)
 	invite = nil
+	PartyController.Inviter:set(nil)
 	task.spawn(invoke, "PartyRespond", accept)
 end
 
 -- The invitation: one line with ✓ and × and the bar of the time left, until answered or its time runs out.
-local function showInvite(fromName: string, seconds: number)
+-- HUD R02 grupa: with the inviter's level and class when the server sent them.
+local function showInvite(fromName: string, seconds: number, userId: number?, level: number?, classId: string?)
 	if invite then
 		invite.close() -- the server answers the newest invitation only (PartyRespond names no inviter)
 	end
+	local class = if type(classId) == "string" then Classes.get(classId) else nil
+	local who: Inviter? = if type(userId) == "number"
+		then {
+			userId = userId,
+			name = fromName,
+			level = if type(level) == "number" then level else 1,
+			class = (if class then class.id else "Warrior") :: string,
+		}
+		else nil
+	PartyController.Inviter:set(who)
 	invite = Prompt.push({
 		class = "partyInvite",
-		icon = "🚩",
+		icon = "◆",
 		seconds = seconds,
 		line = function(use: Fusion.Use, left: number): string
+			if class and type(level) == "number" then
+				return Text.get(use, "party.invitedFrom", {
+					name = fromName,
+					level = level,
+					class = Text.get(use, class.nameKey),
+					seconds = left,
+				})
+			end
 			return Text.get(use, "party.invited", { name = fromName, seconds = left })
 		end,
 		accept = function()
@@ -79,6 +110,11 @@ local function showInvite(fromName: string, seconds: number)
 		end,
 		decline = function()
 			respond(false)
+		end,
+		gone = function()
+			if Fusion.peek(PartyController.Inviter) == who then
+				PartyController.Inviter:set(nil)
+			end
 		end,
 	})
 end
@@ -257,6 +293,22 @@ function PartyController.CloseMenu()
 	menuFor:set(nil)
 end
 
+-- Targets a party member by user id (a click on its row, F1-F4); nothing while its character is not streamed in.
+function PartyController.SelectMember(userId: number)
+	local member = Players:GetPlayerByUserId(userId)
+	if member and member.Character then
+		TargetController.SetTarget(member.Character)
+	end
+end
+
+-- HUD R02 grupa: F1-F4 (party_1..4) pick the n-th other member, in the order of the rows.
+local function selectNth(n: number)
+	local member = PartyState.nth(State.Get({ "party" }), Players.LocalPlayer.UserId, n)
+	if member then
+		PartyController.SelectMember(member.id)
+	end
+end
+
 function PartyController.Init(registry)
 	Registry = registry
 	WindowManager = registry.Get("WindowManager")
@@ -296,12 +348,17 @@ function PartyController.Init(registry)
 	})
 	-- owner 2026-10-21: hidden under the loading / select screen (UI/HudGate)
 	local layer = HudGate.Layer(UIController.GetLayer("Screens"))
-	PartyFrames(scope, function(userId: number)
-		local member = Players:GetPlayerByUserId(userId)
-		if member and member.Character then
-			TargetController.SetTarget(member.Character)
-		end
-	end).Parent =
+	PartyFrames(scope, PartyController.SelectMember, {
+		Target = TargetController.Target,
+		-- HUD R02 grupa: a right click on a row opens the player menu at the mouse
+		OpenMenu = function(userId: number, _at: Vector2)
+			local member = Players:GetPlayerByUserId(userId)
+			if member then
+				local inset = GuiService:GetGuiInset()
+				PartyController.OpenMenu(member, UserInputService:GetMouseLocation() - Vector2.new(0, inset.Y))
+			end
+		end,
+	}).Parent =
 		layer
 	-- The player menu lives in an unscaled ScreenGui so it opens exactly at the mouse.
 	local gui = Instance.new("ScreenGui")
@@ -365,10 +422,13 @@ local function startHold(input: InputObject)
 end
 
 function PartyController.Start()
-	Net.On("PartyInvited", function(fromName: string, seconds: number)
-		Sounds.play("levelUp")
-		showInvite(fromName, seconds)
-	end)
+	Net.On(
+		"PartyInvited",
+		function(fromName: string, seconds: number, userId: number?, level: number?, classId: string?)
+			Sounds.play("levelUp")
+			showInvite(fromName, seconds, userId, level, classId)
+		end
+	)
 
 	watchHint()
 
@@ -396,6 +456,14 @@ function PartyController.Start()
 			end
 		end
 		if processed then
+			return
+		end
+		if kind == Enum.UserInputType.Keyboard then
+			local action = Keybinds.actionFor(input.KeyCode)
+			local n = if action then tonumber(string.match(action, "^party_(%d)$")) else nil
+			if n then
+				selectNth(n)
+			end
 			return
 		end
 		if kind == Enum.UserInputType.Touch then

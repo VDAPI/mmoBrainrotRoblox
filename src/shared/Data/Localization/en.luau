@@ -12058,4 +12058,14 @@ return {
 	["hud.entry.zone.red"] = "PvP",
 	["hud.legend.reveal"] = "Reveal ›", -- the legendary card's button: opens the reveal
 	["hud.legend.meta"] = "{rarity} · Lv {level}",
+	-- HUD R02 grupa
+	["keys.party.1"] = "Party member 1", -- F1: targets the first party row
+	["keys.party.2"] = "Party member 2",
+	["keys.party.3"] = "Party member 3",
+	["keys.party.4"] = "Party member 4",
+	["party.row.dead"] = "Fallen", -- a party row of a fallen member (no countdown)
+	["party.row.deadIn"] = "Fallen · {time}", -- with the time to the respawn ("0:14")
+	["party.row.studs"] = "{n} studs", -- a far member: studs away, after an arrow
+	["party.row.away"] = "another map", -- a member on a map without a name
+	["party.invitedFrom"] = "{name} (Lv {level}, {class}) invites you to a party",
 }

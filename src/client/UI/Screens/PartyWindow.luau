@@ -1,6 +1,6 @@
 --!strict
 -- Party window (P): members with class, level, HP/mana, leader crown; invite by name; leave; the leader can
--- kick and promote; party chat toggle; the loot rules (DESIGN §17). S134f: a second tab with the party finder board
+-- kick and promote; the loot rules (DESIGN §17). S134f: a second tab with the party finder board
 -- (UI/Screens/PartyFinder) and "Recent fights" (the fight log window).
 -- 2026-10-21 (owner: too many descriptions): the loot rules are no longer a block of text under the list; they sit
 -- behind the "i" of the bonus lines (Components/InfoTip), the bonus lines are short, "not in a party" is one line.
@@ -11,10 +11,11 @@
 -- UI package C (same owner note): the tabs and "Recent fights" are Theme.Size.TabHeight (44) high, a whole touch target
 -- (they were 40); the member rows are ListRow's heights, RowHeight on a phone (the bars moved up to fit) and
 -- RowHeightTall on PC.
+-- HUD R02 grupa (audit hud.grupa P6): the party chat toggle left this window; the channel is picked in the chat itself
+-- (the chat's tabs), and losing the party points the chat back at the general channel (PartyController).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
-local TextChatService = game:GetService("TextChatService")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
@@ -48,36 +49,6 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local invoke = NetCall.invoke
 
--- Points the chat input at the party channel (or back to the general one).
-local function setChat(party: boolean): boolean
-	local config = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
-	if not config then
-		return false
-	end
-	if party then
-		-- 2026-12-15: only the party channel this player is in (every party has one; the first one found could be
-		-- another party's)
-		local me = Players.LocalPlayer.UserId
-		for _, channel in TextChatService:GetDescendants() do
-			if channel:IsA("TextChannel") and channel:GetAttribute("VaelthornChannel") == "party" then
-				for _, source in channel:GetChildren() do
-					if source:IsA("TextSource") and source.UserId == me then
-						config.TargetTextChannel = channel
-						return true
-					end
-				end
-			end
-		end
-		return false
-	end
-	local channels = TextChatService:FindFirstChild("TextChannels")
-	local general = channels and channels:FindFirstChild("RBXGeneral")
-	if general and general:IsA("TextChannel") then
-		config.TargetTextChannel = general
-	end
-	return true
-end
-
 local function bar(scope: Scope, ratio: Fusion.UsedAs<number>, color: Color3, y: number, left: number): Instance
 	return scope:New("Frame")({
 		Position = UDim2.fromOffset(left, y),
@@ -104,9 +75,8 @@ export type Options = {
 
 local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 	local party = State.Value({ "party" })
-	local myId = game:GetService("Players").LocalPlayer.UserId
+	local myId = Players.LocalPlayer.UserId
 	local inviteName = scope:Value("")
-	local partyChat = scope:Value(false)
 	-- Logic/WorldLayout.party: the tabs (S134f), the invite row, the rows, the bonus line and the footer of this device
 	local layout = scope:Computed(function(use): WorldLayout.Party
 		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
@@ -294,22 +264,6 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 	local inParty = scope:Computed(function(use): boolean
 		return type(use(party)) == "table"
 	end)
-	local function chatButton(s: Scope, size: Fusion.UsedAs<UDim2>, position: Fusion.UsedAs<UDim2>?): Instance
-		return Button(s, {
-			Size = size,
-			Position = position,
-			TextSize = Theme.TextSize.Small,
-			Text = s:Computed(function(use): string
-				return Text.get(use, if use(partyChat) then "party.chatParty" else "party.chatGeneral")
-			end),
-			OnClick = function()
-				local want = not Fusion.peek(partyChat)
-				if setChat(want) then
-					partyChat:set(want)
-				end
-			end,
-		})
-	end
 	local function leaveButton(s: Scope, size: Fusion.UsedAs<UDim2>): Instance
 		return Button(s, {
 			AnchorPoint = Vector2.new(1, 0),
@@ -319,30 +273,23 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(s, "party.leave"),
 			OnClick = function()
-				setChat(false)
-				partyChat:set(false)
 				task.spawn(invoke, "PartyLeave")
 			end,
 		})
 	end
-	-- a phone: the chat and "Leave" at the invite row's right (in a party)
-	local PHONE_CHAT, PHONE_LEAVE = 150, 130
+	-- a phone: "Leave" at the invite row's right (in a party)
+	local PHONE_LEAVE = 130
 	local phoneButtons = scope:Computed(function(use, s: Scope): { Instance }
 		if use(layout).footer > 0 or not use(inParty) then
 			return {}
 		end
 		return {
-			chatButton(
-				s,
-				UDim2.fromOffset(PHONE_CHAT, Theme.Size.MinTouch),
-				UDim2.new(1, -(PHONE_LEAVE + PHONE_CHAT + 8), 0, 0)
-			),
 			leaveButton(s, UDim2.fromOffset(PHONE_LEAVE, Theme.Size.MinTouch)),
 		}
 	end)
-	-- the invite field and its button: narrower on a phone in a party (the chat and "Leave" beside them)
+	-- the invite field and its button: narrower on a phone in a party ("Leave" beside them)
 	local inviteRight = scope:Computed(function(use): number
-		return if use(layout).footer == 0 and use(inParty) then PHONE_LEAVE + PHONE_CHAT + 16 else 0
+		return if use(layout).footer == 0 and use(inParty) then PHONE_LEAVE + 8 else 0
 	end)
 
 	local content = {
@@ -444,7 +391,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 				}),
 			},
 		}),
-		-- PC and a tablet: the chat and "Leave" pinned at the bottom
+		-- PC and a tablet: "Leave" pinned at the bottom
 		scope:New("Frame")({
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
@@ -454,7 +401,6 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 				return use(inParty) and use(layout).footer > 0
 			end),
 			[Children] = {
-				chatButton(scope, UDim2.fromOffset(220, 46)),
 				leaveButton(scope, UDim2.fromOffset(180, 46)),
 			},
 		}),
