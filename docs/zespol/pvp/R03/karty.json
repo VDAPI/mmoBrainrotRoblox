@@ -1,0 +1,38 @@
+{
+ "id": "pvp-R03",
+ "tytul": "Arena i Plac Czempionów v4 (po ocenach 19 i 17)",
+ "obszar": "pvp",
+ "data": "2026-12-16",
+ "opis": "Przerobione od nowa według notatki „zbyt prosta, wzory, filary ciekawsze, posągi brzydkie”. 4 wersje, każdą oglądał niezależny krytyk. Na arenę dał zielone światło. Plac pokazuję roboczo, bo posągi wciąż nie są dobre (pytanie o nie jest w czacie). Na razie tylko rendery z Blendera, w grze nic się nie zmieniło.",
+ "karty": [
+  {
+   "id": "pvp.arena_v04",
+   "dzial": "Świat",
+   "tytul": "Ristalle: gotyckie koloseum na tarasach",
+   "autor": "Dyrektor świata",
+   "etap": "Koncepcja",
+   "wersja": "v4",
+   "opis": "Gotycka arena z ostrołukami, przyporami z pinaklami i dwoma piętrami świecących arkad. Wieże bram są z tego samego kamienia, z machikułami i łupkowymi hełmami. W środku stoją 4 grube filary wiązkowe z koszami ognia (to osłony), cały piasek pokrywa wzór, nad północną bramą jest loża z baldachimem. Miasto schodzi do areny tarasami z murami oporowymi.",
+   "gdzie": "Jeszcze nie w grze. Gałąź arena-v2, build.py --variant d.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pvp/R03/arena/v04_1.png",
+    "/mnt/project-files/zespol/pvp/R03/arena/v04_3.png",
+    "/mnt/project-files/zespol/pvp/R03/arena/v04_2.png"
+   ]
+  },
+  {
+   "id": "pvp.plac_v04",
+   "dzial": "Świat",
+   "tytul": "Plac Czempionów: krąg na wzgórzu (roboczo)",
+   "autor": "Dyrektor świata",
+   "etap": "Koncepcja",
+   "wersja": "v4",
+   "opis": "Okrągły plac na wzgórzu nad miastem z posadzką-słońcem. W środku kolumna z Ogniem Czempionów, wokół gotycki krużganek z herbami. Stoją 4 posągi mistrzów (po jednym na klasę) i 4 puste cokoły dla przyszłych zwycięzców. Imiona i herby są wyryte w kamieniu. Oceń przede wszystkim architekturę, bo posągi idą do ponownej przeróbki.",
+   "gdzie": "Jeszcze nie w grze. Gałąź plac-v2, build_d.py.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pvp/R03/plac/v04_2.png",
+    "/mnt/project-files/zespol/pvp/R03/plac/v04_1.png"
+   ]
+  }
+ ]
+}
