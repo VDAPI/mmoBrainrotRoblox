@@ -1,4 +1,4 @@
-"""miasto.tablica v1: "Tablica pod Porozem", the market contract board and Huntmaster Dalibor's place.
+"""miasto.tablica v2: "Tablica pod Porozem", the market contract board and Huntmaster Dalibor's place.
 
 A roofed notice board on a low stone terrace (three steps up from the market): two posts, a plank panel full of
 pinned contract notes (a big contract with a red wax seal in the middle), a steep wooden-shingle roof with crossed
@@ -19,7 +19,7 @@ import bpy, bmesh, sys, os, math, random, time
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v01'
+VER = 'v02'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
@@ -46,8 +46,10 @@ MATS = {
     'drewno_stare': ('#2A1E16', 0.92, 0.0, 0, 'Wood'),  # weathered, darker post feet and beam ends
     'deski': ('#2E2017', 0.9, 0.0, 0, 'WoodPlanks'),
     'deski_jasne': ('#4A3526', 0.88, 0.0, 0, 'WoodPlanks'),
-    'gont': ('#4B3A35', 0.9, 0.0, 0, 'WoodPlanks'),  # wooden shingles: second roof colour of STYL
-    'gont_listwy': ('#362A26', 0.92, 0.0, 0, 'WoodPlanks'),  # shingle courses: roof x0.72
+    'gont_jasny': ('#8C6C56', 0.9, 0.0, 0, 'WoodPlanks'),  # v2: third, sun-bleached shingle tone
+    'gont': ('#5C473D', 0.9, 0.0, 0, 'WoodPlanks'),  # wooden shingles: second roof colour of STYL
+    'gont_listwy': ('#3A2D28', 0.92, 0.0, 0, 'WoodPlanks'),  # shingle courses: roof x0.72
+    'gont_okap': ('#201715', 0.94, 0.0, 0, 'WoodPlanks'),  # v2: eave course and fascia, two tones darker
     'gont_mech': ('#3B4A33', 1.0, 0.0, 0, 'Grass'),  # moss on the lowest shingles
     'pien': ('#8A6A4A', 0.85, 0.0, 0, 'Wood'),  # cut face of the chopping stump and split logs
     'metal': ('#1E1E22', 0.55, 0.6, 0, 'SmoothPlastic'),
@@ -55,13 +57,17 @@ MATS = {
     'papier': ('#E6DAC0', 0.95, 0.0, 0, 'SmoothPlastic'),
     'papier_stary': ('#D2C098', 0.95, 0.0, 0, 'SmoothPlastic'),
     'tusz': ('#4A3E30', 0.9, 0.0, 0, 'SmoothPlastic'),
-    'pinezka': ('#8A2A22', 0.6, 0.0, 0, 'SmoothPlastic'),  # pins and the wax seal (small red accent)
+    'pinezka': ('#8A2A22', 0.6, 0.0, 0, 'SmoothPlastic'),  # pins (small red accent)
+    'pieczec': ('#B3322A', 0.45, 0.0, 0, 'SmoothPlastic'),  # v2: the big contract's red wax seal and ribbon
     'zloto': ('#C9A050', 0.45, 0.8, 0, 'SmoothPlastic'),
-    'kosc': ('#CDBF9F', 0.75, 0.0, 0, 'SmoothPlastic'),  # antler palms and tines
-    'kosc_ciemna': ('#8C7A5E', 0.85, 0.0, 0, 'SmoothPlastic'),  # antler burrs and beams, the skull
+    'kosc': ('#CDBFA3', 0.72, 0.0, 0, 'SmoothPlastic'),  # antler palms, tines and the moose head
+    'kosc_ciemna': ('#8C7A5E', 0.85, 0.0, 0, 'SmoothPlastic'),  # antler burrs and beams (antler base tone)
     'skora': ('#6B4A33', 0.95, 0.0, 0, 'Fabric'),
     'skora_szara': ('#8A847C', 0.97, 0.0, 0, 'Fabric'),  # wolf pelt
     'skora_jasna': ('#B39A74', 0.95, 0.0, 0, 'Fabric'),  # deer hide, flesh side out
+    'skora_brzeg': ('#3F2B1D', 0.97, 0.0, 0, 'Fabric'),  # v2: darker rim of the brown hide
+    'skora_szara_brzeg': ('#5A554F', 0.98, 0.0, 0, 'Fabric'),  # v2: darker rim of the wolf pelt
+    'skora_jasna_brzeg': ('#7E6748', 0.97, 0.0, 0, 'Fabric'),  # v2: darker rim of the deer hide
     'rog': ('#C9B48A', 0.6, 0.0, 0, 'SmoothPlastic'),  # hunting horn
     'lina': ('#7A6E58', 0.97, 0.0, 0, 'Fabric'),
     'okna': ('#FFB35C', 0.6, 0.0, 3.0, 'Neon'),
@@ -523,7 +529,11 @@ def notes():
     for k in range(5):
         box((-0.1 + (0.2 if k == 0 else 0.0), 0.04, 0.85 - k * 0.32), (1.3 - (0.6 if k == 0 else 0.0) - 0.12 * (k % 2), 0.03, 0.07),
             'tusz', M)
-    cyl((0.45, 0.03, -0.85), 0.24, 0.24, 0.07, 'pinezka', seg=8, M=M @ R(-90, 'X'))  # wax seal
+    # red wax seal on a ribbon (v1 had it behind the paper by a transform bug)
+    for s, a in ((-1, 14), (1, -10)):
+        box((0.45 + s * 0.14, 0.05, -1.12), (0.16, 0.03, 0.55), 'pieczec', M, rot=(a, 'Y'))
+    cyl((0, 0, 0), 0.34, 0.3, 0.1, 'pieczec', seg=9, M=M @ T(0.45, 0.03, -0.82) @ R(-90, 'X'))
+    cyl((0, 0, 0), 0.17, 0.17, 0.04, 'pinezka', seg=7, M=M @ T(0.45, 0.13, -0.82) @ R(-90, 'X'))
     for s in (-1, 1):
         box((s * 0.75, 0.05, 1.1), (0.14, 0.07, 0.14), 'zloto', M)  # brass tacks
     spots = []
@@ -562,7 +572,8 @@ def shingle_slope(side):
         return Vector((u, y, z))
 
     # deck
-    sheet(lambda a, b: at(-RX + 2 * RX * a, b) + Vector((0, 0, -0.05)), 4, 2, -0.18, 'deski', smooth=False)
+    # (v2: deck lowered; in v1 its top poked through the shingles and the whole roof read as dark planks)
+    sheet(lambda a, b: at(-RX + 2 * RX * a, b) + Vector((0, 0, -0.42)), 4, 2, 0.18, 'deski', smooth=False)
     rows = 6
     for k in range(rows):
         v0 = k / rows
@@ -571,9 +582,10 @@ def shingle_slope(side):
         while u < RX:
             e = min(RX + 0.1, u + r.uniform(1.3, 2.5))
             dv = r.uniform(-0.025, 0.02)
-            mat = 'gont' if r.random() < 0.72 else 'gont_listwy'
-            if k == 0 and r.random() < 0.35:
-                mat = 'gont_mech'
+            q = r.random()
+            mat = 'gont_jasny' if q < 0.27 else ('gont' if q < 0.75 else 'gont_listwy')
+            if k == 0:  # eave course two tones darker, with moss
+                mat = 'gont_mech' if r.random() < 0.3 else 'gont_okap'
             p00, p10 = at(u + 0.04, v0 + dv), at(e - 0.04, v0 + dv)
             p01, p11 = at(u + 0.04, min(1.0, v1)), at(e - 0.04, min(1.0, v1))
             th = 0.14
@@ -588,6 +600,10 @@ def shingle_slope(side):
                 bm.faces.new(f)
             _paint(vs + vt, mat)
             u = e
+    # dark eave fascia board along the drip edge
+    pts = [at(-RX - 0.15 + (2 * RX + 0.3) * k / 4, 0.0) + Vector((0, side * 0.08, -0.02)) for k in range(5)]
+    for a, b in zip(pts, pts[1:]):
+        limb(a, b, 0.17, 0.17, 'gont_okap', seg=4, smooth=False)
     return at
 
 
@@ -627,42 +643,78 @@ AY = 0.9  # antler shield plane (a bit in front of the ridge, over the front slo
 AZ = RIDGE + 1.25  # skull centre
 
 
-def palm(s):
-    """One moose antler: a beam out of the burr, a broad cupped palm sweeping out and up, a row of tines on the rim
-    and a brow tine forward. s = +1 right (+x), -1 left."""
-    base = Vector((s * 0.85, AY, AZ + 0.25))
-    ball(base, 0.38, 'kosc_ciemna', u=7, v=4, smooth=False)  # burr
-    beam_end = Vector((s * 2.0, AY + 0.25, AZ + 0.55))
-    limb(base, beam_end, 0.32, 0.36, 'kosc_ciemna', seg=6, smooth=False)
-    # brow palm: a short forward fork with three tines
-    bp = Vector((s * 1.3, AY + 0.25, AZ + 0.45))
-    for k, (dx, dy, dz) in enumerate(((0.35, 1.3, 0.55), (0.75, 1.05, 0.9), (0.0, 1.0, 1.05))):
-        limb(bp, bp + Vector((s * dx, dy, dz)), 0.17, 0.02, 'kosc', seg=4, smooth=False)
-    # main palm surface
-    L, H = 4.4, 2.6
+def slab(P, nu, nv, tmax, tmin, mat, root_thick=True):
+    """Bone slab: P(u, v) is the mid surface; thickness tmax in the middle tapering to tmin at the rim (a bevelled
+    edge that catches the light). u = 0 is the root (kept thick when root_thick)."""
+    eps = 1e-3
+    front, back = [], []
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            u, v = i / nu, j / nv
+            p = P(u, v)
+            du = P(min(u + eps, 1), v) - P(max(u - eps, 0), v)
+            dv = P(u, min(v + eps, 1)) - P(u, max(v - eps, 0))
+            n = du.cross(dv).normalized()
+            ev = math.sin(math.pi * v)
+            eu = min(1.0, 3.0 * (1.0 - u)) if root_thick else math.sin(math.pi * u)
+            t = tmin + (tmax - tmin) * math.sqrt(max(0.0, min(ev, eu)))
+            front.append(bm.verts.new(p - n * t / 2))
+            back.append(bm.verts.new(p + n * t / 2))
+    idx = lambda i, j: j * (nu + 1) + i
+    for j in range(nv):
+        for i in range(nu):
+            a, b, c, d = idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)
+            bm.faces.new((front[a], front[b], front[c], front[d]))
+            bm.faces.new((back[d], back[c], back[b], back[a]))
+    rim = [idx(i, 0) for i in range(nu)] + [idx(nu, j) for j in range(nv)] + \
+          [idx(i, nv) for i in range(nu, 0, -1)] + [idx(0, j) for j in range(nv, 0, -1)]
+    for k in range(len(rim)):
+        a, b = rim[k], rim[(k + 1) % len(rim)]
+        bm.faces.new((front[a], back[a], back[b], front[b]))
+    return _paint(front + back, mat)
 
-    def C(u):  # palm root line: out and up, curling upward at the end
-        return Vector((s * (2.0 + L * u), AY + 0.25 - 0.55 * math.sin(math.pi * u * 0.9), AZ + 0.55 + 1.2 * u + 0.9 * u * u))
+
+def palm(s):
+    """One moose antler (v2): a dark knobbly beam out of the burr, a thick bevelled pale palm cupped upward and
+    forward, a few uneven tines on the rim and a short brow fork. s = +1 right (+x), -1 left."""
+    base = Vector((s * 0.62, AY, AZ + 0.2))
+    ball(base, 0.34, 'kosc_ciemna', u=7, v=4, smooth=False)  # burr
+    beam_end = Vector((s * 1.75, AY + 0.3, AZ + 0.6))
+    limb(base, beam_end, 0.3, 0.36, 'kosc_ciemna', seg=7, smooth=False)
+    ball(beam_end, 0.36, 'kosc_ciemna', sc=(1.2, 1.0, 0.9), u=7, v=4, smooth=False)  # where the palm grows out
+    # brow fork: short, forward, three blunt tines (pale tips on a dark stem)
+    bp = Vector((s * 1.2, AY + 0.3, AZ + 0.5))
+    stem = bp + Vector((s * 0.25, 0.8, 0.35))
+    limb(bp, stem, 0.2, 0.16, 'kosc_ciemna', seg=5, smooth=False)
+    for dx, dy, dz in ((0.35, 0.55, 0.25), (0.05, 0.6, 0.6), (0.45, 0.25, 0.75)):
+        limb(stem, stem + Vector((s * dx, dy, dz)), 0.15, 0.03, 'kosc', seg=5, smooth=False)
+    L, H = 3.5, 2.3
+
+    def C(u):  # palm root line: out, rising and curling up at the tip
+        return Vector((s * (1.75 + L * u), AY + 0.3 + 0.35 * math.sin(math.pi * u), AZ + 0.6 + 1.3 * u + 1.0 * u * u))
 
     def P(u, v):
         c = C(u)
-        wv = H * (0.35 + 0.75 * math.sin(math.pi * min(1.0, u * 0.85 + 0.12)))
-        up = Vector((-s * 0.35 * u, 0.0, 1.0)).normalized()
-        cup = -0.55 * math.sin(math.pi * v) * (0.3 + 0.7 * u)  # cupped forward
+        wv = H * (0.45 + 0.65 * math.sin(math.pi * min(1.0, u * 0.8 + 0.15)))
+        up = Vector((-s * 0.6 * u, 0.05, 1.0)).normalized()  # palms stand up like paddles, not wings
+        cup = 0.75 * math.sin(math.pi * v) * (0.35 + 0.65 * u)  # cupped forward (towards the market)
         return c + up * (wv * v) + Vector((0, cup, 0))
 
-    sheet(lambda u, v: P(u, v), 7, 3, 0.26, 'kosc', smooth=False)
-    # tines on the rim: along the top edge and down the outer end
-    rim = [(u, 1.0) for u in (0.08, 0.24, 0.38, 0.52, 0.66, 0.8, 0.93)] + [(1.0, v) for v in (0.72, 0.42, 0.12)]
+    slab(P, 6, 4, 0.42, 0.12, 'kosc')
+    # uneven tines on the rim (thick, blunt), longer in the middle of the top edge
+    rim = [(0.1, 1.0, 0.6), (0.3, 1.0, 1.2), (0.47, 1.0, 0.75), (0.66, 1.0, 1.35), (0.88, 1.0, 0.9),
+           (1.0, 0.62, 1.05), (1.0, 0.25, 0.65)]
     r = random.Random(30 + s)
-    for i, (u, v) in enumerate(rim):
+    for u, v, ln in rim:
         p = P(u, v)
         if v >= 1.0:
-            d = Vector((s * (0.15 + 0.55 * u), r.uniform(-0.15, 0.2), 1.0))
+            d = Vector((s * (0.1 + 0.5 * u), r.uniform(0.0, 0.3), 1.0))
         else:
-            d = Vector((s * 1.0, r.uniform(-0.2, 0.15), 0.35 - 0.25 * (1 - v)))
-        ln = r.uniform(0.75, 1.25) * (1.15 if 0.3 < u < 0.85 else 0.9)
-        limb(p, p + d.normalized() * ln, 0.2, 0.02, 'kosc', seg=4, smooth=False)
+            d = Vector((s * 1.0, r.uniform(0.0, 0.25), 0.45))
+        tip = p + d.normalized() * ln * r.uniform(0.85, 1.1)
+        mid = p + (tip - p) * 0.55 + Vector((0, 0.12, 0.08))
+        limb(p, mid, 0.21, 0.13, 'kosc', seg=4, smooth=False, twist=45)
+        limb(mid, tip, 0.13, 0.03, 'kosc', seg=4, smooth=False, twist=45)
 
 
 def antlers():
@@ -670,13 +722,25 @@ def antlers():
     sh = [(-1.2, -1.0), (1.2, -1.0), (1.55, 0.2), (0.9, 1.35), (-0.9, 1.35), (-1.55, 0.2)]
     prism(sh, 0.3, 'deski', T(0, AY - 0.55, AZ - 0.2))
     prism([(x * 1.1, z * 1.1 - 0.02) for x, z in sh], 0.12, 'metal', T(0, AY - 0.75, AZ - 0.2))
-    # moose skull plate: long muzzle down, two bosses for the antlers
-    cbox((0, AY - 0.1, AZ + 0.15), (1.5, 0.7, 0.9), 'kosc_ciemna', ch=0.15)
-    prism([(-0.55, 0.0), (0.55, 0.0), (0.32, -1.7), (-0.32, -1.7)], 0.55, 'kosc_ciemna', T(0, AY - 0.05, AZ - 0.1))
-    for s in (-1, 1):
-        box((s * 0.42, AY + 0.25, AZ + 0.2), (0.32, 0.1, 0.22), 'metal')  # dark eye sockets
+    moose_head()
     for s in (-1, 1):
         palm(s)
+
+
+def moose_head():
+    """Rounded moose head, nose down (v2, ~25% smaller than the v1 skull block): domed brow, long muzzle bulging into
+    the overhanging moose nose, leaf ears, dark eyes and nostrils."""
+    y = AY - 0.1
+    ball((0, y + 0.05, AZ + 0.2), 0.5, 'kosc', sc=(1.25, 1.0, 0.85), u=8, v=5, smooth=True)  # brow / crown
+    limb((0, y + 0.15, AZ + 0.05), (0, y + 0.35, AZ - 0.95), 0.46, 0.36, 'kosc', seg=8, smooth=True)  # muzzle
+    ball((0, y + 0.42, AZ - 1.12), 0.4, 'kosc', sc=(1.1, 1.05, 0.9), u=7, v=5, smooth=True)  # overhanging nose
+    for s in (-1, 1):
+        box((s * 0.16, y + 0.78, AZ - 1.18), (0.12, 0.08, 0.2), 'metal', rot=(s * 15, 'Y'))  # nostrils
+        box((s * 0.42, y + 0.4, AZ + 0.12), (0.16, 0.1, 0.12), 'metal', rot=(s * -20, 'Y'))  # eyes
+        # leaf ears pointing out and a little down, behind the burrs
+        ear_c = Vector((s * 0.98, y - 0.02, AZ - 0.12))
+        ball(ear_c, 0.3, 'kosc_ciemna', M=T(*ear_c) @ R(s * -25, 'Y') @ T(*(-ear_c)), sc=(1.55, 0.35, 0.62), u=6, v=4,
+             smooth=False)
 
 
 # ------------------------------------------------------------------------------------------------------ lanterns
@@ -739,27 +803,39 @@ def log_stack(x0, y, z0, n_rows=3):
             cyl((x, y + 0.81, zz), 0.25, 0.25, 0.02, 'pien', seg=6, rot=(-90, 'X'))
 
 
-def pelt(M, w, h, mat, seed):
-    """A hide stretched in a pole frame: irregular body with four leg lobes, laced to the frame with rope."""
+HIDE_HALF = [(0.0, 1.0), (0.18, 0.88), (0.22, 0.7), (0.92, 0.92), (0.98, 0.74), (0.56, 0.42), (0.62, 0.0),
+             (0.56, -0.4), (0.96, -0.82), (0.8, -0.95), (0.32, -0.7), (0.07, -1.05)]
+
+
+def hide_outline(w, h, seed, k=1.0):
+    """Stretched hide seen flat: head and neck on top, four legs pulled out to the corners, a short tail."""
     r = random.Random(seed)
-    out = []
-    n = 16
-    for k in range(n):
-        a = 2 * math.pi * k / n
-        lobe = 0.22 if k in (2, 6, 10, 14) else 0.0
-        rr = 1.0 + lobe + r.uniform(-0.06, 0.06)
-        out.append((math.cos(a) * w / 2 * rr * 0.86, math.sin(a) * h / 2 * rr * 0.86))
-    prism(out, 0.12, mat, M @ R(0, 'Z'))
+    right = [(x * w / 2 * k, z * h / 2 * k) for x, z in HIDE_HALF]
+    left = [(-x, z) for x, z in reversed(HIDE_HALF[1:])]
+    left = [(x * w / 2 * k, z * h / 2 * k) for x, z in left]
+    pts = right + left
+    return [(x + r.uniform(-0.04, 0.04) * w * k, z + r.uniform(-0.03, 0.03) * h * k) for x, z in pts]
+
+
+def pelt(M, w, h, mats, seed):
+    """A hide laced into a pole frame (v2): animal outline with legs, a darker rim and a paler middle."""
+    inner, rim = mats
+    out = hide_outline(w, h, seed)
+    prism(out, 0.1, rim, M)
+    prism(hide_outline(w, h, seed, 0.8), 0.18, inner, M @ T(0, 0, -0.02 * h))
     # frame poles
     for s in (-1, 1):
         limb(M @ Vector((s * w * 0.62, 0, -h * 0.66)), M @ Vector((s * w * 0.62, 0, h * 0.66)), 0.08, 0.08, 'drewno', seg=4,
              smooth=False)
         limb(M @ Vector((-w * 0.66, 0, s * h * 0.62)), M @ Vector((w * 0.66, 0, s * h * 0.62)), 0.08, 0.08, 'drewno', seg=4,
              smooth=False)
-    for (px, pz) in out[1::4]:  # lacing to the frame
-        fx = max(-w * 0.62, min(w * 0.62, px * 1.6))
-        fz = max(-h * 0.62, min(h * 0.62, pz * 1.6))
-        limb(M @ Vector((px * 0.95, 0, pz * 0.95)), M @ Vector((fx, 0, fz)), 0.025, 0.025, 'lina', seg=3, smooth=False)
+    # lacing: the four paws to the frame corners, head and tail to the cross poles
+    n = len(HIDE_HALF)
+    for i in (3, 8, 2 * n - 1 - 3, 2 * n - 1 - 8):  # paw tips, right then mirrored left
+        px, pz = out[i]
+        fx = math.copysign(w * 0.62, px)
+        fz = math.copysign(h * 0.62, pz)
+        limb(M @ Vector((px, 0, pz)), M @ Vector((fx, 0, fz)), 0.03, 0.03, 'lina', seg=3, smooth=False)
 
 
 def horn(M):
@@ -790,14 +866,17 @@ def hide_rack(x, y, rot):
     limb(M @ Vector((-W / 2 - 0.4, 0, H - 0.1)), M @ Vector((W / 2 + 0.4, 0, H - 0.1)), 0.16, 0.16, 'drewno', seg=6,
          smooth=False)
     limb(M @ Vector((-W / 2 + 0.3, 0, 1.0)), M @ Vector((W / 2 - 0.3, 0, 1.0)), 0.1, 0.1, 'drewno', seg=4, smooth=False)
-    for i, (dx, w, h, mat) in enumerate(((-2.3, 2.0, 3.2, 'skora_szara'), (0.05, 2.2, 3.5, 'skora_jasna'),
-                                          (2.35, 1.9, 2.8, 'skora'))):
+    for i, (dx, w, h, mat) in enumerate(((-2.3, 2.0, 3.2, ('skora_szara', 'skora_szara_brzeg')),
+                                          (0.05, 2.2, 3.5, ('skora_jasna', 'skora_jasna_brzeg')),
+                                          (2.35, 1.9, 2.8, ('skora', 'skora_brzeg')))):
         zc = H - 0.4 - h * 0.62
         pelt(M @ T(dx, 0.05 * (i - 1), zc), w, h, mat, 70 + i)
         for s in (-1, 1):  # hanging cords from the top pole
             limb(M @ Vector((dx + s * w * 0.5, 0, zc + h * 0.62)), M @ Vector((dx + s * w * 0.4, 0, H - 0.2)), 0.03, 0.03,
                  'lina', seg=3, smooth=False)
-    horn(M @ T(W / 2 + 0.25, 0.3, 2.3) @ R(-90, 'Z'))
+    # hunting horn hung on a peg on the front of the end post, facing the market (v2: bigger, in view)
+    box((W / 2 + 0.05, 0.42, 3.75), (0.14, 0.4, 0.14), 'drewno_stare', M)
+    horn(M @ T(W / 2 + 0.05, 0.55, 2.0) @ S(1.25, 1.25, 1.25))
 
 
 def barrel(x, y, r=0.8, h=2.0):
@@ -994,7 +1073,7 @@ def plaza(x, y):
 
 def scenery(sc):
     """Render-only surroundings: the cobbled spawn square (tilted like the terrain), the grassy bank behind,
-    rolling hills with pines, distant snowy peaks, a stand-in for the captain behind the table (for scale)."""
+    rolling hills with pines, distant snowy peaks."""
     objs = []
 
     def obj(name, bmx, mat):
@@ -1110,18 +1189,7 @@ def scenery(sc):
                               matrix=m @ T(0, 0, h * (1 - f) + h * f / 2 + 0.5))
     obj('peaks', pk, rock_m)
     obj('snow', sn, snow_m)
-    # Huntmaster stand-in (blocky R15-like figure, 5.6 studs, green hood, brown jerkin): only for scale
-    cp = bmesh.new()
-    cx, cy = DALIBOR
-    z0 = gfun(cx, cy)
-    for (c, s) in (((cx - 0.45, cy, z0 + 1.0), (0.8, 0.8, 2.0)), ((cx + 0.45, cy, z0 + 1.0), (0.8, 0.8, 2.0)),
-                   ((cx, cy, z0 + 3.0), (1.9, 1.0, 2.0)), ((cx - 1.35, cy, z0 + 3.0), (0.75, 0.8, 1.95)),
-                   ((cx + 1.35, cy, z0 + 3.1), (0.75, 0.8, 1.9)), ((cx, cy, z0 + 4.65), (1.1, 1.1, 1.2))):
-        bmesh.ops.create_cube(cp, size=1.0, matrix=T(*c) @ S(*s))
-    obj('dalibor_standin', cp, make_material('dal', '#5A4532', 0.85, 0.0, 0))
-    tb = bmesh.new()
-    bmesh.ops.create_cube(tb, size=1.0, matrix=T(cx, cy - 0.15, z0 + 3.6) @ S(2.1, 1.25, 2.9))
-    obj('dalibor_cloak', tb, make_material('dal_cl', '#2B4C35', 0.9, 0, 0))
+    # v2: no Huntmaster stand-in (the game places the NPC at DALIBOR)
     return objs
 
 
