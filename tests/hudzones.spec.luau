@@ -878,10 +878,9 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 						end
 					end
 				end
-				-- the 30% holds on the plan's PC screens; the 0.6 floor's short layers (1024 x 600, 1280 x 600) get up to 31%
-				local small = string.find(screen.name, "x600", 1, true) ~= nil
+				-- uklad-2: 30% on every PC screen (1024 x 600 under the 58 px bar: 29.8% with the boss bar)
 				local share = area / (screen.w * screen.h)
-				if share > (if small then 0.31 else 0.3) then
+				if share > 0.3 then
 					error(
 						string.format("%s, fight %d: the HUD takes %.1f%% of the screen", screen.name, i, share * 100)
 					)
