@@ -307,7 +307,11 @@ describe("Dialogue: answers (S101b T1)", function()
 			side = { active = { test_side = { progress = { 1, 0 }, used = {} } }, done = { side_toads = true } },
 		})
 		expect(Dialogue.canSay(active, 5, "side", quest, "b", "fisher_wit")).toBe(true)
+		-- Q-dialogi: every answer may be given, each once (the first in said[questId], later ones "<questId>/<id>")
 		local said = quests({ side = { active = {}, done = { side_toads = true } }, said = { test_side = "a" } })
+		expect(select(2, Dialogue.canSay(said, 5, "side", quest, "a", "fisher_wit"))).toBe("quest.say.already")
+		expect(Dialogue.canSay(said, 5, "side", quest, "b", "fisher_wit")).toBe(true)
+		said.said["test_side/b"] = "b"
 		expect(select(2, Dialogue.canSay(said, 5, "side", quest, "b", "fisher_wit"))).toBe("quest.say.already")
 		-- level too low, requirement missing, done, wrong NPC
 		expect(select(2, Dialogue.canSay(ready, 1, "side", quest, "a", "fisher_wit"))).toBe("quest.say.notOffered")
@@ -419,6 +423,27 @@ describe("Dialogue: answers (S101b T1)", function()
 		expect(hint.x).toBe(1)
 		expect(hint.map).toBe("meadows")
 		expect(Dialogue.focusOf(quest, quests())).toBeNil()
+		-- Q-dialogi: a later answer's effect counts too
+		local both = quests({ said = { test_side = "a", ["test_side/b"] = "b" } })
+		expect(Dialogue.focusOf(quest, both)).toBe(2)
+		expect((Dialogue.hintOf(quest, both) :: any).map).toBe("meadows")
+		expect(Dialogue.saidAll(both, quest)).toEqual({ "a", "b" })
+		expect(Dialogue.badgeOf(Dialogue.option(quest, "b"))).toBe("hint")
+	end)
+
+	it("saidSlot keeps the first answer where an old save has it, later ones apart (Q-dialogi)", function()
+		local quest = fakeSide()
+		local q = quests()
+		expect(Dialogue.saidSlot(q, "test_side", "b")).toBe("test_side")
+		q.said.test_side = "b"
+		expect(Dialogue.saidSlot(q, "test_side", "a")).toBe("test_side/a")
+		expect(Dialogue.hasSaid(q, "test_side", "b")).toBe(true)
+		expect(Dialogue.hasSaid(q, "test_side", "a")).toBe(false)
+		q.said["test_side/a"] = "a"
+		expect(Dialogue.hasSaid(q, "test_side", "a")).toBe(true)
+		-- the first answer still picks the `recall` variants
+		expect(Dialogue.saidOf(q, "test_side")).toBe("b")
+		expect(Dialogue.saidAll(q, quest)).toEqual({ "b", "a" })
 	end)
 
 	it("the validator catches broken pages", function()
@@ -703,7 +728,6 @@ describe("Dialogue texts (S101b T3)", function()
 				"quest.say.unknown",
 				"quest.say.already",
 				"quest.say.notOffered",
-				"quest.say.pick",
 				"quest.say.later",
 				"menu.barks",
 				"companion.tag",
@@ -1688,10 +1712,10 @@ describe("Quest lines teach no controls (review 2026-11-10)", function()
 			true
 		)
 		expect(string.find(list, "quest.tag.", 1, true)).toBeNil()
+		-- Q-dialogi: the quest pane's head reads the row's category
 		local window = fs.readFile("src/client/UI/Screens/QuestDialog.luau")
-		expect(string.find(window, "TextCase.upper(Text.get(use, `quest.tab.{v.row.category}`))", 1, true) ~= nil).toBe(
-			true
-		)
+		expect(string.find(window, "TextCase.upper(Text.get(use, `quest.tab.{category}`))", 1, true) ~= nil).toBe(true)
+		expect(string.find(window, "v.row.category,", 1, true) ~= nil).toBe(true)
 		local card = fs.readFile("src/client/UI/Screens/WorldMap/Cards.luau")
 		expect(string.find(card, "T(`quest.tab.{row.category}`)", 1, true) ~= nil).toBe(true)
 		for _, category in { "main", "side", "boss", "contract" } do
@@ -1700,5 +1724,73 @@ describe("Quest lines teach no controls (review 2026-11-10)", function()
 				expect({ lang, category, tbl[`quest.tag.{category}`] }).toEqual({ lang, category, nil })
 			end
 		end
+	end)
+end)
+
+-- Q-dialogi (audit questy/R01 dialogi.md) -----------------------------------------------------------------------------
+
+describe("Dialogue: one conversation screen (Q-dialogi)", function()
+	local function hasIn(set: { [string]: boolean }): (string) -> boolean
+		return function(key: string): boolean
+			return set[key] == true
+		end
+	end
+
+	it("offerParts: the hook over the offer, the rest of the story in at most 3 pages", function()
+		local first, pages = Dialogue.offerParts({ "p1", "p2", "p3" }, "hook", hasIn({ hook = true }))
+		expect(first).toBe("hook")
+		expect(pages).toEqual({ { "p1" }, { "p2" }, { "p3" } })
+		-- no hook text: the first part is the line, the rest folds
+		first, pages = Dialogue.offerParts({ "p1", "p2", "p3" }, "hook", hasIn({}))
+		expect(first).toBe("p1")
+		expect(pages).toEqual({ { "p2" }, { "p3" } })
+		-- a long story keeps 3 pages (parts read together)
+		first, pages = Dialogue.offerParts({ "a", "b", "c", "d", "e", "f", "g" }, nil, hasIn({}))
+		expect(first).toBe("a")
+		expect(#pages).toBe(Dialogue.STORY_PAGES)
+		expect(pages[1]).toEqual({ "b", "c" })
+		local count = 0
+		for _, page in pages do
+			count += #page
+		end
+		expect(count).toBe(6)
+		first, pages = Dialogue.offerParts({}, nil, hasIn({}))
+		expect(first).toBeNil()
+		expect(pages).toEqual({})
+	end)
+
+	it("firstMatter: hand-in, then a talk step, then the story, then a side offer; contracts never", function()
+		local rows = {
+			{ kind = "side", mode = "offer", id = "s1" },
+			{ kind = "main", mode = "offer", id = "m1" },
+			{ kind = "side", mode = "turnIn", id = "s2" },
+			{ kind = "contract", mode = "turnIn", id = "c1" },
+		}
+		local steps = { { quest = "talkQuest" } }
+		expect(Dialogue.firstMatter(rows, steps)).toBe(3)
+		table.remove(rows, 3)
+		expect(select(2, Dialogue.firstMatter(rows, steps))).toBe("talkQuest")
+		expect(Dialogue.firstMatter(rows, {})).toBe(2)
+		table.remove(rows, 2)
+		expect(Dialogue.firstMatter(rows, {})).toBe(1)
+		-- after an accept a side offer waits for the list
+		expect(Dialogue.firstMatter(rows, {}, true)).toBeNil()
+		-- only a contract or nothing: the list
+		expect(Dialogue.firstMatter({ { kind = "contract", mode = "turnIn", id = "c1" } }, {})).toBeNil()
+		expect(Dialogue.firstMatter({ { kind = "side", mode = "active", id = "s1" } }, {})).toBeNil()
+	end)
+
+	it("hooks, where written, fit one bubble in both languages", function()
+		local problems: { string } = {}
+		for _, item in Dialogue.allQuests() do
+			local key = Dialogue.hookKey(item.quest.id)
+			local p, e = (pl :: any)[key], (en :: any)[key]
+			if (p == nil) ~= (e == nil) then
+				table.insert(problems, `{key}: only in one language`)
+			elseif p and (utf8.len(p) > 140 or utf8.len(e) > 140) then
+				table.insert(problems, `{key}: longer than 140`)
+			end
+		end
+		expect(problems).toEqual({})
 	end)
 end)

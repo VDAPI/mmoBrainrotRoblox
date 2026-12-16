@@ -1,8 +1,9 @@
 --!strict
 -- Quests on the client (DESIGN §20): the journal (L), the quest conversation with NPCs (story and, S27, side
--- quests), the contract board, markers above NPCs (gold "!" quest available, S98: grey "!" an offer far below the
--- level, gold "?" ready to hand in, grey "?" in progress; Logic/NpcMarks, style in UI/NpcMarkState; R01 znaczniki: one
--- symbol per NPC, shape by kind, UI/QuestMarkIcon), the HUD tracker with the direction arrow and the target on the minimap for the one
+-- quests; Q-dialogi: the quest pane of the NPC's one "Rozmowa" window, UI/Screens/NpcDialog), the contract board, markers
+-- above NPCs (gold "!" quest available, S98: grey "!" an offer far below the level, gold "?" ready to hand in, grey "?"
+-- in progress; Logic/NpcMarks, style in UI/NpcMarkState; R01 znaczniki: one symbol per NPC, shape by kind,
+-- UI/QuestMarkIcon), the HUD tracker with the direction arrow and the target on the minimap for the one
 -- tracked quest (the story or a side quest, QuestTrack.Focus), and the completion message. S101b: the saved answers
 -- lead the target (QuestText `quests` argument) and a quest companion moves it (refreshed every second meanwhile).
 
@@ -15,7 +16,6 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestBoard = require(script.Parent.Parent.UI.Screens.QuestBoard)
-local QuestDialog = require(script.Parent.Parent.UI.Screens.QuestDialog)
 local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
@@ -61,18 +61,18 @@ local walkToQuest: (target: QuestText.Target) -> () = function() end
 local WindowManager: any
 local NotificationController: any
 local SfxController: any
-local dialogNpc = scope:Value(nil :: string?)
-local dialogRow = scope:Value(nil :: NpcQuests.Row?)
 local CONTINUE_WAIT = 1.5 -- seconds to wait for the state of an accept / hand-in before giving up on it
 local continueAt: (registry: any, npcId: string, handedIn: boolean) -> ()
+local Registry: any
 
--- Opens the conversation about one quest of an NPC (a row of UI/NpcQuests).
+-- Opens the conversation about one quest of an NPC (a row of UI/NpcQuests). Q-dialogi: the one "Rozmowa" window
+-- (UI/Screens/NpcDialog) shows it in its quest pane.
 function QuestController.OpenQuest(npcId: string, row: NpcQuests.Row)
-	dialogNpc:set(npcId)
-	dialogRow:set(row)
-	WindowManager.Close("npc")
-	WindowManager.Close("questnpc")
-	WindowManager.Open("questnpc")
+	NpcQuests.Request:set({ npc = npcId, row = row })
+	local npcs = Registry and Registry.Get("NpcController")
+	if npcs and not Fusion.peek(WindowManager.IsOpen("npc")) then
+		npcs.Talk(npcId)
+	end
 end
 
 function QuestController.OpenBoard()
@@ -199,10 +199,10 @@ local function refreshTarget()
 end
 
 -- Owner 2026-12-10 (the first hour): the story quests 1-10 follow each other at the same NPC (the captain, then
--- Mira), and every accept and hand-in used to close the window, so the player pressed E again for the next one. Now,
--- once the state of the accept / hand-in has arrived (and an arrival scene has played), the NPC's window opens again
--- when the NPC still has something for the player: a quest to take or hand in, or a talk step (Logic/QuestTalk) — and
--- the player still stands by it (NpcPresence, cleared on walking away).
+-- Mira). Q-dialogi: the conversation itself shows the next matter after an accept / hand-in (UI/Screens/NpcDialog);
+-- this only reopens it when a scene queued by the accept (the arrival) closed every window meanwhile, once the scene
+-- has played, when the NPC still has something for the player (a quest to take or hand in, a talk step) and the
+-- player still stands by it (NpcPresence, cleared on walking away).
 -- After an accept only the story, a hand-in or a talk step reopen it (an NPC's side offers would nag after every
 -- accept); after a hand-in any offer does (the next quest of an arc).
 local function hasMore(npcId: string, handedIn: boolean): boolean
@@ -243,7 +243,7 @@ continueAt = function(registry: any, npcId: string, handedIn: boolean)
 	if not npcs or Fusion.peek(NpcPresence.Current) ~= npcId or WindowManager.HasModal() then
 		return
 	end
-	for _, id in { "npc", "questnpc", "questboard", "quests" } do
+	for _, id in { "npc", "questboard", "quests" } do
 		if Fusion.peek(WindowManager.IsOpen(id)) then
 			return -- the player opened something else meanwhile
 		end
@@ -254,6 +254,7 @@ continueAt = function(registry: any, npcId: string, handedIn: boolean)
 end
 
 function QuestController.Init(registry)
+	Registry = registry
 	WindowManager = registry.Get("WindowManager")
 	SfxController = registry.Get("SfxController")
 	NotificationController = registry.Get("NotificationController")
@@ -302,37 +303,16 @@ function QuestController.Init(registry)
 			})
 		end,
 	})
-	WindowManager.Register({
-		id = "questnpc",
-		titleKey = "window.questnpc.title",
-		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
-		build = function(s)
-			return QuestDialog(s, {
-				NpcId = dialogNpc,
-				Row = dialogRow,
-				Close = function()
-					WindowManager.Close("questnpc")
-				end,
-				Back = function()
-					WindowManager.Close("questnpc")
-					WindowManager.Open("npc")
-				end,
-				OnAccepted = function(row: NpcQuests.Row)
-					-- A freshly taken side quest gets the arrow (one tracked quest at a time).
-					if row.kind == "side" then
-						QuestController.Track({ kind = "side", id = row.id })
-					end
-				end,
-				Done = function(row: NpcQuests.Row)
-					local npcId = Fusion.peek(dialogNpc)
-					WindowManager.Close("questnpc")
-					if npcId then
-						task.spawn(continueAt, registry, npcId, row.mode ~= "offer")
-					end
-				end,
-			})
-		end,
-	})
+	-- Q-dialogi: what the conversation (UI/Screens/NpcDialog) asks of the quests after an accept / hand-in
+	NpcQuests.Hooks.accepted = function(row: NpcQuests.Row)
+		-- A freshly taken side quest gets the arrow (one led quest at a time).
+		if row.kind == "side" then
+			QuestController.Track({ kind = "side", id = row.id })
+		end
+	end
+	NpcQuests.Hooks.acted = function(npcId: string, handedIn: boolean)
+		task.spawn(continueAt, registry, npcId, handedIn)
+	end
 	WindowManager.Register({
 		id = "questboard",
 		titleKey = "window.questboard.title",
@@ -487,6 +467,10 @@ function QuestController.Start()
 		-- S111: ui.quest, the old placeholder while it has no sound
 		if not SfxController.Ui("ui.quest") then
 			Sounds.play("success")
+		end
+		-- Q-dialogi: a hand-in in the conversation shows its reward there (one message in one place)
+		if Fusion.peek(WindowManager.IsOpen("npc")) then
+			return
 		end
 		local title = Text.now(titleKey, NotificationController.ResolveArgs(args))
 		Toast.push(Text.now("quest.completed", { title = title }), "success", 5)

@@ -7407,3 +7407,9 @@
   najbliższy graczowi, wyższe rosnąco na dole). „◎ Prowadź” bursztynowy, „★ Śledź” obok, „Idź do”/„Mapa”/„Zamień”/„Porzuć” pod „⋯”.
 - Q-dziennik: `character.quests.chronicle[questId] = unix` przy pierwszym oddaniu fabuły/pobocznego/bossa (bez migracji;
   starsze ukończenia w Kronice bez daty). Kronika: rozdziały z „▶”, łuki poboczne (jeden wiersz na łuk), bossowie.
+- Q-dialogi (2026-12-15, audyt questy/R01 dialogi.md): jedno okno „Rozmowa” (`NpcDialog` + panel `QuestDialog`), okno
+  „questnpc” usunięte. E otwiera najważniejszą sprawę (`Dialogue.firstMatter`: oddaj > krok rozmowy > fabuła > poboczne).
+- Oferta na jednym ekranie: `quest.<id>.hook` (albo pierwsza część) w dymku, reszta stron pod „Opowieść ›” (max 3
+  akapity, `Dialogue.offerParts`); odpowiedzi to „Zapytaj (nie musisz)”, każda raz, zapis kolejnych pod
+  `said["<quest>/<odp>"]` (pierwsza zostaje w `said[quest]`, bez migracji); prezent nadal jeden na quest (validate).
+- Krok „porozmawiaj”: bez zgadywanki, jedna kwestia albo wybór tonu (`wrong<i>`), każda zalicza; `quest.talk.off*` usunięte.

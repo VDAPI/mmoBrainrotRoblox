@@ -1,26 +1,34 @@
 --!strict
--- NPC conversation window: 3D portrait (S27, the world map's preview in portrait mode), name and role, a line
--- (the greeting or one of the NPC's lines; the innkeeper also passes on who has work for you), then the quests
--- this NPC has for you (UI/NpcQuests: ? to hand in, ! new, … in progress, later ones greyed) and the service
--- buttons. A quest opens the quest conversation (QuestController). S99: the hunting contract (at the board it opens
--- the board window instead, NpcController).
--- S102: an NPC of an active quest's `talk` / `deliver` objective with a `line` says that line (the story first).
--- Owner 2026-12-09 ("powinienem klikać konkretne opcje dialogowe"): an open talk / deliver step at this NPC is a row
--- ("»"); it opens a short exchange in this window (Logic/QuestTalk: 3 answers, one right). Only the right one counts
--- the step (remote QuestTalk), and the NPC then says the objective's line; the line stays once the step is done.
--- Owner 2026-11-10 ("niektóre rzeczy zasłaniają inne"; UI plan E): the portrait, the line's box and where the choices
--- start come from Logic/WorldLayout.npcDialog over the measured content, so the longest line (TextCaps dialogPage)
--- never runs into the choices; a phone's portrait is smaller.
+-- The one "Rozmowa" window of an NPC (Q-dialogi, audit docs/zespol/questy/R01/dialogi.md, mock-up img/dialogi.png).
+-- History: S27 (3D portrait, the world map's preview in portrait mode), S99 (hunting contracts), S102 (a talk step's
+-- line), owner 2026-12-09 (talk steps), owner 2026-11-10 (the line's box holds the longest line).
+--   * PC: two columns. At the left the NPC's bust (Logic/WorldLayout.conversation: 200x240 on a tall window) in an iron
+--     frame with an amber glow, the name and role under it, then "Inne sprawy" (the NPC's other matters) and the
+--     services (shop, forge, ...), always there, so a matter opened at once never hides the shop. At the right the
+--     matter. A phone: one column under a low head row (a 56-px portrait beside the name), the other matters and the
+--     services at the end of the pane.
+--   * E opens the most important matter at once (Logic/Dialogue.firstMatter): a quest to hand in, then a talk step,
+--     then the story's offer, then a side offer; with none of them the NPC's line and its list (the "home").
+--   * A quest is the pane of UI/Screens/QuestDialog (hook, goal and reward, optional questions, "Przyjmij" in the
+--     amber footer button). A talk step (Logic/QuestTalk) is one line of the player, or a pick of the tone where the
+--     step has one: every line counts the step (remote QuestTalk), then the NPC's reply and "Dalej".
+--   * After an accept or a hand-in the next matter shows in the same window (no closing, no blinking): a hand-in shows
+--     its reward for a moment over the next offer (instead of the "Quest ukończony" toast); an accept with nothing more
+--     to say here closes the window. QuestController (NpcQuests.Hooks) tracks a new side quest and reopens the window
+--     after a cutscene that closed it.
+--   * The innkeeper's gossip names an NPC with a quest for the character; a talk step's NPC keeps its line after it.
+-- Hunting contracts open the board or the journal's hunting tab (OnQuest, NpcController).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
-local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
-local Format = require(ReplicatedStorage.Shared.Util.Format)
 local CitySeasonState = require(script.Parent.Parent.CitySeasonState)
 local Device = require(script.Parent.Parent.Device)
+local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
+local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
@@ -29,6 +37,7 @@ local NpcQuests = require(script.Parent.Parent.NpcQuests)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Preview = require(script.Parent.WorldMap.Preview)
+local QuestDialog = require(script.Parent.QuestDialog)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestTalk = require(ReplicatedStorage.Shared.Logic.QuestTalk)
 local QuestText = require(script.Parent.Parent.QuestText)
@@ -41,6 +50,7 @@ local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local Window = require(script.Parent.Parent.Components.Window)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
@@ -50,21 +60,28 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type Props = {
 	NpcId: Fusion.UsedAs<string?>,
 	OnService: (service: string) -> (),
-	OnQuest: (row: NpcQuests.Row) -> (),
+	OnQuest: (row: NpcQuests.Row) -> (), -- a hunting contract's row (the board, the journal's hunting tab)
+	Close: (() -> ())?,
 }
+
+-- What the pane shows: a quest (a row of UI/NpcQuests) or a talk step (by its quest); nil = the NPC's line and list.
+type Matter = { kind: "quest" | "talk", row: NpcQuests.Row?, quest: string? }
 
 local GOSSIP_LINES = 3
 local HIDDEN_SERVICES: { [string]: boolean } = { story = true, talk = true }
+local FLASH_TIME = 1.6 -- seconds the reward of a hand-in stays over the next matter
+local CONTINUE_WAIT = 1.5 -- seconds to wait for the state of an accept / hand-in before moving on anyway
+local SETTLE = 0.25 -- the state of one accept / hand-in may come in several changes
 
 local MARK: { [string]: { glyph: string, color: Color3 } } = {
-	turnIn = { glyph = "?", color = Theme.Paper.Heading },
-	offer = { glyph = "!", color = Theme.Paper.Heading },
+	turnIn = { glyph = "?", color = Theme.Mark.Ready },
+	offer = { glyph = "!", color = Theme.Mark.Available },
 	active = { glyph = "…", color = Theme.Paper.TextMuted },
 	later = { glyph = "·", color = Theme.Paper.TextMuted },
 }
 
 -- S102: the `line` of a talk / deliver objective of an active quest that points at this NPC (story first, then side
--- quests), or nil. Owner 2026-12-09: only once that step is done (before it, the talk step's row asks for it).
+-- quests), or nil. Owner 2026-12-09: only once that step is done (before it, the talk step asks for it).
 local function questLine(def: Npcs.NpcDef): string?
 	local quests = State.Get({ "character", "quests" })
 	local class = State.Get({ "character", "class" })
@@ -152,215 +169,320 @@ local function lineText(use: Fusion.Use, key: string, args: { [string]: any }?):
 	return Text.get(use, key, resolved)
 end
 
-local function NpcDialog(scope: Scope, props: Props): Fusion.Child
+local function sameMatter(a: Matter?, b: Matter?): boolean
+	if a == nil or b == nil then
+		return a == b
+	end
+	if a.kind ~= b.kind then
+		return false
+	end
+	if a.kind == "talk" then
+		return a.quest == b.quest
+	end
+	local ra, rb = a.row, b.row
+	return ra ~= nil and rb ~= nil and ra.kind == rb.kind and ra.id == rb.id
+end
+
+-- One row of the NPC's list (a quest with its mark, or a talk step "»"): the mark, the category and the title.
+local function listRow(
+	s: Scope,
+	order: number,
+	height: number,
+	glyph: string,
+	color: Color3,
+	tag: string,
+	title: string,
+	muted: boolean,
+	strong: boolean,
+	onClick: () -> ()
+): Instance
+	return s:New("TextButton")({
+		Name = "Matter",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, height),
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = if muted then 0.5 else 0,
+		AutoButtonColor = not muted,
+		Text = "",
+		[OnEvent("Activated")] = function()
+			Sounds.play("click")
+			onClick()
+		end,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = color,
+				Thickness = if strong then Theme.Stroke.Normal else Theme.Stroke.Thin,
+				Transparency = if muted then 0.6 else 0.1,
+			}),
+			s:New("TextLabel")({
+				Size = UDim2.new(0, 32, 1, 0),
+				BackgroundTransparency = 1,
+				Text = glyph,
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Large,
+				TextColor3 = color,
+			}),
+			s:New("TextLabel")({
+				Position = UDim2.fromOffset(34, 0),
+				Size = UDim2.new(1, -40, 1, 0),
+				BackgroundTransparency = 1,
+				RichText = true,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Text = if tag ~= ""
+					then `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {title}`
+					else title,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = if height < Theme.Size.RowHeight then Theme.TextSize.Small else Theme.TextSize.Body,
+				TextColor3 = if muted then Theme.Paper.TextMuted else Theme.Paper.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+		},
+	})
+end
+
+local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	local quests = State.Value({ "character", "quests" })
 	local level = State.Value({ "character", "level" })
+	local class = State.Value({ "character", "class" })
 	local frozenOld = State.Value({ "character", "expFrozen" })
 	local frozenUntil = State.Value({ "character", "expFrozenUntil" })
 	local def = scope:Computed(function(use): Npcs.NpcDef?
 		local id = use(props.NpcId)
 		return if id then Npcs.get(id) else nil
 	end)
-	local class = State.Value({ "character", "class" })
-	-- Owner 2026-12-09: the open talk step (Logic/QuestTalk) with the wrong answers already given and the NPC's reply,
-	-- and the line the NPC says after the right answer; both end with the visit.
-	type TalkView = {
-		step: QuestTalk.Step,
-		options: { QuestTalk.Option },
-		said: { [string]: boolean },
-		reply: string?,
-		busy: boolean?,
-	}
-	local talk = scope:Value(nil :: TalkView?)
-	local saidLine = scope:Value(nil :: string?)
-	scope:Observer(def):onChange(function()
-		talk:set(nil)
-		saidLine:set(nil)
+
+	-- Logic/WorldLayout over the measured body (above the footer)
+	local measured = scope:Value(Vector2.zero)
+	local layout = scope:Computed(function(use): WorldLayout.Conversation
+		local size = Scale.toVirtual(use(measured))
+		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
+		return WorldLayout.conversation({ w = size.X, h = size.Y }, device)
 	end)
-	-- The line is picked once per NPC visit (not on every quest state change).
-	local visitLine = scope:Computed(function(use): { key: string, args: { [string]: any }? }?
-		local d = use(def)
-		if not d then
-			return nil
-		end
-		local key, args = pickLine(d)
-		return { key = key, args = args }
-	end)
-	local line = scope:Computed(function(use): { key: string, args: { [string]: any }? }?
-		local view = use(talk)
-		if view then
-			return { key = view.reply or QuestTalk.openOf(view.step), args = nil }
-		end
-		local said = use(saidLine)
-		if said then
-			return { key = said, args = nil }
-		end
-		return use(visitLine)
+	local phone = scope:Computed(function(use): boolean
+		return use(layout).side == 0
 	end)
 
-	local function answer(npcId: string, option: QuestTalk.Option)
-		local view = Fusion.peek(talk)
-		if not view or view.busy then
+	local matter = scope:Value(nil :: Matter?)
+	-- the reply of a talk step said in this visit (the step itself is counted then, so QuestTalk.find forgets it)
+	type TalkReply = { quest: string, step: QuestTalk.Step, keys: { string } }
+	local talkReply = scope:Value(nil :: TalkReply?)
+	local talkBusy = scope:Value(false)
+	local flash = scope:Value(nil :: { title: string, reward: Quests.Reward }?)
+
+	-- The most important matter now (Logic/Dialogue.firstMatter); `accepted`: right after an accept.
+	local function pickMatter(accepted: boolean?): Matter?
+		local npcId = Fusion.peek(props.NpcId)
+		if not npcId then
+			return nil
+		end
+		local q = State.Get({ "character", "quests" })
+		local lvl = tonumber(State.Get({ "character", "level" })) or 1
+		local cls = State.Get({ "character", "class" })
+		local rows = NpcQuests.rows(q, lvl, npcId)
+		local steps = QuestTalk.pending(q, if type(cls) == "string" then cls else nil, npcId)
+		local index, talkQuest = Dialogue.firstMatter(rows :: any, steps :: any, accepted)
+		if index then
+			return { kind = "quest", row = rows[index] }
+		elseif talkQuest then
+			return { kind = "talk", quest = talkQuest }
+		end
+		return nil
+	end
+
+	local function show(next: Matter?)
+		talkReply:set(nil)
+		matter:set(next)
+	end
+
+	-- A new visit: the matter asked from outside (NpcQuests.Request) or the most important one.
+	local function start()
+		local request = Fusion.peek(NpcQuests.Request)
+		if request and request.npc == Fusion.peek(props.NpcId) then
+			NpcQuests.Request:set(nil)
+			show({ kind = "quest", row = request.row })
+		else
+			show(pickMatter(false))
+		end
+	end
+	start()
+	scope:Observer(def):onChange(start)
+	scope:Observer(NpcQuests.Request):onChange(function()
+		local request = Fusion.peek(NpcQuests.Request)
+		if request and request.npc == Fusion.peek(props.NpcId) then
+			start()
+		end
+	end)
+
+	local function close()
+		if props.Close then
+			props.Close()
+		end
+	end
+
+	-- After an accept / hand-in: the next matter once its state has come (or after CONTINUE_WAIT).
+	local waiting: { handedIn: boolean, token: number }? = nil
+	local tokens = 0
+	local function advance(token: number)
+		local w = waiting
+		if not w or w.token ~= token then
 			return
 		end
-		Sounds.play("click")
-		if not option.right then
-			local said = table.clone(view.said)
-			said[option.id] = true
-			talk:set({ step = view.step, options = view.options, said = said, reply = option.reply })
+		waiting = nil
+		local next = pickMatter(not w.handedIn)
+		if next then
+			show(next)
+		elseif w.handedIn then
+			show(nil)
+		else
+			close()
+		end
+	end
+	scope:Observer(quests):onChange(function()
+		local w = waiting
+		if w then
+			task.delay(SETTLE, advance, w.token)
+		end
+	end)
+	local function onDone(row: NpcQuests.Row, handedIn: boolean, reward: Quests.Reward)
+		local npcId = Fusion.peek(props.NpcId)
+		if handedIn then
+			local shown = { title = Text.now(`quest.{row.id}.title`), reward = reward }
+			flash:set(shown)
+			task.delay(FLASH_TIME, function()
+				if Fusion.peek(flash) == shown then
+					flash:set(nil)
+				end
+			end)
+		elseif NpcQuests.Hooks.accepted then
+			NpcQuests.Hooks.accepted(row)
+		end
+		if npcId and NpcQuests.Hooks.acted then
+			NpcQuests.Hooks.acted(npcId, handedIn)
+		end
+		tokens += 1
+		local token = tokens
+		waiting = { handedIn = handedIn, token = token }
+		task.delay(CONTINUE_WAIT, advance, token)
+	end
+
+	local questRow = scope:Computed(function(use): NpcQuests.Row?
+		local m = use(matter)
+		return if m and m.kind == "quest" then m.row else nil
+	end)
+	local questPane = QuestDialog.pane(scope, {
+		NpcId = props.NpcId,
+		Row = questRow,
+		Layout = layout,
+		Done = onDone,
+	})
+
+	-- The talk step on show (its reply once said in this visit).
+	local talkStep = scope:Computed(function(use): QuestTalk.Step?
+		local m = use(matter)
+		local npcId = use(props.NpcId)
+		if not m or m.kind ~= "talk" or not m.quest or not npcId then
+			return nil
+		end
+		local reply = use(talkReply)
+		if reply and reply.quest == m.quest then
+			return reply.step
+		end
+		local cls = use(class)
+		return QuestTalk.find(use(quests), if type(cls) == "string" then cls else nil, npcId, m.quest)
+	end)
+	local function sayLine(step: QuestTalk.Step, optionId: string)
+		local npcId = Fusion.peek(props.NpcId)
+		if not npcId or Fusion.peek(talkBusy) then
 			return
 		end
-		talk:set({ step = view.step, options = view.options, said = view.said, reply = view.reply, busy = true })
+		talkBusy:set(true)
 		task.spawn(function()
-			local ok, err = Net.Invoke("QuestTalk", npcId, view.step.quest)
-			if Fusion.peek(talk) == nil then
-				return -- the window moved on meanwhile
-			end
+			local ok, err = Net.Invoke("QuestTalk", npcId, step.quest)
+			talkBusy:set(false)
 			if ok then
-				talk:set(nil)
-				saidLine:set(QuestTalk.doneOf(view.step))
+				talkReply:set({ quest = step.quest, step = step, keys = QuestTalk.replyOf(step, optionId) })
 			else
-				talk:set({ step = view.step, options = view.options, said = view.said, reply = view.reply })
+				Sounds.play("error")
 				Toast.push(Text.now(err or "error.internal"), "error")
 			end
 		end)
 	end
 
-	-- One row of the exchange: an answer of the player (wrapped text, greyed once said).
-	local function answerRow(s: Scope, order: number, text: string, muted: boolean, onClick: () -> ()): Instance
-		return s:New("TextButton")({
-			Name = `Answer{order}`,
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-			BackgroundColor3 = Theme.Paper.Raised,
-			BackgroundTransparency = if muted then 0.5 else 0,
-			AutoButtonColor = not muted,
-			Text = "",
-			[OnEvent("Activated")] = function()
-				if not muted then
-					onClick()
+	-- The services of this NPC (the monk's EXP freeze: one button per time bought, owner 2026-12-11).
+	local services = scope:Computed(function(use): { { id: string, key: string, args: { [string]: any }? } }
+		local d = use(def)
+		local out: { { id: string, key: string, args: { [string]: any }? } } = {}
+		if not d then
+			return out
+		end
+		for _, service in d.services do
+			if HIDDEN_SERVICES[service] then
+				continue
+			end
+			if service == "expfreeze" then
+				if ExpFreeze.isFrozen(use(frozenOld), use(frozenUntil), Clock.now()) then
+					table.insert(out, { id = "expfreeze:off", key = "npc.service.expfreeze.off" })
 				end
-			end,
-			[Children] = {
-				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				s:New("UIStroke")({
-					Color = Theme.Paper.Heading,
-					Thickness = 1,
-					Transparency = if muted then 0.6 else 0.1,
-				}),
-				s:New("TextLabel")({
-					Position = UDim2.fromOffset(12, 0),
-					Size = UDim2.new(1, -20, 1, 0),
-					BackgroundTransparency = 1,
-					TextWrapped = true,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					Text = `“{text}”`,
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = if muted then Theme.Paper.TextMuted else Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-			},
-		})
-	end
+				for _, option in Config.ExpFreeze.options do
+					table.insert(out, {
+						id = `expfreeze:{option.id}`,
+						key = `npc.service.expfreeze.{option.id}`,
+						args = { gold = Format.short(ExpFreeze.freezeCost(use(level) or 1, option.id)) },
+					})
+				end
+				continue
+			end
+			table.insert(out, { id = service, key = `npc.service.{service}` })
+		end
+		return out
+	end)
 
-	local preview = Preview.new(scope, nil, { portrait = true })
-	local function showPortrait()
-		local d = Fusion.peek(def)
-		preview.show(
-			if d and d.body ~= "board"
-				then { kind = "npc", id = d.id, glyph = d.icon }
-				else { kind = "glyph", id = "", glyph = if d then d.icon else "?", color = Theme.Paper.Text }
-		)
-	end
-	scope:Observer(def):onChange(showPortrait)
-	task.defer(showPortrait)
-
-	local rows = scope:Computed(function(use, s: Scope): { Instance }
+	-- The NPC's matters as list rows (talk steps, then the quests of UI/NpcQuests), without the one on show.
+	local function matterRows(use: Fusion.Use, s: Scope, first: number, height: number): { Instance }
 		local d = use(def)
 		local list: { Instance } = {}
 		if not d then
 			return list
 		end
-		local order = 0
-		-- Owner 2026-12-09: the exchange of a talk step replaces the list until it ends
-		local view = use(talk)
-		if view then
-			for _, option in view.options do
-				order += 1
-				local muted = view.said[option.id] == true or view.busy == true
-				table.insert(
-					list,
-					answerRow(s, order, lineText(use, option.key, option.args), muted, function()
-						answer(d.id, option)
-					end)
-				)
+		local current = use(matter)
+		local order = first
+		local cls = use(class)
+		for _, step in QuestTalk.pending(use(quests), if type(cls) == "string" then cls else nil, d.id) do
+			local m: Matter = { kind = "talk", quest = step.quest }
+			if sameMatter(m, current) then
+				continue
 			end
 			order += 1
+			local category = Quests.categoryOf(step.quest) or step.kind
 			table.insert(
 				list,
-				Button(s, {
-					LayoutOrder = order,
-					Text = Text.T(s, "quest.back"),
-					Variant = "secondary",
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					OnClick = function()
-						talk:set(nil)
-					end,
-				})
-			)
-			return list
-		end
-		local talkSteps = QuestTalk.pending(use(quests), use(class), d.id)
-		for _, step in talkSteps do
-			order += 1
-			local tag = TextCase.upper(Text.get(use, `quest.tab.{Quests.categoryOf(step.quest) or step.kind}`))
-			table.insert(
-				list,
-				s:New("TextButton")({
-					Name = `Talk_{step.quest}`,
-					LayoutOrder = order,
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					BackgroundColor3 = Theme.Paper.Raised,
-					Text = "",
-					[OnEvent("Activated")] = function()
-						Sounds.play("click")
-						saidLine:set(nil)
-						talk:set({ step = step, options = QuestTalk.options(step), said = {} })
-					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIStroke")({ Color = Theme.Paper.Heading, Thickness = 2, Transparency = 0.1 }),
-						s:New("TextLabel")({
-							Size = UDim2.new(0, 36, 1, 0),
-							BackgroundTransparency = 1,
-							Text = "»",
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = Theme.Paper.Heading,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(38, 0),
-							Size = UDim2.new(1, -46, 1, 0),
-							BackgroundTransparency = 1,
-							RichText = true,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							Text = `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {Text.get(
-								use,
-								if step.objective.type == "deliver" then "quest.talk.rowDeliver" else "quest.talk.row",
-								{ quest = Text.get(use, `quest.{step.quest}.title`) }
-							)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-					},
-				})
+				listRow(
+					s,
+					order,
+					height,
+					"»",
+					Theme.Mark.Primary,
+					TextCase.upper(Text.get(use, `quest.tab.{category}`)),
+					Text.get(
+						use,
+						if step.objective.type == "deliver" then "quest.talk.rowDeliver" else "quest.talk.row",
+						{ quest = Text.get(use, `quest.{step.quest}.title`) }
+					),
+					false,
+					true,
+					function()
+						show(m)
+					end
+				)
 			)
 		end
-		local questRows = NpcQuests.rows(use(quests), use(level) or 1, d.id)
-		for _, row in questRows do
+		for _, row in NpcQuests.rows(use(quests), use(level) or 1, d.id) do
+			local m: Matter = { kind = "quest", row = row }
+			if sameMatter(m, current) then
+				continue
+			end
 			order += 1
 			local style = MARK[row.mode]
 			local contract = if row.kind == "contract" then Quests.Contracts.get(row.id) else nil
@@ -383,77 +505,86 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 			local tag = TextCase.upper(Text.get(use, `quest.tab.{row.category}`))
 			table.insert(
 				list,
-				s:New("TextButton")({
-					Name = `Quest_{row.id}`,
-					LayoutOrder = order,
+				listRow(
+					s,
+					order,
+					height,
+					style.glyph,
+					style.color,
+					tag,
+					`{title}{suffix}`,
+					row.mode == "later",
+					row.mode == "turnIn" or row.mode == "offer",
+					function()
+						if row.kind == "contract" then
+							props.OnQuest(row)
+						else
+							show(m)
+						end
+					end
+				)
+			)
+		end
+		return list
+	end
+
+	local function serviceButtons(use: Fusion.Use, s: Scope, first: number, primaryFirst: boolean): { Instance }
+		local list: { Instance } = {}
+		for i, service in use(services) do
+			table.insert(
+				list,
+				Button(s, {
+					LayoutOrder = first + i,
+					Text = Text.T(s, service.key, service.args),
+					Variant = if primaryFirst and i == 1 then "primary" else "secondary",
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					BackgroundColor3 = Theme.Paper.Raised,
-					BackgroundTransparency = if row.mode == "later" then 0.5 else 0,
-					AutoButtonColor = row.mode ~= "later",
-					Text = "",
-					[OnEvent("Activated")] = function()
-						Sounds.play("click")
-						props.OnQuest(row)
+					OnClick = function()
+						props.OnService(service.id)
 					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIStroke")({
-							Color = style.color,
-							Thickness = if row.mode == "turnIn" or row.mode == "offer" then 2 else 1,
-							Transparency = if row.mode == "later" then 0.6 else 0.1,
-						}),
-						s:New("TextLabel")({
-							Size = UDim2.new(0, 36, 1, 0),
-							BackgroundTransparency = 1,
-							Text = style.glyph,
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = style.color,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(38, 0),
-							Size = UDim2.new(1, -46, 1, 0),
-							BackgroundTransparency = 1,
-							RichText = true,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							Text = `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {title}{suffix}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if row.mode == "later" then Theme.Paper.TextMuted else Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-					},
 				})
 			)
 		end
-		-- Owner 2026-12-11: the monk's EXP freeze is one button per time bought (with its price) and, while frozen, one to
-		-- unfreeze early ("expfreeze:<option id>" / "expfreeze:off", NpcController.OpenService)
-		local services: { { id: string, key: string, args: { [string]: any }? } } = {}
-		for _, service in d.services do
-			if HIDDEN_SERVICES[service] then
-				continue
-			end
-			if service == "expfreeze" then
-				if ExpFreeze.isFrozen(use(frozenOld), use(frozenUntil), Clock.now()) then
-					table.insert(services, { id = "expfreeze:off", key = "npc.service.expfreeze.off" })
-				end
-				for _, option in Config.ExpFreeze.options do
-					table.insert(services, {
-						id = `expfreeze:{option.id}`,
-						key = `npc.service.expfreeze.{option.id}`,
-						args = { gold = Format.short(ExpFreeze.freezeCost(use(level) or 1, option.id)) },
-					})
-				end
-				continue
-			end
-			table.insert(services, { id = service, key = `npc.service.{service}` })
+		return list
+	end
+
+	-- The home: the NPC's line in the bubble ((i) for the rest of a shortened greeting), then its matters (and on a
+	-- phone its services).
+	local visitLine = scope:Computed(function(use): { key: string, args: { [string]: any }? }?
+		local d = use(def)
+		if not d then
+			return nil
 		end
-		if #questRows == 0 and #services == 0 and #talkSteps == 0 then
-			order += 1
+		local key, args = pickLine(d)
+		return { key = key, args = args }
+	end)
+	local homeRows = scope:Computed(function(use, s: Scope): { Instance }
+		local list: { Instance } = {}
+		if use(matter) ~= nil then
+			return list
+		end
+		local l = use(visitLine)
+		local bubble = QuestDialog.bubble(s, 10, if l then lineText(use, l.key, l.args) else "", use(layout).bubble)
+		-- owner 2026-10-21: a greeting shortened to its first sentence keeps the rest behind an "i" (`<key>.info`)
+		if l and Locale.has(`{l.key}.info`, use(Text.Lang)) then
+			InfoTip.new(s, {
+				Name = "LineInfo",
+				Text = Text.get(use, `{l.key}.info`),
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, WorldLayout.BUBBLE_PAD - 4, 0, 4 - WorldLayout.BUBBLE_PAD),
+			}).Parent =
+				bubble
+		end
+		table.insert(list, bubble)
+		local rows = matterRows(use, s, 20, Theme.Size.RowHeight)
+		for _, row in rows do
+			table.insert(list, row)
+		end
+		local phoneServices: { any } = if use(phone) then use(services) else {}
+		if #rows == 0 and #phoneServices == 0 and (use(phone) or #use(services) == 0) then
 			table.insert(
 				list,
 				s:New("TextLabel")({
-					LayoutOrder = order,
+					LayoutOrder = 19,
 					Size = UDim2.new(1, 0, 0, 30),
 					BackgroundTransparency = 1,
 					Text = Text.get(use, "quest.nothing"),
@@ -464,24 +595,57 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 				})
 			)
 		end
-		if #questRows + #talkSteps > 0 and #services > 0 then
-			order += 1
-			table.insert(
-				list,
-				s:New("Frame")({ LayoutOrder = order, Size = UDim2.new(1, 0, 0, 4), BackgroundTransparency = 1 })
-			)
+		if use(phone) then
+			for _, button in serviceButtons(use, s, 200, #rows == 0) do
+				table.insert(list, button)
+			end
 		end
-		for i, service in services do
-			order += 1
+		return list
+	end)
+
+	-- A talk step: the NPC's opening (or its reply once said), the player's line or the two tones.
+	local talkRows = scope:Computed(function(use, s: Scope): { Instance }
+		local list: { Instance } = {}
+		local step = use(talkStep)
+		if not step then
+			return list
+		end
+		local reply = use(talkReply)
+		local said = reply ~= nil and reply.quest == step.quest
+		local category = Quests.categoryOf(step.quest) or step.kind
+		table.insert(list, QuestDialog.head(s, use, 10, category, Text.get(use, `quest.{step.quest}.title`), nil))
+		local line: string
+		if said and reply then
+			local texts: { string } = {}
+			for _, key in reply.keys do
+				table.insert(texts, Text.get(use, key))
+			end
+			line = table.concat(texts, " ")
+		else
+			line = Text.get(use, QuestTalk.openOf(step))
+		end
+		table.insert(list, QuestDialog.bubble(s, 11, line, use(layout).bubble))
+		if said then
+			return list
+		end
+		local options = QuestTalk.options(step)
+		local tone = #options > 1
+		table.insert(
+			list,
+			QuestDialog.caption(s, 12, Text.get(use, if tone then "quest.dialog.tone" else "quest.dialog.say"))
+		)
+		local busy = use(talkBusy)
+		for i, option in options do
 			table.insert(
 				list,
-				Button(s, {
-					LayoutOrder = order,
-					Text = Text.T(s, service.key, service.args),
-					Variant = if i == 1 and #questRows == 0 and #talkSteps == 0 then "primary" else "secondary",
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+				QuestDialog.choiceRow(s, {
+					Order = 12 + i,
+					Number = if tone then i else nil,
+					Text = `» „{lineText(use, option.key, option.args)}”`,
+					Muted = busy,
+					Strong = true,
 					OnClick = function()
-						props.OnService(service.id)
+						sayLine(step, option.id)
 					end,
 				})
 			)
@@ -489,117 +653,223 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 		return list
 	end)
 
-	-- Logic/WorldLayout over the measured content: the portrait, the line's box, the choices' top
-	local measured = scope:Value(Vector2.zero)
-	local layout = scope:Computed(function(use): WorldLayout.NpcDialog
-		local size = Scale.toVirtual(use(measured))
-		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
-		return WorldLayout.npcDialog({ w = size.X, h = size.Y }, device)
+	-- A hand-in's reward for a moment over the next matter (UI-ZASADY §1: one message in one place).
+	local flashRow = scope:Computed(function(use, s: Scope): { Instance }
+		local shown = use(flash)
+		if not shown then
+			return {}
+		end
+		local parts = { Text.get(use, "quest.dialog.handedIn", { title = shown.title }) }
+		if (shown.reward.exp or 0) > 0 then
+			table.insert(parts, `+{Text.get(use, "quest.reward.exp", { exp = Format.number(shown.reward.exp) })}`)
+		end
+		if (shown.reward.gold or 0) > 0 then
+			table.insert(parts, `+{Text.get(use, "quest.reward.gold", { gold = Format.number(shown.reward.gold) })}`)
+		end
+		return {
+			s:New("TextLabel")({
+				Name = "Flash",
+				LayoutOrder = 1,
+				Size = UDim2.new(1, 0, 0, 36),
+				BackgroundColor3 = Theme.Paper.Sunken,
+				Text = table.concat(parts, "   "),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Mark.Ready,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					s:New("UIStroke")({ Color = Theme.Mark.Ready, Thickness = Theme.Stroke.Normal }),
+				},
+			}),
+		}
 	end)
-	local function beside(top: number, height: number): (Fusion.Computed<UDim2>, Fusion.Computed<UDim2>)
-		return scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(use(layout).portrait.w + 16, top)
-		end),
-			scope:Computed(function(use): UDim2
-				return UDim2.new(1, -use(layout).portrait.w - 16, 0, height)
-			end)
-	end
-	local namePosition, nameSize = beside(0, 32)
-	local rolePosition, roleSize = beside(32, 20)
 
-	return {
+	-- A phone lists the other matters and the services at the end of a matter's pane.
+	local phoneOthers = scope:Computed(function(use, s: Scope): { Instance }
+		local list: { Instance } = {}
+		if not use(phone) or use(matter) == nil then
+			return list
+		end
+		local rows = matterRows(use, s, 101, Theme.Size.RowHeight)
+		local buttons = serviceButtons(use, s, 200, false)
+		if #rows + #buttons == 0 then
+			return list
+		end
+		table.insert(list, QuestDialog.caption(s, 100, Text.get(use, "quest.dialog.others")))
+		for _, row in rows do
+			table.insert(list, row)
+		end
+		for _, button in buttons do
+			table.insert(list, button)
+		end
+		return list
+	end)
+
+	-- PC: "Inne sprawy" and the services under the bust (the home lists the matters in the pane).
+	local sideRows = scope:Computed(function(use, s: Scope): { Instance }
+		local list: { Instance } = {}
+		if use(phone) then
+			return list
+		end
+		local rows: { Instance } = if use(matter) ~= nil then matterRows(use, s, 1, Theme.Size.MinTouch) else {}
+		if #rows > 0 then
+			table.insert(list, QuestDialog.caption(s, 0, Text.get(use, "quest.dialog.others")))
+			for _, row in rows do
+				table.insert(list, row)
+			end
+		end
+		local primaryFirst = use(matter) == nil and #matterRows(use, s, 1, Theme.Size.MinTouch) == 0
+		for _, button in serviceButtons(use, s, 100, primaryFirst) do
+			table.insert(list, button)
+		end
+		return list
+	end)
+
+	local preview = Preview.new(scope, nil, { portrait = true })
+	local function showPortrait()
+		local d = Fusion.peek(def)
+		preview.show(
+			if d and d.body ~= "board"
+				then { kind = "npc", id = d.id, glyph = d.icon }
+				else { kind = "glyph", id = "", glyph = if d then d.icon else "?", color = Theme.Paper.Text }
+		)
+	end
+	scope:Observer(def):onChange(showPortrait)
+	task.defer(showPortrait)
+
+	local function npcText(use: Fusion.Use, suffix: string?): string
+		local d = use(def)
+		if not d then
+			return ""
+		end
+		return if suffix then Text.get(use, `npc.{d.id}.{suffix}`) else Text.get(use, d.nameKey)
+	end
+
+	local content = {
 		scope:New("Frame")({
 			Name = "Measure",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 			[Out("AbsoluteSize")] = measured,
 		}),
+		-- the bust: an iron frame with an amber glow round it
 		scope:New("Frame")({
-			Name = "Portrait",
+			Name = "PortraitGlow",
+			Position = UDim2.fromOffset(Theme.Stroke.Room, Theme.Stroke.Room),
 			Size = scope:Computed(function(use): UDim2
 				local portrait = use(layout).portrait
-				return UDim2.fromOffset(portrait.w, portrait.h)
+				return UDim2.fromOffset(portrait.w - 2 * Theme.Stroke.Room, portrait.h - 2 * Theme.Stroke.Room)
 			end),
 			BackgroundColor3 = Theme.Paper.Sunken,
-			ClipsDescendants = true,
 			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Large }),
-				scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = 3 }),
-				preview.frame,
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+				scope:New("UIStroke")({
+					Color = Theme.Mark.Primary,
+					Thickness = Theme.Stroke.Room,
+					Transparency = 0.65,
+				}),
+				scope:New("Frame")({
+					Name = "Portrait",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundColor3 = Theme.Paper.Sunken,
+					ClipsDescendants = true,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+						scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thick }),
+						preview.frame,
+					},
+				}),
 			},
 		}),
 		scope:New("TextLabel")({
 			Name = "Name",
-			Position = namePosition,
-			Size = nameSize,
+			Position = scope:Computed(function(use): UDim2
+				local l = use(layout)
+				return if use(phone)
+					then UDim2.fromOffset(l.portrait.w + 12, 4)
+					else UDim2.fromOffset(0, l.portrait.h + 6)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local l = use(layout)
+				return if use(phone) then UDim2.new(1, -(l.portrait.w + 12), 0, 30) else UDim2.fromOffset(l.side, 30)
+			end),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
-				local d = use(def)
-				return if d then Text.get(use, d.nameKey) else ""
+				return npcText(use)
 			end),
 			FontFace = Theme.Fonts.Display,
-			TextSize = Theme.TextSize.Title,
+			TextSize = Theme.TextSize.Large,
 			TextColor3 = Theme.Paper.Heading,
-			TextXAlignment = Enum.TextXAlignment.Left,
+			TextXAlignment = scope:Computed(function(use): Enum.TextXAlignment
+				return if use(phone) then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+			end),
 			TextTruncate = Enum.TextTruncate.AtEnd,
 		}),
 		scope:New("TextLabel")({
 			Name = "Role",
-			Position = rolePosition,
-			Size = roleSize,
+			Position = scope:Computed(function(use): UDim2
+				local l = use(layout)
+				return if use(phone)
+					then UDim2.fromOffset(l.portrait.w + 12, 34)
+					else UDim2.fromOffset(0, l.portrait.h + 36)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local l = use(layout)
+				return if use(phone) then UDim2.new(1, -(l.portrait.w + 12), 0, 20) else UDim2.fromOffset(l.side, 20)
+			end),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
-				local d = use(def)
-				return if d then Text.get(use, `npc.{d.id}.role`) else ""
+				return npcText(use, "role")
 			end),
 			FontFace = Theme.Fonts.BodyMedium,
 			TextSize = Theme.TextSize.Small,
 			TextColor3 = Theme.Paper.TextMuted,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}),
-		-- owner 2026-10-21: a greeting shortened to its first sentence keeps the rest behind an "i" (`<key>.info`)
-		InfoTip.new(scope, {
-			Name = "LineInfo",
-			Text = scope:Computed(function(use): string
-				local l = use(line)
-				return if l then Text.get(use, `{l.key}.info`) else ""
+			TextXAlignment = scope:Computed(function(use): Enum.TextXAlignment
+				return if use(phone) then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			end),
-			Visible = scope:Computed(function(use): boolean
-				local l = use(line)
-				return l ~= nil and Locale.has(`{l.key}.info`, use(Text.Lang))
-			end),
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, 56),
-		}),
-		scope:New("TextLabel")({
-			Name = "Line",
-			Position = scope:Computed(function(use): UDim2
-				local box = use(layout).line
-				return UDim2.fromOffset(box.left, box.top)
-			end),
-			Size = scope:Computed(function(use): UDim2
-				local box = use(layout).line
-				return UDim2.fromOffset(box.right - box.left, box.bottom - box.top)
-			end),
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				local l = use(line)
-				return if l then `“{lineText(use, l.key, l.args)}”` else ""
-			end),
-			TextWrapped = true,
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Body,
-			TextColor3 = Theme.Paper.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
+			TextTruncate = Enum.TextTruncate.AtEnd,
 		}),
 		scope:New("ScrollingFrame")({
-			Name = "Choices",
+			Name = "Others",
+			Visible = scope:Computed(function(use): boolean
+				return use(layout).others ~= nil
+			end),
 			Position = scope:Computed(function(use): UDim2
-				return UDim2.fromOffset(0, use(layout).choicesTop)
+				local box = use(layout).others
+				return if box then UDim2.fromOffset(box.left, box.top) else UDim2.new()
 			end),
 			Size = scope:Computed(function(use): UDim2
-				return UDim2.new(1, 0, 1, -use(layout).choicesTop)
+				local box = use(layout).others
+				return if box then UDim2.fromOffset(box.right - box.left, box.bottom - box.top) else UDim2.new()
+			end),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollBarThickness = 4,
+			[Children] = {
+				scope:New("UIListLayout")({
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, Theme.Padding.Small),
+				}),
+				scope:New("UIPadding")({
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingRight = UDim.new(0, Theme.Stroke.Room),
+				}),
+				sideRows :: any,
+			},
+		}),
+		scope:New("ScrollingFrame")({
+			Name = "Pane",
+			Position = scope:Computed(function(use): UDim2
+				local pane = use(layout).pane
+				return UDim2.fromOffset(pane.left, pane.top)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local pane = use(layout).pane
+				return UDim2.fromOffset(pane.right - pane.left, pane.bottom - pane.top)
 			end),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
@@ -612,14 +882,93 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 					Padding = UDim.new(0, Theme.Padding.Small),
 				}),
 				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
-					PaddingTop = UDim.new(0, 2),
+					PaddingRight = UDim.new(0, 14),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingBottom = UDim.new(0, Theme.Stroke.Room),
 				}),
-				rows :: any,
+				flashRow :: any,
+				homeRows :: any,
+				questPane.Rows :: any,
+				talkRows :: any,
+				phoneOthers :: any,
 			},
 		}),
 	}
+
+	-- Whether anything is left once the matter on show is put aside (else "Nie teraz" closes the window).
+	local function hasOthers(): boolean
+		local npcId = Fusion.peek(props.NpcId)
+		if not npcId then
+			return false
+		end
+		if #Fusion.peek(services) > 0 then
+			return true
+		end
+		local q = State.Get({ "character", "quests" })
+		local cls = State.Get({ "character", "class" })
+		local count = #NpcQuests.rows(q, tonumber(State.Get({ "character", "level" })) or 1, npcId)
+			+ #QuestTalk.pending(q, if type(cls) == "string" then cls else nil, npcId)
+		return count > 1
+	end
+
+	local talkSaid = scope:Computed(function(use): boolean
+		local step = use(talkStep)
+		local reply = use(talkReply)
+		return step ~= nil and reply ~= nil and reply.quest == step.quest
+	end)
+
+	-- The footer, right-aligned: [Nie teraz / Wróć / Zamknij]  [Przyjmij | Oddaj | Dalej]
+	local footer = {
+		Button(scope, {
+			Name = "Back",
+			LayoutOrder = 1,
+			Size = UDim2.fromOffset(170, Theme.Size.ButtonHeight),
+			Variant = "ghost",
+			Text = scope:Computed(function(use): string
+				local m = use(matter)
+				if m == nil then
+					return Text.get(use, "quest.dialog.close")
+				end
+				return Text.get(
+					use,
+					if m.kind == "quest" and use(questPane.Offer) then "quest.notNow" else "quest.back"
+				)
+			end),
+			OnClick = function()
+				if Fusion.peek(matter) == nil or not hasOthers() then
+					close()
+				else
+					show(nil)
+				end
+			end,
+		}),
+		QuestDialog.amber(scope, {
+			LayoutOrder = 2,
+			Text = scope:Computed(function(use): string?
+				local m = use(matter)
+				if m == nil then
+					return nil
+				elseif m.kind == "talk" then
+					return if use(talkSaid) then Text.get(use, "quest.next") else nil
+				end
+				return use(questPane.PrimaryText)
+			end),
+			Disabled = scope:Computed(function(use): boolean
+				local m = use(matter)
+				return m ~= nil and m.kind == "quest" and use(questPane.PrimaryDisabled)
+			end),
+			OnClick = function()
+				local m = Fusion.peek(matter)
+				if m and m.kind == "talk" then
+					show(pickMatter(false))
+				elseif m then
+					questPane.Primary()
+				end
+			end,
+		}),
+	}
+	return { Content = content, Footer = footer }
 end
 
 return NpcDialog

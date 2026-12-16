@@ -468,7 +468,7 @@ local function turnIn(player: Player, npcId: string): (boolean, string?)
 end
 
 -- S101b: the player's answer on a quest page (story or side). The page's NPC (giver for an offer page, turn-in NPC for
--- the hand-in page) must be near and the page shown now (Logic/Dialogue.canSay); once per character and quest. An
+-- the hand-in page) must be near and the page shown now (Logic/Dialogue.canSay); each answer once (Q-dialogi). An
 -- `item` answer gives a small consumable of Config.Dialogue.gifts; without the backpack space nothing is saved (the
 -- player can answer later, another answer works at once). `hint` and `focus` the client reads from `said`.
 local function say(player: Player, questId: string, choiceId: string): (boolean, string?)
@@ -510,7 +510,12 @@ local function say(player: Player, questId: string, choiceId: string): (boolean,
 		InventoryService.GiveNew(player, effect.id, effect.n)
 		Net.Fire(player, "Toast", "quest.say.gift", { item = `#item:{effect.id}:0`, n = effect.n }, "success")
 	end
-	PlayerStateService.Set(player, { "character", "quests", "said", questId }, choiceId)
+	-- Q-dialogi: the first answer under the quest, later ones under "<questId>/<choiceId>" (Dialogue.saidSlot)
+	PlayerStateService.Set(
+		player,
+		{ "character", "quests", "said", Dialogue.saidSlot(char.quests, questId, choiceId) },
+		choiceId
+	)
 	return true, nil
 end
 

@@ -5,10 +5,15 @@
 -- region (kind "contract", id = contract_<level>). S134k: at most one contract row per mode at a giver (the board, the
 -- Huntmaster, the region's scout) for every contract it takes back ("turnIn"), gives ("offer") or has running ("active"),
 -- `count` = how many; the row opens the board window or the journal's hunting tab.
+-- Q-dialogi (audit questy/R01 dialogi.md): one "Rozmowa" window shows a quest (UI/Screens/NpcDialog with the pane
+-- UI/Screens/QuestDialog). `Request` is the matter asked from outside (QuestController.OpenQuest: a row of this list);
+-- `Hooks` are what QuestController does after the conversation's accept / hand-in (the arrow to a new side quest, the
+-- reopen after a cutscene closed every window).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
@@ -20,6 +25,18 @@ export type Kind = "main" | "side" | "contract"
 export type Row = { kind: Kind, id: string, mode: Mode, level: number, category: Quests.Category, count: number? }
 
 local NpcQuests = {}
+
+local scope = Fusion.scoped(Fusion)
+
+-- The quest row the conversation should show (and at which NPC); the conversation takes it and clears it.
+NpcQuests.Request = scope:Value(nil :: { npc: string, row: Row }?)
+
+-- Set by QuestController.Init: `accepted(row)` after a successful accept, `acted(npcId, handedIn)` after an accept or
+-- hand-in (it reopens the conversation once a cutscene that closed it has played).
+NpcQuests.Hooks = {
+	accepted = nil :: ((row: Row) -> ())?,
+	acted = nil :: ((npcId: string, handedIn: boolean) -> ())?,
+}
 
 local ORDER: { [Mode]: number } = { turnIn = 1, offer = 2, active = 3, later = 4 }
 local KIND_ORDER: { [Kind]: number } = { main = 1, side = 2, contract = 3 }

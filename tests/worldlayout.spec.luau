@@ -442,54 +442,49 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	T.it("quest dialog: 3 lines of the page over the reward choice and the pinned buttons", function()
-		-- UI package C: the buttons are the window's footer, so the page and the choice share the body above it
-		local src = fs.readFile("src/client/UI/Screens/QuestDialog.luau")
-		T.expect(string.find(src, "return { Content = content, Footer = footer }", 1, true) ~= nil).toBe(true)
-		local problems: { string } = {}
-		for _, screen in screens() do
-			local content = bodyOf("questnpc", screen)
-			for _, choice in { false, true } do
-				local d = WorldLayout.questDialog(content, screen.device, choice)
-				negatives(`{screen.name} questnpc`, d, problems)
-				if d.bodyLines < 3 then
-					table.insert(problems, `{screen.name} choice {choice}: {d.bodyLines} lines < 3`)
+	-- Q-dialogi (audit questy/R01 dialogi.md): one "Rozmowa" window (NpcDialog with the quest pane QuestDialog): the
+	-- NPC's bust at the left on PC, a low head row on a phone; the bubble holds the longest line at the pane's width
+	-- and leaves room for the goal / reward cards and a question under it over the pinned footer.
+	T.it(
+		"conversation: a big bust on PC, the bubble holds the longest line, the pane keeps rows over the footer",
+		function()
+			local src = fs.readFile("src/client/UI/Screens/NpcDialog.luau")
+			T.expect(string.find(src, "return { Content = content, Footer = footer }", 1, true) ~= nil).toBe(true)
+			local problems: { string } = {}
+			local sample = WorldLayout.longestLine()
+			T.expect(TextCaps.chars(sample)).toBe(TextCaps.SURFACES.dialogPage.chars + 2)
+			for _, screen in screens() do
+				local content = bodyOf("npc", screen)
+				local d = WorldLayout.conversation(content, screen.device)
+				negatives(`{screen.name} npc`, d, problems)
+				local width = d.pane.right - d.pane.left - 14 - 2 * WorldLayout.BUBBLE_PAD
+				local need = TextCaps.lines(sample, WorldLayout.BODY, width) * WorldLayout.BODY
+				if d.bubble - 2 * WorldLayout.BUBBLE_PAD < need then
+					table.insert(problems, `{screen.name}: the bubble {d.bubble} < {need}`)
 				end
-				-- the choice at the bottom of the body, right over the footer
-				if math.abs(d.bodyTop + d.body + d.choice - content.h) > 1e-6 then
-					table.insert(problems, `{screen.name}: the choice is not over the buttons`)
+				if screen.device == "phone" then
+					if d.side ~= 0 or d.others ~= nil or d.portrait.h > d.head then
+						table.insert(problems, `{screen.name}: a phone has one column under its head row`)
+					end
+				else
+					local others = assert(d.others, "PC lists the other matters under the bust")
+					if d.portrait.w < 150 or others.top < d.portrait.h or d.pane.left < d.side then
+						table.insert(problems, `{screen.name}: the bust {d.portrait.w} or the columns overlap`)
+					end
+					-- "Inne sprawy" keeps a row and a service button under the bust
+					if others.bottom - others.top < 20 + 2 * WorldLayout.ROW then
+						table.insert(problems, `{screen.name}: {others.bottom - others.top} px under the bust`)
+					end
 				end
-				-- a phone's choice row: the label and four slots in one row
-				if choice and d.choiceLabel > 0 and d.choiceLabel + 4 * (d.slot + 14) > content.w then
-					table.insert(problems, `{screen.name}: the reward row does not fit`)
+				-- the bubble, then at least one row (the cards scroll in the pane) over the footer
+				local rows = math.floor((d.pane.bottom - d.pane.top - d.bubble) / WorldLayout.ROW + 1e-6)
+				if rows < 1 then
+					table.insert(problems, `{screen.name}: {rows} rows under the bubble`)
 				end
 			end
+			T.expect(problems).toEqual({})
 		end
-		T.expect(problems).toEqual({})
-	end)
-
-	T.it("NPC dialog: the box holds the longest line, the choices start under it with 2 rows", function()
-		local problems: { string } = {}
-		local sample = WorldLayout.longestLine()
-		T.expect(TextCaps.chars(sample)).toBe(TextCaps.SURFACES.dialogPage.chars + 2)
-		for _, screen in screens() do
-			local content = contentOf("npc", screen)
-			local d = WorldLayout.npcDialog(content, screen.device)
-			negatives(`{screen.name} npc`, d, problems)
-			local width = d.line.right - d.line.left
-			local need = TextCaps.lines(sample, WorldLayout.BODY, width) * WorldLayout.BODY
-			if d.line.bottom - d.line.top < need then
-				table.insert(problems, `{screen.name}: the line box {d.line.bottom - d.line.top} < {need}`)
-			end
-			if d.line.bottom > d.choicesTop or d.portrait.h > d.choicesTop then
-				table.insert(problems, `{screen.name}: the line runs into the choices`)
-			end
-			if WorldLayout.rows(d.choices) < 2 then
-				table.insert(problems, `{screen.name}: {WorldLayout.rows(d.choices)} choices < 2`)
-			end
-		end
-		T.expect(problems).toEqual({})
-	end)
+	)
 
 	T.it("party and friends: 3 rows on a phone, 5 on PC (a full party)", function()
 		local problems: { string } = {}
@@ -702,7 +697,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			{ id = "login", file = "LoginReward.luau", scroll = true },
 			{ id = "whatsnew", file = "WhatsNew.luau", scroll = true },
 			{ id = "areapicker", file = "AreaPicker.luau", scroll = false, ownRows = true },
-			{ id = "questnpc", file = "QuestDialog.luau", scroll = false },
+			{ id = "npc", file = "NpcDialog.luau", scroll = false },
 			{ id = "mailCompose", file = "MailCompose.luau", scroll = true },
 			{ id = "guildfound", file = "GuildFound.luau", scroll = true },
 		}

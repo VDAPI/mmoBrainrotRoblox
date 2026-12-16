@@ -87,7 +87,7 @@ local TargetController: any
 local TICK = 0.2 -- seconds between two placements of the hint
 local RESEND = 3 -- seconds before a client step is reported again (the state did not count it yet)
 -- Windows that are a conversation or a letter: the hint waits until they close.
-local BLOCKING = { "npc", "questnpc", "login", "whatsnew" }
+local BLOCKING = { "npc", "login", "whatsnew" }
 
 local scope = Fusion.scoped(Fusion)
 local phase = State.Value({ "session", "phase" })
