@@ -1,0 +1,149 @@
+{
+ "id": "miasto-R05",
+ "tytul": "Miasto R05: targowisko z sukiennicami, nowa świątynia, nowa gildia, większe miasto",
+ "obszar": "miasto",
+ "data": "2026-12-16",
+ "opis": "Twoje uwagi z 16.12: targowisko z sukiennicami zamiast domu aukcyjnego, nowa świątynia i gildia, trzy wersje większego układu miasta. Przy bryłach A/B oceń, która ma iść do gry. Mur bez dziur jest już poprawiony w kodzie.",
+ "karty": [
+  {
+   "id": "miasto.sukiennice-b",
+   "tytul": "Sukiennice z wieżą zegarową (dom aukcyjny), bryła B",
+   "wersja": "v3",
+   "opis": "Długa hala kupiecka na rynku obok spawnu, zamiast starego domu aukcyjnego. Ma kamienne arkady z kolorowymi markizami i kramami, wielki łupkowy dach z lukarnami, schodkowe szczyty i wieżę zegarową z czterema świecącymi tarczami. W środku jest nawa z kramami i wysoki podest licytatorki pod kotarą i żyrandolem.",
+   "zmiana": "Twoja prośba o targowisko z sukiennicami. Krytyk dał 4,0; potem doszły fugi i brud na kamieniu, arkady szersze do 6 studów, markizy, ciemna więźba i wyższy podest.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/sukiennice/kombo_B.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.sukiennice-a",
+   "tytul": "Sukiennice, bryła A (do porównania)",
+   "wersja": "v1",
+   "opis": "Niższa, długa hala z wysoką attyką, pinaklami i maszkaronami, z czterema narożnymi wieżyczkami. Krytyk uznał, że z placu wygląda bardziej jak kościół niż hala, dlatego poprawiana była bryła B.",
+   "zmiana": "Druga koncepcja bryły do wyboru.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/sukiennice/kombo_A.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.stragany",
+   "tytul": "Kramy targowiska (6 kramów + 8 rzeczy na plac)",
+   "wersja": "v3",
+   "opis": "Zestaw do targu wokół sukiennic: piekarz, sukiennik, garncarz, rybak, zielarz i handlarz pod dwuspadowym płótnem z szachulcowym szczytem. Każdy ma ciepłą latarnię i duży znak towaru nad ladą (precel, bela sukna, dzban, ryba, wianek, waga). Do tego wóz, beczki, skrzynie, kosz jabłek, studnia, tablica cen i stół pod daszkiem.",
+   "zmiana": "Krytyk dał 3,8; potem ciemniejsze szczyty, latarnia na każdym kramie, znaki towaru widoczne z daleka, ugięte i połatane płótna, lepszy chleb i lada.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/stragany/kombo.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.swiatynia-a",
+   "tytul": "Katedra Świtu (nowa świątynia)",
+   "wersja": "v3",
+   "opis": "Nowa świątynia od zera, w miejsce kwadratowej bryły. Gotycka katedra na tarasie, z dwiema wieżami zakończonymi otwartą złotą koroną-latarnią, rozetą-wschodem słońca, przyporami i szerokimi schodami ze strażnikami trzymającymi laski ze słońcem. W środku nawa z kolumnami, ławami i złotym dyskiem słońca nad ołtarzem. Bez prawdziwych symboli religijnych.",
+   "zmiana": "Krytyk dał 3,8; potem budżet z 59k do 35k trójkątów, strażnicy z laskami zamiast mieczy (żeby nic nie tworzyło krzyża), maswerk w oknach, mniej smug światła, korony na wieżach.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/swiatynia/kombo_A.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.swiatynia-b",
+   "tytul": "Świątynia, bryła B: rotunda z kopułą (do porównania)",
+   "wersja": "v1",
+   "opis": "Ośmioboczna rotunda z żebrowaną miedzianą kopułą, złotą koroną promieni, jedną dzwonnicą i kruchtą. Krytyk ocenił ją niżej od katedry (gładka kopuła, doklejona wieża), więc dalej poprawiana była katedra.",
+   "zmiana": "Druga koncepcja bryły do wyboru.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/swiatynia/kombo_B.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.gildia-b",
+   "tytul": "Dom Kompanii (nowa gildia), bryła B: Hala pod Chorągwiami",
+   "wersja": "v4",
+   "opis": "Siedziba gildii zwrócona szczytem do ulicy, z dwiema okrągłymi wieżami po bokach, oknem-słońcem, balkonem i ścianą chorągwi z godłami (wilk, kruk, dąb, topór). Na dziedzińcu czaszka smoka, w środku sala z długim stołem, dużym kominkiem, mapami i tarczami.",
+   "zmiana": "Krytyk dał 4,2 (lepsza od A); potem kamienie wież przestawione na mijankę, nowa czaszka smoka, drobniejszy mur, prawdziwe mapy i tarcze w sali, większy kominek, brud na elewacji.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/gildia/kombo_B.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.gildia-a",
+   "tytul": "Dom Kompanii, bryła A: dom z wieżą (do porównania)",
+   "wersja": "v3",
+   "opis": "Kamienny parter z łukowym portalem, szachulcowe piętro z loggią, wysoki dach z lukarnami i kwadratowa wieża z otwartą latarnią. Krytyk: 3,8, z 3/4 wygląda trochę jak duży dom mieszkalny.",
+   "zmiana": "Druga koncepcja bryły do wyboru.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/gildia/kombo_A.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.uklad-a",
+   "tytul": "Większe miasto, układ A: Gród na Wzgórzu",
+   "wersja": "v1",
+   "opis": "Miasto ok. 2 razy większe, na czterech tarasach: rynek na dole, miejsca klas wyżej, Iglica na szczycie, Kuźnia na półce pod Skałą Kowadła z krótkim tunelem. Pięć bram w stronę dróg Łąk. Najtańszy i najbezpieczniejszy wariant (ok. 4–5 sesji).",
+   "zmiana": "Twoja uwaga, że miasto jest za małe. Mapa z góry: budynki w skali, droga gracza od spawnu, widoki.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/uklad/uklad_A.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Dyrektor świata",
+   "etap": "Plan",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.uklad-b",
+   "tytul": "Większe miasto, układ B: Miasto Dwóch Brzegów (polecany)",
+   "wersja": "v1",
+   "opis": "Rzeka płynie przez miasto. Wysoki brzeg to zamek, świątynia i Plac Czterech Ścieżek, niski kupiecki to rynek i Arena, Sukiennice stoją na wyspie, Iglica i Krąg Maga na skale w stawie, do tego pięć mostów. Kuźnia z kołem wodnym przy wlocie rzeki, za północnym murem grań. Najwięcej efektu wow (ok. 5–6 sesji).",
+   "zmiana": "Rekomendacja dyrektora świata. Wymaga przesunięcia rzeki Łąk tak, by płynęła przez miasto.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/uklad/uklad_B.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Dyrektor świata",
+   "etap": "Plan",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.uklad-c",
+   "tytul": "Większe miasto, układ C: Kotlina pod Skałą",
+   "wersja": "v1",
+   "opis": "Miasto w misie pod pionową granią zamiast muru od północy, Kuźnia wysoko w skale za Tunelem Żaru, wodospad nad świątynią, staw w środku, Iglica na osobnej turni. Najbardziej dramatyczny, ale najdroższy (ok. 6–8 sesji), a kowal byłby daleko.",
+   "zmiana": "Trzecia koncepcja do wyboru.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R05/uklad/uklad_C.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Dyrektor świata",
+   "etap": "Plan",
+   "gdzie": "Jeszcze nie w grze."
+  }
+ ]
+}
