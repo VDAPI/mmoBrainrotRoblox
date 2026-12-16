@@ -14,6 +14,7 @@ local fs = require("@lune/fs")
 local Maps = require("../src/shared/Data/Maps")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Portals = require("../src/shared/Data/Portals")
+local PassGap = require("../src/shared/Logic/PassGap")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
@@ -150,12 +151,25 @@ end
 
 -- Ground between two maps' squares along a way (world studs). One line per way once its terrain exists.
 local GAP_HEIGHT: { [string]: HeightFn? } = {
-	wilczy_wawoz = optionalHeight("src/shared/Logic/PassTerrain.luau", "../src/shared/Logic/PassTerrain"),
+	-- Wolf Gorge: the strip written between the city and Duskwood (Logic/PassGap, prototype layout)
+	wilczy_wawoz = (function(): HeightFn?
+		for _, gap in PassGap.all(true) do
+			if gap.pass.id == "wilczy_wawoz" then
+				return gap.height
+			end
+		end
+		return nil
+	end)(),
 }
 
 -- Whether a way's terrain is built on this branch (nil = ready, a string = why the height checks are pending).
 local READY: { [string]: () -> string? } = {
 	city_meadows = function()
+		-- the Meadows' cut canyon and the city's cutting are built only with the place's switch on (Lune: off); the
+		-- seam with the switch forced on is checked in tests/worldseam.spec
+		if not WorldLayout.proto then
+			return "the cut canyon needs the prototype switch (covered by tests/worldseam.spec)"
+		end
 		-- the Meadows' west canyon must run out to the map's edge where the way enters (today it ends at the portal)
 		local at = protoOffset("meadows")
 		local s = squares.meadows
@@ -175,6 +189,11 @@ local READY: { [string]: () -> string? } = {
 	wilczy_wawoz = function()
 		if not GAP_HEIGHT.wilczy_wawoz then
 			return "Logic/PassTerrain (Wolf Gorge) is not on this branch yet"
+		end
+		-- the city's height function lays the gorge over its ground only with the place's switch on (Lune: off);
+		-- the joins with the switch forced on are checked in tests/passterrain.spec
+		if not WorldLayout.proto then
+			return "the city's gorge overlay needs the prototype switch (covered by tests/passterrain.spec)"
 		end
 		return nil
 	end,

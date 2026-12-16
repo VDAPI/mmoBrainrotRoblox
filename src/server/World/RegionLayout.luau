@@ -27,6 +27,7 @@ local Portals = require(Shared.Data.Portals)
 local RegionTerrain = require(Shared.Logic.RegionTerrain)
 local SignSpots = require(Shared.Logic.SignSpots)
 local WorldGen = require(Shared.Logic.WorldGen)
+local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local RegionLayout = {}
 
@@ -60,6 +61,8 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		margin = writer.margin,
 		pace = ctx.pace,
 		topOf = if T.rim then T.blockTop else nil,
+		-- open world S1: the margin over an open neighbour's square stays the neighbour's (nil when the prototype is off)
+		clip = WorldSeam.blockClip(mapId),
 	})
 	stats.terrainMs = (os.clock() - t0) * 1000
 	stats.writeMs = writing * 1000

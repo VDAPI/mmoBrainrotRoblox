@@ -374,6 +374,7 @@ function WorldBuilder.buildLate()
 	if not root then
 		return
 	end
+	local lateStarted = os.clock()
 	-- open world S1 prototype: the walked passes' strips between the maps, their walls, the city edge's gaps
 	-- (World/PassWriter; the strips need no map but the city's folder for the edge)
 	if WorldLayout.proto and WorldBuilder.built.city then
@@ -386,7 +387,6 @@ function WorldBuilder.buildLate()
 			log:error("open world passes failed: %s", tostring(err))
 		end
 	end
-	local lateStarted = os.clock()
 	for _, id in table.clone(WorldBuilder.late) do
 		local map = Maps.get(id)
 		if map and not WorldBuilder.built[id] then
