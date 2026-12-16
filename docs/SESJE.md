@@ -17524,3 +17524,17 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   `Data/Skills/Hunter` (przełomy R4), powody w `tools/balance_reasons.luau`; teksty węzłów PL/EN z liczbami.
 - Testy przypinające liczby: `hunterfocus.spec` (logika ładowania na jednostkowym czasie), `huntermarksman.spec`,
   `huntervenom.spec` (wartości z reguł). Tabela 6 podgałęzi i cele §7 w DECYZJE „Łowca A P8”.
+
+## HUD R02: przebudowa HUD i okien, scalenie z main (2026-12-16)
+- Pakiety R02 (fale 0–3, opis w `docs/zespol/hud/R02/WPISY-*.md`, plan `docs/zespol/hud/R02-PLAN.md`): F0a tokeny
+  (`Data/UiPalette`, `Theme`), F0b komponenty (`UI/Wood`, `Window`, `Modal`, `Button`, `Toggle`, `Segmented`,
+  `RarityFrame`, `ItemSlot`, `Bar`), F0c i ikony (atlasy `ui_hudicons_01/02`, `ui_hudframes_01`, `ui_hudfx_01`,
+  `tools/icons/build_hud_r02.py`), uklad / uklad-2 (`HudZones`, `PhoneHud`, `HudStack`, rozcięty `Hud/init`),
+  dostosowanie (`Logic/HudLayout`, `UI/HudSlots`, edytor „Układ HUD”), pasek, cel, efekty, telefon, postać, grupa,
+  kolumna, minimapa, komunikaty, śmierć, czat, dymki, modal, okno, sloty, kontrolki.
+- Scalenie `origin/main` (walka A–G, questy, drzewka) w `hud/r02`: konflikty w 16 plikach rozwiązane wg zasady „wygląd
+  R02, zachowania main” (`PhoneHud`, `SkillBar`, `MobileSkills`, `JumpButton`, `EffectIcons`, `TargetFrame`, `CastBar`,
+  `BossCastBar`, `PotionBar`, `LowHpVignette`, `Hud/init`, `Portrait`, `Keybinds`, Localization, testy); `ChapterCard` na
+  `Wood.frame`, `Sfx gather.herb` przywrócony, `PartyState.HARMFUL.challenged`, wiersze `""` w `Data/UiArtSheets`.
+- Testy: `phonehud.spec` (łuk walka-G → miary na łukach R02), `keybinds.spec` (F1–F5), `textargs.spec`, fixture
+  `textcaps/A` (`effect.fromSkill`); dane wiki z `wikidump`.

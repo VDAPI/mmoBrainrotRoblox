@@ -667,4 +667,12 @@ Model z własnym terenem, NPC i światłami (kuźnia, koszary): sekcja `tools/ki
   `x`/`z`, trasa eskorty `<kraina>.route.<nazwa>` z `path`) i użyj go: `reachAt(id, r, place)` (Main/Side),
   `Talk.hintAt(id, place)`, `Talk.escortAt(npc, id, r, place, routeId)`, `Talk.joinAt(Talk.follow(...), id)`, spotkanie
   `{ at = id }`. Dopisz linię miejsca do `BEFORE` w `tests/questplace.spec`; `lune run tools/quest_places.luau` = 0 gołych.
-||||||| 4eff9011
+
+## Element HUD w układzie gracza (HUD R02 dostosowanie, 2026-12-16)
+1. Id w `Logic/HudLayout.SPECS` (`zone`, `phone`, `hide = false` dla nieukrywalnych, `only` dla jednego urządzenia)
+   i klucz `hud.layout.el.<id>` w pl i en.
+2. Jeden korzeń (`GuiObject`) o stałym rozmiarze bazowym w warstwie HUD (Screens Root albo `HudGate.Layer`), bez
+   własnego UIScale nad nim.
+3. Po zbudowaniu: `HudSlots.bind(scope, "<id>", root)` (opcje `{ place = false }`, `{ scale = false }`,
+   `{ hide = false }`); pozycja, skala i ukrycie gracza wygrywają z własnymi. Przycisk telefonu: `TouchControl.bindPhone`.
+4. Element kolumny (`HudSlots.join`) nie obsługuje ukrycia sam. Szczegóły: `docs/zespol/hud/R02/WPISY-dostosowanie.md`.
