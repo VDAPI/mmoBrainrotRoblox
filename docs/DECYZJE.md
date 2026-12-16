@@ -7898,3 +7898,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Stroje B w grze: warstwy z własnymi teksturami (bez barw ról i barwnika), aureola Kapłana jako część sztywna, świecenie
   aureoli i kryształu Astrologa = kula Neon + PointLight z danych; w podglądzie garderoby i na posągach warstwy pocięte
   po częściach ciała (`kb_<strój>`). Do czasu wgrania paczki strój wygląda jak podstawowy zestaw klasy.
+- 2026-12-16 (miasto): Logic/TownLamps keeps lamps MODEL_MARGIN (6) studs off the Blender buildings' core rects (1 in the tight fallback); Studio showed the tavern's door pair and a street lamp standing in its terrace and stairs. Lamps regenerated.

@@ -12,6 +12,7 @@
 local Quests = require("../Data/Quests")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
+local TownModels = require("./TownModels")
 local TownSigns = require("./TownSigns")
 local TownTerrain = require("./TownTerrain")
 
@@ -24,6 +25,7 @@ TownLamps.SPACING = 24 -- along a street, alternating sides
 TownLamps.COVER = 18 -- no point of a street centre line farther than this from a lamp
 TownLamps.MIN_GAP = 10 -- between two lamps
 TownLamps.STEP = 2 -- sampling step of the street centre lines
+TownLamps.MODEL_MARGIN = 6 -- studs a lamp keeps from a Blender building's core rects
 
 -- Sample points of every street centre line (x, z), STEP studs apart, ends included.
 function TownLamps.samples(city: any): { Vec2 }
@@ -152,6 +154,11 @@ local function makeChecker(city: any)
 			return false
 		end
 		if math.abs(x - a.x) < arenaHalf and math.abs(z - a.z) < arenaHalf then
+			return false
+		end
+		-- the whole Blender buildings (Town/models): their terraces and stair feet reach a few studs past the core rects
+		-- (2026-12-16 Studio: the tavern's door pair stood in its terrace); the tight fallback keeps 1 stud off the core
+		if TownModels.inCore(x, z, if tight then 1 else TownLamps.MODEL_MARGIN) then
 			return false
 		end
 		for _, p in points do
