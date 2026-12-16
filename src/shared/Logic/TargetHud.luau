@@ -76,7 +76,8 @@ function TargetHud.frame(w: number, h: number): FrameLayout
 			cast = box(x, 2, cw, TargetHud.LOW_NAME_H),
 		}
 	end
-	local side = math.min(h - 8, TargetHud.MEDAL_MAX)
+	-- at most a quarter of the width, so a phone's narrow frame keeps room for the name
+	local side = math.min(h - 8, TargetHud.MEDAL_MAX, math.floor(w / 4))
 	local mx = 4
 	local x = mx + side + 8
 	local cw = w - x - 8
