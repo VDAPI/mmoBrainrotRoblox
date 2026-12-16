@@ -49,7 +49,8 @@ T.describe("Titles", function()
 	end)
 
 	T.it("unlocks by level, story, duels and PvP kills", function()
-		local list = Titles.unlocked(character(50, 10, 10, 10))
+		-- Q-pierwsza-godzina: wolfAlpha (7) moved herbs (the sentinel's quest) to the 11th place
+		local list = Titles.unlocked(character(50, 11, 10, 10))
 		local set = {}
 		for _, id in list do
 			set[id] = true
