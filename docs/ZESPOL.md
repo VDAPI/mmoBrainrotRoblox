@@ -154,6 +154,11 @@ dział, tytuł, kto robił, etap (Koncepcja, Model, W grze, Kod), krótki opis, 
 - Wnioski: zapisz wynik `db_list` (albo wklejony tekst) do `RNN/oceny.json`, potem
   `python tools/review/oceny.py docs/zespol/<obszar>/RNN` → `oceny.md` z decyzją dla każdej rzeczy wg tabeli §4.
 - Format `karty.json`: zob. `tools/review/przyklad/karty.json`.
+- **Jeden obraz na kartę (2026-12-16).** Artefakt mieści najwyżej 512 plików w wersji (było 511 po lowienie-R02).
+  Złóż widoki rzeczy (PC, zbliżenie, telefon) w jeden pionowy PNG 1280 px szerokości (np. przykład w
+  `docs/zespol/lowienie/R02/karty.json`, obrazy w `/mnt/project-files/zespol/lowienie/R02/`) i buduj z
+  `build.py … --max-side 2400`. Obrazy rund w pełni ocenionych zdejmuje się ze strony tylko za zgodą właściciela
+  (oceny w bazie i stare wersje artefaktu zostają).
 
 ## 9. Gust właściciela
 
