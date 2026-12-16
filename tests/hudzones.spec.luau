@@ -890,6 +890,21 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		end
 	end)
 
+	T.it("HUD R02 uklad-2: a phone's death card in two columns, inside the layer, tiles >= 44 pt", function()
+		for _, device in PhoneHud.DEVICES do
+			for _, bar in { 0, 36, 58 } do
+				local w, h = PhoneHud.area(device, bar)
+				local card, left, right, k = HudZones.deathPhone(w, h)
+				local where = `{device.name} bar {bar}`
+				local layer = { left = 0, top = 0, right = w, bottom = h }
+				T.expect({ where, inside(card, layer), inside(left, card), inside(right, card) })
+					.toEqual({ where, true, true, true })
+				T.expect({ where, HudStack.overlaps(left, right) }).toEqual({ where, false })
+				T.expect({ where, PhoneHud.points(64 * k) >= PhoneHud.MIN_TOUCH_PT }).toEqual({ where, true })
+			end
+		end
+	end)
+
 	T.it("tells PC, tablet and phone HUDs apart", function()
 		for _, screen in screens() do
 			T.expect(HudZones.device(screen.touch, screen.h)).toBe(screen.device)

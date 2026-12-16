@@ -219,6 +219,11 @@ HudZones.THUMB = PhoneHud.THUMB
 -- countdown).
 -- HUD R02 (hud.smierc: 468 x ~600, here 85%): 396 x 510.
 HudZones.DEATH = table.freeze({ w = 396, h = 510, share = 0.92, edge = 8, least = 0.5 })
+-- HUD R02 uklad-2 (WPISY smierc, audit hud.smierc problem 7: the tower scaled down to 0.5 put its buttons under 44 pt):
+-- a phone's death card in two columns, `w` x `h` centred in the layer (85% of the mock-up's 764 pt), the lantern and the
+-- title in the left `split` of it, the choice plate (64-px tiles) in the rest, `gap` between them; scaled to fit a
+-- short layer `edge` from its top and bottom, never under `least` (64-px tiles stay >= 44 pt).
+HudZones.DEATH_PHONE = table.freeze({ w = 720, h = 360, split = 0.45, gap = 16, edge = 8, least = 0.8 })
 
 -- The elements of src/client/UI/Screens/Hud that package A moves onto a HudZones place, by their Name: the place and
 -- the file under Screens/Hud that builds them (a Name can repeat in another file: the bark's NPC portrait). Only A's
@@ -458,6 +463,19 @@ function HudZones.death(w: number, h: number): Rect
 	local k = HudZones.deathScale(h)
 	local cw, ch = math.min(w * d.share, d.w) * k, d.h * k
 	return centred(w / 2, (h - ch) / 2, cw, ch)
+end
+
+-- A phone's death card on a w x h HUD layer: the card, its left column (lantern, title, killer line) and its right one
+-- (the reviver strip, the choice tiles, "Rise now"), and its UIScale.
+function HudZones.deathPhone(w: number, h: number): (Rect, Rect, Rect, number)
+	local d = HudZones.DEATH_PHONE
+	local k = math.clamp(math.min((h - 2 * d.edge) / d.h, (w - 2 * d.edge) / d.w), d.least, 1)
+	local cw, ch = d.w * k, d.h * k
+	local card = centred(w / 2, (h - ch) / 2, cw, ch)
+	local lw = cw * d.split
+	local left = box(card.left, card.top, lw, ch)
+	local right = box(card.left + lw + d.gap * k, card.top, cw - lw - d.gap * k, ch)
+	return card, left, right, k
 end
 
 -- The thumbstick zone of a touch layer w x h (nothing persistent belongs there).
