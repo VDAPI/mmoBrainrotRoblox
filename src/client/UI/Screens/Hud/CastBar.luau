@@ -202,11 +202,6 @@ local function CastBar(scope: Scope): Instance
 				BorderSizePixel = 0,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-					-- the fill's lit top
-					scope:New("UIGradient")({
-						Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)),
-						Rotation = 90,
-					}),
 				},
 			}),
 			-- the bright edge at the fill's front

@@ -161,7 +161,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		local liquidColor = scope:Computed(function(use): Color3
 			local def = use(assignedDef)
 			if def and use(isElixir) then
-				return Color3.fromHex(def.icon.color)
+				return Theme.readable(def.icon.color, "iron")
 			end
 			return entry.color
 		end)
