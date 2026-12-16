@@ -123,14 +123,29 @@ function TravelService.TeleportToMap(player: Player, mapId: string, at: CFrame?)
 	end
 	-- Anchored while moving (the client, network owner, cannot snap the character back, S18) and until the
 	-- client has the ground under it (Placement).
-	PlayerStateService.Set(player, { "character", "location", "map" }, mapId)
-	Placement.hold(player, model, target)
-	TravelService.MarkVisited(player, mapId)
+	local moved = model
+	TravelService.ArriveOnMap(player, mapId, function()
+		Placement.hold(player, moved, target)
+	end)
 	task.delay(0.3, function()
 		if player.Parent then
 			Net.Fire(player, "MapTransition", nil)
 		end
 	end)
+end
+
+-- Open world S1 (Data/WorldLayout): the bookkeeping of arriving on a map, one place for a teleport (TeleportToMap,
+-- whose `place` moves the character between setting the map and the visit) and a walk across the continuous world
+-- (RegionWatcherService: no move, no loading screen, no streaming hold). The character's map is what ~60 readers
+-- go by (the client's environment, music, minimap, quest texts, party frames...); the first visit fires the
+-- achievements' "visit". The zone (PvP rules, the banner, quest "reach", mounts, companions) follows from
+-- ZoneService: its poll after a teleport, its Update right away after a walk (RegionWatcherService).
+function TravelService.ArriveOnMap(player: Player, mapId: string, place: (() -> ())?)
+	PlayerStateService.Set(player, { "character", "location", "map" }, mapId)
+	if place then
+		place()
+	end
+	TravelService.MarkVisited(player, mapId)
 end
 
 -- Portals (S08): walk up and press E; the client warns before red zones and maps above your level.

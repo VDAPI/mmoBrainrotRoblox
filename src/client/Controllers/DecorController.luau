@@ -36,6 +36,7 @@ local MeadowsTerrain = require(ReplicatedStorage.Shared.Logic.MeadowsTerrain)
 local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local State = require(script.Parent.Parent.UI.State)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
+local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
 local DecorController = {
 	Name = "DecorController",
@@ -791,7 +792,6 @@ local CITY_INSIDE_SHARE = 0.4
 local folder: Folder
 local pool: { [string]: { BasePart } } = {}
 local chunks: { [string]: { BasePart } } = {}
-local currentMap: string? = nil
 local builtQuality: any = nil
 local frameTime = 0
 
@@ -1095,7 +1095,10 @@ local function radius(): number
 	return (Config.DecorRadius :: any)[level] or Config.DecorRadius.mid
 end
 
--- Loads up to `budget` missing chunks around the player and unloads far ones.
+-- Loads up to `budget` missing chunks around the player and unloads far ones. Open world S1 (UI/WorldPos.Near): the
+-- maps near the seam all keep their chunks (keyed "<map>|cx:cz"), so walking across a way neither clears the map left
+-- behind nor waits for the new one; with the prototype off Near is the current map alone, and a map change releases
+-- the old map's chunks at once, as before.
 local function update(budget: number)
 	local mapId = State.Get({ "character", "location", "map" })
 	local map = type(mapId) == "string" and Maps.get(mapId) or nil
@@ -1106,22 +1109,32 @@ local function update(budget: number)
 	end
 	-- W29: a new graphics level changes the density: the chunks are built again
 	local quality = State.Get({ "account", "settings", "quality" })
-	if map.id ~= currentMap or quality ~= builtQuality then
+	if quality ~= builtQuality then
 		unloadAll()
-		currentMap = map.id
 		builtQuality = quality
+	end
+	local shown: { Maps.MapDef } = { map }
+	for _, id in WorldPos.get().near do
+		local near = Maps.get(id)
+		if near and near.id ~= map.id then
+			table.insert(shown, near)
+		end
 	end
 	local size = Config.DecorChunk
 	local reach = radius()
-	local px, pz = root.Position.X - map.offset.x, root.Position.Z - map.offset.z
-	local wanted: { [string]: { number } } = {}
-	local minX, maxX = math.floor((px - reach) / size), math.floor((px + reach) / size)
-	local minZ, maxZ = math.floor((pz - reach) / size), math.floor((pz + reach) / size)
-	for cx = minX, maxX do
-		for cz = minZ, maxZ do
-			local mx, mz = (cx + 0.5) * size, (cz + 0.5) * size
-			if (mx - px) ^ 2 + (mz - pz) ^ 2 <= (reach + size * 0.7) ^ 2 then
-				wanted[`{cx}:{cz}`] = { cx, cz, (mx - px) ^ 2 + (mz - pz) ^ 2 }
+	local wanted: { [string]: { any } } = {}
+	for _, m in shown do
+		local px, pz = root.Position.X - m.offset.x, root.Position.Z - m.offset.z
+		local hx, hz = m.size.x / 2, m.size.z / 2
+		local minX, maxX = math.floor((px - reach) / size), math.floor((px + reach) / size)
+		local minZ, maxZ = math.floor((pz - reach) / size), math.floor((pz + reach) / size)
+		for cx = minX, maxX do
+			for cz = minZ, maxZ do
+				local mx, mz = (cx + 0.5) * size, (cz + 0.5) * size
+				local inside = m == map or (math.abs(mx) <= hx + size and math.abs(mz) <= hz + size)
+				if inside and (mx - px) ^ 2 + (mz - pz) ^ 2 <= (reach + size * 0.7) ^ 2 then
+					wanted[`{m.id}|{cx}:{cz}`] = { m, cx, cz, (mx - px) ^ 2 + (mz - pz) ^ 2 }
+				end
 			end
 		end
 	end
@@ -1137,7 +1150,7 @@ local function update(budget: number)
 	local missing = {}
 	for key, c in wanted do
 		if not chunks[key] then
-			table.insert(missing, { key = key, cx = c[1], cz = c[2], d = c[3] })
+			table.insert(missing, { key = key, map = c[1], cx = c[2], cz = c[3], d = c[4] })
 		end
 	end
 	table.sort(missing, function(a, b)
@@ -1145,7 +1158,7 @@ local function update(budget: number)
 	end)
 	for i = 1, math.min(budget, #missing) do
 		local c = missing[i]
-		chunks[c.key] = buildChunk(map, c.cx, c.cz)
+		chunks[c.key] = buildChunk(c.map, c.cx, c.cz)
 	end
 end
 

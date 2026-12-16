@@ -66,6 +66,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
+local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
 local NavController = {
 	Name = "NavController",
@@ -123,6 +124,9 @@ local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, 
 local resumeOn: string? = nil
 local resumeAt = -math.huge
 local travelling: string? = nil -- the portal id asked to travel by itself (one request per portal)
+-- Open world S1 (Logic/MapRoute kind "way"): the map a walk is crossing into on a walked way. No portal there: the
+-- walk goes on past the switch point and the map change (RegionWatcherService) neither stops nor delays it.
+local wayTo: string? = nil
 -- The route's length after the way out on this map (MapRoute.length), cached per map and target.
 local restKey = ""
 local restLength = 0
@@ -881,13 +885,15 @@ local function step()
 			arrived(target, npcPosition)
 			return
 		end
-	elseif exit and distance <= PORTAL_NEAR then
+	elseif exit and exit.kind ~= "way" and distance <= PORTAL_NEAR then
 		if distance <= PORTAL_REACH then
 			atPortal(exit)
 		end
 	end
+	wayTo = if exit and exit.kind == "way" and Fusion.peek(NavTarget.Walking) then exit.target else nil
 	if
 		exit
+		and exit.kind ~= "way"
 		and distance <= PORTAL_NEAR
 		and hinted ~= exit.id
 		and not (Fusion.peek(NavTarget.Walking) and asksNothing(exit))
@@ -1025,6 +1031,16 @@ function NavController.Start()
 	-- Teleports (map change) and death stop the walk; the guide recomputes on the new map. A walk through a portal on
 	-- its route goes on there (step, after RESUME_DELAY).
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(function()
+		local crossed = (wayTo ~= nil and wayTo == currentMap()) or WorldPos.onFoot()
+		if crossed and Fusion.peek(NavTarget.Walking) then
+			-- walked across on a way (open world S1): the walk goes straight on, the guide recomputes for this map
+			wayTo = nil
+			goalKey = ""
+			hinted = ""
+			restKey = ""
+			return
+		end
+		wayTo = nil
 		local carry = if resumeOn ~= nil and resumeOn == currentMap() then resumeOn else nil
 		NavController.StopWalk(true)
 		resumeOn = carry

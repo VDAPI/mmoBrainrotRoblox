@@ -24,6 +24,8 @@ local State = require(script.Parent.Parent.UI.State)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local TownGen = require(ReplicatedStorage.Shared.Logic.TownGen)
 local TownModels = require(ReplicatedStorage.Shared.Util.TownModels)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
 local WorldGen = require(ReplicatedStorage.Shared.Logic.WorldGen)
 
@@ -62,14 +64,22 @@ type Entry = {
 	models: { detail: Model?, fine: Model? },
 }
 
-type Job = { entry: Entry, level: Level, distance: number }
+-- One prepared map: its Builds (map-relative), origin and asset kit. Open world S1 (UI/WorldPos.Near): every map near
+-- the seam keeps its own set, so walking across a way keeps the buildings of the map left behind while near; with the
+-- prototype off there is one set, the current map's, dropped when the map changes (as before).
+type Set = {
+	map: string,
+	entries: { Entry },
+	origin: Vector3,
+	kit: KitAssets.Resolver?, -- W02: the asset kit of the map
+	dropSlot: (slot: any, foot: Vector3) -> boolean,
+}
+
+type Job = { entry: Entry, level: Level, distance: number, set: Set }
 
 local folder: Folder
-local entries: { Entry }? = nil
-local entriesMap: string? = nil
+local sets: { [string]: Set } = {}
 local preparing = false
-local origin = Vector3.zero
-local kit: KitAssets.Resolver? = nil -- W02: the asset kit of the prepared map
 local queue: { Job } = {}
 local stats = { builds = 0, detail = 0, fine = 0, lastMs = 0, prepareMs = 0 }
 local builtQuality: any = nil -- W29: the graphics level the current detail was built at
@@ -83,22 +93,24 @@ local function setting(): string
 end
 
 -- W29: the filler trees and undergrowth (kit slots of the detail level) this graphics level leaves out.
-local function dropSlot(slot: any, foot: Vector3): boolean
-	local quality = State.Get({ "account", "settings", "quality" })
-	return not GraphicsLevel.keepSlot(quality, slot.key, slot.lod, foot.X - origin.X, foot.Z - origin.Z)
+local function dropSlotFor(origin: Vector3): (slot: any, foot: Vector3) -> boolean
+	return function(slot: any, foot: Vector3): boolean
+		local quality = State.Get({ "account", "settings", "quality" })
+		return not GraphicsLevel.keepSlot(quality, slot.key, slot.lod, foot.X - origin.X, foot.Z - origin.Z)
+	end
 end
 
 -- Generates a map's Builds once per visit (same list as the server) and counts their parts per level.
 local function prepare(mapId: string)
 	local generate = GENERATORS[mapId]
-	if (entries and entriesMap == mapId) or preparing or not generate then
+	if sets[mapId] or preparing or not generate then
 		return
 	end
 	preparing = true
 	local started = os.clock()
 	local map = Maps.get(mapId)
-	origin = if map then Vector3.new(map.offset.x, map.offset.y, map.offset.z) else Vector3.zero
-	kit = KitAssets.resolver(mapId)
+	local origin = if map then Vector3.new(map.offset.x, map.offset.y, map.offset.z) else Vector3.zero
+	local kit = KitAssets.resolver(mapId)
 	local list: { Entry } = {}
 	for _, build in generate() do
 		local counts = { detail = 0, fine = 0 }
@@ -120,8 +132,7 @@ local function prepare(mapId: string)
 			})
 		end
 	end
-	entries = list
-	entriesMap = mapId
+	sets[mapId] = { map = mapId, entries = list, origin = origin, kit = kit, dropSlot = dropSlotFor(origin) }
 	preparing = false
 	stats.prepareMs = (os.clock() - started) * 1000
 end
@@ -138,19 +149,32 @@ local function drop(entry: Entry, level: Level)
 	end
 end
 
-local function clearAll(release: boolean)
-	if entries then
-		for _, entry in entries do
-			drop(entry, "detail")
-			drop(entry, "fine")
-			entry.want.detail = false
-			entry.want.fine = false
+-- Drops the models of one set; `release` also forgets its generated list. Open world S1: the open maps keep their
+-- lists (no new generation hitch on every walk back across the seam; models only go).
+local function clearSet(set: Set, release: boolean)
+	for _, entry in set.entries do
+		drop(entry, "detail")
+		drop(entry, "fine")
+		entry.want.detail = false
+		entry.want.fine = false
+	end
+	for i = #queue, 1, -1 do
+		if queue[i].set == set then
+			table.remove(queue, i)
 		end
+	end
+	if release and not WorldLayout.isOpen(set.map) then
+		sets[set.map] = nil
+	end
+end
+
+local function clearAll(release: boolean)
+	for _, set in sets do
+		clearSet(set, release)
 	end
 	table.clear(queue)
 	if release then
-		entries = nil
-		entriesMap = nil
+		table.clear(sets)
 	end
 end
 
@@ -164,20 +188,37 @@ local function focusPoint(): Vector3?
 	return if camera then camera.Focus.Position else nil
 end
 
+-- The maps whose detail should exist: the current one, then the open maps near the seam (UI/WorldPos.Near).
+local function shownMaps(mapId: string): { string }
+	local list = {}
+	if GENERATORS[mapId] then
+		table.insert(list, mapId)
+	end
+	for _, id in WorldPos.get().near do
+		if id ~= mapId and GENERATORS[id] then
+			table.insert(list, id)
+		end
+	end
+	return list
+end
+
 -- Decides what should exist around the focus point; removes what left the radius, queues what entered.
 local function tick()
 	local mapId = State.Get({ "character", "location", "map" })
-	if type(mapId) ~= "string" or not GENERATORS[mapId] then
-		if entries then
-			clearAll(true)
+	local shown = if type(mapId) == "string" then shownMaps(mapId) else {}
+	for id, set in sets do
+		if not table.find(shown, id) then
+			clearSet(set, true)
 		end
+	end
+	if #shown == 0 then
 		return
 	end
-	if entries and entriesMap ~= mapId then
-		clearAll(true)
-	end
-	if not entries then
-		prepare(mapId)
+	for _, id in shown do
+		if not sets[id] then
+			prepare(id) -- one generation per tick at most when several are missing (`preparing` guards re-entry)
+			break
+		end
 	end
 	-- W29: a new graphics level changes which filler trees and undergrowth exist: build the detail again
 	local quality = State.Get({ "account", "settings", "quality" })
@@ -185,9 +226,8 @@ local function tick()
 		builtQuality = quality
 		clearAll(false)
 	end
-	local list = entries
 	local focus = focusPoint()
-	if not list or not focus then
+	if not focus then
 		return
 	end
 	local level = setting()
@@ -195,22 +235,28 @@ local function tick()
 		detail = (Config.TownDetailRadius :: any)[level] :: number,
 		fine = (Config.TownFineRadius :: any)[level] :: number,
 	}
-	local fx, fz = focus.X - origin.X, focus.Z - origin.Z
 	table.clear(queue)
-	for _, entry in list do
-		local distance = math.sqrt((entry.x - fx) ^ 2 + (entry.z - fz) ^ 2) - entry.reach
-		for _, lod: Level in { "detail", "fine" } :: { Level } do
-			if entry.counts[lod] == 0 and lod == "fine" then
-				continue
-			end
-			local r = radius[lod]
-			local built = entry.models[lod] ~= nil
-			local want = if built then distance <= r + Config.TownDetailHysteresis else distance < r
-			entry.want[lod] = want
-			if built and not want then
-				drop(entry, lod)
-			elseif want and not built then
-				table.insert(queue, { entry = entry, level = lod, distance = distance })
+	for _, id in shown do
+		local set = sets[id]
+		if not set then
+			continue
+		end
+		local fx, fz = focus.X - set.origin.X, focus.Z - set.origin.Z
+		for _, entry in set.entries do
+			local distance = math.sqrt((entry.x - fx) ^ 2 + (entry.z - fz) ^ 2) - entry.reach
+			for _, lod: Level in { "detail", "fine" } :: { Level } do
+				if entry.counts[lod] == 0 and lod == "fine" then
+					continue
+				end
+				local r = radius[lod]
+				local built = entry.models[lod] ~= nil
+				local want = if built then distance <= r + Config.TownDetailHysteresis else distance < r
+				entry.want[lod] = want
+				if built and not want then
+					drop(entry, lod)
+				elseif want and not built then
+					table.insert(queue, { entry = entry, level = lod, distance = distance, set = set })
+				end
 			end
 		end
 	end
@@ -239,7 +285,9 @@ local function buildSome()
 			done -= 1
 			break
 		end
-		local result = BlueprintBuild.build(entry.build, origin, { [lod] = true } :: any, folder, nil, kit, dropSlot)
+		local set = job.set
+		local result =
+			BlueprintBuild.build(entry.build, set.origin, { [lod] = true } :: any, folder, nil, set.kit, set.dropSlot)
 		if result.model then
 			entry.models[lod] = result.model
 			stats[lod] += entry.counts[lod]
@@ -269,8 +317,10 @@ function TownDetailController.Start()
 	Net.On("MapTransition", function(mapId: string?)
 		if mapId and GENERATORS[mapId] then
 			task.defer(function()
-				if entries and entriesMap ~= mapId then
-					clearAll(true)
+				for id, set in sets do
+					if id ~= mapId then
+						clearSet(set, true)
+					end
 				end
 				prepare(mapId)
 			end)

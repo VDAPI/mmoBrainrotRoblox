@@ -31,6 +31,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
+local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
 local ClickMoveController = {
 	Name = "ClickMoveController",
@@ -482,6 +483,9 @@ function ClickMoveController.Start()
 		end
 	end)
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(function()
+		if WorldPos.onFoot() then
+			return -- open world S1: walked across a way (no teleport), the click-to-move goes on
+		end
 		stop(false)
 	end)
 	player.CharacterAdded:Connect(function()

@@ -9,6 +9,7 @@ local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Respawn = require(ReplicatedStorage.Shared.Logic.Respawn)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
+local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 
@@ -31,6 +32,20 @@ function WorldService.IsInsideMap(mapId: string, position: Vector3): boolean
 		and math.abs(local_.Z) <= map.size.z / 2
 		and local_.Y > -40
 		and local_.Y < 500
+end
+
+-- Open world S1 (Data/WorldLayout): IsInsideMap, or on a walked way that ends on this map (Logic/WorldRegions: the
+-- gorge between the city and Duskwood lies outside both squares). Off: IsInsideMap alone.
+function WorldService.IsInsideRegion(mapId: string, position: Vector3): boolean
+	if WorldService.IsInsideMap(mapId, position) then
+		return true
+	end
+	local map = Maps.get(mapId)
+	if not map or not WorldRegions.belongs(mapId, position.X, position.Z) then
+		return false
+	end
+	local y = position.Y - map.offset.y
+	return y > -40 and y < 500
 end
 
 function WorldService.GetSpawnCFrame(mapId: string): CFrame
@@ -62,6 +77,15 @@ function WorldService.ResolveLocation(mapId: string, x: number, y: number, z: nu
 		return WorldService.GetSpawnCFrame(ServerMode.homeMap())
 	end
 	local position = Vector3.new(x, y, z)
+	if (x ~= 0 or y ~= 0 or z ~= 0) and not WorldService.IsInsideRegion(mapId, position) then
+		-- Open world S1: saved positions are world studs and the prototype moves the Meadows and Duskwood; a spot saved
+		-- under the other layout keeps its place on the map (Logic/WorldRegions.convertSaved)
+		local cx, cz = WorldRegions.convertSaved(mapId, x, z)
+		if cx and cz then
+			x, z = cx, cz
+			position = Vector3.new(x, y, z)
+		end
+	end
 	if (x ~= 0 or y ~= 0 or z ~= 0) and WorldService.IsInsideMap(mapId, position) then
 		if mapId == "city" then
 			-- S21: a position saved in the old city may now be inside a house or under the terrain.
@@ -80,6 +104,14 @@ function WorldService.ResolveLocation(mapId: string, x: number, y: number, z: nu
 			return CFrame.new(x, math.max(y, ground + 3), z)
 		end
 		return CFrame.new(position + Vector3.new(0, 3, 0))
+	end
+	if (x ~= 0 or y ~= 0 or z ~= 0) and WorldService.IsInsideRegion(mapId, position) then
+		-- Open world S1: saved on a walked way past the map's square (the gorge): the floor under the spot, else the
+		-- map's spawn (the way's terrain may have changed since)
+		local floor = WorldService.FloorUnder(mapId, position + Vector3.new(0, 40, 0), 120)
+		if floor and WorldService.CanStand(mapId, floor) then
+			return CFrame.new(floor + Vector3.new(0, 4, 0))
+		end
 	end
 	return WorldService.GetSpawnCFrame(mapId)
 end

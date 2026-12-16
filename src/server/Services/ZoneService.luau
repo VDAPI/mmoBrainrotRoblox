@@ -22,6 +22,8 @@ local Maps = require(Shared.Data.Maps)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
 local UseBlocks = require(Shared.Logic.UseBlocks)
+local WorldLayout = require(Shared.Data.WorldLayout)
+local WorldRegions = require(Shared.Logic.WorldRegions)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local ZoneService = {
@@ -69,13 +71,21 @@ local function contains(part: BasePart, position: Vector3): boolean
 	return math.abs(localPos.X) <= half.X and math.abs(localPos.Y) <= half.Y and math.abs(localPos.Z) <= half.Z
 end
 
--- Zone at a world position. `fallbackMap` is used when no volume contains the point.
-function ZoneService.ZoneAt(position: Vector3, fallbackMap: string): ZoneState
+-- Open world S1 (Data/WorldLayout): in the continuous world the map comes from the position (Logic/WorldRegions,
+-- RegionWatcherService), not from the zone volumes: a volume of another open map is skipped (the square volumes of
+-- the Meadows and Duskwood touch the city; without this the zone would switch maps at the volume's edge, ahead of
+-- the watcher's hysteresis, or keep the Meadows' zone back in the city). Off: every volume counts, as before.
+local function skipVolume(volumeMap: string, map: string): boolean
+	return WorldLayout.proto and volumeMap ~= map and WorldLayout.isOpen(volumeMap) and WorldLayout.isOpen(map)
+end
+
+-- Zone at a world position on `map`: the smallest volume containing the point, else the map's own zone.
+local function zoneOn(position: Vector3, map: string): ZoneState
 	for _, part in volumes do
 		if contains(part, position) then
 			local mapId = part:GetAttribute("MapId")
 			local pvp = part:GetAttribute("PvpZone")
-			if type(mapId) == "string" and type(pvp) == "string" and VALID[pvp] then
+			if type(mapId) == "string" and type(pvp) == "string" and VALID[pvp] and not skipVolume(mapId, map) then
 				local map = Maps.get(mapId)
 				local nameKey = part:GetAttribute("NameKey")
 				return {
@@ -86,12 +96,22 @@ function ZoneService.ZoneAt(position: Vector3, fallbackMap: string): ZoneState
 			end
 		end
 	end
-	local map = Maps.get(fallbackMap)
+	local def = Maps.get(map)
 	return {
-		map = fallbackMap,
-		pvp = BloodMoon.forcedZone(fallbackMap, if map then map.zone else "green", forcedActive),
-		nameKey = if map then map.nameKey else "map.unknown",
+		map = map,
+		pvp = BloodMoon.forcedZone(map, if def then def.zone else "green", forcedActive),
+		nameKey = if def then def.nameKey else "map.unknown",
 	}
+end
+
+-- Zone at a world position. `fallbackMap` is used when no volume contains the point. In the open world a bare
+-- position (a monster's, a hit's) on an open map first finds its map (Logic/WorldRegions; `fallbackMap` breaks ties).
+function ZoneService.ZoneAt(position: Vector3, fallbackMap: string): ZoneState
+	local map = fallbackMap
+	if WorldLayout.proto and WorldLayout.isOpen(map) then
+		map = WorldRegions.mapAt(position.X, position.Z, map)
+	end
+	return zoneOn(position, map)
 end
 
 function ZoneService.GetZone(player: Player): ZoneState?
@@ -137,7 +157,8 @@ function ZoneService.Update(player: Player)
 	if not character or not model or not root then
 		return
 	end
-	local zone = ZoneService.ZoneAt(root.Position, character.location.map)
+	-- the character's own map (RegionWatcherService keeps it in the open world), never a guess from the position
+	local zone = zoneOn(root.Position, character.location.map)
 	local old = current[player]
 	if same(old, zone) then
 		return
