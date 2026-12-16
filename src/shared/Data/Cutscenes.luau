@@ -193,6 +193,20 @@ local list: { Scene } = {
 		lines = { line("scout_meadows", "cutscene.portal_gate.l1"), line("scout_meadows", "cutscene.portal_gate.l2") },
 	},
 	{
+		-- Q-pierwsza-godzina: the frosted wolf carcass on the rabbit fields (firstHunt), Mira's "frost in July?"
+		id = "frost_carcass",
+		kind = "scene",
+		quest = "firstHunt",
+		on = "objective",
+		index = 3,
+		shot = { kind = "anchor", anchor = "frost_carcass", dist = 14, height = 5, orbit = 20 },
+		lines = {
+			line(nil, "cutscene.frost_carcass.l1"),
+			line(nil, "cutscene.frost_carcass.l2"),
+			line("scout_meadows", "cutscene.frost_carcass.l3"),
+		},
+	},
+	{
 		-- the frosted crest on the tower ruins (the anchor's frost effect is already shown)
 		id = "frost_ruins",
 		kind = "scene",

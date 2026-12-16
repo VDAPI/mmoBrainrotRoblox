@@ -264,6 +264,9 @@ function StatCalc.compute(input: Input): Result
 			table.insert(breakdown.manaRegen, { key = "breakdown.level", value = (flow - 1) * 100, pct = true })
 		end
 	end
+	-- walka-E: the rest rate of mana (ResourceService after Config.CombatTimeout): manaRestPct of the pool, or the
+	-- in-combat rate when that is higher (gear, the manaFlow curve); not a shown stat
+	values.manaRegenRest = math.max(values.manaRegen, maxMana * F.manaRestPct / 100)
 	finish("energyRegen", F.energyRegenBase, { { key = "breakdown.base", value = F.energyRegenBase } })
 	do
 		-- S158: in combat only the base slows to x energyRegenCombatMul; gear and path bonuses (flat and %) count in

@@ -20,20 +20,30 @@
 -- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): after a PvP death the "Defeated by a player" card (Hud/KillerCard,
 -- state `pvpDeath`) stands between the head and the plate; the content is HudZones.DEATH.card taller while it shows
 -- ("Ignore" hides it).
+-- HUD R02 merge with walka-F (audyt walka-smierc, 2026-12-16): the server's model is walka-F's. The screen comes
+-- Config.DeathRecap.screenDelay s after death (the body falls first) with the world greying and the low bell; the
+-- killer line is the recap's "who" (`death.recap`, Logic/DeathRecap: name, rank badge, level), the next line its
+-- finishing blow, the last blows and the tip behind an (i) in the footer. One step: a tile picked during the countdown
+-- (`death.chosen`, the city by default) acts when it ends; "Here" says where you really stand up (`death.place`); a party
+-- Cleric near the body (`death.cleric`) shows in the cleric strip with "Wait" (DeathWait). Keys 1 / 2 only once the
+-- countdown is over (a skill key pressed a moment before death never picks a place).
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local KillerCard = require(script.Parent.KillerCard)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
-local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -53,10 +63,10 @@ type UsedAs<T> = Fusion.UsedAs<T>
 
 -- Base sizes (HUD units at the base resolution): head + GAP + plate = HudZones.DEATH.h (440).
 local CARD_W = 400
-local HEAD_H = 196 -- ring, countdown, title, ornament, killer line
+local HEAD_H = 196 -- ring, countdown, title, ornament, killer line, finishing blow
 local PLATE_H = 236 -- the iron plate with the cleric line, tiles, skip button and footer
 local GAP = 8
-local RING = 96
+local RING = 80 -- merge: 96 before the finishing blow's line
 local TILE_H = 58
 local Z = 52
 
@@ -87,6 +97,41 @@ end
 local function escape(s: string): string
 	local out = s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
 	return out
+end
+
+local function hex(color: Color3): string
+	return "#" .. color:ToHex()
+end
+
+local RECAP = Config.DeathRecap
+
+-- walka-F: the world greys while dead (a grade of its own; WorldController keeps the map's grade).
+local GREY_NAME = "DeathGrey"
+local function greyWorld(on: boolean)
+	local grade = Lighting:FindFirstChild(GREY_NAME) :: ColorCorrectionEffect?
+	if on and not grade then
+		local fresh = Instance.new("ColorCorrectionEffect")
+		fresh.Name = GREY_NAME
+		fresh.Parent = Lighting
+		grade = fresh
+	end
+	if not grade then
+		return
+	end
+	local tween = TweenService:Create(
+		grade,
+		TweenInfo.new(if on then 0.6 else 0.4, Enum.EasingStyle.Quad),
+		{ Saturation = if on then -0.85 else 0, Brightness = if on then -0.06 else 0 }
+	)
+	tween:Play()
+	if not on then
+		local done = grade
+		tween.Completed:Once(function()
+			if done.Saturation > -0.01 then
+				done:Destroy()
+			end
+		end)
+	end
 end
 
 -- Countdown ring ------------------------------------------------------------------------------------------------
@@ -511,9 +556,31 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local d = use(death)
 		return if d and type(d.hereCost) == "number" then d.hereCost else 0
 	end)
-	local pick = scope:Computed(function(use): string
+	-- walka-F: the place picked during the countdown (nil: none yet, the city acts)
+	local chosen = scope:Computed(function(use): string?
 		local d = use(death)
-		return if d and d.pick == "here" then "here" else "city"
+		return if d and type(d.chosen) == "string" then d.chosen else nil
+	end)
+	local pick = scope:Computed(function(use): string
+		return use(chosen) or "city"
+	end)
+	-- walka-F: what "here" really is ("here" | "spawnPoint" | "entrance")
+	local place = scope:Computed(function(use): string
+		local d = use(death)
+		return if d and type(d.place) == "string" then d.place else "here"
+	end)
+	local recap = scope:Computed(function(use): any
+		local d = use(death)
+		return if d then d.recap else nil
+	end)
+	local waiting = scope:Computed(function(use): boolean
+		local d = use(death)
+		return d ~= nil and d.waiting == true
+	end)
+	-- walka-F: the screen waits for the fall (screenDelay after death)
+	local shown = scope:Computed(function(use): boolean
+		local d = use(death)
+		return d ~= nil and use(now) >= (d.diedAt or 0) + RECAP.screenDelay
 	end)
 	-- S129: a death on a Blood Moon map during the event: no paid or VIP skip (a hint instead)
 	local moonBlocked = scope:Computed(function(use): boolean
@@ -535,10 +602,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local owned = use(gold)
 		return use(hereCost) > 0 and (type(owned) ~= "number" or owned < use(hereCost))
 	end)
-	local reviver = scope:Computed(function(use): any
+	-- walka-F: a party Cleric with Resurrection near the body (his name)
+	local cleric = scope:Computed(function(use): string?
 		local d = use(death)
-		local r = d and d.reviver
-		return if type(r) == "table" and type(r.name) == "string" then r else nil
+		return if d and type(d.cleric) == "string" then d.cleric else nil
 	end)
 
 	local function invoke(name: string, ...: any)
@@ -559,7 +626,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	-- P1: during the countdown a pick (no request when it already is the pick); afterwards a respawn at once.
 	local function choose(choice: string)
 		local d = peek(death)
-		if d == nil then
+		if d == nil or not peek(shown) then
 			return
 		end
 		if choice == "here" and peek(goldShort) then
@@ -567,7 +634,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			Toast.push(Text.now("death.error.gold"), "error")
 			return
 		end
-		if peek(counting) and peek(pick) == choice and d.picked == true then
+		if peek(counting) and peek(chosen) == choice then
 			return
 		end
 		invoke("RespawnChoice", choice)
@@ -576,7 +643,8 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	table.insert(
 		scope,
 		UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-			if processed or peek(death) == nil then
+			-- walka-F: the keys only once the countdown is over (a click picks during it)
+			if processed or peek(death) == nil or not peek(shown) or peek(counting) then
 				return
 			end
 			if input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.KeypadOne then
@@ -588,26 +656,86 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	)
 
 	-- Head: ring, countdown, title, ornament, killer -----------------------------------------------------------
-	local levelColor = Theme.Accent.Top:ToHex()
+	-- walka-F: the recap's "who" (name, the rank's badge, rank and level; a fall names itself)
 	local killerLine = scope:Computed(function(use): string
-		local d = use(death)
-		if not d or type(d.killer) ~= "string" then
+		local r = use(recap)
+		if not r or use(hasCard) then
+			return "" -- the killer's card names a player killer itself
+		end
+		if r.kind == "fall" then
+			return `<b>{escape(Text.get(use, "death.cause.fall"))}</b>`
+		end
+		if r.nameKey == nil and r.name == nil and r.blowKey == nil then
 			return ""
 		end
-		local mapDef = if type(d.mapId) == "string" then Maps.get(d.mapId) else nil
-		local place = if mapDef then Text.get(use, mapDef.nameKey) else nil
-		local line: string
-		if d.killerKind == "cause" then
-			line = Text.get(use, "death.cause", { cause = Text.get(use, d.killer) })
-		else
-			local name = if d.killerKind == "monster" then Text.get(use, d.killer) else d.killer
-			line = Text.get(use, "death.killedBy", { name = `<b>{escape(name)}</b>` })
-			if type(d.killerLv) == "number" then
-				local lv = Text.get(use, "hud.level", { level = d.killerLv })
-				line ..= `  <font color="#{levelColor}">{lv}</font>`
-			end
+		local name = if r.nameKey
+			then Text.get(use, r.nameKey)
+			elseif r.name then r.name
+			else Text.get(use, "death.cause.effect")
+		local line = `<b>{escape(name)}</b>`
+		-- elites audit 2026-12-15: the one mark of a rank (Logic/Nameplate.badge)
+		local star = if r.rank then Nameplate.badge(r.rank) else nil
+		if star then
+			line ..= ` <font color="{hex(Theme.Brass.Bright)}">{star}</font>`
 		end
-		return if place then `{line} · {escape(place)}` else line
+		local parts: { string } = {}
+		if r.rank and r.rank ~= "normal" then
+			table.insert(parts, Text.get(use, `death.rank.{r.rank}`))
+		end
+		if type(r.level) == "number" then
+			local level = Text.get(use, "death.whoLevel", { level = r.level })
+			if type(r.gap) == "number" and r.gap > 0 then
+				level ..= ` (+{r.gap})`
+			end
+			table.insert(parts, level)
+		end
+		if #parts > 0 then
+			local color = if type(r.gap) == "number" and r.gap > 0 then Theme.Accent.Top else FOOT_TEXT
+			line ..= ` <font color="{hex(color)}">· {escape(table.concat(parts, ", "))}</font>`
+		end
+		return line
+	end)
+	-- walka-F: the finishing blow and its damage
+	local blowText = scope:Computed(function(use): string
+		local r = use(recap)
+		if not r or r.kind == "fall" or use(hasCard) or use(killerLine) == "" then
+			return ""
+		end
+		local head = if r.blowKey
+			then Text.get(use, "death.finisher", { blow = Text.get(use, r.blowKey) })
+			else Text.get(use, "death.finisherPlain")
+		return `{escape(head)} <font color="{hex(Theme.Iron.Danger)}"><b>{Format.number(r.amount or 0)}</b></font>`
+	end)
+	local hasHits = scope:Computed(function(use): boolean
+		local r = use(recap)
+		return r ~= nil and type(r.hits) == "table" and #r.hits > 0
+	end)
+	-- walka-F: the last blows (newest first) and the tip, behind the footer's (i)
+	local hitsText = scope:Computed(function(use): string
+		local r = use(recap)
+		if not r or type(r.hits) ~= "table" then
+			return ""
+		end
+		local rows: { string } = {}
+		if type(r.tip) == "string" and r.tip ~= "" then
+			table.insert(rows, Text.get(use, r.tip, r.tipArgs))
+		end
+		for i = #r.hits, 1, -1 do
+			local hit = r.hits[i]
+			local who = if hit.k
+				then Text.get(use, hit.k)
+				elseif hit.n then hit.n
+				else Text.get(use, "death.lastHits.unknown")
+			table.insert(
+				rows,
+				Text.get(use, "death.lastHits.row", {
+					s = (string.gsub(string.format("%.1f", hit.s or 0), "%.", Text.get(use, "format.decimal"))),
+					who = who,
+					amount = Format.number(hit.a or 0),
+				})
+			)
+		end
+		return table.concat(rows, "\n")
 	end)
 
 	local head = scope:New("Frame")({
@@ -628,8 +756,11 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			label(scope, {
 				Name = "Countdown",
 				LayoutOrder = 2,
-				Size = UDim2.new(1, 0, 0, 26),
+				Size = UDim2.new(1, 0, 0, 24),
 				Text = scope:Computed(function(use): string
+					if use(waiting) then
+						return Text.get(use, "death.waiting", { time = Format.time(math.ceil(use(untilCity))) })
+					end
 					if use(counting) then
 						return Format.time(math.ceil(use(remaining)))
 					end
@@ -705,6 +836,19 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 					return use(killerLine) ~= ""
 				end),
 			}),
+			label(scope, {
+				Name = "Blow",
+				LayoutOrder = 6,
+				Size = UDim2.new(1, 0, 0, 18),
+				RichText = true,
+				Text = blowText,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = FOOT_TEXT,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Visible = scope:Computed(function(use): boolean
+					return use(blowText) ~= ""
+				end),
+			}),
 		},
 	})
 
@@ -716,7 +860,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		BackgroundColor3 = NAVY_MID,
 		BackgroundTransparency = 0.1,
 		Visible = scope:Computed(function(use): boolean
-			return use(reviver) ~= nil
+			return use(cleric) ~= nil
 		end),
 		ZIndex = Z,
 		[Children] = {
@@ -755,12 +899,11 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			label(scope, {
 				Name = "Line",
 				Position = UDim2.fromOffset(46, 3),
-				Size = UDim2.new(1, -54, 0, 20),
+				Size = UDim2.new(1, -154, 0, 20),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				Text = scope:Computed(function(use): string
-					local r = use(reviver)
-					return if r then Text.get(use, "death.revive") else ""
+					return use(cleric) or ""
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Caption,
@@ -768,14 +911,29 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			label(scope, {
 				Name = "Near",
 				Position = UDim2.fromOffset(46, 22),
-				Size = UDim2.new(1, -54, 0, 16),
+				Size = UDim2.new(1, -154, 0, 16),
 				TextXAlignment = Enum.TextXAlignment.Left,
-				Text = scope:Computed(function(use): string
-					local r = use(reviver)
-					return if r then Text.get(use, "death.reviveNear", { name = r.name, n = r.dist }) else ""
-				end),
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Text = Text.T(scope, "death.cleric"),
 				TextSize = Theme.TextSize.Tiny,
 				TextColor3 = FOOT_TEXT,
+			}),
+			-- walka-F: "Wait" for the Cleric (DeathWait: no place acts by itself, the auto return moves later)
+			Button(scope, {
+				Surface = "iron",
+				Name = "Wait",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -5, 0.5, 0),
+				Size = UDim2.fromOffset(100, 32),
+				TextSize = Theme.TextSize.Small,
+				Variant = "secondary",
+				Disabled = scope:Computed(function(use): boolean
+					return use(busy) or use(waiting)
+				end),
+				Text = Text.T(scope, "death.wait"),
+				OnClick = function()
+					invoke("DeathWait")
+				end,
 			}),
 		},
 	})
@@ -812,8 +970,8 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Key = 2,
 				LayoutOrder = 2,
 				Title = scope:Computed(function(use): string
-					local d = use(death)
-					if d and d.dungeon then
+					local where = use(place)
+					if where == "entrance" then
 						-- P1: the party's comebacks left (live while the fight runs)
 						local b = use(boss)
 						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
@@ -821,6 +979,8 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 							return Text.get(use, "death.backToFight", { n = left })
 						end
 						return Text.get(use, "death.tile.entrance")
+					elseif where == "spawnPoint" then
+						return Text.get(use, "death.respawnNearest")
 					end
 					return Text.get(use, "death.tile.here")
 				end),
@@ -968,8 +1128,29 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 								Name = "Protection",
 								Position = UDim2.fromOffset(0, 0),
 								Size = UDim2.new(0.5, 0, 0, 24),
-								Text = Text.T(scope, "death.protectionShort"),
+								-- walka-F: 1 HP only at the paid death spot, full health elsewhere
+								Text = scope:Computed(function(use): string
+									return Text.get(
+										use,
+										if use(place) == "here" then "death.hpSplit" else "death.hpFull"
+									)
+								end),
 								Info = Text.T(scope, "death.protectionNote.info"),
+								Surface = "iron",
+								TextSize = Theme.TextSize.Tiny,
+								Color = FOOT_TEXT,
+								ZIndex = Z,
+							}),
+							-- walka-F: the tip and the last blows behind an (i) (instead of what the player owns)
+							InfoLine.new(scope, {
+								Name = "LastHits",
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.fromScale(1, 0),
+								Size = UDim2.new(0.5, 0, 0, 24),
+								Visible = hasHits,
+								Text = Text.T(scope, "death.lastHits"),
+								InfoTitle = Text.T(scope, "death.lastHits"),
+								Info = hitsText,
 								Surface = "iron",
 								TextSize = Theme.TextSize.Tiny,
 								Color = FOOT_TEXT,
@@ -977,6 +1158,9 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 							}),
 							label(scope, {
 								Name = "Owned",
+								Visible = scope:Computed(function(use): boolean
+									return not use(hasHits)
+								end),
 								AnchorPoint = Vector2.new(1, 0),
 								Position = UDim2.fromScale(1, 0),
 								Size = UDim2.new(0.5, 0, 0, 24),
@@ -1045,17 +1229,30 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			HudCover.ClearDeath(content)
 		end
 	end)
+	-- walka-F: the grey world and the bell come with the screen (after the fall), and leave with it
+	local greyed = false
+	scope:Observer(shown):onBind(function()
+		local on = peek(shown)
+		if on ~= greyed then
+			greyed = on
+			greyWorld(on)
+			if on then
+				Sounds.key("ui.death")
+			end
+		end
+	end)
 	table.insert(scope, function()
 		HudCover.ClearDeath(content)
+		if greyed then
+			greyWorld(false)
+		end
 	end)
 
 	return scope:New("Frame")({
 		Name = "DeathScreen",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Visible = scope:Computed(function(use): boolean
-			return use(death) ~= nil
-		end),
+		Visible = shown,
 		ZIndex = 50,
 		[Children] = {
 			-- P4: the world dimmed in cold navy, darker at the top and bottom (no red glow)

@@ -1,5 +1,5 @@
 --!strict
--- Dev panel window (S23, F2 or the "DEV" button, admins only): favourites bar on top, vertical tabs on the
+-- Dev panel window (S23, F8 or the "DEV" button, admins only): favourites bar on top, vertical tabs on the
 -- left, the tab's content on the right and the last result at the bottom. Every action goes through
 -- AdminRun (Dev.run); the server checks the rights and validates the arguments.
 

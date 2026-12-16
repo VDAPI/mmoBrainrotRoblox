@@ -966,6 +966,8 @@ local function build(api: Paths.Api)
 			local inactiveKey: string? = nil
 			if api.skillSoon(node) then
 				inactiveKey = "paths.error.skillSoon"
+			elseif node.soon then
+				inactiveKey = "paths.error.soon"
 			elseif rank > 0 and not working then
 				if off.nodes[node.id] then
 					inactiveKey = "cast.error.disabledByKeystone"

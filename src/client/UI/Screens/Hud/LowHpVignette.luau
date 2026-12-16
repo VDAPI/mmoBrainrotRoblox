@@ -8,7 +8,11 @@
 -- over the minimap and the action bar): deep cherry going into navy at the screen's edges, the middle clear. The
 -- hudfx atlas picture `vignette` once its sheet has an id; until then RINGS nested ovals (rounded frames whose wide
 -- outer strokes stack towards the corners), drawn in code.
+-- walka-E (SPOJNE 9), merged: the one "pain" layer under 25 % HP: while it shows, the local player's client-side
+-- attribute "LowHpPain" is true and the short warm edges of a blow (CombatFxController) stay off; it is hidden while
+-- the player's "SpawnProtected" attribute is set (the protection after a respawn, DeathService).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -130,8 +134,26 @@ local function LowHpVignette(scope: Scope): Instance
 		local me = type(t) == "table" and type(t.live) == "table" and t.live.me or nil
 		return type(me) == "table" and me.state == "spectator"
 	end)
+	-- walka-E: no warning while the respawn protection lasts (the attribute of DeathService)
+	local player = Players.LocalPlayer
+	local protected = scope:Value(player:GetAttribute("SpawnProtected") == true)
+	table.insert(
+		scope,
+		player:GetAttributeChangedSignal("SpawnProtected"):Connect(function()
+			protected:set(player:GetAttribute("SpawnProtected") == true)
+		end)
+	)
 	local shown = scope:Computed(function(use): boolean
-		return use(on) and use(enabled) ~= false and use(death) == nil and not use(spectator)
+		return use(on) and use(enabled) ~= false and use(death) == nil and not use(spectator) and not use(protected)
+	end)
+	-- walka-E: tell the hit effects that the vignette is the pain layer now (client side, not replicated)
+	local function markPain()
+		player:SetAttribute("LowHpPain", peek(shown) == true)
+	end
+	markPain()
+	scope:Observer(shown):onChange(markPain)
+	table.insert(scope, function()
+		player:SetAttribute("LowHpPain", nil)
 	end)
 
 	-- The mask shares one transparency driven by the heartbeat tween.

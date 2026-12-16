@@ -619,19 +619,19 @@ local function settleAsks(player: Player, char: Types.CharacterData)
 		if character(player) ~= char then
 			return
 		end
-		if ok and data and not data.disbanded and data.members[key] then
+		-- selene: allow(if_same_then_else)
+		if not ok then
+			left[guildId] = at -- store down: ask again next time
+		elseif data and not data.disbanded and data.members[key] then
 			if not char.guildId and adopt(player, guildId) then
 				return -- entered clears the rest
 			end
 		elseif
-			not ok -- store down: ask again next time
-			or (
-				data
-				and not data.disbanded
-				and data.requests
-				and data.requests[key]
-				and now - (tonumber(at) or 0) <= RECRUIT.requestDays * 86400
-			)
+			data
+			and not data.disbanded
+			and data.requests
+			and data.requests[key]
+			and now - (tonumber(at) or 0) <= RECRUIT.requestDays * 86400
 		then
 			left[guildId] = at
 		end

@@ -49,7 +49,8 @@ T.describe("Titles", function()
 	end)
 
 	T.it("unlocks by level, story, duels and PvP kills", function()
-		local list = Titles.unlocked(character(50, 10, 10, 10))
+		-- Q-pierwsza-godzina: wolfAlpha (7) moved herbs (the sentinel's quest) to the 11th place
+		local list = Titles.unlocked(character(50, 11, 10, 10))
 		local set = {}
 		for _, id in list do
 			set[id] = true
@@ -179,9 +180,16 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 			T.expect(def.id ~= Titles.NONE).toBe(true)
 			local req: any = def.req
 			if req.kind == "mainPath" then
-				local path = PathData.byId[req.path]
-				T.expect({ id = def.id, ok = path ~= nil and path.titleId == def.id })
-					.toEqual({ id = def.id, ok = true })
+				local path: any = PathData.byId[req.path]
+				local ok = path ~= nil and path.titleId == def.id
+				if req.branch ~= nil then
+					-- drzewka 2.0: a branch title (path_standard: the Guardian's Banner branch)
+					ok = false
+					for _, branch in (if path then path.branches else nil) or {} do
+						ok = ok or branch.id == req.branch
+					end
+				end
+				T.expect({ id = def.id, ok = ok }).toEqual({ id = def.id, ok = true })
 			end
 		end
 		for _, path in PathData.list do

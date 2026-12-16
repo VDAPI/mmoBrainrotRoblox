@@ -48,27 +48,40 @@ local function step()
 		return
 	end
 	if humanoid then
-		local x, y = CameraShakeLogic.offset(kicks, now)
-		humanoid.CameraOffset = Vector3.new(x, y, 0)
+		local x, y, z = CameraShakeLogic.offset(kicks, now)
+		humanoid.CameraOffset = Vector3.new(x, y, z)
 	end
 end
 
 -- Shakes our camera with `strength` (0..1.5: 0.2 a light jolt, 0.5 a heavy blow, 1 a boss's slam), scaled by the
--- "Hit feel" option and the graphics level.
-function CameraShake.Kick(strength: number)
+-- "Hit feel" option and the graphics level. walka-B: `toward` (world, optional) is the way the blow travels: the camera
+-- jolts that way (in the root's frame at the kick's start) and springs back; without it a jolt of its own.
+function CameraShake.Kick(strength: number, toward: Vector3?)
 	local amp = CameraShakeLogic.amp(
 		strength,
 		State.Get({ "account", "settings", "shake" }),
 		State.Get({ "account", "settings", "quality" })
 	)
-	if amp < MIN_STUDS or not humanoidOf() then
+	local humanoid = humanoidOf()
+	if amp < MIN_STUDS or not humanoid then
 		return
+	end
+	local dx: number?, dz: number? = nil, nil
+	local root = humanoid.RootPart
+	if toward and root then
+		local flat = Vector3.new(toward.X, 0, toward.Z)
+		if flat.Magnitude > 0.05 then
+			local into = root.CFrame:VectorToObjectSpace(flat.Unit)
+			dx, dz = into.X, into.Z
+		end
 	end
 	table.insert(kicks, {
 		amp = amp,
 		start = Clock.now(),
 		seconds = CameraShakeLogic.seconds(strength),
 		seed = rng:NextNumber(0, 2 * math.pi),
+		dx = dx,
+		dz = dz,
 	})
 	if #kicks > MAX_KICKS then
 		table.remove(kicks, 1)

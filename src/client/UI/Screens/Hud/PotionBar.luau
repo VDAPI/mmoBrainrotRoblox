@@ -16,9 +16,13 @@
 -- Luring as a third flask on V while the account has cloak time (Hud/LureSlot). The liquid's level says how many are
 -- left (full from FULL_AT up), the count on a plate over the liquid ("0" red), the key on a plate at the bottom, the
 -- cooldown as a round clock dial (Hud/CooldownDial) with the seconds. The quality numeral moved to the tooltip's name.
+-- walka-E (merged onto the flasks): a drink flashes its flask (a small "A" when Auto Potions drank it,
+-- UI/PotionFeedback), the count turns yellow under LOW_COUNT, a flask whose pool is full is dimmed (it still drinks),
+-- and the health flask's edge pulses red while the low health warning is on (Logic/LowHp) and the potion is ready.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
@@ -34,7 +38,9 @@ local Motion = require(script.Parent.Parent.Parent.Motion)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local LureSlot = require(script.Parent.LureSlot)
+local PotionFeedback = require(script.Parent.Parent.Parent.PotionFeedback)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local Potions = require(ReplicatedStorage.Shared.Logic.Potions)
 local State = require(script.Parent.Parent.Parent.State)
@@ -74,6 +80,54 @@ local function liquidMask(level: number): NumberSequence
 	})
 end
 
+local LOW_COUNT = 10 -- walka-E: the count turns yellow under this many potions
+local FLASH = 0.45 -- walka-E: seconds of a drink's flash on the flask
+local AUTO_SHOWN = 1.2 -- walka-E: seconds the "A" of Auto Potions stays on the flask
+local CALL_PERIOD = 0.6 -- walka-E: one half of the health flask's red pulse (s)
+local MAX_OF: { [string]: string } = { hp = "maxHp", mana = "maxMana", energy = "maxEnergy" }
+
+local function numberOf(v: any): number
+	return if type(v) == "number" then v else 0
+end
+
+-- walka-E: the flask's edge: brass, or a red pulse (a looped tween, only while `calling`) on the health flask.
+local function callStroke(scope: Scope, calling: Fusion.Computed<boolean>): Instance
+	local stroke = scope:New("UIStroke")({
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Thickness = scope:Computed(function(use): number
+			return if use(calling) then Theme.Stroke.Normal + 1 else Theme.Stroke.Normal
+		end),
+		Color = scope:Computed(function(use): Color3
+			return if use(calling) then Theme.Resource.Hp else Theme.Brass.Line
+		end),
+	}) :: UIStroke
+	local tween: Tween? = nil
+	local function update()
+		if tween then
+			tween:Cancel()
+			tween = nil
+		end
+		stroke.Transparency = 0
+		if Fusion.peek(calling) then
+			local t = TweenService:Create(
+				stroke,
+				TweenInfo.new(CALL_PERIOD, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{ Transparency = 0.7 }
+			)
+			t:Play()
+			tween = t
+		end
+	end
+	update()
+	scope:Observer(calling):onChange(update)
+	table.insert(scope, function()
+		if tween then
+			tween:Cancel()
+		end
+	end)
+	return stroke
+end
+
 local KINDS: { { kind: string, color: Color3 } } = {
 	{ kind = "hp", color = Theme.Resource.Hp },
 	{ kind = "mana", color = Theme.Resource.Mana },
@@ -96,6 +150,26 @@ local function PotionBar(scope: Scope, props: Props): Instance
 	local elixir = State.Value({ "character", "fullElixir" }) -- S122
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local picker = scope:Value(nil :: string?)
+	local derived = State.Value({ "derived", "values" })
+	local pools: { [string]: any } = {
+		hp = State.Value({ "character", "hp" }),
+		mana = State.Value({ "character", "mana" }),
+		energy = State.Value({ "character", "energy" }),
+	}
+	local alive = true
+	table.insert(scope, function()
+		alive = false
+	end)
+	-- walka-E: the low health warning (the same hysteresis as the vignette and the HP bar's breath)
+	local lowHp = scope:Value(false)
+	local function updateLow()
+		local values = Fusion.peek(derived)
+		local maxHp = if type(values) == "table" then numberOf(values.maxHp) else 0
+		lowHp:set((LowHp.state(numberOf(Fusion.peek(pools.hp)), maxHp, Fusion.peek(lowHp), Config.LowHp)))
+	end
+	updateLow()
+	scope:Observer(pools.hp):onChange(updateLow)
+	scope:Observer(derived):onChange(updateLow)
 
 	table.insert(
 		scope,
@@ -198,6 +272,45 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		local none = scope:Computed(function(use): boolean
 			return use(assigned) ~= nil and use(amount) <= 0
 		end)
+		-- walka-E: the pool is full (the flask dims; a press still drinks, owner 2026-11-10)
+		local full = scope:Computed(function(use): boolean
+			local values = use(derived)
+			local max = if type(values) == "table" then numberOf(values[MAX_OF[entry.kind]]) else 0
+			return max > 0 and numberOf(use(pools[entry.kind])) >= max - 0.5
+		end)
+		-- walka-E: the health flask calls while health is low and the potion is ready
+		local calling = scope:Computed(function(use): boolean
+			return entry.kind == "hp" and use(lowHp) and use(amount) > 0 and use(cooldown) <= 0
+		end)
+		-- walka-E: a drink's flash (the veil's transparency jumps down and tweens back) and Auto Potions' "A"
+		local flash = scope:Value(1)
+		local flashShown = scope:Tween(flash, TweenInfo.new(FLASH, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
+		local autoShown = scope:Value(false)
+		local autoToken = 0
+		table.insert(
+			scope,
+			PotionFeedback.Drunk:Connect(function(resource: string, _restored: number, auto: boolean)
+				if not alive or resource ~= entry.kind then
+					return
+				end
+				flash:set(0.2)
+				task.delay(0.05, function()
+					if alive then
+						flash:set(1)
+					end
+				end)
+				if auto then
+					autoToken += 1
+					local mine = autoToken
+					autoShown:set(true)
+					task.delay(AUTO_SHOWN, function()
+						if alive and mine == autoToken then
+							autoShown:set(false)
+						end
+					end)
+				end
+			end)
+		)
 		local pressToken = 0
 		local slotId = `pot:{entry.kind}`
 		-- Owner 2026-11-10: the press now on the slot (touch or left button), for what its release does. Kept until
@@ -262,16 +375,15 @@ local function PotionBar(scope: Scope, props: Props): Instance
 			end,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-				scope:New("UIStroke")({
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = Theme.Stroke.Normal,
-					Color = Theme.Brass.Line,
-				}),
-				-- the liquid: how many are left (HUD R02)
+				callStroke(scope, calling),
+				-- the liquid: how many are left (HUD R02); walka-E: dimmed while the pool is full
 				scope:New("Frame")({
 					Name = "Liquid",
 					Size = UDim2.fromScale(1, 1),
 					BackgroundColor3 = liquidColor,
+					BackgroundTransparency = scope:Computed(function(use): number
+						return if use(full) then 0.45 else 0
+					end),
 					BorderSizePixel = 0,
 					Visible = scope:Computed(function(use): boolean
 						return use(fill) > 0
@@ -310,6 +422,30 @@ local function PotionBar(scope: Scope, props: Props): Instance
 					end),
 					Transparency = 0.5,
 					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
+				}),
+				-- walka-E: the drink's flash in the potion's colour, over the liquid and under the cooldown
+				scope:New("Frame")({
+					Name = "Flash",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundColor3 = entry.color,
+					BackgroundTransparency = flashShown,
+					ZIndex = 2,
+					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+				}),
+				-- walka-E: Auto Potions drank this one
+				scope:New("TextLabel")({
+					Name = "Auto",
+					Position = UDim2.fromOffset(0, 0),
+					Size = UDim2.fromOffset(PLATE_H, PLATE_H),
+					BackgroundColor3 = Theme.Iron.Sunken,
+					BackgroundTransparency = Theme.BadgeAlpha,
+					Text = "A",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = PLATE_TEXT,
+					TextColor3 = Theme.Brass.Bright,
+					Visible = autoShown,
+					ZIndex = 7,
+					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
 				}),
 				-- the cooldown: a round clock dial with the seconds (HUD R02)
 				CooldownDial(scope, { Fraction = cooldown, Round = true, ZIndex = 3 }),
@@ -352,7 +488,11 @@ local function PotionBar(scope: Scope, props: Props): Instance
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = scope:Computed(function(use): Color3
-						return if use(none) then Theme.Badge.UrgentText else Theme.Iron.Text
+						if use(none) then
+							return Theme.Badge.UrgentText
+						end
+						-- walka-E: few potions left
+						return if use(amount) < LOW_COUNT then Theme.Resource.Energy else Theme.Iron.Text
 					end),
 					ZIndex = 6,
 					[Children] = {

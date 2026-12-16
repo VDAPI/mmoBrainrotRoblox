@@ -47,6 +47,7 @@ local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local ChatPanel = require(script.ChatPanel) -- HUD R02 czat
 local HunterMeter = require(script.HunterMeter) -- Hunter A: Focus / Momentum (P0 seed, P1 owns it)
+local RewardTicker = require(script.RewardTicker) -- walka-C
 local MobileSkills = require(script.MobileSkills)
 local TouchControl = require(script.TouchControl)
 local PoolLabel = require(script.PoolLabel)
@@ -290,6 +291,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				end
 			),
 			ExpBar(scope) :: any,
+			RewardTicker.new(scope), -- walka-C: the rewards of close kills in one line over the cast line
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),
 			-- package A: what the HUD column has no room for, behind '+N'
 			StackChip(scope),

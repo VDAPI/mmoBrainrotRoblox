@@ -984,7 +984,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		local problems: { string } = {}
 		local keys: { string } = {}
 		local lists = 0
-		for list, prefix in string.gmatch(src, 'segmented%(scope, "%w+", "%w+", {([^}]*)}, "([%w%.]+)"%)') do
+		for list, prefix in string.gmatch(src, 'segmented%(scope, "%w+", "?%w+"?, {([^}]*)}, "([%w%.]+)"%)') do
 			lists += 1
 			for value in string.gmatch(list, '"(%w+)"') do
 				table.insert(keys, `{prefix}.{value}`)

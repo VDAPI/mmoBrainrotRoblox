@@ -379,7 +379,7 @@ describe("uifit", function()
 		end
 		local count = 0
 		-- segmented(scope, "name", "default", { "a", "b" }, "prefix")
-		for list, prefix in string.gmatch(source, 'segmented%(scope, "%w+", "%w+", {([^}]*)}, "([%w%.]+)"%)') do
+		for list, prefix in string.gmatch(source, 'segmented%(scope, "%w+", "?%w+"?, {([^}]*)}, "([%w%.]+)"%)') do
 			count += 1
 			local keys: { string } = {}
 			for value in string.gmatch(list, '"(%w+)"') do

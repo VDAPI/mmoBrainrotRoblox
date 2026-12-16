@@ -1,6 +1,6 @@
 --!strict
 -- Party member frames (DESIGN §17). A click (or tap) targets the member (heals), a right click opens the player menu,
--- F1-F4 pick them in this order (PartyController, Data/Keybinds party_1..4). The rows step out of sight while an open
+-- F2-F5 pick them in this order (TargetController.SelectPartyMember, Data/Keybinds target_party1..4). The rows step out of sight while an open
 -- window covers them (UI/HudCover.bind); the player may move, scale or hide them (UI/HudSlots "party").
 -- HUD R02 grupa (audit hud.grupa P1-P5, owner 2026-12-15: smaller than the mock-ups, readable, a free screen):
 --   * PC: a row of HudZones.PARTY_PC (312 x 72, one every 78 from HudStack.PARTY_TOP; ~80% of the mock-up's 393 x 90):

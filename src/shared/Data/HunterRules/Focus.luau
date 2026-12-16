@@ -9,12 +9,12 @@
 -- value of 2 or more is the factor itself, else bossChargeMul. `focusOnDisengage` (Quick Hand): Disengage fills Focus.
 
 return table.freeze({
-	chargeTime = 1, -- seconds standing still for one charge
+	chargeTime = 1.55, -- seconds standing still for one charge
 	tick = 0.1, -- the service's check interval (10 Hz, only characters with the hook)
 	stillTolerance = 0.5, -- studs of net movement per tick that still count as standing
-	bonus = 30, -- % damage of a charged shot (bow)
-	crossbowBonus = 50, -- % damage of a charged shot (crossbow)
-	pierce = 50, -- % of the shot on the next enemy behind the target
+	bonus = 10, -- % damage of a charged shot (bow)
+	crossbowBonus = 8, -- % damage of a charged shot (crossbow)
+	pierce = 3, -- % of the shot on the next enemy behind the target
 	maxCharges = 1, -- charges without Long Breath
 	longBreathCharges = 3, -- Long Breath (Kingslayer 46)
 	bossChargeMul = 2, -- Slayer: charges this many times faster on a boss

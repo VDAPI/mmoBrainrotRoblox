@@ -60,7 +60,7 @@ T.describe("StatCalc", function()
 		T.expect(result.values.maxMana).toBe(70)
 		T.expect(result.values.maxEnergy).toBe(101)
 		T.expect(result.values.critChance).toBeNear(5.25)
-		T.expect(result.values.hpRegen).toBeNear(0.98)
+		T.expect(result.values.hpRegen).toBeNear(5.88) -- walka-E: 3 % of 196 out of combat
 		T.expect(result.values.hpRegenCombat).toBeNear(0.196)
 		T.expect(result.values.energyRegen).toBe(4)
 		T.expect(result.values.energyRegenCombat).toBeNear(2.4)

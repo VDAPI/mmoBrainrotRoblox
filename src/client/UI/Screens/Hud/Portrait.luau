@@ -38,6 +38,8 @@ local PortraitFrame = require(script.Parent.Parent.Parent.Components.PortraitFra
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local PvpState = require(script.Parent.Parent.Parent.PvpState)
 local PvpSwitch = require(script.Parent.Parent.Parent.PvpSwitch)
+local DrinkPop = require(script.Parent.DrinkPop)
+local RestMark = require(script.Parent.RestMark)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
@@ -62,8 +64,9 @@ local P = table.freeze({
 	content = { x = 106, w = 140 },
 	name = { y = 10, h = 18 },
 	hp = { y = 30, h = 22 },
-	mana = { y = 55, h = 14 },
-	energy = { y = 71, h = 14 },
+	-- walka-E (merged): one class resource bar (a class has mana or energy, never both) in the mana bar's place
+	resource = { y = 55, h = 14 },
+	rest = 16, -- walka-E's ⚔ / ☾ mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
 
@@ -617,7 +620,7 @@ local function nameRow(scope: Scope): Instance
 		Name = "CharName",
 		LayoutOrder = 1,
 		Size = scope:Computed(function(use): UDim2
-			local room = P.content.w - (if use(vip) then use(vipWidth) + P.vip.gap else 0)
+			local room = P.content.w - (if use(vip) then use(vipWidth) + P.vip.gap else 0) - (P.rest + P.vip.gap)
 			local width = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, Theme.TextSize.Caption)
 			return UDim2.new(0, math.min(width, room), 1, 0)
 		end),
@@ -677,6 +680,7 @@ local function nameRow(scope: Scope): Instance
 					}),
 				},
 			}),
+			RestMark(scope, { LayoutOrder = 3, Size = P.rest }), -- walka-E: ⚔ in a fight, ☾ while resting
 		},
 	})
 end
@@ -695,6 +699,15 @@ local function Portrait(scope: Scope, props: Props?): Instance
 		return Classes.get(use(classId) or "")
 	end)
 	local low = lowHpPulse(scope, hp, maxHp)
+	-- walka-E: only the class's own resource (a class has mana or energy, never both)
+	local energyClass = scope:Computed(function(use): boolean
+		local c = use(class)
+		return c ~= nil and c.resource == "energy"
+	end)
+	local mana = number(scope, { "character", "mana" })
+	local maxMana = number(scope, { "derived", "values", "maxMana" })
+	local energy = number(scope, { "character", "energy" })
+	local maxEnergy = number(scope, { "derived", "values", "maxEnergy" })
 	local shield = shieldPoints(scope, myCharacter(scope))
 	local shieldTip = scope:Computed(function(use): string?
 		local points = use(shield)
@@ -739,31 +752,35 @@ local function Portrait(scope: Scope, props: Props?): Instance
 			lifeGlow(scope, low),
 			nameRow(scope),
 			hpBar,
+			-- walka-E (merged): the class's own resource bar (mana or energy)
 			z(
 				Bar(scope, {
-					Name = "Mana",
-					Position = UDim2.fromOffset(P.content.x, P.mana.y),
-					Size = UDim2.fromOffset(P.content.w, P.mana.h),
-					Value = number(scope, { "character", "mana" }),
-					Max = number(scope, { "derived", "values", "maxMana" }),
-					Color = Theme.Resource.Mana,
+					Name = "Resource",
+					Position = UDim2.fromOffset(P.content.x, P.resource.y),
+					Size = UDim2.fromOffset(P.content.w, P.resource.h),
+					Value = scope:Computed(function(use): number
+						return if use(energyClass) then use(energy) else use(mana)
+					end),
+					Max = scope:Computed(function(use): number
+						return if use(energyClass) then use(maxEnergy) else use(maxMana)
+					end),
+					Color = scope:Computed(function(use): Color3
+						return if use(energyClass) then Theme.Resource.Energy else Theme.Resource.Mana
+					end),
 					ShowNumbers = true,
 					Pill = true,
 				}),
 				3
 			),
+			-- walka-E: a potion's flash and "+N" over the bars
 			z(
-				Bar(scope, {
-					Name = "Energy",
-					Position = UDim2.fromOffset(P.content.x, P.energy.y),
-					Size = UDim2.fromOffset(P.content.w, P.energy.h),
-					Value = number(scope, { "character", "energy" }),
-					Max = number(scope, { "derived", "values", "maxEnergy" }),
-					Color = Theme.Resource.Energy,
-					ShowNumbers = true,
-					Pill = true,
+				DrinkPop(scope, {
+					Position = UDim2.fromOffset(P.content.x, P.hp.y),
+					Size = UDim2.fromOffset(P.content.w, P.resource.y + P.resource.h - P.hp.y),
+					HpRect = { y = 0, h = P.hp.h },
+					ResRect = { y = P.resource.y - P.hp.y, h = P.resource.h },
 				}),
-				3
+				4
 			),
 			-- P1 / S123: the medallion: the class emblem in the iron ring; a frame cosmetic replaces the ring
 			-- (Components/PortraitFrame)

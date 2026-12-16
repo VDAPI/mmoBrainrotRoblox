@@ -34,6 +34,7 @@ local HunterSnare = require(ReplicatedStorage.Shared.Logic.HunterSnare)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local SkillAim = require(ReplicatedStorage.Shared.Logic.SkillAim)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
@@ -233,8 +234,9 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 	elseif (source == "target" or source == "ally") and model then
 		return model:GetPivot().Position
 	elseif (source == "nearest" or source == "nearby") and nearest then
-		if source == "nearest" then
-			TargetController.SetTarget(nearest) -- nothing living was selected: it becomes the target
+		-- nothing living was selected: it becomes the target (walka-A: not during Auto Hunt, whose server picks)
+		if source == "nearest" and not TargetController.IsServerDriven() then
+			TargetController.SetTarget(nearest)
 		end
 		return nearest:GetPivot().Position
 	elseif source == "escape" then
@@ -348,7 +350,10 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 			ally = ally,
 		})
 		if pick == "nearest" then
-			TargetController.SetTarget(nearest)
+			-- walka-A: a skill during Auto Hunt never takes the hunt's target choice over (this cast only)
+			if not TargetController.IsServerDriven() then
+				TargetController.SetTarget(nearest)
+			end
 			model = nearest
 		elseif pick == "nearby" then
 			-- review 2026-11-10: this cast only (SkillService.resolveTarget takes any entity id and checks it is an
@@ -465,7 +470,9 @@ local function drawPreview(skill: SkillData.SkillDef, point: Vector3?)
 		def = table.clone(def)
 		def.radius = grown
 	end
-	local color = Color3.fromHex((Classes.get(skill.class) :: any).color)
+	-- walka-telegrafy P4 (2026-12-15): the aim preview is pale (red on the ground means an enemy's danger), tinted by the
+	-- class colour
+	local color = Color3.fromHex((Classes.get(skill.class) :: any).color):Lerp(Color3.new(1, 1, 1), 0.65)
 	local feet = root.Position - Vector3.new(0, 2.8, 0)
 	local target = point or (root.Position + root.CFrame.LookVector * 10)
 	local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
@@ -624,8 +631,9 @@ local function onKeyDown(slot: number)
 end
 
 -- Touch aiming (S28): the dragged skill button aims; `drag` is the finger offset from the button in pixels.
-local AIM_DRAG = 26 -- pixels before a drag starts aiming
-local AIM_FULL = 150 -- pixels for the full range
+-- walka-G: Logic/PhoneHud.AIM (one threshold to start and to cancel, the full range at 90 points)
+local AIM_DRAG = PhoneHud.AIM.start
+local AIM_FULL = PhoneHud.AIM.full
 
 function SkillController.AimStart(slot: number): boolean
 	local skillId = SkillController.SkillInSlot(slot)

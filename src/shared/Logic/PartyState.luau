@@ -42,6 +42,7 @@ PartyState.HARMFUL = table.freeze({
 	deepChill = true,
 	exposedCrit = true,
 	torment = true,
+	challenged = true, -- Warrior tree A (Duel)
 } :: { [string]: boolean })
 
 -- Kinds a row never lists: the absorb shield is drawn on the life bar.

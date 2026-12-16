@@ -181,8 +181,8 @@ HudZones.INSIDE = table.freeze({ auto = "portrait" } :: { [string]: string })
 HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, legend = 152 } :: { [string]: number })
 
 -- Z7. Hud/init's action bar: SKILL_SLOTS (Data/Skills.HOTBAR_SLOTS) slots of SLOT_SIZE, then a Gap frame
--- (Theme.Padding.Large = MARGIN), Hud/PotionBar (`potions` slots `gap` apart; audit R01 mikstury P1: 2, life and the
--- class resource) and, on PC with a mount,
+-- (Theme.Padding.Large = MARGIN), Hud/PotionBar (`potions` slots `gap` apart; audit R01 mikstury P1 / walka-E: 2, health
+-- and the class resource) and, on PC with a mount,
 -- MountGap (Padding.Large) and the mount slot; every part `gap` apart (its UIListLayout), the bar 14 +
 -- Theme.Padding.Medium over the bottom. The widest bar (with the mount) is the zone.
 -- HUD R02 (package pasek, Hud/SkillBar SET_W / DIVIDER_W): on PC the skills group starts with the set switch (`set`

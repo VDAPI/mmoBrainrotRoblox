@@ -8,6 +8,8 @@
 -- A press jumps at once, a held press keeps jumping (as Roblox's button): the Humanoid's Jump is set in a render step
 -- after Roblox's control module, which writes it from its own controllers every frame.
 -- A tablet keeps Roblox's jump button until package uklad-2 lays out its arcs (audit P6).
+-- walka-G (combat audit "phone", P7; the owner's answer: no jump in combat), merged: the button shows only out of
+-- combat (UI/Notify.InCombat, checked twice a second while the phone layout is on); Roblox's stays hidden all the same.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +18,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
+local Notify = require(script.Parent.Parent.Parent.Notify)
 local PhoneControls = require(ReplicatedStorage.Shared.Logic.PhoneControls)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -29,6 +32,7 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+local CHECK = 0.5 -- walka-G: seconds between two looks at the combat clock
 local RENDER_STEP = "VaelthornTouchJump"
 -- After Roblox's control module (RenderPriority.Input), which writes Humanoid.Jump every frame.
 local RENDER_PRIORITY = Enum.RenderPriority.Character.Value + 1
@@ -134,6 +138,28 @@ local function JumpButton(scope: Scope): Instance
 	local held = scope:Value(false)
 	local holding: InputObject? = nil
 	local bound = false
+	-- walka-G: no jump button in combat (the owner's answer)
+	local fighting = scope:Value(false)
+	local acc = 0
+	table.insert(
+		scope,
+		RunService.Heartbeat:Connect(function(dt)
+			acc += dt
+			if acc < CHECK then
+				return
+			end
+			acc = 0
+			if Fusion.peek(compact) then
+				local now = Notify.InCombat()
+				if now ~= Fusion.peek(fighting) then
+					fighting:set(now)
+				end
+			end
+		end)
+	)
+	local shown = scope:Computed(function(use): boolean
+		return use(compact) and not use(fighting)
+	end)
 
 	local function stop()
 		holding = nil
@@ -161,6 +187,12 @@ local function JumpButton(scope: Scope): Instance
 		end
 	end
 	table.insert(scope, stop)
+	-- a press held when the fight starts ends with the button
+	scope:Observer(shown):onChange(function()
+		if not Fusion.peek(shown) then
+			stop()
+		end
+	end)
 	table.insert(
 		scope,
 		UserInputService.InputEnded:Connect(function(input: InputObject)
@@ -184,7 +216,7 @@ local function JumpButton(scope: Scope): Instance
 			local p = use(place)
 			return UDim2.fromOffset(p.w, p.h)
 		end),
-		Visible = compact,
+		Visible = shown,
 		AutoButtonColor = false,
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			return if use(held) then Theme.Iron.Accent else Theme.Iron.Surface

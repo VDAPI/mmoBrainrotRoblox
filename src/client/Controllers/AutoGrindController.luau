@@ -5,8 +5,11 @@
 --     and turns the character towards it, SetServerDriven / ShowServerTarget), never sends SetTarget itself;
 --   * no target: walks to the next group's centre on a PathfindingService path simplified by Logic/NavPath (the same
 --     agent and simplification as the guide, NavController), recomputed when the goal moves or every PATH_AGE s.
--- WASD / the joystick, a jump, a click on a target, a skill, Tab, the mobile attack button and talking to an NPC are
--- the player taking over: AutoGrind(false) (the server would stop it on the client's own SetTarget too).
+-- WASD / the joystick, a click on a target, Tab, the mobile attack button and talking to an NPC are the player taking
+-- over: AutoGrind(false) (the server would stop it on the client's own SetTarget too). walka-A (audit walka-autoatak
+-- P4/P5): a jump and a skill no longer end the hunt (a skill helps it); at the end the server's AutoGrindSummary opens
+-- a small card (time, kills, EXP, gold, why it ended, time left) with "Hunt on" while time is left. Not after the
+-- player took over or died (the death screen speaks then).
 -- AFK: only while hunting, Players.LocalPlayer.Idled answers with one VirtualUser click, so paid or earned time is not
 -- lost to Roblox's 20 minute idle kick; disconnected at every stop (the hunt itself ends at the daily cap).
 
@@ -14,7 +17,6 @@ local Players = game:GetService("Players")
 local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local VirtualUser = game:GetService("VirtualUser")
 local Workspace = game:GetService("Workspace")
 
@@ -22,6 +24,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
@@ -30,7 +33,7 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local AutoGrindController = {
 	Name = "AutoGrindController",
-	Deps = { "TargetController", "NavController", "NpcController" },
+	Deps = { "TargetController", "NavController", "NpcController", "WindowManager" },
 }
 
 local TICK = 0.15
@@ -44,6 +47,7 @@ local player = Players.LocalPlayer
 local TargetController: any
 local NavController: any
 local NpcController: any
+local WindowManager: any
 
 local active = false
 local stopping = false
@@ -274,6 +278,48 @@ local function step()
 	end
 end
 
+local QUIET_ENDS: { [string]: boolean } = { ["autoGrind.stop.manual"] = true, ["autoGrind.stop.dead"] = true }
+
+local function timeText(seconds: number): string
+	local key, args = Lure.timeKey(seconds)
+	return Text.now(key, args)
+end
+
+-- walka-A (audit walka-autoatak P5): the end-of-hunt card (Logic/AutoGrind.summary from the server).
+local function showSummary(summary: any)
+	if type(summary) ~= "table" or (type(summary.stop) == "string" and QUIET_ENDS[summary.stop]) then
+		return
+	end
+	local left = if type(summary.left) == "number" then summary.left else 0
+	local message = Text.now("autoGrind.summary.line", {
+		time = timeText(if type(summary.seconds) == "number" then summary.seconds else 0),
+		kills = summary.kills or 0,
+		exp = summary.exp or 0,
+		gold = summary.gold or 0,
+	})
+	local reason = if type(summary.stop) == "string" then Text.now(summary.stop) else Text.now("autoGrind.off")
+	local details = `{reason}\n{Text.now("autoGrind.summary.left", { time = timeText(left) })}\n{Text.now(
+		"autoGrind.summary.hint"
+	)}`
+	WindowManager.ShowModal({
+		Title = Text.now("autoGrind.summary.title"),
+		Message = message,
+		Details = details,
+		ConfirmText = if left > 0 then Text.now("autoGrind.summary.again") else Text.now("autoGrind.summary.close"),
+		CancelText = if left > 0 then Text.now("autoGrind.summary.close") else nil,
+		OnConfirm = function(): (boolean, string?)
+			if left <= 0 then
+				return true, nil
+			end
+			local ok, err = Net.Invoke("AutoGrind", true)
+			if not ok then
+				return false, Text.now(if type(err) == "string" then err else "error.internal")
+			end
+			return true, nil
+		end,
+	})
+end
+
 -- Whether Auto Hunt runs for this player (the HUD).
 function AutoGrindController.IsActive(): boolean
 	return active
@@ -283,6 +329,7 @@ function AutoGrindController.Init(registry)
 	TargetController = registry.Get("TargetController")
 	NavController = registry.Get("NavController")
 	NpcController = registry.Get("NpcController")
+	WindowManager = registry.Get("WindowManager")
 end
 
 function AutoGrindController.Start()
@@ -301,8 +348,8 @@ function AutoGrindController.Start()
 			warn("[AutoGrind] " .. tostring(err))
 		end
 	end)
-	UserInputService.JumpRequest:Connect(function()
-		stopByPlayer()
+	Net.On("AutoGrindSummary", function(summary: any)
+		showSummary(summary)
 	end)
 	-- talking to an NPC (its service windows) is the player taking over
 	scope:Observer(NpcController.Current):onChange(function()

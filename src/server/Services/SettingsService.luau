@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage.Shared
 local AccountSchema = require(Shared.Logic.AccountSchema)
 local Config = require(Shared.Config)
 local FirstTime = require(Shared.Logic.FirstTime)
+local HitFx = require(Shared.Data.HitFx)
 local Keybinds = require(Shared.Logic.Keybinds)
 local HudBar = require(Shared.Logic.HudBar)
 local HudLayout = require(Shared.Logic.HudLayout)
@@ -120,9 +121,9 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	minimapZoom = function(value)
 		return type(value) == "number" and value == math.floor(value) and value >= 1 and value <= 8
 	end,
-	-- S28: camera shake of skills and heavy hits (0 = off, 1 = full).
+	-- S28: camera shake of skills and heavy hits (0 = off, 1 = full). walka-B: "Hit feel" up to HitFx.feelMax (150%).
 	shake = function(value)
-		return type(value) == "number" and value == value and value >= 0 and value <= 1
+		return type(value) == "number" and value == value and value >= 0 and value <= HitFx.feelMax
 	end,
 	cameraSens = function(value)
 		return type(value) == "number" and value == value and value >= 0.2 and value <= 3

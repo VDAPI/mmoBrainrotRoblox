@@ -15,7 +15,8 @@
 
 local Types = require("./Types")
 
-local models: { Types.TownModelPlace } = {
+-- (untyped literal: luau-lsp does not match the street literals to Types.Street exactly)
+local models: { any } = {
 	{
 		-- the Forge under the Mountain (miasto.wielka-kuznia v4): its stair comes down onto Ulica Popielna west of
 		-- the market; the crag stands where the craft quarter's back plots were
@@ -91,4 +92,4 @@ local models: { Types.TownModelPlace } = {
 	},
 }
 
-return models
+return models :: { Types.TownModelPlace }

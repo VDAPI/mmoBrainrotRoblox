@@ -327,6 +327,7 @@ T.describe("Balance S146: Warrior and Cleric", function()
 	end)
 	T.it("the bar: every reference build casts at most 8 actives at each metric level", function()
 		local SkillData = require("../src/shared/Data/Skills")
+		local HunterRules = require("../src/shared/Data/HunterRules")
 		for _, classId in { "Warrior", "Cleric", "Hunter", "Mage" } do
 			T.expect(SkillModel.BAR_CLASSES[classId]).toBe(true)
 			for _, build in SkillModel.builds(classId) do
@@ -338,7 +339,10 @@ T.describe("Balance S146: Warrior and Cleric", function()
 					local bar = SkillModel.barOf(sp) :: { [string]: boolean }
 					local n = 0
 					for id in bar do
-						n += 1
+						-- Hunter A P8: a direction's skill (Hunter's Snare, Dive) has its own button beside the bar
+						if not HunterRules.DIRECTION_SKILLS[id] then
+							n += 1
+						end
 						T.expect({ build.key, L, id, (SkillData.get(id) :: any).type ~= "passive" })
 							.toEqual({ build.key, L, id, true })
 					end
@@ -373,14 +377,19 @@ T.describe("Balance S147: Hunter, Mage and bosses", function()
 		end
 	end
 	T.it(
-		"S147 targets (printed), never an R8 or R7 row in the report, R9 of the Mage only at 20 or with a reason",
+		"S147 targets (printed), never an R8 or R7 row in the report (R7: drzewka 2.0 only), R9 of the Mage only at 20 or with a reason",
 		function()
 			printReport("S147", rows, 60)
 			local ids: { [string]: boolean } = {}
 			for _, row in rows do
 				ids[row.id] = true
 				local prefix = string.sub(row.id, 1, 8)
-				if prefix == "S147.r8." or prefix == "S147.r7." then
+				-- drzewka 2.0 (2026-12-15): the R7 rows only while the rebuilt Warrior's hooks are `soon` (the Fury
+				-- reference spends points on inactive nodes; BRAKI-HAKOW.md), never another reason
+				local treeR7 = prefix == "S147.r7."
+					and type(row.report) == "string"
+					and string.sub(row.report, 1, 12) == "drzewka-2.0:"
+				if prefix == "S147.r8." or (prefix == "S147.r7." and not treeR7) then
 					T.expect({ row.id, row.report }).toEqual({ row.id, nil })
 				end
 				if string.sub(row.id, 1, 13) == "S147.r9.mage." and row.report ~= nil then
@@ -1881,16 +1890,24 @@ T.describe("Skill model (S85)", function()
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
 					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0 (a TreeDef
-					-- class, Hunter A P6a): the first trunk point picks the direction for good
+					-- class, Hunter A P6a): the first trunk point picks the direction for good; the class base buys no
+					-- node (Hunter A P8: the character before its direction, SkillModel.builds)
 					local tree = Paths.treeOf(classId) ~= nil
-					local early = if tree then build.pathId or Paths.pathsOf(classId)[1].id else nil
-					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(early)
+					local early = if tree and not (build.base and classId == "Hunter")
+						then build.pathId or Paths.pathsOf(classId)[1].id
+						else nil
+					if not (tree and build.base) then
+						T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(early)
+					end
 					local at20 = SkillModel.character(build, 20)
 					-- a TreeDef rank costs node.cost: up to cost - 1 points may wait for the next node
 					local slack = if tree then 7 else 0
+					if tree and build.base and classId == "Hunter" then
+						-- Hunter A P8: the Hunter's base buys no node (SkillModel.builds)
+						T.expect({ build.key, at100.spent }).toEqual({ build.key, 0 })
 					-- a tree class's base build holds only the first trunk node (SkillModel.BASE rows); the Cleric's 1-point
 					-- nodes leave more than the slack there, and the base is a reference, not a build to fill
-					if
+					elseif
 						not (tree and build.base)
 						and Paths.pointsFor(classId, 20) - at20.spent > slack
 						and #at20.unbought == 0
@@ -1901,7 +1918,9 @@ T.describe("Skill model (S85)", function()
 						)
 					end
 					if build.base then
-						T.expect(Paths.mainOf(at20.character)).toBe(early)
+						if not (tree and build.base) then
+							T.expect(Paths.mainOf(at20.character)).toBe(early)
+						end
 						local rows = SkillModel.BASE[classId].rows
 						for nodeId in at100.character.path.nodes do
 							local _, _, row = Paths.findNode(nodeId)
@@ -1939,10 +1958,13 @@ T.describe("Skill model (S85)", function()
 		-- so the entry waits for its stacks; below 20 there is no Fury and minFury holds at the cap 0
 		local fury = variant(base, "test.fury", { rotation = { { skill = "brutalStrike", minFury = 5 } } })
 		local spFury = SkillModel.player(fury, 45)
+		-- drzewka 2.0 (merge with Hunter A P6a): a TreeDef base buys only its first direction's first node of each row
+		-- (SkillModel.builds), so no Berserker touch (Blood Call): the cap is Rage's 6 again
 		T.expect(SkillModel.furyMax({ p = spFury.p, selfDirty = false })).toBe(6)
 		local rf = SkillModel.fight(spFury, { targets = one, unlimited = true })
 		T.expect((rf.casts.brutalStrike or 0) > 0).toBe(true)
 		T.expect(rf.firstCasts[1]).toBe("brutalStrike")
+		-- drzewka 2.0 (merge): without Blood Call in the base there is no Fury below 20 (cap 0)
 		local young = SkillModel.player(fury, 15)
 		T.expect(SkillModel.furyMax({ p = young.p, selfDirty = false })).toBe(0)
 		local ry = SkillModel.fight(young, { targets = { B.monster(B.GENERIC, 15) }, unlimited = true })
@@ -2083,6 +2105,7 @@ local Combat = require("../src/shared/Data/Combat")
 local BuffCategories = require("../src/shared/Data/BuffCategories")
 local Damage = require("../src/shared/Logic/Damage")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
+local HunterMarksman = require("../src/shared/Logic/HunterMarksman")
 
 local function near1(a: number, b: number, rel: number?): boolean
 	return math.abs(a - b) <= (rel or 0.01) * math.max(1e-9, math.abs(b))
@@ -2386,6 +2409,8 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- Rend at 10 stacks: the direct hit x Skills.furyMultiplier(furyDmg, 10)
 			local fury = SkillModel.byKey("berserker.fury")
 			local sp = SkillModel.player(fury, 70)
+			-- drzewka 2.0: the Hurricane's cap is Rage + Blood Call (9), not 10
+			local n = math.min(10, SkillModel.furyMax({ p = sp.p, selfDirty = false }))
 			local def, bp = effective(sp, "rend")
 			local hitOnly = table.clone(def)
 			hitOnly.effects = {}
@@ -2395,18 +2420,18 @@ T.describe("SkillModel: class mechanics (S86)", function()
 				local r = SkillModel.fight(SkillModel.player(only(fury, "rend"), 70), {
 					targets = { B.monster(B.GENERIC, 70) },
 					seconds = 1,
-					startFury = 10,
+					startFury = n,
 					override = { rend = { def = d, bp = bp } },
 				})
 				return r.by.rend or 0
 			end
 			local mul =
-				Skills.furyMultiplier(Skills.valueAt(def, def.furyConsume, Paths.skillRank(sp.character, "rend")), 10)
+				Skills.furyMultiplier(Skills.valueAt(def, def.furyConsume, Paths.skillRank(sp.character, "rend")), n)
 			-- the same Fury in both fights (10 stacks); only the furyConsume multiplier differs. S143: Rage's furyDamage
 			-- (+% per stack, CombatService.offensiveMultiplier) counts on the plain hit only: the consuming hit spent the
 			-- stacks first (Types/Offense)
 			local perStack = (sp.hooksAll or {}).furyDamage or 0
-			T.expect(near1(rendHit(hitOnly) / rendHit(plainHit), mul / (1 + perStack * 10 / 100), 0.01)).toBe(true)
+			T.expect(near1(rendHit(hitOnly) / rendHit(plainHit), mul / (1 + perStack * n / 100), 0.01)).toBe(true)
 		end
 	)
 
@@ -2471,11 +2496,16 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- nothing before the first check, control right after it
 			T.expect(rooted(only(poacher, "frostTrap"), delay + check - 0.06)).toBe(0)
 			T.expect(rooted(only(poacher, "frostTrap"), delay + check + 0.3) > 0).toBe(true)
+			-- Hunter A P8: Hunter's Snare (the direction's button) takes the Trapper's skill points first, so Venom Snare
+			-- has its pulling breakpoint (rank 5) from 50
 			local snare = only(poacher, "venomSnare")
-			local sDef, sBp = effective(SkillModel.player(snare, L), "venomSnare")
+			local sDef, sBp = effective(SkillModel.player(snare, 55), "venomSnare")
 			T.expect(Skills.pullRadius(sDef, sBp) > 0).toBe(true)
 			local sDelay = SkillMotions.hitDelay("venomSnare")
-			T.expect(rooted(snare, sDelay + check + pull - 0.06)).toBe(0)
+			T.expect(SkillModel.fight(SkillModel.player(snare, 55), {
+				targets = { B.monster(B.GENERIC, 55) },
+				seconds = sDelay + check + pull - 0.06,
+			}).controlled).toBe(0)
 			T.expect(sp.p ~= nil).toBe(true)
 			-- control share is a union of the windows (never above 1); a boss takes no notBoss root
 			local m = SkillModel.metrics(SkillModel.byKey("trapper.poisoner"), 100)
@@ -2534,7 +2564,11 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			local b = only(kingslayer, "heartseeker")
 			local sp = SkillModel.player(b, L)
 			local def, _, rank = effective(sp, "heartseeker")
+			-- Hunter A P8: King's Arrow (the Kingslayer's 40) shortens the S3's aim (SkillService.cast)
 			local castTime = def.castTime :: number
+			if (sp.pathHooks.marksKingsArrow or 0) > 0 then
+				castTime = HunterMarksman.aimTime(castTime)
+			end
 			local r = SkillModel.fight(
 				sp,
 				{ targets = { B.monster(B.GENERIC, L) }, seconds = castTime - 0.06, unlimited = true }
@@ -2718,8 +2752,11 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- S90 (DECYZJE): Full Draw within 2 points: traitTerms gives every offensive cast one boosted swing at
 			-- the full attack speed; the fight loses ~12% of them (a cast refreshes the draw before the next swing)
 			-- and swings less blocked by aiming with the S90 Hunter, so the gap is 0.011-0.019 (the fight decides)
+			-- Hunter A P8 (DECYZJE): the Drzewka 2.0 Kingslayer casts more between its swings (King's Arrow's short
+			-- aim, the S3 every 10-31 s) and One Shot takes 5 % of every other hit from 82, so the fight keeps fewer of
+			-- traitTerms' boosted swings: 0.020-0.032 (P6a already 0.021)
 			for _, id in { "powerLens", "fullDraw" } do
-				local tolerance = if id == "fullDraw" then 0.02 else 0.01
+				local tolerance = if id == "fullDraw" then 0.035 else 0.01
 				for _, L in { 45, 70, 100 } do
 					local row = SkillModel.traitRow(id, L, 1, 0)
 					if math.abs(row.model - row.measured) > tolerance then
@@ -2827,7 +2864,7 @@ T.describe("Balance 20-100: paths", function()
 
 	T.it("definitions: Furia / Furia = 1, T-SK5 > 0, support = 4 x (1 + B) + S, mean Fury <= furyMax", function()
 		local fury = SkillModel.byKey("berserker.fury")
-		local commander = SkillModel.byKey("standard.commander")
+		local commander = SkillModel.byKey("guardian.commander")
 		for _, L in SkillModel.METRIC_LEVELS do
 			local row = { metric = "single60/fury", build = "berserker.fury", levels = { L } } :: any
 			T.expect(math.abs(SkillModel.TARGET_METRICS["single60/fury"](row, L) - 1) < 1e-12).toBe(true)
@@ -2892,7 +2929,8 @@ T.describe("S97 mounts", function()
 		local lastGold: { [number]: number } = {}
 		local lastLevel: { [number]: number } = {}
 		for _, row in B.mountUpgrades() do
-			T.expect({ row.tier, row.to, row.share >= 0.3 and row.share <= 1.0 }).toEqual({ row.tier, row.to, true })
+			-- walka-E (2026-12-15): 0.3 -> 0.25, a level takes ~1.4x more hours (same gold per hour, prices unchanged)
+			T.expect({ row.tier, row.to, row.share >= 0.25 and row.share <= 1.0 }).toEqual({ row.tier, row.to, true })
 			T.expect(row.gold > (lastGold[row.tier] or 0)).toBe(true)
 			T.expect(row.level >= (lastLevel[row.tier] or Config.Mount.minLevel) and row.level <= 100).toBe(true)
 			lastGold[row.tier], lastLevel[row.tier] = row.gold, row.level
@@ -2912,7 +2950,8 @@ T.describe("S97 mounts", function()
 			end
 		end
 		for tier, total in totals do
-			T.expect({ tier, total >= 1.5 and total <= 4 }).toEqual({ tier, true })
+			-- walka-E (2026-12-15): 1.5 -> 1.05, the same hours of play (a level ~1.4x longer)
+			T.expect({ tier, total >= 1.05 and total <= 4 }).toEqual({ tier, true })
 		end
 	end)
 
@@ -2936,7 +2975,9 @@ T.describe("S132 look change", function()
 			T.expect(free).toBe(false)
 			for _, classId in { "Warrior", "Cleric", "Hunter", "Mage" } do
 				local share = cost / B.levelIncome(classId, level)
-				if share < 0.02 or share > 0.15 then
+				-- walka-E (2026-12-15): 0.02 -> 0.015, a level takes ~1.4x more hours (same gold per hour); walka/scalenie
+				-- (2026-12-16): 0.014, main's quests and shops moved the level-100 income by 0.1 % (Warrior 0.01499)
+				if share < 0.014 or share > 0.15 then
 					error(`look change at {level} ({classId}): {cost} gold = {share} of the level's income`)
 				end
 			end

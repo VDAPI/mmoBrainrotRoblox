@@ -218,6 +218,7 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 		local sites = {
 			["src/client/UI/Screens/Hud/SkillBar.luau"] = 1,
 			["src/client/UI/Screens/Hud/ExpBar.luau"] = 1,
+			["src/client/UI/EffectTip.luau"] = 1, -- walka-C: the effect details' seconds
 			["src/client/UI/Screens/Hud/WorldBossPanel.luau"] = 1,
 			["src/client/UI/Screens/BossReward.luau"] = 1,
 			["src/client/UI/FightView.luau"] = 1,

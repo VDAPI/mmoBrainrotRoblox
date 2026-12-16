@@ -17,6 +17,8 @@
 -- * a press held HOLD seconds opens the skill's tooltip, which stays until a tap beside it (its "More ›" shows the
 --   details); the release of that press casts nothing, a drag (an aim) cancels the hold;
 -- * the game's own jump button inside the arc (Hud/JumpButton, audit P1);
+-- * walka-G (merged): drag aiming reaches its full range at PhoneHud.AIM.full points, a ring of that reach round the
+--   button while aiming and a "×" on it (back onto it cancels), one threshold (AIM.start) for starting and cancelling;
 -- * the five skills stand in one box from the corner, the player's "actionBar" element on a phone (UI/HudSlots via
 --   Hud/TouchControl), the page and target buttons are their own elements.
 
@@ -69,7 +71,8 @@ export type Props = {
 	AimEnd: ((slot: number, cast: boolean) -> ())?,
 }
 
-local CANCEL_RADIUS = 34 -- pixels: releasing this close to the button cancels an aim
+-- walka-G: releasing this close to the button cancels an aim (the same distance starts it, PhoneHud.AIM)
+local CANCEL_RADIUS = PhoneHud.AIM.start
 -- HUD R02 (audit P8): a press held this long opens the sticky tooltip; a finger that moves this far first is a drag
 local HOLD = 0.5
 local HOLD_SLOP = 12
@@ -181,6 +184,9 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 		tipSlot:set(nil)
 		tipExpanded:set(false)
 	end
+	-- walka-G: the button being dragged to aim (nil: none) and the aim ring's diameter in this layer's pixels
+	local aimingAt = scope:Value(nil :: number?)
+	local ringSize = scope:Value(0)
 
 	local buttons = {}
 	local buttonsByIndex: { [number]: GuiObject } = {}
@@ -196,6 +202,9 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 		local skill = scope:Computed(function(use): SkillData.SkillDef?
 			local id = use(skillId)
 			return if id then SkillData.get(id) else nil
+		end)
+		local aiming = scope:Computed(function(use): boolean
+			return use(aimingAt) == i
 		end)
 		-- S119: the skill's picture fills the round button once loaded (the glyph or slot number otherwise).
 		local artKey = scope:Computed(function(use): string?
@@ -341,7 +350,11 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 				local aims = props.AimStart ~= nil and props.AimStart(s)
 				local own = buttonsByIndex[i]
 				local origin = if own then own.AbsolutePosition + own.AbsoluteSize / 2 else start
-				local aiming = false
+				-- walka-G: the ring's reach in the layer's pixels: AIM.full screen points over the button's own scale
+				if own and own.AbsoluteSize.X > 0 then
+					ringSize:set(2 * PhoneHud.AIM.full * Fusion.peek(side) / own.AbsoluteSize.X)
+				end
+				local dragging = false
 				local moved: RBXScriptConnection
 				local ended: RBXScriptConnection
 				moved = UserInputService.InputChanged:Connect(function(other: InputObject)
@@ -353,7 +366,10 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 						holdToken += 1 -- a drag is no hold
 					end
 					if aims and props.AimMove then
-						aiming = props.AimMove(s, at - origin) or aiming
+						dragging = props.AimMove(s, at - origin) or dragging
+					end
+					if dragging then
+						aimingAt:set(i)
 					end
 				end)
 				ended = UserInputService.InputEnded:Connect(function(other: InputObject)
@@ -365,7 +381,10 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					if holdToken == mine then
 						holdToken += 1
 					end
-					if aims and aiming and props.AimEnd then
+					if Fusion.peek(aimingAt) == i then
+						aimingAt:set(nil)
+					end
+					if aims and dragging and props.AimEnd then
 						local drag = Vector2.new(other.Position.X, other.Position.Y) - origin
 						suppress[i] = true
 						props.AimEnd(s, drag.Magnitude > CANCEL_RADIUS)
@@ -394,6 +413,39 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					end),
 				}),
 				ArtIcon.Image(scope, { Key = artKey, Corner = UDim.new(0.5, 0) }),
+				-- walka-G: while aiming, the reach round the button and a "×" on it (back onto it cancels)
+				scope:New("Frame")({
+					Name = "AimRing",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = scope:Computed(function(use): UDim2
+						return UDim2.fromOffset(use(ringSize), use(ringSize))
+					end),
+					BackgroundTransparency = 1,
+					Visible = aiming,
+					ZIndex = 9,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+						scope:New("UIStroke")({
+							Color = Theme.Brass.Bright,
+							Thickness = Theme.Stroke.Normal,
+							Transparency = 0.3,
+						}),
+					},
+				}),
+				scope:New("TextLabel")({
+					Name = "AimCancel",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundColor3 = Theme.Shade,
+					BackgroundTransparency = 0.3,
+					Visible = aiming,
+					Text = "×",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Large,
+					TextColor3 = Theme.Iron.Text,
+					ZIndex = 10,
+					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+				}),
 				-- the one veil of a state channel (grey: weapon, lighter: range, dim: resource)
 				scope:New("Frame")({
 					Name = "StateTint",

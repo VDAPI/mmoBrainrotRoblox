@@ -7,6 +7,7 @@
 -- the walk to the next living group. A faster respawn keeps more groups alive, so the walk is shorter:
 -- WALK x sqrt(respawn / default respawn).
 
+local Combat = require("../Data/Combat")
 local AreaProfiles = require("../Data/AreaProfiles")
 local AreaSpawns = require("./AreaSpawns")
 local Exp = require("./Exp")
@@ -19,7 +20,6 @@ local LootTables = require("../Data/LootTables")
 local MonsterStats = require("./MonsterStats")
 local Monsters = require("../Data/Monsters")
 local Rarities = require("../Data/Rarities")
-local Stats = require("../Data/Stats")
 
 local AreaRates = {}
 
@@ -125,7 +125,9 @@ function AreaRates.dropValue(
 	for _, mat in list do
 		local def = Items.get(mat.id)
 		if def then
-			materials += mat.chance * (mat.min + mat.max) / 2 * mods.materialMul * (def.price or 0)
+			-- walka-E: Loot.rollMonsterLoot's material share of ordinary monsters
+			local own = if variant == "normal" then Combat.normalMaterialMul else 1
+			materials += mat.chance * (mat.min + mat.max) / 2 * mods.materialMul * own * (def.price or 0)
 		end
 	end
 	return count * value + materials
@@ -144,8 +146,10 @@ function AreaRates.rates(
 	local profile = AreaProfiles.get(profileId)
 	local mods: AreaProfiles.Mods = profile or AreaProfiles.NEUTRAL
 	local fight = FightSim.expectedGroup(p, kind, level, skill, if profile then profile.sizeWeights else nil, mods)
-	local regen = Stats.Formula.hpRegenPct / 100
-	local perFight = fight.seconds + fight.hpLost / regen + AreaRates.BREAK + AreaRates.walkSeconds(profile)
+	local perFight = fight.seconds
+		+ FightSim.restSeconds(fight.hpLost)
+		+ AreaRates.BREAK
+		+ AreaRates.walkSeconds(profile)
 	local secondsPerKill = perFight / fight.members
 	local monsterLevel = MonsterStats.compute(kind, level, "normal").level
 	local kindReward = MonsterStats.kindReward(kind)

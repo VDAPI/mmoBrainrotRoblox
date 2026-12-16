@@ -439,7 +439,8 @@ local function region(ctx: Ctx, mapId: string): string
 						-- over a relief picture a see-through shade (the game's map: forest at 0.35 transparency)
 						{
 							"style",
-							`fill:{color(ctx, "forest")}` .. (if relief then `;fill-opacity:{FOREST_OVER_RELIEF}` else ""),
+							`fill:{color(ctx, "forest")}`
+								.. (if relief then `;fill-opacity:{FOREST_OVER_RELIEF}` else ""),
 						},
 					}),
 				})

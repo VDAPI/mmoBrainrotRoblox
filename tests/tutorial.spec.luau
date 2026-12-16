@@ -734,3 +734,96 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 			.toBe(true)
 	end)
 end)
+
+-- Q-pierwsza-godzina (2026-12-16, docs/zespol/questy/R01/pierwsza-godzina.md, SPOJNE §9): the story of the first hour.
+T.describe("First hour: the story 1-15", function()
+	local Areas = require("../src/shared/Data/Areas")
+	local Companion = require("../src/shared/Logic/Companion")
+	local MapTerrain = require("../src/shared/Logic/MapTerrain")
+	local TownPlaces = require("../src/shared/Logic/TownPlaces")
+	local Main = Quests.Main
+
+	local function types(id: string): { string }
+		local out = {}
+		for _, o in assert(Main.get(id), id).objectives do
+			table.insert(out, o.type)
+		end
+		return out
+	end
+
+	T.it("the fight first, then Mira, the hunt and only then the city's healer and smith", function()
+		local order = { "arrival", "portal", "firstHunt", "healer", "smith", "gearUp", "wolves" }
+		for i, id in order do
+			T.expect(`{id} {Main.indexOf[id]}`).toBe(`{id} {i}`)
+		end
+		T.expect(types("arrival")).toEqual({ "kill" })
+	end)
+
+	T.it("Mira walks the player from the plaza to the gate (from the 2nd minute)", function()
+		local def = assert(assert(Main.get("portal")).companion, "portal companion")
+		T.expect(def.npc).toBe("scout_meadows")
+		T.expect(def.mode).toBe("follow")
+		T.expect(def.map).toBe("city")
+		local from = assert(Companion.fromOf(def), "from")
+		T.expect(TownPlaces.isFree(from.x, from.z)).toBe(true)
+		T.expect(Companion.validate()).toEqual({})
+	end)
+
+	T.it("the frost hook in the first hunt: a frosted carcass on the rabbit fields", function()
+		local hunt = assert(Main.get("firstHunt"))
+		local use = hunt.objectives[3]
+		T.expect(use.type).toBe("use")
+		T.expect(use.anchor).toBe("frost_carcass")
+		local found = nil
+		for _, anchor in Areas.byMap.meadows.questAnchors or {} do
+			if anchor.id == "frost_carcass" then
+				found = anchor
+			end
+		end
+		local anchor = assert(found, "frost_carcass anchor")
+		T.expect(MapTerrain.walkable("meadows", anchor.x, anchor.z, 4)).toBe(true)
+	end)
+
+	T.it("no full-HP drink in the city: the healer only talks, the potion comes with the wolves", function()
+		T.expect(types("healer")).toEqual({ "talk" })
+		T.expect(table.find(types("wolves"), "potion") ~= nil).toBe(true)
+		for _, id in { "arrival", "portal", "firstHunt", "smith", "gearUp" } do
+			T.expect(`{id} {table.find(types(id), "potion")}`).toBe(`{id} nil`)
+		end
+	end)
+
+	T.it("mini-bosses of chapter I: Basior at 7, the bandit chief at 12, Grimrok at 18", function()
+		local alpha = assert(Main.get("wolfAlpha"))
+		T.expect(alpha.level).toBe(7)
+		T.expect(alpha.objectives[1].type).toBe("packLeader")
+		T.expect(alpha.objectives[1].name).toBe("quest.foe.basior")
+		local orders = assert(Main.get("banditOrders"))
+		T.expect(orders.level).toBe(12)
+		T.expect(orders.objectives[1].type).toBe("miniboss")
+		local grimrok = assert(Main.get("grimrok"))
+		T.expect(grimrok.level).toBe(18)
+		T.expect(grimrok.objectives[1].type).toBe("boss")
+	end)
+
+	T.it("no answers to choose in the story up to level 5", function()
+		for _, quest in Main.list do
+			if quest.level <= 5 then
+				T.expect(`{quest.id} {quest.choices == nil}`).toBe(`{quest.id} true`)
+			end
+		end
+	end)
+
+	T.it("the healer is Hedwiga (no Mirela left in either language)", function()
+		local Pl = require("../src/shared/Data/Localization/pl") :: any
+		local En = require("../src/shared/Data/Localization/en") :: any
+		T.expect(Pl["npc.healer.name"]).toBe("Lekarka Hedwiga")
+		T.expect(En["npc.healer.name"]).toBe("Healer Hedwiga")
+		for _, lang in { Pl, En } do
+			for key, text in lang do
+				if type(text) == "string" and string.find(text, "Mirel", 1, true) then
+					T.expect(key).toBe("no Mirela")
+				end
+			end
+		end
+	end)
+end)

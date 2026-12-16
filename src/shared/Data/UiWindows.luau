@@ -102,6 +102,7 @@ UiWindows.SCREENS = table.freeze({
 	["UI/Screens/ReadyCheck.luau"] = "paper",
 	["UI/Screens/PlayerMenu.luau"] = "paper",
 	["UI/Screens/HudEditor.luau"] = "iron", -- HUD R02: the "Układ HUD" layout mode over the HUD
+	["UI/Screens/ChapterCard.luau"] = "paper", -- Q-nagrody: the chapter card (a wooden board over the dimmed screen)
 } :: { [string]: SurfaceName })
 
 -- The surface a window draws on (unknown ids: parchment).

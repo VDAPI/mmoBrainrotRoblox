@@ -131,6 +131,8 @@ local function buildView(row: NpcQuests.Row?, quests: any, npcId: string?): View
 		local main = quests.main
 		local active = type(main) == "table" and main.id == quest.id
 		progress = if active then main.progress or {} else QuestLogic.emptyProgress(quest.objectives)
+		-- Q-nagrody: the story's gear ladder rolls its items once the quest is complete (QuestService)
+		choice = if active and type(main.choice) == "table" then main.choice else nil
 		if active then
 			mode = if QuestLogic.isComplete(progress, quest.objectives) and quest.turnIn == npcId
 				then "turnIn"
@@ -649,7 +651,8 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 		local args: { any }
 		if v.row.kind == "main" then
 			name = if v.mode == "offer" then "QuestAccept" else "QuestTurnIn"
-			args = { npcId }
+			local choice = if v.mode == "turnIn" then Fusion.peek(picked) else nil
+			args = if choice then { npcId, choice } else { npcId }
 		elseif v.mode == "offer" then
 			name, args = "SideAccept", { v.row.id }
 		else

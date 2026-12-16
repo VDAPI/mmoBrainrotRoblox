@@ -1707,9 +1707,9 @@ T.describe("Warrior S74", function()
 		rend = "twohand",
 		carnage = "berserker",
 		warBanner = "onehand",
-		advanceOrder = "standard",
+		advanceOrder = "guardian", -- drzewka 2.0: the Guardian's Banner branch
 	}
-	local ON_PATH: { [string]: string } = { carnage = "berserker", advanceOrder = "standard", lastBastion = "guardian" }
+	local ON_PATH: { [string]: string } = { carnage = "berserker", advanceOrder = "guardian", lastBastion = "guardian" }
 	local function skill(id: string): SkillData.SkillDef
 		return SkillData.get(id) :: SkillData.SkillDef
 	end
@@ -1885,11 +1885,13 @@ T.describe("S75 Warrior base and path skills", function()
 			"unstoppable:50",
 		})
 		T.expect(onPath).toEqual({
-			lastBastion = "guardian:60",
-			carnage = "berserker:60",
-			advanceOrder = "standard:60",
+			-- drzewka 2.0 (Warrior tree A): the trunks' skill rows 26, the Banner branch's 52
+			lastBastion = "guardian:26",
+			carnage = "berserker:26",
+			advanceOrder = "guardian:52",
+			duel = "champion:26", -- Warrior tree A (the Champion's trunk)
 		})
-		T.expect(actives).toBe(24)
+		T.expect(actives).toBe(25) -- Warrior tree A: + Duel
 	end)
 
 	T.it("Battle Cry works on the Warrior only (team copy comes from the Commander's Voice node)", function()
@@ -2154,7 +2156,7 @@ T.describe("S78 Hunter base, B options and nodes", function()
 
 	T.it("base B options: Venom Arrow, Volley, Hunter's Mark, Disengage", function()
 		local venom = eff("venomArrow", "trapper", {}, { ["venomArrow:5"] = "a", ["venomArrow:10"] = "b" }, BOW)
-		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(93, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23
+		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(109, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23. Hunter A P8: 55 + 18 + 36
 		local volley = eff("volley", "scout", {}, { ["volley:5"] = "b", ["volley:10"] = "b" }, BOW)
 		T.expect(Skills.valueAt(volley, "dmg", 10)).toBeNear(47, 1e-9) -- S144: 34 + 4 (5B) + 9 (10B)
 		local mark = SkillData.get("huntersMark") :: any

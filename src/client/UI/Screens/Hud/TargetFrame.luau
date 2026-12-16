@@ -21,6 +21,8 @@
 -- A dungeon boss has its bar at the top (Components/BossBar), so no frame for it; a world boss gets the boss frame. A
 -- player target's menu: "Actions" over the frame (PC, HudZones `targetActions`), right of it (tablet), the "⋯" (phone),
 -- and a right click on the frame (PC), opening by the frame. The frame is the HUD layout's element "target".
+-- walka-A (audit walka-cel P5, P6), merged: the distance shows past the class's own basic attack reach, and a
+-- monster's own target ("⚔ You" / "⚔ <name>") stands on the cast row while nothing is cast.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +33,7 @@ local BossCastBar = require(script.Parent.Parent.Parent.Parent.Vfx.BossCastBar)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CastLine = require(script.Parent.Parent.Parent.Components.CastLine)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local EffectIcons = require(script.Parent.EffectIcons)
 local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -102,6 +105,8 @@ type Info = {
 	distance: number,
 	cap: number?, -- S157: the highest level that may fight it (nil = no cap)
 	locked: boolean, -- S157: the local player is over the cap
+	inRange: boolean, -- walka-A: within our basic attack's reach
+	aggro: string?, -- walka-A: who the monster fights ("" = us), nil = nobody
 }
 
 -- S136: the monster plate colours (Data/UiPalette.plate, >= 4.5:1 on the HUD tile)
@@ -176,6 +181,34 @@ local function hostile(model: Model): boolean
 	})
 end
 
+-- walka-A: our basic attack's reach (as TargetController.attackRange) plus the body radius and the server's slack.
+local function reach(model: Model): number
+	local derived = State.Get({ "derived" })
+	local class = Classes.get(State.Get({ "character", "class" }) or "")
+	local ranged = if derived and derived.weapon
+		then derived.weapon.ranged
+		elseif class then class.basicAttack.ranged
+		else false
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local radius = if root and root:IsA("BasePart") then math.max(root.Size.X, root.Size.Z) / 2 else 1
+	return (if ranged then Combat.rangedRange else Combat.meleeRange) + radius + Combat.rangeTolerance
+end
+
+-- walka-A: who a monster fights: "" = the local player, a character name, nil = nobody (or someone gone).
+local function aggroOf(model: Model): string?
+	local id = attr(model, "AggroUserId")
+	if type(id) ~= "number" then
+		return nil
+	end
+	if id == Players.LocalPlayer.UserId then
+		return ""
+	end
+	local other = Players:GetPlayerByUserId(id)
+	local character = other and other.Character
+	local name = if character then character:GetAttribute("CharName") else nil
+	return if type(name) == "string" then name elseif other then other.DisplayName else nil
+end
+
 local function read(model: Model): Info?
 	if model.Parent == nil then
 		return nil
@@ -183,6 +216,13 @@ local function read(model: Model): Info?
 	local me = Players.LocalPlayer.Character
 	local myRoot = me and me:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local distance = if myRoot then (model:GetPivot().Position - myRoot.Position).Magnitude else 0
+	local flatDistance = if myRoot
+		then Vector3.new(
+			model:GetPivot().Position.X - myRoot.Position.X,
+			0,
+			model:GetPivot().Position.Z - myRoot.Position.Z
+		).Magnitude
+		else 0
 	local monsterId = attr(model, "MonsterId")
 	if type(monsterId) == "string" then
 		local def = Monsters.get(monsterId)
@@ -205,6 +245,8 @@ local function read(model: Model): Info?
 			distance = distance,
 			cap = capped,
 			locked = type(myLevel) == "number" and LevelLock.over(myLevel, capped),
+			inRange = flatDistance <= reach(model),
+			aggro = aggroOf(model),
 		}
 	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -224,6 +266,8 @@ local function read(model: Model): Info?
 		distance = distance,
 		cap = nil,
 		locked = false,
+		inRange = flatDistance <= reach(model),
+		aggro = nil,
 	}
 end
 
@@ -243,8 +287,8 @@ local function same(a: Info?, b: Info?): boolean
 			return false
 		end
 	end
-	local farA, farB = TargetHud.far(a.distance), TargetHud.far(b.distance)
-	return farA == farB and (not farA or math.floor(a.distance) == math.floor(b.distance))
+	-- walka-A (merged): "out of reach" is the class's basic attack reach (inRange, compared above)
+	return a.inRange or math.floor(a.distance) == math.floor(b.distance)
 end
 
 local function escape(text: string): string
@@ -426,7 +470,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	end)
 	local farText = scope:Computed(function(use): string
 		local i = use(info)
-		if not i or not TargetHud.far(i.distance) then
+		-- walka-A (merged): shown past our own basic attack's reach (melee or ranged), not only past the longest one
+		if not i or i.inRange or use(props.Target) == Players.LocalPlayer.Character then
 			return ""
 		end
 		return Text.get(use, "combat.distance", { distance = math.floor(i.distance) })
@@ -733,6 +778,39 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				Cast = cast,
 				Position = at("cast"),
 				Size = sized("cast"),
+				ZIndex = 3,
+			}),
+			-- walka-A (audit walka-cel P6, merged): who the monster fights, on the cast row while nothing is cast:
+			-- "⚔ You" (red: it hits you) or "⚔ <name>" (a phone: the ⚔ alone)
+			scope:New("TextLabel")({
+				Name = "Aggro",
+				Position = at("cast"),
+				Size = sized("cast"),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					local i = use(info)
+					return i ~= nil and i.aggro ~= nil and use(cast) == nil and not use(layout).low
+				end),
+				Text = scope:Computed(function(use): string
+					local i = use(info)
+					local aggro = if i then i.aggro else nil
+					if aggro == nil then
+						return ""
+					end
+					if use(compact) == true then
+						return "⚔"
+					end
+					local who = if aggro == "" then Text.get(use, "target.aggro.you") else aggro
+					return `⚔ {who}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = scope:Computed(function(use): Color3
+					local i = use(info)
+					return if i and i.aggro == "" then Theme.Iron.Danger else Theme.Iron.Text
+				end),
+				TextXAlignment = Enum.TextXAlignment.Right,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 				ZIndex = 3,
 			}),
 			-- the player menu: "Actions" over the frame (PC) or right of it (tablet), the "⋯" (phone)

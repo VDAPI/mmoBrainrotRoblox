@@ -73,6 +73,8 @@ local EXPECTED_INSERTS: { [string]: { string } } = {
 		"voiceOfWinter",
 		"firstSpring",
 	},
+	-- Q-pierwsza-godzina (2026-12-16): the Basior of the Wolf Hills, the first mini-boss (SPOJNE §9)
+	QpierwszaGodzina = { "wolfAlpha" },
 	-- Q-fabula (2026-12-15): Mira's arc, the bridges of 45-100, the mini-bosses and level 100 after the story
 	Qfabula = {
 		"miraSign",
@@ -104,25 +106,27 @@ local EXPECTED_INSERTS: { [string]: { string } } = {
 
 -- Rewards of the quests that keep fixed EXP (the old 1-19 and the boss quests), as before S102. S109: toDuskwood joined
 -- the story rule (its 60% of level 20 broke the audit's T-QB3 / T-QB5 on 20-23).
+-- walka-E (owner 2026-12-15): x4.9 with expToNext (the rewards are shares of it); firstHunt 0.6 -> 0.65 and
+-- gearUp 0.4 -> 0.35 (level 3 by the end of the first hunt, the same EXP by level 3)
 local FIXED_EXP: { [string]: number } = {
-	arrival = 30,
-	healer = 40,
-	smith = 50,
-	portal = 40,
-	firstHunt = 125,
-	gearUp = 83,
-	wolves = 76,
-	wolfFangs = 617,
-	boars = 505,
-	herbs = 2593,
-	banditRoad = 2848,
-	banditOrders = 3961,
-	goblinCamp = 5229,
-	mosshollow = 14858,
-	grimrok = 9534,
-	morvane = 66499,
-	azgor = 153861,
-	vaelgrath = 371503,
+	arrival = 147,
+	healer = 196,
+	smith = 245,
+	portal = 196,
+	firstHunt = 666,
+	gearUp = 358,
+	wolves = 374,
+	wolfFangs = 3024,
+	boars = 2477,
+	herbs = 12710,
+	banditRoad = 13959,
+	banditOrders = 19407,
+	goblinCamp = 25627,
+	mosshollow = 72808,
+	grimrok = 46719,
+	morvane = 325845,
+	azgor = 753922,
+	vaelgrath = 1820368,
 }
 
 -- Quests whose gold is not gold(level) (S103-S105 add their x2 / x3 rewards here).
@@ -367,7 +371,7 @@ describe("Story progress: sync and apply (S102 T2)", function()
 			end
 		end
 		expect(StoryProgress.inserted(list)).toEqual(expected)
-		expect(table.find(expected, "testMoonstone") ~= nil and table.find(expected, "frostRuins") == 1).toBe(true)
+		expect(table.find(expected, "testMoonstone") ~= nil and table.find(expected, "wolfAlpha") == 1).toBe(true)
 	end)
 end)
 
@@ -577,6 +581,7 @@ describe("Story cutscenes (S102 T6)", function()
 		local want = {
 			{ "ch1_open", "arrival", "accept" },
 			{ "portal_gate", "portal", "objective", 1 },
+			{ "frost_carcass", "firstHunt", "objective", 3 }, -- Q-pierwsza-godzina
 			{ "frost_ruins", "frostRuins", "objective", 2 },
 			{ "bandit_orders", "banditOrders", "turnIn" },
 			{ "frost_sign", "frostSign", "objective", 3 },
@@ -1344,7 +1349,7 @@ describe("Main story, chapter III (S104)", function()
 				expect(has(`quest.{id}.p{i}`)).toBe(true)
 			end
 		end
-		expect(Main.get("azgor").reward.exp).toBe(153861) -- exp(70, 1.2), as S94 left it
+		expect(Main.get("azgor").reward.exp).toBe(753922) -- exp(70, 1.2), as S94 left it (walka-E: expToNext x4.9)
 		expect(Main.STORY_WEIGHT.azgor).toBeNil()
 		for _, id in { "ashen", "orcs", "golems", "deepforge" } do
 			-- S109: the weights shape monsterExpMul (audit T-QB5), no longer 1
@@ -1775,10 +1780,11 @@ local SCENES_IV = {
 }
 
 describe("Story chapter IV and the finale (S105)", function()
-	it("B-T1: 94 quests, the 32 of the chapter in order right after coldFire, endAndBeginning last", function()
-		expect(#Main.list).toBe(94)
-		expect(Main.list[94].id).toBe("endAndBeginning")
-		expect(Main.list[93].id).toBe("firstSpring")
+	it("B-T1: 95 quests, the 32 of the chapter in order right after coldFire, endAndBeginning last", function()
+		-- Q-pierwsza-godzina: 95 with wolfAlpha (chapter I)
+		expect(#Main.list).toBe(95)
+		expect(Main.list[95].id).toBe("endAndBeginning")
+		expect(Main.list[94].id).toBe("firstSpring")
 		local first = indexOf.frostpeak
 		expect(Main.list[first - 1].id).toBe("coldFire")
 		for k, id in CHAPTER_IV do
@@ -2183,8 +2189,9 @@ describe("Q-fabula: the story 16-100", function()
 		end
 	end)
 
-	it("a mini-boss in the middle of chapters II-IV; every encounter's data is valid", function()
-		local mid = { [2] = false, [3] = false, [4] = false }
+	it("a mini-boss in the middle of chapters I-IV; every encounter's data is valid", function()
+		-- Q-pierwsza-godzina (SPOJNE §9): chapter I has the bandit chief (banditOrders, 12)
+		local mid = { [1] = false, [2] = false, [3] = false, [4] = false }
 		for _, quest in Main.list do
 			for i, o in quest.objectives do
 				if QuestSpawns.isEncounter(o) then
@@ -2196,7 +2203,7 @@ describe("Q-fabula: the story 16-100", function()
 				end
 			end
 		end
-		expect(mid).toEqual({ [2] = true, [3] = true, [4] = true })
+		expect(mid).toEqual({ [1] = true, [2] = true, [3] = true, [4] = true })
 	end)
 
 	it("Ilvar: a fight in three phases (66% / 33% HP, shielded by guards), the rite only after his fall", function()

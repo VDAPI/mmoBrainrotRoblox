@@ -48,8 +48,10 @@ export type Timed = { stats: { [string]: number }?, pct: boolean?, expiresAt: nu
 
 -- One effect for the attribute (encode) and one decoded icon entry (decode).
 -- S76: `stacks` (more than 1) shows as a number in the icon's corner.
-export type Listed = { kind: string, expiresAt: number, value: number?, stacks: number? }
-export type Shown = { kind: string, left: number, value: number?, stacks: number? }
+-- walka-C (audit walka-statusy P3): `skillId` splits the kinds of SPLIT_KINDS into one entry per skill
+-- ("statBuff/battleCry:..."): every good effect its own icon; Shown.skill names it (decodeSplit only).
+export type Listed = { kind: string, expiresAt: number, value: number?, stacks: number?, skillId: string? }
+export type Shown = { kind: string, left: number, value: number?, stacks: number?, skill: string? }
 
 function EffectStack.isOwn(category: string?): boolean
 	-- An unknown id must never break a fight; the data test makes sure there is none.
@@ -308,17 +310,36 @@ EffectStack.VALUE_KINDS = table.freeze({
 	exposedCrit = true, -- Kapłan A (pakiet J)
 } :: { [string]: boolean })
 
-type Group = { kind: string, at: number, value: number?, stacks: number? }
+-- walka-C: good kinds many skills give (Battle Cry, haste and a party aura are all statBuff): one entry per skill.
+EffectStack.SPLIT_KINDS = table.freeze({
+	statBuff = true,
+	damageReduction = true,
+	hot = true,
+	shield = true,
+} :: { [string]: boolean })
 
--- Groups by kind (latest / biggest `at`, highest value), sorted by kind.
-local function grouped(items: { Group }): { Group }
+type Group = { kind: string, at: number, value: number?, stacks: number?, skill: string? }
+
+-- The skill an entry is split by: only SPLIT_KINDS, a plain id, never an item's.
+local function splitSkill(kind: string, skill: string?): string?
+	if skill and EffectStack.SPLIT_KINDS[kind] and skill ~= EffectStack.ITEM and string.match(skill, "^%w+$") then
+		return skill
+	end
+	return nil
+end
+
+-- Groups by kind (`split`: by kind and skill) (latest / biggest `at`, highest value), sorted by kind (then skill).
+local function grouped(items: { Group }, split: boolean?): { Group }
 	local byKind: { [string]: Group } = {}
 	local order: { Group } = {}
 	for _, item in items do
-		local group = byKind[item.kind]
+		local skill = if split then item.skill else nil
+		local key = if skill then `{item.kind}/{skill}` else item.kind
+		local group = byKind[key]
 		if group == nil then
-			local created: Group = { kind = item.kind, at = item.at, value = item.value, stacks = item.stacks }
-			byKind[item.kind] = created
+			local created: Group =
+				{ kind = item.kind, at = item.at, value = item.value, stacks = item.stacks, skill = skill }
+			byKind[key] = created
 			table.insert(order, created)
 		else
 			group.at = math.max(group.at, item.at)
@@ -331,7 +352,10 @@ local function grouped(items: { Group }): { Group }
 		end
 	end
 	table.sort(order, function(a, b)
-		return a.kind < b.kind
+		if a.kind ~= b.kind then
+			return a.kind < b.kind
+		end
+		return (a.skill or "") < (b.skill or "")
 	end)
 	return order
 end
@@ -345,14 +369,19 @@ function EffectStack.encode(list: { Listed }, now: number): string?
 			local value = effect.value
 			local shown = if EffectStack.VALUE_KINDS[effect.kind] and value and value > 0 then value else nil
 			local stacks = if effect.stacks and effect.stacks > 1 then math.floor(effect.stacks) else nil
-			table.insert(items, { kind = effect.kind, at = effect.expiresAt, value = shown, stacks = stacks })
+			local skill = splitSkill(effect.kind, effect.skillId)
+			table.insert(
+				items,
+				{ kind = effect.kind, at = effect.expiresAt, value = shown, stacks = stacks, skill = skill }
+			)
 		end
 	end
 	local parts = {}
-	for _, group in grouped(items) do
+	for _, group in grouped(items, true) do
 		local ends = math.floor(group.at * 10) / 10
 		local value = group.value
-		local text = if value then `{group.kind}:{ends}:{math.floor(value + 0.5)}` else `{group.kind}:{ends}`
+		local name = if group.skill then `{group.kind}/{group.skill}` else group.kind
+		local text = if value then `{name}:{ends}:{math.floor(value + 0.5)}` else `{name}:{ends}`
 		if group.stacks then
 			text = if value then `{text}:{group.stacks}` else `{text}::{group.stacks}`
 		end
@@ -361,15 +390,13 @@ function EffectStack.encode(list: { Listed }, now: number): string?
 	return if #parts > 0 then table.concat(parts, ";") else nil
 end
 
--- Active entries of the attribute, one per kind (longest time left, highest value), sorted by kind. Reads the old
--- format without values too; anything malformed is skipped.
-function EffectStack.decode(raw: any, now: number): { Shown }
+local function parse(raw: any, now: number, split: boolean): { Shown }
 	if type(raw) ~= "string" then
 		return {}
 	end
 	local items: { Group } = {}
 	for part in string.gmatch(raw, "[^;]+") do
-		local kind, ends, value, stacks = string.match(part, "^(%a+):([%d%.]+):?(%d*):?(%d*)$")
+		local kind, skill, ends, value, stacks = string.match(part, "^(%a+)/?(%w*):([%d%.]+):?(%d*):?(%d*)$")
 		local expiresAt = tonumber(ends)
 		if kind and expiresAt and expiresAt > now then
 			table.insert(items, {
@@ -377,14 +404,85 @@ function EffectStack.decode(raw: any, now: number): { Shown }
 				at = expiresAt,
 				value = if value ~= "" then tonumber(value) else nil,
 				stacks = if stacks ~= "" then tonumber(stacks) else nil,
+				skill = if skill ~= "" then skill else nil,
 			})
 		end
 	end
 	local out: { Shown } = {}
-	for _, group in grouped(items) do
-		table.insert(out, { kind = group.kind, left = group.at - now, value = group.value, stacks = group.stacks })
+	for _, group in grouped(items, split) do
+		table.insert(out, {
+			kind = group.kind,
+			left = group.at - now,
+			value = group.value,
+			stacks = group.stacks,
+			skill = group.skill,
+		})
 	end
+	return out
+end
 
+-- Active entries of the attribute, one per kind (longest time left, highest value), sorted by kind. Reads the old
+-- format without values too; anything malformed is skipped. walka-C: per-skill entries merge back into their kind.
+function EffectStack.decode(raw: any, now: number): { Shown }
+	return parse(raw, now, false)
+end
+
+-- walka-C: the entries as the icons show them: the kinds of SPLIT_KINDS one per skill (`skill`), the rest per kind.
+function EffectStack.decodeSplit(raw: any, now: number): { Shown }
+	return parse(raw, now, true)
+end
+
+-- walka-C (audit walka-statusy P1): the model attribute "EffectBy" names, on a monster, the players behind each bad
+-- effect ("kind=12,34;..." user ids, sorted), so a viewer's own effects on the target stand out. Entries without a
+-- player ("env") and ended ones are left out; nil when nothing is named.
+export type Owned = { kind: string, expiresAt: number, sourceKey: string }
+
+function EffectStack.encodeOwners(list: { Owned }, now: number): string?
+	local byKind: { [string]: { [number]: boolean } } = {}
+	for _, effect in list do
+		local userId = tonumber(string.match(effect.sourceKey, "^p(%d+)$"))
+		if effect.expiresAt > now and userId then
+			local set = byKind[effect.kind] or {}
+			byKind[effect.kind] = set
+			set[userId] = true
+		end
+	end
+	local kinds = {}
+	for kind in byKind do
+		table.insert(kinds, kind)
+	end
+	if #kinds == 0 then
+		return nil
+	end
+	table.sort(kinds)
+	local parts = table.create(#kinds)
+	for _, kind in kinds do
+		local ids = {}
+		for id in byKind[kind] do
+			table.insert(ids, id)
+		end
+		table.sort(ids)
+		table.insert(parts, `{kind}={table.concat(ids, ",")}`)
+	end
+	return table.concat(parts, ";")
+end
+
+-- The user ids behind each kind of "EffectBy" (malformed parts are skipped).
+function EffectStack.decodeOwners(raw: any): { [string]: { [number]: boolean } }
+	local out: { [string]: { [number]: boolean } } = {}
+	if type(raw) ~= "string" then
+		return out
+	end
+	for part in string.gmatch(raw, "[^;]+") do
+		local kind, ids = string.match(part, "^(%a+)=([%d,]+)$")
+		if kind and ids then
+			local set: { [number]: boolean } = {}
+			for id in string.gmatch(ids, "%d+") do
+				set[tonumber(id) :: number] = true
+			end
+			out[kind] = set
+		end
+	end
 	return out
 end
 

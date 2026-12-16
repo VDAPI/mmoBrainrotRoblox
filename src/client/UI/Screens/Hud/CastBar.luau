@@ -164,7 +164,8 @@ local function CastBar(scope: Scope): Instance
 			return Theme.Badge.Req
 		end
 		local c = use(channel)
-		return if c and c.aiming then Theme.Resource.Hp else Theme.Resource.Mana
+		-- walka-telegrafy P6 (owner): aiming in amber, not the life colour
+		return if c and c.aiming then Theme.Brass.Bright else Theme.Resource.Mana
 	end)
 	local artKey = scope:Computed(function(use): string?
 		local c = use(channel)

@@ -83,6 +83,7 @@ export type Entry = {
 	left: number, -- seconds left (0 for a counter such as Fury)
 	value: number?,
 	stacks: number?,
+	skill: string?, -- walka-C: a per-skill icon (EffectStack.decodeSplit)
 	count: number?, -- S72: Fury's counter
 	max: number?,
 	full: boolean?,

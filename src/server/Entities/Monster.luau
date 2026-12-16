@@ -45,6 +45,7 @@ local Leash = require(Shared.Logic.Leash)
 local LevelLock = require(Shared.Logic.LevelLock)
 local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local MonsterCast = require(Shared.Logic.MonsterCast)
+local MonsterMind = require(Shared.Logic.MonsterMind)
 local MonsterMove = require(Shared.Logic.MonsterMove)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local PathWorker = require(script.Parent.PathWorker)
@@ -52,6 +53,7 @@ local Monsters = require(Shared.Data.Monsters)
 local Pursuit = require(Shared.Logic.Pursuit)
 local RigBuilder = require(script.Parent.RigBuilder)
 local Steer = require(Shared.Logic.Steer)
+local Temperaments = require(Shared.Data.Temperaments)
 local Traits = require(Shared.Logic.Traits)
 
 export type State = "idle" | "chase" | "cast" | "return" | "dead"
@@ -96,6 +98,10 @@ export type Context = {
 	-- S162e: the monster evades (its target cannot be reached): debuffs off, the clients show "Evade" over it to
 	-- `player` (the target it gave up on)
 	evaded: ((monster: any, player: Player?) -> ())?,
+	-- walka-ai P5 (2026-12-15): the monster noticed `player` by sight (the clients show "!" over it)
+	alerted: ((monster: any, player: Player) -> ())?,
+	-- walka-telegrafy P1: a stun broke the cast of `ability` (the clients shatter its circle, "Interrupted!")
+	interrupted: ((monster: any, ability: MonsterAbilities.Ability, area: CFrame?) -> ())?,
 }
 
 local Monster = {}
@@ -220,12 +226,29 @@ export type Monster = typeof(setmetatable(
 		dashSpeed: number,
 		dashUntil: number,
 		dashOn: boolean,
+		-- walka-ai (2026-12-15, Data/Temperaments, Logic/MonsterMind): its temperament, whether it never attacks first,
+		-- until when it stands after noticing a player ("!"), whether it fled this fight and until when it runs (and
+		-- where), its catch-up run (until, last start), its place around the target (radians, nil = none) and its
+		-- last back step (ranged)
+		temper: Temperaments.Temperament,
+		calm: boolean,
+		alertUntil: number,
+		fled: boolean,
+		fleeUntil: number,
+		fleePoint: Vector3?,
+		burstUntil: number,
+		lastBurst: number,
+		bearing: number?,
+		lastBack: number,
 		-- Hunter A P6d (Decoy): the point it goes for instead of its target and until when (os.clock); nil = none
 		decoyAt: Vector3?,
 		decoyUntil: number?,
 	},
 	Monster
 ))
+
+-- walka-ai P2: the places melee monsters took around each player (radians), so a group spreads around its target.
+local places: { [Player]: { [any]: number } } = setmetatable({}, { __mode = "k" }) :: any
 
 function Monster.new(
 	def: Monsters.MonsterDef,
@@ -277,8 +300,17 @@ function Monster.new(
 	model.Parent = parent
 	root:SetNetworkOwner(nil)
 
-	-- elites audit 2026-12-15 (P3): an Elite fights as its kind too (its ability, weaker than its Elite II's)
+	-- elites audit 2026-12-15 (P3): an Elite II casts its kind's ability as written, an Elite the weaker copy
+	-- (MonsterAbilities.own, ELITE_OWN); walka-ai P3: a normal monster casts the light version of it
+	-- (Logic/MonsterMind.light)
 	local ability = MonsterAbilities.own(def.ability, variant)
+	if not ability and variant == "normal" and def.ability then
+		local own = MonsterAbilities.get(def.ability)
+		ability = if own then MonsterMind.light(own :: any) :: any else nil
+	end
+	-- walka-ai P1: the temperament's aggro range (family, level) and the gentle first meadows
+	stats.aggroRange =
+		MonsterMind.aggroRange(def.id, def.family, stats.level, variant, Combat.variants[variant].aggroRange)
 
 	local self = setmetatable({
 		def = def,
@@ -361,6 +393,16 @@ function Monster.new(
 		dashSpeed = 0,
 		dashUntil = 0,
 		dashOn = false,
+		temper = Temperaments.of(def.id, def.family),
+		calm = MonsterMind.calm(def.id, def.family, stats.level, variant, def.passive),
+		alertUntil = 0,
+		fled = false,
+		fleeUntil = 0,
+		fleePoint = nil,
+		burstUntil = 0,
+		lastBurst = -math.huge,
+		bearing = nil,
+		lastBack = -math.huge,
 	}, Monster)
 	return self
 end
@@ -406,6 +448,12 @@ end
 -- Who the monster is fighting, mirrored as "AggroUserId" so clients can pick their next target (S16).
 local function setTarget(self: Monster, player: Player?)
 	if self.target ~= player then
+		local old = self.target
+		local taken = old and places[old]
+		if taken then
+			taken[self] = nil
+		end
+		self.bearing = nil
 		self.target = player
 		self.outOfReachSince = 0 -- S134e: a new target is not fleeing yet
 		self.model:SetAttribute("AggroUserId", if player then player.UserId else nil)
@@ -427,6 +475,10 @@ local function applyPace(self: Monster)
 	local speed = if self.dashUntil > os.clock()
 		then self.dashSpeed
 		else self.def.moveSpeed * MonsterMove.speedMul(gait, Combat :: any)
+	-- walka-ai P6: the catch-up run after a fleeing target
+	if self.burstUntil > os.clock() and gait == "run" then
+		speed *= Temperaments.RULES.burstMul
+	end
 	self.humanoid.WalkSpeed = speed * self.speedFactor
 end
 
@@ -928,6 +980,14 @@ local function pickTarget(self: Monster): Player?
 			bestThreat = value
 		end
 	end
+	-- walka-ai P7: the current target keeps the monster until another player's threat passes 110 % of its own (130 %
+	-- for a ranged monster), so a party's target does not jump at every point of threat
+	local current = self.target
+	if best and current and best ~= current and self.threat[current] ~= nil then
+		if not MonsterMind.switchTarget(self.threat[current], bestThreat, self.def.attack ~= "melee") then
+			return current
+		end
+	end
 	return best
 end
 
@@ -958,12 +1018,14 @@ local function lookForAggro(self: Monster): Player?
 			return picked
 		end
 	end
-	if self.def.passive then
+	-- walka-ai P1: passive kinds and the gentle young animals of the first meadows never attack first
+	if self.calm then
 		return nil
 	end
 	local position = self.root.Position
 	local closest: Player? = nil
 	local closestDistance = math.huge
+	local closestAt: Vector3? = nil
 	for _, player in self.ctx.findPlayers(position, self.stats.aggroRange) do
 		if
 			self.ctx.canTarget(self, player)
@@ -975,8 +1037,13 @@ local function lookForAggro(self: Monster): Player?
 			if d < closestDistance then
 				closest = player
 				closestDistance = d
+				closestAt = p
 			end
 		end
+	end
+	-- walka-ai P5: it rushes only at a player it sees (one ray, to the nearest; no aggro through walls and rocks)
+	if closest and closestAt and not self.isBoss and not sightTo(self, closestAt) then
+		return nil
 	end
 	return closest
 end
@@ -1011,8 +1078,18 @@ local function engage(self: Monster, player: Player)
 		self.walkGoal = nil
 		dropPath(self)
 		self.nextAttack = math.max(self.nextAttack, now + 0.4)
+		-- walka-ai: a new fight (may flee again, no catch-up run yet, no "!" pause unless stepIdle sets one)
+		self.fled = false
+		self.fleeUntil = 0
+		self.alertUntil = 0
+		self.lastBurst = now
 		if self.ability then
-			self.nextAbility = now + 3 + self.random:NextNumber() * 3
+			self.nextAbility = now
+				+ (
+					if self.ability.light
+						then MonsterMind.lightCooldown(self.random:NextNumber(), true)
+						else 3 + self.random:NextNumber() * 3
+				)
 		end
 		local extras: { MonsterAbilities.Ability } = self.extra or {}
 		for _, extra in extras do
@@ -1205,22 +1282,38 @@ end
 
 -- S134c: the bosses 2.0 telegraph options of an ability (the golden shared circle, the thicker rim of a big blow).
 -- S134e: a lethal blow is marked (`lethal`: its own colour and pulse) and warns its target (`warn`).
-local function teleOpts(ability: MonsterAbilities.Ability, target: Player?): any?
+-- walka-telegrafy P2: `interruptible` = a stun breaks it (every cast of a monster that is no boss; the clients mark
+-- its cast bar with the lightning sign).
+local function teleOpts(ability: MonsterAbilities.Ability, target: Player?, interruptible: boolean): any?
+	local ip = if interruptible then true else nil
 	if ability.mechanic == "split" then
-		return { mechanic = "split" }
+		return { mechanic = "split", interruptible = ip }
 	elseif BossMechanics.isAvoidable(ability :: any) then
 		if ability.lethal then
-			return { mechanic = "avoid", lethal = true, warn = target }
+			return { mechanic = "avoid", lethal = true, warn = target, interruptible = ip }
 		end
-		return { mechanic = "avoid" }
+		return { mechanic = "avoid", interruptible = ip }
 	end
-	return nil
+	return if ip then { interruptible = true } else nil
 end
 
 local function stepIdle(self: Monster, now: number)
 	local found = lookForAggro(self)
 	if found then
 		engage(self, found)
+		-- walka-ai P5: it noticed the player: "!" over it, it turns (and growls, the clients' aggro sound) and runs only
+		-- after a short pause; a monster pulled by a hit or by its group runs at once
+		if self.state == "chase" and not self.isBoss then
+			self.alertUntil = now + MonsterMind.alertDelay(self.random:NextNumber())
+			stop(self)
+			local at = self.ctx.playerPosition(found)
+			if at then
+				face(self, at)
+			end
+			if self.ctx.alerted then
+				self.ctx.alerted(self, found)
+			end
+		end
 		return
 	end
 	if self.patrol then
@@ -1294,7 +1387,8 @@ function Monster.DelayAttack(self: Monster, stunSeconds: number, share: number)
 end
 
 -- S159: a regular blow: the draw (Data/Combat.basicWind) on the clients, then the blow lands if the target is still
--- near (reach x windReach + windSlack; a step back dodges it), the monster still chasing and not stunned. A monster
+-- near (reach x windReach + windSlack: a lag guard; walka-ai P4: a regular blow is avoided by the dodge stat, not by a
+-- step back), the monster still chasing and not stunned. A monster
 -- without the hook strikes at once. Studio review 2026-10-21: the draw of Logic/BasicBlow (longer, an Elite's longer
 -- still); the clients pose the same seconds, so the blow lands where the swing does.
 windUp = function(self: Monster, target: Player)
@@ -1422,6 +1516,85 @@ local function planDash(self: Monster, ability: MonsterAbilities.Ability, area: 
 	self.dashOn = true
 end
 
+-- walka-ai P1: where a fleeing monster runs: straight away from its target for RULES.fleeSeconds at its speed, or home
+-- when that point lies in a safe zone or past its soft leash. A ground point.
+local function fleeGoal(self: Monster, targetPosition: Vector3): Vector3
+	local position = self.root.Position
+	local away = flat(position - targetPosition)
+	local ground = groundUnder(self)
+	if away.Magnitude < 0.1 then
+		return homeOf(self)
+	end
+	local point = ground + away.Unit * self.def.moveSpeed * Temperaments.RULES.fleeSeconds
+	if self.ctx.isSafePosition(point) or distanceFlat(point, homeOf(self)) > Combat.leashRange then
+		return homeOf(self)
+	end
+	return point
+end
+
+-- walka-ai P2: the ground point a melee monster of a "surround" temperament walks to: `stop` studs from its target on
+-- a bearing at least Temperaments.RULES.slotStep from the other melee monsters on that target (Logic/MonsterMind.slot;
+-- it keeps its place while the place is free). nil = straight at the target (the other temperaments, ranged).
+local function meleePlace(
+	self: Monster,
+	target: Player,
+	targetPosition: Vector3,
+	stop: number,
+	groundY: number
+): Vector3?
+	if self.def.attack ~= "melee" or self.temper.approach ~= "surround" then
+		return nil
+	end
+	local taken = places[target]
+	if not taken then
+		taken = {}
+		places[target] = taken
+	end
+	local others: { number } = {}
+	for other, bearing in taken do
+		if other ~= self then
+			if other.state == "dead" or other.target ~= target then
+				taken[other] = nil
+			else
+				table.insert(others, bearing)
+			end
+		end
+	end
+	local position = self.root.Position
+	-- alone on the target it simply comes from where it stands (a kept place would walk it round a moving target)
+	local kept = if #others > 0 then self.bearing else nil
+	local own = kept or math.atan2(position.Z - targetPosition.Z, position.X - targetPosition.X)
+	local bearing = MonsterMind.slot(own, others, math.rad(Temperaments.RULES.slotStep))
+	self.bearing = bearing
+	taken[self] = bearing
+	return Vector3.new(
+		targetPosition.X + math.cos(bearing) * stop,
+		groundY,
+		targetPosition.Z + math.sin(bearing) * stop
+	)
+end
+
+-- walka-ai P2: a ranged monster's step back from a target that came close (away from it, not into a safe zone, past
+-- its soft leash or into a wall). Whether it stepped.
+local function stepBack(self: Monster, targetPosition: Vector3, now: number): boolean
+	local position = self.root.Position
+	local away = flat(position - targetPosition)
+	if away.Magnitude < 0.1 or self.ctx.isRooted(self) then
+		return false
+	end
+	local point = groundUnder(self) + away.Unit * Temperaments.RULES.stepBack
+	if
+		self.ctx.isSafePosition(point)
+		or distanceFlat(point, homeOf(self)) > Combat.leashRange
+		or wayBlocked(self, point)
+	then
+		return false
+	end
+	self.lastBack = now
+	self.humanoid:MoveTo(point)
+	return true
+end
+
 local function stepChase(self: Monster, now: number)
 	local position = self.root.Position
 	local target = pickTarget(self)
@@ -1438,6 +1611,47 @@ local function stepChase(self: Monster, now: number)
 	local distance = distanceFlat(position, targetPosition)
 	local reach = self.stats.range + self.root.Size.Z / 2
 	local melee = self.def.attack == "melee"
+	-- walka-ai P5: the "!" pause after it noticed the player: it only turns towards it
+	if now < self.alertUntil then
+		face(self, targetPosition)
+		resetProgress(self, now)
+		return
+	end
+	-- walka-ai P1: a fleeing monster runs (no blows, no casts) until its flight ends, then fights on
+	if now < self.fleeUntil then
+		local point = self.fleePoint
+		if point and not self.ctx.isRooted(self) then
+			travel(self, point, now)
+		end
+		resetProgress(self, now)
+		return
+	elseif self.fleeUntil > 0 then
+		self.fleeUntil = 0
+		self.fleePoint = nil
+		dropPath(self)
+	end
+	if
+		not self.fled
+		and not self.isBoss
+		and not self.summoned
+		and MonsterMind.shouldFlee(
+			self.def.id,
+			self.def.family,
+			self.variant,
+			self.hp / math.max(1, self.stats.maxHp),
+			self.fled
+		)
+	then
+		self.fled = true
+		local point = fleeGoal(self, targetPosition)
+		self.fleeUntil = now + Temperaments.RULES.fleeSeconds
+		self.fleePoint = point
+		self.windToken += 1 -- the blow being drawn is dropped
+		dropPath(self)
+		resetProgress(self, now)
+		travel(self, point, now)
+		return
+	end
 	-- S162e: a shot or a throw needs a clear line to the target (no arrows through rocks and walls); one sight ray per
 	-- tick at most. Studio 2026-10-31: a blow needs the height too (a target on a roof is out of a wolf's reach), a shot
 	-- or a throw measures its reach in 3D.
@@ -1458,6 +1672,23 @@ local function stepChase(self: Monster, now: number)
 		self.outOfReachSince = 0
 	elseif self.outOfReachSince == 0 then
 		self.outOfReachSince = now
+	end
+	-- walka-ai P6: a melee monster runs faster a moment after a target that keeps out of its reach (an Elite II has its
+	-- throw and Pounce instead)
+	if
+		melee
+		and not inReach
+		and self.outOfReachSince > 0
+		and not (self.kit and self.kit.throw)
+		and not self.isBoss
+		and MonsterMind.burst(now - self.outOfReachSince, now - self.lastBurst)
+	then
+		self.lastBurst = now
+		self.burstUntil = now + Temperaments.RULES.burstSeconds
+		applyPace(self)
+	elseif self.burstUntil > 0 and now >= self.burstUntil then
+		self.burstUntil = 0
+		applyPace(self)
 	end
 
 	-- Elite II special ability (telegraphed); S134c: a commander's extra abilities first. S134e: a monster with a
@@ -1490,7 +1721,7 @@ local function stepChase(self: Monster, now: number)
 		if self.extra then
 			self.nextGlobal = now + ability.windup + self.extraGap
 		end
-		self.ctx.telegraph(self, ability, area, teleOpts(ability, target))
+		self.ctx.telegraph(self, ability, area, teleOpts(ability, target, not self.isBoss))
 		planDash(self, ability, area, targetPosition)
 		if self.onCast then
 			self.onCast(ability, area)
@@ -1521,9 +1752,20 @@ local function stepChase(self: Monster, now: number)
 	-- rule at the blow stays). A ranged one stands at its reach. S162e: the goals are ground points (the paths' ends).
 	local halfDepth = self.root.Size.Z / 2
 	local stopAt = MonsterMove.stopDistance(self.def.attack, reach, halfDepth, Combat :: any)
+	-- walka-ai P2: melee members spread around the target; a ranged one stands at standShare x its reach
+	local place = if self.isBoss then nil else meleePlace(self, target, targetPosition, stopAt, ground)
+	local backReady = now - self.lastBack >= Temperaments.RULES.backGap
+	local stand, tooClose = MonsterMind.rangedStand(reach, distance, backReady)
+	if not melee and not self.isBoss then
+		stopAt = stand
+	end
 	if inReach then
-		local closing = melee and distance > stopAt and not self.ctx.isRooted(self)
-		if not closing then
+		local rooted = self.ctx.isRooted(self)
+		local closing = if place
+			then distanceFlat(position, place) > 2.5 and not rooted
+			else distance > stopAt and not rooted and (melee or backReady) -- a ranged one holds after a back step
+		local backing = not melee and tooClose and not self.isBoss and stepBack(self, targetPosition, now)
+		if not closing and not backing then
 			stop(self)
 			face(self, targetPosition)
 		end
@@ -1531,9 +1773,13 @@ local function stepChase(self: Monster, now: number)
 			self.nextAttack = now + attackInterval(self)
 			windUp(self, target)
 		end
-		if closing then
-			local x, z = MonsterMove.approach(position.X, position.Z, targetPosition.X, targetPosition.Z, stopAt)
-			travel(self, Vector3.new(x, ground, z), now, Vector3.new(targetPosition.X, ground, targetPosition.Z))
+		if closing and not backing then
+			local goal = place
+			if not goal then
+				local x, z = MonsterMove.approach(position.X, position.Z, targetPosition.X, targetPosition.Z, stopAt)
+				goal = Vector3.new(x, ground, z)
+			end
+			travel(self, goal :: Vector3, now, Vector3.new(targetPosition.X, ground, targetPosition.Z))
 		end
 		return
 	end
@@ -1554,7 +1800,7 @@ local function stepChase(self: Monster, now: number)
 		-- under a roof or a rock it stalls and gives up)
 		if melee and not below then
 			local x, z = MonsterMove.approach(position.X, position.Z, targetPosition.X, targetPosition.Z, stopAt)
-			goal = Vector3.new(x, ground, z)
+			goal = place or Vector3.new(x, ground, z)
 		end
 		if action == "repath" then
 			repath(self, feet, now)
@@ -1582,7 +1828,12 @@ local function stepCast(self: Monster, now: number)
 	if ability and area then
 		local kit = self.kit
 		if ability == self.ability then
-			self.nextAbility = now + ability.cooldown
+			self.nextAbility = now
+				+ (
+					if ability.light
+						then MonsterMind.lightCooldown(self.random:NextNumber(), false)
+						else ability.cooldown
+				)
 		elseif kit and table.find(kit.abilities, ability.id) then
 			self.kitNext[ability.id] = now + ability.cooldown
 		else
@@ -1656,6 +1907,51 @@ local function regenerate(self: Monster, now: number, dt: number)
 	end
 end
 
+-- walka-telegrafy P1 (2026-12-15, owner): a stun or a freeze during a cast breaks it for real: the clients shatter its
+-- circle and show "Interrupted!" (Context.interrupted), the monster staggers (its next blow waits
+-- Temperaments.RULES.interruptStagger s) and the ability goes on its full cooldown from now. Bosses keep their own
+-- rules (Entities/Boss, DungeonService).
+local function interrupt(self: Monster, now: number)
+	local ability = self.castAbility
+	local area = self.castArea
+	self.state = "chase"
+	self.castArea = nil
+	self.castAbility = nil
+	if not ability or self.isBoss then
+		return
+	end
+	local kit = self.kit
+	if ability == self.ability then
+		self.nextAbility = now
+			+ (if ability.light then MonsterMind.lightCooldown(self.random:NextNumber(), false) else ability.cooldown)
+	elseif kit and table.find(kit.abilities, ability.id) then
+		self.kitNext[ability.id] = now + ability.cooldown
+	else
+		self.extraNext[ability.id] = now + ability.cooldown
+	end
+	self.lastCast = now
+	self.nextAttack = math.max(self.nextAttack, now + Temperaments.RULES.interruptStagger)
+	if self.ctx.interrupted then
+		self.ctx.interrupted(self, ability, area)
+	end
+end
+
+-- Warrior tree A (Interrupt, Data/WarriorRules.interrupt): breaks a cast or a blow being wound up the way a stun does,
+-- without holding the monster. True when a cast was broken (a blow's draw is broken silently).
+function Monster.Interrupt(self: Monster, now: number): boolean
+	if self.state == "dead" or self.state == "return" then
+		return false
+	end
+	self.windToken += 1
+	if self.state ~= "cast" then
+		return false
+	end
+	interrupt(self, now)
+	cancelDash(self)
+	resetProgress(self, now)
+	return true
+end
+
 -- One AI tick (MonsterService calls this at Combat.aiTickRate).
 function Monster.Step(self: Monster, now: number)
 	local state = self.state
@@ -1665,8 +1961,7 @@ function Monster.Step(self: Monster, now: number)
 	-- Stunned or frozen: no movement, no attacks, casts are interrupted.
 	if state ~= "return" and self.ctx.isDisabled(self) then
 		if state == "cast" then
-			self.state = "chase"
-			self.castArea = nil
+			interrupt(self, now)
 		end
 		self.windToken += 1 -- S159: a stun breaks the draw
 		cancelDash(self) -- S162m: and the flight of a cast
@@ -1797,6 +2092,7 @@ end
 
 function Monster.Destroy(self: Monster)
 	self.state = "dead"
+	setTarget(self, nil) -- walka-ai P2: frees its place around the target
 	PathWorker.cancel(self) -- S162e: a path still waiting is not computed for nobody
 	self.model:Destroy()
 end

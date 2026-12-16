@@ -30,6 +30,7 @@
 -- under it. "General" opens the "Układ HUD" mode (Screens/HudEditor) beside S156's reset.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Button = require(script.Parent.Parent.Components.Button)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -38,6 +39,7 @@ local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudEditor = require(script.Parent.HudEditor)
+local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local KeybindData = require(ReplicatedStorage.Shared.Data.Keybinds)
 local Keybinds = require(script.Parent.Parent.Keybinds)
@@ -237,9 +239,17 @@ local function toggle(scope: Scope, name: string, default: boolean): Instance
 	})
 end
 
+-- walka-G: the camera a new account's "auto" gives (CameraController.topMode): from above on a touch screen
+local autoCamera = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "top" else "free"
+
 -- 2-3 short options side by side; `keys` are `<prefix>.<value>` (each measured in every language).
 local function segmented(scope: Scope, name: string, default: string, values: { string }, prefix: string): Instance
-	local source = setting(scope, name, default)
+	local saved = setting(scope, name, default)
+	-- walka-G: a stored value outside `values` (the camera's "auto") reads as `default`
+	local source = scope:Computed(function(use): any
+		local value = use(saved)
+		return if table.find(values, value) then value else default
+	end)
 	local shown = mirror(scope, source)
 	local options: { Segmented.Option } = {}
 	local keys: { string } = {}
@@ -883,7 +893,8 @@ local function tabRows(scope: Scope, id: string, close: () -> (), extra: Extra?)
 			row(scope, 6, "menu.ambientVolume", volumeSlider(scope, "ambientVolume", 0.7)),
 		}
 	elseif id == "camera" then
-		local mode = segmented(scope, "cameraMode", "free", { "free", "top" }, "menu.cameraMode")
+		-- walka-G: a new account's "auto" shows what it is now (CameraController)
+		local mode = segmented(scope, "cameraMode", autoCamera, { "free", "top" }, "menu.cameraMode")
 		-- audit R01 (sterowanie P5): the camera's angle drawn left of its choice, both one control of the row
 		local modeWidth = (mode :: GuiObject).Size.X.Offset
 		local preview = cameraPreview(scope) :: GuiObject
@@ -906,9 +917,17 @@ local function tabRows(scope: Scope, id: string, close: () -> (), extra: Extra?)
 		return {
 			row(scope, 1, "menu.quickCast", toggle(scope, "quickCast", false), "menu.quickCast.info"),
 			row(scope, 2, "menu.autoTarget", toggle(scope, "autoTarget", true), "menu.autoTarget.info"),
-			row(scope, 3, "menu.groupRings", toggle(scope, "groupRings", true)),
+			-- walka-A: "Monster group rings" removed (the neutral target ring replaced the coloured group rings)
 			row(scope, 4, "menu.damageNumbers", damageNumbers(scope)),
-			row(scope, 5, "menu.shake", stepper(scope, "shake", 1, 0.1, 0, 1), "menu.shake.info"),
+			-- walka-B (audit walka-trafienia P6): "Hit feel", 0-150%: the flash, the sparks, the freeze, the jolt and
+			-- the screen's warm edges
+			row(
+				scope,
+				5,
+				"menu.shake",
+				stepper(scope, "shake", 1, HitFx.feelStep, 0, HitFx.feelMax),
+				"menu.shake.info"
+			),
 			-- elites audit 2026-12-15 (P6): Auto Hunt against an Elite that attacks
 			row(scope, 6, "menu.autoGrindElite", toggle(scope, "autoGrindElite", false), "menu.autoGrindElite.info"),
 		}

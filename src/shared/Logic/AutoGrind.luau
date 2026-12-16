@@ -8,6 +8,10 @@
 --   * the reward: EXP and gold x Data/Progression.autoGrindExpPct / autoGrindGoldPct with the EXP source "autoGrind"
 --     (not in Data/Leaderboards.WEEK_SOURCES: the weekly ranking never counts it).
 -- AutoGrindService gathers the facts and asks these functions; the client only walks where the server says.
+-- walka-A (audit walka-autoatak P3-P5, SPOJNE pkt 16; owner 2026-12-15): the hunt casts the 1-3 skills the player marked
+-- ("A" on the bar: `autoSkills`, `skillAllowed`, `skillWanted`), takes only monsters in line of sight (`visible`) unless
+-- they hit the player, ends after Config.AutoGrind.stuckSeconds (60) without a kill, and sums itself up at the end
+-- (`summary`). The reward share fell so that EXP per hour stays what it was (balance_reasons, walka-A).
 
 local AreaSpawns = require("./AreaSpawns")
 local Areas = require("../Data/Areas")
@@ -39,6 +43,7 @@ export type Candidate = {
 	attacksMe: boolean, -- fighting the hunter right now
 	-- elites audit 2026-12-15 (P6): the hunter's setting lets Auto Hunt fight an Elite that attacks it
 	fightElite: boolean?,
+	visible: boolean?, -- walka-A: in line of sight of the hunter (nil = not measured, counts as seen)
 }
 
 -- One spawner group of the hunting ground (map-relative or world x / z, the same frame as the position).
@@ -183,8 +188,8 @@ function AutoGrind.pickTarget(candidates: { Candidate }, playerLevel: number, ar
 		if not AutoGrind.eligible(c, playerLevel, areaId) then
 			continue
 		end
-		if not c.attacksMe and c.distance > Config.AutoGrind.seekRadius then
-			continue
+		if not c.attacksMe and (c.distance > Config.AutoGrind.seekRadius or c.visible == false) then
+			continue -- walka-A: never one behind a wall or on another terrace, unless it hits us
 		end
 		if best == nil then
 			best = c
@@ -341,6 +346,80 @@ function AutoGrind.stopKey(stop: StopReason, blockReason: string?): string
 		return UseBlocks.key("autoGrind", blockReason)
 	end
 	return `autoGrind.stop.{stop}`
+end
+
+-- walka-A: the skill kinds (Data/Skills SkillDef.type) the hunt may cast by itself: damage, debuffs, buffs, shields,
+-- heals and traps. Never an escape, a charge, a channel or beam (they hold the character), a banner, a companion, a
+-- guard or a resurrection.
+local AUTO_KINDS: { [string]: boolean } = {
+	target = true,
+	projectile = true,
+	circleTarget = true,
+	circleSelf = true,
+	cone = true,
+	line = true,
+	chain = true,
+	debuff = true,
+	buff = true,
+	groupBuff = true,
+	shield = true,
+	heal = true,
+	hot = true,
+	groupHeal = true,
+	shout = true,
+	trap = true,
+}
+local HEALS: { [string]: boolean } = { heal = true, hot = true, groupHeal = true }
+
+function AutoGrind.skillAllowed(kind: string?): boolean
+	return kind ~= nil and AUTO_KINDS[kind] == true
+end
+
+-- Whether the hunt casts a skill of `kind` now: a heal only below Config.AutoGrind.healBelowPct HP, anything else
+-- whenever it is ready.
+function AutoGrind.skillWanted(kind: string, hpPct: number): boolean
+	if HEALS[kind] then
+		return hpPct < Config.AutoGrind.healBelowPct
+	end
+	return AutoGrind.skillAllowed(kind)
+end
+
+-- The marked skills after switching `skillId` on or off: no duplicates, at most Config.AutoGrind.autoSkills (switching
+-- a fourth on is refused: nil). Unknown entries (not strings) are dropped. A new table.
+function AutoGrind.markSkill(list: { string }?, skillId: string, on: boolean): { string }?
+	local out: { string } = {}
+	for _, id in (if type(list) == "table" then list else {}) :: { any } do
+		if type(id) == "string" and id ~= skillId and not table.find(out, id) then
+			table.insert(out, id)
+		end
+	end
+	if on then
+		if #out >= Config.AutoGrind.autoSkills then
+			return nil
+		end
+		table.insert(out, skillId)
+	end
+	return out
+end
+
+-- walka-A (audit walka-autoatak P5): the end-of-hunt card (Types.AutoGrindSummary): seconds hunted, kills, EXP, gold,
+-- the stop (nil = switched off by the player) and the seconds left in the bank today.
+export type Tally = { started: number, kills: number, exp: number, gold: number }
+
+function AutoGrind.newTally(clock: number): Tally
+	return { started = clock, kills = 0, exp = 0, gold = 0 }
+end
+
+function AutoGrind.summary(t: Tally, clock: number, stop: string?, left: number, area: string?): { [string]: any }
+	return {
+		seconds = math.max(0, math.floor(clock - t.started)),
+		kills = t.kills,
+		exp = t.exp,
+		gold = t.gold,
+		stop = stop,
+		left = math.max(0, math.floor(left)),
+		area = area,
+	}
 end
 
 -- Arguments of the texts that describe Auto Hunt (shop, tooltip, wiki): hours a day, EXP and gold %, scroll minutes.

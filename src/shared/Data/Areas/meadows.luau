@@ -88,6 +88,9 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 }
 -- S102 story (frostRuins): the frosted crest on the tower ruins
 table.insert(QUEST_ANCHORS, anchor("tower_crest", SITES.ruins, 8, 0, 2))
+-- Q-pierwsza-godzina (story firstHunt, the hook of the 4th-5th minute): a frosted wolf carcass in the middle of summer on
+-- the rabbit fields, ~100 studs east of Mira's place by the gate, off the merchant road
+table.insert(QUEST_ANCHORS, { id = "frost_carcass", x = -640, z = 60 })
 
 local function avoidSpots(): { Types.Circle }
 	local list: { Types.Circle } = {

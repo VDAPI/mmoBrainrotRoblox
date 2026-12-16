@@ -7,6 +7,7 @@
 -- monsters with the chance) for items.json.
 
 local Areas = require("../../src/shared/Data/Areas")
+local Combat = require("../../src/shared/Data/Combat")
 local Basics = require("./Basics")
 local Clean = require("./Clean")
 local Damage = require("../../src/shared/Logic/Damage")
@@ -429,11 +430,13 @@ function Monsters.build(ctx: any): any
 					shares[Basics.rarityKey(rarity)] = w / wTotal
 				end
 				local materials = {}
+				-- walka-E: ordinary monsters drop their materials Combat.normalMaterialMul as often (Loot.rollMonsterLoot)
+				local own = if variant == "normal" then Combat.normalMaterialMul else 1
 				for _, m in tableDef and tableDef.materials or {} do
-					table.insert(materials, { id = m.id, chance = m.chance, min = m.min, max = m.max })
+					table.insert(materials, { id = m.id, chance = m.chance * own, min = m.min, max = m.max })
 				end
 				for _, m in tableDef and tableDef.variantMaterials[variant] or {} do
-					table.insert(materials, { id = m.id, chance = m.chance, min = m.min, max = m.max })
+					table.insert(materials, { id = m.id, chance = m.chance * own, min = m.min, max = m.max })
 				end
 				local items, groups, rolls, measured = rollLoot(def, variant, levelList, ctx.rolls)
 				for _, m in materials do

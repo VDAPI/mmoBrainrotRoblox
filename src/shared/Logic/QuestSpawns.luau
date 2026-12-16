@@ -13,6 +13,7 @@ local Areas = require("../Data/Areas")
 local Combat = require("../Data/Combat")
 local Monsters = require("../Data/Monsters")
 local QuestLogic = require("./QuestLogic")
+local QuestPlace = require("./QuestPlace")
 local QuestSpawnRules = require("../Data/QuestSpawnRules")
 local Quests = require("../Data/Quests")
 
@@ -119,7 +120,7 @@ export type Point = { map: string, x: number, z: number }
 -- Where an encounter objective stands: its `anchor`, else `map` + x/z, else the middle of its `area`; a trail (`track`)
 -- at x/z or its last anchor. Nil when the data names nothing.
 function QuestSpawns.point(objective: Objective): Point?
-	if objective.type == "track" and not (objective.map and objective.x and objective.z) then
+	if objective.type == "track" and not objective.at and not (objective.map and objective.x and objective.z) then
 		local anchors: { string } = objective.anchors or {}
 		local last = anchors[#anchors]
 		local anchor, mapId = Areas.anchorById(last or "")
@@ -131,8 +132,10 @@ function QuestSpawns.point(objective: Objective): Point?
 			return { map = mapId, x = anchor.x, z = anchor.z }
 		end
 	end
-	if objective.map and objective.x and objective.z then
-		return { map = objective.map, x = objective.x, z = objective.z }
+	-- Q-otwarty-swiat: a named place (`at`, Data/QuestPlaces) first, else the objective's own map / x / z
+	local placeMap, placeX, placeZ = QuestPlace.point(objective)
+	if placeMap and placeX and placeZ then
+		return { map = placeMap, x = placeX, z = placeZ }
 	end
 	if objective.area then
 		local area, mapId = Areas.areaById(objective.area)

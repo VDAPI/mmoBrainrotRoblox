@@ -25,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local CooldownDial = require(script.Parent.CooldownDial)
+local EffectTip = require(script.Parent.Parent.Parent.EffectTip)
 local EffectRow = require(ReplicatedStorage.Shared.Logic.EffectRow)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -77,7 +78,8 @@ local function read(model: Model?, me: number): { Entry }
 	local now = Workspace:GetServerTimeNow()
 	local from = EffectStack.decodeFrom(model:GetAttribute("EffectFrom"))
 	local list: { Entry } = {}
-	for _, shown in EffectStack.decode(model:GetAttribute("Effects"), now) do
+	-- walka-C (merged): good kinds many skills give come one icon per skill, with that skill's picture and name
+	for _, shown in EffectStack.decodeSplit(model:GetAttribute("Effects"), now) do
 		local origin = from[shown.kind]
 		local total = if origin then shown.left + (now - origin.startedAt) else nil
 		local sources = if origin then origin.from else nil
@@ -86,6 +88,7 @@ local function read(model: Model?, me: number): { Entry }
 			left = shown.left,
 			value = shown.value,
 			stacks = shown.stacks,
+			skill = shown.skill,
 			total = total,
 			from = sources,
 			mine = EffectRow.mine(sources, me),
@@ -118,8 +121,22 @@ local function timeText(use: Fusion.Use, entry: Entry): string
 	return Text.get(use, "hud.fx.sec", { n = math.ceil(entry.left) })
 end
 
+-- walka-C's texts (UI/EffectTip) read an entry with a plain `mine`
+local function tipEntry(entry: Entry): EffectTip.Entry
+	return {
+		kind = entry.kind,
+		left = entry.left,
+		value = entry.value,
+		stacks = entry.stacks,
+		skill = entry.skill,
+		mine = entry.mine == true,
+		count = entry.count,
+	}
+end
+
 local function nameText(use: Fusion.Use, entry: Entry): string
-	local name = Text.get(use, `effect.{entry.kind}`)
+	-- walka-C: a per-skill icon names its skill ("Wzmocnienie: Okrzyk bojowy")
+	local name = EffectTip.name(use, tipEntry(entry))
 	if entry.count then
 		return `{name} {EffectRow.seconds(entry)}`
 	end
@@ -256,7 +273,12 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 			local e = use(entry)
 			return e ~= nil and e.full == true
 		end)
+		-- walka-C: a per-skill icon shows the skill's picture
 		local artKey = scope:Computed(function(use): string?
+			local e = use(entry)
+			if e and e.skill then
+				return UiArt.skill(e.skill)
+			end
 			local k = use(kind)
 			return if k then UiArt.effect(k) else nil
 		end)
@@ -481,7 +503,17 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 					line = `{line} · {t}`
 				end
 				local who = fromText(use, e, me)
-				return if who then `{line}\n{who}` else line
+				if who then
+					line = `{line}\n{who}`
+				end
+				-- walka-C (audit walka-statusy P2): one sentence of what it does (effect.<kind>.short)
+				local short = EffectTip.short(use, e.kind)
+				return if short then `{line}\n{short}` else line
+			end),
+			-- walka-C: the details key adds the strength, time, stacks and what it combines with
+			scope:Computed(function(use): string
+				local e = use(entry)
+				return if e then EffectTip.details(use, tipEntry(e), false) else ""
 			end)
 		)
 		return icon

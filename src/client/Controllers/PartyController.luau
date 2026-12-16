@@ -13,9 +13,9 @@
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): "<name> invites you
 -- to a party (N s)" with ✓, × and the bar of the time left, no longer a box over the middle of the screen. A newer
 -- invitation takes the older one's place.
--- HUD R02 grupa (audit hud.grupa P3): F1-F4 (Data/Keybinds party_1..4, rebindable) target the party members in the
--- order of their rows; a right click on a row opens the player menu; the row of the current target is outlined
--- (PartyFrames Options). The invitation names the inviter's level and class (PartyInvited carries user id, level and
+-- HUD R02 grupa (audit hud.grupa P3): F2-F5 (Data/Keybinds target_party1..4 of walka-A, F1 = yourself, rebindable;
+-- TargetController.SelectPartyMember) target the party members in the order of their rows; a right click on a row
+-- opens the player menu; the row of the current target is outlined (PartyFrames Options). The invitation names the inviter's level and class (PartyInvited carries user id, level and
 -- class for the prompt's portrait; `PartyController.Inviter` keeps them while the prompt shows).
 
 local Players = game:GetService("Players")
@@ -32,14 +32,12 @@ local DuelSpot = require(ReplicatedStorage.Shared.Logic.DuelSpot)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuiService = game:GetService("GuiService")
-local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
-local PartyState = require(ReplicatedStorage.Shared.Logic.PartyState)
 local PartyFrames = require(script.Parent.Parent.UI.Screens.PartyFrames)
 local PartyWindow = require(script.Parent.Parent.UI.Screens.PartyWindow)
 local PlayerMenu = require(script.Parent.Parent.UI.Screens.PlayerMenu)
@@ -331,19 +329,12 @@ function PartyController.CloseMenu()
 	menuFor:set(nil)
 end
 
--- Targets a party member by user id (a click on its row, F1-F4); nothing while its character is not streamed in.
+-- Targets a party member by user id (a click on its row; F2-F5 go through TargetController); nothing while its
+-- character is not streamed in.
 function PartyController.SelectMember(userId: number)
 	local member = Players:GetPlayerByUserId(userId)
 	if member and member.Character then
 		TargetController.SetTarget(member.Character)
-	end
-end
-
--- HUD R02 grupa: F1-F4 (party_1..4) pick the n-th other member, in the order of the rows.
-local function selectNth(n: number)
-	local member = PartyState.nth(State.Get({ "party" }), Players.LocalPlayer.UserId, n)
-	if member then
-		PartyController.SelectMember(member.id)
 	end
 end
 
@@ -514,14 +505,6 @@ function PartyController.Start()
 			end
 		end
 		if processed then
-			return
-		end
-		if kind == Enum.UserInputType.Keyboard then
-			local action = Keybinds.actionFor(input.KeyCode)
-			local n = if action then tonumber(string.match(action, "^party_(%d)$")) else nil
-			if n then
-				selectNth(n)
-			end
 			return
 		end
 		if kind == Enum.UserInputType.Touch then
