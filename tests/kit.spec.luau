@@ -112,6 +112,10 @@ describe("Blender kit models (miasto R03)", function()
 				end
 			end
 		end
+		-- R06 (2026-12-16): the Blender bridges are kit models placed by the plan (Data/Town/BridgeModels), not slots
+		for _, bridge in Town.bridgeModels do
+			used[bridge.model] = true
+		end
 		for model, colors in KitColors do
 			expect(`{model} {used[model] == true}`).toBe(`{model} true`)
 			for part, hex in colors do

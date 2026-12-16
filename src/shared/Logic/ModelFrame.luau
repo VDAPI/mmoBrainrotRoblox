@@ -12,6 +12,12 @@ local ModelFrame = {}
 
 export type Place = { x: number, z: number, y: number, rot: number }
 
+-- R06 (2026-12-16): the place of a plan bridge's Blender model (Data/Town/BridgeModels): its x points along the
+-- bridge to the plan's local +Z end, so the frame turns a quarter more than the bridge.
+function ModelFrame.bridge(bridge: { x: number, z: number, rot: number }): Place
+	return { x = bridge.x, z = bridge.z, y = 0, rot = bridge.rot + 90 }
+end
+
 -- The map point (x, z) of the Blender point (bx, by).
 function ModelFrame.point(place: Place, bx: number, by: number): (number, number)
 	local r = math.rad(place.rot)

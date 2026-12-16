@@ -10,7 +10,9 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
+local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local ModelFrame = require(ReplicatedStorage.Shared.Logic.ModelFrame)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 
@@ -34,6 +36,14 @@ end
 function TownModels.skip(builds: { any }): { any }
 	local replaced: { [string]: boolean } = {}
 	local props: { [string]: boolean } = {}
+	-- R06 (2026-12-16): the generator's bridge under a present Blender bridge (TownModels.placeBridges)
+	local bridges: { [string]: boolean } = {}
+	for _, bridge in Town.city.bridges do
+		local data = Town.bridgeModels[bridge.id]
+		if data and TownModels.present(data.model) then
+			bridges[`Bridge_{bridge.id}`] = true
+		end
+	end
 	for _, model in Town.models do
 		if TownModels.present(model.model) then
 			replaced[model.id] = true
@@ -43,12 +53,16 @@ function TownModels.skip(builds: { any }): { any }
 			end
 		end
 	end
-	if next(replaced) == nil then
+	if next(replaced) == nil and next(bridges) == nil then
 		return builds
 	end
 	local out = {}
 	for _, build in builds do
-		if not (build.tag == "special" and replaced[build.name]) and not (build.tag and props[build.tag]) then
+		if
+			not (build.tag == "special" and replaced[build.name])
+			and not (build.tag and props[build.tag])
+			and not (build.tag == "bridge" and bridges[build.name])
+		then
 			table.insert(out, build)
 		end
 	end
@@ -119,6 +133,26 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 					"Collide",
 					Vector3.new(x1 - x0, zLow - c.base, len),
 					frame * CFrame.new(pos({ midX, midY, (c.base + zLow) / 2 })) * spin,
+					parent
+				)
+			end
+		elseif c.kind == "slab" then
+			-- R06 (the bridges): a deck slab along Blender x, its top from a = { x, top } to b, over y = { y0, y1 }
+			local a, b = pos({ c.a[1], 0, c.a[2] }), pos({ c.b[1], 0, c.b[2] })
+			local along = b - a
+			local len = along.Magnitude
+			if len > 0.01 then
+				local u = along / len
+				local up = Vector3.new(-u.Y, u.X, 0)
+				if up.Y < 0 then
+					up = -up
+				end
+				local mid = (a + b) / 2 + Vector3.new(0, 0, (c.y[1] + c.y[2]) / 2) - up * (c.t / 2)
+				-- 0.3 longer each way: the slabs of a bent deck overlap at the bend, no gap to catch a foot
+				solid(
+					"Collide",
+					Vector3.new(len + 0.6, c.t, c.y[2] - c.y[1]),
+					frame * CFrame.fromMatrix(mid, u, up),
 					parent
 				)
 			end
@@ -305,6 +339,107 @@ function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolea
 	for _, model in Town.models do
 		if TownModels.placeGeo(model.id, model.geo, frameOf(model, origin), parent) then
 			placed[model.id] = true
+		end
+	end
+	return placed
+end
+
+-- The name of a mesh without Import 3D's additions, or of the "<piece>_Node" Model that keeps it.
+local function meshName(part: Instance): string
+	local function clean(name: string): string
+		return (string.gsub(string.gsub(name, "%.%d+$", ""), "_Node$", ""))
+	end
+	local name = clean(part.Name)
+	local holder = part.Parent
+	if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
+		name = clean(holder.Name)
+	end
+	return name
+end
+
+-- R06 (2026-12-16): what the bridge model adds to a placed town model: the import marker hidden, the lanterns and
+-- the lights dim by day like the generator's lamps (TownFxController "lamp": the light budget at night), the water
+-- wheel turned by the client like the mill's ("wheel" round the "wheelAxle" part's local X).
+local function dressBridge(id: string, data: Town.TownBridgeModel, frame: CFrame, placed: Model)
+	local build = `Bridge_{id}`
+	for _, d in placed:GetDescendants() do
+		if not d:IsA("BasePart") then
+			continue
+		end
+		local name = meshName(d)
+		if string.find(name, "__ref", 1, true) then
+			d.Transparency = 1
+			d.CastShadow = false
+		elseif string.find(name, "_lantern__", 1, true) then
+			d:SetAttribute("Fx", "lamp")
+			d:SetAttribute("Build", build)
+			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		elseif string.find(name, "_anim_wheel", 1, true) then
+			d:SetAttribute("Fx", "wheel")
+			d:SetAttribute("Build", build)
+			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		elseif string.match(d.Name, "^Light%d+$") then
+			d.Name = "Light"
+			d:SetAttribute("Fx", "lamp")
+			d:SetAttribute("Build", build)
+			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		end
+	end
+	local wheel = data.wheel
+	if wheel then
+		-- the axle along Blender y = the frame's Z: the part's local X turned onto it
+		local axle = Instance.new("Part")
+		axle.Name = "WheelAxle"
+		axle.Size = Vector3.new(0.2, 0.2, 0.2)
+		axle.Transparency = 1
+		axle.Anchored = true
+		axle.CanCollide = false
+		axle.CanQuery = false
+		axle.CanTouch = false
+		axle.CastShadow = false
+		axle.Locked = true
+		axle.CFrame = frame * CFrame.new(pos(wheel.p)) * CFrame.Angles(0, math.pi / 2, 0)
+		axle:SetAttribute("Fx", "wheelAxle")
+		axle:SetAttribute("Build", build)
+		CollectionService:AddTag(axle, BlueprintBuild.FX_TAG)
+		axle.Parent = placed
+	end
+end
+
+-- R06 (2026-12-16): the Blender bridges (Data/Town/BridgeModels) in place of the generator's (TownModels.skip leaves
+-- those out): each present model at its plan bridge, the pivot on the water, with its deck collision and lights.
+-- Returns the ids of the bridges whose model stands.
+function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]: boolean }
+	local placed: { [string]: boolean } = {}
+	for _, bridge in Town.city.bridges do
+		local data = Town.bridgeModels[bridge.id]
+		if not data then
+			continue
+		end
+		local lights: { any } = {}
+		for _, l in data.lights do
+			table.insert(
+				lights,
+				{ kind = "point", p = l.p, range = l.range, brightness = l.brightness, color = l.color }
+			)
+		end
+		local geo: any = {
+			model = data.model,
+			box = data.box,
+			hide = {},
+			colors = KitColors[data.model] or {},
+			transparent = {},
+			collide = data.collide,
+			lights = lights,
+		}
+		local place = ModelFrame.bridge(bridge)
+		local frame = CFrame.new(origin + Vector3.new(place.x, place.y, place.z))
+			* CFrame.Angles(0, math.rad(place.rot), 0)
+		local model = TownModels.placeGeo(bridge.id, geo, frame, parent)
+		if model then
+			model.Name = `TownBridge_{bridge.id}`
+			dressBridge(bridge.id, data, frame, model)
+			placed[bridge.id] = true
 		end
 	end
 	return placed
