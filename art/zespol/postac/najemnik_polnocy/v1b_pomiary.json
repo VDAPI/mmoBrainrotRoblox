@@ -1,0 +1,97 @@
+{
+  "rzecz": "postac.najemnik_polnocy",
+  "wersja": "v1b",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1376,
+    "L2_Lamelka": 1440,
+    "L3_Plaszcz": 3668,
+    "L4_Pas": 1146,
+    "L5_Ozdoby": 2286,
+    "L6_Buty": 1412
+  },
+  "trojkaty_razem": 11328,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "tunika (rdzawa welna) z krajka, rekawy, spodnie (welna)",
+    "L2_Lamelka": "lamelka: 6 rzedow plytek wiazanych sznurem + 6 nabiodrkow lamelkowych",
+    "L3_Plaszcz": "plaszcz (welna z krajka / wilcza skora) + futrzana narzutka i kolnierz",
+    "L4_Pas": "pas (skora) z zelazna klamra i runicznymi okuciami, pleciony rzemien, toporek, noz w pochwie",
+    "L5_Ozdoby": "zapinka - czaszka wilka (kosc) na zelaznej tarczy, naszyjnik z klow, owijacze przedramion, zelazne naramienniki skrecane",
+    "L6_Buty": "buty (skora), futrzane onuce, krzyzowane rzemienie"
+  },
+  "materialy": {
+    "futro wilcze (narzutka, kolnierz, onuce)": [
+      "#4E4236",
+      "#7E6E5C",
+      "#5E4C3C",
+      "#8E887E"
+    ],
+    "welna (tunika rdzawa, plaszcz, spodnie)": [
+      "#8A3A26",
+      "#4A443E",
+      "#3E3832"
+    ],
+    "skora (lamelka, pasy, owijacze, buty, pochwa)": [
+      "#6A4A32",
+      "#2E2219",
+      "#4A3526"
+    ],
+    "zelazo (klamra, okucia runiczne, tarcza zapinki, glowica toporka)": "#70747A",
+    "kosc (czaszka wilka, kly, paciorki, rekojesc noza)": "#D3C5A4",
+    "drewno (stylisko)": "#6B4A2E",
+    "miedz (cieply akcent: paciorki, okucia, pierscienie)": "#B0643A"
+  },
+  "akcesoria": {
+    "zapinka - czaszka wilka na zelaznej tarczy z runami": 1,
+    "kolka i lancuszki zapinki": 2,
+    "naszyjnik z klow (kly)": 9,
+    "miedziane paciorki naszyjnika": 4,
+    "toporek (stylisko, owijka, okucie, glowica, petla)": 1,
+    "noz w pochwie z okuciami": 1,
+    "klamra pasa z runami": 1,
+    "okucia runiczne pasa": 6,
+    "pleciony rzemien z wezlem i 2 koncami (paciorki, skuwki)": 1,
+    "owijacze przedramion z runicznymi plytkami i miedzianym pierscieniem": 2,
+    "skrecane zelazne naramienniki": 2,
+    "kosmyki futra (narzutka + kolnierz)": 29,
+    "krzyzowane rzemienie onuc": 4
+  },
+  "tekstury": {
+    "atlas": "1024 (v1b_atlas.png)",
+    "normal": "1024 (v1b_normal.png)",
+    "mr": "512 (v1b_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.798
+  },
+  "szerokosci_studs": {
+    "barki": 2.648,
+    "talia": 2.452,
+    "dol": 1.438
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.467,
+    "talia": 1.816,
+    "dol": 1.438
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 100.5,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 0,
+    "walk": 0,
+    "run": 2,
+    "grupy": {
+      "run": {
+        "nogi_poly": 2
+      }
+    },
+    "elementy": {
+      "run:cloak>RightLowerLeg": 2
+    }
+  }
+}
