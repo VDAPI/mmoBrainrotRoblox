@@ -161,7 +161,26 @@ local function takeAll(player: Player, target: any): number
 	return total
 end
 
-local function shotModifier(player: Player, target: any, _params: any, options: any?): (number, boolean?, number?)
+-- The stacks takeAll would take now, without taking them (one entry per skill, like TakeStacks).
+local function countAll(player: Player, target: any): number
+	local seen: { any } = {}
+	local total = 0
+	for _, effect in StatusEffectService.Active(target, "poison") do
+		local id = effect.skillId or false
+		if effect.source == player and not table.find(seen, id) then
+			table.insert(seen, id)
+			total += effect.stacks or 1
+		end
+	end
+	return total
+end
+
+local function shotModifier(
+	player: Player,
+	target: any,
+	_params: any,
+	options: any?
+): (number, boolean?, number?, (() -> ())?)
 	local f = flags[player]
 	if not f then
 		return 1
@@ -173,11 +192,18 @@ local function shotModifier(player: Player, target: any, _params: any, options: 
 	end
 	local def = SkillData.get(skillId)
 	local role = def and def.role
+	local burst: (() -> ())? = nil
 	if HunterVenom.bursts(f.venomBurst, role) and target then
-		local stacks = takeAll(player, target)
+		-- Przegląd Łowcy A W2: the stacks go only when the hit lands (a dodge keeps them)
+		local stacks = countAll(player, target)
 		if stacks > 0 then
 			mul *= HunterVenom.burstMul(stacks)
-			fx(EntityService.Position(target), { k = "venom", v = "burst", e = target.id, n = stacks })
+			burst = function()
+				local taken = takeAll(player, target)
+				if taken > 0 then
+					fx(EntityService.Position(target), { k = "venom", v = "burst", e = target.id, n = taken })
+				end
+			end
 		end
 	end
 	if HunterVenom.leavesCloud(f.toxicCloud, role) and target then
@@ -190,7 +216,7 @@ local function shotModifier(player: Player, target: any, _params: any, options: 
 			end
 		end
 	end
-	return mul
+	return mul, nil, nil, burst
 end
 
 local function incomingModifier(player: Player, source: string, attacker: any?): number

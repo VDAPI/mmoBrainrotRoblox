@@ -6,6 +6,7 @@
 -- CombatService on the first snare a hunter lays (HunterSnares.ensure), and each reads its hook first, so nobody
 -- without the nodes pays more than a hook lookup.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
@@ -72,11 +73,19 @@ local function ringsOf(player: Player): { HunterSnare.Ring }
 end
 
 -- Registers Fortress and Killing Field with CombatService once (Combat = the CombatService of ctx.services).
+-- Przegląd Łowcy A D6: the leaving player's snares and rings go (their springs hold the cast's ctx, so the weak keys
+-- alone never let them go).
+function HunterSnares.forget(player: Player)
+	snares[player] = nil
+	rings[player] = nil
+end
+
 function HunterSnares.ensure(Combat: any)
 	if registered then
 		return
 	end
 	registered = true
+	Players.PlayerRemoving:Connect(HunterSnares.forget)
 	Combat.RegisterIncomingModifier(function(player: Player, _source: string, _attacker: any?): number
 		local hook = Combat.Hook(player, "snareFortress")
 		if hook <= 0 then

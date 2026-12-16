@@ -78,15 +78,24 @@ local function leaveThorns(player: Player, target: any, skillId: string)
 	CombatService.QueueFx(at, { k = "venom", v = "ground", p = at, r = SNARE.thornRadius, d = SNARE.thornLife })
 end
 
-local function shotModifier(player: Player, target: any, _params: any, options: any?): (number, boolean?, number?)
+local function shotModifier(
+	player: Player,
+	target: any,
+	_params: any,
+	options: any?
+): (number, boolean?, number?, (() -> ())?)
 	if not target then
 		return 1
 	end
 	local skillId = options and options.skill
+	local thorns: (() -> ())? = nil
 	if skillId and not options.noProc and not options.basic then
-		leaveThorns(player, target, skillId)
+		-- Przegląd Łowcy A W2: the patch only under a hit that lands
+		thorns = function()
+			leaveThorns(player, target, skillId)
+		end
 	end
-	return exposedMul(player, target)
+	return exposedMul(player, target), nil, nil, thorns
 end
 
 local function onSpring(player: Player, _at: Vector3, _radius: number, caught: { any })
