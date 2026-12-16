@@ -40,13 +40,60 @@ describe("RarityFrame W28", function()
 		end
 	end)
 
-	it("gives pips and a tint only from Unique", function()
-		expect(RarityFrame.pip(Rarities.COMMON, 64)).toBe(0)
-		expect(RarityFrame.pipRow(Rarities.COMMON, 64)).toBe(0)
+	it("gives studs and a tint only from Unique", function()
+		expect(RarityFrame.stud(Rarities.COMMON, 64)).toBe(0)
 		expect(RarityFrame.tint(Rarities.COMMON)).toBe(1)
 		for id = Rarities.UNIQUE, Rarities.MYTHIC do
-			expect(RarityFrame.pip(id, 40) >= 3.5).toBe(true)
+			expect(RarityFrame.stud(id, 40) >= 4).toBe(true)
 			expect(RarityFrame.tint(id) < 1).toBe(true)
+		end
+	end)
+
+	it("R02: every rarity has its own shape, readable without colour", function()
+		local seen: { [string]: number } = {}
+		for id = Rarities.COMMON, Rarities.MYTHIC do
+			local sig = RarityFrame.signature(id)
+			expect(seen[sig]).toBe(nil)
+			seen[sig] = id
+		end
+		expect(#RarityFrame.shape(Rarities.COMMON).studs).toBe(0)
+		expect(table.concat(RarityFrame.shape(Rarities.UNIQUE).studs, ",")).toBe("tl,br")
+		expect(#RarityFrame.shape(Rarities.HEROIC).studs).toBe(4)
+		expect(RarityFrame.shape(Rarities.HEROIC).innerRim).toBe(true)
+		expect(RarityFrame.shape(Rarities.LEGENDARY).fittings).toBe(true)
+		expect(RarityFrame.shape(Rarities.LEGENDARY).crest).toBe("diamond")
+		expect(RarityFrame.shape(Rarities.MYTHIC).crest).toBe("gem")
+		expect(RarityFrame.shape(Rarities.MYTHIC).motion).toBe("breathe")
+		expect(RarityFrame.shape(Rarities.LEGENDARY).motion).toBe("shimmer")
+		-- an unknown id falls back to Common
+		expect(RarityFrame.signature(nil)).toBe(RarityFrame.signature(Rarities.COMMON))
+	end)
+
+	it("R02: ornaments stay readable on small slots and only where the shape has them", function()
+		for _, size in { 30, 40, 56, 64, 84 } do
+			for id = Rarities.COMMON, Rarities.MYTHIC do
+				local shape = RarityFrame.shape(id)
+				local fit = RarityFrame.fitting(id, size)
+				local crest = RarityFrame.crest(id, size)
+				expect(fit > 0).toBe(shape.fittings)
+				expect(crest > 0).toBe(shape.crest ~= "none")
+				if fit > 0 then
+					expect(fit >= 8 and fit <= size / 2).toBe(true)
+				end
+				if crest > 0 then
+					expect(crest >= 6 and crest < size / 4 + 1).toBe(true)
+				end
+				-- the outer light stays inside the interaction ring
+				expect(RarityFrame.outer(id, size) < RarityFrame.ring(size)).toBe(true)
+			end
+		end
+	end)
+
+	it("R02: the interaction ring lies outside the slot and grids keep room for it", function()
+		expect(RarityFrame.ring(64)).toBe(5)
+		expect(RarityFrame.ring(40)).toBe(4)
+		for _, size in { 36, 56, 64, 72, 84 } do
+			expect(RarityFrame.gap(size) > RarityFrame.ring(size)).toBe(true)
 		end
 	end)
 

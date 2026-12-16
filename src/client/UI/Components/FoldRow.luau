@@ -8,14 +8,20 @@
 -- Sans' ▲ turned as in Components/Section (90° folded, 180° open). A selected row (the portal's choice) has the brass
 -- frame. The body is built when the row opens and destroyed when it folds (`Build`); it stands under the head, as tall
 -- as its lines.
+-- HUD R02 kontrolki (family A): the fold arrow is Components/Chevron (the atlas' brass chevron, ▲ turned as the
+-- fallback), the lock a hudicons picture before the name (🔒 while the sheet has no id), hover lights the rim amber
+-- (Theme.Accent) and the selected row keeps the brass frame.
 --
 --   FoldRow.new(scope, { Title = name, Open = isOpen, OnToggle = toggle, Build = function(s) return { lines } end })
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
+local Chevron = require(script.Parent.Chevron)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -41,6 +47,9 @@ local FoldRow = {}
 -- The head's insets: the name's left edge (after the stripe), the arrow's room at the right and the marks' room.
 FoldRow.INDENT = 20
 local ARROW_ROOM = 34
+-- R02: the chevron's square and the lock picture's (Components/Chevron, hudicons st_locked with 🔒 as the fallback)
+local ARROW = 18
+local LOCK = 18
 local MARKS_W = 64
 -- Under the body's last line.
 FoldRow.BOTTOM = 10
@@ -53,6 +62,7 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 	local selected: UsedAs<boolean> = props.Selected or false
 	local marks = props.Marks
 	local reserve = ARROW_ROOM + (if marks and marks ~= "" then MARKS_W else 0)
+	local lockRoom = if props.Locked then LOCK + Theme.Padding.Tiny else 0
 	return scope:New("Frame")({
 		Name = props.Name or "FoldRow",
 		LayoutOrder = props.LayoutOrder or 0,
@@ -70,7 +80,10 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 					return if use(selected) then Theme.Stroke.Normal else Theme.Stroke.Thin
 				end),
 				Color = scope:Computed(function(use): Color3
-					return if use(selected) or use(hover) then Theme.Brass.Frame else Theme.Paper.Rule
+					if use(selected) then
+						return Theme.Brass.Frame
+					end
+					return if use(hover) then Theme.Accent.Top else Theme.Paper.Rule
 				end),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
@@ -101,12 +114,24 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 							BorderSizePixel = 0,
 						})
 						else nil :: any,
+					if props.Locked
+						then ArtIcon(scope, {
+							Name = "Lock",
+							Key = UiArt.hudIcon("st_locked"),
+							Glyph = "🔒",
+							GlyphColor = Theme.Paper.TextMuted,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(0, FoldRow.INDENT, 0.5, 0),
+							Size = UDim2.fromOffset(LOCK, LOCK),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}) :: any
+						else nil,
 					scope:New("TextLabel")({
 						Name = "Title",
-						Position = UDim2.fromOffset(FoldRow.INDENT, 0),
-						Size = UDim2.new(1, -(FoldRow.INDENT + reserve), 1, 0),
+						Position = UDim2.fromOffset(FoldRow.INDENT + lockRoom, 0),
+						Size = UDim2.new(1, -(FoldRow.INDENT + lockRoom + reserve), 1, 0),
 						BackgroundTransparency = 1,
-						Text = (if props.Locked then "🔒 " else "") .. props.Title,
+						Text = props.Title,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
 						FontFace = Theme.Fonts.BodyBold,
@@ -128,19 +153,15 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 							TextColor3 = Theme.Paper.Heading,
 						})
 						else nil :: any,
-					scope:New("TextLabel")({
+					Chevron(scope, {
 						Name = "Arrow",
+						Open = props.Open,
+						Size = ARROW,
+						Color = scope:Computed(function(use): Color3
+							return if use(hover) then Theme.Accent.Top else Theme.Paper.TextMuted
+						end),
 						AnchorPoint = Vector2.new(1, 0.5),
 						Position = UDim2.new(1, -10, 0.5, 0),
-						Size = UDim2.fromOffset(20, 20),
-						BackgroundTransparency = 1,
-						Text = "▲",
-						Rotation = scope:Computed(function(use): number
-							return if use(props.Open) then 180 else 90
-						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Paper.TextMuted,
 					}),
 				},
 			}),

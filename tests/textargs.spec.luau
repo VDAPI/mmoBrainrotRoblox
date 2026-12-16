@@ -167,9 +167,9 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 			end
 		end
 		T.expect(table.concat(report, "\n")).toBe("")
-		-- the scan reads the calls: hundreds of them, the area banner's and the minimap's among them
+		-- the scan reads the calls: hundreds of them, the entry banner's (HUD R02: the area's levels) and the minimap's
 		T.expect(calls > 500).toBe(true)
-		T.expect(seen["src/client/UI/Screens/Hud/AreaBanner.luau area.label"]).toBe(true)
+		T.expect(seen["src/client/UI/Screens/Hud/ZoneBanner.luau hud.entry.levels"]).toBe(true)
 		T.expect(seen["src/client/UI/Screens/Hud/Minimap.luau area.label"]).toBe(true)
 	end)
 
@@ -209,15 +209,16 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 	end)
 
 	T.it("the HUD's decimals take the language's mark: '2,5' in Polish (final UI review 2026-11-10)", function()
+		-- (HUD R02 efekty: the effect icons show whole seconds only, Logic/EffectRow.seconds)
 		-- the cooldowns, the effect timers, the EXP hover, the world boss's share and the reward card read '2.5' where
 		-- the windows say '2,5' (format.decimal, S31/S33); seams 2026-11-11: so did the fight card's 'udział 12.5%'
 		-- (FightView.placeLine rounds with math.floor, no string.format for the walk below to find) and the damage
 		-- of its table under it, '245.3k (12%)' (FightTable: Format.short, on the card, the boss reward and the log)
 		T.expect({ pl = pl["format.decimal"], en = en["format.decimal"] }).toEqual({ pl = ",", en = "." })
 		local sites = {
-			["src/client/UI/SkillSlotState.luau"] = 1, -- walka-G: the bar's and the arc's seconds
-			["src/client/UI/EffectTip.luau"] = 1, -- walka-C: the effect timers' texts moved out of Hud/EffectIcons
-			["src/client/UI/Screens/Hud/init.luau"] = 1,
+			["src/client/UI/Screens/Hud/SkillBar.luau"] = 1,
+			["src/client/UI/Screens/Hud/ExpBar.luau"] = 1,
+			["src/client/UI/EffectTip.luau"] = 1, -- walka-C: the effect details' seconds
 			["src/client/UI/Screens/Hud/WorldBossPanel.luau"] = 1,
 			["src/client/UI/Screens/BossReward.luau"] = 1,
 			["src/client/UI/FightView.luau"] = 1,
@@ -251,7 +252,7 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 			-- the boss's channel bar read 'Przerwijcie zaklęcie · 2.5 s', the smith's Ulepsz preview 'Szansa na krytyk:
 			-- 2.5%' and a profile 'K/D 1.50' where the item tooltip says '2,5%' (the derived list: charactersections.spec)
 			local sites = {
-				["src/client/UI/Components/ChannelBar.luau"] = 1,
+				["src/client/UI/Components/CastLine.luau"] = 1, -- HUD R02 cel: ChannelBar draws through CastLine
 				["src/client/UI/Screens/BlacksmithWindow/Upgrade.luau"] = 1,
 				["src/client/UI/Screens/ProfileWindow.luau"] = 1,
 				["src/client/UI/Screens/CharacterWindow/DerivedList.luau"] = 2,

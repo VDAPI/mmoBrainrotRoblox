@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../okno/okno.css"><link rel="stylesheet" href="kontrolki.css">
+<style>
+/* Wariant B „Rzeźbione w desce”: kontrolki wycięte w tablicy, bez kamiennych płytek; stan pokazuje światło (żar), nie kolor tła */
+.setw{left:170px;top:84px;width:940px}
+.setw .ow-board{padding:14px 24px 12px 18px}
+.setw .ow-foot{height:62px;padding-top:10px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.hd{display:flex;align-items:center;gap:10px;margin:2px 0 8px;font-family:var(--title-font);font-weight:700;font-size:16px;color:var(--heading);letter-spacing:.04em}
+.hd .dm{width:9px;height:9px;transform:rotate(45deg);background:var(--rivet);box-shadow:0 0 0 1px #000}
+.hd::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent2) 60%,transparent),transparent);box-shadow:0 1px 0 #000}
+.hd.fold{opacity:.85;font-size:15px}
+.hd.fold .dm{background:transparent;border:1.5px solid var(--accent2);box-shadow:none}
+.hd .sm{order:3;font:600 12px var(--body-font);color:var(--muted);letter-spacing:0}
+.r{display:flex;align-items:center;gap:10px;height:42px;padding:0 4px 0 18px;font-size:14px;position:relative}
+.r + .r{border-top:1px dashed #FFFFFF12}
+.r .lab{flex:1;white-space:nowrap}
+/* pipsy zamiast suwaka */
+.pips{display:flex;gap:4px;align-items:center}
+.pips i{width:13px;height:18px;border-radius:3px;background:#070A12;box-shadow:inset 0 2px 3px #000,0 1px 0 #FFFFFF14}
+.pips i.on{background:linear-gradient(var(--lampHot),var(--accent));box-shadow:0 0 6px color-mix(in srgb,var(--lamp) 70%,transparent),inset 0 -2px 0 #0004}
+.pips i.hi{outline:2px solid var(--lampHot);outline-offset:1px}
+.num{width:42px;text-align:right;font-family:var(--title-font);font-weight:700;color:var(--heading)}
+/* klejnot zamiast przełącznika */
+.gemsw{display:flex;align-items:center;gap:8px;font:800 12px var(--body-font);letter-spacing:.08em;color:var(--muted)}
+.gemsw b{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3A4258,#0A0D16 70%);box-shadow:0 0 0 2px #000,0 0 0 4px #6A5232,inset 0 2px 4px #000}
+.gemsw.on{color:var(--heading)}
+.gemsw.on b{background:radial-gradient(circle at 40% 35%,#FFF3D0,var(--lamp) 45%,#8A4A10 80%);box-shadow:0 0 0 2px #000,0 0 0 4px #B98A4A,0 0 16px var(--lamp)}
+/* wybór: wycięte litery z podkreśleniem żaru */
+.carve{display:flex;gap:16px;font-weight:700;font-size:13.5px;color:#7F88A0}
+.carve span{padding:4px 0;position:relative}
+.carve span.on{color:var(--heading);text-shadow:0 0 10px color-mix(in srgb,var(--lamp) 60%,transparent)}
+.carve span.on::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-2px;height:3px;border-radius:2px;background:var(--lamp);box-shadow:0 0 8px var(--lamp)}
+/* przyciski: tablice ze ściętymi rogami */
+.tb{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 24px;font-family:var(--title-font);font-weight:700;font-size:14px;letter-spacing:.05em;color:var(--stone-text);
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);background:linear-gradient(#4A3828,#2B2018);box-shadow:inset 0 0 0 2px #8A6A44}
+.tb.p{color:#1A1006;background:linear-gradient(var(--lampHot),var(--accent) 70%,#7A4A12)}
+.tb.g{background:transparent;color:var(--link);box-shadow:none;clip-path:none;font-family:var(--body-font);font-size:13px;padding:0 6px}
+.code{display:inline-flex;background:#0B0D14E6 !important;align-items:center;width:200px;height:40px;padding:0 12px;border-bottom:2px solid var(--board-line);color:#7D86A0;font-style:italic;font-size:14px;background:linear-gradient(#0000,#00000040)}
+.foot{display:flex;align-items:center;gap:14px;width:100%;padding:0 22px}
+.ring.rr{border-radius:8px}
+</style></head><body>
+<div class="screen dim">
+ <div class="label-chip" data-rodzina-label></div>
+ <div class="ow abs setw">
+  <div class="ow-head"><div class="ow-q">?</div><div class="plqw"><div class="plq"><i class="gem"></i><span>Ustawienia</span><i class="gem"></i></div></div><div class="ow-x">×</div></div>
+  <div class="ow-body"><div class="ow-board">
+   <div class="cols2">
+    <div>
+     <div class="hd"><span class="dm"></span>Dźwięk</div>
+     <div class="r"><span class="lab">Efekty</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on hi"></i><i></i><i></i></span><span class="num">80%</span></div>
+     <div class="r"><span class="lab">Muzyka</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="num">60%</span></div>
+     <div class="r"><span class="lab mut">Otoczenie</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="num" style="color:var(--muted)">0%</span></div>
+     <div class="hd" style="margin-top:12px"><span class="dm"></span>Grafika i kamera</div>
+     <div class="r"><span class="lab">Jakość grafiki</span><span class="carve"><span>Niska</span><span class="on">Średnia</span><span>Wysoka</span></span></div>
+     <div class="r"><span class="lab">Kamera</span><span class="carve"><span class="on">Swobodna</span><span>Z góry</span></span></div>
+    </div>
+    <div>
+     <div class="hd"><span class="dm"></span>Walka</div>
+     <div class="r"><span class="lab">Automatyczny cel <span class="ki">i</span></span><span class="gemsw on"><b></b>WŁ</span></div>
+     <div class="r"><span class="lab">Liczby obrażeń</span><span class="carve"><span>Wszystkie</span><span class="on">Moje</span><span>Brak</span></span></div>
+     <div class="r"><span class="lab">Ostrzeżenie: mało życia</span><span class="gemsw"><b></b>WYŁ</span></div>
+     <div class="hd fold" style="margin-top:14px"><span class="dm"></span>Interfejs<span class="sm">Układ HUD: własny</span></div>
+     <div class="hd fold"><span class="dm"></span>Łup i handel<span class="sm">Ukryj: Zwykłe</span></div>
+     <div class="hd fold"><span class="dm"></span>Społeczność<span class="sm">Szepty: znajomi</span></div>
+    </div>
+   </div>
+  </div></div>
+  <div class="ow-foot"><div class="foot"><span class="code">Kod nagrody</span><span class="tb">Odbierz</span><span style="flex:1"></span><span class="tb g">Przywróć domyślne</span><span class="tb p">Gotowe</span></div></div>
+  </div>
+ </div>
+ <div class="ring rr" style="left:380px;top:176px;width:290px;height:132px"></div>
+ <div class="callout" data-n="1" style="left:330px;top:46px">Głośność to 10 płomyków: krok widać od razu</div>
+ <div class="ring rr" style="left:994px;top:174px;width:90px;height:48px"></div>
+ <div class="callout" data-n="2" style="left:820px;top:46px">Włączone = świecący klejnot w oprawie</div>
+ <div class="ring rr" style="left:424px;top:350px;width:212px;height:90px"></div>
+ <div class="ring rr" style="left:962px;top:460px;width:118px;height:52px"></div>
+ <div class="callout" data-n="3" style="left:300px;top:550px;max-width:420px">Bez kamiennych płytek: wybór to wycięte słowo z żarem pod spodem</div>
+ <div class="callout" data-n="4" style="left:820px;top:550px;max-width:330px">Przyciski jak tablice ze ściętymi rogami</div>
+</div>
+<script src="../okno/okno.js"></script><script src="../_kit/kit.js"></script></body></html>

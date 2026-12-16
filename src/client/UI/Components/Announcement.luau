@@ -9,6 +9,11 @@
 -- title bar (question UI 8). Announcements stay banner-only (owner decision). This file keeps the banner's look.
 -- Review 2026-11-10: the text is drawn at UI/Notify.bannerTextSize, the size Notify measures its height at (a phone's
 -- banner was measured at Small and drawn at Body, and lost its second line), and a phone's cuts at its end.
+-- HUD R02 komunikaty P1 (the VOICE volume): a ribbon with pointed ends (drawn: a plate with rim rules over two turned
+-- squares) about 85% of the old plate, a round medallion at its
+-- left with a drawn gem (gold; red for a mythic drop, the Blood Moon and a world boss) instead of the text's leading
+-- signs (⚜ ❖ and the globe of another server's news are colour emoji on some devices: they are cut off the text, and
+-- another server's news gets a ring round its medallion).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -17,6 +22,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local SoftRequire = require(script.Parent.Parent.SoftRequire)
 local Theme = require(script.Parent.Parent.Theme)
+local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
 -- Studio check 2026-10-31 (UI/SoftRequire): the controllers that announce require this, so the new message door is
 -- soft here; without it (not synced yet) the banners show nothing instead of taking those controllers down.
 local Notify = SoftRequire(
@@ -72,12 +78,55 @@ local FRAME = {
 	event = sequence(Theme.Announce.EventFrame, Theme.Announce.EventFrame),
 }
 
--- The banner's look in its place: gold, or red with a rotating, pulsing frame (a mythic drop, the Blood Moon, a world
--- boss).
-local function view(text: string, tone: string): (Scope, Live) -> Instance
+-- HUD R02: the signs the server's texts lead with (loot.announce*: ⚜, ❖ and another server's globe), cut off the
+-- drawn line: the medallion stands for them.
+local LEADS = { "🌐", "⚜", "❖" }
+function Announcement.plain(text: string): (string, boolean)
+	local out = text
+	local global = false
+	local changed = true
+	while changed do
+		changed = false
+		out = string.gsub(out, "^%s+", "")
+		for _, lead in LEADS do
+			if string.sub(out, 1, #lead) == lead then
+				out = string.sub(out, #lead + 1)
+				global = global or lead == "🌐"
+				changed = true
+			end
+		end
+	end
+	return out, global
+end
+
+-- A turned square: the ribbon's pointed end (x 0 or 1) or the medallion's gem.
+local function diamond(s: Scope, x: number, size: number, color: Color3, stroke: Color3?, z: number): Instance
+	return s:New("Frame")({
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		Rotation = 45,
+		BorderSizePixel = 0,
+		BackgroundColor3 = color,
+		ZIndex = z,
+		[Children] = if stroke
+			then s:New("UIStroke")({ Color = stroke, Thickness = Theme.Stroke.Normal }) :: any
+			else nil,
+	})
+end
+
+-- The banner's look in its place: a gold ribbon, or a red one with a pulsing rim (a mythic drop, the Blood Moon, a
+-- world boss); the medallion at its left; a phone's M line is the plate alone (no pointed ends).
+local function view(text: string, tone: string, global: boolean): (Scope, Live) -> Instance
+	-- audit R01 P4 (merged 2026-12-16): a world event's ribbon in steel blue
 	local event = tone == "event"
 	local mythic = not event and tone ~= "legendary"
 	local style = if mythic then "mythic" elseif event then "event" else "legendary"
+	local rim = if mythic then MYTHIC.color elseif event then Theme.Announce.EventFrame else LEGENDARY.color
+	local base = if mythic
+		then Theme.Announce.MythicBase
+		elseif event then Theme.Announce.EventBase
+		else Theme.Announce.LegendaryBase
 	return function(s: Scope, live: Live): Instance
 		local spin = s:Value(0)
 		local pulse = s:Value(0)
@@ -92,29 +141,59 @@ local function view(text: string, tone: string): (Scope, Live) -> Instance
 				end)
 			)
 		end
-		return s:New("Frame")({
-			Name = "Announcement",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Theme.Iron.Sunken,
-			BackgroundTransparency = 0.15,
+		local h = if live.phone
+			then Theme.Size.HudLine
+			elseif tone == "mythic" or tone == "worldboss" then TopBand.BANNER_BIG.h
+			else TopBand.BANNER.h
+		local medal = math.floor(h * 0.6)
+		local tip = if live.phone then 0 else math.floor(h * 0.72)
+		local function rule(y: number): Instance
+			return s:New("Frame")({
+				AnchorPoint = Vector2.new(0, y),
+				Position = UDim2.fromScale(0, y),
+				Size = UDim2.new(1, 0, 0, 2),
+				BorderSizePixel = 0,
+				BackgroundColor3 = rim,
+				ZIndex = 3,
+			})
+		end
+		local plate = s:New("Frame")({
+			Name = "Plate",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(1, -tip, 1, -6),
+			BackgroundColor3 = Theme.Plain,
+			BackgroundTransparency = 0.05,
+			ZIndex = 2,
 			[Children] = {
-				s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-				s:New("UIStroke")({
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = s:Computed(function(use): number
-						return if mythic then Theme.Stroke.Thick + 2 + use(pulse) * 2 else Theme.Stroke.Thick
-					end),
-					Color = Theme.Plain,
-					[Children] = s:New("UIGradient")({
-						Color = FRAME[style],
-						Rotation = spin,
-					}),
-				}),
 				s:New("UIGradient")({ Color = BACKDROP[style] }),
+				rule(0),
+				rule(1),
+				-- the medallion with its gem (another server's news: a second ring)
+				s:New("Frame")({
+					Name = "Medallion",
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.new(0, Theme.Padding.Small, 0.5, 0),
+					Size = UDim2.fromOffset(medal, medal),
+					BackgroundColor3 = Theme.Iron.Sunken,
+					ZIndex = 3,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+						s:New("UIStroke")({
+							Color = rim,
+							Thickness = if global then Theme.Stroke.Thick else Theme.Stroke.Normal,
+							[Children] = if mythic
+								then s:New("UIGradient")({ Color = FRAME.mythic, Rotation = spin }) :: any
+								else nil,
+						}),
+						diamond(s, 0.5, math.floor(medal * 0.36), rim, nil, 4),
+					},
+				}),
 				s:New("TextLabel")({
 					BackgroundTransparency = 1,
-					Position = UDim2.fromOffset(Theme.Padding.Small, 0),
-					Size = UDim2.new(1, -2 * Theme.Padding.Small, 1, 0),
+					Position = UDim2.fromOffset(medal + 2 * Theme.Padding.Small, 0),
+					Size = UDim2.new(1, -(medal + 3 * Theme.Padding.Small), 1, 0),
+					ZIndex = 3,
 					Text = s:Computed(function(use): string
 						local n = use(live.count)
 						return if n > 1 then `{text}  ×{n}` else text
@@ -135,6 +214,28 @@ local function view(text: string, tone: string): (Scope, Live) -> Instance
 				}),
 			},
 		})
+		local parts: { Instance } = { plate }
+		if tip > 0 then
+			-- the pointed ends: turned squares under the plate's ends, in its colour, with the rim
+			local side = math.floor((h - 6) / math.sqrt(2))
+			table.insert(parts, diamond(s, 0, side, base, rim, 1))
+			table.insert(parts, diamond(s, 1, side, base, rim, 1))
+		end
+		return s:New("Frame")({
+			Name = "Announcement",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			[Children] = {
+				s:New("Frame")({
+					Name = "Ends",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.new(1, -tip, 1, 0),
+					BackgroundTransparency = 1,
+					[Children] = parts,
+				}),
+			},
+		})
 	end
 end
 
@@ -148,14 +249,18 @@ function Announcement.push(text: string, kind: Style?, seconds: number?, options
 	if kind == "mythic" and tone == "legendary" then
 		tone = "mythic"
 	end
+	local line, global = Announcement.plain(text)
+	local big = tone == "mythic" or tone == "worldboss"
+	local size = if big then TopBand.BANNER_BIG else TopBand.BANNER
 	Notify.push({
 		class = "banner",
-		text = text,
+		text = line,
 		key = key,
 		tone = tone,
 		seconds = seconds,
 		crossServer = options and options.crossServer,
-		build = view(text, tone),
+		w = size.w,
+		build = view(line, tone, global or (options ~= nil and options.crossServer == true)),
 	})
 end
 

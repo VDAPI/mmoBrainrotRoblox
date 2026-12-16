@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="rama.css"><link rel="stylesheet" href="postac.css"><link rel="stylesheet" href="modal.css">
+<style>
+.mm{right:16px;top:52px;width:150px;height:150px}
+.menu{right:16px;top:8px;display:flex;gap:6px}
+.ab{left:50%;transform:translateX(-50%);bottom:8px}
+.skills{display:flex;gap:5px;padding:5px 7px}
+.chat{left:14px;bottom:12px;width:300px;height:112px;padding:8px 10px;font-size:12px;line-height:1.45}
+/* rozmowa */
+.talk{left:318px;top:392px;width:884px;height:258px}
+.talk .ow{height:100%}
+.talk .medal{left:-26px;top:-70px;width:140px;height:140px;z-index:12}
+.talk .nameplate{left:132px;top:-20px;z-index:12}
+.talk .ow-x{position:absolute;right:-8px;top:-14px;transform:none;z-index:12}
+.talk .lft{flex:1;padding:16px 16px 12px 18px;display:flex;flex-direction:column}
+.talk .say{margin-left:104px;font-size:17px;line-height:1.45}
+.talk .ans{height:36px}
+.talk .answers{margin-top:8px;gap:5px}
+.talk .rgt{width:270px;padding:14px 14px 12px 14px;display:flex;flex-direction:column}
+.qrow{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 5px;border-radius:6px;background:#FFFFFF08;border:1px solid var(--board-line);font:700 14px var(--body-font);margin-bottom:6px}
+.qrow small{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ok)}
+.svcs{display:flex;gap:8px;margin-top:4px}
+.hint{position:absolute;right:20px;bottom:-4px;transform:translateY(100%);font:600 12px var(--body-font);color:var(--hud-muted);text-shadow:0 1px 2px #000;z-index:12}
+.invp{left:420px;top:76px}
+.npcmark{position:absolute;left:608px;top:196px;font:900 22px var(--title-font);color:var(--warn);text-shadow:0 0 8px #000,0 0 14px #F2BA52}
+</style></head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label></div>
+  <div class="sk">
+    <div class="pf" style="left:22px;top:40px" data-hp="100" data-hpt="2 610/2 610" data-mp="82" data-mpt="606/740" data-en="70" data-ent="70/100" data-lv="38" data-pvp="g"></div>
+    <div class="abs menu"><span class="ibtn"><img src="../ikony/svg/A/inventory.svg"></span><span class="ibtn"><img src="../ikony/svg/A/skills.svg"></span><span class="ibtn"><img src="../ikony/svg/A/quests.svg"></span><span class="ibtn"><img src="../ikony/svg/A/map.svg"></span><span class="ibtn"><img src="../ikony/svg/A/menu.svg"></span></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs ab"><div class="hud skills"><span class="slot"><span class="key">1</span><img src="../ikony/svg/A/sk_slash.svg"></span><span class="slot"><span class="key">2</span><img src="../ikony/svg/A/sk_whirl.svg"></span><span class="slot"><span class="key">3</span><img src="../ikony/svg/A/sk_shield.svg"></span><span class="slot"><span class="key">4</span><img src="../ikony/svg/A/sk_fire.svg"></span><span class="slot"><span class="key">5</span><img src="../ikony/svg/A/sk_ice.svg"></span><span class="slot empty"></span><span class="slot empty"></span><span class="slot empty"></span></div></div>
+    <div class="abs hud chat"><span style="color:#9fd">[Grupa]</span> Lena: idę do kopalni<br><span style="color:#ddd">Ogólny</span> Bors: ktoś na wilki?<br><span style="color:#fc8">[Gildia]</span> Ira: zbiórka o 20</div>
+  </div>
+  <div class="npcmark">!</div>
+
+  <!-- zaproszenie do grupy (pas pod celem) -->
+  <div class="abs hud inv invp">
+    <div class="av medal thin" style="--mc:#3E7A5A"><img class="sy" src="sylw.svg"></div>
+    <span class="kind" style="left:44px;top:42px;right:auto;bottom:auto"><img src="../ikony/svg/A/party.svg"></span>
+    <div class="tx"><b>Lena</b><span class="meta">Lv 36 · Łowczyni</span><div>zaprasza Cię do grupy</div></div>
+    <span class="yes">✓</span><span class="no">×</span>
+    <div class="fuse"><i style="width:64%"></i></div>
+  </div>
+
+  <!-- rozmowa z NPC: dolny pas (cel u góry ukryty na czas rozmowy) -->
+  <div class="talk abs">
+    <div class="ow band">
+      <div class="ow-body"><div class="ow-board">
+        <div class="lft">
+          <div class="say">Stal z przełęczy pęka na mrozie. Przynieś rudę ze Szronowych Kopalń, a wykuję ci ostrze, które przetrwa zimę.</div>
+          <div class="answers">
+            <div class="ans hot"><span class="kb">1</span><span class="chev">❯</span>Gdzie są Szronowe Kopalnie?</div>
+            <div class="ans"><span class="kb">2</span><span class="chev">❯</span>Ile zapłacisz za rudę?</div>
+            <div class="ans said"><span class="kb">3</span><span class="chev">❯</span>Kim jesteś?</div>
+          </div>
+        </div>
+        <div class="vsep"></div>
+        <div class="rgt">
+          <div class="colhead">Sprawy</div>
+          <div class="qrow"><span class="mk">!</span>Ruda z przełęczy</div>
+          <div class="qrow"><span class="mk turn">?</span>Zgubiony młot<small>GOTOWE</small></div>
+          <div class="svcs"><span class="svc main"><i data-i="flame"></i>Kuźnia</span><span class="svc"><i data-i="bag"></i>Handel</span><span class="svc"><i data-i="hammer"></i>Naprawa</span></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="medal" style="--mc:#6C4A2E"><img src="bust.svg"></div>
+    <div class="nameplate"><div class="plqw"><div class="plq"><i class="gem"></i><span>Mistrz Borwin</span><i class="gem"></i></div></div><span class="role">Kowal · Brama Północna</span></div>
+    <span class="ow-x">×</span>
+    <div class="hint"><span class="kb">Esc</span> zamknij · <span class="kb">1–4</span> odpowiedz</div>
+  </div>
+
+  <div class="callout" data-n="1" style="left:22px;top:330px;max-width:270px">Rozmowa w dolnym pasie zamiast okna 1080×700: NPC i świat widać, pasek celu chowa się</div>
+  <div class="callout" data-n="2" style="left:24px;top:540px;max-width:280px">Odpowiedzi z klawiszami 1–4, wybrana świeci, zadane gasną</div>
+  <div class="callout" data-n="3" style="left:930px;top:300px;max-width:250px">Questy i usługi w jednym słupku „Sprawy”</div>
+  <div class="callout" data-n="4" style="left:870px;top:90px;max-width:230px">Zaproszenie: kto (portret, poziom, klasa), co, lont czasu</div>
+</div>
+<script src="postac.js"></script><script src="rama.js"></script><script src="medal.js"></script><script src="ryciny.js"></script><script src="../_kit/kit.js"></script></body></html>

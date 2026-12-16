@@ -10,7 +10,14 @@
 -- toast, so a line with 'Więcej ›' keeps two lines; a phone's prompt stays one HUD line: a tap on its line opens the
 -- whole line, what 'Więcej' holds and ✓ × in a sheet (UI/Notify.details). Opening under the line, it grew past M
 -- onto the mail button and the skill arc.
+-- HUD R02 modal (P2, art/zespol/hud/modal "zaproszenie z twarzą"): an invitation from a player shows who asks: `userId`
+-- puts their Roblox head shot in a round brass frame (Players:GetUserThumbnailAsync, asynchronous and cached; the
+-- kind's glyph stands there until it loads and then moves to a small badge on the frame's corner), `who` the first
+-- line (the name and "Lv · class", Locale hud.modal.prompt.meta) over the action line. ✓ stays the amber primary, ×
+-- the stone one. The time left is a fuse: an amber bar with a spark at its end, red for the last FUSE_RED seconds.
+-- All three are optional; a prompt without them looks as before (a phone keeps one line: the name, then the action).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -21,6 +28,7 @@ local Notify = require(script.Parent.Parent.Notify)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
+local Wood = require(script.Parent.Parent.Wood)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -44,6 +52,9 @@ export type Spec = {
 	moreHeight: number?,
 	penalty: boolean?, -- its silence costs something (the arena's offer): first among the prompts (Logic/NoticeQueue)
 	gone: (() -> ())?,
+	-- HUD R02 modal (optional): the inviting player's portrait and the first line over `line` (name, level, class)
+	userId: number?,
+	who: ((use: Fusion.Use) -> string)?,
 }
 
 -- The row's height (the PC band's prompt, a phone's HUD line) and the countdown bar's.
@@ -52,6 +63,150 @@ Prompt.PHONE_HEIGHT = Theme.Size.HudLine
 local BAR = 4
 local MORE_W = 112 -- 'Więcej ›' at Small
 local OPEN_MARK = 16 -- the › at the end of a phone's line
+local PORTRAIT = 44 -- the inviting player's frame on PC (a phone's: 32)
+local BADGE = 18 -- the kind's glyph on the frame's corner
+local FUSE_RED = 5 -- s: the fuse turns red
+local SPARK = 8
+
+-- Head shots by user id (Players:GetUserThumbnailAsync yields; one call per player and session).
+local thumbs: { [number]: string } = {}
+local asking: { [number]: { (string) -> () } } = {}
+
+local function headShot(userId: number, done: (string) -> ())
+	local known = thumbs[userId]
+	if known then
+		done(known)
+		return
+	end
+	local waiting = asking[userId]
+	if waiting then
+		table.insert(waiting, done)
+		return
+	end
+	asking[userId] = { done }
+	task.spawn(function()
+		local ok, image = pcall(function()
+			return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+		end)
+		local found = if ok and type(image) == "string" then image else ""
+		if found ~= "" then
+			thumbs[userId] = found
+		end
+		local list: { (string) -> () } = asking[userId] or {}
+		asking[userId] = nil
+		for _, callback in list do
+			callback(found)
+		end
+	end)
+end
+
+-- The inviting player's round frame: the head shot over the kind's glyph, the glyph on a corner badge once it loads.
+local function portrait(s: Scope, spec: Spec, side: number): Instance
+	local image = s:Value("")
+	local userId = spec.userId :: number
+	if userId > 0 then
+		headShot(userId, function(found: string)
+			image:set(found)
+		end)
+	end
+	local loaded = s:Computed(function(use): boolean
+		return use(image) ~= ""
+	end)
+	return s:New("Frame")({
+		Name = "Portrait",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 6, 0.5, -BAR / 2),
+		Size = UDim2.fromOffset(side, side),
+		BackgroundColor3 = Theme.Iron.Sunken,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Wood.Tokens.BrassMid,
+				Thickness = 2,
+			}),
+			s:New("TextLabel")({
+				Name = "Glyph",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Visible = s:Computed(function(use): boolean
+					return not use(loaded)
+				end),
+				Text = spec.icon,
+				FontFace = Theme.Fonts.Display,
+				TextSize = math.floor(side * 0.5),
+				TextColor3 = Theme.Brass.Bright,
+			}),
+			s:New("ImageLabel")({
+				Name = "Face",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Image = image,
+				ScaleType = Enum.ScaleType.Crop,
+				[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			}),
+			s:New("TextLabel")({
+				Name = "Kind",
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.new(1, 4, 1, 4),
+				Size = UDim2.fromOffset(BADGE, BADGE),
+				Visible = loaded,
+				BackgroundColor3 = Theme.Iron.Surface,
+				Text = spec.icon,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Brass.Bright,
+				ZIndex = 2,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					s:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Color = Wood.Tokens.BrassMid,
+						Thickness = 1,
+					}),
+				},
+			}),
+		},
+	})
+end
+
+-- The fuse: an amber bar shrinking to the left with a spark at its end, red for the last FUSE_RED seconds.
+local function fuse(s: Scope, left: Fusion.Computed<number>, seconds: number, top: number): { Instance }
+	local share = s:Computed(function(use): number
+		return math.clamp(use(left) / seconds, 0, 1)
+	end)
+	local color = s:Computed(function(use): Color3
+		return if use(left) <= FUSE_RED then Wood.Tokens.Danger else Theme.Accent.Top
+	end)
+	return {
+		s:New("Frame")({
+			Name = "Time",
+			Position = UDim2.fromOffset(4, top),
+			Size = s:Computed(function(use): UDim2
+				return UDim2.new(use(share), -8, 0, BAR)
+			end),
+			BackgroundColor3 = color,
+			BorderSizePixel = 0,
+		}),
+		s:New("Frame")({
+			Name = "Spark",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = s:Computed(function(use): UDim2
+				return UDim2.new(use(share), -4, 0, top + BAR / 2)
+			end),
+			Size = UDim2.fromOffset(SPARK, SPARK),
+			BackgroundColor3 = Theme.Accent.Hot,
+			BorderSizePixel = 0,
+			Visible = s:Computed(function(use): boolean
+				return use(share) > 0
+			end),
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				s:New("UIStroke")({ Color = color, Thickness = 1 }),
+			},
+		}),
+	}
+end
 
 -- The seconds left to answer, live (nil `ends`: 0).
 local function countdown(s: Scope, ends: number?): Fusion.Computed<number>
@@ -143,7 +298,11 @@ local function sheetOf(
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				Text = s:Computed(function(use): string
-					return `{spec.icon}  {spec.line(use, math.ceil(use(left)))}`
+					local action = spec.line(use, math.ceil(use(left)))
+					if spec.who then
+						return `{spec.icon}  <b>{spec.who(use)}</b>\n{action}`
+					end
+					return `{spec.icon}  {action}`
 				end),
 				RichText = true,
 				TextWrapped = true,
@@ -231,10 +390,18 @@ local function view(spec: Spec, ends: number?, open: Fusion.Value<boolean>): (Sc
 		local rowHeight = if phone then Prompt.PHONE_HEIGHT else Prompt.HEIGHT
 		local moreWidth = if more then MORE_W else 0
 		local buttons = 2 * touch + 8
+		local who = spec.who
 		local lineText = s:Computed(function(use): string
-			return spec.line(use, math.ceil(use(left)))
+			local action = spec.line(use, math.ceil(use(left)))
+			if not who then
+				return action
+			end
+			-- PC: the name and "Lv · class" over the action; a phone keeps one line
+			local first = who(use)
+			return if phone then `<b>{first}</b>  {action}` else `{first}\n{action}`
 		end)
-		local lineLeft = if phone then 34 else 46
+		local face = spec.userId ~= nil
+		local lineLeft = if face then (if phone then 32 else PORTRAIT) + 14 elseif phone then 34 else 46
 		local lineSize = UDim2.new(1, -(lineLeft + moreWidth + buttons + 8), 0, rowHeight - BAR)
 		local function lineLabel(size: UDim2): Instance
 			return s:New("TextLabel")({
@@ -258,15 +425,17 @@ local function view(spec: Spec, ends: number?, open: Fusion.Value<boolean>): (Sc
 				Color = Theme.Brass.Line,
 				Thickness = Theme.Stroke.Normal,
 			}),
-			s:New("TextLabel")({
-				Name = "Icon",
-				Size = UDim2.fromOffset(if phone then 32 else 44, rowHeight),
-				BackgroundTransparency = 1,
-				Text = spec.icon,
-				FontFace = Theme.Fonts.Display,
-				TextSize = if phone then Theme.TextSize.Body else Theme.TextSize.Large,
-				TextColor3 = Theme.Brass.Bright,
-			}),
+			if face
+				then portrait(s, spec, if phone then 32 else PORTRAIT)
+				else s:New("TextLabel")({
+					Name = "Icon",
+					Size = UDim2.fromOffset(if phone then 32 else 44, rowHeight),
+					BackgroundTransparency = 1,
+					Text = spec.icon,
+					FontFace = Theme.Fonts.Display,
+					TextSize = if phone then Theme.TextSize.Body else Theme.TextSize.Large,
+					TextColor3 = Theme.Brass.Bright,
+				}),
 			if phone
 				then s:New("TextButton")({
 					Name = "Open",
@@ -340,19 +509,10 @@ local function view(spec: Spec, ends: number?, open: Fusion.Value<boolean>): (Sc
 		}
 		local seconds = spec.total or spec.seconds
 		if ends and seconds and seconds > 0 then
-			-- the time left: a thin bar along the bottom of the row
-			table.insert(
-				parts,
-				s:New("Frame")({
-					Name = "Time",
-					Position = UDim2.fromOffset(4, rowHeight - BAR - 2),
-					Size = s:Computed(function(use): UDim2
-						return UDim2.new(math.clamp(use(left) / seconds, 0, 1), -8, 0, BAR)
-					end),
-					BackgroundColor3 = Theme.Brass.Frame,
-					BorderSizePixel = 0,
-				})
-			)
+			-- the time left: the fuse along the bottom of the row
+			for _, part in fuse(s, left, seconds, rowHeight - BAR - 2) do
+				table.insert(parts, part)
+			end
 		end
 		if more then
 			table.insert(

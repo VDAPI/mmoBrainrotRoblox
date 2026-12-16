@@ -15,6 +15,10 @@
 --
 --   VendorShop.new(scope, { Wallet = ..., Line = ..., Groups = ..., Entries = ... })   -- a whole vendor window
 --   VendorShop.shelf / VendorShop.bar / VendorShop.wallet                              -- its parts (ShopWindow)
+-- R02 (hud.sloty P6): the price under a card is a dark plaque over the icon's lower edge, its amount red while the
+-- wallet does not cover one piece; the bar's main button (a "primary" action of a priced card) is Button's price
+-- variant (the action, then the price of the amount picked, red while short) when both fit its width, and the line
+-- under the name then drops its own price. The wallet comes from VendorShop.new, or `wallet` of shelf / bar.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -96,10 +100,38 @@ VendorShop.BAR = V.bar
 VendorShop.MIN_HEIGHT = V.top + V.header + 4 + V.card.h + 10 + V.gap + V.bar
 
 local RED = Theme.hex(Theme.Paper.Danger)
+-- R02: the card's price plaque (height, how far it lies over the icon's lower edge, side padding, coin size)
+local PLAQUE_H = 22
+local PLAQUE_OVER = 4
+local PLAQUE_PAD = 6 -- the most; a long amount takes it down to 2 so the plaque stays inside the card
+local PRICE_ICON = 15
+
+-- R02: the plaque's width for an amount `priceWidth` px wide: icon, gap, amount and its side padding (6 px, down to
+-- 2 when the card is tight), never wider than the card less 2 px a side (tests/gearlayout.spec mirrors it).
+function VendorShop.plaqueWidth(priceWidth: number): number
+	local content = PRICE_ICON + 3 + priceWidth
+	local room = V.card.w - 4
+	local pad = math.clamp(math.floor((room - content) / 2), 2, PLAQUE_PAD)
+	return math.min(room, content + 2 * pad)
+end
 
 -- "<font color=red>text</font>" for a bar line's reason
 function VendorShop.red(text: string): string
 	return `<font color="{RED}">{text}</font>`
+end
+
+-- R02: true while `wallet` (the vendor's currencies) does not cover `amount` of `currency`; false without a wallet or
+-- when it does not list the currency.
+local function short(wallet: { Price }?, currency: CurrencyIcon.Currency, amount: number): boolean
+	if not wallet then
+		return false
+	end
+	for _, have in wallet do
+		if have.currency == currency then
+			return have.amount < amount
+		end
+	end
+	return false
 end
 
 -- A price as the shelf shows it: whole up to 99 999, then short ("120,5k").
@@ -215,7 +247,14 @@ end
 
 -- One card of the shelf: the icon, the price under it, the corner badge; lit while picked, dimmed when it cannot be
 -- bought now.
-local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fusion.Value<string?>): Instance
+local function card(
+	s: Scope,
+	use: Use,
+	entry: Entry,
+	order: number,
+	picked: Fusion.Value<string?>,
+	wallet: { Price }?
+): Instance
 	local isPicked = s:Computed(function(use2): boolean
 		return use2(picked) == entry.Key
 	end)
@@ -242,6 +281,12 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 	local priceWidth = if price
 		then TextMeasure.width(use, priceText, Theme.Fonts.BodyBold, Theme.TextSize.Small)
 		else 0
+	-- 2026-12-15 (shops): the caller's Short; R02 sloty: else the wallet against one piece
+	local priceShort = entry.Short == true or (price ~= nil and short(wallet, price.currency, price.amount))
+	local priceColor = if priceShort
+		then Theme.Iron.Danger
+		elseif entry.Dim then Theme.Iron.TextMuted
+		else Theme.Iron.Text
 	local badge = entry.Badge
 	local root = s:New("Frame")({
 		Name = entry.Key,
@@ -284,15 +329,23 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 						else nil :: any,
 				} :: any,
 			}),
-			-- the price under the icon
+			-- the price under the icon: a dark plaque over the icon's lower edge (R02), red while short
 			if price
 				then s:New("Frame")({
 					Name = "Price",
-					Position = UDim2.fromOffset(0, 6 + V.icon + 4),
-					Size = UDim2.new(1, 0, 0, 22),
-					BackgroundTransparency = 1,
-					ZIndex = 2,
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.new(0.5, 0, 0, 6 + V.icon - PLAQUE_OVER),
+					Size = UDim2.fromOffset(VendorShop.plaqueWidth(priceWidth), PLAQUE_H),
+					BackgroundColor3 = Theme.Iron.Sunken,
+					BackgroundTransparency = 0.08,
+					ZIndex = 3,
 					[Children] = {
+						s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+						s:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Color = if priceShort then Theme.Badge.Req else Theme.Brass.Dark,
+							Thickness = 1,
+						}),
 						s:New("UIListLayout")({
 							FillDirection = Enum.FillDirection.Horizontal,
 							HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -300,10 +353,11 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 							SortOrder = Enum.SortOrder.LayoutOrder,
 							Padding = UDim.new(0, 3),
 						}),
-						CurrencyIcon(
-							s,
-							{ Currency = price.currency, Size = UDim2.fromOffset(16, 16), LayoutOrder = 1 }
-						),
+						CurrencyIcon(s, {
+							Currency = price.currency,
+							Size = UDim2.fromOffset(PRICE_ICON, PRICE_ICON),
+							LayoutOrder = 1,
+						}),
 						s:New("TextLabel")({
 							LayoutOrder = 2,
 							Size = UDim2.new(0, priceWidth, 1, 0),
@@ -311,10 +365,8 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 							Text = priceText,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,
-							TextColor3 = if entry.Short
-								then Theme.Paper.Danger
-								elseif entry.Dim then Theme.Paper.TextMuted
-								else Theme.Paper.Text,
+							TextColor3 = priceColor,
+							ZIndex = 3,
 						}),
 					},
 				})
@@ -393,7 +445,8 @@ function VendorShop.shelf(
 	groups: { Group },
 	entries: { Entry },
 	picked: Fusion.Value<string?>,
-	empty: string?
+	empty: string?,
+	wallet: { Price }? -- R02: the price plaques turn red where it does not cover one piece
 ): { Instance }
 	local byGroup: { [string]: { Entry } } = {}
 	for _, entry in entries do
@@ -412,7 +465,7 @@ function VendorShop.shelf(
 		end
 		local cards: { Instance } = {}
 		for i, entry in list do
-			table.insert(cards, card(s, use, entry, i, picked))
+			table.insert(cards, card(s, use, entry, i, picked, wallet))
 		end
 		local title = group.Title
 		table.insert(
@@ -510,7 +563,14 @@ end
 
 -- The bar's content for the picked card (`entry`; nil: the hint "pick an item"). `amount` is the shop's own value, so
 -- it stays when the card is drawn again (a purchase changes the wallet); `width` is the bar's (virtual px).
-function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<number>, width: number): { Instance }
+function VendorShop.bar(
+	s: Scope,
+	use: Use,
+	entry: Entry?,
+	amount: Fusion.Value<number>,
+	width: number,
+	wallet: { Price }? -- R02: the buy button's price turns red where it does not cover the amount
+): { Instance }
 	if not entry then
 		return {
 			s:New("TextLabel")({
@@ -539,6 +599,32 @@ function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<
 	local function n(): number
 		return if counted then math.clamp(Fusion.peek(amount), 1, max) else 1
 	end
+	-- R02: the action that carries the price (Button's price variant): the first "primary" one, when its label and
+	-- the largest total fit the button in Small; the line under the name then leaves the price out
+	local pricedIndex: number? = nil
+	if price then
+		local largest = Format.number(price.amount * max)
+		local textSize = Theme.TextSize.Small
+		local priceBox = textSize
+			+ Theme.Padding.Tiny
+			+ TextMeasure.width(use, largest, Theme.Fonts.BodyBold, textSize)
+			+ 2 * Theme.Padding.Small
+		for i, action in entry.Actions do
+			local at = layout.buttons[i]
+			if (action.Variant or "primary") == "primary" and at then
+				local label = TextMeasure.width(use, action.Text, Theme.Fonts.BodyBold, textSize)
+				if label + 2 * Theme.Padding.Tiny + priceBox <= at.right - at.left then
+					pricedIndex = i
+				end
+				break
+			end
+		end
+	end
+	local unit = if price then price.amount else 0
+	local currency: CurrencyIcon.Currency = if price then price.currency else "gold"
+	local total = s:Computed(function(use2): number
+		return unit * math.clamp(use2(amount), 1, max)
+	end)
 	local out: { Instance } = {
 		s:New("TextLabel")({
 			Name = "ItemName",
@@ -573,13 +659,13 @@ function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, 4),
 				}),
-				if price
+				if price and not pricedIndex
 					then CurrencyIcon(
 						s,
 						{ Currency = price.currency, Size = UDim2.fromOffset(18, 18), LayoutOrder = 1 }
 					)
 					else nil :: any,
-				if price
+				if price and not pricedIndex
 					then s:New("TextLabel")({
 						Name = "Price",
 						LayoutOrder = 2,
@@ -685,6 +771,7 @@ function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<
 	end
 	for i, action in entry.Actions do
 		local at = layout.buttons[i]
+		local priced = i == pricedIndex
 		table.insert(
 			out,
 			Button(s, {
@@ -692,10 +779,24 @@ function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<
 				AnchorPoint = Vector2.new(0, 0.5),
 				Position = UDim2.new(0, at.left, 0.5, 0),
 				Size = UDim2.fromOffset(at.right - at.left, 48),
-				Variant = action.Variant or "primary",
+				Variant = if priced then "price" else action.Variant or "primary",
 				Text = action.Text,
-				TextSize = action.TextSize
-					or if (action.Width or V.button) < V.button then Theme.TextSize.Small else nil,
+				TextSize = if priced
+					then Theme.TextSize.Small
+					else action.TextSize or if (action.Width or V.button) < V.button
+						then Theme.TextSize.Small
+						else nil,
+				Price = if priced
+					then s:Computed(function(use2): string?
+						return Format.number(use2(total))
+					end)
+					else nil,
+				PriceCurrency = if priced then currency else nil,
+				PriceShort = if priced
+					then s:Computed(function(use2): boolean
+						return short(wallet, currency, use2(total))
+					end)
+					else nil,
 				Disabled = action.Disabled == true,
 				OnClick = function()
 					if action.Disabled then
@@ -779,7 +880,7 @@ function VendorShop.new(scope: Scope, props: Props): { Instance }
 			}),
 			scope:Computed(function(use, s: Scope): { Instance }
 				local empty = if props.Empty then use(props.Empty) else nil
-				return VendorShop.shelf(s, use, use(props.Groups), use(entries), picked, empty)
+				return VendorShop.shelf(s, use, use(props.Groups), use(entries), picked, empty, use(props.Wallet))
 			end) :: any,
 		},
 	})
@@ -796,7 +897,14 @@ function VendorShop.new(scope: Scope, props: Props): { Instance }
 			scope:Computed(function(use, s: Scope): { Instance }
 				local size = use(view.size)
 				local width = if size then size.w else VendorShop.WIDTH
-				return VendorShop.bar(s, use, VendorShop.find(use(entries), use(picked)), amount, width)
+				return VendorShop.bar(
+					s,
+					use,
+					VendorShop.find(use(entries), use(picked)),
+					amount,
+					width,
+					use(props.Wallet)
+				)
 			end) :: any,
 		},
 	})

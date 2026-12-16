@@ -226,6 +226,99 @@ describe("TreeLayout", function()
 		expect(arcanist ~= nil and arcanist.bridge).toBe(true)
 	end)
 
+	it("marks a 'soon' node at any rank, without the red reason", function()
+		local v = view("guardian", "b1", { guardian = "main" })
+		local trunk = v.directions[1].trunk
+		trunk[1].nodes[1].inactiveKey = "paths.error.soon"
+		trunk[2].nodes[1].rank = 1
+		trunk[2].nodes[1].active = false
+		trunk[2].nodes[1].inactiveKey = "paths.error.skillSoon"
+		trunk[3].nodes[1].rank = 1
+		trunk[3].nodes[1].active = false
+		trunk[3].nodes[1].inactiveKey = "cast.error.pathWeapon"
+		local f = TreeLayout.build(v, { width = 920 }).focus :: TreeLayout.DirectionModel
+		expect(f.trunk[1].nodes[1].soon).toBe(true)
+		expect(f.trunk[1].nodes[1].inactiveKey).toBe(nil)
+		expect(f.trunk[2].nodes[1].soon).toBe(true)
+		expect(f.trunk[2].nodes[1].inactiveKey).toBe(nil)
+		expect(f.trunk[3].nodes[1].soon).toBe(false)
+		expect(f.trunk[3].nodes[1].inactiveKey).toBe("cast.error.pathWeapon")
+		expect(f.trunk[4].nodes[1].soon).toBe(false)
+	end)
+
+	it("plans the node details: no rank label on a one-rank node, drawback and soon", function()
+		local one = TreeLayout.detail(node("k", { kind = "keystone", drawbackKey = "x.drawback" }), 1)
+		expect(one.head).toBe(nil)
+		expect(one.textRank).toBe(1)
+		expect(one.drawbackKey).toBe("x.drawback")
+		expect(one.soon).toBe(false)
+		local bought = TreeLayout.detail(node("k", { rank = 1 }), 1)
+		expect(bought.head).toBe(nil)
+		local fresh = TreeLayout.detail(node("r", { maxRank = 3 }), 3)
+		expect(fresh.head).toBe("atRank")
+		expect(fresh.textRank).toBe(1)
+		expect(fresh.nowRank).toBe(nil)
+		local mid = TreeLayout.detail(node("r", { maxRank = 3, rank = 2 }), 3)
+		expect(mid.head).toBe("atRank")
+		expect(mid.textRank).toBe(3)
+		expect(mid.nowRank).toBe(2)
+		local full = TreeLayout.detail(node("r", { maxRank = 3, rank = 3 }), 3)
+		expect(full.head).toBe("now")
+		expect(full.textRank).toBe(3)
+		local soon = TreeLayout.detail(node("s", { rank = 1, active = false, inactiveKey = "paths.error.soon" }), 1)
+		expect(soon.soon).toBe(true)
+		expect(soon.inactiveKey).toBe(nil)
+		local off = TreeLayout.detail(node("o", { rank = 1, active = false }), 1)
+		expect(off.inactiveKey).toBe("paths.node.inactive")
+		expect(TreeLayout.detail(nil, nil).head).toBe(nil)
+	end)
+
+	it("shows '+N' points only while something can be bought", function()
+		expect(TreeLayout.pointsBadge(3, true)).toBe("+3")
+		expect(TreeLayout.pointsBadge(3, false)).toBe(nil)
+		expect(TreeLayout.pointsBadge(0, true)).toBe(nil)
+		expect(TreeLayout.pointsBadge(-2, true)).toBe(nil)
+		expect(TreeLayout.pointsBadge(nil, true)).toBe(nil)
+		expect(TreeLayout.pointsBadge(2.7, true)).toBe("+2")
+	end)
+
+	it("every class's soon and keystone nodes reach the window", function()
+		local Paths = require("../src/shared/Logic/Paths")
+		local PathView = require("../src/shared/Logic/PathView")
+		for _, classId in { "Warrior", "Mage", "Hunter", "Cleric" } do
+			local class = { id = classId }
+			expect({ classId, Paths.treeOf(classId) ~= nil }).toEqual({ classId, true })
+			local c: any = {
+				class = class.id,
+				level = 100,
+				path = { nodes = {}, bp = {} },
+				ranks = {},
+				equipment = {},
+			}
+			local v: any = PathView.tree(c, {})
+			expect({ class.id, v ~= nil }).toEqual({ class.id, true })
+			local keystones, drawbacks = 0, 0
+			for _, dir in v.directions do
+				for _, b in dir.branches do
+					for _, row in b.rows do
+						for _, n in row.nodes do
+							if n.kind == "keystone" then
+								keystones += 1
+								local d = TreeLayout.detail(n, n.maxRank)
+								drawbacks += if d.drawbackKey then 1 else 0
+								expect({ n.id, d.head }).toEqual({ n.id, nil })
+							end
+							if (n.node :: any).soon then
+								expect({ n.id, TreeLayout.isSoon(n) }).toEqual({ n.id, true })
+							end
+						end
+					end
+				end
+			end
+			expect({ class.id, keystones > 0, drawbacks }).toEqual({ class.id, true, keystones })
+		end
+	end)
+
 	it("tolerates missing fields", function()
 		local m = TreeLayout.build({}, { width = 400 })
 		expect(m.mode).toBe("pick")

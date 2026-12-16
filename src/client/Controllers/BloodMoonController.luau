@@ -50,7 +50,7 @@ function BloodMoonController.Init(registry)
 	WindowManager.Register({
 		id = "bloodmoon",
 		titleKey = "window.bloodmoon.title",
-		size = Vector2.new(860, 600),
+		size = WindowManager.Size("M"), -- HUD R02: was 860 x 600
 		build = function(s: any)
 			return BloodMoonWindow(s)
 		end,

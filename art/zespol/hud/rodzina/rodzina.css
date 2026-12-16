@@ -1,0 +1,276 @@
+/* hud.rodzina v2: układ ekranu porównawczego + różnice rodzin na CAŁYM ekranie.
+   Elementy pochodzą z hud.postac / cel / minimapa / kolumna / pasek / okno (ich CSS linkowany w ekran.html).
+   A = baza (tak jak elementy wyglądają same z siebie), B i C przestawiają materiał, kształt, ramę okna, przyciski i akcent. */
+
+/* ================= UKŁAD (wspólny) ================= */
+.rchip { left:22px; top:198px; z-index:80; }
+/* rozjazdy klas między elementami */
+.ab-base .sep { height:auto; margin:0; background:none; }
+.ow > .st { padding:0; }
+.medal .ticks .tb { stroke:var(--hud-edge); stroke-opacity:.9; stroke-width:1.6; }
+.medal .ticks .ts { stroke:#9AA3BC; stroke-opacity:.45; stroke-width:1; }
+.tf .bar.hp > i.ghost { opacity:1; filter:none; }
+
+/* pasek akcji na dole */
+.bot { position:absolute; left:0; right:0; bottom:16px; display:flex; justify-content:center; }
+.arow { display:flex; align-items:flex-end; gap:22px; }
+.xpw { position:absolute; left:4px; right:4px; bottom:2px; }
+.ps { --s:50px; }
+
+/* okno kowala: między ramką postaci a kolumną celów, nad paskiem */
+.kow { left:368px; top:138px; width:600px; height:420px; }
+.kgrid { display:grid; grid-template-columns:170px 1fr; gap:20px; height:100%; }
+.kitem { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:4px; }
+.kitem .cellx.big { width:112px; box-shadow:0 0 0 1px #000, 0 0 0 3px var(--r-legend), 0 0 18px #FF9F1C88, inset 0 -14px 22px #FF9F1C33, inset 0 2px 8px #000D; }
+.kitem .cellx.big .ry { width:74%; height:74%; }
+.kitem .cellx.big s { font-size:13px; color:var(--r-legend); }
+.kitem .iname { margin-top:12px; font-family:var(--title-font); font-size:16px; color:var(--r-legend); text-shadow:0 1px 0 #000; }
+.kitem small { margin-top:3px; font-size:12px; color:var(--muted); }
+.arrowup { margin-top:14px; display:flex; align-items:center; gap:8px; }
+.arrowup .lvl { font:800 15px/1 var(--title-font); padding:6px 10px; border-radius:4px; background:#0B0D14E6; box-shadow:0 0 0 1px #000, inset 0 0 0 1px var(--b2); color:var(--text); }
+.arrowup .lvl.nx { color:var(--heading); box-shadow:0 0 0 1px #000, inset 0 0 0 1px var(--accent2), 0 0 10px #FFB35C55; }
+.arrowup .to { color:var(--accent2); font-size:22px; font-weight:900; }
+.kdet { min-width:0; }
+.st2 { display:flex; align-items:center; gap:10px; height:34px; font-size:14px; color:var(--muted); box-shadow:inset 0 -1px 0 #00000080, 0 1px 0 #FFFFFF08; padding:0 4px; }
+.st2 b { margin-left:auto; color:var(--text); font-size:14px; white-space:nowrap; }
+.st2 em { font-style:normal; color:var(--muted); margin:0 3px; }
+.st2 .good { color:var(--ok); }
+.st2.ch b { margin-left:0; min-width:38px; text-align:right; color:var(--heading); }
+.chbar { flex:1; margin-left:10px; height:10px; border-radius:5px; background:#000A; overflow:hidden; box-shadow:inset 0 1px 2px #000, 0 0 0 1px #FFFFFF0E; }
+.chbar i { display:block; height:100%; background:linear-gradient(180deg,var(--lampHot),var(--accent2) 45%,var(--accent)); }
+.mats { display:flex; align-items:center; gap:8px; margin-top:6px; }
+.mats .cellx { width:52px; }
+.mats .pl { margin-left:auto; height:30px; font-size:14px; }
+.ow .btn.primary .ry { width:20px; height:20px; }
+
+/* czat: cicha płytka nad paskiem */
+.chatw { left:22px; top:470px; width:300px; }
+.chat { padding:6px 10px 6px 14px; }
+.chat .ln { height:22px; font-size:13px; color:var(--hud-text); }
+.chat .cg { color:#9ED0FF; } .chat .cp { color:#E5D3A8; }
+
+/* ================= RODZINA A „Żelazo i bursztyn” =================
+   Kute żelazo z nitami, bursztynowy rant 2 px na każdej płytce, ciemny dąb z mosiądzem w oknie. */
+[data-r="A"] .tf.hud, [data-r="A"] .tray.iron, [data-r="A"] .pn { border-top-color:#E0B070; }
+[data-r="A"] .ab-base { border-top:2px solid #E0B070; }
+
+/* ================= RODZINA B „Kamień i złoto” =================
+   Ciosany łupek, fazowane rogi 8 px, złota listwa w środku, medaliony ośmiokątne, rama okna z kamiennych bloków. */
+[data-r="B"] {
+  --stoneTex:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.045 0.06' numOctaves='5' seed='9'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.88  0 0 0 0 0.95  0 0 0 0.55 -0.12'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
+  --gold:#E2BD62; --gold2:#8A6A22; --cut:8px;
+  --chamf:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+  --slate:var(--stoneTex) 0 0/240px, linear-gradient(180deg,#5A6272 0,#444B5A 3px,#363C49 40%,#272B35);
+}
+/* płytki HUD: kamień z fazą i złotą listwą (ramka celu, belka menu, kolumna, pasek, czat) */
+[data-r="B"] .tf.hud, [data-r="B"] .add.hud, [data-r="B"] .tray.iron, [data-r="B"] .pn, [data-r="B"] .ab-base, [data-r="B"] .areaplate, [data-r="B"] .clock {
+  background:var(--slate) !important; clip-path:var(--chamf); border:none !important; border-radius:0 !important;
+  box-shadow:inset 0 0 0 1px #000, inset 0 0 0 3px #6E7686, inset 0 0 0 4px #15181E, inset 0 0 0 5px var(--gold), inset 0 0 0 6px #000A, inset 0 2px 0 7px #FFFFFF10 !important; }
+[data-r="B"] .pn { box-shadow:inset 0 0 0 1px #000, inset 0 0 0 3px #6E7686, inset 0 0 0 4px #15181E, inset 0 0 0 5px var(--gold), inset 9px 0 0 var(--k), inset 10px 0 0 #000 !important; }
+[data-r="B"] .pn > .rv, [data-r="B"] .iron > .rv, [data-r="B"] .tf.hud { --nit:none; }
+[data-r="B"] .pn > .rv, [data-r="B"] .iron > .rv { display:none; }
+[data-r="B"] .pn .glow { display:none; }
+[data-r="B"] .ph, [data-r="B"] .kb { padding-left:17px; }
+[data-r="B"] .pt, [data-r="B"] .tf .nm, [data-r="B"] .areaplate .nm, [data-r="B"] .pf-name { font-family:"Fondamento",serif; letter-spacing:.03em; }
+[data-r="B"] .pt { color:var(--gold); }
+[data-r="B"] .col .rail { width:8px; right:-12px; border-radius:0; background:var(--slate); box-shadow:0 0 0 1px #000, inset 0 0 0 1px var(--gold); }
+[data-r="B"] .col .rail::before, [data-r="B"] .col .rail::after { border-radius:0; transform:rotate(45deg); background:var(--gold); left:-1px; width:10px; height:10px; }
+[data-r="B"] .areaplate::before, [data-r="B"] .areaplate::after { display:none; }
+[data-r="B"] .areaplate { padding:0 18px; height:30px; }
+[data-r="B"] .clock { padding:0 12px 0 8px; height:28px; }
+/* klin postaci: kamień z fazą zamiast skośnego żelaza */
+[data-r="B"] .pf-plate { clip-path:polygon(0 0,calc(100% - 34px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 34px) 100%,0 100%);
+  background:var(--slate); filter:drop-shadow(0 4px 6px #000C); }
+[data-r="B"] .pf-plate::before { inset:5px; clip-path:polygon(0 0,calc(100% - 31px) 0,100% 20px,100% calc(100% - 20px),calc(100% - 31px) 100%,0 100%);
+  background:linear-gradient(180deg,#FFFFFF0A,#0000 30%),linear-gradient(180deg,#2A2F3A,#1A1D24); box-shadow:inset 0 0 0 1px var(--gold); }
+[data-r="B"] .pf-plate::after { border-color:#E2BD6266; }
+[data-r="B"] .pf-tip { border-radius:0; transform:rotate(45deg); background:var(--gold); box-shadow:0 0 0 1px #000; }
+[data-r="B"] .pf-rv { border-radius:0; transform:rotate(45deg); width:7px; height:7px; background:linear-gradient(135deg,#FFF0C0,var(--gold) 50%,var(--gold2)); }
+/* medaliony: ośmiokąt z kamienia i złota (postać, cel) */
+[data-r="B"] .pf-ring, [data-r="B"] .med > .mring { opacity:0; }
+[data-r="B"] .pf-med::before, [data-r="B"] .tf .med::before { content:""; position:absolute; inset:4px; z-index:1;
+  clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
+  background:linear-gradient(135deg,#FFF0C0,var(--gold) 18%,var(--gold2) 40%,var(--gold) 62%,#3A2A0A); }
+[data-r="B"] .pf-med::after, [data-r="B"] .tf .med::after { content:""; position:absolute; inset:8px; z-index:1;
+  clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); background:var(--slate); }
+[data-r="B"] .pf-por, [data-r="B"] .med > .por { z-index:2; border-radius:0; clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); }
+[data-r="B"] .pf-por { left:20px; top:20px; width:68px; height:68px; }
+[data-r="B"] .med > .por { box-shadow:inset 0 0 12px #000; }
+[data-r="B"] .pf-lv { z-index:6; border-radius:0; clip-path:none; background:linear-gradient(180deg,#FFF0C0,var(--gold) 40%,var(--gold2)); color:#1A1206; text-shadow:none; box-shadow:0 0 0 1px #000, 0 3px 4px #000C; }
+[data-r="B"] .pf-lv::before, [data-r="B"] .pf-lv::after { display:none; }
+[data-r="B"] .tf .med .lvb { z-index:5; border-radius:0; background:linear-gradient(180deg,#FFF0C0,var(--gold) 40%,var(--gold2)); color:#1A1206; border-color:#000; }
+[data-r="B"] .pf-auto { border-radius:0; clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); background:linear-gradient(135deg,var(--gold),var(--gold2)); box-shadow:none; }
+[data-r="B"] .pf-auto::before { content:""; position:absolute; inset:3px; clip-path:inherit; background:radial-gradient(circle at 40% 30%,#6A5A3A,#2A2010 70%); }
+[data-r="B"] .pf-auto img { position:relative; }
+[data-r="B"] .pf-auto .arc { display:none; }
+[data-r="B"] .pf-pvp { display:none; }
+/* paski: kwadratowe, złota oprawa */
+[data-r="B"] .pb, [data-r="B"] .bar { border-radius:0 !important; box-shadow:inset 0 2px 3px #000, 0 0 0 1px #000, 0 0 0 2px #8A6A2288 !important; }
+[data-r="B"] .pb > .f, [data-r="B"] .bar > i { border-radius:0 !important; }
+[data-r="B"] .pb > .n b { border-radius:2px; }
+/* efekty i sloty: kwadrat z faza, złoty obrys */
+[data-r="B"] .tfx .fx { border-radius:0; }
+[data-r="B"] .fxs .fx { border-radius:0; clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px); }
+[data-r="B"] .ps { border-radius:0; clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 7px); border:none; background:linear-gradient(180deg,#6E7686,#3A3F4A); box-shadow:none; }
+[data-r="B"] .ps .ico { border-radius:0; inset:3px; clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%,0 5px); }
+[data-r="B"] .ps.rdy { background:linear-gradient(180deg,#FFF0C0,var(--gold) 30%,var(--gold2)); }
+[data-r="B"] .ps.flash { background:linear-gradient(180deg,#FFFFFF,#FFE7A0); box-shadow:0 0 18px #FFE08A; clip-path:none; }
+[data-r="B"] .ps.act { background:linear-gradient(180deg,#CFF2FF,#3A8AB0); }
+[data-r="B"] .ps .cd, [data-r="B"] .ps .cd::after { border-radius:0; }
+[data-r="B"] .ps .k, [data-r="B"] .ps .c { border-radius:0; right:1px; bottom:1px; }
+[data-r="B"] .ps .c { left:1px; right:auto; }
+[data-r="B"] .ps .k { border-color:var(--gold); color:#FFF0C0; }
+[data-r="B"] .ps .cnt { right:1px; top:1px; border-radius:0; }
+[data-r="B"] .ps.empty { background:#15181E; } [data-r="B"] .ps.empty::before { border-radius:0; }
+[data-r="B"] .ab-base { padding:10px 18px 9px; }
+[data-r="B"] .ab-cap { display:none; }
+[data-r="B"] .sep i { background:var(--gold); box-shadow:none; }
+[data-r="B"] .setsw b { border-radius:0; } [data-r="B"] .setsw b.on { background:linear-gradient(#FFF0C0,var(--gold) 40%,var(--gold2)); }
+/* kule mikstur: ośmiokątna oprawa ze złota */
+[data-r="B"] .flask { border-radius:0; clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); border:none; box-shadow:inset 0 0 0 3px var(--gold), inset 0 0 0 5px #000, inset 0 0 14px #000; }
+[data-r="B"] .flask .cdr { border-radius:0; }
+[data-r="B"] .flask .lq { z-index:0; }
+[data-r="B"] .fw > .k { border-radius:0; border-color:var(--gold); }
+/* menu: kwadratowe kamienne przyciski ze złotym rantem */
+[data-r="B"] .tray .ibtn { border-radius:0; outline:none; border:none;
+  background:linear-gradient(180deg,#FFFFFF14,#0000 40%),linear-gradient(180deg,#4A5262,#262A34); box-shadow:inset 0 0 0 1px #000, inset 0 0 0 2px #8A6A22; }
+[data-r="B"] .tray { padding:8px 12px; gap:5px; }
+[data-r="B"] .tray .sep { background:linear-gradient(#0000,var(--gold),#0000); }
+[data-r="B"] .wmed { border-radius:0; border:none; background:none; box-shadow:none; }
+[data-r="B"] .wmed img { position:relative; z-index:2; }
+[data-r="B"] .wmed .cnt { z-index:3; }
+[data-r="B"] .wmed::before, [data-r="B"] .wmed::after { content:""; position:absolute; clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); }
+[data-r="B"] .wmed::before { inset:0; z-index:0; background:linear-gradient(135deg,#FFF0C0,var(--gold) 40%,var(--gold2)); }
+[data-r="B"] .wmed::after { inset:2px; z-index:1; background:radial-gradient(circle at 40% 35%,#4A5262,#1C2028); }
+[data-r="B"] .wmed.fresh::before { background:linear-gradient(135deg,#FFFFFF,#FFE08A 40%,#FFB35C); }
+[data-r="B"] .cnt { border-radius:2px; }
+/* minimapa: kamienna obręcz z blokami i złotą linią */
+[data-r="B"] .medal .rim { background:var(--stoneTex) 0 0/200px, repeating-conic-gradient(from 4deg,#5A6272 0 13deg,#15181E 13deg 15deg), #444B5A; }
+[data-r="B"] .medal .rimline { border-color:var(--gold); border-width:2px; }
+[data-r="B"] .medal .north, [data-r="B"] .medal .stud { border-radius:0; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); width:30px; height:30px; background:linear-gradient(135deg,#FFF0C0,var(--gold) 45%,var(--gold2)); color:#1A1206; border:none; }
+[data-r="B"] .medal .north { top:-9px !important; }
+/* EXP: złota nić */
+[data-r="B"] .xp { height:8px; box-shadow:0 -1px 0 var(--gold2), 0 -2px 0 #000; }
+
+/* okno: rama z ciosanych bloków kamienia, złote okucia, tablica granatowa, przyciski kamienne ze złotem */
+[data-r="B"] .ow { border-radius:0; --fw:20px;
+  background:linear-gradient(180deg,#FFFFFF12,#0000 30%,#00000040), url("kamien.svg") 0 0/360px 96px;
+  box-shadow:0 0 0 1px #000, 0 26px 60px #000E, inset 0 2px 0 #FFFFFF40, inset 0 -3px 0 #000A, inset 0 0 0 3px #00000040; }
+[data-r="B"] .ow > .st { background:linear-gradient(90deg,#FFFFFF14,#0000 40%,#00000040), url("kamien.svg") 7px 0/360px 96px;
+  border-radius:0 !important; }
+[data-r="B"] .ow > .ok { opacity:0; }
+[data-r="B"] .ow::after { content:""; position:absolute; inset:6px; z-index:4; pointer-events:none; border:2px solid var(--gold); clip-path:none;
+  box-shadow:0 0 0 1px #000, inset 0 0 0 1px #000; }
+[data-r="B"] .ow > .nit { border-radius:0; transform:rotate(45deg); width:12px; height:12px; background:linear-gradient(135deg,#FFF0C0,var(--gold) 50%,var(--gold2)); }
+[data-r="B"] .ow-board { border-radius:0; box-shadow:0 0 0 1px #000, 0 0 0 3px var(--gold), 0 0 0 4px #000, inset 0 0 0 1px #00000099, inset 0 0 8px 3px #000C, inset 0 8px 16px #0009; }
+[data-r="B"] .plq { clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%); height:36px; padding:0 40px; font-family:"Fondamento",serif; font-size:19px; color:#1A1206;
+  background:linear-gradient(180deg,#FFF0C0,var(--gold) 40%,var(--gold2)); }
+[data-r="B"] .plq::before { display:none; }
+[data-r="B"] .plq .gem { background:#1A1206; box-shadow:none; transform:rotate(45deg); border-radius:0; }
+[data-r="B"] .ow-head::before { background:linear-gradient(90deg,#0000,var(--gold) 15%,var(--gold) 85%,#0000); opacity:.9; height:3px; }
+[data-r="B"] .ow-x, [data-r="B"] .ow-q { border-radius:0; clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%); box-shadow:inset 0 0 0 2px var(--gold), inset 0 0 0 3px #000; }
+[data-r="B"] .ow-x { right:30px; } [data-r="B"] .ow-q { left:30px; }
+[data-r="B"] .ow-tab { border-radius:0; clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%,0 8px); background:linear-gradient(#FFFFFF10,#0000), url("kamien.svg") 0 0/360px 96px; color:#D8DCE6; }
+[data-r="B"] .ow-tab.on { background:linear-gradient(180deg,#2A3350,var(--board2)); box-shadow:inset 0 3px 0 var(--gold); }
+[data-r="B"] .ow .btn { border-radius:0; clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%); padding:0 24px; height:38px;
+  background:linear-gradient(#FFFFFF1C,#0000 50%), url("kamien.svg") 0 0/360px 96px; box-shadow:none; color:#F2EEE4; }
+[data-r="B"] .ow .btn.primary { background:linear-gradient(180deg,#FFF6D0,var(--gold) 35%,var(--gold2)); color:#1A1206; box-shadow:none; font-family:"Fondamento",serif; font-size:16px; }
+[data-r="B"] .ow .sec { font-family:"Fondamento",serif; color:var(--gold); }
+[data-r="B"] .ow .sec::before { background:var(--gold); }
+[data-r="B"] .cellx { border-radius:0; }
+[data-r="B"] .ow .pl, [data-r="B"] .arrowup .lvl { border-radius:0; box-shadow:0 0 0 1px #000, inset 0 0 0 1px var(--gold); }
+[data-r="B"] .chbar, [data-r="B"] .chbar i { border-radius:0; }
+[data-r="B"] .chbar i, [data-r="B"] .ow .prog i { background:linear-gradient(180deg,#FFF0C0,var(--gold) 45%,var(--gold2)); }
+[data-r="B"] .arrowup .to { color:var(--gold); }
+[data-r="B"] .ow-tab .n { border-radius:0; background:var(--gold); }
+
+/* ================= RODZINA C „Granat i latarnia” =================
+   Lekkie granatowe szkło, zaokrąglenie 10–14 px, bez nitów, cienka linia światła i bursztynowa poświata 12 px. */
+[data-r="C"] { --glass:linear-gradient(180deg,#1E2A48D9,#0E1528E6); --glow:0 0 12px #FFB35C55; --line:#FFB35C99; }
+[data-r="C"] .tf.hud, [data-r="C"] .add.hud, [data-r="C"] .tray.iron, [data-r="C"] .pn, [data-r="C"] .ab-base, [data-r="C"] .areaplate, [data-r="C"] .clock {
+  background:radial-gradient(120% 80% at 50% 0,#FFB35C14,#0000 60%), var(--glass) !important; backdrop-filter:blur(8px);
+  border:1px solid var(--line) !important; border-radius:12px !important;
+  box-shadow:0 0 0 1px #000A, var(--glow), inset 0 1px 0 #FFFFFF22, 0 8px 22px #0009 !important; }
+[data-r="C"] .tf.hud { --nit:none; }
+[data-r="C"] .pn { box-shadow:0 0 0 1px #000A, var(--glow), inset 0 1px 0 #FFFFFF22, 0 8px 22px #0009 !important; }
+[data-r="C"] .pn::after { content:""; display:block !important; position:absolute; left:6px; top:8px; bottom:8px; width:3px; border-radius:2px; background:var(--k2); box-shadow:0 0 8px var(--k2); }
+[data-r="C"] .pn + .pn { margin-top:4px; }
+[data-r="C"] .pn > .rv, [data-r="C"] .iron > .rv, [data-r="C"] .pf-rv { display:none; }
+[data-r="C"] .ab-cap { display:none; }
+[data-r="C"] .ab-base { padding:9px 16px 8px; border-radius:30px !important; }
+[data-r="C"] .areaplate::before, [data-r="C"] .areaplate::after { display:none; }
+[data-r="C"] .areaplate { border-radius:16px !important; }
+[data-r="C"] .clock { border-radius:14px !important; }
+[data-r="C"] .em { box-shadow:0 0 0 1px #000, 0 0 0 2px var(--k2), 0 0 12px var(--k); }
+/* klin postaci: szklana karta z zaokrągleniem i świetlną linią */
+[data-r="C"] .pf-plate { clip-path:none; border-radius:14px; filter:none; left:64px; width:272px;
+  background:radial-gradient(120% 90% at 90% 0,#FFB35C1E,#0000 55%), var(--glass); border:1px solid var(--line);
+  box-shadow:0 0 0 1px #000A, var(--glow), inset 0 1px 0 #FFFFFF22, 0 8px 22px #0009; }
+[data-r="C"] .pf-plate::before, [data-r="C"] .pf-plate::after, [data-r="C"] .pf-tip { display:none; }
+[data-r="C"] .pf-in { right:22px; }
+/* medaliony: cienki złoty krąg ze światłem latarni, bez kutych kolców */
+[data-r="C"] .pf-ring, [data-r="C"] .med > .mring { opacity:0; }
+[data-r="C"] .pf-med::before, [data-r="C"] .tf .med::before { content:""; position:absolute; inset:12px; z-index:1; border-radius:50%;
+  background:#0E1528; box-shadow:0 0 0 2px var(--lamp), 0 0 0 5px #0E1528E6, 0 0 0 6px #FFB35C66, 0 0 22px #FFB35C88, 0 6px 14px #000C; }
+[data-r="C"] .pf-por, [data-r="C"] .med > .por { z-index:2; }
+[data-r="C"] .pf-por { left:16px; top:16px; width:76px; height:76px; }
+[data-r="C"] .med > .por { inset:16%; box-shadow:inset 0 0 12px #000; }
+[data-r="C"] .pf-lv, [data-r="C"] .tf .med .lvb { clip-path:none; border-radius:12px; background:linear-gradient(180deg,#FFD08A,var(--lamp) 50%,#C9741C); color:#1A1006; text-shadow:none; box-shadow:0 0 0 1px #000, 0 0 10px #FFB35C88; border:none; }
+[data-r="C"] .pf-lv::before, [data-r="C"] .pf-lv::after { display:none; }
+[data-r="C"] .pf-auto { box-shadow:0 0 0 1.5px var(--lamp), 0 0 0 4px #0E1528, 0 0 14px #FFB35C66; background:radial-gradient(circle at 40% 30%,#2A3A5E,#0E1528 70%); }
+[data-r="C"] .pf-pvp { display:none; }
+[data-r="C"] .pb, [data-r="C"] .bar { border-radius:12px !important; }
+[data-r="C"] .pb > .f, [data-r="C"] .bar > i { border-radius:12px !important; }
+[data-r="C"] .fxs .fx, [data-r="C"] .tfx .fx { border-radius:50%; }
+/* sloty paska: okrągłe szkło, bursztynowa poświata gotowych */
+[data-r="C"] .ps { border-radius:50%; border:1px solid #FFFFFF2A; box-shadow:0 0 0 1px #000, inset 0 0 12px #000D; --s:52px; }
+[data-r="C"] .ps .ico, [data-r="C"] .ps .cd, [data-r="C"] .ps .cd::after, [data-r="C"] .ps.empty::before, [data-r="C"] .ps .gcd { border-radius:50%; }
+[data-r="C"] .ps.rdy { box-shadow:0 0 0 1.5px var(--lamp), 0 0 14px #FFB35C99, inset 0 0 12px #000D; }
+[data-r="C"] .ps .k, [data-r="C"] .ps .c, [data-r="C"] .fw > .k { border-radius:10px; }
+[data-r="C"] .ps .k { right:-4px; bottom:-5px; border-color:var(--lamp); }
+[data-r="C"] .ps .c { left:-4px; bottom:-5px; }
+[data-r="C"] .grp { gap:10px; }
+[data-r="C"] .ab-base { gap:12px; }
+[data-r="C"] .sep i { border-radius:50%; background:var(--lamp); box-shadow:0 0 10px var(--lamp); }
+[data-r="C"] .setsw b { border-radius:50%; }
+[data-r="C"] .flask { border:none; box-shadow:0 0 0 1.5px var(--lamp), 0 0 0 4px #0E1528, 0 0 18px #FFB35C66, inset 0 0 14px #000; }
+/* menu: okrągłe szklane guziki, aktywny świeci */
+[data-r="C"] .tray .ibtn { border-radius:50%; outline:none; border:1px solid #FFFFFF22; background:radial-gradient(circle at 50% 30%,#2A3A5E,#101830 70%); box-shadow:inset 0 1px 0 #FFFFFF22; }
+[data-r="C"] .tray { border-radius:30px !important; padding:6px 12px; }
+[data-r="C"] .tray .sep { background:linear-gradient(#0000,var(--lamp),#0000); }
+[data-r="C"] .wmed { border:1px solid var(--line); box-shadow:var(--glow), 0 2px 6px #000C; background:radial-gradient(circle at 50% 30%,#2A3A5E,#101830 70%); }
+/* minimapa: cienki świetlny krąg zamiast żelaznej obręczy */
+[data-r="C"] .medal .rim { background:radial-gradient(circle,#0000 60%,#0E1528E6 61%); box-shadow:0 0 0 1px #000, 0 0 22px #FFB35C55, 0 8px 22px #000B; }
+[data-r="C"] .medal .rimline { border-color:var(--lamp); border-width:1.5px; }
+[data-r="C"] .medal .ticks .tb { stroke:var(--lamp); } [data-r="C"] .medal .ticks .ts { stroke-opacity:.25; }
+[data-r="C"] .medal .north, [data-r="C"] .medal .stud { border-color:var(--lamp); box-shadow:0 0 10px #FFB35C66; background:#0E1528; }
+[data-r="C"] .medal .north { color:var(--lamp); }
+/* EXP: świetlna nitka */
+[data-r="C"] .xp { height:6px; left:200px; right:200px; bottom:4px; border-radius:3px; border:none; box-shadow:0 0 0 1px #000A, 0 0 10px #B58CF055; }
+[data-r="C"] .xp > i { border-radius:3px; } [data-r="C"] .xp .ticks { display:none; }
+/* okno: cienka rama ciemnego drewna w granatowym szkle, poświata latarni, bez okuć */
+[data-r="C"] .ow { --fw:8px; border-radius:18px; padding-bottom:10px;
+  background:radial-gradient(90% 40% at 50% 0,#FFB35C22,#0000 70%), linear-gradient(180deg,#22304F,#121A30);
+  border:1px solid var(--line); box-shadow:0 0 0 1px #000, 0 0 26px #FFB35C40, 0 26px 60px #000E, inset 0 1px 0 #FFFFFF26; }
+[data-r="C"] .ow > .st, [data-r="C"] .ow > .ok, [data-r="C"] .ow > .nit { display:none; }
+[data-r="C"] .ow-board { border-radius:12px; box-shadow:0 0 0 1px #000, 0 0 0 2px #FFB35C40, inset 0 0 8px 3px #000C, inset 0 8px 16px #0009; }
+[data-r="C"] .plq { clip-path:none; background:none; padding:0 18px; font-size:20px; color:#FFE2B8; text-shadow:0 0 14px #FFB35C88, 0 1px 0 #000; }
+[data-r="C"] .plq::before { display:none; }
+[data-r="C"] .plq .gem { width:24px; height:2px; border-radius:1px; background:linear-gradient(90deg,#0000,var(--lamp)); }
+[data-r="C"] .plq .gem:last-child { background:linear-gradient(90deg,var(--lamp),#0000); }
+[data-r="C"] .ow-head::before { display:none; }
+[data-r="C"] .ow-x { border-radius:50%; background:#0E1528; color:#FFC9A0; box-shadow:0 0 0 1px #FFB35C88, 0 0 10px #FFB35C44; right:16px; }
+[data-r="C"] .ow-q { box-shadow:0 0 0 1px #FFB35C88; background:#0E1528; left:16px; }
+[data-r="C"] .ow-tabs { padding:0 4px; gap:6px; }
+[data-r="C"] .ow-tab { border-radius:16px 16px 0 0; background:#0E1528B0; border-color:#FFFFFF22; color:#A3AEC8; box-shadow:none; }
+[data-r="C"] .ow-tab.on { background:linear-gradient(180deg,#2A3A5E,var(--board2)); box-shadow:inset 0 2px 0 var(--lamp), 0 -4px 14px #FFB35C33; }
+[data-r="C"] .ow .btn { border-radius:20px; height:38px; padding:0 22px; background:#0E1528; color:#E3E9F6; box-shadow:0 0 0 1px #FFFFFF33; border:none; }
+[data-r="C"] .ow .btn.primary { background:linear-gradient(180deg,#FFD08A,var(--lamp) 45%,#D9801E); color:#1A1006; box-shadow:0 0 0 1px #000, 0 0 20px #FFB35C99; }
+[data-r="C"] .cellx { border-radius:12px; }
+[data-r="C"] .kitem .cellx.big { border-radius:50%; }
+[data-r="C"] .ow .pl, [data-r="C"] .arrowup .lvl { border-radius:14px; box-shadow:0 0 0 1px #FFB35C66; }
+[data-r="C"] .ow .sec { font-family:var(--body-font); letter-spacing:.14em; color:#FFC982; }
+[data-r="C"] .ow .sec::before { border-radius:50%; background:var(--lamp); box-shadow:0 0 6px var(--lamp); transform:none; }
+[data-r="B"] .fw::before { content:""; position:absolute; left:-4px; top:-4px; width:calc(var(--f,76px) + 8px); height:calc(var(--f,76px) + 8px); z-index:0;
+  clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); background:linear-gradient(135deg,#FFF0C0,var(--gold) 35%,var(--gold2) 70%,#3A2A0A); }
+[data-r="B"] .fw .flask { z-index:1; }

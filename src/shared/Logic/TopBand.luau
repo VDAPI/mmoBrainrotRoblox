@@ -25,7 +25,10 @@ export type Rect = { left: number, top: number, right: number, bottom: number }
 TopBand.GAP = 8
 TopBand.TOAST_TOP = 90 -- the toasts' own place under the target frame
 TopBand.MAX_TOASTS = 2 -- was 4
-TopBand.TOAST_WIDTH = 520 -- Components/Toast
+-- HUD R02 komunikaty (owner 2026-12-15: smaller than the mock-ups): a toast is a pill as wide as its line, at most this
+-- wide (was 520 for every toast; Components/Toast.widthOf)
+TopBand.TOAST_WIDTH = 440
+TopBand.TOAST_MIN = 180
 TopBand.TOAST_BAND = 2 * 64 + 8 -- about as tall as MAX_TOASTS toasts of two lines
 TopBand.EDGE = 16 -- the toasts never move closer than this to the layer's side
 
@@ -35,7 +38,7 @@ TopBand.EDGE = 16 -- the toasts never move closer than this to the layer's side
 -- which starts under Roblox's top bar (UI/Scale.TopBar); the toasts, the achievement toast and the announcement stand
 -- in the Toasts layer, which covers the whole screen.
 TopBand.BANNERS = table.freeze({
-	achievement = table.freeze({ top = 64, bottom = 64 + 104 }),
+	achievement = table.freeze({ top = 64, bottom = 64 + 64 }), -- HUD R02 P6: the ribbon (was 104 tall)
 	announcement = table.freeze({ top = 130 - 64 / 2, bottom = 150 + 84 / 2 }),
 	area = table.freeze({ top = 96, bottom = 96 + 34 + 22, hud = true }),
 	zone = table.freeze({ top = 150, bottom = 150 + 110, hud = true }),
@@ -200,8 +203,15 @@ export type Placed = { zone: Rect, rects: { [string]: Rect }, card: Rect?, bark:
 -- legendary one; the mythic and world boss one is BANNER_BIG), the prompt (Components/Prompt), a phone's line.
 -- The prompt is as wide as a toast (review 2026-11-10: at Small, 460 left a line with 'Więcej ›' three lines).
 TopBand.ALERT_W = 640
-TopBand.BANNER = table.freeze({ w = 900, h = 64 })
-TopBand.BANNER_BIG = table.freeze({ w = 980, h = 84 })
+-- HUD R02 komunikaty: the announcement is a ribbon about 85% of the old plate (900 x 64, 980 x 84).
+TopBand.BANNER = table.freeze({ w = 760, h = 56 })
+TopBand.BANNER_BIG = table.freeze({ w = 840, h = 72 })
+-- HUD R02 komunikaty, the band's own looks (virtual pixels, about 85% of the mock-ups): the level-up fanfare (P2: the
+-- medal 80, the ribbon, the reward chips; a phone: one line), the entry banner (P4: the name without a box, the levels
+-- and the zone's chip; a zone without a new area: the chip alone) and the achievement ribbon (P6).
+TopBand.LEVEL_UP = table.freeze({ w = 380, h = 140, phone = 44 })
+TopBand.ENTRY = table.freeze({ w = 520, h = 66, chip = 34 })
+TopBand.RIBBON = table.freeze({ w = 360, h = 64 })
 TopBand.PROMPT = table.freeze({ w = 520, h = 64 })
 -- A phone's M zone (UI plan zone map; Logic/PhoneHud.mZone): `gap` under the target frame (the boss strip's place, M
 -- under the strip). `line`: a message there is never taller than M (review 2026-11-10: the first one reached 30 px past
@@ -416,6 +426,27 @@ function TopBand.slots(ctx: Context): Placed
 		end
 	end
 	return out
+end
+
+-- HUD R02 komunikaty P5 (owner question 10 accepted): the loot chronicle, the picked items as quiet lines over the PC
+-- card slot (right-aligned, the newest at the bottom) instead of toasts in the band. Its rectangle on a PC HUD layer
+-- w x h (virtual pixels): FEED.lines lines FEED.line tall, FEED.w wide, GAP over the tallest card's place
+-- (HudZones.CARDS), never above the corner's top (the column's floor: then it stands at the corner's top); nil on a
+-- tablet and a phone (their corner holds touch buttons: the client says it there with one short toast).
+TopBand.FEED = table.freeze({ w = 300, line = 22, lines = 2, seconds = 3 })
+function TopBand.lootFeed(device: Device, w: number, h: number): Rect?
+	if device ~= "pc" then
+		return nil
+	end
+	local tallest = 0
+	for _, height in HudZones.CARDS do
+		tallest = math.max(tallest, height)
+	end
+	local slot = HudZones.cardSlot(w, h, nil)
+	local feedH = TopBand.FEED.line * TopBand.FEED.lines
+	local bottom = slot.bottom - tallest - TopBand.GAP
+	local top = math.max(slot.top, bottom - feedH)
+	return { left = slot.right - TopBand.FEED.w, top = top, right = slot.right, bottom = top + feedH }
 end
 
 return table.freeze(TopBand)

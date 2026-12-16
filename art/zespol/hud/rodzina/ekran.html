@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- hud.rodzina v2: ten sam ekran złożony z dopracowanych elementów (postac, cel, minimapa, kolumna, pasek, okno, ikony).
+     Kolejność CSS ma znaczenie: kolumna przed minimapą i paskiem (.iron, .sep), okno jako kopia okno_r.css (.n zawężone),
+     na końcu rodzina.css = różnice rodzin A/B/C na całym ekranie. -->
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="../postac/postac.css">
+<link rel="stylesheet" href="../cel/cel.css">
+<link rel="stylesheet" href="../kolumna/kolumna.css">
+<link rel="stylesheet" href="../minimapa/minimapa.css">
+<link rel="stylesheet" href="../pasek/pasek.css">
+<link rel="stylesheet" href="okno_r.css">
+<link rel="stylesheet" href="rodzina.css">
+</head><body>
+<div class="screen">
+  <div class="label-chip rchip" data-rodzina-label></div>
+
+  <!-- ===== lewy górny róg: medalion postaci + efekty ===== -->
+  <div class="pf" style="left:22px;top:22px" data-hp="72" data-ghost="78" data-hpt="1 840/2 560" data-mp="55" data-mpt="410/740" data-en="80" data-ent="80/100" data-auto="on" data-pips="011" data-pvp="g"></div>
+  <div class="fxs abs" style="left:24px;top:146px"><span class="fx" data-sym="star" data-col="#FFE08A"></span><span class="fx" data-sym="flame" data-col="#FFA060"></span><span class="fx" data-sym="shield" data-col="#CFE6FF"></span><span class="fx debuff" data-sym="snow" data-col="#9FD4FF"></span></div>
+
+  <!-- ===== cel u góry na środku ===== -->
+  <div class="abs" style="left:440px;top:16px">
+    <div class="hud tf"><div class="med" data-h="wilk"><span class="lvb">38</span></div>
+      <div class="row1"><span class="nm">Wilk Szronu</span><span class="rt">12 m</span></div>
+      <div class="bar hp"><i class="ghost" style="width:52%"></i><i style="width:46%"></i><b><span>1 104 / 2 400</span><span>46%</span></b></div></div>
+    <div class="tfx"><span class="fx debuff mine c-mroz" data-h="mroz"><span class="t">4 s</span></span><span class="fx debuff mine c-ogien" data-h="ogien"><span class="t">7 s</span></span></div>
+  </div>
+
+  <!-- ===== prawy górny róg: belka menu + minimapa ===== -->
+  <div class="iron tray" style="right:14px;top:10px"><i class="rv tl"></i><i class="rv tr"></i><i class="rv bl"></i><i class="rv br"></i>
+    <div class="ibtn"><img src="../ikony/svg/A/inventory.svg" alt=""></div><div class="ibtn"><img src="../ikony/svg/A/skills.svg" alt=""><span class="spark"></span></div><div class="ibtn"><img src="../ikony/svg/A/quests.svg" alt=""></div><div class="ibtn"><img src="../ikony/svg/A/map.svg" alt=""></div><div class="ibtn"><img src="../ikony/svg/A/party.svg" alt=""></div><div class="ibtn"><img src="../ikony/svg/A/guild.svg" alt=""></div><div class="sep"></div><div class="ibtn sys"><img src="../ikony/svg/A/drawer.svg" alt=""><span class="cnt">2</span></div><div class="ibtn sys"><img src="../ikony/svg/A/menu.svg" alt=""></div></div>
+  <div class="medal" id="mm" style="top:68px;right:26px;width:196px;height:196px"><div class="disc" style="left:12px;top:12px;width:172px;height:172px"><img class="teren" src="../minimapa/teren.svg" alt=""></div><div class="rim" style="inset:0"></div><div class="rimline" style="inset:10px"></div><div class="rimline" style="inset:1px;border-color:#00000088"></div><div class="north" style="top:-6px">N</div><div class="shield safe" style="left:156px;top:16px"></div><div class="stud" style="left:172px;top:128px">+</div><div class="stud" style="left:128px;top:172px">−</div></div>
+  <div class="clock" style="left:978px;top:96px"><span class="orb moon"></span>21:40</div>
+  <div class="wmed fresh" style="position:absolute;left:1077px;top:217px"><img src="../ikony/svg/A/mail.svg" alt=""><span class="cnt">3</span></div>
+  <div class="wmed" style="position:absolute;left:1055px;top:186px"><img src="../ikony/svg/A/login.svg" alt=""></div>
+  <div class="wmed" style="position:absolute;left:1047px;top:149px"><img src="../ikony/svg/A/season.svg" alt=""></div>
+  <div class="areaplate" style="left:1156px;top:276px;transform:translateX(-50%)"><span class="nm">Stary Trakt</span><span class="lvr lv-ok">12–18</span></div>
+
+  <!-- ===== kolumna celów ===== -->
+  <div class="col pc" style="top:322px" data-p="questsFull timersF"><div class="rail"></div></div>
+
+  <!-- ===== okno kowala ===== -->
+  <div class="ow abs kow">
+    <div class="ow-head">
+      <div class="ow-q">?</div>
+      <div class="plqw"><div class="plq"><i class="gem"></i><span>Kowal Borysław</span><i class="gem"></i></div></div>
+      <div class="ow-x">×</div>
+    </div>
+    <div class="ow-tabs">
+      <div class="ow-tab on"><i data-ri="hammer"></i>Ulepszanie</div>
+      <div class="ow-tab"><i data-ri="flame"></i>Przekuwanie</div>
+      <div class="ow-tab"><i data-ri="ore"></i>Rzemiosło <span class="n">2</span></div>
+    </div>
+    <div class="ow-body"><div class="ow-board">
+      <div class="kgrid">
+        <div class="kitem">
+          <div class="cellx big"><i data-ri="sword" data-c="a"></i><s>+6</s></div>
+          <b class="iname">Ostrze Zmierzchu</b>
+          <small>Legendarny miecz · Lv 36</small>
+          <div class="arrowup"><span class="lvl">+6</span><span class="to">›</span><span class="lvl nx">+7</span></div>
+        </div>
+        <div class="kdet">
+          <div class="sec">Ulepszenie <span class="r">+6 → +7</span></div>
+          <div class="st2"><span>Obrażenia</span><b>212 <em>→</em> <span class="good">231</span></b></div>
+          <div class="st2"><span>Szybkość ataku</span><b>1,20 <em>→</em> <span class="good">1,24</span></b></div>
+          <div class="st2 ch"><span>Szansa</span><div class="chbar"><i style="width:62%"></i></div><b>62%</b></div>
+          <div class="sec" style="margin-top:10px">Koszt</div>
+          <div class="mats">
+            <div class="cellx"><i data-ri="ore" data-c="b"></i><s>3</s></div>
+            <div class="cellx"><i data-ri="gem" data-c="a"></i><s>1</s></div>
+            <div class="cellx e"></div>
+            <span class="pl gold"><i data-ri="coin" data-c="a"></i>4 800</span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="ow-foot">
+      <div class="side"><span class="pl gold"><i data-ri="coin" data-c="a"></i>126 450</span></div>
+      <span class="btn">Anuluj</span>
+      <span class="btn primary"><i data-ri="hammer"></i>Ulepsz</span>
+    </div>
+  </div>
+
+  <!-- ===== czat (cichy, nad paskiem) ===== -->
+  <div class="abs chatw"><div class="pn k-time chat"><span class="glow"></span>
+    <div class="ln"><b class="cg">[Gildia] Rava:</b>&nbsp;ktoś na Wilczy Jar?</div>
+    <div class="ln"><b class="cp">Tomek:</b>&nbsp;idę za 5 min</div>
+    <span class="rv a"></span><span class="rv b"></span><span class="rv c"></span><span class="rv d"></span></div></div>
+
+  <!-- ===== pasek akcji ===== -->
+  <div class="bot">
+    <div class="arow">
+      <div class="fw"><div class="flask"><div class="lq hp" style="height:80%"></div><div class="n">24</div></div><span class="k">Z</span></div>
+      <div class="hud ab-base"><span class="ab-cap l"><svg viewBox="0 0 26 80" preserveAspectRatio="none"><path d="M24 2 L10 8 Q2 40 10 72 L24 78 Z" fill="#141A29" stroke="var(--hud-edge)" stroke-width="2"/><circle cx="15" cy="40" r="4" fill="var(--hud-edge)"/><path d="M15 16 L15 30 M15 50 L15 64" stroke="var(--hud-edge2)" stroke-width="2"/></svg></span><span class="ab-cap r"><svg viewBox="0 0 26 80" preserveAspectRatio="none"><path d="M24 2 L10 8 Q2 40 10 72 L24 78 Z" fill="#141A29" stroke="var(--hud-edge)" stroke-width="2"/><circle cx="15" cy="40" r="4" fill="var(--hud-edge)"/><path d="M15 16 L15 30 M15 50 L15 64" stroke="var(--hud-edge2)" stroke-width="2"/></svg></span>
+        <div class="setsw"><b class="on">I</b><b>II</b></div>
+        <div class="grp">
+          <span class="ps rdy"><span class="ico" data-i="fire"></span><span class="c">12</span><span class="k">1</span></span>
+          <span class="ps"><span class="ico" data-i="meteor"></span><span class="c">40</span><span class="k">2</span><span class="cd" style="--p:70%">6</span></span>
+          <span class="ps rdy"><span class="ico" data-i="blast"></span><span class="c">25</span><span class="k">3</span></span>
+          <span class="ps nores"><span class="ico" data-i="volcano"></span><span class="c">120</span><span class="k">4</span></span>
+          <span class="ps"><span class="ico" data-i="bolt"></span><span class="c">30</span><span class="k">5</span></span>
+        </div>
+        <div class="sep"><i></i></div>
+        <div class="grp">
+          <span class="ps"><span class="ico" data-i="shield"></span><span class="c">50</span><span class="k">6</span><span class="cd" style="--p:25%">38</span></span>
+          <span class="ps flash"><span class="ico" data-i="snow"></span><span class="c">35</span><span class="k">7</span></span>
+          <span class="ps rdy"><span class="ico" data-i="vortex"></span><span class="c">20</span><span class="k">8</span></span>
+          <span class="ps act"><span class="ico" data-i="candle"></span><span class="k">9</span><span class="cnt">3</span></span>
+          <span class="ps empty"><span class="k" style="opacity:.6">0</span></span>
+        </div>
+      </div>
+      <div class="fw"><div class="flask"><div class="lq mn" style="height:30%"></div><span class="cdr" style="--p:45%"></span><span class="t">4 s</span><div class="n">9</div></div><span class="k">X</span></div>
+    </div>
+  </div>
+  <div class="xp xpw"><i style="width:63.4%"></i><span class="gain" style="left:61.8%;width:1.6%"></span><span class="ticks"></span></div>
+</div>
+
+<script src="../_kit/kit.js"></script>
+<script src="../postac/postac.js"></script>
+<script src="../cel/cel.js"></script>
+<script src="../kolumna/kolumna.js"></script>
+<script src="../pasek/pasek.js"></script>
+<script>
+// pasek.js i ryciny.js oba czytają [data-i]: najpierw pasek, potem przepinamy ikony okna z data-ri na data-i
+document.querySelectorAll('.bot [data-i]').forEach(function(e){e.removeAttribute('data-i');});
+document.querySelectorAll('[data-ri]').forEach(function(e){e.setAttribute('data-i',e.getAttribute('data-ri'));e.removeAttribute('data-ri');});
+// podziałka obręczy minimapy (jak w hud.minimapa)
+(function(){var s='<svg class="ticks" width="196" height="196" viewBox="0 0 196 196">';
+ for(var i=0;i<72;i++){var a=i*5*Math.PI/180,big=i%9==0,r1=94,r2=big?89:92;
+  s+='<line x1="'+(98+Math.sin(a)*r1).toFixed(1)+'" y1="'+(98-Math.cos(a)*r1).toFixed(1)+'" x2="'+(98+Math.sin(a)*r2).toFixed(1)+'" y2="'+(98-Math.cos(a)*r2).toFixed(1)+'" class="'+(big?'tb':'ts')+'"/>';}
+ document.querySelector('#mm .north').insertAdjacentHTML('beforebegin',s+'</svg>');})();
+</script>
+<script src="../okno/okno.js"></script>
+<script src="../okno/ryciny.js"></script>
+</body></html>

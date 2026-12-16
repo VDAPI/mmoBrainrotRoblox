@@ -18,7 +18,12 @@
 -- Optional parts, for the windows that adopt them (UI packages D and E; a window without them looks as before):
 --   Footer        actions pinned under the content, outside its scroll (ButtonHeight 52 buttons, right-aligned)
 --   Scroll        the content in one vertical ScrollingFrame
---   HeaderAction  a button in the title bar, left of the × (WindowManager's phone switch to and from the backpack)
+--   HeaderAction  a button in the title bar's left corner (WindowManager's phone switch to and from the backpack)
+--   Help          the (?) in the title bar's left corner: 1-3 sentences in an InfoTip popover (limit 240 characters)
+-- HUD R02 F0b-1 (art/zespol/hud/okno, family A "dark oak with brass"): UI/Wood draws the frame (planks, stiles, brass
+-- fittings; one 9-slice atlas picture once uploaded), the navy board with its brass rim, the title on a brass ribbon
+-- over a brass rule, the red × in a brass ring. Fixed places: the × always in the right corner, "‹ service" / (?) in
+-- the left one (a back button next to the × made thumbs miss). The scroll bar is brass.
 -- A window's build function (WindowManager.WindowDef.build) may return them with its content as Window.Parts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,6 +35,7 @@ local Motion = require(script.Parent.Parent.Motion)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
+local InfoTip = require(script.Parent.InfoTip)
 local Theme = require(script.Parent.Parent.Theme)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 local Wood = require(script.Parent.Parent.Wood)
@@ -54,6 +60,7 @@ export type Parts = {
 	Footer: Fusion.Child?,
 	Scroll: boolean?,
 	HeaderAction: HeaderAction?,
+	Help: UsedAs<string>?,
 }
 
 export type Props = {
@@ -73,6 +80,7 @@ export type Props = {
 	Footer: Fusion.Child?,
 	Scroll: boolean?,
 	HeaderAction: HeaderAction?,
+	Help: UsedAs<string>?, -- HUD R02: the (?) in the left corner (rich text, 1-3 sentences)
 	[typeof(Children)]: Fusion.Child?,
 }
 
@@ -80,6 +88,8 @@ export type Props = {
 -- centred title plaque, and the gap between the plaque and the buttons.
 local ACTION_ROOM = 140
 local PLAQUE_GAP = 12
+-- HUD R02: the (?) disc's drawn diameter (the mock-up's 30 at ~85% of 1080p; its target is the ×'s 44).
+local HELP_SIZE = 30
 -- The plaque is the title band less this much (top and bottom together).
 local PLAQUE_MARGIN = 14
 
@@ -89,7 +99,7 @@ local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.
 	local pressed = scope:Value(false)
 	return scope:New("TextButton")({
 		Name = action.Name or "HeaderAction",
-		LayoutOrder = 2,
+		LayoutOrder = 1,
 		Visible = action.Visible,
 		Size = UDim2.fromOffset(0, WindowFrame.CLOSE),
 		AutomaticSize = Enum.AutomaticSize.X,
@@ -127,7 +137,7 @@ local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Stone.Edge,
+				Color = Wood.Tokens.BrassMid,
 			}),
 			Wood.stoneLight(scope),
 			Wood.bevel(scope),
@@ -209,6 +219,17 @@ local function Window(scope: Scope, props: Props): Instance
 		return use(inset)
 	end)
 
+	local closeWidth = scope:Computed(function(use): number
+		return if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
+	end)
+	-- The room each corner of the title band keeps (the plaque stays centred, so both sides keep the wider one): the
+	-- × on the right; the header action and the (?) on the left.
+	local sideRoom = scope:Computed(function(use): number
+		local left = (if props.HeaderAction then ACTION_ROOM else 0)
+			+ (if props.Help then WindowFrame.CLOSE + Theme.Padding.Small else 0)
+		return math.max(use(closeWidth), left)
+	end)
+
 	-- The content: as passed, in one vertical scroll (Scroll), above a pinned footer (Footer).
 	local footer = props.Footer
 	-- owner 2026-12-09: the footer's buttons drop into the content's bottom padding (WindowFrame.FOOTER_DROP)
@@ -229,8 +250,11 @@ local function Window(scope: Scope, props: Props): Instance
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
+			-- HUD R02: a brass bar (the text-coloured 6 px one was lost on the board)
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.surface(props.Surface).TextMuted,
+			ScrollBarImageColor3 = if props.Surface == "iron"
+				then Theme.surface(props.Surface).TextMuted
+				else Wood.Tokens.BrassMid,
 			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 			[Children] = content :: any,
 		})
@@ -242,8 +266,8 @@ local function Window(scope: Scope, props: Props): Instance
 			[Children] = content :: any,
 		})
 	end
-	-- The rule stands beside the buttons' own frame, never next to their UIListLayout: a list lays out every sibling
-	-- GuiObject, so a rule there became a full-width item across the middle of the row (and could push the buttons out).
+	-- HUD R02 F0b-1: the dead `Rule` (transparent since 2026-12-09) is gone; the board's lower edge parts the content
+	-- from the buttons.
 	local footerRow: Fusion.Child = if footer
 		then scope:New("Frame")({
 			Name = "Footer",
@@ -254,17 +278,6 @@ local function Window(scope: Scope, props: Props): Instance
 			end),
 			Size = UDim2.new(1, 0, 0, WindowFrame.FOOTER),
 			[Children] = {
-				-- the line between the (scrolling) content and the actions that stay, in the middle of the gap
-				-- (since 2026-12-09 the board's lower edge stands there: the rule is its dark seam on the wood)
-				scope:New("Frame")({
-					Name = "Rule",
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundColor3 = Theme.Wood.Inset,
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					Position = UDim2.fromOffset(0, -WindowFrame.FOOTER_GAP / 2),
-					Size = UDim2.new(1, 0, 0, Theme.Stroke.Thin),
-				}),
 				scope:New("Frame")({
 					Name = "Buttons",
 					BackgroundTransparency = 1,
@@ -304,8 +317,8 @@ local function Window(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset(props.Size.X, props.Size.Y)
 		end),
 		ZIndex = props.ZIndex,
-		-- owner 2026-12-09: the wooden frame (its grain is a gradient over white); an iron window keeps its iron
-		BackgroundColor3 = if props.Surface == "iron" then body else Theme.Plain,
+		-- the frame's dark background shows in the seams between planks (UI/Wood); an iron window keeps its iron
+		BackgroundColor3 = if props.Surface == "iron" then body else Wood.SEAM,
 		Active = true, -- swallow clicks so they do not reach the world
 
 		[OnEvent("InputBegan")] = function(input: InputObject)
@@ -329,34 +342,22 @@ local function Window(scope: Scope, props: Props): Instance
 			}),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Size.FrameOuter,
+				Thickness = Theme.Stroke.Normal,
 				Color = Theme.Wood.Edge,
 			}),
-			(if props.Surface == "iron" then {} else Wood.grain(scope)) :: any,
-			(if props.Surface == "iron" then {} else Wood.seams(scope, 1)) :: any,
-			-- the lit inner edge of the frame (decorative), over the title band and the content
-			scope:New("Frame")({
-				Name = "InnerLine",
-				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(Theme.Size.FrameInner, Theme.Size.FrameInner),
-				Size = UDim2.new(1, -2 * Theme.Size.FrameInner, 1, -2 * Theme.Size.FrameInner),
-				ZIndex = 5,
-				[Children] = {
-					scope:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Thickness = Theme.Size.FrameInner,
-						Color = Theme.Wood.Bevel,
-						Transparency = 0.4,
-					}),
-					scope:New("UICorner")({
-						CornerRadius = scope:Computed(function(use): UDim
-							return if use(fullscreen) then UDim.new(0, 0) else corner
-						end),
-					}),
-				},
-			}),
-			-- the dark-brown board the content lies on, sunk into the wood under the title band (a footer's buttons
-			-- stand on the wood under it)
+			-- HUD R02: the wooden frame (planks, stiles, brass fittings, rivets; the atlas picture once uploaded)
+			(if props.Surface == "iron"
+				then {}
+				else Wood.frame(scope, {
+					Header = headerHeight,
+					Bottom = shelfHeight,
+					Inset = inset,
+					Compact = compact,
+					ZIndex = 1,
+					FittingZIndex = 4,
+				})) :: any,
+			-- the navy board the content lies on, sunk into the wood under the title band (a footer's buttons stand on
+			-- the wood under it)
 			Wood.board(scope, {
 				Top = headerHeight,
 				Inset = inset,
@@ -364,17 +365,6 @@ local function Window(scope: Scope, props: Props): Instance
 				Color = body,
 				ZIndex = 2,
 			}),
-			-- owner 2026-12-09: with a footer, the wood under the board is one plank (no seam behind the buttons)
-			(if footer and props.Surface ~= "iron"
-				then Wood.shelf(scope, {
-					Height = shelfHeight,
-					Corner = scope:Computed(function(use): UDim
-						return if use(fullscreen) then UDim.new(0, 0) else corner
-					end),
-					ZIndex = 1,
-				})
-				else {}) :: any,
-			Wood.studs(scope, compact, 3) :: any,
 			scope:New("Frame")({
 				Name = "Header",
 				Size = scope:Computed(function(use): UDim2
@@ -393,7 +383,14 @@ local function Window(scope: Scope, props: Props): Instance
 				end,
 
 				[Children] = {
-					-- the title on its plaque, centred on the band and clear of the buttons on both sides
+					-- the brass rule across the band, clear of the corners' buttons
+					Wood.rule(scope, {
+						Side = scope:Computed(function(use): number
+							return WindowFrame.CLOSE_INSET + use(sideRoom) + PLAQUE_GAP / 2
+						end),
+						ZIndex = 3,
+					}),
+					-- the title on its ribbon, centred on the band and clear of the buttons on both sides
 					Wood.plaque(scope, {
 						Text = props.Title,
 						TextSize = scope:Computed(function(use): number
@@ -404,16 +401,52 @@ local function Window(scope: Scope, props: Props): Instance
 						end),
 						MaxWidth = scope:Computed(function(use): number
 							local width = if use(fullscreen) then use(Scale.VirtualSize).X else props.Size.X
-							local closeWidth = if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
-							local side = WindowFrame.CLOSE_INSET
-								+ closeWidth
-								+ (if props.HeaderAction then ACTION_ROOM else 0)
-								+ PLAQUE_GAP
-							return width - 2 * side
+							return width - 2 * (WindowFrame.CLOSE_INSET + use(sideRoom) + PLAQUE_GAP)
 						end),
 						ZIndex = 3,
 					}),
-					-- the header action and the × in one row at the right end
+					-- the left corner: the header action ("‹ service" on a phone) and the (?) help
+					scope:New("Frame")({
+						Name = "Left",
+						BackgroundTransparency = 1,
+						Size = UDim2.fromScale(1, 1),
+						ZIndex = 4,
+						[Children] = {
+							scope:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								HorizontalAlignment = Enum.HorizontalAlignment.Left,
+								VerticalAlignment = Enum.VerticalAlignment.Center,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, Theme.Padding.Small),
+							}),
+							scope:New("UIPadding")({
+								PaddingLeft = UDim.new(0, WindowFrame.CLOSE_INSET),
+							}),
+							(
+									if props.HeaderAction then headerButton(scope, props.HeaderAction, compact) else {}
+								) :: any,
+							(if props.Help
+								then scope:New("Frame")({
+									Name = "Help",
+									LayoutOrder = 2,
+									BackgroundTransparency = 1,
+									Size = UDim2.fromOffset(WindowFrame.CLOSE, WindowFrame.CLOSE),
+									ZIndex = 4,
+									[Children] = InfoTip.new(scope, {
+										Text = props.Help,
+										Title = props.Title,
+										Glyph = "?",
+										Ring = true,
+										Size = HELP_SIZE,
+										AnchorPoint = Vector2.new(0.5, 0.5),
+										Position = UDim2.fromScale(0.5, 0.5),
+										ZIndex = 4,
+									}),
+								})
+								else {}) :: any,
+						},
+					}),
+					-- the × alone in the right corner
 					scope:New("Frame")({
 						Name = "Bar",
 						BackgroundTransparency = 1,
@@ -425,21 +458,15 @@ local function Window(scope: Scope, props: Props): Instance
 								HorizontalAlignment = Enum.HorizontalAlignment.Right,
 								VerticalAlignment = Enum.VerticalAlignment.Center,
 								SortOrder = Enum.SortOrder.LayoutOrder,
-								Padding = UDim.new(0, Theme.Padding.Small),
 							}),
 							scope:New("UIPadding")({
-								PaddingLeft = padding,
 								PaddingRight = UDim.new(0, WindowFrame.CLOSE_INSET),
 							}),
-							(
-									if props.HeaderAction then headerButton(scope, props.HeaderAction, compact) else {}
-								) :: any,
 							-- WindowFrame.rect's ×: 44 x 44, on a phone 52 wide and as tall as its title bar
 							Wood.close(scope, {
 								LayoutOrder = 3,
 								Size = scope:Computed(function(use): UDim2
-									local w = if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
-									return UDim2.fromOffset(w, WindowFrame.CLOSE)
+									return UDim2.fromOffset(use(closeWidth), WindowFrame.CLOSE)
 								end),
 								OnClick = props.OnClose,
 								ZIndex = 4,

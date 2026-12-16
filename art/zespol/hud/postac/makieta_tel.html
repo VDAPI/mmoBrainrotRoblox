@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="postac.css">
+<style>
+.row{position:absolute;left:8px;top:92px;display:flex;gap:8px;align-items:center}
+.tb{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 40% 30%,#4A5470,#161B2C 70%);box-shadow:0 0 0 2px #000,0 0 0 4px #4A5269,0 0 0 5px #000,0 3px 6px #000C,inset 0 1px 0 #FFFFFF33}
+.tb img{width:28px;height:28px}
+.tb.on{background:radial-gradient(circle at 40% 30%,#7A5422,#2A1A08 70%);box-shadow:0 0 0 2px #000,0 0 0 4px var(--hud-edge),0 0 0 5px #000,0 0 14px var(--lamp),inset 0 0 8px #FFB35C66}
+.tb.on img{filter:drop-shadow(0 0 4px #FFB35C)}
+.tb .pf-pips{bottom:-12px}
+.tb.pvpy{background:radial-gradient(circle at 40% 30%,#F2C25A,#8A5E12 75%);box-shadow:0 0 0 2px #000,0 0 0 4px #4A5269,0 0 0 5px #000,0 3px 6px #000C,inset 0 1px 0 #FFFFFF66}
+.row .fxs{margin-left:4px}
+</style></head><body>
+<div class="screen phone">
+  <div class="label-chip" data-rodzina-label style="left:220px;top:auto;bottom:8px;font-size:12px"></div>
+  <div class="ghosthud">
+    <div class="abs minimap" style="right:8px;top:8px;width:110px;height:110px"></div>
+    <div class="abs" style="left:26px;bottom:24px;width:110px;height:110px;border-radius:50%;background:#FFFFFF14;border:2px solid #FFFFFF33"></div>
+    <div class="abs" style="right:20px;bottom:20px;display:flex;gap:8px;align-items:flex-end"><span class="slot" data-sym="flame"></span><span class="slot" data-sym="shield"></span><span class="slot lg" data-sym="sword"></span></div>
+    <div class="abs ibtn round" style="right:130px;top:12px;width:52px;height:52px"><img src="../ikony/svg/A/attack.svg"></div>
+  </div>
+  <div class="pf" style="left:8px;top:8px" data-phone data-low data-hp="21" data-ghost="34" data-hpt="540/2 560" data-mp="40" data-mpt="296/740" data-en="70" data-ent="70/100"></div>
+  <div class="row">
+    <div class="tb on"><img src="../ikony/svg/A/auto.svg"><span class="pf-pips"><i></i><i class="on"></i><i class="on"></i></span></div>
+    <div class="tb pvpy"><img src="../ikony/svg/A/pvp.svg"></div>
+    <div class="fxs"><span class="fx" data-sym="star" data-col="#FFE08A"></span><span class="fx" data-sym="flame" data-col="#FFA060"></span><span class="fx debuff" data-sym="snow" data-col="#9FD4FF"></span></div>
+  </div>
+  <div class="callout" data-n="1" style="left:268px;top:10px;font-size:11px">Życie 22 px, liczba 13 px na pigułce: duch jej nie zjada</div>
+  <div class="callout" data-n="2" style="left:268px;top:52px;font-size:11px">Mana i energia 14 px, z liczbami 11 px</div>
+  <div class="callout" data-n="3" style="left:268px;top:100px;font-size:11px">Rząd kciuka: Auto i PvP po 44 px, efekty 32 px</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="postac.js"></script>
+</body></html>

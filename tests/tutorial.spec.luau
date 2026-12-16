@@ -455,6 +455,10 @@ local function anchorRect(anchor: string, device: string, w: number, h: number):
 		return { x = left, y = zones.menuBar.top, w = HudStack.ICON, h = HudStack.ICON }
 	elseif anchor == "potionBar" then
 		local left = bar.left + b.slots * b.slot + (b.slots - 1) * b.gap + 2 * b.gap + HudStack.MARGIN
+		if not touch then
+			-- HUD R02 pasek: PC's set switch and the 1-5 / 6-0 diamond in the skills group
+			left += b.set + b.divider + 2 * b.gap
+		end
 		return { x = left, y = bar.top, w = b.slot * b.potions + 12, h = b.slot }
 	elseif anchor == "attackButton" then
 		return if touch then of(zones.corner.attack) else nil
@@ -667,6 +671,24 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 					local lines = TextCaps.lines(TextCaps.plain(TextCaps.expand(lang[key])), 17, textWidth)
 					T.expect({ key, lines <= PHONE_LINES }).toEqual({ key, true })
 				end
+			end
+		end
+	end)
+
+	T.it("HUD R02 uklad-2: on PC the default tile ends over the console", function()
+		for _, size in { { 1920, 1080 }, { 1280, 720 }, { 1024, 600 } } do
+			local w, h = HudZones.layer(size[1], size[2], false, 0)
+			local zones = HudZones.pc(w, h, { target = "player" })
+			local x, y = TutorialTile.place(
+				nil,
+				{ w = TutorialTile.WIDTH_PC, h = 120, tall = 120 },
+				{ w = w, h = h },
+				false
+			)
+			local box = { left = x, top = y, right = x + TutorialTile.WIDTH_PC, bottom = y + 120 }
+			for _, name in TutorialTile.PC_AVOID do
+				local r = (zones :: any)[name]
+				T.expect({ size[1], name, r ~= nil and meets(box, r) }).toEqual({ size[1], name, false })
 			end
 		end
 	end)

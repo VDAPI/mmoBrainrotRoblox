@@ -48,6 +48,12 @@ function EffectTip.seconds(use: Fusion.Use, left: number): string
 	return (string.gsub(string.format("%.1f", left), "%.", Text.get(use, "format.decimal")))
 end
 
+-- The one sentence of what a kind does (effect.<kind>.short), nil when it has none.
+function EffectTip.short(use: Fusion.Use, kind: string): string?
+	local key = `effect.{kind}.short`
+	return if Locale.has(key) then Text.get(use, key) else nil
+end
+
 -- Tooltip: the name and one sentence; details: strength, time, stacks, who put it on, the combination.
 function EffectTip.text(use: Fusion.Use, entry: Entry): string
 	local title = EffectTip.name(use, entry)

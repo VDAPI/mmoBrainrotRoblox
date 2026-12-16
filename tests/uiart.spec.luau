@@ -5,6 +5,7 @@
 local fs = require("@lune/fs")
 
 local AchData = require("../src/shared/Data/Achievements")
+local Families = require("../src/shared/Data/Families")
 local Npcs = require("../src/shared/Data/Npcs")
 local Registry = require("../src/shared/Data/UiArt")
 local Sheets = require("../src/shared/Data/UiArtSheets")
@@ -21,13 +22,28 @@ local CATEGORY_OF_ATLAS: { [string]: { [string]: boolean } } = {
 	hud = { hud = true },
 	map = { map = true },
 	shop = { shop = true },
+	hudicons = { hudicons = true }, -- HUD R02 (F0c)
 }
 local SINGLE_CATEGORIES: { [string]: { w: number, h: number } } = {
 	portrait = { w = 512, h = 768 },
 	boss = { w = 512, h = 512 },
 	dungeon = { w = 1024, h = 512 },
 	painted = { w = 1024, h = 1024 },
+	loading = { w = 1280, h = 720 }, -- HUD R02 (F0c)
 }
+-- HUD R02 (F0c): the drawn HUD files get their Data/UiArtSheets rows with the integration (WPISY f0c), so a missing
+-- row is allowed for them (the UI draws in code until an id is there).
+local HUD_ATLASES: { [string]: boolean } = { hudicons = true, hudframes = true, hudfx = true }
+local function isHudFile(file: string): boolean
+	for atlas in HUD_ATLASES do
+		for _, f in Registry.ATLASES[atlas] or {} do
+			if f == file then
+				return true
+			end
+		end
+	end
+	return string.sub(file, 1, 9) == "loading__"
+end
 
 -- Width and height of a PNG (IHDR) or a baseline / progressive JPEG (SOF0..SOF2), nil for anything else.
 local function imageSize(path: string): (number?, number?)
@@ -109,7 +125,7 @@ T.describe("UiArt registry (S119)", function()
 		for _, list in Registry.ATLASES do
 			for _, file in list do
 				files[file] = true
-				T.expect(Sheets[file] ~= nil).toBe(true)
+				T.expect(Sheets[file] ~= nil or isHudFile(file)).toBe(true)
 				local w, h = imageSize(pathOf(file))
 				T.expect(w).toBe(1024)
 				T.expect(h).toBe(1024)
@@ -117,7 +133,7 @@ T.describe("UiArt registry (S119)", function()
 		end
 		for key, single in Registry.SINGLES do
 			files[single.file] = true
-			T.expect(Sheets[single.file] ~= nil).toBe(true)
+			T.expect(Sheets[single.file] ~= nil or isHudFile(single.file)).toBe(true)
 			local w, h = imageSize(pathOf(single.file))
 			if w ~= single.w or h ~= single.h then
 				error(`{key}: {pathOf(single.file)} is {w}x{h}, registry {single.w}x{single.h}`)
@@ -127,6 +143,101 @@ T.describe("UiArt registry (S119)", function()
 			T.expect(files[file]).toBe(true)
 			T.expect(id == "" or string.match(id, "^rbxassetid://%d+$") ~= nil).toBe(true)
 		end
+	end)
+end)
+
+T.describe("HUD R02 sheets (F0c)", function()
+	T.it("every region is a game key on its own sheet, inside it, without overlaps, slice inside the piece", function()
+		local all = UiArtKeys.all()
+		local byFile: { [string]: { { key: string, r: UiArt.Region } } } = {}
+		for key, r in Registry.REGIONS do
+			local atlas = string.match(key, "^(%w+)/") or ""
+			if all[key] ~= atlas or not HUD_ATLASES[atlas] then
+				error(`{key}: not a HUD R02 region key ({all[key]})`)
+			end
+			T.expect(table.find(Registry.ATLASES[atlas] or {}, r.file) ~= nil).toBe(true)
+			T.expect(r.x >= 0 and r.y >= 0 and r.w > 0 and r.h > 0 and r.x + r.w <= 1024 and r.y + r.h <= 1024)
+				.toBe(true)
+			local sl = r.slice
+			if sl then
+				T.expect(#sl).toBe(4)
+				T.expect(
+					sl[1] >= 0 and sl[1] <= sl[3] and sl[3] <= r.w and sl[2] >= 0 and sl[2] <= sl[4] and sl[4] <= r.h
+				)
+					.toBe(true)
+			end
+			local list = byFile[r.file] or {}
+			byFile[r.file] = list
+			for _, other in list do
+				local o = other.r
+				if r.x < o.x + o.w and o.x < r.x + r.w and r.y < o.y + o.h and o.y < r.y + r.h then
+					error(`{key} overlaps {other.key}`)
+				end
+			end
+			table.insert(list, { key = key, r = r })
+		end
+	end)
+
+	T.it("every name of UiArt.HUD has its picture and every picture its name", function()
+		local want: { [string]: boolean } = {}
+		for _, n in UiArt.HUD.icons do
+			want[UiArt.hudIcon(n)] = true
+			T.expect(UiArt.atlasOf(UiArt.hudIcon(n))).toBe("hudicons")
+		end
+		for _, n in UiArt.HUD.frames do
+			want[UiArt.hudFrame(n)] = true
+		end
+		for _, n in UiArt.HUD.fx do
+			want[UiArt.hudFx(n)] = true
+		end
+		for _, n in UiArt.HUD.loading do
+			want[UiArt.loading(n)] = true
+			T.expect(UiArt.fileOf(UiArt.loading(n))).toBe(`loading__{n}.jpg`)
+		end
+		for key in want do
+			T.expect({ key, UiArt.fileOf(key) ~= nil }).toEqual({ key, true })
+		end
+		for key, cell in Registry.ICONS do
+			if cell.atlas == "hudicons" then
+				T.expect({ key, want[key] == true }).toEqual({ key, true })
+			end
+		end
+		for key in Registry.REGIONS do
+			T.expect({ key, want[key] == true }).toEqual({ key, true })
+		end
+		T.expect(Registry.REGIONS["hudframes/window"].slice).toEqual({ 72, 72, 184, 184 })
+		-- R02 ikony: what the HUD asks for by name (panel medallions, family crests: Data/Families)
+		for _, kind in { "boss", "event", "moon", "tourney", "arena", "timers", "quests" } do
+			T.expect({ kind, UiArt.fileOf(UiArt.hudIcon(`md_{kind}`)) ~= nil }).toEqual({ kind, true })
+		end
+		for _, family in Families.ids do
+			T.expect({ family, UiArt.fileOf(UiArt.hudIcon(`crest_{family}`)) ~= nil }).toEqual({ family, true })
+		end
+	end)
+
+	T.it("draws as before while the sheets have no id", function()
+		local up = { ["ui_hudicons_01.png"] = "rbxassetid://11", ["ui_hudframes_01.png"] = "rbxassetid://12" }
+		T.expect(UiArt.menu("map", {})).toBe("hud/menu_map")
+		T.expect(UiArt.menu("map", { ["ui_hudicons_01.png"] = "" })).toBe("hud/menu_map")
+		T.expect(UiArt.menu("map", up)).toBe("hudicons/map")
+		T.expect(UiArt.menu("mounts", up)).toBe("hudicons/mount")
+		T.expect(UiArt.menu("nothing", up)).toBe("hud/menu_nothing") -- no HUD R02 icon
+		-- R02 ikony: the second icon sheet, and the gear button ("menu") keeps the gear
+		T.expect(UiArt.fileOf("hudicons/walk")).toBe("ui_hudicons_02.png")
+		T.expect(UiArt.menu("whatsnew", up)).toBe("hud/menu_whatsnew") -- its sheet 2 has no id
+		T.expect(UiArt.menu("whatsnew", { ["ui_hudicons_02.png"] = "rbxassetid://13" })).toBe("hudicons/whatsnew")
+		T.expect(UiArt.menu("menu", up)).toBe("hudicons/settings")
+		T.expect(UiArt.tinted("hudicons/map")).toBe(false)
+		T.expect(UiArt.STYLE.hudicons.tint).toBe(false)
+		local id, region = UiArt.regionArt("hudframes/window", {})
+		T.expect(id).toBeNil()
+		T.expect(region).toBeNil()
+		id, region = UiArt.regionArt("hudframes/window", up)
+		T.expect(id).toBe("rbxassetid://12")
+		T.expect(region and region.w).toBe(256)
+		T.expect((UiArt.regionArt("hudfx/rays", up))).toBeNil()
+		T.expect(UiArt.region("hud/pvp")).toBeNil()
+		T.expect(UiArt.fileOf("hudfx/rays")).toBe("ui_hudfx_01.png")
 	end)
 end)
 

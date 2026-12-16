@@ -6,6 +6,9 @@
 --   ArtIcon(scope, props)        frame with picture + glyph
 --   ArtIcon.Image(scope, props)  only the picture (an ImageLabel child for an existing glyph label or button)
 --   ArtIcon.Shown(scope, key)    Computed: the picture of `key` is drawn now (hide a glyph next to ArtIcon.Image)
+-- R02 F0b-2: `Disabled` greys a picture out on every style: a silhouette (tint) takes its colour darkened, a colour
+-- picture (style tint = false, F0c's hudicons) a mid grey multiply and more transparency, the glyph fades. An explicit
+-- `ImageColor` still wins.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -22,6 +25,7 @@ export type ImageProps = {
 	Key: UsedAs<string?>,
 	Tint: UsedAs<Color3?>?, -- silhouettes: their colour (white otherwise)
 	ImageColor: UsedAs<Color3?>?, -- overrides the colour for every style (greyed out)
+	Disabled: UsedAs<boolean>?, -- R02: greyed out (see the header)
 	Transparency: UsedAs<number>?,
 	Size: UsedAs<UDim2>?, -- default: the whole parent
 	Position: UsedAs<UDim2>?,
@@ -42,6 +46,7 @@ export type Props = {
 	GlyphStroke: UsedAs<number>?, -- TextStrokeTransparency of the glyph (default 1)
 	Tint: UsedAs<Color3?>?, -- silhouettes: default GlyphColor
 	ImageColor: UsedAs<Color3?>?,
+	Disabled: UsedAs<boolean>?, -- R02
 	ImageScale: number?, -- picture side relative to the frame (default 1)
 	Transparency: UsedAs<number>?, -- glyph and picture
 	Size: UsedAs<UDim2>?,
@@ -61,20 +66,33 @@ export type Props = {
 	Children: any?, -- more children of the frame (badges over the picture)
 }
 
+-- R02: a disabled colour picture multiplies to this grey; a disabled silhouette darkens its tint this much and every
+-- disabled picture / glyph is this much more transparent.
+local DISABLED_GREY = Theme.Neutral.Swatch
+local DISABLED_DARKEN = 0.45
+local DISABLED_FADE = 0.35
+
+local function isOff(use: Fusion.Use, disabled: UsedAs<boolean>?): boolean
+	return disabled ~= nil and use(disabled) == true
+end
+
 local function colorOf(
 	use: Fusion.Use,
 	look: UiArtState.Look?,
 	override: UsedAs<Color3?>?,
-	tint: UsedAs<Color3?>?
+	tint: UsedAs<Color3?>?,
+	disabled: UsedAs<boolean>?
 ): Color3
 	local o = use(override)
 	if o then
 		return o
 	end
+	local off = isOff(use, disabled)
 	if look and look.tint then
-		return use(tint) or Theme.Plain
+		local color = use(tint) or Theme.Plain
+		return if off then Theme.mix(color, Theme.Shade, DISABLED_DARKEN) else color
 	end
-	return Theme.Plain
+	return if off then DISABLED_GREY else Theme.Plain
 end
 
 local function image(scope: Scope, props: ImageProps, look: Fusion.Computed<UiArtState.Look?>): ImageLabel
@@ -104,9 +122,12 @@ local function image(scope: Scope, props: ImageProps, look: Fusion.Computed<UiAr
 			return if l then l.size else Vector2.zero
 		end),
 		ImageColor3 = scope:Computed(function(use): Color3
-			return colorOf(use, use(look), props.ImageColor, props.Tint)
+			return colorOf(use, use(look), props.ImageColor, props.Tint, props.Disabled)
 		end),
-		ImageTransparency = props.Transparency or 0,
+		ImageTransparency = scope:Computed(function(use): number
+			local base: number = use(props.Transparency) or 0
+			return if isOff(use, props.Disabled) then math.min(1, base + DISABLED_FADE) else base
+		end),
 		[Children] = if props.Corner then scope:New("UICorner")({ CornerRadius = props.Corner }) else nil,
 	}) :: ImageLabel
 end
@@ -140,7 +161,11 @@ local function new(_: any, scope: Scope, props: Props): Frame
 	label.Text = props.Glyph
 	label.TextColor3 = props.GlyphColor
 	label.TextTransparency = scope:Computed(function(use): number
-		return if use(look) then 1 else (use(props.Transparency) or 0)
+		if use(look) then
+			return 1
+		end
+		local base: number = use(props.Transparency) or 0
+		return if isOff(use, props.Disabled) then math.min(1, base + DISABLED_FADE) else base
 	end)
 	label.TextStrokeTransparency = scope:Computed(function(use): number
 		return if use(look) then 1 else (use(props.GlyphStroke) or 1)
@@ -161,6 +186,7 @@ local function new(_: any, scope: Scope, props: Props): Frame
 				Key = props.Key,
 				Tint = props.Tint or props.GlyphColor :: any,
 				ImageColor = props.ImageColor,
+				Disabled = props.Disabled,
 				Transparency = props.Transparency,
 				Size = UDim2.fromScale(scale, scale),
 				Position = UDim2.fromScale(0.5, 0.5),

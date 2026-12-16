@@ -11,6 +11,7 @@
 -- arrow (the outline marks the element); only the tracker's step gets it above the tracker with "▼". It keeps clear of
 -- the thumbstick zone, the attack button's arc, the buttons round it and the target's band (TutorialTile.avoid).
 
+local HudStack = require("./HudStack")
 local HudZones = require("./HudZones")
 local PhoneHud = require("./PhoneHud")
 local TopBand = require("./TopBand")
@@ -35,8 +36,17 @@ TutorialTile.WIDTH_TOUCH = 360
 TutorialTile.WIDTH_PHONE = PhoneHud.M_LEFT - TopBand.GAP - TutorialTile.MARGIN
 TutorialTile.TOUCH_CLUSTER = 150 -- kept free left of the phone's attack and skill buttons
 -- Studio check of phase 4 (the closing tile stood 114 screen px over the action bar): on PC the tile at the default
--- place ends GAP over the cast line (Logic/HudZones.CAST_BAR), which stands right over the action bar
-TutorialTile.OVER_BAR = HudZones.CAST_BAR.bottom + HudZones.CAST_BAR.h + TutorialTile.GAP
+-- place ends GAP over the cast line (Logic/HudZones.CAST_BAR), which stands right over the action bar.
+-- HUD R02 uklad-2 (WPISY uklad): PC's console (Logic/HudZones.CONSOLE) stands over the bar, so the tile ends GAP over
+-- its highest part (the portrait with its effects row, or the target frame with its effects and 'Actions').
+local function consoleHeight(): number
+	local c = HudZones.CONSOLE
+	local gap = HudStack.GAP
+	local left = c.portrait.h + gap + c.effects
+	local right = c.target.h + gap + math.max(c.effects, c.actions.h)
+	return gap + math.max(left, right)
+end
+TutorialTile.OVER_BAR = HudZones.ACTION_BAR.bottom + HudZones.ACTION_BAR.slot + consoleHeight() + TutorialTile.GAP
 
 -- The tile's width on PC, a touch screen and a phone in landscape (`compact`).
 function TutorialTile.width(touch: boolean, compact: boolean): number
@@ -63,6 +73,9 @@ TutorialTile.PHONE_AVOID = table.freeze({
 	"targetEffects",
 	"castBar",
 })
+
+-- PC's console places (Logic/HudZones.pc) the tile keeps clear of.
+TutorialTile.PC_AVOID = table.freeze({ "portrait", "effects", "castLine", "target", "targetEffects", "targetActions" })
 
 -- What the tile keeps clear of on a w x h layer: the message zone (PC and a tablet: no target, its tallest place) or,
 -- on a phone (`compact`), the attack button with the skill arc round it, the thumbstick zone (where nothing persistent
@@ -92,11 +105,23 @@ function TutorialTile.avoid(w: number, h: number, touch: boolean, compact: boole
 		end
 		return out
 	end
+	local out: { Rect } = {}
 	local zone = HudZones.messageZone(w, h, { touch = touch })
-	if zone.bottom <= zone.top or zone.right <= zone.left then
-		return {}
+	if zone.bottom > zone.top and zone.right > zone.left then
+		table.insert(out, zone)
 	end
-	return { zone }
+	-- HUD R02 uklad-2: PC's console over the action bar (the portrait, its effects, the cast line, a player target with
+	-- its effects and 'Actions'): the first fights need it, the tile never covers it
+	if not touch then
+		local zones = HudZones.pc(w, h, { target = "player" })
+		for _, name in TutorialTile.PC_AVOID do
+			local r = (zones :: any)[name]
+			if r then
+				table.insert(out, { left = r.left, top = r.top, right = r.right, bottom = r.bottom })
+			end
+		end
+	end
+	return out
 end
 
 -- A phone's tile in the left column (`tall` its own height): from MARGIN, at the M zone's top beside it (under the

@@ -9,7 +9,8 @@
 -- the server has ChooseBranch), then the other directions as bars ("Touch: rows 1-2", "Bridge") that unfold their
 -- trunk. A narrow window (TreeLayout.NARROW) shows one branch column with a segment switch. A node: its tile (picture
 -- or glyph, "+" while buyable, padlock while locked, red frame while bought but not working), "x/y · N pkt" under it,
--- its short name, a gold frame and the drawback in red for a keystone, the inactive reason in red. A click selects it
+-- its short name, a gold frame for a keystone (its drawback is the red line of the details), the inactive reason in red,
+-- "Wkrótce" under a node whose effect has no code yet (KONTRAKT `soon`). A click selects it
 -- (the details panel / phone sheet show its text with Buy / Refund). "Refund all nodes" at the end.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -163,7 +164,9 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				end
 			end
 			local tip = name
-			if n.inactiveKey then
+			if n.soon then
+				tip ..= `\n{Text.get(use, "paths.error.soon")}`
+			elseif n.inactiveKey then
 				tip ..= `\n{Text.get(use, n.inactiveKey)}`
 			elseif n.reasonKey and n.rank < n.maxRank then
 				tip ..= `\n{Text.get(use, n.reasonKey)}`
@@ -237,7 +240,25 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				})
 			)
 			local h = nameY + NAME_H
-			if n.inactiveKey then
+			if n.soon then
+				-- owner 2026-12-16: a node whose effect has no code yet says so on the tree ("Wkrótce")
+				table.insert(
+					parts,
+					s:New("TextLabel")({
+						Name = "Soon",
+						Position = UDim2.fromOffset(0, h),
+						Size = UDim2.new(1, 0, 0, REASON_H),
+						BackgroundTransparency = 1,
+						Text = Text.get(use, "paths.error.soon"),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Warning,
+						TextTransparency = if rowDim then 0.4 else 0,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					})
+				)
+				h += REASON_H
+			elseif n.inactiveKey then
 				table.insert(
 					parts,
 					s:New("TextLabel")({
@@ -289,7 +310,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			end
 			local hasInactive = false
 			for _, n in row.nodes do
-				hasInactive = hasInactive or n.inactiveKey ~= nil
+				hasInactive = hasInactive or n.inactiveKey ~= nil or n.soon
 			end
 			local nodesH = tileSize + Tile.CAPTION + NAME_H + (if hasInactive then REASON_H else 0)
 			local head = if levelLeft then 0 else ROW_HEAD
@@ -369,18 +390,9 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				BackgroundTransparency = 1,
 				[Children] = parts,
 			})
-			-- the keystone's drawback (red), the row's reason (muted): own lines under the row
+			-- the row's reason (muted) under the row; owner 2026-12-16 (little text on top): the keystone's drawback is
+			-- the red line of its details, the tree shows only its gold frame
 			local under: { Instance } = { frame }
-			for _, n in row.nodes do
-				if n.drawbackKey then
-					local line = label(
-						Text.get(use, "skills.tree2.drawback", { text = Text.get(use, n.drawbackKey) }),
-						Theme.Paper.Danger
-					);
-					(line :: any).Size = UDim2.new(1, 0, 0, 0)
-					table.insert(under, line)
-				end
-			end
 			if row.reasonKey and not lit then
 				local line = label(Text.get(use, row.reasonKey), Theme.Paper.TextMuted);
 				(line :: any).Size = UDim2.new(1, 0, 0, 0)

@@ -324,25 +324,32 @@ local function ChapterCard(s: Scope, props: Props): Instance
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = size,
-		BackgroundColor3 = Theme.Plain,
+		BackgroundColor3 = Wood.SEAM, -- shows in the seams of the frame's planks
 		BorderSizePixel = 0,
 		Active = true,
 		[Children] = {
 			scale,
-			Wood.grain(s),
 			s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 			s:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Thick,
 				Color = Theme.Mark.Story,
 			}),
-			Wood.seams(s) :: any,
-			Wood.studs(s, phone) :: any,
+			-- HUD R02 merge: the wooden frame of UI/Wood (planks, stiles, fittings; the atlas picture once uploaded)
+			Wood.frame(s, {
+				Header = INSET,
+				Bottom = INSET + Theme.Size.MinTouch,
+				Inset = INSET,
+				Compact = phone,
+				ZIndex = 1,
+				FittingZIndex = 3,
+			}) :: any,
 			(function(): Instance
 				local board = Wood.board(s, {
 					Top = INSET,
 					Inset = INSET,
 					Bottom = INSET + Theme.Size.MinTouch,
+					ZIndex = 2,
 				})
 				local body = s:New("Frame")({
 					Name = "Body",

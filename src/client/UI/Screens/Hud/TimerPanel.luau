@@ -7,6 +7,10 @@
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
 -- and its groups keep the tracker's group folds (Logic/TrackerFold "e2", "feast", "tourney").
 -- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
+-- HUD R02 kolumna (audit hud.kolumna P1, P2, P4; owner's P12): the panel stands UNDER the quest tracker (Logic/HudStack
+-- ORDER), so it folds and hides first; it is a plate of the column (PanelHeader.plate, Kind "timers": the hourglass
+-- medallion, no glyph in the title) and its groups are thin captions (PanelHeader.caption: one level of folding), not
+-- a second row of panel headers.
 -- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
 -- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
 -- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt).
@@ -38,7 +42,6 @@ local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PanelHeader = require(script.Parent.PanelHeader)
-local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
@@ -63,12 +66,10 @@ export type Props = {
 	OpenEvent: ((target: EventTarget) -> ())?, -- audit R01 P1: a calendar line
 }
 
-local WIDTH_PC = 280
-local WIDTH_TOUCH = 240
 local PAD = 8
 local GAP = 3
 local ROW_PC, ROW_TOUCH = 22, 28
-local INDENT = 12
+local INDENT = 4 -- HUD R02: rows under a thin caption, one level
 local CALENDAR_ROWS = 4 -- audit R01 P1: the nearest events shown open
 local FAR = 20 * 3600 -- a start this far ahead shows its weekday
 
@@ -457,7 +458,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		local row = rowHeight(use)
 		h += PAD
 		for _, g in use(groups) do
-			h += GAP + use(header)
+			h += GAP + PanelHeader.captionHeight(use(touch) == true)
 			if not TrackerFold.isFolded(foldNow, g.id) then
 				h += #g.rows * (row + GAP)
 			end
@@ -468,7 +469,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		return heightOf(use, use(folded))
 	end)
 	local function widthOf(use: Fusion.Use): number
-		return if use(PhoneLayout.Compact) then PhoneHud.PANEL_WIDTH elseif use(touch) then WIDTH_TOUCH else WIDTH_PC
+		return PanelHeader.width(use(touch) == true, use(PhoneLayout.Compact))
 	end
 	local handle = HudDrag.new(scope, "timers", function(use)
 		return widthOf(use)
@@ -510,14 +511,12 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			local id = g.id
 			table.insert(
 				out,
-				PanelHeader.new(s, {
+				PanelHeader.caption(s, {
 					Name = `Group_{id}`,
 					LayoutOrder = order,
 					Title = g.title,
 					Value = g.value,
-					KeepValue = true,
 					Open = not isFolded,
-					Color = Theme.Iron.Heading,
 					OnClick = function()
 						toggleFold(id)
 					end,
@@ -536,26 +535,22 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 	local body = scope:New("Frame")({
 		Name = "Body",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIPadding")({
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, if use(folded) then 0 else PAD)
 				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+				PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			PanelHeader.new(scope, {
 				LayoutOrder = 1,
-				Title = scope:Computed(function(use): string
-					return `⌛ {Text.get(use, "timers.title")}`
-				end),
+				Kind = "timers",
+				Title = Text.T(scope, "timers.title"),
 				Value = value,
-				Color = Theme.Brass.Bright,
 				Open = unfolded,
 				OnClick = function()
 					if Fusion.peek(forced) then
@@ -577,7 +572,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			return UDim2.fromOffset(widthOf(use), use(height))
 		end),
 		Visible = HudSlots.visible(scope, slot, shown, handle.corner),
-		Content = body,
+		Content = PanelHeader.plate(scope, { Kind = "timers", Content = body }),
 	})
 end
 

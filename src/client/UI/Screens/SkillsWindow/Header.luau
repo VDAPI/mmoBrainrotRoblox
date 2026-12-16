@@ -13,6 +13,8 @@
 -- Review 2026-11-11: with "Zwieńczenie: <name>" the PC row still needed up to 1005 px of 876 (mostly the leading
 -- direction's name twice) and the points shrank to "Punkty kierunk…". The capstone now stands under the directions
 -- switch on PC too (PathTab), and the points never shrink; tests/gearlayout.spec measures the row for every direction.
+-- Audit R01 okno-umiejetnosci P5 (2026-12-16): one counter: the free points of a pool and of the tree 2.0 stand only on
+-- their tab ("+N", TabBar); the header keeps the set switch and the reservation's buttons.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -77,17 +79,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 			if not view or not def then
 				return out
 			end
-			local attention = use(ctx.attention)
-			local canBuy = attention ~= nil and attention.skills and view.active
-			table.insert(
-				out,
-				label(
-					s,
-					2,
-					Text.get(use, "skills.header.points", { pool = Text.get(use, def.nameKey), n = view.free }),
-					if canBuy or view.free > 0 then Theme.Paper.Success else Theme.Paper.TextMuted
-				)
-			)
+			-- audit R01 P5 (2026-12-16): the free points stand only on the tab ("+N", TabBar), not here again
 			-- the reservation and its buttons (PC; the phone pins them to the bottom)
 			if view.reserved > 0 and not touch then
 				table.insert(
@@ -119,7 +111,11 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 		local attention = use(ctx.attention)
 		-- drzewka 2.0: the tree view's free points (costs per node), no leading direction (the state line under it)
 		local tree = use(ctx.tree)
-		local free = if tree and type(tree.free) == "number" then tree.free else use(ctx.free)
+		if tree then
+			-- audit R01 P5: the tree's free points are the tab's "+N" (TabBar), the state line is under the tabs
+			return out
+		end
+		local free = use(ctx.free)
 		table.insert(
 			out,
 			label(

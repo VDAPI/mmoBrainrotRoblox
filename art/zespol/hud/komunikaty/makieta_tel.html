@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="pf.css"><link rel="stylesheet" href="kom.css">
+<style>
+.tg{left:300px;top:8px;width:244px;padding:5px 10px;font-size:12px;text-align:center}
+.mm{right:10px;top:8px;width:96px;height:96px}
+.stk{left:10px;width:230px;height:44px;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:6px}
+.atk{right:24px;bottom:22px;width:76px;height:76px;border-radius:50% !important}
+.atk img{width:44px;height:44px}
+.arc{position:absolute;width:52px;height:52px;border-radius:50% !important}
+.arc img{width:30px;height:30px}
+/* telefon: linia M, 44 px */
+.mline{position:absolute;left:272px;top:50px;width:300px;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px 0 3px;
+  border-radius:22px;background:linear-gradient(90deg,#3A2410F2,#141B30F2 70%);border:2px solid var(--hud-edge);border-top-color:#FFE7B8;
+  box-shadow:0 0 0 1px #000,inset 0 1px 0 #FFFFFF30,0 0 16px #FFB35C77}
+.mline .md{flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#2C3A60,#111832 70%);border:2px solid var(--lamp);
+  box-shadow:0 0 0 1px #000,0 0 10px #FFB35C;display:flex;align-items:center;justify-content:center;font:900 18px var(--title-font);color:#FFE7B8}
+.mline .t{font:900 15px/1.1 var(--title-font);color:var(--heading)}
+.mline .s{font-size:11px;color:var(--hud-text);font-weight:700}
+.mline .s i{font-style:normal;color:var(--accent2)}
+/* kolejka: legenda czeka jako język przy prawej krawędzi */
+.qtab{position:absolute !important;right:0 !important;left:auto !important;width:max-content;top:116px;height:44px;display:flex;align-items:center;gap:8px;padding:0 10px 0 6px;border-radius:22px 0 0 22px !important;
+  border-right:none !important;font:700 12px var(--body-font);color:var(--hud-text)}
+.qtab b{font:700 13px var(--title-font);color:var(--leg);display:block}
+.qtab .n{min-width:22px;height:22px;border-radius:11px;background:#0B0F18E6;border:1px solid #000;box-shadow:0 0 0 1px var(--leg);color:var(--leg);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<div class="screen phone">
+  <div class="label-chip" data-rodzina-label style="top:auto;bottom:8px;left:auto;right:150px"></div>
+  <div class="sk">
+    <div class="abs hud iron tg"><b style="color:#FF9C8E">Wilk Szronu</b> · pokonany</div>
+    <div class="abs minimap mm"></div>
+    <div class="abs hud iron stk" style="top:112px"><b>Wilcze stado</b> <span class="hud-muted">12/12</span></div>
+    <div class="abs hud iron stk" style="top:162px"><b>Grupa</b> <span class="hud-muted">Mira · Borek</span></div>
+    <span class="abs ibtn iron atk"><img src="../ikony/svg/A/attack.svg"></span>
+    <span class="ibtn iron arc" style="right:118px;bottom:22px"><img src="ik/wir.svg"></span><span class="ibtn iron arc" style="right:112px;bottom:84px"><img src="ik/tarcza.svg"></span>
+    <span class="ibtn iron arc" style="right:66px;bottom:126px"><img src="ik/plomien.svg"></span><span class="ibtn iron arc" style="right:8px;bottom:134px"><img src="ik/sniezynka.svg"></span>
+  </div>
+  <div class="pf ph" style="left:8px;top:8px" data-phone data-lv="38" data-hp="100" data-hpt="2 610/2 610" data-mp="100" data-en="60"></div>
+  <!-- 1. najpierw: linia M poziomu (44 px) -->
+  <div class="mline"><div class="md">38</div><div><div class="t">Poziom w górę!</div><div class="s"><i>+5</i> stat · <i>+1</i> ścieżki · <i>+1</i> umiej.</div></div></div>
+  <!-- 2. potem: legenda czeka w kolejce (język przy krawędzi), rozwija się po 2,5 s -->
+  <div class="hud iron leg qtab"><span class="slot r-legend sm"><img class="gl" src="ik/miecz.svg"></span><span><b>Ostrze Zmierzchu</b>Legenda · stuknij</span><span class="n">1</span></div>
+  <span class="callout" style="left:272px;top:104px;max-width:250px" data-n="1">Poziom: linia M 44 px, sama na środku</span>
+  <span class="callout" style="left:420px;top:178px;max-width:220px" data-n="2">Legenda czeka w kolejce przy krawędzi, wjeżdża po poziomie</span>
+</div>
+<script src="../_kit/kit.js"></script><script src="pf.js"></script></body></html>

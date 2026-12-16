@@ -229,7 +229,8 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	unlockFresh = function(value)
 		return FirstTime.validFresh(value)
 	end,
-	-- S156: the HUD layout (moved and sized elements; {} = the built-in places)
+	-- S156: the HUD layout (moved and sized elements; {} = the built-in places); HUD R02: per device, with scale and
+	-- hiding per element (Logic/HudLayout.valid: known elements, ranges, never hiding life, actions or the menu)
 	hud = function(value)
 		return HudLayout.valid(value)
 	end,
@@ -296,6 +297,11 @@ function SettingsService.Start()
 					value ~= Config.Graphics.default
 				)
 			end
+			return
+		end
+		-- HUD R02 (dostosowanie): the layout is kept in its clean per-device form (an old flat save becomes both devices')
+		if name == "hud" then
+			PlayerStateService.Set(player, { "account", "settings", "hud" }, HudLayout.normalize(value))
 			return
 		end
 		if name == "quality" then

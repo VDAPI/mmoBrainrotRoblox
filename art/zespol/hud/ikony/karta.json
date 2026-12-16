@@ -1,0 +1,18 @@
+{
+"id": "hud.ikony",
+"dzial": "Interfejs: HUD",
+"tytul": "Ikony HUD i menu",
+"autor": "Grafik 2D",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Rodzina 32 ikon HUD i menu (z ⚙ ustawienia i czatem) plus 18 symboli do użycia: 10 umiejętności/efektów sk_* i 8 przedmiotów it_*. Metalowy symbol z grubym konturem; akcent grupy: okna bursztyn, ludzie stal, walka czerwień.",
+"zmiana": "Koniec tych samych znaków dla różnych rzeczy (PvP = tarcza na mieczach, Atak = miecz). Klawisz na ciemnej plakietce, licznik 18 px. PC: pasek umiejętności w pełnym kryciu z klawiszami 1–0. Telefon na układzie hud.telefon: szuflada ☰ 2 rzędy obok łuków (nie zasłania), Poczta pod mapą, joystick. Klątwa ciemniejsza, rycinowa.",
+"gdzie": "Pasek nad minimapą, lista ⋯, szuflada telefonu, przyciski akcji",
+"obrazy": [
+"zblizenie.png",
+"makieta_pc.png",
+"makieta_tel.png",
+"symbole.png",
+"wariant_b.png"
+]
+}

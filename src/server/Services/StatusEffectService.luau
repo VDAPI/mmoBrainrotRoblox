@@ -171,7 +171,10 @@ local PUBLISH_INTERVAL = 1
 -- S63: publication state per entity id: refresh waiting, last publish (server time), last text per model.
 local pending: { [string]: boolean } = {}
 local lastPublish: { [string]: number } = {}
-local lastEncoded: { [string]: { model: Instance, text: string?, sources: string?, owners: string? } } = {}
+local lastEncoded: {
+	[string]: { model: Instance, text: string?, sources: string?, from: string?, owners: string? },
+} =
+	{}
 
 local function forget(id: string)
 	effects[id] = nil
@@ -205,6 +208,7 @@ local function publish(entity: any)
 	local list = effects[id]
 	local listed: { EffectStack.Listed } = {}
 	local sourced: { EffectStack.Sourced } = {}
+	local origins: { EffectStack.Origin } = {}
 	local owned: { EffectStack.Owned } = {} -- walka-C: who applied what (monsters only)
 	local monster = entity.kind == "monster"
 	if list then
@@ -229,6 +233,12 @@ local function publish(entity: any)
 				skillId = effect.skillId,
 			})
 			table.insert(sourced, { kind = effect.kind, expiresAt = effect.expiresAt, skillId = effect.skillId })
+			table.insert(origins, {
+				kind = effect.kind,
+				expiresAt = effect.expiresAt,
+				appliedAt = effect.appliedAt,
+				sourceKey = effect.sourceKey,
+			})
 			if monster then
 				table.insert(owned, { kind = effect.kind, expiresAt = effect.expiresAt, sourceKey = effect.sourceKey })
 			end
@@ -236,12 +246,22 @@ local function publish(entity: any)
 	end
 	local text = EffectStack.encode(listed, t)
 	local sources = EffectStack.encodeSources(sourced, t)
+	local from = EffectStack.encodeFrom(origins, t)
 	local owners = if monster then EffectStack.encodeOwners(owned, t) else nil
 	local last = lastEncoded[id]
-	if last and last.model == model and last.text == text and last.sources == sources and last.owners == owners then
+	if
+		last
+		and last.model == model
+		and last.text == text
+		and last.sources == sources
+		and last.from == from
+		and last.owners == owners
+	then
 		return
 	end
-	lastEncoded[id] = { model = model, text = text, sources = sources, owners = owners }
+	lastEncoded[id] = { model = model, text = text, sources = sources, from = from, owners = owners }
+	-- HUD R02 efekty: who applied each kind and when, before the list (the icons read both on the list's change)
+	model:SetAttribute("EffectFrom", from)
 	model:SetAttribute("EffectBy", owners) -- walka-C: the target frame's "mine" (EffectStack.encodeOwners)
 	-- owner 2026-12-07: the skills behind the kinds first, so the client's aura picks its look with the new list
 	model:SetAttribute("EffectSources", sources)

@@ -4,6 +4,7 @@
 local ItemCompare = require("../src/shared/Logic/ItemCompare")
 local ItemName = require("../src/shared/Logic/ItemName")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
+local ItemScore = require("../src/shared/Logic/ItemScore")
 local Items = require("../src/shared/Data/Items")
 local Locale = require("../src/shared/Util/Locale")
 local Rarities = require("../src/shared/Data/Rarities")
@@ -315,6 +316,7 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		for _, line in TooltipModel.build(sword, nil, ctx(nil)).lines do
 			T.expect(string.find(line.text, GOOD, 1, true)).toBeNil()
 		end
+		T.expect(TooltipModel.build(sword, nil, ctx({ sword })).verdict).toBeNil()
 	end)
 
 	-- 2026-10-31 (Studio check: a Warrior's sword shown to a Mage said "Zastąpi: <the Mage's staff>")
@@ -361,6 +363,8 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 					end
 				end
 				T.expect({ id, view, #withRole(lines, "lost") }).toEqual({ id, view, 0 })
+				local verdict = TooltipModel.build(item, nil, ctx({ copy }, { class = class, view = view })).verdict
+				T.expect({ id, view, verdict }).toEqual({ id, view, "same" })
 				T.expect({ id, view, same >= 2 }).toEqual({ id, view, true })
 			end
 		end
@@ -413,5 +417,63 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 				T.expect({ id, rarity, other <= cap }).toEqual({ id, rarity, true })
 			end
 		end
+	end)
+end)
+
+-- HUD R02 dymki (R01 audit P2): the verdict on the tooltip's top edge is the "Better item" card's call
+-- (LootComfortController: ItemScore.isUpgrade against ItemScore.replaced), so the two never disagree.
+T.describe("TooltipModel.verdict (HUD R02 dymki)", function()
+	local function ctx(compare: { any }?, extra: { [string]: any }?): TooltipModel.Ctx
+		local c: any = { lang = "pl", class = "Warrior", level = 60, compare = compare }
+		for k, v in extra or {} do
+			c[k] = v
+		end
+		return c
+	end
+
+	T.it("better / worse / same, and nothing without a comparison or the level", function()
+		local better = made("sword1h_30", "new", {}, 5)
+		local worn = made("sword1h_30", "worn")
+		T.expect(TooltipModel.verdict(better, nil, ctx({ worn }))).toBe("better")
+		T.expect(TooltipModel.build(better, nil, ctx({ worn }, { view = "compact" })).verdict).toBe("better")
+		T.expect(TooltipModel.verdict(worn, nil, ctx({ better }))).toBe("worse")
+		T.expect(TooltipModel.verdict(better, nil, ctx({ made("sword1h_30", "copy", {}, 5) }))).toBe("same")
+		T.expect(TooltipModel.verdict(better, nil, ctx(nil))).toBeNil()
+		T.expect(TooltipModel.verdict(better, nil, ctx({ worn }, { class = "Mage" }))).toBeNil()
+		T.expect(TooltipModel.verdict(better, nil, ctx({ worn }, { level = 20 }))).toBeNil()
+		local potion = ItemRoll.makeStack("potion_hp_2", 1, "p")
+		T.expect(TooltipModel.verdict(potion, nil, ctx({ worn }))).toBeNil()
+	end)
+
+	T.it("'better' exactly when the Better item card would show the item", function()
+		local ids = { "sword1h_30", "axe2h_50", "shield_50", "ring_30", "ring_60", "armor_heavy_60", "mace1h_30" }
+		local n = 0
+		for a, id in ids do
+			for b, wornId in ids do
+				local def = Items.get(id) :: Items.ItemDef
+				local wornDef = Items.get(wornId) :: Items.ItemDef
+				if def.classes and not table.find(def.classes, "Warrior") then
+					continue
+				end
+				for _, rarity in { Rarities.COMMON, Rarities.LEGENDARY } do
+					local item: any = ItemRoll.rollItem(id, 60, rarity, Rng.new(a * 31 + b), `{id}:{rarity}:new`)
+					local other: any = ItemRoll.rollItem(wornId, 60, Rarities.HEROIC, Rng.new(b), `{wornId}:worn`)
+					local gear: { [string]: any } = {}
+					local slot = if wornDef.slot == "ring" then "ring1" else wornDef.slot :: string
+					gear[slot] = other
+					if slot == "ring1" then
+						gear.ring2 = made("ring_30", "ring2")
+					end
+					local compare = ItemCompare.replaced(item, gear, WARRIOR)
+					if compare and #compare > 0 then
+						n += 1
+						local card = ItemScore.isUpgrade(item, ItemScore.replaced(def, gear, WARRIOR), WARRIOR, 60)
+						local verdict = TooltipModel.verdict(item, nil, ctx(compare, { score = WARRIOR }))
+						T.expect({ id, wornId, rarity, verdict == "better" }).toEqual({ id, wornId, rarity, card })
+					end
+				end
+			end
+		end
+		T.expect(n > 10).toBe(true)
 	end)
 end)

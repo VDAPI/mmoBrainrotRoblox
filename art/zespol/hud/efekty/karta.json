@@ -1,0 +1,17 @@
+{
+ "id": "hud.efekty",
+ "dzial": "Interfejs: HUD",
+ "tytul": "Efekty na postaci",
+ "autor": "Projektant UI",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Buffy i debuffy na kutej listwie pod medalionem postaci i pod celem. Złe: ośmiokąt, czerwień, 34 px, pasek czasu; dobre: zaokrąglone, zieleń, 28 px, wycinek. Liczba sekund dopiero w ostatnich 10 s. Długie buffy w złotej kapsule.",
+ "zmiana": "Teraz dobre i złe różni ramka 1 px, kolejność alfabetyczna miesza je, pod każdą ikoną tykają sekundy, telefon pokazuje 3 ikony, a rząd na PC wychodzi poza strefę. Nowe: złe pierwsze i większe, kształt czytelny bez koloru, mniej cyfr, długie buffy w kapsule w minutach, na telefonie dobre w liczniku, na celu moje efekty pierwsze.",
+ "gdzie": "Pod portretem (lewy górny róg) i pod ramką celu (góra, środek)",
+ "obrazy": [
+  "makieta_pc.png",
+  "makieta_tel.png",
+  "wariant_b.png",
+  "zblizenie.png"
+ ]
+}

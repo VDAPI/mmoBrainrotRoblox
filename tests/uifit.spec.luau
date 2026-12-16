@@ -16,6 +16,11 @@
 --   F6 a Button, a tab and a side tab keep their label on one line (no wrapping, no scaled text)
 --   F7 (review 2026-11-10: the tabs had come out 42 px) a tab is as tall as its strip less the scroll bar's room, 44 by
 --      default, a touch screen's ◂ / ▸ is a whole touch target, and the selected tab scrolls clear of them
+--   HUD R02 kontrolki:
+--   F8 the settings' segmented and listed controls (Screens/GameMenu) fit CONTROL_MAX in both languages, with every
+--      option (en "Medium" too) whole in its segment, so a row keeps room for its label in a column of two
+--   F9 Details and FoldRow fold by Components/Chevron (no ▸, which Roblox does not draw), and the settings' sliders send
+--      SetSetting only when let go (DECYZJE W28: 2/s)
 
 local fs = require("@lune/fs")
 
@@ -53,6 +58,21 @@ local function number(path: string, pattern: string): number
 	local value = string.match(read(path), pattern)
 	assert(value, `{path}: {pattern}`)
 	return tonumber(value) :: number
+end
+
+-- HUD R02: a registered window's width from `size = Vector2.new(w, ...)` or `size = WindowManager.Size("M")`
+-- (Logic/WindowFrame.SIZES); `prefix` narrows the search to one registration.
+local function windowWidth(path: string, prefix: string?): number
+	local source = read(path)
+	local start = if prefix then string.match(source, prefix .. "()") else 1
+	assert(start, `{path}: {prefix}`)
+	local rest = string.sub(source, start :: number)
+	local literal = string.find(rest, "size = Vector2%.new%(")
+	local class = string.find(rest, 'size = WindowManager%.Size%("%u"%)')
+	if class and (not literal or class < literal) then
+		return WindowFrame.size(assert(string.match(rest, 'size = WindowManager%.Size%("(%u)"%)'))).w
+	end
+	return assert(tonumber(string.match(rest, "size = Vector2%.new%((%d+),")), `{path}: no window size`)
 end
 
 local TEXT = tokens("Theme.TextSize")
@@ -123,7 +143,8 @@ describe("uifit", function()
 	it("F1 a Button with a literal size holds its literal text on one line", function()
 		local narrow = number("src/client/UI/Components/Button.luau", "local NARROW = (%d+)")
 		local calls = buttons()
-		expect(#calls > 5).toBe(true)
+		-- the scanner still finds buttons (R02 kontrolki: the settings stepper buttons are gone, a Slider now)
+		expect(#calls >= 4).toBe(true)
 		local bad = {}
 		for _, call in calls do
 			local pad = if call.w < narrow then PADDING.Tiny else PADDING.Medium
@@ -179,7 +200,7 @@ describe("uifit", function()
 	it("F4 a calendar field's value and top line fit the PC field", function()
 		-- the window's content (less its padding and the scroll bar) in seven cells less the grid gap, less the field's
 		-- padding (8 left, 6 right); the top line: the number's 28 px and its gap, then the state or the tag
-		local window = number("src/client/Controllers/LoginRewardController.luau", "size = Vector2%.new%((%d+),")
+		local window = windowWidth("src/client/Controllers/LoginRewardController.luau")
 		local view = read("src/client/UI/Screens/LoginReward.luau")
 		local gap = number("src/client/UI/Screens/LoginReward.luau", "local CELL_GAP = (%d+)")
 		expect(string.find(view, "TextSize = Theme.TextSize.Caption", 1, true) ~= nil).toBe(true)
@@ -219,10 +240,8 @@ describe("uifit", function()
 		end
 		-- a sample row of six labels (the quest kinds' tags, once the journal's top strip; Q-dziennik moved the journal
 		-- to side tabs, F5b) in the quest window's PC room and in the narrowest phone's window
-		local window = number(
-			"src/client/Controllers/QuestController.luau",
-			'id = "quests",%s+titleKey = "[%w%.]+",%s+size = Vector2%.new%((%d+),'
-		)
+		local window =
+			windowWidth("src/client/Controllers/QuestController.luau", 'id = "quests",%s+titleKey = "[%w%.]+",')
 		local edge = tokens("Theme.Stroke").Normal
 		local pc = window - 2 * PADDING.Large - 2 * edge
 		local phone = math.huge
@@ -309,8 +328,9 @@ describe("uifit", function()
 				-- owner 2026-12-09: an even row gives every tab one width, else each its measured label (UI/TextMeasure,
 				-- not AutomaticSize: "…" under the UI scale); the height stays the strip's less the bar
 				"return UDim2.new(0, width, 1, -barSpace)",
-				-- audit R01 (guild window P6): the label with its icon
-				"TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, f.size) + 2 * f.pad",
+				-- audit R01 (guild window P6): the label with its icon; HUD R02: the counter's room after it
+				"TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, f.size)",
+				"+ 2 * f.pad",
 			}
 		do
 			if not string.find(tabs, needle, 1, true) then
@@ -337,5 +357,80 @@ describe("uifit", function()
 			expect(WindowFrame.tabReveal(edge, 400 - edge, 400, 120, chevron)).toBe(120)
 			expect(WindowFrame.tabReveal(5, 60, 400, 0, chevron)).toBe(0)
 		end
+	end)
+	it("F8 the settings' segmented and listed controls fit their room in both languages", function()
+		local CONTROL_MAX = 260
+		local path = "src/client/UI/Screens/GameMenu.luau"
+		local source = read(path)
+		local segMin = number(path, "local SEGMENT_MIN = (%d+)")
+		local selMin = number(path, "local SELECT_MIN = (%d+)")
+		local selPad = number(path, "local SELECT_PAD = (%d+)")
+		local segPad = 2 * PADDING.Small
+		local function widest(keys: { string }): number
+			local w = 0
+			for _, key in keys do
+				for _, lang in LANGS do
+					local text = Locale.T(key, nil, lang)
+					expect(text ~= key).toBe(true)
+					w = math.max(w, math.ceil(width(text, TEXT.Small)))
+				end
+			end
+			return w
+		end
+		local count = 0
+		-- segmented(scope, "name", "default", { "a", "b" }, "prefix")
+		for list, prefix in string.gmatch(source, 'segmented%(scope, "%w+", "?%w+"?, {([^}]*)}, "([%w%.]+)"%)') do
+			count += 1
+			local keys: { string } = {}
+			for value in string.gmatch(list, '"(%w+)"') do
+				table.insert(keys, `{prefix}.{value}`)
+			end
+			expect(#keys >= 2 and #keys <= 3).toBe(true)
+			local segment = math.max(segMin, widest(keys) + segPad)
+			-- every label whole in its segment (Segmented gives each the widest label's room)
+			expect(widest(keys) + segPad <= segment).toBe(true)
+			local total = segment * #keys + 2 * (#keys - 1) + 2 * 3
+			if total > CONTROL_MAX then
+				expect(`{prefix}: {total} px`).toBe(`<= {CONTROL_MAX}`)
+			end
+		end
+		expect(count >= 3).toBe(true) -- quality, decor, camera (duels and trade are lists)
+		-- the lists: damage numbers, whispers and the loot rarities (the longest names of the ladder)
+		local lists = {
+			{ "menu.damageNumbers.all", "menu.damageNumbers.mine", "menu.damageNumbers.off" },
+			{ "menu.whispers.all", "menu.whispers.friends" },
+			{ "menu.duels.all", "menu.duels.friends", "menu.duels.none" },
+			{ "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" },
+			{ "menu.off", "menu.all", "rarity.unique", "rarity.heroic", "rarity.legendary", "rarity.mythic" },
+		}
+		for _, keys in lists do
+			local present: { string } = {}
+			for _, key in keys do
+				if pl[key] ~= nil and en[key] ~= nil then
+					table.insert(present, key)
+				end
+			end
+			local total = math.max(selMin, widest(present) + selPad)
+			if total > CONTROL_MAX then
+				expect(`{keys[1]}: {total} px`).toBe(`<= {CONTROL_MAX}`)
+			end
+		end
+	end)
+	it("F9 the fold arrows are one Chevron, and a settings slider sends only when let go", function()
+		for _, name in { "Details", "FoldRow" } do
+			local source = read(`src/client/UI/Components/{name}.luau`)
+			expect(string.find(source, "Chevron(scope, {", 1, true) ~= nil).toBe(true)
+			expect(string.find(source, 'Text = "▲"', 1, true)).toBe(nil)
+		end
+		local menu = read("src/client/UI/Screens/GameMenu.luau")
+		-- merge 2026-12-16: the audit's volume slider (a Slider inside its row's frame)
+		local first, last = string.find(menu, "Slider%(scope, {")
+		assert(first and last, "GameMenu: the slider")
+		local block = string.sub(menu, last, (string.find(menu, "\n\t+}%),", last)))
+		local change = string.match(block, "OnChange = function.-\n%s*end,")
+		assert(change, "GameMenu: the slider's OnChange")
+		expect(string.find(change, "send(", 1, true)).toBe(nil)
+		expect(string.find(change, "SetSetting", 1, true)).toBe(nil)
+		expect(string.find(block, "OnRelease = function", 1, true) ~= nil).toBe(true)
 	end)
 end)

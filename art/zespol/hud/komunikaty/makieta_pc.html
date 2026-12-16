@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="pf.css"><link rel="stylesheet" href="kom.css">
+<style>
+.tg{left:470px;top:10px;width:340px;padding:6px 12px}
+.nm2{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.mm{right:16px;top:52px;width:150px;height:150px}
+.menu{right:16px;top:8px;display:flex;gap:6px}
+.menu .ibtn{width:38px;height:38px}.menu .ibtn img{width:28px;height:28px}
+.trk{right:16px;top:220px;width:240px;padding:8px 12px;font-size:13px}
+.ab{left:50%;transform:translateX(-50%);bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.skills{display:flex;gap:5px;padding:7px 9px}
+.chat{left:14px;bottom:16px;width:300px;height:120px;padding:9px 12px;font-size:13px;line-height:1.45}
+.bark .pt img{width:40px;height:40px}
+</style></head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label style="top:auto;bottom:8px;left:auto;right:16px"></div>
+  <div class="sk">
+    <div class="abs hud iron tg"><div class="nm2"><span style="color:#FF9C8E">Wilk Szronu</span><span class="lv">Lv 38</span></div>
+      <div class="bar hp" style="margin-top:4px"><i style="width:0%"></i><b>pokonany</b></div></div>
+    <div class="abs menu"><span class="ibtn"><img src="../ikony/svg/A/inventory.svg"></span><span class="ibtn"><img src="../ikony/svg/A/skills.svg"></span><span class="ibtn"><img src="../ikony/svg/A/quests.svg"></span><span class="ibtn"><img src="../ikony/svg/A/map.svg"></span><span class="ibtn"><img src="../ikony/svg/A/menu.svg"></span></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs hud iron trk"><div class="hud-title">Cele</div><div style="margin-top:6px"><b>Wilcze stado</b><br><span class="hud-muted">Wilki Szronu · 12/12</span></div></div>
+    <div class="abs ab"><div class="hud iron skills"><span class="slot"><span class="key">1</span><img class="gl" src="ik/miecz.svg"></span><span class="slot"><span class="key">2</span><img class="gl" src="ik/wir.svg"></span><span class="slot"><span class="key">3</span><img class="gl" src="ik/tarcza.svg"></span><span class="slot"><span class="key">4</span><img class="gl" src="ik/plomien.svg"></span><span class="slot"><span class="key">5</span><img class="gl" src="ik/sniezynka.svg"></span><span class="slot empty"></span><span class="slot empty"></span><span class="slot empty"></span></div>
+      <div class="bar exp thin" style="width:640px"><i style="width:3%"></i></div></div>
+    <div class="abs hud iron chat"><span class="hud-muted">[Grupa]</span> Mira: dobra, idziemy dalej<br><span class="hud-muted">[Świat]</span> Borek: ktoś na Wyrma?</div>
+  </div>
+  <!-- ramka postaci = medalion z hud.postac -->
+  <div class="pf" style="left:22px;top:22px" data-lv="38" data-hp="100" data-hpt="2 610/2 610" data-mp="100" data-mpt="740/740" data-en="60" data-ent="60/100"></div>
+
+  <!-- KRZYK: fanfara poziomu (pod pasmem celu, mniejsza) -->
+  <div class="lvup" style="left:360px;top:66px">
+    <div class="rays"></div><div class="halo"></div>
+    <div class="medal"><small>POZIOM</small><b>38</b></div>
+    <div class="ribbon">Poziom w górę!</div>
+    <div class="chips"><span class="chip"><i>+5</i>statystyk</span><span class="chip dot"><i>+1</i>ścieżki</span><span class="chip"><i>+1</i>umiejętności</span></div>
+  </div>
+  <!-- MOWA: toast tuż pod banerem -->
+  <div class="tst ok" style="left:520px;top:244px"><span class="k">✓</span>Quest gotowy: Wilcze stado</div>
+
+  <!-- SZEPT: dymek NPC pod ramką postaci -->
+  <div class="bark" style="left:14px;top:150px"><div class="pt"><img src="ik/kowal.svg"></div><div class="bb"><b>Borysław</b>Słyszę, że rośniesz w siłę. Zajrzyj do kuźni!</div></div>
+
+  <!-- KARTA: legenda w rogu + błysk krawędzi -->
+  <div class="edgeflash"></div>
+  <div class="feed" style="right:16px;bottom:218px"><span style="color:#C9CED8">+3 Skóra wilka</span><span style="color:#F2C94C">+148 złota</span></div>
+  <div class="abs hud iron card leg" style="right:16px;bottom:44px">
+    <div class="hd"><span class="m28" style="--c:var(--leg)"><img src="ik/lilia.svg"></span>Legenda!<span class="cl">×</span></div>
+    <div class="bd"><div class="glowslot"><span class="slot lg r-legend"><img class="gl" src="ik/miecz.svg"></span></div>
+      <div><div class="nm">Ostrze Zmierzchu</div><div class="sub">Miecz · Lv 38 · 4 cechy</div></div></div>
+    <div class="ft"><span class="btn primary">Odsłoń ▸</span><span class="btn">Załóż</span></div>
+    <div class="timebar" style="width:70%"></div>
+  </div>
+
+  <span class="callout" style="left:842px;top:86px;max-width:230px" data-n="1">Poziom: medal 96 px, promienie 40%, 3 nagrody w 1 banerze, 2,5 s</span>
+  <span class="callout" style="left:842px;top:150px;max-width:230px" data-n="2">Toast tuż pod banerem: pigułka z ikoną rodzaju, max 2</span>
+  <span class="callout" style="left:14px;top:232px;max-width:260px" data-n="3">Szept: dymek NPC jak mowa, nie alarm</span>
+  <span class="callout" style="left:700px;top:520px;max-width:240px" data-n="4">Legenda: złoty błysk krawędzi + karta z żelaza; „Odsłoń” i „Załóż” od razu</span>
+</div>
+<script src="../_kit/kit.js"></script><script src="pf.js"></script></body></html>

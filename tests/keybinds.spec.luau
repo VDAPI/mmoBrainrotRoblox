@@ -78,6 +78,18 @@ T.describe("Keybinds", function()
 		end
 	end)
 
+	-- HUD R02 grupa P3 merged into walka-A's keys: F1 = yourself, F2-F5 = the party members (rows in order)
+	T.it("yourself on F1, party members on F2-F5", function()
+		T.expect(Keybinds.actionFor({}, "F1")).toBe("target_self")
+		for i = 1, 4 do
+			local def = KeybindData.get(`target_party{i}`)
+			T.expect(def ~= nil).toBe(true)
+			T.expect((def :: any).default).toBe(`F{i + 1}`)
+			T.expect(Keybinds.actionFor({}, `F{i + 1}`)).toBe(`target_party{i}`)
+			T.expect(Keybinds.label(`F{i + 1}`)).toBe(`F{i + 1}`)
+		end
+	end)
+
 	T.it("labels", function()
 		T.expect(Keybinds.label("One")).toBe("1")
 		T.expect(Keybinds.label("Zero")).toBe("0")

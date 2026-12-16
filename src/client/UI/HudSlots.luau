@@ -12,10 +12,17 @@
 -- joined, and while it folds that item only the first one shows its line. `Zones` are the PC zone map's places
 -- (Logic/HudZones) the HUD's elements of HudZones.ELEMENTS stand in.
 
+-- HUD R02 (owner 2026-12-15, package `dostosowanie`): the player's own layout (Logic/HudLayout) reaches every HUD
+-- element here. `Layout` is this device's `{ [id] = Entry }` (the editor's draft while UI/Screens/HudEditor is open, a
+-- layout just sent until the server's copy comes back, else the saved one); an element registers with `bind(s, id,
+-- root)` (it takes its place, scale and hiding from the layout) or reads `entry`, `scale`, `hidden`, `shown` itself.
+-- A hidden element of the column leaves it (`boxes`). The editor finds every bound element in `Bound`.
+
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Device = require(script.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudLayout = require(ReplicatedStorage.Shared.Logic.HudLayout)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local NavTarget = require(script.Parent.NavTarget)
@@ -53,11 +60,66 @@ local function shownOf(by: { [any]: Joiner }): { Joiner }
 	return list
 end
 
+-- HUD R02 (dostosowanie): the saved layout, the editor's draft (a whole saved value, nil while the editor is shut) and
+-- a layout sent to the server until its copy comes back (HudSlots.SetPending).
+local saved = State.Value({ "account", "settings", "hud" })
+HudSlots.Saved = saved
+HudSlots.Draft = scope:Value(nil :: any)
+HudSlots.Pending = scope:Value(nil :: any)
+-- The layout editor is open (UI/Screens/HudEditor): the elements' own grips (UI/HudDrag) step aside.
+HudSlots.Editing = scope:Value(false)
+-- "pc" (PC, tablet) or "phone" (Logic/HudLayout.Device): each keeps its own layout.
+HudSlots.DeviceKey = scope:Computed(function(use): string
+	return HudLayout.deviceOf(use(PhoneLayout.Compact) == true)
+end)
+-- The whole layout value now (draft > pending > saved), and this device's entries by id.
+HudSlots.Value = scope:Computed(function(use): any
+	local draft = use(HudSlots.Draft)
+	if draft ~= nil then
+		return draft
+	end
+	local pending = use(HudSlots.Pending)
+	if pending ~= nil then
+		return pending
+	end
+	return use(saved)
+end)
+HudSlots.Layout = scope:Computed(function(use): { [string]: HudLayout.Entry }
+	return HudLayout.forDevice(use(HudSlots.Value), use(HudSlots.DeviceKey))
+end)
+scope:Observer(saved):onChange(function()
+	HudSlots.Pending:set(nil)
+end)
+
+-- A layout was sent (UI/HudDrag.save): it shows until the server's copy comes back (or PENDING_FOR s, when the
+-- server refused it).
+local PENDING_FOR = 5
+function HudSlots.SetPending(value: any)
+	HudSlots.Pending:set(value)
+	task.delay(PENDING_FOR, function()
+		if Fusion.peek(HudSlots.Pending) == value then
+			HudSlots.Pending:set(nil)
+		end
+	end)
+end
+
 -- id -> the one box the column places: the shown joiner's, several shown ones as one (their heights one under another,
 -- the first one's line), else any of them (not shown)
 local boxes = scope:Computed(function(use): { [string]: Box }
 	local out: { [string]: Box } = {}
+	local layout = use(HudSlots.Layout)
 	for id, by in use(joined) do
+		-- HUD R02: an element the player hid leaves the column (it reads as not shown)
+		local entry = layout[id]
+		if entry and entry.hidden then
+			for _, joiner in by do
+				local box = table.clone(joiner.box)
+				box.shown = false
+				out[id] = box
+				break
+			end
+			continue
+		end
 		local list = shownOf(by)
 		if #list == 1 then
 			out[id] = list[1].box
@@ -439,6 +501,218 @@ function HudSlots.moved(corner: Vector2?, w: number, h: number, scale: number): 
 		return nil
 	end
 	return { left = corner.X, top = corner.Y, right = corner.X + w * scale, bottom = corner.Y + h * scale }
+end
+
+-- HUD R02 (package `dostosowanie`): the player's own layout per element (Logic/HudLayout.ELEMENTS ids).
+
+-- The entry of element `id` on this device now (nil: built-in place, size and scale, shown).
+function HudSlots.entry(s: Scope, id: string): Fusion.Computed<HudLayout.Entry?>
+	return s:Computed(function(use): HudLayout.Entry?
+		return use(HudSlots.Layout)[id]
+	end)
+end
+
+-- The player's scale of element `id` (1 by default).
+function HudSlots.scale(s: Scope, id: string): Fusion.Computed<number>
+	return s:Computed(function(use): number
+		return HudLayout.scaleOf(use(HudSlots.Layout)[id])
+	end)
+end
+
+-- Whether the player hid element `id`.
+function HudSlots.hidden(s: Scope, id: string): Fusion.Computed<boolean>
+	return s:Computed(function(use): boolean
+		local entry = use(HudSlots.Layout)[id]
+		return entry ~= nil and entry.hidden == true
+	end)
+end
+
+-- `own` (the element's own reason to show) and not hidden by the player: an element's Visible.
+function HudSlots.shown(s: Scope, id: string, own: Fusion.UsedAs<boolean>?): Fusion.Computed<boolean>
+	return s:Computed(function(use): boolean
+		local entry = use(HudSlots.Layout)[id]
+		if entry and entry.hidden then
+			return false
+		end
+		return own == nil or use(own) == true
+	end)
+end
+
+-- The registered roots by id (the layout editor draws a frame over each one that shows).
+HudSlots.Bound = scope:Value({} :: { [string]: GuiObject })
+-- The frame the HUD's elements stand in (the Screens layer's Root, set by HudEditor.mount): the origin of the layout.
+local layerRoot: GuiObject? = nil
+function HudSlots.SetLayer(frame: GuiObject)
+	layerRoot = frame
+end
+function HudSlots.layer(): GuiObject?
+	return layerRoot or host
+end
+
+-- The rectangle of `item` in virtual pixels of the HUD's layer (nil while it is not on the screen).
+function HudSlots.rectOf(item: GuiObject): HudStack.Rect?
+	local origin = HudSlots.layer()
+	local k = Scale.get()
+	if not origin or k <= 0 or not item:IsDescendantOf(game) then
+		return nil
+	end
+	local at, size, o = item.AbsolutePosition, item.AbsoluteSize, origin.AbsolutePosition
+	return HudStack.fromScreen(at.X, at.Y, size.X, size.Y, o.X, o.Y, k)
+end
+
+-- Registers `root` as element `id` for the life of `s`, for the layout editor only (an element that applies its
+-- entry itself, like UI/HudDrag's).
+function HudSlots.register(s: Scope, id: string, root: GuiObject)
+	assert(HudLayout.ELEMENTS[id], `HudSlots: unknown HUD element {id}`)
+	local now = table.clone(Fusion.peek(HudSlots.Bound))
+	now[id] = root
+	HudSlots.Bound:set(now)
+	table.insert(s, function()
+		local list = table.clone(Fusion.peek(HudSlots.Bound))
+		if list[id] == root then
+			list[id] = nil
+			HudSlots.Bound:set(list)
+		end
+	end)
+end
+
+export type BindOptions = {
+	place: boolean?, -- take the player's place (default true)
+	scale: boolean?, -- take the player's scale through a UIScale (default true)
+	hide: boolean?, -- hide while the player hid it (default true)
+}
+
+-- Element `id` (Logic/HudLayout.ELEMENTS) applies the player's layout to `root` for the life of `s`, and the layout
+-- editor shows it. The element keeps setting its own Position, AnchorPoint and Visible as usual: those values are
+-- its built-in ones, and the player's place (top-left corner, kept whole on the screen) and hiding win over them.
+-- The scale goes to a UIScale of `root` (an existing one is multiplied). `root` stands in the HUD's layer or a frame
+-- of it without its own UIScale.
+function HudSlots.bind(s: Scope, id: string, root: GuiObject, options: BindOptions?)
+	local opts: BindOptions = options or {}
+	HudSlots.register(s, id, root)
+	local entry = HudSlots.entry(s, id)
+	local writing = false -- our own writes are not the element's
+	local function write(fn: () -> ())
+		writing = true
+		fn()
+		writing = false
+	end
+
+	if opts.hide ~= false then
+		local wanted = root.Visible
+		local hidden = HudSlots.hidden(s, id)
+		local function apply()
+			write(function()
+				root.Visible = wanted and not Fusion.peek(hidden)
+			end)
+		end
+		table.insert(
+			s,
+			root:GetPropertyChangedSignal("Visible"):Connect(function()
+				if writing then
+					return
+				end
+				wanted = root.Visible
+				if Fusion.peek(hidden) then
+					apply()
+				end
+			end)
+		)
+		s:Observer(hidden):onBind(apply)
+	end
+
+	if opts.scale ~= false then
+		local own = root:FindFirstChildOfClass("UIScale")
+		local base = 1
+		local uiScale: UIScale
+		if own then
+			uiScale = own
+			base = own.Scale
+		else
+			uiScale = Instance.new("UIScale")
+			uiScale.Name = "HudLayoutScale"
+			uiScale.Parent = root
+			table.insert(s, uiScale)
+		end
+		local scale = HudSlots.scale(s, id)
+		local function apply()
+			write(function()
+				uiScale.Scale = base * Fusion.peek(scale)
+			end)
+		end
+		table.insert(
+			s,
+			uiScale:GetPropertyChangedSignal("Scale"):Connect(function()
+				if writing then
+					return
+				end
+				base = uiScale.Scale
+				apply()
+			end)
+		)
+		s:Observer(scale):onBind(apply)
+	end
+
+	if opts.place ~= false then
+		local builtPosition, builtAnchor = root.Position, root.AnchorPoint
+		local function apply()
+			local e = Fusion.peek(entry)
+			local k = Scale.get()
+			local parent = root.Parent
+			local origin = HudSlots.layer()
+			write(function()
+				if not e or e.x == nil or e.y == nil or k <= 0 or not parent or not parent:IsA("GuiObject") then
+					root.AnchorPoint = builtAnchor
+					root.Position = builtPosition
+					return
+				end
+				local screen = Fusion.peek(Scale.HudSize)
+				local size = root.AbsoluteSize / k
+				local x, y = HudLayout.inside(
+					(e.x :: number) * screen.X,
+					(e.y :: number) * screen.Y,
+					size.X,
+					size.Y,
+					screen.X,
+					screen.Y
+				)
+				-- the parent's corner in the layer (a frame of the layer that does not start at its corner)
+				local px, py = 0, 0
+				if origin and parent ~= origin then
+					local d = (parent.AbsolutePosition - origin.AbsolutePosition) / k
+					px, py = d.X, d.Y
+				end
+				root.AnchorPoint = Vector2.zero
+				root.Position = UDim2.fromOffset(x - px, y - py)
+			end)
+		end
+		for _, property in { "Position", "AnchorPoint" } do
+			table.insert(
+				s,
+				root:GetPropertyChangedSignal(property):Connect(function()
+					if writing then
+						return
+					end
+					builtPosition, builtAnchor = root.Position, root.AnchorPoint
+					local e = Fusion.peek(entry)
+					if e and e.x ~= nil then
+						apply()
+					end
+				end)
+			)
+		end
+		table.insert(
+			s,
+			root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+				local e = Fusion.peek(entry)
+				if e and e.x ~= nil then
+					apply()
+				end
+			end)
+		)
+		s:Observer(entry):onBind(apply)
+		s:Observer(Scale.HudSize):onChange(apply)
+	end
 end
 
 return HudSlots

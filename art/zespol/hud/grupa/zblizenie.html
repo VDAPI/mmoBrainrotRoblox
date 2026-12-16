@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="grupa.css">
+<style>
+.sheet{height:900px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.st{position:relative;height:150px;background:#0008;border:1px solid #FFFFFF18;border-radius:8px;padding:8px 10px}
+.st h3{margin:0;font-size:15px;color:var(--label)}
+.st .gf{left:20px;top:40px}
+.st p{position:absolute;left:10px;right:8px;bottom:7px;margin:0;font-size:12px;color:var(--muted);line-height:1.25}
+.row2{display:grid;grid-template-columns:350px 1fr;gap:18px}
+.bgshot{position:relative;height:262px;border-radius:8px;overflow:hidden;background:url("../_kit/tlo_wjazd.jpg") 0 100%/1280px auto}
+.bgshot.b{background-position:-20px 70%}
+.cap{position:absolute;left:10px;top:8px;padding:3px 10px;border-radius:6px;background:#000C;color:#FFF4D6;font-size:13px;font-weight:800}
+.fade{font-size:12px;line-height:1.45;text-shadow:0 1px 2px #000,0 0 4px #000}
+</style></head><body>
+<div class="sheet">
+  <h1>Ramki grupy i czat: stany</h1>
+  <p class="sub">Ramka 262×60 na 1280 (393×90 na 1920): kuty medalion z herbem klasy (obręcz = kolor klasy), płytka z żelaza, nity.</p>
+  <div class="grid">
+    <div class="st"><h3>Zwykły</h3><div class="gf" data-c="mag" data-name="Mira" data-lv="39" data-hp="86" data-mp="64" data-t="86%" data-fx="star"></div><p>Życie z procentem na ciemnej plakietce, mana pod nim.</p></div>
+    <div class="st"><h3>Nisko + cel + leczenie</h3><div class="gf" data-c="war" data-name="Rava" data-lv="38" data-hp="22" data-inc="24" data-mp="54" data-t="22%" data-fx="-*skull,-web" data-st="low tgt"></div><p>Poniżej 35%: czerwona płytka. Zielone paski = leczenie w drodze. Fiolet = do zdjęcia.</p></div>
+    <div class="st"><h3>Poległ</h3><div class="gf" data-c="hun" data-name="Tomek" data-lv="37" data-hp="0" data-mp="0" data-t="Poległ · 0:14" data-st="dead"></div><p>Szary herb z czaszką i czas. Kapłan klika = cel Wskrzeszenia.</p></div>
+    <div class="st"><h3>Daleko / inna mapa</h3><div class="gf far-map" data-c="mag" data-name="Mira" data-lv="39" data-hp="100" data-mp="82" data-t="100%" data-tag="Wilczy Jar" data-st="far"></div><p>Ponad 80 st.: strzałka i odległość; inna mapa: jej nazwa.</p></div>
+
+    <div class="st"><h3>Lider + tarcza</h3><div class="gf" data-c="war" data-name="Borys" data-lv="40" data-hp="70" data-sh="12" data-mp="40" data-t="70%" data-fx="shield,flame,+2" data-lead></div><p>Korona przy imieniu. Tarcza: jasne paski za życiem. 3 efekty + „+N”.</p></div>
+    <div class="st"><h3>Gotowość: czeka</h3><div class="gf" data-c="hun" data-name="Tomek" data-lv="37" data-hp="100" data-mp="90" data-t="100%" data-rc="wait"></div><p>Pytanie o bossa: odpowiedzi widać na herbach.</p></div>
+    <div class="st"><h3>Gotowość: tak / nie</h3><div class="gf" data-c="war" data-name="Rava" data-lv="38" data-hp="100" data-mp="70" data-t="100%" data-rc="yes"></div><p>Zielony = tak, czerwony = nie, szary = czeka. Znika 3 s po starcie walki.</p></div>
+    <div class="st"><h3>Najechany</h3><div class="gf" data-c="cle" data-name="Ola" data-lv="36" data-hp="64" data-mp="30" data-t="1 210 / 1 890" data-st="hover"></div><p>Liczby zamiast %. Alt: efekty z czasami. PPM: menu gracza.</p></div>
+  </div>
+
+  <h2>Telefon: kafelki 56×64 (dotyk = cel)</h2>
+  <div style="position:relative;height:84px">
+    <div class="gt" style="left:4px;top:8px" data-c="war" data-hp="31" data-inc="22" data-mp="54" data-st="low tgt"></div>
+    <div class="gt" style="left:76px;top:8px" data-c="hun" data-hp="0" data-mp="0" data-st="dead" data-t="0:14"></div>
+    <div class="gt" style="left:148px;top:8px" data-c="mag" data-hp="100" data-mp="82" data-st="far"></div>
+    <div class="gt" style="left:220px;top:8px" data-c="war" data-hp="70" data-mp="40" data-lead></div>
+    <p style="position:absolute;left:300px;top:10px;width:880px;margin:0;font-size:13px;color:var(--muted);line-height:1.45">Życie 7 px przez całą szerokość kafla, mana 4 px. Nisko: czerwona obwódka 3 px całego kafla, nie tylko pasek. Cel: bursztynowa ramka. Poległ: czaszka i czas 11 px. Daleko: przygaszony herb i paski. Lider: korona nad kaflem.</p>
+  </div>
+
+  <h2 style="margin-top:6px">Czat (dolny lewy róg)</h2>
+  <div class="row2">
+    <div class="bgshot b">
+      <span class="cap">Zwinięty: walka albo po 8 s ciszy</span>
+      <div class="abs fade" style="left:14px;top:166px;width:320px">
+        <div style="opacity:.5"><b class="ch-s">Tomek poległ.</b></div>
+        <div style="opacity:.8"><b class="ch-gu">[Gildia] Ewa:</b> kto na bossa o 20?</div>
+      </div>
+      <div class="abs iron chatpill" style="left:14px;top:218px;width:322px">
+        <img class="ci" src="../ikony/svg/A/chat.svg"><span class="ln"><b class="ch-p">[Grupa] Mira:</b> już biegnę</span><span class="unr">3</span><span class="kb">Enter</span>
+      </div>
+      <p class="abs" style="left:14px;top:42px;width:298px;margin:0;padding:10px 12px;font-size:13px;color:var(--text);line-height:1.4;background:#0B1020E6;border-radius:6px">Jedna linia: ostatnia wiadomość i licznik nieprzeczytanych. Nowe linie wypływają nad nią i gasną po 6 s. Klik, Enter albo „/” rozwija.</p>
+    </div>
+    <div class="bgshot">
+      <span class="cap">Rozwinięty: spokój albo Enter</span>
+      <div class="abs iron chatbox" style="left:14px;top:40px;width:410px;height:212px">
+        <span class="rv" style="left:5px;top:5px"></span><span class="rv" style="right:5px;top:5px"></span>
+        <div class="tabsr"><span class="tb on">Wszystko</span><span class="tb">Grupa<span class="n">3</span></span><span class="tb">Gildia</span><span class="tb">Handel</span><span class="tb">Szepty</span><span class="tb tool"><span class="gs" data-s="pin"></span></span></div>
+        <div class="msgs">
+          <div><b class="ch-gu">[Gildia] Ewa:</b> kto na bossa o 20?</div>
+          <div><b class="ch-t">[Handel] Kowal_Jan:</b> sprzedam Kieł Zmierzchu</div>
+          <div class="sysd">Wilczy Jar · walka</div>
+          <div class="sys">Tomek poległ.</div>
+          <div><b class="ch-p">[Grupa] Rava:</b> lecz mnie!!</div>
+          <div><b class="ch-p">[Grupa] Mira:</b> już biegnę</div>
+          <div><b class="ch-w">Szept od Ewy:</b> wpadniesz?</div>
+        </div>
+        <div class="inp"><span class="to">Grupa ▸</span><span>Napisz wiadomość…</span><span style="margin-left:auto" class="kb">Tab: kanał</span></div>
+      </div>
+      <div class="abs" style="left:440px;top:40px;width:410px;font-size:13px;color:var(--muted);line-height:1.5">
+        <div style="padding:10px 12px;background:#0B1020E6;border-radius:6px"><b class="ch-g">Kanały</b> jako zakładki z licznikiem; „Wszystko” łączy je kolorami.<br>
+        <b class="ch-s">Systemowe</b> (łup, śmierć, dołączenie) złote, kursywą, z kreską „gdzie”.<br>
+        <b class="ch-p">Pisze do</b>: kanał przed polem; Tab przełącza. Odpowiedź na szept: R.<br>
+        <b style="color:var(--heading)">Pinezka</b> przypina rozwinięty czat (nie zwija się w walce).<br>
+        Szerokość 358 → 400 po rozwinięciu (1920), wysokość do kwestii NPC nad nim.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../_kit/kit.js"></script><script src="grupa.js"></script>
+<script>document.querySelectorAll('.gf.far .tag').forEach(function(t){t.innerHTML=gfSym(t.textContent.indexOf('st.')>0?'arrow':'map','#F4E6C4')+t.innerHTML;});</script>
+</body></html>

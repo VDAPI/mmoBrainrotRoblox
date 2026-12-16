@@ -6,6 +6,9 @@
 -- prompt (Components/Prompt, UI/Notify's queue; it beats every other prompt and card): "Ready for <boss>?" with ✓ and
 -- × and the bar of the time left; the members' answers wait under 'Więcej ›'. After the own answer the line says
 -- whom it waits for, then that the fight starts; the prompt goes with the check.
+-- HUD R02 grupa (audit hud.grupa P4): the answers stand on the party rows (✓ / × / … on each medallion,
+-- Screens/PartyFrames), so the prompt keeps only "Ready?" and the time; the list under 'Więcej ›' comes back only while
+-- the player hid the party rows (UI/HudSlots "party"). A solo check has no list.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudSlots = require(script.Parent.Parent.HudSlots)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Notify = require(script.Parent.Parent.Notify)
 local Prompt = require(script.Parent.Parent.Components.Prompt)
@@ -94,6 +98,7 @@ function ReadyCheck.watch(scope: Scope)
 	local myId = Players.LocalPlayer.UserId
 	local handle: Notify.Handle? = nil
 	local shownFor: number? = nil -- the check the prompt belongs to (its end time)
+	local partyHidden = HudSlots.hidden(scope, "party") -- HUD R02 grupa: the rows carry the answers unless hidden
 
 	local function close()
 		if handle then
@@ -131,7 +136,8 @@ function ReadyCheck.watch(scope: Scope)
 		end
 		close()
 		shownFor = id
-		local count = if type(c.members) == "table" then #c.members else 0
+		-- the others asked (the rows show their answers; the list only while the rows are hidden)
+		local count = if type(c.members) == "table" and Fusion.peek(partyHidden) then #c.members else 0
 		handle = Prompt.push({
 			class = "readyCheck",
 			icon = "⚔",

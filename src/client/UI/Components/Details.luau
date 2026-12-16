@@ -11,13 +11,18 @@
 -- UI plan 2026-11-10 (package C): the header always reads "Więcej ›" / "Mniej ▼" (ui.details.more / less), the one
 -- word for "the rest of this text" in every window and modal; MoreText / LessText stay only for the windows that still
 -- pass their own words until they move to the standard header (packages D and E).
+-- HUD R02 kontrolki (family A, "Znaki strzałek"): the header's arrow is Components/Chevron (the atlas' brass chevron,
+-- turned open) after the word; the word drops its own trailing › / ▼ (the texts keep them for the places that
+-- still print them). Hover turns the word amber (Theme.Accent).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Chevron = require(script.Parent.Chevron)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -42,6 +47,18 @@ export type Props = {
 }
 
 local HEADER_PC = 26
+local CHEVRON = 14
+
+-- "Więcej ›" -> "Więcej": the header draws its own chevron.
+local MARKS = { "›", "▼", "▶", "▲" }
+local function bare(text: string): string
+	for _, mark in MARKS do
+		if #text > #mark and string.sub(text, -#mark) == mark then
+			return (string.gsub(string.sub(text, 1, -#mark - 1), "%s+$", ""))
+		end
+	end
+	return text
+end
 
 local Details = {}
 
@@ -71,6 +88,15 @@ function Details.new(scope: Scope, props: Props): Instance
 	end
 	local roles = Theme.surface(props.Surface)
 	local hovered = scope:Value(false)
+	local word = scope:Computed(function(use): string
+		if use(open) then
+			return bare(if props.LessText then use(props.LessText) else Text.get(use, "ui.details.less"))
+		end
+		return bare(if props.MoreText then use(props.MoreText) else Text.get(use, "ui.details.more"))
+	end)
+	local tint = scope:Computed(function(use): Color3
+		return if use(hovered) then Theme.Accent.Top else roles.Link
+	end)
 
 	local body: any
 	if props.Build then
@@ -104,18 +130,7 @@ function Details.new(scope: Scope, props: Props): Instance
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, if use(Device.Touch) then Theme.Size.MinTouch else HEADER_PC)
 				end),
-				Text = scope:Computed(function(use): string
-					if use(open) then
-						return if props.LessText then use(props.LessText) else Text.get(use, "ui.details.less")
-					end
-					return if props.MoreText then use(props.MoreText) else Text.get(use, "ui.details.more")
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = scope:Computed(function(use): Color3
-					return if use(hovered) then Theme.mix(roles.Link, roles.Text, 0.35) else roles.Link
-				end),
-				TextXAlignment = Enum.TextXAlignment.Left,
+				Text = "",
 				[OnEvent("MouseEnter")] = function()
 					hovered:set(true)
 				end,
@@ -126,6 +141,38 @@ function Details.new(scope: Scope, props: Props): Instance
 					Sounds.play("click")
 					open:set(not Fusion.peek(open))
 				end,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, Theme.Padding.Tiny),
+					}),
+					scope:New("TextLabel")({
+						Name = "Word",
+						LayoutOrder = 1,
+						BackgroundTransparency = 1,
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(
+								0,
+								TextMeasure.width(use, use(word), Theme.Fonts.BodyBold, Theme.TextSize.Small),
+								1,
+								0
+							)
+						end),
+						Text = word,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = tint,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					}),
+					Chevron(scope, {
+						LayoutOrder = 2,
+						Open = open,
+						Size = CHEVRON,
+						Color = tint,
+					}),
+				},
 			}),
 			scope:New("Frame")({
 				Name = "Body",
