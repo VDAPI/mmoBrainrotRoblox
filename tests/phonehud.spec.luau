@@ -205,8 +205,10 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 			for _, literal in
 				{
 					"PHONE_EFFECTS.x - PHONE_TARGET.x, PHONE_EFFECTS.y - PHONE_TARGET.y",
-					"Size = ICONS.size,",
-					"Max = ICONS.max,",
+					-- HUD R02 efekty: the row takes its place's width, PHONE_ICON-px bad icons (the seconds on the icon)
+					"Size = PHONE_ICON,",
+					"Width = PHONE_EFFECTS.w,",
+					"local PHONE_ICON = 30",
 					'Position = at("cast"),',
 					"Size = ICONS.inside.size,",
 					"TargetHud.insideIcons(use(layout), ICONS.inside.size, ICONS.inside.max)",
@@ -226,12 +228,13 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 					local place = PhoneHud.rect(places.targetEffects, w, h)
 					local cast = PhoneHud.rect(places.castBar, w, h)
 					local target = PhoneHud.rect(places.target, w, h)
-					-- the row: its icons and the '+N' chip 4 apart, the seconds (14) under them
+					-- the row: its icons and the '+N' chip in the place's width
+					-- (HUD R02 efekty: its bad icons 30 tall, the seconds' plaque 5 under them)
 					local row = {
 						left = place.left,
 						top = place.top,
-						right = place.left + (icons.max + 1) * (icons.size + 4),
-						bottom = place.top + icons.size + 14,
+						right = place.right,
+						bottom = place.top + 30 + 5,
 					}
 					T.expect({ where, within(row, place), row.bottom + 4 <= cast.top }).toEqual({ where, true, true })
 					-- the strip lies on that place, so under it the icons stand in the frame on its cast row (HUD R02 cel:

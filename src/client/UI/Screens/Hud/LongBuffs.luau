@@ -248,38 +248,43 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 	})
 
 	-- every long buff with its minutes; the blessing's stats under its line
-	local tooltip = scope:Computed(function(use): string
-		local lines = {}
-		for _, item in use(items) do
-			local time = minutesText(use, item.left)
-			if item.id == "blessing" then
-				local def = use(blessingDef)
-				if def then
-					local rarity = Rarities.get(def.rarity)
-					local rarityName = if rarity then ` ({Text.get(use, rarity.nameKey)})` else ""
-					table.insert(lines, `{Text.get(use, def.nameKey)}{rarityName} · {time}`)
-					local keys = {}
-					for stat in def.stats do
-						table.insert(keys, stat)
+	Tooltip.attach(
+		scope,
+		medallion :: GuiObject,
+		scope:Computed(function(use): string
+			local lines = {}
+			for _, item in use(items) do
+				local time = minutesText(use, item.left)
+				if item.id == "blessing" then
+					local def = use(blessingDef)
+					if def then
+						local rarity = Rarities.get(def.rarity)
+						local rarityName = if rarity then ` ({Text.get(use, rarity.nameKey)})` else ""
+						table.insert(lines, `{Text.get(use, def.nameKey)}{rarityName} · {time}`)
+						local keys = {}
+						for stat in def.stats do
+							table.insert(keys, stat)
+						end
+						table.sort(keys)
+						for _, stat in keys do
+							table.insert(lines, `  {statLine(use, stat, def.stats[stat])}`)
+						end
 					end
-					table.sort(keys)
-					for _, stat in keys do
-						table.insert(lines, `  {statLine(use, stat, def.stats[stat])}`)
-					end
+				elseif item.id == "returning" then
+					table.insert(
+						lines,
+						`{Text.get(use, "returning.tooltip", { pct = Config.Returning.expBonus })} · {time}`
+					)
+				else
+					local stat = string.sub(item.id, 8)
+					table.insert(lines, `{Text.get(use, `item.elixir_{stat}.name`)} · {time}`)
+					table.insert(lines, `  {statLine(use, stat, Blessings.ELIXIR_VALUE)}`)
 				end
-			elseif item.id == "returning" then
-				local name = Text.get(use, "returning.tooltip", { pct = Config.Returning.expBonus })
-				table.insert(lines, `{name} · {time}`)
-			else
-				local stat = string.sub(item.id, 8)
-				local name = Text.get(use, `item.elixir_{stat}.name`)
-				table.insert(lines, `{name} · {time}`)
-				table.insert(lines, `  {statLine(use, stat, Blessings.ELIXIR_VALUE)}`)
 			end
-		end
-		return table.concat(lines, "\n")
-	end)
-	Tooltip.attach(scope, medallion :: GuiObject, tooltip)
+			return table.concat(lines, "\n")
+		end)
+	)
+
 	return medallion, shown
 end
 
