@@ -90,14 +90,26 @@ UiArt.MENUS = table.freeze({
 -- in Data/UiArtSheets, every caller draws as before (code frames, glyphs).
 UiArt.HUD = table.freeze({
 	icons = table.freeze({
+		"achievements",
 		"arena",
 		"attack",
 		"auto",
+		"auto_potion",
+		"bloodmoon",
 		"character",
 		"chat",
+		"crest_animal",
+		"crest_beast",
+		"crest_dragon",
+		"crest_elemental",
+		"crest_humanoid",
+		"crest_undead",
 		"drawer",
+		"emotes",
 		"friends",
+		"guide",
 		"guild",
+		"hunt",
 		"inventory",
 		"it_armor",
 		"it_bow",
@@ -108,10 +120,18 @@ UiArt.HUD = table.freeze({
 		"it_staff",
 		"it_sword",
 		"jump",
+		"layout",
 		"login",
 		"lure",
 		"mail",
 		"map",
+		"md_arena",
+		"md_boss",
+		"md_event",
+		"md_moon",
+		"md_quests",
+		"md_timers",
+		"md_tourney",
 		"menu",
 		"more",
 		"mount",
@@ -140,6 +160,10 @@ UiArt.HUD = table.freeze({
 		"st_wait",
 		"st_warn",
 		"target",
+		"vip",
+		"walk",
+		"wardrobe",
+		"whatsnew",
 	}),
 	frames = table.freeze({
 		"buff",
@@ -173,7 +197,8 @@ UiArt.HUD = table.freeze({
 })
 
 -- Menu id -> its HUD R02 icon when the names differ (UiArt.menu).
-local MENU_HUD_ICON: { [string]: string } = { mounts = "mount" }
+-- R02 ikony: the gear button's id is "menu" (owner 2026-12-09: it opens the settings); hudicons/menu is the three bars.
+local MENU_HUD_ICON: { [string]: string } = { mounts = "mount", menu = "settings" }
 
 -- Atlas styles: silhouettes (white on transparent) are tinted with the colour of the glyph they replace.
 UiArt.STYLE = table.freeze({

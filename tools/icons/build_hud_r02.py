@@ -1,7 +1,8 @@
 # HUD R02 (F0c): the three HUD atlases and the loading picture of round R02, drawn as SVG, rendered by headless Chrome
 # (tools/icons/render_svg.sh, transparent background) and laid out with Pillow.
 #   python3 tools/icons/build_hud_r02.py [--out art/zespol/hud/_wgranie/R02] [--no-render]
-# Writes ui_hudicons_01.png (8x8 cells of 128 px, the 50 icons of art/zespol/hud/ikony/svg/A), ui_hudframes_01.png
+# Writes ui_hudicons_01.png, _02.png (8x8 cells of 128 px, the icons of art/zespol/hud/ikony/svg/A by name, 64 a
+# sheet), ui_hudframes_01.png
 # (frames, 9-slice plates, rarity and effect frames), ui_hudfx_01.png (cooldown half disc, rays, edge flash, vignette,
 # lanterns, plank tile), single/loading__brama.jpg (1280x720) and hud_r02.json (regions: key -> file, x, y, w, h,
 # slice). The page sources go to art/zespol/hud/atlasy/. tools/icons/import_ui.py --hud <manifest> takes them into the
@@ -412,19 +413,26 @@ def main():
     os.makedirs(PAGES, exist_ok=True)
     os.makedirs(os.path.join(a.out, "single"), exist_ok=True)
     names = icon_names()
-    if len(names) > GRID * GRID:
-        raise SystemExit(f"{len(names)} icons do not fit one sheet")
-    icons = [(n, (i % GRID) * CELL, (i // GRID) * CELL, CELL, CELL, "file:" + os.path.relpath(os.path.join(ICON_DIR, n + ".svg"), PAGES).replace(os.sep, "/"), None)
-             for i, n in enumerate(names)]
-    sheets = {"hudicons": icons, "hudframes": frames_layout(), "hudfx": fx_layout()}
+    per = GRID * GRID
+    # R02 ikony (wave 4): more than 64 icons go on further sheets ui_hudicons_02.png ... (import_ui.py: cell index
+    # (sheet - 1) * 64 + place, Data/UiArt ICONS s = sheet)
+    sheets = {}
+    for k in range(0, len(names), per):
+        part = names[k:k + per]
+        sheets[("hudicons", k // per + 1)] = [
+            (n, (i % GRID) * CELL, (i // GRID) * CELL, CELL, CELL,
+             "file:" + os.path.relpath(os.path.join(ICON_DIR, n + ".svg"), PAGES).replace(os.sep, "/"), None)
+            for i, n in enumerate(part)]
+    sheets[("hudframes", 1)] = frames_layout()
+    sheets[("hudfx", 1)] = fx_layout()
     manifest = {"_": "HUD R02 F0c: tools/icons/build_hud_r02.py; import: tools/icons/import_ui.py --hud <this file>",
                 "cell": CELL, "sheets": {}, "regions": {}, "singles": {}}
-    for atlas, items in sheets.items():
+    for (atlas, n), items in sheets.items():
         overlaps(items)
-        html = os.path.join(PAGES, f"{atlas}.html")
+        html = os.path.join(PAGES, f"{atlas}.html" if n == 1 else f"{atlas}_{n:02d}.html")
         with open(html, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(page(items))
-        file = f"ui_{atlas}_01.png"
+        file = f"ui_{atlas}_{n:02d}.png"
         png = os.path.join(a.out, file)
         if not a.no_render:
             subprocess.run(["bash", RENDER, html, png, str(SIDE), str(SIDE)], check=True, stdout=subprocess.DEVNULL)

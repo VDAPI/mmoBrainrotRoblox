@@ -786,6 +786,12 @@ def run(root, src, ids, dry_run=False, prune=False, key_color=None, only=None, q
     return result
 
 
+def hud_sheet_no(file):
+    """Sheet number of a HUD R02 file ("ui_hudicons_02.png" -> 2), None for any other name."""
+    m = re.fullmatch(r"ui_hud\w+_(\d\d)\.png", file)
+    return int(m.group(1)) if m else None
+
+
 def import_hud(root, manifest_path, ids, dry_run=False, quiet=False):
     """HUD R02 (F0c): takes the sheets, regions and singles of a build_hud_r02.py manifest into art/ui and state["hud"],
     then writes Data/UiArt. Everything else of the registry (cells, singles, MAP_FRAMES of the Graphics import) stays
@@ -800,7 +806,9 @@ def import_hud(root, manifest_path, ids, dry_run=False, quiet=False):
     copies = []
     images = {}
     for file, e in sorted(man["sheets"].items()):
-        if e["atlas"] not in HUD_ATLASES or file != atlas_file(e["atlas"], 1):
+        sheet_no = hud_sheet_no(file)
+        if e["atlas"] not in HUD_ATLASES or not sheet_no or file != atlas_file(e["atlas"], sheet_no) or (
+                sheet_no > 1 and e["atlas"] not in HUD_CELL_ATLASES):
             raise UiError(f"{file}: nie arkusz HUD R02 ({', '.join(HUD_ATLASES)})")
         path = os.path.join(base, file)
         img = Image.open(path).convert("RGBA")
@@ -822,7 +830,9 @@ def import_hud(root, manifest_path, ids, dry_run=False, quiet=False):
             if r["x"] % CELL or r["y"] % CELL or r["w"] != CELL or r["h"] != CELL:
                 raise UiError(f"{key}: komórka poza siatką {CELL} px")
             cell = images[r["file"]].crop((r["x"], r["y"], r["x"] + CELL, r["y"] + CELL))
-            hud["cells"][key] = {"atlas": atlas, "i": (r["y"] // CELL) * GRID + r["x"] // CELL,
+            # R02 ikony: a cell of sheet n counts on from the sheets before it (ICONS s = n)
+            hud["cells"][key] = {"atlas": atlas, "i": (hud_sheet_no(r["file"]) - 1) * PER_SHEET
+                                 + (r["y"] // CELL) * GRID + r["x"] // CELL,
                                  "h": pixel_hash(cell)}
         else:
             hud["regions"][key] = {k: r[k] for k in ("file", "x", "y", "w", "h")}

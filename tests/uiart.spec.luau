@@ -5,6 +5,7 @@
 local fs = require("@lune/fs")
 
 local AchData = require("../src/shared/Data/Achievements")
+local Families = require("../src/shared/Data/Families")
 local Npcs = require("../src/shared/Data/Npcs")
 local Registry = require("../src/shared/Data/UiArt")
 local Sheets = require("../src/shared/Data/UiArtSheets")
@@ -205,6 +206,13 @@ T.describe("HUD R02 sheets (F0c)", function()
 			T.expect({ key, want[key] == true }).toEqual({ key, true })
 		end
 		T.expect(Registry.REGIONS["hudframes/window"].slice).toEqual({ 72, 72, 184, 184 })
+		-- R02 ikony: what the HUD asks for by name (panel medallions, family crests: Data/Families)
+		for _, kind in { "boss", "event", "moon", "tourney", "arena", "timers", "quests" } do
+			T.expect({ kind, UiArt.fileOf(UiArt.hudIcon(`md_{kind}`)) ~= nil }).toEqual({ kind, true })
+		end
+		for _, family in Families.ids do
+			T.expect({ family, UiArt.fileOf(UiArt.hudIcon(`crest_{family}`)) ~= nil }).toEqual({ family, true })
+		end
 	end)
 
 	T.it("draws as before while the sheets have no id", function()
@@ -213,7 +221,12 @@ T.describe("HUD R02 sheets (F0c)", function()
 		T.expect(UiArt.menu("map", { ["ui_hudicons_01.png"] = "" })).toBe("hud/menu_map")
 		T.expect(UiArt.menu("map", up)).toBe("hudicons/map")
 		T.expect(UiArt.menu("mounts", up)).toBe("hudicons/mount")
-		T.expect(UiArt.menu("achievements", up)).toBe("hud/menu_achievements") -- no HUD R02 icon
+		T.expect(UiArt.menu("nothing", up)).toBe("hud/menu_nothing") -- no HUD R02 icon
+		-- R02 ikony: the second icon sheet, and the gear button ("menu") keeps the gear
+		T.expect(UiArt.fileOf("hudicons/walk")).toBe("ui_hudicons_02.png")
+		T.expect(UiArt.menu("whatsnew", up)).toBe("hud/menu_whatsnew") -- its sheet 2 has no id
+		T.expect(UiArt.menu("whatsnew", { ["ui_hudicons_02.png"] = "rbxassetid://13" })).toBe("hudicons/whatsnew")
+		T.expect(UiArt.menu("menu", up)).toBe("hudicons/settings")
 		T.expect(UiArt.tinted("hudicons/map")).toBe(false)
 		T.expect(UiArt.STYLE.hudicons.tint).toBe(false)
 		local id, region = UiArt.regionArt("hudframes/window", {})
