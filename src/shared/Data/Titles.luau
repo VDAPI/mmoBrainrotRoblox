@@ -7,6 +7,7 @@
 -- paths hide them on the wiki (tools/WikiData/Visibility).
 
 local Main = require("./Quests/Main")
+local Side = require("./Quests/Side")
 
 export type Requirement =
 	{ kind: "level", value: number }
@@ -28,6 +29,14 @@ export type Requirement =
 	-- S151: the achievement `id` is done (Data/Achievements; a character achievement in character.ach.done, an account one
 	-- in the context's `ach`, so every character of the account shows an account achievement's title)
 	| { kind: "achievement", id: string }
+	-- Q-poboczne (2026-12-15): every quest of the side arc `arc` is done (character.quests.side.done); `said` = only with
+	-- (`is`) or without (`isNot`) this answer saved for that quest (character.quests.said: the flagship's two endings)
+	| { kind: "sideArc", arc: string, said: SaidReq? }
+	-- Q-poboczne: every side arc of the region `region` (Data/Quests/Side.REGIONS) is done
+	| { kind: "sideRegion", region: string }
+
+-- Q-poboczne: an answer saved for a quest (`is`) or any other / none (`isNot`)
+export type SaidReq = { quest: string, is: string?, isNot: string? }
 
 export type TitleDef = {
 	id: string,
@@ -414,6 +423,51 @@ local list: { TitleDef } = {
 		color = "#5AE0A8",
 	},
 }
+
+-- Q-poboczne (2026-12-15, docs/zespol/questy/R01/poboczne.md, owner: a title for every side arc): the memento of each
+-- arc (side_<arc>, name title.side_<arc>) in its region's colour, the flagship's second ending (side_lanterns_kin: Stach
+-- brought back, side_lanterns: the lantern only) and a title for all arcs of a region (side_region_<map>).
+local SIDE_COLORS: { [string]: string } = {
+	meadows = "#B7D27A",
+	duskwood = "#A99BE0",
+	ashen = "#E8A04A",
+	frostpeak = "#9FD4F0",
+}
+local LANTERN_CHOICE = "side_lampLighter"
+local LANTERN_SAVE = "save" -- the answer that brings Stach back (Data/Quests/Side side_lampLighter)
+local function sideArcReq(arc: string, said: SaidReq?): Requirement
+	return { kind = "sideArc", arc = arc, said = said }
+end
+for _, region in Side.REGION_ORDER do
+	for _, arc in Side.REGIONS[region] do
+		local def: TitleDef = {
+			id = `side_{arc}`,
+			nameKey = `title.side_{arc}`,
+			req = sideArcReq(arc),
+			color = SIDE_COLORS[region],
+		}
+		if arc == "lanterns" then
+			def.req = sideArcReq(arc, { quest = LANTERN_CHOICE, isNot = LANTERN_SAVE })
+			table.insert(list, def)
+			table.insert(list, {
+				id = "side_lanterns_kin",
+				nameKey = "title.side_lanterns_kin",
+				req = sideArcReq(arc, { quest = LANTERN_CHOICE, is = LANTERN_SAVE }),
+				color = "#C9B8FF",
+			})
+		else
+			table.insert(list, def)
+		end
+	end
+end
+for _, region in Side.REGION_ORDER do
+	table.insert(list, {
+		id = `side_region_{region}`,
+		nameKey = `title.side_region_{region}`,
+		req = { kind = "sideRegion", region = region },
+		color = "#FFD27A",
+	})
+end
 
 -- S59: character.title when the player hid the title; nil = never chose, the main path title shows
 local NONE = "none"

@@ -7413,3 +7413,7 @@
   akapity, `Dialogue.offerParts`); odpowiedzi to „Zapytaj (nie musisz)”, każda raz, zapis kolejnych pod
   `said["<quest>/<odp>"]` (pierwsza zostaje w `said[quest]`, bez migracji); prezent nadal jeden na quest (validate).
 - Krok „porozmawiaj”: bez zgadywanki, jedna kwestia albo wybór tonu (`wrong<i>`), każda zalicza; `quest.talk.off*` usunięte.
+
+- 2026-12-15 Q-poboczne: każdy łuk poboczny daje tytuł-pamiątkę (`side_<łuk>`), komplet łuków krainy tytuł `side_region_<mapa>` (wymagania `sideArc` / `sideRegion` w `Data/Titles`). Kosmetyk tylko we flagowcu (kropierz Latarnika przeniesiony na koniec łuku, `side_lastLight`).
+- 2026-12-15 Q-poboczne: łuk flagowy = Latarnie Zmierzchu (6 questów). Odpowiedź „save” w `side_lampLighter` zmienia strony i podziękowania `side_lastLight` oraz tytuł (Latarnik / Siostra Latarnika); inne odpowiedzi = zakończenie z życzenia Wandy.
+- 2026-12-15 Q-poboczne: poboczne 8% poziomu (SPOJNE §1, audyt chciał 9%). Model `Balance.questKills` liczy też spotkania (przywódca + straż, fale obrony, mini-boss) i zbieranie z dropu (`n / szansa`); S94 bazowy model czyta stare poziomy przesuniętych questów Łąk (`LEGACY_SIDE`). Górna granica T-QB3 0,50 -> 0,52.

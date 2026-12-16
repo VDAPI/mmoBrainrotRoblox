@@ -1455,6 +1455,8 @@ export const en: Record<Key, string> = {
   "block.wand.offer.con_potion_resource": "Mana or energy potions of your level",
   "block.wand.offer.con_blessing": "A Heroic blessing of the line picked for the stop",
   "block.titles.req.achievement": "Achievement “{ach}”: {desc}",
+  "block.titles.req.sideArc": "Side quest arc “{ach}” completed",
+  "block.titles.req.sideRegion": "Every side quest arc of {ach}",
   "mech.topic.worldBoss": "World boss",
   "mech.topic.worldBoss.desc": "Hrimvald twice a day: contribution, rewards, mail and items with pity.",
   "mech.topic.dailies": "Daily and weekly contracts",

@@ -149,6 +149,16 @@ local NEW_QUESTS: { [string]: { string } } = {
 		"side_fp_bonetrail",
 		"side_fp_treatise",
 	},
+	-- Q-poboczne (2026-12-15): the new side quests (the lantern arc's trail and end, five Frost Peaks encounters)
+	Qpoboczne = {
+		"side_lanternTrail",
+		"side_lastLight",
+		"side_fp_cairnNight",
+		"side_fp_snareThief",
+		"side_fp_giantThane",
+		"side_fp_watchNight",
+		"side_fp_broodWarden",
+	},
 }
 
 -- Groups of a session that need at least two quests with a companion among its NEW_QUESTS: S102-S105
@@ -524,12 +534,13 @@ describe("Barks: comments (S101b T2)", function()
 		local before = sideState({})
 		local accepted = sideState({ side_bears = { progress = { 0, 0 }, used = {} } })
 		expect(Barks.events(before, accepted)).toEqual({ { quest = "side_bears", kind = "side", event = "accept" } })
-		local almost = sideState({ side_bears = { progress = { 6, 0 }, used = {} } })
-		local half = sideState({ side_bears = { progress = { 7, 0 }, used = {} } })
+		-- Q-poboczne: side_bears = the scarred bear (1) + 4 claws, half at 3 of 5
+		local almost = sideState({ side_bears = { progress = { 1, 1 }, used = {} } })
+		local half = sideState({ side_bears = { progress = { 1, 2 }, used = {} } })
 		expect(Barks.events(accepted, almost)).toEqual({})
 		expect(Barks.events(almost, half)).toEqual({ { quest = "side_bears", kind = "side", event = "half" } })
 		expect(Barks.events(half, half)).toEqual({})
-		local full = sideState({ side_bears = { progress = { 10, 4 }, used = {} } })
+		local full = sideState({ side_bears = { progress = { 1, 4 }, used = {} } })
 		expect(Barks.events(half, full)).toEqual({ { quest = "side_bears", kind = "side", event = "done" } })
 		expect(Barks.events(accepted, full)).toEqual({ { quest = "side_bears", kind = "side", event = "done" } })
 		expect(Barks.events(full, sideState({}))).toEqual({})

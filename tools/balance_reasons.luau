@@ -10335,6 +10335,229 @@ return {
 				why = "audyt-plecak2: new vault upgrades 60 -> 100 in 4 steps of +10 for 5k / 20k / 60k / 150k gold (~2 levels of income at 20, ~1.3-4 at 45, ~1.8-4.5 at 70; backpacks 60 / 100 / 160 cost 5k / 50k / 205k), Skarbiec pass keeps +60; account gold in the vault capped at 1e9",
 			},
 		},
+		-- Q-poboczne (2026-12-15)
+		["Quests/Side:byArc.apiary[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashCaravans[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashCrags[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashOasis[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashProspector[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashRuins[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashSalamanders[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashSpring[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashTombs[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.cemetery[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.charms[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.farm[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ferry[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.forest[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_bones[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_cairn[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_horn[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_icefish[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_saga[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_squire[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_trappers[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_wyrms[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.goblins[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.lanterns[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.masons[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.mill[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.pond[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.quarry[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ravine[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.road[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.rot[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.shrine[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.stable[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.waymarks[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:BAND_SCALE[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): band scales re-settled after the side quests moved levels (side 8 % of a level, SPOJNE 1)",
+			},
+		},
+		["QuestBudget:MONSTER_EXP_MUL[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): regenerated by quest_budget after the side share went 6 -> 8 % (SPOJNE 1) and the side arcs were reworked",
+			},
+		},
+		["QuestBudget:TARGET.side"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side quests 8 % of a level's EXP (SPOJNE 1; the audit asked 9 %, SPOJNE wins)",
+			},
+		},
 		["Bosses:byId.vaelgrath.attacks[wingBuffet].windup"] = {
 			{
 				session = "2026-12-15",

@@ -1453,6 +1453,8 @@ export const pl = {
   "block.wand.offer.con_potion_resource": "Mikstury many albo energii twojego poziomu",
   "block.wand.offer.con_blessing": "Heroiczne błogosławieństwo linii wybranej na postój",
   "block.titles.req.achievement": "Osiągnięcie „{ach}”: {desc}",
+  "block.titles.req.sideArc": "Ukończony łuk zadań pobocznych „{ach}”",
+  "block.titles.req.sideRegion": "Wszystkie łuki zadań pobocznych: {ach}",
   "mech.topic.worldBoss": "Boss świata",
   "mech.topic.worldBoss.desc": "Hrimvald dwa razy dziennie: wkład, nagrody, poczta i przedmioty z pity.",
   "mech.topic.dailies": "Zlecenia dzienne i tygodniowe",

@@ -1209,6 +1209,13 @@ function Basics.titles(ctx: any): any
 					req.desc = Names.of(`ach.{ach.id}.desc`, { goal = AchLogic.goalOf(ach) })
 				end
 			end
+			-- Q-poboczne: a side arc title names its arc (both endings of the flagship read the same here), a region
+			-- title its region
+			if r.kind == "sideArc" and type(r.arc) == "string" then
+				req.name = Names.of(`quest.arc.{r.arc}`)
+			elseif r.kind == "sideRegion" and type(r.region) == "string" then
+				req.name = Names.of(`map.{r.region}.name`)
+			end
 			-- an arena season title carries the season in game ("{season}"): the wiki shows its plain name (S128)
 			local name = if (t :: any).seasonArg then Names.of(`{t.nameKey}.plain`) else Names.of(t.nameKey)
 			table.insert(list, { id = t.id, name = name, color = t.color, req = req })
