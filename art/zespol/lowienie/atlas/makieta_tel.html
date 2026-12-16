@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="../../hud/okno/okno.css"><link rel="stylesheet" href="atlas.css">
+<style>
+.rbx{left:0;top:0;right:0;height:36px;display:flex;gap:8px;align-items:center;padding-left:10px;background:linear-gradient(#000A,#0000)}
+.rbx span{width:28px;height:28px;border-radius:8px;background:#FFFFFF22;border:1px solid #FFFFFF30}
+.wtel { left:0; top:36px; width:844px; height:354px; }
+.wtel .ow-side { width:58px; padding-top:4px; gap:2px; overflow:hidden; }
+.wtel .ow-stab { height:44px; justify-content:center; padding:0; position:relative; flex:none; }
+.wtel .ow-stab .ry, .wtel .ow-stab .fy { width:26px; height:26px; }
+.wtel .ow-stab .n { position:absolute; right:3px; top:2px; margin:0; }
+.wtel .ow-board { padding:8px 10px; display:flex; gap:10px; }
+/* lewa kolumna: lista */
+.lc { width:322px; flex:none; display:flex; flex-direction:column; gap:6px; }
+.lc .ab { height:40px; margin:0; padding:0 10px; gap:10px; }
+.lc .ab .big .t b { font-size:16px; }
+.lc .sp-h { height:44px; gap:7px; }
+.fl-box { position:relative; height:184px; border-radius:4px; overflow:hidden; background:#0005;
+  box-shadow:inset 0 0 0 1px #FFFFFF0C, inset 0 2px 6px #0009; padding-right:14px; }
+.fl-box .ow-scroll { right:3px; top:4px; bottom:4px; width:6px; }
+.fw { display:flex; align-items:center; gap:9px; height:46px; padding:0 8px; box-shadow:0 1px 0 #00000090, 0 2px 0 #FFFFFF07; }
+.fw .md { width:36px; height:36px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#2E4060,#101826 72%); box-shadow:0 0 0 1px #000, 0 0 0 2px var(--b3), inset 0 2px 5px #000C; position:relative; }
+.fw .md .fy { width:30px; height:30px; }
+.fw .nm2 { display:flex; flex-direction:column; min-width:0; line-height:1.2; }
+.fw .nm2 b { font-size:13px; color:var(--rc,var(--text)); white-space:nowrap; }
+.fw .nm2 small { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:4px; white-space:nowrap; }
+.fw .nm2 small .fy { width:14px; height:14px; }
+.fw .rec { margin-left:auto; text-align:right; line-height:1.2; white-space:nowrap; }
+.fw .rec b { display:block; font-size:13px; color:var(--text); }
+.fw .rec span { font-size:12px; color:#F5C451; letter-spacing:1px; } .fw .rec span s { color:#4A5068; text-decoration:none; }
+.fw.sel { background:linear-gradient(90deg,#FFB35C26,#FFB35C08 70%,#0000); box-shadow:inset 3px 0 0 var(--accent2), inset 0 0 0 1px #FFB35C2A; }
+.fw.sel .md { box-shadow:0 0 0 1px #000, 0 0 0 2px var(--accent2), 0 0 8px #FFB35C66, inset 0 2px 5px #000C; }
+.fw.u .md { background:radial-gradient(circle at 50% 40%,#161C2C,#090C14 75%); }
+.fw.u .md::after { content:"?"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 17px/1 var(--title-font); color:#C9D2EA; text-shadow:0 0 5px #000; }
+.fw.u .nm2 b { color:var(--muted); letter-spacing:.12em; }
+.fw.lg .md { box-shadow:0 0 0 1px #000, 0 0 0 2px #E8B84A, 0 0 8px #F5C45155, inset 0 2px 5px #000C; }
+.fw .nw { height:16px; padding:0 4px; border-radius:3px; font-size:12px; font-weight:800; line-height:16px; color:#1A1206; letter-spacing:0;
+  background:linear-gradient(var(--lampHot),var(--accent2)); box-shadow:0 0 0 1px #000; margin-left:5px; vertical-align:1px; }
+/* prawa kolumna: arkusz karty */
+.sh { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; padding:0 2px 0 12px; position:relative;
+  box-shadow:-1px 0 0 #000, -2px 0 0 var(--b2), -3px 0 0 #000; }
+.sh-top { display:flex; align-items:center; gap:8px; height:44px; flex:none; }
+.sbtn { height:44px; min-width:44px; padding:0 12px; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:7px; font-weight:700; font-size:13px; color:var(--stone-text); box-sizing:border-box;
+  background:linear-gradient(var(--stone2),var(--stone)); border:1px solid #000; box-shadow:0 0 0 1px var(--b2), inset 0 1px 0 #FFFFFF26, 0 3px 6px #000A; white-space:nowrap; }
+.sbtn b { color:var(--accent2); font-size:12px; }
+.sbtn.x { padding:0; width:44px; font-size:18px; }
+.sh-top .rar { margin-left:auto; height:22px; padding:0 8px; border-radius:4px; font-size:12px; font-weight:800; color:var(--rc); background:#0B0D14E6; box-shadow:0 0 0 1px #000, inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent); line-height:22px; }
+.hero { display:flex; gap:12px; align-items:center; }
+.hero .md { width:68px; height:68px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 36%,#3A5578,#0E1828 72%); box-shadow:0 0 0 1px #000, 0 0 0 3px var(--rc), 0 0 0 4px #000, 0 0 14px color-mix(in srgb,var(--rc) 45%,transparent), inset 0 3px 10px #000D; }
+.hero .md .fy { width:56px; height:56px; }
+.hero h2 { margin:0; font-family:var(--title-font); font-size:19px; color:var(--rc); text-shadow:0 1px 0 #000; white-space:nowrap; }
+.hero .meta { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; margin-top:1px; }
+.hero .ds { font-size:13px; font-style:italic; color:#E6DCC4; margin-top:3px; line-height:1.3; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; column-gap:14px; border-radius:4px; background:#0005; box-shadow:inset 0 0 0 1px #FFFFFF0A, inset 0 2px 6px #0008; padding:0 10px; }
+.g2 .rw2 { display:flex; align-items:center; gap:7px; height:30px; font-size:13px; box-shadow:0 1px 0 #00000080; }
+.g2 .rw2.w { grid-column:1 / 3; } .g2 .rw2.e { box-shadow:none; }
+.g2 .k { color:var(--muted); display:flex; align-items:center; gap:6px; } .g2 .k .fy, .g2 .k .ry { width:17px; height:17px; }
+.g2 .v { margin-left:auto; font-weight:700; white-space:nowrap; } .g2 .v .st { color:#F5C451; } .g2 .v .st s { color:#4A5068; text-decoration:none; } .g2 .v.gold { color:#F2C94C; }
+.acts { display:flex; gap:8px; margin-top:auto; }
+.acts .sbtn { flex:none; } .acts .sbtn .c { color:var(--accent2); font-size:11px; }
+.acts .btn { flex:1; height:44px; }
+</style></head><body>
+<div class="screen phone dim">
+  <div class="rbx abs"><span></span><span></span></div>
+  <div class="ow tel abs wtel">
+    <div class="ow-head">
+      <div class="ow-q">?</div>
+      <div class="plqw"><div class="plq"><span>Księga statystyk</span></div></div>
+      <div class="ow-x">×</div>
+    </div>
+    <div class="ow-body">
+      <div class="ow-side">
+        <div class="ow-stab"><i data-i="scroll"></i></div><div class="ow-stab"><i data-i="swords"></i></div><div class="ow-stab"><i data-i="wolf"></i></div>
+        <div class="ow-stab on"><i data-f="carp" data-t="sea"></i><span class="n">1</span></div>
+        <div class="ow-stab"><i data-i="hill"></i></div><div class="ow-stab"><i data-i="hammer"></i></div>
+      </div>
+      <div class="ow-board">
+        <div class="lc">
+          <div class="ab">
+            <div class="big"><div class="t">Atlas ryb <b>9 / 17</b></div>
+              <div class="segs"><i class="full" style="flex:4;--p:100%"></i><i style="flex:5;--p:80%"></i><i style="flex:7;--p:86%"></i><i style="flex:4;--p:75%"></i><i style="flex:5;--p:20%"></i><i style="flex:5;--p:20%"></i></div></div>
+            <span class="pl gold"><i data-f="catfish" data-t="gold"></i>1/4</span>
+          </div>
+          <div class="sp-h"><span class="chev">▼</span><span class="nm">Głęboka woda</span><span class="lv">Lv 15</span><span class="wt deep"><i data-f="waves" data-t="deep"></i>Głębina</span><span class="cnt">6/7</span></div>
+          <div class="fl-box">
+            <div class="fw r3"><div class="md"><i data-f="squid" data-t="violet"></i></div><div class="nm2"><b>Mątwa</b><small><i data-f="rod"></i>Wędka Morska</small></div><div class="rec"><b>3,4 kg</b><span>★<s>★★</s></span></div></div>
+            <div class="fw r3 sel"><div class="md"><i data-f="shark" data-t="blue"></i></div><div class="nm2"><b>Rekin Mgielny</b><small><i data-f="rod"></i>Wędka Morska</small></div><div class="rec"><b>38,4 kg</b><span>★★<s>★</s></span></div></div>
+            <div class="fw r4"><div class="md"><i data-f="lantern" data-t="deep" style="--bulb:#FFE680"></i></div><div class="nm2"><b>Ryba-Latarnia<span class="nw">NOWA</span></b><small><i data-f="rod"></i>Wędka Morska</small></div><div class="rec"><b>1,2 kg</b><span>★<s>★★</s></span></div></div>
+            <div class="fw u lg"><div class="md"><i data-f="king" data-u="1"></i></div><div class="nm2"><b>???</b><small><i data-f="rod"></i>Ławica, Wędka Morska</small></div><div class="rec"><b style="color:var(--muted)">-</b></div></div>
+            <div class="ow-scroll"><i style="--t:46%;--h:52%"></i></div>
+          </div>
+        </div>
+        <div class="sh r3">
+          <div class="sh-top"><span class="sbtn"><b>◀</b> Ryby</span><span class="rar">Rzadka</span><span class="sbtn x">✕</span></div>
+          <div class="hero"><div class="md"><i data-f="shark" data-t="blue"></i></div>
+            <div><h2>Rekin Mgielny</h2><div class="meta">Głęboka woda · Wybrzeże Mgieł <span class="ii">i</span></div><div class="ds">Mały, zwinny rekin z mgielnych głębin.</div></div></div>
+          <div class="g2">
+            <div class="rw2 w"><span class="k"><i data-f="rod"></i>Łowisz</span><span class="v">Głębina, Wędka Morska</span></div>
+            <div class="rw2"><span class="k"><i data-f="carp" data-t="bronze"></i>Złowiono</span><span class="v">14</span></div>
+            <div class="rw2"><span class="k"><i data-i="coin"></i>Wartość</span><span class="v gold">● 46</span></div>
+            <div class="rw2 w e"><span class="k"><i data-f="scale"></i>Rekord</span><span class="v">38,4 kg <span class="st">★★<s>★</s></span></span></div>
+          </div>
+          <div class="acts"><span class="sbtn"><span class="c">▶</span>Rozmiar</span><span class="btn primary"><img src="../../hud/ikony/svg/A/map.svg">Pokaż na mapie</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="callout" data-n="1" style="left:70px;top:5px">Wiersz: nazwa, wędka, rekord</div>
+  <div class="callout" data-n="2" style="left:470px;top:5px">Karta obok listy; ◂ Ryby i ✕ po 44 px</div>
+</div>
+<script src="../../hud/okno/okno.js"></script><script src="../../hud/okno/ryciny.js"></script><script src="atlas.js"></script><script src="../../hud/_kit/kit.js"></script>
+</body></html>

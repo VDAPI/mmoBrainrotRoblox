@@ -1,0 +1,113 @@
+/* lowienie.karta_polowu: karta połowu (zastępuje toast „Złowiono: X!”). Bazuje na zmiennych kit.css (?r=A|B|C). */
+:root{
+  --f1:#9DA3AB; --f2:#F7E36A; --f3:#5A9CFF; --f4:#FF7F1F; --f5:#FFB347; /* Data/Rarities nightHex; 5 = Mityczna; tu złota, bez czerwieni (decyzja R02) */
+  --gold:#F2C94C; --shoal:#6FD6E8;
+}
+
+/* ===== scena: noc nad jeziorem (tło gry) ===== */
+.lake{ position:absolute; left:0; right:0; bottom:0; top:46%; overflow:hidden;
+  background:linear-gradient(180deg,#1B2A4A 0%,#15223E 18%,#0F1A31 55%,#0A1224 100%); }
+.lake::before{ content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(180deg,#0000 0 9px,#9FB8E012 9px 10px,#0000 10px 23px,#FFFFFF08 23px 24px);
+  -webkit-mask:linear-gradient(180deg,#0006,#000); mask:linear-gradient(180deg,#0006,#000); }
+.shore{ position:absolute; left:0; right:0; top:calc(46% - 34px); height:44px; }
+.refl{ position:absolute; width:10px; border-radius:6px; filter:blur(3px);
+  background:repeating-linear-gradient(180deg,#FFB35CAA 0 4px,#0000 4px 9px); opacity:.65; }
+.moon{ position:absolute; width:120px; height:36px; border-radius:50%; filter:blur(6px); background:radial-gradient(ellipse,#DCE5F055,#0000 70%); }
+.ripple{ position:absolute; border:2px solid #CFE3FF66; border-radius:50%; transform:translate(-50%,-50%); }
+.pier{ position:absolute; }
+.hero{ position:absolute; }
+
+/* ===== szkic reszty HUD (przygaszony) ===== */
+.sk{ position:absolute; inset:0; opacity:.5; filter:saturate(.6); }
+.sk .mport{ left:16px; top:14px; display:flex; gap:10px; align-items:center; padding:6px 12px 6px 6px; width:290px; }
+.sk .mport .portrait{ width:56px; height:56px; font-size:24px; }
+.sk .menu{ right:200px; top:10px; display:flex; gap:6px; }
+.sk .menu .ibtn img{ width:26px; height:26px; }
+.sk .mm{ right:16px; top:10px; width:168px; height:168px; }
+.sk .trk{ right:16px; top:192px; width:232px; padding:8px 12px; font-size:13px; }
+.sk .ab{ left:50%; transform:translateX(-50%); bottom:12px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.sk .skills{ display:flex; gap:5px; padding:7px 9px; }
+.sk .skills img{ width:30px; height:30px; }
+.sk .chat{ left:14px; bottom:14px; width:300px; height:118px; padding:9px 12px; font-size:13px; line-height:1.45; }
+
+/* ===== KARTA POŁOWU ===== */
+.kp{ position:absolute; display:flex; gap:14px; align-items:center; padding:14px 18px 16px 14px; min-height:104px;
+  background:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--rc) 22%,#0000),#0000 60%), var(--hud-bg), #121828;
+  border:var(--hud-rim); border-top:3px solid var(--rc); border-radius:var(--hud-radius); color:var(--hud-text);
+  box-shadow:var(--hud-glow), inset 0 1px 0 #FFFFFF18, 0 0 22px color-mix(in srgb,var(--rc) 25%,#0000); }
+.kp.r1{ --rc:var(--f1); } .kp.r2{ --rc:var(--f2); } .kp.r3{ --rc:var(--f3); } .kp.r4{ --rc:var(--f4); } .kp.r5{ --rc:var(--f5); }
+.kp .rv{ position:absolute; width:7px; height:7px; border-radius:50%; background:var(--rivet); box-shadow:0 1px 1px #000; }
+.kp .rv.tl{ left:5px; top:6px; } .kp .rv.tr{ right:5px; top:6px; } .kp .rv.bl{ left:5px; bottom:6px; } .kp .rv.br{ right:5px; bottom:6px; }
+/* medalion z ikoną */
+.med{ position:relative; flex:none; width:76px; height:76px; border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#2E3C62,#0E1428 72%); border:3px solid var(--rc);
+  box-shadow:0 0 0 2px #000, 0 0 14px color-mix(in srgb,var(--rc) 55%,#0000), inset 0 0 16px #000C;
+  display:flex; align-items:center; justify-content:center; }
+.med svg{ width:64px; height:64px; filter:drop-shadow(0 2px 2px #000C); }
+.med .cnt{ position:absolute; right:-6px; bottom:-4px; padding:1px 6px; border-radius:9px; background:#0B0F18; border:1px solid var(--rc);
+  font:900 13px var(--body-font); color:#fff; text-shadow:0 1px 2px #000; }
+.kp::after{ content:""; position:absolute; right:10px; bottom:12px; width:120px; height:40px; opacity:.10; pointer-events:none;
+  background:repeating-radial-gradient(ellipse at 100% 100%,#0000 0 6px,#CFE3FF 6px 7.5px); }
+.kp .tx{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.kp .kind{ font:800 10.5px var(--body-font); letter-spacing:.16em; text-transform:uppercase; color:var(--hud-muted); }
+.kp .nm{ font:900 22px/1.1 var(--title-font); color:var(--rc); text-shadow:0 2px 0 #000, 0 0 12px #000; white-space:nowrap; }
+.kp .nm .x{ font:800 16px var(--body-font); color:var(--hud-text); margin-left:4px; }
+.kp .meta{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; white-space:nowrap; }
+.kg{ font:800 17px var(--body-font); color:#fff; }
+.prev{ font-size:12px; color:var(--hud-muted); font-weight:600; }
+.prev b{ color:var(--ok); }
+.stars{ letter-spacing:1px; font-size:17px; color:var(--gold); text-shadow:0 0 6px #F2C94C88, 0 1px 1px #000; }
+.stars i{ font-style:normal; color:#3A4157; text-shadow:none; }
+.val{ display:inline-flex; align-items:center; gap:5px; font-weight:800; color:var(--gold); }
+.val svg{ width:16px; height:16px; }
+.use{ font-size:13.5px; color:var(--hud-text); white-space:nowrap; }
+.use b{ color:var(--label); }
+/* plakietka (NOWY GATUNEK! / REKORD! / LEGENDA!) wisi na górnej krawędzi */
+.tagr{ position:absolute; top:-13px; left:104px; padding:3px 16px 4px; font:900 12.5px var(--title-font); letter-spacing:.12em;
+  color:#1A1206; background:linear-gradient(#FFE0A0,#D9963A); box-shadow:0 3px 8px #000C, inset 0 1px 0 #FFF6;
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%); white-space:nowrap; }
+.tagr.rec{ background:linear-gradient(#C9F2B0,#5FAE4A); }
+.tagr.leg{ background:linear-gradient(#FFF0C0,#E8A530 60%,#B86E14); }
+/* ławica */
+.shoal{ position:absolute; top:-12px; right:14px; box-shadow:0 3px 8px #000C; display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:10px;
+  background:#0B1A26E6; border:1px solid #4FB8CC; color:var(--shoal); font:800 12.5px var(--body-font); }
+/* pasek czasu 3 s */
+.tb{ position:absolute; left:10px; right:10px; bottom:5px; height:3px; border-radius:2px; background:#0008; overflow:hidden; }
+.tb i{ position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,var(--rc),#FFF8); box-shadow:0 0 6px var(--rc); }
+
+/* legendarna: złota podwójna obwódka, promienie za medalionem, iskry (bez czerwieni, bez przesady) */
+.kp.r5{ border:2px solid #E8B25A; border-top:3px solid #FFE2A0;
+  box-shadow:0 0 0 1px #000, 0 0 0 4px #E8A53055, 0 0 30px #FFB34788, inset 0 0 18px #FFB34722; }
+.kp.r5 .med::before{ content:""; position:absolute; left:50%; top:50%; width:170px; height:170px; transform:translate(-50%,-50%); z-index:-1;
+  background:repeating-conic-gradient(from 6deg,#FFD08A66 0 5deg,#0000 5deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 0 25%,#0000 66%); mask:radial-gradient(circle,#000 0 25%,#0000 66%); }
+.kp.r5 .med{ z-index:0; }
+.spark{ position:absolute; width:10px; height:10px; background:radial-gradient(circle,#FFF 0 15%,#FFE2A0 30%,#0000 70%); }
+.spark::before,.spark::after{ content:""; position:absolute; left:50%; top:50%; background:#FFF4D0; transform:translate(-50%,-50%); }
+.spark::before{ width:16px; height:1.5px; } .spark::after{ width:1.5px; height:16px; }
+
+/* skrzynia: lista łupu */
+.loot{ display:grid; grid-template-columns:auto auto; gap:4px 14px; margin-top:4px; }
+.li{ display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; white-space:nowrap; }
+.li svg{ width:20px; height:20px; flex:none; }
+.li b{ font-weight:800; color:#fff; }
+.li.g{ color:var(--gold); }
+
+/* podpowiedź po karcie */
+.recast{ position:absolute; display:inline-flex; align-items:center; gap:8px; padding:4px 12px 4px 5px; border-radius:16px;
+  background:#0B0F18D9; border:1px solid #FFFFFF22; color:var(--hud-text); font-weight:700; font-size:13.5px; box-shadow:0 2px 8px #000A; white-space:nowrap; }
+.recast kbd{ font:800 12px var(--body-font); padding:2px 8px; border-radius:5px; background:linear-gradient(#3A4258,#22283A); border:1px solid #000;
+  box-shadow:inset 0 1px 0 #FFFFFF30, 0 1px 0 #000; color:#fff; }
+
+/* telefon: wąska karta */
+.kp.ph{ padding:8px 12px 10px 8px; gap:10px; min-height:0; }
+.kp.ph .med{ width:50px; height:50px; border-width:2px; }
+.kp.ph .med svg{ width:40px; height:40px; }
+.kp.ph .nm{ font-size:17px; }
+.kp.ph .meta{ font-size:13px; gap:8px; }
+.kp.ph .kg{ font-size:14px; } .kp.ph .stars{ font-size:16px; }
+.kp.ph .tb{ height:4px; bottom:4px; background:#FFFFFF26; }
+.kp.ph .tb i{ background:linear-gradient(90deg,var(--rc),#FFF); }
+.kp.ph .tagr{ left:66px; top:-11px; font-size:11px; padding:2px 13px 3px; }
+

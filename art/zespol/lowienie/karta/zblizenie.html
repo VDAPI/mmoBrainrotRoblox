@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="karta.css">
+<style>
+.sheet{ padding:24px 32px 26px; }
+.grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.cell{ height:262px; position:relative; padding:12px 14px; }
+.cell h3{ display:flex; justify-content:space-between; }
+.cell h3 span{ font-size:13px; color:var(--muted); font-weight:600; }
+.stage{ position:absolute; left:0; right:0; top:46px; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+.stage .kp{ position:relative; width:350px; }
+.note{ position:absolute; left:14px; right:14px; bottom:10px; font-size:12.5px; color:var(--muted); text-align:center; }
+.kp.chest{ --rc:#E8C25A; }
+.lrow{ display:flex; gap:12px; margin-top:4px; }
+.lc{ display:inline-flex; align-items:center; gap:4px; font:800 15px var(--body-font); color:#fff; white-space:nowrap; }
+.lc svg{ width:24px; height:24px; flex:none; filter:drop-shadow(0 1px 1px #000); }
+.lc.g{ color:var(--gold); } .lc.f3{ color:var(--f3); }
+.kp .nm.sm{ font-size:20px; }
+</style></head><body>
+<div class="sheet">
+  <h1>Karta połowu: stany</h1>
+  <p class="sub">Jedna karta na każdy wynik rzutu. Kolor rzadkości niesie rant, medalion i nazwę; tekstu na wierzchu najwyżej 3 linie.</p>
+  <div class="grid">
+    <!-- 1 -->
+    <div class="cell"><h3>1. Zwykła ryba, rekord <span>Łąki</span></h3>
+      <div class="stage">
+        <div class="kp r1"><span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span>
+          <div class="tagr rec">REKORD!</div>
+          <div class="med"><i data-ic="fish" data-c="#B89B5A"></i></div>
+          <div class="tx"><div class="nm">Karp</div>
+            <div class="meta"><span class="kg">3,1 kg</span><span class="stars">★★★</span></div>
+            <div class="meta"><span class="val"><i data-ic="coin"></i>6 złota</span><span class="prev"><b>▲</b> było 2,6 kg</span></div></div>
+          <div class="tb"><i style="width:70%"></i></div></div>
+      </div>
+      <div class="note">Rekord = największa waga gatunku w Atlasie Ryb</div></div>
+    <!-- 2 -->
+    <div class="cell"><h3>2. Rzadsza ryba <span>Głębia, Wybrzeże Mgieł</span></h3>
+      <div class="stage">
+        <div class="kp r3"><span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span>
+          <div class="med"><i data-ic="squid" data-c="#B88AA8"></i></div>
+          <div class="tx"><div class="nm">Mątwa</div>
+            <div class="meta"><span class="kg">1,4 kg</span><span class="stars">★★<i>★</i></span></div>
+            <div class="meta"><span class="val"><i data-ic="coin"></i>34 złota</span></div></div>
+          <div class="tb"><i style="width:70%"></i></div></div>
+      </div>
+      <div class="note">Bez plakietki: ani nowa, ani rekord. Kolor = Heroiczny</div></div>
+    <!-- 3 -->
+    <div class="cell"><h3>3. Mityczna, w ławicy <span>Łąki</span></h3>
+      <div class="stage">
+        <div class="kp r5"><span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span>
+          <div class="tagr leg">LEGENDA!</div>
+          <span class="shoal"><i data-ic="wave"></i>Ławica ×2</span>
+          <span class="spark" style="left:14px;top:10px"></span><span class="spark" style="left:82px;top:86px;transform:scale(.7)"></span><span class="spark" style="right:30px;bottom:18px;transform:scale(.8)"></span>
+          <div class="med"><i data-ic="fish" data-c="#C9A45C"></i></div>
+          <div class="tx"><div class="nm sm">Stary Wąsacz</div>
+            <div class="meta"><span class="kg">14,2 kg</span><span class="stars">★★★</span></div>
+            <div class="meta"><span class="val"><i data-ic="coin"></i>800 złota</span></div></div>
+          <div class="tb"><i style="width:70%"></i></div></div>
+      </div>
+      <div class="note">Rzadkość Mityczna, ale złota (bez czerwieni); karta 5 s</div></div>
+    <!-- 4 -->
+    <div class="cell"><h3>4. Znalezisko <span>Zatoka, Wybrzeże Mgieł</span></h3>
+      <div class="stage">
+        <div class="kp r1" style="--rc:#E6E1D4"><span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span>
+          <span class="shoal"><i data-ic="wave"></i>Ławica ×2</span>
+          <div class="med"><i data-ic="pearl" data-c="#F2EEE4"></i></div>
+          <div class="tx"><div class="kind">Znalezisko</div><div class="nm">Perła <span class="x">×2</span></div>
+            <div class="use"><b>Do czego:</b> u Jubilera za części</div></div>
+          <div class="tb"><i style="width:70%"></i></div></div>
+      </div>
+      <div class="note">Bez wagi i ceny; reszta opisu pod Alt w plecaku</div></div>
+    <!-- 5 -->
+    <div class="cell"><h3>5. Skrzynia z wraku <span>Głębia, Wybrzeże Mgieł</span></h3>
+      <div class="stage">
+        <div class="kp chest" style="align-items:center;width:350px"><span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span>
+          <div class="med"><i data-ic="chest"></i></div>
+          <div class="tx"><div class="kind">Łup</div><div class="nm sm">Skrzynia z Wraku</div>
+            <div class="lrow">
+              <span class="lc g"><i data-ic="coin"></i>750</span>
+              <span class="lc"><i data-ic="dust"></i>×5</span>
+              <span class="lc"><i data-ic="shard"></i>×1</span>
+              <span class="lc f3"><i data-ic="crystal"></i>×1</span>
+            </div></div>
+          <div class="tb"><i style="width:70%"></i></div></div>
+      </div>
+      <div class="note">Jeden rząd: złoto, pył, odłamek, kryształ; nazwy pod Alt</div></div>
+    <!-- 6 telefon -->
+    <div class="cell"><h3>Telefon: wąska karta <span>300 × 66</span></h3>
+      <div class="stage" style="gap:12px">
+        <div class="kp r2 ph" style="width:300px"><span class="rv tl"></span><span class="rv tr"></span>
+          <div class="tagr">NOWY GATUNEK!</div>
+          <div class="med"><i data-ic="fish" data-c="#5A8FA8"></i></div>
+          <div class="tx"><div class="nm">Makrela</div>
+            <div class="meta"><span class="kg">0,9 kg</span><span class="stars">★<i>★★</i></span><span class="val"><i data-ic="coin"></i>16 złota</span></div></div>
+          <div class="tb"><i style="width:70%"></i></div></div>
+        <div class="recast" style="position:relative">Dotknij wody: zarzuć ponownie</div>
+      </div>
+      <div class="note">2 linie; dotyk karty zamyka; cel dotyku 66 px</div></div>
+  </div>
+  <div class="label-chip" data-rodzina-label style="position:absolute;top:24px;left:auto;right:32px"></div>
+</div>
+<script src="../../hud/_kit/kit.js"></script><script src="karta.js"></script></body></html>

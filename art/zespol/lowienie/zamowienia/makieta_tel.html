@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="../../hud/okno/okno.css"><link rel="stylesheet" href="zam.css">
+<style>
+.rbx{left:0;top:0;right:0;height:36px;display:flex;gap:8px;align-items:center;padding-left:10px;background:linear-gradient(#000A,#0000)}
+.rbx span{width:28px;height:28px;border-radius:8px;background:#FFFFFF22;border:1px solid #FFFFFF30}
+.wt { left:0; top:36px; width:844px; height:354px; --hh:44px; }
+.wt .plq { height:30px; font-size:18px; }
+.wt .ow-x { width:44px; height:44px; top:50%; }
+.wt .ow-tabs { height:44px; padding:0 4px; align-items:flex-end; }
+.wt .ow-tab { height:40px; font-size:13px; padding:0 14px; } .wt .ow-tab.on { height:44px; }
+.wt .ow-tabs .slm { margin-left:auto; align-self:center; height:36px; display:flex; align-items:center; gap:14px; padding:0 14px; border-radius:4px; margin-right:2px;
+  background:radial-gradient(ellipse at 40% 30%,#2E3440,#191D26 80%); box-shadow:0 0 0 1px #000, 0 0 0 3px #5A3B20, 0 0 0 4px #000, inset 0 0 10px #000A;
+  font-family:'Fondamento',serif; color:#E9E6DC; font-size:14px; white-space:nowrap; text-shadow:0 0 1px #FFF8; }
+.slm b { color:#F4DDA6; font-family:var(--title-font); font-size:14px; }
+.slm .k { color:#B9B6AE; font-size:13px; } .slm .g { color:#A8E08F; }
+.slm i.sep { width:1px; height:18px; border-left:1px dashed #E9E6DC55; }
+.slm .ry { width:16px; height:16px; vertical-align:-3px; }
+.wt .ow-board { padding:10px 10px 10px 10px; display:flex; flex-direction:column; gap:8px; }
+.wt .ow-board::-webkit-scrollbar { display:none; }
+</style></head><body>
+<div class="screen phone dim">
+  <div class="rbx abs"><span></span><span></span></div>
+  <div class="ow tel abs wt">
+    <div class="ow-head">
+      <div class="ow-q">?</div>
+      <div class="plqw"><div class="plq"><i class="gem"></i><span>Mistrz Wędkarski</span><i class="gem"></i></div></div>
+      <div class="ow-x">×</div>
+    </div>
+    <div class="ow-tabs">
+      <div class="ow-tab"><i data-f="rod"></i>Wędki</div>
+      <div class="ow-tab on"><i data-i="scroll"></i>Zamówienia <span class="n">1</span></div>
+      <div class="slm"><b>Bors</b><i class="sep"></i><span><span class="k">Nowe za</span> 6 h 12 min</span><i class="sep"></i><span><span class="k">Wymiana:</span> <span class="g"><i data-f="swap" data-c="g"></i> 1 darmowa</span></span></div>
+    </div>
+    <div class="ow-body">
+      <div class="ow-board cork">
+        <div class="nrow r3"><i class="pin"></i>
+          <div class="ink"><i data-f="mackerel" data-c="b"></i></div>
+          <div class="ttl"><h3>5 × Makrela</h3><small>Kucharz · Zatoka · poz. 10</small></div>
+          <div class="prg"><div class="tally"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="cnt">3/5 w plecaku</div></div>
+          <div class="rw"><span><i class="cn"></i>180 złota</span><span><i data-f="dust" data-c="b"></i>4 Pył Esencji</span></div>
+          <div class="swp"><i data-f="swap"></i></div>
+          <span class="btn wait act">Oddaj <b>3/5</b></span>
+        </div>
+        <div class="nrow"><i class="pin"></i>
+          <div class="ink gold"><i data-f="pearl"></i></div>
+          <div class="ttl"><h3>1 × Perła</h3><small>Jubiler · Zatoka · poz. 10</small></div>
+          <div class="prg"><div class="okst" style="position:static;transform:rotate(-6deg)">KOMPLET</div><div class="cnt ok">1/1 w plecaku</div></div>
+          <div class="rw"><span><i class="cn"></i>260 złota · <i data-f="chest" data-c="a"></i>1 znalezisko</span><span><i data-f="dust" data-c="b"></i>6 Pył Esencji</span></div>
+          <div class="swp"><i data-f="swap"></i></div>
+          <span class="btn primary act">Oddaj</span>
+        </div>
+        <div class="nrow"><i class="pin"></i>
+          <div class="ink"><i data-f="cod" data-c="g"></i></div>
+          <div class="ttl"><h3>8 × Dorsz</h3><small>Alchemik · Głęboka woda · poz. 15</small></div>
+          <div class="prg"><div class="inkbar" style="--p:37.5%"><i></i></div><div class="cnt">3/8 w plecaku</div></div>
+          <div class="rw"><span><i class="cn"></i>420 złota</span><span><i data-f="dust" data-c="b"></i>8 Pył Esencji</span></div>
+          <div class="swp"><i data-f="swap"></i></div>
+          <span class="btn wait act">Oddaj <b>3/8</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../../hud/okno/okno.js"></script><script src="../../hud/okno/ryciny.js"></script><script src="ikony.js"></script><script src="../../hud/_kit/kit.js"></script>
+</body></html>

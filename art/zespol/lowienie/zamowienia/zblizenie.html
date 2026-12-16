@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="../../hud/okno/okno.css"><link rel="stylesheet" href="zam.css">
+<style>
+.sheet { padding:16px 32px 16px; }
+.sheet h1 { font-size:24px; } .sheet h2 { font-size:19px; margin:0 0 8px; } .sheet .sub { font-size:14px; margin-bottom:16px; }
+.board { border-radius:6px; padding:18px 20px 12px; box-shadow:0 0 0 1px #000, 0 0 0 5px #4E3416, 0 0 0 6px #000, inset 0 0 14px #000A; }
+.st4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; align-items:start; }
+.lab { text-align:center; font:700 14px/1 var(--body-font); color:#F4E7CC; margin-top:2px; text-shadow:0 1px 2px #000; }
+.note { height:404px; } .note .ink { margin-top:10px; width:68px; height:68px; } .note .ink .ry { width:48px; height:48px; } .nrow .act { white-space:nowrap; font-size:13px; } .tally,.inkbar { margin-top:12px !important; }
+.rows { width:828px; display:flex; flex-direction:column; gap:8px; padding:12px 10px; }
+.sec2 { display:flex; gap:24px; margin-top:14px; align-items:flex-start; }
+.notes2 { color:var(--muted); font-size:14px; line-height:1.45; max-width:330px; }
+.notes2 b { color:var(--heading); }
+</style></head><body>
+<div class="sheet">
+  <h1>Tablica Zamówień · stany kartki</h1>
+  <div class="sub">Zamówienia losują się tylko z wód, do których sięga wędka gracza, więc nie ma stanu „poza zasięgiem”.</div>
+  <div class="board cork st4">
+    <div class="col">
+      <i class="pin"></i><div class="note r1"><div class="seal"><i data-f="chef"></i></div><div class="swp"><i data-f="swap"></i></div>
+        <div class="who">Kucharz<small>Tawerna</small></div>
+        <div class="ink"><i data-f="mackerel" data-c="b"></i></div>
+        <h3>5 × Makrela</h3><div class="src">Zatoka · poz. 10</div>
+        <div class="tally"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="cnt">3/5 w plecaku</div>
+        <div class="gap" style="--g:34px"></div>
+        <div class="rwd"><div class="t">Nagroda</div><div class="l"><i class="cn"></i>180 złota</div><div class="l"><i data-f="dust" data-c="b"></i>4 Pył Esencji</div></div>
+      </div>
+      <span class="btn wait">Oddaj <b>3/5</b></span>
+      <div class="lab">W toku · do 5 sztuk kratki</div>
+    </div>
+    <div class="col">
+      <i class="pin"></i><div class="note r2"><div class="seal"><i data-i="potion"></i></div><div class="swp"><i data-f="swap"></i></div>
+        <div class="who">Alchemik<small>Pracownia</small></div>
+        <div class="ink"><i data-f="cod" data-c="g"></i></div>
+        <h3>8 × Dorsz</h3><div class="src">Głęboka woda · poz. 15</div>
+        <div class="inkbar" style="--p:37.5%"><i></i></div>
+        <div class="cnt">3/8 w plecaku</div>
+        <div class="gap" style="--g:34px"></div>
+        <div class="rwd"><div class="t">Nagroda</div><div class="l"><i class="cn"></i>420 złota</div><div class="l"><i data-f="dust" data-c="b"></i>8 Pył Esencji</div></div>
+      </div>
+      <span class="btn wait">Oddaj <b>3/8</b></span>
+      <div class="lab">W toku · powyżej 5 pasek</div>
+    </div>
+    <div class="col">
+      <i class="pin"></i><div class="note r3"><div class="seal"><i data-i="ring"></i></div><div class="swp"><i data-f="swap"></i></div>
+        <div class="who">Jubiler<small>Rynek</small></div>
+        <div class="ink gold"><i data-f="pearl"></i></div>
+        <h3>1 × Perła</h3><div class="src">Zatoka · poz. 10</div>
+        <div class="tally"><i class="on"></i></div>
+        <div class="cnt ok">1/1 w plecaku</div>
+        <div class="gap" style="--g:58px"><div class="okst">KOMPLET</div></div>
+        <div class="rwd"><div class="t">Nagroda</div><div class="l"><i class="cn"></i>260 złota</div><div class="l"><i data-f="dust" data-c="b"></i>6 Pył Esencji</div><div class="l"><i data-f="chest" data-c="a"></i>1 znalezisko</div></div>
+      </div>
+      <span class="btn primary">Oddaj</span>
+      <div class="lab">Gotowe do oddania</div>
+    </div>
+    <div class="col">
+      <i class="pin"></i><div class="note r1 faded"><div class="seal"><i data-f="chef"></i></div>
+        <div class="who">Kucharz<small>Tawerna</small></div>
+        <div class="ink"><i data-f="mackerel" data-c="b"></i></div>
+        <h3>5 × Makrela</h3><div class="src">Zatoka · poz. 10</div>
+        <div class="tally"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="cnt ok">5/5 oddane</div>
+        <div class="gap" style="--g:58px"><div class="okst done">ODDANE</div></div>
+        <div class="rwd"><div class="t">Otrzymano</div><div class="l"><i class="cn"></i>180 złota</div><div class="l"><i data-f="dust" data-c="b"></i>4 Pył Esencji</div></div>
+      </div>
+      <span class="btn gone">Nowe za 6 h 12 min</span>
+      <div class="lab">Oddane · bez ↻</div>
+    </div>
+  </div>
+  <div class="sec2">
+    <div>
+      <h2>Telefon · wiersze 66 px</h2>
+      <div class="board cork rows">
+        <div class="nrow"><i class="pin"></i><div class="ink"><i data-f="mackerel" data-c="b"></i></div>
+          <div class="ttl"><h3>5 × Makrela</h3><small>Kucharz · Zatoka · poz. 10</small></div>
+          <div class="prg"><div class="tally"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="cnt">3/5 w plecaku</div></div>
+          <div class="rw"><span><i class="cn"></i>180 złota</span><span><i data-f="dust" data-c="b"></i>4 Pył Esencji</span></div>
+          <div class="swp"><i data-f="swap"></i></div><span class="btn wait act">Oddaj <b>3/5</b></span></div>
+        <div class="nrow"><i class="pin"></i><div class="ink gold"><i data-f="pearl"></i></div>
+          <div class="ttl"><h3>1 × Perła</h3><small>Jubiler · Zatoka · poz. 10</small></div>
+          <div class="prg"><div class="okst" style="position:static;transform:rotate(-6deg)">KOMPLET</div><div class="cnt ok">1/1 w plecaku</div></div>
+          <div class="rw"><span><i class="cn"></i>260 złota · <i data-f="chest" data-c="a"></i>1 znalezisko</span><span><i data-f="dust" data-c="b"></i>6 Pył Esencji</span></div>
+          <div class="swp"><i data-f="swap"></i></div><span class="btn primary act">Oddaj</span></div>
+        <div class="nrow faded"><i class="pin"></i><div class="ink"><i data-f="cod" data-c="g"></i></div>
+          <div class="ttl"><h3>8 × Dorsz</h3><small>Alchemik · Głęboka woda · poz. 15</small></div>
+          <div class="prg"><div class="okst done" style="position:static;transform:rotate(-6deg)">ODDANE</div><div class="cnt ok">8/8</div></div>
+          <div class="rw"><span><i class="cn"></i>420 złota</span><span><i data-f="dust" data-c="b"></i>8 Pył Esencji</span></div>
+          <div style="width:44px;flex:none"></div><span class="btn gone act">Nowe za 6 h</span></div>
+      </div>
+    </div>
+    <div class="notes2" style="margin-top:30px">
+      <p><b>↻</b> tylko na kartce (44 px). Ile wymian zostało, mówi jedna linia na tabliczce mistrza.</p>
+      <p><b>Oddaj</b> w toku jest kreskowany i pokazuje postęp, aktywny dopiero przy komplecie.</p>
+      <p><b>Pieczęć</b> stoi w pustym polu pod postępem, nigdy na liczbach.</p>
+    </div>
+  </div>
+</div>
+<script src="../../hud/okno/okno.js"></script><script src="../../hud/okno/ryciny.js"></script><script src="ikony.js"></script><script src="../../hud/_kit/kit.js"></script>
+</body></html>

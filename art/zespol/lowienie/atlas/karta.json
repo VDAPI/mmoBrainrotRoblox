@@ -1,0 +1,5 @@
+{"id":"lowienie.atlas","dzial":"Interfejs: okna","tytul":"Atlas ryb","autor":"Projektant UI","etap":"Koncepcja","wersja":"v2",
+"opis":"Zakładka „Ryby” w Księdze statystyk (N). Liczy gatunki: 9 / 17, legendy 1/4. Łowiska wg poziomu pokazują swoje gatunki (ryba złowiona gdzie indziej jest odkryta też tu), znaleziska i kartę ryby z prawej.",
+"zmiana":"Licznik gatunków (17, w tym 4 legendy) zamiast par gatunek-łowisko; komplet łowiska = tytuł. Rozmiar zwinięty do wiersza „▸ Rozmiar”, „Tylko tutaj” pod (i). Bez długich myślników. Telefon: lista wierszy (ikona, nazwa, wędka, rekord) kończy się całym wierszem, karta obok listy z „◂ Ryby” i ✕ 44 px. Wariant B usunięty.",
+"gdzie":"jeszcze nie w grze; docelowo Księga statystyk (N), zakładka Ryby",
+"obrazy":["makieta_pc.png","makieta_tel.png","zblizenie.png"]}

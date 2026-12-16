@@ -1,0 +1,16 @@
+{
+  "id": "lowienie.zamowienia",
+  "dzial": "Interfejs: okna",
+  "tytul": "Tablica Zamówień",
+  "autor": "Projektant UI",
+  "etap": "Koncepcja",
+  "wersja": "v2",
+  "opis": "Zakładka „Zamówienia” u Mistrza Wędkarskiego: korkowa tablica z 3 przypiętymi karteczkami (kto zamawia, ryba i ile, łowisko, postęp, nagroda z etykietą) i łupkowa tabliczka mistrza Borsa (nowe za, oddane dziś, wymiana).",
+  "zmiana": "Wygrał wariant B (korek), ciemne karty usunięte, zakładki Wędki | Zamówienia (licznik gotowych) zostały. Okno NPC 1080×700. Zamówienia tylko z wód w zasięgu wędki (bez stanu „poza zasięgiem”). Na kartce tylko ↻ 44 px, licznik wymian raz na tabliczce. Kratki do 5 sztuk, wyżej pasek. Pieczęć pod postępem. „Oddaj 3/5” kreskowany. Nowy telefon: wiersze 66 px.",
+  "gdzie": "Okno Mistrza Wędkarskiego, zakładka „Zamówienia” (jeszcze nie w grze)",
+  "obrazy": [
+    "makieta_pc.png",
+    "zblizenie.png",
+    "makieta_tel.png"
+  ]
+}

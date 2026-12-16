@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="../../hud/okno/okno.css"><link rel="stylesheet" href="zam.css">
+<style>
+.ghosthud { opacity:.32; filter:saturate(.6); }
+.win { left:100px; top:10px; width:1080px; height:700px; --hh:52px; }
+.win .ow-tabs { height:44px; } .win .ow-tab { height:38px; font-size:14px; padding:0 16px; } .win .ow-tab.on { height:44px; }
+.win .ow-board { padding:20px 22px 16px 22px; display:flex; gap:22px; }
+.win .slate { width:170px; flex:none; align-self:stretch; }
+.notes { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:start; }
+.note { height:440px; }
+.callout { box-sizing:border-box; width:90px; max-width:90px; padding:6px 6px 7px; flex-direction:column; align-items:flex-start; gap:4px; font-size:12px; border-radius:10px; }
+</style></head><body>
+<div class="screen dim">
+  <div class="ghosthud">
+    <div class="hud pad abs" style="left:14px;top:46px;width:230px;height:62px"></div>
+    <div class="minimap abs" style="right:16px;top:50px;width:150px;height:150px"></div>
+  </div>
+  <div class="ow abs win">
+    <div class="ow-head">
+      <div class="ow-q">?</div>
+      <div class="plqw"><div class="plq"><i class="gem"></i><span>Mistrz Wędkarski</span><i class="gem"></i></div></div>
+      <div class="ow-x">×</div>
+    </div>
+    <div class="ow-tabs">
+      <div class="ow-tab"><i data-f="rod"></i>Wędki</div>
+      <div class="ow-tab on"><i data-i="scroll"></i>Zamówienia <span class="n">1</span></div>
+    </div>
+    <div class="ow-body">
+      <div class="ow-board cork">
+        <div class="slate">
+          <div class="md"><i data-f="hook" data-c="a"></i></div>
+          <b>Bors</b><div class="role">Mistrz Wędkarski</div>
+          <div class="qt">„Ryby na dziś.<br>Płacę od ręki.”</div>
+          <hr>
+          <div class="k">Nowe za</div><div class="v">6 h 12 min</div>
+          <hr>
+          <div class="k">Oddane dziś</div><div class="v">0 / 3</div>
+          <hr>
+          <div class="k">Wymiana</div><div class="v g"><i class="ch" data-f="swap" data-c="g"></i>1 darmowa</div>
+        </div>
+        <div class="notes">
+          <div class="col">
+            <i class="pin"></i><div class="note r1"><div class="seal"><i data-f="chef"></i></div><div class="swp"><i data-f="swap"></i></div>
+              <div class="who">Kucharz<small>Tawerna</small></div>
+              <div class="ink"><i data-f="mackerel" data-c="b"></i></div>
+              <h3>5 × Makrela</h3><div class="src">Zatoka · poz. 10</div>
+              <div class="tally"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+              <div class="cnt">3/5 w plecaku</div>
+              <div class="gap" style="--g:58px"></div>
+              <div class="rwd"><div class="t">Nagroda</div>
+                <div class="l"><i class="cn"></i>180 złota</div><div class="l"><i data-f="dust" data-c="b"></i>4 Pył Esencji</div></div>
+            </div>
+            <span class="btn wait">Oddaj <b>3/5</b></span>
+          </div>
+          <div class="col">
+            <i class="pin"></i><div class="note r2"><div class="seal"><i data-i="ring"></i></div><div class="swp"><i data-f="swap"></i></div>
+              <div class="who">Jubiler<small>Rynek</small></div>
+              <div class="ink gold"><i data-f="pearl"></i></div>
+              <h3>1 × Perła</h3><div class="src">Zatoka · poz. 10</div>
+              <div class="tally"><i class="on"></i></div>
+              <div class="cnt ok">1/1 w plecaku</div>
+              <div class="gap" style="--g:62px"><div class="okst">KOMPLET</div></div>
+              <div class="rwd"><div class="t">Nagroda</div>
+                <div class="l"><i class="cn"></i>260 złota</div><div class="l"><i data-f="dust" data-c="b"></i>6 Pył Esencji</div><div class="l"><i data-f="chest" data-c="a"></i>1 znalezisko</div></div>
+            </div>
+            <span class="btn primary">Oddaj</span>
+          </div>
+          <div class="col">
+            <i class="pin"></i><div class="note r3"><div class="seal"><i data-i="potion"></i></div><div class="swp"><i data-f="swap"></i></div>
+              <div class="who">Alchemik<small>Pracownia</small></div>
+              <div class="ink"><i data-f="cod" data-c="g"></i></div>
+              <h3>8 × Dorsz</h3><div class="src">Głęboka woda · poz. 15</div>
+              <div class="inkbar" style="--p:37.5%"><i></i></div>
+              <div class="cnt">3/8 w plecaku</div>
+              <div class="gap" style="--g:56px"></div>
+              <div class="rwd"><div class="t">Nagroda</div>
+                <div class="l"><i class="cn"></i>420 złota</div><div class="l"><i data-f="dust" data-c="b"></i>8 Pył Esencji</div></div>
+            </div>
+            <span class="btn wait">Oddaj <b>3/8</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ow-foot">
+      <div class="side"><span class="pl gold">● 2 450</span><span class="pl"><i data-f="dust" data-c="b"></i>37</span></div>
+    </div>
+  </div>
+  <div class="callout" data-n="1" style="left:5px;top:150px">Zamówienia tylko z wód, do których sięga twoja wędka</div>
+  <div class="callout" data-n="2" style="left:5px;top:430px">Licznik wymian tylko tu, na tabliczce</div>
+  <div class="callout" data-n="3" style="left:1186px;top:110px">↻ na kartce wymienia zamówienie</div>
+  <div class="callout" data-n="4" style="left:1186px;top:330px">Do 5 sztuk kratki, powyżej pasek</div>
+  <div class="callout" data-n="5" style="left:1186px;top:530px">„Oddaj” czeka z licznikiem, aż zbierzesz komplet</div>
+</div>
+<script src="../../hud/okno/okno.js"></script><script src="../../hud/okno/ryciny.js"></script><script src="ikony.js"></script><script src="../../hud/_kit/kit.js"></script>
+</body></html>

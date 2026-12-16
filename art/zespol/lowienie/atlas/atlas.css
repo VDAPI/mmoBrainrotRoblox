@@ -1,0 +1,141 @@
+/* lowienie.atlas v1: zakładka „Ryby” Księgi statystyk. Rama i tablica z hud/okno (okno.css), tu tylko treść. */
+.fy { display:inline-flex; width:24px; height:24px; flex:none; filter:drop-shadow(0 1px 1px #000C); vertical-align:middle; }
+.fy svg { width:100%; height:100%; overflow:visible; }
+.fy.unk { --eng:0; filter:none; opacity:.9; }
+
+/* kolory rzadkości ryb (1..5) */
+:root, [data-r] { --f1:#C3C8D0; --f2:#7FD06A; --f3:#5EA6FF; --f4:#C18BFF; --f5:#F5C451;
+  --w-fresh:#79CBA8; --w-coastal:#86C2F0; --w-deep:#7C9CF5; --w-lava:#FF8A4A; --w-ice:#CDEBFA; }
+
+/* ===== pasek postępu atlasu ===== */
+.ab { display:flex; align-items:center; gap:14px; height:52px; padding:0 12px; margin-bottom:8px; border-radius:4px;
+  background:linear-gradient(90deg,#FFB35C14,#0000 60%),#0006; box-shadow:inset 0 0 0 1px #FFFFFF0C, inset 0 2px 6px #0009; }
+.ab .big { display:flex; flex-direction:column; gap:3px; flex:1; min-width:0; }
+.ab .big .t { display:flex; align-items:baseline; gap:8px; font-family:var(--title-font); font-weight:700; font-size:14px; color:var(--heading); }
+.ab .big .t b { font-size:19px; color:#F4E7CC; font-family:var(--body-font); } .ab .big .t small { font-family:var(--body-font); font-weight:600; font-size:12px; color:var(--muted); }
+.segs { display:flex; gap:3px; height:9px; }
+.segs i { position:relative; height:100%; border-radius:3px; background:#000A; box-shadow:inset 0 1px 2px #000, 0 0 0 1px #FFFFFF10; overflow:hidden; }
+.segs i::after { content:""; position:absolute; left:0; top:0; bottom:0; width:var(--p,0%); background:linear-gradient(180deg,var(--lampHot),var(--accent2) 45%,var(--accent)); }
+.segs i.full::after { background:linear-gradient(180deg,#FFF0B8,#F5C451 45%,#B8862A); box-shadow:0 0 6px #F5C45188; }
+.ab .pl { height:30px; font-size:13px; }
+.ab .pl .fy { width:18px; height:18px; }
+
+/* ===== nagłówek łowiska ===== */
+.sp { margin-top:6px; }
+.sp-h { display:flex; align-items:center; gap:9px; height:36px; padding:0 10px 0 8px; border-radius:5px; border:1px solid #000;
+  background:linear-gradient(var(--stone2),var(--stone)); box-shadow:inset 0 1px 0 #FFFFFF22, inset 0 -5px 8px #0004, 0 2px 4px #0008; color:var(--stone-text); }
+.sp-h .chev { width:14px; color:var(--label); font-size:11px; text-align:center; }
+.sp-h .nm { font-family:var(--title-font); font-weight:700; font-size:14px; color:var(--heading); white-space:nowrap; }
+.sp-h .nm small { font-family:var(--body-font); font-weight:600; font-size:12px; color:var(--muted); margin-left:4px; }
+.sp-h .lv { white-space:nowrap; flex:none; font-size:12px; font-weight:800; color:var(--stone-text); padding:1px 6px; border-radius:4px; background:#0006; box-shadow:0 0 0 1px #000; }
+.wt { display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 7px 0 4px; border-radius:10px; font-size:12px; font-weight:700; white-space:nowrap;
+  color:var(--wc); background:#0B0D14D9; box-shadow:0 0 0 1px #000, inset 0 0 0 1px color-mix(in srgb, var(--wc) 45%, transparent); }
+.wt .fy { width:15px; height:15px; }
+.wt.fresh { --wc:var(--w-fresh); } .wt.coastal { --wc:var(--w-coastal); } .wt.deep { --wc:var(--w-deep); } .wt.lava { --wc:var(--w-lava); } .wt.ice { --wc:var(--w-ice); }
+.sp-h .cnt { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:var(--stone-text); white-space:nowrap; }
+.sp-h .cnt .mb { width:54px; height:6px; border-radius:3px; background:#000A; box-shadow:inset 0 1px 2px #000; overflow:hidden; }
+.sp-h .cnt .mb i { display:block; height:100%; background:linear-gradient(var(--lampHot),var(--accent)); }
+.sp-h.done { box-shadow:inset 0 1px 0 #FFFFFF22, inset 0 -5px 8px #0004, 0 2px 4px #0008, inset 3px 0 0 #F5C451; }
+.sp-h.done .cnt { color:#F5C451; }
+.ttl { display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 8px; border-radius:4px; font-size:12px; font-weight:700; color:#2A1A04;
+  background:linear-gradient(#FFF0B8,#F5C451 50%,#C08A2A); box-shadow:0 0 0 1px #000, inset 0 1px 0 #FFF8; white-space:nowrap; }
+.sp-h.lock { opacity:.62; } .sp-h.lock .nm { color:var(--muted); }
+
+/* ===== kafelki ryb ===== */
+.tiles { display:grid; grid-template-columns:repeat(7, 1fr); gap:7px; padding:9px 5px 3px 4px; }
+.ft { position:relative; height:114px; border-radius:5px; display:flex; flex-direction:column; align-items:center; padding-top:7px; gap:3px;
+  background:radial-gradient(90% 60% at 50% 20%,#FFFFFF08,#0000 70%), linear-gradient(170deg,#232A40,#121624 85%);
+  box-shadow:0 0 0 1px #000, 0 0 0 2px #FFFFFF0C, inset 0 2px 8px #000C; }
+.ft .md { position:relative; width:56px; height:56px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#2E4060,#101826 72%); box-shadow:0 0 0 1px #000, 0 0 0 2px var(--b3), 0 0 0 3px #000A, inset 0 2px 6px #000C; }
+.ft .md .fy { width:46px; height:46px; }
+.ft b { font-size:12px; font-weight:700; line-height:1.15; text-align:center; color:var(--rc,var(--text)); padding:0 3px; max-height:28px; overflow:hidden; }
+.ft .stars { font-size:12px; line-height:1; letter-spacing:1px; color:#F5C451; text-shadow:0 1px 0 #000; position:absolute; bottom:5px; }
+.ft .stars s { color:#4A5068; text-decoration:none; }
+.ft.r1 { --rc:var(--f1); } .ft.r2 { --rc:var(--f2); } .ft.r3 { --rc:var(--f3); } .ft.r4 { --rc:var(--f4); } .ft.r5 { --rc:var(--f5); }
+/* nieznana */
+.ft.u .md { background:radial-gradient(circle at 50% 40%,#161C2C,#090C14 75%); }
+.ft.u .md .fy { opacity:.95; }
+.ft.u .md::after { content:"?"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 24px/1 var(--title-font); color:#C9D2EA; text-shadow:0 0 6px #000, 0 1px 0 #000; }
+.ft.u b { color:var(--muted); letter-spacing:.12em; }
+.ft .hint { position:absolute; bottom:5px; display:flex; align-items:center; gap:3px; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; }
+.ft .hint .fy { width:14px; height:14px; }
+/* legenda: złota ramka */
+.ft.lg { background:radial-gradient(90% 60% at 50% 20%,#F5C45118,#0000 70%), linear-gradient(170deg,#2E2A30,#16141C 85%);
+  box-shadow:0 0 0 1px #000, 0 0 0 3px #D9A63A, 0 0 0 4px #000, 0 0 12px #F5C45155, inset 0 0 14px #F5C45122, inset 0 2px 8px #000C; }
+.ft.lg .md { box-shadow:0 0 0 1px #000, 0 0 0 3px #E8B84A, 0 0 0 4px #000, 0 0 10px #F5C45166, inset 0 2px 6px #000C; }
+.ft.lg::before { content:"★"; position:absolute; left:5px; top:4px; font-size:12px; color:#F5C451; text-shadow:0 1px 0 #000; }
+/* wybrana */
+.ft.sel { box-shadow:0 0 0 1px #000, 0 0 0 3px var(--accent2), 0 0 0 4px #000, 0 0 14px #FFB35C66, inset 0 0 14px #FFB35C22, inset 0 2px 8px #000C; }
+.ft.sel .md { box-shadow:0 0 0 1px #000, 0 0 0 2px var(--accent2), 0 0 8px #FFB35C66, inset 0 2px 6px #000C; }
+/* nowa */
+.ft .nw { position:absolute; right:-3px; top:-4px; height:17px; padding:0 5px; border-radius:4px; font-size:12px; font-weight:800; line-height:17px; color:#1A1206;
+  background:linear-gradient(var(--lampHot),var(--accent2)); box-shadow:0 0 0 1px #000, 0 2px 4px #0008; }
+
+/* ===== znaleziska i nagroda ===== */
+.fr { display:flex; align-items:center; gap:6px; height:38px; margin-top:6px; padding:0 8px; border-radius:4px; background:#0005; box-shadow:inset 0 0 0 1px #FFFFFF0A, inset 0 2px 5px #0008; }
+.fr .lb { font-family:var(--title-font); font-weight:700; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--label); margin-right:4px; white-space:nowrap; }
+.fc { display:flex; align-items:center; gap:6px; height:30px; padding:0 9px 0 4px; border-radius:15px; background:#0B0D14E6; box-shadow:0 0 0 1px #000, inset 0 0 0 1px #FFFFFF14; font-size:12px; font-weight:700; white-space:nowrap; }
+.fc .fy { width:22px; height:22px; }
+.fc em { font-style:normal; font-weight:600; color:var(--muted); }
+.fc.u { color:var(--muted); } .fc.u .q { position:static; width:22px; height:22px; border-radius:50%; background:#000; box-shadow:0 0 0 1px #4A5576; color:#C9D2EA; display:flex; align-items:center; justify-content:center; font:800 13px/1 var(--title-font); min-width:0; padding:0; }
+.rw { display:flex; align-items:center; gap:7px; height:26px; padding:0 4px; margin-top:4px; font-size:12px; font-weight:600; color:var(--muted); }
+.rw .ry, .rw .fy { width:18px; height:18px; }
+.rw b { color:var(--heading); }
+.rw.got b { color:#F5C451; } .rw .ok { color:var(--ok); font-weight:800; }
+
+/* ===== karta ryby ===== */
+.cd { display:flex; flex-direction:column; gap:8px; min-height:0; }
+.cd-art { position:relative; height:150px; border-radius:5px; overflow:hidden; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(70% 70% at 50% 60%,#2A5578,#0F2238 60%,#07101C);
+  box-shadow:0 0 0 1px #000, 0 0 0 2px var(--b3), 0 0 0 3px #000, inset 0 0 24px #000C; }
+.cd-art .rip { position:absolute; inset:0; }
+.cd-art .md { position:relative; width:116px; height:116px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 36%,#3A5578,#0E1828 72%); box-shadow:0 0 0 1px #000, 0 0 0 3px var(--rc), 0 0 0 4px #000, 0 0 22px color-mix(in srgb,var(--rc) 50%,transparent), inset 0 3px 10px #000D; }
+.cd-art .md .fy { width:96px; height:96px; }
+.cd-art .rar { position:absolute; left:8px; top:8px; height:20px; padding:0 7px; border-radius:4px; font-size:12px; font-weight:800; color:var(--rc); background:#0B0D14E6; box-shadow:0 0 0 1px #000, inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent); line-height:20px; }
+.cd-art .new { position:absolute; right:8px; top:8px; }
+.cd h2 { margin:2px 0 0; font-family:var(--title-font); font-size:20px; color:var(--rc); text-shadow:0 1px 0 #000; }
+.cd .meta { font-size:12px; color:var(--muted); margin-top:-4px; display:flex; align-items:center; gap:6px; }
+.cd .ds { font-size:13px; font-style:italic; color:#E6DCC4; line-height:1.35; }
+.cd .rows { display:flex; flex-direction:column; border-radius:4px; background:#0005; box-shadow:inset 0 0 0 1px #FFFFFF0A, inset 0 2px 6px #0008; padding:2px 10px; }
+.cd .rw2 { display:flex; align-items:center; gap:8px; height:32px; font-size:13px; box-shadow:0 1px 0 #00000080, 0 2px 0 #FFFFFF06; }
+.cd .rw2:last-child { box-shadow:none; }
+.cd .rw2 .k { color:var(--muted); display:flex; align-items:center; gap:6px; }
+.cd .rw2 .k .fy, .cd .rw2 .k .ry { width:18px; height:18px; }
+.cd .rw2 .v { margin-left:auto; font-weight:700; color:var(--text); white-space:nowrap; display:flex; align-items:center; gap:6px; }
+.cd .rw2 .v .st { color:#F5C451; letter-spacing:1px; } .cd .rw2 .v .st s { color:#4A5068; text-decoration:none; }
+.cd .rw2 .v.gold { color:#F2C94C; }
+.cd .btn { width:100%; height:40px; }
+.r1 { --rc:var(--f1); } .r2 { --rc:var(--f2); } .r3 { --rc:var(--f3); } .r4 { --rc:var(--f4); } .r5 { --rc:var(--f5); }
+.ttl.off { color:var(--muted); background:#0B0D14CC; box-shadow:0 0 0 1px #000, inset 0 0 0 1px #F5C45155; font-weight:600; }
+.ttl.off::before { content:"★"; color:#B8913C; font-size:11px; }
+/* skala rozmiaru w karcie */
+.sz { padding:6px 10px 4px; border-radius:4px; background:#0005; box-shadow:inset 0 0 0 1px #FFFFFF0A, inset 0 2px 6px #0008; }
+.szl { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--label); font-family:var(--title-font); letter-spacing:.06em; text-transform:uppercase; }
+.szl em { font-family:var(--body-font); font-style:normal; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:600; }
+.szb { position:relative; height:10px; margin:16px 0 4px; border-radius:5px; background:#000A; box-shadow:inset 0 1px 2px #000, 0 0 0 1px #FFFFFF10; }
+.szb i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:linear-gradient(180deg,#9FD0FF,#5EA6FF 50%,#2C5FA8); }
+.szb b { position:absolute; top:-16px; transform:translateX(-10%); font-size:12px; color:#F5C451; text-shadow:0 1px 0 #000; white-space:nowrap; }
+.szb b:last-of-type { transform:translateX(-80%); }
+.szb u { position:absolute; top:-3px; width:4px; height:16px; margin-left:-2px; border-radius:2px; background:#FFF; box-shadow:0 0 0 1px #000, 0 0 6px #FFFA; }
+.szn { position:relative; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.szn span:nth-child(2) { position:absolute; left:52%; transform:translateX(-30%); }
+.also { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); padding:0 2px; }
+.also .fy { width:18px; height:18px; }
+.cd { height:100%; } .cd > .btn { margin-top:auto; }
+
+/* ===== v2 ===== */
+/* (i) przy karcie: szczegóły pod dymkiem */
+.ii { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; flex:none;
+  font:italic 800 12px/1 Georgia,serif; color:#1A1206; background:linear-gradient(#FFE6B0,var(--accent2)); box-shadow:0 0 0 1px #000, inset 0 1px 0 #FFF8; }
+.tipb { position:absolute; z-index:8; width:230px; padding:9px 11px; border-radius:6px; font-size:12px; line-height:1.4; color:var(--text);
+  background:linear-gradient(#1C2132,#10131E); box-shadow:0 0 0 1px #000, 0 0 0 2px var(--b2), 0 0 0 3px #000, 0 8px 18px #000C; }
+.tipb b { color:var(--heading); }
+.tipb::before { content:""; position:absolute; top:-7px; left:var(--ax,20px); width:12px; height:12px; transform:rotate(45deg);
+  background:#1C2132; box-shadow:-1px -1px 0 #000, -2px -2px 0 var(--b2); }
+/* zwinięty wiersz „▸ Rozmiar” */
+.cd .rw2.more .k { color:var(--accent2); font-weight:700; }
+.cd .rw2.more .k .chev2 { font-size:11px; width:18px; text-align:center; }
+.cd .rw2.more .v { color:var(--muted); font-weight:600; }
+.cd .rw2.more { cursor:pointer; }

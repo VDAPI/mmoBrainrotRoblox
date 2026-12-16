@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="karta.css">
+<style>
+.screen{ background-position:center 18%; }
+.lake{ top:44%; }
+.sk .mport{ left:8px; top:8px; width:220px; padding:4px 10px 4px 4px; }
+.sk .mport .portrait{ width:44px; height:44px; font-size:20px; }
+.sk .mm{ right:10px; top:8px; width:96px; height:96px; }
+.stk{ left:8px; width:200px; height:44px; padding:6px 12px; font-size:12px; display:flex; align-items:center; gap:6px; }
+.joy{ left:40px; bottom:26px; width:110px; height:110px; border-radius:50%; background:#0B0F1866; border:2px solid #FFFFFF30; }
+.joy::after{ content:""; position:absolute; left:33px; top:33px; width:44px; height:44px; border-radius:50%; background:#FFFFFF30; }
+.atk{ right:24px; bottom:22px; width:76px; height:76px; border-radius:50% !important; }
+.atk img{ width:44px; height:44px; }
+.arc{ position:absolute; width:52px; height:52px; border-radius:50% !important; }
+.arc img{ width:30px; height:30px; }
+</style></head><body>
+<div class="screen phone lot">
+  <div class="lake"></div>
+  <svg class="abs" style="left:0;top:0" width="844" height="390" viewBox="0 0 844 390">
+    <defs><radialGradient id="lampg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD08A" stop-opacity=".9"/><stop offset="1" stop-color="#FFB35C" stop-opacity="0"/></radialGradient>
+      <linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3424"/><stop offset="1" stop-color="#2A1C12"/></linearGradient></defs>
+    <path d="M0 172 L0 150 L30 152 L48 136 L70 150 L100 140 L124 126 L146 146 L190 142 L230 132 L270 148 L330 146 L380 150 L440 146 L500 150 L560 142 L600 128 L630 146 L680 140 L720 124 L750 144 L800 138 L844 142 L844 172 Z" fill="#0A1222"/>
+    <g fill="#141A2A"><rect x="380" y="140" width="20" height="14"/><path d="M377 141 L390 131 L403 141 Z"/><rect x="410" y="142" width="24" height="12"/><path d="M407 143 L422 133 L437 143 Z"/></g>
+    <g fill="#FFC46A"><rect x="386" y="145" width="4" height="4"/><rect x="418" y="146" width="4" height="4"/></g>
+    <path d="M0 172 H844" stroke="#2A3A5C" stroke-width="2"/>
+    <path d="M300 390 L372 300 L476 300 L540 390 Z" fill="url(#pl)" stroke="#120C07" stroke-width="2"/>
+    <g stroke="#120C07" stroke-width="2" opacity=".8"><path d="M366 308 H481"/><path d="M357 320 H488"/><path d="M346 334 H496"/><path d="M333 351 H506"/><path d="M318 370 H519"/></g>
+    <g transform="translate(424 262) scale(.62)">
+      <ellipse cx="0" cy="118" rx="34" ry="7" fill="#000" opacity=".45"/>
+      <path d="M-14 66 L-16 116 L-4 116 L-2 70 Z M2 70 L4 116 L16 116 L14 66 Z" fill="#2A2234" stroke="#0B0F18" stroke-width="2"/>
+      <path d="M-22 14 Q0 4 22 14 L28 80 Q0 90 -28 80 Z" fill="#3C5A86" stroke="#0B0F18" stroke-width="2.4"/>
+      <path d="M-26 56 H26" stroke="#6A4A2A" stroke-width="5"/>
+      <path d="M-22 18 Q-34 30 -30 52" fill="none" stroke="#3C5A86" stroke-width="7" stroke-linecap="round"/>
+      <path d="M22 18 Q38 14 44 -4" fill="none" stroke="#3C5A86" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="0" cy="-6" r="17" fill="#2E4670" stroke="#0B0F18" stroke-width="2.4"/>
+    </g>
+    <path d="M451 262 L540 168" stroke="#7A5634" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M540 168 Q600 180 640 250" fill="none" stroke="#E8EEF8" stroke-opacity=".7" stroke-width="1"/>
+    <ellipse cx="640" cy="254" rx="22" ry="6" fill="none" stroke="#CFE3FF66" stroke-width="1.5"/>
+    <circle cx="640" cy="250" r="4" fill="#E8443A" stroke="#0B0F18"/>
+  </svg>
+  <div class="sk">
+    <div class="abs hud mport"><span class="portrait">🎣</span><div style="flex:1"><b style="font-family:var(--title-font);font-size:13px">Wojmir</b>
+      <div class="bar hp thin" style="margin-top:4px"><i style="width:100%"></i></div><div class="bar mana thin" style="margin-top:3px"><i style="width:80%"></i></div></div></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs hud stk" style="top:72px"><b>Wędkarz</b> <span class="hud-muted">3/5</span></div>
+    <div class="abs joy"></div>
+    <span class="abs ibtn atk"><img src="../../hud/ikony/svg/A/attack.svg"></span>
+    <span class="ibtn arc" style="right:118px;bottom:22px"><img src="../../hud/ikony/svg/A/sk_whirl.svg"></span><span class="ibtn arc" style="right:112px;bottom:84px"><img src="../../hud/ikony/svg/A/sk_shield.svg"></span>
+    <span class="ibtn arc" style="right:66px;bottom:126px"><img src="../../hud/ikony/svg/A/sk_fire.svg"></span><span class="ibtn arc" style="right:8px;bottom:134px"><img src="../../hud/ikony/svg/A/sk_slash.svg"></span>
+  </div>
+
+  <div class="kp r1 ph" style="left:290px;top:52px;width:264px"><span class="rv tl"></span><span class="rv tr"></span>
+    <div class="tagr">NOWY GATUNEK!</div>
+    <div class="med"><i data-ic="fish" data-c="#B89B5A"></i></div>
+    <div class="tx"><div class="nm">Karp</div>
+      <div class="meta"><span class="kg">1,8 kg</span><span class="stars">★★<i>★</i></span><span class="val"><i data-ic="coin"></i>6 złota</span></div></div>
+    <div class="tb"><i style="width:62%"></i></div></div>
+  <div class="recast" style="left:310px;top:130px">Dotknij wody: zarzuć ponownie</div>
+
+  <span class="callout" data-n="1" style="left:580px;top:116px;max-width:150px">W miejscu panelu minigry; dotyk zamyka</span>
+  <span class="callout" data-n="2" style="left:236px;top:176px;max-width:190px">2 linie: nazwa, waga, gwiazdki, cena w złocie</span>
+  <div class="label-chip" data-rodzina-label style="top:auto;bottom:8px;left:auto;right:150px"></div>
+</div>
+<script src="../../hud/_kit/kit.js"></script><script src="karta.js"></script></body></html>

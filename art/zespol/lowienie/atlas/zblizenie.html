@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="../../hud/okno/okno.css"><link rel="stylesheet" href="atlas.css">
+<style>
+body { margin:0; } .sheet { height:780px; box-sizing:border-box; }
+.brd { border-radius:6px; padding:18px 20px; background:linear-gradient(180deg,var(--board2),var(--board)); box-shadow:0 0 0 1px #000, 0 0 0 2px var(--b3), 0 0 0 3px var(--b2), 0 0 0 4px #000, inset 0 8px 16px #0009; }
+.row7 { display:grid; grid-template-columns:repeat(7, 132px); gap:28px; justify-content:center; }
+.row7 .ft { height:150px; } .row7 .ft .md { width:76px; height:76px; } .row7 .ft .md .fy { width:62px; height:62px; } .row7 .ft b { font-size:14px; max-height:34px; } .row7 .ft .stars { font-size:15px; }
+.row7 .ft.u .md::after { font-size:30px; }
+.cap { text-align:center; font-size:13px; color:var(--muted); margin-top:10px; font-weight:600; } .cap b { display:block; color:var(--heading); font-size:14px; }
+.ft.lk .md { filter:grayscale(.6) brightness(.7); } .ft.lk .md::before { content:""; }
+.h3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:22px; margin-top:22px; }
+.h3 .sp-h { margin-top:0; }
+.chips { display:flex; gap:14px; align-items:center; justify-content:center; margin-top:22px; }
+.fc.lk { color:var(--muted); } .fc.lk .fy { opacity:.6; }
+.c3 { display:grid; grid-template-columns:repeat(3, 300px); gap:44px; justify-content:center; margin-top:26px; align-items:start; }
+.c3 .cd { height:auto; } .c3 .pc { position:relative; padding:10px; border-radius:5px; background:#0003; }
+.c3 .sz { margin-top:6px; }
+.c3 .meta { margin-top:0; }
+</style></head><body>
+<div class="sheet">
+  <h1>Atlas ryb: stany</h1><p class="sub">Kafelek gatunku, nagłówek łowiska, znalezisko, rozmiar i (i) w karcie</p>
+  <div class="brd">
+    <div class="row7">
+      <div><div class="ft r1"><div class="md"><i data-f="carp" data-t="bronze"></i></div><b>Karp</b><span class="stars">★★<s>★</s></span></div><div class="cap"><b>Złowiona</b>ikona, nazwa, ★ rekordu</div></div>
+      <div><div class="ft r3 sel"><div class="md"><i data-f="shark" data-t="blue"></i></div><b>Rekin Mgielny</b><span class="stars">★★<s>★</s></span></div><div class="cap"><b>Wybrana</b>bursztynowa obwódka</div></div>
+      <div><div class="ft r4"><span class="nw">NOWA</span><div class="md"><i data-f="lantern" data-t="deep" style="--bulb:#FFE680"></i></div><b>Ryba-Latarnia</b><span class="stars">★<s>★★</s></span></div><div class="cap"><b>Nowa</b>do pierwszego otwarcia</div></div>
+      <div><div class="ft u"><div class="md"><i data-f="carp" data-u="1"></i></div><b>???</b><span class="hint">rzadka</span></div><div class="cap"><b>Nieznana</b>sylwetka i „?”</div></div>
+      <div><div class="ft u lk"><div class="md"><i data-f="squid" data-u="1"></i></div><b>???</b><span class="hint"><i data-f="rod"></i>Wędka Morska</span></div><div class="cap"><b>Za słaba wędka</b>nazwa wędki</div></div>
+      <div><div class="ft u lg"><div class="md"><i data-f="king" data-u="1"></i></div><b>???</b><span class="hint">ławica</span></div><div class="cap"><b>Legenda</b>złota ramka, „ławica”</div></div>
+      <div><div class="ft r5 lg"><div class="md"><i data-f="catfish" data-t="gold"></i></div><b>Stary Wąsacz</b><span class="stars">★★★</span></div><div class="cap"><b>Legenda złowiona</b>złota nazwa</div></div>
+    </div>
+    <div class="h3">
+      <div><div class="sp-h"><span class="chev">▼</span><span class="nm">Zatoka</span><span class="lv">Lv 10</span><span class="wt coastal"><i data-f="waves" data-t="blue"></i>Przybrzeżna</span><span class="cnt">4/5<span class="mb"><i style="width:80%"></i></span></span></div><div class="cap"><b>Otwarte</b>ile gatunków łowiska znasz</div></div>
+      <div><div class="sp-h done"><span class="chev">▶</span><span class="nm">Szepczące Łąki</span><span class="lv">Lv 1</span><span class="cnt"><span class="ttl">✓ Rybak z Łąk</span>4/4</span></div><div class="cap"><b>Komplet</b>złoty tytuł, zwija się samo</div></div>
+      <div><div class="sp-h lock"><span class="chev">▶</span><span class="nm">Przerębel</span><span class="lv">Lv 75</span><span class="wt ice"><i data-f="waves" data-t="ice"></i>Lód</span><span class="cnt">1/5</span></div><div class="cap"><b>Za wysoko</b>przygaszone; Złotopłetwy już się liczy</div></div>
+    </div>
+    <div class="chips">
+      <span class="fc"><i data-f="pearl" data-t="pearl"></i>Perła <em>· jubiler</em></span>
+      <span class="fc"><i data-f="crystal" data-t="ember"></i>Odłamek Żaru <em>· alchemik, 3 dziennie</em></span>
+      <span class="fc u"><span class="q">?</span>???</span>
+      <span class="fc lk"><i data-f="rod"></i>Znaleziska od Wędki Dębowej</span>
+    </div>
+    <div class="c3">
+      <div><div class="pc cd r3"><div class="rows">
+        <div class="rw2"><span class="k"><i data-f="scale"></i>Rekord</span><span class="v">38,4 kg <span class="st">★★<s>★</s></span></span></div>
+        <div class="rw2 more"><span class="k"><span class="chev2">▶</span>Rozmiar</span><span class="v">do ★★★: 6,6 kg</span></div></div></div>
+        <div class="cap"><b>Rozmiar zwinięty</b>domyślnie jeden wiersz</div></div>
+      <div><div class="pc cd r3"><div class="rows">
+        <div class="rw2"><span class="k"><i data-f="scale"></i>Rekord</span><span class="v">38,4 kg <span class="st">★★<s>★</s></span></span></div>
+        <div class="rw2 more"><span class="k"><span class="chev2">▼</span>Rozmiar</span><span class="v">do ★★★: 6,6 kg</span></div></div>
+        <div class="sz"><div class="szb"><i style="width:77%"></i><b style="left:0%">★</b><b style="left:52%">★★</b><b style="left:90%">★★★</b><u style="left:77%"></u></div>
+          <div class="szn"><span>0</span><span>26 kg</span><span>45 kg</span></div></div></div>
+        <div class="cap"><b>Rozmiar rozwinięty</b>skala gwiazdek, Ty = biała kreska</div></div>
+      <div><div class="pc cd r3" style="height:150px"><h2 style="margin:0">Rekin Mgielny</h2>
+        <div class="meta">Głęboka woda · Wybrzeże Mgieł <span class="ii">i</span></div>
+        <div class="tipb" style="left:40px;top:68px;--ax:186px;width:220px"><b>Tylko tutaj.</b> Pływa przy wraku.</div></div>
+        <div class="cap"><b>Dymek (i)</b>najechanie / dotyk; reszta wiedzy tutaj</div></div>
+    </div>
+  </div>
+</div>
+<script src="../../hud/okno/ryciny.js"></script><script src="atlas.js"></script><script src="../../hud/_kit/kit.js"></script>
+</body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../hud/_kit/kit.css"><link rel="stylesheet" href="karta.css">
+<style>
+.screen{ background-position:center 20%; }
+</style></head><body>
+<div class="screen lot">
+  <!-- jezioro nocą -->
+  <div class="lake"></div>
+  <svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+    <defs>
+      <linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3424"/><stop offset="1" stop-color="#2A1C12"/></linearGradient>
+      <radialGradient id="lampg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD08A" stop-opacity=".9"/><stop offset="1" stop-color="#FFB35C" stop-opacity="0"/></radialGradient>
+    </defs>
+    <!-- drugi brzeg: las i wioska -->
+    <path d="M0 336 L0 300 L30 304 L44 284 L58 302 L80 290 L96 272 L112 296 L140 286 L160 266 L178 292 L210 288 L236 276 L262 296 L300 292 L320 278 L344 298 L380 300 L420 290 L470 300 L520 294 L560 300 L600 296 L640 300 L700 294 L760 284 L790 270 L812 290 L850 282 L880 262 L904 286 L940 280 L970 268 L996 288 L1030 284 L1060 270 L1090 290 L1130 286 L1160 268 L1190 288 L1230 280 L1280 286 L1280 336 Z" fill="#0A1222"/>
+    <g fill="#141A2A"><rect x="560" y="284" width="26" height="20"/><path d="M556 286 L573 272 L590 286 Z"/><rect x="600" y="288" width="34" height="18"/><path d="M596 290 L617 276 L638 290 Z"/><rect x="648" y="282" width="22" height="24"/><path d="M645 284 L659 270 L673 284 Z"/></g>
+    <g fill="#FFC46A"><rect x="566" y="291" width="5" height="5"/><rect x="576" y="291" width="5" height="5"/><rect x="610" y="294" width="6" height="5"/><rect x="654" y="290" width="5" height="6"/></g>
+    <circle cx="700" cy="296" r="16" fill="url(#lampg)"/><circle cx="700" cy="296" r="2.5" fill="#FFE7B0"/>
+    <path d="M0 336 H1280" stroke="#2A3A5C" stroke-width="2"/>
+  </svg>
+  <div class="refl" style="left:570px;top:340px;height:60px"></div><div class="refl" style="left:612px;top:342px;height:48px"></div>
+  <div class="refl" style="left:654px;top:340px;height:56px"></div><div class="refl" style="left:696px;top:338px;height:84px;width:14px"></div>
+  <div class="moon" style="left:200px;top:360px"></div><div class="moon" style="left:1020px;top:380px;width:160px"></div>
+  <!-- spławik i kręgi -->
+  <div class="ripple" style="left:1150px;top:492px;width:70px;height:18px"></div>
+  <div class="ripple" style="left:1150px;top:492px;width:120px;height:30px;opacity:.5"></div>
+  <svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+    <!-- pomost -->
+    <path d="M60 720 L250 552 L470 552 L560 720 Z" fill="url(#pl)" stroke="#120C07" stroke-width="2"/>
+    <g stroke="#120C07" stroke-width="2" opacity=".8"><path d="M240 561 H476"/><path d="M226 574 H483"/><path d="M209 589 H491"/><path d="M190 606 H500"/><path d="M168 626 H511"/><path d="M142 649 H523"/><path d="M112 676 H538"/><path d="M80 704 H551"/></g>
+    <path d="M252 552 L252 590 M468 552 L468 594" stroke="#1A120A" stroke-width="8"/>
+    <rect x="244" y="532" width="12" height="26" fill="#3A2818" stroke="#120C07" stroke-width="2"/><rect x="462" y="532" width="12" height="26" fill="#3A2818" stroke="#120C07" stroke-width="2"/>
+    <!-- latarnia na pomoście -->
+    <rect x="463" y="470" width="8" height="64" fill="#1A1410"/><rect x="456" y="456" width="22" height="20" rx="3" fill="#2A2018" stroke="#0B0806" stroke-width="2"/><rect x="460" y="460" width="14" height="12" fill="#FFC46A"/>
+    <circle cx="467" cy="466" r="40" fill="url(#lampg)" opacity=".7"/>
+    <!-- postać od tyłu (smukłe ciało B), wędka -->
+    <g transform="translate(360 470)">
+      <ellipse cx="0" cy="118" rx="34" ry="7" fill="#000" opacity=".45"/>
+      <path d="M-14 66 L-16 116 L-4 116 L-2 70 Z M2 70 L4 116 L16 116 L14 66 Z" fill="#2A2234" stroke="#0B0F18" stroke-width="2"/>
+      <path d="M-22 14 Q0 4 22 14 L28 80 Q0 90 -28 80 Z" fill="#3C5A86" stroke="#0B0F18" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-22 14 Q0 4 22 14 L24 34 Q0 40 -24 34 Z" fill="#2E4670"/>
+      <path d="M-26 56 H26" stroke="#6A4A2A" stroke-width="5"/><rect x="-4" y="52" width="8" height="8" fill="#C9A050" stroke="#0B0F18"/>
+      <path d="M-22 18 Q-34 30 -30 52" fill="none" stroke="#0B0F18" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-22 18 Q-34 30 -30 52" fill="none" stroke="#3C5A86" stroke-width="6" stroke-linecap="round"/>
+      <path d="M22 18 Q38 14 44 -4" fill="none" stroke="#0B0F18" stroke-width="9" stroke-linecap="round"/>
+      <path d="M22 18 Q38 14 44 -4" fill="none" stroke="#3C5A86" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="0" cy="-6" r="17" fill="#2E4670" stroke="#0B0F18" stroke-width="2.4"/>
+      <path d="M-17 -4 Q0 -30 17 -4 Q10 6 0 6 Q-10 6 -17 -4 Z" fill="#24385A"/>
+    </g>
+    <path d="M400 474 L560 268" stroke="#0B0806" stroke-width="5" stroke-linecap="round"/><path d="M400 474 L560 268" stroke="#7A5634" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M560 268 Q900 290 1148 486" fill="none" stroke="#E8EEF8" stroke-opacity=".7" stroke-width="1.2"/>
+    <ellipse cx="1150" cy="490" rx="6" ry="3" fill="#000" opacity=".4"/><circle cx="1150" cy="484" r="5" fill="#E8443A" stroke="#0B0F18" stroke-width="1.5"/><path d="M1145 484 h10" stroke="#fff" stroke-width="2"/>
+  </svg>
+
+  <!-- szkic reszty HUD -->
+  <div class="sk">
+    <div class="abs hud mport"><span class="portrait">🎣</span><div style="flex:1"><b style="font-family:var(--title-font)">Wojmir</b> <span class="lv">Lv 12</span>
+      <div class="bar hp thin" style="margin-top:5px"><i style="width:100%"></i></div><div class="bar mana thin" style="margin-top:3px"><i style="width:80%"></i></div></div></div>
+    <div class="abs menu"><span class="ibtn"><img src="../../hud/ikony/svg/A/inventory.svg"></span><span class="ibtn"><img src="../../hud/ikony/svg/A/quests.svg"></span><span class="ibtn"><img src="../../hud/ikony/svg/A/map.svg"></span><span class="ibtn"><img src="../../hud/ikony/svg/A/menu.svg"></span></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs hud trk"><div class="hud-title">Cele</div><div style="margin-top:6px"><b>Wędkarz</b><br><span class="hud-muted">Złów ryby · 3/5</span></div></div>
+    <div class="abs ab"><div class="hud skills"><span class="slot"><span class="key">1</span><img src="../../hud/ikony/svg/A/sk_slash.svg"></span><span class="slot"><span class="key">2</span><img src="../../hud/ikony/svg/A/sk_whirl.svg"></span><span class="slot"><span class="key">3</span><img src="../../hud/ikony/svg/A/sk_shield.svg"></span><span class="slot"><span class="key">4</span><img src="../../hud/ikony/svg/A/sk_fire.svg"></span><span class="slot empty"></span><span class="slot empty"></span><span class="slot empty"></span><span class="slot empty"></span></div>
+      <div class="bar exp thin" style="width:560px"><i style="width:42%"></i></div></div>
+    <div class="abs hud chat"><span class="hud-muted">[Świat]</span> Borek: ławica przy molo?<br><span class="hud-muted">[Grupa]</span> Mira: idę na ryby</div>
+  </div>
+
+  <!-- KARTA POŁOWU -->
+  <div class="kp r1" style="left:485px;top:408px;width:310px">
+    <span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span>
+    <div class="tagr">NOWY GATUNEK!</div>
+    <div class="med"><i data-ic="fish" data-c="#B89B5A"></i></div>
+    <div class="tx">
+      <div class="nm">Karp</div>
+      <div class="meta"><span class="kg">1,8 kg</span><span class="stars">★★<i>★</i></span></div>
+      <div class="meta"><span class="val"><i data-ic="coin"></i>6 złota</span></div>
+    </div>
+    <div class="tb"><i style="width:62%"></i></div>
+  </div>
+  <div class="recast" style="left:538px;top:534px"><kbd>Spacja</kbd>zarzuć ponownie</div>
+
+  <span class="ring" style="left:477px;top:390px;width:326px;height:176px"></span>
+  <span class="callout" data-n="1" style="left:836px;top:404px;max-width:250px">Karta w miejscu minigry na 3&nbsp;s; klik zamyka, pasek czasu u dołu</span>
+  <span class="callout" data-n="2" style="left:836px;top:452px;max-width:250px">Kolor rzadkości: górny rant, medalion, nazwa</span>
+  <span class="callout" data-n="3" style="left:836px;top:500px;max-width:250px">Nowa waga i 3 gwiazdki rozmiaru; plakietka: pierwsza w Atlasie Ryb</span>
+  <span class="callout" data-n="4" style="left:836px;top:548px;max-width:250px">Po karcie: podpowiedź ponownego rzutu</span>
+  <div class="label-chip" data-rodzina-label style="top:auto;bottom:8px;left:auto;right:16px"></div>
+</div>
+<script src="../../hud/_kit/kit.js"></script><script src="karta.js"></script></body></html>
