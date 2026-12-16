@@ -1,0 +1,57 @@
+{
+ "id": "miasto-R04",
+ "tytul": "Miasto R04: Plac Czterech Ścieżek, Tablica pod Porożem, Krąg Kamieni Drogi",
+ "obszar": "miasto",
+ "data": "2026-12-16",
+ "opis": "Kolejne miejsca z planu NPC. Każde przeszło dwie wersje z wewnętrznym krytykiem.",
+ "karty": [
+  {
+   "id": "miasto.plac-sciezek",
+   "tytul": "Plac Czterech Ścieżek",
+   "wersja": "v2",
+   "opis": "Okrągły plac na szczycie Wielkich Schodów. Na fontannie cztery brązowe posągi klas (Rycerz z tarczą, Łowczyni z łukiem, Mag z laską, Kapłanka z misą) stoją plecami do siebie i każdy wskazuje drogę do miejsca swojej klasy. Z dzbanów u ich stóp leci woda, w misie leży kamienna róża wiatrów.",
+   "zmiana": "Nowe miejsce z planu: węzeł górnego miasta, który od razu pokazuje nowemu graczowi, gdzie jest jego klasa.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R04/plac-sciezek/v02_1.png",
+    "/mnt/project-files/zespol/miasto/R04/plac-sciezek/v02_2.png",
+    "/mnt/project-files/zespol/miasto/R04/plac-sciezek/v02_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.tablica",
+   "tytul": "Tablica pod Porożem (zlecenia + Łowczy Dalibor)",
+   "wersja": "v2",
+   "opis": "Kryta tablica zleceń na rynku z karteczkami i dużym kontraktem z pieczęcią, nad nią wielkie poroże łosia i dwa lampiony. Obok miejsce Łowczego: pień z toporkiem, stojak ze skórami i róg myśliwski.",
+   "zmiana": "Zastępuje starą tablicę zadań; Łowczy dostaje swój kąt.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R04/tablica/v02_1.png",
+    "/mnt/project-files/zespol/miasto/R04/tablica/v02_2.png",
+    "/mnt/project-files/zespol/miasto/R04/tablica/v02_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.krag-kamieni",
+   "tytul": "Krąg Kamieni Drogi (Mistrz Portali Teodor)",
+   "wersja": "v2",
+   "opis": "Tuż za bramą wschodnią, na tarasie wciętym w zbocze: sześć łupkowych menhirów z przygaszonymi niebieskimi runami i ołtarz z wiecznie świecącym znakiem, przy którym stoi Teodor. Pierwszy widok po wejściu z Łąk.",
+   "zmiana": "Nowe miejsce dla Mistrza Portali (dziś stoi przy bramie na gołym bruku).",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R04/krag-kamieni/v02_1.png",
+    "/mnt/project-files/zespol/miasto/R04/krag-kamieni/v02_2.png",
+    "/mnt/project-files/zespol/miasto/R04/krag-kamieni/v02_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  }
+ ]
+}
