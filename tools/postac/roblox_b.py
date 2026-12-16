@@ -12,7 +12,10 @@ Turns the accepted Blender work into what Studio imports and the game reads:
 2. Every outfit (its own script's GLB, rebuilt on body B v3: tools/postac/stroje/*.py) as layered clothing: one FBX
    per layer (the R15 armature, the skinned layer, `<name>_InnerCage` / `_OuterCage`, `BodyFront_Att`), bottom to top;
    the first layer's inner cage is body B's cage (the clothing template's topology), each next one's the outer cage of
-   the one under it (lclib.fit_outer). Bones Roblox does not know (the capes' `Cape`) go to UpperTorso. Rigid pieces
+   the one under it (lclib.fit_outer). A loose layer (OUTFITS[..]["loose"]: the capes, Studio R02: the Forest Warden's
+   cape out of its cage ballooned on a wider figure) gets the legs' outer cage as Roblox's skirt example (two halves
+   of a ring round the hem) and pushes until every point lies inside (fit_layer); the report counts the points out of
+   the outer cage by winding number. Bones Roblox does not know (the capes' `Cape`) go to UpperTorso. Rigid pieces
    (the Dawn Priest's halo) are no layer: they and every layer cut by body part (the previews' stand-ins, a figure no
    layered clothing fits on) go into one static FBX per outfit, `kb_<outfit>`, with the __ref / __up / __fwd markers.
 3. `src/shared/Data/OutfitsB.luau` (generated): body B's parts at rest (centre and size, Roblox axes), the rig and
@@ -29,6 +32,7 @@ CLI (bpy 5.3.1 as a module, Python 3.13):
     astrolog.py --variant v4 --no-render, kaplan_switu.py --variant v4 --no-render
 """
 
+import itertools
 import json
 import math
 import os
@@ -63,6 +67,7 @@ OUTFITS = {
         "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png"},
         "layers": ["Koszula", "Spodnie", "Przeszywanica", "Buty", "Pas", "Naramiennik", "Karwasze", "Szal",
                    "Peleryna"],
+        "loose": ["Peleryna"],
         "rigid": [],
     },
     "astrolog": {
@@ -78,18 +83,21 @@ OUTFITS = {
         "glb": "v4_kaplan_switu.glb",
         "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
         "layers": ["L1_Alba", "L2_Szata", "L3_Wierzch", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
-        # the halo: a rigid accessory on the back (art/zespol/postac/kaplan_switu/WPISY.md), its glow at its boss
+        # the halo: a rigid accessory on the back (art/zespol/postac/kaplan_switu/WPISY.md), its glow on its boss:
+        # `front` past the boss's farthest point from the head (Studio R02: at the halo's middle it hid in the boss)
         "rigid": ["L5_Aureola"],
-        "glow": {"at": "L5_Aureola", "part": "UpperTorso", "color": "#FFB35C", "light": "#FFBE6E", "size": 0.18,
-                 "range": 6.0, "brightness": 1.2},
+        "glow": {"at": "L5_Aureola", "front": 0.04, "part": "UpperTorso", "color": "#FFB35C", "light": "#FFBE6E",
+                 "size": 0.2, "range": 6.0, "brightness": 1.2},
     },
     "straznik_lasu": {
         "glb": "v3_straznik_lasu.glb",
         "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
                  "rough": "v3_rough.png"},
         "layers": ["Koszula", "Spodnie", "Kaftan", "Kubrak", "Buty", "Pas", "Karwasze", "Peleryna", "Kolczan"],
+        "loose": ["Peleryna", "Kolczan"],
         "rigid": [],
-        "hood": True,  # the hood is part of the cape layer: the hair stays off
+        # the cape's hood lies down on the back (Studio R02): the hair is drawn
+        "hood": False,
     },
 }
 
@@ -607,10 +615,305 @@ def markers(prefix):
     return obs
 
 
-def mesh_centre(ob):
-    vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+def boss_front(obs, front, axis=0.1):
+    """The middle of the pieces' box (a halo's face), moved back (+y, away from the head) to the farthest point within
+    `axis` of its middle line plus `front`: a glow ball there stands in front of the boss, not inside it."""
+    vs = [ob.matrix_world @ v.co for ob in obs for v in ob.data.vertices]
     lo, hi = box(vs)
-    return (lo + hi) / 2
+    c = (lo + hi) / 2
+    near = [v.y for v in vs if math.hypot(v.x - c.x, v.z - c.z) < axis]
+    c.y = (max(near) if near else hi.y) + front
+    return c
+
+
+SKIRT_TOP = 0.3  # over body B's legs' cage: a loose layer's legs cage is a skirt under it (Roblox's skirt example)
+SKIRT_LOOSE = 0.25  # a layer is loose when a point hangs this far out of the legs' cage between the crotch and the
+SKIRT_BAND = (-1.6, -0.35)  # ankles (a waistband over the hips or a boot's toe is no skirt)
+SKIRT_MARGINS = (0.04, 0.1, 0.18, 0.3)  # the skirt's ring round the layer's points, tried in turn until it holds all
+
+
+def loose_regions(body, inner, ob):
+    """A loose layer's points over the shoulders go to the cage region they lie nearest (a cape's edge weighted to
+    UpperTorso but lying over the upper arm: the trunk's cage cannot reach out there, the arm's can); its points
+    under the wrists go to the trunk (the skirt holds a hem hanging by the hands; the hands' cage pushed out round it
+    would fold at the wrist and drag the hem with every swing)."""
+    faces = [tuple(p.vertices) for p in body.cage.data.polygons]
+    fregion = lclib.cage_face_regions(body)
+    bvh = {rg: BVHTree.FromPolygons(inner, [f for f, r in zip(faces, fregion) if r == rg])
+           for rg in ("trunk", "armL", "armR")}
+    low = body.joints["LeftShoulder"].z - 0.3
+    hands = body.joints["LeftWrist"].z + 0.15
+    mw = ob.matrix_world
+    code = {"trunk": "t", "armL": "l", "armR": "r"}
+    regions = list(ob["regions"])
+    for i, v in enumerate(ob.data.vertices):
+        p = mw @ v.co
+        if regions[i] not in "tlr":
+            continue
+        if p.z < hands:
+            regions[i] = "t"
+            continue
+        if p.z < low:
+            continue
+        arm = "armL" if p.x > 0 else "armR"
+        d_t = bvh["trunk"].find_nearest(p)[3]
+        d_a = bvh[arm].find_nearest(p)[3]
+        regions[i] = code[arm] if d_a < d_t else "t"
+    ob["regions"] = "".join(regions)
+
+
+def layer_skirt(body, inner, ob, margin=SKIRT_MARGINS[0]):
+    """A loose layer under the hips (a cape, a coat's skirt) as Roblox's skirt example: the legs' outer cage turns
+    into the two halves of a ring round the layer at each height, split on the middle plane, so the whole hem lies
+    inside the cage (pushing the legs' points out along their own normals leaves the hem between the legs and round
+    the sides outside it). None when the layer hugs the legs (trousers, boots)."""
+    regions = lclib.regions_of(ob)
+    mw = ob.matrix_world
+    pts = [mw @ v.co for v, rg in zip(ob.data.vertices, regions) if rg == "trunk"]
+    pts = [p for p in pts if p.z < SKIRT_TOP]
+    if not pts:
+        return None
+    legs = [(lclib.leg_side(body.vparts[i], c), c) for i, c in enumerate(inner) if body.vparts[i] <= lclib.LEGS]
+    leg_ids = [i for i in range(len(inner)) if body.vparts[i] <= lclib.LEGS]
+    # the directions round each leg come from body B's own cage: the inner cage of a layer over others can have its
+    # crotch points pressed onto x = 0 (out of their order round the leg)
+    base = [v.co.copy() for v in body.cage.data.vertices]
+    base_side = {i: lclib.leg_side(body.vparts[i], base[i]) or 1 for i in leg_ids}
+    faces = [tuple(p.vertices) for p in body.cage.data.polygons]
+    faces = [f for f in faces if all(body.vparts[v] <= lclib.LEGS for v in f)]
+    bvh = BVHTree.FromPolygons(inner, faces)
+
+    def out_of_legs(p):
+        loc, n, _i, _d = bvh.find_nearest(p)
+        return (p - loc).dot(n)
+
+    loose = [out_of_legs(p) for p in pts if SKIRT_BAND[0] <= p.z <= SKIRT_BAND[1]]
+    if not loose or max(loose) < SKIRT_LOOSE:
+        return None
+    hem = min(p.z for p in pts)
+    step = 0.1
+    rings, centres = [], []
+    z = hem
+    while z < SKIRT_TOP + step:
+        near = [p for p in pts if abs(p.z - z) <= step]
+        band = [(sd, c) for sd, c in legs if abs(c.z - z) <= step]
+        if near or band:
+            both = near + [c for _s, c in band]
+            # one ring for both halves, its middle on x = 0 where they meet
+            half = max(abs(p.x) for p in both) + margin
+            y0, y1 = min(p.y for p in both) - margin, max(p.y for p in both) + margin
+            hy = (y1 - y0) / 2
+            rings.append((z, (0.0, (y0 + y1) / 2, half, hy, 0.35 * min(half, hy))))
+        cs = []
+        for side in (1, -1):
+            own = [base[i] for i in leg_ids if abs(base[i].z - z) <= step and base_side[i] == side]
+            if own:
+                lx, ly = sum(c.x for c in own) / len(own), sum(c.y for c in own) / len(own)
+                cs.extend((lx, ly, max(0.05, max(abs(c.y - ly) for c in own))))
+            else:
+                cs.extend((0.34 * side, 0.0, 0.3))
+        centres.append((z, tuple(cs)))
+        z += step
+
+    def lerp(table, zq):
+        if zq <= table[0][0]:
+            return table[0][1]
+        for (za, ra), (zb, rb) in itertools.pairwise(table):
+            if zq <= zb:
+                t = (zq - za) / (zb - za)
+                return tuple(a + (b - a) * t for a, b in zip(ra, rb))
+        return table[-1][1]
+
+    def ring(zq):
+        return lerp(rings, zq)
+
+    def frame(i, p):
+        """The point's leg side, its ring, and from body B's cage: its leg's middle and depth there, the point's y and
+        its direction from that middle."""
+        b = base[i]
+        side = base_side[i]
+        rg = ring(p.z)
+        lc = lerp(centres, b.z)
+        lx, ly, dy = lc[0:3] if side > 0 else lc[3:6]
+        d = Vector((b.x - lx, b.y - ly))
+        if d.length < 1e-6:
+            d = Vector((side, 0.0))
+        d.normalize()
+        return side, rg, (b.y - ly) / dy, d
+
+    # each loop of a leg's cage (its points at one height) gets a point on each corner where its half of the ring
+    # meets the middle plane, front and back: the loop's chords would cut them off, and a cape hangs there
+    snap = {}
+    loops = {}
+    for i in leg_ids:
+        p = inner[i]
+        if not (hem - 0.12 <= p.z <= SKIRT_TOP):
+            continue
+        loops.setdefault((base_side[i], round(base[i].z / 0.05)), []).append(i)
+    for (side, _k), ids in loops.items():
+        for sign in (1, -1):
+            best = None
+            for i in ids:
+                p = inner[i]
+                _sd, (_cx, cy, half, hy, _r), _u, d = frame(i, p)
+                corner = Vector((-side * half * 0.5, sign * hy)).normalized()
+                score = d.dot(corner)
+                if best is None or score > best[0]:
+                    best = (score, i, cy, hy)
+            if best and best[1] not in snap:
+                _s, i, cy, hy = best
+                snap[i] = Vector((0.0, cy + sign * (hy + LAYER_GAP), inner[i].z))
+
+    def place(i, p, _parts):
+        """The leg's cage point on its half of the ring: from the half's middle in the direction the point lies from
+        the leg's middle, out to the ring or onto the middle plane (Roblox's skirt example). The half is the leg's
+        own (a crotch point of the right leg's cage can lie a little left of x = 0)."""
+        if i in snap:
+            return snap[i].copy()
+        side, (cx, cy, half, hy, r), u, d = frame(i, p)
+        hc = Vector((side * half * 0.5, cy))
+
+        def inside(t):
+            q = hc + d * t
+            return q.x * side >= 0 and lclib.inside_rrect(q.x, q.y, cx, cy, half, hy, r)
+
+        lo, hi = 0.0, 4.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            if inside(mid):
+                lo = mid
+            else:
+                hi = mid
+        q = hc + d * lo
+        if abs(q.x) < 1e-3 or (d.x * side < 0 and abs(q.x) < 0.02):
+            # on the middle plane the leg's inner side spreads over the ring's whole depth
+            u = max(-1.0, min(1.0, u))
+            return Vector((0.0, cy + u * (hy + LAYER_GAP), p.z))
+        q = q + d * LAYER_GAP
+        return Vector((q.x, q.y, p.z))
+
+    return {"top": SKIRT_TOP, "hem": hem, "ring": ring, "place": place}
+
+
+def winding(co, tris, pts):
+    """Generalised winding number of each point about the closed cage (`co`, triangles `tris`): about 1 inside, 0
+    outside. The legs' skirt halves meet on the middle plane with opposite faces that cancel, where a nearest-face
+    test reads a point by the other half's face."""
+    v = np.asarray([tuple(c) for c in co], dtype=np.float64)
+    t = np.asarray(tris, dtype=np.int64)
+    a0, b0, c0 = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+    out = np.empty(len(pts))
+    for k in range(0, len(pts), 256):
+        p = np.asarray([tuple(q) for q in pts[k : k + 256]], dtype=np.float64)[:, None, :]
+        a, b, c = a0 - p, b0 - p, c0 - p
+        la, lb, lc = (np.linalg.norm(x, axis=2) for x in (a, b, c))
+        det = np.einsum("ijk,ijk->ij", a, np.cross(b, c))
+        den = (la * lb * lc + np.einsum("ijk,ijk->ij", a, b) * lc + np.einsum("ijk,ijk->ij", b, c) * la
+               + np.einsum("ijk,ijk->ij", c, a) * lb)
+        out[k : k + 256] = np.arctan2(det, den).sum(axis=1) / (2 * math.pi)
+    return out
+
+
+def cage_tris(body):
+    tris = []
+    for poly in body.cage.data.polygons:
+        vs = list(poly.vertices)
+        tris.extend((vs[0], vs[i], vs[i + 1]) for i in range(1, len(vs) - 1))
+    return tris
+
+
+def check_layer(body, outer, ob, inner=None):
+    """The layer's points outside its outer cage (by winding number; a point hidden in another region's body part at
+    rest, a torso's side under the arm, is left out like lclib.check_inside does): count and worst (distance to the
+    cage). With `inner`: also its points inside the inner cage (an outfit's layer under the one below it)."""
+    regions = lclib.regions_of(ob)
+    mw = ob.matrix_world
+    pts = [mw @ v.co for v, rg in zip(ob.data.vertices, regions)]
+    pts = [p for p, rg in zip(pts, regions) if not lclib.hidden_in_other(body, p, rg)]
+    tris = cage_tris(body)
+    w = winding(outer, tris, pts)
+    bvh = BVHTree.FromPolygons(outer, [tuple(p.vertices) for p in body.cage.data.polygons])
+    bad = [p for p, x in zip(pts, w) if x < 0.5]
+    worst = max((bvh.find_nearest(p)[3] for p in bad), default=0.0)
+    if inner is None:
+        return len(bad), worst
+    wi = winding(inner, tris, pts)
+    return len(bad), worst, int((wi > 0.5).sum())
+
+
+FIT_LOOSE = {"reach": 1.6, "extra": 1.5, "iters": 24, "step": 0.1, "keep": 1.0}  # a cape: every point inside
+FIT_CLOSE = {"reach": 1.6, "extra": 0.9, "iters": 6, "step": 0.1, "keep": 0.85}  # R02's fit for the rest
+
+
+def fit_layer(body, inner, ob, loose):
+    """The layer's outer cage (lclib.fit_outer) and its points left outside: count and worst. A loose layer (a cape)
+    gets its shoulder points onto the arms' cage, its legs' cage as a skirt (the smallest ring that holds it) and as
+    many pushes as it takes."""
+    if not loose:
+        outer, _n = lclib.fit_outer(body, inner, [ob], gap=LAYER_GAP, midplane=True, **FIT_CLOSE)
+        bad, worst = check_layer(body, outer, ob)
+        return outer, bad, worst
+    loose_regions(body, inner, ob)
+    best = None
+    for flip in (False, True):
+        if flip:
+            # the points still out: try them with the other region (trunk <-> the arm on their side)
+            if best[1] == 0:
+                break
+            flip_outside(body, best[0], ob)
+        for margin in SKIRT_MARGINS:
+            skirt = layer_skirt(body, inner, ob, margin)
+            outer, _n = lclib.fit_outer(body, inner, [ob], gap=LAYER_GAP, skirt=skirt, midplane=True,
+                                        leg_sides=True, **FIT_LOOSE)
+            bad, worst = check_layer(body, outer, ob)
+            if best is None or bad < best[1]:
+                best = (outer, bad, worst, ob["regions"])
+            if skirt is None or bad == 0:
+                break
+    ob["regions"] = best[3]
+    return nudge(body, *best[:3], ob)
+
+
+def nudge(body, outer, bad, worst, ob, rounds=6, most=0.1):
+    """The last few points out (a hem's corner by the hand, a collar's edge on the shoulder seam): the cage face nearest
+    each moves out over it along its normal, at most `most`, kept only while fewer points stay out."""
+    faces = [tuple(p.vertices) for p in body.cage.data.polygons]
+    mw = ob.matrix_world
+    regions = lclib.regions_of(ob)
+    pts = [mw @ v.co for v in ob.data.vertices]
+    pts = [p for p, rg in zip(pts, regions) if not lclib.hidden_in_other(body, p, rg)]
+    tris = cage_tris(body)
+    for _ in range(rounds):
+        if bad == 0:
+            break
+        w = winding(outer, tris, pts)
+        bvh = BVHTree.FromPolygons(outer, faces)
+        trial = [c.copy() for c in outer]
+        for p, x in zip(pts, w):
+            if x >= 0.5:
+                continue
+            _loc, n, fi, d = bvh.find_nearest(p)
+            k = min(d + LAYER_GAP, most)
+            for v in faces[fi]:
+                trial[v] = outer[v] + n * k
+        b2, w2 = check_layer(body, trial, ob)
+        if b2 >= bad:
+            break
+        outer, bad, worst = trial, b2, w2
+    return outer, bad, worst
+
+
+def flip_outside(body, outer, ob):
+    """A loose layer's points outside `outer` move to the other cage region: trunk <-> the arm on their side."""
+    regions = list(ob["regions"])
+    mw = ob.matrix_world
+    idx = [i for i, rg in enumerate(regions) if rg in "tlr"]
+    pts = [mw @ ob.data.vertices[i].co for i in idx]
+    w = winding(outer, cage_tris(body), pts)
+    for i, p, x in zip(idx, pts, w):
+        if x < 0.5:
+            regions[i] = ("l" if p.x > 0 else "r") if regions[i] == "t" else "t"
+    ob["regions"] = "".join(regions)
 
 
 def export_outfit(body, oid, cfg, src, out, report):
@@ -637,8 +940,7 @@ def export_outfit(body, oid, cfg, src, out, report):
             kit_objs.append(pob)
             pieces[pname] = part
         ob = skinned_layer(asset, me, gnames, body.arm, mat)
-        outer, _n = lclib.fit_outer(body, inner, [ob], gap=LAYER_GAP, reach=1.6, extra=0.9, midplane=True)
-        bad, worst = lclib.check_inside(body, outer, [ob])
+        outer, bad, worst = fit_layer(body, inner, ob, lname in cfg.get("loose", ()))
         att_src = cialo_b.ATT["BodyFront_Att"]
         att = att_mesh("BodyFront_Att", att_src)
         parent_to_bone(att, body.arm, "UpperTorso")
@@ -670,10 +972,12 @@ def export_outfit(body, oid, cfg, src, out, report):
     if g:
         at = g["at"]
         if isinstance(at, str):
-            # the glow at the middle of the rigid piece of that layer (the halo's boss)
+            # the glow on the boss of the rigid piece of that layer (the halo, behind the head: +y)
             prefix = f"lb_{oid}_{ascii_name(at)}__"
             cands = [o for o in kit_objs if o.name.startswith(prefix)]
-            at = mesh_centre(cands[0]) if cands else Vector((0, 0.8, 2.4))
+            if not cands:
+                raise SystemExit(f"{oid}: no rigid piece {at} for the glow")
+            at = boss_front(cands, g.get("front", 0.0))
         glow = {"part": g["part"], "at": Vector(at), "color": g["color"], "light": g["light"], "size": g["size"],
                 "range": g["range"], "brightness": g["brightness"]}
     for o in kit_objs:

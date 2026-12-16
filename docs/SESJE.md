@@ -17661,3 +17661,17 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
 - Pliki: `tools/postac/*`, `src/shared/Util/BodyB.luau`, `src/shared/Data/OutfitsB.luau`, `Util/AvatarBuild.luau`,
   `Data/{BodyLooks,ClassLooks,Cosmetics}.luau`, `Logic/CharacterLook.luau`, `Services/CosmeticService.luau`,
   `Localization/{pl,en}.luau`, `tools/studio/sort_imports.luau`, `docs/JAK-DODAC.md`, `docs/zespol/postac/KARTA.md`.
+
+### zespol/postac/integracja-v1: poprawki po przeglądzie R02 w Studio (2026-12-16)
+- `tools/postac/roblox_b.py`: luźne warstwy (`loose`) z klatką-spódnicą (`layer_skirt`: pierścień z punktów warstwy
+  i nóg, kierunki z klatki ciała B, punkty na narożnikach przy płaszczyźnie środka), punkty barków do regionu ramienia
+  (`loose_regions`, `flip_outside`), dopychanie resztek (`nudge`), raport `poza_klatka` liczbą nawinięcia
+  (`check_layer`). Peleryna Strażnika Lasu 815 → 0 punktów poza klatką, kołczan 115 → 0, peleryna Strażnika Bramy
+  202 → 3 (0,016). Pozostałe 27 warstw identyczne z R02. `hood = false` (Strażnik Lasu), kula Kapłana `boss_front`.
+- `tools/layered/lclib.py`: `fit_outer` z `iters/step/keep`, `leg_sides` (`leg_side`: strona nogi z części, nie z x) i
+  własnym `place` spódnicy; domyślnie jak dotąd (stare stroje `tools/layered` bez zmian).
+- `Util/BodyB.bodyPart` i `tools/studio/sort_imports.luau` (`fixBodyAttachments`): pozycje attachmentów akcesoriów
+  ciała B z `Data/OutfitsB` także na istniejącym `Assets.BodyB.body_b`.
+- Paczka `do_wgrania/postac-R02-poprawka` (3 FBX, `POPRAWKA.txt`, `raport.json`); `postac-R02/LISTA.md`: 30 warstw.
+- Pliki: `tools/postac/roblox_b.py`, `tools/layered/lclib.py`, `src/shared/Data/OutfitsB.luau`,
+  `src/shared/Util/BodyB.luau`, `tools/studio/sort_imports.luau`, `docs/{DECYZJE,SESJE,PROGRESS}.md`, dane wiki.

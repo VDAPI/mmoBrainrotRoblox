@@ -650,13 +650,17 @@ def _far_hit(bvh, origin, d, reach, joined=0.15):
     return last
 
 
-def fit_outer(body, inner_co, garments, gap=0.02, skirt=None, reach=0.7, extra=0.3, midplane=False):
+def fit_outer(body, inner_co, garments, gap=0.02, skirt=None, reach=0.7, extra=0.3, midplane=False, iters=6,
+              step=0.1, keep=0.85, leg_sides=False):
     """The outer cage: the inner cage pushed out along the body's outward directions just round the garment
     (`garments`, world space). A skirt (`skirt` = {"top", "hem", "ring"(z) -> (cx, cy, hx, hy, r)}) turns the legs'
     cages into the skirt's halves (Roblox's skirt example). Points with no garment over them take part of their
     neighbours' push (a cuff's edge or a hem's lining between two cage rings stays inside); then every garment point
     is checked to lie inside by `gap` and the cage is pushed out where not (at most `extra` more), and the pushes are
-    smoothed so neighbouring cage points move alike."""
+    smoothed so neighbouring cage points move alike (`iters` rounds of at most `step`; the smoothing keeps `keep` of
+    what a point needed). A skirt's own `place`(index, p, parts) -> point stands in for skirt_point. `leg_sides`: a leg's
+    point keeps to its leg's side of the middle plane by its part (default: by the inner cage's x, which an inner
+    cage already on x = 0 loses, so a chain of layers lets the crotch's points cross)."""
     me = body.cage.data
     faces = [tuple(p.vertices) for p in me.polygons]
     fregion = cage_face_regions(body)
@@ -692,7 +696,7 @@ def fit_outer(body, inner_co, garments, gap=0.02, skirt=None, reach=0.7, extra=0
         parts = body.vparts[i]
         if skirt and parts <= LEGS and skirt["hem"] - skirt.get("below", 0.12) <= p.z <= skirt["top"]:
             side = 1 if p.x > 0 or (abs(p.x) < 1e-6 and any(s.startswith("Left") for s in parts)) else -1
-            q = skirt_point(p, side, skirt["ring"], gap)
+            q = skirt["place"](i, p, parts) if "place" in skirt else skirt_point(p, side, skirt["ring"], gap)
             fixed[i] = q
             if abs(q.x - skirt["ring"](p.z)[0]) < 1e-6:
                 pinned.add(i)
@@ -731,7 +735,7 @@ def fit_outer(body, inner_co, garments, gap=0.02, skirt=None, reach=0.7, extra=0
     for rg in gpts:
         gpts[rg] = [g for g in gpts[rg] if not hidden_in_other(body, g, rg)]
     added = [0.0] * n_v
-    for _ in range(6):
+    for _ in range(iters):
         out = [place(i) for i in range(n_v)]
         push = [0.0] * n_v
         for rg, pts in gpts.items():
@@ -752,7 +756,7 @@ def fit_outer(body, inner_co, garments, gap=0.02, skirt=None, reach=0.7, extra=0
         moved = 0
         for i, k in enumerate(push):
             if k > 1e-5 and added[i] < extra:
-                k = min(k, 0.1, extra - added[i])
+                k = min(k, step, extra - added[i])
                 disp[i] += k
                 added[i] += k
                 moved += 1
@@ -768,17 +772,29 @@ def fit_outer(body, inner_co, garments, gap=0.02, skirt=None, reach=0.7, extra=0
             same = [j for j in nb[i] if vregion[j] == vregion[i] and j not in fixed]
             if same:
                 avg = sum(disp[j] for j in same) / len(same)
-                new[i] = max(need[i] * 0.85, 0.5 * disp[i] + 0.5 * avg)
+                new[i] = max(need[i] * keep, 0.5 * disp[i] + 0.5 * avg)
         disp = new
     out = [place(i) for i in range(n_v)]
     # the skirt's points stay on their half
     if skirt or midplane:
         for i in range(n_v):
             if body.vparts[i] <= LEGS and i not in pinned:
-                side = 1 if inner_co[i].x > 1e-6 else (-1 if inner_co[i].x < -1e-6 else 0)
+                if leg_sides:
+                    side = leg_side(body.vparts[i], inner_co[i])
+                else:
+                    side = 1 if inner_co[i].x > 1e-6 else (-1 if inner_co[i].x < -1e-6 else 0)
                 if side and out[i].x * side < 0:
                     out[i].x = 0.0
     return out, normals
+
+
+def leg_side(parts, p):
+    """+1 for a point of the left leg's cage, -1 for the right's (by its parts, else by x; 0 on x = 0)."""
+    left = any(n.startswith("Left") for n in parts)
+    right = any(n.startswith("Right") for n in parts)
+    if left != right:
+        return 1 if left else -1
+    return 1 if p.x > 1e-6 else (-1 if p.x < -1e-6 else 0)
 
 
 def hidden_in_other(body, p, region, margin=0.02):

@@ -7901,3 +7901,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-16 (miasto): Logic/TownLamps keeps lamps MODEL_MARGIN (6) studs off the Blender buildings' core rects (1 in the tight fallback); Studio showed the tavern's door pair and a street lamp standing in its terrace and stairs. Lamps regenerated.
 - 2026-12-16 właściciel: po wczytaniu zawsze najpierw lista postaci (także bez żadnej postaci); kreator otwiera się
   tylko z „Utwórz” na wolnym slocie (cofnięte samoczynne otwieranie kreatora z start-R02 P2).
+- postac R02 poprawka (2026-12-16, Studio R02): luźna warstwa (`OUTFITS[..].loose` w `tools/postac/roblox_b.py`:
+  peleryny Strażników, kołczan na pelerynie) ma klatkę zewnętrzną jak przykład spódnicy Roblox (nogi = dwie połówki
+  pierścienia wokół brzegu, podział na x = 0) i obejmuje wszystkie punkty (liczone liczbą nawinięcia); klatka
+  wewnętrzna zostaje = zewnętrzna warstwy pod spodem (zalecenie Roblox: inner pasuje do tego, na czym leży). Reszta
+  warstw bez zmian bajt w bajt, żeby poprawka to 3 pliki, nie 30.
+- Kaptur Strażnika Lasu jest opuszczony: `hood = false`, włosy rysowane. Kula Kapłana stoi 0,04 przed najdalszym punktem
+  guza aureoli (`boss_front`), rozmiar 0,2; kryształ Astrologa bez zmian (widoczny w Studio).
+- Attachmenty akcesoriów ciała B (nie `*RigAttachment`) zawsze z `Data/OutfitsB`: `Util/BodyB.bodyPart` i
+  `sort_imports.luau` nadpisują pozycję (Import 3D rigu stawia je w początku modelu), orientacja zostaje.

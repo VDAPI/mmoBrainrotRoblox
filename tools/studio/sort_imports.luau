@@ -15,7 +15,9 @@
 --                     AlphaMode.Transparency)
 --   body_b, kb_*   -> ReplicatedStorage.Assets.BodyB (2026-12-16, tools/postac/roblox_b.py: body B, the slim R15 body,
 --                     its parts renamed from `<Part>_Geo`, the skin showing through the texture: AlphaMode Overlay;
---                     the B outfits' kits of stand-ins and rigid pieces, both sides drawn)
+--                     the B outfits' kits of stand-ins and rigid pieces, both sides drawn; body B's accessory
+--                     attachments, which Import 3D of a rig leaves at the model's origin, moved to where
+--                     ReplicatedStorage.Shared.Data.OutfitsB puts them, also on a body_b already in the folder)
 --   lb_*           -> ReplicatedStorage.Assets.Layered.<name> (the B outfits' layers, like lc_* below)
 --   lc_*           -> ReplicatedStorage.Assets.Layered.<name> (2026-12-11: the layers of the layered class looks,
 --                     tools/layered; an Accessory whose MeshPart "Handle" keeps the WrapLayer and the attachment, made
@@ -237,6 +239,53 @@ end
 
 local recording = ChangeHistoryService:TryBeginRecording("Vaelthorn: sort imported models")
 local assets = folder(ReplicatedStorage, "Assets")
+-- 2026-12-16 (Studio R02): Import 3D of body B as a rig puts the accessory attachments (WaistCenter, Hat, BodyBack,
+-- LeftGrip, ...) at the model's origin; each goes where Data/OutfitsB says (part-local, Roblox axes). The rig
+-- attachments (`*RigAttachment`) stay: they join the parts. Returns how many it moved or made.
+local function fixBodyAttachments(model: Instance): number
+	local shared = ReplicatedStorage:FindFirstChild("Shared")
+	local data = shared and shared:FindFirstChild("Data")
+	local module = data and data:FindFirstChild("OutfitsB")
+	if not (module and module:IsA("ModuleScript")) then
+		warn(
+			"[sort_imports] ReplicatedStorage.Shared.Data.OutfitsB missing (Rojo not synced?): body_b attachments left"
+		)
+		return 0
+	end
+	local ok, outfits = pcall(require, module)
+	if not ok then
+		warn(`[sort_imports] OutfitsB: {outfits}`)
+		return 0
+	end
+	local count = 0
+	for _, d in model:GetDescendants() do
+		if not d:IsA("MeshPart") then
+			continue
+		end
+		local at = (outfits :: any).attachments[d.Name]
+		if not at then
+			continue
+		end
+		for attachment, position in at do
+			if string.find(attachment, "RigAttachment$") then
+				continue
+			end
+			local found = d:FindFirstChild(attachment)
+			if not (found and found:IsA("Attachment")) then
+				if found then
+					found:Destroy()
+				end
+				found = Instance.new("Attachment")
+				found.Name = attachment
+				found.Parent = d
+			end
+			(found :: Attachment).Position = Vector3.new(position[1], position[2], position[3]) -- orientation kept
+			count += 1
+		end
+	end
+	return count
+end
+
 local moved: { [string]: { string } } = {}
 local left: { string } = {}
 for _, item in workspace:GetChildren() do
@@ -342,6 +391,11 @@ for _, item in workspace:GetChildren() do
 	end
 	moved[target] = moved[target] or {}
 	table.insert(moved[target], name)
+end
+local bodyFolder = assets:FindFirstChild("BodyB")
+local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
+if body then
+	print(`[sort_imports] body_b: {fixBodyAttachments(body)} accessory attachments placed from Data/OutfitsB`)
 end
 if recording then
 	ChangeHistoryService:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)

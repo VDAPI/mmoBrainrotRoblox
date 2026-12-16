@@ -286,10 +286,10 @@ OutfitsB.outfits = table.freeze({
 		rigid = { lb_kaplan_switu_aureola__UpperTorso = true },
 		glow = {
 			part = "UpperTorso",
-			at = { 0, 1.3648, 0.7862 },
+			at = { 0, 1.3648, 1.1419 },
 			color = "#FFB35C",
 			light = "#FFBE6E",
-			size = 0.18,
+			size = 0.2,
 			range = 6,
 			brightness = 1.2,
 		},
@@ -342,7 +342,6 @@ OutfitsB.outfits = table.freeze({
 			lb_straznik_lasu_spodnie__RightUpperLeg = "RightUpperLeg",
 		},
 		rigid = {},
-		hood = true,
 	},
 } :: { [string]: Outfit })
 

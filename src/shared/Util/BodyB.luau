@@ -173,7 +173,9 @@ local function clean(part: BasePart)
 end
 
 -- A part of body B ready to go on: its attachments complete (an import that made none, Data/OutfitsB), the block
--- part's physics and colour.
+-- part's physics and colour. The accessory attachments always stand where Data/OutfitsB puts them: Import 3D of a
+-- rig puts them at the model's origin (Studio R02); the rig attachments the import made are kept (they join the
+-- parts).
 local function bodyPart(name: string, old: BasePart?): MeshPart?
 	local model = bodyModel()
 	local source = model and templatePart(model, name)
@@ -185,11 +187,14 @@ local function bodyPart(name: string, old: BasePart?): MeshPart?
 	clean(part)
 	local at: { [string]: OutfitsB.Vec } = OutfitsB.attachments[name] or {}
 	for attachment, position in at do
-		if not part:FindFirstChild(attachment) then
+		local found = part:FindFirstChild(attachment)
+		if not found then
 			local a = Instance.new("Attachment")
 			a.Name = attachment
 			a.Position = vec(position)
 			a.Parent = part
+		elseif found:IsA("Attachment") and not string.find(attachment, "RigAttachment$") then
+			found.Position = vec(position)
 		end
 	end
 	part.Anchored = if old then old.Anchored else false
