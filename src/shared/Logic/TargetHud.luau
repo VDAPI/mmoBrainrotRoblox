@@ -4,6 +4,7 @@
 --   frame(w, h)                 the rows of a target frame of that size: the medallion, the name row, the HP bar and
 --                               the cast line; a low frame (the add frame under the boss bar, h < LOW_H) has a small
 --                               medallion and the cast line over its name row
+--   insideIcons(layout, size, max)  effect icons on a frame's cast row (a phone's frame under the boss strip)
 --   bossBar(w, h)               the boss bar's parts: the boss medallion (left), the enrage clock (right), the plate
 --                               between them and its rows (name, HP, cast line), the hard limit's line under the clock
 --   rank(variant, player, hostile, locked)   the frame's rank: normal | elite | elite2 | boss | pvp | locked
@@ -91,6 +92,11 @@ function TargetHud.frame(w: number, h: number): FrameLayout
 		bar = box(x, barTop, cw, TargetHud.BAR_H),
 		cast = box(x, barTop + TargetHud.BAR_H + TargetHud.GAP, cw, TargetHud.CAST_H),
 	}
+end
+
+-- How many effect icons of `size` (4 apart, then the '+N' chip) fit on a frame's cast row, at most `max`, at least 1.
+function TargetHud.insideIcons(layout: FrameLayout, size: number, max: number): number
+	return math.clamp(math.floor(layout.cast.w / (size + 4)) - 1, 1, max)
 end
 
 export type BossLayout = {

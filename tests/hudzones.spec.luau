@@ -497,12 +497,13 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		has(hud .. "CastBar.luau", 'HudSlots.at(scope, "castLine")')
 		has(hud .. "CastBar.luau", 'HudSlots.sizeOf(scope, "castLine")')
 		local t = HudZones.TARGET
-		has(hud .. "TargetFrame.luau", `UDim2.fromOffset({t.w}, {t.h})`)
-		has(hud .. "TargetFrame.luau", "UDim2.new(0, 0, 1, 10)")
-		has(hud .. "TargetFrame.luau", "Size = 26,")
-		has(hud .. "TargetFrame.luau", "UDim2.fromOffset(120, Theme.Size.MinTouch + 8)")
-		has(hud .. "TargetFrame.luau", "UDim2.new(1, Theme.Padding.Medium + 8, 0, 0)")
-		has(hud .. "TargetFrame.luau", "PaddingTop = UDim.new(0, 8)")
+		-- HUD R02 cel: the frame takes its place's size (the band's TARGET on a tablet), its effects and "Actions" stand
+		-- at the zone map's places relative to it, the band's effect icons 26 px
+		has(hud .. "TargetFrame.luau", "return zones.addFrame or zones.target")
+		has(hud .. "TargetFrame.luau", 'local effectsPlace = relative("targetEffects")')
+		has(hud .. "TargetFrame.luau", 'local actionsPlace = relative("targetActions")')
+		has(hud .. "TargetFrame.luau", "local TABLET_ICON = 26")
+		has(hud .. "TargetFrame.luau", "Size = TABLET_ICON,")
 		-- the seconds' line under the icons (14; final UI review 2026-11-10: none with Caption = false, which only a
 		-- phone's frame under the boss strip passes)
 		has(hud .. "EffectIcons.luau", "UDim2.fromOffset(size * 8 + 28, size + below)")

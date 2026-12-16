@@ -1,33 +1,55 @@
 --!strict
--- Target frame at the top centre (DESIGN §23): name in the variant colour, level, elite badge, HP bar with
--- numbers (percentage for players) and distance. Polls the selected model ten times per second.
--- S157 (Logic/LevelLock): a monster over the player's level cap is greyed out with a lock and "Too high a level (max N)".
--- Owner 2026-11-10 ("things covering each other"; UI plan package A): on PC and a tablet the frame stands at the zone
--- map's target place, and while the dungeon's boss bar shows, an add or a player as the target stands under the bar
--- (Logic/HudZones `addFrame`; it lay under the bar); a phone's player menu is a 44 px "⋯" right of the frame
--- (Logic/PhoneHud `targetActions`; "Actions" under the cast bar reached into the M zone).
--- Final UI review 2026-11-10: a phone's effect icons stand in their own place (Logic/PhoneHud `targetEffects`, its
--- TARGET_ICONS), 4 px over the cast line (they reached 6 px into it); while the dungeon's boss strip stands at M's top
--- they go into the frame in place of the level line (they lay under the strip).
+-- Target frame (DESIGN §23). Polls the selected model ten times per second.
+-- S157 (Logic/LevelLock): a monster over the player's level cap is greyed out with "max Lv N".
+-- Owner 2026-11-10 (UI plan package A): the frame stands at the zone map's target place; while the dungeon's boss bar
+-- shows, an add or a player as the target stands under the bar (Logic/HudZones `addFrame`); a phone's player menu is a
+-- 44 px "⋯" right of the frame and its effect icons stand in their own place (Logic/PhoneHud), in the frame while the
+-- dungeon's boss strip stands at M's top.
+-- HUD R02 hud.cel (P1, P2, P5, P6; owner question 13): one shape for every target, its size the place's (the console's
+-- 300 x 66 over the action bar on PC, the low 280 x 38 add frame under the boss bar, the band's 420 x 92 on a tablet, a
+-- phone's 220 x 92), the rows from Logic/TargetHud.frame:
+--   medallion  the boss portrait / class emblem (UiArt) or the name's initial in a ring in the rank's colour (iron,
+--              gold with a glow for an Elite, gold with a purple gem for an Elite II, orange for a boss, red for a
+--              player we may attack, grey over the level cap), the level on a plaque on its rim (a low frame writes
+--              "Lv N" after the name)
+--   name row   the name in the rank's colour, a player's guild tag and class muted after it, the distance (red) only
+--              past the longest basic attack, the rank's plaque (ELITE, ELITE II, BOSS, PVP) or "max Lv N"
+--   HP bar     the numbers left, the share right (a player: the share only), the pale ghost of a loss, blue while
+--              the target is shielded
+--   cast line  the target's running cast (Components/CastLine "avoid", from Vfx/BossCastBar) under the bar; a low
+--              frame lays it over its name row
+-- A dungeon boss has its bar at the top (Components/BossBar), so no frame for it; a world boss gets the boss frame. A
+-- player target's menu: "Actions" over the frame (PC, HudZones `targetActions`), right of it (tablet), the "⋯" (phone),
+-- and a right click on the frame (PC), opening by the frame. The frame is the HUD layout's element "target".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
-local EffectIcons = require(script.Parent.EffectIcons)
+local BossCastBar = require(script.Parent.Parent.Parent.Parent.Vfx.BossCastBar)
+local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
+local CastLine = require(script.Parent.Parent.Parent.Components.CastLine)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local EffectIcons = require(script.Parent.EffectIcons)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
+local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
+local Medallion = require(script.Parent.Parent.Parent.Components.Medallion)
+local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
-local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
-local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
+local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
 local State = require(script.Parent.Parent.Parent.State)
+local TargetHud = require(ReplicatedStorage.Shared.Logic.TargetHud)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
+local peek = Fusion.peek
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -38,10 +60,19 @@ local ICONS = PhoneHud.TARGET_ICONS
 
 local boss = State.Value({ "boss" }) -- DungeonController's boss bar (a phone: the strip at M's top)
 
+-- The console's effect row (Logic/HudZones.CONSOLE: 34 tall): 20 px icons with their seconds (14) under them, as many
+-- as its width holds and the '+N' chip.
+local CONSOLE_ICON = 20
+local CONSOLE_ICONS = math.floor(HudZones.CONSOLE.targetEffectsW / (CONSOLE_ICON + 4)) - 1
+local TABLET_ICON = 26
+local TAG_H = 16
+local TAG_PAD = 5
+local GAP = 6
+
 export type Props = {
 	Target: Fusion.Value<Model?>,
 	-- Opens the player menu (S133: whisper, letter, trade, duel, party, guild, profile, friends, ignore, follow) for another
-	-- player's character; the "Actions" button next to the frame makes it reachable by touch (S15; the "⋯" until S133).
+	-- player's character; the "Actions" button by the frame makes it reachable by touch (S15; the "⋯" until S133).
 	OnPlayerMenu: ((player: Player, at: Vector2) -> ())?,
 }
 
@@ -49,29 +80,91 @@ type Info = {
 	nameKey: string?, -- monsters: localization key
 	name: string?, -- players: character name
 	classKey: string?,
+	classId: string?,
+	guild: string?,
+	bossId: string?, -- a boss's portrait
 	variant: string,
 	level: number,
 	hp: number,
 	maxHp: number,
 	isPlayer: boolean,
+	hostile: boolean,
+	shielded: boolean,
 	distance: number,
 	cap: number?, -- S157: the highest level that may fight it (nil = no cap)
 	locked: boolean, -- S157: the local player is over the cap
 }
 
 -- S136: the monster plate colours (Data/UiPalette.plate, >= 4.5:1 on the HUD tile)
-local VARIANT_COLORS: { [string]: Color3 } = {
+local NAME_COLORS: { [string]: Color3 } = {
 	normal = Theme.Plate.Normal,
 	elite = Theme.Plate.Elite,
 	elite2 = Theme.Plate.Elite2,
 	boss = Theme.Plate.Boss,
+	pvp = Theme.Plate.Normal,
+	locked = Theme.Iron.TextMuted,
+}
+-- R02: the ring and the frame's rim by rank
+local RING_COLORS: { [string]: Color3 } = {
+	normal = Theme.Brass.Line,
+	elite = Theme.Brass.Bright,
+	elite2 = Theme.Brass.Bright,
+	boss = Theme.Plate.Boss,
+	pvp = Theme.Iron.Danger,
+	locked = Theme.Iron.TextMuted,
+}
+local TAG_COLORS: { [string]: Color3 } = {
+	elite = Theme.Plate.Elite,
+	elite2 = Theme.Plate.Elite2,
+	boss = Theme.Plate.Boss,
+	pvp = Theme.Iron.Danger,
 }
 
-local BADGES: { [string]: string } = { elite = "★", elite2 = "★★", boss = "👑" }
-
 -- Attribute values are untyped; the server writes them, so read them as `any`.
-local function attr(model: Model, name: string): any
-	return model:GetAttribute(name)
+local function attr(model: Model?, name: string): any
+	return if model then model:GetAttribute(name) else nil
+end
+
+local function stringAttr(model: Model?, name: string): string?
+	local value = attr(model, name)
+	return if type(value) == "string" then value else nil
+end
+
+local function inParty(userId: number): boolean
+	local party = State.Get({ "party" })
+	if type(party) ~= "table" or type(party.members) ~= "table" then
+		return false
+	end
+	for _, member in party.members do
+		if type(member) == "table" and member.id == userId then
+			return true
+		end
+	end
+	return false
+end
+
+-- Another player we may attack now (the red rim): PvpRules.hostile from the attributes every character carries (the
+-- same facts as TargetController's; an arena match's sides are the match panel's, not the frame's).
+local function hostile(model: Model): boolean
+	local other = Players:GetPlayerFromCharacter(model)
+	local mine = Players.LocalPlayer.Character
+	if not other or model == mine then
+		return false
+	end
+	local guild = State.Get({ "guild" })
+	local myTag = if type(guild) == "table" then guild.tag else nil
+	local settings = if type(guild) == "table" then guild.settings else nil
+	return PvpRules.hostile({
+		zone = stringAttr(model, "PvpZone"),
+		myZone = stringAttr(mine, "PvpZone"),
+		pvpEnabled = attr(model, "PvpEnabled") == true,
+		myPvp = attr(mine, "PvpEnabled") == true,
+		sameParty = inParty(other.UserId),
+		sameGuild = type(myTag) == "string" and attr(model, "GuildTag") == myTag,
+		guildProtection = not (type(settings) == "table" and settings.guildPvpProtection == false),
+		myDuel = stringAttr(mine, "DuelId"),
+		duel = stringAttr(model, "DuelId"),
+	})
 end
 
 local function read(model: Model): Info?
@@ -90,11 +183,14 @@ local function read(model: Model): Info?
 		local myLevel = State.Get({ "character", "level" })
 		return {
 			nameKey = attr(model, "NameKey") or (if def then def.nameKeys[variant] or def.nameKeys.normal else nil),
+			bossId = if variant == "boss" and Bosses.get(monsterId) then monsterId else nil,
 			variant = variant,
 			level = attr(model, "Level") or 1,
 			hp = attr(model, "Hp") or 0,
 			maxHp = attr(model, "MaxHp") or 1,
 			isPlayer = false,
+			hostile = false,
+			shielded = attr(model, "Shielded") == true,
 			distance = distance,
 			cap = capped,
 			locked = type(myLevel) == "number" and LevelLock.over(myLevel, capped),
@@ -105,19 +201,53 @@ local function read(model: Model): Info?
 	return {
 		name = attr(model, "CharName") or model.Name,
 		classKey = if class then class.nameKey else nil,
+		classId = if class then class.id else nil,
+		guild = stringAttr(model, "GuildTag"),
 		variant = "normal",
 		level = attr(model, "Level") or 1,
 		hp = if humanoid then math.max(0, humanoid.Health) else 0,
-		maxHp = 100,
+		maxHp = if humanoid then math.max(1, humanoid.MaxHealth) else 100,
 		isPlayer = true,
+		hostile = hostile(model),
+		shielded = false,
 		distance = distance,
 		cap = nil,
 		locked = false,
 	}
 end
 
+-- Whether two readings draw the same frame (the distance counts only across the far line, and to the metre past it),
+-- so a standing target sets nothing ten times a second.
+local function same(a: Info?, b: Info?): boolean
+	if a == nil or b == nil then
+		return a == b
+	end
+	for key, value in a :: any do
+		if key ~= "distance" and (b :: any)[key] ~= value then
+			return false
+		end
+	end
+	for key in b :: any do
+		if (a :: any)[key] == nil then
+			return false
+		end
+	end
+	local farA, farB = TargetHud.far(a.distance), TargetHud.far(b.distance)
+	return farA == farB and (not farA or math.floor(a.distance) == math.floor(b.distance))
+end
+
+local function escape(text: string): string
+	return (string.gsub(string.gsub(string.gsub(text, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
+end
+
+-- The first character of a name (UTF-8), the medallion's crest letter until a picture exists.
+local function initial(name: string): string
+	return string.match(name, "^[%z\1-\127\194-\244][\128-\191]*") or ""
+end
+
 local function TargetFrame(scope: Scope, props: Props): Instance
 	local info = scope:Value(nil :: Info?)
+	local cast = scope:Value(nil :: any)
 	local elapsed = 0
 	table.insert(
 		scope,
@@ -127,25 +257,163 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				return
 			end
 			elapsed = 0
-			local model = Fusion.peek(props.Target)
-			info:set(if model then read(model) else nil)
+			local model = peek(props.Target)
+			local now = if model then read(model) else nil
+			if not same(now, peek(info)) then
+				info:set(now)
+			end
+			local running = BossCastBar.castOf(model)
+			if running ~= peek(cast) then
+				cast:set(running)
+			end
 		end)
 	)
 
-	local hp = scope:Computed(function(use): number
+	local rank = scope:Computed(function(use): TargetHud.Rank
 		local i = use(info)
-		return if i then i.hp else 0
+		if not i then
+			return "normal"
+		end
+		return TargetHud.rank(i.variant, i.isPlayer, i.hostile, i.locked)
 	end)
-	local maxHp = scope:Computed(function(use): number
-		local i = use(info)
-		return if i then i.maxHp else 1
+	local compact = scope:Computed(function(use): boolean
+		return use(PhoneLayout.Compact) == true
 	end)
-	-- a phone under the dungeon's boss strip: the effect icons in the frame, in place of the level line
+	-- a phone under the dungeon's boss strip: the effect icons in the frame
 	local strip = scope:Computed(function(use): boolean
-		return use(PhoneLayout.Compact) == true and type(use(boss)) == "table"
+		return use(compact) and type(use(boss)) == "table"
+	end)
+	-- the place on PC and a tablet: the add frame under the boss bar, else the target's
+	local zoneRect = scope:Computed(function(use): any
+		local zones = use(HudSlots.Zones)
+		return zones.addFrame or zones.target
+	end)
+	local size = PhoneLayout.Size(
+		scope,
+		"target",
+		scope:Computed(function(use): UDim2
+			local r = use(zoneRect)
+			if not r then
+				return UDim2.fromOffset(HudZones.CONSOLE.target.w, HudZones.CONSOLE.target.h)
+			end
+			return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
+		end)
+	)
+	local layout = scope:Computed(function(use): TargetHud.FrameLayout
+		local s: UDim2 = use(size)
+		return TargetHud.frame(s.X.Offset, s.Y.Offset)
+	end)
+	local function at(part: string): Fusion.Computed<UDim2>
+		return scope:Computed(function(use): UDim2
+			local b = (use(layout) :: any)[part] :: TargetHud.Box
+			return UDim2.fromOffset(b.x, b.y)
+		end)
+	end
+	local function sized(part: string): Fusion.Computed<UDim2>
+		return scope:Computed(function(use): UDim2
+			local b = (use(layout) :: any)[part] :: TargetHud.Box
+			return UDim2.fromOffset(b.w, b.h)
+		end)
+	end
+	-- a zone place relative to the frame's corner (PC and a tablet), nil when the zone map has none
+	local function relative(name: string): Fusion.Computed<any>
+		return scope:Computed(function(use): any
+			local zones = use(HudSlots.Zones) :: any
+			local r = use(zoneRect)
+			local place = zones[name]
+			if not r or not place then
+				return nil
+			end
+			return {
+				x = place.left - r.left,
+				y = place.top - r.top,
+				w = place.right - place.left,
+				h = place.bottom - place.top,
+			}
+		end)
+	end
+	local effectsPlace = relative("targetEffects")
+	local actionsPlace = relative("targetActions")
+
+	local nameText = scope:Computed(function(use): string
+		local i = use(info)
+		if not i then
+			return ""
+		end
+		return if i.nameKey then Text.get(use, i.nameKey) else (i.name or "?")
+	end)
+	-- the muted part after the name: a player's guild and class, a low frame's level
+	local suffix = scope:Computed(function(use): string
+		local i = use(info)
+		if not i then
+			return ""
+		end
+		local parts = {}
+		if i.guild then
+			table.insert(parts, `[{i.guild}]`)
+		end
+		if i.classKey then
+			table.insert(parts, Text.get(use, i.classKey))
+		end
+		if use(layout).low then
+			table.insert(parts, Text.get(use, "hud.level", { level = i.level }))
+		end
+		return table.concat(parts, " · ")
+	end)
+	local tagText = scope:Computed(function(use): string
+		local i = use(info)
+		if i and i.locked and i.cap then
+			return Text.get(use, "hud.target.cap", { max = i.cap })
+		end
+		local key = TargetHud.tagKey(use(rank))
+		return if key then Text.get(use, key) else ""
+	end)
+	local tagW = scope:Computed(function(use): number
+		local t = use(tagText)
+		return if t == "" then 0 else TextMeasure.width(use, t, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 2 * TAG_PAD
+	end)
+	local farText = scope:Computed(function(use): string
+		local i = use(info)
+		if not i or not TargetHud.far(i.distance) then
+			return ""
+		end
+		return Text.get(use, "combat.distance", { distance = math.floor(i.distance) })
+	end)
+	local farW = scope:Computed(function(use): number
+		local t = use(farText)
+		return if t == "" then 0 else TextMeasure.width(use, t, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 4
+	end)
+	local ring = scope:Computed(function(use): Color3
+		return RING_COLORS[use(rank)] or Theme.Brass.Line
+	end)
+	-- a low frame's cast line lies over its name row
+	local nameRow = scope:Computed(function(use): boolean
+		return not (use(layout).low and use(cast) ~= nil)
 	end)
 
-	return scope:New("Frame")({
+	local isOtherPlayer = scope:Computed(function(use): boolean
+		local i = use(info)
+		local model = use(props.Target)
+		return props.OnPlayerMenu ~= nil
+			and i ~= nil
+			and i.isPlayer
+			and model ~= nil
+			and model ~= Players.LocalPlayer.Character
+	end)
+
+	local root: Frame? = nil
+	local function openMenu()
+		local model = peek(props.Target)
+		local player = model and Players:GetPlayerFromCharacter(model)
+		local open = props.OnPlayerMenu
+		if player and open and root then
+			-- the menu lives in an unscaled ScreenGui: it opens at the frame (PlayerMenu keeps it on the screen)
+			local corner = root.AbsolutePosition
+			open(player, Vector2.new(corner.X, corner.Y - 8))
+		end
+	end
+
+	local frame = scope:New("Frame")({
 		Name = "TargetFrame",
 		-- W29: narrower, right of the portrait on a phone in landscape (Logic/PhoneHud)
 		AnchorPoint = PhoneLayout.Anchor(scope, "target", Vector2.zero),
@@ -153,212 +421,354 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			scope,
 			"target",
 			scope:Computed(function(use): UDim2
-				local zones = use(HudSlots.Zones)
-				local rect = zones.addFrame or zones.target
-				return if rect then UDim2.fromOffset(rect.left, rect.top) else UDim2.new()
+				local r = use(zoneRect)
+				return if r then UDim2.fromOffset(r.left, r.top) else UDim2.new()
 			end)
 		),
-		Size = PhoneLayout.Size(scope, "target", UDim2.fromOffset(420, 92)),
+		Size = size,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
-		-- A dungeon boss has its own bar at the top of the screen (DungeonController), so no second frame for it.
+		-- A dungeon boss has its own bar at the top of the screen (Components/BossBar), so no second frame for it.
 		Visible = scope:Computed(function(use): boolean
 			local i = use(info)
-			return i ~= nil and i.variant ~= "boss"
+			if i == nil then
+				return false
+			end
+			return not (i.variant == "boss" and type(use(boss)) == "table")
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = scope:Computed(function(use): number
+					local r = use(rank)
+					return if r == "normal" or r == "locked" then Theme.Stroke.Thin else Theme.Stroke.Normal
+				end),
+				Color = ring,
+			}),
+			-- the lit top edge of the iron
+			scope:New("Frame")({
+				Name = "Edge",
+				Position = UDim2.fromOffset(6, 1),
+				Size = UDim2.new(1, -12, 0, 1),
+				BorderSizePixel = 0,
+				BackgroundColor3 = Theme.Brass.Light,
+				BackgroundTransparency = 0.5,
+			}),
+			-- PC: a right click on the frame opens a player target's menu (the frame takes no other click)
+			scope:New("TextButton")({
+				Name = "Hit",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = "",
+				Visible = scope:Computed(function(use): boolean
+					return use(isOtherPlayer) and not use(compact)
+				end),
+				[Fusion.OnEvent("MouseButton2Click")] = openMenu,
+			}),
+			Medallion(scope, {
+				Name = "Portrait",
+				Position = at("medal"),
+				Size = scope:Computed(function(use): number
+					return use(layout).medal.w
+				end),
+				Ring = ring,
+				Thickness = Theme.Stroke.Normal,
+				Key = scope:Computed(function(use): string?
+					local i = use(info)
+					if not i then
+						return nil
+					end
+					if i.bossId then
+						return UiArt.boss(i.bossId)
+					end
+					return if i.classId then UiArt.classEmblem(i.classId) else nil
+				end),
+				Glyph = scope:Computed(function(use): string
+					return initial(use(nameText))
+				end),
+				Level = scope:Computed(function(use): string?
+					local i = use(info)
+					return if i and use(layout).plaque then tostring(i.level) else nil
+				end),
+				Gem = scope:Computed(function(use): Color3?
+					return if use(rank) == "elite2" then Theme.Plate.Elite2 else nil
+				end),
+				Glow = scope:Computed(function(use): Color3?
+					local r = use(rank)
+					return if r == "elite" or r == "elite2" or r == "boss" then Theme.Glow.lamp else nil
+				end),
+				ZIndex = 2,
+			}),
+			scope:New("TextLabel")({
+				Name = "Name",
+				Position = at("name"),
+				Size = scope:Computed(function(use): UDim2
+					local b = use(layout).name
+					local tag, far = use(tagW), use(farW)
+					local gaps = (if tag > 0 then GAP else 0) + (if far > 0 then GAP else 0)
+					return UDim2.fromOffset(math.max(0, b.w - tag - far - gaps), b.h)
+				end),
+				BackgroundTransparency = 1,
+				RichText = true,
+				Text = scope:Computed(function(use): string
+					local name = escape(use(nameText))
+					local rest = use(suffix)
+					if rest == "" then
+						return name
+					end
+					local muted = Theme.hex(Theme.Iron.TextMuted)
+					return `{name} <font color="{muted}" size="{Theme.TextSize.Tiny}">{escape(rest)}</font>`
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = scope:Computed(function(use): number
+					return if use(layout).low then Theme.TextSize.Caption else Theme.TextSize.Small
+				end),
+				TextColor3 = scope:Computed(function(use): Color3
+					return NAME_COLORS[use(rank)] or Theme.Iron.Text
+				end),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Visible = nameRow,
+				ZIndex = 2,
+			}),
+			-- the rank's plaque (or "max Lv N" muted), right on the name row
+			scope:New("TextLabel")({
+				Name = "Rank",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = scope:Computed(function(use): UDim2
+					local b = use(layout).name
+					return UDim2.fromOffset(b.x + b.w, b.y + b.h / 2)
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(use(tagW), TAG_H)
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(tagText) ~= "" and use(nameRow)
+				end),
+				BackgroundColor3 = Theme.Iron.Sunken,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if use(rank) == "locked" then 1 else 0
+				end),
+				Text = tagText,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = scope:Computed(function(use): Color3
+					return TAG_COLORS[use(rank)] or Theme.Iron.TextMuted
+				end),
+				ZIndex = 2,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Transparency = scope:Computed(function(use): number
+							return if use(rank) == "locked" then 1 else 0
+						end),
+						Color = scope:Computed(function(use): Color3
+							return TAG_COLORS[use(rank)] or Theme.Iron.TextMuted
+						end),
+					}),
+				},
+			}),
+			-- the distance, only while the target is out of reach
+			scope:New("TextLabel")({
+				Name = "Distance",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = scope:Computed(function(use): UDim2
+					local b = use(layout).name
+					local tag = use(tagW)
+					return UDim2.fromOffset(b.x + b.w - tag - (if tag > 0 then GAP else 0), b.y + b.h / 2)
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(use(farW), TAG_H)
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(farText) ~= "" and use(nameRow)
+				end),
+				BackgroundTransparency = 1,
+				Text = farText,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Iron.Danger,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				ZIndex = 2,
+			}),
+			-- the HP bar, built again for each target (the ghost of a loss never spans two targets)
+			scope:Computed(function(use, s: Scope): Instance?
+				local model = use(props.Target)
+				if not model then
+					return nil
+				end
+				return s:New("Frame")({
+					Name = "Health",
+					Position = at("bar"),
+					Size = sized("bar"),
+					BackgroundTransparency = 1,
+					ZIndex = 2,
+					[Children] = {
+						Bar(s, {
+							Name = "Hp",
+							Size = UDim2.fromScale(1, 1),
+							Value = s:Computed(function(use2): number
+								local i = use2(info)
+								return if i then i.hp else 0
+							end),
+							Max = s:Computed(function(use2): number
+								local i = use2(info)
+								return if i then i.maxHp else 1
+							end),
+							Ghost = true,
+							Color = s:Computed(function(use2): Color3
+								local i = use2(info)
+								if i and i.locked then
+									return Theme.Iron.TextMuted
+								end
+								return if i and i.shielded then Theme.Resource.Shield else Theme.Resource.Hp
+							end),
+							ShowNumbers = false,
+						}),
+						s:New("TextLabel")({
+							Name = "Numbers",
+							Position = UDim2.fromOffset(6, 0),
+							Size = UDim2.new(1, -60, 1, 0),
+							BackgroundTransparency = 1,
+							Text = s:Computed(function(use2): string
+								local i = use2(info)
+								if not i or i.isPlayer then
+									return ""
+								end
+								return `{math.ceil(i.hp)} / {math.floor(i.maxHp)}`
+							end),
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Tiny,
+							TextColor3 = Theme.Iron.Text,
+							TextStrokeColor3 = Theme.Iron.Surface,
+							TextStrokeTransparency = 0.3,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							ZIndex = 5,
+						}),
+						s:New("TextLabel")({
+							Name = "Percent",
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.new(1, -6, 0, 0),
+							Size = UDim2.new(0, 50, 1, 0),
+							BackgroundTransparency = 1,
+							Text = s:Computed(function(use2): string
+								local i = use2(info)
+								if not i then
+									return ""
+								end
+								local share = math.clamp(i.hp / math.max(1, i.maxHp), 0, 1)
+								return `{if share > 0 then math.max(1, math.floor(share * 100 + 0.5)) else 0}%`
+							end),
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Tiny,
+							TextColor3 = Theme.Iron.Text,
+							TextStrokeColor3 = Theme.Iron.Surface,
+							TextStrokeTransparency = 0.3,
+							TextXAlignment = Enum.TextXAlignment.Right,
+							ZIndex = 5,
+						}),
+					},
+				})
+			end) :: any,
+			CastLine(scope, {
+				Name = "Cast",
+				Cast = cast,
+				Position = at("cast"),
+				Size = sized("cast"),
+				ZIndex = 3,
+			}),
+			-- the player menu: "Actions" over the frame (PC) or right of it (tablet), the "⋯" (phone)
 			scope:New("TextButton")({
 				Name = "PlayerMenu",
-				AnchorPoint = Vector2.new(0, 0),
-				-- S133: a labelled "Actions" button (the bare "⋯" was not found by players); package A: a phone's 44 px
-				-- "⋯" right of the frame (its place is measured from the frame's padded corner: 14 in, 8 down)
-				Position = PhoneLayout.Pick(
-					scope,
-					UDim2.fromOffset(
-						PHONE_ACTIONS.x - PHONE_TARGET.x - Theme.Padding.Medium,
-						PHONE_ACTIONS.y - PHONE_TARGET.y - 8
-					),
-					UDim2.new(1, Theme.Padding.Medium + 8, 0, 0)
-				),
-				Size = PhoneLayout.Pick(
-					scope,
-					UDim2.fromOffset(PHONE_ACTIONS.w, PHONE_ACTIONS.h),
-					UDim2.fromOffset(120, Theme.Size.MinTouch + 8)
-				),
+				Position = scope:Computed(function(use): UDim2
+					if use(compact) then
+						return UDim2.fromOffset(PHONE_ACTIONS.x - PHONE_TARGET.x, PHONE_ACTIONS.y - PHONE_TARGET.y)
+					end
+					local p = use(actionsPlace)
+					return if p then UDim2.fromOffset(p.x, p.y) else UDim2.new()
+				end),
+				Size = scope:Computed(function(use): UDim2
+					if use(compact) then
+						return UDim2.fromOffset(PHONE_ACTIONS.w, PHONE_ACTIONS.h)
+					end
+					local p = use(actionsPlace)
+					return if p then UDim2.fromOffset(p.w, p.h) else UDim2.new()
+				end),
 				-- S136: styled as a secondary iron button
 				BackgroundColor3 = Theme.Iron.Raised,
 				BackgroundTransparency = Theme.HudAlpha,
 				Text = PhoneLayout.Pick(scope, "⋯", Text.T(scope, "social.actions")),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
+				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Iron.Text,
 				Visible = scope:Computed(function(use): boolean
-					local i = use(info)
-					local model = use(props.Target)
-					return props.OnPlayerMenu ~= nil
-						and i ~= nil
-						and i.isPlayer
-						and model ~= nil
-						and model ~= Players.LocalPlayer.Character
+					return use(isOtherPlayer) and (use(compact) or use(actionsPlace) ~= nil)
 				end),
-				[Fusion.OnEvent("Activated")] = function()
-					local model = Fusion.peek(props.Target)
-					local player = model and Players:GetPlayerFromCharacter(model)
-					local open = props.OnPlayerMenu
-					local camera = workspace.CurrentCamera
-					if player and open and camera then
-						-- The menu lives in an unscaled ScreenGui: open it just right of the frame.
-						local size = camera.ViewportSize
-						open(player, Vector2.new(size.X / 2 + size.X * 0.14, size.Y * 0.1))
-					end
-				end,
+				[Fusion.OnEvent("Activated")] = openMenu,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Color = Theme.Brass.Line,
+						Thickness = Theme.Stroke.Thin,
+					}),
 				},
 			}),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Normal,
-				Color = scope:Computed(function(use): Color3
-					local i = use(info)
-					return if i and i.variant ~= "normal" then VARIANT_COLORS[i.variant] else Theme.Brass.Line
-				end),
-			}),
-			scope:New("UIPadding")({
-				PaddingTop = UDim.new(0, 8),
-				PaddingLeft = UDim.new(0, Theme.Padding.Medium),
-				PaddingRight = UDim.new(0, Theme.Padding.Medium),
-			}),
-			scope:New("TextLabel")({
-				Name = "Name",
-				Size = UDim2.new(1, -70, 0, 28),
-				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					local i = use(info)
-					if not i then
-						return ""
-					end
-					local name = if i.nameKey then Text.get(use, i.nameKey) else (i.name or "?")
-					local badge = BADGES[i.variant]
-					local shown = if badge then `{badge} {name}` else name
-					return if i.locked then `🔒 {shown}` else shown
-				end),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = scope:Computed(function(use): Color3
-					local i = use(info)
-					if i and i.locked then
-						return Theme.Iron.TextMuted -- S157: greyed out
-					end
-					return if i then VARIANT_COLORS[i.variant] or Theme.Iron.Text else Theme.Iron.Text
-				end),
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-			}),
-			scope:New("TextLabel")({
-				Name = "Distance",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
-				Size = UDim2.fromOffset(70, 28),
-				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					local i = use(info)
-					return if i then Text.get(use, "combat.distance", { distance = math.floor(i.distance) }) else ""
-				end),
-				FontFace = Theme.Fonts.Body,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.TextMuted,
-				TextXAlignment = Enum.TextXAlignment.Right,
-			}),
-			scope:New("TextLabel")({
-				Name = "Level",
-				Position = UDim2.fromOffset(0, ICONS.inside.y),
-				Size = UDim2.new(1, 0, 0, 20),
-				BackgroundTransparency = 1,
-				Visible = scope:Computed(function(use): boolean
-					return not use(strip)
-				end),
-				Text = scope:Computed(function(use): string
-					local i = use(info)
-					if not i then
-						return ""
-					end
-					local levelText = Text.get(use, "hud.level", { level = i.level })
-					if i.classKey then
-						return `{levelText} · {Text.get(use, i.classKey)}`
-					end
-					if i.locked and i.cap then
-						return `{levelText} · {Text.get(use, "combat.overLevel", { max = i.cap })}`
-					end
-					if i.variant ~= "normal" then
-						return `{levelText} · {Text.get(use, `variant.{i.variant}`)}`
-					end
-					return levelText
-				end),
-				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = scope:Computed(function(use): Color3
-					local i = use(info)
-					return if i and i.locked then Theme.Iron.TextMuted else Theme.Iron.Text
-				end),
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
-			-- PC and a tablet: under the frame
+			-- PC: over the frame (the console's effect row); a tablet: under it (the band's)
 			EffectIcons(scope, {
 				Model = props.Target,
-				Position = UDim2.new(0, 0, 1, 10),
-				Size = 26,
+				Position = scope:Computed(function(use): UDim2
+					local p = use(effectsPlace)
+					return if p then UDim2.fromOffset(p.x, p.y) else UDim2.new()
+				end),
+				Size = CONSOLE_ICON,
+				Max = CONSOLE_ICONS,
 				Visible = scope:Computed(function(use): boolean
-					return not use(PhoneLayout.Compact)
+					local p = use(effectsPlace)
+					return not use(compact) and p ~= nil and p.y < 0
 				end),
 			}),
-			-- a phone: in its own place (measured from the frame's padded corner, as the "⋯"), or in the frame
 			EffectIcons(scope, {
 				Model = props.Target,
-				Position = UDim2.fromOffset(
-					PHONE_EFFECTS.x - PHONE_TARGET.x - Theme.Padding.Medium,
-					PHONE_EFFECTS.y - PHONE_TARGET.y - 8
-				),
+				Position = scope:Computed(function(use): UDim2
+					local p = use(effectsPlace)
+					return if p then UDim2.fromOffset(p.x, p.y) else UDim2.new()
+				end),
+				Size = TABLET_ICON,
+				Visible = scope:Computed(function(use): boolean
+					local p = use(effectsPlace)
+					return not use(compact) and p ~= nil and p.y >= 0
+				end),
+			}),
+			-- a phone: in its own place, or in the frame on the cast row under the boss strip
+			EffectIcons(scope, {
+				Model = props.Target,
+				Position = UDim2.fromOffset(PHONE_EFFECTS.x - PHONE_TARGET.x, PHONE_EFFECTS.y - PHONE_TARGET.y),
 				Size = ICONS.size,
 				Max = ICONS.max,
 				Visible = scope:Computed(function(use): boolean
-					return use(PhoneLayout.Compact) == true and not use(strip)
+					return use(compact) and not use(strip)
 				end),
 			}),
 			EffectIcons(scope, {
 				Model = props.Target,
-				Position = UDim2.fromOffset(0, ICONS.inside.y),
+				Position = at("cast"),
 				Size = ICONS.inside.size,
-				Max = ICONS.inside.max,
+				-- as many as the cast row holds beside the medallion, then the '+N' chip
+				Max = scope:Computed(function(use): number
+					return TargetHud.insideIcons(use(layout), ICONS.inside.size, ICONS.inside.max)
+				end),
 				Caption = false,
 				Visible = strip,
 			}),
-			Bar(scope, {
-				Name = "Hp",
-				Position = UDim2.fromOffset(0, 52),
-				Size = UDim2.new(1, 0, 0, Theme.Size.BarHeight),
-				Value = hp,
-				Max = maxHp,
-				Color = scope:Computed(function(use): Color3
-					local i = use(info)
-					return if i and i.locked then Theme.Iron.TextMuted else Theme.Resource.Hp
-				end),
-				ShowNumbers = false,
-				Label = scope:Computed(function(use): string
-					local i = use(info)
-					if not i then
-						return ""
-					end
-					if i.isPlayer then
-						return `{math.ceil(i.hp)}%`
-					end
-					return `{math.ceil(i.hp)} / {i.maxHp}`
-				end),
-			}),
 		},
-	})
+	}) :: Frame
+	root = frame
+	HudSlots.bind(scope, "target", frame)
+	return frame
 end
 
 return TargetFrame

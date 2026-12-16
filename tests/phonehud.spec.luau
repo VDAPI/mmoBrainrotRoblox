@@ -12,6 +12,7 @@ local fs = require("@lune/fs")
 local HudStack = require("../src/shared/Logic/HudStack")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local T = require("./Test")
+local TargetHud = require("../src/shared/Logic/TargetHud")
 local TopBand = require("../src/shared/Logic/TopBand")
 
 type Rect = { left: number, top: number, right: number, bottom: number }
@@ -200,33 +201,23 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 			-- under the dungeon's boss strip (Logic/TopBand.bossBar), and no spec saw the row
 			local icons = PhoneHud.TARGET_ICONS
 			local inside = icons.inside
-			local theme = fs.readFile("src/client/UI/Theme.luau")
-			local pad = tonumber(
-				string.match(theme, "Medium = (%d+)", assert(string.find(theme, "Theme.Padding = {", 1, true)))
-			)
 			local frame = fs.readFile("src/client/UI/Screens/Hud/TargetFrame.luau")
 			for _, literal in
 				{
-					"PHONE_EFFECTS.x - PHONE_TARGET.x - Theme.Padding.Medium",
-					"PHONE_EFFECTS.y - PHONE_TARGET.y - 8",
+					"PHONE_EFFECTS.x - PHONE_TARGET.x, PHONE_EFFECTS.y - PHONE_TARGET.y",
 					"Size = ICONS.size,",
 					"Max = ICONS.max,",
-					"Position = UDim2.fromOffset(0, ICONS.inside.y),",
+					'Position = at("cast"),',
 					"Size = ICONS.inside.size,",
-					"Max = ICONS.inside.max,",
+					"TargetHud.insideIcons(use(layout), ICONS.inside.size, ICONS.inside.max)",
 					"Caption = false,",
 					"Visible = strip,",
-					"PaddingTop = UDim.new(0, 8),",
-					"PaddingLeft = UDim.new(0, Theme.Padding.Medium),",
-					"PaddingRight = UDim.new(0, Theme.Padding.Medium),",
 				}
 			do
 				if not string.find(frame, literal, 1, true) then
 					error(`Hud/TargetFrame no longer has '{literal}'`)
 				end
 			end
-			local hpTop = tonumber(string.match(frame, 'Name = "Hp",%s*Position = UDim2%.fromOffset%(0, (%d+)%)'))
-			assert(pad and hpTop, "the frame's padding and its HP bar")
 			for _, d in PhoneHud.DEVICES do
 				for _, bar in { 0, 36, 58 } do
 					local w, h = PhoneHud.area(d, bar)
@@ -243,24 +234,25 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 						bottom = place.top + icons.size + 14,
 					}
 					T.expect({ where, within(row, place), row.bottom + 4 <= cast.top }).toEqual({ where, true, true })
-					-- the strip lies on that place, so under it the icons stand in the frame between the name and the HP
-					-- bar, in place of the level line, clear of the strip
+					-- the strip lies on that place, so under it the icons stand in the frame on its cast row (HUD R02 cel:
+					-- Logic/TargetHud.frame), under the HP bar, inside the frame and clear of the strip
 					local strip = TopBand.bossBar("phone", w, h)
 					T.expect({ where, PhoneHud.overlaps(place, strip) }).toEqual({ where, true })
-					local content = {
-						left = target.left + pad,
-						top = target.top + 8,
-						right = target.right - pad,
-						bottom = target.top + 8 + hpTop,
-					}
+					local rows = TargetHud.frame(target.right - target.left, target.bottom - target.top)
 					local into = {
-						left = content.left,
-						top = content.top + inside.y,
-						right = content.left + (inside.max + 1) * (inside.size + 4),
-						bottom = content.top + inside.y + inside.size,
+						left = target.left + rows.cast.x,
+						top = target.top + rows.cast.y,
+						right = target.left
+							+ rows.cast.x
+							+ (TargetHud.insideIcons(rows, inside.size, inside.max) + 1) * (inside.size + 4),
+						bottom = target.top + rows.cast.y + inside.size,
 					}
-					T.expect({ where, within(into, content), PhoneHud.overlaps(into, strip) })
-						.toEqual({ where, true, false })
+					T.expect({
+						where,
+						within(into, target),
+						PhoneHud.overlaps(into, strip),
+						rows.cast.y >= rows.bar.y + rows.bar.h,
+					}).toEqual({ where, true, false, true })
 				end
 			end
 		end
