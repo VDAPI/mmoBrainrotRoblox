@@ -25,6 +25,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -203,7 +204,7 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 		local visible = strip.Visible
 		place:set(
 			if visible
-				then strip.Position + UDim2.new(strip.Size.X.Scale, strip.Size.X.Offset - 4, 0, -2)
+				then strip.Position + UDim2.new(strip.Size.X.Scale, strip.Size.X.Offset, 0, -HudZones.NEXT_REWARD.gap)
 				else UDim2.new()
 		)
 	end
@@ -219,11 +220,11 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 		for _, id in n.ids do
 			local e = Unlocks.get(id)
 			if e then
-				table.insert(names, `{e.icon} {Text.get(use, e.nameKey)}`)
+				table.insert(names, Text.get(use, e.nameKey))
 			end
 		end
 		if n.gift then
-			table.insert(names, `🎁 {Text.get(use, "hud.next.gift")}`)
+			table.insert(names, Text.get(use, "hud.next.gift"))
 		end
 		return names
 	end
@@ -238,7 +239,7 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 		Name = "NextReward",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = place,
-		Size = UDim2.fromOffset(0, 20),
+		Size = UDim2.fromOffset(0, HudZones.NEXT_REWARD.h),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		Active = true,
@@ -254,7 +255,7 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 			return use(nextUp) ~= nil and use(Device.Touch) ~= true and use(barShown)
 		end),
 		FontFace = Theme.Fonts.BodyMedium,
-		TextSize = Theme.TextSize.Small,
+		TextSize = Theme.TextSize.Caption,
 		TextColor3 = Theme.Brass.Bright,
 		TextStrokeColor3 = Theme.Shade,
 		TextStrokeTransparency = 0.5,

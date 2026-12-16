@@ -199,6 +199,9 @@ HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.fre
 -- Hud/ExpBar: 10 tall, 2 over the bottom; a tablet's the full width less 2 x `inset`, PC's (HUD R02, audit uklad
 -- problem 7: the one thing that touched both edges) as wide as the action bar, under it.
 HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 2 })
+-- Hud/ExpBar's "next reward" line (PC): `h` tall, in the strip between the action bar's bottom and the EXP bar's top
+-- (`gap` over the EXP bar), right-aligned to the bar, so it touches neither the slots nor the flasks (2026-12-16).
+HudZones.NEXT_REWARD = table.freeze({ h = 15, gap = 1 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
 -- bar's top stood 20 over the bottom). A touch screen keeps Roblox's own top-left place, opened from the top bar.
@@ -524,6 +527,14 @@ local function expBar(w: number, h: number, touch: boolean?): Rect
 		return { left = bar.left, top = h - e.bottom - e.h, right = bar.right, bottom = h - e.bottom }
 	end
 	return { left = e.inset, top = h - e.bottom - e.h, right = w - e.inset, bottom = h - e.bottom }
+end
+
+-- The "next reward" line's room (width `w`) on a PC layer: bottom-right at the EXP bar's right end.
+function HudZones.nextReward(w: number, h: number, width: number): Rect
+	local e = expBar(w, h, false)
+	local line = HudZones.NEXT_REWARD
+	local bottom = e.top - line.gap
+	return { left = e.right - width, top = bottom - line.h, right = e.right, bottom = bottom }
 end
 
 -- PC's top left corner (owner 2026-12-16, HudZones.FRAME_PC) on a w x h layer: the portrait at MARGIN, the Auto

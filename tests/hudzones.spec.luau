@@ -463,6 +463,12 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.actionBar).toEqual(rect(479, h - 84, 1441, h - 28))
 		-- audit uklad problem 7: the EXP bar as wide as the action bar, no longer edge to edge
 		T.expect(busy.expBar).toEqual(rect(479, h - 12, 1441, h - 2))
+		-- 2026-12-16: the "next reward" line stands between the action bar and the EXP bar, on neither
+		local line = HudZones.nextReward(w, h, 200)
+		T.expect(line.top >= busy.actionBar.bottom).toBe(true)
+		T.expect(line.bottom <= busy.expBar.top).toBe(true)
+		T.expect(line.right).toBe(busy.expBar.right)
+		T.expect(line.left >= busy.actionBar.left).toBe(true)
 		-- the band: the boss bar (hud.cel at 85%) and the add's low frame under it, or the arena panel at the top
 		local arena = HudZones.pc(w, h, { target = "monster", arena = "match" })
 		T.expect(arena.arenaPanel).toEqual(rect(750, 22, 1170, 90))

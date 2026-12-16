@@ -19,6 +19,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local Tooltip = require(script.Parent.Tooltip)
 local Toast = require(script.Parent.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
@@ -52,64 +53,68 @@ local function compactSwitch(
 	local locked = scope:Computed(function(use): boolean
 		return props.Locked ~= nil and use(props.Locked) == true
 	end)
-	if props.Compact then
-		return compactSwitch(scope, props, slot, switchTo)
-	end
 
 	local buttons: { Instance } = {}
 	for n = 1, 2 do
 		local active = scope:Computed(function(use): boolean
 			return use(slot) == n
 		end)
-		table.insert(
-			buttons,
-			scope:New("TextButton")({
-				Name = `Set{n}`,
-				LayoutOrder = n,
-				Size = UDim2.fromOffset(width, math.floor((height - gap) / 2)),
-				AutoButtonColor = false,
-				BackgroundColor3 = scope:Computed(function(use): Color3
-					if use(active) and not use(locked) then
-						return Theme.Accent.Base
-					end
-					return Theme.Iron.Sunken
-				end),
-				BackgroundTransparency = scope:Computed(function(use): number
-					return if use(active) and not use(locked) then 0 else Theme.HudAlpha
-				end),
-				Text = if n == 1 then "I" else "II",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Caption,
-				TextColor3 = scope:Computed(function(use): Color3
-					if use(locked) then
-						return Theme.Iron.TextMuted
-					end
-					return if use(active) then Theme.Accent.Text else Theme.Iron.Text
-				end),
-				TextTransparency = scope:Computed(function(use): number
-					return if use(locked) then 0.35 else 0
-				end),
-				[Fusion.OnEvent("Activated")] = function()
-					if Fusion.peek(locked) then
-						Sounds.play("error")
-						Toast.push(Text.now("paths.error.combat"), "error")
-						return
-					end
-					Sounds.play("click")
-					switchTo(n)
-				end,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
-					scope:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Thickness = Theme.Stroke.Thin,
-						Color = scope:Computed(function(use): Color3
-							return if use(active) and not use(locked) then Theme.Accent.EdgeDark else Theme.Brass.Line
-						end),
-					}),
-				},
-			})
+		local button = scope:New("TextButton")({
+			Name = `Set{n}`,
+			LayoutOrder = n,
+			Size = UDim2.fromOffset(width, math.floor((height - gap) / 2)),
+			AutoButtonColor = false,
+			BackgroundColor3 = scope:Computed(function(use): Color3
+				if use(active) and not use(locked) then
+					return Theme.Accent.Base
+				end
+				return Theme.Iron.Sunken
+			end),
+			BackgroundTransparency = scope:Computed(function(use): number
+				return if use(active) and not use(locked) then 0 else Theme.HudAlpha
+			end),
+			Text = tostring(n),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = scope:Computed(function(use): Color3
+				if use(locked) then
+					return Theme.Iron.TextMuted
+				end
+				return if use(active) then Theme.Accent.Text else Theme.Iron.Text
+			end),
+			TextTransparency = scope:Computed(function(use): number
+				return if use(locked) then 0.35 else 0
+			end),
+			[Fusion.OnEvent("Activated")] = function()
+				if Fusion.peek(locked) then
+					Sounds.play("error")
+					Toast.push(Text.now("paths.error.combat"), "error")
+					return
+				end
+				Sounds.play("click")
+				switchTo(n)
+			end,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = Theme.Stroke.Thin,
+					Color = scope:Computed(function(use): Color3
+						return if use(active) and not use(locked) then Theme.Accent.EdgeDark else Theme.Brass.Line
+					end),
+				}),
+			},
+		})
+		Tooltip.attach(
+			scope,
+			button :: GuiObject,
+			scope:Computed(function(use): string
+				return if use(locked)
+					then Text.get(use, "paths.error.combat")
+					else Text.get(use, "buildset.set", { n = n })
+			end)
 		)
+		table.insert(buttons, button)
 	end
 	return scope:New("Frame")({
 		Name = "BuildSetSwitch",
@@ -165,6 +170,10 @@ local function BuildSetSwitch(scope: Fusion.Scope<typeof(Fusion)>, props: Props)
 				Toast.push(Text.now(err or "error.internal"), "error")
 			end
 		end)
+	end
+
+	if props.Compact then
+		return compactSwitch(scope, props, slot, switchTo)
 	end
 
 	local buttons: { Instance } = {}
