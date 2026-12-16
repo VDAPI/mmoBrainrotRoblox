@@ -7473,6 +7473,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
 - Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
 - Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+## 2026-12-16 Kuźnia pod Górą i Dziedziniec Żelaznej Przysięgi w mieście (integracja-kuznia-koszary)
+- Całe budynki z Blendera stoją 1:1 (bez dopasowania do działki); położenie w `Data/Town/models.luau`, reszta
+  z generowanych `Data/Town/Models/*` (`tools/kit/town_models.py`). Bez modelu w `Assets.Kit.city` stoi stary budynek.
+- Kuźnia: (-196, 80), rot 0, schody na Ulicę Popielną; znika Ulica Młyńska, 12 domów i 8 ogrodów. Kowale na
+  podestach z modelu (blacksmith z tabliczką, pozostali dalej `noSign`), jedna tabliczka przy schodach.
+- Koszary zastępują wzgórze zamkowe: (-176, -212), rot 180, dziedziniec na 21,5; znika płaskowyż zamku, rampa i ulica
+  Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
+- Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
+  wnętrza.
 ## Q-pierwsza-godzina (2026-12-16, audyt questy R01 pierwsza-godzina, SPOJNE §9)
 - Mira od 2. minuty: po napadzie schodzi na plac i odprowadza do bramy (`portal.companion` follow w mieście), prawdziwa
   Mira czeka za bramą. Haczyk w 4.–5. minucie: oszronione truchło wilka (`firstHunt` + `use frost_carcass`, scena).
@@ -7481,3 +7490,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pakiet odmrożenia 1–20: nowy `wolfAlpha` (7, Basior `packLeader`, waga 1,5), `banditOrders` = Herszt `miniboss`
   (12, bez 25% dropu), zabij-N −30% (wilki 6, dziki 7, bandyci 9, gobliny 10); wpisy ALLOWED_1_20_DIFFS i powody w księdze.
 - Latarnia wędrowca na plecy (nagroda poz. 5) nie powstała: nie ma rodzaju kosmetyku „plecy” (patrz SESJE).
+||||||| 4eff9011

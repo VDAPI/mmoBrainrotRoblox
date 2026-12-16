@@ -8,6 +8,7 @@
 
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
+local TownModels = require("./TownModels")
 
 local TownSpots = {}
 
@@ -22,6 +23,11 @@ function TownSpots.start(id: string): (number?, number?, number?, number?)
 	end
 	if id == "arena" then
 		return city.arena.exit[1], city.arena.exit[2], city.arena.x, city.arena.z
+	end
+	-- 2026-12-16: a whole Blender building: before its stairs (Data/Town/Models `arrive`)
+	local model = Town.model(id)
+	if model then
+		return TownModels.arrive(model)
 	end
 	local special = Town.special(id)
 	if special then
