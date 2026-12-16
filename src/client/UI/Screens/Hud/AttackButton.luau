@@ -1,6 +1,8 @@
 --!strict
 -- Big attack button for touch devices (DESIGN §23, §24): selects the nearest monster when there is no
 -- target and walks into range; the server then attacks automatically. Skill buttons join it in S05.
+-- HUD R02 (package `telefon`; report F0a): while pressed the face is the amber accent, so its caption takes the dark
+-- AccentText (light text on amber was 2.5:1); the player's HUD layout may move and scale it on a phone, never hide it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,6 +15,7 @@ local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TouchControl = require(script.Parent.TouchControl)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -50,7 +53,9 @@ local function AttackButton(scope: Scope, props: Props): Instance
 		TextYAlignment = scope:Computed(function(use): Enum.TextYAlignment
 			return if use(artShown) then Enum.TextYAlignment.Bottom else Enum.TextYAlignment.Center
 		end),
-		TextColor3 = Theme.Iron.Text,
+		TextColor3 = scope:Computed(function(use): Color3
+			return if use(pressed) then Theme.Iron.AccentText else Theme.Iron.Text
+		end),
 		[OnEvent("MouseButton1Down")] = function()
 			pressed:set(true)
 		end,
@@ -71,7 +76,9 @@ local function AttackButton(scope: Scope, props: Props): Instance
 			}),
 			ArtIcon.Image(scope, {
 				Key = ART,
-				Tint = Theme.Iron.Text,
+				Tint = scope:Computed(function(use): Color3
+					return if use(pressed) then Theme.Iron.AccentText else Theme.Iron.Text
+				end),
 				Size = UDim2.fromScale(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.4),
 				AnchorPoint = Vector2.new(0.5, 0.5),
@@ -84,6 +91,7 @@ local function AttackButton(scope: Scope, props: Props): Instance
 		},
 	})
 	Motion.feedback(scope, button :: GuiButton, nil) -- W28: sinks while held
+	TouchControl.bindPhone(scope, "attack", button :: GuiObject, { hide = false })
 	return button
 end
 

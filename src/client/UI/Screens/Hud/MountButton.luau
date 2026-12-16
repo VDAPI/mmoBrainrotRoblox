@@ -17,6 +17,8 @@ local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local TouchControl = require(script.Parent.TouchControl)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -117,10 +119,7 @@ function MountButton.Touch(scope: Scope, props: Props): Instance
 			return if riding(use, props.Riding) then Theme.Iron.Accent else Theme.Iron.Surface
 		end),
 		BackgroundTransparency = Theme.HudAlpha,
-		Text = label(scope, props),
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = Theme.Iron.Text,
+		Text = "",
 		[OnEvent("Activated")] = function()
 			Sounds.play("click")
 			props.OnToggle()
@@ -132,9 +131,20 @@ function MountButton.Touch(scope: Scope, props: Props): Instance
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Brass.Line,
 			}),
+			-- HUD R02 (telefon, audit P3: the caption alone did not fit): the HUD sheet's icon, the caption until it is
+			-- uploaded; riding = the amber face under the dark AccentText
+			TouchControl.face(scope, {
+				Key = UiArt.hudIcon("mount"),
+				Caption = label(scope, props),
+				Room = TOUCH_SIZE,
+				Color = scope:Computed(function(use): Color3
+					return if riding(use, props.Riding) then Theme.Iron.AccentText else Theme.Iron.Text
+				end),
+			}) :: any,
 		},
 	})
 	Motion.feedback(scope, button :: GuiButton, nil) -- W28: sinks while held
+	TouchControl.bindPhone(scope, "mount", button :: GuiObject)
 	return button
 end
 

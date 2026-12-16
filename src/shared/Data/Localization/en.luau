@@ -12058,4 +12058,8 @@ return {
 	["hud.entry.zone.red"] = "PvP",
 	["hud.legend.reveal"] = "Reveal ›", -- the legendary card's button: opens the reveal
 	["hud.legend.meta"] = "{rarity} · Lv {level}",
+	-- HUD R02 telefon
+	["hud.jump"] = "Jump", -- the phone's own jump button (its caption until the HUD icon is uploaded)
+	["hud.pageSwitch"] = "{first}⇄{second}", -- the phone's page button of the skill arc (the page shown is amber)
+	["hud.layout.el.jump"] = "Jump",
 }

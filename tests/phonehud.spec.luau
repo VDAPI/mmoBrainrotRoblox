@@ -409,7 +409,7 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 					end
 				end
 			end
-			-- Hud/MobileSkills draws the short arc until package telefon reads PhoneHud.arc(h): it fits every layer
+			-- the constants stay the short arc (it fits every layer); Hud/MobileSkills reads PhoneHud.arc(h) (phonecontrols.spec)
 			T.expect(PhoneHud.ANGLES).toEqual(PhoneHud.ARCS.short.angles)
 			T.expect(PhoneHud.SKILL).toBe(PhoneHud.ARCS.short.skill)
 		end

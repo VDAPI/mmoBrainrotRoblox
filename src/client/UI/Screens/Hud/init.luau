@@ -45,6 +45,7 @@ local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local MobileSkills = require(script.MobileSkills)
+local TouchControl = require(script.TouchControl)
 local PoolLabel = require(script.PoolLabel)
 local WalkPill = require(script.WalkPill)
 local PvpToggle = require(script.PvpToggle)
@@ -183,7 +184,8 @@ local function actionBar(scope: Scope, props: Props): Instance
 			slots :: any,
 		},
 	})
-	HudSlots.bind(scope, "actionBar", bar :: GuiObject, { hide = false }) -- HUD R02 pasek: move and scale, never hide
+	-- HUD R02 pasek: move and scale, never hide; telefon: off a phone only (a phone's "actionBar" is the skill arc)
+	TouchControl.bindWhile(scope, "actionBar", bar :: GuiObject, PhoneLayout.Pick(scope, false, true), { hide = false })
 	ChatDock(scope, bar :: GuiObject) -- UI plan phase 1: the chat in the lower left corner on PC, clear of the bar
 	return bar
 end
@@ -235,6 +237,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				Color = props.SkillColor,
 				Cost = props.SkillCost,
 				SelectTarget = props.SelectTarget,
+				Usable = props.SkillUsable, -- HUD R02 telefon: the PC bar's state channel on the arc
 				AimStart = props.AimStart,
 				AimMove = props.AimMove,
 				AimEnd = props.AimEnd,
