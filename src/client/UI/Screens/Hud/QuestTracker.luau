@@ -7,10 +7,10 @@
 -- "From: Contract board"; nothing while waiting for a level or after the 99th; S134k: up to three active ones and "+N").
 -- S101b: targets follow the saved
 -- answers (QuestText `quests`), and a quest with a companion shows "<NPC> is waiting for you" / "went back".
--- S151b: the tracked achievements (character.ach.track, at most Config.Achievements.trackMax) under the quests: the
--- name, "value / goal" and a thin bar; a click opens the achievements window on it. A row listens only to its own
--- counter; on a phone Config.Achievements.trackPhone of them show until "+N" unfolds the rest. Collapses with the
--- tracker.
+-- S151b, powroty-kronika 2026-12-15: under the quests the tracker offers ONE deed by itself (no star to press): the
+-- closest counter deed at Config.Achievements.hudPct of its goal or more (AchievementView.suggestion), one line "◆ name
+-- value / goal" over a thin bar in its rank's colour, in the folding extras line of Q-cele (Logic/TrackerFold "extras");
+-- a click opens the Kronika on it. Collapses with the tracker.
 -- S159 (owner 2026-10-20): the daily contracts under one line with the set's progress and the time to the new set
 -- (minutes), one row per open contract, "Done: collect at the board" once all are done, and the weekly set's progress
 -- while it has open contracts.
@@ -28,7 +28,7 @@
 -- line or puts it behind the '+N' chip while it has no room (UI/HudSlots.forced, Hud/StackChip).
 -- Owner 2026-12-10 ("a separate window for the quests and for the timers"): the daily and weekly sets and the Elite II
 -- timers left the tracker for Hud/TimerPanel; the tracker lists the quests, the hunting contracts and the tracked
--- achievements only, each group from the highest level to the lowest (the tracked one first).
+-- Kronika suggestion only, each group from the highest level to the lowest (the tracked one first).
 -- Package A review (owner 2026-11-10): an objective's count stays whole ("0/12" read "0/1…"): only the name before it
 -- is cut (QuestRows.oneLine), the count stands in a label of its own after it, so a narrow tracker cuts the name in
 -- pixels too, never the count, and the area after the count is in the tooltip with the whole line.
@@ -37,8 +37,8 @@
 -- quest (QuestTrack.Lead: QuestText.goalLine, its `.goal` sentence with the current step's count, or "Return to: NPC"),
 -- the distance to its target and a small compass. Under it the quests of QuestTrack.Shown (the story, the led one and
 -- the followed ones; a phone 1 + 1), at most Logic/TrackerPlan.ROWS_MAX lines with "+N in Quests" (opens the journal)
--- and one folding "Hunts 2 · Achievements 1" line for the hunting contracts the tracker does not follow and the tracked
--- achievements (TrackerFold "extras"). A click on a quest's name leads to it (QuestController.Track); the triangle
+-- and one folding "Hunts 2 · Achievements 1" line for the hunting contracts the tracker does not follow and the Kronika's
+-- suggested deed (TrackerFold "extras"). A click on a quest's name leads to it (QuestController.Track); the triangle
 -- only unfolds it (a touch target of its own); the one "Prowadź" button of the header walks to the led quest's target
 -- (it replaced the four "→" / "Idź do" buttons). An unfolded entry shows "✓ Done: n", the current step and the next
 -- ones dimmed. A finished step flashes its entry gold with a ✓ and a short chime, paced by TrackerPlan.flashAt. On a
@@ -50,10 +50,9 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
-local AchData = require(ReplicatedStorage.Shared.Data.Achievements)
 local AchievementView = require(ReplicatedStorage.Shared.Logic.AchievementView)
-local Achievements = require(ReplicatedStorage.Shared.Logic.Achievements)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
@@ -157,42 +156,37 @@ export type Props = {
 	OpenQuests: (() -> ())?,
 }
 
--- S151b: the layout order of the achievement section (after every quest line).
+-- S151b: the layout order of the Kronika section (after every quest line).
 local ACH_ORDER = 100000
 local ACH_ROW = 40 -- PC; a phone row is Theme.Size.RowHeight (a tap target)
 
--- S151b: one tracked achievement: the name and "value / goal" over a thin bar; the numbers follow only its counter.
-local function achievementRow(s: Scope, def: any, order: number, height: number, props: Props?): Instance
-	local root = if Achievements.scopeOf(def.counter) == "account" then "account" else "character"
-	local count = State.Value({ root, "ach", "c", def.counter })
-	local set = State.Value({ root, "ach", "s", def.counter })
-	local row = s:Computed(function(use): AchievementView.Row?
-		use(count)
-		use(set)
-		return AchievementView.detail(
-			AchievementView.read(State.Get({ "account" }), State.Get({ "character" })),
-			def.id
-		)
-	end)
+-- powroty-kronika: the suggested deed: the name and "value / goal" over a thin bar in its rank's colour.
+local function deedRow(
+	s: Scope,
+	row: Fusion.Computed<AchievementView.Row?>,
+	id: string,
+	height: number,
+	props: Props?
+): Instance
 	return s:New("TextButton")({
-		Name = def.id,
-		LayoutOrder = order,
+		Name = id,
+		LayoutOrder = ACH_ORDER + 1,
 		Size = UDim2.new(1, 0, 0, height),
 		AutoButtonColor = false,
 		BackgroundTransparency = 1,
 		Text = "",
 		[OnEvent("Activated")] = function()
 			if props and props.OpenAchievement then
-				props.OpenAchievement(def.id)
+				props.OpenAchievement(id)
 			end
 		end,
 		[Children] = {
 			s:New("TextLabel")({
 				Name = "Name",
-				Size = UDim2.new(1, -70, 0, 24),
+				Size = UDim2.new(1, -80, 0, 24),
 				BackgroundTransparency = 1,
 				Text = s:Computed(function(use): string
-					return `★ {Text.get(use, `ach.{def.id}.name`)}`
+					return `◆ {Text.get(use, `ach.{id}.name`)}`
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
@@ -205,11 +199,11 @@ local function achievementRow(s: Scope, def: any, order: number, height: number,
 				Name = "Count",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
-				Size = UDim2.fromOffset(70, 24),
+				Size = UDim2.fromOffset(80, 24),
 				BackgroundTransparency = 1,
 				Text = s:Computed(function(use): string
 					local r = use(row)
-					return if r then `{math.min(r.value, r.goal)} / {r.goal}` else ""
+					return if r then `{math.min(r.value, r.goal)}/{r.goal}` else ""
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Caption,
@@ -227,7 +221,11 @@ local function achievementRow(s: Scope, def: any, order: number, height: number,
 					return if r then r.pct else 0
 				end),
 				Max = 1,
-				Color = Theme.Brass.Bright,
+				Color = s:Computed(function(use): Color3
+					local r = use(row)
+					local hex = if r then UiPalette.deedRank[r.rank] else nil
+					return if hex then Theme.readable(hex, "hud") else Theme.Brass.Bright
+				end),
 				Surface = "iron",
 			}),
 		},
@@ -614,8 +612,17 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 
 	-- Q-cele: the quests of QuestTrack.Shown under the "Now" line, at most TrackerPlan.ROWS_MAX lines, then "+N in
 	-- Quests" and the folding "Hunts · Achievements" line.
-	local tracked = State.Value({ "character", "ach", "track" })
-	local achOpen = scope:Value(false)
+	-- powroty-kronika: the deed the Kronika offers by itself (AchievementView.suggestion); the row's numbers follow the
+	-- counters
+	local achCounters = State.Value({ "account", "ach" })
+	local achState = scope:Computed(function(use): any
+		use(achCounters)
+		return AchievementView.read(State.Get({ "account" }), State.Get({ "character" }))
+	end)
+	local suggested = scope:Computed(function(use): string?
+		local row = AchievementView.suggestion(use(achState), Config.Achievements.hudPct)
+		return if row then row.id else nil
+	end)
 	local lines = scope:Computed(function(use, s: Scope): { Instance }
 		local q = use(quests)
 		local list = {}
@@ -1142,19 +1149,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				toTake = #Contracts.eligible(contractState, level)
 			end
 		end
-		local defs: { any } = {}
-		local achList = use(tracked)
-		if not Config.Achievements.paused and type(achList) == "table" and revealed("ach") then
-			local st = AchievementView.read(State.Get({ "account" }), State.Get({ "character" }))
-			for _, row in AchievementView.trackedRows(st) do
-				local def = AchData.get(row.id)
-				if def then
-					table.insert(defs, def)
-				end
-			end
-		end
+		-- powroty-kronika: the one deed the Kronika offers by itself (AchievementView.suggestion), in the same line
+		local deedId = if revealed("ach") then use(suggested) else nil
+		local deedCount = if deedId then 1 else 0
 		local huntCount = #hunts + (if toTake > 0 then 1 else 0)
-		local plan = TrackerPlan.layout(#entries, others, huntCount + #defs > 0)
+		local plan = TrackerPlan.layout(#entries, others, huntCount + deedCount > 0)
 
 		for i = 1, plan.entries do
 			entry(entries[i])
@@ -1188,7 +1187,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				gap()
 			end
 			local parts = {}
-			for _, part in TrackerPlan.extras(huntCount, #defs) do
+			for _, part in TrackerPlan.extras(huntCount, deedCount) do
 				table.insert(parts, Text.get(use, `tracker.extra.{part.kind}`, { n = part.n }))
 			end
 			order += 1
@@ -1216,33 +1215,12 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						tip = `{Text.get(use, "contract.toTake", { n = toTake })}\n{from}`,
 					})
 				end
-				-- S151b: the tracked achievements (a row follows its own counter); a phone shows trackPhone of them
-				local achShown = #defs
-				local achHeight = if touch then Theme.Size.RowHeight else ACH_ROW
-				if touch and not use(achOpen) then
-					achShown = math.min(achShown, Config.Achievements.trackPhone)
-				end
-				for i = 1, achShown do
-					table.insert(list, achievementRow(s, defs[i], ACH_ORDER + i, achHeight, props))
-				end
-				if achShown < #defs then
-					table.insert(
-						list,
-						s:New("TextButton")({
-							Name = "AchievementsMore",
-							LayoutOrder = ACH_ORDER + #defs + 1,
-							Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
-							BackgroundTransparency = 1,
-							Text = Text.get(use, "ach.tracker.more", { n = #defs - achShown }),
-							FontFace = Theme.Fonts.BodyMedium,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Iron.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							[OnEvent("Activated")] = function()
-								achOpen:set(true)
-							end,
-						})
-					)
+				-- powroty-kronika: the suggested deed (its numbers follow the counters)
+				if deedId then
+					local row = s:Computed(function(use2): AchievementView.Row?
+						return AchievementView.detail(use2(achState), deedId)
+					end)
+					table.insert(list, deedRow(s, row, deedId, if touch then Theme.Size.RowHeight else ACH_ROW, props))
 				end
 			else
 				-- folded: the contracts' steps are still seen, so opening the line later does not flash old ones

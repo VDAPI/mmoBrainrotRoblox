@@ -7,16 +7,24 @@
 --   bonus     the expBonus points while time is left (added to every other expBonus, e.g. the blessing of Fortune)
 --   letter    the Data/Changelog entries newer than `seen` that are out already, newest first, at most letterMax
 --   markSeen  `seen` = the highest id of the entries read
--- An account without lastSeen (the first load after S153, or a new account) gets no bonus and no letter.
+--   arrive    powroty 2026-12-15: on every profile load, `away` = whole days since lastSeen and the welcome gift
+--             (Config.Returning.welcomeDays+ days away: `gift` waits for the welcome card's claim)
+--   letterDue the letter opens on its own only after awayDays+ days away (else a "!" on its menu tile)
+--   gift      the welcome gift for a character level (potions of LoginReward.potionQuality, Return Stones)
+-- An account without lastSeen (the first load after S153, or a new account) gets no bonus, no gift and no letter.
 
 local Changelog = require("../Data/Changelog")
+local Classes = require("../Data/Classes")
 local Config = require("../Config")
+local LoginReward = require("./LoginReward")
 local Time = require("./Time")
 
 export type State = {
 	left: number, -- seconds of bonus play left
 	at: number, -- os.time of the last grant (0 = never)
 	seen: number, -- the highest Data/Changelog id the player has read
+	away: number, -- whole days of the last break (0 = under a day, or unknown)
+	gift: boolean, -- the welcome gift waits for its claim
 }
 
 local DAY = 86400
@@ -37,7 +45,53 @@ function Returning.sanitize(state: any): State
 		left = math.min(num(s.left), Config.Returning.seconds),
 		at = math.floor(num(s.at)),
 		seen = math.floor(num(s.seen)),
+		away = math.floor(num(s.away)),
+		gift = s.gift == true,
 	}
+end
+
+-- Whole days between `lastSeen` and `now` (0 when lastSeen is unknown or later than now).
+function Returning.daysAway(lastSeen: number, now: number): number
+	local seen = num(lastSeen)
+	if seen <= 0 or now <= seen then
+		return 0
+	end
+	return math.floor((now - seen) / DAY)
+end
+
+-- (state, granted): a profile load after `lastSeen` (0 = unknown). Sets `away`; welcomeDays+ days away set the gift
+-- (a gift not claimed yet stays); then Returning.check grants the bonus.
+function Returning.arrive(state: State, lastSeen: number, now: number, maxLevel: number): (State, boolean)
+	local s = Returning.sanitize(state)
+	local away = Returning.daysAway(lastSeen, now)
+	s.away = away
+	if away >= Config.Returning.welcomeDays then
+		s.gift = true
+	end
+	return Returning.check(s, lastSeen, now, maxLevel)
+end
+
+-- Whether the letter opens on its own (awayDays+ days away); shorter breaks only light its menu tile.
+function Returning.letterDue(state: State): boolean
+	return Returning.sanitize(state).away >= Config.Returning.awayDays
+end
+
+export type GiftEntry = { id: string, n: number }
+
+-- The welcome gift for a character of `level` and `classId`: HP and class resource potions of the quality the
+-- login reward gives the level (never one the level may not drink), and Return Stones.
+function Returning.gift(level: number, classId: string): { GiftEntry }
+	local cfg = Config.Returning.welcome
+	local q = LoginReward.potionQuality(level)
+	local out: { GiftEntry } = { { id = `potion_hp_{q}`, n = cfg.potions } }
+	local class = Classes.get(classId)
+	if class then
+		table.insert(out, { id = `potion_{class.resource}_{q}`, n = cfg.potions })
+	end
+	if cfg.stones > 0 then
+		table.insert(out, { id = "stone_return", n = cfg.stones })
+	end
+	return out
 end
 
 -- (state, granted): the bonus for coming back after `lastSeen` (0 = unknown: nothing), `maxLevel` = the highest

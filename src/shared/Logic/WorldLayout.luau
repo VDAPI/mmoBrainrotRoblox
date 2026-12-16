@@ -39,7 +39,6 @@ WorldLayout.ROW = 48
 WorldLayout.ROW_TALL = 64
 -- A scrolling tab strip (Components/Tabs `Scroll`, the bar's room under the row) and a plain one.
 local STRIP = WindowFrame.tabStrip(true).height
-local TOUCH_ROW = 44 -- Theme.Size.MinTouch: a row holding touch buttons (the arena's mode switch on a phone)
 local TABS = WindowFrame.tabStrip(false).height
 
 -- The device of a screen: a touch screen is a phone while compact (UI/PhoneLayout.Compact).
@@ -73,30 +72,30 @@ function WorldLayout.section(device: Device, open: boolean, body: number, summar
 end
 
 -- Rankings ---------------------------------------------------------------------------------------------------------
--- PC: the tab column on the left (`side`, the board 12 px right of it); touch: the tab strip on top (`strip`, the board
--- 8 px under it; both WindowFrame.tabStrip with the bar's room). The board: the title with its (i), the filter strip
--- (on a phone the window's title bar button, Components/Window HeaderAction, steps through the filter, so the strip
--- keeps the screen's width), the column heads, the rows (the podium of the first three is a Section in the list:
--- rankPodium, folded on a phone) and the footer (PC: the week's countdown, my place, the update time; a phone keeps
--- only my place, the countdown goes into the title row, the update time behind the title's (i)).
--- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab).
--- Review 2026-11-10: the weekly board's rewards line (`rewards`, its height at the top of the rows: Small 17 and its
--- padding 6, one line) shows on PC and a tablet only; a phone keeps its rows, the rewards are behind the title's (i).
+-- powroty/rankingi 2026-12-15 (5 tabs): the tab strip on top on every device (`strip`, the board 8 px under it). The
+-- board: the title with its (i) and the end of the week / season, the filter strip (`filter`: the classes, the arena
+-- brackets; the week's "All / Guild" is the window's title bar button), the column heads (`head`, none on a phone), the
+-- rows (on PC and a tablet the podium is a Section in the list, `podium` its body; a phone has none and keeps 1-3 in
+-- the table), the pinned own row "You" (`pinned`, always visible), and on PC and a tablet the update time (`footer`).
+-- The week shows the card "Your week" on the right (`card` wide, on a phone too: its screen is wide and short), the
+-- last week's winners folded at its bottom.
+-- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab, "1 na 1 | 3 na 3"), left of
+-- the brackets in the filter row (WorldLayout.MODE_SWITCH); the filter row exists on every device, so no extra room.
 export type Rankings = {
-	side: number,
 	strip: number,
 	title: number,
 	filter: number,
+	card: number,
 	headTop: number,
 	head: number,
+	pinned: number,
 	footer: number,
 	footerLines: number,
 	podium: number,
-	rewards: number,
 	list: List,
 }
 
-WorldLayout.REWARDS_LINE = 23
+WorldLayout.RANK_CARD = 250 -- the week's card
 -- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch: two buttons ("1 na 1", "3 na 3") and the gap between.
 WorldLayout.MODE_SWITCH = table.freeze({ button = 72, gap = 4, width = 148 })
 
@@ -104,45 +103,45 @@ function WorldLayout.rankings(
 	content: Size,
 	device: Device,
 	filter: boolean,
-	info: boolean,
-	rewards: boolean?,
+	_info: boolean,
+	week: boolean?,
 	modes: boolean?
 ): Rankings
 	local touch = device ~= "pc"
 	local phone = device == "phone"
-	local strip = if touch then STRIP else 0
-	local board = content.h - (if touch then strip + 8 else 0)
-	-- 2026-12-15 arena_ranking_wdr (audit P3): a board with modes (the arena: "1 na 1 | 3 na 3") has its mode switch
-	-- in the filter row on PC and a tablet (left of the brackets); a phone has no filter row (its bracket is the title
-	-- bar's button), so the switch stands at the right of its title row, which grows to a touch button's height
-	local title = if phone then (if modes then TOUCH_ROW else 30) else 34
-	local filterH = if filter and not phone then STRIP else 0
+	local strip = STRIP
+	local board = content.h - (strip + 8)
+	local title = if phone then 30 else 34
+	local filterH = if filter or modes then STRIP else 0
 	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
-	local head = if phone then 26 else 30
-	local footerLines = if phone then 1 elseif info then 3 else 2
-	local footer = footerLines * 22 + (if phone then 0 else 4)
+	local head = if phone then 0 else 30
+	local row = if touch then 44 else 40
+	local footerLines = if phone then 0 else 1
+	local footer = footerLines * 22
 	local top = headTop + head + 2
 	return {
-		side = if touch then 0 else 200,
 		strip = strip,
 		title = title,
 		filter = filterH,
+		card = if week then WorldLayout.RANK_CARD else 0,
 		headTop = headTop,
 		head = head,
+		pinned = row,
 		footer = footer,
 		footerLines = footerLines,
-		podium = (if touch then 104 else 118) + 8,
-		rewards = if rewards and not phone then WorldLayout.REWARDS_LINE else 0,
-		list = { top = top, height = board - top - footer - 2, row = if touch then 44 else 40, gap = 2 },
+		podium = if phone then 0 else (if touch then 104 else 118) + 8,
+		list = { top = top, height = board - top - row - 4 - footer, row = row, gap = 2 },
 	}
 end
 
 -- Season pass ------------------------------------------------------------------------------------------------------
--- The header (PC and tablet: the season, its tier, when it ends, the points bar and the week's limits; a phone: the
--- season, when it ends and its (i) and the tier on one line over a thin points bar, the limits behind the (i)), the
--- toolbar (the tabs, a plain WindowFrame.tabStrip, and the claim and unlock buttons), then PC the horizontal strip of
--- tiers, touch a list of tier rows under their heads (the list's own top padding 4; a phone's rows 50: the icon 40, the
--- name and the state one line each).
+-- powroty/przepustka 2026-12-15 ("Przepustka 2.0", the audit's sketch): the header (the season and when it ends on the
+-- left, the tier in a ring with the bar of the tier and its (i) on the right; a phone: one line over a thin bar), the
+-- toolbar (the tabs Rewards | Challenges n/7 | Points and "today" on the right), the body and the footer (the goal at
+-- the last tier, "Unlock premium" and "Claim (n)"). PC: the reward preview on the left (`preview`) beside the strip of
+-- tiers (free over premium) and the folded challenges of the week under it (`challenges`). Touch: a list of tier rows
+-- under their heads (a phone's rows 50: the icon 40, the name and the state one line each); a tap opens the preview as
+-- a sheet from the bottom.
 export type Season = {
 	header: number,
 	toolbar: number,
@@ -154,18 +153,23 @@ export type Season = {
 	tabsWidth: number,
 	list: List,
 	columns: number,
+	preview: number, -- PC: the width of the reward preview (0 on touch: a sheet)
+	footer: number, -- 0 on a phone
+	challenges: number, -- PC: the height of the folded challenges under the strip
 }
 
-WorldLayout.SEASON_STRIP = table.freeze({ col = 128, tierRow = 28, cell = 134, side = 112 })
+WorldLayout.SEASON_STRIP = table.freeze({ col = 88, tierRow = 28, cell = 84, side = 96 })
 
 function WorldLayout.season(content: Size, device: Device): Season
 	local phone = device == "phone"
-	local header = if device == "pc" then 128 elseif phone then 40 else 120
+	local header = if phone then 40 else 72
 	local toolbar, gap = TABS, 8 -- Theme.Padding.Small
 	local heads = if phone then 24 else 28
+	local footer = if phone then 0 else 56 -- a phone: "Claim" in the toolbar, "Unlock" in the preview sheet
 	local top = header + toolbar + gap + heads + 4 + 4
 	local strip = WorldLayout.SEASON_STRIP
 	local row = if phone then 50 else 96
+	local preview = if device == "pc" then 260 else 0
 	return {
 		header = header,
 		toolbar = toolbar,
@@ -174,17 +178,20 @@ function WorldLayout.season(content: Size, device: Device): Season
 		row = row,
 		icon = if phone then 40 else 48,
 		tierCol = if phone then 52 else 64,
-		tabsWidth = if phone then 240 else 360,
-		list = { top = top, height = content.h - top, row = row, gap = gap },
-		-- PC: tier columns that show in the strip
-		columns = math.floor((content.w - strip.side + gap) / (strip.col + gap)),
+		tabsWidth = if phone then 330 else 420,
+		list = { top = top, height = content.h - top - footer - (if footer > 0 then gap else 0), row = row, gap = gap },
+		-- PC: tier columns that show in the strip beside the preview
+		columns = math.floor((content.w - preview - gap - strip.side + gap) / (strip.col + gap)),
+		preview = preview,
+		footer = footer,
+		challenges = 112,
 	}
 end
 
 -- The PC strip's height: the tier row and the two tracks.
 function WorldLayout.seasonStrip(): number
 	local strip = WorldLayout.SEASON_STRIP
-	return 4 + strip.tierRow + 6 + strip.cell + 6 + strip.cell
+	return 4 + strip.tierRow + 6 + strip.cell + 6 + strip.cell + 12
 end
 
 -- The statistics book (the achievements window) ----------------------------------------------------------------------
@@ -195,6 +202,10 @@ end
 -- tiles and statistic cards fill whole columns of a UIGridLayout (`columns`, `cardColumns`), the scroll bar's room
 -- kept. tests/worldlayout.spec: every screen keeps 2 tile columns on a phone and 3 elsewhere, the tab labels fit the
 -- column, nothing negative.
+-- powroty/bestiariusz 2026-12-15: the tile carries the name in up to 2 lines, the step bar and the tier dots (112 x 132);
+-- a page of numbers opens with the band of 4 large numbers (`heroColumns` 4, or 2 x 2 when a column would be narrower
+-- than `heroCell`); the bestiary's panel has the preview over the details (`preview`, a phone's sheet `previewPhone`)
+-- and the bestiary's middle the bar of the summary and the filters (`top`, a phone `topPhone`: two rows).
 export type StatsBook = {
 	side: number,
 	gap: number,
@@ -204,6 +215,8 @@ export type StatsBook = {
 	columns: number,
 	card: { w: number, h: number },
 	cardColumns: number,
+	pageMiddle: number, -- the middle of a page of numbers (no panel on the right)
+	heroColumns: number,
 }
 
 WorldLayout.STATS_BOOK = table.freeze({
@@ -212,11 +225,18 @@ WorldLayout.STATS_BOOK = table.freeze({
 	gap = 8,
 	panel = 300,
 	scroll = 14, -- the scroll bar and the gap beside it
-	tile = table.freeze({ w = 112, h = 108 }),
-	tilePhone = table.freeze({ w = 100, h = 100 }),
+	tile = table.freeze({ w = 112, h = 132 }),
+	tilePhone = table.freeze({ w = 100, h = 124 }),
 	tileGap = 8,
-	card = table.freeze({ w = 210, h = 80 }),
-	cardPhone = table.freeze({ w = 206, h = 76 }),
+	card = table.freeze({ w = 210, h = 88 }),
+	cardPhone = table.freeze({ w = 206, h = 84 }),
+	hero = 92, -- a row of the band of large numbers
+	heroPhone = 84,
+	heroCell = 190, -- the narrowest column of the band (else 2 x 2)
+	preview = 150, -- the bestiary panel's model preview
+	previewPhone = 120, -- ... in a phone's sheet (the details keep ~170 px)
+	top = 52, -- the bestiary's summary and filters bar
+	topPhone = 96,
 	cardPad = 10, -- a card's padding left and right (its label fits the rest in one line)
 	heading = 36, -- a map's or a group's stone heading
 	tabPad = 14 + 6, -- SideTabs' padding left and right
@@ -244,6 +264,8 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 	local tile = if phone then B.tilePhone else B.tile
 	local card = if phone then B.cardPhone else B.card
 	local room = math.max(0, middle - B.scroll)
+	local pageMiddle = middle + (if panel > 0 then panel + B.gap else 0)
+	local pageRoom = math.max(0, pageMiddle - B.scroll)
 	return {
 		side = side,
 		gap = B.gap,
@@ -253,6 +275,8 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 		columns = fill(room, tile.w, B.tileGap),
 		card = { w = card.w, h = card.h },
 		cardColumns = fill(room, card.w, B.tileGap),
+		pageMiddle = pageMiddle,
+		heroColumns = if pageRoom >= 4 * B.heroCell then 4 else 2,
 	}
 end
 

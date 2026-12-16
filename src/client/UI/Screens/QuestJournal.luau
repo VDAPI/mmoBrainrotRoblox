@@ -6,9 +6,9 @@
 --
 -- Tabs (Logic/QuestRows.TABS): "Teraz" (the default: everything under way from every kind, "To hand in" on top, then
 -- "Under way", then the quests to take on this map folded), "Fabuła" (the story quest, active or next), "Poboczne"
--- (the active ones n/10, then the offers folded), "Ogłoszenia" (the board's notices, "Dziś" and "Tydzień" with the set
--- bonuses), "Łowy" (the hunting contracts: the counts, a giver's buttons, the active ones, the ones to take folded, the
--- next three), "Bossowie" (the four Slayer quests and the week's boss contract) and "Kronika" (the finished story by
+-- (the active ones n/10, then the offers folded), "Ogłoszenia" (the notice board's own Today / Week, UI/Screens/QuestBoard
+-- without its hunting tab: powroty merge, one place of the notices), "Łowy" (the hunting contracts: the counts, a giver's buttons, the active ones, the ones to take folded, the
+-- next three), "Bossowie" (the four Slayer quests; the week's boss contract is on the notice board) and "Kronika" (the finished story by
 -- chapter with "▶" for the watched cutscenes, the side arcs and the bosses beaten, with the finish dates the server
 -- keeps since Q-dziennik in character.quests.chronicle).
 --
@@ -28,13 +28,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
-local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local ContractActions = require(script.Parent.Parent.ContractActions)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Cutscenes = require(ReplicatedStorage.Shared.Logic.Cutscenes)
+local QuestBoard = require(script.Parent.QuestBoard)
 local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -49,8 +49,8 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local QuestCard = require(script.Parent.Parent.Components.QuestCard)
 local QuestFocus = require(ReplicatedStorage.Shared.Logic.QuestFocus)
 local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
-local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
+local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestText = require(script.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.QuestTrack)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -61,8 +61,6 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
-local Toast = require(script.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local Wood = require(script.Parent.Parent.Wood)
 
@@ -101,6 +99,8 @@ export type Props = {
 	Tab: Fusion.Value<string>?,
 	OpenShop: (() -> ())?,
 	ShowOnMap: ((target: QuestText.Target) -> ())?, -- "◎ Mapa": the world map on the quest's target
+	-- powroty merge: "Show on map" of the notices tab's route (the tab is the notice board's Today / Week, QuestBoard)
+	OpenMap: ((focus: QuestBoard.MapFocus) -> ())?,
 	GoTo: ((target: QuestText.Target) -> ())?, -- "Idź do": the walk to the quest's target
 }
 
@@ -212,16 +212,6 @@ local function lineOf(goal: QuestGoal.Line): (string, string)
 	return goal.text, "muted"
 end
 
--- S159: one daily reroll (errors as a toast).
-local function rerollDaily(index: number)
-	task.spawn(function()
-		local ok, err = Net.Invoke("DailyReroll", index)
-		if not ok then
-			Toast.push(Text.now(err or "error.internal"), "error")
-		end
-	end)
-end
-
 -- A group's caption over its rows: the upper-case title, the count at the right.
 local function groupHead(s: Scope, title: string, count: string?): Instance
 	return s:New("Frame")({
@@ -319,7 +309,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 	local quests = State.Value({ "character", "quests" })
 	local level = State.Value({ "character", "level" })
 	local mapNow = State.Value({ "character", "location", "map" })
-	local dailies = State.Value({ "account", "dailies" })
 	local compact = PhoneLayout.Compact
 
 	-- the clock (countdowns) and the player's place (the rows' distances), once a second
@@ -608,70 +597,25 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			end
 		end
 
-		-- the week's boss contract (none below the first boss's entry level)
-		local bossContract: Item? = nil
-		do
-			local weekly = q.weekly
-			local contract = if type(weekly) == "table" then weekly.boss else nil
-			if type(contract) == "table" and not contract.claimed then
-				local n = Quests.Weekly.bossContract.n
-				local boss = Bosses.get(contract.boss)
-				local bossArgs = { boss = if boss then Text.get(use, boss.nameKey) else "?", n = n }
-				local have = math.min(contract.progress, n)
-				local finished = contract.progress >= n
-				bossContract = register({
-					key = "bossContract",
-					kind = "weekly",
-					ready = finished,
-					active = true,
-					title = Text.get(use, "quest.bossContract.title"),
-					line = if finished
-						then `✓ {Text.get(use, "quest.tracker.collect")}`
-						else Text.get(use, "quest.bossContract.text.short", bossArgs),
-					lineTone = if finished then "success" else "muted",
-					progress = `{have}/{n}`,
-					caption = Text.get(use, "quest.journal.kind.weekly"),
-					now = if finished
-						then Text.get(use, "quest.tracker.collect")
-						else Text.get(use, "quest.bossContract.text.short", bossArgs),
-					nowCaption = Text.get(use, if finished then "quest.journal.turnIn" else "quest.journal.now"),
-					target = if finished then npcTarget(Contracts.BOARD) else nil,
-					focus = nil,
-					leadable = false,
-					rows = oneRow(
-						use,
-						{ type = "boss", n = n, boss = contract.boss },
-						have,
-						Text.get(use, "quest.bossContract.progress", { have = have, n = n })
-					),
-					reward = Quests.Weekly.bossReward(lvl),
-					story = Text.get(use, "quest.bossContract.text", bossArgs),
-					menu = {},
-				})
-			end
-		end
-
 		-- the board's notices of today and of the week
+		-- powroty merge: the notices pay when done (`need` of them); once `need` are done the rest are outside the set
+		-- and left out; swaps, the chest and the series live in the notice board (the "Ogłoszenia" tab)
 		local function noticeItems(
 			list: { any },
 			prefix: string,
 			rewardOf: (entry: any) -> Quests.Reward,
-			canSwap: ((index: number) -> boolean)?
+			need: number
 		): { Item }
 			local out: { Item } = {}
+			local locked = Dailies.locked(list, need)
 			for i, entry in list do
 				local done = entry.progress >= entry.objective.n
+				if locked and not done and not entry.claimed then
+					continue
+				end
 				local rows = oneRow(use, entry.objective, entry.progress)
 				local goal = QuestGoal.now(rows, nil, Text.get(use, "quest.tracker.collect"), nil)
 				local menu: { Action } = {}
-				if canSwap and not done and canSwap(i) then
-					table.insert(menu, {
-						text = `⇄ {Text.get(use, "quest.reroll")}`,
-						run = function()
-							rerollDaily(i)
-						end,
-					})
-				end
 				table.insert(
 					out,
 					register({
@@ -705,15 +649,13 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		local dailyList: { any } = if type(daily) == "table" and type(daily.list) == "table" then daily.list else {}
 		local weekly = q.weekly
 		local weeklyList: { any } = if type(weekly) == "table" and type(weekly.list) == "table" then weekly.list else {}
-		-- Q-powtarzalne: a daily notice's reward follows its template's tier; "Zamień" while Dailies.canReroll allows it
+		-- Q-powtarzalne: a daily notice's reward follows its template's tier
 		local dailyItems = noticeItems(dailyList, "daily", function(entry: any): Quests.Reward
 			return Quests.Daily.reward(lvl, entry.template)
-		end, function(index: number): boolean
-			return (Dailies.canReroll(daily, index))
-		end)
+		end, Quests.Daily.PER_DAY)
 		local weeklyItems = noticeItems(weeklyList, "weekly", function(): Quests.Reward
 			return Quests.Weekly.reward(lvl)
-		end, nil)
+		end, Quests.Weekly.PER_WEEK)
 
 		-- the hunting contracts
 		local state = Contracts.stateOf(q)
@@ -1107,9 +1049,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				end
 			end
 		end
-		if bossContract then
-			table.insert(under, bossContract)
-		end
 		under = sorted(under)
 		local ready: { Item } = {}
 		local going: { Item } = {}
@@ -1186,82 +1125,14 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			then { text = `{sideReady} ✓`, ready = true }
 			else { text = `{sideCount}/{Config.SideQuest.maxActive}`, ready = false }
 
-		-- "Ogłoszenia": today and the week, each with its set bonus
-		local function bonusFoot(id: string, reward: Quests.Reward, shardsDue: boolean, taken: boolean)
-			return function(s: Scope, u: Fusion.Use): Instance?
-				local shown = table.clone(reward)
-				if not shardsDue then
-					shown.shards = nil
-				end
-				return QuestCard.new(s, u, {
-					Id = id,
-					Title = Text.get(u, "quest.set.bonus"),
-					Status = if taken then Text.get(u, "quest.claimedButton") else nil,
-					StatusTone = "muted",
-					Muted = taken,
-					Reward = if taken then nil else shown,
-				})
-			end
-		end
-		local accountDailies = Dailies.sanitize(use(dailies))
-		local today = Time.dayNumber(Fusion.peek(now))
-		local dp = Dailies.progress(dailyList)
-		local wp = Dailies.progress(weeklyList)
-		if #dailyItems > 0 then
-			table.insert(tabs.notices, {
-				id = "daily",
-				title = Text.get(use, "quest.journal.group.today"),
-				count = `{dp.complete}/{dp.total}`,
-				note = function(u: Fusion.Use): string
-					local t = u(now)
-					local day = Time.dayNumber(t)
-					local streak = Dailies.streakNow(accountDailies, day)
-					return Text.get(u, "quest.dailyReset", { time = Time.format((day + 1) * 86400 - t) })
-						.. " · "
-						.. (
-							if streak > 0
-								then Text.get(u, "quest.set.streak", { n = streak })
-								else Text.get(u, "quest.set.streakNone")
-						)
-				end,
-				info = Text.get(use, "quest.reroll.hint"),
-				items = sorted(dailyItems),
-				foot = if dp.total > 0
-					then bonusFoot(
-						"dailyBonus",
-						Quests.Daily.bonus(lvl, Dailies.nextStreak(accountDailies, today)),
-						Dailies.dayShardsDue(accountDailies, today, lvl),
-						(daily :: any).bonus == true
-					)
-					else nil,
-			})
-		end
-		if #weeklyItems > 0 then
-			table.insert(tabs.notices, {
-				id = "weekly",
-				title = Text.get(use, "quest.journal.group.week"),
-				count = `{wp.complete}/{wp.total}`,
-				note = function(u: Fusion.Use): string
-					local t = u(now)
-					local days, hours = Time.split(Time.weekStart(Time.weekNumber(t) + 1) - t)
-					return Text.get(u, "quest.weeklyReset", { days = days, hours = hours })
-				end,
-				items = sorted(weeklyItems),
-				foot = if wp.total > 0
-					then bonusFoot(
-						"weeklyBonus",
-						Quests.Weekly.bonus(lvl),
-						Dailies.weekShardsDue(accountDailies, (weekly :: any).week or 0, lvl),
-						(weekly :: any).bonus == true
-					)
-					else nil,
-			})
-		end
+		-- "Ogłoszenia" (powroty merge 2026-12-15): the tab is the notice board's Today / Week (UI/Screens/QuestBoard, drawn
+		-- by `build`), the one place of the notices, their swaps and the chest; here only its badge
+		local dp = Dailies.progress(dailyList, Quests.Daily.PER_DAY)
 		empty.notices = Text.get(use, "quest.journal.emptyNotices")
 		local noticeReady = countReady(dailyItems) + countReady(weeklyItems)
 		badges.notices = if noticeReady > 0
 			then { text = `{noticeReady} ✓`, ready = true }
-			else { text = `{dp.complete}/{dp.total}`, ready = false }
+			else { text = `{dp.complete}/{dp.need}`, ready = false }
 
 		-- "Łowy": the counts and a giver's buttons, the active ones, the ones to take (folded), the next three
 		local huntReady = countReady(huntActive)
@@ -1400,9 +1271,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 
 		-- "Bossowie": the Slayer quests (the nearest level first, the ones above it at the bottom) and the contract
 		local bossList = table.clone(bossItems)
-		if bossContract then
-			table.insert(bossList, bossContract)
-		end
 		if #bossList > 0 then
 			table.insert(tabs.boss, {
 				id = "bosses",
@@ -2066,6 +1934,22 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			})
 		end
 
+		-- powroty merge 2026-12-15: the "Ogłoszenia" tab is the notice board's Today / Week (UI/Screens/QuestBoard
+		-- without its hunting tab), in place of the list and the details
+		local onBoard = scope:Computed(function(u): boolean
+			return u(tab) == "notices"
+		end)
+		local function board(at: UDim2, size: UDim2): Instance
+			return scope:New("Frame")({
+				Name = "Dailies",
+				Position = at,
+				Size = size,
+				BackgroundTransparency = 1,
+				Visible = onBoard,
+				[Children] = QuestBoard(scope, { OpenMap = props.OpenMap, Hunts = false }) :: any,
+			})
+		end
+
 		local L = QuestRows.LAYOUT
 		if phone then
 			local top = Theme.Size.MinTouch + 10 + L.gap
@@ -2077,10 +1961,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					at,
 					full,
 					scope:Computed(function(u): boolean
-						return not u(phoneDetails)
+						return not u(phoneDetails) and not u(onBoard)
 					end)
 				),
 				details(at, full, phoneDetails, true),
+				board(at, full),
 			}
 		end
 		-- the list and the panel share what the tabs leave (QuestRows.layout; tests/worldlayout: never under their
@@ -2088,11 +1973,15 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		local left = L.side + L.gap
 		return {
 			sideTabs(),
+			board(UDim2.fromOffset(left, 0), UDim2.new(1, -left, 1, 0)),
 			scope:New("Frame")({
 				Name = "Main",
 				Position = UDim2.fromOffset(left, 0),
 				Size = UDim2.new(1, -left, 1, 0),
 				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(u): boolean
+					return not u(onBoard)
+				end),
 				[Children] = {
 					list(UDim2.new(), UDim2.new(1 - L.panelShare, -L.gap / 2, 1, 0)),
 					scope:New("Frame")({

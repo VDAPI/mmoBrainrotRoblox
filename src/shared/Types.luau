@@ -127,7 +127,20 @@ export type MountState = {
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
-export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
+export type ExpWeek = { week: number, exp: number, b: number, lv: number? } -- S125, unused since powroty/rankingi
+-- powroty/rankingi 2026-12-15: Logic/WeekPoints.State (kept here so Types needs no Logic require)
+export type WeekPts = {
+	w: number,
+	p: number,
+	day: number,
+	dp: number,
+	at: number,
+	got: number,
+	pw: number,
+	pp: number,
+	top: number,
+	seen: number,
+}
 
 -- S155: the hands-on tutorial (Logic/Tutorial): the current step (1-based), finished, skipped, the level reward taken,
 -- and the later steps already done (counted when their turn comes).
@@ -209,6 +222,11 @@ export type TourneyClient = {
 	}?,
 }
 
+-- Shop audit 2026-12-15 (Logic/ShopSell): an item sold to a trader, bought back for `price` within 24 h of `at`
+-- (os.time); and a purchase (`price` for all `n`) returned for the full price within 5 minutes.
+export type SoldEntry = { item: ItemInstance, price: number, at: number, batch: boolean? } -- batch: the latest quick sale
+export type BoughtEntry = { uid: string, id: string, n: number, price: number, at: number }
+
 export type CharacterData = {
 	id: string,
 	name: string,
@@ -282,8 +300,8 @@ export type CharacterData = {
 		-- S102: story cutscenes (Data/Cutscenes): false = queued to watch, true = watched or skipped; no key = never
 		-- triggered
 		scenes: { [string]: boolean },
-		-- S159: swaps = free rerolls used today (Data/Quests/Daily.REROLLS), bonus = the set bonus taken (both optional:
-		-- a list of an older day has neither)
+		-- S159: swaps = free rerolls used today (Data/Quests/Daily.REROLLS / REROLLS_BOARD), bonus = the set bonus taken
+		-- (powroty: the Daily Chest; both optional: a list of an older day has neither)
 		daily: { day: number, list: { any }, rerolls: number, swaps: number?, bonus: boolean? },
 		-- S98: weekly contracts (week = Logic/Time.weekNumber, list like daily) and the week's boss contract (nil = no
 		-- boss open to the character or the week not rolled yet).
@@ -292,7 +310,8 @@ export type CharacterData = {
 			list: { any },
 			rerolls: number,
 			boss: { boss: string, progress: number, claimed: boolean }?,
-			bonus: boolean?, -- S159: the weekly set bonus taken
+			bonus: boolean?, -- S159: the weekly set bonus taken (powroty: the weekly chest)
+			swaps: number?, -- powroty: free swaps used this week (Data/Quests/Weekly.REROLLS)
 		},
 		-- S99: hunting contracts (Data/Quests/Contracts). S134k (migration 11, Logic/Contracts.State): done = every
 		-- contract up to it handed in, extra = handed in out of order, active = taken ones (several at once), marks =
@@ -385,6 +404,10 @@ export type CharacterData = {
 	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
 	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
+	-- shop audit 2026-12-15: the buyback list (newest first, Data/Shops.BUYBACK_SIZE) and recent purchases that can be
+	-- returned (Logic/ShopSell); reconcile adds both to old characters
+	buyback: { SoldEntry },
+	bought: { BoughtEntry },
 	mapMarks: { MapMark }, -- S25: own map marks (Data/MapMarks icons, max Config.Nav.maxMarks)
 	-- S96: owned mounts (lvl 1..Config.Mount.maxLevel), the chosen one and whether riding now (never survives a
 	-- logout; MountService clears it)
@@ -649,32 +672,38 @@ export type VipState = {
 -- the UTC day of `dayKill` (monster points that day), the premium track bought, the claimed tiers of both tracks
 -- (tostring(tier) -> true: a data store cannot hold a sparse array) and the seasons whose unclaimed rewards were mailed.
 -- S153: Logic/Returning.State (seconds of bonus play left, os.time of the last grant, last Data/Changelog id read)
-export type ReturningState = { left: number, at: number, seen: number }
+-- powroty 2026-12-15: away = whole days of the last break (0 = under a day or unknown), gift = the welcome gift waits
+export type ReturningState = { left: number, at: number, seen: number, away: number, gift: boolean }
 
 export type SeasonState = {
 	id: string,
 	points: number,
 	day: number,
 	dayKill: number,
+	-- powroty/przepustka 2026-12-15: every point of `day`, the day of the last first win, points over the cap and
+	-- after the last tier (season stars), the star cosmetic given, weekly challenges (week -> id -> count)
+	dayPts: number,
+	win: number,
+	over: number,
+	star: boolean,
 	premium: boolean,
 	free: { [string]: boolean },
 	prem: { [string]: boolean },
 	mailed: { [string]: boolean },
+	ch: { [string]: { [string]: number } },
 }
 
 -- S121: a saved look: the equipped cosmetic per kind (without "pet") and the pet. S132: `class` = the class it was
 -- saved on (the class outfit is in equipped.outfit; Logic/Premium.applySet).
 export type Outfit = { equipped: { [string]: string }, pet: string?, class: string? }
 
--- S151: achievements of the account or of a character (Logic/Achievements): counters, sets of distinct ids, done
--- achievements (id -> os.time) and, on the account, the achievements whose Dragon Shards were paid.
+-- S151 / powroty-kronika: the counters of the account or of a character (Logic/Achievements), sets of distinct ids and,
+-- on the account, the deeds and Glory milestones done (id -> os.time). Old S151 fields (`paid`, `track`, `paidHere`)
+-- stay in old saves, unread.
 export type AchBranch = {
 	c: { [string]: number },
 	s: { [string]: { [string]: boolean } },
 	done: { [string]: number },
-	paid: { [string]: boolean }?,
-	track: { string }?, -- S151b: the character's achievements followed in the HUD tracker
-	paidHere: { [string]: boolean }?, -- S151b: the character achievements whose Dragon Shards this character received
 }
 
 export type AccountData = {
@@ -711,7 +740,8 @@ export type AccountData = {
 	dailyLimits: { day: number, protectScrolls: number }, -- pre-S120, read-only (Logic/Premium.limitsOf)
 	-- S120: Logic/Premium.ShopLimits
 	shopLimits: { day: number, week: number, daily: { [string]: number }, weekly: { [string]: number } },
-	login: { day: number, last: number }, -- S100: login reward streak (account-wide, UTC days)
+	-- S100 / powroty 2026-12-15: the Wanderer's Calendar (Logic/LoginReward; account-wide, UTC days)
+	login: { day: number, last: number, cycle: number },
 	-- S149: the id of the last world boss occurrence this account was rewarded for (Logic/WorldBoss.canReward)
 	worldBoss: { last: string },
 	vip: VipState, -- S121: VIP benefits (Logic/Vip)
@@ -746,6 +776,8 @@ export type AccountData = {
 	guildShards: { week: number, groups: { [string]: boolean } },
 	-- S160k: the Portal Master's everlasting stones bought by the account (Data/PortalShop item id -> true)
 	portalStones: { [string]: boolean },
+	-- powroty/rankingi 2026-12-15: the weekly Diligence Points (Logic/WeekPoints.State)
+	weekPts: WeekPts,
 }
 
 -- Character summary shown on the selection screen.

@@ -1,8 +1,8 @@
 --!strict
 -- S160k (owner 2026-10-21): the Portal Master (Data/PortalShop, Logic/PortalShop). Every teleport stone of the game is
--- sold by the piece and forever; the everlasting copy keeps its stone's target and is never used up. Owner 2026-12-08
--- (POPRAWKI1 #6): by the piece for gold or shards (a typed amount), forever for shards as often as wanted; no free
--- copy ("claim" is gone); everything he sells binds on pickup (deposit yes, trade no).
+-- sold by the piece and forever; the everlasting copy keeps its stone's target and is never used up. Shop audit
+-- 2026-12-15 (P4, owner): by the piece only for gold (a typed amount), forever only for shards, as often as wanted; no
+-- free copy ("claim" is gone); everything he sells binds on pickup (deposit yes, trade no).
 
 local Data = require("../src/shared/Data/PortalShop")
 local Items = require("../src/shared/Data/Items")
@@ -29,12 +29,9 @@ T.describe("Portal Master (S160k)", function()
 			T.expect({ entry.permId, perm.bind, perm.noSell }).toEqual({ entry.permId, "pickup", true })
 			T.expect(ItemRoll.makeStack(entry.permId, 1, "p").bound).toBe(true)
 			T.expect(ItemValue.canSell(ItemRoll.makeStack(entry.permId, 1, "p"), perm)).toBe(false)
-			T.expect(entry.piece > 0 and entry.gold > 0 and entry.perm > entry.piece).toBe(true)
-			-- owner 2026-12-08 ("a fitting price"): an everlasting stone costs 25-60 single stones of shards
-			T.expect({ entry.itemId, entry.perm >= 25 * entry.piece and entry.perm <= 60 * entry.piece }).toEqual({
-				entry.itemId,
-				true,
-			})
+			T.expect(entry.gold > 0 and entry.perm > 0).toBe(true)
+			-- shop audit 2026-12-15 (P4): no Dragon Shard price for a stone by the piece
+			T.expect((entry :: any).piece).toBeNil()
 		end
 		for id, def in Items.byId do
 			local use = (def :: any).use
@@ -53,18 +50,13 @@ T.describe("Portal Master (S160k)", function()
 
 	T.it("checks amounts, ownership and shards", function()
 		local entry = Data.list[1]
-		T.expect({ PortalShop.canBuy(nil, "piece", 1, account(1000)) }).toEqual({ false, "error.badRequest" })
-		T.expect({ PortalShop.canBuy(entry, "piece", 0, account(1000)) }).toEqual({ false, "error.badRequest" })
-		T.expect({ PortalShop.canBuy(entry, "piece", 1.5, account(1000)) }).toEqual({ false, "error.badRequest" })
-		T.expect({ PortalShop.canBuy(entry, "piece", Data.MAX_PIECES + 1, account(100000)) }).toEqual({
+		T.expect({ PortalShop.canBuy(nil, "gold", 1, account(0, 10 ^ 6)) }).toEqual({ false, "error.badRequest" })
+		T.expect({ PortalShop.canBuy(entry, "gold", 1.5, account(0, 10 ^ 6)) }).toEqual({ false, "error.badRequest" })
+		T.expect({ PortalShop.canBuy(entry, "gift", 1, account(1000)) }).toEqual({ false, "error.badRequest" })
+		-- shop audit 2026-12-15 (P4): shards never buy a stone by the piece
+		T.expect({ PortalShop.canBuy(entry, "piece", 1, account(10 ^ 6, 10 ^ 6)) }).toEqual({
 			false,
 			"error.badRequest",
-		})
-		T.expect({ PortalShop.canBuy(entry, "gift", 1, account(1000)) }).toEqual({ false, "error.badRequest" })
-		T.expect({ PortalShop.canBuy(entry, "piece", 10, account(entry.piece * 10)) }).toEqual({ true, nil })
-		T.expect({ PortalShop.canBuy(entry, "piece", 10, account(entry.piece * 10 - 1)) }).toEqual({
-			false,
-			"premium.error.shards",
 		})
 		T.expect({ PortalShop.canBuy(entry, "perm", 1, account(entry.perm)) }).toEqual({ true, nil })
 		T.expect({ PortalShop.canBuy(entry, "perm", 1, account(entry.perm - 1)) }).toEqual({
@@ -84,13 +76,13 @@ T.describe("Portal Master (S160k)", function()
 		})
 		-- forever as often as wanted, no free copy
 		T.expect({ PortalShop.canBuy(entry, "claim", 1, account(100000)) }).toEqual({ false, "error.badRequest" })
-		T.expect(PortalShop.price(entry, "piece", 3)).toBe(entry.piece * 3)
+		T.expect(PortalShop.price(entry, "piece", 3)).toBe(nil)
 		T.expect(PortalShop.price(entry, "gold", 3)).toBe(entry.gold * 3)
 		T.expect(PortalShop.price(entry, "perm", 7)).toBe(entry.perm)
 		T.expect(PortalShop.price(entry, "claim", 1)).toBe(nil)
 		T.expect({ PortalShop.currency("gold"), PortalShop.currency("piece"), PortalShop.currency("perm") }).toEqual({
 			"gold",
-			"shards",
+			nil,
 			"shards",
 		})
 	end)
@@ -103,7 +95,8 @@ T.describe("Portal Master (S160k)", function()
 		T.expect(PortalShop.amount("abc")).toBe(1)
 		T.expect(PortalShop.amount("0")).toBe(1)
 		T.expect(PortalShop.amount("999")).toBe(Data.MAX_PIECES)
-		T.expect(PortalShop.counted("gold") and PortalShop.counted("piece")).toBe(true)
+		T.expect(PortalShop.counted("gold")).toBe(true)
+		T.expect(PortalShop.counted("piece")).toBe(false)
 		T.expect(PortalShop.counted("perm")).toBe(false)
 	end)
 end)

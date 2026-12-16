@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BestiaryTab = require(script.BestiaryTab)
+local Chronicle = require(script.Chronicle)
 local Context = require(script.Context)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -31,7 +32,15 @@ local function book(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 	local phone = device == "phone"
 	local side = if phone then B.sidePhone else B.side
 	local panel = if phone then 0 else B.panel
-	local tabs: { SideTabs.Tab } = {}
+	-- powroty/kronika: the Kronika first, then the statistics book's tabs
+	local tabs: { SideTabs.Tab } = {
+		{
+			id = Chronicle.TAB,
+			label = scope:Computed(function(use): string
+				return `{Chronicle.GLYPH}  {Text.get(use, "ach.tab")}`
+			end),
+		},
+	}
 	for _, id in StatsBook.TABS do
 		table.insert(tabs, {
 			id = id,
@@ -63,7 +72,17 @@ local function book(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 				end),
 				BackgroundTransparency = 1,
 				[Children] = {
-					Stats.page(scope, ctx, device),
+					-- powroty/kronika: the numbers' page stays out of the Kronika tab
+					scope:New("Frame")({
+						Name = "StatsHolder",
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						Visible = scope:Computed(function(use): boolean
+							return use(ctx.tab) ~= Chronicle.TAB
+						end),
+						[Children] = Stats.page(scope, ctx, device),
+					}),
+					Chronicle.page(scope, ctx, device),
 					BestiaryTab.list(scope, ctx, device),
 				},
 			}),

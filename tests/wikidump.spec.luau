@@ -1561,7 +1561,7 @@ T.describe("Wiki export: rankings (S125)", function()
 			T.expect({ b.id, #b.rows }).toEqual({ b.id, 0 })
 			T.expect({ b.id, type(b.name.pl), type(b.name.en) }).toEqual({ b.id, "string", "string" })
 		end
-		for _, id in { "level", "level_mage", "exp_week", "guild", "hof_cleric" } do
+		for _, id in { "level", "level_mage", "week", "guild_week", "hof_cleric" } do
 			T.expect({ id, ids[id] }).toEqual({ id, true })
 		end
 		local text = result.files["wiki/src/data/rankings.json"]

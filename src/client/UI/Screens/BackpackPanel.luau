@@ -20,7 +20,8 @@
 -- the last row closed by padlocks of the next backpack (a click says where to get it); the action bar: the main
 -- action on the left (green), Split and the padlock, the bin alone at the right edge; the loot log as a 📜 in the
 -- header; the purse (gold as a number, "▶" opens the other currencies in the hint line); "Porządki ▼" next to "Sortuj"
--- while a merchant or the deposit is open; "Sortuj" waits for the end of a trade; the four filters stay ("Mikstury"
+-- while a merchant or the deposit is open; shop audit 2026-12-15 (P4): on touch, with items marked on a trader's Sell
+-- tab, the bar starts with the sale (the coin, the total, "Sprzedaj (n)"); "Sortuj" waits for the end of a trade; the four filters stay ("Mikstury"
 -- only potions and the like, scrolls, stones and the rod under "Materiały i inne").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +33,7 @@ local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Device = require(script.Parent.Parent.Device)
 local DragDrop = require(script.Parent.Parent.DragDrop)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local ItemValue = require(ReplicatedStorage.Shared.Logic.ItemValue)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
@@ -392,6 +394,71 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 		return use(DragDrop.Service) == "deposit" and actions.Deposit ~= nil
 	end)
 
+	-- Shop audit 2026-12-15 (P4): the marked items' count and total (DragDrop.Marked: "inv:N" -> uid)
+	local marked = scope:Computed(function(use): { n: number, gold: number }
+		local inv = use(inventory) or {}
+		local n, total = 0, 0
+		for slotId, uid in use(DragDrop.Marked) do
+			local item = inv[string.sub(slotId, 5)]
+			if item and item.uid == uid then
+				n += 1
+				total += ItemValue.sellPrice(item)
+			end
+		end
+		return { n = n, gold = total }
+	end)
+	local sellText = scope:Computed(function(use): string
+		return Text.get(use, "shop.sellMarked", { n = use(marked).n })
+	end)
+	local sellBar = scope:New("Frame")({
+		Name = "Sell",
+		LayoutOrder = 0,
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(0, use(buttonHeight))
+		end),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(touch) and use(marked).n > 0
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 6),
+			}),
+			CurrencyIcon(scope, { Currency = "gold", Size = UDim2.fromOffset(20, 20), LayoutOrder = 1 }),
+			scope:New("TextLabel")({
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return Format.number(use(marked).gold)
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.Heading,
+			}),
+			Button(scope, {
+				LayoutOrder = 3,
+				Text = sellText,
+				Variant = "primary",
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(buttonWidth, use(buttonHeight))
+				end),
+				TextSize = Theme.TextSize.Small,
+				OnClick = function()
+					local sell = DragDrop.SellMarked
+					if sell then
+						sell()
+					end
+				end,
+			}),
+		},
+	})
+
 	local function actionButton(
 		order: number,
 		key: string,
@@ -475,6 +542,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, Theme.Padding.Small),
 					}),
+					sellBar,
 					actionButton(1, "inventory.action.deposit", isMain("deposit"), function(index: number)
 						local deposit = actions.Deposit
 						if deposit then

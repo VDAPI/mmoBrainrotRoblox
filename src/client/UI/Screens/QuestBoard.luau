@@ -9,6 +9,14 @@
 -- them on a phone) the set's chest with the series' milestones (Data/Quests/Daily.STREAK_MILESTONES) and "Today's
 -- route" (Logic/DayRoute: the hunting ground where most open goals meet, "Show on map"). At the bottom: every board
 -- takes the notices back (Data/Npcs.boards), and the Hunter's Marks.
+-- Merged with powroty/dzienne (2026-12-15, "3 z 5 + Skrzynia dnia"): this is the one window of the daily and weekly
+-- contracts, opened at any board and anywhere from the HUD line (Hud/DailyPanel, QuestController.OpenDailies) and
+-- inside the journal (`Hunts` false: no hunting tab there). The set offers Daily.OFFER / Weekly.OFFER notices and any
+-- PER_DAY / PER_WEEK of them pay the moment they are done (the tab counts the paid ones, "Today 2/3"); after that the
+-- rest stop counting (greyed, "Outside the set"). "Collect" only for a done notice the backpack had no room for. "Swap":
+-- Daily.REROLLS a day anywhere, REROLLS_BOARD at a board; the week Weekly.REROLLS. The chest opens with one click
+-- anywhere (DailyChest / WeeklyChest), its tier by the series' day (Dailies.chestDay: wooden, iron, gold). A character
+-- that gains no EXP (level cap, the Monk's freeze) sees the gold it gets instead (Dailies.payout).
 -- Earlier history (S98 weekly tab, S99/S134k hunting block, S159 sets, owner 2026-10-21 / 11-10 / 11-11 / 12-07 layout
 -- passes): docs/SESJE.md; this file replaced that layout as a whole.
 
@@ -20,6 +28,7 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local Config = require(ReplicatedStorage.Shared.Config)
 local ContractActions = require(script.Parent.Parent.ContractActions)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
@@ -27,6 +36,7 @@ local DayRoute = require(ReplicatedStorage.Shared.Logic.DayRoute)
 local DayStreak = require(ReplicatedStorage.Shared.Logic.DayStreak)
 local Device = require(script.Parent.Parent.Device)
 local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
+local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local ItemText = require(script.Parent.Parent.ItemText)
@@ -34,6 +44,7 @@ local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local NpcPresence = require(script.Parent.Parent.NpcPresence)
+local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local QuestText = require(script.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.QuestTrack)
@@ -58,6 +69,9 @@ export type Props = {
 	Focus: Fusion.Value<QuestTrack.Focus>?,
 	Track: ((focus: QuestTrack.Focus) -> ())?,
 	OpenMap: ((focus: MapFocus) -> ())?, -- owner 2026-12-15: "Show on map" of today's route
+	-- powroty merge: the selected tab ("daily" | "weekly" | "hunt"), kept by QuestController between openings
+	Tab: Fusion.Value<string>?,
+	Hunts: boolean?, -- false: no hunting tab (the journal has its own)
 }
 
 -- Layout: Logic/WorldLayout.questBoard (the NPC window is 1080 x 700 on PC, a touch screen gives it the whole screen).
@@ -70,6 +84,7 @@ local ICONS: { [string]: string } = {
 	prey = "🐾",
 	elites = "☠",
 	elite2 = "☠",
+	cave = "☠",
 	boss = "👑",
 	event = "⚡",
 	herbs = "🌿",
@@ -195,6 +210,7 @@ type Card = {
 	info: string,
 	claim: (() -> (boolean, string?))?,
 	reroll: (() -> ())?,
+	locked: boolean?, -- powroty: the set is complete, this open notice no longer counts
 	touch: boolean,
 	compact: boolean, -- a phone's card (WorldLayout.BOARD.cardPhone)
 }
@@ -205,7 +221,7 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 	local buttonH = if c.touch then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
 	local button: Instance? = nil
 	local claim = c.claim
-	if claim and (done or c.claimed) then
+	if claim and ((done and not c.locked) or c.claimed) then
 		button = Button(s, {
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.fromScale(1, 1),
@@ -238,7 +254,7 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 	return panel(s, {
 		Name = c.id,
 		LayoutOrder = c.order,
-		BackgroundTransparency = if c.claimed then 0.55 else 0.2,
+		BackgroundTransparency = if c.claimed or c.locked then 0.55 else 0.2,
 	}, {
 		-- a card ready to collect is framed green (the only green on the board besides the bar)
 		s:New("UIStroke")({
@@ -273,7 +289,7 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 			Text = c.title,
 			FontFace = Theme.Fonts.Display,
 			TextSize = if c.compact then Theme.TextSize.Body else Theme.TextSize.Large,
-			TextColor3 = if c.claimed then MUTED else Theme.Paper.Heading,
+			TextColor3 = if c.claimed or c.locked then MUTED else Theme.Paper.Heading,
 		}),
 		InfoTip.new(s, {
 			Text = c.info,
@@ -318,7 +334,14 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 	local level = State.Value({ "character", "level" })
 	local dayStreak = State.Value({ "account", "dayStreak" })
 	local dailiesState = State.Value({ "account", "dailies" })
-	local tab = scope:Value("daily")
+	local class = State.Value({ "character", "class" })
+	local frozen = State.Value({ "character", "expFrozen" })
+	local frozenUntil = State.Value({ "character", "expFrozenUntil" })
+	local tab: Fusion.Value<string> = p.Tab or (scope:Value("daily") :: any)
+	local hunts = p.Hunts ~= false
+	if not hunts and Fusion.peek(tab) == "hunt" then
+		tab:set("daily")
+	end
 	local now = scope:Value(Clock.now())
 	local layout = scope:Computed(function(use): WorldLayout.QuestBoard
 		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
@@ -345,39 +368,57 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		return Dailies.series({ dayStreak = use(dayStreak), dailies = use(dailiesState) }, today)
 	end)
 
+	-- powroty: the notices that pay a period (3 of the 5 offered)
+	local function needOf(key: string): number
+		return if key == "weekly" then Quests.Weekly.PER_WEEK else Quests.Daily.PER_DAY
+	end
 	local function setCount(use: Fusion.Use, key: string): Dailies.SetProgress
 		local q = use(quests)
 		local period = if type(q) == "table" then q[key] else nil
-		return Dailies.progress(if type(period) == "table" then period.list else nil)
+		return Dailies.progress(if type(period) == "table" then period.list else nil, needOf(key))
 	end
 
+	-- no EXP to gain (the level cap, the Monk's freeze): the rewards show their gold (Dailies.payout)
+	local noExp = scope:Computed(function(use): boolean
+		local lvl = use(level) or 1
+		return lvl >= Config.MaxLevel or ExpFreeze.isFrozen(use(frozen), use(frozenUntil), use(now))
+	end)
+	-- standing at a notice board (Data/Npcs.boards): the second swap of the day
+	local atBoard = scope:Computed(function(use): boolean
+		local npc = use(NpcPresence.Current)
+		return type(npc) == "string" and table.find(Npcs.boards, npc) ~= nil
+	end)
+
 	-- Tabs with their counts --------------------------------------------------------------------------------------
+	local tabList: { any } = {
+		{
+			id = "daily",
+			label = scope:Computed(function(use): string
+				local pr = setCount(use, "daily")
+				return `{Text.get(use, "board.tab.today")} {pr.claimed}/{pr.need}`
+			end),
+		},
+		{
+			id = "weekly",
+			label = scope:Computed(function(use): string
+				local pr = setCount(use, "weekly")
+				return `{Text.get(use, "board.tab.week")} {pr.claimed}/{pr.need}`
+			end),
+		},
+	}
+	if hunts then
+		table.insert(tabList, {
+			id = "hunt",
+			label = scope:Computed(function(use): string
+				local ready = #Contracts.complete(Contracts.stateOf(use(quests)))
+				local name = Text.get(use, "board.tab.hunt")
+				return if ready > 0 then `{name} ● {ready}` else name
+			end),
+		})
+	end
 	local tabs = Tabs(scope, {
 		Selected = tab,
-		Tabs = {
-			{
-				id = "daily",
-				label = scope:Computed(function(use): string
-					local pr = setCount(use, "daily")
-					return `{Text.get(use, "board.tab.today")} {pr.complete}/{pr.total}`
-				end),
-			},
-			{
-				id = "weekly",
-				label = scope:Computed(function(use): string
-					local pr = setCount(use, "weekly")
-					return `{Text.get(use, "board.tab.week")} {pr.complete}/{pr.total}`
-				end),
-			},
-			{
-				id = "hunt",
-				label = scope:Computed(function(use): string
-					local ready = #Contracts.complete(Contracts.stateOf(use(quests)))
-					local name = Text.get(use, "board.tab.hunt")
-					return if ready > 0 then `{name} ● {ready}` else name
-				end),
-			},
-		},
+		Tabs = tabList,
 		Size = UDim2.new(1, 0, 0, Theme.Size.TabHeight),
 	})
 
@@ -394,12 +435,12 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		end
 		local pr = setCount(use, t)
 		local pips = ""
-		for i = 1, pr.total do
-			local color = if i <= pr.complete then GREEN else Theme.Paper.Rule
+		for i = 1, pr.need do
+			local color = if i <= pr.claimed then GREEN else Theme.Paper.Rule
 			pips ..= `<font color="{Theme.hex(color)}">■■</font> `
 		end
 		local key = if t == "weekly" then "board.set.week" else "board.set.today"
-		return `{Text.get(use, key, { done = pr.complete, total = pr.total })}\n{pips}`
+		return `{Text.get(use, key, { done = pr.claimed, total = pr.need, offer = pr.total })}\n{pips}`
 	end)
 	local streakLine = scope:Computed(function(use): string
 		local today = Time.dayNumber(use(now))
@@ -529,13 +570,35 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			if type(period) ~= "table" then
 				return out
 			end
-			for i, entry in period.list or {} do
+			local weekly = t == "weekly"
+			local n = needOf(t)
+			local list = period.list or {}
+			local paidAll = Dailies.progress(list, n).claimed >= n
+			local locked = Dailies.locked(list, n)
+			local limit = if weekly
+				then Quests.Weekly.REROLLS
+				elseif use(atBoard) then Quests.Daily.REROLLS_BOARD
+				else Quests.Daily.REROLLS
+			local frozenNow = use(noExp)
+			local lineOf = function(reward: Quests.Reward): string
+				if frozenNow then
+					return Text.get(use, "board.rewardGold", { gold = reward.gold, marks = reward.marks or 0 })
+				end
+				return Text.get(use, "board.reward", { exp = pct(reward.exp), marks = reward.marks or 0 })
+			end
+			for i, entry in list do
 				local o = entry.objective
-				local reward = if t == "daily"
-					then Quests.Daily.reward(lvl, entry.template)
-					else Quests.Weekly.reward(lvl)
-				local canReroll = t == "daily" and Dailies.canReroll(period, i)
-				local remote = if t == "daily" then "DailyClaim" else "WeeklyClaim"
+				local done = entry.progress >= o.n
+				local base = if weekly
+					then Quests.Weekly.reward(lvl, use(class))
+					else Quests.Daily.reward(lvl, entry.template)
+				local reward = Dailies.payout(base, lvl, frozenNow)
+				-- done but not paid (the backpack had no room) while the set still has a place: "Collect"
+				local waiting = done and not entry.claimed and not paidAll
+				local out_ = locked and not entry.claimed and not waiting
+				local canReroll = Dailies.canReroll(period, i, limit, n)
+				local remote = if weekly then "WeeklyClaim" else "DailyClaim"
+				local swapRemote = if weekly then "WeeklyReroll" else "DailyReroll"
 				table.insert(
 					out,
 					card(s, use, {
@@ -547,23 +610,27 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 						have = entry.progress,
 						need = o.n,
 						claimed = entry.claimed == true,
-						tier = if t == "daily" then Quests.Daily.tierOf(entry.template) else nil,
-						reward = Text.get(use, "board.reward", { exp = pct(reward.exp), marks = reward.marks or 0 }),
+						locked = out_,
+						tier = if weekly or out_ then nil else Quests.Daily.tierOf(entry.template),
+						reward = if out_ then Text.get(use, "board.outOfSet") else lineOf(reward),
 						info = rewardInfo(use, o, entry.progress, reward),
 						touch = touch,
 						compact = compact,
-						claim = function()
-							return Net.Invoke(remote, i)
-						end,
+						-- paid the moment it is done; "Collect" only for one the backpack had no room for
+						claim = if entry.claimed or waiting
+							then function()
+								return Net.Invoke(remote, i)
+							end
+							else nil,
 						reroll = if canReroll
 							then function()
 								act(function()
-									return Net.Invoke("DailyReroll", i)
+									return Net.Invoke(swapRemote, i)
 								end, function()
-									local nowId = State.Get({ "character", "quests", "daily", "list", i, "template" })
+									local nowId = State.Get({ "character", "quests", t, "list", i, "template" })
 									if type(nowId) == "string" then
 										Toast.push(
-											Text.now("quest.reroll.ok", { title = Text.now(`daily.{nowId}.title`) }),
+											Text.now("quest.reroll.ok", { title = Text.now(`{t}.{nowId}.title`) }),
 											"success"
 										)
 									end
@@ -576,27 +643,30 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			-- the week's boss hunt (apart from the set)
 			local boss = if t == "weekly" then period.boss else nil
 			if type(boss) == "table" then
-				local n = Quests.Weekly.bossContract.n
+				local wins = Quests.Weekly.bossContract.n
 				local def = Bosses.get(boss.boss)
 				local bossName = if def then Text.get(use, def.nameKey) else "?"
-				local reward = Quests.Weekly.bossReward(lvl)
+				local reward = Dailies.payout(Quests.Weekly.bossReward(lvl, use(class)), lvl, use(noExp))
 				table.insert(
 					out,
 					card(s, use, {
 						id = "bossContract",
 						order = 100,
 						icon = ICONS.boss,
-						title = `{bossName} {math.min(boss.progress, n)}/{n}`,
+						title = `{bossName} {math.min(boss.progress, wins)}/{wins}`,
 						sub = Text.get(use, "board.bossHunt"),
 						have = boss.progress,
-						need = n,
+						need = wins,
 						claimed = boss.claimed == true,
-						reward = Text.get(use, "board.rewardExp", { exp = pct(reward.exp) }),
-						info = Text.get(use, "quest.bossContract.text", { boss = bossName, n = n })
+						reward = if use(noExp)
+							then Text.get(use, "board.rewardGold", { gold = reward.gold, marks = 0 })
+							else Text.get(use, "board.rewardExp", { exp = pct(reward.exp) }),
+						info = Text.get(use, "quest.bossContract.text", { boss = bossName, n = wins })
 							.. "\n"
 							.. Text.get(use, "board.rewardInfo", { exp = reward.exp, gold = reward.gold, marks = 0 }),
 						touch = touch,
 						compact = compact,
+						-- paid the moment the last win is in; "Collect" only when the backpack had no room
 						claim = function()
 							return Net.Invoke("BossContractClaim")
 						end,
@@ -843,11 +913,16 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		local today = Time.dayNumber(use(now))
 		local legacy = Dailies.sanitize(use(dailiesState))
 		local s0 = use(series)
-		local reward = if weekly then Quests.Weekly.bonus(lvl) else Quests.Daily.bonus(lvl, DayStreak.next(s0, today))
+		local n = needOf(t)
+		-- powroty: the daily chest's tier and EXP follow the series' day (wooden 1-4, iron 5-6, gold 7)
+		local day = Dailies.chestDay(s0, today)
+		local base = if weekly then Quests.Weekly.bonus(lvl) else Quests.Daily.bonus(lvl, day, use(class))
+		local reward = Dailies.payout(base, lvl, use(noExp), true)
 		local shardsDue = if weekly
 			then Dailies.weekShardsDue(legacy, period.week or 0, lvl)
 			else Dailies.dayShardsDue(legacy, today, lvl)
 		local taken = period.bonus == true
+		local due = Dailies.bonusDue(period, n)
 		local blessings = 0
 		for _, item in (reward.items or {}) :: { { id: string, n: number } } do
 			if string.sub(item.id, 1, 9) == "blessing_" then
@@ -855,24 +930,53 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			end
 		end
 		local need = math.max(1, Exp.expToNext(lvl))
-		local title = Text.get(use, if weekly then "board.chest.week" else "board.chest.day")
+		local title = if weekly
+			then Text.get(use, "board.chest.week")
+			else Text.get(use, "dailies.chest.day", {
+				tier = Text.get(use, `dailies.tier.{Quests.Daily.tier(day)}`),
+			})
 		line(1, `<b>{title}</b>`, Theme.Paper.Heading, 26)
-		local gives = Text.get(use, "board.chest.line", {
-			exp = math.floor(reward.exp / need * 100 + 0.5),
-			blessings = blessings,
-			marks = reward.marks or 0,
-		})
+		local gives = if reward.exp > 0
+			then Text.get(use, "board.chest.line", {
+				exp = math.floor(reward.exp / need * 100 + 0.5),
+				blessings = blessings,
+				marks = reward.marks or 0,
+			})
+			else Text.get(use, "board.chest.lineGold", {
+				gold = reward.gold,
+				blessings = blessings,
+				marks = reward.marks or 0,
+			})
 		line(2, gives .. (if shardsDue then `  ·  ◆ {reward.shards or 0}` else ""), Theme.Paper.Text, 44)
 		local why = if taken
-			then Text.get(use, "quest.set.bonusTaken")
-			elseif shardsDue then Text.get(use, "quest.set.bonusHint")
-			elseif lvl < Quests.Daily.SHARD_MIN_LEVEL then Text.get(
+			then (if weekly
+				then Text.get(use, "dailies.chest.takenWeek")
+				else Text.get(use, "dailies.chest.tomorrow", { day = Dailies.tomorrowDay(s0, today) }))
+			elseif due then Text.get(use, "board.chest.ready")
+			elseif not shardsDue and lvl < Quests.Daily.SHARD_MIN_LEVEL then Text.get(
 				use,
 				"quest.set.shardsLevel",
 				{ level = Quests.Daily.SHARD_MIN_LEVEL }
 			)
-			else Text.get(use, if weekly then "quest.set.shardsTakenWeek" else "quest.set.shardsTaken")
-		line(3, why, if taken then GREEN else MUTED, 44)
+			else Text.get(use, "board.chest.after", { n = n })
+		line(3, why, if taken or due then GREEN else MUTED, 44)
+		-- one click anywhere once the set is paid
+		table.insert(
+			children,
+			Button(s, {
+				Name = "OpenChest",
+				LayoutOrder = 4,
+				Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+				Variant = "primary",
+				Disabled = not due,
+				Text = Text.get(use, if taken then "quest.claimedButton" else "dailies.hud.open"),
+				OnClick = function()
+					act(function()
+						return Net.Invoke(if weekly then "WeeklyChest" else "DailyChest")
+					end)
+				end,
+			})
+		)
 		if not weekly then
 			-- the series' milestones: reached ones lit, the next one framed bright
 			local best = math.max(s0.best, DayStreak.current(s0, today))
@@ -928,7 +1032,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			table.insert(
 				children,
 				s:New("Frame")({
-					LayoutOrder = 4,
+					LayoutOrder = 6,
 					Size = UDim2.new(1, 0, 0, 62),
 					BackgroundTransparency = 1,
 					[Children] = row,
@@ -1035,7 +1139,9 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			label(scope, {
 				Position = UDim2.fromOffset(0, 4),
 				Size = UDim2.new(0.62, 0, 1, -4),
-				Text = Text.T(scope, "board.footer"),
+				Text = scope:Computed(function(use): string
+					return Text.get(use, "board.footer", { board = Quests.Daily.REROLLS_BOARD })
+				end),
 				TextColor3 = MUTED,
 			}),
 			label(scope, {

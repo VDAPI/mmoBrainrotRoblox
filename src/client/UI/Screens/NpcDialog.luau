@@ -22,12 +22,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Components.Button)
-local Clock = require(ReplicatedStorage.Shared.Util.Clock)
-local Config = require(ReplicatedStorage.Shared.Config)
+
 local CitySeasonState = require(script.Parent.Parent.CitySeasonState)
 local Device = require(script.Parent.Parent.Device)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
-local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
@@ -246,8 +244,6 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	local quests = State.Value({ "character", "quests" })
 	local level = State.Value({ "character", "level" })
 	local class = State.Value({ "character", "class" })
-	local frozenOld = State.Value({ "character", "expFrozen" })
-	local frozenUntil = State.Value({ "character", "expFrozenUntil" })
 	local def = scope:Computed(function(use): Npcs.NpcDef?
 		local id = use(props.NpcId)
 		return if id then Npcs.get(id) else nil
@@ -410,7 +406,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		end)
 	end
 
-	-- The services of this NPC (the monk's EXP freeze: one button per time bought, owner 2026-12-11).
+	-- The services of this NPC. Shop audit 2026-12-15 (P1, P3): a shop's button names what it sells
+	-- (`shop.name.<shop>`); the monk's EXP freeze is one button that opens its own window (NpcController).
 	local services = scope:Computed(function(use): { { id: string, key: string, args: { [string]: any }? } }
 		local d = use(def)
 		local out: { { id: string, key: string, args: { [string]: any }? } } = {}
@@ -421,20 +418,11 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			if HIDDEN_SERVICES[service] then
 				continue
 			end
-			if service == "expfreeze" then
-				if ExpFreeze.isFrozen(use(frozenOld), use(frozenUntil), Clock.now()) then
-					table.insert(out, { id = "expfreeze:off", key = "npc.service.expfreeze.off" })
-				end
-				for _, option in Config.ExpFreeze.options do
-					table.insert(out, {
-						id = `expfreeze:{option.id}`,
-						key = `npc.service.expfreeze.{option.id}`,
-						args = { gold = Format.short(ExpFreeze.freezeCost(use(level) or 1, option.id)) },
-					})
-				end
-				continue
+			local key = `npc.service.{service}`
+			if service == "shop" and d.shop and Locale.has(`shop.name.{d.shop}`, use(Text.Lang)) then
+				key = `shop.name.{d.shop}`
 			end
-			table.insert(out, { id = service, key = `npc.service.{service}` })
+			table.insert(out, { id = service, key = key })
 		end
 		return out
 	end)
@@ -820,7 +808,16 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			end),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
-				return npcText(use, "role")
+				local d = use(def)
+				if not d then
+					return ""
+				end
+				-- shop audit 2026-12-15 (P1): what the NPC sells after its trade ("Lekarka · Mikstury")
+				local role = npcText(use, "role")
+				if not d.offer then
+					return role
+				end
+				return `{role} · {npcText(use, "offer")}`
 			end),
 			FontFace = Theme.Fonts.BodyMedium,
 			TextSize = Theme.TextSize.Small,

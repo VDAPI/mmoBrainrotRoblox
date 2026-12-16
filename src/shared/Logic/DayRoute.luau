@@ -8,6 +8,8 @@
 -- Cave goals (Elite II by region) and everything else (gathering, fishing, the smith, duels) match no ground.
 
 local Contracts = require("./Contracts")
+local Dailies = require("./Dailies")
+local Quests = require("../Data/Quests")
 local Prey = require("./Prey")
 
 local DayRoute = {}
@@ -26,7 +28,8 @@ export type Route = {
 }
 
 -- The open kill goals of `quests` (character.quests): unclaimed and unfinished notices of today and this week and
--- the active hunting contracts not yet complete.
+-- the active hunting contracts not yet complete. Powroty merge: a set whose PER_DAY / PER_WEEK notices are done adds
+-- nothing (the rest of its list no longer counts, Dailies.locked).
 function DayRoute.goalsOf(quests: any): { Goal }
 	local out: { Goal } = {}
 	if type(quests) ~= "table" then
@@ -36,7 +39,8 @@ function DayRoute.goalsOf(quests: any): { Goal }
 		local source: Source = if key == "daily" then "daily" else "weekly"
 		local period = quests[key]
 		local list = if type(period) == "table" then period.list else nil
-		if type(list) == "table" then
+		local need = if key == "daily" then Quests.Daily.PER_DAY else Quests.Weekly.PER_WEEK
+		if type(list) == "table" and not Dailies.locked(list, need) then
 			for i, entry in list do
 				local objective = if type(entry) == "table" then entry.objective else nil
 				if

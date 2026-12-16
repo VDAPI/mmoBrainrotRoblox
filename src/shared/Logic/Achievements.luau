@@ -1,29 +1,32 @@
 --!strict
--- Achievements (S151, docs/DESIGN.md §20b; data in Data/Achievements). Pure: the counters of the account and the
--- character, which game event moves which counter (COUNTER_EVENTS, one source: QuestEvents and the kill / level
--- signals the server maps onto the same kinds), when an achievement is done, its reward (Dragon Shards once per
--- account), the catch-up of old progress from the save (backfill, every load, idempotent like Logic/StoryProgress) and
--- the shard budget. AchievementService only feeds the events in and writes the results.
+-- Kronika Czynów (powroty/kronika 2026-12-15; data in Data/Achievements). Pure: the counters (statistics of the
+-- character and totals of the account), which game event moves which counter (COUNTER_EVENTS, one source:
+-- QuestEvents and the kill / level signals the server maps onto the same kinds), the feats of a finished fight
+-- (featsOf), when a deed is done, Glory and its milestones, and the catch-up of old progress from the save (backfill:
+-- every load, idempotent like Logic/StoryProgress). AchievementService only feeds the events in and writes the results.
 --
 -- Save (no migration, AccountSchema templates + reconcile):
---   account.ach   = { c = { [counter] = n }, s = { [counter] = { [id] = true } }, done = { [achId] = os.time }, paid =
---                   { [achId] = true } }   (account counters and achievements, shards paid)
---   character.ach = { c, s, done, track }  (character counters and achievements; S151b: `track` = the ids followed in
---                                           the HUD tracker, at most Config.Achievements.trackMax; `paidHere` =
---                                           { [achId] = true }, the character achievements whose shards this
---                                           character received, added on the first payment)
---                  S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary)
+--   account.ach   = { c = { [counter] = n }, s = { [counter] = { [id] = true } }, done = { [deedId | glory_<n>] =
+--                   os.time } }: the account's counters AND the account totals of every character counter (a
+--                   character counter's total has the same name: counter names are unique), the deeds and Glory
+--                   milestones earned. Old S151 fields (`paid`, S151 ids in `done`) stay and are read by nothing.
+--   character.ach = { c, s }: the character's own counters (the statistics book, Logic/StatsBook); `done` / `track` /
+--                   `paidHere` of S151 stay in old saves, read only by Logic/Titles (old character titles).
+--                   S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary)
 
 local AchData = require("../Data/Achievements")
 local Areas = require("../Data/Areas")
+local BestiaryData = require("../Data/Bestiary")
 local Bestiary = require("./Bestiary")
 local BossFeats = require("./BossFeats")
 local Bosses = require("../Data/Bosses")
-local Config = require("../Config")
 local Cosmetics = require("../Data/Cosmetics")
+local Fish = require("../Data/Fish")
 local Maps = require("../Data/Maps")
 local Quests = require("../Data/Quests")
+local Schedule = require("./Schedule")
 local Seasons = require("../Data/Seasons")
+local WorldBossData = require("../Data/WorldBoss")
 
 type AchDef = AchData.AchDef
 
@@ -39,18 +42,44 @@ export type Branch = {
 	c: { [string]: number },
 	s: { [string]: { [string]: boolean } },
 	done: { [string]: number },
-	paid: { [string]: boolean }?,
-	track: { string }?, -- S151b: character branch only
-	paidHere: { [string]: boolean }?, -- S151b: character branch only, the shards this character received
 	b: { [string]: number }?, -- S151c: character branch only, the bestiary kills (Logic/Bestiary)
 	bd: { [string]: { [string]: boolean } }?, -- S151c: character branch only, the bestiary drops seen
+	bv: { [string]: { [string]: number } }?, -- powroty/bestiariusz: the bestiary's named variants slain
+	rec: { [string]: any }?, -- powroty/bestiariusz: the statistics book's records (Logic/Records)
 }
 export type State = { acc: Branch, chr: Branch }
-export type Entry = { counter: string, mode: string, value: number, key: string? }
-export type Applied = { newly: { string }, changed: boolean }
-export type Reward = { title: string?, cosmetic: string?, shards: number, gold: number }
+-- `only` = "account": the entry changes the account total alone (the catch-up of the other characters)
+export type Entry = { counter: string, mode: string, value: number, key: string?, only: string? }
+-- `chr` / `acc`: which branch changed (the server writes those leaves)
+export type Applied = { newly: { string }, changed: boolean, chr: boolean, acc: boolean }
+
+-- One finished fight seen by one participant (FightLogService.End, QuestEvents "fight"). `party` = the participants
+-- of his party (himself included), `everyone` = every participant, `partyDeaths` = deaths in his party,
+-- `deadOthers` = the other party members who died at least once, `share` = his share of his party's damage (0..1),
+-- `place` / `of` = his place in the world boss contribution, `at` = os.time of the end.
+export type Fight = {
+	kind: string, -- "boss" | "elite2" | "invasion" | "worldboss"
+	key: string, -- boss: the dungeon region; others: the fight's own key
+	outcome: string, -- "win" | "fail" | "wipe"
+	time: number,
+	party: number,
+	everyone: number,
+	partyDeaths: number,
+	deadOthers: number,
+	deaths: number,
+	taken: number,
+	dmg: number,
+	dodged: number,
+	aimed: number,
+	share: number,
+	place: number?,
+	of: number?,
+	at: number,
+}
 
 local Achievements = {}
+
+local FEATS = AchData.FEATS
 
 -- Groups of the `all` goals ---------------------------------------------------------------------------------------------
 
@@ -66,10 +95,18 @@ local groups: { [string]: { [string]: boolean } }? = nil
 local groupSizes: { [string]: number } = {}
 
 -- regions: the open-air maps (the city and the region maps); world: every travel map; caves: the caves and crypts;
--- lairs: the Elite II hideouts (Data/Areas lairs); dungeonBosses: Data/Bosses.list (no world boss).
+-- lairs: the Elite II hideouts (Data/Areas lairs); dungeonBosses: Data/Bosses.list (no world boss); fish: every fish
+-- species of every spot (Data/Fish); bestiaryRegions: the regions of the bestiary (Data/Bestiary.REGIONS).
 local function buildGroups(): { [string]: { [string]: boolean } }
-	local built: { [string]: { [string]: boolean } } =
-		{ regions = {}, world = {}, caves = {}, lairs = {}, dungeonBosses = {} }
+	local built: { [string]: { [string]: boolean } } = {
+		regions = {},
+		world = {},
+		caves = {},
+		lairs = {},
+		dungeonBosses = {},
+		fish = {},
+		bestiaryRegions = {},
+	}
 	for id, map in Maps.byId do
 		if travelMap(map) then
 			built.world[id] = true
@@ -87,6 +124,14 @@ local function buildGroups(): { [string]: { [string]: boolean } }
 	end
 	for _, boss in Bosses.list do
 		built.dungeonBosses[boss.id] = true
+	end
+	for _, spot in Fish.spots do
+		for _, fish in spot.fish do
+			built.fish[fish.id] = true
+		end
+	end
+	for _, region in BestiaryData.REGIONS do
+		built.bestiaryRegions[region] = true
 	end
 	for name, members in built do
 		local n = 0
@@ -113,6 +158,11 @@ function Achievements.group(name: string): { [string]: boolean }?
 	return groupsOf()[name]
 end
 
+function Achievements.groupSize(name: string): number
+	groupsOf()
+	return groupSizes[name] or 0
+end
+
 -- State -------------------------------------------------------------------------------------------------------------
 
 local function number(value: any): number
@@ -126,15 +176,12 @@ local function number(value: any): number
 end
 
 -- Repairs a branch in place (garbage -> empty tables, negative / NaN numbers -> 0) or makes a new one.
-local function branchOf(raw: any, withPaid: boolean): Branch
+local function branchOf(raw: any): Branch
 	local b: any = if type(raw) == "table" then raw else {}
 	for _, field in { "c", "s", "done" } do
 		if type(b[field]) ~= "table" then
 			b[field] = {}
 		end
-	end
-	if withPaid and type(b.paid) ~= "table" then
-		b.paid = {}
 	end
 	for counter, value in b.c do
 		if type(value) ~= "number" or number(value) ~= value then
@@ -149,52 +196,30 @@ local function branchOf(raw: any, withPaid: boolean): Branch
 	return b :: Branch
 end
 
--- S151b: the tracked ids of a character branch: strings in order, no duplicates, at most trackMax (a clean copy).
-local function trackOf(b: any)
-	local clean: { string } = {}
-	if type(b.track) == "table" then
-		for _, id in ipairs(b.track) do
-			if type(id) == "string" and not table.find(clean, id) and #clean < Config.Achievements.trackMax then
-				table.insert(clean, id)
-			end
-		end
-	end
-	b.track = clean
-end
-
--- The achievement state of an account and its character. The branches are the save's own tables (repaired in place and
--- attached when missing), so the server writes into them and replicates the changed paths.
+-- The state of an account and its character. The branches are the save's own tables (repaired in place and attached
+-- when missing), so the server writes into them and replicates the changed paths.
 function Achievements.state(account: any, character: any): State
-	local acc = branchOf(if type(account) == "table" then account.ach else nil, true)
+	local acc = branchOf(if type(account) == "table" then account.ach else nil)
 	if type(account) == "table" then
 		account.ach = acc
 	end
-	local chr = branchOf(if type(character) == "table" then character.ach else nil, false)
-	trackOf(chr)
+	local chr = branchOf(if type(character) == "table" then character.ach else nil)
 	Bestiary.repair(chr)
 	if type(character) == "table" then
 		character.ach = chr
 	end
-	-- S151b: an id that is unknown or done (an account achievement earned by another character) leaves the tracker
-	local track = chr.track :: { string }
-	for i = #track, 1, -1 do
-		local def = AchData.get(track[i])
-		local branch = if def and Achievements.scopeOf(def.counter) == "account" then acc else chr
-		if not def or branch.done[def.id] ~= nil then
-			table.remove(track, i)
-		end
-	end
 	return { acc = acc, chr = chr }
 end
 
--- The branch an achievement or counter belongs to ("account" -> acc, otherwise chr).
+-- Where a counter's statistics live ("account" | "character"; the statistics book).
 function Achievements.scopeOf(counter: string): string
 	local def = AchData.COUNTERS[counter]
 	return if def then def.scope else "character"
 end
 
-local function branchFor(st: State, counter: string): Branch
-	return if Achievements.scopeOf(counter) == "account" then st.acc else st.chr
+local function modeOf(counter: string): string
+	local def = AchData.COUNTERS[counter]
+	return if def then def.mode else "add"
 end
 
 -- Progress ----------------------------------------------------------------------------------------------------------
@@ -210,38 +235,38 @@ local function setSize(set: { [string]: boolean }?): number
 	return n
 end
 
--- The goal of an achievement: the number of ids of its group for `all` (grows with the data), 1 for `key`.
+local function valueIn(b: Branch, counter: string): number
+	if modeOf(counter) == "set" then
+		return setSize(b.s[counter])
+	end
+	return number(b.c[counter])
+end
+
+-- The goal of a deed: the number of ids of its group for `all` (grows with the data), 1 for `key`.
 function Achievements.goalOf(def: AchDef): number
 	if def.all then
-		groupsOf()
-		return groupSizes[def.all] or 0
+		return Achievements.groupSize(def.all)
 	elseif def.key then
 		return 1
 	end
 	return def.goal
 end
 
--- Owner 2026-12-09 (the statistics book, Logic/StatsBook): the value of a counter in a state (a set counter: how many
--- ids it holds) and the size of a group (`world`, `caves`, `lairs`, ...).
+-- The statistics book (Logic/StatsBook): a counter's value where its statistics live (a character counter: this
+-- character's own).
 function Achievements.counterValue(st: State, counter: string): number
-	local b = branchFor(st, counter)
-	local mode = (AchData.COUNTERS[counter] or { mode = "add" }).mode
-	if mode == "set" then
-		return setSize(b.s[counter])
-	end
-	return number(b.c[counter])
+	return valueIn(if Achievements.scopeOf(counter) == "account" then st.acc else st.chr, counter)
 end
 
-function Achievements.groupSize(name: string): number
-	groupsOf()
-	return groupSizes[name] or 0
+-- The whole account's value of a counter (every character together; level and story: the best character).
+function Achievements.totalValue(st: State, counter: string): number
+	return valueIn(st.acc, counter)
 end
 
--- (value, goal) of an achievement in a state (the window of S151b, tests).
+-- (value, goal) of a deed: always the account total.
 function Achievements.progress(st: State, def: AchDef): (number, number)
-	local b = branchFor(st, def.counter)
 	local goal = Achievements.goalOf(def)
-	local set = b.s[def.counter]
+	local set = st.acc.s[def.counter]
 	if def.key then
 		return if set and set[def.key] == true then 1 else 0, goal
 	elseif def.all then
@@ -254,11 +279,7 @@ function Achievements.progress(st: State, def: AchDef): (number, number)
 		end
 		return n, goal
 	end
-	local mode = (AchData.COUNTERS[def.counter] or { mode = "add" }).mode
-	if mode == "set" then
-		return setSize(set), goal
-	end
-	return number(b.c[def.counter]), goal
+	return valueIn(st.acc, def.counter), goal
 end
 
 function Achievements.isMet(st: State, def: AchDef): boolean
@@ -267,10 +288,10 @@ function Achievements.isMet(st: State, def: AchDef): boolean
 end
 
 function Achievements.isDone(st: State, def: AchDef): boolean
-	return branchFor(st, def.counter).done[def.id] ~= nil
+	return st.acc.done[def.id] ~= nil
 end
 
--- The achievements of each counter in goal order (goalOf: `all` goals come from the data), built once.
+-- The deeds of each counter in goal order (goalOf: `all` goals come from the data), built once.
 local ordered: { [string]: { AchDef } } = {}
 local function orderedFor(counter: string): { AchDef }
 	local cached = ordered[counter]
@@ -289,7 +310,7 @@ local function orderedFor(counter: string): { AchDef }
 	return defs
 end
 
--- Achievements of `counter` met in `st` and not done yet, in goal order.
+-- Deeds of `counter` met in `st` and not done yet, in goal order.
 function Achievements.pending(st: State, counter: string): { string }
 	local out: { string } = {}
 	for _, def in orderedFor(counter) do
@@ -300,7 +321,7 @@ function Achievements.pending(st: State, counter: string): { string }
 	return out
 end
 
--- Every achievement met and not done (after a catch-up, a new achievement over an old counter, an admin reset).
+-- Every deed met and not done (after a catch-up, a new deed over an old counter, an admin reset).
 function Achievements.allPending(st: State): { string }
 	local out: { string } = {}
 	for _, def in AchData.list do
@@ -311,122 +332,243 @@ function Achievements.allPending(st: State): { string }
 	return out
 end
 
--- Changes one counter: "add" (+value), "max" (the higher one), "set" (adds `key` to the set; the count goes to c).
--- Returns the achievements of the counter that are met and not done (done is written by the server together with the
--- reward) and whether anything changed. Unknown counters and bad values change nothing.
-function Achievements.apply(st: State, counter: string, mode: string, value: number, key: string?): Applied
-	if AchData.COUNTERS[counter] == nil then
-		return { newly = {}, changed = false }
-	end
-	local b = branchFor(st, counter)
-	local changed = false
+-- Changes one branch's counter; whether it changed.
+local function change(b: Branch, counter: string, mode: string, value: number, key: string?): boolean
 	if mode == "set" then
 		if type(key) ~= "string" or key == "" then
-			return { newly = {}, changed = false }
+			return false
 		end
 		local set = b.s[counter]
 		if not set then
 			set = {}
 			b.s[counter] = set
 		end
-		if set[key] ~= true then
-			set[key] = true
-			b.c[counter] = setSize(set)
-			changed = true
+		if set[key] == true then
+			return false
 		end
-	else
-		local v = number(value)
-		local old = number(b.c[counter])
-		local new = if mode == "max" then math.max(old, math.floor(v)) else old + math.floor(v)
-		if new ~= old then
-			b.c[counter] = new
-			changed = true
-		end
+		set[key] = true
+		b.c[counter] = setSize(set)
+		return true
 	end
-	return { newly = if changed then Achievements.pending(st, counter) else {}, changed = changed }
+	local v = math.floor(number(value))
+	local old = number(b.c[counter])
+	local new = if mode == "max" then math.max(old, v) else old + v
+	if new == old then
+		return false
+	end
+	b.c[counter] = new
+	return true
 end
 
--- Tracking (S151b) -----------------------------------------------------------------------------------------------------
-
--- The ids the character follows in the HUD tracker (the save's own list).
-function Achievements.tracked(st: State): { string }
-	local list = st.chr.track
-	if list == nil then
-		list = {}
-		st.chr.track = list
+-- Changes one counter: "add" (+value), "max" (the higher one), "set" (adds `key` to the set; the count goes to c).
+-- A character counter changes on the character and in the account total (`only` "account": the total alone).
+-- Returns the deeds of the counter that are met and not done (done is written by the server together with the
+-- reward) and which branches changed. Unknown counters and bad values change nothing.
+function Achievements.apply(
+	st: State,
+	counter: string,
+	mode: string,
+	value: number,
+	key: string?,
+	only: string?
+): Applied
+	if AchData.COUNTERS[counter] == nil then
+		return { newly = {}, changed = false, chr = false, acc = false }
 	end
-	return list :: { string }
-end
-
--- Whether `id` may be added to the tracker: a known achievement, not done, not secret, a free place (an id already
--- tracked is fine). Error keys ach.error.unknown / .done / .secret / .full.
-function Achievements.canTrack(st: State, id: string): (boolean, string?)
-	local def = AchData.get(id)
-	if not def then
-		return false, "ach.error.unknown"
+	local chrChanged = false
+	if Achievements.scopeOf(counter) == "character" and only ~= "account" then
+		chrChanged = change(st.chr, counter, mode, value, key)
 	end
-	if Achievements.isDone(st, def) then
-		return false, "ach.error.done"
-	end
-	if def.secret == true then
-		return false, "ach.error.secret"
-	end
-	local list = Achievements.tracked(st)
-	if not table.find(list, id) and #list >= Config.Achievements.trackMax then
-		return false, "ach.error.full"
-	end
-	return true, nil
-end
-
--- Follows (`on`) or stops following `id`. Returns (ok, errorKey?, changed): stopping an id that is not tracked is ok
--- and changes nothing.
-function Achievements.setTracked(st: State, id: string, on: boolean): (boolean, string?, boolean)
-	local list = Achievements.tracked(st)
-	local at = table.find(list, id)
-	if not on then
-		if at then
-			table.remove(list, at)
-			return true, nil, true
-		end
-		return true, nil, false
-	end
-	local ok, err = Achievements.canTrack(st, id)
-	if not ok then
-		return false, err, false
-	end
-	if at then
-		return true, nil, false
-	end
-	table.insert(list, id)
-	return true, nil, true
-end
-
--- Rewards -----------------------------------------------------------------------------------------------------------
-
--- The reward of an achievement; Dragon Shards only while `paid[def.id]` is not set (once per account: the same
--- character achievement on a second character pays no shards again).
-function Achievements.reward(def: AchDef, paid: { [string]: boolean }?): Reward
-	local r: AchData.Reward = def.reward or {}
-	local shards = if paid and paid[def.id] == true then 0 else math.max(0, math.floor(r.shards or 0))
+	local accChanged = change(st.acc, counter, mode, value, key)
 	return {
-		title = r.title,
-		cosmetic = r.cosmetic,
-		shards = shards,
-		gold = math.max(0, math.floor(r.gold or 0)),
+		newly = if accChanged then Achievements.pending(st, counter) else {},
+		changed = chrChanged or accChanged,
+		chr = chrChanged,
+		acc = accChanged,
 	}
 end
 
--- The sum of every Dragon Shard reward (<= Config.Achievements.shardBudget, tests/achievements.spec).
-function Achievements.shardTotal(): number
+-- Glory -----------------------------------------------------------------------------------------------------------------
+
+-- The Glory of the account: the points of every deed done.
+function Achievements.glory(st: State): number
 	local total = 0
 	for _, def in AchData.list do
-		total += (def.reward and def.reward.shards) or 0
+		if st.acc.done[def.id] ~= nil then
+			total += def.points
+		end
 	end
 	return total
 end
 
-function Achievements.budget(): number
-	return Config.Achievements.shardBudget
+-- The Glory of every deed together (the most there is).
+function Achievements.gloryMax(): number
+	local total = 0
+	for _, def in AchData.list do
+		total += def.points
+	end
+	return total
+end
+
+-- The milestones reached and not yet given, in order.
+function Achievements.milestonesDue(st: State): { AchData.Milestone }
+	local glory = Achievements.glory(st)
+	local out: { AchData.Milestone } = {}
+	for _, m in AchData.GLORY do
+		if glory >= m.glory and st.acc.done[m.id] == nil then
+			table.insert(out, m)
+		end
+	end
+	return out
+end
+
+-- The next milestone above the account's Glory (nil after the last one).
+function Achievements.nextMilestone(st: State): AchData.Milestone?
+	local glory = Achievements.glory(st)
+	for _, m in AchData.GLORY do
+		if m.glory > glory then
+			return m
+		end
+	end
+	return nil
+end
+
+-- Marks a deed (or a milestone id) done (the server does it together with the reward; tests).
+function Achievements.markDone(st: State, id: string, at: number)
+	st.acc.done[id] = at
+end
+
+-- Feats ---------------------------------------------------------------------------------------------------------------
+
+local function bossOfRegion(region: string): string?
+	for _, boss in Bosses.list do
+		if boss.region == region then
+			return boss.id
+		end
+	end
+	return nil
+end
+
+-- The hour of `t` in Polish time (the world boss's zone, EU summer time).
+function Achievements.localHour(t: number): number
+	local offset = Schedule.utcOffset(t, WorldBossData.schedule.tz)
+	return math.floor(((t + offset * 3600) % 86400) / 3600)
+end
+
+local function num(value: any): number
+	return number(value)
+end
+
+-- The feat keys (Data/Achievements FEATS, the deeds' `key` in the counter "feats") one participant proved in a
+-- finished fight. Only a win proves anything; everything comes from the server's own fight meter.
+function Achievements.featsOf(f: { [string]: any }): { string }
+	local out: { string } = {}
+	if f.outcome ~= "win" then
+		return out
+	end
+	local kind = f.kind
+	local time = num(f.time)
+	local party = num(f.party)
+	local everyone = num(f.everyone)
+	local partyDeaths = num(f.partyDeaths)
+	local deaths = num(f.deaths)
+	local dmg = num(f.dmg)
+	if kind == "boss" then
+		local boss = if type(f.key) == "string" then bossOfRegion(f.key) else nil
+		if boss then
+			if partyDeaths == 0 then
+				table.insert(out, `flawless_{boss}`)
+			end
+			local limit = FEATS.swift[boss]
+			if limit and time > 0 and time < limit then
+				table.insert(out, `swift_{boss}`)
+			end
+			if FEATS.solo[boss] and everyone == 1 then
+				table.insert(out, `solo_{boss}`)
+			end
+			local hour = Achievements.localHour(num(f.at))
+			if hour >= FEATS.nightFrom and hour < FEATS.nightTo then
+				table.insert(out, "night")
+			end
+		end
+		if party >= AchData.FULL_PARTY then
+			if partyDeaths == 0 then
+				table.insert(out, "five_flawless")
+			end
+			if num(f.share) >= FEATS.carryShare then
+				table.insert(out, "carry")
+			end
+		end
+	end
+	if kind == "boss" or kind == "worldboss" then
+		local aimed = num(f.aimed)
+		if aimed >= FEATS.danceMin and num(f.dodged) >= aimed then
+			table.insert(out, "dance")
+		end
+		if deaths >= FEATS.phoenixDeaths then
+			table.insert(out, "phoenix")
+		end
+		if party >= FEATS.lastStandParty and deaths == 0 and num(f.deadOthers) >= party - 1 then
+			table.insert(out, "laststand")
+		end
+		if dmg > 0 and num(f.taken) == 0 then
+			table.insert(out, "untouched")
+		end
+	end
+	if kind == "worldboss" then
+		if deaths == 0 and dmg > 0 then
+			table.insert(out, "wb_flawless")
+		end
+		if f.place == 1 and num(f.of) >= FEATS.wbTopMin then
+			table.insert(out, "wb_top")
+		end
+	elseif kind == "elite2" then
+		if everyone == 1 then
+			table.insert(out, "e2_solo")
+		end
+		if time > 0 and time < FEATS.e2Swift then
+			table.insert(out, "e2_swift")
+		end
+		if time > 0 and time < FEATS.e2Flash then
+			table.insert(out, "e2_flash")
+		end
+	elseif kind == "invasion" then
+		if partyDeaths == 0 and dmg > 0 then
+			table.insert(out, "inv_flawless")
+		end
+	end
+	return out
+end
+
+-- The threshold a feat's text shows ({n}): seconds as minutes for swift_<boss>, a share in %, a count.
+function Achievements.featArg(def: AchDef): number?
+	local key = def.key
+	if not key then
+		return nil
+	end
+	local boss = string.match(key, "^swift_(.+)$")
+	if boss then
+		local limit = FEATS.swift[boss]
+		return if limit then math.floor(limit / 60) else nil
+	end
+	if key == "e2_swift" then
+		return FEATS.e2Swift
+	elseif key == "e2_flash" then
+		return FEATS.e2Flash
+	elseif key == "dance" then
+		return FEATS.danceMin
+	elseif key == "carry" then
+		return math.floor(FEATS.carryShare * 100 + 0.5)
+	elseif key == "phoenix" then
+		return FEATS.phoenixDeaths
+	elseif key == "laststand" then
+		return FEATS.lastStandParty
+	elseif key == "wb_top" then
+		return FEATS.wbTopMin
+	elseif key == "five_flawless" then
+		return AchData.FULL_PARTY
+	end
+	return nil
 end
 
 -- Events -> counters --------------------------------------------------------------------------------------------------
@@ -514,6 +656,21 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 		local id = if type(data.bossId) == "string" and data.bossId ~= "" then data.bossId else worldBossId()
 		return { add("worldBoss"), member("bosses", id) }
 	end,
+	-- powroty/kronika: a finished fight (FightLogService.End): the feats it proved and the wins without a death
+	fight = function(data)
+		local out: { Entry } = {}
+		for _, key in Achievements.featsOf(data) do
+			table.insert(out, member("feats", key))
+		end
+		if data.outcome == "win" then
+			if data.kind == "boss" and num(data.partyDeaths) == 0 then
+				table.insert(out, add("flawlessBoss"))
+			elseif data.kind == "elite2" and num(data.deaths) == 0 then
+				table.insert(out, add("flawlessElite"))
+			end
+		end
+		return out
+	end,
 	event = function(data)
 		return if data.kind == "invasion" and data.success == true then { add("invasions") } else {}
 	end,
@@ -530,9 +687,14 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 	pvpkill = function(_data)
 		return { add("pvpKills") }
 	end,
-	-- owner 2026-12-09 (the statistics book): every death of the character (DeathService)
-	death = function(_data)
-		return { add("deaths") }
+	-- owner 2026-12-09 (the statistics book): every death of the character (DeathService); a fall into the void is the
+	-- secret `void`
+	death = function(data)
+		local out = { add("deaths") }
+		if data.source == FEATS.voidSource then
+			table.insert(out, member("feats", "void"))
+		end
+		return out
 	end,
 	upgrade = function(data)
 		local to = if type(data.to) == "number" then data.to else 0
@@ -560,8 +722,16 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 	gather = function(data)
 		return amount("gathered", data.n)
 	end,
-	fish = function(_data)
-		return { add("fish") }
+	fish = function(data)
+		local out = { add("fish") }
+		local id = data.fishId
+		if type(id) == "string" and groupsOf().fish[id] then
+			table.insert(out, member("fishKinds", id))
+			if id == FEATS.goldfin then
+				table.insert(out, member("feats", "goldfin"))
+			end
+		end
+		return out
 	end,
 	-- alchemia: kociol (2026-12-15): a recipe of the Cauldron of Experiments found (ExperimentService)
 	discover = function(data)
@@ -690,21 +860,11 @@ local function bossesOf(character: any, out: { [string]: boolean })
 	end
 end
 
--- What the save proves of the counters, as `max` / `set` entries (applied like events, so a second run changes
--- nothing). Character counters from `character`; account counters from the account and every character on it. What
--- the save does not keep (kills, crafting, gathering, trades, letters, dodges, Elite II, hideouts, Blood Moons, …)
--- counts from S151 on.
-function Achievements.backfill(account: any, character: any): { Entry }
+-- What one character's save proves of the character counters (as `max` / `set` entries, applied like events, so a
+-- second run changes nothing). What the save does not keep (kills, crafting, gathering, dodges, Elite II, hideouts,
+-- …) counts from S151 on in character.ach.
+local function proofOf(chr: { [any]: any }): { Entry }
 	local out: { Entry } = {}
-	local acc = tableOf(account)
-	local chr = tableOf(character)
-	-- owner 2026-12-15: the account's longest series of days (Logic/DayStreak, whoever counted the day)
-	local series = tableOf(acc.dayStreak)
-	local best = math.floor(math.max(number(series.best), number(series.count)))
-	if best > 0 then
-		table.insert(out, max("dayStreak", best))
-	end
-	-- character
 	local level = math.floor(number(chr.level))
 	if level > 0 then
 		table.insert(out, max("level", level))
@@ -768,15 +928,103 @@ function Achievements.backfill(account: any, character: any): { Entry }
 	for _, id in foundIds do
 		table.insert(out, member("discoveries", id))
 	end
-	-- account (every character of the account counts)
+	return out
+end
+
+-- The account totals of every character counter over `characters` (`only` "account" entries): an "add" counter the
+-- sum, a "max" one the best, a "set" one the union, each character counted by the higher of its own counter and what
+-- its save proves.
+local function totalsOf(characters: { any }): { Entry }
+	local sums: { [string]: number } = {}
+	local sets: { [string]: { [string]: boolean } } = {}
+	for _, chr in characters do
+		local own = tableOf(tableOf(chr.ach).c)
+		local ownSets = tableOf(tableOf(chr.ach).s)
+		local proved: { [string]: number } = {}
+		local provedSets: { [string]: { [string]: boolean } } = {}
+		for _, e in proofOf(chr) do
+			if e.mode == "set" and e.key then
+				local set = provedSets[e.counter] or {}
+				set[e.key] = true
+				provedSets[e.counter] = set
+			else
+				proved[e.counter] = math.max(proved[e.counter] or 0, e.value)
+			end
+		end
+		for counter, def in AchData.COUNTERS do
+			if def.scope ~= "character" then
+				continue
+			end
+			if def.mode == "set" then
+				local union = sets[counter] or {}
+				for id, v in tableOf(ownSets[counter]) do
+					if v == true and type(id) == "string" then
+						union[id] = true
+					end
+				end
+				local provedSet: { [string]: boolean } = provedSets[counter] or {}
+				for id in provedSet do
+					union[id] = true
+				end
+				sets[counter] = union
+			else
+				local value = math.max(math.floor(number(own[counter])), proved[counter] or 0)
+				if def.mode == "max" then
+					sums[counter] = math.max(sums[counter] or 0, value)
+				else
+					sums[counter] = (sums[counter] or 0) + value
+				end
+			end
+		end
+	end
+	local out: { Entry } = {}
+	local names: { string } = {}
+	for counter in AchData.COUNTERS do
+		table.insert(names, counter)
+	end
+	table.sort(names)
+	for _, counter in names do
+		if (sums[counter] or 0) > 0 then
+			table.insert(out, { counter = counter, mode = "max", value = sums[counter], only = "account" })
+		end
+		local ids: { string } = {}
+		local union: { [string]: boolean } = sets[counter] or {}
+		for id in union do
+			table.insert(ids, id)
+		end
+		table.sort(ids)
+		for _, id in ids do
+			table.insert(out, { counter = counter, mode = "set", value = 1, key = id, only = "account" })
+		end
+	end
+	return out
+end
+
+-- What the save proves: the character's own counters (proofOf), the account totals over every character of the
+-- account (totalsOf) and the account counters (bosses, world boss, friends, guild, earned cosmetics).
+function Achievements.backfill(account: any, character: any): { Entry }
+	local acc = tableOf(account)
+	local chr = tableOf(character)
+	local out: { Entry } = proofOf(chr)
 	local characters: { any } = {}
 	if type(character) == "table" then
 		table.insert(characters, chr)
 	end
-	for _, other in tableOf(acc.characters) do
+	local keys: { string } = {}
+	for key, other in tableOf(acc.characters) do
 		if type(other) == "table" and other ~= chr then
+			table.insert(keys, tostring(key))
+		end
+	end
+	table.sort(keys)
+	for _, key in keys do
+		local other = tableOf(acc.characters)[key] or tableOf(acc.characters)[tonumber(key) :: any]
+		if type(other) == "table" then
 			table.insert(characters, other)
 		end
+	end
+	for _, e in totalsOf(characters) do
+		table.insert(out, e)
 	end
 	local bosses: { [string]: boolean } = {}
 	local guild = false
@@ -796,6 +1044,12 @@ function Achievements.backfill(account: any, character: any): { Entry }
 	end
 	if #bossIds > 0 then
 		table.insert(out, max("bossKills", #bossIds))
+	end
+	-- owner 2026-12-15: the account's longest series of days (Logic/DayStreak, whoever counted the day)
+	local series = tableOf(acc.dayStreak)
+	local best = math.floor(math.max(number(series.best), number(series.count)))
+	if best > 0 then
+		table.insert(out, max("dayStreak", best))
 	end
 	local worldBoss = tableOf(acc.worldBoss)
 	if type(worldBoss.last) == "string" and worldBoss.last ~= "" then
@@ -826,75 +1080,12 @@ function Achievements.backfill(account: any, character: any): { Entry }
 	return out
 end
 
--- Applies a list of entries; the achievements met and not done afterwards (every one, not only of these counters).
+-- Applies a list of entries; the deeds met and not done afterwards (every one, not only of these counters).
 function Achievements.applyAll(st: State, entries: { Entry }): { string }
 	for _, e in entries do
-		Achievements.apply(st, e.counter, e.mode, e.value, e.key)
+		Achievements.apply(st, e.counter, e.mode, e.value, e.key, e.only)
 	end
 	return Achievements.allPending(st)
-end
-
--- Marks an achievement done (the server does it together with the reward; tests and the shard model).
-function Achievements.markDone(st: State, def: AchDef, at: number)
-	branchFor(st, def.counter).done[def.id] = at
-end
-
--- The shard model (docs/SESJE.md S151) ----------------------------------------------------------------------------------
-
--- A typical character of level `level` before S151: every story quest up to its level, half of the side quests and
--- contracts up to it, every travel map up to it visited; no PvP, arena, friends, guild or earned cosmetics.
-function Achievements.typical(level: number): (any, any)
-	local mainDone = 0
-	for index, quest in Quests.Main.list do
-		if quest.level <= level then
-			mainDone = index
-		end
-	end
-	local sideDone: { [string]: boolean } = {}
-	local sideAll: { string } = {}
-	for _, quest in Quests.Side.list do
-		if quest.level <= level then
-			table.insert(sideAll, quest.id)
-		end
-	end
-	table.sort(sideAll)
-	for i, id in sideAll do
-		if i % 2 == 0 then
-			sideDone[id] = true
-		end
-	end
-	local visited: { [string]: boolean } = {}
-	for id, map in Maps.byId do
-		if travelMap(map) and map.minLevel <= level then
-			visited[id] = true
-		end
-	end
-	local character = {
-		id = "typical",
-		level = level,
-		quests = {
-			mainDone = mainDone,
-			side = { done = sideDone },
-			contract = { done = math.floor(math.min(level - 1, 99) / 2), extra = {} },
-		},
-		visitedMaps = visited,
-	}
-	local account = { characters = { ["1"] = character } }
-	return account, character
-end
-
--- Dragon Shards a typical character of `level` gets at once from the catch-up of old progress.
-function Achievements.shardsBy(level: number): number
-	local account, character = Achievements.typical(level)
-	local st = Achievements.state(account, character)
-	local total = 0
-	for _, id in Achievements.applyAll(st, Achievements.backfill(account, character)) do
-		local def = AchData.get(id)
-		if def then
-			total += Achievements.reward(def, st.acc.paid).shards
-		end
-	end
-	return total
 end
 
 return Achievements

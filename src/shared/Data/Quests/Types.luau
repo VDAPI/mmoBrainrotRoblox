@@ -192,11 +192,14 @@ export type DailyTemplate = {
 	-- (the wiki) gives a fixed example
 	objective: (level: number, rng: any?) -> Objective,
 	hidden: boolean?, -- S98: in the data but never picked (Daily and Weekly templates)
-	-- S159: the template's group (Daily.SLOTS: every day has one "combat" and one "gather" task, the rest from any
-	-- group), its draw weight (default 1) and `pvp` (duels / arena: only in the free slots, lower weight)
-	slot: ("combat" | "gather" | "craft" | "social" | "cave")?,
+	-- S159: the template's group (Daily.SLOTS: powroty 2026-12-15 one "combat", "cave", "gather" and "town" task first,
+	-- the rest from any group), its draw weight (default 1) and `pvp` (duels / arena: never in the slots, lower weight,
+	-- at most Daily.MAX_PVP a period)
+	slot: ("combat" | "gather" | "town" | "cave")?,
 	weight: number?,
 	pvp: boolean?,
+	-- powroty 2026-12-15: drawn only while the character has a quest to hand in (QuestLogic.dailyFor `ctx.handin`)
+	needsHandin: boolean?,
 	-- owner 2026-12-15 (audit R01 powtarzalne): the daily contract's difficulty, 1-3 (Daily.TIER_EXP / TIER_MARKS;
 	-- nil = Daily's default)
 	tier: number?,

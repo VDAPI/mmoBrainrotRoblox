@@ -645,7 +645,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
   innej klasy (`shop.error.class`, przed poziomem). Wiersze tworzone leniwie.
 - **Skupiec** (`fence`, Skupiec Bertold) w zbrojowni przy rynku: tylko skup i odkup (okno bez zakładki „Kup”), pasek
   z „Prowadź” i usługa „Gdzie kupię sprzęt?” prowadzą do sprzedawcy klasy gracza. Skup i odkup działają też u każdego
-  sprzedawcy (wspólna lista odkupu).
+  sprzedawcy (wspólna lista odkupu: 20 miejsc, 24 h w danych postaci, cenne przypięte; zwrot zakupu do 5 min; audyt sklepów 2026-12-15).
 - Cele questów mogą wskazywać sprzedawcę klasy gracza: `npc = "classVendor"` w celach `talk` / `deliver`
   (`QuestLogic.npcFor`).
 
@@ -659,22 +659,28 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - **Miejsce:** mapa losowana z wagami miasto 2, każdy region 1, potem jeden z jej punktów: w mieście rynek i place przy
   bramach i świątyni, w regionach obozy przy punktach odrodzenia (w kole bez potworów). Nigdy dwa razy z rzędu w tym
   samym punkcie.
-- **Ogłoszenia** w czacie i na pasku: 10 i 1 min przed przyjazdem, przyjazd, 5 min przed odjazdem, odjazd. Na mapie
+- **Ogłoszenia** w czacie i na pasku: 10 i 1 min przed przyjazdem, przyjazd (zaraz po nim rarytas postoju), 5 min przed
+  odjazdem, odjazd (z mapą następnego postoju i czasem do niego). W Minutnikach stały wiersz karawany: gdzie stoi
+  i ile jeszcze, a gdy nie stoi, godzina i miejsce następnego postoju; klik prowadzi do wozu (przewodnik). Na mapie
   świata ⚖ z czasem (wyblakłe 10 min przed przyjazdem), na minimapie ⚖ albo strzałka na krawędzi.
-- **Towar** (nowy na każdej wizycie, ten sam na każdym serwerze):
-  - 3 × ekwipunek: różne miejsca (wagi `LootTables.bossSlots`), Unikatowy 70% / Heroiczny 27% / Legendarny 3%, nigdy
-    Mityczny. Podstawa dla klasy kupującego, poziom przedmiotu = poziom postaci w paśmie mapy (miasto 1–100, Łąki 1–20,
-    Bór 20–45, Pustkowia 45–70, Szczyty 70–100), premie losowane przy zakupie. Ceny: Unikatowy 360 × poziom złota,
-    Heroiczny 1080 × poziom złota (ok. 120 / 360 zabójstw tego poziomu), Legendarny 400 Znaków Łowcy.
-  - 2 × materiały z puli (pył, odłamki, kryształ, rdzeń legendy za 150 Znaków, księżycowy płatek, złota płetwa, srebro,
-    mithril, adamantyt), tylko te, które pasmo mapy osiąga.
-  - 1 × barwnik karawany (4 nowe: szafran, śliwka, morska zieleń, rdza; `obtain.merchant`), 12 000 złota, kosmetyk
-    konta, nigdy za Smocze Łuski.
-  - 3 × zapasy: 10 mikstur jakości poziomu za 80% ceny alchemika, Heroiczne błogosławieństwo wylosowanej linii
-    (60 × poziom), Kamienie Mapy, Kamień Lochu, rzadko Zwój Ochrony (400 × poziom).
-- **Limity:** każda oferta ma limit na postać na wizytę (sprzęt, esencje, rdzeń, Zwój Ochrony 1; reszta 2–3). Wszystko
-  kupione jest nie do sprzedania kupcowi (`ns`); od 2026-10-31 (§5.6) towar za złoto jest wolny, sprzęt za złoto wiąże
-  się po założeniu, wszystko za Znaki Łowcy po podniesieniu. Bez Robux i Smoczych Łusek.
+- **Towar** (audyt sklepów 2026-12-15; nowy na każdej wizycie, ten sam na każdym serwerze; poziom liczony od
+  kupującego, nie od mapy):
+  - **Rarytas postoju** (1, na górze okna w złotej ramie, wymieniony w ogłoszeniu): sprzęt (Heroiczny 85% /
+    Legendarny 15%), rdzeń legendy (150 Znaków, od 60. poz.), Zwój Ochrony (400 × poziom, od 20. poz.) albo barwnik
+    karawany (szafran, śliwka, morska zieleń, rdza; 12 000 złota, kosmetyk konta, nigdy za Smocze Łuski).
+  - 3 × ekwipunek: różne miejsca (wagi `LootTables.bossSlots`), Heroiczny 97% / Legendarny 3%, bez Unikatów, nigdy
+    Mityczny. Poziom przedmiotu = poziom postaci; podstawa stała dla wizyty i klasy, widoczna przed zakupem (dymek
+    z podstawowymi statystykami), losowe są tylko premie. Ceny: Heroiczny 260 × poziom złota (ok. 3× koszt u kowala),
+    Legendarny 400 Znaków Łowcy.
+  - Materiały: 1 lokalny w regionie (rzadki materiał kowala regionu albo część potwora z jego przepisów; w mieście
+    brak) i 2 z puli na poziom kupującego (pył, odłamki, kryształ, księżycowy płatek, złota płetwa). Rud kupiec nie
+    sprzedaje (właściciel 2026-12-10: żadnej rudy od NPC).
+  - 3 × zapasy na poziom kupującego: 10 mikstur jakości poziomu za 80% ceny alchemika, Heroiczne błogosławieństwo
+    wylosowanej linii (60 × poziom), Kamienie Mapy, Kamień Lochu.
+  - Okno ma dwie grupy: „Rarytas i sprzęt” oraz „Zapasy i materiały”; limit tylko na plakietce.
+- **Limity:** każda oferta ma limit na postać na wizytę (sprzęt, esencje, rarytas, materiał lokalny 1; reszta 2–3).
+  Wszystko kupione jest nie do sprzedania kupcowi (`ns`); od 2026-10-31 (§5.6) towar za złoto jest wolny, sprzęt za
+  złoto wiąże się po założeniu, wszystko za Znaki Łowcy po podniesieniu. Bez Robux i Smoczych Łusek.
 
 ## 9. Mikstury (lekarz)
 
@@ -1572,15 +1578,19 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
   po nowym osiągnięciu; przycisk ✪ zszedł z HUD w fazie 1 planu UI). Każdy rodzaj potwora (50) i każdy boss (lochy i boss świata) to jeden wpis w swojej krainie
   (Łąki, Bór, Pustkowia, Szczyty); u góry cztery krainy z paskiem postępu (zdobyte stopnie / wszystkie), pod nimi wpisy
   wybranej krainy, po prawej szczegóły (telefon: arkusz).
-- **Stopnie:** potwory 10 / 100 / 1000 pokonanych (każdy wariant się liczy, przyzwani pomocnicy bossów nie), bossowie
-  1 / 10 / 50 nagrodzonych zwycięstw. Punkty bestiariusza za stopnie: potwory 2 / 5 / 10, bossowie 5 / 10 / 25;
-  wliczają się do punktów osiągnięć postaci (pasek u góry okna, profil).
-- **Co odkrywają:** przed pierwszym zabiciem „???” i kraina; od pierwszego nazwa, rodzina i licznik; stopień I podgląd
-  modelu, poziomy, miejsce i sposób ataku; stopień II łupy widziane przez tę postać (reszta „???”) i cecha obrony;
-  stopień III słabości (pancerz a odporność na magię, unik zwykłych ataków, żywioł ciosów).
-- **Premia za opanowanie:** każdy wpis na III stopniu daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na rodzinę
-  (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
-  zwykłej linii `vs_`). Kraina z wszystkimi wpisami na III stopniu daje osiągnięcie „Znawca …” (50 pkt) z tytułem.
+- **Stopnie (powroty 2026-12-15):** potwory 1 / 10 / 50 / 200 pokonanych (każdy wariant się liczy, przyzwani pomocnicy
+  bossów nie), bossowie 1 / 3 / 10 / 25 nagrodzonych zwycięstw: Wygląd, Walka, Słabości, Mistrz. Liczone z surowych
+  zabić, więc stare zapisy same mają nowe stopnie. Punkty: potwory 1 / 3 / 5 / 10, bossowie 3 / 5 / 10 / 25.
+- **Co odkrywają:** przed pierwszym zabiciem ciemna sylwetka i poziomy; Wygląd: nazwa, model (stoi, obrót
+  przeciągnięciem), mapa, rodzina; Walka: sposób ataku, życie i atak, zdolność Elity II ze wskazówką „co zrobić”;
+  Słabości: słabości i cecha obrony; Mistrz: jak często wypadają łupy (często / czasem / rzadko), opowieść, złota ramka.
+  Łupy widać od pierwszego wypadnięcia, odmiany (Elita, Elita II z imienną nazwą) od pierwszego zabicia odmiany.
+  Każdy próg ma komunikat także przy pauzie osiągnięć (pierwszy: „Nowy wpis: …”). Filtry: Wszystkie / Nieznane /
+  Blisko progu (brakuje najwyżej 20% kroku); „Pokaż na mapie” otwiera mapę świata na expowisku.
+- **Premia za opanowanie:** każdy wpis na stopniu Mistrz daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na
+  rodzinę (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
+  zwykłej linii `vs_`), także przy pauzie osiągnięć. Kraina z wszystkimi wpisami na stopniu Mistrz daje tytuł
+  „Tropiciel …”, cała księga „Mistrz Bestiariusza” (tylko grą).
 - **Zakres:** postać (jak licznik zabójstw). Liczone od wprowadzenia bestiariusza (zapis nie pamięta zabójstw rodzajów).
 
 ## 21. Monetyzacja (bez pay-to-win)

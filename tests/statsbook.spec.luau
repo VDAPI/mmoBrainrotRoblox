@@ -3,13 +3,16 @@
 -- ma statystyki ogólne"): the achievements window as a book of statistics (Logic/StatsBook): the five tabs, the pages
 -- built from the achievement counters and the character's PvP record, every label in both languages within its cap,
 -- deaths and the players by class, the bestiary by map (Logic/Bestiary.places) and the pause.
+-- powroty/bestiariusz 2026-12-15: the band of 4 large numbers on every page, the context lines, the records
+-- (Logic/Records), the folded duels and classes with their summaries, the playtime, no character level.
 local AccountSchema = require("../src/shared/Logic/AccountSchema")
 local Achievements = require("../src/shared/Logic/Achievements")
 local Bestiary = require("../src/shared/Logic/Bestiary")
 local BestiaryData = require("../src/shared/Data/Bestiary")
 local Bosses = require("../src/shared/Data/Bosses")
 local Classes = require("../src/shared/Data/Classes")
-local Config = require("../src/shared/Config")
+local Records = require("../src/shared/Logic/Records")
+local SectionFold = require("../src/shared/Logic/SectionFold")
 local StatsBook = require("../src/shared/Logic/StatsBook")
 local T = require("./Test")
 local TextCaps = require("../src/shared/Logic/TextCaps")
@@ -25,8 +28,14 @@ local function fresh(): (any, any, Achievements.State)
 end
 
 -- The card `key` of the page of `tab` (nil when the page has none).
-local function cardOf(tab: string, st: Achievements.State, character: any, key: string): StatsBook.Card?
-	for _, group in StatsBook.page(tab, st, character).groups do
+local function cardOf(tab: string, st: Achievements.State, character: any, key: string, now: number?): StatsBook.Card?
+	local page = StatsBook.page(tab, st, character, { now = now or 0 })
+	for _, card in page.hero do
+		if card.key == key then
+			return card
+		end
+	end
+	for _, group in page.groups do
 		for _, card in group.cards do
 			if card.key == key then
 				return card
@@ -71,12 +80,21 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		for _, tab in StatsBook.TABS do
 			text(`stats.tab.{tab}`, "tab", problems)
 			local page = StatsBook.page(tab, st, character)
+			if tab ~= StatsBook.BESTIARY and #page.hero ~= 4 then
+				table.insert(problems, `{tab}: {#page.hero} large numbers`)
+			end
+			local all: { StatsBook.Card } = table.clone(page.hero)
 			for _, group in page.groups do
 				text(group.key, "sectionTitle", problems)
 				if #group.cards == 0 then
 					table.insert(problems, `{group.key}: no card`)
 				end
 				for _, card in group.cards do
+					table.insert(all, card)
+				end
+			end
+			do
+				for _, card in all do
 					text(card.key, "label", problems)
 					if seen[card.key] then
 						table.insert(problems, `{card.key} on {seen[card.key]} and {tab}`)
@@ -89,7 +107,7 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		for _, key in { "stats.account", "stats.class", "stats.classKills", "stats.classDeaths" } do
 			text(key, "label", problems)
 		end
-		for _, key in { "best.killed", "best.lockedAt", "best.empty", "ach.error.paused" } do
+		for _, key in { "best.killed", "best.lockedLeft", "stats.empty" } do
 			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 		end
 		T.expect(problems).toEqual({})
@@ -107,7 +125,8 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		local kills = cardOf("combat", st, character, "stats.kills") :: StatsBook.Card
 		T.expect(kills.value).toBe(5)
 		T.expect(kills.account).toBe(nil)
-		T.expect((cardOf("explore", st, character, "stats.level") :: StatsBook.Card).value).toBe(12)
+		-- owner (audit): the character's level is in the HUD, not here
+		T.expect(cardOf("explore", st, character, "stats.level")).toBeNil()
 		local maps = cardOf("explore", st, character, "stats.maps") :: StatsBook.Card
 		T.expect(maps.value).toBe(2)
 		T.expect(maps.max).toBe(Achievements.groupSize("world"))
@@ -115,7 +134,7 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		local bosses = cardOf("combat", st, character, "stats.bossKills") :: StatsBook.Card
 		T.expect(bosses.value).toBe(2)
 		T.expect(bosses.account).toBe(true)
-		T.expect((cardOf("combat", st, character, "stats.bosses") :: StatsBook.Card).max).toBe(#Bosses.list)
+		T.expect((bosses.sub :: any).args).toEqual({ n = 0, max = #Bosses.list })
 	end)
 
 	T.it("deaths: every death counts (the event death); PvP from the record, by class in the classes' order", function()
@@ -132,7 +151,6 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 			deathsBy = { Hunter = 2 },
 		}
 		T.expect((cardOf("combat", st, character, "stats.pvpKills") :: StatsBook.Card).value).toBe(3)
-		T.expect((cardOf("combat", st, character, "stats.pvpDeaths") :: StatsBook.Card).value).toBe(2)
 		T.expect((cardOf("combat", st, character, "stats.duelsLost") :: StatsBook.Card).value).toBe(4)
 		local rows = StatsBook.page("combat", st, character).classes :: { StatsBook.ClassRow }
 		T.expect(#rows).toBe(#Classes.order)
@@ -151,8 +169,99 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		T.expect(#StatsBook.classes(nil)).toBe(#Classes.order)
 	end)
 
-	T.it("the achievements are paused while the mechanism is rebuilt", function()
-		T.expect(Config.Achievements.paused).toBe(true)
+	T.it("the context lines: 1 in N kills, today's kills, the playtime with the first day", function()
+		local _, character, st = fresh()
+		local now = 1800000000
+		character.createdAt = now - 5 * 86400
+		Achievements.applyAll(st, {
+			{ counter = "kills", mode = "add", value = 260 },
+			{ counter = "eliteKills", mode = "add", value = 10 },
+			{ counter = "deaths", mode = "add", value = 4 },
+		})
+		local rec = Records.of(st.chr)
+		Records.kill(rec, now, "normal", "wolf")
+		Records.kill(rec, now, "elite2", "wolf")
+		T.expect((cardOf("combat", st, character, "stats.eliteKills", now) :: any).sub)
+			.toEqual({ key = "stats.sub.oneIn", args = { n = 26 } })
+		T.expect((cardOf("combat", st, character, "stats.deaths", now) :: any).sub.args.n).toBe(65)
+		T.expect((cardOf("combat", st, character, "stats.kills", now) :: any).sub)
+			.toEqual({ key = "stats.sub.plusToday", args = { n = 2 } })
+		T.expect((cardOf("combat", st, character, "stats.kills", now + 86400) :: any).sub).toBeNil()
+		T.expect((cardOf("combat", st, character, "stats.elite2Kills", now) :: any).sub)
+			.toEqual({ key = "stats.sub.last", keys = { name = "monster.wolf.elite2" } })
+		local page = StatsBook.page("combat", st, character, { now = now, playtime = 3725 })
+		T.expect({ page.hero[1].key, page.hero[1].value, page.hero[1].format })
+			.toEqual({ "stats.playtime", 3725, "hours" })
+		T.expect((page.hero[1].sub :: any).args.date).toBe(StatsBook.date(now - 5 * 86400))
+		T.expect(StatsBook.date(0)).toBeNil()
+		T.expect(StatsBook.date(86400 * 2)).toBe("3.1.1970")
+	end)
+
+	T.it(
+		"records and deaths: the streak, the quickest fight, the strongest blow, who kills most, the last death",
+		function()
+			local _, character, st = fresh()
+			local now = 1800000000
+			local rec = Records.of(st.chr)
+			for _ = 1, 5 do
+				Records.kill(rec, now)
+			end
+			Records.death(rec, "meadows", now - 86400 * 3, "goblinShaman")
+			Records.kill(rec, now)
+			Records.death(rec, "duskwood", now - 86400, "goblinShaman")
+			Records.death(rec, "duskwood", now - 86400, "wolf")
+			Records.death(rec, "ashen", now - 3600, "pvp")
+			Records.hit(rec, 1284, "frostpeak")
+			Records.bossWin(rec, "grimrok", 134, 3)
+			local function find(key: string): any
+				return cardOf("combat", st, character, key, now)
+			end
+			T.expect({ find("stats.bestStreak").value, find("stats.bestStreak").sub.args.n }).toEqual({ 5, 0 })
+			T.expect({ find("stats.fastest").value, find("stats.fastest").format }).toEqual({ 134, "clock" })
+			T.expect(find("stats.fastest").sub).toEqual({
+				key = "stats.sub.fastest",
+				args = { n = 3 },
+				keys = { boss = (Bosses.get("grimrok") :: any).nameKey },
+			})
+			T.expect({ find("stats.maxHit").value, find("stats.maxHit").sub.keys.map })
+				.toEqual({ 1284, "map.frostpeak.name" })
+			local top = find("stats.topKiller")
+			T.expect({ top.name, top.value, top.format }).toEqual({ "monster.goblinShaman.normal", 2, "name" })
+			local last = find("stats.lastDeath")
+			T.expect({ last.name, last.sub.key }).toEqual({ "map.ashen.name", "stats.sub.today" })
+			-- no records yet: dashes, no lines; a group of zeros is empty
+			local _, character2, st2 = fresh()
+			local page = StatsBook.page("combat", st2, character2, { now = now })
+			for _, group in page.groups do
+				if group.key == "stats.group.records" or group.key == "stats.group.deaths" then
+					T.expect({ group.key, group.empty }).toEqual({ group.key, true })
+				end
+			end
+		end
+	)
+
+	T.it("the duels and the players by class fold with their summary; their fold ids have defaults", function()
+		local _, character, st = fresh()
+		character.pvp = { kills = 3, duelsWon = 9, duelsLost = 6, killsBy = { Mage = 2 }, deathsBy = { Hunter = 5 } }
+		local page = StatsBook.page("combat", st, character)
+		local pvp: StatsBook.Group? = nil
+		for _, group in page.groups do
+			if group.key == "stats.group.pvp" then
+				pvp = group
+			end
+		end
+		T.expect(pvp and pvp.fold).toBe(StatsBook.FOLD_PVP)
+		T.expect(pvp and pvp.summary).toEqual({ key = "stats.sum.duels", args = { won = 9, all = 15 } })
+		T.expect(page.classesSummary).toEqual({ key = "stats.sum.classes", args = { kills = 2, deaths = 5 } })
+		T.expect(SectionFold.known(StatsBook.FOLD_PVP)).toBe(true)
+		T.expect(SectionFold.known(StatsBook.FOLD_CLASSES)).toBe(true)
+		for _, region in BestiaryData.REGIONS do
+			for _, place in Bestiary.places({}, region) do
+				T.expect({ place.id, SectionFold.known(`best_{place.id}`) }).toEqual({ place.id, true })
+			end
+		end
+		-- "a group" (UI-ZASADY §3), not "a full party"
+		T.expect(string.find(pl["stats.fullParty"], "grupą", 1, true) ~= nil).toBe(true)
 	end)
 end)
 
