@@ -12040,7 +12040,7 @@ return {
 	["hud.boss.strip.enrage"] = "enrage {time}", -- a phone's boss strip
 	["hud.boss.strip.fury"] = "fury ×{n}",
 	["hud.cast.interrupt"] = "BREAK IT", -- a channel the party breaks with damage
-	["hud.cast.seconds"] = "{time} s",
+	["hud.castLine.seconds"] = "{time} s",
 	["hud.cast.channel"] = "Spell", -- a channel without a name of its own
 	["hud.layout.el.bossBar"] = "Boss bar",
 	-- HUD R02 kolumna

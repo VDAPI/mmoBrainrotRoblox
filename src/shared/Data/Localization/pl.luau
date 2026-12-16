@@ -12038,7 +12038,7 @@ return {
 	["hud.boss.strip.enrage"] = "szał {time}", -- a phone's boss strip
 	["hud.boss.strip.fury"] = "furia ×{n}",
 	["hud.cast.interrupt"] = "PRZERWIJ", -- a channel the party breaks with damage
-	["hud.cast.seconds"] = "{time} s",
+	["hud.castLine.seconds"] = "{time} s",
 	["hud.cast.channel"] = "Zaklęcie", -- a channel without a name of its own
 	["hud.layout.el.bossBar"] = "Pasek bossa",
 	-- HUD R02 kolumna

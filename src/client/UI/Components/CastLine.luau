@@ -66,7 +66,7 @@ local KIND_EDGE: { [string]: Color3 } = {
 -- "2,4" in Polish (format.decimal), as the skill bar's cooldowns
 local function seconds(use: Fusion.Use, left: number): string
 	local text = string.gsub(string.format("%.1f", left), "%.", Text.get(use, "format.decimal"))
-	return Text.get(use, "hud.cast.seconds", { time = text })
+	return Text.get(use, "hud.castLine.seconds", { time = text })
 end
 
 local function CastLine(scope: Scope, props: Props): Instance
