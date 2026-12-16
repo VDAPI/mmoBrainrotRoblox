@@ -17334,3 +17334,13 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
   Buyback(uid); SellAll i BuybackBatch (plecak) działają na trwałym odkupie. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
 - Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).
+## 2026-12-16 Integracja: Kuźnia pod Górą i koszary w mieście
+- Nowe: `tools/kit/town_models.py` (bpy: dane + GLB do wgrania), `Data/Town/models.luau`, `Data/Town/Models/
+  city_greatforge_01`, `city_barracks_01` (generowane), `Logic/ModelFrame`, `Logic/TownModels` (grunt, obrys,
+  tabliczka, dojście), `Util/TownModels` (wstawienie modelu, kolory, światła, kolizja, strefa wnętrza),
+  `Controllers/TownInteriorController` (dach kuźni), `tests/townmodels.spec`.
+- Zmiany: `Data/Town/init` (usuwanie z planu, NPC z modelu, `Town.models`), `Data/Town/Types`, `Logic/TownTerrain`
+  (grunt modelu w planie, obrys nie jest otwarty), `TownSigns`, `TownSpots`, `TownSketch`, `World/Layouts/city`
+  i `TownDetailController` (pomijają budynek generatora, gdy model jest), `tools/balance_reasons`, latarnie
+  (`tools/town_lamps`), wiki (npcs, mapsearch), testy town/world/signspots/townsigns/townterrain/cityseason.
+- Paczka: `do_wgrania/miasto-R02/` (2 GLB + GDZIE-WGRAC.txt). Bez Studio: rojo i luau-lsp nie uruchomione w chmurze.

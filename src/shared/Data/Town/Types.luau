@@ -113,4 +113,50 @@ export type City = {
 	},
 }
 
+-- 2026-12-16: a whole Blender building (Data/Town/models.luau, Data/Town/Models/*, Logic/TownModels). Blender units.
+export type ModelBox = { kind: "box", x: { number }, y: { number }, z: { number }, yaw: number? }
+-- a wedge over a flight of stairs: y = { low end, high end }, z = { height there, height at the high end }, on a block
+-- down to `base`
+export type ModelRamp = { kind: "ramp", x: { number }, y: { number }, z: { number }, base: number }
+export type ModelCyl = { kind: "cyl", c: { number }, r: number, z: { number } }
+export type ModelLight = {
+	kind: "point" | "spot",
+	p: { number },
+	to: { number }?, -- spot: the point the light comes from (it shines from `to` through `p` and on)
+	range: number,
+	brightness: number,
+	angle: number?,
+	color: string,
+	beam: number?, -- spot: width of a faint beam from `to` to `p`
+}
+export type TownModelGeo = {
+	model: string, -- Assets.Kit.city.<model>
+	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
+	hide: { string }, -- name prefixes of meshes left out (the model's own ground: the city terrain takes it)
+	interior: { box: { number }, hide: { string } }?, -- zone { x0, y0, z0, x1, y1, z1 } and meshes hidden inside
+	colors: { [string]: string }, -- mesh name (without "__<Material>") -> colour
+	transparent: { [string]: number },
+	grid: { x0: number, y0: number, step: number, nx: number, ny: number, h: { number } }, -- ground (Blender z)
+	core: { { number } }, -- footprint rects { x0, y0, x1, y1 }: nothing else stands there
+	collide: { any }, -- ModelBox | ModelRamp | ModelCyl
+	lights: { ModelLight },
+	npcs: { [string]: { p: { number }, look: { number } } },
+	sign: { number },
+	arrive: { number },
+}
+export type TownModelPlace = {
+	id: string, -- the special building it stands for
+	model: string,
+	x: number,
+	z: number,
+	y: number,
+	rot: number,
+	blend: number,
+	special: { x: number, z: number, w: number, d: number },
+	clear: { [string]: { string } },
+	streets: { Street }?,
+	cemetery: { Vec2 }?,
+}
+export type TownModel = TownModelPlace & { geo: TownModelGeo }
+
 return nil

@@ -6,13 +6,14 @@ local Spring = require("../src/shared/Logic/TownGen/Spring")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGeom = require("../src/shared/Logic/TownGeom")
+local TownModels = require("../src/shared/Logic/TownModels")
 local TownSigns = require("../src/shared/Logic/TownSigns")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
 local city = Town.city
 
 type Vec2 = { number }
-type Box = { id: string, poly: { Vec2 } }
+type Box = { id: string, poly: { Vec2 }, model: boolean? }
 
 -- S124: footprint of the Hall of Fame board (its stone step) and of a plinth's lowest step
 local FAME_BOARD_W, FAME_BOARD_D = 15, 2.4
@@ -44,6 +45,11 @@ local function footprints(): { Box }
 					id = "arenaStand",
 					poly = { { r[1], r[2] }, { r[3], r[2] }, { r[3], r[4] }, { r[1], r[4] } },
 				})
+			end
+		elseif Town.model(s.id) then
+			-- 2026-12-16: a whole Blender building: its footprint rects (walked into: its own floors, Logic/TownModels)
+			for i, poly in TownModels.corePolys(assert(Town.model(s.id))) do
+				table.insert(out, { id = `{s.id}#{i}`, poly = poly, model = true })
 			end
 		else
 			table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, s.w, s.d, s.rot) })
@@ -148,7 +154,12 @@ T.describe("Town plan", function()
 		for i = 1, #boxes do
 			for j = i + 1, #boxes do
 				local a, b = boxes[i], boxes[j]
-				if not (a.id == "arenaStand" and b.id == "arenaStand") and overlaps(a.poly, b.poly, 0.3) then
+				local sameModel = a.model and b.model and string.match(a.id, "^[^#]+") == string.match(b.id, "^[^#]+")
+				if
+					not (a.id == "arenaStand" and b.id == "arenaStand")
+					and not sameModel
+					and overlaps(a.poly, b.poly, 0.3)
+				then
 					error(`{a.id} overlaps {b.id}`)
 				end
 			end
@@ -197,7 +208,12 @@ T.describe("Town plan", function()
 	T.it("puts NPCs next to their buildings", function()
 		for id, spot in Town.allNpcSpots() do
 			local at = spot.at
-			if at then
+			if at and Town.model(at) then
+				-- 2026-12-16: inside the whole Blender building (its hall, its arcade)
+				if not TownModels.inCore(spot.x, spot.z) then
+					error(`{id} stands outside the model of {at}`)
+				end
+			elseif at then
 				local special = Town.special(at)
 				if special then
 					local dx, dz = TownGeom.door(special.x, special.z, special.d, special.rot)
@@ -310,7 +326,9 @@ T.describe("Town plan", function()
 			end
 		end
 		for _, b in footprints() do
-			rasterize(b.poly)
+			if not b.model then
+				rasterize(b.poly)
+			end
 		end
 		disc(city.fountain[1], city.fountain[2], 11)
 		for _, w in city.wells do
@@ -397,7 +415,7 @@ T.describe("Town plan", function()
 			reach("duel spot", spot[1], spot[2])
 		end
 		for _, s in city.specials do
-			if s.kind ~= "arena" then
+			if s.kind ~= "arena" and not Town.model(s.id) then
 				local dx, dz = TownGeom.door(s.x, s.z, s.d, s.rot)
 				reach(`door of {s.id}`, dx, dz)
 			end
