@@ -12112,4 +12112,6 @@ return {
 	["hud.modal.menu.followStop"] = "Stop following", -- a list row, at most 18
 	["hud.modal.prompt.meta"] = "Lv {level} · {class}", -- an invitation's first line after the name
 	["hud.modal.premium.ledger"] = "You have ◆ {have} → after ◆ {after}",
+	-- HUD R02 uklad2
+	["hud.layout.el.lootFeed"] = "Loot feed",
 }

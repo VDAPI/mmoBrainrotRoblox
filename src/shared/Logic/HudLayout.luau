@@ -84,6 +84,9 @@ local SPECS: { { id: string, spec: Spec } } = {
 	{ id = "questTracker", spec = { zone = "questTracker", phone = "stack", resize = true } },
 	{ id = "chip", spec = { zone = "chip", phone = "stack" } },
 	{ id = "card", spec = { zone = "card", only = "pc" } },
+	-- HUD R02 uklad-2 (WPISY komunikaty): the quiet loot feed over the card slot, for LootComfortController to bind
+	-- (UI/HudSlots.bind); the editor shows only bound elements
+	{ id = "lootFeed", spec = { zone = "card", only = "pc" } },
 	{ id = "chat", spec = { zone = "chatEstimate" } },
 	{ id = "actionBar", spec = { zone = "actionBar", phone = "skill1", hide = false } },
 	{ id = "potions", spec = { zone = "actionBar", phone = "potions" } },
