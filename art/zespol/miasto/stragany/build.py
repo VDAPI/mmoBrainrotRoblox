@@ -30,7 +30,7 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = os.environ.get('VERSION', 'v02')
+VERSION = os.environ.get('VERSION', 'v03')
 STYLE = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('A', 'B') else os.environ.get('STYLE', 'B'))
 TAG = '%s_%s' % (VERSION, STYLE.lower())
 rnd = random.Random(31)
@@ -139,8 +139,28 @@ mat('Moss', '#3F6136', 'mech__Grass', 1.0)
 mat('Roof', '#343B47', 'dach__Slate', 0.9)
 mat('RoofStrip', '#252A33', 'dach_listwy__Slate', 0.92)
 mat('Water', '#17585F', 'woda__Glass', 0.1)
-mat('Glow', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 2.6)
+mat('Glow', '#FFB35C', 'latarnia__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('Core', '#FFD08A', 'ogien__Neon', 0.3, 0.0, '#FFD08A', 1.4)
+
+# v03: half-timbered gables (daub in three dusky shades, soot under the ridge), worn counter edge, grimy skirt
+mat('Daub1', '#9A8F78', 'szczyt__Plaster', 0.95)
+mat('Daub2', '#887E69', 'szczyt_ciemny__Plaster', 0.95)
+mat('Daub3', '#A59B85', 'szczyt_jasny__Plaster', 0.95)
+mat('SootL', '#5C5446', 'sadza_jasna__Plaster', 1.0)
+mat('Soot', '#352F28', 'sadza__Plaster', 1.0)
+mat('WoodWorn', '#8E7660', 'blat_przetarty__Wood', 0.8)
+mat('Grime', '#30261D', 'deski_brudne__WoodPlanks', 0.95)
+
+
+def mix_hex(a, b, t):
+    a, b = a.lstrip('#'), b.lstrip('#')
+    return '#' + ''.join('%02X' % round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (0, 2, 4))
+
+
+# patches (faded, sun-bleached cloth) and run-off stains (dirt toward the hem) for every awning colour
+for _n in ('AwOchre', 'AwPlum', 'AwMadder', 'AwTeal', 'AwMoss', 'AwIndigo'):
+    mat(_n + 'P', mix_hex(COLOR[_n], '#D8CFB8', 0.28), 'lata__Fabric', 0.97)
+    mat(_n + 'S', mix_hex(COLOR[_n], '#1E1812', 0.42), 'zacieki__Fabric', 0.98)
 
 AWN = {'bread': ('AwOchre', 'AwOchreD'), 'cloth': ('AwPlum', 'AwPlumD'), 'pottery': ('AwMadder', 'AwMadderD'),
        'fish': ('AwTeal', 'AwTealD'), 'herbs': ('AwMoss', 'AwMossD'), 'general': ('AwIndigo', 'AwIndigoD')}
@@ -155,7 +175,45 @@ def link(bm, m, name='p'):
     bpy.context.scene.collection.objects.link(o)
     me.materials.append(MATS[m])
     parts.setdefault((CUR[0], m), []).append(o)
+    ALL.append(o)
     return o
+
+
+ALL = []
+
+
+def scale_since(mark, c, s):
+    """Uniformly scale every object made since len(ALL) == mark about point c."""
+    M = Matrix.Translation(c) @ Matrix.Scale(s, 4) @ Matrix.Translation(-Vector(c))
+    for o in ALL[mark:]:
+        o.matrix_world = M @ o.matrix_world
+
+
+def faces1(tris, m, up):
+    """Single-sided triangles/quads (lists of points), each turned to face direction `up`."""
+    bm = bmesh.new()
+    for pts in tris:
+        vs = [bm.verts.new(p) for p in pts]
+        f = bm.faces.new(vs)
+        f.normal_update()
+        if f.normal.dot(Vector(up)) < 0:
+            f.normal_flip()
+    return link(bm, m)
+
+
+def panel2(pts_yz, x, m, th=0.06):
+    """Flat two-sided panel in the y/z plane at x (front and back face, no edges)."""
+    bm = bmesh.new()
+    a = bm.faces.new([bm.verts.new((x - th / 2, y, z)) for y, z in pts_yz])
+    b = bm.faces.new([bm.verts.new((x + th / 2, y, z)) for y, z in pts_yz])
+    a.normal_update()
+    b.normal_update()
+    if a.normal.x > 0:
+        a.normal_flip()
+    if b.normal.x < 0:
+        b.normal_flip()
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    return link(bm, m)
 
 
 def xform(bm, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
@@ -251,12 +309,16 @@ def lathe(prof, loc, m, segs=7, rot=(0, 0, 0), inner=None, scale=(1, 1, 1)):
     bm = bmesh.new()
     rings = []
     for r, z in prof:
+        if r < 0.001:
+            v = bm.verts.new((0, 0, z))
+            rings.append([v] * segs)
+            continue
         rings.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), z))
                       for k in range(segs)])
     for a, b in zip(rings, rings[1:]):
         for k in range(segs):
             j = (k + 1) % segs
-            bm.faces.new((a[k], a[j], b[j], b[k]))
+            bm.faces.new((a[k], a[j], b[j]) if b[j] is b[k] else (a[k], a[j], b[j], b[k]))
     if prof[0][0] > 0.01:
         bm.faces.new(rings[0][::-1])
     if inner is None and prof[-1][0] > 0.01:
@@ -376,8 +438,29 @@ def loaf_round(x, y, z, s=1.0, m='Crust'):
     cbox((0.5 * s, 0.07 * s, 0.05), (x, y, z + 0.36 * s), 'CrustL', rot=(0, 0, rnd.uniform(0, 3)), drop=('-z',))
 
 
+def loaf_hero(x, y, z, s=1.0, top='Crust', seed=0):
+    """Counter loaf seen up close: 11 segments, a chamfered dark foot band and a lighter domed top (two crust
+    tones), three scored cuts that open pale crumb with darker lips."""
+    r = random.Random(seed)
+    lathe([(0.44 * s, 0), (0.52 * s, 0.1 * s), (0.5 * s, 0.22 * s)], (x, y, z), 'CrustD', segs=11)
+    lathe([(0.5 * s, 0.22 * s), (0.4 * s, 0.37 * s), (0.2 * s, 0.46 * s), (0.0, 0.48 * s)],
+          (x, y, z), top, segs=11)
+    yaw = r.uniform(0, 3.14)
+    c, sn = math.cos(yaw), math.sin(yaw)
+    for k in (-1, 0, 1):
+        d = 0.19 * k * s
+        h = 0.47 * s - 0.6 * abs(d) - 0.01
+        L = (0.62 - 0.2 * abs(k)) * s
+        cbox((L, 0.08 * s, 0.05), (x - sn * d, y + c * d, z + h), 'Flour', rot=(0.0, 0.0, yaw), drop=('-z',))
+
+
+def loaf_back(x, y, z, s=1.0, m='Crust'):
+    """Cheap loaf for the back shelves: one tapered cylinder."""
+    cyl(0.46 * s, 0.36 * s, (x, y, z), m, segs=7, r2=0.26 * s, bottom=False)
+
+
 def loaf_long(x, y, z, yaw, s=1.0, m='Crust'):
-    cbox((1.25 * s, 0.42 * s, 0.32 * s), (x, y, z + 0.16 * s), m, rot=(0, 0, yaw), bevel=0.1 * s)
+    cbox((1.25 * s, 0.42 * s, 0.32 * s), (x, y, z + 0.16 * s), m, rot=(0, 0, yaw), drop=('-z',))
     for k in (-1, 0, 1):
         ox, oy = math.cos(yaw) * 0.35 * k * s, math.sin(yaw) * 0.35 * k * s
         cbox((0.08, 0.3 * s, 0.04), (x + ox, y + oy, z + 0.33 * s), 'CrustL', rot=(0, 0, yaw + 0.5), drop=('-z',))
@@ -389,7 +472,7 @@ def basket(x, y, z, r=0.8, h=0.6, fill=None, seed=0, fill_n=7, handle=False):
     cyl(r * 0.82, h, (x, y, z), 'Wicker', segs=8, r2=r, caps=False)
     cyl(r * 0.82, 0.02, (x, y, z), 'WickerD', segs=8)
     cyl(r * 0.92, h * 0.25, (x, y, z + h * 0.45), 'WickerD', segs=8, r2=r * 0.95, caps=False)
-    torus(r, 0.07, (x, y, z + h), 'WickerD', seg=8, ring=3)
+    cyl(r + 0.05, 0.1, (x, y, z + h - 0.06), 'WickerD', segs=8, caps=False)
     if handle:
         bm = bmesh.new()
         pts = [(math.cos(math.pi * k / 6) * r * 0.95, 0, z + h + math.sin(math.pi * k / 6) * r * 0.9) for k in range(7)]
@@ -398,7 +481,7 @@ def basket(x, y, z, r=0.8, h=0.6, fill=None, seed=0, fill_n=7, handle=False):
         bm.free()
     if fill:
         top = z + h
-        cyl(r * 0.92, 0.12, (x, y, top - 0.12), fill, segs=8, r2=r * 0.55)
+        cyl(r * 0.92, 0.12, (x, y, top - 0.12), fill, segs=8, r2=r * 0.55, bottom=False)
         dome_m = fill
         for k in range(fill_n):
             a = k * 2.4 + rr.uniform(-0.3, 0.3)
@@ -461,15 +544,15 @@ def barrel(x, y, z, s=1.0, lying=False, yaw=0.0, lid=True):
     lathe(prof, loc, 'WoodM', segs=10, rot=rot)
     for t, rr in ((0.1, 0.89), (0.3, 0.98), (0.7, 0.98), (0.9, 0.89)):
         hz = H * t
-        o = torus(R * rr + 0.02, 0.06 * s, (0, 0, 0), 'Metal', seg=10, ring=3)
+        o = cyl(R * rr + 0.03, 0.14 * s, (0, 0, 0), 'Metal', segs=10, caps=False)
         o.matrix_world = (Matrix.Translation(loc) @ Matrix.Rotation(rot[2], 4, 'Z') @ Matrix.Rotation(rot[1], 4, 'Y')
-                          @ Matrix.Translation((0, 0, hz)))
+                          @ Matrix.Translation((0, 0, hz - 0.07 * s)))
     if lid and not lying:
         cyl(R * 0.8, 0.06, (x, y, z + H - 0.08), 'PlankA', segs=10)
     return z + H
 
 
-def jug(x, y, z, s=1.0, m='Clay', kind=0):
+def jug(x, y, z, s=1.0, m='Clay', kind=0, segs=7, handle=True):
     if kind == 0:     # pitcher
         prof = [(0.3, 0), (0.45, 0.35), (0.42, 0.7), (0.24, 0.95), (0.26, 1.15), (0.3, 1.25)]
     elif kind == 1:   # big storage jar
@@ -477,8 +560,8 @@ def jug(x, y, z, s=1.0, m='Clay', kind=0):
     else:             # small pot
         prof = [(0.25, 0), (0.4, 0.2), (0.38, 0.45), (0.32, 0.55), (0.36, 0.62)]
     p = [(r * s, zz * s) for r, zz in prof]
-    lathe(p, (x, y, z), m, segs=7, inner='PotIn')
-    if kind == 0:     # handle
+    lathe(p, (x, y, z), m, segs=segs, inner='PotIn')
+    if kind == 0 and handle:     # handle
         a = rnd.uniform(0, 6.28)
         pts = [(0.42, 0.75), (0.62, 0.8), (0.6, 0.45), (0.42, 0.4)]
         for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
@@ -486,8 +569,8 @@ def jug(x, y, z, s=1.0, m='Clay', kind=0):
                         (x + math.cos(a) * r1 * s, y + math.sin(a) * r1 * s, z + z1 * s), 0.06 * s, m, segs=4)
 
 
-def bowl(x, y, z, r=0.5, m='Clay'):
-    lathe([(r * 0.45, 0), (r * 0.85, r * 0.25), (r, r * 0.5)], (x, y, z), m, segs=8, inner='PotIn')
+def bowl(x, y, z, r=0.5, m='Clay', segs=8):
+    lathe([(r * 0.45, 0), (r * 0.85, r * 0.25), (r, r * 0.5)], (x, y, z), m, segs=segs, inner='PotIn')
 
 
 def plate_stack(x, y, z, r=0.5, n=5, m='GlazeC'):
@@ -496,7 +579,7 @@ def plate_stack(x, y, z, r=0.5, n=5, m='GlazeC'):
             bottom=False)
 
 
-def fish(x, y, z, L=1.3, rot=(0, 0, 0), m='Fish'):
+def fish(x, y, z, L=1.3, rot=(0, 0, 0), m='Fish', detail=2):
     """Whole fish (side profile in x/z, thin in y): silver body, dark back fin, belly; tail fin. No blood."""
     h = L * 0.26
     body = [(-L / 2, 0), (-L / 2 + L * 0.12, h * 0.45), (L * 0.05, h * 0.55), (L * 0.32, h * 0.3), (L * 0.38, 0.0),
@@ -505,12 +588,16 @@ def fish(x, y, z, L=1.3, rot=(0, 0, 0), m='Fish'):
     fin = [(-L * 0.1, h * 0.5), (L * 0.15, h * 0.48), (L * 0.05, h * 0.78)]
     M = (Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot[2], 4, 'Z') @ Matrix.Rotation(rot[1], 4, 'Y')
          @ Matrix.Rotation(rot[0], 4, 'X'))
-    for pts, mm, dep in ((body, m, L * 0.14), (tail, 'FishD', 0.04), (fin, 'FishD', 0.04)):
+    for pts, mm, dep in ((body, m, L * 0.14), (tail, 'FishD', 0.04), (fin, 'FishD', 0.04))[:3 if detail else 2]:
         o = prism(pts, dep, (0, 0, 0), mm)
         o.matrix_world = M
+    if not detail:
+        return
     o = prism([(-L * 0.3, -h * 0.05), (L * 0.25, -h * 0.05), (L * 0.05, -h * 0.4), (-L * 0.3, -h * 0.25)],
               L * 0.15, (0, 0, 0), 'FishB')
     o.matrix_world = M
+    if detail < 2:
+        return
     o = prism([(-L * 0.36, h * 0.15), (-L * 0.3, h * 0.2), (-L * 0.3, h * 0.1)], L * 0.16, (0, 0, 0), 'FishD')
     o.matrix_world = M
 
@@ -538,7 +625,7 @@ def drape(x0, x1, y, ztop, H, m, folds=6, seed=0):
         dy = (0.14 if k % 2 else -0.14) * (1 + v * 0.8)
         x = x0 + (x1 - x0) * u + (u - 0.5) * v * 0.4 + sway * v
         return (x, y + dy, ztop - H * v - (0.25 * v if 0.3 < u < 0.7 else 0))
-    vert_sheet(P, n, 3, m, th=0.05)
+    vert_sheet(P, n, 2, m, th=0.05)
 
 
 def herb_bunch(x, y, ztop, seed, L=1.2):
@@ -557,24 +644,24 @@ def herb_bunch(x, y, ztop, seed, L=1.2):
             tuft((x + math.cos(a) * spread, y + math.sin(a) * spread, zt - L * 0.9), 0.12, 'Flower', seed + k)
 
 
-def wreath(x, y, z, R=0.5, seed=0, yaw=0.0):
+def wreath(x, y, z, R=0.5, seed=0, yaw=0.0, size=0.2):
     """Herb wreath hanging in the x/z plane (rotated by yaw): green ring with tufts, a few yellow flowers, a tie."""
     r = random.Random(seed)
-    torus(R, 0.12, (x, y, z), 'Herb', seg=10, ring=3, rot=(math.pi / 2, 0, yaw))
+    torus(R, 0.12 * size / 0.2, (x, y, z), 'Herb', seg=9, ring=3, rot=(math.pi / 2, 0, yaw))
     c, s = math.cos(yaw), math.sin(yaw)
     for k in range(6):
         a = k * math.pi / 3 + r.uniform(-0.2, 0.2)
         px, pz = math.cos(a) * R, math.sin(a) * R
-        tuft((x + c * px, y + s * px, z + pz), 0.2, ('HerbS', 'Herb', 'HerbD')[k % 3], seed + k, scale=(1.0, 0.7, 0.8))
+        tuft((x + c * px, y + s * px, z + pz), size, ('HerbS', 'Herb', 'HerbD')[k % 3], seed + k, scale=(1.0, 0.7, 0.8))
         if k % 2:
-            tuft((x + c * px - s * 0.1, y + s * px + c * -0.1, z + pz), 0.1, 'Flower', seed + 20 + k)
+            tuft((x + c * px - s * 0.1, y + s * px + c * -0.1, z + pz), size * 0.5, 'Flower', seed + 20 + k)
     cbox((0.05, 0.05, 0.6), (x, y, z + R + 0.3), 'Rope')
 
 
 def lantern(x, y, ztop, drop_=0.9, s=1.0, lights=None):
     """Hanging iron lantern: chain, pyramid cap, 4 corner bars, warm glass, flame core, base, finial ring."""
     cbox((0.05, 0.05, drop_), (x, y, ztop - drop_ / 2), 'Metal', drop=('+z', '-z'))
-    torus(0.1, 0.03, (x, y, ztop - drop_), 'Metal', seg=6, ring=3, rot=(math.pi / 2, 0, 0))
+    cbox((0.2, 0.05, 0.2), (x, y, ztop - drop_), 'Metal')
     z = ztop - drop_ - 1.05 * s
     cyl(0.42 * s, 0.32 * s, (x, y, z + 0.92 * s), 'Metal', segs=4, r2=0.06 * s, rot=(0, 0, math.pi / 4))
     cbox((0.62 * s, 0.62 * s, 0.08 * s), (x, y, z + 0.9 * s), 'Metal', drop=('+z',))
@@ -605,11 +692,19 @@ def counter(key, seed):
     while x < 4.4:
         w = min(r.uniform(0.75, 1.05), 4.45 - x)
         m = ('PlankA', 'PlankB', 'PlankC', 'PlankA')[r.randrange(4)]
-        bb(x + 0.04, x + w - 0.04, y0 - 0.02, y0 + 0.1, -0.6 + r.uniform(-0.1, 0.1), CT - 0.3, m, drop=('-z', '+y'))
+        zg = r.uniform(0.55, 1.15)                       # v03: splashed, grimy lower end of every plank
+        bb(x + 0.04, x + w - 0.04, y0 - 0.02, y0 + 0.1, -0.6 + r.uniform(-0.1, 0.1), zg, 'Grime', drop=('-z', '+y'))
+        bb(x + 0.04, x + w - 0.04, y0 - 0.02, y0 + 0.1, zg, CT - 0.3, m, drop=('-z', '+y', '-z'))
         x += w
     bb(-4.5, 4.5, y0 - 0.1, y0 + 0.08, 0.1, 0.5, 'Wood', drop=('+y',))            # bottom rail
     bb(-4.5, 4.5, y0 - 0.1, y0 + 0.08, CT - 0.75, CT - 0.35, 'Wood', drop=('+y',))  # top rail
     cbox((9.9, 1.9, 0.22), (0, (y0 + y1) / 2 - 0.12, CT - 0.11), 'WoodL', bevel=0.06)
+    # v03: the customer edge of the counter top is rubbed pale by hands and coins
+    yc = (y0 + y1) / 2 - 0.12 - 0.95
+    bb(-4.85, 4.85, yc - 0.03, yc + 0.2, CT - 0.18, CT + 0.012, 'WoodWorn', drop=('+y',))
+    for k in range(3):
+        xw = r.uniform(-3.5, 3.5)
+        bb(xw - 0.5, xw + 0.5, yc + 0.2, yc + 0.55, CT - 0.02, CT + 0.008, 'WoodWorn', drop=('-z',))
     # side counters (lower, along the posts)
     for sx in (-1, 1):
         bb(sx * 4.45 - 0.35, sx * 4.45 + 0.35, y1, 1.6, -1.0, CT - 0.6, 'PlankC', drop=('-z',))
@@ -684,8 +779,10 @@ def frame_A(key, seed):
 
 
 def frame_B(key, seed):
-    """Timber frame with tie beams, king posts on the gables, ridge beam with carved ends, a steep two-slope canvas
-    roof with dagged hems, cream gables, a pennant mast, a front flap on two poles and an iron bracket sign."""
+    """Timber frame with tie beams, half-timbered gables (king post + two braces, daub in three shades, soot under the
+    ridge), ridge beam with carved ends, a steep two-slope canvas roof sagging between the rafters, patched and
+    stained toward the dagged hems, a pennant mast, a front flap on two poles carrying the big goods emblem, and an
+    iron bracket sign sticking out sideways."""
     awn, hem = AWN[key]
     r = random.Random(seed)
     ZE, ZR = 7.2, 11.6
@@ -696,9 +793,6 @@ def frame_B(key, seed):
     for sx in (-PX, PX):
         beam3((sx, -PY - 0.5, ZE + 0.2), (sx, PY + 0.5, ZE + 0.2), 0.5, 0.45, 'WoodD')       # tie beam
         beam3((sx, -PY, 1.0), (sx, PY, 1.0), 0.3, 0.3, 'WoodD')
-        post(sx, 0, ZE + 0.4, ZR - 0.2, 0.45, seed=seed + 7, lean=0.004)                       # king post
-        for sy in (-1, 1):
-            beam3((sx, sy * 0.2, ZE + 1.6), (sx, sy * 1.6, ZE + 0.45), 0.25, 0.25, 'Wood')     # struts
     for (x, y) in ((-PX, -PY), (PX, -PY), (-PX, PY), (PX, PY)):
         sx = 1 if x < 0 else -1
         beam3((x + sx * 0.2, y, ZE - 1.8), (x + sx * 1.4, y, ZE - 0.45), 0.28, 0.3, 'Wood')
@@ -717,15 +811,17 @@ def frame_B(key, seed):
     for k in range(5):
         x = -W2 + k * 2.5
         for sy in (-1, 1):
-            beam3((x, 0, ZR + 0.1), (x, sy * ye, ze - 0.1), 0.14, 0.14, 'WoodL')
-    # canvas slopes (solid colour) with sag between rafters
+            beam3((x, 0, ZR + 0.1), (x, sy * ye, ze - 0.1), 0.14, 0.14, 'WoodL', drop=('+z',))
+    # canvas slopes: grid lines on every rafter and mid-bay, sag 0.34 in the middle of each bay
+    XS = [-W2 - 0.3, -W2, -3.75, -2.5, -1.25, 0.0, 1.25, 2.5, 3.75, W2, W2 + 0.3]
+    SAG = 0.34
+
+    def roof(x, v, sy, lift=0.0):
+        y = sy * ye * v
+        bay = ((x + W2) / 2.5) % 1.0
+        return (x, y, rz(y) - SAG * math.sin(math.pi * bay) * math.sin(math.pi * min(v, 1.0)) - 0.05 + lift)
     for sy in (-1, 1):
-        def P(u, v, sy=sy):
-            x = -W2 - 0.3 + (2 * W2 + 0.6) * u
-            y = sy * ye * v
-            bay = ((x + W2) / 2.5) % 1.0
-            return (x, y, rz(y) - 0.18 * math.sin(math.pi * bay) * math.sin(math.pi * v) - 0.05)
-        thick_sheet(P, 12, 3, awn, th=0.07)
+        thick_sheet(lambda u, v, sy=sy: roof(XS[round(u * 10)], v, sy), 10, 4, awn, th=0.07)
         # hem band + dagged edge along the eave
         thick_sheet(lambda u, v, sy=sy: (-W2 - 0.3 + (2 * W2 + 0.6) * u, sy * (ye + 0.02 - 0.5 * (1 - v)),
                                           rz(sy * (ye - 0.5 * (1 - v))) + 0.02), 1, 1, hem, th=0.09)
@@ -736,18 +832,57 @@ def frame_B(key, seed):
             o = prism([(x0, 0.05), (x1, 0.05), ((x0 + x1) / 2, -0.7)], 0.05, (0, 0, 0), hem if k % 2 else awn)
             o.matrix_world = (Matrix.Translation((0, sy * (ye + 0.02), ze - 0.02))
                               @ Matrix.Rotation(sy * -0.12, 4, 'X'))
-    # cream gables, set in behind the king posts, with a dark trim along the rake
-    for sx in (-1, 1):
-        o = prism([(-ye + 0.4, 0), (ye - 0.4, 0), (0, ZR - ze - 0.25)], 0.06, (0, 0, 0), 'CanvasD')
-        o.matrix_world = Matrix.Translation((sx * (W2 - 0.05), 0, ze + 0.15)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')
+        # run-off stains rising from the hem band (thin dark tongues, ragged lengths)
+        tris = []
+        x = -W2 + r.uniform(0.0, 0.5)
+        while x < W2 - 0.3:
+            w = r.uniform(0.25, 0.6)
+            top = r.uniform(0.45, 0.68)
+            xm = x + w * r.uniform(0.3, 0.7)
+            tris.append([roof(x, 0.86, sy, 0.05), roof(x + w, 0.86, sy, 0.05), roof(xm, top, sy, 0.05)])
+            x += w + r.uniform(0.15, 0.9)
+        faces1(tris, awn + 'S', (0, sy * 0.6, 1))
+    # patches: one on the street slope, one on the back slope (faded cloth, darker stitched border)
+    for sy, (u0, v0) in ((-1, (r.uniform(-3.5, 1.5), r.uniform(0.3, 0.45))), (1, (r.uniform(-3.0, 2.0), 0.35))):
+        w, h = r.uniform(1.0, 1.4), r.uniform(0.22, 0.3)
+        quads = []
+        for i in range(2):
+            for j in range(2):
+                xa, xb = u0 + w * i / 2, u0 + w * (i + 1) / 2
+                va, vb = v0 + h * j / 2, v0 + h * (j + 1) / 2
+                quads.append([roof(xa, va, sy, 0.035), roof(xb, va, sy, 0.035), roof(xb, vb, sy, 0.035),
+                              roof(xa, vb, sy, 0.035)])
+        faces1(quads, awn + 'P', (0, sy * 0.6, 1))
+        faces1([[(p[0], p[1], p[2] - 0.14) for p in q] for q in quads], awn + 'P', (0, 0, -1))
+    # half-timbered gables: daub panels between the tie beam, the king post and two braces; soot under the ridge
+    zb, zt, hw = ZE + 0.42, ZR - 0.05, 2.65            # daub triangle: base z (tie beam top), apex z, half-width
+
+    def rake(y):                                       # height of the daub's top edge at |y|
+        return zt - (zt - zb) * abs(y) / hw
+    ys, zs = 1.85, zb + 2.3                            # brace foot |y| and top height on the king post
+    for sx in (-PX, PX):
+        post(sx, 0, ZE + 0.4, ZR - 0.2, 0.45, seed=seed + 7, lean=0.004)                       # king post
+        sgn = 1 if sx > 0 else -1
         for sy in (-1, 1):
-            beam3((sx * (W2 + 0.32), 0, ZR + 0.3), (sx * (W2 + 0.32), sy * (ye + 0.05), ze - 0.05), 0.12, 0.2, hem)
+            beam3((sx, sy * 0.18, zs), (sx, sy * ys, zb + 0.05), 0.3, 0.3, 'Wood')             # braces
+            # outer panel (between the brace and the rake) and inner panel (under the brace)
+            panel2([(sy * hw, zb), (sy * ys, zb), (sy * 0.15, zs + 0.15), (sy * 0.15, rake(0.15))], sx,
+                   ('Daub1', 'Daub3', 'Daub2')[(sy + 1 + (sgn + 1) // 2) % 3])
+            panel2([(sy * (ys - 0.2), zb), (sy * 0.15, zb), (sy * 0.15, zs - 0.35)], sx,
+                   ('Daub2', 'Daub1', 'Daub3')[(sy + 1 + (sgn + 1) // 2) % 3])
+        # soot: a dusky band and a black cap under the ridge, a touch proud of the daub on both faces
+        for side in (-1, 1):
+            xx = sx + side * 0.045
+            panel2([(-1.55, rake(1.55)), (1.55, rake(1.55)), (0.0, zt)], xx, 'SootL', th=0.01)
+            panel2([(-0.8, rake(0.8)), (0.8, rake(0.8)), (0.0, zt)], xx + side * 0.006, 'Soot', th=0.01)
+        for sy in (-1, 1):       # rake trim boards
+            beam3((sx + sgn * 0.6, 0, ZR + 0.3), (sx + sgn * 0.6, sy * (ye + 0.05), ze - 0.05), 0.12, 0.2, hem)
     # pennant mast on the +x end of the ridge
     cyl(0.1, 2.6, (W2 - 0.3, 0, ZR + 0.2), 'WoodD', segs=5)
     ico(0.18, (W2 - 0.3, 0, ZR + 2.85), 'Brass', sub=0)
     o = prism([(0, 0), (2.0, -0.35), (0, -0.8)], 0.05, (0, 0, 0), awn)
     o.matrix_world = Matrix.Translation((W2 - 0.2, 0, ZR + 2.6)) @ Matrix.Rotation(-0.35, 4, 'Z')
-    # front flap on two poles (the vendor stands under it)
+    # front flap on two poles (the vendor stands under it); sags 0.35 in the middle
     yf0, yf1, zf0, zf1 = -ye + 0.4, -5.6, ze - 0.2, ze - 0.95
     for sx in (-1, 1):
         cyl(0.11, zf1 - SINK + 0.25, (sx * 4.6, yf1, SINK), 'WoodL', segs=6)
@@ -756,11 +891,21 @@ def frame_B(key, seed):
         cbox((0.3, 0.3, 0.35), (sx * 5.9, yf1 - 1.4, 0.0), 'WoodD')
     beam3((-4.75, yf1, zf1 - 0.05), (4.75, yf1, zf1 - 0.05), 0.12, 0.12, 'WoodL')
 
-    def P(u, v):
+    def flap(u, v, lift=0.0):
         x = -W2 + 2 * W2 * u
         y = yf0 + (yf1 - yf0) * v
-        return (x, y, zf0 + (zf1 - zf0) * v - 0.2 * math.sin(math.pi * v) * (0.5 + 0.5 * math.sin(math.pi * u)))
-    thick_sheet(P, 6, 2, awn, th=0.07)
+        return (x, y, zf0 + (zf1 - zf0) * v - 0.35 * math.sin(math.pi * v) * (0.35 + 0.65 * math.sin(math.pi * u))
+                + lift)
+    thick_sheet(flap, 6, 3, awn, th=0.07)
+    tris = []                       # stains on the flap's lower edge, seen from below as well
+    u = r.uniform(0.02, 0.08)
+    while u < 0.95:
+        w = r.uniform(0.03, 0.06)
+        top = r.uniform(0.5, 0.75)
+        tris.append([flap(u, 0.98, 0.03), flap(u + w, 0.98, 0.03), flap(u + w * 0.5, top, 0.03)])
+        u += w + r.uniform(0.03, 0.12)
+    faces1(tris, awn + 'S', (0, 0, 1))
+    faces1([[(p[0], p[1], p[2] - 0.13) for p in t] for t in tris], awn + 'S', (0, 0, -1))
     n = 10
     for k in range(n):
         x0 = -W2 + 2 * W2 * k / n
@@ -768,17 +913,80 @@ def frame_B(key, seed):
         pts = [(x0, 0.06), (x1, 0.06)] + [((x0 + x1) / 2 + math.cos(math.pi * j / 4) * (x1 - x0) / 2,
                                            -0.6 * math.sin(math.pi * j / 4) - 0.08) for j in range(1, 4)]
         prism(pts, 0.05, (0, yf1 - 0.03, zf1 - 0.07), hem if k % 2 == 0 else awn)
-    # iron bracket sign sticking out sideways from the front-left post
-    bx, by, bz = -PX - 0.3, -PY, 5.9
-    beam3((bx, by, bz + 1.1), (bx - 2.6, by, bz + 1.1), 0.12, 0.14, 'Metal')
-    beam3((bx, by, bz - 0.1), (bx - 1.6, by, bz + 1.05), 0.08, 0.08, 'Metal')
-    torus(0.35, 0.04, (bx - 0.6, by, bz + 0.75), 'Metal', seg=8, ring=3, rot=(math.pi / 2, 0, 0))
-    for dx in (-1.3, -2.4):
-        cbox((0.04, 0.04, 0.4), (bx + dx, by, bz + 0.85), 'Metal')
-    cbox((1.9, 0.16, 1.3), (bx - 1.85, by, bz), 'PlankB', bevel=0.05)
-    bb(bx - 2.85, bx - 0.85, by - 0.06, by + 0.06, bz - 0.72, bz - 0.6, 'Wood')
-    sign = (bx - 1.85, by, bz)
+    emblem(key, yf1, zf1)
+    # iron bracket sign sticking out sideways from the front-left post (v03: 1.5x larger, longer arm)
+    bx, by, bz = -PX - 0.3, -PY, 5.75
+    beam3((bx, by, bz + 1.55), (bx - 3.75, by, bz + 1.55), 0.14, 0.16, 'Metal')
+    beam3((bx, by, bz - 0.3), (bx - 2.3, by, bz + 1.5), 0.1, 0.1, 'Metal')
+    torus(0.45, 0.05, (bx - 0.8, by, bz + 1.05), 'Metal', seg=8, ring=3, rot=(math.pi / 2, 0, 0))
+    for dx in (-1.6, -3.5):
+        cbox((0.05, 0.05, 0.5), (bx + dx, by, bz + 1.27), 'Metal')
+    cbox((2.85, 0.18, 1.95), (bx - 2.55, by, bz), 'PlankB', bevel=0.06)
+    bb(bx - 4.05, bx - 1.05, by - 0.07, by + 0.07, bz - 1.07, bz - 0.9, 'Wood')
+    bb(bx - 4.05, bx - 1.05, by - 0.07, by + 0.07, bz + 0.9, bz + 1.02, 'Wood')
+    sign = (bx - 2.55, by, bz)
     return sign, (PX, -PY - 0.4, ZE - 0.35), rz
+
+
+def pretzel(x, y, z, s, m='CrustD'):
+    """Pretzel in the x/z plane: a heart-shaped outer rope dipped at the top and two arms that cross once under the
+    dip and rest on the lower rope (three holes, readable from afar); arms and the crossing in the lighter crust."""
+    n = 14
+    ring = []
+    for k in range(n + 1):
+        a = math.pi / 2 + 2 * math.pi * k / n
+        rr = 1.0 - 0.38 * max(0.0, math.cos(a - math.pi / 2)) ** 3
+        ring.append((math.cos(a) * rr * 1.08, math.sin(a) * rr))
+    for (ax, az), (cx, cz) in zip(ring, ring[1:]):
+        seg_between((x + ax * s, y, z + az * s), (x + cx * s, y, z + cz * s), 0.19 * s, m, segs=6, caps=False)
+    for sx in (-1, 1):
+        pts = [(-0.14 * sx, 0.6), (0.18 * sx, 0.22), (0.6 * sx, -0.7)]
+        for (ax, az), (cx, cz) in zip(pts, pts[1:]):
+            seg_between((x + ax * s, y - 0.06 * sx, z + az * s), (x + cx * s, y - 0.06 * sx, z + cz * s), 0.18 * s,
+                        'Crust', segs=6, caps=False)
+        ico(0.2 * s, (x + 0.6 * sx * s, y - 0.06 * sx, z - 0.7 * s), 'Crust', sub=0)
+    for k in range(9):      # coarse salt flakes on the front
+        a = 2 * math.pi * k / 9 + 0.3
+        cbox((0.09, 0.05, 0.09), (x + math.cos(a) * 1.0 * s, y - 0.19 * s, z + math.sin(a) * 0.92 * s), 'Flour')
+
+
+def emblem(key, yb, zb):
+    """v03: big goods emblem (1.5-2x real size) standing on the front flap's beam, readable from 30-40 studs."""
+    y = yb - 0.02
+    z = zb + 0.02
+    if key != 'herbs':
+        for px in (-0.55, 0.55):
+            cbox((0.08, 0.08, 0.6), (px, y, z + 0.28), 'Metal', drop=('-z',))
+    if key == 'bread':
+        pretzel(0.0, y, z + 1.55, 1.2)
+    elif key == 'fish':
+        fish(0.0, y, z + 0.95, L=2.6, m='Fish')
+        cbox((0.08, 0.3, 0.08), (0.0, y, z + 1.5), 'Metal')
+    elif key == 'cloth':
+        cyl(0.4, 2.8, (-1.4, y, z + 2.2), 'ClothD', segs=8, rot=(0, math.pi / 2, 0))
+        for e in (-1.42, 1.42):
+            cyl(0.14, 0.1, (e - 0.05, y, z + 2.2), 'WoodL', segs=5, rot=(0, math.pi / 2, 0))
+        vert_sheet(lambda u, v: (-1.25 + 2.5 * u, y - 0.42 - 0.1 * math.sin(math.pi * v),
+                                 z + 2.2 - v * 1.75 - 0.18 * math.sin(math.pi * u) * v), 3, 2, 'ClothD', th=0.05)
+        bb(-1.25, 1.25, y - 0.5, y - 0.38, z + 0.4, z + 0.55, 'ClothB')         # fringe band
+        cbox((2.9, 0.12, 0.12), (0.0, y, z + 0.6), 'WoodD')
+    elif key == 'pottery':
+        cbox((1.6, 0.6, 0.12), (0.0, y, z + 0.6), 'WoodD')
+        jug(0.0, y, z + 0.66, 1.7, 'GlazeT')
+    elif key == 'herbs':
+        for px in (-0.75, 0.75):
+            cbox((0.06, 0.06, 2.6), (px, y, z + 1.3), 'Rope', drop=('-z', '+z'))
+        cbox((1.9, 0.14, 0.14), (0.0, y, z + 2.55), 'WoodD')
+        wreath(0.0, y, z + 1.4, R=0.95, seed=key.__len__() * 7, size=0.38)
+    else:
+        cbox((0.14, 0.14, 2.3), (0.0, y, z + 1.15), 'Metal', drop=('-z',))
+        cbox((2.8, 0.12, 0.12), (0.0, y, z + 2.25), 'Brass')
+        ico(0.16, (0.0, y, z + 2.45), 'Brass', sub=0)
+        for dx in (-1.25, 1.25):
+            for a in range(3):
+                seg_between((dx, y, z + 2.25), (dx + 0.45 * math.cos(a * 2.1), y + 0.45 * math.sin(a * 2.1), z + 1.05),
+                            0.02, 'Metal', segs=3)
+            cyl(0.55, 0.12, (dx, y, z + 0.95), 'Brass', segs=8, r2=0.6)
 
 
 def sign_icon(key, c, facing_y=True):
@@ -809,8 +1017,8 @@ def sign_icon(key, c, facing_y=True):
 
 # ---------------------------------------------------------------- stall contents
 def goods_bread(L):
-    for i, (x, y) in enumerate(((-3.6, -1.9), (-2.7, -1.75), (-1.8, -1.95), (-0.9, -1.8))):
-        loaf_round(x, y, CT, 1.0 + 0.1 * (i % 2), ('Crust', 'CrustD', 'Crust', 'CrustL')[i])
+    for i, (x, y) in enumerate(((-3.6, -1.9), (-2.65, -1.75), (-1.7, -1.95), (-0.75, -1.8))):
+        loaf_hero(x, y, CT, 1.0 + 0.1 * (i % 2), ('Crust', 'CrustL', 'Crust', 'CrustL')[i], seed=i)
     for i, x in enumerate((0.3, 1.0, 1.7)):
         loaf_long(x, -1.85, CT, 0.25 * (i - 1), 1.0, ('CrustL', 'Crust', 'CrustL')[i])
     basket(3.3, -1.75, CT, r=0.7, h=0.45, fill='CrustL', seed=3, fill_n=6)
@@ -819,25 +1027,25 @@ def goods_bread(L):
     # back shelf rack (3 boards) with loaves, a pretzel pole
     for k, z in enumerate((1.4, 2.8, 4.2)):
         bb(-3.8, 3.8, 1.5, 2.4, z, z + 0.15, ('PlankB', 'PlankA', 'PlankB')[k])
-        for j in range(5):
-            x = -3.2 + j * 1.6 + rnd.uniform(-0.15, 0.15)
+        for j in range(4):
+            x = -2.9 + j * 1.95 + rnd.uniform(-0.15, 0.15)
             if k == 1 and j % 2:
                 loaf_long(x, 1.95, z + 0.15, 0.1, 0.9)
             else:
-                loaf_round(x, 1.95, z + 0.15, 0.85, ('Crust', 'CrustD', 'CrustL')[(j + k) % 3])
+                loaf_back(x, 1.95, z + 0.15, 0.85, ('Crust', 'CrustD', 'CrustL')[(j + k) % 3])
     for sx in (-3.9, 3.9):
         bb(sx - 0.15, sx + 0.15, 1.5, 2.4, 0.0, 4.6, 'Wood', drop=('-z',))
     # pretzel pole along the front-right post
     cyl(0.07, 2.2, (PX - 0.45, -PY + 0.05, 4.2), 'WoodL', segs=5)
-    for k in range(4):
-        z = 4.5 + k * 0.5
-        torus(0.22, 0.06, (PX - 0.45, -PY - 0.02, z), 'CrustD', seg=8, ring=3, rot=(math.pi / 2, 0, 0))
-        torus(0.22, 0.06, (PX - 0.45, -PY + 0.12, z), 'CrustD', seg=8, ring=3, rot=(math.pi / 2, 0, 1.57))
+    for k in range(3):
+        z = 4.6 + k * 0.62
+        torus(0.24, 0.07, (PX - 0.45, -PY - 0.02, z), 'CrustD', seg=7, ring=3, rot=(math.pi / 2, 0, 0))
+        torus(0.24, 0.07, (PX - 0.45, -PY + 0.12, z), 'CrustD', seg=7, ring=3, rot=(math.pi / 2, 0, 1.57))
     # floor: flour sacks and baskets of rolls
     sack(-3.4, 0.2, 0.0, 0.95, open_=True, seed=4, m='Flour')
     sack(-2.4, 0.7, 0.0, 0.85, seed=5, m='Flour')
-    basket(2.6, 0.4, 0.0, r=0.8, h=0.7, fill='Crust', seed=6, fill_n=6)
-    basket(3.6, -0.3, 0.0, r=0.6, h=0.55, fill='CrustL', seed=7, fill_n=5)
+    basket(2.6, 0.4, 0.0, r=0.8, h=0.7, fill='Crust', seed=6, fill_n=4)
+    basket(3.6, -0.3, 0.0, r=0.6, h=0.55, fill='CrustL', seed=7, fill_n=4)
 
 
 def goods_cloth(L):
@@ -862,7 +1070,7 @@ def goods_cloth(L):
         for j in range(5):
             for h in range(3):
                 cbox((1.2, 0.8, 0.22), (-3.4 + j * 1.7, 1.95, z + 0.24 + h * 0.24), cols[(j + h + int(z)) % 7],
-                     bevel=0.06)
+                     drop=('-z',))
     # cloth spread on a stand at the side
     for sx in (3.9,):
         beam3((sx, -0.6, 0.0), (sx, -0.6, 4.6), 0.15, 0.15, 'Wood')
@@ -882,13 +1090,13 @@ def goods_pottery(L):
             yy = (y0 + 2.45) / 2
             t = (j + k) % 4
             if t == 0:
-                jug(x, yy, z + 0.15, 0.85, ('Clay', 'GlazeT', 'ClayD')[k])
+                jug(x, yy, z + 0.15, 0.85, ('Clay', 'GlazeT', 'ClayD')[k], segs=6, handle=False)
             elif t == 1:
-                bowl(x, yy, z + 0.15, 0.48, ('GlazeC', 'Clay', 'GlazeT')[k])
+                bowl(x, yy, z + 0.15, 0.48, ('GlazeC', 'Clay', 'GlazeT')[k], segs=7)
             elif t == 2:
-                jug(x, yy, z + 0.15, 0.85, ('GlazeT', 'ClayD', 'GlazeC')[k], kind=2)
+                jug(x, yy, z + 0.15, 0.85, ('GlazeT', 'ClayD', 'GlazeC')[k], kind=2, segs=6)
             else:
-                plate_stack(x, yy, z + 0.15, 0.45, 4)
+                plate_stack(x, yy, z + 0.15, 0.45, 3)
     for sx in (-4.25, 4.25):
         bb(sx - 0.15, sx + 0.15, 1.0, 2.45, 0.0, 4.2, 'Wood', drop=('-z',))
     # counter: pitchers, bowls, plates
@@ -900,9 +1108,9 @@ def goods_pottery(L):
     jug(2.1, -1.8, CT, 0.9, 'GlazeC', kind=2)
     jug(3.0, -1.7, CT, 1.0, 'ClayD')
     # big storage jars on the ground at the sides and front corner
-    jug(-3.6, 0.4, 0.0, 1.2, 'ClayD', kind=1)
-    jug(-2.5, 0.9, 0.0, 1.0, 'Clay', kind=1)
-    jug(3.5, 0.3, 0.0, 1.15, 'GlazeT', kind=1)
+    jug(-3.6, 0.4, 0.0, 1.2, 'ClayD', kind=1, segs=6)
+    jug(-2.5, 0.9, 0.0, 1.0, 'Clay', kind=1, segs=6)
+    jug(3.5, 0.3, 0.0, 1.15, 'GlazeT', kind=1, segs=6)
     crate(2.4, 0.6, 0.0, 1.3, 1.0, 0.8, yaw=0.2, seed=11, lid=False)
     for k in range(3):
         cbox((0.9, 0.5, 0.1), (2.4, 0.6, 0.85 + k * 0.08), 'Straw', rot=(0, 0, k * 0.7))
@@ -913,7 +1121,7 @@ def goods_fish(L):
     for i, x0 in enumerate((-2.4, 2.0)):
         crate(x0, -1.75, CT, 3.6, 1.6, 0.4, seed=20 + i, lid=False)
         o = cbox((3.4, 1.4, 0.12), (x0, -1.75, CT + 0.36), 'Ice')
-        for k in range(5):
+        for k in range(3):
             tuft((x0 + rnd.uniform(-1.5, 1.5), -1.75 + rnd.uniform(-0.55, 0.55), CT + 0.44), 0.18, 'Ice', 50 + k + i * 9,
                  scale=(1, 1, 0.6))
         for k in range(4):
@@ -924,8 +1132,9 @@ def goods_fish(L):
     for k in range(7):
         x = -3.9 + k * 1.3
         cbox((0.04, 0.04, 0.5), (x, -1.2, 6.3), 'Metal', drop=('+z', '-z'))
-        torus(0.1, 0.025, (x, -1.2, 6.0), 'Metal', seg=6, ring=3, rot=(math.pi / 2, 0, 0))
-        fish(x, -1.2, 5.2 - 0.15 * (k % 3), L=1.5 + 0.2 * (k % 2), rot=(0, math.pi / 2, 0), m=('Fish', 'FishB')[k % 2])
+        cbox((0.2, 0.04, 0.05), (x, -1.2, 6.03), 'Metal')
+        fish(x, -1.2, 5.2 - 0.15 * (k % 3), L=1.5 + 0.2 * (k % 2), rot=(0, math.pi / 2, 0), m=('Fish', 'FishB')[k % 2],
+             detail=1)
     # hanging scale with brass pans at the side
     sx, sy = -3.9, -0.2
     cbox((0.05, 0.05, 1.4), (sx, sy, 6.0), 'Metal')
@@ -939,11 +1148,11 @@ def goods_fish(L):
     barrel(3.4, 0.6, 0.0, 0.7, lid=False)
     cyl(0.6, 0.05, (3.4, 0.6, 1.72), 'Ice', segs=10)
     for k in range(3):
-        fish(3.3 + 0.15 * k, 0.6, 2.1, L=1.1, rot=(0.2 * k, -1.2, 0.8 * k), m='FishB')
+        fish(3.3 + 0.15 * k, 0.6, 2.1, L=1.1, rot=(0.2 * k, -1.2, 0.8 * k), m='FishB', detail=0)
     crate(-3.0, 0.8, 0.0, 1.6, 1.1, 0.9, yaw=-0.15, seed=24)
     crate(-3.0, 0.8, 0.9, 1.4, 1.0, 0.6, yaw=0.1, seed=25, lid=False)
-    for k in range(4):
-        torus(0.55 - k * 0.06, 0.07, (0.8, 1.6, 0.08 + k * 0.12), 'Rope', seg=10, ring=3)
+    for k in range(2):
+        torus(0.55 - k * 0.06, 0.07, (0.8, 1.6, 0.08 + k * 0.12), 'Rope', seg=9, ring=3)
     cbox((1.2, 1.0, 0.25), (0.8, 1.6, 0.6), 'CanvasD', rot=(0, 0.1, 0.4), bevel=0.08)
 
 
@@ -951,29 +1160,26 @@ def goods_herbs(L):
     # baskets of apples / pears / greens tilted on the counter
     fills = ['AppleR', 'AppleG', 'Pear', 'AppleR']
     for i, x in enumerate((-3.5, -1.7, 0.1, 1.9)):
-        basket(x, -1.75, CT, r=0.78, h=0.42, fill=fills[i], seed=30 + i, fill_n=6)
-    cbox((1.0, 1.0, 0.5), (3.6, -1.75, CT + 0.25), 'PlankA', bevel=0.05)
+        basket(x, -1.75, CT, r=0.78, h=0.42, fill=fills[i], seed=30 + i, fill_n=4)
+    cbox((0.95, 1.0, 0.5), (3.35, -1.75, CT + 0.25), 'PlankA', bevel=0.05)
     for k in range(4):
-        ico(0.32, (3.4 + (k % 2) * 0.45, -1.95 + (k // 2) * 0.45, CT + 0.72), 'Cabbage', sub=1, scale=(1, 1, 0.8),
+        ico(0.32, (3.15 + (k % 2) * 0.45, -1.95 + (k // 2) * 0.45, CT + 0.72), 'Cabbage', sub=1, scale=(1, 1, 0.8),
             jitter=0.08, seed=70 + k)
     # wreaths on the front posts and a line of herb bunches under the front plate
     for sx in (-1, 1):
         wreath(sx * (PX + 0.32), -PY - 0.05, 5.0, R=0.5, seed=80 + sx, yaw=math.pi / 2)
     beam3((-4.3, -1.5, 6.5), (4.3, -1.5, 6.5), 0.1, 0.1, 'WoodL')
-    for k in range(8):
-        herb_bunch(-3.9 + k * 1.1, -1.5, 6.45, 100 + k, L=1.0)
+    for k in range(6):
+        herb_bunch(-3.6 + k * 1.44, -1.5, 6.45, 100 + k, L=1.05)
     # back: crates stepped like a stair with apples, wreaths on the back plate
     for k in range(3):
         crate(-2.8 + k * 2.6, 1.7, 0.0, 2.2, 1.2, 0.9 + 0.5 * (k % 2), seed=40 + k, lid=False)
         top = 0.9 + 0.5 * (k % 2)
         cbox((2.0, 1.0, 0.1), (-2.8 + k * 2.6, 1.7, top - 0.05), ('AppleR', 'Pear', 'AppleG')[k])
-        for j in range(5):
-            ico(0.2, (-3.5 + k * 2.6 + j * 0.35, 1.6 + 0.2 * (j % 2), top + 0.1),
+        for j in range(3):
+            ico(0.2, (-3.4 + k * 2.6 + j * 0.55, 1.6 + 0.2 * (j % 2), top + 0.1),
                 ('AppleR', 'Pear', 'AppleG')[k], sub=0, seed=200 + k * 7 + j)
-    for k in range(3):
-        wreath(-3.0 + k * 3.0, 2.3, 4.5, R=0.45, seed=90 + k)
     basket(3.6, 0.2, 0.0, r=0.6, h=0.55, fill='AppleG', seed=36, fill_n=6, handle=True)
-    sack(-3.8, 0.1, 0.0, 0.8, open_=True, seed=37)
 
 
 def goods_general(L):
@@ -986,7 +1192,7 @@ def goods_general(L):
         for a in range(3):
             seg_between((-1.8 + dx, -1.75, CT + 0.9), (-1.8 + dx + 0.25 * math.cos(a * 2.1),
                          -1.75 + 0.25 * math.sin(a * 2.1), CT + 0.42), 0.012, 'Metal', segs=3)
-    for k in range(3):
+    for k in range(2):
         torus(0.42 - k * 0.05, 0.08, (-0.2, -1.75, CT + 0.08 + k * 0.13), 'Rope', seg=10, ring=3)
     jug(1.0, -1.8, CT, 0.8, 'ClayD')
     jug(1.8, -1.75, CT, 0.8, 'GlazeT', kind=2)
@@ -1028,10 +1234,12 @@ def build_stall(key, seed):
     CUR[0] = key
     counter(key, seed)
     sign, lamp_at, roof = (frame_A if STYLE == 'A' else frame_B)(key, seed)
+    mark = len(ALL)
     sign_icon(key, sign)
+    scale_since(mark, sign, 1.5)            # v03: bracket sign and its relief +50%
     GOODS[key](None)
-    if key in LANTERN:
-        lights = []
+    if True:      # v03: every stall shows a warm lantern to the street; only LANTERN stalls carry a PointLight
+        lights = [] if key in LANTERN else None
         # v02: lantern on an iron crook standing on the counter corner: seen from the lane, lights the goods
         lx, ly = 4.1, -2.0
         cbox((0.18, 0.18, 0.12), (lx, ly, CT + 0.06), 'Metal')
@@ -1039,7 +1247,8 @@ def build_stall(key, seed):
         beam3((lx, ly, CT + 2.8), (lx - 0.7, ly, CT + 2.8), 0.08, 0.08, 'Metal')
         beam3((lx, ly, CT + 2.25), (lx - 0.45, ly, CT + 2.77), 0.05, 0.05, 'Metal')
         lantern(lx - 0.65, ly, CT + 2.8, drop_=0.25, s=0.9, lights=lights)
-        KIT_LIGHTS.append(('city_stall_%s_01' % key, lights[0]))
+        if lights:
+            KIT_LIGHTS.append(('city_stall_%s_01' % key, lights[0]))
     NODES.append(('city_stall_%s_01' % key, key))
 
 
@@ -1364,9 +1573,11 @@ def plaza_z(x, y):
 
 
 SCENE = {   # key: (x, y, yaw)
-    'bread': (-11.0, -4.0, -math.pi / 2), 'cloth': (-11.0, 9.0, -math.pi / 2), 'pottery': (-11.0, 22.0, -math.pi / 2),
-    'fish': (11.0, 2.0, math.pi / 2), 'herbs': (11.0, 15.0, math.pi / 2), 'general': (11.0, 28.0, math.pi / 2),
-    'cart': (-5.0, -17.0, 1.9), 'barrels': (-16.5, 31.0, 0.3), 'crates': (17.0, -6.5, 0.4), 'apples': (3.5, -8.0, 0.0),
+    # v03: two herringbone rows, each stall turned 45 deg toward the lane and toward the square's entrance, so
+    # the counters and the goods emblems face the player walking in
+    'bread': (-12.0, -4.0, math.pi / 4), 'cloth': (-12.0, 9.0, math.pi / 4), 'pottery': (-12.0, 22.0, math.pi / 4),
+    'fish': (12.0, 2.0, -math.pi / 4), 'herbs': (12.0, 15.0, -math.pi / 4), 'general': (12.0, 28.0, -math.pi / 4),
+    'cart': (-12.0, -19.0, 2.4), 'barrels': (-16.5, 31.0, 0.3), 'crates': (17.0, -6.5, 0.4), 'apples': (3.5, -8.0, 0.0),
     'rack': (-16.8, -12.5, 0.6), 'board': (4.5, 37.0, 0.3), 'well': (-3.0, 46.0, 0.2), 'table': (17.5, 41.0, 0.0),
 }
 HALL_Y = 66.0
@@ -1564,7 +1775,7 @@ def render_extras(shot):
     # render-only extra instances of the small props (linked copies of the kit nodes) to fill the square
     for key, (x, y, yaw) in (('barrels', (-17.0, 3.0, 1.2)), ('crates', (16.8, 21.5, -0.3)), ('apples', (-5.6, 14.5, 0.5)),
                              ('barrels', (17.0, 9.0, 2.0)), ('crates', (-16.5, 16.0, 1.4)), ('apples', (6.2, 25.0, 2.0)),
-                             ('rack', (16.5, 33.5, 1.6)), ('board', (-5.0, -6.0, -0.4))):
+                             ('rack', (16.5, 33.5, 1.6)), ('board', (7.0, -13.0, -0.6))):
         src = EMPTIES[key]
         e = bpy.data.objects.new('copy_' + key, None)
         bpy.context.scene.collection.objects.link(e)
@@ -1655,8 +1866,9 @@ def render(shot):
         add_light((-24 + k * 16, HALL_Y - 2.0, plaza_z(0, HALL_Y) + 4.0), 700 * IN, size=2.0)
     sc.view_settings.exposure = float(os.environ.get('EXPO', '0.6'))
     if shot == 1:      # eye level, from the bottom of the square looking up the stall lane to the hall
-        cam.location = (5.5, -27.0, plaza_z(5.5, -27) + 5.5)
-        target = Vector((-3.0, 22.0, plaza_z(-3, 22) + 6.0))
+        # v03: from the left side of the lane, so the street faces of the east row read at 25-40 studs
+        cam.location = (1.5, -25.0, plaza_z(1.5, -25.0) + 5.5)
+        target = Vector((0.5, 10.0, plaza_z(0.5, 10) + 6.0))
         cam_d.lens = 22
     elif shot == 2:    # from above, 3/4
         cam.location = (36.0, -38.0, 44.0)
@@ -1667,9 +1879,9 @@ def render(shot):
         x, y, yaw = SCENE[key]
         fx, fy = x + math.cos(yaw - math.pi / 2), y + math.sin(yaw - math.pi / 2)
         dx, dy = fx - x, fy - y
-        cam.location = (x + dx * 11.5 + dy * 5.5, y + dy * 11.5 - dx * 5.5, plaza_z(x, y) + 5.0)
-        target = Vector((x + dx * 0.8 + dy * 0.4, y + dy * 0.8 - dx * 0.4, plaza_z(x, y) + 3.9))
-        cam_d.lens = 22
+        cam.location = (x + dx * 12.5 + dy * 4.5, y + dy * 12.5 - dx * 4.5, plaza_z(x, y) + 5.4)
+        target = Vector((x + dx * 0.8 + dy * 0.2, y + dy * 0.8 - dx * 0.2, plaza_z(x, y) + 4.9))
+        cam_d.lens = 20
     if os.environ.get('CAM'):
         v = [float(t) for t in os.environ['CAM'].split(',')]
         cam.location, target, cam_d.lens = tuple(v[:3]), Vector(v[3:6]), v[6]
