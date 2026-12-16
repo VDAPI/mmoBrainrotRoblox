@@ -371,6 +371,7 @@ local OWN: { [string]: Own } = {
 	earthquake = { hint = "earthquake ground slam rumble rocks", roll = 110, ids = { BASS }, pitch = LOW },
 	intercept = { hint = "quick steps shield clang", roll = 80, ids = { WHOOSH_02, UNSHEATH }, pitch = MID },
 	lastBastion = { hint = "heavy stomp low metal bell", roll = 70, ids = { UNSHEATH }, pitch = LOW },
+	duel = { hint = "blade point ring challenge shout", roll = 90, ids = { UNSHEATH }, pitch = MID }, -- Warrior tree A
 	shieldWall = { hint = "shield slam stone short shout chorus", roll = 110, ids = { UNSHEATH, BASS }, pitch = LOW },
 	cleave = { hint = "wide sword slash cleave tear", roll = 80, ids = { SWORDSLASH, SWOOSH }, pitch = HEAVY },
 	rend = { hint = "heavy cut wet tear", roll = 70, ids = { SWORDSLASH }, pitch = LOW },

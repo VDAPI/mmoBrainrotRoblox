@@ -53,6 +53,11 @@ local list: { [string]: Spec } = {
 	sgwInterceptLeap = spec("body", "impact", c(1, 0, 0, 0)), -- a golden streak arcing from the start to the ally, stars shed along it
 	sgwInterceptLand = spec("core", "impact", c(4, 0, 1, 0)), -- a golden impact star, core and light where the Warrior lands, a dust ring
 	sgwInterceptWard = spec("trail", "impact", c(2, 1, 0, 1)), -- on the guarded ally: a tether of light from the Warrior, a golden spiral, glints, falling motes, a ring
+	-- Duel (Warrior tree A)
+	sgwDuelCast = spec("body", "cast", c(2, 0, 0, 0)), -- fury-red sparks running up the raised blade, a red-orange glow at the chest
+	sgwDuelFlash = spec("core", "impact", c(2, 0, 1, 0)), -- a red-orange burst of rays on the challenged enemy, a light
+	sgwDuelRing = spec("body", "impact", c(1, 0, 0, 2)), -- two rings of red-orange light closing on the enemy's feet, a ring of sparks
+	sgwDuelEmbers = spec("trail", "impact", c(1, 0, 0, 0)), -- embers rising round the challenged enemy
 	-- LastBastion
 	sgwLastBastionCast = spec("body", "cast", c(1, 0, 0, 1)), -- gold converging on the shield arm, a rune forming under the feet
 	sgwLastBastionFlare = spec("core", "impact", c(3, 0, 1, 0)), -- a golden star over a core, a light

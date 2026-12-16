@@ -57,10 +57,13 @@ local damageFilters: { FilterEntry } = {}
 -- Code order, not balance. ROZWOJ 7.6: intercept, then the target's reductions and shields, then Guardian Angel; the
 -- duel knockout sees the final amount; S126: the ranked match knockout (ArenaService) at the same step. S140: Phoenix
 -- Heart (the player's own passive, SkillService) just before Guardian Angel, so the angel stays for the next blow.
+-- Warrior tree A: the Warrior's shared last stand (lastStandShared) right after Phoenix Heart.
 ResourceService.FilterPriority = table.freeze({
 	intercept = 10,
 	mitigation = 20,
 	phoenixHeart = 85,
+	-- Warrior tree A (WarriorService): the shared "leave 1 HP" of the Warrior's nodes, after Phoenix Heart
+	lastStand = 87,
 	guardianAngel = 90,
 	duel = 100,
 	arena = 100,

@@ -910,15 +910,15 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"; drzewka 2.0: the Cleric's directions carry only an
 	-- icon weapon (its roads need the weapons), Fortune takes any weapon
 	local STATY3_PATHS: { [string]: { string } } = {
-		sword1h = { "guardian", "standard" },
-		saber1h = { "guardian", "standard" },
+		sword1h = { "guardian", "champion" },
+		saber1h = { "guardian", "champion" },
 		axe1h = { "guardian" },
 		mace1h = { "guardian", "slayer", "fortune" },
-		sword2h = { "berserker" },
+		sword2h = { "berserker", "champion" },
 		axe2h = { "berserker" },
 		hammer2h = { "berserker" },
 		spear2h = { "berserker" },
-		shield = { "guardian", "standard", "healer", "slayer", "fortune" },
+		shield = { "guardian", "champion", "healer", "slayer", "fortune" },
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },

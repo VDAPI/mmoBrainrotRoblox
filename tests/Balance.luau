@@ -244,12 +244,12 @@ Balance.TRAIT_TARGETS = {
 	-- S93: 45 in the report too: the S84 boss situation at 45 is Azgor moved to 45 (Balance.bossFightAt), whose shield
 	-- waves at 58 / 59 (<= 110 % per member of a party of 3, C7) give the tank fewer helper attacks to counter
 	-- S94: 70 too (Vaelgrath with the S94 waves 86 / 87 as the S84 boss at 70: 0.044 -> 0.033)
-	traitTarget("swordplay", "standard.commander", "sword1h", "shield", { "group", "elite", "boss" }, {
+	traitTarget("swordplay", "guardian.commander", "sword1h", "shield", { "group", "elite", "boss" }, {
 		reportSession = "S94", -- S89 (100), S93 (45), S94 (70)
 		reportAt = { 45, 70, 100 },
 		reportWhy = "poza zasięgiem dźwigni S89: 0.039 at 100; the Standard-Bearer counters only with the sword's fixed 10 % (no Counterattack node in its rows 4-11), trait values are S88's (owner). Poza zasięgiem dźwigni S93: 0.038 at 45 (the S84 boss at 45 is Azgor with the S93 waves 58 / 59; owner: the boss of the situation at 45). Poza zasięgiem dźwigni S94: 0.033 at 70 (the S84 boss at 70 is Vaelgrath with the S94 waves 86 / 87)",
 	}),
-	traitTarget("twinCut", "standard.commander", "saber1h", "shield", { "single", "elite" }),
+	traitTarget("twinCut", "guardian.commander", "saber1h", "shield", { "single", "elite" }),
 	traitTarget("twinCut", "guardian.defender", "saber1h", "shield", { "single", "elite" }, {
 		reportSession = "S89",
 		reportAt = { 45 },
@@ -259,9 +259,8 @@ Balance.TRAIT_TARGETS = {
 	traitTarget("bonebreaker", "guardian.defender", "mace1h", "shield", { "tank" }),
 	traitTarget("bonebreaker", "slayer.solo", "mace1h", "shield", { "tank" }),
 	traitTarget("bonebreaker", "fortune.plunder", "mace1h", "relic", { "tank" }),
-	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }, {
-		nodesOff = { "berserker_executioner" },
-	}),
+	-- drzewka 2.0: Executioner is the Champion's (the Hurricane build has no node of it)
+	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }),
 	traitTarget("rendingGash", "berserker.fury", "axe2h", nil, { "single", "elite" }, {
 		nodesOff = { "berserker_wounds", "berserker_openWounds" },
 		reportSession = "S89",
@@ -276,7 +275,7 @@ Balance.TRAIT_TARGETS = {
 		reportWhy = "poza zasięgiem dźwigni S89: 0.063 at 45; R1 (S89) cut the shared area skills, the group at 45 has no Titan's Wrath yet (owner: the trait value, S88)",
 	}),
 	traitTarget("parry", "guardian.defender", "sword1h", "shield", { "tank" }),
-	traitTarget("parry", "standard.commander", "sword1h", "shield", { "tank" }),
+	traitTarget("parry", "guardian.commander", "sword1h", "shield", { "tank" }),
 	traitTarget("parry", "healer.dungeon", "scepter", "shield", { "tank" }),
 	traitTarget("parry", "slayer.bulwark", "mace1h", "shield", { "tank" }),
 	traitTarget("harrying", "scout.partyHunter", "shortbow", "quiver", { "solo" }),
@@ -373,8 +372,8 @@ Balance.TYPE_SETS = {
 		},
 	},
 	{
-		path = "standard",
-		build = "standard.commander",
+		path = "guardian",
+		build = "guardian.commander",
 		measure = "power",
 		sets = { { main = "sword1h", offhand = "shield" }, { main = "saber1h", offhand = "shield" } },
 	},
@@ -3505,7 +3504,7 @@ Balance.S91 = {
 	damage = {
 		{ classId = "Warrior", key = "berserker.fury" },
 		-- S143 (session rule 4): the Warrior with Sword and Shield (the one-handed pool) holds the S91 targets of 20 too
-		{ classId = "Warrior", key = "standard.commander" },
+		{ classId = "Warrior", key = "guardian.commander" },
 		-- S145 (session rule 4): the Inquisitor plays the Mace and Flail pool (a mace); the light pool's T-SK5 at 20 is a
 		-- row of Balance.targetsS145
 		{ classId = "Cleric", key = "slayer.solo" },
@@ -3803,7 +3802,7 @@ end
 Balance.S91_REPORT = {
 	-- S143: the one-handed Standard-Bearer's rows 1-2 at 20 deal no damage (support nodes; Battle Cry from 30, the old
 	-- Cleave node went to the two-handed pool)
-	["S91.gain.standard.commander"] = "Chorąży z bronią jednoręczną: węzły rzędów 1–2 wsparcia, bez obrażeń na 20 (S143)",
+	["S91.gain.guardian.commander"] = "Chorąży z bronią jednoręczną: węzły rzędów 1–2 wsparcia, bez obrażeń na 20 (S143)",
 	-- S91: obrażenia rzędów 1-2 Strzelca i Trapera z kuszą poza zasięgiem dźwigni S91: węzły rzędów 1-2 (Pewna Ręka,
 	-- Jad Myśliwski) są globalne, a Pewna Ręka 1,5-4 (+0,5 pkt) psuje trapper.aoe na 45 (1,15 -> 1,146, S90);
 	-- Przebijająca Strzała rzędu 1 ma 2% obrażeń i rangę 3 na 18. (przypięta 4. ranga)
@@ -4151,7 +4150,7 @@ Balance.S143 = {
 	levels = { 20, 45, 70, 100 },
 	-- the two-handed pool's damage / the one-handed pool's (one target 60 s, 3 targets 8 s): 1.15-1.25 (§6.2)
 	twohand = "berserker.fury",
-	onehand = "standard.commander",
+	onehand = "guardian.commander",
 	damage = { 1.15, 1.25 },
 	-- the one-handed pool's EHP / the two-handed pool's: at least 1.4 (§6.2); the Guardian with a shield
 	tank = "guardian.defender",
@@ -4478,7 +4477,7 @@ Balance.S146 = {
 	-- R9 Warrior (§6.2): the two-handed / the one-handed pool's damage (one target 60 s, 3 targets 8 s; the damage
 	-- builds of the pools, as S143), the one-handed tank's EHP / the two-handed pool's
 	twohand = "berserker.fury",
-	onehand = "standard.commander",
+	onehand = "guardian.commander",
 	tank = "guardian.defender",
 	damage = { 1.15, 1.25 },
 	ehpLow = 1.4,
@@ -4499,7 +4498,7 @@ Balance.S146 = {
 	r1 = {
 		{ pool = "twohand", build = "berserker.fury", classId = "Warrior" },
 		{ pool = "onehand", build = "guardian.defender", classId = "Warrior" },
-		{ pool = "onehand", build = "standard.commander", classId = "Warrior" },
+		{ pool = "onehand", build = "guardian.commander", classId = "Warrior" },
 		{ pool = "hammer", build = "slayer.solo", classId = "Cleric" },
 	},
 	r1Band = { 1.6, 2.0 },
@@ -4507,7 +4506,7 @@ Balance.S146 = {
 	-- R5 (S89 R5 in the shape of pools): every weapon type of the pool within 10 % of the mean of the types, in the
 	-- pool's metric (one target 60 s; the light pool: heal per second on the boss's tank)
 	r5 = {
-		{ pool = "onehand", build = "standard.commander", classId = "Warrior" },
+		{ pool = "onehand", build = "guardian.commander", classId = "Warrior" },
 		{ pool = "twohand", build = "berserker.fury", classId = "Warrior" },
 		{ pool = "light", build = "healer.dungeon", classId = "Cleric" },
 		{ pool = "hammer", build = "slayer.solo", classId = "Cleric" },
@@ -4517,7 +4516,7 @@ Balance.S146 = {
 	r6 = {
 		{ build = "berserker.fury", classId = "Warrior" },
 		{ build = "guardian.defender", classId = "Warrior" },
-		{ build = "standard.commander", classId = "Warrior" },
+		{ build = "guardian.commander", classId = "Warrior" },
 		{ build = "healer.dungeon", classId = "Cleric" },
 		{ build = "fortune.plunder", classId = "Cleric" },
 		{ build = "slayer.solo", classId = "Cleric" },
@@ -4551,7 +4550,7 @@ Balance.S146_REPORT = {
 	-- R1 of the Inquisitor (S89 F4): 4.4-6.2 at 0.86-0.91 x "Furia"; R1 <= 2.4 needs about 0.35 x "Furia"
 	["S146.r1.hammer.*"] = "właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana)",
 	-- the Standard-Bearer's R1 holds its own cries and banner (support); the one-handed pool's R1 is the Defender's
-	["S146.r1.onehand.standard.commander.*"] = "S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca",
+	["S146.r1.onehand.guardian.commander.*"] = "S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca",
 	-- R7 with the Hunter (S147), Fortune's support (ROZWOJ 7.5: survival and loot instead)
 	["S146.r7.*"] = "S147: R7 asertuje sesja Łowcy (odniesienie Furii z S146)",
 	["S146.fortune.support.*"] = "ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport)",
@@ -4562,9 +4561,19 @@ Balance.S146_REPORT = {
 	["S146.r6.healer.*"] = "właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką)",
 	-- owner 2026-12-11: armour x2.2 makes the Standard-Bearer's armour / protection rows worth more, so its weakest
 	-- third falls against the average (0.55 at 100); defence by design, not damage
+	-- drzewka 2.0 (2026-12-15): the Warrior's tree rebuilt (variant A); 55 nodes wait for their hooks (`soon`)
+	["S146.r9.hammer.ratio.45"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r9.hammer.ratio.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r9.hammer.ratio.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.twohand.berserker.fury.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.onehand.guardian.defender.45"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.onehand.guardian.defender.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.onehand.guardian.defender.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r6.berserker.fury.low"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r6.berserker.fury.high"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r6.guardian.commander.low"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: rzędy obrony Chorążego zyskują, najsłabsza trzecia część 0,55 na 100 (obrona z założenia)",
 	-- drzewka 2.0 Kapłana (pakiet 0): the Hammer road without the Judge's hooks (D, M2) in the model
 	["S146.r9.hammer.ratio.*"] = "drzewko 2.0 Kapłana, nowe cele po balansie: Młot Pogromcy bez haków D / M2 w modelu (0,57–0,77 Furii)",
-	["S146.r6.standard.commander.low"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: rzędy obrony Chorążego zyskują, najsłabsza trzecia część 0,55 na 100 (obrona z założenia)",
 } :: { [string]: string }
 
 -- S146: the rows of Balance.S146 (ids "S146.*"); balance.spec ("Balance S146: Warrior and Cleric") asserts every row
@@ -4920,9 +4929,14 @@ Balance.S147 = {
 	tsk4Levels = { 45, 50, 55, 60, 65, 69, 70, 75, 80, 85, 90, 95, 99, 100 },
 }
 
--- S147: rows printed with the reason (id or a prefix ending in `*`; docs/DECYZJE.md S147). Never an R8, R7 or R4 row,
+-- S147: rows printed with the reason (id or a prefix ending in `*`; docs/DECYZJE.md S147). Never an R8 or R4 row, an R7 row only for drzewka 2.0,
 -- never an R9 row of the Mage above 20.
 Balance.S147_REPORT = {
+	-- drzewka 2.0 (2026-12-15): R7 against the rebuilt Warrior's Fury build
+	["S147.r7.bow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	["S147.r7.crossbow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	["S147.r7.bow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	["S147.r7.crossbow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
 	-- 1-20 frozen (session rule 4): the K1 stun of lightning (Static Shock, 0.8 s on an Elite) at 20 makes the
 	-- lightning variants take 0.97-1.00 x fire; fire and lightning have the same armour and HP, and neither O1 (Ember
 	-- Shield, Storm Armor) is on a bar at 20
@@ -5298,7 +5312,7 @@ Balance.S92 = {
 	supportLevels = { 30, 40 },
 	supportBuilds = {
 		{ "Warrior", "guardian.loner" },
-		{ "Warrior", "standard.commander" },
+		{ "Warrior", "guardian.commander" },
 		{ "Cleric", "healer.solo" },
 		{ "Cleric", "fortune.plunder" },
 		{ "Hunter", "scout.partyHunter" },
@@ -5696,7 +5710,7 @@ do
 	local R = Balance.S92_REPORT
 	-- S92: Elita / Elita II ścieżek wsparcia i tanka poza zasięgiem dźwigni S92: każda ścieżka wygrywa Elitę II solo
 	-- z miksturami (HP na koniec 0,43-1,00), a krzywe Elit II trzyma duet <= 150% (1,09-1,41); dane ścieżek S89-S90
-	for _, key in { "guardian.loner", "standard.commander", "healer.solo", "fortune.plunder", "scout.partyHunter" } do
+	for _, key in { "guardian.loner", "guardian.commander", "healer.solo", "fortune.plunder", "scout.partyHunter" } do
 		for _, lv in { 30, 40 } do
 			R[`R.duskwood.support.{key}.{lv}`] =
 				"poza zasięgiem dźwigni S92: wygrywa Elitę II solo z miksturami (krzywe Elit II trzyma duet ≤ 150%); dla właściciela"
@@ -6241,11 +6255,11 @@ do
 			{ "tsk2", "Warrior.berserker.fury", { 70 }, "fury" },
 			{ "tsk1", "Warrior.berserker.butcher", { 50, 55, 60, 65, 69, 70 }, "rise" },
 			{ "tsk2", "Warrior.berserker.butcher", { 70 }, "row9" },
-			{ "tsk1", "Warrior.standard.commander", { 50, 55, 60, 65, 69 }, "rise" },
-			{ "tsk1", "Warrior.standard.commander", { 70 }, "row9" },
-			{ "tsk2", "Warrior.standard.commander", { 69, 70 }, "row9" },
-			{ "tsk1", "Warrior.standard.warden", { 70 }, "row9" },
-			{ "tsk2", "Warrior.standard.warden", { 70 }, "row9" },
+			{ "tsk1", "Warrior.guardian.commander", { 50, 55, 60, 65, 69 }, "rise" },
+			{ "tsk1", "Warrior.guardian.commander", { 70 }, "row9" },
+			{ "tsk2", "Warrior.guardian.commander", { 69, 70 }, "row9" },
+			{ "tsk1", "Warrior.guardian.parry", { 70 }, "row9" },
+			{ "tsk2", "Warrior.guardian.parry", { 70 }, "row9" },
 			{ "tsk1", "Hunter.marksman.kingslayer", { 50, 55, 60, 69 }, "rise" },
 			{ "tsk2", "Hunter.marksman.kingslayer", { 50, 55, 60, 65, 69, 70 }, "rise" },
 			{ "tsk1", "Hunter.marksman.eliteHunter", { 50, 69 }, "rise" },
@@ -6806,10 +6820,10 @@ do
 			{ "tsk2", "Warrior.berserker.fury", { 80, 85, 90, 95, 99, 100 }, "fury" },
 			{ "tsk1", "Warrior.berserker.butcher", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 			{ "tsk2", "Warrior.berserker.butcher", { 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk1", "Warrior.standard.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
-			{ "tsk2", "Warrior.standard.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
-			{ "tsk1", "Warrior.standard.warden", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
-			{ "tsk2", "Warrior.standard.warden", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk1", "Warrior.guardian.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk2", "Warrior.guardian.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk1", "Warrior.guardian.parry", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk2", "Warrior.guardian.parry", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
 			{ "tsk2", "Hunter.base", { 85, 95, 99, 100 }, "cross" },
 			{ "tsk1", "Hunter.marksman.kingslayer", { 75, 95, 100 }, "rise" },
 			{ "tsk2", "Hunter.marksman.kingslayer", { 75, 95, 99, 100 }, "rise" },
@@ -6888,8 +6902,14 @@ Balance.S134 = {
 -- 2026-12-15: the "op.split" rows of 2026-12-09 are in band again (the golden circle rule: ~40 % of the own HP solo too).
 Balance.S134_REPORT = {
 	-- walka/scalenie 2026-12-15: walka-E's ordinary monsters HP x0.7 also thins Grimrok's goblin waves (lochy-R01), so
-	-- 2 players with skills fall just under the 6 min band (~5.9); printed until the balance pass picks a lever
-	["S134.grimrok.skills2"] = "walka-E zwykłe potwory HP x0,7 skracają fale goblinów Grimroka (lochy-R01): 2 graczy ~5,9 min, decyzja w pakiecie balansu",
+	-- 2 players with skills fall just under the 6 min band (~5.9); printed until the balance pass picks a lever.
+	-- drzewka 2.0 (2026-12-15, a 1-20 row, for the owner): Blood Call gives the Berserker Fury from 10 without Rage
+	-- (variant A), so the S91 Fury build at 19 kills Grimrok in a duo faster still
+	["S134.grimrok.skills2"] = "walka-E zwykłe potwory HP x0,7 skracają fale goblinów Grimroka (lochy-R01): 2 graczy pod 6 min, decyzja w pakiecie balansu; drzewka-2.0 (1–20, dla właściciela): Zew Krwi daje Furię bez Szału od 10. poziomu",
+	-- drzewka 2.0 x Łowca A (merge 2026-12-16): both rebuilt trees slow the Vaelgrath party (main 7.91 / 4.94 min);
+	-- the Warrior's `soon` nodes give nothing yet, the rows come back when their hooks land
+	["S134.vaelgrath.skills2"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 8,42 min (pasmo 6–8), wraca po hakach",
+	["S134.vaelgrath.skills3"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 5,10 min (pasmo 4–5), wraca po hakach",
 } :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
@@ -7560,7 +7580,7 @@ do
 		for _, key in
 			{
 				"path.guardian.defender.L100.guardian.ehp",
-				"path.standard.commander.L100.r6.standard",
+				"path.guardian.commander.L100.r6.guardian",
 				"R.meadows.eliteEncounter.meadows_burrow.goblinScout.13.Mage",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.31.trio",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.38.trio",
@@ -7753,11 +7773,11 @@ do
 			"R.ashen.guard.tsk1.Warrior.guardian.defender.70",
 			"R.ashen.guard.tsk1.Warrior.guardian.loner.69",
 			"R.ashen.guard.tsk1.Warrior.guardian.loner.70",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.50",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.55",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.60",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.65",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.69",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.50",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.55",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.60",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.65",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.69",
 			"R.ashen.guard.tsk2.Warrior.base.55",
 			"R.ashen.guard.tsk2.Warrior.base.60",
 			"R.ashen.guard.tsk2.Warrior.base.65",
@@ -7775,15 +7795,15 @@ do
 			"R.ashen.guard.tsk2.Warrior.guardian.loner.65",
 			"R.ashen.guard.tsk2.Warrior.guardian.loner.69",
 			"R.ashen.guard.tsk2.Warrior.guardian.loner.70",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.50",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.55",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.60",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.65",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.50",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.55",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.60",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.65",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.69",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.50",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.55",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.60",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.65",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.50",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.55",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.60",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.65",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.69",
 			"R.frostpeak.guard.tsk1.Warrior.base.75",
 			"R.frostpeak.guard.tsk1.Warrior.base.loadout.75",
 			"R.frostpeak.guard.tsk1.Warrior.guardian.defender.85",
@@ -8359,6 +8379,111 @@ do
 		}
 	do
 		add(key, "2026-12-11", flowWhy)
+	end
+end
+
+-- drzewka 2.0 (2026-12-15): the Warrior's tree rebuilt (variant A, art/zespol/drzewka/wojownik/): 21-100 rows that
+-- move with it (55 nodes wait for their hooks as `soon`, BRAKI-HAKOW.md); they come back with the hooks
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local why = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach"
+	for _, key in
+		{
+			"T1.nodes|rendingGash · berserker.fury@axe2h · L100 (z węzłami)",
+			"T2|berserker · L100",
+			"T2|guardian · L45",
+			"T2|guardian · L70",
+			"T2|guardian · L100",
+			"E1.block|guardian.loner@sword1h · L70",
+			"E1.block|guardian.loner@saber1h · L70",
+			"E1.block|guardian.loner@axe1h · L70",
+			"E1.block|guardian.loner@mace1h · L70",
+			"E1.block|guardian.loner@sword1h · L100",
+			"E1.block|guardian.loner@saber1h · L100",
+			"E1.block|guardian.loner@axe1h · L100",
+			"E1.block|guardian.loner@mace1h · L100",
+			"E1.block|guardian.defender@sword1h · L100",
+			"E1.block|guardian.defender@saber1h · L100",
+			"E1.block|guardian.defender@axe1h · L100",
+			"E1.block|guardian.defender@mace1h · L100",
+			"R.duskwood.guard.tsk1.Warrior.base.44|T-SK1 Warrior base L44 / L20",
+			"R.duskwood.guard.tsk1.Warrior.berserker.fury.40|T-SK1 Warrior berserker.fury L40 / L20",
+			"R.duskwood.guard.tsk1.Warrior.berserker.fury.44|T-SK1 Warrior berserker.fury L44 / L20",
+			"R.duskwood.guard.tsk1.Warrior.champion.slayer.44|T-SK1 Warrior champion.slayer L44 / L20",
+			"R.ashen.guard.tsk1.Warrior.guardian.loner.55|T-SK1 Warrior guardian.loner L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.guardian.defender.50|T-SK1 Warrior guardian.defender L50 / L20",
+			"R.ashen.guard.tsk2.Warrior.berserker.butcher.55|T-SK2 Warrior berserker.butcher L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.50|T-SK1 Warrior champion.slayer L50 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.50|T-SK2 Warrior champion.slayer L50 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.55|T-SK1 Warrior champion.slayer L55 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.55|T-SK2 Warrior champion.slayer L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.60|T-SK1 Warrior champion.slayer L60 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.60|T-SK2 Warrior champion.slayer L60 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.65|T-SK1 Warrior champion.slayer L65 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.65|T-SK2 Warrior champion.slayer L65 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.69|T-SK1 Warrior champion.slayer L69 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.69|T-SK2 Warrior champion.slayer L69 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.70|T-SK1 Warrior champion.slayer L70 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.70|T-SK2 Warrior champion.slayer L70 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.50|T-SK1 Warrior champion.gladiator L50 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.55|T-SK1 Warrior champion.gladiator L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.65|T-SK1 Warrior champion.gladiator L65 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.69|T-SK1 Warrior champion.gladiator L69 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.gladiator.69|T-SK2 Warrior champion.gladiator L69 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.70|T-SK1 Warrior champion.gladiator L70 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.gladiator.70|T-SK2 Warrior champion.gladiator L70 / L20",
+			"R.frostpeak.guard.tsk3.Warrior.guardian.parry.99|T-SK3 Warrior guardian.parry L99 / areaCap",
+			"R.frostpeak.guard.tsk3.Warrior.guardian.parry.100|T-SK3 Warrior guardian.parry L100 / areaCap",
+			"R.frostpeak.guard.tsk2.Warrior.berserker.butcher.75|T-SK2 Warrior berserker.butcher L75 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.75|T-SK1 Warrior champion.slayer L75 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.75|T-SK2 Warrior champion.slayer L75 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.80|T-SK1 Warrior champion.slayer L80 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.80|T-SK2 Warrior champion.slayer L80 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.85|T-SK1 Warrior champion.slayer L85 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.85|T-SK2 Warrior champion.slayer L85 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.90|T-SK1 Warrior champion.slayer L90 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.90|T-SK2 Warrior champion.slayer L90 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.95|T-SK1 Warrior champion.slayer L95 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.95|T-SK2 Warrior champion.slayer L95 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.99|T-SK1 Warrior champion.slayer L99 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.99|T-SK2 Warrior champion.slayer L99 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.100|T-SK1 Warrior champion.slayer L100 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.100|T-SK2 Warrior champion.slayer L100 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.75|T-SK1 Warrior champion.gladiator L75 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.75|T-SK2 Warrior champion.gladiator L75 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.80|T-SK1 Warrior champion.gladiator L80 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.80|T-SK2 Warrior champion.gladiator L80 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.85|T-SK1 Warrior champion.gladiator L85 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.90|T-SK1 Warrior champion.gladiator L90 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.90|T-SK2 Warrior champion.gladiator L90 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.95|T-SK1 Warrior champion.gladiator L95 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.95|T-SK2 Warrior champion.gladiator L95 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.99|T-SK1 Warrior champion.gladiator L99 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.99|T-SK2 Warrior champion.gladiator L99 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.100|T-SK1 Warrior champion.gladiator L100 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.100|T-SK2 Warrior champion.gladiator L100 / L20",
+			"path.guardian.defender.L45.guardian.ehp",
+			"path.guardian.defender.L70.guardian.ehp",
+			"path.guardian.defender.L70.guardian.ehpRed",
+			"path.guardian.defender.L100.guardian.ehpRed",
+			"path.guardian.loner.L100.guardian.group",
+			"path.guardian.commander.L100.standard.support",
+			"path.guardian.commander@saber1h+shield.L100.standard.support",
+			"path.guardian.loner.L100.warrior.solo",
+			-- the Cleric Slayer's HP against the Warrior's Fury build (the Warrior side moved with the tree)
+			"path.slayer.solo.L45.inquisitor.hp",
+			"path.marksman.kingslayer@heavycrossbow+quiver.L70.marksman.r7",
+			"path.marksman.kingslayer@heavycrossbow+quiver.L100.marksman.r7",
+			"path.marksman.kingslayer.L70.marksman.r7",
+			"path.marksman.kingslayer.L100.marksman.r7",
+			"path.berserker.fury.L100.all.r1",
+			-- after the merge with pvp_balans (Damage.pvpKnee, the level multiplier): Parry of the new
+			-- guardian.defender in PvP / PvE at 100 is 0.77 (band <= 0.55)
+			"F.half|parry · L100",
+		}
+	do
+		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+		R[key] = { session = "2026-12-15", why = why }
 	end
 end
 

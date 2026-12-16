@@ -681,6 +681,24 @@ local function interruptChannel(player: Player, reason: string?, refund: boolean
 	end
 end
 
+-- Warrior tree A (Interrupt, Data/WarriorRules.interrupt): an enemy's hit breaks `target`'s channel, aim or beam
+-- (Logic/Channel "interrupt", like Rebuke) and that skill cannot be cast for `seconds` (its cooldown ends no sooner).
+-- The id of the broken skill, nil when nothing was running.
+function SkillService.InterruptLock(target: Player, seconds: number): string?
+	local rt = runtimes[target]
+	local channel = rt and rt.channel
+	if not rt or not channel or not Channel.stops(channel.kind, "interrupt", channel.def) then
+		return nil
+	end
+	local skillId = channel.skillId
+	closeChannel(target, false, "cast.interrupted", false)
+	if seconds > 0 then
+		rt.cooldowns[skillId] = math.max(rt.cooldowns[skillId] or 0, now() + seconds)
+		publishCooldowns(target)
+	end
+	return skillId
+end
+
 -- S126: every cooldown and the GCD at once, a running channel or aim broken off (the start of a ranked round). The
 -- admin's no-cooldown mode stays as it is.
 function SkillService.ResetAllCooldowns(player: Player)
