@@ -222,34 +222,16 @@ q({
 	giver = "captain",
 	turnIn = "captain",
 	pages = 2,
-	objectives = { { type = "talk", n = 1, npc = "captain" } },
+	-- start-R02 (audit "pierwsza godzina" P1/P2, owner 2026-12-15: the first fight before the city's errands): the goblin
+	-- thieves raiding the market, spawned for this character only (Data/Tutorial.RAID, Logic/TutorialRaid)
+	objectives = { kill(3, "goblinScout", "cityRaid") },
 	reward = { exp = exp(1, 0.3), gold = 100, items = { { id = "potion_hp_1", n = 5 } } },
-	barks = { accept = 1, done = 1 },
-})
-q({
-	id = "healer",
-	level = 1,
-	giver = "captain",
-	turnIn = "healer",
-	pages = 2,
-	objectives = { { type = "potion", n = 1 }, { type = "talk", n = 1, npc = "healer" } },
-	reward = { exp = exp(1, 0.4), gold = 300, items = { { id = "essence_dust", n = 6 } } },
-	barks = { accept = 1, half = 1, done = 1 },
-})
-q({
-	id = "smith",
-	level = 1,
-	giver = "healer",
-	turnIn = "blacksmith",
-	pages = 2,
-	objectives = { { type = "upgrade", n = 1, up = 1 }, { type = "talk", n = 1, npc = "blacksmith" } },
-	reward = { exp = exp(1, 0.5), gold = 150, items = { { id = "potion_mana_1", n = 5 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
 q({
 	id = "portal",
 	level = 1,
-	giver = "blacksmith",
+	giver = "captain", -- start-R02: straight after the raid (the healer and the smith follow the first hunt)
 	turnIn = "scout_meadows",
 	pages = 2,
 	objectives = { { type = "reach", n = 1, map = "meadows" } },
@@ -267,9 +249,29 @@ q({
 	barks = { accept = 1, half = 1, done = 1 },
 })
 q({
+	id = "healer",
+	level = 1,
+	giver = "scout_meadows", -- start-R02: after the first hunt, back to the city
+	turnIn = "healer",
+	pages = 2,
+	objectives = { { type = "potion", n = 1 }, { type = "talk", n = 1, npc = "healer" } },
+	reward = { exp = exp(1, 0.4), gold = 300, items = { { id = "essence_dust", n = 6 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+})
+q({
+	id = "smith",
+	level = 1,
+	giver = "healer",
+	turnIn = "blacksmith",
+	pages = 2,
+	objectives = { { type = "upgrade", n = 1, up = 1 }, { type = "talk", n = 1, npc = "blacksmith" } },
+	reward = { exp = exp(1, 0.5), gold = 150, items = { { id = "potion_mana_1", n = 5 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+})
+q({
 	id = "gearUp",
 	level = 2,
-	giver = "scout_meadows",
+	giver = "blacksmith", -- start-R02: after the +1, back to Mira
 	turnIn = "scout_meadows",
 	pages = 2,
 	objectives = { { type = "equip", n = 1 }, { type = "stats", n = 1 } },

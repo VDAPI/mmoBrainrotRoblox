@@ -176,3 +176,89 @@ T.describe("PartyFinder.visible and prune", function()
 		T.expect(near ~= nil).toBe(true)
 	end)
 end)
+
+T.describe("PartyFinder audit 2026-12-15", function()
+	T.it("this server's listings come before the other servers'", function()
+		local list = {
+			listing({ id = 1, createdAt = 5, far = true }),
+			listing({ id = 2, createdAt = 1 }),
+			listing({ id = 3, createdAt = 9, far = true, minLevel = 60, maxLevel = 70 }),
+		}
+		local shown = PartyFinder.visible(list, 40, 10)
+		T.expect({ shown[1].id, shown[2].id, shown[3].id }).toEqual({ 2, 1, 3 })
+		T.expect(#PartyFinder.visible(list, 40, 10, 2)).toBe(2)
+	end)
+
+	T.it("an Elite II target carries its hideout's name", function()
+		local Areas = require("../src/shared/Data/Areas")
+		local named = 0
+		for _, target in PartyFinder.targets("elite2") do
+			local lairId = string.match(target.id, ":(.+)_elite2$")
+			local lair = if lairId then Areas.lairById(lairId) else nil
+			if lair then
+				named += 1
+				T.expect(target.nameKey).toBe(lair.nameKey)
+			end
+		end
+		T.expect(named > 0).toBe(true)
+	end)
+
+	T.it("encode and decode keep a listing; a bad one is dropped", function()
+		local l =
+			listing({ members = { "Warrior", "Cleric" }, want = { "Mage" }, at = { map = "meadows", x = 1, z = 2 } })
+		l.manual = true
+		local back = PartyFinder.decode(PartyFinder.encode(l)) :: Listing
+		T.expect(back ~= nil).toBe(true)
+		T.expect(back.far).toBe(true)
+		T.expect(back.manual).toBe(true)
+		T.expect(back.members).toEqual({ "Warrior", "Cleric" })
+		T.expect(back.want).toEqual({ "Mage" })
+		T.expect((back.at :: any).map).toBe("meadows")
+		T.expect(back.leaderName).toBe("Ala")
+		local bad = PartyFinder.encode(l)
+		bad.k = "raid"
+		T.expect(PartyFinder.decode(bad)).toBeNil()
+		local bad2 = PartyFinder.encode(l)
+		bad2.w = { "Bard" }
+		T.expect(PartyFinder.decode(bad2)).toBeNil()
+		T.expect(PartyFinder.decode("x")).toBeNil()
+	end)
+
+	T.it("quick picks the hunting ground the player stands in, else a fitting target", function()
+		local ground = PartyFinder.targets("ground")[1]
+		local mapId, areaId = string.match(ground.id, "^([^:]+):(.+)$")
+		local here = PartyFinder.quick(mapId, areaId, 1) :: PartyFinder.Target
+		T.expect(here.id).toBe(ground.id)
+		local away = PartyFinder.quick(nil, nil, 30)
+		T.expect(away ~= nil).toBe(true)
+	end)
+
+	T.it("byMap groups every target once", function()
+		local n = 0
+		for _, group in PartyFinder.byMap("ground") do
+			n += #group.targets
+		end
+		T.expect(n).toBe(#PartyFinder.targets("ground"))
+	end)
+
+	T.it("matches: solo, level fits, class wanted", function()
+		local viewer = { id = 5, level = 40, class = "Cleric", inParty = false }
+		T.expect(PartyFinder.matches(listing(), viewer)).toBe(true)
+		T.expect(PartyFinder.matches(listing({ want = { "Mage" } }), viewer)).toBe(false)
+		T.expect(PartyFinder.matches(listing({ leaderId = 5 }), viewer)).toBe(false)
+		T.expect(PartyFinder.matches(listing(), { id = 5, level = 40, class = "Cleric", inParty = true })).toBe(false)
+		T.expect(PartyFinder.matches(listing({ minLevel = 45 }), viewer)).toBe(false)
+	end)
+
+	T.it("world boss target while it warns or fights; band from its lowest level", function()
+		local pub = { id = "wb1", nameKey = "boss.x", map = "frostpeak", x = 1, z = 2, phase = "active", minLevel = 70 }
+		local t = PartyFinder.worldBossTarget(pub) :: PartyFinder.Target
+		T.expect(t.kind).toBe("worldboss")
+		local lo, hi = PartyFinder.bandFor("worldboss", t.level, t.top)
+		T.expect({ lo, hi }).toEqual({ 70, Config.MaxLevel })
+		pub.phase = "slain"
+		T.expect(PartyFinder.worldBossTarget(pub)).toBeNil()
+		T.expect(PartyFinder.group("invasion")).toBe("event")
+		T.expect(PartyFinder.group("worldboss")).toBe("event")
+	end)
+end)

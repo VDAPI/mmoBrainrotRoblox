@@ -33,6 +33,7 @@ export type Service =
 	| "portalshop" -- S160k: the Portal Master's teleport stones for Dragon Shards (Data/PortalShop)
 	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
 	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
+	| "angler" -- owner 2026-12-15: the Master Angler, rods and their upgrades (AnglerService)
 
 export type NpcDef = {
 	id: string,
@@ -170,6 +171,32 @@ npc({
 	facing = 180,
 	colors = { body = "#3E5A3A", accent = "#7ACB3A" },
 	icon = "⚗",
+})
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the two alchemists beside Ysolde (Data/Recipes.NPC_GROUPS): Fabian
+-- brews herbal potions, resistance elixirs and weapon oils, Orvel the everlasting stones, the Scroll of Protection and
+-- the transmutations. One queue for the three. Their places stand in front of the pharmacy (Data/Town/city) until the
+-- city build places its interior.
+npc({
+	id = "alchemist_distiller",
+	map = "city",
+	nameKey = "npc.alchemist_distiller.name",
+	greetingKey = "npc.alchemist_distiller.greeting",
+	services = { "alchemy" },
+	position = { x = -192, z = 26 },
+	facing = 180,
+	colors = { body = "#5A3E2A", accent = "#D98A2E" },
+	icon = "⚗",
+})
+npc({
+	id = "alchemist_transmuter",
+	map = "city",
+	nameKey = "npc.alchemist_transmuter.name",
+	greetingKey = "npc.alchemist_transmuter.greeting",
+	services = { "alchemy" },
+	position = { x = -208, z = 26 },
+	facing = 180,
+	colors = { body = "#2E3A5A", accent = "#B07CFF" },
+	icon = "◈",
 })
 npc({
 	id = "merchant",
@@ -330,6 +357,15 @@ townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
 townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
 
+-- Owner 2026-12-15 (pets variant A): the Trainer by the stables (Data/Town/npcExtra): Tracker's Rusks for gold, two a
+-- day per account (Data/PetTreats, Data/Shops.trainer); feeding and the pet's levels are in the pet window.
+townsfolk(
+	"trainer",
+	{ body = "#5A6B3A", accent = "#C9A26B" },
+	"🐾",
+	{ services = { "talk", "shop" }, shop = "trainer" }
+)
+
 -- S126: the Arena Master by the north gate of Ristalle (Data/Town/npcExtra), the ranked arena window.
 npc({
 	id = "arenamaster",
@@ -411,6 +447,15 @@ meadowsfolk(
 	{ body = "#4A5A4A", accent = "#8A7A5A" },
 	"🎣",
 	{ services = { "talk", "shop" }, shop = "fisher" }
+)
+-- Owner 2026-12-15 (round lowienie-R01, AnglerService): sells the port's rods and upgrades every rod; stands by Wit's
+-- hut until Port Mgieł exists.
+meadowsfolk(
+	"angler_master",
+	"angler",
+	{ body = "#2F4A5A", accent = "#C9A45C" },
+	"🎣",
+	{ services = { "talk", "angler" } }
 )
 meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "🪓")
 meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")

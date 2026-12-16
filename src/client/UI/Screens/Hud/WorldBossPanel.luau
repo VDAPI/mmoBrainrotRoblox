@@ -22,6 +22,10 @@
 -- fight (orange up to 7, yellow 8-9, green from 10, Logic/WorldBoss.crowdLevel), the same count in the other maps'
 -- line behind its "i"; P1 "Join the fight" over "Guide" while another server gathers more players (`gather`,
 -- WorldBossJoin; the server answers "stay" when this one holds the most, then the panel guides to the barrow).
+-- Audit lochy R01 round 2 (owner 2026-12-15): P1 while the top boss bar shows him (state `boss` with `world`, set by
+-- WorldBossService near the boss) the panel is "My contribution" only: no state line, HP, channel or crowd (they are on
+-- the bar); P2 one line "Wkład 3,2% · 7/18" (the place) and the bar of the way to the reward threshold
+-- ("✓ Nagroda · szanse ×1,1" once reached, the reason when there is none), the Hrimvald item's luck "12/30" behind the header's "i".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,7 +36,9 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local ChannelBar = require(script.Parent.Parent.Parent.Components.ChannelBar)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Device = require(script.Parent.Parent.Parent.Device)
+local FinderNav = require(script.Parent.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local PartyFinder = require(ReplicatedStorage.Shared.Logic.PartyFinder)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -69,13 +75,20 @@ local GAP = 3
 local LINE = 20
 local BAR = 16
 local CHANNEL = 20
-local REWARD = 30
+local REWARD = 16 -- audit lochy R01 P2: the threshold's bar (was a 30 px text line)
 local BUTTON_PC = 34
 local BUTTON_TOUCH = 44
 
 local function WorldBossPanel(scope: Scope, props: Props): Instance
 	local branch = State.Value({ "worldBoss" })
 	local zoneMap = State.Value({ "zone", "map" })
+	-- audit lochy R01 P1: the top boss bar carries the world boss now (the state `boss` WorldBossService sets)
+	local topBar = State.Value({ "boss" })
+	local onBar = scope:Computed(function(use): boolean
+		local b = use(topBar)
+		return type(b) == "table" and b.world == true
+	end)
+	local pity = State.Value({ "character", "worldBossPity" })
 	local touch = Device.Touch
 	local now = scope:Value(Clock.now())
 	local inside = scope:Value(false)
@@ -129,19 +142,27 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 	local active = scope:Computed(function(use): boolean
 		return use(full) and use(phase) == "active"
 	end)
+	-- the state line, the HP and the channel: not while the top bar shows them (audit lochy R01 P1)
+	local fightRows = scope:Computed(function(use): boolean
+		return use(active) and not use(onBar)
+	end)
 	-- the channel to break while the boss fights; the panel shows it while open
 	local channelOf = scope:Computed(function(use): any
 		local b = use(current)
 		return if b and b.phase == "active" and type(b.channel) == "table" then b.channel else nil
 	end)
 	local channel = scope:Computed(function(use): any
-		return if use(active) then use(channelOf) else nil
+		return if use(fightRows) then use(channelOf) else nil
 	end)
 	local standing = scope:Computed(function(use): boolean
 		local p = use(phase)
 		return use(full) and (p == "active" or p == "slain")
 	end)
 	-- the line on other maps is one header line: its click opens the map at the barrow (the guide is on its card)
+	local party = State.Value({ "party" })
+	local findShown = scope:Computed(function(use): boolean
+		return type(use(party)) ~= "table" and PartyFinder.worldBossTarget(use(branch)) ~= nil
+	end)
 	local guideShown = scope:Computed(function(use): boolean
 		local m = use(mode)
 		if m == "line" then
@@ -158,7 +179,10 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 	-- audit R01 P2: the living players in the circle, from the warning to the end of the fight
 	local crowdShown = scope:Computed(function(use): boolean
 		local p = use(phase)
-		return use(full) and (p == "warn" or p == "active")
+		return use(full) and (p == "warn" or (p == "active" and not use(onBar)))
+	end)
+	local stateShown = scope:Computed(function(use): boolean
+		return use(full) and not (use(phase) == "active" and use(onBar))
 	end)
 	local crowdN = scope:Computed(function(use): number
 		local b = use(current)
@@ -201,15 +225,19 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		local p = use(phase)
 		if use(mode) == "full" and not folded then
 			body = true
-			table.insert(rows, LINE)
-			if p == "active" then
+			-- audit lochy R01 P1: the top bar shows the state, the HP, the channel and the crowd while he fights
+			local bar = p == "active" and use(onBar)
+			if not bar then
+				table.insert(rows, LINE)
+			end
+			if p == "active" and not bar then
 				table.insert(rows, BAR)
 				if use(channelOf) ~= nil then
 					table.insert(rows, CHANNEL)
 				end
 			end
 			-- audit R01 P2: the crowd
-			if p == "warn" or p == "active" then
+			if p == "warn" or (p == "active" and not bar) then
 				table.insert(rows, LINE)
 			end
 			if p == "active" or p == "slain" then
@@ -320,12 +348,27 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		local b = use(current)
 		return if b and type(b.mine) == "table" then b.mine else nil
 	end)
+	-- audit lochy R01 P2: "Wkład 3,2% · 7/18" (the place of the participants; the share alone before the first point)
 	local shareText = scope:Computed(function(use): string
 		local m = use(mine)
 		local pct = if m then math.floor((tonumber(m.pct) or 0) * 1000 + 0.5) / 10 else 0
 		-- "12,5" in Polish (format.decimal)
-		local text = string.gsub(tostring(pct), "%.", Text.get(use, "format.decimal"))
+		local dec = Text.get(use, "format.decimal")
+		local text = string.gsub(tostring(pct), "%.", dec)
+		local place = if m then tonumber(m.place) else nil
+		local of = if m then tonumber(m.of) else nil
+		if place and of then
+			return Text.get(use, "hud.worldboss.mine", { pct = text, rank = place, total = of })
+		end
 		return Text.get(use, "hud.worldboss.share", { pct = text })
+	end)
+	-- audit lochy R01 P2: the way to the reward threshold (full once it is due)
+	local needPct = scope:Computed(function(use): number
+		local m = use(mine)
+		if m and m.ok == true then
+			return 100
+		end
+		return if m then math.floor(math.clamp(tonumber(m.need) or 0, 0, 1) * 100 + 0.5) else 0
 	end)
 	local rewardOk = scope:Computed(function(use): boolean
 		local m = use(mine)
@@ -334,10 +377,19 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 	local rewardText = scope:Computed(function(use): string
 		local m = use(mine)
 		if m and m.ok == true then
+			-- audit lochy R01 P2: the chances' factor once the reward is due ("✓ Nagroda · szanse ×1,1")
+			local f = tonumber(m.f)
+			if f then
+				local x = string.gsub(string.format("%.1f", f), "%.", Text.get(use, "format.decimal"))
+				return Text.get(use, "hud.worldboss.rewardOkF", { x = x })
+			end
 			return Text.get(use, "hud.worldboss.rewardOk")
 		end
 		local reason = if m and type(m.reason) == "string" then m.reason else nil
-		if reason then
+		if reason == "share" then
+			-- audit lochy R01 P2: the bar fills towards the threshold
+			return Text.get(use, "hud.worldboss.threshold", { pct = use(needPct) })
+		elseif reason then
 			local b = use(current)
 			return Text.get(use, `worldboss.noReward.{reason}`, { level = if b then b.minLevel else 0 })
 		end
@@ -346,9 +398,9 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 	local stroke = Theme.tint(UiPalette.map.worldBoss)
 	-- audit R01 P2: orange / yellow / green text on iron (the plate's boss orange, the zone texts)
 	local CROWD: { [string]: Color3 } = {
-		low = Color3.fromHex(UiPalette.plate.boss),
-		near = Color3.fromHex(UiPalette.zoneText.yellow),
-		ok = Color3.fromHex(UiPalette.zoneText.green),
+		low = Theme.tint(UiPalette.plate.boss),
+		near = Theme.tint(UiPalette.zoneText.yellow),
+		ok = Theme.tint(UiPalette.zoneText.green),
 	}
 	local crowdText = scope:Computed(function(use): string
 		return Text.get(use, "hud.worldboss.crowd", { n = use(crowdN), need = WorldBoss.Data.players[1] })
@@ -430,6 +482,19 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				end),
 				Info = scope:Computed(function(use): string
 					local b = use(current)
+					if b and use(mode) == "full" and (b.phase == "active" or b.phase == "slain") then
+						-- audit lochy R01 P2: the Hrimvald item's luck behind the "i"
+						local lv = use(level)
+						if type(lv) == "number" and lv >= WorldBoss.minLevel() then
+							local n = use(pity)
+							local max = WorldBoss.Data.reward.named.pityAt
+							return Text.get(use, "worldboss.card.luck", {
+								n = math.clamp(if type(n) == "number" then n else 0, 0, max),
+								max = max,
+							})
+						end
+						return ""
+					end
 					if not b or use(mode) ~= "line" then
 						return ""
 					end
@@ -463,14 +528,14 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 					Section.set("hudWorldBoss", not Fusion.peek(open))
 				end,
 			}),
-			line(2, LINE, stateText, Theme.Iron.Text, Theme.Fonts.BodyMedium, full),
+			line(2, LINE, stateText, Theme.Iron.Text, Theme.Fonts.BodyMedium, stateShown),
 			line(3, LINE, crowdText, crowdColor, Theme.Fonts.BodyBold, crowdShown),
 			scope:New("Frame")({
 				Name = "HpRow",
 				LayoutOrder = 4,
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 0, BAR),
-				Visible = active,
+				Visible = fightRows,
 				[Children] = Bar(scope, {
 					Name = "Hp",
 					Surface = "iron",
@@ -492,16 +557,26 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				Size = UDim2.new(1, 0, 0, CHANNEL),
 			}),
 			line(6, LINE, shareText, Theme.Iron.Text, Theme.Fonts.BodyBold, standing),
-			line(
-				7,
-				REWARD,
-				rewardText,
-				scope:Computed(function(use): Color3
-					return if use(rewardOk) then Theme.Iron.Success else Theme.Iron.TextMuted
-				end),
-				Theme.Fonts.Body,
-				standing
-			),
+			-- audit lochy R01 P2: the way to the threshold, "✓ Nagroda" once due, the reason when there is none
+			scope:New("Frame")({
+				Name = "RewardRow",
+				LayoutOrder = 7,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, REWARD),
+				Visible = standing,
+				[Children] = Bar(scope, {
+					Name = "Threshold",
+					Surface = "iron",
+					Value = needPct,
+					Max = 100,
+					Color = scope:Computed(function(use): Color3
+						return if use(rewardOk) then Theme.Iron.Success else Theme.Brass.Bright
+					end),
+					Label = rewardText,
+					ShowNumbers = false,
+					Size = UDim2.fromScale(1, 1),
+				}),
+			}),
 			Button(scope, {
 				Surface = "iron",
 				Name = "Join",
@@ -515,18 +590,45 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				end),
 				OnClick = joinFight,
 			}),
-			Button(scope, {
-				Surface = "iron",
-				Name = "Guide",
+			-- audit 2026-12-15 (party finder P1): without a party, "Find a party" shares the Guide row
+			scope:New("Frame")({
+				Name = "Actions",
 				LayoutOrder = 9,
-				Text = Text.T(scope, "hud.event.guide"),
-				Variant = "secondary",
-				TextSize = Theme.TextSize.Small,
+				BackgroundTransparency = 1,
 				Visible = guideShown,
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, use(button))
 				end),
-				OnClick = guideToBarrow,
+				[Children] = {
+					Button(scope, {
+						Surface = "iron",
+						Name = "Guide",
+						Text = Text.T(scope, "hud.event.guide"),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						Size = scope:Computed(function(use): UDim2
+							return if use(findShown) then UDim2.new(0.5, -3, 1, 0) else UDim2.fromScale(1, 1)
+						end),
+						OnClick = guideToBarrow,
+					}),
+					Button(scope, {
+						Surface = "iron",
+						Name = "FindParty",
+						Text = Text.T(scope, "finder.lookFor"),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = UDim2.new(0.5, -3, 1, 0),
+						Visible = findShown,
+						OnClick = function()
+							local t = PartyFinder.worldBossTarget(Fusion.peek(branch))
+							if t then
+								FinderNav.open("worldboss", t.id)
+							end
+						end,
+					}),
+				},
 			}),
 		},
 	})

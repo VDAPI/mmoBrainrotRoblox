@@ -724,7 +724,7 @@ T.describe("Paths: weapons", function()
 		T.expect(P.weaponOk(tome, { main = "staff" })).toBe(false) -- a two-hander not listed in main
 		T.expect(P.weaponOk(tome, { main = "wand", offhand = "tome" })).toBe(true)
 		T.expect(P.weaponOk(nil, {})).toBe(true)
-		T.expect(P.weaponTypesOf({ weapon = { id = "wand_1" } } :: any)).toEqual({ main = "wand" })
+		T.expect(P.weaponTypesOf({ weapon = { id = "wand_1" } } :: any)).toEqual({ main = "wand", element = "fire" }) -- drzewka 2.0: the element
 		T.expect(P.weaponTypesOf(nil)).toEqual({})
 	end)
 
@@ -1253,6 +1253,9 @@ T.describe("Data: Paths (game)", function()
 			classes[path.class] = true
 		end
 		for classId in classes do
+			if GamePaths.treeOf(classId) then
+				continue -- drzewka 2.0: the new model's checks live in tests/tree.spec
+			end
 			local paths = GamePaths.pathsOf(classId)
 			T.expect(#paths >= 2 and #paths <= 3).toBe(true)
 			T.expect(problems(GamePaths, classId)).toEqual({})
@@ -1304,6 +1307,9 @@ T.describe("Data: Paths (game)", function()
 	T.it("skill nodes in SKILL_ROWS for every class (S145)", function()
 		local checked = 0
 		for _, classId in Classes.order do
+			if GamePaths.treeOf(classId) then
+				continue -- drzewka 2.0 (KONTRAKT §3.8): SKILL_ROWS does not apply; a skill may still be missing
+			end
 			for _, path in GamePaths.pathsOf(classId) do
 				for r, row in path.rows do
 					local count = 0
@@ -1327,6 +1333,10 @@ T.describe("Data: Paths (game)", function()
 
 	T.it("texts, rule A, team nodes and reference builds", function()
 		for _, path in PathData.list do
+			-- Drzewka 2.0: a TreeDef class has its own spec (Hunter: tests/huntertree.spec)
+			if path.tree then
+				continue
+			end
 			for _, key in { path.nameKey, path.descKey } do
 				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 			end
@@ -1337,7 +1347,7 @@ T.describe("Data: Paths (game)", function()
 							T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 						end
 					end
-					if r == 1 and n.kind == "skill" then
+					if r == 1 and n.kind == "skill" and not path.tree then
 						local skill = SkillData.get(n.skill or "") :: any
 						local today = TODAY_UNLOCK[n.skill or ""]
 						T.expect({ n.id, today ~= nil and today <= 34 }).toEqual({ n.id, true })
@@ -1549,7 +1559,8 @@ T.describe("Data: Cleric paths (S71)", function()
 		-- hooks read through a name built in code (none yet): id -> why
 		local BUILT: { [string]: string } = {}
 		for _, path in PathData.list do
-			for _, row in path.rows do
+			-- Drzewka 2.0: a TreeDef class checks its receivers in its own spec (Hunter: tests/huntertree.spec)
+			for _, row in if path.tree then {} else path.rows do
 				for _, n in row.nodes do
 					for hook in (n.passive and n.passive.hooks) or {} do
 						local found = BUILT[hook] ~= nil
@@ -1898,209 +1909,7 @@ T.describe("Data: Warrior paths (S75)", function()
 	end)
 end)
 
--- S78: the Hunter on real paths (ROZWOJ 11) ----------------------------------------------------------------------------
-
-T.describe("Data: Hunter paths (S78)", function()
-	local TooltipModel = require("../src/shared/Logic/TooltipModel")
-
-	local function hunter(_main: string?, nodes: { [string]: number }): any
-		return char(100, state(nodes, {}), { class = "Hunter" })
-	end
-
-	local function ok(pathId: string, main: string?, offhand: string?): boolean
-		return GamePaths.weaponOk((PathData.get(pathId) :: any).weapon, { main = main, offhand = offhand })
-	end
-
-	T.it("weapons of the three paths and their coverage", function()
-		T.expect(ok("marksman", "longbow")).toBe(true)
-		T.expect(ok("marksman", "longbow", "quiver")).toBe(true)
-		T.expect(ok("marksman", "heavycrossbow")).toBe(true)
-		for _, t in { "bow", "crossbow", "shortbow" } do
-			T.expect({ t, ok("marksman", t) }).toEqual({ t, false })
-		end
-		T.expect(ok("trapper", "crossbow")).toBe(true)
-		T.expect(ok("trapper", "bow", "quiver")).toBe(true)
-		for _, t in { "longbow", "heavycrossbow", "shortbow" } do
-			T.expect({ t, ok("trapper", t) }).toEqual({ t, false })
-		end
-		T.expect(ok("scout", "shortbow")).toBe(true)
-		T.expect(ok("scout", "bow")).toBe(true)
-		for _, t in { "longbow", "crossbow", "heavycrossbow" } do
-			T.expect({ t, ok("scout", t) }).toEqual({ t, false })
-		end
-		-- every Hunter weapon fits a path, the bow exactly two, the quiver all three
-		local class = Classes.get("Hunter") :: any
-		for _, t in class.weaponTypes do
-			local fits = {}
-			for _, path in GamePaths.pathsOf("Hunter") do
-				if GamePaths.weaponOk(path.weapon, { main = t, offhand = "quiver" }) then
-					table.insert(fits, path.id)
-				end
-			end
-			T.expect({ t, #fits >= 1 }).toEqual({ t, true })
-			if t == "bow" then
-				T.expect(fits).toEqual({ "trapper", "scout" })
-			end
-		end
-		T.expect(class.offhandTypes).toEqual({ "quiver" })
-		for _, path in GamePaths.pathsOf("Hunter") do
-			T.expect({ path.id, path.weapon.offhand }).toEqual({ path.id, nil })
-		end
-		-- S138: a bow in a Marksman's hands: no direction weapon, row 3 (Slayer) works as row 2 (Rhythm)
-		local c = hunter(nil, { marksman_slayer = 3, marksman_rhythm = 3 })
-		local hooks = GamePaths.passiveTotals(c, { main = "bow" }).hooks
-		T.expect(hooks.bossDamage ~= nil).toBe(true)
-		T.expect(hooks.bossDamage).toBe(GamePaths.passiveTotals(c, { main = "longbow" }).hooks.bossDamage)
-		local mods = GamePaths.skillMods(c, "aimedShot", { main = "bow" })
-		T.expect(#mods).toBe(1)
-		T.expect(mods[1].critCdr).toBeNear(50, 1e-9)
-	end)
-
-	T.it("ranks: 42 / 42 / 40 per main path, 10 in rows 1-2 of the others, 60 nodes, 1 skill node (S144)", function()
-		local paths = GamePaths.pathsOf("Hunter")
-		T.expect(#paths).toBe(3)
-		local want = { marksman = 42, trapper = 42, scout = 40 }
-		local nodes, skills = 0, 0
-		for _, main in paths do
-			T.expect(main.wiki).toBeNil() -- S148: published on the wiki (DESIGN-18 §14)
-			T.expect({ main.id, pathRanks(main, 1, #PathData.ROWS) }).toEqual({ main.id, want[main.id] })
-			local total = want[main.id]
-			for _, other in paths do
-				if other ~= main then
-					T.expect({ other.id, pathRanks(other, 1, PathData.DIP_ROWS) }).toEqual({ other.id, 10 })
-					total += 10
-				end
-			end
-			T.expect(total > GamePaths.pointsAt(100)).toBe(true)
-			T.expect(wholeOf(main) <= GamePaths.pointsAt(100)).toBe(true) -- S138: one whole direction
-			for _, row in main.rows do
-				for _, n in row.nodes do
-					nodes += 1
-					skills += if n.kind == "skill" then 1 else 0
-				end
-			end
-		end
-		-- S144 (DESIGN-18 §7): the Drive is the only skill node (the Scout's row 8); the Marksman's and the Trapper's
-		-- capstones are keystones, the Royal Falcon moved to row 10
-		T.expect({ nodes, skills }).toEqual({ 60, 1 })
-		T.expect((GamePaths.findNode("scout_drive") :: any).kind).toBe("skill")
-		for _, id in { "scout_royalFalcon", "marksman_deadEye", "trapper_masterTrapper" } do
-			T.expect({ id, (GamePaths.findNode(id) :: any).kind }).toEqual({ id, "keystone" })
-		end
-		local rowOf: { [string]: number } = {}
-		for _, path in paths do
-			for r, row in path.rows do
-				for _, n in row.nodes do
-					rowOf[n.id] = r
-				end
-			end
-		end
-		T.expect({ rowOf.scout_drive, rowOf.scout_royalFalcon, rowOf.marksman_deadEye, rowOf.trapper_masterTrapper })
-			.toEqual({ 8, 10, 8, 8 })
-	end)
-
-	T.it("team hooks of the Scout's rows 1-2 at 1/3 below TEAM_FULL_POINTS in Scout (S138)", function()
-		local nodes = { scout_eye = 3, scout_spotting = 3, scout_vigilance = 3 }
-		local outside = GamePaths.passiveTotals(hunter(nil, { scout_eye = 3, scout_spotting = 2 }), {}).hooks
-		T.expect(outside.minimapEliteBonus).toBeNear(60, 1e-9)
-		local spotting = GamePaths.findNode("scout_spotting") :: any
-		local field = (spotting.passive.hooks :: any).spotOnHit
-		T.expect(outside.spotOnHit).toBeNear(GamePaths.nodeValues(spotting, 2, 1 / 3)[field], 1e-9)
-		local inside = GamePaths.passiveTotals(hunter(nil, nodes), { main = "longbow" }).hooks
-		T.expect(inside.minimapEliteBonus).toBeNear(180, 1e-9)
-		T.expect(inside.spotOnHit).toBeNear(6, 1e-9)
-		T.expect(inside.vigilanceMove).toBeNear(20, 1e-9)
-		local team = {}
-		for _, path in GamePaths.pathsOf("Hunter") do
-			for _, row in path.rows do
-				for _, n in row.nodes do
-					if GamePaths.isTeamNode(n) then
-						table.insert(team, n.id)
-					end
-				end
-			end
-		end
-		table.sort(team)
-		T.expect(team).toEqual({ "scout_eye", "scout_spotting", "scout_vigilance" })
-		-- the keystone's hook counts like any passive
-		local royal = GamePaths.passiveTotals(hunter("scout", { scout_royalFalcon = 1 }), { main = "bow" }).hooks
-		T.expect(royal.royalFalcon).toBe(1)
-	end)
-
-	T.it("Falcon Bond text value bondDive follows HOOK_RULES.royalFalcon.bondDive", function()
-		local bond = GamePaths.findNode("scout_bond") :: any
-		local perSecond = (PathData.HOOK_RULES :: any).royalFalcon.bondDive
-		for _, rank in { 1, bond.maxRank } do
-			local args = GamePaths.nodeArgs(bond, rank)
-			T.expect({ rank, args.bondDive }).toEqual({ rank, args.bond * perSecond })
-		end
-	end)
-
-	T.it("model builds spend exactly 50; the Trapper's are R7-exempt; Fury stays the only damage reference", function()
-		local exempt = {}
-		for _, path in GamePaths.pathsOf("Hunter") do
-			T.expect(#path.reference).toBe(2)
-			for _, build in path.reference do
-				T.expect({ build.id, build.damageReference }).toEqual({ build.id, nil })
-				if build.r7Exempt then
-					table.insert(exempt, build.id)
-				end
-				T.expect(build.stats).toEqual(path.statPlan)
-				T.expect(build.weapon.offhand).toBe("quiver")
-				local weapons = { main = build.weapon.main, offhand = build.weapon.offhand }
-				T.expect({ build.id, GamePaths.weaponOk(path.weapon, weapons) }).toEqual({ build.id, true })
-				local nodes: { [string]: number } = {}
-				local c = hunter(path.id, nodes)
-				for _, entry in build.nodes do
-					for _ = 1, entry[2] do
-						local can, why = GamePaths.canBuy(c, entry[1])
-						T.expect({ build.id, entry[1], can, why }).toEqual({ build.id, entry[1], true, nil })
-						nodes[entry[1]] = (nodes[entry[1]] or 0) + 1
-					end
-				end
-				T.expect({ build.id, GamePaths.spent(c) }).toEqual({ build.id, GamePaths.pointsAt(100) })
-				local available = availableAny(c)
-				for key in build.bp do
-					local skillId, at = string.match(key, "^(.+):(%d+)$")
-					local def = SkillData.get(skillId or "") :: any
-					T.expect({ key, at == "5" or at == "10", def ~= nil and def.type ~= "passive" })
-						.toEqual({ key, true, true })
-					T.expect({ key, table.find(available, skillId or "") ~= nil }).toEqual({ key, true })
-				end
-				for _, step in build.rotation do
-					T.expect({ build.id, step.skill, table.find(available, step.skill) ~= nil })
-						.toEqual({ build.id, step.skill, true })
-				end
-			end
-		end
-		table.sort(exempt)
-		T.expect(exempt).toEqual({ "poacher", "poisoner" })
-		local references = {}
-		for _, path in PathData.list do
-			for _, build in path.reference do
-				if build.damageReference then
-					table.insert(references, build.id)
-				end
-			end
-		end
-		T.expect(references).toEqual({ "fury" })
-	end)
-
-	T.it("weapon traits list the Trapper's nodes (S68 nodeHooks)", function()
-		local trapperPaths = { PathData.get("trapper") }
-		local function names(traitId: string): { string }
-			local out = {}
-			for _, entry in TooltipModel.traitNodes(traitId, trapperPaths, nil, "pl") do
-				table.insert(out, entry.node)
-			end
-			return out
-		end
-		T.expect(names("easyPrey")).toEqual({ "Uwięzienie", "Paraliżujący Jad" })
-		-- S144: Master Trapper (the keystone of row 8) strengthens every poison too
-		T.expect(names("toxicBarbs"))
-			.toEqual({ "Jad Myśliwski", "Zaraza", "Mistrz Sideł", "Paraliżujący Jad", "Jad Bazyliszka" })
-	end)
-end)
+-- S78: the Hunter's old 11-row paths: moved to tests/huntertree.spec with the Drzewka 2.0 tree (Hunter A P6a)
 
 -- S81: the Mage on real paths (ROZWOJ 12) ------------------------------------------------------------------------------
 

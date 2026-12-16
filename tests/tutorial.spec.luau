@@ -33,7 +33,8 @@ local fixtureA = require("./fixtures/textcaps/A") :: any
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
 
-local ORDER = { "move", "quest", "backpack", "potion", "attack", "skill", "done" }
+-- start-R02 (audit "pierwsza godzina" P2/P3): the fight first, then the loot and putting it on; the potion is a hint
+local ORDER = { "move", "quest", "attack", "skill", "loot", "equip", "done" }
 
 local function fresh(): Tutorial.State
 	return Tutorial.newState()
@@ -57,7 +58,7 @@ T.describe("Tutorial: steps", function()
 		T.expect(Tutorial.ACTIONS).toBe(6)
 	end)
 
-	T.it("only move and backpack are client steps; every step has a known anchor and real key actions", function()
+	T.it("only move is a client step; every step has a known anchor and real key actions", function()
 		local anchors = {
 			joystick = true,
 			questTracker = true,
@@ -67,7 +68,7 @@ T.describe("Tutorial: steps", function()
 			skillBar = true,
 		}
 		for _, s in Tutorial.STEPS do
-			local client = s.id == "move" or s.id == "backpack"
+			local client = s.id == "move"
 			T.expect({ s.id, s.kind }).toEqual({ s.id, if client then "client" else "server" })
 			T.expect({ s.id, s.textKey }).toEqual({ s.id, `tutorial.{s.id}` })
 			if s.anchor then
@@ -113,27 +114,31 @@ T.describe("Tutorial: advance", function()
 		T.expect(changed).toBe(true)
 		T.expect(s.step).toBe(2)
 		T.expect((Tutorial.current(s) :: Tutorial.Step).id).toBe("quest")
-		s = feed(s, { "quest", "backpack", "potion", "attack" })
+		s = feed(s, { "quest", "attack", "skill", "loot" })
 		T.expect(s.done).toBe(false)
-		T.expect((Tutorial.current(s) :: Tutorial.Step).id).toBe("skill")
-		s = Tutorial.advance(s, "skill")
+		T.expect((Tutorial.current(s) :: Tutorial.Step).id).toBe("equip")
+		s = Tutorial.advance(s, "equip")
 		T.expect(s).toEqual({ step = 7, done = true, skipped = false, reward = false, drop = false, gifts = 1 })
 		T.expect(Tutorial.current(s)).toBeNil()
 		T.expect((Tutorial.finale(s) :: Tutorial.Step).id).toBe("done")
 	end)
 
 	T.it("a later step counts ahead and is not asked again", function()
-		local s = feed(fresh(), { "move", "potion" }) -- drank before opening the backpack
+		local s = feed(fresh(), { "move", "attack" }) -- hit something before taking the quest
 		T.expect(s.step).toBe(2)
-		T.expect(s.pending).toEqual({ potion = true })
-		local again, changed = Tutorial.advance(s, "potion")
+		T.expect(s.pending).toEqual({ attack = true })
+		local again, changed = Tutorial.advance(s, "attack")
 		T.expect(changed).toBe(false)
 		T.expect(again).toBe(s)
-		s = feed(s, { "quest", "backpack" })
-		T.expect((Tutorial.current(s) :: Tutorial.Step).id).toBe("attack") -- potion skipped over
+		s = feed(s, { "quest" })
+		T.expect((Tutorial.current(s) :: Tutorial.Step).id).toBe("skill") -- attack skipped over
 		T.expect(s.pending).toBeNil()
+		-- the potion is no step: its event changes nothing
+		local potion, counted = Tutorial.advance(s, "potion")
+		T.expect(counted).toBe(false)
+		T.expect(potion).toBe(s)
 		-- everything ahead, then the first step: done in one go
-		local all = feed(fresh(), { "skill", "attack", "potion", "backpack", "quest" })
+		local all = feed(fresh(), { "equip", "loot", "skill", "attack", "quest" })
 		T.expect(all.step).toBe(1)
 		all = Tutorial.advance(all, "move")
 		T.expect(all).toEqual({ step = 7, done = true, skipped = false, reward = false, drop = false, gifts = 1 })
@@ -146,7 +151,7 @@ T.describe("Tutorial: advance", function()
 			T.expect({ e, changed }).toEqual({ e, false })
 			T.expect(after).toBe(s)
 		end
-		local finished = feed(fresh(), { "move", "quest", "backpack", "potion", "attack", "skill" })
+		local finished = feed(fresh(), { "move", "quest", "attack", "skill", "loot", "equip" })
 		local _, changed = Tutorial.advance(finished, "move")
 		T.expect(changed).toBe(false)
 	end)
@@ -171,14 +176,16 @@ T.describe("Tutorial: skip and the client", function()
 			T.expect(Tutorial.current(skipped)).toBeNil()
 			T.expect(Tutorial.finale(skipped)).toBeNil()
 		end
-		local finished = feed(fresh(), { "move", "quest", "backpack", "potion", "attack", "skill" })
+		local finished = feed(fresh(), { "move", "quest", "attack", "skill", "loot", "equip" })
 		T.expect(Tutorial.skip(finished)).toBe(finished)
 	end)
 
-	T.it("the client may report only move and backpack", function()
+	T.it("the client may report only move", function()
 		for _, id in ORDER do
-			T.expect({ id, Tutorial.clientAllowed(id) }).toEqual({ id, id == "move" or id == "backpack" })
+			T.expect({ id, Tutorial.clientAllowed(id) }).toEqual({ id, id == "move" })
 		end
+		T.expect(Tutorial.clientAllowed("backpack")).toBe(false) -- an alias of HudReveal, no step
+		T.expect(Tutorial.clientAllowed("potion")).toBe(false)
 		T.expect(Tutorial.clientAllowed("nope")).toBe(false)
 		T.expect(Tutorial.clientAllowed("")).toBe(false)
 	end)
@@ -197,27 +204,37 @@ T.describe("Tutorial: skip and the client", function()
 		T.expect(Tutorial.moved(walked)).toBe(true)
 		T.expect(Tutorial.walk(0, TutorialData.MAX_STEP, 0, true)).toBe(TutorialData.MAX_STEP)
 	end)
+
+	-- start-R02 (P7): the camera has to turn too
+	T.it("move also needs LOOK_DEGREES of camera turn; snaps and wrap-around are handled", function()
+		local look = TutorialData.LOOK_DEGREES
+		T.expect(Tutorial.looked(look - 0.01)).toBe(false)
+		T.expect(Tutorial.looked(look)).toBe(true)
+		local turned = Tutorial.turn(0, 20)
+		turned = Tutorial.turn(turned, -20) -- back again: still turning
+		T.expect(turned).toBe(40)
+		T.expect(Tutorial.turn(turned, 170)).toBe(40) -- a snap (teleport, scene end)
+		T.expect(Tutorial.turn(0, 350)).toBe(10) -- 179 -> -171 across the seam
+	end)
 end)
 
 T.describe("Tutorial: texts", function()
-	T.it("every step has a PC and a phone text in both languages; travel texts exist", function()
-		for _, s in Tutorial.STEPS do
+	T.it("every step has a PC and a phone text in both languages; the follow text replaces any", function()
+		for _, s in { Tutorial.POTION, table.unpack(Tutorial.STEPS) } do
 			for _, touch in { false, true } do
 				local key = Tutorial.text(s, touch)
 				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+				T.expect(Tutorial.text(s, touch, true)).toBe(Tutorial.FOLLOW)
 			end
-			if s.travel then
-				local key = Tutorial.text(s, false, true)
-				T.expect(key).toBe(`{s.textKey}.travel`)
-				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
-				T.expect(Tutorial.anchorOf(s, true)).toBe(nil)
-			else
-				T.expect(Tutorial.text(s, true, true)).toBe(`{s.textKey}.touch`)
-				T.expect(Tutorial.anchorOf(s, true)).toBe(s.anchor)
-			end
+			T.expect(Tutorial.anchorOf(s, true)).toBe(nil)
+			T.expect(Tutorial.anchorOf(s, false)).toBe(s.anchor)
 		end
 		for _, key in
 			{
+				Tutorial.FOLLOW,
+				"tutorial.captionDone",
+				"tutorial.goal",
+				"tutorial.goalTitle",
 				"tutorial.title",
 				"tutorial.caption",
 				"tutorial.skip",
@@ -246,7 +263,7 @@ T.describe("Tutorial: texts", function()
 	end)
 
 	T.it("key labels come from the player's bindings", function()
-		local potion = Tutorial.STEPS[Tutorial.indexOf.potion]
+		local potion = Tutorial.POTION
 		T.expect(Tutorial.keyArgs(potion, nil)).toEqual({ key = "Z" })
 		T.expect(Tutorial.keyArgs(potion, { potion_hp = "G" })).toEqual({ key = "G" })
 		local skill = Tutorial.STEPS[Tutorial.indexOf.skill]
@@ -333,35 +350,74 @@ T.describe("Tutorial: the level reward", function()
 end)
 
 T.describe("Tutorial: world guide targets (W28)", function()
-	local function guide(id: string, away: boolean?, mainTaken: boolean?): any
-		return Tutorial.guide(Tutorial.STEPS[Tutorial.indexOf[id]], away, mainTaken)
+	local function guide(id: string, mainTaken: boolean?): any
+		return Tutorial.guide(Tutorial.stepOf(id), mainTaken)
 	end
 	T.it("the quest step leads to the captain, or to the quest once one is taken", function()
 		T.expect(guide("quest")).toEqual({ kind = "npc", id = Tutorial.CAPTAIN })
-		T.expect(guide("quest", false, true)).toEqual({ kind = "quest" })
+		T.expect(guide("quest", true)).toEqual({ kind = "quest" })
 		T.expect(Npcs.get(Tutorial.CAPTAIN) ~= nil).toBe(true)
 	end)
-	T.it("the attack step follows the quest from the city and points at a monster on a hunting ground", function()
-		T.expect(guide("attack", true)).toEqual({ kind = "quest" })
-		T.expect(guide("attack", false)).toEqual({ kind = "monster" })
+	T.it("the attack step points at a monster, the loot step at the first drop's bag", function()
+		T.expect(guide("attack")).toEqual({ kind = "monster" })
+		T.expect(guide("loot")).toEqual({ kind = "bag" })
 	end)
-	T.it("HUD steps and no step have no world target", function()
-		for _, id in { "move", "backpack", "potion", "skill", "done" } do
-			T.expect({ id, guide(id, true, true) }).toEqual({ id, nil })
+	T.it("HUD steps, the potion hint and no step have no world target", function()
+		for _, id in { "move", "potion", "skill", "equip", "done" } do
+			T.expect({ id, guide(id, true) }).toEqual({ id, nil })
 			T.expect({ id, guide(id) }).toEqual({ id, nil })
 		end
 		T.expect(Tutorial.guide(nil)).toBe(nil)
+		T.expect(Tutorial.stepOf("backpack")).toBe(nil)
 	end)
 	T.it("every text that mentions an arrow belongs to a step with a world guide", function()
-		for _, s in Tutorial.STEPS do
-			for _, key in { `{s.textKey}.pc`, `{s.textKey}.touch`, `{s.textKey}.travel` } do
-				local text = pl[key]
-				if text and string.find(string.lower(text), "strzałk") then
-					local away = string.sub(key, -7) == ".travel"
-					T.expect({ key, Tutorial.guide(s, away) ~= nil }).toEqual({ key, true })
+		for _, s in { Tutorial.POTION, table.unpack(Tutorial.STEPS) } do
+			for _, key in { `{s.textKey}.pc`, `{s.textKey}.touch`, `{s.textKey}.phone` } do
+				for _, lang in { pl, en } do
+					local text = lang[key]
+					local lower = if text then string.lower(text) else ""
+					if string.find(lower, "strzałk") or string.find(lower, "arrow") then
+						T.expect({ key, Tutorial.guide(s) ~= nil }).toEqual({ key, true })
+					end
 				end
 			end
 		end
+	end)
+	-- start-R02 (audit P4): where the arrow leads elsewhere, the text names that place
+	T.it("the follow text names where the arrow really leads: an NPC, a place, else the map", function()
+		for _, lang in { pl, en } do
+			local text = lang[Tutorial.FOLLOW]
+			T.expect(string.find(text, "{target}", 1, true) ~= nil).toBe(true)
+		end
+		local healer = Npcs.get("healer") :: any
+		T.expect(Tutorial.followName({ map = healer.map, npc = "healer" })).toBe(healer.nameKey)
+		local raid = TutorialData.RAID
+		T.expect(Tutorial.followName({ map = raid.map, x = raid.x, place = raid.placeKey } :: any)).toBe(raid.placeKey)
+		T.expect(Tutorial.followName({ map = "meadows" })).toBe("map.meadows.name")
+		T.expect(Tutorial.followName(nil)).toBe(nil)
+		for _, key in { healer.nameKey, raid.placeKey, "map.meadows.name" } do
+			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+		end
+	end)
+end)
+
+-- start-R02 (P2): the potion hint
+T.describe("Tutorial: the potion hint", function()
+	T.it("shows under POTION_HP until the first drink, never after a skip", function()
+		local s = fresh()
+		local low = TutorialData.POTION_HP - 0.01
+		T.expect(Tutorial.potionHint(s, 1)).toBe(false)
+		T.expect(Tutorial.potionHint(s, TutorialData.POTION_HP)).toBe(false)
+		T.expect(Tutorial.potionHint(s, low)).toBe(true)
+		T.expect(Tutorial.potionHint(s, 0)).toBe(false) -- dead: no hint
+		local drank = Tutorial.drank(s)
+		T.expect(drank.potion).toBe(true)
+		T.expect(Tutorial.drank(drank)).toBe(drank)
+		T.expect(Tutorial.potionHint(drank, low)).toBe(false)
+		T.expect(Tutorial.sanitize(drank).potion).toBe(true)
+		T.expect(Tutorial.potionHint(Tutorial.skip(s), low)).toBe(false)
+		local finished = feed(fresh(), { "move", "quest", "attack", "skill", "loot", "equip" })
+		T.expect(Tutorial.potionHint(finished, low)).toBe(true) -- the first wound often comes on the Meadows
 	end)
 end)
 
@@ -604,7 +660,7 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 			return pl[key] ~= nil and en[key] ~= nil
 		end
 		local textWidth = TutorialTile.WIDTH_PHONE - 2 * 14
-		for _, s in Tutorial.STEPS do
+		for _, s in { Tutorial.POTION, table.unpack(Tutorial.STEPS) } do
 			for _, away in { false, true } do
 				local key = Tutorial.text(s, true, away, true, has)
 				for _, lang in { pl, en } do
@@ -644,15 +700,15 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 				end
 			end
 		end
-		-- the backpack sits in the phone's drawer behind "Menu"; its phone text names no key, like a touch text
-		T.expect(Tutorial.text(Tutorial.STEPS[Tutorial.indexOf.backpack], true, false, true, has))
-			.toBe("tutorial.backpack.phone")
+		-- the backpack sits in the phone's drawer behind "Menu" (the equip step); its phone text names no key
+		T.expect(Tutorial.text(Tutorial.STEPS[Tutorial.indexOf.equip], true, false, true, has))
+			.toBe("tutorial.equip.phone")
 		for _, lang in { pl, en } do
-			T.expect(string.find(lang["tutorial.backpack.phone"], "{", 1, true)).toBeNil()
+			T.expect(string.find(lang["tutorial.equip.phone"], "{", 1, true)).toBeNil()
 		end
 		-- the controller asks for it on a phone in landscape
 		local controller = fs.readFile("src/client/Controllers/TutorialController.luau")
-		T.expect(string.find(controller, "Tutorial.text(step, touch, away, compact, hasText)", 1, true) ~= nil)
+		T.expect(string.find(controller, "Tutorial.text(step, touch, follow, compact, hasText)", 1, true) ~= nil)
 			.toBe(true)
 	end)
 end)

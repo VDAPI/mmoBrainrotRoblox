@@ -24,6 +24,8 @@
 -- S145 (Logic/Faith, DESIGN-18 §6.4): `target` of a brand skill with the Inquisitor's Wandering Brand lands the burn on
 -- the nearest other enemy too (brandJump % of it); circleSelf with values.healHp / healMag (Holy Nova) heals the allies
 -- in the circle their own heal of the skill on its first wave (ctx.healAmount, ctx.heal).
+-- Kapłan A (pakiet C, Logic/Hammer): circleSelf with the breakpoint's pullReach (Pull) waits Push.DURATION after the
+-- pull before its first wave.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -32,6 +34,8 @@ local Chain = require(ReplicatedStorage.Shared.Logic.Chain)
 local Chill = require(ReplicatedStorage.Shared.Logic.Chill)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
+local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
+local HunterScout = require(script.Parent.Parent.HunterScout)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Push = require(script.Parent.Parent.Push)
 local Shock = require(ReplicatedStorage.Shared.Logic.Shock)
@@ -220,12 +224,15 @@ local function finale(ctx: Ctx, list: { any }, from: Vector3)
 	ctx.fx({ v = "finale", p = from, r = ctx.skill.radius or 4 })
 end
 
--- Breakpoint: a projectile goes on to the next enemy behind the target.
-local function pierce(ctx: Ctx, target: any, percent: number)
-	local share = ctx.bp.pierce
+-- Breakpoint: a projectile goes on to the next enemy behind the target. Hunter A P1: a charged shot (Focus,
+-- HunterFocusService) pierces too: `shotPierce` = CombatService.ShotPierce read right after the main hit; the larger
+-- share wins.
+local function pierce(ctx: Ctx, target: any, percent: number, shotPierce: number?)
+	local own = ctx.bp.pierce or 0
+	local share = math.max(own, shotPierce or 0)
 	local Entity = ctx.services.Entity
 	local at = Entity.Position(target)
-	if not share or not at then
+	if share <= 0 or not at then
 		return
 	end
 	local from = ctx.root.Position
@@ -275,11 +282,13 @@ Offense.projectile = function(ctx)
 				-- Only the first arrow consumes "next shot" buffs.
 				local percent = ctx.value("dmg")
 				local result = ctx.damage(target, percent, { consumeShot = shot == 1, primary = shot == 1 })
+				-- Hunter A P1: the Focus pierce of this hit (0 without a charged shot or a missed hit)
+				local shotPierce = if result and shot == 1 then ctx.services.Combat.ShotPierce(ctx.player) else 0
 				if result and not result.dodged then
 					ctx.applyEffects(target, "enemy")
 				end
 				if shot == 1 then
-					pierce(ctx, target, percent)
+					pierce(ctx, target, percent, shotPierce)
 				end
 				-- Storm Arrow: lightning splash around the target.
 				local splash = ctx.skill.values.splash
@@ -369,7 +378,9 @@ Offense.circleSelf = function(ctx)
 	local hasDamage = ctx.skill.values.dmg ~= nil
 	local hits = ctx.skill.hits or 1
 	local interval = ctx.skill.interval or 0.4
-	ctx.pull(ctx.root.Position)
+	-- Kapłan A (pakiet C, Pull): with pullReach the waves wait for the pulled enemies (Push.DURATION)
+	local pulled = ctx.pull(ctx.root.Position)
+	local start = if pulled and ctx.bp.pullReach then Push.DURATION else 0
 	local function wave(n: number, percent: number, last: boolean)
 		local center = ctx.root.Position
 		ctx.fx({ p = center, r = radius, n = n })
@@ -406,12 +417,12 @@ Offense.circleSelf = function(ctx)
 		end
 	end
 	for n = 1, hits do
-		task.delay((n - 1) * interval, wave, n, ctx.value("dmg"), n == hits)
+		task.delay(start + (n - 1) * interval, wave, n, ctx.value("dmg"), n == hits)
 	end
 	-- Breakpoint: one more wave later (Earthquake's aftershock).
 	local echo = ctx.bp.echo
 	if echo and hasDamage then
-		task.delay((hits - 1) * interval + echo.delay, wave, hits + 1, ctx.value("dmg") * echo.pct / 100, false)
+		task.delay(start + (hits - 1) * interval + echo.delay, wave, hits + 1, ctx.value("dmg") * echo.pct / 100, false)
 	end
 	-- Self effects (Taunt's armor buff).
 	ctx.applyEffects(ctx.caster, "self")
@@ -550,6 +561,10 @@ Offense.circleTarget = function(ctx)
 			ctx.fx({ v = "echo", p = point, r = radius })
 			hitAll(ctx, ctx.enemiesInCircle(point, radius), ctx.value("dmg") * echo.pct / 100, false, { from = point })
 		end)
+	end
+	-- Hunter A P6d: Rallying Cry (nagCry) keeps the Drive's circle as a party zone
+	if ctx.skill.id == HunterRules.Scout.CRY_SKILL then
+		HunterScout.cry(ctx, point, radius)
 	end
 	return true, nil
 end

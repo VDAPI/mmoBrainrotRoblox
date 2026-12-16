@@ -57,7 +57,7 @@ local function FightLoot(scope: Scope, props: Props): Instance?
 					order,
 					scope:Computed(function(use): string
 						local name = ItemText.get(use, item.id, item.up)
-						return if item.n and item.n > 1 then `{name} x{item.n}` else name
+						return if item.n and item.n > 1 then `{name} ×{item.n}` else name
 					end),
 					ItemText.rarityName(item.r, surface),
 					Theme.Fonts.BodyMedium

@@ -33,6 +33,71 @@ type PathNode = PathData.PathNode
 type Char = Paths.Char
 type WeaponTypes = Paths.WeaponTypes
 
+-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §6): PathView.tree, the tree tab of a class in the new model.
+export type TreeNodeView = {
+	id: string,
+	node: PathNode, -- with the variant of the worn weapon resolved (Paths.variantOf)
+	kind: string,
+	rank: number,
+	maxRank: number,
+	cost: number,
+	can: boolean, -- Paths.canBuy
+	reasonKey: string?, -- why not (paths.error.*)
+	canRefund: boolean,
+	refundKey: string?,
+	active: boolean, -- works now (Paths.activeNodes)
+	-- bought but not working: cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level;
+	-- paths.error.skillSoon (a skill node whose skill is not in the game yet) also before it is bought
+	inactiveKey: string?,
+	drawbackKey: string?, -- a keystone's drawback (red line)
+	bridge: { ["for"]: { string } }?, -- a bridge node: the directions that may buy it
+	nameKey: string, -- the node's own keys (the worn weapon's variant may change descKey)
+	descKey: string,
+	glyph: string,
+}
+export type TreeRowView = {
+	index: number, -- in the direction's rows (Paths.rowsFor)
+	at: number, -- in its trunk / branch
+	level: number,
+	need: number,
+	have: number, -- points by the row's need scope (Paths.ranksIn)
+	kind: string,
+	choice: boolean,
+	nodes: { TreeNodeView },
+}
+export type TreeBranchView = {
+	id: string,
+	def: PathData.Branch,
+	nameKey: string,
+	descKey: string,
+	glyph: string,
+	weaponLabel: string?,
+	state: "main" | "side" | "open" | "locked",
+	reasonKey: string?,
+	points: number,
+	rows: { TreeRowView },
+}
+export type TreeDirectionView = {
+	id: string,
+	def: PathDef,
+	role: string,
+	color: string?, -- "#RRGGBB" (nil: the window's default)
+	state: "main" | "touch" | "open" | "locked",
+	reasonKey: string?,
+	points: number, -- trunk points
+	trunk: { TreeRowView },
+	branches: { TreeBranchView },
+}
+export type TreeView = {
+	layout: PathData.Layout,
+	version: number,
+	dir: string?,
+	branch: string?,
+	touch: string?,
+	free: number,
+	spent: number,
+	directions: { TreeDirectionView },
+}
 export type TabState = "main" | "open" | "closed" -- main = the leading direction (S138)
 export type NodeView = {
 	node: PathNode,
@@ -325,7 +390,7 @@ local function build(api: Paths.Api)
 		end
 		local rows: { RowView } = {}
 		local have, spent = 0, 0
-		for _, info in api.rowsFor(def.class) do
+		for _, info in api.rowsFor(def.class, def.id) do
 			local i = info.index
 			local rowDef = def.rows[i]
 			local open, err = api.rowOpen(character, pathId, i)
@@ -876,6 +941,181 @@ local function build(api: Paths.Api)
 		return out
 	end
 
+	-- Drzewka 2.0 (KONTRAKT §6): the tree of a class in the new model (nil for old classes). weapons default to the
+	-- character's equipment.
+	local function tree(character: Char, weaponsIn: WeaponTypes?): TreeView?
+		local def = api.treeOf(character.class)
+		if def == nil then
+			return nil
+		end
+		local weapons = weaponsIn or api.weaponTypesOf(character.equipment)
+		local active: { [string]: boolean } = {}
+		for _, entry in api.activeNodes(character, weapons) do
+			active[entry.node.id] = true
+		end
+		local off = api.disabledOf(character, weapons)
+		local nodes: { [string]: number } = (character.path and character.path.nodes) or {}
+		local dir, branch, touch = api.mainOf(character), api.branchOf(character), api.touchOf(character)
+		local layout = def.layout
+
+		local function nodeView(node: PathNode): TreeNodeView
+			local rank = rankIn(character, node.id)
+			local can, reason = api.canBuy(character, node.id)
+			local canRefund, refundKey = api.canRefund(character, node.id)
+			local working = active[node.id] == true
+			local inactiveKey: string? = nil
+			if api.skillSoon(node) then
+				inactiveKey = "paths.error.skillSoon"
+			elseif rank > 0 and not working then
+				if off.nodes[node.id] then
+					inactiveKey = "cast.error.disabledByKeystone"
+				elseif node.weapon and not api.weaponOk(node.weapon, weapons) then
+					inactiveKey = "cast.error.pathWeapon"
+				else
+					inactiveKey = "paths.error.level"
+				end
+			end
+			local shown = api.variantOf(node, weapons)
+			return {
+				id = node.id,
+				node = shown,
+				kind = node.kind :: string,
+				rank = rank,
+				maxRank = node.maxRank,
+				cost = api.nodeCost(node),
+				can = can,
+				reasonKey = if can then nil else reason,
+				canRefund = canRefund,
+				refundKey = if canRefund then nil else refundKey,
+				active = working,
+				inactiveKey = inactiveKey,
+				drawbackKey = node.drawbackKey,
+				bridge = node.bridge,
+				nameKey = node.nameKey,
+				descKey = shown.descKey,
+				glyph = node.glyph,
+			}
+		end
+
+		-- the trunk of another direction shows the touch's need: from row touch.fromRow on, counted from that row's need
+		-- (Paths.canBuy counts it so; KONTRAKT §5a)
+		local function touchShift(path: PathDef, part: string?): (number, number)
+			local touchDef = layout.touch
+			if part ~= nil or touchDef == nil or dir == nil or dir == path.id then
+				return math.huge, 0
+			end
+			local from = touchDef.fromRow or 1
+			local first = (path.trunk or {})[from]
+			return from, if first then first.need or 0 else 0
+		end
+
+		local function rowsOf(path: PathDef, part: string?): { TreeRowView }
+			local out: { TreeRowView } = {}
+			local from, shift = touchShift(path, part)
+			for r, row in path.rows do
+				if row.branch == part then
+					local at = row.index or r
+					local need = row.need or 0
+					if at >= from then
+						need = math.max(0, need - shift)
+					end
+					local list: { TreeNodeView } = {}
+					for _, node in row.nodes do
+						table.insert(list, nodeView(node))
+					end
+					table.insert(out, {
+						index = r,
+						at = at,
+						level = row.level or 0,
+						need = need,
+						have = api.ranksIn(character, path.id, r),
+						kind = (row.kind or "normal") :: string,
+						choice = row.choice,
+						nodes = list,
+					})
+				end
+			end
+			return out
+		end
+
+		local directions: { TreeDirectionView } = {}
+		for _, path in def.directions do
+			local state: "main" | "touch" | "open" | "locked" = "open"
+			local reason: string? = nil
+			if dir == path.id then
+				state = "main"
+			elseif touch == path.id then
+				state = "touch"
+			elseif character.level < layout.chooseLevel then
+				state, reason = "locked", "paths.error.chooseLevel"
+			elseif dir ~= nil and layout.touch == nil then
+				state, reason = "locked", "paths.error.otherDirection"
+			elseif dir ~= nil and touch ~= nil then
+				state, reason = "locked", "paths.error.touchUsed"
+			end
+			local branchViews: { TreeBranchView } = {}
+			local sides = 0
+			for _, own in (path.branches or {}) :: { PathData.Branch } do
+				if own.id ~= branch and api.partPoints(nodes, path, own.id) > 0 then
+					sides += 1
+				end
+			end
+			for _, own in (path.branches or {}) :: { PathData.Branch } do
+				local points = api.partPoints(nodes, path, own.id)
+				local bState: "main" | "side" | "open" | "locked" = "open"
+				local bReason: string? = nil
+				if dir ~= path.id then
+					bState = "locked"
+					bReason = if character.level < layout.chooseLevel
+						then "paths.error.chooseLevel"
+						elseif dir == nil then "paths.error.need"
+						else "paths.error.otherDirection"
+				elseif branch == own.id then
+					bState = "main"
+				elseif points > 0 then
+					bState = "side"
+				elseif branch ~= nil and sides >= layout.side.max then
+					bState, bReason = "locked", "paths.error.sideMax"
+				elseif branch == nil and layout.branchPick == "explicit" then
+					bState, bReason = "open", "paths.error.branchMain"
+				end
+				table.insert(branchViews, {
+					id = own.id,
+					def = own,
+					nameKey = own.nameKey,
+					descKey = own.descKey,
+					glyph = own.glyph,
+					weaponLabel = own.weaponLabel,
+					state = bState,
+					reasonKey = bReason,
+					points = points,
+					rows = rowsOf(path, own.id),
+				})
+			end
+			table.insert(directions, {
+				id = path.id,
+				def = path,
+				role = path.role :: string,
+				color = path.color,
+				state = state,
+				reasonKey = reason,
+				points = api.partPoints(nodes, path, nil),
+				trunk = rowsOf(path, nil),
+				branches = branchViews,
+			})
+		end
+		return {
+			layout = layout,
+			version = def.version,
+			dir = dir,
+			branch = branch,
+			touch = touch,
+			free = api.free(character),
+			spent = api.spent(character),
+			directions = directions,
+		}
+	end
+
 	return {
 		tabState = tabState,
 		leading = leading,
@@ -892,6 +1132,7 @@ local function build(api: Paths.Api)
 		planned = planned,
 		poolView = poolView,
 		skillDetails = skillDetails,
+		tree = tree, -- drzewka 2.0
 	}
 end
 

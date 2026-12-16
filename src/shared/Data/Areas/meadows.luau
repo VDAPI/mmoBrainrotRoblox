@@ -47,6 +47,8 @@ end
 local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	farmer = spot(SITES.farm, 14, 25, 160),
 	fisher = spot(SITES.fisher, 11, 0, 150),
+	-- owner 2026-12-15: the Master Angler waits by Wit's hut until Port Mgieł is built (plan świata §12), then moves
+	angler = spot(SITES.fisher, 16, -30, 160),
 	woodcutter = spot(SITES.woodcutter, 11, 0, 90),
 	merchant = spot(SITES.wagon, 9, 90, 120),
 	miner = spot(SITES.minerShed, 9, 0, 70),

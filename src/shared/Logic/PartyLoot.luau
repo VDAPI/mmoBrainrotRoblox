@@ -2,7 +2,8 @@
 -- Party loot and sharing (DESIGN §17). Pure functions (Lune tests).
 --   * every item is assigned separately: candidates = members in range; an item with a class requirement
 --     goes to a member of that class (random among several); nobody with the class or no requirement
---     (jewellery, materials) -> random among all candidates,
+--     (jewellery, materials) -> random among all candidates; audit przedmioty-lup 2026-12-15: equipment from Heroic
+--     goes by turns within that pool (Queue), and a member whose loot filter hides an item is passed over,
 --   * S134b: the monster's EXP and gold form a pool that grows by Progression.partyPoolPerMember % for every extra
 --     counted member and is split equally between all credited players (each member then applies their own
 --     level-difference multiplier and quest budget):
@@ -22,29 +23,90 @@ local Rng = require("./Rng")
 local PartyLoot = {}
 
 export type Candidate = { id: number, classId: string }
-export type LootItem = { uid: string, classes: { string }? }
+-- `rarity`: equipment from Config.Loot.queueFrom goes by turns (Options.queueFrom); nil or lower: at random
+export type LootItem = { uid: string, classes: { string }?, rarity: number? }
 -- S134b: one credited player for the pool: their level and whether they fought.
 export type Member = { level: number, active: boolean }
+-- Audit przedmioty-lup 2026-12-15 (owner: "a queue from Heroic up, the class first"): the party's turns. `last[id]` is
+-- the turn number of the member's last queued item (0: none yet); `n` the last turn given. The caller keeps one per
+-- party (it lives as long as the party on the server).
+export type Queue = { last: { [number]: number }, n: number }
+export type Options = {
+	queue: Queue?, -- the party's turns (nil: every item at random, the old way)
+	queueFrom: number?, -- the first rarity that goes by turns
+	-- whether that member's loot filter hides the item (it then goes to the next one; nobody else: it stays)
+	hides: ((id: number, uid: string) -> boolean)?,
+}
 
--- Returns { [itemUid] = candidate id }.
-function PartyLoot.distribute(items: { LootItem }, candidates: { Candidate }, rng: Rng.Rng): { [string]: number }
+function PartyLoot.newQueue(): Queue
+	return { last = {}, n = 0 }
+end
+
+-- The members who may get `item`: those of its class (when it has one and one of them is here), without the members
+-- whose filter hides it (unless all of them do).
+local function poolOf(item: LootItem, candidates: { Candidate }, hides: ((number, string) -> boolean)?): { Candidate }
+	local pool: { Candidate } = {}
+	if item.classes and #item.classes > 0 then
+		for _, candidate in candidates do
+			if table.find(item.classes, candidate.classId) then
+				table.insert(pool, candidate)
+			end
+		end
+	end
+	if #pool == 0 then
+		pool = candidates
+	end
+	if hides then
+		local keep: { Candidate } = {}
+		for _, candidate in pool do
+			if not hides(candidate.id, item.uid) then
+				table.insert(keep, candidate)
+			end
+		end
+		if #keep > 0 then
+			pool = keep
+		end
+	end
+	return pool
+end
+
+-- Returns { [itemUid] = candidate id }. Every item separately: a member of its class (random among several), else
+-- anyone; with `options.queue`, an item from `queueFrom` goes to the member of that pool who waited longest (ties at
+-- random) and moves the queue on.
+function PartyLoot.distribute(
+	items: { LootItem },
+	candidates: { Candidate },
+	rng: Rng.Rng,
+	options: Options?
+): { [string]: number }
 	local result: { [string]: number } = {}
 	if #candidates == 0 then
 		return result
 	end
+	local queue = options and options.queue
+	local queueFrom = options and options.queueFrom or math.huge
+	local hides = options and options.hides
 	for _, item in items do
-		local pool: { Candidate } = {}
-		if item.classes and #item.classes > 0 then
-			for _, candidate in candidates do
-				if table.find(item.classes, candidate.classId) then
-					table.insert(pool, candidate)
+		local pool = poolOf(item, candidates, hides)
+		if queue and (item.rarity or 0) >= queueFrom then
+			local oldest = math.huge
+			local waiting: { Candidate } = {}
+			for _, candidate in pool do
+				local last = queue.last[candidate.id] or 0
+				if last < oldest then
+					oldest = last
+					waiting = { candidate }
+				elseif last == oldest then
+					table.insert(waiting, candidate)
 				end
 			end
+			local chosen = waiting[rng:int(1, #waiting)]
+			queue.n += 1
+			queue.last[chosen.id] = queue.n
+			result[item.uid] = chosen.id
+		else
+			result[item.uid] = pool[rng:int(1, #pool)].id
 		end
-		if #pool == 0 then
-			pool = candidates
-		end
-		result[item.uid] = pool[rng:int(1, #pool)].id
 	end
 	return result
 end

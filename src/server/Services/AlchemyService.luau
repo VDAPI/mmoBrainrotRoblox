@@ -3,6 +3,9 @@
 -- orders (+1 with VIP). Starting an order takes the ingredients and gold at once; collecting moves finished
 -- results into the backpack (orders that do not fit stay in the queue). Players get a toast when an order
 -- finishes and on entering the world when something is waiting.
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): three alchemists (Ysolde, Fabian, Orvel; Data/Recipes.NPC_GROUPS):
+-- an order starts only near the alchemist who brews its recipe, the queue is one for all three and collects at any of
+-- them. An order may be of 1, 3 or 5 (Recipes.orderSize): one queue place, ingredients, gold, time and result x n.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +15,7 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 
 local Clock = require(Shared.Util.Clock)
+local Ingredients = require(Shared.Logic.Ingredients)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
@@ -56,11 +60,21 @@ local function nearAlchemist(player: Player, npcId: string): boolean
 	return def ~= nil and table.find(def.services, "alchemy" :: any) ~= nil and NpcService.Near(player, npcId)
 end
 
-local function startRecipe(player: Player, npcId: string, recipeId: string): (boolean, string?)
+-- ALCH-1: the toast of a finished order names its alchemist ("Alchemiczka skończyła…", audit P8)
+local READY_KEYS: { [string]: string } = {
+	alchemist = "alchemy.ready.alchemist",
+	alchemist_distiller = "alchemy.ready.alchemist_distiller",
+	alchemist_transmuter = "alchemy.ready.alchemist_transmuter",
+}
+
+local function startRecipe(player: Player, npcId: string, recipeId: string, size: number?): (boolean, string?)
 	local char = character(player)
 	local recipe = Recipes.get(recipeId)
 	if not char or not recipe then
 		return false, "error.badRequest"
+	end
+	if recipe.npc ~= npcId then
+		return false, "alchemy.error.otherNpc"
 	end
 	if not nearAlchemist(player, npcId) then
 		return false, "npc.error.tooFar"
@@ -71,26 +85,40 @@ local function startRecipe(player: Player, npcId: string, recipeId: string): (bo
 	if not Time.canQueue(char.alchemy, AlchemyService.Slots(player)) then
 		return false, "alchemy.error.queueFull"
 	end
-	if char.gold < recipe.gold then
+	local n = Recipes.orderSize(recipe, size)
+	local gold = recipe.gold * n
+	if char.gold < gold then
 		return false, "shop.error.gold"
 	end
+	-- owner 2026-12-15: an ingredient may have a stand-in (Logic/Ingredients: reed root, ink); ALCH-1: x n
+	local scaled = {}
 	for _, ingredient in recipe.ingredients do
-		if InventoryService.Count(player, ingredient.id) < ingredient.n then
-			return false, "smith.missing"
-		end
+		table.insert(scaled, {
+			id = ingredient.id,
+			n = ingredient.n * n,
+			alt = ingredient.alt,
+			altMax = if ingredient.altMax then ingredient.altMax * n else nil,
+		})
 	end
-	for _, ingredient in recipe.ingredients do
+	local plan = Ingredients.plan(scaled, function(id: string): number
+		return InventoryService.Count(player, id)
+	end)
+	if not plan then
+		return false, "smith.missing"
+	end
+	for _, ingredient in plan do
 		InventoryService.Remove(player, ingredient.id, ingredient.n)
 	end
-	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
-		return gold - recipe.gold
+	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(have: number)
+		return have - gold
 	end)
-	Analytics.gold(player, -recipe.gold, balance, "alchemy")
+	Analytics.gold(player, -gold, balance, "alchemy")
 	PlayerStateService.ArrayInsert(player, { "character", "alchemy" }, {
 		recipeId = recipe.id,
-		readyAt = Clock.now() + recipe.time,
+		readyAt = Clock.now() + recipe.time * n,
+		n = if n > 1 then n else nil,
 	})
-	log:info("%s started %s", player.Name, recipe.id)
+	log:info("%s started %s x%d", player.Name, recipe.id, n)
 	return true, nil
 end
 
@@ -113,9 +141,10 @@ local function collect(player: Player, npcId: string): (boolean, string?, number
 		local order = char.alchemy[index]
 		local recipe = order and Recipes.get(order.recipeId)
 		if recipe then
-			local stack = ItemRoll.makeStack(recipe.result.id, recipe.result.n, "check")
+			local amount = recipe.result.n * Recipes.orderSize(recipe, order.n)
+			local stack = ItemRoll.makeStack(recipe.result.id, amount, "check")
 			if InventoryService.CanFit(player, { stack }) then
-				InventoryService.GiveNew(player, recipe.result.id, recipe.result.n)
+				InventoryService.GiveNew(player, recipe.result.id, amount)
 				PlayerStateService.ArrayRemove(player, { "character", "alchemy" }, index)
 				collected += 1
 			end
@@ -148,7 +177,8 @@ local function checkReady(player: Player, onEnter: boolean)
 			if not onEnter then
 				local recipe = Recipes.get(order.recipeId)
 				if recipe then
-					Net.Fire(player, "Toast", "alchemy.ready", { name = `#item:{recipe.result.id}:0` }, "success")
+					local toastKey = READY_KEYS[recipe.npc] or "alchemy.ready"
+					Net.Fire(player, "Toast", toastKey, { name = `#item:{recipe.result.id}:0` }, "success")
 				end
 			end
 		end

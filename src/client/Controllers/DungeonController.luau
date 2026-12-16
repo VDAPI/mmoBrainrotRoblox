@@ -18,7 +18,9 @@
 -- `dungeonExit`, LeaveDungeon), the gate window gets "Find a party" (PartyController.OpenFinder with this boss).
 -- Audit lochy R01 (P6, Logic/BossClock): the HP bar carries a mark at each phase threshold (70 %, 35 %; a passed one
 -- dims) and the clock counts to the enrage ("Enrage in 2:10"), then to the fury, then the limit; a phone's strip is
--- TopBand.PHONE_BOSS_H (28) tall.
+-- TopBand.PHONE_BOSS_H (20) tall.
+-- Audit lochy R01 round 2 (boss świata P1): the world boss stands on the same bar (WorldBossService sets the state
+-- `boss` with `world` for a player near him: his HP, phase marks, the enrage clock, the channel and "👥 8" in the title).
 -- lochy-R01 (Grimrok / Morvane audit): a note line under the bar (UI-ZASADY: one line, an icon and a few words): the
 -- school's hint at a threat's first use (BossHint, Data/Bosses.school), a phase's tip and the story's lines, so a story
 -- line never pushes the fight's message off the alert line; while a boss falters after its broken finale, a fighter on
@@ -243,6 +245,10 @@ local function bossBar(): Instance
 					end
 					if b.staggered then
 						table.insert(tags, Text.get(use, "boss.staggered"))
+					end
+					-- audit lochy R01 P1: the world boss (WorldBossService sets this state near him): the circle's crowd
+					if b.world and type(b.crowd) == "number" then
+						table.insert(tags, Text.get(use, "boss.crowd", { n = b.crowd }))
 					end
 					local suffix = if #tags > 0 then `  ·  {table.concat(tags, " · ")}` else ""
 					return `{Text.get(use, b.nameKey)}  ·  {Text.get(use, "boss.phase", { phase = b.phase })}{suffix}`
@@ -645,6 +651,7 @@ function DungeonController.Start()
 			drop = items,
 			share = tonumber(raw.share), -- S149c
 			factor = tonumber(raw.f),
+			failPhase = tonumber(raw.failPhase), -- audit lochy R01 P3
 		})
 	end)
 	Net.On("BossAnnounce", function(key: string, args: { [string]: any }?)

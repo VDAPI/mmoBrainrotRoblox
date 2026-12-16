@@ -1,18 +1,30 @@
-# Brakujące grafiki (jedna lista, stan 2026-12-14)
+# Brakujące grafiki (jedna lista, stan 2026-12-15)
 
 Jedyna aktualna lista. Starsze (BRAKI-GRAFIK-3, -4, -5) są w `docs/archiwum/`.
 
-Sprawdzone w kodzie na `main` (039b6713, 2026-12-14: 0 brakujących obrazków, 0 przedmiotów bez ikony) skryptem w Lune: każdy obrazek, o który gra może poprosić
-(`Logic/UiArtKeys` → `UiArt.cell`/`UiArt.single`), każdy przedmiot (`ItemIcons.candidates` → `ItemIconAtlas.PNG`),
-modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
-Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
+Sprawdzone w kodzie 2026-12-15 skryptem `lune run tools/icons/braki.luau`: każdy obrazek, o który gra może poprosić
+(`Logic/UiArtKeys` → `UiArt.cell`/`UiArt.single`), każdy przedmiot (`ItemIcons.ownPicture`: **ikona zastępcza nie liczy
+się jako „jest”**, czyli niższy próg, zwykła broń zamiast unikatu albo ikona innego materiału), malowane waluty
+(`ui/gold`, `ui/exp`, `ui/dragon`), modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`,
+wszystkie 50 mają model). Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi.
 
-**Dla Ciebie: 11 modeli Tripo (sekcja B) + wgrać 4 atlasy z nowymi ikonami emotek** (`ui_shop_01/02/04/05`, 14.12).
-**W trakcie: nic** (sekcja C). Id `ui_status_01` (wgrany 14.12) wpisuje wątek testów w Studio. `ui_shop_01/02/04/05` zmienione 14.12 (nowe ikony
-emotek): wcześniej wgrane wersje są nieaktualne, potrzebne nowe id.
+**Dla Ciebie:**
+1. **24 ikony przedmiotów w jednej rozmowie** (sekcja A8, prompty w
+   `/mnt/project-files/przedmioty-2026-12-15/PROMPTY-IKONY.md`): 8 unikatów Hrimvalda, 13 części legendarnych, 3 waluty.
+2. **Wgrać 16 podbitych atlasów ikon** (`items_4` … `items_19`, kadr długich broni, jasny obrys, +15% jasności):
+   `/mnt/project-files/przedmioty-2026-12-15/do_wgrania/` + `INSTRUKCJA.txt`, id do `Data/ItemIconSheets.luau`.
+3. 11 modeli Tripo (sekcja B) i 4 atlasy z ikonami emotek (`ui_shop_01/02/04/05`, 14.12; wcześniej wgrane wersje są
+   nieaktualne, potrzebne nowe id).
+4. 3 symbole usług NPC na mapie bez obrazka: `mapa/service_armorer`, `mapa/service_jeweler`, `mapa/service_weaponsmith`
+   (nowe usługi; do dopisania do najbliższej sesji ikon UI).
+
+**W trakcie: nic** (sekcja C).
+
+Poprawka 2026-12-15: lista z 14.12 podawała „0 przedmiotów bez ikony” i 8 unikatów Hrimvalda jako zrobione. To był błąd
+skryptu: liczył ikonę zastępczą (zwykły Topór progu 100 zamiast Topora Praojca) jako własną. Teraz liczy tylko własne.
 
 Co się zmieniło od części 5 (2026-12-09):
-- Zrobione i usunięte z listy: 8 ikon unikatów Hrimvalda, fryzury `look_hair_mane` i `look_hair_warrior`.
+- Zrobione i usunięte z listy: fryzury `look_hair_mane` i `look_hair_warrior`.
 - Nowe: 19 ikon emotek (nowe emotki z 12.12), symbol mapy „Zamrożenie EXP”, 6 ikon nowych materiałów kowala
   (5 rzadkich + Pióro Harpii).
 - Przeniesione do „w trakcie”: 16 starych strojów klas + 40 nowych strojów z arkusza (renderuję w Blenderze)
@@ -49,6 +61,18 @@ plik do `Graphics\tylko_2d\kosmetyki\`, potem `import_ui.py --only kosmetyki`.
 
 ### A7. Przedmioty — ZROBIONE 2026-12-12 (atlas `items_19`)
 
+### A8. Przedmioty: 24 brakujące ikony — DO ZROBIENIA (jedna rozmowa)
+
+Prompty, nazwy plików i Start: `/mnt/project-files/przedmioty-2026-12-15/PROMPTY-IKONY.md`. Po zapisaniu plików w
+`Graphics\tylko_2d\` ja robię `import_graphics.py` + `import_png.py`; po wgraniu nowego atlasu gra sama bierze nowe
+ikony zamiast zastępczych (klucze już są w kodzie).
+
+| Grupa | Ile | Klucz w grze ← co gra pokazuje dziś | Plik |
+|---|---|---|---|
+| Unikaty Hrimvalda | 8 | `uniq/unique_hrimvald_<axe,bow,crozier,staff,shield,helm,mantle,robe>` ← zwykły przedmiot progu 100 | `tylko_2d/unikaty/unique_hrimvald_*.png` |
+| Części legendarne | 13 | `mat/<id>` ← ikona podobnego materiału: `bear_claw`, `basilisk_fang` ← Pazur Wilkołaka; `troll_tusk`, `imp_horn` ← Kieł Dzika; `rime_crystal`, `giant_rune` ← Mroźna Łuska; `ent_bark` ← Gruba Skóra; `shaman_totem` ← Przeklęta Kość; `grave_dust` ← Pył Esencji; `witch_charm` ← Ektoplazma; `wyvern_hide` ← Łuska Salamandry; `golem_core` ← Odłamek Magmy; `mammoth_hide` ← Futro Yeti | `tylko_2d/materialy/<id>.png` |
+| Waluty | 3 | `ui/gold`, `ui/exp`, `ui/dragon` ← płaska ikona rysowana kodem | `tylko_2d/waluty/<gold,exp,dragon>.png` (nowy folder) |
+
 ---
 
 ## B. Modele Tripo — 11 broni unikatowych
@@ -57,7 +81,7 @@ Dziś te unikaty w ręce wyglądają jak zwykła broń swojego typu. Każdy dost
 
 Jak robić (jak broń z Łąk, `docs/GRAFIKA.md` 3):
 - Tripo → **Image to 3D** → wgraj **ikonę** przedmiotu (Azgor, Morvane, Vaelgrath: ikony już masz w
-  `Graphics\tylko_2d\unikaty\`; Hrimvald: ikony już są).
+  `Graphics\tylko_2d\unikaty\`; Hrimvald: najpierw ikony z A8).
 - **Smart Low Poly**, ok. **3000 trójkątów** (max 5000), tekstura 1024, **bez rigu, bez animacji**, eksport **GLB**.
 - Plik: `D:\Dev\Graphics\modele_3d\bronie\<id>\<id>.glb` (jak `unique_grimrok_cleaver`).
 - Dopisek do każdego promptu (jeśli Tripo pyta o tekst): `stylized hand-painted fantasy weapon, single object, no blood, no gore`.
@@ -87,6 +111,10 @@ Opcjonalnie (dziś to przebarwione modele, działają): własny `snowLeopard` (r
 
 ## C. W trakcie — nic
 
+Łowienie (2026-12-15): 4 nowe wędki mają model Prostej Wędki z innym kolorem szczytówki, a 6 znalezisk (korzeń
+trzciny, perła, czarna perła, atrament, odłamek żaru, odłamek mrozu) ikony zastępcze (`ItemIcons.MATERIAL_ALIASES`).
+Do zrobienia razem z rundą wyglądu portu.
+
 Zrobione 2026-12-12: 56 ikon strojów (16 klas, 40 z arkusza; render modeli gry w Blenderze) i nowa ikona Shadow
 w atlasie `ui_shop_04`, 23 starsze ikony strojów bez ciemnego tła w `ui_shop_02`; wyglądy broni z areny
 (`weapon_gladiator`, `weapon_arenastar`) w `ui_shop_03`. Oba arkusze strojów wgrane 12.12 15:27, id w `Data/UiArtSheets`.
@@ -101,5 +129,6 @@ listę z jednym modelem na region (Bór, Pustkowia, Szczyty), ok. 75 modeli Trip
 
 ## Jak sprawdzić listę jeszcze raz
 
-`lune run tools/icons/braki.luau` (Lune 0.10.5) wypisuje wszystkie brakujące klucze obrazków, przedmioty bez ikony PNG
-i bronie unikatowe bez modelu.
+`lune run tools/icons/braki.luau` (Lune 0.10.5) wypisuje wszystkie brakujące klucze obrazków, przedmioty bez własnej
+ikony PNG (z kluczem, który dostaną, i ikoną zastępczą, którą pokazują dziś), malowane waluty i bronie unikatowe bez
+modelu.

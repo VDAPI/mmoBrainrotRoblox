@@ -27,6 +27,24 @@ local Config = {
 	GuildPresenceRefresh = 45, -- how often a server refreshes its members' presence
 	GuildCacheRefresh = 90, -- safety re-read of cached guilds (MessagingService is best effort)
 	GuildChatMaxLength = 200,
+	-- 2026-12-15 (audyt-spolecznosc, guild members P1-P8): the guild board, requests, invitations between servers, the
+	-- absent leader, the one-time hint for players without a guild.
+	GuildRecruit = {
+		topic = "Vaelthorn_GuildInvite", -- MessagingService: invitations between servers and accepted requests
+		boardMap = "Vaelthorn_GuildBoard_v1", -- MemoryStore SortedMap: guildId -> board entry
+		boardTtl = 3 * 86400, -- s: a guild nobody plays drops off the board
+		boardEvery = 300, -- s: one server rewrites a guild's entry at most this often (besides every change it makes)
+		boardRead = 60, -- s: one read of the board serves this server's players this long
+		boardSize = 100, -- entries read
+		requestMax = 20, -- requests waiting in one guild
+		requestDays = 7, -- a request waits this long
+		askMax = 3, -- requests one character has waiting
+		adMax = 80, -- characters of the board line
+		inviteKeep = 900, -- s: an invitation stays on the no-guild screen this long (the popup: Rules.inviteSeconds)
+		invitesPerMinute = 6, -- per player: invitations by name to other servers
+		claimDays = 30, -- days of absence after which the leader can be replaced
+		hintLevel = 10, -- the one-time "Join a guild (G)" hint
+	},
 	-- S127: global arena queue and arena servers (DESIGN-17 §6). Technical timings and store names, not balance (not in
 	-- CONFIG_KEYS). The rating window, the brackets, the accept time and the decline penalty stay in Data/Arena.
 	ArenaNet = {
@@ -96,10 +114,12 @@ local Config = {
 		subjectMax = 40, -- characters
 		bodyMax = 300, -- characters
 		maxItems = 3, -- backpack items per letter (whole stacks, unbound, not locked)
-		feeBase = 10, -- gold per letter
+		feeBase = 10, -- gold per letter, at least (audyt-spolecznosc 2026-12-15: Logic/Mail.postage)
+		feePerLevel = 1, -- gold per sender's level, when more than feeBase (audyt-spolecznosc 2026-12-15)
 		feePerItem = 10, -- gold per attached item
-		perDay = 20, -- letters per character and UTC day
+		perDay = 20, -- letters per account and UTC day (audyt-spolecznosc 2026-12-15: was per character)
 		minLevel = 5, -- sender's level (spam accounts)
+		strangerLevel = 10, -- sender's level for a letter to a stranger: not a friend, not a guild mate (2026-12-15)
 	},
 	-- S133: friends, ignored players, presence across servers and whispers (Logic/Social, SocialService).
 	Social = {
@@ -111,6 +131,26 @@ local Config = {
 		holdSeconds = 0.5, -- touch: holding a player this long opens the player menu
 		holdMove = 14, -- px: a finger moving further cancels the hold (camera drag)
 		followRefresh = 0.5, -- s: "Follow player" re-reads the target position
+		-- 2026-12-15 (audyt-spolecznosc P2, P4, P6, P7): requests by name and across servers wait in the target's record
+		requestDays = 7, -- days a request waits for the target to log in
+		requestMax = 20, -- requests one record keeps (the oldest goes)
+		declineWait = 120, -- s: after a refusal the same player cannot ask again
+		invitesMax = 5, -- friend requests one player sends ...
+		invitesWindow = 600, -- s: ... in this many seconds
+		recentMax = 20, -- players met lately (party, trade, duel)
+		recentGap = 300, -- s: the same pair is written again only after this
+		seenStep = 600, -- s: a friend's "last seen" is rewritten at most this often
+	},
+	-- Audit czat R01 (2026-12-15): chat commands, party loot lines, item links (Logic/ChatCommand, Logic/ChatLoot,
+	-- ChatService, ChatController). Not balance (outside CONFIG_KEYS).
+	Chat = {
+		lootLineFrom = 2, -- Data/Rarities.UNIQUE: party loot of this rarity or better gets its own chat line
+		lootSummarySeconds = 10, -- s: lesser party loot of one member is counted into one line this long
+		linkSeconds = 3, -- s: one shown item per player this often (the remote's rate is the burst guard)
+		linkRecent = 5, -- shown items kept for the 🔍 list of the chat
+		linkTouchSeconds = 60, -- s: on touch the 🔍 button stays this long after the last shown item
+		bubbleDistance = 60, -- studs: speech bubbles over heads up to this far (Roblox default 100)
+		bubbleMax = 2, -- speech bubbles over one head at once
 	},
 	-- S150: friends 2.0 (Logic/Presence, Logic/FriendJoin, FriendService, Friends/Presence). Not balance (outside
 	-- CONFIG_KEYS). Platform limits (create.roblox.com, 2026-10): MemoryStore 1000 + 120 x CCU request units per minute
@@ -301,6 +341,14 @@ local Config = {
 	TradeRange = 20,
 	TradeConfirmDelay = 3,
 	TradeInviteSeconds = 30,
+	-- Audit 2026-12-15 (audyt-spolecznosc, handel; owner: from level 5 like letters, no tax, the last 20 trades).
+	Trade = {
+		minLevel = 5, -- both sides' level (gold farming accounts), as Config.PlayerMail.minLevel
+		changedDelay = 5, -- seconds of the countdown after an offer changed once someone had accepted (else TradeConfirmDelay)
+		declineCooldown = 60, -- seconds before the same player may invite again after a refusal
+		historyMax = 20, -- finished trades kept on the character (Types.TradeRecord)
+		logStore = "Vaelthorn_TradeLog_v1", -- DataStore of the same records for the staff (key = trade id)
+	},
 
 	-- World generation (S08): warn when a generated map exceeds this many parts (a map may set a stricter
 	-- `maxParts`, S21).
@@ -386,8 +434,24 @@ local Config = {
 		},
 		maxSeconds = 14 * 24 * 3600,
 	},
+	-- przedmioty/depozyt (audyt-plecak2, owner 2026-12-15): the account vault (Logic/Deposit, DepositService). Starts at
+	-- baseSize; the banker sells upgradeSlots more per step for character gold (a gold sink outside the pace model; ~2
+	-- levels of income at 20, ~4-5 at 45-70, like the backpacks), the "Skarbiec" pass adds Products.VAULT_PASS_SLOTS on
+	-- top. The account's gold in the vault (shared by the characters, no fee) is capped at maxGold.
+	Deposit = {
+		baseSize = 60,
+		upgradeSlots = 10,
+		upgradePrices = { 5000, 20000, 60000, 150000 },
+		maxGold = 1000000000,
+	},
 	LootLifetime = 120, -- seconds a loot bag stays
-	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
+	LootPickupRange = 12, -- studs (+ lag tolerance in LootService); "gather all" takes every bag you may take within it
+	-- przedmioty/lup (audit 2026-12-15, owner): a bag is only its dropper's for `reserved` s, then anyone near may take
+	-- it until it expires (personal reward bags stay the owner's); a free bag is sent to players within `shareRange`
+	-- studs; Auto Hunt gathers its bags within `huntRange`; the plate counts down and blinks in the last `blink` s;
+	-- near bags (`cluster` studs) share one plate; the HUD shows the free backpack slots at `fewSlots` or fewer; a
+	-- party's equipment from rarity `queueFrom` (Heroic) goes by turns (Logic/PartyLoot), the rest at random.
+	Loot = { reserved = 60, shareRange = 45, huntRange = 40, blink = 20, cluster = 6, fewSlots = 5, queueFrom = 3 },
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).
@@ -400,8 +464,8 @@ local Config = {
 	-- Sprint (S18, DESIGN §24): walk speed multiplier while the sprint key is held.
 	SprintMultiplier = 1.35,
 	-- Mounts (S96, docs/DESIGN-15.md §2): from character level `minLevel`. Riding walk speed =
-	-- Stats.Formula.walkSpeed x mul, mul rising linearly from baseMul (mount level 1) to maxMul (mount level
-	-- maxLevel), one cap for every mount, times (1 + gear moveSpeed / 100) with the usual 30 cap; skill / path
+	-- Stats.Formula.walkSpeed x mul (Logic/Mounts.speedMul: the mount's tier and level, see Mount below), times
+	-- (1 + gear moveSpeed x gearOnMount / 100) with the usual 30 cap on the gear points; skill / path
 	-- speed buffs and sprint do not apply, slows do (S63 speed factor). Mounting takes mountTime seconds standing
 	-- still (mountTimeFast from mount level fastFromLevel); moving more than moveLimit studs, taking damage or using
 	-- a skill interrupts it. Levels are raised in S97.
@@ -410,15 +474,21 @@ local Config = {
 	-- Owner 2026-12-11: an Elite II locks only from 25 levels above (byVariant overrides the gap per variant; dungeon
 	-- bosses and their helpers keep `gap`).
 	LevelLock = { gap = 10, byVariant = { elite2 = 25 } },
+	-- Owner 2026-12-15 (mount tiers, docs/zespol/pety/R02/LICZBY.md §4, the "calmer" variant): every mount has a tier
+	-- (Data/Mounts `tier`) and 5 levels. Tier t starts at baseMul + tierStep x (t - 1) and reaches the next tier's start
+	-- at maxLevel (tier 1: x2.0 -> x2.15, tier 5: x2.6 -> x2.75). Gear moveSpeed counts x gearOnMount in the saddle
+	-- (Logic/Mounts.walkSpeed). A level needs Condition (riding, feeding: Data/Mounts.CONDITION) and the stablemaster's
+	-- shoeing (Data/Mounts.UPGRADE). moveLimit = studs the rider may move while mounting (not a speed cap).
 	Mount = {
 		minLevel = 20,
-		baseMul = 2.0, -- owner: 1.6 -> 2.0 and 2.0 -> 2.6 (a horse felt barely faster than the sprint, x1.35)
-		maxMul = 2.6,
-		maxLevel = 10,
+		baseMul = 2.0, -- owner: 1.6 -> 2.0 (a horse felt barely faster than the sprint, x1.35)
+		tierStep = 0.15,
+		maxLevel = 5,
 		mountTime = 1.5,
 		mountTimeFast = 1.0,
-		fastFromLevel = 5,
+		fastFromLevel = 3,
 		moveLimit = 2.5,
+		gearOnMount = 0.5,
 	},
 	-- Client decorations (S20, DESIGN §3.7): chunk size and radius per "World detail" setting (studs).
 	DecorChunk = 128,
@@ -633,9 +703,24 @@ local Config = {
 		useMoveLimit = 3,
 	},
 	-- Owner 2026-12-10 (the first hour): the golden world guide keeps leading a new character after the tutorial, up to
-	-- this level (Logic/StoryGuide); not a balance number.
+	-- this level (Logic/StoryGuide); not a balance number. start-R02 (owner 2026-12-15): 15 -> 20, the end of chapter I.
 	Onboarding = {
-		guideMaxLevel = 15,
+		guideMaxLevel = 20,
+		-- start-R02 (owner 2026-12-15, Logic/HudReveal): the HUD grows with the level after the tutorial; a view not
+		-- listed shows when the tutorial ends. `peek`: from this level the views of a later level (`locked`) stand
+		-- grey with a padlock and their level; the others stay hidden until their level.
+		hud = {
+			premium = 3,
+			party = 3,
+			friends = 3,
+			season = 5,
+			guild = 10, -- or once the character is in a guild
+			rankings = 10,
+			bloodmoon = 10,
+			whatsnew = 10,
+			vip = 20,
+		},
+		hudPeek = 18,
 	},
 	-- Quest marks (S98, DESIGN-15 §3.1): an offer more than `greyGap` levels under the character shows a grey "!"
 	-- instead of a gold one.
@@ -998,6 +1083,21 @@ local Config = {
 		maxWant = 4,
 		maxMembers = 5,
 		publishEvery = 1,
+		-- audit 2026-12-15: the board across servers (Finder/Global: a MemoryStore sorted map; reads every globalEvery s,
+		-- at most globalCount entries; an own entry lives globalTtl s and is written again every globalWriteEvery s or at
+		-- a change), at most maxShown listings to a client; the chat line of a matching listing at most once per
+		-- notifyEvery s; "players near your level" = within nearBand levels; a join request waits requestSeconds s;
+		-- an auto-renewed listing is renewed renewBefore s before it ends.
+		globalMap = "finder1",
+		globalEvery = 15,
+		globalCount = 60,
+		globalTtl = 120,
+		globalWriteEvery = 45,
+		maxShown = 40,
+		notifyEvery = 120,
+		nearBand = 5,
+		requestSeconds = 30,
+		renewBefore = 30,
 	},
 	-- S134f: after-fight meter (Logic/FightStats, FightLogService, FightLogController): shortest fight with a
 	-- summary (s), summaries kept on the client, seconds the small card stays. Not balance.
@@ -1236,6 +1336,9 @@ local Config = {
 			mythic = { id = "essence_crystal", n = 1 },
 		},
 	},
+	-- audyt-spolecznosc 2026-12-15 (PartyService): a member who loses the connection keeps the place this long; back
+	-- in time, they rejoin the party (and lead again, unless the lead was handed on by hand). Not balance.
+	PartyReconnectSeconds = 180,
 	-- Streaming (S20, decision in docs/DECYZJE.md): also set in default.project.json (Workspace properties).
 	StreamingTargetRadius = 512,
 	StreamingMinRadius = 128,

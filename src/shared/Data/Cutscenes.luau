@@ -17,6 +17,7 @@
 local Areas = require("./Areas")
 local CavePlan = require("../Logic/CavePlan")
 local Npcs = require("./Npcs")
+local Town = require("./Town")
 
 export type Shot = {
 	-- "city": Town.city.selectCamera; "point": map, x, z; "npc": an NPC (yaw = its facing); "anchor": a quest
@@ -62,6 +63,24 @@ export type Scene = {
 	clock: number?, -- show the shot's map at this time of day (0..24); nil = as it is now
 	props: { Prop }?, -- S105: story props built for the shot (the Thorn in the dragon's lair, a lantern)
 }
+
+-- start-R02 (audit "pierwsza godzina", P1 / P7 / godzina P3): the intro moments outside the quest queue (INTRO below,
+-- played by IntroController, saved by IntroService in quests.scenes under INTRO.flags). A flight is a few legs, each a
+-- Catmull-Rom path of keys on one map: the eye at (x, z) `h` studs over the terrain there, looking at (lx, lz) `lh`
+-- over the terrain there; `t` is the key's moment in the leg (0..1). Legs on different maps are joined by a white
+-- frost cut; the last leg may end behind the player's back (`toPlayer`). Events fire `at` seconds into their leg.
+export type FlightKey = { t: number, x: number, z: number, h: number, lx: number, lz: number, lh: number }
+export type FlightEventKind = "title" | "gust" | "dragon" | "bell" | "snow"
+export type FlightEvent = { at: number, kind: FlightEventKind }
+export type FlightLeg = {
+	map: string,
+	seconds: number,
+	clock: number?, -- show the leg's map at this time of day (nil: as it is now)
+	keys: { FlightKey },
+	events: { FlightEvent }?,
+	toPlayer: boolean?, -- the leg's path ends behind the player (the player's map only; else a cut to the player)
+}
+export type Flight = { legs: { FlightLeg }, title: string, epithet: string, music: string }
 
 -- Who speaks: locale keys of speakers that are not NPCs or bosses.
 local WHO: { [string]: string } = {
@@ -151,15 +170,17 @@ end
 -- several are queued).
 local list: { Scene } = {
 	{
-		-- the chapter card over the city when the first quest is taken
+		-- the chapter card over the city when the first quest is taken. start-R02: the arrival flight (INTRO.arrival)
+		-- shows the city and its name first, so the card names the chapter and keeps one line of narration (the
+		-- captain's own window says the rest)
 		id = "ch1_open",
 		kind = "chapter",
 		quest = "arrival",
 		on = "accept",
 		shot = { kind = "city", push = 30, orbit = 6 },
 		title = "cutscene.ch1_open.title",
-		subtitle = "story.chapter.1",
-		lines = { line("captain", "cutscene.ch1_open.l1"), line("captain", "cutscene.ch1_open.l2") },
+		subtitle = "cutscene.ch1_open.subtitle",
+		lines = { line(nil, "cutscene.ch1_open.l1") },
 	},
 	{
 		-- Mira on the road behind the Meadows gate (the eye on the gate's side, looking east)
@@ -1021,6 +1042,129 @@ local list: { Scene } = {
 	},
 }
 
+-- start-R02: the intro moments. Every point comes from the world's data (the city's east gate, market hall and town
+-- hall, the Meadows gate behind the city portal, the Frost Peaks' horn summit), so a rebuilt world moves the shots
+-- with it; the offsets and heights below are the only hand-set numbers (looks, not balance).
+local function cityGate(id: string): { x: number, z: number, out: { number } }
+	for _, gate in Town.city.gates do
+		if gate.id == id then
+			return gate :: any
+		end
+	end
+	error(`Cutscenes: no city gate {id}`)
+end
+local function citySpecial(id: string): Town.Special
+	return assert(Town.special(id), id)
+end
+local function site(mapId: string, id: string): { x: number, z: number }
+	return assert((Areas.byMap :: any)[mapId].sites[id], `{mapId}.{id}`)
+end
+
+local function key(t: number, x: number, z: number, h: number, lx: number, lz: number, lh: number): FlightKey
+	return { t = t, x = x, z = z, h = h, lx = lx, lz = lz, lh = lh }
+end
+
+local function event(at: number, kind: FlightEventKind): FlightEvent
+	return { at = at, kind = kind }
+end
+
+local EAST = cityGate("east") -- the gate the Meadows road leaves by (x, z, out = its outward direction)
+local HALL = citySpecial("hala") -- the market hall in the middle of the square
+local BELFRY = citySpecial("ratusz") -- the town hall and its bell tower
+local GATE = site("meadows", "gate") -- the timber gate over the road behind the Meadows' city portal
+local SUMMIT = site("frostpeak", "summit") -- the horn's summit with its snow plume
+local OUT_X, OUT_Z = EAST.out[1], EAST.out[2]
+
+local INTRO = {
+	-- character.quests.scenes keys (false = owed, true = seen; no key = not decided yet, IntroService decides on entry)
+	flags = table.freeze({ arrival = "introArrival", omen = "introOmen", kill = "introKill", skill = "introSkill" }),
+	-- the player attribute the tutorial waits for (true: the arrival is over, skipped or not owed)
+	attribute = "VaelIntroDone",
+	-- seconds after entering with the arrival owed when the server sets the attribute anyway (a client that never
+	-- reports); the scene stays owed
+	serverWait = 180,
+	cut = 0.35, -- seconds of each half of the white cut between legs
+	clearance = 9, -- the eye stays at least this far over roofs and rocks under it
+	-- sounds (Data/AudioIds upload names; a missing one is silence)
+	sounds = table.freeze({ roar = "vs_mob_dragon_aggro_1", bell = "vs_boss_phase_1" }),
+	arrival = {
+		title = "intro.arrival.title",
+		epithet = "intro.arrival.epithet",
+		music = "ch1_open", -- the story scene whose mood plays (Data/Music.SCENE_MOOD: epic)
+		legs = {
+			{
+				-- the snowy horn of the Frost Peaks in the evening light
+				map = "frostpeak",
+				seconds = 4.5,
+				clock = 17.6,
+				keys = {
+					key(0, SUMMIT.x - 330, SUMMIT.z + 160, 80, SUMMIT.x, SUMMIT.z, 40),
+					key(0.5, SUMMIT.x - 260, SUMMIT.z + 70, 66, SUMMIT.x + 10, SUMMIT.z - 10, 36),
+					key(1, SUMMIT.x - 200, SUMMIT.z - 20, 56, SUMMIT.x + 20, SUMMIT.z - 40, 30),
+				},
+				events = { event(0, "snow") },
+			},
+			{
+				-- low over the Meadows along the road to the gate of the city
+				map = "meadows",
+				seconds = 4,
+				clock = 17.6,
+				keys = {
+					key(0, GATE.x + 330, GATE.z + 60, 50, GATE.x + 120, GATE.z, 8),
+					key(0.5, GATE.x + 200, GATE.z + 30, 38, GATE.x, GATE.z, 10),
+					key(1, GATE.x + 90, GATE.z + 12, 30, GATE.x - 60, GATE.z, 14),
+				},
+			},
+			{
+				-- over the fields to the east gate, over the walls and roofs to the square, the town hall's bell, down
+				-- behind the player
+				map = "city",
+				seconds = 11,
+				keys = {
+					key(0, EAST.x + OUT_X * 200, EAST.z + OUT_Z * 200 + 30, 60, EAST.x, EAST.z, 22),
+					key(
+						0.22,
+						EAST.x + OUT_X * 45,
+						EAST.z + OUT_Z * 45 + 10,
+						46,
+						(EAST.x + HALL.x) / 2,
+						(EAST.z + HALL.z) / 2,
+						8
+					),
+					key(0.48, HALL.x + 150, HALL.z - 10, 58, HALL.x, HALL.z, 6),
+					key(0.72, BELFRY.x + 60, BELFRY.z + 40, 44, BELFRY.x, BELFRY.z, 28),
+				},
+				toPlayer = true,
+				events = {
+					event(0.8, "title"),
+					event(3.8, "gust"),
+					event(4.0, "dragon"),
+					event(7.6, "bell"),
+				},
+			},
+		},
+	} :: Flight,
+	-- the omen on the road (godzina P3): after `kills` kills on `map` in one session a figure in a grey cloak stands
+	-- on the highest ground `near`..`far` studs ahead (within `arc` degrees each side), frosted tracks lead to it, it
+	-- vanishes in frost and Mira says one line
+	omen = table.freeze({
+		map = "meadows",
+		kills = 5,
+		seconds = 7,
+		look = "ilvar",
+		speaker = "scout_meadows",
+		line = "intro.omen.l1",
+		near = 38,
+		far = 62,
+		arc = 60,
+		music = "voiceOfWinter", -- (dark mood)
+		calm = 2.5, -- seconds without damage taken before it plays
+	}),
+	-- the first kill and the first skill (P7)
+	firstKill = table.freeze({ color = "#F2D27A", coin = "#E8B83A" }),
+	firstSkill = table.freeze({ seconds = 3.2, epithet = "intro.firstSkill.epithet" }),
+}
+
 -- S134h: a shot in a scaled cave (Logic/CavePlan) is written in plan units: its point, figures and props are drawn
 -- scaled here, once (anchors come scaled from Areas.anchorById).
 for _, scene in list do
@@ -1065,4 +1209,5 @@ return table.freeze({
 	end,
 	WHO = table.freeze(WHO),
 	FIGURES = table.freeze(FIGURES),
+	INTRO = INTRO,
 })

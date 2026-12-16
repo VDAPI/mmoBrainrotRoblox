@@ -5,6 +5,7 @@
 
 local Bases = require("./Items/Bases")
 local Elements = require("./Elements")
+local PetTreats = require("./PetTreats")
 local Rarities = require("./Rarities")
 
 export type Entry = {
@@ -19,6 +20,9 @@ export type Entry = {
 	level: number?, -- character level needed to buy
 	classes: { string }?, -- classes that can use it (S95: only they can buy it, Logic/ShopPrice.usableBy)
 	needsPaths: boolean?, -- S57: sold only to classes that have paths in Data/Paths (Logic/ShopPrice.offered)
+	-- owner 2026-12-15: at most this many a UTC day per account (only the Trainer's Tracker's Rusk; ShopService counts
+	-- it in account.pets.daily.bought)
+	perDay: number?,
 }
 
 export type ShopDef = {
@@ -75,6 +79,18 @@ local function potions(): { Entry }
 	return list
 end
 
+-- Owner 2026-12-15 (pets variant A): the Trainer sells the treats of Data/PetTreats that name her (price and limit there).
+local function trainer(): { Entry }
+	local list = {}
+	for _, treat in PetTreats.list do
+		local shop = treat.shop
+		if shop and shop.npc == "trainer" then
+			table.insert(list, { item = treat.id, pricePerLevel = shop.pricePerLevel, perDay = shop.perDay })
+		end
+	end
+	return list
+end
+
 local SHOPS: { [string]: ShopDef } = {
 	healer = { id = "healer", entries = potions() },
 	merchant = {
@@ -107,6 +123,7 @@ local SHOPS: { [string]: ShopDef } = {
 	-- S27: tools sold where they are needed (Wit by Toad Pond, Dobromir at the Old Quarry).
 	fisher = { id = "fisher", entries = { { item = "fishing_rod" }, { item = "potion_hp_1" } } },
 	miner = { id = "miner", entries = { { item = "pickaxe" }, { item = "potion_hp_2" } } },
+	trainer = { id = "trainer", entries = trainer() },
 	teacher = {
 		id = "teacher",
 		entries = {

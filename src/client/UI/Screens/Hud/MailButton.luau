@@ -9,6 +9,8 @@
 -- column of panels above (Logic/HudStack.MAIL).
 -- UI plan phase 2 (one place for "something waits"): PC and tablet in the row under the minimap (Hud/WaitingRow,
 -- `InRow`); the corner's envelope is the phone's only (its own place by the skill arc).
+-- audyt-spolecznosc 2026-12-15 (P4): the number counts only NEW parcels (not opened yet, Logic/Mail.badge); the
+-- envelope stays without a number while something is still to collect (Logic/Mail.waiting).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -61,7 +63,7 @@ local function MailButton(scope: Scope, props: Props): Instance
 			then UDim2.fromOffset(ROW, ROW)
 			else PhoneLayout.Size(scope, "mail", UDim2.fromOffset(SPOT.w, SPOT.h)),
 		Visible = scope:Computed(function(use): boolean
-			return use(count) > 0 and use(PhoneLayout.Compact) ~= inRow
+			return Mail.waiting(use(state)) and use(PhoneLayout.Compact) ~= inRow
 		end),
 		AutoButtonColor = false,
 		BackgroundColor3 = Theme.Iron.Surface,
@@ -92,6 +94,9 @@ local function MailButton(scope: Scope, props: Props): Instance
 			}),
 			scope:New("TextLabel")({
 				Name = "Count",
+				Visible = scope:Computed(function(use): boolean
+					return use(count) > 0
+				end),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(1, -6, 0, 6),
 				Size = UDim2.fromOffset(22, 22),
@@ -116,7 +121,8 @@ local function MailButton(scope: Scope, props: Props): Instance
 		scope,
 		button :: GuiObject,
 		scope:Computed(function(use): string
-			return Text.get(use, "hud.mail", { count = use(count) })
+			local n = use(count)
+			return if n > 0 then Text.get(use, "hud.mail.new", { count = n }) else Text.get(use, "hud.mail.waiting")
 		end)
 	)
 	return button

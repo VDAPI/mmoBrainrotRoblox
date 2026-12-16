@@ -1,16 +1,16 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 718a702d (`wiki/src/data/meta.json`).
+> Odcisk danych d8108923 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
 | Rzadkość | Kolor | Bonusy | Efekty legendarne | Efekty mityczne | Mnożnik statystyk | Mnożnik zakresu linii | Mnożnik wartości |
 |---|---|---|---|---|---|---|---|
 | Zwykły | `#9DA3AB` | 0 | 0 | 0 | ×1 | ×1 | ×1 |
-| Unikatowy | `#F2D33A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
-| Heroiczny | `#3D8BFF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
-| Legendarny | `#FF9F1C` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
+| Unikatowy | `#F7E36A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
+| Heroiczny | `#4C95FF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
+| Legendarny | `#FF7F1F` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
 | Mityczny | `#E5302A` | 3 | 1 | 1 | ×1,22 | ×1,1 | ×40 |
 
 ## Efekty przedmiotów Legendarnych i Mitycznych
@@ -656,6 +656,7 @@ Cecha: **Rana rąbana**: 15%: rana 36% ciosu w 4 s
 | Żelazny Topór Bojowy | 10 | obr. 47, szybkość 0,8 | 80 | — |
 | Wzmocniony Topór Bojowy | 15 | obr. 66, szybkość 0,8 | 120 | 600 |
 | Stalowy Topór Bojowy | 20 | obr. 85, szybkość 0,8 | 160 | — |
+| Topór Wodza Goblinów | 20 | obr. 85, szybkość 0,8 | 160 | — |
 | Hartowany Topór Bojowy | 25 | obr. 103, szybkość 0,8 | 200 | 1000 |
 | Srebrny Topór Bojowy | 30 | obr. 122, szybkość 0,8 | 240 | — |
 | Szlachetny Topór Bojowy | 35 | obr. 140, szybkość 0,8 | 280 | 1400 |
@@ -717,6 +718,7 @@ Cecha: **Łatwy cel**: +9% na celach pod kontrolą
 | Szlachetna Kusza | 35 | obr. 128, szybkość 0,75 | 280 | 1400 |
 | Runiczna Kusza | 40 | obr. 145, szybkość 0,75 | 320 | — |
 | Mithrilowa Kusza | 45 | obr. 162, szybkość 0,75 | 360 | 1800 |
+| Kusza Żałobnej Straży | 45 | obr. 162, szybkość 0,75 | 360 | — |
 | Elfia Kusza | 50 | obr. 179, szybkość 0,75 | 400 | — |
 | Obsydianowa Kusza | 55 | obr. 196, szybkość 0,75 | 440 | 2200 |
 | Adamantytowa Kusza | 60 | obr. 213, szybkość 0,75 | 480 | — |
@@ -745,6 +747,7 @@ Cecha: **Wstrząs**: 7%: ogłuszenie 0,5 s
 | Szlachetny Cep | 35 | obr. 95, obr. mag. 100, szybkość 0,95 | 280 | 1400 |
 | Runiczny Cep | 40 | obr. 108, obr. mag. 113, szybkość 0,95 | 320 | — |
 | Mithrilowy Cep | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | 1800 |
+| Kiścień Całunu | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | — |
 | Elfi Cep | 50 | obr. 133, obr. mag. 139, szybkość 0,95 | 400 | — |
 | Obsydianowy Cep | 55 | obr. 146, obr. mag. 152, szybkość 0,95 | 440 | 2200 |
 | Adamantytowy Cep | 60 | obr. 159, obr. mag. 166, szybkość 0,95 | 480 | — |
@@ -778,6 +781,7 @@ Cecha: **Niszczenie pancerza**: Pancerz celu −5%, do 25%, 6 s
 | Adamantytowy Młot Wojenny | 60 | obr. 251, szybkość 0,75 | 480 | — |
 | Królewski Młot Wojenny | 65 | obr. 271, szybkość 0,75 | 520 | 2600 |
 | Płomienny Młot Wojenny | 70 | obr. 291, szybkość 0,75 | 560 | — |
+| Młot Wulkanicznej Kuźni | 70 | obr. 291, szybkość 0,75 | 560 | — |
 | Gwiezdny Młot Wojenny | 75 | obr. 311, szybkość 0,75 | 600 | 3000 |
 | Tytanowy Młot Wojenny | 80 | obr. 331, szybkość 0,75 | 640 | — |
 | Pradawny Młot Wojenny | 85 | obr. 351, szybkość 0,75 | 680 | 3400 |
@@ -812,6 +816,7 @@ Cecha: **Bełt przeciwpancerny**: Ignoruje 20% pancerza
 | Niebiańska Ciężka Kusza | 90 | obr. 377, szybkość 0,62 | 720 | — |
 | Eteryczna Ciężka Kusza | 95 | obr. 398, szybkość 0,62 | 760 | 3800 |
 | Smocza Ciężka Kusza | 100 | obr. 418, szybkość 0,62 | 800 | — |
+| Kusza Łuskołamacza | 100 | obr. 418, szybkość 0,62 | 800 | — |
 
 #### Kostur Święty (`holystaff`) · Kapłan
 
@@ -834,6 +839,7 @@ Cecha: **Zbawczy cios**: 2,5% obrażeń leczy rannego
 | Adamantytowy Kostur Święty | 60 | obr. 69, obr. mag. 207, szybkość 0,8 | 480 | — |
 | Królewski Kostur Święty | 65 | obr. 75, obr. mag. 224, szybkość 0,8 | 520 | 2600 |
 | Płomienny Kostur Święty | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
+| Kostur Płonącej Modlitwy | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
 | Gwiezdny Kostur Święty | 75 | obr. 86, obr. mag. 257, szybkość 0,8 | 600 | 3000 |
 | Tytanowy Kostur Święty | 80 | obr. 91, obr. mag. 273, szybkość 0,8 | 640 | — |
 | Pradawny Kostur Święty | 85 | obr. 97, obr. mag. 290, szybkość 0,8 | 680 | 3400 |
@@ -862,6 +868,7 @@ Cecha: **Siła krytyka**: +20 pkt obrażeń krytycznych
 | Adamantytowy Łuk Długi | 60 | obr. 203, szybkość 0,78 | 480 | — |
 | Królewski Łuk Długi | 65 | obr. 219, szybkość 0,78 | 520 | 2600 |
 | Płomienny Łuk Długi | 70 | obr. 235, szybkość 0,78 | 560 | — |
+| Łuk Popielnej Cięciwy | 70 | obr. 235, szybkość 0,78 | 560 | — |
 | Gwiezdny Łuk Długi | 75 | obr. 251, szybkość 0,78 | 600 | 3000 |
 | Tytanowy Łuk Długi | 80 | obr. 268, szybkość 0,78 | 640 | — |
 | Pradawny Łuk Długi | 85 | obr. 284, szybkość 0,78 | 680 | 3400 |
@@ -918,6 +925,7 @@ Cecha: **Pieczęć runiczna**: Stoisz 1,5 s: obrażenia +5,5%
 | Adamantytowy Kostur Runiczny | 60 | obr. 0, obr. mag. 242, szybkość 0,72 | 480 | — |
 | Królewski Kostur Runiczny | 65 | obr. 0, obr. mag. 261, szybkość 0,72 | 520 | 2600 |
 | Płomienny Kostur Runiczny | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
+| Runiczny Kostur Azgora | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
 | Gwiezdny Kostur Runiczny | 75 | obr. 0, obr. mag. 299, szybkość 0,72 | 600 | 3000 |
 | Tytanowy Kostur Runiczny | 80 | obr. 0, obr. mag. 319, szybkość 0,72 | 640 | — |
 | Pradawny Kostur Runiczny | 85 | obr. 0, obr. mag. 338, szybkość 0,72 | 680 | 3400 |
@@ -940,6 +948,7 @@ Cecha: **Podwójne cięcie**: Co 5. cios drugie cięcie 58%
 | Srebrna Szabla | 30 | obr. 61, szybkość 1,4 | 240 | — |
 | Szlachetna Szabla | 35 | obr. 71, szybkość 1,4 | 280 | 1400 |
 | Runiczna Szabla | 40 | obr. 80, szybkość 1,4 | 320 | — |
+| Szabla Królowej Krypt | 45 | obr. 89, szybkość 1,4 | 360 | — |
 | Mithrilowa Szabla | 45 | obr. 89, szybkość 1,4 | 360 | 1800 |
 | Elfia Szabla | 50 | obr. 99, szybkość 1,4 | 400 | — |
 | Obsydianowa Szabla | 55 | obr. 108, szybkość 1,4 | 440 | 2200 |
@@ -963,6 +972,7 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 | Solidne Berło | 5 | obr. 7, obr. mag. 19, szybkość 1 | 40 | 200 |
 | Żelazne Berło | 10 | obr. 11, obr. mag. 31, szybkość 1 | 80 | — |
 | Wzmocnione Berło | 15 | obr. 16, obr. mag. 43, szybkość 1 | 120 | 600 |
+| Berło Wojennego Bębna | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
 | Stalowe Berło | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
 | Hartowane Berło | 25 | obr. 24, obr. mag. 67, szybkość 1 | 200 | 1000 |
 | Srebrne Berło | 30 | obr. 29, obr. mag. 79, szybkość 1 | 240 | — |
@@ -980,6 +990,7 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 | Niebiańskie Berło | 90 | obr. 82, obr. mag. 224, szybkość 1 | 720 | — |
 | Eteryczne Berło | 95 | obr. 86, obr. mag. 237, szybkość 1 | 760 | 3800 |
 | Smocze Berło | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
+| Berło Vaelgratha | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
 
 #### Łuk Krótki (`shortbow`) · Łowca
 
@@ -992,6 +1003,7 @@ Cecha: **Nękanie**: 6%: cel 20% wolniejszy, 2 s
 | Żelazny Łuk Krótki | 10 | obr. 25, szybkość 1,3 | 80 | — |
 | Wzmocniony Łuk Krótki | 15 | obr. 35, szybkość 1,3 | 120 | 600 |
 | Stalowy Łuk Krótki | 20 | obr. 45, szybkość 1,3 | 160 | — |
+| Łuk Zwiadowcy Grimroka | 20 | obr. 45, szybkość 1,3 | 160 | — |
 | Hartowany Łuk Krótki | 25 | obr. 55, szybkość 1,3 | 200 | 1000 |
 | Srebrny Łuk Krótki | 30 | obr. 65, szybkość 1,3 | 240 | — |
 | Szlachetny Łuk Krótki | 35 | obr. 75, szybkość 1,3 | 280 | 1400 |
@@ -1036,6 +1048,7 @@ Cecha: **Przeszycie**: Wróg za celem dostaje 55%
 | Niebiańska Włócznia | 90 | obr. 312, szybkość 0,88 | 720 | — |
 | Eteryczna Włócznia | 95 | obr. 329, szybkość 0,88 | 760 | 3800 |
 | Smocza Włócznia | 100 | obr. 346, szybkość 0,88 | 800 | — |
+| Włócznia Smoczego Upadku | 100 | obr. 346, szybkość 0,88 | 800 | — |
 
 #### Kostur (`staff`) · Mag
 
@@ -1052,6 +1065,7 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 | Srebrny Kostur | 30 | obr. 0, obr. mag. 106, szybkość 0,85 | 240 | — |
 | Szlachetny Kostur | 35 | obr. 0, obr. mag. 122, szybkość 0,85 | 280 | 1400 |
 | Runiczny Kostur | 40 | obr. 0, obr. mag. 138, szybkość 0,85 | 320 | — |
+| Kostur Grobowej Ciszy | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | — |
 | Mithrilowy Kostur | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | 1800 |
 | Elfi Kostur | 50 | obr. 0, obr. mag. 171, szybkość 0,85 | 400 | — |
 | Obsydianowy Kostur | 55 | obr. 0, obr. mag. 187, szybkość 0,85 | 440 | 2200 |
@@ -1064,6 +1078,7 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 | Niebiański Kostur | 90 | obr. 0, obr. mag. 300, szybkość 0,85 | 720 | — |
 | Eteryczny Kostur | 95 | obr. 0, obr. mag. 316, szybkość 0,85 | 760 | 3800 |
 | Smoczy Kostur | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
+| Kostur Mroźnego Skrzydła | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
 
 #### Miecz (`sword1h`) · Wojownik
 
@@ -1132,6 +1147,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Żelazna Różdżka | 10 | obr. 0, obr. mag. 28, szybkość 1,15 | 80 | — |
 | Wzmocniona Różdżka | 15 | obr. 0, obr. mag. 39, szybkość 1,15 | 120 | 600 |
 | Stalowa Różdżka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
+| Różdżka Szamana Grimroka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
 | Hartowana Różdżka | 25 | obr. 0, obr. mag. 61, szybkość 1,15 | 200 | 1000 |
 | Srebrna Różdżka | 30 | obr. 0, obr. mag. 72, szybkość 1,15 | 240 | — |
 | Szlachetna Różdżka | 35 | obr. 0, obr. mag. 83, szybkość 1,15 | 280 | 1400 |
@@ -1159,17 +1175,21 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Rozłupywacz Grimroka | Grimrok, Wódz Goblinów | 20 | obr. 72, szybkość 1,05 | +{v}% Ataku fizycznego +6%, +{v} Siły +6, Przeciw ludziom i plemionom +{v}% +12% |
 | Kieł Wodza | Grimrok, Wódz Goblinów | 20 | Atak magiczny % 5,2, Atak fizyczny % 5,2 | +{v}% Szansy na krytyk +4%, +{v}% Wampiryzmu +2%, +{v} Zręczności +6 |
 | Totem Plemienia | Grimrok, Wódz Goblinów | 20 | Pancerz 27,7, hp 83,2, Odporność magiczna 27,7 | +{v} Witalności +6, +{v}% Życia +5%, Odporność na ludzi i plemiona {v}% +8% |
+| Amulet Wiecznej Zimy | — | 100 | hp 856,8 | +{v} Intelektu +26, Przebicie magii {v}% +9%, +{v}% Odporności na lód +16% |
 | Topór Praojca | — | 100 | obr. 535, szybkość 0,8 | +{v}% Ataku fizycznego +12%, +{v} Siły +38, +{v}% Obrażeń krytycznych +44% |
 | Łuk Zamieci | — | 100 | obr. 465, szybkość 0,78 | +{v}% Ataku fizycznego +8%, +{v} Zręczności +29, +{v}% Szansy na krytyk +4% |
 | Pastorał Pierwszego Śniegu | — | 100 | obr. 158, obr. mag. 475, szybkość 0,8 | +{v}% Ataku magicznego +10%, +{v} Intelektu +30, +{v}% mocy leczenia +11% |
 | Korona Szronowego Kurhanu | — | 100 | Pancerz 204,4, hp 257,6 | +{v} Witalności +26, +{v} Pancerza +110, +{v}% Odporności na lód +16% |
 | Płaszcz Białej Grani | — | 100 | Pancerz 242,2, Unik 3,5, hp 357 | +{v} Zręczności +28, +{v}% Życia +7%, +{v}% Odporności na lód +16% |
+| Pierścień Szronowej Cięciwy | — | 100 | Atak magiczny % 9,1, Atak fizyczny % 9,1 | +{v} Zręczności +26, +{v}% Szansy na krytyk +4%, +{v}% Odporności na lód +16% |
 | Szata Lodowego Snu | — | 100 | Pancerz 142,8, hp 214,2, mana 357, Odporność magiczna 198,8 | +{v} Intelektu +28, +{v} Many +200, +{v}% Odporności na lód +16% |
 | Tarcza z Kurhanu | — | 100 | Pancerz 228,2, hp 574 | +{v} Pancerza +185, +{v}% Życia +7%, +{v}% Odporności na lód +16% |
 | Kostur Wiecznej Zimy | — | 100 | obr. 0, obr. mag. 465, szybkość 0,85 | +{v}% Ataku magicznego +10%, +{v} Intelektu +32, Przebicie magii {v}% +11% |
 | Łuk Zawodzących Cieni | Morvane, Królowa Krypt | 45 | obr. 152, szybkość 1 | +{v}% Ataku fizycznego +6%, +{v} Zręczności +10, +{v}% szansy na zatrucie +5% |
 | Berło Krypt | Morvane, Królowa Krypt | 45 | obr. 53, obr. mag. 146, szybkość 1 | +{v}% Ataku magicznego +8%, +{v} Intelektu +12, +{v}% mocy leczenia +8% |
 | Całun Królowej | Morvane, Królowa Krypt | 45 | Pancerz 59,2, hp 89,5, mana 148,7, Odporność magiczna 81,9 | +{v} Intelektu +14, +{v} Many +120, Odporność na nieumarłych {v}% +10% |
+| Pancerz Strażnika Krypty | Morvane, Królowa Krypt | 45 | Pancerz 141,1, hp 177,7 | +{v} Witalności +14, +{v}% Życia +5%, Odporność na nieumarłych {v}% +10% |
+| Łuk z Żebra Smoka | Vaelgrath, Smok Mrozu | 100 | obr. 328, szybkość 1 | +{v}% Ataku fizycznego +8%, +{v} Zręczności +29, +{v}% Obrażeń krytycznych +18% |
 | Oko Zimy | Vaelgrath, Smok Mrozu | 100 | Atak magiczny % 15,1 | +{v}% Ataku magicznego +8%, +{v} Intelektu +29, Przebicie magii {v}% +10% |
 | Kieł Vaelgratha | Vaelgrath, Smok Mrozu | 100 | obr. 456, szybkość 0,85 | +{v}% Ataku fizycznego +11%, +{v} Siły +35, +{v}% Obrażeń krytycznych +40% |
 | Łuska Smoka Mrozu | Vaelgrath, Smok Mrozu | 100 | Pancerz 205,4, hp 516,6 | +{v} Pancerza +160, +{v}% Życia +7%, Odporność na smoki {v}% +10% |
@@ -1183,50 +1203,67 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Kieł Dzika | 7 | — | kowal (200 przepisów) |
 | Krucze Pióro | 7 | — | kowal (54 przepisów), alchemik (3 receptur) |
 | Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
-| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (1 receptur) |
+| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (2 receptur) |
 | Kora Enta | 28 | — | kowal (60 przepisów) |
-| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów), alchemik (3 receptur) |
+| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
-| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (15 receptur) |
+| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
+| Czarna Perła | 150 | — | — |
+| Odłamek Żaru | 60 | — | alchemik (1 receptur) |
+| Odłamek Mrozu | 100 | — | alchemik (1 receptur) |
+| Atrament Mątwy | 30 | — | — |
+| Perła | 40 | — | — |
+| Kłącze Tataraku | 6 | — | — |
 | Karp | 6 | — | — |
+| Żarowąż | 3000 | — | — |
+| Dorsz | 22 | — | — |
+| Mątwa | 34 | — | — |
 | Węgorz Bagienny | 24 | — | alchemik (1 receptur) |
+| Żarołuska | 70 | — | — |
+| Mroźna Paszcza | 4500 | — | — |
 | Złotopłetwy | 300 | — | alchemik (1 receptur) |
+| Lodowy Sum | 125 | — | — |
 | Lodopłetwy | 110 | — | — |
+| Ryba-Latarnia | 60 | — | — |
+| Makrela | 16 | — | — |
 | Magmopłetwy | 55 | — | — |
+| Król Mgieł | 1500 | — | — |
+| Rekin Mgielny | 46 | — | — |
+| Stary Wąsacz | 800 | — | — |
 | Szczupak | 14 | — | — |
-| Mroźna Łuska | 120 | — | kowal (392 przepisów) |
+| Mroźna Łuska | 120 | — | kowal (392 przepisów), alchemik (1 receptur) |
 | Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
-| Ucho Goblina | 10 | — | kowal (6 przepisów) |
-| Rdzeń Golema | 70 | — | kowal (15 przepisów) |
+| Ucho Goblina | 10 | — | kowal (6 przepisów), alchemik (3 receptur) |
+| Rdzeń Golema | 70 | — | kowal (15 przepisów), alchemik (1 receptur) |
 | Proch z Kurhanu | 30 | — | kowal (25 przepisów) |
 | Pióro Harpii | 115 | — | kowal (21 przepisów) |
-| Ognik | 28 | zbieractwo | alchemik (6 receptur) |
-| Szronolist | 60 | zbieractwo | alchemik (6 receptur) |
-| Wiązówka | 5 | zbieractwo | alchemik (5 receptur) |
-| Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
-| Psianka | 12 | zbieractwo | alchemik (6 receptur) |
+| Ognik | 28 | zbieractwo | alchemik (10 receptur) |
+| Szronolist | 60 | zbieractwo | alchemik (10 receptur) |
+| Wiązówka | 5 | zbieractwo | alchemik (14 receptur) |
+| Księżycowy Płatek | 120 | zbieractwo | alchemik (7 receptur) |
+| Psianka | 12 | zbieractwo | alchemik (4 receptur) |
 | Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów), alchemik (1 receptur) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (910 przepisów), alchemik (5 receptur) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
 | Skóra Mamuta | 125 | — | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
 | Ruda Miedzi | 6 | zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
-| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (3 receptur) |
-| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów), alchemik (2 receptur) |
-| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów), alchemik (2 receptur) |
-| Żarzące Serce | 200 | — | kowal (240 przepisów), alchemik (2 receptur) |
-| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (1 receptur) |
-| Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (2 receptur) |
-| Gwiezdny Metal | 600 | — | kowal (54 przepisów), alchemik (1 receptur) |
+| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (2 receptur) |
+| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
+| Ruda Srebra | 35 | zbieractwo | kowal (692 przepisów) |
+| Żarzące Serce | 200 | alchemik | kowal (240 przepisów), alchemik (2 receptur) |
+| Rdzeń Mrozu | 400 | alchemik | kowal (338 przepisów), alchemik (8 receptur) |
+| Serce Starodrzewu | 40 | alchemik | kowal (90 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | alchemik | kowal (242 przepisów), alchemik (2 receptur) |
+| Gwiezdny Metal | 600 | — | kowal (55 przepisów) |
 | Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
 | Totem Szamana | 14 | — | kowal (10 przepisów) |
 | Pajęczy Jedwab | 12 | — | kowal (40 przepisów), alchemik (2 receptur) |
-| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (2 receptur) |
+| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (3 receptur) |
 | Jad Ropuchy | 6 | — | kowal (50 przepisów), alchemik (3 receptur) |
 | Kieł Trolla | 28 | — | kowal (125 przepisów) |
-| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (1 receptur) |
+| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (2 receptur) |
 | Wiedźmi Talizman | 34 | — | kowal (15 przepisów) |
 | Wilcza Skóra | 4 | — | kowal (24 przepisów), alchemik (2 receptur) |
 | Skóra Wywerny | 65 | — | kowal (60 przepisów) |
@@ -1245,9 +1282,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Plecak Wędrowca | Plecak | 8 | 45 miejsc | — | 375 |
 | Plecak Łowcy | Plecak | 15 | 60 miejsc | — | 1250 |
 | Wzmocniony Plecak | Plecak | 25 | 80 miejsc | — | 7500 |
-| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1000 |
-| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1500 |
-| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 2000 |
+| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1 |
+| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1 |
+| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 1 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 20 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 80 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 180 |
@@ -1278,7 +1315,26 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Lód | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
-| Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Potrzebna do łowienia. | 300 | 25 |
+| Prosta Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Łowi w słodkiej wodzie; lepsze wędki ma Mistrz Wędkarski. | 300 | 25 |
+| Duży Napar Energii | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Energii | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Energii | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Duży Napar Życia | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Życia | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Życia | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Duży Napar Many | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Many | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Many | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Pieczęć Hrimvalda | Zwój | 1 | Lodowa pieczęć Praojca. Od 100. poziomu użyj jej, a zamieni się w przedmiot Hrimvalda Twojej klasy (najpierw ten, którego brakuje). | — | 1 |
+| Olej Myśliwego | Mikstura | 15 | — | — | 1 |
+| Olej Łowcy Potworów | Mikstura | 25 | — | — | 1 |
+| Smocza Smoła | Mikstura | 70 | — | — | 1 |
+| Olej Kamieniołupa | Mikstura | 50 | — | — | 1 |
+| Olej Kata | Mikstura | 30 | — | — | 1 |
+| Srebrny Olej | Mikstura | 35 | — | — | 1 |
+| Smocza Kość | Mikstura | 1 | Przysmak zwierzaka: +400 PD. | — | 1 |
+| Miodowe Serce | Mikstura | 1 | Przysmak zwierzaka: +120 PD. | — | 1 |
+| Suchar Tropiciela | Mikstura | 1 | Przysmak zwierzaka: +30 PD. Najwyżej 2 dziennie. | 15 | 5 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
 | Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |
@@ -1297,23 +1353,47 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Wielka Mikstura Many | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Many | Mikstura | 70 | — | 1800 | 450 |
 | Kamień Przemiany Bonusu | Zwój | 1 | Kowal bierze jeden przy każdej przemianie premii, razem ze złotem i esencją. Związany z kontem. | — | 1 |
+| Wędka Lewiatana | Narzędzie | 1 | Najlepsza wędka: każda woda, najszersza strefa, najwięcej znalezisk. Użyj, by wziąć do ręki. | — | 50000 |
+| Wędka Mistrzowska | Narzędzie | 1 | Łowi też w lawie i pod lodem: odłamki rzadkich materiałów. Użyj, by wziąć do ręki. | — | 12000 |
+| Wędka Dębowa | Narzędzie | 1 | Łowi też w wodzie przybrzeżnej. Szersza zielona strefa, szybsze branie, więcej znalezisk. Użyj, by wziąć do ręki. | — | 300 |
+| Wędka Morska | Narzędzie | 1 | Sięga głębokiego morza: rzadkie ryby, perły i atrament. Użyj, by wziąć do ręki. | — | 1500 |
 | Zwój Łowów | Zwój | 1 | Spisane ścieżki zwierzyny z leża bossa. Użyty dodaje czas Samodzielnych Łowów. Związany. | — | 1 |
 | Zwój Zapomnienia | Zwój | 1 | Resetuje punkty statystyk aktywnego zestawu. | 500 | 100 |
 | Zwój Ochrony | Zwój | 1 | Nieudane ulepszenie nie obniża przedmiotu. | — | 200 |
 | Zwój Odnowy Umiejętności | Zwój | 1 | Pełny reset rozwoju: zwraca rangi umiejętności wszystkich pul broni i węzły kierunków aktywnego zestawu. Wybrane przełomy zostają. Zużywa się tylko przy resecie od 20. poziomu, gdy nie masz darmowego. | 400 | 100 |
 | Zwój Rozwiązania | Zwój | 1 | Odwiązuje jeden przedmiot. | — | 500 |
-| Kamień Lochu | Kamień teleportu | 1 | Teleportuje przed wejście do lochu. | — | 150 |
-| Kamień Lochu: Kuźnia Głębin | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Kuźnia Głębin. | — | 150 |
-| Wieczny Kamień Lochu: Kuźnia Głębin | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Kuźnia Głębin. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Krypta Zapomnianych | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Krypta Zapomnianych. | — | 150 |
-| Wieczny Kamień Lochu: Krypta Zapomnianych | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Krypta Zapomnianych. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Serce Lodowca | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Serce Lodowca. | — | 150 |
-| Wieczny Kamień Lochu: Serce Lodowca | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Serce Lodowca. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Jaskinia Mchów | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Jaskinia Mchów. | — | 150 |
-| Wieczny Kamień Lochu: Jaskinia Mchów | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Jaskinia Mchów. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Wieczny Kamień Lochu | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz loch bossa. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Mapy | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie. | — | 50 |
-| Wieczny Kamień Mapy | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. | 100 | 5 |
+| Kamień Podróży | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie, także przed loch bossa. Zużywa się. | — | 50 |
+| Wieczny Kamień Podróży | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie (także przed lochem) albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
+| Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Zwykły kamień, zużywa się. | 100 | 5 |
 | Wieczny Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
+| Napar Wędkarza | Mikstura | 1 | Pachnie mułem i deszczem. Ryby jakby wolniejsze. | — | 1 |
+| Eliksir Zorzy | Mikstura | 1 | Niebo północy zamknięte w szkle. | — | 15 |
+| Jesienny Wiatr | Mikstura | 1 | Pachnie mokrym lasem w październiku. | — | 15 |
+| Oddech Topielca | Mikstura | 1 | Kto to pił, czuje wodę w płucach. | — | 15 |
+| Smoczy Oddech | Mikstura | 1 | Pali w gardle. Dym idzie nosem. | — | 15 |
+| Żar Paleniska | Mikstura | 1 | Gorący w dłoni nawet po godzinie. | — | 15 |
+| Pióra Harpii | Mikstura | 1 | Lekki, wietrzny napój ze szczytów. | — | 15 |
+| Świetliki Mokradeł | Mikstura | 1 | Na dnie coś mruga, choć to tylko woda. | — | 15 |
+| Leśny Duch | Mikstura | 1 | Las zaczyna szeptać po imieniu. | — | 15 |
+| Szronowy Oddech | Mikstura | 1 | Oddech paruje nawet w lecie. | — | 15 |
+| Wywar Zbieracza | Mikstura | 1 | Gęsty, ziemisty wywar. Ręce same wiedzą, gdzie szukać. | — | 1 |
+| Mikstura Olbrzyma | Mikstura | 1 | Ciężka jak kamień. Kości trzeszczą, gdy rosną. | — | 15 |
+| Złota Łuska | Mikstura | 1 | Lśni jak skarb, którego nikt nie zgubił. | — | 15 |
+| Lekka Stopa | Mikstura | 1 | Lekki jak pióro napój. Droga sama ucieka spod nóg. | — | 1 |
+| Oczy Sowy | Mikstura | 1 | Noc przestaje być ciemna. | — | 15 |
+| Woda Kwiecista | Mikstura | 1 | Wiosna zamknięta w flakonie. | — | 15 |
+| Blask Pielgrzyma | Mikstura | 1 | Ciepłe światło nad głową, jak po długiej drodze. | — | 15 |
+| Szadź | Mikstura | 1 | Lód krąży wokół jak drobne lusterka. | — | 15 |
+| Rubinowa Poświata | Mikstura | 1 | Ciepły, czerwony blask jak węgle w kominku. | — | 15 |
+| Pieśń Run | Mikstura | 1 | Starsze niż miasto znaki budzą się pod stopami. | — | 15 |
+| Opary Cienia | Mikstura | 1 | Kto to wypije, staje się półcieniem. | — | 15 |
+| Wywar Skurczenia | Mikstura | 1 | Świat nagle robi się większy. | — | 15 |
+| Tlący Się Płaszcz | Mikstura | 1 | Dymi, choć nic się nie pali. | — | 15 |
+| Gwiezdny Pył | Mikstura | 1 | Odrobina nocnego nieba na skórze. | — | 15 |
+| Kamienna Skóra | Mikstura | 1 | Skóra szarzeje i sypie się z niej piasek. | — | 15 |
+| Iskry Burzy | Mikstura | 1 | Włosy stają dęba, w powietrzu czuć burzę. | — | 15 |
+| Ekstrakt Tropiciela | Mikstura | 1 | Gorzki wyciąg. Ziemia mówi, gdzie co rośnie. | — | 1 |
+| Ognik Wiedźmy | Mikstura | 1 | Fioletowe światełka, które nie chcą odejść. | — | 15 |
+| Bladość Upiora | Mikstura | 1 | Zimny jak dotyk z tamtej strony. | — | 15 |
+| Opar Wywerny | Mikstura | 1 | Zielonkawy, duszący opar. Lepiej stać z wiatrem. | — | 15 |
 | Zwój Przemiany | Zwój | 1 | Kowal przelosuje nim naraz wszystkie premie jednego przedmiotu (płacisz trzykrotność złota jednej przemiany, bez esencji). Związany z kontem. | — | 1 |

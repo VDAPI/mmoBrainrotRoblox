@@ -228,7 +228,7 @@ commands.speed = function(player, args)
 	reply(player, "admin.speed.ok", { speed = speed })
 end
 
--- S96: /mount info | give [id] | take [id] | lvl <1-10> | ride | off
+-- S96: /mount info | give [id] | take [id] | lvl <1-5> | ride | off
 commands.mount = function(player, args)
 	local action = args[1]
 	withCharacter(player, function()
@@ -247,7 +247,7 @@ commands.mount = function(player, args)
 				active = active or "-",
 				riding = if MountService.IsRiding(player) then "ON" else "OFF",
 				speed = if humanoid then string.format("%.1f", humanoid.WalkSpeed) else "-",
-				mul = string.format("%.2f", Mounts.speedMul(lvl)),
+				mul = string.format("%.2f", Mounts.speedMul(active, lvl)),
 				time = tostring(Mounts.mountTime(lvl)),
 			})
 		elseif action == "give" then

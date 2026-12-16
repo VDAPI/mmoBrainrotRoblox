@@ -25,6 +25,7 @@ local B = require("../tests/Balance")
 local BalanceTables = require("../tests/BalanceTables")
 local Bosses = require("../src/shared/Data/Bosses")
 local Combat = require("../src/shared/Data/Combat")
+local Damage = require("../src/shared/Logic/Damage")
 local Config = require("../src/shared/Config")
 local Crafting = require("../src/shared/Data/Crafting")
 local Items = require("../src/shared/Data/Items")
@@ -2566,18 +2567,27 @@ do
 	tableOut({ "klasa · próg", "u sprzedawcy", "kuźnia (złoto + rudy)", "minuty zarobku" }, rows)
 end
 
--- Mounts (S97) ------------------------------------------------------------------------------------------------------
+-- Mounts (S97; 2026-12-15 tiers) ------------------------------------------------------------------------------------
 
 do
-	add("## Wierzchowce (S97)")
+	add("## Wierzchowce (S97, tiery 2026-12-15)")
 	add()
 	add(
-		"Ulepszanie u stajennego (`Data/Mounts.UPGRADE`, ten sam koszt dla każdego wierzchowca): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma 4–8."
+		"Podkucie u stajennego (`Data/Mounts.UPGRADE[tier]`, osobno dla każdego tieru) i Kondycja (`Data/Mounts.CONDITION`): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma tieru 1,5–4."
 	)
 	add()
 	local rows: { { string } } = {}
 	local total, totalGold = 0, 0
+	local function closeTier(tier: number)
+		table.insert(rows, { `T{tier} 1 → 5`, "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "", "" })
+		total, totalGold = 0, 0
+	end
+	local lastTier = nil
 	for _, row in B.mountUpgrades() do
+		if lastTier and row.tier ~= lastTier then
+			closeTier(lastTier)
+		end
+		lastTier = row.tier
 		local mats: { string } = {}
 		for _, m in row.mats do
 			table.insert(mats, `{m.n} {m.id} ({m.kind or "–"}: {m.kills})`)
@@ -2585,29 +2595,33 @@ do
 		total += row.share
 		totalGold += row.gold
 		table.insert(rows, {
-			`{row.to - 1} → {row.to}`,
+			`T{row.tier} {row.to - 1} → {row.to}`,
 			tostring(row.level),
 			fmtValue(row.gold, "i"),
 			fmtValue(row.income, "i"),
 			fmtValue(row.share, "2"),
 			table.concat(mats, ", "),
+			fmtValue(row.cond, "i"),
 			`×{fmtValue(row.speedMul, "2")}`,
 			fmtValue(row.mountTime, "1"),
 		})
 	end
-	table.insert(rows, { "1 → 10", "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "" })
+	if lastTier then
+		closeTier(lastTier)
+	end
 	tableOut({
-		"poziom wierzchowca",
+		"tier, poziom wierzchowca",
 		"poziom postaci",
 		"złoto",
 		"dochód poziomu",
 		"udział",
 		"części (rodzaj: zabicia)",
+		"Kondycja",
 		"szybkość",
 		"wsiadanie s",
 	}, rows)
 	add(
-		"Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia."
+		"Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia; pewny najpóźniej przy zabiciu `BOSS_PITY / szansa` (osobisty licznik)."
 	)
 	add()
 	local drops: { { string } } = {}
@@ -2617,10 +2631,11 @@ do
 			row.mount or "–",
 			fmtValue(row.mountChance * 100, "1") .. "%",
 			fmtValue(row.kills, "i"),
+			fmtValue(row.pity, "i"),
 			fmtValue(row.days, "1"),
 		})
 	end
-	tableOut({ "boss", "wierzchowiec", "szansa", "zabicia średnio", "dni przy limicie" }, drops)
+	tableOut({ "boss", "wierzchowiec", "szansa", "zabicia średnio", "pewny przy", "dni przy limicie" }, drops)
 end
 
 -- Quest EXP budget (S98) ------------------------------------------------------------------------------------------
@@ -4567,10 +4582,22 @@ do
 	add("### PvP")
 	add()
 	add(
-		"Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika). Kontrakty nie dają celu bezwzględnego (lista „Dla właściciela”)."
+		"Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika)."
 	)
 	add()
-	for _, L in { 45, 70, 100 } do
+	-- 2026-12-15 pvp_balans (audit pvp_strefy P5)
+	local P = Combat.pvp
+	add(
+		`Od 2026-12-15 (audyt pvp_strefy P5): cios i tyknięcie gracza w gracza ×{fmtValue(
+			Damage.pvpModifier(P.levelFrom),
+			"2"
+		)} do poz. {P.levelFrom}, liniowo do ×{fmtValue(Damage.pvpModifier(P.levelTo), "2")} na poz. {P.levelTo} (poziom napastnika, \`Damage.pvpModifier\`), a część jednego ciosu ponad {fmtValue(
+			P.hitKnee,
+			"%"
+		)} maks. HP celu liczy się ×{fmtValue(P.hitOver, "1")} (\`Damage.pvpKnee\`; w modelu średni cios, tyknięcia z tym samym udziałem). Cel właściciela: 6–15 s na każdym poziomie; \`balance.spec\` F.ttk pilnuje {B.PVP_TARGETS.ttk[1]}–{B.PVP_TARGETS.ttk[2]} s dla każdej pary. Przed zmianą: 3,4–13,3 s na 45, 1,3–7,5 s na 100.`
+	)
+	add()
+	for _, L in B.PVP_TARGETS.ttkLevels do
 		rows = {}
 		for _, a in SkillModel.PVP_ATTACKERS do
 			local cells = { a }
