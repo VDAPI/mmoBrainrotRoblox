@@ -12004,4 +12004,9 @@ return {
 	["hud.auto.running"] = "Running: {list}",
 	["hud.auto.idle"] = "Nothing running",
 	["pvp.shield.toggle"] = "This shield turns PvP on and off.",
+	-- HUD R02 pasek
+	["hud.potion.wait"] = "{s} s",
+	["hud.cast.seconds"] = "{s} s",
+	["hud.cast.interrupted"] = "Interrupted",
+	["hud.expLine"] = "Lv {level} · {pct}% · {exp} / {need}",
 }

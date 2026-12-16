@@ -10,23 +10,30 @@
 -- Owner 2026-11-10 ("too much text"; UI plan package A, no keys or mouse buttons in a HUD line): the tooltip names the
 -- potion (an empty slot its kind; the elixir in one line "Elixir of Wholeness · in 2:30 · today 3/10"); the key is on
 -- the slot's plaque, and on PC the right button's picker is the tooltip's details.
+-- HUD R02 (package `pasek`, audit hud.pasek P4, owner's answer R01/PYTANIA 7): two round flasks, health (Z) and the
+-- class's resource (X: mana or energy by the class, the other slot stays hidden, never a dead slot), then the Cloak of
+-- Luring as a third flask on V while the account has cloak time (Hud/LureSlot). The liquid's level says how many are
+-- left (full from FULL_AT up), the count on a plate over the liquid ("0" red), the key on a plate at the bottom, the
+-- cooldown as a round clock dial (Hud/CooldownDial) with the seconds. The quality numeral moved to the tooltip's name.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
 local FullElixir = require(ReplicatedStorage.Shared.Logic.FullElixir)
+local CooldownDial = require(script.Parent.CooldownDial)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
-local IconState = require(script.Parent.Parent.Parent.IconState)
-local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LureSlot = require(script.Parent.LureSlot)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local Potions = require(ReplicatedStorage.Shared.Logic.Potions)
 local State = require(script.Parent.Parent.Parent.State)
@@ -47,7 +54,24 @@ export type Props = {
 }
 
 local SIZE = 56
-local ROMAN = { "I", "II", "III", "IV", "V" }
+-- HUD R02: the liquid's level is full from this many potions up (a look, not a rule), never under LOW while any is left.
+local FULL_AT = 10
+local LOW = 0.15
+-- the 12-px plates (critic R01 pass 2)
+local PLATE_TEXT = Theme.TextSize.Caption
+local PLATE_H = PLATE_TEXT + 4
+
+-- The liquid of a round flask filled `level` (0..1) from the bottom: a circle whose UIGradient (top to bottom) is clear
+-- above the level and opaque under it (a frame's ClipsDescendants does not follow its UICorner).
+local function liquidMask(level: number): NumberSequence
+	local cut = math.clamp(1 - level, 0.002, 0.998)
+	return NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(cut - 0.001, 1),
+		NumberSequenceKeypoint.new(cut, 0),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+end
 
 local KINDS: { { kind: string, color: Color3 } } = {
 	{ kind = "hp", color = Theme.Resource.Hp },
@@ -63,6 +87,12 @@ local function PotionBar(scope: Scope, props: Props): Instance
 	local elixir = State.Value({ "character", "fullElixir" }) -- S122
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local picker = scope:Value(nil :: string?)
+	-- HUD R02: the class's resource (the X flask is mana or energy, the other one stays hidden)
+	local classId = State.Value({ "character", "class" })
+	local resourceKind = scope:Computed(function(use): string
+		local def = Classes.get(use(classId) or "")
+		return if def and def.resource == "energy" then "energy" else "mana"
+	end)
 
 	table.insert(
 		scope,
@@ -105,25 +135,55 @@ local function PotionBar(scope: Scope, props: Props): Instance
 			local id = use(assigned)
 			return if id then Items.get(id) else nil
 		end)
-		local showArt = scope:Computed(function(use): boolean
-			return IconState.picture(use, use(assignedDef)) ~= nil
-		end)
 		local isElixir = scope:Computed(function(use): boolean
 			local def = use(assignedDef)
 			return def ~= nil and def.use ~= nil and def.use.kind == "fullElixir"
 		end)
-		local cooldown = scope:Computed(function(use): number
+		-- seconds left and the dial's fraction
+		local wait = scope:Computed(function(use): { left: number, fraction: number }
 			if use(isElixir) then
 				-- S122: the saved elixir cooldown (os.time on the server = Roblox server time here)
-				return math.clamp(FullElixir.readyIn(use(elixir), use(now)) / Config.FullElixir.cooldown, 0, 1)
+				local left = FullElixir.readyIn(use(elixir), use(now))
+				return { left = left, fraction = math.clamp(left / Config.FullElixir.cooldown, 0, 1) }
 			end
 			local c = use(cooldowns)
 			local ready = if type(c) == "table" then c[entry.kind] else nil
-			if not ready then
-				return 0
+			if type(ready) ~= "number" then
+				return { left = 0, fraction = 0 }
 			end
 			-- S54: the interval grows with the character level (Logic/Potions, same function as the server).
-			return math.clamp((ready - use(now)) / Potions.interval(use(level) or 1), 0, 1)
+			local left = math.max(0, ready - use(now))
+			return { left = left, fraction = math.clamp(left / Potions.interval(use(level) or 1), 0, 1) }
+		end)
+		local cooldown = scope:Computed(function(use): number
+			return use(wait).fraction
+		end)
+		local liquidColor = scope:Computed(function(use): Color3
+			local def = use(assignedDef)
+			if def and use(isElixir) then
+				return Theme.readable(def.icon.color, "iron")
+			end
+			return entry.color
+		end)
+		local fill = scope:Computed(function(use): number
+			local n = use(amount)
+			if use(assigned) == nil or n <= 0 then
+				return 0
+			end
+			return math.clamp(n / FULL_AT, LOW, 1)
+		end)
+		local countText = scope:Computed(function(use): string
+			if use(isElixir) then
+				-- S122: "0/10" once today's limit is used up, else how many are carried
+				local leftToday = FullElixir.leftToday(use(elixir), use(now))
+				if leftToday <= 0 then
+					return `0/{Config.FullElixir.dailyLimit}`
+				end
+			end
+			return if use(assigned) then tostring(use(amount)) else ""
+		end)
+		local none = scope:Computed(function(use): boolean
+			return use(assigned) ~= nil and use(amount) <= 0
 		end)
 		local pressToken = 0
 		local slotId = `pot:{entry.kind}`
@@ -136,9 +196,13 @@ local function PotionBar(scope: Scope, props: Props): Instance
 			LayoutOrder = index,
 			Size = UDim2.fromOffset(SIZE, SIZE),
 			AutoButtonColor = false,
-			BackgroundColor3 = Theme.Iron.Raised, -- S136: the iron slot
+			BackgroundColor3 = Theme.Iron.Sunken, -- HUD R02: the flask's dark glass
 			BackgroundTransparency = Theme.HudAlpha,
 			Text = "",
+			-- HUD R02: health always; of mana and energy only the class's resource
+			Visible = scope:Computed(function(use): boolean
+				return entry.kind == "hp" or entry.kind == use(resourceKind)
+			end),
 			[OnEvent("Activated")] = function()
 				local p = press
 				press = nil
@@ -183,22 +247,43 @@ local function PotionBar(scope: Scope, props: Props): Instance
 				end
 			end,
 			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 				scope:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 					Thickness = Theme.Stroke.Normal,
 					Color = Theme.Brass.Line,
 				}),
-				-- S35: the assigned potion's picture (size and colour from its data) while the atlases are loaded.
-				ItemIcon(scope, {
-					Def = assignedDef,
-					Size = UDim2.fromScale(0.8, 0.8),
-					Transparency = scope:Computed(function(use): number
-						return if use(amount) > 0 then 0 else 0.6
+				-- the liquid: how many are left (HUD R02)
+				scope:New("Frame")({
+					Name = "Liquid",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundColor3 = liquidColor,
+					BorderSizePixel = 0,
+					Visible = scope:Computed(function(use): boolean
+						return use(fill) > 0
 					end),
-					Visible = showArt,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+						scope:New("UIGradient")({
+							Rotation = 90,
+							Transparency = scope:Computed(function(use): NumberSequence
+								return liquidMask(use(fill))
+							end),
+						}),
+					},
 				}),
-				-- S119: without the potion's own picture, the empty-flask silhouette in the potion colour once loaded.
+				-- the glass's gleam
+				scope:New("Frame")({
+					Name = "Gleam",
+					Position = UDim2.fromScale(0.22, 0.12),
+					Size = UDim2.fromScale(0.3, 0.16),
+					BackgroundColor3 = Theme.Plain,
+					BackgroundTransparency = 0.8,
+					BorderSizePixel = 0,
+					ZIndex = 2,
+					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+				}),
+				-- S119: nothing assigned (or none left): the empty flask's silhouette in the potion colour
 				ArtIcon(scope, {
 					Name = "Icon",
 					Key = UiArt.hud("potion_empty"),
@@ -207,79 +292,82 @@ local function PotionBar(scope: Scope, props: Props): Instance
 					ImageScale = 0.6,
 					Size = UDim2.fromScale(1, 1),
 					Visible = scope:Computed(function(use): boolean
-						return not use(showArt)
+						return use(fill) <= 0
 					end),
-					Transparency = scope:Computed(function(use): number
-						return if use(amount) > 0 then 0 else 0.7
-					end),
+					Transparency = 0.5,
 					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 				}),
+				-- the cooldown: a round clock dial with the seconds (HUD R02)
+				CooldownDial(scope, { Fraction = cooldown, Round = true, ZIndex = 3 }),
 				scope:New("TextLabel")({
-					Name = "Quality",
-					Position = UDim2.fromOffset(4, 2),
-					Size = UDim2.fromOffset(20, 14),
+					Name = "Seconds",
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.fromScale(0.5, 0.06),
+					Size = UDim2.new(1, 0, 0, PLATE_H),
 					BackgroundTransparency = 1,
 					Text = scope:Computed(function(use): string
-						local id = use(assigned)
-						local def = id and Items.get(id)
-						if use(isElixir) then
-							-- S122: no quality numeral; "0/10" once today's limit is used up
-							local left = FullElixir.leftToday(use(elixir), use(now))
-							return if left <= 0 then `0/{Config.FullElixir.dailyLimit}` else ""
-						end
-						return if def and def.tier then ROMAN[def.tier] or "" else ""
+						local w = use(wait)
+						return if w.fraction > 0
+							then Text.get(use, "hud.potion.wait", { s = math.ceil(w.left) })
+							else ""
 					end),
 					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Iron.Text,
-					TextStrokeTransparency = 0.2,
-					TextXAlignment = Enum.TextXAlignment.Left,
+					TextSize = PLATE_TEXT,
+					TextColor3 = Theme.Glow.Hot,
+					TextStrokeColor3 = Theme.Shade,
+					TextStrokeTransparency = 0.1,
+					ZIndex = 5,
 				}),
+				-- how many are left on a plate over the liquid; "0" red
 				scope:New("TextLabel")({
 					Name = "Count",
-					AnchorPoint = Vector2.new(1, 1),
-					Position = UDim2.new(1, -3, 1, -1),
-					Size = UDim2.fromOffset(40, 16),
-					BackgroundTransparency = 1,
-					Text = scope:Computed(function(use): string
-						return tostring(use(amount))
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.52),
+					Size = UDim2.fromOffset(PLATE_H + 4, PLATE_H),
+					AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundColor3 = scope:Computed(function(use): Color3
+						return if use(none) then Theme.Badge.Urgent else Theme.Iron.Sunken
 					end),
+					BackgroundTransparency = scope:Computed(function(use): number
+						return if use(none) then 0 else Theme.BadgeAlpha
+					end),
+					Visible = scope:Computed(function(use): boolean
+						return use(countText) ~= ""
+					end),
+					Text = countText,
 					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Iron.Text,
-					TextStrokeTransparency = 0.2,
-					TextXAlignment = Enum.TextXAlignment.Right,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = scope:Computed(function(use): Color3
+						return if use(none) then Theme.Badge.UrgentText else Theme.Iron.Text
+					end),
+					ZIndex = 6,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+						scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }),
+					},
 				}),
 				scope:New("TextLabel")({
 					Name = "Key",
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -4, 0, 2),
-					Size = UDim2.fromOffset(16, 16),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 1),
+					Size = UDim2.fromOffset(PLATE_H, PLATE_H),
 					AutomaticSize = Enum.AutomaticSize.X,
 					BackgroundColor3 = Theme.Iron.Sunken, -- S136: the key on a plaque
 					BackgroundTransparency = Theme.BadgeAlpha,
 					-- owner 2026-12-11: mana and energy share one key (the class resource potion)
 					Text = Keybinds.Label(scope, if entry.kind == "hp" then "potion_hp" else "potion_mana"),
 					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
+					TextSize = PLATE_TEXT,
 					TextColor3 = Theme.Iron.Text,
-				}),
-				-- Cooldown sweep (fills from the bottom)
-				scope:New("Frame")({
-					Name = "Cooldown",
-					AnchorPoint = Vector2.new(0, 1),
-					Position = UDim2.fromScale(0, 1),
-					Size = scope:Computed(function(use): UDim2
-						return UDim2.fromScale(1, use(cooldown))
-					end),
-					BackgroundColor3 = Theme.Shade,
-					BackgroundTransparency = 0.45,
-					ZIndex = 3,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					ZIndex = 6,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+						scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 3) }),
+					},
 				}),
 			},
 		})
-		Motion.feedback(scope, slot :: GuiButton, Theme.Corner.Small) -- W28: hover sheen and a sink while held
+		Motion.feedback(scope, slot :: GuiButton, UDim.new(0.5, 0)) -- W28: hover sheen and a sink while held
 		DragDrop.register(scope, slot :: GuiObject, slotId)
 		Tooltip.attach(
 			scope,
@@ -371,10 +459,19 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		return list
 	end)
 
-	return scope:New("Frame")({
+	-- HUD R02: the Cloak of Luring as the third flask while the account has cloak time
+	local lureOwned = LureSlot.owned(scope)
+	table.insert(slots, LureSlot.new(scope, { Size = SIZE, LayoutOrder = #KINDS + 1, PlateText = PLATE_TEXT }))
+
+	local root = scope:New("Frame")({
 		Name = "PotionBar",
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.fromOffset(SIZE * 3 + 12, SIZE),
+		-- two flasks, three with the cloak (Logic/HudZones.ACTION_BAR.potions keeps room for three)
+		Size = scope:Computed(function(use): UDim2
+			return if use(lureOwned)
+				then UDim2.fromOffset(SIZE * 3 + 12, SIZE)
+				else UDim2.fromOffset(SIZE * 2 + 6, SIZE)
+		end),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("Frame")({
@@ -418,6 +515,10 @@ local function PotionBar(scope: Scope, props: Props): Instance
 			}),
 		},
 	})
+	-- HUD R02 (package `dostosowanie`): the player may hide and scale the potion group; it keeps its place in the
+	-- action bar (a phone's bar holds only it, at Logic/PhoneHud's `potions`)
+	HudSlots.bind(scope, "potions", root :: GuiObject, { place = false })
+	return root
 end
 
 return PotionBar

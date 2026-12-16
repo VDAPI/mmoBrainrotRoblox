@@ -12002,4 +12002,9 @@ return {
 	["hud.auto.running"] = "Działa: {list}",
 	["hud.auto.idle"] = "Nic nie działa",
 	["pvp.shield.toggle"] = "Ta tarczka włącza i wyłącza PvP.",
+	-- HUD R02 pasek
+	["hud.potion.wait"] = "{s} s",
+	["hud.cast.seconds"] = "{s} s",
+	["hud.cast.interrupted"] = "Przerwano",
+	["hud.expLine"] = "Lv {level} · {pct}% · {exp} / {need}",
 }
