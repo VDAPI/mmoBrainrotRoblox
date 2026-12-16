@@ -1,0 +1,88 @@
+{
+ "rzecz": "postac.straznik_lasu",
+ "wersja": "v3",
+ "cialo": "cialo_b v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 576,
+   "Spodnie": 510,
+   "Kaftan": 1680,
+   "Kubrak": 1604,
+   "Buty": 1856,
+   "Pas": 1144,
+   "Karwasze": 792,
+   "Peleryna": 2998,
+   "Kolczan": 482
+  },
+  "razem": 11642,
+  "limit_razem": 12000,
+  "limit_warstwa": 4000,
+  "max_warstwa": 2998
+ },
+ "warstwy_ubioru": [
+  "Koszula (len)",
+  "Kaftan (welna)",
+  "Kubrak (skora)",
+  "Peleryna z kapturem (welna-mech, liscie)"
+ ],
+ "materialy": [
+  "len (koszula, owijacze)",
+  "welna (kaftan, spodnie, peleryna-mech)",
+  "skora (kubrak, pas, buty, kolczan/torba)",
+  "kora (karwasze)",
+  "rog/poroze (zapinka, kolki, rekojesc)",
+  "liscie (fredzle, strzepy)",
+  "mosiadz (klamra, okucia)"
+ ],
+ "akcesoria": [
+  "zapinka z poroza 1.5x (drazek, trzy odnogi, malowana sloistosc) na sznurach",
+  "sznur z dwoma zoledziami 1.5x (ciemne czapeczki)",
+  "karwasze z kory (x2, sznurowane)",
+  "kolczan ze strzalami (9, lotki) na prawym boku plecow, pas przez piers",
+  "kaptur opuszczony: szpic na lopatki, wywiniety brzeg, fredzel z lisci na czubku",
+  "pas z mosiezna klamra",
+  "sakwa z kolkiem z poroza",
+  "noz mysliwski w pochwie (rekojesc z poroza)",
+  "sznurek z trzema zoledziami przy pasie",
+  "owijacze z rzemieniami na krzyz",
+  "kolki z poroza przy cholewach"
+ ],
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "metal": true,
+  "szorstkosc": true,
+  "wypelnienie_proc": 94.0
+ },
+ "przebicia": {
+  "metoda": "clip_check: wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Kaftan, Kubrak, Buty) zakryte w spoczynku i odsloniete w pozie; Peleryna (czesc wiszaca, z<1.4) przeciecia trojkatow z kazda warstwa i z cialem",
+  "pozy": {
+   "walk": "lclib walk + Cape 18 st.",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape 45 st."
+  },
+  "razem": 0,
+  "lista": [],
+  "rest": 0,
+  "walk": 0,
+  "run": 0
+ },
+ "sylwetka_tyl": {
+  "barki_z1.35-1.60": 2.903,
+  "pas_z0.3-0.6": 3.261,
+  "dol_z-0.9--0.6": 3.489,
+  "dol_do_barkow": 1.202
+ },
+ "rabek": {
+  "srodek_tylu_z": -1.058,
+  "boki_tylu_z_srednio": -0.652,
+  "srodek_nizej_o": 0.406,
+  "jezyki": 4
+ },
+ "kaptur": {
+  "gora_z": 2.005,
+  "czubek_z": 1.22,
+  "kolnierz_z": 1.77,
+  "czubek_pod_kolnierzem": 0.55,
+  "odstep_od_peleryny_max": 0.415
+ }
+}

@@ -19,6 +19,15 @@ Variants (v1):
        only on the lower half); oak-bark bracers; a 30 % bigger quiver on the right shoulder blade with nine arrows
        and longer fletching; the antler clasp 1.5x and lower; the cloak's strips behind the arms follow the arms
        between the shoulders and the hands and leave room over the sleeves (no cloak clipping at rest or walking).
+  v3   (default; critic 3.6 on v2) v2 + a real hood down on the back: a pointed bag of cloth from a gathered bulge
+       at the nape (it rises over the cloak's top) to a point 0.55 below the collar, a rolled hem along its outline,
+       ochre/rust leaves on its edges and a leaf tassel at the point, its dark lining showing at the nape; the quiver
+       moved out to the right side (clear of the hood); the cloak flares to the hem (back outline 1.2x wider at the
+       hem than at the shoulders), its hem in four uneven tongues with the back's centre lowest and the fringe
+       gathered on the tongues; irregular leaves (size +-30 %, turned +-25 deg, tips bent: two segments) in three
+       greens, ochre and rust; a dark green wool lining that reads; the antler clasp 1.5x with three tines and a
+       painted grain, 1.5x acorns with dark cups; a calmer jerkin leather; poke-throughs 21 -> 0 (sleeve crown and
+       elbow weights, a domed tunic cap, room behind the jerkin's armholes, the knees' blend and room).
 v1a/v1b as rendered for R02 are in commit f1d0ca51 (the variants still build, with v2's shared fixes).
 Both: linen shirt (collar, cuffs), spruce wool tunic (sleeves, split skirt with an embroidered hem band), brown
 leather jerkin (front lacing, panel seams, tooled border, eight hip tabs), bark bracers laced on the inside, wool
@@ -41,7 +50,7 @@ Texture: one 1024 atlas painted from each island's stud coordinates (straznik_la
 layers without the outer layers as occluders), a normal map from the same height functions, metalness and roughness
 maps. Roblox layered clothing has colour, normal, metalness and roughness only: `roblox` renders with only those.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/straznik_lasu.py --templates DIR --out DIR [--variant v2|v1a|v1b]
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/straznik_lasu.py --templates DIR --out DIR [--variant v3|v2|v1a|v1b]
      [--only check,glb,sheet,close,player,roblox] [--report FILE]
 """
 
@@ -82,6 +91,9 @@ MOSS, MOSS_D, MOSS_L, OLIVE, EARTH = "#3E4C36", "#2A382C", "#5F6C46", "#585C3A",
 RUST, BRASS, IRON = "#A2442F", "#B08A4A", "#5E6268"
 ANTLER, ANTLER_D = "#CFC0A0", "#7E6C52"
 LEAF_COLS = {"leaf_a": "#4C603A", "leaf_b": "#66683F", "leaf_c": "#3A4F33", "leaf_d": "#74543A"}  # v2: muted
+# v3: three greens, ochre and a rusty brown (no salmon/pink: leaf_d of v2 read pink under the warm light)
+LEAF_COLS3 = {"leaf_a": "#4C603A", "leaf_b": "#5A6638", "leaf_c": "#3A4F33", "leaf_d": "#8A6A2E", "leaf_e": "#6B4A2A"}
+LEAF_PICK3 = (("leaf_a", 0.22), ("leaf_b", 0.18), ("leaf_c", 0.22), ("leaf_d", 0.20), ("leaf_e", 0.18))
 
 VARIANTS = {
     # hem z at the back / at the sides by the arms, rows, columns, folds and their depth, hinge of bone "Cape"
@@ -94,6 +106,16 @@ VARIANTS = {
 # roll, a bigger drop with a lining band), calmer moss, ovate leaves in muted tones, a bigger quiver and clasp
 VARIANTS["v2"] = dict(VARIANTS["v1a"], ncol=25, mantle=3, fold=0.17, flare=0.20, roll=1.2, hood_w=40, hood_l=0.58, gap=42,
                      hood_puff=0.14, fringe=1.25, arm_room=0.05, flare_side=0.22, quiver_k=1.3, clasp_k=1.5, calm=True)
+# v3 (critic 3.6 on v2): a real hood down on the back (a pointed drop to the shoulder blades, a gathered bulge at the
+# nape that rises over the cloak's top, a leaf-trimmed edge), the quiver moved out to the right side, a cloak that
+# flares to the hem (wider than the shoulders) with four ragged tongues and the back's centre lowest, irregular bent
+# leaves in greens, ochre and rust, a wool lining that reads, the antler clasp 1.5x with three tines, 1.5x acorns with
+# dark cups, a quieter jerkin, and the poke-throughs fixed
+VARIANTS["v3"] = dict(VARIANTS["v2"], hood="v3", hood_w=46, hood_top=1.86, hood_l=0.66, hood_puff=0.22,
+                     mantle_gap=(52, 48, 36), tongues=((0.16, 0.10, 0.17), (0.35, 0.11, 0.21), (0.54, 0.12, 0.21),
+                                                     (0.79, 0.12, 0.19)),
+                     back_dip=0.04, flare_side=0.68, flare=0.16, nrow=10, quiver_side=True, clasp_k=2.25, acorn_k=1.5,
+                     leaves3=True, lining3=True, soft_jerkin=True, v3fix=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -116,6 +138,34 @@ def sleeve_w(side):
     def f(p):
         lo = smooth(0.95, 0.67, p.z)
         return {side + "UpperArm": 1 - lo, side + "LowerArm": lo}
+    return f
+
+
+def sleeve_w3(side):
+    """v3: the elbow's blend narrow in the crease (front) and wide at the elbow's point (puffed); the sleeve's inner crown
+    under the jerkin's armhole (towards the body, below the shoulder) partly follows the chest, so it stays under the
+    jerkin when the arm swings (v2: the tunic poked through the jerkin at the armpit when running)."""
+    def f(p):
+        fr = smooth(0.05, -0.12, p.y)  # the crease (front): narrow; the elbow's point (back): wide, with room
+        lo = (1 - fr) * smooth(0.95, 0.67, p.z) + fr * smooth(0.85, 0.76, p.z)
+        w = {side + "UpperArm": 1 - lo, side + "LowerArm": lo}
+        kt = 0.8 * smooth(AX - 0.08, AX - 0.22, p.x) * smooth(0.98, 1.12, p.z) * smooth(1.34, 1.24, p.z)
+        if kt > 0:
+            w = {k: v * (1 - kt) for k, v in w.items()}
+            w["UpperTorso"] = kt
+        return w
+    return f
+
+
+def leg_w3(side):
+    """v3: the trousers' knee: a narrow blend over the kneecap and a wide one in the crease (back), with room there."""
+    kz = cialo_b.JOINTS["LeftKnee"][2]
+
+    def f(p):
+        up = smooth(-0.10, 0.12, p.z)
+        fr = smooth(0.02, -0.15, p.y)  # the kneecap (front): narrow; the crease (back): wide
+        lo = (1 - fr) * smooth(-0.86, -1.07, p.z) + fr * smooth(kz + 0.07, kz - 0.07, p.z)
+        return {"LowerTorso": up, side + "UpperLeg": (1 - up) * (1 - lo), side + "LowerLeg": (1 - up) * lo}
     return f
 
 
@@ -173,7 +223,7 @@ def islands(variant):
     I["bootcuff"] = island("bootcuff", "suede", 1.1)
     I["sole"] = island("sole", "sole", 0.5)
     I["leather_in"] = island("leather_in", "leather", 0.25, shared=True, base="#2A1E16", base2="#33261C", edges="")
-    I["jerk"] = island("jerk", "jerkin", 1.25)
+    I["jerk"] = island("jerk", "jerkin", 1.25, soft=VARIANTS[variant].get("soft_jerkin", False))
     I["tab"] = island("tab", "leather", 1.3, base=JERK, base2=JERK2, edges="lrb", stitch="lrb", leaf_tool=True)
     I["lace"] = island("lace", "leather", 0.8, shared=True, base="#3A2A1E", base2="#4A3626", edges="")
     I["belt"] = island("belt", "leather", 1.3, base="#3B2A1F", base2="#4B3626", edges="lr", stitch="lr", studs=True)
@@ -189,20 +239,22 @@ def islands(variant):
     I["bark"] = island("bark", "bark", 1.3)
     I["bark_in"] = island("bark_in", "leather", 0.25, shared=True, base="#3A2E24", base2="#45372A", edges="")
     calm = VARIANTS[variant].get("calm", False)
+    v3 = VARIANTS[variant].get("lining3", False)
     I["cloak"] = island("cloak", "moss", 1.0, calm=calm)
-    I["cloak_in"] = island("cloak_in", "cloak_in", 0.35)
-    I["hood"] = island("hood", "moss", 1.15, hood=True, lined=calm, calm=calm)
+    I["cloak_in"] = island("cloak_in", "cloak_in", 0.5 if v3 else 0.35, v3=v3)
+    I["hood"] = island("hood", "moss", 1.3 if v3 else 1.15, hood=True, lined=calm, calm=calm, v3=v3)
     I["roll"] = island("roll", "moss", 1.0, roll=True, lined=calm, calm=calm)
-    for k, c in LEAF_COLS.items():
+    for k, c in (LEAF_COLS3 if VARIANTS[variant].get("leaves3") else LEAF_COLS).items():
         I[k] = island(k, "leaf", 2.0, shared=True, norot=True, base=c)
         I[k].lo, I[k].hi = [0.0, 0.0], [2 * LW0, LL0]
         I[k].gb = [0.0, 2 * LW0, 0.0, LL0]
-    I["leaf_back"] = island("leaf_back", "leaf", 1.0, shared=True, norot=True, base="#6B6B4A", back=True)
+    I["leaf_back"] = island("leaf_back", "leaf", 1.0, shared=True, norot=True,
+                            base="#55593A" if VARIANTS[variant].get("leaves3") else "#6B6B4A", back=True)
     I["leaf_back"].lo, I["leaf_back"].hi = [0.0, 0.0], [2 * LW0, LL0]
     I["leaf_back"].gb = [0.0, 2 * LW0, 0.0, LL0]
-    I["antler"] = island("antler", "antler", 1.6)
-    I["acorn_cup"] = island("acorn_cup", "acorn", 1.5, shared=True, cup=True)
-    I["acorn_nut"] = island("acorn_nut", "acorn", 1.5, shared=True)
+    I["antler"] = island("antler", "antler", 1.9 if v3 else 1.6, grain=v3)
+    I["acorn_cup"] = island("acorn_cup", "acorn", 1.5, shared=True, cup=True, v3=v3)
+    I["acorn_nut"] = island("acorn_nut", "acorn", 1.5, shared=True, v3=v3)
     I["cord"] = island("cord", "cord", 1.2, shared=True)
     I["grip"] = island("grip", "antler", 1.2, shared=True, grip=True)
     if VARIANTS[variant]["quiver"]:
@@ -258,11 +310,14 @@ def ray_out(bvh, origin, d, far=3.0):
     return hit[0], n
 
 
-def leaf(sub, base, down, out, length, width, isl, back, curl=0.25, twist=0.0, ovate=True):
+def leaf(sub, base, down, out, length, width, isl, back, curl=0.25, twist=0.0, ovate=True, spin=0.0, bend=0.0):
     """A double-sided leaf. ovate (v2): base, two points at 0.28 and two at 0.62 of the length (widest above the
     middle), the tip and a raised midrib point, fanned round the midrib (6 + 6 triangles); else the v1 diamond (4 + 4).
-    `down` = the leaf's direction, `out` = its front's normal (roughly)."""
+    `down` = the leaf's direction, `out` = its front's normal (roughly). v3: spin = a turn in the leaf's plane (round
+    `out`), bend = the outer half folded round the midrib point (a card in two segments; > 0 curls the tip outwards)."""
     d = down.normalized()
+    if spin:
+        d = (Matrix.Rotation(spin, 3, out.normalized()) @ d).normalized()
     s = d.cross(out).normalized()
     if twist:
         s = (s * math.cos(twist) + out * math.sin(twist)).normalized()
@@ -287,6 +342,11 @@ def leaf(sub, base, down, out, length, width, isl, back, curl=0.25, twist=0.0, o
         uvs = {0: (LW0, 0.0), 1: (LW0 * 1.78, LL0 * 0.28), 2: (LW0 * 2, LL0 * 0.62), 3: (LW0, LL0),
                4: (0.0, LL0 * 0.62), 5: (LW0 * 0.22, LL0 * 0.28), 6: (LW0, LL0 * 0.45)}
         tris = ((0, 6, 1), (1, 6, 2), (2, 6, 3), (3, 6, 4), (4, 6, 5), (5, 6, 0))
+        if bend:
+            hinge = base + d * (length * 0.45)
+            R = Matrix.Rotation(bend, 3, s)
+            for k in (2, 3, 4):
+                pts[k] = hinge + R @ (pts[k] - hinge)
     f = sub.verts(pts)
     b = sub.verts([p - n * t for p in pts])
     for tri in tris:
@@ -319,11 +379,15 @@ def skirt_dims(z):
     return float(np.interp(z, zs, [q[1] for q in SKIRT])), float(np.interp(z, zs, [q[2] for q in SKIRT]))
 
 
-def build_torso(I):
+def build_torso(I, dome=False):
     s = Sub()
     rings = [K.ring(Vector((0, cy, z)), X, Y, a, b, EXP, 16) for z, a, b, cy in TORSO]
     idx, us, vs = s.grid(rings, I["torso"])
-    s.cap(idx[0], us, vs[0], Vector((0, 0, 0.16)), I["torso"], flip=True)
+    if dome:
+        # v3: the hidden bottom cap domed up into the chest (the thighs' tops rise to z 0.26 in a stride)
+        s.cap(idx[0], us, vs[0], Vector((0, 0, 0.46)), I["torso"])
+    else:
+        s.cap(idx[0], us, vs[0], Vector((0, 0, 0.16)), I["torso"], flip=True)
     I["torso"].params["collar_v"] = vs[-4]
     return s
 
@@ -355,9 +419,19 @@ def sleeve_r(z):
     return float(np.interp(z, zs, [q[1] for q in SLEEVE]))
 
 
-def build_sleeve_left(I):
+def build_sleeve_left(I, elbow=False):
     s = Sub()
-    rings = [K.ring(Vector((AX, 0, z)), X, Y, a, b, 2.2, 12) for z, a, b in SLEEVE]
+    prof = SLEEVE
+    if elbow:
+        # v3: two more rings round the elbow, so the crease can bend narrow
+        prof = sorted(SLEEVE + [(z, sleeve_r(z) + 0.012, sleeve_r(z) + 0.02) for z in (0.68, 0.89)])
+        prof = [(z, a + (0.01 if z == 0.78 else 0.0), b + (0.018 if z == 0.78 else 0.0)) for z, a, b in prof]
+    if elbow:
+        rings = [K.ring(Vector((AX, 0, z)), X, Y, a, b, 2.2, 12,
+                        mod=lambda t, z=z: 1 + 0.16 * math.exp(-((z - EL.z) / 0.12) ** 2) * max(0.0, math.sin(t)) ** 2)
+                 for z, a, b in prof]
+    else:
+        rings = [K.ring(Vector((AX, 0, z)), X, Y, a, b, 2.2, 12) for z, a, b in prof]
     for k in range(1, 4):
         th = PI / 2 * k / 4
         rings.append(K.ring(Vector((AX, 0, SH.z + 0.22 * math.sin(th))), X, Y, 0.254 * math.cos(th),
@@ -399,7 +473,7 @@ def build_collar(I):
     return s
 
 
-def build_trousers(I):
+def build_trousers(I, knee=False):
     seat = Sub()
     prof = [(-0.14, 0.53, 0.35), (0.06, 0.700, 0.420), (0.27, 0.708, 0.426), (0.48, 0.668, 0.405)]
     rows = [K.ring(Vector((0, 0, z)), X, Y, a, b, EXP, 18) for z, a, b in prof]
@@ -409,11 +483,19 @@ def build_trousers(I):
     kz = cialo_b.JOINTS["LeftKnee"][2]
     prof = [(-1.22, 0.281), (-1.10, 0.292), (kz, 0.300), (-0.80, 0.322), (-0.54, 0.338), (-0.26, 0.348),
             (-0.02, 0.352)]
+    if knee:
+        # v3: two more rings round the knee (a narrow crease at the back)
+        prof = sorted(prof + [(kz - 0.06, 0.296), (kz + 0.07, 0.306)])
     rows = []
     for z, r in prof:
         amp = 0.03 * math.exp(-((z - kz) / 0.25) ** 2)
+        # v3: room over the kneecap (the thigh's end and the shin's top both stick out there when the knee bends)
+        wz = smooth(kz - 0.085, kz - 0.04, z)  # not inside the leg wraps' top
+        bp = 0.08 * math.exp(-((z - kz) / 0.09) ** 2) * wz if knee else 0.0
+        fp = 0.30 * math.exp(-((z - kz) / 0.11) ** 2) * wz if knee else 0.0
         rows.append(K.ring(Vector((0.34, 0.012, z)), X, Y, r, r, 2.0, 12,
-                           mod=lambda t, amp=amp: 1 + amp * math.sin(5 * t + 1.0)))
+                           mod=lambda t, amp=amp, bp=bp, fp=fp: 1 + amp * math.sin(5 * t + 1.0)
+                           + bp * max(0.0, math.sin(t)) ** 2 + fp * max(0.0, -math.sin(t)) ** 0.7))
     _, us, vs = leg.grid(rows, I["leg"])
     return seat, leg
 
@@ -546,12 +628,23 @@ def jerk_gap(z):
     return 0.10 + 0.46 * smooth(1.10, 1.835, z)
 
 
+JERK_BULGE = [0.0]  # v3: set to the armhole bulge (studs) before building the jerkin
+
+
 def jerk_ring(z, n=25):
     a, b, cy = torso_dims(z)
     g = jerk_gap(z)
     k = 1.0 + 0.012 * math.sin(z * 7)
-    return K.ring(Vector((0, cy, z)), X, Y, (a + JERK_OFF) * k, (b + JERK_OFF) * k, EXP, n, t0=-PI / 2 + g,
-                  t1=3 * PI / 2 - g)
+    pts = K.ring(Vector((0, cy, z)), X, Y, (a + JERK_OFF) * k, (b + JERK_OFF) * k, EXP, n, t0=-PI / 2 + g,
+                 t1=3 * PI / 2 - g)
+    if JERK_BULGE[0]:
+        # v3: a little more room behind the armholes (the arm's back no longer slips out there in a running swing)
+        out = []
+        for q in pts:
+            e = JERK_BULGE[0] * smooth(0.66, 0.80, abs(q.x)) * smooth(0.0, 0.2, q.y) * math.exp(-((z - 1.22) / 0.14) ** 2)
+            out.append(q + Vector((q.x, q.y, 0)).normalized() * e)
+        pts = out
+    return pts
 
 
 def build_jerkin(I):
@@ -798,6 +891,17 @@ def cloak_phi(f, u):
     return ph0 + (ph1 - ph0) * u
 
 
+MEAS = {}  # v3: measurements for the report (hood, hem)
+
+
+def hem_tongue(cfg, u):
+    """v3: the hem's big ragged tongues (dags) across the back: (centre u, half width, depth), pointed ends."""
+    dz = 0.0
+    for c, w, a in cfg.get("tongues", ()):
+        dz = min(dz, -a * max(0.0, 1.0 - abs(u - c) / w) ** 1.3)
+    return dz
+
+
 def build_cloak(I, hull, cfg):
     s = Sub()
     ncol, nrow = cfg["ncol"], cfg["nrow"]
@@ -811,7 +915,9 @@ def build_cloak(I, hull, cfg):
             ph = cloak_phi(f, u)
             rt, zt = neck_line(hull, ph)
             zb = cfg["hem_side"] + (cfg["hem_back"] - cfg["hem_side"]) * math.sin(PI * u) ** 0.6
+            zb -= cfg.get("back_dip", 0.0) * math.exp(-((u - 0.5) / 0.2) ** 2)
             z = zt - 0.02 + (zb - (zt - 0.02)) * f
+            z += hem_tongue(cfg, u) * f ** 5
             phs.append(ph)
             zs.append(z)
             rs.append(hull_r(hull, ph, z) + 0.05 + cfg.get("arm_room", 0.0) * abs(math.cos(ph)))
@@ -827,13 +933,22 @@ def build_cloak(I, hull, cfg):
             ro = r + (cfg.get("flare", 0.10) + cfg.get("flare_side", 0.0) * abs(math.cos(ph))) * f ** 1.2 + cfg["fold"] * (0.5 + 0.5 * fold) * f ** 1.1
             if j == 0:
                 ro = max(neck_line(hull, ph)[0], rs[i])
-            if j == nrow - 1:
+            if j == nrow - 1 and "tongues" in cfg:
+                z = z - 0.03 * math.sin(13.7 * i + 0.4) * math.sin(PI * u)  # v3: a ragged edge, no even teeth
+            elif j == nrow - 1:
                 # dagged hem: every other column a leaf-shaped point
                 z = z - (0.10 if i % 2 == 0 else -0.015) * (0.6 + 0.4 * math.sin(PI * u))
             row.append(Vector((math.cos(ph) * ro, math.sin(ph) * ro, z)))
         prev = base
         rows.append(row)
     rows.reverse()  # hem first: v grows upwards
+    if "tongues" in cfg:
+        hem = rows[0]  # (reversed: hem first)
+        n = len(hem)
+        zc = min(hem[i].z for i in range(n) if abs(i / (n - 1) - 0.5) < 0.06)
+        zs = [hem[i].z for i in range(n) if 0.30 <= abs(i / (n - 1) - 0.5) <= 0.42]  # the back's outer edges
+        MEAS["rabek"] = {"srodek_tylu_z": round(zc, 3), "boki_tylu_z_srednio": round(sum(zs) / len(zs), 3),
+                         "srodek_nizej_o": round(sum(zs) / len(zs) - zc, 3), "jezyki": len(cfg["tongues"])}
     io, us, vs, ii = K.shell(s, rows, 0.02, I["cloak"], I["cloak_in"], lambda p: Vector((p.x, p.y, 0.2)).normalized())
     I["cloak"].params["nfaces"] = len(s.faces)
     I["cloak"].params["folds"] = cfg["folds"]
@@ -905,24 +1020,103 @@ def build_leaves_hem(I, rows, cfg, rng):
     return s
 
 
-def build_mantle_leaves(I, cbvh, rng, nrows=4, gap=0.0):
+class LeafPick:
+    """v3: leaf colours drawn by weight (greens, ochre, rust), never the same colour twice in a row."""
+
+    def __init__(self, I, rng, table=None):
+        table = table or LEAF_PICK3
+        self.I, self.rng, self.last = I, rng, None
+        self.names = [k for k, _ in table]
+        w = np.array([q for _, q in table])
+        self.w = w / w.sum()
+
+    def __call__(self):
+        while True:
+            k = self.names[int(self.rng.choice(len(self.names), p=self.w))]
+            if k != self.last:
+                self.last = k
+                return self.I[k]
+
+
+def leaf3(s, rng, pick, I, base, dd, out, L, wd, bend=(0.25, 0.65)):
+    """v3: one irregular leaf: size +-30 %, turned +-25 deg in its plane, rolled a little, its tip bent."""
+    k = float(rng.uniform(0.7, 1.3))
+    leaf(s, base, dd, out, L * k, wd * (0.85 + 0.3 * k), pick(), I["leaf_back"], twist=float(rng.uniform(-0.3, 0.3)),
+         spin=D2R(float(rng.uniform(-25, 25))), bend=float(rng.uniform(*bend)))
+
+
+def build_leaves_hem3(I, rows, cfg, rng):
+    """v3: the hem's leaves in two staggered, irregular rows (positions jittered along and across the edge), plus a
+    third short row at each tongue's point; sizes, turns, bends and colours vary leaf by leaf."""
+    s = Sub()
+    pick = LeafPick(I, rng)
+    nrow = len(rows)
+    hem, up, up2 = rows[-1], rows[-2], rows[max(0, nrow - 4)]
+    n = len(hem)
+    fr = cfg.get("fringe", 1.0)
+    for i in range(n):
+        u = i / (n - 1)
+        # the fringe gathers on the tongues and thins out in the notches between them, so the tongues read
+        tg = -hem_tongue(cfg, u) / 0.2
+        if 0.12 < u < 0.88 and tg < 0.3 and rng.random() < 0.6:
+            continue
+        j = min(n - 1, i + 1) if rng.random() < 0.5 else max(0, i - 1)
+        t = float(rng.uniform(0.0, 0.45))
+        a = up[i].lerp(up[j], t)
+        b = hem[i].lerp(hem[j], t)
+        d = b - a
+        base = a + d * float(rng.uniform(0.45, 0.70))
+        out = Vector((base.x, base.y, 0)).normalized()
+        dd = (d.normalized() + out * 0.15 + Vector((0, 0, -0.3))).normalized()
+        leaf3(s, rng, pick, I, base + out * 0.03, dd, out, 0.24 * fr, 0.14 * fr, (0.30, 0.75))
+    for i in range(n - 1):
+        if i % 6 == 3:
+            continue  # a gap now and then (no even row)
+        t = float(rng.uniform(0.25, 0.75))
+        a = up2[i].lerp(up2[i + 1], t)
+        b = up[i].lerp(up[i + 1], t)
+        base = a + (b - a) * float(rng.uniform(0.45, 0.85))
+        out = Vector((base.x, base.y, 0)).normalized()
+        dd = ((b - a).normalized() + out * 0.10).normalized()
+        leaf3(s, rng, pick, I, base + out * 0.035, dd, out, 0.21, 0.125)
+    # the tongues' points: the lowest hem column of each tongue gets one more, longer leaf
+    for c, _w, _a in cfg.get("tongues", ()):
+        i = int(round(c * (n - 1)))
+        a, b = up[i], hem[i]
+        base = b + (b - a).normalized() * 0.02
+        out = Vector((base.x, base.y, 0)).normalized()
+        dd = ((b - a).normalized() + Vector((0, 0, -0.5))).normalized()
+        leaf3(s, rng, pick, I, base + out * 0.02, dd, out, 0.27 * fr, 0.15 * fr, (0.2, 0.5))
+    return s
+
+
+def build_mantle_leaves(I, cbvh, rng, nrows=4, gap=0.0, v3=False):
     """v1b: four rows (v2: three, over the shoulders and the top of the back) of overlapping leaves over the shoulders and the upper back (a leafy mantle, ghillie-like)."""
     s = Sub()
     k = 0
+    pick = LeafPick(I, rng) if v3 else None
     for j, (z, ph0, ph1, n, L) in enumerate(((1.70, -30, 210, 15, 0.30), (1.56, -18, 198, 17, 0.30),
                                                (1.40, -4, 184, 18, 0.28), (1.24, 8, 172, 17, 0.26))[:nrows]):
+        if v3:
+            ph0, ph1 = ph0 + 8, ph1 - 8  # v3: the shoulders' ends trimmed (a narrower top: the cloak flares down)
         for i in range(n):
             u = (i + 0.5 * (j % 2)) / (n - 1 + 0.5 * (j % 2))
             ph = D2R(ph0 + (ph1 - ph0) * u)
-            if abs(ph - PI / 2) < D2R(gap):
+            g = gap[j] if isinstance(gap, (tuple, list)) else gap
+            if abs(ph - PI / 2) < D2R(g):
                 continue  # v2: the back's centre stays free for the hood's drop
-            p, nn = surface_pt(cbvh, ph, z, 0.03 + 0.012 * j)
+            if pick is not None:
+                ph += D2R(float(rng.uniform(-3.0, 3.0)))
+            p, nn = surface_pt(cbvh, ph, z + (float(rng.uniform(-0.03, 0.03)) if pick else 0.0), 0.03 + 0.012 * j)
             if p is None:
                 continue
             down = (-Z + nn * 0.25).normalized()
             down = (down - nn * down.dot(nn)).normalized()
-            leaf(s, p, down, nn, L * (0.85 + 0.3 * rng.random()), 0.15 + 0.04 * rng.random(), leaf_isl(I, k),
-                 I["leaf_back"], twist=float(rng.uniform(-0.35, 0.35)))
+            if pick is not None:
+                leaf3(s, rng, pick, I, p, down, nn, L * 0.95, 0.16, (-0.2, 0.15))
+            else:
+                leaf(s, p, down, nn, L * (0.85 + 0.3 * rng.random()), 0.15 + 0.04 * rng.random(), leaf_isl(I, k),
+                     I["leaf_back"], twist=float(rng.uniform(-0.35, 0.35)))
             k += 1
     return s
 
@@ -942,9 +1136,12 @@ def build_hood(I, hull, cbvh, cfg, rng):
         k = 0.65 + 0.35 * back
         big = cfg.get("roll", 1.0)
         rad.append((0.085 * k * big, 0.115 * k * big))
-    K.tube(s, path, rad, I["roll"], count=7, up=Z, mod=lambda t: 1 + 0.10 * math.sin(3 * t + 0.7))
+    K.tube(s, path, rad, I["roll"], count=6 if cfg["hood"] == "v3" else 7, up=Z,
+           mod=lambda t: 1 + 0.10 * math.sin(3 * t + 0.7))
     drop = Sub()
-    if cfg["hood"] == "round":
+    if cfg["hood"] == "v3":
+        build_hood3(I, cbvh, cfg, rng, drop)
+    elif cfg["hood"] == "round":
         rows = []
         hw, hl, puff = cfg.get("hood_w", 36), cfg.get("hood_l", 0.42), cfg.get("hood_puff", 0.06)
         for j in range(5):
@@ -997,23 +1194,103 @@ def build_hood(I, hull, cbvh, cfg, rng):
     return s, drop
 
 
-def build_clasp(I, cloak_rows, k=1.0):
+def hood3_point(cbvh, ph, z, off, zcap=1.70):
+    """A point `off` out from the cloak at (ph, z); above zcap (the cloak's top at the back) the point rises from the
+    cloak's surface at zcap and leans back with the gathered cloth."""
+    zq = min(z, zcap)
+    p, n = surface_pt(cbvh, ph, zq, 0.0)
+    rise = max(0.0, z - zcap)
+    return p + n * off + Z * rise + Vector((math.cos(ph), math.sin(ph), 0)) * (0.35 * rise), n
+
+
+def build_hood3(I, cbvh, cfg, rng, drop):
+    """v3: the hood down on the back. A pointed bag of cloth: a gathered bulge at the nape (it stands 0.2+ off the
+    cloak and rises over the roll, so its top breaks the cloak's outline from behind), tapering to a point on the
+    shoulder blades about 0.6 below the collar; leaves along both edges and a three-leaf tassel at the point."""
+    nj, nk = 8, 9
+    hw, top, hl, puff = D2R(cfg["hood_w"]), cfg["hood_top"], cfg["hood_l"], cfg["hood_puff"]
+    rows = []
+    for j in range(nj):
+        f = j / (nj - 1)
+        w = hw * (1 - f ** 1.6) * (0.9 + 0.3 * math.sin(PI * f)) + D2R(1.5)
+        row = []
+        for k in range(nk):
+            sx = 2 * k / (nk - 1) - 1
+            ph = PI / 2 + sx * w
+            z = top - hl * f - 0.05 * (1 - sx * sx) * f * (1 - f) * 4  # the middle sags a little (the cloth's weight)
+            env = 0.16 + puff * math.exp(-((f - 0.16) / 0.26) ** 2)
+            off = 0.035 + env * max(0.0, math.cos(sx * PI / 2)) ** 0.75
+            row.append(hood3_point(cbvh, ph, z, off)[0])
+        rows.append(row)
+    rows.reverse()  # tip first: v grows upwards
+    K.shell(drop, rows, 0.022, I["hood"], I["cloak_in"], lambda p: Vector((p.x, p.y, 0.3)).normalized())
+    MEAS["kaptur"] = {"gora_z": round(max(q.z for q in rows[-1]), 3), "czubek_z": round(rows[0][nk // 2].z, 3),
+                      "kolnierz_z": 1.77, "czubek_pod_kolnierzem": round(1.77 - rows[0][nk // 2].z, 3),
+                      "odstep_od_peleryny_max": round(0.035 + 0.16 + puff, 3)}
+    pick = LeafPick(I, rng, (("leaf_a", 0.15), ("leaf_b", 0.15), ("leaf_d", 0.4), ("leaf_e", 0.3)))
+    rows.reverse()
+    # a rolled hem along the hood's outline (it catches the light: the hood's shape reads on the cloak)
+    edge = [rows[j][0] for j in range(nj)] + [rows[j][nk - 1] for j in reversed(range(nj - 1))]
+    rim = []
+    for q in edge:
+        o = Vector((q.x, q.y, 0)).normalized()
+        rim.append(q + o * 0.012)
+    K.tube(drop, rim, (0.03, 0.022), I["roll"], count=4, up=Z, caps=False)
+    # leaves along both edges, pointing out and down (a ragged leafy outline), every row but the top
+    for j in range(1, nj - 1):
+        for e, kk in ((-1, 0), (1, nk - 1)):
+            p = rows[j][kk]
+            inn = rows[j][kk - e * 2]
+            side = (p - inn)
+            side.z = 0
+            side.normalize()
+            out = Vector((p.x, p.y, 0)).normalized()
+            dd = (side * 0.8 - Z * 0.7).normalized()
+            leaf3(drop, rng, pick, I, p + out * 0.02, dd, (out + side * 0.3).normalized(), 0.24, 0.15, (0.2, 0.5))
+    # the tassel at the point
+    tip = rows[-1][nk // 2]
+    out = Vector((tip.x, tip.y, 0)).normalized()
+    side = out.cross(Z).normalized()
+    for sx in (-0.55, 0.0, 0.55):
+        leaf3(drop, rng, pick, I, tip + out * 0.02, (-Z + side * sx).normalized(), out, 0.26, 0.15, (0.2, 0.45))
+    K.blob(drop, tip + out * 0.02, (0.04, 0.035, 0.04), I["cord"], nu=6, nv=3)
+
+
+def build_clasp(I, cloak_rows, k=1.0, ak=1.0):
     """The antler clasp at the throat: a curved antler toggle with a short tine, cords to both cloak corners, and a
-    cord hanging from it down the lacing with two acorns."""
+    cord hanging from it down the lacing with two acorns. v3 (k > 2): the bar a little shorter for its thickness,
+    three tines (a forked one up to the right, one up to the left), acorns `ak` bigger."""
     s = Sub()
     top = cloak_rows[0]
     lc, rc = top[0], top[-1]
     a, b, cy = torso_dims(1.60)
-    zc = 1.60 if k <= 1.0 else 1.52
+    zc = 1.60 if k <= 1.0 else 1.52 if k < 2.0 else 1.46
     a, b, cy = torso_dims(zc)
-    y0 = cy - (b + JERK_OFF) - 0.065 * k
+    y0 = cy - (b + JERK_OFF) - 0.065 * min(k, 1.6)
     c = Vector((0.0, y0, zc))
-    pts = [c + Vector((-0.17, 0.02, 0.025)) * k, c + Vector((-0.08, -0.005, 0.0)) * k,
-           c + Vector((0.0, -0.012, -0.01)) * k, c + Vector((0.08, -0.005, 0.0)) * k, c + Vector((0.16, 0.025, 0.035)) * k]
+    kb = k * (0.82 if k >= 2.0 else 1.0)  # the bar's length
+    yy = 0.012 * k  # v3: depth curve scaled by the thickness only
+
+    def P(x, y, z, kk=kb):
+        return c + Vector((x * kk, y * (k if k < 2.0 else 1.0), z * kk))
+
+    pts = [P(-0.17, 0.02, 0.025), P(-0.08, -0.005, 0.0), P(0.0, -0.012, -0.01), P(0.08, -0.005, 0.0),
+           P(0.16, 0.025, 0.035)]
     antler_tine(s, pts, 0.034 * k, 0.018 * k, I, count=6)
-    antler_tine(s, [c + Vector((0.05, -0.008, 0.0)) * k, c + Vector((0.09, -0.03, 0.06)) * k,
-                    c + Vector((0.10, -0.04, 0.12)) * k], 0.018 * k, 0.009 * k, I, count=4)
-    K.blob(s, pts[0] + Vector((-0.012, 0, -0.005)) * k, (0.038 * k, 0.032 * k, 0.036 * k), I["antler"], nu=6, nv=3,
+    if k < 2.0:
+        antler_tine(s, [c + Vector((0.05, -0.008, 0.0)) * k, c + Vector((0.09, -0.03, 0.06)) * k,
+                        c + Vector((0.10, -0.04, 0.12)) * k], 0.018 * k, 0.009 * k, I, count=4)
+    else:
+        f = Vector((0, -1, 0))
+        # tine 1 up to the right of centre, forking near its end; tine 2 up to the left, shorter and curved
+        t1 = [P(0.05, 0, 0) + f * yy, P(0.075, 0, 0.065) + f * (yy * 2.2), P(0.085, 0, 0.13) + f * (yy * 3)]
+        antler_tine(s, t1, 0.021 * k, 0.011 * k, I, count=5)
+        fk = t1[1].lerp(t1[2], 0.4)
+        antler_tine(s, [fk, fk + Vector((0.045, -0.01, 0.035)) * kb, fk + Vector((0.075, -0.016, 0.05)) * kb],
+                    0.012 * k, 0.006 * k, I, count=4)
+        antler_tine(s, [P(-0.09, 0, 0.005) + f * yy, P(-0.115, 0, 0.06) + f * (yy * 2), P(-0.10, 0, 0.10) + f * (yy * 2.6)],
+                    0.017 * k, 0.008 * k, I, count=4)
+    K.blob(s, pts[0] + Vector((-0.012, 0, -0.005)) * kb, (0.038 * k, 0.032 * k, 0.036 * k), I["antler"], nu=6, nv=3,
            bump=lambda th, ph: 1 + 0.15 * math.sin(4 * th))
     for e, corner in ((1, lc), (-1, rc)):
         q = c + Vector((0.11 * e, 0.005, 0.0))
@@ -1021,9 +1298,11 @@ def build_clasp(I, cloak_rows, k=1.0):
         K.tube(s, [q, mid, corner + Vector((0, -0.01, -0.02))], 0.013, I["cord"], count=4, caps=False)
     hang = c + Vector((0.0, -0.01, -0.03))
     for dx, ln in ((-0.035, 0.30), (0.04, 0.40)):
+        if ak > 1.0:
+            dx, ln = dx * 1.6, ln * 0.9
         pts = [hang, hang + Vector((dx * 0.5, -0.025, -ln * 0.5)), hang + Vector((dx, -0.02, -ln))]
         K.tube(s, pts, 0.010, I["cord"], count=3, caps=False)
-        acorn(s, pts[-1] - Z * 0.04, -Z, 1.0, I)
+        acorn(s, pts[-1] - Z * (0.04 * ak), -Z, ak, I)
     return s
 
 
@@ -1031,12 +1310,15 @@ def build_clasp(I, cloak_rows, k=1.0):
 # quiver (Kolczan, v1a), bag and bandolier (v1b)
 
 
-def build_quiver(I, bvh, k=1.0):
-    """v2 (k 1.3): 30 % thicker, longer, nine arrows with longer pale fletching."""
+def build_quiver(I, bvh, k=1.0, side=False):
+    """v2 (k 1.3): 30 % thicker, longer, nine arrows with longer pale fletching. v3 (side): steeper and out on the
+    right shoulder blade, clear of the hood (the fletching over the right shoulder)."""
     s = Sub()
     B, T = Vector((0.24, 0.0, 0.88)), Vector((-0.52, 0.0, 1.70))
     if k > 1.0:
         B, T = Vector((-0.12, 0.0, 0.86)), Vector((-0.62, 0.0, 1.76))
+    if side:
+        B, T = Vector((-0.44, 0.0, 0.84)), Vector((-0.80, 0.0, 1.78))
     ax = (T - B).normalized()
     # the axis rides over the back (cloak, hood): the farthest surface under it plus the radius
     pts = []
@@ -1185,26 +1467,28 @@ def build_outfit(variant):
     K.reset_islands()
     I = islands(variant)
     rng = np.random.default_rng(4)
+    fix = cfg.get("v3fix", False)
     P = {}
-    torso = build_torso(I)
+    torso = build_torso(I, dome=fix)
 
     p = P["Koszula"] = Piece("Koszula")
     p.add(build_collar(I), rigid("UpperTorso"))
     both(p, build_cuff_left(I), rigid("LeftLowerArm"))
 
     p = P["Spodnie"] = Piece("Spodnie")
-    seat, leg = build_trousers(I)
+    seat, leg = build_trousers(I, knee=fix)
     p.add(seat, rigid("LowerTorso"))
-    both(p, leg, leg_w("Left"))
+    both(p, leg, (leg_w3 if fix else leg_w)("Left"))
 
     p = P["Kaftan"] = Piece("Kaftan")
     p.add(torso, torso_w)
     skirt = build_skirt_left(I)
     both(p, skirt, skirt_w("Left"))
-    sl = build_sleeve_left(I)
-    both(p, sl, sleeve_w("Left"))
+    sl = build_sleeve_left(I, elbow=fix)
+    both(p, sl, (sleeve_w3 if fix else sleeve_w)("Left"))
 
     p = P["Kubrak"] = Piece("Kubrak")
+    JERK_BULGE[0] = 0.04 if fix else 0.0
     jerk, lace = build_jerkin(I)
     p.add(jerk, torso_w)
     p.add(lace, torso_w)
@@ -1242,21 +1526,25 @@ def build_outfit(variant):
     cloak, rows = build_cloak(I, hull, cfg)
     p.add(cloak, cape_w)
     cbvh = bvh_of(cloak)
-    leaves = build_leaves_hem(I, rows, cfg, rng)
+    leaves = (build_leaves_hem3 if cfg.get("leaves3") else build_leaves_hem)(I, rows, cfg, rng)
     # each leaf moves with the cloak under its base (its first vertex)
     _add_leaves(p, leaves)
     mantle = None
     if cfg["mantle"]:
-        mantle = build_mantle_leaves(I, cbvh, rng, 4 if cfg["mantle"] is True else cfg["mantle"], cfg.get("gap", 0.0))
+        mantle = build_mantle_leaves(I, cbvh, rng, 4 if cfg["mantle"] is True else cfg["mantle"],
+                                     cfg.get("mantle_gap", cfg.get("gap", 0.0)), cfg.get("leaves3", False))
         _add_leaves(p, mantle)
     roll, drop = build_hood(I, hull, cbvh, cfg, rng)
     p.add(roll, rigid("UpperTorso"))
     _add_leaves(p, drop, per_leaf=False)
-    p.add(build_clasp(I, rows, cfg.get("clasp_k", 1.0)), rigid("UpperTorso"))
+    p.add(build_clasp(I, rows, cfg.get("clasp_k", 1.0), cfg.get("acorn_k", 1.0)), rigid("UpperTorso"))
+    if os.environ.get("SL_TRIS"):
+        print("cloak parts:", {k: v.tris() for k, v in (("cloak", cloak), ("hem", leaves), ("mantle", mantle or Sub()),
+                                                        ("roll", roll), ("drop", drop))})
     if cfg["quiver"]:
         p = P["Kolczan"] = Piece("Kolczan")
         qv, qpath, qrad = build_quiver(I, bvh_of(*([cloak, drop, roll] + ([mantle] if mantle else []))),
-                                       cfg.get("quiver_k", 1.0))
+                                       cfg.get("quiver_k", 1.0), cfg.get("quiver_side", False))
         p.add(qv, rigid("UpperTorso"))
         # its strap: over the right shoulder (on the cloak), across the chest, to the belt at the left hip
         hip = belt_point(t_of_dir(0.62, -0.78))[0]
@@ -1473,8 +1761,8 @@ def st_leather(U, V, isl):
     col = K.lerp(base[None, None, :] * np.ones(U.shape + (3,)), base2, n * 0.9)
     col = col * (0.88 + 0.22 * n + 0.07 * grain)[..., None]
     hgt = 0.002 * grain
-    sc = np.abs(K.fbm(U, V, 9, 2, 23) - 0.5) < 0.006
-    col = np.where(sc[..., None], col * 1.35, col)
+    sc = np.abs(K.fbm(U, V, p.get("vein_f", 9), 2, 23) - 0.5) < p.get("vein_w", 0.006)
+    col = np.where(sc[..., None], col * p.get("vein_c", 1.35), col)
     if p.get("creases"):
         wv = np.sin(2 * PI * (V + 0.025 * np.sin(U * 17)) / 0.085)
         cm = (wv > 0.9) & (K.fbm(U, V, 4, 2, 24) > 0.45)
@@ -1545,6 +1833,9 @@ def st_jerkin(U, V, isl):
     hollows."""
     p = isl.params
     q = dict(base=JERK, base2=JERK2)
+    soft = p.get("soft", False)
+    if soft:
+        q.update(vein_f=18, vein_w=0.004, vein_c=1.12)  # v3: the leather's pale veins half the size, two tones calmer
     sub = K.Island("tmp", "leather")
     sub.gb, sub.params = isl.gb, q
     col, hgt = st_leather(U, V, sub)
@@ -1568,7 +1859,7 @@ def st_jerkin(U, V, isl):
     col = np.where((V > yoke)[..., None], col * 0.9, col)
     # scuffs (rubbed lighter) on the chest and the shoulder blades
     sc = K.sstep(0.62, 0.8, K.fbm(U, V, 6, 3, 152))
-    col = K.lerp(col, C("#8A7358"), sc * 0.35)
+    col = K.lerp(col, C("#8A7358"), sc * (0.18 if soft else 0.35))
     # front edges: a tooled leaf border, stitches, eyelets
     d = edist(U, V, isl, "lrb")
     border = (d > 0.025) & (d < 0.075)
@@ -1738,7 +2029,23 @@ def st_moss(U, V, isl):
     col = K.lerp(col, C(EARTH) * (0.8 + 0.3 * n2[..., None]), mud * 0.6)
     # a rust running stitch along both front edges and the hem (the warm accent)
     d = edist(U, V, isl, "lrb")
-    if p.get("hood") and p.get("lined"):
+    if p.get("hood") and p.get("v3"):
+        # v3: the hood a step lighter and yellower than the cloak, a brown lining turned out along its edges (rust
+        # stitch), and at the nape the hood's opening: its dark lining seen from behind and above (a crescent)
+        col = K.lerp(col, C("#6E7546"), 0.45) * 1.08
+        band = d < 0.055
+        col = np.where(band[..., None], C("#6A4C34") * (0.8 + 0.3 * n2[..., None]), col)
+        hgt = np.where(band, 0.012, hgt)
+        um, hl_ = (g[0] + g[1]) / 2, max(1e-3, (g[1] - g[0]) / 2)
+        cres = g[3] - 0.20 * np.clip(1 - ((U - um) / hl_) ** 2, 0, 1) - 0.02
+        inside = V > cres
+        depth = np.clip((V - cres) / 0.2, 0, 1)
+        lc = C("#4A3626") * (0.55 + 0.45 * (1 - depth) + 0.2 * n2)[..., None]
+        col = np.where(inside[..., None], lc, col)
+        st = (np.abs(V - cres) < 0.006) & K.dash(U, 0.04, 0.6)
+        col = np.where(st[..., None], C(RUST), col)
+        hgt = np.where(inside, hgt - 0.01, hgt)
+    elif p.get("hood") and p.get("lined"):
         col = K.lerp(col * 0.82, C(MOSS_D), 0.25)  # a step darker than the cloak: the drop reads on the back
         band = d < 0.06
         col = np.where(band[..., None], C("#5A4232") * (0.75 + 0.3 * n2[..., None]), col)
@@ -1752,10 +2059,50 @@ def st_moss(U, V, isl):
 
 
 def st_cloak_in(U, V, isl):
+    if isl.params.get("v3"):
+        return st_cloak_in3(U, V, isl)
     n = K.fbm(U, V, 6, 4, 181)
     tw = np.sin(2 * PI * (U - V) / 0.03)
     col = C("#3A2C22")[None, None, :] * (0.82 + 0.3 * n + 0.04 * tw)[..., None]
     return col, 0.0 * n
+
+
+def st_cloak_in3(U, V, isl):
+    """v3 lining: dark green wool (#2A3326) in a visible twill, a painted AO gradient (darker up under the shoulders,
+    lighter towards the edges and the hem), a moss-green facing strip turned in along the edges with an ochre running
+    stitch, a seam with stitches, and a few painted leaves; it reads from the front and in 3/4 instead of a black hole."""
+    g = isl.gb or [isl.lo[0], isl.hi[0], isl.lo[1], isl.hi[1]]
+    n = K.fbm(U, V, 6, 4, 181)
+    n2 = K.fbm(U, V, 2, 3, 183)
+    tw = np.sin(2 * PI * (U - V) / 0.026)
+    col = C("#2A3326")[None, None, :] * (0.92 + 0.28 * n + 0.07 * tw)[..., None]
+    col = K.lerp(col, C("#35402F"), K.sstep(0.5, 0.75, n2) * 0.5)
+    vt = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
+    d = edist(U, V, isl, "lrb")
+    lift = 0.85 + 0.35 * K.sstep(0.35, 0.0, vt) + 0.25 * K.sstep(0.25, 0.0, d)
+    col = col * (lift * (1.0 - 0.25 * K.sstep(0.6, 1.0, vt)))[..., None]
+    hgt = 0.002 * tw
+    # seams with stitches (where the outer panels' seams are)
+    L = g[1] - g[0]
+    for su in (L / 4, L / 2, 3 * L / 4):
+        du = np.abs(U - g[0] - su)
+        col = np.where((du < 0.007)[..., None], col * 0.6, col)
+        st = (np.abs(du - 0.018) < 0.004) & K.dash(V, 0.034)
+        col = np.where(st[..., None], C("#7E7A5A"), col)
+    # painted leaves, sparse and muted (ochre, olive)
+    on, edge, vein, r2 = leaf_scatter(U, V, 0.22, 185, density=0.25)
+    lc = K.lerp(C("#5C5A30"), C("#6E5A2E"), r2)
+    lc = np.where(vein[..., None], lc * 1.2, lc)
+    lc = np.where(edge[..., None], lc * 0.65, lc)
+    col = np.where(on[..., None], lc * (0.8 + 0.3 * n[..., None]), col)
+    hgt = np.where(on, 0.004, hgt)
+    # the facing strip along the edges, with an ochre running stitch
+    band = d < 0.07
+    col = np.where(band[..., None], C(MOSS) * (0.8 + 0.3 * n[..., None]), col)
+    hgt = np.where(band, 0.006, hgt)
+    st = (np.abs(d - 0.07) < 0.005) & K.dash(np.where(np.minimum(U - g[0], g[1] - U) < V - g[2], V, U), 0.04, 0.6)
+    col = np.where(st[..., None], C("#A88A4E"), col)
+    return np.clip(col, 0, 1), hgt
 
 
 def st_leaf(U, V, isl):
@@ -1794,19 +2141,37 @@ def st_antler(U, V, isl):
     if p.get("grip"):
         wrap = np.sin(2 * PI * (V + U * 0.5) / 0.035) > 0.6
         col = np.where(wrap[..., None], C("#3A2A1E"), col)
-    return np.clip(col, 0, 1), 0.004 * gr + 0.003 * pearl
+    hgt = 0.004 * gr + 0.003 * pearl
+    if p.get("grain"):
+        # v3: painted grain - wavy lengthwise streaks in brown, rings of growth across, darker pearled base, pale
+        # polished tips (tubes run base -> tip along V)
+        vloc = np.mod(V, 0.16) / 0.16
+        streak = np.sin(2 * PI * (U * 1.0 + 0.012 * np.sin(V * 60)) / 0.016 + 3.0 * n)
+        col = np.where((streak > 0.75)[..., None], col * 0.72, col)
+        col = np.where((streak < -0.85)[..., None], K.lerp(col, C("#E8DDC4"), 0.5), col)
+        ring = np.abs(np.sin(2 * PI * V / 0.045 + 2.0 * n)) < 0.12
+        col = np.where(ring[..., None], col * 0.8, col)
+        col = K.lerp(col, C("#5E4A34"), K.sstep(0.35, 0.0, vloc) * 0.45 * (pearl > 0.4))
+        col = K.lerp(col, C("#EFE6D2"), K.sstep(0.8, 1.0, vloc) * 0.45)
+        hgt = hgt + 0.004 * (streak > 0.75) - 0.002 * ring
+    return np.clip(col, 0, 1), hgt
 
 
 def st_acorn(U, V, isl):
     n = K.fbm(U, V, 30, 3, 211)
+    v3 = isl.params.get("v3", False)
     if isl.params.get("cup"):
         a, b = (U + V) / 0.012, (U - V) / 0.012
         d = np.minimum(np.abs(a - np.round(a)), np.abs(b - np.round(b)))
-        col = C("#6A5236")[None, None, :] * (0.75 + 0.3 * n + 0.25 * (d > 0.15))[..., None]
+        cup = C("#33241A") if v3 else C("#6A5236")  # v3: a dark cap against the pale nut
+        col = cup[None, None, :] * (0.75 + 0.3 * n + 0.35 * (d > 0.15))[..., None]
         return np.clip(col, 0, 1), 0.003 * (d > 0.15)
     g = isl.gb or [isl.lo[0], isl.hi[0], isl.lo[1], isl.hi[1]]
     vn = (V - g[2]) / max(1e-3, g[3] - g[2])
-    col = K.lerp(C("#8A6A3E"), C("#5E4428"), K.sstep(0.6, 1.0, vn))
+    if v3:
+        col = K.lerp(C("#B08A4E"), C("#7A5630"), K.sstep(0.55, 1.0, vn))
+    else:
+        col = K.lerp(C("#8A6A3E"), C("#5E4428"), K.sstep(0.6, 1.0, vn))
     st = np.sin(2 * PI * U / 0.02) > 0.7
     col = np.where(st[..., None], col * 0.88, col) * (0.9 + 0.2 * n)[..., None]
     return np.clip(col, 0, 1), 0.0 * n
@@ -1944,6 +2309,11 @@ def make(variant, templates, out, bake=True):
         if isl.shared and isl.rect:
             x0, y0, w, h = isl.rect
             ao[y0:y0 + h, x0:x0 + w] = 1.0
+    cin = K.ISL.get("cloak_in")
+    if cin is not None and cin.params.get("v3") and cin.rect:
+        # v3: the lining faces the body, so the bake turns it black; keep half of it (the painted gradient does the rest)
+        x0, y0, w, h = cin.rect
+        ao[y0:y0 + h, x0:x0 + w] = 0.45 + 0.55 * ao[y0:y0 + h, x0:x0 + w]
     a = np.clip(ao, 0, 1) ** 0.9
     dirt = np.ones((K.ATLAS, K.ATLAS, 3)) * np.array([0.24, 0.24, 0.20])
     col = col * (a[..., None] + (1 - a[..., None]) * dirt)
@@ -2000,7 +2370,7 @@ def sheet_render(body, out, variant, samples=24):
     cam.data.ortho_scale = 6.6
     centre = Vector((0, 0, 0.45))
     rows = []
-    for pose in ("rest", "walk"):
+    for pose in ("rest", "walk", "run"):
         set_pose(body, pose)
         row = []
         for view in ("front", "three", "side", "back"):
@@ -2012,7 +2382,7 @@ def sheet_render(body, out, variant, samples=24):
         rows.append(row)
     set_pose(body, "rest")
     w, h = rows[0][0].size
-    im = Image.new("RGB", (w * 4, h * 2))
+    im = Image.new("RGB", (w * 4, h * len(rows)))
     for j, row in enumerate(rows):
         for i, t in enumerate(row):
             im.paste(t, (i * w, j * h))
@@ -2224,8 +2594,10 @@ def clip_check(body, objs, P, poses=("walk", "run"), reach=0.30):
     rest = {k: world_mesh(ob) for k, ob in objs.items()}
     bv = {k: BVHTree.FromPolygons(m[0], m[2]) for k, m in rest.items()}
     cover = {}
+    rest_co = {}
     for iname, (ob, vsel) in inner.items():
         co, nr, _ = world_mesh(ob)
+        rest_co[iname] = co
         for vi in (vsel if vsel is not None else range(len(co))):
             best = None
             for oname, t in bv.items():
@@ -2250,6 +2622,9 @@ def clip_check(body, objs, P, poses=("walk", "run"), reach=0.30):
                 back = bt[oname].ray_cast(p, -n, reach)
                 if back[0] is not None and back[3] > 0.006:
                     key = (pose, iname, oname)
+                    if os.environ.get("SL_DBG"):
+                        print("  dbg", pose, iname, oname, "rest", tuple(round(c, 2) for c in rest_co[iname][vi]),
+                              "n", tuple(round(c, 2) for c in n), "depth %.3f" % back[3])
                     c, mx, ps = report.get(key, (0, 0.0, []))
                     ps.append(p)
                     report[key] = (c + 1, max(mx, back[3]), ps)
@@ -2280,6 +2655,26 @@ def clip_check(body, objs, P, poses=("walk", "run"), reach=0.30):
     return report
 
 
+def silhouette(body, objs):
+    """The cloak's outline from the back at rest (cloak, hood, leaves, quiver): width in z bands, the hem's lowest point
+    at the back's centre and at the back's sides, the hood's top and point."""
+    set_pose(body, "rest")
+    co = world_mesh(objs["Peleryna"])[0] + (world_mesh(objs["Kolczan"])[0] if "Kolczan" in objs else [])
+    xs = np.array([[q.x, q.y, q.z] for q in co])
+    out = {}
+    for name, z0, z1 in (("barki_z1.35-1.60", 1.35, 1.60), ("pas_z0.3-0.6", 0.3, 0.6), ("dol_z-0.9--0.6", -0.9, -0.6)):
+        m = (xs[:, 2] > z0) & (xs[:, 2] < z1) & (xs[:, 1] > -0.2)
+        out[name] = round(float(xs[m, 0].max() - xs[m, 0].min()), 3) if m.any() else 0.0
+    if os.environ.get("SL_SIL"):
+        for nm, ob in objs.items():
+            c2 = np.array([[q.x, q.y, q.z] for q in world_mesh(ob)[0]])
+            m = (c2[:, 2] > 1.35) & (c2[:, 2] < 1.6)
+            if m.any():
+                print("  sil", nm, round(float(c2[m, 0].min()), 3), round(float(c2[m, 0].max()), 3))
+    out["dol_do_barkow"] = round(out["dol_z-0.9--0.6"] / max(1e-3, out["barki_z1.35-1.60"]), 3)
+    return out
+
+
 ACCESSORIES = {
     "v1a": ["zapinka z poroza (toggle z odnoga) na sznurach", "sznur z dwoma zoledziami", "karwasze z kory (x2, sznurowane)",
             "kolczan ze strzalami (7, lotki) na pasie przez piers", "pas z mosiezna klamra", "sakwa z kolkiem z poroza",
@@ -2291,6 +2686,13 @@ ACCESSORIES = {
             "owijacze z rzemieniami na krzyz", "kolki z poroza przy cholewach", "fredzel z lisci na koncu kaptura"],
 }
 ACCESSORIES["v2"] = ACCESSORIES["v1a"]
+ACCESSORIES["v3"] = ["zapinka z poroza 1.5x (drazek, trzy odnogi, malowana sloistosc) na sznurach",
+                     "sznur z dwoma zoledziami 1.5x (ciemne czapeczki)", "karwasze z kory (x2, sznurowane)",
+                     "kolczan ze strzalami (9, lotki) na prawym boku plecow, pas przez piers",
+                     "kaptur opuszczony: szpic na lopatki, wywiniety brzeg, fredzel z lisci na czubku",
+                     "pas z mosiezna klamra", "sakwa z kolkiem z poroza", "noz mysliwski w pochwie (rekojesc z poroza)",
+                     "sznurek z trzema zoledziami przy pasie", "owijacze z rzemieniami na krzyz",
+                     "kolki z poroza przy cholewach"]
 
 
 def write_report(path, variant, tris, rep, extra=None):
@@ -2344,7 +2746,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--report", default="")
     ap.add_argument("--only", default="check,sheet,close,player,roblox,glb")
     ap.add_argument("--samples", type=int, default=24)
@@ -2358,7 +2760,10 @@ def main():
             continue
         if "check" in only:
             rep = clip_check(body, objs, P)
-            write_report(args.report or os.path.join(args.out, "%s_pomiary.json" % v), v, tris, rep)
+            sil = silhouette(body, objs)
+            print("silhouette", sil)
+            write_report(args.report or os.path.join(args.out, "%s_pomiary.json" % v), v, tris, rep,
+                         dict({"sylwetka_tyl": sil}, **MEAS))
         if "glb" in only:
             size = export_glb(body, objs, os.path.join(args.out, "%s_straznik_lasu.glb" % v))
             print("%s: GLB %.0f KB" % (v, size / 1024))
