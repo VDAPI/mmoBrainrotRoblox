@@ -7,7 +7,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PathView = require(ReplicatedStorage.Shared.Logic.PathView)
+local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local SkillPoints = require(ReplicatedStorage.Shared.Logic.SkillPoints)
+local SkillPools = require(ReplicatedStorage.Shared.Logic.SkillPools)
 local State = require(script.Parent.State)
+local TreeLayout = require(ReplicatedStorage.Shared.Logic.TreeLayout)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -19,20 +23,48 @@ local path = State.Value({ "character", "path" })
 local ranks = State.Value({ "character", "ranks" })
 local equipment = State.Value({ "character", "equipment" })
 
+local function characterOf(use: Fusion.Use): any?
+	local class = use(classId)
+	if type(class) ~= "string" or class == "" then
+		return nil
+	end
+	local lvl = use(level)
+	return {
+		class = class,
+		level = if type(lvl) == "number" then lvl else 1,
+		path = use(path),
+		ranks = use(ranks),
+		equipment = use(equipment),
+	}
+end
+
 function SkillsAttention.attention(scope: Scope): Fusion.Computed<PathView.Attention?>
 	return scope:Computed(function(use): PathView.Attention?
-		local class = use(classId)
-		if type(class) ~= "string" or class == "" then
-			return nil
+		local character = characterOf(use)
+		return if character then PathView.attention(character) else nil
+	end)
+end
+
+-- Audit R01 okno-umiejetnosci P2 (2026-12-16): the HUD's skills button says how many points wait ("+3": the free
+-- skill points of the worn pool while a rank can be bought, plus the free tree points while a node can be bought;
+-- TreeLayout.pointsBadge), "!" for a breakpoint choice alone, nothing otherwise.
+function SkillsAttention.badgeText(scope: Scope): Fusion.Computed<string>
+	local attention = SkillsAttention.attention(scope)
+	return scope:Computed(function(use): string
+		local a = use(attention)
+		local character = characterOf(use)
+		if not a or not character or not a.any then
+			return "!"
 		end
-		local lvl = use(level)
-		return PathView.attention({
-			class = class,
-			level = if type(lvl) == "number" then lvl else 1,
-			path = use(path),
-			ranks = use(ranks),
-			equipment = use(equipment),
-		})
+		local n = 0
+		if a.skills then
+			local pool = SkillPools.activePool(character)
+			n += if pool then math.max(0, SkillPoints.free(character, pool)) else 0
+		end
+		if a.points then
+			n += math.max(0, Paths.free(character))
+		end
+		return TreeLayout.pointsBadge(n, n > 0) or "!"
 	end)
 end
 

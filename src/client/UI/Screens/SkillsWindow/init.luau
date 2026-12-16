@@ -8,7 +8,8 @@
 -- (S28), "+ rank" / "- rank" / "To bar" (Buy / Refund for a node).
 -- Two layouts: PC 920 x 640 (the tree 510 px on the left, details on the right); touch full screen (one column, a tap
 -- opens the details sheet, the reservation's "Cancel" / "Confirm" pinned to the bottom, in the sheet's own bar while
--- it is open). A full bar opens the 2 x 4 slot picker. Data only from Logic/SkillPoints, Logic/SkillPools,
+-- it is open). A full bar opens the slot picker (the phone: every "To bar"). Audit R01 P3 (2026-12-16): the shown
+-- pool's bar (BarStrip) under the tree on PC and phone: tap a slot, then another to swap, its "×" clears it. Data only from Logic/SkillPoints, Logic/SkillPools,
 -- Logic/Paths, Logic/PathView and UI/SkillInfo; the window computes nothing itself.
 -- Owner 2026-11-10 (UI plan L10): the details panel's parts (the preview, the lines, the reasons, the buttons) and the
 -- phone sheet stand where Logic/GearLayout puts them, from their measured size (UI/ViewSize: without the window's
@@ -18,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Actions = require(script.Actions)
 local BarPicker = require(script.BarPicker)
+local BarStrip = require(script.BarStrip)
 local Button = require(script.Parent.Parent.Components.Button)
 local Context = require(script.Context)
 local Details = require(script.Details)
@@ -280,9 +282,18 @@ local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions)
 						scope,
 						"List",
 						UDim2.new(),
-						UDim2.new(0, PathTab.LIST_WIDTH, 1, 0),
+						UDim2.new(0, PathTab.LIST_WIDTH, 1, -BarStrip.HEIGHT),
 						list(scope, ctx, actions, false)
 					),
+					-- audit R01 P3: the shown pool's bar under the tree
+					scope:New("Frame")({
+						Name = "Bar",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.fromScale(0, 1),
+						Size = UDim2.new(0, PathTab.LIST_WIDTH, 0, BarStrip.HEIGHT),
+						BackgroundTransparency = 1,
+						[Children] = BarStrip.new(scope, ctx, actions, false),
+					}),
 					detailsPanel(scope, ctx, actions),
 				},
 			}),
@@ -356,10 +367,21 @@ local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Acti
 				"List",
 				UDim2.fromOffset(0, top),
 				scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 1, -(top + Sheet.reserveHeight(use, ctx)))
+					return UDim2.new(1, 0, 1, -(top + BarStrip.HEIGHT_TOUCH + Sheet.reserveHeight(use, ctx)))
 				end),
 				list(scope, ctx, actions, true)
 			),
+			-- audit R01 P3: the shown pool's bar under the tree, over the reservation's bar (the sheet covers both)
+			scope:New("Frame")({
+				Name = "Bar",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.new(0, 0, 1, -Sheet.reserveHeight(use, ctx))
+				end),
+				Size = UDim2.new(1, 0, 0, BarStrip.HEIGHT_TOUCH),
+				BackgroundTransparency = 1,
+				[Children] = BarStrip.new(scope, ctx, actions, true),
+			}),
 			Sheet.new(scope, ctx, actions),
 			reserveBar(scope, ctx, actions),
 		},

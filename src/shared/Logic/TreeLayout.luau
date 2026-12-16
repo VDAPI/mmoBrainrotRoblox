@@ -23,6 +23,7 @@ export type NodeModel = {
 	reasonKey: string?, -- why it cannot be bought (locked, or bought at max)
 	inactiveKey: string?, -- bought but not working (weapon / element, keystone)
 	drawbackKey: string?, -- a keystone's drawback
+	soon: boolean, -- the node's effect has no code yet ("Wkrótce", KONTRAKT §1.1 `soon`, §5a2 skillSoon): any rank
 	bridge: boolean,
 }
 export type RowModel = {
@@ -114,7 +115,17 @@ local function isBridge(node: any): boolean
 	return type(node.node) == "table" and node.node.bridge ~= nil and node.node.bridge ~= false
 end
 
+-- The "coming soon" keys of PathView.tree (KONTRAKT §1.1 `soon`, §5a2 skillSoon): set before the node is bought too.
+TreeLayout.SOON_KEYS = { ["paths.error.soon"] = true, ["paths.error.skillSoon"] = true } :: { [string]: boolean }
+
+-- The node's effect has no code yet: it may be bought, it does nothing ("Wkrótce" on the tile and in the details).
+function TreeLayout.isSoon(node: any): boolean
+	local key = str(node.inactiveKey)
+	return key ~= nil and TreeLayout.SOON_KEYS[key] == true
+end
+
 local function nodeModel(node: any): NodeModel
+	local soon = TreeLayout.isSoon(node)
 	return {
 		id = str(node.id) or "",
 		kind = str(node.kind) or "passive",
@@ -124,10 +135,14 @@ local function nodeModel(node: any): NodeModel
 		state = TreeLayout.nodeState(node),
 		plus = node.can == true,
 		reasonKey = if node.can == true then nil else str(node.reasonKey),
-		inactiveKey = if num(node.rank, 0) > 0 and node.active == false
+		-- a "soon" node shows "Wkrótce" instead (its own mark), so no red reason under it
+		inactiveKey = if num(node.rank, 0) > 0
+				and node.active == false
+				and not soon
 			then str(node.inactiveKey) or "paths.node.inactive"
 			else nil,
 		drawbackKey = str(node.drawbackKey),
+		soon = soon,
 		bridge = isBridge(node),
 	}
 end
@@ -327,6 +342,63 @@ function TreeLayout.build(view: any, options: Options): Model
 		end
 	end
 	return model
+end
+
+-- What the details of a tree node show besides its name (pure; SkillsWindow/Details draws it). `entry` is the node's
+-- PathView.tree entry, `maxRank` its rank limit. `head`: the label over the node text ("now" at the limit, "atRank"
+-- for the next rank), nil for a one-rank node (owner 2026-12-16: no "Na randze 1" on a node without ranks); `textRank`:
+-- the rank the visible text shows; `nowRank`: the bought rank shown under "More" (below the limit only); `soon`: the
+-- "Wkrótce" line; `drawbackKey`: the keystone's drawback (red line); `inactiveKey`: why a bought node does not work
+-- (never for a "soon" node, which has its own line).
+export type Detail = {
+	head: ("now" | "atRank")?,
+	textRank: number,
+	nowRank: number?,
+	soon: boolean,
+	drawbackKey: string?,
+	inactiveKey: string?,
+}
+
+function TreeLayout.detail(entry: any, maxRank: number?): Detail
+	local e = if type(entry) == "table" then entry else {}
+	local rank = num(e.rank, 0)
+	local max = math.max(1, num(maxRank, num(e.maxRank, 1)))
+	local soon = TreeLayout.isSoon(e)
+	local head: ("now" | "atRank")?
+	local textRank: number
+	local nowRank: number? = nil
+	if rank <= 0 then
+		head, textRank = "atRank", 1
+	elseif rank < max then
+		head, textRank, nowRank = "atRank", rank + 1, rank
+	else
+		head, textRank = "now", rank
+	end
+	if max <= 1 then
+		head = nil
+	end
+	return {
+		head = head,
+		textRank = textRank,
+		nowRank = nowRank,
+		soon = soon,
+		drawbackKey = str(e.drawbackKey),
+		inactiveKey = if rank > 0
+				and e.active == false
+				and not soon
+			then str(e.inactiveKey) or "paths.node.inactive"
+			else nil,
+	}
+end
+
+-- The "+N" of the skills window's tabs and of the HUD's skills button (audit R01 okno-umiejetnosci P2 / P5): the free
+-- points only while something can be bought with them (`canBuy`), nil otherwise (no badge, no green).
+function TreeLayout.pointsBadge(free: any, canBuy: boolean): string?
+	local n = math.floor(num(free, 0))
+	if n <= 0 or not canBuy then
+		return nil
+	end
+	return `+{n}`
 end
 
 -- A node of the view by id (the details panel), with the direction and branch it stands in.

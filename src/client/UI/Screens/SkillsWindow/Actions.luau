@@ -13,7 +13,9 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BarEdit = require(ReplicatedStorage.Shared.Logic.BarEdit)
 local Context = require(script.Parent.Context)
+local Device = require(script.Parent.Parent.Parent.Device)
 local Definitions = require(ReplicatedStorage.Shared.Net.Definitions)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
@@ -44,6 +46,8 @@ export type Actions = {
 	cancelRanks: () -> (),
 	-- drzewka 2.0: the main branch of a class with layout.branchPick "explicit"
 	chooseBranch: (directionId: string, branchId: string) -> (),
+	-- audit R01 P3: the window's bar (BarStrip): SetPoolBar steps of Logic/BarEdit, in order
+	barSteps: (poolId: string, steps: { BarEdit.Step }) -> (),
 }
 
 local Actions = {}
@@ -153,7 +157,8 @@ function Actions.new(ctx: Context.Ctx): Actions
 				end
 			end)
 		end,
-		-- "To bar" (S139: of the shown pool): the first free slot, or the 2 x 4 picker when the bar is full.
+		-- "To bar" (S139: of the shown pool): the first free slot, or the slot picker when the bar is full; audit R01
+		-- P3: on the phone always the picker (the slot is the player's choice there too).
 		toBar = function(skillId: string)
 			if busy then
 				return
@@ -166,6 +171,10 @@ function Actions.new(ctx: Context.Ctx): Actions
 			local own = Fusion.peek(ctx.barPool) == pool
 			local bar = SkillPoints.barOf(character, pool)
 			if Actions.slotOf(bar, skillId) ~= nil then
+				return
+			end
+			if Fusion.peek(Device.Touch) then
+				ctx.picking:set({ skillId = skillId, poolId = pool, choose = true })
 				return
 			end
 			local slot = Skills.firstFreeSlot(bar)
@@ -284,6 +293,22 @@ function Actions.new(ctx: Context.Ctx): Actions
 		end,
 		cancelRanks = function()
 			ctx.reserve:set({})
+		end,
+		barSteps = function(poolId: string, steps: { BarEdit.Step })
+			if busy or #steps == 0 then
+				return
+			end
+			busy = true
+			task.spawn(function()
+				for _, step in steps do
+					local ok, err = Net.Invoke("SetPoolBar", poolId, step.slot, step.skillId)
+					if not ok then
+						fail(err)
+						break
+					end
+				end
+				busy = false
+			end)
 		end,
 		chooseBranch = function(directionId: string, branchId: string)
 			if Actions.HAS_CHOOSE_BRANCH then

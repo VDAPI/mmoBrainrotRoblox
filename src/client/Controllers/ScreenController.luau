@@ -301,6 +301,7 @@ local MENU: { Hud.MenuEntry } = {
 		hotkey = "K",
 		tooltipKey = "hud.menu.skills",
 		badge = SkillsAttention.badge,
+		badgeText = SkillsAttention.badgeText, -- audit R01 P2: "+N" points waiting
 		visible = revealed("skills"),
 	},
 	{ id = "map", icon = "◎", hotkey = "M", tooltipKey = "hud.menu.map", visible = revealedInWorld("map") },

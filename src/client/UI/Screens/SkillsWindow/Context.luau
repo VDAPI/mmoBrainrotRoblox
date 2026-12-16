@@ -26,7 +26,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type Selection = { kind: "skill" | "node" | "path", id: string }
 export type BpError = { key: string, err: string } -- key = Skills.choiceKey of the refused breakpoint
 -- S139: the skill waiting for a slot of a full bar, and whose bar (a pool of the class)
-export type Picking = { skillId: string, poolId: string }
+export type Picking = { skillId: string, poolId: string, choose: boolean? } -- choose: a free pick (phone), not a full bar
 export type Props = {
 	ShowModal: (spec: any) -> (),
 	Preview: ((model: Model, skillId: string) -> ())?,

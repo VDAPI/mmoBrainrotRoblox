@@ -27,6 +27,7 @@ export type Props = {
 	LayoutOrder: UsedAs<number>?,
 	Active: UsedAs<boolean>?, -- highlighted (e.g. window open)
 	Badge: UsedAs<boolean>?, -- S59: red "!" in the corner (something waits in the window)
+	BadgeText: UsedAs<string>?, -- audit R01 P2: the badge's text ("+3"; default "!"), the badge grows with it
 	Visible: UsedAs<boolean>?, -- S97: hidden while false (the mounts entry below the mount level)
 	Name: string?,
 	ArtKey: UsedAs<string?>?, -- S119
@@ -148,14 +149,23 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 					AnchorPoint = Vector2.new(1, 0),
 					Position = UDim2.new(1, 4, 0, -4),
 					Size = UDim2.fromOffset(18, 18),
+					AutomaticSize = if props.BadgeText then Enum.AutomaticSize.X else nil,
 					BackgroundColor3 = Theme.Iron.Danger,
-					Text = "!",
+					Text = props.BadgeText or "!",
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = Theme.Iron.DangerText,
 					ZIndex = 3,
 					Visible = props.Badge,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+						if props.BadgeText
+							then scope:New("UIPadding")({
+								PaddingLeft = UDim.new(0, 4),
+								PaddingRight = UDim.new(0, 4),
+							})
+							else nil,
+					} :: any,
 				}) :: any
 				else nil,
 		},

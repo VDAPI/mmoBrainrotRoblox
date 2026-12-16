@@ -1,8 +1,10 @@
 --!strict
--- Slot picker for a full bar (S56, moved in S59): 2 x 4 cells (S137: 8 slots per pool) with the key and the skill on
+-- Slot picker for a full bar (S56, moved in S59): two rows of cells (HOTBAR_SLOTS) with the key and the skill on
 -- it over the whole window content (also over the phone sheet); the chosen slot is replaced (PutOnBar with a slot).
 -- On touch the cancel button is MinTouch high (S59 F).
 -- S139: the bar of the pool being edited (`ctx.picking.poolId`: the active pool's hotbar or another pool's bar).
+-- Audit R01 P3 (2026-12-16): on the phone "To bar" always opens it ("pick a slot", `picking.choose`): the first free
+-- slot was the only place a skill could go there. 2 x 5 cells (HOTBAR_SLOTS 10).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -139,7 +141,13 @@ local function BarPicker(
 						Position = UDim2.fromOffset(16, 12),
 						Size = UDim2.new(1, -32, 0, 32),
 						BackgroundTransparency = 1,
-						Text = Text.T(scope, "skills.pick.title"),
+						Text = scope:Computed(function(use): string
+							local picking = use(ctx.picking)
+							return Text.get(
+								use,
+								if picking and picking.choose then "skills.pick.choose" else "skills.pick.title"
+							)
+						end),
 						TextWrapped = true,
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,

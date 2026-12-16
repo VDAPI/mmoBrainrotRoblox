@@ -23,6 +23,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local Roll = require(ReplicatedStorage.Shared.Logic.Roll)
 local SkillCostBadge = require(ReplicatedStorage.Shared.Logic.SkillCostBadge)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillSlotState = require(script.Parent.Parent.Parent.SkillSlotState)
@@ -62,6 +63,7 @@ local ANGLES = ARC.angles
 local function MobileSkills(scope: Scope, props: Props): Instance
 	local page = scope:Value(0)
 	local hotbar = State.Value({ "character", "hotbar" })
+	local skillsBranch = State.Value({ "skills" }) -- the charges of skills with more than one (SkillService)
 	local tick = SkillSlotState.Tick -- refreshes the cost badges and the checks
 	-- the hotbar's skill in slot `slot`
 	local function skillAt(slot: Fusion.UsedAs<number>): Fusion.Computed<string?>
@@ -208,6 +210,41 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					BackgroundTransparency = 1,
 					ZIndex = 2,
 					[Children] = SkillSlotState.overlays(scope, state, Theme.Corner.Round, Theme.TextSize.Body) :: any,
+				}),
+				-- owner 2026-12-16: the charges ready of a skill with more than one (Hunter's Snare, Disengage), like the
+				-- PC bar's (SkillBar), at the bottom of the round button
+				scope:New("TextLabel")({
+					Name = "Charges",
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = UDim2.fromScale(0.5, 1.28),
+					Size = UDim2.fromOffset(16, 16),
+					BackgroundTransparency = 1,
+					Text = scope:Computed(function(use): string
+						local id = use(skillId)
+						local skillsState = use(skillsBranch)
+						local entry = if id
+								and type(skillsState) == "table"
+								and type(skillsState.charges) == "table"
+							then skillsState.charges[id]
+							else nil
+						if type(entry) ~= "table" or (entry.max or 1) <= 1 then
+							return ""
+						end
+						return tostring(
+							Roll.chargesShown(
+								entry.n or 0,
+								entry.max,
+								entry.at or 0,
+								entry.cd or 1,
+								use(SkillSlotState.Now)
+							)
+						)
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Brass.Bright,
+					TextStrokeTransparency = 0.2,
+					ZIndex = 6,
 				}),
 				-- walka-G: while aiming, the reach round the button and a "×" on it (back onto it cancels)
 				scope:New("Frame")({

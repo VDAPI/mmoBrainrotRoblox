@@ -109,6 +109,7 @@ export type MenuEntry = {
 	hotkey: string?, -- label shown on the button
 	tooltipKey: string,
 	badge: ((scope: Scope) -> Fusion.UsedAs<boolean>)?, -- S59: "!" on the button (skills window)
+	badgeText: ((scope: Scope) -> Fusion.UsedAs<string>)?, -- audit R01 P2: the badge's text ("+3"; nil: "!")
 	visible: ((use: Fusion.Use) -> boolean)?, -- S97: the button shows only while this is true (nil: always)
 	art: string?, -- owner 2026-12-07: the picture (Logic/UiArt key; nil: UiArt.menu(id))
 	open: (() -> ())?, -- owner 2026-12-07: what a click does (nil: opens the window `id`)
@@ -657,6 +658,7 @@ local function menuButtons(
 				elseif entry.id == "menu" then props.IsOpen("settings")
 				else props.IsOpen(entry.id),
 			Badge = model.badges[entry.id],
+			BadgeText = if entry.badgeText then entry.badgeText(scope) else nil,
 			Visible = scope:Computed(function(use): boolean
 				return placeOf(use(model.layout))[entry.id] ~= nil
 			end),
