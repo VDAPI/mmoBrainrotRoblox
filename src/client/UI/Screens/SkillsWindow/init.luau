@@ -290,7 +290,7 @@ local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions)
 						Name = "Bar",
 						AnchorPoint = Vector2.new(0, 1),
 						Position = UDim2.fromScale(0, 1),
-						Size = UDim2.new(0, PathTab.LIST_WIDTH, 0, BarStrip.HEIGHT),
+						Size = UDim2.fromOffset(PathTab.LIST_WIDTH, BarStrip.HEIGHT),
 						BackgroundTransparency = 1,
 						[Children] = BarStrip.new(scope, ctx, actions, false),
 					}),

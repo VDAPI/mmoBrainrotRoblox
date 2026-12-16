@@ -138,7 +138,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				TextXAlignment = Enum.TextXAlignment.Left,
 			})
 		end
-		local function select(kind: "node" | "path", id: string)
+		local function selectItem(kind: "node" | "path", id: string)
 			ctx.selected:set({ kind = kind, id = id })
 			if touch then
 				ctx.previewOpen:set(false)
@@ -193,7 +193,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				Tooltip = tip,
 				Touch = touch,
 				OnClick = function()
-					select("node", n.id)
+					selectItem("node", n.id)
 				end,
 				DragId = dragId,
 			})
@@ -395,7 +395,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			local under: { Instance } = { frame }
 			if row.reasonKey and not lit then
 				local line = label(Text.get(use, row.reasonKey), Theme.Paper.TextMuted);
-				(line :: any).Size = UDim2.new(1, 0, 0, 0)
+				(line :: any).Size = UDim2.fromScale(1, 0)
 				table.insert(under, line)
 			end
 			if #under == 1 then
@@ -407,7 +407,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			return s:New("Frame")({
 				Name = `RowBlock{row.index}`,
 				LayoutOrder = order,
-				Size = UDim2.new(1, 0, 0, 0),
+				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -428,7 +428,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 					children :: any,
 				},
 			}
-			for k, v in extra or {} do
+			for k, v in (extra or {}) :: { [any]: any } do
 				props[k] = v
 			end
 			return s:New("Frame")(props)
@@ -501,13 +501,13 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			local head = s:New("Frame")({
 				Name = "Head",
 				LayoutOrder = 0,
-				Size = UDim2.new(1, 0, 0, 0),
+				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("Frame")({
 						Name = "Lines",
-						Size = UDim2.new(1, 0, 0, 0),
+						Size = UDim2.fromScale(1, 0),
 						AutomaticSize = Enum.AutomaticSize.Y,
 						BackgroundTransparency = 1,
 						[Children] = headParts,
@@ -517,7 +517,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 							Text = Text.get(use, info.descKey),
 							AnchorPoint = Vector2.new(1, 0),
 							Position = UDim2.fromScale(1, 0),
-						})
+						}) :: any
 						else nil,
 				} :: any,
 			})
@@ -579,7 +579,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 					Name = "Down",
 					AnchorPoint = Vector2.new(0.5, 0),
 					Position = UDim2.new(0.5, LEVEL_W / 2, 0, 0),
-					Size = UDim2.new(0, LINE, 0, 8),
+					Size = UDim2.fromOffset(LINE, 8),
 					BackgroundColor3 = accent,
 					BorderSizePixel = 0,
 				}),
@@ -603,7 +603,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						Name = `Stub{i}`,
 						AnchorPoint = Vector2.new(0.5, 0),
 						Position = UDim2.new((i - 0.5) / n, 0, 0, 8),
-						Size = UDim2.new(0, LINE, 0, 10),
+						Size = UDim2.fromOffset(LINE, 10),
 						BackgroundColor3 = accent,
 						BorderSizePixel = 0,
 					})
@@ -747,7 +747,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				if shortKey and Locale.has(shortKey) then
 					local l = label(Text.get(use, shortKey), Theme.Paper.Text);
 					(l :: any).LayoutOrder = 3
-					(l :: any).Size = UDim2.new(1, 0, 0, 0)
+					(l :: any).Size = UDim2.fromScale(1, 0)
 					table.insert(lines, l)
 				end
 				if card.locked then
@@ -759,7 +759,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						Theme.Fonts.BodyMedium
 					);
 					(l :: any).LayoutOrder = 4
-					(l :: any).Size = UDim2.new(1, 0, 0, 0)
+					(l :: any).Size = UDim2.fromScale(1, 0)
 					table.insert(lines, l)
 				end
 				table.insert(
@@ -768,7 +768,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						Name = card.id,
 						LayoutOrder = i,
 						Size = if model.narrow
-							then UDim2.new(1, 0, 0, 0)
+							then UDim2.fromScale(1, 0)
 							else UDim2.new(1 / count, -GAP * (count - 1) / count, 0, 0),
 						AutomaticSize = Enum.AutomaticSize.Y,
 						AutoButtonColor = false,
@@ -788,7 +788,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 							}),
 							s:New("Frame")({
 								Name = "Lines",
-								Size = UDim2.new(1, 0, 0, 0),
+								Size = UDim2.fromScale(1, 0),
 								AutomaticSize = Enum.AutomaticSize.Y,
 								BackgroundTransparency = 1,
 								[Children] = lines,
@@ -798,7 +798,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 									Text = Text.get(use, descKey),
 									AnchorPoint = Vector2.new(1, 0),
 									Position = UDim2.new(1, -4, 0, 6),
-								})
+								}) :: any
 								else nil,
 						} :: any,
 					})

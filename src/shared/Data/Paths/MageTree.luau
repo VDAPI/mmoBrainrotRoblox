@@ -1549,5 +1549,5 @@ return table.freeze({
 		keystoneMax = 1,
 		bridgeMax = 1,
 	},
-	directions = { destroyer, arcanist, runist },
+	directions = { destroyer :: any, arcanist :: any, runist :: any },
 })

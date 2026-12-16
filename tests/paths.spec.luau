@@ -389,22 +389,6 @@ local function problems(api: any, classId: string): { string }
 	return out
 end
 
--- Ranks of a path counted once (choice rows: one node).
-local function pathRanks(path: any, fromRow: number, toRow: number): number
-	local total = 0
-	for r = fromRow, toRow do
-		local row = path.rows[r]
-		if row.choice then
-			total += row.nodes[1].maxRank
-		else
-			for _, n in row.nodes do
-				total += n.maxRank
-			end
-		end
-	end
-	return total
-end
-
 -- Buys a reference build rank by rank at level 100 through canBuy / canChooseBreakpoint (S138: no main path; its own
 -- direction leads at the end and holds the set's one capstone).
 local function checkReference(api: any, path: any, build: any)
