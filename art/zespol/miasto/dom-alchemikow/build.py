@@ -1,4 +1,11 @@
-"""Dom Alchemikow v3 (miasto.dom-alchemikow): "Pracownia Odkryc" (variant B).
+"""Dom Alchemikow v4 (miasto.dom-alchemikow): "Pracownia Odkryc" (variant B).
+
+v4 (owner: "Mogłaby być większa"): a landmark-sized house: 40 x 30 two-storey hall house (was 26 x 20), the upper
+storey walls are `dach_` like the roof; a taller, thicker crooked tower whose glass lantern clears the main ridge;
+a glass orangery joined by a glazed passage in the right courtyard (tanks and pipes), a bigger herb terrace with
+a cistern; inside a bigger hall with a U-shaped gallery of book cases and bottle shelves reached by a spiral stair,
+a 6 x 6 cauldron; the rune rings replace the star in Orvel's circle; the front retaining walls are darker with soot
+and moss in the lowest courses.
 
 A half-timbered alchemists' house (stone plinth, dark beams on plaster, steep slate roof with a cross gable over the
 door) on a terrace cut into a hillside: the ground falls ~6 studs to the street in front (stepped retaining walls,
@@ -89,6 +96,7 @@ mat('dach_listwy', 'Slate', '#252A33', 0.88)
 mat('kamien', 'Slate', '#8E8C88', 0.88)
 mat('kamien_ciemny', 'Slate', '#5E5C59', 0.9)
 mat('kamien_jasny', 'Slate', '#A7A49D', 0.86)
+mat('kamien_bciemny', 'Slate', '#4A4845', 0.92)   # v4: darkest course of the front retaining walls
 mat('skala', 'Slate', '#5C6168', 0.9)
 mat('drzwi', 'WoodPlanks', '#2E2017', 0.88)
 mat('okiennice', 'WoodPlanks', '#2F4652', 0.85)
@@ -121,6 +129,7 @@ mat('lawenda', 'SmoothPlastic', '#6E5A8A', 0.9)
 mat('kwiaty_cz', 'SmoothPlastic', '#B5524A', 0.85)
 mat('kwiaty_zl', 'SmoothPlastic', '#D9B44A', 0.85)
 mat('szklo_ciemne', 'Glass', '#2F4652', 0.1)
+mat('woda', 'Glass', '#17585F', 0.08)                # v4: cisterns / water basin
 mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 5.0)
 mat('zielone', 'Neon', '#5CCB7E', 0.3, 0, '#4CCB72', 4.0)
 mat('fiolet', 'Neon', '#9A78F0', 0.3, 0, '#8A66F0', 4.0)
@@ -187,18 +196,32 @@ def xform(loc=(0, 0, 0), rot=(0, 0, 0), scale=None):
     return M
 
 
-def box(m, loc, size, rot=(0, 0, 0)):
+def box(m, loc, size, rot=(0, 0, 0), bottom=True):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
+    if not bottom:
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context='FACES_ONLY')
     bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
     bmesh.ops.transform(bm, matrix=xform(loc, rot), verts=bm.verts)
     put_bm(m, bm)
 
 
-def bx(m, x0, x1, y0, y1, z0, z1):
+HIDE_BOTTOM_Z = []      # v4: z levels whose boxes never show their bottom (floor, terraces, gallery floor)
+
+
+def bx(m, x0, x1, y0, y1, z0, z1, caps=True):
+    """Axis-aligned box; v4 budget: no bottom face on boxes standing on a floor / terrace / below ground, and no
+    top / bottom faces at all with caps=False (posts between beams)."""
     if x1 - x0 < 1e-3 or y1 - y0 < 1e-3 or z1 - z0 < 1e-3:
         return
-    box(m, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0))
+    bot = caps and not (z0 <= 6.01 or any(abs(z0 - hz) < 1e-3 for hz in HIDE_BOTTOM_Z))
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    f = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    if caps:
+        f.append([4, 5, 6, 7])
+    if bot:
+        f.append([3, 2, 1, 0])
+    put(m, v, f)
 
 
 def beam(m, p0, p1, w, d=None, up=(0, 0, 1)):
@@ -310,35 +333,43 @@ def smooth(a, b, x):
 
 # ================================================================================================ LAYOUT
 F = 6.0                    # terrace / hall floor
-HX, HY = 13.0, 10.0        # house outer half sizes
+HX, HY = 20.0, 15.0        # house outer half sizes (v4: 40 x 30, was 26 x 20)
 WTH = 0.8                  # wall thickness
-IX, IY = HX - WTH, HY - WTH  # inner faces (12.2, 9.2)
-WT = F + 11.0              # wall plate
+IX, IY = HX - WTH, HY - WTH  # inner faces (19.2, 14.2)
+SPLIT = F + 11.0           # v4: upper storey line; wall parts above it are `dach_` (hidden with the roof inside)
+WT = F + 17.0              # wall plate (v4: two storeys, was F + 11)
 PITCH = math.radians(48)
 TANP = math.tan(PITCH)
 EAVE = 1.8
 RIDGE = WT + HY * TANP     # roof underside at ridge (y = 0), measured from outer wall line
-TX0, TX1, TY0, TY1 = -16.0, 22.0, -15.0, 13.0      # main terrace (z = F)
-GX0, GX1, GY0, GY1 = -28.0, -16.0, -15.0, 10.0     # herb terrace (z = GZ)
+TX0, TX1, TY0, TY1 = -24.0, 40.0, -22.0, 20.0      # main terrace / courtyard (z = F)
+GX0, GX1, GY0, GY1 = -40.0, -24.0, -22.0, 15.0     # herb terrace (z = GZ)
 GZ = F + 1.5
-STW = 3.2                  # stair half width
+STW = 4.4                  # stair half width
 ST_STEPS = 4
 ST_RISE = 0.75
-LAND = (-19.0, -21.5)      # landing y range, z = 3
-STREET_Y = -25.5
+LAND = (TY0 - ST_STEPS, TY0 - ST_STEPS - 2.5)      # landing y range, z = 3
+STREET_Y = LAND[1] - ST_STEPS
 CAUL = Vector((0.0, 0.2))  # cauldron centre
-TOWER = Vector((15.6, -11.9))
-CHIM = Vector((-9.2, 11.0))
-CHIM_TOP = 35.6
+CS_XY, CS_Z = 1.46, 1.2    # v4: cauldron scale (hearth 6 x 6, brim ~4.3 above the floor)
+GAL_Z = F + 8.2            # v4: gallery (mezzanine) floor top
+GAL_D = 3.2                # gallery depth along the back wall
+GAL_DS = 3.0               # gallery depth along the side walls
+GAL_Y0 = 5.0               # side galleries run from y = GAL_Y0 to the back wall
+HIDE_BOTTOM_Z += [F + 1.5, F + 8.2]   # GZ, GAL_Z
+TOWER = Vector((22.6, -16.6))
+TR = 1.42                  # v4: tower radius scale
+CHIM = Vector((-16.2, 16.0))
+CHIM_TOP = 46.0
 
 
 def ground_z(x, y):
     """Natural slope: street level (0) in front, rising ~11 studs behind the house, soft bumps."""
     if y < STREET_Y + 0.5:
         return 0.0
-    h = 11.5 * smooth(-24.0, 30.0, y)
-    h += 1.6 * smooth(26.0, 44.0, abs(x)) * smooth(-24.0, 0.0, y)
-    h += 0.9 * fbm(Vector((x * 0.06, y * 0.06, 1.7))) * smooth(-25.0, -20.0, y)
+    h = 11.5 * smooth(STREET_Y + 1.5, TY1 + 18.0, y)
+    h += 1.8 * smooth(42.0, 60.0, abs(x)) * smooth(STREET_Y + 1.5, 0.0, y)
+    h += 0.9 * fbm(Vector((x * 0.06, y * 0.06, 1.7))) * smooth(STREET_Y, STREET_Y + 5.0, y)
     return h
 
 
@@ -351,14 +382,33 @@ scene.collection.children.link(col_ren)
 section('sciany')
 
 
-def wall_box(W, m, a0, a1, n0, n1, z0, z1):
+@contextmanager
+def upper(z):
+    """v4: parts of the wall above SPLIT belong to `dach_` (the game hides them with the roof when inside)."""
+    if z >= SPLIT - 1e-3 and GRP[0] == 'alch':
+        with group('dach'):
+            yield
+    else:
+        yield
+
+
+def wall_box(W, m, a0, a1, n0, n1, z0, z1, caps=True):
     """Box in wall coordinates: a along the wall, n outward from the wall centre plane."""
+    if z0 < SPLIT - 1e-3 < z1 - 2e-3:
+        wall_box(W, m, a0, a1, n0, n1, z0, SPLIT, caps)
+        wall_box(W, m, a0, a1, n0, n1, SPLIT, z1, caps)
+        return
+    with upper(z0):
+        _wall_box(W, m, a0, a1, n0, n1, z0, z1, caps)
+
+
+def _wall_box(W, m, a0, a1, n0, n1, z0, z1, caps=True):
     c, o = W['c'], W['out']
     na, nb = sorted((c + o * n0, c + o * n1))
     if W['axis'] == 'x':
-        bx(m, a0, a1, na, nb, z0, z1)
+        bx(m, a0, a1, na, nb, z0, z1, caps)
     else:
-        bx(m, na, nb, a0, a1, z0, z1)
+        bx(m, na, nb, a0, a1, z0, z1, caps)
 
 
 def wall_pt(W, a, n, z):
@@ -406,31 +456,60 @@ def op(a0, a1, z0, z1, kind='win', panes=('okna',) * 4, shutters=True, box_=Fals
 
 
 G, V, T, W_ = 'szyba_zielona', 'szyba_fiolet', 'szyba_turkus', 'okna'
+LO0, LO1 = F + 3.0, F + 8.2        # ground-floor windows (hall)
+LG0, LG1 = F + 3.0, F + 6.8        # ground-floor windows under the gallery
+GA0, GA1 = F + 8.8, F + 10.5       # gallery-level windows (between the book cases)
+UP0, UP1 = F + 12.4, F + 15.8      # upper storey (above SPLIT: `dach_`)
 WALLS = [
     dict(name='front', axis='x', c=-(HY - WTH / 2), out=-1, lo=-IX, hi=IX, ops=[
-        op(-2.6, 2.6, F, F + 7.6, 'door'),
-        op(-9.8, -6.6, F + 3.0, F + 7.4, panes=(W_, W_, G, W_), box_=True),
-        op(6.6, 9.8, F + 3.0, F + 7.4, panes=(W_, W_, W_, V), box_=True),
-        op(-8.9, -7.5, F + 8.7, F + 10.3, panes=(W_, W_, T, W_), shutters=False),
-        op(7.5, 8.9, F + 8.7, F + 10.3, panes=(W_, W_, W_, G), shutters=False)]),
+        op(-3.2, 3.2, F, F + 8.6, 'door'),
+        op(-16.4, -12.8, LO0, LO1, panes=(W_, W_, W_, T)),
+        op(-10.6, -7.0, LO0, LO1, panes=(W_, W_, G, W_), box_=True),
+        op(7.0, 10.6, LO0, LO1, panes=(W_, W_, W_, V), box_=True),
+        op(12.4, 15.6, LO0, LO1, panes=(W_,) * 4),
+        op(-15.8, -13.0, UP0, UP1, panes=(W_,) * 4),
+        op(-10.2, -7.4, UP0, UP1, panes=(W_, T, W_, W_)),
+        op(-1.6, 1.6, UP0 - 0.4, UP1 - 0.6, panes=(W_, W_, G, W_), shutters=False),
+        op(7.4, 10.2, UP0, UP1, panes=(W_,) * 4),
+        op(12.8, 15.4, UP0, UP1, panes=(W_, W_, W_, G))]),
     dict(name='back', axis='x', c=HY - WTH / 2, out=1, lo=-IX, hi=IX, ops=[
-        op(-5.4, -2.6, F + 8.4, F + 10.3, panes=(W_,) * 4, shutters=False),
-        op(1.2, 4.2, F + 7.4, F + 10.3, panes=(W_, W_, V, W_), shutters=False)]),
+        op(-13.2, -10.4, LG0, LG1, panes=(W_,) * 4, shutters=False),
+        op(9.0, 11.8, LG0, LG1, panes=(W_, W_, V, W_), shutters=False),
+        op(-4.4, -1.8, GA0, GA1, panes=(W_,) * 4, shutters=False),
+        op(6.4, 9.0, GA0, GA1, panes=(W_, T, W_, W_), shutters=False),
+        op(-8.0, -5.0, UP0, UP1, panes=(W_,) * 4),
+        op(5.0, 8.0, UP0, UP1, panes=(W_, W_, V, W_))]),
     dict(name='left', axis='y', c=-(HX - WTH / 2), out=-1, lo=-HY, hi=HY, ops=[
-        op(-7.4, -4.4, F + 3.0, F + 7.4, panes=(V, W_, W_, W_)),
-        op(4.0, 7.0, F + 3.0, F + 7.4, panes=(W_,) * 4),
-        op(-0.2, 1.4, F + 8.7, F + 10.3, panes=(W_,) * 4, shutters=False)]),
+        op(-11.4, -7.8, LO0, LO1, panes=(V, W_, W_, W_)),
+        op(-6.0, -3.4, LO0, LO1, panes=(W_,) * 4),
+        op(8.0, 10.8, LG0, LG1, panes=(W_,) * 4),
+        op(8.4, 10.6, GA0, GA1, panes=(W_,) * 4, shutters=False),
+        op(-8.5, -5.5, UP0, UP1, panes=(W_,) * 4),
+        op(4.0, 7.0, UP0, UP1, panes=(W_, W_, T, W_))]),
     dict(name='right', axis='y', c=HX - WTH / 2, out=1, lo=-HY, hi=HY, ops=[
-        op(-6.8, -3.8, F + 3.0, F + 7.4, panes=(W_, W_, W_, T)),
-        op(3.6, 6.4, F + 3.0, F + 7.4, panes=(W_,) * 4),
-        op(-1.6, 0.0, F + 8.7, F + 10.3, panes=(W_, T, W_, W_), shutters=False)]),
+        op(-11.4, -8.4, LO0, LO1, panes=(W_, W_, W_, T)),
+        op(-6.2, -3.4, LO0, LO1, panes=(W_,) * 4),
+        op(8.6, 11.4, LG0, LG1, panes=(W_,) * 4),
+        op(-7.5, -4.5, UP0, UP1, panes=(W_,) * 4),
+        op(4.5, 7.5, UP0, UP1, panes=(W_, G, W_, W_))]),
 ]
-SILL, MID0, MID1 = F + 1.8, F + 7.7, F + 8.2
+SILL, MID0, MID1 = F + 1.8, F + 8.6, F + 9.0
+SPL0, SPL1 = SPLIT - 0.3, SPLIT + 0.3
+BANDS = ((SILL, SILL + 0.4), (SPL0, SPL1), (WT - 0.55, WT))
 LAMP_AT = []
 
 
 def wall_quad(W, m, a0, a1, n, z0, z1, face):
     """One quad in the wall plane at offset n, facing outward (face = 1) or into the hall (face = -1)."""
+    if z0 < SPLIT - 1e-3 < z1 - 2e-3:
+        wall_quad(W, m, a0, a1, n, z0, SPLIT, face)
+        wall_quad(W, m, a0, a1, n, SPLIT, z1, face)
+        return
+    with upper(z0):
+        _wall_quad(W, m, a0, a1, n, z0, z1, face)
+
+
+def _wall_quad(W, m, a0, a1, n, z0, z1, face):
     qq = [wall_pt(W, a0, n, z0), wall_pt(W, a1, n, z0), wall_pt(W, a1, n, z1), wall_pt(W, a0, n, z1)]
     nrm_ = (Vector(qq[1]) - Vector(qq[0])).cross(Vector(qq[3]) - Vector(qq[0]))
     outv = Vector(wall_pt(W, a0, 1.0, z0)) - Vector(wall_pt(W, a0, 0.0, z0))
@@ -448,7 +527,8 @@ def build_wall(W):
             # v3: plaster panel = outer face + inner face (darker), edges sit against beams / window frames
             old = rng.random() < 0.35
             wall_quad(W, 'tynk_stary' if old else 'tynk', a0, a1, half, z0, z1, 1)
-            wall_quad(W, 'tynk_wn_stary' if old else 'tynk_wn', a0, a1, -half, z0, z1, -1)
+            if z0 < SPLIT - 1e-3:     # v4: the upper storey's inner face is never seen (hidden with the roof inside)
+                wall_quad(W, 'tynk_wn_stary' if old else 'tynk_wn', a0, a1, -half, z0, min(z1, SPLIT), -1)
     # stone plinth cladding outside (two courses, alternating shades)
     for z0, z1 in ((F - 0.7, F + 0.6), (F + 0.6, SILL)):
         for a0, a1 in free_a(W, lo - (half + 0.35 if W['axis'] == 'y' else 0), hi + (half + 0.35 if W['axis'] == 'y' else 0), z0, z1):
@@ -473,33 +553,35 @@ def build_wall(W):
         wall_box(W, 'belki', a0, a1, -half - 0.2, -half, F + 1.6, F + 1.8)
     # timber frame (passes through the wall, visible both sides)
     dn = (-half - 0.12, half + 0.12)
-    for z0, z1 in ((SILL, SILL + 0.4), (MID0, MID1), (WT - 0.55, WT)):
+    for z0, z1 in BANDS:
+        dd = (dn[0], dn[1] + 0.25) if z0 == SPL0 else dn      # storey beam stands proud (reads as a jetty line)
         for a0, a1 in free_a(W, lo, hi, z0, z1):
-            wall_box(W, 'belki', a0, a1, *dn, z0 + rng.uniform(-0.03, 0.03), z1 + rng.uniform(-0.03, 0.03))
+            wall_box(W, 'belki', a0, a1, *dd, z0 + rng.uniform(-0.03, 0.03), z1 + rng.uniform(-0.03, 0.03))
     posts = {lo + 0.25, hi - 0.25}
     for o in W['ops']:
         posts |= {o['a0'] - 0.22, o['a1'] + 0.22}
     posts = sorted(posts)
     extra = []
     for p, q in zip(posts, posts[1:]):
-        k = int((q - p) / 3.3)
+        k = int((q - p) / 4.2)
         extra += [p + (q - p) * i / (k + 1) for i in range(1, k + 1)]
     posts = sorted(set(posts) | set(extra))
     for p in posts:
         for z0, z1 in free_z(W, p - 0.22, p + 0.22, SILL + 0.4, WT - 0.55):
-            wall_box(W, 'belki', p - 0.22, p + 0.22, *dn, z0, z1)
+            wall_box(W, 'belki', p - 0.22, p + 0.22, *dn, z0, z1, caps=False)
     # braces in solid panels (alternating), aged timber does not run perfectly straight
     for i, (p, q) in enumerate(zip(posts, posts[1:])):
-        for (z0, z1) in ((SILL + 0.4, MID0), (MID1, WT - 0.55)):
+        for (z0, z1) in ((SILL + 0.4, SPL0), (SPL1, WT - 0.55)):
             if q - p < 1.2 or free_a(W, p + 0.22, q - 0.22, z0, z1) != [(p + 0.22, q - 0.22)]:
                 continue
-            if (i + (z0 > MID0)) % 2:
+            if (i + (z0 > SPLIT)) % 2:
                 A, B = (p + 0.22, z0), (q - 0.22, z1)
             else:
                 A, B = (q - 0.22, z0), (p + 0.22, z1)
             for s in (1,) if W['name'] != 'left' else (-1, 1):   # inside only where Ysolde's wall is seen
                 nn = s * (half + 0.06)
-                beam('belki_ciemne' if rng.random() < 0.3 else 'belki', wall_pt(W, A[0], nn, A[1]),
+                with upper(z0):
+                  beam('belki_ciemne' if rng.random() < 0.3 else 'belki', wall_pt(W, A[0], nn, A[1]),
                      wall_pt(W, B[0], nn, B[1] + rng.uniform(-0.08, 0.08)), 0.34, 0.14,
                      up=(0, 1, 0) if W['axis'] == 'x' else (1, 0, 0))
     # openings
@@ -517,12 +599,15 @@ def build_window(W, o):
     # stained-glass panes (4 quadrants), mullion cross, frame
     quads = ((a0, am, z0, zm), (am, a1, z0, zm), (a0, am, zm, z1), (am, a1, zm, z1))
     for (qa0, qa1, qz0, qz1), pm in zip(quads, o['panes']):
-        wall_box(W, pm, qa0, qa1, -0.06, 0.06, qz0, qz1)
-    wall_box(W, 'belki', am - 0.09, am + 0.09, -0.16, 0.16, z0, z1)
+        # v4 budget: a pane = outer quad (+ inner quad below the storey line, seen from the hall)
+        wall_quad(W, pm, qa0, qa1, 0.06, qz0, qz1, 1)
+        if z1 < SPLIT:
+            wall_quad(W, pm, qa0, qa1, -0.06, qz0, qz1, -1)
+    wall_box(W, 'belki', am - 0.09, am + 0.09, -0.16, 0.16, z0, z1, caps=False)
     wall_box(W, 'belki', a0, a1, -0.16, 0.16, zm - 0.09, zm + 0.09)
-    for (fa0, fa1, fz0, fz1) in ((a0, a1, z0, z0 + 0.18), (a0, a1, z1 - 0.18, z1), (a0, a0 + 0.18, z0, z1),
-                                 (a1 - 0.18, a1, z0, z1)):
-        wall_box(W, 'belki_ciemne', fa0, fa1, -half - 0.02, half + 0.02, fz0, fz1)
+    for (fa0, fa1, fz0, fz1, cp) in ((a0, a1, z0, z0 + 0.18, True), (a0, a1, z1 - 0.18, z1, True),
+                                     (a0, a0 + 0.18, z0 + 0.18, z1 - 0.18, False), (a1 - 0.18, a1, z0 + 0.18, z1 - 0.18, False)):
+        wall_box(W, 'belki_ciemne', fa0, fa1, -half - 0.02, half + 0.02, fz0, fz1, caps=cp)
     # lead lines on the coloured panes (thin diamond grid)
     if any(p != 'okna' for p in o['panes']):
         # brass rim on coloured windows (outside only)
@@ -532,24 +617,30 @@ def build_window(W, o):
     # v2: soot / grime streak running down from the sill over the plaster and the plinth (narrows downwards)
     if z0 > SILL + 1.0:
         sw = (a1 - a0) * 0.42
-        for (n_, zt, zb, wt, wb) in ((half + 0.015, z0 - 0.3, SILL + 0.4, sw, sw * 0.6), (half + 0.4, SILL, F + 0.1, sw * 0.6, sw * 0.25))[1 if o['box'] else 0:]:
+        segs = ((half + 0.015, z0 - 0.3, SILL + 0.4, sw, sw * 0.6), (half + 0.4, SILL, F + 0.1, sw * 0.6, sw * 0.25))
+        if z0 > SPLIT:
+            segs = ((half + 0.015, z0 - 0.3, SPL1 + 0.05, sw, sw * 0.6),)
+        elif z0 > GA0 - 0.5:
+            segs = ((half + 0.015, z0 - 0.3, MID1 + 0.05, sw * 0.8, sw * 0.5),)
+        for (n_, zt, zb, wt, wb) in segs[1 if o['box'] else 0:]:
             qq = [wall_pt(W, am - wb, n_, zb), wall_pt(W, am + wb, n_, zb), wall_pt(W, am + wt * 0.9, n_, zt), wall_pt(W, am - wt, n_, zt)]
             nrm_ = (Vector(qq[1]) - Vector(qq[0])).cross(Vector(qq[3]) - Vector(qq[0]))
             outv = Vector(wall_pt(W, am, 1.0, zb)) - Vector(wall_pt(W, am, 0.0, zb))
-            quad('sadza', qq if nrm_.dot(outv) > 0 else qq[::-1])
-    if o['shutters']:
+            with upper(zb):
+                quad('sadza', qq if nrm_.dot(outv) > 0 else qq[::-1])
+    if o['shutters'] and (z1 < SPLIT or W['name'] == 'front'):
         w = (a1 - a0) / 2
         for s, edge in ((-1, a0), (1, a1)):
             sa0, sa1 = sorted((edge, edge + s * w))
             sa0 += 0.05 * s if s > 0 else 0
             wall_box(W, 'okiennice', sa0 + s * 0.25, sa1 + s * 0.25, half + 0.14, half + 0.26, z0 + 0.05, z1 - 0.05)
-            for zz in (z0 + 0.6, z1 - 0.6):
+            for zz in ((z0 + 0.6, z1 - 0.6) if z1 < SPLIT else ()):
                 wall_box(W, 'belki_ciemne', sa0 + s * 0.25 + 0.1, sa1 + s * 0.25 - 0.1, half + 0.26, half + 0.34, zz - 0.1, zz + 0.1)
     if o['box']:
         # herb box under the big front windows
         wall_box(W, 'belki', a0 - 0.1, a1 + 0.1, half + 0.45, half + 1.25, z0 - 1.25, z0 - 0.35)
-        for i in range(7):
-            a = a0 + 0.1 + (a1 - a0 - 0.2) * (i + 0.5) / 7
+        for i in range(5):
+            a = a0 + 0.1 + (a1 - a0 - 0.2) * (i + 0.5) / 5
             mm = ('ziola_zywe', 'lawenda', 'kwiaty_zl', 'ziola_zywe', 'kwiaty_cz', 'lawenda', 'ziola_zywe')[i]
             p = wall_pt(W, a, half + 0.85, z0 - 0.3)
             sphere(mm, p, 0.38, 1, (1.0, 1.0, rng.uniform(0.8, 1.4)))
@@ -588,25 +679,27 @@ for Wd in WALLS:
 # corner posts and wall plate overhang
 for sx in (-1, 1):
     for sy in (-1, 1):
-        bx('belki_ciemne', sx * HX - 0.35, sx * HX + 0.35, sy * HY - 0.35, sy * HY + 0.35, SILL, WT)
+        bx('belki_ciemne', sx * HX - 0.35, sx * HX + 0.35, sy * HY - 0.35, sy * HY + 0.35, SILL, SPLIT)
+        with group('dach'):
+            bx('belki_ciemne', sx * HX - 0.35, sx * HX + 0.35, sy * HY - 0.35, sy * HY + 0.35, SPLIT, WT)
         bx('kamien_jasny', sx * HX - 0.6, sx * HX + 0.6, sy * HY - 0.6, sy * HY + 0.6, F - 0.7, SILL + 0.2)
 
 # door lanterns
 for s in (-1, 1):
-    x = s * 3.7
+    x = s * 4.5
     y = -HY - 0.75
-    bx('metal', x - 0.08, x + 0.08, -HY - 0.9, -HY, F + 6.5, F + 6.65)
-    bx('metal', x - 0.35, x + 0.35, y - 0.35, y + 0.35, F + 5.2, F + 5.35)
-    bx('okna', x - 0.26, x + 0.26, y - 0.26, y + 0.26, F + 5.35, F + 6.15)
+    bx('metal', x - 0.08, x + 0.08, -HY - 0.9, -HY, F + 7.3, F + 7.45)
+    bx('metal', x - 0.35, x + 0.35, y - 0.35, y + 0.35, F + 6.0, F + 6.15)
+    bx('okna', x - 0.26, x + 0.26, y - 0.26, y + 0.26, F + 6.15, F + 6.95)
     for dx in (-1, 1):
         for dy in (-1, 1):
-            bx('metal', x + dx * 0.3 - 0.04, x + dx * 0.3 + 0.04, y + dy * 0.3 - 0.04, y + dy * 0.3 + 0.04, F + 5.35, F + 6.15)
-    cyl('metal', (x, y, F + 6.35), 0.45, 0.4, 4, 0.05, rot=(0, 0, math.pi / 4))
-    LAMP_AT.append((x, y, F + 5.8))
+            bx('metal', x + dx * 0.3 - 0.04, x + dx * 0.3 + 0.04, y + dy * 0.3 - 0.04, y + dy * 0.3 + 0.04, F + 6.15, F + 6.95)
+    cyl('metal', (x, y, F + 7.15), 0.45, 0.4, 4, 0.05, rot=(0, 0, math.pi / 4))
+    LAMP_AT.append((x, y, F + 6.6))
 
 # ================================================================================================ FLOOR (inside)
 section('posadzka')
-bx('fuga', -IX, IX, -IY, IY, F - 0.4, F - 0.02)
+bx('fuga', -IX, IX, -IY, IY, F - 0.4, F - 0.07)   # v4: below the lowest flagstone (was covering some)
 # v3: irregular flagstones of different sizes (rows of varying depth, stones of varying width, a few split in two),
 # 3 close shades picked at random, corners nudged so no joint runs ruler-straight across the hall. 2 cracked +
 # 2 scorched stones just outside the brass ring (door side / toward Ysolde).
@@ -614,12 +707,12 @@ frng = random.Random(9031)
 STONES = []
 y = -IY
 while y < IY - 0.05:
-    h = frng.uniform(1.1, 2.3)
+    h = frng.uniform(1.3, 2.6)
     if IY - (y + h) < 0.8:
         h = IY - y
     x = -IX
     while x < IX - 0.05:
-        w = frng.uniform(1.0, 2.8)
+        w = frng.uniform(1.3, 3.1)
         if IX - (x + w) < 0.8:
             w = IX - x
         if w > 2.1 and h > 1.7 and frng.random() < 0.35:      # split a big one into two
@@ -636,8 +729,8 @@ def nud(px, py):
     dy = 0.0 if ey else 0.2 * noise.noise(Vector((px * 0.3, py * 1.9, 3.3)))
     return px + dx, py + dy
 _cen = lambda st: ((st[0] + st[1]) / 2, (st[2] + st[3]) / 2)
-_near = sorted(range(len(STONES)), key=lambda k: abs(math.hypot(_cen(STONES[k])[0] - CAUL.x, _cen(STONES[k])[1] - CAUL.y) - 3.7))
-_near = [k for k in _near if _cen(STONES[k])[1] < CAUL.y + 2.0][:4]
+_near = sorted(range(len(STONES)), key=lambda k: abs(math.hypot(_cen(STONES[k])[0] - CAUL.x, _cen(STONES[k])[1] - CAUL.y) - 5.3))
+_near = [k for k in _near if _cen(STONES[k])[1] < CAUL.y + 2.0][:6]
 CRACKED, DARK = set(_near[0::2]), set(_near[1::2])
 SHADES = ('posadzka', 'posadzka_jasna', 'posadzka_srednia')
 for k, (x0, x1, y0, y1) in enumerate(STONES):
@@ -660,14 +753,18 @@ for k, (x0, x1, y0, y1) in enumerate(STONES):
         m = 'posadzka_ciemna'
     quad(m, [(px, py, z) for px, py in c])
 # brass ring inlaid around the cauldron and a worn path rug from the door
-flat_ring('mosiadz', CAUL.x, CAUL.y, F + 0.0, 2.55, 2.75, 24)
-bx('tkanina', -1.6, 1.6, -IY + 0.3, -3.2, F, F + 0.05)
-bx('mosiadz', -1.45, 1.45, -IY + 0.45, -IY + 0.55, F, F + 0.07)
-bx('mosiadz', -1.45, 1.45, -3.45, -3.35, F, F + 0.07)
+RING_R = 2.75 * CS_XY
+flat_ring('mosiadz', CAUL.x, CAUL.y, F + 0.0, RING_R - 0.3, RING_R, 32)
+RUG_Y1 = CAUL.y - RING_R - 0.6
+bx('tkanina', -2.0, 2.0, -IY + 0.3, RUG_Y1, F, F + 0.05)
+bx('mosiadz', -1.85, 1.85, -IY + 0.45, -IY + 0.55, F, F + 0.07)
+bx('mosiadz', -1.85, 1.85, RUG_Y1 - 0.25, RUG_Y1 - 0.15, F, F + 0.07)
 
 # ================================================================================================ CAULDRON
 section('kociol')
-with group('AlchemyCauldron'):
+with group('AlchemyCauldron'), frame(Matrix.Translation((CAUL.x, CAUL.y, F)) @ Matrix.Diagonal((CS_XY, CS_XY, CS_Z, 1))
+                                      @ Matrix.Translation((-CAUL.x, -CAUL.y, -F))):
+    # v4: built at the v3 size, scaled by CS_XY / CS_Z around the hearth centre (6 x 6 hearth)
     cx, cy = CAUL
     # octagonal stone hearth ring with an ember bed
     lathe('kamien_ciemny', (cx, cy, F), [(2.05, 0.0), (2.05, 0.75), (1.85, 0.95), (1.5, 0.95), (1.5, 0.3)], 8,
@@ -700,7 +797,7 @@ with group('AlchemyCauldron'):
 NPC = {}
 section('ysolde')
 # Ysolde (blessings), left wall: shrine niche, rune altar, candles, lectern
-YS = Vector((-10.0, 0.6))
+YS = Vector((-IX + 2.2, 0.6))
 NPC['Ysolde (alchemist, blessings)'] = (YS.x, YS.y, 0.0)    # faces +X (towards the cauldron)
 cyl('tkanina', (YS.x + 0.8, YS.y, F + 0.03), 2.6, 0.06, 12)
 lathe('mosiadz', (YS.x + 0.8, YS.y, F + 0.06), [(2.45, 0), (2.6, 0)], 12, False, False)
@@ -723,7 +820,7 @@ CANDLES = []
 
 
 def candle(x, y, z, h=0.6, r=0.09):
-    cyl('wosk', (x, y, z + h / 2), r, h, 5)
+    cyl('wosk', (x, y, z + h / 2), r, h, 4)
     sphere('okna', (x, y, z + h + 0.1), r * 0.9, 0, (1, 1, 1.8))
     CANDLES.append((x, y, z + h + 0.1))
 
@@ -757,9 +854,9 @@ bx('mosiadz', x_w + 0.05, x_w + 0.16, YS.y + 3.1, YS.y + 3.5, F + 6.0, F + 6.8)
 
 section('fabian')
 # Fabian (potions, elixirs, oils), back wall: alembic bench, bottle shelves; copper still (right corner), athanor (left)
-FB = Vector((2.6, 7.6))
+FB = Vector((2.6, IY - 1.6))
 NPC['Fabian (alchemist_distiller, potions)'] = (FB.x, FB.y, 0.0)   # faces -Y
-by0 = 5.0
+by0 = FB.y - 2.6
 bx('belki', FB.x - 2.6, FB.x + 2.6, by0, by0 + 1.4, F + 2.45, F + 2.7)
 for dx in (-2.35, 2.35):
     for dy in (0.2, 1.2):
@@ -814,19 +911,19 @@ def shelf(x0, x1, y_wall, depth, zs, fill=0.75):
         bx('belki_ciemne', xb - 0.08, xb + 0.08, y_wall - depth, y_wall, zs[0] - 0.6, zs[-1] + 0.2)
 
 
-shelf(-0.4, 5.6, IY, 0.55, (F + 3.4, F + 4.6, F + 5.8, F + 7.0), 0.62)
-shelf(-6.2, -2.0, IY, 0.55, (F + 3.0, F + 4.4, F + 5.8), 0.55)
+shelf(FB.x - 3.0, FB.x + 3.0, IY, 0.55, (F + 3.6, F + 4.8, F + 6.0), 0.5)
+shelf(FB.x - 8.8, FB.x - 4.6, IY, 0.55, (F + 2.6, F + 4.0, F + 5.4), 0.45)
 # hanging copper pans and a herb rail over the bench
-for k, x in enumerate((-0.2, 0.6, 5.2)):
-    cyl('miedz', (x, IY - 0.15, F + 8.3 - k * 0.2), 0.32, 0.08, 8, rot=(math.pi / 2, 0, 0))
+for k, x in enumerate((FB.x - 2.8, FB.x - 2.0, FB.x + 2.6)):
+    cyl('miedz', (x, IY - 0.15, F + 7.2 - k * 0.2), 0.32, 0.08, 8, rot=(math.pi / 2, 0, 0))
 # copper pot still (right-back corner) + worm-tub condenser
-ST = Vector((9.6, 7.1))
+ST = Vector((IX - 2.6, 7.1))
 lathe('cegla', (ST.x, ST.y, F), [(1.6, 0), (1.6, 1.4), (1.35, 1.6)], 8, True, True, math.pi / 8)
 bx('ogien', ST.x - 0.5, ST.x + 0.5, ST.y - 1.62, ST.y - 1.5, F + 0.3, F + 1.0)
 lathe('miedz', (ST.x, ST.y, F + 1.6), [(1.0, 0), (1.35, 0.6), (1.3, 1.4), (0.8, 2.0), (0.45, 2.2), (0.5, 2.6),
-                                       (0.8, 3.0), (0.6, 3.5), (0.12, 3.7)], 12)
+                                       (0.8, 3.0), (0.6, 3.5), (0.12, 3.7)], 10)
 lathe('mosiadz', (ST.x, ST.y, F + 1.6), [(1.37, 0.85), (1.39, 1.0)], 12, False, False)
-CN = Vector((10.4, 3.7))
+CN = Vector((IX - 1.8, 3.7))
 lathe('belki', (CN.x, CN.y, F), [(0.95, 0), (1.05, 1.1), (0.95, 2.2)], 10)
 lathe('metal', (CN.x, CN.y, F), [(1.0, 0.5), (1.03, 0.62)], 10, False, False)
 lathe('metal', (CN.x, CN.y, F), [(1.03, 1.6), (1.0, 1.72)], 10, False, False)
@@ -840,21 +937,23 @@ for k in range(3):
 # pipe from the still through the right wall (to the outside tanks)
 tube('miedz', (ST.x + 0.4, ST.y - 0.3, F + 3.6), (IX + 0.9, 1.5 + 0.0, F + 7.2), 0.14, 6)
 # athanor (brick tower furnace) in the left-back corner, feeds the chimney
-AT = Vector((-9.4, 7.4))
+AT = Vector((-IX + 2.8, IY - 1.8))
 bx('cegla', AT.x - 1.3, AT.x + 1.3, AT.y - 1.3, IY, F, F + 4.6)
 lathe('cegla', (AT.x, AT.y + 0.2, F + 4.6), [(1.35, 0), (0.9, 1.2), (0.6, 1.4)], 6, False, True, math.pi / 6)
-bx('cegla', AT.x - 0.55, AT.x + 0.55, AT.y - 0.3, IY, F + 5.9, WT)
+bx('cegla', AT.x - 0.55, AT.x + 0.55, AT.y - 0.3, IY, F + 5.9, SPLIT)
+with group('dach'):
+    bx('cegla', AT.x - 0.55, AT.x + 0.55, AT.y - 0.3, IY, SPLIT, WT)
 bx('ogien', AT.x - 0.55, AT.x + 0.55, AT.y - 1.36, AT.y - 1.28, F + 0.8, F + 1.9)
 bx('kamien_jasny', AT.x - 0.85, AT.x + 0.85, AT.y - 1.45, AT.y - 1.3, F + 1.9, F + 2.25)
 bx('metal', AT.x - 0.5, AT.x + 0.5, AT.y - 1.42, AT.y - 1.32, F + 2.6, F + 3.4)
 sphere('fiolet', (AT.x, AT.y - 1.5, F + 4.9), 0.35, 1)
 for k in range(5):
     bx('sadza', AT.x - 1.32, AT.x + 1.32, AT.y - 1.32, AT.y - 1.2, F + 3.4 + k * 0.25, F + 3.5 + k * 0.25)
-bx('sadza', AT.x - 0.6, AT.x + 0.6, AT.y - 0.35, AT.y - 0.28, F + 6.0, WT)
+bx('sadza', AT.x - 0.6, AT.x + 0.6, AT.y - 0.35, AT.y - 0.28, F + 6.0, GAL_Z - 0.45)
 
 section('orvel')
 # Orvel (eternal stones, transmutation), right wall: crystal table, stone shelf, transmutation circle on the floor
-OR = Vector((10.0, -0.9))
+OR = Vector((IX - 2.2, -0.9))
 NPC['Orvel (alchemist_transmuter, stones)'] = (OR.x, OR.y, 0.0)    # faces -X
 cyl('tkanina', (OR.x - 0.6, OR.y, F + 0.03), 2.4, 0.06, 12)
 tx = OR.x - 2.3
@@ -904,15 +1003,38 @@ for z in (F + 3.6, F + 5.0):
         sphere(mm, (IX - 0.3, OR.y - 1.6 + k * 0.64, z + 0.2), 0.2, 1)
 cluster(IX - 0.7, OR.y + 2.6, F, 1.6, ('fiolet', 'turkus'))
 # transmutation circle on the floor (turquoise inlay), in front of his table
-TC = Vector((6.6, -5.6))
+TC = Vector((OR.x - 4.4, -7.4))
 flat_ring('turkus', TC.x, TC.y, F, 2.45, 2.62, 32)
 flat_ring('turkus', TC.x, TC.y, F, 1.7, 1.8, 24)
 flat_ring('fiolet', TC.x, TC.y, F, 0.35, 0.45, 10)
-for k in range(2):
-    pts = [(TC.x + 1.7 * math.cos(a), TC.y + 1.7 * math.sin(a)) for a in
-           (k * math.pi / 3 + math.pi / 2 + i * 2 * math.pi / 3 for i in range(3))]
-    for (xa, ya), (xb, yb) in zip(pts, pts[1:] + pts[:1]):
-        beam('turkus', (xa, ya, F + 0.03), (xb, yb, F + 0.03), 0.1, 0.06, up=(0, 0, 1))
+# v4: no star / hexagram: three concentric rings with rune glyphs (short flat strokes) in the band between them
+flat_ring('turkus', TC.x, TC.y, F, 1.02, 1.1, 20)
+
+
+def stroke(p0, p1, w=0.07):
+    p0, p1 = Vector(p0), Vector(p1)
+    d = (p1 - p0).normalized()
+    nn = Vector((-d.y, d.x, 0)) * w
+    z = F + 0.045
+    quad('turkus', [(p0.x - nn.x, p0.y - nn.y, z), (p1.x - nn.x, p1.y - nn.y, z), (p1.x + nn.x, p1.y + nn.y, z),
+                    (p0.x + nn.x, p0.y + nn.y, z)])
+
+
+for k in range(9):
+    a = k * 2 * math.pi / 9 + 0.2
+    rr = 1.4
+    c3 = Vector((TC.x + rr * math.cos(a), TC.y + rr * math.sin(a), F))
+    tng, rad = Vector((-math.sin(a), math.cos(a), 0)), Vector((math.cos(a), math.sin(a), 0))
+    g = k % 3
+    stroke(c3 - rad * 0.2, c3 + rad * 0.2)          # stem
+    if g == 0:      # arrow-like rune
+        stroke(c3 + rad * 0.2, c3 + rad * 0.02 + tng * 0.16, 0.06)
+        stroke(c3 + rad * 0.2, c3 + rad * 0.02 - tng * 0.16, 0.06)
+    elif g == 1:    # crossed rune
+        stroke(c3 - tng * 0.15 + rad * 0.08, c3 + tng * 0.15 - rad * 0.08, 0.06)
+    else:           # hooked rune
+        stroke(c3 + rad * 0.2, c3 + rad * 0.2 + tng * 0.16, 0.06)
+        stroke(c3 - rad * 0.2, c3 - rad * 0.2 - tng * 0.16, 0.06)
 for k in range(12):
     a = k * math.pi / 6 + 0.13
     box('fiolet' if k % 3 == 0 else 'turkus', (TC.x + 2.1 * math.cos(a), TC.y + 2.1 * math.sin(a), F + 0.03),
@@ -923,15 +1045,16 @@ for k in range(3):
 
 section('wnetrze')
 # front-left: ingredient store (barrels, crates, sacks), lectern with the Book of Alchemy, drying rack
-for (x, y, s) in ((-10.9, -7.9, 1.0), (-9.3, -8.2, 0.85), (-10.8, -6.2, 0.8)):
+for (x, y, s) in ((-IX + 1.3, -IY + 1.3, 1.0), (-IX + 2.9, -IY + 1.0, 0.85), (-IX + 1.4, -IY + 3.0, 0.8),
+                  (-IX + 1.3, -IY + 4.8, 0.95)):
     lathe('belki', (x, y, F), [(0.7 * s, 0), (0.82 * s, 0.75 * s), (0.7 * s, 1.5 * s)], 8)
     lathe('metal', (x, y, F), [(0.78 * s, 0.25 * s), (0.8 * s, 0.38 * s)], 8, False, False)
     cyl('ziola' if s < 0.9 else 'lawenda', (x, y, F + 1.5 * s + 0.08), 0.6 * s, 0.16, 8)
-bx('deski', -7.9, -6.5, -8.9, -7.5, F, F + 1.3)
-bx('deski', -7.7, -6.7, -8.8, -7.8, F + 1.3, F + 2.2)
-for (x, y) in ((-5.6, -8.5), (-8.0, -6.3)):
-    sphere('tkanina_jasna', (x, y, F + 0.45), 0.6, 1, (1, 0.8, 0.75))
-LEC = Vector((-4.6, -5.0))
+bx('deski', -IX + 4.3, -IX + 5.7, -IY + 0.3, -IY + 1.7, F, F + 1.3)
+bx('deski', -IX + 4.5, -IX + 5.5, -IY + 0.4, -IY + 1.4, F + 1.3, F + 2.2)
+for (x, y) in ((-IX + 6.6, -IY + 0.7), (-IX + 4.2, -IY + 2.9)):
+    sphere('tkanina_jasna', (x, y, F + 0.45), 0.59, 1, (1.02, 0.82, 0.76))
+LEC = Vector((-7.0, -7.5))
 beam('belki_ciemne', (LEC.x, LEC.y, F), (LEC.x, LEC.y, F + 2.6), 0.35)
 bx('belki_ciemne', LEC.x - 0.6, LEC.x + 0.6, LEC.y - 0.6, LEC.y + 0.6, F, F + 0.2)
 box('belki', (LEC.x, LEC.y, F + 2.75), (1.4, 1.0, 0.12), (0.45, 0, -0.65))
@@ -939,24 +1062,219 @@ box('ksiega', (LEC.x, LEC.y, F + 2.88), (1.3, 0.9, 0.14), (0.45, 0, -0.65))
 box('tkanina_jasna', (LEC.x + 0.02, LEC.y + 0.02, F + 2.97), (1.15, 0.78, 0.04), (0.45, 0, -0.65))
 box('zielone', (LEC.x + 0.05, LEC.y + 0.05, F + 3.0), (0.06, 0.6, 0.02), (0.45, 0, -0.65))
 # interior wall sconces (Neon) and herb rails along the side walls
-SCONCE = [(-IX + 0.35, -6.0, F + 5.8), (IX - 0.35, -5.3, F + 5.8), (-5.0, -IY + 0.35, F + 5.8),
-          (5.0, -IY + 0.35, F + 5.8), (-IX + 0.35, 5.6, F + 8.0)]
+SCONCE = [(-IX + 0.35, -6.0, F + 5.8), (IX - 0.35, -6.8, F + 5.8), (-5.4, -IY + 0.35, F + 5.8),
+          (5.4, -IY + 0.35, F + 5.8), (-IX + 0.35, 6.2, F + 5.6), (IX - 0.35, 4.6, F + 5.6), (-5.0, IY - 0.35, F + 9.8)]
 for (x, y, z) in SCONCE:
     nx_ = -1 if x > IX - 1 else (1 if x < -IX + 1 else 0)
-    ny_ = 1 if y < -IY + 1 else 0
+    ny_ = 1 if y < -IY + 1 else (-1 if y > IY - 1 else 0)
     bx('metal', x - 0.2, x + 0.2, y - 0.2, y + 0.2, z - 0.4, z - 0.25)
     sphere('okna', (x + nx_ * 0.1, y + ny_ * 0.1, z), 0.18, 1, (1, 1, 1.6))
     cyl('metal', (x, y, z + 0.4), 0.28, 0.12, 4, 0.08)
 for side in (-1, 1):
     xr = side * (IX - 0.5)
-    bx('belki', xr - 0.06, xr + 0.06, -7.5, 7.0, F + 8.9, F + 9.05)
-    for k in range(9):
-        y = -7.0 + k * 1.6 + rng.uniform(-0.2, 0.2)
-        if side < 0 and -2.0 < y < 3.0:
+    bx('belki', xr - 0.06, xr + 0.06, -IY + 1.5, GAL_Y0 - 0.8, F + 8.9, F + 9.05)
+    for k in range(11):
+        y = -IY + 2.0 + k * 1.6 + rng.uniform(-0.2, 0.2)
+        if y > GAL_Y0 - 1.0 or (side < 0 and YS.y - 2.4 < y < YS.y + 4.6):
             continue
         L = rng.uniform(0.7, 1.2)
         cyl(rng.choice(('ziola', 'ziola', 'lawenda', 'ziola_zywe')), (xr, y, F + 8.9 - L / 2), 0.22, L, 4, 0.05,
             rot=(math.pi, 0, 0))
+
+# ================================================================================================ GALLERY (v4)
+section('galeria')
+# U-shaped mezzanine: along the back wall (depth GAL_D) and both side walls from y = GAL_Y0; plank floor on joists,
+# posts with knee braces, railing; book cases and bottle shelves on the walls above it; a spiral stair up to it.
+GB = IY - GAL_D                      # back gallery inner edge (y)
+GSX = IX - GAL_DS                    # side galleries inner edge (|x|)
+SPIRAL = Vector((10.5, GB - 2.0))    # spiral stair centre (top step lands on the back gallery)
+SP_R = 2.0
+gz0 = GAL_Z - 0.35
+for (x0, x1, y0, y1) in ((-IX, IX, GB, IY), (-IX, -GSX, GAL_Y0, GB), (GSX, IX, GAL_Y0, GB)):
+    bx('deski', x0, x1, y0, y1, gz0, GAL_Z)
+# edge beams and joists
+bx('belki_ciemne', -GSX, GSX, GB - 0.35, GB + 0.05, gz0 - 0.45, GAL_Z + 0.05)
+for sx in (-1, 1):
+    xa, xb = sorted((sx * GSX, sx * (GSX + 0.4)))
+    bx('belki_ciemne', xa, xb, GAL_Y0 - 0.35, GB, gz0 - 0.45, GAL_Z + 0.05)
+    xa, xb = sorted((sx * IX, sx * GSX))
+    bx('belki_ciemne', xa, xb, GAL_Y0 - 0.35, GAL_Y0, gz0 - 0.45, GAL_Z + 0.05)
+x = -IX + 1.0
+while x < IX - 0.5:
+    bx('belki', x - 0.16, x + 0.16, GB, IY, gz0 - 0.4, gz0)
+    x += 2.8
+for sx in (-1, 1):
+    y = GAL_Y0 + 1.0
+    while y < GB:
+        xa, xb = sorted((sx * IX, sx * GSX))
+        bx('belki', xa, xb, y - 0.16, y + 0.16, gz0 - 0.4, gz0)
+        y += 2.8
+# posts with knee braces (kept clear of Fabian's bench, the athanor and the spiral stair)
+GPOSTS = [(x_, GB - 0.15) for x_ in (-12.0, -6.5, 7.6, 13.0)] + [(sx * (GSX + 0.2), y_) for sx in (-1, 1) for y_ in (GAL_Y0, GB - 0.15)]
+for (px, py) in GPOSTS:
+    bx('belki_ciemne', px - 0.25, px + 0.25, py - 0.25, py + 0.25, F, gz0 - 0.45)
+    bx('kamien_jasny', px - 0.4, px + 0.4, py - 0.4, py + 0.4, F, F + 0.35)
+    for d in ((1, 0), (-1, 0)) if abs(py - (GB - 0.15)) < 0.1 and abs(px) < GSX else ((0, -1),):
+        beam('belki', (px, py, gz0 - 1.8), (px + d[0] * 1.3, py + d[1] * 1.3, gz0 - 0.45), 0.2)
+# railing: posts, handrail and mid rail along the inner edges, gap where the spiral stair arrives
+RAIL_H = 1.35
+
+
+def rail(p0, p1, gaps=()):
+    p0, p1 = Vector(p0), Vector(p1)
+    L = (p1 - p0).length
+    n = max(1, int(L / 2.4))
+    for i in range(n + 1):
+        q = p0.lerp(p1, i / n)
+        if any(g0 < (q - p0).length < g1 for g0, g1 in gaps):
+            continue
+        bx('belki_ciemne', q.x - 0.1, q.x + 0.1, q.y - 0.1, q.y + 0.1, GAL_Z, GAL_Z + RAIL_H)
+    segs = [(0.0, L)]
+    for g0, g1 in gaps:
+        segs = [(a, b) for (a0_, b0_) in segs for (a, b) in ((a0_, min(b0_, g0)), (max(a0_, g1), b0_)) if b - a > 0.2]
+    for a, b in segs:
+        qa, qb = p0.lerp(p1, a / L), p0.lerp(p1, b / L)
+        beam('belki', (qa.x, qa.y, GAL_Z + RAIL_H), (qb.x, qb.y, GAL_Z + RAIL_H), 0.18, 0.14)
+
+
+rail((-GSX, GB), (GSX, GB), gaps=((GSX + SPIRAL.x - 1.0, GSX + SPIRAL.x + 1.1),))
+for sx in (-1, 1):
+    rail((sx * GSX, GAL_Y0), (sx * GSX, GB))
+    rail((sx * IX, GAL_Y0), (sx * GSX, GAL_Y0))
+# spiral stair: 12 wedge steps around an oak post, top step points +y onto the gallery
+SP_N = 12
+sp_rise = (GAL_Z - F) / SP_N
+cyl('belki_ciemne', (SPIRAL.x, SPIRAL.y, (F + GAL_Z + RAIL_H) / 2), 0.32, GAL_Z + RAIL_H - F, 8)
+sphere('mosiadz', (SPIRAL.x, SPIRAL.y, GAL_Z + RAIL_H + 0.15), 0.3, 1)
+hand = []
+for k in range(SP_N):
+    a = math.radians(90 - (SP_N - 1 - k) * 30)
+    zt_ = F + (k + 1) * sp_rise
+    bm = bmesh.new()
+    pts = []
+    for (r_, da) in ((0.3, -0.33), (SP_R, -0.3), (SP_R, 0.3), (0.3, 0.33)):
+        pts.append((SPIRAL.x + r_ * math.cos(a + da), SPIRAL.y + r_ * math.sin(a + da)))
+    vb = [bm.verts.new((px, py, zt_ - 0.22)) for px, py in pts]
+    vt = [bm.verts.new((px, py, zt_)) for px, py in pts]
+    bm.faces.new(vt)
+    bm.faces.new(vb[::-1])
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((vb[i], vb[j], vt[j], vt[i]))
+    put_bm('deski' if k % 2 else 'belki', bm)
+    ex, ey = SPIRAL.x + (SP_R - 0.1) * math.cos(a), SPIRAL.y + (SP_R - 0.1) * math.sin(a)
+    bx('metal', ex - 0.05, ex + 0.05, ey - 0.05, ey + 0.05, zt_, zt_ + 1.3)
+    hand.append((ex, ey, zt_ + 1.3))
+for p0, p1 in zip(hand, hand[1:]):
+    tube('mosiadz', p0, p1, 0.07, 5)
+# book cases on the gallery walls (front faces + tops only: they stand against the wall)
+BOOK_M = ('ksiega', 'ksiega', 'tkanina', 'okiennice', 'tkanina_jasna', 'belki', 'kwiaty_cz', 'ksiega')
+
+
+def bookcase(axis, wc, inw, a0, a1, z0, rows=3, depth=0.6):
+    """Case against the wall plane wc (axis 'x': wall runs along x at y = wc; 'y': along y at x = wc); inw = sign
+    of the direction into the hall."""
+    def P(a, n, z):
+        return (a, wc + inw * n, z) if axis == 'x' else (wc + inw * n, a, z)
+
+    def BX(m, aa0, aa1, n0, n1, zz0, zz1):
+        pa, pb = P(aa0, n0, zz0), P(aa1, n1, zz1)
+        bx(m, min(pa[0], pb[0]), max(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[1], pb[1]), zz0, zz1)
+
+    def FQ(m, aa0, aa1, n, zz0, zz1):
+        q = [P(aa0, n, zz0), P(aa1, n, zz0), P(aa1, n, zz1), P(aa0, n, zz1)]
+        nn = (Vector(q[1]) - Vector(q[0])).cross(Vector(q[3]) - Vector(q[0]))
+        inv = Vector(P(aa0, 1, zz0)) - Vector(P(aa0, 0, zz0))
+        quad(m, q if nn.dot(inv) > 0 else q[::-1])
+
+    def TQ(m, aa0, aa1, n0, n1, z):
+        q = [P(aa0, n0, z), P(aa1, n0, z), P(aa1, n1, z), P(aa0, n1, z)]
+        nn = (Vector(q[1]) - Vector(q[0])).cross(Vector(q[3]) - Vector(q[0]))
+        quad(m, q if nn.z > 0 else q[::-1])
+
+    zs = [z0 + 0.15 + k * 0.72 for k in range(rows)]
+    top = zs[-1] + 0.72
+    for ab in (a0, a1):
+        BX('belki_ciemne', ab - 0.09, ab + 0.09, 0.0, depth, z0, top)
+    BX('belki_ciemne', a0, a1, 0.0, depth, top - 0.1, top + 0.05)
+    for z in zs:
+        BX('belki', a0, a1, 0.0, depth, z - 0.08, z)
+        a = a0 + 0.12
+        while a < a1 - 0.3:
+            r = rng.random()
+            if r < 0.1:                       # gap
+                a += rng.uniform(0.3, 0.6)
+                continue
+            if r < 0.11:                      # a bottle or a jar between the books
+                p = P(a + 0.15, depth * 0.5, z)
+                bottle(p[0], p[1], z)
+                a += 0.4
+                continue
+            w = rng.uniform(0.16, 0.3)
+            h = rng.uniform(0.42, 0.62)
+            d = rng.uniform(0.38, 0.5)
+            m = BOOK_M[rng.randrange(len(BOOK_M))]
+            lean = 0.0
+            FQ(m, a, a + w, d, z, z + h)
+            TQ(m, a, a + w, 0.06, d, z + h)
+            a += w + 0.02
+
+
+bz = GAL_Z
+# back wall: cases between the gallery windows and the athanor flue
+for (a0, a1) in ((-IX + 3.6, -4.8), (-1.4, 6.0), (9.4, IX - 0.4)):
+    bookcase('x', IY, -1, a0, a1, bz)
+for sx in (-1, 1):
+    wc = sx * IX
+    spans = ((GAL_Y0 + 0.5, 8.0), (11.0, GB - 0.3)) if sx < 0 else ((GAL_Y0 + 0.5, GB - 0.3),)
+    for (a0, a1) in spans:
+        bookcase('y', wc, -sx, a0, a1, bz)
+# gallery props: a reading desk with a lamp (Neon), a ladder, crates of scrolls
+bx('belki', -9.0, -6.6, IY - 2.6, IY - 1.4, GAL_Z + 1.2, GAL_Z + 1.35)
+for (xx, yy) in ((-8.85, IY - 2.45), (-6.75, IY - 2.45), (-8.85, IY - 1.55), (-6.75, IY - 1.55)):
+    bx('belki_ciemne', xx - 0.08, xx + 0.08, yy - 0.08, yy + 0.08, GAL_Z, GAL_Z + 1.2)
+bx('ksiega', -8.4, -7.5, IY - 2.3, IY - 1.7, GAL_Z + 1.35, GAL_Z + 1.47)
+cyl('mosiadz', (-7.0, IY - 2.0, GAL_Z + 1.45), 0.18, 0.2, 6)
+sphere('okna', (-7.0, IY - 2.0, GAL_Z + 1.75), 0.16, 1, (1, 1, 1.4))
+for k in range(2):
+    beam('belki', (12.0 + k * 0.9, IY - 0.7, GAL_Z), (12.0 + k * 0.9, IY - 0.15, GAL_Z + 3.0), 0.1)
+for k in range(6):
+    zz = GAL_Z + 0.4 + k * 0.45
+    beam('belki', (12.0, IY - 0.7 + k * 0.09, zz), (12.9, IY - 0.7 + k * 0.09, zz), 0.07)
+for (xx, yy) in ((-IX + 1.2, GB - 1.0), (IX - 1.2, GAL_Y0 + 1.3)):
+    bx('deski', xx - 0.6, xx + 0.6, yy - 0.5, yy + 0.5, GAL_Z, GAL_Z + 0.9)
+    bx('tkanina_jasna', xx - 0.5, xx + 0.5, yy - 0.4, yy + 0.4, GAL_Z + 0.9, GAL_Z + 1.05)
+
+section('stoly')
+# v4: long work table front-right (scrolls, books, mortar, bottles) and a map table front-left of the cauldron
+WK = Vector((11.0, -IY + 1.6))
+bx('belki', WK.x - 4.0, WK.x + 4.0, WK.y - 0.8, WK.y + 0.8, F + 2.45, F + 2.7)
+for dx in (-3.7, 3.7):
+    for dy in (-0.55, 0.55):
+        bx('belki_ciemne', WK.x + dx - 0.15, WK.x + dx + 0.15, WK.y + dy - 0.15, WK.y + dy + 0.15, F, F + 2.45)
+bx('belki_ciemne', WK.x - 3.6, WK.x + 3.6, WK.y - 0.1, WK.y + 0.1, F + 0.7, F + 0.9)
+for k in range(5):
+    bottle(WK.x - 3.4 + k * 0.45, WK.y + 0.4, F + 2.7)
+for k in range(3):
+    bx(BOOK_M[k], WK.x - 1.0, WK.x + 0.1, WK.y - 0.5, WK.y + 0.3, F + 2.7 + k * 0.16, F + 2.84 + k * 0.16)
+cyl('tkanina_jasna', (WK.x + 1.2, WK.y - 0.2, F + 2.85), 0.14, 1.4, 6, rot=(0, math.pi / 2, 0.3))
+cyl('tkanina_jasna', (WK.x + 1.4, WK.y + 0.3, F + 2.85), 0.12, 1.2, 6, rot=(0, math.pi / 2, -0.2))
+cyl('kamien_jasny', (WK.x + 2.9, WK.y, F + 2.9), 0.36, 0.4, 8, 0.25)
+lathe('turkus', (WK.x + 3.5, WK.y - 0.3, F + 2.7), [(0.05, 0), (0.3, 0.2), (0.3, 0.45), (0.1, 0.7), (0.1, 0.9)], 7)
+# stools
+for (xx, yy) in ((WK.x - 2.0, WK.y + 1.6),):
+    cyl('belki', (xx, yy, F + 1.6), 0.45, 0.15, 8)
+    for k in range(3):
+        a = k * 2.1
+        beam('belki_ciemne', (xx + 0.3 * math.cos(a), yy + 0.3 * math.sin(a), F + 1.55), (xx + 0.45 * math.cos(a), yy + 0.45 * math.sin(a), F), 0.1)
+# big globe of the stars on a brass stand by the gallery stair
+GL = Vector((6.5, 6.0))
+cyl('belki_ciemne', (GL.x, GL.y, F + 0.15), 0.8, 0.3, 8)
+beam('belki_ciemne', (GL.x, GL.y, F + 0.3), (GL.x, GL.y, F + 2.2), 0.2)
+sphere('okiennice', (GL.x, GL.y, F + 3.1), 0.95, 1)
+ring('mosiadz', (GL.x, GL.y, F + 3.05), 1.0, 1.1, 0.1, 10)
+for k in range(3):
+    sphere('okna', (GL.x + 0.97 * math.cos(k * 1.3), GL.y + 0.97 * math.sin(k * 1.3), F + 3.1 + 0.4 * math.sin(k * 2.0)), 0.06, 0)
 
 # ================================================================================================ ROOF (dach_)
 section('dach')
@@ -992,23 +1310,23 @@ def roof_side(sy, x0, x1, nx=6, nv=4):
     put_bm('dach', bm)
     # shingle strips (gont lines), broken into uneven pieces
     L = math.hypot(HY + EAVE, (HY + EAVE) * TANP)
-    rows = int(L / 1.35)
+    rows = int(L / 1.75)
     for r in range(rows):
         v = (r + 0.4) / rows
         y = y_e + (y_r - y_e) * v
         z = zf(y) + 0.62
         x = x0
         while x < x1 - 0.5:
-            Lp = min(x1 - x, rng.uniform(7.0, 14.0))
+            Lp = min(x1 - x, rng.uniform(12.0, 22.0))
             sag = -0.35 * math.sin(math.pi * ((x + Lp / 2 - x0) / (x1 - x0))) * math.sin(math.pi * v)
             box('dach_listwy', (x + Lp / 2, y, z + sag + rng.uniform(-0.03, 0.03)), (Lp - 0.1, 0.35, 0.14),
-                (sy * PITCH, 0, 0))
+                (sy * PITCH, 0, 0), bottom=False)
             x += Lp
     # board lining inside + rafters
     zi = lambda y: zf(y) - 0.05
     quad('deski', [(-IX, sy * IY, zi(IY)), (IX, sy * IY, zi(IY)), (IX, 0.0, zi(0) - 0.3), (-IX, 0.0, zi(0) - 0.3)]
          if sy < 0 else [(IX, sy * IY, zi(IY)), (-IX, sy * IY, zi(IY)), (-IX, 0.0, zi(0) - 0.3), (IX, 0.0, zi(0) - 0.3)])
-    for x in (-10.0, -6.0, -2.0, 2.0, 6.0, 10.0):
+    for x in [-HX + 3.0 + 4.0 * k for k in range(int((2 * HX - 6.0) / 4.0) + 1)]:
         beam('belki', (x, sy * (HY + 0.6), zf(HY + 0.6) - 0.3), (x, 0.0, zf(0) - 0.45), 0.4, 0.5, up=(1, 0, 0))
 
 
@@ -1018,9 +1336,9 @@ with group('dach'):
     # ridge cap
     box('dach_listwy', (0, 0, WT + HY * TANP + 0.55), (2 * HX + 2.8, 0.8, 0.8), (math.pi / 4, 0, 0))
     # tie beams + king posts (open ceiling)
-    for x in (-6.5, 6.5):
-        bx('belki_ciemne', x - 0.3, x + 0.3, -IY, IY, WT - 0.5, WT + 0.1)
-        bx('belki_ciemne', x - 0.2, x + 0.2, -0.2, 0.2, WT + 0.1, WT + HY * TANP - 0.8)
+    for x in (-13.0, -6.5, 0.0, 6.5, 13.0):
+        bx('belki_ciemne', x - 0.35, x + 0.35, -IY, IY, WT - 0.6, WT + 0.1)
+        bx('belki_ciemne', x - 0.25, x + 0.25, -0.25, 0.25, WT + 0.1, WT + HY * TANP - 0.8)
     # side gables (plaster + beams, a small window each)
     for sx in (-1, 1):
         x = sx * (HX - WTH / 2)
@@ -1036,13 +1354,17 @@ with group('dach'):
             bm.faces.new((a[i], a[j], b[j], b[i]))
         put_bm('tynk', bm)
         for p0, p1 in (((-HY + 0.3, WT), (0, ztop - 0.4)), ((HY - 0.3, WT), (0, ztop - 0.4)),
-                       ((0, WT), (0, ztop - 0.5)), ((-4.8, WT), (-1.4, WT + 4.0)), ((4.8, WT), (1.4, WT + 4.0))):
+                       ((0, WT), (0, ztop - 0.5)), ((-7.2, WT), (-2.2, WT + 6.0)), ((7.2, WT), (2.2, WT + 6.0)),
+                       ((-HY + 0.3, WT + 0.25), (HY - 0.3, WT + 0.25))):
             beam('belki', (x, p0[0], p0[1]), (x, p1[0], p1[1]), 0.4, WTH + 0.25, up=(1, 0, 0))
-        wy = 2.0 * sx
-        bx('belki_ciemne', x - 0.5, x + 0.5, wy - 0.9, wy + 0.9, WT + 1.5, WT + 3.7)
-        bx('okna', x - 0.55, x + 0.55, wy - 0.65, wy + 0.65, WT + 1.75, WT + 3.45)
+        for wy in (-4.4, 4.4):
+            bx('belki_ciemne', x - 0.5, x + 0.5, wy - 1.1, wy + 1.1, WT + 1.6, WT + 4.4)
+            bx('okna' if wy * sx > 0 else 'szyba_fiolet', x - 0.55, x + 0.55, wy - 0.85, wy + 0.85, WT + 1.85, WT + 4.15)
+            bx('belki_ciemne', x - 0.6, x + 0.6, wy - 0.06, wy + 0.06, WT + 1.85, WT + 4.15)
+        bx('belki_ciemne', x - 0.5, x + 0.5, -0.8, 0.8, WT + 7.2, WT + 9.0)
+        bx('okna', x - 0.55, x + 0.55, -0.6, 0.6, WT + 7.4, WT + 8.8)
     # cross gable over the door (front), with a round turquoise window and herbs under its eave
-    CG = 4.8
+    CG = 7.2
     cg_ridge = WT + CG * math.tan(math.radians(52))
     zt = lambda d: WT + (CG - abs(d)) * math.tan(math.radians(52))
     bm = bmesh.new()
@@ -1059,18 +1381,24 @@ with group('dach'):
     for p0, p1 in (((-CG + 0.3, WT), (0, cg_ridge - 0.3)), ((CG - 0.3, WT), (0, cg_ridge - 0.3)),
                    ((-CG, WT + 0.25), (CG, WT + 0.25))):
         beam('belki', (p0[0], -HY + WTH / 2, p0[1]), (p1[0], -HY + WTH / 2, p1[1]), 0.42, WTH + 0.3, up=(0, 1, 0))
-    rc = (0, -HY - 0.05, WT + 2.4)
-    cyl('belki_ciemne', rc, 1.35, WTH + 0.3, 12, rot=(math.pi / 2, 0, 0))
-    cyl('szyba_turkus', (0, -HY - 0.12, WT + 2.4), 1.05, WTH + 0.3, 12, rot=(math.pi / 2, 0, 0))
+    RW = 1.55     # round window radius (v4: bigger, 3 warm quarters + 1 dimmed turquoise)
+    rc = (0, -HY - 0.05, WT + 3.4)
+    cyl('belki_ciemne', rc, RW + 0.4, WTH + 0.3, 16, rot=(math.pi / 2, 0, 0))
+    for kq in range(4):
+        a0q = kq * math.pi / 2
+        mq = 'szyba_turkus' if kq == 1 else 'okna'
+        pts_q = [(0, -HY - 0.62, WT + 3.4)] + [(RW * math.cos(a0q + t * math.pi / 8), -HY - 0.62, WT + 3.4 + RW * math.sin(a0q + t * math.pi / 8)) for t in range(5)]
+        put(mq, pts_q, [[0, i + 1, i + 2] for i in range(4)])
     for k in range(4):
         aa = k * math.pi / 4
-        beam('metal', (1.05 * math.cos(aa), -HY - 0.3, WT + 2.4 + 1.05 * math.sin(aa)),
-             (-1.05 * math.cos(aa), -HY - 0.3, WT + 2.4 - 1.05 * math.sin(aa)), 0.08, 0.06, up=(0, 1, 0))
-    sphere('fiolet', (0, -HY - 0.35, WT + 2.4), 0.3, 1, (1, 0.5, 1))
+        beam('metal', (RW * math.cos(aa), -HY - 0.68, WT + 3.4 + RW * math.sin(aa)),
+             (-RW * math.cos(aa), -HY - 0.68, WT + 3.4 - RW * math.sin(aa)), 0.1, 0.06, up=(0, 1, 0))
+    sphere('mosiadz', (0, -HY - 0.7, WT + 3.4), 0.3, 1, (1, 0.5, 1))
     ang = math.radians(52)
+    YC1 = -(HY - (cg_ridge - WT) / TANP) + 1.5     # where the cross roof dies into the main roof
     for sx in (-1, 1):
         x_e = sx * (CG + 1.2)
-        for (yy0, yy1, m, th) in ((-HY - EAVE - 0.4, -2.6, 'dach', 0.55),):
+        for (yy0, yy1, m, th) in ((-HY - EAVE - 0.4, YC1, 'dach', 0.55),):
             bm = bmesh.new()
             pa = [(x_e, zt(CG + 1.2)), (0, cg_ridge)]
             vs = []
@@ -1090,27 +1418,26 @@ with group('dach'):
             px = x_e * (1 - t)
             pz = zt(CG + 1.2) + (cg_ridge - zt(CG + 1.2)) * t + 0.57
             y0s = -HY - EAVE - 0.4
-            y1s = -2.6 - 0.0
+            y1s = YC1
             box('dach_listwy', (px, (y0s + y1s) / 2 - 0.6 * t, pz), (0.35, (y1s - y0s) - 1.2 * t, 0.14), (0, -sx * ang, 0))
-    box('dach_listwy', (0, (-HY - EAVE - 0.4 - 2.6) / 2, cg_ridge + 0.55), (0.8, HY + EAVE - 2.2, 0.8), (0, math.pi / 4, 0))
+    box('dach_listwy', (0, (-HY - EAVE - 0.4 + YC1) / 2, cg_ridge + 0.55), (0.8, HY + EAVE + 0.4 + YC1, 0.8), (0, math.pi / 4, 0))
 
 # dried herbs hanging under the front eaves (stay visible: on the wall plate, not the roof)
 section('ziola')
 for sx in (-1, 1):
-    xs = [sx * (5.8 + 0.85 * k) for k in range(8)]
+    xs = [sx * (8.6 + 1.2 * k) for k in range(8)]
     bx('belki', min(xs) - 0.3, max(xs) + 0.3, -HY - 1.0, -HY - 0.85, WT - 1.0, WT - 0.85)
     for k in range(3):
         bx('belki', min(xs) + k * (max(xs) - min(xs)) / 2 - 0.1, min(xs) + k * (max(xs) - min(xs)) / 2 + 0.1,
            -HY - 1.0, -HY, WT - 1.1, WT - 0.85)
     for x in xs:
         L = rng.uniform(0.9, 1.6)
-        bx('ziola', x - 0.02, x + 0.02, -HY - 0.95, -HY - 0.9, WT - 1.3, WT - 1.0)
         cyl(rng.choice(('ziola', 'ziola', 'lawenda', 'ziola_zywe', 'kwiaty_zl')), (x, -HY - 0.92, WT - 1.3 - L / 2),
             0.3, L, 5, 0.06, rot=(math.pi, 0, rng.uniform(0, 1)))
 
 # ================================================================================================ SIGN (flask)
 section('szyld')
-SX, SZ = -5.0, F + 9.4
+SX, SZ = -5.0, F + 10.4
 bx('metal', SX - 0.12, SX + 0.12, -HY - 3.0, -HY, SZ - 0.12, SZ + 0.12)
 beam('metal', (SX, -HY, SZ - 1.4), (SX, -HY - 2.0, SZ - 0.05), 0.12)
 for k in range(3):
@@ -1131,16 +1458,18 @@ for (dy, dz, r) in ((0.15, 0.25, 0.08), (-0.2, 0.55, 0.06), (0.1, 0.75, 0.05)):
 
 # ================================================================================================ TOWER (crooked)
 section('wieza')
+# v4: taller (lantern top F + 40, cap tip ~F + 59) and thicker (radii x TR); the lantern clears the main ridge
+TH = 46.0          # height over which the lean grows
 
 
 def tower_c(z):
-    t = max(0.0, (z - F) / 28.0)
-    return Vector((TOWER.x + 1.8 * t * t, TOWER.y - 0.9 * t * t))
+    t = max(0.0, (z - F) / TH)
+    return Vector((TOWER.x + 2.6 * t * t, TOWER.y - 1.3 * t * t))
 
 
 def tw_ring(z, r, n=8, twist=True):
     c = tower_c(z)
-    a0 = math.pi / 8 + (0.35 * (z - F) / 28.0 if twist else 0)
+    a0 = math.pi / 8 + (0.35 * (z - F) / TH if twist else 0)
     return [(c.x + r * math.cos(a0 + 2 * math.pi * i / n), c.y + r * math.sin(a0 + 2 * math.pi * i / n), z) for i in range(n)]
 
 
@@ -1156,85 +1485,103 @@ def tw_band(m, z0, z1, r0, r1, cap0=False, cap1=False):
     put(m, verts, faces)
 
 
-TS = [(F - 0.8, 3.2), (F + 3.0, 3.1), (F + 6.0, 3.0), (F + 8.8, 2.95)]
+def tw_window(i, z0, z1, rr, m, u0=0.25, u1=0.75, sill=True):
+    R0, R1 = tw_ring(z0, rr), tw_ring(z1, rr)
+    a, b = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), u0), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), u0)
+    c, d = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), u1), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), u1)
+    cen = tower_c(z0)
+    out = ((a + c) / 2 - Vector((cen.x, cen.y, z0))).normalized() * 0.08
+    zm_ = (z0 + z1) / 2
+    am_, cm_ = a.lerp(b, 0.5), c.lerp(d, 0.5)
+    quad(m, [a + out, c + out, cm_ + out, am_ + out])
+    quad('okna', [am_ + out, cm_ + out, d + out, b + out])
+    beam('belki_ciemne', a.lerp(c, 0.5) + out * 1.6, b.lerp(d, 0.5) + out * 1.6, 0.14)
+    beam('belki_ciemne', b + out * 1.4, d + out * 1.4, 0.2)
+    if sill:
+        quad('belki_ciemne', [a + out * 0.5 - (c - a) * 0.15, c + out * 0.5 + (c - a) * 0.15,
+                              c + out * 0.5 + (c - a) * 0.15 + Vector((0, 0, -0.3)), a + out * 0.5 - (c - a) * 0.15 + Vector((0, 0, -0.3))])
+
+
+TS = [(F - 0.8, 3.2 * TR), (F + 3.0, 3.12 * TR), (F + 6.0, 3.06 * TR), (F + 9.0, 3.0 * TR), (F + 12.0, 2.96 * TR)]
 for (z0, r0), (z1, r1) in zip(TS, TS[1:]):
-    # v2: each course face a separate stone in one of 3 shades (mossy / dark at the foot), darker mortar ring between
+    # each course face a separate stone in one of 3 shades (mossy / dark at the foot), darker mortar ring between
     zm, rm = (z0 + z1) / 2, (r0 + r1) / 2
     for (za, ra, zb, rb) in ((z0, r0, zm, rm), (zm, rm, z1, r1)):
         A, B = tw_ring(za, ra), tw_ring(zb, rb)
         for i in range(8):
             j = (i + 1) % 8
             rr = rng.random()
-            m = (('mech' if rr < 0.35 else 'kamien_ciemny') if za < F else
+            m = (('mech' if rr < 0.35 else 'kamien_ciemny') if za < F + 1.0 else
                  ('kamien' if rr < 0.45 else ('kamien_jasny' if rr < 0.75 else 'kamien_ciemny')))
             quad(m, [A[i], A[j], B[j], B[i]])
     tw_band('fuga', z1 - 0.06, z1 + 0.06, r1 + 0.02, r1 + 0.02)
-tw_band('kamien_jasny', F + 8.8, F + 9.4, 3.3, 3.3, True, True)
-tw_band('tynk_stary', F + 9.4, F + 16.6, 2.85, 2.75)
-for i, (p0, p1) in enumerate(zip(tw_ring(F + 9.4, 2.95), tw_ring(F + 16.6, 2.85))):
-    beam('belki', p0, p1, 0.35, 0.3)
-for z in (F + 12.8,):
-    R = tw_ring(z, 2.88)
+tw_band('kamien_jasny', F + 12.0, F + 12.8, 3.3 * TR, 3.3 * TR, True, True)
+tw_band('tynk_stary', F + 12.8, F + 31.0, 2.85 * TR, 2.72 * TR)
+for i, (p0, p1) in enumerate(zip(tw_ring(F + 12.8, 2.95 * TR), tw_ring(F + 31.0, 2.82 * TR))):
+    beam('belki', p0, p1, 0.4, 0.34)
+for z in (F + 18.6, F + 24.8):
+    R = tw_ring(z, 2.86 * TR - (z - F - 12.8) * 0.007)
     for p0, p1 in zip(R, R[1:] + R[:1]):
-        beam('belki', p0, p1, 0.3, 0.3)
+        beam('belki', p0, p1, 0.36, 0.34)
 for i in (1, 4, 6):
-    R0, R1 = tw_ring(F + 13.6, 2.82), tw_ring(F + 15.8, 2.78)
-    a, b = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), 0.25), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), 0.25)
-    c, d = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), 0.75), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), 0.75)
-    cen = tower_c(F + 14.7)
-    out = ((a + c) / 2 - Vector((cen.x, cen.y, F + 13.6))).normalized() * 0.08
-    quad('szyba_zielona' if i == 6 else 'okna', [a + out, c + out, d + out, b + out])
-    quad('belki_ciemne', [a + out * 0.5 - (c - a) * 0.15, c + out * 0.5 + (c - a) * 0.15, c + out * 0.5 + (c - a) * 0.15 + Vector((0, 0, -0.25)), a + out * 0.5 - (c - a) * 0.15 + Vector((0, 0, -0.25))])
+    tw_window(i, F + 14.6, F + 17.4, 2.86 * TR, 'szyba_zielona' if i == 6 else 'okna')
+for i in (0, 3, 5):
+    tw_window(i, F + 20.6, F + 23.6, 2.8 * TR, 'szyba_fiolet' if i == 3 else 'okna')
+for i in (2, 7):
+    tw_window(i, F + 26.6, F + 29.4, 2.75 * TR, 'okna')
 for i in (2, 6):
-    R0, R1 = tw_ring(F + 3.4, 3.12), tw_ring(F + 5.0, 3.08)
-    a, b = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), 0.4), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), 0.4)
-    c, d = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), 0.6), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), 0.6)
-    cen = tower_c(F + 4)
-    out = ((a + c) / 2 - Vector((cen.x, cen.y, F + 3.4))).normalized() * 0.05
-    quad('szyba_turkus', [a + out, c + out, d + out, b + out])
-# gallery floor (overhang), the glass orangery lantern, cornice, bent witch-hat cap, finial
-tw_band('deski', F + 16.6, F + 17.2, 3.5, 3.6, True, True)
-R = tw_ring(F + 16.7, 3.4)
+    tw_window(i, F + 3.6, F + 6.2, 3.1 * TR, 'szyba_turkus', 0.4, 0.6, False)
+# gallery floor (overhang) on brackets, the glass orangery lantern, cornice, bent witch-hat cap, finial
+tw_band('deski', F + 31.0, F + 31.8, 3.5 * TR, 3.6 * TR, True, True)
+R = tw_ring(F + 31.1, 3.4 * TR)
 for p in R:
-    beam('belki_ciemne', (p[0], p[1], F + 16.7), (tower_c(F + 14.5).x + (p[0] - tower_c(F + 16.7).x) * 0.75,
-                                                    tower_c(F + 14.5).y + (p[1] - tower_c(F + 16.7).y) * 0.75, F + 14.6), 0.25)
-# v3: each lantern pane is 4 quarters (split by the mullion and the transom), 3 warm + 1 dimmed colour
+    c0, c1 = tower_c(F + 31.1), tower_c(F + 28.6)
+    beam('belki_ciemne', (p[0], p[1], F + 31.1), (c1.x + (p[0] - c0.x) * 0.78, c1.y + (p[1] - c0.y) * 0.78, F + 28.6), 0.3)
+# gallery railing around the lantern
+RR = tw_ring(F + 31.8, 3.5 * TR - 0.2)
+for k_, (p0, p1) in enumerate(zip(RR, RR[1:] + RR[:1])):
+    if k_ % 2 == 0:
+        bx('metal', p0[0] - 0.08, p0[0] + 0.08, p0[1] - 0.08, p0[1] + 0.08, F + 31.8, F + 33.0, caps=False)
+    beam('metal', (p0[0], p0[1], F + 33.0), (p1[0], p1[1], F + 33.0), 0.12)
+# each lantern pane is 4 quarters (split by the mullion and the transom), 3 warm + 1 dimmed colour
 GLASS = ('szyba_zielona', 'szyba_turkus', 'szyba_fiolet', 'szyba_zielona', 'szyba_turkus', 'szyba_fiolet', 'szyba_zielona', 'szyba_turkus')
-R0, R1 = tw_ring(F + 17.2, 2.9), tw_ring(F + 22.6, 2.75)
-_tz = (19.9 - 17.2) / (22.6 - 17.2)
+LZ0, LZ1 = F + 31.8, F + 40.0
+R0, R1 = tw_ring(LZ0, 2.9 * TR), tw_ring(LZ1, 2.75 * TR)
+_tz = 0.5
 for i in range(8):
     j = (i + 1) % 8
     P = lambda u, v: Vector(R0[i]).lerp(Vector(R0[j]), u).lerp(Vector(R1[i]).lerp(Vector(R1[j]), u), v)
     for k, (u0, u1, v0, v1) in enumerate(((0, .5, 0, _tz), (.5, 1, 0, _tz), (0, .5, _tz, 1), (.5, 1, _tz, 1))):
         quad(GLASS[i] if k == (i * 3 + 1) % 4 else 'okna', [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)])
-    beam('metal', R0[i], R1[i], 0.22)
+    beam('metal', R0[i], R1[i], 0.3)
     mid0, mid1 = Vector(R0[i]).lerp(Vector(R0[j]), 0.5), Vector(R1[i]).lerp(Vector(R1[j]), 0.5)
-    cen = tower_c(F + 20)
+    cen = tower_c((LZ0 + LZ1) / 2)
     o = (mid0 - Vector((cen.x, cen.y, mid0.z))).normalized() * 0.06
-    beam('metal', mid0 + o, mid1 + o, 0.08)
-    for z in (F + 19.9,):
-        tm = Vector(tw_ring(z, 2.84)[i]), Vector(tw_ring(z, 2.84)[j])
-        beam('metal', tm[0] + o, tm[1] + o, 0.1)
-tw_band('mosiadz', F + 22.6, F + 23.2, 3.25, 3.3, True, True)
+    beam('metal', mid0 + o, mid1 + o, 0.1)
+    zmid = (LZ0 + LZ1) / 2
+    tm = Vector(tw_ring(zmid, 2.83 * TR)[i]), Vector(tw_ring(zmid, 2.83 * TR)[j])
+    beam('metal', tm[0] + o, tm[1] + o, 0.12)
+tw_band('mosiadz', LZ1, LZ1 + 0.8, 3.25 * TR, 3.3 * TR, True, True)
 CAP = []
 for k in range(9):
     t = k / 8
-    z = F + 23.2 + t * 12.0
-    r = 3.9 * (1 - t) ** 1.25 + 0.05
-    c = tower_c(z) + Vector((-2.4 * t ** 3, 1.4 * t ** 3))
-    CAP.append([(c.x + r * math.cos(math.pi / 8 + 2 * math.pi * i / 8 + 0.4 * t), c.y + r * math.sin(math.pi / 8 + 2 * math.pi * i / 8 + 0.4 * t), z - 0.6 * math.sin(math.pi * t) * 0) for i in range(8)])
-CAP[0] = [(p[0], p[1], p[2] - 0.5) for p in CAP[0]]
+    z = LZ1 + 0.8 + t * 18.0
+    r = 3.9 * TR * (1 - t) ** 1.25 + 0.05
+    c = tower_c(z) + Vector((-3.4 * t ** 3, 2.0 * t ** 3))
+    CAP.append([(c.x + r * math.cos(math.pi / 8 + 2 * math.pi * i / 8 + 0.4 * t), c.y + r * math.sin(math.pi / 8 + 2 * math.pi * i / 8 + 0.4 * t), z) for i in range(8)])
+CAP[0] = [(p[0], p[1], p[2] - 0.7) for p in CAP[0]]
 for k in range(8):
     A, B = CAP[k], CAP[k + 1]
     for i in range(8):
         j = (i + 1) % 8
         quad('dach' if k % 2 == 0 else 'dach_listwy', [A[i], A[j], B[j], B[i]])
 put('dach', CAP[0][::-1], [list(range(8))])
-tip = Vector(CAP[-1][0]) * 0 + sum((Vector(p) for p in CAP[-1]), Vector()) / 8
-sphere('mosiadz', tip + Vector((0, 0, 0.2)), 0.3, 1)
-sphere('zielone', tip + Vector((0, 0, 0.75)), 0.4, 1, (1, 1, 1.3))
-beam('mosiadz', tip + Vector((0, 0, 1.1)), tip + Vector((0, 0, 2.2)), 0.08)
-TOWER_LIGHT = tuple(tower_c(F + 20)) + (F + 20,)
+tip = sum((Vector(p) for p in CAP[-1]), Vector()) / 8
+sphere('mosiadz', tip + Vector((0, 0, 0.25)), 0.4, 1)
+sphere('zielone', tip + Vector((0, 0, 0.95)), 0.55, 1, (1, 1, 1.3))
+beam('mosiadz', tip + Vector((0, 0, 1.4)), tip + Vector((0, 0, 3.0)), 0.1)
+TOWER_LIGHT = tuple(tower_c((LZ0 + LZ1) / 2)) + ((LZ0 + LZ1) / 2,)
+TOWER_TIP = tuple(tip)
 
 # ================================================================================================ CHIMNEY
 section('komin')
@@ -1286,7 +1633,7 @@ def pave(x0, x1, y0, y1, z, size=2.0, skip=None, mats=('bruk', 'bruk_ciemny')):
 
 
 in_house = lambda x, y: abs(x) < HX - 0.2 and abs(y) < HY - 0.2
-pave(TX0, TX1, TY0, TY1, F, 2.0, lambda x, y: in_house(x, y) or (abs(x) < HX + 0.5 and abs(y) < HY + 0.5 and False))
+pave(TX0, TX1, TY0, TY1, F, 2.6, lambda x, y: in_house(x, y) or (abs(x) < HX + 0.5 and abs(y) < HY + 0.5 and False))
 bx('fuga', TX0, TX1, TY0, TY1, F - 0.5, F - 0.03) if False else None
 # terrace fill under the paving (one slab, sides hidden by the retaining walls)
 for (x0, x1, y0, y1) in ((TX0, TX1, TY0, -HY), (TX0, TX1, HY, TY1), (TX0, -HX, -HY, HY), (HX, TX1, -HY, HY)):
@@ -1296,10 +1643,11 @@ quad('trawa_ciemna', [(GX0, GY0, GZ), (GX1, GY0, GZ), (GX1, GY1, GZ), (GX0, GY1,
 bx('fuga', GX0, GX1, GY0, GY1, GZ - 0.6, GZ - 0.02)
 
 
-def retaining(p0, p1, top, side, cap=True, parapet=0.0, seg=3.4, skip=None):
+def retaining(p0, p1, top, side, cap=True, parapet=0.0, seg=None, skip=None, dark=False):
     """Stone wall along p0->p1 (2D), outer face towards `side` (normal sign). Each segment spans from below the
     lower of (ground, top) to above the higher -> it steps with the terrain."""
     p0, p1 = Vector(p0), Vector(p1)
+    seg = seg or (3.4 if dark else 5.0)
     d = p1 - p0
     L = d.length
     n = max(1, int(round(L / seg)))
@@ -1320,10 +1668,10 @@ def retaining(p0, p1, top, side, cap=True, parapet=0.0, seg=3.4, skip=None):
         m = rng.choice(('kamien', 'kamien', 'kamien_ciemny', 'kamien_jasny'))
         c = c + nrm * rng.uniform(-0.04, 0.04)          # v3: bays only barely proud / sunk (no blocky steps)
         hi_ += rng.uniform(-0.08, 0.1)
-        box('zaprawa', (c.x, c.y, (lo_ + hi_) / 2), ((b - a).length + 0.02, 1.2, hi_ - lo_), (0, 0, ang))
+        box('zaprawa', (c.x, c.y, (lo_ + hi_) / 2), ((b - a).length + 0.02, 1.2, hi_ - lo_), (0, 0, ang), bottom=False)
         if cap:
-            box('kamien_jasny', (c.x + nrm.x * 0.08, c.y + nrm.y * 0.08, hi_ + 0.17),
-                ((b - a).length - 0.05, 1.45, 0.34), (0, 0, ang))
+            box('kamien' if dark else 'kamien_jasny', (c.x + nrm.x * 0.08, c.y + nrm.y * 0.08, hi_ + 0.17),
+                ((b - a).length - 0.05, 1.45, 0.34), (0, 0, ang), bottom=False)
         # v2: the seen face gets coursed ashlar in 3 shades over dark mortar (joints read as lines), moss at the
         # foot, darker damp courses low down. Fill walls are seen from outside, cut walls from the terrace side.
         # (nrm points toward the terrace; the outside is -nrm)
@@ -1331,10 +1679,10 @@ def retaining(p0, p1, top, side, cap=True, parapet=0.0, seg=3.4, skip=None):
         fill = g_out <= top
         fn = -nrm if fill else nrm
         z_lo = (g_out if fill else top) - 0.3
-        ashlar(c, t, fn, (b - a).length, z_lo, hi_, ground=(g_out if fill else top))
+        ashlar(c, t, fn, (b - a).length, z_lo, hi_, ground=(g_out if fill else top), dark=dark, big=not dark)
 
 
-def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None):
+def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None, dark=False, big=False):
     """Proud stone quads on a wall face: centre c (2D), along t, facing fn; v3: smaller stones, courses ~0.5-0.8
     high and 0.8-1.7 long, staggered, thinner joints."""
     if z1 - z0 < 0.3:
@@ -1346,13 +1694,13 @@ def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None):
     z = z0
     row = 0
     while z < z1 - 0.15:
-        h = rng.uniform(0.5, 0.8)
+        h = rng.uniform(0.75, 1.15) if big else rng.uniform(0.5, 0.8)
         if z1 - (z + h) < 0.35:
             h = z1 - z
         a = -L / 2
         first = True
         while a < L / 2 - 0.05:
-            w = rng.uniform(0.8, 1.7) * (0.55 if first and row % 2 else 1.0)
+            w = (rng.uniform(1.3, 2.4) if big else rng.uniform(0.8, 1.7)) * (0.55 if first and row % 2 else 1.0)
             first = False
             if L / 2 - (a + w) < 0.5:
                 w = L / 2 - a
@@ -1360,6 +1708,13 @@ def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None):
             r = rng.random()
             if pal:
                 m = pal[int(r * len(pal))]
+            elif dark:      # v4 (critic v3): front walls 1-2 tones darker, soot and moss in the lowest courses
+                if z - ground < 0.7:
+                    m = 'sadza' if r < 0.3 else ('mech' if r < 0.62 else 'kamien_bciemny')
+                elif low:
+                    m = 'kamien_bciemny' if r < 0.4 else ('mech' if r < 0.62 else ('sadza' if r < 0.75 else 'kamien_ciemny'))
+                else:
+                    m = 'kamien_ciemny' if r < 0.5 else ('kamien' if r < 0.85 else 'kamien_bciemny')
             elif low:
                 m = 'kamien_ciemny' if r < 0.55 else ('mech' if r < 0.8 else 'kamien')
             else:   # v3: fewer dark stones high up, so the courses read as one wall, not a checker of blocks
@@ -1376,8 +1731,8 @@ def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None):
         z += h
         row += 1
     # moss creeping up from the ground in a few lumps
-    for k in range(int(L / 2.2)):
-        if rng.random() < 0.55:
+    for k in range(int(L / (1.4 if dark else 2.2))):
+        if rng.random() < (0.8 if dark else 0.55):
             u = rng.uniform(-L / 2 + 0.4, L / 2 - 0.6)
             wd = rng.uniform(0.6, 1.4)
             hh = rng.uniform(0.4, 1.0)
@@ -1391,8 +1746,8 @@ def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None):
 
 stair_gap = lambda mid: abs(mid.x) < STW + 0.6
 # front of the main terrace (fill wall + low parapet), stair gap in the middle
-retaining((TX0, TY0), (TX1, TY0), F, -1, parapet=0.9, skip=stair_gap)
-retaining((GX0, GY0), (GX1, GY0), GZ, -1, parapet=0.9)
+retaining((TX0, TY0), (TX1, TY0), F, -1, parapet=0.9, skip=stair_gap, dark=True)
+retaining((GX0, GY0), (GX1, GY0), GZ, -1, parapet=0.9, dark=True)
 retaining((GX0, GY0), (GX0, GY1), GZ, 1)                 # left side of the herb terrace (x = -28)
 retaining((GX0, GY1), (GX1, GY1), GZ, 1, parapet=0.0)    # back of the herb terrace (cut)
 retaining((TX0, GY1), (TX0, TY1), F, 1)                  # small piece behind
@@ -1448,12 +1803,13 @@ for s in (-1, 1):
     LAMP_AT.append((lx, ly, LZ + 5.65))
 # landing sides (low walls joining the cheek walls to the front terrace wall line)
 for s in (-1, 1):
-    retaining((s * (STW + 1.1), LAND[0]), (s * (STW + 1.1), LAND[1]), LZ, s, parapet=0.9, seg=2.5)
+    retaining((s * (STW + 1.1), LAND[0]), (s * (STW + 1.1), LAND[1]), LZ, s, parapet=0.9, seg=2.5, dark=True)
 
 # ================================================================================================ GROUND (exported base)
 section('teren')
 GS = 2.5
-EX0, EX1, EY0, EY1 = -35.0, 35.0, -30.0, 30.0
+EX0, EX1, EY0, EY1 = -48.0, 48.0, STREET_Y - 4.5, 38.0
+GS = 3.5
 
 
 def covered(x, y):
@@ -1479,12 +1835,12 @@ for i in range(nxg):
         else:
             nz = noise.noise(Vector((cxm * 0.09, cym * 0.09, 4.0)))
             m = 'trawa' if nz > -0.1 else 'trawa_ciemna'
-            if abs(cxm) < 6 and cym < LAND[1] - ST_STEPS + 1.5:
+            if abs(cxm) < STW + 2.0 and cym < LAND[1] - ST_STEPS + 1.5:
                 m = 'ziemia'
         quad(m, [(x, y, ground_z(x, y)) for x, y in ps])
 # rocks breaking through the slope behind and beside the terraces
-for (x, y, s) in ((-31.0, 4.0, 2.2), (-33.0, -6.0, 1.6), (26.0, 10.0, 2.4), (25.5, -6.0, 1.7), (-20.0, 16.0, 2.0),
-                  (6.0, 18.0, 2.6), (-6.0, 21.0, 1.8), (28.0, 18.0, 2.0)):
+for (x, y, s) in ((-44.0, 4.0, 2.4), (-44.5, -12.0, 1.8), (43.5, 10.0, 2.6), (43.5, -8.0, 1.9), (-30.0, 22.0, 2.2),
+                  (8.0, 25.0, 2.8), (-10.0, 28.0, 2.0), (34.0, 26.0, 2.2), (22.0, 31.0, 1.8), (-38.0, 30.0, 2.4)):
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
     sd = rng.random() * 50
@@ -1496,81 +1852,201 @@ for (x, y, s) in ((-31.0, 4.0, 2.2), (-33.0, -6.0, 1.6), (26.0, 10.0, 2.4), (25.
 
 # ================================================================================================ EXTERIOR PROPS
 section('zewnatrz')
-# copper tanks with iron bands and brass gauges on the right terrace, pipes into the house and up the tower
-TK = [(Vector((18.6, -4.5)), 1.45, 6.2), (Vector((19.4, 1.8)), 1.15, 4.6)]
+
+
+def oquad(m, pts, nv):
+    """Quad facing direction nv."""
+    q = [Vector(p) for p in pts]
+    nn = (q[1] - q[0]).cross(q[3] - q[0])
+    quad(m, pts if nn.dot(Vector(nv)) > 0 else pts[::-1])
+
+
+# copper tanks with iron bands and brass gauges in the right courtyard, pipes into the house, up the tower and to
+# the orangery
+TK = [(Vector((31.0, -15.6)), 2.1, 8.4), (Vector((35.8, -10.0)), 1.6, 6.6), (Vector((29.4, -8.4)), 1.3, 5.0)]
 for c, r, h in TK:
-    bx('kamien', c.x - r - 0.3, c.x + r + 0.3, c.y - r - 0.3, c.y + r + 0.3, F, F + 0.7)
-    lathe('miedz', (c.x, c.y, F + 0.7), [(r, 0), (r, h), (r * 0.7, h + 0.7), (0.25, h + 1.0)], 12, True, True)
+    bx('kamien', c.x - r - 0.4, c.x + r + 0.4, c.y - r - 0.4, c.y + r + 0.4, F, F + 0.8)
+    lathe('miedz', (c.x, c.y, F + 0.8), [(r, 0), (r, h), (r * 0.7, h + 0.8), (0.3, h + 1.15)], 10, False, True)
     for z in (0.6, h * 0.5, h - 0.4):
-        lathe('metal', (c.x, c.y, F + 0.7), [(r + 0.05, z), (r + 0.05, z + 0.22)], 12, False, False)
-    cyl('mosiadz', (c.x - r - 0.05, c.y, F + 0.7 + h * 0.65), 0.35, 0.12, 10, rot=(0, math.pi / 2, 0))
-    cyl('okna', (c.x - r - 0.1, c.y, F + 0.7 + h * 0.65), 0.22, 0.06, 8, rot=(0, math.pi / 2, 0))
+        lathe('metal', (c.x, c.y, F + 0.8), [(r + 0.05, z), (r + 0.05, z + 0.26)], 10, False, False)
+    cyl('mosiadz', (c.x - r - 0.05, c.y, F + 0.8 + h * 0.65), 0.4, 0.12, 10, rot=(0, math.pi / 2, 0))
+    cyl('okna', (c.x - r - 0.1, c.y, F + 0.8 + h * 0.65), 0.26, 0.06, 8, rot=(0, math.pi / 2, 0))
+    # v4: verdigris streaks / soot at the foot of each tank
     for k in range(3):
-        a = k * 2 * math.pi / 3
-        bx('metal', c.x + (r - 0.2) * math.cos(a) - 0.15, c.x + (r - 0.2) * math.cos(a) + 0.15,
-           c.y + (r - 0.2) * math.sin(a) - 0.15, c.y + (r - 0.2) * math.sin(a) + 0.15, F + 0.7, F + 0.9)
+        a_ = rng.uniform(0, 6.28)
+        p_ = Vector((c.x + (r + 0.03) * math.cos(a_), c.y + (r + 0.03) * math.sin(a_)))
+        tg = Vector((-math.sin(a_), math.cos(a_))) * 0.3
+        oquad('sadza', [(p_.x - tg.x, p_.y - tg.y, F + 0.8), (p_.x + tg.x, p_.y + tg.y, F + 0.8),
+                        (p_.x + tg.x * 0.4, p_.y + tg.y * 0.4, F + 0.8 + h * 0.4), (p_.x - tg.x * 0.4, p_.y - tg.y * 0.4, F + 0.8 + h * 0.4)],
+              (math.cos(a_), math.sin(a_), 0))
+    for k in range(3):
+        a_ = k * 2 * math.pi / 3
+        bx('metal', c.x + (r - 0.2) * math.cos(a_) - 0.15, c.x + (r - 0.2) * math.cos(a_) + 0.15,
+           c.y + (r - 0.2) * math.sin(a_) - 0.15, c.y + (r - 0.2) * math.sin(a_) + 0.15, F + 0.8, F + 1.0)
+tc_ = tower_c(F + 17.0)
 PIPES = [
-    [(18.6, -4.5, F + 7.9), (18.6, -4.5, F + 8.6), (15.0, 1.5, F + 8.6), (HX + 0.2, 1.5, F + 7.2)],
-    [(19.4, 1.8, F + 6.3), (19.4, 1.8, F + 9.6), (19.4, -6.0, F + 9.6), (17.6, -8.8, F + 11.6)],
-    [(17.1, -4.5, F + 2.0), (HX + 0.2, -2.0, F + 2.0)],
+    [(31.0, -15.6, F + 10.3), (31.0, -15.6, F + 11.0), (24.0, -6.0, F + 11.0), (HX + 0.2, -6.0, F + 9.6)],
+    [(35.8, -10.0, F + 8.2), (35.8, -10.0, F + 12.6), (35.8, -18.0, F + 12.6), (tc_.x + 4.2, tc_.y, F + 17.0)],
+    [(29.4, -8.4, F + 2.4), (HX + 0.2, -2.0, F + 2.4)],
+    [(35.8, -8.4, F + 3.0), (35.8, -1.6, F + 3.0), (33.0, -1.6, F + 3.0), (33.0, -1.2, F + 3.0)],
+    [(31.0, -13.5, F + 1.6), (26.5, -10.6, F + 1.6), (HX + 0.2, -10.6, F + 1.6)],
 ]
 for path in PIPES:
     for p0, p1 in zip(path, path[1:]):
-        tube('miedz', p0, p1, 0.2, 6)
+        tube('miedz', p0, p1, 0.22, 6)
     for p in path[1:-1]:
-        sphere('miedz', p, 0.3, 1)
+        sphere('miedz', p, 0.32, 1)
     for p0, p1 in zip(path, path[1:]):
+        if (Vector(p1) - Vector(p0)).length < 4.0:
+            continue
         mid = Vector(p0).lerp(Vector(p1), 0.5)
         d = (Vector(p1) - Vector(p0)).normalized()
-        tube('mosiadz', mid - d * 0.1, mid + d * 0.1, 0.3, 6)
-for y in (-1.2,):
-    bx('metal', 19.2, 19.6, y - 0.1, y + 0.1, F + 9.3, F + 9.4)
-    bx('metal', 19.3, 19.5, y - 0.1, y + 0.1, F, F + 9.3)
-# valve wheel on the lower pipe
-ring('mosiadz', (16.2, -3.6, F + 2.0), 0.38, 0.5, 0.08, 8)
-# barrels, crates by the tanks
-for (x, y) in ((20.6, 6.0), (19.4, 7.4), (20.6, 10.6)):
+        tube('mosiadz', mid - d * 0.1, mid + d * 0.1, 0.32, 6)
+for (x, y, z) in ((35.8, -14.0, F + 12.6), (27.5, -11.2, F + 11.0), (24.0, -6.0, F + 11.0)):
+    bx('metal', x - 0.1, x + 0.1, y - 0.1, y + 0.1, F, z - 0.25)
+ring('mosiadz', (25.5, -5.2, F + 2.4), 0.42, 0.56, 0.08, 8)
+ring('mosiadz', (24.0, -10.6, F + 1.6), 0.36, 0.48, 0.08, 8)
+# barrels and crates by the tanks
+for (x, y) in ((38.2, -4.0), (37.0, -2.6), (26.0, -20.0)):
     lathe('belki', (x, y, F), [(0.6, 0), (0.7, 0.7), (0.6, 1.4)], 8)
     lathe('metal', (x, y, F), [(0.66, 0.3), (0.68, 0.42)], 8, False, False)
-bx('deski', 15.2, 16.6, 7.8, 9.2, F, F + 1.2)
-bx('deski', 15.4, 16.4, 8.0, 9.0, F + 1.2, F + 2.0)
-# herb garden on the raised terrace: plank beds full of herbs, a cold frame, a drying rack
+bx('deski', 36.0, 37.6, -21.0, -19.4, F, F + 1.3)
+bx('deski', 36.3, 37.3, -20.7, -19.7, F + 1.3, F + 2.2)
+
+section('oranzeria')
+# v4: glass orangery beside the courtyard (x 26..37, y -1..15) joined to the house by a glazed passage; warm panes
+# dominate, a few dark glass panes and the dark glass roof with copper ribs
+OX0, OX1, OY0, OY1 = 26.0, 37.0, -1.0, 15.0
+OE = F + 7.4            # eave
+OR_ = OE + 4.6          # ridge (along y)
+ocx = (OX0 + OX1) / 2
+bx('kamien_ciemny', OX0 - 0.3, OX1 + 0.3, OY0 - 0.3, OY1 + 0.3, F - 0.6, F + 0.25)
+for (x0, x1, y0, y1) in ((OX0, OX1, OY0, OY0 + 0.4), (OX0, OX1, OY1 - 0.4, OY1), (OX0, OX0 + 0.4, OY0, OY1), (OX1 - 0.4, OX1, OY0, OY1)):
+    bx(rng.choice(('kamien', 'kamien_jasny')), x0, x1, y0, y1, F + 0.25, F + 1.2)
+
+
+def glass_wall(p0, p1, z0, z1, nv, step=2.0, door_at=None, top=None):
+    """Glazed wall from p0 to p1 (2D) between z0 and z1 (top(u) for gable ends), panes facing nv."""
+    p0, p1 = Vector(p0), Vector(p1)
+    L = (p1 - p0).length
+    n = max(1, int(round(L / step)))
+    zt_ = top or (lambda u: z1)
+    for i in range(n + 1):
+        q = p0.lerp(p1, i / n)
+        bx('metal', q.x - 0.12, q.x + 0.12, q.y - 0.12, q.y + 0.12, z0, zt_(i / n), caps=False)
+    zm_ = z0 + (z1 - z0) * 0.45
+    for i in range(n):
+        u0, u1 = i / n, (i + 1) / n
+        qa, qb = p0.lerp(p1, u0), p0.lerp(p1, u1)
+        if door_at is not None and abs((u0 + u1) / 2 * L - door_at) < 1.0:
+            oquad('drzwi', [(qa.x, qa.y, z0), (qb.x, qb.y, z0), (qb.x, qb.y, z0 + 4.6), (qa.x, qa.y, z0 + 4.6)], nv)
+            continue
+        for (za, zb, warm) in ((z0, zm_, 0.55), (zm_, None, 0.75)):
+            ta, tb = (zb, zb) if zb else (zt_(u0), zt_(u1))
+            m = 'okna' if rng.random() < warm else ('szklo_ciemne' if rng.random() < 0.7 else 'szyba_zielona')
+            oquad(m, [(qa.x, qa.y, za), (qb.x, qb.y, za), (qb.x, qb.y, tb), (qa.x, qa.y, ta)], nv)
+    bx('metal', min(p0.x, p1.x) - 0.1, max(p0.x, p1.x) + 0.1, min(p0.y, p1.y) - 0.1, max(p0.y, p1.y) + 0.1, zm_ - 0.08, zm_ + 0.08)
+
+
+gab = lambda u: OE + (OR_ - OE) * (1 - abs(2 * u - 1))
+glass_wall((OX0, OY0), (OX0, OY1), F + 1.2, OE, (-1, 0, 0))
+glass_wall((OX1, OY0), (OX1, OY1), F + 1.2, OE, (1, 0, 0))
+glass_wall((OX0, OY0), (OX1, OY0), F + 1.2, OE, (0, -1, 0), step=1.8, door_at=(OX1 - OX0) / 2, top=gab)
+glass_wall((OX0, OY1), (OX1, OY1), F + 1.2, OE, (0, 1, 0), step=1.8, top=gab)
+# roof: dark glass panes between copper ribs, brass cresting and finials
+nr = 8
+for sx in (-1, 1):
+    xe = OX0 - 0.4 if sx < 0 else OX1 + 0.4
+    for k in range(nr):
+        y0, y1 = OY0 + (OY1 - OY0) * k / nr, OY0 + (OY1 - OY0) * (k + 1) / nr
+        oquad('szklo_ciemne' if (k + (sx > 0)) % 3 else 'szyba_zielona',
+              [(xe, y0, OE - 0.3), (xe, y1, OE - 0.3), (ocx, y1, OR_), (ocx, y0, OR_)], (sx, 0, 1))
+        beam('miedz', (xe, y0, OE - 0.3), (ocx, y0, OR_), 0.16, 0.2, up=(0, 1, 0))
+    beam('miedz', (xe, OY1, OE - 0.3), (ocx, OY1, OR_), 0.16, 0.2, up=(0, 1, 0))
+    bx('metal', min(xe, xe - sx * 0.3), max(xe, xe - sx * 0.3), OY0 - 0.2, OY1 + 0.2, OE - 0.45, OE - 0.2)
+bx('mosiadz', ocx - 0.18, ocx + 0.18, OY0 - 0.2, OY1 + 0.2, OR_ - 0.05, OR_ + 0.25)
+for k in range(7):
+    y = OY0 + 1.0 + k * (OY1 - OY0 - 2.0) / 6
+    beam('mosiadz', (ocx, y, OR_ + 0.25), (ocx, y, OR_ + 0.75), 0.06)
+for y in (OY0 - 0.1, OY1 + 0.1):
+    beam('mosiadz', (ocx, y, OR_ + 0.2), (ocx, y, OR_ + 1.6), 0.1)
+    sphere('mosiadz', (ocx, y, OR_ + 1.8), 0.28, 1)
+# door canopy, lamp and potted citrus trees by the entrance
+bx('metal', ocx - 1.8, ocx + 1.8, OY0 - 1.4, OY0, F + 5.9, F + 6.1)
+bx('okna', ocx - 0.25, ocx + 0.25, OY0 - 1.0, OY0 - 0.5, F + 5.1, F + 5.8)
+for sx in (-1, 1):
+    x = ocx + sx * 2.6
+    lathe('cegla', (x, OY0 - 1.2, F), [(0.6, 0), (0.8, 1.0), (0.85, 1.15)], 8)
+    beam('belki', (x, OY0 - 1.2, F + 1.0), (x, OY0 - 1.2, F + 3.0), 0.18)
+    sphere('ziola_zywe', (x, OY0 - 1.2, F + 3.6), 1.05, 1, (1, 1, 0.9))
+    for k in range(4):
+        sphere('kwiaty_zl', (x + 0.8 * math.cos(k * 1.6), OY0 - 1.2 + 0.8 * math.sin(k * 1.6), F + 3.5 + 0.3 * (k % 2)), 0.16, 0)
+# glazed passage from the house's right wall into the orangery's side
+PY0, PY1 = 5.0, 8.6
+bx('kamien_ciemny', HX, OX0, PY0 - 0.2, PY1 + 0.2, F - 0.4, F + 0.9)
+glass_wall((HX + 0.3, PY0), (OX0, PY0), F + 0.9, F + 6.2, (0, -1, 0), step=1.5)
+glass_wall((HX + 0.3, PY1), (OX0, PY1), F + 0.9, F + 6.2, (0, 1, 0), step=1.5)
+oquad('szklo_ciemne', [(HX + 0.3, PY0 - 0.3, F + 6.2), (OX0, PY0 - 0.3, F + 6.2), (OX0, (PY0 + PY1) / 2, F + 7.6),
+                        (HX + 0.3, (PY0 + PY1) / 2, F + 7.6)], (0, -1, 1))
+oquad('szklo_ciemne', [(HX + 0.3, PY1 + 0.3, F + 6.2), (OX0, PY1 + 0.3, F + 6.2), (OX0, (PY0 + PY1) / 2, F + 7.6),
+                        (HX + 0.3, (PY0 + PY1) / 2, F + 7.6)], (0, 1, 1))
+bx('miedz', HX + 0.3, OX0, (PY0 + PY1) / 2 - 0.12, (PY0 + PY1) / 2 + 0.12, F + 7.55, F + 7.75)
+
+section('ogrod')
+# herb garden on the raised terrace: 3 x 3 plank beds full of herbs, a stone cistern with a pump, cold frames,
+# drying racks, a rain barrel line
 HERB_M = ('ziola_zywe', 'trawa', 'lawenda', 'ziola_zywe', 'kwiaty_zl', 'trawa_ciemna', 'kwiaty_cz', 'lawenda')
-for (x0, y0) in ((-26.6, -12.4), (-26.6, -7.0), (-26.6, -1.6)):
-    bx('deski', x0, x0 + 4.6, y0, y0 + 0.25, GZ, GZ + 0.7)
-    bx('deski', x0, x0 + 4.6, y0 + 3.45, y0 + 3.7, GZ, GZ + 0.7)
-    bx('deski', x0, x0 + 0.25, y0, y0 + 3.7, GZ, GZ + 0.7)
-    bx('deski', x0 + 4.35, x0 + 4.6, y0, y0 + 3.7, GZ, GZ + 0.7)
-    quad('ziemia', [(x0 + 0.25, y0 + 0.25, GZ + 0.55), (x0 + 4.35, y0 + 0.25, GZ + 0.55), (x0 + 4.35, y0 + 3.45, GZ + 0.55),
-                    (x0 + 0.25, y0 + 3.45, GZ + 0.55)])
-    for i in range(3):
+for (x0, y0) in [(GX0 + 1.4 + i * 5.0, GY0 + 1.6 + j * 4.6) for i in range(3) for j in range(2)]:
+    bx('deski', x0, x0 + 4.2, y0, y0 + 0.25, GZ, GZ + 0.7)
+    bx('deski', x0, x0 + 4.2, y0 + 3.35, y0 + 3.6, GZ, GZ + 0.7)
+    bx('deski', x0, x0 + 0.25, y0, y0 + 3.6, GZ, GZ + 0.7)
+    bx('deski', x0 + 3.95, x0 + 4.2, y0, y0 + 3.6, GZ, GZ + 0.7)
+    quad('ziemia', [(x0 + 0.25, y0 + 0.25, GZ + 0.55), (x0 + 3.95, y0 + 0.25, GZ + 0.55), (x0 + 3.95, y0 + 3.35, GZ + 0.55),
+                    (x0 + 0.25, y0 + 3.35, GZ + 0.55)])
+    for i in range(2):
         for j in range(2):
             mm = HERB_M[rng.randrange(len(HERB_M))]
-            px, py = x0 + 0.85 + i * 1.45 + rng.uniform(-0.2, 0.2), y0 + 1.0 + j * 1.6 + rng.uniform(-0.15, 0.15)
+            px, py = x0 + 1.1 + i * 2.0 + rng.uniform(-0.2, 0.2), y0 + 1.0 + j * 1.6 + rng.uniform(-0.15, 0.15)
             h = rng.uniform(0.6, 1.3)
             if mm in ('lawenda', 'kwiaty_zl', 'kwiaty_cz'):
-                cyl('ziola_zywe', (px, py, GZ + 0.55 + h * 0.25), 0.35, h * 0.5, 5, 0.25)
-                sphere(mm, (px, py, GZ + 0.55 + h * 0.6), 0.3, 0, (1, 1, 1.2))
+                cyl('ziola_zywe', (px, py, GZ + 0.55 + h * 0.25), 0.33, h * 0.5, 5, 0.25)
+                sphere(mm, (px, py, GZ + 0.55 + h * 0.6), 0.28, 0, (1, 1, 1.2))
             else:
-                sphere(mm, (px, py, GZ + 0.55 + h * 0.35), 0.5, 1, (1, 1, h))
-# cold frame (glass box on planks) and drying rack
-bx('deski', -21.0, -17.4, 3.0, 5.4, GZ, GZ + 0.6)
-box('szklo_ciemne', (-19.2, 4.2, GZ + 0.95), (3.4, 2.2, 0.08), (0.35, 0, 0))
-for (x0, y0) in ((-26.4, 4.0), (-26.4, 8.2)):
+                sphere(mm, (px, py, GZ + 0.55 + h * 0.35), 0.55, 1, (1, 1, h))
+# stone cistern with water and an iron hand pump (zbiornik)
+CIS = Vector((GX0 + 6.0, GY0 + 18.2))
+lathe('kamien', (CIS.x, CIS.y, GZ), [(2.2, 0), (2.2, 1.1), (1.9, 1.1), (1.9, 0.5)], 10, True, False)
+lathe('kamien_ciemny', (CIS.x, CIS.y, GZ), [(2.25, 0.0), (2.25, 0.35)], 10, False, False)
+cyl('woda', (CIS.x, CIS.y, GZ + 0.85), 1.9, 0.06, 10)
+bx('metal', CIS.x + 1.9, CIS.x + 2.3, CIS.y - 0.2, CIS.y + 0.2, GZ + 1.1, GZ + 3.2)
+beam('metal', (CIS.x + 2.1, CIS.y, GZ + 3.2), (CIS.x + 1.2, CIS.y, GZ + 3.0), 0.14)
+beam('metal', (CIS.x + 2.1, CIS.y, GZ + 3.1), (CIS.x + 3.0, CIS.y, GZ + 3.6), 0.1)
+# copper rain tank on the step wall, feeding the cistern with a pipe
+lathe('miedz', (GX1 - 2.0, GY1 - 3.0, GZ), [(1.2, 0), (1.2, 3.4), (0.8, 3.9), (0.2, 4.1)], 10)
+for z in (0.5, 2.8):
+    lathe('metal', (GX1 - 2.0, GY1 - 3.0, GZ), [(1.25, z), (1.25, z + 0.22)], 10, False, False)
+for p0, p1 in (((GX1 - 2.0, GY1 - 4.2, GZ + 1.4), (GX1 - 2.0, CIS.y, GZ + 1.4)), ((GX1 - 2.0, CIS.y, GZ + 1.4), (CIS.x + 2.1, CIS.y, GZ + 1.4))):
+    tube('miedz', p0, p1, 0.16, 6)
+# cold frames and drying racks
+for (cx_, cy_) in ((GX0 + 12.0, GY0 + 24.0), (GX0 + 12.0, GY0 + 27.6)):
+    bx('deski', cx_ - 1.8, cx_ + 1.8, cy_ - 1.1, cy_ + 1.1, GZ, GZ + 0.6)
+    box('szklo_ciemne', (cx_, cy_, GZ + 0.95), (3.4, 2.2, 0.08), (0.35, 0, 0))
+for (x0, y0) in ((GX0 + 1.2, GY0 + 22.0), (GX0 + 1.2, GY0 + 27.0)):
     beam('belki', (x0, y0, GZ), (x0 + 1.0, y0, GZ + 3.6), 0.2)
     beam('belki', (x0 + 2.0, y0, GZ), (x0 + 1.0, y0, GZ + 3.6), 0.2)
-bx('belki', -25.45, -25.35, 4.0, 8.2, GZ + 3.4, GZ + 3.55)
-for k in range(6):
-    y = 4.4 + k * 0.7
-    cyl(rng.choice(('ziola', 'lawenda', 'ziola')), (-25.4, y, GZ + 2.9), 0.22, 0.9, 4, 0.05, rot=(math.pi, 0, 0))
+bx('belki', GX0 + 2.15, GX0 + 2.25, GY0 + 22.0, GY0 + 27.0, GZ + 3.4, GZ + 3.55)
+for k in range(7):
+    y = GY0 + 22.4 + k * 0.65
+    cyl(rng.choice(('ziola', 'lawenda', 'ziola')), (GX0 + 2.2, y, GZ + 2.9), 0.22, 0.9, 4, 0.05, rot=(math.pi, 0, 0))
 # potted herbs along the main terrace parapet and by the door
-for (x, y) in ((-6.0, -14.1), (-10.5, -14.1), (7.0, -14.1), (11.5, -14.1), (-4.2, -11.4), (4.2, -11.4)):
-    lathe('cegla', (x, y, F), [(0.4, 0), (0.55, 0.7), (0.6, 0.8)], 8)
-    sphere(rng.choice(('ziola_zywe', 'lawenda', 'kwiaty_zl')), (x, y, F + 1.1), 0.55, 1, (1, 1, 0.8))
+for (x, y) in ((-9.0, TY0 + 0.9), (-15.0, TY0 + 0.9), (9.5, TY0 + 0.9), (15.5, TY0 + 0.9), (-5.4, -HY - 1.6),
+               (5.4, -HY - 1.6), (31.0, TY0 + 0.9), (-21.0, TY0 + 0.9)):
+    lathe('cegla', (x, y, F), [(0.45, 0), (0.6, 0.75), (0.65, 0.85)], 6)
+    sphere(rng.choice(('ziola_zywe', 'lawenda', 'kwiaty_zl')), (x, y, F + 1.2), 0.59, 1, (1.05, 1.05, 0.8))
 # bench by the door
-bx('belki', -11.5, -7.5, -11.6, -10.9, F + 1.2, F + 1.4)
-for x in (-11.2, -7.8):
-    bx('belki_ciemne', x - 0.15, x + 0.15, -11.5, -11.0, F, F + 1.2)
+bx('belki', -17.0, -13.0, -HY - 1.6, -HY - 0.9, F + 1.2, F + 1.4)
+for x in (-16.7, -13.3):
+    bx('belki_ciemne', x - 0.15, x + 0.15, -HY - 1.5, -HY - 1.0, F, F + 1.2)
 
 # ================================================================================================ EXPORT
 def make_obj(name, m, vf, col):
@@ -1615,7 +2091,7 @@ print('SECTIONS', {k: v for k, v in sorted(SEC_TRIS.items(), key=lambda kv: -kv[
 for k, v in sorted(tris.items(), key=lambda kv: -kv[1]):
     print('  %-40s %6d' % (k, v))
 print('NPC', NPC)
-print('SMOKE', SMOKE_AT, 'TOWER_LIGHT', TOWER_LIGHT)
+print('SMOKE', SMOKE_AT, 'TOWER_LIGHT', TOWER_LIGHT, 'TOWER_TIP', TOWER_TIP, 'SPIRAL', tuple(SPIRAL), 'TC', tuple(TC))
 mins = Vector((1e9, 1e9, 1e9))
 maxs = -mins
 for ob in ALL:
@@ -1682,7 +2158,7 @@ if RENDERS:
     # ---- outer terrain (continues the exported slope into hills), sits under the exported base
     def terrain_h(x, y):
         h = ground_z(x, y)
-        far = smooth(30.0, 90.0, math.hypot(x, max(0.0, y + 10)))
+        far = smooth(48.0, 120.0, math.hypot(x, max(0.0, y + 10)))
         return h + far * (8.0 + 10.0 * fbm(Vector((x * 0.015, y * 0.015, 2.0)), 3)) * smooth(-40, 0, y)
 
     N, S = 80, 5.0
@@ -1829,13 +2305,14 @@ if RENDERS:
                 ob3.rotation_euler = (0, 0, rot)
         nb_boxes(shut, nb_shut, x, y, z, rot)
 
-    neighbour(-48, -4, 16, 14, 14)
-    neighbour(44, 2, 16, 14, 13)
-    neighbour(-30, -48, 18, 12, 12, math.pi)
-    neighbour(6, -50, 22, 12, 13, math.pi)
-    neighbour(40, -46, 16, 12, 12, math.pi)
-    neighbour(-20, 44, 18, 12, 15)
-    neighbour(22, 46, 16, 12, 14)
+    neighbour(-64, -8, 16, 14, 14)
+    neighbour(62, 2, 16, 14, 13)
+    neighbour(-40, -74, 18, 12, 12, math.pi)
+    neighbour(4, -76, 22, 12, 13, math.pi)
+    neighbour(46, -72, 16, 12, 12, math.pi)
+    neighbour(-26, 56, 18, 12, 15)
+    neighbour(24, 58, 16, 12, 14)
+    neighbour(-62, 26, 14, 12, 13)
 
     # ---- pines and tall grass on the slopes
     pine_m = [flat_mat('pine%d' % i, c) for i, c in enumerate(('#24442F', '#203C2A', '#2B4C35'))]
@@ -1855,26 +2332,26 @@ if RENDERS:
 
     for _ in range(60):
         x, y = rng.uniform(-130, 130), rng.uniform(14, 160)
-        if abs(x) < 40 and y < 32:
+        if abs(x) < 56 and y < 44:
             continue
         pine(x, y, terrain_h(x, y) - 0.5, rng.uniform(10, 17))
-    for (x, y) in ((-34, 14), (-38, 22), (30, 22), (34, 14), (-12, 30), (14, 32)):
+    for (x, y) in ((-50, 20), (-54, 30), (48, 30), (52, 18), (-14, 42), (18, 44)):
         pine(x, y, terrain_h(x, y) - 0.3, rng.uniform(10, 14))
     grass_ms = [flat_mat('grass%d' % i, c, 0.9) for i, c in enumerate(('#557A45', '#6A8F52', '#3F6136'))]
     gbm = [bmesh.new() for _ in grass_ms]
     placed = 0
-    while placed < 1100:
-        x, y = rng.uniform(-50, 50), rng.uniform(-24, 34)
+    while placed < 1600:
+        x, y = rng.uniform(-64, 64), rng.uniform(STREET_Y + 1.0, 46)
         if covered(x, y) or (TX0 - 1.5 < x < TX1 + 1.5 and TY0 - 1.5 < y < TY1 + 1.5):
             continue
         if GX0 - 1.5 < x < GX1 and GY0 - 1.5 < y < GY1 + 1.5:
             continue
-        if abs(x) < 6 and y < -20:
+        if abs(x) < STW + 2.0 and y < TY0:
             continue
         if noise.noise(Vector((x * 0.08, y * 0.08, 5.0))) < -0.3:
             continue
         placed += 1
-        z = terrain_h(x, y) - 0.2 if abs(x) > 36 or y > 30 else ground_z(x, y) - 0.1
+        z = terrain_h(x, y) - 0.2 if abs(x) > EX1 or y > EY1 else ground_z(x, y) - 0.1
         b = gbm[rng.randrange(3)]
         hgt = rng.uniform(1.0, 2.2)
         for k in range(5):
@@ -1935,13 +2412,13 @@ if RENDERS:
     TURQ = (0.3, 0.95, 0.9)
     ORANGE = (1.0, 0.5, 0.2)
     # v2: exactly the 8 game PointLights (WPISY.md); door lanterns, flask sign, stair lanterns, sconces: Neon only
-    light('POINT', (CAUL.x, CAUL.y, F + 5.0), 700, GREEN, 1.0)              # 1 cauldron brew
+    light('POINT', (CAUL.x, CAUL.y, F + 6.5), 1000, GREEN, 1.2)              # 1 cauldron brew
     light('POINT', (YS.x + 1.2, YS.y, F + 4.0), 420, WARM, 0.6)             # 2 Ysolde candles
     light('POINT', (FB.x, by0 + 0.2, F + 5.0), 420, WARM, 0.8)              # 3 Fabian bench / shelves
     light('POINT', (AT.x + 0.5, AT.y - 2.2, F + 1.8), 300, ORANGE, 0.6)     # 4 athanor + still fire
     light('POINT', (OR.x - 2.6, OR.y, F + 4.2), 420, VIO, 0.8)              # 5 Orvel crystals
-    light('POINT', (CAUL.x, CAUL.y, F + 1.2), 260, ORANGE, 0.6)             # 6 cauldron hearth embers
-    light('POINT', (TOWER_LIGHT[0], TOWER_LIGHT[1], TOWER_LIGHT[2]), 800, WARM, 1.0)   # 7 orangery lantern (v3: warm)
+    light('POINT', (CAUL.x, CAUL.y, F + 1.4), 360, ORANGE, 0.8)             # 6 cauldron hearth embers
+    light('POINT', (TOWER_LIGHT[0], TOWER_LIGHT[1], TOWER_LIGHT[2]), 1400, WARM, 1.4)   # 7 orangery lantern (v3: warm)
     light('POINT', (TC.x, TC.y, F + 1.5), 120, TURQ, 0.8)                   # 8 transmutation circle
 
     # ---- world: dusk gradient
@@ -1979,10 +2456,10 @@ if RENDERS:
         cam_d.clip_end = 2000
 
     SHOTS = {
-        '1': dict(loc=(-9.0, -37.0, 5.6), target=(2.0, -4.0, 15.0), lens=18),            # street, eye height
-        '2': dict(loc=(46.0, -64.0, 56.0), target=(0.0, 2.0, 15.0), lens=30),            # game camera ~35 deg
-        '3': dict(loc=(5.0, -8.0, F + 5.4), target=(-4.5, 2.5, F + 2.6), lens=14),        # interior from the door
-        '4': dict(loc=(-4.0, -13.0, F + 26.0), target=(0.0, 1.5, F + 1.0), lens=18, hide_roof=True),  # cutaway
+        '1': dict(loc=(-14.0, -64.0, 5.6), target=(3.0, -4.0, 27.0), lens=18),           # street, eye height
+        '2': dict(loc=(70.0, -98.0, 86.0), target=(2.0, 2.0, 20.0), lens=30),            # game camera ~35 deg
+        '3': dict(loc=(6.5, -12.4, F + 5.6), target=(-6.0, 4.5, F + 4.4), lens=14),      # interior from the door
+        '4': dict(loc=(-9.0, -15.0, F + 56.0), target=(0.0, 2.5, F + 1.0), lens=20, hide_roof=True),  # cutaway
         '9': dict(loc=(0.0, 0.0, 80.0), target=(0.0, 0.01, 0.0), lens=24, hide_roof=True),
     }
     for s in RENDERS:
