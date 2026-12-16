@@ -1,0 +1,77 @@
+{
+ "id": "postac-R04",
+ "tytul": "Garderoba od nowa: runda 4",
+ "obszar": "postac",
+ "data": "2026-12-16",
+ "opis": "Cztery kolejne stroje na smukłym ciele, po jednym dla każdej klasy, tym razem najbardziej ozdobne. Każdy robił osobny agent, startując od dwóch wariantów, a niezależny krytyk przepuścił je po 3–6 wersjach. Głowa to goły klocek, twarze i fryzury dojdą w grze.",
+ "karty": [
+  {
+   "id": "postac.najemnik_polnocy",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Najemnik Północy (Wojownik)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v6",
+   "opis": "Północny najemnik w brązowej futrzanej narzutce z wilka, z łbem wilczej skóry na kołnierzu (jasny pysk, uszy za głową). Z przodu zapinka z kościanej czaszki wilka na żelaznej tarczy z miedzianym rantem, lamelka ze skórzanych płytek wiązanych rdzawym sznurem i 4 nabiodrki. Na plecach ciemny wełniany płaszcz z dużym rdzawym znakiem wilka. Drobiazgi: naszyjnik z kłów, toporek, nóż w pochwie, pas z runicznymi okuciami, owinięte przedramiona z miedzianym pierścieniem, łupkowe spodnie, futrzane onuce z rzemieniami.",
+   "zmiana": "Przeszedł 6 wersji (krytyk 4.2). Od tyłu długo był „brązowym garbem”, więc doszedł łeb wilka z jasnym pyskiem, większy znak na płaszczu z miedzianym obrysem i postrzępiony brzeg futra o nierównych kosmykach. Futro malowane od nowa kępami, lamelka w kształcie litery A, chłodne spodnie dla kontrastu z rdzą. Krytyk chce jeszcze wyższych uszu i mniej czerwieni na plecach (żeby nie przypominał Strażnika Bramy).",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Wojownika.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R04/najemnik_polnocy/v6_widoki.png",
+    "/mnt/project-files/zespol/postac/R04/najemnik_polnocy/v6_zblizenie_tyl.png",
+    "/mnt/project-files/zespol/postac/R04/najemnik_polnocy/v6_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R04/najemnik_polnocy/v6_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.popielny_arcymag",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Popielny Arcymag (Mag)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Najdroższy strój Maga: grafitowa szata zapinana na skos (od lewego barku do prawego biodra) z mosiężnymi zapinkami-płomieniami, asymetryczna popielna kapa wypalona do dziur, wysoki kołnierz. Podpis: brzegi tlą się jak popiół, najmocniej górna krawędź kołnierza i rąbek, tył szaty rozcięty na 3 poszarpane języki. Drobiazgi: symetryczna maska z kości z dwoma rogami, duża księga na łańcuchach przy prawym biodrze z żarzącym kamieniem, wisior z węglem, pas z popielnych bandaży, karwasze z runami, fiolki za biodrem.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4.0). Wcześniej krój był za bardzo jak Mag Szronu, więc szata jest teraz zamknięta i zapinana na skos, kapa asymetryczna, a z tyłu 3 języki. Maska zamiast „korony” ma dwa rogi, żar ma hierarchię (pełny tylko na kołnierzu i rąbku), szata ciepły grafit zamiast granatu. W grze świecą tylko kamienie (Neon), bez lamp.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Maga. Maska to osobna ozdoba twarzy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R04/popielny_arcymag/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R04/popielny_arcymag/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R04/popielny_arcymag/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R04/popielny_arcymag/v4_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.wyrocznia",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Wyrocznia (Kapłan)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Najdroższy strój Kapłana: turkusowa szata, matowy śliwkowy kaptur z diademem z okiem i dwoma bursztynami. Podpis: trzy welony na plecach schodkami (kość słoniowa z dużym okiem, ochra, śliwka), każdy zakończony frędzlem dużych monet, i złote łańcuchy monet przy skroniach. Z przodu trzy rzędy złotych monet z wisiorem-okiem (84 monety w całym stroju). Drobiazgi: szal z frędzlami z koralików, pas z węzłem i chwostami, 6 bransolet, pierścienie, haft w romby, sandały na rzemieniach.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4.0). Jeden płaski welon zmienił się w trzy nachodzące, które w biegu gną się na trzech kościach, doszły łańcuchy przy skroniach i większy grzebień diademu. Kaptur matowy z fałdami, złoto przygaszone, oczu tylko 5 zamiast 35. Krytyk chce jeszcze luźniej zwisających łańcuchów przy skroniach i mniej złotych kropek na brzegach.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Kapłana. Czepiec z diademem chowa włosy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R04/wyrocznia/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R04/wyrocznia/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R04/wyrocznia/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R04/wyrocznia/v4_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.wydmowy_biegacz",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Wydmowy Biegacz (Łowca)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Łowca pustyni w jasnej, ciepłej palecie: szeroki niski zawój z czterech pasm owiniętych spiralnie (ochra, rdza, indygo) z długim końcem odchylonym na lewy bark, trzy szarfy w pasie z powiewającymi końcami. Na plecach łuk refleksyjny w rdzawym lakierze, końcówka wystaje nad barkiem. Drobiazgi: tunika z tkanym brzegiem i pasem kilimu na rękawach, skórzana sznurowana kamizelka, naszyjnik z brązowych monet, bukłak, sakwa, sztylet, kołczan, karwasz, owijacze łydek, indygo spodnie.",
+   "zmiana": "Przeszedł 3 wersje (krytyk 4.0). Zawój z „placka” zrobił się szeroki i spiralny, jego koniec wystaje poza barki, łuk widać nad ramieniem, rękawy przestały wyglądać jak gołe ręce. Krytyk chce jeszcze węższej talii i ciemniejszej kamizelki.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Łowcy. Zawój chowa włosy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R04/wydmowy_biegacz/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R04/wydmowy_biegacz/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R04/wydmowy_biegacz/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R04/wydmowy_biegacz/v3_kamera_przod.png"
+   ]
+  }
+ ]
+}
