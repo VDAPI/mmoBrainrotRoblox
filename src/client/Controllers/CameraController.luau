@@ -19,6 +19,10 @@
 -- may end with a teleport, a map change or a new character (AnimLab). A watchdog every frame takes back leases past
 -- their deadline and gives the player an ownerless Scriptable camera after CameraLease.GRACE seconds. The camera's
 -- attributes VaelthornCameraOwner / VaelthornMoveLock name the holders (for a look in Studio).
+-- Audit R01 (sterowanie P3, P5; owner 2026-12-15): the top mode keeps the hidden Roblox zoom out of first person
+-- (player.CameraMinZoomDistance = Config.Camera.topRobloxMinZoom, back to freeMinZoom in the free mode), I / O zoom it
+-- like the wheel, the wheel does nothing while the emote wheel is open (it turns the wheel's page), and the middle mouse
+-- button puts the camera behind the character in both modes.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -386,6 +390,28 @@ local function zoom(by: number)
 	distance = math.clamp(distance + by, minD, maxD)
 end
 
+-- The hidden Roblox zoom's lower limit follows the mode (first person only in the free camera).
+local function applyMinZoom()
+	local wanted = if topMode() then Config.Camera.topRobloxMinZoom else Config.Camera.freeMinZoom
+	if player.CameraMinZoomDistance ~= wanted then
+		player.CameraMinZoomDistance = wanted
+	end
+end
+
+local function emoteWheelOpen(): boolean
+	return player:GetAttribute("EmoteWheelOpen") == true
+end
+
+-- Middle mouse button: the camera behind the character (both modes; only while the camera is the player's).
+local function cameraBehind()
+	local camera = Workspace.CurrentCamera
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if camera and root and camera.CameraType == Enum.CameraType.Custom then
+		resetBehind(camera, root)
+	end
+end
+
 function CameraController.Start()
 	RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value + 1, step)
 	player.CharacterAdded:Connect(function()
@@ -400,13 +426,27 @@ function CameraController.Start()
 		groundAt = os.clock()
 	end)
 	UserInputService.InputChanged:Connect(function(input: InputObject, processed: boolean)
-		if processed or not topMode() then
+		if processed or not topMode() or emoteWheelOpen() then
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseWheel then
 			zoom(-input.Position.Z * WHEEL_STEP)
 		end
 	end)
+	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+		if processed or UserInputService:GetFocusedTextBox() ~= nil then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton3 then
+			cameraBehind()
+		elseif topMode() and input.KeyCode == Enum.KeyCode.I then
+			zoom(-Config.Camera.keyZoomStep)
+		elseif topMode() and input.KeyCode == Enum.KeyCode.O then
+			zoom(Config.Camera.keyZoomStep)
+		end
+	end)
+	State.Changed:Connect(applyMinZoom)
+	applyMinZoom()
 	UserInputService.TouchPinch:Connect(function(_, scale: number, _, state: Enum.UserInputState, processed: boolean)
 		if processed or not topMode() then
 			return

@@ -9,6 +9,8 @@
 -- signal after every ordinary potion.
 -- Owner 2026-11-10: an ordinary potion is drunk at full too (it is used up, starts its cooldown and restores nothing);
 -- before, "You don't need that right now" refused it (S155 let only the tutorial's potion step through).
+-- Audit R01 (mikstury P1, P2): the bar shows two slots (life and the class resource); a slot is a kind, an emptied
+-- quality falls back to the nearest one carried (slotPotion).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -153,7 +155,37 @@ local function drinkFull(player: Player, index: number): (boolean, string?)
 	return true, nil
 end
 
--- Hotkey / bar button: drinks the potion assigned to `kind` (`auto`: Auto Potions, see drink).
+-- Audit R01 (mikstury P2, owner 2026-12-15): the backpack index of the potion a bar slot `kind` drinks now. The slot's
+-- own potion while the backpack has it; once it is gone, the nearest quality carried (Logic/Potions.fallback: lower
+-- first, then higher), and the slot points to that one from now on (one toast, not one per press). The Elixir of
+-- Wholeness in a slot is never replaced. Returns (index?, itemId?).
+local function slotPotion(player: Player, character: Types.CharacterData, kind: string): (number?, string?)
+	local itemId = (character.potionBar :: any)[kind]
+	local index = itemId and InventoryService.Find(player, itemId)
+	if index then
+		return index, itemId
+	end
+	local def = itemId and Items.get(itemId)
+	if def and def.use and def.use.kind == "fullElixir" then
+		return nil, nil
+	end
+	local replacement = Potions.fallback(itemId, kind, character.level, function(id: string): boolean
+		return InventoryService.Find(player, id) ~= nil
+	end)
+	if not replacement then
+		return nil, nil
+	end
+	PlayerStateService.Set(player, { "character", "potionBar", kind }, replacement)
+	if itemId then
+		Net.Fire(player, "Toast", "potion.switched", {
+			from = `@item.{itemId}.name`,
+			to = `@item.{replacement}.name`,
+		}, "info")
+	end
+	return InventoryService.Find(player, replacement), replacement
+end
+
+-- Hotkey / bar button: drinks the potion of the bar slot `kind` (`auto`: Auto Potions, see drink).
 local function usePotion(player: Player, kind: string, auto: boolean?): (boolean, string?, { [string]: any }?)
 	if not KINDS[kind] then
 		return false, "error.badRequest"
@@ -162,9 +194,8 @@ local function usePotion(player: Player, kind: string, auto: boolean?): (boolean
 	if not character then
 		return false, "error.wrongPhase"
 	end
-	local itemId = (character.potionBar :: any)[kind]
-	local index = itemId and InventoryService.Find(player, itemId)
-	if not index then
+	local index, itemId = slotPotion(player, character, kind)
+	if not index or not itemId then
 		return false, "potion.none"
 	end
 	local def = Items.get(itemId)
@@ -176,7 +207,7 @@ end
 
 -- S134d (Auto Potions): drinks the potion of the bar slot `kind` exactly like the key ("res" = the class resource,
 -- Data/Classes.resource). The Elixir of Wholeness in a slot is skipped ("potion.none"): it is the limited premium
--- elixir of S122, never drunk by the service.
+-- elixir of S122, never drunk by the service. Audit R01: an emptied quality falls back like the key (slotPotion).
 function PotionService.DrinkKind(player: Player, kind: string): (boolean, string?, { [string]: any }?)
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
@@ -195,8 +226,9 @@ function PotionService.DrinkKind(player: Player, kind: string): (boolean, string
 	return usePotion(player, slot, true)
 end
 
--- S134d: whether the potion of the bar slot `kind` ("hp", "mana", "energy", "res") is in the backpack (Auto Hunt stops
--- without HP potions while Auto Potions drink them). The Elixir of Wholeness does not count.
+-- S134d: whether the bar slot `kind` ("hp", "mana", "energy", "res") has a potion to drink (Auto Hunt stops without HP
+-- potions while Auto Potions drink them). The Elixir of Wholeness does not count. Audit R01: any quality the slot falls
+-- back to counts (Logic/Potions.fallback), as the key would drink it.
 function PotionService.HasPotion(player: Player, kind: string): boolean
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
@@ -209,10 +241,15 @@ function PotionService.HasPotion(player: Player, kind: string): boolean
 	end
 	local itemId = (character.potionBar :: any)[slot]
 	local def = itemId and Items.get(itemId)
-	if not def or not def.use or def.use.kind ~= "potion" then
+	if def and def.use and def.use.kind == "fullElixir" then
 		return false
 	end
-	return InventoryService.Find(player, itemId) ~= nil
+	if itemId and InventoryService.Find(player, itemId) ~= nil then
+		return true
+	end
+	return Potions.fallback(itemId, slot, character.level, function(id: string): boolean
+		return InventoryService.Find(player, id) ~= nil
+	end) ~= nil
 end
 
 local function setPotionSlot(player: Player, kind: string, itemId: string?): (boolean, string?)

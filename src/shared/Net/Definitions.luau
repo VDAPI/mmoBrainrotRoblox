@@ -75,9 +75,13 @@ local Definitions: { [string]: Definition } = {
 	RedeemCode = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (code), S17
 	ClaimLoginReward = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- S100: () -> (ok, errKey?, result?)
 	SetKeybind = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (action | "*", key?), S17
+	-- audit R01 (ustawienia P6): (tab id of Data/SettingsTabs) puts that tab's settings back to their defaults
+	ResetSettings = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 
 	-- Stats and progression
 	AllocateStats = { kind = "function", dir = "c2s", rate = 2, args = { "table", "integer?" }, repeatable = true }, -- ({ str, dex, int, vit }, buildSlot?)
+	-- audyt postac-okno P4 (2026-12-15): stat points by the direction's plan on level-up (true / false: the choice)
+	SetAutoStats = { kind = "event", dir = "c2s", rate = 2, args = { "boolean" } },
 	LevelUp = { kind = "event", dir = "s2c" }, -- (player, newLevel, statPoints, pathPoints, fromLevel, skillPoints) to nearby players; S59 adds fromLevel, S137 skillPoints
 
 	-- Combat
@@ -87,6 +91,7 @@ local Definitions: { [string]: Definition } = {
 	SetMounted = { kind = "function", dir = "c2s", rate = 4, args = { "boolean" }, toggle = true }, -- S96: (true = mount, false = dismount) -> (ok, errKey?)
 	MountUpgrade = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) at the stablemaster, S97
 	MountSetActive = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id), S97
+	MountFeed = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) oats for gold, 2026-12-15
 	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index)
 	SellAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
 	ToggleLock = { kind = "function", dir = "c2s", rate = 6, args = { "integer" } },
@@ -109,7 +114,7 @@ local Definitions: { [string]: Definition } = {
 	SetPotionSlot = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (hp|mana|energy, itemId?)
 	UsePotion = { kind = "function", dir = "c2s", rate = 6, args = { "string" }, repeatable = true },
 	PickupLoot = { kind = "function", dir = "c2s", rate = 10, args = { "string" } },
-	LootSpawn = { kind = "event", dir = "s2c" }, -- (bag) only to the owner
+	LootSpawn = { kind = "event", dir = "s2c" }, -- (bag) to the owner; after the reservation to players near it
 	LootUpdate = { kind = "event", dir = "s2c" }, -- (bagId, items)
 	LootRemove = { kind = "event", dir = "s2c" }, -- (bagId)
 	LootPicked = { kind = "event", dir = "s2c" }, -- (items) what went into the backpack (legendary reveal)
@@ -147,8 +152,9 @@ local Definitions: { [string]: Definition } = {
 	BuyExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- owner 2026-12-11: (npcId, option id) the monk's timed EXP freeze
 	UnfreezeExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-11: (npcId) end the freeze early (free)
 	BuyBackpack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (npcId, itemId)
-	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inv index, vault index?)
-	WithdrawItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (vault index, inv index?)
+	-- audyt-plecak2: the third argument moves only part of a stack (nil = all of it)
+	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?", "integer?" } }, -- (inv index, vault index?, amount?)
+	WithdrawItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?", "integer?" } }, -- (vault index, inv index?, amount?)
 	MoveDeposit = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer" } },
 	SortDeposit = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	Craft = { kind = "function", dir = "c2s", rate = 4, args = { "string" }, repeatable = true }, -- (recipeId)
@@ -188,8 +194,19 @@ local Definitions: { [string]: Definition } = {
 	},
 
 	-- Alchemy, blessings, gathering, fishing, stones (S07)
-	StartRecipe = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" }, repeatable = true }, -- (npcId, recipeId)
+	-- (npcId, recipeId, size?) ALCH-1: size = 1 | 3 | 5 (Data/Recipes.ORDER_SIZES), the recipe's own alchemist only
+	StartRecipe = {
+		kind = "function",
+		dir = "c2s",
+		rate = 3,
+		args = { "string", "string", "integer?" },
+		repeatable = true,
+	},
 	CollectAlchemy = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (npcId) -> collected count
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (ExperimentService). BrewExperiment({ itemId x2-3 }) and
+	-- BrewKnown(recipeId) -> (ok, err, { id?, found, first, seconds }); the result shows after Experiments.BREW_SECONDS
+	BrewExperiment = { kind = "function", dir = "c2s", rate = 1, args = { "table" } },
+	BrewKnown = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	UseBlessing = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (inv index), replaces active
 	StartGather = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (node uid) -> (ok, err, seconds)
 	CancelGather = { kind = "event", dir = "c2s", rate = 4, args = {} },
@@ -247,11 +264,10 @@ local Definitions: { [string]: Definition } = {
 	-- audit lochy R01 P1: "Join the fight" -> (ok, key?): ok with a key = stay (this server holds the most), ok alone =
 	-- the teleport to the fullest world server started (WorldBossService)
 	WorldBossJoin = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
-	-- S151: an achievement done ({ id, reward = { title?, cosmetic?, shards?, gold? } }) or the catch-up of old progress
-	-- ({ backfill = n }); AchievementController shows the toast (or a system chat line with the setting off)
+	-- Kronika (powroty/kronika): a deed ({ id, rank, glory, reward = { title?, cosmetic? } }), a Glory milestone
+	-- ({ milestone, reward }), the quiet catch-up on entering ({ backfill = n, glory, rewards }) or a bestiary tier
+	-- ({ bestiary, tier, points }); AchievementController shows the toast (or a system chat line with the setting off)
 	AchievementDone = { kind = "event", dir = "s2c" },
-	-- S151b: follow (true) or stop following (false) an achievement in the HUD tracker: (achId, on) -> (ok, errKey?)
-	AchievementTrack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "boolean" } },
 	-- S134f: the party finder board (PartyFinderService): (kind, target, minLevel, maxLevel, { classId }) -> (ok, errKey?)
 	FinderPost = {
 		kind = "function",
@@ -279,10 +295,17 @@ local Definitions: { [string]: Definition } = {
 	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
 	QuestFollow = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
-	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (contract index)
+	-- (contract index) powroty: a done contract the backpack had no room for, paid anywhere (done ones pay at once)
+	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
+	-- powroty 2026-12-15: the Daily / weekly chest (once Daily.PER_DAY / Weekly.PER_WEEK are paid, anywhere) and one
+	-- free swap of an open weekly contract a week (contract index)
+	DailyChest = { kind = "function", dir = "c2s", rate = 2, args = {} },
+	WeeklyChest = { kind = "function", dir = "c2s", rate = 2, args = {} },
+	WeeklyReroll = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
 	-- S159: one free reroll of an open daily contract a day (contract index)
 	DailyReroll = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
-	-- S98: weekly contracts and the week's boss contract, collected at the board
+	-- S98: weekly contracts and the week's boss contract (powroty: paid at once; these pay one the backpack had no room
+	-- for, anywhere)
 	WeeklyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (weekly contract index)
 	BossContractClaim = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- () the week's boss contract
 	QuestCompleted = { kind = "event", dir = "s2c" }, -- (titleKey, args?) big message + sound
@@ -458,10 +481,12 @@ local Definitions: { [string]: Definition } = {
 	AuctionSearch = { kind = "function", dir = "c2s", rate = 2, args = { "table", "integer", "boolean" } }, -- (filter, page, descending)
 	AuctionDetails = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (listing id) -> full item
 	AuctionList = { kind = "function", dir = "c2s", rate = 1, args = { "integer", "integer", "integer" } }, -- (inv index, price, hours)
-	AuctionBuy = { kind = "function", dir = "c2s", rate = 1, args = { "string", "integer" } }, -- (listing id, expected price)
+	-- (listing id, expected price, pieces?, stack size?): Auction v2 (P5) buys part of a stack when pieces < stack size
+	AuctionBuy = { kind = "function", dir = "c2s", rate = 1, args = { "string", "integer", "integer?", "integer?" } },
 	AuctionCancel = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	AuctionMine = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
-	AuctionPrice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (item id) -> average unit price?
+	-- (item id, rarity?) -> { average?, lowest? } unit prices (Auction v2, P3: per rarity, the cheapest offer now)
+	AuctionPrice = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer?" } },
 
 	-- Monetisation, premium shop, cosmetics (S14)
 	BuyProduct = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (product key) prompt or simulated grant
@@ -525,9 +550,16 @@ local Definitions: { [string]: Definition } = {
 	-- Returning players (S153, ReturningService; the state is account.returning): the "What has changed" letter was read
 	-- up to this Data/Changelog id (an id of the log above the saved one; anything else is ignored)
 	ChangelogSeen = { kind = "event", dir = "c2s", rate = 0.5, args = { "integer" } }, -- (highest id read)
+	ClaimWelcome = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- powroty 2026-12-15: () -> (ok, errKey?)
 
 	-- Leaderboards (S124): (board instance id) -> (true, Logic/Leaderboard.Snapshot) | (false, errorKey)
 	LeaderboardGet = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	-- powroty/rankingi 2026-12-15: claim goal I-III of the week (the next one in order) -> (true, { tier, gold, items,
+	-- mailed }) | (false, errorKey); the "Guild" filter of the week -> (true, { Row }) | (false, errorKey); the winners of
+	-- the last weeks -> (true, { { week, rows } })
+	LeaderboardClaim = { kind = "function", dir = "c2s", rate = 1, args = { "number" } },
+	LeaderboardGuildWeek = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	LeaderboardHistory = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
 	-- Profiles (S15)
 	PlayerProfile = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId) same server
@@ -538,6 +570,11 @@ local Definitions: { [string]: Definition } = {
 	DropNoviceShield = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+
+	-- przedmioty/lup (audit 2026-12-15): "gather all" takes every bag the player may take in range (one loot line);
+	-- the gold of items the loot filter hid (session summary of the loot log)
+	PickupLootNear = { kind = "function", dir = "c2s", rate = 4, args = {} },
+	LootGold = { kind = "event", dir = "s2c" }, -- (gold)
 	-- 2026-12-15 pvp_list_gonczy: "Remember" on the "Defeated by a player" card (the last killer, BountyService)
 	PvpRemember = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
@@ -551,6 +588,16 @@ local Definitions: { [string]: Definition } = {
 
 	-- walka-F: dead, a party Cleric near: hold the return to the city (Config.DeathRecap.waitSeconds)
 	DeathWait = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	-- przedmioty/plecak (audit 2026-12-15): the whole latest quick-sale batch back (npcId) -> (ok, err?, count);
+	-- part of a deposit stack into the backpack (deposit index, amount)
+	BuybackBatch = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
+	WithdrawPart = { kind = "function", dir = "c2s", rate = 4, args = { "integer", "integer" } },
+
+	-- przedmioty/depozyt (audyt-plecak2, DepositService, Logic/Deposit; all at the banker)
+	DepositStackAll = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- "Add to stacks" -> (ok, err, units moved)
+	DepositUpgrade = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- +Config.Deposit.upgradeSlots for gold
+	DepositGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the character's gold)
+	WithdrawGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the vault's gold)
 }
 
 return table.freeze(Definitions)

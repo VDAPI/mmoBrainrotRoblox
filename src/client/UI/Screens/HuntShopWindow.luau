@@ -120,7 +120,7 @@ local function HuntShopWindow(scope: Scope, props: Props): Fusion.Child
 			local ok, err = Net.Invoke("HuntShopBuy", npcId, entry.key, 1)
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("huntshop.bought", { name = name }), "success")
 				return true, nil
 			end

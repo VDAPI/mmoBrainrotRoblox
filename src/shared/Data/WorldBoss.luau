@@ -12,12 +12,15 @@
 -- middle (r - free studs) without any prop (the blows and the brands need room, Logic/WorldGen/WorldBossArena)
 export type Spot = { id: string, nameKey: string, x: number, z: number, r: number, free: number }
 export type Share = {
-	min: number, -- share of all points ...
-	hpEquivalent: number, -- ... or this many normal monsters' HP of the boss level, whichever is lower
+	min: number, -- share of all points (audit lochy R01 P4: the only threshold; S149 had an HP equivalent too)
 	healMul: number,
 	shieldMul: number,
 	interceptMul: number,
+	takenMul: number, -- audit lochy R01 P2: the boss's blows taken by the one he hits (the tank)
 }
+-- audit lochy R01 P7: a threat of the fight that is no blow of Data/Bosses (Data/BossTuning hazards): the card's icon
+-- and its three-word line (worldboss.threat.<id>.short, the details under the card's (i): .info)
+export type Threat = { id: string, icon: string, pattern: string }
 export type MaterialDrop = { id: string, chance: number, min: number, max: number }
 -- a start in local time; `weekend` = on Saturday and Sunday only (audit lochy R01 P7)
 export type Start = { h: number, m: number, weekend: boolean? }
@@ -76,13 +79,21 @@ return table.freeze({
 	-- audit R01 problem 9 ("five never win"): a boss alone in his circle for `after` s heals `rate` of his HP a second,
 	-- so a small party cannot wear him down in turns between deaths
 	emptyHeal = table.freeze({ after = 60, rate = 0.01 }),
+	-- audit lochy R01 P3 (owner 2026-12-15): the boss's HP follows the crowd (Logic/WorldBoss.hpScale): `mul` of it
+	-- with `at` fighters, all of it from `full`, a straight line between (5 = 45 %, 10 = 63 %, 15 = 82 %, 20 = 100 %),
+	-- never under `floor`. Counted at the spawn, while he is untouched and at every phase, from the most fighters
+	-- seen in the last `window` s (a crowd stepping out at a threshold does not shrink him).
+	crowdHp = table.freeze({ at = 5, mul = 0.45, full = 20, floor = 0.3, window = 60 }),
 	fighterReach = 30, -- fighters: alive players within r + this of the centre (also the PvP-free circle)
+	barReach = 60, -- audit lochy R01 P1: the top boss bar shows within r + fighterReach + this of the centre
+	-- audit lochy R01 P4: 1 % of all points (was 2 % or 3 normal monsters' HP, whichever was lower: ~0.5 % of his
+	-- HP, one blow); P2: the blows the boss lands on the player he fights (his target) count at takenMul
 	share = table.freeze({
-		min = 0.02,
-		hpEquivalent = 3,
+		min = 0.01,
 		healMul = 1,
 		shieldMul = 1,
 		interceptMul = 1,
+		takenMul = 0.5,
 	}),
 	reward = table.freeze({
 		-- EXP = expKills x Exp.monsterExp(character level, "normal"), gold = goldKills x MonsterStats.gold(character
@@ -105,28 +116,45 @@ return table.freeze({
 		classBias = 0.8, -- share of items picked among the ones the character's class can use (a Mythic always fits)
 		-- binding (owner 2026-10-31): the "boss" source of Data/Binding (Heroic and Legendary on equip, Mythic and the
 		-- named items on pickup)
-		failMul = 0, -- the boss left: nothing
+		-- audit lochy R01 P3 (owner 2026-12-15): the boss left after the fighters broke his phase thresholds: this
+		-- share of the EXP and gold by the phase reached (1: nothing, 2: 25 %, 3: 50 %), no item, no materials
+		failByPhase = table.freeze({ 0, 0.25, 0.5 }),
+		-- audit lochy R01 P4: EXP and gold times the contribution factor f clamped to [lo, hi] (x0.5 for being there
+		-- with 1 % of the points, x1 from an even share)
+		expFactor = table.freeze({ lo = 0.5, hi = 1 }),
 		-- S149c: the contribution factor f = clamp(lo + slope x s, lo, hi), s = own points / (all points / fighters
 		-- with points): x0.5 for a token share, x1 for an even one, x2 at most (Logic/WorldBoss.factor)
 		factor = table.freeze({ lo = 0.5, slope = 0.5, hi = 2.0 }),
-		-- S149c: a named item of his own (Data/Items/Uniques, two per class; the Hunter's mantle and the Mage's robe are
-		-- smith-only since 2026-12-11, so those classes roll the weapon alone, Logic/WorldBoss.namedOf) on top of the item: chance x f, +step for
-		-- each rewarded fight without one (character.worldBossPity), certain after `pityAt` such fights; audit R01: one the
-		-- character got already (character.worldBossGot) only once it has every one of its class
+		-- S149c: a named item of his own (Data/Items/Uniques; the Hunter's mantle and the Mage's robe are smith-only
+		-- since 2026-12-11, Logic/WorldBoss.namedOf; audit lochy R01 P5: so those classes got a ring / an amulet as their
+		-- second one) on top of the item: chance x f, +step for each rewarded fight without one (character.worldBossPity),
+		-- certain after `pityAt` such fights; audit R01: one the character got already (character.worldBossGot) only
+		-- once it has every one of its class. Audit lochy R01 P5 (owner 2026-12-15): a character under the items' level
+		-- (100) gets `seal` instead (Pieczęć Hrimvalda), turned into one of its class's items from that level
 		named = table.freeze({
 			chance = 0.04,
 			step = 0.01,
 			pityAt = 30,
 			byClass = table.freeze({
 				Warrior = table.freeze({ "unique_hrimvald_axe", "unique_hrimvald_helm" }),
-				Hunter = table.freeze({ "unique_hrimvald_bow", "unique_hrimvald_mantle" }),
-				Mage = table.freeze({ "unique_hrimvald_staff", "unique_hrimvald_robe" }),
+				Hunter = table.freeze({ "unique_hrimvald_bow", "unique_hrimvald_mantle", "unique_hrimvald_ring" }),
+				Mage = table.freeze({ "unique_hrimvald_staff", "unique_hrimvald_robe", "unique_hrimvald_amulet" }),
 				Cleric = table.freeze({ "unique_hrimvald_crozier", "unique_hrimvald_shield" }),
 			}),
 			element = "ice", -- the element of the named Mage staff (an elemental weapon)
+			seal = "hrimvald_seal", -- Data/Items/Consumables (use.kind "seal", WorldBossService)
+			level = 100, -- the named items' required level (their definitions; under it the seal comes)
 		}),
 	}),
-	pvpSafe = true, -- no PvP in the fighters' circle while the boss lives
+	pvpSafe = true, -- no PvP in the fighters' circle while the boss lives (audit lochy R01 P8: and the linger after the kill)
+	-- audit lochy R01 P7: the threats of the fight besides his blows (Data/BossTuning.hrimvald hazards), on the card
+	threats = table.freeze({
+		table.freeze({ id = "glacierWalls", icon = "🧊", pattern = "hv_glacierWalls" } :: Threat),
+		table.freeze({ id = "frostBreath", icon = "🌬", pattern = "hv_frostBreath" } :: Threat),
+		table.freeze({ id = "iceVolley", icon = "❄", pattern = "hv_iceVolley" } :: Threat),
+		table.freeze({ id = "shardRain", icon = "🌨", pattern = "hv_shardRain" } :: Threat),
+		table.freeze({ id = "stompRing", icon = "💥", pattern = "hv_stompRing" } :: Threat),
+	}),
 	-- S156 (owner 2026-10-20): the barrow is a cave hollow (cliff walls round the ring, Logic/WorldGen/WorldBossArena) entered
 	-- through a vestibule in front of the opening (local -Z): its circle (centre r + d from the spot's centre, radius r)
 	-- is always free of PvP, boss or no boss

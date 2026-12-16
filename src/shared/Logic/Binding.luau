@@ -59,8 +59,8 @@ function Binding.ruleFrom(item: ItemInstance, source: Source, def: ItemDef?): Ru
 end
 
 -- Sources whose binding is for good (owner 2026-12-11): rewards and what earned currencies or shards buy stay bound,
--- the Scroll of Unbinding works on loot and other gear only.
-local LOCKED_SOURCES: { [string]: boolean } = { reward = true, currency = true, premium = true }
+-- the Scroll of Unbinding works on loot and other gear only (AUD-sklep 2026-12-15: the premium shop too).
+local LOCKED_SOURCES: { [string]: boolean } = { reward = true, currency = true, premium = true, shop = true }
 Binding.LOCKED_SOURCES = LOCKED_SOURCES
 
 -- Binds `item` when its rule from `source` is "pickup" (never unbinds); a locked source marks it `bl`. Mutates and

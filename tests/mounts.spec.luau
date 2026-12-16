@@ -2,7 +2,8 @@
 -- S96: mounts 1 (docs/DESIGN-15.md §2): data (Data/Mounts, Config.Mount), the horse look (Logic/Anatomy plan "horse"),
 -- riding speed, places, who may mount, granting, the seat, the rider pose and the save template. S97: the upgrade
 -- curve, canUpgrade, boss and premium mounts, the boss roll, skins over the look and the quest skins. 2026-11-01: the
--- tint of a skin over a textured real model (coatTint).
+-- tint of a skin over a textured real model (coatTint). Owner 2026-12-15: tiers (the weakest at max = the second at
+-- the start), 5 levels, Condition, oats, shoeing per tier, the sure boss mount, gear at half and the migration.
 
 local AccountSchema = require("../src/shared/Logic/AccountSchema")
 local Anatomy = require("../src/shared/Logic/Anatomy")
@@ -74,8 +75,9 @@ describe("Mounts: data", function()
 			expect(seen[def.id]).toBe(nil)
 			seen[def.id] = true
 			expect(string.sub(def.id, 1, 6)).toBe("mount_")
-			expect(def.startLevel == math.floor(def.startLevel)).toBe(true)
-			expect(def.startLevel >= 1 and def.startLevel <= Config.Mount.maxLevel).toBe(true)
+			expect(def.tier == math.floor(def.tier)).toBe(true)
+			expect(def.tier >= 1 and def.tier <= 5).toBe(true)
+			expect(MountData.UPGRADE[def.tier] ~= nil).toBe(true)
 			expect(SOURCES[def.source]).toBe(true)
 			expect(def.nameKey).toBe(`mount.{def.id}.name`)
 			expect(hasKey(def.nameKey)).toBe(true)
@@ -83,7 +85,7 @@ describe("Mounts: data", function()
 		end
 		local h = horse()
 		expect(h.source).toBe("quest")
-		expect(h.startLevel).toBe(1)
+		expect(h.tier).toBe(1)
 		expect(h.wiki).toBe(nil) -- S97: on the wiki
 	end)
 
@@ -175,38 +177,71 @@ describe("Mounts: config", function()
 		local M = Config.Mount
 		expect(M.minLevel).toBe(20)
 		expect(M.baseMul).toBe(2.0)
-		expect(M.maxMul).toBe(2.6)
-		expect(M.maxLevel).toBe(10)
+		expect(M.tierStep).toBe(0.15)
+		expect(M.maxLevel).toBe(5)
 		expect(M.mountTime).toBe(1.5)
 		expect(M.mountTimeFast).toBe(1.0)
-		expect(M.fastFromLevel).toBe(5)
+		expect(M.fastFromLevel).toBe(3)
+		expect(M.gearOnMount).toBe(0.5)
 		expect(Quests.Side.STABLE_MIN).toBe(M.minLevel)
 	end)
 end)
 
 describe("Mounts: speed", function()
-	it("rises linearly from x2.0 to x2.6 and never above", function()
-		expect(Mounts.speedMul(1)).toBeNear(2.0, 1e-9)
-		expect(Mounts.speedMul(10)).toBeNear(2.6, 1e-9)
-		expect(Mounts.speedMul(5)).toBeNear(2.2667, 1e-4)
-		expect(Mounts.speedMul(nil)).toBeNear(2.0, 1e-9)
-		expect(Mounts.speedMul(0)).toBeNear(2.0, 1e-9)
-		expect(Mounts.speedMul(14)).toBeNear(2.6, 1e-9)
-		for lvl = 2, 10 do
-			expect(Mounts.speedMul(lvl) > Mounts.speedMul(lvl - 1)).toBe(true)
+	it(
+		"owner 2026-12-15: tiers x2.0 / 2.15 / 2.3 / 2.45 / 2.6 rise to the next tier's start, the best to x2.75",
+		function()
+			local START = { 2.0, 2.15, 2.3, 2.45, 2.6 }
+			for tier, start in START do
+				expect(Mounts.tierMul(tier, 1)).toBeNear(start, 1e-9)
+				expect(Mounts.tierMul(tier, Config.Mount.maxLevel)).toBeNear(start + 0.15, 1e-9)
+				if START[tier + 1] then
+					-- the weaker tier at max = the next one at the start
+					expect(Mounts.tierMul(tier, Config.Mount.maxLevel)).toBeNear(Mounts.tierMul(tier + 1, 1), 1e-9)
+				end
+				for lvl = 2, Config.Mount.maxLevel do
+					expect(Mounts.tierMul(tier, lvl) > Mounts.tierMul(tier, lvl - 1)).toBe(true)
+				end
+			end
+			expect(Mounts.speedMul("mount_horse", 1)).toBeNear(2.0, 1e-9)
+			expect(Mounts.speedMul("mount_horse", 5)).toBeNear(2.15, 1e-9)
+			expect(Mounts.speedMul("mount_grimrok", 1)).toBeNear(2.15, 1e-9)
+			expect(Mounts.speedMul("mount_royal", 5)).toBeNear(2.3, 1e-9)
+			expect(Mounts.speedMul("mount_morvane", 1)).toBeNear(2.3, 1e-9)
+			expect(Mounts.speedMul("mount_azgor", 1)).toBeNear(2.45, 1e-9)
+			expect(Mounts.speedMul("mount_vaelgrath", 1)).toBeNear(2.6, 1e-9)
+			expect(Mounts.maxMulOf("mount_vaelgrath")).toBeNear(2.75, 1e-9)
+			expect(Mounts.speedMul("mount_horse", 3)).toBeNear(2.075, 1e-9)
+			-- clamps the level, an unknown mount counts as tier 1
+			expect(Mounts.speedMul("mount_horse", nil)).toBeNear(2.0, 1e-9)
+			expect(Mounts.speedMul("mount_horse", 0)).toBeNear(2.0, 1e-9)
+			expect(Mounts.speedMul("mount_vaelgrath", 14)).toBeNear(2.75, 1e-9)
+			expect(Mounts.speedMul("mount_gone", 1)).toBeNear(2.0, 1e-9)
+			-- nothing is faster than the best tier at max
+			for _, def in MountData.list do
+				expect(Mounts.maxMulOf(def.id) <= 2.75 + 1e-9).toBe(true)
+			end
+			for lvl = 1, 2 do
+				expect(Mounts.mountTime(lvl)).toBe(1.5)
+			end
+			for lvl = 3, 5 do
+				expect(Mounts.mountTime(lvl)).toBe(1.0)
+			end
 		end
-		for lvl = 1, 4 do
-			expect(Mounts.mountTime(lvl)).toBe(1.5)
-		end
-		for lvl = 5, 10 do
-			expect(Mounts.mountTime(lvl)).toBe(1.0)
-		end
-	end)
+	)
 
-	it("riding ignores buffs and sprint, keeps gear (cap 30) and slows", function()
-		local function ride(lvl: number, gear: number, factor: number?, walk: number?, sprint: boolean?): number
+	it("riding ignores buffs and sprint, keeps gear at half (cap 30 -> +15%) and slows", function()
+		local function ride(
+			lvl: number,
+			gear: number,
+			factor: number?,
+			walk: number?,
+			sprint: boolean?,
+			mount: string?
+		): number
 			return Mounts.walkSpeed({
 				riding = true,
+				mount = mount or "mount_horse",
 				lvl = lvl,
 				walk = walk or 16,
 				gearMove = gear,
@@ -215,10 +250,12 @@ describe("Mounts: speed", function()
 			})
 		end
 		expect(ride(1, 0, 1, 20.8, true)).toBeNear(32, 1e-9)
-		expect(ride(1, 30)).toBeNear(41.6, 1e-9)
-		expect(ride(1, 45)).toBeNear(41.6, 1e-9)
-		expect(ride(10, 0)).toBeNear(41.6, 1e-9)
-		expect(ride(10, 30)).toBeNear(54.08, 1e-9)
+		expect(ride(1, 30)).toBeNear(36.8, 1e-9)
+		expect(ride(1, 45)).toBeNear(36.8, 1e-9)
+		expect(ride(5, 0)).toBeNear(34.4, 1e-9)
+		-- the best mount at max with full gear: 16 x 2.75 x 1.15
+		expect(ride(5, 30, nil, nil, nil, "mount_vaelgrath")).toBeNear(50.6, 1e-9)
+		expect(ride(5, 0, nil, nil, nil, "mount_vaelgrath")).toBeNear(44, 1e-9)
 		expect(ride(1, 0, 0.5)).toBeNear(16, 1e-9)
 		expect(ride(1, 0, 0)).toBe(0)
 		for _, g in { 0, 10, 20, 30 } do
@@ -374,7 +411,7 @@ describe("Mounts: seat, rider pose and save", function()
 		-- outfits), S134g (10, item effects), S134k (11, hunting contracts), S137 (12), binding (13, 2026-10-31)
 		expect(AccountSchema.CURRENT).toBe(SCHEMA_BEFORE_S96 + 8) -- 14 = graphics level by device
 		local template = AccountSchema.characterTemplate().mounts
-		expect(template).toEqual({ owned = {}, riding = false })
+		expect(template).toEqual({ owned = {}, riding = false, v = Mounts.VERSION })
 		local data: any = {
 			schema = AccountSchema.CURRENT,
 			characters = { ["1"] = { id = "a", name = "Old", level = 30 } },
@@ -387,11 +424,16 @@ end)
 
 -- S97: mounts 2 ------------------------------------------------------------------------------------------------------
 
-local function upgradeCharacter(level: number, gold: number, lvl: number?): Mounts.UpgradeCharacter
+local function upgradeCharacter(level: number, gold: number, lvl: number?, cond: number?): Mounts.UpgradeCharacter
+	local l = lvl or 1
 	return {
 		level = level,
 		gold = gold,
-		mounts = { owned = { mount_horse = { lvl = lvl or 1 } }, active = "mount_horse", riding = false },
+		mounts = {
+			owned = { mount_horse = { lvl = l, cond = cond or Mounts.condNeed(l) } },
+			active = "mount_horse",
+			riding = false,
+		},
 	}
 end
 
@@ -403,80 +445,82 @@ local function stepInv(step: MountData.UpgradeStep): { [string]: number }
 	return inv
 end
 
-describe("S97 upgrade curve", function()
-	it("has steps 2..maxLevel with rising levels and gold and monster parts only", function()
+describe("S97 upgrade curve (2026-12-15: per tier)", function()
+	it("has steps 2..maxLevel per tier with rising levels and gold and monster parts only", function()
 		local M = Config.Mount
-		local keys = 0
-		for k in MountData.UPGRADE do
-			keys += 1
-			expect(k >= 2 and k <= M.maxLevel and k == math.floor(k)).toBe(true)
-		end
-		expect(keys).toBe(M.maxLevel - 1)
-		expect(MountData.UPGRADE[2].level).toBe(M.minLevel)
-		expect(MountData.UPGRADE[M.maxLevel].level <= 95).toBe(true)
-		local lastLevel, lastGold = 0, 0
-		for n = 2, M.maxLevel do
-			local step = MountData.UPGRADE[n]
-			expect(step.level >= lastLevel).toBe(true)
-			expect(step.gold > lastGold and step.gold > 0).toBe(true)
-			lastLevel, lastGold = step.level, step.gold
-			expect(#step.materials > 0).toBe(true)
-			for _, m in step.materials do
-				local item = Items.get(m.id)
-				expect(item ~= nil and item.category == "material").toBe(true)
-				expect(m.n > 0).toBe(true)
-				expect(string.find(m.id, "^essence_") == nil and m.id ~= "legend_core").toBe(true)
-				expect(string.find(m.id, "^scroll_") == nil).toBe(true)
+		for tier = 1, 5 do
+			local steps = MountData.UPGRADE[tier]
+			expect(steps ~= nil).toBe(true)
+			local keys = 0
+			for k in steps do
+				keys += 1
+				expect(k >= 2 and k <= M.maxLevel and k == math.floor(k)).toBe(true)
 			end
-			expect(Mounts.upgradeCost(n)).toBe(step)
+			expect(keys).toBe(M.maxLevel - 1)
+			expect(steps[2].level >= M.minLevel).toBe(true)
+			expect(steps[M.maxLevel].level <= 100).toBe(true)
+			local lastLevel, lastGold = 0, 0
+			for n = 2, M.maxLevel do
+				local step = steps[n]
+				expect(step.level >= lastLevel).toBe(true)
+				expect(step.gold > lastGold and step.gold > 0).toBe(true)
+				lastLevel, lastGold = step.level, step.gold
+				expect(#step.materials > 0).toBe(true)
+				for _, m in step.materials do
+					local item = Items.get(m.id)
+					expect(item ~= nil and item.category == "material").toBe(true)
+					expect(m.n > 0).toBe(true)
+					expect(string.find(m.id, "^essence_") == nil and m.id ~= "legend_core").toBe(true)
+					expect(string.find(m.id, "^scroll_") == nil).toBe(true)
+				end
+			end
+			if tier > 1 then
+				-- a faster tier never shoes cheaper
+				expect(steps[2].gold >= MountData.UPGRADE[tier - 1][2].gold).toBe(true)
+			end
 		end
-		expect(Mounts.upgradeCost(1)).toBe(nil)
-		expect(Mounts.upgradeCost(M.maxLevel + 1)).toBe(nil)
+		expect(MountData.UPGRADE[1][2].level).toBe(M.minLevel)
+		expect(Mounts.upgradeCost("mount_horse", 2)).toBe(MountData.UPGRADE[1][2])
+		expect(Mounts.upgradeCost("mount_vaelgrath", 5)).toBe(MountData.UPGRADE[5][5])
+		expect(Mounts.upgradeCost("mount_royal", 3)).toBe(MountData.UPGRADE[2][3])
+		expect(Mounts.upgradeCost("mount_horse", 1)).toBe(nil)
+		expect(Mounts.upgradeCost("mount_horse", M.maxLevel + 1)).toBe(nil)
 	end)
 
-	it("speeds depend on the mount level only (no pay2win) and mounting gets faster at fastFromLevel", function()
+	it("speeds depend on the mount's tier and level only and mounting gets faster at fastFromLevel", function()
 		local M = Config.Mount
 		expect(Mounts.mountTime(M.fastFromLevel - 1)).toBe(M.mountTime)
 		expect(Mounts.mountTime(M.fastFromLevel)).toBe(M.mountTimeFast)
-		expect(Mounts.speedMul(M.maxLevel)).toBeNear(M.maxMul, 1e-9)
 		for lvl = 1, M.maxLevel do
-			local speeds: { [number]: boolean } = {}
 			for _, def in MountData.list do
-				if def.startLevel <= lvl then
-					-- the same rule for every mount: only the level enters the formula
-					local speed = Mounts.walkSpeed({
-						riding = true,
-						lvl = lvl,
-						walk = 16,
-						gearMove = 0,
-						sprint = false,
-						factor = 1,
-					})
-					expect(speed <= 16 * M.maxMul + 1e-9).toBe(true)
-					speeds[math.floor(speed * 1000 + 0.5)] = true
-				end
+				local speed = Mounts.walkSpeed({
+					riding = true,
+					mount = def.id,
+					lvl = lvl,
+					walk = 16,
+					gearMove = 0,
+					sprint = false,
+					factor = 1,
+				})
+				expect(speed).toBeNear(16 * Mounts.tierMul(def.tier, lvl), 1e-9)
 			end
-			local n = 0
-			for _ in speeds do
-				n += 1
-			end
-			expect(n).toBe(1)
 		end
-		-- DESIGN-15 §2: gear moveSpeed counts in the saddle, sprint does not, slows do
-		local base: Mounts.SpeedInput = { riding = true, lvl = 1, walk = 16, gearMove = 30, sprint = false, factor = 1 }
-		expect(Mounts.walkSpeed(base)).toBeNear(41.6, 1e-9)
+		-- DESIGN-15 §2: gear moveSpeed counts in the saddle (2026-12-15: at half), sprint does not, slows do
+		local base: Mounts.SpeedInput =
+			{ riding = true, mount = "mount_horse", lvl = 1, walk = 16, gearMove = 30, sprint = false, factor = 1 }
+		expect(Mounts.walkSpeed(base)).toBeNear(36.8, 1e-9)
 		local sprinting = table.clone(base)
 		sprinting.sprint = true
-		expect(Mounts.walkSpeed(sprinting)).toBeNear(41.6, 1e-9)
+		expect(Mounts.walkSpeed(sprinting)).toBeNear(36.8, 1e-9)
 		local slowed = table.clone(base)
 		slowed.factor = 0.5
-		expect(Mounts.walkSpeed(slowed)).toBeNear(20.8, 1e-9)
+		expect(Mounts.walkSpeed(slowed)).toBeNear(18.4, 1e-9)
 	end)
 end)
 
 describe("S97 canUpgrade", function()
-	local step2 = MountData.UPGRADE[2]
-	local step3 = MountData.UPGRADE[3]
+	local step2 = MountData.UPGRADE[1][2]
+	local step3 = MountData.UPGRADE[1][3]
 
 	it("upgrades a horse with enough level, gold and parts", function()
 		local ok, err, step = Mounts.canUpgrade(upgradeCharacter(25, 50000), "mount_horse", stepInv(step2))
@@ -497,6 +541,8 @@ describe("S97 canUpgrade", function()
 		)
 		expect(reason(upgradeCharacter(24, 50000, 2), "mount_horse", stepInv(step3))).toBe("mount.error.upgradeLevel")
 		expect(reason(upgradeCharacter(25, step2.gold - 1), "mount_horse", inv)).toBe("mount.error.gold")
+		-- 2026-12-15: the Condition after the character level, before the gold
+		expect(reason(upgradeCharacter(25, 0, 1, 299), "mount_horse", inv)).toBe("mount.error.condition")
 		local short = table.clone(inv)
 		local first = step2.materials[1]
 		short[first.id] = first.n - 1
@@ -509,9 +555,9 @@ describe("S97 canUpgrade", function()
 end)
 
 describe("S97 boss and premium mounts", function()
-	local START: { [string]: number } = { grimrok = 3, morvane = 4, azgor = 5, vaelgrath = 6 }
+	local TIER: { [string]: number } = { grimrok = 2, morvane = 3, azgor = 4, vaelgrath = 5 }
 
-	it("gives every region boss one mount with its start level", function()
+	it("gives every region boss one mount with its tier; tiers 3-5 only from bosses", function()
 		local maxBoss = 0
 		for _, bossId in LootTables.regionBoss do
 			local found: { MountData.MountDef } = {}
@@ -521,14 +567,18 @@ describe("S97 boss and premium mounts", function()
 				end
 			end
 			expect(#found).toBe(1)
-			expect(found[1].startLevel).toBe(START[bossId])
+			expect(found[1].tier).toBe(TIER[bossId])
 			expect(Mounts.bossMountOf(bossId)).toBe(found[1].id)
 			expect(hasKey(`mount.{found[1].id}.desc`)).toBe(true)
-			maxBoss = math.max(maxBoss, found[1].startLevel)
+			maxBoss = math.max(maxBoss, found[1].tier)
 		end
+		expect(maxBoss).toBe(5)
 		for _, def in MountData.list do
+			if def.source ~= "boss" then
+				expect(def.tier <= 2).toBe(true)
+			end
 			if def.source == "premium" then
-				expect(def.startLevel <= maxBoss).toBe(true)
+				expect(def.tier <= TIER.grimrok).toBe(true)
 				expect(def.product ~= nil and Products.getMount(def.product :: string) ~= nil).toBe(true)
 				expect(def.wiki).toBe(false)
 			end
@@ -607,6 +657,154 @@ describe("S97 rollBossDrop", function()
 		for _ = 1, 500 do
 			expect(Mounts.rollBossDrop("azgor", {}, {}, a)).toEqual(Mounts.rollBossDrop("azgor", {}, {}, b))
 		end
+	end)
+end)
+
+describe("2026-12-15 sure boss mount", function()
+	it("is sure on the 2 x average kill: Grimrok 100, Morvane 134, Azgor 167, Vaelgrath 200", function()
+		local WANT: { [string]: number } = { grimrok = 100, morvane = 134, azgor = 167, vaelgrath = 200 }
+		for bossId, kills in WANT do
+			local drop = MountData.BOSS_DROPS[bossId]
+			expect(Mounts.pityKills(drop.mountChance :: number)).toBe(kills)
+			-- a seed that never drops it still gives it on that kill, never before
+			local never = {
+				chance = function()
+					return false
+				end,
+			} :: any
+			expect(Mounts.rollBossDrop(bossId, {}, {}, never, kills - 2).mount).toBe(nil)
+			expect(Mounts.rollBossDrop(bossId, {}, {}, never, kills - 1).mount).toBe(drop.mount)
+			-- owned: never, whatever the counter
+			expect(Mounts.rollBossDrop(bossId, { [drop.mount :: string] = { lvl = 1 } }, {}, never, 999).mount).toBe(
+				nil
+			)
+		end
+	end)
+end)
+
+describe("2026-12-15 Condition", function()
+	local DAY = 20000
+
+	local function state(lvl: number, cond: number?): Mounts.MountState
+		return { owned = { mount_horse = { lvl = lvl, cond = cond } }, active = "mount_horse", riding = false }
+	end
+
+	it("needs 300 / 400 / 500 / 600 for the levels 2-5 (1800 in all)", function()
+		local total = 0
+		for lvl = 1, Config.Mount.maxLevel - 1 do
+			total += Mounts.condNeed(lvl) :: number
+		end
+		expect(total).toBe(1800)
+		expect(Mounts.condNeed(1)).toBe(300)
+		expect(Mounts.condNeed(Config.Mount.maxLevel)).toBe(nil)
+	end)
+
+	it("riding adds up to 300 a day and stops at the next level's need", function()
+		local st = state(1, 0)
+		expect(Mounts.ride(st, "mount_horse", 120, DAY)).toBe(120)
+		expect(Mounts.ride(st, "mount_horse", 500, DAY)).toBe(180) -- the need of level 2 (300)
+		expect(Mounts.condOf(st.owned.mount_horse)).toBe(300)
+		expect(Mounts.ride(st, "mount_horse", 10, DAY)).toBe(0)
+		local two = state(2, 0)
+		two.daily = { day = DAY, ride = 290, oats = 0 }
+		expect(Mounts.ride(two, "mount_horse", 50, DAY)).toBe(10) -- today's 300
+		expect(Mounts.ride(two, "mount_horse", 50, DAY + 1)).toBe(50) -- a new day
+		expect(Mounts.ride(state(5, 0), "mount_horse", 50, DAY)).toBe(0) -- max level
+		expect(Mounts.ride(state(1, 0), "mount_gone", 50, DAY)).toBe(0)
+	end)
+
+	it("oats: 50 each, twice a day, 15 gold x character level, in this order of errors", function()
+		local function char(st: Mounts.MountState, gold: number?): Mounts.UpgradeCharacter
+			return { level = 40, gold = gold or 1e6, mounts = st }
+		end
+		expect(Mounts.oatsCost(40)).toBe(600)
+		local st = state(1, 0)
+		local ok, err, cost = Mounts.canFeed(char(st), "mount_horse", DAY)
+		expect({ ok, err, cost }).toEqual({ true, nil, 600 } :: any)
+		expect(Mounts.feed(st, "mount_horse", DAY)).toBe(50)
+		expect(Mounts.feed(st, "mount_horse", DAY)).toBe(50)
+		expect(Mounts.condOf(st.owned.mount_horse)).toBe(100)
+		expect(select(2, Mounts.canFeed(char(st), "mount_horse", DAY))).toBe("mount.error.fed")
+		expect((Mounts.canFeed(char(st), "mount_horse", DAY + 1))).toBe(true)
+		expect(select(2, Mounts.canFeed(char(state(1, 0), 599), "mount_horse", DAY))).toBe("mount.error.gold")
+		expect(select(2, Mounts.canFeed(char(state(1, 300)), "mount_horse", DAY))).toBe("mount.error.condFull")
+		expect(select(2, Mounts.canFeed(char(state(5, 0)), "mount_horse", DAY))).toBe("mount.error.maxLevel")
+		expect(select(2, Mounts.canFeed(char(state(1, 0)), "mount_grimrok", DAY))).toBe("mount.error.notOwned")
+		-- the last bit of the need: only what is missing
+		local near = state(1, 280)
+		expect(Mounts.feed(near, "mount_horse", DAY)).toBe(20)
+	end)
+
+	it("copy leaves the original untouched", function()
+		local st = state(1, 10)
+		st.daily = { day = DAY, ride = 5, oats = 1 }
+		local copy = Mounts.copy(st)
+		Mounts.ride(copy, "mount_horse", 20, DAY)
+		Mounts.feed(copy, "mount_horse", DAY)
+		expect(st.owned.mount_horse.cond).toBe(10)
+		expect((st.daily :: Mounts.Daily).ride).toBe(5)
+		expect((st.daily :: Mounts.Daily).oats).toBe(1)
+	end)
+end)
+
+describe("2026-12-15 migration to the tiers", function()
+	it("halves the levels up: 1-2 -> 1, 3-4 -> 2, ..., 9-10 -> 5", function()
+		local WANT = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }
+		for old, new in WANT do
+			expect(Mounts.migrateLevel(old)).toBe(new)
+		end
+		expect(Mounts.migrateLevel(nil)).toBe(1)
+		expect(Mounts.migrateLevel(99)).toBe(5)
+	end)
+
+	it("refunds the old shoeing minus the new levels reached (horse 10: 112 500 - 10 000 gold)", function()
+		local horse10 = Mounts.refundOf("mount_horse", 10)
+		expect(horse10.gold).toBe(102500)
+		-- old parts minus the new tier 1 steps 2-5
+		expect(horse10.materials.yeti_fur).toBe(55)
+		expect(horse10.materials.frost_scale).toBe(15)
+		expect(horse10.materials.goblin_ear).toBe(nil)
+		expect(horse10.materials.ectoplasm).toBe(5)
+		-- a fresh horse and a boss mount at its old start owe nothing
+		expect(Mounts.refundOf("mount_horse", 1)).toEqual({ gold = 0, materials = {} })
+		expect(Mounts.refundOf("mount_vaelgrath", 6)).toEqual({ gold = 0, materials = {} })
+		-- the old step 4 (2500) minus the new tier 2 step 2 (2000); never below zero
+		expect(Mounts.refundOf("mount_grimrok", 4).gold).toBe(500)
+		expect(Mounts.refundOf("mount_grimrok", 3).gold).toBe(0)
+	end)
+
+	it("moves an old save once, before reconcile, and keeps the refund for MountService", function()
+		local data: any = AccountSchema.accountTemplate()
+		data.characters["1"] = {
+			id = "a",
+			name = "Old",
+			level = 95,
+			mounts = {
+				owned = { mount_horse = { lvl = 10 }, mount_vaelgrath = { lvl = 7 } },
+				active = "mount_vaelgrath",
+				riding = false,
+			},
+		}
+		AccountSchema.migrate(data)
+		local m = data.characters["1"].mounts
+		expect(m.v).toBe(Mounts.VERSION)
+		expect(m.owned.mount_horse).toEqual({ lvl = 5, cond = 0 })
+		expect(m.owned.mount_vaelgrath).toEqual({ lvl = 4, cond = 0 })
+		expect(m.active).toBe("mount_vaelgrath")
+		local vael = Mounts.refundOf("mount_vaelgrath", 7)
+		expect(m.refund.gold).toBe(102500 + vael.gold)
+		-- a second load changes nothing
+		local before = table.clone(m.owned)
+		AccountSchema.migrate(data)
+		expect(data.characters["1"].mounts.owned).toEqual(before)
+		expect(data.characters["1"].mounts.refund.gold).toBe(102500 + vael.gold)
+		-- a new character is on the tiers already
+		local fresh: any = AccountSchema.accountTemplate()
+		fresh.characters["2"] = AccountSchema.characterTemplate()
+		fresh.characters["2"].mounts.owned.mount_horse = { lvl = 3, cond = 0 }
+		AccountSchema.migrate(fresh)
+		expect(fresh.characters["2"].mounts.owned.mount_horse.lvl).toBe(3)
+		expect(fresh.characters["2"].mounts.refund).toBe(nil)
 	end)
 end)
 

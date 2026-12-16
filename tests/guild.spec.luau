@@ -306,14 +306,26 @@ T.describe("ShopPrice", function()
 	end)
 end)
 
-T.describe("Guild board score (S125)", function()
+-- powroty/rankingi 2026-12-15: the guilds' board counts the members' week points; the "Guild" filter of the week lists
+-- the member accounts of the record GuildService writes.
+T.describe("Guild week board (S125, powroty/rankingi)", function()
 	local Leaderboard = require("../src/shared/Logic/Leaderboard")
 
 	T.it("follows the record GuildService writes", function()
 		local g = sample()
-		T.expect(Leaderboard.guildScore(g.members)).toBe(90)
 		assert(Guild.touchMember(g, MEMBER, "Mem", "Warrior", 45))
-		T.expect(Leaderboard.guildScore(g.members)).toBe(105)
+		local rows = Leaderboard.guildMemberRows(g.members, { ["3"] = 500, ["1"] = 200 }, 1)
+		local got = {}
+		for _, r in rows do
+			table.insert(got, { r.n, r.l, r.s, r.mine or false })
+		end
+		T.expect(got).toEqual({ { "Mem", 45, 500, false }, { "Lead", 30, 200, true }, { "Off", 30, 0, false } })
+		local members = {}
+		for _, m in g.members do
+			members[tostring(m.userId)] = true
+		end
+		local value = Leaderboard.mergeGuildWeek({ s = 0, m = {}, p = { ["9"] = 999 } }, 3, 500, {} :: any, members)
+		T.expect((value :: any).p).toEqual({ ["3"] = 500 })
 	end)
 end)
 

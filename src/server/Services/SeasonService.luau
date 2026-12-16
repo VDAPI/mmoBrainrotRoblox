@@ -5,9 +5,12 @@
 -- then its unclaimed rewards by mail once, key season_<id>_<userId>, parcel k > 1 with _<k>).
 -- Sources: SeasonService.Add(player, source, n?) called by the services that know the fact (QuestService,
 -- SideQuestService, ContractService, DungeonService, WorldEventService, WorldBossService, BloodMoonService,
--- ArenaService, AchievementService) plus CombatService.MonsterKilled for the credited players (kill / elite / elite2;
+-- ArenaService: "arena" and "arenaWin") plus CombatService.MonsterKilled for the credited players (kill / elite / elite2;
 -- bosses and summoned helpers are counted elsewhere or not at all). Never through LevelService.ExpGained: a level 100
--- character and quests without EXP count too.
+-- character and quests without EXP count too. powroty/przepustka 2026-12-15: the first win of the day and the weekly
+-- challenges come with the events (Logic/Season.add, with their toasts), points over the cap and after the last tier
+-- are season stars (the star cosmetic at STARS.reward, given at once); achievements call SeasonService.Deed (points only
+-- while Data/Seasons.DEED_ACTIVE, the Chronicle of Deeds' hook).
 -- Hot path: monster points change the in-memory state at once and are written at most once per FLUSH_EVERY seconds
 -- (and before the profile is released); every other source, a purchase and a claim write at once. The purchase never
 -- adds points (tests/paywall.spec "12."), and nothing here yields between a check and its write.
@@ -68,6 +71,8 @@ local CombatService: any
 local pending: { [Player]: SeasonState } = {}
 -- The week of the season whose weekly cap toast this player saw on this server.
 local capToast: { [Player]: number } = {}
+-- The UTC day whose monster limit toast this player saw on this server.
+local killToast: { [Player]: number } = {}
 local settling: { [Player]: boolean } = {}
 local settle: (player: Player) -> ()
 -- Studio only (/seasonpass week): seconds added to the season clock of this server (replicated for the window).
@@ -142,8 +147,51 @@ local function capReached(player: Player, def: SeasonDef, t: number)
 	end
 end
 
--- Adds the points of `n` (default 1) events of `source` to the player's season (Logic/Season.add: the daily monster
--- limit, the growing cap, the catch-up). Returns the points gained. Called by the services that know the fact.
+-- powroty 2026-12-15: the daily monster limit says so once a UTC day (the bar stopped silently before).
+local function killCapReached(player: Player, t: number)
+	local today = Time.dayNumber(t)
+	if killToast[player] ~= today then
+		killToast[player] = today
+		Net.Fire(player, "Toast", "season.toast.killCap", { max = Seasons.LIMITS.killPerDay }, "info")
+	end
+end
+
+-- The toasts of one event: the first win of the day, finished challenges, a new season star.
+local function eventToasts(player: Player, info: Season.AddInfo, before: SeasonState, after: SeasonState)
+	if info.firstWin then
+		Net.Fire(player, "Toast", "season.toast.firstWin", { n = Seasons.POINTS.firstWin }, "success")
+	end
+	for _, id in info.done do
+		Net.Fire(
+			player,
+			"Toast",
+			"season.toast.challenge",
+			{ name = `@season.ch.{id}`, n = Seasons.POINTS.challenge },
+			"success"
+		)
+	end
+	local was = Season.stars(before)
+	local now = Season.stars(after)
+	if now > was then
+		Net.Fire(player, "Toast", "season.toast.star", { n = now }, "success")
+	end
+end
+
+-- The season's star cosmetic once STARS.reward stars are reached (marked first, then given).
+local function giveStar(player: Player, def: SeasonDef, state: SeasonState): SeasonState
+	if not Season.starDue(state, def) or not def.star then
+		return state
+	end
+	local marked = Season.markStar(state)
+	write(player, marked)
+	CosmeticService.Grant(player, def.star, "season.toast.cosmetic")
+	return marked
+end
+
+-- Adds `n` (default 1) events of `source` to the player's season (Logic/Season.add: the daily monster limit, the
+-- growing cap with the stars over it, the catch-up, the first win of the day, the weekly challenges). Returns the tier
+-- points gained. Called by the services that know the fact; `source` may be an event without points of its own
+-- (Data/Seasons.EVENTS, "arenaWin").
 function SeasonService.Add(player: Player, source: string, n: number?): number
 	local state = current(player)
 	if not state then
@@ -154,23 +202,36 @@ function SeasonService.Add(player: Player, source: string, n: number?): number
 	if not def then
 		return 0
 	end
-	local new, gained, why = Season.add(state, def, source, t, n)
+	local new, gained, why, info = Season.add(state, def, source, t, n)
 	if why == "unknown" then
 		log:warn("unknown season source %s", source)
-	end
-	if why == "cap" then
-		capReached(player, def, t)
-	end
-	if gained <= 0 and new.day == state.day then
 		return 0
+	elseif why == "noSeason" then
+		return 0
+	elseif why == "cap" then
+		capReached(player, def, t)
+	elseif why == "killCap" then
+		killCapReached(player, t)
 	end
-	if Seasons.KILL_SOURCES[source] or source == "elite2" then
+	local quiet = #info.done == 0 and not info.firstWin and not Season.starDue(new, def)
+	if Seasons.KILL_SOURCES[source] and quiet then
 		pending[player] = new
 	else
 		write(player, new)
 	end
 	tierToast(player, def, state.points, new.points)
+	eventToasts(player, info, state, new)
+	giveStar(player, def, new)
 	return gained
+end
+
+-- A deed of the Chronicle of Deeds (the account's achievements): season points while Data/Seasons.DEED_ACTIVE (the
+-- Chronicle's hook; nothing while achievements are paused).
+function SeasonService.Deed(player: Player, n: number?): number
+	if not Seasons.DEED_ACTIVE then
+		return 0
+	end
+	return SeasonService.Add(player, "deed", n)
 end
 
 local function stackOf(count: Season.ItemCount): Types.ItemInstance
@@ -508,6 +569,8 @@ export type Info = {
 	kill: number,
 	line: number,
 	claimable: number,
+	stars: number,
+	today: number,
 }
 
 -- The running season's numbers of the player (nil without a season or a profile).
@@ -528,6 +591,8 @@ function SeasonService.Info(player: Player): Info?
 		kill = if state.day == Time.dayNumber(t) then state.dayKill else 0,
 		line = Season.lineAt(def, t),
 		claimable = #Season.claimable(state, def),
+		stars = (Season.stars(state)),
+		today = Season.today(state, t),
 	}
 end
 
@@ -628,6 +693,7 @@ function SeasonService.Start()
 	DataService.ProfileReleasing:Connect(flush)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		capToast[player] = nil
+		killToast[player] = nil
 		settling[player] = nil
 		boughtHere[player] = nil
 		task.defer(function()

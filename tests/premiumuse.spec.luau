@@ -59,8 +59,18 @@ end
 
 T.describe("S122 UseBlocks", function()
 	T.it("the lists follow DESIGN-17 §3 in order", function()
-		T.expect(UseBlocks.LISTS.fullElixir)
-			.toEqual({ "dead", "duel", "arena", "dungeon", "pvpLock", "bloodMoon", "tourney" })
+		T.expect(UseBlocks.LISTS.fullElixir).toEqual({
+			"dead",
+			"duel",
+			"arena",
+			"dungeon",
+			"pvpLock",
+			"bloodMoon",
+			"tourney",
+			"worldBoss",
+			"worldEvent",
+			"bossNear",
+		})
 		T.expect(UseBlocks.LISTS.lure)
 			.toEqual({ "dead", "city", "underground", "redZone", "arena", "tourney", "bloodMoon", "mounted" })
 	end)

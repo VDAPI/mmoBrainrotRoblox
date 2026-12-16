@@ -1,6 +1,7 @@
 --!strict
--- Potion bar (DESIGN §9): walka-E two slots, health (Z) and the class resource (X: mana or energy by the class, the
--- bar slot of that resource), showing the assigned potion, how many are left and the cooldown (Logic/Potions.interval).
+-- Potion bar (DESIGN §9): walka-E / audit R01 (mikstury P1, owner 2026-12-15) two slots, health (Z) and the class
+-- resource (X: mana or energy by Data/Classes.resource, the bar slot of that resource), showing the potion the slot
+-- drinks now, how many of its kind are left and the cooldown (Logic/Potions.interval of the character level).
 -- walka-E: a drink flashes its slot (a small "A" when Auto Potions drank it, UI/PotionFeedback), the count turns
 -- yellow under LOW_COUNT, a slot whose pool is full is dimmed (it still drinks), and the health slot's edge pulses red
 -- while the low health warning is on (Logic/LowHp) and the potion is ready. Click / tap drinks; drop a potion
@@ -111,6 +112,9 @@ local function callStroke(scope: Scope, calling: Fusion.Computed<boolean>): Inst
 	return stroke
 end
 
+-- The bar's slots on screen (life and the class resource); Logic/HudZones.ACTION_BAR.potions is the same number.
+local SHOWN = 2
+
 local function PotionBar(scope: Scope, props: Props): Instance
 	local inventory = State.Value({ "character", "inventory" })
 	local potionBar = State.Value({ "character", "potionBar" })
@@ -183,9 +187,20 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		local color = scope:Computed(function(use): Color3
 			return COLORS[use(kindOf)] or Theme.Resource.Hp
 		end)
+		-- Audit R01 (mikstury P2): the potion the slot drinks now: its own while carried, else the quality it falls
+		-- back to (Logic/Potions.fallback, as PotionService), so the slot never shows 0 with potions in the backpack
 		local assigned = scope:Computed(function(use): string?
 			local bar = use(potionBar)
-			return if type(bar) == "table" then bar[use(kindOf)] else nil
+			local kind = use(kindOf)
+			local own = if type(bar) == "table" then bar[kind] else nil
+			local def = own and Items.get(own)
+			local inv = use(inventory)
+			if (def and def.use and def.use.kind == "fullElixir") or count(inv, own) > 0 then
+				return own
+			end
+			return Potions.fallback(own, kind, use(level) or 1, function(id: string): boolean
+				return count(inv, id) > 0
+			end) or own
 		end)
 		local amount = scope:Computed(function(use): number
 			return count(use(inventory), use(assigned))
@@ -529,7 +544,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 	return scope:New("Frame")({
 		Name = "PotionBar",
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.fromOffset(SIZE * 2 + 6, SIZE),
+		Size = UDim2.fromOffset(SIZE * SHOWN + 6 * (SHOWN - 1), SIZE),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("Frame")({

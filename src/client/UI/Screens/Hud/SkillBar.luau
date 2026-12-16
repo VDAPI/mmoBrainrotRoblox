@@ -2,8 +2,8 @@
 -- Skill bar (DESIGN §14.1): 10 slots on keys 1–0. Cooldown as a darkening sweep with seconds left (the
 -- global cooldown too), a flash when it is ready again (S28), red when mana/energy is short, grey with a red key when
 -- the target is out of range. The tooltip is UI/SkillInfo (shape, numbers, next level, breakpoints).
--- Drag skills from the skill window or between slots; right-click clears a slot; click casts. walka-A: Shift + right
--- click marks the skill for Auto Hunt (an "A" on the slot, at most 3).
+-- Drag skills from the skill window or between slots; a slot dragged off the bar clears it (audit R01; it was a
+-- right click); click casts. walka-A: Shift + right click marks the skill for Auto Hunt (an "A" on the slot, at most 3).
 -- S57: rank and numbers through Logic/Paths (skillRank, effectiveFor: chosen breakpoints, modify nodes).
 -- Owner 2026-10-21: the cost in the top-left corner (Components/CostBadge: blue mana, yellow energy), on a plate half
 -- over the slot's top edge (~17 real pixels on any screen; never over the picture's centre, the seconds or the key).
@@ -85,6 +85,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 				end
 				props.Cast(index)
 			end,
+			-- walka-A: Shift + right click marks the skill for Auto Hunt (a plain right click does nothing since audit R01)
 			[OnEvent("MouseButton2Click")] = function()
 				local id = Fusion.peek(skillId)
 				if
@@ -97,9 +98,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 					local list = Fusion.peek(autoSkills)
 					local marked = type(list) == "table" and table.find(list, id) ~= nil
 					task.spawn(NetCall.invoke, "MarkAutoSkill", id, not marked)
-					return
 				end
-				props.Clear(index)
 			end,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),

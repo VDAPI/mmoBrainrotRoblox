@@ -6,7 +6,6 @@
 
 local Config = require("../Config")
 local Cosmetics = require("../Data/Cosmetics")
-local Market = require("../Data/Market")
 local Recipes = require("../Data/Recipes")
 local Time = require("./Time")
 local Types = require("../Types")
@@ -37,7 +36,35 @@ function Vip.sanitize(state: any): VipState
 		respawnN = num(s.respawnN),
 		recallAt = num(s.recallAt),
 		months = months,
+		endWarned = num(s.endWarned),
+		subSeen = s.subSeen == true,
 	}
+end
+
+-- AUD-sklep (2026-12-15, audit vip P5): whether to warn now that a subscription that does not renew ends soon (within
+-- Config.Vip.endWarnDays of `endsAt`, once per end time).
+function Vip.endWarnDue(state: any, renewing: boolean?, endsAt: number?, now: number): boolean
+	if renewing ~= false or endsAt == nil or endsAt <= now then
+		return false
+	end
+	if endsAt - now > Config.Vip.endWarnDays * 86400 then
+		return false
+	end
+	return Vip.sanitize(state).endWarned ~= endsAt
+end
+
+-- The state after the warning about `endsAt`.
+function Vip.markEndWarned(state: any, endsAt: number): VipState
+	local out = Vip.sanitize(state)
+	out.endWarned = endsAt
+	return out
+end
+
+-- The state with `subSeen` set (true while a subscription is active, false once the "VIP ended" letter is sent).
+function Vip.markSubSeen(state: any, seen: boolean): VipState
+	local out = Vip.sanitize(state)
+	out.subSeen = seen
+	return out
 end
 
 -- Whether today's shards are still to be given (the first VIP moment of a UTC day).
@@ -52,26 +79,85 @@ function Vip.claimDaily(state: any, now: number): VipState
 	return out
 end
 
--- The VIP cosmetic of the month `monthKey` ("YYYYMM"): the first cosmetic of `list` (default Data/Cosmetics) with
--- obtain.vipMonth == monthKey, or nil.
-function Vip.monthCosmetic(monthKey: string, list: { Cosmetics.Def }?): string?
+-- "YYYYMM" as a month count (year x 12 + month - 1), nil for anything else.
+local function monthIndex(monthKey: string): number?
+	local year, month = string.match(monthKey, "^(%d%d%d%d)(%d%d)$")
+	if not year or not month then
+		return nil
+	end
+	local m = tonumber(month) :: number
+	if m < 1 or m > 12 then
+		return nil
+	end
+	return (tonumber(year) :: number) * 12 + m - 1
+end
+
+-- The dated VIP cosmetics of `list` (obtain.vipMonth), the first of each month, ordered by month: the rotation pool.
+function Vip.pool(list: { Cosmetics.Def }?): { { month: string, id: string } }
+	local out: { { month: string, id: string } } = {}
+	local seen: { [string]: boolean } = {}
 	for _, def in list or Cosmetics.list do
-		local obtain = def.obtain
-		if obtain and obtain.vipMonth == monthKey then
-			return def.id
+		local month = def.obtain and def.obtain.vipMonth
+		if month and monthIndex(month) and not seen[month] then
+			seen[month] = true
+			table.insert(out, { month = month, id = def.id })
 		end
 	end
-	return nil
+	table.sort(out, function(a, b)
+		return a.month < b.month
+	end)
+	return out
+end
+
+-- Position (1-based) of the pool entry a month after the last dated one stands for (AUD-sklep 2026-12-15, audit vip:
+-- the calendar ends; the months after it go round the pool in order, so no month is ever empty), or nil.
+local function rotationIndex(monthKey: string, pool: { { month: string, id: string } }): number?
+	local at = monthIndex(monthKey)
+	local last = pool[#pool]
+	local lastAt = last and monthIndex(last.month)
+	if at == nil or lastAt == nil or at <= lastAt then
+		return nil
+	end
+	return (at - lastAt - 1) % #pool + 1
+end
+
+-- The VIP cosmetic of the month `monthKey` ("YYYYMM"): the first cosmetic of `list` (default Data/Cosmetics) with
+-- obtain.vipMonth == monthKey; after the last dated month the pool in order, round and round (AUD-sklep); before the
+-- first one nil.
+function Vip.monthCosmetic(monthKey: string, list: { Cosmetics.Def }?): string?
+	local pool = Vip.pool(list)
+	for _, entry in pool do
+		if entry.month == monthKey then
+			return entry.id
+		end
+	end
+	local index = rotationIndex(monthKey, pool)
+	return if index then pool[index].id else nil
 end
 
 -- The cosmetic to give now: the month has one, it was not given yet and the account does not own it. An owned one
--- (e.g. from /cosmetic all) returns nil; the server still marks the month as done.
+-- (e.g. from /cosmetic all) returns nil; the server still marks the month as done. A rotation month (after the
+-- calendar) gives the next pool cosmetic the account lacks instead of an owned one (nil once it owns them all).
 function Vip.monthDue(state: any, monthKey: string, owned: { [string]: boolean }, list: { Cosmetics.Def }?): string?
 	local id = Vip.monthCosmetic(monthKey, list)
-	if id == nil or Vip.sanitize(state).months[monthKey] == true or owned[id] == true then
+	if id == nil or Vip.sanitize(state).months[monthKey] == true then
 		return nil
 	end
-	return id
+	if owned[id] ~= true then
+		return id
+	end
+	local pool = Vip.pool(list)
+	local start = rotationIndex(monthKey, pool)
+	if start == nil then
+		return nil
+	end
+	for step = 1, #pool - 1 do
+		local entry = pool[(start - 1 + step) % #pool + 1]
+		if owned[entry.id] ~= true then
+			return entry.id
+		end
+	end
+	return nil
 end
 
 -- The state with `monthKey` marked as done.
@@ -134,11 +220,8 @@ Vip.BENEFITS = table.freeze({
 	{
 		key = "auction",
 		icon = "⚖",
-		args = {
-			n = Config.Vip.auctionExtraListings,
-			pct = Market.Auction.feePct * Config.Vip.auctionFeeMul, -- the same as Logic/Auction.feePctFor(true)
-			base = Market.Auction.feePct,
-		},
+		-- AUD-sklep (audit vip P6): the extra listings only, the sale fee is everyone's (Config.Vip.auctionFeeMul = 1)
+		args = { n = Config.Vip.auctionExtraListings },
 	},
 	{ key = "recall", icon = "↩", args = { min = Config.Vip.freeRecallCooldown // 60 } },
 	{ key = "respawn", icon = "♥", args = { n = Config.Vip.freeRespawnsPerDay } },

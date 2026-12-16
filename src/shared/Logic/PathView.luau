@@ -46,9 +46,14 @@ export type TreeNodeView = {
 	canRefund: boolean,
 	refundKey: string?,
 	active: boolean, -- works now (Paths.activeNodes)
-	-- bought but not working: cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level
+	-- bought but not working: cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level;
+	-- paths.error.skillSoon (a skill node whose skill is not in the game yet) also before it is bought
 	inactiveKey: string?,
 	drawbackKey: string?, -- a keystone's drawback (red line)
+	bridge: { ["for"]: { string } }?, -- a bridge node: the directions that may buy it
+	nameKey: string, -- the node's own keys (the worn weapon's variant may change descKey)
+	descKey: string,
+	glyph: string,
 }
 export type TreeRowView = {
 	index: number, -- in the direction's rows (Paths.rowsFor)
@@ -63,6 +68,10 @@ export type TreeRowView = {
 export type TreeBranchView = {
 	id: string,
 	def: PathData.Branch,
+	nameKey: string,
+	descKey: string,
+	glyph: string,
+	weaponLabel: string?,
 	state: "main" | "side" | "open" | "locked",
 	reasonKey: string?,
 	points: number,
@@ -71,6 +80,8 @@ export type TreeBranchView = {
 export type TreeDirectionView = {
 	id: string,
 	def: PathDef,
+	role: string,
+	color: string?, -- "#RRGGBB" (nil: the window's default)
 	state: "main" | "touch" | "open" | "locked",
 	reasonKey: string?,
 	points: number, -- trunk points
@@ -953,7 +964,9 @@ local function build(api: Paths.Api)
 			local canRefund, refundKey = api.canRefund(character, node.id)
 			local working = active[node.id] == true
 			local inactiveKey: string? = nil
-			if rank > 0 and not working then
+			if api.skillSoon(node) then
+				inactiveKey = "paths.error.skillSoon"
+			elseif rank > 0 and not working then
 				if off.nodes[node.id] then
 					inactiveKey = "cast.error.disabledByKeystone"
 				elseif node.weapon and not api.weaponOk(node.weapon, weapons) then
@@ -962,9 +975,10 @@ local function build(api: Paths.Api)
 					inactiveKey = "paths.error.level"
 				end
 			end
+			local shown = api.variantOf(node, weapons)
 			return {
 				id = node.id,
-				node = api.variantOf(node, weapons),
+				node = shown,
 				kind = node.kind :: string,
 				rank = rank,
 				maxRank = node.maxRank,
@@ -976,22 +990,44 @@ local function build(api: Paths.Api)
 				active = working,
 				inactiveKey = inactiveKey,
 				drawbackKey = node.drawbackKey,
+				bridge = node.bridge,
+				nameKey = node.nameKey,
+				descKey = shown.descKey,
+				glyph = node.glyph,
 			}
+		end
+
+		-- the trunk of another direction shows the touch's need: from row touch.fromRow on, counted from that row's need
+		-- (Paths.canBuy counts it so; KONTRAKT §5a)
+		local function touchShift(path: PathDef, part: string?): (number, number)
+			local touchDef = layout.touch
+			if part ~= nil or touchDef == nil or dir == nil or dir == path.id then
+				return math.huge, 0
+			end
+			local from = touchDef.fromRow or 1
+			local first = (path.trunk or {})[from]
+			return from, if first then first.need or 0 else 0
 		end
 
 		local function rowsOf(path: PathDef, part: string?): { TreeRowView }
 			local out: { TreeRowView } = {}
+			local from, shift = touchShift(path, part)
 			for r, row in path.rows do
 				if row.branch == part then
+					local at = row.index or r
+					local need = row.need or 0
+					if at >= from then
+						need = math.max(0, need - shift)
+					end
 					local list: { TreeNodeView } = {}
 					for _, node in row.nodes do
 						table.insert(list, nodeView(node))
 					end
 					table.insert(out, {
 						index = r,
-						at = row.index or r,
+						at = at,
 						level = row.level or 0,
-						need = row.need or 0,
+						need = need,
 						have = api.ranksIn(character, path.id, r),
 						kind = (row.kind or "normal") :: string,
 						choice = row.choice,
@@ -1046,6 +1082,10 @@ local function build(api: Paths.Api)
 				table.insert(branchViews, {
 					id = own.id,
 					def = own,
+					nameKey = own.nameKey,
+					descKey = own.descKey,
+					glyph = own.glyph,
+					weaponLabel = own.weaponLabel,
 					state = bState,
 					reasonKey = bReason,
 					points = points,
@@ -1055,6 +1095,8 @@ local function build(api: Paths.Api)
 			table.insert(directions, {
 				id = path.id,
 				def = path,
+				role = path.role :: string,
+				color = path.color,
 				state = state,
 				reasonKey = reason,
 				points = api.partPoints(nodes, path, nil),

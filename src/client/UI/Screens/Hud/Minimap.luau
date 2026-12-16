@@ -38,6 +38,7 @@
 -- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
 -- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -51,9 +52,12 @@ local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Experiment = require(ReplicatedStorage.Shared.Logic.Experiment)
+local Experiments = require(ReplicatedStorage.Shared.Data.Experiments)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
+local GatherSpot = require(ReplicatedStorage.Shared.Logic.GatherSpot)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local MapSketch = require(script.Parent.Parent.Parent.MapSketch)
@@ -131,6 +135,10 @@ local ICONS: { [string]: { glyph: string, color: string } } = {
 	cave = { glyph = MapMarkers.byId.cave.glyph, color = MAP.cave },
 	dungeon = { glyph = MapMarkers.byId.dungeon.glyph, color = MAP.dungeon },
 	node = { glyph = MapMarkers.byId.node.glyph, color = MAP.node },
+	-- owner 2026-12-15 (audit R01 zbieranie P2): ore and herb nodes have their own glyphs (the painted icon wins when
+	-- loaded); a node this player gathered is greyed until it grows back (state gatherSpent, Logic/GatherSpot)
+	vein = { glyph = "⛏", color = MAP.vein },
+	bush = { glyph = "🌿", color = MAP.bush },
 	spawn = { glyph = "", color = MAP.spawn },
 	lair = { glyph = MapMarkers.byId.lair.glyph, color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
 	worldBoss = { glyph = "👑", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
@@ -407,6 +415,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 		star.Visible = false
 		starPool[i] = star
 	end
+	-- alchemia: kociol (2026-12-15): the Tracker's Extract shows herb bushes and ore veins up for gathering nearby,
+	-- brightly, with an arrow on the edge for those past the disc
+	local trackPool: { TextLabel } = {}
+	for i = 1, Experiments.TRACK_MAX do
+		local mark = glyph(dynamic, "•", MAP.vein, Vector2.zero, 14, 5)
+		mark.TextStrokeTransparency = 0.2
+		mark.Visible = false
+		trackPool[i] = mark
+	end
+	local cauldronState = State.Value({ "character", "cauldron" })
 	local dotPool: { Frame } = {}
 	for i = 1, MONSTER_DOTS do
 		local dot = Instance.new("Frame")
@@ -511,6 +529,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 		local hooks = Paths.passiveTotals(char, Paths.weaponTypesOf(use(equipment))).hooks
 		return math.floor((hooks.minimapEliteBonus or 0) + 0.5)
 	end)
+
+	-- owner 2026-12-15 (P2): spots of this player's gathered nodes (state gatherSpent, still running)
+	local spentHere: { [string]: boolean } = {}
+	local function readSpent()
+		table.clear(spentHere)
+		local list = State.Get({ "gatherSpent" })
+		if type(list) ~= "table" then
+			return
+		end
+		local now = Workspace:GetServerTimeNow()
+		for spot, untilTime in list do
+			if type(spot) == "string" and type(untilTime) == "number" and untilTime > now then
+				spentHere[spot] = true
+			end
+		end
+	end
+	readSpent()
 
 	local function redraw(force: boolean?)
 		local id = Fusion.peek(mapId) or ""
@@ -637,19 +672,24 @@ local function Minimap(scope: Scope, props: Props): Instance
 					local node = GatherNodes.get(icon.id)
 					hint = if node then node.nameKey else hint
 				end
+				local spent = category == "node"
+					and icon.id ~= nil
+					and spentHere[GatherSpot.key(id, icon.id, icon.x, icon.z)] == true
 				add({
 					hint = hint,
 					key = `{icon.t}:{i}`,
 					category = category,
-					glyph = (ICONS[icon.t] or ICONS.node).glyph,
+					glyph = (category == "node" and family and ICONS[family] or ICONS[icon.t] or ICONS.node).glyph,
 					art = UiArt.mapIcon(icon.t, family),
-					color = if category == "node"
-						then Theme.tint(
+					color = if spent
+						then Theme.tint(MAP.node)
+						elseif category == "node" then Theme.tint(
 							if family == "bush" then MAP.bush elseif family == "fishing" then MAP.fishing else MAP.vein
 						)
 						else nil,
 					p = MapSketch.toPixel(sketch, s, icon.x, icon.z),
 					priority = PRIORITY[category],
+					faded = spent or nil,
 				})
 			end
 		end
@@ -811,6 +851,21 @@ local function Minimap(scope: Scope, props: Props): Instance
 	redrawNow = function()
 		redraw(true)
 	end
+	-- owner 2026-12-15 (P2): redraw when a node of this map is gathered or grows back
+	local spentSignature = ""
+	scope:Observer(State.Value({ "gatherSpent" })):onChange(function()
+		readSpent()
+		local keys = {}
+		for spot in spentHere do
+			table.insert(keys, spot)
+		end
+		table.sort(keys)
+		local signature = table.concat(keys, ",")
+		if signature ~= spentSignature then
+			spentSignature = signature
+			redraw(true)
+		end
+	end)
 	scope:Observer(NpcMarkState.Marks):onChange(redrawNow) -- quest marks change categories and priorities
 	scope:Observer(NpcMarkState.Hidden):onChange(redrawNow)
 	scope:Observer(hidden):onChange(redrawNow)
@@ -1107,6 +1162,54 @@ local function Minimap(scope: Scope, props: Props): Instance
 						merchantArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
 					end
 				end
+			end
+			-- alchemia: kociol (2026-12-15): the Tracker's Extract (live gathering nodes, nearest first)
+			local usedTrack = 0
+			local tracking =
+				Experiment.isActive(Experiment.sanitize(Fusion.peek(cauldronState)), "tracker", Clock.now())
+			if tracking then
+				local found: { { distance: number, at: Vector2, herb: boolean } } = {}
+				for _, node in CollectionService:GetTagged("GatherNode") do
+					local kind = node:GetAttribute("Kind")
+					local def = if type(kind) == "string" then GatherNodes.get(kind) else nil
+					if
+						node:IsA("Model")
+						and def
+						and (def.category == "herb" or def.category == "ore")
+						and node:GetAttribute("Available") == true
+					then
+						local pivot = node:GetPivot().Position
+						local distance = (pivot - root.Position).Magnitude
+						if distance <= Experiments.TRACK_RANGE then
+							local local_ = pivot - offset
+							table.insert(
+								found,
+								{ distance = distance, at = at(local_.X, local_.Z), herb = def.category == "herb" }
+							)
+						end
+					end
+				end
+				table.sort(found, function(a, b): boolean
+					return a.distance < b.distance
+				end)
+				for _, entry in found do
+					if usedTrack >= #trackPool then
+						break
+					end
+					usedTrack += 1
+					local mark = trackPool[usedTrack]
+					local direction = entry.at - pixel
+					local inside = direction.Magnitude <= EDGE
+					local p = if inside or direction.Magnitude < 0.01 then entry.at else pixel + direction.Unit * EDGE
+					mark.Position = UDim2.fromOffset(p.X, p.Y)
+					mark.Text = if inside then (if entry.herb then "☘" else "◆") else "▲"
+					mark.Rotation = if inside then 0 else math.deg(math.atan2(direction.Unit.X, -direction.Unit.Y))
+					mark.TextColor3 = Theme.tint(if entry.herb then MAP.bush else MAP.vein)
+					mark.Visible = true
+				end
+			end
+			for i = usedTrack + 1, #trackPool do
+				trackPool[i].Visible = false
 			end
 			-- Monsters nearby. Audit P5 (2026-12-15): as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3:
 			-- normal ones in the colour of their threat; elites audit 2026-12-15: Elites as their gold ★ / purple ★★ (one

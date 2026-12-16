@@ -194,6 +194,7 @@ local function destroyWindow(id: string, instant: boolean?)
 		Fusion.doCleanup(window.scope)
 	else
 		closeLater(window.scope, window.closing, window.root)
+		Sounds.play("close") -- audit R01 P2 (ui.close; several at once play once, the repeat window)
 	end
 	openValue(id):set(false)
 	reportCover()

@@ -7,8 +7,13 @@
 export type FrameStyle = {
 	thickness: number, -- border thickness in px (before UI scale)
 	gradient: { Color3 }?, -- { c1, c2 } for a gradient border
+	gradientHex: { string }?, -- the same as hex (pure code: Logic/LootLook)
 	glow: boolean,
 	spin: boolean, -- rotate the gradient
+	-- audyt-plecak2 (P1): the second sign besides the colour, readable without colour and without motion
+	pips: number, -- diamonds on the slot's top edge and before the name (Unique 1 ... Mythic 4)
+	shape: "plain" | "corners" | "double", -- Legendary: gold corner brackets, Mythic: a double frame
+	cornerHex: string?, -- the corner brackets' colour ("corners")
 }
 
 export type DismantleDrop = { id: string, min: number, max: number, chance: number? }
@@ -21,7 +26,10 @@ export type RarityDef = {
 	hex: string, -- frame colour as hex (pure code / tests); the rarity's identity (wiki, announcements, glow)
 	textHex: string, -- S135: name on parchment, >= 4.5:1 on UiPalette.paper.surface and .raised
 	paperHex: string, -- S135: frame on a parchment slot, >= 3:1 on UiPalette.paper.raised
-	nightHex: string, -- S135: name on the dark iron tooltip, >= 4.5:1 on UiPalette.iron.surface
+	-- S135: name on the dark iron tooltip. audyt-plecak2 (P3): THE name and frame colour of the rarity in the game, on
+	-- the dark board and on iron alike (>= 4.5:1 on surface / raised / sunken, >= 3:1 on hover / selected rows;
+	-- tests/uipalette.spec): one red for Mythic everywhere instead of a salmon lightened for the selected row.
+	nightHex: string,
 	color: Color3, -- frame colour (only a real Color3 inside Roblox; in Lune it is the hex string)
 	textColor: Color3, -- readable name colour on parchment (textHex)
 	paperColor: Color3, -- S135: frame colour on parchment (paperHex)
@@ -71,6 +79,9 @@ local function def(spec: {
 	gradient: { string }?,
 	glow: boolean,
 	spin: boolean,
+	pips: number,
+	shape: ("plain" | "corners" | "double")?,
+	cornerHex: string?,
 	valuable: boolean,
 	announce: ("legendary" | "mythic")?,
 	reveal: boolean,
@@ -103,7 +114,16 @@ local function def(spec: {
 		legendaryEffects = spec.legendaryEffects or 0,
 		mythicEffects = spec.mythicEffects or 0,
 		sellMul = spec.sellMul,
-		frame = table.freeze({ thickness = spec.thickness, gradient = gradient, glow = spec.glow, spin = spec.spin }),
+		frame = table.freeze({
+			thickness = spec.thickness,
+			gradient = gradient,
+			gradientHex = if spec.gradient then table.freeze(table.clone(spec.gradient)) else nil,
+			glow = spec.glow,
+			spin = spec.spin,
+			pips = spec.pips,
+			shape = spec.shape or "plain",
+			cornerHex = spec.cornerHex,
+		}),
 		valuable = spec.valuable,
 		announce = spec.announce,
 		reveal = spec.reveal,
@@ -129,6 +149,7 @@ local LIST: { RarityDef } = {
 		thickness = 2, -- owner 2026-10-20: thicker, more visible frames
 		glow = false,
 		spin = false,
+		pips = 0,
 		valuable = false,
 		reveal = false,
 		legendCore = false,
@@ -138,7 +159,7 @@ local LIST: { RarityDef } = {
 	def({
 		id = 2,
 		key = "unique",
-		hex = "#F2D33A",
+		hex = "#F7E36A", -- audyt-plecak2 (P2): lighter lemon (was #F2D33A), told apart from Legendary by colour-blind eyes
 		textHex = "#715800", -- S135: was #8C6D00 (3.8:1 on parchment)
 		paperHex = "#887620",
 		bonusMin = 2,
@@ -149,6 +170,7 @@ local LIST: { RarityDef } = {
 		thickness = 3, -- owner 2026-10-20: thicker, more visible frames
 		glow = false,
 		spin = false,
+		pips = 1,
 		valuable = false,
 		reveal = false,
 		legendCore = false,
@@ -161,7 +183,8 @@ local LIST: { RarityDef } = {
 	def({
 		id = 3,
 		key = "heroic",
-		hex = "#3D8BFF",
+		hex = "#4C95FF", -- audyt-plecak2 (P2): was #3D8BFF (3.98:1 as a frame on iron.raised)
+		nightHex = "#5A9CFF", -- >= 4.5:1 as a name on every board and iron row
 		textHex = "#1D56B8", -- S135: was #1F5BC2 (4.2:1 on the slot)
 		paperHex = "#2F6FD6",
 		bonusMin = 3,
@@ -172,6 +195,7 @@ local LIST: { RarityDef } = {
 		thickness = 3.5, -- owner 2026-10-20: thicker, more visible frames
 		glow = true,
 		spin = false,
+		pips = 2,
 		valuable = true,
 		reveal = false,
 		legendCore = false,
@@ -184,7 +208,7 @@ local LIST: { RarityDef } = {
 	def({
 		id = 4,
 		key = "legendary",
-		hex = "#FF9F1C",
+		hex = "#FF7F1F", -- audyt-plecak2 (P2): deeper orange (was #FF9F1C, next to Unique's yellow for colour-blind eyes)
 		textHex = "#8A4B00", -- S135: was #C26A00 (3.1:1 on parchment)
 		paperHex = "#A66712",
 		bonusMin = 3,
@@ -195,9 +219,12 @@ local LIST: { RarityDef } = {
 		legendaryEffects = 1,
 		sellMul = 15,
 		thickness = 4, -- owner 2026-10-20: thicker, more visible frames
-		gradient = { "#FF9F1C", "#FFE08A" },
+		gradient = { "#FF7F1F", "#FFC46B" },
 		glow = true,
 		spin = true,
+		pips = 3,
+		shape = "corners",
+		cornerHex = "#FFD36A",
 		valuable = true,
 		announce = "legendary",
 		reveal = true,
@@ -227,6 +254,8 @@ local LIST: { RarityDef } = {
 		gradient = { "#E5302A", "#FF8FB1" },
 		glow = true,
 		spin = true,
+		pips = 4,
+		shape = "double",
 		valuable = true,
 		announce = "mythic",
 		reveal = true,

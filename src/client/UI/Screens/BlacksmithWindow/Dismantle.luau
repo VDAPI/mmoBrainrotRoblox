@@ -44,7 +44,7 @@ local function Dismantle_(scope: Scope, showModal: (spec: any) -> ()): { View: I
 			local ok, err, gained = Net.Invoke(name, arg)
 			if ok then
 				selected:set({})
-				Sounds.play("levelUp")
+				Sounds.play("craft")
 				Toast.push(Text.now("smith.dismantle.done", { list = describe(gained) }), "success", 5)
 			else
 				NetCall.fail(err)

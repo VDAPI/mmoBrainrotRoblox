@@ -1,11 +1,11 @@
 --!strict
 -- Timers panel (owner 2026-12-10: "a separate window for the quests and for the timers, do not mix them in one
 -- window"). Everything that counts down left the quest tracker (Hud/QuestTracker) for this panel of the HUD column:
--- the daily set (progress and the time to the new set, one line per open contract, "Done: collect at the board"),
--- the weekly set (progress and the time to the new week) and the Elite II respawn timers (Hud/Elite2Timer). It shows
+-- the Elite II respawn timers (Hud/Elite2Timer). Powroty 2026-12-15 (audit C1): the daily and weekly contracts left it
+-- for their own line (Hud/DailyPanel) and the "Zlecenia dnia" window; only real timers stay here. It shows
 -- only while one of them has something to say. Like the event panels it is moved by its tab and scaled by its corner
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
--- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast", "tourney").
+-- and its groups keep the tracker's group folds (Logic/TrackerFold "e2", "feast", "tourney").
 -- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
 -- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
 -- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
@@ -15,14 +15,20 @@
 -- ("23/32") or "Zapisz się"; a click on the line opens the tournament tab (props.OpenTourney). It shows from level 20
 -- on a world server while the week's signups run; from the Saturday confirmation on, the tournament's own panel
 -- (Hud/TourneyPanel) takes over.
+-- Audit R01 world events P1 (owner 2026-12-15): the calendar ("events", on top, folded to its header with the nearest
+-- event): the next CALENDAR_ROWS events of Logic/EventCalendar in the player's own time (UI/ClockText) with their
+-- place, a click opens the map there (the Blood Moon its window, the tournament its tab); the line "(i)" holds the
+-- big events of the week and the last announcements of the world's events (UI/EventLog).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
-local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
+local EventCalendar = require(ReplicatedStorage.Shared.Logic.EventCalendar)
+local EventLog = require(script.Parent.Parent.Parent.EventLog)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -35,23 +41,26 @@ local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
-local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
+local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+-- What a calendar line opens (QuestController: the map at the place, the Blood Moon window, the tournament tab).
+export type EventTarget = { key: string, map: string?, x: number?, z: number? }
+
 export type Props = {
 	OpenTourney: (() -> ())?, -- the arena window's tournament tab
+	OpenEvent: ((target: EventTarget) -> ())?, -- audit R01 P1: a calendar line
 }
 
 local WIDTH_PC = 280
@@ -60,8 +69,14 @@ local PAD = 8
 local GAP = 3
 local ROW_PC, ROW_TOUCH = 22, 28
 local INDENT = 12
+local CALENDAR_ROWS = 4 -- audit R01 P1: the nearest events shown open
+local FAR = 20 * 3600 -- a start this far ahead shows its weekday
 
--- "0:52" under a day, "2d 5h" for longer (the weekly set)
+-- World boss occurrences seen ending (killed or gone) in this session: they free the rest of their window
+-- (audit R01 P8, the server's rule in Logic/EventCalendar.bossBlocks)
+local bossDone: { [string]: boolean } = {}
+
+-- "0:52" under a day, "2d 5h" for longer
 local function countdown(left: number): string
 	left = math.max(0, left)
 	if left >= 86400 then
@@ -73,9 +88,22 @@ end
 -- A group of the panel: its id (TrackerFold), header, value and its lines (each a builder of one row).
 type Group = { id: string, title: string, value: string, rows: { (s: Scope, order: number, h: number) -> Instance } }
 
+-- "14:40" in the player's own time; "Tue 20:00" when far ahead.
+local function whenText(use: Fusion.Use, startsAt: number, t: number): string
+	local clock = ClockText.hhmm(startsAt)
+	if startsAt - t < FAR then
+		return clock
+	end
+	local wday = (os.date("*t", math.floor(startsAt)) :: any).wday :: number -- 1 = Sunday
+	local iso = (wday + 5) % 7 + 1
+	return `{Text.get(use, `day.short.{iso}`)} {clock}`
+end
+
 local function TimerPanel(scope: Scope, props: Props?): Instance
 	local openTourney = if props then props.OpenTourney else nil
-	local quests = State.Value({ "character", "quests" })
+	local openEvent = if props then props.OpenEvent else nil
+	local worldEvent = State.Value({ "worldEvent" })
+	local eventLog = EventLog.Lines
 	local tourney = State.Value({ "tourney" })
 	local level = State.Value({ "character", "level" })
 	local tutorial = State.Value({ "character", "tutorial" })
@@ -105,7 +133,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		Net.Send("SetSetting", "trackerFold", nextFold)
 	end
 
-	-- the minute of the clock (the sets' countdowns)
+	-- the minute of the clock (the feasts' countdowns)
 	local minute = scope:Value(math.floor(Clock.now() / 60))
 	local acc = 0
 	table.insert(
@@ -185,63 +213,118 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		end
 	end
 
+	-- audit R01 P8: a world boss seen killed or gone no longer holds the world events after it
+	local doneBoss = scope:Computed(function(use): { [string]: boolean }
+		local wb = use(worldBoss)
+		if type(wb) == "table" and type(wb.id) == "string" and (wb.phase == "slain" or wb.phase == "left") then
+			bossDone[wb.id] = true
+		end
+		return table.clone(bossDone)
+	end)
+
+	-- audit R01 P1: the calendar group (its rows, the header's nearest event)
+	local function calendarGroup(use: Fusion.Use, t: number): Group
+		local done = use(doneBoss)
+		local entries = EventCalendar.upcoming(t, CALENDAR_ROWS, done)
+		-- the running or warned world event: its ground (picked at the warning); one outside the calendar (an admin's)
+		-- goes first
+		local live = use(worldEvent)
+		local liveEntry: EventCalendar.Entry? = nil
+		if type(live) == "table" and type(live.map) == "string" and type(live.startsAt) == "number" then
+			local matched = false
+			for _, e in entries do
+				if (e.key == "invasion" or e.key == "champion") and math.abs(e.startsAt - live.startsAt) < 120 then
+					matched = true
+				end
+			end
+			if not matched then
+				local def = WorldEvents.kindOf(tostring(live.kind))
+				if def then
+					liveEntry = {
+						key = def.id,
+						glyph = def.glyph,
+						nameKey = def.nameKey,
+						startsAt = live.startsAt,
+						endsAt = tonumber(live.endsAt) or live.startsAt,
+					}
+					table.insert(entries, 1, liveEntry :: EventCalendar.Entry)
+					if #entries > CALENDAR_ROWS then
+						table.remove(entries)
+					end
+				end
+			end
+		end
+		local function placeOf(e: EventCalendar.Entry): (string?, EventTarget)
+			local target: EventTarget = { key = e.key, map = e.map, x = e.x, z = e.z }
+			if
+				(e.key == "invasion" or e.key == "champion")
+				and type(live) == "table"
+				and type(live.map) == "string"
+				and math.abs((tonumber(live.startsAt) or 0) - e.startsAt) < 120
+			then
+				local area = Areas.areaById(live.area)
+				target = { key = e.key, map = live.map, x = live.x, z = live.z }
+				return if area then Text.get(use, area.nameKey) else nil, target
+			end
+			return if e.placeKey then Text.get(use, e.placeKey) else nil, target
+		end
+		local rows = {}
+		local nearest = ""
+		for i, e in entries do
+			local name = Text.get(use, e.nameKey)
+			local place, target = placeOf(e)
+			local running = e.startsAt <= t
+			local time = if running then Text.get(use, "calendar.now") else whenText(use, e.startsAt, t)
+			local label = if place then `{e.glyph} {name} · {place}` else `{e.glyph} {name}`
+			if i == 1 then
+				nearest = `{e.glyph} {time}`
+			end
+			local open = openEvent
+			table.insert(
+				rows,
+				textRow(
+					label,
+					time,
+					if running then Theme.Iron.Success else Theme.Iron.Text,
+					`{label} · {time}`,
+					if open
+						then function()
+							open(target)
+						end
+						else nil
+				)
+			)
+		end
+		-- (i): the big events of the week and the last announcements
+		local lines: { string } = { Text.get(use, "calendar.week") }
+		for _, e in EventCalendar.week(t, done) do
+			table.insert(lines, `{e.glyph} {whenText(use, e.startsAt, t - FAR)} · {Text.get(use, e.nameKey)}`)
+		end
+		table.insert(lines, Text.get(use, "calendar.hourly"))
+		local log = use(eventLog)
+		if #log > 0 then
+			table.insert(lines, "")
+			table.insert(lines, Text.get(use, "calendar.log"))
+			for _, line in log do
+				table.insert(lines, `{ClockText.hhmm(line.at)} {line.text}`)
+			end
+		end
+		table.insert(rows, textRow(Text.get(use, "calendar.more"), "", Theme.Iron.TextMuted, table.concat(lines, "\n")))
+		return {
+			id = "events",
+			title = Text.get(use, "tracker.group.events"),
+			value = nearest,
+			rows = rows,
+		}
+	end
+
 	-- the groups that show now (none: the panel hides)
 	local groups = scope:Computed(function(use): { Group }
 		local out: { Group } = {}
-		local q = use(quests)
 		local stage: HudReveal.Stage = HudReveal.stage(use(tutorial))
 		local t = use(minute) * 60
-		local function setRows(setList: any, progress: Dailies.SetProgress)
-			local rows = {}
-			if progress.complete >= progress.total then
-				table.insert(rows, textRow(Text.get(use, "quest.tracker.collect"), "", Theme.Brass.Bright))
-				return rows
-			end
-			for _, setEntry in setList or {} do
-				if not setEntry.claimed then
-					local need = setEntry.objective.n
-					local have = math.min(setEntry.progress, need)
-					local done = have >= need
-					local full = QuestText.objective(use, setEntry.objective, setEntry.progress)
-					local label = QuestRows.withoutCount(full, have, need)
-					table.insert(
-						rows,
-						textRow(
-							`{if done then QuestRows.DONE_MARK else QuestRows.OPEN_MARK} {label}`,
-							if done then QuestRows.DONE_MARK elseif need > 1 then `{have}/{need}` else "",
-							if done then Theme.Iron.Success else Theme.Iron.Text,
-							full
-						)
-					)
-				end
-			end
-			return rows
-		end
-		if type(q) == "table" then
-			local daily = q.daily
-			local dailyList = if type(daily) == "table" then daily.list else nil
-			local p = Dailies.progress(dailyList)
-			if p.claimed < p.total and HudReveal.trackerGroup("daily", stage) then
-				local left = (Time.dayNumber(t) + 1) * 86400 - t
-				table.insert(out, {
-					id = "daily",
-					title = Text.get(use, "tracker.group.daily"),
-					value = `{p.complete}/{p.total} · {countdown(left)}`,
-					rows = setRows(dailyList, p),
-				})
-			end
-			local weekly = q.weekly
-			local weeklyList = if type(weekly) == "table" then weekly.list else nil
-			local wp = Dailies.progress(weeklyList)
-			if wp.claimed < wp.total and HudReveal.trackerGroup("weekly", stage) then
-				local left = Time.weekStart(Time.weekNumber(t) + 1) - t
-				table.insert(out, {
-					id = "weekly",
-					title = Text.get(use, "tracker.group.weekly"),
-					value = `{wp.complete}/{wp.total} · {countdown(left)}`,
-					rows = setRows(weeklyList, wp),
-				})
-			end
+		if HudReveal.trackerGroup("events", stage) then
+			table.insert(out, calendarGroup(use, Clock.now()))
 		end
 		-- audit R01 P1: the guild's running feasts, one line each with the time to its end
 		local feasts = GuildBonus.feasts(use(guild), t)
@@ -396,7 +479,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		end)
 	)
 
-	-- the header's value while folded: the daily countdown, else the first group's value
+	-- the header's value while folded: the first group's value
 	local value = scope:Computed(function(use): string
 		local list = use(groups)
 		return if list[1] then list[1].value else ""

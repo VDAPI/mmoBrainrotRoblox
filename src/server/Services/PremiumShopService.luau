@@ -32,6 +32,7 @@ local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
 local Lure = require(Shared.Logic.Lure)
+local PaidGold = require(Shared.Logic.PaidGold)
 local Net = require(Shared.Net)
 local Premium = require(Shared.Logic.Premium)
 local PremiumFunnel = require(script.Parent.Parent.PremiumFunnel)
@@ -100,7 +101,7 @@ local function buyItem(player: Player, key: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	-- owner 2026-10-31: the item's own rule (Data/Binding "shop"): scrolls free, backpacks on equip, stones on pickup
+	-- AUD-sklep (2026-12-15, Data/Binding "shop"): everything bought here binds on pickup, for good
 	local item = Binding.apply(ItemRoll.makeStack(entry.itemId, entry.n or 1, InventoryService.NewUid()), "shop")
 	if not InventoryService.CanFit(player, { item }) then
 		return false, "inventory.full"
@@ -226,6 +227,10 @@ local function buyGold(player: Player, key: string): (boolean, string?)
 	countLimit(player, entry, data, now)
 	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(value: number?)
 		return (value or 0) + gold
+	end)
+	-- AUD-sklep (2026-12-15): bought gold never goes to another player where paid trading is not allowed
+	PlayerStateService.Update(player, { "character", "paidGold" }, function(value: number?)
+		return PaidGold.add(value, gold)
 	end)
 	Analytics.gold(player, gold, balance, "premium_" .. key)
 	DataService.Save(player)

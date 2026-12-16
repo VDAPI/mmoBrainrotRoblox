@@ -58,6 +58,9 @@ local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
 local Falcon = require(Shared.Logic.Falcon)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local HunterMarksman = require(Shared.Logic.HunterMarksman)
+local HunterRules = require(Shared.Data.HunterRules)
+local HunterScout = require(Shared.Logic.HunterScout)
 local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
@@ -71,6 +74,7 @@ local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
+local SkillCharges = require(Shared.Logic.SkillCharges)
 local Spring = require(Shared.Logic.Spring)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
@@ -82,6 +86,7 @@ local Support = require(script.Parent.Parent.Skills.Types.Support)
 local Types = require(Shared.Types)
 
 local log = Log.new("SkillService")
+local SCOUT = HunterRules.Scout -- Hunter A P6d: Quick Mark, Retreat / Elusive charges
 
 local SkillService = {
 	Name = "SkillService",
@@ -918,6 +923,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill.radius = grown
 		end
 	end
+	-- Hunter A P6b (King's Arrow, Logic/HunterMarksman.aimTime): the S3 of either pool aims shorter
+	if (skill.castTime or 0) > 0 and skill.role == "S3" and CombatService.Hook(player, "marksKingsArrow") > 0 then
+		skill = table.clone(skill)
+		skill.castTime = HunterMarksman.aimTime(skill.castTime :: number)
+	end
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -1137,8 +1147,22 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
 		local cooldown = Skills.cooldown(skill, rank, Crossbow.cdrFor(skill.pool, rt.cdr, rt.reload), behaviour)
-		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges)
-		castCharges(rt, skillId, t, cooldown, Spring.charges(behaviour))
+		-- Hunter A P6d (Logic/HunterScout): Quick Mark (markFast) on the Hunter's Mark
+		if skillId == SCOUT.MARK_SKILL then
+			cooldown = HunterScout.markCooldown(cooldown, CombatService.Hook(player, "markFast"))
+		end
+		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges).
+		-- Hunter A P6d (Logic/SkillCharges): Retreat / Elusive add Disengage charges (disengageCharges hook); P6e: Snare
+		-- Master adds a Hunter's Snare charge (huntersSnareCharges hook, HunterRules.Snare.CHARGE_HOOKS)
+		local chargeHook, chargeCap = SkillCharges.hookFor(SCOUT.CHARGE_HOOKS, skillId), SCOUT.maxDisengageCharges
+		if not chargeHook then
+			chargeHook, chargeCap =
+				SkillCharges.hookFor(HunterRules.Snare.CHARGE_HOOKS, skillId), HunterRules.Snare.masterCharges
+		end
+		local castMax = if chargeHook
+			then SkillCharges.count(Spring.charges(behaviour), CombatService.Hook(player, chargeHook), chargeCap)
+			else Spring.charges(behaviour)
+		castCharges(rt, skillId, t, cooldown, castMax)
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
 	end

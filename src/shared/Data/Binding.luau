@@ -47,9 +47,10 @@ local SOURCES: { [Source]: SourceRule } = {
 	reward = { gear = "pickup" },
 	-- Hunter's Marks and Arena Tokens (earned, never sold): gear and materials bind, consumables stay free
 	currency = { gear = "pickup", goods = "pickup" },
-	-- the premium shop (Dragon Shards): the item's own rule (owner 2026-10-31: less binding): the scrolls stay free,
-	-- the premium backpacks bind on equip, the Full Elixir, the stones and the Transmutation Scroll on pickup
-	shop = {},
+	-- the premium shop (Dragon Shards): AUD-sklep (2026-12-15, audit sklep-robux P1, owner accepted; replaces "the
+	-- scrolls stay free" of 2026-10-31): everything binds on pickup, for good (Logic/Binding.LOCKED_SOURCES), so nothing
+	-- bought for Robux reaches trade, the auction house or mail (Roblox IsPaidItemTradingAllowed)
+	shop = { gear = "pickup", goods = "pickup", consumable = "pickup" },
 	-- the Portal Master and the season pass (whose premium track is bought for shards and comes merged with the free
 	-- one): everything binds on pickup, as before
 	premium = { gear = "pickup", goods = "pickup", consumable = "pickup" },

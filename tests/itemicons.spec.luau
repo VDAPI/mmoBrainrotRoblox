@@ -307,4 +307,35 @@ T.describe("Item icons", function()
 		T.expect(ItemIcons.visualOf({ id = "no_such_item" })).toBeNil()
 		T.expect(ItemIcons.visualOf(nil)).toBeNil()
 	end)
+
+	T.it("stand-in pictures are marked as fallbacks, never as the item's own (audyt-plecak2)", function()
+		local function marks(id: string): { [string]: boolean }
+			local out = {}
+			for _, c in ItemIcons.candidates(Items.get(id) :: any) do
+				out[c.key] = c.fallback == true
+			end
+			return out
+		end
+		local sword = marks("sword1h_30")
+		T.expect(sword["eq/sword1h@30"]).toBe(false)
+		T.expect(sword["eq/sword1h@25"]).toBe(true)
+		local axe = marks("unique_hrimvald_axe")
+		T.expect(axe["uniq/unique_hrimvald_axe"]).toBe(false)
+		T.expect(axe["eq/axe2h@100"]).toBe(true)
+		local claw = marks("bear_claw")
+		T.expect(claw["mat/bear_claw"]).toBe(false)
+		T.expect(claw["mat/werewolf_claw"]).toBe(true)
+		local function all(_n: number): boolean
+			return true
+		end
+		local key, own = ItemIcons.ownPicture(Items.get("sword1h_30") :: any, all)
+		T.expect(key).toBe("eq/sword1h@30")
+		T.expect(own).toBe(true)
+		local _, none = ItemIcons.ownPicture(Items.get("sword1h_30") :: any, function(_n: number): boolean
+			return false
+		end)
+		T.expect(none).toBe(false)
+		-- a stand-in still draws: the game never shows an empty slot while the own picture is missing
+		T.expect(ItemIcons.resolve(Items.get("unique_hrimvald_axe") :: any, nil, all) ~= nil).toBe(true)
+	end)
 end)

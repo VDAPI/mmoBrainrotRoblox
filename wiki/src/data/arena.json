@@ -1,5 +1,5 @@
 {
-  "bloodMoon": {"durationMin":30,"eliteChance":0.15,"minPoints":5,"points":{"elite":1,"elite2":5,"levelGap":10,"player":10,"sameVictim":2},"regions":[{"en":"Duskwood","pl":"Mroczny Bór"},{"en":"Ashen Wastes","pl":"Spalone Pustkowia"},{"en":"Frostpeak","pl":"Lodowe Szczyty"}],"rewards":[{"blessing":{"en":"Unique","pl":"Unikatowy"},"currency":false,"place":"participant","tokens":20},{"currency":false,"place":"top","title":{"en":"Crimson","pl":"Krwawy"},"titleDays":7,"top":100},{"currency":false,"frame":{"en":"Blood Moon Frame","pl":"Ramka Krwawego Księżyca"},"place":"top","top":10},{"currency":true,"place":"top","top":1}],"slots":[{"hour":19,"minute":0,"weekday":2},{"hour":19,"minute":0,"weekday":4}],"warnMin":[10,1]},
+  "bloodMoon": {"durationMin":30,"eliteChance":0.15,"minPoints":5,"points":{"elite":3,"elite2":10,"levelGap":10,"player":10,"sameVictim":2},"regions":[{"en":"Duskwood","pl":"Mroczny Bór"},{"en":"Ashen Wastes","pl":"Spalone Pustkowia"},{"en":"Frostpeak","pl":"Lodowe Szczyty"}],"rewards":[{"blessing":{"en":"Unique","pl":"Unikatowy"},"currency":false,"place":"participant","tokens":20},{"currency":false,"place":"top","title":{"en":"Crimson","pl":"Krwawy"},"titleDays":7,"top":100},{"currency":false,"frame":{"en":"Blood Moon Frame","pl":"Ramka Krwawego Księżyca"},"place":"top","top":10},{"currency":true,"place":"top","top":1}],"slots":[{"hour":19,"minute":0,"weekday":2},{"hour":19,"minute":0,"weekday":4}],"warnMin":[10,1]},
   "brackets": [
     {"max":39,"min":20},
     {"max":59,"min":40},
@@ -38,7 +38,7 @@
     {"cosmetic":"weapon_arenastar","group":"look","id":"weapon_arenastar","kind":"cosmetic","name":{"en":"Arena Star","pl":"Gwiazda Areny"},"tokens":2400},
     {"cosmetic":"frame_gladiator","group":"cosmetic","id":"frame_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"},"tokens":250},
     {"cosmetic":"title_ironwill","group":"cosmetic","id":"title_ironwill","kind":"cosmetic","name":{"en":"Title: Iron Will","pl":"Tytuł: Żelazna Wola"},"tokens":400},
-    {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Veteran of the Ristalle","pl":"Tytuł: Weteran Ristalle"},"tokens":600},
+    {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Lion of the Ristalle","pl":"Tytuł: Lew Ristalle"},"tokens":600},
     {"cosmetic":"aura_gladiator","group":"cosmetic","id":"aura_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Aura","pl":"Aura Gladiatora"},"tokens":1200},
     {"group":"upgrade","id":"reroll_stone","item":"reroll_stone","kind":"item","name":{"en":"Stone of Bonus Transmutation","pl":"Kamień Przemiany Bonusu"},"tokens":40,"weekly":2},
     {"group":"upgrade","id":"effect_stone","item":"effect_stone","kind":"item","name":{"en":"Stone of Effect Transmutation","pl":"Kamień Przemiany Efektu"},"tokens":60,"weekly":1},

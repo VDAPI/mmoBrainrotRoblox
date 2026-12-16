@@ -32,9 +32,9 @@ local LevelService = {
 	-- (player, newLevel, levelsGained)
 	LeveledUp = Signal.new(),
 	LevelChanged = Signal.new(), -- (player, newLevel, oldLevel) S56: every level change, also SetLevel down
-	-- (player, gained, source, levels) S125: every GiveExp after the EXP bonus, also at the top level; `levels` = what the
-	-- EXP is worth in levels where it was earned (Exp.levelsWorth; the weekly ranking, owner 2026-12-13). LeaderboardService
-	-- filters the sources by Data/Leaderboards.WEEK_SOURCES)
+	-- (player, gained, source, levels, base) S125: every GiveExp after the EXP bonus, also at the top level; `levels` =
+	-- what the EXP is worth in levels where it was earned (Exp.levelsWorth); powroty/rankingi: `base` = the amount before
+	-- the EXP bonus (the weekly Diligence Points). LeaderboardService filters the sources by Data/Leaderboards.WEEK_SOURCES
 	ExpGained = Signal.new(),
 }
 
@@ -76,7 +76,10 @@ local function onLevelsGained(player: Player, character: Types.CharacterData, fr
 		PlayerStateService.Set(player, { "character", "buildOther", "statPoints" }, other.statPoints + statPts)
 	end
 	setLevelAttribute(player, to)
-	StatService.Recompute(player)
+	-- audyt postac-okno P4: the new points by the direction's plan while the character wants it (recomputes when it does)
+	if not StatService.AutoAllocate(player) then
+		StatService.Recompute(player)
+	end
 	ResourceService.Restore(player)
 	local pathPts = Paths.pointsFor(character.class, to) - Paths.pointsFor(character.class, from) -- drzewka 2.0: layout
 	-- S137 (DESIGN-18 §11): the skill points of every pool (the same number per pool), last so older listeners keep working
@@ -115,7 +118,9 @@ function LevelService.GiveExp(player: Player, amount: number, source: string?): 
 		onLevelsGained(player, character, from, level)
 	end
 	if gained > 0 then
-		LevelService.ExpGained:Fire(player, gained, source, worth)
+		-- powroty/rankingi: `amount` = the EXP before every EXP bonus (the weekly Diligence Points never grow from a
+		-- bonus, bought or not)
+		LevelService.ExpGained:Fire(player, gained, source, worth, amount)
 	end
 	return levels
 end

@@ -18,6 +18,17 @@ return {
 		{ pattern = "^path%.[%w_]+%.[%w_]+%.name$", surface = "sectionTitle" },
 		{ pattern = "^path%.[%w_]+%.[%w_]+%.desc$", surface = "details" },
 		{ pattern = "^path%.[%w_]+%.[%w_]+%.short$", surface = "skillShort" },
+		-- Drzewka 2.0 texts in their own space (Hunter A: tree.hunter.*): a direction's or a branch's name heads the
+		-- window, its line sits behind the (i); a node's name, its line on top (.short), its details (.desc) and a
+		-- keystone's drawback (one red line)
+		{ pattern = "^tree%.[%w_]+%.dir%.[%w_]+%.name$", surface = "sectionTitle" },
+		{ pattern = "^tree%.[%w_]+%.dir%.[%w_]+%.desc$", surface = "infoTip" },
+		{ pattern = "^tree%.[%w_]+%.branch%.[%w_]+%.[%w_]+%.name$", surface = "sectionTitle" },
+		{ pattern = "^tree%.[%w_]+%.branch%.[%w_]+%.[%w_]+%.desc$", surface = "infoTip" },
+		{ pattern = "^tree%.[%w_]+%.node%.[%w_]+%.name$", surface = "sectionTitle" },
+		{ pattern = "^tree%.[%w_]+%.node%.[%w_]+%.short$", surface = "skillShort" },
+		{ pattern = "^tree%.[%w_]+%.node%.[%w_]+%.desc$", surface = "details" },
+		{ pattern = "^tree%.[%w_]+%.node%.[%w_]+%.drawback$", surface = "skillShort" },
 	},
 	known = {
 		-- walka-C (merge 2026-12-15): the effect tip's "who: skill" line under Hud's effect icons (UI/EffectTip), two

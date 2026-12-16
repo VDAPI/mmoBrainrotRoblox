@@ -3,7 +3,9 @@
 -- quest mounts the character lacks; a premium one only while it is on sale), the details of the selected mount with a
 -- preview in the account's mount skin (2026-12-09: turned by the player's hand, Components/PreviewTurn), choosing the
 -- active mount and the upgrade panel (character level, gold, monster parts). "Upgrade" works only next to the
--- stablemaster (`Near`); the server checks everything again.
+-- stablemaster (`Near`); the server checks everything again. Owner 2026-12-15 (tiers): one short line of level, speed
+-- and Condition with the details behind an "i", the Feed button (oats for gold, anywhere) and the Condition the
+-- shoeing needs.
 -- Reads narrow state branches only (mounts, level, gold, inventory, the mount skin), never the whole character.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AreaProfileText = require(script.Parent.Parent.AreaProfileText)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Components.Button)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -30,6 +33,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -53,7 +57,7 @@ local function invoke(name: string, arg: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke(name, arg)
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		else
 			Sounds.play("error")
 			Toast.push(Text.now(err or "error.internal", { level = Config.Mount.minLevel }), "error")
@@ -225,7 +229,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 						BackgroundTransparency = 1,
 						Text = `{Text.get(use, "mount.level", { lvl = item.lvl, max = Config.Mount.maxLevel })} · ×{AreaProfileText.mul(
 							use,
-							Mounts.speedMul(item.lvl)
+							Mounts.speedMul(item.id, item.lvl)
 						)}{if active == item.id then ` · {Text.get(use, "mount.active")}` else ""}`,
 						FontFace = Theme.Fonts.Body,
 						TextSize = Theme.TextSize.Small,
@@ -285,10 +289,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 						Position = UDim2.fromOffset(ROW + 2, 34),
 						Size = UDim2.new(1, -(ROW + 8), 0, 22),
 						BackgroundTransparency = 1,
-						Text = `{Text.get(use, "mount.level", { lvl = def.startLevel, max = Config.Mount.maxLevel })} · {sourceText(
-							use,
-							def
-						)}`,
+						Text = `×{AreaProfileText.mul(use, Mounts.speedMul(def.id, 1))} · {sourceText(use, def)}`,
 						FontFace = Theme.Fonts.Body,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Paper.TextMuted,
@@ -374,7 +375,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		local id: string = chosen
 		local owned = use(ownedLevel)
-		local lvl = owned or def.startLevel
+		local lvl = owned or 1
 		local state = use(mounts)
 		local active = Mounts.activeOf(state)
 		-- 2026-10-21 (owner: too many detailed descriptions): the name with its story behind the "i"
@@ -401,25 +402,76 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 				},
 			})
 		)
+		-- 2026-12-15: level · speed · Condition in one line, the rest behind the "i"
+		local entry = if owned and type(state) == "table" and state.owned then state.owned[id] else nil
+		local need = if owned then Mounts.condNeed(owned) else nil
+		local cond = Mounts.condOf(entry)
+		local day = Time.dayNumber(Clock.now())
+		local daily = Mounts.dailyOf(if type(state) == "table" then state else nil, day)
+		local parts = {
+			Text.get(use, "mount.level", { lvl = lvl, max = Config.Mount.maxLevel }),
+			`×{AreaProfileText.mul(use, Mounts.speedMul(id, lvl))}`,
+		}
+		if need then
+			table.insert(parts, Text.get(use, "mount.cond", { cur = cond, need = need }))
+		end
+		local stats = line(s, 1, table.concat(parts, " · ")) :: TextLabel
+		stats.Size = UDim2.new()
+		stats.AutomaticSize = Enum.AutomaticSize.XY
+		s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink, Parent = stats })
+		local info = Text.get(use, "mount.info", {
+			min = AreaProfileText.mul(use, Mounts.speedMul(id, 1)),
+			max = AreaProfileText.mul(use, Mounts.maxMulOf(id)),
+			tier = Mounts.tierOf(id),
+			studs = MountData.CONDITION.ridePerStuds,
+			ride = daily.ride,
+			rideMax = MountData.CONDITION.rideDaily,
+			oats = MountData.OATS.cond,
+			fed = daily.oats,
+			fedMax = MountData.OATS.perDay,
+			s = AreaProfileText.mul(use, Mounts.mountTime(lvl)),
+		})
 		table.insert(
 			out,
-			line(
-				s,
-				4,
-				`{Text.get(use, "mount.level", { lvl = lvl, max = Config.Mount.maxLevel })} · {Text.get(
-					use,
-					"mount.speed",
-					{
-						mul = AreaProfileText.mul(use, Mounts.speedMul(lvl)),
-						max = AreaProfileText.mul(use, Config.Mount.maxMul),
-					}
-				)}`
+			s:New("Frame")({
+				LayoutOrder = 3,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 8),
+					}),
+					stats,
+					InfoTip.new(s, { Text = info, LayoutOrder = 2 }),
+				},
+			})
+		)
+		if owned and need then
+			local charLevel = tonumber(use(level)) or 1
+			local fedOk, fedErr, cost =
+				Mounts.canFeed({ level = charLevel, gold = tonumber(use(gold)) or 0, mounts = state }, id, day)
+			table.insert(
+				out,
+				Button(s, {
+					LayoutOrder = 4,
+					Size = UDim2.new(1, 0, 0, 44),
+					Variant = "secondary",
+					TextSize = Theme.TextSize.Small,
+					Text = Text.get(use, "mount.feed", { gold = Format.number(cost) }),
+					Disabled = not fedOk,
+					OnClick = function()
+						invoke("MountFeed", id)
+					end,
+				})
 			)
-		)
-		table.insert(
-			out,
-			line(s, 5, Text.get(use, "mount.mountTime", { s = AreaProfileText.mul(use, Mounts.mountTime(lvl)) }))
-		)
+			if fedErr and fedErr ~= "mount.error.condFull" then
+				table.insert(out, line(s, 5, Text.get(use, fedErr), Theme.Paper.TextMuted))
+			end
+		end
 		if not owned then
 			table.insert(out, line(s, 6, sourceText(use, def), Theme.Paper.Heading))
 			return out
@@ -478,7 +530,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			table.insert(out, line(s, 8, Text.get(use, "mount.upgrade.max"), Theme.Paper.Success, Theme.TextSize.Body))
 			return out
 		end
-		local step = Mounts.upgradeCost(owned + 1)
+		local step = Mounts.upgradeCost(id, owned + 1)
 		if not step then
 			return out
 		end
@@ -507,8 +559,8 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 				s,
 				9,
 				Text.get(use, "mount.upgrade.speed", {
-					from = AreaProfileText.mul(use, Mounts.speedMul(owned)),
-					to = AreaProfileText.mul(use, Mounts.speedMul(owned + 1)),
+					from = AreaProfileText.mul(use, Mounts.speedMul(id, owned)),
+					to = AreaProfileText.mul(use, Mounts.speedMul(id, owned + 1)),
 				})
 			)
 		)
@@ -539,6 +591,15 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			line(
 				s,
 				12,
+				Text.get(use, "mount.upgrade.cond", { have = cond, need = need or 0 }),
+				if cond >= (need or 0) then Theme.Paper.Text else Theme.Paper.Danger
+			)
+		)
+		table.insert(
+			out,
+			line(
+				s,
+				13,
 				Text.get(use, "mount.upgrade.gold", { have = Format.number(money), cost = Format.number(step.gold) }),
 				if money >= step.gold then Theme.Paper.Heading else Theme.Paper.Danger
 			)
@@ -579,7 +640,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		table.insert(
 			out,
 			s:New("Frame")({
-				LayoutOrder = 13,
+				LayoutOrder = 14,
 				Size = UDim2.new(1, 0, 0, 48),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -596,7 +657,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		table.insert(
 			out,
 			Button(s, {
-				LayoutOrder = 14,
+				LayoutOrder = 15,
 				Size = UDim2.new(1, 0, 0, 44),
 				Variant = "primary",
 				TextSize = Theme.TextSize.Small,
@@ -608,7 +669,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			})
 		)
 		if reason then
-			table.insert(out, line(s, 15, Text.get(use, reason, { level = step.level }), Theme.Paper.Warning))
+			table.insert(out, line(s, 16, Text.get(use, reason, { level = step.level }), Theme.Paper.Warning))
 		end
 		return out
 	end)

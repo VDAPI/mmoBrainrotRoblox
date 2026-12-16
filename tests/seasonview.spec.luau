@@ -9,6 +9,9 @@ local Seasons = require("../src/shared/Data/Seasons")
 local T = require("./Test")
 
 local def = Seasons.get("s1") :: Seasons.SeasonDef
+-- the last season of the data: what comes after a season without a next one
+local lastDef = Seasons.list[#Seasons.list]
+local LAST_ENDS = Season.ends(lastDef)
 local DAY = 86400
 local START = def.start
 local ENDS = Season.ends(def)
@@ -54,8 +57,9 @@ T.describe("Season view (S152b)", function()
 	T.it("cells: empty, locked, claimable, claimed and the premium lock", function()
 		local t = START + 3600
 		local v = SeasonView.of(at(6 * TP), nil, t)
-		T.expect(SeasonView.cell(v, 1, "free")).toBe("empty") -- free rewards every 2 tiers
+		T.expect(SeasonView.cell(v, 1, "free")).toBe("claimable") -- a free reward on every tier
 		T.expect(SeasonView.cell(v, 2, "free")).toBe("claimable")
+		T.expect(SeasonView.cell(v, def.tiers + 1, "free")).toBe("empty")
 		T.expect(SeasonView.cell(v, 8, "free")).toBe("locked")
 		T.expect(SeasonView.cell(v, 1, "premium")).toBe("noPremium")
 		local claimed = Season.claim(at(6 * TP, true), 2, "free")
@@ -75,7 +79,7 @@ T.describe("Season view (S152b)", function()
 		T.expect(n).toBe(#Season.claimable(claimed, def))
 		T.expect(SeasonView.claimCount(p)).toBe(n)
 		T.expect(SeasonView.focusTier(p)).toBe(1)
-		T.expect(SeasonView.focusTier(SeasonView.of(at(3 * TP + 10), nil, t))).toBe(2)
+		T.expect(SeasonView.focusTier(SeasonView.of(at(3 * TP + 10), nil, t))).toBe(1)
 		T.expect(SeasonView.focusTier(SeasonView.of(at(0), nil, t))).toBe(1)
 	end)
 
@@ -83,7 +87,7 @@ T.describe("Season view (S152b)", function()
 		local t = START + 3600
 		local none = SeasonView.of(at(0), nil, t)
 		T.expect(SeasonView.claimAllShown(none)).toBe(false)
-		local one = SeasonView.of(at(2 * TP), nil, t)
+		local one = SeasonView.of(at(TP), nil, t)
 		T.expect({ #one.claimable, SeasonView.claimAllShown(one) }).toEqual({ 1, false })
 		T.expect(SeasonView.claimAllShown(SeasonView.of(at(6 * TP), nil, t))).toBe(true)
 		-- one leftover of the previous season (only s1 exists yet: the count SeasonView.of puts in `extra`)
@@ -96,30 +100,73 @@ T.describe("Season view (S152b)", function()
 		local t = START + 3600
 		T.expect(SeasonView.canBuy(SeasonView.of(at(0), nil, t), t)).toBe(true)
 		T.expect(SeasonView.canBuy(SeasonView.of(at(0, true), nil, t), t)).toBe(false)
-		T.expect(SeasonView.canBuy(SeasonView.of(at(0), nil, ENDS + 1), ENDS + 1)).toBe(false)
+		T.expect(SeasonView.canBuy(SeasonView.of(at(0), nil, ENDS - 1), ENDS - 1)).toBe(true)
+		local last = Season.fresh(lastDef.id)
+		T.expect(SeasonView.canBuy(SeasonView.of(last, nil, LAST_ENDS + 1), LAST_ENDS + 1)).toBe(false)
 	end)
 
 	T.it("after the season: grace days with the unclaimed rewards (before and after the roll), then soon", function()
-		local s = at(10 * TP)
-		local after = ENDS + DAY
+		local s = Season.fresh(lastDef.id)
+		s.points = 10 * TP
+		local after = LAST_ENDS + DAY
 		-- not rolled yet: the ended season is still account.season
 		local a = SeasonView.of(s, nil, after)
-		T.expect({ a.mode, (a.def :: any).id, a.claimUntil }).toEqual({ "grace", "s1", Season.claimUntil(def) })
-		T.expect(SeasonView.claimCount(a)).toBe(#Season.claimable(s, def))
+		T.expect({ a.mode, (a.def :: any).id, a.claimUntil }).toEqual({
+			"grace",
+			lastDef.id,
+			Season.claimUntil(lastDef),
+		})
+		T.expect(SeasonView.claimCount(a)).toBe(#Season.claimable(s, lastDef))
 		T.expect(SeasonView.shown(a)).toBe(true)
 		-- rolled: account.season is clean, the ended one is account.seasonPrev
 		local b = SeasonView.of(Season.fresh(""), s, after)
 		T.expect({ b.mode, b.state.points }).toEqual({ "grace", 10 * TP })
 		-- everything claimed: still the grace view, but no button
 		local done = s
-		for _, c in Season.claimable(s, def) do
+		for _, c in Season.claimable(s, lastDef) do
 			done = Season.claim(done, c.tier, c.track)
 		end
 		local d = SeasonView.of(Season.fresh(""), done, after)
 		T.expect({ d.mode, SeasonView.shown(d) }).toEqual({ "grace", false })
 		-- past the grace days: soon (no season after the last one)
-		local e = SeasonView.of(Season.fresh(""), s, Season.claimUntil(def) + 1)
+		local e = SeasonView.of(Season.fresh(""), s, Season.claimUntil(lastDef) + 1)
 		T.expect({ e.mode, e.next == nil }).toEqual({ "soon", true })
+		-- season 1 in its grace days while season 2 runs: its rewards are `extra`
+		local old = at(3 * TP)
+		local f = SeasonView.of(Season.fresh("s2"), old, ENDS + DAY)
+		T.expect({ f.mode, (f.def :: any).id, f.extra }).toEqual({ "running", "s2", #Season.claimable(old, def) })
+	end)
+
+	T.it("challenges, stars, today and the forecast of the header", function()
+		local t = START + 2 * Seasons.WEEK + DAY
+		local s = at(4 * TP)
+		s.over = 2 * Seasons.STARS.points + 30
+		local v = SeasonView.of(s, nil, t)
+		T.expect({ v.week, #v.challenges, v.weekDone, v.stars, v.starProgress }).toEqual({
+			3,
+			Seasons.CHALLENGES_PER_WEEK,
+			0,
+			2,
+			30,
+		})
+		T.expect(#v.earlier).toBe(2 * Seasons.CHALLENGES_PER_WEEK)
+		T.expect(v.newIn).toBe(START + 3 * Seasons.WEEK - t)
+		-- the forecast: about dayGoal a day, never past the last tier
+		local days = math.ceil((ENDS - t) / DAY)
+		local reach = math.min(4 * TP + Seasons.LIMITS.dayGoal * days, def.tiers * TP)
+		T.expect(SeasonView.forecast(v)).toBe(Season.tierOf(reach, def) - 4)
+		T.expect(SeasonView.forecast(SeasonView.of(at(def.tiers * TP), nil, t))).toBe(0)
+		-- the preview starts on the first reward to claim, else on the next tier
+		T.expect(SeasonView.previewTier(v)).toBe(1)
+		T.expect(SeasonView.previewTier(SeasonView.of(at(0), nil, t))).toBe(1)
+		local next = SeasonView.nextLook(SeasonView.of(at(41 * TP), nil, t), "premium")
+		T.expect(next ~= nil and (next :: number) > 41).toBe(true)
+	end)
+
+	T.it("the deed source is listed only while the Chronicle gives points", function()
+		local shown = SeasonView.shownSources()
+		T.expect(table.find(shown, "deed") ~= nil).toBe(Seasons.DEED_ACTIVE)
+		T.expect(#shown).toBe(#SeasonView.SOURCES - (if Seasons.DEED_ACTIVE then 0 else 1))
 	end)
 
 	T.it("the sources list holds every source of points once", function()

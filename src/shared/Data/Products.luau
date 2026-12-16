@@ -176,8 +176,8 @@ local SHOP: { ShopEntry } = {
 	{ key = "gold_large", kind = "gold", cat = "gold", goldPerLevel = 1000, price = 300, weeklyLimit = 1 },
 }
 
--- S97: disabled until the owner decides (price in Robux, product id from the Creator Hub). Same speed cap as every
--- mount (no pay2win): startLevel in Data/Mounts. Disabled = not sold (MonetizationService refuses even in Studio), not
+-- S97: disabled until the owner decides (price in Robux, product id from the Creator Hub). No pay2win: its tier in
+-- Data/Mounts is never above the first boss's mount (2026-12-15). Disabled = not sold (MonetizationService refuses even in Studio), not
 -- shown in the premium shop (Logic/Premium.mountOffers) and never on the wiki.
 local MOUNTS: { MountProduct } = {
 	{ key = "mount_royal", productId = 0, robux = 0, mount = "mount_royal", enabled = false },
@@ -208,7 +208,7 @@ local STARTER_PACKS: { StarterPack } = {
 -- Dragon Shards (no Robux product of its own: shards are bought in packs). It gives nothing by itself: the rewards of
 -- the premium track are won with season points (Logic/Season); never stats, EXP, gold, shards or tiers.
 export type SeasonPass = { key: string, price: number }
-local SEASON_PASS: SeasonPass = { key = "season_pass", price = 800 }
+local SEASON_PASS: SeasonPass = { key = "season_pass", price = 550 } -- powroty 2026-12-15: = the 499 R$ pack (was 800)
 
 local packByKey: { [string]: ShardPack } = {}
 for _, pack in SHARD_PACKS do

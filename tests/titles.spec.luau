@@ -2,6 +2,7 @@
 local PathData = require("../src/shared/Data/Paths")
 local Quests = require("../src/shared/Data/Quests")
 local TitleData = require("../src/shared/Data/Titles")
+local UiPalette = require("../src/shared/Data/UiPalette")
 local Titles = require("../src/shared/Logic/Titles")
 local T = require("./Test")
 local en = require("../src/shared/Data/Localization/en")
@@ -105,12 +106,13 @@ T.describe("Titles", function()
 		T.expect(def and def.req.value).toBe(Quests.Main.indexOf.herbs)
 	end)
 
-	T.it("ids are unique and every title has a colour", function()
+	T.it("ids are unique and every title has a rarity whose colour comes from UiPalette", function()
 		local seen = {}
 		for _, def in TitleData.list do
 			T.expect(seen[def.id]).toBeNil()
 			seen[def.id] = true
-			T.expect(string.match(def.color, "^#%x%x%x%x%x%x$") ~= nil).toBe(true)
+			T.expect({ def.id, Titles.rank(def.rarity) > 0 }).toEqual({ def.id, true })
+			T.expect({ def.id, def.color }).toEqual({ def.id, (UiPalette.titleRarity :: any)[def.rarity] })
 			T.expect(def.nameKey).toBe(`title.{def.id}`)
 		end
 	end)
@@ -138,9 +140,10 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 		return leading(main, title)
 	end
 
-	T.it("the leading direction's title shows when nothing was chosen", function()
+	-- powroty/tytuly 2026-12-15: nothing chosen = no title (it was the leading direction's title)
+	T.it("nothing shows when nothing was chosen; the path title unlocks with its direction", function()
 		local c = hero("destroyer", nil)
-		T.expect(Titles.shown(c, LIST)).toBe("path_a")
+		T.expect(Titles.shown(c, LIST)).toBeNil()
 		local set = {}
 		for _, id in Titles.unlocked(c, LIST) do
 			set[id] = true
@@ -154,7 +157,7 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 			thin.path.nodes[id] = nil
 			break
 		end
-		T.expect(Titles.shown(thin, LIST)).toBeNil()
+		T.expect(Titles.isUnlocked(thin, "path_a", LIST)).toBe(false)
 	end)
 
 	T.it("a choice, a hidden title and a choice that is no longer unlocked", function()
@@ -162,13 +165,13 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 		T.expect(Titles.shown(hero("destroyer", Titles.NONE), LIST)).toBeNil()
 		local c = hero("destroyer", "path_a")
 		T.expect(Titles.shown(c, LIST)).toBe("path_a")
-		-- the Arcanist leads now: the chosen Destroyer title locks and falls back to the Arcanist's
+		-- the Arcanist leads now: the chosen Destroyer title locks and nothing shows (no fallback since powroty/tytuly)
 		local other = hero("arcanist", "path_a")
 		T.expect(Titles.isUnlocked(other, "path_a", LIST)).toBe(false)
-		T.expect(Titles.shown(other, LIST)).toBe("path_b")
+		T.expect(Titles.shown(other, LIST)).toBeNil()
 		T.expect(Titles.shown(hero(nil, nil), LIST)).toBeNil()
 		T.expect(Titles.shown({ level = 30 }, LIST)).toBeNil()
-		T.expect(Titles.pathTitle({ level = 30 }, LIST)).toBeNil()
+		T.expect(Titles.shown(nil, LIST)).toBeNil()
 	end)
 
 	T.it("game titles and paths point at each other", function()
@@ -218,7 +221,7 @@ T.describe("VIP title (S121)", function()
 		T.expect((pl :: any)["title.vip"] ~= nil and (en :: any)["title.vip"] ~= nil).toBe(true)
 	end)
 
-	T.it("a chosen VIP title falls back to the path title when VIP ends", function()
+	T.it("a chosen VIP title stops showing when VIP ends (no path fallback)", function()
 		local withPath = hero(nil, "vip")
 		T.expect(Titles.shown(withPath, nil, { vip = true })).toBe("vip")
 		T.expect(Titles.shown(withPath, nil, { vip = false })).toBeNil()
@@ -226,7 +229,7 @@ T.describe("VIP title (S121)", function()
 		local first = PathData.list[1]
 		if first then
 			local c = hero(first.id, "vip")
-			T.expect(Titles.shown(c, nil, { vip = false })).toBe(first.titleId)
+			T.expect(Titles.shown(c, nil, { vip = false })).toBeNil()
 		end
 	end)
 end)
@@ -257,10 +260,10 @@ T.describe("Timed titles (S125)", function()
 		T.expect(Titles.contextOf(nil, false, NOW).now).toBe(NOW)
 	end)
 
-	T.it("a chosen expired timed title falls back to the path title", function()
+	T.it("a chosen expired timed title stops showing", function()
 		local c = timed(NOW - 5, "weekly_diligent")
 		T.expect(Titles.shown(timed(NOW + 5, "weekly_diligent"), nil, { now = NOW })).toBe("weekly_diligent")
-		T.expect(Titles.shown(c, nil, { now = NOW })).toBe(Titles.pathTitle(c))
+		T.expect(Titles.shown(c, nil, { now = NOW })).toBeNil()
 	end)
 
 	T.it("grants the later term and prunes only expired entries, never touching the input", function()
@@ -344,19 +347,51 @@ T.describe("Achievement titles (S151)", function()
 			.toBe(false)
 	end)
 
-	T.it("every achievement title names an achievement with that title as reward, on the wiki since WIKI-3", function()
+	T.it("every achievement title names a deed or a Glory milestone with that title as reward", function()
 		local Achievements = require("../src/shared/Data/Achievements")
 		local n = 0
 		for _, def in TitleData.list do
-			if def.req.kind == "achievement" then
+			if def.req.kind == "achievement" and def.legacy ~= true then
 				n += 1
-				local ach = Achievements.get((def.req :: any).id)
-				T.expect({ def.id, ach ~= nil and ach.reward ~= nil and ach.reward.title }).toEqual({ def.id, def.id })
+				local id = (def.req :: any).id
+				local source: any = Achievements.get(id) or Achievements.milestone(id)
+				T.expect({ def.id, source ~= nil and source.reward.title }).toEqual({ def.id, def.id })
 				T.expect({ def.id, def.wiki }).toEqual({ def.id, nil })
 				T.expect({ def.id, pl[def.nameKey] ~= nil, en[def.nameKey] ~= nil }).toEqual({ def.id, true, true })
+				-- powroty/kronika: the Kronika's own titles carry their rarity
+				if string.sub(def.id, 1, 3) == "kr_" then
+					T.expect({ def.id, def.rarity ~= nil }).toEqual({ def.id, true })
+				end
 			end
 		end
-		T.expect(n).toBe(17) -- S151: 7, S151c: + 4 bestiary regions, audit lochy 2026-12-15: + 4 boss feats, Q-powtarzalne: + 2 of the series of days
+		-- S151: 7, audit lochy: + 4 boss feats, Q-powtarzalne: + 2 of the series of days; powroty/kronika: the deeds' and
+		-- milestones' own titles (the 4 S151c bestiary regions are legacy since the merge with powroty/bestiariusz)
+		T.expect(n >= 13).toBe(true)
+	end)
+
+	T.it("legacy titles: kept by whoever earned them, never a goal, listed only once unlocked", function()
+		local Achievements = require("../src/shared/Data/Achievements")
+		local Titles = require("../src/shared/Logic/Titles")
+		local legacy = 0
+		for _, def in TitleData.list do
+			if def.legacy then
+				legacy += 1
+				T.expect({ def.id, def.req.kind, Achievements.get((def.req :: any).id) })
+					.toEqual({ def.id, "achievement", nil })
+				T.expect({ def.id, def.wiki }).toEqual({ def.id, false })
+			end
+		end
+		T.expect(legacy).toBe(4)
+		local function listed(character: any): boolean
+			for _, e in Titles.catalog(character) do
+				if e.id == "ach_lore_meadows" then
+					return true
+				end
+			end
+			return false
+		end
+		T.expect(listed({ level = 1, ach = { done = {} } })).toBe(false)
+		T.expect(listed({ level = 1, ach = { done = { bestiary_meadows = 1 } } })).toBe(true)
 	end)
 
 	T.it("the old level, story, duel and PvP titles keep their requirements", function()
@@ -381,60 +416,177 @@ T.describe("Achievement titles (S151)", function()
 	end)
 end)
 
--- Owner 2026-10-21: the title list of the backpack window (TitleChooser) and where each title comes from.
-T.describe("Title list (owner 2026-10-21)", function()
-	T.it("starts with no title, lists every unlocked title and marks the shown one", function()
-		local c = character(30, 0, 0, 0)
-		c.title = "adventurer"
-		local rows = Titles.choices(c)
-		T.expect(rows[1].id).toBeNil()
-		T.expect(rows[1].current).toBe(false)
-		local ids = {}
+-- powroty/tytuly 2026-12-15 (audit "osiagniecia" §d): the catalog of every title, rarities, sources and names.
+T.describe("Title catalog (powroty/tytuly)", function()
+	local function ids(entries: { Titles.Entry }): { [string]: Titles.Entry }
+		local out = {}
+		for _, e in entries do
+			out[e.id] = e
+		end
+		return out
+	end
+
+	T.it("lists every title, locked ones too, without the path titles of other classes", function()
+		local c = leading("destroyer", "wanderer")
+		local entries = Titles.catalog(c)
+		local by = ids(entries)
+		local expected = 0
+		for _, def in TitleData.list do
+			local req: any = def.req
+			local path = if req.kind == "mainPath" then PathData.get(req.path) else nil
+			-- merge powroty/kronika: a locked legacy title is not listed
+			if def.legacy ~= true and (path == nil or path.class == c.class) then
+				expected += 1
+				T.expect({ def.id, by[def.id] ~= nil }).toEqual({ def.id, true })
+			else
+				T.expect({ def.id, by[def.id] }).toEqual({ def.id, nil })
+			end
+		end
+		T.expect(#entries).toBe(expected)
+		T.expect(by.wanderer.unlocked).toBe(true)
+		T.expect(by.wanderer.current).toBe(true)
+		T.expect(by.path_destroyer.unlocked).toBe(true)
+		T.expect(by.thornbearer.unlocked).toBe(false)
+		local have, total = Titles.counts(entries)
+		T.expect(total).toBe(expected)
+		T.expect(have).toBe(#Titles.unlocked(c))
+	end)
+
+	T.it("groups by rarity (legendary first), the unlocked first inside a group, exactly one current", function()
+		local c = character(50, 0, 0, 0)
+		c.title = "veteran"
+		local entries = Titles.catalog(c)
 		local currents = 0
-		for i, row in rows do
-			if i > 1 then
-				table.insert(ids, row.id)
-			end
-			if row.current then
+		for i, e in entries do
+			if e.current then
 				currents += 1
-				T.expect(row.id).toBe("adventurer")
+				T.expect(e.id).toBe("veteran")
+			end
+			local nextOne = entries[i + 1]
+			if nextOne then
+				local a, b = Titles.rank(e.rarity), Titles.rank(nextOne.rarity)
+				T.expect(a >= b).toBe(true)
+				if a == b and not e.unlocked then
+					T.expect({ e.id, nextOne.id, nextOne.unlocked }).toEqual({ e.id, nextOne.id, false })
+				end
 			end
 		end
-		T.expect(ids).toEqual(Titles.unlocked(c))
 		T.expect(currents).toBe(1)
-	end)
-
-	T.it("marks no title when the player hid it or owns none", function()
-		local hidden = character(30, 0, 0, 0)
-		hidden.title = Titles.NONE
-		T.expect(Titles.choices(hidden)[1].current).toBe(true)
-		local fresh = character(1, 0, 0, 0)
-		local rows = Titles.choices(fresh)
-		T.expect(#rows).toBe(1 + #Titles.unlocked(fresh))
-		T.expect(rows[1].current).toBe(Titles.shown(fresh) == nil)
-		T.expect(#Titles.choices(nil)).toBe(1)
-	end)
-
-	T.it("never lists a locked title (VIP only with VIP)", function()
-		local c = character(1, 0, 0, 0)
-		for _, row in Titles.choices(c) do
-			T.expect(row.id == "vip").toBe(false)
+		T.expect(entries[1].rarity).toBe("legendary")
+		-- a hidden title: nothing current
+		c.title = Titles.NONE
+		for _, e in Titles.catalog(c) do
+			T.expect(e.current).toBe(false)
 		end
-		local found = false
-		for _, row in Titles.choices(c, nil, Titles.contextOf({}, true)) do
-			found = found or row.id == "vip"
+		local legacy = 0
+		for _, def in TitleData.list do
+			if def.legacy then
+				legacy += 1
+			end
 		end
-		T.expect(found).toBe(true)
+		T.expect(#Titles.catalog(nil)).toBe(#TitleData.list - legacy)
 	end)
 
-	T.it("every title has a source text in both languages", function()
+	T.it("a title another system appends shows up by itself, with its source and secret flag", function()
+		local LIST: { any } = {
+			{ id = "a", nameKey = "title.wanderer", req = { kind = "level", value = 1 }, rarity = "common" },
+			{
+				id = "deed",
+				nameKey = "title.legend",
+				req = { kind = "achievement", id = "nope" },
+				rarity = "legendary",
+				source = { key = "title.src.tutorial" },
+				secret = true,
+			},
+		}
+		local entries = Titles.catalog(character(5, 0, 0, 0), LIST)
+		T.expect(#entries).toBe(2)
+		T.expect(entries[1].id).toBe("deed")
+		T.expect(entries[1].secret).toBe(true)
+		T.expect(entries[2].unlocked).toBe(true)
+		T.expect((Titles.sourceOf(LIST[2]))).toBe("title.src.tutorial")
+		-- an unknown achievement's name falls back to the plain line, never "{name}"
+		local plain = { id = "x", nameKey = "title.legend", req = { kind = "achievement", id = "nope" } }
+		T.expect((Titles.sourceOf(plain :: any))).toBe("title.src.achievement.any")
+	end)
+
+	T.it("a timed title carries its end while unlocked", function()
+		local NOW = 1791763200
+		local c = { level = 1, timedTitles = { weekly_diligent = NOW + 100 }, path = { nodes = {}, bp = {} } }
+		local by = ids(Titles.catalog(c, nil, { now = NOW }))
+		T.expect(by.weekly_diligent.unlocked).toBe(true)
+		T.expect(by.weekly_diligent.untilTs).toBe(NOW + 100)
+		T.expect(ids(Titles.catalog(c, nil, { now = NOW + 200 })).weekly_diligent.untilTs).toBeNil()
+	end)
+
+	T.it("every title has a source line in both languages whose names resolve", function()
 		for _, def in TitleData.list do
 			local key, args = Titles.sourceOf(def)
 			T.expect({ def.id, pl[key] ~= nil, en[key] ~= nil }).toEqual({ def.id, true, true })
-			if string.find(pl[key] or "", "{value}", 1, true) then
+			for name, value in args or {} do
+				if type(value) == "string" and string.sub(value, 1, 1) == "@" then
+					local k = string.sub(value, 2)
+					T.expect({ def.id, name, pl[k] ~= nil, en[k] ~= nil }).toEqual({ def.id, name, true, true })
+				end
+				T.expect({ def.id, string.find(pl[key], "{" .. name .. "}", 1, true) ~= nil }).toEqual({ def.id, true })
+			end
+			if string.find(pl[key], "{value}", 1, true) then
 				T.expect({ def.id, args and args.value }).toEqual({ def.id, (def.req :: any).value })
 			end
+			-- the plain fallback of every kind exists too
+			local any = `title.src.{def.req.kind}.any`
+			T.expect({ any, pl[any] ~= nil, en[any] ~= nil }).toEqual({ any, true, true })
+			T.expect({ def.id, pl[`title.rarity.{def.rarity}`] ~= nil }).toEqual({ def.id, true })
 		end
+	end)
+
+	T.it("a bought title is at most rare; VIP and premium-shop titles are marked bought", function()
+		for _, def in TitleData.list do
+			if def.bought then
+				T.expect({ def.id, Titles.rank(def.rarity) <= Titles.rank("rare") }).toEqual({ def.id, true })
+			end
+			if def.req.kind == "vip" then
+				T.expect({ def.id, def.bought }).toEqual({ def.id, true })
+			end
+		end
+		local Cosmetics = require("../src/shared/Data/Cosmetics")
+		for _, def in TitleData.list do
+			local req: any = def.req
+			local cos = if req.kind == "cosmetic" then (Cosmetics :: any).get(req.id) else nil
+			-- sold for Dragon Shards in the weekly wardrobe shop
+			if cos and cos.weekly == true then
+				T.expect({ def.id, def.bought }).toEqual({ def.id, true })
+			end
+		end
+	end)
+
+	T.it("names are unique in both languages, and VIP is not a title name", function()
+		for _, lang in { pl, en } do
+			local seen: { [string]: string } = {}
+			for _, def in TitleData.list do
+				local name = lang[if def.seasonArg then `{def.nameKey}.plain` else def.nameKey]
+				T.expect({ def.id, seen[name] }).toEqual({ def.id, nil })
+				seen[name] = def.id
+				T.expect({ def.id, string.find(name, "VIP", 1, true) }).toEqual({ def.id, nil })
+			end
+		end
+		-- audit "osiagniecia" #16: the repeated words stay once each (the arena's season series aside)
+		for _, word in { "Strażnik", "Pogromca", "Weteran", "Gladiator", "Czempion" } do
+			local n = 0
+			for _, def in TitleData.list do
+				if def.req.kind ~= "arenaSeason" and string.find(pl[def.nameKey], word, 1, true) then
+					n += 1
+				end
+			end
+			T.expect({ word, n <= 1 }).toEqual({ word, true })
+		end
+	end)
+
+	T.it("a legendary title is drawn between two diamonds", function()
+		T.expect(Titles.decorate("legendary", "X")).toBe("◆ X ◆")
+		T.expect(Titles.decorate("epic", "X")).toBe("X")
+		T.expect(Titles.decorate(nil, "X")).toBe("X")
+		T.expect(Titles.RARITIES).toEqual({ "common", "rare", "epic", "legendary" })
 	end)
 end)
 

@@ -1,5 +1,6 @@
 --!strict
--- World events (S101, docs/DESIGN-15.md §4): one event per server about every hour in an open region with players.
+-- World events (S101, docs/DESIGN-15.md §4): one event per server every hour at :40 (audit R01 P2) in an open region
+-- with players.
 -- Logic/WorldEvents picks the region, the hunting ground and the scale; WorldEventService runs it.
 -- Balance numbers: tools/balance_reasons.luau (BALANCE_MODULES), the <= 3 % pace check in tests/balance.spec.luau
 -- ("World events (S101)"). Rarity keys are numbers (Rarities.UNIQUE / HEROIC / LEGENDARY), like Data/LoginReward.chest.
@@ -24,13 +25,17 @@ export type KindDef = {
 
 return table.freeze({
 	schedule = table.freeze({
-		interval = 3600, -- seconds between two starts (counted from the planned start of the previous one)
-		jitter = 600, -- +- seconds, uniform
-		first = table.freeze({ 900, 2100 }), -- first event after the server start: 15-35 min
-		warn = 120, -- announcement before the start (DESIGN-15 §4: 2 min)
-		retry = 120, -- no player in an open region: try again after this
-		gapAfter = 300, -- the next start is never earlier than this after the end of the current event
+		-- audit R01 P2 (owner 2026-12-15): fixed wall-clock starts instead of a random hour per server, so the Timers
+		-- panel can show them (Logic/EventCalendar): every hour at :minute (Util/Clock, UTC; Polish time has whole-hour
+		-- offsets, so :40 there too), skipped when its window meets the world boss or the Blood Moon. The kind of each
+		-- start is drawn from the hour itself (EventCalendar.kindOf), the same on every server.
+		minute = 40,
+		warn = 300, -- announcement before the start (audit R01 P2: 5 min, time to walk there; S101: 2 min)
+		retry = 30, -- no player in an open region yet: look again after this, up to the start of the slot
 	}),
+	-- audit R01 P4: who hears the warning and the start (the rest of the banners only the players in the radius):
+	-- characters within `below` levels under the event level up to share.maxLevelAbove over it (the reward window)
+	notice = table.freeze({ below = 10 }),
 	regions = table.freeze({ "meadows", "duskwood", "ashen", "frostpeak" }), -- open region maps (Data/Maps ids)
 	levelWindow = 2, -- a hunting ground fits when the median level is in [lv.min - window, lv.max + window]
 	order = table.freeze({ "invasion", "champion" }),

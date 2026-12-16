@@ -52,7 +52,7 @@ end
 
 T.describe("Binding: the rule of every category and source (owner 2026-10-31)", function()
 	T.it(
-		"potions, scrolls, stones, blessings, elixirs: free unless from the Portal Master or the season pass",
+		"potions, scrolls, stones, blessings, elixirs: free unless from the premium shop, Portal Master or season pass",
 		function()
 			for _, id in
 				{
@@ -69,7 +69,7 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 				}
 			do
 				T.expect({ id, rules(stack(id)) })
-					.toEqual({ id, { "none", "none", "none", "none", "none", "none", "none", "none", "pickup" } })
+					.toEqual({ id, { "none", "none", "none", "none", "none", "none", "none", "pickup", "pickup" } })
 				T.expect({ id, stack(id).bound }).toEqual({ id, false })
 			end
 		end
@@ -81,7 +81,7 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 			local dropped = Binding.apply(gear("sword1h_30", 5), "drop") -- a Mythic binds on pickup by its rarity
 			T.expect(dropped.bound).toBe(true)
 			T.expect(Binding.canUnbind(dropped)).toBe(true)
-			for _, source in { "reward", "currency", "premium" } do
+			for _, source in { "reward", "currency", "shop", "premium" } do
 				local item = Binding.apply(gear("sword1h_30", 2), source :: any)
 				T.expect({ source, item.bound, Binding.canUnbind(item) }).toEqual({ source, true, false })
 			end
@@ -96,10 +96,10 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 	T.it("materials, herbs, fish, ore, tools: free; a currency shop binds what it sells", function()
 		for _, id in { "essence_dust", "essence_crystal", "legend_core", "herb_moonpetal", "fish_goldfin", "ore_iron" } do
 			T.expect({ id, rules(stack(id)) })
-				.toEqual({ id, { "none", "none", "none", "none", "none", "none", "pickup", "none", "pickup" } })
+				.toEqual({ id, { "none", "none", "none", "none", "none", "none", "pickup", "pickup", "pickup" } })
 		end
 		T.expect(rules(stack("pickaxe")))
-			.toEqual({ "none", "none", "none", "none", "none", "none", "pickup", "none", "pickup" })
+			.toEqual({ "none", "none", "none", "none", "none", "none", "pickup", "pickup", "pickup" })
 	end)
 
 	T.it("premium things carry their own rule: bound from creation, whatever the source", function()
@@ -125,7 +125,7 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 			for _, rarity in { Rarities.COMMON, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY } do
 				T.expect({ rarity, rules(gear("sword1h_30", rarity)) }).toEqual({
 					rarity,
-					{ "equip", "equip", "equip", "equip", "equip", "pickup", "pickup", "equip", "pickup" },
+					{ "equip", "equip", "equip", "equip", "equip", "pickup", "pickup", "pickup", "pickup" },
 				})
 			end
 			-- Mythic binds on pickup everywhere (S30), the named boss items too
@@ -135,37 +135,37 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 		end
 	)
 
-	T.it("ordinary backpacks never bind; premium ones bind on equip", function()
+	T.it("ordinary backpacks never bind; premium ones bind on equip, from the premium shop on pickup", function()
 		local bag = stack("backpack_30")
-		T.expect(rules(bag)).toEqual({ "none", "none", "none", "none", "none", "pickup", "pickup", "none", "pickup" })
+		T.expect(rules(bag)).toEqual({ "none", "none", "none", "none", "none", "pickup", "pickup", "pickup", "pickup" })
 		T.expect(Binding.bindsOnEquip(bag)).toBe(false)
 		Binding.onEquip(bag)
 		T.expect(bag.bound).toBe(false)
 		local premium = stack("backpack_premium_150")
 		T.expect(premium.bound).toBe(false)
-		T.expect(Binding.ruleFrom(premium, "shop")).toBe("equip")
+		T.expect(Binding.ruleOf(premium)).toBe("equip")
+		T.expect(Binding.ruleFrom(premium, "shop")).toBe("pickup")
 		T.expect(Binding.bindsOnEquip(premium)).toBe(true)
 		T.expect(Binding.tooltipKey(premium)).toBe("tooltip.bindOnEquip")
 		Binding.onEquip(premium)
 		T.expect(premium.bound).toBe(true)
 	end)
 
-	-- Protection, Unbinding, Oblivion and Renewal were free before 2026-10-31 and stay so (owner: less binding)
-	local FREE_IN_SHOP =
+	-- AUD-sklep (2026-12-15, audit sklep-robux P1): everything from the premium shop binds on pickup, for good; the
+	-- scrolls keep their own rule "none" elsewhere (loot, vendors)
+	local FREE_RULE =
 		{ scroll_protection = true, scroll_unbind = true, scroll_oblivion = true, scroll_skillreset = true }
 
-	T.it("the premium shop: scrolls free, backpacks on equip, the elixir, stones, Transmutation on pickup", function()
+	T.it("the premium shop: everything bound on pickup and for good (Roblox paid item trading)", function()
 		local seen = 0
 		for _, entry in Products.shop do
 			local def = entry.kind == "item" and entry.itemId and Items.get(entry.itemId)
 			if def then
 				seen += 1
 				local item = Binding.apply(ItemRoll.makeStack(def.id, entry.n or 1, uid()), "shop")
-				local want = if FREE_IN_SHOP[def.id]
-					then { false, "none" }
-					elseif def.category == "backpack" then { false, "equip" }
-					else { true, "pickup" }
-				T.expect({ def.id, item.bound, Binding.ruleOf(item) }).toEqual({ def.id, want[1], want[2] })
+				local own = if FREE_RULE[def.id] then "none" elseif def.category == "backpack" then "equip" else "pickup"
+				T.expect({ def.id, item.bound, Binding.canUnbind(item), Binding.ruleOf(item) })
+					.toEqual({ def.id, true, false, own })
 			end
 		end
 		T.expect(seen >= 10).toBe(true)
@@ -205,7 +205,8 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 		local worn = gear("sword1h_30", Rarities.UNIQUE)
 		worn.bound = true
 		T.expect(Binding.apply(worn, "drop").bound).toBe(true)
-		T.expect(Binding.apply(stack("scroll_unbind"), "shop").bound).toBe(false)
+		T.expect(Binding.apply(stack("scroll_unbind"), "gold").bound).toBe(false)
+		T.expect(Binding.apply(stack("scroll_unbind"), "shop").bound).toBe(true)
 		T.expect(Binding.apply(stack("stone_return"), "premium").bound).toBe(true)
 	end)
 

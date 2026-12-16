@@ -308,7 +308,7 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 									task.spawn(function()
 										local ok, err = Net.Invoke("Craft", recipe.id)
 										if ok then
-											Sounds.play("levelUp")
+											Sounds.play("craft")
 											Toast.push(
 												Text.now(
 													"smith.crafted",

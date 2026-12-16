@@ -43,7 +43,7 @@ end
 function Common.claimGoal(index: number)
 	task.spawn(function()
 		if Common.invoke("GuildClaimGoal", index) then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 			Toast.push(Text.now("guild.goal.claimedToast", { shards = GuildProgressData.Rules.claimShards }), "success")
 		end
 	end)

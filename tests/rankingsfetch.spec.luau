@@ -26,8 +26,8 @@ local function responses(): Build.Responses
 		week = WEEK,
 		boards = {
 			level = { entries = OpenCloud.orderedEntries(Answers.ordered.level) },
-			guild = { entries = OpenCloud.orderedEntries(Answers.ordered.guild) },
-			exp_week = { items = OpenCloud.sortedItems(Answers.sorted3) },
+			guild_week = { items = OpenCloud.sortedItems(Answers.guildWeek) },
+			week = { items = OpenCloud.sortedItems(Answers.week) },
 			hof_mage = { list = Answers.hofMage.value.entries },
 		},
 		meta = meta,
@@ -53,14 +53,13 @@ local function mockDeps(): (OpenCloud.Deps & { now: () -> number }, { calls: num
 			if string.find(url, "ordered-data-stores", 1, true) then
 				if string.find(url, "Vaelthorn_LB_v1_level/", 1, true) then
 					body = Answers.ordered.level
-				elseif string.find(url, "Vaelthorn_LB_v1_guild/", 1, true) then
-					body = Answers.ordered.guild
 				else
 					body = { orderedDataStoreEntries = {} }
 				end
 			elseif string.find(url, "sorted-maps", 1, true) then
-				body = if string.find(url, `exp_week_{WEEK}`, 1, true)
-					then Answers.sorted3
+				body = if string.find(url, `guild_week_{WEEK}`, 1, true)
+					then Answers.guildWeek
+					elseif string.find(url, `week_{WEEK}`, 1, true) then Answers.week
 					else { memoryStoreSortedMapItems = {} }
 			elseif string.find(url, "Vaelthorn_LBMeta_v1", 1, true) then
 				local key = string.match(url, "/entries/([^/?]+)$") or ""
@@ -102,9 +101,9 @@ T.describe("Rankings fetch (S125)", function()
 		T.expect(level.rows[1])
 			.toEqual({ rank = 1, name = "Aria", class = "Mage", guild = "ORD", level = 100, value = 100 })
 		T.expect(level.rows[2]).toEqual({ rank = 2, name = "Borin", class = "Warrior", level = 63, value = 63 })
-		local guild = board(file, "guild")
-		T.expect(guild.rows[1]).toEqual({ rank = 1, name = "Order", guild = "ORD", members = 12, value = 300 })
-		local week = board(file, "exp_week")
+		local guild = board(file, "guild_week")
+		T.expect(guild.rows[1]).toEqual({ rank = 1, name = "Order", guild = "ORD", members = 12, value = 3000 })
+		local week = board(file, "week")
 		T.expect(week.week).toBe(WEEK)
 		T.expect(week.bracket).toBeNil()
 		T.expect(#week.rows).toBe(2)
@@ -123,7 +122,7 @@ T.describe("Rankings fetch (S125)", function()
 		for _, word in { '"userId"', '"charId"', '"cid"', '"key"', '"u"', '"shards"', '"productId"', '"robux"' } do
 			T.expect({ word, string.find(text, word, 1, true) == nil }).toEqual({ word, true })
 		end
-		for _, key in { "111_1", "222_2", "333_1", "555_1", "g_abc" } do
+		for _, key in { "111_1", "222_2", "333_1", "555_w", "g_abc" } do
 			T.expect({ key, string.find(text, key, 1, true) == nil }).toEqual({ key, true })
 		end
 	end)

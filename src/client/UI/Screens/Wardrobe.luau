@@ -136,7 +136,7 @@ local function invoke(name: string, ...: any)
 	task.spawn(function()
 		local ok, err = Net.Invoke(name, table.unpack(args, 1, args.n))
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		else
 			NetCall.fail(err)
 		end
@@ -263,6 +263,9 @@ local function obtainText(use: Fusion.Use, def: Cosmetics.Def): string
 	elseif obtain and obtain.merchant then
 		-- S159w: the wandering merchant's caravan dyes (gold, one a visit)
 		return Text.get(use, "wardrobe.obtain.merchant", { price = WanderingMerchantData.dyePrice })
+	elseif obtain and obtain.login then
+		-- powroty 2026-12-15: a milestone of the Wanderer's Calendar
+		return Text.get(use, "wardrobe.obtain.login")
 	elseif obtain and obtain.tutorial then
 		-- S155: the tutorial reward of a new character at level 5; start-R02: or a level gift's look (GIFTS cosmetic)
 		local level = TutorialData.REWARD_LEVEL
@@ -412,7 +415,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			replay(def)
 		end
 		if def.kind == "levelup" then
-			Sounds.play("levelUp")
+			Sounds.play("fanfare")
 		end
 	end
 

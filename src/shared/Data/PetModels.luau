@@ -18,6 +18,12 @@ PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pi
 -- skinned model (tools/pets); until it is imported it wears the fox's (FALLBACK).
 PetModels.MODEL = table.freeze({
 	pet_s1_snowfox = "pet_snowfox",
+	-- powroty/przepustka 2026-12-15: the pass's new pets wear an existing rig in their own colours
+	pet_s1_snowpup = "pet_hound",
+	pet_s1_icewolf = "pet_hound",
+	pet_s2_wolfpup = "pet_hound",
+	pet_s2_duskwolf = "pet_hound",
+	pet_s2_nightowl = "pet_owl",
 } :: { [string]: string })
 
 -- A model name -> the model used while it is not in Assets.Pets.

@@ -1978,7 +1978,9 @@ local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops:
 	end
 end
 
-function VfxController.Preview(model: Model, skillId: string, target: Model?)
+-- PROMO-AKTORZY 2026-12-15: `ally` (the film actors' heals, Admin/FilmActors) is who a heal, buff or shield lands on
+-- instead of the model itself.
+function VfxController.Preview(model: Model, skillId: string, target: Model?, ally: Model?)
 	local skill = SkillData.get(skillId)
 	if not skill or skill.type == "passive" then
 		return
@@ -2113,7 +2115,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			or skill.type == "heal"
 			or skill.type == "resurrect"
 		then
-			data.t = id or model
+			data.t = if ally and ally.Parent then ally else id or model
 			data.d = 2
 		elseif skill.type == "guard" then
 			data.t = id or model

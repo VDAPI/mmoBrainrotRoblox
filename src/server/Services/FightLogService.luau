@@ -263,20 +263,25 @@ function FightLogService.End(id: number, outcome: FightStats.Outcome, extras: Ex
 			QuestEvents.fire(player, "dodge", { n = own.dodged })
 		end
 		local ids = partyIdsOf(entry, player)
+		local standing = if points then { points = points, userId = player.UserId } else nil
 		if fight.kind == "field" then
-			-- walka-C: the player's own fight, any blow dealt or taken counts
+			-- walka-C: the player's own fight, any blow dealt or taken counts (no feats of the Kronika: the field
+			-- fight is every ordinary hunt, the feats were written for real fights)
 			ids = { player.UserId }
 			if not own or (own.dmg <= 0 and own.taken <= 0) then
 				continue
 			end
-		elseif not FightStats.worthSending(fight, ids, CFG.minSeconds) then
-			continue
+		else
+			-- powroty/kronika: what the fight proves for the feats of the Kronika (AchievementService)
+			QuestEvents.fire(player, "fight", FightStats.deedView(fight, ids, player.UserId, os.time(), standing))
+			if not FightStats.worthSending(fight, ids, CFG.minSeconds) then
+				continue
+			end
 		end
 		local ring = hitsOf[player]
 		local hits = if ring
 			then LastHits.view(LastHits.last(ring, CFG.lastHits, fight.startedAt), fight.endedAt or os.clock())
 			else {}
-		local standing = if points then { points = points, userId = player.UserId } else nil
 		local summary = FightStats.summary(fight, ids, nil, standing)
 		Net.Fire(player, "FightSummary", {
 			kind = fight.kind,

@@ -1,23 +1,30 @@
 --!strict
--- Auction window, "Browse" tab: filters on the left (category, class, rarity, level range, name, price
--- order), results on the right (icon, name in rarity colour, level, price, time left, seller, "Buy" with a
--- confirmation) and paging. Clicking a row loads the full item (bonuses) for its tooltip.
--- Owner 2026-11-10 (UI plan L10): "Szukaj" stays in sight. The filters scroll over the button pinned to the bottom,
--- the results over the pager (Logic/GearLayout.auctionBrowse, from the view's measured size); on a phone the button
--- was the last of eight filters, under the window's edge. Review 2026-11-10: the size comes without the window's
--- opening motion (UI/ViewSize), so the pinned parts no longer slide while the window opens. Adoption stage (UI package
--- D after C, 2026-11-10): "Szukaj" and the pager stand in the window's Footer (one row: the button under the filters,
--- the pager under the results), and the filters and the results take the body's whole height. Review 2026-11-11: the
--- pager's line wraps (two lines of Small 17 in the row) and no longer runs under ◀ / ▶ on a 667x375 phone.
+-- Auction window, "Browse" tab: a chip strip over the results (filters, "Dla mnie", the categories), the results
+-- (icon, name in rarity colour, the main value and its change, level, time left, seller; the price, per piece for a
+-- stack; "Buy" with a confirmation) and paging. Clicking a row loads the full item (bonuses) for its tooltip.
+-- Owner 2026-11-10 (UI plan L10): "Szukaj" stays in sight, in the window's Footer with the pager (UI package D);
+-- review 2026-11-11: the pager's line wraps (two lines of Small 17 in the row).
+-- Auction v2 (2026-12-15, audit R01):
+--   P1  the window opens with results ("Dla mnie": the character's class, up to its level, Market.Auction.forMeLevels
+--       levels back); a row says whether the item is worth a look: the main value with ▲ / ▼ against the worn item
+--       (Logic/AuctionRow), the level, a red frame for another class or a too high level.
+--   P4  the 250-px filter column is gone (on a 667-px phone it left the names ~45 px): "Filtry ▼" opens the filters
+--       above the results (rarity as coloured dots, class, level, name, order), armour and jewellery get slot chips;
+--       every target is 44 px and every change searches at once (typed fields after a short pause).
+--   P5  stacks show the price per piece and sort by it (server); materials and consumables sell in parts (the quantity
+--       in the confirmation).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Auction = require(ReplicatedStorage.Shared.Logic.Auction)
+local AuctionRow = require(ReplicatedStorage.Shared.Logic.AuctionRow)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
+local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Market = require(ReplicatedStorage.Shared.Data.Market)
@@ -27,6 +34,7 @@ local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
@@ -34,71 +42,92 @@ local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+type Use = Fusion.Use
 
 -- the view's size on PC (1080 x 700: under the window's tabs, above its footer) until it is measured
 local AREA_PC = { w = 1036, h = 494 }
+local TOUCH = GearLayout.TOUCH
+local ROW = 64
+local PRICE_W = 130 -- the price column (the whole price over the price per piece)
+local BUY_W = 100
+local TYPE_PAUSE = 0.7 -- seconds after the last key in a typed filter before it searches
 
--- Cycles through options on click: { value, labelKey }.
-local function cycleButton(
-	scope: Scope,
-	order: number,
-	value: Fusion.Value<any>,
-	options: { { value: any, label: (use: Fusion.Use) -> string } }
-): Instance
-	return Button(scope, {
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 40),
-		TextSize = Theme.TextSize.Small,
-		Text = scope:Computed(function(use): string
-			local current = use(value)
-			for _, option in options do
-				if option.value == current then
-					return option.label(use)
-				end
-			end
-			return options[1].label(use)
-		end),
-		OnClick = function()
-			local current = Fusion.peek(value)
-			local index = 1
-			for i, option in options do
-				if option.value == current then
-					index = i
-				end
-			end
-			value:set(options[index % #options + 1].value)
-		end,
-	})
+-- the Locale key of a slot group's name ("ring" -> the ring slot's name)
+local function slotKey(slot: string): string
+	return if slot == "ring" then "slot.ring1" else `slot.{slot}`
+end
+
+local function escape(text: string): string
+	return (string.gsub(string.gsub(string.gsub(text, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
+end
+
+local function colored(text: string, color: Color3): string
+	return `<font color="#{color:ToHex()}">{text}</font>`
+end
+
+-- 61.7 -> "61,7" (the language's decimal mark) under 100, whole numbers above
+local function unitText(use: Use, unit: number): string
+	if unit >= 100 or unit == math.floor(unit) then
+		return Format.number(unit)
+	end
+	return (string.gsub(string.format("%.1f", unit), "%.", Text.get(use, "format.decimal")))
 end
 
 local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Instance, Footer: Fusion.Child }
 	local category = scope:Value(nil :: string?)
+	local slot = scope:Value(nil :: string?)
 	local class = scope:Value(nil :: string?)
 	local rarity = scope:Value(nil :: number?)
 	local minLevel = scope:Value("")
 	local maxLevel = scope:Value("")
 	local nameText = scope:Value("")
 	local descending = scope:Value(false)
+	local forMe = scope:Value(true)
+	local filtersOpen = scope:Value(false)
 	local page = scope:Value(1)
 	local result = scope:Value(nil :: any)
 	local loading = scope:Value(false)
 	local fullItems = scope:Value({} :: { [string]: any })
+	local pending: number? = nil -- a page asked for while a search was running
+	local alive = true -- the tab's scope still stands (a typed filter's pause may end after the tab closed)
+	table.insert(scope, function()
+		alive = false
+	end)
+
+	-- the filter as the server reads it; "Dla mnie" narrows the class and the levels to the character
+	local function filter(): { [string]: any }
+		local f: { [string]: any } = {
+			category = Fusion.peek(category),
+			slot = Fusion.peek(slot),
+			class = Fusion.peek(class),
+			rarity = Fusion.peek(rarity),
+			minLevel = tonumber(Fusion.peek(minLevel)),
+			maxLevel = tonumber(Fusion.peek(maxLevel)),
+			text = Fusion.peek(nameText),
+		}
+		if Fusion.peek(forMe) then
+			local level = State.Get({ "character", "level" }) or 1
+			f.class = f.class or State.Get({ "character", "class" })
+			f.maxLevel = math.min(f.maxLevel or level, level)
+			f.minLevel = math.max(f.minLevel or 1, level - Market.Auction.forMeLevels + 1)
+		end
+		return f
+	end
 
 	local function run(targetPage: number)
+		if not alive then
+			return
+		end
 		if Fusion.peek(loading) then
+			pending = targetPage
 			return
 		end
 		loading:set(true)
 		task.spawn(function()
-			local filter = {
-				category = Fusion.peek(category),
-				class = Fusion.peek(class),
-				rarity = Fusion.peek(rarity),
-				minLevel = tonumber(Fusion.peek(minLevel)),
-				maxLevel = tonumber(Fusion.peek(maxLevel)),
-				text = Fusion.peek(nameText),
-			}
-			local ok, data = Net.Invoke("AuctionSearch", filter, targetPage, Fusion.peek(descending))
+			local ok, data = Net.Invoke("AuctionSearch", filter(), targetPage, Fusion.peek(descending))
+			if not alive then
+				return
+			end
 			loading:set(false)
 			if ok then
 				result:set(data)
@@ -107,7 +136,27 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 				Sounds.play("error")
 				Toast.push(Text.now(data or "error.internal"), "error")
 			end
+			local again = pending
+			pending = nil
+			if again then
+				run(again)
+			end
 		end)
+	end
+
+	-- typed fields search after a short pause (every key would be a request)
+	local typed = 0
+	local function later()
+		typed += 1
+		local mine = typed
+		task.delay(TYPE_PAUSE, function()
+			if mine == typed then
+				run(1)
+			end
+		end)
+	end
+	for _, field in { minLevel, maxLevel, nameText } do
+		scope:Observer(field):onChange(later)
 	end
 
 	local function loadDetails(id: string)
@@ -124,91 +173,375 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		end)
 	end
 
+	local function bought(name: string, ok: boolean, err: string?): (boolean, string?)
+		run(Fusion.peek(page))
+		if not ok then
+			return false, Text.now(err or "error.internal")
+		end
+		Sounds.play("buy")
+		Toast.push(Text.now(err or "auction.bought", { item = name }), "success")
+		return true, nil
+	end
+
 	local function confirmBuy(entry: any)
 		local name = ItemText.name(entry.item.id, entry.item.up, entry.item.el)
+		local n = entry.item.n or 1
+		if not entry.part then
+			showModal({
+				Title = Text.now("auction.buy.title"),
+				Message = Text.now("auction.buy.confirm", {
+					item = if n > 1 then `{name} x{n}` else name,
+					price = Format.number(entry.price),
+				}),
+				ConfirmText = Text.now("auction.buy"),
+				CancelText = Text.now("common.cancel"),
+				OnConfirm = function(): (boolean, string?)
+					local ok, err = Net.Invoke("AuctionBuy", entry.id, entry.price)
+					return bought(name, ok, err)
+				end,
+			})
+			return
+		end
+		-- P5: part of the stack (the whole stack when the quantity is all of it)
+		local qty = scope:Value(n)
+		local function parse(text: string): number?
+			local q = tonumber(text)
+			return if q and q == math.floor(q) and q >= 1 and q <= n then q else nil
+		end
 		showModal({
 			Title = Text.now("auction.buy.title"),
-			Message = Text.now("auction.buy.confirm", {
-				item = if entry.item.n > 1 then `{name} x{entry.item.n}` else name,
-				price = Format.number(entry.price),
-			}),
+			Message = scope:Computed(function(use): string
+				local q = use(qty)
+				if q >= n then
+					return Text.get(use, "auction.buy.confirm", {
+						item = `{name} x{n}`,
+						price = Format.number(entry.price),
+					})
+				end
+				return Text.get(use, "auction.buy.part", {
+					n = q,
+					max = n,
+					price = Format.number(Auction.partPrice(entry.price, n, q)),
+				})
+			end),
+			Input = {
+				Initial = tostring(n),
+				MaxLength = 5,
+				Placeholder = Text.now("auction.buy.qty", { max = n }),
+				OnChange = function(text: string)
+					local q = parse(text)
+					if q then
+						qty:set(q)
+					end
+				end,
+			},
 			ConfirmText = Text.now("auction.buy"),
 			CancelText = Text.now("common.cancel"),
-			OnConfirm = function(): (boolean, string?)
-				local ok, err = Net.Invoke("AuctionBuy", entry.id, entry.price)
-				if not ok then
-					run(Fusion.peek(page))
-					return false, Text.now(err or "error.internal")
+			OnConfirm = function(text: string): (boolean, string?)
+				local q = parse(text)
+				if not q then
+					return false, Text.now("auction.buy.qty", { max = n })
 				end
-				Sounds.play("levelUp")
-				Toast.push(Text.now(err or "auction.bought", { item = name }), "success")
-				run(Fusion.peek(page))
-				return true, nil
+				local ok, err
+				if q >= n then
+					ok, err = Net.Invoke("AuctionBuy", entry.id, entry.price)
+				else
+					ok, err = Net.Invoke("AuctionBuy", entry.id, entry.price, q, n)
+				end
+				return bought(name, ok, err)
 			end,
 		})
 	end
 
-	-- Filters ------------------------------------------------------------------------------------
-	local categoryButtons = {}
+	-- Chips ---------------------------------------------------------------------------------------
+	-- A button as wide as its label, touch high; primary while selected.
+	local function chip(
+		s: Scope,
+		order: number,
+		label: Fusion.UsedAs<string>,
+		selected: (use: Use) -> boolean,
+		onClick: () -> ()
+	): Instance
+		return Button(s, {
+			LayoutOrder = order,
+			Size = s:Computed(function(use): UDim2
+				local width = TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, Theme.TextSize.Small)
+				return UDim2.fromOffset(math.max(TOUCH, width + 32), TOUCH)
+			end),
+			TextSize = Theme.TextSize.Small,
+			Variant = s:Computed(function(use): any
+				return if selected(use) then "primary" else "secondary"
+			end),
+			Text = label,
+			OnClick = onClick,
+		})
+	end
+
+	-- A row of chips scrolling sideways when it does not fit.
+	local function strip(s: Scope, order: number, children: any, props: { [any]: any }?): Instance
+		local frame: { [any]: any } = {
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, TOUCH + 6),
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.X,
+			ScrollingDirection = Enum.ScrollingDirection.X,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 4,
+			[Children] = {
+				s:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 6),
+				}),
+				s:New("UIPadding")({ PaddingLeft = UDim.new(0, Theme.Stroke.Room) }),
+				children,
+			},
+		}
+		if props then
+			for k, v in props do
+				frame[k] = v
+			end
+		end
+		return s:New("ScrollingFrame")(frame :: any)
+	end
+
+	-- a small label in front of a row of chips
+	local function rowLabel(s: Scope, key: string): Instance
+		return s:New("TextLabel")({
+			LayoutOrder = 0,
+			Size = s:Computed(function(use): UDim2
+				local text = Text.get(use, key)
+				local width = TextMeasure.width(use, text, Theme.Fonts.BodyMedium, Theme.TextSize.Small)
+				return UDim2.fromOffset(width + 4, TOUCH)
+			end),
+			BackgroundTransparency = 1,
+			Text = Text.T(s, key),
+			FontFace = Theme.Fonts.BodyMedium,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.TextMuted,
+		})
+	end
+
+	local function changed()
+		run(1)
+	end
+
+	-- the top strip: "Filtry ▼" ("Filtry ▲" while open), "Dla mnie", the categories
+	local filtersLabel = scope:Computed(function(use): string
+		return Text.get(use, if use(filtersOpen) then "auction.filters.open" else "auction.filters")
+	end)
+	local barChips: { Instance } = {
+		chip(scope, 1, filtersLabel, function(use)
+			return use(filtersOpen)
+		end, function()
+			filtersOpen:set(not Fusion.peek(filtersOpen))
+		end),
+		chip(scope, 2, Text.T(scope, "auction.forMe"), function(use)
+			return use(forMe)
+		end, function()
+			forMe:set(not Fusion.peek(forMe))
+			changed()
+		end),
+	}
 	local allCategories: { { id: string?, nameKey: string } } = { { id = nil, nameKey = "auction.category.all" } }
 	for _, c in Market.categories do
 		table.insert(allCategories, { id = c.id, nameKey = c.nameKey })
 	end
 	for i, c in allCategories do
 		table.insert(
-			categoryButtons,
-			Button(scope, {
-				LayoutOrder = i,
-				Size = UDim2.new(1, 0, 0, 34),
-				TextSize = Theme.TextSize.Small,
-				Variant = scope:Computed(function(use): any
-					return if use(category) == c.id then "primary" else "secondary"
-				end),
-				Text = Text.T(scope, c.nameKey),
-				OnClick = function()
-					category:set(c.id)
-					run(1)
-				end,
-			})
+			barChips,
+			chip(scope, 2 + i, Text.T(scope, c.nameKey), function(use)
+				return use(category) == c.id
+			end, function()
+				category:set(c.id)
+				slot:set(nil)
+				changed()
+			end)
 		)
 	end
 
-	local classOptions: { { value: any, label: (use: Fusion.Use) -> string } } = {
-		{
-			value = nil,
-			label = function(use)
-				return Text.get(use, "auction.filter.anyClass")
+	-- the slot chips of armour and jewellery (helmet / armour / gloves / boots, ring / necklace / talisman)
+	local slotStrip = scope:Computed(function(use, s: Scope): any
+		local c = use(category)
+		local entry = if c then Market.getCategory(c) else nil
+		if not entry or not entry.slots or #entry.slots < 2 then
+			return nil
+		end
+		local chips: { Instance } = {
+			chip(s, 1, Text.T(s, "auction.filter.anyShort"), function(use2)
+				return use2(slot) == nil
+			end, function()
+				slot:set(nil)
+				changed()
+			end),
+		}
+		for i, id in entry.slots do
+			table.insert(
+				chips,
+				chip(s, i + 1, Text.T(s, slotKey(id)), function(use2)
+					return use2(slot) == id
+				end, function()
+					slot:set(id)
+					changed()
+				end)
+			)
+		end
+		return strip(s, 1, chips)
+	end)
+
+	-- rarity as coloured dots ("Dowolna" first)
+	local function dot(s: Scope, order: number, id: number): Instance
+		return s:New("TextButton")({
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(TOUCH, TOUCH),
+			AutoButtonColor = false,
+			Text = "",
+			BackgroundColor3 = Theme.Paper.Raised,
+			BackgroundTransparency = 0.2,
+			[Fusion.OnEvent("Activated")] = function()
+				rarity:set(if Fusion.peek(rarity) == id then nil else id)
+				changed()
 			end,
-		},
-	}
-	for _, id in Classes.order do
-		local def = Classes.get(id)
-		table.insert(classOptions, {
-			value = id,
-			label = function(use)
-				return if def then Text.get(use, def.nameKey) else id
-			end,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+				s:New("UIStroke")({
+					Thickness = 3,
+					Color = Theme.Paper.Heading,
+					Transparency = s:Computed(function(use): number
+						return if use(rarity) == id then 0 else 1
+					end),
+				}),
+				s:New("Frame")({
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(22, 22),
+					BackgroundColor3 = ItemText.rarityColor(id),
+					[Children] = s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+				}),
+			},
 		})
 	end
-	local rarityOptions: { { value: any, label: (use: Fusion.Use) -> string } } = {
-		{
-			value = nil,
-			label = function(use)
-				return Text.get(use, "auction.filter.anyRarity")
-			end,
-		},
+	local rarityChips: { Instance } = {
+		rowLabel(scope, "auction.filter.rarity"),
+		chip(scope, 1, Text.T(scope, "auction.filter.anyShort"), function(use)
+			return use(rarity) == nil
+		end, function()
+			rarity:set(nil)
+			changed()
+		end),
 	}
-	for id, def in Rarities.list do
-		table.insert(rarityOptions, {
-			value = id,
-			label = function(use)
-				return Text.get(use, def.nameKey)
-			end,
-		})
+	for id in Rarities.list do
+		table.insert(rarityChips, dot(scope, id + 1, id))
 	end
 
-	-- the filters and the results (GearLayout.auctionBrowse) from the view's own size; "Szukaj" and the pager in the
-	-- footer's row, under them
+	local classChips: { Instance } = {
+		rowLabel(scope, "auction.filter.class"),
+		chip(scope, 1, Text.T(scope, "auction.filter.anyShort"), function(use)
+			return use(class) == nil
+		end, function()
+			class:set(nil)
+			changed()
+		end),
+	}
+	for i, id in Classes.order do
+		local def = Classes.get(id)
+		table.insert(
+			classChips,
+			chip(scope, i + 1, if def then Text.T(scope, def.nameKey) else id, function(use)
+				return use(class) == id
+			end, function()
+				class:set(if Fusion.peek(class) == id then nil else id)
+				changed()
+			end)
+		)
+	end
+
+	local sortLabel = scope:Computed(function(use): string
+		return Text.get(use, if use(descending) then "auction.sort.desc" else "auction.sort.asc")
+	end)
+	local fieldsRow = scope:New("Frame")({
+		LayoutOrder = 4,
+		Size = UDim2.new(1, 0, 0, 52),
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 6),
+			}),
+			scope:New("UIPadding")({ PaddingLeft = UDim.new(0, Theme.Stroke.Room) }),
+			TextInput(scope, {
+				LayoutOrder = 1,
+				Size = UDim2.fromOffset(96, 46),
+				Text = minLevel,
+				MaxLength = 3,
+				Placeholder = Text.T(scope, "auction.filter.minLevel"),
+			}),
+			TextInput(scope, {
+				LayoutOrder = 2,
+				Size = UDim2.fromOffset(96, 46),
+				Text = maxLevel,
+				MaxLength = 3,
+				Placeholder = Text.T(scope, "auction.filter.maxLevel"),
+			}),
+			scope:New("Frame")({
+				LayoutOrder = 3,
+				Size = UDim2.fromOffset(160, 46),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+					TextInput(scope, {
+						Size = UDim2.new(1, 0, 0, 46),
+						Text = nameText,
+						MaxLength = 40,
+						Placeholder = Text.T(scope, "auction.filter.name"),
+						OnSubmit = function()
+							typed += 1
+							run(1)
+						end,
+					}),
+				},
+			}),
+			chip(scope, 4, sortLabel, function()
+				return false
+			end, function()
+				descending:set(not Fusion.peek(descending))
+				changed()
+			end),
+		},
+	})
+
+	local filterPanel = scope:New("Frame")({
+		LayoutOrder = 0,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(filtersOpen) or use(slotStrip) ~= nil
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+			slotStrip :: any,
+			scope:New("Frame")({
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Visible = filtersOpen,
+				[Children] = {
+					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+					strip(scope, 2, rarityChips),
+					strip(scope, 3, classChips),
+					fieldsRow,
+				},
+			}),
+		},
+	})
+
+	-- Layout ------------------------------------------------------------------------------------------
 	local view = ViewSize.new(scope)
 	local layout = scope:Computed(function(use): GearLayout.AuctionBrowse
 		return GearLayout.auctionBrowse(use(view.size) or AREA_PC)
@@ -223,8 +556,8 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 				return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
 			end)
 	end
-	local filtersAt, filtersSize = place(function(l)
-		return l.filters
+	local barAt, barSize = place(function(l)
+		return l.bar
 	end)
 	local searchAt, searchSize = place(function(l)
 		return l.search
@@ -236,81 +569,9 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		return l.pager
 	end)
 
-	local filters = scope:New("ScrollingFrame")({
-		Position = filtersAt,
-		Size = filtersSize,
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
-		[Children] = {
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
-			scope:New("UIPadding")({
-				PaddingRight = UDim.new(0, 8),
-				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-				PaddingTop = UDim.new(0, Theme.Stroke.Room),
-			}),
-			scope:New("Frame")({
-				LayoutOrder = 1,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3) }),
-					categoryButtons :: any,
-				},
-			}),
-			cycleButton(scope, 2, class, classOptions),
-			cycleButton(scope, 3, rarity, rarityOptions),
-			scope:New("Frame")({
-				LayoutOrder = 4,
-				Size = UDim2.new(1, 0, 0, 48),
-				BackgroundTransparency = 1,
-				[Children] = {
-					TextInput(scope, {
-						Size = UDim2.new(0.5, -4, 0, 46),
-						Text = minLevel,
-						MaxLength = 3,
-						Placeholder = Text.T(scope, "auction.filter.minLevel"),
-					}),
-					TextInput(scope, {
-						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.fromScale(1, 0),
-						Size = UDim2.new(0.5, -4, 0, 46),
-						Text = maxLevel,
-						MaxLength = 3,
-						Placeholder = Text.T(scope, "auction.filter.maxLevel"),
-					}),
-				},
-			}),
-			TextInput(scope, {
-				LayoutOrder = 5,
-				Size = UDim2.new(1, 0, 0, 46),
-				Text = nameText,
-				MaxLength = 40,
-				Placeholder = Text.T(scope, "auction.filter.name"),
-				OnSubmit = function()
-					run(1)
-				end,
-			}),
-			cycleButton(scope, 6, descending, {
-				{
-					value = false,
-					label = function(use)
-						return Text.get(use, "auction.sort.asc")
-					end,
-				},
-				{
-					value = true,
-					label = function(use)
-						return Text.get(use, "auction.sort.desc")
-					end,
-				},
-			}),
-		},
-	})
-	-- in the footer, under the filters
+	local bar = strip(scope, 1, barChips, { Position = barAt, Size = barSize })
+
+	-- in the footer, at its left
 	local search = Button(scope, {
 		Position = searchAt,
 		Size = searchSize,
@@ -333,6 +594,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 			table.insert(
 				list,
 				s:New("TextLabel")({
+					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, 60),
 					BackgroundTransparency = 1,
 					Text = Text.get(use, "auction.noResults"),
@@ -343,17 +605,46 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 			)
 		end
 		local now = Workspace:GetServerTimeNow()
+		local character = State.Get({ "character" })
 		local level = State.Get({ "character", "level" }) or 1
+		local classId = State.Get({ "character", "class" }) or ""
+		local equipment = State.Get({ "character", "equipment" })
+		local context = ItemScore.contextFor(character)
 		for i, entry in data.results do
 			local item = s:Computed(function(use2): any
 				return use2(fullItems)[entry.id] or entry.item
 			end)
 			local name = ItemText.get(use, entry.item.id, entry.item.up, entry.item.el)
+			local n = entry.item.n or 1
+			local wrongClass = not AuctionRow.fits(entry.classes, 1, classId, 1)
+			local fits = AuctionRow.fits(entry.classes, entry.level, classId, level)
+			-- the second line: main value and its change, level, other class, time left, seller
+			local parts: { string } = {}
+			local main = AuctionRow.mainValue(entry.item)
+			if main then
+				local text = Text.get(use, `auction.row.{main.kind}`, { v = Format.number(main.value) })
+				local change = if type(equipment) == "table"
+					then AuctionRow.change(entry.item, equipment, context)
+					else nil
+				if change and change > 0 then
+					text ..= " " .. colored(`▲ +{Format.number(change)}`, Theme.Paper.Success)
+				elseif change and change < 0 then
+					text ..= " " .. colored(`▼ −{Format.number(-change)}`, Theme.Paper.Danger)
+				end
+				table.insert(parts, text)
+			end
+			local levelText = Text.get(use, "auction.filter.level") .. ` {entry.level}`
+			table.insert(parts, if entry.level > level then colored(levelText, Theme.Paper.Danger) else levelText)
+			if wrongClass then
+				table.insert(parts, colored(Text.get(use, "auction.row.otherClass"), Theme.Paper.Danger))
+			end
+			table.insert(parts, Format.time(entry.expiresAt - now))
+			table.insert(parts, escape(tostring(entry.seller)))
 			table.insert(
 				list,
 				s:New("TextButton")({
 					LayoutOrder = i,
-					Size = UDim2.new(1, 0, 0, 64),
+					Size = UDim2.new(1, 0, 0, ROW),
 					AutoButtonColor = false,
 					Text = "",
 					BackgroundColor3 = Theme.Paper.Raised,
@@ -363,6 +654,13 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 					end,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						-- P1: a red frame when the character cannot use it (class or level)
+						s:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Thickness = 2,
+							Color = Theme.Paper.Danger,
+							Enabled = not fits,
+						}),
 						ItemSlot(s, {
 							SlotId = `view:auc:{entry.id}`,
 							Item = item,
@@ -371,9 +669,9 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 						}),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(68, 6),
-							Size = UDim2.new(1, -330, 0, 26),
+							Size = UDim2.new(1, -(68 + PRICE_W + BUY_W + 24), 0, 26),
 							BackgroundTransparency = 1,
-							Text = if entry.item.n > 1 then `{name} x{entry.item.n}` else name,
+							Text = if n > 1 then `{name} x{n}` else name,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Body,
 							TextColor3 = ItemText.rarityName(entry.item.rarity, "paper"),
@@ -382,23 +680,20 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 						}),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(68, 34),
-							Size = UDim2.new(1, -330, 0, 22),
+							Size = UDim2.new(1, -(68 + PRICE_W + BUY_W + 24), 0, 22),
 							BackgroundTransparency = 1,
-							Text = Text.get(use, "auction.row", {
-								level = entry.level,
-								time = Format.time(entry.expiresAt - now),
-								seller = entry.seller,
-							}),
+							RichText = true,
+							Text = table.concat(parts, "  ·  "),
 							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
-							TextColor3 = if entry.level > level then Theme.Paper.Danger else Theme.Paper.TextMuted,
+							TextColor3 = Theme.Paper.TextMuted,
 							TextXAlignment = Enum.TextXAlignment.Left,
 							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
 						s:New("TextLabel")({
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -140, 0.5, 0),
-							Size = UDim2.fromOffset(170, 30),
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.new(1, -(BUY_W + 16), 0, if n > 1 then 6 else 17),
+							Size = UDim2.fromOffset(PRICE_W, 28),
 							BackgroundTransparency = 1,
 							Text = `◉ {Format.number(entry.price)}`,
 							FontFace = Theme.Fonts.BodyBold,
@@ -406,10 +701,26 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 							TextColor3 = Theme.Paper.Heading,
 							TextXAlignment = Enum.TextXAlignment.Right,
 						}),
+						-- P5: the price of one piece under the price of the stack
+						if n > 1
+							then s:New("TextLabel")({
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.new(1, -(BUY_W + 16), 0, 34),
+								Size = UDim2.fromOffset(PRICE_W, 22),
+								BackgroundTransparency = 1,
+								Text = Text.get(use, "auction.unit", {
+									price = unitText(use, Auction.unitPrice(entry.price, n)),
+								}),
+								FontFace = Theme.Fonts.BodyMedium,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = Theme.Paper.Link,
+								TextXAlignment = Enum.TextXAlignment.Right,
+							})
+							else nil :: any,
 						Button(s, {
 							AnchorPoint = Vector2.new(1, 0.5),
 							Position = UDim2.new(1, -8, 0.5, 0),
-							Size = UDim2.fromOffset(120, 44),
+							Size = UDim2.fromOffset(BUY_W, TOUCH),
 							Variant = "primary",
 							TextSize = Theme.TextSize.Small,
 							Text = Text.T(s, if entry.own then "auction.own" else "auction.buy"),
@@ -430,7 +741,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		BackgroundTransparency = 1,
 		[Children] = {
 			view.ruler,
-			filters,
+			bar,
 			scope:New("ScrollingFrame")({
 				Position = resultsAt,
 				Size = resultsSize,
@@ -446,15 +757,18 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 						PaddingTop = UDim.new(0, Theme.Stroke.Room),
 					}),
+					filterPanel,
 					rows :: any,
 				},
 			}),
 		},
 	})
 	view.watch(root)
+	-- P1: the window opens with results ("Dla mnie")
+	task.defer(run, 1)
 	return {
 		View = root,
-		-- one row across the footer: "Szukaj" under the filters, the pager under the results
+		-- one row across the footer: "Szukaj" at its left, the pager beside it
 		Footer = scope:New("Frame")({
 			Name = "BrowseFooter",
 			Size = UDim2.fromScale(1, 1),
@@ -489,9 +803,10 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 								if type(data) ~= "table" then
 									return Text.get(use, "auction.hint")
 								end
+								-- P2: a map held more offers than one read takes: "N+"
 								return Text.get(
 									use,
-									"auction.page",
+									if data.capped then "auction.page.more" else "auction.page",
 									{ page = data.page, pages = data.pages, total = data.total }
 								)
 							end),

@@ -54,7 +54,6 @@ local AutoGrindService = {
 		"MonsterService",
 		"ResourceService",
 		"InventoryService",
-		"MonetizationService",
 		"ZoneService",
 		"PartyService",
 		"PotionService",
@@ -70,7 +69,6 @@ local CombatService: any
 local MonsterService: any
 local ResourceService: any
 local InventoryService: any
-local MonetizationService: any
 local ZoneService: any
 local PartyService: any
 local PotionService: any
@@ -344,7 +342,9 @@ local function step(player: Player)
 		hpPct = if max > 0 then hp / max * 100 else 100,
 		autoPotionHp = AutoPotionService.DrinksHp(player),
 		hasHpPotion = PotionService.HasPotion(player, "hp"),
-		autoLoot = MonetizationService.HasPass(player, "autoLoot"),
+		-- audit przedmioty-lup 2026-12-15: the hunt gathers its loot for free (LootService), so a full backpack stops it
+		-- for everyone (it used to need the Auto-loot pass)
+		autoLoot = true,
 		freeSlots = Inventory.freeSlots(character.inventory, capacity),
 		sinceKill = clock - run.lastKill,
 		manual = run.manual,
@@ -551,7 +551,6 @@ function AutoGrindService.Init(registry)
 	MonsterService = registry.Get("MonsterService")
 	ResourceService = registry.Get("ResourceService")
 	InventoryService = registry.Get("InventoryService")
-	MonetizationService = registry.Get("MonetizationService")
 	ZoneService = registry.Get("ZoneService")
 	PartyService = registry.Get("PartyService")
 	PotionService = registry.Get("PotionService")

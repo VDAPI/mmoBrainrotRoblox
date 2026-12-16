@@ -99,4 +99,21 @@ describe("LootLook", function()
 		expect(look.kind).toBe("pouch")
 		expect(look.item).toBeNil()
 	end)
+
+	-- audyt-plecak2 (rzadkość P4): the drop's colours come from the rarity's data
+	it(
+		"takes every colour from the rarity: Legendary flashes orange, Mythic's name and flash are its one red",
+		function()
+			local Rarities = require("../src/shared/Data/Rarities")
+			local legendary = LootLook.colors(Rarities.LEGENDARY)
+			expect(legendary.flash).toBe(Rarities.get(Rarities.LEGENDARY).hex)
+			expect(legendary.pillar[1]).toBe(Rarities.get(Rarities.LEGENDARY).hex)
+			local mythic = LootLook.colors(Rarities.MYTHIC)
+			expect(mythic.flash).toBe("#FF6A5E")
+			expect(mythic.name).toBe("#FF6A5E")
+			expect(mythic.glow).toBe("#E5302A")
+			local common = LootLook.colors(Rarities.COMMON)
+			expect(common.pillar).toEqual({ common.glow, common.glow })
+		end
+	)
 end)

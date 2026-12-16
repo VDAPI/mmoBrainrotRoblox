@@ -683,7 +683,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - Jakości Mała, Średnia i Duża bez wymagań poziomu; Wielka od 45., Potężna od 70. (S87, `Consumables` `level`,
   `Logic/Potions.requiredLevel`; te same progi dla HP, many i energii, także dla mikstur kupionych wcześniej: sklep,
   plecak i opis pokazują próg, picie poniżej progu odmawia).
-- 3 sloty mikstur na pasku (HP / Mana / Energia), klawisze Z / X / C, na mobile 3 okrągłe przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć.
+- 2 sloty mikstur na pasku (audyt R01, 2026-12-15): życie (Z) i zasób klasy (X: mana albo energia), na telefonie 2 przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć; gdy się skończy, slot pije najbliższą posiadaną (najpierw niższą, potem wyższą; `Logic/Potions.fallback`) i od tej chwili na nią wskazuje.
 - Gildia może dawać zniżkę u lekarza.
 
 ## 10. Alchemik
@@ -722,8 +722,8 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 
 ## 12. Zbieractwo
 
-- **Kopanie**: węzły rud na mapach (Miedź, Żelazo, Srebro, Mithril, Adamantyt wg strefy). Podejdź, przytrzymaj (2.5 s pasek), dostajesz rudę. Węzeł znika i odnawia się po 90 s (indywidualnie dla serwera). Wymaga Kilofa w plecaku (kupowany).
-- **Zioła**: kliknij krzak (1.5 s), zioło; odnowienie 60 s. Bez narzędzia.
+- **Kopanie**: węzły rud na mapach (Miedź, Żelazo, Srebro, Mithril, Adamantyt wg strefy). Podejdź, naciśnij (2.5 s pasek, 3 uderzenia kilofem), dostajesz rudę. Węzeł jest osobisty (2026-12-15): zebrany gaśnie tylko u tego gracza (z zegarem odnowienia), inni widzą go pełnym; odnawia się po 60 s. Wymaga Kilofa w plecaku (kupowany).
+- **Zioła**: kliknij krzak (1.5 s, przyklęk i zerwanie), zioło; odnowienie 45 s, też osobiste. Bez narzędzia.
 - **Łowienie**: na łowiskach, Wędka w plecaku. Minigra: pływak, po „braniu” pojawia się pasek z przesuwającym się wskaźnikiem i zieloną strefą; kliknij/naciśnij w strefie 3 razy z rzędu (strefa się zwęża, wskaźnik przyspiesza na lepszych łowiskach). Porażka = ryba ucieka. Ryby = składnik alchemii + sprzedaż; rzadka szansa na skrzynkę z łupem.
 - Gęstość (po testach S17): **20–25 węzłów rud i 25–30 krzaków ziół na mapę terenową**, 6–10 węzłów rud na jaskinię; odnowienie rud 60 s, ziół 45 s.
 - Brak profesji i poziomów zbieractwa.
@@ -1073,15 +1073,25 @@ i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), pr
 nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 18:00 · Szczęście 12/30”, karta
 na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
-przerwania (zasady §16); boss nie zależy od liczby graczy (więcej graczy = krócej, pięciu nie wygrywa), nie ma tarczy,
+przerwania (zasady §16); **HP bossa zależy od liczby walczących** (audyt lochy R01 P3: 5 = 45%, 10 = 63%, 20 = 100%,
+liczone przy pojawieniu, póki nietknięty, i przy każdej fazie z największej liczby z ostatniej minuty; więcej graczy
+wciąż = krócej, pięciu wygrywa w ok. 10 min), nie ma tarczy,
 pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 60 minutach
-walki wpada w szał, po 90 minutach bez zabicia odchodzi. Przedmiot Hrimvalda nie powtarza się, póki postaci brakuje
-drugiego z jej klasy (Łowca i Mag losują tylko broń: płaszcz i szata są u kowala). Nagroda (EXP, złoto, materiały i jeden
+walki wpada w szał, po 90 minutach bez zabicia odchodzi; gdy odchodzi po zbitym progu fazy, walczący dostają
+pocieszenie: 25% (faza 2) albo 50% (faza 3) EXP i złota, bez przedmiotu (P3). Przedmiot Hrimvalda nie powtarza się, póki
+postaci brakuje drugiego z jej klasy (Łowca i Mag zamiast płaszcza i szaty, które są u kowala, losują pierścień albo
+amulet, P5); postać poniżej 100. poziomu dostaje zamiast niego **Pieczęć Hrimvalda**, którą od 100. poziomu zamienia
+(„Użyj”) na przedmiot swojej klasy. EXP i złoto rosną z wkładem (×0,5 przy samym progu, ×1 od równego udziału), próg
+to 1% wszystkich punktów, a tank dostaje punkty za ciosy bossa przyjęte jako jego cel (P4, P2). Nagroda (EXP, złoto, materiały i jeden
 przedmiot Heroiczny, Legendarny albo Mityczny; Heroiczny i Legendarny wiążą się po założeniu, Mityczny po podniesieniu,
 §5.6) dla każdego z poziomem od progu i udziałem jak w
 wydarzeniach świata (obrażenia, leczenie, tarcze, przejęte ciosy), **raz na konto na termin**: przejście na inny
 serwer w trakcie nie daje drugiej nagrody. W oknie bossa nie startuje Inwazja ani Czempion, w kole walki nie ma PvP,
-póki boss żyje; Fortuna nie działa na jego łup. Liczby: `Data/WorldBoss`, `Data/Bosses` (`hrimvald`), `docs/BALANS.md`
+póki boss żyje, i jeszcze minutę po zabiciu (P8); Fortuna nie działa na jego łup. **Pasek u góry (P1):** blisko bossa
+stoi ten sam pasek co w lochach (nazwa, HP z kreskami faz 70%/35%, licznik do szału, potem do odejścia, pasek zaklęcia,
+„👥 8” walczących); boczny panel pokazuje wtedy tylko „Mój wkład”: „Wkład 3,2% · 7/18” (miejsce) i pasek drogi do
+progu nagrody, a po progu „✓ Nagroda · szanse ×1,1” (szczęście przedmiotu Hrimvalda pod „i”). Karta na mapie wymienia też pięć zagrożeń poza ciosami
+(ikona i trzy słowa, szczegóły pod „i”, P7). Liczby: `Data/WorldBoss`, `Data/Bosses` (`hrimvald`), `docs/BALANS.md`
 → „Boss świata (S149)”.
 
 **Widok (S149b).** Boss staje w Kurhanie Praojca: krąg kamieni runicznych ze sztandarami klanu olbrzymów, zamarznięte
@@ -1562,15 +1572,19 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
   po nowym osiągnięciu; przycisk ✪ zszedł z HUD w fazie 1 planu UI). Każdy rodzaj potwora (50) i każdy boss (lochy i boss świata) to jeden wpis w swojej krainie
   (Łąki, Bór, Pustkowia, Szczyty); u góry cztery krainy z paskiem postępu (zdobyte stopnie / wszystkie), pod nimi wpisy
   wybranej krainy, po prawej szczegóły (telefon: arkusz).
-- **Stopnie:** potwory 10 / 100 / 1000 pokonanych (każdy wariant się liczy, przyzwani pomocnicy bossów nie), bossowie
-  1 / 10 / 50 nagrodzonych zwycięstw. Punkty bestiariusza za stopnie: potwory 2 / 5 / 10, bossowie 5 / 10 / 25;
-  wliczają się do punktów osiągnięć postaci (pasek u góry okna, profil).
-- **Co odkrywają:** przed pierwszym zabiciem „???” i kraina; od pierwszego nazwa, rodzina i licznik; stopień I podgląd
-  modelu, poziomy, miejsce i sposób ataku; stopień II łupy widziane przez tę postać (reszta „???”) i cecha obrony;
-  stopień III słabości (pancerz a odporność na magię, unik zwykłych ataków, żywioł ciosów).
-- **Premia za opanowanie:** każdy wpis na III stopniu daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na rodzinę
-  (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
-  zwykłej linii `vs_`). Kraina z wszystkimi wpisami na III stopniu daje osiągnięcie „Znawca …” (50 pkt) z tytułem.
+- **Stopnie (powroty 2026-12-15):** potwory 1 / 10 / 50 / 200 pokonanych (każdy wariant się liczy, przyzwani pomocnicy
+  bossów nie), bossowie 1 / 3 / 10 / 25 nagrodzonych zwycięstw: Wygląd, Walka, Słabości, Mistrz. Liczone z surowych
+  zabić, więc stare zapisy same mają nowe stopnie. Punkty: potwory 1 / 3 / 5 / 10, bossowie 3 / 5 / 10 / 25.
+- **Co odkrywają:** przed pierwszym zabiciem ciemna sylwetka i poziomy; Wygląd: nazwa, model (stoi, obrót
+  przeciągnięciem), mapa, rodzina; Walka: sposób ataku, życie i atak, zdolność Elity II ze wskazówką „co zrobić”;
+  Słabości: słabości i cecha obrony; Mistrz: jak często wypadają łupy (często / czasem / rzadko), opowieść, złota ramka.
+  Łupy widać od pierwszego wypadnięcia, odmiany (Elita, Elita II z imienną nazwą) od pierwszego zabicia odmiany.
+  Każdy próg ma komunikat także przy pauzie osiągnięć (pierwszy: „Nowy wpis: …”). Filtry: Wszystkie / Nieznane /
+  Blisko progu (brakuje najwyżej 20% kroku); „Pokaż na mapie” otwiera mapę świata na expowisku.
+- **Premia za opanowanie:** każdy wpis na stopniu Mistrz daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na
+  rodzinę (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
+  zwykłej linii `vs_`), także przy pauzie osiągnięć. Kraina z wszystkimi wpisami na stopniu Mistrz daje tytuł
+  „Tropiciel …”, cała księga „Mistrz Bestiariusza” (tylko grą).
 - **Zakres:** postać (jak licznik zabójstw). Liczone od wprowadzenia bestiariusza (zapis nie pamięta zabójstw rodzajów).
 
 ## 21. Monetyzacja (bez pay-to-win)

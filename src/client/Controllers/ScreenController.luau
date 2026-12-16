@@ -24,9 +24,11 @@ local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local HudIntro = require(script.Parent.Parent.UI.HudIntro)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local Mail = require(ReplicatedStorage.Shared.Logic.Mail)
+local Net = require(ReplicatedStorage.Shared.Net)
 local MenuAttention = require(script.Parent.Parent.UI.MenuAttention) -- S155b
 local SkillsAttention = require(script.Parent.Parent.UI.SkillsAttention)
 local SkillsWindow = require(script.Parent.Parent.UI.Screens.SkillsWindow)
+local Sounds = require(script.Parent.Parent.UI.Sounds)
 local Hud = require(script.Parent.Parent.UI.Screens.Hud)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local SeasonState = require(script.Parent.Parent.UI.SeasonState)
@@ -54,6 +56,7 @@ local ScreenController = {
 		"VfxController",
 		"MountController",
 		"LoginRewardController", -- S100: the HUD button's status and badge, the tile's "!"
+		"ReturningController", -- powroty 2026-12-15: the "What has changed" tile's "!" (an unread entry)
 		"EmoteController", -- S123: the emote wheel (UI plan phase 1: a tile of the game menu)
 		"CameraController", -- Studio review 2026-10-31: the select shot is a camera claim ("select")
 	},
@@ -71,6 +74,7 @@ local NavController: any
 local VfxController: any
 local MountController: any
 local LoginRewardController: any
+local ReturningController: any
 local EmoteController: any
 
 -- S127: menu entries that need the world (an arena server has none of it).
@@ -83,6 +87,9 @@ end
 -- (mail), ArenaController (S126), RankingsController (S124), BloodMoonController (S129), AchievementController
 -- (S151b), MountController (S97), PremiumController (wardrobe, VIP), SeasonController (S152b), LoginRewardController
 -- (S100) and ReturningController ("What's new", S153); the emote wheel is EmoteController's (S123).
+-- AUD-sklep: the VIP flag of the vipRecall tile
+local vipActive = State.Value({ "vip", "active" })
+
 local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	-- audit R01 (guild window P2): "!" while a weekly goal's ◆ waits; start-R02: also after the level up that lets the
 	-- character join (10) or found (20) a guild, until it opens
@@ -176,7 +183,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			end)
 		end,
 	},
-	-- S100: "!" while today's reward waits (the ☆ by the portrait shows then too)
+	-- S100: "!" while today's reward waits (the ☆ by the portrait shows then too); the Wanderer's Calendar
 	login = {
 		id = "login",
 		icon = "☆",
@@ -186,7 +193,36 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 		end,
 	},
 	vip = { id = "vip", icon = "★", art = UiArt.hud("vip"), labelKey = "menu.tile.vip" },
-	whatsnew = { id = "whatsnew", icon = "✽", labelKey = "menu.tile.whatsnew" },
+	-- AUD-sklep (audit vip P7): the VIP's free return to the city next to the VIP tile, only with VIP (the server
+	-- refuses with the time left during the cooldown or in the city: the toast says it)
+	vipRecall = {
+		id = "vipRecall",
+		icon = "↩",
+		labelKey = "menu.tile.vipRecall",
+		visible = function(use: Fusion.Use): boolean
+			return use(vipActive) == true
+		end,
+		open = function()
+			task.spawn(function()
+				local ok, err, args = Net.Invoke("VipRecall")
+				if ok then
+					Sounds.play("success")
+				else
+					Sounds.play("error")
+					Toast.push(Text.now(err or "error.internal", if type(args) == "table" then args else nil), "error")
+				end
+			end)
+		end,
+	},
+	-- powroty 2026-12-15: "!" while an entry is unread (the letter opens on its own only after a long break)
+	whatsnew = {
+		id = "whatsnew",
+		icon = "✽",
+		labelKey = "menu.tile.whatsnew",
+		badge = function(_s: Scope): Fusion.UsedAs<boolean>
+			return ReturningController.Badge
+		end,
+	},
 }
 
 local TILES: { GameMenu.Tile } = {}
@@ -337,6 +373,10 @@ local function registerWindows()
 		LootLog = function()
 			WindowManager.Open("lootlog")
 		end,
+		-- audit 2026-12-15 (przedmioty-plecak, przedmioty-sortowanie): the item menu, "Porządki", the open deposit
+		Menu = ItemController.OpenMenu,
+		Tidy = ItemController.Tidy,
+		Deposit = ItemController.Deposit,
 	}
 	-- The bar's windows but the world map, the journal and the Dragon Shop (WorldController, QuestController,
 	-- PremiumController); the tiles' windows are their controllers' (TILE_DEFS).
@@ -366,11 +406,12 @@ local function registerWindows()
 			})
 		end,
 	})
-	-- The companion backpack next to service windows.
+	-- The companion backpack next to service windows. Audit 2026-12-15: 660 high, a whole page of 42 slots shows on PC
+	-- with the hint line too (Logic/GearLayout.backpack).
 	WindowManager.Register({
 		id = "inventory",
 		titleKey = "window.inventory.title",
-		size = Vector2.new(560, 640),
+		size = Vector2.new(560, 660),
 		hotkey = HOTKEYS.inventory,
 		build = function(scope: Scope)
 			return BackpackPanel(scope, { Actions = backpackActions })
@@ -378,12 +419,17 @@ local function registerWindows()
 	})
 	-- UI plan phase 3: the settings in their own window; owner 2026-12-09: the bar's gear and Esc open it (the tile menu
 	-- is gone, its tiles are views of the bar's "⋯" dropdown)
+	-- audit R01 (ustawienia P1, P6): tabs in a column on the left (wider), the confirmations through ShowModal
 	WindowManager.Register({
 		id = "settings",
 		titleKey = "window.settings.title",
-		size = Vector2.new(640, 700),
+		size = Vector2.new(720, 700),
 		build = function(s, close)
-			return GameMenu(s, close, { OpenWindow = WindowManager.Open, Settings = true })
+			return GameMenu(
+				s,
+				close,
+				{ OpenWindow = WindowManager.Open, Settings = true, ShowModal = WindowManager.ShowModal }
+			)
 		end,
 	})
 end
@@ -551,6 +597,7 @@ function ScreenController.Init(registry)
 	VfxController = registry.Get("VfxController")
 	MountController = registry.Get("MountController")
 	LoginRewardController = registry.Get("LoginRewardController")
+	ReturningController = registry.Get("ReturningController")
 	EmoteController = registry.Get("EmoteController")
 	blur = Instance.new("BlurEffect")
 	blur.Name = "Vaelthorn_SelectBlur"

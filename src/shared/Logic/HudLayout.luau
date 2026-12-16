@@ -42,6 +42,7 @@ HudLayout.ELEMENTS = table.freeze({
 	bloodMoon = PANEL, -- Hud/BloodMoonPanel
 	tourney = PANEL, -- Hud/TourneyPanel
 	timers = PANEL, -- Hud/TimerPanel (owner 2026-12-10: the timers apart from the quest tracker)
+	dailies = PANEL, -- Hud/DailyPanel (powroty 2026-12-15: the daily contracts apart from the timers)
 }) :: { [string]: ElementDef }
 
 -- Part of an element (virtual pixels) that must stay on the screen when it is dragged off an edge.

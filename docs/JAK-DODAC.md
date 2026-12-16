@@ -172,11 +172,14 @@
 - **Łup Elity II** (S134h): `LootTables.ELITE2_SLOTS[kind]` (2–3 grupy, czytane tylko przez `LootTables.slotsFor`), pasma
   `ELITE2_BANDS` (test pokrycia `tests/elite2loot.spec`); jaskinia: `scale` w `CaveShapes`, plan i współrzędne przez
   `Logic/CavePlan` (ubiór: `Kit.at`).
-- **Zlecenie dzienne / tygodniowe** (S159): szablon w `Data/Quests/Daily` albo `Weekly` (`slot` z grup `Daily.SLOTS`
-  albo `craft` / `social`, `weight`, `pvp`; cel z typów `Data/Quests/Types`, nowy typ = gałąź w `QuestLogic.amount` i
-  zdarzenie `QuestEvents`) + tekst `daily.<id>.title` / `weekly.<id>.title` (PL, EN) i etykieta celu w `UI/QuestText` oraz
-  `tools/WikiData/Quests.label`. Premie, seria i odłamki tylko w `Logic/Dailies` (liczby `Daily.BONUS`, `Weekly.BONUS`);
-  sufit odłamków i tempo EXP pilnuje `tests/dailies.spec`, zmiana liczb idzie z powodem w `tools/balance_reasons.luau`.
+- **Zlecenie dzienne / tygodniowe** (S159, powroty 2026-12-15 „3 z 5”): szablon w `Data/Quests/Daily` albo `Weekly`
+  (`slot`: `combat` / `cave` / `gather` / `town` z `Daily.SLOTS`, `tier` 1–3 = płaca `Daily.TIER_EXP` / `TIER_MARKS`, `weight`, `pvp` = najwyżej `Daily.MAX_PVP` karta, `needsHandin`
+  = tylko gdy postać ma co oddać; cel z typów `Data/Quests/Types`, nowy typ = gałąź w `QuestLogic.amount` i zdarzenie
+  `QuestEvents`) + tekst `daily.<id>.title` / `weekly.<id>.title` (PL, EN), etykieta celu w `UI/QuestText` i glif w
+  `UI/Screens/QuestBoard.ICONS` (jedyne okno zleceń: tablica, pasek HUD, dziennik) oraz `tools/WikiData/Quests.label`. Zadanie płaci od razu (`QuestService.payDaily`),
+  skrzynia, jej poziom z serii dni, zamiany i odłamki tylko w `Logic/Dailies` (liczby `Daily.BONUS`, `Daily.TIERS`,
+  `Daily.CAP`, `Weekly.BONUS`); sufit odłamków (27) i tempo EXP pilnuje `tests/dailies.spec`, zmiana liczb idzie z
+  powodem w `tools/balance_reasons.luau`.
 - **Zlecenia łowieckie** (S99): reguły w nagłówku `Data/Quests/Contracts` (`RULES`); po każdej zmianie `lv` / `groups`
   łowisk albo reguł `lune run tools/contracts_gen.luau`, potem `lune run tools/quest_budget.luau` (i powody w księdze);
   test `tests/contracts.spec`. Kolejka i biorący tylko w `Logic/Contracts`, serwer `ContractService`. S134k: rodzaj
@@ -285,9 +288,15 @@
   `Sfx.WEAPON_UPLOADS`, nowy typ broni: `Sfx.WEAPON_GROUP`) i w tabeli `docs/DZWIEKI.md`; ID wpisuje
   `tools/audio/wgraj_dzwieki.py` do `Data/AudioIds`. **Muzyka**: utwór w `Data/Music.tracks` (+ `BY_BIOME` / `BY_MAP` /
   `SCENE_MOOD`), wybór w `Logic/MusicPick`, granie `MusicController`.
-- **Tytuł ścieżki** (S59): wpis w `Data/Titles` (`id = "path_<pathId>"`, `req = { kind = "mainPath", path = "<pathId>" }`)
-  i `title.path_<pathId>` (PL, EN); okno umiejętności rysuje ścieżkę samo z `Data/Paths` (`Logic/PathView`), opis
-  węzła dostaje argumenty z `Paths.nodeArgs`.
+- **Tytuł** (powroty/tytuly 2026-12-15): wpis w `Data/Titles` w bloku swojego systemu na końcu listy: `id`,
+  `nameKey = "title.<id>"` (PL, EN, nazwa jedyna w grze, test `titles.spec`), `req` i `rarity` ("common" | "rare" |
+  "epic" | "legendary"; kolor z `Data/UiPalette.titleRarity`, bez własnego hexa; typ `Titles.Rarity`). Kupiony
+  (◆, VIP, płatna ścieżka) ma `bought = true` i najwyżej "rare". Gdy domyślne „skąd” z `req.kind` mówi za mało:
+  `source = { key = "title.src.<x>", args? }` (argument `"@klucz"` to klucz Localization). `secret = true` ukrywa nazwę
+  zablokowanego. Katalog w Plecaku (`TitleChooser`, `Titles.catalog`) i tabliczka pokazują go same.
+- **Tytuł ścieżki** (S59): wpis w `Data/Titles` (`id = "path_<pathId>"`, `req = { kind = "mainPath", path = "<pathId>" }`,
+  `rarity = "common"`) i `title.path_<pathId>` (PL, EN); okno umiejętności rysuje ścieżkę samo z `Data/Paths`
+  (`Logic/PathView`), opis węzła dostaje argumenty z `Paths.nodeArgs`. Od powroty/tytuly nie jest domyślnym tytułem.
 - **Produkt premium** (S120–S131): wpis w `Data/Products` (id `0` / `""`), przyznanie przez
   `MonetizationService.RegisterProduct` albo istniejącą ścieżkę (paragon idempotentny), sprawdzenie na serwerze przez
   `Premium.canBuy` (okno liczy to samo), przypadek w `tests/paywall.spec.luau` (listy dozwolonych z powodem; wyjątek jak
@@ -303,11 +312,22 @@
 - **Kryjówka Elity II** (S134i): wpis `lairs` w `Data/Areas/<mapa>` + `ELITE2_SLOTS[kind]` + `lair.<id>.name` (PL, EN);
   ubiór `Logic/WorldGen/Lairs`; po zmianie `python tools/arrivals_apply.py`; testy `tests/lairs.spec`, model
   `Balance.targetsS134i`.
-- **Sezon przepustki / źródło punktów** (S152): wpis w `Data/Seasons` (daty UTC, nagrody), źródło przez
-  `SeasonService.Add(player, source)`, nagroda tylko z listy w `paywall.spec` (reguły tylko w `Logic/Season`, test
-  `tests/season.spec`, model `Balance.targetsS152`); okno, HUD i karta w sklepie (S152b) tylko przez `Logic/SeasonView`.
+- **Sezon przepustki / źródło punktów** (S152; Przepustka 2.0 2026-12-15): wpis w `Data/Seasons` (start w poniedziałek
+  końca poprzedniego, bez dziury; 50 stopni, nagroda na każdym stopniu obu ścieżek przez `track(...)`, Płaszcz Przynęty
+  tylko na darmowej, `star` = kosmetyk za 10 gwiazd), kosmetyki z `obtain.season` (aura / ślad / efekt broni z własnym
+  stylem w `Data/CosmeticStyles`, tytuł z `rarity` w `Data/Titles`, emotka z ruchem w `Data/Emotes`); źródło przez
+  `SeasonService.Add(player, source)` (zdarzenie bez punktów: `Seasons.EVENTS`), czyn Kroniki przez `SeasonService.Deed`
+  (`Seasons.DEED_ACTIVE`), wyzwanie tygodnia = wpis w `Seasons.CHALLENGES` (źródła, cel) + `season.ch.<id>` (PL, EN);
+  nagroda tylko z listy w `paywall.spec` (reguły tylko w `Logic/Season`, test `tests/season.spec`, model
+  `Balance.targetsS152` na `Balance.seasonDef()`); okno, HUD i karta w sklepie tylko przez `Logic/SeasonView`.
 - **Wpis „Co się zmieniło”** (S153): `Data/Changelog` (id rosnące, dzień UTC) + `changelog.<id>.title/.body` (PL, EN;
-  `<id>` = pole `key` wpisu); list pokazuje wpisy nowsze niż `account.returning.seen` (`Logic/Returning.letter`).
+  `<id>` = pole `key` wpisu); list pokazuje wpisy nowsze niż `account.returning.seen` (`Logic/Returning.letter`). Sam
+  otwiera się tylko po 7+ dniach przerwy (`Returning.letterDue`, kolejka `EntryController`), reszta graczy widzi „!” na
+  kafelku (powroty 2026-12-15).
+- **Pole Kalendarza Wędrowca / kosmetyk kamienia milowego** (powroty 2026-12-15): rytm 7 dni w `Data/LoginReward.days`
+  (28 pól to 4 × ten rytm), kosmetyk na polu 7/14/21/28 w `milestones` (`cosmetic` albo rotująca `pool` istniejących
+  wyglądów; tytuł = kosmetyk `obtain.login` + wpis w `Data/Titles` z `rarity`); płomień w `flame`. Logika tylko w
+  `Logic/LoginReward`, serię dni zapisuje tylko `LoginRewardService.TouchStreak` (`Logic/DayStreak`).
 - **Wygląd przedmiotu (transmog)** (S154): klucz wyglądu z `Transmog.lookOf(def)` (model progu z `ArtTiers` albo własny
   model bossa), wygląd dla typu tylko z wpisem w `WeaponLooks`; nowy wygląd z bossa = model w `WeaponLooks.assets` pod id
   przedmiotu.
@@ -315,11 +335,18 @@
   listy) + `tutorial.<id>.pc/.touch` (PL, EN); numer kroku lejka tylko z `Tutorial.FUNNEL`.
 - **Boss świata** (S149): wpis w `Data/Bosses` z `world = true` + `Data/WorldBoss` (terminy, miejsce, udział, nagroda);
   serwis `WorldBossService`, udział przez `Logic/Contribution`.
-- **Osiągnięcie** (S151): wpis w `Data/Achievements` (licznik z `COUNTERS`, `goal`, nagroda) + `ach.<id>.name/.desc` (PL,
-  EN); nowe źródło postępu = rodzaj zdarzenia `QuestEvents` + mapowanie w `Logic/Achievements.COUNTER_EVENTS`; odłamki w
-  budżecie `Config.Achievements.shardBudget` (test). Okno, tracker i profil (S151b) tylko z `Logic/AchievementView`
-  (seria zwinięta do bieżącego stopnia, sekretne „???”), śledzenie przez `Achievements.canTrack` / `setTracked`
-  (`character.ach.track`, remote `AchievementTrack`).
+- **Osiągnięcie / czyn Kroniki** (S151, powroty-kronika 2026-12-15): `deed(id, kategoria, ranga, licznik, cel, { … })` w
+  `Data/Achievements` (ranga = Chwała z `RANKS`; licznik z `COUNTERS`, konto sumuje wszystkie postacie; `key` / `all` dla
+  zbiorów; `after` = poprzedni stopień serii) + nagroda: tytuł (blok „Kronika Czynów” na końcu `Data/Titles`, `req
+  { kind = "achievement", id }`, `rarity`) albo istniejący kosmetyk; nigdy Smocze Odłamki ani moc. Teksty `ach.<id>.name/
+  .desc` ({goal}, {n} = próg wyczynu z `Achievements.featArg`). Nowy wyczyn walki = klucz w `Logic/Achievements.featsOf`
+  (dane z `FightStats.deedView`, progi w `Data/Achievements.FEATS`) i czyn z `counter = "feats"`, `key`; sekret = `secret
+  = true`. Nowe źródło postępu = rodzaj `QuestEvents` + `COUNTER_EVENTS`. Nagroda za Chwałę = wiersz `GLORY` (co
+  `GLORY_STEP`). Hak dla innych systemów: `AchievementService.DeedEarned` (przepustka: jedyne połączenie w `Start` →
+  `SeasonService.Deed`, nie dodawaj punktów sezonu gdzie indziej). Wyczyn z danych innego systemu (np. `Logic/BossFeats`
+  w zdarzeniu `boss`) = własny licznik zbioru + czyn z `feat = true`, `key`. Tytuł, który przestaje być celem: zostaje
+  z `legacy = true` (+ `source = title.src.legacy`, `wiki = false`), katalog pokazuje go tylko posiadaczom. Widok tylko
+  z `Logic/AchievementView`.
 - **Cel tygodnia gildii / źródło EXP gildii** (S159g): cel = wpis w `Data/GuildProgress.GOALS` (grupa z `GROUPS`,
   `counts` z aktywności, `perMember` / `min` / `step`) + `guild.goal.<id>.name/.desc` (PL, EN); nowe źródło = punkty w
   `POINTS` + mapowanie zdarzenia w `Logic/GuildProgress.activity` + `guild.source.<id>`; test `tests/guildprogress.spec`.
@@ -327,7 +354,12 @@
 - **Wpis bestiariusza** (S151c): nowy rodzaj w `Data/Monsters` albo boss w `Data/Bosses` sam staje się wpisem
   (`Data/Bestiary`, kraina z `region`); łupy z jego tabeli (`LootTables`). Stopnie, punkty i limit premii rodziny tylko
   w `Data/Bestiary`; widok tylko z `Logic/Bestiary` (`view`, `rows`, `regions`). Nowa kraina = wpis w `REGIONS` +
-  osiągnięcie `bestiary_<kraina>` z tytułem.
+  tytuł `best_<kraina>` (`req = { kind = "bestiary", region }`, z `rarity`) w bloku „Bestiariusz” `Data/Titles` + czyn
+  Kroniki `master_<kraina>` z nagrodą `best_<kraina>` (`Data/Achievements`, kategoria `bestiary`) + id
+  zwinięcia `best_<kraina>_<open|cave|dungeon>` w `Data/Folds/World` (pętla). Nowy potwór/boss potrzebuje opowieści
+  `monster.<id>.lore` / `boss.<id>.lore` (pl i en), a nowa zdolność Elity II wskazówki `best.ability.<id>`
+  (`tests/bestiary.spec`). Progi 1/10/50/200 (bossowie 1/3/10/25) liczone z surowych zabić: zmiana progów nie wymaga
+  migracji (powroty/bestiariusz 2026-12-15).
 - **Funkcja między serwerami** (S124–S130): moduł serwera z `pcall`, ponowieniami (`Market/Retry`), atrapą w pamięci
   (`Logic/MemoryFake`, `Leaderboard/Stores`) i stanem „tylko ten serwer” w oknie; limity w `Config`; serwery `arena` /
   `tournament` przez `Arena/ServerMode` (strażnik `ServerMode.isWorld()`); ogłoszenie na wszystkie serwery przez

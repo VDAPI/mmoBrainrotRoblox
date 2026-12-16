@@ -8,6 +8,8 @@
 -- Name colour role by priority: an enemy (PvP on or a red zone) > your own plate > VIP > plain. The title line only
 -- with a known title definition. Beyond cfg.detailDistance (the distance from the camera) only the name stays: no
 -- title or HP bar. Your own plate always has the title and never an HP bar (the HUD shows it).
+-- powroty/tytuly 2026-12-15: the title's colour is its rarity's (Data/UiPalette.titleRarity through Data/Titles); a
+-- legendary one glows (titleGlow) and is drawn "◆ Name ◆" (UI/TitleText.shown).
 -- W28 (owner: "too visible, too big, with a frame; just the nick and the title"): no plate, no level line, no VIP
 -- badge, no PvP dot; the PvP state is the name colour.
 -- Owner 2026-10-21 ("show my level over my head and VIP when owned"): a compact level ("Lv 37") before the name and a
@@ -24,6 +26,7 @@ export type Input = {
 	hostile: boolean,
 	vip: boolean,
 	titleHex: string?, -- the colour of the title definition, nil without a (known) title
+	titleRarity: string?, -- powroty/tytuly 2026-12-15: Data/Titles rarity (a legendary title glows)
 	guildTag: string?,
 	hurt: boolean, -- HP below full or a recent hit
 	distance: number?, -- studs from the camera (nil = near)
@@ -35,6 +38,7 @@ export type View = {
 	guildTag: string?,
 	showTitle: boolean,
 	titleHex: string?,
+	titleGlow: boolean, -- powroty/tytuly 2026-12-15: a legendary title shown (a warm glow around its letters)
 	showHp: boolean,
 	clickable: boolean, -- the name opens the player menu (S133)
 	level: number?, -- whole level shown before the name, nil = none
@@ -59,6 +63,7 @@ function Nameplate.view(input: Input, cfg: Cfg?): View
 		guildTag = tag,
 		showTitle = near and input.titleHex ~= nil,
 		titleHex = if near then input.titleHex else nil,
+		titleGlow = near and input.titleHex ~= nil and input.titleRarity == "legendary",
 		showHp = near and input.hurt and not input.isLocal,
 		clickable = not input.isLocal,
 		level = shownLevel,

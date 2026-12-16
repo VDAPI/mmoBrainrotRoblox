@@ -60,4 +60,70 @@ function Potions.restored(amount: number, potionHeal: number?): number
 	return math.floor(amount * (1 + math.max(0, potionHeal or 0) / 100) + 0.5)
 end
 
+-- Audit R01 (mikstury P2): the ordinary potions of `resource`, by quality (tier, then id). Built once.
+local byResource: { [string]: { Items.ItemDef } } = {}
+function Potions.ofResource(resource: string): { Items.ItemDef }
+	local list = byResource[resource]
+	if list then
+		return list
+	end
+	local found: { Items.ItemDef } = {}
+	for _, def in Items.byId do
+		if def.use and def.use.kind == "potion" and def.use.resource == resource then
+			table.insert(found, def)
+		end
+	end
+	table.sort(found, function(a, b)
+		local ta, tb = a.tier or 0, b.tier or 0
+		if ta ~= tb then
+			return ta < tb
+		end
+		return a.id < b.id
+	end)
+	byResource[resource] = found
+	return found
+end
+
+-- Audit R01 (mikstury P2, owner 2026-12-15): a bar slot is a kind, not one quality. When the slot's potion `anchorId`
+-- is gone, the nearest quality the player carries (`owned`) and may drink at `level`: lower ones first (nearest down),
+-- then higher (nearest up). With no ordinary potion of `resource` in the slot (empty, or the Elixir of Wholeness) the
+-- best one carried. nil: none carried. PotionService (key, bar, Auto Potions, Auto Hunt) uses this one rule.
+function Potions.fallback(
+	anchorId: string?,
+	resource: string,
+	level: number,
+	owned: (itemId: string) -> boolean
+): string?
+	local list = Potions.ofResource(resource)
+	local anchorIndex: number? = nil
+	for i, def in list do
+		if def.id == anchorId then
+			anchorIndex = i
+			break
+		end
+	end
+	local function usable(def: Items.ItemDef): boolean
+		return def.id ~= anchorId and Potions.canDrink(def, level) and owned(def.id)
+	end
+	if anchorIndex then
+		for i = anchorIndex - 1, 1, -1 do
+			if usable(list[i]) then
+				return list[i].id
+			end
+		end
+		for i = anchorIndex + 1, #list do
+			if usable(list[i]) then
+				return list[i].id
+			end
+		end
+		return nil
+	end
+	for i = #list, 1, -1 do
+		if usable(list[i]) then
+			return list[i].id
+		end
+	end
+	return nil
+end
+
 return Potions
