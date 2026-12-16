@@ -7166,6 +7166,17 @@
 - Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
 - Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
   (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+### Kapłan: drzewko 2.0 (drzewka/kaplan pakiet 0, 2026-12-15, projekt A v2, SPEC)
+- `Data/Paths/Cleric` jako TreeDef (version 1, darmowy reset): kierunki Uzdrowiciel / Pogromca (dawny Inkwizytor,
+  `slayer`, tytuł `path_slayer`) / Kapłan Fortuny, po 3 drogi, zworniki z wadą, korona „1 z 2” ze wspólnymi tekstami.
+- Umiejętności: Kość Losu od 10, Modlitwa od 15, Koło Fortuny od 40, Zasłona Światła (dawna Boska Interwencja) od 48;
+  Gniew Światła zamiast Boskiego Gniewu. Leczenie +12 % (para i węzły krzywej): węzły leczenia starego pnia zniknęły,
+  T-SK5 na 20 zostaje w paśmie [0,22; 0,35].
+- 1–20: ok. 90 nowych wpisów `ALLOWED_1_20_DIFFS` (nowy pień 10/15/20 Kapłana: Pogromca i Fortuna zabijają elity
+  Łąk 10–18 ok. 6,5 % wolniej, Uzdrowiciel na 20 bez zmian w T-SK5). Wiersze 1–20 Fortuny zachowują nazwę
+  `fortune.plunder` (`Balance.buildsAt`).
+- Cele Kapłana 21–100 bez zgody z nowym drzewkiem: raport (`Balance.GLOBAL_REPORT_ONLY`, „drzewko 2.0 Kapłana, nowe
+  cele po balansie”), do sesji balansu po pakietach mechanik B, D, G2, H, J, J2, M2.
 
 
 ### Łowca A P4: Sokół Towarzysz i Nurkuj (2026-12-15)
@@ -7413,6 +7424,40 @@
 - Teksty opisują kod tam, gdzie różni się od PROJEKT: Samotny Wilk 50 st. (było „15 st.”), Władca Łowów wzmacnia
   Oznaczenie sokoła (6 → 21%), nie Znak Łowcy; Pieczęć Trofeum działa sama po Elicie, nic nie zużywa; Wypatrzenie
   pokazuje Elity, Elity II i bossów; Utrapienie i Gwizd tylko na graczy; wada Jednego Strzału obejmuje też ataki.
+- 2026-12-15 Q-znaczniki (audyt R01 znaczniki): kształt znacznika nad NPC = rodzaj (fabuła złota tarcza, poboczne
+  bursztynowe koło, powtarzalne błękitny żeton), stan = wypełnienie („?” do oddania zielone `mark.ready`, w toku pusty
+  szary kontur); fabuła nie szarzeje. Romb celu prowadzonego questa na każdym poziomie; strzałka i ślad po 15. poz.
+  tylko z ustawieniem `questGuideFull` (domyślnie wył.). NPC fabularny bez questa nie jest „!” na mapie.
+- Q-cele (2026-12-15): tracker „Cele” = linia „Teraz” prowadzonego questa (QuestText.goalLine, odległość, kompas) +
+  lista `QuestTrack.Shown`, max 6 linii (`Logic/TrackerPlan`), „+N w Questach” otwiera dziennik; klik w nazwę =
+  Prowadź, trójkąt tylko rozwija, jeden przycisk „Prowadź”; zlecenia i osiągnięcia w jednej linii „Łowy 2 · Osiągnięcia 1”
+  (TrackerFold „extras”, zwinięta). Telefon: pigułka „Teraz” w miejscu nagłówka, tap rozwija listę.
+- Q-dziennik (2026-12-15): dziennik questów (L) w trzech kolumnach (zakładki z licznikami, wiersze, szczegóły), okno
+  1000×640; telefon: ikony zakładek, lista i szczegóły jako dwa ekrany. Zakładki `QuestRows.TABS`: Teraz (domyślna przy
+  każdym otwarciu, poza „Łowy” u zleceniodawcy), Fabuła, Poboczne, Ogłoszenia (Dziś/Tydzień), Łowy, Bossowie, Kronika.
+- Q-dziennik: jedna reguła sortowania `QuestRows.journalSort` (gotowe → prowadzony → śledzone → w toku → oferty; poziom
+  najbliższy graczowi, wyższe rosnąco na dole). „◎ Prowadź” bursztynowy, „★ Śledź” obok, „Idź do”/„Mapa”/„Zamień”/„Porzuć” pod „⋯”.
+- Q-dziennik: `character.quests.chronicle[questId] = unix` przy pierwszym oddaniu fabuły/pobocznego/bossa (bez migracji;
+  starsze ukończenia w Kronice bez daty). Kronika: rozdziały z „▶”, łuki poboczne (jeden wiersz na łuk), bossowie.
+- Q-dialogi (2026-12-15, audyt questy/R01 dialogi.md): jedno okno „Rozmowa” (`NpcDialog` + panel `QuestDialog`), okno
+  „questnpc” usunięte. E otwiera najważniejszą sprawę (`Dialogue.firstMatter`: oddaj > krok rozmowy > fabuła > poboczne).
+- Oferta na jednym ekranie: `quest.<id>.hook` (albo pierwsza część) w dymku, reszta stron pod „Opowieść ›” (max 3
+  akapity, `Dialogue.offerParts`); odpowiedzi to „Zapytaj (nie musisz)”, każda raz, zapis kolejnych pod
+  `said["<quest>/<odp>"]` (pierwsza zostaje w `said[quest]`, bez migracji); prezent nadal jeden na quest (validate).
+- Krok „porozmawiaj”: bez zgadywanki, jedna kwestia albo wybór tonu (`wrong<i>`), każda zalicza; `quest.talk.off*` usunięte.
+
+- 2026-12-15 Q-poboczne: każdy łuk poboczny daje tytuł-pamiątkę (`side_<łuk>`), komplet łuków krainy tytuł `side_region_<mapa>` (wymagania `sideArc` / `sideRegion` w `Data/Titles`). Kosmetyk tylko we flagowcu (kropierz Latarnika przeniesiony na koniec łuku, `side_lastLight`).
+- 2026-12-15 Q-poboczne: łuk flagowy = Latarnie Zmierzchu (6 questów). Odpowiedź „save” w `side_lampLighter` zmienia strony i podziękowania `side_lastLight` oraz tytuł (Latarnik / Siostra Latarnika); inne odpowiedzi = zakończenie z życzenia Wandy.
+- 2026-12-15 Q-poboczne: poboczne 8% poziomu (SPOJNE §1, audyt chciał 9%). Model `Balance.questKills` liczy też spotkania (przywódca + straż, fale obrony, mini-boss) i zbieranie z dropu (`n / szansa`); S94 bazowy model czyta stare poziomy przesuniętych questów Łąk (`LEGACY_SIDE`). Górna granica T-QB3 0,50 -> 0,52.
+- 2026-12-15 Q-fabula: fabuła 14% EXP pasma (SPOJNE §1; `TARGET.main` 0,10 → 0,14, suma celów 34%, progi T-QB1 z sumy
+  TARGET); MONSTER_EXP_MUL wygenerowane, różnice 1–20 (EXP potworów przy L20) w `ALLOWED_1_20_DIFFS`.
+- 2026-12-15 Q-fabula: krótkie questy łuku Miry i mostki 45–99 płacą ¼ `gold(level)` (G9.up9 i T-EC5 w celach); epilog
+  `firstSpring` na 99 bez celu „poziom 100”, poziom 100 = osobny `endAndBeginning` (tytuł Strażnik Wiosny, bez EXP).
+- 2026-12-15 Q-fabula: Ilvar = `miniboss` w 3 fazach (66% / 33% HP, tarcza ze strażników), rytuał dopiero po jego upadku
+  (`after`); frostpeak 72 → 70 (model bazowy S94 czyta stary poziom: `LEGACY_LEVEL` w tests/Balance).
+- 2026-12-16 Q-integracja (scalenie 6 gałęzi questów): `QuestBudget.TARGET` = zlecenia 12% / fabuła 14% / poboczne 8% /
+  bossowie 2% (razem 36%; boss i zlecenia z SPOJNE §1 zostają balansiście), `MONSTER_EXP_MUL` przeliczone; opcja
+  „Pełne prowadzenie questa” w zakładce Ogólne ustawień (domyślny zasięg prowadnicy 20 poz.).
 
 ### Powroty: pętle powrotu (właściciel 2026-12-15 przyjął cały audyt „audyt-powroty”)
 Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/zespol/powroty/wdrozenie/<system>.md`.

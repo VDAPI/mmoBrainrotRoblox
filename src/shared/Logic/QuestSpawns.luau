@@ -277,6 +277,20 @@ function QuestSpawns.foeKey(objective: Objective): string?
 	return if def then def.nameKeys.elite else nil
 end
 
+-- Q-fabula: the next phase of a `miniboss` fight in phases that is due at `share` of the boss's HP, when `started`
+-- phases have begun (nil = none due). One phase per call: a big blow over two thresholds starts them one tick apart.
+function QuestSpawns.phaseDue(objective: Objective, share: number, started: number): number?
+	local phases = objective.phases
+	if not phases then
+		return nil
+	end
+	local next = phases[started + 1]
+	if next and share <= next.at then
+		return started + 1
+	end
+	return nil
+end
+
 export type Lookup = (key: string, args: { [string]: any }?) -> string
 
 -- The tracker / journal / wiki label of an encounter objective with `have` of n ("Defend: the keep, wave 2/3");
@@ -350,6 +364,23 @@ function QuestSpawns.validate(objective: Objective): string
 	elseif t == "packLeader" or t == "miniboss" then
 		if objective.n ~= 1 then
 			return `{t}: n must be 1`
+		end
+		local phases: { any } = objective.phases or {}
+		if #phases > 0 and t ~= "miniboss" then
+			return "phases: only a miniboss"
+		end
+		local last = 1
+		for i, phase in phases do
+			if type(phase.at) ~= "number" or phase.at <= 0 or phase.at >= last then
+				return `phase {i}: at must go down inside 0..1`
+			end
+			if not Monsters.get(phase.guard or "") then
+				return `phase {i}: unknown guard {phase.guard}`
+			end
+			if type(phase.guards) ~= "number" or phase.guards < 1 or phase.guards > 6 then
+				return `phase {i}: 1-6 guards`
+			end
+			last = phase.at
 		end
 	elseif t == "defend" then
 		if objective.n < 1 or objective.n > 5 then

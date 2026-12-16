@@ -45,9 +45,15 @@
 -- player it hits (services.Interrupt, Logic/Channel "interrupt"; never a monster or a boss).
 -- Cleric A (package G1, Logic/HealerTrunk.relief): Soothing Hand (hook reliefHeal) in healFrom: a heal that restores HP
 -- to a target below HEALER.reliefBelow % gives it a damage reduction of the hook % for HEALER.reliefDuration s.
+-- Cleric A (package G2, Logic/HealerCrown): Bond (hook selfShare) in healFrom returns a share of a heal on another
+-- player to the healer; Rescue Flash multiplies every ctx.heal of its cast by ctx.healBoost (SkillService sets it).
 -- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on adds an Embers stack (emberStacks
 -- hook) and counts for Forge of Wrath (cdrEveryN hook, services.ReduceCooldowns); a followZone cast's healing field and
 -- lingering zones stand at the caster at every tick.
+-- Kapłan A (pakiet J, Logic/Hex): the first hit of a cast on each enemy adds a stack of the caster's Misfortune
+-- (misfortuneOnSkill hook, CombatService.AddHex).
+-- Cleric A (pakiet H, Logic/Frontline): a healing field of a skill without a heal of its own (Hallowed Ground on
+-- Consecrate) heals % of max HP; strikeCount (Rhythm) heals the party on every N-th landed main hit (Skills/Frontline).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -67,10 +73,13 @@ local Drawbacks = require(Shared.Logic.Drawbacks)
 local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
+local Frontline = require(Shared.Logic.Frontline)
+local HealerCrown = require(Shared.Logic.HealerCrown)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local HunterRules = require(Shared.Data.HunterRules)
 local HunterScout = require(Shared.Logic.HunterScout)
 local Hammer = require(Shared.Logic.Hammer)
+local Hex = require(Shared.Logic.Hex)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
@@ -80,6 +89,7 @@ local Shock = require(Shared.Logic.Shock)
 local Snare = require(Shared.Logic.Snare)
 local Spring = require(Shared.Logic.Spring)
 local SpringRoad = require(script.Parent.Spring)
+local FrontlineRoad = require(script.Parent.Frontline)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
@@ -138,6 +148,8 @@ export type Ctx = {
 	manaFraction: number,
 	-- S80: Arcane Charges and empowered of this cast, 1 = none
 	castMul: number,
+	-- Cleric A G2 (Rescue Flash): every heal of this cast (ctx.heal) x this, 1 = none
+	healBoost: number,
 	-- S80: Arcane Charges Arcane Discharge consumed (the clients grow the bolt, `ch`)
 	chargesSpent: number?,
 	-- S80: the CostMods this cast paid with (Arcane Torrent drains with the same)
@@ -217,8 +229,9 @@ local ADAPTIVE_SPEC: Traits.ElementSpec = {
 }
 
 -- S71 (ROZWOJ 9.5, Holy Wrath): skills whose direct hits heal through Divine Wrath at holyHealAll % strength.
+-- Drzewka 2.0: Light Ray too (the Slayer's Uplift works with the scepter's light skills)
 local HOLY_HEAL_SKILLS: { [string]: boolean } =
-	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true }
+	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true, lightRay = true }
 
 -- Kapłan A (pakiet C): seconds one picture of a zone that follows the caster lasts (a new one comes every second)
 local FOLLOW_FX = 1.15
@@ -359,6 +372,15 @@ function Context.healFrom(healer: Player, target: Player, amount: number): (numb
 			services.StatusEffect.GrowShield(Entity.GetPlayerEntity(target), healer, attempted - healed, fortress)
 		end
 	end
+	-- Cleric A G2, Bond (hook selfShare = %): a share of the HP restored to another player heals the healer
+	local share = HealerCrown.share(services.PassiveHook(healer, HealerCrown.HOOKS.selfShare), healed, target == healer)
+	if share > 0 and not services.Resource.IsDead(healer) then
+		local back = services.Resource.Heal(healer, share, healer)
+		local own = Entity.GetPlayerEntity(healer)
+		if back > 0 and own then
+			services.Combat.QueueFx(Entity.Position(own), { k = "heal", e = own.id, s = own.id, a = math.floor(back) })
+		end
+	end
 	if healed > 0 then
 		local entity = Entity.GetPlayerEntity(target)
 		if entity then
@@ -441,6 +463,8 @@ function Context.new(
 	local hammerSeen: { [any]: boolean } = {}
 	local hammerCount = 0
 	local forgeUsed = 0
+	-- Kapłan A (pakiet J, Logic/Hex): enemies of this cast that already took its Misfortune stack (Evil Eye)
+	local hexSeen: { [any]: boolean } = {}
 
 	local function value(field: string): number
 		return Skills.valueAt(skill, field, rank)
@@ -555,6 +579,13 @@ function Context.new(
 			local ally = ctx.wounded(root.Position, SkillData.WOUNDED_RADIUS)
 			if ally then
 				ctx.heal(ally, result.amount * behaviour.healWounded / 100)
+			end
+		end
+		-- Cleric A (H, Rhythm, Logic/Frontline): every strikeCount.every-th landed cast heals the party within its radius
+		local rhythm = behaviour.strikeCount
+		if rhythm and opts.primary and not result.dodged and FrontlineRoad.strike(player, skill.id, rhythm) then
+			for _, ally in ctx.alliesInCircle(root.Position, rhythm.radius) do
+				ctx.heal(ally, services.Stat.GetValue(ally, "maxHp") * rhythm.hpPct / 100)
 			end
 		end
 		-- S145 (Light Ray): its main hit heals the most wounded ally within WOUNDED_RADIUS (solo: the caster)
@@ -764,6 +795,7 @@ function Context.new(
 		tag = tag,
 		manaFraction = 0,
 		castMul = 1,
+		healBoost = 1,
 		chargesSpent = nil,
 		costMods = nil,
 		services = services,
@@ -1005,6 +1037,18 @@ function Context.new(
 					services.ReduceCooldowns(player, cut)
 				end
 			end
+			-- Kapłan A (pakiet J, Logic/Hex): the first hit of the cast on an enemy adds a Misfortune stack (Evil Eye,
+			-- misfortuneOnSkill hook; Black Cat, Ill Omen and Doom follow in CombatService.AddHex)
+			if
+				result
+				and not result.dodged
+				and not (opts.plain or opts.secondary or opts.lingering)
+				and not hexSeen[entity]
+				and hook(Hex.HOOKS.onSkill) > 0
+			then
+				hexSeen[entity] = true
+				services.Combat.AddHex(player, entity)
+			end
 			-- Weapon element of adaptive skills (DESIGN §14.4, S65 Skills/Elements). S63: the hit before the PvP
 			-- multiplier (Result.dotBase); StatusEffectService.Apply adds x0.6 once on players. S79: a burn adds the
 			-- unpaid rest (accumulate) and pays the full burnPct (ADAPTIVE.exactTicks); the arc is a secondary hit.
@@ -1082,7 +1126,7 @@ function Context.new(
 			return result
 		end,
 		heal = function(target: Player, amount: number): (number, number)
-			return Context.healFrom(player, target, amount)
+			return Context.healFrom(player, target, amount * ctx.healBoost) -- G2 Rescue Flash
 		end,
 		shield = function(entity: any, amount: number, duration: number, opts: { [string]: any }?)
 			if amount <= 0 or duration <= 0 then
@@ -1434,6 +1478,7 @@ function Context.new(
 			local ticks = math.floor(duration)
 			local field = SpringRoad.zoneStart(player, skill.id, behaviour.zoneLimit)
 			local cap = Spring.zoneCap(skill.zoneCap, behaviour, hook("uncappedZone"))
+			local ownHeal = Frontline.hasOwnHeal(skill.values)
 			if ticks < 1 then
 				SpringRoad.zoneEnd(player, skill.id, field)
 			end
@@ -1464,7 +1509,14 @@ function Context.new(
 						allies = kept
 					end
 					for _, ally in allies do
-						local healed = ctx.heal(ally, ctx.healAmount(ally, "heal") * share / 100)
+						-- Cleric A (H, Hallowed Ground): a skill without a heal of its own heals share % of max HP
+						local amount = Frontline.zoneHeal(
+							ownHeal,
+							if ownHeal then ctx.healAmount(ally, "heal") else 0,
+							services.Stat.GetValue(ally, "maxHp"),
+							share
+						)
+						local healed = ctx.heal(ally, amount)
 						SpringRoad.manaTick(services, player, skill.id, healed)
 						local entity = if onTick then Entity.GetPlayerEntity(ally) else nil
 						if onTick and entity then

@@ -136,10 +136,10 @@ function MapMarkers.filterOf(id: string): string?
 	return if category then category.filter else nil
 end
 
--- NPC services -> category (the first service that has one wins; story tellers and quest boards are "quest").
+-- NPC services -> category (the first service that has one wins). R01 znaczniki (owner 2026-12-15): a story teller
+-- or a quest board is "quest" (the gold "!") only while it has a quest mark (npcCategory's `marked`); without one it is
+-- an ordinary NPC, so the map never shows a quest to take where there is none.
 local SERVICE_CATEGORY: { [string]: string } = {
-	story = "quest",
-	quests = "quest",
 	shop = "shop",
 	alchemy = "shop",
 	vendors = "shop",

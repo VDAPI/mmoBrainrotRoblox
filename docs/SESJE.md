@@ -17225,6 +17225,112 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   commander 10, shadowStep 1, decoy 2 (s), duel 15, harass 50, frailty 25, disengageCharges 1 (Odwrót) / 2
   (Nieuchwytny), razem max 3 ładunki. Wszystko martwe przy hooku 0.
 
+## Q-znaczniki (2026-12-15)
+- Znaczniki nad NPC: `Logic/NpcMarks.allKinds` (mark + kind story/side/repeat + `more` „+N”, `rank`), `UI/NpcMarkState`
+  (`Kinds`, `look`, `styleOf`), nowy `UI/QuestMarkIcon` (własny Billboard z kształtów z Frame'ów, rozmiar w studach +
+  min. 30 px, zasięg 120/90/70, szary 30, w toku 60; chowa ikonę usługi `ServiceIcon` w tabliczce), `QuestController`.
+- Romb celu prowadzonego questa (QuestTrack.Target) w `GuidePointerController.questDiamond` na każdym poziomie, z metrami
+  i strzałką na krawędzi ekranu, w złocie `mark.story`; gaśnie w strefie polowania i po dojściu. Cel na innej mapie:
+  romb nad wyjściem (MapRoute). Ślad latarni zostaje wspólny (NavController), nie ruszany.
+- Strefa polowania: nowy `Logic/QuestZone` (+ `questzone.spec`), `UI/QuestZoneState`; obrys + „Wilki 3/8” na minimapie
+  i mapie świata (`Canvas.applyZone`), toast „Jesteś w strefie: …” przy wejściu (`StoryGuideController`).
+- Minimapa: gwiazdka celu przyklejona do krawędzi dysku (lekko przygaszona), gdy cel poza dyskiem lub na innej mapie.
+- Mapa: `MapMarkers` — usługi `story`/`quests` nie dają kategorii „quest” bez znacznika. Krawędziowa gwiazdka mapy w
+  `mark.story`. Kotwica „użyj”: złoty romb z „E”, AlwaysOnTop, 44 px, do 60 studów.
+- Ustawienie `questGuideFull` (Interfejs → „Pełne prowadzenie questa”): Types, AccountSchema, SettingsService,
+  GameMenu, `StoryGuide.pick(..., full)`.
+- Brak: przygaszanie pozostałych stref na minimapie, ✦ na potworach liczonych do questa, minimapowa kropka kotwicy,
+  podział efektów `QuestAnchorController` do `Vfx/QuestScenes`, grafiki kształtów od grafika (teraz Frame'y).
+## Q-cele (2026-12-15)
+
+Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
+- Logika: `Logic/TrackerPlan` (nowy): `layout` (max `Config.Quest.trackerRows` = 6 linii: fabuła i prowadzony zawsze,
+  śledzone ustępują linii „+N” i linii dodatków), `steps` (zrobione jako „✓ Zrobione: n”, bieżący krok, kolejne
+  przygaszone), `flashAt`/`flashPhase` (błysk ukończenia 0,8 s, cooldown 3 s, kolejne wpisy co 0,45 s), `extras`, `metres`.
+  `TrackerFold` grupa „extras” (domyślnie zwinięta). `UI/QuestTrack.Lead` (klucz prowadzonego questa po stronie klienta).
+- UI: `Hud/QuestTracker` przebudowany: linia „Teraz” (cel, licznik z „· w strefie N”, metry, kompas ▲), wpisy z
+  `QuestTrack.Shown`, klik w nazwę = `QuestController.Track`, trójkąt 44 px na dotyku, wiersz 24/44, wyróżniony
+  prowadzony wpis, złoty błysk + „✓” + dźwięk przy ukończonym kroku, jeden przycisk „Prowadź” (zamiast 4 strzałek),
+  legenda znaków pod (i), linia „Łowy n · Osiągnięcia n”. Telefon: pigułka „Teraz” w nagłówku, „Prowadź” pod nią.
+  `QuestController`: `OpenQuests` (dziennik na pobocznych).
+- Teksty: `tracker.now/metres/lead/steps.done/extra.*/hunts.more`, `questTracker.legend` (infoTip, poza regułą hudLine).
+- Testy: `trackerplan.spec` (nowy).
+- Brak: panel Odliczanie bez zmian (już „Odliczanie”, jedna linia zwinięta z wartością dnia; scalenie stanów zwinięcia
+  odłożone, żeby nie ruszać linii world boss/turniej); wspólna belka z `NavBar` na telefonie; animacja przesunięcia
+  wpisu po oddaniu.
+## Q-dziennik (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/dziennik.md`, makieta `img/dziennik.png`; SPOJNE §3–§8.
+- `UI/Screens/QuestJournal` od nowa: model (wszystkie zakładki z grup wierszy i liczniki), kamienne zakładki z plakietką
+  licznika (zielona „n ✓” gdy coś czeka na oddanie), lista wierszy `QuestCard.row` (pasek rodzaju `Theme.Mark.*`, tytuł,
+  linia `QuestText.goalLine`, licznik, kraina i odległość odświeżana co sekundę), panel szczegółów (rozdział/łuk, tytuł,
+  `QuestCard.nowBox` „TERAZ” z kierunkiem, „◎ Prowadź” `QuestCard.primaryButton` → `QuestController.Track`, „★ Śledź” →
+  `QuestController.Follow` z limitem `QuestFocus.FOLLOW_MAX`, menu „⋯”, lista celów, „Nagroda”, opowieść z „Przypomnij
+  rozmowę”); telefon: ikony zakładek, lista → szczegóły → „‹ Lista”. Bez tagu kategorii i bez podwójnego poziomu.
+- `Logic/QuestRows`: `TABS`, `tabOf`, `journalSort`, `distance`, `bearing`, `roman`, `LAYOUT`, `layout`, `dateText`.
+- `Components/QuestCard`: `kindColor`, `caption`, `row`, `rowHeight`, `nowBox`, `primaryButton`, `RewardLabel`.
+- Serwer: `QuestService` (oddanie fabuły) i `SideQuestService` (pierwsze oddanie) zapisują `quests.chronicle`; `Types`.
+- `QuestController`: okno 1000×640, zakładka „now” przy każdym otwarciu, `Follow` do dziennika. `Data/Folds/World`:
+  `journalNearby`, `journalSideOffers`, `journalHuntOffers` (zamiast `journalHistory`, `journalArcsDone`). Teksty `quest.journal.*`.
+- Testy: `questrows.spec` (sortowanie, odległość, kierunek, układ, data), `uifit` F5b (zakładki boczne), `worldlayout`
+  (trzy kolumny na każdym ekranie poza telefonem).
+- Brak: odległość w linii prostej na tej samej mapie (nie po drogach `MapRoute`), „w pobliżu” = ta sama mapa; łowy bez
+  podziału na tereny (wiersze sortowane jedną regułą); limit śledzenia na telefonie pilnuje tracker, nie dziennik.
+## Q-dialogi (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/dialogi.md`, makieta `img/dialogi.png`.
+- Okno: `Screens/NpcDialog` od nowa (popiersie 200×240 w ramce z bursztynową poświatą, imię i rola, „Inne sprawy” i usługi
+  pod portretem; telefon: niski wiersz głowy 56 px i jedna kolumna), `Screens/QuestDialog` jako panel sprawy (nagłówek
+  z kategorią w kolorze i „Lv N”, dymek z haczykiem, „Opowieść ›”, karty CEL (`QuestText.goalLine`) i NAGRODA, pytania
+  ze znaczkiem efektu ◎ / ▶ / +, bursztynowy przycisk `QuestDialog.amber`), krok rozmowy (kwestia albo ton, potem „Dalej”).
+- Łańcuch: po oddaniu nagroda błyska w oknie i od razu następna sprawa; po przyjęciu bez dalszych spraw okno się zamyka;
+  `NpcQuests.Request` / `Hooks` (śledzenie nowego pobocznego, powrót po przerywniku w `QuestController`); bez toastu
+  „Quest ukończony” przy otwartej rozmowie.
+- Logika: `Dialogue` (`saidSlot`, `hasSaid`, `saidAll`, `badgeOf`, `offerParts`, `hookKey`, `firstMatter`), `QuestTalk`
+  (`sayOf`, `options` 1–2, `replyOf`, `hasTone`), `WorldLayout.conversation`; serwer `QuestService.say` (każda odpowiedź raz).
+- `Components/QuestRewards`: EXP także jako „+X% poziomu” (`Level`), wybór 1 z 3 z ikonami slotów (broń, zbroja).
+- Teksty: `quest.dialog.*`, `quest.reward.*` (nowe), własne kwestie 18 kroków „przekaż”, `.hook` fabuły 1–10;
+  usunięte `quest.talk.off*`, `window.questnpc.title`. `WindowRules.NPC` / `UiWindows` bez „questnpc”.
+- Testy: `dialogue.spec` (wiele odpowiedzi, `offerParts`, `firstMatter`, limity `.hook`), `questtalk.spec` (ton / jedna
+  kwestia), `worldlayout.spec` (układ rozmowy, stopka okna „npc”).
+- Brak: telefon jako niski pas na dole ekranu (potrzebuje miejsca okna w `WindowManager`/`WindowFrame`; dziś okno
+  rozmowy na telefonie zajmuje ekran, w środku ma niski wiersz głowy), klawisze 1–3 / Spacja, `.hook` dla questów
+  poza fabułą 1–10 (pisarz, po planie świata).
+## Q-poboczne (2026-12-15)
+- Dane: `Data/Quests/Side` (pomocniki `packLeader/miniboss/defend/track/mechanic`; zwykłe zabij/zbierz 57/207 kroków = 27,5%,
+  maks. 1 na quest; każdy łuk ma spotkanie; poziomy 1–99 bez luk; 7 nowych questów: `side_lanternTrail`, `side_lastLight`,
+  `side_fp_cairnNight/snareThief/giantThane/watchNight/broodWarden`; oddawanie w krainie u Macieja, Wiesławy, Dragana;
+  `REGIONS`/`REGION_ORDER`), `Data/Titles` + `Logic/Titles` (`sideArc`, `sideRegion`, gałąź odpowiedzi), `Data/Cosmetics`
+  (kropierz za `side_lastLight`), `QuestBudget` TARGET.side 0,08 + regeneracja, wpisy w `balance_reasons`.
+- Teksty PL/EN: `.goal` dla 116 questów, wrogowie spotkań, miejsca obron, wybory 7 nowych questów, długie strony
+  podzielone na części, imiona NPC w EN = PL (Ignacy, Bartosz, Gerwazy, Hanna, Dobiesław, Radosz, Lucjan, Wanda,
+  Maciej, Zbyszko, Kalina, Wiesława).
+- Testy: `sidequests.spec` (cele, udział zabij-N, spotkania, poziomy, regiony, tytuły, flagowiec), `dialogue.spec`,
+  `mounts.spec`, `questbudget.spec`; `tests/Balance` (`objectiveKills`, `LEGACY_SIDE`), `BalanceTables` (ALLOWED 1–20).
+- Brak: `side_rotCure` nadal kończy się w mieście; wiki nieodświeżone (`wikidump` pada na `WikiData/Bosses` z main).
+## Q-fabula (2026-12-15)
+- Fabuła 16–100 (`Data/Quests/Main`): łuk Miry z rodu Vael (znak na witrażu → listy → fontanna → porwanie przez Szarą
+  Rękę w rozdz. III → trop → odbicie w Zamarzniętej Twierdzy → krew królowej → chorągiew Vael → Schody), 24 nowe questy,
+  od 45 quest fabularny co 1–2 poziomy; mini-bossowie w środku rozdziałów (kult 30, Matka Wywern 58, Strażnik Lodu 85);
+  zwykłe zabij-N ≤30% kroków rozdziału i ≤1 na quest (test w `story.spec`), reszta: przywódcy stad, obrona, tropy,
+  mechaniki. Ilvar w 3 fazach (`phases`, `QuestEncounterService.stepPhases`), rytuał po nim (`after`). Epilog bez
+  wymogu 100; `endAndBeginning` (100) z tytułem `springwarden`.
+- Cierń Vaela: 3 kosmetyki broni (drzewce / grot / całość) z nagród queensLegacy / coldFire / oathWords, własne style.
+- Sceny: miraSign, miraFountain, miraTaken, miraFreed, vaelBanner, ilvarCircle. Teksty pl/en w bloku „Q-fabula”.
+- Budżet: `TARGET.main` 0,14, wagi przestrojone (audyt T-QB w celach), MONSTER_EXP_MUL, powody w balance_reasons,
+  ALLOWED_1_20_DIFFS. Mostki płacą ¼ złota.
+- Do zrobienia: okno gniazd Ciernia (teraz tylko wygląd broni), jaskinie (crypt, barrow, mineDepths, wyvernLair,
+  glacier, iceGrotto, frozenHold) wciąż „jaskinia + elity”, faza „posągu” Ilvara = tarcza + rytuał; zapisane w trakcie
+  przepisanych questów zachowują postęp po indeksach celów.
+
+## Q-integracja (2026-12-16)
+- Scalone na main: q/znaczniki, q/cele, q/dziennik, q/dialogi, q/poboczne, q/fabula. Konflikty semantyczne:
+  `Logic/StoryGuide.pick(…, here, sideTarget, full)` (łuki poboczne z main + pełne prowadzenie), `StoryGuideController`
+  (publish StoryGuideState + toast strefy), `Hud/Minimap` (odświeżanie zbioru + `NpcMarkState.Kinds`), `GameMenu` /
+  `Data/SettingsTabs` (`questGuideFull` w zakładce Ogólne), `Hud/QuestTracker` (nowy tracker Q-cele z wpisem
+  oczekiwania fabuły z main: % brakującego EXP, pasek, „prowadzi do”), `TrackerFold` (`events` + `extras`),
+  `QuestDialog` (panel Q-dialogi, dźwięk `success`), `QuestBudget` / `tests/Balance` / `questbudget.spec` /
+  `QuestBudgetGen.AUDIT` (suma TARGET 0,36), `ALLOWED_1_20_DIFFS` z `quest_budget allowed` (3 nowe, 16 zmienionych,
+  3 martwe). Klucz `quest.foe.nestMother` rozdzielony: harpia fabuły = `quest.foe.harpyNestMother`.
+
 ## Powroty (2026-12-15): wdrożenie audytu pętli powrotu
 - Wątek „Ulepsz zadania dzienne i osiągnięcia”. Audyt: `docs/zespol/powroty/audyt/`, runda `audyt-powroty`; właściciel przyjął
   wszystko. 7 gałęzi `powroty/*` (dzienne, logowanie, przepustka, kronika, tytuly, bestiariusz, rankingi) od 00d873c, potem

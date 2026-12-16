@@ -103,7 +103,6 @@ local CLOSE_DISTANCE = 20
 -- Windows of an NPC; closing them goes through WindowRules, so the companion backpack closes with the last.
 local SERVICE_WINDOWS = {
 	"npc",
-	"questnpc",
 	"shop",
 	"deposit",
 	"blacksmith",
@@ -480,6 +479,8 @@ local function decorate(model: Model)
 	gui.LightInfluence = 0
 	gui.Parent = model
 	local icon = Instance.new("TextLabel")
+	icon.Name = "ServiceIcon" -- R01 znaczniki: hidden while a quest mark shows (UI/QuestMarkIcon)
+	icon:SetAttribute("Shown", view.showIcon)
 	icon.BackgroundTransparency = 1
 	icon.Size = UDim2.new(1, 0, 0, 28)
 	icon.Text = def.icon
@@ -554,10 +555,12 @@ local function registerWindows()
 		id = "npc",
 		titleKey = "window.npc.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
-		build = function(s)
+		build = function(s, close)
 			return NpcDialog(s, {
 				NpcId = NpcController.Current,
 				OnService = NpcController.OpenService,
+				Close = close,
+				-- Q-dialogi: the conversation shows its quests itself; a row that reaches here is a hunting contract
 				OnQuest = function(row)
 					local npcId = Fusion.peek(NpcController.Current)
 					if not npcId then

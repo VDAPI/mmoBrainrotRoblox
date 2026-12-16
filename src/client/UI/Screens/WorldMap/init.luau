@@ -53,6 +53,7 @@ local NetCall = require(script.Parent.Parent.NetCall)
 local NpcMarkState = require(script.Parent.Parent.NpcMarkState)
 local Panels = require(script.Panels)
 local QuestTrack = require(script.Parent.Parent.QuestTrack)
+local QuestZoneState = require(script.Parent.Parent.QuestZoneState)
 local Overlay = require(script.Overlay)
 local Preview = require(script.Preview)
 local Scale = require(script.Parent.Parent.Scale)
@@ -752,6 +753,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		overlay.refreshMarks(current, Fusion.peek(marksState), Fusion.peek(hidden))
 	end
 
+	-- R01 znaczniki: the led quest's hunting zone on the drawing (Canvas.applyZone)
+	local function applyZone(cached: Canvas.Cached)
+		local zone = Fusion.peek(QuestZoneState.Zone)
+		local shown = if Fusion.peek(hidden).objective then nil else zone
+		Canvas.applyZone(cached, shown, if shown then QuestZoneState.caption(shown, Text.now) else nil)
+	end
+
 	local function show(id: string)
 		if current then
 			current.canvas.Parent = nil
@@ -775,6 +783,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			profiles = Fusion.peek(showProfiles),
 		})
 		Canvas.applyMarks(cached, Fusion.peek(NpcMarkState.Marks))
+		applyZone(cached)
 		applyNames(cached)
 		staticCounts:set(Canvas.counts(cached))
 		uiScale.Parent = cached.canvas
@@ -820,6 +829,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		overlay.hideHint()
 		applyLayout()
 		refreshMarks()
+		if current then
+			applyZone(current)
+		end
 		unsaved = true
 		saveToken += 1
 		local mine = saveToken
@@ -855,11 +867,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	scope:Observer(IconState.Mode):onChange(refreshView)
 	scope:Observer(showProfiles):onChange(refreshView)
 	scope:Observer(highlight):onChange(refreshView)
-	scope:Observer(NpcMarkState.Marks):onChange(function()
+	scope:Observer(NpcMarkState.Kinds):onChange(function() -- R01 znaczniki: kinds change with the marks (and alone)
 		if current then
 			Canvas.applyMarks(current, Fusion.peek(NpcMarkState.Marks))
 			staticCounts:set(Canvas.counts(current))
 			applyLayout()
+		end
+	end)
+	scope:Observer(QuestZoneState.Zone):onChange(function()
+		if current then
+			applyZone(current)
 		end
 	end)
 	scope:Observer(marksState):onChange(function()
@@ -1024,7 +1041,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			if map then
 				add({
 					glyph = "★",
-					color = Theme.Brass.Bright,
+					color = Theme.Mark.Story, -- R01 znaczniki: the one quest gold
 					name = Text.now("worldmap.edge.quest"),
 					map = map.id,
 					x = target.x,

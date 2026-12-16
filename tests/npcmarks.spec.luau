@@ -290,6 +290,52 @@ describe("NpcMarks", function()
 		expect(NpcMarks.of(NpcMarks.BOARD, contractState(99), 100)).toBeNil()
 		expect(NpcMarks.of(scoutOf(99), contractState(99), 100)).toBeNil()
 	end)
+
+	-- R01 znaczniki: the shape = the kind (story shield, side circle, repeatable token), the story never greys out
+	it("allKinds tags the story, the side quests and the repeatables", function()
+		local first = Quests.Main.list[1]
+		local kinds = NpcMarks.allKinds(state(nil, 0), 1)
+		expect(kinds[first.giver].kind).toBe("story")
+		expect(kinds[first.giver].mark).toBe("available")
+		local contract = Quests.Contracts.forLevel(31) :: any
+		local done = contractState(30, { level = 31, progress = { contract.objectives[1].n } })
+		local board = NpcMarks.allKinds(done, 31)[NpcMarks.BOARD]
+		expect(board.kind).toBe("repeat")
+		expect(board.mark).toBe("turnIn")
+	end)
+
+	it("a story offer far below the level stays gold, the S25 marks are unchanged", function()
+		local first = Quests.Main.list[1]
+		local level = first.level + Config.Quest.greyGap + 5
+		expect(NpcMarks.all(state(nil, 0), level)[first.giver]).toBe("availableLow")
+		local entry = NpcMarks.allKinds(state(nil, 0), level)[first.giver]
+		expect(entry.mark).toBe("available")
+		expect(entry.kind).toBe("story")
+	end)
+
+	it("the same marked NPCs in all and allKinds, ranked story ? first", function()
+		local s = contractState(14)
+		local slayer = Quests.Boss.get("boss_grimrok") :: any
+		s.side.active[slayer.id] = { progress = { slayer.objectives[1].n } }
+		local marks = NpcMarks.all(s, 15)
+		local kinds = NpcMarks.allKinds(s, 15)
+		for npcId in marks do
+			expect(kinds[npcId] ~= nil).toBe(true)
+		end
+		for npcId in kinds do
+			expect(marks[npcId] ~= nil).toBe(true)
+		end
+		local scout = kinds.scout_meadows
+		expect(scout.mark).toBe("turnIn")
+		expect(scout.kind).toBe("side")
+		-- the contract to take waits there too: "+1"
+		expect(scout.more >= 1).toBe(true)
+		expect(NpcMarks.rank("turnIn", "story") > NpcMarks.rank("turnIn", "side")).toBe(true)
+		expect(NpcMarks.rank("turnIn", "repeat") > NpcMarks.rank("available", "story")).toBe(true)
+		expect(NpcMarks.rank("available", "story") > NpcMarks.rank("available", "side")).toBe(true)
+		expect(NpcMarks.rank("available", "repeat") > NpcMarks.rank("availableLow", "side")).toBe(true)
+		expect(NpcMarks.rank("availableLow", "repeat") > NpcMarks.rank("active", "story")).toBe(true)
+	end)
 end)
 
 return nil

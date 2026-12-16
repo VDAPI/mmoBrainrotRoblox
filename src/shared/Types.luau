@@ -337,6 +337,9 @@ export type CharacterData = {
 		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
 		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
 		focus: { lead: string?, follow: { string }? }?,
+		-- Q-dziennik: when each story / side / boss quest was first handed in (quest id -> unix seconds), for the
+		-- journal's chronicle; written on hand-in only (no migration: older hand-ins have no date)
+		chronicle: { [string]: number }?,
 	},
 	guildId: string?,
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
@@ -612,6 +615,7 @@ export type Settings = {
 	mapCloseOnWalk: boolean, -- S25: the world map closes after "Walk"
 	mapHide: { string }, -- owner 2026-10-20: hidden world map symbol categories (Logic/MapMarkers)
 	barks: boolean, -- S101b: NPC comments during quests (BarkController)
+	questGuideFull: boolean, -- R01 znaczniki: the arrow and trail past the story guide's level (default: the diamond)
 	robloxAvatar: boolean, -- S132: the player's Roblox avatar (standard R15 scales) instead of the class look
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
 	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"

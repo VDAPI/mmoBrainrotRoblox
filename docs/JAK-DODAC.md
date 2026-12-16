@@ -649,3 +649,7 @@ Typy `packLeader`, `defend`, `track`, `mechanic`, `miniboss` (opis pól: `Data/Q
 Punkt: `anchor` albo `map` + `x`/`z` albo `area`; `track`/`mechanic` biorą `anchors` (istniejące kotwice `QUEST_ANCHORS`),
 `n` = `#anchors + 1` (trop) / `#anchors` (mechanika) / 1 (przywódca, mini-boss) / liczba fal. Imię wroga `name` = klucz
 `quest.foe.<id>` w pl/en. Potem `lune run tools/audit_quest_kills.luau` (walidacja), `tools/quest_budget.luau`, wiki.
+Walka w fazach (Q-fabula): `miniboss` z `phases = { { at = 0.66, guard = "iceElemental", guards = 3, shield = true,
+say = "quest.<id>.phase2" }, ... }` (progi HP malejąco w (0,1), `guards` 1–6; `shield` = boss nietykalny, dopóki żyją
+strażnicy; `QuestEncounterService.stepPhases`). Cel po innym: `after = <indeks celu>` (kotwica otwiera się dopiero po nim,
+`SideQuests.waiting`). Pomocniki w `Data/Quests/Main`: `pack`, `miniboss`, `defend`, `track`, `mechanic`, `after`, `mira`.

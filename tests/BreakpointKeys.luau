@@ -64,6 +64,25 @@ for _, key in
 		"uncappedZone",
 		"pullReach", -- Kapłan A (C)
 		"followZone",
+		"rollStreak", -- Kaplan A I1 (Roll of the Dice)
+		"rollPreroll",
+		"rollFavorite",
+		"rollSureFate",
+		"rollReroll",
+		"cdCharges",
+		"healDie", -- Kaplan A I2
+		"rollExtend",
+		"rollSharedCrit",
+		"rollBold",
+		"centerOnTarget", -- pakiet B (in work): Halo, Flare
+		"selfRing", -- pakiet B: Blinding Ring
+		"rampSameTarget", -- pakiet B: Scorch
+		"beam", -- pakiet B: Zenith
+		"allyLeap", -- pakiet H (in work): Leap to the Wounded
+		"dash", -- pakiet M2 (planned): Leap Back
+		"holdCast", -- pakiet J2 (planned): Reversed Die
+		"pierceMarked", -- Kapłan A (B)
+		"strikeCount",
 		"effect",
 		"selfEffect",
 		"allyEffect",

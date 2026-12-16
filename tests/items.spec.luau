@@ -907,17 +907,18 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 	local PathData = require("../src/shared/Data/Paths")
 	local GamePaths = require("../src/shared/Logic/Paths")
 
-	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"
+	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"; drzewka 2.0: the Cleric's directions carry only an
+	-- icon weapon (its roads need the weapons), Fortune takes any weapon
 	local STATY3_PATHS: { [string]: { string } } = {
 		sword1h = { "guardian", "champion" },
 		saber1h = { "guardian", "champion" },
 		axe1h = { "guardian" },
-		mace1h = { "guardian", "inquisitor", "fortune" },
+		mace1h = { "guardian", "slayer", "fortune" },
 		sword2h = { "berserker", "champion" },
 		axe2h = { "berserker" },
 		hammer2h = { "berserker" },
 		spear2h = { "berserker" },
-		shield = { "guardian", "champion", "healer", "inquisitor" },
+		shield = { "guardian", "champion", "healer", "slayer", "fortune" },
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },
@@ -930,9 +931,9 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 		tome = { "arcanist" },
 		orb = { "destroyer" },
 		scepter = { "healer", "fortune" },
-		holystaff = { "healer" },
-		flail1h = { "inquisitor", "fortune" },
-		relic = { "fortune", "inquisitor", "healer" },
+		holystaff = { "healer", "fortune" },
+		flail1h = { "slayer", "fortune" },
+		relic = { "fortune", "slayer", "healer" },
 	}
 
 	T.it("every weapon and off-hand type fits exactly the paths of STATY 3", function()

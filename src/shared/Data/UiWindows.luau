@@ -23,9 +23,9 @@ UiWindows.list = table.freeze({
 	inventory = win("S135", "paper", { "UI/Screens/BackpackPanel.luau" }),
 	menu = win("S135", "paper", { "UI/Screens/GameMenu.luau" }),
 	settings = win("S135", "paper", { "UI/Screens/GameMenu.luau" }), -- UI plan phase 3: the settings of the menu
-	npc = win("S135", "paper", { "UI/Screens/NpcDialog.luau" }),
+	-- Q-dialogi: one "Rozmowa" window with the quest pane (the "questnpc" window is gone)
+	npc = win("S135", "paper", { "UI/Screens/NpcDialog.luau", "UI/Screens/QuestDialog.luau" }),
 	shop = win("S135", "paper", { "UI/Screens/ShopWindow.luau" }),
-	questnpc = win("S135", "paper", { "UI/Screens/QuestDialog.luau" }),
 	quests = win("S135", "paper", { "UI/Screens/QuestJournal.luau" }),
 	trade = win("S135", "paper", { "UI/Screens/TradeWindow.luau" }),
 	mail = win("S135", "paper", { "UI/Screens/MailWindow.luau" }),

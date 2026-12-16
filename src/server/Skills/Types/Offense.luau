@@ -26,6 +26,12 @@
 -- in the circle their own heal of the skill on its first wave (ctx.healAmount, ctx.heal).
 -- Kapłan A (pakiet C, Logic/Hammer): circleSelf with the breakpoint's pullReach (Pull) waits Push.DURATION after the
 -- pull before its first wave.
+-- Kapłan A (pakiet B, Logic/Sun): projectile with the breakpoint's pierceMarked (Pierce) goes on behind a target the
+-- caster marked; rampSameTarget (Scorch) grows the main hit on the same target; circleSelf with centerOnTarget (Flare)
+-- strikes around the aimed point; cone with selfRing (Blinding Ring) strikes a ring around the caster with shorter
+-- effects; `beam` with the breakpoint's beam (Zenith, Logic/Sun.asBeam) grows to a cap and jumps to nearby enemies.
+-- Cleric A (pakiet H, Logic/Frontline): `target` with the breakpoint's allyLeap on an allied player leaps to them and
+-- heals them instead of striking; circleSelf with a breakpoint healZone (Hallowed Ground) leaves a healing field.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -34,6 +40,8 @@ local Chain = require(ReplicatedStorage.Shared.Logic.Chain)
 local Chill = require(ReplicatedStorage.Shared.Logic.Chill)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
+local Mark = require(ReplicatedStorage.Shared.Logic.Mark)
+local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
 local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
 local HunterScout = require(script.Parent.Parent.HunterScout)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
@@ -41,6 +49,8 @@ local Push = require(script.Parent.Parent.Push)
 local Shock = require(ReplicatedStorage.Shared.Logic.Shock)
 local SkillVfx = require(ReplicatedStorage.Shared.Data.SkillVfx)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
+local Sun = require(ReplicatedStorage.Shared.Logic.Sun)
+local Workspace = game:GetService("Workspace")
 
 type Ctx = Context.Ctx
 type Handler = (ctx: Ctx) -> (boolean, string?)
@@ -161,10 +171,32 @@ local function brandJump(ctx: Ctx, target: any)
 	end
 end
 
+-- Cleric A (H, Leap to the Wounded, Logic/Frontline): a cast SkillService let through on an allied player leaps the
+-- caster before them (Push.leapTo) and heals them allyLeap.pct % of the skill's hit; no damage, no enemy effects.
+local function allyLeap(ctx: Ctx, target: any): boolean
+	local spec = ctx.bp.allyLeap
+	local ally = target.player
+	if not spec or target.kind ~= "player" or not ally or ally == ctx.player or ctx.isEnemy(target) then
+		return false
+	end
+	local at = ctx.services.Entity.Position(target)
+	if not at then
+		return false
+	end
+	local from = ctx.root.Position
+	local landed = Push.leapTo(ctx.player, ctx.root, at)
+	ctx.fx({ v = "allyLeap", t = target.id, p = landed, from = from })
+	ctx.heal(ally, Frontline.leapHeal(ctx.attack(), ctx.value("dmg"), spec.pct))
+	return true
+end
+
 Offense.target = function(ctx)
 	local target = ctx.target
 	if not target then
 		return false, "cast.error.noTarget"
+	end
+	if allyLeap(ctx, target) then
+		return true, nil
 	end
 	local delay = ctx.skill.delay or 0
 	ctx.fx(if delay > 0 then { t = target.id, d = delay } else { t = target.id })
@@ -259,6 +291,71 @@ local function pierce(ctx: Ctx, target: any, percent: number, shotPierce: number
 	end
 end
 
+-- Kapłan A (pakiet B) -------------------------------------------------------------------------------------------
+
+-- Scorch (Logic/Sun.rampBonus): each caster's run of main hits on one target (weak keys: a player who left goes).
+local ramps: { [Player]: Sun.Ramp } = setmetatable({}, { __mode = "k" }) :: any
+
+-- x the Scorch bonus of the next main hit of this cast on `target` (1 without the breakpoint).
+local function rampMul(ctx: Ctx, target: any): number
+	local spec = ctx.bp.rampSameTarget
+	if not spec then
+		return 1
+	end
+	return 1 + Sun.rampBonus(ramps[ctx.player], tostring(target.id), os.clock(), spec) / 100
+end
+
+-- A landed main hit on `target` carries the run on (or starts a new one).
+local function rampHit(ctx: Ctx, target: any)
+	if ctx.bp.rampSameTarget then
+		ramps[ctx.player] = Sun.rampAfter(ramps[ctx.player], tostring(target.id), os.clock())
+	end
+end
+
+-- Whether the caster's mark (Logic/Mark) is on `target` now.
+local function markedBy(ctx: Ctx, target: any): boolean
+	local live = Mark.current(ctx.services.StatusEffect.Active(target, "vulnerability"), Workspace:GetServerTimeNow())
+	return live ~= nil and live.source == ctx.player
+end
+
+-- Enemies near `at` as Logic/Sun candidates (flat positions).
+local function candidates(ctx: Ctx, at: Vector3, radius: number): ({ Sun.Candidate }, { [string]: any })
+	local list: { Sun.Candidate } = {}
+	local byId: { [string]: any } = {}
+	for _, entity in ctx.enemiesInCircle(at, radius) do
+		local p = ctx.services.Entity.Position(entity)
+		if p then
+			local id = tostring(entity.id)
+			table.insert(list, { id = id, x = p.X, z = p.Z })
+			byId[id] = entity
+		end
+	end
+	return list, byId
+end
+
+-- Pierce: the ray on a target the caster marked goes on to the enemy behind it for `share` % of `percent`.
+local function pierceMarked(ctx: Ctx, target: any, percent: number, share: number)
+	local spec = ctx.bp.pierceMarked
+	local at = ctx.services.Entity.Position(target)
+	if not spec or share <= 0 or not at then
+		return
+	end
+	local from = ctx.root.Position
+	local list, byId = candidates(ctx, at, spec.reach + SkillData.SUN.pierceWidth)
+	local id = Sun.pierceTarget(
+		{ x = from.X, z = from.Z },
+		{ x = at.X, z = at.Z },
+		tostring(target.id),
+		spec.reach,
+		list
+	)
+	local best = if id then byId[id] else nil
+	if best then
+		ctx.fx({ v = "pierce", path = { target.id, best.id } })
+		ctx.damage(best, percent * share / 100, { consumeShot = false, noProc = true, secondary = true })
+	end
+end
+
 Offense.projectile = function(ctx)
 	local target = ctx.target
 	if not target then
@@ -281,6 +378,12 @@ Offense.projectile = function(ctx)
 				end
 				-- Only the first arrow consumes "next shot" buffs.
 				local percent = ctx.value("dmg")
+				-- Kapłan A (B): Pierce asks for the mark before this hit; Scorch grows the main hit
+				local markShare = 0
+				if shot == 1 then
+					markShare = Sun.pierceShare(ctx.bp.pierceMarked, markedBy(ctx, target))
+					percent *= rampMul(ctx, target)
+				end
 				local result = ctx.damage(target, percent, { consumeShot = shot == 1, primary = shot == 1 })
 				-- Hunter A P1: the Focus pierce of this hit (0 without a charged shot or a missed hit)
 				local shotPierce = if result and shot == 1 then ctx.services.Combat.ShotPierce(ctx.player) else 0
@@ -288,7 +391,11 @@ Offense.projectile = function(ctx)
 					ctx.applyEffects(target, "enemy")
 				end
 				if shot == 1 then
+					if result and not result.dodged then
+						rampHit(ctx, target)
+					end
 					pierce(ctx, target, percent, shotPierce)
+					pierceMarked(ctx, target, percent, markShare)
 				end
 				-- Storm Arrow: lightning splash around the target.
 				local splash = ctx.skill.values.splash
@@ -310,7 +417,31 @@ Offense.projectile = function(ctx)
 	return true, nil
 end
 
+-- Kapłan A (B, Blinding Ring): the cone strikes every enemy within ring.radius around the caster instead, its enemy
+-- effects lasting x ring.duration.
+local function selfRing(ctx: Ctx, ring: { radius: number, duration: number }): (boolean, string?)
+	local origin = ctx.facing()
+	ctx.fx({ cf = origin, r = ring.radius, a = 360 })
+	local enemies = ctx.enemiesInCircle(origin.Position, ring.radius)
+	local skillEffects: { any } = ctx.skill.effects or {}
+	for _, entity in enemies do
+		local result = ctx.damage(entity, ctx.value("dmg"), { areaHits = #enemies })
+		if result and not result.dodged then
+			for _, effect in skillEffects do
+				if Skills.effectSide(ctx.skill, effect) == "enemy" and not effect.face then
+					ctx.applyEffect(entity, effect, { durationMul = ring.duration })
+				end
+			end
+		end
+	end
+	return true, nil
+end
+
 Offense.cone = function(ctx)
+	local ring = ctx.bp.selfRing
+	if ring then
+		return selfRing(ctx, ring)
+	end
 	local origin = ctx.facing()
 	local radius = ctx.skill.radius or 10
 	local angle = ctx.skill.angle or 90
@@ -379,10 +510,19 @@ Offense.circleSelf = function(ctx)
 	local hits = ctx.skill.hits or 1
 	local interval = ctx.skill.interval or 0.4
 	-- Kapłan A (pakiet C, Pull): with pullReach the waves wait for the pulled enemies (Push.DURATION)
-	local pulled = ctx.pull(ctx.root.Position)
+	-- Kapłan A (pakiet B, Flare): with centerOnTarget the circle stands on the aimed point (fixed for every wave)
+	local reach = ctx.bp.centerOnTarget
+	local aimed = ctx.point
+	local fixed: Vector3? = nil
+	if reach and aimed then
+		local from = ctx.root.Position
+		local spot = Sun.center({ x = from.X, z = from.Z }, { x = aimed.X, z = aimed.Z }, reach)
+		fixed = ctx.ground(Vector3.new(spot.x, aimed.Y, spot.z))
+	end
+	local pulled = ctx.pull(fixed or ctx.root.Position)
 	local start = if pulled and ctx.bp.pullReach then Push.DURATION else 0
 	local function wave(n: number, percent: number, last: boolean)
-		local center = ctx.root.Position
+		local center = fixed or ctx.root.Position
 		ctx.fx({ p = center, r = radius, n = n })
 		local enemies = ctx.enemiesInCircle(center, radius)
 		if hasDamage then
@@ -423,6 +563,12 @@ Offense.circleSelf = function(ctx)
 	local echo = ctx.bp.echo
 	if echo and hasDamage then
 		task.delay(start + (hits - 1) * interval + echo.delay, wave, hits + 1, ctx.value("dmg") * echo.pct / 100, false)
+	end
+	-- Cleric A (H, Hallowed Ground): a breakpoint healZone heals the allies in the circle every second (a skill without
+	-- a heal of its own: % of their max HP, Logic/Frontline.zoneHeal); followZone moves it with the caster
+	local zone = ctx.bp.healZone
+	if zone then
+		ctx.healZone(ctx.root.Position, radius, zone.duration, zone.pct)
 	end
 	-- Self effects (Taunt's armor buff).
 	ctx.applyEffects(ctx.caster, "self")
@@ -638,12 +784,51 @@ Offense.chain = function(ctx)
 	return true, nil
 end
 
+-- Kapłan A (pakiet B, Zenith, Logic/Sun): the held ray. Each tick deals Sun.beamTickPct of the dmg (x Scorch's bonus
+-- of this cast, which counts as one hit) and jumps to the nearest enemies around the target; the clients draw it from
+-- the `zenith` extra event (VfxController, SgCleric sgcZenithBeam / sgcZenithJump).
+local function zenithBeam(ctx: Ctx, target: any, spec: any): (boolean, string?)
+	local dmg = ctx.value("dmg") * rampMul(ctx, target)
+	local interval = ctx.skill.interval or SkillData.SUN.beamInterval
+	return ctx.services.Beam(ctx, target, function(n: number)
+		local percent = Sun.beamTickPct(dmg, spec, n, interval)
+		local at = ctx.services.Entity.Position(target)
+		local jumps: { any } = {}
+		if at and spec.jumps > 0 then
+			local list, byId = candidates(ctx, at, spec.radius)
+			for _, id in Sun.beamJumps(tostring(target.id), { x = at.X, z = at.Z }, spec, list) do
+				table.insert(jumps, byId[id])
+			end
+		end
+		local ids = {}
+		for _, other in jumps do
+			table.insert(ids, other.id)
+		end
+		ctx.fx({ v = "zenith", t = target.id, n = n, j = if #ids > 0 then ids else nil })
+		local result = ctx.damage(target, percent, { primary = true, consumeShot = n == 1 })
+		if n == 1 and result and not result.dodged then
+			rampHit(ctx, target)
+		end
+		for _, other in jumps do
+			ctx.damage(
+				other,
+				Sun.jumpPct(percent),
+				{ consumeShot = false, noProc = true, secondary = true, areaHits = #jumps + 1 }
+			)
+		end
+	end)
+end
+
 -- S80 (ROZWOJ 12.5): Arcane Torrent. Starts a beam channel on the target (SkillService owns the loop and every way
 -- it ends, Logic/Channel kind "beam"); each tick deals dmg x (1 + growth% x (n - 1)) and may splash (10B).
 Offense.beam = function(ctx)
 	local target = ctx.target
 	if not target or not ctx.isEnemy(target) then
 		return false, "cast.error.noTarget"
+	end
+	local zenith = ctx.bp.beam
+	if zenith then
+		return zenithBeam(ctx, target, zenith)
 	end
 	local dmg, growth = ctx.value("dmg"), ctx.value("growth")
 	return ctx.services.Beam(ctx, target, function(n: number)

@@ -1228,6 +1228,10 @@ return {
 		},
 		["Skills/Cleric:[shieldOfFaith].breakpoints[10].b.values.shieldHp"] = {
 			{ session = "S89", why = "R4: 10B +3 -> +7 % max HP, gain 0.09 -> 0.20" },
+			{
+				session = "2026-12-15",
+				why = "+7 -> +5 % max HP: drzewka 2.0 Kapłana, Bastion (berło + tarcza) bez węzłów Inteligencji starego pnia, R4 10B 0.32 -> 0.23 na 70",
+			},
 		},
 		["Skills/Cleric:[purify].breakpoints[10].b.mul.cooldown"] = {
 			{ session = "S89", why = "R4: 10B cooldown x0.6 -> x0.85, gain 0.80 -> 0.20" },
@@ -3117,15 +3121,31 @@ return {
 		},
 		["SkillCurves:knots.heal.healHp[5]"] = {
 			{ session = "S92", why = "new, 16.89 pinned (rank 5 at 19 before S92)" },
+			{
+				session = "2026-12-15",
+				why = "16.89 -> 18.9: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["SkillCurves:knots.heal.healHp[6]"] = {
 			{ session = "S92", why = "new 17.9 (G2): rank 6 (L23) near rank 10; T-SK5 0.249 -> 0.269 at 30" },
+			{
+				session = "2026-12-15",
+				why = "17.9 -> 20: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["SkillCurves:knots.heal.healMag[5]"] = {
 			{ session = "S92", why = "new, 9.78 pinned (rank 5 at 19 before S92)" },
+			{
+				session = "2026-12-15",
+				why = "9.78 -> 10.95: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["SkillCurves:knots.heal.healMag[6]"] = {
 			{ session = "S92", why = "new 11.6 (G2): rank 6 (L23) with the heal knot of 25" },
+			{
+				session = "2026-12-15",
+				why = "11.6 -> 13: drzewka 2.0 Kapłana, +12 % Leczenia jak para wartości (węzły leczenia starego pnia zniknęły); T-SK5 na 20 w paśmie",
+			},
 		},
 		["Quests/Main:byId.werewolves.reward.exp"] = {
 			{ session = "S92", why = "fraction 0.9 -> 1.7 (F2): h(21) / h(20) 1.89 -> 1.24 (<= 1.30)" },
@@ -6484,6 +6504,30 @@ return {
 				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
 			},
 		},
+		["Skills/init:SUN*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan B: Slayer Sun road (pierce line 3 studs wide; Scorch resets after 8 s; Zenith beam 0.5 s ticks for 6 s at 25 % of the ray, 0.6 % max mana a tick, jumps 50 %)",
+			},
+		},
+		["Skills/init:HEX*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan J: Fortune's Enemy's Misfortune road (stacks 6 s, max 3, x0.5 on bosses; Black Cat 8 studs; Ill Omen stun 0.5 s, 6 s per enemy; Cursed Chance 30 studs)",
+			},
+		},
+		["Combat:pvp.missCap"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan J: SPEC risk 3, misfortune misses of a player on a player at most 25%",
+			},
+		},
+		["Skills/init:FRONTLINE*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan H: Healer Frontline road (Sacrifice keeps 10% HP; Leap to the Wounded lands 2 studs before the ally; Poured Light 15 studs)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",
@@ -7914,71 +7958,151 @@ return {
 		},
 		["Paths/Cleric:[healer].rows[1].nodes[healer_renew]*"] = {
 			{ session = "S145", why = "removed: Renew is the light pool's S2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[1].nodes[healer_solace]*"] = {
 			{ session = "S145", why = "new: Solace (+2 % healing) takes Renew's one rank (rows and need unchanged)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[4].nodes[healer_sanctuary]*"] = {
 			{ session = "S145", why = "removed: Sanctuary is the light pool's A2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[4].nodes[healer_prayer]*"] = {
 			{ session = "S145", why = "new: Prayer is the Healer's row 4 skill (was Fortune's row 7)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[7].nodes[healer_divineIntervention]*"] = {
 			{ session = "S145", why = "moved to row 8 (the Healer's capstone)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[7].nodes[healer_halo]*"] = {
 			{ session = "S145", why = "new: Halo (Circle of Light +2 studs) takes Divine Intervention's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[8].nodes[healer_guardianAngel]*"] = {
 			{ session = "S145", why = "removed: Guardian Angel is the light pool's U" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].rows[8].nodes[healer_divineIntervention]*"] = {
 			{ session = "S145", why = "Divine Intervention moved from row 7 to row 8 (the capstone)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[1].nodes[fortune_resurrection]*"] = {
 			{ session = "S145", why = "removed: Resurrection is the Cleric's common C3" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[1].nodes[fortune_clover]*"] = {
 			{ session = "S145", why = "new: Four-Leaf Clover (+0.5 crit points) takes Resurrection's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[7].nodes[fortune_prayer]*"] = {
 			{ session = "S145", why = "removed: Prayer is the Healer's row 4 skill" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[fortune].rows[7].nodes[fortune_coin]*"] = {
 			{
 				session = "S145",
 				why = "new: Coin Toss (Roll of the Dice's Wind face +1 attack speed point) takes Prayer's one rank",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[1].nodes[inquisitor_purify]*"] = {
 			{ session = "S145", why = "removed: Purify is the light pool's K2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[1].nodes[inquisitor_vow]*"] = {
 			{
 				session = "S145",
 				why = "new: Vow (+1 % holy damage) takes Purify's one rank; not HP: the S32 group of the Cleric at 20 stays >= 0.30",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[4].nodes[inquisitor_brandOfLight]*"] = {
 			{ session = "S145", why = "removed: Brand of Light is the hammer pool's S2" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[4].nodes[inquisitor_conviction]*"] = {
 			{ session = "S145", why = "new: Conviction (+0.5 crit points) takes Brand of Light's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[7].nodes[inquisitor_auraOfEndurance]*"] = {
 			{ session = "S145", why = "removed: the Aura of Endurance is the hammer pool's O1" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[7].nodes[inquisitor_enduring]*"] = {
 			{ session = "S145", why = "new: Enduring Faith (the aura +1 % HP) takes the aura's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[8].nodes[inquisitor_hammerOfHeaven]*"] = {
 			{ session = "S145", why = "removed: Hammer of Heaven is the hammer pool's U" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].rows[8].nodes[inquisitor_wanderingBrand]*"] = {
 			{
 				session = "S145",
 				why = "new keystone (the Inquisitor's capstone, DESIGN-18 §7): a brand skill's burn lands on the nearest other enemy within 8 studs for 60 % (Logic/Faith.brandShare) and holy damage +5 %, with any weapon",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
 			},
 		},
 		["Paths/Cleric:[healer].reference[dungeon]*"] = {
@@ -7986,11 +8110,19 @@ return {
 				session = "S145",
 				why = "the light pool build (a scepter): the replaced nodes, Miracle and Light Ray in the rotation, the rank order",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[healer].reference[solo]*"] = {
 			{
 				session = "S145",
 				why = "the light pool build with the holy staff: the replaced nodes, Light Ray and Blinding Light in the rotation, damage ranks first",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
 			},
 		},
 		["Paths/Cleric:[fortune].reference[plunder]*"] = {
@@ -7998,15 +8130,27 @@ return {
 				session = "S145",
 				why = "the hammer pool build (a mace and a relic): the replaced nodes, Brand of Light, Judgement, Holy Chains and Consecrate in the rotation, the rank order",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].reference[solo]*"] = {
 			{
 				session = "S145",
 				why = "the hammer pool build: the replaced nodes, Heal below 50 % for Purify's self heal, the pool's new skills in the rotation, the rank order",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		["Paths/Cleric:[inquisitor].reference[bulwark]*"] = {
 			{ session = "S145", why = "the hammer pool build with a shield: the same changes as the solo build" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): całe drzewko Kapłana od nowa (TreeDef)",
+			},
 		},
 		-- S146 (DESIGN-18 §13): balance 21-100 after the rework, the Warrior and the Cleric (docs/SESJE.md S146)
 		["Skills/Warrior:[fortitude].values.hp[2]"] = {
@@ -10474,6 +10618,1108 @@ return {
 				why = "drzewka wojownik A: 60 -> 52, the skill row of the Guardian's Banner branch",
 			},
 		},
+		["Quests/Main:byId.miraSign.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraSign (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraLetters.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraLetters (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.ribcageSpy.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest ribcageSpy (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.springDefence.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest springDefence (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.emberWatch.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest emberWatch (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraFountain.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraFountain (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.wyvernMother.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest wyvernMother (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraTaken.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraTaken (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraTrail.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraTrail (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.ghashaVision.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest ghashaVision (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.azgorGate.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest azgorGate (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraNorth.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraNorth (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.ribbonCairn.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest ribbonCairn (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.sigrunSnares.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest sigrunSnares (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.avalancheWatch.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest avalancheWatch (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.colossusRoad.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest colossusRoad (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.tundraStone.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest tundraStone (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.breachWatch.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest breachWatch (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraRescue.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraRescue (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.miraBlood.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest miraBlood (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.vaelBanner.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest vaelBanner (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.pilgrimCamp.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest pilgrimCamp (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.stairsCamp.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest stairsCamp (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:byId.endAndBeginning.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): new story quest endAndBeginning (Mira's arc / a bridge of 45-99), weight-driven EXP and a quarter of the story gold",
+			},
+		},
+		["Quests/Main:indexOf.*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): 24 story quests inserted 16-100, every later index moves",
+			},
+		},
+		["QuestBudget:MONSTER_EXP_MUL*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): the story share 10% -> 14%, MONSTER_EXP_MUL regenerated (lune run tools/quest_budget.luau)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Q-integracja: regenerated after merging Q-poboczne (side 8%) and Q-fabula (story 14%) together (lune run tools/quest_budget.luau)",
+			},
+		},
+		["QuestBudget:TARGET.main"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): the story share of EXP 10% -> 14% (SPOJNE §1)",
+			},
+		},
+		["Quests/Main:STORY_SCALE[20]"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): derived from the story share 14% and the new weights",
+			},
+		},
+		["Quests/Main:STORY_SCALE[45]"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): derived from the story share 14% and the new weights",
+			},
+		},
+		["Quests/Main:STORY_SCALE[70]"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): derived from the story share 14% and the new weights",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.ashRoad"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.avalancheWatch"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.azgorGate"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.barrow"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.breachWatch"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.burntTemple"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.coldFire"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.colossusRoad"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.crypt"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.cryptGate"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.cult"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.deadOasis"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.deepforge"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.elderHeart"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.emberCores"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.emberWatch"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.ents"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.eveOfBattle"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.firstSpring"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.forgeChains"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.frostpeak"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.frozenHold"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.frozenLake"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.ghashaVision"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.golems"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.harpyRocks"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.houseOfVael"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.iceGrotto"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.iceWatch"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.lostHunters"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.mammothTundra"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.mineDepths"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraBlood"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraFountain"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraLetters"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraNorth"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraRescue"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraSign"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraTaken"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.miraTrail"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.moonstone"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.oathWords"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.orcs"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.pilgrimCamp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.queensLegacy"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.ribbonCairn"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.ribcageSpy"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.ruins"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.runesOfBinding"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.sigrunSnares"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.snowInSummer"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.springDefence"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.stairsCamp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.swamp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.toDuskwood"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.trappersCamp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.tundraStone"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.vaelBanner"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.warcampCages"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.werewolves"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.witchCounsel"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.wyvernLair"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:STORY_WEIGHT.wyvernMother"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weights retuned for the story 14% and the new quests (T-QB3/T-QB5 within targets)",
+			},
+		},
+		["Quests/Main:byId.ashRoad.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.ashRoad.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.ashen.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.ashen.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.barrow.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.burntTemple.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.burntTemple.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.coldFire.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.crypt.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.cryptGate.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.cult.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.cult.objectives[2].chance"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.cult.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.cult.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.deadOasis.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.deepforge.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.deepforge.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.dragonTemple.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.dragonTemple.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.dragonsBrood.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.elderHeart.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.emberCores.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.ents.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.eveOfBattle.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.firstSpring.level"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): the epilogue right after the finale without the level-100 objective; level 100 is endAndBeginning",
+			},
+		},
+		["Quests/Main:byId.firstSpring.objectives[2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): the epilogue right after the finale without the level-100 objective; level 100 is endAndBeginning",
+			},
+		},
+		["Quests/Main:byId.firstSpring.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): the epilogue right after the finale without the level-100 objective; level 100 is endAndBeginning",
+			},
+		},
+		["Quests/Main:byId.firstSpring.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.firstSpring.reward.items[stone_return].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): the epilogue right after the finale without the level-100 objective; level 100 is endAndBeginning",
+			},
+		},
+		["Quests/Main:byId.forgeChains.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.frostpeak.level"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): chapter IV opens at 70 so the bridges fit 70-99",
+			},
+		},
+		["Quests/Main:byId.frostpeak.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.frostpeak.objectives[3].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.frostpeak.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.frozenHold.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.frozenLake.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.frozenLake.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.giants.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.giants.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.glacier.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.golems.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.golems.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.golems.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.harpyRocks.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.houseOfVael.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.iceGrotto.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.iceWatch.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.lostHunters.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.mammothTundra.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.mammothTundra.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.mineDepths.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.moonstone.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.oathWords.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.orcs.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.orcs.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.queensLegacy.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.ruins.objectives[1].chance"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.ruins.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.ruins.objectives[2].chance"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.ruins.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.ruins.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.runesOfBinding.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.snowInSummer.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.swamp.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.toDuskwood.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.trappersCamp.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.turncoat.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].phases[1].at"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].phases[1].guards"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].phases[2].at"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].phases[2].guards"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].x"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[2].z"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[3].after"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[3].hold"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[3].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[4].hold"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.objectives[4].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): Ilvar as a three-phase fight (miniboss with phases at 66% / 33% HP), the rite after his fall",
+			},
+		},
+		["Quests/Main:byId.voiceOfWinter.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.warcampCages.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.werewolves.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.witchCounsel.objectives[2].chance"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.witchCounsel.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.witchCounsel.objectives[3].chance"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.witchCounsel.objectives[3].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): plain kill-N cut to <=30% of a chapter and <=1 per quest; the rest replaced by packs / miniboss / defend / track",
+			},
+		},
+		["Quests/Main:byId.witchCounsel.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.wyrmSpire.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.wyvernLair.reward.exp"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
+			},
+		},
+		["Quests/Main:byId.harpyRocks.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): harpyRocks kills 10 harpies -> the Nest Mother's pack (one kill-N per quest)",
+			},
+		},
 		-- przedmioty/slot
 		["Rarities:get.f(1).frame.pips"] = {
 			{
@@ -10531,6 +11777,229 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-plecak2: new vault upgrades 60 -> 100 in 4 steps of +10 for 5k / 20k / 60k / 150k gold (~2 levels of income at 20, ~1.3-4 at 45, ~1.8-4.5 at 70; backpacks 60 / 100 / 160 cost 5k / 50k / 205k), Skarbiec pass keeps +60; account gold in the vault capped at 1e9",
+			},
+		},
+		-- Q-poboczne (2026-12-15)
+		["Quests/Side:byArc.apiary[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashCaravans[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashCrags[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashOasis[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashProspector[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashRuins[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashSalamanders[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashSpring[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ashTombs[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.cemetery[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.charms[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.farm[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ferry[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.forest[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_bones[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_cairn[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_horn[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_icefish[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_saga[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_squire[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_trappers[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.fp_wyrms[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.goblins[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.lanterns[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.masons[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.mill[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.pond[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.quarry[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.ravine[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.road[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.rot[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.shrine[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.stable[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:byArc.waymarks[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side arcs reworked: plain kills swapped for encounters (pack leader, defend, track, mechanic, mini-boss), levels shifted to fill the 1-99 gaps, new quests (lanternTrail, lastLight, cairnNight, snareThief, giantThane, watchNight, broodWarden), EXP to the 8 % side share",
+			},
+		},
+		["Quests/Side:BAND_SCALE[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): band scales re-settled after the side quests moved levels (side 8 % of a level, SPOJNE 1)",
+			},
+		},
+		["QuestBudget:MONSTER_EXP_MUL[*"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): regenerated by quest_budget after the side share went 6 -> 8 % (SPOJNE 1) and the side arcs were reworked",
+			},
+		},
+		["QuestBudget:TARGET.side"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-poboczne (2026-12-15): side quests 8 % of a level's EXP (SPOJNE 1; the audit asked 9 %, SPOJNE wins)",
 			},
 		},
 		["Bosses:byId.vaelgrath.attacks[wingBuffet].windup"] = {
@@ -10706,6 +12175,59 @@ return {
 			{
 				session = "2026-12-15",
 				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		-- drzewka 2.0 (2026-12-15): the Cleric tree rebuilt as a TreeDef (zespol/drzewka/kaplan/A SPEC): every node, road,
+		-- crown and model build is new (one rank per node, costs 1-6), so the whole module moves at once
+		["Paths/Cleric:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Kapłana (projekt A v2, SPEC): Uzdrowiciel / Pogromca / Fortuna, 3 drogi każdy, węzły 1 rangi, koszty 1/2/2, 3/4/4/5/6, korona 3; Fortuna bez relikwii, szczęście w limitach Data/Luck, sumy w drodze = sufity: bossLegendary 6 (znak) + 7 (Złota Gorączka) = 13, bossExtra 17 (Los Bossa) + 8 (Złoty Dotyk) = 25, bossUpgrade 35 (Uszlachetnienie), gold 15, elite2 20 (Sakwa lub Magnes)",
+			},
+		},
+		["Skills/Cleric:[fortuneDice].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "26 -> 10: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność kierunku w pniu Fortuny",
+			},
+		},
+		["Skills/Cleric:[prayer].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "26 -> 15: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność kierunku w pniu Uzdrowiciela",
+			},
+		},
+		["Skills/Cleric:[wheelOfFortune].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "60 -> 40: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność drogi Szczęście Drużyny",
+			},
+		},
+		["Skills/Cleric:[divineIntervention].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "60 -> 48: drzewka 2.0 Kapłana (projekt A v2, SPEC), umiejętność drogi Bastion (Zasłona Światła)",
+			},
+		},
+		["Skills/Cleric:[heal].values.healHp[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "16 -> 18: drzewka 2.0 Kapłana, węzły leczenia starego pnia (Ukojenie, Błogosławione Dłonie, do +11 %) zniknęły; T-SK5 na 20 w paśmie [0,22; 0,35]",
+			},
+		},
+		["Skills/Cleric:[heal].values.healHp[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "18 -> 20.8: jak healHp[1] (+12 % Leczenia) i +4 % rangi 10 (T-SK5 Bastionu >= 0,25 na 65-80)",
+			},
+		},
+		["Skills/Cleric:[heal].values.healMag[1]"] = {
+			{ session = "2026-12-15", why = "8 -> 9: jak healHp[1] (+12 % Leczenia)" },
+		},
+		["Skills/Cleric:[heal].values.healMag[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "12 -> 14: jak healHp[1] (+12 % Leczenia) i +4 % rangi 10 (T-SK5 Bastionu >= 0,25 na 65-80)",
 			},
 		},
 		["PetLevels:*"] = {

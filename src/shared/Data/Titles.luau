@@ -15,6 +15,7 @@
 -- of the list, with rarity (and source when the default of their req.kind says too little).
 
 local Main = require("./Quests/Main")
+local Side = require("./Quests/Side")
 local UiPalette = require("./UiPalette")
 
 export type Requirement =
@@ -39,8 +40,16 @@ export type Requirement =
 	-- S151: the achievement `id` is done (Data/Achievements; a character achievement in character.ach.done, an account one
 	-- in the context's `ach`, so every character of the account shows an account achievement's title)
 	| { kind: "achievement", id: string }
+	-- Q-poboczne (2026-12-15): every quest of the side arc `arc` is done (character.quests.side.done); `said` = only with
+	-- (`is`) or without (`isNot`) this answer saved for that quest (character.quests.said: the flagship's two endings)
+	| { kind: "sideArc", arc: string, said: SaidReq? }
+	-- Q-poboczne: every side arc of the region `region` (Data/Quests/Side.REGIONS) is done
+	| { kind: "sideRegion", region: string }
 	-- powroty/bestiariusz: every entry of the bestiary region mastered (nil region: every region; Logic/Titles)
 	| { kind: "bestiary", region: string? }
+
+-- Q-poboczne: an answer saved for a quest (`is`) or any other / none (`isNot`)
+export type SaidReq = { quest: string, is: string?, isNot: string? }
 
 -- powroty/tytuly 2026-12-15: the four title rarities, lowest first (RARITIES)
 export type Rarity = "common" | "rare" | "epic" | "legendary"
@@ -109,6 +118,13 @@ local specs: { TitleSpec } = {
 		req = { kind = "mainDone", value = Main.indexOf.firstSpring },
 		rarity = "legendary",
 	},
+	-- Q-fabula (2026-12-15): level 100 after the story (the quest endAndBeginning)
+	{
+		id = "springwarden",
+		nameKey = "title.springwarden",
+		req = { kind = "mainDone", value = Main.indexOf.endAndBeginning },
+		rarity = "legendary",
+	},
 	{ id = "duelist", nameKey = "title.duelist", req = { kind = "duelsWon", value = 10 }, rarity = "common" },
 	{ id = "gladiator", nameKey = "title.gladiator", req = { kind = "duelsWon", value = 50 }, rarity = "rare" },
 	{ id = "bloodied", nameKey = "title.bloodied", req = { kind = "pvpKills", value = 10 }, rarity = "common" },
@@ -127,9 +143,9 @@ local specs: { TitleSpec } = {
 		rarity = "common",
 	},
 	{
-		id = "path_inquisitor",
-		nameKey = "title.path_inquisitor",
-		req = { kind = "mainPath", path = "inquisitor" },
+		id = "path_slayer", -- drzewka 2.0: the Inquisitor became the Slayer
+		nameKey = "title.path_slayer",
+		req = { kind = "mainPath", path = "slayer" },
 		rarity = "common",
 	},
 	-- S75: Warrior paths
@@ -1058,6 +1074,46 @@ local specs: { TitleSpec } = {
 		rarity = "epic",
 	},
 }
+
+-- Q-poboczne (2026-12-15, docs/zespol/questy/R01/poboczne.md, owner: a title for every side arc): the memento of each
+-- arc (side_<arc>, name title.side_<arc>, common), the flagship's second ending (side_lanterns_kin: Stach brought back,
+-- rare; side_lanterns: the lantern only) and a title for all arcs of a region (side_region_<map>, epic). Q-integracja
+-- 2026-12-16: rarities instead of the old region colours (powroty/tytuly).
+local LANTERN_CHOICE = "side_lampLighter"
+local LANTERN_SAVE = "save" -- the answer that brings Stach back (Data/Quests/Side side_lampLighter)
+local function sideArcReq(arc: string, said: SaidReq?): Requirement
+	return { kind = "sideArc", arc = arc, said = said }
+end
+for _, region in Side.REGION_ORDER do
+	for _, arc in Side.REGIONS[region] do
+		local spec: TitleSpec = {
+			id = `side_{arc}`,
+			nameKey = `title.side_{arc}`,
+			req = sideArcReq(arc),
+			rarity = "common",
+		}
+		if arc == "lanterns" then
+			spec.req = sideArcReq(arc, { quest = LANTERN_CHOICE, isNot = LANTERN_SAVE })
+			table.insert(specs, spec)
+			table.insert(specs, {
+				id = "side_lanterns_kin",
+				nameKey = "title.side_lanterns_kin",
+				req = sideArcReq(arc, { quest = LANTERN_CHOICE, is = LANTERN_SAVE }),
+				rarity = "rare",
+			})
+		else
+			table.insert(specs, spec)
+		end
+	end
+end
+for _, region in Side.REGION_ORDER do
+	table.insert(specs, {
+		id = `side_region_{region}`,
+		nameKey = `title.side_region_{region}`,
+		req = { kind = "sideRegion", region = region },
+		rarity = "epic",
+	})
+end
 
 -- S59: character.title when the player hid the title; nil = never chose (powroty/tytuly 2026-12-15: no title shows,
 -- it was the main path title before)
