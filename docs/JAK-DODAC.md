@@ -654,7 +654,6 @@ say = "quest.<id>.phase2" }, ... }` (progi HP malejąco w (0,1), `guards` 1–6;
 strażnicy; `QuestEncounterService.stepPhases`). Cel po innym: `after = <indeks celu>` (kotwica otwiera się dopiero po nim,
 `SideQuests.waiting`). Pomocniki w `Data/Quests/Main`: `pack`, `miniboss`, `defend`, `track`, `mechanic`, `after`, `mira`.
 
-
 ## Cały budynek z Blendera w mieście (2026-12-16)
 Model z własnym terenem, NPC i światłami (kuźnia, koszary): sekcja `tools/kit/town_models.py` dla jego `build.py`
 (siatka gruntu, obrys `core`, kolizja, światła, NPC, tabliczka, dojście, siatki do ukrycia), wpis w
