@@ -156,15 +156,12 @@ T.describe("Snare and Dead Eye (S144)", function()
 		T.expect(DeadEye.sure(80, "circleTarget", true, 100)).toBe(false)
 		T.expect(DeadEye.sure(0, "projectile", true, 100)).toBe(false)
 		T.expect(DeadEye.sure(80, "projectile", true, nil)).toBe(false)
-		local node = Paths.findNode("marksman_deadEye") :: any
-		T.expect({ node.kind, node.maxRank, node.passive.hooks.deadEye }).toEqual({ "keystone", 1, "deadEye" })
-		local trap = Paths.findNode("trapper_masterTrapper") :: any
-		T.expect({ trap.kind, trap.passive.hooks.masterTrapper }).toEqual({ "keystone", "masterTip" })
-		-- the keystones sit in the capstone row (8) of their direction
-		for _, path in PathData.byClass.Hunter do
-			local row = path.rows[8]
-			T.expect({ path.id, #row.nodes }).toEqual({ path.id, 1 })
-		end
+		-- Hunter A (P6a): Dead Eye is the Marksman's trunk node of 16, a sure crit on a target at full health
+		local node, _, row = Paths.findNode("marksman_deadEye")
+		local dead = node :: any
+		T.expect({ dead.kind, dead.maxRank, dead.passive.hooks.deadEye, dead.values.deadEye })
+			.toEqual({ "passive", 1, "deadEye", 100 })
+		T.expect((PathData.get("marksman") :: any).rows[row :: number].level).toBe(16)
 	end)
 end)
 
@@ -181,9 +178,10 @@ T.describe("Hunter pools: the model's mirror (S144)", function()
 
 	T.it("Dead Eye and the Executioner's Bolt raise the damage they promise", function()
 		local kingslayer = SkillModel.build("marksman.kingslayer", "Hunter") :: any
-		-- the build buys its keystone late (row 8 after the rows 1-7 of three directions): measured at 100
+		-- Hunter A (P6a): Dead Eye is a trunk node of threshold 100 (only a shot on a target at full health), so in a
+		-- 60 s fight on one target it adds at most the first crit: never less damage
 		local without = SkillModel.withoutNodes(kingslayer, { "marksman_deadEye" })
-		T.expect(SkillModel.metrics(kingslayer, 100).single60 > SkillModel.metrics(without, 100).single60).toBe(true)
+		T.expect(SkillModel.metrics(kingslayer, 100).single60 >= SkillModel.metrics(without, 100).single60).toBe(true)
 		-- the Executioner's Bolt in the Trapper's rotation hits poisoned targets: its option of the bonus has a value
 		local gain =
 			SkillModel.optionGain(SkillModel.build("trapper.poacher", "Hunter") :: any, "deadlyBolt", 10, "a", 100)

@@ -3,6 +3,7 @@
 -- anywhere on the track and drag; the value snaps to whole steps and OnChange runs only when it changes. The hit area
 -- is Theme.Size.MinTouch high, the drawn track thin. A mark shows `Mid` (the standard value) when given. Owner
 -- 2026-12-11: `Disabled` greys the track and the knob out and takes no input (the body sliders with the Roblox avatar).
+-- Audit R01 (ustawienia P2): `OnRelease` after a press on the track ends (the volume sliders save then).
 --
 --   Slider(scope, { Value = notch, Min = -10, Max = 10, Mid = 0, OnChange = function(n) ... end })
 
@@ -23,6 +24,8 @@ export type Props = {
 	Max: number,
 	Mid: number?,
 	OnChange: (value: number) -> (),
+	-- audit R01 (ustawienia P2): runs once when the press that moved the knob ends (the settings send one message then)
+	OnRelease: (() -> ())?,
 	Size: UsedAs<UDim2>?,
 	Position: UsedAs<UDim2>?,
 	AnchorPoint: UsedAs<Vector2>?,
@@ -154,8 +157,11 @@ local function Slider(scope: Scope, props: Props): Instance
 	table.insert(
 		scope,
 		UserInputService.InputEnded:Connect(function(input: InputObject)
-			if input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1) then
 				dragging = nil
+				if props.OnRelease then
+					props.OnRelease()
+				end
 			end
 		end)
 	)

@@ -143,4 +143,19 @@ function HunterSnare.ringMul(hook: number, inside: boolean): number
 	return 1 - Snare.ringOutsidePenalty / 100
 end
 
+-- Thorn Rain (P6e): the slow % the thorns of an A1 cast give (the hook's value), 0 without the node or for any other
+-- role (Data/Skills role: the Bow's Arrow Rain, the Crossbow's Piercing Bolt).
+function HunterSnare.thornSlow(hook: number, role: string?): number
+	return if hook > 0 and role == "A1" then hook else 0
+end
+
+-- Exposed (P6e): the multiplier of a hit on an enemy caught in a snare of a hunter with the hook (its value = %), for
+-- the hunter and its allies only (`ally`) and only until the mark runs out (`left` seconds, <= 0 = gone).
+function HunterSnare.exposedMul(hook: number, ally: boolean, left: number): number
+	if hook <= 0 or not ally or left <= 0 then
+		return 1
+	end
+	return 1 + hook / 100
+end
+
 return table.freeze(HunterSnare)

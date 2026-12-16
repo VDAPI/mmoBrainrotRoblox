@@ -57,6 +57,8 @@ local Experiments = require(ReplicatedStorage.Shared.Data.Experiments)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
+local GatherSpot = require(ReplicatedStorage.Shared.Logic.GatherSpot)
+local GroupColors = require(script.Parent.Parent.Parent.GroupColors)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local MapSketch = require(script.Parent.Parent.Parent.MapSketch)
@@ -134,6 +136,10 @@ local ICONS: { [string]: { glyph: string, color: string } } = {
 	cave = { glyph = MapMarkers.byId.cave.glyph, color = MAP.cave },
 	dungeon = { glyph = MapMarkers.byId.dungeon.glyph, color = MAP.dungeon },
 	node = { glyph = MapMarkers.byId.node.glyph, color = MAP.node },
+	-- owner 2026-12-15 (audit R01 zbieranie P2): ore and herb nodes have their own glyphs (the painted icon wins when
+	-- loaded); a node this player gathered is greyed until it grows back (state gatherSpent, Logic/GatherSpot)
+	vein = { glyph = "⛏", color = MAP.vein },
+	bush = { glyph = "🌿", color = MAP.bush },
 	spawn = { glyph = "", color = MAP.spawn },
 	lair = { glyph = MapMarkers.byId.lair.glyph, color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
 	worldBoss = { glyph = "👑", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
@@ -525,6 +531,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 		return math.floor((hooks.minimapEliteBonus or 0) + 0.5)
 	end)
 
+	-- owner 2026-12-15 (P2): spots of this player's gathered nodes (state gatherSpent, still running)
+	local spentHere: { [string]: boolean } = {}
+	local function readSpent()
+		table.clear(spentHere)
+		local list = State.Get({ "gatherSpent" })
+		if type(list) ~= "table" then
+			return
+		end
+		local now = Workspace:GetServerTimeNow()
+		for spot, untilTime in list do
+			if type(spot) == "string" and type(untilTime) == "number" and untilTime > now then
+				spentHere[spot] = true
+			end
+		end
+	end
+	readSpent()
+
 	local function redraw(force: boolean?)
 		local id = Fusion.peek(mapId) or ""
 		local s = Fusion.peek(scale)
@@ -650,19 +673,24 @@ local function Minimap(scope: Scope, props: Props): Instance
 					local node = GatherNodes.get(icon.id)
 					hint = if node then node.nameKey else hint
 				end
+				local spent = category == "node"
+					and icon.id ~= nil
+					and spentHere[GatherSpot.key(id, icon.id, icon.x, icon.z)] == true
 				add({
 					hint = hint,
 					key = `{icon.t}:{i}`,
 					category = category,
-					glyph = (ICONS[icon.t] or ICONS.node).glyph,
+					glyph = (category == "node" and family and ICONS[family] or ICONS[icon.t] or ICONS.node).glyph,
 					art = UiArt.mapIcon(icon.t, family),
-					color = if category == "node"
-						then Theme.tint(
+					color = if spent
+						then Theme.tint(MAP.node)
+						elseif category == "node" then Theme.tint(
 							if family == "bush" then MAP.bush elseif family == "fishing" then MAP.fishing else MAP.vein
 						)
 						else nil,
 					p = MapSketch.toPixel(sketch, s, icon.x, icon.z),
 					priority = PRIORITY[category],
+					faded = spent or nil,
 				})
 			end
 		end
@@ -824,6 +852,21 @@ local function Minimap(scope: Scope, props: Props): Instance
 	redrawNow = function()
 		redraw(true)
 	end
+	-- owner 2026-12-15 (P2): redraw when a node of this map is gathered or grows back
+	local spentSignature = ""
+	scope:Observer(State.Value({ "gatherSpent" })):onChange(function()
+		readSpent()
+		local keys = {}
+		for spot in spentHere do
+			table.insert(keys, spot)
+		end
+		table.sort(keys)
+		local signature = table.concat(keys, ",")
+		if signature ~= spentSignature then
+			spentSignature = signature
+			redraw(true)
+		end
+	end)
 	scope:Observer(NpcMarkState.Marks):onChange(redrawNow) -- quest marks change categories and priorities
 	scope:Observer(NpcMarkState.Hidden):onChange(redrawNow)
 	scope:Observer(hidden):onChange(redrawNow)

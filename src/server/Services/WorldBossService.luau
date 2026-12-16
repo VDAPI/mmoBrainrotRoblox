@@ -48,6 +48,7 @@ local Binding = require(Shared.Logic.Binding)
 local Boss = require(script.Parent.Parent.Entities.Boss)
 local Clock = require(Shared.Util.Clock)
 local Contribution = require(Shared.Logic.Contribution)
+local EventCalendar = require(Shared.Logic.EventCalendar)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
@@ -1255,15 +1256,14 @@ local function stepBoss()
 	end
 end
 
--- Blocks world events (S101) in [startsAt - warn[2], endsAt] of every occurrence (and a forced one).
+-- Blocks world events (S101) in [startsAt - warn[2], endsAt] of every occurrence (and a forced one); audit R01 P8:
+-- an occurrence that already ended here (killed or gone, `finished`) frees the rest of its window
+-- (Logic/EventCalendar.bossBlocks, the same rule as the HUD's calendar).
 local function blocks(from: number, to: number): boolean
 	local s = Data.schedule
 	local near = s.warn[#s.warn] or 0
-	local timeLimit = WorldBoss.def().timeLimit
-	for _, occ in WorldBoss.list(from - timeLimit - 1, to + near + 1) do
-		if occ.startsAt - near < to and occ.endsAt > from then
-			return true
-		end
+	if EventCalendar.bossBlocks(from, to, finished) then
+		return true
 	end
 	local f = current
 	if f and f.forced and not f.closed and (f.state == "warn" or f.state == "active") then

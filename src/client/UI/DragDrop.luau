@@ -63,6 +63,8 @@ export type Handlers = {
 	menu: ((slotId: string, at: Vector2?) -> ())?,
 	-- Audit 2026-12-15: Shift + click on PC; true when it did something (else the click selects as usual).
 	quick: ((slotId: string) -> boolean)?,
+	-- Audit R01 (sterowanie P3): a mouse drag from this set's slot let go over no slot (the skill bar clears its slot).
+	dropOutside: ((from: string) -> ())?,
 }
 
 local handlerSets: { Handlers } = {}
@@ -329,6 +331,12 @@ UserInputService.InputEnded:Connect(function(input)
 		local target = slotAt(position)
 		if target then
 			drop(dragging, target)
+		else
+			local owner = ownerOf(dragging)
+			if owner and owner.dropOutside then
+				DragDrop.LastDropAt = os.clock()
+				owner.dropOutside(dragging)
+			end
 		end
 		return
 	end

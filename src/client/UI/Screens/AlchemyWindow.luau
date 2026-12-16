@@ -658,7 +658,7 @@ local function queuePanel(scope: Scope, props: Props, layout: Layout): ({ Instan
 		task.spawn(function()
 			local ok, n = invoke("CollectAlchemy", npcId)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("potion")
 				Toast.push(Text.now("alchemy.collected", { n = n or 1 }), "success")
 			end
 		end)

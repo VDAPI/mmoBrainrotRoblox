@@ -683,7 +683,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - Jakości Mała, Średnia i Duża bez wymagań poziomu; Wielka od 45., Potężna od 70. (S87, `Consumables` `level`,
   `Logic/Potions.requiredLevel`; te same progi dla HP, many i energii, także dla mikstur kupionych wcześniej: sklep,
   plecak i opis pokazują próg, picie poniżej progu odmawia).
-- 3 sloty mikstur na pasku (HP / Mana / Energia), klawisze Z / X / C, na mobile 3 okrągłe przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć.
+- 2 sloty mikstur na pasku (audyt R01, 2026-12-15): życie (Z) i zasób klasy (X: mana albo energia), na telefonie 2 przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć; gdy się skończy, slot pije najbliższą posiadaną (najpierw niższą, potem wyższą; `Logic/Potions.fallback`) i od tej chwili na nią wskazuje.
 - Gildia może dawać zniżkę u lekarza.
 
 ## 10. Alchemik
@@ -722,8 +722,8 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 
 ## 12. Zbieractwo
 
-- **Kopanie**: węzły rud na mapach (Miedź, Żelazo, Srebro, Mithril, Adamantyt wg strefy). Podejdź, przytrzymaj (2.5 s pasek), dostajesz rudę. Węzeł znika i odnawia się po 90 s (indywidualnie dla serwera). Wymaga Kilofa w plecaku (kupowany).
-- **Zioła**: kliknij krzak (1.5 s), zioło; odnowienie 60 s. Bez narzędzia.
+- **Kopanie**: węzły rud na mapach (Miedź, Żelazo, Srebro, Mithril, Adamantyt wg strefy). Podejdź, naciśnij (2.5 s pasek, 3 uderzenia kilofem), dostajesz rudę. Węzeł jest osobisty (2026-12-15): zebrany gaśnie tylko u tego gracza (z zegarem odnowienia), inni widzą go pełnym; odnawia się po 60 s. Wymaga Kilofa w plecaku (kupowany).
+- **Zioła**: kliknij krzak (1.5 s, przyklęk i zerwanie), zioło; odnowienie 45 s, też osobiste. Bez narzędzia.
 - **Łowienie**: na łowiskach, Wędka w plecaku. Minigra: pływak, po „braniu” pojawia się pasek z przesuwającym się wskaźnikiem i zieloną strefą; kliknij/naciśnij w strefie 3 razy z rzędu (strefa się zwęża, wskaźnik przyspiesza na lepszych łowiskach). Porażka = ryba ucieka. Ryby = składnik alchemii + sprzedaż; rzadka szansa na skrzynkę z łupem.
 - Gęstość (po testach S17): **20–25 węzłów rud i 25–30 krzaków ziół na mapę terenową**, 6–10 węzłów rud na jaskinię; odnowienie rud 60 s, ziół 45 s.
 - Brak profesji i poziomów zbieractwa.

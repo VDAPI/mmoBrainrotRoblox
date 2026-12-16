@@ -2378,10 +2378,10 @@ export interface WorldEventsInfo {
   chestMax: Name;
   failPct: number;
   intervalMin: number;
-  jitterMin: number;
   kinds: WorldEventKind[];
   maxLevelAbove: number;
   minSharePct: number;
+  minute: number;
   regions: Name[];
   warnMin: number;
 }

@@ -166,7 +166,7 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				if err then
 					Toast.push(Text.now(err), "info")
 				else
-					Sounds.play("levelUp")
+					Sounds.play("buy")
 				end
 			else
 				NetCall.fail(err)

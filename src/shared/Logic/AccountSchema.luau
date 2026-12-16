@@ -56,11 +56,14 @@ function AccountSchema.accountTemplate(): AccountData
 		settings = {
 			lang = "",
 			volume = 0.8,
+			masterVolume = 1, -- audit R01 (ustawienia P2): the main volume over the three groups (reconcile)
+			mute = false, -- audit R01 (ustawienia P2): "Mute all" (reconcile)
 			dmgNumbers = true,
 			bindConfirm = true,
 			quickCast = false,
 			musicVolume = 0.6,
 			ambientVolume = 0.7,
+			uiVolume = 0.8, -- audit R01 P7: the interface's own group (clicks, rewards; reconcile)
 			quality = "high",
 			qualityPicked = false, -- W29: the player chose the level in the menu (before 2026-12-09 also the device pick)
 			qualityByDevice = false, -- 2026-12-09: the level came from the device pick (Logic/AutoQuality; reconcile)

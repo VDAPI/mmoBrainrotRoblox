@@ -239,7 +239,7 @@ local function Effect(scope: Scope, props: Props): { View: Instance, Footer: Fus
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("craft")
 			result:set({ old = data.old, new = data.new })
 			picked:set(at)
 			phase:set("done")

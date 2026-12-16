@@ -921,7 +921,7 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },
-		crossbow = { "trapper" },
+		crossbow = { "trapper", "scout" }, -- Hunter A (P6a): the Falconer's "Cień Areny" crossbow (PROJEKT §5)
 		heavycrossbow = { "marksman" },
 		quiver = { "marksman", "trapper", "scout" },
 		wand = { "destroyer", "arcanist" },

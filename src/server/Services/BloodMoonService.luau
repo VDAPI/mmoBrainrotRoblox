@@ -896,9 +896,14 @@ function BloodMoonService.Init(registry)
 end
 
 function BloodMoonService.Start()
-	-- S122 Logic/UseBlocks: the Elixir of Wholeness and the Cloak of Luring are off during the event
-	UseGuards.register("bloodMoon", function(): boolean
-		return BloodMoon.consumableBlocked(BloodMoonService.IsActive())
+	-- S122 Logic/UseBlocks: the Elixir of Wholeness, the Cloak of Luring, Auto Potions, Auto Hunt and joining a friend
+	-- are off during the event; audit R01 P2: only in its regions and their caves
+	UseGuards.register("bloodMoon", function(player: Player): boolean
+		if not BloodMoonService.IsActive() then
+			return false
+		end
+		local zone = ZoneService.GetZone(player)
+		return BloodMoon.consumableBlocked(true, if zone then zone.map else nil)
 	end, "BloodMoonService")
 	-- S101 world events: a forced occurrence blocks them like a scheduled one (Logic/Schedule.blocking)
 	WorldEventService.AddBlocker(function(from: number, to: number): boolean

@@ -439,7 +439,7 @@ return Build.class("Hunter", "energy", "phys", {
 	{
 		id = "drive",
 		path = "scout",
-		unlock = 60, -- the Scout's capstone, row 8 (S144: was row 10, 80)
+		unlock = 28, -- Hunter A (P6a): the Falconer's trunk, row 4 (28) (was the Scout's capstone, row 8, 60)
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
@@ -640,12 +640,11 @@ return Build.class("Hunter", "energy", "phys", {
 	},
 	-- Hunter A (docs/zespol/drzewka/lowca/A/PROJEKT.md): the direction skills, both weapons, in no pool; a node of kind
 	-- "skill" of the new tree opens them (P6a), until then nothing does. Seeds of P0: P3 (Hunter's Snare) and P4 (Dive)
-	-- own their blocks and set the numbers. Last in the list so the `order` of the others stays. `path` = "hunterA", a
-	-- path no PathDef has (closed, not on the wiki; the old tree's checks want a skill node for a skill of a real path):
-	-- P6a sets "trapper" / "scout" in the commit that adds their skill nodes (Data/HunterRules.DIRECTION_SKILLS).
+	-- own their blocks and set the numbers. Last in the list so the `order` of the others stays. `path` = the direction
+	-- whose trunk holds their skill node (P6a, Data/HunterRules.DIRECTION_SKILLS).
 	{
 		id = "huntersSnare", -- the Trapper's trunk, row 2 (16): a snare under the nearest group by itself
-		path = "hunterA", -- the Trapper (P6a: "trapper")
+		path = "trapper", -- the Trapper's trunk skill node (Data/Paths/Hunter, P6a)
 		unlock = 16,
 		maxLevel = 10,
 		type = "trap",
@@ -668,7 +667,7 @@ return Build.class("Hunter", "energy", "phys", {
 	},
 	{
 		id = "falconDive", -- the Falconer's trunk, row 1 (10): the falcon dives at the target
-		path = "hunterA", -- the Falconer (P6a: "scout")
+		path = "scout", -- the Falconer's trunk skill node with the permanent falcon (Data/Paths/Hunter, P6a)
 		unlock = 10,
 		maxLevel = 10,
 		type = "target",

@@ -1,10 +1,15 @@
 --!strict
 -- UI sound effects. S111: every name first asks the router (SfxController: click -> ui.click, error -> ui.error,
 -- open -> ui.click quieter, levelUp -> ui.levelup, S120: coin -> ui.coin); a key with a sound plays from Data/Sfx, otherwise the old
--- placeholder below plays. Every Sound goes through the "Effects" sound group (setGroup), whose volume is the
--- settings.volume option (SettingsController), so nothing here scales by the option any more.
+-- placeholder below plays. Every Sound goes through the "Interface" sound group (setGroup; audit R01 P7: its own
+-- settings.uiVolume option, SettingsController), so nothing here scales by the option any more.
+-- Audit R01 P1: one name per kind of done action (Data/Sfx.EVENTS: buy, craft, potion, invite, fishBite...), each its
+-- own key; a name without a placeholder below plays the "success" one until the controller routes it.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+
+local Sfx = require(ReplicatedStorage.Shared.Data.Sfx)
 
 local Sounds = {}
 
@@ -13,12 +18,18 @@ local DEFS: { [string]: { id: string, volume: number, speed: number? } } = {
 	click = { id = "rbxasset://sounds/volume_slider.ogg", volume = 0.35 },
 	open = { id = "rbxasset://sounds/volume_slider.ogg", volume = 0.25, speed = 0.8 },
 	error = { id = "rbxasset://sounds/volume_slider.ogg", volume = 0.45, speed = 0.55 },
-	levelUp = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.7, speed = 0.6 },
+	success = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.7, speed = 0.6 },
 	-- S120: purchases for Dragon Currency (routed to ui.coin; this placeholder only without the router's sound).
 	coin = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.6, speed = 0.9 },
-	-- Gathering and the smith's upgrade ticks (not routed: no Data/Sfx key).
-	hit = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.3, speed = 1.7 },
+	-- Gathering and the smith's upgrade ticks (routed to gather.mine / ui.craft.tick since audit R01).
+	mine = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.3, speed = 1.7 },
+	craftTick = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.3, speed = 1.7 },
 }
+
+-- The placeholder of `name`: its own, or "success" for the other Data/Sfx.EVENTS names.
+local function defOf(name: string): { id: string, volume: number, speed: number? }?
+	return DEFS[name] or (if Sfx.EVENTS[name] then DEFS.success else nil)
+end
 
 local master = 1
 local group: SoundGroup? = nil
@@ -35,7 +46,7 @@ local function getSound(name: string): Sound?
 	if existing then
 		return existing
 	end
-	local def = DEFS[name]
+	local def = defOf(name)
 	if not def then
 		return nil
 	end
@@ -49,7 +60,7 @@ local function getSound(name: string): Sound?
 	return sound
 end
 
--- S111: the "Effects" sound group (SettingsController.SfxGroup) every sound here plays through.
+-- The "Interface" sound group (SettingsController.UiGroup; S111 "Effects" before audit R01 P7) of every sound here.
 function Sounds.setGroup(soundGroup: SoundGroup)
 	group = soundGroup
 	for _, sound in instances do
@@ -64,8 +75,8 @@ end
 
 -- S134f: plays a Data/Sfx interface key (SfxController.Ui) from a UI screen; silent before the controller starts
 -- or when the key has no id yet.
-local keyPlayer: ((key: string, volumeMul: number?) -> boolean)? = nil
-function Sounds.setKeyPlayer(fn: (key: string, volumeMul: number?) -> boolean)
+local keyPlayer: ((key: string, volumeMul: number?, pitch: number?) -> boolean)? = nil
+function Sounds.setKeyPlayer(fn: (key: string, volumeMul: number?, pitch: number?) -> boolean)
 	keyPlayer = fn
 end
 
@@ -74,9 +85,15 @@ function Sounds.key(key: string, volumeMul: number?): boolean
 	return play ~= nil and play(key, volumeMul)
 end
 
--- Plays a sound at a custom pitch (upgrade tension, combos). Uses a fresh Sound so overlapping plays work.
+-- Plays a sound at a custom pitch (upgrade tension, combos): the name's Data/Sfx key at that pitch (audit R01),
+-- else the placeholder in a fresh Sound so overlapping plays work.
 function Sounds.playPitched(name: string, speed: number)
-	local def = DEFS[name]
+	local key = Sfx.EVENTS[name]
+	local play = keyPlayer
+	if key and play and play(key, nil, speed) then
+		return
+	end
+	local def = defOf(name)
 	if not def or muted() then
 		return
 	end
@@ -102,7 +119,7 @@ function Sounds.play(name: string)
 	if route and route(name) then
 		return
 	end
-	local def = DEFS[name]
+	local def = defOf(name)
 	if not def or muted() then
 		return
 	end

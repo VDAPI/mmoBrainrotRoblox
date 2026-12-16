@@ -40,7 +40,7 @@ function LureUse.use()
 		local ok, err = Net.Invoke("LureUse")
 		busy = false
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		elseif not RequestGuard.isSilent(err) then
 			NetCall.fail(err)
 		end

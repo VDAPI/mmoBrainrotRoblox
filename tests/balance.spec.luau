@@ -1883,22 +1883,22 @@ T.describe("Skill model (S85)", function()
 					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= at100.spent then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
-					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0: the first
-					-- trunk point sets the direction (KONTRAKT §3.2)
-					local tree = Paths.isTree(classId)
-					if not tree then
-						T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
-					elseif not build.base then
-						T.expect({ build.key, Paths.mainOf(SkillModel.character(build, 19).character) })
-							.toEqual({ build.key, build.pathId })
+					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0 (a TreeDef
+					-- class, Hunter A P6a): the first trunk point picks the direction for good
+					local tree = Paths.treeOf(classId) ~= nil
+					local early = if tree then build.pathId or Paths.pathsOf(classId)[1].id else nil
+					if not (tree and build.base) then
+						T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(early)
 					end
 					local at20 = SkillModel.character(build, 20)
-					if at20.spent ~= Paths.pointsAt(20) and #at20.unbought == 0 then
+					-- a TreeDef rank costs node.cost: up to cost - 1 points may wait for the next node
+					local slack = if tree then 7 else 0
+					if Paths.pointsAt(20) - at20.spent > slack and #at20.unbought == 0 then
 						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
 					end
 					if build.base then
-						if not tree then
-							T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						if not (tree and build.base) then
+							T.expect(Paths.mainOf(at20.character)).toBe(early)
 						end
 						local rows = SkillModel.BASE[classId].rows
 						for nodeId in at100.character.path.nodes do
@@ -1932,15 +1932,15 @@ T.describe("Skill model (S85)", function()
 		-- so the entry waits for its stacks; below 20 there is no Fury and minFury holds at the cap 0
 		local fury = variant(base, "test.fury", { rotation = { { skill = "brutalStrike", minFury = 5 } } })
 		local spFury = SkillModel.player(fury, 45)
-		-- drzewka 2.0: the base buys row 1 of each direction it may (Guardian's trunk + Berserker's touch: Blood Call
-		-- 3 = +3 with Rage), so its cap is 9
-		T.expect(SkillModel.furyMax({ p = spFury.p, selfDirty = false })).toBe(9)
+		-- drzewka 2.0 (merge with Hunter A P6a): a TreeDef base buys only its first direction's first node of each row
+		-- (SkillModel.builds), so no Berserker touch (Blood Call): the cap is Rage's 6 again
+		T.expect(SkillModel.furyMax({ p = spFury.p, selfDirty = false })).toBe(6)
 		local rf = SkillModel.fight(spFury, { targets = one, unlimited = true })
 		T.expect((rf.casts.brutalStrike or 0) > 0).toBe(true)
 		T.expect(rf.firstCasts[1]).toBe("brutalStrike")
-		-- drzewka 2.0: below 20 the base's Blood Call (Berserker touch, rank 3) gives Fury without Rage (furyAny 5)
+		-- drzewka 2.0 (merge): without Blood Call in the base there is no Fury below 20 (cap 0)
 		local young = SkillModel.player(fury, 15)
-		T.expect(SkillModel.furyMax({ p = young.p, selfDirty = false })).toBe(5)
+		T.expect(SkillModel.furyMax({ p = young.p, selfDirty = false })).toBe(0)
 		local ry = SkillModel.fight(young, { targets = { B.monster(B.GENERIC, 15) }, unlimited = true })
 		T.expect((ry.casts.brutalStrike or 0) > 0).toBe(true)
 		local area = variant(base, "test.area", { rotation = { { skill = "bladeWhirl", minEnemies = 2 } } })

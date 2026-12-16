@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local AccountSchema = require(Shared.Logic.AccountSchema)
 local Config = require(Shared.Config)
 local FirstTime = require(Shared.Logic.FirstTime)
 local Keybinds = require(Shared.Logic.Keybinds)
@@ -18,6 +19,7 @@ local MapMarkers = require(Shared.Logic.MapMarkers)
 local Net = require(Shared.Net)
 local Rarities = require(Shared.Data.Rarities)
 local SectionFold = require(Shared.Logic.SectionFold)
+local SettingsTabs = require(Shared.Data.SettingsTabs)
 local TrackerFold = require(Shared.Logic.TrackerFold)
 
 local SettingsService = {
@@ -88,6 +90,16 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
 	end,
 	ambientVolume = function(value)
+		return type(value) == "number" and value == value and value >= 0 and value <= 1
+	end,
+	-- audit R01 (ustawienia P2, dzwieki P7): the main volume (times each group's), "Mute all" and the interface's own
+	masterVolume = function(value)
+		return type(value) == "number" and value == value and value >= 0 and value <= 1
+	end,
+	mute = function(value)
+		return type(value) == "boolean"
+	end,
+	uiVolume = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
 	end,
 	quality = function(value)
@@ -304,6 +316,24 @@ function SettingsService.Start()
 			return false, "keys.reserved"
 		end
 		PlayerStateService.Set(player, { "account", "settings", "keys" }, result)
+		return true
+	end)
+
+	-- Audit R01 (ustawienia P6): "Restore defaults" of one settings tab (Data/SettingsTabs): its settings back to the
+	-- AccountSchema defaults (a setting without one is cleared), its key bindings cleared.
+	Net.Handle("ResetSettings", function(player: Player, tabId: string): (boolean, string?)
+		local tab = SettingsTabs.get(tabId)
+		if not tab or not PlayerStateService.HasState(player) then
+			return false, "error.badRequest"
+		end
+		local defaults = AccountSchema.accountTemplate().settings :: any
+		for _, name in tab.settings do
+			PlayerStateService.Set(player, { "account", "settings", name }, defaults[name])
+		end
+		if tab.keys then
+			PlayerStateService.Set(player, { "account", "settings", "keys" }, {})
+		end
+		SettingsService.SaveSoon(player)
 		return true
 	end)
 

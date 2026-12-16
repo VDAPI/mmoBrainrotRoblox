@@ -139,7 +139,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 			if result.success then
 				phase:set("success")
 				flashColor:set(Theme.Paper.Heading)
-				Sounds.play("levelUp")
+				Sounds.play("craft")
 				resultText:set(Text.now("smith.upgrade.success", { name = ItemText.name(current.id, result.to) }))
 			elseif result.protected then
 				phase:set("saved")

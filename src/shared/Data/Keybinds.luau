@@ -57,7 +57,8 @@ local actions: { Action } = {
 }
 
 -- Keys a player may bind. Movement (WASD, arrows, Space), camera (I/O, Shift), chat (/), Esc and the
--- Roblox function keys (F9 console, F11 full screen, F12) stay reserved.
+-- Roblox function keys (F9 console, F10 graphics quality, F11 full screen, F12) stay reserved. Audit R01 (sterowanie
+-- P3): F10 left the list; a saved F10 falls back to the action's default (Logic/Keybinds.key).
 local allowed: { [string]: string } = {} -- key name -> short label
 for _, letter in string.split("BCEFGHJKLMNPQRTUVXYZ", "") do
 	allowed[letter] = letter
@@ -70,7 +71,6 @@ end
 for i = 1, 8 do
 	allowed[`F{i}`] = `F{i}`
 end
-allowed.F10 = "F10"
 local symbols: { [string]: string } = {
 	Tab = "Tab",
 	Minus = "-",

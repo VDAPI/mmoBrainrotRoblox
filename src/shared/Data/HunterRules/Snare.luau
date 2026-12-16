@@ -6,6 +6,9 @@
 
 return table.freeze({
 	OWN_SNARES = table.freeze({ "huntersSnare", "frostTrap", "snarefield" }),
+	-- Snare Master (hook huntersSnareCharges = extra charges, P6e): the skills with hooked cooldown charges
+	-- (Logic/SkillCharges, as HunterRules.Scout.CHARGE_HOOKS); masterCharges caps them
+	CHARGE_HOOKS = table.freeze({ huntersSnare = "huntersSnareCharges" }),
 	clusterRadius = 8, -- studs: enemies counted around a candidate point
 	clusterRange = 30, -- studs from the caster where the point may be
 	root = 2, -- seconds a snare holds
@@ -19,11 +22,14 @@ return table.freeze({
 	denseCount = 3, -- Dense Snares: snares Hunter's Snare lays
 	denseSpread = 4, -- Dense Snares: studs from the point to each snare (a small ring)
 	chainRadius = 8, -- Snare Chain: an explosion sets off snares within these studs
-	thornSlow = 30, -- Thorn Rain: % slow
-	thornDuration = 4, -- Thorn Rain: seconds
+	thornSlow = 30, -- Thorn Rain: % slow (the node's number: hook thornRain = this %)
+	thornDuration = 4, -- Thorn Rain: seconds of the slow on an enemy that steps on the thorns
+	thornRadius = 5, -- Thorn Rain (P6e): studs of the thorn patch the first hit of an A1 cast leaves
+	thornLife = 6, -- Thorn Rain (P6e): seconds the patch lies (an enemy inside is slowed once per patch)
 	entrapExtra = 1, -- Entrapment: + seconds of hold
-	exposedVuln = 15, -- Exposed: % more damage from the party on the caught
-	masterCharges = 2, -- Snare Master: charges of Hunter's Snare
+	exposedVuln = 15, -- Exposed: % more damage from the party on the caught (the node's number: hook snareExposed)
+	exposedDuration = 3, -- Exposed (P6e): seconds after the spring (the 2 s hold and a moment after it)
+	masterCharges = 2, -- Snare Master: charges of Hunter's Snare (the cap of CHARGE_HOOKS; the hook adds 1)
 	mobileRadius = 4, -- Mobile Snares: studs of the snare Disengage leaves
 	mobileLife = 10, -- Mobile Snares: seconds it waits
 	mobileBossSlow = 30, -- Mobile Snares: % slow instead of the root on a boss or an Elite II

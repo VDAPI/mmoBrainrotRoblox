@@ -225,7 +225,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 				local asking = asks(Fusion.peek(info))
 				local ok, err = Net.Invoke("EnterDungeon", region)
 				if ok then
-					Sounds.play(if asking then "click" else "levelUp")
+					Sounds.play(if asking then "click" else "success")
 					props.Close()
 				else
 					NetCall.fail(err)

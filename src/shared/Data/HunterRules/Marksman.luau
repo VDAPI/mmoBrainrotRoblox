@@ -54,4 +54,9 @@ return table.freeze({
 	-- -oneShotOthers %, Countdown off.
 	oneShotMul = 2.5,
 	oneShotOthers = 25,
+	-- Hunter's Eye (Bounty Hunter 68, P6e; hook hunterEye, a switch): every eyeCheck s in combat the strongest monster
+	-- within eyeRadius studs (a boss or an Elite II first, then the most max HP) gets the hunter's Hunter's Mark by
+	-- itself (the skill's own effects at its rank), unless it already carries it.
+	eyeRadius = 30,
+	eyeCheck = 2,
 })

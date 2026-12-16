@@ -195,6 +195,8 @@ return {
 		["Data/Localization/*"] = "teksty",
 		["Data/Spawns/*"] = "generowane",
 		["Data/ItemIconAtlas"] = "generowane",
+		["Data/PowerNorm"] = "generowane", -- audyt postac-okno P5: tools/power_norm.luau from the balance model
+		["Data/CharacterPower"] = "wygląd", -- audyt postac-okno P5: the power's display scale and labels, no fight number
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
@@ -296,6 +298,7 @@ return {
 		["Data/Npcs"] = "świat",
 		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
+		["Data/SettingsTabs"] = "świat", -- audit R01: the settings window's tabs and their setting names
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
 		["Data/Experiments"] = "odkrycia", -- ALCH-2 2026-12-15: the Experiment Cauldron (recipes as sets, looks, short buffs)
@@ -7394,90 +7397,194 @@ return {
 			},
 		},
 		["Paths/Hunter:[marksman].rows[1].nodes[marksman_piercingArrow]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Piercing Arrow is the Crossbow's A1" },
 		},
 		["Paths/Hunter:[marksman].rows[1].nodes[marksman_fletching]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{
 				session = "S144",
 				why = "new: True Fletching (+3 crit damage points) takes Piercing Arrow's one rank (rows and need unchanged)",
 			},
 		},
 		["Paths/Hunter:[marksman].rows[4].nodes[marksman_drawBead]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Draw a Bead is the Hunter's common C3" },
 		},
 		["Paths/Hunter:[marksman].rows[4].nodes[marksman_patience]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Patience (Draw a Bead +1 crit point) takes Draw a Bead's one rank" },
 		},
 		["Paths/Hunter:[marksman].rows[7].nodes[marksman_stormArrow]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Storm Arrow is the Bow's U" },
 		},
 		["Paths/Hunter:[marksman].rows[7].nodes[marksman_poise]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Poise (+0.5 crit points) takes Storm Arrow's one rank" },
 		},
 		["Paths/Hunter:[marksman].rows[8].nodes[marksman_heartseeker]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Heartseeker is the Bow's S3" },
 		},
 		["Paths/Hunter:[marksman].rows[8].nodes[marksman_deadEye]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{
 				session = "S144",
 				why = "new keystone (the Marksman's capstone, DESIGN-18 §7): one-target main hits on a target at 80 % health or more always crit (Logic/DeadEye) and +10 crit damage points, with any weapon",
 			},
 		},
 		["Paths/Hunter:[trapper].rows[1].nodes[trapper_frostTrap]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Frost Trap is the Crossbow's K1" },
 		},
 		["Paths/Hunter:[trapper].rows[1].nodes[trapper_leathers]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Hunter's Leathers (+1 % max HP) take Frost Trap's one rank" },
 		},
 		["Paths/Hunter:[trapper].rows[4].nodes[trapper_venomSnare]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Venom Snare is the Crossbow's A2" },
 		},
 		["Paths/Hunter:[trapper].rows[4].nodes[trapper_bait]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Bait (Venom Snare's poison +10 points) takes Venom Snare's one rank" },
 		},
 		["Paths/Hunter:[trapper].rows[7].nodes[trapper_camouflage]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Camouflage is the Crossbow's O1" },
 		},
 		["Paths/Hunter:[trapper].rows[7].nodes[trapper_stalker]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Stalker (+1 dodge point) takes Camouflage's one rank" },
 		},
 		["Paths/Hunter:[trapper].rows[8].nodes[trapper_snarefield]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Snarefield is the Crossbow's U" },
 		},
 		["Paths/Hunter:[trapper].rows[8].nodes[trapper_masterTrapper]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{
 				session = "S144",
 				why = "new keystone (the Trapper's capstone, DESIGN-18 §7): every trap hit adds a tip poison stack worth at least 15 % without the gap (Logic/Crossbow.tipFor) and every poison +10 %",
 			},
 		},
 		["Paths/Hunter:[scout].rows[1].nodes[scout_agility]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Agility is the Bow's P2" },
 		},
 		["Paths/Hunter:[scout].rows[1].nodes[scout_fleet]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Fleet Foot (+3 % movement) takes Agility's one rank" },
 		},
 		["Paths/Hunter:[scout].rows[4].nodes[scout_falcon]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: the Falcon is the Bow's K2" },
 		},
 		["Paths/Hunter:[scout].rows[4].nodes[scout_falconer]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Falconer (the Falcon +2 s) takes the Falcon's one rank" },
 		},
 		["Paths/Hunter:[scout].rows[7].nodes[scout_huntersMark]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "removed: Hunter's Mark is the Hunter's common C2" },
 		},
 		["Paths/Hunter:[scout].rows[7].nodes[scout_keenMark]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "new: Keen Mark (+0.5 vulnerability points) takes Hunter's Mark's one rank" },
 		},
 		["Paths/Hunter:[scout].rows[8].nodes[scout_royalFalcon]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "moved to row 10: the Drive is the Scout's capstone (row 8, DESIGN-18 §7)" },
 		},
 		["Paths/Hunter:[scout].rows[8].nodes[scout_drive]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "the Drive moved from row 10 to row 8 (the capstone)" },
 		},
 		["Paths/Hunter:[scout].rows[10].nodes[scout_drive]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "moved to row 8 (the capstone)" },
 		},
 		["Paths/Hunter:[scout].rows[10].nodes[scout_royalFalcon]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{
 				session = "S144",
 				why = "the Royal Falcon keystone moved from row 8 to row 10 (the Drive's old place, the same rank)",
@@ -7485,11 +7592,19 @@ return {
 		},
 		["Paths/Hunter:[marksman].reference[kingslayer]*"] = {
 			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
+			{
 				session = "S144",
 				why = "the Bow build with a longbow (was the heavy crossbow), the replaced nodes, the rotation and rank order of both pools",
 			},
 		},
 		["Paths/Hunter:[marksman].reference[eliteHunter]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{
 				session = "S144",
 				why = "the replaced nodes, the rotation and rank order of both pools (Piercing Bolt on 3 enemies)",
@@ -7497,11 +7612,19 @@ return {
 		},
 		["Paths/Hunter:[trapper].reference[poacher]*"] = {
 			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
+			{
 				session = "S144",
 				why = "the Crossbow build: the replaced nodes, Net Shot, the Executioner's Bolt and Heavy Bolt in the rotation, the rank order",
 			},
 		},
 		["Paths/Hunter:[trapper].reference[poisoner]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{
 				session = "S144",
 				why = "the Crossbow build with a crossbow (was the bow: the traps and poison are the Crossbow's), the replaced nodes and rotation",
@@ -7509,11 +7632,19 @@ return {
 		},
 		["Paths/Hunter:[scout].reference[partyHunter]*"] = {
 			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
+			{
 				session = "S144",
 				why = "the Bow build: the replaced nodes (the Drive in row 8, the Royal Falcon in row 10), Pinning Shot and the other pool's skills in the rotation",
 			},
 		},
 		["Paths/Hunter:[scout].reference[tracker]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (the old rows, nodes and model builds replaced)",
+			},
 			{ session = "S144", why = "the Bow build with a shortbow: the replaced nodes and the rotation of S144" },
 		},
 		-- S145 (DESIGN-18 §6.4): the Cleric's pools Scepter and Staff (light) and Mace and Flail (hammer), the common skills
@@ -9586,6 +9717,30 @@ return {
 				why = "audyt-spolecznosc: a parcel 2 days from going back to its sender turns red, with a notice at login",
 			},
 		},
+		["Market:Auction.levelBand"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P2: equipment indexed per 10 levels so the scan limit no longer hides offers",
+			},
+		},
+		["Market:Auction.forMeLevels"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P1: 'Dla mnie' shows items from 9 levels under the character up to its level",
+			},
+		},
+		["Market:Auction.priceWarnLowPct"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P3/P7: listing warns under 40% of the average unit price (typo guard)",
+			},
+		},
+		["Market:Auction.priceWarnHighPct"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P3/P7: listing warns over 300% of the average unit price",
+			},
+		},
 		["Market:Mail.maxParcelsGame"] = {
 			{
 				session = "2026-12-15",
@@ -10037,6 +10192,10 @@ return {
 				session = "2026-12-15",
 				why = "Łowca A P6c: the Trapper's venom (Venom Tips, Virulent Venom, Venom Burst, Paralysis, Toxic Cloud, Basilisk, Corrosive, Reaper, Forest Cure, Plague; lowca/A/PROJEKT §2); active only with their hooks",
 			},
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6e: Hunter's Eye, Thorn Rain, Exposed, Guardian Falcon and Snare Master's charges (lowca/A/PROJEKT §1-3); active only with their hooks",
+			},
 		},
 		["Skills/Hunter:[huntersSnare]*"] = {
 			{
@@ -10078,6 +10237,18 @@ return {
 			{
 				session = "2026-12-15",
 				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Paths/Hunter:*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Hunter's tree is a Drzewka 2.0 TreeDef (lowca/A/PROJEKT: 3 directions, trunk 10-34, 2 branches 40-76, keystone 82, cost 3 / 8, hooks instead of +%); new model builds (2 per direction, PROJEKT §5)",
+			},
+		},
+		["Skills/Hunter:[drive].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6a: the Drive is the Falconer's trunk skill of row 4 (28), was the Scout's capstone (60)",
 			},
 		},
 		["BossTuning:hazards.morvane.curseField"] = {
@@ -10496,6 +10667,36 @@ return {
 			{
 				session = "2026-12-15",
 				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): a new stat: a higher chance of quest items from kills (the travel pets, up to +25 %)",
+			},
+		},
+		["WorldEvents:schedule*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P2: fixed world event starts every hour at :40 (Logic/EventCalendar) instead of interval 3600 +-600 per server; warning 5 min (was 2), retry 30 s until the slot's start",
+			},
+		},
+		["WorldEvents:notice*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P4: the warning and start banners only for characters from 10 levels under to maxLevelAbove over the event",
+			},
+		},
+		["WanderingMerchant:schedule.warn*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P4: the merchant warns once, 10 min before (the 1 min banner dropped; 2 banners a visit)",
+			},
+		},
+		["ScheduledEvents:bloodMoon.points.elite"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite 1 -> 3 points (credit: the party in range)",
+			},
+		},
+		["ScheduledEvents:bloodMoon.points.elite2"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite II 5 -> 10 points (credit: the party in range)",
 			},
 		},
 	} :: { [string]: { Reason } },

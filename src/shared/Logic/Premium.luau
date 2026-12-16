@@ -115,6 +115,40 @@ function Premium.canBuy(
 	return true, nil
 end
 
+-- AUD-sklep (2026-12-15, audit sklep-robux P5): the honest label of a shop entry (texts premium.tag.<tag>): gold
+-- packs, the smith's items (random results, daily limits) and everything else as comfort. Cosmetics are "look".
+export type Tag = "gold" | "smith" | "comfort"
+function Premium.tagOf(entry: Products.ShopEntry): Tag
+	if entry.kind == "gold" then
+		return "gold"
+	elseif entry.random == true then
+		return "smith"
+	end
+	return "comfort"
+end
+
+-- AUD-sklep (audit sklep-robux P6): a disabled button says when it comes back, the short reason under it says why.
+-- Returns (button key?, note key?, args): nil button key = the price stays on the button.
+function Premium.blockedText(
+	entry: Products.ShopEntry,
+	err: string?,
+	account: ShopAccount,
+	now: number
+): (string?, string?, { [string]: any })
+	if err == "premium.error.dailyLimit" or err == "premium.error.weeklyLimit" then
+		local today, week = Premium.usedOf(entry, account, now)
+		if err == "premium.error.dailyLimit" then
+			return "premium.limit.tomorrow", "premium.note.daily", { used = today, max = entry.dailyLimit or today }
+		end
+		return "premium.limit.monday", "premium.note.weekly", { used = week, max = entry.weeklyLimit or week }
+	elseif err == "premium.error.shards" then
+		return nil, "premium.note.shards", { n = math.max(0, entry.price - (account.dragonShards or 0)) }
+	elseif err == "premium.error.randomRestricted" then
+		return "premium.unavailableHere", "premium.note.region", {}
+	end
+	return nil, nil, {}
+end
+
 -- The counters after one purchase of `entry` (an entry without limits returns limitsOf unchanged).
 -- 2026-12-10: gold of a `gold` shop entry for a character of `level` (0 for other entries).
 function Premium.goldOf(entry: Products.ShopEntry, level: number): number

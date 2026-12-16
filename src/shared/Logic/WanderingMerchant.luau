@@ -131,7 +131,8 @@ function WanderingMerchant.shown(now: number): Visit
 end
 
 -- The announcements due in (from, to], in time order: the warnings before the arrival (`before` = seconds), the
--- arrival, "he packs up" and the departure. A server loop calls it with the previous and the current time, so every
+-- arrival, "he packs up" and the departure, each only when `schedule.banners` shows it (audit R01 P4: the warning
+-- and the arrival). A server loop calls it with the previous and the current time, so every
 -- announcement falls once (also after a frozen server or /time), and a server starting at `now` (from = now) never
 -- repeats missed ones.
 function WanderingMerchant.crossed(from: number, to: number): { Crossing }
@@ -155,7 +156,7 @@ function WanderingMerchant.crossed(from: number, to: number): { Crossing }
 		table.insert(marks, { at = endsAt - S.leaving, kind = "leaving" })
 		table.insert(marks, { at = endsAt, kind = "left" })
 		for _, m in marks do
-			if due(m.at) then
+			if due(m.at) and (S.banners :: any)[m.kind] == true then
 				table.insert(out, { kind = m.kind :: any, visit = WanderingMerchant.visit(index), before = m.before })
 			end
 		end

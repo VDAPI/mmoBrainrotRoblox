@@ -104,7 +104,7 @@ local function PetWindow(scope: Scope, props: Props): Fusion.Child
 			local ok, err = Net.Invoke("PetFeed", id)
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 			else
 				NetCall.fail(err)
 			end

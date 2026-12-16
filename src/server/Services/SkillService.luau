@@ -1170,14 +1170,15 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			cooldown = HunterScout.markCooldown(cooldown, CombatService.Hook(player, "markFast"))
 		end
 		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges).
-		-- Hunter A P6d (Logic/SkillCharges): Retreat / Elusive add Disengage charges (disengageCharges hook)
-		local chargeHook = SkillCharges.hookFor(SCOUT.CHARGE_HOOKS, skillId)
+		-- Hunter A P6d (Logic/SkillCharges): Retreat / Elusive add Disengage charges (disengageCharges hook); P6e: Snare
+		-- Master adds a Hunter's Snare charge (huntersSnareCharges hook, HunterRules.Snare.CHARGE_HOOKS)
+		local chargeHook, chargeCap = SkillCharges.hookFor(SCOUT.CHARGE_HOOKS, skillId), SCOUT.maxDisengageCharges
+		if not chargeHook then
+			chargeHook, chargeCap =
+				SkillCharges.hookFor(HunterRules.Snare.CHARGE_HOOKS, skillId), HunterRules.Snare.masterCharges
+		end
 		local castMax = if chargeHook
-			then SkillCharges.count(
-				Spring.charges(behaviour),
-				CombatService.Hook(player, chargeHook),
-				SCOUT.maxDisengageCharges
-			)
+			then SkillCharges.count(Spring.charges(behaviour), CombatService.Hook(player, chargeHook), chargeCap)
 			else Spring.charges(behaviour)
 		castCharges(rt, skillId, t, cooldown, castMax)
 		ctx.cooldown = cooldown -- S76: critCdr shortens this

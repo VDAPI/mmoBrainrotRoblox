@@ -29,7 +29,8 @@ import uuid
 API = "https://apis.roblox.com/assets/v1"
 TYPES = {".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".flac": "audio/flac"}
 # kolejnosc wgrywania: co najwazniejsze najpierw (limit miesieczny)
-ORDER = ["vs_w_", "vs_hit_", "vs_block", "vs_miss", "vs_ui_", "vs_music_", "vs_mob_", "vs_boss_"]
+ORDER = ["vs_w_", "vs_hit_", "vs_block", "vs_miss", "vs_ui_", "vs_fish_", "vs_gather_", "vs_mount_", "vs_boss_signal_",
+         "vs_music_", "vs_mob_", "vs_boss_"]
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 IDS_FILE = os.path.join(REPO, "src", "shared", "Data", "AudioIds.luau")
 ENTRY = re.compile(r'^\s*([A-Za-z0-9_]+)\s*=\s*"rbxassetid://(\d+)"', re.M)

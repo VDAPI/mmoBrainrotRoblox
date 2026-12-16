@@ -31,6 +31,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
+local PaidGold = require(Shared.Logic.PaidGold)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Social = require(Shared.Logic.Social)
@@ -43,7 +44,14 @@ local log = Log.new("TradeService")
 
 local TradeService = {
 	Name = "TradeService",
-	Deps = { "PlayerStateService", "CharacterService", "ResourceService", "InventoryService", "DataService" },
+	Deps = {
+		"PlayerStateService",
+		"CharacterService",
+		"ResourceService",
+		"InventoryService",
+		"DataService",
+		"PlayerPolicyService",
+	},
 }
 
 type ItemInstance = Types.ItemInstance
@@ -74,6 +82,7 @@ local CharacterService: any
 local ResourceService: any
 local InventoryService: any
 local DataService: any
+local PlayerPolicyService: any
 
 local sessions: { [Player]: Session } = {}
 local invites: { [Player]: { from: Player, expiresAt: number } } = {}
@@ -383,6 +392,18 @@ local function removeItem(player: Player, uid: string): (boolean, string?)
 	return true, nil
 end
 
+-- AUD-sklep (2026-12-15): gold bought in the Dragon Shop stays with a player whose PolicyService forbids trading paid
+-- items (Logic/PaidGold); what the Dragon Shop sells is bound and never reaches the table.
+local function paidGoldOk(player: Player, char: Types.CharacterData, amount: number): (boolean, string?)
+	return PaidGold.canGive(
+		amount,
+		char.gold,
+		char.paidGold,
+		PlayerPolicyService.PaidTradingAllowed(player),
+		"trade.error.paidGold"
+	)
+end
+
 local function setGold(player: Player, amount: number): (boolean, string?)
 	local session, err = editable(player)
 	if not session then
@@ -399,6 +420,10 @@ local function setGold(player: Player, amount: number): (boolean, string?)
 	local offer = session.offers[player]
 	if offer.gold == math.floor(amount) then
 		return true, nil
+	end
+	local free, why = paidGoldOk(player, char, math.floor(amount))
+	if not free then
+		return false, why
 	end
 	offer.gold = math.floor(amount)
 	resetAccepts(session)
@@ -462,6 +487,15 @@ local function execute(session: Session): (boolean, string?)
 		return false, "trade.error.changed"
 	end
 	local offerA, offerB = session.offers[a], session.offers[b]
+	-- the purse may have changed since the gold was put up (a vendor, a gold pack)
+	local freeA, whyA = paidGoldOk(a, charA, offerA.gold)
+	if not freeA then
+		return false, whyA
+	end
+	local freeB, whyB = paidGoldOk(b, charB, offerB.gold)
+	if not freeB then
+		return false, whyB
+	end
 	-- No yields from here until both sides are written.
 	local result, err = Trade.exchange(sideA, sideB, newUid)
 	if not result then
@@ -616,6 +650,7 @@ function TradeService.Init(registry)
 	ResourceService = registry.Get("ResourceService")
 	InventoryService = registry.Get("InventoryService")
 	DataService = registry.Get("DataService")
+	PlayerPolicyService = registry.Get("PlayerPolicyService")
 end
 
 function TradeService.Start()
