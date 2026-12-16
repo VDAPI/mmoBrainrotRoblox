@@ -1,0 +1,94 @@
+{
+  "rzecz": "postac.mag_szronu",
+  "wersja": "v1a",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1100,
+    "L2_Szata": 2128,
+    "L3_Plaszcz": 2373,
+    "L4_Pas": 1408,
+    "L5_Krysztaly": 1068,
+    "L5_Ozdoby": 1146,
+    "L6_Buty": 1236
+  },
+  "trojkaty_razem": 10459,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "szata spodnia (welna lodowa) + spodnie (welna)",
+    "L2_Szata": "szata wierzchnia (welna z adamaszkiem, podszewka jedwab lodowy)",
+    "L3_Plaszcz": "kapa / plaszcz (welna) + kolnierz i mankiety z futra",
+    "L4_Pas": "pas (skora) z klamra, pas biodrowy, 3 fiolki (szklo, miedz), sakwa",
+    "L5_Ozdoby": "wisior z odlamkiem lodu, zapinki-sniezynki (srebro, bursztyn), krysztalowe karwasze",
+    "L5_Krysztaly": "krysztaly lodu na barkach (lod, srebrne plyty szronu)",
+    "L6_Buty": "buty (skora) z futrem, srebrne klamry"
+  },
+  "materialy": {
+    "welna (szaty, kapa/plaszcz)": [
+      "#C3D5E0",
+      "#3E2F52",
+      "#8FB6CC"
+    ],
+    "jedwab (podszewki)": "#A7C6D8",
+    "futro sniezne (kolnierz, mankiety, buty)": "#C7D1D9",
+    "lod (krysztaly, odlamek, karwasze)": "#4F8DBE -> #EEF9FE",
+    "srebro (plyty, klamry, zapinki, lancuszki)": "#C9CED6",
+    "skora (pasy, buty, sakwa)": "#2C2838",
+    "szklo + miedz (fiolki) / bursztyn (zapinki) - cieply akcent": [
+      "#B0643A",
+      "#FFB35C"
+    ]
+  },
+  "akcesoria": {
+    "klastry krysztalow na barkach (plyta + krysztaly)": 2,
+    "krysztaly w klastrach": 17,
+    "wisior z odlamkiem lodu (klatka, lancuszek)": 1,
+    "zapinki-sniezynki z bursztynem": 2,
+    "krysztalowe karwasze": 2,
+    "krysztaly karwaszy": 8,
+    "klamra pasa (sniezynka, bursztyn) + jezyk z okuciem": 1,
+    "cwieki pasa": 7,
+    "fiolki szronu": 3,
+    "sakwa z guzikiem": 1,
+    "futrzane mankiety": 2,
+    "kepki futra przy kolnierzu": 11,
+    "klamry butow": 4
+  },
+  "elementy_lancuchow": 3,
+  "tekstury": {
+    "atlas": "1024 (v1a_atlas.png)",
+    "normal": "1024 (v1a_normal.png)",
+    "mr": "512 (v1a_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.818
+  },
+  "szerokosci_studs": {
+    "barki": 2.568,
+    "talia": 2.633,
+    "dol": 2.731
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.3,
+    "talia": 1.568,
+    "dol": 2.731
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 102.0,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 0,
+    "walk": 0,
+    "run": 1,
+    "grupy": {
+      "run": {
+        "nogi_poly": 1
+      }
+    },
+    "elementy": {
+      "run:under_skirt>LeftUpperLeg": 1
+    }
+  }
+}
