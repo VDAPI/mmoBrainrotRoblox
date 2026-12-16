@@ -886,7 +886,12 @@ q({
 	turnIn = "runesmith_brokk",
 	pages = 2,
 	objectives = {
-		track({ "ash_cairn_1", "ash_cairn_2", "ash_hyena_skull" }, "quest.use.readTracks", "darkCultist", "quest.foe.ashSpy"),
+		track(
+			{ "ash_cairn_1", "ash_cairn_2", "ash_hyena_skull" },
+			"quest.use.readTracks",
+			"darkCultist",
+			"quest.foe.ashSpy"
+		),
 	},
 	weight = 1.56,
 	reward = { gold = bridgeGold(48) },
@@ -1154,7 +1159,12 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = {
-		track({ "ash_wagon_1", "ash_wagon_2", "ash_wagon_3" }, "quest.use.readTracks", "darkCultist", "quest.foe.frostCourier"),
+		track(
+			{ "ash_wagon_1", "ash_wagon_2", "ash_wagon_3" },
+			"quest.use.readTracks",
+			"darkCultist",
+			"quest.foe.frostCourier"
+		),
 	},
 	weight = 1.5,
 	reward = { gold = bridgeGold(63) },
@@ -1326,7 +1336,12 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = {
-		track({ "fp_cairn_ribbons", "fp_howl_offering" }, "quest.use.thornSign", "darkCultist", "quest.foe.snowCourier"),
+		track(
+			{ "fp_cairn_ribbons", "fp_howl_offering" },
+			"quest.use.thornSign",
+			"darkCultist",
+			"quest.foe.snowCourier"
+		),
 	},
 	weight = 1.5,
 	reward = { gold = bridgeGold(73) },

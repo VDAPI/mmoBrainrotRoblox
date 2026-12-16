@@ -285,7 +285,11 @@ function SideQuests.advance(
 end
 
 -- Q-fabula: an objective with `after` waits (no anchor of it is open) until that earlier objective is complete.
-function SideQuests.waiting(objective: Quests.Objective, progress: { number }?, objectives: { Quests.Objective }): boolean
+function SideQuests.waiting(
+	objective: Quests.Objective,
+	progress: { number }?,
+	objectives: { Quests.Objective }
+): boolean
 	local after = objective.after
 	if after == nil or objectives[after] == nil then
 		return false

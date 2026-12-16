@@ -568,7 +568,17 @@ local list: { Scene } = {
 		kind = "scene",
 		quest = "miraTaken",
 		on = "complete",
-		shot = { kind = "point", map = "ashen", x = -662, z = -36, yaw = 90, dist = 16, height = 4, lift = 4, orbit = 8 },
+		shot = {
+			kind = "point",
+			map = "ashen",
+			x = -662,
+			z = -36,
+			yaw = 90,
+			dist = 16,
+			height = 4,
+			lift = 4,
+			orbit = 8,
+		},
 		figures = { figure("ilvar", -662, -36, 90, "frost", true) },
 		lines = {
 			line("ilvar", "cutscene.miraTaken.l1"),

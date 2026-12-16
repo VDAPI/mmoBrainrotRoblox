@@ -135,7 +135,32 @@ local GOLD_EXCEPTIONS: { [string]: boolean } = {
 
 -- Q-fabula (2026-12-15): Mira's short quests and the bridges of 45-99 pay a quarter of gold(level)
 local BRIDGE_GOLD: { [string]: boolean } = {}
-for _, id in { "miraLetters", "ribcageSpy", "springDefence", "emberWatch", "miraFountain", "wyvernMother", "miraTaken", "miraTrail", "ghashaVision", "azgorGate", "miraNorth", "ribbonCairn", "sigrunSnares", "avalancheWatch", "colossusRoad", "tundraStone", "breachWatch", "miraRescue", "miraBlood", "vaelBanner", "pilgrimCamp", "stairsCamp" } do
+for _, id in
+	{
+		"miraLetters",
+		"ribcageSpy",
+		"springDefence",
+		"emberWatch",
+		"miraFountain",
+		"wyvernMother",
+		"miraTaken",
+		"miraTrail",
+		"ghashaVision",
+		"azgorGate",
+		"miraNorth",
+		"ribbonCairn",
+		"sigrunSnares",
+		"avalancheWatch",
+		"colossusRoad",
+		"tundraStone",
+		"breachWatch",
+		"miraRescue",
+		"miraBlood",
+		"vaelBanner",
+		"pilgrimCamp",
+		"stairsCamp",
+	}
+do
 	BRIDGE_GOLD[id] = true
 end
 
@@ -2179,13 +2204,13 @@ describe("Q-fabula: the story 16-100", function()
 		local ilvar = voice.objectives[2]
 		expect(ilvar.type).toBe("miniboss")
 		expect(ilvar.name).toBe("quest.foe.ilvar")
-		local phases = assert(ilvar.phases)
+		local phases = assert(ilvar.phases, "phases")
 		expect(#phases).toBe(2)
 		expect(phases[1].at).toBe(0.66)
 		expect(phases[2].at).toBe(0.33)
 		for _, phase in phases do
 			expect(phase.shield).toBe(true)
-			expect(has(assert(phase.say))).toBe(true)
+			expect(has(assert(phase.say, "say"))).toBe(true)
 		end
 		expect(QuestSpawns.phaseDue(ilvar, 0.9, 0)).toBeNil()
 		expect(QuestSpawns.phaseDue(ilvar, 0.6, 0)).toBe(1)
@@ -2194,7 +2219,8 @@ describe("Q-fabula: the story 16-100", function()
 		expect(QuestSpawns.phaseDue(ilvar, 0.1, 2)).toBeNil()
 		-- phases only on a miniboss, strictly descending
 		local bad = table.clone(ilvar) :: any
-		bad.phases = { { at = 0.3, guard = "frozenKnight", guards = 2 }, { at = 0.6, guard = "frozenKnight", guards = 2 } }
+		bad.phases =
+			{ { at = 0.3, guard = "frozenKnight", guards = 2 }, { at = 0.6, guard = "frozenKnight", guards = 2 } }
 		expect(QuestSpawns.validate(bad) ~= "").toBe(true)
 		local rite = voice.objectives[3]
 		expect(rite.after).toBe(2)
@@ -2223,7 +2249,9 @@ describe("Q-fabula: the story 16-100", function()
 
 	it("the Thorn of Vael in three rewards (shaft, head, whole)", function()
 		local Cosmetics = require("../src/shared/Data/Cosmetics")
-		for id, quest in { weapon_thorn_shaft = "queensLegacy", weapon_thorn_head = "coldFire", weapon_thorn_whole = "oathWords" } do
+		for id, quest in
+			{ weapon_thorn_shaft = "queensLegacy", weapon_thorn_head = "coldFire", weapon_thorn_whole = "oathWords" }
+		do
 			expect(Main.get(quest).reward.cosmetic).toBe(id)
 			local c = assert(Cosmetics.get(id), id)
 			expect((c.obtain :: any).quest).toBe(quest)

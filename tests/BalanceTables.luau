@@ -11529,12 +11529,36 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6.226550383,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
-	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = { before = 35.39125, after = 35.8225, why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated" },
-	["Kara złota za różnicę poziomów (gracz 20)|14|EXP"] = { before = 177.8795, after = 180.047, why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated" },
-	["Kara złota za różnicę poziomów (gracz 20)|15|EXP"] = { before = 227.735, after = 230.51, why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated" },
-	["Kara złota za różnicę poziomów (gracz 20)|18|EXP"] = { before = 283.13, after = 286.58, why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated" },
-	["Kara złota za różnicę poziomów (gracz 20)|20|EXP"] = { before = 322.522, after = 326.452, why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated" },
-	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP"] = { before = 322.522, after = 326.452, why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated" },
+	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = {
+		before = 35.39125,
+		after = 35.8225,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|14|EXP"] = {
+		before = 177.8795,
+		after = 180.047,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|15|EXP"] = {
+		before = 227.735,
+		after = 230.51,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|18|EXP"] = {
+		before = 283.13,
+		after = 286.58,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|20|EXP"] = {
+		before = 322.522,
+		after = 326.452,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP"] = {
+		before = 322.522,
+		after = 326.452,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated",
+	},
 } :: { [string]: AllowedDiff }
 
 -- The fixture file ({ meta, values }) or nil.
