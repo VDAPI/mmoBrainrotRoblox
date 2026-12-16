@@ -7950,3 +7950,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wierzchowców w atlasie nie ma.
 - 2026-12-16 właściciel po teście (czat): licznik nieprzeczytanych w środku zakładki (szerokość mierzona), zakładki
   przewijają się w poziomie zamiast wchodzić pod pinezkę, nazwa kanału w polu wpisu najwyżej 45% szerokości.
+- 2026-12-16 właściciel („ikony z emotek źle wyglądają”, R02b): teksty Locale bez żadnego znaku, który Roblox rysuje
+  z Twemoji (też ⚔ ⚜ ☠ ↩); klient bez emoji-naklejek (U+1F000+, Emoji_Presentation, U+FE0F): ikony to obrazki
+  (`UI/ArtIcon`, 20 nowych na `ui_hudicons_04.png`) z prostym glifem do czasu wgrania; boss ❖, boss świata na mapie ◈,
+  lider ★, tarcza ⬢, kłódka ■, gildia/znacznik ▲, grupa ∴. Pilnuje `tests/noemoji.spec`; arkusz 03 zamrożony.
+  Inwentarz: `docs/zespol/hud/R02/EMOJI-INWENTARZ.md`.
