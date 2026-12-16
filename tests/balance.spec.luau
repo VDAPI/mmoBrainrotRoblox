@@ -1878,14 +1878,19 @@ T.describe("Skill model (S85)", function()
 					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= at100.spent then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
-					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19)
-					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
+					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0 (a TreeDef
+					-- class, Hunter A P6a): the first trunk point picks the direction for good
+					local tree = Paths.treeOf(classId) ~= nil
+					local early = if tree then build.pathId or Paths.pathsOf(classId)[1].id else nil
+					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(early)
 					local at20 = SkillModel.character(build, 20)
-					if at20.spent ~= Paths.pointsAt(20) and #at20.unbought == 0 then
+					-- a TreeDef rank costs node.cost: up to cost - 1 points may wait for the next node
+					local slack = if tree then 7 else 0
+					if Paths.pointsAt(20) - at20.spent > slack and #at20.unbought == 0 then
 						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
 					end
 					if build.base then
-						T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						T.expect(Paths.mainOf(at20.character)).toBe(early)
 						local rows = SkillModel.BASE[classId].rows
 						for nodeId in at100.character.path.nodes do
 							local _, _, row = Paths.findNode(nodeId)

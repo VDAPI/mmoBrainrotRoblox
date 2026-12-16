@@ -1,0 +1,20 @@
+{
+ "id": "postac-R01",
+ "tytul": "Garderoba od nowa: runda 1",
+ "obszar": "postac",
+ "data": "2026-12-15",
+ "opis": "Nowa sylwetka ciała i dwa pierwsze stroje w nowym standardzie detalu. Każdy element robił osobny agent, każdy przeszedł 3–4 wersje i kontrolę krytyka. Głowa to na razie goły klocek, twarze i fryzury z gry dojdą w grze.",
+ "karty": [
+  {"id": "postac.cialo", "dzial": "Postacie i stroje", "tytul": "Sylwetka ciała: klocek czy smukłe?", "autor": "Modelarz postaci", "etap": "Koncepcja", "wersja": "v3",
+   "opis": "Obecny klocek obok nowego smukłego, stylizowanego ciała (bez mięśni i palców, głowa-klocek bez zmian, zaokrąglone ręce i nogi, buty). Ocena wysoka = przechodzimy na nowe ciało i wszystkie nowe stroje szyjemy na nie. Krytyk chce jeszcze trochę grubszych rąk i dłuższych nóg: napisz w notatce, czy też tak widzisz.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: każda postać i NPC, suwaki budowy zostają.", "obrazy": ["/mnt/project-files/zespol/postac/R01/cialo/v2_plansza.png", "/mnt/project-files/zespol/postac/R01/cialo_b/v3_widoki.png"]},
+  {"id": "postac.straznik_bramy", "dzial": "Postacie i stroje", "tytul": "Strój: Strażnik Bramy (Wojownik)", "autor": "Modelarz postaci", "etap": "Model", "wersja": "v3",
+   "opis": "Pikowana przeszywanica w romby, jeden stalowy naramiennik z herbem miasta, czerwony szal, ciemnoczerwony półpłaszcz z wilczym futrem. Drobiazgi: pas z mosiężną klamrą, sakwa, pęk kluczy, sztylet, manierka, róg, karwasze z nitami, medalion straży, łata na łokciu, ubłocone buty.",
+   "zmiana": "Po krytyku: naramiennik z prawdziwej stali zamiast plastiku, większy herb, płaszcz przeniesiony na lewy bark (prawa ręka trzyma broń), futro z kępkami, rękawy inaczej pikowane niż korpus.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Wojownika.", "obrazy": ["/mnt/project-files/zespol/postac/R01/straznik_bramy/v3_widoki.png", "/mnt/project-files/zespol/postac/R01/straznik_bramy/v3_zblizenie.png", "/mnt/project-files/zespol/postac/R01/straznik_bramy/v3_kamera_gracza.png", "/mnt/project-files/zespol/postac/R01/straznik_bramy/v3_kamera_przod.png"]},
+  {"id": "postac.astrolog", "dzial": "Postacie i stroje", "tytul": "Strój: Astrolog Zmierzchu (Mag)", "autor": "Modelarz postaci", "etap": "Model", "wersja": "v4",
+   "opis": "Granatowa szata w kształt A z haftowanymi konstelacjami, duże mosiężne astrolabium z bursztynowym kryształem na piersi, sztywny kołnierz, półpeleryna z mapą nieba na plecach, śliwkowa stuła ze znakami księżyca, gwiazdy i planety. Drobiazgi: diadem z sierpem, księga na łańcuszku, tuba na mapy, karwasze z grawerem, pierścienie, szarfa z chwostami.",
+   "zmiana": "Po krytyku: bez spiczastego kapelusza i bajkowych falbanek, mniej gwiazdek (zamiast nadruku haft), peleryna na plecach, rękawy z mankietem i rozcięciem. Ostatni obraz: wygląd tylko z mapami, które ma Roblox.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Maga.", "obrazy": ["/mnt/project-files/zespol/postac/R01/astrolog/v4_arkusz.png", "/mnt/project-files/zespol/postac/R01/astrolog/v4_zblizenie.png", "/mnt/project-files/zespol/postac/R01/astrolog/v4_kamera_gracza.png", "/mnt/project-files/zespol/postac/R01/astrolog/v4_roblox_mapy.png"]}
+ ]
+}

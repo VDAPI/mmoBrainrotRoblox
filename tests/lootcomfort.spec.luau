@@ -238,6 +238,11 @@ T.describe("LootFilter", function()
 		T.expect(LootFilter.decide("material", Rarities.COMMON, nil, Rarities.HEROIC, true)).toBe("pickup")
 		T.expect(LootFilter.decide("equipment", Rarities.COMMON, nil, 0, true)).toBe("pickup")
 	end)
+
+	T.it("hiding wins over auto-loot (audit przedmioty-lup)", function()
+		T.expect(LootFilter.decide("equipment", Rarities.COMMON, Rarities.HEROIC, 0, true)).toBe("hide")
+		T.expect(LootFilter.decide("material", Rarities.COMMON, Rarities.HEROIC, 0, true)).toBe("pickup")
+	end)
 end)
 
 T.describe("Item lock", function()
