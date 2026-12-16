@@ -41,10 +41,11 @@ local ALLOWED_SUBSCRIPTIONS: { [string]: string } = { vip = "comfort and looks, 
 local ALLOWED_VIP_KEYS: { [string]: string } = {
 	dailyShards = "premium currency: buys only what passes this test",
 	auctionExtraListings = "comfort: more listings at once",
-	auctionFeeMul = "comfort: a lower sale fee, fixed on the listing",
+	auctionFeeMul = "comfort: a sale fee multiplier, fixed on the listing (1 since AUD-sklep: the same fee)",
 	freeRecallCooldown = "travel: the Stone of Return's channel without a stone",
 	freeRespawnsPerDay = "time: an instant respawn once a day",
 	statusRefresh = "technical: subscription re-check interval",
+	endWarnDays = "technical: a reminder before a subscription that does not renew ends",
 }
 local VIP_POWER_WORDS = { "exp", "gold", "drop", "luck", "stat", "dmg", "hp" }
 local ALLOWED_SHOP_KINDS: { [string]: string } = {
@@ -1374,9 +1375,14 @@ T.describe("S129 Blood Moon", function()
 		T.expect(BloodMoon.paidRespawnBlocked(false, "meadows")).toBe(false)
 	end)
 
-	T.it("the Elixir of Wholeness and the Cloak of Luring are blocked during the event", function()
-		T.expect(BloodMoon.consumableBlocked(true)).toBe(true)
-		T.expect(BloodMoon.consumableBlocked(false)).toBe(false)
+	T.it("the Elixir of Wholeness and the Cloak of Luring are blocked during the event in its regions", function()
+		-- audit R01 P2: only the event's regions and their caves; the Meadows and the city play on as usual
+		T.expect(BloodMoon.consumableBlocked(true, "duskwood")).toBe(true)
+		T.expect(BloodMoon.consumableBlocked(true, "frostpeak")).toBe(true)
+		T.expect(BloodMoon.consumableBlocked(true, "meadows")).toBe(false)
+		T.expect(BloodMoon.consumableBlocked(true, "city")).toBe(false)
+		T.expect(BloodMoon.consumableBlocked(true, nil)).toBe(false)
+		T.expect(BloodMoon.consumableBlocked(false, "duskwood")).toBe(false)
 		T.expect(table.find(UseBlocks.LISTS.fullElixir, "bloodMoon") ~= nil).toBe(true)
 		T.expect(table.find(UseBlocks.LISTS.lure, "bloodMoon") ~= nil).toBe(true)
 		T.expect(UseBlocks.PENDING.bloodMoon).toBeNil()

@@ -48,12 +48,33 @@ end)
 
 T.describe("VIP state (S121)", function()
 	T.it("sanitize fills defaults and keeps only good months", function()
-		local empty = { shardDay = 0, respawnDay = 0, respawnN = 0, recallAt = 0, months = {} }
+		local empty =
+			{ shardDay = 0, respawnDay = 0, respawnN = 0, recallAt = 0, months = {}, endWarned = 0, subSeen = false }
 		T.expect(Vip.sanitize(nil)).toEqual(empty)
 		T.expect(Vip.sanitize("oops")).toEqual(empty)
 		local s = Vip.sanitize({ shardDay = "x", months = { ["202611"] = true, bad = true, ["202612"] = 5 } })
-		T.expect(s)
-			.toEqual({ shardDay = 0, respawnDay = 0, respawnN = 0, recallAt = 0, months = { ["202611"] = true } })
+		T.expect(s).toEqual({
+			shardDay = 0,
+			respawnDay = 0,
+			respawnN = 0,
+			recallAt = 0,
+			months = { ["202611"] = true },
+			endWarned = 0,
+			subSeen = false,
+		})
+	end)
+
+	T.it("AUD-sklep: a warning before a non-renewing subscription ends, once per end time", function()
+		local endsAt = NOW + 2 * DAY
+		T.expect(Vip.endWarnDue(nil, false, endsAt, NOW)).toBe(true)
+		T.expect(Vip.endWarnDue(nil, true, endsAt, NOW)).toBe(false) -- renews
+		T.expect(Vip.endWarnDue(nil, nil, endsAt, NOW)).toBe(false) -- unknown
+		T.expect(Vip.endWarnDue(nil, false, NOW + (Config.Vip.endWarnDays + 1) * DAY, NOW)).toBe(false) -- too early
+		T.expect(Vip.endWarnDue(nil, false, NOW - 1, NOW)).toBe(false) -- over
+		local warned = Vip.markEndWarned(nil, endsAt)
+		T.expect(Vip.endWarnDue(warned, false, endsAt, NOW)).toBe(false)
+		T.expect(Vip.endWarnDue(warned, false, endsAt + 30 * DAY, endsAt + 29 * DAY)).toBe(true) -- the next cycle
+		T.expect(Vip.markSubSeen(nil, true).subSeen).toBe(true)
 	end)
 
 	T.it("daily shards once per UTC day", function()
@@ -80,7 +101,17 @@ T.describe("VIP state (S121)", function()
 			T.expect(Vip.monthCosmetic(key)).toBe(found[1])
 		end
 		T.expect(Vip.monthCosmetic("202610")).toBeNil()
-		T.expect(Vip.monthCosmetic("202705")).toBeNil()
+		-- AUD-sklep (2026-12-15): after the calendar the months go round the pool, never empty
+		T.expect(Vip.monthCosmetic("202705")).toBe("aura_vip_hearth")
+		T.expect(Vip.monthCosmetic("202710")).toBe("outfit_vip_herald")
+		T.expect(Vip.monthCosmetic("202711")).toBe("aura_vip_hearth")
+		T.expect(Vip.monthCosmetic("203512") ~= nil).toBe(true)
+		T.expect(Vip.monthDue(nil, "202705", { aura_vip_hearth = true })).toBe("trail_vip_snowfall")
+		local all = {}
+		for _, entry in Vip.pool() do
+			all[entry.id] = true
+		end
+		T.expect(Vip.monthDue(nil, "202705", all)).toBeNil()
 		T.expect(Vip.monthDue(nil, "202611", {})).toBe("aura_vip_hearth")
 		T.expect(Vip.monthDue({ months = { ["202611"] = true } }, "202611", {})).toBeNil()
 		T.expect(Vip.monthDue(nil, "202611", { aura_vip_hearth = true })).toBeNil()
@@ -122,8 +153,15 @@ T.describe("VIP state (S121)", function()
 		T.expect(Vip.recallLeft(recalled, NOW + Config.Vip.freeRecallCooldown)).toBe(0)
 		local reset =
 			Vip.reset({ shardDay = 5, respawnDay = 5, respawnN = 1, recallAt = 9, months = { ["202611"] = true } })
-		T.expect(reset)
-			.toEqual({ shardDay = 0, respawnDay = 0, respawnN = 0, recallAt = 0, months = { ["202611"] = true } })
+		T.expect(reset).toEqual({
+			shardDay = 0,
+			respawnDay = 0,
+			respawnN = 0,
+			recallAt = 0,
+			months = { ["202611"] = true },
+			endWarned = 0,
+			subSeen = false,
+		})
 	end)
 end)
 

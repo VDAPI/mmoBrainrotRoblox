@@ -23,6 +23,10 @@
 -- picker sees the bought titles (Titles.contextOf with the owned cosmetics and the VIP branch).
 -- Owner 2026-10-21: the title is picked from a list (TitleChooser: a visible "Change title" button opens the catalog
 -- over the whole window; powroty/tytuly 2026-12-15: every title, locked ones too, with the plate preview).
+-- Audyt R01 postac-okno (owner 2026-12-15): the character card (PowerCard: power, damage, defence in %, life, crit)
+-- stands on top of the statistics' column and never folds (P1, P5); the statistics' "i" says how many points a level
+-- gives and what the reset costs (P4); one StatPreview feeds the card, the points' effect line and the derived list;
+-- "Pokaż wszystkie" (P3) lives here, so a layout rebuild keeps it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -37,9 +41,13 @@ local DerivedList = require(script.DerivedList)
 local Device = require(script.Parent.Parent.Device)
 local Equipment = require(script.Equipment)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local PowerCard = require(script.PowerCard)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local Section = require(script.Parent.Parent.Components.Section)
 local StatAllocator = require(script.StatAllocator)
+local StatInsight = require(ReplicatedStorage.Shared.Logic.StatInsight)
+local StatPreview = require(script.StatPreview)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -65,6 +73,13 @@ local TOUCH_SLOT = GearLayout.BACKPACK.touchSlot
 local TOUCH_GAP = 8
 
 type Chooser = { open: Fusion.Value<boolean>, state: TitleChooser.ChooserState }
+
+-- What the statistics' parts share: the reservation, its preview, "Pokaż wszystkie".
+type StatsCtx = {
+	pending: Fusion.Value<{ [string]: number }>,
+	preview: StatPreview.Preview,
+	showAll: Fusion.Value<boolean>,
+}
 
 -- What the sets and title section holds.
 type Shown = { sets: Fusion.Computed<boolean>, titles: Fusion.Computed<boolean> }
@@ -174,14 +189,9 @@ local function part(
 end
 
 -- Stat points on top, the derived statistics below; folded, the free points as a badge. `compact`: a narrow column.
-local function statsSection(
-	scope: Scope,
-	pending: Fusion.Value<{ [string]: number }>,
-	compact: boolean,
-	touch: boolean,
-	order: number
-): Instance
+local function statsSection(scope: Scope, ctx: StatsCtx, compact: boolean, touch: boolean, order: number): Instance
 	local points = State.Value({ "character", "statPoints" })
+	local level = State.Value({ "character", "level" })
 	local badge = scope:Computed(function(use): number?
 		local n = use(points)
 		return CharacterSections.pointsBadge(if type(n) == "number" then n else nil)
@@ -198,6 +208,15 @@ local function statsSection(
 		Accent = scope:Computed(function(use): boolean
 			return use(badge) ~= nil
 		end),
+		-- P4: the points of a level and the reset's price (the Scroll of Oblivion at the Teacher)
+		Info = scope:Computed(function(use): string
+			local L = use(level)
+			local price = StatInsight.resetPrice(if type(L) == "number" then L else 1) or 0
+			return Text.get(use, "character.stats.info", {
+				points = Progression.statPointsPerLevel,
+				price = StatInsight.whole(price),
+			})
+		end),
 		Children = {
 			scope:New("Frame")({
 				Name = "Allocator",
@@ -205,7 +224,10 @@ local function statsSection(
 				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				[Children] = StatAllocator(scope, { Pending = pending, Compact = compact, Touch = touch }),
+				[Children] = StatAllocator(
+					scope,
+					{ Pending = ctx.pending, Preview = ctx.preview, Compact = compact, Touch = touch }
+				),
 			}),
 		},
 	})
@@ -213,8 +235,14 @@ end
 
 -- Owner 2026-11-10 (UI plan): the derived statistics as four sections after the statistics' one (one fold level):
 -- "Ofensywa" open; "Defensywa", "Zasoby" and "Inne" folded (DerivedList, Data/Folds/Gear).
-local function derivedSections(scope: Scope, pending: Fusion.Value<{ [string]: number }>, order: number): { Instance }
-	return DerivedList(scope, { Pending = pending, LayoutOrder = order })
+-- Audyt postac-okno P2, P3: the effect of each row, only the rows that matter (DerivedList).
+local function derivedSections(scope: Scope, ctx: StatsCtx, touch: boolean, order: number): { Instance }
+	return DerivedList(scope, { Preview = ctx.preview, ShowAll = ctx.showAll, Touch = touch, LayoutOrder = order })
+end
+
+-- P1, P5: the character card, above the statistics and never folded.
+local function powerCard(scope: Scope, ctx: StatsCtx, compact: boolean, order: number): Instance
+	return PowerCard(scope, { Preview = ctx.preview, Compact = compact, LayoutOrder = order })
 end
 
 -- The build sets (S58) and the title; folded, one line: the active set and the worn title.
@@ -353,7 +381,7 @@ end
 local function wideLayout(
 	scope: Scope,
 	props: Props,
-	pending: Fusion.Value<{ [string]: number }>,
+	ctx: StatsCtx,
 	touch: boolean,
 	compact: boolean,
 	shown: Shown,
@@ -371,8 +399,9 @@ local function wideLayout(
 		backpack(scope, props, touch, UDim2.fromOffset(middleX, 0), UDim2.new(0, MIDDLE_WIDTH, 1, 0)),
 		rule(scope, "RuleRight", UDim2.fromOffset(rightX - GUTTER / 2, 0)),
 		column(scope, "Right", UDim2.fromOffset(rightX, 0), UDim2.new(1, -rightX, 1, 0), {
-			statsSection(scope, pending, compact, touch, 1),
-			derivedSections(scope, pending, 1) :: any,
+			powerCard(scope, ctx, compact, 0),
+			statsSection(scope, ctx, compact, touch, 1),
+			derivedSections(scope, ctx, touch, 1) :: any, -- 2..5, "Pokaż wszystkie" 6
 		}),
 	}
 end
@@ -381,7 +410,7 @@ end
 local function narrowLayout(
 	scope: Scope,
 	props: Props,
-	pending: Fusion.Value<{ [string]: number }>,
+	ctx: StatsCtx,
 	columns: Fusion.Computed<GearLayout.Character?>,
 	compact: boolean,
 	shown: Shown,
@@ -404,9 +433,10 @@ local function narrowLayout(
 			{
 				heroHeader(scope, true, 1),
 				equipment(scope, props, true, 2),
-				statsSection(scope, pending, compact, true, 3),
-				derivedSections(scope, pending, 3) :: any,
-				setsSection(scope, true, shown, titles, 8),
+				powerCard(scope, ctx, compact, 3),
+				statsSection(scope, ctx, compact, true, 4),
+				derivedSections(scope, ctx, true, 4) :: any, -- 5..8, "Pokaż wszystkie" 9
+				setsSection(scope, true, shown, titles, 10),
 			}
 		),
 		rule(
@@ -451,6 +481,8 @@ local function CharacterWindow(scope: Scope, props: Props): Fusion.Child
 	scope:Observer(State.Value({ "character", "buildSlot" })):onChange(function()
 		pending:set({})
 	end)
+
+	local ctx: StatsCtx = { pending = pending, preview = StatPreview(scope, pending), showAll = scope:Value(false) }
 
 	-- Owner 2026-10-21: the title list (closed on every layout switch), drawn over the whole window
 	local titles: Chooser = { open = scope:Value(false), state = TitleChooser.state(scope) }
@@ -500,8 +532,8 @@ local function CharacterWindow(scope: Scope, props: Props): Fusion.Child
 			return {}
 		end
 		local out = if c.wide
-			then wideLayout(s, props, pending, touch, c.compact, shown, titles)
-			else narrowLayout(s, props, pending, columns, c.compact, shown, titles)
+			then wideLayout(s, props, ctx, touch, c.compact, shown, titles)
+			else narrowLayout(s, props, ctx, columns, c.compact, shown, titles)
 		-- last: drawn over the whole window
 		table.insert(out, TitleChooser.Panel(s, { Open = titles.open, State = titles.state, Touch = touch }))
 		return out

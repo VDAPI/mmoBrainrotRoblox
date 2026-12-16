@@ -466,6 +466,7 @@ function EquipmentService.Init(registry)
 	StatService = registry.Get("StatService")
 	StatService.RegisterModifierSource("equipment", modifierSource)
 	StatService.SetWeaponProvider(weaponProvider)
+	StatService.SetHooksProvider(EquipmentService.GetHooks) -- audyt postac-okno P5: the character power
 end
 
 function EquipmentService.Start()

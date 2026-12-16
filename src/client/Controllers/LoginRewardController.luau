@@ -99,7 +99,7 @@ function LoginRewardController.Claim(): Result?
 	if not ok then
 		return nil
 	end
-	Sounds.play("levelUp")
+	Sounds.play("success")
 	return if type(got) == "table" then got :: Result else nil
 end
 

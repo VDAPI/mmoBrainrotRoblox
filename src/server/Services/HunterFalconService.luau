@@ -12,6 +12,9 @@
 --     (1 - RULES.sovereignShots %).
 --   * duetDive (Perfect Duet): a crit of the hunter (not of the falcon) sends the bird diving at the target, at most
 --     once per RULES.duetGap s (CombatService.Crit).
+--   * falconGuard (Guardian Falcon, P6e): every RULES.scan s a hunter with the hook picks the weakest living ally (the
+--     lowest share of max HP, the hunter left out) within RULES.guardRadius studs; that ally takes the hook's % less
+--     damage until the next scan (an incoming modifier; several guards: the largest counts).
 -- No loop per frame: one scan every RULES.scan s that reads the hook of each player.
 
 local Players = game:GetService("Players")
@@ -30,15 +33,17 @@ local FALCON_SKILL = "falcon" -- the Bow's Falcon (K2): the permanent falcon str
 
 local HunterFalconService = {
 	Name = "HunterFalconService",
-	Deps = { "CombatService", "SkillService", "ResourceService", "PartyService" },
+	Deps = { "CombatService", "SkillService", "ResourceService", "PartyService", "StatService" },
 }
 
 local CombatService: any
 local SkillService: any
 local ResourceService: any
 local PartyService: any
+local StatService: any
 
 local lastDuet: { [Player]: number } = {}
+local guarded: { [Player]: number } = {} -- Guardian Falcon: ally -> % less damage (rebuilt every scan)
 
 local function hook(player: Player, id: string): number
 	return CombatService.Hook(player, id)
@@ -62,7 +67,46 @@ local function release(player: Player): boolean
 	return true
 end
 
+-- Guardian Falcon: who each hunter with the hook guards now.
+local function scanGuards(): { [Player]: number }
+	local found: { [Player]: { number } } = {}
+	for _, player in Players:GetPlayers() do
+		local guard = hook(player, "falconGuard")
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if guard <= 0 or not root or not root:IsA("BasePart") or ResourceService.IsDead(player) then
+			continue
+		end
+		local allies: { Falcon.Ally } = {}
+		for _, member in PartyService.MembersInRange(player, root.Position, RULES.guardRadius) do
+			if member ~= player and PartyService.AreAllies(player, member) then
+				local hp = ResourceService.Get(member)
+				table.insert(allies, { key = member, hp = hp, maxHp = StatService.GetValue(member, "maxHp") or 0 })
+			end
+		end
+		local ward = Falcon.guardPick(guard, allies)
+		if ward then
+			local list = found[ward]
+			if not list then
+				list = {}
+				found[ward] = list
+			end
+			table.insert(list, guard)
+		end
+	end
+	local out: { [Player]: number } = {}
+	for ally, list in found do
+		out[ally] = Falcon.guardPct(list)
+	end
+	return out
+end
+
+local function incomingModifier(player: Player, _source: string, _attacker: any?): number
+	return guarded[player] or 0
+end
+
 local function scan()
+	guarded = scanGuards()
 	for _, player in Players:GetPlayers() do
 		if
 			not Companion.hasPermanent(player)
@@ -115,6 +159,8 @@ function HunterFalconService.Init(registry)
 	SkillService = registry.Get("SkillService")
 	ResourceService = registry.Get("ResourceService")
 	PartyService = registry.Get("PartyService")
+	StatService = registry.Get("StatService")
+	CombatService.RegisterIncomingModifier(incomingModifier)
 end
 
 function HunterFalconService.Start()
@@ -123,6 +169,7 @@ function HunterFalconService.Start()
 	CombatService.Crit:Connect(onCrit)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastDuet[player] = nil
+		guarded[player] = nil
 	end)
 	task.spawn(function()
 		while true do

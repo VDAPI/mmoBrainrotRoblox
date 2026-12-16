@@ -29,7 +29,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -196,7 +195,7 @@ local function revealSound(mythic: boolean)
 		return
 	end
 	if not SfxController.Ui("ui.loot.legendary") then
-		Sounds.play("levelUp")
+		Sounds.play("success")
 	end
 end
 
@@ -1016,11 +1015,8 @@ function LootController.Start()
 		updatePlates(dt)
 	end)
 
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and Keybinds.is(input.KeyCode, "interact") and inRange() > 0 then
-			pickup()
-		end
-	end)
+	-- Audit R01 (sterowanie P3): E ("interact") no longer picks up the nearest bag; only F ("pickup", the bag's prompt)
+	-- does, so one E next to an NPC and a bag only opens the conversation (a boss chest is held open on its own E prompt).
 
 	-- Leaving the world hides the bags (the server forgets them after Config.LootLifetime) and ends the session's
 	-- summary.

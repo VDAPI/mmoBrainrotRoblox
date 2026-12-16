@@ -282,16 +282,24 @@ local function step()
 	end
 end
 
--- The local player's cast: a swish at the snap.
+-- The local player's cast: a swish of the line at the snap; audit R01 P2: the bobber's splash when it settles and the
+-- reel when the catch comes in (fish.*; the bite and the catch are GatherController's ui.fish.*).
 local function watchOwn(model: Model)
+	local last: any = nil
 	model:GetAttributeChangedSignal("FishPhase"):Connect(function()
-		if model:GetAttribute("FishPhase") == "cast" then
+		local phase = model:GetAttribute("FishPhase")
+		if phase == "cast" then
 			task.delay(Fish.CAST_SECONDS * RELEASE - 0.05, function()
 				if model:GetAttribute("FishPhase") == "cast" then
-					Sounds.key("swing.light", 0.7)
+					Sounds.key("fish.cast", 0.7)
 				end
 			end)
+		elseif phase == "wait" and last == "cast" then
+			Sounds.key("fish.splash")
+		elseif phase == "reel" then
+			Sounds.key("fish.reel")
 		end
+		last = phase
 	end)
 end
 

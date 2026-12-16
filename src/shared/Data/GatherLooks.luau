@@ -355,9 +355,38 @@ local mesh = table.freeze({
 	scale = table.freeze({ 0.9, 1.1 }), -- seeded per node
 })
 
+-- Owner 2026-12-15 (audit R01 zbieranie P1, P2): what this player sees of the nodes (Controllers/GatherController).
+-- A node this player gathered stays standing but looks spent until its respawn (Logic/GatherSpot.spentLook): the
+-- vein mined out to rock colour, the rocks darker, the cut plant's stem and flower gone, its leaves withered; a timer
+-- hangs over it within `timerDistance` studs.
+local spent = table.freeze({
+	rockShade = 0.62, -- rocks of a spent vein
+	oreShade = 0.55, -- the mined-out vein: the rock colour this dark
+	wiltColor = "#6E6440", -- withered leaves
+	timerDistance = 40, -- studs from the camera the "Back in 0:42" label shows
+	timerHeight = 3.2, -- studs over the node's main part
+})
+-- Every ore and herb glints now and then in its accent colour (Data/GatherNodes look.accent), so dull ones (Copper,
+-- Iron, Meadowsweet, Nightshade) are found at dusk too; the nearest node in reach gets a warm outline.
+local glint = table.freeze({
+	rate = 0.45, -- sparks a second per node
+	life = table.freeze({ 0.5, 0.9 }), -- seconds
+	size = 0.75, -- studs at the peak (from the main part's surface)
+	lift = 0.6, -- studs up over a spark's life
+})
+local near = table.freeze({
+	color = "#FFD27A", -- the warm outline
+	fill = 0.9, -- fill transparency
+	outline = 0.1, -- outline transparency
+	reach = 4, -- studs past Data/GatherNodes.RANGE
+})
+
 return table.freeze({
 	looks = looks,
 	mesh = mesh,
+	spent = spent,
+	glint = glint,
+	near = near,
 	get = function(id: string): Look?
 		return looks[id]
 	end,

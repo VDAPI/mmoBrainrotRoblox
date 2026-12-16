@@ -171,6 +171,11 @@ UiPalette.announce = {
 	mythicGlow = "#4A0C0A",
 	mythicBase = "#1B1013",
 	mythicText = "#FFD0C8",
+	-- audit R01 P4 (world events): the world events' and the merchant's banner in steel blue, apart from the loot's gold
+	eventGlow = "#16293A",
+	eventBase = "#161B22",
+	eventFrame = "#7FA6C8",
+	eventText = "#D8E7F4",
 	-- S136: the mythic reveal's veil (LegendReveal), the death screen's red glow (Hud/DeathScreen)
 	mythicVeil = "#2A0505",
 	deathGlow = "#3A0D0B",
@@ -596,6 +601,12 @@ local function buildPairs(): { Pair }
 		"announce.mythicText on mythicBase"
 	)
 	add(iron.text, UiPalette.announce.legendaryBase, UiPalette.MIN_TEXT, "iron.text on announce.legendaryBase")
+	add(
+		UiPalette.announce.eventText,
+		UiPalette.announce.eventBase,
+		UiPalette.MIN_TEXT,
+		"announce.eventText on eventBase"
+	)
 	add(UiPalette.brass.bright, UiPalette.chat.window, UiPalette.MIN_TEXT, "chat system (brass.bright) on chat.window")
 	-- owner 2026-12-08: the item tooltip's text roles on its panel and on its header box, the frame as an edge
 	local tip = UiPalette.itemTip

@@ -136,7 +136,7 @@ local function invoke(name: string, ...: any)
 	task.spawn(function()
 		local ok, err = Net.Invoke(name, table.unpack(args, 1, args.n))
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		else
 			NetCall.fail(err)
 		end
@@ -415,7 +415,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			replay(def)
 		end
 		if def.kind == "levelup" then
-			Sounds.play("levelUp")
+			Sounds.play("fanfare")
 		end
 	end
 

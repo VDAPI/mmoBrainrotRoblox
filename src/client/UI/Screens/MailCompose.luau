@@ -250,7 +250,7 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 			local ok, err = Net.Invoke("MailSend", letter)
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 				Toast.push(Text.now("mail.sent", { name = letter.to }), "success")
 				MailDraft.To:set("")
 				MailDraft.Fresh:set(Fusion.peek(MailDraft.Fresh) + 1)

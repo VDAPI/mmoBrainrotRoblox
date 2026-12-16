@@ -58,6 +58,14 @@ function PlayerPolicyService.PaidRandomRestricted(player: Player): boolean
 	return policy == nil or policy.randomRestricted
 end
 
+-- AUD-sklep (2026-12-15): whether the player may trade paid things (IsPaidItemTradingAllowed); false while unknown.
+-- Read by TradeService, MailService and AuctionService for the gold bought in the Dragon Shop (Logic/PaidGold); what
+-- the Dragon Shop sells is bound on pickup anyway (Data/Binding "shop").
+function PlayerPolicyService.PaidTradingAllowed(player: Player): boolean
+	local policy = known[player]
+	return policy ~= nil and policy.tradingAllowed
+end
+
 function PlayerPolicyService.Init(_registry: any) end
 
 function PlayerPolicyService.Start()

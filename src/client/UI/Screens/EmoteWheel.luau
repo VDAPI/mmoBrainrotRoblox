@@ -12,6 +12,7 @@
 -- the wheel springs open (UI/Motion). While it is open the local player's attribute EmoteWheelOpen holds the number
 -- keys back from the skill bar (SkillController).
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -41,6 +42,7 @@ export type Props = {
 
 local CENTER = WorldLayout.EMOTE.close
 local OPEN_ATTRIBUTE = "EmoteWheelOpen"
+local WHEEL_ACTION = "VaelthornEmoteWheelScroll"
 local GROW = 1.14 -- scale of the button under the pointer
 local HOVER = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
@@ -142,14 +144,17 @@ local function EmoteWheel(scope: Scope, props: Props): Instance
 			end
 		end)
 	)
-	table.insert(
-		scope,
-		UserInputService.InputChanged:Connect(function(input: InputObject)
-			if input.UserInputType == Enum.UserInputType.MouseWheel then
-				turn(if input.Position.Z > 0 then -1 else 1)
-			end
-		end)
-	)
+	-- Audit R01 (sterowanie P3): the wheel takes the mouse wheel for itself; the Roblox camera's zoom (a ContextAction
+	-- binding at the default priority) gets it no more while the wheel is open (the top camera checks the attribute)
+	ContextActionService:BindActionAtPriority(WHEEL_ACTION, function(_, state: Enum.UserInputState, input: InputObject)
+		if state == Enum.UserInputState.Change and input.Position.Z ~= 0 then
+			turn(if input.Position.Z > 0 then -1 else 1)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value, Enum.UserInputType.MouseWheel)
+	table.insert(scope, function()
+		ContextActionService:UnbindAction(WHEEL_ACTION)
+	end)
 
 	local buttons = scope:Computed(function(use, s: Scope): { Instance }
 		local list = use(shown)

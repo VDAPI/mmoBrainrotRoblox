@@ -171,6 +171,9 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		T.expect(NoticeQueue.bannerTone("worldboss.spawn")).toBe("worldboss")
 		T.expect(NoticeQueue.bannerTone("loot.announceMythic")).toBe("mythic")
 		T.expect(NoticeQueue.bannerTone("loot.announce")).toBe("legendary")
+		-- audit R01 P4: the world events and the merchant in their own colour
+		T.expect(NoticeQueue.bannerTone("event.warn.invasion")).toBe("event")
+		T.expect(NoticeQueue.bannerTone("wanderer.announce.arrive")).toBe("event")
 		local phone = NoticeQueue.new("phone")
 		local boss =
 			NoticeQueue.push(phone, 0, { class = "banner", text = "boss", key = "worldboss.spawn", tone = "worldboss" })

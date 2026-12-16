@@ -377,7 +377,7 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 				-- owner 2026-12-08: taking a quest has its own sound (ui.quest.accept); a turn-in is heard from the
 				-- server's QuestCompleted (ui.quest, QuestController), so nothing plays twice
 				if v.mode == "offer" and not Sounds.key("ui.quest.accept") then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 				end
 				if v.mode == "offer" then
 					Toast.push(

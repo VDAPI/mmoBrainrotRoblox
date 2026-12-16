@@ -253,7 +253,7 @@ local function Bank(scope: Scope): Instance
 		confirmAt:set(0)
 		task.spawn(function()
 			if Common.invoke("GuildDeposit", n) then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("guild.deposited", { amount = Format.number(n) }), "success")
 				value:set("")
 			end
@@ -267,7 +267,7 @@ local function Bank(scope: Scope): Instance
 		end
 		task.spawn(function()
 			if Common.invoke("GuildWithdraw", n) then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("guild.withdrawn", { amount = Format.number(n) }), "success")
 				value:set("")
 			end

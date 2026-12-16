@@ -276,7 +276,7 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("craft")
 			picked:set(nil)
 			if look == OWN then
 				Toast.push(Text.now("smith.transmog.restored"), "success")

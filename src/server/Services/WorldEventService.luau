@@ -1,5 +1,6 @@
 --!strict
--- World events (S101, docs/DESIGN-15.md §4). About every hour each server starts one event in an open region with
+-- World events (S101, docs/DESIGN-15.md §4). Every hour at :40 (audit R01 P2: the fixed starts of Logic/EventCalendar,
+-- the kind drawn from the hour, the same on every server) each server starts one event in an open region with
 -- players (weighted by players), on the hunting ground that fits the median level of the players there:
 --   * Invasion: S134d an invasion zone around the ground's centre (a rift / war camp, World/InvasionCamp, the map
 --     circle): its monsters spawn at spread points inside, keep their spot (zone leash, aggro from 25 studs) and are
@@ -9,17 +10,21 @@
 --     shared blow (Monster.SetExtraAbilities, the bosses 2.0 telegraph), the chest may hold a Legendary item.
 --   * Wandering Champion: an Elite II walking a route through the region (Monster.SetPatrol) for 15 min; victory =
 --     it dies before the end, else it leaves.
--- Announced to the server 2 min before and at the start (AnnounceService.Server), shown to every player through
--- the runtime state branch `worldEvent` (map marker, minimap, HUD panel on the event's map). Contribution =
+-- Audit R01 P4: announced 5 min before and at the start to the characters it concerns (WorldEvents.concerns: the
+-- reward's level window), its Elite II, commander and end only to the players in its radius and its participants
+-- (AnnounceService.To); shown to every player through the runtime state branch `worldEvent` (map marker, minimap,
+-- HUD panel: in full on the event's map, one line elsewhere). Contribution =
 -- damage to the event's monsters (their damageBy, kept across the S22 reset) + healing and shields on players in
 -- the event's radius (ResourceService.Healed) + damage taken for them (StatusEffectService.Intercepted). At the
 -- end every participant over the threshold gets EXP, gold and on a victory a bound chest item (S134c: up to Legendary)
 -- (backpack, else mail, else a personal bag), and one step of the weekly "event" contract (QuestEvents "event").
--- The rules are pure (Logic/WorldEvents); the schedule lives in memory (a restart starts over). All times are
--- server times (Workspace:GetServerTimeNow).
+-- The rules are pure (Logic/WorldEvents); the starts come from the clock (Logic/EventCalendar, Util/Clock time; a
+-- slot with no player in an open region is retried until its start, then dropped). Event times are server times
+-- (Workspace:GetServerTimeNow).
 -- S129: no world event starts when its window (warning + the longest kind) meets a wall-clock event that blocks world
 -- events (Logic/Schedule.blocking over Data/ScheduledEvents, in Util/Clock time; the Blood Moon and its quiet 10 min
--- before) or a blocker added by another service (AddBlocker: a Blood Moon forced by an admin).
+-- before) or a blocker added by another service (AddBlocker: a Blood Moon forced by an admin, the world boss until it
+-- dies or leaves: audit R01 P8).
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -30,6 +35,7 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 local Areas = require(Shared.Data.Areas)
 local Clock = require(Shared.Util.Clock)
+local EventCalendar = require(Shared.Logic.EventCalendar)
 local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
@@ -144,13 +150,16 @@ local SeasonService: any -- S152: season pass points (registry.Get only, no Deps
 
 local rng = Rng.new()
 local current: Event? = nil
-local nextAt = 0
+local nextSlot = 0 -- audit R01 P2: the calendar slot (EventCalendar.slotStart, Clock time) the schedule waits for
+local retryAt = 0 -- server time: the next look for players while the slot has none yet
+local adminAt: number? = nil -- server time: a one-off start set by /event next, outside the calendar
 local lastArea: string? = nil
 local counter = 0
 local lastPublish = 0
 local lastSent: { [Player]: string } = {}
 
 local PUBLISH_EVERY = 2
+local WARN_MIN = 20 -- a warned start less than this away goes at once (a server late for its slot)
 
 -- S129: (from, to) in Util/Clock time -> true while that window is taken (BloodMoonService: a forced Blood Moon)
 type Blocker = { check: (from: number, to: number) -> boolean, nameKey: string }
@@ -352,6 +361,31 @@ local function inRange(e: Event, target: Player): boolean
 		end
 	end
 	return flatDistance(root.Position, anchor) <= e.def.radius
+end
+
+-- Audit R01 P4: the players whose character the event concerns (its warning and start banners).
+local function concerned(e: Event): { Player }
+	local out: { Player } = {}
+	for _, player in Players:GetPlayers() do
+		local char: Types.CharacterData? = if PlayerStateService.HasState(player)
+			then PlayerStateService.GetCharacter(player)
+			else nil
+		if char and WorldEvents.concerns(e.level, char.level) then
+			table.insert(out, player)
+		end
+	end
+	return out
+end
+
+-- Audit R01 P4: the players in the event's radius and everyone who earned a point (its Elite II, commander, end).
+local function present(e: Event): { Player }
+	local out: { Player } = {}
+	for _, player in Players:GetPlayers() do
+		if e.chars[player] ~= nil or inRange(e, player) then
+			table.insert(out, player)
+		end
+	end
+	return out
 end
 
 -- Client state (the `worldEvent` branch) -------------------------------------------------------------------
@@ -693,7 +727,7 @@ local function nextPhase(e: Event, t: number)
 			local monster = spawnZone(e, rng:pick(hostKinds), "elite2", players)
 			if monster then
 				e.elite2 = monster
-				AnnounceService.Server("event.elite2", { name = "@" .. monster:Name(), area = areaArg(e) })
+				AnnounceService.To(present(e), "event.elite2", { name = "@" .. monster:Name(), area = areaArg(e) })
 			end
 		end
 	end
@@ -731,7 +765,7 @@ local function spawnCommander(e: Event)
 				end
 			end
 		end)
-		AnnounceService.Server("event.commander", { name = "@" .. monster:Name(), area = areaArg(e) })
+		AnnounceService.To(present(e), "event.commander", { name = "@" .. monster:Name(), area = areaArg(e) })
 	end
 end
 
@@ -754,10 +788,6 @@ end
 
 -- Start and end ----------------------------------------------------------------------------------------------
 
-local function scheduleNext(from: number, notBefore: number?)
-	nextAt = WorldEvents.nextStart(from, rng, notBefore)
-end
-
 local function activate(e: Event, t: number)
 	e.phase = "active"
 	e.dirty = true
@@ -765,7 +795,7 @@ local function activate(e: Event, t: number)
 	if e.kind == "invasion" then
 		-- S134f: the after-fight meter of the Invasion (contributors and everyone its monsters hit take part)
 		e.fightId = FightLogService.Begin("invasion", e.id, nil, e.def.nameKey)
-		AnnounceService.Server("event.start.invasion", map)
+		AnnounceService.To(concerned(e), "event.start.invasion", map)
 		-- S134d: the camp and the first phase
 		local ok, err = pcall(function()
 			e.camp = InvasionCamp.build(`Invasion_{e.id}`, e.centre, Data.kinds.invasion.zone.radius, function(dx, dz)
@@ -779,7 +809,7 @@ local function activate(e: Event, t: number)
 	else
 		pickBossKind(e)
 		spawnChampion(e)
-		AnnounceService.Server("event.start.champion", {
+		AnnounceService.To(concerned(e), "event.start.champion", {
 			name = "@" .. (e.bossKey or "event.champion.name"),
 			region = "@" .. e.mapKey,
 			area = areaArg(e),
@@ -787,14 +817,26 @@ local function activate(e: Event, t: number)
 	end
 end
 
--- Begins an event on `area` of `mapId`; with `warn` it starts after the 2 min warning.
-local function begin(mapId: string, area: Areas.Area, kind: WorldEvents.KindId, level: number, warn: boolean): Event?
+-- Begins an event on `area` of `mapId`; with `warn` it starts after the warning (at `at`, server time, when given:
+-- the calendar slot's start; a start less than WARN_MIN s away goes at once).
+local function begin(
+	mapId: string,
+	area: Areas.Area,
+	kind: WorldEvents.KindId,
+	level: number,
+	warn: boolean,
+	at: number?
+): Event?
 	local map = Maps.get(mapId)
 	local def = WorldEvents.kindOf(kind)
 	if not map or not def then
 		return nil
 	end
 	local t = now()
+	local startsAt = at or (t + (if warn then Data.schedule.warn else 0))
+	if startsAt < t + WARN_MIN then
+		warn, startsAt = false, t
+	end
 	counter += 1
 	local e: Event = {
 		id = `{game.JobId ~= "" and string.sub(game.JobId, 1, 6) or "local"}-{counter}`,
@@ -808,7 +850,7 @@ local function begin(mapId: string, area: Areas.Area, kind: WorldEvents.KindId, 
 		level = WorldEvents.eventLevel(area, level),
 		centre = Vector3.zero,
 		plannedStart = t,
-		startsAt = t + (if warn then Data.schedule.warn else 0),
+		startsAt = startsAt,
 		endsAt = 0,
 		monsters = {},
 		byEntity = {},
@@ -855,7 +897,12 @@ local function begin(mapId: string, area: Areas.Area, kind: WorldEvents.KindId, 
 	lastArea = area.id
 	log:info("%s on %s (%s), level %d, starts in %ds", kind, area.id, mapId, e.level, math.floor(e.startsAt - t))
 	if warn then
-		AnnounceService.Server(`event.warn.{kind}`, { area = areaArg(e), region = "@" .. map.nameKey, level = e.level })
+		AnnounceService.To(concerned(e), `event.warn.{kind}`, {
+			area = areaArg(e),
+			region = "@" .. map.nameKey,
+			level = e.level,
+			min = math.max(1, math.floor((e.startsAt - t) / 60 + 0.5)),
+		})
 	else
 		activate(e, t)
 	end
@@ -979,7 +1026,6 @@ local function finish(e: Event, success: boolean, mode: EndMode)
 		e.camp:Destroy()
 		e.camp = nil
 	end
-	local t = now()
 	local rewarded = if mode == "normal" then rewardAll(e, success) else 0
 	local fightId = e.fightId
 	if fightId then
@@ -991,35 +1037,30 @@ local function finish(e: Event, success: boolean, mode: EndMode)
 		end
 	end
 	local args = { kind = "@" .. e.def.nameKey, area = areaArg(e), n = rewarded }
+	local audience = present(e)
 	if mode == "cancel" then
-		AnnounceService.Server("event.end.cancelled", args)
-		scheduleNext(t)
+		AnnounceService.To(audience, "event.end.cancelled", args)
 	else
-		AnnounceService.Server(if success then "event.end.success" else "event.end.fail", args)
-		scheduleNext(e.plannedStart, t + Data.schedule.gapAfter)
+		AnnounceService.To(audience, if success then "event.end.success" else "event.end.fail", args)
 	end
 	log:info("%s on %s ended (%s, %s), %d rewarded", e.kind, e.area.id, mode, tostring(success), rewarded)
 	publishAll()
 end
 
--- The schedule's own start: a region by its players, the ground by their median level.
-local function plan(t: number)
+-- The schedule's own start (at `at`, server time, of the given kind): a region by its players, the ground by their
+-- median level. false when no open region has a player (the caller retries) or the ground failed.
+local function plan(at: number, kind: WorldEvents.KindId): boolean
 	local counts, levels = regionPlayers()
 	local region = WorldEvents.pickRegion(counts, rng)
 	if not region then
-		nextAt = WorldEvents.retryAt(t) + Data.schedule.warn
-		return
+		return false
 	end
 	local median = WorldEvents.medianLevel(levels[region] or {})
 	local area = WorldEvents.pickArea(region, median, rng, lastArea)
 	if not area then
-		nextAt = WorldEvents.retryAt(t) + Data.schedule.warn
-		return
+		return false
 	end
-	-- the next one counts from this one's start (plannedStart), whatever its length
-	if not begin(region, area, WorldEvents.pickKind(rng), median, true) then
-		nextAt = WorldEvents.retryAt(t) + Data.schedule.warn
-	end
+	return begin(region, area, kind, median, true, at) ~= nil
 end
 
 local function stepInvasion(e: Event, t: number)
@@ -1042,8 +1083,8 @@ end
 
 -- S129: what a world event lasting `window` s from now would overlap: (the name key, the scheduled occurrence or nil
 -- for a blocker); nil when free. A blocker that errors blocks (fail closed).
-local function blockedBy(window: number): (string?, Schedule.Occurrence?)
-	local from = Clock.now()
+local function blockedBy(window: number, at: number?): (string?, Schedule.Occurrence?)
+	local from = at or Clock.now()
 	local to = from + window
 	local occ = Schedule.blocking(ScheduledEvents.list, from, to)
 	if occ then
@@ -1059,6 +1100,48 @@ local function blockedBy(window: number): (string?, Schedule.Occurrence?)
 	return nil, nil
 end
 
+-- Audit R01 P2: the calendar slot from Clock time `c` on (its start not passed yet).
+local function slotFrom(c: number): number
+	local index = EventCalendar.slotAt(c)
+	return if EventCalendar.slotStart(index) < c then index + 1 else index
+end
+
+-- The idle schedule: the admin's one-off start, else the calendar slot once its warning is due. A slot whose window
+-- meets a blocker (the Blood Moon, the world boss until it dies, a forced event) is skipped, one without players in
+-- an open region is retried until its start, a passed one (an event still running, a frozen server) is dropped.
+local function idle(t: number)
+	local warn = Data.schedule.warn
+	local pending = adminAt
+	if pending and t >= pending - warn then
+		adminAt = nil
+		if not blockedBy(WorldEvents.window(true)) then
+			plan(math.max(pending, t), WorldEvents.pickKind(rng))
+		end
+		return
+	end
+	local c = Clock.now()
+	local slotAt = EventCalendar.slotStart(nextSlot)
+	if c > slotAt then
+		nextSlot = slotFrom(c)
+		return
+	end
+	if c < slotAt - warn or t < retryAt then
+		return
+	end
+	local nameKey = blockedBy(WorldEvents.window(true), slotAt - warn)
+	if nameKey then
+		log:info("world event slot %d skipped: %s", nextSlot, nameKey)
+		nextSlot += 1
+		return
+	end
+	-- the slot's start in server time (Clock may be shifted by /time)
+	if plan(slotAt - (c - t), EventCalendar.kindOf(nextSlot)) then
+		nextSlot += 1
+	else
+		retryAt = t + Data.schedule.retry
+	end
+end
+
 local function step()
 	if not ServerMode.isWorld() then
 		return -- S127: no world events on arena/tournament servers
@@ -1066,17 +1149,7 @@ local function step()
 	local t = now()
 	local e = current
 	if not e then
-		if t >= nextAt - Data.schedule.warn then
-			local nameKey, occ = blockedBy(WorldEvents.window(true))
-			if nameKey then
-				-- the first try after the blocking event (its end in Clock time; a blocker: the usual retry)
-				local wait = if occ then math.max(0, occ.endsAt - Clock.now()) else 0
-				nextAt = t + wait + Data.schedule.retry + Data.schedule.warn
-				log:info("world event postponed by %s for %d s", nameKey, math.floor(wait + Data.schedule.retry))
-				return
-			end
-			plan(t)
-		end
+		idle(t)
 		return
 	end
 	if e.phase == "warn" then
@@ -1132,7 +1205,12 @@ function WorldEventService.Info(): Info
 	local e = current
 	if not e then
 		local counts = regionPlayers()
-		return { active = false, nextIn = math.max(0, nextAt - t), counts = counts }
+		local at = EventCalendar.slotStart(nextSlot) - (Clock.now() - t)
+		local pending = adminAt
+		if pending and pending < at then
+			at = pending
+		end
+		return { active = false, nextIn = math.max(0, at - t), counts = counts }
 	end
 	local per, total = contributions(e)
 	local rows = {}
@@ -1237,9 +1315,9 @@ function WorldEventService.Stop(): boolean
 	return true
 end
 
--- Moves the next scheduled start `seconds` from now.
+-- A one-off start `seconds` from now (audit R01 P2: on top of the calendar, whose slots stay).
 function WorldEventService.SetNext(seconds: number)
-	nextAt = now() + math.max(0, seconds)
+	adminAt = now() + math.max(0, seconds)
 end
 
 -- S129: `check(from, to)` (Util/Clock time) -> true while a world event in that window must not start; `nameKey`
@@ -1279,7 +1357,8 @@ function WorldEventService.Init(registry)
 end
 
 function WorldEventService.Start()
-	nextAt = WorldEvents.firstStart(now(), rng)
+	-- audit R01 P2: a server that starts inside a slot's warning still runs it (with the warning left)
+	nextSlot = slotFrom(Clock.now())
 	-- S134d (Logic/UseBlocks): Auto Hunt stops in the radius of a running event (the measure of its contributions)
 	UseGuards.register("worldEvent", function(player: Player): boolean
 		local e = current

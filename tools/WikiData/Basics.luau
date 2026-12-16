@@ -312,7 +312,7 @@ S.file(
 		-- S101: world events, a general description (no reward formulas, chest weights, scale or schedule seconds)
 		["worldEvents?"] = rec("WorldEventsInfo", {
 			intervalMin = "number",
-			jitterMin = "number",
+			minute = "number", -- audit R01 P2: the fixed start minute (was jitterMin)
 			warnMin = "number",
 			kinds = arr(rec("WorldEventKind", {
 				id = "string",
@@ -879,8 +879,9 @@ function Basics.worldEvents(): any
 		table.insert(regions, Names.of(map.nameKey))
 	end
 	return {
-		intervalMin = WorldEvents.schedule.interval / 60,
-		jitterMin = WorldEvents.schedule.jitter / 60,
+		-- audit R01 P2: a fixed start every hour at :minute (Logic/EventCalendar), no random shift
+		intervalMin = 60,
+		minute = WorldEvents.schedule.minute,
 		warnMin = WorldEvents.schedule.warn / 60,
 		kinds = kinds,
 		minSharePct = WorldEvents.share.min * 100,

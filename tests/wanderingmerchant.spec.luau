@@ -45,7 +45,7 @@ describe("Wandering merchant: schedule (S159w)", function()
 		expect(WM.shown(start - 100).startsAt).toBe(start)
 	end)
 
-	it("announces each warning, the arrival, the packing and the departure exactly once", function()
+	it("announces the shown banners (audit R01 P4: the warning and the arrival) exactly once", function()
 		local start = WM.startOf(WM.indexAt(NOON))
 		local kinds: { string } = {}
 		local t = start - 900
@@ -56,7 +56,7 @@ describe("Wandering merchant: schedule (S159w)", function()
 			end
 			t += 7
 		end
-		expect(kinds).toEqual({ "warn600", "warn60", "arrive", "leaving", "left" })
+		expect(kinds).toEqual({ "warn600", "arrive" })
 		-- a server starting mid-visit announces nothing it missed
 		expect(#WM.crossed(start + 100, start + 100)).toBe(0)
 	end)

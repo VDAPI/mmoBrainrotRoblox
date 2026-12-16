@@ -3,7 +3,7 @@
 -- Every world server reads the visit from the clock (no messages between servers): while a visit runs, Radoslav's
 -- figure (NpcService.PlaceAt, Data/Npcs.WANDERER) and his caravan (a covered wagon and a pack mule, procedural; a model
 -- ReplicatedStorage.Assets.Npcs.wanderer_caravan replaces it when the owner adds one) stand on the visit's spot; the
--- chat and the banner announce him 10 and 1 min before, on arrival, 5 min before he leaves and when he is gone. The
+-- banner announces him 10 min before and on arrival (audit R01 P4: Data.schedule.banners; was 5 banners). The
 -- map and the window compute the same visit themselves. One purchase: the visit runs, near him, Logic.canBuy (the
 -- window's rule), room in the backpack; then, without a yield, the gold or the marks and the visit's counter go and the
 -- goods come. Owner 2026-10-31 (Data/Binding): gold buys free goods and gear that binds on equip, marks buy materials

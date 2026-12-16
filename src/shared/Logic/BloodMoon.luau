@@ -177,9 +177,11 @@ function BloodMoon.paidRespawnBlocked(active: boolean, mapId: string): boolean
 	return active and BloodMoon.regionOf(mapId) ~= nil
 end
 
--- The Elixir of Wholeness and the Cloak of Luring are off on the whole server during the event (DESIGN-17 §3).
-function BloodMoon.consumableBlocked(active: boolean): boolean
-	return active
+-- The Elixir of Wholeness, the Cloak of Luring, Auto Potions, Auto Hunt and joining a friend (Logic/UseBlocks
+-- "bloodMoon") are off during the event only in its regions and their caves (audit R01 P2, owner 2026-12-15: the
+-- Meadows, the city and the rest play on as usual; DESIGN-17 §3 had the whole server). `mapId` nil = unknown: off.
+function BloodMoon.consumableBlocked(active: boolean, mapId: string?): boolean
+	return active and mapId ~= nil and BloodMoon.regionOf(mapId) ~= nil
 end
 
 function BloodMoon.newState(id: string): State

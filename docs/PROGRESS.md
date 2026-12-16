@@ -40,6 +40,9 @@
 - Wygląd: interfejs „Pergamin i żelazo” (S135–S136), od 2026-12-09 okna jak drewniana tablica (`UI/Wood`), animacje, klipy, VFX i dźwięki (S110–S119, W-sesje), kreator
   wyglądu postaci (S132), modele broni i ikony z PNG (S52, S118). Dźwięki broni, questów i muzyka z paczki CC0
   właściciela (2026-12-08, `docs/DZWIEKI.md`): działają po wgraniu paczki (`tools/audio/wgraj_dzwieki.py`).
+  Audyt R01 (2026-12-15): osobne dźwięki zdarzeń (zakup, kowal, mikstura, zaproszenie, łowienie, zbieranie,
+  wierzchowiec, śmierć) na pożyczonych plikach do czasu „Fali 1” (22 pliki, `docs/DZWIEKI.md`); suwaki Główna i
+  Interfejs, muzyka cichnie pod fanfarę, legendę i alarm bossa. Kopyta tylko własnego wierzchowca.
 - Wiki: Astro w `wiki/`, dane z `tools/wikidump.luau`, wdrożenie Actions → https://vaelthorn-wiki.pages.dev.
 
 **Decyzje właściciela (otwarte, z rekomendacją):**
@@ -68,6 +71,9 @@
 
 - **Pety A (2026-12-15):** bez atutów poz. 15 / 30, pet bez prawdziwego HP (nie obrywa, nie wycofuje się), Żaba
   za 20 wygranych pojedynków zamiast questu bagiennego (DECYZJE). Nieobejrzane w Studio Play.
+- **Zbieranie (2026-12-15, audyt R01 P1–P3):** węzły osobiste, błysk i obrys, kilof z części i pozy zbierania
+  nieobejrzane w Studio Play (kąty kilofa, przyklęk, wielkość błysku). Mapa świata nadal pokazuje wyczerpane węzły jak
+  pełne (minimapa już szarzy); P4–P8 audytu czekają.
 - **Przełącznik awatar Roblox / strój z gry (2026-12-11):** nieobejrzany w Studio Play (awatar z własnym ciałem i
   ubraniem, przyciski w garderobie, wyłączone suwaki ciała).
 - **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox
@@ -571,8 +577,9 @@
   pewny drop z bossa, migracja starych poziomów ze zwrotem; nieuruchomione w Studio (animacja nóg przy ×2,75 = 44 st./s,
   `RIDER.stride` i `QuadStyles` sprawdzane dotąd do ~42 st./s).
 - **Gildie / aukcja / poczta**: brak zaproszeń do gildii między serwerami i siedziby gildii (S159g: pytanie do
-  właściciela w `docs/SESJE.md`); aukcja bez podpowiedzi ceny, poczta bez
-  pobrania.
+  właściciela w `docs/SESJE.md`); poczta bez pobrania. Aukcja v2 (2026-12-15): bez P6 (skrzynka „Moje oferty” z
+  historią), P8 (teksty czasu i odmiany) i zleceń kupna; stare wpisy indeksu broni/zbroi/biżuterii przenosi
+  `AuctionService.migrateLegacy` przy starcie serwera (do usunięcia po tygodniu od wdrożenia).
 - **Przedmioty (S62–S68)**: krwawienie, trucizna i podpalenie z danych umiejętności przy odświeżeniu kasują resztę
   (`accumulate` ma od S79 tylko podpalenie z żywiołu broni).
 - **Model balansu (S84)**: brak kolumny „z hakami linii” w G7 (`eliteDamage`, `bossDamage`, `lastStand`, `thorns`).

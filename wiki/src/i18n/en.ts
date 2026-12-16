@@ -1286,7 +1286,7 @@ export const en: Record<Key, string> = {
   "vip.benefit.currency": "Dragon Shards on the first visit of every day",
   "vip.benefit.title": "The VIP title, a coloured name and a golden chat frame",
   "vip.benefit.alchemy": "Extra places in the alchemist's queue: {n}",
-  "vip.benefit.auction": "Auction: {n} more listings, a sale fee of {pct}% instead of {base}%",
+  "vip.benefit.auction": "Auction: {n} more listings at once (the same {pct}% sale fee)",
   "vip.benefit.recall": "A free return to the city every {n} min (like the Stone of Return)",
   "vip.benefit.respawn": "Free instant respawns a day: {n}",
   "vip.benefit.month": "The cosmetic of the month for good",

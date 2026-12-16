@@ -192,6 +192,8 @@ return {
 		["Data/Localization/*"] = "teksty",
 		["Data/Spawns/*"] = "generowane",
 		["Data/ItemIconAtlas"] = "generowane",
+		["Data/PowerNorm"] = "generowane", -- audyt postac-okno P5: tools/power_norm.luau from the balance model
+		["Data/CharacterPower"] = "wygląd", -- audyt postac-okno P5: the power's display scale and labels, no fight number
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
@@ -293,6 +295,7 @@ return {
 		["Data/Npcs"] = "świat",
 		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
+		["Data/SettingsTabs"] = "świat", -- audit R01: the settings window's tabs and their setting names
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
 		["Data/Experiments"] = "odkrycia", -- ALCH-2 2026-12-15: the Experiment Cauldron (recipes as sets, looks, short buffs)
@@ -9698,6 +9701,30 @@ return {
 				why = "audyt-spolecznosc: a parcel 2 days from going back to its sender turns red, with a notice at login",
 			},
 		},
+		["Market:Auction.levelBand"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P2: equipment indexed per 10 levels so the scan limit no longer hides offers",
+			},
+		},
+		["Market:Auction.forMeLevels"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P1: 'Dla mnie' shows items from 9 levels under the character up to its level",
+			},
+		},
+		["Market:Auction.priceWarnLowPct"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P3/P7: listing warns under 40% of the average unit price (typo guard)",
+			},
+		},
+		["Market:Auction.priceWarnHighPct"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P3/P7: listing warns over 300% of the average unit price",
+			},
+		},
 		["Market:Mail.maxParcelsGame"] = {
 			{
 				session = "2026-12-15",
@@ -10136,6 +10163,10 @@ return {
 			{
 				session = "2026-12-15",
 				why = "Łowca A P6c: the Trapper's venom (Venom Tips, Virulent Venom, Venom Burst, Paralysis, Toxic Cloud, Basilisk, Corrosive, Reaper, Forest Cure, Plague; lowca/A/PROJEKT §2); active only with their hooks",
+			},
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6e: Hunter's Eye, Thorn Rain, Exposed, Guardian Falcon and Snare Master's charges (lowca/A/PROJEKT §1-3); active only with their hooks",
 			},
 		},
 		["Skills/Hunter:[huntersSnare]*"] = {
@@ -10590,6 +10621,36 @@ return {
 			{
 				session = "2026-12-15",
 				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): a new stat: a higher chance of quest items from kills (the travel pets, up to +25 %)",
+			},
+		},
+		["WorldEvents:schedule*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P2: fixed world event starts every hour at :40 (Logic/EventCalendar) instead of interval 3600 +-600 per server; warning 5 min (was 2), retry 30 s until the slot's start",
+			},
+		},
+		["WorldEvents:notice*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P4: the warning and start banners only for characters from 10 levels under to maxLevelAbove over the event",
+			},
+		},
+		["WanderingMerchant:schedule.warn*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P4: the merchant warns once, 10 min before (the 1 min banner dropped; 2 banners a visit)",
+			},
+		},
+		["ScheduledEvents:bloodMoon.points.elite"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite 1 -> 3 points (credit: the party in range)",
+			},
+		},
+		["ScheduledEvents:bloodMoon.points.elite2"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite II 5 -> 10 points (credit: the party in range)",
 			},
 		},
 	} :: { [string]: { Reason } },

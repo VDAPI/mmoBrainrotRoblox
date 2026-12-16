@@ -1284,7 +1284,7 @@ export const pl = {
   "vip.benefit.currency": "Smocze Odłamki przy pierwszym wejściu każdego dnia",
   "vip.benefit.title": "Tytuł VIP, kolorowe imię i złota ramka czatu",
   "vip.benefit.alchemy": "Dodatkowe miejsca w kolejce alchemika: {n}",
-  "vip.benefit.auction": "Aukcja: {n} ogłoszeń więcej, opłata od sprzedaży {pct}% zamiast {base}%",
+  "vip.benefit.auction": "Aukcja: {n} ogłoszeń więcej naraz (ta sama opłata {pct}%)",
   "vip.benefit.recall": "Darmowy powrót do miasta co {n} min (jak Kamień Powrotu)",
   "vip.benefit.respawn": "Darmowe natychmiastowe odrodzenie dziennie: {n}",
   "vip.benefit.month": "Kosmetyk miesiąca na zawsze",

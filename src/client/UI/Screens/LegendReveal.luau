@@ -83,10 +83,10 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 	task.spawn(function()
 		task.wait(if mythic then 1.0 else 0.6)
 		glow:set(1)
-		-- audyt-plecak2 (P5): the loot's own sounds (Data/Sfx, existing ids only) instead of the everyday level-up: a
-		-- Mythic opens with the item fanfare, the last bonus lands with the rare-item chime
-		if mythic and not Sounds.key("ui.loot.legendary") then
-			Sounds.play("levelUp")
+		-- audyt-plecak2 (P5) + dzwieki P1: a Mythic opens with the item fanfare (Data/Sfx EVENTS.legendary), the last
+		-- bonus lands with the rare-item chime (or the plain success when it has no sound yet)
+		if mythic then
+			Sounds.play("legendary")
 		end
 		for i = 1, steps do
 			task.wait(if mythic then MYTHIC_STEP else REVEAL_STEP)
@@ -94,7 +94,7 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 			if i < steps then
 				Sounds.play("open")
 			elseif not Sounds.key("ui.loot.rare") then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 			end
 		end
 	end)
