@@ -1,0 +1,90 @@
+{
+  "rzecz": "postac.popielny_arcymag",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 828,
+    "L2_Szata": 2652,
+    "L3_Plaszcz": 2732,
+    "L4_Pas": 1916,
+    "L5_Maska": 702,
+    "L5_Ozdoby": 1268,
+    "L6_Buty": 1244
+  },
+  "trojkaty_razem": 11342,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "szata spodnia (welna) + rekawy-bandaze + spodnie",
+    "L2_Szata": "szata wierzchnia (welna z adamaszkiem plomieni, tlacy sie postrzepiony rabek)",
+    "L3_Plaszcz": "kapa / plaszcz (welna, wypalone brzegi) + wysoki kolnierz (sadza, podszewka zaru)",
+    "L4_Pas": "pas (skora) z klamra-plomieniem, pas biodrowy, ksiega na lancuchu, 2 fiolki, sakwa, popielne pasy",
+    "L5_Ozdoby": "wisior z weglem w klatce, zapinki-plomienie, karwasze z runami zaru, pierscienie",
+    "L5_Maska": "polmaska z kosci na rzemieniu (sztywna ozdoba glowy)",
+    "L6_Buty": "buty (skora) z bandazami, mosiezne klamry"
+  },
+  "materialy": {
+    "welna (szaty, kapa/plaszcz, kolnierz)": [
+      "#4E2522",
+      "#46444A",
+      "#827C77",
+      "#37343A"
+    ],
+    "jedwab (podszewki zaru)": "#5C2219",
+    "len (bandaze, popielne pasy)": "#C7C0B5",
+    "kosc (maska)": "#C9BB9A",
+    "mosiadz ciemny (klamry, zapinki, karwasze, klatka, okucia)": "#8A6D3E",
+    "skora (pasy, buty, okladka ksiegi, rzemien maski)": "#2E2724",
+    "zar (wegiel, kamienie, fiolki) - cieply akcent": [
+      "#FFB35C",
+      "#A2442F"
+    ]
+  },
+  "akcesoria": {
+    "wysoki kolnierz z tlacymi sie zebami": 1,
+    "maska z kosci (czolo, nos, policzki, rzemien)": 1,
+    "ksiega na lancuchu (okladki, narozniki, klamra, kamien)": 1,
+    "wisior z weglem (klatka, lancuszek)": 1,
+    "zapinki-plomienie z kamieniem zaru": 2,
+    "karwasze z runami zaru (+ plomien)": 2,
+    "pierscienie z kamieniem": 2,
+    "klamra pasa (plomien, kamien) + jezyk z okuciem": 1,
+    "cwieki pasa": 7,
+    "fiolki zaru": 2,
+    "sakwa z guzikiem": 1,
+    "popielne pasy przy pasie": 3,
+    "bandaze butow (wałek + koniec)": 2,
+    "klamry butow": 4
+  },
+  "elementy_lancuchow": 5,
+  "tekstury": {
+    "atlas": "1024 (v2_atlas.png)",
+    "normal": "1024 (v2_normal.png)",
+    "mr": "512 (v2_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.758
+  },
+  "szerokosci_studs": {
+    "barki": 2.667,
+    "talia": 2.471,
+    "dol": 2.716
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.294,
+    "talia": 1.568,
+    "dol": 2.716
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 90.6,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "grupy": {},
+    "elementy": {}
+  }
+}
