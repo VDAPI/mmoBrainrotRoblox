@@ -17622,3 +17622,11 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
 - P7: `Logic/Titles.progressOf`, `CharacterWindow/TitleChooser` (części Zdobyte / Do zdobycia, licznik w wierszu i
   podglądzie). P8: `UI/StatsJump`, `LevelUpCard` („Rozdaj ▸”), `CharacterWindow/init` (rozwinięcie i przewinięcie).
 - Teksty PL/EN (`profile.*`, `title.pick.earned|toEarn|have`). Testy: `tests/profilecompare.spec` (nowy), `social.spec`.
+
+## 2026-12-16 Integracja miasto-R03: karczma, alchemicy, strzelnica, Iglica, krąg, Ogród Świtu, lecznica, Stół Wojenny
+- `tools/kit/town_models.py`: `SPECS` + `generic()` (kolizja z siatek, grunt z ukrytych siatek, NONE, `ground` przycina
+  siatkę, `--preview` PNG), wywołanie `<nazwa>=<katalog art>`. 8 nowych `Data/Town/Models/city_*_01.luau`.
+- `Data/Town/models.luau` (8 wpisów, `move` stajni, nowa Rycerska, cmentarz), `Types` (`special?`, `noSign`, `move`),
+  `init` (rejestr GEO, NPC z `npcExtra` w modelu), `Logic/TownModels` (NONE), `TownSigns`, `TownSketch` (miejsca bez
+  `special`), `npcExtra` (koniuszy, treser), latarnie (`tools/town_lamps`), Locale (2 tabliczki), testy town/townmodels.
+- Paczka: `do_wgrania/miasto-R03/` (8 GLB + CO-WGRAC.txt). Kit (latarnia, sosny, mur z bramą) nie w tym commicie.

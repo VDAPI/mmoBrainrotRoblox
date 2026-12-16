@@ -27,6 +27,14 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry; chorągiew nad wewnętrznym wylotem (pręt, rozcięty dół, mosiężny romb) jest w modelu |
 | `city_greatforge_01` | Kuźnia pod Górą (`kuznia`, -196, 80, rot 0, schody na Ulicę Popielną) | brak: skala 1:1 z bryły Blendera | 96 × 110 × 89 | front do **−Y** w Blenderze; całość z `Data/Town/models.luau` + `Data/Town/Models/` (generowane `tools/kit/town_models.py`) |
 | `city_barracks_01` | Dziedziniec Żelaznej Przysięgi z placem (`donzon`, -176, -212, rot 180, schody na południe do górnego miasta) | brak: 1:1 | 92 × 140 × 40 | jak wyżej; zastępuje wzgórze zamkowe |
+| `city_tavern_01` | Karczma (`karczma`, 160, -40, rot 180, schody na Ulicę Kupiecką) | brak: 1:1 | 54 × 51 × 46 | runda miasto-R03; tylko z GLB (`SPECS`), `dach_*` chowane we wnętrzu |
+| `city_alchemy_01` | Dom Alchemików (`apteka`, -164, -28, rot 180, schody na Ulicę Popielną) | brak: 1:1 | 95 × 74 × 69 | jak wyżej; `dach_*` chowane w sali, troje alchemików przy stanowiskach |
+| `city_archery_01` | Strzelnica Łowców (`loza`, 250, 60, rot 0, brama na Plac Wschodni) | brak: 1:1 | 102 × 84 × 78 | jak wyżej; stajnia przeniesiona nad Nadrzeczną (266, 110) |
+| `city_magespire_01` | Iglica Maga (`wieza`, -248, -184, rot 180) | brak: 1:1 | 51 × 58 × 75 | jak wyżej; części `anim_*` stoją nieruchomo |
+| `city_magecircle_01` | Krąg Ćwiczebny Iglicy (`krag`, -272, -140, rot 270, schody na Ulicę Rycerską) | brak: 1:1 | 56 × 56 × 14 | jak wyżej; miejsce bez NPC i bez budynku generatora |
+| `city_sanctuary_01` | Ogród Świtu (`sanktuarium`, -104, -230, rot 270, schody na Katedralną) | brak: 1:1 | 56 × 59 × 63 | jak wyżej; wschodnia część cmentarza, świątynia zostaje |
+| `city_infirmary_01` | Lecznica (`lecznica`, -80, -28, rot 180, schody na Ulicę Popielną) | brak: 1:1 | 60 × 60 × 45 | jak wyżej; Lekarka przeniesiona ze świątyni |
+| `city_wartable_01` | Stół Wojenny (`stol`, -40.25, 6.25, rot 315, schody ku spawnowi) | brak: 1:1 | 25 × 20 × 28 | jak wyżej; Kapitan na podeście |
 
 Eksport: GLB jak dotąd (`do_wgrania\mapa\<nazwa>.glb`). Import 3D nazywa korzeń „Scene”, więc model musi mieć znacznik
 `<nazwa>__ref` (jak stroje), po którym `tools/studio/sort_imports.luau` go rozpozna. Dla `common_*` i `city_*`
@@ -43,3 +51,11 @@ ukrycia) oraz GLB do wgrania: ze znacznikiem `<nazwa>__ref` i ścianami kuźni n
 (chowa je `TownInteriorController`, gdy gracz stoi w strefie `interior`). Teren miasta przejmuje siatkę modelu
 (`Logic/TownModels.ground`, przejście `blend`), a własny grunt modelu (trawa, ziemia) jest ukryty. Bez modelu w
 `Assets.Kit.city` zostaje stary budynek generatora na tym samym miejscu.
+
+Runda miasto-R03 (2026-12-16): osiem kolejnych modeli bez `build.py`, tylko z zaakceptowanego GLB:
+`python3 tools/kit/town_models.py <nazwa>=<katalog art> ... --glb <out> [--preview <png>]`. Ustawienia w `SPECS`
+(siatki gruntu `hide`, strefa wnętrza, światła i NPC z WPISY.md, obrys, tabliczka, dojście, `cap` = wysokość cięcia
+ścian, `ground` = przycięcie siatki gruntu). Kolizja liczy się z samych siatek: pionowy promień co 0,5 studa, każdy
+pełny odcinek to klocek, równe klocki łączone w prostokąty (dachy, `dach_*`, Neon, szkło, tkaniny, rośliny i liny bez
+kolizji; drobne klocki w powietrzu < 2 studów² pominięte). Węzeł siatki gruntu, którego model nie dotyka, ma wartość
+NONE (-999): tam zostaje teren planu.

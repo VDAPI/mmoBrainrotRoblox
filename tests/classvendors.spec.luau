@@ -26,7 +26,8 @@ type ItemInstance = Types.ItemInstance
 
 local VENDORS: { { id: string, class: string, at: string } } = {
 	{ id = "vendor_warrior", class = "Warrior", at = "donzon" },
-	{ id = "vendor_cleric", class = "Cleric", at = "swiatynia" },
+	-- 2026-12-16 (miasto-R03): the cleric in the Dawn Garden behind the temple (Data/Town/models)
+	{ id = "vendor_cleric", class = "Cleric", at = "sanktuarium" },
 	{ id = "vendor_hunter", class = "Hunter", at = "loza" },
 	{ id = "vendor_mage", class = "Mage", at = "wieza" },
 }

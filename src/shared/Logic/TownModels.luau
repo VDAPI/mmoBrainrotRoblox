@@ -14,18 +14,29 @@ local TownModels = {}
 
 type Model = Town.TownModel
 
-local function gridAt(model: Model, bx: number, by: number): number
+-- 2026-12-16 (miasto-R03): a node the model does not shape (Data/Town/Models, tools/kit/town_models.py NONE)
+local NONE = -900
+
+-- The grid's height at the Blender point (bilinear between its nodes; a NONE node counts as `plan`, the plan's
+-- height there relative to the model) and whether any of the four nodes is the model's own.
+local function gridAt(model: Model, bx: number, by: number, plan: number): (number, boolean)
 	local g = model.geo.grid
 	local fx = math.clamp((bx - g.x0) / g.step, 0, g.nx - 1)
 	local fy = math.clamp((by - g.y0) / g.step, 0, g.ny - 1)
 	local i0, j0 = math.min(math.floor(fx), g.nx - 2), math.min(math.floor(fy), g.ny - 2)
 	local tx, ty = fx - i0, fy - j0
+	local own = false
 	local function h(i: number, j: number): number
-		return g.h[j * g.nx + i + 1]
+		local v = g.h[j * g.nx + i + 1]
+		if v <= NONE then
+			return plan
+		end
+		own = true
+		return v
 	end
 	local a = h(i0, j0) + (h(i0 + 1, j0) - h(i0, j0)) * tx
 	local b = h(i0, j0 + 1) + (h(i0 + 1, j0 + 1) - h(i0, j0 + 1)) * tx
-	return a + (b - a) * ty
+	return a + (b - a) * ty, own
 end
 
 -- Studs from the Blender point to the grid's cells (0 inside; the cells reach half a step past the outer nodes).
@@ -62,10 +73,13 @@ function TownModels.ground(x: number, z: number, h: number): (number?, boolean)
 		end
 		local bx, by = ModelFrame.toLocal(model, x, z)
 		local d = gridDist(model, bx, by)
-		if d <= 0 then
-			return model.y + gridAt(model, bx, by), true
+		local rel, own = gridAt(model, bx, by, h - model.y)
+		if not own then
+			continue -- only nodes the model leaves to the plan (round a building without its own ground)
+		elseif d <= 0 then
+			return model.y + rel, true
 		elseif d < model.blend then
-			local edge = model.y + gridAt(model, bx, by)
+			local edge = model.y + rel
 			return edge + (h - edge) * TerrainLayers.smoothstep(d / model.blend), false
 		end
 	end

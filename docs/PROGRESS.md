@@ -78,6 +78,10 @@
 - **Kuźnia pod Górą i koszary (2026-12-16):** modele czekają na wgranie przez właściciela (`do_wgrania/miasto-R02`);
   nieobejrzane w Studio (oś i skala po Import 3D, kolory z danych, kolizja schodów i placu, chowanie dachu kuźni,
   światła). Bez modelu stoją stare budynki generatora; rojo sourcemap i luau-lsp nie uruchomione.
+- **Miasto R03 (2026-12-16):** karczma, Dom Alchemików, strzelnica, Iglica, Krąg Ćwiczebny, Ogród Świtu, lecznica
+  i Stół Wojenny czekają na wgranie (`do_wgrania/miasto-R03`); nieobejrzane w Studio (kolizja liczona z siatek,
+  NPC na podłogach, chowanie `dach_*` w karczmie i u alchemików, światła). Latarnia, sosny i mur z bramą (kit) jeszcze
+  nie wpięte.
 
 - **Elity (audyt 2026-12-15):** pierścień i iskry pod elitą, gwiazdki na minimapie, „Więcej ›” w ramce celu, baner Elity
   II i przywódcy stad w łowiskach nieobejrzane w Studio Play (wielkość pierścienia na modelach Tripo, liczba przywódców

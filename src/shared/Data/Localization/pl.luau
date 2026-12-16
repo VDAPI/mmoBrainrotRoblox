@@ -3850,6 +3850,9 @@ return {
 	["town.sign.gildia"] = "Dom Gildii",
 	["town.sign.swiatynia"] = "Świątynia Światła",
 	["town.sign.zbrojownia"] = "Skupiec",
+	-- 2026-12-16 (miasto-R03): the Blender places with their own sign
+	["town.sign.lecznica"] = "Lecznica",
+	["town.sign.sanktuarium"] = "Ogród Świtu",
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <miejsce|npc>: miasto startowe",
 	["admin.town.places"] = "Miejsca: {list} (albo id NPC).",
 	["admin.town.notInCity"] = "Ta komenda działa tylko w mieście.",

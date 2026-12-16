@@ -145,14 +145,16 @@ export type TownModelGeo = {
 	arrive: { number },
 }
 export type TownModelPlace = {
-	id: string, -- the special building it stands for
+	id: string, -- the special building it stands for (or, without one, its own place id: 2026-12-16 miasto-R03)
 	model: string,
 	x: number,
 	z: number,
 	y: number,
 	rot: number,
 	blend: number,
-	special: { x: number, z: number, w: number, d: number },
+	special: { x: number, z: number, w: number, d: number }?, -- nil: a place with no generator building
+	noSign: boolean?, -- its NPCs get no signpost (the war table)
+	move: { [string]: { x: number, z: number, rot: number } }?, -- other specials moved out of its way (the stable)
 	clear: { [string]: { string } },
 	streets: { Street }?,
 	cemetery: { Vec2 }?,

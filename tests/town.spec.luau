@@ -55,6 +55,14 @@ local function footprints(): { Box }
 			table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, s.w, s.d, s.rot) })
 		end
 	end
+	-- 2026-12-16 (miasto-R03): the whole Blender places with no special building of the plan (the war table, ...)
+	for _, m in Town.models do
+		if not Town.special(m.id) then
+			for i, poly in TownModels.corePolys(m) do
+				table.insert(out, { id = `{m.id}#{i}`, poly = poly, model = true })
+			end
+		end
+	end
 	for _, s in city.stalls do
 		table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, 10, 5, s.rot) })
 	end

@@ -26,8 +26,11 @@ local BEFORE: { [string]: { any } } = {
 	["ashen.scoutPost"] = { "ashen", -684, -26 },
 	["ashen.strandedBoat"] = { "ashen", -630, 630 },
 	["ashen_cave.forge"] = { "ashen_cave", -238, 6 },
-	["city.miraPlaza"] = { "city", -28, 12 }, -- Q-pierwsza-godzina (portal: Mira by the captain), joined at the merge
-	["city.stable"] = { "city", 243, 23 },
+	-- Q-pierwsza-godzina (portal: Mira by the captain), joined at the merge; 2026-12-16 (miasto-R03): the captain on
+	-- the War Table's dais (-42.8, 8.8), Mira beside it (was -28, 12)
+	["city.miraPlaza"] = { "city", -30.8, 14.8 },
+	-- 2026-12-16 (miasto-R03): the stable moved to Nadrzeczna with its stablemaster (was 243, 23)
+	["city.stable"] = { "city", 260, 124 },
 	["city.temple"] = { "city", -118, -128 },
 	["duskwood.batRoost"] = { "duskwood", 616, -40 },
 	["duskwood.boneTree"] = { "duskwood", -540, 200 },

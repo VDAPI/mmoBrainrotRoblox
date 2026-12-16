@@ -90,6 +90,126 @@ local models: { any } = {
 		-- the cemetery gives its west strip to the yard's slope
 		cemetery = { { -126, -281.3 }, { -60, -285 }, { -40, -250 }, { -60, -212 }, { -126, -212 } },
 	},
+	-- 2026-12-16, round miasto-R03 (owner accepted on the review page): the GLB-only buildings (tools/kit/town_models.py
+	-- SPECS). The Inn (miasto.karczma v2) on its mound north of Ulica Kupiecka, where the generator's tavern stood.
+	{
+		id = "karczma",
+		model = "city_tavern_01",
+		x = 160,
+		z = -40,
+		y = 7.6, -- the street at the stairs' foot (Blender z -7.2) on the plan (0.4)
+		rot = 180,
+		blend = 10,
+		special = { x = 160, z = -43, w = 30, d = 26 },
+		clear = { lots = { "h097", "h098" }, gardens = { "g112", "g119" } },
+	},
+	-- The House of the Alchemists (miasto.dom-alchemikow v4, 94 x 74 with its garden): north of Ulica Popielna, east of
+	-- Podgórna (which stays), its stairs on the street; the three alchemists at their stations inside
+	{
+		id = "apteka",
+		model = "city_alchemy_01",
+		x = -164,
+		z = -28,
+		y = 0.2,
+		rot = 180,
+		blend = 10,
+		special = { x = -164, z = -28, w = 22, d = 20 },
+		clear = {
+			lots = { "h015", "h017", "h109" },
+			gardens = { "g026", "g032", "g033", "g043", "g044", "g054", "g055" },
+		},
+	},
+	-- The Hunters' Range (miasto.strzelnica v4): south of the East Gate square, its antler gate on the square; the
+	-- stable makes way to Nadrzeczna (below)
+	{
+		id = "loza",
+		model = "city_archery_01",
+		x = 250,
+		z = 60,
+		y = 6.7, -- the ground before the gate's stairs (Blender z ~-6.3) on the plan (0.4)
+		rot = 0,
+		blend = 4, -- its square stands over Spichrzowa: the slope down to the street stays off the street
+		special = { x = 235, z = 46, w = 26, d = 16 },
+		clear = {
+			lots = { "h070", "h071", "h102", "h103", "h104" },
+			gardens = { "g138", "g139", "g146", "g147", "g152", "g153" },
+		},
+		move = { stajnia = { x = 266, z = 110, rot = 180 } },
+	},
+	-- The Mage's Spire (miasto.iglica-maga v2) on the upper town where the mage tower stood, its stairs to the south
+	{
+		id = "wieza",
+		model = "city_magespire_01",
+		x = -248,
+		z = -184,
+		y = 12,
+		rot = 180,
+		blend = 10,
+		special = { x = -248, z = -184, w = 14, d = 14 },
+		clear = { gardens = { "g001", "g002", "g010", "g012" } },
+	},
+	-- The Spire's Training Circle (miasto.krag-maga v2) west of the Spire's stairs, its own stairs at the end of
+	-- Ulica Rycerska (no NPC, no generator building)
+	{
+		id = "krag",
+		model = "city_magecircle_01",
+		x = -272,
+		z = -140,
+		y = 12,
+		rot = 270,
+		blend = 8,
+		clear = { streets = { "rycerska" }, lots = { "h048" } },
+		-- Ulica Rycerska's last leg passes east of the circle's stairs to the Spire's stairs (it ran over the circle)
+		streets = {
+			{
+				id = "rycerska",
+				name = "Ulica Rycerska",
+				kind = "lane",
+				w = 10,
+				pts = { { -160, -97 }, { -232, -101 }, { -246, -112 }, { -250, -152 } },
+			},
+		},
+	},
+	-- The Dawn Garden (miasto.sanktuarium v2): the cleric's sanctuary takes the east of the cemetery behind the
+	-- Temple of Light (the temple stays with the teacher and Brother Anzelm), its stairs on Katedralna
+	{
+		id = "sanktuarium",
+		model = "city_sanctuary_01",
+		x = -104,
+		z = -230,
+		y = 12,
+		rot = 270,
+		blend = 8,
+		clear = { gardens = { "g059" } },
+		cemetery = { { -126, -281.3 }, { -60, -285 }, { -48, -262 }, { -126, -258 } },
+	},
+	-- The Infirmary (miasto.lecznica v3): the healer leaves the temple for her own house in the herb lane north of
+	-- Ulica Popielna, between the alchemists and the market
+	{
+		id = "lecznica",
+		model = "city_infirmary_01",
+		x = -80,
+		z = -28,
+		y = 11.7, -- the street at the stairs' foot (Blender z ~-7.9) on the plan (3.8, the market's slope)
+		rot = 180,
+		blend = 10,
+		clear = {
+			lots = { "h012", "h013", "h014", "h163", "h164", "h165" },
+			gardens = { "g061" },
+		},
+	},
+	-- The War Table (miasto.stol-wojenny v2): the captain's dais on the market, its stairs facing the spawn
+	{
+		id = "stol",
+		model = "city_wartable_01",
+		x = -40.25,
+		z = 6.25,
+		y = 4,
+		rot = 315,
+		blend = 6,
+		clear = {},
+		noSign = true,
+	},
 }
 
 return models :: { Types.TownModelPlace }

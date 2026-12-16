@@ -7859,3 +7859,19 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   niezdobytym tytule z licznikiem „masz 34 / 50” (`Titles.progressOf`: poziom, fabuła, PvP, pojedynki, łuki regionu,
   bestiariusz, czyny z celem > 1). Karta awansu „Rozdaj ▸” otwiera plecak z rozwiniętymi statystykami i przewija do nich
   (`UI/StatsJump`); osobnego toastu nie dodano, bo karta awansu (start-R02) już nim jest.
+
+## Miasto R03: osiem budynków z Blendera (2026-12-16, integracja-miasto-2)
+- Modele bez `build.py`: kolizja z siatek GLB (promienie pionowe co 0,5, klocki łączone), grunt z ukrytych siatek
+  trawy/ziemi i 0,6 pod najniższą podłogą; węzeł NONE = teren planu. Ten sam mechanizm (`town_models.py`,
+  `Data/Town/models.luau`, `Logic/TownModels`), nie drugi.
+- Świątynia zostaje (nauczyciel, brat Anzelm); Ogród Świtu (vendor_cleric) zajmuje wschód cmentarza za nią, cmentarz
+  zostaje pasem na północy. Lekarka przechodzi do lecznicy (-80, -28) przy Ulicy Popielnej.
+- Strzelnica na miejscu z karty (250, 60), brama na Plac Wschodni; stajnia (z koniuszym i treserem) przeniesiona nad
+  Nadrzeczną (266, 110), front na południe; znika 5 domów (h070, h071, h102–h104).
+- Dom Alchemików przesunięty na (-164, -28), żeby Podgórna została; znikają h015, h017, h109. Lecznica: h012, h013,
+  h163–h165; karczma: h097, h098 (jej kopiec podnosił ich podesty).
+- Iglica na miejscu wieży; Krąg Ćwiczebny na zachód od jej schodów, Ulica Rycerska kończy się teraz przy schodach Iglicy
+  (-250, -152) zamiast biec przez krąg (znika h048). Stół Wojenny wg WPISY (-40,25; 6,25; rot 315), Kapitan na podeście,
+  bez tabliczki (`noSign`).
+- Miejsca bez budynku generatora (krąg, ogród, lecznica, stół): wpis bez `special`; tabliczki `town.sign.lecznica`,
+  `town.sign.sanktuarium`.

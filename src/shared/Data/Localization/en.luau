@@ -3852,6 +3852,9 @@ return {
 	["town.sign.gildia"] = "Guild Hall",
 	["town.sign.swiatynia"] = "Temple of Light",
 	["town.sign.zbrojownia"] = "Dealer",
+	-- 2026-12-16 (miasto-R03): the Blender places with their own sign
+	["town.sign.lecznica"] = "Infirmary",
+	["town.sign.sanktuarium"] = "Dawn Garden",
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <place|npc>: starting city",
 	["admin.town.places"] = "Places: {list} (or an NPC id).",
 	["admin.town.notInCity"] = "This command only works in the city.",
