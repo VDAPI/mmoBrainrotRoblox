@@ -1,0 +1,23 @@
+{
+  "rzecz": "postac.kaplan_switu",
+  "wersja": "v1a",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Alba": 1072,
+    "L2_Szata": 2496,
+    "L3_Wierzch": 3324,
+    "L4_Pas": 1672,
+    "L5_Aureola": 1716,
+    "L5_Ozdoby": 994,
+    "L6_Buty": 1004
+  },
+  "trojkaty_razem": 12278,
+  "w_limicie": false,
+  "przebicia": {
+    "razem_rest_walk_run": 239,
+    "rest": 78,
+    "walk": 76,
+    "run": 85
+  },
+  "uwaga": "wariant rozpoznawczy; v2 = v1a + poprawki (budzet, buty, sznur, promienie, AO). Liczby z przebiegu renderu v1a."
+}

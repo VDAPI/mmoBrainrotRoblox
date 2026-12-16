@@ -1,0 +1,96 @@
+{
+  "rzecz": "postac.kaplan_switu",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Alba": 1056,
+    "L2_Szata": 2464,
+    "L3_Wierzch": 3044,
+    "L4_Pas": 1760,
+    "L5_Aureola": 1572,
+    "L5_Ozdoby": 994,
+    "L6_Buty": 1004
+  },
+  "trojkaty_razem": 11894,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Alba": "alba (len)",
+    "L2_Szata": "szata wierzchnia (len, podszewka jedwab)",
+    "L3_Wierzch": "kapa / mantolet + kolnierz + stula (jedwab, aksamit)",
+    "L4_Pas": "cingulum (sznur) + pas (skora) + kadzielnica (mosiadz)",
+    "L5_Ozdoby": "wisior, zapinki, bransolety, pierscienie (zloto, bursztyn)",
+    "L5_Aureola": "aureola-slonce (zloto, emalia, bursztyn)",
+    "L6_Buty": "sandaly (skora, mosiadz)"
+  },
+  "materialy": {
+    "len (alba, szata)": "#E2DBCB",
+    "jedwab (kapa/mantolet, podszewki)": "#DCD0B4",
+    "aksamit (stula, mankiety) - jedyny chlodny ton": "#2F4652",
+    "zloto/mosiadz (aureola, kadzielnica, zapinki, bransolety)": "#D2AE5C",
+    "skora (pas, sandaly)": "#5A3D28",
+    "sznur (cingulum, fredzle)": "#C9A55A",
+    "emalia + bursztyn (aureola, kamienie)": "#FFB35C"
+  },
+  "akcesoria": {
+    "aureola-slonce": 1,
+    "stula z fredzlami i chwostami": 1,
+    "kadzielnica na lancuchach": 1,
+    "wisior-slonce na lancuszku": 1,
+    "zapinki-slonca (morse) z lancuszkiem": 2,
+    "bransolety z bursztynem": 2,
+    "pierscienie": 2,
+    "cingulum: wezel + 2 chwosty": 1,
+    "sprzaczka-slonce + cwieki": 6,
+    "guziki-slonca sandalow": 4
+  },
+  "elementy_lancuchow": 7,
+  "tekstury": {
+    "atlas": "1024 (v2_atlas.png)",
+    "normal": "1024 (v2_normal.png)",
+    "mr": "512 (v2_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)"
+  },
+  "szerokosci_studs": {
+    "barki": 2.349,
+    "talia": 2.468,
+    "dol": 2.498
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 78.0,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 40,
+    "walk": 38,
+    "run": 42,
+    "elementy": {
+      "walk:sleeve_Right>UpperTorso": 17,
+      "rest:sleeve_Left>UpperTorso": 16,
+      "rest:sleeve_Right>UpperTorso": 16,
+      "walk:sleeve_Left>UpperTorso": 15,
+      "run:sleeve_Right>UpperTorso": 15,
+      "run:sleeve_Left>UpperTorso": 14,
+      "rest:robe_torso>LeftUpperArm": 3,
+      "rest:robe_torso>RightUpperArm": 3,
+      "run:trousers_Right>RightUpperLeg": 3,
+      "walk:robe_torso>LeftUpperArm": 2,
+      "walk:robe_torso>RightUpperArm": 2,
+      "run:tunic_torso>LeftUpperArm": 2,
+      "run:trousers_Left>LowerTorso": 2,
+      "run:robe_torso>LeftUpperArm": 2,
+      "run:robe_torso>RightUpperArm": 2,
+      "rest:tunic_torso>RightUpperArm": 1,
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "walk:tunic_torso>RightUpperArm": 1,
+      "walk:tunic_torso>LeftUpperArm": 1,
+      "run:tunic_torso>RightUpperArm": 1,
+      "run:trousers_Right>RightLowerLeg": 1
+    },
+    "w_pasze_niewidoczne": 114,
+    "poza_pacha": 6,
+    "uwaga": "pacha: ramie ciala B v3 samo wchodzi w tulow (x 0.70 < 0.825), wiec wewnetrzna strona rekawa i bok tulowia musza lezec w jednej z tych czesci; zakryte rekawem. Poza pacha: 9 wierzcholkow spodni w biegu (pachwina, kolano 62 st.), pod alba i szata. Buty, spodnice, kapa, stula, kadzielnica, aureola: 0."
+  }
+}
