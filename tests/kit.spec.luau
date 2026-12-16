@@ -128,6 +128,7 @@ describe("Market stalls of the Blender set (miasto R05)", function()
 		expect(Props.stallKey("stall_fish")).toBe("prop:stallFish")
 		expect(Props.stallKey("stall_herbs")).toBe("prop:stallHerbs")
 		expect(Props.stallKey("stall_pottery")).toBe("prop:stallPottery")
+		expect(Props.stallKey("stall_bread_2")).toBe("prop:stallBread") -- R06: several stalls of a kind
 		expect(Props.stallKey("stall_jewels")).toBe(nil)
 		expect(Props.stallKey("hala")).toBe(nil)
 	end)

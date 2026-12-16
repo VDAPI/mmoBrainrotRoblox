@@ -99,6 +99,13 @@ local MARKET: { [string]: { number } } = {
 Props.MARKET_KINDS =
 	table.freeze({ "Cart", "Barrels", "Crates", "AppleBasket", "BasketRack", "PriceBoard", "Well", "Table" })
 
+-- R06 follow-up: the footprint (w along local X, d along local Z) of a market prop; Data/Town city `market` carries
+-- the same numbers (docs/miasto/tools/plan.py MARKET_SIZE, tests/town.spec compares).
+function Props.marketSize(kind: string): (number, number)
+	local size = assert(MARKET[kind], `Props.marketSize: no market prop {kind}`)
+	return size[1], size[3]
+end
+
 function Props.marketProp(bp: BP, kind: string, x: number, y: number, z: number, ry: number)
 	local size = MARKET[kind]
 	assert(size, `Props.marketProp: no market prop {kind}`)
@@ -149,9 +156,11 @@ local function stall(st: any, ground: Ground): Build
 		bp:add("wedge", 0.1, 0.8, 9.6 / 5, x, 7, -2.85, 0, 90, 180, { c = c, m = "Fabric", lod = "detail" })
 	end
 	-- goods on the counter (y 3.25 = counter top)
-	local cols = GOODS[st.id] or GOODS.stall_merchant
+	-- R06 follow-up: the market has several stalls of a kind ("stall_bread_2"): the generator's goods go by the kind
+	local kindId = string.match(st.id, "^(stall_%a+)") or st.id
+	local cols = GOODS[kindId] or GOODS.stall_merchant
 	local rng = bp.rng
-	if st.id == "stall_cloth" then
+	if kindId == "stall_cloth" then
 		for i = 0, 5 do
 			local c = cols[i % #cols + 1]
 			bp:add("cyl", 2.6, 0.9, 0.9, -3.4 + i * 1.35, 3.7, zc, 0, 90, 0, { c = c, m = "Fabric", lod = "detail" })
@@ -159,7 +168,7 @@ local function stall(st: any, ground: Ground): Build
 		for i = 0, 2 do
 			bp:box(1.6, 3.2, 0.1, -3 + i * 3, 6.2, 7.3, { c = cols[(i + 2) % #cols + 1], m = "Fabric", lod = "detail" })
 		end
-	elseif st.id == "stall_pottery" then
+	elseif kindId == "stall_pottery" then
 		for i = 0, 6 do
 			local h = rng:float(0.9, 1.8)
 			local d = rng:float(0.8, 1.3)
@@ -179,7 +188,7 @@ local function stall(st: any, ground: Ground): Build
 				{ c = c, m = "Slate", lod = "fine" }
 			)
 		end
-	elseif st.id == "stall_fish" then
+	elseif kindId == "stall_fish" then
 		bp:box(7, 0.5, 1.8, 0, 3.5, zc, { c = "#C8D8E0", m = "Ice", lod = "detail" })
 		for i = 0, 5 do
 			bp:rbox(
@@ -196,7 +205,7 @@ local function stall(st: any, ground: Ground): Build
 			)
 		end
 		Parts.barrel(bp, 3.6, 0, 6.6)
-	elseif st.id == "stall_bread" then
+	elseif kindId == "stall_bread" then
 		for i = 0, 7 do
 			local c = cols[rng:int(1, #cols)]
 			bp:add(
@@ -216,7 +225,7 @@ local function stall(st: any, ground: Ground): Build
 		for _, x in { -3.4, 3.4 } do
 			bp:add("cyl", 1.2, 2, 2, x, 0.6, 6.4, 0, 0, 90, { c = "#8A6A40", m = "Fabric", lod = "detail" })
 		end
-	elseif st.id == "stall_backpacker" then
+	elseif kindId == "stall_backpacker" then
 		for i = 0, 3 do
 			bp:add(
 				"ball",
@@ -670,10 +679,86 @@ local function tourneyEmblem(_i: number): string
 	return "#F2C14E"
 end
 
+-- R06 follow-up: one market prop of the plan (Data/Town city `market`) on the ground at its spot.
+local function marketBuild(m: any, i: number, ground: Ground): Build
+	local bp = Blueprint.new(5100 + i)
+	Props.marketProp(bp, m.kind, 0, 0, 0, 0)
+	return {
+		name = `market_{i}_{m.kind}`,
+		bp = bp,
+		at = { x = m.x, y = ground(m.x, m.z), z = m.z, rot = m.rot },
+		tag = "market",
+	}
+end
+
+-- R06 follow-up: the water wheel of the Forge under the Mountain (Data/Town city `forgeWheel`), against the quay
+-- wall below the forge's terrace by the Water Gate: the axle along local X into the wall (local -X), the wheel turning
+-- in the channel (undershot). Tags "wheel" / "wheelAxle": TownFxController spins it like the mill's wheel. `y` is
+-- the axle's height (the plan puts the wheel's foot in the water), `r` the wheel's radius.
+local function waterWheel(w: any): Build
+	local bp = Blueprint.new(7310)
+	local r, y = w.r, w.y
+	bp:add("cyl", 7, 1.4, 1.4, -2, y, 0, 0, 0, 0, { c = "#3A2C22", m = "Wood", lod = "detail", tag = "wheelAxle" })
+	for _, s in { -1, 1 } do
+		bp:add(
+			"cyl",
+			0.35,
+			r * 2,
+			r * 2,
+			s * 1.1,
+			y,
+			0,
+			0,
+			0,
+			0,
+			{ c = "#5A4632", m = "WoodPlanks", lod = "detail", tag = "wheel" }
+		)
+		bp:add(
+			"cyl",
+			0.5,
+			r * 0.5,
+			r * 0.5,
+			s * 1.2,
+			y,
+			0,
+			0,
+			0,
+			0,
+			{ c = "#4A3A2A", m = "Wood", lod = "detail", tag = "wheel" }
+		)
+	end
+	for i = 0, 15 do
+		local a = i * 22.5
+		local ra = math.rad(a)
+		bp:rbox(
+			2.6,
+			2.8,
+			0.4,
+			0,
+			y + math.cos(ra) * (r - 0.6),
+			math.sin(ra) * (r - 0.6),
+			a,
+			0,
+			0,
+			{ c = "#4E3B2A", m = "WoodPlanks", lod = "detail", tag = "wheel" }
+		)
+	end
+	-- the bearing: a timber block on the wall and an iron cap
+	bp:box(1.6, 3, 3, -4.6, y, 0, o(Palette.timber[1], "detail"))
+	bp:add("cyl", 0.6, 1.8, 1.8, -3.6, y, 0, 0, 0, 0, { c = "#4A4A4E", m = "Metal", lod = "detail" })
+	return { name = "ForgeWheel", bp = bp, at = { x = w.x, y = 0, z = w.z, rot = w.rot }, tag = "waterwheel" }
+end
+
 function Props.all(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	for _, st in city.stalls do
 		table.insert(out, stall(st, ground))
+	end
+	for i, m in city.market or {} do
+		table.insert(out, marketBuild(m, i, ground))
+	end
+	if city.forgeWheel then
+		table.insert(out, waterWheel(city.forgeWheel))
 	end
 	table.insert(out, fountain(city, ground))
 	for i, p in city.wells do

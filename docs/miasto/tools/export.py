@@ -96,7 +96,14 @@ lines += block("specials", [dict(id=s["id"], kind=s["kind"], x=s["x"], z=s["z"],
                "Generator buildings. w = frontage (local X), d = depth (local Z). The model-backed ones (Town/models) "
                "stand inside their model as its fallback.")
 lines += block("stalls", [dict(id=s["id"], x=s["x"], z=s["z"], rot=s["rot"], color=s["color"], npc=s.get("npc"))
-                          for s in P.STALLS], "the market of the stalls on the Isle, south of the Cloth Hall")
+                          for s in P.STALLS], "the market of the stalls on the Isle, south of the Cloth Hall (herringbone)")
+lines += block("market", [dict(kind=m["kind"], x=m["x"], z=m["z"], rot=m["rot"], w=P.MARKET_SIZE[m["kind"]][0],
+                                d=P.MARKET_SIZE[m["kind"]][1]) for m in P.MARKET],
+               "the market props round the stalls (Logic/TownGen/Props.marketProp), footprint w x d, front local -Z")
+lines += block("marketWays", [dict(id=w["id"], a=list(w["a"]), b=list(w["b"]), w=w["w"]) for w in P.MARKET_WAYS],
+               "the market's walkways (centre line a..b, width w): no stall or prop on them")
+lines += ["\t-- the Forge's water wheel against the quay wall by the Water Gate (Logic/TownGen/Props waterWheel)",
+          "\tforgeWheel = " + lua(P.FORGE_WHEEL) + ","]
 lines += ["\t-- NPC spots: x, z, facing (deg, same convention as rot). Ground y comes from TownTerrain.heightAt.",
           "\t-- The NPCs of the whole Blender buildings come from the models (Data/Town applies Town/models).",
           "\tnpcs = {"]

@@ -67,6 +67,9 @@ export type Bridge = {
 export type Square = { id: string, mat: string, poly: { Vec2 } }
 export type Special = { id: string, kind: string, x: number, z: number, w: number, d: number, rot: number }
 export type Stall = { id: string, x: number, z: number, rot: number, color: string, npc: string? }
+-- R06 follow-up: a market prop (Logic/TownGen/Props.marketProp; kind of Props.MARKET_KINDS), footprint w x d (local
+-- X x Z, the same as Props.marketSize), front local -Z
+export type MarketProp = { kind: string, x: number, z: number, rot: number, w: number, d: number }
 -- `noSign` (owner 2026-12-15): a second NPC of a building (the forge's crafters); the building's sign stands by its lead
 export type Spot = { x: number, z: number, facing: number, at: string?, noSign: boolean? }
 export type District = { id: string, style: string, poly: { Vec2 } }
@@ -115,6 +118,10 @@ export type City = {
 	squares: { Square },
 	specials: { Special },
 	stalls: { Stall },
+	market: { MarketProp },
+	marketWays: { { id: string, a: Vec2, b: Vec2, w: number } },
+	-- R06 follow-up: the Forge's water wheel (axle height y over the water, radius r; Logic/TownGen/Props)
+	forgeWheel: { x: number, z: number, rot: number, y: number, r: number }?,
 	npcs: { [string]: Spot },
 	spawn: Spot,
 	arena: { x: number, z: number, half: number, stands: number, exit: Vec2, duel: { Vec2 } },

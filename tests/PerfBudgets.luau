@@ -31,7 +31,7 @@ PerfBudgets.INVASION_CAMP = { parts = 95, lights = 8, emitters = 10 }
 
 local MAPS: { [string]: Budget } = {
 	["city"] = {
-		shell = 6300,
+		shell = 6500, -- R06 follow-up: the Isle's market (20 stalls, 14 props) and the Forge's wheel (was 6300)
 		cellShell = 300,
 		cellClient = 3650,
 		cellLights = 40,

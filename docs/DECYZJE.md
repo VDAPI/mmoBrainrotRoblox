@@ -7998,3 +7998,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-16 (miasto R06): czas terenu: `heightAt` dla wszystkich kolumn mapy 90 tys. w 1,0 s w Lune (było 40 tys. w 0,14 s);
   zapis bloków w Studio nieodczytany. `UiArt` ramka mapy miasta (−400, −400, 800) i obrazek mapy są stare do nowego
   zrzutu; `docs/miasto/tools/validate.py` i `render.py` zostały przy starym planie (render kontrolny: `render_top.py`).
+- 2026-12-16 (miasto R06, domknięcia): targ na Wyspie jodełką: 20 kramów w 4 rzędach (`plan.py` `_STALL_ROWS`), każdy
+  obrócony o 30° ku północy, lady do alei głównej (x 20, od arkad Sukiennic) i do uliczek przy nabrzeżach; wolne zostają
+  przejście między mostami (z 56), poprzeczne (z 108) i aleja (`city.marketWays`, `town.spec`). Kilka kramów jednego
+  rodzaju ma id `stall_<rodzaj>_<n>`; kupiec i plecakarz stoją przed swoimi kramami (NPC = 6 studów przed ladą).
+- 2026-12-16 (miasto R06, domknięcia): 14 propów targu w planie (`city.market`: rodzaj, x, z, rot i wymiary
+  `Props.marketSize`), stawiane w `Props.all` (tag `market`); omijają je latarnie, `TownTerrain.isOpen` (najazd
+  goblinów, teleporty) i szkic mapy (tylko studnia, wóz, stół). Latarnie targu: na linii rzędu w przerwach > 14 studów.
+  Budżet powłoki miasta w `PerfBudgets` 6300 → 6500 (jest 6332; wpis w `docs/wyglad/SESJE-W.md`).
+- 2026-12-16 (miasto R06, domknięcia): koło wodne Kuźni z części generatora (`city.forgeWheel`, `Props` `waterWheel`,
+  tagi `wheel`/`wheelAxle`) przy murze nabrzeża pod tarasem Kuźni (rw132), nie osobny model.
+- 2026-12-16 (miasto R06, domknięcia): tabliczki „Sukiennice · Aukcja” (zostaje nazwa usługi), „Katedra Świtu”, „Dom
+  Kompanii”; Kamień Mapy w mieście ma też targ, Wysoki Brzeg, 4 mosty i Staw Maga (`TownSpots`: id mostu = 6 studów za
+  końcem wschodnim, `<id>-` za zachodnim). Ramki `UiArt` mapy miasta nie zmieniam (generowana; stary obrazek ma zostać
+  odrzucony do nowego importu, który weźmie kadr 1200 z `city.svg`). `validate.py` i `render.py` usunięte.

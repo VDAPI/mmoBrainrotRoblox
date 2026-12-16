@@ -29,6 +29,8 @@ local BUDGET: { [string]: { number } } = {
 	special = { 80, 340, 140 },
 	garden = { 0, 120, 40 },
 	stall = { 14, 40, 12 },
+	market = { 1, 0, 0 }, -- R06 follow-up: a market prop (its kit model, else one stand-in block)
+	waterwheel = { 0, 40, 0 }, -- R06 follow-up: the Forge's water wheel
 	field = { 60, 20, 0 },
 	forest = { 140, 0, 0 },
 	outside = { 80, 260, 120 },
@@ -117,7 +119,8 @@ T.describe("Town generator", function()
 		end
 		T.expect(tags.portal).toBe(portals)
 		T.expect(tags.barrier).toBe(#city.gates)
-		T.expect(tags.wheelAxle).toBe(1)
+		-- the mill's wheel and (R06 follow-up) the Forge's by the Water Gate
+		T.expect(tags.wheelAxle).toBe(2)
 		T.expect((tags.wheel or 0) > 8).toBe(true)
 		T.expect(tags.sailAxle).toBe(1)
 		T.expect((tags.sail or 0) >= 8).toBe(true)

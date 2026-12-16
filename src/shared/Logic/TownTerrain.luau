@@ -231,6 +231,12 @@ function TownTerrain.isOpen(x: number, z: number, margin: number?): boolean
 			return false
 		end
 	end
+	-- R06 follow-up: the market props round the stalls
+	for _, mp in city.market do
+		if blocked(mp.x, mp.z, mp.w, mp.d, mp.rot) then
+			return false
+		end
+	end
 	return true
 end
 

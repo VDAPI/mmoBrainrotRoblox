@@ -17724,3 +17724,16 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   `src/shared/Logic/{TownTerrain,TownSketch,TownModels,TownLamps}.luau`, `Logic/TownGen/{Structures,Outside,Spring}.luau`,
   `Data/{Portals,Maps,QuestPlaces,Tutorial,WanderingMerchant,Experiments,FilmShots,Cutscenes}.luau`, `Quests/Main.luau`
   (komentarz), `server/World/Layouts/city.luau`, `Localization/{pl,en}.luau`, testy, dane wiki, `docs/miasto/plan_B_top.png`.
+
+### Miasto R06: domknięcia układu B (2026-12-16)
+- Targ na Wyspie: 20 kramów jodełką w 4 rzędach (piekarz, sukiennik, garncarz, rybak, zielarz, handlarz; kupiec i
+  plecakarz przed swoimi), 14 propów (studnia, stół, wóz, beczki, skrzynie, kosze, wieszaki, tablice cen), przejścia
+  `marketWays`; NPC cyrulika i rybaczki przy nowych kramach; latarnie targu w przejściu poprzecznym.
+- Koło wodne Kuźni (`forgeWheel`), tabliczki Sukiennic / Katedry Świtu / Domu Kompanii (pl/en), 7 nowych miejsc Kamienia
+  Mapy, `city.svg` wiki z kadrem 1200, propy targu na szkicu mapy; `validate.py`, `render.py` usunięte (`render_top.py`).
+- Testy: `town.spec` (targ: Wyspa, przejścia, odstępy, rodzaje; propy w BFS i nachodzeniu), `towngen` (budżety
+  `market`, `waterwheel`, 2 koła), `kit` (`stall_bread_2`).
+- Pliki: `docs/miasto/tools/{plan,export,free,render_top}.py`, `Data/Town/{city,Types,npcExtra}.luau`,
+  `Logic/{TownGen/Props,TownLamps,TownTerrain,TownSketch,TownSpots,StonePlaces}.luau`, `Data/Tutorial.luau`,
+  `Localization/{pl,en}.luau`, testy, `wiki/public/img/maps/city.svg`, dane wiki, `docs/{MAPA-KODU,JAK-DODAC}.md`,
+  `docs/miasto/{MIASTO.md,plan_B_top.png}`.

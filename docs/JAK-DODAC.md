@@ -691,7 +691,10 @@ Kram i propy targu z Blendera (miasto-R05, `art/zespol/miasto/stragany`): kram s
 `city.stalls`) w slocie `prop:stall<Rodzaj>` wg `Kit.stallKind` (id → Bread / Cloth / Pottery / Fish / Herbs / General;
 inne id: własne słowo `stall_<x>`, bez slotu zostaje kram generatora). Prop targu: `Props.marketProp(bp, rodzaj, x, y, z,
 ry)` w budowie planu (rodzaje `Props.MARKET_KINDS`: Cart, Barrels, Crates, AppleBasket, BasketRack, PriceBoard, Well,
-Table; front modelu ku -Z ramki), bez modelu prosty klocek. Nowy model kitu z pliku wielu węzłów: wpis w `KIT`
+Table; front modelu ku -Z ramki), bez modelu prosty klocek. Targ na Wyspie (R06): kramy i propy w planie (`docs/miasto/tools/plan.py`
+`_STALL_ROWS`, `_STALL_KINDS`, `MARKET` z wymiarami `MARKET_SIZE` = `Props.marketSize`, przejścia `MARKET_WAYS`) →
+`regen.sh` → `city.stalls` / `city.market` / `city.marketWays`; `Props.all` stawia propy, `town.spec` pilnuje Wyspy,
+przejść i odstępów. Kilka kramów jednego rodzaju: id `stall_<rodzaj>_<n>`. Nowy model kitu z pliku wielu węzłów: wpis w `KIT`
 w `town_models.py`, `<nazwa>=<plik.glb>` bierze siatki pustaka `<nazwa>` (reszta KitColors zostaje).
 
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)

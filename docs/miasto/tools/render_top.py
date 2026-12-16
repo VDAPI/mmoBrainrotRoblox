@@ -67,6 +67,16 @@ for m in P.MODELS:
     d.text(px(m["x"] - 10, m["z"]), m["id"], fill=(0, 0, 0))
 for s in P.STALLS:
     poly(list(P.rect_poly(s["x"], s["z"], 10, 5, s["rot"]).exterior.coords), fill=s["color"])
+    fx, fz = P.front_of(s["rot"])
+    d.line([px(s["x"], s["z"]), px(s["x"] + fx * 4, s["z"] + fz * 4)], fill=(0, 0, 0), width=1)
+for w in P.MARKET_WAYS:
+    d.line([px(*w["a"]), px(*w["b"])], fill=(255, 255, 255, 60), width=max(1, int(w["w"] * S)))
+for m in P.MARKET:
+    poly(list(P.market_poly(m).exterior.coords), fill=(90, 60, 30), outline=(255, 255, 255))
+w = P.FORGE_WHEEL
+wf = P.front_of(w["rot"])  # the wheel's plane runs along the flow (local Z), its axle along local X
+d.line([px(w["x"] + wf[0] * w["r"], w["z"] + wf[1] * w["r"]), px(w["x"] - wf[0] * w["r"], w["z"] - wf[1] * w["r"])],
+       fill=(90, 50, 20), width=max(2, int(2.5 * S)))
 for n, (x, z, f) in P.NPCS.items():
     d.ellipse([px(x - 2, z - 2), px(x + 2, z + 2)], fill=(0, 200, 255))
 for g in P.GATES:

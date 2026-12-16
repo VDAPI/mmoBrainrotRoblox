@@ -3,8 +3,9 @@
 -- places, Logic/StonePlaces, read them without the city generator). Pure, the city plan only.
 --
 -- `rynek` = the city spawn by the fountain; a special building = its door; a square = the middle of its polygon; the
--- arena = its exit; an NPC id = NPC_FRONT studs in front of the NPC (along its `facing`). Logic/TownPlaces.resolve then
--- looks for the first free point around it.
+-- arena = its exit; an NPC id = NPC_FRONT studs in front of the NPC (along its `facing`); a bridge id (R06 follow-up) =
+-- BRIDGE_OFF studs past its local +Z end (east for the bridges across the river), "<bridge id>-" past its -Z end, facing
+-- the bridge. Logic/TownPlaces.resolve then looks for the first free point around it.
 
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
@@ -13,6 +14,7 @@ local TownModels = require("./TownModels")
 local TownSpots = {}
 
 TownSpots.NPC_FRONT = 3
+TownSpots.BRIDGE_OFF = 6
 
 -- Start point (before the search) and the point to face, or nil for an unknown id. NPC ids work too.
 function TownSpots.start(id: string): (number?, number?, number?, number?)
@@ -43,6 +45,15 @@ function TownSpots.start(id: string): (number?, number?, number?, number?)
 			end
 			local x, z = sx / #square.poly, sz / #square.poly
 			return x, z, x, z
+		end
+	end
+	local bridgeId, far = string.match(id, "^(.-)(%-?)$")
+	for _, b in city.bridges do
+		if b.id == bridgeId then
+			local fx, fz = TownGeom.front(b.rot) -- along the deck, towards its local -Z end
+			local e = if far == "-" then 1 else -1
+			local reach = b.len / 2 + TownSpots.BRIDGE_OFF
+			return b.x + fx * e * reach, b.z + fz * e * reach, b.x, b.z
 		end
 	end
 	local spot = Town.npcSpot(id)

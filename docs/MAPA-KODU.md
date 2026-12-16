@@ -83,7 +83,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - Na start: `PROGRESS.md` (stan), potem grep w `DECYZJE.md` / `SESJE.md` (duże, nie czytać w całości).
 - Kontrakty: `DESIGN.md` (+ `DESIGN-15..18`), `ARCHITECTURE.md`, `ROZWOJ.md` (klasy), `STATY.md` (przedmioty), `SILNIKI.md` (generatory map).
 - Wygląd: `WYGLAD.md`, `WYGLAD-KLAS.md`, `UI-ZASADY.md`, `ANIMACJE.md`, `ANIM-WZORCE.md`, `ASSETS.md`, `GRAFIKA.md`,
-  `wyglad/` (dziennik W, plany map, `BRAKI-GRAFIK.md` = jedyna lista brakujących grafik), `miasto/` (plan i narzędzia miasta).
+  `wyglad/` (dziennik W, plany map, `BRAKI-GRAFIK.md` = jedyna lista brakujących grafik), `miasto/` (plan i narzędzia miasta: `tools/regen.sh` eksport planu B, `tools/render_top.py` render kontrolny z góry).
 - Generowane: `BALANS.md` (`tools/balance_report.luau`), `PRZEDMIOTY.md` (wiki dump), `SKLEP-ID.md` (`tools/shop_report.luau`).
 - Procedury do wklejenia: `sessions/` (`FIX.md`, `IMPORT-GRAFIK.md`, `IMPORT-MODELI.md`).
 - `archiwum/`: wszystko, co już nie steruje pracą (stare prompty, listy testów po nocach, audyty); tylko grep.

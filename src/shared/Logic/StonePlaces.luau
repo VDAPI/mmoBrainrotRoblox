@@ -74,6 +74,15 @@ local CITY: { { id: string, key: string } } = {
 	{ id = "wieza", key = "town.sign.wieza" },
 	{ id = "donzon", key = "town.sign.donzon" },
 	{ id = "arena", key = "town.sign.arena" },
+	-- R06 follow-up (plan B): the Isle's market, the High Bank, the five bridges and the Mage's Pond (the shore end of
+	-- the Mage's Bridge; Logic/TownSpots: a bridge id = past its east end, "<id>-" past its west end)
+	{ id = "targ", key = "teleport.town.targ" },
+	{ id = "placKatedralny", key = "teleport.town.wysokiBrzeg" },
+	{ id = "mostKupiecki", key = "teleport.town.mostKupiecki" },
+	{ id = "mostKrolewski", key = "teleport.town.mostKrolewski" },
+	{ id = "mostZamkowy", key = "teleport.town.mostZamkowy" },
+	{ id = "mostMlynski", key = "teleport.town.mostMlynski" },
+	{ id = "mostMaga-", key = "teleport.town.stawMaga" },
 }
 StonePlaces.CITY = CITY
 

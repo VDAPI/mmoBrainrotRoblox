@@ -211,9 +211,13 @@ Nic tam nie koliduje: gracz nie wychodzi za mury (bramy to portale), ale widzi o
 Wszystkie polecenia uruchamiaj w `docs/miasto/tools` (Python 3 z `shapely numpy pillow`, zob. §13).
 
 1. Edytuj `plan.py` (układ, teren, ulice, budowle, NPC) albo `extras.py` (ogrody, latarnie, pola, okolica).
-2. `python3 validate.py` sprawdza nachodzenie działek, dojścia do drzwi, rampy i chodzenie (BFS).
-3. `python3 export.py` zapisuje `src/shared/Data/Town/city.luau` i `tests/fixtures/cityHeights.luau` w repozytorium (bez argumentów). Potem w katalogu repozytorium: `stylua src tests` i `lune run tests/run.luau`.
-4. Podgląd: `python3 render.py plan.png` (plan z góry); 3D: w katalogu repozytorium `lune run tools/diag/dump.luau out.json x1 z1 x2 z2`, potem `python3 docs/miasto/tools/render3d.py out.json out.png --eye x y z --look x y z --terrain x1 z1 x2 z2`. Gotowe kadry budynków: `python3 shot.py <id działki lub budowli> out.png` (wymaga `lune` w PATH).
+2. Plan B (R06): `bash regen.sh` (w PATH `lune` i `stylua`) uruchamia `export.py` (zapis `src/shared/Data/Town/city.luau`,
+   `models.luau` i `tests/fixtures/cityHeights.luau`), latarnie (`lune run tools/town_lamps.luau`) i formatowanie.
+   Sprawdzanie (nachodzenie, dojścia, BFS, targ) robią testy: `lune run tests/run.luau town` (`town.spec` i reszta
+   `town*`); dawne `validate.py` i `render.py` (stary plan) usunięte.
+3. Pełne testy w katalogu repozytorium: `lune run tests/run.luau`.
+4. Podgląd: `python3 render_top.py plan_B_top.png [px_na_stud]` (plan z góry: teren, woda, ulice, działki, modele,
+   kramy z ladą, propy i przejścia targu, NPC, bramy); 3D: w katalogu repozytorium `lune run tools/diag/dump.luau out.json x1 z1 x2 z2`, potem `python3 docs/miasto/tools/render3d.py out.json out.png --eye x y z --look x y z --terrain x1 z1 x2 z2`. Gotowe kadry budynków: `python3 shot.py <id działki lub budowli> out.png` (wymaga `lune` w PATH).
 
 **Późne budowle i NPC (S95).** `generate_lots` zużywa liczby losowe na każdy kandydujący slot, a `SPECIALS` i `NPCS`
 blokują sloty, więc nowa budowla dopisana do `SPECIALS` przesunęłaby id, położenie i ziarna prawie wszystkich działek.
@@ -244,4 +248,4 @@ Podglądy robi prosty renderer w Pythonie (bez tekstur i cieni), więc w grze ws
 ## 13. Narzędzia (`docs/miasto/tools`)
 
 Wymagają `python3 -m pip install shapely numpy pillow` (na Windows `py -3 -m pip install --user shapely numpy pillow`;
-od S95 `export.py` zapisuje UTF-8 także na Windows). `plan.py` (układ, teren, działki, mury oporowe), `extras.py` (ogrody, latarnie, pola, okolica), `validate.py`, `free.py` (wolne miejsca), `export.py` (zapis `city.luau`), `render.py` (plan PNG), `render3d.py` (podgląd 3D z JSON z `tools/diag/dump.luau`), `shot.py`, `spshots.py`, `sub.py` (wycinanie części).
+od S95 `export.py` zapisuje UTF-8 także na Windows). `plan.py` (układ, teren, działki, mury oporowe), `extras.py` (ogrody, latarnie, pola, okolica), `free.py` (wolne miejsca), `export.py` (zapis `city.luau` i `models.luau`), `regen.sh` (cały eksport), `render_top.py` (plan PNG z góry), `render3d.py` (podgląd 3D z JSON z `tools/diag/dump.luau`), `shot.py`, `spshots.py`, `sub.py` (wycinanie części).

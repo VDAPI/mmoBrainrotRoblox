@@ -1,7 +1,8 @@
 --!strict
--- Starting city plan (S21): the generated data in Data/Town must stay buildable and walkable. Mirrors
--- docs/miasto/tools/validate.py.
+-- Starting city plan (S21): the generated data in Data/Town must stay buildable and walkable (the plan's only
+-- check; docs/miasto/tools/render_top.py draws it).
 
+local Props = require("../src/shared/Logic/TownGen/Props")
 local Spring = require("../src/shared/Logic/TownGen/Spring")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
@@ -65,6 +66,10 @@ local function footprints(): { Box }
 	end
 	for _, s in city.stalls do
 		table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, 10, 5, s.rot) })
+	end
+	-- R06 follow-up: the market props round the stalls (Logic/TownGen/Props.marketProp)
+	for i, m in city.market do
+		table.insert(out, { id = `market{i}{m.kind}`, poly = TownGeom.rect(m.x, m.z, m.w, m.d, m.rot) })
 	end
 	-- S124: the Hall of Fame (Data/Town/fame, Logic/TownGen/Props fameHall): the board with its step and the plinths
 	local fame = Town.fame
@@ -458,6 +463,100 @@ T.describe("Town plan", function()
 		local board = Town.fame.board
 		local fx, fz = TownGeom.front(board.facing)
 		reach("the Hall of Fame board", board.x + fx * 4, board.z + fz * 4)
+		-- R06 follow-up: the market's walkways stay open from end to end (aisle, cross passage, the bridge way)
+		for _, way in city.marketWays do
+			for k = 0, 8 do
+				local t = k / 8
+				reach(`market way {way.id}`, way.a[1] + (way.b[1] - way.a[1]) * t, way.a[2] + (way.b[2] - way.a[2]) * t)
+			end
+		end
+	end)
+
+	T.it("sets the Isle's market dense round the Cloth Hall, its props off the stalls and the walkways", function()
+		local isle, targ
+		for _, d in city.districts do
+			if d.id == "isle" then
+				isle = d
+			end
+		end
+		for _, q in city.squares do
+			if q.id == "targ" then
+				targ = q
+			end
+		end
+		assert(isle and targ, "no isle district or market square")
+		local kinds: { [string]: boolean } = {}
+		for _, k in Props.MARKET_KINDS do
+			kinds[k] = true
+		end
+		T.expect(#city.stalls >= 16).toBe(true)
+		T.expect(#city.market >= 10 and #city.market <= 16).toBe(true)
+		local items: { { id: string, poly: { Vec2 } } } = {}
+		for _, st in city.stalls do
+			-- every stall has a kind of the Blender set, turned off the grid (the herringbone)
+			T.expect({ st.id, Props.stallKey(st.id) ~= nil }).toEqual({ st.id, true })
+			T.expect({ st.id, st.rot % 90 ~= 0 }).toEqual({ st.id, true })
+			table.insert(items, { id = st.id, poly = TownGeom.rect(st.x, st.z, 10, 5, st.rot) })
+		end
+		for i, m in city.market do
+			local w, d = Props.marketSize(m.kind)
+			T.expect({ m.kind, kinds[m.kind], m.w, m.d }).toEqual({ m.kind, true, w, d })
+			table.insert(items, { id = `market{i}{m.kind}`, poly = TownGeom.rect(m.x, m.z, m.w, m.d, m.rot) })
+		end
+		local seen: { [string]: boolean } = {}
+		for _, k in Props.MARKET_KINDS do
+			seen[k] = false
+		end
+		for _, m in city.market do
+			seen[m.kind] = true
+		end
+		for k, used in seen do
+			T.expect({ k, used }).toEqual({ k, true })
+		end
+		for _, it in items do
+			for _, v in it.poly do
+				-- on the Isle, on the market's paving, dry
+				if not TownGeom.inPoly(isle.poly, v[1], v[2]) or not TownGeom.inPoly(targ.poly, v[1], v[2]) then
+					error(`{it.id} sticks out of the Isle's market at ({v[1]}, {v[2]})`)
+				end
+				T.expect({ it.id, (TownTerrain.water(v[1], v[2])) >= 1 }).toEqual({ it.id, true })
+				for _, street in city.streets do
+					if TownGeom.lineDist(street.pts, v[1], v[2]) < street.w / 2 + 1 then
+						error(`{it.id} stands on street {street.id}`)
+					end
+				end
+			end
+			-- off the walkways, the bridges and the NPCs
+			for _, way in city.marketWays do
+				local ax, az, bx, bz = way.a[1], way.a[2], way.b[1], way.b[2]
+				local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+				local nx, nz = -(bz - az) / len * way.w / 2, (bx - ax) / len * way.w / 2
+				local band = { { ax + nx, az + nz }, { bx + nx, bz + nz }, { bx - nx, bz - nz }, { ax - nx, az - nz } }
+				if overlaps(it.poly, band, 0) then
+					error(`{it.id} stands on the market way {way.id}`)
+				end
+			end
+			for _, b in city.bridges do
+				T.expect({ it.id, b.id, overlaps(it.poly, TownGeom.rect(b.x, b.z, b.w, b.len, b.rot), 0) }).toEqual({
+					it.id,
+					b.id,
+					false,
+				})
+			end
+			for id, spot in Town.allNpcSpots() do
+				if TownGeom.inPoly(it.poly, spot.x, spot.z) or TownGeom.edgeDist(it.poly, spot.x, spot.z) < 1.5 then
+					error(`{it.id} stands on NPC {id}`)
+				end
+			end
+		end
+		-- the stalls and the props keep a stud apart (the vendors' gaps, a walk round the props)
+		for i = 1, #items do
+			for j = i + 1, #items do
+				if overlaps(items[i].poly, items[j].poly, -0.5) then
+					error(`{items[i].id} is too close to {items[j].id}`)
+				end
+			end
+		end
 	end)
 
 	T.it("puts the Hall of Fame by the town hall on open market ground (S124)", function()

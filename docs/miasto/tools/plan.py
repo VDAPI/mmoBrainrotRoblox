@@ -461,15 +461,87 @@ for _m in MODELS:
         SPECIALS.append(dict(id=_m["id"], kind=_KINDS[_m["id"]], name=_m["id"], x=round(cx, 1), z=round(cz, 1), w=w,
                              d=d, rot=_m["rot"]))
 
-# Market stalls on the Isle's market (front faces north; the vendor stands in front of the counter, north).
-STALLS = [
-    dict(id="stall_merchant", x=-6, z=78, rot=0, color="#C8402E", npc="merchant"),
-    dict(id="stall_backpacker", x=16, z=78, rot=0, color="#2F6FB0", npc="backpacker"),
-    dict(id="stall_bread", x=38, z=78, rot=0, color="#E0A030"),
-    dict(id="stall_cloth", x=5, z=110, rot=0, color="#8E3E9E"),
-    dict(id="stall_pottery", x=27, z=110, rot=0, color="#D06A2E"),
-    dict(id="stall_fish", x=44, z=110, rot=0, color="#2E9E7E"),
+# Market of the Isle (R06 follow-up, 2026-12-16; the stall renders of art/zespol/miasto/stragany v03_b): the stalls stand
+# dense in a herringbone south of the Cloth Hall's arcade. A main aisle runs from the arcade (x 20) south, a lane runs
+# along each quay; the inner rows' counters face the main aisle, the outer rows' the lanes, every stall turned 30 deg
+# north (the counters look up the aisles to the hall and the bridges). The way between the two bridges (z 56) and a
+# cross passage (z 108) stay open. Kinds: Data/Kit.stallKind (bread, cloth, pottery, fish, herbs, general); the
+# merchant and the backpacker keep their stalls as NPCs in front of the counter.
+STALL_W, STALL_D = 10, 5
+MARKET_AISLE = dict(x=20, half=6, z0=40, z1=134)  # the main aisle, the arcade to the market well
+MARKET_CROSS = dict(z=108, half=3.5)  # the cross passage, the main aisle to both lanes
+MARKET_BRIDGES = dict(z=56, half=8)  # the way across the Isle between the Royal and the Merchants' Bridge
+# the walkways of the market as segments (a, b, width), exported as city.marketWays (tests/town.spec keeps every stall
+# and prop off them and walks them from the spawn)
+MARKET_WAYS = [
+    dict(id="aisle", a=(MARKET_AISLE["x"], MARKET_AISLE["z0"]), b=(MARKET_AISLE["x"], MARKET_AISLE["z1"]),
+         w=MARKET_AISLE["half"] * 2),
+    dict(id="cross", a=(-14, MARKET_CROSS["z"]), b=(54, MARKET_CROSS["z"]), w=MARKET_CROSS["half"] * 2),
+    dict(id="bridges", a=(-16, MARKET_BRIDGES["z"]), b=(62, MARKET_BRIDGES["z"]), w=MARKET_BRIDGES["half"] * 2),
 ]
+_STALL_ROWS = [
+    # (x of the row's middle, rot, z of its stalls)
+    (9.3, 300, [72, 85, 98, 118, 131]),  # inner west: counters east to the main aisle
+    (-2.1, 60, [72, 85, 98, 118, 131]),  # outer west: counters west to the west lane
+    (30.7, 60, [72, 85, 98, 118, 131]),  # inner east: counters west to the main aisle
+    (42.1, 300, [72, 85, 98, 118, 131]),  # outer east: counters east to the east lane
+]
+_STALL_KINDS = {
+    # (row, index) -> id; the merchant and the backpacker by the main aisle nearest the bridges
+    (0, 0): "stall_merchant", (2, 0): "stall_backpacker",
+    (0, 1): "stall_bread", (0, 2): "stall_cloth", (0, 3): "stall_fish", (0, 4): "stall_herbs",
+    (2, 1): "stall_pottery", (2, 2): "stall_general", (2, 3): "stall_bread_2", (2, 4): "stall_cloth_2",
+    (1, 0): "stall_fish_2", (1, 1): "stall_herbs_2", (1, 2): "stall_pottery_2", (1, 3): "stall_general_2",
+    (3, 0): "stall_bread_3", (3, 1): "stall_cloth_3", (3, 2): "stall_pottery_3", (3, 3): "stall_fish_3",
+    (1, 4): "stall_herbs_3", (3, 4): "stall_general_3",
+}
+_STALL_COLOR = dict(merchant="#C8402E", backpacker="#2F6FB0", bread="#E0A030", cloth="#8E3E9E", pottery="#D06A2E",
+                    fish="#2E9E7E", herbs="#5E8E3E", general="#A8843A")
+STALLS = []
+for _ri, (_rx, _rot, _zs) in enumerate(_STALL_ROWS):
+    for _i, _z in enumerate(_zs):
+        _id = _STALL_KINDS[(_ri, _i)]
+        _kind = _id.split("_")[1]
+        _st = dict(id=_id, x=_rx, z=_z, rot=_rot, color=_STALL_COLOR[_kind])
+        if _kind in ("merchant", "backpacker"):
+            _st["npc"] = _kind
+        STALLS.append(_st)
+STALL = {s["id"]: s for s in STALLS}
+
+
+def stall_front(st, dist=6.0):
+    """The spot `dist` studs before a stall's counter (its NPC's place) and the facing (the stall's rot)."""
+    fx, fz = front_of(st["rot"])
+    return (round(st["x"] + fx * dist, 1), round(st["z"] + fz * dist, 1), st["rot"])
+
+
+# The market props (Logic/TownGen/Props.marketProp, Data/Kit "prop:market<Kind>"): footprint w (local X) x d (local Z)
+# as Props.MARKET (tests/town.spec compares), front local -Z. On the quay sides of the lanes and in the market's
+# corners, off the aisles, the cross passage, the bridge way and the stalls.
+MARKET_SIZE = dict(Cart=(10.5, 4.4), Barrels=(6, 4.4), Crates=(5.7, 3.5), AppleBasket=(3.5, 2.7),
+                   BasketRack=(4.5, 2.6), PriceBoard=(2.6, 1.7), Well=(10, 6), Table=(7.8, 6.3))
+MARKET = [
+    dict(kind="Well", x=20, z=140, rot=0),  # the market well closing the main aisle in the south
+    dict(kind="AppleBasket", x=7, z=143, rot=30),  # beside the well
+    dict(kind="BasketRack", x=33, z=143, rot=330),
+    dict(kind="Barrels", x=-20, z=74, rot=90),  # along the west quay
+    dict(kind="Crates", x=-20, z=86, rot=90),
+    dict(kind="Cart", x=-20, z=98, rot=90),
+    dict(kind="Crates", x=-20, z=117, rot=90),
+    dict(kind="Barrels", x=60, z=74, rot=270),  # along the east quay
+    dict(kind="Crates", x=60, z=86, rot=270),
+    dict(kind="Table", x=59, z=98, rot=270),  # the roofed table
+    dict(kind="BasketRack", x=58, z=117, rot=270),
+    dict(kind="PriceBoard", x=-6, z=66.5, rot=0),  # price boards at the heads of the outer rows, by the bridge way
+    dict(kind="PriceBoard", x=46, z=66.5, rot=0),
+    dict(kind="AppleBasket", x=-13, z=66.5, rot=0),
+]
+
+
+def market_poly(m, pad=0.0):
+    w, d = MARKET_SIZE[m["kind"]]
+    return rect_poly(m["x"], m["z"], w + pad, d + pad, m["rot"])
+
 
 # NPC spots of the plan (x, z, facing) and the building / stall they belong to. The NPCs of the whole Blender
 # buildings come from the models (Data/Town applies them), the side quest givers are in Data/Town/npcExtra.
@@ -477,8 +549,8 @@ _eo = GATE["east"]["out"]
 _et = (-_eo[1], _eo[0])
 NPCS = {
     "banker": (226, -36, 180),
-    "merchant": (-6, 72, 0),
-    "backpacker": (16, 72, 0),
+    "merchant": stall_front(STALL["stall_merchant"]),
+    "backpacker": stall_front(STALL["stall_backpacker"]),
     "fence": (-160, -368, 180),
     "guard1": (round(E_ARRIVE[0] + _et[0] * 16), round(E_ARRIVE[1] + _et[1] * 16), GATE["east"]["rot"]),
     "guard2": (round(E_ARRIVE[0] - _et[0] * 16), round(E_ARRIVE[1] - _et[1] * 16), GATE["east"]["rot"]),
@@ -489,6 +561,11 @@ _tx, _tz = model_point(MODEL["swiatynia"], 8.5, 26)
 NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 90)
 NPC_AT["teacher"] = "swiatynia"
 SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
+
+# The Forge's water wheel (R06 follow-up): against the west quay wall (rw132, top 16.5) below the forge's terrace by
+# the Water Gate, its axle (local X, rot 14 = the wall's normal) into the wall, the foot 1 under the water, the top 2
+# under the terrace. Props.waterWheel builds it; the wall face stands at local x -3.8.
+FORGE_WHEEL = dict(x=-145.5, z=-438.6, rot=14, y=5.5, r=6.5)
 
 ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -200), (285, -200)))
 SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))

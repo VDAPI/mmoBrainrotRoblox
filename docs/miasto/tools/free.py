@@ -32,6 +32,8 @@ def occupied():
     occ.append(Polygon(P.CEMETERY).buffer(2))
     for s in P.STALLS:
         occ.append(Point(s["x"], s["z"]).buffer(8))
+    for m in P.MARKET:
+        occ.append(P.market_poly(m, 4))
     occ.append(Point(*P.FOUNTAIN).buffer(14))
     for wx, wz in P.WELLS:
         occ.append(Point(wx, wz).buffer(6))

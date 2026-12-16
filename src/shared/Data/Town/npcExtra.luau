@@ -10,7 +10,7 @@ local Types = require("./Types")
 local spots: { [string]: Types.Spot } = {
 	granary_keeper = { x = 200, z = 308, facing = 0, at = "spichlerz" },
 	brother_anzelm = { x = -136.5, z = -38, facing = 270, at = "swiatynia" }, -- (the cathedral's spot, Town/models)
-	fishwife = { x = 44, z = 104, facing = 0, at = "stall_fish" }, -- in front of the counter on the Isle's market
+	fishwife = { x = 14.5, z = 115, facing = 300, at = "stall_fish" }, -- before the counter, by the market's main aisle
 	innkeeper = { x = 306.4, z = 106.4, facing = 0, at = "karczma" }, -- (the inn's spot, Town/models)
 	miller_widow = { x = -8, z = 300, facing = 90, at = "mlyn" },
 	-- the stable and wagon station inside the Merchants' Gate: before its door, facing the street
@@ -19,7 +19,7 @@ local spots: { [string]: Types.Spot } = {
 	trainer = { x = 430, z = 88, facing = 0, at = "stajnia" },
 	sergeant = { x = 432, z = 24, facing = 180, at = "wartownia" },
 	-- S132: the barber at the cloth stall on the market (no NPC of its own), in front of the counter
-	barber = { x = 5, z = 104, facing = 0, at = "stall_cloth" },
+	barber = { x = 14.5, z = 95, facing = 300, at = "stall_cloth" },
 	-- S126: by the Ristalle's way out (south), off the spectators' path, facing the gate; no `at`
 	arenamaster = { x = 284, z = -108, facing = 135 },
 	-- S134k: the Huntmaster beside the contract board (the board's model spot, Town/models tablica)

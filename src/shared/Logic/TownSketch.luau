@@ -172,6 +172,12 @@ function TownSketch.shapes(): { Shape }
 	for _, stall in city.stalls do
 		table.insert(out, { t = "rect", x = stall.x, z = stall.z, w = 10, h = 5, r = stall.rot, c = "building" })
 	end
+	-- R06 follow-up: the big market props (the well, the cart, the roofed table) among the stalls
+	for _, m in city.market do
+		if m.w * m.d >= 40 then
+			table.insert(out, { t = "rect", x = m.x, z = m.z, w = m.w, h = m.d, r = m.rot, c = "building" })
+		end
+	end
 	for _, r in city.retaining do
 		if r.kind ~= "rampSide" then
 			table.insert(out, { t = "line", p = { r.a[1], r.a[2], r.b[1], r.b[2] }, w = 2, c = "wall" })

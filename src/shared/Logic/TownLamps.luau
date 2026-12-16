@@ -205,6 +205,13 @@ local function makeChecker(city: any)
 				return false
 			end
 		end
+		-- R06 follow-up: the market props round the stalls (Logic/TownGen/Props.marketProp)
+		for _, m in city.market or {} do
+			local poly = TownGeom.rect(m.x, m.z, m.w, m.d, m.rot)
+			if TownGeom.inPoly(poly, x, z) or TownGeom.edgeDist(poly, x, z) < 2 then
+				return false
+			end
+		end
 		return true
 	end
 end
@@ -291,21 +298,26 @@ function TownLamps.place(city: any): { Lamp }
 			try(x, z, fx * e, fz * e, 6, TownLamps.MIN_GAP, b.x, b.z)
 		end
 	end
-	-- 5. the stall row: lamps in the gaps between neighbouring stalls and at both ends of the row
-	local stalls = table.clone(city.stalls)
-	table.sort(stalls, function(p: any, q: any)
-		return p.x < q.x
-	end)
-	for i, st in stalls do
-		local fx, fz = TownGeom.front(st.rot)
-		if i == 1 then
-			try(st.x - 8, st.z, fx, fz, 2, TownLamps.MIN_GAP, st.x + fx * 6, st.z + fz * 6)
+	-- 5. the stall rows (R06 follow-up: the herringbone rows of the Isle run north-south, a row = the stalls of one x
+	-- or one z, turned alike): a lamp on the row's line in every gap wider than 14 studs (the cross passages), none at the row ends
+	-- (the aisles and the bridge way stay clear)
+	for _, st in city.stalls do
+		local best: any, bestGap = nil, math.huge
+		for _, other in city.stalls do
+			local sameX, sameZ = math.abs(other.x - st.x) < 1, math.abs(other.z - st.z) < 1
+			local gap = if other.rot ~= st.rot
+				then -1
+				elseif sameX then other.z - st.z
+				elseif sameZ then other.x - st.x
+				else -1
+			if gap > 0 and gap < bestGap then
+				best, bestGap = other, gap
+			end
 		end
-		local nxt = stalls[i + 1]
-		if nxt and math.abs(nxt.z - st.z) < 1 and nxt.x - st.x > 14 then
-			try((st.x + nxt.x) / 2, st.z, fx, fz, 2, TownLamps.MIN_GAP, (st.x + nxt.x) / 2 + fx * 6, st.z + fz * 6)
-		elseif not nxt then
-			try(st.x + 8, st.z, fx, fz, 2, TownLamps.MIN_GAP, st.x + fx * 6, st.z + fz * 6)
+		if best and bestGap > 14 and bestGap < 30 then
+			local fx, fz = TownGeom.front(st.rot)
+			local mx, mz = (st.x + best.x) / 2, (st.z + best.z) / 2
+			try(mx, mz, fx, fz, 2, TownLamps.MIN_GAP, mx + fx * 6, mz + fz * 6)
 		end
 	end
 	-- 6. corners of the squares, 5 studs in toward the middle
