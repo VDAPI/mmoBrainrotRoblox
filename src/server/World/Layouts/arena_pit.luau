@@ -16,9 +16,16 @@ local Prefabs = require(script.Parent.Parent.Prefabs)
 local Shared = ReplicatedStorage.Shared
 local ArenaPit = require(Shared.Data.ArenaPit)
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
+local Town = require(Shared.Data.Town)
 local TownGen = require(Shared.Logic.TownGen)
+local TownModels = require(Shared.Util.TownModels)
 
 local RIM = 70 -- ground past the map edge, under the hills around it
+-- 2026-12-16: the Ristalle from Blender (Data/Town/models.luau "arena", tools/kit/arena_model.py) stands on every field
+-- once it is imported, turned like the city's (fighters' gates west and east, on the starts), its floor a little over
+-- the flat ground; without it the generator's Ristalle stands as before
+local MODEL_ROT = 270
+local MODEL_LIFT = 0.4
 local STONE = Color3.fromHex("#8A857C")
 local DARK = Color3.fromHex("#5E5A54")
 
@@ -105,6 +112,7 @@ return function(ctx: Build.Context)
 	local folder = Instance.new("Folder")
 	folder.Name = "Arena"
 	folder.Parent = ctx.folder
+	local modelPlaced = false
 	for _, field in layout.fields do
 		Build.paint(ctx, field.x, field.z, field.half * 2, field.half * 2, 0, Enum.Material.Sand)
 		-- the Ristalle stands from the city generator, with all detail (a small map: the server builds every level)
@@ -121,13 +129,30 @@ return function(ctx: Build.Context)
 				},
 			},
 		}
-		local build = TownGen.Specials.arena({ id = `arena_{field.id}` }, plan, function(_x: number, _z: number): number
-			return 0
-		end)
-		local result =
-			BlueprintBuild.build(build :: any, ctx.origin, { shell = true, detail = true, fine = true }, folder)
-		ctx.parts += result.parts
-		Prefabs.signBoards(result.tagged.arenaSign, "town.sign.arena") -- W28: the gate signs, as in the city
+		local model = Town.model("arena")
+		local placed = model
+			and TownModels.placeGeo(
+				`arena_{field.id}`,
+				model.geo,
+				TownModels.frameAt(ctx.origin + Vector3.new(field.x, MODEL_LIFT, field.z), MODEL_ROT),
+				folder
+			)
+		if placed then
+			modelPlaced = true
+			ctx.parts += #placed:GetDescendants()
+		else
+			local build = TownGen.Specials.arena(
+				{ id = `arena_{field.id}` },
+				plan,
+				function(_x: number, _z: number): number
+					return 0
+				end
+			)
+			local result =
+				BlueprintBuild.build(build :: any, ctx.origin, { shell = true, detail = true, fine = true }, folder)
+			ctx.parts += result.parts
+			Prefabs.signBoards(result.tagged.arenaSign, "town.sign.arena") -- W28: the gate signs, as in the city
+		end
 		Build.zone(
 			ctx,
 			"yellow",
@@ -149,7 +174,9 @@ return function(ctx: Build.Context)
 			local ex, ez = f.x + f.exit[1], f.z + f.exit[2]
 			-- the board stands over the gate (between the way out and the stands), facing the lobby
 			local towards = if f.exit[2] > 0 then 1 else -1
-			fieldSign(ctx, folder, i, ex, ez - towards * 10, towards)
+			-- (the Blender building's gate is closed stone with its statues before it: the board stands past the way out)
+			local back = if modelPlaced then -6 else 10
+			fieldSign(ctx, folder, i, ex, ez - towards * back, towards)
 		end
 	end
 	Build.zone(ctx, "green", nil, -half, -half, half, half)
