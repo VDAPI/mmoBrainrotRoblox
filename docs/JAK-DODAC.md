@@ -653,3 +653,10 @@ Walka w fazach (Q-fabula): `miniboss` z `phases = { { at = 0.66, guard = "iceEle
 say = "quest.<id>.phase2" }, ... }` (progi HP malejąco w (0,1), `guards` 1–6; `shield` = boss nietykalny, dopóki żyją
 strażnicy; `QuestEncounterService.stepPhases`). Cel po innym: `after = <indeks celu>` (kotwica otwiera się dopiero po nim,
 `SideQuests.waiting`). Pomocniki w `Data/Quests/Main`: `pack`, `miniboss`, `defend`, `track`, `mechanic`, `after`, `mira`.
+
+## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
+- Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz
+  miejsce w `Data/QuestPlaces` (`<kraina>.<miejsce>`: `site` / `spot` / `town` / `anchor` / `cave` + `dx`/`dz`, albo
+  `x`/`z`, trasa eskorty `<kraina>.route.<nazwa>` z `path`) i użyj go: `reachAt(id, r, place)` (Main/Side),
+  `Talk.hintAt(id, place)`, `Talk.escortAt(npc, id, r, place, routeId)`, `Talk.joinAt(Talk.follow(...), id)`, spotkanie
+  `{ at = id }`. Dopisz linię miejsca do `BEFORE` w `tests/questplace.spec`; `lune run tools/quest_places.luau` = 0 gołych.

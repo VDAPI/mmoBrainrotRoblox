@@ -17334,3 +17334,17 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
   Buyback(uid); SellAll i BuybackBatch (plecak) działają na trwałym odkupie. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
 - Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).
+
+## Q-otwarty-swiat (2026-12-15)
+- Rejestr miejsc questów przed złączeniem krain (audyt `docs/zespol/questy/R01/otwarty-swiat.md`): `Data/QuestPlaces`
+  (67 miejsc, w tym 11 tras eskort), `Logic/QuestPlace` (czyste `resolveIn` + `get`/`must`/`path`/`point`/`route`/
+  `fromOf`), `tools/quest_places.luau` (gołe x/z questów, błędne id, nieużyte miejsca, kotwice na gołych x/z; `list`).
+- Migracja w `Data/Quests/Main` i `Side` tylko pól współrzędnych: 13 `reach`, 11 eskort (+ trasy), 25 podpowiedzi,
+  6 spotkań, 9 startów towarzyszy; konstruktory `reachAt`, `placed`, `Talk.hintAt/escortAt/joinAt`, encounter `{ at }`.
+  Zrzut wszystkich questów przed/po (bez `at`/`route`/`fromAt`) identyczny; `tests/questplace.spec` trzyma tabelę `BEFORE`.
+- Czytelnicy `at`: `UI/QuestText` (reach, eskorta, podpowiedź, `where`), `Logic/Companion` (start, trasa, cel),
+  `Logic/QuestSpawns.point` (spotkania, `QuestEncounterService`). `StoryGuide` i `QuestAnchorController` nie czytają
+  współrzędnych celów (biorą cele z `QuestText` / kotwice z `Data/Areas`), więc bez zmian. Typy: `Objective.at/route`,
+  hint `at`, `CompanionDef.fromAt`, `where.at`.
+- Dokumenty: `docs/zespol/questy/R01/OTWARTY-SWIAT-TEKSTY.md` (133 teksty z portalem / bramą / stroną świata do
+  przepisania w S2/S4), `OTWARTY-SWIAT-PLAN.md` (przełęcz jako scena, `discover`, posterunek, kroki przebudowy krainy).
