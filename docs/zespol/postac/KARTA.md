@@ -1,6 +1,6 @@
 # Obszar: garderoba i stroje postaci (`postac`)
 
-Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: runda R02 (R01 ocenione 2026-12-16: wszystko 100)
+Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: runda R03 + integracja (R01, R02 ocenione 2026-12-16: wszystko 100)
 Plan dla właściciela: https://claude.ai/artifact/CyqNLuEkjyBv9atAgJ9338
 
 ## Cel
