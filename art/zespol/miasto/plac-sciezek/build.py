@@ -2,11 +2,13 @@
 
 A round paved plaza (radius 30) on a terrace of the upper town. In the middle an octagonal fountain: a wide basin,
 an upper bowl whose rim spills a thin curtain of water, and on a square plinth in the bowl four bronze statues of the
-classes standing back to back around a slim pillar: the knight (Wojownik), the huntress (Lowczyni), the mage and the
-priestess (Kaplanka). Each faces "her" exit and points the way with an outstretched arm. The pillar carries a compass
-ring with four pointers and a big warm lantern crown (the one light that reads from far away). Four light stone paths
+classes standing back to back on the corners of a diamond plinth: the knight (crested helm, heater shield), the
+huntress (hood, long bow), the mage (pointed hood, staff with an orb) and the priestess (veil, bowl). Each faces "her"
+exit and points the way with a long outstretched arm; a bronze jug at each statue's feet pours an arc of water into
+the basin, where a flat stone compass rose points to the exits. Bronze in two tones with verdigris in the recesses.
+v2 (critic v1): statues spread apart, no central pillar / lantern / gold ring, one light over the water. Four light stone paths
 with dark borders run from the basin to the four exits; at the start of each path a dark disc with the class emblem
-in gold (sword, bow, four-point star, sun: no religious symbols). Exits: the Great Stairs down to the south
+in gold (sword, bow, four-point star, water drop: no religious symbols). Exits: the Great Stairs down to the south
 (two flights of ten steps with a landing), short flights down to the east and west, a flight up to the north terrace.
 The ground is not flat: the north side is held by a stepped retaining wall (the hill rises behind it), the south half
 ends in a parapet over a 4-5 stud drop, stairs and walls follow the slope, rocks at their feet. Eight stone benches,
@@ -26,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lantern_lib as LL  # noqa: E402
 
-VER = 'v01'
+VER = 'v02'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
@@ -52,8 +54,9 @@ MATS = {
     'deski': ('#2E2017', 0.9, 0.0, 0, 'WoodPlanks', 1),
     'metal': ('#1E1E22', 0.5, 0.6, 0, 'SmoothPlastic', 1),
     'zloto': ('#C9A050', 0.4, 0.85, 0, 'SmoothPlastic', 1),
-    'braz': ('#76694F', 0.55, 0.2, 0, 'Metal', 1),  # old bronze, a little warmer than the koszary knight
-    'patyna': ('#6F8378', 0.85, 0.1, 0, 'CorrodedMetal', 1),
+    'braz': ('#8C7550', 0.5, 0.25, 0, 'Metal', 1),  # rubbed bronze: skin, plates, attributes
+    'braz_ciemny': ('#5A4A35', 0.6, 0.2, 0, 'Metal', 1),  # old dark bronze: cloth, body
+    'patyna': ('#4F6B5A', 0.85, 0.1, 0, 'CorrodedMetal', 1),  # verdigris in the recesses
     'woda': ('#17585F', 0.06, 0.0, 0, 'Glass', 1),
     'woda_spad': ('#A9D2D4', 0.25, 0.0, 0, 'Glass', 0.32),
     'okna': ('#FFB35C', 0.6, 0.0, 4.0, 'Neon', 1),
@@ -255,10 +258,13 @@ def street_lantern(x, y, z, arm_deg, light=None):
         LIGHTS.append((M @ lp, light, 'latarnia'))
 
 
-def bollard(x, y, z, rot=0.0):
+def bollard(x, y, z, rot=0.0, light=None):
     kit = Kit()
-    LL.build_b(kit)
-    merge_kit(kit, T(x, y, z) @ R(rot, 'Z'))
+    lp = LL.build_b(kit)
+    M = T(x, y, z) @ R(rot, 'Z')
+    merge_kit(kit, M)
+    if light:
+        LIGHTS.append((M @ lp, light, 'slupek'))
 
 
 # ------------------------------------------------------------------------------------------------------- ground
@@ -536,7 +542,7 @@ def exits():
 # ------------------------------------------------------------------------------------------------------ emblems
 
 def emblem_polys(kind):
-    """Class emblems as 2D outlines in [-1, 1] (x, z). No religious symbols: the priestess has a sun."""
+    """Class emblems as 2D outlines in [-1, 1] (x, z). No religious symbols: the priestess has a water drop."""
     if kind == 'warrior':  # sword point down
         return [[(0, -1), (0.15, -0.72), (0.15, 0.35), (0.55, 0.35), (0.55, 0.5), (0.1, 0.5), (0.1, 0.78),
                  (0.22, 0.8), (0.22, 1.0), (-0.22, 1.0), (-0.22, 0.8), (-0.1, 0.78), (-0.1, 0.5), (-0.55, 0.5),
@@ -558,11 +564,12 @@ def emblem_polys(kind):
             r = 1.0 if i % 2 == 0 else 0.26
             pts.append((math.cos(a) * r, math.sin(a) * r))
         return [pts]
-    pts = []  # sun: eight rays
-    for i in range(16):
-        a = math.radians(90 + 22.5 * i)
-        r = 1.0 if i % 2 == 0 else 0.64
-        pts.append((math.cos(a) * r, math.sin(a) * r))
+    pts = []  # priestess: a water drop (no religious symbols)
+    for i in range(13):
+        a = math.radians(-90 + 360 * i / 13)
+        pts.append((math.cos(a) * 0.62, -0.28 + math.sin(a) * 0.62))
+    pts = [p for p in pts if p[1] < 0.15] + [(0.0, 1.0)]
+    pts.sort(key=lambda q: math.atan2(q[1] + 0.28, q[0]))
     return [pts]
 
 
@@ -573,163 +580,224 @@ def emblem(kind, M, size, depth=0.08, mat='zloto'):
 
 # ------------------------------------------------------------------------------------------------------- statues
 
-H = 10.5  # statue height (studs), almost 2 x a player
-PLINTH_TOP = 6.86
-CLASSES = [  # facing (deg), pointing (deg), kind; facing = its exit
-    ('hunter', -90.0, -62.0),
-    ('cleric', 0.0, -30.0),
-    ('warrior', 90.0, 62.0),
-    ('mage', 180.0, 150.0),
+H = 10.0  # statue height (studs), almost 2 x a player
+PED_R = 4.3  # statue pedestal centre distance from the fountain axis (critic v1: >= 1.5 from the axis, spread out)
+PED_TOP = 7.5
+CLASSES = [  # facing (deg), pointing (deg), kind; facing = its exit; pointing only ~12 deg off the exit axis
+    ('hunter', -90.0, -78.0),
+    ('cleric', 0.0, -12.0),
+    ('warrior', 90.0, 78.0),
+    ('mage', 180.0, 168.0),
 ]
 
 
-def cloak(W, z_top, z_end, w0, w1, y0=0.085, th=0.016, folds=7, nu=6, nv=5):
+def cloak(W, z_top, z_end, w0, w1, y0=0.085, th=0.016, folds=7, nu=6, nv=5, mat='braz_ciemny'):
     def P(u, v):
         x = (u - 0.5) * (w0 + (w1 - w0) * v)
         z = z_top - (z_top - z_end) * v
         y = y0 + 0.07 * v + 0.022 * math.sin(u * math.pi * folds) * (0.25 + v)
         y += 0.04 * math.sin(v * math.pi) * (1 - abs(u - 0.5) * 2)
         return W @ Vector((x, y, z))
-    sheet(P, nu, nv, th, 'braz')
+    sheet(P, nu, nv, th, mat)
 
 
 def statue(kind, face_deg, point_deg):
+    """Bronze in two tones: cloth / body dark (braz_ciemny), skin, armour plates and the class attribute light
+    (braz, rubbed by hands). Attributes exaggerated 1.5x so each statue reads from the plaza edge."""
     rot = face_deg + 90.0  # local front is -Y
-    base = polar(2.25, face_deg, PLINTH_TOP)
+    base = polar(PED_R, face_deg, PED_TOP)
     W = T(*base) @ R(rot, 'Z') @ S(H, H, H)
-    B = 'braz'
+    B, L = 'braz_ciemny', 'braz'
     pw = polar(1, point_deg)
-    d_world = Vector((pw.x, pw.y, 0.0)).normalized() * math.cos(math.radians(22)) + Vector((0, 0, math.sin(math.radians(22))))
+    d_world = Vector((pw.x, pw.y, 0.0)).normalized() * math.cos(math.radians(18)) + Vector((0, 0, math.sin(math.radians(18))))
     d = (R(-rot, 'Z').to_3x3() @ d_world).normalized()
     sp = 1.0 if d.x >= 0 else -1.0  # pointing arm on the side of the target
     si = -sp
     robe = kind in ('mage', 'cleric')
     female = kind in ('hunter', 'cleric')
     sw = 0.92 if female else 1.0  # shoulder width factor
-    # legs (stride: pointing-side leg forward)
     if not robe:
         for s in (-1, 1):
             fwd = -0.07 if s == sp else 0.03
             hip, knee, ank = V(s * 0.06, 0, 0.5), V(s * 0.066, fwd * 0.6, 0.27), V(s * 0.07, fwd, 0.05)
             limb(hip, knee, 0.058, 0.044, B, M=W, seg=7)
-            limb(knee, ank, 0.046 if kind == 'hunter' else 0.042, 0.036, B, M=W, seg=7)  # boot / greave
+            limb(knee, ank, 0.046 if kind == 'hunter' else 0.042, 0.036, L if kind == 'warrior' else B, M=W, seg=7)
             ball(ank + V(0, -0.03, -0.02), 0.035, B, M=W, sc=(0.9, 1.6, 0.7), u=6, v=4)
             if kind == 'warrior':
-                ball(knee + V(0, -0.02, 0), 0.04, B, M=W, u=6, v=4)  # poleyn
+                ball(knee + V(0, -0.02, 0), 0.04, L, M=W, u=6, v=4)  # poleyn
         if kind == 'hunter':  # flared tunic to the knee
             limb((0, 0, 0.62), (0, 0, 0.36), 0.1, 0.15, B, M=W, seg=10)
         else:  # fauld and three tassets
             limb((0, 0, 0.62), (0, 0, 0.45), 0.1, 0.125, B, M=W, seg=10)
             for x in (-0.07, 0.0, 0.07):
-                box((x, -0.1, 0.42), (0.07, 0.025, 0.1), B, M=W)
+                box((x, -0.1, 0.42), (0.07, 0.025, 0.1), L, M=W)
     else:  # long robe to the ground with a hem
         limb((0, 0, 0.62), (0, 0.01, 0.02), 0.1, 0.2 if kind == 'mage' else 0.185, B, M=W, seg=12)
         cyl((0, 0.01, 0.0), 0.205 if kind == 'mage' else 0.19, 0.2, 0.03, B, seg=12, M=W)
     # torso, chest, belt, neck, head
     limb((0, 0, 0.56), (0, 0.005, 0.77), 0.095 * sw, 0.1 * sw, B, M=W, seg=10)
-    ball((0, -0.012, 0.725), 0.125 * sw, B, M=W, sc=(1.12, 0.84, 0.95), u=8, v=5)  # chest
-    ball((0, 0.01, 0.79), 0.07, B, M=W, sc=(1.6, 0.9, 0.6), u=6, v=4)  # shoulder line under the neck
-    cyl((0, 0, 0.58), 0.105, 0.105, 0.035, 'zloto' if kind == 'cleric' else B, seg=10, M=W)
-    limb((0, 0, 0.79), (0, -0.005, 0.87), 0.04, 0.036, B, M=W, seg=7)
-    ball((0, -0.008, 0.915), 0.056, B, M=W, sc=(0.88, 1.0, 1.12), u=8, v=6)
-    box((0, -0.066, 0.912), (0.014, 0.018, 0.03), B, M=W)  # nose
-    box((0, -0.058, 0.937), (0.07, 0.016, 0.012), B, M=W)  # brow
-    # shoulders
+    ball((0, -0.012, 0.725), 0.125 * sw, L if kind == 'warrior' else B, M=W, sc=(1.12, 0.84, 0.95), u=8, v=5)
+    ball((0, 0.01, 0.79), 0.07, B, M=W, sc=(1.6, 0.9, 0.6), u=6, v=4)
+    cyl((0, 0, 0.58), 0.105, 0.105, 0.035, L, seg=10, M=W)  # belt
+    limb((0, 0, 0.79), (0, -0.005, 0.87), 0.04, 0.036, L, M=W, seg=7)
+    ball((0, -0.008, 0.915), 0.056, L, M=W, sc=(0.88, 1.0, 1.12), u=8, v=6)
+    box((0, -0.066, 0.912), (0.014, 0.018, 0.03), L, M=W)  # nose
+    box((0, -0.058, 0.937), (0.07, 0.016, 0.012), L, M=W)  # brow
     if kind == 'warrior':
         for s in (-1, 1):
-            ball((s * 0.15, 0, 0.805), 0.07, B, M=W, sc=(1.1, 1.1, 0.7), u=8, v=4)
-            ball((s * 0.175, 0, 0.765), 0.06, B, M=W, sc=(1.1, 1.1, 0.55), u=8, v=4)
+            ball((s * 0.15, 0, 0.805), 0.07, L, M=W, sc=(1.1, 1.1, 0.7), u=8, v=4)
+            ball((s * 0.175, 0, 0.765), 0.06, L, M=W, sc=(1.1, 1.1, 0.55), u=8, v=4)
     else:
         for s in (-1, 1):
             ball((s * 0.135 * sw, 0, 0.785), 0.058, B, M=W, sc=(1, 1, 0.85), u=7, v=4)
-    # pointing arm
+    # pointing arm: 30% longer than v1, nearly along the exit axis
     sh = V(sp * 0.14 * sw, 0, 0.79)
-    el = sh + d * 0.15
-    ha = el + d * 0.14
+    el = sh + d * 0.195
+    ha = el + d * 0.18
     limb(sh, el, 0.042, 0.035, B, M=W, seg=7)
     if kind == 'mage':  # wide sleeve
-        limb(el - d * 0.02, el + d * 0.11, 0.04, 0.068, B, M=W, seg=8)
-    else:
-        limb(el, ha, 0.034, 0.03, B, M=W, seg=7)
-    ball(ha, 0.03, B, M=W, sc=(1.0, 1.0, 0.8), u=6, v=4)
-    limb(ha, ha + d * 0.06, 0.011, 0.009, B, M=W, seg=5)  # index finger
+        limb(el - d * 0.02, el + d * 0.14, 0.04, 0.072, B, M=W, seg=8)
+    limb(el, ha, 0.034, 0.03, B if kind != 'warrior' else L, M=W, seg=7)
+    ball(ha, 0.031, L, M=W, sc=(1.0, 1.0, 0.8), u=6, v=4)
+    limb(ha, ha + d * 0.085, 0.012, 0.008, L, M=W, seg=5)  # index finger
     # holding arm
     hs = V(si * 0.14 * sw, 0, 0.79)
-    if kind in ('mage', 'cleric'):  # staff held upright
-        he, hh = V(si * 0.18, 0.02, 0.63), V(si * 0.2, -0.07, 0.6)
-    elif kind == 'warrior':  # hand on the pommel of a sword planted at the foot
+    if kind == 'mage':  # staff held upright
+        he, hh = V(si * 0.18, 0.02, 0.63), V(si * 0.22, -0.07, 0.62)
+    elif kind == 'cleric':  # bowl held out in front at the side
+        he, hh = V(si * 0.17, -0.04, 0.64), V(si * 0.15, -0.17, 0.63)
+    elif kind == 'warrior':  # hand on the pommel of a sword planted at the foot, shield on the forearm
         he, hh = V(si * 0.19, -0.03, 0.62), V(si * 0.15, -0.14, 0.52)
     else:  # bow held low
-        he, hh = V(si * 0.18, 0.0, 0.62), V(si * 0.2, -0.06, 0.48)
+        he, hh = V(si * 0.18, 0.0, 0.62), V(si * 0.22, -0.06, 0.5)
     limb(hs, he, 0.04, 0.034, B, M=W, seg=7)
     limb(he, hh, 0.033, 0.029, B, M=W, seg=7)
-    ball(hh, 0.031, B, M=W, u=6, v=4)
-    # class gear
+    ball(hh, 0.031, L, M=W, u=6, v=4)
     if kind == 'warrior':
-        cyl((0, -0.004, 0.86), 0.062, 0.064, 0.09, B, seg=10, M=W, smooth=True)  # great helm
-        ball((0, -0.004, 0.95), 0.064, B, M=W, sc=(1, 1, 0.6), u=10, v=4)
-        box((0, -0.064, 0.915), (0.085, 0.01, 0.012), 'fuga', M=W)  # eye slit
-        limb((0, -0.03, 0.99), (0, 0.09, 0.93), 0.016, 0.009, B, M=W, seg=6)  # crest
+        # great helm with a tall crest (fin from brow to nape)
+        cyl((0, -0.004, 0.86), 0.064, 0.066, 0.09, L, seg=10, M=W, smooth=True)
+        ball((0, -0.004, 0.95), 0.066, L, M=W, sc=(1, 1, 0.6), u=10, v=4)
+        box((0, -0.067, 0.915), (0.09, 0.012, 0.014), 'fuga', M=W)  # eye slit
+        box((0, -0.067, 0.885), (0.012, 0.01, 0.04), 'fuga', M=W)  # breath slot
+        crest = [(-0.06, 0.95), (-0.04, 1.04), (0.02, 1.1), (0.1, 1.105), (0.17, 1.06), (0.21, 0.97),
+                 (0.22, 0.86), (0.16, 0.9), (0.1, 0.975), (0.04, 0.99), (-0.02, 0.98)]
+        prism(crest, 0.028, B, W @ R(90, 'Z'))
+        # sword planted at the foot
         px, py = si * 0.15, -0.14
-        prism([(-0.022, 0.43), (0.022, 0.43), (0.018, 0.04), (0.0, 0.0), (-0.018, 0.04)], 0.012, B,
-              W @ T(px, py, 0))  # blade, point in the plinth
-        limb((px - 0.07, py, 0.44), (px + 0.07, py, 0.44), 0.01, 0.01, B, M=W, seg=6)  # guard
+        prism([(-0.022, 0.43), (0.022, 0.43), (0.018, 0.04), (0.0, 0.0), (-0.018, 0.04)], 0.012, L,
+              W @ T(px, py, 0))
+        limb((px - 0.07, py, 0.44), (px + 0.07, py, 0.44), 0.01, 0.01, L, M=W, seg=6)
         limb((px, py, 0.44), (px, py, 0.5), 0.01, 0.01, B, M=W, seg=6)
-        ball((px, py, 0.515), 0.018, B, M=W, u=6, v=4)
-        cyl((0, 0.115, 0.62), 0.15, 0.15, 0.022, B, seg=12, M=W, rotx=-90)  # round shield on the back
-        ball((0, 0.14, 0.62), 0.035, 'zloto', M=W, u=6, v=4)
+        ball((px, py, 0.515), 0.018, L, M=W, u=6, v=4)
+        # big heater shield on the holding forearm, turned out to the side, with a raised rim and a sword boss
+        Ms = W @ T(si * 0.285, -0.04, 0.6) @ R(si * 38.0, 'Z')
+        heater = [(-0.14, 0.19), (0.14, 0.19), (0.14, 0.03), (0.1, -0.1), (0.0, -0.2), (-0.1, -0.1), (-0.14, 0.03)]
+        prism(heater, 0.025, L, Ms, y0=0.0)
+        prism([(x * 0.8, z * 0.8 + 0.005) for x, z in heater], 0.012, B, Ms, y0=-0.01)
+        emblem('warrior', Ms @ T(0, -0.016, 0.0), 0.12, 0.012, mat=L)
         cloak(W, 0.8, 0.12, 0.27, 0.36, y0=0.11)
     elif kind == 'hunter':
-        ball((0, 0.034, 0.93), 0.068, B, M=W, sc=(0.95, 1.0, 1.05), u=8, v=5)  # hood, open at the face
-        limb((0, 0.05, 0.96), (0, 0.11, 0.88), 0.035, 0.006, B, M=W, seg=6)
-        hx, hy, hz = si * 0.2, -0.06, 0.48
-        pts = [(hx, hy - 0.07 * math.cos(math.pi * t), hz + 0.36 * (t * 2)) for t in [i / 8 - 0.5 for i in range(9)]]
+        # deep hood with a long tail and a capelet on the shoulders
+        ball((0, 0.03, 0.935), 0.078, B, M=W, sc=(1.0, 1.05, 1.1), u=8, v=5)
+        limb((0, 0.06, 0.97), (0, 0.19, 0.83), 0.05, 0.006, B, M=W, seg=6)
+        limb((0, 0.015, 0.875), (0, 0.025, 0.775), 0.075, 0.135, B, M=W, seg=9)
+        ball((0, -0.03, 0.915), 0.05, L, M=W, sc=(0.88, 1.0, 1.1), u=8, v=5)  # face pushed out of the hood
+        limb((0, -0.03, 0.935), (0, -0.075, 0.93), 0.074, 0.07, B, M=W, seg=10, caps=False)  # hood rim
+        limb((0, 0.0, 0.975), (0, 0.02, 1.05), 0.05, 0.004, B, M=W, seg=6)  # hood peak
+        # long bow (1.5x), deep curve, standing on the pedestal by her side
+        hx, hy, hz = si * 0.22, -0.06, 0.5
+        # curve bulges out to the side, so the bow reads from the front (the stairs)
+        pts = [(hx + si * 0.12 * math.cos(math.pi * t), hy, hz + 0.52 * (t * 2)) for t in [i / 10 - 0.5 for i in range(11)]]
         for a, b in zip(pts, pts[1:]):
-            limb(a, b, 0.013, 0.013, B, M=W, seg=5)
-        limb(pts[0], pts[-1], 0.003, 0.003, B, M=W, seg=3)  # string
-        limb((si * 0.05, 0.11, 0.48), (-si * 0.05, 0.12, 0.78), 0.032, 0.036, B, M=W, seg=7)  # quiver
+            limb(a, b, 0.018, 0.018, L, M=W, seg=5)
+        ball(pts[0], 0.022, L, M=W, u=5, v=3)
+        ball(pts[-1], 0.022, L, M=W, u=5, v=3)
+        limb(pts[0], pts[-1], 0.0045, 0.0045, L, M=W, seg=3)  # string
+        limb((si * 0.05, 0.11, 0.48), (-si * 0.05, 0.12, 0.78), 0.034, 0.04, L, M=W, seg=7)  # quiver
         for j in range(3):
             a = V(-si * 0.05 + j * 0.018 - 0.018, 0.12, 0.78)
-            limb(a, a + V(-si * 0.02, 0.01, 0.07), 0.004, 0.004, B, M=W, seg=3)
-            box(a + V(-si * 0.02, 0.01, 0.075), (0.008, 0.025, 0.035), 'zloto' if j == 1 else B, M=W)
+            limb(a, a + V(-si * 0.02, 0.01, 0.08), 0.005, 0.005, B, M=W, seg=3)
+            box(a + V(-si * 0.02, 0.01, 0.09), (0.01, 0.03, 0.04), L, M=W)
         cloak(W, 0.8, 0.42, 0.26, 0.34, y0=0.1)
     elif kind == 'mage':
-        ball((0, 0.036, 0.935), 0.072, B, M=W, sc=(0.98, 1.0, 1.12), u=8, v=5)  # hood, open at the face
-        limb((0, 0.04, 0.98), (0, 0.1, 1.04), 0.035, 0.004, B, M=W, seg=6)
-        limb((0, -0.052, 0.895), (0, -0.085, 0.74), 0.04, 0.008, B, M=W, seg=6)  # long beard
-        sx, sy = si * 0.2, -0.07
-        limb((sx, sy, 0.0), (sx, sy, 1.08), 0.013, 0.015, 'drewno' if False else B, M=W, seg=6)
-        ball((sx, sy, 1.12), 0.035, 'zloto', M=W, u=8, v=5)
-        for j in range(3):  # cage of prongs around the orb
-            a = math.radians(120 * j + 30)
-            limb((sx, sy, 1.06), (sx + 0.045 * math.cos(a), sy + 0.045 * math.sin(a), 1.12), 0.007, 0.006, B,
-                 M=W, seg=4)
-            limb((sx + 0.045 * math.cos(a), sy + 0.045 * math.sin(a), 1.12), (sx, sy, 1.18), 0.006, 0.004, B,
-                 M=W, seg=4)
+        # tall pointed hood bent back, long beard
+        ball((0, 0.032, 0.935), 0.076, B, M=W, sc=(0.98, 1.0, 1.1), u=8, v=5)
+        limb((0, 0.04, 0.985), (0, 0.07, 1.1), 0.058, 0.03, B, M=W, seg=7)
+        limb((0, 0.07, 1.1), (0, 0.15, 1.2), 0.03, 0.003, B, M=W, seg=6)
+        ball((0, -0.032, 0.915), 0.05, L, M=W, sc=(0.88, 1.0, 1.1), u=8, v=5)
+        limb((0, -0.03, 0.935), (0, -0.075, 0.93), 0.076, 0.072, B, M=W, seg=10, caps=False)  # hood rim
+        limb((0, -0.06, 0.895), (0, -0.09, 0.72), 0.042, 0.008, L, M=W, seg=6)  # long beard
+        sx, sy = si * 0.22, -0.07
+        limb((sx, sy, 0.0), (sx, sy, 1.1), 0.014, 0.017, B, M=W, seg=6)
+        ball((sx, sy, 1.18), 0.055, 'zloto', M=W, u=10, v=6)  # orb 1.5x
+        for j in range(4):  # cage of prongs around the orb
+            a = math.radians(90 * j + 45)
+            o = V(sx + 0.07 * math.cos(a), sy + 0.07 * math.sin(a), 1.17)
+            limb((sx, sy, 1.09), o, 0.009, 0.008, L, M=W, seg=4)
+            limb(o, (sx, sy, 1.26), 0.008, 0.004, L, M=W, seg=4)
         cloak(W, 0.8, 0.03, 0.27, 0.42, y0=0.1)
-        limb((0, -0.1, 0.57), (0, -0.16, 0.05), 0.022, 0.035, 'zloto', M=W, seg=6)  # embroidered front panel
-    else:  # cleric
-        ball((0, 0.014, 0.93), 0.061, B, M=W, sc=(1, 1.05, 1.05), u=8, v=5)  # hair
-        sheet(lambda u, v: W @ Vector(((u - 0.5) * 0.1, 0.05 + 0.02 * v, 0.92 - 0.24 * v)), 2, 3, 0.012, B)
-        cyl((0, -0.004, 0.94), 0.06, 0.06, 0.012, 'zloto', seg=12, M=W)  # circlet
-        sx, sy = si * 0.2, -0.07
-        limb((sx, sy, 0.0), (sx, sy, 1.04), 0.012, 0.014, B, M=W, seg=6)
-        Ms = W @ T(sx, sy, 1.11)
-        cyl((0, 0.0, 0.0), 0.055, 0.055, 0.01, 'zloto', seg=12, M=Ms, rotx=90)  # sun disc
-        prism([(x * 0.09, z * 0.09) for x, z in emblem_polys('cleric')[0]], 0.006, 'zloto', Ms)
+        limb((0, -0.1, 0.57), (0, -0.16, 0.05), 0.022, 0.035, L, M=W, seg=6)  # embroidered front panel
+    else:  # cleric: veil over the head and down the back, wide bowl in the hand
+        ball((0, 0.012, 0.935), 0.07, B, M=W, sc=(1.02, 1.08, 1.06), u=8, v=5)  # veil cap
+        ball((0, -0.03, 0.915), 0.05, L, M=W, sc=(0.88, 1.0, 1.1), u=8, v=5)  # face
+        sheet(lambda u, v: W @ Vector(((u - 0.5) * (0.13 + 0.2 * v), 0.06 + 0.06 * v + 0.012 * math.sin(u * 9.4),
+                                       0.96 - 0.4 * v)), 4, 4, 0.012, B)
+        for s in (-1, 1):  # side drapes framing the face
+            limb((s * 0.058, -0.02, 0.95), (s * 0.095, 0.0, 0.76), 0.018, 0.03, B, M=W, seg=6)
+        bc = V(si * 0.13, -0.235, 0.64)
+        cyl((bc.x, bc.y, bc.z - 0.03), 0.04, 0.1, 0.06, L, seg=12, M=W)  # bowl 1.5x
+        cyl((bc.x, bc.y, bc.z - 0.045), 0.03, 0.03, 0.016, L, seg=8, M=W)  # foot
+        cyl((bc.x, bc.y, bc.z + 0.026), 0.094, 0.094, 0.004, 'woda', seg=12, M=W)
         cloak(W, 0.81, 0.04, 0.25, 0.4, y0=0.095)
-        limb((0, -0.11, 0.6), (0, -0.115, 0.06), 0.03, 0.04, 'zloto', M=W, seg=6)  # stole down the front
+        limb((0, -0.11, 0.6), (0, -0.115, 0.06), 0.03, 0.04, L, M=W, seg=6)  # stole down the front
 
 
 def patina():
-    b, g = MAT_IDX['braz'], MAT_IDX['patyna']
-    r = random.Random(7)
+    """Verdigris #4F6B5A in the recesses: faces turned down (folds, armpits, under chins, arms and hems)."""
+    st = {MAT_IDX['braz'], MAT_IDX['braz_ciemny']}
+    g = MAT_IDX['patyna']
     for f in bm.faces:
-        if f.material_index == b and f.normal.z > 0.75 and r.random() < 0.5:
+        if f.material_index in st and f.normal.z < -0.3:
             f.material_index = g
 
 
 # ------------------------------------------------------------------------------------------------------ fountain
+
+def wind_rose():
+    """Flat compass rose inlaid in the lower basin around the column, just at the water level: four long points to the
+    exits, four short to the diagonals, each point split into a light and a dark half; bronze tips."""
+    z0, z1 = 0.88, 0.99
+    for k in range(8):
+        a = 90 * (k // 2) + (45 if k % 2 else 0)
+        rl, w = (9.3, 0.95) if k % 2 == 0 else (6.4, 0.6)
+        for side, mat in ((1, 'kamien_jasny'), (-1, 'kamien_ciemny')):
+            M = T(0, 0, z1) @ R(a, 'Z')
+            prism([(3.3, 0.0), (rl - 0.9, 0.0), (3.3 + 0.9, side * w)], z1 - z0, mat, M @ R(-90, 'X'), y0=0.0)
+        tip = polar(rl - 0.45, a, z0)
+        M = T(tip.x, tip.y, z1 + 0.02) @ R(a, 'Z') @ R(-90, 'X')
+        prism([(-0.45, -0.22), (0.45, 0.0), (-0.45, 0.22)], z1 - z0 + 0.02, 'braz', M, y0=0.0)
+    cyl((0, 0, z0), 3.75, 3.75, z1 - z0, 'kamien_ciemny', seg=16)
+
+
+def jug_stream(face):
+    """Bronze jug lying in the front of a statue's pedestal; its water arcs over the upper bowl into the basin."""
+    a = face
+    M = T(*polar(PED_R + 1.6, a, 6.95)) @ R(a + 90, 'Z')  # local -Y = outwards; jug lies on the plinth corner
+    limb((0, 0.35, 0), (0, -0.2, 0), 0.32, 0.34, 'braz', M=M, seg=10)  # body
+    ball((0, -0.05, 0), 0.42, 'braz', M=M, sc=(1, 0.9, 1), u=10, v=6)
+    limb((0, -0.4, 0.0), (0, -0.75, 0.05), 0.22, 0.17, 'braz', M=M, seg=8)  # neck
+    cyl((0, -0.75, 0.05), 0.24, 0.26, 0.1, 'braz_ciemny', seg=8, M=M, rotx=90)  # lip
+    pts = []
+    for i in range(9):
+        t = i / 8
+        r = PED_R + 2.4 + 2.5 * t
+        z = 7.0 + 0.4 * t - 6.45 * t * t
+        pts.append(polar(r, a, z))
+    for i, (q0, q1) in enumerate(zip(pts, pts[1:])):
+        limb(q0, q1, 0.2 + 0.015 * i, 0.215 + 0.015 * i, 'woda_spad', seg=6, smooth=True, caps=False)
+    p = pts[-1]
+    cyl((p.x, p.y, 0.93), 0.9, 0.5, 0.12, 'woda_spad', seg=10, smooth=True)  # splash
+
 
 def fountain():
     # basin: octagonal wall in two tones with recessed panels, light coping in blocks, water
@@ -744,7 +812,6 @@ def fountain():
         block(M, 0.75, L - 0.75, 0.42, 0.83, -0.1, 0.0, 'kamien', sides=False, top=False)
         block(M, -0.25, L / 2 - 0.05, 1.25, 1.6, -1.25, 0.25, 'kamien_jasny', bottom=True)
         block(M, L / 2 + 0.05, L + 0.25, 1.25, 1.6, -1.25, 0.25, 'kamien_jasny' if k % 3 else 'mech', bottom=True)
-        # spout between panels: a bronze fish mouth on the inner rim with a water jet
     n = 8
     rw = 9.9 / math.cos(math.radians(22.5))
     c = bm.verts.new((0, 0, 0.95))
@@ -752,14 +819,8 @@ def fountain():
     for i in range(n):
         bm.faces.new((c, ring[i], ring[(i + 1) % n]))
     _paint([c] + ring, 'woda')
-    for k in range(4):  # four jets from the rim at the diagonals into the basin
-        a = 45 + 90 * k
-        p = polar(9.7, a, 1.45)
-        box((p.x, p.y, p.z), (0.9, 0.7, 0.5), 'braz', rotz=a)
-        pts = [polar(9.4 - 2.4 * t, a, 1.45 + 0.9 * t - 1.5 * t * t) for t in [i / 4 for i in range(5)]]
-        for q0, q1 in zip(pts, pts[1:]):
-            limb(q0, q1, 0.16, 0.16, 'woda_spad', seg=5, smooth=True, caps=False)
-    # central column and upper bowl, spill curtain
+    wind_rose()
+    # central column and upper bowl (no spill curtain: the water comes from the four jugs)
     mk(LL.lathe, 'kamien', [(3.2, 0.9), (3.2, 1.3), (2.8, 1.6), (2.7, 3.4), (3.2, 3.6), (5.0, 4.0), (6.3, 4.3),
                             (6.6, 4.6), (6.3, 4.7)], n=8, rot=math.radians(22.5), cap0=False, cap1=False)
     ring_w = [bm.verts.new(polar(6.3 / math.cos(math.radians(22.5)), 45 * i + 22.5, 4.55)) for i in range(8)]
@@ -767,35 +828,20 @@ def fountain():
     for i in range(8):
         bm.faces.new((c, ring_w[i], ring_w[(i + 1) % 8]))
     _paint([c] + ring_w, 'woda')
-    mk(LL.lathe, 'woda_spad', [(6.68, 4.58), (6.8, 4.1), (7.0, 1.0)], n=16, cap0=False, cap1=False, smooth=True)
-    # plinth with gold emblem plaques facing each statue's exit
-    mk(LL.chamfer_box, 'kamien_jasny', (0, 0, 4.2 + 1.3), (6.4, 6.4, 2.6), ch=0.3)
-    cyl((0, 0, 6.8), 4.2, 4.1, 0.06, 'kamien', seg=8)
+    # diamond plinth: corners point at the exits, one statue on each corner, back to back with open space between
+    cyl((0, 0, 3.9), 6.3, 6.0, 2.9, 'kamien_jasny', seg=4)
+    cyl((0, 0, 6.8), 6.45, 6.45, 0.22, 'kamien', seg=4)
+    cyl((0, 0, 3.95), 6.4, 6.4, 0.7, 'kamien_ciemny', seg=4)  # wet dark foot in the bowl
     for kind, face, _ in CLASSES:
-        p = polar(3.22, face, 5.45)
-        M = frame(p, polar(1, face + 90), polar(1, face))
-        block(M, -0.85, 0.85, -0.7, 0.7, -0.05, 0.06, 'kamien_ciemny')
-        emblem(kind, M @ T(0, 0.08, 0), 0.55, 0.06)
-    # pillar between the statues, compass ring with four pointers, lantern crown
-    mk(LL.lathe, 'kamien_jasny', [(1.1, 6.86), (1.1, 7.4), (0.85, 7.7), (0.7, 7.9), (0.62, 18.5), (0.85, 18.7),
-                                  (0.85, 19.1), (0.62, 19.3), (0.5, 24.6), (0.8, 24.9), (0.8, 25.2)], n=8,
-       rot=math.radians(22.5), cap0=False)
-    mk(LL.lathe, 'zloto', [(2.2, 20.4), (2.55, 20.4), (2.55, 20.7), (2.2, 20.7)], n=16, cap0=False, cap1=False)
-    for kind, face, _ in CLASSES:
-        M = frame(Vector((0, 0, 20.55)), polar(1, face), polar(1, face + 90))
-        prism([(0.6, -0.1), (2.6, -0.1), (2.6, -0.32), (3.7, 0.0), (2.6, 0.32), (2.6, 0.1), (0.6, 0.1)], 0.12,
-              'braz', M @ R(90, 'X'))
-        p = polar(3.1, face, 20.55)
-        ball((p.x, p.y, p.z), 0.15, 'zloto', u=6, v=4)
-    for k in range(4):  # small Neon lamps on the plinth corners, glowing at the statues' feet
-        c = polar(3.0 * math.sqrt(2), 45 + 90 * k)
-        kit = Kit()
-        LL.lantern_head(kit, c.x, c.y, 6.95, 0.32, 0.62, hanging=False)
-        merge_kit(kit, I4)
-    kit = Kit()
-    lp, top = LL.lantern_head(kit, 0, 0, 25.35, 1.0, 2.2, hanging=False)
-    merge_kit(kit, I4)
-    LIGHTS.append((lp, 9000, 'korona fontanny'))
+        p = polar(PED_R, face)
+        cyl((p.x, p.y, 7.02), 1.75, 1.6, 0.48, 'kamien_ciemny', seg=8)
+        cyl((p.x, p.y, 7.38), 1.85, 1.85, 0.12, 'kamien_jasny', seg=8)
+        jug_stream(face)
+    for k in range(4):  # small Neon lamps in stone cups on the plinth between the statues, glowing at their feet
+        c = polar(3.5, 45 + 90 * k)
+        cyl((c.x, c.y, 7.02), 0.42, 0.5, 0.3, 'kamien_ciemny', seg=6)
+        cyl((c.x, c.y, 7.3), 0.3, 0.26, 0.42, 'okna', seg=6)
+    LIGHTS.append((Vector((0, 0, 10.5)), 2000, 'nad woda fontanny'))
     # path discs with gold emblems at the foot of the basin, in front of each statue
     for kind, face, _ in CLASSES:
         p = polar(13.8, face, 0.0)
@@ -842,11 +888,12 @@ def furniture():
             bench(p, a + off + 180)
         tree(polar(24.5, a))
     signpost(10.5, -25.0)
-    # lanterns: six PointLights (crown + five lanterns), the rest Neon only
+    # lanterns: six PointLights (light over the water + five lanterns), the rest Neon only
     for s in (-1, 1):
         street_lantern(s * 8.8, -29.0, 0.0, 0.0 if s < 0 else 180.0, light=1600)
-    street_lantern(29.0, 7.2, 0.0, -90.0, light=1600)
-    street_lantern(-29.0, -7.2, 0.0, 90.0, light=1600)
+    # v2: east / west exits get cheaper bollard lanterns (triangles go to the statues)
+    bollard(28.6, 7.0, 0.0, light=1100)
+    bollard(-28.6, -7.0, 0.0, light=1100)
     street_lantern(-7.2, 28.2, 0.0, 0.0, light=1600)
 
 
