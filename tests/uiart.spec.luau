@@ -460,6 +460,8 @@ local UPLOADED: { [string]: { id: string, sha: string } } = {
 	["ui_hudfx_01.png"] = { id = "rbxassetid://97569263475267", sha = "861aaf4989c5fa15" },
 	["ui_hudicons_01.png"] = { id = "rbxassetid://134268953929071", sha = "aab4bc204372e6b1" },
 	["ui_hudicons_02.png"] = { id = "rbxassetid://131648177307947", sha = "2baeeaf538f5cc0b" },
+	["ui_hudicons_03.png"] = { id = "rbxassetid://94921479089517", sha = "090babb81222ebca" },
+	["ui_hudicons_04.png"] = { id = "rbxassetid://128175093477794", sha = "6e82707fe69b88e9" },
 	["ui_map_01.png"] = { id = "rbxassetid://112960563468152", sha = "b492a673666fe6de" },
 	["ui_shop_01.png"] = { id = "rbxassetid://83352094070325", sha = "eb443cfcd51f9e6b" },
 	["ui_shop_02.png"] = { id = "rbxassetid://98399049279845", sha = "4bfa8d825e29946e" },
