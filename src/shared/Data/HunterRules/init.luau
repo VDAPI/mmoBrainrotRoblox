@@ -110,14 +110,16 @@ return table.freeze({
 		harass = "P6d", -- Harass: % stronger slows of yours (Scout.harassSlow)
 		frailty = "P6d", -- the keystone Elusive's drawback: % less max HP (Scout.elusiveFrailty)
 		disengageCharges = "P6d", -- Retreat / Elusive: extra Disengage charges (Scout.retreatCharges, elusiveCharges)
-		-- P6a (Data/Paths/Hunter): node hooks no package reads yet, owner "P6a" until one does (the node does nothing
-		-- until then; the value = its number; tests/huntertree.spec lets only these go without a receiver)
-		hunterEye = "P6a", -- the Hunter's Eye (Bounty Hunter 68): the strongest enemy nearby gets the Mark by itself (1)
-		thornRain = "P6a", -- Thorn Rain (Snarer 52): A1 leaves thorns, % slow for Snare.thornDuration s (30)
-		snareExposed = "P6a", -- Exposed (Snarer 60): % more damage from the party on the caught (15)
-		falconGuard = "P6a", -- Guardian Falcon (Guide 46): % less damage for the weakest ally (15)
-		huntersSnareCharges = "P6a", -- Snare Master (Snarer 68): extra Hunter's Snare charges (1; Logic/SkillCharges, as
-		-- Scout.CHARGE_HOOKS disengageCharges). Old hooks the tree reuses as they are: deadEye (Dead Eye, 100 = a target
-		-- at full health, Logic/DeadEye), trapRootDuration (Entrapment, +1 s, Skills/Types/Movement.trap).
+		-- P6e (P6a gave them nodes): the last node hooks, each read by name in a service, the value = the node's number
+		hunterEye = "P6e", -- the Hunter's Eye (Bounty Hunter 68): the strongest monster near gets the Mark by itself (a
+		-- switch, 1; Marksman.eyeRadius / eyeCheck, Services/HunterMarksmanService)
+		thornRain = "P6e", -- Thorn Rain (Snarer 52): the first hit of an A1 cast leaves thorns that slow by this % for
+		-- Snare.thornDuration s (30; Services/HunterSnarerService)
+		snareExposed = "P6e", -- Exposed (Snarer 60): % more damage from the party on the caught (15; HunterSnarerService)
+		falconGuard = "P6e", -- Guardian Falcon (Guide 46): % less damage for the weakest ally (15; HunterFalconService)
+		huntersSnareCharges = "P6e", -- Snare Master (Snarer 68): extra Hunter's Snare charges (1; Snare.CHARGE_HOOKS,
+		-- Logic/SkillCharges in SkillService, at most Snare.masterCharges). Old hooks the tree reuses as they are: deadEye
+		-- (Dead Eye, 100 = a target at full health, Logic/DeadEye), trapRootDuration (Entrapment, +1 s,
+		-- Skills/Types/Movement.trap). The old S77 weakSpot hook has no node any more (Weak Spot is marksWeakSpot).
 	}),
 })

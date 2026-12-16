@@ -7364,3 +7364,16 @@
   „Cień Areny” z kuszą); różnice 1–20 w `ALLOWED_1_20_DIFFS`. Model balansu nie zna jeszcze nowych zasad (P8).
 - Nazwy kolidujące z cechami przedmiotów: Nękanie → Szarpanie, Żniwiarz → Dobijający Jad, Jadowe Groty → Zatrute Ostrza
   (en Paralysis → Numbing Venom, Reaper → Finishing Venom); P7 może je dopracować.
+
+### Łowca A P6e: ostatnie hooki węzłów (2026-12-15)
+- Oko Łowcy (`hunterEye`, przełącznik): co 2 s w walce najsilniejszy potwór w 30 m (boss/Elita II, potem max HP) dostaje
+  twój Znak Łowcy (efekty umiejętności na jej randze, więc z Głębokim Znakiem i Tropem), chyba że już go ma. Tylko potwory.
+- Kolczasty Deszcz (`thornRain` = 30%): 1. trafienie rzutu A1 zostawia łatę kolców 5 m na 6 s; potwór, który w nią wejdzie,
+  dostaje −30% ruchu na 4 s (raz na łatę). VFX: mszysty krąg Łowiska (zieleń), bez nowego efektu klienta.
+- Podatność (`snareExposed` = 15%): złapani w twoje sidła przez 3 s biorą +15% od ciebie i sojuszników (shot modifier;
+  dwa sidła się nie sumują, zostaje mocniejszy). Sokół Strażnik (`falconGuard` = 15%): co 1 s najsłabszy żywy sojusznik
+  (najmniejszy % HP, bez łowcy) w 30 m dostaje −15% obrażeń (IncomingModifier; kilku strażników: największy).
+- Mistrz Sideł (`huntersSnareCharges` = 1): `HunterRules.Snare.CHARGE_HOOKS` + `Logic/SkillCharges` w SkillService,
+  Sidło Łowcy max `masterCharges` 2. Właściciel tych hooków `P6e`; `huntertree.spec` nie zwalnia już żadnego hooka.
+- Stare hooki: `weakSpot` (S77) nie ma węzła ani przedmiotu, który by go dawał (Słaby Punkt = `marksWeakSpot`, P6b), więc
+  nic się nie dubluje; `deadEye` i `trapRootDuration` (też cecha przedmiotu „easyPrey”) są użyte raz, bez nowych kopii.
