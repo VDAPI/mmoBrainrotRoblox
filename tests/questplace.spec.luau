@@ -270,7 +270,7 @@ describe("Quest data on named places", function()
 				end
 			end
 		end)
-		-- 13 reach + 11 escorts + 25 hints + 6 encounters + 9 companions, as counted by the audit (more is fine)
-		expect(steps >= 55).toBe(true)
+		-- 17 reach + 11 escorts + 7 encounters + 25 hints + 12 companion starts at the move onto names
+		expect(steps >= 72).toBe(true)
 	end)
 end)

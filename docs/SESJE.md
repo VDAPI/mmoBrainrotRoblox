@@ -17339,8 +17339,8 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
 - Rejestr miejsc questów przed złączeniem krain (audyt `docs/zespol/questy/R01/otwarty-swiat.md`): `Data/QuestPlaces`
   (67 miejsc, w tym 11 tras eskort), `Logic/QuestPlace` (czyste `resolveIn` + `get`/`must`/`path`/`point`/`route`/
   `fromOf`), `tools/quest_places.luau` (gołe x/z questów, błędne id, nieużyte miejsca, kotwice na gołych x/z; `list`).
-- Migracja w `Data/Quests/Main` i `Side` tylko pól współrzędnych: 13 `reach`, 11 eskort (+ trasy), 25 podpowiedzi,
-  6 spotkań, 9 startów towarzyszy; konstruktory `reachAt`, `placed`, `Talk.hintAt/escortAt/joinAt`, encounter `{ at }`.
+- Migracja w `Data/Quests/Main` i `Side` tylko pól współrzędnych: 17 `reach`, 11 eskort (+ trasy), 25 podpowiedzi,
+  7 spotkań, 12 startów towarzyszy; konstruktory `reachAt`, `placed`, `Talk.hintAt/escortAt/joinAt`, encounter `{ at }`.
   Zrzut wszystkich questów przed/po (bez `at`/`route`/`fromAt`) identyczny; `tests/questplace.spec` trzyma tabelę `BEFORE`.
 - Czytelnicy `at`: `UI/QuestText` (reach, eskorta, podpowiedź, `where`), `Logic/Companion` (start, trasa, cel),
   `Logic/QuestSpawns.point` (spotkania, `QuestEncounterService`). `StoryGuide` i `QuestAnchorController` nie czytają
