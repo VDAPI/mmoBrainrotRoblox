@@ -184,7 +184,10 @@ HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, 
 -- (Theme.Padding.Large = MARGIN), Hud/PotionBar (SIZE * 3 + 12: `potions` slots `gap` apart) and, on PC with a mount,
 -- MountGap (Padding.Large) and the mount slot; every part `gap` apart (its UIListLayout), the bar 14 +
 -- Theme.Padding.Medium over the bottom. The widest bar (with the mount) is the zone.
-HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28 })
+-- HUD R02 (package pasek, Hud/SkillBar SET_W / DIVIDER_W): on PC the skills group starts with the set switch (`set`
+-- wide) and has a diamond (`divider` wide) between slots 1-5 and 6-0, each `gap` apart in the list; a tablet and a
+-- phone hide that group, so only PC's width counts them (918 -> 962 at 1920).
+HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28, set = 22, divider = 10 })
 -- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): in the console between the
 -- portrait and the target frame, `pc` (CONSOLE's column width, 22 tall: 85%), bottom-aligned with them.
 HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
@@ -463,13 +466,14 @@ function HudZones.thumb(w: number, h: number): Rect
 	return { left = w * t.x, top = h * t.y, right = w * (t.x + t.w), bottom = h * (t.y + t.h) }
 end
 
--- The action bar's width: the skill slots, the potions and, on PC, the mount.
+-- The action bar's width: the skill slots, the potions and, on PC, the set switch, the divider and the mount.
 function HudZones.actionBarWidth(touch: boolean): number
 	local b = HudZones.ACTION_BAR
 	local skills = b.slots * b.slot + (b.slots - 1) * b.gap
 	local potions = b.potions * b.slot + (b.potions - 1) * b.gap
 	local width = skills + b.gap + MARGIN + b.gap + potions
 	if not touch then
+		width += b.set + b.gap + b.divider + b.gap
 		width += b.gap + MARGIN + b.gap + b.slot
 	end
 	return width
