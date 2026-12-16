@@ -1400,13 +1400,6 @@ T.describe("Data: Cleric tree (drzewka 2.0)", function()
 	-- Fields of the mechanics packages still in work (SPEC §3: B, J, H, G2, D, M2, J2, the Warrior's stillStance):
 	-- hook -> package. A hook leaves this list when its receiver lands in the code (the test below then fails here).
 	local PENDING_HOOKS: { [string]: string } = {
-		resetOnce = "G2",
-		selfShare = "G2",
-		nextHealBoost = "G2",
-		freeOpen = "G2",
-		hpCost = "H",
-		strikeCount = "H",
-		damageHealsParty = "H",
 		markDash = "M2",
 		killMomentum = "M2",
 		lastWord = "M2",
@@ -1419,11 +1412,6 @@ T.describe("Data: Cleric tree (drzewka 2.0)", function()
 		soloArena = "D",
 		wardenMark = "D",
 		stillStance = "Warrior",
-		misfortuneOnSkill = "J",
-		blackCat = "J",
-		illOmen = "J",
-		exposedCrit = "J",
-		cursedChance = "J",
 		dodgeCrit = "J2",
 		helpfulMiss = "J2",
 		favored = "J2",

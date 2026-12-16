@@ -693,9 +693,9 @@ local healer: Types.DirectionDef = {
 						values = { hpCost = 1.5 },
 						passive = hooks({ hpCost = "hpCost" }),
 					}),
-					node(H, "rhythm", "passive", "≡", { -- pakiet H
+					node(H, "rhythm", "modify", "≡", { -- pakiet H
 						values = { rhythm = 8 },
-						passive = hooks({ strikeCount = "rhythm" }),
+						modify = { skill = "holyStrike", bp = { strikeCount = { every = 3, hpPct = 8, radius = 15 } } },
 					}),
 				},
 				{
@@ -979,7 +979,7 @@ local slayer: Types.DirectionDef = {
 				{
 					node(S, "pierce", "modify", "→", { -- pakiet B
 						values = { pierce = 60 },
-						modify = { skill = "lightRay", bp = { pierce = ref("pierce") } },
+						modify = { skill = "lightRay", bp = { pierceMarked = { pct = 60, reach = 8 } } },
 					}),
 				},
 				{
@@ -987,12 +987,12 @@ local slayer: Types.DirectionDef = {
 						modify = { skill = "radiance", bp = { centerOnTarget = 25 } },
 					}),
 					node(S, "blindingRing", "modify", "○", { -- pakiet B
-						modify = { skill = "blindingLight", bp = { selfRing = { radius = 8, mul = 0.6 } } },
+						modify = { skill = "blindingLight", bp = { selfRing = { radius = 8, duration = 0.6 } } },
 					}),
 				},
 				{
 					node(S, "scorch", "modify", "☀", { -- pakiet B
-						modify = { skill = "lightRay", bp = { rampSameTarget = { pct = 8, max = 40 } } },
+						modify = { skill = "lightRay", bp = { rampSameTarget = { step = 8, max = 40 } } },
 					}),
 				},
 				{
@@ -1007,7 +1007,7 @@ local slayer: Types.DirectionDef = {
 					keystone(S, "zenith", "☀", { -- pakiet B
 						modify = {
 							skill = "lightRay",
-							bp = { beam = { perSecond = 10, max = 60, jumps = 2, radius = 8 } },
+							bp = { beam = { growth = 10, max = 60, jumps = 2, radius = 8, silence = 3 } },
 						},
 					}),
 				},
