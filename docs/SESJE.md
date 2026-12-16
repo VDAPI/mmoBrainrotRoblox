@@ -17737,3 +17737,12 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   `Logic/{TownGen/Props,TownLamps,TownTerrain,TownSketch,TownSpots,StonePlaces}.luau`, `Data/Tutorial.luau`,
   `Localization/{pl,en}.luau`, testy, `wiki/public/img/maps/city.svg`, dane wiki, `docs/{MAPA-KODU,JAK-DODAC}.md`,
   `docs/miasto/{MIASTO.md,plan_B_top.png}`.
+
+## Otwarty świat S1: prototyp (2026-12-16, wątek „Zaplanuj otwarty świat bez portali”)
+Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLayout`, `Data/WorldWays`, `Data/Terrain/Passes`,
+`Logic/{WorldSeam,TownWays,PassTerrain,PassGap,WorldRegions,LightBlend,WorldPerf}`, `World/PassWriter`,
+`Services/RegionWatcherService`, `UI/WorldPos`, `Controllers/{WorldPosController,WalkPerfController}`, admin
+`/walkperf`, log startu `[S1 pomiar]`, testy `openworld/worldseam/passterrain/worldregions/lightblend`. Zmienione:
+`Data/{Maps,Portals,Terrain/meadows,Terrain/duskwood}`, `TownTerrain`, `TownGen`, pisarze terenu, `TravelService`
+(`ArriveOnMap`), `ZoneService`, `MapRoute`, `WorldService`, kontrolery świata/dźwięku/dekoracji. Pomiar i progi:
+`docs/zespol/swiat/S1-POMIAR.md`. Nie widziane w Studio.

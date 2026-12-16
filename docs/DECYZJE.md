@@ -8012,3 +8012,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Kompanii”; Kamień Mapy w mieście ma też targ, Wysoki Brzeg, 4 mosty i Staw Maga (`TownSpots`: id mostu = 6 studów za
   końcem wschodnim, `<id>-` za zachodnim). Ramki `UiArt` mapy miasta nie zmieniam (generowana; stary obrazek ma zostać
   odrzucony do nowego importu, który weźmie kadr 1200 z `city.svg`). `validate.py` i `render.py` usunięte.
+- 2026-12-16 (otwarty świat S1, prototyp): miasto + Łąki + Bór w jednym ciągłym terenie, włączane atrybutem
+  Workspace `VaelOpenWorld = true` (Studio, tryb edycji, przed Play); bez atrybutu gra działa jak dotąd. Wyjątek od
+  „Data bez API Roblox”: `Data/WorldLayout` czyta ten jeden atrybut (pcall, w Lune wyłączone). Offsety prototypu:
+  Łąki (1608, 0), Bór (-400, -1952) (siatka 4 st.). Portale city↔meadows i city↔duskwood znikają, zastępują je
+  przejścia z `Data/WorldWays` (brama wschodnia → kanion Łąk, brama NW → Wilczy Wąwóz). `location.map` ustawia
+  `RegionWatcherService` po pozycji (histereza 24 st.). Pisarze terenu przycinają margines na stykach (`WorldSeam`).
