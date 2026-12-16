@@ -397,14 +397,14 @@ add("frame_royal", "frame", 300, "👑", "#E8C25A", {
 })
 -- Q-nagrody (2026-12-16, docs/zespol/questy/R01/nagrody.md proposal 8, owner: the chronicle's look on the account): one
 -- portrait frame per region for all its side arcs (the region's title, side_region_<region>, stays on the character)
-add("frame_region_meadows", "frame", 0, "❀", "#5E8A3A", {
+add("frame_region_meadows", "frame", 0, "✽", "#5E8A3A", {
 	color2 = "#E8C25A",
-	frame = { stroke = "#5E8A3A", stroke2 = "#E8C25A", thickness = 4, ornament = "❀" },
+	frame = { stroke = "#5E8A3A", stroke2 = "#E8C25A", thickness = 4, ornament = "✽" },
 	obtain = { region = "meadows" },
 })
-add("frame_region_duskwood", "frame", 0, "✦", "#3A2E5A", {
+add("frame_region_duskwood", "frame", 0, "◈", "#3A2E5A", {
 	color2 = "#CFC8F0",
-	frame = { stroke = "#3A2E5A", stroke2 = "#CFC8F0", thickness = 4, ornament = "✦", glow = true },
+	frame = { stroke = "#3A2E5A", stroke2 = "#CFC8F0", thickness = 4, ornament = "◈", glow = true },
 	obtain = { region = "duskwood" },
 })
 add("frame_region_ashen", "frame", 0, "♨", "#4A2418", {
