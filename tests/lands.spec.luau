@@ -29,7 +29,10 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 local SEAM = 2.5 -- studs: the two grounds meet within this where they touch
 local MAX_SLOPE = 35 -- degrees over STRIDE studs: the roads stay walkable
 local STRIDE = 8
-local PART_BUDGET = 3000 -- server parts of a land's builds (shell + detail, the trees' shells)
+-- server parts of a land's builds (shell + detail, the trees' shells). Owner 2026-12-17: +1200 for the farmland
+-- between the seam and the village (Logic/FarmBuild's lean set: ~100 strips, hedges, 2 hamlets, a farmstead; its
+-- oaks, wells, carts, haystacks and scarecrows are kit models counted by their stand-in pieces), docs/DECYZJE.md
+local PART_BUDGET = 4200
 
 local land = assert(Lands.get("millvale"), "Data/Lands has millvale")
 local L = assert(LandTerrain.get("millvale"))
@@ -37,8 +40,9 @@ local data = LandTerrain.data("millvale")
 
 -- The city's ground in world studs with the ways' cuttings (TownTerrain bakes them in only with the switch on).
 local CUTS = TownWays.cuts(true)
+-- (owner 2026-12-17: the open world's ground, its south edge open onto Mill Vale's fields, Logic/TownTerrain)
 local function cityHeight(x: number, z: number): number
-	local h = TownTerrain.heightAt(x, z)
+	local h = TownTerrain.openHeight(x, z)
 	for _, cut in CUTS do
 		h = TownWays.apply(cut, x, z, h, math.huge, 0)
 	end

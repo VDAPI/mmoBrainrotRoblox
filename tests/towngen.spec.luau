@@ -34,6 +34,7 @@ local BUDGET: { [string]: { number } } = {
 	plaza = { 6, 4, 0 }, -- 2026-12-16: the Rynek's planters (a tree), benches, cart, barrels and crates
 	waterwheel = { 0, 40, 0 }, -- R06 follow-up: the Forge's water wheel
 	field = { 60, 20, 0 },
+	farmland = { 60, 140, 0 }, -- owner 2026-12-17: one furlong (Logic/FarmBuild): its strips, hedges, walls and oaks
 	forest = { 140, 0, 0 },
 	outside = { 80, 260, 120 },
 	cemetery = { 40, 200, 160 },

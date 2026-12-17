@@ -10,6 +10,7 @@
 -- Pure (Lune). World/LandWriter writes it, Logic/LandGen stands its Builds on it, Logic/FillerTerrain blends the
 -- mountains into its edge.
 
+local Farmland = require("./Farmland")
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local MeadowsTerrain = require("./MeadowsTerrain")
@@ -53,6 +54,7 @@ export type Land = {
 	water: (x: number, z: number) -> number?,
 	isWater: (x: number, z: number) -> boolean,
 	slope: (x: number, z: number, step: number?) -> number,
+	materialAt: (x: number, z: number, h: number, slope: number, info: any) -> string,
 	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
 	blockTop: (x0: number, z0: number, side: number) -> number,
 	-- world studs in, world y out
@@ -62,8 +64,14 @@ export type Land = {
 -- The city's ground in world studs with the walked ways' cuttings (baked into TownTerrain only with the open world on).
 local function cityHeight(): (x: number, z: number) -> number
 	local cuts: { TownWays.Cut } = if WorldLayout.proto then {} else TownWays.cuts(true)
+	-- owner 2026-12-17: the open world's city ground (its south edge open onto the land's fields) whatever the place
+	local ground: (x: number, z: number) -> number = if WorldLayout.proto
+		then function(x: number, z: number): number
+			return TownTerrain.heightAt(x, z)
+		end
+		else TownTerrain.openHeight
 	return function(x: number, z: number): number
-		local h = TownTerrain.heightAt(x, z)
+		local h = ground(x, z)
 		for _, cut in cuts do
 			h = TownWays.apply(cut, x, z, h, math.huge, 0)
 		end
@@ -225,6 +233,18 @@ function LandTerrain.get(id: string): Land?
 		return math.sqrt(gx * gx + gz * gz)
 	end
 
+	-- owner 2026-12-17: the farmland's paint (Data/Farmland: stubble, ploughed earth) over the shape's materials, off
+	-- the roads, the water and steep ground (a land exists only with the open world, so its farmland always paints)
+	local paint = Farmland.paint(id, true)
+	local function materialAt(x: number, z: number, h: number, sl: number, info: any): string
+		local mat = T.materialAt(x, z, h, sl, info)
+		local field = paint(x, z)
+		if field and sl < 0.45 and levelOf(h, info) == nil and T.roadDistance(x, z) > 1 then
+			return field
+		end
+		return mat
+	end
+
 	local L: Land = {
 		land = land,
 		T = T,
@@ -238,8 +258,9 @@ function LandTerrain.get(id: string): Land?
 			return water(x, z) ~= nil
 		end,
 		slope = slope,
+		materialAt = materialAt,
 		voxels = function(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number)
-			return TerrainLayers.voxels(sample, T.materialAt :: any, function(_x, _z, h, info): number?
+			return TerrainLayers.voxels(sample, materialAt :: any, function(_x, _z, h, info): number?
 				return levelOf(h, info)
 			end, x0, z0, nx, nz, yBottom, ny)
 		end,

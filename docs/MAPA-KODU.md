@@ -53,6 +53,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
 - **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.
+  Pola wokół miasta (pierścień miasta i Dolina Młyńska): `Data/Farmland` (generuje `tools/maps/farmland_gen.luau`) →
+  `Logic/Farmland` → `Logic/FarmBuild` (z `TownGen/Outside` i `LandGen`); podgląd `tools/maps/farmview.luau` + `farmtop.py`.
   Punkty orientacyjne otwartego świata (modele Blendera `world_*_01`): `Data/WorldModels` → `Logic/WorldModels` →
   `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`).
 - **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe`, `LookWindow` →

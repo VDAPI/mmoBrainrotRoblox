@@ -13,6 +13,7 @@
 -- Open world S1 prototype (Data/WorldLayout): outside the walls the walked passes from the city's gates (Logic/PassTerrain,
 -- Wolf Gorge from the north-west gate) take over the ground near their corridors, after the moat and before the ramps.
 
+local Farmland = require("./Farmland")
 local KitSeat = require("./KitSeat")
 local LotPads = require("./LotPads")
 local PassTerrain = require("./PassTerrain")
@@ -21,6 +22,8 @@ local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
 local TownModels = require("./TownModels")
 local TownWays = require("./TownWays")
+local Lands = require("../Data/Lands")
+local WorldLayout = require("../Data/WorldLayout")
 
 local TownTerrain = {}
 
@@ -105,7 +108,34 @@ local CUTS = TownWays.active
 local MOAT_CLEAR = T.moat.center + T.moat.half
 local cutsReady = false
 
-local function plan(x: number, z: number, noRamps: boolean?, passes: { PassTerrain.Pass }?): (number, boolean, boolean)
+-- Owner 2026-12-17 (farmland round the city): with the open world the city's south edge meets Mill Vale's fields
+-- (Data/Lands), so the outer rim does not rise there: the ground swells only OPEN_SOUTH_RISE studs towards the seam
+-- (the fields run on over it); the east, west and north edges keep the rim. Prototype off: the rim on every side.
+TownTerrain.OPEN_SOUTH_RISE = 5
+local function southOpen(on: boolean?): boolean
+	local layout = if on == nil then WorldLayout.proto else on
+	return layout and Lands.at(0, city.size / 2 + 4, layout) ~= nil
+end
+local OPEN_SOUTH = southOpen()
+TownTerrain.southOpen = southOpen
+
+-- The outer rim's rise at (x, z) outside the walls (map-relative studs).
+local function rimRise(x: number, z: number, open: boolean): number
+	local o = T.outside
+	if not open then
+		return math.max(0, math.max(math.abs(x), math.abs(z)) - o.riseFrom) * o.rise
+	end
+	local r = math.max(0, math.max(math.abs(x), -z) - o.riseFrom) * o.rise
+	return math.max(r, smoothstep((z - o.riseFrom) / 80) * TownTerrain.OPEN_SOUTH_RISE)
+end
+
+local function plan(
+	x: number,
+	z: number,
+	noRamps: boolean?,
+	passes: { PassTerrain.Pass }?,
+	open: boolean?
+): (number, boolean, boolean)
 	local h = 0
 	local free = true
 	local wet = false
@@ -113,7 +143,7 @@ local function plan(x: number, z: number, noRamps: boolean?, passes: { PassTerra
 	local inside = TownGeom.inPoly(city.wall, x, z)
 	if not inside then
 		local o = T.outside
-		local rise = math.max(0, math.max(math.abs(x), math.abs(z)) - o.riseFrom) * o.rise
+		local rise = rimRise(x, z, if open == nil then OPEN_SOUTH else open)
 		local hills = o.base + o.amp * TownTerrain.noise(x / o.scale, z / o.scale, o.seed) + rise
 		h = math.max(h, smoothstep(dWall / o.fade) * hills)
 	else
@@ -193,8 +223,10 @@ function TownTerrain.planHeight(x: number, z: number, noRamps: boolean?): number
 end
 
 -- Open world S1: the plan's ground with the open world's passes over it, whatever the place's switch (tests).
+-- (and the south edge open onto Mill Vale, owner 2026-12-17)
+local OPEN_PASSES = PassTerrain.forMap("city", true)
 function TownTerrain.openHeight(x: number, z: number): number
-	return (plan(x, z, nil, PassTerrain.forMap("city", true)))
+	return (plan(x, z, nil, OPEN_PASSES, southOpen(true)))
 end
 
 -- The bases of the city's small props that stand on the ground (each { x, z, radius }): the street lamps' posts, the
@@ -211,6 +243,12 @@ function TownTerrain.propBases(): { { number } }
 		-- the farmyard's well, 6 studs in front of its middle (Logic/TownGen/Outside)
 		local r = math.rad(f.rot)
 		table.insert(out, { f.x + math.sin(r) * 6, f.z + math.cos(r) * 6, KitSeat.WELL })
+	end
+	-- owner 2026-12-17: the wells of the farmland's hamlets (on their green's middle) and farmsteads (Logic/FarmBuild)
+	for _, site in Farmland.sites("city") do
+		local r = math.rad(site.rot)
+		local d = if site.kind == "hamlet" then 0 else 6
+		table.insert(out, { site.x + math.sin(r) * d, site.z + math.cos(r) * d, KitSeat.WELL })
 	end
 	return out
 end
@@ -438,9 +476,8 @@ end)
 local GARDENS = polys(city.gardens, function(g)
 	return GARDEN_MATERIAL[g.kind] or LAWN
 end)
-local FIELDS = polys(city.outside.fields, function(f)
-	return if f.crop == "ploughed" then "Ground" else LAWN
-end)
+-- owner 2026-12-17: the farmland round the walls (Data/Farmland: ploughed earth, the stubble's straw) per layout
+local PAINT = Farmland.paint("city")
 -- (open world S1: with the roads along the cuttings, Logic/TownWays)
 local roadList: { any } = table.clone(city.outside.roads)
 for _, road in TownWays.roads(CUTS) do
@@ -464,7 +501,15 @@ end
 -- Surface material at (x, z) for ground height `h` and slope `slope` (rise per stud; 0 when unknown).
 -- First match wins: river bed, arena sand (W28: its forecourt paved), squares, ramps, streets, river banks, steep ground (rock), gardens,
 -- cemetery, then the base: lawn inside the walls; moat, roads, fields and forest outside (no Grass anywhere: LAWN).
-function TownTerrain.materialAt(x: number, z: number, h: number, slope: number, passes: { PassTerrain.Pass }?): string
+-- `open` (nil = the running place): the open world's farmland and south edge (owner 2026-12-17), for the tools.
+function TownTerrain.materialAt(
+	x: number,
+	z: number,
+	h: number,
+	slope: number,
+	passes: { PassTerrain.Pass }?,
+	open: boolean?
+): string
 	local river = T.river
 	if h < river.water then
 		return "Mud"
@@ -510,11 +555,18 @@ function TownTerrain.materialAt(x: number, z: number, h: number, slope: number, 
 	if math.abs(dWall - T.moat.center) < T.moat.half then
 		return "Mud"
 	end
-	local road = hit(ROADS, x, z) or hit(FIELDS, x, z)
+	local road = hit(ROADS, x, z)
 	if road then
 		return road
 	end
-	if math.max(math.abs(x), math.abs(z)) >= city.outside.forestStart then
+	local field = if open == nil then PAINT(x, z) else Farmland.paint("city", open)(x, z)
+	if field then
+		return field
+	end
+	local edge = if (if open == nil then OPEN_SOUTH else southOpen(open))
+		then math.max(math.abs(x), -z)
+		else math.max(math.abs(x), math.abs(z))
+	if edge >= city.outside.forestStart then
 		return if TownTerrain.noise(x / 17, z / 17, 11) > 0.7 then "Mud" else LAWN
 	end
 	return LAWN

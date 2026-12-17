@@ -6,7 +6,7 @@
 -- on, so its deck collides, and the forest keeps off that way's cutting (Logic/TownWays).
 
 local Blueprint = require("./Blueprint")
-local Fill = require("./Fill")
+local FarmBuild = require("../FarmBuild")
 local Houses = require("./Houses")
 local KitSeat = require("../KitSeat")
 local Palette = require("./Palette")
@@ -15,6 +15,7 @@ local PassTerrain = require("../PassTerrain")
 local Props = require("./Props")
 local Structures = require("./Structures")
 local TownGeom = require("../TownGeom")
+local TownTerrain = require("../TownTerrain")
 local TownWays = require("../TownWays")
 local WorldLayout = require("../../Data/WorldLayout")
 
@@ -335,81 +336,14 @@ local function ruin(r: any, ground: Ground): Build
 	return { name = "Ruin", bp = bp, at = { x = r.x, y = y0, z = r.z, rot = 0 }, tag = "outside" }
 end
 
-type Crop = { gap: number, w: number, h: number, c: string, m: string }
-local CROPS: { [string]: Crop } = {
-	wheat = { gap = 3, w = 2.6, h = 2.2, c = "#C8A85A", m = "Grass" },
-	barley = { gap = 3, w = 2.6, h = 1.8, c = "#D2C285", m = "Grass" },
-	flax = { gap = 2.8, w = 2.3, h = 1.6, c = "#7088B0", m = "Grass" },
-	cabbage = { gap = 3, w = 1.8, h = 0.9, c = "#5E8A4A", m = "LeafyGrass" },
-	ploughed = { gap = 2.4, w = 1.3, h = 0.5, c = "#4A3A2A", m = "Ground" },
-}
-
--- Crop rows following the field direction and the ground slope; fallow land gets tufts and flowers.
-local function field(f: any, ground: Ground): Build
-	local cx, cz = Fill.centroid(f.poly)
-	local y0 = ground(cx, cz)
-	local bp = Blueprint.new(f.seed)
-	local lp = Fill.localPoly(f.poly, cx, cz)
-	local function gy(x: number, z: number): number
-		return ground(cx + x, cz + z) - y0
-	end
-	local crop = CROPS[f.crop]
-	if crop then
-		-- 2026-12-16 (Studio, plan B: the city over its part limit): every other row is the client's detail (built near
-		-- the camera, TownDetailController); from afar the field reads by its painted ground and the server's rows
-		for ri, r in Fill.rows(lp, f.rows, crop.gap, 1.2) do
-			local lod: Blueprint.Lod = if ri % 2 == 0 then "detail" else "shell"
-			local len = math.sqrt((r[3] - r[1]) ^ 2 + (r[4] - r[2]) ^ 2)
-			local n = math.max(1, math.ceil(len / 22))
-			for k = 0, n - 1 do
-				local t0, t1 = k / n, (k + 1) / n
-				local ax, az = r[1] + (r[3] - r[1]) * t0, r[2] + (r[4] - r[2]) * t0
-				local bx, bz = r[1] + (r[3] - r[1]) * t1, r[2] + (r[4] - r[2]) * t1
-				bp:beam(
-					ax,
-					gy(ax, az) + crop.h / 2 - 0.2,
-					az,
-					bx,
-					gy(bx, bz) + crop.h / 2 - 0.2,
-					bz,
-					crop.w,
-					s({ c = bp:jitter(crop.c, 0.06), m = crop.m }, lod),
-					crop.h
-				)
-			end
-		end
-	else
-		-- 2026-12-16 (Studio: grass cubes): fallow land grows clumps of wild flowers (the kit's undergrowth)
-		for i, p in Fill.scatter(lp, bp.rng, 9, 2) do
-			if i > 8 then
-				break
-			end
-			local y = gy(p[1], p[2])
-			bp:beginKit("under:wildflowers", p[1], y, p[2], 1, "detail")
-			bp:add(
-				"ball",
-				1.8,
-				0.9,
-				1.8,
-				p[1],
-				y + 0.3,
-				p[2],
-				0,
-				0,
-				0,
-				s({ c = bp:jitter("#8A9A50", 0.12), m = "LeafyGrass" }, "detail")
-			)
-			bp:endKit()
-		end
-	end
-	return { name = f.id, bp = bp, at = { x = cx, y = y0, z = cz, rot = 0 }, tag = "field" }
-end
-
 -- Forest band: trees on a jittered grid where max(|x|, |z|) passes forestStart (with a ragged edge), kept off
 -- the roads, the river, the farms, the windmill and the ruin. One Build per 100x100 tile.
-local function forest(city: any, ground: Ground, out: { Build })
+-- Owner 2026-12-17: with the open world the band along the south edge gives way to the farmland that runs on into
+-- Mill Vale (Logic/TownTerrain.southOpen, Data/Farmland); its east, west and north stay wooded.
+local function forest(city: any, ground: Ground, out: { Build }, on: boolean?)
 	local o2 = city.outside
 	local start = o2.forestStart
+	local southOpen = TownTerrain.southOpen(on)
 	local half = city.size / 2
 	local spacing = 17
 	local clear: { { number } } = { { o2.windmill.x, o2.windmill.z, 30 }, { o2.ruin.x, o2.ruin.z, 22 } }
@@ -417,7 +351,8 @@ local function forest(city: any, ground: Ground, out: { Build })
 		table.insert(clear, { f.x, f.z, 32 })
 	end
 	local river = city.terrain.river
-	local passes = PassTerrain.forMap("city")
+	local passes = PassTerrain.forMap("city", on)
+	local cuts = if on == nil then TownWays.active else TownWays.cuts(on)
 	local tiles: { [string]: any } = {}
 	local rng = Blueprint.new(8080).rng
 	local x = -half + spacing / 2
@@ -426,7 +361,7 @@ local function forest(city: any, ground: Ground, out: { Build })
 		while z < half do
 			local px = x + rng:float(-0.35, 0.35) * spacing
 			local pz = z + rng:float(-0.35, 0.35) * spacing
-			local edge = math.max(math.abs(px), math.abs(pz))
+			local edge = if southOpen then math.max(math.abs(px), -pz) else math.max(math.abs(px), math.abs(pz))
 			local ok = edge >= start + rng:float(-14, 14) and edge < half - 2
 			if ok then
 				for _, c in clear do
@@ -449,7 +384,7 @@ local function forest(city: any, ground: Ground, out: { Build })
 			end
 			if ok then
 				-- open world S1: off the floor and the banks of a walked way's cutting
-				for _, cut in TownWays.active do
+				for _, cut in cuts do
 					if TownGeom.lineDist(cut.pts, px, pz) < cut.half + cut.bank then
 						ok = false
 						break
@@ -539,7 +474,34 @@ end
 Outside.barn = barn
 Outside.ruin = ruin
 
-function Outside.all(city: any, ground: Ground): { Build }
+-- Where a farmland cottage, tree or prop of the ring may stand (Logic/FarmBuild): off the moat, the gate roads (and
+-- the walked ways' cuttings), the river, inside the square's forest edge.
+local function farmFree(city: any, on: boolean?): (x: number, z: number) -> boolean
+	local cuts = if on == nil then TownWays.active else TownWays.cuts(on)
+	local moat = city.terrain.moat
+	return function(x: number, z: number): boolean
+		if TownGeom.inPoly(city.wall, x, z) or TownGeom.edgeDist(city.wall, x, z) < moat.center + moat.half + 5 then
+			return false
+		end
+		if math.max(math.abs(x), math.abs(z)) > city.size / 2 - 8 then
+			return false
+		end
+		for _, road in city.outside.roads do
+			if TownGeom.lineDist(road.pts, x, z) < road.w / 2 + 3 then
+				return false
+			end
+		end
+		for _, cut in cuts do
+			if TownGeom.lineDist(cut.pts, x, z) < cut.half + cut.bank then
+				return false
+			end
+		end
+		return (TownTerrain.water(x, z)) > city.terrain.river.bank + 4
+	end
+end
+
+-- `on` (nil = the running place): the layout of the open world (the tools draw the prototype in Lune).
+function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 	local out: { Build } = {}
 	local o2 = city.outside
 	for _, road in o2.roads do
@@ -550,10 +512,16 @@ function Outside.all(city: any, ground: Ground): { Build }
 		farm(f, i, ground, out)
 	end
 	table.insert(out, ruin(o2.ruin, ground))
-	for _, f in o2.fields do
-		table.insert(out, field(f, ground))
+	-- owner 2026-12-17: the farmland round the walls (Data/Farmland; was a ring of 48-stud cells, o2.fields)
+	for _, b in
+		FarmBuild.all("city", ground, on, {
+			tags = { field = "farmland", home = "outside", yard = "outside" },
+			free = farmFree(city, on),
+		})
+	do
+		table.insert(out, b :: any)
 	end
-	forest(city, ground, out)
+	forest(city, ground, out, on)
 	return out
 end
 
