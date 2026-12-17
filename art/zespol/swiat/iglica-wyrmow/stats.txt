@@ -1,0 +1,10 @@
+v01 tris=14986 zmax=335.9
+Iglica_jajo 720
+Iglica_lod 2613
+Iglica_lod_blask 3944
+Iglica_luska 1552
+Iglica_ogien 135
+Iglica_skala 3528
+Iglica_skala_jasna 1498
+Iglica_snieg 564
+Iglica_zelazo 432
