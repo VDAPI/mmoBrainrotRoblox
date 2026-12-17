@@ -51,9 +51,9 @@ sekrety, tunele, zejścia do jaskiń).
 | 2 | Ścieżka Przemytników | Łąki → Bór | ścieżka przez Kryjówkę Przemytników (tunel) | 20 |
 | 3 | Stara Sztolnia | Łąki → Pustkowia | tunel ze Starego Wyrobiska do Opuszczonej Kopalni | 45 |
 | 4 | Spalony Bród | Bór → Pustkowia | główny trakt przez kanion z rzeką | 45 |
-| 5 | Wiszący Most | Bór → Pustkowia | boczna droga, most nad kanionem obok Grobowca Morvane | 45 |
+| 5 | Wiszący Most | Bór → Pustkowia | boczna droga, most nad kanionem obok Grobowca Morvane (S5 2026-12-17: `wiszacy_most`, most z desek i lin nad przepaścią 50 st., stada, 2 elity, spadające kamienie) | 45 |
 | 6 | Popielne Schody | Pustkowia → Szczyty | główny trakt po zboczu wulkanu | 70 |
-| 7 | Szlak Olbrzymów | Bór → Szczyty | wysoka ścieżka od Wiedźmich Moczarów do Schroniska | 75 |
+| 7 | Szlak Olbrzymów | Bór → Szczyty | wysoka ścieżka od Wiedźmich Moczarów do Schroniska (S5 2026-12-17: `szlak_olbrzymow`, od drogi Wioski Kultystów: schody, półka nad przepaścią, Schronisko na szczycie, kopce olbrzymów, stada, 2 elity, spadające kamienie) | 75 |
 | 8 | Nadmorski Trakt | Łąki → Wybrzeże Mgieł | główny trakt do portu | – |
 
 **Posterunki i wioski** (wóz, odrodzenie, NPC): Łąki: Posterunek Wąwozu, Wieś Młyńska, Przystań Rybaka; Bór:

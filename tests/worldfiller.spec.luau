@@ -181,7 +181,8 @@ describe("World filler: ground", function()
 			local h = filler.height(x, zFiller)
 			expect({ x, zFiller, math.abs(h - edge) <= 4 }).toEqual({ x, zFiller, true })
 		end
-		for _, x in { -300, 0, 300, 550 } do
+		-- (S5: x -256..320 is Szlak Olbrzymów's strip now)
+		for _, x in { -340, 400, 550 } do
 			seam(x, -2990, -2993) -- Duskwood writes to z -2992
 			seam(x, -3198, -3195) -- the Frost Peaks write from z -3196
 			expect(filler.height(x, -3094) > 150).toBe(true)

@@ -61,6 +61,18 @@ export type Pass = {
 	-- the burnt remains of a timber bridge beside the ford (World/PassWriter): `off` studs right of the way at the
 	-- river's crossing, `width` studs between the two rows of posts
 	ford: { off: number, width: number }?,
+	-- S5: a rope-and-plank bridge over the river's chasm (World/PassWriter, PassTerrain.props) between two positions
+	-- on one straight piece of the way: the deck `half` studs wide each side, sagging `sag` studs in the middle, posts
+	-- with two rope rails and invisible rails outside them, a stone pier at each end
+	bridge: { from: At, to: At, half: number, sag: number }?,
+	-- S5: the ground past the floor's edge on one side (`side` 1 right of the direction of travel, -1 left) runs flat
+	-- for a lip of `lip` studs, then drops `drop` studs (a ledge over a precipice; the invisible wall stands on the
+	-- lip), between two positions, eased in and out over 30 studs
+	ledges: { { from: At, to: At, side: number, drop: number, lip: number } }?,
+	-- S5: giant cairns on the floor's edge: `off` studs right (+) or left (-) of the way, `h` studs tall
+	cairns: { { at: At, off: number, h: number } }?,
+	-- S5: a mountain hut (the Schronisko) `off` studs right (+) or left (-) of the way, its door facing it
+	hut: { at: At, off: number }?,
 }
 
 local passes: { [string]: Pass } = {
@@ -175,6 +187,91 @@ local passes: { [string]: Pass } = {
 			{ from = { 3, 0 }, to = { 8, 0 }, step = 3, riser = 0.5 },
 			{ from = { 11, 0 }, to = { 15, 0 }, step = 3, riser = 0.5 },
 		},
+	},
+	-- Wiszący Most (PLAN §1 pass 5, lvl 45, a side road; §12: a harder shortcut): from Duskwood's main road under the
+	-- Crypt across the Blood Cliffs plateau, up a slate canyon through the east rim to a rope-and-plank bridge over a
+	-- chasm 50 studs deep (a thin stream at its bottom) in the gap between the squares, then down a basalt canyon
+	-- through Ashen's west rim (falling rocks) past the Hot Spring onto the caravan trail. Two narrowings with boulders.
+	wiszacy_most = {
+		way = "wiszacy_most",
+		seed = 151,
+		-- points 1-3 on Duskwood's ground (the road in the cliff cut, the plateau), 11-13 on Ashen's ash plain
+		floor = { 13.7, 21.6, 21, 28, 37, 45, 45.5, 45, 38, 24, 4.5, 4.7, 3.7 },
+		dish = 1,
+		cliff = { width = 12, h = 56, vary = 12, scale = 130 },
+		mountains = { rise = 0.45, max = 40, amp = 12, scale = 110 },
+		reach = { core = 60, fade = 50 },
+		enter = { { 2, 0.2 }, { 3, 0.4 } },
+		leave = { { 10, 0.5 }, { 11, 0.6 } },
+		hollows = { { at = { 5, 0.2 }, half = 22, len = 35 } },
+		narrows = {
+			{ at = { 4, 0.4 }, half = 9, len = 30 },
+			{ at = { 9, 0.5 }, half = 9, len = 35 },
+		},
+		boulders = {
+			{ at = { 4, 0.4 }, off = 10, r = 7, h = 7 },
+			{ at = { 9, 0.5 }, off = -10, r = 7, h = 8 },
+		},
+		walls = { from = { 3, 0.4 }, to = { 10, 0.5 }, gap = 8 },
+		canyons = {
+			duskwood = { land = 3, out = 5, half = 12 },
+			ashen = { land = 11, out = 9, half = 12 },
+		},
+		-- the strip between Duskwood's written square (to x 650) and Ashen's (from 660), south of Spalony Bród's
+		gap = { lo = -1952, hi = -1500 },
+		look = { floor = "Ground", patch = "Mud", rock = "Slate", scree = "Ground", top = "LeafyGrass" },
+		turn = {
+			look = { floor = "Ground", patch = "Basalt", rock = "Basalt", scree = "Slate", top = "Basalt" },
+			from = 0.5,
+			to = 0.7,
+		},
+		-- the chasm: a thin stream 48 studs under the bridge, running north and south along the gap
+		river = { pts = { { 660, -1900 }, { 650, -1744 }, { 642, -1590 } }, half = 10, below = 48, depth = 2 },
+		bridge = { from = { 6, 0.4 }, to = { 7, 0.6 }, half = 3.5, sag = 1.6 },
+	},
+	-- Szlak Olbrzymów (PLAN §1 pass 7, lvl 75; §12): a narrow path from the Cultist Village road north past the
+	-- serpents' pond, up a canyon through Duskwood's north rim, then a stair carved in the rock and a ledge over a
+	-- 40-stud drop to the Schronisko (a mountain hut in a hollow on the top, in the gap between the squares), down
+	-- a canyon through Frostpeak's south rim (falling rocks on the climb and the descent) to the Harpy Rocks. Giant
+	-- cairns mark the path; the ground turns from Duskwood's slate to snow.
+	szlak_olbrzymow = {
+		way = "szlak_olbrzymow",
+		seed = 157,
+		-- points 1-6 on Duskwood's forest floor, 15-19 on Frostpeak's ground by the Harpy Tarn; the top at the hut (11)
+		floor = { 4.3, 4.1, 3.3, 4.4, 6, 8, 24, 40, 56, 68, 80, 74, 52, 26, 3.4, 3.3, 4, 1.5, 3.4 },
+		dish = 1,
+		cliff = { width = 12, h = 58, vary = 12, scale = 120 },
+		mountains = { rise = 0.5, max = 50, amp = 14, scale = 120 },
+		reach = { core = 60, fade = 50 },
+		enter = { { 5, 0.3 }, { 6, 0.3 } },
+		leave = { { 14, 0.5 }, { 15, 0.5 } },
+		hollows = { { at = { 11, 0 }, half = 24, len = 40 } },
+		narrows = {},
+		boulders = {},
+		walls = { from = { 6, 0.3 }, to = { 14, 0.5 }, gap = 6 },
+		canyons = {
+			duskwood = { land = 6, out = 8, half = 8 },
+			frostpeak = { land = 15, out = 13, half = 8 },
+		},
+		-- the strip between Frostpeak's written square (to z -3196) and Duskwood's (from -2992)
+		gap = { lo = -256, hi = 320 },
+		look = { floor = "Ground", patch = "Rock", rock = "Slate", scree = "Ground", top = "Ground" },
+		turn = {
+			look = { floor = "Snow", patch = "Rock", rock = "Rock", scree = "Snow", top = "Snow" },
+			from = 0.4,
+			to = 0.6,
+		},
+		stairs = { { from = { 7, 0 }, to = { 10, 0 }, step = 2.5, riser = 0.6 } },
+		ledges = { { from = { 8, 0.2 }, to = { 10, 0.6 }, side = 1, drop = 40, lip = 7 } },
+		-- at the walls' foot, clear of the walk (the ledge's side keeps none)
+		cairns = {
+			{ at = { 6, 0.6 }, off = 11, h = 12 },
+			{ at = { 9, 0.4 }, off = -11, h = 14 },
+			{ at = { 11, 0.45 }, off = 15, h = 16 },
+			{ at = { 13, 0.4 }, off = -11, h = 13 },
+			{ at = { 14, 0.35 }, off = 11, h = 12 },
+		},
+		hut = { at = { 11, 0 }, off = -15 },
 	},
 }
 

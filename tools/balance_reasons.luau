@@ -70,6 +70,8 @@ local M = {
 		{ path = "Data/HuntShop", omit = { "byKey", "GROUPS" } },
 		-- exp-bor (2026-12-17): moving packs of the hunting grounds (open world only); byArea gathers the regions' tables
 		{ path = "Data/HuntPacks" },
+		-- open world S5: the mountain shortcuts' guard groups, elites and falling rocks (places are geometry)
+		{ path = "Data/WayDangers", omit = { "at", "off", "from", "to" } },
 		-- Hunter A (P0): the rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (init only gathers them),
 		-- P6b the Marksman's node numbers
 		{ path = "Data/HunterRules/Falcon" },
@@ -12703,6 +12705,12 @@ local M = {
 			{
 				session = "2026-12-17",
 				why = "open world S2 (owner 2026-12-15): four wagon-road quests (levels 3, 21, 46, 71; 8-12 kills on the road's hunting grounds) paying 0.12 of expToNext and 0.25 of the base main-quest gold; prototype only, outside the side band split (under 5% of each band's side budget, tests/outposts.spec)",
+			},
+		},
+		["WayDangers:*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §12: the mountain shortcuts are faster but risky, stronger groups, elites, traps): Wiszący Most (lvl 45) 3 packs of 5 hyenas and salamanders at 47-52 + 2 Elites at the bridgeheads, Szlak Olbrzymów (lvl 75) 4 packs of 4-5 yetis, leopards and harpies at 76-82 + a frost giant Elite by the Schronisko and a harpy Elite (the grounds' groups are 1-4); packs respawn 30-45 s (the grounds 18-28), Elites 150-270 s; falling rocks: 18% of max HP within 6 studs after a 1.6 s shadow, one every 5-9 s while a player stands in the zone",
 			},
 		},
 		["HuntPacks:*"] = {

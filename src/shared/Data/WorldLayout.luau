@@ -79,6 +79,9 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	table.freeze({ id = "wilczy_wawoz", from = "city", to = "duskwood", gate = "north" }),
 	table.freeze({ id = "spalony_brod", from = "duskwood", to = "ashen", gate = "" }),
 	table.freeze({ id = "popielne_schody", from = "ashen", to = "frostpeak", gate = "" }),
+	-- S5: the mountain shortcuts (PLAN §1 passes 5 and 7)
+	table.freeze({ id = "wiszacy_most", from = "duskwood", to = "ashen", gate = "" }),
+	table.freeze({ id = "szlak_olbrzymow", from = "duskwood", to = "frostpeak", gate = "" }),
 } :: { Way })
 
 WorldLayout.proto = readFlag()

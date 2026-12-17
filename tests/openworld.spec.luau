@@ -39,7 +39,6 @@ local NEIGHBOUR_GAP = 600 -- ... and are neighbours when no more than this many 
 -- both maps' rims). A later stage cuts the way and removes the line.
 local SHUT: { [string]: string } = {
 	["ashen|meadows"] = "Stara Sztolnia (PLAN §2 pass 3, a tunnel from the Old Quarry: later)",
-	["duskwood|frostpeak"] = "Szlak Olbrzymów (PLAN §2 pass 7, a high path from the Witch Marsh: later)",
 }
 
 local function pairKey(a: string, b: string): string
@@ -267,6 +266,19 @@ local READY: { [string]: () -> string? } = {
 		end
 		return nil
 	end,
+	-- S5: the mountain shortcuts (their ground: tests/przelecze_gorne.spec)
+	wiszacy_most = function()
+		if not WorldLayout.proto then
+			return "the regions' pass overlay needs the prototype switch (covered by tests/przelecze_gorne.spec)"
+		end
+		return nil
+	end,
+	szlak_olbrzymow = function()
+		if not WorldLayout.proto then
+			return "the regions' pass overlay needs the prototype switch (covered by tests/przelecze_gorne.spec)"
+		end
+		return nil
+	end,
 }
 
 -- Walks a way: for each sample the provider of the map whose square holds it (its two maps only), else the gap's.
@@ -439,7 +451,7 @@ describe("Open world S1: squares", function()
 		for _, id in { "city", "meadows", "duskwood", "ashen", "frostpeak" } do
 			expect({ id, WorldLayout.isOpen(id, true) }).toEqual({ id, true })
 		end
-		expect(#WorldWays).toBe(4)
+		expect(#WorldWays).toBe(#WorldLayout.PROTO_WAYS) -- S5: and the mountain shortcuts
 		-- every open map is reached from the city by the ways alone (no portal between open maps)
 		local reached: { [string]: boolean } = { city = true }
 		local grew = true

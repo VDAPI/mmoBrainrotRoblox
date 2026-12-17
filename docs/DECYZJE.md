@@ -8111,3 +8111,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Logic/FrostPacks) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
   (3 st/s, postój 8–16 s), członkowie idą za nim (`Monster.Follow`), walka zatrzymuje marsz. Wystrój expowisk (domy
   potworów) planuje czysty `FrostpeakGen/Homes` po wszystkich Buildach, z budżetem części na expowisko; maxParts bez zmian.
+- 2026-12-17 (świat S5, przełęcze górne, noc/przelecze-gorne): Wiszący Most i Szlak Olbrzymów to zwykłe wpisy
+  `Data/WorldWays` (+ `WorldLayout.PROTO_WAYS`, `Data/Terrain/Passes`), dopisane na końcu; teren, pas między mapami,
+  wypełniacz i ściany biorą je ogólnym kodem przejść. Przepaść pod mostem to „rzeka” przejścia z `below` 48 (strumień na
+  dnie), most to części z `PassTerrain.props` (deski, liny, słupy, filary, niewidzialne poręcze; bez kołysania).
+- 2026-12-17 (S5): półka nad przepaścią = nowe pole `ledges` w `Data/Terrain/Passes` (po jednej stronie płaska krawędź
+  z niewidzialną ścianą, potem spadek 40 st.); Schronisko i kopce olbrzymów to części (`hut`, `cairns`), nie model z Blendera
+  (zostawione dla `modelarz-blender`, PLAN §9).
+- 2026-12-17 (S5): „trudniejsze skróty” (PLAN §12): strażnicy i elity skrótów to stałe grupy (`post`) w `Data/WayDangers`
+  (moduł balansu, wpis w `tools/balance_reasons.luau`), dokładane do `Data/Spawns` tylko przy `WorldLayout.proto`
+  (`Logic/PassDangers`); pułapki to spadające kamienie (`RockfallService`, cień 1,6 s, 18% maks. HP, źródło „world”).
+- 2026-12-17 (S5): „Idź do” (`Logic/MapRoute`) liczy drogę skrótem górskim (`Data/WayDangers`) jako 3× jej długości
+  (`MapRoute.SHORTCUT_COST`): prowadzi głównymi traktami, skrót tylko gdy oszczędza aż tyle (dziś nigdy od spawnu do
+  spawnu). Bez tego „Idź do” wysyłało gracza 70 lvl do Szczytów Szlakiem Olbrzymów (75, elity).

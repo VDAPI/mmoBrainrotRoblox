@@ -2,8 +2,8 @@
 -- Spawners per map id, generated from the named areas and caves (S19, Logic/AreaSpawns): every spawner is
 -- a monster group of 1–4. S134i: a region map also holds its Elite II hideouts' spawners (after the area groups).
 -- Open world (Data/WorldLayout on): a map with ground rules gets its hunting grounds' own groups (Logic/GroundSpawns),
--- then the region's herds (Data/Packs, Logic/FrostPacks); the live game has none (`herds(mapId, on)` gives them
--- to tests with the layout on).
+-- then the region's herds (Data/Packs, Logic/FrostPacks) and the mountain shortcuts' guards (S5, Logic/PassDangers);
+-- the live game has none (`herds(mapId, on)` gives them to tests with the layout on).
 
 local AreaSpawns = require("../Logic/AreaSpawns")
 local Areas = require("./Areas")
@@ -11,6 +11,7 @@ local FrostPacks = require("../Logic/FrostPacks")
 local GroundSpawns = require("../Logic/GroundSpawns")
 local Maps = require("./Maps")
 local Packs = require("./Packs")
+local PassDangers = require("../Logic/PassDangers")
 local Types = require("@self/Types")
 local WorldLayout = require("./WorldLayout")
 
@@ -40,6 +41,10 @@ for mapId, data in Areas.byMap do
 			list = GroundSpawns.apply(data, list)
 		end
 		for _, spawner in herds(mapId) do
+			table.insert(list, spawner)
+		end
+		-- S5: the mountain shortcuts' guard groups and elites on this map's part of them (open world only)
+		for _, spawner in PassDangers.spawners(mapId) do
 			table.insert(list, spawner)
 		end
 		byMap[mapId] = list

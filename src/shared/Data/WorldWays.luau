@@ -140,6 +140,71 @@ local WorldWays: { Way } = {
 		half = 12,
 		blend = { 0.15, 0.85 },
 	},
+	{
+		-- S5: Duskwood's Blood Cliffs -> Wiszący Most (a rope-and-plank bridge over a deep chasm, next to Grobowiec
+		-- Morvane) -> Ashen's west side (lvl 45, the side road; PLAN §1 pass 5, §12: the shortcut is harder). Point 1
+		-- stands on Duskwood's main road below the Crypt (Data/Areas/duskwood, local 660, -6), 2-3 cross the plateau south
+		-- of the Crypt, 3-5 the new canyon through its east rim, 6-8 the bridge (one straight line, the chasm runs north
+		-- and south under point 7 in the gap between the squares), 9-11 a canyon down through Ashen's west rim past the
+		-- Hot Spring, 12-13 onto Ashen's caravan trail. The shape of the ground: Data/Terrain/Passes.
+		id = "wiszacy_most",
+		minLevel = 45,
+		from = "duskwood",
+		to = "ashen",
+		pts = {
+			{ 260, -1958 },
+			{ 290, -1892 },
+			{ 320, -1822 },
+			{ 390, -1790 },
+			{ 470, -1740 },
+			{ 580, -1758 },
+			{ 650, -1744 },
+			{ 720, -1730 },
+			{ 820, -1705 },
+			{ 900, -1722 },
+			{ 960, -1690 },
+			{ 1060, -1680 },
+			{ 1165, -1690 },
+		},
+		half = 12,
+		-- from Duskwood's canyon mouth to Ashen's
+		blend = { 0.2, 0.82 },
+	},
+	{
+		-- S5: Duskwood's north side -> Szlak Olbrzymów (a narrow high path over giant cairns, past the Schronisko hut on
+		-- the top) -> Frostpeak's Harpy Rocks (lvl 75; PLAN §1 pass 7, §12). Point 1 stands on the Cultist Village road
+		-- (the side road from the Witch Marsh's main road), 2-6 run north past the serpents' pond between the Black
+		-- Tooth and the village, 6-8 a canyon up through Duskwood's north rim, 8-11 a carved stair and a ledge over a
+		-- drop up to the hut (point 11, the top, in the gap between the squares), 12-15 down a canyon through
+		-- Frostpeak's south rim, 16-19 west of the Harpy Tarn to the end of the harpy trail.
+		id = "szlak_olbrzymow",
+		minLevel = 75,
+		from = "duskwood",
+		to = "frostpeak",
+		pts = {
+			{ 46, -2282 },
+			{ 10, -2372 },
+			{ -8, -2472 },
+			{ -8, -2572 },
+			{ 20, -2672 },
+			{ 70, -2742 },
+			{ 80, -2832 },
+			{ 70, -2912 },
+			{ 40, -3000 },
+			{ -10, -3060 },
+			{ -30, -3130 },
+			{ -60, -3200 },
+			{ -70, -3290 },
+			{ -80, -3372 },
+			{ -90, -3432 },
+			{ -80, -3532 },
+			{ -50, -3632 },
+			{ 0, -3732 },
+			{ 40, -3782 },
+		},
+		half = 8,
+		blend = { 0.3, 0.8 },
+	},
 }
 
 return WorldWays

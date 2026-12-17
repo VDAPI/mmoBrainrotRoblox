@@ -17864,3 +17864,18 @@ olbrzymów, ścieżki stad i ciosy mamutów, wymyślone smocze sigile, ruiny Str
 po 4–8, które chodzą pętlą (ok. 1,5–1,8× potworów). Pliki: `Logic/FrostPacks.luau`, `Logic/FrostpeakGen/{Homes,init}.luau`,
 `Data/Packs/{init,Types,frostpeak}.luau`, `Data/Spawns/{init,Types}.luau`, `server/Services/MonsterService.luau`,
 `server/Entities/Monster.luau`, `tools/balance_reasons.luau`, test `frostpeak_homes.spec` (nowy).
+
+## 2026-12-17 noc: świat S5, przełęcze górne Wiszący Most i Szlak Olbrzymów (noc/przelecze-gorne)
+
+Prototyp otwartego świata (`VaelOpenWorld`; bez niego gra bez zmian). **Wiszący Most** (Bór → Pustkowia, od 45): z
+głównej drogi pod Grobowcem Morvane przez płaskowyż Krwawych Klifów, łupkowym kanionem we wschodnim brzegu Boru do mostu
+z desek i lin (90 st.) nad przepaścią głęboką na 50 st. ze strumieniem na dnie, bazaltowym kanionem w dół do szlaku
+karawan przy Gorącym Źródle. **Szlak Olbrzymów** (Bór → Szczyty, od 75): wąska ścieżka (8 st. w każdą stronę) od drogi do
+Wioski Kultystów obok stawu węży, kanionem w północnym brzegu Boru, schodami w skale i półką nad przepaścią do Schroniska
+(chata na szczycie, 80 st.), w dół kanionem do Skał Harpii; 5 kopców olbrzymów, teren przechodzi w śnieg. Na obu: mocniejsze
+stada (4–5, poziom przy górnej granicy okolicy), po dwie elity, strefy spadających kamieni.
+- Pliki: `Data/WorldWays.luau`, `Data/WorldLayout.luau`, `Data/Terrain/Passes.luau`, `Logic/PassTerrain.luau` (półki,
+  most, kopce, chata, `deckAt`, `sideAt`), `server/World/PassWriter.luau` (wygląd części), `Data/WayDangers.luau`,
+  `Logic/PassDangers.luau`, `Data/Spawns/init.luau`, `server/Services/RockfallService.luau` (nowe), `Logic/MapRoute.luau`
+  (skrót liczony 3×),
+  `tools/balance_reasons.luau`; testy `przelecze_gorne.spec` (nowy), `openworld.spec`, `worldfiller.spec`.

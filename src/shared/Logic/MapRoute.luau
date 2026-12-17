@@ -15,9 +15,12 @@
 -- bends over the pass, through the way out, on along the rest of the way (its `tail`) on the next map, and so on;
 -- caves, dungeons and every map off the open world stay portal links. `path` and `nextExit` follow the same walk from
 -- the map's spawn. Off, everything is the S25 breadth-first search, unchanged.
+-- S5: a mountain shortcut (a way with dangers, Data/WayDangers: Wiszący Most, Szlak Olbrzymów) counts SHORTCUT_COST
+-- times its walk: Go-to keeps to the main roads and takes a shortcut only where it saves that much.
 
 local Maps = require("../Data/Maps")
 local Portals = require("../Data/Portals")
+local WayDangers = require("../Data/WayDangers")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldRegions = require("./WorldRegions")
 
@@ -45,6 +48,7 @@ type Edge = {
 }
 
 local WAY_PAST = 16 -- studs past the switch point's hysteresis where a way's "way out" stands
+MapRoute.SHORTCUT_COST = 3 -- S5: a mountain shortcut weighs this many times its studs (the risk)
 
 local function layout(on: boolean?): boolean
 	return if on == nil then WorldLayout.proto else on
@@ -398,6 +402,9 @@ worldRoute = function(from: Place, to: Place, open: IsOpen): { Waypoint }?
 				leg += math.sqrt((edge.x - lx) ^ 2 + (edge.z - lz) ^ 2)
 				local ax, az = landing(edge)
 				leg += walked(ax, az, tail)
+				if edge.geo and WayDangers.ways[edge.id] then
+					leg *= MapRoute.SHORTCUT_COST
+				end
 				local total = cost[current] + leg
 				if cost[target] == nil or total < cost[target] then
 					if cost[target] == nil then

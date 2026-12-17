@@ -6,7 +6,8 @@
 --     rest of the pass themselves: Logic/TownTerrain and Logic/RegionTerrain lay the pass over their own ground, so
 --     the three meet exactly), with the pass's river where it crosses the strip,
 --   * the invisible walls on the pass's rims (PassTerrain.walls) and the burnt bridge's timbers by a ford
---     (PassTerrain.props, grey placeholder parts) in Workspace.World.Pass_<way id>,
+--     (PassTerrain.props, grey placeholder parts) in Workspace.World.Pass_<way id>; S5: the rope bridge (planks,
+--     posts, ropes, piers, invisible rails), the giant cairns and the mountain hut of the mountain shortcuts,
 --   * the gaps in both maps' square-edge walls (World/Build.boundary: the city's) between the pass's walls (a region
 --     with a free edge has no square wall; its rim walls across the pass's corridor are left out by RegionLayout).
 -- Called by WorldBuilder.buildLate after the startup build (the strip does not depend on any map's terrain: the
@@ -72,7 +73,24 @@ local function cutEdge(folder: Instance, axis: string, value: number, lo: number
 	return cut
 end
 
--- A charred timber of the burnt bridge (PassTerrain.props): a dark block from a to b.
+-- Looks of the pass's parts (PassTerrain.props): the burnt bridge's charred timbers (S2), the rope bridge, the giant
+-- cairns and the mountain hut (S5). `hidden` = an invisible rail (a "Boundary", WorldBuilder.auditInvisible).
+type PropLook = { name: string, material: Enum.Material, color: Color3, hidden: boolean? }
+local LOOKS: { [string]: PropLook } = {
+	post = { name = "BurntPost", material = Enum.Material.Wood, color = Color3.fromRGB(38, 31, 27) },
+	beam = { name = "BurntBeam", material = Enum.Material.Wood, color = Color3.fromRGB(38, 31, 27) },
+	plank = { name = "BridgePlank", material = Enum.Material.WoodPlanks, color = Color3.fromRGB(128, 96, 64) },
+	timber = { name = "BridgeTimber", material = Enum.Material.Wood, color = Color3.fromRGB(92, 68, 46) },
+	rope = { name = "BridgeRope", material = Enum.Material.Fabric, color = Color3.fromRGB(150, 124, 86) },
+	pier = { name = "BridgePier", material = Enum.Material.Slate, color = Color3.fromRGB(92, 88, 84) },
+	barrier = { name = "Boundary", material = Enum.Material.SmoothPlastic, color = Color3.new(1, 1, 1), hidden = true },
+	stone = { name = "CairnStone", material = Enum.Material.Rock, color = Color3.fromRGB(118, 116, 110) },
+	log = { name = "HutWall", material = Enum.Material.WoodPlanks, color = Color3.fromRGB(104, 76, 50) },
+	roof = { name = "HutRoof", material = Enum.Material.WoodPlanks, color = Color3.fromRGB(66, 50, 40) },
+	chimney = { name = "HutChimney", material = Enum.Material.Cobblestone, color = Color3.fromRGB(108, 104, 98) },
+}
+
+-- One part of the pass (PassTerrain.props): a block from a to b, `w` wide and `h` (default `w`) high across.
 local function timber(folder: Folder, prop: PassTerrain.Prop)
 	local a = Vector3.new(prop.a[1], prop.a[2], prop.a[3])
 	local b = Vector3.new(prop.b[1], prop.b[2], prop.b[3])
@@ -80,14 +98,22 @@ local function timber(folder: Folder, prop: PassTerrain.Prop)
 	if dir.Magnitude < 0.5 then
 		return
 	end
+	local look = LOOKS[prop.kind] or LOOKS.beam
 	local up = if math.abs(dir.Unit.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
 	local p = Instance.new("Part")
-	p.Name = if prop.kind == "post" then "BurntPost" else "BurntBeam"
+	p.Name = look.name
 	p.Anchored = true
-	p.Material = Enum.Material.Wood
-	p.Color = Color3.fromRGB(38, 31, 27)
-	p.Size = Vector3.new(prop.w, prop.w, dir.Magnitude)
+	p.Material = look.material
+	p.Color = look.color
+	p.Size = Vector3.new(prop.w, prop.h or prop.w, dir.Magnitude)
 	p.CFrame = CFrame.lookAt((a + b) / 2, b, up)
+	if look.hidden then
+		p.Transparency = 1
+		p.CanQuery = false
+		p.CanTouch = false
+	elseif prop.kind == "rope" then
+		p.CanCollide = false -- the invisible rails hold the walker; the ropes only show
+	end
 	p.Parent = folder
 end
 

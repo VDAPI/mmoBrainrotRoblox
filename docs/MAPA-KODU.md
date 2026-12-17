@@ -35,6 +35,9 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   Bór `Logic/PackMove` + `Data/HuntPacks` (`pack`, `Monster.SetPatrol`); Pustkowia `Logic/AshenPatrol` ←
   `WorldGen.packPlan` (`Logic/AshenGen/Grounds`), liczby `Data/Areas/ashen` `packs` (`patrol`, pauzy na punkt w
   `SetPatrol`); Szczyty `Logic/FrostPacks` + `Data/Packs/` (`herd`/`herdRoute`, `Spawns.herds`, `Monster.Follow`).
+  Skróty górskie (S5, Wiszący Most, Szlak Olbrzymów): strażnicy i elity `Data/WayDangers` → `Logic/PassDangers`
+  (`Spawns`, `post`), spadające kamienie `RockfallService`; teren, most, półka, kopce i Schronisko
+  `Data/Terrain/Passes` → `Logic/PassTerrain` (`props`, `deckAt`) → `World/PassWriter`.
   Boss świata: `Data/WorldBoss`, `Logic/WorldBoss`, zbiórka między serwerami `Logic/WorldBossGather`, HUD
   `Hud/WorldBossPanel` i linia w `Hud/TimerPanel`, karta `WorldMap/CreatureCards.worldBoss`.
 - **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →

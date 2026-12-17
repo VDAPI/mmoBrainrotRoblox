@@ -12,6 +12,9 @@
 --   * the tests (tests/passterrain.spec, tests/regionpass.spec).
 -- S2: a pass may join two regions (both ends canyons through their rims), climb in stairs, cross a shallow river and
 -- change its look along the way (Data/Terrain/Passes `look`, `turn`, `stairs`, `river`, `ford`).
+-- S5 (the mountain shortcuts): a deep river chasm crossed by a rope-and-plank bridge (`bridge`: its parts in `props`,
+-- its walking surface in `deckAt`), ledges over a drop on one side (`ledges`), giant cairns and a mountain hut
+-- (`cairns`, `hut`: parts in `props`).
 --
 -- Along the way: the floor height is interpolated between the way points' `floor` values; the floor is `half` wide
 -- each side (the way's half-width, wider in a hollow, narrower at a narrowing) and dishes up `dish` studs to its
@@ -46,7 +49,10 @@ export type Way = WorldWays.Way
 
 export type Boulder = { x: number, z: number, s: number, r: number, h: number }
 -- a timber of the burnt bridge: from a to b ({ x, y, z } world studs), `w` studs thick, `kind` "post" | "beam"
-export type Prop = { kind: string, a: { number }, b: { number }, w: number }
+-- S5: a block of the rope bridge, a cairn or the hut: `w` studs wide (horizontal, across a -> b), `h` studs high
+-- (default `w`); kinds "plank", "timber", "rope", "pier", "barrier" (an invisible rail), "stone", "log", "roof",
+-- "chimney" (World/PassWriter gives each its look)
+export type Prop = { kind: string, a: { number }, b: { number }, w: number, h: number? }
 
 export type Pass = {
 	id: string,
@@ -70,6 +76,10 @@ export type Pass = {
 	edgeGap: (z: number) -> (number?, number?),
 	edgeGapAt: (axis: string, value: number) -> (number?, number?),
 	props: () -> { Prop },
+	-- S5: the top of the bridge's deck at (x, z), nil off the deck (no bridge, or not over it)
+	deckAt: (x: number, z: number) -> number?,
+	-- S5: the side of the way (x, z) lies on (1 right of the direction of travel, -1 left) and its way position
+	sideAt: (x: number, z: number) -> (number, number),
 	canyon: (mapId: string, offset: { x: number, z: number }) -> { half: number, pts: { { number } } }?,
 	calm: (mapId: string, offset: { x: number, z: number }) -> { { number } },
 	-- the canyon's points in world studs (land first), for keeping trees and rocks off it (Logic/DuskwoodGen)
@@ -212,6 +222,31 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		return (TerrainLayers.nearest(riverLine, x, z))
 	end
 
+	-- S5: ledges { s0, s1, side, drop, lip }: past the floor's edge on `side` a flat lip, then the drop
+	local LEDGE_EASE = 30
+	local ledges: { { number } } = {}
+	local ledgeList = shape.ledges
+	if ledgeList then
+		for _, l in ledgeList do
+			table.insert(ledges, { at(l.from), at(l.to), l.side, l.drop, l.lip })
+		end
+	end
+	-- the side of (x, z) relative to the direction of travel at s (1 right, -1 left)
+	local function sideOf(x: number, z: number, s: number): number
+		local px, pz, dx, dz = pointAt(s)
+		return if (x - px) * -dz + (z - pz) * dx >= 0 then 1 else -1
+	end
+	-- the ledge's weight at s on `side` (0 = none), its drop and lip
+	local function ledgeAt(s: number, side: number): (number, number, number)
+		for _, l in ledges do
+			if l[3] == side and s > l[1] - LEDGE_EASE and s < l[2] + LEDGE_EASE then
+				local k = smoothstep((s - l[1]) / LEDGE_EASE + 1) * (1 - smoothstep((s - l[2]) / LEDGE_EASE))
+				return k, l[4], l[5]
+			end
+		end
+		return 0, 0, 0
+	end
+
 	local reach = maxHalf + cliff.width + shape.reach.core + shape.reach.fade + 2
 	local box = { x1 = math.huge, z1 = math.huge, x2 = -math.huge, z2 = -math.huge }
 	for _, p in pts do
@@ -284,6 +319,18 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 				h += math.min(mtn.max, over * mtn.rise) * (0.55 + 0.45 * ridge) + mtn.amp * (ridge - 0.5) * smoothstep(
 					over / 24
 				)
+			end
+			-- S5: a ledge on this side: the lip stays at the floor's edge, then the rock falls away `drop` studs (a
+			-- cliff over drop x 0.6 studs), a scree floor below and far mountains rising again past it
+			if #ledges > 0 then
+				local k, drop, lip = ledgeAt(s, sideOf(x, z, s))
+				if k > 0 then
+					local run = drop * 0.6
+					local fall = smootherstep(math.clamp((e - lip) / run, 0, 1))
+					local below = math.max(0, e - lip - run - 16)
+					local ledgeH = fy + shape.dish + foot - drop * fall + math.min(drop + cliff.h * 0.5, below * 0.8)
+					h += (ledgeH - h) * k
+				end
 			end
 		end
 		if river then
@@ -495,8 +542,203 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 				w = 1.2,
 			})
 		end
+		-- S5: the rope bridge, the giant cairns and the hut
+		local bridge = shape.bridge
+		if bridge then
+			local s0, s1 = at(bridge.from), at(bridge.to)
+			local y0, y1 = floorAt(s0) + 0.1, floorAt(s1) + 0.1
+			local bh = bridge.half
+			local function deckY(s: number): number
+				local u = math.clamp((s - s0) / math.max(s1 - s0, 1e-6), 0, 1)
+				return y0 + (y1 - y0) * u - bridge.sag * 4 * u * (1 - u)
+			end
+			local function across(s: number, lat: number, y: number): { number }
+				local x, z, dx, dz = pointAt(s)
+				return { x - dz * lat, y, z + dx * lat }
+			end
+			-- planks across the deck, 2 studs apart
+			local count = math.max(1, math.floor((s1 - s0) / 2))
+			for i = 0, count - 1 do
+				local s = s0 + (s1 - s0) * (i + 0.5) / count
+				local y = deckY(s) - 0.25
+				table.insert(out, { kind = "plank", a = across(s, -bh, y), b = across(s, bh, y), w = 1.7, h = 0.5 })
+			end
+			-- two stringers under the planks, posts every ~8 studs with a rope rail at hand and knee height
+			local posts = math.max(2, math.floor((s1 - s0) / 8 + 0.5))
+			for side = -1, 1, 2 do
+				local lat = side * (bh + 0.35)
+				for i = 0, posts - 1 do
+					local sa = s0 + (s1 - s0) * i / posts
+					local sb = s0 + (s1 - s0) * (i + 1) / posts
+					local ya, yb = deckY(sa), deckY(sb)
+					table.insert(out, {
+						kind = "timber",
+						a = across(sa, side * (bh - 0.4), ya - 0.9),
+						b = across(sb, side * (bh - 0.4), yb - 0.9),
+						w = 0.8,
+					})
+					for _, up in { 3.4, 1.8 } do
+						table.insert(out, {
+							kind = "rope",
+							a = across(sa, lat, ya + up),
+							b = across(sb, lat, yb + up),
+							w = 0.3,
+						})
+					end
+				end
+				for i = 0, posts do
+					local sp = s0 + (s1 - s0) * i / posts
+					local y = deckY(sp)
+					-- the end posts stand taller (the ropes' anchors)
+					local top = if i == 0 or i == posts then 5 else 3.8
+					table.insert(out, {
+						kind = "timber",
+						a = across(sp, lat, y - 1.2),
+						b = across(sp, lat, y + top),
+						w = if i == 0 or i == posts then 1 else 0.6,
+					})
+				end
+				-- an invisible rail outside the ropes, a little past both ends
+				table.insert(out, {
+					kind = "barrier",
+					a = across(s0 - 2, side * (bh + 1.2), deckY(s0) + 4),
+					b = across(s1 + 2, side * (bh + 1.2), deckY(s1) + 4),
+					w = 1,
+					h = 14,
+				})
+			end
+			-- a stone pier under each end, standing out of the chasm's wall below its lip
+			for _, sp in { s0 + 10, s1 - 10 } do
+				local top = deckY(sp) - 0.6
+				table.insert(out, {
+					kind = "pier",
+					a = across(sp, -(bh + 1), top - 15),
+					b = across(sp, bh + 1, top - 15),
+					w = 4,
+					h = 30,
+				})
+			end
+		end
+		for _, c in shape.cairns or ({} :: { { at: Passes.At, off: number, h: number } }) do
+			local s = at(c.at)
+			local x, z, dx, dz = pointAt(s)
+			local cx, cz = x - dz * c.off, z + dx * c.off
+			local r = c.h * 0.3
+			-- the lowest ground under the heap (it leans on the wall's foot: the high side buries)
+			local base = height(cx, cz)
+			for _, q in { { r, 0 }, { -r, 0 }, { 0, r }, { 0, -r } } do
+				base = math.min(base, height(cx + q[1], cz + q[2]))
+			end
+			base -= 0.6
+			local layers = 5
+			local y = base
+			for i = 0, layers - 1 do
+				local k = 1 - 0.16 * i
+				local t = c.h / layers * (1.05 - 0.06 * i)
+				local yaw = math.rad(37 * i + c.h * 11)
+				local ux, uz = math.cos(yaw), math.sin(yaw)
+				local len = 2 * r * k
+				-- the stones sit a little off centre, as a heap stacked by giant hands
+				local ox, oz = math.cos(yaw * 2.3) * r * 0.08, math.sin(yaw * 2.3) * r * 0.08
+				table.insert(out, {
+					kind = "stone",
+					a = { cx + ox - ux * len / 2, y + t / 2, cz + oz - uz * len / 2 },
+					b = { cx + ox + ux * len / 2, y + t / 2, cz + oz + uz * len / 2 },
+					w = len * 0.85,
+					h = t,
+				})
+				y += t * 0.92
+			end
+		end
+		local hut = shape.hut
+		if hut then
+			local s = at(hut.at)
+			local x, z, dx, dz = pointAt(s)
+			local rx, rz = -dz, dx
+			local cx, cz = x + rx * hut.off, z + rz * hut.off
+			-- f: towards the way (the door's side), g: along the way
+			local sgn = if hut.off >= 0 then 1 else -1
+			local fx, fz = -rx * sgn, -rz * sgn
+			local gx, gz = dx, dz
+			local W, D, H = 12, 10, 7
+			local y0 = math.huge
+			for _, corner in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do
+				local px = cx + gx * corner[1] * W / 2 + fx * corner[2] * D / 2
+				local pz = cz + gz * corner[1] * W / 2 + fz * corner[2] * D / 2
+				y0 = math.min(y0, height(px, pz))
+			end
+			y0 -= 0.5
+			-- a point in the hut's frame: `g` along the way, `f` towards it
+			local function hp(g: number, f: number, y: number): { number }
+				return { cx + gx * g + fx * f, y, cz + gz * g + fz * f }
+			end
+			local wy = y0 + H / 2
+			table.insert(out, { kind = "log", a = hp(-W / 2, -D / 2, wy), b = hp(W / 2, -D / 2, wy), w = 1, h = H })
+			table.insert(out, { kind = "log", a = hp(-W / 2, -D / 2, wy), b = hp(-W / 2, D / 2, wy), w = 1, h = H })
+			table.insert(out, { kind = "log", a = hp(W / 2, -D / 2, wy), b = hp(W / 2, D / 2, wy), w = 1, h = H })
+			-- the front with its door (3 studs wide) and the lintel over it
+			table.insert(out, { kind = "log", a = hp(-W / 2, D / 2, wy), b = hp(-1.5, D / 2, wy), w = 1, h = H })
+			table.insert(out, { kind = "log", a = hp(1.5, D / 2, wy), b = hp(W / 2, D / 2, wy), w = 1, h = H })
+			table.insert(out, {
+				kind = "log",
+				a = hp(-1.5, D / 2, y0 + H - 1),
+				b = hp(1.5, D / 2, y0 + H - 1),
+				w = 1,
+				h = 2,
+			})
+			-- the gables and the roof's two slopes from the eaves to the ridge
+			for _, g in { -W / 2, W / 2 } do
+				table.insert(out, {
+					kind = "log",
+					a = hp(g, -D * 0.3, y0 + H + 1.2),
+					b = hp(g, D * 0.3, y0 + H + 1.2),
+					w = 1,
+					h = 2.4,
+				})
+			end
+			for _, f in { -1, 1 } do
+				local eave = hp(0, f * (D / 2 + 1.2), y0 + H - 0.4)
+				local ridge = hp(0, 0, y0 + H + 3.6)
+				table.insert(out, { kind = "roof", a = eave, b = ridge, w = W + 2, h = 0.8 })
+			end
+			table.insert(out, {
+				kind = "chimney",
+				a = hp(2.2, -2, y0 + H + 3),
+				b = hp(3.8, -2, y0 + H + 3),
+				w = 1.6,
+				h = 5,
+			})
+			-- a bench by the door
+			table.insert(out, {
+				kind = "plank",
+				a = hp(-4.5, D / 2 + 1.6, y0 + 1.6),
+				b = hp(-2, D / 2 + 1.6, y0 + 1.6),
+				w = 1,
+				h = 0.4,
+			})
+		end
 		propCache = out
 		return out
+	end
+
+	local function deckAt(x: number, z: number): number?
+		local bridge = shape.bridge
+		if not bridge then
+			return nil
+		end
+		local s0, s1 = at(bridge.from), at(bridge.to)
+		local d, s = near(x, z)
+		if s < s0 or s > s1 or d > bridge.half then
+			return nil
+		end
+		local u = (s - s0) / math.max(s1 - s0, 1e-6)
+		local y0, y1 = floorAt(s0) + 0.1, floorAt(s1) + 0.1
+		return y0 + (y1 - y0) * u - bridge.sag * 4 * u * (1 - u)
+	end
+
+	local function sideAt(x: number, z: number): (number, number)
+		local _, s = near(x, z)
+		return sideOf(x, z, s), s
 	end
 
 	local function canyon(mapId: string, offset: { x: number, z: number }): { half: number, pts: { { number } } }?
@@ -543,6 +785,8 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		edgeGap = edgeGap,
 		edgeGapAt = edgeGapAt,
 		props = props,
+		deckAt = deckAt,
+		sideAt = sideAt,
 		canyon = canyon,
 		calm = calm,
 		canyonWorld = canyonWorld,
