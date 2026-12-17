@@ -1,18 +1,21 @@
-# Iglica Wyrmów (Lodowe Szczyty) – punkt orientacyjny krainy, lvl 70–100.
-# Proceduralnie i powtarzalnie: /tmp/bpyenv/bin/python build.py [--no-render] [--ver v01]
-# 1 jednostka = 1 stud. Blender Z w górę, GLB eksportowany Y w górę. Środek podstawy w (0,0,0),
-# półka bazowa na wysokości 40, cokół sięga do -40 (do wkopania w teren).
+# Iglica Wyrmów (Lodowe Szczyty) – punkt orientacyjny krainy, lvl 70–100. Wersja v02.
+# Szkielet pradawnego wyrma owinięty wokół skalnej iglicy: ogon na śniegu przy bramie, kręgosłup spiralą w górę,
+# żebra nad ścieżką, skrzydła z lodowymi błonami, czaszka na szczycie z rykiem w stronę przełęczy.
+# Spiralna ścieżka (kamień + drewniana kładka) z latarniami od zrujnowanej bramy do półki z gniazdem.
+#   /tmp/bpyenv/bin/python build.py [--no-render] [--ver v02] [--cams 1,2,3] [--pct 50] [--shot3 brama|gniazdo]
+# 1 jednostka = 1 stud. Blender Z w górę, GLB eksportowany Y w górę. Środek podstawy (0,0,0) = poziom śniegu ~ -3.
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[1:]
-VER = ARGS[ARGS.index('--ver') + 1] if '--ver' in ARGS else 'v01'
+VER = ARGS[ARGS.index('--ver') + 1] if '--ver' in ARGS else 'v02'
 RENDER = '--no-render' not in ARGS
 CAMS = [int(c) for c in ARGS[ARGS.index('--cams') + 1].split(',')] if '--cams' in ARGS else [1, 2, 3]
 PCT = int(ARGS[ARGS.index('--pct') + 1]) if '--pct' in ARGS else 100
-SAMPLES = 28
-R = random.Random(70100)
+SHOT3 = ARGS[ARGS.index('--shot3') + 1] if '--shot3' in ARGS else 'brama'
+SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 28
+R = random.Random(70102)
 TAU = math.tau
 
 # ---------------------------------------------------------------- akumulatory geometrii (po materiale)
@@ -160,315 +163,14 @@ def ellipsoid(center, rad, nu=10, nv=7):
     return vs, orient_out(vs, faces, Vector(center))
 
 
+def axis(z):
+    """Oś iglicy lekko pochylona ku przełęczy (-Y) i w bok – mniej „wieży”, więcej turni."""
+    t = max(0.0, z) / 250
+    return Vector((7 * math.sin(t * 2.4), -16 * t ** 1.6, 0))
+
+
 def polar(r, a, z):
-    return Vector((r * math.cos(a), r * math.sin(a), z))
-
-
-# ---------------------------------------------------------------- wymiary iglicy
-Z0, ZT = 40.0, 300.0      # półka bazowa, wierzchołek skały (lód sięga wyżej)
-LOBES = 5
-NR = 30
-
-
-def twist(z):
-    t = max(0.0, (z - Z0) / (ZT - Z0))
-    return 1.55 * math.pi * t + 0.35 * math.pi * t * t
-
-
-def spire_r(z):
-    t = min(1.0, max(0.0, (z - Z0) / (ZT - Z0)))
-    base = 37.0 * (1 - t) ** 0.95
-    bulge = 1 + 0.09 * math.sin(t * math.pi * 3.0 + 0.4)
-    return base * bulge + 1.2 * (1 - t)
-
-
-def lobe(a, z):
-    return 1 + 0.30 * math.cos(LOBES * (a - twist(z)))
-
-
-def surf_r(a, z):
-    n = noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, z / 26.0)))
-    return spire_r(z) * (lobe(a, z) + 0.10 * n)
-
-
-def is_band(z):
-    return noise.noise(Vector((0.3, 0.7, z / 22.0))) > 0.18
-
-
-def rock_mat(snow_t=0.55, band=True):
-    def f(fi, n, c):
-        if n.z > snow_t:
-            return 'snieg'
-        if band and is_band(c.z):
-            return 'skala_jasna'
-        return 'skala'
-    return f
-
-
-# ---------------------------------------------------------------- cokół + iglica (jeden loft od dołu do szpicu)
-def build_spire():
-    rings = []
-    # cokół: (z, promień) od dołu; stopień na z=20 tworzy niższy taras
-    plinth = [(-40, 112), (-12, 104), (8, 97), (20, 92), (23, 80), (35, 77), (40, 74)]
-    for k, (z, rr) in enumerate(plinth):
-        ring = []
-        for i in range(NR):
-            a = TAU * i / NR
-            lo = noise.noise(Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, 2.0)))       # duże płaty skały
-            hi = noise.noise(Vector((math.cos(a) * 3.1, math.sin(a) * 3.1, z / 25 + 5)))
-            if z == 40:
-                rr2, dz = rr + lo * 6 + hi * 2, 0.0
-            elif z == 20:   # niższy taras: wysokość pływa, czasem znika
-                rr2, dz = rr + lo * 12 + hi * 3, lo * 7
-            elif z == 23:
-                rr2, dz = rr + lo * 5 + hi * 2, lo * 7 + 2
-            else:
-                rr2, dz = rr + lo * 14 + hi * 7, hi * 5
-            ring.append(polar(rr2, a, z + dz))
-        rings.append(ring)
-    zs = []
-    z = Z0
-    while z < ZT - 4:
-        zs.append(z)
-        z += 5.0 if z < 230 else 4.0
-    for z in zs:
-        rings.append([polar(surf_r(TAU * i / NR, z), TAU * i / NR, z) for i in range(NR)])
-    verts, faces = loft(rings)
-    tip = len(verts)
-    verts.append(Vector((0.6, -0.4, ZT)))
-    base = (len(rings) - 1) * NR
-    for i in range(NR):
-        faces.append([base + i, base + (i + 1) % NR, tip])
-    MODEL.add(verts, faces, rock_mat())
-
-
-def build_veins():
-    """Świecące żyły lodu w bruzdach między płatami – skręcają razem z iglicą."""
-    for k in range(LOBES):
-        path, radii = [], []
-        z = 46.0
-        while z <= 262:
-            a = twist(z) + (2 * k + 1) * math.pi / LOBES
-            r = surf_r(a, z)
-            path.append(polar(r + 0.4, a, z))
-            t = (z - 46) / (262 - 46)
-            radii.append((0.6 + 2.0 * spire_r(z) / 37.0) * math.sin(math.pi * min(1, t * 1.15)) ** 0.5 + 0.05)
-            z += 6.0
-        v, f = tube(path, radii, sides=4, flat=(0.8, 1.0), tip=False, roll=math.pi / 4)
-        MODEL.add(v, f, 'lod_blask')
-
-
-def build_crown():
-    """Korona z lodowych kłów nad skalnym szpicem – świeci, widać ją z przełęczy."""
-    shards = [  # (kąt, wys. podstawy, długość, promień, pochylenie)
-        (0.0, 262, 74, 7.0, 0.05), (0.9, 252, 46, 5.5, 0.38), (2.2, 248, 40, 5.0, 0.45),
-        (3.4, 256, 52, 5.5, 0.30), (4.5, 246, 36, 4.6, 0.50), (5.5, 258, 44, 5.0, 0.34),
-        (1.6, 270, 30, 3.6, 0.55), (4.0, 272, 28, 3.4, 0.6),
-    ]
-    for a, zb, L, rad, tilt in shards:
-        r0 = spire_r(zb) * 0.55
-        b = polar(r0, a, zb)
-        d = Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt)))
-        path = [b - d * 8, b, b + d * L * 0.55, b + d * L]
-        v, f = tube(path, [rad * 0.9, rad, rad * 0.62], sides=5, tip=True, roll=a)
-        MODEL.add(v, f, 'lod_blask')
-
-
-def build_ribs():
-    """Wielkie żebra-sople wyrastające z iglicy jak żebra smoka."""
-    tiers = [(118, 6, 46, 58, 5.2, 0.3), (196, 5, 34, 46, 4.0, 1.0)]
-    for z0, cnt, L, rise, rad, off in tiers:
-        for i in range(cnt):
-            a0 = off + TAU * i / cnt + R.uniform(-0.12, 0.12)
-            r0 = spire_r(z0) * 0.8
-            path, radii = [], []
-            steps = 12
-            for s in range(steps + 1):
-                u = s / steps
-                a = a0 + 0.28 * u
-                rr = r0 + L * u
-                zz = z0 - 7 * math.sin(math.pi * u * 0.8) + rise * u ** 2.2
-                path.append(polar(rr, a, zz))
-                radii.append(rad * (1 - u) ** 0.75 + 0.15)
-            v, f = tube(path, radii[:-1] + [0], sides=6, tip=True)
-            MODEL.add(v, f, 'lod')
-            # sople pod żebrem
-            for s in (3, 5, 7):
-                p = path[s] - Vector((0, 0, radii[s] * 0.8))
-                icicle(p, R.uniform(5, 11) * (1 - s / 14), radii[s] * 0.45)
-
-
-def icicle(top, length, rad, acc=None, sides=5):
-    path = [top + Vector((0, 0, 0.6)), top - Vector((0, 0, length * 0.35)), top - Vector((0, 0, length))]
-    v, f = tube(path, [rad, rad * 0.7], sides=sides, tip=True, roll=R.uniform(0, 1))
-    (acc or MODEL).add(v, f, 'lod')
-
-
-# ---------------------------------------------------------------- spiralna ścieżka
-PATH_A0 = math.radians(-100)
-PATH_TURNS = 2.4 * math.pi
-PATH_Z1 = 150.0
-
-
-def path_at(u):
-    z = Z0 + (PATH_Z1 - Z0) * u
-    a = PATH_A0 + PATH_TURNS * u
-    r = spire_r(z)
-    return z, a, r * 0.66, r * 1.30 + 13.0
-
-
-def build_path():
-    N = 96
-    rings = []
-    for j in range(N + 1):
-        u = j / N
-        z, a, ri, ro = path_at(u)
-        lift = 0.25 if j > 0 else 0.0
-        mid = ri + (ro - ri) * 0.38
-        under = 11 if j > 2 else 3 + j * 2.5
-        rings.append([polar(ri, a, z + lift), polar(ro, a, z + lift + 0.3),
-                      polar(ro - 0.6, a, z - 3.2), polar(mid, a, z - under)])
-    verts, faces = loft(rings)
-    # zamknięcie końców
-    n = 4
-    faces.append([0, 1, 2, 3])
-    faces.append([N * n + 0, N * n + 1, N * n + 2, N * n + 3])
-    # orientacja zamknięć: ścieżka idzie CCW, początek patrzy „do tyłu”
-    t0 = (rings[1][0] - rings[0][0]).normalized()
-    t1 = (rings[-1][0] - rings[-2][0]).normalized()
-    for idx, want in ((-2, -t0), (-1, t1)):
-        pts = [verts[i] for i in faces[idx]]
-        if newell(pts).dot(want) < 0:
-            faces[idx] = list(reversed(faces[idx]))
-
-    def m(fi, nrm, c):
-        if nrm.z > 0.6:
-            return 'snieg'
-        return 'skala_jasna' if fi % 4 == 1 else 'skala'
-    MODEL.add(verts, faces, m)
-
-    # krawężnik z kamieni, sople pod krawędzią, latarnie-żagwie
-    for j in range(2, N, 3):
-        u = j / N
-        z, a, ri, ro = path_at(u)
-        if j % 18 == 8:
-            brazier(polar(ro - 2.4, a, z + 0.3), a)
-            continue
-        h = R.uniform(1.8, 3.0)
-        v, f = box(polar(ro - 1.0, a, z + h / 2), (2.0, R.uniform(2.2, 3.6), h), rot_z=a + R.uniform(-0.2, 0.2),
-                   tilt=(R.uniform(-0.12, 0.12), R.uniform(-0.12, 0.12)), taper=0.8)
-        MODEL.add(v, f, rock_mat(0.7, band=False))
-        if j % 2 == 0:
-            icicle(polar(ro - 0.8, a + 0.02, z - 3.0), R.uniform(3, 8), R.uniform(0.6, 1.0))
-
-
-def brazier(pos, a, big=1.0):
-    """Kamienny słup z żelazną misą i ciepłym ogniem (kierunek C: ciepłe światła na chłodnej scenie)."""
-    s = big
-    v, f = box(pos + Vector((0, 0, 2.6 * s)), (2.4 * s, 2.4 * s, 5.2 * s), rot_z=a, taper=0.82)
-    MODEL.add(v, f, 'skala_jasna')
-    bowl = ellipsoid(pos + Vector((0, 0, 5.6 * s)), (1.9 * s, 1.9 * s, 0.9 * s), nu=8, nv=4)
-    MODEL.add(*bowl, 'zelazo')
-    fl = [pos + Vector((0, 0, 5.8 * s)), pos + Vector((0, 0, 7.0 * s)), pos + Vector((0.2, 0.1, 9.2 * s))]
-    v, f = tube(fl, [1.4 * s, 0.9 * s], sides=5, tip=True, roll=a)
-    MODEL.add(v, f, 'ogien')
-
-
-# ---------------------------------------------------------------- gniazda
-def scale_plate(center, normal_dir, up_dir, size):
-    """Wielka łuska wyrma: zaokrąglona tarcza z grzbietem."""
-    n = normal_dir.normalized()
-    u = up_dir - n * up_dir.dot(n)
-    u.normalize()
-    w = u.cross(n)
-    outline = [(0, -2.4), (1.6, -1.3), (2.0, 0.5), (1.2, 2.2), (0, 2.9), (-1.2, 2.2), (-2.0, 0.5), (-1.6, -1.3)]
-    vs = [center + (x * w + y * u) * size for x, y in outline]
-    top = center + n * 0.7 * size + u * 0.3 * size
-    bot = center - n * 0.25 * size
-    vs += [top, bot]
-    t, b = len(vs) - 2, len(vs) - 1
-    faces = []
-    for i in range(8):
-        faces.append([i, (i + 1) % 8, t])
-        faces.append([(i + 1) % 8, i, b])
-    c = center + n * 0.2 * size
-    return vs, orient_out(vs, faces, c)
-
-
-def build_nest(z, a, size, eggs=3, lamp=False):
-    r = spire_r(z)
-    rin, rout = r * 0.5, r * 1.3 + size * 1.9
-    c = (rin + rout) / 2
-    ha, hb = (rout - rin) / 2, size * 0.95
-    rad = Vector((math.cos(a), math.sin(a), 0))
-    tan = Vector((-math.sin(a), math.cos(a), 0))
-    K = 14
-
-    def ring(zz, k, shift=0.0, jitter=1.0):
-        out = []
-        for i in range(K):
-            t = TAU * i / K
-            nn = noise.noise(Vector((math.cos(t) * 2, math.sin(t) * 2, zz / 9 + a)))
-            rr = k * (1 + 0.09 * nn * jitter)
-            p = rad * (c + shift + math.cos(t) * ha * rr) + tan * (math.sin(t) * hb * rr)
-            out.append(Vector((p.x, p.y, zz + nn * 0.6 * jitter)))
-        return out
-    rings = [ring(z - 22, 0.18, ha * 0.35, 2), ring(z - 12, 0.62, ha * 0.15, 2), ring(z - 3.5, 0.98, 0, 1.4),
-             ring(z, 1.0, 0, 1.0)]
-    verts, faces = loft(rings)
-    top_c = len(verts)
-    verts.append(rad * c + Vector((0, 0, z)))
-    bot_c = len(verts)
-    verts.append(rad * (c + ha * 0.4) + Vector((0, 0, z - 28)))
-    base = 3 * K
-    for i in range(K):
-        faces.append([base + i, base + (i + 1) % K, top_c])
-        faces.append([(i + 1) % K, i, bot_c])
-    MODEL.add(verts, faces, rock_mat(0.55, band=False))
-    # sople pod półką
-    for i in range(0, K, 2):
-        t = TAU * i / K
-        if math.cos(t) < -0.2:
-            continue
-        p = rad * (c + math.cos(t) * ha * 0.9) + tan * (math.sin(t) * hb * 0.9)
-        icicle(Vector((p.x, p.y, z - 4)), R.uniform(6, 14), R.uniform(1.0, 1.8))
-    # gniazdo: krąg łusek + jaja
-    nc = rad * (c + ha * 0.32) + Vector((0, 0, z))
-    nring = 16
-    for i in range(nring):
-        t = TAU * i / nring + R.uniform(-0.08, 0.08)
-        d = Vector((math.cos(t), math.sin(t), 0))
-        p = nc + d * size * 0.38 + Vector((0, 0, 1.8))
-        n = (-d * R.uniform(0.6, 0.95) + Vector((0, 0, 0.6))).normalized()   # łuska patrzy do środka: misa
-        v, f = scale_plate(p, n, Vector((0, 0, 1)) + d * 0.5 + Vector((-d.y, d.x, 0)) * R.uniform(-.4, .4),
-                           size * 0.095 * R.uniform(0.85, 1.2))
-        MODEL.add(v, f, 'luska')
-    # drugi, niższy krąg łusek do środka
-    for i in range(9):
-        t = TAU * (i + 0.5) / 9
-        d = Vector((math.cos(t), math.sin(t), 0))
-        p = nc + d * size * 0.30 + Vector((0, 0, 0.4))
-        n = (-d * 0.3 + Vector((0, 0, 0.95))).normalized()
-        v, f = scale_plate(p, n, d, size * 0.09)
-        MODEL.add(v, f, 'luska')
-    for e in range(eggs):
-        t = TAU * e / max(1, eggs) + a
-        p = nc + Vector((math.cos(t), math.sin(t), 0)) * (size * 0.13 if eggs > 1 else 0) + Vector((0, 0, 3.4))
-        v, f = ellipsoid(p, (2.8, 2.8, 4.0), nu=10, nv=7)
-        MODEL.add(v, f, 'jajo')
-    # luźne łuski obok gniazda
-    for i in range(4):
-        t = R.uniform(0, TAU)
-        p = nc + Vector((math.cos(t), math.sin(t), 0)) * size * R.uniform(0.62, 0.8) + Vector((0, 0, 0.35))
-        v, f = scale_plate(p, Vector((R.uniform(-.2, .2), R.uniform(-.2, .2), 1)), Vector((math.cos(t), math.sin(t), 0)),
-                           size * 0.065)
-        MODEL.add(v, f, 'luska')
-    if lamp:   # półka przy końcu ścieżki: żagiew i kamień z sigilem dla gracza
-        brazier(rad * (c + ha * 0.62) + tan * (hb * 0.62) + Vector((0, 0, z)), a, big=1.1)
-        brazier(rad * (c + ha * 0.62) - tan * (hb * 0.62) + Vector((0, 0, z)), a, big=1.1)
-        mp = rad * (c + ha * 0.86) - tan * (hb * 0.3) + Vector((0, 0, z))
-        monolith(Vector((mp.x, mp.y, z)), a, h=13)
-    return nc
+    return Vector((r * math.cos(a), r * math.sin(a), z)) + axis(z)
 
 
 # ---------------------------------------------------------------- sigile (wymyślone, smocze „oko wyrma”)
@@ -487,7 +189,7 @@ SIGIL = [
 ]
 
 
-def sigil(center, normal, up, scale, width=0.16, depth=0.35):
+def sigil(center, normal, up, scale, width=0.16, depth=0.35, mat='lod_blask'):
     n = normal.normalized()
     u = (up - n * up.dot(n)).normalized()
     w = u.cross(n)
@@ -506,83 +208,7 @@ def sigil(center, normal, up, scale, width=0.16, depth=0.35):
                 for sa, ss in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
                     vs.append(mid + along * sa + side * ss + n * (dd - 0.05 * scale))
             faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
-            MODEL.add(vs, orient_out(vs, faces, mid + n * depth * scale * 0.4), 'lod_blask')
-
-
-def monolith(pos, a, h=19.0):
-    """Stojący kamień z sigilem, twarzą na zewnątrz."""
-    rad = Vector((math.cos(a), math.sin(a), 0))
-    tan = Vector((-math.sin(a), math.cos(a), 0))
-    W, D = 7.5, 3.4
-    vs = []
-    for z, k in ((0, 1.0), (h * 0.82, 0.92), (h, 0.0)):
-        for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-            kk = max(k, 0.25) if z == h else k
-            px = pos + tan * x * W / 2 * kk + rad * y * D / 2 * (k if z < h else 0.6)
-            vs.append(Vector((px.x, px.y, pos.z + z - 2)))
-    faces = [[0, 3, 2, 1]]
-    for j in range(2):
-        for i in range(4):
-            a0, b0 = j * 4 + i, j * 4 + (i + 1) % 4
-            faces.append([a0, b0, b0 + 4, a0 + 4])
-    faces.append([8, 9, 10, 11])
-    MODEL.add(vs, orient_out(vs, faces, pos + Vector((0, 0, h * 0.4))), rock_mat(0.75, band=False))
-    sigil(pos + rad * (D / 2 + 0.02) + Vector((0, 0, h * 0.5 - 1)), rad, Vector((0, 0, 1)), 2.3)
-
-
-def build_base_props():
-    # dwa monolity bramy na początku ścieżki + żagwie
-    z, a, ri, ro = path_at(0.0)
-    for da in (-0.21, 0.2):
-        aa = a + da
-        monolith(polar(ro + 2.5, aa, Z0), aa)
-    brazier(polar(ro + 6, a - 0.12, Z0), a, big=1.3)
-    brazier(polar(ro + 6, a + 0.11, Z0), a, big=1.3)
-    # krąg monolitów na półce bazowej
-    for aa in (0.55, 1.65, 2.75, 3.85):
-        monolith(polar(66, aa, Z0), aa, h=R.uniform(15, 21))
-    # wielki sigil na tarczy wykutej w iglicy (od strony przełęczy)
-    za, aa = 82.0, math.radians(-82)
-    rr = spire_r(za) * 1.12
-    rad = Vector((math.cos(aa), math.sin(aa), 0))
-    tan = Vector((-math.sin(aa), math.cos(aa), 0))
-    c = polar(rr, aa, za)
-    vs = []
-    for dz, k in ((-20, 0.75), (-12, 1.0), (12, 1.0), (22, 0.55)):
-        for x, d in ((-1, -9), (1, -9), (1, 2.2), (-1, 2.2)):
-            p = c + tan * x * 13 * k + rad * d
-            vs.append(Vector((p.x, p.y, za + dz)))
-    faces = [[0, 3, 2, 1], [12, 13, 14, 15]]
-    for j in range(3):
-        for i in range(4):
-            a0, b0 = j * 4 + i, j * 4 + (i + 1) % 4
-            faces.append([a0, b0, b0 + 4, a0 + 4])
-    MODEL.add(vs, orient_out(vs, faces, c - rad * 3), rock_mat(0.6, band=False))
-    sigil(c + rad * 2.25 + Vector((0, 0, 0.5)), rad, Vector((0, 0, 1)), 8.5, width=0.13, depth=0.25)
-    # kryształy lodu i łuski na półce bazowej
-    for i in range(7):
-        aa = R.uniform(0, TAU)
-        if abs(((aa - PATH_A0 + math.pi) % TAU) - math.pi) < 0.5:
-            continue
-        p = polar(R.uniform(58, 70), aa, Z0 - 1)
-        for k in range(3):
-            d = Vector((R.uniform(-.5, .5), R.uniform(-.5, .5), 1)).normalized()
-            L = R.uniform(6, 14)
-            v, f = tube([p - d * 2, p, p + d * L * 0.6, p + d * L], [R.uniform(1.2, 2.2)] * 3, sides=5)
-            MODEL.add(v, f, 'lod')
-    for i in range(16):   # głazy u stóp cokołu – łamią okrągły zarys
-        aa = TAU * i / 16 + R.uniform(-0.15, 0.15)
-        rr = R.uniform(92, 108)
-        sz = R.uniform(10, 20)
-        v, f = box(polar(rr, aa, R.uniform(-6, 8)), (sz, sz * R.uniform(0.7, 1.2), sz * R.uniform(0.8, 1.6)),
-                   rot_z=R.uniform(0, TAU), tilt=(R.uniform(-.3, .3), R.uniform(-.3, .3)), taper=R.uniform(0.5, 0.8))
-        MODEL.add(v, f, rock_mat(0.6, band=False))
-    for i in range(10):
-        aa = R.uniform(0, TAU)
-        p = polar(R.uniform(52, 72), aa, Z0 + 0.3)
-        v, f = scale_plate(p, Vector((R.uniform(-.3, .3), R.uniform(-.3, .3), 1)), Vector((math.cos(aa), math.sin(aa), 0)),
-                           R.uniform(0.9, 1.3))
-        MODEL.add(v, f, 'luska')
+            MODEL.add(vs, orient_out(vs, faces, mid + n * depth * scale * 0.4), mat)
 
 
 # ---------------------------------------------------------------- materiały
@@ -592,16 +218,25 @@ def lin(h):
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
 
 
-MATDEF = {  # nazwa: (kolor, chropowatość, emisja, siła, metal)
-    'skala': ('#434954', 0.9, None, 0, 0),
-    'skala_jasna': ('#5E6672', 0.88, None, 0, 0),
-    'snieg': ('#DCE5F0', 0.7, None, 0, 0),
-    'lod': ('#A9DDF0', 0.18, '#6CC8F2', 0.7, 0),
-    'lod_blask': ('#8FE3FF', 0.12, '#56C8FF', 5.0, 0),
-    'luska': ('#3D7390', 0.32, None, 0, 0.35),
-    'jajo': ('#CCD8E2', 0.45, '#9FD8F5', 0.25, 0),
-    'ogien': ('#FFB35C', 0.5, '#FF9C3A', 16.0, 0),
+MATDEF = {  # nazwa: (kolor, chropowatość, emisja, siła, metal[, alfa])
+    'skala': ('#7B726A', 0.9, None, 0, 0),          # ciepły granit
+    'skala_ciemna': ('#5C554F', 0.92, None, 0, 0),
+    'snieg': ('#E2E8F0', 0.7, None, 0, 0),
+    'kosc': ('#D8CBAA', 0.7, None, 0, 0),           # kość wyrma (kość słoniowa)
+    'kosc_ciemna': ('#A39374', 0.75, None, 0, 0),
+    'lod': ('#8ECDE8', 0.12, '#62BDEB', 0.9, 0, 0.6),   # błony skrzydeł, sople (półprzezroczysty)
+    'lod_blask': ('#9FE6FF', 0.12, '#5CCBFF', 4.5, 0),   # oczy, kryształy, sigil kamienia
+    'bruk': ('#6F675F', 0.9, None, 0, 0),
+    'kamien': ('#968D81', 0.85, None, 0, 0),
+    'drewno': ('#3E2B1E', 0.85, None, 0, 0),
+    'drewno_jasne': ('#6E4F35', 0.8, None, 0, 0),
     'zelazo': ('#2A292B', 0.55, None, 0, 0.7),
+    'ogien': ('#FFB35C', 0.5, '#FF9C3A', 16.0, 0),
+    'lampa': ('#FFC977', 0.4, '#FFB052', 10.0, 0),
+    'plotno': ('#1E2A44', 0.9, None, 0, 0),
+    'jajo': ('#CFE1E8', 0.45, '#A6DDF2', 0.35, 0),
+    'luska': ('#4D7C93', 0.35, None, 0, 0.35),
+    'gniazdo': ('#5A4330', 0.95, None, 0, 0),
     # tło
     't_snieg': ('#D3DDEA', 0.75, None, 0, 0),
     't_skala': ('#4E545B', 0.9, None, 0, 0),
@@ -614,7 +249,7 @@ MATDEF = {  # nazwa: (kolor, chropowatość, emisja, siła, metal)
 
 
 def make_mat(name):
-    col, rough, em, es, metal = MATDEF[name]
+    col, rough, em, es, metal, *al = MATDEF[name]
     m = bpy.data.materials.new(name)
     try:
         m.use_nodes = True
@@ -627,7 +262,13 @@ def make_mat(name):
     if em:
         b.inputs['Emission Color'].default_value = (*lin(em), 1)
         b.inputs['Emission Strength'].default_value = es
-    m.diffuse_color = (*lin(col), 1)
+    if al:
+        b.inputs['Alpha'].default_value = al[0]
+        try:
+            m.surface_render_method = 'BLENDED'
+        except Exception:
+            pass
+    m.diffuse_color = (*lin(col), al[0] if al else 1)
     return m
 
 
@@ -653,81 +294,6 @@ def realize(acc, coll, prefix, smooth=('jajo',)):
 
 def tri_count(objs):
     return sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
-
-
-# ---------------------------------------------------------------- tło do renderów
-def terrain_h(x, y):
-    d = math.hypot(x, y)
-    h = 14 * noise.noise(Vector((x / 260, y / 260, 3.1))) + 6 * noise.noise(Vector((x / 90, y / 90, 1.3)))
-    t = min(1.0, max(0.0, (d - 120) / 520))
-    h -= 150 * (1 - (1 - t) ** 2.2)        # iglica stoi na stromej turni, przełęcz leży niżej
-    h += 140 * t * (1 - t) ** 2 * noise.noise(Vector((x / 120, y / 120, 7.7)))   # żebra skalne na zboczu
-    h += 0.0004 * max(0, abs(x) - 200) ** 2 * (1 if y < 0 else 0.5)   # zbocza przełęczy
-    if d < 112:
-        h = min(h, -2)
-    return h
-
-
-def build_backdrop():
-    # teren: przełęcz opada w stronę kamery (−Y)
-    S, G = 3400, 84
-    verts, faces = [], []
-    for j in range(G + 1):
-        for i in range(G + 1):
-            x = -S / 2 + S * i / G
-            y = -S / 2 + S * j / G + 500
-            verts.append(Vector((x, y, terrain_h(x, y))))
-    for j in range(G):
-        for i in range(G):
-            a = j * (G + 1) + i
-            faces.append([a, a + 1, a + G + 2, a + G + 1])
-    TLO.add(verts, faces, lambda fi, n, c: 't_snieg' if n.z > 0.62 else 't_skala')
-    # szczyty
-    peaks = [(-520, 520, 300, 330), (480, 650, 360, 300), (-1100, 1300, 470, 520), (950, 1450, 430, 480),
-             (-150, 1700, 380, 600), (1500, 700, 330, 420), (-1600, 600, 290, 420), (330, 1150, 280, 300),
-             (-620, -620, 160, 230), (640, -560, 190, 240), (-900, -100, 260, 330), (950, 50, 250, 320)]
-    for k, (px, py, h, br) in enumerate(peaks):
-        far = py > 900
-        rings = []
-        NRp = 16
-        levels = [0, 0.3, 0.55, 0.75, 0.9]
-        for L in levels:
-            ring = []
-            for i in range(NRp):
-                a = TAU * i / NRp
-                n = noise.noise(Vector((math.cos(a) * 2 + k, math.sin(a) * 2, L * 3)))
-                rr = br * (1 - L) ** 1.1 * (1 + 0.28 * n)
-                ring.append(Vector((px + rr * math.cos(a), py + rr * math.sin(a), -190 + h * L + n * 12)))
-            rings.append(ring)
-        v, f = loft(rings)
-        t = len(v)
-        v.append(Vector((px + R.uniform(-20, 20), py, h - 190)))
-        base = (len(levels) - 1) * NRp
-        for i in range(NRp):
-            f.append([base + i, base + (i + 1) % NRp, t])
-        sn, sk = ('t_daleki_snieg', 't_daleka_skala') if far else ('t_snieg', 't_skala')
-        TLO.add(v, f, lambda fi, n, c, sn=sn, sk=sk, h=h: sn if (n.z > 0.42 or c.z > h * 0.62 - 190) else sk)
-    # skalne wychodnie na zboczu turni
-    for i in range(60):
-        a = R.uniform(0, TAU)
-        d = R.uniform(150, 520)
-        x, y = d * math.cos(a), d * math.sin(a)
-        sz = R.uniform(10, 30)
-        v, f = box((x, y, terrain_h(x, y) + sz * 0.1), (sz, sz * R.uniform(0.6, 1.3), sz * R.uniform(0.6, 1.4)),
-                   rot_z=R.uniform(0, TAU), tilt=(R.uniform(-.4, .4), R.uniform(-.4, .4)), taper=R.uniform(0.3, 0.6))
-        TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.5 else 't_skala')
-    # sosny przy przełęczy
-    for i in range(70):
-        x = R.uniform(-700, 700)
-        y = R.uniform(-1000, -420)
-        if abs(x - 140) < 45 or math.hypot(x, y) < 160:
-            continue
-        hgt = R.uniform(16, 30)
-        zb = terrain_h(x, y) - 2
-        for t, (rr, z0, z1) in enumerate([(5.5, 0.15, 0.55), (4.2, 0.4, 0.8), (2.8, 0.65, 1.0)]):
-            v, f = tube([Vector((x, y, zb + hgt * z0)), Vector((x, y, zb + hgt * z1))], [rr * hgt / 24], sides=6,
-                        tip=True)
-            TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.55 else 't_sosna')
 
 
 TLO_H = Acc()
@@ -783,51 +349,31 @@ def setup_world():
     nt.links.new(bg.outputs[0], out.inputs[0])
 
     sun = bpy.data.lights.new('slonce', 'SUN')
-    sun.energy = 2.2
+    sun.energy = 2.6
     sun.color = (1.0, 0.67, 0.47)
     sun.angle = math.radians(3)
     so = bpy.data.objects.new('slonce', sun)
-    so.rotation_euler = (math.radians(80), 0, math.radians(-128))
+    so.rotation_euler = (math.radians(76), 0, math.radians(-40))
     sc.collection.objects.link(so)
     fill = bpy.data.lights.new('niebo', 'SUN')
-    fill.energy = 0.55
+    fill.energy = 0.9
     fill.color = (0.55, 0.65, 1.0)
     fo = bpy.data.objects.new('niebo', fill)
     fo.rotation_euler = (math.radians(35), 0, math.radians(150))
     sc.collection.objects.link(fo)
 
 
+LIGHTS = []   # (pozycja, moc, kolor) – tylko do renderu
+
+
 def add_point_lights(coll):
-    """Światła punktowe tylko do renderu: ognie i blask lodu."""
-    for o in coll.objects:
-        if o.name.endswith('ogien'):
-            me = o.data
-            # środki płomieni = skupiska wierzchołków
-            pts = [o.matrix_world @ v.co for v in me.vertices]
-            clusters = []
-            for p in pts:
-                for c in clusters:
-                    if (c[0] / c[1] - p).length < 4:
-                        c[0] += p
-                        c[1] += 1
-                        break
-                else:
-                    clusters.append([p.copy(), 1])
-            for c in clusters:
-                L = bpy.data.lights.new('zar', 'POINT')
-                L.energy = 9000
-                L.color = (1.0, 0.62, 0.3)
-                L.shadow_soft_size = 1.5
-                lo = bpy.data.objects.new('zar', L)
-                lo.location = c[0] / c[1] + Vector((0, 0, 1.0))
-                bpy.context.scene.collection.objects.link(lo)
-    for z, e in ((300, 260000), (150, 60000)):
-        L = bpy.data.lights.new('lodblask', 'POINT')
+    for pos, e, col in LIGHTS:
+        L = bpy.data.lights.new('swiatlo', 'POINT')
         L.energy = e
-        L.color = (0.45, 0.78, 1.0)
-        L.shadow_soft_size = 10
-        lo = bpy.data.objects.new('lodblask', L)
-        lo.location = (0, -10, z)
+        L.color = col
+        L.shadow_soft_size = 1.2
+        lo = bpy.data.objects.new('swiatlo', L)
+        lo.location = pos
         bpy.context.scene.collection.objects.link(lo)
 
 
@@ -917,19 +463,896 @@ def render(cam, path):
     bpy.ops.render.render(write_still=True)
 
 
+
+# ---------------------------------------------------------------- tło do renderów
+def terrain_h(x, y):
+    d = math.hypot(x, y)
+    h = 14 * noise.noise(Vector((x / 260, y / 260, 3.1))) + 6 * noise.noise(Vector((x / 90, y / 90, 1.3)))
+    t = min(1.0, max(0.0, (d - 175) / 560))
+    h -= 150 * (1 - (1 - t) ** 2.2)        # iglica stoi na stromej turni, przełęcz leży niżej
+    h += 140 * t * (1 - t) ** 2 * noise.noise(Vector((x / 120, y / 120, 7.7)))   # żebra skalne na zboczu
+    h += 0.0004 * max(0, abs(x) - 200) ** 2 * (1 if y < 0 else 0.5)   # zbocza przełęczy
+    if d < 175:
+        h = -3.5 + 1.2 * noise.noise(Vector((x / 40, y / 40, 2.2)))
+    elif d < 215:
+        k = (d - 175) / 40
+        h = (-3.5) * (1 - k) + h * k
+    return h
+
+
+def build_backdrop():
+    # teren: przełęcz opada w stronę kamery (−Y)
+    S, G = 3400, 84
+    verts, faces = [], []
+    for j in range(G + 1):
+        for i in range(G + 1):
+            x = -S / 2 + S * i / G
+            y = -S / 2 + S * j / G + 500
+            verts.append(Vector((x, y, terrain_h(x, y))))
+    for j in range(G):
+        for i in range(G):
+            a = j * (G + 1) + i
+            faces.append([a, a + 1, a + G + 2, a + G + 1])
+    TLO.add(verts, faces, lambda fi, n, c: 't_snieg' if n.z > 0.62 else 't_skala')
+    # szczyty
+    peaks = [(-520, 520, 300, 330), (480, 650, 360, 300), (-1100, 1300, 470, 520), (950, 1450, 430, 480),
+             (-150, 1700, 380, 600), (1500, 700, 330, 420), (-1600, 600, 290, 420), (330, 1150, 280, 300),
+             (-620, -620, 160, 230), (640, -560, 190, 240), (-900, -100, 260, 330), (950, 50, 250, 320)]
+    for k, (px, py, h, br) in enumerate(peaks):
+        far = py > 900
+        if far:
+            h += 260
+            br *= 1.25
+        rings = []
+        NRp = 16
+        levels = [0, 0.3, 0.55, 0.75, 0.9]
+        for L in levels:
+            ring = []
+            for i in range(NRp):
+                a = TAU * i / NRp
+                n = noise.noise(Vector((math.cos(a) * 2 + k, math.sin(a) * 2, L * 3)))
+                rr = br * (1 - L) ** 1.1 * (1 + 0.28 * n)
+                ring.append(Vector((px + rr * math.cos(a), py + rr * math.sin(a), -190 + h * L + n * 12)))
+            rings.append(ring)
+        v, f = loft(rings)
+        t = len(v)
+        v.append(Vector((px + R.uniform(-20, 20), py, h - 190)))
+        base = (len(levels) - 1) * NRp
+        for i in range(NRp):
+            f.append([base + i, base + (i + 1) % NRp, t])
+        sn, sk = ('t_daleki_snieg', 't_daleka_skala') if far else ('t_snieg', 't_skala')
+        TLO.add(v, f, lambda fi, n, c, sn=sn, sk=sk, h=h: sn if (n.z > 0.42 or c.z > h * 0.62 - 190) else sk)
+    # skalne wychodnie na zboczu turni
+    for i in range(60):
+        a = R.uniform(0, TAU)
+        d = R.uniform(215, 560)
+        x, y = d * math.cos(a), d * math.sin(a)
+        sz = R.uniform(10, 30)
+        if y < -380 and abs(x - 120) < 160:
+            continue
+        v, f = box((x, y, terrain_h(x, y) + sz * 0.1), (sz, sz * R.uniform(0.6, 1.3), sz * R.uniform(0.6, 1.4)),
+                   rot_z=R.uniform(0, TAU), tilt=(R.uniform(-.4, .4), R.uniform(-.4, .4)), taper=R.uniform(0.3, 0.6))
+        TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.5 else 't_skala')
+    # sosny przy przełęczy
+    for i in range(70):
+        x = R.uniform(-700, 700)
+        y = R.uniform(-1000, -420)
+        if abs(x - 140) < 45 or math.hypot(x, y) < 260:
+            continue
+        hgt = R.uniform(16, 30)
+        zb = terrain_h(x, y) - 2
+        for t, (rr, z0, z1) in enumerate([(5.5, 0.15, 0.55), (4.2, 0.4, 0.8), (2.8, 0.65, 1.0)]):
+            v, f = tube([Vector((x, y, zb + hgt * z0)), Vector((x, y, zb + hgt * z1))], [rr * hgt / 24], sides=6,
+                        tip=True)
+            TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.55 else 't_sosna')
+
+
+# ================================================================ v02: wyrm owinięty wokół skalnej iglicy
+Z = Vector((0, 0, 1))
+
+
+def hull(points):
+    """Wypukła bryła z punktów (czaszka, kręgi, kamienie)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new(Vector(p)) for p in points]
+    bmesh.ops.convex_hull(bm, input=vs)
+    used = {}
+    verts, faces = [], []
+    for f in bm.faces:
+        idx = []
+        for v in f.verts:
+            if v not in used:
+                used[v] = len(verts)
+                verts.append(v.co.copy())
+            idx.append(used[v])
+        faces.append(idx)
+    bm.free()
+    c = sum(verts, Vector()) / len(verts)
+    return verts, orient_out(verts, faces, c)
+
+
+def beam(a, b, w, h, up=None):
+    """Prostopadłościan od a do b (belka, deska, poręcz)."""
+    a, b = Vector(a), Vector(b)
+    T = (b - a).normalized()
+    up = up or Z
+    S = T.cross(up)
+    if S.length < 1e-4:
+        S = T.cross(Vector((1, 0, 0)))
+    S.normalize()
+    U = S.cross(T).normalized()
+    vs = []
+    for p in (a, b):
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            vs.append(p + S * sx * w / 2 + U * sy * h / 2)
+    faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    return vs, orient_out(vs, faces, (a + b) / 2)
+
+
+def hashf(c, k=0.0):
+    return (math.sin(c.x * 12.9898 + c.y * 78.233 + c.z * 37.719 + k) * 43758.5453) % 1.0
+
+
+def bone_mat(fi, n, c):
+    if n.z > 0.78:
+        return 'snieg'
+    if n.z < -0.35:
+        return 'kosc_ciemna'
+    return 'kosc'
+
+
+def rock_mat(fi, n, c):
+    if n.z > 0.5:
+        return 'snieg'
+    if n.z > 0.4 and noise.noise(Vector((c.x / 30, c.y / 30, c.z / 50 + 4))) > 0.25:
+        return 'snieg'                                           # pionowe żleby ze śniegiem
+    b = noise.noise(Vector((c.x / 26, c.y / 26, c.z / 90)))      # pionowe smugi, nie poziome „piętra”
+    return 'skala_ciemna' if b > 0.05 else 'skala'
+
+
+def stone_mat(fi, n, c):
+    return 'snieg' if n.z > 0.75 else 'kamien'
+
+
+def icicle(top, length, rad=0.9, acc=None):
+    v, f = tube([top, top - Vector((0, 0, length))], [rad, rad], sides=4, tip=True, roll=R.uniform(0, 3))
+    (acc or MODEL).add(v, f, 'lod')
+
+
+# ---------------------------------------------------------------- iglica (skała)
+PITCH = 105.0          # studów wzniesienia na obrót (ścieżka i kręgosłup idą równolegle, pół obrotu od siebie)
+PEAK = 252.0
+
+
+def r_rock(z):
+    t = min(max(z, -40), PEAK) / PEAK
+    r = 26 + 56 * max(0.0, 1 - t) ** 1.25
+    r *= 1 + 0.10 * math.sin(z / 34 + 0.6) * min(1.0, max(z, 0) / 40)     # brzuśce i przewężenia turni
+    if z > 228:
+        r *= max(0.0, 1 - ((z - 228) / (PEAK - 228)) ** 2) ** 0.5
+    if z < 0:
+        r += -z * 2.0
+    return r
+
+
+def rock_noise(a, z):
+    p = Vector((math.cos(a) * 1.5, math.sin(a) * 1.5, z / 60))
+    ridge = 1 - abs(noise.noise(p * 2.2 + Vector((3, 7, 1))))      # pionowe żebra/rynny skalne
+    return 0.24 * noise.noise(p) + 0.05 * noise.noise(p * 3.1 + Vector((5, 1, 2))) + 0.10 * (ridge - 0.6)
+
+
+def path_z(th):        # th w stopniach
+    return max(0.0, PITCH * (th + 90) / 360)
+
+
+def spine_z(th):
+    return PITCH * (th + 90) / 360 + PITCH / 2
+
+
+PATH_TH = (-132.0, 352.0)
+SPINE_TH = (-345.0, 450.0)
+
+
+def near_path(a_deg, z, tol=14):
+    for k in range(-3, 4):
+        th = a_deg + 360 * k
+        if PATH_TH[0] <= th <= PATH_TH[1] and abs(path_z(th) - z) < tol:
+            return True
+    return False
+
+
+def build_spire():
+    NRr = 30
+    zs = [-40, -22, -10, -3] + list(range(6, 228, 9)) + [232, 238, 243, 247, 250]
+    rings = []
+    for z in zs:
+        ring = []
+        for i in range(NRr):
+            a = TAU * i / NRr
+            r = r_rock(z) * (1 + rock_noise(a, z))
+            if near_path(math.degrees(a), z, 18):
+                r = min(r, r_rock(z) + 1.0)
+            ring.append(polar(r, a, z + 3 * noise.noise(Vector((math.cos(a) * 3, math.sin(a) * 3, z / 20)))))
+        rings.append(ring)
+    v, f = loft(rings)
+    t = len(v)
+    v.append(Vector((2, 4, PEAK + 4)))
+    base = (len(zs) - 1) * NRr
+    for i in range(NRr):
+        f.append([base + i, base + (i + 1) % NRr, t])
+    f = orient_out(v, f, Vector((0, 0, 0)))
+    # orient_out względem środka całej bryły myli się przy szpicu – poprawka względem osi
+    f2 = []
+    for face in f:
+        pts = [v[i] for i in face]
+        c = sum(pts, Vector()) / len(pts)
+        ax = axis(c.z) + Vector((0, 0, c.z))
+        if newell(pts).dot(c - ax) < 0 and c.z < PEAK:
+            face = list(reversed(face))
+        f2.append(face)
+    MODEL.add(v, f2, rock_mat)
+    pinnacle(math.cos(0.3) * 140, math.sin(0.3) * 140, 135, 30, 1)
+    pinnacle(math.cos(2.8) * 136, math.sin(2.8) * 136, 90, 26, 4)
+    pinnacle(math.cos(1.75) * 150, math.sin(1.75) * 150, 115, 30, 7)
+    # skalne płyty / uskoki (warstwy) z dala od ścieżki
+    n_ok = 0
+    for k in range(260):
+        if n_ok >= 46:
+            break
+        z = R.uniform(8, 232)
+        a = R.uniform(0, TAU)
+        sz = R.uniform(12, 26) * (1.25 - z / 320)
+        if near_path(math.degrees(a), z, 9 + sz * 0.9) or near_spine(math.degrees(a), z, 6 + sz * 0.7):
+            continue
+        n_ok += 1
+        r = r_rock(z) * (1 + rock_noise(a, z))
+        da = sz / max(r, 10)
+        pts = [polar(r - 6, a + da * u, z + sz * w) for u, w in ((-0.7, -0.9), (0.7, -0.8), (-0.6, 0.9), (0.6, 0.7))]
+        pts += [polar(r + sz * R.uniform(0.35, 0.6), a + da * R.uniform(-0.4, 0.4), z + sz * R.uniform(0.1, 0.9)),
+                polar(r + sz * R.uniform(0.2, 0.45), a + da * R.uniform(-0.5, 0.5), z - sz * R.uniform(0.2, 0.6)),
+                polar(r + sz * 0.15, a + da * R.uniform(-0.3, 0.3), z + sz * R.uniform(1.1, 1.6))]
+        MODEL.add(*hull(pts), rock_mat)
+
+
+def pinnacle(cx, cy, h, br, seed):
+    """Boczna turnia z kilku ostrych odłamów: łamie stożkową sylwetkę głównej iglicy."""
+    rs = random.Random(seed)
+    for k, (dx, dy, hk, bk) in enumerate(((0, 0, 1.0, 1.0), (br * 0.7, br * 0.4, 0.62, 0.75),
+                                          (-br * 0.6, br * 0.5, 0.45, 0.7), (br * 0.2, -br * 0.7, 0.3, 0.6))):
+        c = Vector((cx + dx, cy + dy, -8))
+        hh = h * hk
+        bb = br * bk
+        pts = []
+        for i in range(7):
+            a = TAU * i / 7 + rs.uniform(-.3, .3)
+            pts.append(c + Vector((math.cos(a) * bb * rs.uniform(0.8, 1.15), math.sin(a) * bb * rs.uniform(0.8, 1.15), 0)))
+        for i in range(4):
+            a = TAU * i / 4 + rs.uniform(-.4, .4)
+            pts.append(c + Vector((math.cos(a) * bb * 0.45 - hh * 0.06, math.sin(a) * bb * 0.45, hh * rs.uniform(0.45, 0.6))))
+        pts.append(c + Vector((-hh * 0.12 + rs.uniform(-3, 3), rs.uniform(-3, 3), hh)))
+        MODEL.add(*hull(pts), rock_mat)
+
+
+def near_spine(a_deg, z, tol):
+    for k in range(-3, 4):
+        th = a_deg + 360 * k
+        if SPINE_TH[0] <= th <= SPINE_TH[1] and abs(spine_z(th) - z) < tol:
+            return True
+    return False
+
+
+def base_rocks():
+    """Głazy i zaspy u stóp – skała przechodzi w śnieg bez schodków."""
+    for k in range(34):
+        a = R.uniform(0, TAU)
+        ad = (math.degrees(a) + 360) % 360
+        if 218 <= ad <= 294:        # podejście i brama (przy -104°)
+            continue
+        r = r_rock(0) + R.uniform(-2, 30)
+        sz = R.uniform(7, 19)
+        pts = []
+        c = polar(r, a, -3 + sz * 0.15)
+        for i in range(9):
+            pts.append(c + Vector((R.uniform(-1, 1) * sz * 0.7, R.uniform(-1, 1) * sz * 0.6,
+                                   R.uniform(-0.5, 1) * sz * 0.45)))
+        MODEL.add(*hull(pts), rock_mat)
+    for k in range(16):
+        a = R.uniform(0, TAU)
+        ad = (math.degrees(a) + 360) % 360
+        if 218 <= ad <= 294:
+            continue
+        r = r_rock(0) + R.uniform(4, 18)
+        v, f = ellipsoid(polar(r, a, -3.5), (R.uniform(14, 24), R.uniform(9, 14), R.uniform(4, 8)), nu=8, nv=4)
+        ca, sa = math.cos(a + 1.57), math.sin(a + 1.57)
+        c = polar(r, a, -3.5)
+        v = [Vector((c.x + (p.x - c.x) * ca - (p.y - c.y) * sa, c.y + (p.x - c.x) * sa + (p.y - c.y) * ca, p.z))
+             for p in v]
+        MODEL.add(v, f, 'snieg')
+
+
+# ---------------------------------------------------------------- kręgosłup wyrma
+def spine_point(th):
+    z = spine_z(th) + 3.5 * math.sin(math.radians(th) * 3.0)
+    r = r_rock(max(z, 0)) + 7 + 2.0 * math.sin(math.radians(th) * 2.0 + 1)
+    if th < -270:                       # ogon na ziemi, odwija się od skały
+        z = -1.0 + 0.0 * th
+        r = r_rock(0) + 7 + (-270 - th) * 0.42
+    a = math.radians(th)
+    return polar(r, a, z)
+
+
+def spine_size(u):
+    return 1.0 + 5.2 * u ** 0.75
+
+
+VERTS = []   # (P, T, Ro, rad, th)
+
+
+def vertebra(P, T, Ro, rad, spike=2.6, trans=True, acc=None):
+    acc = acc or MODEL
+    S = T.cross(Ro).normalized()
+    Ro = S.cross(T).normalized()
+    L = rad * 1.25
+    pts = []
+    for e, rr in ((-1, 0.78), (1, 1.0)):
+        for i in range(6):
+            a = TAU * i / 6 + 0.3
+            pts.append(P + T * e * L / 2 + (S * math.cos(a) + Ro * math.sin(a)) * rad * rr)
+    acc.add(*hull(pts), bone_mat)
+    # wyrostek kolczysty – odchylony ku ogonowi
+    b = P + Ro * rad * 0.7
+    tip = P + Ro * rad * spike + Z * rad * 0.5 - T * rad * 0.9
+    pts = [b + T * L * 0.35 + S * rad * 0.28, b + T * L * 0.35 - S * rad * 0.28,
+           b - T * L * 0.35 + S * rad * 0.28, b - T * L * 0.35 - S * rad * 0.28, tip]
+    acc.add(*hull(pts), bone_mat)
+    if trans:
+        acc.add(*beam(P - S * rad * 1.7 + Ro * rad * 0.1, P + S * rad * 1.7 + Ro * rad * 0.1,
+                      rad * 0.55, rad * 0.4, up=Ro), bone_mat)
+
+
+def build_spine():
+    th = SPINE_TH[0]
+    total = SPINE_TH[1] - SPINE_TH[0]
+    while th < SPINE_TH[1]:
+        u = (th - SPINE_TH[0]) / total
+        rad = spine_size(u)
+        P = spine_point(th)
+        T = (spine_point(th + 0.5) - spine_point(th - 0.5)).normalized()
+        q = P - axis(P.z)
+        Ro = Vector((q.x, q.y, 0)).normalized()
+        if th < -270:
+            Ro = (Ro * 0.5 + Z).normalized()
+        vertebra(P, T, Ro, rad, spike=2.0 + 1.2 * u, trans=u > 0.12)
+        VERTS.append((P, T, Ro, rad, th))
+        step = rad * 2.05 + 0.8
+        # krok w stopniach z długości łuku
+        dl = (spine_point(th + 1) - P).length
+        th += step / max(dl, 0.1)
+
+
+def build_ribs():
+    k = 0
+    for P, T, Ro, rad, th in VERTS:
+        if not (95 <= th <= 425):
+            continue
+        k += 1
+        if k % 2:
+            continue
+        S = T.cross(Ro).normalized()
+        Ro2 = S.cross(T).normalized() if False else Ro
+        sc = 0.85 + 0.15 * math.sin((th - 95) / 330 * math.pi)
+        pts = [P + Ro2 * rad * 0.4,
+               P + (Ro2 * 13 + Z * 1 - T * 1) * sc,
+               P + (Ro2 * 23 - Z * 9 - T * 3) * sc,
+               P + (Ro2 * 27 - Z * 22 - T * 5) * sc,
+               P + (Ro2 * 25 - Z * 34 - T * 6) * sc,
+               P + (Ro2 * 19.5 - Z * 42 - T * 6) * sc]
+        v, f = tube(pts, [2.2, 2.0, 1.8, 1.5, 1.1], sides=5, tip=True)
+        MODEL.add(v, f, bone_mat)
+        if k % 4 == 0:
+            icicle(pts[3] - Z * 1.0, R.uniform(4, 7), 0.8)
+            icicle(pts[2] - Z * 1.0 + T * 0.6, R.uniform(3, 5), 0.6)
+
+
+def bezier(p0, p1, p2, p3, t):
+    s = 1 - t
+    return p0 * s ** 3 + p1 * 3 * s * s * t + p2 * 3 * s * t * t + p3 * t ** 3
+
+
+SKULL_BASE = Vector((-7, -13, 271)) + axis(271)
+SK = 1.55     # skala czaszki
+SKULL_DIR = Vector((-0.52, -0.85, -0.34)).normalized()   # ryk w stronę przełęczy, z profilu od drogi
+
+
+def build_neck():
+    P0 = spine_point(SPINE_TH[1])
+    P1 = P0 + Vector((-6, 10, 40))
+    P2 = Vector((0, 22, 296)) + axis(292)
+    P3 = SKULL_BASE - SKULL_DIR * 7 + Vector((0, 0, 2))
+    n = 11
+    for i in range(1, n):
+        t = i / n
+        P = bezier(P0, P1, P2, P3, t)
+        T = (bezier(P0, P1, P2, P3, t + 0.01) - bezier(P0, P1, P2, P3, t - 0.01)).normalized()
+        dors = (Z + Vector((0, 0.9, 0))) - T * T.dot(Z + Vector((0, 0.9, 0)))
+        rad = 6.2 - 1.4 * t
+        vertebra(P, T, dors.normalized(), rad, spike=2.6 + 0.8 * math.sin(t * math.pi))
+
+
+# ---------------------------------------------------------------- czaszka
+def skull():
+    D = SKULL_DIR
+    S = D.cross(Z).normalized()
+    U = S.cross(D).normalized()
+    if U.z < 0:
+        U = -U
+    B = SKULL_BASE
+
+    def W(x, f, u):
+        return B + (S * x + D * f + U * u) * SK
+
+    def mirror_hull(pts, mat):
+        MODEL.add(*hull([W(*p) for p in pts] + [W(-p[0], p[1], p[2]) for p in pts]), mat)
+
+    # czaszka mózgowa
+    mirror_hull([(11, -6, -6), (11, -6, 8), (13.5, 6, -7), (12.5, 6, 12), (10, 17, -6), (9.5, 17, 9), (0, 3, 15)],
+                bone_mat)
+    # pysk (szczęka górna)
+    mirror_hull([(11.5, 14, -6), (11, 14, 6), (8.5, 34, -5.5), (7.5, 34, 5), (5.5, 50, -4.5), (4.5, 50, 3),
+                 (3, 57, -3.5), (2, 57, 1)], bone_mat)
+    # łuki brwiowe nad oczami
+    for s in (1, -1):
+        MODEL.add(*hull([W(s * x, f, u) for x, f, u in ((5, 12, 10), (14, 12, 8.5), (13.5, 24, 7.5),
+                                                         (6, 24, 8.5), (5.5, 12, 6.5), (14.5, 12, 5),
+                                                         (14, 23, 4.5), (6, 23, 5.5))]), bone_mat)
+        # oko: lodowy blask w oczodole
+        v, f = ellipsoid(W(s * 10.8, 18.5, 2.8), (3.0, 3.6, 2.4), nu=8, nv=5)
+        MODEL.add(v, f, 'lod_blask')
+        # kość policzkowa
+        MODEL.add(*hull([W(s * x, f, u) for x, f, u in ((12, 10, -2), (14.5, 18, -1), (12.5, 26, -3),
+                                                        (11, 10, -6), (13, 18, -5), (11, 27, -5.5))]), bone_mat)
+        # rogi: wielkie, zagięte do tyłu
+        hp = [W(s * 8.5, -3, 10), W(s * 12, -15, 19), W(s * 18, -31, 23), W(s * 24, -44, 18), W(s * 27, -51, 9)]
+        v, f = tube(hp, [4.3, 3.6, 2.7, 1.8], sides=6, tip=True)
+        MODEL.add(v, f, bone_mat)
+        hp = [W(s * 12, 2, -1), W(s * 19, -8, 1), W(s * 26, -16, -2), W(s * 30, -20, -8)]
+        v, f = tube(hp, [2.6, 2.0, 1.2], sides=5, tip=True)
+        MODEL.add(v, f, bone_mat)
+        # zęby górne
+        for k in range(8):
+            fz = 18 + k * 4.7
+            hw = 11.5 - (fz - 14) / 43 * 8.5
+            top = W(s * (hw - 1.3), fz, -4.6 + k * 0.12)
+            L = 6.2 - k * 0.45 if k != 1 else 8.5
+            v, f = tube([top, top - U * L + D * 0.8], [1.15 - k * 0.06], sides=4, tip=True)
+            MODEL.add(v, f, 'kosc')
+    # kolce grzebienia na czaszce
+    for f_, h in ((2, 6), (9, 5), (15, 3.5)):
+        MODEL.add(*hull([W(1.6, f_ - 2, 12.5), W(-1.6, f_ - 2, 12.5), W(1.6, f_ + 2, 12), W(-1.6, f_ + 2, 12),
+                         W(0, f_ - 4, 12.5 + h)]), bone_mat)
+    # róg nosowy
+    MODEL.add(*hull([W(2, 44, 2.5), W(-2, 44, 2.5), W(2, 49, 2), W(-2, 49, 2), W(0, 43, 8)]), bone_mat)
+    # żuchwa – otwarta (ryk), zawias z tyłu
+    hinge = W(0, 5, -7)
+    ang = math.radians(27)
+
+    def J(x, f, u):
+        p = W(x, f, u) - hinge
+        # obrót wokół osi S (w dół)
+        dd = p.dot(D)
+        uu = p.dot(U)
+        d2 = dd * math.cos(ang) + uu * math.sin(ang)
+        u2 = -dd * math.sin(ang) + uu * math.cos(ang)
+        return hinge + S * p.dot(S) + D * d2 + U * u2
+
+    for s in (1, -1):
+        MODEL.add(*hull([J(s * x, f, u) for x, f, u in ((10.5, 4, -6), (10.5, 4, -11), (9, 30, -7), (9, 30, -11),
+                                                        (4.5, 52, -6.5), (4.5, 52, -9.5), (8, 4, -7), (7, 30, -7.5),
+                                                        (2.5, 52, -7))]), bone_mat)
+        for k in range(7):
+            fz = 18 + k * 4.8
+            hw = 9.8 - (fz - 4) / 48 * 5.6
+            b = J(s * (hw - 1.0), fz, -6.8)
+            up = (J(0, fz, 0) - J(0, fz, -6.8)).normalized()
+            v, f = tube([b, b + up * (5.0 - k * 0.35)], [1.0], sides=4, tip=True)
+            MODEL.add(v, f, 'kosc')
+    MODEL.add(*hull([J(x, f, u) for x, f, u in ((4.5, 50, -6.5), (-4.5, 50, -6.5), (4.5, 50, -9.5),
+                                                  (-4.5, 50, -9.5), (2, 55, -7), (-2, 55, -7), (0, 55, -9))]),
+              bone_mat)
+    # sople pod pyskiem i żuchwą
+    for f_ in (22, 31, 40):
+        icicle(J(5, f_, -11.2), R.uniform(3, 6), 0.7)
+        icicle(J(-5, f_ + 2, -11.2), R.uniform(3, 6), 0.7)
+
+
+# ---------------------------------------------------------------- skrzydła: kości + lodowe błony
+def wings():
+    P0 = spine_point(SPINE_TH[1])
+    Sh = P0 + Vector((0, 6, 4))
+    for s in (1, -1):
+        k = 1.15
+        sh = Sh + Vector((s * 5, 2, 0))
+        E = Sh + Vector((s * 38, 16, 36)) * k
+        Wr = E + Vector((s * 44, 10, 26)) * k
+        tips = [Wr + Vector((s * 46, 4, 44)) * k, Wr + Vector((s * 64, 8, 8)) * k, Wr + Vector((s * 55, 6, -34)) * k,
+                Wr + Vector((s * 30, 2, -62)) * k]
+        trail = Sh + Vector((s * 12, 8, -48))
+        for a, b, r0, r1 in ((sh, E, 4.4, 3.4), (E, Wr, 3.4, 2.6)):
+            mid = (a + b) / 2 + Vector((0, 0, 3))
+            v, f = tube([a, mid, b], [r0, (r0 + r1) / 2, r1], sides=6, tip=False)
+            MODEL.add(v, f, bone_mat)
+        MODEL.add(*ellipsoid(E, (4.4, 4.4, 4.4), nu=6, nv=4), bone_mat)
+        MODEL.add(*ellipsoid(Wr, (3.6, 3.6, 3.6), nu=6, nv=4), bone_mat)
+        # kciuk-pazur
+        v, f = tube([Wr + Vector((0, -1, 2)), Wr + Vector((s * 3, -4, 9)), Wr + Vector((s * 1, -7, 13))],
+                    [1.6, 1.0], sides=4, tip=True)
+        MODEL.add(v, f, bone_mat)
+        for tp in tips:
+            mid = (Wr + tp) / 2 + Vector((0, -2, 3))
+            v, f = tube([Wr, mid, tp], [2.3, 1.5], sides=5, tip=True)
+            MODEL.add(v, f, bone_mat)
+        # błony między palcami: postrzępione łuki (wklęsłe), dwustronne
+        pts_chain = []
+        chain = tips + [trail]
+        for i in range(len(chain) - 1):
+            a, b = chain[i], chain[i + 1]
+            pts_chain.append(a)
+            for t, pull in ((0.3, 0.26), (0.55, 0.36), (0.8, 0.2)):
+                p = a.lerp(b, t)
+                p = p.lerp(Wr if i < len(chain) - 2 else E, pull + R.uniform(-0.06, 0.06))
+                pts_chain.append(p)
+        pts_chain.append(trail)
+        fan = []
+        for i in range(len(pts_chain) - 1):
+            fan.append((Wr, pts_chain[i], pts_chain[i + 1]))
+        # część przy ciele: łokieć – nadgarstek – spływ – bark
+        fan.append((Wr, trail, E))
+        fan.append((E, trail, sh))
+        # błona przednia (propatagium) bark–łokieć–nadgarstek
+        fan.append((sh + Vector((0, 0, 4)), E + Vector((0, 0, 3)), Wr + Vector((0, 0, 2))))
+        for a, b, c in fan:
+            n = (b - a).cross(c - a).normalized()
+            off = n * 0.25
+            MODEL.add([a + off, b + off, c + off], [[0, 1, 2]], 'lod')
+            MODEL.add([a - off, c - off, b - off], [[0, 1, 2]], 'lod')
+        # sople z dolnej krawędzi
+        for p in pts_chain[8:-1:2]:
+            icicle(p, R.uniform(3, 6), 0.6)
+
+
+# ---------------------------------------------------------------- ścieżka spiralna, kładka, poręcze, latarnie
+BOARD = (150.0, 196.0)
+
+
+def path_ring(th, wide=0.0):
+    z = path_z(th)
+    a = math.radians(th)
+    r0 = r_rock(z)
+    sec = [(-5, 0), (14 + wide, 0), (15 + wide, -1.8), (11, -6.5), (-5, -17)]
+    return [polar(r0 + dr, a, z + dz) for dr, dz in sec]
+
+
+def path_mat(fi, n, c):
+    if n.z > 0.85:
+        return 'bruk'
+    return 'skala_ciemna'
+
+
+def build_path():
+    segs = [(PATH_TH[0], BOARD[0]), (BOARD[1], PATH_TH[1] + 4)]
+    for t0, t1 in segs:
+        rings = []
+        th = t0
+        while th <= t1 + 1e-6:
+            wide = max(0.0, 6 * (1 - (th - PATH_TH[0]) / 30)) if th < PATH_TH[0] + 30 else 0.0
+            rings.append(path_ring(th, wide))
+            th += 4
+        v, f = loft(rings)
+        nr = len(v)
+        # zaślepki końców
+        f.append([0, 1, 2, 3, 4][::-1])
+        last = (len(rings) - 1) * 5
+        f.append([last + i for i in range(5)])
+        cen = []
+        out = []
+        for face in f:
+            pts = [v[i] for i in face]
+            c = sum(pts, Vector()) / len(pts)
+            # środek przekroju w tym miejscu
+            q = c - axis(c.z)
+            a = math.atan2(q.y, q.x)
+            ref = polar(r_rock(c.z) + 4, a, c.z - 5)
+            nn = newell(pts)
+            if len(face) == 4 and nn.dot(c - ref) < 0:
+                face = list(reversed(face))
+            out.append(face)
+        MODEL.add(v, out, path_mat)
+    th = PATH_TH[0] + 40
+    while th < PATH_TH[1]:
+        if not (BOARD[0] - 2 < th < BOARD[1] + 2):
+            z = path_z(th)
+            icicle(polar(r_rock(z) + 14.6, math.radians(th + R.uniform(-1, 1)), z - 1.9), R.uniform(2.5, 5.5), 0.55)
+        th += 7
+    # kładka z desek na wspornikach
+    th = BOARD[0] - 1
+    k = 0
+    while th <= BOARD[1] + 1:
+        z = path_z(th)
+        a = math.radians(th)
+        r0 = r_rock(z)
+        ta = Vector((-math.sin(a), math.cos(a), 0))
+        rr = Vector((math.cos(a), math.sin(a), 0))
+        c0 = polar(r0 - 4, a, z - 0.45)
+        c1 = polar(r0 + 14, a, z - 0.45)
+        MODEL.add(*beam(c0, c1, 2.5, 0.9, up=Z), 'drewno_jasne' if k % 3 else 'drewno')
+        if k % 3 == 0:
+            # legar wzdłuż i zastrzał do skały
+            MODEL.add(*beam(polar(r0 + 12, a, z - 1.4), polar(r0 - 2, a, z - 15), 1.1, 1.1), 'drewno')
+        th += 2.6
+        k += 1
+    for dr in (-2.0, 6.0, 12.5):
+        pts = []
+        th = BOARD[0] - 1
+        while th <= BOARD[1] + 1:
+            z = path_z(th)
+            pts.append(polar(r_rock(z) + dr, math.radians(th), z - 1.3))
+            th += 5
+        for a_, b_ in zip(pts, pts[1:]):
+            MODEL.add(*beam(a_, b_, 1.0, 0.9), 'drewno')
+    # poręcz: słupki + belka; latarnie co ~32°
+    th = PATH_TH[0] + 26
+    k = 0
+    prev = None
+    while th <= PATH_TH[1] - 2:
+        z = path_z(th)
+        a = math.radians(th)
+        r0 = r_rock(z)
+        base = polar(r0 + 13, a, z)
+        rr = Vector((math.cos(a), math.sin(a), 0))
+        ta = Vector((-math.sin(a), math.cos(a), 0))
+        lantern = k % 4 == 0
+        h = 9.5 if lantern else 4.2
+        MODEL.add(*box(base + Z * h / 2, (0.9, 0.9, h), rot_z=a), 'drewno')
+        top = base + Z * 3.7
+        if prev is not None:
+            MODEL.add(*beam(prev, top, 0.5, 0.6), 'drewno')
+        prev = top
+        if lantern:
+            arm0 = base + Z * 9.0
+            arm1 = arm0 - rr * 3.0
+            MODEL.add(*beam(arm0 + rr * 0.4, arm1, 0.5, 0.5), 'drewno')
+            lp = arm1 - Z * 2.3
+            MODEL.add(*box(lp + Z * 1.75, (2.3, 2.3, 0.6), rot_z=a, taper=0.5), 'zelazo')
+            MODEL.add(*box(lp, (1.7, 1.7, 2.6), rot_z=a), 'lampa')
+            MODEL.add(*box(lp - Z * 1.45, (2.0, 2.0, 0.4), rot_z=a), 'zelazo')
+            LIGHTS.append((lp - rr * 1.2, 2600, (1.0, 0.66, 0.36)))
+        th += 8
+        k += 1
+
+
+def brazier(pos, a, big=1.0):
+    s = big
+    v, f = box(pos + Vector((0, 0, 2.4 * s)), (2.6 * s, 2.6 * s, 4.8 * s), rot_z=a, taper=0.8)
+    MODEL.add(v, f, stone_mat)
+    bowl = ellipsoid(pos + Vector((0, 0, 5.3 * s)), (2.1 * s, 2.1 * s, 1.0 * s), nu=8, nv=4)
+    MODEL.add(*bowl, 'zelazo')
+    fl = [pos + Vector((0, 0, 5.6 * s)), pos + Vector((0, 0, 6.8 * s)), pos + Vector((0.2, 0.1, 9.4 * s))]
+    v, f = tube(fl, [1.5 * s, 1.0 * s], sides=5, tip=True, roll=a)
+    MODEL.add(v, f, 'ogien')
+    LIGHTS.append((pos + Vector((0, 0, 8.0 * s)), 5000 * s, (1.0, 0.6, 0.28)))
+
+
+# ---------------------------------------------------------------- brama u stóp (ruina)
+GATE_TH = -104.0
+GATE_R = 50.0      # brama stoi na przedpolu, przez nią widać iglicę
+
+
+def build_gate():
+    a = math.radians(GATE_TH)
+    radial = Vector((math.cos(a), math.sin(a), 0))
+    rr = Vector((-math.sin(a), math.cos(a), 0))     # oś poprzeczna bramy (słupy)
+    ta = -radial                                    # kierunek przejścia: do iglicy
+    r0 = r_rock(0)
+    C = radial * (r0 + GATE_R)
+    # dróżka z płyt od bramy do początku spiralnej ścieżki
+    MODEL.add(*beam(C - ta * 10 + Z * -0.75, C + ta * (GATE_R + 6) + Z * -0.75, 19, 1.5), path_mat)
+    half = 14.0
+    rot = math.atan2(rr.y, rr.x)
+    for side, hgt in ((1, 28), (-1, 17)):
+        pc = C + rr * side * half
+        z = -3
+        for i, bh in enumerate((8, 7, 6.5, 5.5)):
+            if z + bh > hgt:
+                break
+            w = 7.0 - i * 0.35
+            v, f = box(pc + Vector((0, 0, z + bh / 2)), (w, w + 0.8, bh), rot_z=rot + R.uniform(-.05, .05))
+            MODEL.add(v, f, stone_mat)
+            z += bh
+        if side == 1:
+            MODEL.add(*box(pc + Vector((0, 0, z + 1.1)), (8.6, 9.2, 2.2), rot_z=rot), stone_mat)
+            top = pc + Vector((0, 0, z + 2.2))
+            # kamienna głowa wyrma na kapitelu, patrzy na nadchodzących
+            hd = -ta
+            sd = rr
+            def Hd(x, f_, u):
+                return top + (sd * x + hd * f_ + Z * u) * 1.5
+            MODEL.add(*hull([Hd(x, f_, u) for x, f_, u in ((2.6, -2.5, 0), (-2.6, -2.5, 0), (2.4, -2.5, 4),
+                                                           (-2.4, -2.5, 4), (1.6, 5.5, 0.5), (-1.6, 5.5, 0.5),
+                                                           (1.2, 5.5, 2.4), (-1.2, 5.5, 2.4))]), stone_mat)
+            for s2 in (1, -1):
+                v, f = tube([Hd(s2 * 1.6, -1.5, 3.6), Hd(s2 * 2.6, -4.5, 6.2), Hd(s2 * 2.8, -7, 6.6)], [0.9, 0.6],
+                            sides=4, tip=True)
+                MODEL.add(v, f, stone_mat)
+                MODEL.add(*ellipsoid(Hd(s2 * 1.9, 2.2, 2.9), (0.6, 0.6, 0.5), nu=6, nv=3), 'lod_blask')
+            # sztandar z sigilem na słupie, od strony podejścia
+            bc = pc - ta * 3.9 + Vector((0, 0, 11))
+            MODEL.add(*box(bc + Z * 8.2, (7.6, 0.6, 0.6), rot_z=rot), 'drewno')
+            v, f = box(bc + Z * 1.5, (6.2, 0.3, 13), rot_z=rot)
+            MODEL.add(v, f, 'plotno')
+            # postrzępiony dół
+            for j, dx in enumerate((-2.1, 0, 2.1)):
+                p = bc + rr * dx + Z * -5.0
+                MODEL.add([p - rr * 0.9 - ta * 0.05, p + rr * 0.9 - ta * 0.05, p - Z * (2.4 if j != 1 else 1.4) - ta * 0.05],
+                          [[0, 2, 1]], 'plotno')
+            sigil(bc + Z * 2.6 - ta * 0.2, -ta, Z, 1.6, width=0.2, depth=0.25, mat='kosc')
+        else:
+            # złamany słup: poszarpany wierzch
+            top = pc + Vector((0, 0, z))
+            MODEL.add(*hull([top + Vector((R.uniform(-2.5, 2.5), R.uniform(-2.5, 2.5), R.uniform(0, 3.5)))
+                             for _ in range(7)] + [top + Vector((sx * 2.4, sy * 2.4, -0.5))
+                                                  for sx in (-1, 1) for sy in (-1, 1)]), stone_mat)
+    # łuk: zostały kliny od strony zewnętrznego słupa
+    Ac = C + Vector((0, 0, 25))
+    n_v = 11
+    for i in range(n_v):
+        if i >= 7:
+            continue
+        t0 = math.pi * i / n_v
+        t1 = math.pi * (i + 1) / n_v
+        pts = []
+        for t in (t0 + 0.02, t1 - 0.02):
+            for rad in (half - 2.0, half + 2.6):
+                for d in (-3.0, 3.0):
+                    pts.append(Ac + rr * math.cos(t) * rad + Z * math.sin(t) * rad * 0.6 + ta * d)
+        MODEL.add(*hull(pts), stone_mat)
+    # spadłe kliny i gruz przy złamanym słupie
+    for i in range(5):
+        p = C - rr * R.uniform(4, 16) + ta * R.uniform(-9, 7) + Vector((0, 0, -2.2))
+        MODEL.add(*box(p, (R.uniform(3, 4.5), R.uniform(3.5, 5), R.uniform(2.4, 3.2)), rot_z=R.uniform(0, 3),
+                       tilt=(R.uniform(-.4, .4), R.uniform(-.4, .4))), stone_mat)
+    # schody na podejściu
+    for i in range(3):
+        p = C - ta * (6 + i * 3.2) + Vector((0, 0, -0.9 - i * 0.9))
+        MODEL.add(*box(p, (24, 3.4, 1.6), rot_z=rot), stone_mat)
+    # paleniska po obu stronach wejścia
+    brazier(C + rr * (half + 4.5) - ta * 6 + Vector((0, 0, -3)), rot)
+    brazier(C - rr * (half - 2) - ta * 6 + Vector((0, 0, -3)), rot)
+    # kamień drogowy z lodowym sigilem
+    sp = C - ta * 22 - rr * 21 + Vector((0, 0, -3))
+    v, f = box(sp + Z * 6, (4.5, 2.4, 12), rot_z=rot + 0.4, taper=0.7)
+    MODEL.add(v, f, stone_mat)
+    nrm = (-ta * 0.8 + rr * 0.3).normalized()
+    sigil(sp + Z * 7.5 + nrm * 0.9, nrm, Z, 1.25, width=0.2, depth=0.3)
+    return C, rr, ta
+
+
+# ---------------------------------------------------------------- gniazdo na półce na końcu ścieżki
+NEST_TH = 371.0
+
+
+def build_nest():
+    z0 = path_z(PATH_TH[1])
+    r0 = r_rock(z0)
+    rows = []
+    ths = [PATH_TH[1] - 6 + i * 7 for i in range(9)]
+    for i, th in enumerate(ths):
+        a = math.radians(th)
+        t = i / (len(ths) - 1)
+        out = 14 + 24 * math.sin(math.pi * min(1, t * 1.25)) ** 0.7
+        sec = [(-5, 0), (out, 0), (out + 1.2, -2.2), (out * 0.55, -12), (-5, -26)]
+        rows.append([polar(r0 + dr, a, z0 + dz) for dr, dz in sec])
+    v, f = loft(rows)
+    f.append([0, 1, 2, 3, 4][::-1])
+    last = (len(rows) - 1) * 5
+    f.append([last + i for i in range(5)])
+    out_f = []
+    for face in f:
+        pts = [v[i] for i in face]
+        c = sum(pts, Vector()) / len(pts)
+        q = c - axis(c.z)
+        a = math.atan2(q.y, q.x)
+        ref = polar(r0 + 8, a, z0 - 8)
+        if len(face) == 4 and newell(pts).dot(c - ref) < 0:
+            face = list(reversed(face))
+        out_f.append(face)
+    MODEL.add(v, out_f, path_mat)
+    a = math.radians(NEST_TH)
+    nc = polar(r0 + 18, a, z0)
+    # gniazdo: pierścień z gałęzi w dwóch warstwach
+    for layer, (rad, zz, n) in enumerate(((9.5, 0.9, 22), (8.3, 2.5, 18), (10.5, 0.4, 14))):
+        for i in range(n):
+            ang = TAU * i / n + layer * 0.4 + R.uniform(-.1, .1)
+            p = nc + Vector((math.cos(ang) * rad, math.sin(ang) * rad, zz))
+            tdir = Vector((-math.sin(ang), math.cos(ang), R.uniform(-0.25, 0.25)))
+            L = R.uniform(7, 10)
+            MODEL.add(*beam(p - tdir * L / 2, p + tdir * L / 2 + Vector((0, 0, R.uniform(-.6, .6))), 1.0, 0.9),
+                      'gniazdo')
+    # wyściółka: zrzucone łuski
+    for i in range(9):
+        ang = TAU * i / 9
+        p = nc + Vector((math.cos(ang) * 5, math.sin(ang) * 5, 0.9))
+        MODEL.add(*box(p, (3.6, 2.8, 0.4), rot_z=ang, tilt=(0.5, 0.0), taper=0.6), 'luska')
+    MODEL.add(*ellipsoid(nc + Vector((0, 0, 0.4)), (7.5, 7.5, 1.2), nu=10, nv=3), 'luska')
+    # jaja
+    for k, (dx, dy, tl) in enumerate(((-2.2, -1.5, 0.2), (2.4, -0.8, -0.15), (0.2, 2.6, 0.1))):
+        c = nc + Vector((dx, dy, 3.7))
+        v, f = ellipsoid(c, (2.5, 2.5, 3.5), nu=10, nv=7)
+        v = [c + Vector((p.x - c.x + (p.z - c.z) * tl, p.y - c.y, p.z - c.z)) for p in v]
+        MODEL.add(v, f, 'jajo')
+    # zrzucone łuski na półce i oparte o skałę
+    for i in range(14):
+        ang = R.uniform(0, TAU)
+        d = R.uniform(12, 19)
+        p = nc + Vector((math.cos(ang) * d, math.sin(ang) * d, 0.3))
+        q = p - axis(p.z)
+        if (Vector((q.x, q.y, 0)).length < r0 + 1) or Vector((q.x, q.y, 0)).length > r0 + 34:
+            continue
+        pts = []
+        sz = R.uniform(1.6, 2.6)
+        for j in range(6):
+            aa = TAU * j / 6
+            pts.append(p + Vector((math.cos(aa + ang) * sz * 1.25, math.sin(aa + ang) * sz, 0.0)))
+        pts.append(p + Vector((0, 0, 0.6)))
+        MODEL.add(*hull(pts), 'luska')
+    for i in range(3):
+        aa = a + R.uniform(-0.22, 0.22)
+        p = polar(r0 - 0.5, aa, z0 + 3.5)
+        MODEL.add(*box(p, (5.5, 1.0, 7), rot_z=aa + math.pi / 2, tilt=(0.0, R.uniform(-.3, .3)), taper=0.55),
+                  'luska')
+    # stare kości przy gnieździe
+    for i in range(3):
+        aa = a + R.uniform(-0.3, 0.3)
+        p = polar(r0 + R.uniform(22, 30), aa, z0 + 0.6)
+        q = p + Vector((R.uniform(-6, 6), R.uniform(-6, 6), 0.3))
+        v, f = tube([p, (p + q) / 2 + Vector((0, 0, 1.2)), q], [0.8, 0.8, 0.8], sides=5, tip=False)
+        MODEL.add(v, f, bone_mat)
+    # lodowe kryształy pod ścianą
+    for dth in (-14, 17):
+        aa = math.radians(NEST_TH + dth)
+        base = polar(r0 + 1, aa, z0)
+        for j in range(4):
+            d = Vector((math.cos(aa) * 0.5 + R.uniform(-.4, .4), math.sin(aa) * 0.5 + R.uniform(-.4, .4), 1.0))
+            v, f = tube([base, base + d.normalized() * R.uniform(6, 11)], [R.uniform(1.0, 1.6)], sides=5, tip=True)
+            MODEL.add(v, f, 'lod_blask')
+    # palenisko przy wejściu na półkę
+    th = PATH_TH[1] - 3
+    brazier(polar(r0 + 11, math.radians(th), z0), math.radians(th))
+    return nc, r0, z0
+
+
+def build_tail_bits():
+    """Ogon kończy się na śniegu: kostny kolec na końcu + kilka żeber leżących u stóp."""
+    P = spine_point(SPINE_TH[0])
+    T = (spine_point(SPINE_TH[0] + 1) - P).normalized()
+    v, f = tube([P + T * 0.5, P - T * 4, P - T * 9 + Z * 1.5], [1.6, 0.9], sides=4, tip=True)
+    MODEL.add(v, f, bone_mat)
+
+
 # ---------------------------------------------------------------- główny przebieg
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     build_spire()
-    build_veins()
-    build_crown()
+    base_rocks()
+    build_spine()
     build_ribs()
+    build_neck()
+    skull()
+    wings()
+    build_tail_bits()
     build_path()
-    nest1 = build_nest(PATH_Z1 + 0.2, PATH_A0 + PATH_TURNS + 0.36, 26, eggs=3, lamp=True)
-    build_nest(212, math.radians(118), 22, eggs=2)
-    build_nest(96, math.radians(64), 20, eggs=1)
-    build_base_props()
+    gC, grr, gta = build_gate()
+    nc, nr0, nz0 = build_nest()
 
     coll = bpy.data.collections.new('Iglica_Wyrmow')
     sc.collection.children.link(coll)
@@ -937,11 +1360,12 @@ def main():
     tris = tri_count(objs)
     bb = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
     zmax = max(v.z for v in bb)
-    print(f'TRIS {tris}  ZMAX {zmax:.1f}  obiekty {len(objs)}')
+    xs = (min(v.x for v in bb), max(v.x for v in bb))
+    ys = (min(v.y for v in bb), max(v.y for v in bb))
+    print(f'TRIS {tris}  ZMAX {zmax:.1f}  X {xs[0]:.0f}..{xs[1]:.0f}  Y {ys[0]:.0f}..{ys[1]:.0f}  obiekty {len(objs)}')
     for o in objs:
         print('  ', o.name, tri_count([o]))
 
-    os.makedirs(HERE, exist_ok=True)
     glb = os.path.join(HERE, f'{VER}.glb')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
@@ -950,7 +1374,7 @@ def main():
     bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True,
                               export_apply=True)
     with open(os.path.join(HERE, 'stats.txt'), 'w') as fh:
-        fh.write(f'{VER} tris={tris} zmax={zmax:.1f}\n')
+        fh.write(f'{VER} tris={tris} zmax={zmax:.1f} x={xs[0]:.0f}..{xs[1]:.0f} y={ys[0]:.0f}..{ys[1]:.0f}\n')
         for o in objs:
             fh.write(f'{o.name} {tri_count([o])}\n')
     if not RENDER:
@@ -958,26 +1382,39 @@ def main():
 
     tlo = bpy.data.collections.new('Tlo')
     sc.collection.children.link(tlo)
-    z, a, ri, ro = path_at(1.0)
     build_backdrop()
     realize(TLO, tlo, 'Tlo_')
     setup_world()
     add_point_lights(coll)
     setup_render()
 
-    cx, cy = 170, -980
-    c1 = camera('daleko', (cx, cy, terrain_h(cx, cy) + 9), (0, 0, 150), 44)
-    c2 = camera('trzy_czwarte', (330, -300, 205), (0, 0, 150), 25)
-    na = PATH_A0 + PATH_TURNS + 0.36
-    rad = Vector((math.cos(na), math.sin(na), 0))
-    tan = Vector((-math.sin(na), math.cos(na), 0))
-    cl = nest1 + rad * 44 + tan * 26 + Vector((0, 0, 26))
-    dh = Vector(((cl - nest1).x, (cl - nest1).y, 0)).normalized()
-    hp = nest1 + dh * 17
-    hp.z = PATH_Z1 + 0.4
-    human(hp, math.atan2(-dh.y, -dh.x))
+    # 1: z przełęczy, z daleka
+    cx, cy = 170, -640
+    c1 = camera('daleko', (cx, cy, max(terrain_h(cx, cy) + 10, 38)), (0, 0, 162), 35)
+    # 2: trzy czwarte z góry
+    c2 = camera('trzy_czwarte', (360, -190, 225), (0, 0, 150), 24)
+    # 3: z oczu gracza
+    if SHOT3 == 'brama':
+        hp = gC - gta * 14 + grr * 4 + Vector((0, 0, -0.1))
+        human(hp, math.atan2(gta.y, gta.x) + 0.35)
+        cl = gC - gta * 62 + grr * 27
+        cl.z = terrain_h(cl.x, cl.y) + 5.5
+        dh = gC + gta * 34 + grr * 2 - cl
+        dh.z = 0
+        dh.normalize()
+        tgt = cl + dh * 100 + Vector((0, 0, 100 * math.tan(math.radians(35))))
+        lens = 16
+    else:
+        q = nc - axis(nc.z)
+        ln = Vector((q.x, q.y, 0)).normalized()
+        tn = Vector((-ln.y, ln.x, 0))
+        hp = nc + ln * 9 - tn * 13 + Vector((0, 0, 0.1))
+        human(hp, math.atan2((nc - hp).y, (nc - hp).x))
+        cl = nc + ln * 26 - tn * 34 + Vector((0, 0, 6))
+        tgt = nc + ln * 2 + tn * 4 + Vector((0, 0, 28))
+        lens = 18
     realize(TLO_H, tlo, 'Tlo_czlowiek_')
-    c3 = camera('gniazdo', tuple(cl), tuple((nest1 + hp) / 2 + Vector((0, 0, 2))), 32)
+    c3 = camera('gracz', tuple(cl), tuple(tgt), lens)
     sc.render.resolution_percentage = PCT
     for i, cam in enumerate((c1, c2, c3), 1):
         if i in CAMS:
