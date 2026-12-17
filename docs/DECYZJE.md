@@ -8244,3 +8244,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-17 miasto R08: młyn wodny `miasto.mlyn` vA4 (ocena 100) jako cały model `city_watermill_01` na zachodnim
   brzegu pod Mostem Młyńskim: (4, 292), rot 180 (koło na wschód nad rzeką, ganek na południe), y 3.5 (lustro wody modelu
   −3.4 na wodzie miasta). Koło `kolo_*` obraca klient (`geo.wheel`, jak koło mostu); Ulica Młyńska zgięta na zachód.
+- 2026-12-17 miasto (uwagi właściciela): krótkie Dojścia (alejki 6–7) od wejścia (`arrive`) stajni, młyna, karczmy,
+  Loży i donżonu do najbliższego bruku; Schody Placu z południowych schodów Placu Czterech Ścieżek w dół do
+  dolnej Rampy Królewskiej. Okrągły mur zamkowy generatora (`castleWall`) usunięty: koło r 126 nie pasowało do
+  wzgórza planu B i wisiało nad dolnym miastem. Loża Łowców: górny taras znów jest siatką (`taras_*` nie ukryte), bo jako
+  teren zapadał się w dół między murami tarasu. Mistrz Eldwin z katedry do Kręgu Ćwiczebnego przy Iglicy (pusty krąg).

@@ -490,7 +490,8 @@ local function temple(sp: any, ground: Ground): Build
 	return { name = sp.id, bp = bp, at = { x = sp.x, y = y0, z = sp.z, rot = sp.rot }, tag = "special" }
 end
 
--- Keep on the castle hill; the curtain wall around the plateau is built by castleWall.
+-- Keep on the castle hill (2026-12-17: the old round curtain wall is gone; plan B's castle hill is a cliff plateau
+-- whose shape the ring did not follow, so most of it hung in the air over the lower town).
 local function keep(sp: any, ground: Ground): Build
 	local bp = Blueprint.new(seedOf(sp.id))
 	local y0, lo = floorOf(sp, ground)
@@ -836,108 +837,6 @@ local function arena(sp: any, city: any, ground: Ground): Build
 	return { name = sp.id, bp = bp, at = { x = a.x, y = y0, z = a.z, rot = 0 }, tag = "special" }
 end
 
--- Curtain wall around the castle plateau with round towers and a gatehouse where Ulica Zamkowa enters.
-local function castleWall(city: any, out: { Build })
-	local plateau
-	for _, p in city.terrain.plateaus do
-		if p.id == "castle" then
-			plateau = p
-		end
-	end
-	if not plateau then
-		return
-	end
-	local cx, cz, n = 0, 0, #plateau.poly
-	for _, v in plateau.poly do
-		cx += v[1] / n
-		cz += v[2] / n
-	end
-	local R = math.sqrt((plateau.poly[1][1] - cx) ^ 2 + (plateau.poly[1][2] - cz) ^ 2) - 4
-	local road
-	for _, r in city.terrain.ramps do
-		if r.id == "zamkowa" then
-			road = r
-		end
-	end
-	local gateAngle = 0
-	if road then
-		local last = road.pts[#road.pts - 1]
-		gateAngle = math.atan2(last[2] - cz, last[1] - cx)
-	end
-	local stone: Swatch = { c = "#6E6962", m = "Cobblestone" }
-	local segs = 14
-	for i = 0, segs - 1 do
-		local a0 = gateAngle + (i + 0.5) / segs * math.pi * 2
-		local a1 = gateAngle + (i + 1.5) / segs * math.pi * 2
-		local isGate = i == segs - 1
-		local ax, az = cx + math.cos(a0) * R, cz + math.sin(a0) * R
-		local bx, bz = cx + math.cos(a1) * R, cz + math.sin(a1) * R
-		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
-		local mx, mz = (ax + bx) / 2, (az + bz) / 2
-		local bp = Blueprint.new(i + 900)
-		local y = plateau.y
-		local top = y + 11
-		-- local -Z faces out (away from the centre)
-		local rot = math.deg(math.atan2(-(bz - az), bx - ax))
-		local fx, fz = -math.sin(math.rad(rot)), -math.cos(math.rad(rot))
-		if (mx + fx - cx) ^ 2 + (mz + fz - cz) ^ 2 < (mx - cx) ^ 2 + (mz - cz) ^ 2 then
-			rot += 180
-		end
-		if isGate then
-			-- gatehouse over the road: two square towers and an arch
-			for _, s in { -1, 1 } do
-				bp:box(6, top + 6 - y + 2, 7, s * 7, (top + 6 + y - 2) / 2, 0, o(stone, "shell", { q = true }))
-				for k = 0, 1 do
-					bp:box(1.8, 2.4, 1.2, s * 7 + (k - 0.5) * 3, top + 7.2, -2.9, o(stone))
-				end
-			end
-			bp:box(8, top - (y + 9), 7, 0, (top + y + 9) / 2, 0, o(stone, "shell", { q = true }))
-			for k = 0, 2 do
-				bp:box(1.8, 2.4, 1.2, -2.6 + k * 2.6, top + 1.2, -2.9, o(stone))
-			end
-			for _, s in { -1, 1 } do
-				bp:add("wedge", 7, 2.4, 2.2, s * 2.9, y + 7.8, 0, 0, s * 90, 180, o(stone))
-			end
-			for k = 0, 4 do
-				bp:box(0.3, 3, 0.3, -3 + k * 1.5, y + 9.5, -3, o(Palette.metal[1]))
-			end
-			bp:box(3, 4.5, 0.15, 0, top - 2, 3.6, { c = "#6B2A24", m = "Fabric", lod = "detail", tag = "flag" })
-		else
-			bp:box(len + 0.8, top - y + 3, 4, 0, (top + y - 3) / 2, 0, o(stone, "shell", { q = true }))
-			bp:box(len + 1, 0.5, 4.6, 0, top + 0.25, 0, o(Palette.slate[1]))
-			for k = 0, math.floor(len / 3.4) - 1 do
-				bp:box(1.8, 2.4, 1, -len / 2 + (k + 0.5) * len / math.floor(len / 3.4), top + 1.7, -1.5, o(stone))
-			end
-		end
-		table.insert(out, { name = "CastleWall", bp = bp, at = { x = mx, y = 0, z = mz, rot = rot }, tag = "wall" })
-		-- tower on every other joint (not next to the gate)
-		if i % 2 == 0 and i ~= 0 then
-			local tbp = Blueprint.new(i + 950)
-			tbp:add(
-				"cyl",
-				top + 6 - y + 3,
-				8,
-				8,
-				0,
-				(top + 6 + y - 3) / 2,
-				0,
-				0,
-				0,
-				90,
-				o(stone, "shell", { q = true })
-			)
-			for k = 0, 7 do
-				local ra = math.rad(k * 45)
-				tbp:rbox(1.6, 2.4, 0.9, math.sin(ra) * 3.7, top + 7.2, math.cos(ra) * 3.7, 0, k * 45, 0, o(stone))
-			end
-			table.insert(
-				out,
-				{ name = "CastleTower", bp = tbp, at = { x = ax, y = 0, z = az, rot = 0 }, tag = "tower" }
-			)
-		end
-	end
-end
-
 -- Builds every special building of the plan.
 -- Style, house kind and floors of the house-like specials (everything without its own builder).
 local HOUSE_LIKE: { [string]: { any } } = {
@@ -1201,7 +1100,6 @@ function Specials.all(city: any, ground: Ground): { Build }
 			table.insert(out, { name = sp.id, bp = bp, at = at, tag = "special" })
 		end
 	end
-	castleWall(city, out)
 	return out
 end
 

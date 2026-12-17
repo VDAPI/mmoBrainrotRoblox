@@ -1082,7 +1082,9 @@ SPECS = {
     },
     'city_archery_01': {
         'label': 'miasto.strzelnica v4', 'glb': 'v04.glb',
-        'hide': ['strzelnica_teren_grass', 'strzelnica_teren_earth', 'strzelnica_taras_grass', 'strzelnica_taras_earth'],
+        # 2026-12-17 (owner: the tree stands in the air): the terrace's top stays a mesh; as terrain it sank into a
+        # pit between the terrace walls (the city terrain cannot hold a 15-stud step), the roots and stairs over it
+        'hide': ['strzelnica_teren_grass', 'strzelnica_teren_earth'],
         'cap': 40, 'ground': (-60, -38, 43, 30),
         'lights': [point((-4.6, -27.3, 8.4), 16, 1.8), point((4.6, -27.3, 8.4), 16, 1.8), point((20.2, -7.7, 4.2), 14, 1.8),
                    point((-9.1, -9.7, 3.1), 14, 1.8), point((-19.9, -16.5, 0.1), 16, 1.8),

@@ -496,6 +496,14 @@ STREETS = [
          kind="alley"),
     dict(id="sciezkaKregu", name="Ścieżka Kręgu", pts=[(-119, -284), (-104, -294), (-62, -295), (-49, -300)], w=5,
          kind="alley"),
+    # 2026-12-17 (owner: grass before the stairs, paths that lead nowhere): short walks from each model's entrance
+    # (its `arrive` point) to the nearest paved way, and the Square of Four Paths' south stairs down to Sadowa's row
+    dict(id="dojscieStajni", name="Dojście", pts=[(427, 92), (427, 72)], w=6, kind="alley"),
+    dict(id="dojscieMlyna", name="Dojście", pts=[(2, 307), (-10, 310), (-19, 300)], w=6, kind="alley"),
+    dict(id="dojscieKarczmy", name="Dojście", pts=[(300, 75), (300, 63)], w=7, kind="alley"),
+    dict(id="dojscieLozy", name="Dojście", pts=[(277, 253), (268, 250)], w=6, kind="alley"),
+    dict(id="dojscieDonzonu", name="Dojście", pts=[(-340, -128), (-337, -119)], w=7, kind="alley"),
+    dict(id="schodyPlacu", name="Schody Placu", pts=[(-236, 4), (-236, 41), (-268, 44)], w=7, kind="alley"),
 ]
 STREET = {s["id"]: s for s in STREETS}
 
@@ -654,11 +662,12 @@ NPCS = {
     "guard2": (round(E_ARRIVE[0] - _et[0] * 16), round(E_ARRIVE[1] - _et[1] * 16), GATE["east"]["rot"]),
 }
 NPC_AT = {"merchant": "stall_merchant", "backpacker": "stall_backpacker"}
-# Master Eldwin (the oblivion scrolls) leaves the temple steps for the Cathedral of Dawn, opposite Brother Anzelm.
-# 2026-12-16 (Studio): both in the nave 5 studs off its axis, before the pillars (8.5 off), seen from the door.
-_tx, _tz = model_point(MODEL["swiatynia"], 5, 26)
-NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 90)
-NPC_AT["teacher"] = "swiatynia"
+# Master Eldwin (the oblivion scrolls; 2026-12-16 in the Cathedral of Dawn nave, opposite Brother Anzelm):
+# 2026-12-17 (owner: the purple circle by the Mage's Spire stands empty): Eldwin, the teacher of the paths (his
+# colours are the circle's violet), moves to the Training Circle, just before its rune ring, facing the way in.
+_tx, _tz = model_point(MODEL["krag"], 0, -5)
+NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), rot_for_front(-1, 0))
+NPC_AT["teacher"] = "krag"
 SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
 
 # The Forge's water wheel (R06 follow-up): against the west quay wall (rw132, top 16.5) below the forge's terrace by

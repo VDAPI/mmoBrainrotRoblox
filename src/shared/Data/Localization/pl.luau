@@ -3348,6 +3348,7 @@ return {
 	["town.sign.loza"] = "Loża Łowców",
 	["town.sign.arena"] = "Arena", -- W28: the Ristalle gate signs
 	["town.sign.wieza"] = "Wieża Magów",
+	["town.sign.krag"] = "Krąg Ćwiczebny",
 	["shop.requiresLevel"] = "Wymaga poziomu {level}",
 	-- FIX 2026-10-14: groups of the Buy grid (Logic/ShopGroups) and the buy bar hint
 	["shop.group.weapon"] = "Broń",

@@ -3350,6 +3350,7 @@ return {
 	["town.sign.loza"] = "Hunters' Lodge",
 	["town.sign.arena"] = "Arena", -- W28: the Ristalle gate signs
 	["town.sign.wieza"] = "Mages' Tower",
+	["town.sign.krag"] = "Training Circle",
 	["shop.requiresLevel"] = "Requires level {level}",
 	-- FIX 2026-10-14: groups of the Buy grid (Logic/ShopGroups) and the buy bar hint
 	["shop.group.weapon"] = "Weapons",

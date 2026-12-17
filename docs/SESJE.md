@@ -18064,3 +18064,9 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   (`city.luau`, `models.luau`). `Data/Town` (GEO, `Types.TownModelGeo.wheel`), `npcExtra` (Hanna),
   `Util/TownModels` (`dressWheel`: siatki `kolo_` z Fx wheel + oś `wheelAxle`), test `townmodels` (młyn w R07/R08, koło
   nad wodą).
+## 2026-12-17 miasto: dojścia do wejść, mur zamku, Loża, Krąg
+- `docs/miasto/tools/plan.py`: 6 ulic `alley` (dojscie*, schodyPlacu), `teacher` w `krag`; regen (`city.luau`, lampy,
+  `cityHeights`). `src/shared/Logic/TownGen/Specials.luau`: bez `castleWall`. `tools/kit/town_models.py`
+  `city_archery_01` hide tylko `teren_*` → `Data/Town/Models/city_archery_01.luau`, `models_geo.json` (GLB bez zmian).
+  Locale `town.sign.krag`. Studio (Play): Loża z pustym dołem w tarasie i mur zamku wiszący nad Ulicą pod Zamkiem
+  potwierdzone przed poprawką.
