@@ -8111,3 +8111,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Logic/FrostPacks) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
   (3 st/s, postój 8–16 s), członkowie idą za nim (`Monster.Follow`), walka zatrzymuje marsz. Wystrój expowisk (domy
   potworów) planuje czysty `FrostpeakGen/Homes` po wszystkich Buildach, z budżetem części na expowisko; maxParts bez zmian.
+- 2026-12-17 (świat S4, noc/laki-miasto): Łąki wokół miasta przez „ziemie” (`Data/Lands`): kwadrat terenu należący do
+  istniejącej mapy (Dolina Młyńska → `meadows`) poza jej kwadratem, tylko z `VaelOpenWorld`. Odrzucone: przesunięcie Łąk
+  (psuje city_meadows i tunele równoległych agentów), nowa mapa (id w wiki, zapisach, kamieniach, Data/Maps),
+  powiększenie kwadratu Łąk (kwadrat nie obejmie miasta). Drogi z bram (`WorldWays` z polem `land`) kończą się na
+  krawędzi miasta (wcięcie TownWays na y 10), dalej drogi ziemi; ziemia nie ma korytarza fillera ani tras Go-to
+  (`MapRoute` pomija drogi do ziemi), minimapa pokazuje tylko kwadraty map. Zapisy ziemi: shell + detail na serwerze
+  (brak klientowego detalu dla ziem), drzewa tylko shell.

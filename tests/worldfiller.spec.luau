@@ -70,7 +70,8 @@ describe("World filler: where", function()
 				end
 			end
 			for _, way in WorldWays do
-				if lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR then
+				-- S4: a way into a land runs over the city and the land only (no corridor of its own)
+				if not way.land and lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR then
 					error(`filler at ({x}, {z}) in the corridor of {way.id}`)
 				end
 			end
@@ -98,10 +99,12 @@ describe("World filler: where", function()
 				expect({ x, z, WorldFiller.classify(x, z, true) ~= "void" }).toEqual({ x, z, true })
 			end
 		end
-		-- inner corners: west of the gorge, south of the city by the Meadows, both sides of the Frost Peaks' south edge
-		for _, p in { { -1000, -800 }, { 300, 850 }, { -700, -3100 }, { 1900, -3170 }, { 2000, -3160 } } do
+		-- inner corners: west of the gorge, both sides of the Frost Peaks' south edge
+		for _, p in { { -1000, -800 }, { -700, -3100 }, { 1900, -3170 }, { 2000, -3160 } } do
 			expect({ p[1], p[2], WorldFiller.classify(p[1], p[2], true) }).toEqual({ p[1], p[2], "filler" })
 		end
+		-- S4: south of the city by the Meadows lies the Meadows' land (Data/Lands): its own ground
+		expect(WorldFiller.classify(300, 850, true)).toBe("map")
 		-- the outside of the world stays void (each map's own rim stands there)
 		for _, p in { { -1300, 0 }, { 3000, -2000 }, { 600, -5600 }, { 1600, 1400 }, { -1700, -4000 } } do
 			expect({ p[1], p[2], WorldFiller.classify(p[1], p[2], true) }).toEqual({ p[1], p[2], "void" })

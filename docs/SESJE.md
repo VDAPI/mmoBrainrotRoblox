@@ -17864,3 +17864,13 @@ olbrzymów, ścieżki stad i ciosy mamutów, wymyślone smocze sigile, ruiny Str
 po 4–8, które chodzą pętlą (ok. 1,5–1,8× potworów). Pliki: `Logic/FrostPacks.luau`, `Logic/FrostpeakGen/{Homes,init}.luau`,
 `Data/Packs/{init,Types,frostpeak}.luau`, `Data/Spawns/{init,Types}.luau`, `server/Services/MonsterService.luau`,
 `server/Entities/Monster.luau`, `tools/balance_reasons.luau`, test `frostpeak_homes.spec` (nowy).
+
+## 2026-12-17 świat S4: Łąki wokół miasta — Brama Wilcza i Brama Młyńska (noc/laki-miasto)
+
+Prototyp otwartego świata (`VaelOpenWorld`; bez niego gra bez zmian): obie zamknięte bramy otwarte, za nimi Dolina
+Młyńska — ziemia Łąk na południe od miasta (Wieś Młyńska z młynem wodnym i mostem, Wilcze Wzgórza z kręgiem i norą,
+kopiec przemytników, Krucze Pole z zagrodą, strażnica, drwal, rybak nad stawem; rzeka z Kraty Rzecznej przez wieś do
+stawu). Pliki: `Data/Lands/{init,millvale}.luau`, `Logic/{LandTerrain,LandGen}.luau`, `server/World/LandWriter.luau`
+(nowe); `Data/{WorldWays,WorldLayout}.luau`, `Logic/{WorldSeam,WorldFiller,FillerTerrain,WorldRegions,MapRoute}.luau`,
+`Util/KitAssets.luau`, `server/World/WorldBuilder.luau`, lokalizacje; testy `lands.spec` (nowy), `openworld`,
+`worldfiller`, `worldregions`, `worldseam`.

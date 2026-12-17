@@ -17,6 +17,7 @@
 -- Pure (Lune), light (no terrain modules): Logic/WorldRegions.covered asks it on the client. The layout is explicit:
 -- `on` nil = the running place (WorldLayout.proto, false in Lune). Off, every point is "void".
 
+local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
@@ -49,6 +50,7 @@ end
 
 local writtenCache: { [boolean]: { Rect } } = {}
 -- World rectangles of the terrain each open map writes itself (its square, the margin, the last block's overshoot).
+-- S4: and each land of the open world (Data/Lands; World/LandWriter writes its square and margin the same way).
 function WorldFiller.written(on: boolean?): { Rect }
 	local layout = use(on)
 	local cached = writtenCache[layout]
@@ -66,6 +68,14 @@ function WorldFiller.written(on: boolean?): { Rect }
 				local near = half + WorldFiller.MARGIN
 				table.insert(list, { id = id, x1 = at.x - near, z1 = at.z - near, x2 = at.x + far, z2 = at.z + far })
 			end
+		end
+		for _, land in Lands.active(layout) do
+			local far = WorldFiller.writtenMax(land.half, WorldFiller.MARGIN)
+			local near = land.half + WorldFiller.MARGIN
+			table.insert(
+				list,
+				{ id = land.id, x1 = land.x - near, z1 = land.z - near, x2 = land.x + far, z2 = land.z + far }
+			)
 		end
 	end
 	writtenCache[layout] = list
@@ -136,13 +146,18 @@ local function lineDistance(pts: { { number } }, x: number, z: number): number
 	return best
 end
 
--- True when (x, z) lies within CORRIDOR studs past the floor of a walked way (+ `pad`).
+-- True when (x, z) lies within CORRIDOR studs past the floor of a walked way (+ `pad`). S4: a way into a land
+-- (Data/WorldWays `land`) runs inside the city's and the land's squares, with no pass to own a corridor round it.
 function WorldFiller.nearWay(x: number, z: number, on: boolean?, pad: number?): boolean
 	if not use(on) then
 		return false
 	end
 	for _, way in WorldWays do
-		if #way.pts >= 2 and lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR + (pad or 0) then
+		if
+			way.land == nil
+			and #way.pts >= 2
+			and lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR + (pad or 0)
+		then
 			return true
 		end
 	end

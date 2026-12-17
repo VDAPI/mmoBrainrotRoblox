@@ -290,3 +290,18 @@ Właściciel wybrał układ miasta B „Miasto Dwóch Brzegów” (gałąź `zes
   rzeka płynie na wschód od drogi. Mosty poza miastem: we Wsi Młyńskiej i na Nadmorskim Trakcie (§12).
 - Obrys miasta na mapie świata: ok. 940 × 905 st. (promień ok. 470), zamiast 800.
 - Rysunki: `img/v4/laki.png`, `img/v4/okolice_miasta.png`, `img/v4/swiat_v4.png` (rysuje `tools/swiat/mapa_v2.py`).
+
+**Zbudowane w S4 (2026-12-17, noc/laki-miasto, tylko z `VaelOpenWorld`):** Brama Wilcza i Brama Młyńska otwarte.
+Za nimi **Dolina Młyńska** (`Data/Lands/millvale`): „ziemia” (land) Łąk poza ich kwadratem, kwadrat 1600 × 1600 st.
+na południe od miasta (x −1000..600, z 600..2200; styka się z południową krawędzią miasta i z SW rogiem Łąk), bez
+nowego id mapy (location.map = `meadows`). Drogi świata `brama_wilcza` i `brama_mlynska` (`Data/WorldWays`, `land`)
+wcinają się od bram do krawędzi miasta na wysokości 10, dalej drogi ziemi: Młyński Trakt (zachodnim brzegiem rzeki, przy
+kapliczce) do **Wsi Młyńskiej** (7 chat wokół studni, młyn wodny z kołem w rzece, drewniany most na drodze na wschód do
+**Kruczego Pola**: zagroda, stodoła, pole ze strachem na wróble, dalej ruiny strażnicy na południowym wzgórzu); Wilczy
+Trakt na **Wilcze Wzgórza** (kamienny krąg, wilcza nora), ścieżka do **kopca przemytników** pod zachodnimi klifami
+(miejsce na Ścieżkę Przemytników), drogi do chaty drwala i do rybaka nad **Młyńskim Stawem**. Rzeka wychodzi Kratą
+Rzeczną, płynie na SW przez wieś do stawu (poziom 0 jak w mieście); między miastem a wsią nie przecina jej żadna droga;
+Wilczy Potok z brodem i mostkiem. Teren: `Logic/LandTerrain` (kształt jak region + 96 st. przejścia do krawędzi
+sąsiadów), budowle `Logic/LandGen`, zapis `World/LandWriter` (po fillerze i przełęczach), testy `tests/lands.spec`.
+Otwarte: stada/potwory w Dolinie, szkic minimapy i klientowy detal ziemi, powtórzone nazwy Wilcze Wzgórza / Krucze
+Pole z obszarami Łąk (do przeniesienia w kolejnym kroku), Nadmorski Trakt dalej na południe.

@@ -113,12 +113,14 @@ describe("WorldRegions", function()
 	end)
 
 	it("outside every map and way: the current map near it, else the nearest map", function()
-		expect(WorldRegions.mapAt(0, 700, "city", true)).toBe("city")
-		expect(WorldRegions.mapAt(0, 700, "meadows", true)).toBe("city")
+		expect(WorldRegions.mapAt(300, -700, "city", true)).toBe("city")
+		expect(WorldRegions.mapAt(300, -700, "meadows", true)).toBe("city")
+		-- S4: south of the city lies the Meadows' land (Data/Lands, tests/lands.spec)
+		expect(WorldRegions.mapAt(0, 700, "city", true)).toBe("meadows")
 		expect(WorldRegions.mapAt(5000, 5000, "city", true)).toBe("meadows")
 		expect(WorldRegions.mapAt(-3000, -4000, "meadows", true)).toBe("duskwood")
 		-- an unknown current map (not open) still gets a map
-		expect(WorldRegions.mapAt(-100, 900, "nowhere", true)).toBe("city")
+		expect(WorldRegions.mapAt(100, -700, "nowhere", true)).toBe("city")
 	end)
 
 	it("lists the maps near a point for the client's detail", function()

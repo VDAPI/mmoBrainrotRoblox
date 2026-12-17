@@ -109,11 +109,11 @@ describe("World seam: terrain blocks (prototype)", function()
 		expect((meadowsClip(-1072, 8, 64))).toBeNil()
 		local a1, _, a2 = meadowsClip(-1008, 8, 64)
 		expect({ a1, a2 }).toEqual({ -1008, -944 })
-		local f1, _, f2 = meadowsClip(-1072, 656, 64) -- past the city's square: the Meadows' own margin
-		expect({ f1, f2 }).toEqual({ -1072, -1008 })
-		-- the block over the city's south edge keeps its part past it
-		local _, g1, _, g2 = meadowsClip(-1072, 592, 64)
-		expect({ g1, g2 }).toEqual({ 600, 656 })
+		-- past the city's square the Meadows' west margin lies over its land south of the city (S4, Data/Lands)
+		expect((meadowsClip(-1072, 656, 64))).toBeNil()
+		expect((meadowsClip(-1072, 1008, 64))).toBeNil()
+		-- the block over the city's south edge: the city's north of it, the land's south of it (S4)
+		expect((meadowsClip(-1072, 592, 64))).toBeNil()
 	end)
 end)
 
