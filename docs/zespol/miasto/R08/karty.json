@@ -1,0 +1,14 @@
+{
+ "id": "miasto-R08",
+ "tytul": "Miasto R08: młyn wodny Hanny",
+ "obszar": "miasto",
+ "data": "2026-12-17",
+ "opis": "Nowy młyn po Twojej uwadze, że Młynarzowa Hanna stoi przy budynku, który nie wygląda jak młyn. Pozostałe Twoje uwagi z 17.12 (targ w 3 rzędach, plac i most Sukiennic, ratusz, stajnia, lombard, Sala Chwały przy arenie, Teodor na Rynku) są już w grze na main.",
+ "karty": [
+  {"id": "miasto.mlyn", "tytul": "Młyn wodny Hanny", "wersja": "A4",
+   "opis": "Szachulcowy młyn na kamiennym parterze nad rzeką. Wielkie koło wodne stoi daleko od ściany, z koryta na kubły spada turkusowa woda, pod kołem piana. Od ulicy ganek, na którym stoi Hanna, wóz z workami i kamień młyński przy rogu, z tyłu lukarna z wysięgnikiem i workiem na linie. W środku żarna z lejem, koło zębate, waga i worki mąki. Koło w grze będzie się kręcić.",
+   "zmiana": "Zastępuje zwykły dom, który dziś stoi jako młyn. Cztery wersje: krytyk przepuścił pierwszą (4,0), potem trzy rundy poprawek, żeby koło było widać z każdej strony, a woda wyglądała jak woda.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R08/kombo/mlyn.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: stanie na miejscu obecnego młyna w dolnym mieście nad rzeką, przy Hannie."}
+ ]
+}
