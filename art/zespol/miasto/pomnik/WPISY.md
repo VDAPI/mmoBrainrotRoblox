@@ -83,3 +83,25 @@ szerszy, niższy „plac do siedzenia” z półkolistą kolumnadą. Jedno źró
   istnieje tylko w renderze; poza słońcem/wypełnieniem jest dokładnie 6 świateł z listy wyżej.
 - Kopie: `/mnt/project-files/zespol/miasto/R09/pomnik_v{A,B}_{1,2,3}.png`, kolaż
   `/mnt/project-files/zespol/miasto/R09/kombo/pomnik.jpg`.
+
+## Wersja A2 (po ocenie krytyka, A = 3.8): `vA2.glb`, `build.py A2`
+Wszystko jak w A (osie, materiały, kolizja, `arrive` (0, −24, 0)), poza zmianami niżej.
+- Budżet: **14 522 trójkątów** (limit ≤ 15 000), 22 siatki, **6 świateł**. Bounds x −22..22, y −22..22, z −0.1..26.2.
+- Miecz Założyciela: klinga przechylona w bok (kierunek (−0.55, −0.35, 0.75), ok. 35° od pionu, na zewnątrz w −X),
+  jelec krótszy o 40% (pół-długość 0.55 → 0.33). Z punktu wejścia i z kadru 1 nie układa się w krzyż.
+- Pierś Założyciela: bez pionowego złotego obszycia poły (zamiast niego poziomy złoty pas u dołu poły), szewron
+  zamieniony na złoty romb jak herb z tarczy, klamra pasa w ciemnym kamieniu (`posag_ciemny__Marble`).
+- Figury klas wys. **6.5** (było 5.6) na tych samych postumentach (z 4.0 → czubki ok. z 10.5–12.2).
+  Nowe siatki: `posag_szata__Marble` #87827A (drugi ton szat: tasset wojownika, rąbek i przedni pas szaty maga,
+  pelerynka maga, spódnica łowcy, rąbek i stuła kapłana), `posag_luk__Marble` #5A564F (łuk łowcy, 2 tony ciemniej;
+  ramię z łukiem wychylone o 0.8 dalej poza obrys). Tarcza słońca kapłana 30% mniejsza i obrócona bokiem.
+  Twarze wszystkich posągów: łuk brwiowy, ciemne oczodoły i cień pod nosem (`posag_ciemny__Marble`).
+- Zacieki `sadza__Slate` szer. 0.6–0.76: pod każdym małym rzygaczem na cokole (z 5.45..6.2), po dwa pasy pod gzymsem
+  cokołu na każdym boku (z 10.2/10.7..11.85), pod każdym dużym rzygaczem na zewnątrz czaszy i pas na bębnie. Bez kolizji.
+- Latarnie przesunięte z r 16.45 na **r 18.5** (za ławki, nic nie zasłania niecki z wejścia).
+  **Światła A2**: latarnie `light_1..4` (±13.08, ±13.08, 8.45) Range 18, Brightness 2; kosze ognia `light_5`
+  (−4.6, −12.45, 4.2), `light_6` (4.6, −12.45, 4.2) Range 14, Brightness 1.6. Kolizja latarń: walec r 0.75 w nowych
+  miejscach (stopa 1.5 × 1.5 sięga r ok. 19.5, czyli tuż za ciemny pas bruku r 19.35).
+- Kolizja posągów klas: klocek 2.5 × 2.3 × 6.5 (było 2.2 × 2 × 5.6).
+- Rendery: `vA2_1..3.png` (kadry jak A), `vA2_founder.png` (zbliżenie Założyciela z przodu); kopie
+  `/mnt/project-files/zespol/miasto/R09/pomnik_vA2_{1,2,3}.png`, kolaż `/mnt/project-files/zespol/miasto/R09/kombo/pomnik.jpg`.

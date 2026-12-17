@@ -21,7 +21,8 @@ Every output mesh is named `<name>__<RobloxMaterial>`; water meshes start with `
 Transparency 0.35). Point lights are exported as empties `light_N`. Main entrance faces -Y (Blender).
 1 Blender unit = 1 stud, Z up (GLB exported Y up). Origin = fountain centre, plaza floor z = 0.
 
-python3 art/zespol/miasto/pomnik/build.py A|B            -> vA.glb / vB.glb + triangle count
+python3 art/zespol/miasto/pomnik/build.py A|A2|B         -> vA.glb / vA2.glb / vB.glb + triangle count
+(A2 = A with the R09 review fixes; A stays reproducible as delivered)
 python3 art/zespol/miasto/pomnik/build.py A|B render N   -> also renders shot N (1..3) to vA_N.png / vB_N.png
 """
 import bpy, bmesh, math, os, sys, random
@@ -31,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
 IS_A = VAR.startswith('A')
+A2 = VAR == 'A2'   # R09 review fixes (sword, chest gilding, class figures, lanterns)
 PI = math.pi
 
 
@@ -74,6 +76,9 @@ mat('Pave', '#77756F', 'plyty__Slate', 0.95)
 mat('Statue', '#B3AEA2', 'posag__Marble', 0.7)
 mat('StatueC', '#9D988C', 'posag_klasy__Marble', 0.75)
 mat('StatueD', '#7C786E', 'posag_ciemny__Marble', 0.8)
+if A2:
+    mat('StatueR', '#87827A', 'posag_szata__Marble', 0.8)           # second robe tone
+    mat('StatueB', '#5A564F', 'posag_luk__Marble', 0.85)            # hunter bow, two tones darker
 mat('Blade', '#C6C2B8', 'posag_ostrze__Marble', 0.5)
 mat('Gold', '#C9A050', 'zloto__SmoothPlastic', 0.35, 0.8)
 mat('Metal', '#1E1E22', 'metal__SmoothPlastic', 0.55, 0.3)
@@ -279,14 +284,14 @@ def moss(x, y, z, s, seed, sub=0):
 
 
 # ================================================================ statues (local: feet at z 0, face -Y, height 6)
-def sword(hand, d, L=3.3, w=0.17, m_blade='Blade', guard_axis=None):
+def sword(hand, d, L=3.3, w=0.17, m_blade='Blade', guard_axis=None, guard=0.55):
     d = Vector(d).normalized()
     h = Vector(hand)
     ga = Vector(guard_axis) if guard_axis else Vector((1, 0, 0))
     ga = (ga - d * ga.dot(d)).normalized()
     tube([h - d * 0.45, h + d * 0.25], [0.07, 0.07], 'StatueD', segs=5)                       # grip
     ellip(tuple(h - d * 0.5), (0.11, 0.11, 0.11), 'Gold', sub=1)                              # pommel
-    g0, g1 = h + d * 0.3 - ga * 0.55, h + d * 0.3 + ga * 0.55
+    g0, g1 = h + d * 0.3 - ga * guard, h + d * 0.3 + ga * guard
     tube([g0, h + d * 0.3, g1], [(0.06, 0.09), (0.09, 0.11), (0.06, 0.09)], 'Gold', segs=4, side=d)  # guard
     b0 = h + d * 0.38
     tube([b0, b0 + d * L * 0.82, b0 + d * L], [(w, 0.05), (w * 0.85, 0.045), (0.01, 0.01)], m_blade, segs=4,
@@ -339,6 +344,11 @@ def head(m, z=5.3, tilt=0.0, beard=False, r=(0.33, 0.36, 0.42)):
     tube([(0, 0.02, 4.65), (0, 0.0, z - 0.25)], [0.2, 0.19], m, segs=6)                         # neck
     ellip((0, -0.02, z), r, m, sub=2, rot=(tilt, 0, 0))
     box((0.1, 0.14, 0.18), (0, -0.37, z - 0.02), m, rot=(0.25, 0, 0))                           # nose
+    if A2:   # minimal face: brow ridge, shadowed eye sockets, nose shadow
+        box((0.5, 0.1, 0.08), (0, -0.34, z + 0.14), m, rot=(-0.2, 0, 0))
+        for sx in (-1, 1):
+            ellip((sx * 0.13, -0.3, z + 0.06), (0.09, 0.05, 0.06), 'StatueD', sub=0)
+        box((0.14, 0.04, 0.05), (0, -0.4, z - 0.13), 'StatueD')
     if beard:
         ellip((0, -0.17, z - 0.36), (0.3, 0.24, 0.3), m, sub=1, cut=-0.4)
 
@@ -361,11 +371,18 @@ def figure_founder(sword_pose='raised'):
     lathe([(0, 1.65), (1.0, 1.65), (0.92, 2.3), (0.74, 3.05), (0, 3.05)], S, segs=10)            # tassets
     ring(0.86, 1.04, 1.62, 1.8, D, segs=10)                                                        # tasset hem
     box((0.66, 0.08, 1.7), (0, -0.92, 2.15), S, rot=(-0.1, 0, 0))                                   # tabard flap
-    bb(-0.09, 0.09, -1.0, -0.94, 1.4, 2.95, 'Gold')                                                 # flap trim
+    if A2:   # horizontal hem band at the bottom of the flap (no vertical gold line)
+        box((0.74, 0.06, 0.14), (0, -0.88, 1.42), 'Gold', rot=(-0.1, 0, 0))
+    else:
+        bb(-0.09, 0.09, -1.0, -0.94, 1.4, 2.95, 'Gold')                                             # flap trim
     torso(S)
     ring(0.6, 0.7, 2.92, 3.14, D, segs=10)                                                         # belt
-    box((0.24, 0.08, 0.22), (0, -0.7, 3.03), 'Gold')                                               # buckle
-    prism([(-0.22, 0), (0.22, 0), (0, -0.5)], 0.06, (0, -0.5, 4.3), 'Gold', rot=(0, 0, 0))        # chest chevron
+    if A2:   # dark buckle, chest badge = the shield's crest rhomb
+        box((0.24, 0.08, 0.22), (0, -0.7, 3.03), 'StatueD')
+        prism([(0, 0.3), (0.2, 0), (0, -0.3), (-0.2, 0)], 0.06, (0, -0.5, 4.05), 'Gold')
+    else:
+        box((0.24, 0.08, 0.22), (0, -0.7, 3.03), 'Gold')                                           # buckle
+        prism([(-0.22, 0), (0.22, 0), (0, -0.5)], 0.06, (0, -0.5, 4.3), 'Gold', rot=(0, 0, 0))    # chest chevron
     pauldrons(S, s=0.42)
     cloak(D, z_top=4.65, r_top=0.88, r_bot=1.75, back=0.45, sway=0.18)
     lathe([(0.4, 4.45), (0.78, 4.5), (0.6, 4.82), (0.38, 4.8)], D, segs=10)                       # cloak collar
@@ -378,7 +395,10 @@ def figure_founder(sword_pose='raised'):
         # right arm (-X) raised forward and up; blade tilted forward so it never reads as a cross
         limb((-0.82, 0.0, 4.45), (-1.42, -0.28, 5.1), (-1.5, -0.68, 5.8), (0.23, 0.2, 0.15), S)
         ellip((-1.5, -0.72, 5.9), (0.17, 0.17, 0.19), S, sub=1)
-        sword((-1.5, -0.74, 5.95), (-0.25, -0.55, 0.8), L=2.9)
+        if A2:   # blade leaned ~35 deg sideways (outwards), short guard: no cross against the sky
+            sword((-1.5, -0.74, 5.95), (-0.55, -0.35, 0.75), L=2.9, guard=0.33)
+        else:
+            sword((-1.5, -0.74, 5.95), (-0.25, -0.55, 0.8), L=2.9)
         # left arm with a kite shield
         limb((0.82, 0.0, 4.45), (1.18, -0.2, 3.6), (1.08, -0.55, 3.05), (0.23, 0.2, 0.15), S)
         sh = [(-0.75, 0.55), (-0.6, 0.85), (0.0, 0.95), (0.6, 0.85), (0.75, 0.55), (0.62, -0.3), (0.0, -1.35),
@@ -399,7 +419,7 @@ def figure_founder(sword_pose='raised'):
 def figure_warrior():
     S, D = 'StatueC', 'StatueD'
     legs(S, fr=(-0.45, -0.3), fl=(0.5, 0.25), boots=D)
-    lathe([(0, 1.75), (0.98, 1.75), (0.75, 3.05), (0, 3.05)], S, segs=8)
+    lathe([(0, 1.75), (0.98, 1.75), (0.75, 3.05), (0, 3.05)], 'StatueR' if A2 else S, segs=8)
     torso(S, w=0.84, d=0.5)
     ring(0.6, 0.72, 2.9, 3.12, D, segs=8)
     pauldrons(D, s=0.44)
@@ -430,9 +450,13 @@ def figure_mage():
     S, D = 'StatueC', 'StatueD'
     lathe([(0, 0.05), (1.3, 0.05), (1.15, 0.9), (0.82, 2.6), (0.62, 3.2), (0, 3.2)], S, segs=10)  # robe
     box((0.42, 0.7, 0.22), (-0.35, -0.95, 0.12), D, bevel=0.05)                                    # toe
+    if A2:
+        lathe([(1.22, 0.05), (1.34, 0.05), (1.22, 0.75), (1.1, 0.75)], 'StatueR', segs=10)          # robe hem
+        tube([(0, -0.66, 3.1), (0, -0.98, 1.6), (0, -1.2, 0.3)], [(0.3, 0.05), (0.36, 0.05), (0.42, 0.05)],
+             'StatueR', segs=4, side=(1, 0, 0))                                                    # front panel
     torso(S, w=0.72, d=0.44)
     ring(0.58, 0.68, 2.95, 3.15, D, segs=8)
-    lathe([(0.5, 4.3), (0.95, 4.35), (0.7, 4.85), (0.45, 4.8)], S, segs=10)                       # mantle
+    lathe([(0.5, 4.3), (0.95, 4.35), (0.7, 4.85), (0.45, 4.8)], 'StatueR' if A2 else S, segs=10)  # mantle
     head(S, beard=True)
     ellip((0, -0.19, 4.6), (0.3, 0.22, 0.45), S, sub=1, cut=-0.6)                                  # long beard
     lathe([(0.0, 5.45), (0.78, 5.45), (0.78, 5.55), (0.0, 5.6)], D, segs=12)                     # hat brim
@@ -459,7 +483,7 @@ def figure_mage():
 def figure_hunter():
     S, D = 'StatueC', 'StatueD'
     legs(S, fr=(-0.36, -0.45), fl=(0.48, 0.3), boots=D)
-    lathe([(0, 2.1), (0.86, 2.1), (0.7, 3.05), (0, 3.05)], S, segs=8)
+    lathe([(0, 2.1), (0.86, 2.1), (0.7, 3.05), (0, 3.05)], 'StatueR' if A2 else S, segs=8)
     torso(S, w=0.74, d=0.44)
     ring(0.56, 0.66, 2.9, 3.1, D, segs=8)
     cloak(D, z_top=4.65, z_bot=2.4, r_top=0.8, r_bot=1.2, back=0.2)
@@ -471,29 +495,33 @@ def figure_hunter():
     for i in range(3):
         box((0.05, 0.22, 0.4), (-0.35 + i * 0.12, 0.6, 5.1 + i * 0.05), 'Blade', rot=(0, -0.35, 0))
     # left arm out with the bow
-    limb((0.8, 0.0, 4.4), (1.35, -0.25, 4.3), (1.85, -0.55, 4.25), (0.23, 0.2, 0.15), S)
-    ellip((1.88, -0.57, 4.25), (0.16, 0.17, 0.18), S, sub=1)
-    bow_c = Vector((1.88, -0.6, 4.25))
+    bx = 0.8 if A2 else 0.0      # A2: bow arm reaches 0.8 further out of the outline
+    limb((0.8, 0.0, 4.4), (1.35 + bx * 0.5, -0.25, 4.3), (1.85 + bx, -0.55, 4.25), (0.23, 0.2, 0.15), S)
+    ellip((1.88 + bx, -0.57, 4.25), (0.16, 0.17, 0.18), S, sub=1)
+    bow_c = Vector((1.88 + bx, -0.6, 4.25))
     pts = [bow_c + Vector((0.35 * math.cos(a) - 0.35, 0.0, 1.55 * math.sin(a))) for a in
            (-PI / 2, -PI / 3, -PI / 6, 0, PI / 6, PI / 3, PI / 2)]
     pts = [bow_c + Vector((0.4 * math.cos(t * PI / 2) - 0.05, -0.05, 1.6 * t)) for t in (-1, -0.66, -0.33, 0, 0.33,
                                                                                           0.66, 1)]
-    tube(pts, [0.04, 0.07, 0.08, 0.09, 0.08, 0.07, 0.04], D, segs=4)
+    tube(pts, [0.04, 0.07, 0.08, 0.09, 0.08, 0.07, 0.04], 'StatueB' if A2 else D, segs=4)
     tube([pts[0], pts[-1] + Vector((0, 0, 0))], [0.02, 0.02], 'Blade', segs=3)                  # string
     # right hand drawing an arrow back to the cheek
     limb((-0.8, 0.0, 4.4), (-0.95, -0.15, 3.9), (-0.25, -0.5, 4.75), (0.23, 0.2, 0.15), S)
     ellip((-0.22, -0.52, 4.75), (0.15, 0.16, 0.16), S, sub=1)
-    tube([(-0.25, -0.55, 4.76), (2.25, -0.62, 4.28)], [0.03, 0.03], 'StatueD', segs=3)
-    cyl(0.07, 0.25, (2.25, -0.62, 4.28), 'Blade', segs=4, r2=0.0, rot=(0, PI / 2 + 0.19, 0))
+    tip = Vector((2.25 + bx, -0.62, 4.28 - bx * 0.15))
+    tube([(-0.25, -0.55, 4.76), tip], [0.03, 0.03], 'StatueD', segs=3)
+    cyl(0.07, 0.25, tuple(tip), 'Blade', segs=4, r2=0.0, rot=(0, PI / 2 + 0.19 - (0.05 if A2 else 0), 0))
 
 
 def figure_priest():
     S, D = 'StatueC', 'StatueD'
     lathe([(0, 0.05), (1.25, 0.05), (1.1, 0.9), (0.8, 2.6), (0.62, 3.2), (0, 3.2)], S, segs=10)
+    if A2:
+        lathe([(1.17, 0.05), (1.3, 0.05), (1.16, 0.8), (1.04, 0.8)], 'StatueR', segs=10)           # robe hem
     torso(S, w=0.7, d=0.44)
     ring(0.58, 0.68, 2.95, 3.15, 'Gold', segs=8)
     for sx in (-1, 1):                                                                             # stole
-        box((0.24, 0.06, 2.9), (sx * 0.26, -0.75, 2.6), D, rot=(-0.16, 0, 0))
+        box((0.24, 0.06, 2.9), (sx * 0.26, -0.75, 2.6), 'StatueR' if A2 else D, rot=(-0.16, 0, 0))
     lathe([(0.5, 4.25), (1.0, 4.3), (0.74, 4.85), (0.45, 4.8)], D, segs=10)                       # shoulder cape
     head(S)
     ellip((0, 0.12, 5.42), (0.38, 0.38, 0.35), S, sub=1, cut=-0.3)                                 # hood back
@@ -502,7 +530,7 @@ def figure_priest():
     limb((-0.8, 0.0, 4.4), (-1.2, -0.2, 5.1), (-1.15, -0.45, 5.75), (0.24, 0.21, 0.16), S)
     ellip((-1.15, -0.47, 5.8), (0.16, 0.17, 0.18), S, sub=1)
     tube([(-1.15, -0.45, 3.2), (-1.15, -0.45, 7.3)], [0.07, 0.06], D, segs=5)
-    with xf((-1.15, -0.5, 7.7), 0.0):
+    with xf((-1.15, -0.5, 7.7), 1.2 if A2 else 0.0, 0.7 if A2 else 1.0):   # A2: 30% smaller, turned side-on
         cyl(0.42, 0.12, (0, 0.06, 0), 'Gold', segs=12, rot=(PI / 2, 0, 0))
         for i in range(12):
             a = i * 2 * PI / 12
@@ -696,6 +724,17 @@ def build_A():
         stream(p, d, Vector(polar(4.0, a, 4.84)), r0=0.1, r1=0.14, arc=0.35, n=6)
     for sx in (-1, 1):     # soot / weathering streaks under the cornice
         bb(sx * 1.2 - 0.25, sx * 1.2 + 0.25, -1.9, -1.86, 10.4, 11.85, 'Soot')
+    if A2:   # wide stains (>= 0.6): under each plinth spout, under the cornice, under the big spouts on the bowl
+        for k in range(4):
+            a = -PI / 2 + k * PI / 2
+            with xf((0, 0, 0), a + PI / 2):
+                bb(-0.38, 0.38, -1.905, -1.86, 5.45, 6.2, 'Soot')
+                for x0, w_, z0 in ((-1.55, 0.7, 10.2), (0.6, 0.65, 10.7)):
+                    bb(x0, x0 + w_, -1.905, -1.86, z0, 11.85, 'Soot')
+                lathe([(5.62, 3.7), (5.99, 4.58), (5.95, 4.62), (5.57, 3.73)], 'Soot', segs=2,
+                      a0=-PI / 2 - 0.07, a1=-PI / 2 + 0.07)
+                lathe([(3.03, 1.05), (3.03, 2.9), (3.07, 2.9), (3.07, 1.05)], 'Soot', segs=1,
+                      a0=-PI / 2 - 0.11, a1=-PI / 2 + 0.11)
     sec('plinth')
     # founder statue (height 9.5)
     with xf((0, 0, 12.85), 0.0, 9.5 / 6.0):
@@ -712,7 +751,7 @@ def build_A():
             bb(-1.6, 1.6, -1.6, 1.6, 3.6, 4.0, 'StoneL', bevel=0.08)
             bb(-0.8, 0.8, -1.4, -1.33, 2.0, 2.9, 'Gold')
             moss(1.2, -1.2, 1.15, 0.4, hash(name) % 97)
-            with xf((0, 0, 4.0), 0.0, 5.6 / 6.0):
+            with xf((0, 0, 4.0), 0.0, (6.5 if A2 else 5.6) / 6.0):
                 FIGS[name]()
         sec('fig_' + name)
     # benches (8) and lanterns (4) on the outer ring, fire bowls at the main steps
@@ -724,7 +763,7 @@ def build_A():
     LIGHTS = []
     for q in range(4):
         a = PI / 4 + q * PI / 2
-        p = polar(16.45, a)
+        p = polar(18.5 if A2 else 16.45, a)
         LIGHTS.append((lantern_post(p[0], p[1], 70 + q), 600.0, 18, 2.0))
     for sx in (-1, 1):
         LIGHTS.append((fire_bowl(sx * 4.6, -12.45, 2.0), 380.0, 14, 1.6))
