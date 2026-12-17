@@ -2,7 +2,7 @@
 
 Dwie wersje do wyboru przez właściciela. **A** (`vA.glb`) to klasyczny młyn: kamienny parter, szachulcowe piętro i jedno
 wielkie koło nasiębierne z korytem na kozłach. **B** (`vB.glb`) to monumentalny kamienny młyn z wieżyczką, schodkowymi
-szczytami i dwoma kołami podsiębiernymi w kamiennej młynówce. Oba modele powstają z jednego skryptu: `build.py A|B [render N]`
+szczytami i dwoma kołami podsiębiernymi w kamiennej młynówce. Oba modele powstają z jednego skryptu: `build.py A|A2|B [render N]`
 (render 1: 3/4 z oczu gracza, 2: kamera gry, 3: sylwetka, 4: wnętrze bez `dach_`).
 
 ## Wspólne
@@ -59,6 +59,31 @@ szczytami i dwoma kołami podsiębiernymi w kamiennej młynówce. Oba modele pow
 - **Kolizja A** (klocki gry): podłoga, 4 ściany parteru grubości 1 do z 9 z otworem drzwi (x −3.8..0.2, do 7.4),
   pomost ganku (z 0.55) i stopnie, podest żarn (blok 3.8 × 3.8 × 2.4), skrzynia, stosy worków, wóz (4.6 × 4.2 × 3),
   filar koła i kozły koryta (słupy). Koło: CanCollide false (obraca się). Piętro i dach bez kolizji.
+
+## Wersja A2: poprawki krytyka R08 (`vA2.glb`, `build.py A2`)
+A2 zastępuje A (ten sam dom, ganek, wnętrze i prefiksy). Wpisy z sekcji A obowiązują poza tym, co niżej.
+- Budżet: **19 255 trójkątów** (limit ≤ 25 000), 67 siatek, **6 PointLight** (limit ≤ 8). Bounds x −12.5..15.1,
+  y −14.6..14.0, z −4.6..27.3.
+- **Koło `kolo_*`: środek (11.0, 0.8, 3.6), promień 6.5, szerokość 3.0** (x 9.5..12.5). W GLB origin węzłów `kolo_*` =
+  **(11.0, 3.6, −0.8)**. Oś od x 5.15 do 15.1, filar z łożem x 13.2..14.8 (y −0.4..2.0), latarnia filara (14.4, −0.2, 3.8).
+  Koło paleczne, `wal_a_*`, `zarna_a_*` bez zmian. Koryto: x 9.7..12.3 (połowa szerokości 1.3), dno z 10.35.
+- Nowa siatka **`woda_strumien__Glass`** (Transparency ok. 0.6, CanCollide false, nie obraca się): strumień z wargi koryta
+  na kubły, wzdłuż koła po stronie −Y i spadający do wody (y ≈ −6.5) + 4 cienkie strugi. Piana `piana__SmoothPlastic`
+  to płaskie plamy bez grubości na z −3.37.
+- Worki: zaokrąglone, ze ściągniętą szyjką, sznurkiem (`lina__Fabric`) i opaską (`worki_pas__Fabric`).
+  Mąka (`maka__SmoothPlastic`) to płaskie nieregularne plamy.
+- Wnętrze: cokół z kamienia do z ≈ 1.2 (`bruk__Cobblestone` + nowa `kamien_wewn__Granite`), tynk wewnątrz od z 1.0.
+  3 słupy z podwaliną, oczepem i zastrzałami: (−7.5, −0.4), (1.4, −3.5), (5.5, 4.6), przekrój 0.48, do z 8.85.
+  Trzy wiszące latarnie wnętrza zmniejszone o 40% i podniesione pod strop (podstawa z 7.75): światła wnętrza teraz
+  (−1.0, −1.6, 8.05), (−4.5, 3.4, 8.05), (−1.1, 3.8, 8.05), zasięg 14, Brightness 2.
+- Wiek: tynk piętra `tynk__Plaster` = **#BFAD90** (było #CFC7B6). Pas zawilgocenia `kamien_wilgotny__Slate` (#4F4D49)
+  na ścianie od rzeki do z ≈ 1.5 (nierówna krawędź), zanika na froncie i z tyłu w ok. 3 od rogu. Więcej ciosów na parterze.
+- Nabrzeże frontowe przedłużone do y −14.6 (zamyka szczelinę z wodą między nabrzeżem a brzegiem przy rogu frontu),
+  podwórze (`ziemia__Ground`) do y −14.0.
+- Szyld przeniesiony z ramienia nad rzeką (kolidował z wysuniętym kołem) na róg frontu: ramię z (6.1, −5.0, z 8.2)
+  w stronę ulicy (−Y).
+- Kolizja: jak A, filar koła przesunięty na x 13.2..14.8, kozły koryta na x 11 ± 1.35; słupy wnętrza (0.5 × 0.5) z kolizją.
+- Rendery: `vA2_1..4.png` (te same kadry co A).
 
 ## Wersja B: „Młyn Dwukołowy” (`vB.glb`)
 - Budżet: **24 171 trójkątów** (limit ≤ 25 000), 76 siatek. Bounds x −13.1..12.8, y −14.9..16.6, z −4.6..33.0

@@ -21,7 +21,7 @@ upright shaft and spur wheel (rotate about Blender Z), `zarna_*` stone nut, spin
 Each rotor mesh has its origin ON its axis (WPISY.md). Front with the door = Blender -Y. River = +X. 1 unit = 1 stud,
 Z up (GLB Y up). Origin = middle of the plot, floor / land z = 0, water z = -3.4.
 
-python3 art/zespol/miasto/mlyn/build.py A|B            -> vA.glb / vB.glb + triangle count
+python3 art/zespol/miasto/mlyn/build.py A|A2|B         -> vA.glb / vA2.glb / vB.glb + triangle count
 python3 art/zespol/miasto/mlyn/build.py A|B render N   -> render shot N (1 3/4 eye, 2 game camera, 3 silhouette,
                                                          4 interior) to vA_N.png / vB_N.png
 """
@@ -31,6 +31,7 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
+A2 = VAR == 'A2'      # A2: critic round R08 (wheel out, water stream, round sacks, interior stone, age)
 WATER = -3.4          # water surface (model z); land = 0
 FOOT = -4.6           # foot of the masonry in the water
 
@@ -51,7 +52,7 @@ PIVOT = {}             # prefix -> pivot point (rotor axis)
 REMAP = {}
 
 
-def mat(name, color, mesh, rough=0.85, metal=0.0, emit=None, strength=0.0):
+def mat(name, color, mesh, rough=0.85, metal=0.0, emit=None, strength=0.0, alpha=1.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes.get('Principled BSDF')
@@ -61,6 +62,8 @@ def mat(name, color, mesh, rough=0.85, metal=0.0, emit=None, strength=0.0):
     if emit:
         b.inputs['Emission Color'].default_value = hexcol(emit)
         b.inputs['Emission Strength'].default_value = strength
+    if alpha < 1.0:
+        b.inputs['Alpha'].default_value = alpha
     MATS[name] = m
     MESH[name] = mesh
     parts[name] = []
@@ -72,7 +75,7 @@ mat('StoneL', '#A7A49D', 'kamien_jasny__Slate', 0.9)
 mat('StoneM', '#8E8C88', 'kamien__Slate', 0.92)
 mat('StoneD', '#5E5C59', 'kamien_ciemny__Slate', 0.95)
 mat('StoneW', '#4A4C4A', 'kamien_mokry__Slate', 0.6)          # wet masonry at the waterline
-mat('Plaster', '#CFC7B6', 'tynk__Plaster', 0.95)
+mat('Plaster', '#BFAD90' if A2 else '#CFC7B6', 'tynk__Plaster', 0.95)   # A2: older, warmer limewash
 mat('PlasterIn', '#A69E8E', 'tynk_wewn__Plaster', 0.97)       # whitewash inside, dusty
 mat('Roof', '#343B47', 'dach__Slate', 0.9)
 mat('RoofStrip', '#252A33', 'dach_listwy__Slate', 0.92)
@@ -107,6 +110,9 @@ mat('Flame', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('DarkGlass', '#1E2433', 'szyby_ciemne__SmoothPlastic', 0.25)
 mat('Flower', '#B5524A', 'kwiaty__SmoothPlastic', 0.8)
 mat('Leaf', '#3F6136', 'liscie__Grass', 0.95)
+mat('StoneDamp', '#4F4D49', 'kamien_wilgotny__Slate', 0.7)    # A2: damp band at the waterline
+mat('StoneIn', '#6A6661', 'kamien_wewn__Granite', 0.95)       # A2: inner stone dado
+mat('Stream', '#A6D3D6', 'woda_strumien__Glass', 0.05, alpha=0.32)   # A2: falling water over the wheel
 
 
 def link(bm, m, name='p'):
@@ -422,10 +428,21 @@ def framing(rot, d, u0, u1, z0, z1, holes, rails, step=3.0, bw=0.55, proud=0.24,
         wbeam(rot, a, b, v0 + 0.02, v1 - 0.02, bw * 0.8, m, drop=dw + ('-x', '+x'))
 
 
-def stone_face(rot, d, u0, u1, z0, z1, holes, seed, out=0.28, p=0.5, ch=(0.75, 1.0), m='StoneM'):
-    """Coursed stone wall: the slab plus proud blocks in three tones."""
+def stone_face(rot, d, u0, u1, z0, z1, holes, seed, out=0.28, p=0.5, ch=(0.75, 1.0), m='StoneM', damp=None):
+    """Coursed stone wall: the slab plus proud blocks in three tones. damp(x, y) -> z: blocks under it go dark and a
+    thin dark skin with a ragged top covers the slab (rising damp from the river)."""
     rr = random.Random(seed)
     wall_body(rot, d, u0, u1, z0, z1, holes, m, v0=-d - out, v1=-d + T)
+    if damp is not None:
+        u = u0
+        while u < u1 - 0.01:
+            ub = min(u + 0.8, u1)
+            px, py, _ = L(rot, (u + ub) / 2, 0.0)
+            top = damp(px, py)
+            if top > max(z0, 0.0) + 0.1:
+                wbox(rot, u, ub, -d - out - 0.03, -d - out + 0.01, max(z0, WATER + 0.6), top, 'StoneDamp',
+                     drop=('+y',))
+            u = ub
     z = z0
     course = 0
     while z < z1 - 0.2:
@@ -438,6 +455,10 @@ def stone_face(rot, d, u0, u1, z0, z1, holes, seed, out=0.28, p=0.5, ch=(0.75, 1
             if not any(a - 0.2 < mid < b + 0.2 and hz0 - 0.2 < z + h and hz1 + 0.2 > z for a, b, hz0, hz1 in holes) \
                     and rr.random() < p:
                 mm = rr.choice(('StoneL', 'StoneD', 'StoneL'))
+                if damp is not None:
+                    px, py, _ = L(rot, mid, 0.0)
+                    if z + h * 0.5 < damp(px, py):
+                        mm = 'StoneDamp' if rr.random() < 0.7 else 'StoneW'
                 if z + h < WATER + 1.0:
                     mm = 'StoneW'
                 wbox(rot, u + 0.07, ub - 0.07, -d - out - 0.07, -d - out + 0.02, z + 0.07, z + h - 0.07, mm,
@@ -501,15 +522,16 @@ def window(rot, d, u, z0, w, h, lit=True, shutters=True, frame='Wood', out=0.3, 
         prism(pts, T + out + 0.08, c, 'Glow' if lit else 'DarkGlass', rot=(0, 0, rot))
 
 
-def lantern(x, y, z, hang=0.0):
+def lantern(x, y, z, hang=0.0, k=1.0):
     if hang:
-        seg_between((x, y, z + 1.15), (x, y, z + 1.15 + hang), 0.04, 'Metal', segs=4)
-    cbox((0.75, 0.75, 0.12), (x, y, z), 'Metal')
-    cbox((0.55, 0.55, 0.8), (x, y, z + 0.45), 'Flame')
+        seg_between((x, y, z + 1.15 * k), (x, y, z + 1.15 * k + hang), 0.04, 'Metal', segs=4)
+    cbox((0.75 * k, 0.75 * k, 0.12 * k), (x, y, z), 'Metal')
+    cbox((0.55 * k, 0.55 * k, 0.8 * k), (x, y, z + 0.45 * k), 'Flame')
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cbox((0.08, 0.08, 0.8), (x + sx * 0.3, y + sy * 0.3, z + 0.45), 'Metal', drop=('+z', '-z'))
-    cyl(0.55, 0.45, (x, y, z + 0.85), 'Metal', segs=4, r2=0.0, rot=(0, 0, math.pi / 4))
+            cbox((0.08 * k, 0.08 * k, 0.8 * k), (x + sx * 0.3 * k, y + sy * 0.3 * k, z + 0.45 * k), 'Metal',
+                 drop=('+z', '-z'))
+    cyl(0.55 * k, 0.45 * k, (x, y, z + 0.85 * k), 'Metal', segs=4, r2=0.0, rot=(0, 0, math.pi / 4))
 
 
 def wall_lantern(x, y, z, nx, ny):
@@ -531,6 +553,61 @@ def door_leaf(p, yaw, w, h, m='Door'):
 
 # ---------------------------------------------------------------- mill props
 def sack(x, y, z, yaw=0.0, lying=False, seed=0, tone=None, s=1.0):
+    return (sack_round if A2 else sack_v1)(x, y, z, yaw, lying, seed, tone, s)
+
+
+def sack_round(x, y, z, yaw=0.0, lying=False, seed=0, tone=None, s=1.0):
+    """A2 flour sack: soft ellipsoid body with a flat base, shoulders pinched into a tied neck with a flared tuft,
+    a band round the belly. Lying sacks have the neck along local +X. ~140 tris."""
+    rr = random.Random(seed)
+    m = tone or rr.choice(('Sack', 'Sack', 'SackD'))
+    if lying:
+        A_, B_, H_ = 0.42 * s, 0.53 * s, 1.5 * s       # half-height (z), half-width (y), length (x)
+    else:
+        A_, B_, H_ = 0.56 * s, 0.44 * s, 1.3 * s       # half-width (x), half-depth (y), height (z)
+    jit = [rr.uniform(-0.06, 0.06) for _ in range(64)]
+
+    def to_world(bm):
+        # local frame: p = (a, b, h): a, b across the body, h along the body axis from the base (0) to the neck (H_)
+        for v in bm.verts:
+            a, b_, h = v.co
+            v.co = Vector((h - H_ / 2, b_, a + A_ * 0.92)) if lying else Vector((a, b_, h))
+        xform(bm, (x, y, z), (rr.uniform(-0.04, 0.04), rr.uniform(-0.04, 0.04), yaw))
+
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0)
+    Hb = H_ * 0.84
+    for i, v in enumerate(bm.verts):
+        t = (v.co.z + 1) / 2                     # 0 base .. 1 top
+        k = 1.0 + jit[i % 64]
+        if t > 0.78:                             # rounded shoulders gathered into the neck
+            k *= max(0.4, 1.0 - (t - 0.78) * 2.6)
+        a, b_ = v.co.x * A_ * k, v.co.y * B_ * k
+        h = max(t, 0.1) * Hb                     # flat base / flat underside
+        if lying and a < -A_ * 0.78:
+            a = -A_ * 0.78
+        v.co = Vector((a, b_, h))
+    to_world(bm)
+    link(bm, m)
+    # neck, tie and tuft
+    for (r1, r2, h0, dh, mm) in ((0.2, 0.12, Hb - 0.1 * s, 0.24 * s, m), (0.15, 0.15, Hb + 0.06 * s, 0.09 * s, 'Rope'),
+                                 (0.09, 0.17, Hb + 0.13 * s, 0.12 * s, m)):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=mm != 'Rope', cap_tris=False, segments=6, radius1=r1 * s, radius2=r2 * s,
+                              depth=dh)
+        bmesh.ops.translate(bm, vec=(0, 0, h0 + dh / 2), verts=bm.verts)
+        to_world(bm)
+        link(bm, mm)
+    # belly band
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=8, radius1=1.0, radius2=1.0, depth=0.16 * s)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * A_ * 1.04, v.co.y * B_ * 1.04, v.co.z + Hb * 0.42))
+    to_world(bm)
+    link(bm, 'SackBand')
+
+
+def sack_v1(x, y, z, yaw=0.0, lying=False, seed=0, tone=None, s=1.0):
     """Flour sack: rounded body, pinched tied neck, a blue-grey band. ~60 tris."""
     rr = random.Random(seed)
     m = tone or rr.choice(('Sack', 'Sack', 'SackD'))
@@ -772,7 +849,10 @@ def mill_works(xa, wy, wz, x_stone, wall_x, label, R_pit=2.6):
     # meal spout and sack under it
     beam3((x_nut - 1.6, wy - 0.4, H + 0.3), (x_nut - 2.3, wy - 0.4, 0.95), 0.4, 0.3, 'Boards')
     sack(x_nut - 2.65, wy - 0.4, 0.15, 0.2, seed=label.__hash__() % 50 + 3, tone='Sack')
-    bb(x_nut - 3.4, x_nut - 1.9, wy - 1.2, wy + 0.4, 0.15, 0.17, 'Flour')
+    if A2:
+        flour_spill(x_nut - 2.6, wy - 0.5, 0.75, 990, z=0.14)
+    else:
+        bb(x_nut - 3.4, x_nut - 1.9, wy - 1.2, wy + 0.4, 0.15, 0.17, 'Flour')
     # bearing beam (bridge tree) over the spur wheel holding the shaft and spindle tops
     bb(x_nut - 0.4, xs_ + 0.6, wy - 0.3, wy + 0.3, 8.45, 9.0, 'WoodD')
     for xx in (x_nut, xs_):
@@ -876,6 +956,111 @@ def foam(x0, x1, y0, y1, n, seed, z=WATER):
             scale=(1.4, 1.0, 0.35), seed=seed + k)
 
 
+def blob(x, y, z, r, m, seed, n=9, stretch=(1.0, 1.0), rot=0.0):
+    """Flat irregular patch (single upward face, no thickness): foam on the water, flour on the floor."""
+    rr = random.Random(seed)
+    bm = bmesh.new()
+    vs = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        rad = r * rr.uniform(0.72, 1.0)
+        vs.append(bm.verts.new((math.cos(a) * rad * stretch[0], math.sin(a) * rad * stretch[1], 0.0)))
+    f = bm.faces.new(vs)
+    if f.normal.z < 0:
+        f.normal_flip()
+    bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='EAR_CLIP')
+    xform(bm, (x, y, z), (0, 0, rot))
+    return link(bm, m)
+
+
+def foam_flat(x0, x1, y0, y1, n, seed, z=WATER + 0.03):
+    rr = random.Random(seed)
+    for k in range(n):
+        blob(rr.uniform(x0, x1), rr.uniform(y0, y1), z + rr.uniform(0.0, 0.02), rr.uniform(0.3, 0.65), 'Foam',
+             seed + k, n=7, stretch=(rr.uniform(0.6, 1.0), rr.uniform(1.0, 1.8)), rot=rr.uniform(-0.4, 0.4))
+
+
+def flour_spill(x, y, r, seed, z=0.135):
+    """Irregular flour patch: one main blob and a few smaller satellite drifts."""
+    rr = random.Random(seed)
+    blob(x, y, z, r, 'Flour', seed, n=13, stretch=(1.0, rr.uniform(0.6, 0.9)), rot=rr.uniform(0, 3))
+    for k in range(2):
+        a = rr.uniform(0, 2 * math.pi)
+        d = r * rr.uniform(1.25, 1.45)
+        blob(x + math.cos(a) * d, y + math.sin(a) * d, z, r * rr.uniform(0.2, 0.3), 'Flour', seed + 10 + k, n=7)
+
+
+def inner_dado(rot, d, u0, u1, z0, ztop, holes, seed):
+    """A2: proud stone blocks on the inner face of a wall up to ~ztop (alternating Cobblestone / Granite)."""
+    rr = random.Random(seed)
+    vi = -d + T
+    for a, b in free_spans(u0, u1, holes, z0, ztop):
+        u = a
+        while u < b - 0.05:
+            ub = min(u + rr.uniform(0.9, 1.7), b)
+            if b - ub < 0.5:
+                ub = b
+            top = ztop + rr.uniform(-0.14, 0.1)
+            th = rr.uniform(0.14, 0.24)
+            wbox(rot, u + 0.03, ub - 0.03, vi, vi + th, z0, top, rr.choice(('Cobble', 'StoneIn', 'Cobble')),
+                 drop=('-y', '-z'))
+            u = ub
+
+
+def wall_post(x, y, nx, ny, z0, z1, seed=0):
+    """A2: timber post against an inner wall on a stone pad, a wall plate and two knee braces."""
+    ax, ay = -ny, nx                                    # along the wall
+    bb(x - 0.4, x + 0.4, y - 0.4, y + 0.4, z0, z0 + 0.35, 'StoneIn')
+    bb(x - 0.24, x + 0.24, y - 0.24, y + 0.24, z0 + 0.35, z1, 'Wood')
+    px, py = x - nx * 0.05, y - ny * 0.05
+    cbox((4.2 if ax else 0.45, 0.45 if ax else 4.2, 0.45), (px, py, z1 - 0.22), 'WoodD')
+    for sg in (-1, 1):
+        beam3((x + nx * 0.02, y + ny * 0.02, z1 - 1.9), (x + ax * sg * 1.5, y + ay * sg * 1.5, z1 - 0.4), 0.26, 0.3,
+              'Wood')
+        bb(x + ax * sg * 0.2 - 0.06, x + ax * sg * 0.2 + 0.06, y + ay * sg * 0.2 - 0.06, y + ay * sg * 0.2 + 0.06,
+           z1 - 1.9 - 0.05, z1 - 1.9 + 0.07, 'Metal')
+
+
+def water_stream(c, R, W, FY0, FZ):
+    """A2: water pouring off the flume lip onto the buckets, riding them down the -Y side and falling off the
+    bottom into the race. Box-section ribbon (width W, thickness th) along a YZ centreline, plus spill sheets."""
+    cx, cy, cz = c
+    pts = [(FY0 + 0.6, FZ + 0.55, 0.26), (FY0 + 0.05, FZ + 0.5, 0.24), (FY0 - 0.45, FZ + 0.15, 0.22)]
+    for k in range(9):
+        a = math.radians(106 + k * 9)
+        rad = R - 0.5
+        pts.append((cy + rad * math.cos(a), cz + rad * math.sin(a), 0.22 - k * 0.008))
+    # spill off the bottom-front buckets straight down to the race
+    y_last, z_last, _ = pts[-1]
+    pts += [(y_last - 0.55, z_last - 0.9, 0.16), (y_last - 0.75, z_last - 2.6, 0.14), (y_last - 0.8, WATER + 0.05, 0.16)]
+    bm = bmesh.new()
+    rows = []
+    for i, (y, z, th) in enumerate(pts):
+        j = max(1, min(i, len(pts) - 2))
+        dy, dz = pts[j + 1][0] - pts[j - 1][0], pts[j + 1][1] - pts[j - 1][1]
+        ln = math.hypot(dy, dz) or 1.0
+        ny_, nz_ = -dz / ln, dy / ln                       # normal of the centreline in YZ
+        w = W * (0.92 if i < 3 else 1.0) * (1.0 + 0.04 * math.sin(i * 1.7))
+        row = []
+        for sx, sn in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            row.append(bm.verts.new((cx + sx * w / 2, y + sn * ny_ * th / 2, z + sn * nz_ * th / 2)))
+        rows.append(row)
+    for r0, r1 in zip(rows, rows[1:]):
+        for j in range(4):
+            bm.faces.new((r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j]))
+    bm.faces.new(rows[0][::-1])
+    bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    link(bm, 'Stream')
+    # thin drips falling from the lower buckets (outside the shrouds' shadow, visible from the side)
+    rr = random.Random(41)
+    for k, deg in enumerate((175, 186, 196, 205)):
+        a = math.radians(deg)
+        y0, z0 = cy + (R + 0.05) * math.cos(a), cz + (R + 0.05) * math.sin(a)
+        xo = cx + rr.uniform(-W * 0.35, W * 0.35)
+        bb(xo - 0.22, xo + 0.22, y0 - 0.06, y0 + 0.06, WATER, z0, 'Stream')
+
+
 # ================================================================ VERSION A
 def build_A():
     global LIGHTS, NPC, CAMS
@@ -885,32 +1070,45 @@ def build_A():
     JET = 0.7                       # front jetty of the upper storey
     DOOR = (-2.8, 1.2, 0.0, 7.4)    # front door (u; x = -3.8..0.2)
     WX, WY, WZ, WR, WW = 9.5, 0.8, 3.6, 6.5, 2.4     # water wheel centre, radius, width
+    if A2:
+        WX, WW = 11.0, 3.0                          # wheel stands 1.5 further out, wider, reads from the side
     XE = FR[0] + HX                 # east wall outer face x = 7
     # ---- ground and bank
     _sec('A ground')
     bb(-8.0, 6.0, -4.0, 6.0, -0.3, 0.12, 'Boards')                       # mill floor
     bb(-3.8, 0.2, -5.2, -4.0, -0.3, 0.14, 'StoneL')                     # threshold
-    bb(-11.0, 7.4, -12.5, -5.0, -0.35, 0.02, 'Earth')                   # yard
+    bb(-11.0, 7.4, -14.0 if A2 else -12.5, -5.0, -0.35, 0.02, 'Earth')                   # yard
     for k in range(6):                                                  # flagstone path to the porch steps
         x = -1.8 + ((k * 37) % 5 - 2) * 0.25
         cbox((1.6, 1.1, 0.12), (x, -9.0 - k * 0.6 + 0.0 * k, 0.04), 'StoneL' if k % 2 else 'StoneM',
              rot=(0, 0, 0.12 * (k % 3 - 1)))
     # quay wall of the bank under the east wall and along the yard (to the water)
     with group(''):
-        for (y0, y1, seed) in ((-12.5, -5.0, 11),):
+        for (y0, y1, seed) in (((-14.6 if A2 else -12.5), -5.0, 11),):
             bb(XE, XE + 1.0, y0, y1, FOOT, 0.0, 'StoneM')
             bb(XE - 0.1, XE + 1.2, y0, y1, -0.25, 0.15, 'StoneL')
         bb(XE, XE + 0.3, -5.0, 13.5, FOOT, WATER + 0.8, 'StoneW')
     # ---- walls: stone ground floor (east wall down into the water), half-timbered upper storey
     _sec('A walls')
+    def damp_z(x, y):
+        """A2: top of the damp band: ~1.5 on the river wall, fading out ~3 into the front and back walls."""
+        wob = 0.25 * math.sin(y * 1.3 + x * 0.7) + 0.12 * math.sin(y * 3.1)
+        if x >= XE - 0.05:
+            return 1.5 + wob
+        return 1.5 + wob - (XE - x) * 0.55
+
     win_g = {0: [(-6.6, 3.0), (4.2, 3.0)], math.pi: [(-4.0, 3.0), (3.5, 3.0)], -math.pi / 2: [(-1.0, 3.0)],
              math.pi / 2: [(-4.0, 3.0)]}
     walls = [(0.0, HY, HX, [DOOR]), (math.pi, HY, HX, []), (math.pi / 2, HX, HY, []), (-math.pi / 2, HX, HY, [])]
     for i, (rot, d, half, holes) in enumerate(walls):
         z0 = FOOT if rot == math.pi / 2 else 0.0
         wh = holes + [(u - w * 0.35, u + w * 0.35, 3.6, 6.4) for u, w in win_g[rot]]
-        stone_face(rot, d, -half, half, z0, Z1, wh, 100 + i, p=0.45)
-        inner_skin(rot, d, -half + T, half - T, 0.12, Z1, wh)
+        stone_face(rot, d, -half, half, z0, Z1, wh, 100 + i, p=0.55 if A2 else 0.45, damp=damp_z if A2 else None)
+        if A2:
+            inner_skin(rot, d, -half + T, half - T, 1.0, Z1, wh)
+            inner_dado(rot, d, -half + T, half - T, 0.12, 1.2, wh, 160 + i)
+        else:
+            inner_skin(rot, d, -half + T, half - T, 0.12, Z1, wh)
         for u, w in win_g[rot]:
             window(rot, d, u, 3.6, w * 0.7, 2.8, lit=(i + int(u)) % 3 != 1, shutters=True, frame='StoneL')
         for sgn in (-1, 1):
@@ -1033,43 +1231,51 @@ def build_A():
     _sec('A flume')
     FZ = WZ + WR + 0.25                     # flume bottom
     FY0, FY1 = WY - 1.1, 14.0
-    bb(WX - 1.0, WX + 1.0, FY0, FY1, FZ, FZ + 0.25, 'Boards')
+    FH = 1.3 if A2 else 1.0                 # flume half-width (A2: matches the wider wheel)
+    bb(WX - FH, WX + FH, FY0, FY1, FZ, FZ + 0.25, 'Boards')
     for sg in (-1, 1):
-        bb(WX + sg * 1.0 - 0.15, WX + sg * 1.0 + 0.15, FY0, FY1, FZ, FZ + 1.1, 'Boards')
-        bb(WX + sg * 1.0 - 0.2, WX + sg * 1.0 + 0.2, FY0 + 0.2, FY1, FZ + 1.0, FZ + 1.25, 'WoodD')
-    bb(WX - 0.85, WX + 0.85, FY0 + 0.4, FY1, FZ + 0.25, FZ + 0.85, 'Water')
+        bb(WX + sg * FH - 0.15, WX + sg * FH + 0.15, FY0, FY1, FZ, FZ + 1.1, 'Boards')
+        bb(WX + sg * FH - 0.2, WX + sg * FH + 0.2, FY0 + 0.2, FY1, FZ + 1.0, FZ + 1.25, 'WoodD')
+    bb(WX - FH + 0.15, WX + FH - 0.15, FY0 + 0.4, FY1, FZ + 0.25, FZ + 0.85, 'Water')
     for y in (FY0 + 1.0, 3.6, 6.8, 10.0, 13.2):
-        bb(WX - 1.25, WX + 1.25, y - 0.2, y + 0.2, FZ - 0.4, FZ, 'WoodD')
+        bb(WX - FH - 0.25, WX + FH + 0.25, y - 0.2, y + 0.2, FZ - 0.4, FZ, 'WoodD')
+    TX_ = FH + 0.05
     for y in (5.2, 9.4, 13.2):
         for sg in (-1, 1):
-            bb(WX + sg * 1.05 - 0.22, WX + sg * 1.05 + 0.22, y - 0.22, y + 0.22, FOOT, FZ - 0.4, 'Wood')
-        beam3((WX - 1.05, y, FOOT + 1.5), (WX + 1.05, y, FZ - 0.9), 0.2, 0.25, 'WoodD')
-        beam3((WX + 1.05, y, FOOT + 1.5), (WX - 1.05, y, FZ - 0.9), 0.2, 0.25, 'WoodD')
-        bb(WX - 1.4, WX + 1.4, y - 0.35, y + 0.35, FOOT, WATER + 0.3, 'StoneW')
+            bb(WX + sg * TX_ - 0.22, WX + sg * TX_ + 0.22, y - 0.22, y + 0.22, FOOT, FZ - 0.4, 'Wood')
+        beam3((WX - TX_, y, FOOT + 1.5), (WX + TX_, y, FZ - 0.9), 0.2, 0.25, 'WoodD')
+        beam3((WX + TX_, y, FOOT + 1.5), (WX - TX_, y, FZ - 0.9), 0.2, 0.25, 'WoodD')
+        bb(WX - TX_ - 0.35, WX + TX_ + 0.35, y - 0.35, y + 0.35, FOOT, WATER + 0.3, 'StoneW')
     for sg in (-1, 1):
-        beam3((WX + sg * 1.05, 5.2, FZ - 1.6), (WX + sg * 1.05, 9.4, FZ - 3.6), 0.2, 0.25, 'WoodD')
+        beam3((WX + sg * TX_, 5.2, FZ - 1.6), (WX + sg * TX_, 9.4, FZ - 3.6), 0.2, 0.25, 'WoodD')
     # sluice gate: posts, raised board, a rack and a lever
     GY = 11.6
     for sg in (-1, 1):
-        bb(WX + sg * 1.25 - 0.2, WX + sg * 1.25 + 0.2, GY - 0.2, GY + 0.2, FZ, FZ + 3.6, 'Wood')
-    bb(WX - 1.45, WX + 1.45, GY - 0.25, GY + 0.25, FZ + 3.4, FZ + 3.9, 'WoodD')
-    bb(WX - 0.95, WX + 0.95, GY - 0.1, GY + 0.1, FZ + 1.5, FZ + 2.8, 'BoardsD')
+        bb(WX + sg * (FH + 0.25) - 0.2, WX + sg * (FH + 0.25) + 0.2, GY - 0.2, GY + 0.2, FZ, FZ + 3.6, 'Wood')
+    bb(WX - FH - 0.45, WX + FH + 0.45, GY - 0.25, GY + 0.25, FZ + 3.4, FZ + 3.9, 'WoodD')
+    bb(WX - FH + 0.05, WX + FH - 0.05, GY - 0.1, GY + 0.1, FZ + 1.5, FZ + 2.8, 'BoardsD')
     bb(WX - 0.12, WX + 0.12, GY - 0.12, GY + 0.12, FZ + 2.8, FZ + 4.6, 'Metal')
-    beam3((WX + 1.45, GY, FZ + 3.65), (WX + 3.4, GY - 0.6, FZ + 4.6), 0.16, 0.16, 'WoodL')
-    # water spilling from the flume end into the buckets, and splashing below
-    a0 = math.radians(96)
-    pts = []
-    for k in range(4):
-        a = a0 + k * math.radians(12)
-        pts.append((WY + (WR + 0.18) * math.cos(a), WZ + (WR + 0.18) * math.sin(a)))
-    bm = bmesh.new()
-    vs = []
-    for (y, z) in [(FY0 + 0.3, FZ + 0.6)] + pts:
-        vs.append((bm.verts.new((WX - 0.7, y, z)), bm.verts.new((WX + 0.7, y, z))))
-    for (a, b), (c, d) in zip(vs, vs[1:]):
-        bm.faces.new((a, b, d, c))
-    link(bm, 'Water')
-    foam(WX - 2.0, WX + 2.4, WY - 6.2, WY - 1.5, 7, 400)
+    beam3((WX + FH + 0.45, GY, FZ + 3.65), (WX + FH + 2.4, GY - 0.6, FZ + 4.6), 0.16, 0.16, 'WoodL')
+    if A2:
+        # A2: a real stream off the flume lip onto the buckets, riding them down and spilling into the race
+        water_stream((WX, WY, WZ), WR, WW - 1.3, FY0, FZ)
+        foam_flat(WX - 2.2, WX + 2.2, WY - 8.4, WY - 4.6, 12, 400)
+        foam_flat(WX - 1.4, WX + 1.4, WY - 3.6, WY + 1.0, 5, 430)
+    else:
+        # water spilling from the flume end into the buckets, and splashing below
+        a0 = math.radians(96)
+        pts = []
+        for k in range(4):
+            a = a0 + k * math.radians(12)
+            pts.append((WY + (WR + 0.18) * math.cos(a), WZ + (WR + 0.18) * math.sin(a)))
+        bm = bmesh.new()
+        vs = []
+        for (y, z) in [(FY0 + 0.3, FZ + 0.6)] + pts:
+            vs.append((bm.verts.new((WX - 0.7, y, z)), bm.verts.new((WX + 0.7, y, z))))
+        for (a, b), (c, d) in zip(vs, vs[1:]):
+            bm.faces.new((a, b, d, c))
+        link(bm, 'Water')
+        foam(WX - 2.0, WX + 2.4, WY - 6.2, WY - 1.5, 7, 400)
     # ---- porch with Hanna's place
     _sec('A porch')
     PY0, PY1 = -8.2, -5.0
@@ -1114,7 +1320,10 @@ def build_A():
     ico(0.45, (-5.4, -7.3, 2.75), 'Grain', sub=1, scale=(1.3, 1.3, 0.4), seed=520)
     wall_lantern(-4.7, -HY + FR[1] - 0.45, 4.6, 0, -1)
     lantern(1.4, PY0 + 0.6, 5.25, hang=0.6)
-    sign_board(6.8, -5.0 - JET - 0.1, 12.6, 0.0, -1.0) if False else sign_board(7.0, -4.2, 8.2, 1.0, -0.0)
+    if A2:      # the wheel now stands where the river-side arm was: sign hangs off the front corner to the street
+        sign_board(6.1, -5.0, 8.2, 0.0, -1.0)
+    else:
+        sign_board(7.0, -4.2, 8.2, 1.0, -0.0)
     # ---- millstones by the door, sacks, cart, fence on the bank
     _sec('A yard')
     for k, (x, y, tilt) in enumerate(((-8.1, -5.75, 0.16), (-6.75, -5.8, 0.2))):
@@ -1124,7 +1333,10 @@ def build_A():
     sack_pile(4.8, -5.7, 0.0, 0.0, [3, 2], 610)
     sack(3.0, -8.4, 0.0, 0.2, seed=620)
     sack(2.9, -9.6, 0.0, -0.4, lying=True, seed=621)
-    bb(2.4, 3.6, -9.0, -8.1, 0.02, 0.05, 'Flour')
+    if A2:
+        flour_spill(3.0, -8.6, 0.7, 950, z=0.045)
+    else:
+        bb(2.4, 3.6, -9.0, -8.1, 0.02, 0.05, 'Flour')
     cart(-6.6, -11.0, 0.0, math.pi - 0.12, seed=4)
     # bank fence
     for y in (-12.0, -9.8, -7.6, -5.6):
@@ -1156,20 +1368,36 @@ def build_A():
     ladder((-4.2, 6.1, 0.12), (-6.6, 6.1, Z1), w=1.4, rungs=10)
     seg_between((-2.4, 1.2, 2.6), (-2.4, 1.2, Z1), 0.06, 'Metal', segs=4)
     torus(0.25, 0.05, (-2.4, 1.2, 2.4), 'Metal', seg=8, ring_=3, rot=(math.pi / 2, 0, 0))
-    for (x0, x1, y0, y1) in ((-3.0, -0.6, -1.5, 0.2), (-7.0, -5.0, -0.6, 0.6)):
-        bb(x0, x1, y0, y1, 0.12, 0.14, 'Flour')
+    if A2:
+        flour_spill(-2.6, -1.6, 0.8, 960)
+        flour_spill(-5.9, -0.1, 0.8, 970)
+        # posts with knee braces along the walls (west, front right of the door, east back corner)
+        wall_post(-7.5, -0.4, 1, 0, 0.12, Z1 - 0.15)
+        wall_post(1.4, -3.5, 0, 1, 0.12, Z1 - 0.15)
+        wall_post(5.5, 4.6, -1, 0, 0.12, Z1 - 0.15)
+    else:
+        for (x0, x1, y0, y1) in ((-3.0, -0.6, -1.5, 0.2), (-7.0, -5.0, -0.6, 0.6)):
+            bb(x0, x1, y0, y1, 0.12, 0.14, 'Flour')
     # inner lanterns
-    lantern(-1.0, -1.6, 6.4, hang=Z1 - 7.6)
-    lantern(-4.5, 3.4, 6.4, hang=Z1 - 7.6)
-    lantern(x_nut - 2.2, WY + 3.0, 6.0, hang=Z1 - 7.2)
+    if A2:
+        for lx, ly in ((-1.0, -1.6), (-4.5, 3.4)):
+            lantern(lx, ly, 7.75, hang=Z1 - 0.15 - (7.75 + 1.15 * 0.6), k=0.6)
+    else:
+        lantern(-1.0, -1.6, 6.4, hang=Z1 - 7.6)
+        lantern(-4.5, 3.4, 6.4, hang=Z1 - 7.6)
+    BIG = (x_nut - 2.2, WY + 3.0, 7.75 if A2 else 6.0)     # A2: 40 % smaller, up under the ceiling
+    if A2:
+        lantern(*BIG, hang=Z1 - 0.15 - (BIG[2] + 1.15 * 0.6), k=0.6)
+    else:
+        lantern(*BIG, hang=Z1 - 7.2)
     # ---- lights (<= 8 PointLight) and NPC spot
     LIGHTS = [
         ((-4.7, -6.35, 5.6), 260.0),          # wall lantern by the door
         ((1.4, -7.6, 5.6), 280.0),            # porch lantern (Hanna)
         ((PX1 - 0.4, WY - 1.0, WZ + 0.2), 260.0),   # lantern on the wheel pier
-        ((-1.0, -1.6, 6.8), 380.0),           # interior: by the door
-        ((-4.5, 3.4, 6.8), 340.0),            # interior: sacks / stairs
-        ((x_nut - 2.2, WY + 3.0, 6.4), 380.0),   # interior: millstones
+        ((-1.0, -1.6, 8.05 if A2 else 6.8), 380.0),           # interior: by the door
+        ((-4.5, 3.4, 8.05 if A2 else 6.8), 340.0),            # interior: sacks / stairs
+        ((BIG[0], BIG[1], BIG[2] + 0.3), 380.0),   # interior: millstones
     ]
     NPC = {'miller_widow': (-0.6, -6.6, 0.55)}
     CAMS = {
