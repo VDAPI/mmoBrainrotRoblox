@@ -35,9 +35,15 @@ M.paste(ims[0].crop((0, 30, 1280, 710)), (0, 0))                     # 1280x680
 M.paste(ims[1].crop((0, 40, 1280, 800)).resize((638, 379), Image.LANCZOS), (0, 701))
 M.paste(ims[2].crop((0, 20, 1280, 780)).resize((638, 379), Image.LANCZOS), (642, 701))
 d = ImageDraw.Draw(M)
-for (x, y), t, sz in (((12, 10), 'swiat.oboz-orkow %s  ·  Obóz Popielnych Orków, Spalone Pustkowia (50–60)' % VER, 19),
-                      ((12, 710), '2  3/4 z góry (kamera gry)', 15), ((654, 710), '3  przy kuźni z oczu gracza (postać 5 st.)', 15),
-                      ((12, 650), '1  podejście drogą do bramy', 15)):
+LAB = {'v01': ('2  3/4 z góry (kamera gry)', '3  przy kuźni z oczu gracza (postać 5 st.)', '1  podejście drogą do bramy', None),
+       'v02': ('2  3/4 z góry (kamera gry)', '3  plac w środku z oczu gracza (postać 5 st.)', '1  podejście drogą do bramy',
+               'obrys: palisada 108×96 st., całość 127×112 st. (v01: 66×56)')}
+l2, l3, l1, foot = LAB.get(VER, LAB['v02'])
+items = [((12, 10), 'swiat.oboz-orkow %s  ·  Obóz Popielnych Orków, Spalone Pustkowia (50–60)' % VER, 19),
+         ((12, 710), l2, 15), ((654, 710), l3, 15), ((12, 650), l1, 15)]
+if foot:
+    items.append(((12, 40), foot, 16))
+for (x, y), t, sz in items:
     f = font(sz)
     w = d.textlength(t, font=f)
     d.rectangle((x - 5, y - 4, x + w + 6, y + sz + 5), fill=(10, 12, 18))
