@@ -1,0 +1,13 @@
+CO WGRAĆ (2026-12-17, punkty orientacyjne krain, gałąź noc/punkty-orientacyjne)
+
+Import 3D w Studio (wszystkie naraz):
+  world_windmill_01.glb       wiatrak (Szepczące Łąki)
+  world_heart_tree_01.glb     Serce Puszczy (Mroczny Bór)
+  world_volcano_01.glb        wulkan v02a (Spalone Pustkowia, tło)
+  world_wyrm_spire_01.glb     Iglica Wyrmów (Lodowe Szczyty, tło)
+  world_gorge_tower_01.glb    wieża i brama Wilczego Wąwozu
+  world_burnt_ford_01.glb     spalony most przy Spalonym Brodzie
+  world_ash_guardians_01.glb  Strażnicy Popielnych Schodów
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie je (po znaczniku <nazwa>__ref)
+do ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Modele pojawiają się tylko z VaelOpenWorld = true.
