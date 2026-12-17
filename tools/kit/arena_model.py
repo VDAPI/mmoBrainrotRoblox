@@ -253,11 +253,12 @@ def collision(g):
         # the gallery walkway behind the top row
         _, _, _, Lg = side_frame(k, FAC_IN)
         col.append(side_box(k, GALLERY, FAC_IN, -Lg / 2 - 1.0, Lg / 2 + 1.0, (ZTOP - 0.5, ZTOP)))
-        # the shell (the tower's width open on the gate sides: the tower stands there)
+        # the shell (the tower's width open on the gate sides: the tower stands there), out to the ground arcade's
+        # face (FAC + 1): since 2026-12-17 every arch has a low balustrade, nobody steps into the arch
         _, _, _, Lf = side_frame(k, FAC)
         if k in GATES:
             for (u0, u1) in ((-Lf / 2 - 1.5, -TW / 2), (TW / 2, Lf / 2 + 1.5)):
-                col.append(side_box(k, FAC_IN, FAC, u0, u1, (0, ZT)))
+                col.append(side_box(k, FAC_IN, FAC + 1.0, u0, u1, (0, ZT)))
             # the tower: the open gate goes through (9 wide; the vault's crown 15, solid from 15.6)
             if open_k:
                 for (u0, u1) in ((-TW / 2, -CUT_W), (CUT_W, TW / 2)):
@@ -269,7 +270,7 @@ def collision(g):
             for s in (-1, 1):
                 col.append(side_box(k, FAC + TD + 1.15, FAC + TD + 8.05, s * 7.0 - 2.15, s * 7.0 + 2.15, (0, 2.1)))
         else:
-            col.append(side_box(k, FAC_IN, FAC, -Lf / 2 - 1.5, Lf / 2 + 1.5, (0, ZT)))
+            col.append(side_box(k, FAC_IN, FAC + 1.0, -Lf / 2 - 1.5, Lf / 2 + 1.5, (0, ZT)))
     # cover on the sand: four piers (base 5.4, shaft to 8.6 and the bowl), the two low walls, the dais
     for (x, y) in ((14.0, 9.0), (-14.0, -9.0), (-14.0, 9.0), (14.0, -9.0)):
         col.append(tm.box((x - 2.7, x + 2.7), (y - 2.7, y + 2.7), (0, 1.2)))
