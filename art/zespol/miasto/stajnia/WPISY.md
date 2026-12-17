@@ -109,3 +109,26 @@ i krytą ujeżdżalnią. Jedno źródło: `build.py A|B [render N]`.
 - **Kolizja A2**: jak w A, z poprawkami: front podwórza y −9.5, płot padoku y −8.6 (otwór bramy x 10.7..14.5),
   koryto (−7.4, −6.65), drąg w padoku (12.0, 10.7), wóz blok 4.6 × 4.2 × 3 w (−12.6, −3.8).
 - Rendery `vA2_1..3.png`.
+
+## Wersja A3 (R07, druga runda krytyka): A2 + poprawki — `vA3.glb`, `build.py A3 [render N]`
+- Budżet: **19 943 trójkątów** (limit ≤ 20 000), 58 siatek. Bounds x −18.1..16.8, **y −9.5..12.5 (22, mieści się
+  w działce 22)**, z −0.6..26.8. Światła: bez zmian względem A2 (6 PointLight).
+- Siwek (boks 3): przesunięty 0.8 w stronę przejścia, głowa 0.5 wyżej, szyja z grzywą `grzywa_jasna` #6B645A nad
+  drzwiczkami jak u kasztana; sierść `kon_siwy__SmoothPlastic` **#8E887E** (było #A9A398).
+- Przejście: nowa siatka `bruk_wewn__Cobblestone` #625F5A (o 2 tony ciemniej niż bruk podwórza), wzdłuż frontów boksów
+  pas ściółki `sloma_ciemna` #A38C52 (x −13.9..4.9, y 4.45..5.45, z do 0.17, chodzi się po nim). Tynk od środka
+  `tynk_wewn__Plaster` **#867E6E** (było #9C9382). Skóra tynku była poprawna (normalne do środka, y 0.02 przed
+  ścianą); wrażenie „jednej jasnej płaszczyzny” dawała kamera 1.2 od ściany. Render 3 stoi teraz w osi przejścia.
+- Przy wschodnim wyjściu: stos 3-2-1 mniejszych bel (1.8 × 1.05 × 0.92) pod ścianą frontową, x −0.3..3.0,
+  y 0.3..2.1, schodki w dół na zachód; zostaje 3.5 przejścia (do wyjścia na padok 3.1, bo drabina na x 3.9).
+  Kolizja: blok 3.3 × 1.8 × 2.8 w (1.35, 1.2) zamiast dawnego 2.6 × 1.4 × 2.3.
+- Wszystkie bele: pasy sznurka 0.25 (było 0.15); kępki na końcach 2 źdźbła zamiast 3 (trójkąty).
+- Dach: 5 listew na połać (było 6). Tylny okap 0.15 za ścianą (było 1.9), okap od frontu bez zmian.
+- Zachodni (tylny) szczyt: drzwi strychu (otwór x −15.2, y 4.55..6.45, z 10.85..13.4) z ościeżnicą, otwartym
+  skrzydłem płasko na szczycie, wystającą belą i krótkim wysięgnikiem na z 14.25..14.85; wszystko `dach_`.
+  Słupek środkowy szczytu zaczyna się dopiero nad drzwiami (z 14.2).
+- Padok: brama otwarta do środka o ok. 80° (skrzydło od zawiasu (14.5, −8.6) do (13.9, −5.0)); kupka słomy
+  odsunięta z bramy na (11.6, −7.0). Płot z tyłu na y 12.0 (było 12.4); kamienie (15.6, −8.0), (14.8, 10.8),
+  (−15.8, −8.0), (6.0, 11.1); dyszle wozu krótsze (koniec y −9.15), wóz (−12.6, −3.25).
+- Zabrane trójkąty: 1 bela mniej na stryszku (stos środkowy 2-1), mniej źdźbeł na podłodze podwórza / boksów.
+- Rendery `vA3_1..3.png`.

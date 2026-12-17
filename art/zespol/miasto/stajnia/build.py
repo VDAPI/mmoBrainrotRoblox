@@ -26,6 +26,10 @@ python3 art/zespol/miasto/stajnia/build.py A|B render N   -> also renders shot N
 python3 art/zespol/miasto/stajnia/build.py A2 [render N]  -> vA2: A with the critic's fixes (bound bales with chamfer,
     light top, twine bands and end tufts; 3-2-1 stacks; horses over two stall doors and one in the paddock; regular
     roof battens; ventilation turret from B; darker interior plaster with posts; front yard 3 studs shorter)
+python3 art/zespol/miasto/stajnia/build.py A3 [render N]  -> vA3: A2 + second critic round (grey horse over the half
+    door and darker, aisle floor darker with a straw litter strip, 3-2-1 stack of smaller bales by the east exit,
+    twine bands 0.25, 5 battens per roof side, paddock gate open inward 80 deg, back eave 0.15 so y fits -9.5..12.5,
+    loft door with a bale and hoist stub on the west gable, interior camera in the middle of the aisle)
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -33,7 +37,8 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
-A2 = VAR == 'A2'
+A2 = VAR in ('A2', 'A3')     # A3 = A2 + the second round of critic fixes
+A3 = VAR == 'A3'
 rnd = random.Random(7 if VAR.startswith('A') else 9)
 
 
@@ -102,6 +107,8 @@ mat('Earth', '#5F5242', 'ziemia__Ground', 1.0)
 mat('Mud', '#4A3F32', 'bloto__Ground', 1.0)
 mat('Sand', '#A79E86', 'piasek__Sand', 1.0)
 mat('Cobble', '#7E7B76', 'bruk__Cobblestone', 0.95)
+if A3:
+    mat('CobbleIn', '#625F5A', 'bruk_wewn__Cobblestone', 0.95)     # aisle two tones darker than the yard
 mat('Grass', '#557A45', 'trawa__Grass', 0.97)
 mat('Moss', '#3F6136', 'mech__Grass', 1.0)
 mat('Gold', '#C9A050', 'zloto__SmoothPlastic', 0.35, 0.8)
@@ -109,9 +116,9 @@ mat('Glow', '#FFB35C', 'okna__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('Flame', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('DarkGlass', '#1E2433', 'szyby_ciemne__SmoothPlastic', 0.25)
 if A2:
-    mat('PlasterIn', os.environ.get('PIN', '#9C9382'), 'tynk_wewn__Plaster', 0.97)
+    mat('PlasterIn', os.environ.get('PIN', '#867E6E' if A3 else '#9C9382'), 'tynk_wewn__Plaster', 0.97)
     mat('HorseC', '#7A5236', 'kon_kasztan__SmoothPlastic', 0.8)
-    mat('HorseG', '#A9A398', 'kon_siwy__SmoothPlastic', 0.8)
+    mat('HorseG', '#8E887E' if A3 else '#A9A398', 'kon_siwy__SmoothPlastic', 0.8)
     mat('HorseB', '#4A3528', 'kon_gniady__SmoothPlastic', 0.8)
     mat('Mane', '#1F1813', 'grzywa__Fabric', 0.95)
     mat('ManeL', '#6B645A', 'grzywa_jasna__Fabric', 0.95)
@@ -470,14 +477,15 @@ def bale(c, yaw=0.0, size=(2.6, 1.4, 1.15), seed=0, tone=None, tufts=2, hang=Fal
     link(top, 'StrawL')
     link(ends, DARKER[m])
     for fx in (-0.27, 0.27):
-        ring_band((c[0], c[1], c[2] + sz / 2), yaw, fx * sx, sy / 2, sz / 2, 0.2, 0.15, 'Twine', bottom=hang)
+        ring_band((c[0], c[1], c[2] + sz / 2), yaw, fx * sx, sy / 2, sz / 2, 0.2, 0.25 if A3 else 0.15, 'Twine',
+                  bottom=hang)
     # straw tufts: three fans on each pressed end, two on the top
     bm = bmesh.new()
     for sg in (-1, 1):
         for k in range(2):
             py = (k - 0.5) * 0.45 * sy + rr.uniform(-0.08, 0.08)
             pz = rr.uniform(0.2, 0.8) * sz
-            for j in range(3):
+            for j in range(2 if A3 else 3):     # A3: two blades per fan (tris for the 3-2-1 stack)
                 w = 0.06
                 tip = (sg * (sx / 2 + rr.uniform(0.18, 0.4)), py + rr.uniform(-0.25, 0.25), pz + rr.uniform(-0.2, 0.2))
                 bm.faces.new((bm.verts.new((sg * (sx / 2 - 0.02), py - w, pz + j * 0.04)),
@@ -949,9 +957,10 @@ def cart(x, y, z, yaw, seed=0, load=True):
             cbox((0.18, 0.18, 1.3), P(lx, sg * 1.66, R + 0.9), 'Wood', rot=(0, 0, yaw))
     cbox((0.15, 3.3, 0.8), P(-1.95, 0, R + 0.9), 'BoardsD', rot=(0, 0, yaw))
     # shafts down to the ground in front
+    SH = 5.9 if A3 else 6.2
     for sg in (-1, 1):
-        beam3(P(2.2, sg * 0.9, R + 0.25), P(6.2, sg * 0.75, 0.25), 0.2, 0.22, 'Wood')
-    cbox((0.3, 0.3, 0.6), P(6.2, 0, 0.3), 'StoneD')
+        beam3(P(2.2, sg * 0.9, R + 0.25), P(SH, sg * 0.75, 0.25), 0.2, 0.22, 'Wood')
+    cbox((0.3, 0.3, 0.6), P(SH, 0, 0.3), 'StoneD')
     if load and A2:      # stepped 3-2-1 load, bales across the bed
         k = 0
         for lvl, cnt in enumerate((3, 2, 1)):
@@ -1113,7 +1122,7 @@ def sign(x, y, z, nx, ny):
         horse_head((px - nx * 0.75, py - ny * 0.75, z - 1.95), 0.45, 0.06, yaw + (0 if sg > 0 else math.pi), 'Gold')
 
 
-def gable_roof(x0, x1, yc, half, z_wall, pitch, over, seed, rafters=True, ridge_cap=True, courses=1.05):
+def gable_roof(x0, x1, yc, half, z_wall, pitch, over, seed, rafters=True, ridge_cap=True, courses=1.05, over_back=None):
     """Gable roof with the ridge along X at y = yc; walls at yc +- half with top z_wall. Slate slabs with shingle
     courses, random darker tile patches, a dark eave board, ridge cap, bargeboards and rafters underneath."""
     rr = random.Random(seed)
@@ -1123,16 +1132,18 @@ def gable_roof(x0, x1, yc, half, z_wall, pitch, over, seed, rafters=True, ridge_
     zr = z_wall + 0.5 + half * tp
     for sg in (-1, 1):
         a = pitch if sg < 0 else -pitch
+        ov = over if (sg < 0 or over_back is None) else over_back     # A3: shorter back eave (lot depth 22)
         up = Vector((0, -sg * math.cos(pitch), math.sin(pitch)))
         nrm = Vector((0, sg * math.sin(pitch), math.cos(pitch)))
-        eave = Vector((xm, yc + sg * (half + over), z_wall + 0.5 - over * tp))
+        eave = Vector((xm, yc + sg * (half + ov), z_wall + 0.5 - ov * tp))
         ridge = Vector((xm, yc + 0.0, zr))
         Ls = (ridge - eave).length + 0.25
         c = (eave + ridge) / 2 + up * 0.125 - nrm * 0.25
         cbox((Lx, Ls, 0.5), tuple(c), 'Roof', rot=(a, 0, 0))
-        if A2:    # six regular batten rows instead of courses and random patches
-            for k in range(6):
-                p = eave + up * (1.0 + k * (Ls - 1.6) / 5.5) + nrm * 0.06
+        if A2:    # six (A3: five) regular batten rows instead of courses and random patches
+            nb = 5 if A3 else 6
+            for k in range(nb):
+                p = eave + up * (1.0 + k * (Ls - 1.6) / (nb - 0.5)) + nrm * 0.06
                 cbox((Lx + 0.04, 0.42, 0.2), tuple(p), 'RoofStrip', rot=(a, 0, 0))
         n = 0 if A2 else int(Ls / courses)
         for k in range(n):
@@ -1213,7 +1224,7 @@ def build_A():
     DOOR = (-3.5, 3.5, 0.0, 8.6)   # front door, u (x = -8..-1)
     # ---- floors
     _sec('A floors')
-    bb(-14.0, 5.0, 0.0, 5.6, -0.3, 0.12, 'Cobble')                     # aisle
+    bb(-14.0, 5.0, 0.0, 5.6, -0.3, 0.12, 'CobbleIn' if A3 else 'Cobble')  # aisle
     bb(-14.0, 5.0, 5.6, 11.0, -0.3, 0.08, 'Earth')                      # stalls
     bb(-8.2, -0.8, -1.0, 0.0, -0.3, 0.14, 'StoneL')                     # threshold
     bb(5.0, 6.0, 0.4, 4.8, -0.3, 0.14, 'StoneL')                        # east threshold
@@ -1307,12 +1318,18 @@ def build_A():
         bucket(x0 + 0.7, 10.2, 0.08, 30 + i)
         name_board(cxs, 5.25, 8.6, math.pi, 40 + i)
         straw_pile(cxs - 0.4, 8.6, 0.05, 1.6, 50 + i, h=0.55, m='StrawB')
-        straw_floor(x0 + 0.1, x1 - 0.1, 6.0, 10.6, 0.08, 30 if A2 else 45, 60 + i)
+        straw_floor(x0 + 0.1, x1 - 0.1, 6.0, 10.6, 0.08, 25 if A3 else 30 if A2 else 45, 60 + i)
         bridle(xs[i + 1] - 0.3 if i < 3 else xs[i] + 0.3, 5.3, 6.6, 0, -1) if i in (0, 2) else None
-    straw_floor(-13.6, 4.6, 0.3, 5.3, 0.12, 80 if A2 else 120, 70, m='StrawC')
+    straw_floor(-13.6, 4.6, 0.3, 4.4 if A3 else 5.3, 0.12, 50 if A3 else 80 if A2 else 120, 70, m='StrawC')
     if A2:    # two horses looking over the closed half doors of the stalls seen through the main door
         horse((-6.6, 8.95, 0.0), -math.pi / 2 + 0.3, 'HorseC', 'Mane', blaze=True, full=False)
-        horse((-2.3, 8.95, 0.0), -math.pi / 2 - 0.3, 'HorseG', 'ManeL', full=False, head_up=-0.15)
+        if A3:    # grey: 0.8 nearer the aisle and head 0.5 higher, so the neck and mane show over the half door
+            horse((-2.3 + 0.23, 8.95 - 0.77, 0.0), -math.pi / 2 - 0.3, 'HorseG', 'ManeL', full=False, head_up=0.35)
+        else:
+            horse((-2.3, 8.95, 0.0), -math.pi / 2 - 0.3, 'HorseG', 'ManeL', full=False, head_up=-0.15)
+    if A3:    # straw litter strip (#A38C52, 1 wide) swept against the stall fronts
+        bb(-13.9, 4.9, 4.45, 5.45, 0.1, 0.17, 'StrawB')
+        straw_floor(-13.6, 4.6, 4.3, 5.4, 0.17, 18, 75, m='StrawB')
     # tie beams over the aisle (posts of the stall fronts carry the loft beam)
     for x in xs[1:4]:
         bb(x - 0.32, x + 0.32, -1.0, 12.0, 9.6, 10.35, 'Wood')
@@ -1325,14 +1342,19 @@ def build_A():
         bb(x - 0.12, x + 0.12, 5.45, 5.7, 10.4, 11.9, 'Wood')
     bb(-14.0, 5.0, 5.42, 5.72, 11.7, 11.95, 'WoodL')
     bale_stack(-11.0, 7.6, 10.4, math.pi / 2, [(3, 0.0), (2, 0.0)], 80)
-    bale_stack(-4.0, 7.7, 10.4, math.pi / 2, [(3, 0.0), (2, 0.6)], 81)
+    bale_stack(-4.0, 7.7, 10.4, math.pi / 2, [(2, 0.0), (1, 0.0)] if A3 else [(3, 0.0), (2, 0.6)], 81)
     bale_stack(1.6, 7.7, 10.4, math.pi / 2 + 0.1, [(2, 0.0), (1, 0.0)], 82)
     straw_pile(-7.4, 7.4, 10.4, 1.4, 83, h=0.7, m='Hay')
     straw_pile(3.8, 7.0, 10.4, 1.1, 84, h=0.6, m='StrawA')
-    bale((-1.2, 6.6, 10.4), 0.35, seed=85)
+    if not A3:
+        bale((-1.2, 6.6, 10.4), 0.35, seed=85)
     ladder((3.9, 3.4, 0.12), (3.9, 5.25, 11.6))
-    bale((2.6, 1.0, 0.12), 0.05, seed=86)
-    bale((2.7, 1.0, 1.24), -0.12, seed=87)
+    if A3:    # stepped 3-2-1 stack of smaller bales by the east exit, ends to the wall: y 0.3..2.1, aisle 3.5 left
+        bale_stack(1.35, 1.2, 0.12, math.pi / 2, [(3, 0.0), (2, -0.545), (1, -1.09)], 86,
+                   size=(1.8, 1.05, 0.92))      # steps go down towards the west (seen from the aisle)
+    else:
+        bale((2.6, 1.0, 0.12), 0.05, seed=86)
+        bale((2.7, 1.0, 1.24), -0.12, seed=87)
     straw_pile(1.6, 3.6, 0.1, 1.2, 88, h=0.45, m='StrawA')
     # tack corner at the west end of the aisle
     _sec('A tack')
@@ -1360,7 +1382,7 @@ def build_A():
     # ---- roof (hidden inside): main roof, gables, cross gable with the hayloft door and the hoist
     _sec('A roof')
     with roof():
-        zr = gable_roof(-16.7, 7.7, 5.5, 6.5, ZW, PITCH, 1.9, 5)
+        zr = gable_roof(-16.7, 7.7, 5.5, 6.5, ZW, PITCH, 1.9, 5, over_back=0.15 if A3 else None)
         for x, sg in ((-15.0, 1), (6.0, -1)):
             gable_tri(x + sg * 0.5, 5.5, 6.5, ZW, zr - 0.3)
             if A2:
@@ -1368,7 +1390,17 @@ def build_A():
             # gable framing (outer face)
             fx = x - sg * 0.2
             bb(fx - 0.28, fx + 0.28, -0.8, 11.8, ZW, ZW + 0.55, 'WoodD')
-            bb(fx - 0.28, fx + 0.28, 5.2, 5.8, ZW, zr - 0.6, 'Wood')
+            bb(fx - 0.28, fx + 0.28, 5.2, 5.8, 14.2 if (A3 and sg > 0) else ZW, zr - 0.6, 'Wood')
+            if A3 and sg > 0:    # loft door on the back (west) gable: frame, dark opening, open leaf, hoist stub
+                bb(fx - 0.35, fx + 0.3, 4.2, 4.55, ZW + 0.55, 14.2, 'Wood')
+                bb(fx - 0.35, fx + 0.3, 6.45, 6.8, ZW + 0.55, 14.2, 'Wood')
+                bb(fx - 0.45, fx + 0.3, 4.0, 7.0, 10.55, 10.85, 'WoodD')
+                bb(fx - 0.35, fx + 0.3, 4.55, 6.45, 10.85, 13.4, 'DarkGlass')
+                bb(fx - 0.45, fx + 0.3, 4.1, 6.9, 13.4, 13.75, 'WoodD')
+                bb(fx - 0.6, fx - 0.4, 6.85, 8.8, 10.95, 13.3, 'Boards')
+                beam3((fx - 0.65, 7.0, 11.2), (fx - 0.65, 8.65, 13.05), 0.12, 0.28, 'WoodD')
+                bb(fx - 2.4, fx + 0.3, 5.15, 5.85, 14.25, 14.85, 'Wood')
+                bale((fx - 0.2, 5.5, 10.85), 0.08, size=(1.8, 1.05, 0.92), seed=98)   # bale poking out: a hayloft
             bb(fx - 0.28, fx + 0.28, 1.8, 9.2, 14.2, 14.7, 'WoodD')
             for sy in (-1, 1):
                 beam3((fx, 5.5 + sy * 5.6, ZW + 0.5), (fx, 5.5 + sy * 0.4, 14.2), 0.5, 0.5, 'Wood')
@@ -1437,26 +1469,27 @@ def build_A():
     # ---- yard
     _sec('A yard')
     S = 3.0 if A2 else 0.0      # A2: the yard is 3 studs shorter (street edge y -9.5)
-    cart(-12.6, -3.4 if A2 else -5.0, 0.0, -math.pi / 2 + (0.06 if A2 else 0.12), seed=3)
+    cart(-12.6, -3.25 if A3 else -3.4 if A2 else -5.0, 0.0, -math.pi / 2 + (0.06 if A2 else 0.12), seed=3)
     bale_stack(4.0, -3.1, 0.02, math.pi / 2, [(3, 0.0), (2, 0.0), (1, 0.0 if A2 else 0.15)], 100)
     sheaf(1.4, -4.6, 0.04, 101, h=2.6, lean=0.08)
     sheaf(0.6, -3.4, 0.04, 102, h=2.4, lean=-0.06)
     sheaf(-15.3 if A2 else -14.2, -7.4 if A2 else -10.4, 0.0, 103, h=2.5)
-    sheaf(-14.9 if A2 else -13.1, -8.7 if A2 else -11.2, 0.0, 104, h=2.3, lean=0.1)
+    sheaf(-14.9 if A2 else -13.1, -8.2 if A3 else -8.7 if A2 else -11.2, 0.0, 104, h=2.3, lean=0.1)
     trough_wood(-8.4 + (1.0 if A2 else 0), -8.3 + S * 0.55, 0.04, 0.0, l=3.4)
     tether_rail(-8.4 + (1.0 if A2 else 0), -9.3 + S * 0.55, 0.0, 0.0, l=5.2, seed=1)
     bucket(-5.6 + (1.2 if A2 else 0), -8.0 + S * 0.5, 0.06, 105)
     bucket(-11.0 + (0.4 if A2 else 0), -8.8 + S * 0.1, 0.02, 106, water=False)
     straw_pile(5.0, -6.2, 0.0, 1.5, 107, h=0.65, m='StrawA')
-    straw_floor(-14.0, 5.5, -11.5 + S * 0.9, -1.6, 0.06, 90 if A2 else 140, 108, m='StrawC')
+    straw_floor(-14.0, 5.5, -11.5 + S * 0.9, -1.6, 0.06, 70 if A3 else 90 if A2 else 140, 108, m='StrawC')
     # bales stacked against the west gable under the overhang (back/side view)
     bale_stack(-16.4, 6.0, 0.0, 0.0, [(3, 0.0), (2, 0.0), (1, 0.0)] if A2 else [(4, 0.0), (3, 0.0), (1, -0.7)], 109)
     # ---- paddock
     _sec('A paddock')
     YP = -11.6 + S
-    fence([(6.3, -1.3), (6.8, YP), (15.4, YP), (15.4, 12.4), (6.2, 12.4)], 0.0, step=3.0, seed=4,
+    YB = 12.0 if A3 else 12.4     # A3: back fence pulled in, the model fits the 22-deep lot
+    fence([(6.3, -1.3), (6.8, YP), (15.4, YP), (15.4, YB), (6.2, YB)], 0.0, step=3.0, seed=4,
           gate=(1, 0.45, 0.9))
-    gate_leaf((6.8 + 8.6 * 0.9, YP, 0.0), math.pi - 0.6 if A2 else math.pi + 0.85, w=3.6)
+    gate_leaf((6.8 + 8.6 * 0.9, YP, 0.0), math.pi - (1.4 if A3 else 0.6) if A2 else math.pi + 0.85, w=3.6)
     trough_stone(13.6, 5.0, 0.0, math.pi / 2)
     if A2:
         tether_rail(12.0, 10.7, 0.0, 0.0, l=4.6, seed=2)
@@ -1474,14 +1507,15 @@ def build_A():
     torus(1.9, 0.08, (11.0, -1.5, 2.4), 'Iron', seg=12, ring=3)
     torus(1.55, 0.08, (11.0, -1.5, 0.5), 'Iron', seg=12, ring=3)
     ico(1.5, (11.0, -1.5, 1.1), 'Hay', sub=1, scale=(1.0, 1.0, 0.85), jitter=0.15, seed=110)
-    straw_pile(13.6 if A2 else 13.0, -7.2 if A2 else -6.2, 0.0, 1.3, 111, h=0.5, m='StrawC')
+    straw_pile(11.6 if A3 else 13.6 if A2 else 13.0, -7.0 if A3 else -7.2 if A2 else -6.2, 0.0, 1.3, 111, h=0.5, m='StrawC')
     sheaf(14.3, 10.6, 0.0, 112, h=2.4)
     lantern(7.2, YP, 4.1, hang=0.0)
     cbox((0.4, 0.4, 0.9), (7.2, YP, 3.7), 'Wood')
     # mounting block
     bb(8.0, 9.6, 8.5, 10.4, 0.0, 0.8, 'StoneM', bevel=0.06)
     bb(8.0, 9.6, 9.4, 10.4, 0.8, 1.6, 'StoneM', bevel=0.06)
-    stones = ((15.6, -8.7, 1.0), (14.8, 11.6, 1.1), (-15.8, -8.7, 1.0), (6.0, 11.7, 0.8)) if A2 else \
+    stones = ((15.6, -8.0, 1.0), (14.8, 10.8, 1.1), (-15.8, -8.0, 1.0), (6.0, 11.1, 0.8)) if A3 else \
+        ((15.6, -8.7, 1.0), (14.8, 11.6, 1.1), (-15.8, -8.7, 1.0), (6.0, 11.7, 0.8)) if A2 else \
         ((15.6, -12.0, 1.0), (14.8, 12.8, 1.2), (-15.8, -12.0, 1.1), (6.0, 12.8, 0.9))
     for i, (x, y, s) in enumerate(stones):
         ico(s, (x, y, 0.1), 'StoneD', sub=1, scale=(1.2, 1.0, 0.7), jitter=0.25, seed=120 + i)
@@ -1498,7 +1532,7 @@ def build_A():
     CAMS = {
         1: ((19.0, -29.0, 5.6), (-3.5, 0.0, 8.0), 20),
         2: ((-33.0, 34.0, 15.0), (-2.0, 3.0, 7.0), 24),
-        3: ((-12.6, 1.2, 5.2), (4.0, 5.6, 7.6), 16),
+        3: ((-13.0, 2.9, 5.2), (4.0, 3.4, 6.6), 16) if A3 else ((-12.6, 1.2, 5.2), (4.0, 5.6, 7.6), 16),
     }
 
 
