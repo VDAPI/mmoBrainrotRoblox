@@ -57,7 +57,8 @@ local function plate(figureScope: any, model: Model)
 	gui.Adornee = head
 	gui.Size = UDim2.fromOffset(260, if view.showTag then 52 else 30)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
-	gui.MaxDistance = 70
+	gui.MaxDistance = Nameplate.NPC_DISTANCE
+	gui.AlwaysOnTop = true -- owner 2026-12-17: over buildings and props, as the placed NPCs' plates
 	gui.LightInfluence = 0
 	gui.Parent = model
 	local name = Instance.new("TextLabel")

@@ -126,7 +126,8 @@ function QuestMarkIcon.apply(model: Model, head: BasePart, plate: Instance?, ent
 			local created = Instance.new("BillboardGui")
 			created.Name = NAME
 			created.LightInfluence = 0
-			created.AlwaysOnTop = false
+			-- owner 2026-12-17: over buildings and props like the NPC plate it sits on (the kind's distance limits it)
+			created.AlwaysOnTop = true
 			created.ClipsDescendants = false
 			created.StudsOffsetWorldSpace = Vector3.new(0, PLATE_OFFSET, 0)
 			-- the symbol's lower edge on the plate's middle: it stands where the service glyph was, over the name

@@ -481,6 +481,8 @@ local function decorate(model: Model)
 	gui.Size = UDim2.fromOffset(280, 60)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
 	gui.MaxDistance = Nameplate.npcDistance(def.decoration) -- owner 2026-10-21: the guards' plates only close by
+	-- owner 2026-12-17: drawn over buildings and props (like the players' plates, S135); MaxDistance keeps it local
+	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.Parent = model
 	local icon = Instance.new("TextLabel")

@@ -8192,3 +8192,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (zakręca, `into = "edge"`) ku przyszłemu wybrzeżu. Pola na ridge'u miasta nie stoją (pastwisko, widok; budżet shell
   pierścienia 1200), za to w Podgórzu (Kamionka) i na Owczych Pastwiskach. Ziemie biorą otwarty wariant sąsiada
   (`LandTerrain.openRegion`), także w Lune.
+- **2026-12-17 napisy NPC** Tabliczki NPC (`NpcController.decorate`, `CompanionController`) i znacznik questu nad NPC
+  (`UI/QuestMarkIcon`) z `AlwaysOnTop` jak tabliczki graczy (S135): nie znikają za budynkami; zasięg bez zmian
+  (`Logic/Nameplate.NPC_DISTANCE` 70 / ozdobne 24, znaczniki 120 / 90 / 70 / 60 / 30), więc nie świecą przez całe miasto.
