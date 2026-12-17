@@ -224,7 +224,8 @@ export type Monster = typeof(setmetatable(
 		nextPatrolMove: number,
 		-- open world (MonsterService, Logic/GroundSpawns): a pack member's place in the walking pack (nil = resting:
 		-- it wanders round `home`), whether it belongs to a pack, its next steer; `hold`: it waits on its post (a camp,
-		-- an ambush) and never wanders
+		-- an ambush) and never wanders. `packed` is also set by Follow (Frostpeak herds, Logic/FrostPacks): after a
+		-- fight the member walks back to its pack's moving centre (`home`), not to its spawn point
 		packGoal: Vector3?,
 		packed: boolean,
 		nextPackMove: number,
@@ -944,6 +945,19 @@ function Monster.SetPackGoal(self: Monster, point: Vector3, walking: boolean)
 	self.home = point
 	self.packed = true
 	self.packGoal = if walking then point else nil
+end
+
+-- Open world prototype (Logic/FrostPacks): the pack's centre moved to `home`; an idle member walks to its own place in
+-- the formation (`at`) and wanders there a while before its next idle step. Members in a fight or going home only
+-- take the new centre (the leash and the return point follow the pack).
+function Monster.Follow(self: Monster, home: Vector3, at: Vector3)
+	self.packed = true
+	self.home = home
+	if self.state ~= "idle" or self.isBoss or self.ctx.isRooted(self) or self.patrol then
+		return
+	end
+	steerTo(self, at)
+	self.nextWander = os.clock() + 3 + self.random:NextNumber() * 3
 end
 
 -- S101: walks `points` in a loop (world event champion), resting `pause` seconds on each. The leash centre (`home`)

@@ -17855,3 +17855,12 @@ Tylko z `VaelOpenWorld` (testy budują z `on`): każde z 9 expowisk Łąk dostaj
 - Pliki: `Logic/AshenPatrol.luau` (nowy), `Logic/AshenGen/{Grounds,init}.luau`, `Logic/WorldGen/init.luau`,
   `Data/Areas/{Types,ashen}.luau`, `server/Services/MonsterService.luau`, `server/Entities/Monster.luau`,
   `tools/balance_reasons.luau`, test `ashengrounds.spec` (nowy).
+
+## 2026-12-17 świat: expowiska Lodowych Szczytów jako domy potworów (noc/exp-szczyty)
+
+Prototyp otwartego świata (`VaelOpenWorld`; bez niego gra bez zmian): każde z 9 expowisk Szczytów ma wystrój w stylu
+swoich potworów (legowiska wilków, jaskinie yeti z kośćmi i rybami, gniazda harpii z błyskotkami, meble i posągi
+olbrzymów, ścieżki stad i ciosy mamutów, wymyślone smocze sigile, ruiny Strażnicy, gniazda wyrmów) i 2–3 watahy/patrole
+po 4–8, które chodzą pętlą (ok. 1,5–1,8× potworów). Pliki: `Logic/FrostPacks.luau`, `Logic/FrostpeakGen/{Homes,init}.luau`,
+`Data/Packs/{init,Types,frostpeak}.luau`, `Data/Spawns/{init,Types}.luau`, `server/Services/MonsterService.luau`,
+`server/Entities/Monster.luau`, `tools/balance_reasons.luau`, test `frostpeak_homes.spec` (nowy).

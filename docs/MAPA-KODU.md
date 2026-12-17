@@ -30,8 +30,11 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/Skills/`, `Data/SkillPools/`, `Data/SkillMotions`, `Data/SkillVfx`, `Vfx/Sg*`.
 - **Potwory, bossowie, spawny**: `MonsterService`, `DungeonService`, `WorldBossService`, `HazardService` →
   `MonsterViewController`, `MobVizController` → `Data/Monsters`, `Data/Bosses`, `Data/Spawns/`, `Data/MonsterAssets`.
-  Stada i patrole expowisk (prototyp otwartego świata): `Logic/AshenPatrol` ← `WorldGen.packPlan` (Pustkowia:
-  `Logic/AshenGen/Grounds`), liczby `Data/Areas/<kraina>` `packs`.
+  Stada i patrole expowisk (prototyp otwartego świata, każda kraina osobno; pola spawnera w nawiasach):
+  Łąki `Logic/GroundSpawns` + `Data/MeadowsGrounds` (`role`/`route`/`post`, `walk`, `Monster.SetPackGoal`/`hold`);
+  Bór `Logic/PackMove` + `Data/HuntPacks` (`pack`, `Monster.SetPatrol`); Pustkowia `Logic/AshenPatrol` ←
+  `WorldGen.packPlan` (`Logic/AshenGen/Grounds`), liczby `Data/Areas/ashen` `packs` (`patrol`, pauzy na punkt w
+  `SetPatrol`); Szczyty `Logic/FrostPacks` + `Data/Packs/` (`herd`/`herdRoute`, `Spawns.herds`, `Monster.Follow`).
   Boss świata: `Data/WorldBoss`, `Logic/WorldBoss`, zbiórka między serwerami `Logic/WorldBossGather`, HUD
   `Hud/WorldBossPanel` i linia w `Hud/TimerPanel`, karta `WorldMap/CreatureCards.worldBoss`.
 - **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →

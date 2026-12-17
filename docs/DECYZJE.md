@@ -8107,3 +8107,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   takiego obszaru nie powstają.
 - 2026-12-17: wspólny ruch stad w `Logic/AshenPatrol` (domy i trasy z `WorldGen.packPlan`, skład stada, miejsca w kolumnie);
   patrol idzie przez `Monster.SetPatrol` z odpoczynkiem tylko przy domach (`pauses`), środek grupy idzie za stadem.
+- 2026-12-17 (świat, expowiska Szczytów, noc/exp-szczyty): watahy i patrole to osobne spawnery „pack” (Data/Packs/<mapa>,
+  Logic/FrostPacks) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
+  (3 st/s, postój 8–16 s), członkowie idą za nim (`Monster.Follow`), walka zatrzymuje marsz. Wystrój expowisk (domy
+  potworów) planuje czysty `FrostpeakGen/Homes` po wszystkich Buildach, z budżetem części na expowisko; maxParts bez zmian.

@@ -24,6 +24,16 @@ export type Spawner = {
 	route: { { number } }?, -- a pack's closed loop, map-relative { x, z } waypoints (MonsterService walks it)
 	post: boolean?, -- waits at its point: no fresh place on respawn, no wandering (a camp, an ambush)
 	partner: string?, -- the ambush group across the road: a fight with one pulls the other
+	-- open world prototype (Logic/FrostPacks, Data/Packs): a pack that walks its loop of rest points (map-relative
+	-- { x, z }) and rolls `herd.size` members of `herd.kinds` on every spawn; nil = an ordinary group
+	herdRoute: { { number } }?,
+	herd: {
+		kinds: { string },
+		size: { number },
+		speed: number,
+		pause: { number },
+		spacing: number,
+	}?,
 }
 
 return nil
