@@ -3,7 +3,7 @@
  "tytul": "Garderoba od nowa: runda 5",
  "obszar": "postac",
  "data": "2026-12-17",
- "opis": "Trzy kolejne stroje na smukłym ciele: najdroższy Wojownika i dwa startowe (Mag, Łowca). Czwarty, Pielgrzym dla Kapłana, jeszcze nie przeszedł krytyka i dojdzie w następnej rundzie. Głowa to goły klocek, twarze i fryzury dojdą w grze.",
+ "opis": "Cztery kolejne stroje na smukłym ciele: najdroższy Wojownika i trzy startowe (Mag, Kapłan, Łowca). Każdy robił osobny agent, a niezależny krytyk przepuścił je po 2–7 wersjach. Głowa to goły klocek, twarze i fryzury dojdą w grze.",
  "karty": [
   {
    "id": "postac.zelazny_lord",
@@ -54,6 +54,23 @@
     "/mnt/project-files/zespol/postac/R05/tropiciel/v3_zblizenie.png",
     "/mnt/project-files/zespol/postac/R05/tropiciel/v3_kamera_gracza.png",
     "/mnt/project-files/zespol/postac/R05/tropiciel/v3_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.pielgrzym",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Pielgrzym (Kapłan)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v7",
+   "opis": "Startowy strój Kapłana, pokorny zakurzony wędrowiec z odkrytą głową. Podpis: gruby miękki zwał kaptura zrzuconego na plecy (od środka błękitna podszewka) i kij pielgrzymi z dużą ochrową tykwą nad lewym barkiem. Na plecach drewniane koło słoneczne. Drobiazgi: różaniec z drewnianych paciorków na szyi, muszla pielgrzymia, miedziany dzwonek przy pasie, łatki różnej wielkości na habicie, błękitna szarfa, sznur z węzłami, torba, owijacze i sandały, rękawy rozszerzone od łokcia.",
+   "zmiana": "Najtrudniejszy strój serii: 7 wersji. Pięć wersji z kapturem na głowie utknęło u krytyka na 3,6–3,8, bo z kamery gracza kaptur wyglądał jak kopuła albo czapka krasnala. W v7 kaptur jest opuszczony na plecy, więc widać fryzurę gracza, a sylwetkę niosą szeroki zwał wełny i kij z tykwą (krytyk 4.0). Krytyk chce jeszcze większego koła na plecach i błękitu widocznego też od tyłu.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Kapłana.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R05/pielgrzym/v7_widoki.png",
+    "/mnt/project-files/zespol/postac/R05/pielgrzym/v7_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R05/pielgrzym/v7_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R05/pielgrzym/v7_kamera_przod.png"
    ]
   }
  ]
