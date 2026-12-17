@@ -1,10 +1,11 @@
 --!strict
 -- Open world S1 ("Gdzie jestem", docs/zespol/swiat/PLAN.md §4; Data/WorldLayout): character.location.map follows
--- the position in the continuous world. Every INTERVAL s each playing character on an open map (city, Meadows,
--- Duskwood) gets its map from Logic/WorldRegions (the ways of Data/WorldWays with hysteresis, the maps' squares, the
--- nearest map past the world's edge); a change runs TravelService.ArriveOnMap (the character's map, the first visit's
--- achievements) without a teleport, a loading screen or a streaming hold, then ZoneService.Update right away (PvP
--- rules, the zone banner, quest "reach", mounts, companions, the arena queue: ZoneService.ZoneChanged).
+-- the position in the continuous world. Every INTERVAL s each playing character on an open map (the city and the four
+-- regions, Data/WorldLayout.PROTO_OPEN) gets its map from Logic/WorldRegions (the ways of Data/WorldWays with
+-- hysteresis, the maps' squares, the nearest map past the world's edge); a change runs TravelService.ArriveOnMap (the
+-- character's map, the first visit's achievements) without a teleport, a loading screen or a streaming hold, then
+-- ZoneService.Update right away (PvP rules, the zone banner, quest "reach", mounts, companions, the arena queue:
+-- ZoneService.ZoneChanged).
 -- Monsters need nothing: their spawners wake by distance to players, not by map (MonsterService). The client reacts to
 -- the state like after a teleport, without the screen (UI/WorldPos, WorldController, DecorController...).
 -- Off (the live game, VaelOpenWorld unset): Start does nothing.

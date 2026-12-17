@@ -182,7 +182,9 @@ return function(ctx: Build.Context)
 	if not WorldLayout.portalOff("meadows_city") then
 		Prefabs.portalFrom(ctx, "meadows_city") -- open world S1: the west canyon walks on to the city's east gate
 	end
-	Prefabs.portalFrom(ctx, "meadows_duskwood")
+	if not WorldLayout.portalOff("meadows_duskwood") then
+		Prefabs.portalFrom(ctx, "meadows_duskwood") -- open world S2: Duskwood is walked to through the city's gorge
+	end
 	Prefabs.caveEntrances(ctx, AREAS)
 	Prefabs.areaFeatures(ctx, AREAS)
 	local sign = assert(SignSpots.nameSign("meadows"), "meadows name sign") -- Logic/SignSpots

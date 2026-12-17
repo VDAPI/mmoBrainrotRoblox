@@ -164,3 +164,28 @@ describe("LightBlend.resolve and mix", function()
 		expect(half.Rock).toBeNil()
 	end)
 end)
+
+describe("LightBlend: every way of the open world (S2)", function()
+	it("blends the light and picks music at both ends of every way, region to region too", function()
+		local MusicPick = require("../src/shared/Logic/MusicPick")
+		for _, way in WorldWays do
+			for _, clock in { 6, 12, 21 } do
+				local a = LightBlend.resolve(way.from, clock)
+				local b = LightBlend.resolve(way.to, clock)
+				assert(a and b, `{way.id}: no look for {way.from} or {way.to}`)
+				local mid = LightBlend.mix(a, b, 0.5, LightBlend.DIP)
+				expect({ way.id, mid.fogEnd > 0 }).toEqual({ way.id, true })
+			end
+			-- along the way the weight runs 0 -> 1 between its own ends (LightBlend.locate on its first and last point)
+			local first, last = way.pts[1], way.pts[#way.pts]
+			local hitA = assert(LightBlend.locate({ way :: any }, first[1], first[2]))
+			local hitB = assert(LightBlend.locate({ way :: any }, last[1], last[2]))
+			expect({ way.id, hitA.weight, hitB.weight }).toEqual({ way.id, 0, 1 })
+			expect({ way.id, MusicPick.mapPick(way.from) ~= nil, MusicPick.mapPick(way.to) ~= nil }).toEqual({
+				way.id,
+				true,
+				true,
+			})
+		end
+	end)
+end)

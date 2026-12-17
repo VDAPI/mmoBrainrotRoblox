@@ -62,8 +62,17 @@ WorldLayout.PROTO_PORTALS_OFF = table.freeze({
 	frostpeak_ashen = true,
 })
 
--- Walked ways of the prototype, in map-relative points of the map named first ("from"); the terrain threads own the
--- exact shapes (World/Layouts, Logic/PassTerrain). Used by the region watcher (a way belongs to both maps) and tests.
+-- City gates whose portal goes in the prototype with no walked way behind them yet (S2): the gate stays shut, its
+-- passage keeps the invisible barrier (Logic/TownGen/Structures, `gateOpen` false) and no route leads through it
+-- (Logic/MapRoute skips the portal). They open when the Meadows grow round the city (S4) and a way gets their name.
+WorldLayout.PROTO_GATES_CLOSED = table.freeze({
+	west = true, -- Brama Wilcza (was the portal to the Ashen Wastes)
+	south = true, -- Brama Młyńska (was the portal to the Frost Peaks)
+})
+
+-- Walked ways of the prototype (the points: Data/WorldWays); the terrain threads own the exact shapes (World/Layouts,
+-- Logic/PassTerrain). `gate`: the city gate the way starts at, "" for a way from one region to the next (it starts
+-- on the `from` map's land). Used by the region watcher (a way belongs to both maps) and tests.
 export type Way = { id: string, from: string, to: string, gate: string }
 WorldLayout.PROTO_WAYS = table.freeze({
 	table.freeze({ id = "city_meadows", from = "city", to = "meadows", gate = "east" }),
@@ -92,7 +101,7 @@ end
 -- True when the city gate opens onto a walked way (no portal field, no barrier in the passage).
 function WorldLayout.gateOpen(gateId: string, on: boolean?): boolean
 	local use = if on == nil then WorldLayout.proto else on
-	if not use then
+	if not use or gateId == "" or (WorldLayout.PROTO_GATES_CLOSED :: any)[gateId] then
 		return false
 	end
 	for _, way in WorldLayout.PROTO_WAYS do

@@ -17780,3 +17780,13 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 - Pliki: `tools/postac/roblox_b.py`, `tools/postac/stroje/{najemnik_polnocy,popielny_arcymag,wyrocznia,wydmowy_biegacz}*.py`,
   `art/zespol/postac/<id>/`, `src/shared/Data/{OutfitsB,Cosmetics}.luau`, `Localization/{pl,en}.luau`,
   `Util/AvatarBuild.luau`, testy `classlooks`, `wikidump`, `passterrain`, `openworld`, `Logic/WorldSeam.luau`, dane wiki.
+
+### swiat S2 systemy: wszystkie systemy na 5 map i drogi kraina→kraina (2026-12-17)
+- Testy po zmianie układu: `openworld.spec` (drogi z bramy albo z lądu krainy, sąsiedzi bez trzeciej mapy między nimi,
+  zamknięte bramy i granice, 5 map / 4 drogi, wysokości nowych przełęczy „pending” bez `Data/Terrain/Passes`),
+  `worldregions.spec` (bliskie mapy, przełączanie na każdej drodze, „Idź do” przez kilka dróg między każdą parą map,
+  zapis Pustkowi i Szczytów), `lightblend.spec` (światło i muzyka na każdej drodze), nowy `worldfiller.spec`.
+- Góry-wypełniacze między kwadratami i ich ściany (`Logic/WorldFiller`, `Logic/FillerTerrain`, `World/FillerWriter`,
+  `WorldBuilder.buildLate`), horyzont ich nie zasłania (`WorldRegions.covered`).
+- `WorldLayout.PROTO_GATES_CLOSED` + `gateOpen`; `Portals.removed` i lądowanie przy usuniętym portalu
+  (`WorldService.ResolveLocation`); Łąki nie stawiają portalu do Boru w prototypie.

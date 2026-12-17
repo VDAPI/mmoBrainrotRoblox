@@ -2,6 +2,7 @@
 -- S1 open world: the map of a world point (Logic/WorldRegions): ways with hysteresis, squares, the world's edge, saved
 -- positions between the layouts.
 
+local Maps = require("../src/shared/Data/Maps")
 local MapRoute = require("../src/shared/Logic/MapRoute")
 local WorldRegions = require("../src/shared/Logic/WorldRegions")
 local Test = require("./Test")
@@ -123,7 +124,49 @@ describe("WorldRegions", function()
 	it("lists the maps near a point for the client's detail", function()
 		expect(WorldRegions.near(467, 60, "city", true)).toEqual({ "city", "meadows" })
 		expect(WorldRegions.near(0, 0, "city", true)).toEqual({ "city" })
-		expect(WorldRegions.near(0, 0, "ashen", true)).toEqual({ "ashen" })
+		-- S2: every region is open; a map stays near while its square is close, a map outside the world never is
+		expect(WorldRegions.near(1700, -2100, "ashen", true)).toEqual({ "ashen" })
+		expect(WorldRegions.near(0, 0, "ashen", true)).toEqual({ "ashen", "city" })
+		expect(WorldRegions.near(0, -3200, "frostpeak", true)).toEqual({ "frostpeak", "duskwood" })
+		expect(WorldRegions.near(650, -3100, "ashen", true)).toEqual({ "ashen", "duskwood", "frostpeak" })
+		expect(WorldRegions.near(0, 0, "ashen_cave", true)).toEqual({ "ashen_cave" })
+	end)
+
+	it("S2: the middle of every region's square is that region", function()
+		expect(WorldRegions.mapAt(1700, -2100, "city", true)).toBe("ashen")
+		expect(WorldRegions.mapAt(600, -4252, "duskwood", true)).toBe("frostpeak")
+		-- between Duskwood and the Frost Peaks (no way: mountains): the current map holds near its square
+		expect(WorldRegions.mapAt(0, -3094, "duskwood", true)).toBe("duskwood")
+		expect(WorldRegions.mapAt(0, -3094, "frostpeak", true)).toBe("frostpeak")
+	end)
+
+	it("S2: every way switches once each way in the gap between its two squares", function()
+		for _, geo in WorldRegions.ways(true) do
+			local changes = walk(geo.id, geo.from, true)
+			expect({ geo.id, #changes }).toEqual({ geo.id, 2 })
+			expect({ geo.id, string.sub(changes[1], 1, #geo.from + #geo.to + 2) }).toEqual({
+				geo.id,
+				`{geo.from}>{geo.to}@`,
+			})
+			-- the switch point lies outside both squares or on their shared edge
+			local x, z = WorldRegions.pointOn(geo, geo.switch)
+			for _, sq in WorldRegions.squares(true) do
+				if sq.id == geo.from or sq.id == geo.to then
+					local inside = math.abs(x - sq.cx) < sq.hx - 8 and math.abs(z - sq.cz) < sq.hz - 8
+					expect({ geo.id, sq.id, inside }).toEqual({ geo.id, sq.id, false })
+				end
+			end
+			-- standing on the switch never flickers
+			for _, start in { geo.from, geo.to } do
+				local current = start
+				for i = 0, 40 do
+					local along = geo.switch + math.sin(i) * (WorldRegions.HYSTERESIS - 2)
+					local px, pz = WorldRegions.pointOn(geo, along)
+					current = WorldRegions.mapAt(px, pz, current, true)
+				end
+				expect({ geo.id, current }).toEqual({ geo.id, start })
+			end
+		end
 	end)
 
 	it("moves saved positions between the layouts", function()
@@ -138,6 +181,35 @@ describe("WorldRegions", function()
 		expect(x).toBeNil()
 		x = WorldRegions.convertSaved("meadows", 9999, 0, true)
 		expect(x).toBeNil()
+		-- S2: the Ashen Wastes (live 12000, 0 -> 1700, -2100) and the Frost Peaks (16000, 0 -> 600, -4252), both ways
+		x, z = WorldRegions.convertSaved("ashen", 12000 - 770, 160, true)
+		expect({ x, z }).toEqual({ 1700 - 770, -2100 + 160 })
+		x, z = WorldRegions.convertSaved("ashen", 1700 - 770, -2100 + 160, false)
+		expect({ x, z }).toEqual({ 12000 - 770, 160 })
+		x, z = WorldRegions.convertSaved("frostpeak", 16000 + 500, -900, true)
+		expect({ x, z }).toEqual({ 600 + 500, -4252 - 900 })
+		x, z = WorldRegions.convertSaved("frostpeak", 600 + 500, -4252 - 900, false)
+		expect({ x, z }).toEqual({ 16000 + 500, -900 })
+		-- every converted point lands in its map's square under the open layout
+		for _, id in { "meadows", "duskwood", "ashen", "frostpeak" } do
+			local live = assert(Maps.origin(id, false))
+			local cx, cz = WorldRegions.convertSaved(id, live.x + 300, live.z - 400, true)
+			assert(cx and cz, id)
+			expect({ id, WorldRegions.mapAt(cx, cz, id, true) }).toEqual({ id, id })
+			expect({ id, WorldRegions.belongs(id, cx, cz, true) }).toEqual({ id, true })
+		end
+		-- a point past the old square (a cave's) is not converted
+		x = WorldRegions.convertSaved("frostpeak", 16000, 4000, true)
+		expect(x).toBeNil()
+	end)
+
+	it("S2: the portals the layout removes are kept as spots for the saved positions", function()
+		local Portals = require("../src/shared/Data/Portals")
+		-- Lune runs the live layout: nothing removed, every region portal still listed
+		expect(#Portals.removed()).toBe(0)
+		expect(Portals.get("ashen_city") ~= nil).toBe(true)
+		local service = require("@lune/fs").readFile("src/server/Services/WorldService.luau")
+		expect(string.find(service, "removedPortalLanding(mapId, x, z)", 1, true) ~= nil).toBe(true)
 	end)
 
 	it("Go-to routes walk the ways in place of the missing portals", function()
@@ -167,5 +239,43 @@ describe("WorldRegions", function()
 		-- the live layout keeps the portals
 		local live = assert(MapRoute.nextExit("city", "meadows", nil, false))
 		expect(live.kind).toBe("gate")
+	end)
+
+	it("S2: Go-to crosses several ways between any two open maps, never through a removed portal", function()
+		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("frostpeak", "city", nil, true)).toEqual({ "frostpeak", "ashen", "duskwood", "city" })
+		expect(MapRoute.path("meadows", "ashen", nil, true)).toEqual({ "meadows", "city", "duskwood", "ashen" })
+		local open = { "city", "meadows", "duskwood", "ashen", "frostpeak" }
+		for _, a in open do
+			for _, b in open do
+				if a ~= b then
+					local exit = assert(MapRoute.nextExit(a, b, nil, true), `{a} -> {b}`)
+					expect({ a, b, exit.kind }).toEqual({ a, b, "way" })
+					-- the way out changes the map to the next one on the path
+					local path = assert(MapRoute.path(a, b, nil, true))
+					local here = assert(Maps.origin(a, true))
+					expect({ a, b, WorldRegions.mapAt(here.x + exit.x, here.z + exit.z, a, true) }).toEqual({
+						a,
+						b,
+						path[2],
+					})
+					-- the whole route: map changes only along the path, legs on the right maps
+					local route =
+						assert(MapRoute.route({ map = a, x = 0, z = 0 }, { map = b, x = 0, z = 0 }, nil, true))
+					expect(route[#route].map).toBe(b)
+					local hops = 0
+					for _, point in route do
+						if point.exit then
+							hops += 1
+							expect(point.exit.kind).toBe("way")
+						end
+					end
+					expect({ a, b, hops }).toEqual({ a, b, #path - 1 })
+					expect(MapRoute.length(route) > 0).toBe(true)
+				end
+			end
+		end
+		-- the live layout still goes through the portals
+		expect(MapRoute.path("city", "frostpeak", nil, false)).toEqual({ "city", "frostpeak" })
 	end)
 end)

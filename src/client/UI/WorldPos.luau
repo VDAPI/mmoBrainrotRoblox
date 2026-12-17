@@ -6,7 +6,7 @@
 --   WorldPos.Map       Value<string?>   the server's map (character.location.map: RegionWatcherService sets it with
 --                                       hysteresis; it changes on a walk without MapTransition, no loading screen)
 --   WorldPos.Way       Value<string?>   the walked way (Data/WorldWays id) the character stands on, nil off the ways
---   WorldPos.Progress  Value<number?>   0..1 along that way, from its first point (`from`, the city gate) to its last
+--   WorldPos.Progress  Value<number?>   0..1 along that way, from its first point (`from`: a city gate or a region's land) to its last
 --                                       (`to`); set only when it moved by PROGRESS_STEP. Data/WorldWays `blend` gives
 --                                       the light and music window on the same scale.
 --   WorldPos.Near      Value<{string}>  the maps whose client detail stays built (current first, then open maps whose
