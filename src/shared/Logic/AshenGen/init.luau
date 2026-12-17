@@ -46,7 +46,7 @@ local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
-local PackMove = require("./PackMove")
+local AshenPatrol = require("./AshenPatrol")
 local WorldLayout = require("../Data/WorldLayout")
 local TerrainLayers = require("./TerrainLayers")
 local Warcamp = require("@self/Warcamp")
@@ -62,8 +62,8 @@ export type NodePlacement = { kind: string, x: number, z: number }
 local SHAPE = Shapes.byMap.ashen
 
 local cache: { Build }? = nil
-local groundsCache: { builds: { Build }, all: { Build }, homes: { PackMove.Home } }? = nil
-local planCache: PackMove.Plan? = nil
+local groundsCache: { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }? = nil
+local planCache: AshenPatrol.Plan? = nil
 local treeCache: { Flora.TreeInfo } = {}
 local env: Env.Env? = nil
 
@@ -342,8 +342,8 @@ local function base(): { Build }
 end
 
 -- The base Builds and, appended after them, the hunting grounds' homes (Grounds: set dressing; the plan for
--- Logic/PackMove), cached. Nothing of the base list moves; the homes keep off its trees, nodes and spawn points.
-local function grounds(): { builds: { Build }, all: { Build }, homes: { PackMove.Home } }
+-- Logic/AshenPatrol), cached. Nothing of the base list moves; the homes keep off its trees, nodes and spawn points.
+local function grounds(): { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }
 	if groundsCache then
 		return groundsCache
 	end
@@ -383,14 +383,14 @@ function AshenGen.groundBuilds(): { Build }
 	return grounds().builds
 end
 
--- 2026-12-17: the packs' homes and patrol loops of every area (Logic/PackMove; MonsterService with the layout on).
+-- 2026-12-17: the packs' homes and patrol loops of every area (Logic/AshenPatrol; MonsterService with the layout on).
 -- The loops are searched only here (clients never need them).
-function AshenGen.packPlan(): PackMove.Plan
+function AshenGen.packPlan(): AshenPatrol.Plan
 	if not planCache then
 		local homes = grounds().homes
 		planCache = { homes = homes, routes = Grounds.routes(envOf(), homes) }
 	end
-	return planCache :: PackMove.Plan
+	return planCache :: AshenPatrol.Plan
 end
 
 -- Big trees (x, z, kind).

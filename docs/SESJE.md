@@ -17813,6 +17813,6 @@ z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świec
   kamienie run; chochliki: gniazda z węgla, fumarole; skorpiony: nory w wydmach, stare kości; mumie: wejścia grobowców,
   sarkofagi, urny; wywerny: turnie z gniazdami i jajami; bazyliszki: skamieniałe postacie między głazami), pętle patroli,
   stada 4–8 w domach i na patrolach. Wszystko tylko z `VaelOpenWorld`.
-- Pliki: `Logic/PackMove.luau` (nowy), `Logic/AshenGen/{Grounds,init}.luau`, `Logic/WorldGen/init.luau`,
+- Pliki: `Logic/AshenPatrol.luau` (nowy), `Logic/AshenGen/{Grounds,init}.luau`, `Logic/WorldGen/init.luau`,
   `Data/Areas/{Types,ashen}.luau`, `server/Services/MonsterService.luau`, `server/Entities/Monster.luau`,
   `tools/balance_reasons.luau`, test `ashengrounds.spec` (nowy).

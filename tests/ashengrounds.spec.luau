@@ -1,6 +1,6 @@
 --!strict
 -- 2026-12-17 (PLAN §10-§11, owner: every hunting ground is the home of its monsters): the Ashen hunting grounds' homes
--- (Logic/AshenGen/Grounds) and packs (Logic/PackMove), built only with the open world layout on (Data/WorldLayout;
+-- (Logic/AshenGen/Grounds) and packs (Logic/AshenPatrol), built only with the open world layout on (Data/WorldLayout;
 -- here `on` = true): the live list is unchanged, every home stands in its area on free ground, every prop inside its
 -- area, off roads, spawn points, lava and the homes' middles, on the ground, under the area's part budget; patrol
 -- loops on walkable ground; the packs' numbers give 1.5-2x the monsters of the roaming groups.
@@ -12,7 +12,7 @@ local AshenGen = require("../src/shared/Logic/AshenGen")
 local Env = require("../src/shared/Logic/AshenGen/Env")
 local Grounds = require("../src/shared/Logic/AshenGen/Grounds")
 local Maps = require("../src/shared/Data/Maps")
-local PackMove = require("../src/shared/Logic/PackMove")
+local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Rng = require("../src/shared/Logic/Rng")
 local Shapes = require("../src/shared/Data/Terrain")
@@ -229,7 +229,7 @@ describe("Ashen hunting grounds: packs", function()
 			for i, p in route.points do
 				expect(Grounds.walkOk(e, p[1], p[2])).toBe(true)
 				local q = route.points[i % #route.points + 1]
-				expect(math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2) <= PackMove.LEG_MAX + 1).toBe(true)
+				expect(math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2) <= AshenPatrol.LEG_MAX + 1).toBe(true)
 				if route.stops[i] then
 					stops += 1
 					local near = false
@@ -264,7 +264,7 @@ describe("Ashen hunting grounds: packs", function()
 				end
 			end
 			local now = (groups + AreaSpawns.extraGroups(groups)) * sum / n
-			local specs = PackMove.specs(area, plan)
+			local specs = AshenPatrol.specs(area, plan)
 			expect(#specs).toBe(packs.homePacks + packs.patrols)
 			local after = #specs * (packs.size[1] + packs.size[2]) / 2
 			expect(after / now).toBeBetween(1.5, 2)
@@ -278,7 +278,7 @@ describe("Ashen hunting grounds: packs", function()
 		for _, area in DATA.areas do
 			local ids = {}
 			local starts = {}
-			for _, spec in PackMove.specs(area, plan) do
+			for _, spec in AshenPatrol.specs(area, plan) do
 				expect(ids[spec.id]).toBeNil()
 				ids[spec.id] = true
 				expect(spec.home ~= nil or spec.route ~= nil).toBe(true)
@@ -291,14 +291,14 @@ describe("Ashen hunting grounds: packs", function()
 	end)
 end)
 
-describe("PackMove", function()
+describe("AshenPatrol", function()
 	local function open(x: number, z: number): boolean
 		-- a wall at 40 < x < 60 for |z| < 80: the search goes round its ends
 		return not (x > 40 and x < 60 and math.abs(z) < 80)
 	end
 
 	it("closes a loop round an obstacle and leaves out a stop it cannot reach", function()
-		local route = assert(PackMove.loop("t", { { 0, 0 }, { 100, 0 }, { 50, 120 } }, open))
+		local route = assert(AshenPatrol.loop("t", { { 0, 0 }, { 100, 0 }, { 50, 120 } }, open))
 		local stops = 0
 		for i, p in route.points do
 			expect(open(p[1], p[2])).toBe(true)
@@ -307,7 +307,7 @@ describe("PackMove", function()
 			end
 		end
 		expect(stops).toBe(3)
-		local walled = PackMove.loop("t", { { 0, 0 }, { 500, 0 } }, function(x: number, _z: number): boolean
+		local walled = AshenPatrol.loop("t", { { 0, 0 }, { 500, 0 } }, function(x: number, _z: number): boolean
 			return x < 200 or x > 300
 		end)
 		expect(walled).toBeNil()
@@ -316,26 +316,26 @@ describe("PackMove", function()
 	it("rolls members in the size range with the home's kind in the lead", function()
 		local rng = Rng.new(5)
 		for _ = 1, 200 do
-			local kinds = PackMove.roll({ 4, 8 }, { "a", "b" }, "b", rng)
+			local kinds = AshenPatrol.roll({ 4, 8 }, { "a", "b" }, "b", rng)
 			expect(#kinds).toBeBetween(4, 8)
 			expect(kinds[1]).toBe("b")
 		end
-		local other = PackMove.roll({ 5, 5 }, { "a", "b" }, "zzz", rng)
+		local other = AshenPatrol.roll({ 5, 5 }, { "a", "b" }, "zzz", rng)
 		expect(#other).toBe(5)
 	end)
 
 	it("gives the members their own slots and starts a path at the nearest waypoint", function()
 		local seen = {}
 		for i = 1, 9 do
-			local dx, dz = PackMove.slot(i)
+			local dx, dz = AshenPatrol.slot(i)
 			local key = `{math.floor(dx * 10)}:{math.floor(dz * 10)}`
 			expect(seen[key]).toBeNil()
 			seen[key] = true
 		end
 		local route = { area = "t", points = { { 0, 0 }, { 10, 0 }, { 10, 10 } }, stops = { true, false, true } }
-		local i = PackMove.nearest(route.points, 9, 9)
+		local i = AshenPatrol.nearest(route.points, 9, 9)
 		expect(i).toBe(3)
-		local points, stops = PackMove.path(route, i, 1, 0)
+		local points, stops = AshenPatrol.path(route, i, 1, 0)
 		expect(points[1][1]).toBe(11)
 		expect(stops[1]).toBe(true)
 		expect(points[2][1]).toBe(1)

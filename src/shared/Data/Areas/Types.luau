@@ -60,7 +60,7 @@ export type Area = {
 	decor: string?,
 	-- S33: hunting ground profile (Data/AreaProfiles: "exp" | "loot" | "gold"); nil = neutral.
 	profile: string?,
-	-- 2026-12-17 (PLAN §10-§11, open world layout only): the area's packs (Logic/PackMove) instead of its roaming
+	-- 2026-12-17 (PLAN §10-§11, open world layout only): the area's packs (Logic/AshenPatrol) instead of its roaming
 	-- groups; nil = roaming groups as before.
 	packs: Packs?,
 }

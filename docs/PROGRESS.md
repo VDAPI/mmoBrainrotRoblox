@@ -59,7 +59,7 @@
 ## Niedokończone (kod)
 
 - **Expowiska Pustkowi jako domy potworów (prototyp, 2026-12-17):** `Logic/AshenGen/Grounds` (domy i scenografia),
-  `Logic/PackMove` (stada i patrole), `Data/Areas/ashen` `packs`. Tylko z `VaelOpenWorld`; poza Studio niesprawdzone
+  `Logic/AshenPatrol` (stada i patrole), `Data/Areas/ashen` `packs`. Tylko z `VaelOpenWorld`; poza Studio niesprawdzone
   (skala rekwizytów, patrole wywern i bazyliszków na trasach, czas wyliczenia tras przy starcie serwera ~1 s).
 
 - **Wozy na posterunkach (świat S2, prototyp, 2026-12-17):** `Data/Outposts` (5 posterunków), zadania „Oczyść szlak

@@ -219,7 +219,7 @@ export type Monster = typeof(setmetatable(
 		patrolIndex: number,
 		patrolWaitUntil: number,
 		patrolPause: number,
-		-- 2026-12-17 (Logic/PackMove): a pack's own rest per waypoint (0 = walk on without stopping); nil = patrolPause
+		-- 2026-12-17 (Logic/AshenPatrol): a patrol's own rest per waypoint (0 = walk on, no stop); nil = patrolPause
 		patrolPauses: { number }?,
 		nextPatrolMove: number,
 		-- S162m: the pace mirrored as "Gait"; a cast's token (a stun or a new cast drops its dash); the running dash's
@@ -929,7 +929,7 @@ end
 
 -- S101: walks `points` in a loop (world event champion), resting `pause` seconds on each. The leash centre (`home`)
 -- moves with the champion while it walks: route legs run up to ~1 500 studs, far past the 150 stud leash.
--- 2026-12-17: `pauses` (a pack's patrol, Logic/PackMove) gives every waypoint its own rest (0 = no stop there).
+-- 2026-12-17: `pauses` (a pack's patrol, Logic/AshenPatrol) gives every waypoint its own rest (0 = no stop there).
 function Monster.SetPatrol(self: Monster, points: { Vector3 }, pause: number, pauses: { number }?)
 	if #points == 0 then
 		self.patrol = nil

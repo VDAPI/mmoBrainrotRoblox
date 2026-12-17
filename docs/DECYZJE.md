@@ -8079,5 +8079,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   4 grupy po 8 dałyby mniej potworów niż teraz. Obszar = `homePacks` stad w domach + `patrols` patroli, razem 1,65–1,8×
   potworów (`Data/Areas/ashen` `packs`, wpisy w `tools/balance_reasons.luau`); dodatkowe kopie grup (`EXTRA_GROUPS`)
   takiego obszaru nie powstają.
-- 2026-12-17: wspólny ruch stad w `Logic/PackMove` (domy i trasy z `WorldGen.packPlan`, skład stada, miejsca w kolumnie);
+- 2026-12-17: wspólny ruch stad w `Logic/AshenPatrol` (domy i trasy z `WorldGen.packPlan`, skład stada, miejsca w kolumnie);
   patrol idzie przez `Monster.SetPatrol` z odpoczynkiem tylko przy domach (`pauses`), środek grupy idzie za stadem.

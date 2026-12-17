@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local AreaSpawns = require(Shared.Logic.AreaSpawns)
+local AshenPatrol = require(Shared.Logic.AshenPatrol)
 local Areas = require(Shared.Data.Areas)
 local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
@@ -34,7 +35,6 @@ local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
-local PackMove = require(Shared.Logic.PackMove)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -102,9 +102,9 @@ type SpawnerRuntime = {
 	leaderKind: string?,
 	leaderAt: number?,
 	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
-	-- 2026-12-17 (open world layout, Logic/PackMove): a pack of its area (at a home or on a patrol loop) and the rest
+	-- 2026-12-17 (open world layout, Logic/AshenPatrol): a pack of its area (at a home or on a patrol loop) and the rest
 	-- its patrol rolled for this spawn at every home it passes
-	pack: PackMove.Spec?,
+	patrol: AshenPatrol.Spec?,
 	pause: number?,
 }
 
@@ -716,13 +716,13 @@ local function pickSpot(spawner: SpawnerRuntime): Vector3
 end
 
 -- 2026-12-17: the map-relative point a pack belongs to: its home, or the waypoint its patrol starts at.
-local function packPoint(mapId: string, spec: PackMove.Spec, fallbackY: number): Vector3
+local function packPoint(mapId: string, spec: AshenPatrol.Spec, fallbackY: number): Vector3
 	local x, z
 	if spec.route then
 		local p = spec.route.points[spec.start] or spec.route.points[1]
 		x, z = p[1], p[2]
 	else
-		local home = spec.home :: PackMove.Home
+		local home = spec.home :: AshenPatrol.Home
 		x, z = home.x, home.z
 	end
 	return Vector3.new(x, MapTerrain.height(mapId, x, z) or fallbackY, z)
@@ -731,21 +731,21 @@ end
 -- 2026-12-17: where a pack spawns: its home, or the waypoint its patrol starts at (stood on the ground; the point
 -- itself when no ground is found there).
 local function packOrigin(spawner: SpawnerRuntime): Vector3
-	local at = spawner.offset + packPoint(spawner.mapId, spawner.pack :: PackMove.Spec, spawner.data.position.y)
+	local at = spawner.offset + packPoint(spawner.mapId, spawner.patrol :: AshenPatrol.Spec, spawner.data.position.y)
 	return standAt(spawner, at, true) or at
 end
 
--- 2026-12-17: a member of a patrolling pack walks its loop in its own slot of the column (Logic/PackMove.slot), from
+-- 2026-12-17: a member of a patrolling pack walks its loop in its own slot of the column (Logic/AshenPatrol.slot), from
 -- the waypoint nearest to it, resting with the pack at every home.
 local function joinPatrol(spawner: SpawnerRuntime, monster: Monster.Monster?, slot: number)
-	local spec = spawner.pack
+	local spec = spawner.patrol
 	local route = spec and spec.route
 	if not monster or not route then
 		return
 	end
 	local here = monster.root.Position - spawner.offset
-	local dx, dz = PackMove.slot(slot)
-	local points, stops = PackMove.path(route, PackMove.nearest(route.points, here.X, here.Z), dx, dz)
+	local dx, dz = AshenPatrol.slot(slot)
+	local points, stops = AshenPatrol.path(route, AshenPatrol.nearest(route.points, here.X, here.Z), dx, dz)
 	local world: { Vector3 } = {}
 	local pauses: { number } = {}
 	for i, p in points do
@@ -868,11 +868,11 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
 	if variant == "normal" and data.lair == nil then
 		local packs = spawner.area and spawner.area.packs
-		if spawner.pack and packs then
+		if spawner.patrol and packs then
 			-- 2026-12-17: a pack of the open world layout: its own size range, its home's kind in the lead, at its home
-			-- or the start of its patrol (Logic/PackMove)
-			local home = spawner.pack.home
-			kinds = PackMove.roll(
+			-- or the start of its patrol (Logic/AshenPatrol)
+			local home = spawner.patrol.home
+			kinds = AshenPatrol.roll(
 				packs.size,
 				spawner.area.kinds,
 				if home then home.kind else nil,
@@ -1020,7 +1020,7 @@ local function updateSpawners()
 			continue
 		end
 		-- 2026-12-17: a patrolling pack's centre walks with it (waking, help calls and the lost-member check follow)
-		if spawner.pack and spawner.pack.route and #spawner.alive > 0 and groupIdle(spawner) then
+		if spawner.patrol and spawner.patrol.route and #spawner.alive > 0 and groupIdle(spawner) then
 			local lead = spawner.alive[1]
 			if lead.root.Parent ~= nil then
 				spawner.origin = lead.root.Position
@@ -1180,13 +1180,13 @@ function MonsterService.Init(registry)
 		local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 		local led: { [string]: boolean } = {} -- P4: the areas whose pack leader group is chosen
 		-- 2026-12-17 (PLAN §10-§11): with the open world layout on, an area with `packs` whose generator plans homes
-		-- runs its packs (Logic/PackMove) in place of its roaming groups (and of their extra copies)
-		local packSpecs: { [string]: { PackMove.Spec } } = {}
+		-- runs its packs (Logic/AshenPatrol) in place of its roaming groups (and of their extra copies)
+		local packSpecs: { [string]: { AshenPatrol.Spec } } = {}
 		local generator = WorldGen.get(mapId)
 		if WorldLayout.proto and areaDefs and generator and generator.packPlan then
 			local plan = generator.packPlan()
 			for _, area in areaDefs.areas do
-				local specs = PackMove.specs(area, plan)
+				local specs = AshenPatrol.specs(area, plan)
 				if #specs > 0 then
 					packSpecs[area.id] = specs
 				end
@@ -1214,7 +1214,7 @@ function MonsterService.Init(registry)
 						copy.id = spec.id
 						copy.monster = if home and home.kind then home.kind else data.monster
 						copy.members = nil
-						copy.radius = PackMove.PACK_RADIUS
+						copy.radius = AshenPatrol.PACK_RADIUS
 						copy.count = math.floor((area.packs.size[1] + area.packs.size[2]) / 2 + 0.5)
 						local leads = i == 1 and area.lv[1] >= Combat.packLeader.fromLevel
 						table.insert(spawners, {
@@ -1233,7 +1233,7 @@ function MonsterService.Init(registry)
 							spawned = false,
 							awake = false,
 							asleepSince = 0,
-							pack = spec,
+							patrol = spec,
 						})
 					end
 				end
@@ -1278,7 +1278,7 @@ function MonsterService.Init(registry)
 			if spawner.mapId ~= mapId then
 				break
 			end
-			if (spawner.area or spawner.cave) and not spawner.pack then
+			if (spawner.area or spawner.cave) and not spawner.patrol then
 				local key = spawner.data.areaId or mapId
 				if not byArea[key] then
 					byArea[key] = {}

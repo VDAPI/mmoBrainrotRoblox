@@ -1,7 +1,7 @@
 --!strict
 -- The hunting grounds as the homes of their monsters (docs/zespol/swiat/PLAN.md §10-§11, owner 2026-12-15; open
 -- world layout only, Data/WorldLayout): every Ashen area gets 3-4 HOMES in its faction's style, each a free middle
--- where a pack rests (Logic/PackMove, MonsterService) ringed by its set dressing, and a patrol loop through them.
+-- where a pack rests (Logic/AshenPatrol, MonsterService) ringed by its set dressing, and a patrol loop through them.
 --
 --   * Ash Orcs: a war-drum yard behind a spiked palisade arc, a forge pit with anvils and bellows, a trophy yard of
 --     captured weapons and shields on racks (no blood), banners with the orcs' own crossed-tusks sign,
@@ -22,7 +22,7 @@ local AreaTypes = require("../../Data/Areas/Types")
 local Env = require("./Env")
 local Kit = require("../WorldGen/Kit")
 local MapTerrain = require("../MapTerrain")
-local PackMove = require("../PackMove")
+local AshenPatrol = require("../AshenPatrol")
 local Props = require("./Props")
 local RegionTerrain = require("../RegionTerrain")
 local Rng = require("../Rng")
@@ -33,7 +33,7 @@ local Grounds = {}
 
 type Build = Kit.Build
 type BP = Kit.BP
-type Home = PackMove.Home
+type Home = AshenPatrol.Home
 
 export type Point = { x: number, z: number }
 
@@ -283,8 +283,8 @@ end
 
 -- One loop per area with two or more homes: through a stop by every home, 14 studs from its middle toward the homes'
 -- common middle (the patrol halts at the camp's edge, not in it).
-function Grounds.routes(e: Env.Env, homes: { Home }): { PackMove.Route }
-	local out: { PackMove.Route } = {}
+function Grounds.routes(e: Env.Env, homes: { Home }): { AshenPatrol.Route }
+	local out: { AshenPatrol.Route } = {}
 	local memo: { [number]: boolean } = {}
 	for _, area in e.areas.areas do
 		local own: { Home } = {}
@@ -307,7 +307,7 @@ function Grounds.routes(e: Env.Env, homes: { Home }): { PackMove.Route }
 			local d = math.max(1, math.sqrt(dx * dx + dz * dz))
 			table.insert(stops, { h.x + dx / d * 14, h.z + dz / d * 14 })
 		end
-		local route = PackMove.loop(area.id, stops, function(x: number, z: number): boolean
+		local route = AshenPatrol.loop(area.id, stops, function(x: number, z: number): boolean
 			-- memoised on a 4-stud lattice (the legs and the grid search ask the same ground many times)
 			local k = math.floor(x / 4 + 0.5) * 4096 + math.floor(z / 4 + 0.5)
 			local v = memo[k]

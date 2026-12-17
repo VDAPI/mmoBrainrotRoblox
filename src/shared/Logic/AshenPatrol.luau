@@ -17,7 +17,7 @@
 local AreaTypes = require("../Data/Areas/Types")
 local Rng = require("./Rng")
 
-local PackMove = {}
+local AshenPatrol = {}
 
 -- A pack's resting place: `theme` = the generator's dressing, `kind` = the monster kind that leads its pack (nil =
 -- any of the area's kinds), `r` = the free middle the pack stands in (no dressing there).
@@ -28,16 +28,16 @@ export type Plan = { homes: { Home }, routes: { Route } }
 -- One pack of an area: at a home, or walking a route from waypoint `start`.
 export type Spec = { id: string, area: string, home: Home?, route: Route?, start: number }
 
-PackMove.PACK_RADIUS = 8 -- studs round its point a pack's members spawn in
-PackMove.LEG_MAX = 40 -- studs between two waypoints of a route
-PackMove.SAMPLE = 6 -- studs between the ground checks along a leg
-PackMove.DETOURS = { 25, -25, 50, -50 } -- sideways offsets of a detour's middle point, tried in this order
-PackMove.SLOT_RING = 3.5 -- studs from the leader of the members walking round it
-PackMove.REPEAT_MAIN = 0.65 -- chance that a member repeats the pack's leading kind (as Logic/AreaSpawns)
+AshenPatrol.PACK_RADIUS = 8 -- studs round its point a pack's members spawn in
+AshenPatrol.LEG_MAX = 40 -- studs between two waypoints of a route
+AshenPatrol.SAMPLE = 6 -- studs between the ground checks along a leg
+AshenPatrol.DETOURS = { 25, -25, 50, -50 } -- sideways offsets of a detour's middle point, tried in this order
+AshenPatrol.SLOT_RING = 3.5 -- studs from the leader of the members walking round it
+AshenPatrol.REPEAT_MAIN = 0.65 -- chance that a member repeats the pack's leading kind (as Logic/AreaSpawns)
 
 local function legOk(ax: number, az: number, bx: number, bz: number, ok: (x: number, z: number) -> boolean): boolean
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
-	local n = math.max(1, math.ceil(len / PackMove.SAMPLE))
+	local n = math.max(1, math.ceil(len / AshenPatrol.SAMPLE))
 	for i = 1, n do
 		local t = i / n
 		if not ok(ax + (bx - ax) * t, az + (bz - az) * t) then
@@ -52,7 +52,7 @@ end
 local function leg(a: { number }, b: { number }, ok: (x: number, z: number) -> boolean): { { number } }?
 	local function split(p: { number }, q: { number }, out: { { number } })
 		local len = math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2)
-		local n = math.max(1, math.ceil(len / PackMove.LEG_MAX))
+		local n = math.max(1, math.ceil(len / AshenPatrol.LEG_MAX))
 		for i = 1, n do
 			local t = i / n
 			table.insert(out, { p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t })
@@ -69,7 +69,7 @@ local function leg(a: { number }, b: { number }, ok: (x: number, z: number) -> b
 		return nil
 	end
 	local nx, nz = -dz / len, dx / len
-	for _, off in PackMove.DETOURS do
+	for _, off in AshenPatrol.DETOURS do
 		local m = { (a[1] + b[1]) / 2 + nx * off, (a[2] + b[2]) / 2 + nz * off }
 		if ok(m[1], m[2]) and legOk(a[1], a[2], m[1], m[2], ok) and legOk(m[1], m[2], b[1], b[2], ok) then
 			split(a, m, out)
@@ -79,7 +79,7 @@ local function leg(a: { number }, b: { number }, ok: (x: number, z: number) -> b
 	end
 	-- a grid search (GRID studs, 8 neighbours, every step checked) round both ends, the found way thinned to the
 	-- corners whose straight legs still pass
-	local path = PackMove.search(a, b, ok)
+	local path = AshenPatrol.search(a, b, ok)
 	if not path then
 		return nil
 	end
@@ -100,14 +100,14 @@ local function leg(a: { number }, b: { number }, ok: (x: number, z: number) -> b
 	return out
 end
 
-PackMove.GRID = 10 -- studs of the search grid
-PackMove.SEARCH_MARGIN = 80 -- studs the search box reaches past both ends
-PackMove.SEARCH_NODES = 1500 -- most grid nodes a search expands
+AshenPatrol.GRID = 10 -- studs of the search grid
+AshenPatrol.SEARCH_MARGIN = 80 -- studs the search box reaches past both ends
+AshenPatrol.SEARCH_NODES = 1500 -- most grid nodes a search expands
 
 -- A* over a grid between a and b (both ends included in the box; b itself ends the path). nil when none is found.
-function PackMove.search(a: { number }, b: { number }, ok: (x: number, z: number) -> boolean): { { number } }?
-	local g = PackMove.GRID
-	local m = PackMove.SEARCH_MARGIN
+function AshenPatrol.search(a: { number }, b: { number }, ok: (x: number, z: number) -> boolean): { { number } }?
+	local g = AshenPatrol.GRID
+	local m = AshenPatrol.SEARCH_MARGIN
 	local x0, z0 = math.min(a[1], b[1]) - m, math.min(a[2], b[2]) - m
 	local w = math.ceil((math.max(a[1], b[1]) + m - x0) / g)
 	local h = math.ceil((math.max(a[2], b[2]) + m - z0) / g)
@@ -134,7 +134,7 @@ function PackMove.search(a: { number }, b: { number }, ok: (x: number, z: number
 		return v
 	end
 	local expanded = 0
-	while #open > 0 and expanded < PackMove.SEARCH_NODES do
+	while #open > 0 and expanded < AshenPatrol.SEARCH_NODES do
 		-- the open node with the least cost + distance to the target
 		local bi, best = 1, math.huge
 		for n, node in open do
@@ -188,7 +188,7 @@ end
 -- A closed route through `stops` (points { x, z }, each passing `ok`), ordered by angle round their middle so the
 -- loop does not cross itself. A stop whose legs fail the check (even with a detour) is left out; nil with fewer
 -- than two stops left. The stop points carry stops[i] = true.
-function PackMove.loop(area: string, stops: { { number } }, ok: (x: number, z: number) -> boolean): Route?
+function AshenPatrol.loop(area: string, stops: { { number } }, ok: (x: number, z: number) -> boolean): Route?
 	local list: { { number } } = {}
 	for _, p in stops do
 		if ok(p[1], p[2]) then
@@ -248,7 +248,7 @@ end
 -- The packs of an area (Area.packs) from the plan: `homePacks` packs round-robin over the area's homes, `patrols`
 -- packs over its routes, spread along each route. Without a route a patrol rests at a home; with no home either the
 -- area gets no packs (MonsterService keeps its roaming groups).
-function PackMove.specs(area: AreaTypes.Area, plan: Plan): { Spec }
+function AshenPatrol.specs(area: AreaTypes.Area, plan: Plan): { Spec }
 	local packs = area.packs
 	if not packs then
 		return {}
@@ -297,7 +297,7 @@ end
 
 -- Members of one spawn of a pack: a size in `size` ({ min, max }), the leading kind (the home's kind when the area
 -- has it, else a pick by `weights` or an even pick), every other member repeats it REPEAT_MAIN of the time.
-function PackMove.roll(
+function AshenPatrol.roll(
 	size: { number },
 	kinds: { string },
 	lead: string?,
@@ -311,24 +311,24 @@ function PackMove.roll(
 	local main = if lead and table.find(kinds, lead) then lead else pick()
 	local list = { main }
 	for _ = 2, count do
-		table.insert(list, if #kinds > 1 and not rng:chance(PackMove.REPEAT_MAIN) then pick() else main)
+		table.insert(list, if #kinds > 1 and not rng:chance(AshenPatrol.REPEAT_MAIN) then pick() else main)
 	end
 	return list
 end
 
 -- Offset of member `i` from the pack's line: the first walks on it, the next eight on a ring round it, any more on
 -- a wider ring.
-function PackMove.slot(i: number): (number, number)
+function AshenPatrol.slot(i: number): (number, number)
 	if i <= 1 then
 		return 0, 0
 	end
 	local a = (i - 2) * 2 * math.pi / 8 + 0.3
-	local r = PackMove.SLOT_RING * (1 + (i - 2) // 8)
+	local r = AshenPatrol.SLOT_RING * (1 + (i - 2) // 8)
 	return math.cos(a) * r, math.sin(a) * r
 end
 
 -- A route's points from waypoint `start` on (wrapping), shifted by (dx, dz), with their stop marks.
-function PackMove.path(route: Route, start: number, dx: number, dz: number): ({ { number } }, { boolean })
+function AshenPatrol.path(route: Route, start: number, dx: number, dz: number): ({ { number } }, { boolean })
 	local points: { { number } } = {}
 	local stops: { boolean } = {}
 	local n = #route.points
@@ -342,7 +342,7 @@ function PackMove.path(route: Route, start: number, dx: number, dz: number): ({ 
 end
 
 -- Index of the point nearest to (x, z).
-function PackMove.nearest(points: { { number } }, x: number, z: number): number
+function AshenPatrol.nearest(points: { { number } }, x: number, z: number): number
 	local best, bestD = 1, math.huge
 	for i, p in points do
 		local d = (p[1] - x) ^ 2 + (p[2] - z) ^ 2
@@ -353,4 +353,4 @@ function PackMove.nearest(points: { { number } }, x: number, z: number): number
 	return best
 end
 
-return PackMove
+return AshenPatrol
