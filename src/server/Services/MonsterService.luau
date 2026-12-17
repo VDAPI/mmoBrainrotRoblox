@@ -25,6 +25,7 @@ local AreaSpawns = require(Shared.Logic.AreaSpawns)
 local Areas = require(Shared.Data.Areas)
 local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
+local FrostPacks = require(Shared.Logic.FrostPacks)
 local LevelLock = require(Shared.Logic.LevelLock)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local Log = require(Shared.Util.Log)
@@ -34,7 +35,6 @@ local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
-local PackMove = require(Shared.Logic.PackMove)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -100,10 +100,10 @@ type SpawnerRuntime = {
 	leaderKind: string?,
 	leaderAt: number?,
 	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
-	-- open world prototype (Logic/PackMove): a pack's loop, where it walks on it and when it last stepped (os.clock)
-	route: PackMove.Route?,
-	walk: PackMove.State?,
-	walkAt: number?,
+	-- open world prototype (Logic/FrostPacks): a pack's loop, where it walks on it and when it last stepped (os.clock)
+	herdRoute: FrostPacks.Route?,
+	herdWalk: FrostPacks.State?,
+	herdAt: number?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -814,27 +814,27 @@ local function liveWeightsOf(mapId: string, areaId: string, kinds: { string }): 
 	return if cached then cached :: { [string]: number } else nil
 end
 
--- Open world prototype (Logic/PackMove): the world point of a pack's centre where it walks on its route now, on the
+-- Open world prototype (Logic/FrostPacks): the world point of a pack's centre where it walks on its route now, on the
 -- ground (Logic/MapTerrain, the map's height function).
 local function packCentre(spawner: SpawnerRuntime): Vector3
-	local route = spawner.route :: PackMove.Route
-	local walk = spawner.walk :: PackMove.State
-	local x, z = PackMove.at(route, walk.s)
+	local route = spawner.herdRoute :: FrostPacks.Route
+	local walk = spawner.herdWalk :: FrostPacks.State
+	local x, z = FrostPacks.at(route, walk.s)
 	local y = MapTerrain.height(spawner.mapId, x, z) or spawner.data.position.y
 	return spawner.offset + Vector3.new(x, y, z)
 end
 
--- One step of a walking pack whose members are all idle: its centre walks on along the route (PackMove.advance), and
+-- One step of a walking pack whose members are all idle: its centre walks on along the route (FrostPacks.advance), and
 -- once it moved PACK_NUDGE studs every member gets the new centre and walks to its own place round it.
 local function movePack(spawner: SpawnerRuntime, now: number)
-	local route, walk, pack = spawner.route, spawner.walk, spawner.data.pack
+	local route, walk, pack = spawner.herdRoute, spawner.herdWalk, spawner.data.herd
 	if not route or not walk or not pack then
 		return
 	end
-	local dt = math.min(now - (spawner.walkAt or now), 2)
-	spawner.walkAt = now
+	local dt = math.min(now - (spawner.herdAt or now), 2)
+	spawner.herdAt = now
 	local pause = pack.pause[1] + random:NextNumber() * (pack.pause[2] - pack.pause[1])
-	PackMove.advance(route, walk, now, dt, pack.speed, pause)
+	FrostPacks.advance(route, walk, now, dt, pack.speed, pause)
 	local centre = packCentre(spawner)
 	local d = centre - spawner.origin
 	local movedSq = d.X * d.X + d.Z * d.Z
@@ -844,7 +844,7 @@ local function movePack(spawner: SpawnerRuntime, now: number)
 	end
 	spawner.origin = centre
 	for i, member in spawner.alive do
-		local lx, lz = PackMove.slot(i, pack.spacing)
+		local lx, lz = FrostPacks.slot(i, pack.spacing)
 		member:Follow(centre, centre + Vector3.new(lx, 0, lz))
 	end
 end
@@ -861,10 +861,10 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	-- 2026-12-09 (owner: groups always on the same spots, always the same size): a group of an area rolls a fresh
 	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
 	if variant == "normal" and data.lair == nil then
-		local pack = data.pack
-		if pack and spawner.route then
+		local pack = data.herd
+		if pack and spawner.herdRoute then
 			-- open world prototype: a pack rolls its size and members, and comes back where it walks now
-			kinds = PackMove.members(pack.kinds, pack.size, rng)
+			kinds = FrostPacks.members(pack.kinds, pack.size, rng)
 			spawner.origin = packCentre(spawner)
 		elseif spawner.area then
 			kinds = AreaSpawns.rollGroup(
@@ -1020,11 +1020,11 @@ local function updateSpawners()
 			refillGroup(spawner) -- P4: the pack leader's own respawn ran out while its pack lives
 		end
 		-- open world prototype: a pack walks its route while all its members are idle (a fight stops it where it is)
-		if spawner.route then
+		if spawner.herdRoute then
 			if #spawner.alive > 0 and groupIdle(spawner) then
 				movePack(spawner, now)
 			else
-				spawner.walkAt = now
+				spawner.herdAt = now
 			end
 		end
 	end
@@ -1168,17 +1168,17 @@ function MonsterService.Init(registry)
 				log:warn("spawner %s uses unknown monster %s", data.id, data.monster)
 				continue
 			end
-			-- open world prototype: a pack (`route`) is no roaming area group (no fresh place, no copies, no leader)
+			-- open world prototype: a herd (`herdRoute`) is no roaming area group (no fresh place, no copies, no leader)
 			local area = if data.lair == nil
 					and data.variant == "normal"
 					and data.areaId
-					and data.route == nil
+					and data.herdRoute == nil
 				then areaById[data.areaId]
 				else nil
 			local cave = Areas.caves.byId[mapId]
 			local roams = data.lair == nil
 				and data.variant == "normal"
-				and data.route == nil
+				and data.herdRoute == nil
 				and (area ~= nil or cave ~= nil)
 			-- P4: the first group of every hunting ground from Combat.packLeader.fromLevel on leads with an Elite
 			local leads = area ~= nil and not led[area.id] and area.lv[1] >= Combat.packLeader.fromLevel
@@ -1206,8 +1206,8 @@ function MonsterService.Init(registry)
 				spawned = false,
 				awake = false,
 				asleepSince = 0,
-				route = if data.route then PackMove.fromPoints(data.route) else nil,
-				walk = if data.route then { s = 0, wait = 0 } else nil,
+				herdRoute = if data.herdRoute then FrostPacks.fromPoints(data.herdRoute) else nil,
+				herdWalk = if data.herdRoute then { s = 0, wait = 0 } else nil,
 			})
 		end
 		-- 2026-12-09 (owner: too few monsters): extra groups per area / cave (AreaSpawns.extraGroups), copies of its

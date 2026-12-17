@@ -8073,6 +8073,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Popielnej Drodze (61–69, jej łuk), bo posterunek na jej miejscu byłby dla 45 lvl za trudny do dojścia. Posterunki
   Boru, Pustkowi i Szczytów stoją przy punkcie odrodzenia przy zachodnim wejściu (koło unikania, bez zmian spawnów).
 - 2026-12-17 (świat, expowiska Szczytów, noc/exp-szczyty): watahy i patrole to osobne spawnery „pack” (Data/Packs/<mapa>,
-  Logic/PackMove) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
+  Logic/FrostPacks) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
   (3 st/s, postój 8–16 s), członkowie idą za nim (`Monster.Follow`), walka zatrzymuje marsz. Wystrój expowisk (domy
   potworów) planuje czysty `FrostpeakGen/Homes` po wszystkich Buildach, z budżetem części na expowisko; maxParts bez zmian.

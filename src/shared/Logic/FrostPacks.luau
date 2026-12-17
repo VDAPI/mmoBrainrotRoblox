@@ -22,7 +22,7 @@ local PackTypes = require("../Data/Packs/Types")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
 
-local PackMove = {}
+local FrostPacks = {}
 
 export type PackDef = PackTypes.PackDef
 export type RegionPacks = PackTypes.RegionPacks
@@ -36,10 +36,10 @@ export type Route = {
 -- Where a walking pack is: `s` studs along its loop, resting until `wait` (seconds of the caller's clock).
 export type State = { s: number, wait: number }
 
-PackMove.LEG_STEP = 6 -- studs between the samples of a leg
-PackMove.LEG_SLOPE = 0.6 -- the steepest rise per stud between two samples of a leg (about 31 degrees)
-PackMove.HOME_TRIES = 400
-PackMove.POINT_TRIES = 30
+FrostPacks.LEG_STEP = 6 -- studs between the samples of a leg
+FrostPacks.LEG_SLOPE = 0.6 -- the steepest rise per stud between two samples of a leg (about 31 degrees)
+FrostPacks.HOME_TRIES = 400
+FrostPacks.POINT_TRIES = 30
 
 type Ground = {
 	rest: (x: number, z: number) -> boolean,
@@ -58,7 +58,7 @@ end
 
 -- The ground rules of a map: `rest` = where a group may stand (AreaSpawns' rules for its generated groups), `pass` =
 -- where a walking pack may tread (roads allowed; no cliff, water, stream, building or cave mouth).
-function PackMove.ground(def: AreaTypes.MapAreas): Ground
+function FrostPacks.ground(def: AreaTypes.MapAreas): Ground
 	local caves: { AreaTypes.Circle } = {}
 	for _, entrance in def.caves do
 		table.insert(caves, { x = entrance.x, z = entrance.z, r = AreaSpawns.CAVE_CLEARANCE })
@@ -93,9 +93,9 @@ end
 -- samples (and across the leg at each) steeper than LEG_SLOPE.
 local function legOk(g: Ground, ax: number, az: number, bx: number, bz: number): boolean
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
-	local n = math.max(1, math.ceil(len / PackMove.LEG_STEP))
+	local n = math.max(1, math.ceil(len / FrostPacks.LEG_STEP))
 	local step = len / n
-	local limit = PackMove.LEG_SLOPE * step
+	local limit = FrostPacks.LEG_SLOPE * step
 	local ux, uz = if len > 0 then (bx - ax) / len else 0, if len > 0 then (bz - az) / len else 0
 	local last = g.height(ax, az)
 	for i = 1, n do
@@ -109,7 +109,7 @@ local function legOk(g: Ground, ax: number, az: number, bx: number, bz: number):
 			return false
 		end
 		-- across the leg: a pack walks a few studs wide
-		local side = PackMove.LEG_STEP * 0.5
+		local side = FrostPacks.LEG_STEP * 0.5
 		if math.abs(g.height(x - uz * side, z + ux * side) - g.height(x + uz * side, z - ux * side)) > limit then
 			return false
 		end
@@ -146,14 +146,14 @@ end
 -- The route of one pack: a home `reach` / 2 from `homes` (the earlier packs' homes) and a loop of rest points round
 -- it (nil when the area has no room for a home). Up to HOME_PICKS homes are tried for a loop of 2+ points; the best
 -- one wins (a home with no rest point round it is a loop of one point: the pack keeps to its home).
-PackMove.HOME_PICKS = 6
-function PackMove.route(seed: string, rect: { number }, pack: PackDef, g: Ground, homes: { { number } }): Route?
+FrostPacks.HOME_PICKS = 6
+function FrostPacks.route(seed: string, rect: { number }, pack: PackDef, g: Ground, homes: { { number } }): Route?
 	local rng = Rng.new(Rng.seedOf(seed))
 	local n = math.max(1, math.floor(pack.points))
 	local best: Route? = nil
-	for _ = 1, PackMove.HOME_PICKS do
+	for _ = 1, FrostPacks.HOME_PICKS do
 		local hx, hz = nil :: number?, nil :: number?
-		for _ = 1, PackMove.HOME_TRIES do
+		for _ = 1, FrostPacks.HOME_TRIES do
 			local x, z = rng:float(rect[1], rect[3]), rng:float(rect[2], rect[4])
 			local free = true
 			for _, h in homes do
@@ -173,7 +173,7 @@ function PackMove.route(seed: string, rect: { number }, pack: PackDef, g: Ground
 		local points: { { number } } = {}
 		local start = rng:float(0, math.pi * 2)
 		for k = 1, if n == 1 then 0 else n do
-			for _ = 1, PackMove.POINT_TRIES do
+			for _ = 1, FrostPacks.POINT_TRIES do
 				local a = start + (k - 1) * 2 * math.pi / n + rng:float(-0.45, 0.45)
 				local d = pack.reach * rng:float(0.35, 1)
 				local x, z = hx + math.cos(a) * d, hz + math.sin(a) * d
@@ -208,7 +208,7 @@ function PackMove.route(seed: string, rect: { number }, pack: PackDef, g: Ground
 end
 
 -- The point `s` studs along a route's loop (wrapped), and the index of the rest point the leg starts at.
-function PackMove.at(route: Route, s: number): (number, number, number)
+function FrostPacks.at(route: Route, s: number): (number, number, number)
 	local pts = route.points
 	if #pts == 1 or route.length <= 0 then
 		return pts[1][1], pts[1][2], 1
@@ -242,7 +242,7 @@ end
 -- One step of a walking pack at clock `now`, `dt` seconds after the last: rests while `state.wait` lies ahead, else
 -- walks `speed` x dt studs and stops on the next rest point it reaches, resting `pause` seconds there. Returns
 -- whether it moved. A loop of one point never moves.
-function PackMove.advance(route: Route, state: State, now: number, dt: number, speed: number, pause: number): boolean
+function FrostPacks.advance(route: Route, state: State, now: number, dt: number, speed: number, pause: number): boolean
 	if #route.points < 2 or route.length <= 0 or now < state.wait then
 		return false
 	end
@@ -261,7 +261,7 @@ function PackMove.advance(route: Route, state: State, now: number, dt: number, s
 end
 
 -- Offset (x, z) of member `i` (1-based) of a pack round its centre: a sunflower spiral `spacing` studs apart.
-function PackMove.slot(i: number, spacing: number): (number, number)
+function FrostPacks.slot(i: number, spacing: number): (number, number)
 	if i <= 1 then
 		return 0, 0
 	end
@@ -272,7 +272,7 @@ end
 
 -- Members of a fresh pack: a size in `size`, the first of `kinds` picked as the main kind, the others repeat it 65 %
 -- of the time (like the area groups, AreaSpawns).
-function PackMove.members(kinds: { string }, size: { number }, rng: Rng.Rng): { string }
+function FrostPacks.members(kinds: { string }, size: { number }, rng: Rng.Rng): { string }
 	local count = rng:int(size[1], size[2])
 	local main = rng:pick(kinds)
 	local list = { main }
@@ -291,7 +291,7 @@ end
 -- map data, pack data and size (Data/Spawns and the generator's homes read the same plan).
 export type PlannedPack = { id: string, area: AreaTypes.Area, pack: PackDef, route: Route }
 local routeCache: { [any]: { [any]: { [string]: { PlannedPack } } } } = {}
-function PackMove.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x: number, z: number }): { PlannedPack }
+function FrostPacks.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x: number, z: number }): { PlannedPack }
 	local byData = routeCache[def]
 	if not byData then
 		byData = {}
@@ -307,7 +307,7 @@ function PackMove.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x: 
 	if cached then
 		return cached
 	end
-	local g = PackMove.ground(def)
+	local g = FrostPacks.ground(def)
 	local out = {}
 	local homes: { { number } } = {}
 	for _, area in def.areas do
@@ -318,7 +318,7 @@ function PackMove.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x: 
 		local rect = frameRect(def, area, size)
 		for k, pack in packs do
 			local id = `{area.id}_pack{k}`
-			local route = PackMove.route(id, rect, pack, g, homes)
+			local route = FrostPacks.route(id, rect, pack, g, homes)
 			if route then
 				table.insert(homes, route.home)
 				table.insert(out, { id = id, area = area, pack = pack, route = route })
@@ -330,16 +330,16 @@ function PackMove.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x: 
 end
 
 -- Spawners of every pack of a region map: one per pack, standing on its route's first rest point, its members a
--- deterministic first roll (MonsterService rolls fresh ones on every spawn), `route` and `pack` for MonsterService.
-function PackMove.spawners(
+-- deterministic first roll (MonsterService rolls fresh ones on every spawn), `herdRoute` and `herd` for MonsterService.
+function FrostPacks.spawners(
 	def: AreaTypes.MapAreas,
 	data: RegionPacks,
 	size: { x: number, z: number }
 ): { SpawnTypes.Spawner }
 	local out: { SpawnTypes.Spawner } = {}
-	for _, r in PackMove.routes(def, data, size) do
+	for _, r in FrostPacks.routes(def, data, size) do
 		local rng = Rng.new(Rng.seedOf(`{r.id}#members`))
-		local kinds = PackMove.members(r.pack.kinds, r.pack.size, rng)
+		local kinds = FrostPacks.members(r.pack.kinds, r.pack.size, rng)
 		local first = r.route.points[1]
 		table.insert(out, {
 			id = r.id,
@@ -356,8 +356,8 @@ function PackMove.spawners(
 			count = #kinds,
 			respawn = { min = data.respawn[1], max = data.respawn[2] },
 			areaId = r.area.id,
-			route = r.route.points,
-			pack = {
+			herdRoute = r.route.points,
+			herd = {
 				kinds = r.pack.kinds,
 				size = r.pack.size,
 				speed = data.speed,
@@ -369,9 +369,9 @@ function PackMove.spawners(
 	return out
 end
 
--- A route as MonsterService keeps it (from a spawner's `route` points).
-function PackMove.fromPoints(points: { { number } }): Route
+-- A route as MonsterService keeps it (from a spawner's `herdRoute` points).
+function FrostPacks.fromPoints(points: { { number } }): Route
 	return { home = points[1], points = points, length = loopLength(points) }
 end
 
-return PackMove
+return FrostPacks

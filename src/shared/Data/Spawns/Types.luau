@@ -17,10 +17,10 @@ export type Spawner = {
 	-- S134i: the Elite II hideout (Data/Areas lairs) of the spawner: its Elite II comes back without the map's
 	-- announcement, the Blood Moon, the Cloak of Luring and Auto Hunt leave its groups alone
 	lair: string?,
-	-- open world prototype (Logic/PackMove, Data/Packs): a pack that walks its loop of rest points (map-relative
-	-- { x, z }) and rolls `pack.size` members of `pack.kinds` on every spawn; nil = an ordinary group
-	route: { { number } }?,
-	pack: {
+	-- open world prototype (Logic/FrostPacks, Data/Packs): a pack that walks its loop of rest points (map-relative
+	-- { x, z }) and rolls `herd.size` members of `herd.kinds` on every spawn; nil = an ordinary group
+	herdRoute: { { number } }?,
+	herd: {
 		kinds: { string },
 		size: { number },
 		speed: number,

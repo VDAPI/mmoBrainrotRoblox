@@ -28,14 +28,14 @@
 -- mouths, the ice, water and crevasses, on gentle ground (no more than FLAT_RISE between the lowest and highest
 -- ground under it), clear of every solid piece the generator already built (trees included) and of each other; an
 -- area stops placing once its BUDGET of parts (shell and all) would be passed. Dens and nests stand near the packs'
--- homes (Logic/PackMove), the herd paths along the herds' routes. FrostpeakGen.all adds the Builds (named Home_*) and
+-- homes (Logic/FrostPacks), the herd paths along the herds' routes. FrostpeakGen.all adds the Builds (named Home_*) and
 -- the life points after everything else, so nothing earlier moves. Pure (Lune).
 
 local AreaSpawns = require("../AreaSpawns")
 local Env = require("./Env")
+local FrostPacks = require("../FrostPacks")
 local Kit = require("../WorldGen/Kit")
 local Maps = require("../../Data/Maps")
-local PackMove = require("../PackMove")
 local Packs = require("../../Data/Packs")
 local Props = require("./Props")
 local Rng = require("../Rng")
@@ -973,8 +973,8 @@ local function pointsOff(env: Env.Env, on: boolean): ({ { number } }, { { number
 	end
 	local data = Packs.byMap.frostpeak
 	if on and data then
-		for _, s in PackMove.spawners(env.areas, data, size) do
-			for _, p in (s.route or {}) :: { { number } } do
+		for _, s in FrostPacks.spawners(env.areas, data, size) do
+			for _, p in (s.herdRoute or {}) :: { { number } } do
 				table.insert(spawns, { p[1], p[2] })
 			end
 		end
@@ -1003,7 +1003,7 @@ local function farFrom(points: { { number } }, x: number, z: number, d: number):
 	return true
 end
 
--- The homes of the packs of every area (Logic/PackMove, the same plan as Data/Spawns' pack spawners).
+-- The homes of the packs of every area (Logic/FrostPacks, the same plan as Data/Spawns' pack spawners).
 local function packHomes(env: Env.Env): { [string]: { { number } } }
 	local out: { [string]: { { number } } } = {}
 	local data = Packs.byMap.frostpeak
@@ -1011,7 +1011,7 @@ local function packHomes(env: Env.Env): { [string]: { { number } } }
 	if not data then
 		return out
 	end
-	for _, r in PackMove.routes(env.areas, data, if map then map.size else { x = 1600, z = 1600 }) do
+	for _, r in FrostPacks.routes(env.areas, data, if map then map.size else { x = 1600, z = 1600 }) do
 		local list = out[r.area.id] or {}
 		out[r.area.id] = list
 		table.insert(list, r.route.home)
@@ -1074,7 +1074,7 @@ local function herdPaths(env: Env.Env, plan: Plan)
 	if not data then
 		return
 	end
-	for _, r in PackMove.routes(env.areas, data, if map then map.size else { x = 1600, z = 1600 }) do
+	for _, r in FrostPacks.routes(env.areas, data, if map then map.size else { x = 1600, z = 1600 }) do
 		if r.area.id ~= "frostpeak_tundra" or r.pack.kinds[1] ~= "iceMammoth" or #r.route.points < 2 then
 			continue
 		end
@@ -1090,7 +1090,7 @@ local function herdPaths(env: Env.Env, plan: Plan)
 			if parts.shell + parts.detail + parts.fine + 2 > Homes.BUDGET.total then
 				break
 			end
-			local x, z = PackMove.at(r.route, i * step)
+			local x, z = FrostPacks.at(r.route, i * step)
 			if AreaSpawns.nearRoad(env.areas.roads, x, z, 2) or not Env.safe(env, x, z, 2) then
 				continue
 			end

@@ -1,5 +1,5 @@
 --!strict
--- Packs and patrols per region map (open world prototype, Logic/PackMove): read by Data/Spawns only while
+-- Packs and patrols per region map (open world prototype, Logic/FrostPacks): read by Data/Spawns only while
 -- Data/WorldLayout.proto is on. One module per map; a map without one has no packs.
 
 local Types = require("@self/Types")

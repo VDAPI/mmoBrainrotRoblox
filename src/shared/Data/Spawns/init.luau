@@ -1,13 +1,13 @@
 --!strict
 -- Spawners per map id, generated from the named areas and caves (S19, Logic/AreaSpawns): every spawner is
 -- a monster group of 1–4. S134i: a region map also holds its Elite II hideouts' spawners (after the area groups).
--- Open world prototype (Data/WorldLayout.proto): then the region's packs (Data/Packs, Logic/PackMove) after them; the
--- live game has none (`packs(mapId, on)` gives them to tests with the layout on).
+-- Open world prototype (Data/WorldLayout.proto): then the region's packs (Data/Packs, Logic/FrostPacks) after them; the
+-- live game has none (`herds(mapId, on)` gives them to tests with the layout on).
 
 local AreaSpawns = require("../Logic/AreaSpawns")
 local Areas = require("./Areas")
+local FrostPacks = require("../Logic/FrostPacks")
 local Maps = require("./Maps")
-local PackMove = require("../Logic/PackMove")
 local Packs = require("./Packs")
 local Types = require("@self/Types")
 local WorldLayout = require("./WorldLayout")
@@ -17,13 +17,13 @@ export type Spawner = Types.Spawner
 local byMap: { [string]: { Spawner } } = {}
 
 -- The pack spawners of a region map under the given layout (on = prototype); empty without pack data or with it off.
-local function packs(mapId: string, on: boolean?): { Spawner }
+local function herds(mapId: string, on: boolean?): { Spawner }
 	local use = if on == nil then WorldLayout.proto else on
 	local data, def, map = Packs.byMap[mapId], Areas.byMap[mapId], Maps.get(mapId)
 	if not use or not data or not def or not map then
 		return {}
 	end
-	return PackMove.spawners(def, data, map.size)
+	return FrostPacks.spawners(def, data, map.size)
 end
 
 for mapId, data in Areas.byMap do
@@ -34,7 +34,7 @@ for mapId, data in Areas.byMap do
 		for _, spawner in AreaSpawns.lairs(data) do
 			table.insert(list, spawner)
 		end
-		for _, spawner in packs(mapId) do
+		for _, spawner in herds(mapId) do
 			table.insert(list, spawner)
 		end
 		byMap[mapId] = list
@@ -46,5 +46,5 @@ end
 
 return table.freeze({
 	byMap = byMap,
-	packs = packs,
+	herds = herds,
 })

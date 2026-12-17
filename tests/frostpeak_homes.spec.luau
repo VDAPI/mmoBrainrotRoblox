@@ -1,6 +1,6 @@
 --!strict
 -- Open world prototype (docs/zespol/swiat/PLAN.md §10-§11): the homes of the Frost Peaks' monsters (Logic/FrostpeakGen/
--- Homes) and the packs and patrols of its hunting grounds (Data/Packs/frostpeak, Logic/PackMove). The live game has
+-- Homes) and the packs and patrols of its hunting grounds (Data/Packs/frostpeak, Logic/FrostPacks). The live game has
 -- neither (Data/WorldLayout.proto off); the tests build both with the layout on.
 
 local AreaProfiles = require("../src/shared/Data/AreaProfiles")
@@ -10,7 +10,7 @@ local FrostpeakGen = require("../src/shared/Logic/FrostpeakGen")
 local Homes = require("../src/shared/Logic/FrostpeakGen/Homes")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
-local PackMove = require("../src/shared/Logic/PackMove")
+local FrostPacks = require("../src/shared/Logic/FrostPacks")
 local Packs = require("../src/shared/Data/Packs")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
@@ -41,9 +41,9 @@ end
 describe("Frost Peaks homes and packs: the live game is unchanged", function()
 	it("plans no home and no pack with the layout off", function()
 		expect(#Homes.plan(FrostpeakGen.env(), FrostpeakGen.all(), false).builds).toBe(0)
-		expect(#Spawns.packs("frostpeak", false)).toBe(0)
+		expect(#Spawns.herds("frostpeak", false)).toBe(0)
 		for _, s in Spawns.byMap.frostpeak do
-			expect(s.route == nil and s.pack == nil).toBe(true)
+			expect(s.herdRoute == nil and s.herd == nil).toBe(true)
 		end
 		for _, b in FrostpeakGen.all() do
 			expect(string.sub(b.name, 1, 5) ~= "Home_").toBe(true)
@@ -52,7 +52,7 @@ describe("Frost Peaks homes and packs: the live game is unchanged", function()
 end)
 
 describe("Frost Peaks packs (PLAN §11)", function()
-	local packs = Spawns.packs("frostpeak", true)
+	local packs = Spawns.herds("frostpeak", true)
 
 	it("gives every hunting ground 2-4 packs of 4-8 of its own kinds", function()
 		for _, area in DATA.areas do
@@ -60,7 +60,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 			for _, s in packs do
 				if s.areaId == area.id then
 					n += 1
-					local pack = assert(s.pack)
+					local pack = assert(s.herd)
 					expect(pack.size[1] >= 4 and pack.size[2] <= 8 and pack.size[1] <= pack.size[2]).toBe(true)
 					expect(s.count >= pack.size[1] and s.count <= pack.size[2]).toBe(true)
 					for _, kind in pack.kinds do
@@ -99,7 +99,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 			local more = 0
 			for _, s in packs do
 				if s.areaId == area.id then
-					local pack = assert(s.pack)
+					local pack = assert(s.herd)
 					more += (pack.size[1] + pack.size[2]) / 2
 				end
 			end
@@ -111,11 +111,11 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	end)
 
 	it("walks routes of rest points inside its area, on ground where a group may stand", function()
-		local g = PackMove.ground(DATA)
+		local g = FrostPacks.ground(DATA)
 		local moving = 0
 		for _, s in packs do
 			local area = areaOf(assert(s.areaId))
-			local route = assert(s.route)
+			local route = assert(s.herdRoute)
 			expect(#route >= 1).toBe(true)
 			if #route >= 2 then
 				moving += 1
@@ -137,7 +137,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	end)
 
 	it("is deterministic and keeps the area groups as they are", function()
-		local again = Spawns.packs("frostpeak", true)
+		local again = Spawns.herds("frostpeak", true)
 		expect(#again).toBe(#packs)
 		for i, s in packs do
 			expect(again[i].id).toBe(s.id)
@@ -151,7 +151,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	it("pack numbers come from Data/Packs (a pace under every kind's idle walk)", function()
 		expect(PACKS.speed > 0).toBe(true)
 		for _, s in packs do
-			for _, kind in assert(s.pack).kinds do
+			for _, kind in assert(s.herd).kinds do
 				local def = assert(Monsters.get(kind))
 				expect(PACKS.speed < def.moveSpeed * 0.4).toBe(true)
 			end
@@ -159,47 +159,47 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	end)
 end)
 
-describe("PackMove (pure stepping)", function()
-	local route = PackMove.fromPoints({ { 0, 0 }, { 40, 0 }, { 40, 40 }, { 0, 40 } })
+describe("FrostPacks (pure stepping)", function()
+	local route = FrostPacks.fromPoints({ { 0, 0 }, { 40, 0 }, { 40, 40 }, { 0, 40 } })
 
 	it("measures the loop and finds points along it", function()
 		expect(route.length).toBe(160)
-		local x, z, leg = PackMove.at(route, 50)
+		local x, z, leg = FrostPacks.at(route, 50)
 		expect(x).toBe(40)
 		expect(z).toBe(10)
 		expect(leg).toBe(2)
-		local wx, wz = PackMove.at(route, 170)
+		local wx, wz = FrostPacks.at(route, 170)
 		expect(wx).toBe(10)
 		expect(wz).toBe(0)
 	end)
 
 	it("walks at its speed, stops and rests on every rest point, wraps round the loop", function()
 		local state = { s = 0, wait = 0 }
-		expect(PackMove.advance(route, state, 0, 5, 4, 10)).toBe(true)
+		expect(FrostPacks.advance(route, state, 0, 5, 4, 10)).toBe(true)
 		expect(state.s).toBe(20)
-		expect(PackMove.advance(route, state, 1, 10, 4, 10)).toBe(true) -- 40 studs: stops on the corner at 40
+		expect(FrostPacks.advance(route, state, 1, 10, 4, 10)).toBe(true) -- 40 studs: stops on the corner at 40
 		expect(state.s).toBe(40)
 		expect(state.wait).toBe(11)
-		expect(PackMove.advance(route, state, 5, 1, 4, 10)).toBe(false) -- resting
+		expect(FrostPacks.advance(route, state, 5, 1, 4, 10)).toBe(false) -- resting
 		expect(state.s).toBe(40)
-		expect(PackMove.advance(route, state, 11, 1, 4, 10)).toBe(true)
+		expect(FrostPacks.advance(route, state, 11, 1, 4, 10)).toBe(true)
 		expect(state.s).toBe(44)
 		state.s = 150
 		state.wait = 0
-		expect(PackMove.advance(route, state, 20, 5, 4, 10)).toBe(true) -- back on the first rest point
+		expect(FrostPacks.advance(route, state, 20, 5, 4, 10)).toBe(true) -- back on the first rest point
 		expect(state.s).toBe(0)
-		local still = PackMove.fromPoints({ { 5, 5 } })
+		local still = FrostPacks.fromPoints({ { 5, 5 } })
 		local s2 = { s = 0, wait = 0 }
-		expect(PackMove.advance(still, s2, 0, 5, 4, 10)).toBe(false)
+		expect(FrostPacks.advance(still, s2, 0, 5, 4, 10)).toBe(false)
 	end)
 
 	it("spreads a pack's members round its centre, the leader in the middle", function()
-		local x1, z1 = PackMove.slot(1, 4)
+		local x1, z1 = FrostPacks.slot(1, 4)
 		expect(x1).toBe(0)
 		expect(z1).toBe(0)
 		local seen: { { number } } = {}
 		for i = 1, 8 do
-			local x, z = PackMove.slot(i, 4)
+			local x, z = FrostPacks.slot(i, 4)
 			for _, p in seen do
 				expect((x - p[1]) ^ 2 + (z - p[2]) ^ 2 > 3 * 3).toBe(true)
 			end
@@ -275,8 +275,8 @@ describe("Frost Peaks homes (PLAN §10)", function()
 		for _, s in AreaSpawns.lairs(DATA) do
 			table.insert(spawns, { s.position.x, s.position.z })
 		end
-		for _, s in Spawns.packs("frostpeak", true) do
-			for _, q in assert(s.route) do
+		for _, s in Spawns.herds("frostpeak", true) do
+			for _, q in assert(s.herdRoute) do
 				table.insert(spawns, q)
 			end
 		end

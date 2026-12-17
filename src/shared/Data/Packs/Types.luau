@@ -1,5 +1,5 @@
 --!strict
--- Types of the region pack data (Data/Packs/<map>, Logic/PackMove).
+-- Types of the region pack data (Data/Packs/<map>, Logic/FrostPacks).
 
 -- One pack of an area.
 export type PackDef = {
