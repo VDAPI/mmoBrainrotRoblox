@@ -106,9 +106,9 @@ function FillerTerrain.get(on: boolean?): Filler
 			local land = Lands.get(r.id)
 			local landGround = if land then LandTerrain.get(land.id) else nil
 			if land and landGround then
-				local h = land.half
+				local hx, hz = land.hx, land.hz
 				table.insert(squares, {
-					rect = { id = r.id, x1 = land.x - h, z1 = land.z - h, x2 = land.x + h, z2 = land.z + h },
+					rect = { id = r.id, x1 = land.x - hx, z1 = land.z - hz, x2 = land.x + hx, z2 = land.z + hz },
 					height = landGround.worldHeight,
 				})
 				table.insert(sources, { rect = r, height = landGround.worldHeight })

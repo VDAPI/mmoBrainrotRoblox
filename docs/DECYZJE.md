@@ -8178,3 +8178,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-17 (jeden świat): legowiska Pustkowi omijają stoki przełęczy (`AshenGen/Grounds.homeOk`: waga przełęczy
   ≤ 0,05), Spalony Bród gaśnie w szczelinie (`leave` 14.1..14.9 zamiast 14.4..15.6), żeby odrodzenie i droga Pustkowi
   przy wejściu nie stały na zboczu 44°.
+- 2026-12-17 (świat, noc/laki-dookola, właściciel: „Szepczące Łąki powinny być dookoła miasta… rzeka nagle się
+  kończy”): pierścień „ziem” Łąk (`Data/Lands`, prostokąty `hx`/`hz`) zamiast nowych map: **Podgórze** (`foothills`,
+  N, x −600..600, z −976..−600), **Owcze Pastwiska** (`sheepdowns`, W, x −1200..−600, z −976..600), Dolina Młyńska (S),
+  kwadrat Łąk (E, jego zachodni wał zdjęty: łąka zlewa się z krawędzią miasta, `westSeam` 96). Późniejsza ziemia
+  zlewa się w krawędź wcześniejszej (stała kolejność szwów: mapy, ziemie, miasto). Z otwartym światem miasto nie ma
+  wału ani niewidzialnej ściany z żadnej strony, grzbiet północny (`ridge` y 55) opada do 18 (`OPEN_RIDGE_Y`), żeby z
+  murów było widać Podgórze. Wilczy Wąwóz bez pasa między kwadratami: w mieście wcięcie `TownWays` (`seamY` 12.6), przez
+  Podgórze droga ziemi, przełęcz kształtuje tylko kanion Boru; punkt zmiany mapy na krawędzi Boru, Go-to wraca do
+  miasta przez `back`. Brama Wilcza prowadzi prosto na zachód do Owczych Pastwisk (Pasterski Trakt na S do Wilczego
+  Traktu, na N do drogi doliny Podgórza). Rzeka ma źródło: potok z kanionu w krawędzi Boru → **Biała Kaskada** → staw
+  → dolina → szczelina w grzbiecie → Wodna Brama; ujście: Młyński Staw → odpływ szczeliną w południowych wzgórzach
+  (zakręca, `into = "edge"`) ku przyszłemu wybrzeżu. Pola na ridge'u miasta nie stoją (pastwisko, widok; budżet shell
+  pierścienia 1200), za to w Podgórzu (Kamionka) i na Owczych Pastwiskach. Ziemie biorą otwarty wariant sąsiada
+  (`LandTerrain.openRegion`), także w Lune.

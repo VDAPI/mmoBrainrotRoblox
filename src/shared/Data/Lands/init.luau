@@ -11,13 +11,20 @@
 -- square (Logic/WorldSeam: the neighbours' margins stop at its edge; Logic/WorldFiller: the mountains round it;
 -- Logic/WorldRegions: inside it you are on its map). The walked ways into it end on its land (Data/WorldWays `land`).
 -- Pure data; `on` (nil = true; the one world is the only layout since 2026-12-17) lets tests leave the lands out.
+--
+-- Owner 2026-12-17 ("Szepczące Łąki should be all around the city"): a land is a rectangle (half sides `hx`, `hz`), and
+-- three of them ring the city with the Meadows' own square east of it: Podgórze north (between the city and Duskwood's
+-- rim), Owcze Pastwiska west (from Duskwood's rim down to Mill Vale) and Mill Vale south. Lands touch maps and each
+-- other along whole edges and never overlap a map's square or another land (tests/lands.spec); where two lands touch,
+-- the later one in LIST blends into the earlier one's edge (Logic/LandTerrain).
 
 export type Land = {
 	id: string,
 	map: string, -- the map it belongs to
 	x: number, -- world centre (on the 4-stud voxel grid, like the maps' offsets)
 	z: number,
-	half: number, -- half side of its square (studs)
+	hx: number, -- half sides of its rectangle (studs, multiples of 4)
+	hz: number,
 	nameKey: string, -- Locale key of the land's name (its zones, the log)
 }
 
@@ -29,8 +36,31 @@ local LIST: { Land } = {
 		map = "meadows",
 		x = -200,
 		z = 1400,
-		half = 800,
+		hx = 800,
+		hz = 800,
 		nameKey = "land.millvale.name",
+	}),
+	-- Owcze Pastwiska (the Sheep Downs): x -1200..-600, z -976..600, west of the city (its whole west edge, Brama
+	-- Wilcza), its north edge Duskwood's south edge, its south edge Mill Vale's north edge (x -1000..-600)
+	table.freeze({
+		id = "sheepdowns",
+		map = "meadows",
+		x = -900,
+		z = -188,
+		hx = 300,
+		hz = 788,
+		nameKey = "land.sheepdowns.name",
+	}),
+	-- Podgórze (the Foothills): x -600..600, z -976..-600, north of the city up to Duskwood's rim (the Wolf Gorge's
+	-- canyon) and the Meadows' north-west mountains (over the smugglers' tunnel); the river's waterfall and valley
+	table.freeze({
+		id = "foothills",
+		map = "meadows",
+		x = 0,
+		z = -788,
+		hx = 600,
+		hz = 188,
+		nameKey = "land.foothills.name",
 	}),
 }
 
@@ -60,10 +90,10 @@ function Lands.mapOf(id: string): string
 	return if land then land.map else id
 end
 
--- The land whose square holds the world point (x, z) under the layout, nil outside every land.
+-- The land whose rectangle holds the world point (x, z) under the layout, nil outside every land.
 function Lands.at(x: number, z: number, on: boolean?): Land?
 	for _, land in Lands.active(on) do
-		if math.abs(x - land.x) <= land.half and math.abs(z - land.z) <= land.half then
+		if math.abs(x - land.x) <= land.hx and math.abs(z - land.z) <= land.hz then
 			return land
 		end
 	end

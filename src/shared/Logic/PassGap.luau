@@ -71,7 +71,7 @@ function PassGap.new(pass: PassTerrain.Pass, axis: string, low: Side, high: Side
 	local e0, e1 = low.edge, high.edge
 	assert(e0 <= e1, `PassGap {pass.id}: the maps' terrains overlap (no strip between them)`)
 	assert(e0 % 4 == 0 and e1 % 4 == 0, `PassGap {pass.id}: the strip is off the voxel grid`)
-	local g = pass.shape.gap
+	local g = assert(pass.shape.gap, `PassGap {pass.id}: the pass has no strip`)
 	assert(g.lo % 4 == 0 and g.hi % 4 == 0, `PassGap {pass.id}: the gap's range is off the voxel grid`)
 	local rect = if axis == "z"
 		then { x0 = g.lo, z0 = e0, x1 = g.hi, z1 = e1 }
@@ -201,8 +201,8 @@ function PassGap.all(on: boolean?): { Gap }
 		local a, b = way.from, way.to
 		local split = WorldSeam.split(a, b, layout)
 		local sa, sb = WorldSeam.square(a, layout), WorldSeam.square(b, layout)
-		if not pass or not split or not sa or not sb then
-			continue
+		if not pass or not pass.shape.gap or not split or not sa or not sb then
+			continue -- owner 2026-12-17: a pass without a strip crosses a land (Data/Terrain/Passes `gap` nil)
 		end
 		local axis = split.axis
 		local aLow = if axis == "z" then sa.z < sb.z else sa.x < sb.x

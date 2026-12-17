@@ -1,9 +1,9 @@
 --!strict
--- Open world S4: the lands (Data/Lands) — Mill Vale, the Meadows' ground south of the city behind Brama Wilcza and
--- Brama Młyńska (Logic/LandTerrain, Logic/LandGen, World/LandWriter):
+-- Open world S4: the lands (Data/Lands) — Mill Vale, the Meadows' ground south of the city behind Brama Młyńska
+-- (Logic/LandTerrain, Logic/LandGen, World/LandWriter; the ring of lands round the city: tests/lakidookola.spec):
 --   * the land's square overlaps no map's square under the prototype and exists only with it,
---   * its ground meets the city's and the Meadows' at the seams, the ways from both gates cross the city's edge at
---     the land's height and run on walkable along the land's roads,
+--   * its ground meets the city's and the Meadows' at the seams, the Mill Road's way crosses the city's edge at the
+--     land's height and runs on walkable along the land's road,
 --   * the river leaves the city at Krata Rzeczna and runs on to the village (water all the way, never rising), no
 --     road crosses it between the city and the village, every crossing has its bridge or ford,
 --   * the world's rules see the land as the Meadows' (WorldRegions, WorldFiller), the builds fit the part budget,
@@ -118,16 +118,15 @@ describe("Open world S4: the land's place", function()
 	end)
 
 	it("its square overlaps no map's square under the prototype and touches the city's south edge", function()
-		local h = land.half
 		for id, def in Maps.byId do
 			local at = WorldLayout.offset(id, true) or { x = def.offset.x, z = def.offset.z }
 			local hx, hz = def.size.x / 2, def.size.z / 2
-			local overlap = math.min(at.x + hx, land.x + h) - math.max(at.x - hx, land.x - h) > 0
-				and math.min(at.z + hz, land.z + h) - math.max(at.z - hz, land.z - h) > 0
+			local overlap = math.min(at.x + hx, land.x + land.hx) - math.max(at.x - hx, land.x - land.hx) > 0
+				and math.min(at.z + hz, land.z + land.hz) - math.max(at.z - hz, land.z - land.hz) > 0
 			expect({ id, overlap }).toEqual({ id, false })
 		end
 		local city = assert(Maps.get("city"))
-		expect(land.z - h).toBe(city.size.z / 2)
+		expect(land.z - land.hz).toBe(city.size.z / 2)
 		local seams = {}
 		for _, s in L.seams do
 			seams[s.map] = s
@@ -155,7 +154,7 @@ describe("Open world S4: the seams", function()
 		local top = at.z + MeadowsTerrain.HALF
 		-- past the city's corner (where the three squares meet the city's seam wins, as the city's own east edge
 		-- meets the Meadows' rim)
-		for z = land.z - land.half + LandTerrain.SEAM, top - 8, 16 do
+		for z = land.z - land.hz + LandTerrain.SEAM, top - 8, 16 do
 			local m = MeadowsTerrain.height(mx + 2 - at.x, z - at.z)
 			local g = L.worldHeight(mx - 1, z)
 			if math.abs(m - g) > SEAM + 3 then
@@ -164,11 +163,11 @@ describe("Open world S4: the seams", function()
 		end
 	end)
 
-	it("both gate ways cross the city's edge at the land's height and stay walkable onto the land's roads", function()
+	it("the Mill Road's way crosses the city's edge at the land's height and stays walkable onto the road", function()
 		local ways = landWays()
-		expect(#ways).toBe(2)
+		expect(#ways).toBe(1)
 		local edge = assert(Maps.get("city")).size.z / 2
-		local roads = { brama_wilcza = 2, brama_mlynska = 1 }
+		local roads = { brama_mlynska = 1 }
 		for _, way in ways do
 			expect(way.from).toBe("city")
 			expect(way.to).toBe("meadows")
@@ -361,7 +360,7 @@ describe("Open world S4: the builds", function()
 		end
 		for _, z in gen.zones do
 			local r = z.rect
-			expect(r[1] >= -land.half and r[3] <= land.half and r[2] >= -land.half and r[4] <= land.half).toBe(true)
+			expect(r[1] >= -land.hx and r[3] <= land.hx and r[2] >= -land.hz and r[4] <= land.hz).toBe(true)
 		end
 	end)
 end)

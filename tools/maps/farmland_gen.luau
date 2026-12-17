@@ -8,8 +8,9 @@
 -- so no field is ever a sliver or a triangle clipped by an edge (what the old ring of 48-stud cells looked like).
 --
 -- The city's ring is checked under both layouts (Data/WorldLayout): a strip clear under both stands in both; one clear
--- only with the open world (the south band, where the city's edge opens onto Mill Vale, Logic/TownTerrain) or only
--- without it (on a cutting's ground) gets that layout. Mill Vale exists only with the open world.
+-- only with the open world (the outer band, where the city's edges open onto the lands and the Meadows,
+-- Logic/TownTerrain) or only without it (on a cutting's ground) gets that layout. The lands (Mill Vale, Owcze
+-- Pastwiska, Podgórze; owner 2026-12-17 "Szepczące Łąki all round the city") exist only with the open world.
 
 local fs = require("@lune/fs")
 
@@ -34,9 +35,7 @@ local CUTS = TownWays.cuts(true)
 local PASSES = PassTerrain.forMap("city", true)
 local MOAT_CLEAR = city.terrain.moat.center + city.terrain.moat.half
 
-local land = assert(Lands.get("millvale"))
-local L = assert(LandTerrain.get("millvale"))
-local MV = LandTerrain.data("millvale")
+local LAND_IDS = { "millvale", "sheepdowns", "foothills" }
 
 type Valid = (x: number, z: number) -> boolean
 
@@ -133,7 +132,9 @@ local cityValidLive: Valid = function(x, z)
 end
 
 local cityValidOpen: Valid = function(x, z)
-	if math.max(math.abs(x), -z) > 540 or z > 584 or not cityCommon(x, z) then
+	-- (the low northern ridge stays pasture: the wall walk's view over Podgórze, its fields past the edge; the ring's
+	-- shell keeps its budget, tests/farmland)
+	if math.max(math.abs(x), -z) > 540 or z > 584 or z < -430 or not cityCommon(x, z) then
 		return false
 	end
 	for _, cut in CUTS do
@@ -147,45 +148,55 @@ local cityValidOpen: Valid = function(x, z)
 	return gentle(cityOpen, x, z, 20)
 end
 
--- Mill Vale (land-relative) ------------------------------------------------------------------------------------------
+-- The lands (land-relative) ------------------------------------------------------------------------------------------
 
-local MV_CLEAR: { { number } } = {}
-local SITE_R: { [string]: number } = {
-	village = 82,
-	mill = 34,
-	shrine = 16,
-	stoneCircle = 22,
-	wolfDen = 18,
-	cairn = 16,
-	farm = 44,
-	scarecrow = 40,
-	watchtower = 24,
-	woodcutter = 24,
-	fisher = 26,
+-- clearance round a land's own sites (its Data/Lands SITES; default 24)
+local SITE_R: { [string]: { [string]: number } } = {
+	millvale = {
+		village = 82,
+		mill = 34,
+		shrine = 16,
+		stoneCircle = 22,
+		wolfDen = 18,
+		cairn = 16,
+		farm = 44,
+		scarecrow = 40,
+		watchtower = 24,
+		woodcutter = 24,
+		fisher = 26,
+	},
+	-- (the hamlets' greens are the Farmland hamlets' own middles)
+	sheepdowns = { hamlet = 0, crossroads = 26, folds = 34, hut = 24 },
+	foothills = { hamlet = 0, burner = 30, pool = 50, lookout = 16 },
 }
-for id, s in MV.sites do
-	table.insert(MV_CLEAR, { s.x, s.z, SITE_R[id] or 24 })
-end
-for _, c in L.T.crossings() do
-	table.insert(MV_CLEAR, { c.x, c.z, c.span / 2 + 14 })
-end
 
-local mvValid: Valid = function(x, z)
-	if math.abs(x) > 780 or z < -786 or z > 780 then
-		return false
+local function landValid(id: string): Valid
+	local land = assert(Lands.get(id))
+	local L = assert(LandTerrain.get(id))
+	local clear: { { number } } = {}
+	for sid, site in LandTerrain.data(id).sites do
+		table.insert(clear, { site.x, site.z, SITE_R[id][sid] or 24 })
 	end
-	if L.T.roadDistance(x, z) < 4.5 or L.T.streamDistance(x, z) < 9 or L.T.lakeDistance(x, z) < 12 then
-		return false
+	for _, c in L.T.crossings() do
+		table.insert(clear, { c.x, c.z, c.span / 2 + 14 })
 	end
-	for _, c in MV_CLEAR do
-		if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < c[3] * c[3] then
+	return function(x, z)
+		if math.abs(x) > land.hx - 20 or math.abs(z) > land.hz - 14 then
 			return false
 		end
+		if L.T.roadDistance(x, z) < 4.5 or L.T.streamDistance(x, z) < 9 or L.T.lakeDistance(x, z) < 12 then
+			return false
+		end
+		for _, c in clear do
+			if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < c[3] * c[3] then
+				return false
+			end
+		end
+		if L.isWater(x, z) or L.slope(x, z, 3) > 0.28 then
+			return false
+		end
+		return L.height(x, z) < 24
 	end
-	if L.isWater(x, z) or L.slope(x, z, 3) > 0.28 then
-		return false
-	end
-	return L.height(x, z) < 24
 end
 
 -- Zones ----------------------------------------------------------------------------------------------------------------
@@ -249,8 +260,9 @@ for _, k in ORDER do
 	})
 end
 
--- Mill Vale: world points -> land-relative
-local function lp(pts: { { number } }): { { number } }
+-- world points -> a land's own
+local function lp(pts: { { number } }, id: string?): { { number } }
+	local land = assert(Lands.get(id or "millvale"))
 	local out = {}
 	for _, p in pts do
 		table.insert(out, { p[1] - land.x, p[2] - land.z })
@@ -262,7 +274,7 @@ local MV_BOUNDS = { hedge = 65, none = 35 }
 table.insert(zones, {
 	land = "millvale",
 	name = "seamWest",
-	poly = lp({ { -470, 606 }, { -96, 606 }, { -120, 700 }, { -150, 772 }, { -470, 772 } }),
+	poly = lp({ { -730, 606 }, { -96, 606 }, { -120, 700 }, { -150, 772 }, { -730, 772 } }),
 	angle = 0,
 	seed = 7101,
 	width = { 12, 15 },
@@ -330,6 +342,68 @@ table.insert(zones, {
 	bounds = MV_BOUNDS,
 })
 
+-- Owcze Pastwiska (west of the city): the downs between the Sheep Brook and the Shepherds' Road, and the strip
+-- between the road and the city's west edge (strips north-south, along the road)
+local SD_BOUNDS = { hedge = 40, wall = 40, none = 20 }
+table.insert(zones, {
+	land = "sheepdowns",
+	name = "westDownsNorth",
+	poly = lp({ { -930, -420 }, { -780, -420 }, { -770, 10 }, { -930, 10 } }, "sheepdowns"),
+	angle = 90,
+	seed = 8101,
+	width = { 12, 15 },
+	per = { 3, 5 },
+	len = { 60, 100 },
+	bounds = SD_BOUNDS,
+})
+table.insert(zones, {
+	land = "sheepdowns",
+	name = "westDownsSouth",
+	poly = lp({ { -920, 130 }, { -770, 130 }, { -780, 560 }, { -880, 560 } }, "sheepdowns"),
+	angle = 90,
+	seed = 8202,
+	width = { 12, 15 },
+	per = { 3, 5 },
+	len = { 60, 100 },
+	bounds = SD_BOUNDS,
+})
+table.insert(zones, {
+	land = "sheepdowns",
+	name = "byTheWalls",
+	poly = lp({ { -712, -520 }, { -604, -520 }, { -604, 580 }, { -712, 580 } }, "sheepdowns"),
+	angle = 90,
+	seed = 8303,
+	width = { 11, 14 },
+	per = { 3, 4 },
+	len = { 60, 110 },
+	bounds = SD_BOUNDS,
+})
+-- Podgórze (north of the city): Kamionka's fields east of the river and the meadow west of it, south of the valley
+-- road (strips east-west, along the valley)
+local FH_BOUNDS = { hedge = 50, wall = 35, none = 15 }
+table.insert(zones, {
+	land = "foothills",
+	name = "kamionka",
+	poly = lp({ { 60, -745 }, { 420, -790 }, { 440, -612 }, { 70, -612 } }, "foothills"),
+	angle = 0,
+	seed = 9101,
+	width = { 12, 15 },
+	per = { 3, 5 },
+	len = { 60, 100 },
+	bounds = FH_BOUNDS,
+})
+table.insert(zones, {
+	land = "foothills",
+	name = "westMeadow",
+	poly = lp({ { -500, -758 }, { -220, -772 }, { -200, -612 }, { -500, -612 } }, "foothills"),
+	angle = 0,
+	seed = 9202,
+	width = { 12, 15 },
+	per = { 3, 5 },
+	len = { 60, 100 },
+	bounds = FH_BOUNDS,
+})
+
 -- Sites (land-relative): hamlets and farmsteads, placed by hand on clear ground near the roads ------------------------
 
 local SITES = {
@@ -338,22 +412,26 @@ local SITES = {
 	{ land = "city", id = "ringHamletE", kind = "hamlet", x = 524, z = -238, rot = 90, n = 3, r = 30 },
 	-- Mill Vale: a hamlet on the Mill Road, one on the Wolf Road, a farmstead between the road and the river
 	{ land = "millvale", id = "millRoadHamlet", kind = "hamlet", x = -208, z = 772, rot = 72, n = 4, r = 38 },
-	{ land = "millvale", id = "wolfRoadHamlet", kind = "hamlet", x = -410, z = 728, rot = 290, n = 3, r = 34 },
+	{ land = "millvale", id = "wolfRoadHamlet", kind = "hamlet", x = -700, z = 700, rot = 90, n = 3, r = 34 },
 	{ land = "millvale", id = "riverFarm", kind = "farm", x = 30, z = 690, rot = 250, n = 0, r = 34 },
+	-- Owcze Pastwiska: Owczarnia's cottages round its green, a farmstead by the Shepherds' Road
+	{ land = "sheepdowns", id = "owczarnia", kind = "hamlet", x = -1072, z = 80, rot = 270, n = 4, r = 36 },
+	{ land = "sheepdowns", id = "roadFarm", kind = "farm", x = -790, z = -200, rot = 270, n = 0, r = 34 },
+	-- Podgórze: Kamionka's cottages round its green, a farmstead on the meadow west of the river
+	{ land = "foothills", id = "kamionka", kind = "hamlet", x = 190, z = -802, rot = 180, n = 4, r = 36 },
+	{ land = "foothills", id = "westFarm", kind = "farm", x = -300, z = -690, rot = 0, n = 0, r = 34 },
 }
 
 -- Generation -----------------------------------------------------------------------------------------------------------
 
 type Out = { strips: { any }, bounds: { any }, sites: { any } }
-local out: { [string]: Out } = {
-	city = { strips = {}, bounds = {}, sites = {} },
-	millvale = { strips = {}, bounds = {}, sites = {} },
-}
--- occupancy per land and layout ("live", "open"; Mill Vale only "open")
-local occ: { [string]: { [string]: { [number]: boolean } } } = {
-	city = { live = grid(), open = grid() },
-	millvale = { open = grid() },
-}
+local out: { [string]: Out } = { city = { strips = {}, bounds = {}, sites = {} } }
+-- occupancy per land and layout ("live", "open"; the lands only "open")
+local occ: { [string]: { [string]: { [number]: boolean } } } = { city = { live = grid(), open = grid() } }
+for _, id in LAND_IDS do
+	out[id] = { strips = {}, bounds = {}, sites = {} }
+	occ[id] = { open = grid() }
+end
 
 local function r1(v: number): number
 	return math.floor(v * 10 + 0.5) / 10
@@ -363,31 +441,25 @@ local function r4(v: number): number
 end
 
 -- The validity checks of a land: { layout name -> Valid }.
-local CHECKS: { [string]: { [string]: Valid } } = {
-	city = { live = cityValidLive, open = cityValidOpen },
-	millvale = { open = mvValid },
-}
+local CHECKS: { [string]: { [string]: Valid } } = { city = { live = cityValidLive, open = cityValidOpen } }
+for _, id in LAND_IDS do
+	CHECKS[id] = { open = landValid(id) }
+end
 
 for _, s in SITES do
 	-- a site's middle must be clear ground under every layout of its land
-	local lx, lz = if s.land == "city" then s.x else s.x - land.x, if s.land == "city" then s.z else s.z - land.z
+	local x, z = s.x, s.z
+	if s.land ~= "city" then
+		local at = assert(Lands.get(s.land))
+		x, z = x - at.x, z - at.z
+	end
 	for lay, check in CHECKS[s.land] do
-		if not check(lx, lz) then
+		if not check(x, z) then
 			error(`site {s.id} is not on clear ground ({lay})`)
 		end
 	end
-	local o = occ[s.land]
-	for _, g in o do
-		markCircle(
-			g,
-			if s.land == "city" then s.x else s.x - land.x,
-			if s.land == "city" then s.z else s.z - land.z,
-			s.r
-		)
-	end
-	local x, z = s.x, s.z
-	if s.land ~= "city" then
-		x, z = x - land.x, z - land.z
+	for _, g in occ[s.land] do
+		markCircle(g, x, z, s.r)
 	end
 	table.insert(out[s.land].sites, {
 		id = s.id,
@@ -452,7 +524,7 @@ local function run(
 	return bestA, bestB
 end
 
-local furlongs = { city = 0, millvale = 0 }
+local furlongs = { city = 0, millvale = 0, sheepdowns = 0, foothills = 0 }
 
 for _, zone in zones do
 	local rng = Rng.new(zone.seed)
@@ -617,14 +689,14 @@ end
 local lines = {
 	"--!strict",
 	"-- GENERATED by tools/maps/farmland_gen.luau (lune run tools/maps/farmland_gen.luau, then stylua). Do not edit by hand.",
-	'-- The farmland round the city (owner 2026-12-17): per land ("city": city-relative, "millvale": land-relative',
+	'-- The farmland round the city (owner 2026-12-17): per land ("city": city-relative, the lands: land-relative',
 	"-- studs) the crop strips (centre, length axis, length, width, crop, furlong), the furlongs' hedges, dry-stone walls",
 	'-- and fences (with their hedgerow trees) and the hamlets and farmsteads. `layout`: nil both, "open" only with the',
 	'-- open world, "live" only without it. Read through Logic/Farmland.',
 	"",
 	"return {",
 }
-for _, landId in { "city", "millvale" } do
+for _, landId in { "city", "millvale", "sheepdowns", "foothills" } do
 	local o = out[landId]
 	table.insert(lines, `\t{landId} = \{`)
 	table.insert(lines, "\t\tstrips = {")
@@ -639,7 +711,8 @@ for _, landId in { "city", "millvale" } do
 	table.insert(lines, "\t\tbounds = {")
 	for _, b in o.bounds do
 		local lay = if b.layout then `, layout = "{b.layout}"` else ""
-		local trees = ""
+		-- (every bound lists its trees, none too: the literal's rows keep one type, luau-lsp)
+		local trees = ", trees = {}"
 		if b.trees then
 			local ts = {}
 			for _, t in b.trees do

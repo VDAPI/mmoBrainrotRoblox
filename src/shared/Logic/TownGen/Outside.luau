@@ -338,12 +338,12 @@ end
 
 -- Forest band: trees on a jittered grid where max(|x|, |z|) passes forestStart (with a ragged edge), kept off
 -- the roads, the river, the farms, the windmill and the ruin. One Build per 100x100 tile.
--- Owner 2026-12-17: with the open world the band along the south edge gives way to the farmland that runs on into
--- Mill Vale (Logic/TownTerrain.southOpen, Data/Farmland); its east, west and north stay wooded.
+-- Owner 2026-12-17: with the open world the band along every edge the open world borders gives way to the farmland
+-- and meadows that run on into the lands and the Meadows (Logic/TownTerrain.openSides, Data/Farmland).
 local function forest(city: any, ground: Ground, out: { Build }, on: boolean?)
 	local o2 = city.outside
 	local start = o2.forestStart
-	local southOpen = TownTerrain.southOpen(on)
+	local sides = TownTerrain.openSides(on)
 	local half = city.size / 2
 	local spacing = 17
 	local clear: { { number } } = { { o2.windmill.x, o2.windmill.z, 30 }, { o2.ruin.x, o2.ruin.z, 22 } }
@@ -361,7 +361,7 @@ local function forest(city: any, ground: Ground, out: { Build }, on: boolean?)
 		while z < half do
 			local px = x + rng:float(-0.35, 0.35) * spacing
 			local pz = z + rng:float(-0.35, 0.35) * spacing
-			local edge = if southOpen then math.max(math.abs(px), -pz) else math.max(math.abs(px), math.abs(pz))
+			local edge = TownTerrain.shutEdge(px, pz, sides)
 			local ok = edge >= start + rng:float(-14, 14) and edge < half - 2
 			if ok then
 				for _, c in clear do

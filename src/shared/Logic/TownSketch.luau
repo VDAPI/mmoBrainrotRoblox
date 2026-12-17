@@ -104,10 +104,10 @@ function TownSketch.shapes(): { Shape }
 	end
 	local fs = city.outside.forestStart
 	local half = city.size / 2
-	local open = TownTerrain.southOpen()
+	local sides = TownTerrain.openSides()
 	for x = -half + 20, half - 20, 40 do
 		for z = -half + 20, half - 20, 40 do
-			local edge = if open then math.max(math.abs(x), -z) else math.max(math.abs(x), math.abs(z))
+			local edge = TownTerrain.shutEdge(x, z, sides)
 			if edge >= fs + 20 then
 				table.insert(out, { t = "circle", x = x, z = z, r = 28, c = "forest" })
 			end

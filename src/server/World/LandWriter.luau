@@ -1,6 +1,6 @@
 --!strict
--- Open world S4 (Data/WorldLayout): writes the lands (Data/Lands) — squares of ground a map owns
--- outside its own square (Mill Vale: the Meadows' land south of the city, behind Brama Wilcza and Brama Młyńska):
+-- Open world S4 (Data/WorldLayout): writes the lands (Data/Lands) — rectangles of ground a map owns
+-- outside its own square (the Meadows' Mill Vale, Owcze Pastwiska and Podgórze round the city):
 --   * the terrain (Logic/LandTerrain: the land's own shape blended into the neighbour's edge at every seam), clipped
 --     where a written map's square owns the column (WorldSeam.blockClip),
 --   * the invisible walls along its free edge (the rim's cliffs, Logic/MapRim),
@@ -75,13 +75,34 @@ local function writeLand(land: Lands.Land, root: Instance, pace: () -> ()): (num
 		return 0, 0
 	end
 	ctx.pace = pace
-	local blocks = TerrainWriter.write(ctx.origin, L.half, L.voxels, L.MATERIALS, {
+	-- owner 2026-12-17: a land is a rectangle; the writer walks the square of its longer side and every block is cut
+	-- to the rectangle plus the margin exactly (Logic/WorldFiller.written counts no overshoot), then off the
+	-- neighbours' squares (WorldSeam.blockClip)
+	local MARGIN = 64
+	local mx, mz = L.hx + MARGIN, L.hz + MARGIN
+	local seamClip = WorldSeam.blockClip(land.id)
+	local function clip(x0: number, z0: number, side: number): (number?, number, number, number)
+		local x1, z1, x2, z2 = x0, z0, x0 + side, z0 + side
+		if seamClip then
+			local a1, b1, a2, b2 = seamClip(x0, z0, side)
+			if a1 == nil then
+				return nil, 0, 0, 0
+			end
+			x1, z1, x2, z2 = a1, b1, a2, b2
+		end
+		x1, z1, x2, z2 = math.max(x1, -mx), math.max(z1, -mz), math.min(x2, mx), math.min(z2, mz)
+		if x2 <= x1 or z2 <= z1 then
+			return nil, 0, 0, 0
+		end
+		return x1, z1, x2, z2
+	end
+	local blocks = TerrainWriter.write(ctx.origin, math.max(L.hx, L.hz), L.voxels, L.MATERIALS, {
 		bottom = -24,
 		top = 48,
-		margin = 64,
+		margin = MARGIN,
 		topOf = L.blockTop,
 		pace = pace,
-		clip = WorldSeam.blockClip(land.id),
+		clip = clip,
 	})
 	pace()
 	local rim = L.T.rim
@@ -114,8 +135,7 @@ local function writeLand(land: Lands.Land, root: Instance, pace: () -> ()): (num
 		for _, sign in gen.signs do
 			Prefabs.signpost(ctx, sign.x, sign.z, sign.rot, sign.nameKey)
 		end
-		local h = L.half
-		Build.zone(ctx, "yellow", land.nameKey, -h, -h, h, h)
+		Build.zone(ctx, "yellow", land.nameKey, -L.hx, -L.hz, L.hx, L.hz)
 		for _, zone in gen.zones do
 			local r = zone.rect
 			Build.zone(ctx, "yellow", zone.nameKey, r[1], r[2], r[3], r[4])

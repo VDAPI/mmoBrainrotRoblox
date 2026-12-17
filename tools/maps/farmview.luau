@@ -69,7 +69,7 @@ local function sample(x: number, z: number): (number, string, number?)
 		return h, mat, if h < TownTerrain.WATER_LEVEL then TownTerrain.WATER_LEVEL else nil
 	end
 	local lx, lz = x - land.x, z - land.z
-	if math.abs(lx) <= land.half and math.abs(lz) <= land.half then
+	if math.abs(lx) <= land.hx and math.abs(lz) <= land.hz then
 		local h, info = L.sample(lx, lz)
 		local matFn = (L :: any).materialAt or L.T.materialAt
 		return h, matFn(lx, lz, h, L.slope(lx, lz, 2), info), L.water(lx, lz)

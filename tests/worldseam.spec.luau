@@ -2,8 +2,8 @@
 -- Open world S1 prototype, the city's east gate walked into the Meadows (Data/WorldWays city_meadows): the seam of the
 -- two terrain squares at world x 600 (Logic/WorldSeam: every column written by exactly one map, the boundary open
 -- only where the way crosses, the Meadows' rim walls clipped at the seam), the city's cutting from the gate to the
--- edge (Logic/TownWays: the moat untouched, a walkable floor reaching the seam height) and the Meadows' west canyon
--- cut through the rim to its west edge (Data/Terrain/meadows `variant`). Lune runs with the prototype off: the live
+-- edge (Logic/TownWays: the moat untouched, a walkable floor reaching the seam height) and the Meadows' west edge
+-- (Data/Terrain/meadows `variant`: owner 2026-12-17, open onto the city's square, the old canyon a road over meadow). Lune runs with the prototype off: the live
 -- layout must be unchanged, the prototype is built explicitly (`on = true`).
 
 local MapRim = require("../src/shared/Logic/MapRim")
@@ -77,10 +77,12 @@ describe("World seam: terrain blocks (prototype)", function()
 
 	it("writes the maps' own squares and far margins whole", function()
 		local cityClip = assert(WorldSeam.blockClip("city", true))
-		for bx = -664, 488, 64 do
+		for bx = -600, 488, 64 do
 			local x1, z1, x2, z2 = cityClip(bx, -24, 64)
 			expect({ x1, z1, x2, z2 }).toEqual({ bx, -24, bx + 64, 40 })
 		end
+		-- owner 2026-12-17: west of the city's square lies Owcze Pastwiska (Data/Lands sheepdowns): its own ground
+		expect((cityClip(-664, -24, 64))).toBeNil()
 		-- the block over the seam: cut back to it
 		local x1, _, x2 = cityClip(552, -24, 64)
 		expect({ x1, x2 }).toEqual({ 552, 600 })
@@ -97,24 +99,37 @@ describe("World seam: terrain blocks (prototype)", function()
 end)
 
 describe("World seam: boundary and walls (prototype)", function()
-	it("opens the city's east boundary only where the way crosses", function()
+	it("opens the city's boundary wherever an open square or a land touches it, and where a way crosses", function()
+		-- owner 2026-12-17 (Szepczące Łąki all round the city): the Meadows east, Podgórze north, Owcze Pastwiska
+		-- west, Mill Vale south: no invisible wall on any side of the city's square
 		local w = way("city_meadows")
-		local east = {}
-		for _, gap in WorldSeam.edgeGaps("city", true) do
-			if gap.side == "east" then
-				table.insert(east, gap)
+		local gaps = WorldSeam.edgeGaps("city", true)
+		for _, side in { "north", "south", "east", "west" } do
+			local list = {}
+			for _, gap in gaps do
+				if gap.side == side then
+					table.insert(list, gap)
+				end
+			end
+			expect({ side, #WorldSeam.wallPieces(-600, 600, list, side) }).toEqual({ side, 0 })
+		end
+		-- the east gate way's own crossing is listed too
+		local found = false
+		for _, gap in gaps do
+			if gap.side == "east" and math.abs((gap.from + gap.to) / 2 - 48) < 0.01 then
+				found = true
+				expect(gap.to - gap.from).toBeNear(2 * (w.half + WorldSeam.GAP_PAD), 0.01)
 			end
 		end
-		expect(#east).toBe(1)
-		expect((east[1].from + east[1].to) / 2).toBeNear(48, 0.01)
-		expect(east[1].to - east[1].from).toBeNear(2 * (w.half + WorldSeam.GAP_PAD), 0.01)
-		local pieces = WorldSeam.wallPieces(-600, 600, east, "east")
-		expect(#pieces).toBe(2)
-		expect(pieces[1][1]).toBe(-600)
-		expect(pieces[1][2]).toBeNear(48 - w.half - WorldSeam.GAP_PAD, 0.01)
-		expect(pieces[2][2]).toBe(600)
-		-- the other sides of the edge keep one whole wall unless a way crosses them
-		expect(#WorldSeam.wallPieces(-600, 600, east, "south")).toBe(1)
+		expect(found).toBe(true)
+		-- a square with no neighbour on a side keeps one whole wall there (the Meadows' south edge)
+		local south = {}
+		for _, gap in WorldSeam.edgeGaps("meadows", true) do
+			if gap.side == "south" then
+				table.insert(south, gap)
+			end
+		end
+		expect(#WorldSeam.wallPieces(600, 2616, south, "south")).toBe(1)
 	end)
 
 	it("splits walls around gaps and drops slivers", function()
@@ -223,24 +238,15 @@ describe("Meadows west canyon to the seam (prototype)", function()
 	local rim = MapRim.new(proto.rim)
 	local w = way("city_meadows")
 
-	it("meets the way at the west edge", function()
-		local edge = SEAM_X - MEADOWS_X
+	it("meets the way at the west edge, the ramp holding the seam height", function()
 		local found = false
 		for _, p in w.pts do
 			if p[1] == SEAM_X then
 				found = true
-				local canyon = proto.rim.canyons[1]
-				local hit = false
-				for _, q in canyon.pts do
-					if q[1] == edge and q[2] == p[2] then
-						hit = true
-					end
-				end
-				expect(hit).toBe(true)
 			end
 		end
 		expect(found).toBe(true)
-		expect(proto.halfCap).toBe(edge * -1)
+		expect(proto.halfCap).toBe((SEAM_X - MEADOWS_X) * -1)
 		-- the ramp holds the floor at the seam height from the first bend past the edge
 		local ramp = proto.ramps[#proto.ramps]
 		for i = 3, #ramp.pts do
@@ -249,21 +255,15 @@ describe("Meadows west canyon to the seam (prototype)", function()
 		expect(#proto.ramps).toBe(#MeadowsShape.variant(false).ramps + 1)
 	end)
 
-	it("has a floor through the rim and cliffs on both sides", function()
-		local floor = { { -904, 0 }, { -944, 20 }, { -978, 40 }, { -1006, 48 } }
-		for i = 1, #floor - 1 do
-			local a, b = floor[i], floor[i + 1]
-			local dx, dz = b[1] - a[1], b[2] - a[2]
-			local len = math.sqrt(dx * dx + dz * dz)
-			local nx, nz = -dz / len, dx / len
-			for t = 0, 1, 0.25 do
-				local x, z = a[1] + dx * t, a[2] + dz * t
-				expect(rim.signed(x, z) < -10).toBe(true)
-				-- past the floor and its foothill the rim rises (the cliff side of the canyon)
-				expect(rim.signed(x + nx * 40, z + nz * 40) > 0).toBe(true)
-				expect(rim.signed(x - nx * 40, z - nz * 40) > 0).toBe(true)
-			end
+	it("opens the west edge onto the city's square: the old canyon's floor is open meadow, no rim over it", function()
+		-- owner 2026-12-17 (Szepczące Łąki all round the city): the outline runs past the west edge from the north-west
+		-- mountains (over the smugglers' tunnel) to the reed lobe, the ground blends into the city's edge
+		expect(proto.westSeam).toBe(96)
+		for _, p in { { -904, 0 }, { -944, 20 }, { -978, 40 }, { -1006, 48 }, { -1000, -300 }, { -1000, 400 } } do
+			expect({ p[1], p[2], rim.signed(p[1], p[2]) < -10 }).toEqual({ p[1], p[2], true })
 		end
+		-- the north-west mountains stay
+		expect(rim.signed(-900, -700) > 0).toBe(true)
 	end)
 
 	it("ends at the first point of the way inside the Meadows' land", function()

@@ -23,7 +23,20 @@ local function openWorldGround(x: number, z: number): boolean
 		end
 	end
 	local _, w = PassTerrain.overlay(PASSES, x, z, 0)
-	return w > 0 or z > 480
+	if w > 0 or math.abs(z) > 480 or math.abs(x) > 480 then
+		return true
+	end
+	-- owner 2026-12-17 (Szepczące Łąki round the city): every side opens onto the lands and the Meadows (no outer rim)
+	-- and the northern ridge sinks to TownTerrain.OPEN_RIDGE_Y; plan.py keeps the rim and the high ridge
+	for _, plateau in Town.city.terrain.plateaus do
+		if plateau.id == "ridge" then
+			local inRidge = TownGeom.inPoly(plateau.poly, x, z)
+			if inRidge or TownGeom.edgeDist(plateau.poly, x, z) < TownTerrain.OPEN_RIDGE_BLEND then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 T.describe("TownTerrain", function()
@@ -35,7 +48,7 @@ T.describe("TownTerrain", function()
 				continue
 			end
 			-- 2026-12-17 (one world): outside the walls the open world's ways reshape the plan's ground (the gates'
-			-- cuttings, Logic/TownWays; Wolf Gorge, Logic/PassTerrain; the south edge open onto Mill Vale), plan.py not
+			-- cuttings, Logic/TownWays; Wolf Gorge, Logic/PassTerrain; the open edges and the low ridge), plan.py not
 			if openWorldGround(v[1], v[2]) then
 				continue
 			end

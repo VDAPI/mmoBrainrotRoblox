@@ -1,12 +1,16 @@
 --!strict
 -- Open world S1 (Data/WorldLayout, docs/zespol/swiat/PLAN.md §3, §6): Wolf Gorge, the walked pass from the
--- city's north-west gate to Duskwood (Logic/PassTerrain, Data/Terrain/Passes, Data/WorldWays). With the prototype on,
--- the ground a walker crosses is the city's outside terrain (Logic/TownTerrain), the strip between the maps
--- (Logic/PassGap) and Duskwood's terrain with its new south canyon (Logic/RegionTerrain): the floor is walkable all
--- the way, the walls stand tall, the three terrains meet without a step, the invisible walls keep off the floor and
--- the city's edge opens between them (the only world since 2026-12-17).
+-- city's north-west gate to Duskwood (Logic/PassTerrain, Data/Terrain/Passes, Data/WorldWays). Owner 2026-12-17
+-- (Szepczące Łąki round the city): the ground a walker crosses is the city's cutting through its low northern ridge
+-- (Logic/TownWays), Podgórze's road over the meadow (Data/Lands foothills, Logic/LandTerrain; no strip between the
+-- squares any more) and Duskwood's terrain with its south canyon (Logic/RegionTerrain), the only part the pass shapes:
+-- the floor is walkable all the way, the canyon's walls stand tall, the three grounds meet without a step, the
+-- invisible walls keep off the floor (the only world since 2026-12-17).
 
 local Areas = require("../src/shared/Data/Areas")
+local CityGround = require("../src/shared/Logic/CityGround")
+local LandTerrain = require("../src/shared/Logic/LandTerrain")
+local Lands = require("../src/shared/Data/Lands")
 local PassGap = require("../src/shared/Logic/PassGap")
 local PassTerrain = require("../src/shared/Logic/PassTerrain")
 local Passes = require("../src/shared/Data/Terrain/Passes")
@@ -27,8 +31,11 @@ local shape = Passes[ID]
 local OFF = assert(WorldLayout.offset("duskwood", true))
 local dusk = RegionTerrain.new(Shapes.byMap.duskwood, Areas.byMap.duskwood, { open = true })
 local duskOff = RegionTerrain.new(Shapes.byMap.duskwood, Areas.byMap.duskwood)
-local gap = assert(PassGap.all(true)[1], "the strip between the city and Duskwood")
-local R = gap.rect
+local cityGround = CityGround.open()
+local foothills = assert(Lands.get("foothills"))
+local FH = assert(LandTerrain.get("foothills"))
+local CITY_EDGE = -Town.city.size / 2
+local DUSK_EDGE = foothills.z - foothills.hz
 
 local function way(): WorldWays.Way
 	for _, w in WorldWays do
@@ -39,15 +46,15 @@ local function way(): WorldWays.Way
 	error("no way " .. ID)
 end
 
--- The ground a walker stands on in the open world (world studs): the city north of its written edge, the region
--- south of its own, the strip between.
+-- The ground a walker stands on in the open world (world studs): the city's square with its cuttings, Podgórze,
+-- Duskwood past Podgórze's north edge.
 local function ground(x: number, z: number): number
-	if z >= R.z1 then
-		return TownTerrain.openHeight(x, z)
-	elseif z <= R.z0 then
-		return dusk.height(x - OFF.x, z - OFF.z)
+	if z >= CITY_EDGE then
+		return cityGround(x, z)
+	elseif z >= DUSK_EDGE then
+		return FH.worldHeight(x, z)
 	end
-	return gap.height(x, z)
+	return dusk.height(x - OFF.x, z - OFF.z)
 end
 
 local function walkLine(off: number, from: number, to: number): { { number } }
@@ -112,7 +119,8 @@ describe("Wolf Gorge: data", function()
 end)
 
 describe("Wolf Gorge: the floor", function()
-	local s0 = pass.at(shape.enter[1])
+	-- from the cutting past the gate's drawbridge (the way's point 3) to Duskwood's forest
+	local s0 = pass.at({ 3, 0 })
 	local s1 = pass.line.length
 
 	it("is walkable from the city's road to Duskwood's forest, on the middle and on both sides", function()
@@ -162,14 +170,17 @@ describe("Wolf Gorge: the floor", function()
 		end
 	end)
 
-	it("widens into a hollow and narrows twice", function()
-		local widest, narrowest = 0, math.huge
-		for s = 0, pass.line.length, 4 do
-			widest = math.max(widest, pass.halfAt(s))
-			narrowest = math.min(narrowest, pass.halfAt(s))
+	it("shapes only Duskwood's side: no weight in the city's square or over Podgórze", function()
+		for _, p in walkLine(0, 0, pass.line.length) do
+			-- (it fades in from the way's point 10, z -936, to Duskwood's edge, where Podgórze's ground gives way)
+			if p[2] > way().pts[10][2] + 4 then
+				expect({ p[1], p[2], pass.weight(p[1], p[2]) < 1e-3 }).toEqual({ p[1], p[2], true })
+			end
 		end
-		expect(widest >= 36).toBe(true)
-		expect(narrowest <= 12.5).toBe(true)
+		expect(#PassGap.all(true) >= 1).toBe(true) -- the other passes keep their strips
+		for _, g in PassGap.all(true) do
+			expect(g.pass.id ~= ID).toBe(true)
+		end
 	end)
 
 	it("never shows a straight view through: no stretch of 400 studs runs straight", function()
@@ -213,34 +224,36 @@ describe("Wolf Gorge: the walls", function()
 			end
 			s += 6
 		end
-		expect(checked > 400).toBe(true)
+		expect(checked > 60).toBe(true)
 	end)
 end)
 
 describe("Wolf Gorge: the seams", function()
-	it("meets the city's terrain at its written edge", function()
-		for x = R.x0, R.x1, 8 do
-			expect(gap.height(x, R.z1)).toBeNear(TownTerrain.openHeight(x, R.z1), 1e-6)
-		end
-	end)
-
-	it("meets Duskwood's terrain at its written edge", function()
-		for x = R.x0, R.x1, 8 do
-			expect(gap.height(x, R.z0)).toBeNear(dusk.height(x - OFF.x, R.z0 - OFF.z), 1e-6)
-		end
-	end)
-
-	it("lies between the maps' written squares", function()
-		expect(R.z1).toBe(-(Town.city.size / 2 + PassGap.CITY_MARGIN))
-		expect(R.z0).toBe(OFF.z + PassGap.writtenMax(dusk.HALF, dusk.shape.writer.margin))
-		expect(R.z0 < R.z1).toBe(true)
-		expect(R.x0 % 4 + R.x1 % 4).toBe(0)
-		-- the gorge crosses the strip inside its x range, mountains included
-		for _, p in walkLine(0, 0, pass.line.length) do
-			if p[2] < R.z1 and p[2] > R.z0 then
-				expect(p[1] - pass.halfAt(p[3]) - 120 > R.x0).toBe(true)
-				expect(p[1] + pass.halfAt(p[3]) + 120 < R.x1).toBe(true)
+	-- the way's x where it crosses the line z
+	local function wayX(z: number): number
+		local pts = way().pts
+		for i = 1, #pts - 1 do
+			local a, b = pts[i], pts[i + 1]
+			if (a[2] - z) * (b[2] - z) <= 0 and a[2] ~= b[2] then
+				return a[1] + (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2])
 			end
+		end
+		error(`the way never crosses z {z}`)
+	end
+
+	it("the city's cutting meets Podgórze's road at the city's north edge", function()
+		local x0 = wayX(CITY_EDGE)
+		for x = x0 - 12, x0 + 12, 4 do
+			expect(math.abs(cityGround(x, CITY_EDGE + 1) - FH.worldHeight(x, CITY_EDGE - 1)) < 2.5).toBe(true)
+		end
+		expect(math.abs(cityGround(x0, CITY_EDGE + 1) - assert(way().seamY)) < 1.5).toBe(true)
+	end)
+
+	it("Podgórze's road meets the canyon's floor at Duskwood's edge", function()
+		local x0 = wayX(DUSK_EDGE)
+		for x = x0 - 8, x0 + 8, 4 do
+			local d = dusk.height(x - OFF.x, DUSK_EDGE - 2 - OFF.z)
+			expect(math.abs(FH.worldHeight(x, DUSK_EDGE + 1) - d) < 3).toBe(true)
 		end
 	end)
 
@@ -255,7 +268,7 @@ describe("Wolf Gorge: the invisible walls", function()
 	local walls = pass.walls()
 
 	it("keep off the floor on both sides, without gaps", function()
-		expect(#walls > 100).toBe(true)
+		expect(#walls > 20).toBe(true)
 		for _, w in walls do
 			for _, t in { 0, 0.5, 1 } do
 				local x, z = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
@@ -271,14 +284,6 @@ describe("Wolf Gorge: the invisible walls", function()
 			end
 		end
 		expect(breaks).toBe(1) -- the step from one side's list to the other's
-	end)
-
-	it("open a gap in the city's north edge between them, around the floor", function()
-		local lo, hi = pass.edgeGap(-Town.city.size / 2)
-		assert(lo and hi, "the walls cross the city's edge")
-		local d, s = pass.near((lo + hi) / 2, -Town.city.size / 2)
-		expect(d < 6).toBe(true)
-		expect(hi - lo).toBeBetween(2 * pass.halfAt(s), 2 * pass.halfAt(s) + 4 * shape.walls.gap)
 	end)
 
 	it("leave the walk free of every wall, Duskwood's rim walls included", function()
