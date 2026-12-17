@@ -283,6 +283,46 @@ local shape: Types.Shape = {
 		{ x = 320, z = -110, rx = 176, rz = 112, rot = 8, depth = 3, flat = 0.3 }, -- Misty Crossroads
 		{ x = -606, z = 650, rx = 40, rz = 30, rot = 40, depth = 2, flat = 0.4 }, -- the gorge floor by the lost camp
 	},
+	-- exp-bor (2026-12-17, PLAN §12 "Mroczny Bór nigdy płaski"; open world only, Logic/RegionTerrain `open`): the
+	-- flattest hunting grounds get terraces (flat-topped knolls the groups roam on), hillocks and gullies, all 40+
+	-- studs off the roads (their graded profiles stay as they are), off the sites, caves, hideouts and story places
+	openRelief = {
+		hills = {
+			-- Werewolf Thicket: two terraces and a knoll among the humps
+			{ x = -670, z = -90, rx = 55, rz = 40, rot = 20, h = 9, flat = 0.55 },
+			{ x = -560, z = 280, rx = 58, rz = 44, rot = -15, h = 9, flat = 0.5 },
+			{ x = -730, z = 380, rx = 46, rz = 40, rot = 0, h = 7, flat = 0.45 },
+			-- Haunted Ruins: the old garden terraces west of the manor
+			{ x = -270, z = -640, rx = 58, rz = 44, rot = 10, h = 9, flat = 0.55 },
+			{ x = -370, z = -470, rx = 40, rz = 54, rot = 0, h = 9, flat = 0.5 },
+			{ x = -70, z = -660, rx = 44, rz = 36, rot = 30, h = 8, flat = 0.45 },
+			-- Heart of the Forest: knolls on the hollow's rim
+			{ x = -130, z = 240, rx = 44, rz = 36, rot = 0, h = 9, flat = 0.45 },
+			{ x = -60, z = 600, rx = 48, rz = 40, rot = 20, h = 8, flat = 0.5 },
+			{ x = 220, z = 680, rx = 46, rz = 38, rot = -10, h = 8, flat = 0.5 },
+			-- Cultist Village: high ground round the clearing
+			{ x = 410, z = -730, rx = 50, rz = 34, rot = 0, h = 8, flat = 0.5 },
+			{ x = 750, z = -560, rx = 36, rz = 50, rot = 0, h = 9, flat = 0.5 },
+			-- Misty Crossroads: terraces on the bowl's rim (the flattest ground of the Duskwood)
+			{ x = 112, z = -210, rx = 42, rz = 60, rot = 0, h = 10, flat = 0.55 },
+			{ x = 300, z = -250, rx = 52, rz = 28, rot = 8, h = 7, flat = 0.5 },
+			{ x = 470, z = -225, rx = 32, rz = 38, rot = 0, h = 8, flat = 0.5 },
+			-- Troll Swamp: the dry west bank rises in two steps
+			{ x = 335, z = 440, rx = 36, rz = 56, rot = 0, h = 9, flat = 0.5 },
+			{ x = 335, z = 690, rx = 36, rz = 56, rot = 0, h = 8, flat = 0.5 },
+			-- Witch Marsh: a knoll over its west end
+			{ x = -190, z = 110, rx = 34, rz = 50, rot = 0, h = 7, flat = 0.5 },
+		},
+		basins = {
+			-- gullies (narrow, steep-sided dells) through the Thicket, the Ruins' forest, the village's back and the
+			-- Crossroads
+			{ x = -680, z = 300, rx = 44, rz = 11, rot = 0, depth = 6, flat = 0.2 },
+			{ x = -560, z = -150, rx = 56, rz = 11, rot = -20, depth = 5, flat = 0.2 },
+			{ x = -280, z = -340, rx = 64, rz = 12, rot = 60, depth = 6, flat = 0.2 },
+			{ x = 610, z = -690, rx = 52, rz = 11, rot = 15, depth = 5, flat = 0.2 },
+			{ x = 205, z = -150, rx = 46, rz = 10, rot = 70, depth = 5, flat = 0.2 },
+		},
+	},
 	marshes = {
 		{
 			-- Troll Swamp

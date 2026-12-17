@@ -142,6 +142,9 @@ export type Crossing = {
 
 export type Terrain = {
 	map: string,
+	-- exp-bor (2026-12-17): built as a part of the open world (Options.open with walked passes into it); generators
+	-- gate their open-world-only dressing on it, so it always matches the ground it stands on
+	open: boolean,
 	shape: ShapeTypes.Shape,
 	areas: AreaTypes.MapAreas,
 	VOXEL: number,
@@ -324,6 +327,23 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	local OFFSET = WorldLayout.offset(shape.map, true) or { x = 0, z = 0 }
 	if #PASSES == 0 then
 		OPEN = false
+	end
+	-- exp-bor (2026-12-17, PLAN §12 "never flat"): the open world adds the shape's `openRelief` (terraces, hillocks and
+	-- gullies inside the hunting grounds) to its hills and basins; the live map keeps its own lists
+	local HILLS: { ShapeTypes.Hill } = shape.hills
+	local BASINS: { ShapeTypes.Basin } = shape.basins
+	local relief = shape.openRelief
+	if OPEN and relief then
+		HILLS = table.clone(shape.hills)
+		BASINS = table.clone(shape.basins)
+		local moreHills: { ShapeTypes.Hill } = relief.hills or {}
+		local moreBasins: { ShapeTypes.Basin } = relief.basins or {}
+		for _, hill in moreHills do
+			table.insert(HILLS, hill)
+		end
+		for _, b in moreBasins do
+			table.insert(BASINS, b)
+		end
 	end
 	local LAKE = shape.lakeLevel
 	local VALLEY = if shape.valley then shape.valley.slope else 0.17
@@ -649,7 +669,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	local function hills(x: number, z: number): number
 		local add = 0
-		for _, hill in shape.hills do
+		for _, hill in HILLS do
 			local reach = math.max(hill.rx, hill.rz)
 			if math.abs(x - hill.x) < reach and math.abs(z - hill.z) < reach then
 				local d = TerrainLayers.ellipse(hill.x, hill.z, hill.rx, hill.rz, hill.rot, x, z)
@@ -763,7 +783,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	local function basins(x: number, z: number): (number, number)
 		local sub, weight = 0, 0
-		for _, b in shape.basins do
+		for _, b in BASINS do
 			local reach = math.max(b.rx, b.rz)
 			if math.abs(x - b.x) < reach and math.abs(z - b.z) < reach then
 				local d = TerrainLayers.ellipse(b.x, b.z, b.rx, b.rz, b.rot, x, z)
@@ -1684,6 +1704,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	local T = {} :: Terrain
 	T.map = areas.map
+	T.open = OPEN
 	T.shape = shape
 	T.areas = areas
 	T.VOXEL = RegionTerrain.VOXEL
@@ -2471,6 +2492,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 end
 
 local cache: { [string]: Terrain } = {}
+-- exp-bor (2026-12-17): layout forced per map by the tests (nil = the place's switch, Data/WorldLayout)
+local forced: { [string]: boolean? } = {}
 
 -- Height function of a shaped region (nil for maps without Data/Terrain/<map>), built once per map.
 function RegionTerrain.get(mapId: string): Terrain?
@@ -2483,9 +2506,21 @@ function RegionTerrain.get(mapId: string): Terrain?
 	if not shape or not areas then
 		return nil
 	end
-	local terrain = RegionTerrain.new(shape, areas, { open = WorldLayout.isOpen(mapId) })
+	local open = forced[mapId]
+	if open == nil then
+		open = WorldLayout.isOpen(mapId)
+	end
+	local terrain = RegionTerrain.new(shape, areas, { open = open })
 	cache[mapId] = terrain
 	return terrain
+end
+
+-- exp-bor (2026-12-17): tests build a map under the open-world layout (Lune never sees the place's switch): `on` true
+-- / false forces it, nil goes back to the place's switch; the cached terrain is dropped either way (generators that
+-- cache their own output, e.g. DuskwoodGen.reset, drop theirs too).
+function RegionTerrain.forceLayout(mapId: string, on: boolean?)
+	forced[mapId] = on
+	cache[mapId] = nil
 end
 
 -- Whether a map has a shaped region terrain.

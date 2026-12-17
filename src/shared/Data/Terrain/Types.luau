@@ -358,6 +358,8 @@ export type Shape = {
 	plateaus: { Plateau },
 	gorges: { Gorge },
 	basins: { Basin },
+	-- exp-bor (2026-12-17): extra relief only the open-world layout builds (Logic/RegionTerrain `open`)
+	openRelief: { hills: { Hill }?, basins: { Basin }? }?,
 	marshes: { Marsh },
 	flats: { Flat },
 	ramps: { Ramp },

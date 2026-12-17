@@ -280,6 +280,22 @@ function AreaSpawns.randomSpot(
 	return nil, nil
 end
 
+-- exp-bor (2026-12-17, Logic/PackMove): whether a moving pack of the area may walk through a map-relative point: the
+-- group rules without the roads (a patrol crosses them: a fight on the way, PLAN §11), on dry walkable ground.
+function AreaSpawns.patrolOk(def: AreaTypes.MapAreas, x: number, z: number): boolean
+	local circles = CIRCLES[def]
+	if not circles then
+		circles = { caveCircles(def), AreaSpawns.reservedCircles(def) }
+		CIRCLES[def] = circles
+	end
+	return not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
+		and not inCircles(def.avoid, x, z, 0)
+		and not inCircles(circles[1], x, z, 0)
+		and not inCircles(circles[2], x, z, 0)
+		and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE / 2)
+		and MapTerrain.walkable(def.map, x, z, 4)
+end
+
 -- A fresh group of an area: its size from the profile's weights (GROUP_SIZE_WEIGHTS without one) and its members
 -- mixed from the area's kinds (the first is the main kind, the others repeat it 65 % of the time).
 -- Open world (Logic/GroundSpawns): `sizes` replaces the profile's size weights, `kind` makes every member that kind.

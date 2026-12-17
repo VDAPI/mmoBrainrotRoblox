@@ -8088,3 +8088,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `GroundProps` rysuje), klient-only bez kolizji (poza pniem drzewa wycia), bez świateł; budżet 650 części klienta
   i 8 serwera na expowisko; `maxParts` Łąk bez zmian (serwer +3 części, drzewa ustępują scenom). Nic z krwią: kości
   wybielone, padlina = kości i pióra, miód bursztynowy.
+- 2026-12-17 (exp-bor, Bór jako dom potworów, PLAN §10–§12): tylko w otwartym świecie (`RegionTerrain` `T.open`, testy
+  `RegionTerrain.forceLayout`). Sceny expowisk (`DuskwoodGen/Homes`) stoją obok istniejących landmarków, poza drogami,
+  punktami grup i miejscami fabuły, budżet 340 części / 16 shell na expowisko (maxParts 4100 bez zmian). Kultyści mają
+  własny znak (otwarty pierścień, kreska w szczelinie, trzy kropki), żadnych prawdziwych symboli.
+- 2026-12-17 (exp-bor): rzeźba wyżyny (`openRelief`: tarasy, pagórki, wąwozy) tylko przez listy wzgórz i niecek
+  regionu, 40+ studów od dróg (profil dróg bez zmian), poza miejscami fabuły; spawny generowane w prototypie liczą się
+  na nowym terenie (żywa gra bez zmian).
+- 2026-12-17 (exp-bor): watahy/patrole = nowe grupy expowiska (`Data/HuntPacks`, wspólna logika `Logic/PackMove`), dodane
+  do dzisiejszych grup tylko w otwartym świecie; członkowie idą wspólną pętlą (`Monster.SetPatrol`, sloty formacji),
+  walczą razem jak każda grupa. Bór ~227 → ~363 potworów (×1,6).

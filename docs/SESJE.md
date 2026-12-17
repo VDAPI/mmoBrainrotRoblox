@@ -17835,3 +17835,12 @@ Tylko z `VaelOpenWorld` (testy budują z `on`): każde z 9 expowisk Łąk dostaj
 - Scenografia: `Logic/MeadowsGen/Grounds.luau` (planer: w prostokącie expowiska, poza drogami, wodą, posterunkami
   i pętlami, na gruncie, w budżecie), `GroundProps.luau` (sceny), `MeadowsGen/init.luau` (`setOpenWorld` dla testów).
 - Test: `tests/meadowsgrounds.spec.luau` (nowy).
+### exp-bor: expowiska Boru jako dom potworów (2026-12-17)
+- Tylko otwarty świat. 9 expowisk ze scenami w stylu frakcji (legowiska i kości wilków, miód i barłogi niedźwiedzi,
+  mury i błędne ognie ruin, zgniłe pnie i kręgi grzybów, ołtarze/sztandary/kręgi kultu z wymyślonym znakiem, chaty na
+  palach i suszarnie ryb trolli, fiolki, kotły i klatki z nieudanymi eksperymentami wiedźm, drzewa nietoperzy),
+  rzeźba wyżyny w płaskich expowiskach, 2–4 ruchome watahy/patrole po 4–8 na expowisko.
+- Pliki: `Logic/DuskwoodGen/{Homes,init}.luau`, `Logic/PackMove.luau` (nowy, ogólny), `Data/HuntPacks.luau` (nowy),
+  `Logic/RegionTerrain.luau` (`openRelief`, `T.open`, `forceLayout`), `Data/Terrain/{duskwood,Types}.luau`,
+  `Logic/AreaSpawns.luau` (`patrolOk`), `server/Services/MonsterService.luau`, `tools/balance_reasons.luau`, testy
+  `duskwoodhomes.spec`, `packmove.spec` (nowe).

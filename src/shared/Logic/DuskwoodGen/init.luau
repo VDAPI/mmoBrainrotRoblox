@@ -24,6 +24,7 @@ local Env = require("@self/Env")
 local FishingSpots = require("./FishingSpots")
 local Flora = require("./WorldGen/Flora")
 local Heart = require("@self/Heart")
+local Homes = require("@self/Homes")
 local Hollow = require("@self/Hollow")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
@@ -56,6 +57,8 @@ local SHAPE = Shapes.byMap.duskwood
 local cache: { Build }? = nil
 local treeCache: { Flora.TreeInfo } = {}
 local env: Env.Env? = nil
+local homeParts: { [string]: { pieces: number, shell: number, scenes: number } } = {}
+local nodeCache: { NodePlacement }? = nil
 
 local function envOf(): Env.Env
 	if not env then
@@ -297,6 +300,8 @@ function DuskwoodGen.all(): { Build }
 		table.insert(out, b :: any)
 	end
 	Dress.all(e, out) -- W15-16 part 2: warning amulets, lily pads, ground mist
+	-- exp-bor (2026-12-17, PLAN §10-§12): open world only, the scenes that make every hunting ground its monsters' home
+	homeParts = if e.T.open then Homes.all(e, out) else {}
 	local tiles, trees = Flora.forest({
 		ctx = e.ctx,
 		ground = e.T,
@@ -322,6 +327,22 @@ function DuskwoodGen.all(): { Build }
 	treeCache = trees
 	cache = out
 	return out
+end
+
+-- exp-bor (2026-12-17): pieces, shell parts and scenes of the hunting grounds' homes per area (empty off the open
+-- world; DuskwoodGen/Homes).
+function DuskwoodGen.homeParts(): { [string]: { pieces: number, shell: number, scenes: number } }
+	DuskwoodGen.all()
+	return homeParts
+end
+
+-- exp-bor (2026-12-17): drops every cached output (tests switch the layout with RegionTerrain.forceLayout first).
+function DuskwoodGen.reset()
+	cache = nil
+	treeCache = {}
+	env = nil
+	homeParts = {}
+	nodeCache = nil
 end
 
 -- Big trees (x, z, kind).
@@ -474,8 +495,6 @@ local function nodeRules(e: Env.Env): { NodeRule }
 		},
 	}
 end
-
-local nodeCache: { NodePlacement }? = nil
 
 local function blocked(e: Env.Env, x: number, z: number): boolean
 	if AreaSpawns.nearRoad(e.areas.roads, x, z, 6) then
