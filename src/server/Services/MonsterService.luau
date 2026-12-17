@@ -12,6 +12,9 @@
 --     SLEEP_DESPAWN seconds with nobody fighting are removed and spawn fresh on the next wake
 --   * AI ticks at Combat.aiTickRate per monster, staggered across frames
 --   * Config.MaxActiveMonsters caps the number of live monsters on the server
+--   * open world (Data/WorldLayout, Logic/GroundSpawns; the spawners carry `role` only then): a hunting ground's
+--     packs walk their loop together (the first member in front), camps and ambushes wait at their posts, a fight with
+--     one side of an ambush pulls the other, and the ground's groups roll their sizes from its own weights
 -- Combat resolution (attacks, abilities, rewards) is plugged in by CombatService via SetCombatHandlers.
 
 local Players = game:GetService("Players")
@@ -22,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local AreaSpawns = require(Shared.Logic.AreaSpawns)
+local GroundSpawns = require(Shared.Logic.GroundSpawns)
 local Areas = require(Shared.Data.Areas)
 local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
@@ -99,6 +103,9 @@ type SpawnerRuntime = {
 	leaderKind: string?,
 	leaderAt: number?,
 	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
+	-- open world: a pack's walk along its loop (data.route) and when it was last moved (os.clock)
+	walk: GroundSpawns.Walk?,
+	walkAt: number?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -119,6 +126,7 @@ local spawners: { SpawnerRuntime } = {}
 local monsters: { Monster.Monster } = {}
 local nextTick: { [Monster.Monster]: number } = {}
 local spawnerOf: { [Monster.Monster]: SpawnerRuntime } = {}
+local spawnerById: { [string]: SpawnerRuntime } = {} -- open world: an ambush finds its partner across the road
 local random = Random.new()
 local rng = Rng.new(math.floor(os.clock() * 1000) % 2147483647 + 1)
 
@@ -312,6 +320,16 @@ local context: Monster.Context = {
 		end
 		if called then
 			for _, member in called.alive do
+				if member:IsAlive() and member.threat[player] == nil then
+					member:AddThreat(player, 0)
+				end
+			end
+		end
+		-- open world: the ambush across the road runs out too (its own members' engage pulls this side back: no-op,
+		-- they already have the player)
+		local partner = spawner.data.partner and spawnerById[spawner.data.partner]
+		if partner then
+			for _, member in partner.alive do
 				if member:IsAlive() and member.threat[player] == nil then
 					member:AddThreat(player, 0)
 				end
@@ -736,9 +754,20 @@ local function spawnMember(
 	local range = spawner.level or data.level
 	local level = random:NextInteger(range.min, range.max)
 	local facing = CFrame.Angles(0, random:NextNumber() * math.pi * 2, 0)
-	return MonsterService.SpawnAt(kind, variant, level, CFrame.new(at) * facing, spawner, attributes, nil, {
+	local post = data.post == true
+	local monster = MonsterService.SpawnAt(kind, variant, level, CFrame.new(at) * facing, spawner, attributes, nil, {
 		grounded = grounded,
 	})
+	-- open world: a camp's or an ambush's members wait where they stand (no wandering); an ambush watches the whole
+	-- road from its cover (MeadowsGrounds AMBUSH.aggro)
+	if monster and post then
+		monster.hold = true
+		local cfg = GroundSpawns.rules(spawner.mapId)
+		if cfg and data.partner then
+			monster.stats.aggroRange = math.max(monster.stats.aggroRange, cfg.AMBUSH.aggro)
+		end
+	end
+	return monster
 end
 
 -- 2026-12-09: brings back the members of a group that died while others of it live (spawner.kinds minus the living).
@@ -823,9 +852,20 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 			kinds = AreaSpawns.rollGroup(
 				spawner.area,
 				rng,
-				liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds)
+				liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds),
+				data.sizes,
+				data.kind
 			)
-			spawner.origin = pickSpot(spawner)
+			-- open world: a post keeps its point, a pack comes back where its walk is
+			local walk = spawner.walk
+			if data.post then
+				spawner.origin = spawner.offset + Vector3.new(data.position.x, data.position.y, data.position.z)
+			elseif data.route and walk then
+				local y = MapTerrain.height(spawner.mapId, walk.x, walk.z) or data.position.y
+				spawner.origin = spawner.offset + Vector3.new(walk.x, y, walk.z)
+			else
+				spawner.origin = pickSpot(spawner)
+			end
 			spawner.level = AreaSpawns.levelRange(spawner.area.lv, kinds)
 		elseif spawner.cave then
 			kinds = AreaSpawns.rollCaveGroup(
@@ -917,6 +957,49 @@ local function groupIdle(spawner: SpawnerRuntime): boolean
 	return true
 end
 
+-- Open world (Logic/GroundSpawns): moves an idle pack's centre along its loop at PACK_WALK.speedShare of its slowest
+-- member's walk and its members after it in formation (the pack leader Elite in front, else the first member); on a
+-- waypoint they rest and wander round their places. A pack in a fight (or going home) waits where it is.
+local function walkPack(spawner: SpawnerRuntime, now: number)
+	local route, walk = spawner.data.route, spawner.walk
+	local cfg = GroundSpawns.rules(spawner.mapId)
+	if not route or not walk or not cfg then
+		return
+	end
+	local last = spawner.walkAt or now
+	spawner.walkAt = now
+	if #spawner.alive == 0 or not groupIdle(spawner) then
+		return
+	end
+	local slowest = math.huge
+	for _, member in spawner.alive do
+		slowest = math.min(slowest, member.def.moveSpeed * member.speedFactor)
+	end
+	local rules = cfg.PACK_WALK
+	local speed = slowest * Combat.wanderSpeedMul * rules.speedShare
+	GroundSpawns.step(route, walk, math.min(now - last, 3), speed, function(): number
+		return rules.pause.min + random:NextNumber() * (rules.pause.max - rules.pause.min)
+	end)
+	local base = spawner.origin.Y - spawner.offset.Y
+	spawner.origin = spawner.offset
+		+ Vector3.new(walk.x, MapTerrain.height(spawner.mapId, walk.x, walk.z) or base, walk.z)
+	local hx, hz = GroundSpawns.heading(route, walk)
+	local order: { [Monster.Monster]: number } = {}
+	for i, member in spawner.alive do
+		order[member] = if member.variant == "elite" then 0 else i
+	end
+	local members = table.clone(spawner.alive)
+	table.sort(members, function(a, b)
+		return order[a] < order[b]
+	end)
+	for i, member in members do
+		local ox, oz = GroundSpawns.slot(i, hx, hz, rules.spacing)
+		local x, z = walk.x + ox, walk.z + oz
+		local y = MapTerrain.height(spawner.mapId, x, z) or base
+		member:SetPackGoal(spawner.offset + Vector3.new(x, y, z), walk.wait == 0)
+	end
+end
+
 -- Player positions, gathered once per update (spawners x players distance checks are cheap).
 local function playerPositions(): { Vector3 }
 	local list = {}
@@ -948,6 +1031,7 @@ local function updateSpawners()
 			spawner.asleepSince = now
 		end
 		if not awake then
+			spawner.walkAt = nil -- open world: a pack does not jump ahead when it wakes
 			if spawner.spawned and #spawner.alive > 0 and now - spawner.asleepSince > SLEEP_DESPAWN then
 				if groupIdle(spawner) then
 					despawnGroup(spawner)
@@ -972,6 +1056,7 @@ local function updateSpawners()
 		elseif spawner.leaderAt and spawner.leaderAt <= now and #spawner.alive > 0 and groupIdle(spawner) then
 			refillGroup(spawner) -- P4: the pack leader's own respawn ran out while its pack lives
 		end
+		walkPack(spawner, now)
 	end
 end
 
@@ -1146,7 +1231,10 @@ function MonsterService.Init(registry)
 				spawned = false,
 				awake = false,
 				asleepSince = 0,
+				-- open world: a pack starts at the first waypoint of its loop
+				walk = if data.route and #data.route >= 2 then GroundSpawns.startWalk(data.route) else nil,
 			})
+			spawnerById[data.id] = spawners[#spawners]
 		end
 		-- 2026-12-09 (owner: too few monsters): extra groups per area / cave (AreaSpawns.extraGroups), copies of its
 		-- generated groups; they roll their own place, size and members each spawn like every group there
@@ -1157,7 +1245,8 @@ function MonsterService.Init(registry)
 			if spawner.mapId ~= mapId then
 				break
 			end
-			if spawner.area or spawner.cave then
+			-- open world: a hunting ground with its own rules owns its count (data.role), no copies
+			if (spawner.area or spawner.cave) and spawner.data.role == nil then
 				local key = spawner.data.areaId or mapId
 				if not byArea[key] then
 					byArea[key] = {}

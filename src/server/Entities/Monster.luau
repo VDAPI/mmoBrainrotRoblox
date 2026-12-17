@@ -220,6 +220,13 @@ export type Monster = typeof(setmetatable(
 		patrolWaitUntil: number,
 		patrolPause: number,
 		nextPatrolMove: number,
+		-- open world (MonsterService, Logic/GroundSpawns): a pack member's place in the walking pack (nil = resting:
+		-- it wanders round `home`), whether it belongs to a pack, its next steer; `hold`: it waits on its post (a camp,
+		-- an ambush) and never wanders
+		packGoal: Vector3?,
+		packed: boolean,
+		nextPackMove: number,
+		hold: boolean,
 		-- S162m: the pace mirrored as "Gait"; a cast's token (a stun or a new cast drops its dash); the running dash's
 		-- speed and until when it runs (os.clock, 0 = none); whether Dash* attributes announce a flight now
 		gait: MonsterMove.Gait,
@@ -389,6 +396,10 @@ function Monster.new(
 		patrolWaitUntil = 0,
 		patrolPause = 0,
 		nextPatrolMove = 0,
+		packGoal = nil,
+		packed = false,
+		nextPackMove = 0,
+		hold = false,
 		gait = MonsterMove.gaitOf("idle"),
 		castToken = 0,
 		dashSpeed = 0,
@@ -920,8 +931,16 @@ local function finishReturn(self: Monster)
 	-- Spread back to the own spot of the group. S101: a patrolling champion walks back to where the fight started,
 	-- then goes on to its next waypoint instead of the start of its route.
 	if not self.isBoss and not self.ctx.isRooted(self) then
-		self.humanoid:MoveTo(if self.patrol then homeOf(self) else self.spawnCFrame.Position)
+		self.humanoid:MoveTo(if self.patrol or self.packed then homeOf(self) else self.spawnCFrame.Position)
 	end
+end
+
+-- Open world (MonsterService): the member's place in its walking pack. `walking`: it walks there now (no wandering);
+-- else the pack rests and `point` is only the centre it wanders round. Either way `point` is its leash centre.
+function Monster.SetPackGoal(self: Monster, point: Vector3, walking: boolean)
+	self.home = point
+	self.packed = true
+	self.packGoal = if walking then point else nil
 end
 
 -- S101: walks `points` in a loop (world event champion), resting `pause` seconds on each. The leash centre (`home`)
@@ -1326,6 +1345,20 @@ local function stepIdle(self: Monster, now: number)
 			stepPatrol(self, now)
 		end
 		return
+	end
+	-- open world: a walking pack's member keeps its place (steered once a second, MonsterService moves the place)
+	local goal = self.packGoal
+	if goal then
+		if now >= self.nextPackMove and not self.ctx.isRooted(self) then
+			self.nextPackMove = now + 0.9
+			if distanceFlat(self.root.Position, goal) > 2.5 then
+				steerTo(self, goal)
+			end
+		end
+		return
+	end
+	if self.hold then
+		return -- open world: a camp's or an ambush's member waits on its post
 	end
 	if now >= self.nextWander and not self.ctx.isRooted(self) then
 		self.nextWander = now + 4 + self.random:NextNumber() * 5

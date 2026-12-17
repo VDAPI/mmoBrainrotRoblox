@@ -100,6 +100,8 @@ local M = {
 		{ path = "Data/Luck" },
 		-- S94: the level ranges of the maps and generated caves (S94 E1: the Ice Grotto from 71)
 		{ path = "Data/Maps", pick = { "minLevel", "maxLevel", "min", "max" } },
+		-- open world (2026-12-17, PLAN §10-11): the Meadows' hunting grounds' group counts and sizes, packs, ambushes
+		{ path = "Data/MeadowsGrounds" },
 		{ path = "Data/Market" },
 		{ path = "Data/MonsterAbilities", omit = LOOKS },
 		{ path = "Data/Monsters", omit = LOOKS },
@@ -12677,6 +12679,12 @@ local M = {
 			{
 				session = "2026-12-16",
 				why = "owner 2026-12-16 (round lowienie-R02, rated 100/90/88): fish weights and stars, Fish Atlas titles per spot, 3 daily orders at the Master Angler (gold x3 of the fish price, Essence Dust, no EXP)",
+			},
+		},
+		["MeadowsGrounds:*"] = {
+			{
+				session = "2026-12-17",
+				why = "open world only (owner 2026-12-15/16, PLAN §10-11: every hunting ground is its monsters' home, 2-4 groups of 4-8, ~1.5-2x the monsters): the Meadows grounds' own group counts (6-10, no extra copies) and sizes (4-6 loot, 4-6 neutral/gold, 5-8 exp), wolf packs of a leader and 3-5 walking loops, a bandit camp and two ambush pairs on the merchant road, a goblin hoard camp and patrol; mean monsters per ground 1.6-1.9x today (tests/meadowsgrounds.spec); the live game keeps Logic/AreaSpawns",
 			},
 		},
 		["Outposts:*"] = {

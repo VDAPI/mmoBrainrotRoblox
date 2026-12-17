@@ -58,6 +58,12 @@
 
 ## Niedokończone (kod)
 
+- **Expowiska Łąk jako dom potworów (świat, prototyp, 2026-12-17):** sceny 9 expowisk (`MeadowsGen/Grounds`), watahy
+  chodzące pętlą, zasadzki przy trakcie, obozy i gęstsze grupy (`Data/MeadowsGrounds`, `Logic/GroundSpawns`). Tylko
+  z `VaelOpenWorld`; niesprawdzone w Studio (marsz watahy, zasięg zasadzki, wygląd scen). Brak: króliki wyskakujące
+  z nor, kruki zrywające się stadem, młode niedźwiedzia, zadanie uwolnienia jeńca; reszta krain (Bór, Pustkowia,
+  Szczyty) w swoich wątkach.
+
 - **Wozy na posterunkach (świat S2, prototyp, 2026-12-17):** `Data/Outposts` (5 posterunków), zadania „Oczyść szlak
   wozu” (`Data/Quests/Wagon`), `WagonService` + remote `WagonRide`, prosta lista `WagonWindow` i zaciemnienie 3 s
   (`WagonController`). Tylko z `VaelOpenWorld`; poza Studio niesprawdzone. Brak: okno wozu i ikony na mapie (wątek mapy),
