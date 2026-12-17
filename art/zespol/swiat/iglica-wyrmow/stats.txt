@@ -1,0 +1,19 @@
+v02 tris=17215 zmax=332.4 x=-190..174 y=-185..191
+Iglica_bruk 244
+Iglica_drewno 2064
+Iglica_drewno_jasne 144
+Iglica_gniazdo 648
+Iglica_jajo 360
+Iglica_kamien 303
+Iglica_kosc 4501
+Iglica_kosc_ciemna 1662
+Iglica_lampa 180
+Iglica_lod 408
+Iglica_lod_blask 504
+Iglica_luska 304
+Iglica_ogien 45
+Iglica_plotno 15
+Iglica_skala 1200
+Iglica_skala_ciemna 1980
+Iglica_snieg 2149
+Iglica_zelazo 504
