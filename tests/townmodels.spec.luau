@@ -112,3 +112,166 @@ describe("Town models", function()
 		end
 	end)
 end)
+
+-- R07 (2026-12-17): the town hall, the stable, the pawnshop and the Champions' Square (tools/kit/town_models.py), placed
+-- or not (docs/miasto/tools/plan.py places them): what a plan entry relies on, and their walls closed but for the door.
+local R07 = {
+	-- band of a body standing on the floor `z`, a point inside, the door plugged for the second walk
+	city_townhall_01 = { z = 0, inside = { 0, 0 }, door = { -3.5, -9, 3.5, -6 }, npcs = { "banker" } },
+	city_stable_01 = {
+		z = 0,
+		inside = { -10, 2.5 },
+		door = { -8.5, -2, -0.5, 0.5 },
+		door2 = { 5, 0, 7.5, 5.2 },
+		npcs = { "stablemaster", "trainer" },
+	},
+	city_pawnshop_01 = { z = 2.4, inside = { -2, -2 }, door = { -4.6, -8, 0, -6 }, npcs = { "fence" } },
+	city_champions_01 = { z = 0.8, npcs = {} },
+}
+
+local function inRect(r: { number }, x: number, y: number, m: number?): boolean
+	local g = m or 0
+	return x >= r[1] - g and x <= r[3] + g and y >= r[2] - g and y <= r[4] + g
+end
+
+local function inCoreOf(geo: Town.TownModelGeo, x: number, y: number): boolean
+	for _, r in geo.core do
+		if inRect(r, x, y) then
+			return true
+		end
+	end
+	return false
+end
+
+-- does a collision box (turned about its centre by `yaw` degrees) cover the column (x, y) within z0..z1?
+local function blocks(c: any, x: number, y: number, z0: number, z1: number): boolean
+	if c.kind ~= "box" or c.z[1] >= z1 or c.z[2] <= z0 then
+		return false
+	end
+	local cx, cy = (c.x[1] + c.x[2]) / 2, (c.y[1] + c.y[2]) / 2
+	local r = math.rad(-(c.yaw or 0))
+	local dx, dy = x - cx, y - cy
+	local lx, ly = dx * math.cos(r) - dy * math.sin(r), dx * math.sin(r) + dy * math.cos(r)
+	return math.abs(lx) <= (c.x[2] - c.x[1]) / 2 and math.abs(ly) <= (c.y[2] - c.y[1]) / 2
+end
+
+-- can a body (2 studs wide, 4 tall over the floor `z`) walk from outside the model's box to (x, y)? 0.5-stud cells
+local function reachable(geo: Town.TownModelGeo, z: number, x: number, y: number, plugs: { { number } }): boolean
+	local x0, y0 = geo.box.min[1] - 3, geo.box.min[2] - 3
+	local nx = math.ceil((geo.box.max[1] + 3 - x0) * 2)
+	local ny = math.ceil((geo.box.max[2] + 3 - y0) * 2)
+	local wall: { [number]: boolean } = {}
+	for i = 0, nx - 1 do
+		for j = 0, ny - 1 do
+			local px, py = x0 + (i + 0.5) / 2, y0 + (j + 0.5) / 2
+			local hit = false
+			for _, plug in plugs do
+				hit = hit or inRect(plug, px, py)
+			end
+			for _, c in geo.collide do
+				if hit then
+					break
+				end
+				hit = blocks(c, px, py, z + 0.5, z + 4.5)
+			end
+			if hit then
+				wall[i * ny + j] = true
+			end
+		end
+	end
+	local function free(i: number, j: number): boolean
+		for di = -2, 2 do
+			for dj = -2, 2 do
+				if di * di + dj * dj <= 4 and wall[(i + di) * ny + j + dj] then
+					return false
+				end
+			end
+		end
+		return true
+	end
+	local goal = math.floor((x - x0) * 2) * ny + math.floor((y - y0) * 2)
+	local seen: { [number]: boolean } = { [0] = true }
+	local stack = { 0 }
+	while #stack > 0 do
+		local c = table.remove(stack) :: number
+		if c == goal then
+			return true
+		end
+		local i, j = c // ny, c % ny
+		for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+			local a, b = i + d[1], j + d[2]
+			local k = a * ny + b
+			if a >= 0 and a < nx and b >= 0 and b < ny and not seen[k] and free(a, b) then
+				seen[k] = true
+				table.insert(stack, k)
+			end
+		end
+	end
+	return false
+end
+
+describe("Town models of round R07", function()
+	it("have their geometry for a plan entry: NPCs in the footprint, sign and arrival before it", function()
+		for name, want in R07 do
+			local geo = Town.geo(name)
+			expect({ name, geo ~= nil }).toEqual({ name, true })
+			local g = geo :: Town.TownModelGeo
+			expect(g.model).toBe(name)
+			for _, id in want.npcs do
+				local spot = g.npcs[id]
+				expect({ name, id, spot ~= nil }).toEqual({ name, id, true })
+				expect({ name, id, inCoreOf(g, spot.p[1], spot.p[2]) }).toEqual({ name, id, true })
+			end
+			expect(inCoreOf(g, g.arrive[1], g.arrive[2])).toBe(false)
+			expect(inCoreOf(g, g.sign[1], g.sign[2])).toBe(false)
+			local lane = TownModels.entranceLane({ geo = g } :: any)
+			local half = SignSpots.BOARD_W / 2
+			local inLane = g.sign[1] + half > lane[1] - 0.5
+				and g.sign[1] - half < lane[3] + 0.5
+				and g.sign[2] > lane[2] - 0.5
+				and g.sign[2] < lane[4] + 0.5
+			expect({ name, "sign in the way in", inLane }).toEqual({ name, "sign in the way in", false })
+			-- at most 8 lights, none glaring (the owner: the Cloth Hall's interior too bright)
+			expect(#g.lights >= 1 and #g.lights <= 8).toBe(true)
+			for _, l in g.lights do
+				expect({ name, l.brightness <= 2.5 }).toEqual({ name, true })
+			end
+		end
+	end)
+
+	it("stand on their ground: the terrain under the whole footprint, up to the model's foot", function()
+		for name in R07 do
+			local g = Town.geo(name) :: Town.TownModelGeo
+			local grid = g.grid
+			for j = 0, grid.ny - 1 do
+				for i = 0, grid.nx - 1 do
+					local x, y = grid.x0 + i * grid.step, grid.y0 + j * grid.step
+					if inCoreOf(g, x, y) then
+						local h = grid.h[j * grid.nx + i + 1]
+						-- shaped by the model (not the plan's), no lower than the model's foot (no gap under it)
+						expect({ name, x, y, h > -900 and h >= g.box.min[3] - 0.5 }).toEqual({ name, x, y, true })
+					end
+				end
+			end
+		end
+	end)
+
+	it("close their walls: inside only through the door", function()
+		for name, want in R07 do
+			local inside = want.inside
+			if inside then
+				local g = Town.geo(name) :: Town.TownModelGeo
+				expect({ name, "open", reachable(g, want.z, inside[1], inside[2], {}) }).toEqual({ name, "open", true })
+				local plugs = { want.door }
+				if want.door2 then
+					table.insert(plugs, want.door2)
+				end
+				expect({ name, "shut", reachable(g, want.z, inside[1], inside[2], plugs) }).toEqual({
+					name,
+					"shut",
+					false,
+				})
+			end
+		end
+	end)
+end)

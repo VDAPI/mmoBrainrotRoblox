@@ -86,16 +86,33 @@ describe("Champions' Square", function()
 				expect({ hall, i, seen[hall][i] == true }).toEqual({ hall, i, true })
 			end
 		end
+		-- R07 (vA3): in both rows index 1 stands nearest the entrance (-Y), the next ones further round the fire
+		for _, hall in { "arena", "tourney" } do
+			local y: { number } = {}
+			for _, p in fame.plinths do
+				if p.hall == hall then
+					y[p.index] = p.p[2]
+				end
+			end
+			for i = 2, #y do
+				expect({ hall, i, y[i] > y[i - 1] }).toEqual({ hall, i, true })
+			end
+		end
 	end)
 
-	it("has the two boards the size the Hall of Fame controllers write (12 x 6), by the stair", function()
+	it("has the two boards the size the Hall of Fame controllers write (12 x 6), by the entrance", function()
 		local halls: { [string]: boolean } = {}
+		-- R07 (miasto.sala-chwaly vA3): the boards stand in two aediculae at the entrance, before every plinth
+		local front = math.huge
+		for _, p in fame.plinths do
+			front = math.min(front, p.p[2])
+		end
 		for _, b in fame.boards do
 			halls[b.hall] = true
 			expect(math.abs(b.w - 12) < 0.01 and math.abs(b.h - 6) < 0.01).toBe(true)
-			-- the board's field off the ground and in front of the terrace (the stair's side, Blender -Y)
+			-- the board's field off the ground and at the front (the entrance's side, Blender -Y)
 			expect(b.p[3] - b.h / 2 > 0.5).toBe(true)
-			expect(b.p[2] < model.geo.box.min[2] + 4).toBe(true)
+			expect(b.p[2] < front and b.p[2] < model.geo.box.min[2] + 6).toBe(true)
 			local x, z = ModelFrame.point(model, b.p[1], b.p[2])
 			expect(inSquare(x, z, 0.5)).toBe(true)
 		end

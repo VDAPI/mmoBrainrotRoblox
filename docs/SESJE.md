@@ -18000,6 +18000,12 @@ Młyńska (odpływ stawu zakręcającą szczeliną ku wybrzeżu), E łąki kwadr
   stopni); przejście Wilczym Wąwozem do kanionu Boru; ściana/pustka za szczeliną odpływu na południu Doliny; liczba
   części ziem (Pastwiska ~2200, Podgórze ~1450) i start miasta.
 
+## Miasto R07: Most Kupiecki bez kramów (2026-12-17)
+- Art `miasto.mosty v03` (gałąź `zespol/miasto/mosty-v3`): z Mostu Kupieckiego zdjęte dwa kramy (8 594 zamiast 9 976
+  trójkątów); reszta pięciu mostów bez zmian (porównanie siatek v02/v03).
+- Przeliczone `tools/kit/town_models.py` (KIT → `mosty v03.glb`, GLB mostów) i `tools/kit/bridge_models.py`:
+  `Data/Town/BridgeModels.luau` (tylko `mostKupiecki`), `Data/KitColors.luau`. Do wgrania: `city_bridge_merchant_01.glb`
+  (`zespol/miasto/do_wgrania/miasto-R07/`); podgląd `zespol/miasto/R07/most_kupiecki_bez_kramow.png`.
 ## 2026-12-17 noc: S6 gęstość i budżet potworów (noc/s6-gestosc)
 
 Problem: jeden serwer, 5 map, po nocnych expowiskach 739 grup (do 3239 potworów) przy `MaxActiveMonsters` 700; limit
