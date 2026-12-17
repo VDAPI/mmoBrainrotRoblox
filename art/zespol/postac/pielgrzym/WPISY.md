@@ -4,8 +4,8 @@
 `pielgrzym_paint.py` (zestaw z Wyroczni v4, z niego też pomocnicze warstwy malowania; łatki i szwy jak w Zakonie
 Lampy v5). Ciało: `tools/postac/cialo_b.py` v3.
 
-Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/pielgrzym.py --templates <szablony> --out <dir> --variant v2`
-(`v1a`, `v1b`, `both` też; `--no-render --fast` = tylko liczby i test przebić; `PG_DEBUG=front,back,player` = szybkie
+Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/pielgrzym.py --templates <szablony> --out <dir> --variant v4`
+(`v1a`, `v2`, `v3` też; `--no-render --fast` = tylko liczby i test przebić; `PG_DEBUG=front,back,player` = szybkie
 ujęcia).
 
 ## Strój
@@ -30,7 +30,8 @@ różaniec z dużymi paciorkami i drewnianym symbolem.
   tyłu i niebieskim brzegiem nad czołem, mała muszelka na brzegu. 774 trójkąty (limit 1500).
 - L5_Kij: **sztywne akcesorium** na `UpperTorso` (`BodyBackAttachment`): jesionowy kij od lewego biodra nad lewy bark
   (z -0.42 do 3.62 w układzie ciała B), gałka, 2 miedziane obręcze, miedziane okucie, tykwa na sznurku przy głowie,
-  dwie błękitne wstążki. Kij się nie kołysze. Opcjonalnie tykwa na własnej kości jak latarnia Zakonu Lampy.
+  dwie błękitne wstążki. Kij się nie kołysze. ~~Opcjonalnie tykwa na własnej kości~~ (wykreślone w v4: tykwa zostaje
+sztywno na kiju, bez kości).
 - L6_Kaptur: kaptur z pelerynką do łokci z jednego kawałka wełny (Head nad żuchwą, niżej UpperTorso jak mozzetta),
   podszewka błękitna przy krawędziach, a dalej od krawędzi w kolorze wełny, żeby w zgięciach nie było widać plam.
   Ogon kaptura z węzłem i błękitnym chwostem.
@@ -44,8 +45,8 @@ Brak. Strój nie ma Neon ani PointLight.
 ## Paleta (maks. 3 kolory + metal)
 Ciepły brąz wełny #6B5641 (pelerynka #776650, łatki #937B5A / #4F3E2E; skóra, drewno, tykwa, sznur są w tej samej
 rodzinie brązu), niebielony len #CDBF9F, jeden kolor: wyblakły błękit #526C85 (szarfa, podszewka i brzeg kaptura,
-wstążki, chwost). Metal: miedź #A3653F z grynszpanem w zagłębieniach. Wariant v1b (popielata wełna #6C6963) zostaje
-w kodzie.
+wstążki, chwost). Metal: miedź #A3653F z grynszpanem w zagłębieniach. ~~Wariant v1b (popielata wełna #6C6963)~~
+odrzucony w v1, nie wchodzi do gry (kod zostaje tylko jako historia).
 Czym się różni od innych strojów: Kapłan Świtu ma biel, złoto i aureolę, Zakon Lampy kolczugę i latarnię, Wyrocznia
 turkus, monety i welony. Pielgrzym to brąz, len i błękit, łatki, kurz, tykwa i muszla.
 
@@ -101,3 +102,37 @@ matowa 0.93, miedź metal 0.85). Atlas pakowany gilotyną, zajęte 76% pola, gę
 - Pomiary v3: 11411 / 11700 (L1 1748, L2 1936, L3 1894, L4 296, L5_Glowa 1118, L5_Kij 695, L5_Ozdoby 1352,
   L6 1756, L7 616). Przebicia 21 (8/6/7), te same pojedyncze wierzchołki co w v2, wszystkie zakryte; ogon, kij,
   korona: 0.
+
+## v4 (poprawki po dwóch krytykach R05, ocena v3 3.6: kaptur nie niósł sylwetki)
+Ta sekcja nadpisuje opisy L3, L5_Glowa i L6 wyżej.
+- **Korona kaptura (`crown_v4`, L5_Glowa, sztywne akcesorium na `Head`, `HatAttachment`)**: bez niebieskiej obręczy
+  i bez szwów południkowych. Rondo nad czołem w ciemniejszym tonie tej samej wełny. Kopuła niska (szczyt z 3.30, czyli
+  ~0.15 niżej niż v3, 0.16 nad głową), z miękkim zapadnięciem nad lewą brwią. 6 nierównych fałd biegnie z boków
+  w szpic. Szpic (liripipa) wychodzi z tyłu kopuły i opada łukiem do tyłu i w dół. Koniec (tępy, r 0.10) jest w
+  (-0.27; 1.27; 2.27), czyli 0.67 za tyłem głowy i ~0.4 za tyłem kaptura, nad karkiem, lekko na prawo od osi.
+  Z kamery gracza (zza lewego barku) wystaje „dziobem” poza obrys kaptura. Brzeg korony schodzi ukośnie
+  od czoła nad uszami (-0.13) do z ~2.5 z tyłu i nachodzi na kaptur, więc z boku nie widać poziomej krawędzi „czapki”. Odstęp od kaptura 0.025 (push_out).
+  1448 trójkątów (limit 1500).
+- **Ogon kaptura (`liripipe_v4`, L6_Kaptur)** wychodzi z wnętrza końca szpicu, łukiem dochodzi do pleców i wisi
+  0.02–0.05 od pelerynki i habitu. Zwęża się z 0.19 do 0.08 do węzła (z 0.46, nad szarfą). Przekrój 12-boczny
+  spłaszczony, 3 wzdłużne fałdy lekko skręcone, łuk S w bok (od -0.27 przy szpicu do ok. -0.13, z wygięciem do -0.20) i w głąb. Kolor #8B775E (~17%
+  jaśniej od wełny kaptura #776650). Węzeł i błękitny chwost 0.30 × 0.085.
+- **Kości ogona (nie R15, jak `Cape` / `TurbanTailL`)**: `HoodTail` (rodzic `UpperTorso`, zawias na łopatkach
+  z 1.62, na osi ogona) i `HoodTailEnd` (rodzic `HoodTail`, zawias w węźle). Wagi: nad z 1.62 jak kaptur (Head
+  przy szpicu, niżej UpperTorso), od 1.62 do 1.24 przejście UpperTorso → HoodTail, węzeł i chwost 100% HoodTailEnd.
+  Kołysanie jak ClothSway (pitch do tyłu): HoodTail chód 9°, bieg 24°; HoodTailEnd dodatkowo chód 8°, bieg 16°.
+  W biegu chwost wychodzi za obrys pleców. Jeśli gra nie dostanie tych kości, ogon zostaje w pozycji spoczynkowej
+  (na UpperTorso) i nie przebija.
+- **Kaptur (`hood_cape`)**: tył przy karku węższy o kolejne ~22% (razem z bokami, więc z tyłu widać przewężenie
+  między głową a barkami). 2 miękkie pionowe fałdy od korony do łopatek z płytkim rowkiem między nimi. 35 kolumn
+  zamiast 31. Górny rząd 0.715 (był 0.735), żeby korona nie odstawała jak beret.
+- **Błękit od tyłu**: dół pelerynki dookoła obszyty błękitną lamówką (0.075, przeszycie kropkami), widoczny zza pleców
+  w 1x. Do tego niebieski chwost ogona.
+- **Usunięty różaniec przy pasie** (dublował różaniec na szyi). L3 1894 → 1388, trójkąty poszły na kaptur i ogon.
+- **Bieg od tyłu**: podszewka spódnicy spodniej (lnianej) i jej ukryty tył w kolorze cieniowanego lnu #8A7A5E zamiast
+  prawie czarnego #46372A. Czarna plama przy nodze wykopanej do tyłu zniknęła.
+- Korona: AO korony zastąpione jasnym, płaskim cieniem 0.93. Wypiekane AO dawało plamy na bokach kopuły, a fałdy
+  i tak są w malowaniu i normal mapie.
+- Pomiary v4: 11671 / 11700 (L1 1748, L2 1936, L3 1388, L4 296, L5_Glowa 1448, L5_Kij 695, L5_Ozdoby 1352,
+  L6 2192, L7 616). Przebicia 21 (8/6/7): te same pojedyncze wierzchołki co w v3, wszystkie zakryte. Korona, ogon,
+  węzeł i chwost: 0.
