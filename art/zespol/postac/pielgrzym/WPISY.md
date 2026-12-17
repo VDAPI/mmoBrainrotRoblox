@@ -193,3 +193,40 @@ Ta sekcja nadpisuje opisy korony, szpicu, ogona i przodu kaptura z v4–v5. Koś
 - Pomiary v6: 11547 / 11700 (L1 1748, L2 2032, L3 1388, L4 296, L5_Glowa 1448, L5_Kij 695, L5_Ozdoby 1148,
   L6 2366, L7 426). Przebicia 21 (8/6/7). To te same pojedyncze wierzchołki co w v2–v5 (koszula i habit pod pachą,
   sznur przy przedramieniu, spodnie w kroku w biegu), wszystkie zakryte. Korona, róg, ogon, węzeł, chwost: 0.
+
+## v7 (nowy podpis: kaptur opuszczony na plecy; v2–v6 utknęły na 3.6–3.8 przez kaptur na głowie)
+Ta sekcja nadpisuje opisy L5_Glowa, L6_Kaptur, kija z tykwą, dzwonka i rękawów z v1–v6. Kości `HoodTail` /
+`HoodTailEnd` zostają (inne miejsce zawiasu).
+- **Głowa odkryta, bez L5_Glowa.** Korona, róg i muszelka na rondzie usunięte. Fryzura gracza jest widoczna, kaptur nie
+  chowa już włosów (uwaga o ukrywaniu fryzury z v1–v6 nie obowiązuje). Warstw jest 8 zamiast 9.
+- **Zwał kaptura (L6_Kaptur, `hood_roll`)**: miękki wałek wełny w kształcie podkowy od przodu lewego barku, przez kark,
+  do przodu prawego. Za szyją ma 0.58 × 0.58, na barkach jest płaski i szeroki, końce zwężają się i chowają przy
+  obojczykach. Szerokość 2.64, czyli więcej niż pelerynka nad z 1.55 (2.33), od z 1.61 do 2.23. Ma nierówne zgrubienia
+  wzdłuż (±16%) i 2 fałdy wokół przekroju, a spód jest spłaszczony na pelerynce (odstęp 0.025, bez przenikania).
+  Wierzch zewnętrzny jaśniejszy (#A08C6C w 45%), a wewnętrzny wierzch, od strony szyi, to błękitna podszewka #526C85
+  z jasną lamówką i przeszyciem. Wagi: jak pelerynka 0.12 niżej (UpperTorso, daleko na barku udział UpperArm).
+- **Worek kaptura (`hood_bag`)**: kaptur leży na plecach jako miękka sakwa, od zwału (z 1.96, pod nim) do czubka
+  na z 1.04. Szeroki na 1.4, zaokrąglony do czubka, odstaje od pelerynki do 0.33 i ma 3 luźne fałdy. Podszewka jak
+  w pelerynce (0.014). Boki przyciemnione (podwinięcie), szew środkowy, jedna łatka.
+- **Znak Kapłana**: drewniane koło słoneczne (8 promieni, 0.30, jasny jesion #C29A66, piasta #A9834F, miedziany ćwiek)
+  na worku na środku pleców (z 1.42), na malowanym ciemnoniebieskim krążku #36495C (0.52) z jasnym przeszyciem.
+  L5_Ozdoby, wagi stałe jak pelerynka (UpperTorso).
+- **Ogon kaptura** wychodzi spod czubka worka: jasny pas #8A765C z błękitną lamówką (z v6), szerokość 0.22 → 0.28 →
+  0.15, od z 1.14 do węzła na z 0.46 (x od -0.05 do -0.18), z niebieskim chwostem. Kości: `HoodTail` (rodzic
+  `UpperTorso`) z zawiasem na z 1.02 pod czubkiem worka, `HoodTailEnd` przy węźle. Kołysanie bez zmian (chód 9°/8°,
+  bieg 24°/16°).
+- **Pelerynka**: kołnierz w 2 rzędach (z 1.915 i 1.85) 0.045 od kołnierza habitu, rozcięta z przodu. Rzędy kaptura
+  nad głową usunięte. Wełna pelerynki i kaptura #7E6B54 (CAPE_D #544636, CAPE_L #A08C6C), ok. 12% jaśniejsza
+  od habitu #6B5641.
+- **Różaniec**: sznur obiega teraz szyję (z tyłu pod zwałem), bo nie ma już kaptura, który chował jego końce.
+- **Kij (L5_Kij, sztywny, UpperTorso)**: tykwa 1.3x (wys. ~0.80) w ochrze #B98A4E, przywiązana wyżej (0.775 długości
+  kija), wisi nad lewym barkiem nad zwałem. Sznur i oplot w kolorze marzanny #A2442F (ciemny #6E2A1C), grubsze (0.02).
+  Kij dalej wystaje nad bark i głowę.
+- **Dzwonek**: miedziany, 1.2x, przeniesiony na lewy tył sznura (kąt 40°, z 0.20). Wagi LowerTorso 0.85 / LeftUpperLeg 0.15.
+- **Rękawy dzwonowe**: od łokcia (0.215) rozszerzają się do 0.33 przy mankiecie. Mankiet lniany 1.3x w poprzek
+  i 1.1x w głąb, przyrost idzie na zewnątrz (wewnętrzna krawędź jak w v6, z dala od spódnicy). Lejek lnu w ujściu
+  dopasowany do nowego mankietu.
+- Pomiary v7: 11077 / 11700 (L1 1748, L2 2032, L3 1414, L4 296, L5_Kij 699, L5_Ozdoby 1360, L6 3102, L7 426), każda
+  warstwa ≤ 4000. Atlas 1024 (74%), normal 1024, MR 512. Przebicia 21 (8/6/7): te same pojedyncze wierzchołki co
+  w v2–v6 (koszula i habit pod pachą, sznur przy przedramieniu, spodnie w kroku w biegu), wszystkie zakryte. Zwał,
+  worek, koło, ogon, rękawy dzwonowe, tykwa: 0.

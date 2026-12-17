@@ -1,0 +1,138 @@
+{
+  "rzecz": "postac.pielgrzym",
+  "wersja": "v7",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1748,
+    "L2_Habit": 2032,
+    "L3_Pas": 1414,
+    "L4_Torba": 296,
+    "L5_Kij": 699,
+    "L5_Ozdoby": 1360,
+    "L6_Kaptur": 3102,
+    "L7_Sandaly": 426
+  },
+  "trojkaty_razem": 11077,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "len: koszula, spodnia spodnica pod habitem, owijacze na lydkach z rzemieniem",
+    "L2_Habit": "habit z welny (stan, spodnica A do pol lydki, rekawy dzwonowe od lokcia z wywinietym lnem, latki)",
+    "L3_Pas": "szarfa blekitna z koncami, sznur z wezlami, dzwonek miedziany z lewej z tylu, pasek torby",
+    "L4_Torba": "torba podrozna (skora, klapa, miedziana sprzaczka)",
+    "L5_Ozdoby": "rozaniec na szyi (duze paciorki, drewniany symbol), drewniane kolo sloneczne na worku kaptura na plecach, muszla na pelerynie z przodu",
+    "L5_Kij": "kij pielgrzymi z tykwa 1.3x (ochra) na czerwonym sznurze i wstazkami (sztywny, UpperTorso)",
+    "L6_Kaptur": "kaptur opuszczony: miekki zwal welny na karku i barkach (blekitna podszewka na wierzchu zwalu), worek kaptura na plecach, jasny pas ogona od czubka worka do szarfy z chwostem (kosci HoodTail, HoodTailEnd); pelerynka do lokci (lamowka 0.12)",
+    "L7_Sandaly": "sandaly z rzemieniami (skora, miedz)"
+  },
+  "materialy": {
+    "welna (habit, kaptur, pelerynka)": "#6B5641",
+    "len niebielony (koszula, spodnica, owijacze)": "#CDBF9F",
+    "welna blekitna (szarfa, podszewka kaptura, wstazki) - jedyny kolor": "#526C85",
+    "drewno (paciorki, symbol, kij, tykwa)": "#6E4E33",
+    "skora (torba, pasek, sandaly, rzemienie)": "#5A3F2A",
+    "konopie (sznur, sznurki)": "#B39A70",
+    "miedz (dzwonek, okucia, sprzaczka)": "#A3653F",
+    "welna jasniejsza (pelerynka, kaptur) ~12% nad habitem": "#7E6B54",
+    "tykwa (ochra) i sznur (marzana)": "#B98A4E / #A2442F"
+  },
+  "akcesoria": {
+    "kaptur opuszczony: zwal na karku i barkach + worek na plecach": 1,
+    "drewniane kolo sloneczne na plecach (0.30, na blekitnym krazku 0.52)": 1,
+    "pelerynka do lokci": 1,
+    "rozaniec na szyi (paciorki)": 19,
+    "drewniany symbol (wisior)": 1,
+    "ogon kaptura z chwostem (kosci HoodTail, HoodTailEnd)": 1,
+    "muszla na pelerynie z przodu": 1,
+    "torba z klapa i paskiem": 1,
+    "sznur z wezlami": 1,
+    "szarfa z koncami": 1,
+    "owijacze z rzemieniem": 2,
+    "sandaly": 2,
+    "latki (malowane)": 12,
+    "kij z tykwa (1.3x, ochra, czerwony sznur) i wstazkami": 1,
+    "dzwonek miedziany (lewy tyl pasa)": 1
+  },
+  "tekstury": {
+    "atlas": "1024 (v7_atlas.png)",
+    "normal": "1024 (v7_normal.png)",
+    "mr": "512 (v7_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.742
+  },
+  "szerokosci_studs": {
+    "barki": 2.594,
+    "talia": 2.794,
+    "dol": 1.415
+  },
+  "kaptur_opuszczony": {
+    "zwal_szerokosc": 2.635,
+    "pelerynka_szerokosc_nad_1.55": 2.327,
+    "zwal_gora_z": 2.227,
+    "zwal_dol_z": 1.607,
+    "zwal_tyl_y": 0.971,
+    "kolo_srednica": 0.30,
+    "kolo_srodek": [
+      -0.029,
+      0.938,
+      1.42
+    ],
+    "worek_czubek_z": 1.04,
+    "ogon_od_do_z": [
+      1.14,
+      0.46
+    ]
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.491,
+    "talia": 1.599,
+    "dol": 1.415
+  },
+  "gestosc_tekseli_px_na_stud": 91.2,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run; glowa pominieta (korona kaptura odsunieta o 0.03)",
+    "rest": 8,
+    "walk": 6,
+    "run": 7,
+    "grupy": {
+      "rest": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 4,
+        "inne": 2
+      },
+      "walk": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3,
+        "nogi_poly": 1
+      },
+      "run": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3,
+        "nogi_poly": 2
+      }
+    },
+    "elementy": {
+      "rest:tunic_torso>UpperTorso": 2,
+      "walk:tunic_torso>UpperTorso": 2,
+      "run:tunic_torso>UpperTorso": 2,
+      "rest:tunic_torso>RightUpperArm": 1,
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "rest:robe_torso>LeftUpperArm": 1,
+      "rest:robe_torso>RightUpperArm": 1,
+      "rest:rope>RightLowerArm": 1,
+      "rest:rope>LeftLowerArm": 1,
+      "walk:tunic_torso>RightUpperArm": 1,
+      "walk:tunic_torso>LeftUpperArm": 1,
+      "walk:trousers_Left>LowerTorso": 1,
+      "walk:robe_torso>LeftUpperArm": 1,
+      "run:tunic_torso>RightUpperArm": 1,
+      "run:tunic_torso>LeftUpperArm": 1,
+      "run:alb_skirt>LeftUpperLeg": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:robe_torso>LeftUpperArm": 1
+    }
+  }
+}

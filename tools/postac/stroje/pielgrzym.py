@@ -28,8 +28,13 @@ Layers (separate objects, one 1024 atlas; L5_Glowa and L5_Kij are rigid accessor
                the blue lining, patches and wear on the shoulders
   L7_Sandaly   leather sandals over the body's boots, ankle wraps, straps with copper studs
 
+v7 (R05, new signature): the hood thrown back, the head bare (no crown, L5_Glowa gone): a big soft roll of wool
+round the nape and over the shoulders (wider than the cape, its blue lining on the inner top), the hood's bag on the
+back with a carved wooden sun-wheel (0.30) on a dark blue roundel, the tail from the bag's point to the sash; the gourd
+1.3x in ochre on a madder cord, the bell at the left of the back, bell sleeves, the cape ~12% lighter than the habit.
+
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/pielgrzym.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|v3|v4|v5|both] [--no-render] [--fast] [--quick]
+     [--variant v1a|v1b|v2|v3|v4|v5|v6|v7|both] [--no-render] [--fast] [--quick]
 """
 
 import json
@@ -76,6 +81,9 @@ K.SLOT_PROPS["thread"] = (0.85, 0.0, 0.05, 0.0)  # the rope and the cords (hemp,
 PALETTES = {
     "braz": dict(WOOL="#6B5641", WOOL_D="#46372A", WOOL_L="#8E7859", CAPE="#776650", CAPE_D="#4E4234",
                  CAPE_L="#9A8668", PATCH_A="#937B5A", PATCH_B="#4F3E2E"),
+    # v7: the cape and the hood ~12% lighter than the habit (they read as their own layer from behind in 1x)
+    "braz7": dict(WOOL="#6B5641", WOOL_D="#46372A", WOOL_L="#8E7859", CAPE="#7E6B54", CAPE_D="#544636",
+                  CAPE_L="#A08C6C", PATCH_A="#937B5A", PATCH_B="#4F3E2E"),
     "popiol": dict(WOOL="#6C6963", WOOL_D="#47453F", WOOL_L="#8E8A82", CAPE="#7B766C", CAPE_D="#504C45",
                    CAPE_L="#A09A8F", PATCH_A="#98928A", PATCH_B="#4F4C47"),
 }
@@ -95,6 +103,9 @@ WOOD = "#6E4E33"
 WOOD_L = "#A6825A"
 WOOD_D = "#45301F"
 GOURD = "#A07C4C"
+GOURD7 = "#B98A4E"  # v7: the gourd an ochre (the warm accent from behind)
+CORD7 = "#A2442F"  # v7: its cord a madder red
+CORD7_D = "#6E2A1C"
 LEATHER = "#5A3F2A"
 LEATHER_D = "#3B2A1F"
 ROPE = "#B39A70"
@@ -138,6 +149,7 @@ VCFG["v3"] = dict(VCFG["v1a"])
 VCFG["v4"] = dict(VCFG["v1a"])
 VCFG["v5"] = dict(VCFG["v1a"])
 VCFG["v6"] = dict(VCFG["v1a"])
+VCFG["v7"] = dict(VCFG["v1a"], pal="braz7")
 VEIL_SV = {}
 
 
@@ -168,6 +180,12 @@ def V5():
 
 def V6():
     return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4", "v5")
+
+
+def V7():
+    """v7: the hood thrown back (the head bare): a soft roll of wool round the nape and the shoulders, the hood's
+    bag on the back with the wooden sun-wheel, its tail to the sash; no crown on the head."""
+    return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4", "v5", "v6")
 
 
 # the shared helpers below come from the Oracle (Wyrocznia v4), where these switch its later fixes on
@@ -1301,6 +1319,16 @@ def robe():
         ex = [0.18 * ss(0.80, 0.35, z) for z, _ in prof]
         rows = [G.ring(cc + Vector((sx * 0.8 * 0.215 * e, 0, 0)), min(r, xa + xb * ss(0.85, 1.1, z)) * (1 + e),
                        r * 0.97 * (1 + e), 2.1, 12) for cc, (z, r), e in zip(c, prof, ex)]
+        if V7():
+            # v7: a bell sleeve: from the elbow (0.215) it flares to 0.33 at the cuff (no tube), the growth going
+            # outward and to the front and back (the inner edge stays clear of the skirt as in v6)
+            rows = []
+            for cc, (z, r), e in zip(c, prof, ex):
+                xh = min(r, xa + xb * ss(0.85, 1.1, z)) * (1 + e)
+                k = ss(0.88, 0.30, z)
+                x7 = max(xh, interp(z, [0.10, 0.30, 0.50, 0.70, 0.88], [0.330, 0.330, 0.300, 0.255, xh]))
+                rows.append(G.ring(cc + Vector((sx * (0.8 * 0.215 * e + 0.92 * (x7 - xh)), 0, 0)), x7,
+                                   r * 0.97 * (1 + e) * (1 + 0.10 * k), 2.1, 12))
         for z in (1.43, 1.53, 1.60, 1.645):
             e = math.sqrt(max(0.0, 1.0 - ((z - 1.36) / 0.33) ** 2))
             outer, inner = 0.87 + 0.30 * e, interp(z, [1.43, 1.53, 1.60, 1.645], [0.80, 0.79, 0.75, 0.71])
@@ -1315,8 +1343,10 @@ def robe():
         # the turned-back cuff: the sleeve's linen lining rolled out over the wool (rolled up for the road)
         prof = [(0.07, 0.330), (0.085, 0.372), (0.16, 0.368), (0.23, 0.356), (0.245, 0.330)]
         ce, kx = 0.8 * 0.215 * 0.18, 1.18
+        fx, fy = (1.30, 1.10) if V7() else (1.0, 1.0)  # v7: the cuff 1.3x across (bell sleeve), shifted outward
+        ce += 0.92 * 0.322 * (fx - 1.0)
         rows = [G.ring(Vector((sx * (1.005 + ce), 0, z)), (r * xa / 0.33 + (0.02 if 0.08 < z < 0.24 else 0.0)
-                       + 0.012) * kx, r * 0.98 * kx, 2.1, 12) for z, r in prof]
+                       + 0.012) * kx * fx, r * 0.98 * kx * fy, 2.1, 12) for z, r in prof]
         rows, F = fold_rows(rows, [Vector((sx * (1.005 + ce), 0, z)) for z, _ in prof], [0.0, 0.012, 0.016, 0.01,
                                                                                             0.0], 4, phase=0.7)
         pcs.append(Piece("robe_cuff_" + side, "L2_Habit", "linen", "cuff_roll", side + "LowerArm", rows=rows,
@@ -1327,8 +1357,12 @@ def robe():
             # flip_liners): in the run the raised hand showed a black hole in the sleeve
             # a funnel from the cuff's mouth in to the wrist: it closes the sleeve's dark gap round the forearm
             lc = [Vector((sx * x_, 0.0, z)) for x_, z in ((1.036, 0.075), (1.012, 0.17), (0.962, 0.27))]
-            rows = [G.ring(cc, a_, b_, 2.1, 12) for cc, a_, b_ in zip(lc, (0.262, 0.236, 0.182),
-                                                                        (0.372, 0.300, 0.172))]
+            la, lb = (0.262, 0.236, 0.182), (0.372, 0.300, 0.172)
+            if V7():  # v7: the liner's mouth follows the wider cuff
+                lc = [lc[0] + Vector((sx * 0.92 * 0.262 * 0.30, 0, 0)), lc[1] + Vector((sx * 0.92 * 0.236 * 0.15, 0, 0)),
+                      lc[2]]
+                la, lb = (0.262 * 1.30, 0.236 * 1.15, 0.182), (0.372 * 1.10, 0.300 * 1.05, 0.172)
+            rows = [G.ring(cc, a_, b_, 2.1, 12) for cc, a_, b_ in zip(lc, la, lb)]
             pcs.append(Piece("liner_sleeve_" + side, "L2_Habit", "linen", "cuff_in", w_arm(side), rows=rows,
                              closed=True, inside=Vector((sx * 1.15, 0, 0.26))))
     return pcs
@@ -1371,6 +1405,8 @@ def hood_cape(under, under_shoulders, hb):
         # the head's front corners (the hood frames the face: no crown overhanging a face set back between curtains)
         zs_top = [2.90, 2.62, 2.45, 2.28, 2.13, 1.98]
         spans = tuple(interp(z, [1.98, 2.28, 2.62, 2.90], [136.0, 141.0, 141.0, 136.0]) for z in zs_top)
+    if V7():  # v7: the hood is down: the cape rises only to a neckline round the collar (see neck rows below)
+        zs_top, spans = [], ()
     rows = []
     for j, ztop in enumerate(zs_top):
         row = []
@@ -1415,7 +1451,24 @@ def hood_cape(under, under_shoulders, hb):
             r = (best or 0.8) + 0.05 + 0.11 * f ** 1.3
             row.append(Vector((0, 0.02, zz)) + d * r)
         rows.append(row)
-    for j in range(len(zs_top), len(rows)):  # a cape falls, it does not hug: the radius never shrinks going down
+    n_top = len(zs_top)
+    if V7():
+        # v7: two rows of a soft neckline over the collar, open at the chest (the hood's roll lies over their back
+        # and sides): 0.045 off the habit's collar, the opening as the cape's
+        neck = []
+        for z, span in ((1.915, 126.0), (1.85, 130.0)):
+            row = []
+            for i in range(C):
+                u = col_u(i)
+                t = math.radians(90 - span * u)
+                d = Vector((math.cos(t), math.sin(t), 0))
+                hh = ray_out(bvs, Vector((0, 0.02, z)), d)
+                r = (Vector((hh[0].x, hh[0].y - 0.02, 0)).length if hh[0] is not None else 0.5) + 0.045
+                row.append(Vector((0, 0.02, z)) + d * r)
+            neck.append(row)
+        rows = neck + rows
+        n_top = len(neck)
+    for j in range(n_top, len(rows)):  # a cape falls, it does not hug: the radius never shrinks going down
         for i in range(C):
             pa, p = rows[j - 1][i], rows[j][i]
             ra = Vector((pa.x, pa.y - 0.02, 0)).length
@@ -1428,8 +1481,10 @@ def hood_cape(under, under_shoulders, hb):
     amps = [0.042, 0.036, 0.026, 0.016, 0.008, 0.004, 0.014, 0.024, 0.018, 0.0]
     if V6():
         amps = [0.042, 0.036, 0.026, 0.016, 0.008, 0.004, 0.014, 0.019, 0.024, 0.021, 0.018, 0.0]
+    if V7():
+        amps = [0.042, 0.036, 0.026, 0.016, 0.008, 0.004, 0.003, 0.0]
     rows, F = fold_rows(rows, cents, amps, 13, phase=0.9, edge_fade=0.06, closed=False)
-    if V3():
+    if V3() and not V7():
         # the hood's sides by the face gathered into 2-3 soft folds (outward only, so never into the head); rows are
         # hem first: the hood rows are the last four (z 1.98, 2.28, 2.62, 2.90), the first cape row under them
         famp = {1.76: 0.016, 1.98: 0.034, 2.28: 0.042, 2.62: 0.030, 2.90: 0.0}
@@ -1449,7 +1504,7 @@ def hood_cape(under, under_shoulders, hb):
                 d = Vector((q.x, q.y - 0.02, 0)).normalized()
                 row[i] = q + d * (amp * g)
                 F[j][i] = max(F[j][i], 2 * g - 1) if g > 0.5 else min(F[j][i], 2 * g - 1)
-    if V4():
+    if V4() and not V7():
         # v4: two soft vertical folds down the back of the hood, from the crown to the shoulder blades (outward only)
         famp = {1.50: 0.012, 1.64: 0.030, 1.76: 0.040, 1.98: 0.046, 2.28: 0.040, 2.62: 0.026, 2.90: 0.008}
         if V6():
@@ -1466,7 +1521,7 @@ def hood_cape(under, under_shoulders, hb):
                 d = Vector((q.x, q.y - 0.02, 0)).normalized()
                 row[i] = q + d * (amp * max(g, -0.3))
                 F[j][i] = max(-1.0, min(1.0, F[j][i] + 1.6 * g))
-    if V6():
+    if V6() and not V7():
         # v6: the side panels by the cheeks broken by folds, not straight locks: the face edge zigzags forward and
         # back (a kink every row, two breaks down the cheek) and a fold ridge runs slantwise from the temple down
         # and back across the panel (outward only)
@@ -2135,6 +2190,268 @@ def liripipe_v5(crown_pc, hood_pc, under):
     return pcs
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# v7: the hood thrown back (the head bare): a soft roll of wool round the nape and over the shoulders (the hood's
+# face edge, its blue lining showing on the roll's inner top), the hood's bag lying on the back with the wooden
+# sun-wheel, its tail (liripipe) from the bag's point down to the sash
+
+ROLL7 = dict(t0=-40.0, t1=220.0, n=30, sides=14)
+BAG7 = {}  # filled by hood_down7: the bag's rows, its point, the wheel's place (and its V in the bag's atlas rect)
+TAIL7_END = 0.46  # the knot over the sash (as v4-v6)
+TAIL7_HINGE_Z = 1.02  # bone HoodTail (parent UpperTorso), just under the bag's point
+TAIL7_W = (0.22, 0.28, 0.15)  # the tail out of the bag's point, a hand under it, at the knot
+
+
+def roll_wt(p):
+    """The roll lies on the cape: the cape's weights a little under it (the UpperTorso over the back and the neck,
+    a share of the upper arm only far out on the shoulder)."""
+    return cape_wt(p - Z * 0.12)
+
+
+def hood_down7(cape_pc, under, hb):
+    """v7: the hood down. A horseshoe roll of wool from the front of the left shoulder round the nape to the front
+    of the right one: thickest behind the neck (0.44 x 0.42), flatter and wider on the shoulders (its outer edge
+    past x 1.0), tapering to the collarbones; lumpy (two folds round its section that wander along it), its
+    underside flattened onto the cape. Then the hood's bag: a soft cone of wool hanging from under the roll down the
+    back (0.58 wide at the top, a point at z 1.10), bulging off the cape with three slack folds."""
+    cb = grid_bvh([cape_pc] + list(under))
+    S, N = ROLL7["sides"], ROLL7["n"]
+    O = Vector((0, 0.02, 0))
+    rows, F, cents = [], [], []
+    for k in range(N):
+        s = k / (N - 1)
+        t = math.radians(lerp(ROLL7["t0"], ROLL7["t1"], s))
+        n = Vector((math.cos(t), math.sin(t), 0))
+        back = max(0.0, math.sin(t))
+        side = abs(math.cos(t))
+        front = max(0.0, -math.sin(t))
+        e = ss(0.0, 0.17, s) * ss(1.0, 0.83, s)  # tapering ends
+        # lumps along it (the wool bunched unevenly: never a tube of one thickness)
+        lum = 1.0 + 0.10 * math.sin(7.0 * s + 0.8) + 0.06 * math.sin(17.0 * s + 2.1)
+        rn = lerp(0.31, 0.29, back) * (0.30 + 0.70 * e) * lum
+        rz = lerp(0.23, 0.29, back) * (0.30 + 0.70 * e) * lum
+        rho = 0.66 + 0.32 * side ** 1.4 - 0.12 * front
+        zc = 1.88 + 0.05 * back - 0.16 * front
+        hit = ray_out(cb, Vector((0, 0.02, zc)), n)
+        if hit[0] is not None:
+            rho = max(rho, (Vector((hit[0].x, hit[0].y, 0)) - O).length + 0.40 * rn)
+        c = O + n * rho + Z * zc
+        ring, fr = [], []
+        for i in range(S):
+            ph = 2 * math.pi * i / S
+            lump = 0.11 * math.sin(3 * ph + 9.0 * s + 0.5) + 0.06 * math.sin(2 * ph - 13.0 * s + 1.3)
+            sag = 0.10 * max(0.0, -math.sin(ph))  # the underside spreads (it lies on the cloth)
+            q = c + n * (rn * (1 + lump + sag) * math.cos(ph)) + Z * (rz * (1 + lump) * math.sin(ph))
+            # flattened onto the cape (never through it): the point stays outside the cloth seen from the centre
+            d = q - c
+            h = cb.ray_cast(c, d.normalized(), d.length + 0.03)
+            if h[0] is not None and (h[0] - c).length < d.length + 0.025:
+                q = c + d.normalized() * max(0.02, (h[0] - c).length - 0.025)
+            ring.append(q)
+            fr.append(max(-1.0, min(1.0, 4.0 * lump)))
+        rows.append(ring)
+        F.append(fr)
+        cents.append(c)
+    push_out_head(rows, hb, 0.05, HEAD_C)
+    mid = cents[N // 2]
+    pcs = [Piece("hood_roll", "L6_Kaptur", "wool", "hood_roll", roll_wt, rows=rows, closed=True, fold=F,
+                 uvmode="norm", caps=(cents[0] - (cents[1] - cents[0]).normalized() * 0.03,
+                                      cents[-1] + (cents[-1] - cents[-2]).normalized() * 0.03), inside=mid)]
+    # the bag: rows bottom (the point) first
+    R, C = 11, 15
+    z_top, z_bot = 1.96, 1.04
+    brows, BF = [], []
+    for j in range(R):
+        f = 1 - j / (R - 1)  # 0 at the top, 1 at the point (rows ascend)
+        z = lerp(z_top, z_bot, f)
+        hw = 0.05 + 0.70 * max(0.0, 1 - f ** 2.0) ** 0.65  # a pouch: wide, rounding to its point at the bottom
+        xc = lerp(0.0, -0.05, f)
+        prof = 1.55 * math.sin(math.pi * (0.10 + 0.78 * f)) ** 0.8
+        row, fr = [], []
+        for i in range(C):
+            u = 2 * i / (C - 1) - 1
+            x = xc + hw * u
+            best = None
+            for dz in (-0.04, 0.0, 0.04):
+                h = cb.ray_cast(Vector((x, 4.0, z + dz)), Vector((0, -1, 0)), 8.0)
+                if h[0] is not None:
+                    best = h[0].y if best is None else max(best, h[0].y)
+            y0 = best if best is not None else 0.6
+            fold = math.sin(2.6 * math.pi * u + 2.5 * f + 0.7)
+            bul = 0.035 + 0.19 * (1 - u * u) ** 0.7 * prof + 0.040 * fold * (1 - u * u) * ss(0.0, 0.25, f)
+            row.append(Vector((x, y0 + bul, z)))
+            fr.append(fold * (1 - u * u) * 0.8)
+        brows.append(row)
+        BF.append(fr)
+    push_out_head(brows, hb, 0.05, HEAD_C)
+    bag = Piece("hood_bag", "L6_Kaptur", "wool", "hood_bag", cape_wt, rows=brows, closed=False, fold=BF,
+                double={"thick": 0.014, "style": "cape_lining", "slot": "wool", "density": 0.35},
+                inside=Vector((0, 0.2, 1.5)))
+    pcs.append(bag)
+    # the sun-wheel's place on the bag's middle column (z 1.50) and its normal
+    mc = C // 2
+    zs_ = [r_[mc].z for r_ in brows]
+    zw = 1.42
+    j = max(k for k in range(R - 1) if zs_[k] <= zw)
+    a = (zw - zs_[j]) / (zs_[j + 1] - zs_[j])
+    wc = brows[j][mc].lerp(brows[j + 1][mc], a)
+    du = brows[j][mc + 1] - brows[j][mc - 1]
+    dv = brows[j + 1][mc] - brows[j][mc]
+    nrm = du.cross(dv).normalized()
+    if nrm.y < 0:
+        nrm = -nrm
+    BAG7.clear()
+    BAG7.update(point=brows[0][mc].copy(), wheel=wc, wheel_n=nrm, wheel_v=bag.row_v[j] + a * (bag.row_v[j + 1] -
+                                                                                              bag.row_v[j]))
+    return pcs
+
+
+def tail_wt7(p):
+    """v7: the tail: the bag's weights down to the hinge, then the bone HoodTail and the knot's span HoodTailEnd."""
+    if p.z > TAIL7_HINGE_Z + 0.05:
+        return cape_wt(p)
+    k = ss(TAIL7_HINGE_Z + 0.05, TAIL7_HINGE_Z - 0.30, p.z)
+    e = ss(TAIL7_END + 0.16, TAIL7_END + 0.02, p.z)
+    w = {}
+    if 1 - k > 1e-3:
+        w["UpperTorso"] = 1 - k
+    if k * (1 - e) > 1e-3:
+        w["HoodTail"] = k * (1 - e)
+    if k * e > 1e-3:
+        w["HoodTailEnd"] = k * e
+    return w
+
+
+def tail7_hw(f):
+    if f < 0.15:
+        return lerp(TAIL7_W[0], TAIL7_W[1], ss(0.0, 0.15, f)) / 2
+    return lerp(TAIL7_W[1], TAIL7_W[2], ((f - 0.15) / 0.85) ** 1.1) / 2
+
+
+def liripipe_v7(under):
+    """v7: the hood's tail out of the bag's point: a flat band of the light wool with the blue piping (v6's band),
+    hanging 0.05 off the cape and the back, drifting right of the spine (the staff crosses from the left), to the
+    knot over the sash and a big blue tassel."""
+    bvh = grid_bvh(list(under))
+    pt = BAG7["point"]
+    start = pt + Vector((0, -0.05, 0.10))  # it comes out from under the bag's point
+    n = 16
+
+    def hd_of(hw):
+        return 0.30 * hw + 0.016
+    pts = []
+    for k in range(n + 1):
+        f = k / n
+        z = lerp(start.z, TAIL7_END, f ** 1.05)
+        x = lerp(start.x, -0.18, ss(0.05, 0.80, f)) - 0.015 * math.sin(math.pi * 1.6 * f)
+        hw = tail7_hw(f)
+        best = None
+        for dx in (-hw, 0.0, hw):
+            h = bvh.ray_cast(Vector((x + dx, 4.0, z)), Vector((0, -1, 0)), 8.0)
+            if h[0] is not None:
+                best = h[0].y if best is None else max(best, h[0].y)
+        y = (best if best is not None else 0.6) + 0.05 + hd_of(hw) + 0.010 * math.sin(math.pi * 2.0 * f)
+        pts.append(Vector((x, y, z)))
+    for _ in range(3):
+        for k in range(1, len(pts) - 1):
+            pts[k].y = 0.5 * pts[k].y + 0.25 * (pts[k - 1].y + pts[k + 1].y)
+    for k in range(1, len(pts)):
+        f = k / n
+        hw = tail7_hw(f)
+        for dx in (-hw, 0.0, hw):
+            h = bvh.ray_cast(Vector((pts[k].x + dx, 4.0, pts[k].z)), Vector((0, -1, 0)), 8.0)
+            if h[0] is not None:
+                pts[k].y = max(pts[k].y, h[0].y + 0.04 + hd_of(hw))
+    pts = pts[::-1]  # bottom first
+    m = len(pts)
+    rows, F = [], []
+    S = 10
+    for k, c in enumerate(pts):
+        f = 1 - k / (m - 1)
+        tg = (pts[min(k + 1, m - 1)] - pts[max(k - 1, 0)]).normalized()
+        across = (X - tg * X.dot(tg)).normalized()
+        dep = tg.cross(across).normalized()
+        if dep.y < 0:
+            dep = -dep
+        hw = tail7_hw(f)
+        hd = hd_of(hw)
+        ring, fr = [], []
+        for i in range(S):
+            a = 2 * math.pi * i / S
+            fold = math.sin(2 * a + 2.0 * f + 0.4)
+            amp = 1.0 + 0.05 * fold * ss(0.0, 0.12, f)
+            ring.append(c + across * (hw * amp * math.cos(a)) + dep * (hd * amp * math.sin(a)))
+            fr.append(0.5 * fold)
+        rows.append(ring)
+        F.append(fr)
+    pcs = [Piece("hood_tail", "L6_Kaptur", "wool", "tail", tail_wt7, rows=rows, closed=True, fold=F,
+                 caps=(None, pts[-1] + (pts[-1] - pts[-2]).normalized() * 0.03),
+                 inside=pts[m // 2] - Vector((0, 0.005, 0)))]
+    end = pts[0]
+    TAIL4.update(top=pts[-1], end=end.copy(), hinge=None)
+    hp = min(pts, key=lambda q: abs(q.z - TAIL7_HINGE_Z))
+    TAIL4["hinge"] = Vector((hp.x, hp.y, TAIL7_HINGE_Z))
+    wend = w_fixed({"HoodTailEnd": 1.0})
+    kr = G.lathe(end, Z, [(0.05, -0.03), (0.085, 0.0), (0.088, 0.04), (0.06, 0.075)], 8, squash=0.65)
+    pcs.append(Piece("hood_tail_knot", "L6_Kaptur", "wool", "tail_knot", wend, rows=kr, closed=True, uvmode="norm",
+                     caps=(end - Z * 0.03, end + Z * 0.075), inside=end + Vector((0, 0, 0.02))))
+    pcs.append(tassel(end + Vector((0, 0, -0.02)), "hood_tail_tassel", "L6_Kaptur", wend, 0.30, 0.085, 8))
+    pcs[-1].style = "tassel_blue"
+    pcs[-1].share = None
+    return pcs
+
+
+def back_sun7():
+    """v7: the Priest's sign on the back: a carved wooden sun-wheel (0.30 across) sewn on the hood's bag, on a
+    darker blue roundel painted on the bag (it reads as a light wheel on blue from the player camera)."""
+    c = BAG7["wheel"] + BAG7["wheel_n"] * 0.03
+    pcs = sun_wheel(c, BAG7["wheel_n"], 0.15, "back_sun", "L5_Ozdoby", w_fixed(cape_wt(c)))
+    for p in pcs:  # a lighter ash than the rosary's symbol (light wood on the dark blue roundel)
+        p.style = {"symbol_wood": "sun7_wood", "symbol_boss": "sun7_boss"}.get(p.style, p.style)
+    return pcs
+
+
+def lay_roll_lining7():
+    """v7: the roll's inner top (U 0.27-0.50 of its section: up and towards the neck) the hood's blue lining, a
+    piping of the light blue with a running stitch at its edge, the folds' hollows a shade darker."""
+    def f(cv):
+        top = np.clip(1 - np.abs(cv.U - 0.14) / 0.12, 0, 1) ** 0.8  # the outer top catches the sky light
+        cv.img = _tint(cv.img, CAPE_L, CAPE, top * 0.45)
+        k = np.clip(1 - np.abs(cv.U - 0.36) / 0.11, 0, 1)
+        k = np.clip(k * 3.0, 0, 1)
+        cv.img = _tint(cv.img, BLUE, CAPE, k * 0.95)
+        for u0 in (0.25, 0.47):
+            line = np.clip(1 - np.abs(cv.U - u0) / 0.012, 0, 1)
+            cv.img = _tint(cv.img, BLUE_L, CAPE, line * 0.8)
+        dots = (np.abs(cv.U - 0.23) < 0.006) & ((cv.V * 60.0) % 1.0 < 0.5)
+        cv.img = np.where(dots[..., None], cv.img * 1.18, cv.img)
+    return f
+
+
+def lay_bag_roundel7():
+    """v7: the bag's back: a sewn seam down the middle (broken by the roundel), the dark blue roundel (0.52 across)
+    under the sun-wheel with a light running stitch round it, one small patch and wear."""
+    def f(cv):
+        if not BAG7:
+            return
+        sv0 = BAG7["wheel_v"] * cv.H
+        d = np.sqrt(cv.su ** 2 + (cv.sv - sv0) ** 2)
+        k = np.clip((0.26 - d) / 0.01, 0, 1)
+        seam = np.clip(1 - np.abs(cv.su) / 0.009, 0, 1) * (1 - k)
+        cv.mul(1 - 0.28 * seam)
+        cv.img = _tint(cv.img, BLUE_D, CAPE, k * 0.95)
+        ring = np.clip(1 - np.abs(d - 0.235) / 0.009, 0, 1)
+        ang = np.arctan2(cv.sv - sv0, cv.su)
+        dash = (np.mod(ang * 0.235 / 0.03, 1.0) < 0.55)
+        cv.img = np.where((ring > 0.4)[..., None] & dash[..., None], _tint(cv.img, BLUE_L, CAPE, np.ones_like(d)),
+                          cv.img)
+        lay_patches([(0.55, sv0 + 0.25, 0.13, 0.11, -14.0, PATCH_B)], seed=93)(cv)
+        # the bag's sides tuck under (a soft dark edge), its belly catches the light
+        edge = np.clip(1 - cv.edge / 0.10, 0, 1) ** 1.5
+        cv.mul((1 - 0.30 * edge) * (1 + 0.08 * np.clip(1 - np.abs(cv.su) / np.maximum(cv.half, 1e-3), 0, 1)))
+    return f
+
+
 def tail4_bones():
     """The chain for the tail (kit CAPE_CHAIN): HoodTail across the shoulder blades, HoodTailEnd at the knot."""
     h = TAIL4["hinge"]
@@ -2284,6 +2601,13 @@ def rosary_neck(under):
     # the cord goes on round the neck under the hood (hidden): the ends tucked in at the collar
     ends = [cord[0] + Vector((0.02, 0.10, 0.12)), cord[-1] + Vector((-0.02, 0.10, 0.12))]
     path = [ends[0]] + cord + [ends[1]]
+    if V7():  # v7: the head is bare: the cord goes on round the neck (its back under the hood's roll)
+        def nk(td):
+            d = Vector((math.cos(math.radians(td)), math.sin(math.radians(td)), 0))
+            h = ray_out(bvh, Vector((0, 0.02, 1.90)), d)
+            r = (Vector((h[0].x, h[0].y - 0.02, 0)).length if h[0] is not None else 0.5) + 0.025
+            return Vector((0, 0.02, 1.90)) + d * r
+        path = [nk(t_) for t_ in (92.0, 125.0, 160.0, 200.0)] + cord + [nk(t_) for t_ in (-20.0, 20.0, 55.0, 88.0)]
     cpath = [path[0]] + path[1:-1:2] + [path[-1]] if V5() else path  # v5: every other point
     pcs.append(Piece("cord_rosary", "L5_Ozdoby", "thread", "cord", "UpperTorso",
                      rows=G.tube_rows(cpath, 0.012, 3, closed_path=False), closed=True, uvmode="norm",
@@ -2438,19 +2762,24 @@ def rope_belt(sash_rows):
                           4 if V3() else 6))
         pcs[-1].style = "rope_frayed"
         pcs[-1].share = "rope_frayed"
-    # the copper bell on a short thong at the left front
-    tb = -32.0
+    # the copper bell on a short thong at the left front (v7: at the left of the back, 1.2x, seen from behind)
+    tb = 40.0 if V7() else -32.0
+    bk = 1.2 if V7() else 1.0
     top = rope_at(path, tb) + outward(tb) * 0.025
     bc = on_skirt(tb, 0.16, 0.10)
     wtb = w_fixed({"LowerTorso": 0.75, "LeftUpperLeg": 0.25})
+    if V7():
+        bc = on_skirt(tb, 0.20, 0.10)
+        wtb = w_fixed({"LowerTorso": 0.85, "LeftUpperLeg": 0.15})
     pcs.append(Piece("bell_thong", "L3_Pas", "leather", "thong", wtb,
                      rows=G.tube_rows([top, (top + bc) / 2 + outward(tb) * 0.02, bc + Vector((0, 0, 0.09))], 0.012, 3,
                                       closed_path=False), closed=True, uvmode="norm", share="thong"))
-    rows_b = G.lathe(bc, Z, [(0.112, -0.10), (0.104, -0.085), (0.078, -0.03), (0.066, 0.02), (0.055, 0.05),
-                             (0.03, 0.072), (0.016, 0.082)], 6 if V3() else 8)
+    rows_b = G.lathe(bc, Z, [(0.112 * bk, -0.10 * bk), (0.104 * bk, -0.085 * bk), (0.078 * bk, -0.03 * bk),
+                             (0.066 * bk, 0.02 * bk), (0.055 * bk, 0.05 * bk), (0.03 * bk, 0.072 * bk),
+                             (0.016 * bk, 0.082 * bk)], 8 if V7() else (6 if V3() else 8))
     pcs.append(Piece("bell", "L3_Pas", "copper", "copper_bell", wtb, rows=rows_b, closed=True, uvmode="norm",
-                     caps=(None, bc + Vector((0, 0, 0.088))), inside=bc))
-    pcs.append(bead(bc + Vector((0, 0, -0.105)), 0.03, "bell_clapper", "L3_Pas", wtb, share="copper_small",
+                     caps=(None, bc + Vector((0, 0, 0.088 * bk))), inside=bc))
+    pcs.append(bead(bc + Vector((0, 0, -0.105 * bk)), 0.03 * bk, "bell_clapper", "L3_Pas", wtb, share="copper_small",
                     style="copper"))
     pcs[-1].slot = "copper"
     if V4():  # v4: no second rosary at the belt (it doubled the one round the neck; its triangles went to the hood)
@@ -2602,12 +2931,14 @@ def staff():
                      caps=(b - ax * 0.095, None)))
     # the gourd: a bottle gourd hung under the bands on a cord, beside the head, out from the staff
     tie = b + (t - b) * (sd["tie"] if V3() else 0.90)
+    if V7():  # v7: tied higher (the gourd 1.3x hangs over the shoulder, clear of the hood's roll)
+        tie = b + (t - b) * 0.775
     out = Vector((1.0, 0.25 if not V3() else 0.45, 0)).normalized()
     gc = tie + out * 0.15 + Vector((0, 0, -(sd["drop"] if V3() else 0.40)))
     gprof = [(0.02, -0.25), (0.10, -0.235), (0.150, -0.17), (0.158, -0.10), (0.13, -0.035), (0.085, 0.0),
              (0.068, 0.04), (0.090, 0.095), (0.088, 0.15), (0.055, 0.19), (0.032, 0.21)]
-    gk = 1.35
-    gc = gc + out * 0.06
+    gk = 1.35 * (1.3 if V7() else 1.0)
+    gc = gc + out * (0.13 if V7() else 0.06)
     gprof = [(rr_ * gk, zz * gk) for rr_, zz in gprof]
     rows = G.lathe(gc, Z, [(rr_, zz) for rr_, zz in gprof], 8)
     pcs.append(Piece("gourd", L, "wood", "gourd", wt, rows=rows, closed=True, uvmode="norm",
@@ -2617,12 +2948,14 @@ def staff():
     pcs.append(Piece("gourd_stopper", L, "wood", "staff_wood", wt, rows=rows, closed=True, uvmode="norm",
                      caps=(None, st + Vector((0, 0, 0.065)))))
     cord = [st + Vector((0, 0, 0.035)), (st + tie) / 2 + Vector((0.02, 0, 0.06)), tie + out * r]
-    pcs.append(Piece("gourd_cord", L, "thread", "cord", wt, rows=G.tube_rows(cord, 0.014, 3, closed_path=False),
-                     closed=True, uvmode="norm", share="cord"))
+    pcs.append(Piece("gourd_cord", L, "thread", "cord_red" if V7() else "cord", wt,
+                     rows=G.tube_rows(cord, 0.020 if V7() else 0.014, 4 if V7() else 3, closed_path=False),
+                     closed=True, uvmode="norm", share="cord_red" if V7() else "cord"))
     ring = [tie + (out * math.cos(2 * math.pi * k / 6) + Vector((-out.y, out.x, 0)) * math.sin(2 * math.pi * k / 6))
             * (r + 0.018) for k in range(6)]
-    pcs.append(Piece("gourd_lash", L, "thread", "cord", wt, rows=G.tube_rows(ring, 0.016, 3), closed=True,
-                     uvmode="norm", inside=tie, share="cord"))
+    pcs.append(Piece("gourd_lash", L, "thread", "cord_red" if V7() else "cord", wt,
+                     rows=G.tube_rows(ring, 0.020 if V7() else 0.016, 3), closed=True,
+                     uvmode="norm", inside=tie, share="cord_red" if V7() else "cord"))
     # the gourd's copper wire band round its waist (painted on the gourd), a cross-tied band at the neck
     # two faded blue ribbons tied under the knob, fluttering out and down
     tr = b + (t - b) * 0.975
@@ -2786,6 +3119,21 @@ def styles(variant):
         # the sleeves' inside: the cuff's lining a shaded linen (it showed as a black ring round the raised hand)
         st["cuff_in"] = dict(col=ALB4_IN, weave=0.0, slub=0.04, mottle=0.06, fold_amount=0.0, density=0.5,
                              edge_light=0.0)
+    if V7():
+        # v7: the hood down: the roll (the hood's face edge, its blue lining on the inner top), the bag on the back
+        st["hood_roll"] = dict(wool, col=CAPE, fold_amount=0.45, layers=[
+            lay_linen_folds(0.22, 0.05), lay_roll_lining7(), lay_wear_spots([(0.0, 0.5, 0.3)], 0.08),
+            lay_dust(0.2, 0.08, 71)])
+        st["hood_bag"] = dict(wool, col=CAPE, fold_amount=0.40, layers=[
+            lay_linen_folds(0.30, 0.05), lay_creases(6, 0.8, 73, 0.10), lay_bag_roundel7(),
+            lay_wear_spots([(0.4, 0.6, 0.25), (-0.5, 0.3, 0.2)], 0.08),
+            lay_band("bottom", 0.05, CAPE_D, CAPE, motif="dots", motif_col=CAPE_L, spacing=0.05, lines=0,
+                     motif_size=0.14)])
+        st["sun7_wood"] = dict(col="#C29A66", weave=0.0, mottle=0.08, edge_light=0.25, fold_amount=0,
+                               layers=[lay_wood_grain(WOOD, 10, 5), lay_symbol_carving()])
+        st["sun7_boss"] = dict(col="#A9834F", weave=0.0, mottle=0.08, edge_light=0.3, fold_amount=0,
+                               layers=[lay_wood_grain(WOOD, 6, 7)])
+        st["cord_red"] = dict(col=CORD7, weave=0.0, mottle=0.08, layers=[lay_rope(0.03, CORD7_D)])
     st["tassel_blue"] = dict(col=BLUE, weave=0.0, mottle=0.12, layers=[lay_lines_v(0.015, BLUE_D, 0.006)])
     st["shell"] = dict(col=SHELL, weave=0.0, mottle=0.06, fold_amount=0.45, ridge=1.0, relief=0.0, edge_light=0.2,
                        layers=[lay_shell_ribs(13)])
@@ -2827,7 +3175,7 @@ def styles(variant):
         lay_stitch_edges("#A88A62", 0.016, 0.025)])
     st["staff_wood"] = dict(col=WOOD_L, weave=0.0, mottle=0.12, fold_amount=0, edge_light=0.1, layers=[
         lay_wood_grain(WOOD_D, 16, 3), lay_wear_spots([(0.0, 0.5, 0.3)], 0.1)])
-    st["gourd"] = dict(col=GOURD, weave=0.0, mottle=0.14, fold_amount=0, edge_light=0.2, gradient=(0.78, 1.1),
+    st["gourd"] = dict(col=GOURD7 if V7() else GOURD, weave=0.0, mottle=0.14, fold_amount=0, edge_light=0.2, gradient=(0.78, 1.1),
                        layers=[lay_band("bottom", 0.03, COPPER, COPPER_D, motif="dots", motif_col=COPPER_L, lines=1,
                                         spacing=0.05, offset=0.20),
                                lay_lines_v(0.07, "#7A5A34", 0.008)])
@@ -3000,6 +3348,23 @@ def peak_protrusion(pcs, yaw_deg=160.0, pitch_deg=35.0):
     return res
 
 
+def hood7_metrics(pcs):
+    """v7: the roll against the shoulders: its width (x) against the cape's at the shoulders and the habit's
+    shoulders, its top over the cape, the wheel's size and place, the tail's length."""
+    roll = next(p for p in pcs if p.name == "hood_roll")
+    cape = next(p for p in pcs if p.name == "hood_cape")
+    rv = [q for row in roll.rows for q in row]
+    cv = [q for row in cape.rows for q in row if q.z > 1.55]
+    tail = TAIL4.get("top"), TAIL4.get("end")
+    return {"zwal_szerokosc": round(2 * max(abs(q.x) for q in rv), 3),
+            "pelerynka_szerokosc_nad_1.55": round(2 * max(abs(q.x) for q in cv), 3),
+            "zwal_gora_z": round(max(q.z for q in rv), 3), "zwal_dol_z": round(min(q.z for q in rv), 3),
+            "zwal_tyl_y": round(max(q.y for q in rv), 3),
+            "kolo_srednica": 0.30, "kolo_srodek": [round(c, 3) for c in BAG7["wheel"]],
+            "worek_czubek_z": round(BAG7["point"].z, 3),
+            "ogon_od_do_z": [round(tail[0].z, 3), round(tail[1].z, 3)] if tail[0] is not None else None}
+
+
 def trunk_widths(objs):
     """The front silhouette without the arms (vertices mostly skinned to an arm or a hand are skipped)."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -3064,13 +3429,20 @@ def outfit(variant, body):
     hc, hc_rows = hood_cape(torso_grids, torso_grids + sleeves, hb)
     pcs += hc
     HOOD5.clear()
-    if V5():  # the hood's back repainted warm (rows hem first: index 6 is the hood's first row, z 1.98)
+    if V5() and not V7():  # the hood's back repainted warm (rows hem first: index 6 is the hood's first row, z 1.98)
         HOOD5.update(rv=hc[0].row_v, row_len=hc[0].row_len, F=hc[0].fold, row0=6)
-    cr = crown(hb, hc[0])
-    pcs += cr
-    CROWN4["row_v"] = cr[0].row_v if V5() else None
-    if cfg()["tail"]:
-        pcs += liripipe(cr[0], hc[0], torso_grids + robe_grids + [sa[0]])
+    if V7():  # v7: the hood down on the back (no crown on the head)
+        CROWN4.clear()
+        hd = hood_down7(hc[0], torso_grids + robe_grids, hb)
+        pcs += hd
+        pcs += liripipe_v7([hc[0]] + torso_grids + robe_grids + [sa[0]])
+        pcs += back_sun7()
+    else:
+        cr = crown(hb, hc[0])
+        pcs += cr
+        CROWN4["row_v"] = cr[0].row_v if V5() else None
+        if cfg()["tail"]:
+            pcs += liripipe(cr[0], hc[0], torso_grids + robe_grids + [sa[0]])
     cb = grid_bvh([hc[0]])
     if V3():
         # v3: the back belongs to the hood's tail and the staff; the shell moves to the cape's right front (the
@@ -3097,6 +3469,8 @@ TITLES = {
     "v4": "Pielgrzym v4 - miekki kaptur z dlugim szpicem do tylu, zwezajacy sie ogon z chwostem na kosci",
     "v5": "Pielgrzym v5 - miekka korona v4 + jasny pas ogona z blekitna lamowka (jak v3) od szpica do szarfy",
     "v6": "Pielgrzym v6 - rog kaptura nad korona i do tylu, ogon dopiero od rogu, kaptur obejmuje twarz, bez beretu",
+    "v7": "Pielgrzym v7 - kaptur opuszczony na plecy (zwal na barkach), kolo sloneczne na worku kaptura, tykwa 1.3x, "
+          "rekawy dzwonowe",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "len: koszula, spodnia spodnica pod habitem, owijacze na lydkach z rzemieniem",
@@ -3123,6 +3497,16 @@ def layer_names():
         d["L5_Glowa"] = "korona kaptura: miekka kopula z rogiem nad glowa (do tylu, lekko w prawo), muszelka"
         d["L6_Kaptur"] = ("kaptur obejmujacy twarz + pelerynka do lokci (welna, blekitna lamowka 0.12), jasny pas "
                           "ogona od konca rogu do szarfy z chwostem (kosci HoodTail, HoodTailEnd)")
+    if V7():
+        d.pop("L5_Glowa", None)
+        d["L2_Habit"] = "habit z welny (stan, spodnica A do pol lydki, rekawy dzwonowe od lokcia z wywinietym lnem, latki)"
+        d["L3_Pas"] = "szarfa blekitna z koncami, sznur z wezlami, dzwonek miedziany z lewej z tylu, pasek torby"
+        d["L5_Ozdoby"] = ("rozaniec na szyi (duze paciorki, drewniany symbol), drewniane kolo sloneczne na worku kaptura "
+                          "na plecach, muszla na pelerynie z przodu")
+        d["L5_Kij"] = "kij pielgrzymi z tykwa 1.3x (ochra) na czerwonym sznurze i wstazkami (sztywny, UpperTorso)"
+        d["L6_Kaptur"] = ("kaptur opuszczony: miekki zwal welny na karku i barkach (blekitna podszewka na wierzchu "
+                          "zwalu), worek kaptura na plecach, jasny pas ogona od czubka worka do szarfy z chwostem "
+                          "(kosci HoodTail, HoodTailEnd); pelerynka do lokci (lamowka 0.12)")
     return d
 
 
@@ -3288,6 +3672,9 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True, 
     result = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs],
               "atlas_use": round(used / float(ATLAS * ATLAS), 3),
               "widths": K.silhouette_widths(objs), "widths_trunk": trunk_widths(objs)}
+    if V7():
+        result["hood7"] = hood7_metrics(pcs)
+        print(f"[{variant}] hood7", result["hood7"])
     if V4() and CROWN4.get("end") is not None:
         result["peak"] = peak_protrusion(pcs)
         print(f"[{variant}] peak", result["peak"])
@@ -3318,6 +3705,23 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True, 
 
 
 def measurements(variant, r):
+    m = measurements0(variant, r)
+    if V7():
+        ak = m["akcesoria"]
+        for k in ("kaptur zalozony ze szpicem", "muszelka na kapturze"):
+            ak.pop(k, None)
+        ak = {"kaptur opuszczony: zwal na karku i barkach + worek na plecach": 1,
+              "drewniane kolo sloneczne na plecach (0.30, na blekitnym krazku 0.52)": 1, **ak}
+        ak["kij z tykwa (1.3x, ochra, czerwony sznur) i wstazkami"] = ak.pop("kij z tykwa i wstazkami")
+        ak["dzwonek miedziany (lewy tyl pasa)"] = ak.pop("dzwonek miedziany")
+        m["akcesoria"] = ak
+        m["materialy"]["welna jasniejsza (pelerynka, kaptur) ~12% nad habitem"] = CAPE
+        m["materialy"]["tykwa (ochra) i sznur (marzana)"] = f"{GOURD7} / {CORD7}"
+        m["limity"].pop("ozdoba_glowy", None)
+    return m
+
+
+def measurements0(variant, r):
     def count(sub):
         return sum(1 for n in r["pieces"] if sub in n)
     head = r["tris"].get("L5_Glowa", 0)
@@ -3346,6 +3750,7 @@ def measurements(variant, r):
                      "wykorzystanie_atlasu": r.get("atlas_use")},
         "szerokosci_studs": r["widths"],
         **({"szpic_kaptura": r["peak"]} if r.get("peak") else {}),
+        **({"kaptur_opuszczony": r["hood7"]} if r.get("hood7") else {}),
         "szerokosci_bez_rak_studs": r.get("widths_trunk"),
         "gestosc_tekseli_px_na_stud": round(r["density"], 1),
         "przebicia": {"metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 "
