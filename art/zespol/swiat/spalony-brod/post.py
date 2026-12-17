@@ -1,0 +1,44 @@
+"""Post for build.py renders (system python3 + PIL): bloom on embers/lanterns, labels, 1280x1080 montage.
+    python3 post.py [v01]"""
+import os
+import sys
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VER = sys.argv[1] if len(sys.argv) > 1 else 'v01'
+
+
+def bloom(im):
+    im = im.convert('RGB')
+    gray = im.convert('L').point(lambda v: 255 if v > 205 else (0 if v < 150 else (v - 150) * 4))
+    hot = Image.composite(im, Image.new('RGB', im.size), gray)
+    out = ImageChops.add(im, ImageEnhance.Brightness(hot.filter(ImageFilter.GaussianBlur(5))).enhance(0.5))
+    return ImageChops.add(out, ImageEnhance.Brightness(hot.filter(ImageFilter.GaussianBlur(20))).enhance(0.4))
+
+
+def font(sz):
+    for p in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf'):
+        if os.path.exists(p):
+            return ImageFont.truetype(p, sz)
+    return ImageFont.load_default()
+
+
+ims = []
+for k in (1, 2, 3):
+    im = bloom(Image.open(os.path.join(HERE, '%s_raw_%d.png' % (VER, k))))
+    im.save(os.path.join(HERE, '%s_%d.png' % (VER, k)))
+    ims.append(im)
+M = Image.new('RGB', (1280, 1080), (14, 16, 24))
+M.paste(ims[0].crop((0, 30, 1280, 710)), (0, 0))                     # 1280x680
+M.paste(ims[1].crop((0, 40, 1280, 800)).resize((638, 379), Image.LANCZOS), (0, 701))
+M.paste(ims[2].crop((0, 20, 1280, 780)).resize((638, 379), Image.LANCZOS), (642, 701))
+d = ImageDraw.Draw(M)
+for (x, y), t, sz in (((12, 10), 'swiat.spalony-brod %s  ·  Spalony Bród, przełęcz Bór → Pustkowia (45)' % VER, 19),
+                      ((12, 710), '2  3/4 z góry (kamera gry)', 15), ((654, 710), '3  na kamieniach brodu (postać 5 st.)', 15),
+                      ((12, 650), '1  podejście drogą od Mrocznego Boru', 15)):
+    f = font(sz)
+    w = d.textlength(t, font=f)
+    d.rectangle((x - 5, y - 4, x + w + 6, y + sz + 5), fill=(10, 12, 18))
+    d.text((x, y), t, font=f, fill=(238, 222, 196))
+M.save(os.path.join(HERE, '%s_montaz.png' % VER))
+print('MONTAGE ok')
