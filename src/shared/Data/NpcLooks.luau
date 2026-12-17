@@ -374,6 +374,11 @@ NpcLooks.npcs = table.freeze({
 	wyvernhunter_wieslawa = npc("hunter", F),
 	tombwarden_ezra = npc("soldier", { add = { g("hood", "second") }, kit = "kit_warrior_dark" }),
 	wagoner_bogna = npc("worker", F),
+	-- open world S2 (Data/Outposts): the outposts' wagoners (they stand only in the prototype, Data/Npcs OUTPOST_NPCS)
+	wagoner_jarek = npc("worker", { add = { g("hood", "trim") } }),
+	wagoner_mirko = npc("worker", { old = true, add = { g("hood", "main") } }),
+	wagoner_tamir = npc("worker", { add = { g("bracers", "leather") } }),
+	wagoner_ulfa = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
 	-- Frostpeak
 	trapper_sigrun = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
 	ghost_halgrim = npc("monk", { north = true }),

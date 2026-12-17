@@ -24,6 +24,7 @@ local ExpReset = require(ReplicatedStorage.Shared.Logic.ExpReset)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HuntShopWindow = require(script.Parent.Parent.UI.Screens.HuntShopWindow)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local AnglerWindow = require(script.Parent.Parent.UI.Screens.AnglerWindow)
 local PortalShopWindow = require(script.Parent.Parent.UI.Screens.PortalShopWindow)
@@ -46,6 +47,7 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UI.UiArtState)
 local UnbindPicker = require(script.Parent.Parent.UI.Screens.UnbindPicker)
+local WagonWindow = require(script.Parent.Parent.UI.Screens.WagonWindow)
 local WanderingMerchantWindow = require(script.Parent.Parent.UI.Screens.WanderingMerchantWindow)
 
 local NpcController = {
@@ -119,6 +121,7 @@ local SERVICE_WINDOWS = {
 	"portalshop", -- S160k
 	"expfreeze", -- shop audit 2026-12-15 (P3): the monk's EXP freeze window
 	"angler", -- owner 2026-12-15
+	"wagon", -- open world S2: an outpost's wagon (WagonWindow)
 }
 -- S97: the mounts window opens anywhere (J, the HUD menu); it closes with the NPC's windows only when the
 -- stablemaster's dialog opened it. S126: the arena window the same way (U, the HUD menu, the Arena Master).
@@ -150,6 +153,7 @@ local SERVICE_TO_WINDOW: { [string]: string } = {
 	portalshop = "portalshop", -- S160k: the Portal Master's teleport stones
 	expfreeze = "expfreeze", -- shop audit 2026-12-15 (P3): the Monk of Oblivion's EXP freeze window
 	angler = "angler", -- owner 2026-12-15: the Master Angler's rods (AnglerController registers the window)
+	wagon = "wagon", -- open world S2: the wagon's destinations (registered below; WagonService)
 }
 
 local function heal(npcId: string)
@@ -723,6 +727,26 @@ local function registerWindows()
 		size = NpcWindow.SIZE,
 		build = function(s)
 			return AnglerWindow(s, { NpcId = NpcController.Current })
+		end,
+	})
+	-- open world S2 (Data/Outposts, WagonService): the wagon's destinations at an outpost; a ride closes the windows so
+	-- the 3 s fade (WagonController) is seen, the server checks it all again
+	WindowManager.Register({
+		id = "wagon",
+		titleKey = "wagon.title",
+		size = NpcWindow.SIZE,
+		build = function(s)
+			return WagonWindow(s, {
+				NpcId = NpcController.Current,
+				Ride = function(outpostId: string)
+					task.spawn(function()
+						if NetCall.invoke("WagonRide", outpostId) then
+							Sounds.play("coin")
+							closeServiceWindows()
+						end
+					end)
+				end,
+			})
 		end,
 	})
 	WindowManager.Register({

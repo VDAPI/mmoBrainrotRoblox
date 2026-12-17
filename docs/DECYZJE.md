@@ -8063,3 +8063,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   znika, `gateOpen` = false, bariera w przejściu zostaje; granice Łąki–Pustkowia i Bór–Szczyty bez drogi do czasu
   Starej Sztolni i Szlaku Olbrzymów (lista `SHUT` w `tests/openworld.spec`). Postać zapisana przy usuniętym portalu
   ląduje po miejskiej stronie bramy albo na ziemi w miejscu portalu krainy (`Portals.removed`, `WorldService`).
+- 2026-12-17 (świat S2, wozy): posterunek otwiera się na postać oddaniem zadania woźnicy („Oczyść szlak wozu”,
+  `Logic/Wagon.unlocked` = `quests.side.done`), bez osobnego stanu; stajnia w mieście otwarta od startu. Cena 10–60 złota
+  liniowo po odległości w świecie (400 → 10, 4400 → 60; pary S2: 11–59), zaciemnienie 3 s jako kanał podróży.
+- 2026-12-17 (świat S2, wozy): zadania wozu istnieją tylko w prototypie (`Quests.npcList`), więc budżet questów i
+  `MONSTER_EXP_MUL` się nie zmieniają; EXP = 0,12 expToNext (< 5% pasma poboczne). Po starcie otwartego świata dołączyć
+  je do budżetu `Side`.
+- 2026-12-17 (świat S2, wozy): Oaza Karawan dostaje nowego woźnicę (Tamir) przy zachodnim wejściu; Bogna zostaje na
+  Popielnej Drodze (61–69, jej łuk), bo posterunek na jej miejscu byłby dla 45 lvl za trudny do dojścia. Posterunki
+  Boru, Pustkowi i Szczytów stoją przy punkcie odrodzenia przy zachodnim wejściu (koło unikania, bez zmian spawnów).

@@ -12,7 +12,7 @@ local T = require("./Test")
 
 local HEX = "^#%x%x%x%x%x%x$"
 
--- Every NPC that stands as a figure: Data/Npcs without the quest board, and the wandering merchant.
+-- Every NPC that stands as a figure: Data/Npcs without the quest board, the wandering merchant and (S2) the wagoners.
 local function figures(): { Npcs.NpcDef }
 	local out: { Npcs.NpcDef } = {}
 	for _, def in Npcs.list do
@@ -21,6 +21,10 @@ local function figures(): { Npcs.NpcDef }
 		end
 	end
 	table.insert(out, assert(Npcs.get("wanderer")))
+	-- open world S2: the outposts' wagoners (in `list` only in the prototype, which is off in Lune)
+	for _, def in Npcs.OUTPOST_NPCS do
+		table.insert(out, def)
+	end
 	return out
 end
 

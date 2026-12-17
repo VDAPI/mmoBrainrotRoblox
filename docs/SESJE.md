@@ -17790,3 +17790,12 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
   `WorldBuilder.buildLate`), horyzont ich nie zasłania (`WorldRegions.covered`).
 - `WorldLayout.PROTO_GATES_CLOSED` + `gateOpen`; `Portals.removed` i lądowanie przy usuniętym portalu
   (`WorldService.ResolveLocation`); Łąki nie stawiają portalu do Boru w prototypie.
+### swiat S2: wozy na posterunkach (2026-12-17)
+- 5 posterunków (stajnia w mieście, Posterunek Kupiecki, Osada Leśna, Oaza Karawan, Obóz Traperów), 4 nowych woźniców,
+  zadania „Oczyść szlak wozu” (8–12 zabić z expowisk przy drodze), przejazd za 10–60 złota z zaciemnieniem 3 s przez
+  `TravelService.Ride` (kanał: ruch, cios, śmierć, mecz rankingowy przerywa; walka i blokada PvP odmawiają). Tylko w
+  prototypie (`VaelOpenWorld`): bez niego gra bez zmian.
+- Pliki: `Data/{Outposts,Npcs,NpcLooks,NpcStyles}.luau`, `Data/Quests/{Wagon,init}.luau`, `Logic/Wagon.luau`,
+  `Net/Definitions.luau`, `server/Services/{WagonService,TravelService}.luau`, `client/Controllers/{WagonController,
+  NpcController}.luau`, `UI/Screens/WagonWindow.luau`, `Localization/{pl,en}.luau`, `tools/balance_reasons.luau`,
+  testy `outposts.spec` (nowy), `npclook.spec`.

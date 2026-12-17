@@ -1,0 +1,259 @@
+--!strict
+-- Open world S2: the outposts' wagons (Data/Outposts, Logic/Wagon, Data/Quests/Wagon). Fares by world distance in the
+-- prototype's layout, the unlock rules, the spots on their maps' land, the wagon quests and the prototype switch.
+
+local Areas = require("../src/shared/Data/Areas")
+local Exp = require("../src/shared/Logic/Exp")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local Maps = require("../src/shared/Data/Maps")
+local Npcs = require("../src/shared/Data/Npcs")
+local Outposts = require("../src/shared/Data/Outposts")
+local QuestBudget = require("../src/shared/Logic/QuestBudget")
+local QuestBudgetData = require("../src/shared/Data/QuestBudget")
+local Quests = require("../src/shared/Data/Quests")
+local T = require("./Test")
+local Wagon = require("../src/shared/Logic/Wagon")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
+local en = require("../src/shared/Data/Localization/en")
+local pl = require("../src/shared/Data/Localization/pl")
+
+local function hasKey(key: string): boolean
+	return (pl :: any)[key] ~= nil and (en :: any)[key] ~= nil
+end
+
+-- character.quests with these side quests handed in
+local function done(ids: { string }): any
+	local out: { [string]: boolean } = {}
+	for _, id in ids do
+		out[id] = true
+	end
+	return { side = { active = {}, done = out } }
+end
+
+local ALL_QUESTS = { "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak" }
+
+T.describe("Outposts: fares (open world S2)", function()
+	T.it("costs 10 gold near and 60 far, rising with the distance", function()
+		local p = Outposts.PRICE
+		T.expect({ p.min, p.max }).toEqual({ 10, 60 })
+		T.expect(Wagon.priceFor(0)).toBe(10)
+		T.expect(Wagon.priceFor(p.near)).toBe(10)
+		T.expect(Wagon.priceFor(p.far)).toBe(60)
+		T.expect(Wagon.priceFor(100000)).toBe(60)
+		local last = 0
+		for d = 0, 6000, 50 do
+			local price = Wagon.priceFor(d)
+			T.expect(price >= last).toBe(true)
+			last = price
+		end
+	end)
+
+	T.it("prices every pair of the S2 layout within 10-60, the same both ways, the far pairs dearer", function()
+		for _, a in Outposts.list do
+			for _, b in Outposts.list do
+				if a.id ~= b.id then
+					local price = assert(Wagon.price(a.id, b.id, true))
+					T.expect({ a.id, b.id, price >= 10 and price <= 60 }).toEqual({ a.id, b.id, true })
+					T.expect(Wagon.price(b.id, a.id, true)).toBe(price)
+				end
+			end
+		end
+		local near = assert(Wagon.price("city_stable", "meadows_post", true))
+		local far = assert(Wagon.price("meadows_post", "frostpeak_camp", true))
+		T.expect(near <= 15).toBe(true)
+		T.expect(far >= 50).toBe(true)
+		-- the layout really is the prototype's: the Meadows lie next to the city there, 4000 studs away in the live one
+		T.expect(assert(Wagon.distance("city_stable", "meadows_post", true)) < 800).toBe(true)
+		T.expect(assert(Wagon.distance("city_stable", "meadows_post", false)) > 2500).toBe(true)
+	end)
+
+	T.it("fades for 3 seconds", function()
+		T.expect(Outposts.FADE_SECONDS).toBe(3)
+	end)
+end)
+
+T.describe("Outposts: unlock rules (open world S2)", function()
+	T.it("opens the city stable from the start and every other outpost only with its wagon quest handed in", function()
+		local none = done({})
+		for _, outpost in Outposts.list do
+			T.expect({ outpost.id, Wagon.unlocked(outpost, none) }).toEqual({ outpost.id, outpost.quest == nil })
+			T.expect({ outpost.id, Wagon.unlocked(outpost, done(ALL_QUESTS)) }).toEqual({ outpost.id, true })
+		end
+		T.expect(Outposts.byId.city_stable.quest).toBeNil()
+		-- an accepted, unfinished quest opens nothing, and neither does standing there (no state but the quest)
+		local active = { side = { active = { wagon_meadows = { progress = { 8 }, used = {} } }, done = {} } }
+		T.expect(Wagon.unlocked(Outposts.byId.meadows_post, active)).toBe(false)
+		T.expect(Wagon.unlocked(Outposts.byId.meadows_post, nil)).toBe(false)
+	end)
+
+	T.it("checks both ends, the place and the gold", function()
+		local meadows = done({ "wagon_meadows" })
+		local fare = assert(Wagon.price("city_stable", "meadows_post"))
+		T.expect({ Wagon.check("city_stable", "meadows_post", meadows, fare) }).toEqual({ true, nil, fare })
+		T.expect({ Wagon.check("city_stable", "meadows_post", meadows, fare - 1) }).toEqual({
+			false,
+			"shop.error.gold",
+			fare,
+		})
+		T.expect((select(2, Wagon.check("city_stable", "meadows_post", done({}), 999)))).toBe("wagon.error.locked")
+		T.expect((select(2, Wagon.check("duskwood_settlement", "city_stable", meadows, 999))))
+			.toBe("wagon.error.closedHere")
+		T.expect((select(2, Wagon.check("city_stable", "city_stable", meadows, 999)))).toBe("wagon.error.same")
+		T.expect((select(2, Wagon.check("city_stable", "nowhere", meadows, 999)))).toBe("wagon.error.unknown")
+		-- the list for the window: every other outpost, the open one takeable, the closed ones not
+		local offers = Wagon.offers("city_stable", meadows, 999)
+		T.expect(#offers).toBe(#Outposts.list - 1)
+		for _, offer in offers do
+			T.expect({ offer.id, offer.ok, offer.open }).toEqual({
+				offer.id,
+				offer.id == "meadows_post",
+				offer.id == "meadows_post",
+			})
+			T.expect(hasKey(offer.err or "wagon.ride")).toBe(true)
+		end
+	end)
+end)
+
+T.describe("Outposts: places (open world S2)", function()
+	T.it("stands one outpost per map of the open world, on its map's land, clear of monsters and water", function()
+		local maps: { [string]: boolean } = {}
+		for _, outpost in Outposts.list do
+			T.expect({ outpost.id, maps[outpost.map] }).toEqual({ outpost.id, nil })
+			maps[outpost.map] = true
+			T.expect(hasKey(outpost.nameKey)).toBe(true)
+			local map = assert(Maps.get(outpost.map))
+			local points: { { x: number, z: number } } = { outpost.spot, outpost.land }
+			local wagon = outpost.wagon
+			if wagon then
+				table.insert(points, wagon)
+				local dx, dz = wagon.x - outpost.spot.x, wagon.z - outpost.spot.z
+				-- the wagon stands by its wagoner, off his figure
+				local d = math.sqrt(dx * dx + dz * dz)
+				T.expect({ outpost.id, d > 8 and d < Outposts.WAGON_RANGE * 2 }).toEqual({ outpost.id, true })
+			end
+			local areas = Areas.byMap[outpost.map]
+			for _, p in points do
+				-- inside the map's square, well off its rim
+				local half = math.min(map.size.x, map.size.z) / 2 - 150
+				T.expect({ outpost.id, math.abs(p.x) < half and math.abs(p.z) < half }).toEqual({ outpost.id, true })
+				if areas then
+					-- inside an avoid circle (no monster group, no gathering node moves) and out of every lake
+					local clear = false
+					for _, c in areas.avoid do
+						if (p.x - c.x) ^ 2 + (p.z - c.z) ^ 2 <= c.r * c.r then
+							clear = true
+						end
+					end
+					T.expect({ outpost.id, p.x, p.z, clear }).toEqual({ outpost.id, p.x, p.z, true })
+					for _, lake in areas.lakes do
+						local d = math.sqrt((p.x - lake.x) ^ 2 + (p.z - lake.z) ^ 2)
+						T.expect({ outpost.id, d > lake.r + 10 }).toEqual({ outpost.id, true })
+					end
+				end
+				-- on dry, walkable ground of the map's height function, nearly flat round the point
+				if MapTerrain.has(outpost.map) and outpost.map ~= "city" then
+					T.expect({ outpost.id, p.x, p.z, MapTerrain.water(outpost.map, p.x, p.z) }).toEqual({
+						outpost.id,
+						p.x,
+						p.z,
+						nil,
+					})
+					T.expect({ outpost.id, p.x, p.z, MapTerrain.walkable(outpost.map, p.x, p.z, 6) }).toEqual({
+						outpost.id,
+						p.x,
+						p.z,
+						true,
+					})
+					local lo, hi = math.huge, -math.huge
+					for i = 0, 7 do
+						local a = i * math.pi / 4
+						local h = assert(MapTerrain.height(outpost.map, p.x + math.cos(a) * 6, p.z + math.sin(a) * 6))
+						lo, hi = math.min(lo, h), math.max(hi, h)
+					end
+					T.expect({ outpost.id, p.x, p.z, hi - lo < 4 }).toEqual({ outpost.id, p.x, p.z, true })
+				end
+			end
+		end
+		for _, mapId in WorldLayout.PROTO_OPEN do
+			T.expect({ mapId, maps[mapId] }).toEqual({ mapId, true })
+		end
+	end)
+
+	T.it("has a wagoner at every outpost who offers the wagon", function()
+		for _, outpost in Outposts.list do
+			local def = assert(Npcs.get(outpost.npc), outpost.npc)
+			T.expect({ outpost.id, def.map }).toEqual({ outpost.id, outpost.map })
+			if outpost.id ~= "city_stable" then
+				T.expect({ outpost.id, table.find(def.services, "wagon") ~= nil }).toEqual({ outpost.id, true })
+				T.expect({ def.position.x, def.position.z }).toEqual({ outpost.spot.x, outpost.spot.z })
+			end
+			T.expect(Wagon.atNpc(outpost.npc)).toBe(outpost)
+		end
+		for _, def in Npcs.OUTPOST_NPCS do
+			for _, key in { "name", "role", "greeting", "line1", "line2", "line3", "where" } do
+				T.expect({ def.id, key, hasKey(`npc.{def.id}.{key}`) }).toEqual({ def.id, key, true })
+			end
+		end
+	end)
+end)
+
+T.describe("Outposts: wagon quests (open world S2)", function()
+	T.it(
+		"gives every outpost but the city a quest of its wagoner: 8-15 kills on its road, at the road's level",
+		function()
+			local count = 0
+			for _, outpost in Outposts.list do
+				local id = outpost.quest
+				if not id then
+					continue
+				end
+				count += 1
+				local quest = assert(Quests.Wagon.byId[id], id)
+				T.expect({ quest.giver, quest.turnIn }).toEqual({ outpost.npc, outpost.npc })
+				local kills = 0
+				for _, objective in quest.objectives do
+					T.expect(objective.type).toBe("kill")
+					local area = assert(Areas.areaById(assert(objective.area)), objective.area)
+					-- the quest's level is the road's: within its hunting grounds' levels (2 over at most)
+					T.expect({ id, quest.level >= area.lv[1] and quest.level <= area.lv[2] + 2 }).toEqual({ id, true })
+					kills += objective.n
+				end
+				T.expect({ id, kills >= 8 and kills <= 15 }).toEqual({ id, true })
+				T.expect(quest.reward.exp).toBe(math.floor(Exp.expToNext(quest.level) * Quests.Wagon.EXP_SHARE))
+				T.expect(quest.reward.gold > 0).toBe(true)
+				for _, key in { "title", "p1", "p2", "progress", "done", "goal" } do
+					T.expect({ id, key, hasKey(`quest.{id}.{key}`) }).toEqual({ id, key, true })
+				end
+				T.expect(utf8.len((pl :: any)[`quest.{id}.goal`]) :: number <= 60).toBe(true)
+				T.expect(utf8.len((en :: any)[`quest.{id}.goal`]) :: number <= 60).toBe(true)
+			end
+			T.expect(count).toBe(#Quests.Wagon.list)
+			T.expect(hasKey("quest.arc.wagon")).toBe(true)
+		end
+	)
+
+	T.it("pays a little: the four quests stay under 5% of their bands' side budget", function()
+		for _, quest in Quests.Wagon.list do
+			local budget = QuestBudget.bandExp(quest.level) * QuestBudgetData.TARGET.side
+			T.expect({ quest.id, quest.reward.exp < budget * 0.05 }).toEqual({ quest.id, true })
+		end
+	end)
+
+	T.it("exists only in the prototype: off (Lune, live) no wagon quest, wagoner or wagon button", function()
+		T.expect(WorldLayout.proto).toBe(false)
+		for _, quest in Quests.npcList do
+			T.expect(Quests.Wagon.byId[quest.id]).toBeNil()
+		end
+		for _, id in ALL_QUESTS do
+			T.expect(Quests.npcQuest(id)).toBeNil()
+		end
+		for _, def in Npcs.list do
+			T.expect({ def.id, table.find(def.services, "wagon") }).toEqual({ def.id, nil })
+		end
+		for _, def in Npcs.OUTPOST_NPCS do
+			T.expect(Npcs.get(def.id)).toBe(def)
+		end
+	end)
+end)
+
+return nil

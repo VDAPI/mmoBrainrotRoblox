@@ -1816,6 +1816,10 @@ local NPCS: { [string]: { [string]: any } } = {
 	wyvernhunter_wieslawa = { role = "hunter" },
 	tombwarden_ezra = { role = "elder" },
 	wagoner_bogna = { role = "stablemaster" },
+	wagoner_jarek = { role = "stablemaster" }, -- open world S2 (Data/Outposts)
+	wagoner_mirko = { role = "stablemaster" },
+	wagoner_tamir = { role = "stablemaster" },
+	wagoner_ulfa = { role = "stablemaster" },
 	trapper_sigrun = { role = "hunter" },
 	ghost_halgrim = { role = "ghost" },
 	cairn_ingrid = { role = "elder" },
