@@ -43,7 +43,8 @@ SAMPLES = int(arg('--samples', '32'))
 VERSION = 'v' + VAR
 EXPORT = '--no-glb' not in argv
 
-rng = random.Random(7310 if VAR == 'A' else 7311)
+A2 = VAR == 'A2'                 # A + critic fixes (front stair, lower house, fuller shop)
+rng = random.Random(7310 if VAR.startswith('A') else 7311)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -455,6 +456,14 @@ def goblet(x, y, z, s=1.0, m='zloto'):
                          (0.24 * s, 0.7 * s)], 6, cap0=False)
 
 
+def crown(x, y, z, s=1.0):
+    lathe('zloto', (x, y, z), [(0.35 * s, 0), (0.38 * s, 0.3 * s), (0.45 * s, 0.5 * s)], 6, cap0=True, cap1=False)
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        cyl('zloto', (x + 0.42 * s * math.cos(a), y + 0.42 * s * math.sin(a), z + 0.68 * s), 0.08 * s, 0.32 * s, 4, r2=0.0)
+    sphere('klejnot_cz', (x, y - 0.38 * s, z + 0.3 * s), 0.09 * s, 0)
+
+
 def chest(x, y, z, w=1.8, d=1.1, h=1.0, yaw=0.0, open_=False, gold=False):
     M = xform((x, y, z), (0, 0, yaw))
     with frame(M):
@@ -726,19 +735,44 @@ def cobble_apron(x0, x1, y0, y1, z, size=2.2):
             quad('bruk' if rng.random() < 0.7 else 'bruk_ciemny', [(a0, b0, z), (a1, b0, z), (a1, b1, z), (a0, b1, z)])
 
 
+def front_stair_A2(x0, x1, F, PY, DOOR):
+    """A2: a wide straight stair from the street up to the porch, right in front of the door (risers 0.6)."""
+    sx0, sx1 = DOOR[0] - 0.45, DOOR[1] + 0.45        # 4.6 wide, centred on the door
+    n = int(round(F / 0.6))                          # 4 risers of 0.6 (the last one is the porch edge)
+    run = 0.95
+    for k in range(1, n):
+        zt = F - 0.6 * k
+        y0 = PY - run * k
+        bx('kamien_ciemny', sx0, sx1, y0, PY, -1.0, zt - 0.12)
+        bx('deski_ciemne', sx0 - 0.06, sx1 + 0.06, y0 - 0.06, y0 + run, zt - 0.12, zt)
+        bx('kamien_jasny', sx0 + 0.15, sx1 - 0.15, y0 - 0.08, y0 + 0.02, zt - 0.5, zt - 0.14, top=False)
+    yb = PY - run * (n - 1)
+    # stone cheeks with a sloped wooden handrail each side, newel posts with brass knobs
+    for sx, sgn in ((sx0, -1), (sx1, 1)):
+        cx0, cx1 = (sx - 0.55, sx) if sgn < 0 else (sx, sx + 0.55)
+        for k in range(1, n):
+            bx('kamien', cx0, cx1, PY - run * k, PY - run * (k - 1), -1.0, F - 0.6 * k + 0.25)
+        px = (cx0 + cx1) / 2
+        bx('belki', px - 0.2, px + 0.2, yb - 0.1, yb + 0.3, F - 0.6 * (n - 1), F - 0.6 * (n - 1) + 3.2)
+        sphere('mosiadz', (px, yb + 0.1, F - 0.6 * (n - 1) + 3.45), 0.28, 1)
+        beam('belki', (px, yb + 0.1, F - 0.6 * (n - 1) + 3.0), (px, PY + 0.25, F + 3.0), 0.3, 0.25)
+    return (sx0, sx1, yb, PY)
+
+
 def build_A():
     global NPC, FLOOR
     F = 2.4                       # ground floor (3 risers of 0.8)
     FLOOR = F
-    G1 = F + 10.0                 # ground-storey ceiling / first floor (12.4)
-    G2 = G1 + 7.6                 # second floor (20.0)
-    G3 = G2 + 7.0                 # wall plate (27.0)
+    G1 = F + (9.5 if A2 else 10.0)    # ground-storey ceiling / first floor (12.4; A2 11.9)
+    G2 = G1 + (7.0 if A2 else 7.6)    # second floor (20.0; A2 18.9)
+    G3 = G2 + (2.2 if A2 else 7.0)    # wall plate (27.0; A2: knee wall under the roof, 21.1)
+    DH = 7.4 if A2 else 8.0           # door height
     # storey outlines (x half width, y front, y back)
     S0 = (6.5, -7.0, 8.0)
     S1 = (7.2, -8.2, 8.4)
     S2 = (7.6, -9.3, 8.7)
     PORCH_Y = -10.4
-    DOOR = (-4.4, -0.2)           # door a-range on the front wall (x), 8 high
+    DOOR = (-4.15, -0.45) if A2 else (-4.4, -0.2)   # door a-range on the front wall (x), DH high
     SHOP = (1.0, 5.6, F + 1.7, F + 6.3)
     T = 0.8
 
@@ -782,27 +816,46 @@ def build_A():
     # deck boards (along x) + a fascia beam
     plank_floor(x0 - 0.3, x1 + 0.3, PORCH_Y, S0[1] + 0.4, F, along='x', w=0.85)
     bx('belki', x0 - 0.4, x1 + 0.4, PORCH_Y - 0.12, PORCH_Y + 0.15, F - 0.5, F + 0.02)
-    # stair: 2 steps down to the -X side (each 0.8 rise, 1.4 run), solid stone with wooden treads
-    for k, (sx0, sx1, zt) in enumerate(((-S0[0] - 1.7, -S0[0] - 0.3, F - 0.8), (-S0[0] - 3.1, -S0[0] - 1.7, F - 1.6))):
-        bx('kamien_ciemny', sx0, sx1, PORCH_Y, PORCH_Y + 3.0, -1.0, zt - 0.12)
-        bx('deski_ciemne', sx0 - 0.08, sx1, PORCH_Y - 0.05, PORCH_Y + 3.0, zt - 0.12, zt)
-    # porch railing (front edge, right of the door zone, and around the stair head)
-    rail_z = F + 3.0
-    # low rail only right of the door zone; in front of the stall it stays open (goods face the street)
-    posts = [x1 + 0.2, 0.6, -1.6]
-    for px in posts:
-        bx('belki', px - 0.2, px + 0.2, PORCH_Y + 0.05, PORCH_Y + 0.45, F, rail_z)
-    beam('belki', (-1.6, PORCH_Y + 0.25, rail_z), (0.6, PORCH_Y + 0.25, rail_z), 0.4, 0.28)
-    beam('belki', (-1.6, PORCH_Y + 0.25, F + 1.0), (0.6, PORCH_Y + 0.25, F + 1.0), 0.22, 0.22)
-    for k in range(4):
-        xx = -1.1 + k * 0.5
-        bx('belki_ciemne', xx - 0.08, xx + 0.08, PORCH_Y + 0.17, PORCH_Y + 0.33, F + 1.0, rail_z - 0.1, top=False)
-    bx('belki', x1 + 0.0, x1 + 0.4, PORCH_Y + 0.05, S0[1], F + 0.0, rail_z)   # right side post / rail
-    beam('belki', (x1 + 0.2, PORCH_Y + 0.25, rail_z), (x1 + 0.2, S0[1], rail_z), 0.4, 0.28)
-    # stair handrail
-    beam('belki', (x0 - 3.1, PORCH_Y + 0.25, rail_z - 1.6), (x0 - 0.3, PORCH_Y + 0.25, rail_z), 0.3, 0.25)
-    for (px, pz) in ((x0 - 3.0, F - 1.6), (x0 - 0.4, F)):
-        bx('belki', px - 0.18, px + 0.18, PORCH_Y + 0.07, PORCH_Y + 0.43, pz, pz + 3.0 - (1.6 if px < x0 - 2 else 0) + 0.05)
+    if A2:
+        STAIR = front_stair_A2(x0, x1, F, PORCH_Y, DOOR)
+        rail_z = F + 3.0
+        # rails: left side of the porch, front-left up to the stair cheek, right side; the stall front stays open
+        lx = STAIR[0] - 0.55
+        for px in (x0 - 0.1, lx - 0.2):
+            bx('belki', px - 0.2, px + 0.2, PORCH_Y + 0.05, PORCH_Y + 0.45, F, rail_z)
+        beam('belki', (x0 - 0.1, PORCH_Y + 0.25, rail_z), (lx - 0.2, PORCH_Y + 0.25, rail_z), 0.4, 0.28)
+        beam('belki', (x0 - 0.1, PORCH_Y + 0.25, F + 1.0), (lx - 0.2, PORCH_Y + 0.25, F + 1.0), 0.22, 0.22)
+        for sx in (-1, 1):
+            xs = x0 - 0.1 if sx < 0 else x1 + 0.2
+            if sx > 0:
+                bx('belki', xs - 0.2, xs + 0.2, PORCH_Y + 0.05, S0[1], F, rail_z)
+            beam('belki', (xs, PORCH_Y + 0.25, rail_z), (xs, S0[1], rail_z), 0.4, 0.28)
+            beam('belki', (xs, PORCH_Y + 0.25, F + 1.0), (xs, S0[1], F + 1.0), 0.22, 0.22)
+            for k in range(4):
+                yy = PORCH_Y + 0.9 + k * 0.6
+                bx('belki_ciemne', xs - 0.08, xs + 0.08, yy - 0.08, yy + 0.08, F + 1.0, rail_z - 0.1, top=False)
+    else:
+        # stair: 2 steps down to the -X side (each 0.8 rise, 1.4 run), solid stone with wooden treads
+        for k, (sx0, sx1, zt) in enumerate(((-S0[0] - 1.7, -S0[0] - 0.3, F - 0.8), (-S0[0] - 3.1, -S0[0] - 1.7, F - 1.6))):
+            bx('kamien_ciemny', sx0, sx1, PORCH_Y, PORCH_Y + 3.0, -1.0, zt - 0.12)
+            bx('deski_ciemne', sx0 - 0.08, sx1, PORCH_Y - 0.05, PORCH_Y + 3.0, zt - 0.12, zt)
+        # porch railing (front edge, right of the door zone, and around the stair head)
+        rail_z = F + 3.0
+        # low rail only right of the door zone; in front of the stall it stays open (goods face the street)
+        posts = [x1 + 0.2, 0.6, -1.6]
+        for px in posts:
+            bx('belki', px - 0.2, px + 0.2, PORCH_Y + 0.05, PORCH_Y + 0.45, F, rail_z)
+        beam('belki', (-1.6, PORCH_Y + 0.25, rail_z), (0.6, PORCH_Y + 0.25, rail_z), 0.4, 0.28)
+        beam('belki', (-1.6, PORCH_Y + 0.25, F + 1.0), (0.6, PORCH_Y + 0.25, F + 1.0), 0.22, 0.22)
+        for k in range(4):
+            xx = -1.1 + k * 0.5
+            bx('belki_ciemne', xx - 0.08, xx + 0.08, PORCH_Y + 0.17, PORCH_Y + 0.33, F + 1.0, rail_z - 0.1, top=False)
+        bx('belki', x1 + 0.0, x1 + 0.4, PORCH_Y + 0.05, S0[1], F + 0.0, rail_z)   # right side post / rail
+        beam('belki', (x1 + 0.2, PORCH_Y + 0.25, rail_z), (x1 + 0.2, S0[1], rail_z), 0.4, 0.28)
+        # stair handrail
+        beam('belki', (x0 - 3.1, PORCH_Y + 0.25, rail_z - 1.6), (x0 - 0.3, PORCH_Y + 0.25, rail_z), 0.3, 0.25)
+        for (px, pz) in ((x0 - 3.0, F - 1.6), (x0 - 0.4, F)):
+            bx('belki', px - 0.18, px + 0.18, PORCH_Y + 0.07, PORCH_Y + 0.43, pz, pz + 3.0 - (1.6 if px < x0 - 2 else 0) + 0.05)
     # porch roof posts (carry the first-floor jetty that overhangs the porch)
     for px in (x0 - 0.1, x1 + 0.1):
         bx('belki', px - 0.25, px + 0.25, S1[1] - 0.1, S1[1] + 0.4, F, G1)
@@ -817,7 +870,7 @@ def build_A():
     # threshold
     bx('kamien_jasny', DOOR[0], DOOR[1], S0[1] - 0.05, S0[1] + T + 0.05, F - 0.2, F + 0.06)
     walls0 = [
-        (Wf0, 2 * S0[0], [opening(DOOR[0] - x0, DOOR[1] - x0, F, F + 8.0, 'door'),
+        (Wf0, 2 * S0[0], [opening(DOOR[0] - x0, DOOR[1] - x0, F, F + DH, 'door'),
                           opening(SHOP[0] - x0, SHOP[1] - x0, SHOP[2], SHOP[3], 'shop')]),
         (Wb0, 2 * S0[0], []),
         (Wl0, S0[2] - S0[1], [opening(4.5, 7.0, F + 3.0, F + 6.6, glow=True)]),
@@ -861,17 +914,17 @@ def build_A():
         W.face('tynk_stary', 0.3, L - 0.3, F + 0.5, F + 1.3, -0.06)
     # door: heavy frame, carved lintel, open leaf against the inside wall
     a0d, a1d = DOOR[0] - x0, DOOR[1] - x0
-    Wf0.slab('belki_ciemne', a0d - 0.5, a0d + 0.05, F, F + 8.0, -T - 0.05, 0.22)
-    Wf0.slab('belki_ciemne', a1d - 0.05, a1d + 0.5, F, F + 8.0, -T - 0.05, 0.22)
-    Wf0.slab('belki_ciemne', a0d - 0.7, a1d + 0.7, F + 8.0, F + 8.8, -T - 0.05, 0.3)
+    Wf0.slab('belki_ciemne', a0d - 0.5, a0d + 0.05, F, F + DH, -T - 0.05, 0.22)
+    Wf0.slab('belki_ciemne', a1d - 0.05, a1d + 0.5, F, F + DH, -T - 0.05, 0.22)
+    Wf0.slab('belki_ciemne', a0d - 0.7, a1d + 0.7, F + DH, F + DH + 0.8, -T - 0.05, 0.3)
     for k in range(5):     # carved dentils on the lintel
         aa = a0d - 0.4 + k * (a1d - a0d + 0.8) / 4
-        Wf0.slab('belki', aa - 0.15, aa + 0.15, F + 7.75, F + 8.05, 0.2, 0.42)
+        Wf0.slab('belki', aa - 0.15, aa + 0.15, F + DH - 0.25, F + DH + 0.05, 0.2, 0.42)
     # open leaf: hinged at the left jamb, swung 100 deg into the room
     hx, hy = DOOR[0] + 0.1, S0[1] + T
     lw = DOOR[1] - DOOR[0] - 0.2
     with frame(xform((hx, hy, F), (0, 0, math.radians(100)))):
-        bx('drzwi', 0, lw, 0, 0.22, 0.05, 7.9, bottom=False)
+        bx('drzwi', 0, lw, 0, 0.22, 0.05, DH - 0.1, bottom=False)
         for zz in (1.2, 4.0, 6.8):
             bx('metal', 0.1, lw - 0.3, -0.06, 0.0, zz - 0.15, zz + 0.15)
         cyl('metal', (lw - 0.5, 0.3, 3.8), 0.18, 0.04, 6, r2=0.18, rot=(math.pi / 2, 0, 0))
@@ -912,15 +965,29 @@ def build_A():
     shield_round((SHOP[0] + 1.3, sy0 + T + 1.25, zs + 2.9), (0, -1, 0.15), 0.95, 'dywan_nieb')
     horned_helm(SHOP[1] - 1.2, sy0 + T + 0.9, zs + 1.9, 0.8)
     urn(SHOP[0] + 3.0, sy0 + T + 0.85, zs + 1.1, 1.1, 'miedz')
+    if A2:
+        # A2: the stall glitters from the street: gold heaped on the drop shelf and the inner step
+        coins(SHOP[0] + 0.45, sy0 - 1.55, zs, 0.34)
+        coins(SHOP[0] + 2.45, sy0 - 1.65, zs, 0.3)
+        coins(SHOP[1] - 1.6, sy0 - 0.45, zs, 0.36)
+        goblet(SHOP[0] + 0.5, sy0 - 0.45, zs, 1.15)
+        for k in range(3):     # stack of gold bars
+            for j in range(3 - k):
+                box('zloto', (SHOP[1] - 1.85 + j * 0.36 + k * 0.18, sy0 - 1.55, zs + 0.11 + k * 0.2), (0.32, 0.6, 0.2))
+        cyl('zloto', (SHOP[0] + 3.4, sy0 - 0.3, zs + 0.62), 0.55, 0.08, 10, rot=(math.radians(75), 0, 0))   # plate
+        crown(SHOP[0] + 1.5, sy0 + T + 0.85, zs + 1.1, 0.8)
+        coins(SHOP[1] - 0.6, sy0 + T + 0.85, zs + 1.1, 0.3)
+        urn(SHOP[1] - 0.45, sy0 + T + 1.0, zs + 1.1, 0.9, 'zloto')
+        candlestick(SHOP[0] + 0.3, sy0 + T + 0.95, zs + 1.1, 1.0, 'zloto')
     # hanging from the awning: lantern (light) and a string of brass pots
     LAMP_SHOP = hanging_lantern(SHOP[1] - 0.6, sy0 - 1.25, SHOP[3] + 1.25, 0.25, 0.75)
     hanging_pot(SHOP[0] + 0.7, sy0 - 1.1, SHOP[3] + 1.0, 0.25, 'mosiadz')
-    LIGHTS.append((LAMP_SHOP, 320.0, WARM, 'latarnia nad straganem'))
+    LIGHTS.append((LAMP_SHOP, 440.0 if A2 else 320.0, WARM, 'latarnia nad straganem'))
 
     # door lantern (right of the door, NPC lit from the side)
     lam = wall_lantern(Wf0, a1d + 0.95, F + 6.6, 0.9)
     LIGHTS.append((lam, 300.0, WARM, 'latarnia przy drzwiach'))
-    NPC = ((DOOR[0] + DOOR[1]) / 2 + 0.2, S0[1] - 1.6, F)
+    NPC = ((DOOR[0] + DOOR[1]) / 2, PORCH_Y + 1.3, F) if A2 else ((DOOR[0] + DOOR[1]) / 2 + 0.2, S0[1] - 1.6, F)
 
     # ---------------------------------------------------------------- interior
     section('wnetrze')
@@ -945,9 +1012,9 @@ def build_A():
     sx0, sx1 = -0.6, ix1 - 0.05
     for zz in (F + 1.6, F + 4.2, F + 6.8):
         bx('deski', sx0, sx1, iy1 - 1.0, iy1, zz - 0.15, zz)
-        shelf_items((sx0 + 0.2, iy1 - 0.55), (sx1 - 0.2, iy1 - 0.55), zz, (0, 0))
+        shelf_items((sx0 + 0.2, iy1 - 0.55), (sx1 - 0.2, iy1 - 0.55), zz, (0, 0), 7 if A2 else None)
     for xx in (sx0, (sx0 + sx1) / 2, sx1):
-        bx('belki', xx - 0.15, xx + 0.15, iy1 - 1.05, iy1, F, F + 8.0)
+        bx('belki', xx - 0.15, xx + 0.15, iy1 - 1.05, iy1, F, min(F + 8.0, G1 - 0.85))
     # shelves along the right wall (front of the counter)
     for zz in (F + 4.0, F + 6.0):
         bx('deski', ix1 - 0.9, ix1, iy0 + 0.6, cy0 - 0.4, zz - 0.15, zz)
@@ -967,16 +1034,39 @@ def build_A():
     goblet(gx0 + 1.2, gy0 + 0.6, F, 1.1, 'srebro')
     coins(gx1 - 0.7, gy1 - 0.6, F, 0.45)
     urn(gx0 + 0.6, gy1 - 0.6, F, 1.4, 'zloto')
+    if A2:
+        # gold spilling from the chest + a warm glint light inside the cage (seen through the bars)
+        coins(gx0 + 2.3, gy1 - 1.6, F, 0.4)
+        coins(gx0 + 0.6, gy0 + 1.6, F, 0.32)
+        for k in range(4):
+            box('zloto', (gx0 + 2.5 + 0.2 * (k % 2), gy0 + 0.5 + 0.38 * k, F + 0.1), (0.32, 0.6, 0.2), (0, 0, 0.2 * k))
+        glint = Vector((gx0 + 1.6, gy0 + 1.4, F + 2.8))
+        LIGHTS.append((glint, 240.0, (1.0, 0.8, 0.45), 'blask zlota w klatce'))
     # left wall: rolled rugs leaning, armour stand, shields on the wall
     for k, mm in enumerate(('dywan_cz', 'dywan_nieb', 'dywan_zl')):
         yy = -1.6 + k * 0.85
         rug_roll((ix0 + 0.4, yy, F), (ix0 + 0.75, yy + 0.2, F + 5.2 - k * 0.4), 0.38, mm,
                  'dywan_zl' if mm != 'dywan_zl' else 'dywan_cz')
-    armour_stand(ix0 + 1.3, -4.6, F, math.radians(60))
+    armour_stand(ix0 + (1.7 if A2 else 1.3), -4.6, F, math.radians(60))
+    if A2:
+        # left wall: two plank shelves on brackets with goods, a peg rail with hanging pots and a lantern
+        ly0, ly1 = iy0 + 0.35, -2.5
+        for zz in (F + 5.0, F + 6.8):
+            bx('deski', ix0, ix0 + 0.95, ly0, ly1, zz - 0.15, zz)
+            for yy in (ly0 + 0.3, ly1 - 0.3):
+                beam('belki', (ix0 + 0.05, yy, zz - 0.9), (ix0 + 0.8, yy, zz - 0.15), 0.16, 0.16, up=(0, 1, 0))
+            shelf_items((ix0 + 0.15, ly0 + 0.3), (ix0 + 0.15, ly1 - 0.3), zz, (0, 0), 4)
+        bx('belki', ix0, ix0 + 0.25, -1.9, 1.0, F + 8.0, F + 8.3)
+        for k, yy in enumerate((-1.6, -0.9, -0.1, 0.6)):
+            bx('metal', ix0 + 0.2, ix0 + 0.55, yy - 0.04, yy + 0.04, F + 8.05, F + 8.13)
+        hanging_pot(ix0 + 0.5, -1.6, F + 8.05, 0.2, 'mosiadz')
+        hanging_pot(ix0 + 0.5, 0.6, F + 8.05, 0.35, 'miedz')
+        hanging_lantern(ix0 + 0.5, -0.9, F + 8.05, 0.15, 0.6)
     Wl0i = Wall((ix0, S0[2]), (0, -1), (1, 0))
     shield_round((ix0 + 0.12, -0.2, F + 7.0), (1, 0, 0), 1.0, 'dywan_cz')
     shield_kite((ix0 + 0.12, 2.2, F + 7.0), math.pi / 2, 2.4, 'dywan_nieb')
-    shield_round((ix0 + 0.12, -3.0, F + 7.6), (1, 0, 0), 0.8, 'dywan_zl')
+    if not A2:
+        shield_round((ix0 + 0.12, -3.0, F + 7.6), (1, 0, 0), 0.8, 'dywan_zl')
     # a crate and sacks of goods by the entrance
     crate(ix1 - 1.3, iy0 + 1.6, F, (1.6, 1.5, 1.3), 0.2)
     sack(ix1 - 1.2, iy0 + 1.6, F + 1.3, 0.7)
@@ -1046,6 +1136,10 @@ def build_A():
                 edges = sorted(full + extra)
             else:
                 edges = sorted(edges)
+            if frame_style == 2:     # short knee wall: posts only, no braces
+                for ea in edges[1:-1]:
+                    W.beam('belki', ea + jit(0.05), z0, ea + jit(0.05), z1, 0.36, 0.3)
+                continue
             for ea in edges[1:-1]:
                 W.beam('belki', ea + jit(0.05), z0 + 1.0, ea + jit(0.1), z1 - 0.55, 0.36, 0.3)
             for i, (ea, eb) in enumerate(zip(edges, edges[1:])):
@@ -1078,11 +1172,14 @@ def build_A():
                     [opening(4.0, 6.2, z0 + 2.4, z1 - 1.3, glow=False), opening(11.0, 13.2, z0 + 2.4, z1 - 1.3)], 0)
         jetty(S1, S2, G2)
         z0, z1 = G2 + 0.6, G3
-        W2 = storey(S2, z0, z1,
-                    [opening(2.4, 5.0, z0 + 2.0, z1 - 1.2), opening(10.2, 12.8, z0 + 2.0, z1 - 1.2, glow=False)],
-                    [opening(6.4, 8.8, z0 + 2.0, z1 - 1.2)],
-                    [opening(6.0, 8.2, z0 + 2.0, z1 - 1.2, glow=False)],
-                    [opening(7.0, 9.2, z0 + 2.0, z1 - 1.2)], 1)
+        if A2:     # knee wall under the roof: plaster band with short posts, no windows
+            W2 = storey(S2, z0, z1, [], [], [], [], 2)
+        else:
+            W2 = storey(S2, z0, z1,
+                        [opening(2.4, 5.0, z0 + 2.0, z1 - 1.2), opening(10.2, 12.8, z0 + 2.0, z1 - 1.2, glow=False)],
+                        [opening(6.4, 8.8, z0 + 2.0, z1 - 1.2)],
+                        [opening(6.0, 8.2, z0 + 2.0, z1 - 1.2, glow=False)],
+                        [opening(7.0, 9.2, z0 + 2.0, z1 - 1.2)], 1)
         # flower boxes under two first-floor windows
         for (xa, xb) in ((-7.2 + 1.6, -7.2 + 4.2), (-7.2 + 10.2, -7.2 + 12.8)):
             yy = S1[1]
@@ -1098,7 +1195,7 @@ def build_A():
         EAV = 1.35
         RX = xa + EAV
         ZE = G3 - 0.45
-        PITCH = math.radians(59)
+        PITCH = math.radians(55 if A2 else 59)
         ZR = ZE + RX * math.tan(PITCH)
         YF, YB = yf - 1.4, yb + 1.0
         SAG = 0.55
@@ -1126,10 +1223,10 @@ def build_A():
                 a, b = roof_pt(side, i / NU, 0, 0.0), roof_pt(side, (i + 1) / NU, 0, 0.0)
                 quad('dach_listwy', [a, b, roof_pt(side, (i + 1) / NU, 0, 0.3), roof_pt(side, i / NU, 0, 0.3)][::(-1 if side > 0 else 1)])
             # slate courses: rows of slightly crooked strips
-            nrow = 7
+            nrow = 6 if A2 else 7
             for r_ in range(nrow):
                 v = (r_ + 0.6) / (nrow + 0.4)
-                pieces = 3
+                pieces = 2 if A2 else 3
                 for pc in range(pieces):
                     u0 = pc / pieces + (0.012 if pc else 0.0)
                     u1 = (pc + 1) / pieces - 0.012
@@ -1229,7 +1326,7 @@ def build_A():
         beam('metal', (hx_, hy_ - 1.35, bzp - 0.9), (hx_, hy_ + 1.35, bzp - 0.9), 0.14, 0.14, up=(1, 0, 0))
         for (dy, drop) in ((-1.25, 0.7), (1.25, 0.7), (0.0, 2.4)):
             tube('metal', (hx_, hy_ + dy, bzp - 0.9), (hx_, hy_ + dy, bzp - 0.9 - drop + 0.6), 0.04, 3, caps=False)
-            sphere('zloto', (hx_, hy_ + dy, bzp - 0.9 - drop - 0.35), 1.0, 3)
+            sphere('zloto', (hx_, hy_ + dy, bzp - 0.9 - drop - 0.35), 1.0, 2 if A2 else 3)
         # board with brass scales under the balls, on two chains from the bar root
         by_c = byp - 2.0
         bz_top = bzp - 4.6
@@ -1924,7 +2021,7 @@ col_exp = bpy.data.collections.new('export')
 col_ren = bpy.data.collections.new('render_only')
 scene.collection.children.link(col_exp)
 scene.collection.children.link(col_ren)
-INFO = build_A() if VAR == 'A' else build_B()
+INFO = build_A() if VAR.startswith('A') else build_B()
 
 
 def make_obj(name, m, vf, col):
@@ -2279,7 +2376,13 @@ if RENDERS:
         cam_d.clip_end = 2000
 
     F = FLOOR
-    if VAR == 'A':
+    if A2:
+        SHOTS = {
+            '1': dict(loc=(14.0, -36.0, 6.0), target=(-1.0, -6.0, 13.5), lens=18),
+            '2': dict(loc=(-24.0, 28.0, 20.0), target=(0.0, 0.0, 14.5), lens=22),
+            '3': dict(loc=(1.0, -4.3, F + 5.4), target=(-3.0, 5.2, F + 2.0), lens=13, amb=True),
+        }
+    elif VAR == 'A':
         SHOTS = {
             '1': dict(loc=(15.0, -38.0, 6.0), target=(-1.5, -6.0, 17.5), lens=18),
             '2': dict(loc=(-24.0, 28.0, 22.0), target=(0.0, 0.0, 18.0), lens=22),

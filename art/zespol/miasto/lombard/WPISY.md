@@ -43,6 +43,28 @@ obwiedni: przesuń o różnicę podaną przy każdym wariancie, żeby wrócić d
   z -7.2..-3.6, wys. 6.6, kłódka) ze skrzynią złota, koroną na poduszce, kielichami; zrolowane dywany i stojak ze zbroją
   przy lewej ścianie, tarcze na ścianie; pod stropem garnki, klatka dla ptaka, dywan.
 
+## Wariant A2 „Krzywa Kamienica” po krytyce (`vA2.glb`, zalecany)
+A + poprawki krytyka; A i B zostają jako źródła. Budowa: `build.py --variant A2`.
+- **14 870 trójkątów** (limit 15 000), z tego `dach_*` 4 522; 65 siatek; brak tekstur.
+- Obwiednia: x -10.25..10.0, y -1.0..36.4, z -9.8..15.0 (środek ≈ (-0.1, 17.7, 2.6): przesuń o (0.1, -17.7, -2.6)).
+- Niższy dom: strop parteru y = 11.9, piętro 1 do 18.9, nad nim tylko ścianka kolankowa (do 21.1, bez okien), dach
+  55°, **kalenica ok. y 33.4** (było 41.5; komin i iglica do 36.4).
+- **Schody od frontu**, prosto pod Bertoldem: x -4.6..0.0 (4.6 szer.), 3 stopnie + krawędź ganku, **stopień 0.6**,
+  głębokość 0.95, z ulicy (z 10.4..13.3) na ganek y = 2.4; kamienne policzki z poręczami i mosiężnymi gałkami.
+  Ganek ogrodzony z lewej i z prawej, front straganu otwarty. Stare schody boczne usunięte.
+- Drzwi 3.7 × 7.4 (x -4.15..-0.45).
+- **NPC Bertold**: stopy (-2.3, 2.4, 9.1), patrzy na +Z, na szczycie schodów przed drzwiami.
+- Stragan: + 10 złotych rekwizytów (3 kupki monet, kielich, stos sztab, talerz, korona, urna, świecznik, monety).
+- Wnętrze: dwie półki na lewej ścianie (z 1.9..5.85, y 7.4 i 9.2) z drobiazgami, listwa z hakami (garnki, latarenka
+  bez światła); tylne półki po 7 rzeczy na 3 poziomach; w klatce rozsypane monety i sztaby.
+- Światła (4 PointLight):
+  1. latarnia nad straganem (5.0, 9.1, 8.2), **Brightness 2.2**, Range 16;
+  2. latarnia przy drzwiach (0.5, 8.8, 8.1), Brightness ok. 1.6, Range 16;
+  3. blask złota w klatce (-4.1, 5.2, -5.0), kolor 255,204,115, Brightness ok. 1.2, Range 8, Shadows off;
+  4. lampa nad ladą (1.6, 8.0, -2.7), kolor 255,174,97, Brightness ok. 1.8, Range 18.
+- Kolizja: rampa-klin pod schodami (z ulicy y 0 → 2.4 na długości 2.85, szer. 4.6, z 10.4..13.3) zostaje jako
+  zabezpieczenie, choć stopnie 0.6 są do wejścia; reszta jak niżej.
+
 ## Wariant B „Stara Strażnica” (`vB.glb`)
 - **14 969 trójkątów** (limit 15 000), z tego `dach_*` 5 677; 64 siatki; brak tekstur.
 - Obwiednia: x -11.0..10.1, y -1.0..57.4, z -12.3..13.3 (środek ≈ (-0.45, 28.2, 0.5): przesuń o (0.45, -28.2, -0.5)).
