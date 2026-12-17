@@ -17934,3 +17934,22 @@ Z `zespol/swiat/import/` (folder projektu) zaimportować w Studio (Import 3D, ws
 `world_gorge_tower_01.glb`, `world_burnt_ford_01.glb`, `world_ash_guardians_01.glb`. Potem wkleić
 `tools/studio/sort_imports.luau` do Command Bar: przeniesie je po znaczniku `<nazwa>__ref` do
 `ReplicatedStorage.Assets.Kit.world`. Zapisać miejsce. Modele stoją tylko z atrybutem `VaelOpenWorld = true`.
+
+## 2026-12-17 noc: pola wokół miasta (noc/pola-wokol-miasta)
+
+Właściciel: „wokół miasta może być więcej pól… teraz są dziwnie poucinane”. Przyczyna: pola miasta to była szachownica
+komórek 48 st. (połowa pusta) w pasie 25–120 st. za fosą, docinana do fosy, dróg i kwadratu ±560 w kliny i ścinki; za
+nią wał (teren rośnie od 520 do ~31 na krawędzi 600) z lasem, a w otwartym świecie za wałem pusta Dolina Młyńska; kilka
+pól leżało na wcięciach dróg z bram (brama_wilcza, brama_mlynska, city_meadows) i na Wilczym Wąwozie.
+Teraz: `Data/Farmland` (generowane) → `Logic/Farmland` (zapytania, malowanie terenu: ściernisko Sand, orka Ground) →
+`Logic/FarmBuild` (pasy: płyta uprawy + rzędy, snopki, bele, bruzdy, strachy; żywopłoty z dębami, murki, płoty;
+przysiółki z chatami, ogródkami, studnią, latarnią i sadem; zagroda). Pierścień miasta: 150 pasów, 2 przysiółki (SW i
+wschodni pas), oba układy; Dolina Młyńska (tylko otwarty świat): 120 pasów w 5 strefach od szwu do wsi, przysiółek przy
+Młyńskim Trakcie (4 chaty), przy Wilczym Trakcie (3), zagroda nad rzeką. Południowa krawędź miasta otwarta na Dolinę.
+- Pliki: `Data/Farmland.luau`, `Logic/Farmland.luau`, `Logic/FarmBuild.luau`, `tools/maps/farmland_gen.luau`,
+  `tools/maps/farmview.luau` + `farmtop.py` (podgląd), test `farmland.spec` (nowe); `Logic/TownGen/Outside.luau`,
+  `Logic/TownTerrain.luau`, `Logic/LandTerrain.luau`, `Logic/LandGen.luau`, `Logic/TownSketch.luau`,
+  `Data/Lands/millvale.luau` (równe place przysiółków), testy `lands`, `towngen`.
+- Podglądy: `zespol/swiat/R05/pola/` (przed/po z góry, od Bramy Młyńskiej, róg SW, wschodni brzeg, przysiółek o zmierzchu).
+- Do sprawdzenia w Studio: wygląd płyt upraw (materiał Grass) i ściernisk (Sand) w świetle zmierzchu, liczba części na
+  starcie miasta (ostrzeżenie przy 8800).

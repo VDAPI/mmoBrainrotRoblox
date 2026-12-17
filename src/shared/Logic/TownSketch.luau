@@ -7,8 +7,10 @@
 -- Kinds used: plaza, path, water, wall, building, arena, forest (existing) and field, garden, cemetery (new:
 -- MapSketch needs COLORS entries for them).
 
+local Farmland = require("./Farmland")
 local ModelFrame = require("./ModelFrame")
 local Town = require("../Data/Town")
+local TownTerrain = require("./TownTerrain")
 
 local TownSketch = {}
 
@@ -89,14 +91,24 @@ function TownSketch.shapes(): { Shape }
 	local city = Town.city
 	local out: { Shape } = {}
 	-- outside: fields, forest band
-	for _, f in city.outside.fields do
-		TownSketch.strips(f.poly, 28, "field", out)
+	-- owner 2026-12-17: the farmland's strips (Data/Farmland); the forest band opens on the south with the open world
+	for _, f in Farmland.strips("city") do
+		-- one line per strip along its length: a strip is a narrow band, so a line draws it whole and cheap
+		local hl = f.l / 2
+		table.insert(out, {
+			t = "line",
+			p = { f.x - f.ux * hl, f.z - f.uz * hl, f.x + f.ux * hl, f.z + f.uz * hl },
+			w = f.w,
+			c = "field",
+		})
 	end
 	local fs = city.outside.forestStart
 	local half = city.size / 2
+	local open = TownTerrain.southOpen()
 	for x = -half + 20, half - 20, 40 do
 		for z = -half + 20, half - 20, 40 do
-			if math.max(math.abs(x), math.abs(z)) >= fs + 20 then
+			local edge = if open then math.max(math.abs(x), -z) else math.max(math.abs(x), math.abs(z))
+			if edge >= fs + 20 then
 				table.insert(out, { t = "circle", x = x, z = z, r = 28, c = "forest" })
 			end
 		end

@@ -8156,3 +8156,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   schodami terenu przełęczy); Spalony Bród bez posterunku (x < −7.6, y < −42: stałby w ścianie kanionu); kotlina brodu
   szersza (`Passes.spalony_brod` hollow 34/60 → 44/100), żeby most stał obok drogi, oś mostu 28 studów w lewo od drogi,
   szare belki zastępcze `PassWriter` znikają, gdy model stoi. Brama wieży: jedyne przejście 16.4 (wing walls w ściany wąwozu).
+- 2026-12-17 (świat, noc/pola-wokol-miasta): pola wokół miasta z `Data/Farmland` (generator `tools/maps/farmland_gen.luau`,
+  pasy upraw w zagonach, przycinane wzdłuż długości do najdłuższego czystego odcinka, min. 28 st.; nigdy klin ani
+  ścinek przy krawędzi kwadratu). Zastępuje pierścień komórek 48 st. z `city.outside.fields` (dane z eksportu miasta
+  zostają, nikt ich nie czyta; do usunięcia przy następnym `regen.sh`). Z `VaelOpenWorld` południowa krawędź miasta nie
+  wznosi się w wał (`TownTerrain.southOpen`, +5 st. zamiast +28), las pasa południowego znika, pola idą dalej w Dolinie
+  Młyńskiej; bez przełącznika miasto ma wał i las jak dotąd. Ziemia (Dolina) buduje wszystko na serwerze, więc tam
+  „chudy” zestaw (płyty upraw, rzędy tylko przy drogach i przysiółkach, bez płotów) i budżet `lands.spec` 3000 → 4200
+  (dęby, studnie, wozy, stogi, strachy to modele Kit liczone kawałkami zastępczymi). Miasto: shell 5458 → 5793
+  (budżet 5800 bez zmian: żywopłoty w mieście co 24 st.; mapa miasta: jedna linia na pas), start ~8550 przy `maxParts` 8800 (ostrzeżenie). Łąki (kwadrat na wschód) bez zmian: przy szwie jest kanion.

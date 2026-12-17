@@ -13,6 +13,8 @@
 --     of the shape's flora (Logic/WorldGen/Flora; clear of the buildings, the bridges and the seam with the city).
 -- Also the land's zones (name banners), name signs and respawn points for the writer.
 
+local FarmBuild = require("./FarmBuild")
+local Farmland = require("./Farmland")
 local Flora = require("./WorldGen/Flora")
 local Houses = require("./TownGen/Houses")
 local LandTerrain = require("./LandTerrain")
@@ -545,6 +547,36 @@ local function millvale(): Gen
 	end
 	table.insert(out, rocks)
 
+	-- the farmland between the seam and the village (owner 2026-12-17; Data/Farmland, Logic/FarmBuild): crop strips,
+	-- hedges with their oaks, two hamlets and a farmstead; every piece is a server part here, so the lean set
+	local function farmFree(x: number, z: number): boolean
+		return T.roadDistance(x, z) > 3 and T.streamDistance(x, z) > 4 and not L.isWater(x, z)
+	end
+	for _, b in
+		FarmBuild.all("millvale", ground, true, {
+			tags = { field = "field", home = "home", yard = "village" },
+			lean = true,
+			free = farmFree,
+			rows = function(x: number, z: number): boolean
+				if T.roadDistance(x, z) < 40 then
+					return true
+				end
+				for _, site in Farmland.sites("millvale", true) do
+					if (x - site.x) ^ 2 + (z - site.z) ^ 2 < 75 * 75 then
+						return true
+					end
+				end
+				return false
+			end,
+		})
+	do
+		table.insert(out, b :: any)
+	end
+	local strips = Farmland.strips("millvale", true)
+	for _, site in Farmland.sites("millvale", true) do
+		keep(site.x, site.z, if site.kind == "hamlet" then 52 else 40)
+	end
+
 	-- trees ------------------------------------------------------------------------------------------------------
 	local half = L.half
 	local seamZ = -half
@@ -555,6 +587,11 @@ local function millvale(): Gen
 		for _, c in clear do
 			local r = c[3] + extra
 			if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < r * r then
+				return false
+			end
+		end
+		for _, st in strips do
+			if Farmland.onStrip(st, x, z, 4 + extra) then
 				return false
 			end
 		end

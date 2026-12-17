@@ -272,6 +272,10 @@ local shape: ShapeTypes.Shape = {
 		{ x = SITES.farm.x, z = SITES.farm.z, r = 24, blend = 16 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 16, blend = 12 },
 		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 12, blend = 10 },
+		-- owner 2026-12-17: the farmland's hamlets and farmstead (Data/Farmland sites; their greens and yards level)
+		{ x = -8, z = -628, r = 24, blend = 18 },
+		{ x = -210, z = -672, r = 22, blend = 18 },
+		{ x = 230, z = -710, r = 22, blend = 16 },
 	},
 	-- the first studs of both gate roads hold the seam's height (the city's cutting meets them at y 10)
 	ramps = {

@@ -259,6 +259,7 @@ local M = {
 		["Data/Lands/*"] = "wygląd", -- open world S4: lands a map owns outside its square (Mill Vale)
 		["Data/Town/*"] = "wygląd",
 		["Data/Town/Models/*"] = "generowane", -- 2026-12-16: whole Blender buildings (tools/kit/town_models.py)
+		["Data/Farmland"] = "wygląd", -- 2026-12-17: generated farmland layout (tools/maps/farmland_gen.luau), scenery
 		["Data/WorldModels/init"] = "wygląd", -- 2026-12-17: open world landmark placements (Logic/WorldModels)
 		["Data/WorldModels/Types"] = "wygląd",
 		["Data/WorldModels/Models/*"] = "generowane", -- 2026-12-17: landmark models (tools/kit/world_models.py)
