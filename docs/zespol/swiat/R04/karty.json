@@ -1,0 +1,79 @@
+{
+ "id": "swiat-R04",
+ "tytul": "Otwarty świat: poprawione punkty orientacyjne",
+ "obszar": "swiat",
+ "data": "2026-12-17",
+ "opis": "Poprawki modeli, które w R03 dostały poniżej 60. Uwag nie było, więc poprawiłem to, co odstawało od modeli na 100: czytelny temat, ciepłe światło, detale. Przy wulkanie wybierz A albo B (oceń oba).",
+ "karty": [
+  {
+   "id": "swiat.serce-puszczy",
+   "dzial": "Świat",
+   "tytul": "Serce Puszczy",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Kolosalny dąb (121 st.) ze skręconym pniem i szeroką koroną z kęp liści. Ostrołukowe wejście świeci ciepło, przed nim pomost z latarniami, a schody prowadzą na galerię. Zamiast świecących kropek są 3 kępy hubek i 3 kamienie z wymyślonymi runami.",
+   "zmiana": "v1 dostał 40. Korona z „talerzy” zamieniona na kępy liści z konarami, wnętrze ciepłe, jaśniejszy zmierzch.",
+   "gdzie": "Mroczny Bór (jeszcze nie w grze).",
+   "obrazy": [
+    "serce-puszczy.png"
+   ]
+  },
+  {
+   "id": "swiat.iglica-wyrmow",
+   "dzial": "Świat",
+   "tytul": "Iglica Wyrmów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Kościany wyrm owinięty wokół skalnej turni (332 st.). Czaszka z rogami ryczy ze szczytu, skrzydła mają lodowe błony, a żebra tworzą łuki nad spiralną ścieżką z latarniami. U stóp zrujnowana brama z paleniskami, na końcu ścieżki gniazdo z jajami.",
+   "zmiana": "v1 dostał 44. Abstrakcyjny lodowy kolec na „torcie” zastąpiony jednym czytelnym tematem: szkieletem wyrma.",
+   "gdzie": "Lodowe Szczyty (jeszcze nie w grze).",
+   "obrazy": [
+    "iglica-wyrmow.png"
+   ]
+  },
+  {
+   "id": "swiat.wieza-wawozu",
+   "dzial": "Świat",
+   "tytul": "Wieża Wilczego Wąwozu",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Kamienna wieża z wyłomem w koronie, drewniana czatownia i kosz sygnałowy. Przylega do niej brama z muru pruskiego z czerwonym dachem i rzeźbioną głową wilka, obok budka strażników, stojak z bronią, drewno i latarnie przy drodze.",
+   "zmiana": "v1 dostał 51. Usunięte wielkie szare skały, jaśniejsze ciepłe drewno, wyłom widać z drogi, doszła budka strażników.",
+   "gdzie": "Przełęcz Wilczy Wąwóz (jeszcze nie w grze).",
+   "obrazy": [
+    "wieza-wawozu.png"
+   ]
+  },
+  {
+   "id": "swiat.wulkan-a",
+   "dzial": "Świat",
+   "tytul": "Wulkan: wariant A „Żywy wulkan”",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2a",
+   "opis": "Nierówny masyw z trzema szczytami. Z kaldery z zawalonym bokiem lawa spływa szerokimi wodospadami do jeziora. Pióropusz z osobnych kłębów dymu, obsydianowa ścieżka z latarniami prowadzi na taras widokowy.",
+   "zmiana": "v1 dostał 34, więc są dwa warianty do wyboru: A (natura) albo B (kuźnia).",
+   "gdzie": "Spalone Pustkowia (jeszcze nie w grze).",
+   "obrazy": [
+    "wulkan-a.png"
+   ]
+  },
+  {
+   "id": "swiat.wulkan-b",
+   "dzial": "Świat",
+   "tytul": "Wulkan: wariant B „Kuźnia w wulkanie”",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2b",
+   "opis": "Poszarpany masyw z murowaną koroną i trzema kominami kuźni dymiącymi kłębami. Na zboczu wykuta twarz olbrzyma, której usta są bramą: lawa spływa do fosy, przez fosę most z łańcuchami, obok koło zębate i droga z latarniami.",
+   "zmiana": "v1 dostał 34, więc są dwa warianty do wyboru: A (natura) albo B (kuźnia).",
+   "gdzie": "Spalone Pustkowia (jeszcze nie w grze).",
+   "obrazy": [
+    "wulkan-b.png"
+   ]
+  }
+ ]
+}
