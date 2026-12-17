@@ -17,6 +17,8 @@ export type Way = {
 	-- both terrains meet it there (the city's cutting, Logic/TownWays; the region's canyon or pass). nil = the terrain
 	-- owner of the way handles the seam its own way
 	seamY: number?,
+	-- the level the way is meant for (PLAN.md §1: the pass's threshold; the map M's "od N" and the soft warning)
+	minLevel: number,
 }
 
 local WorldWays: { Way } = {
@@ -26,6 +28,7 @@ local WorldWays: { Way } = {
 		-- through the rim in the prototype (Data/Terrain/meadows `variant`: local -1008, 48 .. -904, 0), to the timber
 		-- gate (local -736, 0). Floor 30 wide (the canyon's); the floor meets at y 14 on the seam (Logic/WorldSeam).
 		id = "city_meadows",
+		minLevel = 1,
 		from = "city",
 		to = "meadows",
 		pts = {
@@ -52,6 +55,7 @@ local WorldWays: { Way } = {
 		-- gorge writes runs from there to Duskwood's written square), 11-14 the canyon through Duskwood's rim; the last
 		-- point stands on its forest floor. The shape of the ground: Data/Terrain/Passes, Logic/PassTerrain.
 		id = "wilczy_wawoz",
+		minLevel = 20,
 		from = "city",
 		to = "duskwood",
 		pts = {
@@ -81,6 +85,7 @@ local WorldWays: { Way } = {
 		-- 10-15 Ashen's old slot canyon (the Duskwood portal's), 16 Ashen's road on its land. The shape of the ground:
 		-- Data/Terrain/Passes, Logic/PassTerrain.
 		id = "spalony_brod",
+		minLevel = 45,
 		from = "duskwood",
 		to = "ashen",
 		pts = {
@@ -111,6 +116,7 @@ local WorldWays: { Way } = {
 		-- through its north rim, 4-12 the four switchbacks (hairpins 4-5, 6-7, 8-9, 10-11), 13-15 the stair down into
 		-- Frostpeak's south canyon, 16 its land by the Ice Watch's road.
 		id = "popielne_schody",
+		minLevel = 70,
 		from = "ashen",
 		to = "frostpeak",
 		pts = {
