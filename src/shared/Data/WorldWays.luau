@@ -72,6 +72,26 @@ local WorldWays: { Way } = {
 		-- from the gorge's mouth under the city's ridge to the canyon's mouth in Duskwood's rim
 		blend = { 0.3, 0.88 },
 	},
+	{
+		-- S2 stub (the passes agent owns the shape): Duskwood's east side -> Spalony Bród (a burnt ford over a canyon
+		-- river) -> Ashen's west side. Duskwood x -1376..576, Ashen x 724..2676 (Data/WorldLayout); lvl 45.
+		id = "spalony_brod",
+		from = "duskwood",
+		to = "ashen",
+		pts = { { 380, -2000 }, { 576, -2000 }, { 650, -2000 }, { 724, -2000 }, { 900, -2000 } },
+		half = 16,
+		blend = { 0.3, 0.7 },
+	},
+	{
+		-- S2 stub: Ashen's north side -> Popielne Schody (ash stairs climbing to the snow) -> Frostpeak's south side.
+		-- Ashen z -3076..-1124, Frostpeak z -5244..-3260; lvl 70.
+		id = "popielne_schody",
+		from = "ashen",
+		to = "frostpeak",
+		pts = { { 1200, -2900 }, { 1200, -3076 }, { 1200, -3170 }, { 1200, -3260 }, { 1200, -3450 } },
+		half = 16,
+		blend = { 0.3, 0.7 },
+	},
 }
 
 return WorldWays

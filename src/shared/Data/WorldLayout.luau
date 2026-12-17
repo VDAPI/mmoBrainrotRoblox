@@ -33,10 +33,15 @@ end
 WorldLayout.PROTO_OFFSETS = table.freeze({
 	meadows = table.freeze({ x = 1608, z = 0 }),
 	duskwood = table.freeze({ x = -400, z = -1952 }),
+	-- S2 (owner 2026-12-17 "startuj S2"): every region in the one world, plan layout v4 with today's map sizes
+	--   ashen 1952: x 724..2676, z -3076..-1124: east of Duskwood (148 studs: Spalony Bród), 116 north of the Meadows
+	--   frostpeak 1984: x -392..1592, z -5244..-3260: north of both (184 to Ashen: Popielne Schody; 332 to Duskwood)
+	ashen = table.freeze({ x = 1700, z = -2100 }),
+	frostpeak = table.freeze({ x = 600, z = -4252 }),
 })
 
 -- Maps of the one continuous world (walked between; location.map follows the position, server RegionWatcher).
-WorldLayout.PROTO_OPEN = table.freeze({ "city", "meadows", "duskwood" })
+WorldLayout.PROTO_OPEN = table.freeze({ "city", "meadows", "duskwood", "ashen", "frostpeak" })
 
 -- Portals that a walked way replaces in the prototype (Data/Portals skips them; the city gate builds no field).
 WorldLayout.PROTO_PORTALS_OFF = table.freeze({
@@ -44,6 +49,17 @@ WorldLayout.PROTO_PORTALS_OFF = table.freeze({
 	meadows_city = true, -- end of the Meadows' west canyon
 	city_duskwood = true, -- north-west gate
 	duskwood_city = true, -- Duskwood's west canyon (the way home is the gorge now)
+	-- S2: every portal between region maps and back to the city goes; the walked ways replace them
+	city_ashen = true, -- west gate (Brama Wilcza: closed until the Meadows grow round the city, S4)
+	city_frostpeak = true, -- south gate (Brama Młyńska: likewise)
+	ashen_city = true,
+	frostpeak_city = true,
+	meadows_duskwood = true,
+	duskwood_meadows = true,
+	duskwood_ashen = true, -- Spalony Bród
+	ashen_duskwood = true,
+	ashen_frostpeak = true, -- Popielne Schody
+	frostpeak_ashen = true,
 })
 
 -- Walked ways of the prototype, in map-relative points of the map named first ("from"); the terrain threads own the
@@ -52,6 +68,8 @@ export type Way = { id: string, from: string, to: string, gate: string }
 WorldLayout.PROTO_WAYS = table.freeze({
 	table.freeze({ id = "city_meadows", from = "city", to = "meadows", gate = "east" }),
 	table.freeze({ id = "wilczy_wawoz", from = "city", to = "duskwood", gate = "north" }),
+	table.freeze({ id = "spalony_brod", from = "duskwood", to = "ashen", gate = "" }),
+	table.freeze({ id = "popielne_schody", from = "ashen", to = "frostpeak", gate = "" }),
 } :: { Way })
 
 WorldLayout.proto = readFlag()
