@@ -751,6 +751,12 @@ local Config = {
 		-- (studs from the character) and how near the spot counts as arrived
 		clickRange = 320,
 		clickArrive = 2,
+		-- open world S3 (audit R01 nawigacja P3/P4): the route from the character is recomputed every `routeEvery` s;
+		-- the bar offers the wagon when walk to the wagoner + ride (fade + `wagonLoad` s of loading) + walk on beats
+		-- walking by `wagonGain` s or more (not balance: UI timing)
+		routeEvery = 0.5,
+		wagonLoad = 5,
+		wagonGain = 30,
 	},
 	-- Side quests (S27, DESIGN §20): at most `maxActive` at once, taken from `levelSlack` levels under the quest's
 	-- level; the arc's last quest lets the player pick 1 of `choiceCount` items for their class (weapon + armour
