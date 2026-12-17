@@ -1,0 +1,14 @@
+{
+ "id": "miasto-R09",
+ "tytul": "Miasto R09: Pomnik Założyciela na środek Rynku",
+ "obszar": "miasto",
+ "data": "2026-12-17",
+ "opis": "Rynek wciąż był za pusty, więc zamiast zwykłej fontanny proponuję wysoki pomnik-fontannę widoczny z całego placu.",
+ "karty": [
+  {"id": "miasto.pomnik", "tytul": "Pomnik Założyciela", "wersja": "A2",
+   "opis": "Fontanna-pomnik ok. 39 studów średnicy i 26 wysokości. Na wysokim cokole Założyciel miasta, rycerz-król w koronie, z tarczą i mieczem uniesionym w bok. Wokół w niecce cztery figury klas: wojownik z tarczą, mag z kosturem, łowca z łukiem i kapłan z tarczą słońca. Dwa poziomy niecki, rzygacze z wodą, kamienne ławki w pierścieniu, 4 latarnie, kosze z ogniem przy wejściu i róża wiatrów w bruku.",
+   "zmiana": "Zastąpi obecną fontannę na Rynku. Krytyk dał 3,8: miecz z jelcem i złote zdobienia na piersi czytały się jak krzyż. Poprawione: miecz mocno w bok, krótki jelec, romb zamiast szewronu, wyższe figury klas z twarzami, latarnie za ławkami.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R09/kombo/pomnik.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: środek Rynku, w miejscu fontanny między ratuszem a Mostem Kupieckim."}
+ ]
+}
