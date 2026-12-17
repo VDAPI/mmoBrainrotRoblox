@@ -1,4 +1,11 @@
-"""swiat.chaty-trolli v1: Wioska Trolli na Bagnie (Trolle Bagno, Mroczny Bor, lvl ~32-40).
+"""swiat.chaty-trolli v2: Wioska Trolli na Bagnie (Trolle Bagno, Mroczny Bor, lvl ~32-40).
+
+v2 (owner: "super ale troche powieksz"): same style, ~2x footprint (~110 x 95 studs). Seven stilt lodges
+(A longhouse + round B..G), a branching boardwalk network (entry spine with west/east branches, a loop round the
+village), a much bigger mud plaza with open roaming space, a bigger cauldron ring with a trophy rack, skull poles
+and a fish-roasting spit.
+
+v1 notes below still apply.
 
 A troll fishing village in the bog. Three big, crude stilt lodges at troll scale (doors ~10 studs):
   A  the chief's longhouse (horizontal log walls with jutting corner ends, sagging turf gable, horned skull trophy),
@@ -24,9 +31,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
-SAMPLES = 32
+SAMPLES = 24
 RES = (1280, 800)
-OUTN = 'v01'
+OUTN = 'v02'
 if '--shots' in argv:
     SHOTS = [int(s) for s in argv[argv.index('--shots') + 1].split(',')]
 if '--samples' in argv:
@@ -213,15 +220,19 @@ def nz(x, y, s=0.15, seed=0.0):
 
 # ------------------------------------------------------------------------------------------------------ layout
 ISL = 1.2                     # mud island top
-A_C, A_W, A_D, A_F = V((6.0, 19.0, 0)), 24.0, 15.0, 6.0      # longhouse centre, size x/y, floor height
-B_C, B_R, B_F = V((-25.0, 7.0, 0)), 9.0, 9.0                 # round lodge over the mud bank (walk under)
-C_C, C_R, C_F = V((28.0, -4.0, 0)), 8.5, 6.0                 # round lodge over water
-CAUL = V((-4.0, -7.0, ISL))
+A_C, A_W, A_D, A_F = V((0.0, 30.0, 0)), 24.0, 15.0, 6.0      # chief's longhouse (north), size x/y, floor height
+B_C, B_R, B_F = V((-38.0, 6.0, 0)), 9.0, 9.0                 # tall round lodge over the west mud bank (walk under)
+C_C, C_R, C_F = V((40.0, -3.0, 0)), 8.5, 6.0                 # round lodge over water (east)
+D_C, D_R, D_F = V((-30.0, 33.0, 0)), 7.5, 6.5                # NW lodge over water
+E_C, E_R, E_F = V((34.0, 30.0, 0)), 8.0, 7.0                 # NE lodge over water
+F_C, F_R, F_F = V((-42.0, -22.0, 0)), 7.0, 5.5               # SW lodge over water
+G_C, G_R, G_F = V((38.0, -33.0, 0)), 6.5, 5.0                # SE small lodge (store) over water
+CAUL = V((-2.0, -4.0, ISL))
+ISL_C, ISL_RX, ISL_RY = V((0.0, -3.0)), 26.0, 17.0
 
 
 # ------------------------------------------------------------------------------------------------- island
-def pad(part, c, rx, ry, seed, ztop=ISL, rot=0.0):
-    n = 22
+def pad(part, c, rx, ry, seed, ztop=ISL, rot=0.0, n=22):
     pts = []
     for k in range(n):
         a = 2 * math.pi * k / n
@@ -243,18 +254,20 @@ def pad(part, c, rx, ry, seed, ztop=ISL, rot=0.0):
 
 
 def build_island():
-    pad('Wyspa_K', V((-4.0, -6.5)), 14.5, 10.5, 1.0, ISL)
-    pad('Wyspa_K', V((-23.0, 5.5)), 11.0, 9.5, 4.0, ISL - 0.15, 0.4)
-    # grass tussocks and a few half-sunk stones
+    pad('Wyspa_K', ISL_C, ISL_RX, ISL_RY, 1.0, ISL, n=30)
+    pad('Wyspa_K', V((-36.0, 4.0)), 12.0, 10.0, 4.0, ISL - 0.15, 0.4)
+    # grass tussocks round the rim (gaps where walkways land) and a few half-sunk stones
     rr = random.Random(3)
-    for k in range(16):
+    gaps = ((0, -20), (-18, 0), (17, -5), (0, 9), (-16, 5))
+    for k in range(26):
         a = rr.uniform(0, 6.28)
-        x, y = -4 + 14 * math.cos(a) * rr.uniform(0.85, 1.05), -6.5 + 10.5 * math.sin(a) * rr.uniform(0.85, 1.05)
-        if -5 < x < 3 and y < -12:
+        x = ISL_C.x + ISL_RX * math.cos(a) * rr.uniform(0.84, 1.02)
+        y = ISL_C.y + ISL_RY * math.sin(a) * rr.uniform(0.84, 1.02)
+        if any((x - gx) ** 2 + (y - gy) ** 2 < 36 for gx, gy in gaps):
             continue
-        rock('Wyspa', (x, y, ISL - 0.1), (rr.uniform(0.8, 1.5), rr.uniform(0.8, 1.4), rr.uniform(0.5, 0.9)),
+        rock('Wyspa', (x, y, ISL - 0.1), (rr.uniform(0.8, 1.6), rr.uniform(0.8, 1.4), rr.uniform(0.5, 0.9)),
              100 + k, top='trawa_b', side='mech', sub=0)
-    for k, (x, y) in enumerate(((-15, -13), (6, 1), (-17, 0), (8, -12))):
+    for k, (x, y) in enumerate(((-20, -10), (19, 3), (-21, 4), (12, -15), (-8, 11))):
         rock('Wyspa', (x, y, ISL - 0.3), (1.6, 1.3, 1.0), 200 + k)
 
 
@@ -324,13 +337,13 @@ def build_cauldron():
                             (c.x + 5.4, c.y - 2.7, z0 + 11.0)], lambda t: 0.32, n=5)
     rock('Kociol', (c.x + 5.5, c.y - 2.75, z0 + 11.2), (0.6, 0.6, 0.5), 380, top=None, side='kosc', sub=0)
     # log seats round the fire (troll-sized)
-    for k, a in enumerate((1.5, 3.3, 4.5, 5.6)):
-        r = 9.6
+    for k, a in enumerate((0.75, 2.2, 3.1, 3.95, 5.45, 6.1)):
+        r = 10.8
         cc = V((c.x + r * math.cos(a), c.y + r * math.sin(a), c.z + 0.9))
         tg = V((-math.sin(a), math.cos(a), 0)) * 3.2
         log('Lawy_K', cc - tg, cc + tg, 0.95, mat='kora', n=7, rng=random.Random(70 + k))
     # fish skeletons and bones thrown by the fire
-    for k, (x, y, a) in enumerate(((3.5, -3.0, 0.4), (-12.5, -5.0, 2.0), (2.0, -14.5, 1.1))):
+    for k, (x, y, a) in enumerate(((5.5, 0.0, 0.4), (-12.5, -2.0, 2.0), (3.0, -12.5, 1.1))):
         fish_bones('Kosci_ryb', V((x, y, ISL + 0.2)), a, 2.6)
 
 
@@ -352,7 +365,7 @@ def stilt(part, top, seed, depth=-3.5, r=0.95):
     log(part, bot, top, r * 1.12, mat='pal', end='czolo', r2=r, seg=2, bend=0.35, rng=rr)
     t = (0.2 - depth) / (top.z - depth)
     m = bot.lerp(top, t)
-    lathe(part.replace('_K', ''), [(r * 1.35, -0.2), (r * 1.3, 0.9), (r * 1.05, 1.5)], m, 6, lambda i: 'mech')
+    lathe(part.replace('_K', ''), [(r * 1.4, -0.2), (r * 1.08, 1.4)], m, 6, lambda i: 'mech')
     return bot
 
 
@@ -391,8 +404,8 @@ def stake_wall(part, c, r, zf, h, door_a, door_w, seed, hide_ranges):
         pts = []
         a0 = door_a + (door_w / 2 + 0.6) / r
         a1 = door_a + 2 * math.pi - (door_w / 2 + 0.6) / r
-        for k in range(15):
-            a = a0 + (a1 - a0) * k / 14
+        for k in range(11):
+            a = a0 + (a1 - a0) * k / 10
             pts.append(V((c.x + (r + 0.75) * math.cos(a), c.y + (r + 0.75) * math.sin(a), zz + 0.1 * math.sin(k * 1.7))))
         tube(part.replace('_K', ''), 'rzemien', pts, lambda t: 0.17, n=4)
     # hide patches (curved, ragged, laced on)
@@ -413,7 +426,7 @@ def stake_wall(part, c, r, zf, h, door_a, door_w, seed, hide_ranges):
             for i in range(nu):
                 poly(part.replace('_K', ''), mat, [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]])
         for i in (0, nu):
-            for j in range(nv + 1):
+            for j in range(0, nv + 1, 2):
                 p = grid[j][i]
                 box(part.replace('_K', ''), 'rzemien', p + (p - V((c.x, c.y, p.z))).normalized() * 0.1,
                     (0.35, 0.35, 0.35), (0, 0, rr.uniform(0, 3)))
@@ -515,19 +528,19 @@ def turf_cone(part, c, z_eave, r_eave, z_top, r_hole, seed, r_wall):
 
 
 # ------------------------------------------------------------------------------------------------- round lodges
-def round_lodge(tag, c, r, zf, door_a, seed, wall_h=12.0, roof_h=10.0, hides=()):
+def round_lodge(tag, c, r, zf, door_a, seed, wall_h=12.0, roof_h=10.0, hides=(), nst=7):
     P = 'Chata_%s_K' % tag
     rr = random.Random(seed)
     # stilts: ring + centre
-    for k in range(7):
-        a = 2 * math.pi * k / 7 + 0.25
+    for k in range(nst):
+        a = 2 * math.pi * k / nst + 0.25
         stilt('Chata_%s_Pale_K' % tag, V((c.x + r * 0.78 * math.cos(a), c.y + r * 0.78 * math.sin(a), zf - 1.2)), seed + k)
     if tag != 'B':
         stilt('Chata_%s_Pale_K' % tag, V((c.x, c.y, zf - 1.2)), seed + 20, r=1.1)
     # braces between outer stilts
-    for k in range(0, 7, 2):
-        a0 = 2 * math.pi * k / 7 + 0.25
-        a1 = 2 * math.pi * (k + 1) / 7 + 0.25
+    for k in range(0, nst, 2):
+        a0 = 2 * math.pi * k / nst + 0.25
+        a1 = 2 * math.pi * (k + 1) / nst + 0.25
         log('Chata_%s_Pale_K' % tag, V((c.x + r * 0.8 * math.cos(a0), c.y + r * 0.8 * math.sin(a0), 0.6)),
             V((c.x + r * 0.8 * math.cos(a1), c.y + r * 0.8 * math.sin(a1), zf - 2.4)), 0.42, mat='belki', n=5, rng=rr)
     floor_disk(P, c, r + 1.4, zf, seed)
@@ -548,9 +561,9 @@ def round_lodge(tag, c, r, zf, door_a, seed, wall_h=12.0, roof_h=10.0, hides=())
     light(wp + dd * 1.0, 600, (1.0, 0.58, 0.28), 10)
     turf_cone('Chata_%s_Dach' % tag, c, zf + wall_h, r + 3.4, zf + wall_h + roof_h, 1.6, seed + 5, r)
     # roof poles sticking out under the eave
-    for k in range(10):
-        a = 2 * math.pi * (k + 0.5) / 10
-        if abs(math.atan2(math.sin(a - door_a), math.cos(a - door_a))) < 0.35:
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8 + door_a
+        if abs(math.atan2(math.sin(a - door_a), math.cos(a - door_a))) < 0.45:
             continue
         log('Chata_%s_Dach' % tag, V((c.x + (r - 1) * math.cos(a), c.y + (r - 1) * math.sin(a), zf + wall_h + 0.7)),
             V((c.x + (r + 4.0) * math.cos(a), c.y + (r + 4.0) * math.sin(a), zf + wall_h - 1.6)), 0.38, n=5, rng=rr)
@@ -739,7 +752,7 @@ def skull(part, c, s):
 
 
 # ------------------------------------------------------------------------------------------------- walkways
-def walkway(part, pts, w, seed, post_every=5.0, rails=(), cleat=False):
+def walkway(part, pts, w, seed, post_every=6.0, rails=(), cleat=False):
     """Wide log walkway along polyline pts (x, y, z): crosswise logs on two stringers, posts into the bog."""
     rr = random.Random(seed)
     pts = [V(p) for p in pts]
@@ -749,7 +762,7 @@ def walkway(part, pts, w, seed, post_every=5.0, rails=(), cleat=False):
         L = hd.length
         f = hd / L
         s = V((-f.y, f.x, 0))
-        n = max(2, int(L / 1.0))
+        n = max(2, int(L / 1.22))
         for i in range(n + 1):
             t = i / n
             p = a.lerp(b, t)
@@ -760,7 +773,7 @@ def walkway(part, pts, w, seed, post_every=5.0, rails=(), cleat=False):
                 mat='kladka' if i % 3 else 'kora', n=5, jit=0.05, rng=rr)
         for sg in (-1, 1):
             o = s * sg * (w / 2 - 0.7) - V((0, 0, 0.85))
-            log(part, a + o - f * 0.6, b + o + f * 0.6, 0.55, mat='belki', n=5, rng=rr)
+            log(part, a + o - f * 0.6, b + o + f * 0.6, 0.55, mat='belki', n=4, rng=rr)
         m = max(1, int(L / post_every))
         for i in range(m + 1):
             p = a.lerp(b, i / m)
@@ -770,7 +783,7 @@ def walkway(part, pts, w, seed, post_every=5.0, rails=(), cleat=False):
                 q = p + s * sg * (w / 2 - 0.4)
                 tall = rr.random() < 0.35
                 log(part, V((q.x + rr.uniform(-0.3, 0.3), q.y + rr.uniform(-0.3, 0.3), -3.0)),
-                    q + V((0, 0, 2.4 if tall else -0.2)), 0.55, mat='pal', n=5, seg=2, bend=0.2, rng=rr)
+                    q + V((0, 0, 2.4 if tall else -0.2)), 0.55, mat='pal', n=4, seg=2, bend=0.2, rng=rr)
                 if tall and rr.random() < 0.5:
                     rock(part.replace('_K', ''), q + V((0, 0, 2.7)), (0.5, 0.45, 0.35), int(q.x * 13 + q.y), top=None,
                          side='kosc', sub=0)
@@ -780,7 +793,7 @@ def torch(part, base, h, seed):
     rr = random.Random(seed)
     base = V(base)
     top = base + V((rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), h))
-    log(part, base - V((0, 0, 1.0)), top, 0.38, mat='kora2', n=5, rng=rr)
+    log(part, base - V((0, 0, 1.0)), top, 0.38, mat='kora2', n=4, rng=rr)
     for k in range(3):
         a = 2 * math.pi * k / 3
         log(part, top + V((0.25 * math.cos(a), 0.25 * math.sin(a), -0.3)),
@@ -791,23 +804,43 @@ def torch(part, base, h, seed):
     light(top + V((0, 0, 1.4)), 1800, (1.0, 0.55, 0.25), 18)
 
 
+def deck_pt(c, r, zf, toward):
+    """Point on the edge of a lodge's round deck facing `toward` (x, y)."""
+    d = V((toward[0] - c.x, toward[1] - c.y, 0)).normalized()
+    p = V((c.x, c.y, zf + 0.2)) + d * (r + 1.0)
+    return (p.x, p.y, p.z)
+
+
 def build_walkways():
-    w1 = [(-1.0, -34.0, 2.3), (-1.5, -24.0, 2.1), (-2.0, -16.5, ISL + 0.5)]
-    walkway('Kladka_Wejscie_K', w1, 6.5, 11)
-    # ramp from the island up to the longhouse porch
-    walkway('Kladka_A_K', [(5.5, -0.5, ISL + 0.4), (5.5, 7.0, A_F + 0.2)], 6.0, 12, post_every=4)
-    # ramp from the island east to lodge C
-    walkway('Kladka_C_K', [(8.5, -7.0, ISL + 0.4), (14.0, -5.5, 3.6), (19.3, -4.5, C_F + 0.2)], 6.0, 13, post_every=4)
-    # high walkway porch A -> lodge C over open water
-    walkway('Kladka_AC_K', [(14.0, 9.0, A_F + 0.2), (20.0, 4.5, A_F + 0.2), (22.5, 2.0, C_F + 0.2)], 5.5, 14)
-    # steep log stair from lodge B down to the island
-    ba = B_C + V((math.cos(-0.85) * (B_R + 1.6), math.sin(-0.85) * (B_R + 1.6), 0))
-    walkway('Kladka_B_K', [(ba.x, ba.y, B_F + 0.1), (ba.x + 10.5, ba.y + 0.4, ISL + 0.5)], 5.5, 15, post_every=4)
+    # entry spine from the south shore to the plaza; branches west (F) and east (G) leave it over the water
+    walkway('Kladka_Wejscie_K', [(0.0, -55.0, 2.3), (-0.5, -42.0, 2.3), (-0.8, -31.0, 2.2), (-1.0, -18.5, ISL + 0.5)],
+            6.5, 11)
+    walkway('Kladka_F_K', [(-3.0, -37.5, 2.3), (-17.0, -36.0, 2.5), deck_pt(F_C, F_R, F_F, (-26, -30))], 5.5, 16)
+    walkway('Kladka_G_K', [(2.6, -45.0, 2.3), (17.0, -44.0, 2.5), deck_pt(G_C, G_R, G_F, (24, -38))], 5.5, 17)
+    # F north to the west mud bank under lodge B (closes the west loop)
+    walkway('Kladka_FB_K', [deck_pt(F_C, F_R, F_F, (-40, 0)), (-38.5, -4.0, ISL + 0.5)], 5.5, 18, post_every=4)
+    # ramp from the plaza up to the longhouse porch
+    walkway('Kladka_A_K', [(0.0, 8.0, ISL + 0.4), (0.0, 16.5, A_F + 0.2)], 6.5, 12, post_every=4)
+    # ramp from the plaza east to lodge C
+    walkway('Kladka_C_K', [(17.0, -5.0, ISL + 0.4), (24.0, -4.0, 3.6), deck_pt(C_C, C_R, C_F, (0, -3))], 6.0, 13,
+            post_every=4)
+    # high walkway: longhouse porch -> lodge E -> lodge C (the east loop, over open water)
+    walkway('Kladka_AE_K', [(8.6, 17.5, A_F + 0.2), (17.0, 16.5, A_F + 0.4), deck_pt(E_C, E_R, E_F, (17, 17))], 5.5, 14)
+    walkway('Kladka_EC_K', [deck_pt(E_C, E_R, E_F, (39, 0)), deck_pt(C_C, C_R, C_F, (35, 30))], 5.5, 19)
+    # steep log stair from lodge B down to the plaza, B over to lodge D, D ramp down to the plaza
+    ba = deck_pt(B_C, B_R, B_F, (0, -2))
+    walkway('Kladka_B_K', [ba, (-18.5, 0.5, ISL + 0.5)], 5.5, 15, post_every=4)
+    walkway('Kladka_BD_K', [deck_pt(B_C, B_R, B_F, (-30, 33)), deck_pt(D_C, D_R, D_F, (-38, 6))], 5.5, 20)
+    walkway('Kladka_D_K', [deck_pt(D_C, D_R, D_F, (-17, 13)), (-19.0, 13.5, 3.4), (-16.0, 5.0, ISL + 0.4)], 6.0, 21,
+            post_every=4)
     # torches
-    for k, p in enumerate(((-5.2, -33.5, 2.6), (3.2, -33.0, 2.6), (-6.0, -18.0, ISL), (1.2, 7.5, A_F),
-                           (13.6, 4.8, A_F), (17.5, -1.0, C_F), (B_C.x + 9.6 * math.cos(-0.3), B_C.y + 9.6 * math.sin(-0.3), B_F), (9.5, -10.0, ISL), (-9.0, -3.2, ISL),
-                           (-21.0, 7.0, ISL))):
-        torch('Pochodnie', p, 3.0 if k == 9 else (5.5 if p[2] < 3 else 4.5), 600 + k)
+    tp = [(-4.2, -54.0, 2.6), (3.6, -54.0, 2.6), (-4.6, -32.0, 2.6), (-5.0, -19.0, ISL),
+          (-6.6, 17.0, A_F), (-17.5, -33.2, 2.6), (17.0, -41.0, 2.6), (-21.0, 7.0, ISL)]
+    for (c, r, zf, a) in ((B_C, B_R, B_F, -0.3), (C_C, C_R, C_F, 2.6), (D_C, D_R, D_F, -0.3), (E_C, E_R, E_F, -2.0),
+                          (F_C, F_R, F_F, 0.75), (G_C, G_R, G_F, 2.6)):
+        tp.append((c.x + (r + 0.7) * math.cos(a), c.y + (r + 0.7) * math.sin(a), zf))
+    for k, p in enumerate(tp):
+        torch('Pochodnie', p, 3.0 if p[2] < 2 and k > 7 else (5.5 if p[2] < 3 else 4.5), 600 + k)
 
 
 # ------------------------------------------------------------------------------------------------- props
@@ -889,7 +922,7 @@ def antler(part, base, out, up, size, seed):
 
 def build_totem():
     P = 'Totem_K'
-    c = V((-11.0, -14.5, ISL))
+    c = V((-14.0, -13.0, ISL))
     z = c.z - 0.5
     sizes = ((3.0, 2.6, 2.0), (2.4, 2.2, 1.8), (2.0, 1.8, 1.6), (1.5, 1.4, 1.3))
     tops = []
@@ -942,8 +975,8 @@ def shelf_fungus(part, p, face, seed):
 def build_bones():
     """Ribcage of a huge beast sunk in the bog beside lodge C (animal bones, weathered, no blood)."""
     P = 'Kosci_K'
-    c = V((-25.0, -22.0, 0))
-    yaw = 2.0
+    c = V((21.0, -21.5, 0))
+    yaw = -0.12
     f = V((math.cos(yaw), math.sin(yaw), 0))
     s = V((-f.y, f.x, 0))
     spine = [c + f * (k * 2.6 - 8) + V((0, 0, 7.0 - 0.06 * (k - 3) ** 2)) for k in range(7)]
@@ -1014,22 +1047,124 @@ def eel_trap(part, mouth, axis, L, seed):
         log(part, p - axis * 0.12, p + axis * 0.12, r + 0.1, mat='wiklina2', end='wiklina2', n=7, jit=0.0, rng=rr)
 
 
+def skull_pole(part, base, h, seed, s=0.75):
+    """Tall stake with an animal skull on top and a rope of fish bones (trophy marker round the plaza)."""
+    rr = random.Random(seed)
+    base = V(base)
+    top = base + V((rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), h))
+    log(part + '_K', base - V((0, 0, 1.0)), top, 0.42, mat='kora2', n=5, rng=rr)
+    rock(part, top + V((0, 0, 0.9 * s)), (1.6 * s, 1.4 * s, 1.2 * s), seed, top=None, side='kosc', sub=0)
+    box(part, 'kosc2', top + V((0, -1.7 * s, 0.4 * s)), (1.2 * s, 2.2 * s, 0.9 * s), (0.2, 0, 0))
+    for sx in (-1, 1):
+        rock(part, top + V((sx * 0.7 * s, -1.0 * s, 1.1 * s)), (0.38 * s, 0.3 * s, 0.32 * s), seed + sx, top=None,
+             side='oczodol', sub=0)
+        tube(part, 'kosc2', [top + V((sx * 1.2 * s, 0, 1.4 * s)), top + V((sx * 2.6 * s, 0.3 * s, 2.6 * s)),
+                             top + V((sx * 2.9 * s, -0.4 * s, 3.8 * s))], lambda t: (0.4 * (1 - t) + 0.06) * s, n=4)
+    tube(part, 'rzemien', [top + V((0.35, 0, -0.6)), top + V((0.6, 0.1, -3.2))], lambda t: 0.06, n=3)
+    for j in range(3):
+        box(part, 'kosc', top + V((0.6, 0.1, -1.3 - j * 0.7)), (0.25, 0.25, 0.5), (0, 0.4 * j, rr.uniform(0, 3)))
+
+
+def trophy_rack(part, c, yaw, L, H, seed):
+    """Big log gallows north-west of the cauldron hung with antler racks and beast skulls (hunting trophies)."""
+    rr = random.Random(seed)
+    c = V(c)
+    f = V((math.cos(yaw), math.sin(yaw), 0))
+    s = V((-f.y, f.x, 0))
+    tops = []
+    for e in (-1, 1):
+        b0 = c + f * e * L / 2
+        log(part + '_K', b0 - V((0, 0, 1.0)), b0 + V((0, 0, H + 0.8)), 0.8, mat='kora', n=6, rng=rr)
+        for sg in (-1, 1):   # raking braces
+            log(part + '_K', b0 + s * sg * 2.6 - V((0, 0, 0.6)), b0 + V((0, 0, H * 0.6)), 0.35, mat='belki', n=4, rng=rr)
+        tops.append(b0 + V((0, 0, H)))
+    log(part + '_K', tops[0] - f * 1.6, tops[1] + f * 1.6, 0.75, mat='kora2', n=6, seg=2, bend=0.3, rng=rr)
+    # trophies: a skull with antlers in the middle, two horned skulls either side, antler bundles at the ends
+    skull(part, c + V((0, 0, H - 2.2)) - s * 0.9, 1.0)
+    for sg in (-1, 1):
+        antler(part, c + V((sg * 0.6, 0, H - 1.0)).lerp(c + V((0, 0, H - 1.0)), 0.0) + f * sg * 0.8 - s * 0.6,
+               f * sg + V((0, 0, 0.2)), V((0, 0, 1)), 4.4, seed + sg)
+        for j in range(3):
+            q = c + f * sg * (L / 2 - 1.4) + V((0, 0, H - 0.6)) - s * 0.5
+            tube(part, 'kosc2', [q, q + V((rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), -2.4 - j * 0.6))],
+                 lambda t: 0.16 * (1 - t) + 0.05, n=4)
+    # a pile of old bones at its foot
+    for k in range(5):
+        a = rr.uniform(0, 6.28)
+        p = c + V((rr.uniform(-L / 2, L / 2), 0, 0)) * 0.8 + V((math.cos(a), math.sin(a), 0)) * 0.6
+        tube(part, 'kosc', [p + V((0, 0, 0.25)), p + V((math.cos(a) * 2.4, math.sin(a) * 2.4, 0.35))],
+             lambda t: 0.22, n=4)
+
+
+def roast_spit(part, c, yaw, seed):
+    """Small fire with a whole giant fish turning on a log spit (second cooking spot on the plaza)."""
+    rr = random.Random(seed)
+    c = V(c)
+    f = V((math.cos(yaw), math.sin(yaw), 0))
+    for k in range(7):
+        a = 2 * math.pi * k / 7
+        rock(part + '_K', c + V((3.0 * math.cos(a), 3.0 * math.sin(a), 0.2)), (0.9, 0.8, 0.6), seed + k, top=None,
+             side='kamien2', sub=0)
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + 0.3
+        log(part, c + V((2.2 * math.cos(a), 2.2 * math.sin(a), 0.3)), c + V((0.4 * math.cos(a), 0.4 * math.sin(a), 0.9)),
+            0.38, mat='kora2', n=5, rng=rr)
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + 1.0
+        b0 = c + V((0.6 * math.cos(a), 0.6 * math.sin(a), 0.5))
+        tube(part, 'plomien', [b0, b0 + V((0, 0, 1.2)), b0 + V((0.2, 0.1, 2.3))], lambda t: 0.7 * (1 - t) + 0.03, n=5)
+    tube(part, 'ogien', [c + V((0, 0, 0.5)), c + V((0, 0, 1.8))], lambda t: 0.6 * (1 - t) + 0.02, n=4)
+    light(c + V((0, 0, 3.0)), 3000, (1.0, 0.52, 0.22), 24)
+    # forked uprights + spit
+    for sg in (-1, 1):
+        b0 = c + f * sg * 4.2
+        log(part + '_K', b0 - V((0, 0, 0.8)), b0 + V((0, 0, 4.6)), 0.4, mat='kora2', n=5, rng=rr)
+        for sd in (-1, 1):
+            log(part, b0 + V((0, 0, 4.2)), b0 + V((0, sd * 0.9, 5.4)), 0.2, mat='kora2', n=4, rng=rr)
+    log(part, c - f * 5.4 + V((0, 0, 4.6)), c + f * 5.4 + V((0, 0, 4.6)), 0.25, mat='belki', n=5, rng=rr)
+    log(part, c + f * 5.4 + V((0, 0, 4.6)), c + f * 5.4 + V((0, 1.6, 3.4)), 0.18, mat='belki', n=4, rng=rr)
+    # the fish lies along the spit (reuse the hanging-fish body, turned on its side)
+    s = V((-f.y, f.x, 0))
+    L = 6.6
+    head = c + f * (L * 0.48) + V((0, 0, 4.6))
+    prof = [(0.0, 0.0), (0.62, 0.12), (1.0, 0.34), (0.8, 0.58), (0.22, 0.8)]
+    n = 6
+    rings = []
+    for r, t in prof:
+        rings.append([head - f * (t * L) + V((0, 0, 1)) * (r * L * 0.25 * math.cos(2 * math.pi * k / n))
+                      + s * (r * L * 0.11 * math.sin(2 * math.pi * k / n)) for k in range(n)])
+    for i in range(len(prof) - 1):
+        for k in range(n):
+            k2 = (k + 1) % n
+            top = math.cos(2 * math.pi * (k + 0.5) / n) > 0.3
+            poly(part, 'ryba_g' if top else 'ryba', [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]])
+    t0 = head - f * (0.8 * L)
+    tail = [t0, t0 - f * 0.32 * L + V((0, 0, 0.3 * L)), t0 - f * 0.16 * L, t0 - f * 0.32 * L - V((0, 0, 0.3 * L))]
+    poly(part, 'pletwa', tail)
+    poly(part, 'pletwa', tail[::-1])
+
+
 def build_props():
-    fish_rack('Suszarnia_1_K', (6.5, -14.5, ISL), 0.3, 9.0, 8.0, 31, 5)
-    fish_rack('Suszarnia_2_K', (17.0, 6.75, A_F), -0.64, 5.5, 6.0, 32, 4)
-    canoe('Lodz', (7.0, -27.0, 0.35), 1.45)
-    tube('Lodz', 'rzemien', [(5.3, -32.5, 0.9), (4.6, -33.2, 1.6), (3.0, -33.6, 2.0)], lambda t: 0.1, n=3)
-    # eel traps hanging from the entry walkway and the A-C walkway, one lying on the island
-    for k, (top, mouth, ax) in enumerate((((-4.6, -28.0, 2.0), (-7.0, -27.0, -0.4), (-1, 0.15, -0.35)),
-                                          ((-4.8, -21.0, 1.9), (-7.2, -20.5, -0.2), (-1, -0.25, -0.3)),
-                                          ((19.8, 6.8, A_F - 0.5), (20.8, 9.8, 0.0), (0.2, 1, -0.3)))):
+    fish_rack('Suszarnia_1_K', (8.5, -13.5, ISL), 0.25, 9.0, 8.0, 31, 5)
+    fish_rack('Suszarnia_2_K', (14.0, 8.5, ISL), -0.5, 6.0, 7.0, 32, 4)
+    # trophy area NW of the cauldron + skull poles marking the plaza
+    trophy_rack('Trofea', (-9.0, 10.5, ISL), 0.05, 9.0, 9.5, 41)
+    for k, (x, y) in enumerate(((-17.5, -6.0), (14.5, -13.0), (6.5, 12.5), (-19.0, 9.5))):
+        skull_pole('Pal_trofeum', (x, y, ISL), 7.0 + (k % 2) * 1.5, 1000 + k * 7)
+    roast_spit('Rozen', (13.0, 0.5, ISL), 0.3, 1100)
+    canoe('Lodz', (7.0, -30.0, 0.35), 1.45)
+    tube('Lodz', 'rzemien', [(5.6, -35.8, 0.9), (4.4, -36.6, 1.6), (2.8, -36.8, 2.0)], lambda t: 0.1, n=3)
+    # eel traps hanging from the entry walkway, the G branch and the E-C walkway; two lying on the plaza
+    for k, (top, mouth, ax) in enumerate((((-3.6, -48.0, 2.0), (-6.0, -47.0, -0.4), (-1, 0.15, -0.35)),
+                                          ((-3.8, -26.0, 1.9), (-6.2, -25.5, -0.2), (-1, -0.25, -0.3)),
+                                          ((12.0, -41.5, 2.0), (12.5, -38.6, -0.2), (0.2, 1, -0.3)),
+                                          ((39.0, 13.0, 4.0), (41.8, 13.6, 0.0), (1, 0.2, -0.3)))):
         eel_trap('Wiersze', mouth, ax, 4.6, 90 + k)
         tube('Wiersze', 'rzemien', [V(top), V(top).lerp(V(mouth), 0.5) + V((0, 0, -0.4)), V(mouth) + V((0, 0, 1.0))],
              lambda t: 0.08, n=3)
-    eel_trap('Wiersze', (-14.5, -10.5, ISL + 1.1), (0.8, 0.6, 0.05), 4.2, 95)
-    eel_trap('Wiersze', (-12.0, 9.0, ISL + 1.1), (0.4, -1, 0.05), 4.0, 96)
+    eel_trap('Wiersze', (-21.5, -4.0, ISL + 1.1), (0.8, 0.6, 0.05), 4.2, 95)
     # drying hide on a pole frame by lodge B
-    hc = V((-15.5, 10.0, ISL))
+    hc = V((-28.5, 10.5, ISL))
     rr = random.Random(97)
     for sx in (-2.6, 2.6):
         log('Skora_rama', hc + V((sx, 0, -0.6)), hc + V((sx * 1.1, 0.3, 7.5)), 0.3, mat='kora2', n=5, rng=rr)
@@ -1043,17 +1178,18 @@ def build_props():
         poly('Skora_rama', 'skora2', [hide[(k + 1) % 8], hide[k], ctr])
     for p in hide:
         tube('Skora_rama', 'rzemien', [p, p + (p - ctr).normalized() * 0.9], lambda t: 0.05, n=3)
-    # firewood stack under lodge B (seen from the under-hut view)
+    # firewood stack under lodge B (hidden stash reached by walking under the hut)
     for k in range(3):
         for j in range(4 - k):
-            log('Chata_B_Drewno_K', V((-31.0 + j * 1.25 + k * 0.6, 9.0, ISL + 0.5 + k * 1.05)),
-                V((-31.0 + j * 1.25 + k * 0.6, 13.0, ISL + 0.5 + k * 1.05)), 0.6, mat='kora2', n=6, rng=rr)
-    # glowing fungus on stilts near the waterline, a patch under lodge B
-    for k, (x, y, z, fx, fy) in enumerate(((C_C.x - 6.6, C_C.y - 3.0, 1.0, -1, -0.4),
-                                           (A_C.x + 8.0, A_C.y - 7.4, 1.4, 0.2, -1), (21.0, 1.5, 0.8, -1, 0.3))):
-        shelf_fungus('Grzyby', (x, y, z), (fx, fy, 0), 110 + k)
-    fungus('Grzyby', (-21.5, 9.0, ISL), 4, 120)
-    fungus('Grzyby', (12.0, 22.0, 0.3), 3, 121, 0.9)
+            log('Chata_B_Drewno_K', V((-44.0 + j * 1.25 + k * 0.6, 8.0, ISL + 0.5 + k * 1.05)),
+                V((-44.0 + j * 1.25 + k * 0.6, 12.0, ISL + 0.5 + k * 1.05)), 0.6, mat='kora2', n=6, rng=rr)
+    # glowing fungus on stilts near the waterline, patches under lodge B and by the totem
+    for k, (c, r, a) in enumerate(((C_C, C_R, 3.6), (E_C, E_R, -2.3), (D_C, D_R, -1.2))):
+        x, y = c.x + r * 0.78 * math.cos(a + 0.25), c.y + r * 0.78 * math.sin(a + 0.25)
+        shelf_fungus('Grzyby', (x + math.cos(a) * 1.1, y + math.sin(a) * 1.1, 1.0), (math.cos(a), math.sin(a), 0),
+                     110 + k)
+    fungus('Grzyby', (-34.5, 8.0, ISL), 4, 120)
+    fungus('Grzyby', (16.0, 22.0, 0.3), 3, 121, 0.9)
 
 
 def build():
@@ -1061,12 +1197,20 @@ def build():
     build_island()
     build_cauldron()
     longhouse()
-    round_lodge('B', B_C, B_R, B_F, -0.85, 200, wall_h=12.0, roof_h=11.0,
-                hides=((0.2, 1.2, B_F + 3.0, B_F + 9.0, 'skora'), (2.4, 3.3, B_F + 1.5, B_F + 7.0, 'skora2'),
+    round_lodge('B', B_C, B_R, B_F, -0.2, 200, wall_h=12.0, roof_h=11.0,
+                hides=((0.6, 1.5, B_F + 3.0, B_F + 9.0, 'skora'), (2.4, 3.3, B_F + 1.5, B_F + 7.0, 'skora2'),
                        (4.1, 4.9, B_F + 4.0, B_F + 10.5, 'skora')))
     round_lodge('C', C_C, C_R, C_F, math.pi + 0.05, 300, wall_h=11.5, roof_h=9.5,
                 hides=((-2.0, -1.2, C_F + 2.0, C_F + 8.5, 'skora'), (1.3, 2.1, C_F + 3.5, C_F + 9.5, 'skora2'),
                        (-0.6, 0.4, C_F + 1.5, C_F + 6.0, 'skora')))
+    round_lodge('D', D_C, D_R, D_F, -0.95, 400, wall_h=10.5, roof_h=9.0, nst=6,
+                hides=((0.3, 1.1, D_F + 2.0, D_F + 7.5, 'skora2'), (2.6, 3.4, D_F + 3.0, D_F + 8.5, 'skora')))
+    round_lodge('E', E_C, E_R, E_F, -2.5, 450, wall_h=11.0, roof_h=10.0, nst=6,
+                hides=((-1.6, -0.8, E_F + 2.5, E_F + 8.0, 'skora'), (0.6, 1.4, E_F + 1.5, E_F + 7.0, 'skora2')))
+    round_lodge('F', F_C, F_R, F_F, -0.45, 500, wall_h=10.0, roof_h=8.5, nst=6,
+                hides=((1.6, 2.4, F_F + 2.0, F_F + 7.0, 'skora'), (3.6, 4.4, F_F + 3.0, F_F + 8.0, 'skora2')))
+    round_lodge('G', G_C, G_R, G_F, -2.8, 550, wall_h=9.0, roof_h=8.0, nst=5,
+                hides=((-0.4, 0.5, G_F + 2.0, G_F + 6.5, 'skora2'),))
     build_walkways()
     build_totem()
     build_bones()
@@ -1196,39 +1340,39 @@ def scenery(sc):
                                   matrix=Matrix.Translation((a + bb) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4())
 
     # south shore where the entry walkway starts, with a path
-    bank('brzeg', (0, -62, -6.5), (70, 28, 9.5), 1)
-    bank('bloto', (-2, -40, -1.4), (12, 6, 2.0), 2)
+    bank('brzeg', (0, -82, -6.5), (95, 28, 9.5), 1)
+    bank('bloto', (-1, -59, -1.4), (12, 6, 2.0), 2)
     # boggy banks and tussocks around
     for k in range(26):
         a = rr.uniform(0, 2 * math.pi)
-        r = rr.uniform(70, 150)
-        x, y = r * math.cos(a), r * math.sin(a) + 10
-        if y < -25 and abs(x) < 45:
+        r = rr.uniform(82, 170)
+        x, y = r * math.cos(a), r * math.sin(a) + 5
+        if y < -40 and abs(x) < 70:
             continue
         bank('brzeg' if k % 2 else 'bloto', (x, y, -1.8), (rr.uniform(10, 24), rr.uniform(8, 18), rr.uniform(2.6, 4.5)), 30 + k)
     # pines behind and to the sides, dead trees standing in the water
     for k in range(120):
         a = rr.uniform(-0.5, math.pi + 0.5)
-        r = rr.uniform(58, 170)
-        x, y = r * math.cos(a), r * math.sin(a) + 15
+        r = rr.uniform(72, 190)
+        x, y = r * math.cos(a), r * math.sin(a) + 12
         pine(x, y, 0.5, rr.uniform(1.6, 2.8), k)
     for k in range(24):
-        x, y = rr.uniform(-140, 140), rr.uniform(-110, -60)
-        if abs(x) < 30 or (x > 30 and x < 120 and y > -100):
+        x, y = rr.uniform(-160, 160), rr.uniform(-130, -84)
+        if abs(x) < 40:
             continue
         pine(x, y, 2.0, rr.uniform(1.4, 2.4), k)
     for k in range(9):  # pines on the east part of the south shore
-        pine(rr.uniform(30, 62), rr.uniform(-72, -44), 2.0, rr.uniform(1.5, 2.3), k)
-    for k, (x, y, h) in enumerate(((44, -22, 18), (-44, 26, 24), (46, 38, 20), 
-                                   (18, 40, 21), (-12, 36, 17))):
+        pine(rr.uniform(48, 90), rr.uniform(-96, -66), 2.0, rr.uniform(1.5, 2.3), k)
+    for k, (x, y, h) in enumerate(((60, -20, 18), (-58, 30, 24), (56, 46, 20),
+                                   (16, 52, 21), (-14, 50, 17), (-60, -40, 19))):
         dead(x, y, h, 40 + k)
     # lily pads and reeds
-    for k in range(110):
-        x, y = rr.uniform(-48, 48), rr.uniform(-36, 40)
+    for k in range(190):
+        x, y = rr.uniform(-62, 62), rr.uniform(-52, 52)
         cone('lilia', (x, y, 0.0), rr.uniform(0.7, 1.4), rr.uniform(0.7, 1.4), 0.06, 7)
-    for k in range(30):
-        x, y = rr.uniform(-50, 50), rr.uniform(-40, 40)
-        if -20 < x < 34 and -22 < y < 30:
+    for k in range(46):
+        x, y = rr.uniform(-66, 66), rr.uniform(-54, 54)
+        if -30 < x < 30 and -24 < y < 40:
             continue
         for j in range(6):
             bx, by = x + rr.uniform(-1.5, 1.5), y + rr.uniform(-1.5, 1.5)
@@ -1249,11 +1393,13 @@ def scenery(sc):
             s = (0.8 + 0.35 * k) * rr.uniform(0.8, 1.1)
             bmesh.ops.create_icosphere(C('dym'), subdivisions=1, radius=1.0,
                                        matrix=Matrix.Translation(c) @ Matrix.Diagonal((s, s * 0.9, s * 0.7, 1)))
-    # 5-stud figure under lodge B
-    fx, fy, fz = -26.3, -1.5, ISL
-    for (cx, cy, cz, sx, sy, sz) in ((-0.3, 0, 1.1, 0.5, 0.6, 2.2), (0.3, 0, 1.1, 0.5, 0.6, 2.2), (0, 0, 3.1, 1.3, 0.75, 1.9),
-                                     (-0.9, 0, 3.0, 0.36, 0.4, 1.8), (0.9, 0, 3.0, 0.36, 0.4, 1.8), (0, 0, 4.55, 0.9, 0.9, 0.9)):
-        cbox('czlowiek', (fx + cx, fy + cy, fz + cz), (sx, sy, sz), 0.6)
+    # 5-stud figures: one on the entry walkway (approach shot), one on the plaza (plaza shot)
+    for (fx, fy, fz, rot) in ((1.2, -40.0, 2.75, 0.2), (-10.5, -13.5, ISL, 0.3)):
+        for (cx, cy, cz, sx, sy, sz) in ((-0.3, 0, 1.1, 0.5, 0.6, 2.2), (0.3, 0, 1.1, 0.5, 0.6, 2.2),
+                                         (0, 0, 3.1, 1.3, 0.75, 1.9), (-0.9, 0, 3.0, 0.36, 0.4, 1.8),
+                                         (0.9, 0, 3.0, 0.36, 0.4, 1.8), (0, 0, 4.55, 0.9, 0.9, 0.9)):
+            ca, sa = math.cos(rot), math.sin(rot)
+            cbox('czlowiek', (fx + cx * ca - cy * sa, fy + cx * sa + cy * ca, fz + cz), (sx, sy, sz), rot)
     col = bpy.data.collections.new('scena')
     sc.collection.children.link(col)
     for m, b in CTX.items():
@@ -1281,7 +1427,7 @@ def render(sc):
         pass
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = 1
     sc.render.resolution_x, sc.render.resolution_y = RES
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
@@ -1344,9 +1490,9 @@ def render(sc):
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = {
-        1: ((-1.0, -64.0, 12.0), (3.0, 0.0, 10.0), 27),        # approach on the entry walkway
-        2: ((-34.0, -66.0, 44.0), (3.0, 0.0, 4.0), 26),      # 3/4 overview
-        3: ((-35.0, -4.0, ISL + 5.2), (-14.0, 2.0, 7.2), 22),  # player height under lodge B, figure ahead
+        1: ((-3.0, -84.0, 10.5), (0.0, -2.0, 9.0), 22),       # player eye from the shore, figure on the walkway
+        2: ((-62.0, -92.0, 70.0), (0.0, -1.0, 2.0), 25),     # 3/4 game camera, whole village
+        3: ((-2.0, -27.0, ISL + 6.0), (-3.0, 8.0, 7.0), 19),  # player height on the plaza, figure by the totem
     }
     for k in SHOTS:
         loc, tgt, lens = shots[k]
@@ -1378,6 +1524,11 @@ def main():
                                   export_apply=True, export_materials='EXPORT')
         print('GLB', OUT + '.glb', os.path.getsize(OUT + '.glb'), flush=True)
     print('BUILD', round(time.time() - t0, 1), 's', flush=True)
+    if '--lights' in argv:   # game light / smoke positions in Roblox axes (X, Y up, Z = -Blender Y)
+        for p, w, col, rng in LIGHTS:
+            print('LIGHT (%.1f, %.1f, %.1f) range %d watts %d' % (p.x, p.z, -p.y, rng, w))
+        for p in SMOKE:
+            print('SMOKE (%.1f, %.1f, %.1f)' % (p.x, p.z, -p.y))
     if RENDER:
         render(sc)
 

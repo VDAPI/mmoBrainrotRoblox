@@ -17,9 +17,13 @@ try:
     f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18)
 except OSError:
     f = ImageFont.load_default()
-for (x, y), txt in (((12, 10), '1  Wioska Trolli na Bagnie %s – podejście kładką' % VER),
-                    ((12, 731), '2  3/4 z góry (kamera gry)'),
-                    ((654, 731), '3  pod chatą na palach (postać 5 st.)')):
+FOOT = os.environ.get('FOOT', 'ok. 105 × 100 st.')
+labels = [((12, 10), '1  Wioska Trolli na Bagnie %s – podejście z brzegu (postać 5 st. na kładce)' % VER),
+          ((12, 731), '2  3/4 z góry (kamera gry), 7 chat'),
+          ((654, 731), '3  plac z kotłem, oczy gracza (postać 5 st.)')]
+if VER != 'v01':
+    labels.append(((12, 36), 'zasięg: %s (v01: 78 × 65)' % FOOT))
+for (x, y), txt in labels:
     d.text((x + 1, y + 1), txt, font=f, fill=(0, 0, 0))
     d.text((x, y), txt, font=f, fill=(244, 220, 170))
 out.save(os.path.join(HERE, '%s_montaz.png' % VER))
