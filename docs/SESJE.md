@@ -17799,3 +17799,9 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
   `Net/Definitions.luau`, `server/Services/{WagonService,TravelService}.luau`, `client/Controllers/{WagonController,
   NpcController}.luau`, `UI/Screens/WagonWindow.luau`, `Localization/{pl,en}.luau`, `tools/balance_reasons.luau`,
   testy `outposts.spec` (nowy), `npclook.spec`.
+
+## 2026-12-17 mapa: okno wozu i posterunki na mapie (zespol/mapa/woz)
+
+Okno „Podróż” (UI/Screens/WagonWindow: zakładki Wóz i Kamienie, mapka trasy, posterunki według krain, ★ polecany,
+„Jedź · N zł” przez WagonRide), Logic/WagonList (+ tests/wagonlist.spec), symbol posterunku ⊕ na mapie M (karta
+z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świecie. Do zrobienia: sylwetka koła wozu w atlasie mapy.
