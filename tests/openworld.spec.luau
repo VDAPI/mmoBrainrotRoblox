@@ -1,9 +1,12 @@
 --!strict
 -- Open world S1 prototype (docs/zespol/swiat/PLAN.md §6 S1, Data/WorldLayout, Data/WorldWays): the layout with the
 -- prototype on, read through the explicit `on = true` APIs (Lune never sees the Workspace flag):
---   * no two map squares overlap; open maps facing each other touch, or a way runs across the gap between them,
---   * every way starts at its city gate, ends on its region's land and crosses no third map,
---   * the portals a way replaces are the only ones that go; with the prototype off Data/Portals is today's,
+--   * no two map squares overlap; neighbouring open maps (facing each other with no third map between) touch, or a way
+--     runs across the gap between them, or the border is shut on purpose (SHUT),
+--   * every way starts at its city gate (or, from one region to the next, on its `from` region's land), ends on its
+--     region's land and crosses no third map,
+--   * the portals a way replaces are the only ones that go; with the prototype off Data/Portals is today's; a city
+--     gate opens exactly when a way starts there (the gates WorldLayout.PROTO_GATES_CLOSED shuts keep the barrier),
 --   * where the city meets a region along a way the ground of both sides meets (within SEAM studs) and the way's
 --     floor is walkable (under MAX_SLOPE degrees).
 -- The height checks run only for ways whose terrain exists on the branch; until then they pass with a "pending"
@@ -11,11 +14,14 @@
 
 local fs = require("@lune/fs")
 
+local Areas = require("../src/shared/Data/Areas")
 local Maps = require("../src/shared/Data/Maps")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Portals = require("../src/shared/Data/Portals")
 local PassGap = require("../src/shared/Logic/PassGap")
+local Passes = require("../src/shared/Data/Terrain/Passes")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
+local Shapes = require("../src/shared/Data/Terrain")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
@@ -27,6 +33,18 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local GATE_REACH = 10 -- a way's first point stands this close to its gate (studs)
 local FACING = 100 -- two squares face each other when their sides share at least this many studs
+local NEIGHBOUR_GAP = 600 -- ... and are neighbours when no more than this many studs apart with no third map between
+
+-- Neighbouring open maps with no way between them on purpose (S2): the border stays mountains (Logic/WorldFiller and
+-- both maps' rims). A later stage cuts the way and removes the line.
+local SHUT: { [string]: string } = {
+	["ashen|meadows"] = "Stara Sztolnia (PLAN §2 pass 3, a tunnel from the Old Quarry: later)",
+	["duskwood|frostpeak"] = "Szlak Olbrzymów (PLAN §2 pass 7, a high path from the Witch Marsh: later)",
+}
+
+local function pairKey(a: string, b: string): string
+	return if a < b then `{a}|{b}` else `{b}|{a}`
+end
 local SEAM = 2 -- the ground of both sides meets within this many studs where a way leaves one map for the other
 local MAX_SLOPE = 35 -- degrees: the way's floor stays walkable
 local STEP = 4 -- studs between the samples along a way (one terrain voxel)
@@ -87,12 +105,29 @@ local function samples(pts: { { number } }, step: number?): { { number } }
 	return out
 end
 
--- Playable land of a map at a map-relative point: the free edge of a shaped map (Logic/MapRim), else the square.
+-- Shaped regions built for the open world (the passes' canyons through their rims), once each.
+local openRegions: { [string]: RegionTerrain.Terrain } = {}
+local function openRegion(mapId: string): RegionTerrain.Terrain?
+	local cached = openRegions[mapId]
+	if cached then
+		return cached
+	end
+	local shape, areas = Shapes.byMap[mapId], Areas.byMap[mapId]
+	if not shape or not areas then
+		return nil
+	end
+	local region = RegionTerrain.new(shape, areas, { open = true })
+	openRegions[mapId] = region
+	return region
+end
+
+-- Playable land of a map at a map-relative point: the free edge of a shaped map (Logic/MapRim; a region as built for
+-- the open world), else the square.
 local function onLand(mapId: string, lx: number, lz: number): boolean
 	if mapId == "meadows" then
 		return MeadowsTerrain.rim.inside(lx, lz)
 	end
-	local region = RegionTerrain.get(mapId)
+	local region = openRegion(mapId)
 	if region then
 		return region.inside(lx, lz)
 	end
@@ -107,6 +142,15 @@ local function wayById(id: string): WorldWays.Way
 		end
 	end
 	error(`no way {id} in Data/WorldWays`)
+end
+
+-- Why a way's terrain is not on this branch yet (nil = it is): a way from one region to the next is a stub until its
+-- pass shape (Data/Terrain/Passes, Logic/PassTerrain: the canyons through both rims) exists; its land checks pend.
+local function terrainPending(way: WorldWays.Way): string?
+	if way.from ~= "city" and (Passes :: any)[way.id] == nil then
+		return `no Data/Terrain/Passes entry for {way.id} on this branch yet (the passes' terrain)`
+	end
+	return nil
 end
 
 -- Height providers -------------------------------------------------------------------------------------------------
@@ -202,17 +246,26 @@ local READY: { [string]: () -> string? } = {
 		end
 		return nil
 	end,
-	-- S2: both regions lay the pass over their ground only with the place's switch on (Lune: off); the seams, the
-	-- strip and the floor with the switch forced on are checked in tests/regionpass.spec
+	-- S2: the ways from one region to the next (the passes agent builds their ground)
 	spalony_brod = function()
-		return if WorldLayout.proto
-			then nil
-			else "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
+		local why = terrainPending(wayById("spalony_brod"))
+		if why then
+			return why
+		end
+		if not WorldLayout.proto then
+			return "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
+		end
+		return nil
 	end,
 	popielne_schody = function()
-		return if WorldLayout.proto
-			then nil
-			else "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
+		local why = terrainPending(wayById("popielne_schody"))
+		if why then
+			return why
+		end
+		if not WorldLayout.proto then
+			return "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
+		end
+		return nil
 	end,
 }
 
@@ -299,44 +352,108 @@ describe("Open world S1: squares", function()
 		end
 	end)
 
-	it("open maps facing each other touch, or a way of theirs runs across the gap", function()
-		local open = WorldLayout.PROTO_OPEN
-		for i = 1, #open do
-			for j = i + 1, #open do
-				local a, b = squares[open[i]], squares[open[j]]
-				local gx, gz = gaps(a, b)
-				local facing = (gx >= 0 and -gz >= FACING) or (gz >= 0 and -gx >= FACING)
-				local gap = math.max(gx, gz)
-				if facing and gap > 0.5 then
-					local bridged = false
-					for _, way in WorldWays do
-						local pair = (way.from == a.id and way.to == b.id) or (way.from == b.id and way.to == a.id)
-						if pair then
-							local inA, inB = false, false
-							for _, p in samples(way.pts) do
-								inA = inA or inSquare(a, p[1], p[2])
-								inB = inB or inSquare(b, p[1], p[2])
-							end
-							bridged = bridged or (inA and inB)
-						end
-					end
-					if not bridged then
-						error(`{a.id} and {b.id} face each other across {gap} studs with no way between them`)
-					end
+	-- Two open maps are neighbours when their sides face each other (FACING studs shared), no more than NEIGHBOUR_GAP
+	-- apart, with no third open map's square in the strip between them.
+	local function neighbours(a: Square, b: Square): (boolean, number)
+		local gx, gz = gaps(a, b)
+		local facing = (gx >= 0 and -gz >= FACING) or (gz >= 0 and -gx >= FACING)
+		local gap = math.max(gx, gz)
+		if not facing or gap > NEIGHBOUR_GAP then
+			return false, gap
+		end
+		-- the strip between them: the shared span on one axis, the gap on the other
+		local strip: Square = {
+			id = "strip",
+			x1 = if gx >= 0 then math.min(a.x2, b.x2) else math.max(a.x1, b.x1),
+			x2 = if gx >= 0 then math.max(a.x1, b.x1) else math.min(a.x2, b.x2),
+			z1 = if gz >= 0 then math.min(a.z2, b.z2) else math.max(a.z1, b.z1),
+			z2 = if gz >= 0 then math.max(a.z1, b.z1) else math.min(a.z2, b.z2),
+		}
+		for _, id in WorldLayout.PROTO_OPEN do
+			local c = squares[id]
+			if id ~= a.id and id ~= b.id then
+				local cx, cz = gaps(c, strip)
+				if cx < 0 and cz < 0 then
+					return false, gap
 				end
 			end
 		end
-		-- and every way joins two open maps that face each other
-		for _, way in WorldWays do
-			local a, b = squares[way.from], squares[way.to]
-			expect({ way.id, WorldLayout.isOpen(way.from, true), WorldLayout.isOpen(way.to, true) }).toEqual({
-				way.id,
-				true,
-				true,
-			})
-			local gx, gz = gaps(a, b)
-			local facing = (gx >= 0 and -gz >= FACING) or (gz >= 0 and -gx >= FACING)
-			expect({ way.id, facing }).toEqual({ way.id, true })
+		return true, gap
+	end
+
+	it(
+		"neighbouring open maps touch, or a way of theirs runs across the gap, or the border is shut on purpose",
+		function()
+			local open = WorldLayout.PROTO_OPEN
+			local found: { [string]: boolean } = {}
+			for i = 1, #open do
+				for j = i + 1, #open do
+					local a, b = squares[open[i]], squares[open[j]]
+					local near, gap = neighbours(a, b)
+					if near and gap > 0.5 then
+						local bridged = false
+						for _, way in WorldWays do
+							local pair = (way.from == a.id and way.to == b.id) or (way.from == b.id and way.to == a.id)
+							if pair then
+								local inA, inB = false, false
+								for _, p in samples(way.pts) do
+									inA = inA or inSquare(a, p[1], p[2])
+									inB = inB or inSquare(b, p[1], p[2])
+								end
+								bridged = bridged or (inA and inB)
+							end
+						end
+						local key = pairKey(a.id, b.id)
+						if SHUT[key] then
+							found[key] = true
+							if bridged then
+								error(`{key} is listed as shut but a way joins them: drop the SHUT line`)
+							end
+						elseif not bridged then
+							error(`{a.id} and {b.id} face each other across {gap} studs with no way between them`)
+						end
+					end
+				end
+			end
+			-- every shut border is a real pair of neighbours
+			for key in SHUT do
+				expect({ key, found[key] == true }).toEqual({ key, true })
+			end
+			-- and every way joins two neighbouring open maps
+			for _, way in WorldWays do
+				local a, b = squares[way.from], squares[way.to]
+				expect({ way.id, WorldLayout.isOpen(way.from, true), WorldLayout.isOpen(way.to, true) }).toEqual({
+					way.id,
+					true,
+					true,
+				})
+				expect({ way.id, (neighbours(a, b)) }).toEqual({ way.id, true })
+			end
+			-- the city and the Frost Peaks share a span of x, but the Duskwood square stands between them
+			expect((neighbours(squares.city, squares.frostpeak))).toBe(false)
+		end
+	)
+
+	it("all five maps stand in the one world, joined by four ways", function()
+		expect(#WorldLayout.PROTO_OPEN).toBe(5)
+		for _, id in { "city", "meadows", "duskwood", "ashen", "frostpeak" } do
+			expect({ id, WorldLayout.isOpen(id, true) }).toEqual({ id, true })
+		end
+		expect(#WorldWays).toBe(4)
+		-- every open map is reached from the city by the ways alone (no portal between open maps)
+		local reached: { [string]: boolean } = { city = true }
+		local grew = true
+		while grew do
+			grew = false
+			for _, way in WorldWays do
+				if reached[way.from] ~= reached[way.to] then
+					reached[way.from], reached[way.to] = true, true
+					grew = true
+				end
+			end
+		end
+		for _, id in WorldLayout.PROTO_OPEN do
+			expect({ id, reached[id] == true }).toEqual({ id, true })
 		end
 	end)
 
@@ -373,9 +490,27 @@ describe("Open world S1: ways", function()
 		end
 	end)
 
-	it("every way starts at its city gate", function()
+	it("every way starts at its city gate, or on its region's land", function()
 		for _, w in WorldLayout.PROTO_WAYS do
 			local way = wayById(w.id)
+			if w.gate == "" then
+				-- from one region to the next: no gate, the first point on the `from` map's land
+				expect({ w.id, w.from ~= "city" }).toEqual({ w.id, true })
+				local why = terrainPending(way)
+				if why then
+					pending(`{w.id} start`, why)
+					continue
+				end
+				local first = way.pts[1]
+				local at = protoOffset(w.from)
+				if not inSquare(squares[w.from], first[1], first[2], way.half) then
+					error(`{w.id} starts outside the {w.from} square`)
+				end
+				if not onLand(w.from, first[1] - at.x, first[2] - at.z) then
+					error(`{w.id} starts off the {w.from} land (in its rim) at ({first[1]}, {first[2]})`)
+				end
+				continue
+			end
 			expect(w.from).toBe("city")
 			local gate
 			for _, g in Town.city.gates do
@@ -398,6 +533,11 @@ describe("Open world S1: ways", function()
 
 	it("every way ends on the playable land of its region", function()
 		for _, way in WorldWays do
+			local why = terrainPending(way)
+			if why then
+				pending(`{way.id} end`, why)
+				continue
+			end
 			local last = way.pts[#way.pts]
 			local s = squares[way.to]
 			if not inSquare(s, last[1], last[2], way.half) then
@@ -535,10 +675,44 @@ describe("Open world S1: portals", function()
 		end
 	end)
 
-	it("a city gate opens under the prototype exactly when its portal is skipped", function()
+	it("a city gate opens under the prototype exactly when its portal is skipped and it is not shut", function()
+		local closed = WorldLayout.PROTO_GATES_CLOSED :: { [string]: boolean }
 		for _, gate in Town.city.gates do
 			local off = gate.portal ~= nil and WorldLayout.portalOff(gate.portal, true)
-			expect({ gate.id, WorldLayout.gateOpen(gate.id, true) }).toEqual({ gate.id, off })
+			local open = off and not closed[gate.id]
+			expect({ gate.id, WorldLayout.gateOpen(gate.id, true) }).toEqual({ gate.id, open })
+		end
+		-- a shut gate is a real gate whose portal goes (no way of its own yet): no field, the barrier stays
+		local gates: { [string]: any } = {}
+		for _, gate in Town.city.gates do
+			gates[gate.id] = gate
+		end
+		for id in closed do
+			local gate = assert(gates[id], `PROTO_GATES_CLOSED names {id}, which is no city gate`)
+			expect({ id, WorldLayout.portalOff(gate.portal or "", true) }).toEqual({ id, true })
+			expect({ id, WorldLayout.gateOpen(id, true) }).toEqual({ id, false })
+			for _, way in WorldLayout.PROTO_WAYS do
+				if way.gate == id then
+					error(`{way.id} starts at the shut gate {id}: drop it from PROTO_GATES_CLOSED`)
+				end
+			end
+		end
+		expect(closed.west).toBe(true)
+		expect(closed.south).toBe(true)
+		-- the barrier and the drawbridge follow gateOpen alone (Logic/TownGen)
+		local structures = fs.readFile("src/shared/Logic/TownGen/Structures.luau")
+		expect(string.find(structures, "if not WorldLayout.gateOpen(gate.id) then", 1, true) ~= nil).toBe(true)
+		-- no route leads through a shut gate (its portal is skipped, Logic/MapRoute)
+		local MapRoute = require("../src/shared/Logic/MapRoute")
+		for id in closed do
+			for _, map in WorldLayout.PROTO_OPEN do
+				for _, other in WorldLayout.PROTO_OPEN do
+					local exit = MapRoute.nextExit(map, other, nil, true)
+					if exit and exit.id == gates[id].portal then
+						error(`the route {map} -> {other} goes through the shut gate {id}`)
+					end
+				end
+			end
 		end
 	end)
 end)

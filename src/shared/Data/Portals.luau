@@ -42,9 +42,14 @@ local list: { Portal } = {}
 local byId: { [string]: Portal } = {}
 local byMap: { [string]: { Portal } } = {}
 
+-- Open world (S1/S2 prototype, Data/WorldLayout): the portals a walked way replaces (or a shut city gate): not in the
+-- lists, kept here for the spots they stood on (WorldService.ResolveLocation: a character saved there lands safely).
+local removed: { Portal } = {}
+
 local function add(portal: Portal)
 	if WorldLayout.portalOff(portal.id) then
-		return -- open world S1 prototype: a walked way replaces it (Data/WorldLayout)
+		table.insert(removed, portal) -- open world S1 prototype: a walked way replaces it (Data/WorldLayout)
+		return
 	end
 	assert(byId[portal.id] == nil, `Portals: duplicate id {portal.id}`)
 	byId[portal.id] = portal
@@ -417,6 +422,10 @@ return table.freeze({
 	byId = byId,
 	get = function(id: string): Portal?
 		return byId[id]
+	end,
+	-- Open world prototype: the portals the running layout leaves out (empty with it off; never used for travel).
+	removed = function(): { Portal }
+		return removed
 	end,
 	-- Portals standing on `mapId` (sorted by id).
 	onMap = function(mapId: string): { Portal }

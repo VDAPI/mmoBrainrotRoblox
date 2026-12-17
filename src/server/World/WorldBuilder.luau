@@ -21,6 +21,7 @@ local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local Build = require(script.Parent.Build)
+local FillerWriter = require(script.Parent.FillerWriter)
 local PassWriter = require(script.Parent.PassWriter)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -375,6 +376,18 @@ function WorldBuilder.buildLate()
 		return
 	end
 	local lateStarted = os.clock()
+	-- open world S2: the filler mountains between the maps' squares and their walls (World/FillerWriter). First: they
+	-- keep every column that is not theirs, so the passes and the late maps write their own ground over them after
+	if WorldLayout.proto then
+		local started = os.clock()
+		building = "filler"
+		local ok, err = pcall(FillerWriter.writeAll, root, pacer())
+		if ok then
+			WorldBuilder.lateSeconds.filler = os.clock() - started
+		else
+			log:error("open world filler failed: %s", tostring(err))
+		end
+	end
 	-- open world S1 prototype: the walked passes' strips between the maps, their walls, the city edge's gaps
 	-- (World/PassWriter; the strips need no map but the city's folder for the edge)
 	if WorldLayout.proto and WorldBuilder.built.city then

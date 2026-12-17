@@ -8055,3 +8055,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Poprawione tylko błędy selene, które blokowały krok wcześniej (`passterrain.spec` assert, 2 nieużywane funkcje).
 - 2026-12-16 (miasto, luau-lsp): plan B left 3071 lines of luau-lsp type errors (CI gate). Fixed in the city files: `x or {}` loops cast, Town paving typed `{ any }` and each generated row cast `:: any` (export.py block cast; luau-lsp types an array literal by its first row), Npcs noticeBoard position carries floor.
 - 2026-12-17 (Studio, miasto plan B): kamienie przy Skale Maga to rozciągnięte kule (szkielet), nie skrzynki; budynki „house-like” z Specials (młyn, spichlerz, wartownia, stajnia, warsztat) dostają slot `house:*` z kitu, bo z daleka (sam szkielet) wyglądały jak gołe bryły.
+- 2026-12-17 (swiat S2, systemy): między kwadratami map otwartego świata stoją „wypełniacze”: wysokie góry
+  (`Logic/WorldFiller` gdzie, `Logic/FillerTerrain` teren, `World/FillerWriter` zapis przed przełęczami, ściany tylko
+  przy korytarzach dróg). Wypełniacz tylko „pomiędzy” dwiema mapami (obie w 480 st., kierunki ≥ 80°), nigdy na kwadracie,
+  marginesie mapy, pasie przełęczy ani w korytarzu drogi (140 st. za podłogą); zewnętrzny brzeg świata to dalej rim map.
+- 2026-12-17 (swiat S2): bramy miasta zachód i południe zamknięte w S2 (`WorldLayout.PROTO_GATES_CLOSED`): portal
+  znika, `gateOpen` = false, bariera w przejściu zostaje; granice Łąki–Pustkowia i Bór–Szczyty bez drogi do czasu
+  Starej Sztolni i Szlaku Olbrzymów (lista `SHUT` w `tests/openworld.spec`). Postać zapisana przy usuniętym portalu
+  ląduje po miejskiej stronie bramy albo na ziemi w miejscu portalu krainy (`Portals.removed`, `WorldService`).

@@ -17,6 +17,7 @@
 -- Pure (Lune): the layout is explicit; `on` nil = the running place (WorldLayout.proto, false in Lune).
 
 local Maps = require("../Data/Maps")
+local WorldFiller = require("./WorldFiller")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
 
@@ -309,8 +310,9 @@ function WorldRegions.near(x: number, z: number, current: string, on: boolean?, 
 end
 
 -- True when the world point (x, z) is land of the continuous world other than `ownMap`'s own square: inside another
--- open map's square or on a walked way, each grown by `pad` studs (HorizonController: the painted land past a map's
--- edge must not stand on the neighbour's ground or in the gorge). Always false with the prototype off.
+-- open map's square or on a walked way, each grown by `pad` studs, or on the filler mountains between the squares
+-- (S2, Logic/WorldFiller: the point or one `pad` studs off it on an axis) (HorizonController: the painted land past a
+-- map's edge must not stand on the neighbour's ground, in the gorge or in the mountains). False with the prototype off.
 function WorldRegions.covered(x: number, z: number, ownMap: string, pad: number, on: boolean?): boolean
 	if not use(on) or not WorldLayout.isOpen(ownMap, true) then
 		return false
@@ -326,12 +328,18 @@ function WorldRegions.covered(x: number, z: number, ownMap: string, pad: number,
 			return true
 		end
 	end
+	for _, p in { { 0, 0 }, { pad, 0 }, { -pad, 0 }, { 0, pad }, { 0, -pad } } do
+		if WorldFiller.isFiller(x + p[1], z + p[2], on) then
+			return true
+		end
+	end
 	return false
 end
 
 -- A world point saved on `mapId` under one layout, moved to the other one (S1: saved positions are world studs, and
--- the prototype moves the Meadows and Duskwood). Returns the point under the running layout `on`, or nil when it was
--- not inside that map's square under the other layout either (the caller falls back to the map's spawn).
+-- the prototype moves every region: S2 the Meadows, Duskwood, the Ashen Wastes and the Frost Peaks). Returns the point
+-- under the running layout `on`, or nil when it was not inside that map's square under the other layout either (the
+-- caller falls back to the map's spawn).
 function WorldRegions.convertSaved(mapId: string, x: number, z: number, on: boolean?): (number?, number?)
 	local layout = use(on)
 	local map = Maps.get(mapId)
