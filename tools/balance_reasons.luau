@@ -227,6 +227,8 @@ local M = {
 		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
 		"Deposit", -- przedmioty/depozyt 2026-12-15: vault upgrades for gold (a gold sink outside the pace model)
 		"Tunnels", -- S5 open world: the tunnel ways' groups, Elites and traps (prototype only, outside the pace model)
+		"MaxActiveMonsters", -- S6: the server's live monster cap (Logic/MonsterBudget)
+		"MonsterBudget", -- S6: which groups live and think near the players (Logic/MonsterBudget)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",
@@ -13875,6 +13877,25 @@ local M = {
 			{
 				session = "2026-12-17",
 				why = "new table, open world layout only (owner 2026-12-15, PLAN §12: the shortcuts through the mountains are faster but riskier: stronger groups, Elites, traps): 5 and 3 groups of 4 at the top of the band the way opens (Ścieżka Przemytników 22-26 for the lvl 20 pass, Stara Sztolnia 47-52 for lvl 45; the land round the mouths is 11-20 and 45-63) and 2 Elites each 1-2 levels over; respawn 150-210 s (a corridor, not a hunting ground); traps take 12 / 15% of max HP 0.8 / 0.7 s after the creak (a step aside avoids them), rest 8 s",
+			},
+		},
+		-- S6 density (PLAN §11, Logic/MonsterBudget; measured by tools/diag/monster_budget.luau, notes in docs/DECYZJE.md)
+		["Config:MaxActiveMonsters"] = {
+			{
+				session = "2026-12-17",
+				why = "S6: kept at 700 (now in the ledger). Measured in Lune: the server runs 739 groups that hold 3239 monsters at most, ~2290 on average; one player's 300-stud ring wants 61 (p50) / 85 (p90) at most; players spread over the grounds want on average ~390 (10 players), ~530-620 (15), ~700-785 (20). 700 less the 60 reserve = 640 for groups: 15 hunting spots full (a 50-player server: the city, parties and AFK leave ~10-15 spots); more spread players share it nearest-first. Not raised: the server's cost per monster (Humanoid physics, replication) is not measurable in Lune; MonsterBudget.adapt lowers the cap if the AI pass or physics runs hot",
+			},
+		},
+		["Config:MonsterBudget*"] = {
+			{
+				session = "2026-12-17",
+				why = "S6 new table: wake 300 / keep 360 studs (was sleepRadius 250: a group now spawns past the full-look range 160 and the 200-stud hide radius, so it walks into view; 60 studs of hysteresis stop flapping at the edge; 360 = ~1.5x the old area per player, 61 monsters p50); reserve 60 (a world event's waves of 25 overlapping, quest monsters, lures); 24 spawns per 1 s pass (a full ring of 61-85 in 3-4 s, no 100-monster hitch on arrival); sleepDespawn 90 (as before); hide radius 200 / cone cos 0.34 (~70 degrees each side of the facing) / wait 12 s (a camp never stays empty longer); arrival grace 6 s after a 120-stud jump (the loading hides spawns); adapt: AI pass > 4 ms per frame or physics < 45 FPS lowers the cap by 50 a minute down to 400, under 2.5 ms brings it back",
+			},
+		},
+		["Combat:sleepRadius"] = {
+			{
+				session = "2026-12-17",
+				why = "S6: removed; Config.MonsterBudget.wakeRadius / keepRadius (300 / 360) took its place",
 			},
 		},
 	} :: { [string]: { Reason } },

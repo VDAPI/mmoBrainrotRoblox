@@ -254,6 +254,11 @@ w S4/S6, wydajność sprawdza `dyrektor-tech`):
   (`Data/Spawns`, notatka spawny 12-09).
 - Budżet: potwory poza ok. 160 studami od gracza są tylko sylwetką (`MonsterViewController`), więc więcej potworów
   kosztuje głównie serwer; S1 mierzy to razem z terenem.
+- **S6 (2026-12-17, zrobione w kodzie):** `Logic/MonsterBudget` + `Config.MonsterBudget`: grupy budzą się do 300 st. od
+  gracza (śpią za 360), najbliższe dostają budżet pierwsze (`MaxActiveMonsters` 700 − 60 rezerwy), śpiące znikają po
+  90 s albo od razu, gdy bliższe potrzebują miejsca; nowe grupy pojawiają się poza wzrokiem (wędrowne losują ukryte
+  miejsce, stałe czekają do 12 s); limit sam spada, gdy AI serwera > 4 ms na klatkę. Pomiar i liczby: `docs/DECYZJE.md`
+  (S6 budżet), `tools/diag/monster_budget.luau`. Do zmierzenia w Studio: AI ms na klatkę przy kilkuset potworach (`/monsters`).
 
 ## 12. Uwagi właściciela do v2/v3 (2026-12-15 ~13:25)
 

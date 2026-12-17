@@ -59,8 +59,8 @@
 ## Niedokończone (kod)
 
 - **Jeden świat (2026-12-17, noc/jeden-swiat):** przełącznik `VaelOpenWorld` usunięty, otwarty świat jest jedyną
-  wersją; niesprawdzone w Studio. Znane: pełne Łąki, Bór, Pustkowia i Szczyty razem mają ok. 1090 grup przy
-  `MaxActiveMonsters` 700 (do S6: usypianie grup działa, liczba do sprawdzenia na żywym serwerze); `wagon.error.closed`
+  wersją; niesprawdzone w Studio. Znane: 739 grup (do 3239 potworów) idzie przez budżet S6 (`Logic/MonsterBudget`,
+  najbliższe graczom pierwsze, limit 700; koszt AI na potwora do zmierzenia `/monsters` w Studio); `wagon.error.closed`
   i okno `AreaPicker` (zostaje dla `/portalpick`) bez użycia w grze; generatory terenu dalej mają parametr `on`
   (domyślnie prawda) do sprzątnięcia po scaleniu noc/laki-dookola.
 
