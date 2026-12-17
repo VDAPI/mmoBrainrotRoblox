@@ -151,3 +151,25 @@ A3 zastępuje A2 (ten sam dom, ganek, wnętrze, prefiksy). Wpisy z A i A2 obowi�
   (−2.7, 10.45, 4.6) zasięg 12, Brightness 1.4.
 - Rendery: `vA3_1..5.png`: 1 front 3/4 z oczu gracza, 2 kamera gry, 3 sylwetka z boku (z SE, 52/−58), 4 wnętrze,
   5 tył/zachód z ulicy (z ok. 34, wysokość oczu 6).
+
+## Wersja A4: niska młynówka i woda (`vA4.glb`, `build.py A4`)
+A4 zastępuje A3 (dom, koło, ganek, wnętrze, tył, światła i kolizje domu bez zmian). Wpisy z A, A2 i A3 obowiązują poza tym, co niżej.
+- Budżet: **24 347 trójkątów** (limit ≤ 25 000), 75 siatek, **7 PointLight** (limit ≤ 8, te same co A3). Bounds
+  x −12.5..17.6, y −14.6..15.1, z −4.6..27.3.
+- **Koryto poziome i chudsze**: x 12.2..14.8, dno z **10.35** (górna krawędź ścian z ≈ 11.4), od wargi nad kołem
+  (y −0.3) do y 13.4. Bez wznoszenia i bez skrzyni wodnej na słupach. **2 kozły w rzece** na y **5.2** i **9.4**
+  (słupy 0.36 × 0.36, zastrzały, kamienne stopy). Zastawka z dźwignią na y 11.9.
+- **Grobla (kamienny jaz)** w poprzek odnogi: x 7.0 (nabrzeże) .. 16.2, y 13.0..14.6, korona z ≈ 11.4..11.7, koryto
+  wchodzi w kanał w koronie. Dwa łukowe przepusty dla rzeki (x 7.9..11.8 i 12.7..15.4, wierzchołki z ≈ 5.5).
+  Materiały `kamien_nabrzeze__Cobblestone`, `kamien_nabrzeze_mokry__Slate` (stopy i pas wilgoci), `kamien_ciemny__Slate`
+  (korona, gzyms, kliny łuków). **Kolizja: filary grobli (3 bloki do z 10.35) i korona**; przepusty otwarte (woda).
+- **Woda `woda_*` w A4: Transparency 0.3, CanCollide false** (`woda__Glass`, `woda_strumien__Glass`,
+  `woda_strumien_brzeg__Glass`, `woda_spieniona__Glass`; `woda_smugi__SmoothPlastic` i `piana__SmoothPlastic` bez kolizji,
+  Transparency 0).
+  - `woda_strumien__Glass` (#3E8E8C, ton rzeki): z wargi koryta łukiem **R 6.7, 6 segmentów (105°..177°)** po kubłach,
+    szerokość 1.9; spod koła (kąt 190°) **struga szer. 2.0–2.35** do wody na y ≈ −6.4. Obie mają jaśniejsze krawędzie
+    `woda_strumien_brzeg__Glass` (#A4D6CF).
+  - `piana__SmoothPlastic`: 5 niskich wypukłych kopczyków (R 0.75–1.25, wys. 0.18–0.32) przy uderzeniu strugi i pod kołem.
+  - `woda_spieniona__Glass` (#62B0AA): pas jaśniejszej wody w dół nurtu, x ≈ 12..15, y −3..−12, z = lustro + 0.02.
+  - `woda_smugi__SmoothPlastic` (#D3E4E1): 7 wąskich podłużnych smug piany wzdłuż nurtu (y −4..−12), z = lustro + 0.05.
+- Rendery `vA4_1..5.png`: kadry jak A3.

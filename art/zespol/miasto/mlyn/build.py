@@ -21,8 +21,8 @@ upright shaft and spur wheel (rotate about Blender Z), `zarna_*` stone nut, spin
 Each rotor mesh has its origin ON its axis (WPISY.md). Front with the door = Blender -Y. River = +X. 1 unit = 1 stud,
 Z up (GLB Y up). Origin = middle of the plot, floor / land z = 0, water z = -3.4.
 
-python3 art/zespol/miasto/mlyn/build.py A|A2|A3|B      -> vA.glb / vA2.glb / vA3.glb / vB.glb + triangle count
-python3 art/zespol/miasto/mlyn/build.py A|A2|A3|B render N -> render shot N (1 3/4 eye, 2 game camera, 3 silhouette,
+python3 art/zespol/miasto/mlyn/build.py A|A2|A3|A4|B   -> vA.glb .. vA4.glb / vB.glb + triangle count
+python3 art/zespol/miasto/mlyn/build.py A|A2|A3|A4|B render N -> render shot N (1 3/4 eye, 2 game camera, 3 silhouette,
                                                          4 interior, 5 back / west street view: A3 only) to v<VAR>_N.png
 """
 import bpy, bmesh, math, os, sys, random
@@ -31,8 +31,9 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
-A3 = VAR == 'A3'      # A3: owner "to nie mlyn": reads as a mill from every side (see build_A)
-A2 = VAR in ('A2', 'A3')   # A2: critic round R08 (wheel out, water stream, round sacks, interior stone, age); A3 keeps it
+A4 = VAR == 'A4'      # A4: critic R08 on A3: low level flume into a stone weir wall, water arc on the buckets, foam
+A3 = VAR in ('A3', 'A4')      # A3: owner "to nie mlyn": reads as a mill from every side (see build_A); A4 keeps it
+A2 = VAR in ('A2', 'A3', 'A4')   # A2: critic round R08 (wheel out, water stream, round sacks, interior stone, age); A3 keeps it
 WATER = -3.4          # water surface (model z); land = 0
 FOOT = -4.6           # foot of the masonry in the water
 
@@ -113,7 +114,11 @@ mat('Flower', '#B5524A', 'kwiaty__SmoothPlastic', 0.8)
 mat('Leaf', '#3F6136', 'liscie__Grass', 0.95)
 mat('StoneDamp', '#4F4D49', 'kamien_wilgotny__Slate', 0.7)    # A2: damp band at the waterline
 mat('StoneIn', '#6A6661', 'kamien_wewn__Granite', 0.95)       # A2: inner stone dado
-mat('Stream', '#A9C8D8' if A3 else '#A6D3D6', 'woda_strumien__Glass', 0.05, alpha=0.55 if A3 else 0.32)
+mat('Stream', '#3E8E8C' if A4 else '#A9C8D8' if A3 else '#A6D3D6', 'woda_strumien__Glass', 0.05,
+    alpha=0.7 if A4 else 0.55 if A3 else 0.32)
+mat('StreamEdge', '#A4D6CF', 'woda_strumien_brzeg__Glass', 0.05, alpha=0.7)      # A4: lighter edge of the water
+mat('WaterFoam', '#62B0AA', 'woda_spieniona__Glass', 0.1, alpha=0.7)            # A4: foamy band downstream
+mat('FoamStreak', '#D3E4E1', 'woda_smugi__SmoothPlastic', 0.6)                  # A4: foam streaks along the current
 mat('FlourL', '#F1EEE7', 'maka_jasna__SmoothPlastic', 1.0)     # A3: flour shades
 mat('FlourD', '#D3CBBB', 'maka_ciemna__SmoothPlastic', 1.0)
 mat('Doormat', '#3A2A1F', 'wycieraczka__Fabric', 1.0)           # A3: plain dark brown mat
@@ -1201,6 +1206,147 @@ def water_arc(c, R, W, FY0, FZ):
     ribbon([(ya + 0.1, za + 0.1, 0.12, 0.55), (ya - 0.15, za - 0.7, 0.12, 0.5), (ya - 0.35, za - 1.9, 0.12, 0.45),
             (ya - 0.45, WATER + 0.02, 0.14, 0.5)], cx + 0.35)
 
+def ribbon_yz(pts, x0, m):
+    """Box ribbon in the YZ plane at x0: pts = [(y, z, thickness, width)], cross-section normal to the path."""
+    bm = bmesh.new()
+    rows = []
+    for i, (y, z, th, w) in enumerate(pts):
+        j = max(1, min(i, len(pts) - 2))
+        dy, dz = pts[j + 1][0] - pts[j - 1][0], pts[j + 1][1] - pts[j - 1][1]
+        ln = math.hypot(dy, dz) or 1.0
+        ny_, nz_ = -dz / ln, dy / ln
+        rows.append([bm.verts.new((x0 + sx * w / 2, y + sn * ny_ * th / 2, z + sn * nz_ * th / 2))
+                     for sx, sn in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for r0, r1 in zip(rows, rows[1:]):
+        for j in range(4):
+            bm.faces.new((r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j]))
+    bm.faces.new(rows[0][::-1])
+    bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return link(bm, m)
+
+
+def water_A4(c, R, FY0, FZ):
+    """A4: water off the flume lip riding the buckets on an arc (R ~6.7, 6 segments, teal with lighter edges),
+    a wide outflow (2.2) from under the wheel, 5 convex foam mounds, a foamy band and foam streaks downstream."""
+    cx, cy, cz = c
+    W = 1.9
+    pts = [(FY0 + 0.7, FZ + 0.6, 0.32, W), (FY0 - 0.15, FZ + 0.5, 0.32, W)]
+    for k in range(7):                       # 6 segments on R 6.7 from 105 to 177 deg
+        a = math.radians(105 + 12 * k)
+        pts.append((cy + 6.7 * math.cos(a), cz + 6.7 * math.sin(a), 0.32 - 0.02 * k, W))
+    ribbon_yz(pts, cx, 'Stream')
+    for sg in (-1, 1):                       # lighter edges, a touch proud of the sheet
+        ribbon_yz([(y, z, th + 0.06, 0.22) for (y, z, th, w) in pts], cx + sg * (W / 2 - 0.08), 'StreamEdge')
+    # outflow from the low downstream buckets into the race, 2.2 wide
+    a = math.radians(190)
+    ya, za = cy + 6.6 * math.cos(a), cz + 6.6 * math.sin(a)
+    out = [(ya, za, 0.24, 2.0), (ya - 0.45, za - 1.3, 0.24, 2.15), (ya - 0.75, za - 3.0, 0.24, 2.25),
+           (ya - 0.9, WATER + 0.03, 0.26, 2.35)]
+    ribbon_yz(out, cx, 'Stream')
+    for sg in (-1, 1):
+        ribbon_yz([(y, z, th + 0.06, 0.2) for (y, z, th, w) in out], cx + sg * (1.05 - 0.05), 'StreamEdge')
+    # foam: 5 low convex mounds where the outflow hits the water and along the wheel foot
+    for k, (dx, y, r, h) in enumerate(((0.0, ya - 1.2, 1.25, 0.32), (-1.2, ya - 2.3, 0.85, 0.22),
+                                         (1.3, ya - 2.0, 0.9, 0.24), (0.4, ya - 3.4, 0.75, 0.18),
+                                         (-0.9, cy - 3.6, 0.8, 0.2))):
+        flour_dome(cx + dx, y, WATER + 0.02, r, 'Foam', 470 + k, h=h, n=9, stretch=(1.0, 1.25))
+    # foamy band downstream (y -3 .. -12), ~3 wide, wavy edges, just above the river surface
+    rr = random.Random(480)
+    bm = bmesh.new()
+    left, right = [], []
+    n = 10
+    for i in range(n + 1):
+        y = -3.0 - 9.0 * i / n
+        half = 1.5 * (0.85 + 0.25 * math.sin(i * 1.7)) * (1.0 - 0.25 * i / n)
+        drift = 0.35 * math.sin(i * 0.8)
+        left.append(bm.verts.new((cx + drift - half * rr.uniform(0.85, 1.0), y, WATER + 0.02)))
+        right.append(bm.verts.new((cx + drift + half * rr.uniform(0.85, 1.0), y, WATER + 0.02)))
+    for i in range(n):
+        bm.faces.new((left[i], right[i], right[i + 1], left[i + 1]))
+    for f in bm.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    link(bm, 'WaterFoam')
+    # 7 thin long foam streaks along the current
+    for k in range(7):
+        y = -4.0 - k * 1.2 + rr.uniform(-0.4, 0.4)
+        x = cx + rr.uniform(-1.3, 1.3) + 0.35 * math.sin(k)
+        blob(x, y, WATER + 0.05, rr.uniform(1.0, 1.8), 'FoamStreak', 490 + k, n=6,
+             stretch=(rr.uniform(0.1, 0.16), 1.0), rot=rr.uniform(-0.12, 0.12))
+
+
+def flume_A4(WX, WY, WZ, WR, WW, FZ, FY0, FH, XE):
+    """A4: a slim LEVEL flume (bottom z FZ ~10.35) from the wheel lip to y 13, where it enters a stone weir wall that
+    runs from the quay (x XE) out into the river. Two trestles in the river (y 5.2, 9.4), posts 0.36. Sluice gate."""
+    Y1 = 13.0                       # weir wall face
+    bb(WX - FH, WX + FH, FY0, Y1 + 0.4, FZ, FZ + 0.2, 'Boards')                          # bottom
+    for sg in (-1, 1):
+        x = WX + sg * (FH - 0.11)
+        bb(x - 0.11, x + 0.11, FY0, Y1 + 0.4, FZ, FZ + 0.85, 'Boards')                   # sides
+        bb(x - 0.16, x + 0.16, FY0 + 0.15, Y1 + 0.4, FZ + 0.85, FZ + 1.02, 'WoodD')       # top rails
+    bb(WX - FH + 0.22, WX + FH - 0.22, FY0 + 0.1, Y1 + 0.4, FZ + 0.2, FZ + 0.62, 'Water', drop=('-z',))
+    for y in (FY0 + 1.2, 3.0, 5.2, 7.3, 9.4, 11.3):                                       # straps / bearers
+        bb(WX - FH - 0.08, WX + FH + 0.08, y - 0.14, y + 0.14, FZ - 0.18, FZ + 0.92, 'WoodD', drop=('+z',))
+    TX_ = FH - 0.15
+    for y in (5.2, 9.4):                                                                 # trestles in the river
+        top = FZ - 0.18
+        bb(WX - FH - 0.35, WX + FH + 0.35, y - 0.2, y + 0.2, top - 0.35, top, 'WoodD')    # cap beam
+        for sg in (-1, 1):
+            bb(WX + sg * TX_ - 0.18, WX + sg * TX_ + 0.18, y - 0.18, y + 0.18, FOOT, top - 0.35, 'Wood')
+        beam3((WX - TX_, y, WATER + 0.6), (WX + TX_, y, top - 0.9), 0.16, 0.2, 'WoodD')
+        beam3((WX + TX_, y, WATER + 0.6), (WX - TX_, y, top - 0.9), 0.16, 0.2, 'WoodD')
+        bb(WX - TX_ - 0.32, WX + TX_ + 0.32, y - 0.32, y + 0.32, FOOT, WATER + 0.25, 'StoneW')
+    # stone weir wall across the race: from the quay out past the flume, two arched culverts let the river through,
+    # the flume channel runs over its crown
+    X0, X1, Y2 = XE, WX + FH + 1.4, Y1 + 1.6
+    ZT = FZ + 1.0
+    arches = ((XE + 0.9, WX - FH - 0.4, 3.6), (WX - FH + 0.5, X1 - 0.8, 3.9))   # (x0, x1, spring z)
+    edges = [X0] + [v for a_ in arches for v in a_[:2]] + [X1]
+    for xa, xb in zip(edges[0::2], edges[1::2]):                                         # piers
+        bb(xa, xb, Y1, Y2, FOOT, FZ, 'Quay')
+        bb(xa - 0.2, xb + 0.2, Y1 - 0.2, Y2 + 0.2, FOOT, WATER + 0.5, 'QuayDamp')        # wet footings
+        bb(xa - 0.05, xb + 0.05, Y1 - 0.06, Y1, WATER + 0.5, -1.9 + 0.2 * math.sin(xa), 'QuayDamp', drop=('+y',))
+    for ax0, ax1, zs in arches:                                                          # spandrels above the arches
+        r = (ax1 - ax0) / 2
+        cx_ = (ax0 + ax1) / 2
+        n = 8
+        for i in range(n):
+            xa, xb = ax0 + (ax1 - ax0) * i / n, ax0 + (ax1 - ax0) * (i + 1) / n
+            dx = max(abs(xa - cx_), abs(xb - cx_))
+            z0 = zs + math.sqrt(max(0.0, r * r - dx * dx))
+            bb(xa, xb, Y1, Y2, z0, FZ, 'Quay')
+        for k in range(9):                                                               # voussoir ring on the face
+            t = math.pi * (k + 0.5) / 9
+            px, pz = cx_ + (r + 0.2) * math.cos(t), zs + (r + 0.2) * math.sin(t)
+            cbox((0.42, 0.25, 0.75), (px, Y1 - 0.08, pz), 'StoneD' if k % 2 else 'StoneM', rot=(0, math.pi / 2 - t, 0))
+        bb(ax0 - 0.25, ax0 + 0.05, Y1 - 0.12, Y1, WATER, zs, 'StoneD')                  # imposts
+        bb(ax1 - 0.05, ax1 + 0.25, Y1 - 0.12, Y1, WATER, zs, 'StoneD')
+    bb(X0, X1, Y1, Y2, FZ, FZ + 0.2, 'StoneD')                                           # channel floor / crown
+    for xa, xb in ((X0, WX - FH), (WX + FH, X1)):                                         # cheeks of the channel
+        bb(xa, xb, Y1, Y2, FZ + 0.2, ZT, 'Quay')
+        bb(xa - (0.15 if xa == X0 else 0.0), xb + (0.15 if xb == X1 else 0.0), Y1 - 0.15, Y2 + 0.15, ZT, ZT + 0.3,
+           'StoneD')
+    bb(X0 - 0.1, X1 + 0.1, Y1 - 0.15, Y2 + 0.15, FZ - 0.6, FZ - 0.3, 'StoneD')            # string course
+    bb(WX - FH + 0.05, WX + FH - 0.05, Y1 + 0.3, Y2 + 0.5, FZ + 0.2, FZ + 0.62, 'Water', drop=('-z',))
+    rr = random.Random(490)
+    for row in range(3):                                                                 # proud ashlar above the arches
+        z = 6.4 + row * 1.0
+        for k in range(3):
+            x = X0 + 0.5 + rr.uniform(0, X1 - X0 - 2.0)
+            bb(x, x + rr.uniform(0.9, 1.5), Y1 - 0.1, Y1 + 0.05, z, z + 0.75, 'StoneD' if (row + k) % 2 else 'StoneM')
+    # sluice gate on the flume in front of the wall: posts, raised board, rack and lever
+    GY = 11.9
+    for sg in (-1, 1):
+        bb(WX + sg * (FH + 0.15) - 0.17, WX + sg * (FH + 0.15) + 0.17, GY - 0.17, GY + 0.17, FZ - 0.18, FZ + 3.4,
+           'Wood')
+    bb(WX - FH - 0.4, WX + FH + 0.4, GY - 0.22, GY + 0.22, FZ + 3.2, FZ + 3.6, 'WoodD')
+    bb(WX - FH + 0.25, WX + FH - 0.25, GY - 0.09, GY + 0.09, FZ + 1.3, FZ + 2.5, 'BoardsD')
+    bb(WX - 0.11, WX + 0.11, GY - 0.11, GY + 0.11, FZ + 2.5, FZ + 4.3, 'Metal')
+    beam3((WX + FH + 0.4, GY, FZ + 3.4), (WX + FH + 2.2, GY - 0.6, FZ + 4.3), 0.15, 0.15, 'WoodL')
+    water_A4((WX, WY, WZ), WR, FY0, FZ)
+
 
 def flume_A3(WX, WY, WZ, WR, WW, FZ, FY0, FH):
     """A3: flume raised ~3 at the back: level over the wheel, climbing on tall trestles to a header tank at y ~18
@@ -1571,7 +1717,9 @@ def build_A():
     FZ = WZ + WR + 0.25                     # flume bottom
     FY0, FY1 = WY - 1.1, 14.0
     FH = 1.3 if A2 else 1.0
-    if A3:
+    if A4:
+        flume_A4(WX, WY, WZ, WR, WW, FZ, FY0, FH, XE)
+    elif A3:
         flume_A3(WX, WY, WZ, WR, WW, FZ, FY0, FH)
     else:
         flume_old(WX, WY, WZ, WR, WW, FZ, FY0, FY1, FH)
