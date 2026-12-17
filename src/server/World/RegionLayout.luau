@@ -25,6 +25,7 @@ local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
 local RegionTerrain = require(Shared.Logic.RegionTerrain)
 local SignSpots = require(Shared.Logic.SignSpots)
+local TownModels = require(Shared.Util.TownModels)
 local WorldGen = require(Shared.Logic.WorldGen)
 local WorldSeam = require(Shared.Logic.WorldSeam)
 
@@ -110,7 +111,7 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		end
 		return folder :: Folder
 	end
-	local builds = gen.all()
+	local builds = TownModels.skipWorld(mapId, gen.all()) -- R05: not under a present world model
 	pace()
 	local shell = 0
 	local lights = 0

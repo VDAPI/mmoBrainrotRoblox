@@ -2,9 +2,16 @@
 -- 2026-12-17: the open world's landmark models (Data/WorldModels, Logic/WorldModels; tools/kit/world_models.py):
 -- every one on its map (or past its edge as a backdrop), off the regions' roads and places and off every walked way's
 -- floor, the gates across a way keeping their passage, the generators keeping their spots clear.
+-- R05: the outposts' set (one per region outpost, its pieces each on their own; one wagon per outpost, the wagoner's
+-- spot free), the Witch's Hut, the Whispering Circle and the Ice Watch (standing for generated Builds and sites).
 
 local Areas = require("../src/shared/Data/Areas")
 local Maps = require("../src/shared/Data/Maps")
+local Npcs = require("../src/shared/Data/Npcs")
+local Outposts = require("../src/shared/Data/Outposts")
+local Terrain = require("../src/shared/Data/Terrain")
+local WanderingMerchant = require("../src/shared/Data/WanderingMerchant")
+local WorldGen = require("../src/shared/Logic/WorldGen")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
 local WorldFiller = require("../src/shared/Logic/WorldFiller")
@@ -71,6 +78,44 @@ local function outline(entry: any, padsToo: boolean): { { number } }
 	return out
 end
 
+-- Is (x, z) inside the polygon `pts`?
+local function inside(pts: { { number } }, x: number, z: number): boolean
+	local c = false
+	local j = #pts
+	for i = 1, #pts do
+		local a, b = pts[i], pts[j]
+		if (a[2] > z) ~= (b[2] > z) and x < (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2]) + a[1] then
+			c = not c
+		end
+		j = i
+	end
+	return c
+end
+
+-- Does a world point keep `gap` studs off the placement's collision (outside every piece, `gap` from its outline)?
+local function offCollision(entry: any, x: number, z: number, gap: number): boolean
+	for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		if inside(piece.pts, x, z) then
+			return false
+		end
+	end
+	for _, pt in outline(entry, false) do
+		if math.sqrt((pt[1] - x) ^ 2 + (pt[2] - z) ^ 2) < gap then
+			return false
+		end
+	end
+	return true
+end
+
+-- A region's road as a world polyline.
+local function roadLine(road: any, ox: number, oz: number): { { number } }
+	local pts: { { number } } = {}
+	for i = 1, #road.points - 1, 2 do
+		table.insert(pts, { road.points[i] + ox, road.points[i + 1] + oz })
+	end
+	return pts
+end
+
 local function squareOf(mapId: string): (number, number, number)
 	local offset = assert(WorldLayout.offset(mapId, true), mapId)
 	local map = assert(Maps.get(mapId), mapId)
@@ -78,16 +123,25 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are seven, each with its generated model, and none with the open world off", function()
-		expect(#WorldModelsData.placements).toBe(7)
-		expect(#active).toBe(7)
+	it("are fourteen, each with its generated model, and none with the open world off", function()
+		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks
+		expect(#WorldModelsData.placements).toBe(14)
+		expect(#active).toBe(10 + 4 * 6)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
+		local ids: { [string]: boolean } = {}
+		for _, p in WorldModelsData.placements do
+			if p.role ~= "outpost" then
+				expect(seen[p.model]).toBeNil()
+				seen[p.model] = true
+			end
+		end
 		for _, entry in active do
-			local p, geo = entry.placement, entry.geo
-			expect(seen[p.model]).toBeNil()
-			seen[p.model] = true
-			expect(geo.model).toBe(p.model)
+			local p = entry.placement
+			expect(ids[p.id]).toBeNil()
+			ids[p.id] = true
+			local geo = WorldModelsData.geo[p.model]
+			expect(entry.geo.model).toBe(p.model)
 			-- a Kit.world name (tools/studio/sort_imports files `world_<what>_NN` into Assets.Kit.world)
 			expect(string.match(p.model, "^world_[%l_]+_%d%d$") ~= nil).toBe(true)
 			-- one Import 3D file: under the MeshPart budget, the marker cube (0 .. 1 over the origin) inside the box
@@ -113,6 +167,10 @@ describe("World models: placements", function()
 					end
 					-- clear of the square's rim (its mountains take the outer ~200 studs)
 					expect(reach < half - 200).toBe(true)
+				elseif p.role == "outpost" then
+					-- R05: by the region's west entry, inside its square, on its outpost's map
+					expect(dx < half - 100 and dz < half - 100).toBe(true)
+					expect(Outposts.byId[assert(p.outpost)].map).toBe(p.map)
 				elseif p.role == "backdrop" then
 					expect(dx > half or dz > half).toBe(true)
 					expect(math.max(dx, dz) < half + 1200).toBe(true)
@@ -137,20 +195,40 @@ describe("World models: placements", function()
 			end
 			local data = Areas.byMap[p.map]
 			local ox, oz = squareOf(p.map)
+			-- R05: the sites a model stands for (their avoid circles too) and the NPC places inside it
+			local own: { [string]: boolean } = {}
+			for _, name in p.sites or {} do
+				own[name] = true
+			end
+			local sites = (data.sites or {}) :: { [string]: any }
+			local function ownCircle(c: any): boolean
+				for name in own do
+					local site = assert(sites[name], name)
+					if math.abs(site.x - c.x) < 1 and math.abs(site.z - c.z) < 1 then
+						return true
+					end
+				end
+				return false
+			end
 			for _, pt in outline(entry, true) do
 				local x, z = pt[1] - ox, pt[2] - oz
 				for _, road in data.roads do
 					expect(flatDist(road.points, x, z) > road.width / 2 + 2).toBe(true)
 				end
 				for _, c in data.avoid do
-					expect(math.sqrt((c.x - x) ^ 2 + (c.z - z) ^ 2) > c.r).toBe(true)
+					expect(ownCircle(c) or math.sqrt((c.x - x) ^ 2 + (c.z - z) ^ 2) > c.r).toBe(true)
 				end
-				for _, site in (data.sites or {}) :: { [string]: any } do
-					expect(math.sqrt((site.x - x) ^ 2 + (site.z - z) ^ 2) > 30).toBe(true)
+				for name, site in sites do
+					expect(own[name] or math.sqrt((site.x - x) ^ 2 + (site.z - z) ^ 2) > 30).toBe(true)
 				end
-				for _, spot in (data.npcSpots or {}) :: { [string]: any } do
-					expect(math.sqrt((spot.x - x) ^ 2 + (spot.z - z) ^ 2) > 20).toBe(true)
+				for name, spot in (data.npcSpots or {}) :: { [string]: any } do
+					local inner = table.find(p.spots or {}, name) ~= nil
+					expect(inner or math.sqrt((spot.x - x) ^ 2 + (spot.z - z) ^ 2) > 20).toBe(true)
 				end
+			end
+			for _, name in p.spots or {} do
+				local spot = assert((data.npcSpots :: any)[name], name)
+				expect(offCollision(entry, spot.x + ox, spot.z + oz, 2)).toBe(true)
 			end
 		end
 	end)
@@ -167,6 +245,8 @@ describe("World models: placements", function()
 						continue -- its passage: the next test
 					end
 					keep = p.walk or way.half
+				elseif p.gate and not own and lineDist(way.pts, entry.place.x, entry.place.z) < p.gate.width / 2 then
+					continue -- R05: an outpost's gate on the way's last stretch: its passage, the next test
 				end
 				for _, pt in points do
 					expect(lineDist(way.pts, pt[1], pt[2]) >= keep - 0.01).toBe(true)
@@ -204,11 +284,67 @@ describe("World models: placements", function()
 				continue
 			end
 			gates += 1
-			local way = wayOf(assert(p.way).id)
+			if not p.way then
+				-- R05: a gate on a region's road or a way it does not belong to (the outposts, the Ice Watch): the
+				-- nearest line runs through the passage (`approach` studs either side, or its end before the gate)
+				local ox, oz = squareOf(p.map)
+				local lines: { { { number } } } = {}
+				for _, way in WorldWays do
+					table.insert(lines, way.pts)
+				end
+				for _, road in Areas.byMap[p.map].roads do
+					table.insert(lines, roadLine(road, ox, oz))
+				end
+				local best, bestLine = math.huge, nil
+				for _, pts in lines do
+					local d = lineDist(pts, place.x, place.z)
+					if d < best then
+						best, bestLine = d, pts
+					end
+				end
+				local r = math.rad(place.rot)
+				local function across(x: number, z: number): number
+					return -((x - place.x) * math.cos(r) - (z - place.z) * math.sin(r))
+				end
+				local approach = gate.approach or 30
+				local pts = assert(bestLine)
+				local checked = 0
+				local nearest, nx, nz = math.huge, 0, 0
+				for i = 1, #pts - 1 do
+					local a, b = pts[i], pts[i + 1]
+					local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+					for k = 0, math.ceil(len) do
+						local t = math.min(k / math.max(len, 1e-6), 1)
+						local x, z = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+						local d = math.sqrt((x - place.x) ^ 2 + (z - place.z) ^ 2)
+						if d < nearest then
+							nearest, nx, nz = d, x, z
+						end
+						if d <= approach then
+							checked += 1
+							expect(math.abs(across(x, z)) < gate.width / 2 - 2).toBe(true)
+						end
+					end
+				end
+				expect(math.abs(across(nx, nz)) < gate.width / 2 - 2).toBe(true)
+				expect(nearest < (if approach > 0 then 4 else 20)).toBe(true)
+				expect(approach == 0 or checked >= approach).toBe(true)
+			end
+			local ax = if p.way and p.way.anchor then p.way.anchor[1] else 0
 			-- no collision piece lower than the gate's height reaches into the strip |x| < width / 2 (Blender x
 			-- across the way; the anchor is the way's centre)
-			local ax = if p.way and p.way.anchor then p.way.anchor[1] else 0
+			-- R05: a gate without a way keeps its passage through its own depth (16 studs before its origin to 14 behind:
+			-- the Ice Watch's courtyard and keep lie further in)
+			local function inDepth(lo: number, hi: number): boolean
+				return p.way ~= nil or (hi > -16 and lo < 14)
+			end
 			for _, c in entry.geo.collide do
+				local ylo, yhi =
+					if c.kind == "cyl" then c.c[2] - c.r else math.min(c.y[1], c.y[2]),
+					if c.kind == "cyl" then c.c[2] + c.r else math.max(c.y[1], c.y[2])
+				if not inDepth(ylo, yhi) then
+					continue
+				end
 				if c.kind == "cyl" then
 					if c.z[1] < gate.height then
 						expect(math.abs(c.c[1] - ax) - c.r >= gate.width / 2).toBe(true)
@@ -231,7 +367,11 @@ describe("World models: placements", function()
 					end
 				end
 			end
+			if not p.way then
+				continue
+			end
 			-- the way itself runs through: 30 studs either side of the gate it stays inside the passage
+			local way = wayOf(assert(p.way).id)
 			local s = assert(place.s)
 			local line = TerrainLayers.line(way.pts)
 			for d = -30, 30, 5 do
@@ -241,7 +381,7 @@ describe("World models: placements", function()
 				expect(math.abs(bx) < gate.width / 2 - 2).toBe(true)
 			end
 		end
-		expect(gates).toBe(2)
+		expect(gates).toBe(2 + 4 + 1)
 	end)
 
 	it("let players walk the ford: the burnt bridge beside it, its timbers' placeholders replaced", function()
@@ -269,8 +409,188 @@ describe("World models: placements", function()
 			end
 		end
 		expect(sails >= 2).toBe(true)
-		expect(#WorldModels.clearings("meadows", true)).toBe(1)
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1)
+		-- the windmill, R05: the Whispering Circle and the outpost's six pieces
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6)
+		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
+end)
+
+describe("World models: R05 outposts and landmarks", function()
+	local byOutpost: { [string]: { any } } = {}
+	for _, entry in active do
+		local p = entry.placement
+		if p.role == "outpost" then
+			local id = assert(p.outpost)
+			byOutpost[id] = byOutpost[id] or {}
+			table.insert(byOutpost[id], entry)
+		end
+	end
+
+	it("give every outpost with a wagon one set: all six pieces, one wagon, on Data/Outposts' wagon spot", function()
+		local count = 0
+		for _, outpost in Outposts.list do
+			local entries = byOutpost[outpost.id]
+			local spot = outpost.wagon
+			if not spot then
+				expect(entries).toBeNil() -- the city's stable is its own station
+				continue
+			end
+			count += 1
+			local pieces: { [string]: number } = {}
+			for _, entry in assert(entries, outpost.id) do
+				local piece = assert(entry.placement.piece)
+				pieces[piece] = (pieces[piece] or 0) + 1
+				expect(entry.placement.map).toBe(outpost.map)
+				-- a piece's own meshes are in the set's colours (its prefix names some)
+				local prefix = assert(entry.geo.piece)
+				local named = false
+				for name in entry.geo.colors do
+					named = named or string.sub(name, 1, #prefix) == prefix
+				end
+				expect(named).toBe(true)
+			end
+			for _, name in { "brama", "woz", "stajnia", "tablica", "ognisko", "drogowskaz" } do
+				expect(`{outpost.id} {name} {pieces[name]}`).toBe(`{outpost.id} {name} 1`)
+			end
+			-- one wagon: the set's, where the outpost (and WagonService's marker) keeps it
+			local x, z, rot = WorldModels.outpostWagon(outpost.id)
+			expect(math.abs(assert(x) - spot.x) < 0.2 and math.abs(assert(z) - spot.z) < 0.2).toBe(true)
+			local turn = (assert(rot) - spot.rot) % 360
+			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
+		end
+		expect(count).toBe(4)
+	end)
+
+	it("keep the wagoner, the landing, the respawn points, the merchant's stop and every NPC off the pieces", function()
+		for _, outpost in Outposts.list do
+			local entries = byOutpost[outpost.id]
+			if not entries then
+				continue
+			end
+			local ox, oz = squareOf(outpost.map)
+			local points: { { number } } = {
+				{ outpost.spot.x, outpost.spot.z, 2 },
+				{ outpost.land.x, outpost.land.z, 3 },
+			}
+			local map = assert(Maps.get(outpost.map))
+			table.insert(points, { map.spawn.x, map.spawn.z, 6 })
+			local terrain = (Terrain.byMap :: any)[outpost.map]
+			for _, r in (terrain and terrain.respawns or {}) :: { any } do
+				table.insert(points, { r.x, r.z, 6 })
+			end
+			for _, stop in WanderingMerchant.spots do
+				if stop.map == outpost.map then
+					table.insert(points, { stop.x, stop.z, 4 })
+				end
+			end
+			for _, npc in Npcs.list do
+				if npc.map == outpost.map and npc.position then
+					table.insert(points, { npc.position.x, npc.position.z, 2 })
+				end
+			end
+			for _, entry in entries do
+				for _, pt in points do
+					local ok = offCollision(entry, pt[1] + ox, pt[2] + oz, pt[3])
+					expect(`{entry.placement.id} {pt[1]},{pt[2]} {ok}`).toBe(
+						`{entry.placement.id} {pt[1]},{pt[2]} true`
+					)
+				end
+			end
+		end
+	end)
+
+	it("keep the pieces besides the gate off the region's roads, the gate's posts beside its road", function()
+		for _, entry in active do
+			local p = entry.placement
+			if p.role ~= "outpost" or p.piece == "brama" then
+				continue
+			end
+			local ox, oz = squareOf(p.map)
+			for _, pt in outline(entry, false) do
+				for _, road in Areas.byMap[p.map].roads do
+					expect(flatDist(road.points, pt[1] - ox, pt[2] - oz) > road.width / 2 + 1).toBe(true)
+				end
+			end
+		end
+	end)
+
+	it(
+		"block no generated Build of their maps (homes, camps, lairs, gathering scenes) but those they stand for",
+		function()
+			local maps: { [string]: { any } } = {}
+			for _, entry in active do
+				local p = entry.placement
+				if p.role == "outpost" or p.sites then
+					maps[p.map] = maps[p.map] or {}
+					table.insert(maps[p.map], entry)
+				end
+			end
+			for mapId, entries in maps do
+				local ox, oz = squareOf(mapId)
+				local builds = WorldGen.get(mapId).all()
+				local names: { [string]: boolean } = {}
+				for _, b in builds do
+					names[b.name] = true
+				end
+				-- every Build a model stands for exists (a renamed generator Build would stay under the model)
+				for name in
+					WorldModels.replacedBuilds(mapId, function()
+						return true
+					end)
+				do
+					expect(`{mapId} {name} {names[name] == true}`).toBe(`{mapId} {name} true`)
+				end
+				local replaced = WorldModels.replacedBuilds(mapId, function()
+					return true
+				end)
+				for _, b in builds do
+					if replaced[b.name] then
+						continue
+					end
+					for _, entry in entries do
+						for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+							local hit = inside(piece.pts, b.at.x + ox, b.at.z + oz)
+							expect(`{entry.placement.id} {b.name} {hit}`).toBe(`{entry.placement.id} {b.name} false`)
+						end
+					end
+				end
+			end
+		end
+	)
+
+	it(
+		"stand the three landmarks on their places: the hut over the marsh, the circle on the ridge, the watch's gate",
+		function()
+			local byId: { [string]: any } = {}
+			for _, entry in active do
+				byId[entry.placement.id] = entry
+			end
+			local hut = assert(byId.witch_hut)
+			expect(hut.placement.map).toBe("duskwood")
+			expect(hut.placement.ground.y ~= nil).toBe(true) -- on the marsh's water level, on stilts
+			local circle = assert(byId.whisper_circle)
+			expect(circle.placement.map).toBe("meadows")
+			local watch = assert(byId.ice_watch)
+			expect(watch.placement.map).toBe("frostpeak")
+			-- the sites they stand for are within their reach
+			for _, entry in { hut, circle, watch } do
+				local ox, oz = squareOf(entry.placement.map)
+				local sites = Areas.byMap[entry.placement.map].sites :: any
+				for _, name in entry.placement.sites do
+					local site = assert(sites[name], name)
+					local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
+					expect(`{name} {d < 80}`).toBe(`{name} true`)
+				end
+			end
+			-- the smoke of the hut's chimney is a client effect (TownFxController "smoke", tinted)
+			local fx = assert(hut.geo.fx)
+			local smoke = false
+			for _, f in fx do
+				smoke = smoke or (f.kind == "smoke" and f.color ~= nil)
+			end
+			expect(smoke).toBe(true)
+		end
+	)
 end)

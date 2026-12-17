@@ -1,0 +1,74 @@
+{
+ "id": "swiat-R06",
+ "tytul": "Otwarty świat: obozy potworów i Wieża Polna",
+ "obszar": "swiat",
+ "data": "2026-12-17",
+ "opis": "5 nowych modeli do oceny. Każdy obóz ma być domem swoich potworów. Wieża Polna to ta strażnica z bramą, punktem widokowym i kamieniem teleportu na skraju Łąk.",
+ "karty": [
+  {
+   "id": "swiat.oboz-bandytow",
+   "dzial": "Świat",
+   "tytul": "Obóz Bandytów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Zasadzka przy Kupieckim Trakcie: przewrócony wóz kupiecki z rozsypanym towarem, kolczasta zapora na drodze, palisada, pasiaste namioty z kradzionych straganów, sterty łupów, klatka z jeńcem i czatownia na drzewie.",
+   "gdzie": "Szepczące Łąki, przy Kupieckim Trakcie.",
+   "obrazy": [
+    "oboz-bandytow.png"
+   ]
+  },
+  {
+   "id": "swiat.chaty-trolli",
+   "dzial": "Świat",
+   "tytul": "Wioska Trolli na Bagnie",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Chaty na palach z mchowymi dachami nad bagnem, połączone kładkami. Kocioł, trofea z kości i rogów, szkielet wielkiego zwierza w wodzie, świecące grzyby.",
+   "gdzie": "Mroczny Bór, bagna.",
+   "obrazy": [
+    "chaty-trolli.png"
+   ]
+  },
+  {
+   "id": "swiat.oboz-orkow",
+   "dzial": "Świat",
+   "tytul": "Obóz Popielnych Orków",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Warowny obóz w popiele: brama z czaszką byka i rogami, palisada z zaostrzonych pali, sztandary ze znakiem orków, kuźnia z ogniem, namioty ze skór i pochodnie.",
+   "gdzie": "Spalone Pustkowia, poziom 50–60.",
+   "obrazy": [
+    "oboz-orkow.png"
+   ]
+  },
+  {
+   "id": "swiat.smocza-swiatynia",
+   "dzial": "Świat",
+   "tytul": "Ruiny Smoczej Świątyni",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Sanktuarium wykute w górze: schody, brama z żeber smoka, posągi smoków, niebieskie ognie, a w środku świecące smocze jajo. Znaki są wymyślone, bez prawdziwych symboli religijnych.",
+   "gdzie": "Lodowe Szczyty, poziom 80–90.",
+   "obrazy": [
+    "smocza-swiatynia.png"
+   ]
+  },
+  {
+   "id": "swiat.wieza-polna",
+   "dzial": "Świat",
+   "tytul": "Wieża Polna",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Kamienno‑drewniana strażnica na skraju pól z bramą nad drogą, tarasem widokowym na górze, kamieniem teleportu, budką strażnika, stojakiem na broń i snopami zboża. Tu stoją strażnicy pól.",
+   "gdzie": "3 miejsca na skraju Łąk (Kupiecka, Wąwozu, Wilcza).",
+   "obrazy": [
+    "wieza-polna.png"
+   ]
+  }
+ ]
+}

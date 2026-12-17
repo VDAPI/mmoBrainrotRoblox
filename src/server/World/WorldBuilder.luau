@@ -21,6 +21,7 @@ local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local Build = require(script.Parent.Build)
+local FieldWatchPosts = require(script.Parent.FieldWatchPosts)
 local FillerWriter = require(script.Parent.FillerWriter)
 local LandWriter = require(script.Parent.LandWriter)
 local PassWriter = require(script.Parent.PassWriter)
@@ -447,6 +448,9 @@ function WorldBuilder.buildLate()
 			log:error("open world models failed: %s", tostring(err))
 		end
 	end
+	-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch towers' placeholders where the Blender tower does not
+	-- stand yet (World/FieldWatchPosts; silent on any failure)
+	pcall(FieldWatchPosts.build, root)
 	WorldBuilder.timing.late = os.clock() - lateStarted
 	WorldBuilder.timing.ready = os.clock() - WorldBuilder.timing.started
 	WorldBuilder.auditInvisible(root)

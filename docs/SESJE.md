@@ -18022,6 +18022,33 @@ działał „kto pierwszy”, śpiące grupy trzymały miejsce 90 s.
   naraz; „spawner pass of … ms” w Output przy przybyciu na pełne expowisko; czy grupy pojawiają się na oczach (wóz,
   marsz przez Łąki, obóz po zabiciu); limit po minucie wysokiego obciążenia (`monster cap 700 -> 650`).
 
+## 2026-12-17 noc: R05 posterunki i trzy miejsca krain (noc/modele-r05)
+
+- Nowe: `Data/WorldModels/Models/world_outpost_set_01`, `world_witch_hut_01`, `world_whisper_circle_01`,
+  `world_ice_watch_01` (z `tools/kit/world_models.py`: części zestawu, efekty `fx`), GLB w `art/zespol/swiat/do_importu/`
+  (stare 7 usunięte, `CO-WGRAC.txt`).
+- Zmienione: `Data/WorldModels` (7 nowych miejsc, typy `Piece`/`Fx`, `replacesBuilds`, `sites`, `spots`), `Logic/
+  WorldModels` (rozwinięcie części, `outpostWagon`, `replacedBuilds`), `World/WorldModelWriter` (części, dym/ogień),
+  `Util/TownModels.skipWorld` (RegionLayout, Layouts/meadows, TownDetailController), `WagonService` (znacznik zamiast
+  wozu), `Data/Outposts` (wóz/woźnica/lądowanie), `Areas/frostpeak` (Halgrim), `TownFxController` (kolor dymu), testy
+  worldmodels (+posterunki), frostpeak, questplace, `tools/balance_reasons` (Halgrim).
+- Do sprawdzenia w Studio: Import 3D czterech plików + `sort_imports`; bramy posterunków na drodze (przejazd 16 st.),
+  woźnica przy wozie i okno wozu; chata nad wodą, kładka do brzegu; krąg na grzbiecie (pad terenu, brak schodka);
+  Strażnica: brama, dziedziniec, Halgrim przed wieżą, obóz Asmunda przy lewym koksowniku; dym chaty; części/FPS.
+
+## 2026-12-17 noc: Straż pól (noc/straznicy)
+
+Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że pola są chronione przed potworami Łąk.
+- Nowe: `Data/FieldWatch` (3 strony, posterunki, pętle patroli, `RULES`), `Logic/FieldWatch` (strażnicy, patrol z
+  czasu serwera, pas pól, uśpienie, reguła odpędzania, alarm), `FieldWatchService` (serwer: budzenie, alarm przez
+  atrybuty, odpędzanie z pasa), `FieldWatchController` (klient: chód patroli, latarnia/pochodnia nocą, okrzyk, róg,
+  zwrot do potwora), `World/FieldWatchPosts` (wieża zastępcza do czasu modelu), `tests/fieldwatch.spec.luau`.
+- Zmienione: `Data/Npcs`, `NpcLooks`, `NpcStyles` (9 strażników), `Logic/StonePlaces` + `StonePicker` (rodzaj miejsca
+  „watch”, sekcja „Strażnice pól”), `Data/Sfx` (`watch.horn`, pożycza róg bossa świata), `WorldBuilder` (wieże po
+  modelach świata), teksty pl/en, `tools/balance_reasons.luau` („FieldWatch:*”), testy stoneplaces i world, dane wiki.
+- Do sprawdzenia w Studio: postacie strażników na ziemi (posterunki przy drogach, patrol idzie po trawie, nie przez
+  żywopłoty), krok patrolu (4 st./s), wieża zastępcza, latarnie nocą, róg i dymek przy Kupieckim Trakcie, gdy gracz
+  przyciągnie potwora z Polany Królików; lądowanie Kamienia Mapy przy wieży.
 ## 2026-12-17 miasto R07: układ po uwagach właściciela
 - Plan (`docs/miasto/tools/plan.py`, `export.py`, regen): targ w 3 rzędach, Plac i Cypel Sukienniczy, Most Sukienniczy,
   modele ratusza, stajni, lombardu, Sala Chwały przy arenie, Krąg Kamieni na Rynku, studnia, ławki Rynku.

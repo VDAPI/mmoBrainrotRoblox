@@ -9,6 +9,7 @@ local Config = require("../src/shared/Config")
 local Cosmetics = require("../src/shared/Data/Cosmetics")
 local DuskwoodGen = require("../src/shared/Logic/DuskwoodGen")
 local Exp = require("../src/shared/Logic/Exp")
+local FieldWatch = require("../src/shared/Logic/FieldWatch")
 local FrostpeakGen = require("../src/shared/Logic/FrostpeakGen")
 local Items = require("../src/shared/Data/Items")
 local MeadowsGen = require("../src/shared/Logic/MeadowsGen")
@@ -291,7 +292,13 @@ describe("Side quest data", function()
 		local spots = Areas.byMap.meadows.npcSpots or {}
 		local count = 0
 		for _, npc in Npcs.list do
-			if npc.map == "meadows" and npc.id ~= "scout_meadows" and not WAGONERS[npc.id] then
+			-- owner 2026-12-17 (PLAN §14): the field watch's guards stand on the lands round the city (tests/fieldwatch)
+			if
+				npc.map == "meadows"
+				and npc.id ~= "scout_meadows"
+				and not WAGONERS[npc.id]
+				and not FieldWatch.guard(npc.id)
+			then
 				count += 1
 				local found = false
 				for _, spot in spots do

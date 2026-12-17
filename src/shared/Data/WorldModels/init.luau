@@ -18,12 +18,31 @@
 --   * burnt bridge: beside Spalony Bród's ford (the road runs along the ford's stones, the bridge's axis 28 studs to
 --     its left), its placeholder timbers (World/PassWriter) go;
 --   * the guardians: flanking the foot of Popielne Schody where its stairs begin, facing the Ashen side.
+-- R05 (2026-12-17, owner-accepted 100/100):
+--   * the outposts' set (`outpost_*`): at every region's outpost (Data/Outposts) its gate across the main road where
+--     the west entry's canyon (the Meadows: the city way's last open stretch) opens onto the region, its front (the
+--     plaza) towards the region; behind the plaza's north side the stable and the wagon (Data/Outposts `wagon` is the
+--     set's wagon, the procedural one of WagonService stays out while the set is imported) with the wagoner beside it,
+--     on the south side the notice board, the campfire with its lantern post and the signpost off the road. Every
+--     piece stands on the ground under its own footprint; the respawn point, the wandering merchant's spot and the
+--     scout keep their room. The city's stable needs none (its building is the station);
+--   * the Witch's Hut: Wiedźmie Moczary, its cauldron where the generated hut's stood (the quest anchor dw_cauldron
+--     is 3 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
+--     it stands for the generated hut (Build "witchHut");
+--   * the Whispering Circle (Krąg Szeptów): on the Wolf Hills' ridge top (site stonecircle, the quest's circle), sunk so
+--     its plateau is the ridge, the gate and path turned south down the ridge towards the merchant road; stands for
+--     the generated circle and its lintel;
+--   * the Ice Watch: on the order's knoll, its gate where the lake road ends (facing west, the road's last stretch
+--     runs into it), the patrol road's square round it; stands for the generated walls, towers, gate and keep, the
+--     ghost of Brother Halgrim waits in its courtyard before the keep's door (Data/Areas frostpeak npcSpots).
 
 local Types = require("@self/Types")
 
 export type Placement = Types.Placement
 export type Geo = Types.Geo
 export type Pad = Types.Pad
+export type Piece = Types.Piece
+export type Fx = Types.Fx
 
 local GEO: { [string]: Geo } = {
 	world_windmill_01 = require("@self/Models/world_windmill_01") :: any,
@@ -33,7 +52,40 @@ local GEO: { [string]: Geo } = {
 	world_gorge_tower_01 = require("@self/Models/world_gorge_tower_01") :: any,
 	world_burnt_ford_01 = require("@self/Models/world_burnt_ford_01") :: any,
 	world_ash_guardians_01 = require("@self/Models/world_ash_guardians_01") :: any,
+	world_outpost_set_01 = require("@self/Models/world_outpost_set_01") :: any,
+	world_witch_hut_01 = require("@self/Models/world_witch_hut_01") :: any,
+	world_whisper_circle_01 = require("@self/Models/world_whisper_circle_01") :: any,
+	world_ice_watch_01 = require("@self/Models/world_ice_watch_01") :: any,
 }
+
+-- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
+-- north side behind the stable's corner, the stable's open front to the road, board, campfire and signpost on the
+-- south side, all off the road's floor (the way's 16 studs at Ashen). The wagoner stands at (-37, -42) beside the
+-- wagon, a ride lands at (-37, -28) (Data/Outposts).
+local OUTPOST_PIECES: { { piece: string, at: { number }, yaw: number } } = {
+	{ piece = "woz", at = { -27, -38 }, yaw = 0 },
+	{ piece = "stajnia", at = { -29, -16.5 }, yaw = 90 },
+	{ piece = "tablica", at = { 21, -10 }, yaw = 0 },
+	{ piece = "ognisko", at = { 26, -24 }, yaw = 0 },
+	{ piece = "drogowskaz", at = { 19, -44 }, yaw = 10 },
+}
+
+local function outpost(id: string, map: string, outpostId: string, x: number, z: number, rot: number): Types.Placement
+	return {
+		id = id,
+		model = "world_outpost_set_01",
+		map = map,
+		role = "outpost",
+		outpost = outpostId,
+		at = { x = x, z = z },
+		rot = rot, -- the front (the plaza) east along the road into the region
+		ground = { sink = 0.3 },
+		pads = {},
+		persistent = false,
+		gate = { width = 16, height = 14, approach = 30 },
+		pieces = OUTPOST_PIECES,
+	}
+end
 
 local PLACEMENTS: { Placement } = {
 	{
@@ -129,6 +181,73 @@ local PLACEMENTS: { Placement } = {
 		},
 		persistent = false,
 		gate = { width = 16, height = 40 },
+	},
+	-- R05: the outposts (Data/Outposts; the gate over the main road, x where the entry's canyon opens)
+	outpost("outpost_meadows", "meadows", "meadows_post", -800, -2, 270), -- road z 0, the city way's floor z -4
+	outpost("outpost_duskwood", "duskwood", "duskwood_settlement", -744, 3.07, 266.19), -- road -790,0 -> -640,10
+	outpost("outpost_ashen", "ashen", "ashen_oasis", -728, 0, 270), -- Spalony Bród's floor out of the canyon
+	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31), -- road -790,0 -> -480,20
+	{
+		id = "witch_hut",
+		model = "world_witch_hut_01",
+		map = "duskwood",
+		role = "landmark",
+		at = { x = -83.3, z = 137.5 }, -- its cauldron (-5.6, -15.5) on the generated hut's (-77.7, 122)
+		rot = 0, -- the porch, the islet and the boardwalk north to the shore
+		ground = { y = -1 }, -- the marsh's water (Data/Terrain/duskwood: the Witch Marsh)
+		pads = {
+			-- the islet's mud just under the model's islet (top 1.1), the shore lowered under the boardwalk's end (1.35)
+			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.9, material = "Mud" },
+			{ x = -5, y = -62, rIn = 4, rOut = 9, h = 1.0, material = "Mud" },
+		},
+		clear = 40,
+		persistent = false,
+		replacesBuilds = { "witchHut" },
+		sites = { "witchHut" },
+	},
+	{
+		id = "whisper_circle",
+		model = "world_whisper_circle_01",
+		map = "meadows",
+		role = "landmark",
+		at = { x = -345, z = -150 }, -- the ridge's top (plateau 25-27, the scarp east of x -322)
+		rot = 180, -- the gate and the path south down the ridge towards the merchant road
+		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
+		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 }, { -14, 0 }, { 14, 0 } }, sink = 8.4 },
+		-- the ridge's top levelled just under the plateau's grass (the model's own slope is cut at r 34)
+		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 7.9, material = "Grass" } },
+		clear = 40,
+		persistent = false,
+		replacesBuilds = { "StoneCircle", "CircleLintel" },
+		sites = { "stonecircle" },
+	},
+	{
+		id = "ice_watch",
+		model = "world_ice_watch_01",
+		map = "frostpeak",
+		role = "landmark",
+		at = { x = 576, z = 570 }, -- the gate's outer face where the lake road ends (site icewatchGate 562, 570)
+		rot = 90, -- the gate west, the keep east of the courtyard, the crag and the frozen fall south
+		ground = { samples = { { 0, 0 }, { 0, 20 }, { -30, 10 }, { 30, 10 } }, sink = 0.3 },
+		pads = {},
+		clear = 96,
+		persistent = false,
+		gate = { width = 16, height = 14, approach = 0 }, -- the lake road ends 10 studs before the gate's front
+		replacesBuilds = {
+			"IceWatchWall_1",
+			"IceWatchWall_2",
+			"IceWatchWall_3",
+			"IceWatchWall_4",
+			"IceWatchWall_5",
+			"IceWatchTower_1",
+			"IceWatchTower_2",
+			"IceWatchTower_3",
+			"IceWatchTower_4",
+			"icewatchGate",
+			"keep",
+		},
+		sites = { "icewatchGate", "keep" },
+		spots = { "halgrim", "squire" }, -- Halgrim in the courtyard, Asmund outside by the gate's left brazier
 	},
 }
 

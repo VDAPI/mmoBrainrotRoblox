@@ -1316,7 +1316,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- 2026-12-08: ten tree tiles of the ring past the old square (WorldGen/Flora `outer`), one shrub tile on the
 			-- valley's side by the narrower tongue of the little glacier
 			-- 2026-12-17 (one world): two rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
-			expect(others).toBe(363 + 11 - 2)
+			-- R05: two fewer in the clearings of the Ice Watch's model and the outpost's set (Data/WorldModels)
+			expect(others).toBe(363 + 11 - 2 - 2)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

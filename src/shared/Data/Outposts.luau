@@ -14,7 +14,9 @@
 --   spot   where the wagoner stands (the city: the stablemaster's own place, Data/Town npcExtra) and its facing (yaw,
 --          front (-sin, -cos) like Data/Npcs)
 --   wagon  the wagon prop (a covered wagon with a mule, World/QuestWagon; front -Z turned by `rot`); nil = the stable
---          building is the station (the city)
+--          building is the station (the city). R05: the outpost set's wagon with two horses (Data/WorldModels
+--          world_outpost_set_01, piece "woz") stands on this very spot (tests/worldmodels.spec), north of the road
+--          inside its gate; the wagoner stands by its back wheel, facing along it, `land` beside the stable
 --   land   where a ride ends, facing `spot` (between the wagon and the wagoner, off both)
 --   npc    the wagoner (Data/Npcs id): a new one of OUTPOST_NPCS below, or an NPC who stands there already
 --   quest  the Data/Quests/Wagon id that opens it (nil: always open)
@@ -63,9 +65,9 @@ local LIST: { Outpost } = {
 		map = "meadows",
 		nameKey = "outpost.meadows_post.name",
 		npc = "wagoner_jarek",
-		spot = { x = -716, z = 54, facing = 0 },
-		wagon = { x = -690, z = 56, rot = 90 },
-		land = { x = -703, z = 44 },
+		spot = { x = -758, z = 35, facing = 0 },
+		wagon = { x = -762, z = 25, rot = 270 },
+		land = { x = -772, z = 35 },
 		quest = "wagon_meadows",
 		from = "city_stable",
 	},
@@ -75,9 +77,9 @@ local LIST: { Outpost } = {
 		map = "duskwood",
 		nameKey = "outpost.duskwood_settlement.name",
 		npc = "wagoner_mirko",
-		spot = { x = -716, z = 76, facing = 0 },
-		wagon = { x = -690, z = 78, rot = 90 },
-		land = { x = -703, z = 66 },
+		spot = { x = -704.6, z = 42.8, facing = 356 },
+		wagon = { x = -707.9, z = 32.5, rot = 266.2 },
+		land = { x = -718.5, z = 41.8 },
 		quest = "wagon_duskwood",
 		from = "city_stable",
 	},
@@ -87,9 +89,9 @@ local LIST: { Outpost } = {
 		map = "ashen",
 		nameKey = "outpost.ashen_oasis.name",
 		npc = "wagoner_tamir",
-		spot = { x = -668, z = 66, facing = 0 }, -- 12-17 Studio: -716, 76 stood on the canyon wall, 24 above the wagon
-		wagon = { x = -690, z = 78, rot = 90 },
-		land = { x = -703, z = 66 },
+		spot = { x = -686, z = 37, facing = 0 },
+		wagon = { x = -690, z = 27, rot = 270 },
+		land = { x = -700, z = 37 },
 		quest = "wagon_ashen",
 		from = "duskwood_settlement",
 	},
@@ -100,9 +102,9 @@ local LIST: { Outpost } = {
 		map = "frostpeak",
 		nameKey = "outpost.frostpeak_camp.name",
 		npc = "wagoner_ulfa",
-		spot = { x = -716, z = 80, facing = 0 },
-		wagon = { x = -690, z = 82, rot = 90 },
-		land = { x = -703, z = 70 },
+		spot = { x = -704.5, z = 42.6, facing = 356 },
+		wagon = { x = -707.8, z = 32.4, rot = 266.3 },
+		land = { x = -718.4, z = 41.7 },
 		quest = "wagon_frostpeak",
 		from = "ashen_oasis",
 	},

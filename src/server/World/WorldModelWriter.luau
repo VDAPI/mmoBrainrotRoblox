@@ -10,6 +10,9 @@
 --     the area round it or (a backdrop) to every player; its lights (the lanterns lit at night through the client's
 --     TownFxController "lamp", the rest always on); the windmill's sails turning on the client (TownFxController
 --     "sail" round a "sailAxle" along the hub);
+--   * R05: a set's pieces (the outposts' gate, wagon, stable, board, signpost, campfire: Logic/WorldModels.active) each
+--     a clone of the set's template keeping only its own meshes, on the ground under its own footprint; client smoke
+--     and flames at the art's points (TownFxController "smoke"/"fire", FxColor);
 --   * the invisible collision (Util/TownModels.collide, "Collide" parts in WorldModelCollision_<id>), and the
 --     placeholder parts a model replaces (the burnt ford's grey timbers of World/PassWriter) removed.
 -- A model not imported yet (or the kit switched off) is skipped without a word, and its pads are not written: the
@@ -226,6 +229,32 @@ local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Mod
 			CollectionService:AddTag(light, BlueprintBuild.FX_TAG)
 		end
 	end
+	local effects: { WorldModels.Fx } = geo.fx or {}
+	for _, fx in effects do
+		-- R05: the client's smoke or flames (TownFxController), tinted by FxColor when the art asks
+		local point = holder("Fx", frame * CFrame.new(pos(fx.p)), model)
+		point:SetAttribute("Fx", fx.kind)
+		point:SetAttribute("Build", build)
+		if fx.color then
+			point:SetAttribute("FxColor", Color3.fromHex(fx.color))
+		end
+		CollectionService:AddTag(point, BlueprintBuild.FX_TAG)
+	end
+end
+
+-- R05: a set's piece keeps only its own meshes (named `prefix...`); the rest of the template (the other pieces, the
+-- import marker) goes.
+local function keepPiece(model: Model, prefix: string)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Parent and string.sub(meshName(d), 1, #prefix) ~= prefix then
+			d:Destroy()
+		end
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("Model") and #d:GetDescendants() == 0 then
+			d:Destroy()
+		end
+	end
 end
 
 local function removeReplaced(root: Instance, p: WorldModels.Placement)
@@ -265,14 +294,25 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 		writePad(pad, frame, base)
 	end
 	local lo, hi = geo.box.min, geo.box.max
+	local pivot = CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))
+	local origin = geo.origin
+	if geo.piece and origin then
+		-- the piece's frame (its art point `origin` turned by `yaw`) onto the placement's frame
+		pivot = CFrame.Angles(0, -math.rad(geo.yaw or 0), 0)
+			* CFrame.new(pos({ -origin[1], -origin[2], -origin[3] }))
+			* pivot
+	end
 	local placed = KitAssets.place({
 		template = template,
-		cframe = frame * CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] })),
+		cframe = frame * pivot,
 		scale = (hi[3] - lo[3]) / height,
 		extent = height,
 		persistent = p.persistent,
 	}, parent)
 	placed.Name = `WorldModel_{p.id}`
+	if geo.piece then
+		keepPiece(placed, geo.piece)
+	end
 	placed:SetAttribute("WorldModel", p.id)
 	dress(p.id, geo, frame, placed)
 	if #geo.collide > 0 then

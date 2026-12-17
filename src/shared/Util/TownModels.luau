@@ -15,6 +15,7 @@ local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local ModelFrame = require(ReplicatedStorage.Shared.Logic.ModelFrame)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
+local WorldModels = require(ReplicatedStorage.Shared.Logic.WorldModels)
 
 local TownModels = {}
 
@@ -63,6 +64,23 @@ function TownModels.skip(builds: { any }): { any }
 			and not (build.tag and props[build.tag])
 			and not (build.tag == "bridge" and bridges[build.name])
 		then
+			table.insert(out, build)
+		end
+	end
+	return out
+end
+
+-- R05: a region's Builds without the generator's ones a present open-world model stands for (Data/WorldModels
+-- `replacesBuilds`: the witch's hut, the Meadows stone circle, the Ice Watch's walls and keep), on the server's shell
+-- (World/RegionLayout, Layouts/meadows) and the client's detail (TownDetailController) alike.
+function TownModels.skipWorld(mapId: string, builds: { any }): { any }
+	local replaced = WorldModels.replacedBuilds(mapId, TownModels.present)
+	if next(replaced) == nil then
+		return builds
+	end
+	local out = {}
+	for _, build in builds do
+		if not replaced[build.name] then
 			table.insert(out, build)
 		end
 	end

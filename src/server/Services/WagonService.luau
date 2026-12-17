@@ -20,6 +20,8 @@
 --                (WagonController, keyed on the `travel` state's label); the map thread may replace both.
 -- World: a covered wagon with a mule (World/QuestWagon) at every outpost's `wagon` spot, in Workspace.World.Wagons, with
 -- the attribute OutpostId (map icons may find it there); the city stable has none (its building is the station).
+-- R05: where the outpost set (Data/WorldModels world_outpost_set_01) is imported its wagon with two horses stands on
+-- the same spot, so the procedural wagon gives way to an invisible marker of the same name (one wagon per outpost).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -34,7 +36,9 @@ local Outposts = require(Shared.Data.Outposts)
 local QuestWagon = require(script.Parent.Parent.World.QuestWagon)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local StonePlaces = require(Shared.Logic.StonePlaces)
+local TownModels = require(Shared.Util.TownModels)
 local Wagon = require(Shared.Logic.Wagon)
+local WorldModels = require(Shared.Logic.WorldModels)
 
 local log = Log.new("WagonService")
 
@@ -154,6 +158,8 @@ local function ride(player: Player, toId: string): (boolean, string?)
 	end)
 end
 
+local OUTPOST_SET = "world_outpost_set_01"
+
 -- The wagon props of the prototype, each once its map is built (maps built in the background wait, as NpcService).
 local function buildWagons()
 	local folder = Instance.new("Folder")
@@ -170,6 +176,21 @@ local function buildWagons()
 			end
 			local floor = WorldService.FloorAt(outpost.map, spot.x, spot.z)
 			local at = CFrame.new(floor) * CFrame.Angles(0, math.rad(spot.rot), 0)
+			if TownModels.present(OUTPOST_SET) and WorldModels.outpostWagon(outpost.id) then
+				-- R05: the outpost set's wagon with its horses stands here (World/WorldModelWriter): only a marker
+				local mark = Instance.new("Part")
+				mark.Name = `OutpostWagon_{outpost.id}`
+				mark.Size = Vector3.new(1, 1, 1)
+				mark.Transparency = 1
+				mark.Anchored = true
+				mark.CanCollide = false
+				mark.CanQuery = false
+				mark.CanTouch = false
+				mark.CFrame = at
+				mark:SetAttribute("OutpostId", outpost.id)
+				mark.Parent = folder
+				return
+			end
 			local wagon = QuestWagon.new(folder, at, `OutpostWagon_{outpost.id}`)
 			wagon.model:SetAttribute("OutpostId", outpost.id)
 		end)

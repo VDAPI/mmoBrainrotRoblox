@@ -28,6 +28,7 @@ local Log = require(Shared.Util.Log)
 local MeadowsGen = require(Shared.Logic.MeadowsGen)
 local MeadowsTerrain = require(Shared.Logic.MeadowsTerrain)
 local SignSpots = require(Shared.Logic.SignSpots)
+local TownModels = require(Shared.Util.TownModels)
 local TerrainShape = require(Shared.Data.Terrain.meadows)
 local WorldSeam = require(Shared.Logic.WorldSeam)
 
@@ -160,7 +161,7 @@ return function(ctx: Build.Context)
 		end
 		return folder :: Folder
 	end
-	local builds = MeadowsGen.all()
+	local builds = TownModels.skipWorld(ctx.map.id, MeadowsGen.all()) -- R05: not under a present world model
 	pace()
 	local shell = 0
 	local kit = KitAssets.resolver(ctx.map.id) -- W02: asset kit models for trees, rocks and bushes

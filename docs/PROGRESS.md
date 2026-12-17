@@ -58,6 +58,11 @@
 
 ## Niedokończone (kod)
 
+- **Straż pól (2026-12-17, noc/straznicy, PLAN §14):** 3 strażnice na krawędzi pól (Kupiecki Trakt z miejscem Kamienia
+  Mapy, droga do Wilczego Wąwozu, Wilczy Trakt), 9 strażników (posterunki + patrole chodzone po stronie klienta),
+  alarm i odsyłanie potworów z pasa pól. Niesprawdzone w Studio. Brak: model wieży `world_field_tower_01` (stoi wieża
+  zastępcza), własny plik rogu (pożycza róg bossa świata).
+
 - **Jeden świat (2026-12-17, noc/jeden-swiat):** przełącznik `VaelOpenWorld` usunięty, otwarty świat jest jedyną
   wersją; niesprawdzone w Studio. Znane: 739 grup (do 3239 potworów) idzie przez budżet S6 (`Logic/MonsterBudget`,
   najbliższe graczom pierwsze, limit 700; koszt AI na potwora do zmierzenia `/monsters` w Studio); `wagon.error.closed`

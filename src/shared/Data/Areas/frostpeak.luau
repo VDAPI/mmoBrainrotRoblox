@@ -86,9 +86,10 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	-- Sigrun before the abandoned trappers' cabin, on the left of its front (the snares stand on the right), 4+ studs
 	-- from the drying racks, the lantern and the buried fire (Logic/FrostpeakGen/Valley trapperCamp)
 	trapper = { x = -534, z = -160, facing = 210 },
-	-- the ghost of Brother Halgrim in the Ice Watch's courtyard before the keep's west door (x ~637), facing the gate,
-	-- 14 studs from the frozen weapon racks (Logic/FrostpeakGen/Fortress keep)
-	halgrim = { x = 628, z = 570, facing = 90 },
+	-- the ghost of Brother Halgrim in the Ice Watch's courtyard before the keep's door, facing the gate (R05: the
+	-- model world_ice_watch_01's courtyard, Data/WorldModels ice_watch, north of its fire and off the line from the
+	-- gate's squire, tests/npcplates.spec; the generated keep stood at x ~637)
+	halgrim = { x = 598, z = 576, facing = 90 },
 	-- S108: places of the side arc NPCs (Data/Npcs regionfolk), each inside an existing avoid circle (a site, a respawn
 	-- point or the scout), 6+ studs from a road's edge, with a small camp behind it (Logic/FrostpeakGen/SideCamps);
 	-- on the wiki since S109 (tests/frostpeak.spec S108).

@@ -109,6 +109,9 @@ local M = {
 		{ path = "Data/Maps", pick = { "minLevel", "maxLevel", "min", "max" } },
 		-- open world (2026-12-17, PLAN §10-11): the Meadows' hunting grounds' group counts and sizes, packs, ambushes
 		{ path = "Data/MeadowsGrounds" },
+		-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch's wake, alarm, drive and patrol numbers (the sites are
+		-- geometry)
+		{ path = "Data/FieldWatch", pick = { "RULES" } },
 		{ path = "Data/Market" },
 		{ path = "Data/MonsterAbilities", omit = LOOKS },
 		{ path = "Data/Monsters", omit = LOOKS },
@@ -12704,6 +12707,12 @@ local M = {
 				why = "open world only (owner 2026-12-15/16, PLAN §10-11: every hunting ground is its monsters' home, 2-4 groups of 4-8, ~1.5-2x the monsters): the Meadows grounds' own group counts (6-10, no extra copies) and sizes (4-6 loot, 4-6 neutral/gold, 5-8 exp), wolf packs of a leader and 3-5 walking loops, a bandit camp and two ambush pairs on the merchant road, a goblin hoard camp and patrol; mean monsters per ground 1.6-1.9x today (tests/meadowsgrounds.spec); the live game keeps Logic/AreaSpawns",
 			},
 		},
+		["FieldWatch:*"] = {
+			{
+				session = "2026-12-17",
+				why = "owner 2026-12-17 (PLAN §14 'Straż pól', new table): a site wakes at 260 studs and sleeps past 320 (past the monster budget's look range, the hysteresis as S6), checked once a second; the alarm when a monster comes within 110 of the watch point (a chaser dragged off Polana Królików reaches ~150 from its home, so the sound is rare), 25 s between horns; the belt = 16 studs round every crop strip; a guard within 40 studs drives a monster in the belt home unless a player hit it in the last 8 s (more than the 5 s leash grace: the fight and its EXP stay the player's); patrols walk 4 studs/s (a slow walk, the guard's own stride 3.2) and look 6 s at the alarm",
+			},
+		},
 		["Outposts:*"] = {
 			{
 				session = "2026-12-17",
@@ -13920,6 +13929,19 @@ for n = 1, 99 do
 	local key = `Quests/Contracts:byId.contract_{n}.objectives[1].n`
 	local list = table.clone(M.reasons[key] or {})
 	table.insert(list, ONE_WORLD)
+	M.reasons[key] = list
+end
+
+-- R05 (2026-12-17): the Ice Watch's Blender model replaces the generated keep; Brother Halgrim (and the quest's place
+-- "frostpeak.keep") moved into its courtyard before the keep's door
+local R05_HALGRIM = {
+	session = "2026-12-17",
+	why = "R05: Halgrim's spot moved into the Ice Watch model's courtyard (Data/Areas/frostpeak npcSpots.halgrim)",
+}
+for _, axis in { "x", "z" } do
+	local key = `Quests/Main:byId.iceWatch.objectives[1].{axis}`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, R05_HALGRIM)
 	M.reasons[key] = list
 end
 
