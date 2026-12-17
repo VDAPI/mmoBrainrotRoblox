@@ -1,0 +1,100 @@
+# miasto.sala-chwaly v1: Plac Czempionów / Sala Chwały, wersje A i B
+
+Notatka właściciela: „pomniki i sala chwały z rankingami są bardzo ciasne. Zrób ładniejszą tablicę i rozstaw posągi
+szerzej, żeby to dobrze wyglądało”. Miejsce obok Areny wybiera i ustawia Producent; tutaj powstaje tylko model.
+
+Budowa: `python3 art/zespol/miasto/sala-chwaly/build.py --variant A|B [--no-render] [--no-glb] [--samples 40]`
+(bpy 5.3, wspólny `art/zespol/kit.py`, czyli ten sam kamień i brąz co Arena i koszary). Wynik: `vA.glb` / `vB.glb`
+(Y w górę, 1 stud = 1 jednostka, jedna siatka na materiał o nazwie `<klucz koloru>__<materiał Roblox>`),
+`vA.json` / `vB.json` (wszystkie miejsca gry poniżej, w układzie Blendera), rendery `v{A,B}_{1,2,3}.png`
+(Cycles, widok Standard, 1280x800). Posągi do renderów są brane z `$STATUES` (domyślnie `/tmp/plac`), czyli
+z `city_champion_<klasa>.glb` z paczki pvp. W modelach placu ich nie ma, bo są osobnymi modelami, tak jak dziś.
+
+## Koncepcja gry bez zmian
+8 cokołów (zachód = arena 1..4, wschód = turniej 1..4) i 2 pola tablic 12 x 6 x 1.24, przodem do -Y (1v1 z przodu,
+3v3 z tyłu). `Logic/ChampionSquare` (statueSpot, classOf, bannerColor) i `World/ChampionSquare` działają bez zmian
+w kodzie. Zmieniają się tylko dane w `Data/Town/Models/city_champions_01.luau`.
+
+## Wymiary i budżet
+| | A „Exedra” | B „Triumf” | limit (KARTA) |
+|---|---|---|---|
+| Obrys (x * y) | 54.8 x 45.1 (-27.4..27.4, -22..23.1) | 63.6 x 44 (-31.8..31.8, -22..22) | ok. 60 x 44 |
+| Wysokość | 22.4 (proporce na attyce) | 29.4 (trofeum na łuku) | |
+| Trójkąty | 19 154 | 13 886 | ≤ 20 000 (posągi osobno) |
+| Światła punktowe | 5 | 6 | ≤ 6 |
+| Tekstury | brak | brak | |
+
+Posadzka placu leży na wysokości 0.8 nad ulicą (z = 0). Na krawędziach są dwa stopnie po 0.27: w A z przodu i z boków,
+w B dookoła. Postać ma 5.5, cokół 5.34 (wierzch na z = 6.14), posąg ma 8–11.
+
+## A „Exedra” (`vA.json`)
+Otwarta, półkolista kolumnada o promieniu 22.5 wokół środka (0, -2.5): 18 kolumn toskańskich, belkowanie, dach
+pulpitowy z łupka, tylna ściana z kamienną ławą i pilastrami. Cokoły stoją na okręgu o promieniu 17.5 co 29.5°,
+czyli 9 studów od środka do środka (w v04 było ok. 6). Między cokołami jest 4.6 studa przejścia, za nimi idzie
+krużganek. Za każdym posągiem wisi chorągiew w kolorze klasy. Na środku stoi Ogień Czempionów: brązowa misa ze
+złotym brzegiem na kamiennym bębnie i trzystopniowym podwyższeniu, a w posadzce rozchodzą się od niego brązowe linie
+w pierścieniu płyt. Z tyłu attyka z trofeum (tarcza i skrzyżowane miecze) oraz 4 proporce klas. Tablice to dwie
+wolnostojące edykuły przy wejściu: stopnie, filary z brązowymi opaskami, pole w brązowej ramie ze złotymi rozetami,
+złota listwa tytułu, belkowanie z ząbkami, fronton z godłem sali z przodu i z tyłu, łupkowy dach, akroteria,
+2 proporce klas i 4 latarnie na żelaznych ramionach. Na placu są też 4 ławki zwrócone do Ognia, 2 niskie żywopłoty
+przy końcach kolumnady i 2 donice z krzewami przy wejściu.
+
+| Miejsce | p (Blender) | rot | top | tabliczka p |
+|---|---|---|---|---|
+| arena 1 | -16.44, -8.49, 0.8 | 110 | 6.14 | -14.99, -7.96, 4.65 |
+| arena 2 | -17.26, 0.39, 0.8 | 80.5 | 6.14 | -15.73, 0.13, 4.65 |
+| arena 3 | -13.6, 8.51, 0.8 | 51 | 6.14 | -12.4, 7.54, 4.65 |
+| arena 4 | -6.41, 13.78, 0.8 | 21.5 | 6.14 | -5.85, 12.34, 4.65 |
+| turniej 1 | 16.44, -8.49, 0.8 | -110 | 6.14 | 14.99, -7.96, 4.65 |
+| turniej 2 | 17.26, 0.39, 0.8 | -80.5 | 6.14 | 15.73, 0.13, 4.65 |
+| turniej 3 | 13.6, 8.51, 0.8 | -51 | 6.14 | 12.4, 7.54, 4.65 |
+| turniej 4 | 6.41, 13.78, 0.8 | -21.5 | 6.14 | 5.85, 12.34, 4.65 |
+| tablica arena | -14.6, -16.4, 6.4 (środek pola) | front -Y | w 12, h 6, d 1.24 | |
+| tablica turniej | 14.6, -16.4, 6.4 | front -Y | | |
+| NPC (herold, opcjonalnie) | 0, -9.6, 0.8, twarzą do -Y | | | |
+| sign / arrive | 0, -21.6, 0 / 0, -23.5, 0 | | | |
+
+Światła: Ogień (0, -2.5, 10.5, zasięg 40, jasność 3.0) oraz po 2 na tablicę, z przodu i z tyłu (±14.6, -19.6 / -13.2,
+9.2, zasięg 16, 1.3).
+
+## B „Triumf” (`vB.json`)
+Aleja: dwa rzędy po 4 cokoły (x = ±10, co 7.8 w y, 20 studów między rzędami). Posągi patrzą na aleję, obrócone o 15°
+w stronę nadchodzącego gracza. Aleja prowadzi do łuku triumfalnego o szerokości 60: brama 10 x 13.6 z klińcami,
+4 wielkie kolumny, attyka z brązową tablicą i złotym wieńcem ze skrzyżowanymi mieczami na szczycie, 2 brązowe urny.
+Tablice siedzą w skrzydłach łuku, w przelotowych niszach (z przodu 1v1, z tyłu 3v3; za łuk przechodzi się bramą).
+Nad każdym polem jest łupkowy daszek na brązowych konsolach, po bokach 2 latarnie, z przodu i z tyłu złota listwa
+tytułu. Na filarach końcowych jest godło sali, a na urnie proporzec. Ogień stoi przed bramą (0, 4). Przy wejściu
+4 maszty z chorągwiami klas; ławki i żywopłoty idą za rzędami cokołów, a donice stoją na zewnętrznych chodnikach.
+
+| Miejsce | p | rot | top | tabliczka p |
+|---|---|---|---|---|
+| arena 1..4 | -10, y, 0.8 dla y = -18.2, -10.4, -2.6, 5.2 | 75 | 6.14 | -8.5, y - 0.4, 4.65 |
+| turniej 1..4 | 10, y, 0.8 (te same y) | -75 | 6.14 | 8.5, y - 0.4, 4.65 |
+| tablica arena / turniej | ∓17.5, 15.0, 6.4 | front -Y | 12 x 6 x 1.24 | |
+| NPC (herold, opcjonalnie) | 0, -8.0, 0.8, twarzą do -Y | | | |
+| sign / arrive | 8.5, -21.6, 0 / 0, -23.5, 0 | | | |
+
+Światła: Ogień (0, 4, 10.5, zasięg 40, jasność 3.0), latarnia w bramie (0, 15, 11.8, zasięg 18, 1.4), po 2 na tablicę
+(±17.5, 10.5 / 19.5, 8.9, zasięg 16, 1.3).
+
+## Co musi zmienić kod gry (integracja: dyrektor-tech)
+1. `tools/kit/town_models.py` → `square()`: zamiast `build_game.py` z pvp czytać `vX.glb` i `vX.json` stąd.
+   W JSON są `plinths`, `boards`, `lights`, `npc`, `sign`, `arrive`, `box` i `colors`, czyli te same pola co
+   `square.json`. Statuy bez zmian (`city_champion_<klasa>`, te same GLB).
+2. Kolizja (`collide`): podłoga to prostokąt z półkolem w A albo prostokąt w B, wysokość 0.8, oraz stopnie. Dalej:
+   cokoły (kwadrat 4.4 od 0.8 do 6.14, z obrotem `rot`) i Ogień (walce r 4.8 / 4.0 / 3.2 po 0.4, bęben r 1.6 do 4.15;
+   w B r 4.4 / 3.6 / 2.8). W A dochodzą edykuły (podstawa 18.4 x 4.6, filary 2.9 x 3.1 do 11.2), tylna ściana
+   (pierścień r 24.3..25.2 od -14° do 194°, do 14.0), kolumny (r 0.6) i filary końcowe (kąty -16.5° i 196.5°).
+   W B: filary bramy (x ±5..±8.6, y 13..17 do 18), skrzydła (x ±8.6..±26.4, y 13.5..16.5 do 14.8; nisza tablicy jest
+   otwarta tylko wizualnie, w kolizji pełna) i filary końcowe (x ±26.4..±30, do 15.2).
+3. `Data/Town/Models/city_champions_01.luau` (generowany): nowe `fame.plinths` i `fame.boards` z JSON. Tabliczka ma
+   teraz 1.9 x 0.9 zamiast 1.38 x 0.69. Siedzi w brązowej ramie na czole cokołu, a sztandar `World/ChampionSquare`
+   (1.3 wysokości pod tabliczką) mieści się na cokole (z 2.0..3.3 nad posadzką).
+4. Kolejność indeksów: w obu wersjach indeks 1 stoi najbliżej wejścia (-Y), także w turnieju. W v04 turniej 1 stał
+   z tyłu. Jeśli ktoś opisał miejsca słownie, trzeba to poprawić.
+5. Nowe klucze kolorów (`colors`): `braz_posag` #6B5032 (Metal), `tablica` #2B2622, `marmur_ciemny` #9E998F (Marble),
+   `zywoplot` #2B4C35 (LeafyGrass), `ogien_jasny` #FFD08A (Neon), `kl_mag` #7A6CFF, `kl_lowca` #5FAF4A,
+   `kl_woj` #C8402E, `kl_kap` #FFD27A (Fabric). Pozostałe pochodzą z `kit.MATS`.
+6. `Data/Town/models.luau`: nowy obrys (A 55 x 45, B 64 x 44), `core` na całą płytę, `grid` z wysokością 0.8 w środku.
+   Miejsce przy Arenie wybiera Producent. Wejście (-Y) powinno wychodzić na drogę od Areny.
+7. Opcjonalnie: NPC-herold w punkcie `npc` (np. przewodnik po rankingach). Dziś placu nie wymaga żadnego NPC.
