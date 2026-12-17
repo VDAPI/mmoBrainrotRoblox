@@ -1,0 +1,87 @@
+{
+ "id": "swiat-R05",
+ "tytul": "Otwarty świat: nowe miejsca, pola i Łąki dookoła",
+ "obszar": "swiat",
+ "data": "2026-12-17",
+ "opis": "4 nowe modele do oceny i 2 karty z Twoimi uwagami z Play (pola, Łąki dookoła miasta). Od teraz otwarty świat jest jedyną wersją gry, bez starych portali.",
+ "karty": [
+  {
+   "id": "swiat.posterunek",
+   "dzial": "Świat",
+   "tytul": "Posterunek z wozem",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Zestaw na każdy posterunek przy drodze: brama z palisady z czatownią, kryty wóz z dwoma końmi przy koniowiązie, stajnia z sianem, tablica ogłoszeń, drogowskaz, ognisko, beczki i latarnie. Nic nie jest przypisane do jednej krainy, więc pasuje wszędzie.",
+   "gdzie": "Przełęcze i posterunki (4 miejsca).",
+   "obrazy": [
+    "posterunek.png"
+   ]
+  },
+  {
+   "id": "swiat.chata-wiedzmy",
+   "dzial": "Świat",
+   "tytul": "Chata Wiedźmy",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Krzywa chata na palach nad bagnem, z dachem zawiniętym jak kapelusz wiedźmy, ciepłym okrągłym oknem i półkami świecących fiolek. Obok kocioł na ogniu, klatka z człowiekiem o głowie królika, wypchana sowa i kładka. Dym w grze zrobi efekt cząsteczek.",
+   "gdzie": "Wiedźmie Moczary, Mroczny Bór.",
+   "obrazy": [
+    "chata-wiedzmy.png"
+   ]
+  },
+  {
+   "id": "swiat.krag-kamieni",
+   "dzial": "Świat",
+   "tytul": "Krąg Szeptów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Dziki krąg kamieni na łąkowym wzgórzu: brama z trzech kamieni, pochylone i jeden przewrócony głaz, słabo świecące wymyślone znaki. Na środku płyta z wieńcami i latarnią, obok głóg ze wstążkami, pod górę prowadzi ścieżka. Inny niż krąg w mieście.",
+   "gdzie": "Szepczące Łąki, przy Wilczych Wzgórzach.",
+   "obrazy": [
+    "krag-kamieni.png"
+   ]
+  },
+  {
+   "id": "swiat.lodowa-straznica",
+   "dzial": "Świat",
+   "tytul": "Lodowa Strażnica",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Na wpół zrujnowana twierdza na grani: donżon z oświetlonymi oknami, cała wieża i zawalona wieża z kryształami lodu, brama z bronią podniesioną do połowy, turkusowe sztandary z białym niedźwiedziem, zamarznięty wodospad i obóz ostatnich obrońców.",
+   "gdzie": "Lodowe Szczyty.",
+   "obrazy": [
+    "lodowa-straznica.png"
+   ]
+  },
+  {
+   "id": "swiat.pola",
+   "dzial": "Świat",
+   "tytul": "Pola zboża i chatki wokół miasta",
+   "autor": "Teren-kompozytor",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Twoja uwaga: było za mało pól, a te, które były, wyglądały na poucinane. Teraz wokół murów jest 150 całych pól (pszenica, żyto, jęczmień, owies, ściernisko z kopkami, siano z belami, zaorane), z miedzami, żywopłotami, murkami, płotami i strachami na wróble. Do tego przysiółki z chatkami, ogródkami, studniami i sadami. Pola ciągną się też w Dolinie Młyńskiej.",
+   "gdzie": "Już w grze (main). Na górze widok z góry, na dole przysiółek o zmierzchu i Brama Młyńska.",
+   "obrazy": [
+    "pola.png"
+   ]
+  },
+  {
+   "id": "swiat.laki",
+   "dzial": "Świat",
+   "tytul": "Łąki dookoła miasta i cała rzeka",
+   "autor": "Teren-kompozytor",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Twoja uwaga: Łąki mają być dookoła miasta, a rzeka urywała się w połowie. Teraz na północy jest Podgórze z wodospadem, przysiółkiem Kamionka i polami, na zachodzie Owcze Pastwiska z owczarnią i stawem, na południu Dolina Młyńska, a na wschodzie dotychczasowe Łąki. Nie ma już ścian ani gór przy murach. Rzeka płynie od wodospadu przez miasto i wieś do stawu, a dalej korytem w stronę przyszłego wybrzeża.",
+   "gdzie": "Już w grze (main). Mapa z góry (czerwone ramki to granice ziem) i ujście rzeki. Najlepiej obejrzeć w Play.",
+   "obrazy": [
+    "laki.png"
+   ]
+  }
+ ]
+}
