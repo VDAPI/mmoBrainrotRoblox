@@ -9,8 +9,8 @@
 --   "local"  the same canvas at the closer zooms.
 -- The wheel and the pinch go on past the farthest zoom of a region into the world and past the world's closest
 -- zoom into the region under the view's middle: `pickZoom` keeps the studs per pixel close across the switch.
--- P3 fog: a region the character has not been to (character.visitedMaps or the map it stands on) and that lies more
--- than FOG_GAP levels over it is under fog on the world view (its outline, name, levels and roads stay).
+-- P3 fog: a region the character has not been to (character.visitedMaps, written also when walked in since S2, or the
+-- map it stands on) is under fog on the world view (its outline, name, levels and roads stay). The city never is.
 -- Pure (Lune): the layout is explicit (`on` nil = the running place, WorldLayout.proto: false in Lune).
 
 local Maps = require("../Data/Maps")
@@ -22,7 +22,6 @@ local WorldMapView = {}
 
 WorldMapView.WORLD = "world" -- the pseudo map id of the world canvas (never a Data/Maps id)
 WorldMapView.MARGIN = 220 -- studs of dark ground round the outermost region squares
-WorldMapView.FOG_GAP = 5 -- a region this many levels over the character (or less) is never under fog
 WorldMapView.SWITCH = 1.12 -- a zoom switch between canvases moves the studs per pixel at least this much
 WorldMapView.INSET = 140 -- studs inside a neighbour's square where its name stands on a region's canvas
 
@@ -116,16 +115,21 @@ function WorldMapView.roads(on: boolean?): { Road }
 end
 
 -- The passes (P9): every walked way into a region of higher levels than the one it leaves, its symbol where the map
--- changes on it (WorldRegions' switch point) and its level (the higher region's first level).
+-- changes on it (WorldRegions' switch point) and its level (Data/WorldWays minLevel, 2026-12-17; else the higher
+-- region's first level).
 function WorldMapView.passes(on: boolean?): { Pass }
 	local out: { Pass } = {}
 	if not use(on) then
 		return out
 	end
+	local wayLevel: { [string]: number } = {}
+	for _, way in WorldWays do
+		wayLevel[way.id] = way.minLevel
+	end
 	for _, geo in WorldRegions.ways(on) do
 		local a, b = Maps.get(geo.from), Maps.get(geo.to)
 		local low = math.min(a and a.minLevel or 1, b and b.minLevel or 1)
-		local level = math.max(a and a.minLevel or 1, b and b.minLevel or 1)
+		local level = wayLevel[geo.id] or math.max(a and a.minLevel or 1, b and b.minLevel or 1)
 		if level > low then
 			local x, z = WorldRegions.pointOn(geo, geo.switch)
 			table.insert(out, { id = geo.id, from = geo.from, to = geo.to, x = x, z = z, level = level })
@@ -140,12 +144,11 @@ function WorldMapView.locked(pass: Pass, level: number): boolean
 end
 
 -- P3: whether a region lies under fog for a character on `here` at `level` that visited `visited`.
-function WorldMapView.fogged(regionId: string, visited: { [string]: boolean }?, here: string?, level: number): boolean
-	if regionId == here or (visited ~= nil and visited[regionId] == true) then
+function WorldMapView.fogged(regionId: string, visited: { [string]: boolean }?, here: string?, _level: number): boolean
+	if regionId == "city" or regionId == here or (visited ~= nil and visited[regionId] == true) then
 		return false
 	end
-	local map = Maps.get(regionId)
-	return map ~= nil and map.minLevel > level + WorldMapView.FOG_GAP
+	return Maps.get(regionId) ~= nil
 end
 
 -- Map-relative point of an open map -> world studs (nil for a map without a place).

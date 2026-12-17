@@ -8111,3 +8111,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Logic/FrostPacks) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
   (3 st/s, postój 8–16 s), członkowie idą za nim (`Monster.Follow`), walka zatrzymuje marsz. Wystrój expowisk (domy
   potworów) planuje czysty `FrostpeakGen/Homes` po wszystkich Buildach, z budżetem części na expowisko; maxParts bez zmian.
+- 2026-12-17 (mapa S3): mgła na mapie M tylko z `visitedMaps` (miasto i bieżąca mapa zawsze odkryte, bez progu poziomu); poziom przełęczy w `WorldMapView.passes` i `MapRoute.wayLevel` z `Data/WorldWays.minLevel`, a gdy go brak, z poziomu krainy.
