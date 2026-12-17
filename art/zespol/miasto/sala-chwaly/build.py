@@ -35,6 +35,7 @@ GLB = '--no-glb' not in argv
 SAMPLES = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 40
 SHOTS = [int(s) for s in argv[argv.index('--shots') + 1].split(',')] if '--shots' in argv else [1, 2, 3]
 OUT = os.path.join(HERE, 'v' + VAR)
+A2 = VAR == 'A2'  # A + the critic's fixes (round 7): new Fire, dressed outer wall, wider entrance, banner signs
 
 # extra materials for this square (same table shape as kit.MATS)
 kit.MATS.update({
@@ -46,6 +47,10 @@ kit.MATS.update({
     'kl_lowca': ('#5FAF4A', 0.95, 0.0, 0, 'Fabric'),
     'kl_woj': ('#C8402E', 0.95, 0.0, 0, 'Fabric'),
     'kl_kap': ('#FFD27A', 0.95, 0.0, 0, 'Fabric'),
+    # A2's Fire: only the smallest inner tongue is Neon; the outer two are plain orange (lit by the Fire's light)
+    'ogien_zew': ('#FF8A3C', 0.85, 0.0, 0, 'SmoothPlastic'),
+    'ogien_sr': ('#FFB04E', 0.85, 0.0, 0, 'SmoothPlastic'),
+    'zar_ciemny': ('#8E2414', 0.9, 0.0, 0.5, 'Neon'),  # the dark-red ember ring on the bowl's rim
 })
 kit.MAT_IDX.clear()
 kit.MAT_IDX.update({n: i for i, n in enumerate(kit.MATS)})
@@ -161,8 +166,25 @@ def emblem_tourney(M, r=1.0):
 
 
 def class_sign(M, cls, s):
-    """Small gilt class sign in local XZ (front -Y): crystal, arrow, sword, rayed ring."""
+    """Small gilt class sign in local XZ (front -Y): crystal, arrow (A2: a bow with a nocked arrow), sword (A2: two
+    crossed swords, never a single sword with a cross-guard, which reads as a cross), rayed ring."""
     g = 'zloto'
+    if A2 and cls == 'Hunter':
+        pts = []
+        for k in range(7):  # the bow's stave, bulging to -x, its string straight at x = 0.15 s
+            z = (-1 + 2 * k / 6) * 1.0 * s
+            pts.append(Vector((-0.55 * s * (1 - (z / s) ** 2) + 0.15 * s, 0, z)))
+        for a, b in zip(pts[:-1], pts[1:]):
+            limb(M @ a, M @ b, 0.08 * s, 0.08 * s, g, seg=4, smooth=False)
+        box((0.15 * s, 0, 0), (0.05 * s, 0.08, 2.0 * s), g, M)  # string
+        box((0.05 * s, 0, 0), (1.3 * s, 0.1, 0.1 * s), g, M)  # arrow shaft
+        prism([(0.7 * s, 0.24 * s), (1.12 * s, 0), (0.7 * s, -0.24 * s)], 0.1, g, M)  # arrowhead
+        for d in (-1, 1):
+            box((-0.52 * s, 0, d * 0.1 * s), (0.3 * s, 0.1, 0.07 * s), g, M, rot=(d * 25, 'Y'))
+        return
+    if A2 and cls == 'Warrior':
+        swords(M, 0.6 * s)
+        return
     if cls == 'Mage':
         prism([(0, 1.1 * s), (0.55 * s, 0), (0, -1.1 * s), (-0.55 * s, 0)], 0.1, g, M)
     elif cls == 'Hunter':
@@ -336,45 +358,54 @@ def board_core(cx, cy, hall, depth=1.6, strip=None):
                              'h': FIELD_H, 'd': FIELD_D})
 
 
-def board_aedicule(cx, cy, hall, classes):
+def board_aedicule(cx, cy, hall, classes, slim=False):
     """A: free-standing aedicula: stepped base, two banded piers, the field in its bronze frame, a dentilled lintel,
     a pediment with the hall emblem front and back under a slate roof, gilt acroteria, two class pennants, and two
     lanterns on iron arms at the front (lit; one point light) and two at the back (one light)."""
     z = Z0
-    box((cx, cy, z + 0.2), (18.4, 4.6, 0.4), 'kamien_ciemny')
-    box((cx, cy, z + 0.65), (17.4, 3.8, 0.5), 'kamien')
-    px = FIELD_W / 2 + 0.38 + 1.15
+    # A2 (slim): base 16 instead of 18.4, narrower piers hugging the frame, so the entrance between the two
+    # aediculae is wider and the first plinths show from the street
+    bw = 16.0 if slim else 18.4
+    pw = 1.5 if slim else 2.9  # the piers' foot / cap width (x); the shaft is 0.6 narrower
+    px = FIELD_W / 2 + 0.38 + (pw / 2 if slim else 1.15)
+    hw2 = px + pw / 2  # the piers' outer half-width
+    box((cx, cy, z + 0.2), (bw, 4.6, 0.4), 'kamien_ciemny')
+    box((cx, cy, z + 0.65), (bw - 1.0, 3.8, 0.5), 'kamien')
     for s in (-1, 1):
         x = cx + s * px
-        box((x, cy, z + 1.55), (2.9, 3.1, 1.3), 'kamien')
-        box((x, cy, z + 5.95), (2.3, 2.5, 7.5), 'kamien_jasny')
+        box((x, cy, z + 1.55), (pw, 3.1, 1.3), 'kamien')
+        box((x, cy, z + 5.95), (pw - 0.6, 2.5, 7.5), 'kamien_jasny')
         for zz in (2.6, 9.0):
-            box((x, cy, z + zz), (2.42, 2.62, 0.3), 'braz_posag')
-        box((x, cy, z + 5.8), (1.3, 2.62, 4.6), 'kamien')  # darker panel in the lighter pier
-        box((x, cy, z + 10.05), (2.9, 3.1, 0.7), 'kamien')
+            box((x, cy, z + zz), (pw - 0.48, 2.62, 0.3), 'braz_posag')
+        box((x, cy, z + 5.8), (0.5 if slim else 1.3, 2.62, 4.6), 'kamien')  # darker panel in the lighter pier
+        box((x, cy, z + 10.05), (pw, 3.1, 0.7), 'kamien')
     box((cx, cy, z + 1.55), (FIELD_W + 0.8, 1.7, 1.3), 'kamien')  # apron under the field
     box((cx, cy, z + 2.12), (FIELD_W + 0.8, 1.8, 0.16), 'braz_posag')
     board_core(cx, cy, hall, strip=(1.1, z + 9.6))
     # lintel and dentils
-    box((cx, cy, z + 9.73), (2 * px + 2.3, 2.2, 1.5), 'kamien_jasny')
+    box((cx, cy, z + 9.73), (2 * hw2 + (0.4 if slim else -0.6), 2.2, 1.5), 'kamien_jasny')
+    dh = (hw2 - 1.0) if slim else 8.0  # dentil run half-length
+    nd = 11 if slim else 12
     for sy in (-1, 1):
-        for k in range(12):
-            u = -8.0 + 16.0 * (k + 0.5) / 12
+        for k in range(nd):
+            u = -dh + 2 * dh * (k + 0.5) / nd
             box((cx + u, cy + sy * 1.25, z + 10.2), (0.55, 0.3, 0.4), 'kamien')
-    box((cx, cy, z + 10.65), (18.6, 3.6, 0.5), 'kamien_jasny')  # cornice
+    ew = hw2 + 0.35 if slim else 9.3  # cornice half-width
+    box((cx, cy, z + 10.65), (2 * ew, 3.6, 0.5), 'kamien_jasny')  # cornice
     # pediment (tympanum) and the slate roof with raking cornices
     zt = z + 10.9
-    ph = 2.9
-    prism([(-8.9, zt), (8.9, zt), (0, zt + ph)], 3.0, 'kamien', T(cx, cy, 0))
-    slope = math.degrees(math.atan2(ph, 8.9))
-    L = math.hypot(8.9, ph) + 0.9
+    pe = ew - 0.4  # pediment half-width (8.9 in A)
+    ph = 2.9 * pe / 8.9 if slim else 2.9
+    prism([(-pe, zt), (pe, zt), (0, zt + ph)], 3.0, 'kamien', T(cx, cy, 0))
+    slope = math.degrees(math.atan2(ph, pe))
+    L = math.hypot(pe, ph) + 0.9
     for s in (-1, 1):
-        mx = cx + s * 8.9 / 2
+        mx = cx + s * pe / 2
         mz = zt + ph / 2 + 0.32
         box((mx, cy, mz), (L, 4.6, 0.34), 'dach', rot=(s * slope, 'Y'))
         box((mx, cy, mz - 0.28), (L, 3.5, 0.28), 'kamien_jasny', rot=(s * slope, 'Y'))
         for f in (0.25, 0.5, 0.75):  # shingle courses parallel to the ridge
-            box((cx + s * 8.9 * f, cy, zt + ph * (1 - f) + 0.52), (0.16, 4.5, 0.1), 'dach_listwy',
+            box((cx + s * pe * f, cy, zt + ph * (1 - f) + 0.52), (0.16, 4.5, 0.1), 'dach_listwy',
                 rot=(s * slope, 'Y'))
     box((cx, cy, zt + ph + 0.52), (0.42, 4.8, 0.32), 'braz_posag')  # ridge cap
     for sy in (-1, 1):
@@ -383,10 +414,10 @@ def board_aedicule(cx, cy, hall, classes):
     # acroteria
     box((cx, cy, zt + ph + 1.0), (0.5, 0.5, 0.9), 'zloto', rot=(45, 'Z'))
     for s in (-1, 1):
-        box((cx + s * 9.2, cy, zt + 0.45), (0.6, 0.6, 0.9), 'zloto')
+        box((cx + s * (pe + 0.3), cy, zt + 0.45), (0.6, 0.6, 0.9), 'zloto')
     # class pennants on the corner acroteria
     for s, cls in zip((-1, 1), classes):
-        pennant((cx + s * 9.2, cy, zt + 0.9), 4.2, cls, flip=s, seed=s)
+        pennant((cx + s * (pe + 0.3), cy, zt + 0.9), 4.2, cls, flip=s, seed=s)
     # lanterns: on iron arms out of the piers, two at the front and two at the back
     for sy in (-1, 1):
         for s in (-1, 1):
@@ -394,7 +425,7 @@ def board_aedicule(cx, cy, hall, classes):
         LIGHTS.append((round(cx, 2), round(cy + sy * 3.2, 2), round(z + 8.4, 2), 16, 1.3, 'board'))
     BLOCKERS.append((cx, cy, 2.6))
     for s in (-1, 1):
-        for k in range(4):
+        for k in range(4 if not slim else 3):
             BLOCKERS.append((cx + s * (2.3 + k * 2.2), cy, 2.6))
 
 
@@ -415,7 +446,11 @@ def champions_fire(cx, cy, dais=(4.8, 4.0, 3.2)):
     cyl((cx, cy, z + 1.55), 0.55, 1.1, 0.4, 'braz_posag', seg=14)
     cyl((cx, cy, z + 1.95), 1.1, 2.7, 1.35, 'braz_posag', seg=18, smooth=True)
     cyl((cx, cy, z + 3.3), 2.95, 2.95, 0.28, 'zloto', seg=18)
-    cyl((cx, cy, z + 3.2), 2.55, 2.55, 0.3, 'zar', seg=14)
+    if A2:  # a dark coal bed and a dark-red ember ring on the rim instead of the glowing disc
+        cyl((cx, cy, z + 3.2), 2.55, 2.55, 0.3, 'kamien_sadza', seg=14)
+        ring(cx, cy, 1.95, 2.6, 0, 360, z + 3.5, z + 3.68, 'zar_ciemny', seg=18)
+    else:
+        cyl((cx, cy, z + 3.2), 2.55, 2.55, 0.3, 'zar', seg=14)
     for k in range(4):  # bronze straps from the stem to the rim, gilt bosses
         a = math.radians(45 + 90 * k)
         c, s = math.cos(a), math.sin(a)
@@ -424,6 +459,14 @@ def champions_fire(cx, cy, dais=(4.8, 4.0, 3.2)):
         kit.ball((cx + c * 2.2, cy + s * 2.2, z + 2.7), 0.28, 'zloto', u=6, v=4)
     r = random.Random(7)
     zf = z + 3.35
+    if A2:
+        # three nested twisted cones (a flame read from 30-40 studs): orange outside, Neon only in the smallest
+        twisted_cone((cx, cy, zf), 1.75, 3.8, 'ogien_zew', twist=150, seed=1)
+        twisted_cone((cx + 0.15, cy - 0.1, zf + 0.05), 1.2, 3.0, 'ogien_sr', twist=-170, seed=2)
+        twisted_cone((cx, cy - 0.05, zf + 0.1), 0.72, 2.2, 'ogien_jasny', twist=200, seed=3)
+        LIGHTS.append((round(cx, 2), round(cy, 2), round(zf + 3.0, 2), 40, 3.0, 'fire'))
+        BLOCKERS.append((cx, cy, dais[0] + 0.3))
+        return zf
     flame_drop((cx, cy, zf), 1.5, 4.2, 'ogien', lean=(0.25, 0.1), u=9, v=6)
     flame_drop((cx, cy, zf + 0.6), 0.75, 2.4, 'ogien_jasny', lean=(0.1, 0.0), u=7, v=5)
     for k in range(5):
@@ -434,6 +477,35 @@ def champions_fire(cx, cy, dais=(4.8, 4.0, 3.2)):
     LIGHTS.append((round(cx, 2), round(cy, 2), round(zf + 3.0, 2), 40, 3.0, 'fire'))
     BLOCKERS.append((cx, cy, dais[0] + 0.3))
     return zf
+
+
+def twisted_cone(c, r, h, mat, twist=150.0, seg=5, rings=4, seed=0):
+    """A star-section cone (seg tongues) twisting by `twist` degrees from base to tip, the tip pulled a little off
+    the axis: one flame tongue cluster. Closed (base cap + tip)."""
+    rr = random.Random(seed)
+    lean = (rr.uniform(-0.25, 0.25), rr.uniform(-0.25, 0.25))
+    rows = []
+    for i in range(rings):
+        t = i / rings
+        rad = r * (1 - t) ** 0.85
+        a0 = twist * t
+        row = []
+        for k in range(seg * 2):
+            a = math.radians(a0 + 180.0 * k / seg)
+            rk = rad * (1.0 if k % 2 == 0 else 0.55)
+            row.append(bm().verts.new((c[0] + math.cos(a) * rk + lean[0] * t * t, c[1] + math.sin(a) * rk +
+                                       lean[1] * t * t, c[2] + h * t)))
+        rows.append(row)
+    tip = bm().verts.new((c[0] + lean[0], c[1] + lean[1], c[2] + h))
+    n = seg * 2
+    bm().faces.new(list(reversed(rows[0])))
+    for a, b in zip(rows[:-1], rows[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            bm().faces.new((a[k], a[j], b[j], b[k]))
+    for k in range(n):
+        bm().faces.new((rows[-1][k], rows[-1][(k + 1) % n], tip))
+    return kit._paint([v for row in rows for v in row] + [tip], mat)
 
 
 def slab_grid(region, tones, size=2.9, gap=0.16, seed=1, z=Z0, th=0.12):
@@ -507,6 +579,30 @@ COL_A0, COL_A1 = -12.0, 192.0
 ORDER = {'arena': ('Warrior', 'Hunter', 'Mage', 'Cleric'), 'tourney': ('Cleric', 'Mage', 'Hunter', 'Warrior')}
 
 
+BOARD_A2 = (15.8, -17.6)  # A2: the aediculae's centres (base 16 x 4.6: inner edges at x = +-7.8)
+
+
+def outer_wall(cx, cy, zs, zr1):
+    """A2: the back wall's street face: a 1.2 plinth of darker stone with a moss line, pilasters on every second
+    column's axis (24 deg) with bases and capitals, and a bronze band at z ~ 11 running between them."""
+    r1 = R_WALL[1]
+    a0, a1 = COL_A0 - 2, COL_A1 + 2
+    ring(cx, cy, r1, r1 + 0.5, a0, a1, 0.0, 1.2, 'kamien_ciemny', seg=26)
+    ring(cx, cy, r1 + 0.5, r1 + 0.62, a0, a1, 1.08, 1.2, 'kamien', seg=26)  # the plinth's top moulding
+    ring(cx, cy, r1 + 0.5, r1 + 0.58, a0, a1, 0.0, 0.35, 'mech', seg=18)  # moss along the foot
+    ring(cx, cy, r1, r1 + 0.16, a0, a1, 10.8, 11.25, 'braz_posag', seg=26)
+    ring(cx, cy, r1, r1 + 0.1, a0, a1, zr1 - 1.5, zr1 - 1.1, 'kamien_sadza', seg=18)  # soot / wet streak under the cornice
+    for k in range(8):  # a slightly raised darker panel in every bay between the pilasters
+        a = COL_A0 + 24.0 * k + 12.0
+        ring(cx, cy, r1, r1 + 0.12, a - 8.6, a + 8.6, 2.2, 9.9, 'kamien_ciemny', seg=2)
+    for k in range(9):
+        a = COL_A0 + 24.0 * k
+        da = math.degrees(1.25 / r1)
+        ring(cx, cy, r1, r1 + 0.55, a - da, a + da, 1.2, zr1 - 0.6, 'kamien_jasny', seg=1)
+        ring(cx, cy, r1, r1 + 0.75, a - da * 1.3, a + da * 1.3, 1.2, 1.9, 'kamien', seg=1)  # base
+        ring(cx, cy, r1, r1 + 0.8, a - da * 1.35, a + da * 1.35, zr1 - 0.6, zr1 + 0.3, 'kamien', seg=1)  # capital
+
+
 def build_a():
     cx, cy = CA
     rp = R_WALL[1]
@@ -543,7 +639,10 @@ def build_a():
     ring(cx, cy, R_WALL[0] - 0.2, R_WALL[1] + 0.2, COL_A0 - 2.5, COL_A1 + 2.5, zr1 + 0.3, zr1 + 0.8, 'kamien_jasny',
          seg=34)
     ring(cx, cy, R_WALL[0] - 0.9, R_WALL[0], COL_A0, COL_A1, zs, zs + 0.85, 'kamien_jasny', seg=26)  # stone bench
-    ring(cx, cy, R_WALL[1], R_WALL[1] + 0.15, COL_A0 - 2, COL_A1 + 2, 0.0, 1.2, 'mech', seg=34)  # moss at the foot
+    if A2:
+        outer_wall(cx, cy, zs, zr1)
+    else:
+        ring(cx, cy, R_WALL[1], R_WALL[1] + 0.15, COL_A0 - 2, COL_A1 + 2, 0.0, 1.2, 'mech', seg=34)  # moss at the foot
     for k in range(n):  # pilasters on the wall's inner face opposite the bays' middles, darker bases
         a = COL_A0 + (COL_A1 - COL_A0) * (k + 0.5) / n
         ring(cx, cy, R_WALL[0] - 0.3, R_WALL[0], a - 1.3, a + 1.3, zs + 0.85, zr1, 'kamien_jasny', seg=1)
@@ -558,13 +657,30 @@ def build_a():
     box((0, ay + 0.2, zr0 + 2.6), (13.0, 3.6, 5.2), 'kamien')
     box((0, ay + 0.2, zr0 + 0.3), (13.6, 4.2, 0.6), 'kamien_jasny')
     box((0, ay + 0.2, zr0 + 5.4), (13.8, 4.2, 0.5), 'kamien_jasny')
-    box((0, ay - 1.62, zr0 + 2.6), (8.0, 0.1, 3.4), 'kamien_ciemny')
-    emblem_arena(T(0, ay - 1.7, zr0 + 2.75), 1.55)
-    for s in (-1, 1):
-        box((s * 5.6, ay - 1.65, zr0 + 2.6), (0.9, 0.3, 4.2), 'kamien_jasny')
+    if A2:
+        # B's crown instead of the trophy: a gilt wreath round crossed swords on a pedestal, two-faced, so the back
+        # wall gets a mark on the skyline from the street behind; bronze title plates on both faces of the attic
+        for sy in (-1, 1):
+            yy = ay + 0.2 + sy * 1.82
+            box((0, yy, zr0 + 2.6), (8.0, 0.1, 3.0), 'braz_posag')
+            box((0, yy + sy * 0.05, zr0 + 2.6), (7.4, 0.1, 2.4), 'kamien_ciemny')
+            for s in (-1, 1):
+                box((s * 5.6, yy, zr0 + 2.6), (0.9, 0.3, 4.2), 'kamien_jasny')
+        box((0, ay + 0.2, zr0 + 6.15), (4.4, 2.6, 1.0), 'kamien_jasny')
+        tm = T(0, ay + 0.2, zr0 + 8.8)
+        disc_y((0, 0.15, 0), 0.6, 0.3, 'braz_posag', seg=8, M=tm)
+        wreath(tm @ T(0, 0.15, 0), 1.9, n=6)
+        wreath(tm @ T(0, 0.15, 0) @ R(180, 'Z'), 1.9, n=6)
+        swords(tm, 1.5)
+        pxs = (-5.8, -4.0, 4.0, 5.8)
+    else:
+        box((0, ay - 1.62, zr0 + 2.6), (8.0, 0.1, 3.4), 'kamien_ciemny')
+        emblem_arena(T(0, ay - 1.7, zr0 + 2.75), 1.55)
+        for s in (-1, 1):
+            box((s * 5.6, ay - 1.65, zr0 + 2.6), (0.9, 0.3, 4.2), 'kamien_jasny')
+        pxs = (-5.4, -1.8, 1.8, 5.4)
     for k, cls in enumerate(('Warrior', 'Hunter', 'Mage', 'Cleric')):
-        x = -5.4 + k * 3.6
-        pennant((x, ay + 0.2, zr0 + 5.65), 4.6, cls, flip=-1 if k < 2 else 1, seed=k)
+        pennant((pxs[k], ay + 0.2, zr0 + 5.65), 4.6, cls, flip=-1 if k < 2 else 1, seed=k)
     # the plinths, each with a banner in a class colour hung from the architrave behind it
     for hall, angs in (('arena', A_PL_W), ('tourney', A_PL_E)):
         for i, a in enumerate(angs):
@@ -592,8 +708,9 @@ def build_a():
     floor_lines(cx, cy, 5.0, 13.4)
     slab_rings(cx, cy, 4.9, 13.4)
     # the two boards flanking the forecourt (arena west, tournament east)
-    board_aedicule(-14.6, -16.4, 'arena', ('Warrior', 'Hunter'))
-    board_aedicule(14.6, -16.4, 'tourney', ('Mage', 'Cleric'))
+    bx, by = (BOARD_A2 if A2 else (14.6, -16.4))
+    board_aedicule(-bx, by, 'arena', ('Warrior', 'Hunter'), slim=A2)
+    board_aedicule(bx, by, 'tourney', ('Mage', 'Cleric'), slim=A2)
     # benches facing the Fire, hedges along the forecourt's sides
     for a in (160.0, 20.0, 236.0, 304.0):
         x, y, _ = polar(CA, 10.6, a)
@@ -619,7 +736,7 @@ def build_a():
             return False
         return True
 
-    slab_grid(region, ('plyty', 'plyty_jasne', 'kamien'))
+    slab_grid(region, ('plyty', 'plyty_jasne', 'kamien'), size=3.3 if A2 else 2.9)
     LAYOUT['npc'] = {'p': [0.0, -9.6, Z0], 'face': [0.0, -1.0], 'note': 'herald before the Fire, facing the entrance'}
     LAYOUT['sign'] = [0.0, -21.6, 0.0]
     LAYOUT['arrive'] = [0.0, -23.5, 0.0]
@@ -939,7 +1056,15 @@ def render(sc):
     cam = bpy.data.objects.new('cam', cam_d)
     sc.collection.objects.link(cam)
     sc.camera = cam
-    if VAR == 'A':
+    if A2:
+        shots = {
+            1: ((-36.0, -52.0, 40.0), (0.0, 0.0, 3.0), 24),  # overview 3/4 from above
+            2: ((-1.0, -34.0, 6.5), (12.5, -17.6, 7.4), 28),  # the tournament board from the street
+            3: ((-3.0, -9.5, 5.6), (-14.0, 6.0, 9.5), 22),  # the arena's statues from beside the Fire
+            4: ((-14.0, 54.0, 7.0), (0.0, 12.0, 10.0), 24),  # the back wall from the street behind
+            5: ((0.0, -30.0, 4.5), (0.0, 0.0, 6.0), 26),  # the arrive point at eye height (check)
+        }
+    elif VAR == 'A':
         shots = {
             1: ((-36.0, -52.0, 40.0), (0.0, 0.0, 3.0), 24),  # overview 3/4 from above
             2: ((-1.0, -33.0, 6.5), (11.5, -16.4, 7.4), 28),  # the tournament board from the street
@@ -953,6 +1078,10 @@ def render(sc):
         }
     for k in SHOTS:
         loc, tgt, lens = shots[k]
+        back = A2 and k == 4  # the street behind the wall: no stand-in houses in the way, the moon on that side
+        for nm in ('houses', 'roofs'):
+            bpy.data.objects[nm].hide_render = back
+        moon.rotation_euler = (math.radians(48), 0, math.radians(145 if back else -35))
         cam.location = Vector(loc)
         cam_d.lens = lens
         cam_d.clip_end = 4000
@@ -963,13 +1092,41 @@ def render(sc):
         print('RENDER', k, round(time.time() - t, 1), 's', flush=True)
 
 
+def sightlines(b):
+    """From the `arrive` point at a player's eye height (z 4.5): is the Fire and each plinth's statue / top seen?
+    A target counts as seen when a straight ray reaches it unblocked (tested at three heights)."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromBMesh(b)
+    eye = Vector((LAYOUT['arrive'][0], LAYOUT['arrive'][1], 4.5))
+    out = {}
+
+    def clear(p, slack):
+        d = Vector(p) - eye
+        hit = tree.ray_cast(eye, d.normalized(), d.length)
+        return hit[0] is None or (hit[3] is not None and hit[3] > d.length - slack)
+
+    fx, fy = CA
+    out['fire'] = [clear((fx, fy, z), 1.2) for z in (6.0, 7.5, 9.0)]
+    for e in LAYOUT['plinths']:
+        x, y, _ = e['p']
+        out['%s%d' % (e['hall'], e['index'])] = [clear((x, y, z), 2.4) for z in (e['top'] - 0.3, e['top'] + 2.0,
+                                                                                  e['top'] + 5.0)]
+    print('ARRIVE VIEW', out, flush=True)
+    return out
+
+
 def main():
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     random.seed(11)
-    build_a() if VAR == 'A' else build_b()
+    build_a() if VAR in ('A', 'A2') else build_b()
     b = kit.bm
     bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if A2:  # drop hidden bottoms: down-facing faces lying on the street (z 0) or on the square's floor (Z0)
+        dead = [f for f in b.faces if f.normal.z < -0.99 and
+                all(abs(v.co.z) < 0.03 or abs(v.co.z - Z0) < 0.03 for v in f.verts)]
+        bmesh.ops.delete(b, geom=dead, context='FACES_ONLY')
+        print('HIDDEN BOTTOMS REMOVED', len(dead), flush=True)
     bmesh.ops.triangulate(b, faces=b.faces, quad_method='BEAUTY', ngon_method='BEAUTY')
     sc = bpy.context.scene
     col = bpy.data.collections.new('square')
@@ -1002,6 +1159,8 @@ def main():
                 lo[k] = min(lo[k], v.co[k])
                 hi[k] = max(hi[k], v.co[k])
         print('  %-28s %6d' % (oname, n))
+    if VAR.startswith('A'):
+        LAYOUT['arrive_view'] = sightlines(b)
     LAYOUT['tris'] = tris
     LAYOUT['box'] = {'min': [round(v, 2) for v in lo], 'max': [round(v, 2) for v in hi]}
     LAYOUT['colors'] = {n: MATS[n][0] for n in MATS}

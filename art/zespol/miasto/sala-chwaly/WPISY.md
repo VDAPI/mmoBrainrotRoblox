@@ -98,3 +98,41 @@ tytułu. Na filarach końcowych jest godło sali, a na urnie proporzec. Ogień s
 6. `Data/Town/models.luau`: nowy obrys (A 55 x 45, B 64 x 44), `core` na całą płytę, `grid` z wysokością 0.8 w środku.
    Miejsce przy Arenie wybiera Producent. Wejście (-Y) powinno wychodzić na drogę od Areny.
 7. Opcjonalnie: NPC-herold w punkcie `npc` (np. przewodnik po rankingach). Dziś placu nie wymaga żadnego NPC.
+
+## A2 = A + poprawki krytyka (runda R07) (`vA2.glb`, `vA2.json`, rendery `vA2_1..4.png`, kontrola `vA2_5.png`)
+Budowa: `build.py --variant A2`. Pliki A i B zostają bez zmian.
+
+| | A | A2 | limit |
+|---|---|---|---|
+| Trójkąty | 19 154 | 19 955 | ≤ 20 000 |
+| Światła punktowe | 5 | 5 | ≤ 6 |
+| Obrys | 54.8 x 45.1 | 55.1 x 45.5 (cokół i pilastry tylnej ściany) | |
+| Wysokość | 22.4 | 23.0 (wieniec na attyce) | |
+
+1. **Ogień Czempionów**: zamiast „jajka” z 5 kolców są 3 skręcone stożki w gwiazdę (wys. 3.8 / 3.0 / 2.2): zewnętrzny
+   `ogien_zew` #FF8A3C (SmoothPlastic), środkowy `ogien_sr` #FFB04E (SmoothPlastic), tylko najmniejszy `ogien_jasny`
+   jest Neon. W misie leży ciemne łoże z węgla (`kamien_sadza`) zamiast świecącego dysku, a na brzegu misy jest
+   ciemnoczerwony pierścień żaru `zar_ciemny` #8E2414 (Neon).
+2. **Tylna ściana od ulicy**: cokół z ciemnego kamienia 1.2 z listwą i pasem mchu, 9 pilastrów co 24° (w osi co
+   drugiej kolumny wewnątrz) z bazami i kapitelami, ciemniejsze płyciny między nimi, brązowy pas na z 10.8–11.25
+   i pas sadzy pod gzymsem. Na attyce zamiast tarczy z mieczami stoi korona z B: złoty wieniec wokół skrzyżowanych
+   mieczy, dwustronny (znak na tle nieba także od tyłu). Brązowe tablice są na obu ścianach attyki, a 4 proporce
+   przeszły na x ±4.0 / ±5.8.
+3. **Wejście**: podstawy edykuł mają 16 zamiast 18.4, filary są węższe (1.5) i przylegają do ramy, środki stoją na
+   x ±15.8 i y -17.6 (wcześniej -16.4). Wewnętrzne krawędzie podstaw są na x ±7.8, czyli wejście ma 15.6 studa.
+   Z punktu `arrive` (oko na z 4.5) widać Ogień i posągi na wszystkich 8 cokołach. Sprawdza to raycast
+   w `build.py` (`arrive_view` w `vA2.json`; render `vA2_5.png` jest z y -30, oko 4.5). Wierzchy cokołów areny 2 i turnieju 2
+   częściowo zasłaniają cokoły 1, ale posągi są widoczne.
+4. **Znaki klas na chorągwiach**: wojownik ma teraz dwa skrzyżowane miecze (w A był jeden miecz z jelcem, który
+   czyta się jak krzyż), łowca ma łuk z nałożoną strzałą i grotem. Mag (kryształ) i kapłan (pierścień z promieniami)
+   bez zmian.
+5. Ukryte spody (ściany skierowane w dół, leżące na ulicy z = 0 albo na posadzce z = 0.8) są usunięte, to 395 ścian.
+
+Zmiany w integracji (dyrektor-tech) w stosunku do A:
+- `boards`: (∓15.8, -17.6, 6.4); światła tablic (∓15.8, -20.8 / -14.4, 9.2).
+- Kolizja edykuły: podstawa 16 x 4.6, filary 1.5 x 3.1 od 0.8 do 11.2 na x = środek ± 7.13; daszek i fronton
+  ±8.35. Tylna ściana od zewnątrz ma r do 25.7 (cokół) i 25.75–26.0 (pilastry, bazy).
+- Nowe klucze kolorów: `ogien_zew` #FF8A3C (SmoothPlastic), `ogien_sr` #FFB04E (SmoothPlastic), `zar_ciemny`
+  #8E2414 (Neon), `kamien_sadza` #3A3936 (Slate, z kit).
+- Render `vA2_4` ma inne światło: księżyc od strony ściany, a domy-zastępstwa są ukryte, bo w tym widoku zasłaniały
+  ścianę. Pozostałe ujęcia mają to samo światło co A.
