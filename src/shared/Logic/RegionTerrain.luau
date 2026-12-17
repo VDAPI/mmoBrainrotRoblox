@@ -324,7 +324,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- open world S1 prototype: the walked passes into this map (Logic/PassTerrain) and the map's world offset
 	local OPEN = options ~= nil and options.open == true
 	local PASSES: { PassTerrain.Pass } = if OPEN then PassTerrain.forMap(shape.map, true) else {}
-	local OFFSET = WorldLayout.offset(shape.map, true) or { x = 0, z = 0 }
+	local OFFSET = WorldLayout.offset(shape.map) or { x = 0, z = 0 }
 	if #PASSES == 0 then
 		OPEN = false
 	end

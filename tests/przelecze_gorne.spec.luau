@@ -502,7 +502,6 @@ for _, ID in IDS do
 		it("keep the generators' trees and rocks off the pass's floor (clearings)", function()
 			expect(#PassTerrain.clearings(A, true) > 5).toBe(true)
 			expect(#PassTerrain.clearings(B, true) > 5).toBe(true)
-			expect(#PassTerrain.clearings(A, false)).toBe(0)
 		end)
 	end)
 end
@@ -834,17 +833,6 @@ describe("Open world S5: the shortcuts' dangers (Data/WayDangers, Logic/PassDang
 			end
 		end
 		expect(PassDangers.zoneAt(0, 0, 0, true)).toBeNil()
-	end)
-
-	it("are none with the prototype off", function()
-		for _, mapId in REGIONS do
-			expect(#PassDangers.spawners(mapId, false)).toBe(0)
-		end
-		expect(#PassDangers.zones(false)).toBe(0)
-		for _, id in IDS do
-			local pass = assert(PassTerrain.get(id))
-			expect(#PassTerrain.forMap(pass.way.from, false)).toBe(0)
-		end
 	end)
 end)
 

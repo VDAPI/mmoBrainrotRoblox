@@ -468,6 +468,12 @@ local LIGHT = {
 
 local Maps: { [string]: MapDef } = {}
 
+-- The offset of a map of the one world (Data/WorldLayout; owner 2026-12-17: the only layout).
+local function world(id: string): { x: number, y: number, z: number }
+	local at = assert(WorldLayout.offset(id), id)
+	return { x = at.x, y = 0, z = at.z }
+end
+
 -- S134h: a scaled cave (Data/CaveShapes `scale`, Logic/CavePlan) is listed in plan units and drawn bigger: its size,
 -- spawn and dungeon entrance grow with it here, in one place.
 local function map(def: MapDef)
@@ -519,7 +525,7 @@ map({
 	zone = "yellow",
 	minLevel = 1,
 	maxLevel = 20,
-	offset = { x = 4000, y = 0, z = 0 },
+	offset = world("meadows"), -- the one world (Data/WorldLayout),
 	-- 2026-12-08: the square holding the free edge (Logic/MapRim; tests/maprim.spec: 2 * MeadowsTerrain.HALF)
 	size = { x = 2016, z = 2016 },
 	spawn = { x = -700, y = 4, z = 0 },
@@ -567,7 +573,7 @@ map({
 	zone = "yellow",
 	minLevel = 20,
 	maxLevel = 45,
-	offset = { x = 8000, y = 0, z = 0 },
+	offset = world("duskwood"), -- the one world (Data/WorldLayout),
 	size = { x = 1952, z = 1952 }, -- 2026-12-08: the land and its free edge (Logic/MapRim; Logic/RegionTerrain HALF)
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "forest",
@@ -616,7 +622,7 @@ map({
 	zone = "yellow",
 	minLevel = 45,
 	maxLevel = 70,
-	offset = { x = 12000, y = 0, z = 0 },
+	offset = world("ashen"), -- the one world (Data/WorldLayout),
 	size = { x = 1952, z = 1952 }, -- 2026-12-08: the land and its free edge (Logic/MapRim; Logic/RegionTerrain HALF)
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "desert",
@@ -661,7 +667,7 @@ map({
 	zone = "yellow",
 	minLevel = 70,
 	maxLevel = 100,
-	offset = { x = 16000, y = 0, z = 0 },
+	offset = world("frostpeak"), -- the one world (Data/WorldLayout),
 	size = { x = 1984, z = 1984 }, -- 2026-12-08: the land and its free edge (Logic/MapRim; Logic/RegionTerrain HALF)
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "snow",
@@ -888,33 +894,14 @@ map({
 	hidden = true,
 })
 
--- Open world S1 prototype (Data/WorldLayout): the city, the Meadows and Duskwood stand side by side.
--- `baseOffsets` keeps the offsets of the portal world (the live layout) for `origin` below.
-local baseOffsets: { [string]: { x: number, y: number, z: number } } = {}
-for id, def in Maps do
-	baseOffsets[id] = def.offset
-	local at = WorldLayout.offset(id)
-	if at then
-		def.offset = { x = at.x, y = def.offset.y, z = at.z }
-	end
-end
-
 return table.freeze({
 	byId = Maps,
 	get = function(id: string): MapDef?
 		return Maps[id]
 	end,
-	-- The map's world centre under the given layout (on = the open world prototype, nil = the running one); pure code
-	-- (Lune, where the prototype is off) asks for either layout, saved positions convert between them (S1).
-	origin = function(id: string, on: boolean?): { x: number, y: number, z: number }?
-		local base = baseOffsets[id]
-		if not base then
-			return nil
-		end
-		local at = WorldLayout.offset(id, on)
-		if at then
-			return { x = at.x, y = base.y, z = at.z }
-		end
-		return base
+	-- The map's world centre (its offset; kept for the open world's readers).
+	origin = function(id: string): { x: number, y: number, z: number }?
+		local def = Maps[id]
+		return if def then def.offset else nil
 	end,
 })

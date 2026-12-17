@@ -13,17 +13,13 @@ local Maps = require("../Data/Maps")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
 local TownTerrain = require("./TownTerrain")
-local WorldLayout = require("../Data/WorldLayout")
 
 local MapTerrain = {}
 
 -- Open world S4 (Data/Lands): a land of `mapId` under its map-relative point, with the land's terrain and the point
--- land-relative; nil off every land (and always with the prototype off). Required on first use: Logic/LandTerrain
+-- land-relative; nil off every land. Required on first use: Logic/LandTerrain
 -- reads the city's and the Meadows' terrain itself.
 local function landAt(mapId: string, x: number, z: number): (any, number, number)
-	if not WorldLayout.proto then
-		return nil, 0, 0
-	end
 	local at = Maps.origin(mapId)
 	if not at then
 		return nil, 0, 0

@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CameraClear = require(ReplicatedStorage.Shared.Logic.CameraClear)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
-local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local Respawn = require(ReplicatedStorage.Shared.Logic.Respawn)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
@@ -35,8 +34,8 @@ function WorldService.IsInsideMap(mapId: string, position: Vector3): boolean
 		and local_.Y < 500
 end
 
--- Open world S1 (Data/WorldLayout): IsInsideMap, or on a walked way that ends on this map (Logic/WorldRegions: the
--- gorge between the city and Duskwood lies outside both squares). Off: IsInsideMap alone.
+-- The one world (Data/WorldLayout): IsInsideMap, or on a walked way or a land of this map (Logic/WorldRegions: the
+-- gorge between the city and Duskwood lies outside both squares).
 function WorldService.IsInsideRegion(mapId: string, position: Vector3): boolean
 	if WorldService.IsInsideMap(mapId, position) then
 		return true
@@ -62,31 +61,6 @@ function WorldService.GetSpawnCFrame(mapId: string): CFrame
 	return CFrame.lookAt(ground, Vector3.new(map.offset.x, ground.Y, map.offset.z + 0.001))
 end
 
--- Open world S2 (Data/WorldLayout): a saved spot within REMOVED_REACH studs of a portal the layout leaves out (its
--- arch and field are gone; a shut city gate's passage keeps its barrier, Data/WorldLayout.PROTO_GATES_CLOSED) lands at
--- the city side of that gate, or on the ground where the region's portal stood. Nil anywhere else.
-local REMOVED_REACH = 24
-local function removedPortalLanding(mapId: string, x: number, z: number): CFrame?
-	local map = Maps.get(mapId)
-	if not map then
-		return nil
-	end
-	local lx, lz = x - map.offset.x, z - map.offset.z
-	for _, portal in Portals.removed() do
-		if portal.map == mapId and (lx - portal.x) ^ 2 + (lz - portal.z) ^ 2 <= REMOVED_REACH * REMOVED_REACH then
-			if portal.kind == "gate" then
-				for _, gate in Town.city.gates do
-					if gate.portal == portal.id then
-						return WorldService.GroundCFrame(mapId, gate.arrive[1], gate.arrive[2])
-					end
-				end
-			end
-			return WorldService.GroundCFrame(mapId, portal.x, portal.z)
-		end
-	end
-	return nil
-end
-
 -- Where to place a character returning to a saved location (falls back to the map spawn). Saved inside a
 -- dungeon -> in front of that dungeon's entrance; on a map that is not built -> the capital.
 function WorldService.ResolveLocation(mapId: string, x: number, y: number, z: number): CFrame
@@ -103,20 +77,10 @@ function WorldService.ResolveLocation(mapId: string, x: number, y: number, z: nu
 		return WorldService.GetSpawnCFrame(ServerMode.homeMap())
 	end
 	local position = Vector3.new(x, y, z)
-	if (x ~= 0 or y ~= 0 or z ~= 0) and not WorldService.IsInsideRegion(mapId, position) then
-		-- Open world S1/S2: saved positions are world studs and the prototype moves every region; a spot saved under
-		-- the other layout keeps its place on the map (Logic/WorldRegions.convertSaved)
-		local cx, cz = WorldRegions.convertSaved(mapId, x, z)
-		if cx and cz then
-			x, z = cx, cz
-			position = Vector3.new(x, y, z)
-		end
-	end
-	if x ~= 0 or y ~= 0 or z ~= 0 then
-		local landing = removedPortalLanding(mapId, x, z)
-		if landing then
-			return landing
-		end
+	if (x ~= 0 or y ~= 0 or z ~= 0) and not WorldRegions.savedOnMap(mapId, x, z) then
+		-- owner 2026-12-17 (the one world is the only layout): a spot saved under the old portal layout (the regions
+		-- 4000 studs apart) is not on its map any more: the map's arrival point (Logic/WorldRegions.savedOnMap)
+		return WorldService.GetSpawnCFrame(mapId)
 	end
 	if (x ~= 0 or y ~= 0 or z ~= 0) and WorldService.IsInsideMap(mapId, position) then
 		if mapId == "city" then

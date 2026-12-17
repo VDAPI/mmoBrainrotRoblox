@@ -192,6 +192,11 @@ function Grounds.homeOk(e: Env.Env, area: AreaTypes.Area, keep: Keep, x: number,
 	if not T.inside(x, z, 30) or T.rockAt(x, z) or T.lavaDistance(x, z) < Grounds.LAVA_GAP then
 		return false
 	end
+	-- 2026-12-17 (one world): off the slopes of a walked pass's corridor (Logic/PassTerrain), where no loop reaches
+	local _, info = T.sample(x, z)
+	if (info.pass or 0) > 0.05 then
+		return false
+	end
 	return MapTerrain.walkable(e.areas.map, x, z, AreaSpawns.CLIFF_CLEARANCE)
 end
 

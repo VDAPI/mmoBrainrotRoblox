@@ -16,8 +16,8 @@
 --     frost-killed trees, ice spikes; none above ~y 62 but the spikes); S134i the Elite II hideouts and S149b the
 --     world boss's barrow (Logic/WorldGen/WorldBossArena) before the trees.
 -- Also: gathering node placements by theme (`nodes`), life points (`life`), map sketch shapes (`sketch`).
--- Open world prototype (Data/WorldLayout.proto): the homes of the monsters on every hunting ground (Homes: dens,
--- nests, giant furniture, sigils, ruins...) after everything else; the live game builds none.
+-- Open world: the homes of the monsters on every hunting ground (Homes: dens, nests, giant furniture, sigils,
+-- ruins...) after everything else.
 
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
@@ -50,7 +50,6 @@ local TerrainLayers = require("./TerrainLayers")
 local Tundra = require("@self/Tundra")
 local Valley = require("@self/Valley")
 local WorldBossArena = require("./WorldGen/WorldBossArena")
-local WorldLayout = require("../Data/WorldLayout")
 local Wyrm = require("@self/Wyrm")
 
 local o = Kit.o
@@ -66,6 +65,7 @@ local TREE_LINE = 62 -- no trees above this height (ice spikes grow anywhere)
 
 local cache: { Build }? = nil
 local treeCache: { Flora.TreeInfo } = {}
+local homePlan: Homes.Plan? = nil
 local env: Env.Env? = nil
 
 local function envOf(): Env.Env
@@ -377,7 +377,8 @@ function FrostpeakGen.all(): { Build }
 	-- 2026-11-01: no rock on a cliff's lip, no tree with a wall in its crown (Logic/KitSeat)
 	KitSeat.prune(out, e.T.height, trees)
 	-- open world prototype: the monsters' homes last (Homes.plan keeps clear of every Build above), so nothing moves
-	local homes = Homes.plan(e, out, WorldLayout.proto)
+	local homes = Homes.plan(e, out, true)
+	homePlan = homes
 	for _, b in homes.builds do
 		table.insert(out, b :: any)
 	end
@@ -390,7 +391,13 @@ function FrostpeakGen.all(): { Build }
 	return out
 end
 
--- The generation's shared state (after `all`): what Homes.plan reads (tests plan the homes with the layout on).
+-- 2026-12-17 (one world): the monsters' homes `all` planned (Logic/FrostpeakGen/Homes), for the tests.
+function FrostpeakGen.homePlan(): Homes.Plan
+	FrostpeakGen.all()
+	return homePlan :: Homes.Plan
+end
+
+-- The generation's shared state (after `all`): what Homes.plan reads.
 function FrostpeakGen.env(): Env.Env
 	FrostpeakGen.all()
 	return envOf()

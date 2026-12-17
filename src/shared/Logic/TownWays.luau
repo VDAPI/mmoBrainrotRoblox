@@ -42,13 +42,13 @@ export type Cut = {
 
 -- The cuts of the layout (`on` = prototype; nil = the live flag). `ways` defaults to Data/WorldWays.
 function TownWays.cuts(on: boolean?, ways: { WorldWays.Way }?): { Cut }
-	local layout = if on == nil then WorldLayout.proto else on
+	local layout = if on == nil then true else on
 	local out: { Cut } = {}
 	if not layout then
 		return out
 	end
 	local half = Town.city.size / 2
-	local at = WorldLayout.offset("city", layout) or { x = 0, z = 0 }
+	local at = WorldLayout.offset("city") or { x = 0, z = 0 }
 	for _, way in ways or WorldWays do
 		local gate = nil :: string?
 		for _, w in WorldLayout.PROTO_WAYS do
@@ -56,7 +56,7 @@ function TownWays.cuts(on: boolean?, ways: { WorldWays.Way }?): { Cut }
 				gate = w.gate
 			end
 		end
-		if way.from ~= "city" or way.seamY == nil or gate == nil or not WorldLayout.gateOpen(gate, layout) then
+		if way.from ~= "city" or way.seamY == nil or gate == nil or not WorldLayout.gateOpen(gate) then
 			continue
 		end
 		local pts: { { number } } = {}

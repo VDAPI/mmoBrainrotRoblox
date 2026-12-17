@@ -1242,11 +1242,8 @@ local function passIcons(cached: Cached, layers: { [string]: Frame })
 	end
 end
 
--- The world canvas (built once; nil with the open world off).
+-- The world canvas (built once).
 local function buildWorld(): Cached?
-	if not WorldLayout.proto then
-		return nil
-	end
 	local started = os.clock()
 	local b = WorldMapView.bounds()
 	local sketch: MapSketch.Sketch = { size = { x = b.w, z = b.h }, shapes = {}, icons = {} }

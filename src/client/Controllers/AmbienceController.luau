@@ -315,7 +315,7 @@ local function step(dt: number)
 		mood = Ambience.roomMood(map, roomIndex) or Ambience.moodOf(map, nil)
 	end
 	-- open world: on a walked way both maps' moods, by the way's weight (WorldController.WayBlend)
-	local way = if WorldLayout.proto and map and forced ~= "off" then WorldController.WayBlend() else nil
+	local way = if map and forced ~= "off" then WorldController.WayBlend() else nil
 	local fromMood: Ambience.Mood?, toMood: Ambience.Mood? = nil, nil
 	-- S5: in a tunnel way the cave's mood by the depth in the rock (WorldController.WayBlend dark, look)
 	local caveMood: Ambience.Mood? = nil

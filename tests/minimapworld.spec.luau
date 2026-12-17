@@ -8,21 +8,6 @@ local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-describe("MinimapWorld off", function()
-	it("keeps one map and never crosses maps with the prototype off", function()
-		expect(MinimapWorld.inRange("city", 590, 0, 5000, false)).toEqual({ "city" })
-		expect(MinimapWorld.rectOf("city", false)).toBeNil()
-		local x, z = MinimapWorld.toLocal("city", 10, 20, "meadows", false)
-		expect(x).toBeNil()
-		expect(z).toBeNil()
-		local sx, sz = MinimapWorld.toLocal("city", 10, 20, "city", false)
-		expect(sx).toBe(10)
-		expect(sz).toBe(20)
-		expect(#MinimapWorld.labels("city", 590, 0, 300, false)).toBe(0)
-		expect(#MinimapWorld.passes(false)).toBe(0)
-	end)
-end)
-
 describe("MinimapWorld on", function()
 	it("puts the city's square round its centre", function()
 		local rect = assert(MinimapWorld.rectOf("city", true))

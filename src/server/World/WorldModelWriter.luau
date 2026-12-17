@@ -1,5 +1,5 @@
 --!strict
--- Open world (Data/WorldLayout `VaelOpenWorld`): places the landmark models of the regions and passes (Data/WorldModels,
+-- Open world (Data/WorldLayout): places the landmark models of the regions and passes (Data/WorldModels,
 -- Logic/WorldModels; swiat R03/R04, PLAN §9) once every terrain stands:
 --   * the base height: the lowest terrain under the placement's samples (rays down, water counted only where asked),
 --     less its sink, or its fixed height (a backdrop past the world's edge), measured once per server;
@@ -25,7 +25,6 @@ local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
 local TownModels = require(Shared.Util.TownModels)
-local WorldLayout = require(Shared.Data.WorldLayout)
 local WorldModels = require(Shared.Logic.WorldModels)
 
 local log = Log.new("WorldModelWriter")
@@ -289,9 +288,6 @@ end
 -- Places every imported model of the open world into Workspace.World.WorldModels (rebuilt from scratch: idempotent).
 -- Returns how many stand.
 function WorldModelWriter.writeAll(root: Instance, pace: (() -> ())?): number
-	if not WorldLayout.proto then
-		return 0
-	end
 	local old = root:FindFirstChild(WorldModelWriter.FOLDER)
 	if old then
 		old:Destroy()

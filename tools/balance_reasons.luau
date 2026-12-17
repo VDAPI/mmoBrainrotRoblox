@@ -13888,4 +13888,18 @@ for n = 1, 99 do
 	M.reasons[key] = list
 end
 
+-- one world (owner 2026-12-17: the open world is the only version): the hunting grounds' own groups (Logic/GroundSpawns,
+-- the herds) are live, so the kind shares of the areas changed; tools/contracts_gen.luau re-picked every contract's kind
+-- and kills from them (the rules unchanged)
+local ONE_WORLD = {
+	session = "2026-12-17",
+	why = "one world (owner 2026-12-17): the hunting grounds' groups are live, contracts_gen re-picked the kinds and kills from the new shares",
+}
+for n = 1, 99 do
+	local key = `Quests/Contracts:byId.contract_{n}.objectives[1].n`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, ONE_WORLD)
+	M.reasons[key] = list
+end
+
 return M

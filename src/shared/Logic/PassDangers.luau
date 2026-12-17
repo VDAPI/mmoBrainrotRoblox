@@ -29,7 +29,7 @@ export type Zone = {
 }
 
 local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
+	return if on == nil then true else on
 end
 
 -- The pass of a shortcut with dangers, nil when either map is not open under the layout.
@@ -38,7 +38,7 @@ local function passOf(wayId: string, on: boolean): PassTerrain.Pass?
 	if not pass then
 		return nil
 	end
-	if not WorldLayout.isOpen(pass.way.from, on) or not WorldLayout.isOpen(pass.way.to, on) then
+	if not WorldLayout.isOpen(pass.way.from) or not WorldLayout.isOpen(pass.way.to) then
 		return nil
 	end
 	return pass
@@ -82,7 +82,7 @@ function PassDangers.spawners(mapId: string, on: boolean?): { SpawnTypes.Spawner
 	if not layout then
 		return out
 	end
-	local offset = WorldLayout.offset(mapId, layout)
+	local offset = WorldLayout.offset(mapId)
 	if not offset then
 		return out
 	end

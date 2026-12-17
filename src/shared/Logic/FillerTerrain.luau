@@ -18,11 +18,8 @@ local RegionTerrain = require("./RegionTerrain")
 local TerrainLayers = require("./TerrainLayers")
 local TownTerrain = require("./TownTerrain")
 local WorldFiller = require("./WorldFiller")
-local Areas = require("../Data/Areas")
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
-local Shapes = require("../Data/Terrain")
-local WorldLayout = require("../Data/WorldLayout")
 
 local FillerTerrain = {}
 
@@ -61,9 +58,9 @@ export type Filler = {
 local smoothstep = TerrainLayers.smoothstep
 local fbm = TerrainLayers.fbm
 
--- The ground function of an open map in world studs under the layout (`on` explicit: Lune builds the open regions).
-local function mapHeight(mapId: string, on: boolean): HeightFn?
-	local at = Maps.origin(mapId, on)
+-- The ground function of an open map in world studs.
+local function mapHeight(mapId: string): HeightFn?
+	local at = Maps.origin(mapId)
 	if not at then
 		return nil
 	end
@@ -77,15 +74,7 @@ local function mapHeight(mapId: string, on: boolean): HeightFn?
 			return MeadowsTerrain.height(x - ox, z - oz)
 		end
 	end
-	local region: RegionTerrain.Terrain? = nil
-	if on == WorldLayout.proto then
-		region = RegionTerrain.get(mapId)
-	else
-		local shape, areas = Shapes.byMap[mapId], Areas.byMap[mapId]
-		if shape and areas then
-			region = RegionTerrain.new(shape, areas, { open = on })
-		end
-	end
+	local region: RegionTerrain.Terrain? = RegionTerrain.get(mapId)
 	if not region then
 		return nil
 	end
@@ -97,9 +86,9 @@ end
 
 local cache: { [boolean]: Filler } = {}
 
--- The filler under the layout (`on` nil = the running place). Built once per layout.
+-- The filler of the one world (`on` nil = true; false: none, tests). Built once.
 function FillerTerrain.get(on: boolean?): Filler
-	local layout = if on == nil then WorldLayout.proto else on
+	local layout = if on == nil then true else on
 	local cached = cache[layout]
 	if cached then
 		return cached
@@ -125,9 +114,9 @@ function FillerTerrain.get(on: boolean?): Filler
 				table.insert(sources, { rect = r, height = landGround.worldHeight })
 				continue
 			end
-			local fn = mapHeight(r.id, layout)
+			local fn = mapHeight(r.id)
 			local def = Maps.get(r.id)
-			local at = Maps.origin(r.id, layout)
+			local at = Maps.origin(r.id)
 			if fn and def and at then
 				local h = def.size.x / 2
 				table.insert(squares, {

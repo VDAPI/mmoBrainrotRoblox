@@ -180,6 +180,9 @@ describe("Meadows data (S26)", function()
 
 	it("puts every monster group on dry, gentle ground at the ground's height", function()
 		for _, s in Spawns.byMap.meadows do
+			if s.under then
+				continue -- 2026-12-17 (one world): the tunnel's guards stand on its floor (tests/tunnelway)
+			end
 			local x, z = s.position.x, s.position.z
 			if not MapTerrain.walkable("meadows", x, z, AreaSpawns.CLIFF_CLEARANCE) then
 				error(`group {s.id} at {x}, {z} is not on walkable ground`)

@@ -1,5 +1,5 @@
 --!strict
--- Open world S2 (Data/WorldLayout `VaelOpenWorld`): writes the filler mountains between the maps' squares
+-- Open world S2 (Data/WorldLayout): writes the filler mountains between the maps' squares
 -- (Logic/WorldFiller: which points; Logic/FillerTerrain: the ground) and their invisible walls, so the world reads as
 -- one from the ground and on the minimap: no void in the gaps between squares or in the corners round the city.
 --   * terrain: 64-stud blocks over the open maps' bounding box on the world grid; a block with no filler column is
@@ -21,7 +21,6 @@ local Shared = ReplicatedStorage.Shared
 local FillerTerrain = require(Shared.Logic.FillerTerrain)
 local Log = require(Shared.Util.Log)
 local WorldFiller = require(Shared.Logic.WorldFiller)
-local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("FillerWriter")
 
@@ -62,9 +61,6 @@ end
 
 -- Writes the filler and its walls under `root` (Workspace.World). Returns the number of terrain blocks written.
 function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
-	if not WorldLayout.proto then
-		return 0
-	end
 	local started = os.clock()
 	local filler = FillerTerrain.get()
 	local terrain = Workspace.Terrain

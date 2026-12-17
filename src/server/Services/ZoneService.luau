@@ -71,12 +71,12 @@ local function contains(part: BasePart, position: Vector3): boolean
 	return math.abs(localPos.X) <= half.X and math.abs(localPos.Y) <= half.Y and math.abs(localPos.Z) <= half.Z
 end
 
--- Open world S1 (Data/WorldLayout): in the continuous world the map comes from the position (Logic/WorldRegions,
+-- The one world (Data/WorldLayout): in the continuous world the map comes from the position (Logic/WorldRegions,
 -- RegionWatcherService), not from the zone volumes: a volume of another open map is skipped (the square volumes of
 -- the Meadows and Duskwood touch the city; without this the zone would switch maps at the volume's edge, ahead of
--- the watcher's hysteresis, or keep the Meadows' zone back in the city). Off: every volume counts, as before.
+-- the watcher's hysteresis, or keep the Meadows' zone back in the city).
 local function skipVolume(volumeMap: string, map: string): boolean
-	return WorldLayout.proto and volumeMap ~= map and WorldLayout.isOpen(volumeMap) and WorldLayout.isOpen(map)
+	return volumeMap ~= map and WorldLayout.isOpen(volumeMap) and WorldLayout.isOpen(map)
 end
 
 -- Zone at a world position on `map`: the smallest volume containing the point, else the map's own zone.
@@ -108,7 +108,7 @@ end
 -- position (a monster's, a hit's) on an open map first finds its map (Logic/WorldRegions; `fallbackMap` breaks ties).
 function ZoneService.ZoneAt(position: Vector3, fallbackMap: string): ZoneState
 	local map = fallbackMap
-	if WorldLayout.proto and WorldLayout.isOpen(map) then
+	if WorldLayout.isOpen(map) then
 		map = WorldRegions.mapAt(position.X, position.Z, map)
 	end
 	return zoneOn(position, map)

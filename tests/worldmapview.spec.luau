@@ -8,12 +8,6 @@ local WorldWays = require("../src/shared/Data/WorldWays")
 local WorldMapView = require("../src/shared/Logic/WorldMapView")
 
 T.describe("WorldMapView", function()
-	T.it("is empty with the open world off", function()
-		T.expect(#WorldMapView.regions(false)).toBe(0)
-		T.expect(#WorldMapView.passes(false)).toBe(0)
-		T.expect(#WorldMapView.roads(false)).toBe(0)
-	end)
-
 	T.it("places every open region at its world origin inside the bounds", function()
 		local regions = WorldMapView.regions(true)
 		T.expect(#regions).toBe(#WorldLayout.PROTO_OPEN)
@@ -63,14 +57,15 @@ T.describe("WorldMapView", function()
 		T.expect(WorldMapView.fogged("city", {}, "meadows", 1)).toBe(false)
 	end)
 
-	T.it("finds the region under a world point and shares canvases only in the open world", function()
+	T.it("finds the region under a world point and shares canvases between the open maps", function()
 		for _, r in WorldMapView.regions(true) do
 			T.expect(WorldMapView.regionAt(r.cx, r.cz, true)).toBe(r.id)
 		end
 		T.expect(WorldMapView.shares(WorldMapView.WORLD, "meadows", true)).toBe(true)
 		T.expect(WorldMapView.shares("city", "meadows", true)).toBe(true)
-		T.expect(WorldMapView.shares("city", "meadows", false)).toBe(false)
-		T.expect(WorldMapView.shares("meadows", "meadows", false)).toBe(true)
+		T.expect(WorldMapView.shares("meadows", "meadows")).toBe(true)
+		-- a cave keeps its own canvas
+		T.expect(WorldMapView.shares("city", "ashen_cave")).toBe(false)
 	end)
 
 	T.it("puts a neighbour's name inside its square", function()

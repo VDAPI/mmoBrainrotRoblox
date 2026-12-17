@@ -293,7 +293,7 @@ local function logSummary(mode: string)
 	end
 	local t = WorldBuilder.timing
 	print(WorldPerf.startupLine({ -- the line starts with WorldPerf.PREFIX
-		proto = WorldLayout.proto,
+		proto = true, -- owner 2026-12-17: the one world is the only layout
 		mode = mode,
 		startup = t.startup,
 		late = t.late,
@@ -381,7 +381,7 @@ function WorldBuilder.buildLate()
 	local lateStarted = os.clock()
 	-- open world S2: the filler mountains between the maps' squares and their walls (World/FillerWriter). First: they
 	-- keep every column that is not theirs, so the passes and the late maps write their own ground over them after
-	if WorldLayout.proto then
+	do
 		local started = os.clock()
 		building = "filler"
 		local ok, err = pcall(FillerWriter.writeAll, root, pacer())
@@ -391,9 +391,9 @@ function WorldBuilder.buildLate()
 			log:error("open world filler failed: %s", tostring(err))
 		end
 	end
-	-- open world S1 prototype: the walked passes' strips between the maps, their walls, the city edge's gaps
+	-- open world S1: the walked passes' strips between the maps, their walls, the city edge's gaps
 	-- (World/PassWriter; the strips need no map but the city's folder for the edge)
-	if WorldLayout.proto and WorldBuilder.built.city then
+	if WorldBuilder.built.city then
 		local started = os.clock()
 		building = "passes"
 		local ok, err = pcall(PassWriter.writeAll, root, pacer())
@@ -405,7 +405,7 @@ function WorldBuilder.buildLate()
 	end
 	-- open world S4: the lands a map owns outside its square (World/LandWriter; Mill Vale behind the city's west and
 	-- south gates), after the filler and the passes so their ground wins over the filler's margin
-	if WorldLayout.proto then
+	do
 		local started = os.clock()
 		building = "lands"
 		local ok, err = pcall(LandWriter.writeAll, root, pacer())
@@ -429,7 +429,7 @@ function WorldBuilder.buildLate()
 	end
 	table.clear(WorldBuilder.late)
 	-- open world S5: the tunnel ways cut through what the maps and the filler wrote (World/TunnelWriter), so last
-	if WorldLayout.proto then
+	do
 		local started = os.clock()
 		building = "tunnels"
 		local ok, err = pcall(TunnelWriter.writeAll, root, pacer())
@@ -440,7 +440,7 @@ function WorldBuilder.buildLate()
 		end
 	end
 	-- open world: the landmark models of the regions and passes (World/WorldModelWriter) once every terrain stands
-	if WorldLayout.proto then
+	do
 		building = "models"
 		local ok, err = pcall(WorldModelWriter.writeAll, root, pacer())
 		if not ok then
@@ -511,28 +511,28 @@ function WorldBuilder.rebuild(mapId: string): boolean
 	WorldBuilder.portals = portals
 	-- Gathering node models are owned by GatherService and stay in place.
 	local ok = buildMap(map, root, false)
-	if ok and WorldLayout.proto and PassWriter.touches(mapId) then
+	if ok and PassWriter.touches(mapId) then
 		-- open world S1: the cleared square reached into a pass's strip; the city's edge wall stands uncut again
 		local done, err = pcall(PassWriter.writeAll, root, pacer())
 		if not done then
 			log:error("open world passes failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
-	if ok and WorldLayout.proto and LandWriter.touches(mapId) then
+	if ok and LandWriter.touches(mapId) then
 		-- open world S4: the cleared square reached into a land (World/LandWriter)
 		local done, err = pcall(LandWriter.writeAll, root, pacer())
 		if not done then
 			log:error("open world lands failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
-	if ok and WorldLayout.proto and TunnelWriter.touches(mapId) then
+	if ok and TunnelWriter.touches(mapId) then
 		-- open world S5: the map's terrain and walls came back whole over its tunnels
 		local done, err = pcall(TunnelWriter.writeAll, root, pacer())
 		if not done then
 			log:error("open world tunnels failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
-	if ok and WorldLayout.proto then
+	if ok then
 		-- the landmark models' pads came back as the map's own ground (their base heights are kept)
 		local done, err = pcall(WorldModelWriter.writeAll, root, pacer())
 		if not done then

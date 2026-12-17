@@ -14,7 +14,6 @@ local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local Net = require(ReplicatedStorage.Shared.Net)
-local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPerf = require(ReplicatedStorage.Shared.Logic.WorldPerf)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
@@ -61,7 +60,7 @@ local function stop()
 		print(`{WorldPerf.PREFIX} walk sampler was not running`)
 		return
 	end
-	for _, line in WorldPerf.summary(w, WorldLayout.proto) do
+	for _, line in WorldPerf.summary(w, true) do
 		print(line)
 	end
 end
@@ -131,9 +130,7 @@ local function start()
 		end)
 	)
 	print(
-		`{WorldPerf.PREFIX} walk sampler on (proto={if WorldLayout.proto then "on" else "off"}, streaming={tostring(
-			Workspace.StreamingEnabled
-		)}, {parts} parts in Workspace); /walkperf stop prints the summary`
+		`{WorldPerf.PREFIX} walk sampler on (proto=on, streaming={tostring(Workspace.StreamingEnabled)}, {parts} parts in Workspace); /walkperf stop prints the summary`
 	)
 end
 

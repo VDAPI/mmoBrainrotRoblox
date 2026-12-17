@@ -40,7 +40,7 @@ export type MapRow = {
 }
 
 export type Startup = {
-	proto: boolean, -- Workspace VaelOpenWorld
+	proto: boolean, -- the open world (always true since 2026-12-17; kept for the log line's shape)
 	mode: string, -- server mode (world, arena, ...)
 	startup: number, -- seconds of WorldBuilder.build (before the services start)
 	late: number, -- seconds of WorldBuilder.buildLate (in the background, pauses included)

@@ -119,7 +119,9 @@ local passes: { [string]: Pass } = {
 		mountains = { rise = 0.45, max = 40, amp = 12, scale = 110 },
 		reach = { core = 60, fade = 50 },
 		enter = { { 2, 0 }, { 3, 0.6 } },
-		leave = { { 14, 0.4 }, { 15, 0.6 } },
+		-- 2026-12-17 (one world): faded out in the slot (was 14.4..15.6), so Ashen's respawn and road 90 studs on keep
+		-- their own ground
+		leave = { { 14, 0.1 }, { 14, 0.9 } },
 		-- 2026-12-17: wider and longer for the burnt bridge's model beside the ford (Data/WorldModels burnt_ford: its
 		-- axis 28 studs left of the road, its abutments 34..50 studs up and down the way)
 		hollows = { { at = { 7, 0 }, half = 44, len = 100 } },

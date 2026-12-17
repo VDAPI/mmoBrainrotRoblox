@@ -47,7 +47,6 @@ local Shapes = require("../Data/Terrain")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
 local AshenPatrol = require("./AshenPatrol")
-local WorldLayout = require("../Data/WorldLayout")
 local TerrainLayers = require("./TerrainLayers")
 local Warcamp = require("@self/Warcamp")
 
@@ -374,7 +373,7 @@ end
 -- Every Build of the Ashen Wastes: the base list, with the open world layout on (Data/WorldLayout; `on` overrides
 -- it, tests) followed by the hunting grounds' homes (owner 2026-12-15, PLAN §10).
 function AshenGen.all(on: boolean?): { Build }
-	local use = if on == nil then WorldLayout.proto else on
+	local use = if on == nil then true else on
 	return if use then grounds().all else base()
 end
 

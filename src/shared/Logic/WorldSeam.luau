@@ -28,7 +28,7 @@ export type Square = { id: string, x: number, z: number, half: number } -- world
 export type Gap = { side: string, from: number, to: number } -- along the edge, map-relative (z on east/west, x else)
 
 local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
+	return if on == nil then true else on
 end
 
 -- World square of an open map under the layout (nil when the map is not part of the continuous world). S4: a land of
@@ -39,14 +39,14 @@ function WorldSeam.square(mapId: string, on: boolean?): Square?
 	if land then
 		return if layout then { id = land.id, x = land.x, z = land.z, half = land.half } else nil
 	end
-	if not WorldLayout.isOpen(mapId, layout) then
+	if not WorldLayout.isOpen(mapId) then
 		return nil
 	end
 	local def = Maps.byId[mapId]
 	if not def then
 		return nil
 	end
-	local at = WorldLayout.offset(mapId, layout) or { x = def.offset.x, z = def.offset.z }
+	local at = WorldLayout.offset(mapId) or { x = def.offset.x, z = def.offset.z }
 	return { id = mapId, x = at.x, z = at.z, half = def.size.x / 2 }
 end
 

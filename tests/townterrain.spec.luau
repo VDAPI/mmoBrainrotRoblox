@@ -1,10 +1,30 @@
 --!strict
 local T = require("./Test")
+local PassTerrain = require("../src/shared/Logic/PassTerrain")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
+local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownModels = require("../src/shared/Logic/TownModels")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
+local TownWays = require("../src/shared/Logic/TownWays")
 local Town = require("../src/shared/Data/Town")
 local vectors = require("./fixtures/cityHeights")
+
+local PASSES = PassTerrain.forMap("city")
+local CUTS = TownWays.cuts()
+local function openWorldGround(x: number, z: number): boolean
+	if TownGeom.inPoly(Town.city.wall, x, z) then
+		return false
+	end
+	local dWall = TownGeom.edgeDist(Town.city.wall, x, z)
+	for _, cut in CUTS do
+		local _, w = TownWays.apply(cut, x, z, 0, dWall, 0)
+		if w > 0 then
+			return true
+		end
+	end
+	local _, w = PassTerrain.overlay(PASSES, x, z, 0)
+	return w > 0 or z > 480
+end
 
 T.describe("TownTerrain", function()
 	T.it("matches the Python reference heights", function()
@@ -12,6 +32,11 @@ T.describe("TownTerrain", function()
 		for _, v in vectors do
 			-- 2026-12-16: the whole Blender buildings shape their own ground (Logic/TownModels, not in plan.py)
 			if TownModels.ground(v[1], v[2], 0) ~= nil then
+				continue
+			end
+			-- 2026-12-17 (one world): outside the walls the open world's ways reshape the plan's ground (the gates'
+			-- cuttings, Logic/TownWays; Wolf Gorge, Logic/PassTerrain; the south edge open onto Mill Vale), plan.py not
+			if openWorldGround(v[1], v[2]) then
 				continue
 			end
 			local h = TownTerrain.planHeight(v[1], v[2])

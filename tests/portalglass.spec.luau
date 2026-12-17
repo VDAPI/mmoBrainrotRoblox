@@ -119,36 +119,6 @@ describe("Portals: no Glass before a veil (studio review 2026-10-21)", function(
 		expect(checked >= 30).toBe(true)
 	end)
 
-	it("keeps Glass from both sides of the city gates' fields", function()
-		local builds = TownGen.all(Town.city, TownTerrain.heightAt) :: any
-		local veils: { Veil } = {}
-		for _, b in builds do
-			for _, piece in b.bp.pieces do
-				if piece.tag == "portal" then
-					local frame = ry(b.at.rot)
-					local w = apply(frame, piece.p)
-					local half = { piece.size[1] / 2 + 3, piece.size[2] / 2 + 2, DEPTH / 2 }
-					table.insert(veils, {
-						name = b.name,
-						x = b.at.x + w[1],
-						y = b.at.y + w[2],
-						z = b.at.z + w[3],
-						inv = transpose(mul(frame, piece.r)),
-						boxes = {
-							{ center = { 0, 0, -DEPTH / 2 }, half = half },
-							{ center = { 0, 0, DEPTH / 2 }, half = half },
-						},
-					})
-				end
-			end
-		end
-		expect(#veils).toBe(4)
-		local hits = glassBefore(veils, builds)
-		if #hits > 0 then
-			error(`city: Glass before a gate's field:\n{table.concat(hits, "\n")}`)
-		end
-	end)
-
 	it("hangs the Moss Cave's curtain behind the veil, before the dark hole, out of the arch", function()
 		local gen = assert(WorldGen.get("meadows"), "meadows generator")
 		local portal = assert(Portals.get("meadows_meadows_cave"), "the Moss Cave's mouth")

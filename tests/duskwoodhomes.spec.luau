@@ -1,7 +1,6 @@
 --!strict
 -- exp-bor (2026-12-17, docs/zespol/swiat/PLAN.md §10-§12): the Duskwood's hunting grounds as homes of their monsters,
--- open world only (Data/WorldLayout; the tests force the layout per map with RegionTerrain.forceLayout):
---   * the live map is unchanged: no scene, no extra relief, the same terrain,
+-- built with the open world (Data/WorldLayout; the only world since 2026-12-17):
 --   * every ground gets its scenes (DuskwoodGen/Homes) inside its area, on the ground, off the roads, the generated
 --     group points and the story places, within its part budget; the server's shell stays within Data/Maps maxParts,
 --   * the open world's relief (Data/Terrain/duskwood openRelief) roughens the flattest grounds, keeps off the roads
@@ -86,17 +85,6 @@ local function sd(T: any, rect: { number }): number
 end
 
 describe("Duskwood homes (exp-bor, open world only)", function()
-	it("leaves the live map without scenes or extra relief", function()
-		local T = assert(RegionTerrain.get("duskwood"))
-		expect(T.open).toBe(false)
-		for _, b in DuskwoodGen.all() do
-			if b.tag == "hunthome" then
-				error(`{b.name} on the live map`)
-			end
-		end
-		expect(next(DuskwoodGen.homeParts())).toBe(nil)
-	end)
-
 	it("gives every hunting ground its scenes within its part budget", function()
 		local snap = opened()
 		expect(snap.T.open).toBe(true)
@@ -171,7 +159,8 @@ end)
 describe("Duskwood open relief (exp-bor, PLAN §12 upland)", function()
 	it("roughens the flattest grounds and keeps every road as walkable as before", function()
 		local On = opened().T
-		local Off = assert(RegionTerrain.get("duskwood"))
+		-- (2026-12-17, one world: against the engine without the open world, `open` off)
+		local Off = RegionTerrain.new(SHAPE, DATA, { open = false })
 		for _, id in { "duskwood_crossroads", "duskwood_ruins", "duskwood_werethicket", "duskwood_witchmarsh" } do
 			local rect = areaOf(id).rect
 			if sd(On, rect) < sd(Off, rect) * 1.1 then

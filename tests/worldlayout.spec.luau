@@ -896,7 +896,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				T.expect(`{line} {string.find(fold, line, 1, true) ~= nil}`).toBe(`{line} true`)
 			end
 			local controller = fs.readFile("src/client/Controllers/WorldController.luau")
-			local merged = 'if both then { Text.now("portal.warnBoth", { level = target.minLevel }) } else warnings'
+			-- (2026-12-17, one world: no portal opens the picker any more; the portal's modal merges the two dangers)
+			local merged =
+				'Message = if both then Text.now("portal.warnBoth", { level = target.minLevel }) else warnings[1]'
 			T.expect(string.find(controller, merged, 1, true) ~= nil).toBe(true)
 			-- the touch rows stay touch targets
 			T.expect(WorldLayout.AREA_PICKER.compactRow >= 44).toBe(true)

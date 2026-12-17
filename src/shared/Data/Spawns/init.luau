@@ -15,7 +15,6 @@ local Packs = require("./Packs")
 local PassDangers = require("../Logic/PassDangers")
 local TunnelWay = require("../Logic/TunnelWay")
 local Types = require("@self/Types")
-local WorldLayout = require("./WorldLayout")
 
 export type Spawner = Types.Spawner
 
@@ -23,7 +22,7 @@ local byMap: { [string]: { Spawner } } = {}
 
 -- The herd spawners of a region map under the given layout (on = prototype); empty without pack data or with it off.
 local function herds(mapId: string, on: boolean?): { Spawner }
-	local use = if on == nil then WorldLayout.proto else on
+	local use = if on == nil then true else on
 	local data, def, map = Packs.byMap[mapId], Areas.byMap[mapId], Maps.get(mapId)
 	if not use or not data or not def or not map then
 		return {}
@@ -39,9 +38,7 @@ for mapId, data in Areas.byMap do
 		for _, spawner in AreaSpawns.lairs(data) do
 			table.insert(list, spawner)
 		end
-		if WorldLayout.proto then
-			list = GroundSpawns.apply(data, list)
-		end
+		list = GroundSpawns.apply(data, list)
 		for _, spawner in herds(mapId) do
 			table.insert(list, spawner)
 		end

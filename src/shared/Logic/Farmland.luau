@@ -13,7 +13,6 @@
 local Farmland = {}
 
 local DATA: any = require("../Data/Farmland")
-local WorldLayout = require("../Data/WorldLayout")
 
 export type Strip = {
 	x: number,
@@ -71,7 +70,7 @@ Farmland.CROPS = table.freeze({
 } :: { [string]: Crop })
 
 local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
+	return if on == nil then true else on
 end
 
 -- Whether a piece of the data with this layout field stands under the layout.

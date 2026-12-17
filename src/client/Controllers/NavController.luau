@@ -40,8 +40,7 @@
 --   * A monster's hit (the character's HP drops) stops the walk too, with a short note.
 --   * The trail is warm lamp dust (#FFB35C, the cold-dusk look) on the next Config.Nav.ahead studs, gone behind the
 --     player, and a column of light over the final target.
--- Open world S3 (audit R01 nawigacja P3-P6, 2026-12-17), only with the prototype on (WorldLayout.proto; off, all of
--- the above as it was): a target on another map follows MapRoute.route from the character itself (every
+-- Open world S3 (audit R01 nawigacja P3-P6, 2026-12-17; the one world is the only layout since 2026-12-17): a target on another map follows MapRoute.route from the character itself (every
 -- Config.Nav.routeEvery s, and at once when a road bend is reached): the leg's goal is the route's next point, a road
 -- bend or the way out, so the pathfinding and the walk go bend by bend along the road over the passes; the dust goes
 -- on past the path's end along the road's next bends (`roadTail`). The map change on a walked way neither stops nor
@@ -79,7 +78,6 @@ local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local Wagon = require(ReplicatedStorage.Shared.Logic.Wagon)
 local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
-local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
 local NavController = {
@@ -141,9 +139,6 @@ local travelling: string? = nil -- the portal id asked to travel by itself (one 
 -- Open world S1 (Logic/MapRoute kind "way"): the map a walk is crossing into on a walked way. No portal there: the
 -- walk goes on past the switch point and the map change (RegionWatcherService) neither stops nor delays it.
 local wayTo: string? = nil
--- The route's length after the way out on this map (MapRoute.length), cached per map and target.
-local restKey = ""
-local restLength = 0
 -- Open world S3: the route from the character (MapRoute.route), when and for what it was computed, the road's next
 -- bends after the leg's goal (dust only), the target a level warning was shown for.
 local route: { MapRoute.Waypoint }? = nil
@@ -962,7 +957,6 @@ local function step()
 	local goal: Vector3
 	local npcPosition: Vector3? = nil
 	local exit: MapRoute.Exit? = nil
-	local world = WorldLayout.proto
 	local roadExit: MapRoute.Exit? = nil -- S3: the route's next way out (the leg may end at a road bend before it)
 	if target.map == mapId then
 		finalGoal = true
@@ -974,7 +968,7 @@ local function step()
 			goal = offset + Vector3.new(target.x, 0, target.z)
 		end
 		NavTarget.Via:set(nil)
-	elseif world then
+	else
 		-- open world S3: the route's next point, a road bend or the way out
 		finalGoal = false
 		local leg = goalWorld
@@ -994,16 +988,6 @@ local function step()
 		if reached then
 			lastCompute = -math.huge -- the next bend's path at once
 		end
-	else
-		finalGoal = false
-		exit = MapRoute.nextExit(mapId, target.map, isOpen)
-		if not exit then
-			Toast.push(Text.now("nav.noRoute"), "warning", 4)
-			NavController.Clear()
-			return
-		end
-		goal = offset + Vector3.new(exit.x, 0, exit.z)
-		NavTarget.Via:set(exit.target)
 	end
 	-- a walk through a portal goes on on the next map (after the loading)
 	if resumeOn == mapId and os.clock() >= resumeAt and not Fusion.peek(NavTarget.Walking) then
@@ -1023,26 +1007,14 @@ local function step()
 	-- the bar says the way to the target itself: to the way out, then the rest of the route (Logic/MapRoute)
 	local total = distance
 	local walkRoute = route
-	if world and not finalGoal and walkRoute then
+	if not finalGoal and walkRoute then
 		total = MapRoute.length(walkRoute) -- S3: the route starts at the character
-	elseif world then
+	else
 		NavRoute.Eta:set(distance / speed(h))
 		NavRoute.WarnLevel:set(nil)
 		NavRoute.WarnMap:set(nil)
 		NavRoute.Wagon:set(nil)
 		table.clear(roadTail)
-	elseif exit then
-		local key = `{mapId}>{targetKey(target)}`
-		if key ~= restKey then
-			restKey = key
-			local route = MapRoute.route(
-				{ map = mapId, x = exit.x, z = exit.z },
-				{ map = target.map, x = target.x, z = target.z },
-				isOpen
-			)
-			restLength = if route then MapRoute.length(route, 2) else 0
-		end
-		total += restLength
 	end
 	NavTarget.Distance:set(total)
 
@@ -1063,7 +1035,7 @@ local function step()
 			atPortal(exit)
 		end
 	end
-	local wayExit = if world then roadExit else exit
+	local wayExit = roadExit
 	wayTo = if wayExit and wayExit.kind == "way" and Fusion.peek(NavTarget.Walking) then wayExit.target else nil
 	if
 		exit
@@ -1218,7 +1190,6 @@ function NavController.Start()
 			wayTo = nil
 			goalKey = ""
 			hinted = ""
-			restKey = ""
 			routeKey = ""
 			return
 		end
@@ -1229,7 +1200,6 @@ function NavController.Start()
 		resumeAt = os.clock() + RESUME_DELAY
 		goalKey = ""
 		hinted = ""
-		restKey = ""
 		routeKey = ""
 	end)
 	-- Audit R01 P2 (owner: "Idź do" stops when a monster attacks): the character's HP drops while it walks.

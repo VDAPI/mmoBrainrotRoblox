@@ -8169,3 +8169,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   „chudy” zestaw (płyty upraw, rzędy tylko przy drogach i przysiółkach, bez płotów) i budżet `lands.spec` 3000 → 4200
   (dęby, studnie, wozy, stogi, strachy to modele Kit liczone kawałkami zastępczymi). Miasto: shell 5458 → 5793
   (budżet 5800 bez zmian: żywopłoty w mieście co 24 st.; mapa miasta: jedna linia na pas), start ~8550 przy `maxParts` 8800 (ostrzeżenie). Łąki (kwadrat na wschód) bez zmian: przy szwie jest kanion.
+- 2026-12-17 (świat, noc/jeden-swiat; właściciel 15:04 „gra wychodzi z otwartym światem”): otwarty świat to jedyna
+  wersja. Bez przełącznika `VaelOpenWorld` i flagi `WorldLayout.proto`; offsety `PROTO_OFFSETS` są offsetami `Data/Maps`;
+  z `Data/Portals` znikają portale między krainami i portale bram miasta (zostają jaskinie, ich wyjścia, lochy bossów),
+  bramy otwarte pieszo (Furtka Królicza dalej zamknięta barierą), bez wyboru obszaru „Dokąd?” przy portalu.
+- 2026-12-17 (jeden świat): postać zapisana w starym układzie (krainy co 4000 st.) ląduje w punkcie pojawienia się
+  swojej mapy, gdy jej pozycja nie leży na mapie (`WorldRegions.savedOnMap`: kwadrat mapy albo jej ziemia).
+- 2026-12-17 (jeden świat): legowiska Pustkowi omijają stoki przełęczy (`AshenGen/Grounds.homeOk`: waga przełęczy
+  ≤ 0,05), Spalony Bród gaśnie w szczelinie (`leave` 14.1..14.9 zamiast 14.4..15.6), żeby odrodzenie i droga Pustkowi
+  przy wejściu nie stały na zboczu 44°.

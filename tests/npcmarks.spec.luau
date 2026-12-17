@@ -43,6 +43,10 @@ describe("NpcMarks", function()
 			for _, side in Quests.Side.list do
 				sideGiver = sideGiver or side.giver == npcId
 			end
+			-- (2026-12-17, one world: the outposts' wagon quests are side quests too)
+			for _, wagon in Quests.Wagon.list do
+				sideGiver = sideGiver or wagon.giver == npcId
+			end
 			if not sideGiver then
 				count += 1
 			end

@@ -1,8 +1,7 @@
 --!strict
--- Open world (Data/WorldLayout on): the Meadows' hunting grounds as their monsters' homes (PLAN §10, §11):
+-- Open world (Data/WorldLayout; the only world since 2026-12-17): the Meadows' hunting grounds as their monsters' homes (PLAN §10, §11):
 -- Logic/GroundSpawns' groups (counts, sizes, posts, pack loops, ambush pairs, walking) and the set dressing of
 -- Logic/MeadowsGen/Grounds (inside its ground, off the roads, off the posts and loops, on the ground, in budget).
--- Everything here builds with the switch on; the live game (off) keeps its groups and Builds.
 
 local AreaProfiles = require("../src/shared/Data/AreaProfiles")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
@@ -56,11 +55,14 @@ local function distSeg(px: number, pz: number, ax: number, az: number, bx: numbe
 end
 
 describe("Meadows grounds: groups (open world)", function()
-	it("is off in the live game: Data/Spawns keeps the generated groups", function()
+	it("is the live list (one world, 2026-12-17): Data/Spawns holds the grounds' groups", function()
+		local n = 0
 		for _, s in Spawns.byMap.meadows do
-			expect(s.role).toBe(nil)
+			if s.tunnel == nil then -- the tunnels' groups (tests/tunnelway)
+				n += 1
+			end
 		end
-		expect(#Spawns.byMap.meadows).toBe(#generated())
+		expect(n).toBe(#ON)
 	end)
 
 	it("gives every ruled ground exactly its count, ~1.5-2x today's monsters (§11)", function()
@@ -243,7 +245,6 @@ describe("Meadows grounds: groups (open world)", function()
 end)
 
 describe("Meadows grounds: set dressing (open world)", function()
-	MeadowsGen.setOpenWorld(true)
 	local all = MeadowsGen.all()
 	local plan = Grounds.plan(true)
 	local scenes: { any } = {}
@@ -339,16 +340,4 @@ describe("Meadows grounds: set dressing (open world)", function()
 		end
 		expect(covers).toBe(4)
 	end)
-
-	it("draws nothing with the open world off", function()
-		MeadowsGen.setOpenWorld(false)
-		for _, b in MeadowsGen.all() do
-			expect(b.tag ~= "ground").toBe(true)
-		end
-		expect(#Grounds.plan(false).builds).toBe(0)
-		MeadowsGen.setOpenWorld(nil)
-	end)
 end)
-
--- the other specs see the live layout again
-MeadowsGen.setOpenWorld(nil)

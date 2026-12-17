@@ -1,16 +1,15 @@
 --!strict
 -- Mailboxes (audyt-spolecznosc 2026-12-15, P3; owner: "nothing should take a trip to the capital"): service points
--- of the mail besides the Auctioneer (Data/Npcs service "mail"). A mailbox stands on every way into a map (the landing
--- of each portal arch and city gate: the passes and the gates) and in the places where people live (next to an NPC of
--- a settlement). Collecting parcels and sending gold or items works at any of them (MailService, MarketController).
+-- of the mail besides the Auctioneer (Data/Npcs service "mail"). A mailbox stands in the places where people live (next
+-- to an NPC of a settlement). Owner 2026-12-17: the portals between the regions and at the city's gates are gone with
+-- the one world, and with them the mailboxes on their landings (kind "pass" stays for spots of EXTRA).
+-- Collecting parcels and sending gold or items works at any of them (MailService, MarketController).
 --
 -- The world is being rebuilt into one continuous land: the points are data only, anchored to what already moves
--- with it (the portals' landings, NPCs), so a new layout moves the mailboxes too; a spot of its own is a `{ map, x, z }`
+-- with it (the NPCs), so a new layout moves the mailboxes too; a spot of its own is a `{ map, x, z }`
 -- entry in EXTRA. Nothing here shapes the terrain (MailService only stands a small model on the ground).
 
-local Maps = require("./Maps")
 local Npcs = require("./Npcs")
-local Portals = require("./Portals")
 
 export type Mailbox = {
 	id: string,
@@ -36,8 +35,6 @@ local BY_NPC: { { npc: string, dx: number, dz: number } } = {
 -- Spots of their own (map-relative); empty until the new world places some by hand.
 local EXTRA: { { id: string, map: string, x: number, z: number } } = {}
 
--- Passes and gates: this far aside from the landing (the landing itself stays free for arrivals).
-local PASS_ASIDE = 9
 -- Two points of one map closer than this are one mailbox (the first kept).
 local MERGE = 60
 
@@ -76,16 +73,6 @@ for _, spot in BY_NPC do
 			z = def.position.z + spot.dz,
 			kind = "settlement",
 		})
-	end
-end
--- Every way into a map: the landing of a portal arch or a city gate (the target's spawn when it has no landing).
-for _, portal in Portals.list do
-	if portal.kind == "portal" or portal.kind == "gate" then
-		local target = Maps.get(portal.target)
-		local at = portal.arrive or (if target then { x = target.spawn.x, z = target.spawn.z } else nil)
-		if at then
-			add({ id = `pass_{portal.id}`, map = portal.target, x = at.x + PASS_ASIDE, z = at.z, kind = "pass" })
-		end
 	end
 end
 for _, spot in EXTRA do

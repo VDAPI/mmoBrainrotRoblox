@@ -118,7 +118,7 @@ describe("Frost Peaks: data", function()
 		end
 	end)
 
-	it("keeps the cave mouths and the portals where they were", function()
+	it("keeps the cave mouths where they were, and no region portal", function()
 		local caves = {
 			{ "frostpeak_grotto", -300, -745, 180 },
 			{ "frostpeak_hold", 300, -745, 180 },
@@ -131,12 +131,9 @@ describe("Frost Peaks: data", function()
 			expect(e.z).toBe(c[3])
 			expect(e.rot).toBe(c[4])
 		end
-		-- 2026-12-08: the portals moved to the ends of the free edge's passes (Data/Terrain/frostpeak `portals`)
-		local portals: { [string]: { number } } = { frostpeak_ashen = { -904, 2 }, frostpeak_city = { -904, 160 } }
-		for id, p in portals do
-			local portal = assert(Portals.get(id), id)
-			expect(portal.x).toBe(p[1])
-			expect(portal.z).toBe(p[2])
+		-- owner 2026-12-17: no region portal any more (the one world is walked); only the caves' stand on the map
+		for _, portal in Portals.onMap(DATA.map) do
+			expect({ portal.id, portal.kind }).toEqual({ portal.id, "cave" })
 		end
 	end)
 
@@ -246,7 +243,7 @@ describe("Frost Peaks: terrain", function()
 	end)
 
 	it("is deterministic", function()
-		local other = RegionTerrain.new(SHAPE, DATA)
+		local other = RegionTerrain.new(SHAPE, DATA, { open = true })
 		for _, p in { { 0, 0 }, { 60, -280 }, { 166, 584 }, { -560, 612 }, { 690, -650 }, { 745, 0 } } do
 			expect(other.height(p[1], p[2])).toBe(T.height(p[1], p[2]))
 			expect(other.material(p[1], p[2])).toBe(T.material(p[1], p[2]))
@@ -1003,7 +1000,8 @@ describe("Frost Peaks: story places (S105)", function()
 		-- S149b: the one adamantite vein that grew in the world boss's barrow grows outside it now (-4923, 738 before)
 		-- (studio review 2026-10-21: one fishing spot moved 4 studs west and 2 south, Logic/FishingSpots: -4773 / 814)
 		-- (2026-12-08: the free edge's cliffs took the places of a few nodes by the old border, Logic/MapRim)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4929, 976, 2719, 169
+		-- (2026-12-17, one world: the passes' floors and the homes moved a few nodes: -4929 / 976 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6126, 1179, 2719, 169
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1302,6 +1300,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 					continue -- 2026-12-08: boulders at the foot of the free edge (WorldGen/RimScree)
 				elseif string.match(b.name, "^Detail_") then
 					continue -- W20: the map plan's secrets (FrostpeakGen/Details), after everything
+				elseif string.match(b.name, "^Home_") then
+					continue -- 2026-12-17 (one world): the hunting grounds' homes (FrostpeakGen/Homes)
 				elseif b.under then
 					continue -- 2026-12-08: the walk-in caves (WorldGen/Tunnel)
 				elseif b.tag ~= "lair" and b.tag ~= "worldBossArena" then -- S134i: the Elite II hideouts; S149b the barrow
@@ -1315,7 +1315,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- S149b: two rocks stood in the world boss's barrow (Rocks_dragontemple_4, Rocks_icefort_5): 365 before
 			-- 2026-12-08: ten tree tiles of the ring past the old square (WorldGen/Flora `outer`), one shrub tile on the
 			-- valley's side by the narrower tongue of the little glacier
-			expect(others).toBe(363 + 11)
+			-- 2026-12-17 (one world): two rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
+			expect(others).toBe(363 + 11 - 2)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

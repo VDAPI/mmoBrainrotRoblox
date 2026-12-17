@@ -1,11 +1,13 @@
 --!strict
--- S25: route between maps (Logic/MapRoute) and the portal data it uses (Data/Portals).
+-- S25: route between maps (Logic/MapRoute) and the portal data it uses (Data/Portals); since 2026-12-17 the open
+-- maps are one world joined by walked ways (Data/WorldWays), portals lead only into caves and dungeons.
 
 local Areas = require("../src/shared/Data/Areas")
 local MapRoute = require("../src/shared/Logic/MapRoute")
 local Maps = require("../src/shared/Data/Maps")
 local Portals = require("../src/shared/Data/Portals")
 local Town = require("../src/shared/Data/Town")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldRegions = require("../src/shared/Logic/WorldRegions")
 local Test = require("./Test")
 
@@ -47,26 +49,25 @@ describe("MapRoute", function()
 	end)
 
 	it("the next exit stands on the start map and leads along the route", function()
-		local exit = MapRoute.nextExit("duskwood", "city")
+		-- 2026-12-17 (one world): between the open maps the exits are the walked ways, into a cave its portal
+		local exit = MapRoute.nextExit("duskwood_den", "city")
 		assert(exit, "exit")
-		expect(exit.id).toBe("duskwood_city")
 		local portal = Portals.get(exit.id)
 		assert(portal, "portal")
-		expect(portal.map).toBe("duskwood")
+		expect(portal.map).toBe("duskwood_den")
 		expect({ exit.x, exit.z }).toEqual({ portal.x, portal.z })
-		-- From the city to a cave of the second region: through Duskwood's gate first.
 		expect(MapRoute.path("city", "duskwood_den")).toEqual({ "city", "duskwood", "duskwood_den" })
 		local first = MapRoute.nextExit("city", "duskwood_den")
 		assert(first, "first")
-		expect(first.kind).toBe("gate")
+		expect(first.kind).toBe("way")
 	end)
 
 	it("skips maps that are not open", function()
 		local function open(id: string): boolean
 			return id ~= "duskwood"
 		end
-		-- Without Duskwood the Ashen Wastes are still reachable straight from the city gate.
-		expect(MapRoute.path("city", "ashen", open)).toEqual({ "city", "ashen" })
+		-- Without Duskwood the Ashen Wastes are still reachable through the Meadows (the Stara Sztolnia tunnel).
+		expect(MapRoute.path("city", "ashen", open)).toEqual({ "city", "meadows", "ashen" })
 		expect(MapRoute.path("city", "duskwood", open)).toBeNil()
 		expect(MapRoute.path("city", "duskwood_den", open)).toBeNil()
 		expect(MapRoute.nextExit("city", "duskwood", open)).toBeNil()
@@ -77,7 +78,8 @@ describe("MapRoute", function()
 		for _ = 1, 5 do
 			expect(MapRoute.path("frostpeak_hold", "meadows_burrow")).toEqual(a)
 		end
-		expect(a).toEqual({ "frostpeak_hold", "frostpeak", "city", "meadows", "meadows_burrow" })
+		-- (2026-12-17, one world: on foot over the passes, no portal from the Frost Peaks to the city)
+		expect(a).toEqual({ "frostpeak_hold", "frostpeak", "ashen", "duskwood", "city", "meadows", "meadows_burrow" })
 	end)
 
 	it("reaches the boss chambers through the dungeon gate", function()
@@ -95,15 +97,21 @@ describe("MapRoute", function()
 	it("a route lists the way out and the landing on every map, then the goal", function()
 		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood_den", x = 5, z = 7 })
 		assert(route, "route")
-		local maps = {}
+		-- (2026-12-17, one world: the walked way's bends on the city and Duskwood, then the cave's portal)
+		local maps, exits = {}, {}
 		for _, point in route do
-			table.insert(maps, point.map)
+			if maps[#maps] ~= point.map then
+				table.insert(maps, point.map)
+			end
+			if point.exit then
+				table.insert(exits, point.exit)
+			end
 		end
-		expect(maps).toEqual({ "city", "city", "duskwood", "duskwood", "duskwood_den", "duskwood_den" })
-		local first = route[2].exit
-		assert(first, "exit")
-		expect(first.kind).toBe("gate")
-		expect(route[2].exit).toEqual(MapRoute.nextExit("city", "duskwood_den"))
+		expect(maps).toEqual({ "city", "duskwood", "duskwood_den" })
+		expect(#exits).toBe(2)
+		expect(exits[1].kind).toBe("way")
+		expect(exits[1]).toEqual(MapRoute.nextExit("city", "duskwood_den"))
+		expect(exits[2].kind).toBe("cave")
 		expect({ route[#route].x, route[#route].z }).toEqual({ 5, 7 })
 		-- the same map: the start and the goal, the straight leg between them
 		local here = MapRoute.route({ map = "meadows", x = 0, z = 0 }, { map = "meadows", x = 30, z = 40 })
@@ -122,13 +130,6 @@ describe("MapRoute", function()
 		}
 		expect(MapRoute.length(route)).toBe(15)
 		expect(MapRoute.length(route, 2)).toBe(10)
-	end)
-
-	it("a portal back to the city lands at its gate", function()
-		local portal = Portals.get("duskwood_city")
-		assert(portal and portal.arrive, "portal")
-		local x, z = MapRoute.arrival(portal)
-		expect({ x, z }).toEqual({ portal.arrive.x, portal.arrive.z })
 	end)
 
 	it("unknown maps have no route", function()
@@ -159,11 +160,11 @@ describe("Portals data", function()
 		expect(outside).toEqual({})
 	end)
 
-	it("every map link of Data/Maps has a portal", function()
+	it("every map link of Data/Maps has a portal (between two open maps: a walked way)", function()
 		local missing = {}
 		for id, map in Maps.byId do
 			for _, link in map.links do
-				local found = false
+				local found = WorldLayout.isOpen(id) and WorldLayout.isOpen(link)
 				for _, portal in Portals.onMap(id) do
 					if portal.target == link then
 						found = true
@@ -178,29 +179,15 @@ describe("Portals data", function()
 		expect(missing).toEqual({})
 	end)
 
-	it("city gates come from the city plan", function()
-		local portals = 0
+	it("no portal stands in a city gate and none joins two open maps (one world, 2026-12-17)", function()
 		for _, gate in Town.city.gates do
-			-- R06: the Rabbit Postern (Furtka Królicza) is a gate without a portal (docs/zespol/swiat/PLAN.md §13)
-			if not gate.portal then
-				expect(gate.target).toBe(nil)
-				continue
-			end
-			portals += 1
-			local portal = Portals.get(gate.portal)
-			assert(portal, gate.portal)
-			expect({ portal.map, portal.target, portal.x, portal.z }).toEqual({ "city", gate.target, gate.x, gate.z })
+			expect((gate :: any).portal).toBe(nil)
 		end
-		expect(portals).toBe(4)
-	end)
-
-	it("portals back to the city land inside its gate", function()
 		for _, portal in Portals.list do
-			if portal.target == "city" and portal.kind == "portal" then
-				local gate = Town.gate(portal.map)
-				assert(gate and portal.arrive, portal.id)
-				expect({ portal.arrive.x, portal.arrive.z }).toEqual({ gate.arrive[1], gate.arrive[2] })
-			end
+			expect({ portal.id, WorldLayout.isOpen(portal.map) and WorldLayout.isOpen(portal.target) }).toEqual({
+				portal.id,
+				false,
+			})
 		end
 	end)
 end)
@@ -217,7 +204,7 @@ describe("MapRoute in the open world (S3)", function()
 	end
 
 	it("walks from the city to Frostpeak over the passes, not through portals", function()
-		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "frostpeak", x = 0, z = 0 }, nil, true)
+		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "frostpeak", x = 0, z = 0 })
 		assert(route, "route")
 		local ways = {}
 		for _, point in route do
@@ -232,29 +219,29 @@ describe("MapRoute in the open world (S3)", function()
 		expect(maps(route)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
 		-- every way's bends are on the route: far more points than the map changes
 		expect(#route > 30).toBe(true)
-		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
-		local first = MapRoute.nextExit("city", "frostpeak", nil, true)
+		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		local first = MapRoute.nextExit("city", "frostpeak")
 		assert(first, "first")
 		expect(first.id).toBe("wilczy_wawoz")
 	end)
 
 	it("starts at the way's first point from afar and joins it ahead from its corridor", function()
-		local geo = WorldRegions.way("wilczy_wawoz", true)
-		local city = Maps.origin("city", true)
+		local geo = WorldRegions.way("wilczy_wawoz")
+		local city = Maps.origin("city")
 		assert(geo and city, "geo")
-		local far = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood", x = 0, z = 0 }, nil, true)
+		local far = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood", x = 0, z = 0 })
 		assert(far, "far")
 		expect({ far[2].x, far[2].z }).toEqual({ geo.pts[1][1] - city.x, geo.pts[1][2] - city.z })
 		-- standing on the gorge's road by its 5th point: the next point is the 6th, never back to the gate
 		local sx, sz = geo.pts[5][1] - city.x + 1, geo.pts[5][2] - city.z
-		local near = MapRoute.route({ map = "city", x = sx, z = sz }, { map = "duskwood", x = 0, z = 0 }, nil, true)
+		local near = MapRoute.route({ map = "city", x = sx, z = sz }, { map = "duskwood", x = 0, z = 0 })
 		assert(near, "near")
 		expect({ near[2].x, near[2].z }).toEqual({ geo.pts[6][1] - city.x, geo.pts[6][2] - city.z })
 		expect(MapRoute.length(near) < MapRoute.length(far) + 1).toBe(true)
 	end)
 
 	it("caves stay portal links and the passes carry their land's level", function()
-		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood_den", x = 0, z = 0 }, nil, true)
+		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood_den", x = 0, z = 0 })
 		assert(route, "route")
 		local kinds = {}
 		for _, point in route do
@@ -267,20 +254,9 @@ describe("MapRoute in the open world (S3)", function()
 		local level, mapId = MapRoute.wayLevel(route)
 		expect(level).toBe((Maps.get("duskwood") :: any).minLevel)
 		expect(mapId).toBe("duskwood")
-		local high = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "frostpeak", x = 0, z = 0 }, nil, true)
+		local high = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "frostpeak", x = 0, z = 0 })
 		assert(high, "high")
 		expect((MapRoute.wayLevel(high))).toBe((Maps.get("frostpeak") :: any).minLevel)
-	end)
-
-	it("off, the route is the portal one", function()
-		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "frostpeak", x = 0, z = 0 }, nil, false)
-		assert(route, "route")
-		expect((MapRoute.wayLevel(route))).toBe(0)
-		for _, point in route do
-			if point.exit then
-				expect(point.exit.kind ~= "way").toBe(true)
-			end
-		end
 	end)
 end)
 

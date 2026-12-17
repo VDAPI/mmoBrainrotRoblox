@@ -1,5 +1,5 @@
 --!strict
--- "Where am I" in the open world (S1 prototype, docs/zespol/swiat/PLAN.md §4, Data/WorldLayout): the map of a world
+-- "Where am I" in the one world (docs/zespol/swiat/PLAN.md §4, Data/WorldLayout): the map of a world
 -- point. Shared by the server's RegionWatcherService (sets character.location.map), ZoneService (the map of a bare
 -- position), the client's WorldPos (way progress for the light and music blend, the detail of nearby maps),
 -- Logic/MapRoute (the walked ways as links) and the saved-position checks of CharacterService / WorldService.
@@ -15,8 +15,8 @@
 --      else the open map with the nearest square. Never nil.
 -- S4: a land of the open world (Data/Lands: Mill Vale south of the city) counts as a square of the map it belongs to
 -- in rules 2-4 (`squares` itself lists the maps alone: the minimap and the client detail work per map).
--- With the prototype off (`on` false) nothing moves: the current map comes back as it is.
--- Pure (Lune): the layout is explicit; `on` nil = the running place (WorldLayout.proto, false in Lune).
+-- A map off the one world (a cave, a dungeon, the arena) is never left by walking: `locate` keeps it.
+-- Pure (Lune). Owner 2026-12-17: the one world is the only layout (no `on` switch any more).
 
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
@@ -55,32 +55,26 @@ export type Place = {
 	switchT: number?, -- 0..1 where the map changes on that way
 }
 
-local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
-end
-
--- Squares of the open maps under the layout (world studs). Cached per layout.
-local squareCache: { [boolean]: { Square } } = {}
-function WorldRegions.squares(on: boolean?): { Square }
-	local layout = use(on)
-	local cached = squareCache[layout]
-	if cached then
-		return cached
+-- Squares of the open maps (world studs). Cached.
+local squareCache: { Square }? = nil
+function WorldRegions.squares(): { Square }
+	if squareCache then
+		return squareCache
 	end
 	local list: { Square } = {}
 	for _, id in WorldLayout.PROTO_OPEN do
 		local map = Maps.get(id)
-		local at = Maps.origin(id, layout)
-		if map and at then
+		if map then
+			local at = map.offset
 			table.insert(list, { id = id, cx = at.x, cz = at.z, hx = map.size.x / 2, hz = map.size.z / 2 })
 		end
 	end
-	squareCache[layout] = list
+	squareCache = list
 	return list
 end
 
-local function squareOf(id: string, on: boolean?): Square?
-	for _, sq in WorldRegions.squares(on) do
+local function squareOf(id: string): Square?
+	for _, sq in WorldRegions.squares() do
 		if sq.id == id then
 			return sq
 		end
@@ -88,20 +82,18 @@ local function squareOf(id: string, on: boolean?): Square?
 	return nil
 end
 
--- S4: the squares of the open world's lands (Data/Lands) under the layout, with the map each belongs to.
+-- S4: the squares of the open world's lands (Data/Lands), with the map each belongs to.
 export type LandSquare = Square & { map: string }
-local landCache: { [boolean]: { LandSquare } } = {}
-local function landSquares(on: boolean?): { LandSquare }
-	local layout = use(on)
-	local cached = landCache[layout]
-	if cached then
-		return cached
+local landCache: { LandSquare }? = nil
+local function landSquares(): { LandSquare }
+	if landCache then
+		return landCache
 	end
 	local list: { LandSquare } = {}
-	for _, land in Lands.active(layout) do
+	for _, land in Lands.active() do
 		table.insert(list, { id = land.id, map = land.map, cx = land.x, cz = land.z, hx = land.half, hz = land.half })
 	end
-	landCache[layout] = list
+	landCache = list
 	return list
 end
 
@@ -134,7 +126,7 @@ local function pointAt(pts: { { number } }, cum: { number }, s: number): (number
 	return p[1], p[2]
 end
 
-local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
+local function buildWay(way: WorldWays.Way): WayGeo
 	local pts = way.pts
 	local cum = { 0 }
 	for i = 2, #pts do
@@ -142,11 +134,11 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 		cum[i] = cum[i - 1] + math.sqrt(dx * dx + dz * dz)
 	end
 	local length = cum[#pts]
-	local fromSq, toSq = squareOf(way.from, on), squareOf(way.to, on)
+	local fromSq, toSq = squareOf(way.from), squareOf(way.to)
 	-- S4: a way into a land enters the land's square (Data/WorldWays `land`)
 	if way.land then
 		toSq = nil
-		for _, sq in landSquares(on) do
+		for _, sq in landSquares() do
 			if sq.id == way.land then
 				toSq = sq
 			end
@@ -194,28 +186,24 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 	}
 end
 
-local wayCache: { [boolean]: { WayGeo } } = {}
--- The walked ways with their lengths and switch points (empty with the prototype off).
-function WorldRegions.ways(on: boolean?): { WayGeo }
-	local layout = use(on)
-	local cached = wayCache[layout]
-	if cached then
-		return cached
+local wayCache: { WayGeo }? = nil
+-- The walked ways with their lengths and switch points.
+function WorldRegions.ways(): { WayGeo }
+	if wayCache then
+		return wayCache
 	end
 	local list: { WayGeo } = {}
-	if layout then
-		for _, way in WorldWays do
-			if #way.pts >= 2 then
-				table.insert(list, buildWay(way, layout))
-			end
+	for _, way in WorldWays do
+		if #way.pts >= 2 then
+			table.insert(list, buildWay(way))
 		end
 	end
-	wayCache[layout] = list
+	wayCache = list
 	return list
 end
 
-function WorldRegions.way(id: string, on: boolean?): WayGeo?
-	for _, geo in WorldRegions.ways(on) do
+function WorldRegions.way(id: string): WayGeo?
+	for _, geo in WorldRegions.ways() do
 		if geo.id == id then
 			return geo
 		end
@@ -249,9 +237,9 @@ function WorldRegions.pointOn(geo: WayGeo, along: number): (number, number)
 end
 
 -- The way whose corridor holds (x, z) (the nearest one), with the distance along it.
-function WorldRegions.wayAt(x: number, z: number, on: boolean?): (WayGeo?, number)
+function WorldRegions.wayAt(x: number, z: number): (WayGeo?, number)
 	local found: WayGeo?, foundAlong, foundDist = nil, 0, math.huge
-	for _, geo in WorldRegions.ways(on) do
+	for _, geo in WorldRegions.ways() do
 		local d, along = WorldRegions.project(geo, x, z)
 		if d <= geo.half + WorldRegions.MARGIN and d < foundDist then
 			found, foundAlong, foundDist = geo, along, d
@@ -261,15 +249,15 @@ function WorldRegions.wayAt(x: number, z: number, on: boolean?): (WayGeo?, numbe
 end
 
 -- The open map with the square nearest to (x, z) (S4: a land's square counts for its map).
-function WorldRegions.nearest(x: number, z: number, on: boolean?): string
+function WorldRegions.nearest(x: number, z: number): string
 	local best, bestD = WorldLayout.PROTO_OPEN[1], math.huge
-	for _, sq in WorldRegions.squares(on) do
+	for _, sq in WorldRegions.squares() do
 		local d = squareDistance(sq, x, z)
 		if d < bestD then
 			best, bestD = sq.id, d
 		end
 	end
-	for _, sq in landSquares(on) do
+	for _, sq in landSquares() do
 		local d = squareDistance(sq, x, z)
 		if d < bestD then
 			best, bestD = sq.map, d
@@ -279,13 +267,13 @@ function WorldRegions.nearest(x: number, z: number, on: boolean?): string
 end
 
 -- S4: the distance from (x, z) to the nearest square of `mapId` (its own or one of its lands'), math.huge without one.
-local function mapDistance(mapId: string, x: number, z: number, on: boolean?): number
+local function mapDistance(mapId: string, x: number, z: number): number
 	local best = math.huge
-	local own = squareOf(mapId, on)
+	local own = squareOf(mapId)
 	if own then
 		best = squareDistance(own, x, z)
 	end
-	for _, sq in landSquares(on) do
+	for _, sq in landSquares() do
 		if sq.map == mapId then
 			best = math.min(best, squareDistance(sq, x, z))
 		end
@@ -294,11 +282,11 @@ local function mapDistance(mapId: string, x: number, z: number, on: boolean?): n
 end
 
 -- The map of the world point (x, z) for a player now on `current` (rules at the top). Never nil.
-function WorldRegions.locate(x: number, z: number, current: string, on: boolean?): Place
-	if not use(on) then
+function WorldRegions.locate(x: number, z: number, current: string): Place
+	if not WorldLayout.isOpen(current) then
 		return { map = current }
 	end
-	local geo, along = WorldRegions.wayAt(x, z, on)
+	local geo, along = WorldRegions.wayAt(x, z)
 	if geo then
 		local map: string
 		if current == geo.from then
@@ -311,64 +299,64 @@ function WorldRegions.locate(x: number, z: number, current: string, on: boolean?
 		local length = math.max(geo.length, 1)
 		return { map = map, way = geo.id, along = along, t = along / length, switchT = geo.switch / length }
 	end
-	local here = squareOf(current, on)
+	local here = squareOf(current)
 	if here and inSquare(here, x, z, WorldRegions.HYSTERESIS) then
 		return { map = current }
 	end
-	for _, sq in landSquares(on) do
+	for _, sq in landSquares() do
 		if sq.map == current and inSquare(sq, x, z, WorldRegions.HYSTERESIS) then
 			return { map = current }
 		end
 	end
-	for _, sq in WorldRegions.squares(on) do
+	for _, sq in WorldRegions.squares() do
 		if inSquare(sq, x, z) then
 			return { map = sq.id }
 		end
 	end
-	for _, sq in landSquares(on) do
+	for _, sq in landSquares() do
 		if inSquare(sq, x, z) then
 			return { map = sq.map }
 		end
 	end
-	if mapDistance(current, x, z, on) <= WorldRegions.KEEP then
+	if mapDistance(current, x, z) <= WorldRegions.KEEP then
 		return { map = current }
 	end
-	return { map = WorldRegions.nearest(x, z, on) }
+	return { map = WorldRegions.nearest(x, z) }
 end
 
 -- The map alone (`locate` without the way's details).
-function WorldRegions.mapAt(x: number, z: number, current: string, on: boolean?): string
-	return WorldRegions.locate(x, z, current, on).map
+function WorldRegions.mapAt(x: number, z: number, current: string): string
+	return WorldRegions.locate(x, z, current).map
 end
 
 -- True when (x, z) belongs to `mapId` in the open world: inside its square or on a way with that end. Saved positions
 -- (CharacterService) and their checks on load (WorldService.ResolveLocation) use it.
-function WorldRegions.belongs(mapId: string, x: number, z: number, on: boolean?): boolean
-	if not WorldLayout.isOpen(mapId, use(on)) then
+function WorldRegions.belongs(mapId: string, x: number, z: number): boolean
+	if not WorldLayout.isOpen(mapId) then
 		return false
 	end
-	local sq = squareOf(mapId, on)
+	local sq = squareOf(mapId)
 	if sq and inSquare(sq, x, z) then
 		return true
 	end
-	for _, land in landSquares(on) do
+	for _, land in landSquares() do
 		if land.map == mapId and inSquare(land, x, z) then
 			return true
 		end
 	end
-	local geo = WorldRegions.wayAt(x, z, on)
+	local geo = WorldRegions.wayAt(x, z)
 	return geo ~= nil and (geo.from == mapId or geo.to == mapId)
 end
 
 -- Open maps whose square lies within `radius` (default NEAR) of (x, z), `current` first (client detail: the map left
--- behind stays built while near). Only `current` with the prototype off.
-function WorldRegions.near(x: number, z: number, current: string, on: boolean?, radius: number?): { string }
+-- behind stays built while near). Only `current` off the one world.
+function WorldRegions.near(x: number, z: number, current: string, radius: number?): { string }
 	local list = { current }
-	if not use(on) or not WorldLayout.isOpen(current, true) then
+	if not WorldLayout.isOpen(current) then
 		return list
 	end
 	local reach = radius or WorldRegions.NEAR
-	for _, sq in WorldRegions.squares(on) do
+	for _, sq in WorldRegions.squares() do
 		if sq.id ~= current and squareDistance(sq, x, z) <= reach then
 			table.insert(list, sq.id)
 		end
@@ -379,53 +367,49 @@ end
 -- True when the world point (x, z) is land of the continuous world other than `ownMap`'s own square: inside another
 -- open map's square or on a walked way, each grown by `pad` studs, or on the filler mountains between the squares
 -- (S2, Logic/WorldFiller: the point or one `pad` studs off it on an axis) (HorizonController: the painted land past a
--- map's edge must not stand on the neighbour's ground, in the gorge or in the mountains). False with the prototype off.
-function WorldRegions.covered(x: number, z: number, ownMap: string, pad: number, on: boolean?): boolean
-	if not use(on) or not WorldLayout.isOpen(ownMap, true) then
+-- map's edge must not stand on the neighbour's ground, in the gorge or in the mountains). False off the one world.
+function WorldRegions.covered(x: number, z: number, ownMap: string, pad: number): boolean
+	if not WorldLayout.isOpen(ownMap) then
 		return false
 	end
-	for _, sq in WorldRegions.squares(on) do
+	for _, sq in WorldRegions.squares() do
 		if sq.id ~= ownMap and inSquare(sq, x, z, pad) then
 			return true
 		end
 	end
 	-- S4: a land is real ground for every map's horizon, its own map's too (it lies outside that map's square)
-	for _, sq in landSquares(on) do
+	for _, sq in landSquares() do
 		if inSquare(sq, x, z, pad) then
 			return true
 		end
 	end
-	for _, geo in WorldRegions.ways(on) do
+	for _, geo in WorldRegions.ways() do
 		local d = WorldRegions.project(geo, x, z)
 		if d <= geo.half + WorldRegions.MARGIN + pad then
 			return true
 		end
 	end
 	for _, p in { { 0, 0 }, { pad, 0 }, { -pad, 0 }, { 0, pad }, { 0, -pad } } do
-		if WorldFiller.isFiller(x + p[1], z + p[2], on) then
+		if WorldFiller.isFiller(x + p[1], z + p[2]) then
 			return true
 		end
 	end
 	return false
 end
 
--- A world point saved on `mapId` under one layout, moved to the other one (S1: saved positions are world studs, and
--- the prototype moves every region: S2 the Meadows, Duskwood, the Ashen Wastes and the Frost Peaks). Returns the point
--- under the running layout `on`, or nil when it was not inside that map's square under the other layout either (the
--- caller falls back to the map's spawn).
-function WorldRegions.convertSaved(mapId: string, x: number, z: number, on: boolean?): (number?, number?)
-	local layout = use(on)
+-- Owner 2026-12-17 (the one world is the only layout): whether a position saved on `mapId` still lies on that map: in
+-- its square, or (an open map) on one of its lands or a walked way ending on it. A position saved under the old portal
+-- layout (the regions 4000 studs apart, x 4000-16000) is not: the character lands at the map's arrival point instead
+-- (WorldService.ResolveLocation: the map's spawn). Caves, dungeons and the arena never moved.
+function WorldRegions.savedOnMap(mapId: string, x: number, z: number): boolean
 	local map = Maps.get(mapId)
-	local now = Maps.origin(mapId, layout)
-	local other = Maps.origin(mapId, not layout)
-	if not map or not now or not other or (now.x == other.x and now.z == other.z) then
-		return nil, nil
+	if not map then
+		return false
 	end
-	local lx, lz = x - other.x, z - other.z
-	if math.abs(lx) > map.size.x / 2 or math.abs(lz) > map.size.z / 2 then
-		return nil, nil
+	if math.abs(x - map.offset.x) <= map.size.x / 2 and math.abs(z - map.offset.z) <= map.size.z / 2 then
+		return true
 	end
-	return now.x + lx, now.z + lz
+	return WorldRegions.belongs(mapId, x, z)
 end
 
 return table.freeze(WorldRegions)

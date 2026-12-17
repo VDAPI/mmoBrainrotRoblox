@@ -1,6 +1,6 @@
 --!strict
--- Frost Peaks packs and patrols (open world prototype, docs/zespol/swiat/PLAN.md §10-§11; Logic/FrostPacks plans the
--- homes and routes, Data/Spawns adds them while Data/WorldLayout.proto is on). Every hunting ground gets 2-4 packs of
+-- Frost Peaks packs and patrols (open world, docs/zespol/swiat/PLAN.md §10-§11; Logic/FrostPacks plans the
+-- homes and routes, Data/Spawns adds them). Every hunting ground gets 2-4 packs of
 -- 4-8 on top of its groups (tests/frostpeak_homes.spec: about 1.5-2x the monsters of today per hunting ground), each
 -- in the way its monsters live:
 --   valley    ice wolf packs roam the spruce valley on wide loops, a mixed pack with leopards on a shorter one,

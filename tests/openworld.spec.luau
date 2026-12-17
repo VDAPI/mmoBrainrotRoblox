@@ -1,12 +1,11 @@
 --!strict
--- Open world S1 prototype (docs/zespol/swiat/PLAN.md §6 S1, Data/WorldLayout, Data/WorldWays): the layout with the
--- prototype on, read through the explicit `on = true` APIs (Lune never sees the Workspace flag):
+-- The one world (docs/zespol/swiat/PLAN.md §6, Data/WorldLayout, Data/WorldWays; owner 2026-12-17 the only layout):
 --   * no two map squares overlap; neighbouring open maps (facing each other with no third map between) touch, or a way
 --     runs across the gap between them, or the border is shut on purpose (SHUT),
 --   * every way starts at its city gate (or, from one region to the next, on its `from` region's land), ends on its
 --     region's land and crosses no third map,
---   * the portals a way replaces are the only ones that go; with the prototype off Data/Portals is today's; a city
---     gate opens exactly when a way starts there (the gates WorldLayout.PROTO_GATES_CLOSED shuts keep the barrier),
+--   * no portal joins two open maps (the region portals and the city gates' portals are gone); a city gate opens
+--     exactly when a way starts there (the gates WorldLayout.PROTO_GATES_CLOSED shuts keep the barrier),
 --   * where the city meets a region along a way the ground of both sides meets (within SEAM studs) and the way's
 --     floor is walkable (under MAX_SLOPE degrees).
 -- The height checks run only for ways whose terrain exists on the branch; until then they pass with a "pending"
@@ -159,12 +158,11 @@ end
 
 -- Height providers -------------------------------------------------------------------------------------------------
 
--- Floor of a map in world studs at its prototype offset: the ground, or the water's surface where the way crosses
+-- Floor of a map in world studs at its offset: the ground, or the water's surface where the way crosses
 -- water (the city's drawbridges over the moat, bridges and fords in the regions).
 local function mapHeight(mapId: string): HeightFn?
 	local at = protoOffset(mapId)
 	if mapId == "city" then
-		-- if the city's cut for a way reads WorldLayout.proto, give TownTerrain an explicit `on` and pass true here
 		return function(x, z)
 			return math.max(TownTerrain.heightAt(x - at.x, z - at.z), TownTerrain.WATER_LEVEL)
 		end
@@ -218,11 +216,6 @@ local GAP_HEIGHT: { [string]: HeightFn? } = {
 -- Whether a way's terrain is built on this branch (nil = ready, a string = why the height checks are pending).
 local READY: { [string]: () -> string? } = {
 	city_meadows = function()
-		-- the Meadows' cut canyon and the city's cutting are built only with the place's switch on (Lune: off); the
-		-- seam with the switch forced on is checked in tests/worldseam.spec
-		if not WorldLayout.proto then
-			return "the cut canyon needs the prototype switch (covered by tests/worldseam.spec)"
-		end
 		-- the Meadows' west canyon must run out to the map's edge where the way enters (today it ends at the portal)
 		local at = protoOffset("meadows")
 		local s = squares.meadows
@@ -243,12 +236,9 @@ local READY: { [string]: () -> string? } = {
 		if not GAP_HEIGHT.wilczy_wawoz then
 			return "Logic/PassTerrain (Wolf Gorge) is not on this branch yet"
 		end
-		-- the city's height function lays the gorge over its ground only with the place's switch on (Lune: off);
-		-- the joins with the switch forced on are checked in tests/passterrain.spec
-		if not WorldLayout.proto then
-			return "the city's gorge overlay needs the prototype switch (covered by tests/passterrain.spec)"
-		end
-		return nil
+		-- the joins of the city's gorge overlay are checked in tests/passterrain.spec (the city's plain height here
+		-- does not carry the gorge)
+		return "the city's gorge overlay (covered by tests/passterrain.spec)"
 	end,
 	-- S4: the ways into Mill Vale end on a land, not on the `to` map's square: tests/lands.spec checks the city's
 	-- cutting against the land's ground at the seam and the floor's slope
@@ -263,9 +253,6 @@ local READY: { [string]: () -> string? } = {
 		local why = terrainPending(wayById("spalony_brod"))
 		if why then
 			return why
-		end
-		if not WorldLayout.proto then
-			return "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
 		end
 		return nil
 	end,
@@ -282,23 +269,14 @@ local READY: { [string]: () -> string? } = {
 		if why then
 			return why
 		end
-		if not WorldLayout.proto then
-			return "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
-		end
 		return nil
 	end,
 	-- S5: the mountain shortcuts (their ground: tests/przelecze_gorne.spec)
 	wiszacy_most = function()
-		if not WorldLayout.proto then
-			return "the regions' pass overlay needs the prototype switch (covered by tests/przelecze_gorne.spec)"
-		end
-		return nil
+		return "the shortcut's own strip over the gap (covered by tests/przelecze_gorne.spec)"
 	end,
 	szlak_olbrzymow = function()
-		if not WorldLayout.proto then
-			return "the regions' pass overlay needs the prototype switch (covered by tests/przelecze_gorne.spec)"
-		end
-		return nil
+		return "the shortcut's own strip over the gap (covered by tests/przelecze_gorne.spec)"
 	end,
 }
 
@@ -502,17 +480,21 @@ describe("Open world S1: squares", function()
 		end
 	end)
 
-	it("only the open maps move", function()
+	it("the open maps stand at the one world's offsets (Data/Maps takes them)", function()
 		for id in WorldLayout.PROTO_OFFSETS do
-			expect({ id, WorldLayout.isOpen(id, true) }).toEqual({ id, true })
+			expect({ id, WorldLayout.isOpen(id) }).toEqual({ id, true })
 		end
 		for id, def in Maps.byId do
-			local at = WorldLayout.offset(id, true)
-			if not WorldLayout.isOpen(id, true) then
+			local at = WorldLayout.offset(id)
+			if not WorldLayout.isOpen(id) then
 				expect({ id, at }).toEqual({ id, nil })
 			elseif not at then
 				-- the city stays at its own offset
 				expect({ id, def.offset.x, def.offset.z }).toEqual({ id, 0, 0 })
+			end
+			if at then
+				expect({ id, def.offset.x, def.offset.z }).toEqual({ id, at.x, at.z })
+				expect(Maps.origin(id)).toEqual(def.offset)
 			end
 		end
 	end)
@@ -569,10 +551,8 @@ describe("Open world S1: ways", function()
 			if d > GATE_REACH then
 				error(`{w.id} starts {math.floor(d)} studs from gate {w.gate}`)
 			end
-			-- the gate's portal is one the way replaces, and the gate is open under the prototype only
-			expect({ w.id, WorldLayout.portalOff(gate.portal or "", true) }).toEqual({ w.id, true })
-			expect(WorldLayout.gateOpen(w.gate, true)).toBe(true)
-			expect(WorldLayout.gateOpen(w.gate, false)).toBe(false)
+			-- the gate is open (no portal, no barrier)
+			expect(WorldLayout.gateOpen(w.gate)).toBe(true)
 		end
 	end)
 
@@ -618,22 +598,16 @@ describe("Open world S1: ways", function()
 	end)
 end)
 
-describe("Open world S1: portals", function()
-	-- Data/Portals as it was before the prototype (2026-12-16): the prototype being off must leave it so.
-	local TODAY = {
+describe("Open world: portals (owner 2026-12-17: the one world is the only version)", function()
+	-- Data/Portals of the one world: the caves, their exits and the boss chambers (the region portals and the city
+	-- gates' portals are gone)
+	local NOW = {
 		"ashen_ashen_cave",
 		"ashen_ashen_lair",
 		"ashen_ashen_mine",
 		"ashen_cave_exit",
-		"ashen_city",
-		"ashen_duskwood",
-		"ashen_frostpeak",
 		"ashen_lair_exit",
 		"ashen_mine_exit",
-		"city_ashen",
-		"city_duskwood",
-		"city_frostpeak",
-		"city_meadows",
 		"dungeon_ashen",
 		"dungeon_ashen_exit",
 		"dungeon_duskwood",
@@ -642,18 +616,13 @@ describe("Open world S1: portals", function()
 		"dungeon_frostpeak_exit",
 		"dungeon_meadows",
 		"dungeon_meadows_exit",
-		"duskwood_ashen",
 		"duskwood_barrow_exit",
 		"duskwood_cave_exit",
-		"duskwood_city",
 		"duskwood_den_exit",
 		"duskwood_duskwood_barrow",
 		"duskwood_duskwood_cave",
 		"duskwood_duskwood_den",
-		"duskwood_meadows",
-		"frostpeak_ashen",
 		"frostpeak_cave_exit",
-		"frostpeak_city",
 		"frostpeak_frostpeak_cave",
 		"frostpeak_frostpeak_grotto",
 		"frostpeak_frostpeak_hold",
@@ -661,114 +630,56 @@ describe("Open world S1: portals", function()
 		"frostpeak_hold_exit",
 		"meadows_burrow_exit",
 		"meadows_cave_exit",
-		"meadows_city",
-		"meadows_duskwood",
 		"meadows_hideout_exit",
 		"meadows_meadows_burrow",
 		"meadows_meadows_cave",
 		"meadows_meadows_hideout",
 	}
 
-	local function ids(list: { Portals.Portal }): { string }
-		local out = {}
-		for _, p in list do
-			table.insert(out, p.id)
+	it("lists the caves' and chambers' portals only: none joins two open maps", function()
+		local ids = {}
+		for _, p in Portals.list do
+			table.insert(ids, p.id)
+			if WorldLayout.isOpen(p.map) and WorldLayout.isOpen(p.target) then
+				error(`{p.id} joins {p.map} and {p.target}, two maps of the one world`)
+			end
+			expect({ p.id, p.kind ~= "portal" and p.kind ~= "gate" }).toEqual({ p.id, true })
 		end
-		table.sort(out)
-		return out
-	end
-
-	it("with the prototype off (Lune, live) Data/Portals is today's: same count, same ids", function()
-		expect(WorldLayout.proto).toBe(false)
-		expect(ids(Portals.list)).toEqual(TODAY)
-		expect(#Portals.list).toBe(#TODAY)
-		for _, id in TODAY do
-			expect({ id, WorldLayout.portalOff(id) }).toEqual({ id, false })
-			expect({ id, WorldLayout.portalOff(id, false) }).toEqual({ id, false })
-		end
-		for _, gate in Town.city.gates do
-			expect({ gate.id, WorldLayout.gateOpen(gate.id) }).toEqual({ gate.id, false })
-		end
-		for id in Maps.byId do
-			expect({ id, WorldLayout.offset(id) }).toEqual({ id, nil })
-		end
+		table.sort(ids)
+		expect(ids).toEqual(NOW)
+		expect(Portals.onMap("city")).toEqual({})
+		-- the switch is gone: no Workspace attribute, no flag
+		local layout = fs.readFile("src/shared/Data/WorldLayout.luau")
+		expect(string.find(layout, "VaelOpenWorld", 1, true)).toBeNil()
+		expect((WorldLayout :: any).proto).toBeNil()
+		expect((WorldLayout :: any).portalOff).toBeNil()
 	end)
 
-	it("the prototype skips exactly the portals WorldLayout lists, and they exist today", function()
-		local listed = 0
-		for id in WorldLayout.PROTO_PORTALS_OFF do
-			listed += 1
-			if not Portals.get(id) then
-				error(`WorldLayout.PROTO_PORTALS_OFF names {id}, which is no portal`)
-			end
-		end
-		local kept: { Portals.Portal } = {}
-		for _, p in Portals.list do
-			if not WorldLayout.portalOff(p.id, true) then
-				table.insert(kept, p)
-			end
-		end
-		expect(#kept).toBe(#Portals.list - listed)
-		-- every skipped portal joins two open maps (a walked way stands in for it), every kept one does not
-		for _, p in Portals.list do
-			local joinsOpen = WorldLayout.isOpen(p.map, true) and WorldLayout.isOpen(p.target, true)
-			local off = WorldLayout.portalOff(p.id, true)
-			if off and not joinsOpen then
-				error(`{p.id} is skipped but does not join two open maps`)
-			end
-			if joinsOpen and not off then
-				local walked = false
-				for _, way in WorldWays do
-					walked = walked
-						or (way.from == p.map and way.to == p.target)
-						or (way.from == p.target and way.to == p.map)
-				end
-				if walked then
-					error(`{p.id} joins {p.map} and {p.target}, which a way joins, but is kept`)
-				end
-			end
-		end
-	end)
-
-	it("a city gate opens under the prototype exactly when its portal is skipped and it is not shut", function()
+	it("a city gate opens exactly when a way starts there and it is not shut", function()
 		local closed = WorldLayout.PROTO_GATES_CLOSED :: { [string]: boolean }
 		for _, gate in Town.city.gates do
-			local off = gate.portal ~= nil and WorldLayout.portalOff(gate.portal, true)
-			local open = off and not closed[gate.id]
-			expect({ gate.id, WorldLayout.gateOpen(gate.id, true) }).toEqual({ gate.id, open })
-		end
-		-- a shut gate is a real gate whose portal goes (no way of its own yet): no field, the barrier stays
-		local gates: { [string]: any } = {}
-		for _, gate in Town.city.gates do
-			gates[gate.id] = gate
-		end
-		for id in closed do
-			local gate = assert(gates[id], `PROTO_GATES_CLOSED names {id}, which is no city gate`)
-			expect({ id, WorldLayout.portalOff(gate.portal or "", true) }).toEqual({ id, true })
-			expect({ id, WorldLayout.gateOpen(id, true) }).toEqual({ id, false })
+			local walked = false
 			for _, way in WorldLayout.PROTO_WAYS do
-				if way.gate == id then
-					error(`{way.id} starts at the shut gate {id}: drop it from PROTO_GATES_CLOSED`)
-				end
+				walked = walked or way.gate == gate.id
 			end
+			local open = walked and not closed[gate.id]
+			expect({ gate.id, WorldLayout.gateOpen(gate.id) }).toEqual({ gate.id, open })
+			expect({ gate.id, (gate :: any).portal }).toEqual({ gate.id, nil })
 		end
+		-- the Rabbit Postern has no road: its barrier stays
+		expect(WorldLayout.gateOpen("southeast")).toBe(false)
 		-- S4: Brama Wilcza and Brama Młyńska open onto Mill Vale (Data/Lands)
 		expect(closed.west).toBeNil()
 		expect(closed.south).toBeNil()
-		expect(WorldLayout.gateOpen("west", true)).toBe(true)
-		expect(WorldLayout.gateOpen("south", true)).toBe(true)
+		expect(WorldLayout.gateOpen("west")).toBe(true)
+		expect(WorldLayout.gateOpen("south")).toBe(true)
 		-- the barrier and the drawbridge follow gateOpen alone (Logic/TownGen)
 		local structures = fs.readFile("src/shared/Logic/TownGen/Structures.luau")
 		expect(string.find(structures, "if not WorldLayout.gateOpen(gate.id) then", 1, true) ~= nil).toBe(true)
-		-- no route leads through a shut gate (its portal is skipped, Logic/MapRoute)
-		local MapRoute = require("../src/shared/Logic/MapRoute")
 		for id in closed do
-			for _, map in WorldLayout.PROTO_OPEN do
-				for _, other in WorldLayout.PROTO_OPEN do
-					local exit = MapRoute.nextExit(map, other, nil, true)
-					if exit and exit.id == gates[id].portal then
-						error(`the route {map} -> {other} goes through the shut gate {id}`)
-					end
+			for _, way in WorldLayout.PROTO_WAYS do
+				if way.gate == id then
+					error(`{way.id} starts at the shut gate {id}: drop it from PROTO_GATES_CLOSED`)
 				end
 			end
 		end

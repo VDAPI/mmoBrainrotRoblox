@@ -5,15 +5,18 @@ local HorizonGen = require("../src/shared/Logic/HorizonGen")
 local Horizons = require("../src/shared/Data/Horizons")
 local Maps = require("../src/shared/Data/Maps")
 local Test = require("./Test")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
--- The closest other map (studs between the offsets) of `mapId`.
+-- The closest other map (studs between the offsets) of `mapId`. 2026-12-17 (one world): the open maps touch; the
+-- client drops the ring's pieces over a neighbour (HorizonController, WorldRegions.covered), so only the maps outside
+-- the open world (caves, dungeons) count.
 local function nearest(mapId: string): number
 	local self = Maps.get(mapId) :: any
 	local best = math.huge
 	for id, map in Maps.byId do
-		if id ~= mapId then
+		if id ~= mapId and not (WorldLayout.isOpen(id) and WorldLayout.isOpen(mapId)) then
 			local dx, dz = map.offset.x - self.offset.x, map.offset.z - self.offset.z
 			best = math.min(best, math.sqrt(dx * dx + dz * dz))
 		end

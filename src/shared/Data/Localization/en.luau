@@ -11029,6 +11029,7 @@ return {
 	["npc.service.portalshop"] = "Teleport stones",
 	["worldmap.search.portalshop"] = "portal master teleport stones stone of return stone of travel everlasting stone",
 	["worldmap.search.angler"] = "master angler rods fishing rod rod upgrade fishing fish",
+	["worldmap.search.wagon"] = "wagon wagoner travel outpost fast travel ride",
 	["portalshop.title"] = "Teleport stones",
 	["portalshop.intro"] = "By the piece for gold, everlasting for Dragon Shards. An everlasting stone never wears out and rests 30 min after a teleport; the Stone of Travel is set on first use. The deposit moves them to other characters, no trade or mail.",
 	["portalshop.atMaster"] = "You can only buy at the Portal Master by the east gate.",

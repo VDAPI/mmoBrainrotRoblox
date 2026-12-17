@@ -4,10 +4,9 @@
 --   * terrain: TownTerrainWriter (hills, terraces, ramps, the river and the moat, painted materials),
 --   * buildings: the "shell" level of every TownGen Build (the client adds "detail" and "fine" near the camera,
 --     TownDetailController), in Town/<tag> folders,
---   * the four gates are the only exits: their portal fields become Portal_<id> models (same attributes and tag
---     as Prefabs.portal); an invisible barrier in every gate passage keeps players inside the walls (open world S1
---     prototype: a gate opening onto a walked way has neither, Logic/TownGen/Structures, and its road runs through a
---     cutting to the square's edge, Logic/TownWays),
+--   * the gates open onto the walked roads of the one world (owner 2026-12-17: no portal fields; each road runs through
+--     a cutting to the square's edge, Logic/TownWays); a gate with no road (the Rabbit Postern) keeps an invisible
+--     barrier in its passage (Logic/TownGen/Structures),
 --   * zones (green map, yellow Ristalle), the spawn point on the market and the map sketch (TownSketch).
 -- NPC positions come from the same plan (Data/Npcs, NpcService); the arena from Town.city.arena (DuelService).
 
@@ -31,39 +30,9 @@ local TownModels = require(Shared.Util.TownModels)
 local TownSigns = require(Shared.Logic.TownSigns)
 local TownSketch = require(Shared.Logic.TownSketch)
 local TownTerrain = require(Shared.Logic.TownTerrain)
-local WorldLayout = require(Shared.Data.WorldLayout)
 local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("CityLayout")
-
--- Moves the portal field of a gatehouse into its own Portal_<id> model directly in the map folder, where
--- WorldBuilder.collect registers it. The rest of the gatehouse stays a normal (non-atomic) building model.
-local function gatePortal(ctx: Build.Context, build: any, result: BlueprintBuild.Result)
-	local gate = build.gate
-	if gate and not gate.portal then
-		return -- R06: the Rabbit Postern has no portal
-	end
-	if gate and WorldLayout.portalOff(gate.portal) then
-		-- open world S1 prototype: the gate opens onto a walked way (Data/WorldLayout); the field goes
-		local fields = result.tagged.portal
-		for _, field in (fields or {}) :: { Instance } do
-			field:Destroy()
-		end
-		return
-	end
-	local fields = result.tagged.portal
-	local field = fields and fields[1]
-	if not gate or not field then
-		log:warn("gate %s has no portal field", build.name)
-		return
-	end
-	local model = Instance.new("Model")
-	model.Name = `Portal_{gate.portal}`
-	field.Name = "Field"
-	field.Parent = model
-	model.Parent = ctx.folder
-	Prefabs.makePortal(ctx, model, field, gate.portal, gate.target, gate.x, gate.z, nil)
-end
 
 -- S124: names and tags the writing surfaces of the Hall of Fame (Logic/TownGen/Props fameHall) for the leaderboard
 -- board (Leaderboard/TownBoard on the server, FameBoardController on the client). No yield (WorldService.Init).
@@ -128,9 +97,7 @@ return function(ctx: Build.Context)
 		local result =
 			BlueprintBuild.build(build :: any, ctx.origin, { shell = true }, folderFor(build.tag or "misc"), nil, kit)
 		parts += result.parts
-		if build.tag == "gate" then
-			gatePortal(ctx, build, result)
-		elseif build.tag == "fame" then
+		if build.tag == "fame" then
 			fameHall(result, "fameBoard", "famePlinth", "Fame")
 		elseif build.tag == "arenaFame" then
 			fameHall(result, "arenaFameBoard", "arenaFamePlinth", "ArenaFame")

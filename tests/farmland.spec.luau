@@ -164,15 +164,14 @@ describe("Farmland round the city (owner 2026-12-17)", function()
 		end
 	end)
 
-	it("opens the city's south edge onto Mill Vale with the open world, keeps the rim without it", function()
+	it("opens the city's south edge onto Mill Vale", function()
 		for x = -500, 500, 50 do
 			-- open: the ground swells only a little towards the seam; Mill Vale's meets it there (tests/lands.spec)
 			expect(TownTerrain.openHeight(x, 596) < 14).toBe(true)
 		end
-		-- the live city keeps the rim that hides the map's end (riseFrom, 0.35 a stud)
-		expect(TownTerrain.heightAt(0, 596) > 25).toBe(true)
-		expect(TownTerrain.southOpen(true)).toBe(true)
-		expect(TownTerrain.southOpen(false)).toBe(false)
+		-- (2026-12-17, one world: the live city is the open one; the rim that hid the map's end is gone)
+		expect(TownTerrain.heightAt(0, 596) < 14).toBe(true)
+		expect(TownTerrain.southOpen()).toBe(true)
 	end)
 
 	it("paints the ploughed earth and the stubble under their strips", function()

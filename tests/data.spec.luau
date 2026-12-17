@@ -14,6 +14,7 @@ local Items = require("../src/shared/Data/Items")
 local LootTables = require("../src/shared/Data/LootTables")
 local WorldBossData = require("../src/shared/Data/WorldBoss")
 local Maps = require("../src/shared/Data/Maps")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
 local Rarities = require("../src/shared/Data/Rarities")
 local Sfx = require("../src/shared/Data/Sfx")
 local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
@@ -181,13 +182,16 @@ T.describe("Data: Maps", function()
 		end
 	end)
 
-	T.it("maps are at least 3000 studs apart", function()
+	T.it("maps are at least 3000 studs apart (the open world's maps touch, 2026-12-17)", function()
 		local list = {}
 		for _, map in Maps.byId do
 			table.insert(list, map)
 		end
 		for i = 1, #list do
 			for j = i + 1, #list do
+				if WorldLayout.isOpen(list[i].id) and WorldLayout.isOpen(list[j].id) then
+					continue
+				end
 				local a, b = list[i].offset, list[j].offset
 				local dist = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
 				T.expect(dist >= 3000).toBe(true)

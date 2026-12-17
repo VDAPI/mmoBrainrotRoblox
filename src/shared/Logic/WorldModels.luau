@@ -3,8 +3,8 @@
 -- (the city convention of Logic/ModelFrame) and, for a model on a walked way, its position along the way. Also the
 -- world footprint of a model's collision (tests: off the roads' floors, the gates' clearance) and the clearings the
 -- region generators keep free round the models (Logic/PassTerrain.clearings, Logic/MeadowsGen/Nature).
--- Pure; the layout is explicit (`on` nil = Data/WorldLayout.proto, false in Lune), and with the prototype off there is
--- no placement at all. Requires no terrain module (Logic/PassTerrain requires this one).
+-- Pure; `on` nil = the one world (owner 2026-12-17; false = no placement, kept for the terrain generators' `on`).
+-- Requires no terrain module (Logic/PassTerrain requires this one).
 
 local ModelFrame = require("./ModelFrame")
 local Passes = require("../Data/Terrain/Passes")
@@ -24,7 +24,7 @@ export type Pad = WorldModelsData.Pad
 export type Place = ModelFrame.Place & { s: number?, dx: number?, dz: number? }
 
 local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
+	return if on == nil then true else on
 end
 
 local lines: { [string]: TerrainLayers.Line } = {}
@@ -107,7 +107,7 @@ function WorldModels.resolve(p: Placement, on: boolean?): Place?
 	end
 	local x, z
 	if p.at then
-		local offset = WorldLayout.offset(p.map, true)
+		local offset = WorldLayout.offset(p.map)
 		if not offset then
 			return nil
 		end
@@ -182,7 +182,7 @@ end
 -- trees, rocks and props off them. Empty with the prototype off.
 function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 	local out: { { number } } = {}
-	local offset = WorldLayout.offset(mapId, use(on))
+	local offset = WorldLayout.offset(mapId)
 	if not offset then
 		return out
 	end

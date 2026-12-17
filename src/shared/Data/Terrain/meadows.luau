@@ -9,7 +9,6 @@
 -- height) -> lakes -> streams (water level falling along the stream).
 
 local Areas = require("../Areas/meadows")
-local WorldLayout = require("../WorldLayout")
 local WorldWays = require("../WorldWays")
 
 export type Zone = { rect: { number }, blend: number, amp: number }
@@ -267,7 +266,7 @@ local function variant(on: boolean): Variant
 	}
 end
 
-local proto = variant(WorldLayout.proto)
+local proto = variant(true) -- owner 2026-12-17: the one world is the only layout
 
 return table.freeze({
 	-- open world S1: either layout's rim, ramps, land cap and scenery clearings (the module's own are the live one's)

@@ -118,7 +118,8 @@ describe("Portals: frames and fields (W28)", function()
 		expect(arch.field.y - arch.field.h / 2 > 0).toBe(true)
 		expect(gate.door.w / 2 < gate.hornX - 1.5).toBe(true)
 		expect(gate.door.y + gate.door.h / 2 <= gate.height).toBe(true)
-		for _, kind in { "portal", "cave", "exit" } do
+		-- (2026-12-17, one world: no region arch any more, the caves' and the exits' arches)
+		for _, kind in { "cave", "exit" } do
 			local box = assert(Portals.clearance(kind :: any))
 			expect(box.half[1] >= arch.pillarX + 1.25).toBe(true)
 			expect(box.center[2] + box.half[2] >= arch.height).toBe(true)
@@ -188,7 +189,8 @@ describe("Portals: the look stays inside the frame (W30)", function()
 		for _, g in gateFields() do
 			table.insert(fields, { name = g.name, w = g.w, h = g.h })
 		end
-		expect(#fields).toBe(5)
+		-- (2026-12-17, one world: the city gates have no portal field any more, tests/towngen)
+		expect(#fields).toBe(1)
 		for _, f in fields do
 			local look = Portals.look(f.w, f.h)
 			if look.veil.w > f.w or look.veil.h > f.h then

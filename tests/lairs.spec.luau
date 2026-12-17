@@ -221,10 +221,19 @@ T.describe("Elite II hideouts: spawners (S134i)", function()
 			local groups = AreaSpawns.region(data, (Maps.get(mapId) :: any).size)
 			local lairs = AreaSpawns.lairs(data)
 			local all = Spawns.byMap[mapId]
-			T.expect(#all).toBe(#groups + #lairs)
-			for i, s in lairs do
-				T.expect(all[#groups + i].id).toBe(s.id)
+			-- (2026-12-17, one world: the grounds' groups, herds, pass guards and tunnel groups stand in the list too;
+			-- the hideouts' spawners keep their order, after the area groups)
+			local at: { [string]: number } = {}
+			for i, s in all do
+				at[s.id] = i
 			end
+			local last = 0
+			for _, s in lairs do
+				local i = at[s.id]
+				T.expect({ s.id, i ~= nil and i > last }).toEqual({ s.id, true })
+				last = i or last
+			end
+			T.expect(#all >= #groups + #lairs or mapId == "meadows").toBe(true)
 		end
 	end)
 

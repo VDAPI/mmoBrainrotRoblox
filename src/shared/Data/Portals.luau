@@ -1,24 +1,20 @@
 --!strict
--- Every way between two maps (S25): portals, city gates, cave mouths, cave exits, dungeon gates and the exits of
--- the boss chambers, with their map-relative position. One source of truth for the layouts (they place the
+-- Every portal between two maps (S25): cave mouths, cave exits, dungeon gates and the exits of the boss chambers,
+-- with their map-relative position. Owner 2026-12-17 (the one world is the only version): the region-to-region
+-- portals and the city gates' portals are gone; the city and the regions are walked between (Data/WorldLayout,
+-- Data/WorldWays, Logic/MapRoute links them). One source of truth for the layouts (they place the
 -- hand-made portals from here), the route between maps (Logic/MapRoute), the world map cards and the guide.
--- City gates come from the city plan (Data/Town), cave mouths from Data/Areas and the exit of a generated cave
--- from Logic/CaveGen (its entrance room is fixed), so nothing is written twice.
+-- Cave mouths come from Data/Areas and the exit of a generated cave from Logic/CaveGen (its entrance room is fixed),
+-- so nothing is written twice.
 
 local Areas = require("./Areas")
 local CaveGen = require("../Logic/CaveGen")
 local CaveTunnel = require("../Logic/CaveTunnel")
 local CavePlan = require("../Logic/CavePlan")
 local Maps = require("./Maps")
-local MeadowsShape = require("./Terrain/meadows")
-local Shapes = require("./Terrain")
-local Town = require("./Town")
-local WorldLayout = require("./WorldLayout")
 
 export type Kind =
-	"portal" -- portal arch between region maps (and back to the city)
-	| "gate" -- city gate
-	| "cave" -- cave mouth on a region map
+	"cave" -- cave mouth on a region map
 	| "exit" -- way out of a cave or a boss chamber
 	| "dungeon" -- boss dungeon gate in the last cave of a region
 
@@ -42,15 +38,7 @@ local list: { Portal } = {}
 local byId: { [string]: Portal } = {}
 local byMap: { [string]: { Portal } } = {}
 
--- Open world (S1/S2 prototype, Data/WorldLayout): the portals a walked way replaces (or a shut city gate): not in the
--- lists, kept here for the spots they stood on (WorldService.ResolveLocation: a character saved there lands safely).
-local removed: { Portal } = {}
-
 local function add(portal: Portal)
-	if WorldLayout.portalOff(portal.id) then
-		table.insert(removed, portal) -- open world S1 prototype: a walked way replaces it (Data/WorldLayout)
-		return
-	end
 	assert(byId[portal.id] == nil, `Portals: duplicate id {portal.id}`)
 	byId[portal.id] = portal
 	table.insert(list, portal)
@@ -60,73 +48,6 @@ local function add(portal: Portal)
 		byMap[portal.map] = onMap
 	end
 	table.insert(onMap, portal)
-end
-
-local function cityArrival(region: string): { x: number, z: number }?
-	local gate = Town.gate(region)
-	return if gate then { x = gate.arrive[1], z = gate.arrive[2] } else nil
-end
-
--- Region portals (S08, placed by World/Layouts/<map>). Portals to the city land inside its gate.
-local function region(id: string, map: string, target: string, x: number, z: number, rot: number, arrive: any?)
-	add({
-		id = id,
-		map = map,
-		target = target,
-		kind = "portal",
-		x = x,
-		z = z,
-		rot = rot,
-		arrive = if target == "city" then cityArrival(map) else arrive,
-	})
-end
--- W31 (Studio review: the corner arches showed their back to the path and their face to the void past the border):
--- every arch faces into its map (local -z, the veil's bright side and the painted model's front): the west arches
--- east (270), the north-east corner arches south-west (135, towards the map's middle and the road coming up to them).
--- 2026-12-08: the Meadows' portals stand at the end of the city canyon and on top of the Duskwood pass
--- (Data/Terrain/meadows); who comes from Duskwood lands in the pass, in front of the arch.
--- The other regions likewise (Data/Terrain/<map> `portals`: canyons and passes of their free edge); the landings
--- in front of the arches stay where they were.
-local CITY, DUSK = MeadowsShape.cityPortal, MeadowsShape.duskwoodPortal
-local function shaped(map: string, id: string, x: number, z: number): (number, number)
-	local shape = Shapes.byMap[map]
-	local at = if shape and shape.portals then shape.portals[id] else nil
-	if at then
-		return at[1], at[2]
-	end
-	return x, z
-end
-local function shapedRegion(id: string, map: string, target: string, x: number, z: number, rot: number, arrive: any?)
-	local px, pz = shaped(map, id, x, z)
-	region(id, map, target, px, pz, rot, arrive)
-end
-region("meadows_city", "meadows", "city", CITY[1], CITY[2], 270)
-region("meadows_duskwood", "meadows", "duskwood", DUSK[1], DUSK[2], 135)
-shapedRegion("duskwood_meadows", "duskwood", "meadows", -770, 0, 270, { x = DUSK[1] - 34, z = DUSK[2] + 34 })
-shapedRegion("duskwood_city", "duskwood", "city", -770, 160, 270)
-shapedRegion("duskwood_ashen", "duskwood", "ashen", 740, -740, 135)
-shapedRegion("ashen_duskwood", "ashen", "duskwood", -770, 0, 270, { x = 690, z = -690 })
-shapedRegion("ashen_city", "ashen", "city", -770, 160, 270)
-shapedRegion("ashen_frostpeak", "ashen", "frostpeak", 740, -740, 135)
-shapedRegion("frostpeak_ashen", "frostpeak", "ashen", -770, 0, 270, { x = 690, z = -690 })
-shapedRegion("frostpeak_city", "frostpeak", "city", -770, 160, 270)
-
--- City gates (S21, the city plan).
--- R06: a gate without a portal (the Rabbit Postern) is no way to another map yet.
-for _, gate in Town.city.gates do
-	local id, target = gate.portal, gate.target
-	if id and target then
-		add({
-			id = id,
-			map = "city",
-			target = target,
-			kind = "gate",
-			x = gate.x,
-			z = gate.z,
-			rot = gate.rot,
-			arrive = nil,
-		})
-	end
 end
 
 -- Cave mouths on the region maps and the way back out of every cave (S19).
@@ -335,7 +256,6 @@ local LOOK = table.freeze({
 })
 local CLEARANCE: { [Kind]: { center: { number }, half: { number } } } = {
 	-- from 1 stud over the ground (rubble, tracks and furs on the threshold stay) to the arch's top
-	portal = { center = { 0, 9.5, 0 }, half = { 7.25, 8.5, 1.25 } },
 	cave = { center = { 0, 9.5, 0 }, half = { 7.25, 8.5, 1.25 } },
 	exit = { center = { 0, 9.5, 0 }, half = { 7.25, 8.5, 1.25 } },
 	-- a boss door: up to the door's top (2026-11-01: the fangs and skulls of the boss caves hang on the lintel over it)
@@ -422,10 +342,6 @@ return table.freeze({
 	byId = byId,
 	get = function(id: string): Portal?
 		return byId[id]
-	end,
-	-- Open world prototype: the portals the running layout leaves out (empty with it off; never used for travel).
-	removed = function(): { Portal }
-		return removed
 	end,
 	-- Portals standing on `mapId` (sorted by id).
 	onMap = function(mapId: string): { Portal }

@@ -4,7 +4,7 @@
 -- s a zone with a living player in it drops a rock every `rockfall.every` s near one of them: a dark shadow on the
 -- ground for `warn` s (step out of it), then the rock falls for `fall` s and hits every player within `radius` of
 -- the impact for `damage` x the max HP (source "world"). The shadow, the rock and its shards are plain parts in
--- Workspace.World.Rockfalls, gone after a few seconds. Off (the live game, VaelOpenWorld unset): Start does nothing.
+-- Workspace.World.Rockfalls, gone after a few seconds.
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -18,7 +18,6 @@ local Log = require(Shared.Util.Log)
 local PassDangers = require(Shared.Logic.PassDangers)
 local Rng = require(Shared.Logic.Rng)
 local WayDangers = require(Shared.Data.WayDangers)
-local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("Rockfall")
 
@@ -175,7 +174,7 @@ function RockfallService.Init(registry)
 end
 
 function RockfallService.Start()
-	if not WorldLayout.proto or #PassDangers.zones() == 0 then
+	if #PassDangers.zones() == 0 then
 		return
 	end
 	task.spawn(function()

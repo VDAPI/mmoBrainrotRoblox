@@ -3,11 +3,12 @@
 -- 4-8 per hunting ground, packs and patrols move along their routes"). Generic for every region map: the region's
 -- data (Data/Packs/<map>) says how many packs an area has, of which kinds and sizes, how far and how fast they walk;
 -- this module plans each pack's home and its looped route on the map's ground and gives MonsterService the pure
--- stepping along it. Open world prototype only (Data/Spawns appends the pack spawners while Data/WorldLayout.proto
--- is on; the live game has none). Pure (Lune), deterministic (seed = area id + pack number).
+-- stepping along it (Data/Spawns appends the pack spawners). Pure (Lune), deterministic (seed = area id + pack
+-- number).
 --
 --   * home: a point of the area where a group may stand (AreaSpawns' ground rules: off roads, water, streams, the
---     avoid circles, cave mouths and reserved places, on gentle dry ground), `reach` / 2 from the other packs' homes,
+--     avoid circles, cave mouths and reserved places, on gentle dry ground; 2026-12-17: AreaArrival.GROUP_CLEARANCE
+--     from every area's arrival point, as the area groups), `reach` / 2 from the other packs' homes,
 --   * route: `points` rest points on a ring of 0.35-1 x `reach` round the home (the same ground rules, inside the
 --     area), visited in angle order and closed into a loop; every leg is walked in samples (no water, stream or avoid
 --     circle on the way, no rise steeper than LEG_SLOPE along or across it; roads may be crossed: a pack crossing the
@@ -15,6 +16,7 @@
 --   * stepping (`advance`): `speed` studs per second along the loop, a rest of `pause` seconds at every rest point,
 --   * formation (`slot`): the members round the pack's centre on a sunflower spiral `spacing` apart.
 
+local AreaArrival = require("./AreaArrival")
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
 local MapTerrain = require("./MapTerrain")
@@ -64,6 +66,14 @@ function FrostPacks.ground(def: AreaTypes.MapAreas): Ground
 		table.insert(caves, { x = entrance.x, z = entrance.z, r = AreaSpawns.CAVE_CLEARANCE })
 	end
 	local reserved = AreaSpawns.reservedCircles(def)
+	-- 2026-12-17 (the one world is the only layout): the packs stay clear of the arrivals like the area groups
+	local arrivals: { AreaTypes.Circle } = {}
+	for _, area in def.areas do
+		local a = area.arrive
+		if a then
+			table.insert(arrivals, { x = a.x, z = a.z, r = AreaArrival.GROUP_CLEARANCE })
+		end
+	end
 	local function common(x: number, z: number): boolean
 		return not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE * 0.5)
 			and not inCircles(def.avoid, x, z, 0)
@@ -73,6 +83,7 @@ function FrostPacks.ground(def: AreaTypes.MapAreas): Ground
 	return {
 		rest = function(x: number, z: number): boolean
 			return common(x, z)
+				and not inCircles(arrivals, x, z, 0)
 				and not AreaSpawns.nearRoad(def.roads, x, z, AreaSpawns.ROAD_CLEARANCE)
 				and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
 				and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE)

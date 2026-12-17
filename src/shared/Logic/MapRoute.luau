@@ -1,27 +1,24 @@
 --!strict
--- Route between maps (S25): a graph with the maps as vertices and every way out of a map (Data/Portals:
--- portals, city gates, cave mouths, cave and chamber exits, dungeon gates) as an edge. Breadth-first search,
--- deterministic (portals of a map in id order), so the guide, the map cards and the tests agree. Maps that
+-- Route between maps (S25): a graph with the maps as vertices and every way out of a map (Data/Portals: cave
+-- mouths, cave and chamber exits, dungeon gates; the walked ways of the one world) as an edge. Deterministic (portals
+-- of a map in id order), so the guide, the map cards and the tests agree. Maps that
 -- are not open (no layout yet, or `isOpen` says no: the client passes "has a sketch") are skipped.
 
--- Open world S1 (Data/WorldLayout): with the prototype on, the walked ways (Data/WorldWays, Logic/WorldRegions) are
--- links between their two maps in place of the portals they replace (kind "way"): the way out is a point past the
--- way's switch point (where location.map changes, hysteresis included), the arrival the same world point on the
--- other map, and `route` adds the way's bends. Every function takes an optional `on` (the layout; nil = the running
--- place, false in Lune).
--- S3 (audit R01 nawigacja P3, 2026-12-17): with the prototype on, `route` is the shortest walk in studs (Dijkstra over
--- the maps, each map entered at the point its best way lands), not the fewest map changes: from the start to the way's
--- entry (its first point, or the nearest point ahead when the start already stands on its corridor), along the way's
--- bends over the pass, through the way out, on along the rest of the way (its `tail`) on the next map, and so on;
--- caves, dungeons and every map off the open world stay portal links. `path` and `nextExit` follow the same walk from
--- the map's spawn. Off, everything is the S25 breadth-first search, unchanged.
+-- The one world (Data/WorldLayout; owner 2026-12-17 the only layout): the walked ways (Data/WorldWays,
+-- Logic/WorldRegions) are links between their two maps (kind "way"): the way out is a point past the way's switch
+-- point (where location.map changes, hysteresis included), the arrival the same world point on the other map, and
+-- `route` adds the way's bends.
+-- S3 (audit R01 nawigacja P3, 2026-12-17): `route` is the shortest walk in studs (Dijkstra over the maps, each map
+-- entered at the point its best way lands), not the fewest map changes: from the start to the way's entry (its first
+-- point, or the nearest point ahead when the start already stands on its corridor), along the way's bends over the
+-- pass, through the way out, on along the rest of the way (its `tail`) on the next map, and so on; caves, dungeons and
+-- the arena stay portal links. `path` and `nextExit` follow the same walk from the map's spawn.
 -- S5: a shortcut way (`shortcut` in Data/WorldWays: the mountain shortcuts Wiszący Most and Szlak Olbrzymów, the tunnels
 -- Ścieżka Przemytników and Stara Sztolnia; PLAN §12) counts SHORTCUT_COST times its walk: Go-to keeps to the main roads
 -- and takes a shortcut only where it saves that much.
 
 local Maps = require("../Data/Maps")
 local Portals = require("../Data/Portals")
-local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
 local WorldRegions = require("./WorldRegions")
 
@@ -59,25 +56,18 @@ for _, way in WorldWays do
 	end
 end
 
-local function layout(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
-end
-
--- The walked ways leaving `mapId` under the layout.
-local function wayEdges(mapId: string, on: boolean): { Edge }
+-- The walked ways leaving `mapId`.
+local function wayEdges(mapId: string): { Edge }
 	local list: { Edge } = {}
-	if not on then
-		return list
-	end
-	local here = Maps.origin(mapId, on)
-	for _, geo in WorldRegions.ways(on) do
+	local here = Maps.origin(mapId)
+	for _, geo in WorldRegions.ways() do
 		if geo.land then
 			-- S4: a way into a land (Data/Lands) reaches the map's land outside its square, not the square where the
 			-- map's places are: routes keep to the ways between the squares
 			continue
 		end
 		local target = if geo.from == mapId then geo.to elseif geo.to == mapId then geo.from else nil
-		local there = if target then Maps.origin(target, on) else nil
+		local there = if target then Maps.origin(target) else nil
 		if target and here and there then
 			local forward = geo.from == mapId
 			local past = WorldRegions.HYSTERESIS + WAY_PAST
@@ -111,28 +101,26 @@ local function wayEdges(mapId: string, on: boolean): { Edge }
 	return list
 end
 
--- Every way out of `mapId`: its portals (id order; not the ones a walked way replaces), then its walked ways.
-local function edges(mapId: string, on: boolean): { Edge }
+-- Every way out of `mapId`: its portals (id order), then its walked ways.
+local function edges(mapId: string): { Edge }
 	local list: { Edge } = {}
 	for _, portal in Portals.onMap(mapId) do
-		if not WorldLayout.portalOff(portal.id, on) then
-			table.insert(list, {
-				kind = portal.kind,
-				id = portal.id,
-				x = portal.x,
-				z = portal.z,
-				target = portal.target,
-				portal = portal,
-				ax = 0,
-				az = 0,
-				bends = nil,
-				geo = nil,
-				forward = true,
-				along = 0,
-			})
-		end
+		table.insert(list, {
+			kind = portal.kind,
+			id = portal.id,
+			x = portal.x,
+			z = portal.z,
+			target = portal.target,
+			portal = portal,
+			ax = 0,
+			az = 0,
+			bends = nil,
+			geo = nil,
+			forward = true,
+			along = 0,
+		})
 	end
-	for _, edge in wayEdges(mapId, on) do
+	for _, edge in wayEdges(mapId) do
 		table.insert(list, edge)
 	end
 	return list
@@ -163,9 +151,8 @@ end
 
 -- Maps along the way from `fromMap` to `toMap`, both included; `{ fromMap }` when they are the same; nil when
 -- there is no way (unknown or closed maps).
-function MapRoute.path(fromMap: string, toMap: string, isOpen: IsOpen?, on: boolean?): { string }?
+function MapRoute.path(fromMap: string, toMap: string, isOpen: IsOpen?): { string }?
 	local open = isOpen or defaultOpen
-	local world = layout(on)
 	if not Maps.get(fromMap) or not Maps.get(toMap) then
 		return nil
 	end
@@ -175,57 +162,19 @@ function MapRoute.path(fromMap: string, toMap: string, isOpen: IsOpen?, on: bool
 	if not open(toMap) then
 		return nil
 	end
-	if world then
-		-- S3: the maps of the shortest walk from spawn to spawn
-		local a, b = spawnOf(fromMap), spawnOf(toMap)
-		local points = if a and b then worldRoute(a, b, open) else nil
-		if not points then
-			return nil
-		end
-		local maps = { fromMap }
-		for _, point in points do
-			if point.map ~= maps[#maps] then
-				table.insert(maps, point.map)
-			end
-		end
-		return maps
+	-- S3: the maps of the shortest walk from spawn to spawn
+	local a, b = spawnOf(fromMap), spawnOf(toMap)
+	local points = if a and b then worldRoute(a, b, open) else nil
+	if not points then
+		return nil
 	end
-	local previous: { [string]: string } = {}
-	local seen: { [string]: boolean } = { [fromMap] = true }
-	local queue = { fromMap }
-	local head = 1
-	while head <= #queue do
-		local mapId = queue[head]
-		head += 1
-		for _, edge in edges(mapId, world) do
-			local target = edge.target
-			if not seen[target] and Maps.get(target) and open(target) then
-				seen[target] = true
-				previous[target] = mapId
-				if target == toMap then
-					local route = { toMap }
-					local at = toMap
-					while previous[at] do
-						at = previous[at]
-						table.insert(route, 1, at)
-					end
-					return route
-				end
-				table.insert(queue, target)
-			end
+	local maps = { fromMap }
+	for _, point in points do
+		if point.map ~= maps[#maps] then
+			table.insert(maps, point.map)
 		end
 	end
-	return nil
-end
-
--- First way out of `fromMap` leading to `toMap` directly (portals by lowest id, then walked ways), if any.
-local function direct(fromMap: string, toMap: string, on: boolean): Edge?
-	for _, edge in edges(fromMap, on) do
-		if edge.target == toMap then
-			return edge
-		end
-	end
-	return nil
+	return maps
 end
 
 -- First portal on `fromMap` leading to `toMap` directly (lowest id), if any.
@@ -252,24 +201,12 @@ local function landing(edge: Edge): (number, number)
 end
 
 -- The way out of `fromMap` to take now on the route to `toMap` (nil when already there or no route).
-function MapRoute.nextExit(fromMap: string, toMap: string, isOpen: IsOpen?, on: boolean?): Exit?
-	local world = layout(on)
-	if world then
-		local a, b = spawnOf(fromMap), spawnOf(toMap)
-		if not a or not b or fromMap == toMap then
-			return nil
-		end
-		return MapRoute.firstExit(MapRoute.route(a, b, isOpen, world) or {})
-	end
-	local route = MapRoute.path(fromMap, toMap, isOpen, world)
-	if not route or #route < 2 then
+function MapRoute.nextExit(fromMap: string, toMap: string, isOpen: IsOpen?): Exit?
+	local a, b = spawnOf(fromMap), spawnOf(toMap)
+	if not a or not b or fromMap == toMap then
 		return nil
 	end
-	local edge = direct(fromMap, route[2], world)
-	if not edge then
-		return nil
-	end
-	return exitOf(edge)
+	return MapRoute.firstExit(MapRoute.route(a, b, isOpen) or {})
 end
 
 -- Where a way out lands on its target map (map-relative): its own landing point, else the way back from there to
@@ -293,37 +230,14 @@ end
 -- line here; the client's pathfinding (NavController) draws it on the ground. The one seam of the open world (audit
 -- P3, stage S2): a road graph (trakt, side roads, passes, outposts, cave mouths) replaces this function, returning the
 -- road's bends as more points of the same list, so the guide, the walk and `length` need no change. Nil without a way.
-function MapRoute.route(from: Place, to: Place, isOpen: IsOpen?, on: boolean?): { Waypoint }?
-	local world = layout(on)
-	if world then
-		if not Maps.get(from.map) or not Maps.get(to.map) then
-			return nil
-		end
-		if from.map == to.map then
-			return { { map = from.map, x = from.x, z = from.z }, { map = to.map, x = to.x, z = to.z } }
-		end
-		return worldRoute(from, to, isOpen or defaultOpen)
-	end
-	local maps = MapRoute.path(from.map, to.map, isOpen, world)
-	if not maps then
+function MapRoute.route(from: Place, to: Place, isOpen: IsOpen?): { Waypoint }?
+	if not Maps.get(from.map) or not Maps.get(to.map) then
 		return nil
 	end
-	local points: { Waypoint } = { { map = from.map, x = from.x, z = from.z } }
-	for i = 1, #maps - 1 do
-		local edge = direct(maps[i], maps[i + 1], world)
-		if not edge then
-			return nil
-		end
-		-- a walked way: its bends first (S1)
-		for _, bend in (edge.bends or {}) :: { { number } } do
-			table.insert(points, { map = maps[i], x = bend[1], z = bend[2] })
-		end
-		table.insert(points, { map = maps[i], x = edge.x, z = edge.z, exit = exitOf(edge) })
-		local ax, az = landing(edge)
-		table.insert(points, { map = edge.target, x = ax, z = az })
+	if from.map == to.map then
+		return { { map = from.map, x = from.x, z = from.z }, { map = to.map, x = to.x, z = to.z } }
 	end
-	table.insert(points, { map = to.map, x = to.x, z = to.z })
-	return points
+	return worldRoute(from, to, isOpen or defaultOpen)
 end
 
 -- S3 (open world): the walk itself. Studs from `x, z` along a polyline of map-relative points.
@@ -399,12 +313,12 @@ worldRoute = function(from: Place, to: Place, open: IsOpen): { Waypoint }?
 			break
 		end
 		local start = at[current]
-		local here = Maps.origin(current, true)
-		for _, edge in edges(current, true) do
+		local here = Maps.origin(current)
+		for _, edge in edges(current) do
 			local target = edge.target
 			if not done[target] and Maps.get(target) and open(target) then
 				local bends: { { number } }, tail: { { number } } = {}, {}
-				local there = Maps.origin(target, true)
+				local there = Maps.origin(target)
 				if edge.geo and here and there then
 					bends, tail = wayLeg(edge, here, there, start[1], start[2])
 				end
@@ -512,8 +426,8 @@ function MapRoute.length(points: { Waypoint }, from: number?): number
 end
 
 -- Number of map changes on the route (0 on the same map, nil without a route).
-function MapRoute.hops(fromMap: string, toMap: string, isOpen: IsOpen?, on: boolean?): number?
-	local route = MapRoute.path(fromMap, toMap, isOpen, on)
+function MapRoute.hops(fromMap: string, toMap: string, isOpen: IsOpen?): number?
+	local route = MapRoute.path(fromMap, toMap, isOpen)
 	return if route then #route - 1 else nil
 end
 
