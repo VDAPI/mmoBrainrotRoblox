@@ -1,19 +1,26 @@
-"""Montage 1280x1080: wide shot on top (1280x540 crop), 3/4 and player-height close-up below (640x540 each)."""
-import sys, os
-from PIL import Image, ImageDraw
-here = os.path.dirname(os.path.abspath(__file__))
-v = sys.argv[1] if len(sys.argv) > 1 else 'v01'
-a, b, c = (Image.open(os.path.join(here, '%s_%d.png' % (v, k))).convert('RGB') for k in (1, 2, 3))
-out = Image.new('RGB', (1280, 1080), (12, 14, 20))
-out.paste(a.crop((0, 120, 1280, 660)), (0, 0))
-for k, im in enumerate((b, c)):
-    s = im.resize((864, 540), Image.LANCZOS).crop((112, 0, 752, 540))
-    out.paste(s, (k * 640, 540))
+"""Montage 1280x1080 of the three renders: from the road (top, 1280x720 crop), 3/4 and player height (640x360 each).
+    python3 montage.py [v02]"""
+import os
+import sys
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VER = sys.argv[1] if len(sys.argv) > 1 else 'v02'
+im = [Image.open(os.path.join(HERE, '%s_%d.png' % (VER, i))).convert('RGB') for i in (1, 2, 3)]
+out = Image.new('RGB', (1280, 1080), (14, 18, 32))
+out.paste(im[0].crop((0, 40, 1280, 760)), (0, 0))
+for k, src in enumerate(im[1:]):
+    t = src.crop((0, 40, 1280, 760)).resize((638, 359), Image.LANCZOS)
+    out.paste(t, (k * 642, 721))
 d = ImageDraw.Draw(out)
-d.line([(0, 540), (1280, 540)], fill=(12, 14, 20), width=4)
-d.line([(640, 540), (640, 1080)], fill=(12, 14, 20), width=4)
-for (x, y, t) in ((14, 12, 'Serce Puszczy v01 - z daleka (~520 studow)'), (14, 552, '3/4, kamera gry'),
-                  (654, 552, 'z oczu gracza; postac = 5 studow')):
-    d.text((x + 1, y + 1), t, fill=(0, 0, 0))
-    d.text((x, y), t, fill=(230, 232, 240))
-out.save(os.path.join(here, '%s_montaz.png' % v))
+try:
+    f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18)
+except OSError:
+    f = ImageFont.load_default()
+for (x, y), txt in (((12, 10), '1  Serce Puszczy %s – z traktu, z daleka (~220 st.)' % VER),
+                    ((12, 731), '2  3/4 z góry (kamera gry)'),
+                    ((654, 731), '3  między kamieniami run (postać 5 st.)')):
+    d.text((x + 1, y + 1), txt, font=f, fill=(0, 0, 0))
+    d.text((x, y), txt, font=f, fill=(244, 220, 170))
+out.save(os.path.join(HERE, '%s_montaz.png' % VER))
+print('ok')
