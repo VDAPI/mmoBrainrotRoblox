@@ -60,3 +60,10 @@ mapy, a `Logic/PassTerrain` nie istnieje; potem test sam sprawdza styk (≤ 2 st
 - Przejścia przechodzą pieszo bez portalu; Łąki i Bór rozpoznane (strefy „Polana Królików”, „Serce Puszczy”).
 - Próg „start < 15 s” był za ostry: sama gra bez prototypu ma 24 s. Liczy się +30% względem wyłączonego: spełnione.
   Telefon niesprawdzony.
+
+## S2, 2026-12-17 (Studio)
+- Start 23,9 s (bez zmian), wszystko zbudowane 63,7 s (+6 s: góry wypełniające luki, FillerWriter 6,5 s); najdłuższy
+  bieg 1,92 s. Spacer 282 s / 5961 st.: FPS p50 61, p5 28. Bez błędów.
+- Spalony Bród i Popielne Schody przechodzą pieszo od końca do końca (MoveTo ponawiane co 3 s: Humanoid.MoveTo
+  sam przerywa po 8 s, to nie był korek). 4 wozy i 4 woźnice stoją na ziemi; Tamir (Oaza Karawan) stoi na pagórku
+  24 st. nad wozem.
