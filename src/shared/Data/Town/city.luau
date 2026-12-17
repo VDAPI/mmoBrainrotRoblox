@@ -763,36 +763,16 @@ local city: Types.City = {
 	-- the paving of the Rynek in three tones (poly, or a walk pts + w), before the squares' material
 	paving = {
 		{ mat = "Limestone", pts = { { 106, 56 }, { 262, 56 } }, w = 12 } :: any,
-		{ mat = "Limestone", pts = { { 196, -40 }, { 196, 56 }, { 160, 130 } }, w = 10 } :: any,
-		{
-			mat = "Pavement",
-			poly = {
-				{ 197, 20 },
-				{ 194.2, 30.5 },
-				{ 186.5, 38.2 },
-				{ 176, 41 },
-				{ 165.5, 38.2 },
-				{ 157.8, 30.5 },
-				{ 155, 20 },
-				{ 157.8, 9.5 },
-				{ 165.5, 1.8 },
-				{ 176, -1 },
-				{ 186.5, 1.8 },
-				{ 194.2, 9.5 },
-			},
-		} :: any,
+		{ mat = "Limestone", pts = { { 196, -40 }, { 204, -26 }, { 204, 56 }, { 160, 130 } }, w = 10 } :: any,
 	},
 	-- the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates
 	plaza = {
 		{ kind = "planter", x = 214, z = -8, rot = 0 },
 		{ kind = "planter", x = 214, z = 40, rot = 0 },
-		{ kind = "bench", x = 176, z = 44, rot = 180 },
-		{ kind = "bench", x = 176, z = -8, rot = 0 },
 		{ kind = "planter", x = 256, z = -8, rot = 0 },
 		{ kind = "planter", x = 256, z = 40, rot = 0 },
 		{ kind = "planter", x = 118, z = 4, rot = 0 },
 		{ kind = "planter", x = 118, z = 34, rot = 0 },
-		{ kind = "bench", x = 152, z = 20, rot = 90 },
 		{ kind = "planter", x = 118, z = 122, rot = 0 },
 		{ kind = "planter", x = 178, z = 122, rot = 0 },
 		{ kind = "bench", x = 128, z = 122, rot = 0 },

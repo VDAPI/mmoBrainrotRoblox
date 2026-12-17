@@ -34,11 +34,13 @@ Spring.CITY_COLOURS = table.freeze({ "#7A1F2B", "#C9A45C", "#F4F0E8", "#5E8A4A" 
 Spring.BLOOMING = table.freeze({ formal = true, herbs = true, yard = true, backGarden = true, pasture = true })
 Spring.CLUMPS = 5 -- clumps per garden at most (the part budget: <= 2500 parts in all; R06: 7 -> 5)
 Spring.CLUMPS_LOW = 3 -- at low world detail (R06: 4 -> 3)
-Spring.WREATH = { r = 10, clumps = 18, planters = 4, plantersR = 12 }
+-- R09 (2026-12-17): round the Founder's Monument (Data/Town/Models/city_monument_01: basin r 13.5, benches to r 17.2,
+-- lanterns r 18.5, paving r 19.3), just past its paving; the clumps between its four stairs (half a step off the axes)
+Spring.WREATH = { r = 21, clumps = 16, planters = 4, plantersR = 22.5 }
 Spring.POLE = 16 -- the maypole's height
 Spring.RIBBONS = 8
 Spring.RIBBON_R = 7
-Spring.WELL_R = 8.5 -- the fountain's basin (TownGen/Props: diameter 17)
+Spring.WELL_R = 19.5 -- R09: the Founder's Monument's paving (the generator's fountain, its fallback, is 17 across)
 
 local function flowerOpts(color: string): Blueprint.Options
 	return { c = color, m = "SmoothPlastic", lod = "detail", col = false, q = false, jitter = 0 }
@@ -117,14 +119,14 @@ local function gardens(city: any, ground: Ground, low: boolean, out: { Build })
 	end
 end
 
--- The wreath round the fountain: clumps on a ring and planters (stone tubs with flowers) on the diagonals.
+-- The wreath round the fountain (R09: the monument): clumps on a ring and planters (stone tubs with flowers) on the diagonals.
 local function wreath(city: any, ground: Ground, low: boolean, out: { Build })
 	local fx, fz = city.fountain[1], city.fountain[2]
 	local y0 = ground(fx, fz)
 	local bp = Blueprint.new(10501)
 	local n = if low then Spring.WREATH.clumps / 2 else Spring.WREATH.clumps
 	for k = 0, n - 1 do
-		local a = k / n * math.pi * 2
+		local a = (k + 0.5) / n * math.pi * 2
 		local x, z = math.cos(a) * Spring.WREATH.r, math.sin(a) * Spring.WREATH.r
 		clump(bp, bp.rng, x, ground(fx + x, fz + z) - y0, z, low)
 	end

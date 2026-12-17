@@ -8249,3 +8249,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dolnej Rampy Królewskiej. Okrągły mur zamkowy generatora (`castleWall`) usunięty: koło r 126 nie pasowało do
   wzgórza planu B i wisiało nad dolnym miastem. Loża Łowców: górny taras znów jest siatką (`taras_*` nie ukryte), bo jako
   teren zapadał się w dół między murami tarasu. Mistrz Eldwin z katedry do Kręgu Ćwiczebnego przy Iglicy (pusty krąg).
+- 2026-12-17 miasto R09: Pomnik Założyciela `miasto.pomnik` vA2 (ocena 100) jako cały model `city_monument_01` w miejscu
+  fontanny na środku Rynku: (176, 20), rot 90 (główne schody z koszami ognia i różą wiatrów na zachód, do spawnu), y 3.
+  Fontanna generatora zostaje tylko fallbackiem (`props = {"fountain"}`); płyty r 21 i 3 ławki planu usunięte, ścieżka
+  z Turniejowej obchodzi bruk pomnika (x 204), wieniec wiosny na r 21 za jego brukiem (`Spring.WELL_R` 19.5).

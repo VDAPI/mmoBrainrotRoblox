@@ -5,6 +5,7 @@ local ModelFrame = require("../src/shared/Logic/ModelFrame")
 local SignSpots = require("../src/shared/Logic/SignSpots")
 local Town = require("../src/shared/Data/Town")
 local TownModels = require("../src/shared/Logic/TownModels")
+local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local Test = require("./Test")
 
@@ -301,5 +302,60 @@ describe("The watermill", function()
 		local spot = Town.npcSpot("miller_widow")
 		expect(spot ~= nil and spot.at == "mlyn").toBe(true)
 		expect(TownModels.inCore((spot :: any).x, (spot :: any).z)).toBe(true)
+	end)
+end)
+
+-- 2026-12-17 (R09): the Founder's Monument in the middle of the Rynek, in place of the generator's fountain
+describe("The Founder's Monument", function()
+	it("stands on the fountain's spot in the Rynek, its main stairs to the spawn, nothing of the plan on it", function()
+		local found = Town.model("pomnik")
+		expect(found ~= nil).toBe(true)
+		local m = found :: Town.TownModel
+		expect(m.geo.model).toBe("city_monument_01")
+		local city = Town.city
+		expect({ m.x, m.z }).toEqual({ city.fountain[1], city.fountain[2] })
+		-- the generator's fountain is only its fallback (Util/TownModels.skip drops the "fountain" build)
+		expect(table.find((m :: any).props or {}, "fountain") ~= nil).toBe(true)
+		local rynek: any = nil
+		for _, sq in city.squares do
+			if sq.id == "rynek" then
+				rynek = sq
+			end
+		end
+		-- its paving with the compass rose's points (r 22) inside the square, the square's ground under it flat
+		for k = 0, 15 do
+			local a = k / 16 * math.pi * 2
+			local x, z = m.x + math.cos(a) * 22, m.z + math.sin(a) * 22
+			expect(TownGeom.inPoly(rynek.poly, x, z)).toBe(true)
+		end
+		-- the main stairs (Blender -Y, the arrival before them) face the spawn
+		local ax, az = ModelFrame.point(m, m.geo.arrive[1], m.geo.arrive[2])
+		local function toSpawn(x: number, z: number): number
+			return math.sqrt((x - city.spawn.x) ^ 2 + (z - city.spawn.z) ^ 2)
+		end
+		expect(toSpawn(ax, az) < toSpawn(m.x, m.z) - 10).toBe(true)
+		-- no bench, planter, lamp, stall, market piece or paving walk of the plan on its paving (r 22)
+		local function off(what: string, x: number, z: number, r: number)
+			local d = math.sqrt((x - m.x) ^ 2 + (z - m.z) ^ 2)
+			expect({ what, d >= r }).toEqual({ what, true })
+		end
+		for _, p in city.plaza or {} do
+			off(`plaza {p.kind}`, p.x, p.z, 24)
+		end
+		for _, l in city.lamps do
+			off(`lamp {l.id}`, l.x, l.z, 24)
+		end
+		for _, st in city.stalls do
+			off(`stall {st.id}`, st.x, st.z, 26)
+		end
+		for i, mk in city.market or {} do
+			off(`market {i}`, mk.x, mk.z, 24)
+		end
+		for i, pv in city.paving do
+			if pv.pts then
+				local d = TownGeom.lineDist(pv.pts, m.x, m.z)
+				expect({ i, d - pv.w / 2 >= 22 }).toEqual({ i, true })
+			end
+		end
 	end)
 end)

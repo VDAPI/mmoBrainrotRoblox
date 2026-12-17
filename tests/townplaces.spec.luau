@@ -69,8 +69,8 @@ describe("TownPlaces", function()
 	it("rejects the old broken targets: the market hall, the castle and building pieces", function()
 		-- Middle of the rynek polygon is inside the market hall (the S23 bug).
 		expect(TownPlaces.isFree(20, -15)).toBe(false)
-		-- The fountain is not a footprint in TownTerrain.isOpen, only a TownGen piece.
-		expect(TownTerrain.isOpen(city.fountain[1], city.fountain[2])).toBe(true)
+		-- R09 (2026-12-17): the Founder's Monument stands on the fountain's spot; its basin is a model footprint.
+		expect(TownTerrain.isOpen(city.fountain[1], city.fountain[2])).toBe(false)
 		expect(TownPlaces.isFree(city.fountain[1], city.fountain[2])).toBe(false)
 	end)
 

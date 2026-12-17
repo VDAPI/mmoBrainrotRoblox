@@ -18070,3 +18070,13 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `city_archery_01` hide tylko `teren_*` → `Data/Town/Models/city_archery_01.luau`, `models_geo.json` (GLB bez zmian).
   Locale `town.sign.krag`. Studio (Play): Loża z pustym dołem w tarasie i mur zamku wiszący nad Ulicą pod Zamkiem
   potwierdzone przed poprawką.
+## 2026-12-17 miasto R09: Pomnik Założyciela z Blendera
+- `tools/kit/town_models.py` SPECS `city_monument_01` (art `art/zespol/miasto/pomnik` vA2: grunt 0 pod brukiem,
+  woda/strugi/piana przezroczyste 0.35 i bez kolizji, sadza/ogień/światła bez kolizji, 6 świateł, rdzeń = niecka
+  z gzymsem r 13.5, rampy pod czterema schodami, bez NPC) → `Data/Town/Models/city_monument_01.luau`,
+  `docs/miasto/tools/models_geo.json`; GLB do importu w `do_wgrania/miasto-R09/city_monument_01.glb`.
+- Plan: `pomnik` w MODELS (`props` fountain, `noSign`), bez płyt fontanny w PAVING, bez ławek (176, 44), (176, −8),
+  (152, 20) i strefy fontanny w `_blockers`/`free.py`; jasna ścieżka Turniejowa–Młyńska przez x 204; regen (`city.luau`,
+  `models.luau`). `Data/Town/init.luau` (GEO), `Logic/TownGen/Spring.luau` (wieniec r 21 między schodami, `WELL_R`).
+- Testy: `townmodels` (pomnik na Rynku, wolny bruk), `cityseason` (drzewko majowe na (188, 48)), `townplaces` (środek Rynku
+  to rdzeń modelu); dane wiki.

@@ -24,6 +24,7 @@ R07 (2026-12-17): `--square art/zespol/miasto/sala-chwaly` (vA3.glb + vA3.json: 
 the statue rows stay as they are in the data file), generic `city_townhall_01=art/zespol/miasto/ratusz`,
 `city_stable_01=art/zespol/miasto/stajnia`, `city_pawnshop_01=art/zespol/miasto/lombard` (the art is committed).
 R08 (2026-12-17): `city_watermill_01=art/zespol/miasto/mlyn` (vA4.glb, the wheel turned by the client).
+R09 (2026-12-17): `city_monument_01=art/zespol/miasto/pomnik` (vA2.glb, the Founder's Monument on the Rynek).
 
 The art lives on the branches zespol/miasto/wielka-kuznia-v4 and zespol/miasto/koszary-v4 (art/zespol/miasto/...) and
 plac-v2 (art/zespol/pvp/plac: build_d.py is the accepted v04 picture, build_game.py its game cut: no town, the
@@ -1316,6 +1317,33 @@ SPECS = {
         'sign': (-11.5, -13.0, 0), 'arrive': (-1.8, -12.6, 0),
         'extra': ['\t-- the overshot wheel (meshes `kolo_`): its axle point, turning about Blender x (Util/TownModels)',
                   '\twheel = { p = { 13.5, 0.8, 3.6 }, r = 6.5 },'],
+    },
+    # 2026-12-17, round miasto-R09 (owner 100/100): the Founder's Monument (miasto.pomnik vA2), the fountain in the
+    # middle of the Rynek. Its paving disc (`plyty`, r 19.3, top z 0.05) lies on the square's cobbles (z 0); the
+    # lower basin r 12 (water 1.22) with its walkable rim r 11.5..13.5 (z 2.0), stairs on the four axes, the bowl,
+    # the plinth and the Founder in the middle, four class statues in the water on the diagonals. Eight benches
+    # (r 15.75..17.15) round the basin with a walk between them and the rim; four lanterns at r 18.5 on the
+    # diagonals, two fire baskets on the rim by the main stairs (front, -Y). No collision for the water, the moss,
+    # the soot streaks, the flames and the lights (WPISY: the water CanCollide false, transparency 0.35). No NPC.
+    'city_monument_01': {
+        'label': 'miasto.pomnik vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 14,
+        'groundfn': lambda x, y: 0.0, 'under': 0.3,
+        'nocollide': ('woda', 'sadza', 'ogien', 'swiatlo', 'plyty'),
+        'transparent': {'woda_niecka': 0.35, 'woda_strugi': 0.35, 'woda_piana': 0.35},
+        # WPISY A2: the lanterns light_1..4 behind the benches, the fire baskets light_5..6 by the main stairs
+        'lights': [point((13.08, 13.08, 8.45), 18, 2), point((-13.08, 13.08, 8.45), 18, 2),
+                   point((-13.08, -13.08, 8.45), 18, 2), point((13.08, -13.08, 8.45), 18, 2),
+                   point((-4.6, -12.45, 4.2), 14, 1.6, FIRE), point((4.6, -12.45, 4.2), 14, 1.6, FIRE)],
+        # the footprint is the basin with its rim only (like the Square of the Four Paths' fountain): the stairs, the
+        # walk round the rim and the benches stay part of the square
+        'core': [(-13.5, -13.5, 13.5, 13.5)],
+        # the four stairs (two steps of 0.66 up to the rim at 2.0, 6.4 wide): a ramp under each (a Humanoid reads
+        # the steps as a wall, like the pawnshop's); the side ones turned about their own centre
+        'add': [lambda deep: ramp((-3.2, 3.2), (-16.0, -13.5), (0, 2.0), deep),
+                lambda deep: ramp((-3.2, 3.2), (16.0, 13.5), (0, 2.0), deep),
+                lambda deep: dict(ramp((11.55, 17.95), (-1.25, 1.25), (0, 2.0), deep), yaw=90),
+                lambda deep: dict(ramp((-17.95, -11.55), (-1.25, 1.25), (0, 2.0), deep), yaw=-90)],
+        'sign': (12.0, -24.0, 0), 'arrive': (0, -24.0, 0),
     },
 }
 

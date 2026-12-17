@@ -385,6 +385,12 @@ MODELS = [
     # model's river mirror (-3.4) on the city's water (0), its yard 3.5 over it (the bank of the lower town at 5)
     dict(id="mlyn", model="city_watermill_01", x=4, z=292, rot=180, blend=8, y=3.5, special=(18, 16, -1, 1),
          sign=(-11.5, -13), note="the Mill under the Wheel on the west bank by the Mill Bridge, its wheel in the river"),
+    # 2026-12-17 (R09, owner 100): the Founder's Monument (miasto.pomnik vA2) in the middle of the Rynek, in place of
+    # the generator's fountain (its fallback: `props` drops the "fountain" build while the model is imported). Its
+    # main stairs with the fire baskets and the compass rose (Blender -Y) face west, to the spawn and the Merchants'
+    # Bridge; its paving disc (top 0.05) lies on the square (3). Its own benches and lanterns: the plan's go.
+    dict(id="pomnik", model="city_monument_01", x=176, z=20, rot=90, blend=6, y=3, props=["fountain"], noSign=True,
+         note="the Founder's Monument, the fountain in the middle of the Rynek, its main stairs west to the spawn"),
     dict(id="karczma", model="city_tavern_01", x=300, z=100, rot=0, blend=10, special=(30, 26, 0, 2.5),
          sign=(9.5, -25), note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
     dict(id="apteka", model="city_alchemy_01", x=-252, z=236, rot=0, blend=10, special=(22, 20, 0, -1),
@@ -704,24 +710,25 @@ def _boulders():
 
 MAGE_BOULDERS = _boulders()
 
-FOUNTAIN = (176, 20)
+FOUNTAIN = (176, 20)  # R09: the Founder's Monument stands here (MODELS `pomnik`); the generator's fountain is its fallback
 WELLS = [(300, 180), (-300, 110), (-200, 260), (-380, -110), (104, 292), (238, 100)]
 
 # 2026-12-16 (Studio, plan B: the Rynek was a bare plain of sand before the spawn): its paving in three tones (the
-# square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska,
-# slabs round the fountain), read by TownTerrain.materialAt before the squares; and its furniture (PLAZA): trees in
+# square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska;
+# R09: the slabs round the fountain went, the Founder's Monument brings its own paving disc), read by TownTerrain.materialAt before the squares; and its furniture (PLAZA): trees in
 # stone planters, benches, a cart with barrels and crates, a well (WELLS), off the walks.
 PAVING = [
     dict(mat="Limestone", pts=[(106, 56), (262, 56)], w=12),
-    dict(mat="Limestone", pts=[(196, -40), (196, 56), (160, 130)], w=10),
-    dict(mat="Pavement", poly=[(round(FOUNTAIN[0] + 21 * math.cos(a * math.tau / 12), 1),
-                               round(FOUNTAIN[1] + 21 * math.sin(a * math.tau / 12), 1)) for a in range(12)]),
+    # R09: bends east round the Founder's Monument's paving (r 22 with the compass rose's points)
+    dict(mat="Limestone", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
 ]
 # kind: planter (a stone planter with a tree), bench (facing rot), Cart / Barrels / Crates (Data/Kit prop:market<Kind>)
 PLAZA = [
-    dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40), dict(kind="bench", x=176, z=44, rot=180),
-    dict(kind="bench", x=176, z=-8, rot=0), dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
-    dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34), dict(kind="bench", x=152, z=20, rot=90),
+    # R09: the three benches round the fountain went (on the Founder's Monument's axes, before its stairs; it has
+    # eight benches of its own)
+    dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40),
+    dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
+    dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34),
     dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122), dict(kind="bench", x=128, z=122, rot=0),
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
@@ -808,7 +815,6 @@ def _blockers():
         if pl["edge"] != "soft":
             out.append(Polygon(pl["poly"]).exterior.buffer(4))
     out.append(Polygon(CASTLE).buffer(10))
-    out.append(Point(*FOUNTAIN).buffer(16))
     for wx, wz in WELLS:
         out.append(Point(wx, wz).buffer(7))
     for x, z, f in NPCS.values():

@@ -112,6 +112,19 @@ local models: { any } = {
 		sign = { -11.5, -13 },
 		clear = {},
 	},
+	-- the Founder's Monument, the fountain in the middle of the Rynek, its main stairs west to the spawn
+	{
+		id = "pomnik",
+		model = "city_monument_01",
+		x = 176,
+		z = 20,
+		y = 3,
+		rot = 90,
+		blend = 6,
+		noSign = true,
+		props = { "fountain" },
+		clear = {},
+	},
 	-- the Inn on its mound south of Ulica Kupiecka, its stairs on the street
 	{
 		id = "karczma",
