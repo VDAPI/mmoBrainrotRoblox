@@ -473,15 +473,26 @@ function MapRoute.firstExit(points: { Waypoint }): Exit?
 end
 
 -- S3 (owner: a pass above the character's level still leads, with a warning): the highest entry level (Data/Maps
--- minLevel) of a map the route walks into over a walked way (the passes carry no level of their own: the land behind
--- them does), and that map; 0 and nil without a walked way.
+-- minLevel, or the pass's own WorldWays minLevel) of a map the route walks into over a walked way, and that map; 0 and
+-- nil without a walked way.
+local function wayMinLevel(id: string?): number?
+	for _, way in WorldWays do
+		if way.id == id then
+			return way.minLevel
+		end
+	end
+	return nil
+end
+
 function MapRoute.wayLevel(points: { Waypoint }): (number, string?)
 	local level, mapId = 0, nil
 	for _, point in points do
 		local exit = point.exit
 		local map = if exit and exit.kind == "way" then Maps.get(exit.target) else nil
-		if map and map.minLevel > level then
-			level, mapId = map.minLevel, map.id
+		-- 2026-12-17: a pass carries its own level (Data/WorldWays minLevel); else the land behind it
+		local need = if map and exit then (wayMinLevel(exit.id) or map.minLevel) else 0
+		if map and need > level then
+			level, mapId = need, map.id
 		end
 	end
 	return level, mapId

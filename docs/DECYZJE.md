@@ -8143,3 +8143,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   krawędzi miasta (wcięcie TownWays na y 10), dalej drogi ziemi; ziemia nie ma korytarza fillera ani tras Go-to
   (`MapRoute` pomija drogi do ziemi), minimapa pokazuje tylko kwadraty map. Zapisy ziemi: shell + detail na serwerze
   (brak klientowego detalu dla ziem), drzewa tylko shell.
+- 2026-12-17 (mapa S3): mgła na mapie M tylko z `visitedMaps` (miasto i bieżąca mapa zawsze odkryte, bez progu poziomu); poziom przełęczy w `WorldMapView.passes` i `MapRoute.wayLevel` z `Data/WorldWays.minLevel`, a gdy go brak, z poziomu krainy.
