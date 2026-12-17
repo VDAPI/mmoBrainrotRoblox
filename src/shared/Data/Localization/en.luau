@@ -3073,6 +3073,9 @@ return {
 	["minimap.compass.e"] = "E",
 	["minimap.compass.s"] = "S",
 	["minimap.compass.w"] = "W",
+	-- S3 open world (audit R01 minimapa P7): the passes between regions (Logic/MinimapWorld.passes)
+	["minimap.pass.spalony_brod"] = "Burnt Ford",
+	["minimap.pass.popielne_schody"] = "Ashen Stairs",
 	["menu.sellConfirm"] = "Ask before selling valuables",
 	["menu.hotkeys"] = "Hotkeys",
 	["menu.keys.skills"] = "Skills",
