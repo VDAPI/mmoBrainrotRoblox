@@ -8195,3 +8195,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - **2026-12-17 napisy NPC** Tabliczki NPC (`NpcController.decorate`, `CompanionController`) i znacznik questu nad NPC
   (`UI/QuestMarkIcon`) z `AlwaysOnTop` jak tabliczki graczy (S135): nie znikają za budynkami; zasięg bez zmian
   (`Logic/Nameplate.NPC_DISTANCE` 70 / ozdobne 24, znaczniki 120 / 90 / 70 / 60 / 30), więc nie świecą przez całe miasto.
+- 2026-12-17 (miasto R07, Most Kupiecki): uwaga właściciela „lepiej sam most”: art `miasto.mosty v03`
+  (gałąź `zespol/miasto/mosty-v3`) bez dwóch kramów na garbie (kostka i pilastry attyki na ich miejscu); pozostałe
+  cztery mosty jak v02. `BridgeModels` (kolizja Kupieckiego bez skrzynek kramów) i `KitColors` przeliczone.

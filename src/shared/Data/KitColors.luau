@@ -3,7 +3,7 @@
 -- mesh of the Blender kit models (Data/Kit); Util/KitAssets paints a template by it. Do not edit by hand.
 
 return table.freeze({
-	city_bridge_castle_01 = table.freeze({ -- mosty v02.glb
+	city_bridge_castle_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_castle_01_cloth = "#1E2A44",
 		city_bridge_castle_01_gold = "#C9A050",
 		city_bridge_castle_01_joint = "#4A4846",
@@ -24,7 +24,7 @@ return table.freeze({
 		city_bridge_castle_01_stone_v2 = "#6A6864",
 		city_bridge_castle_01_stone_wet = "#45474A",
 	}),
-	city_bridge_mage_01 = table.freeze({ -- mosty v02.glb
+	city_bridge_mage_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_mage_01_crystal = "#7FB8FF",
 		city_bridge_mage_01_joint = "#4A4846",
 		city_bridge_mage_01_metal = "#1E1E22",
@@ -35,11 +35,9 @@ return table.freeze({
 		city_bridge_mage_01_stone_dark = "#5E5C59",
 		city_bridge_mage_01_stone_wet = "#45474A",
 	}),
-	city_bridge_merchant_01 = table.freeze({ -- mosty v02.glb
+	city_bridge_merchant_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_merchant_01_apple = "#B5524A",
-		city_bridge_merchant_01_canvas = "#B9AF98",
 		city_bridge_merchant_01_cloth = "#1E2A44",
-		city_bridge_merchant_01_cloth_b = "#4B3A35",
 		city_bridge_merchant_01_cob_a = "#86827C",
 		city_bridge_merchant_01_cob_b = "#74706B",
 		city_bridge_merchant_01_cob_c = "#625F5B",
@@ -49,7 +47,6 @@ return table.freeze({
 		city_bridge_merchant_01_metal = "#1E1E22",
 		city_bridge_merchant_01_moss = "#3F6136",
 		city_bridge_merchant_01_pave_b = "#6C6965",
-		city_bridge_merchant_01_sack = "#A79E86",
 		city_bridge_merchant_01_soot = "#2A2725",
 		city_bridge_merchant_01_stone_a = "#8E8C88",
 		city_bridge_merchant_01_stone_b = "#A7A49D",
@@ -59,10 +56,8 @@ return table.freeze({
 		city_bridge_merchant_01_stone_v2 = "#6A6864",
 		city_bridge_merchant_01_stone_wet = "#45474A",
 		city_bridge_merchant_01_wood = "#3B2A1F",
-		city_bridge_merchant_01_wood_b = "#4A3628",
-		city_bridge_merchant_01_wood_c = "#33261C",
 	}),
-	city_bridge_mill_01 = table.freeze({ -- mosty v02.glb
+	city_bridge_mill_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_mill_01_anim_wheel_metal = "#1E1E22",
 		city_bridge_mill_01_anim_wheel_paddle_dry = "#4A3628",
 		city_bridge_mill_01_anim_wheel_paddle_wet = "#1E1610",
@@ -86,7 +81,7 @@ return table.freeze({
 		city_bridge_mill_01_wood_b = "#4A3628",
 		city_bridge_mill_01_wood_c = "#33261C",
 	}),
-	city_bridge_royal_01 = table.freeze({ -- mosty v02.glb
+	city_bridge_royal_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_royal_01_cloth = "#1E2A44",
 		city_bridge_royal_01_gold = "#C9A050",
 		city_bridge_royal_01_joint = "#4A4846",

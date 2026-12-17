@@ -1372,8 +1372,9 @@ KIT = {
     **{'city_market_%s_01' % k: 'stragany v03_b.glb'
        for k in ('cart', 'barrels', 'crates', 'applebasket', 'basketrack', 'priceboard', 'well', 'table')},
     # miasto R06 (2026-12-16): the five bridges of plan B (art miasto.mosty v02, one root empty each, its pivot the
-    # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py
-    **{'city_bridge_%s_01' % k: 'mosty v02.glb' for k in ('merchant', 'royal', 'castle', 'mill', 'mage')},
+    # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py.
+    # R07: v03 (Most Kupiecki without its two stalls; the other four bridges as in v02)
+    **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill', 'mage')},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
