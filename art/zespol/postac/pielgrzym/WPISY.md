@@ -136,3 +136,28 @@ Ta sekcja nadpisuje opisy L3, L5_Glowa i L6 wyżej.
 - Pomiary v4: 11671 / 11700 (L1 1748, L2 1936, L3 1388, L4 296, L5_Glowa 1448, L5_Kij 695, L5_Ozdoby 1352,
   L6 2192, L7 616). Przebicia 21 (8/6/7): te same pojedyncze wierzchołki co w v3, wszystkie zakryte. Korona, ogon,
   węzeł i chwost: 0.
+
+## v5 (ostatnia iteracja R05, ocena v4 3.8: od tyłu kaptur był gładką ciemną bryłą)
+Ta sekcja nadpisuje opisy ogona, korony i tyłu kaptura z v4. Kości `HoodTail` / `HoodTailEnd` i wagi bez zmian.
+- **Jasny pas jako pionowa oś od tyłu** (połączenie v3 i v4). Szpic z v4 kończy się teraz na osi pleców
+  (koniec (0; 1.37; 2.13), r 0.135). Na zewnętrznej stronie szpicu zaczyna się jasny pas #9C866A (0.17 → 0.26)
+  z błękitną lamówką ~0.035 wzdłuż obu brzegów i ciemnym przeszyciem obok. Pas przechodzi w ogon (`liripipe_v5`):
+  płaski pas wełny 0.26 → 0.13 do węzła nad szarfą, przekrój 10-boczny spłaszczony, prawie prosto w dół
+  (x 0 → -0.20, na prawo od dołu kija), 0.045–0.065 od pelerynki i pleców, z tą samą lamówką (`lay_tail_band5`). Tylna ściana rozjaśniona jak w v3.
+  Koniec szpicu wystaje 0.43 poza obrys kaptura w ujęciu kamery gracza i 0.48 za tył kaptura z boku
+  (`szpic_kaptura` w `v5_pomiary.json`).
+- **Korona bez beretu**: rondo tylko o ton ciemniejsze (x0.90 od #776650) i rozmyte na ~0.08, bez twardej krawędzi
+  na skroniach. Brzeg korony podwinięty do głowy (prawie bez wałka). Przód kopuły wyżej o 0.05. Jedna miękka fałda
+  biegnie od czoła przez kopułę w szpic, a boczne fałdy są łagodniejsze.
+- **Tył kaptura ciepły** (`lay_hood_back5`): malowany od nowa ton pelerynki #7A6449 (nieco nasycone #776650, bo tył
+  stoi w chłodnym świetle nieba), zagłębienia fałd #5F4C37, jeden szew środkowy z przeszyciem i jedna mała ciemna
+  łatka #4F3E2E. AO tyłu kaptura łagodne (0.70–1.0), bez szarego płaskiego cienia.
+- **Atlas**: najjaśniejsza łatka na tyle habitu #A2937A → #937B5A. W ujściu każdego rękawa jest lejek z cieniowanego
+  lnu #8A7A5E (od mankietu do nadgarstka, ściany do środka, 48 trójkątów na rękaw, w warstwie L2), więc w biegu wokół
+  dłoni nie ma już czarnego pierścienia.
+- **Zapas trójkątów**: sandały 616 → 426 (bez przekroju łuku stopy, 9 punktów w przekroju, pasek z 3 pierścieni,
+  ćwieki 5-boczne). L5_Ozdoby 1352 → 1148 (paciorki dalej 6- i 8-boczne, sznur różańca co drugi punkt, muszla
+  9 żeber × 3 rzędy).
+- Pomiary v5: 11147 / 11700 (L1 1748, L2 2032, L3 1388, L4 296, L5_Glowa 1448, L5_Kij 695, L5_Ozdoby 1148,
+  L6 1966, L7 426). Przebicia 21 (8/6/7). To te same pojedyncze wierzchołki co w v2–v4, wszystkie zakryte. Korona,
+  ogon, węzeł, chwost, lejki w rękawach i sandały: 0.
