@@ -159,7 +159,7 @@ local PLACES: { [string]: Place } = {
 	["frostpeak.tundraStone"] = { map = "frostpeak", x = 277, z = -336 }, -- the tundra's map stone
 	["frostpeak.giantsBreach"] = { map = "frostpeak", site = "holdGate", dx = -2, dz = 55 },
 	["frostpeak.lakeGarden"] = { map = "frostpeak", anchor = "crystal_garden" },
-	["frostpeak.keep"] = { map = "frostpeak", spot = "halgrim" }, -- before the keep
+	["frostpeak.keep"] = { map = "frostpeak", spot = "halgrim" }, -- before the keep (R05: the Ice Watch model's)
 	["frostpeak.pilgrimCamp"] = { map = "frostpeak", site = "dragonStairs", dx = -14, dz = 50 },
 	["frostpeak.dragonStairs"] = { map = "frostpeak", site = "dragonStairs" },
 	["frostpeak.wyrmspire"] = { map = "frostpeak", x = 652, z = -425 }, -- by the obelisk

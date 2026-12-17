@@ -8213,3 +8213,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przy 50 graczach (Lune). Koszt serwera na potwora (Humanoid, fizyka, replikacja) jest niemierzalny w Lune, więc bez
   podnoszenia; `MonsterBudget.adapt` co minutę obniża limit o 50 (do 400), gdy AI > 4 ms na klatkę albo fizyka < 45 FPS,
   i oddaje poniżej 2,5 ms. `Combat.sleepRadius` usunięty. `/monsters` pokazuje budżet, czas przejścia i AI na klatkę.
+- **Świat R05 posterunki (2026-12-17, noc/modele-r05):** zestaw `world_outpost_set_01` stoi przy każdym z 4 posterunków
+  krain (brama na głównej drodze przy wylocie kanionu, front ku krainie; wóz z końmi, stajnia, tablica, ognisko,
+  drogowskaz jako osobne części na własnym gruncie). `Data/Outposts.wagon` = wóz zestawu; proceduralny wóz WagonService
+  ustępuje znacznikowi, gdy zestaw jest w miejscu (jeden wóz). Miasto bez zestawu (stajnia jest stacją).
+- **Świat R05 trzy miejsca:** Chata Wiedźmy (Moczary, na wodzie, kocioł w miejscu starego), Krąg Szeptów (grzbiet
+  Wilczych Wzgórz, site `stonecircle`), Lodowa Strażnica (brama na końcu drogi od jeziora) zastępują Buildy generatora
+  (`replacesBuilds`, `TownModels.skipWorld` na serwerze i kliencie) tylko gdy model jest wgrany. Halgrim stoi w
+  dziedzińcu modelu (598, 576). Dym chaty: `Fx = "smoke"` z `FxColor` na kliencie.

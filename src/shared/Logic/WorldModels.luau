@@ -3,6 +3,8 @@
 -- (the city convention of Logic/ModelFrame) and, for a model on a walked way, its position along the way. Also the
 -- world footprint of a model's collision (tests: off the roads' floors, the gates' clearance) and the clearings the
 -- region generators keep free round the models (Logic/PassTerrain.clearings, Logic/MeadowsGen/Nature).
+-- R05: a set's placement (the outposts: gate, wagon, stable, board, signpost, campfire) expands into one placement per
+-- piece, each with the piece's own geometry (`pieceGeo`) and its own ground under its footprint.
 -- Pure; `on` nil = the one world (owner 2026-12-17; false = no placement, kept for the terrain generators' `on`).
 -- Requires no terrain module (Logic/PassTerrain requires this one).
 
@@ -18,6 +20,8 @@ local WorldModels = {}
 export type Placement = WorldModelsData.Placement
 export type Geo = WorldModelsData.Geo
 export type Pad = WorldModelsData.Pad
+export type Piece = WorldModelsData.Piece
+export type Fx = WorldModelsData.Fx
 
 -- A resolved placement: the world point of the model's Blender origin and its turn; on a way also the way position
 -- `s` and the direction of travel there.
@@ -122,7 +126,95 @@ function WorldModels.resolve(p: Placement, on: boolean?): Place?
 	return { x = x, z = z, y = 0, rot = rot }
 end
 
--- Every placement under the layout (none with the prototype off), with its resolved place.
+local pieceCache: { [string]: Geo } = {}
+
+-- The geometry of one piece of a set's model (nil when the model has no such piece): the set's template, box and
+-- colours, the piece's collision, lights and effects (in the piece's frame) and the meshes it keeps.
+function WorldModels.pieceGeo(model: string, name: string): Geo?
+	local key = `{model}/{name}`
+	local cached = pieceCache[key]
+	if cached then
+		return cached
+	end
+	local geo = WorldModelsData.geo[model]
+	local piece = geo and geo.pieces and geo.pieces[name]
+	if not geo or not piece then
+		return nil
+	end
+	local out: Geo = {
+		model = geo.model,
+		box = geo.box,
+		tris = geo.tris,
+		colors = geo.colors,
+		transparent = geo.transparent,
+		shadowless = geo.shadowless,
+		collide = piece.collide,
+		lights = piece.lights,
+		fx = piece.fx,
+		piece = piece.mesh,
+		origin = piece.origin,
+		yaw = piece.yaw,
+	}
+	pieceCache[key] = out
+	return out
+end
+
+-- The ground samples of a piece: its footprint's corners and middle (Blender, the piece's frame).
+local function footprintSamples(piece: Piece): { { number } }
+	local lo, hi = piece.size.min, piece.size.max
+	return {
+		{ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2 },
+		{ lo[1], lo[2] },
+		{ hi[1], lo[2] },
+		{ hi[1], hi[2] },
+		{ lo[1], hi[2] },
+	}
+end
+
+-- The pieces of a set's placement, each as its own placement with its place (the gate at the placement itself).
+local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Placement, place: Place, geo: Geo } }
+	local out = {}
+	local pieces = geo.pieces
+	if not pieces then
+		return out
+	end
+	local list: { { piece: string, at: { number }, yaw: number } } = { { piece = "brama", at = { 0, 0 }, yaw = 0 } }
+	local extra: { { piece: string, at: { number }, yaw: number } } = p.pieces or {}
+	for _, item in extra do
+		table.insert(list, item)
+	end
+	for _, item in list do
+		local piece = pieces[item.piece]
+		local pgeo = WorldModels.pieceGeo(p.model, item.piece)
+		if not piece or not pgeo then
+			continue
+		end
+		local x, z = ModelFrame.point(gate, item.at[1], item.at[2])
+		local place: Place = { x = x, z = z, y = 0, rot = (gate.rot + item.yaw) % 360 }
+		local lo, hi = piece.size.min, piece.size.max
+		local reach = math.sqrt(math.max(lo[1] ^ 2, hi[1] ^ 2) + math.max(lo[2] ^ 2, hi[2] ^ 2))
+		local isGate = item.piece == "brama"
+		local placement: Placement = {
+			id = `{p.id}_{item.piece}`,
+			model = p.model,
+			map = p.map,
+			role = p.role,
+			at = nil,
+			ground = { samples = footprintSamples(piece), sink = p.ground.sink },
+			pads = if isGate then p.pads else {},
+			clear = math.ceil(reach) + 2,
+			persistent = p.persistent,
+			gate = if isGate then p.gate else nil,
+			outpost = p.outpost,
+			piece = item.piece,
+		}
+		table.insert(out, { placement = placement, place = place, geo = pgeo })
+	end
+	return out
+end
+
+-- Every placement under the layout (none with the prototype off), with its resolved place; a set's placement as its
+-- pieces' placements.
 function WorldModels.active(on: boolean?): { { placement: Placement, place: Place, geo: Geo } }
 	local out = {}
 	if not use(on) then
@@ -132,7 +224,43 @@ function WorldModels.active(on: boolean?): { { placement: Placement, place: Plac
 		local place = WorldModels.resolve(p, true)
 		local geo = WorldModelsData.geo[p.model]
 		if place and geo then
-			table.insert(out, { placement = p, place = place, geo = geo })
+			if geo.pieces then
+				for _, entry in expand(p, place, geo) do
+					table.insert(out, entry)
+				end
+			else
+				table.insert(out, { placement = p, place = place, geo = geo })
+			end
+		end
+	end
+	return out
+end
+
+-- R05: the outpost's wagon as its set places it (map-relative x, z and the city turn of its front: the horses), nil
+-- when no set's placement has the outpost's wagon. Data/Outposts keeps the same spot (tests/worldmodels.spec).
+function WorldModels.outpostWagon(outpostId: string): (number?, number?, number?)
+	for _, entry in WorldModels.active(true) do
+		local p = entry.placement
+		if p.outpost == outpostId and p.piece == "woz" then
+			local offset = WorldLayout.offset(p.map)
+			if not offset then
+				return nil, nil, nil
+			end
+			return entry.place.x - offset.x, entry.place.z - offset.z, entry.place.rot
+		end
+	end
+	return nil, nil, nil
+end
+
+-- R05: the generator's Build names on `mapId` that the imported models stand for (`present(model)`: the model is in
+-- the place); the server's shell and the client's detail leave them out.
+function WorldModels.replacedBuilds(mapId: string, present: (string) -> boolean): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	for _, p in WorldModelsData.placements do
+		if p.map == mapId and p.replacesBuilds and present(p.model) then
+			for _, name in p.replacesBuilds do
+				out[name] = true
+			end
 		end
 	end
 	return out

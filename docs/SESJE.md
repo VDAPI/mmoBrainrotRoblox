@@ -18015,3 +18015,17 @@ działał „kto pierwszy”, śpiące grupy trzymały miejsce 90 s.
 - Do zmierzenia w Studio (konto admina, `/monsters`, `/perf`): AI ms na klatkę i liczba potworów na kilku expowiskach
   naraz; „spawner pass of … ms” w Output przy przybyciu na pełne expowisko; czy grupy pojawiają się na oczach (wóz,
   marsz przez Łąki, obóz po zabiciu); limit po minucie wysokiego obciążenia (`monster cap 700 -> 650`).
+
+## 2026-12-17 noc: R05 posterunki i trzy miejsca krain (noc/modele-r05)
+
+- Nowe: `Data/WorldModels/Models/world_outpost_set_01`, `world_witch_hut_01`, `world_whisper_circle_01`,
+  `world_ice_watch_01` (z `tools/kit/world_models.py`: części zestawu, efekty `fx`), GLB w `art/zespol/swiat/do_importu/`
+  (stare 7 usunięte, `CO-WGRAC.txt`).
+- Zmienione: `Data/WorldModels` (7 nowych miejsc, typy `Piece`/`Fx`, `replacesBuilds`, `sites`, `spots`), `Logic/
+  WorldModels` (rozwinięcie części, `outpostWagon`, `replacedBuilds`), `World/WorldModelWriter` (części, dym/ogień),
+  `Util/TownModels.skipWorld` (RegionLayout, Layouts/meadows, TownDetailController), `WagonService` (znacznik zamiast
+  wozu), `Data/Outposts` (wóz/woźnica/lądowanie), `Areas/frostpeak` (Halgrim), `TownFxController` (kolor dymu), testy
+  worldmodels (+posterunki), frostpeak, questplace, `tools/balance_reasons` (Halgrim).
+- Do sprawdzenia w Studio: Import 3D czterech plików + `sort_imports`; bramy posterunków na drodze (przejazd 16 st.),
+  woźnica przy wozie i okno wozu; chata nad wodą, kładka do brzegu; krąg na grzbiecie (pad terenu, brak schodka);
+  Strażnica: brama, dziedziniec, Halgrim przed wieżą, obóz Asmunda przy lewym koksowniku; dym chaty; części/FPS.

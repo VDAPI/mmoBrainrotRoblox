@@ -13923,4 +13923,17 @@ for n = 1, 99 do
 	M.reasons[key] = list
 end
 
+-- R05 (2026-12-17): the Ice Watch's Blender model replaces the generated keep; Brother Halgrim (and the quest's place
+-- "frostpeak.keep") moved into its courtyard before the keep's door
+local R05_HALGRIM = {
+	session = "2026-12-17",
+	why = "R05: Halgrim's spot moved into the Ice Watch model's courtyard (Data/Areas/frostpeak npcSpots.halgrim)",
+}
+for _, axis in { "x", "z" } do
+	local key = `Quests/Main:byId.iceWatch.objectives[1].{axis}`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, R05_HALGRIM)
+	M.reasons[key] = list
+end
+
 return M

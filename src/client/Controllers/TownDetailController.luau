@@ -54,7 +54,8 @@ for _, mapId in WorldGen.maps() do
 	local gen = WorldGen.get(mapId)
 	if gen then
 		GENERATORS[mapId] = function()
-			return gen.all() :: any
+			-- R05: without the Builds a present open-world model stands for (as on the server)
+			return TownModels.skipWorld(mapId, gen.all()) :: any
 		end
 	end
 end

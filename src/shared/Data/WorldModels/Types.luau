@@ -4,6 +4,20 @@
 -- The model's own data (Data/WorldModels/Models/<name>.luau), Blender units and axes: x right, y back, z up, the
 -- front faces -Y; the origin is where the placement stands (Logic/ModelFrame turns it into the world).
 export type Light = { p: { number }, range: number, brightness: number, color: string, lamp: boolean }
+-- R05: a client effect at a Blender point (TownFxController: "smoke" a chimney's smoke in `color`, "fire" flames)
+export type Fx = { kind: string, p: { number }, color: string? }
+-- R05: one piece of a set (the outposts' gate, wagon, stable, board, signpost, campfire): its meshes are the template's
+-- whose names start with `mesh`; its own frame is the art's layout point `origin` turned by `yaw` (degrees,
+-- counter-clockwise from above); `size` and the collision, lights and effects are in that frame.
+export type Piece = {
+	mesh: string,
+	origin: { number },
+	yaw: number,
+	size: { min: { number }, max: { number } },
+	collide: { any },
+	lights: { Light },
+	fx: { Fx }?,
+}
 export type Geo = {
 	model: string, -- ReplicatedStorage.Assets.Kit.world.<model> (Import 3D, sorted by tools/studio/sort_imports)
 	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
@@ -14,6 +28,14 @@ export type Geo = {
 	collide: { any }, -- { kind = "box" | "ramp" | "cyl", ... } as Data/Town/Types (Util/TownModels.collide)
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
 	spin: { prefix: string, p: { number } }?, -- meshes turning about the axis along Blender y through `p` (sails)
+	fx: { Fx }?,
+	-- R05: a set's pieces (the template holds them all in the art's layout; each piece is placed on its own)
+	pieces: { [string]: Piece }?,
+	-- R05: the geometry of one piece (Logic/WorldModels.pieceGeo): only the meshes named `piece...` stay, the template
+	-- placed so the piece's frame is the placement's (`origin`, `yaw` as Piece)
+	piece: string?,
+	origin: { number }?,
+	yaw: number?,
 }
 
 -- How the model meets the ground (World/WorldModelWriter): the base height is the lowest terrain (a ray down, water
@@ -33,7 +55,7 @@ export type Placement = {
 	id: string,
 	model: string,
 	map: string, -- the region it belongs to (Data/Maps id)
-	role: "landmark" | "backdrop" | "pass",
+	role: "landmark" | "backdrop" | "pass" | "outpost",
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,
@@ -47,10 +69,25 @@ export type Placement = {
 	persistent: boolean,
 	-- pass models: the half-width of the way's floor the collision keeps free (default: the way's `half`), or for a
 	-- gate across the way the clear `width` and `height` its passage keeps (tests/worldmodels.spec)
+	-- R05: a gate on a region's road (no way): `approach` studs either side of it the road stays inside the passage (0:
+	-- the road ends before it, its end in front of the passage)
 	walk: number?,
-	gate: { width: number, height: number }?,
+	gate: { width: number, height: number, approach: number? }?,
 	-- placeholder parts this model replaces (a folder under Workspace.World and the part names in it)
 	replaces: { folder: string, names: { string } }?,
+	-- R05: the generator's Builds of `map` (by name) the model stands for: the server's shell and the client's detail
+	-- leave them out while the model is imported (Util/TownModels.skipWorld)
+	replacesBuilds: { string }?,
+	-- R05: the sites (Data/Areas) the model stands for (their avoid circles and the 30-stud distance do not apply to
+	-- it) and the NPC places inside it (kept off its collision instead of 20 studs away; tests/worldmodels.spec)
+	sites: { string }?,
+	spots: { string }?,
+	-- R05 outposts (role "outpost"): the outpost (Data/Outposts id) and the set's pieces besides the gate, which stands
+	-- at the placement itself (the road's middle under it): each at the gate frame's Blender point `at` turned by `yaw`
+	-- (degrees, counter-clockwise from above) on the ground under its own footprint
+	outpost: string?,
+	pieces: { { piece: string, at: { number }, yaw: number } }?,
+	piece: string?, -- an expanded piece's own placement (Logic/WorldModels.active)
 }
 
 return nil

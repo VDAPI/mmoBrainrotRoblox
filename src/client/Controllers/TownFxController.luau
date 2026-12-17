@@ -5,7 +5,8 @@
 --   * flag: slow swing (±6°) around the top edge, phase from the position, within 150 studs;
 --   * wheel + wheelAxle, sail + sailAxle: turning around the local X axis of the axle of the same Build
 --     (the mill wheel ~20°/s, the windmill sails ~25°/s; the sails are split between shell and fine models);
---   * smoke: a slow grey smoke emitter on chimney tops; fire: flames, and flickering of the fire lights;
+--   * smoke: a slow grey smoke emitter on chimney tops (R05: tinted by FxColor); fire: flames, and flickering of the
+--     fire lights;
 --   * water: the fountain's small jets and a gentle shimmer;
 --   * waterfall (S26): streaks of falling water down the sheet and a shimmer (W30: curved beams of falling water with
 --     scrolling streaks in front of the sheet); foam: mist rising from the pool and
@@ -111,13 +112,23 @@ local function emitter(parent: Instance, props: { [string]: any }): ParticleEmit
 	return e
 end
 
+-- S45: the colour a part asks for (attribute FxColor), or nil.
+local function fxColor(part: BasePart): Color3?
+	local c = part:GetAttribute("FxColor")
+	return if typeof(c) == "Color3" then c else nil
+end
+
 local function addSmoke(part: BasePart)
 	if part:FindFirstChild("TownSmoke") then
 		return
 	end
+	local tint = fxColor(part)
 	local e = emitter(part, {
 		Name = "TownSmoke",
-		Color = ColorSequence.new(Color3.fromHex("#8A8A8A"), Color3.fromHex("#BDBDBD")),
+		-- R05: the FxColor tints it (the witch's hut: a greenish smoke)
+		Color = if tint
+			then ColorSequence.new(tint:Lerp(Color3.new(0, 0, 0), 0.25), tint)
+			else ColorSequence.new(Color3.fromHex("#8A8A8A"), Color3.fromHex("#BDBDBD")),
 		Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.55),
 			NumberSequenceKeypoint.new(0.6, 0.75),
@@ -135,12 +146,6 @@ local function addSmoke(part: BasePart)
 		EmissionDirection = Enum.NormalId.Top,
 	})
 	e.Enabled = true
-end
-
--- S45: the colour a part asks for (attribute FxColor), or nil.
-local function fxColor(part: BasePart): Color3?
-	local c = part:GetAttribute("FxColor")
-	return if typeof(c) == "Color3" then c else nil
 end
 
 -- Flame colours: the warm default, or a lighter core fading into the FxColor.

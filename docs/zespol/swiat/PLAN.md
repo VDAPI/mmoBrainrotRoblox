@@ -207,6 +207,8 @@ wieża Wilczego Wąwozu, Spalony Bród i Strażnicy Popielnych Schodów jako `wo
 `VaelOpenWorld`, po Import 3D do `Assets.Kit.world`). Miejsca i powody: `Data/WorldModels/init.luau`, `docs/DECYZJE.md`.
 Do zrobienia: zestaw `schody_brama` (portal schodów) dopasowany do terenu przełęczy, kolizja korzeni Serca, wejście
 na Iglicę (dziś tło za krawędzią świata).
+**R05 (2026-12-17, noc/modele-r05):** zestaw posterunku przy 4 posterunkach (`outpost_*`, jeden wóz na posterunek),
+Chata Wiedźmy (Moczary), Krąg Szeptów (Wilcze Wzgórza), Lodowa Strażnica; zastępują Buildy generatora, gdy są wgrane.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
