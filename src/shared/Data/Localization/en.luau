@@ -505,6 +505,7 @@ return {
 	["admin.dmg.on"] = "Attack damage overridden to {amount}.",
 	["admin.dmg.off"] = "Attack damage override removed.",
 	["admin.monsters.info"] = "Monsters: {active} active, {sleeping} sleeping, {spawners} spawners ({awake} awake).",
+	["admin.monsters.budget"] = "Budget: cap {cap}/{max}, groups may hold {budget}, the awake ones hold or bring {used} ({awake} groups); last pass: {spawned} spawned, {evicted} groups removed, {waiting} waiting out of view, {passMs} ms; AI {aiMs} ms per frame.",
 	["admin.kill.noTarget"] = "Select a target first, or use /kill me.",
 	["monsterPlate.label"] = "{name} · Lv {level}",
 

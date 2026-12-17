@@ -505,6 +505,7 @@ return {
 	["admin.dmg.on"] = "Obrażenia ataku nadpisane na {amount}.",
 	["admin.dmg.off"] = "Usunięto nadpisanie obrażeń.",
 	["admin.monsters.info"] = "Potwory: {active} aktywnych, {sleeping} uśpionych, spawnerów {spawners} (aktywnych {awake}).",
+	["admin.monsters.budget"] = "Budżet: limit {cap}/{max}, grupy mogą mieć {budget}, obudzone mają lub przyniosą {used} ({awake} grup); ostatnie przejście: {spawned} nowych, {evicted} grup usuniętych, {waiting} czeka poza wzrokiem, {passMs} ms; AI {aiMs} ms na klatkę.",
 	["admin.kill.noTarget"] = "Najpierw wybierz cel albo użyj /kill me.",
 	["monsterPlate.label"] = "{name} · Lv {level}",
 

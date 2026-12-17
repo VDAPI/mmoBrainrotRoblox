@@ -131,6 +131,8 @@ end
 commands.monsters = function(player)
 	local active, sleeping, spawners, awake = MonsterService.Stats()
 	reply(player, "admin.monsters.info", { active = active, sleeping = sleeping, spawners = spawners, awake = awake })
+	-- S6 (Logic/MonsterBudget): the budget's last pass and the AI's time per frame
+	reply(player, "admin.monsters.budget", MonsterService.BudgetStats())
 end
 
 commands.mstats = function(player, args)

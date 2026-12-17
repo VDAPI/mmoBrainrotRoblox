@@ -18006,3 +18006,18 @@ Młyńska (odpływ stawu zakręcającą szczeliną ku wybrzeżu), E łąki kwadr
 - Przeliczone `tools/kit/town_models.py` (KIT → `mosty v03.glb`, GLB mostów) i `tools/kit/bridge_models.py`:
   `Data/Town/BridgeModels.luau` (tylko `mostKupiecki`), `Data/KitColors.luau`. Do wgrania: `city_bridge_merchant_01.glb`
   (`zespol/miasto/do_wgrania/miasto-R07/`); podgląd `zespol/miasto/R07/most_kupiecki_bez_kramow.png`.
+## 2026-12-17 noc: S6 gęstość i budżet potworów (noc/s6-gestosc)
+
+Problem: jeden serwer, 5 map, po nocnych expowiskach 739 grup (do 3239 potworów) przy `MaxActiveMonsters` 700; limit
+działał „kto pierwszy”, śpiące grupy trzymały miejsce 90 s.
+- Nowe: `Logic/MonsterBudget` (kto żyje i myśli: kolejność od najbliższych, koszt w członkach, usuwanie śpiących,
+  `seen`/`jumped` dla spawnu poza wzrokiem, `adapt` limitu), `Logic/SpawnerPlan` (rozwinięcie `Data/Spawns` w grupy
+  serwera, wyjęte z `MonsterService.Init`, z `maxSize`), `Config.MonsterBudget`, `tests/monsterbudget.spec.luau`
+  (przejście, widok, symulacja serwera: limit przy 1/10/30/50 graczach, ekspowisko pełne w 8 s po przybyciu, najbliższe
+  grupy każdego z 50 graczy, zasypianie i usuwanie), `tools/diag/monster_budget.luau` (pomiar).
+- Zmienione: `MonsterService` (przejście spawnerów na budżet, `pickSpot` woli ukryte miejsce, `hiddenAt` z promieniem
+  osłony, `BudgetStats`, log wolnego przejścia), `Admin/Monsters` (`/monsters` + linia budżetu, teksty pl/en),
+  `Data/Combat` (bez `sleepRadius`), `tools/balance_reasons.luau` (wpisy S6), dane wiki.
+- Do zmierzenia w Studio (konto admina, `/monsters`, `/perf`): AI ms na klatkę i liczba potworów na kilku expowiskach
+  naraz; „spawner pass of … ms” w Output przy przybyciu na pełne expowisko; czy grupy pojawiają się na oczach (wóz,
+  marsz przez Łąki, obóz po zabiciu); limit po minucie wysokiego obciążenia (`monster cap 700 -> 650`).
