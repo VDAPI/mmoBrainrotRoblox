@@ -34,6 +34,7 @@ local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
+local PackMove = require(Shared.Logic.PackMove)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -99,9 +100,15 @@ type SpawnerRuntime = {
 	leaderKind: string?,
 	leaderAt: number?,
 	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
+	-- open world prototype (Logic/PackMove): a pack's loop, where it walks on it and when it last stepped (os.clock)
+	route: PackMove.Route?,
+	walk: PackMove.State?,
+	walkAt: number?,
 }
 
 local SLEEP_DESPAWN = 90
+-- Open world prototype: a walking pack sends its members to their new places once its centre moved this far.
+local PACK_NUDGE = 3
 
 -- S129: asked before a normal group spawns; "elite" turns this spawn into one Elite (Blood Moon). nil = as before.
 export type GroupHook = (mapId: string, data: Spawns.Spawner) -> string?
@@ -807,6 +814,41 @@ local function liveWeightsOf(mapId: string, areaId: string, kinds: { string }): 
 	return if cached then cached :: { [string]: number } else nil
 end
 
+-- Open world prototype (Logic/PackMove): the world point of a pack's centre where it walks on its route now, on the
+-- ground (Logic/MapTerrain, the map's height function).
+local function packCentre(spawner: SpawnerRuntime): Vector3
+	local route = spawner.route :: PackMove.Route
+	local walk = spawner.walk :: PackMove.State
+	local x, z = PackMove.at(route, walk.s)
+	local y = MapTerrain.height(spawner.mapId, x, z) or spawner.data.position.y
+	return spawner.offset + Vector3.new(x, y, z)
+end
+
+-- One step of a walking pack whose members are all idle: its centre walks on along the route (PackMove.advance), and
+-- once it moved PACK_NUDGE studs every member gets the new centre and walks to its own place round it.
+local function movePack(spawner: SpawnerRuntime, now: number)
+	local route, walk, pack = spawner.route, spawner.walk, spawner.data.pack
+	if not route or not walk or not pack then
+		return
+	end
+	local dt = math.min(now - (spawner.walkAt or now), 2)
+	spawner.walkAt = now
+	local pause = pack.pause[1] + random:NextNumber() * (pack.pause[2] - pack.pause[1])
+	PackMove.advance(route, walk, now, dt, pack.speed, pause)
+	local centre = packCentre(spawner)
+	local d = centre - spawner.origin
+	local movedSq = d.X * d.X + d.Z * d.Z
+	-- a short way on is sent once it adds up, or at once when the pack just stopped at a rest point
+	if movedSq < 0.25 or (movedSq < PACK_NUDGE * PACK_NUDGE and now >= walk.wait) then
+		return
+	end
+	spawner.origin = centre
+	for i, member in spawner.alive do
+		local lx, lz = PackMove.slot(i, pack.spacing)
+		member:Follow(centre, centre + Vector3.new(lx, 0, lz))
+	end
+end
+
 local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	local data = spawner.data
 	spawner.spawned = true
@@ -819,7 +861,12 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	-- 2026-12-09 (owner: groups always on the same spots, always the same size): a group of an area rolls a fresh
 	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
 	if variant == "normal" and data.lair == nil then
-		if spawner.area then
+		local pack = data.pack
+		if pack and spawner.route then
+			-- open world prototype: a pack rolls its size and members, and comes back where it walks now
+			kinds = PackMove.members(pack.kinds, pack.size, rng)
+			spawner.origin = packCentre(spawner)
+		elseif spawner.area then
 			kinds = AreaSpawns.rollGroup(
 				spawner.area,
 				rng,
@@ -972,6 +1019,14 @@ local function updateSpawners()
 		elseif spawner.leaderAt and spawner.leaderAt <= now and #spawner.alive > 0 and groupIdle(spawner) then
 			refillGroup(spawner) -- P4: the pack leader's own respawn ran out while its pack lives
 		end
+		-- open world prototype: a pack walks its route while all its members are idle (a fight stops it where it is)
+		if spawner.route then
+			if #spawner.alive > 0 and groupIdle(spawner) then
+				movePack(spawner, now)
+			else
+				spawner.walkAt = now
+			end
+		end
 	end
 end
 
@@ -1113,13 +1168,18 @@ function MonsterService.Init(registry)
 				log:warn("spawner %s uses unknown monster %s", data.id, data.monster)
 				continue
 			end
+			-- open world prototype: a pack (`route`) is no roaming area group (no fresh place, no copies, no leader)
 			local area = if data.lair == nil
 					and data.variant == "normal"
 					and data.areaId
+					and data.route == nil
 				then areaById[data.areaId]
 				else nil
 			local cave = Areas.caves.byId[mapId]
-			local roams = data.lair == nil and data.variant == "normal" and (area ~= nil or cave ~= nil)
+			local roams = data.lair == nil
+				and data.variant == "normal"
+				and data.route == nil
+				and (area ~= nil or cave ~= nil)
 			-- P4: the first group of every hunting ground from Combat.packLeader.fromLevel on leads with an Elite
 			local leads = area ~= nil and not led[area.id] and area.lv[1] >= Combat.packLeader.fromLevel
 			if leads and area then
@@ -1146,6 +1206,8 @@ function MonsterService.Init(registry)
 				spawned = false,
 				awake = false,
 				asleepSince = 0,
+				route = if data.route then PackMove.fromPoints(data.route) else nil,
+				walk = if data.route then { s = 0, wait = 0 } else nil,
 			})
 		end
 		-- 2026-12-09 (owner: too few monsters): extra groups per area / cave (AreaSpawns.extraGroups), copies of its

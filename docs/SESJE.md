@@ -17805,3 +17805,12 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 Okno „Podróż” (UI/Screens/WagonWindow: zakładki Wóz i Kamienie, mapka trasy, posterunki według krain, ★ polecany,
 „Jedź · N zł” przez WagonRide), Logic/WagonList (+ tests/wagonlist.spec), symbol posterunku ⊕ na mapie M (karta
 z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świecie. Do zrobienia: sylwetka koła wozu w atlasie mapy.
+
+## 2026-12-17 świat: expowiska Lodowych Szczytów jako domy potworów (noc/exp-szczyty)
+
+Prototyp otwartego świata (`VaelOpenWorld`; bez niego gra bez zmian): każde z 9 expowisk Szczytów ma wystrój w stylu
+swoich potworów (legowiska wilków, jaskinie yeti z kośćmi i rybami, gniazda harpii z błyskotkami, meble i posągi
+olbrzymów, ścieżki stad i ciosy mamutów, wymyślone smocze sigile, ruiny Strażnicy, gniazda wyrmów) i 2–3 watahy/patrole
+po 4–8, które chodzą pętlą (ok. 1,5–1,8× potworów). Pliki: `Logic/PackMove.luau`, `Logic/FrostpeakGen/{Homes,init}.luau`,
+`Data/Packs/{init,Types,frostpeak}.luau`, `Data/Spawns/{init,Types}.luau`, `server/Services/MonsterService.luau`,
+`server/Entities/Monster.luau`, `tools/balance_reasons.luau`, test `frostpeak_homes.spec` (nowy).

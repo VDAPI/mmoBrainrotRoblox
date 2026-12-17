@@ -216,6 +216,9 @@ export type Monster = typeof(setmetatable(
 		-- on each waypoint and the next MoveTo while walking. `home` = the champion's own position while walking (the
 		-- leash and the return point at the spot where a fight starts), the waypoint while resting.
 		patrol: { Vector3 }?,
+		-- open world prototype (Logic/PackMove): a member of a walking pack; its group centre (`home`) moves along the
+		-- pack's route (MonsterService), and after a fight it walks back to that centre, not to its spawn point
+		packed: boolean?,
 		patrolIndex: number,
 		patrolWaitUntil: number,
 		patrolPause: number,
@@ -920,8 +923,21 @@ local function finishReturn(self: Monster)
 	-- Spread back to the own spot of the group. S101: a patrolling champion walks back to where the fight started,
 	-- then goes on to its next waypoint instead of the start of its route.
 	if not self.isBoss and not self.ctx.isRooted(self) then
-		self.humanoid:MoveTo(if self.patrol then homeOf(self) else self.spawnCFrame.Position)
+		self.humanoid:MoveTo(if self.patrol or self.packed then homeOf(self) else self.spawnCFrame.Position)
 	end
+end
+
+-- Open world prototype (Logic/PackMove): the pack's centre moved to `home`; an idle member walks to its own place in
+-- the formation (`at`) and wanders there a while before its next idle step. Members in a fight or going home only
+-- take the new centre (the leash and the return point follow the pack).
+function Monster.Follow(self: Monster, home: Vector3, at: Vector3)
+	self.packed = true
+	self.home = home
+	if self.state ~= "idle" or self.isBoss or self.ctx.isRooted(self) or self.patrol then
+		return
+	end
+	steerTo(self, at)
+	self.nextWander = os.clock() + 3 + self.random:NextNumber() * 3
 end
 
 -- S101: walks `points` in a loop (world event champion), resting `pause` seconds on each. The leash centre (`home`)

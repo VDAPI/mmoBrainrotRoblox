@@ -16,6 +16,8 @@
 --     frost-killed trees, ice spikes; none above ~y 62 but the spikes); S134i the Elite II hideouts and S149b the
 --     world boss's barrow (Logic/WorldGen/WorldBossArena) before the trees.
 -- Also: gathering node placements by theme (`nodes`), life points (`life`), map sketch shapes (`sketch`).
+-- Open world prototype (Data/WorldLayout.proto): the homes of the monsters on every hunting ground (Homes: dens,
+-- nests, giant furniture, sigils, ruins...) after everything else; the live game builds none.
 
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
@@ -25,6 +27,7 @@ local FishingSpots = require("./FishingSpots")
 local Flora = require("./WorldGen/Flora")
 local Fortress = require("@self/Fortress")
 local Harpy = require("@self/Harpy")
+local Homes = require("@self/Homes")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
 local Lairs = require("./WorldGen/Lairs")
@@ -47,6 +50,7 @@ local TerrainLayers = require("./TerrainLayers")
 local Tundra = require("@self/Tundra")
 local Valley = require("@self/Valley")
 local WorldBossArena = require("./WorldGen/WorldBossArena")
+local WorldLayout = require("../Data/WorldLayout")
 local Wyrm = require("@self/Wyrm")
 
 local o = Kit.o
@@ -372,10 +376,24 @@ function FrostpeakGen.all(): { Build }
 	Scenery.all(e, out)
 	-- 2026-11-01: no rock on a cliff's lip, no tree with a wall in its crown (Logic/KitSeat)
 	KitSeat.prune(out, e.T.height, trees)
+	-- open world prototype: the monsters' homes last (Homes.plan keeps clear of every Build above), so nothing moves
+	local homes = Homes.plan(e, out, WorldLayout.proto)
+	for _, b in homes.builds do
+		table.insert(out, b :: any)
+	end
+	for _, l in homes.life do
+		table.insert(e.ctx.life, l)
+	end
 	Kit.lifeOfMarks(e.ctx, out) -- 2026-11-01: the trees' perches in the world, after the prune
 	treeCache = trees
 	cache = out
 	return out
+end
+
+-- The generation's shared state (after `all`): what Homes.plan reads (tests plan the homes with the layout on).
+function FrostpeakGen.env(): Env.Env
+	FrostpeakGen.all()
+	return envOf()
 end
 
 -- Big trees (x, z, kind).

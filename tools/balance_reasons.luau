@@ -40,6 +40,8 @@ local M = {
 		{ path = "Data/Areas/duskwood", pick = { "lv" } },
 		{ path = "Data/Areas/frostpeak", pick = { "lv" } },
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
+		-- open world prototype (PLAN §11): packs and patrols per hunting ground (counts, sizes, reach, pace, respawn)
+		{ path = "Data/Packs/frostpeak" },
 		{ path = "Data/Blessings", omit = LOOKS },
 		{ path = "Data/Bonuses" },
 		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (audit pvp_strefy P3)
@@ -234,6 +236,7 @@ local M = {
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
 		["Data/Paths/Tree"] = "generator", -- drzewka 2.0: expands a class TreeDef (no numbers)
 		["Data/Areas/init"] = "sklejka",
+		["Data/Packs/init"] = "sklejka", -- open world prototype: gathers the region pack modules
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
 		["Data/Skills/Build"] = "sklejka",
@@ -13755,6 +13758,12 @@ local M = {
 			{
 				session = "2026-12-16",
 				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the frosted carcass (a 2 s use objective) as the story hook in the 4th-5th minute",
+			},
+		},
+		["Packs/frostpeak:*"] = {
+			{
+				session = "2026-12-17",
+				why = "open world prototype (PLAN §10-§11, owner 2026-12-15: 2-4 groups of 4-8 per hunting ground, ~1.5-2x the monsters, packs and patrols moving): Frost Peaks packs on top of the area groups, only while Data/WorldLayout.proto is on (2-3 packs of 4-8 per hunting ground, about 1.5-1.8x the monsters of each; walk 3 studs/s, rest 8-16 s, respawn 30-45 s)",
 			},
 		},
 		["Items/Materials:[essence_shard].rarity"] = {
