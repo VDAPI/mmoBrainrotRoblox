@@ -23,18 +23,23 @@ export type Sketch = { size: { x: number, z: number }, shapes: { Shape }, icons:
 
 local cache: { [string]: Sketch } = {}
 
-local COLORS: { [string]: { color: string, transparency: number } } = {
-	path = { color = "#9A8A68", transparency = 0.15 },
+-- S3 painted map (style C, docs/wyglad/STYL.md): roads in warm brown-gold with a darker casing, roofs of the style's
+-- dark slate and brown with an ink edge and a light ridge, walls of the light stone; `casing` draws a darker band under
+-- a line (all casings of a sketch go first, so crossing roads join), `stroke` an ink edge round a shape.
+type Style = { color: string, transparency: number, casing: string?, stroke: string? }
+
+local COLORS: { [string]: Style } = {
+	path = { color = "#BE9A5C", transparency = 0.05, casing = "#4A3420" },
 	water = { color = "#3A6FA8", transparency = 0.05 },
-	building = { color = "#B5A488", transparency = 0 },
-	plaza = { color = "#8A8070", transparency = 0.2 },
-	wall = { color = "#4A4744", transparency = 0 },
+	building = { color = "#4B3A35", transparency = 0, stroke = "#1A1410" },
+	plaza = { color = "#A79E86", transparency = 0.35, stroke = "#4A4438" },
+	wall = { color = "#8E8C88", transparency = 0, casing = "#2A2824" },
 	hill = { color = "#3E5A30", transparency = 0.55 },
-	arena = { color = "#C2A878", transparency = 0.1 },
-	ruins = { color = "#7A7468", transparency = 0.2 },
+	arena = { color = "#A79E86", transparency = 0.25, stroke = "#3A3834" },
+	ruins = { color = "#7E7B76", transparency = 0.3, stroke = "#3A3834" },
 	floor = { color = "#5A5650", transparency = 0 },
 	lava = { color = "#E8541A", transparency = 0 },
-	forest = { color = "#22301C", transparency = 0.35 },
+	forest = { color = "#1C3226", transparency = 0.55 },
 	-- Starting city (S21, TownSketch): fields outside the walls, gardens and the cemetery inside.
 	field = { color = "#B49A5A", transparency = 0.25 },
 	garden = { color = "#4E6E36", transparency = 0.15 },
@@ -46,7 +51,7 @@ local COLORS: { [string]: { color: string, transparency: number } } = {
 	quarry = { color = "#7E786C", transparency = 0.15 },
 	quarryMid = { color = "#6C665C", transparency = 0.1 },
 	quarryDeep = { color = "#5A554C", transparency = 0.05 },
-	bridge = { color = "#8A6A48", transparency = 0 },
+	bridge = { color = "#A87C4C", transparency = 0, casing = "#3A2818" },
 	-- Duskwood (S45): the Blood Cliffs (plateau and scarp), hollows, the Elder Tree, the ritual circle.
 	plateau = { color = "#5A3E36", transparency = 0.45 },
 	cliff = { color = "#6E2F2A", transparency = 0 },
@@ -119,13 +124,17 @@ function MapSketch.get(mapId: string): Sketch?
 	return decoded :: Sketch
 end
 
+local ROOF_RIDGE = "#8A7A6A" -- the light ridge line along a roof
+local CASING_PX = 1 -- casing pixels on each side of a line
+
 local function frame(
 	parent: Instance,
 	kind: string,
 	position: Vector2,
 	size: Vector2,
 	rotation: number?,
-	round: boolean
+	round: boolean,
+	color: string?
 )
 	local style = COLORS[kind] or COLORS.floor
 	local f = Instance.new("Frame")
@@ -134,13 +143,33 @@ local function frame(
 	f.Position = UDim2.fromOffset(position.X, position.Y)
 	f.Size = UDim2.fromOffset(math.max(1, size.X), math.max(1, size.Y))
 	f.Rotation = rotation or 0
-	f.BackgroundColor3 = Color3.fromHex(style.color)
-	f.BackgroundTransparency = style.transparency
+	f.BackgroundColor3 = Color3.fromHex(color or style.color)
+	f.BackgroundTransparency = if color then 0.15 else style.transparency
 	f.BorderSizePixel = 0
 	if round then
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0.5, 0)
 		corner.Parent = f
+	end
+	if style.stroke and not color then
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Color3.fromHex(style.stroke)
+		stroke.Thickness = 1
+		stroke.Transparency = 0.15
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = f
+	end
+	-- a roof: a light ridge along its long side, once the roof is big enough to show one
+	if kind == "building" and not color and math.min(size.X, size.Y) >= 4 then
+		local ridge = Instance.new("Frame")
+		ridge.Name = "ridge"
+		ridge.AnchorPoint = Vector2.new(0.5, 0.5)
+		ridge.Position = UDim2.fromScale(0.5, 0.5)
+		ridge.Size = if size.X >= size.Y then UDim2.new(1, -2, 0, 1) else UDim2.new(0, 1, 1, -2)
+		ridge.BackgroundColor3 = Color3.fromHex(ROOF_RIDGE)
+		ridge.BackgroundTransparency = 0.25
+		ridge.BorderSizePixel = 0
+		ridge.Parent = f
 	end
 	f.Parent = parent
 end
@@ -220,6 +249,27 @@ function MapSketch.draw(parent: Instance, sketch: Sketch, scale: number, only: (
 		local ob = if string.sub(b.c, 1, 7) == "ground:" then 0 else order[b.c] or 4
 		return oa < ob
 	end)
+	-- casings under the lines first (all of them, so crossing roads join over their dark bands)
+	for _, shape in shapes do
+		local casing = (COLORS[shape.c] or COLORS.floor).casing
+		if casing and shape.t == "line" and shape.p then
+			local p = shape.p
+			local width = math.max(2, (shape.w or 4) * scale) + 2 * CASING_PX
+			for i = 1, #p - 3, 2 do
+				local a, b = point(p[i], p[i + 1]), point(p[i + 2], p[i + 3])
+				local delta = b - a
+				frame(
+					parent,
+					shape.c,
+					(a + b) / 2,
+					Vector2.new(delta.Magnitude + width, width),
+					math.deg(math.atan2(delta.Y, delta.X)),
+					false,
+					casing
+				)
+			end
+		end
+	end
 	for _, shape in shapes do
 		if shape.t == "rect" and shape.x and shape.z and shape.w and shape.h then
 			frame(

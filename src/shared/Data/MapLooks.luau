@@ -292,6 +292,79 @@ function MapLooks.terrainColorsOf(mapId: string): { [string]: string }
 	return out
 end
 
+-- S3 painted map (audit R01 mapa-okno P2, style C "chłodny zmierzch", docs/wyglad/STYL.md): the colours the relief
+-- picture of the world map and the minimap (Logic/MapRelief) paints a terrain material with. Not the terrain's own
+-- colours (TERRAIN_COLORS stay for the world): muted, a little cool, the dithered neighbours (grass and leafy grass,
+-- dirt and mud, ash and sand) close in tone so a region reads as calm painted ground, not as noise.
+local MAP_PAINT: { [string]: string } = {
+	Grass = "#5A7550",
+	LeafyGrass = "#3A5640", -- the forests (the relief adds crowns where it dominates)
+	Ground = "#6A6850",
+	Mud = "#525643",
+	Cobblestone = "#8C877C",
+	Pavement = "#847F76",
+	Rock = "#6C7078",
+	Slate = "#5A6068",
+	Basalt = "#45444C",
+	Sand = "#B2A37E",
+	Snow = "#D6DFEA",
+	Glacier = "#A6C4D8",
+	Ice = "#BBD5E4",
+	CrackedLava = "#C4643C",
+	Limestone = "#A39C88",
+	Salt = "#8C8A82",
+	Sandstone = "#7A4038",
+	Asphalt = "#817C77",
+	Concrete = "#CBC5B6",
+}
+
+-- Per map paint on top of MAP_PAINT (the Meadows' road verges are grass on the ground, so on the map too).
+local MAP_PAINT_BY_MAP: { [string]: { [string]: string } } = {
+	meadows = { Limestone = MAP_PAINT.Grass },
+	city = { LeafyGrass = MAP_PAINT.Grass },
+	-- the Ashen Wastes: their dirt is dusty brown ash, not the olive earth of the green regions
+	ashen = { Ground = "#7A7064", Asphalt = "#7C7773" },
+}
+
+-- Studs high where snow caps the peaks on a map's relief (MapLooks.reliefSnowOf; math.huge = no snow).
+local RELIEF_SNOW: { [string]: number } = {
+	ashen = math.huge, -- burnt peaks, no snow
+}
+local RELIEF_SNOW_DEFAULT = 70
+
+function MapLooks.reliefSnowOf(mapId: string): number
+	return RELIEF_SNOW[mapId] or RELIEF_SNOW_DEFAULT
+end
+
+MapLooks.MAP_PAINT = table.freeze(MAP_PAINT)
+
+-- Paint of every material on `mapId`'s relief: the terrain colours, MAP_PAINT over them, the map's own paint on top.
+function MapLooks.mapPaintOf(mapId: string): { [string]: string }
+	local out = MapLooks.terrainColorsOf(mapId)
+	for name, color in MAP_PAINT do
+		out[name] = color
+	end
+	local own: { [string]: string } = MAP_PAINT_BY_MAP[mapId] or {}
+	for name, color in own do
+		out[name] = color
+	end
+	return out
+end
+
+-- S3: the rest of the painted relief (hex): water from the shore to the deep, the light foam along the shore and the
+-- wave line off it, the navy of the shadows and the warm north-west light, the slate of the mountains past the edge,
+-- their snow, the ink of the land's outline and the coasts.
+MapLooks.relief = table.freeze({
+	shallow = "#4D8A8A",
+	deep = "#173F52",
+	foam = "#B4D2CC",
+	shadow = "#26304C",
+	light = "#FFE4BC",
+	mountain = "#5A6272",
+	snow = "#E4EAF2",
+	ink = "#1A1C26",
+})
+
 -- W12 (docs/wyglad/mapy/miasto.md A7): windows at night: about a third glow, a warm amber instead of the yellow neon.
 MapLooks.windows = { share = 0.35, color = "#F0A050" }
 
