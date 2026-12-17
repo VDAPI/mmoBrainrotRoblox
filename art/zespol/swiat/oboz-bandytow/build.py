@@ -1,4 +1,4 @@
-"""Obóz Bandytów v01 (swiat.oboz-bandytow): bandit camp in a ravine by the Kupiecki Trakt, Szepczące Łąki (lvl 14-20).
+"""Obóz Bandytów v02 (swiat.oboz-bandytow): bandit camp in a ravine by the Kupiecki Trakt, Szepczące Łąki (lvl 14-20).
 
 A ramshackle camp right off the trade road. On the road shoulder lies a looted merchant wagon on its side, its cargo
 spilled onto the cobbles (crates, barrels, bolts of cloth unrolling, apples), with a log cheval-de-frise dragged half
@@ -8,11 +8,17 @@ hanging lantern and a wanted-poster board (invented faces), a campfire with a ro
 pile (chests, sacks, gold candlesticks, rolled rug, coins), a stolen market stall used as a lean-to, a weapon rack,
 and a wooden cage with a worried (unhurt) merchant. A dead tree outside the corner carries the lookout platform.
 
-Units: 1 Blender unit = 1 stud. Origin = centre of the camp floor (campfire at 0, 1). Road along X at y = -30
+v02 (owner: "super ale troche powieksz"): ~2x footprint (about 115 x 92 studs incl. the road). Wider palisade with a
+breach on the east side, the chief's pavilion bigger at the back with banner poles, 6 ridge tents in two clusters
+(second small campfire on the west), a second looted wagon on the road (propped on a crate, horses gone) with a felled
+tree across the road beyond it, a corral with a lean-to stable made from a stolen stall awning holding two stolen
+horses and a pack mule, and a wide open middle for monsters to roam.
+
+Units: 1 Blender unit = 1 stud. Origin = centre of the camp floor (campfire at 0, 4). Road along X at y = -36
 (render-only context; the wagon and spilled cargo sit on its north shoulder). Front of the camp faces -Y.
 Separate objects, one per element (oboz_<element>), each with its own material slots; object origin = bottom centre.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 32] [--shots 123]
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 123]
 """
 import math
 import os
@@ -31,8 +37,8 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
-SAMPLES = int(arg('--samples', '32'))
+VER = arg('--ver', 'v02')
+SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 
 PAL = {
@@ -52,6 +58,10 @@ PAL = {
     'skora': '#E0B48F', 'kupiec_plaszcz': '#2F5A4E', 'kupiec_kaftan': '#C9A050', 'kupiec_spodnie': '#4B3A35',
     'kupiec_czapka': '#6B1F24', 'pioro': '#E8E2D0', 'broda': '#6B4A30', 'oczy': '#1C1A1A', 'but': '#3A2A20',
     'sztandar': '#6B1F24', 'woz_farba': '#4A6E8A', 'woz_kolo': '#B5652F', 'znak': '#E6D3AE', 'tarcza': '#3F587A',
+    # v02: second wagon, corral, animals
+    'woz2_farba': '#7A3B2E', 'woz2_kolo': '#C9963A', 'siano': '#C9AE5A', 'siano2': '#A88E46', 'woda': '#3E5F73',
+    'kon': '#6B4630', 'kon2': '#B8AC98', 'mul': '#5E554C', 'grzywa': '#2E2420', 'grzywa2': '#E8E0CC',
+    'pysk': '#3A302A', 'kopyto': '#2A2420',
     # light
     'ogien': '#FFB35C', 'plomien': '#FF7A1F', 'plomien2': '#FFD27A', 'swieca': '#EFE6D2',
 }
@@ -96,6 +106,20 @@ def merge(src, m):
 
 def mtx(c, rot=(0, 0, 0)):
     return Matrix.Translation(Vector(c)) @ Euler(rot, 'XYZ').to_matrix().to_4x4()
+
+
+class scaled:
+    def __init__(self, s):
+        self.M = Matrix.Scale(s, 4)
+
+    def __enter__(self):
+        global XF
+        self.old = XF
+        XF = XF @ self.M
+
+    def __exit__(self, *a):
+        global XF
+        XF = self.old
 
 
 class place:
@@ -435,14 +459,17 @@ def palisade():
     global G
     G = 'palisada'
     rr = random.Random(11)
+    FY = -18.0          # front line (gate at x 1.6..12.4)
     # path: left side (back -> front), front with the gate gap, right side (front -> back)
-    path = [(-26.5, 19.0), (-27.5, 6.0), (-27.0, -7.0), (-24.5, -11.5), (-14.0, -13.0), (2.6, -13.0)], \
-           [(11.4, -13.0), (20.0, -12.6), (25.5, -10.0), (27.5, 2.0), (26.5, 19.0)]
-    # gaps patched with an old wagon board, a striped canvas sheet
+    path = [(-53.5, 40.0), (-55.5, 24.0), (-56.5, 6.0), (-55.0, -9.0), (-50.5, -15.5), (-38.0, -18.6), (-20.0, -18.2),
+            (2.6, FY)], \
+           [(11.4, FY), (24.0, -18.4), (40.0, -17.6), (50.5, -15.0), (55.5, -6.0), (56.5, 12.0), (55.5, 26.0),
+            (54.0, 40.0)]
+    breach = lambda p: p.x > 50 and 1.0 < p.y < 9.5  # noqa: E731  east breach (fallen stakes)
     for seg in path:
         pts = [Vector((x, y, 0)) for x, y in seg]
         total = sum((pts[i + 1] - pts[i]).length for i in range(len(pts) - 1))
-        n = int(total / 1.08)
+        n = int(total / 1.1)
         samples = []
         for k in range(n + 1):
             d = total * k / n
@@ -453,8 +480,10 @@ def palisade():
                     break
                 d -= L
         for p in samples:
-            near_gate = min(abs(p.x - 2.6), abs(p.x - 11.4)) < 3 and p.y < -12
-            front = p.y < -11.0 and abs(p.x) < 24.0
+            if breach(p):
+                continue
+            near_gate = min(abs(p.x - 2.6), abs(p.x - 11.4)) < 3 and p.y < FY + 1
+            front = p.y < FY + 2.5 and abs(p.x) < 49.0
             h = (rr.uniform(4.6, 5.8) if front else rr.uniform(6.2, 7.6)) + (1.2 if near_gate else 0)
             if rr.random() < 0.07:
                 h *= 0.62  # broken stake
@@ -464,23 +493,41 @@ def palisade():
             limb('kora', p + Vector((0, 0, -0.4)), top, r, r * 0.92, 5)
             tip = top + (top - p).normalized() * 1.25
             limb('sloj', top - (top - p).normalized() * 0.05, tip, r * 0.92, 0.0, 5)
-        # two lashed rails on the inside
+        # two lashed rails on the inside (broken off at the breach)
         for zz0 in (1.6, 4.4):
             for i in range(len(seg) - 1):
-                zz = zz0 if zz0 < 3 or (seg[i][1] > -11 or seg[i + 1][1] > -11) else 3.6
+                zz = zz0 if zz0 < 3 or (seg[i][1] > FY + 2 or seg[i + 1][1] > FY + 2) else 3.6
                 a = Vector((*seg[i], zz))
                 b = Vector((*seg[i + 1], zz))
                 nrm = Vector((-(b - a).y, (b - a).x, 0)).normalized()
-                # inside = towards camp centre
-                ins = nrm if nrm.dot(Vector((0, 0, 0)) - (a + b) / 2) > 0 else -nrm
+                ins = nrm if nrm.dot(Vector((0, 10, 0)) - (a + b) / 2) > 0 else -nrm
+                if a.x > 50 and b.x > 50 and (min(a.y, b.y) < 9.5 < max(a.y, b.y) or min(a.y, b.y) < 1 < max(a.y, b.y)):
+                    # split around the breach
+                    for (pa, pb) in ((a, a.lerp(b, (1.0 - a.y) / (b.y - a.y) if b.y != a.y else 0)),
+                                     (a.lerp(b, (9.5 - a.y) / (b.y - a.y)), b)):
+                        if (pb - pa).length > 0.5:
+                            beam('deski', pa + ins * 0.62, pb + ins * 0.62, 0.34, 0.5)
+                    continue
                 beam('deski', a + ins * 0.62, b + ins * 0.62, 0.34, 0.5)
-    # patches: a wagon board and a striped canvas over a gap on the front-left
-    box('woz_farba', (-18.5, -13.7, 2.4), (3.4, 0.25, 1.3), (0, 0.06, 0.05))
-    box('deski', (-18.2, -13.7, 3.7), (3.0, 0.25, 0.9), (0, -0.08, 0.05))
+    # the breach: three stakes knocked flat outward, one leaning
+    for k, (y, ang) in enumerate(((2.4, 0.25), (5.0, -0.15), (7.6, 0.4))):
+        base = Vector((56.3, y, 0.5))
+        tipp = base + Vector((6.4 * math.cos(ang), 6.4 * math.sin(ang), 0.2))
+        limb('kora', base, tipp, 0.5, 0.46, 5)
+        limb('sloj', tipp, tipp + (tipp - base).normalized() * 1.2, 0.46, 0.0, 5)
+    limb('kora', (56.2, 9.0, -0.4), (59.5, 9.8, 5.0), 0.5, 0.46, 5)
+    limb('sloj', (59.5, 9.8, 5.0), (60.1, 9.95, 6.0), 0.46, 0.0, 5)
+    # patches: a wagon board and a striped canvas over gaps on the front
+    box('woz_farba', (-30.5, -18.9, 2.4), (3.4, 0.25, 1.3), (0, 0.06, 0.05))
+    box('deski', (-30.2, -18.9, 3.7), (3.0, 0.25, 0.9), (0, -0.08, 0.05))
     for i in range(5):
-        box('p_czerw' if i % 2 == 0 else 'p_krem', (-9.6 + i * 0.85, -13.75, 2.6), (0.85, 0.12, 3.4),
+        box('p_czerw' if i % 2 == 0 else 'p_krem', (-14.6 + i * 0.85, -18.95, 2.6), (0.85, 0.12, 3.4),
             (0.04 * (i % 3), 0, 0))
-    beam('lina', (-9.9, -13.8, 4.3), (-5.9, -13.8, 4.3), 0.1)
+    beam('lina', (-14.9, -19.0, 4.3), (-10.9, -19.0, 4.3), 0.1)
+    for i in range(5):
+        box('p_nieb' if i % 2 == 0 else 'p_krem', (31.0 + i * 0.85, -18.35, 2.8), (0.85, 0.12, 3.2),
+            (0.04 * (i % 3), 0, 0))
+    beam('lina', (30.7, -18.4, 4.4), (34.7, -18.4, 4.4), 0.1)
 
 
 def gate():
@@ -696,13 +743,36 @@ def spilled_cargo():
 def chief_tent():
     global G
     G = 'namiot_herszta'
-    with place((1.0, 14.5, 0)):
-        pavilion(6.4, 6.0, 13.5, 12, 'czerw')
-    # chief's chest and seat under the awning (inside the group)
-    crate((-1.8, 5.6, 0.7), 1.4, 0.2, m='beczka')
-    boxr('drewno', 1.8, 3.6, 7.2, 8.6, 0, 1.6)  # seat block
-    boxr('drewno', 1.8, 3.6, 8.4, 8.8, 1.6, 4.0)  # backrest
-    boxr('dywan2', 1.9, 3.5, 7.2, 8.4, 1.6, 1.75)
+    TX, TY, RR = 0.0, 28.0, 8.2
+    with place((TX, TY, 0)):
+        pavilion(RR, 7.0, 17.0, 14, 'czerw')
+    ay = TY - RR - 4.2           # front edge of the awning
+    # chief's chest and seat under the awning: a carved chair on a plank dais with a rug
+    boxr('deski', TX - 4.0, TX + 4.0, ay + 0.6, TY - RR + 0.2, 0, 0.5)
+    boxr('dywan', TX - 3.2, TX + 3.2, ay - 1.6, TY - RR, 0.5, 0.58)
+    boxr('dywan2', TX - 3.2, TX + 3.2, ay - 1.6, ay - 1.2, 0.5, 0.62)
+    crate((TX - 2.6, ay + 2.0, 1.2), 1.4, 0.2, m='beczka')
+    sx = TX + 1.4
+    boxr('drewno', sx - 1.0, sx + 1.0, ay + 2.2, ay + 3.6, 0.5, 2.1)    # seat block
+    boxr('drewno', sx - 1.0, sx + 1.0, ay + 3.4, ay + 3.8, 2.1, 5.0)    # tall backrest
+    for s in (-1, 1):
+        cyl('zloto_c', (sx + s * 1.0, ay + 3.6, 5.0), 0.25, 0.5, 5, 0.0)
+        boxr('drewno', sx + s * 1.0 - 0.2, sx + s * 1.0 + 0.2, ay + 2.2, ay + 3.6, 2.1, 3.0)   # arm rests
+    boxr('dywan2', sx - 0.9, sx + 0.9, ay + 2.2, ay + 3.4, 2.1, 2.25)
+    boxr('p_czerw', sx - 0.7, sx + 0.7, ay + 3.3, ay + 3.42, 2.6, 4.6)
+    # two banner poles flanking the approach (bandit mark: crossed daggers on a dark red rag)
+    for s in (-1, 1):
+        px, py = TX + s * 6.5, ay - 2.5
+        limb('kora', (px, py, -0.4), (px, py, 11.0), 0.32, 0.26, 6)
+        limb('sloj', (px, py, 11.0), (px, py, 12.0), 0.26, 0.0, 6)
+        beam('drewno', (px - 1.9, py, 10.3), (px + 1.9, py, 10.3), 0.25)
+        hull('sztandar', [(px - 1.6, py - 0.05, 10.2), (px + 1.6, py - 0.05, 10.2), (px - 1.6, py - 0.05, 5.6),
+                          (px + 1.6, py - 0.05, 5.9), (px, py - 0.05, 5.0), (px - 1.6, py + 0.05, 10.2),
+                          (px + 1.6, py + 0.05, 10.2), (px - 1.6, py + 0.05, 5.6), (px + 1.6, py + 0.05, 5.9)])
+        for t in (-1, 1):
+            box('znak', (px, py - 0.12, 7.9), (0.3, 0.06, 2.6), (0, t * 0.62, 0))
+        box('znak', (px, py - 0.14, 7.9), (0.8, 0.06, 0.8), (0, 0.785, 0))
+        torch((px + s * 1.4, py - 0.6, 0.0), 5.5)
 
 
 def wanted_board():
@@ -772,7 +842,7 @@ def campfire():
     flame((cx, cy, 0.3), 1.9)
     flame((cx + 0.5, cy + 0.3, 0.3), 1.2)
     flame((cx - 0.5, cy - 0.2, 0.3), 1.3)
-    LIGHTS.append(((cx, cy, 3.2), 2600, (1.0, 0.5, 0.2)))
+    LIGHTS.append((tuple(XF @ Vector((cx, cy, 3.2))), 2600, (1.0, 0.5, 0.2)))
     # roasting spit: forked stakes + rod + a roast with a crank handle
     for sx in (-2.6, 2.6):
         limb('kora', (cx + sx, cy, -0.3), (cx + sx, cy, 3.2), 0.16, 0.14, 5)
@@ -799,19 +869,59 @@ def campfire():
 def tents():
     global G
     G = 'namioty'
-    with place((-19.5, 2.5, 0), rz=0.15):
+    # west cluster around the second fire
+    with place((-43.0, 3.0, 0), rz=0.1):
         ridge_tent(10.0, 7.6, 6.6, 'nieb', 9, 0.45)
         slope_patch('lata', -2.4, 0.38, 1.6, 1.3, -1, 7.6, 6.6)
         slope_patch('lata2', 1.8, 0.55, 1.2, 1.0, -1, 7.6, 6.6)
         slope_patch('p_czerw', -1.0, 0.45, 1.3, 1.2, 1, 7.6, 6.6)
-    with place((-17.0, 15.0, 0), rz=-0.35):
+    with place((-25.0, 11.0, 0), rz=math.pi + 0.5):
         ridge_tent(9.0, 7.0, 6.2, 'ziel', 8, 0.35)
         slope_patch('lata', 0.6, 0.4, 1.4, 1.4, -1, 7.0, 6.2)
         slope_patch('p_krem', -2.2, 0.3, 1.2, 1.0, 1, 7.0, 6.2)
-    with place((18.5, 12.5, 0), rz=math.pi + 0.2):
+    with place((-41.0, -9.5, 0), rz=0.75):
+        ridge_tent(8.0, 6.6, 5.8, 'czerw', 7, 0.4)
+        slope_patch('lata2', -1.2, 0.4, 1.4, 1.1, -1, 6.6, 5.8)
+    # east cluster
+    with place((42.0, 18.0, 0), rz=math.pi + 0.15):
         ridge_tent(10.0, 7.6, 6.6, 'musz', 9, 0.5)
         slope_patch('lata2', -1.6, 0.45, 1.8, 1.4, 1, 7.6, 6.6)
         slope_patch('p_nieb', 1.4, 0.3, 1.2, 1.1, -1, 7.6, 6.6)
+    with place((38.0, 32.0, 0), rz=math.pi - 0.25):
+        ridge_tent(9.0, 7.0, 6.2, 'nieb', 8, 0.4)
+        slope_patch('lata', -1.0, 0.45, 1.4, 1.2, 1, 7.0, 6.2)
+    with place((22.0, 33.0, 0), rz=-math.pi / 2 + 0.1):
+        ridge_tent(8.0, 6.6, 5.8, 'ziel', 7, 0.35)
+        slope_patch('p_czerw', 0.8, 0.4, 1.2, 1.1, -1, 6.6, 5.8)
+
+
+def second_fire():
+    """Small cooking fire of the west cluster: stones, embers, a pot on a hook, two log seats, bedrolls."""
+    global G
+    G = 'ognisko2'
+    cx, cy = -33.0, 0.0
+    for k in range(7):
+        a = k * 2 * math.pi / 7
+        rock('kamien' if k % 2 else 'kamien2', (cx + 1.5 * math.cos(a), cy + 1.5 * math.sin(a), 0.2), (0.45, 0.4, 0.38),
+             70 + k, 8)
+    cyl('popiol', (cx, cy, 0.0), 1.3, 0.1, 7)
+    for k in range(4):
+        a = k * 2 * math.pi / 4 + 0.4
+        limb('drewno', (cx + 1.1 * math.cos(a), cy + 1.1 * math.sin(a), 0.1), (cx + 0.15 * math.cos(a),
+             cy + 0.15 * math.sin(a), 1.1), 0.18, 0.14, 5)
+    flame((cx, cy, 0.2), 1.2)
+    LIGHTS.append((tuple(XF @ Vector((cx, cy, 2.4))), 900, (1.0, 0.5, 0.2)))
+    limb('kora', (cx - 1.8, cy, -0.3), (cx - 1.8, cy, 3.4), 0.15, 0.13, 5)
+    beam('kora', (cx - 1.8, cy, 3.3), (cx + 0.3, cy, 3.6), 0.14)
+    beam('metal', (cx + 0.2, cy, 3.6), (cx + 0.2, cy, 2.4), 0.06)
+    cyl('metal', (cx + 0.2, cy, 1.5), 0.65, 1.0, 7, 0.8)
+    for (x, y, rz) in ((cx - 0.5, cy + 3.4, 0.2), (cx + 3.2, cy - 1.0, 1.7)):
+        with place((x, y, 0.5), rz=rz):
+            limb('kora', (-1.5, 0, 0), (1.5, 0, 0), 0.5, 0.48, 6)
+    for (x, y, rz, m) in ((cx - 1.0, cy - 4.0, 0.1, 'p_nieb'), (cx + 2.0, cy - 4.6, -0.3, 'lata2')):
+        with place((x, y, 0), rz=rz):
+            boxr(m, -1.0, 1.0, -2.3, 1.6, 0, 0.3)
+            cyl(m, (-1.0, 1.6, 0.4), 0.45, 2.0, 7, None, (0, math.pi / 2, 0))
 
 
 def cage():
@@ -863,7 +973,7 @@ def cage():
     beam('metal', (-10.9, -6.4, 6.7), (-11.8, -7.6, 6.7), 0.14)
     beam('metal', (-10.9, -6.4, 5.9), (-11.4, -7.1, 6.7), 0.1)
     lantern((-11.8, -7.6, 5.3), 0.8, True, 0.7)
-    LIGHTS.append(((-8.0, -8.0, 4.6), 120, (1.0, 0.7, 0.4)))  # render: lantern spill onto the captive
+    LIGHTS.append((tuple(XF @ Vector((-8.0, -8.0, 4.6))), 120, (1.0, 0.7, 0.4)))  # render: lantern spill onto the captive
 
 
 def merchant(c):
@@ -973,7 +1083,7 @@ def stall():
     """Stolen market stall used as a lean-to: striped awning, crates of goods, bolts of cloth."""
     global G
     G = 'stragan'
-    with place((21.5, -3.0, 0), rz=math.pi / 2 + 0.05):
+    with place((50.0, -6.0, 0), rz=-math.pi / 2 + 0.05):
         market_awning(9.0, 4.6, 6.2, 4.6, 'nieb', 9)
         # counter made of planks over two barrels
         barrel((-3.2, -2.8, 0), 2.6)
@@ -1019,23 +1129,29 @@ def weapon_rack():
 def props():
     global G
     G = 'drobiazgi'
-    # barrels and crates by the gate and tents, a firewood stack, torches in the camp
-    barrel((16.5, -6.0, 0), 3.0)
-    barrel((19.0, -7.5, 0), 2.6)
-    crate((-21.0, -8.8, 1.2), 2.4, 0.3)
-    crate((-20.4, -8.6, 3.2), 1.6, -0.2)
-    barrel((-23.0, -6.0, 0), 3.0)
-    for k in range(3):  # firewood stack
-        for j in range(3 - k):
-            y = 9.0 + j * 0.8 + k * 0.4
-            limb('drewno', (-24.0, y, 0.4 + k * 0.7), (-20.8, y, 0.4 + k * 0.7), 0.38, 0.38, 6)
-            cyl('sloj', (-20.78, y, 0.4 + k * 0.7), 0.3, 0.04, 6, None, (0, math.pi / 2, 0))
-    torch((-6.0, 12.0, 0), 5.5)
-    torch((9.0, 0.0, 0), 5.5)
-    torch((-13.0, -9.0, 0), 5.5)
-    torch((15.0, 4.0, 0), 5.5)
-    # cauldron on a tripod by the chief's tent
-    with place((-9.5, 16.0, 0)):
+    # barrels and crates by the gate, the tents and the walls; firewood stacks; torches around the camp
+    barrel((26.0, -14.5, 0), 3.0)
+    barrel((-3.0, -14.5, 0), 2.6)
+    crate((-5.6, -14.2, 1.2), 2.4, 0.3)
+    crate((-5.2, -14.0, 3.2), 1.6, -0.2)
+    barrel((-51.5, -6.0, 0), 3.0)
+    barrel((-50.0, -8.8, 0), 2.6)
+    crate((-52.0, 14.0, 1.2), 2.4, 0.2)
+    crate((49.0, 26.0, 1.2), 2.4, -0.3)
+    barrel((51.5, 23.5, 0), 3.0)
+    crate((28.0, 38.0, 1.0), 2.0, 0.4)
+    barrel((31.0, 38.5, 0), 2.6)
+    for (fx, fy) in ((-53.5, 8.5), (51.5, 30.0)):  # firewood stacks along the walls
+        for k in range(3):
+            for j in range(3 - k):
+                y = fy + j * 0.8 + k * 0.4
+                limb('drewno', (fx, y, 0.4 + k * 0.7), (fx + 3.2, y, 0.4 + k * 0.7), 0.38, 0.38, 6)
+                cyl('sloj', (fx + 3.22, y, 0.4 + k * 0.7), 0.3, 0.04, 6, None, (0, math.pi / 2, 0))
+    for (x, y) in ((-8.0, 17.0), (9.0, 2.0), (-20.0, -11.5), (22.0, 8.0), (-36.0, 12.0), (34.0, 4.0),
+                   (-30.0, 34.5), (28.0, -10.0), (46.0, 8.0)):
+        torch((x, y, 0), 5.5)
+    # cauldron on a tripod between the chief's tent and the west tents
+    with place((-15.0, 24.0, 0)):
         for k in range(3):
             a = k * 2 * math.pi / 3
             beam('kora', (1.7 * math.cos(a), 1.7 * math.sin(a), 0), (0, 0, 4.2), 0.2)
@@ -1043,6 +1159,228 @@ def props():
         cyl('metal', (0, 0, 1.2), 0.8, 1.4, 8, 1.1)
         cyl('popiol', (0, 0, 0.0), 1.0, 0.1, 7)
         flame((0, 0, 0.1), 0.6)
+    # straw training dummy with a striped rag (open ground by the east tents)
+    with place((30.0, 14.0, 0), rz=-0.5):
+        limb('kora', (0, 0, -0.4), (0, 0, 5.6), 0.2, 0.18, 5)
+        beam('kora', (-1.6, 0, 4.2), (1.6, 0, 4.3), 0.18)
+        blob('siano', (0, 0, 3.4), (0.8, 0.6, 1.2), 3, 10)
+        blob('siano', (0, 0, 5.0), (0.5, 0.5, 0.5), 4, 8)
+        boxr('p_czerw', -0.82, 0.82, -0.66, -0.55, 2.6, 3.0)
+
+
+def wagon2():
+    """Second looted wagon standing on the road: a front wheel gone (corner propped on a crate), the cover slashed,
+    the tailboard dropped as a ramp, the cargo dragged out, the shafts empty (the horses are in the corral)."""
+    global G
+    G = 'woz2'
+    with place((30.0, -35.0, 0), rz=-0.18):
+        fz = 2.7
+        boxr('deski', -5.2, 5.2, -2.5, 2.5, fz - 0.3, fz)
+        for sy in (-1, 1):
+            for k in range(2):
+                boxr('woz2_farba' if k == 0 else 'deski', -5.2, 5.2, sy * 2.5 - 0.12, sy * 2.5 + 0.12,
+                     fz + 0.05 + k * 0.8, fz + 0.8 + k * 0.8)
+            for xx in (-5.0, -1.7, 1.7, 5.0):
+                boxr('belki', xx - 0.22, xx + 0.22, sy * 2.62 - 0.15, sy * 2.62 + 0.15, fz - 0.3, fz + 1.9)
+        boxr('woz2_farba', 5.0, 5.3, -2.5, 2.5, fz, fz + 1.7)
+        boxr('belki', -5.0, 5.0, -0.35, 0.35, fz - 0.8, fz - 0.3)
+        for xx in (-3.4, 3.4):
+            boxr('belki', xx - 0.3, xx + 0.3, -3.3, 3.3, 1.75, 2.3)
+        # tailboard dropped onto the road as a ramp
+        hull('woz2_farba', [(-5.25, -2.4, fz - 0.1), (-5.25, 2.4, fz - 0.1), (-5.45, -2.4, fz + 0.1),
+                            (-5.45, 2.4, fz + 0.1), (-8.2, -2.4, 0.0), (-8.2, 2.4, 0.0), (-8.25, -2.4, 0.25),
+                            (-8.25, 2.4, 0.25)])
+        # wheels: three on, the front-right one lies by the road; that corner sits on a crate
+        for (xx, sy) in ((-3.4, -1), (-3.4, 1), (3.4, 1)):
+            wheel((xx, sy * 3.2, 2.0), 2.0, (math.pi / 2, 0, 0))
+        crate((3.4, -2.0, 1.05), 2.1, 0.15)
+        wheel((7.6, -5.8, 0.25), 2.0, (0.08, 0, 0.5))
+        for k in range(4):  # two snapped spokes next to it
+            beam('deski', (5.8 + k * 0.6, -3.6 - k * 0.3, 0.1), (6.6 + k * 0.6, -4.0 - k * 0.4, 0.12), 0.18)
+        # empty shafts resting on the road, a dangling harness collar
+        for sy in (-1, 1):
+            beam('belki', (5.2, sy * 1.0, 2.1), (11.0, sy * 1.3, 0.25), 0.32)
+        beam('belki', (9.4, -1.3, 0.7), (9.4, 1.3, 0.7), 0.25)
+        cyl('but', (11.6, 0.0, 0.35), 0.9, 0.35, 8, None, (0.15, 1.2, 0))
+        # canvas bows (three) with the cover slashed open in two places
+        bows = (-3.6, 0.0, 3.6)
+        for xx in bows:
+            hp = [(2.55 * math.cos(math.pi * k / 6), fz + 1.6 + 2.4 * math.sin(math.pi * k / 6)) for k in range(7)]
+            for k in range(6):
+                beam('drewno', (xx, hp[k][0], hp[k][1]), (xx, hp[k + 1][0], hp[k + 1][1]), 0.22)
+        for (xa, xb, skip) in ((-4.4, -0.1, {2}), (0.1, 4.4, {3, 4})):
+            for k in range(6):
+                if k in skip:
+                    continue
+                a0, a1 = math.pi * k / 6, math.pi * (k + 1) / 6
+                hull('plotno', [(xx, 2.65 * math.cos(a), fz + 1.6 + 2.5 * math.sin(a)) for xx in (xa, xb) for a in (a0, a1)] +
+                     [(xx, 2.5 * math.cos(a), fz + 1.6 + 2.35 * math.sin(a)) for xx in (xa, xb) for a in (a0, a1)])
+        # slashed flaps hanging down
+        hull('plotno', [(0.3, -2.6, fz + 3.1), (3.9, -2.6, fz + 3.1), (0.8, -2.9, fz + 1.2), (3.4, -2.8, fz + 0.9),
+                        (2.0, -3.1, fz + 0.4)])
+        hull('plotno', [(-3.0, 1.3, fz + 4.0), (-1.0, 1.3, fz + 4.0), (-2.2, 2.9, fz + 2.6), (-1.4, 2.8, fz + 2.2)])
+        # left inside: a couple of sacks and a crate
+        sack((-2.0, 0.8, fz), 0.9, (0, 0.2, 0.3), 61)
+        crate((1.6, 0.6, fz + 1.0), 2.0, 0.4)
+    # cargo dragged out onto the road (world coordinates)
+    chest_open_empty((22.0, -31.2, 0), 0.4)
+    barrel((19.0, -34.5, 1.15), 3.0, rot=(math.pi / 2, 0, 2.2))
+    barrel((20.5, -29.8, 0), 2.6)
+    for k in range(7):  # a burst barrel: loose staves
+        a = k * 0.9
+        beam('beczka', (24.5 + math.cos(a) * 1.4, -38.5 + math.sin(a) * 1.2, 0.12),
+             (24.5 + math.cos(a) * 1.4 + math.cos(a + 1.2) * 2.6, -38.5 + math.sin(a) * 1.2 + math.sin(a + 1.2) * 2.6, 0.2),
+             0.18, 0.5)
+    hull('obrecz', [(24.5 + 1.2 * math.cos(2 * math.pi * i / 8), -38.5 + 1.2 * math.sin(2 * math.pi * i / 8), z)
+                    for i in range(8) for z in (0.0, 0.18)])
+    crate((23.0, -41.5, 1.0), 2.0, 0.6, rot=(0.0, 0.25, 0.6))
+    crate((36.5, -40.0, 1.2), 2.4, -0.2)
+    for (x, y, rz, m) in ((26.5, -42.0, 0.9, 'sukno_t'), (34.0, -29.2, -0.2, 'sukno_s')):
+        cyl(m, (x, y, 0.55), 0.55, 3.4, 8, None, (math.pi / 2, 0, rz))
+    hull('sukno_f', [(31.0, -41.0, 0.02), (33.0, -42.0, 0.02), (40.0, -37.0, 0.02), (41.0, -39.0, 0.02),
+                     (31.0, -41.0, 0.12), (33.0, -42.0, 0.12), (40.0, -37.0, 0.08), (41.0, -39.0, 0.08)])
+    cyl('sukno_f', (31.6, -41.6, 0.55), 0.55, 2.6, 8, None, (math.pi / 2, 0, 2.6))
+    sack((17.5, -38.0, 0), 1.0, (0.4, 0.1, 0.5), 62)
+    for k in range(5):  # loose ledger pages
+        box('papier', (27.0 + k * 1.3, -36.0 - (k % 2) * 1.5, 0.04), (0.9, 1.2, 0.04), (0, 0, k * 0.7))
+    # felled tree across the road beyond the wagon (the ambush stopped both wagons)
+    with place((50.0, -36.0, 0), rz=1.45):
+        limb('kora', (-11.0, 0, 1.2), (11.0, 0, 0.8), 1.2, 0.7, 7)
+        cyl('sloj', (11.0, 0, 0.8), 0.72, 0.05, 7, None, (0, math.pi / 2, 0))
+        for k, (x, ang, L) in enumerate(((-7.0, 0.9, 4.5), (-2.0, -1.0, 3.6), (3.0, 0.7, 3.2), (6.5, -0.6, 2.6),
+                                         (-4.5, 2.2, 3.0))):
+            limb('kora', (x, 0, 1.1), (x + L * 0.4, L * math.sin(ang), 1.1 + L * abs(math.cos(ang)) * 0.6), 0.35, 0.12, 5)
+        for k in range(5):  # root plate on the north end
+            a = k * 2 * math.pi / 5
+            limb('martwe2', (-11.0, 0, 1.4), (-12.5, 2.0 * math.cos(a), 1.4 + 2.0 * math.sin(a)), 0.5, 0.15, 5)
+        boxr('sloj', -11.2, -10.6, -0.6, 0.6, -0.4, 0.0)
+
+
+def chest_open_empty(c, rz):
+    with place(c, rz=rz):
+        W, D, H = 2.6, 1.6, 1.3
+        boxr('beczka', -W / 2, W / 2, -D / 2, D / 2, 0, 0.2)
+        for sy in (-1, 1):
+            boxr('beczka', -W / 2, W / 2, sy * D / 2 - 0.1 * sy - 0.1, sy * D / 2 - 0.1 * sy + 0.1, 0, H)
+        for sx in (-1, 1):
+            boxr('beczka', sx * W / 2 - 0.2, sx * W / 2, -D / 2, D / 2, 0, H)
+        boxr('obrecz', -0.15, 0.15, -D / 2 - 0.05, D / 2 + 0.05, 0, H + 0.02)
+        with place((0.3, -D - 1.0, 0), rz=0.5):   # the pried-off lid lying in front
+            boxr('beczka', -W / 2, W / 2, -D / 2, D / 2, 0, 0.35)
+            boxr('obrecz', -0.15, 0.15, -D / 2, D / 2, 0.35, 0.42)
+
+
+def horse(c, rz, col, mane, graze=False, mule=False, blanket=None, seed=0):
+    """Stolen horse (or pack mule), local forward = +X, about 4.4 studs at the withers."""
+    with place(c, rz=rz), scaled(0.86 if mule else 1.0):
+        blob(col, (0, 0, 3.45), (2.2, 0.95, 1.0), seed, 12)
+        blob(col, (1.35, 0, 3.55), (1.0, 0.92, 1.05), seed + 1, 10)
+        blob(col, (-1.4, 0, 3.6), (1.05, 0.98, 1.05), seed + 2, 10)
+        for lx in (1.45, -1.5):
+            for ly in (-0.5, 0.5):
+                kx = 0.1 if (lx > 0 and ly > 0 and graze) else 0.0
+                limb(col, (lx, ly, 3.1), (lx + kx, ly, 0.45), 0.34, 0.2, 5)
+                box('kopyto', (lx + kx, ly, 0.22), (0.46, 0.44, 0.44))
+        if graze:
+            nb, nt = Vector((1.9, 0, 3.9)), Vector((3.1, 0, 1.9))
+            hb, ht = Vector((3.0, 0, 2.1)), Vector((3.5, 0, 0.45))
+        else:
+            nb, nt = Vector((1.9, 0, 3.9)), Vector((2.75, 0, 5.75))
+            hb, ht = Vector((2.65, 0, 5.85)), Vector((4.05, 0, 4.75))
+        limb(col, nb, nt, 0.68, 0.42, 6)
+        limb(col, hb, ht, 0.46, 0.3, 6)
+        limb('pysk', ht - (ht - hb).normalized() * 0.35, ht + (ht - hb).normalized() * 0.05, 0.31, 0.27, 6)
+        up = Vector((0, 0, 1))
+        side = Vector((0, 1, 0))
+        for s in (-1, 1):
+            ep = hb + (ht - hb) * 0.28 + side * s * 0.4
+            box('oczy', ep, (0.18, 0.06, 0.14))
+            eb = hb + side * s * 0.22 + up * 0.2
+            elen = 1.0 if mule else 0.55
+            limb(col if not mule else 'mul', eb, eb + Vector((-0.25, s * 0.25 * (2 if mule else 1), elen)), 0.15, 0.0, 4)
+        # mane along the top of the neck, forelock, tail
+        if mule:
+            beam(mane, nb + Vector((-0.2, 0, 0.7)), nt + Vector((0, 0, 0.45)), 0.22, 0.12)
+            limb(col, (-2.3, 0, 3.9), (-2.6, 0, 2.2), 0.14, 0.1, 4)
+            limb(mane, (-2.6, 0, 2.3), (-2.65, 0, 1.4), 0.24, 0.05, 5)
+        else:
+            beam(mane, nb + Vector((-0.35, 0, 0.75)), nt + Vector((-0.15, 0, 0.45)), 0.3, 0.26)
+            limb(mane, hb + up * 0.3, hb + (ht - hb) * 0.3 + up * 0.35, 0.18, 0.05, 4)
+            limb(mane, (-2.2, 0, 4.0), (-2.9, 0, 1.4), 0.32, 0.12, 5)
+        if blanket:   # a merchant's striped blanket with a saddle on top
+            for i in range(4):
+                x0 = -1.0 + i * 0.6
+                boxr(STRIPES[blanket][i % 2], x0, x0 + 0.6, -1.05, 1.05, 3.95, 4.1)
+                for s in (-1, 1):
+                    boxr(STRIPES[blanket][i % 2], x0, x0 + 0.6, s * 1.05 - 0.06, s * 1.05 + 0.06, 2.9, 4.0)
+            hull('but', [(-0.6, -0.7, 4.1), (0.6, -0.7, 4.1), (-0.6, 0.7, 4.1), (0.6, 0.7, 4.1), (-0.85, 0, 4.75),
+                         (0.7, 0, 4.6)])
+        if mule:      # pack saddle with two sacks
+            boxr('lata', -0.9, 0.9, -1.0, 1.0, 4.0, 4.35)
+            beam('drewno', (-0.7, 0, 4.55), (0.7, 0, 4.55), 0.25)
+            for s in (-1, 1):
+                sack((0.0, s * 1.35, 2.5), 0.75, (s * 0.15, 0, 0), seed + 5 + s, 'worek')
+
+
+def corral():
+    """Corral of rough rails with a lean-to stable roofed by a stolen striped stall awning; two stolen horses, a mule."""
+    global G
+    G = 'zagroda'
+    x0, x1, y0, y1 = -53.0, -32.0, 18.0, 37.0
+    gate_y = (24.0, 30.0)  # opening on the east side, towards the camp
+    rr = random.Random(41)
+    sides = [((x0, y0), (x1, y0)), ((x1, y0), (x1, gate_y[0])), ((x1, gate_y[1]), (x1, y1)), ((x1, y1), (x0, y1)),
+             ((x0, y1), (x0, y0))]
+    for (ax, ay), (bx, by) in sides:
+        a, b = Vector((ax, ay, 0)), Vector((bx, by, 0))
+        n = max(1, int((b - a).length / 3.4 + 0.5))
+        for k in range(n + 1):
+            p = a.lerp(b, k / n)
+            h = rr.uniform(3.6, 4.2)
+            limb('kora', p + Vector((0, 0, -0.3)), p + Vector((rr.uniform(-0.1, 0.1), rr.uniform(-0.1, 0.1), h)),
+                 0.27, 0.23, 5)
+        for zz in (1.5, 3.0):
+            beam('deski', a + Vector((0, 0, zz)), b + Vector((0, 0, zz + rr.uniform(-0.15, 0.15))), 0.28, 0.45)
+    lantern((x1, gate_y[0], 4.75), 0.8, True)
+    # the gate: two rails swung open on a post
+    with place((x1, gate_y[1], 0), rz=0.9):
+        for zz in (1.5, 3.0):
+            beam('deski', (0, 0, zz), (0, -5.6, zz - 0.2), 0.28, 0.45)
+        beam('deski', (0, -0.2, 1.4), (0, -5.4, 3.0), 0.24, 0.4)
+        limb('kora', (0, -5.7, 0.2), (0, -5.7, 3.3), 0.2, 0.18, 5)
+    # lean-to stable along the back: stolen striped awning on posts
+    with place(((x0 + x1) / 2 + 0.5, y1 - 0.3, 0)):
+        market_awning(18.0, 6.0, 6.6, 5.2, 'ziel', 12)
+        for k in range(9):
+            boxr('deski', -9.0, 9.0, -0.25, 0.0, 0.2 + k * 0.72, 0.85 + k * 0.72, (0, 0, 0))
+        for k in (-4.5, 4.5):                 # stall divider
+            boxr('deski', k - 0.15, k + 0.15, -4.5, 0.0, 0.0, 2.6)
+        # hay bales stacked under the roof, loose hay, a trough and buckets
+        for (hx, hy, hz, rz) in ((-7.4, -1.2, 0, 0.05), (-5.6, -1.3, 0, -0.1), (-6.6, -1.2, 1.2, 0.1),
+                                 (6.2, -1.2, 0, 0.0), (7.6, -1.6, 0, 0.3)):
+            with place((hx, hy, hz), rz=rz):
+                boxr('siano', -0.9, 0.9, -0.6, 0.6, 0, 1.2)
+                for t in (-0.45, 0.45):
+                    boxr('lina', t - 0.07, t + 0.07, -0.63, 0.63, -0.02, 1.22)
+        hull('siano2', [(-2.5, -1.0, 0), (2.4, -0.8, 0), (-2.0, -3.2, 0), (2.2, -3.0, 0), (0.0, -1.6, 1.0),
+                        (-1.0, -2.0, 0.8), (1.2, -1.2, 0.9)])
+        lantern((4.4, -5.8, 4.2), 0.8, True, 0.8)
+    # water trough (half log) along the south rails, a bucket, saddles hanging on the rail
+    with place((-46.0, y0 + 1.2, 0)):
+        boxr('deski', -3.2, 3.2, -0.6, 0.6, 0.0, 1.2)
+        boxr('woda', -2.9, 2.9, -0.4, 0.4, 1.0, 1.15)
+        boxr('belki', -3.3, 3.3, -0.7, 0.7, 1.1, 1.3)
+    cyl('beczka', (-42.3, y0 + 1.3, 0.0), 0.5, 0.9, 7, 0.6)
+    for (sx, m) in ((-51.0, 'p_czerw'), (-41.0, 'p_nieb')):
+        with place((sx, y0, 3.0)):
+            hull('but', [(-0.7, -0.5, 0.15), (0.7, -0.5, 0.15), (-0.7, 0.5, 0.15), (0.7, 0.5, 0.15), (-0.9, 0, 0.7),
+                         (0.8, 0, 0.6)])
+            boxr(m, -0.65, 0.65, -0.62, -0.5, -1.5, 0.15)
+            boxr(m, -0.65, 0.65, 0.5, 0.62, -1.5, 0.15)
+    # the animals
+    horse((-41.5, 26.0, 0), 0.55, 'kon', 'grzywa', blanket='czerw', seed=101)
+    horse((-47.0, 22.6, 0), -1.25, 'kon2', 'grzywa2', graze=True, seed=111)
+    horse((-46.0, 32.2, 0), 0.15, 'mul', 'grzywa', mule=True, seed=121)
 
 
 # ---------------------------------------------------------------- render-only context
@@ -1051,72 +1389,92 @@ def context_scene():
     G = 'ctx'
     rr = random.Random(7)
     boxr('c_grass', -2000, 2000, -2000, 2000, -1.0, -0.06)
-    # camp floor of trampled dirt
-    hull('c_dirt', [(28 * math.cos(a) * (1 + 0.08 * math.sin(3 * a)), 2 + 18 * math.sin(a) * (1 + 0.1 * math.cos(5 * a)), z)
-                    for a in [i * 2 * math.pi / 16 for i in range(16)] for z in (-0.3, -0.02)])
-    hull('c_dirt', [(x, y, z) for x in (3.0, 11.0) for y in (-28.0, -12.0) for z in (-0.3, -0.03)])
+    # camp floor of trampled dirt (two overlapping blobs) + the track from the gate to the road
+    hull('c_dirt', [(57 * math.cos(a) * (1 + 0.05 * math.sin(3 * a)), 11 + 30 * math.sin(a) * (1 + 0.08 * math.cos(5 * a)), z)
+                    for a in [i * 2 * math.pi / 20 for i in range(20)] for z in (-0.3, -0.02)])
+    hull('c_dirt', [(x, y, z) for x in (2.0, 12.0) for y in (-30.0, -16.0) for z in (-0.3, -0.03)])
     # the trade road along X: dirt shoulder + cobbles
-    boxr('c_ground', -400, 400, -43, -17, -0.6, 0.0)
-    for k in range(240):
-        x = -260 + k * 2.3
-        for j in range(8):
-            y = -38 + j * 2.0 + (k % 2) * 1.0 + rr.uniform(-0.3, 0.3)
-            if -38.5 < y < -21.5 and not (-3 < x - 0 < -1 and False):
+    boxr('c_ground', -400, 400, -50, -22, -0.6, 0.0)
+    for k in range(260):
+        x = -300 + k * 2.3
+        for j in range(9):
+            y = -44 + j * 2.0 + (k % 2) * 1.0 + rr.uniform(-0.3, 0.3)
+            if -44.5 < y < -27.5:
                 box('c_cobble' if (j + k) % 3 else 'c_cobble2', (x, y, 0.05), (2.15, 1.88, 0.18), (0, 0, rr.uniform(-0.04, 0.04)))
+
+    def outside(x, y, r):
+        return abs(x) - 58 > r * 0.55 or y - 42 > r * 0.55 or (y < -52 - r * 0.5)
+
     # the ravine: grassy banks rising behind and to the sides, rock outcrops, pines on the rims
-    for k in range(26):
-        a = rr.uniform(0.15, math.pi - 0.15)
-        d = rr.uniform(44, 70)
-        x = math.cos(a) * d * 1.25
-        y = 8 + math.sin(a) * d * 0.9
-        hgt = rr.uniform(14, 26)
-        rock('c_hill' if k % 3 else 'c_grass2', (x, y, -hgt * 0.25), (rr.uniform(22, 34), rr.uniform(18, 28), hgt), 300 + k, 12, flat=0.3)
-    for k in range(12):
-        a = rr.uniform(0.3, math.pi - 0.3)
-        d = rr.uniform(36, 46)
-        x = math.cos(a) * d * 1.2
-        y = 10 + math.sin(a) * d * 0.75
-        hgt = rr.uniform(8, 15)
+    k = 0
+    while k < 30:
+        a = rr.uniform(0.0, math.pi)
+        d = rr.uniform(62, 100)
+        x = math.cos(a) * d * 1.35
+        y = 14 + math.sin(a) * d * 0.8
+        sx_, sy_ = rr.uniform(22, 34), rr.uniform(18, 28)
+        hgt = rr.uniform(14, 28)
+        if not outside(x, y, max(sx_, sy_)):
+            continue
+        rock('c_hill' if k % 3 else 'c_grass2', (x, y, -hgt * 0.25), (sx_, sy_, hgt), 300 + k, 12, flat=0.3)
+        k += 1
+    k = 0
+    while k < 14:
+        a = rr.uniform(0.1, math.pi - 0.1)
+        d = rr.uniform(55, 70)
+        x = math.cos(a) * d * 1.3
+        y = 14 + math.sin(a) * d * 0.7
+        hgt = rr.uniform(8, 16)
+        if not outside(x, y, 9):
+            continue
         rock('c_rock' if k % 2 else 'c_rock2', (x, y, hgt * 0.15), (rr.uniform(5, 9), rr.uniform(5, 8), hgt), 900 + k, 10)
+        k += 1
     for side in (-1, 1):  # low banks along the road
         for k in range(6):
-            x = side * rr.uniform(40, 120)
-            rock('c_hill', (x, rr.uniform(-80, -55), -4), (rr.uniform(20, 30), rr.uniform(14, 20), rr.uniform(6, 12)), 700 + k + side * 9, 11, flat=0.3)
-    for k in range(90):
+            x = side * rr.uniform(60, 150)
+            rock('c_hill', (x, rr.uniform(-95, -68), -4), (rr.uniform(20, 30), rr.uniform(14, 20), rr.uniform(6, 12)), 700 + k + side * 9, 11, flat=0.3)
+    k = 0
+    while k < 110:
         a = rr.uniform(0.0, math.pi)
-        d = rr.uniform(50, 110)
-        x = math.cos(a) * d * 1.3
-        y = 10 + math.sin(a) * d
-        z = min(22, (d - 44) * 0.45)
+        d = rr.uniform(66, 140)
+        x = math.cos(a) * d * 1.35
+        y = 14 + math.sin(a) * d
+        if not outside(x, y, 6):
+            continue
+        z = max(0.0, min(24, (d - 62) * 0.42))
         sc_ = rr.uniform(0.9, 1.6)
         cyl('c_trunk', (x, y, z - 1), 0.5 * sc_, 2.5 * sc_, 5)
         for rad, zz in ((3.4, 1.4), (2.7, 4.0), (1.9, 6.5), (1.1, 8.6)):
             cyl('c_pine' if k % 2 else 'c_pine2', (x, y, z - 1 + zz * sc_), rad * sc_, 3.6 * sc_, 6, 0.0)
-    for k in range(16):  # pines along the far side of the road
-        x = rr.uniform(-140, 140)
-        if -40 < x < 40:
+        k += 1
+    for k in range(22):  # pines along the far side of the road
+        x = rr.uniform(-170, 170)
+        y = rr.uniform(-95, -60)
+        if -60 < x < 60 and y > -75:
             continue
-        y = rr.uniform(-75, -50)
         sc_ = rr.uniform(1.0, 1.5)
         cyl('c_trunk', (x, y, -1), 0.5 * sc_, 2.5 * sc_, 5)
         for rad, zz in ((3.4, 1.4), (2.7, 4.0), (1.9, 6.5), (1.1, 8.6)):
             cyl('c_pine' if k % 2 else 'c_pine2', (x, y, -1 + zz * sc_), rad * sc_, 3.6 * sc_, 6, 0.0)
     for k in range(10):
         x = -460 + k * 100 + rr.uniform(-25, 25)
-        y = 520 + rr.uniform(-40, 80)
+        y = 560 + rr.uniform(-40, 80)
         h = rr.uniform(150, 230)
         r = rr.uniform(90, 130)
         cyl('c_far' if k % 2 else 'c_far2', (x, y, -5), r, h, 5, 0.0, (0, 0, rr.uniform(0, 3)))
         cyl('c_snow', (x, y, -5 + h * 0.7 - 0.5), r * 0.3 * 1.02, h * 0.3 + 0.6, 5, 0.0)
     # 5-stud figure (player) by the cage
-    fx, fy = -13.0, -8.2
-    with place((fx, fy, 0), rz=0.6):
-        boxr('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
-        boxr('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
-        boxr('c_man', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
-        boxr('c_man', -1.0, -0.68, -0.3, 0.3, 2.0, 3.9)
-        boxr('c_man', 0.68, 1.0, -0.3, 0.3, 2.0, 3.9)
-        box('c_man', (0, 0, 4.5), (0.8, 0.8, 1.0))
+    for (fx, fy, frz) in FIGS:
+        with place((fx, fy, 0), rz=frz):
+            boxr('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
+            boxr('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
+            boxr('c_man', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
+            boxr('c_man', -1.0, -0.68, -0.3, 0.3, 2.0, 3.9)
+            boxr('c_man', 0.68, 1.0, -0.3, 0.3, 2.0, 3.9)
+            box('c_man', (0, 0, 4.5), (0.8, 0.8, 1.0))
+
+
+FIGS = [(-29.8, 25.0, 1.3), (-12.0, -11.5, 0.3)]
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1214,7 +1572,7 @@ def render_all():
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = 1
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
@@ -1243,9 +1601,9 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((27.0, -45.0, 15.0), (-5.0, -3.0, 4.5), 26),      # (1) from the road
-        ((48.0, -54.0, 40.0), (0.0, 0.0, 2.0), 27),        # (2) 3/4 overview
-        ((-2.6, -12.3, 5.2), (-9.8, -3.6, 3.6), 20),       # (3) player height by the cage
+        ((56.0, -73.0, 21.0), (-6.0, -2.0, 4.0), 23),      # (1) from the road
+        ((-62.0, -84.0, 62.0), (2.0, 6.0, 0.0), 26),       # (2) 3/4 overview
+        ((-23.0, 12.5, 5.4), (-42.0, 26.5, 3.0), 20),       # (3) player height at the corral gate
     ]
     only = [int(c) for c in arg('--shots', '123')]
     for i, (loc, tgt, lens) in enumerate(shots, 1):
@@ -1264,19 +1622,30 @@ def main():
     global G
     bpy.ops.wm.read_factory_settings(use_empty=True)
     palisade()
-    gate()
-    dead_tree_lookout()
-    wagon()
-    spilled_cargo()
+    with place((0.0, -5.0, 0)):
+        gate()
+    with place((-22.0, -7.0, 0)):
+        dead_tree_lookout()
+    with place((-8.0, -7.0, 0)):
+        wagon()
+        spilled_cargo()
+    wagon2()
     chief_tent()
-    wanted_board()
-    campfire()
+    with place((-2.8, 7.2, 0)):
+        wanted_board()
+    with place((0.0, 3.0, 0)):
+        campfire()
     tents()
-    cage()
-    loot_pile()
+    second_fire()
+    with place((-7.0, -2.8, 0)):
+        cage()
+    with place((5.5, 13.5, 0)):
+        loot_pile()
     stall()
-    weapon_rack()
+    with place((4.5, -3.5, 0)):
+        weapon_rack()
     props()
+    corral()
     sc = bpy.context.scene
     model = bpy.data.collections.new('oboz_bandytow')
     sc.collection.children.link(model)
@@ -1291,6 +1660,7 @@ def main():
     vs = [(o.matrix_world @ v.co) for o in objs for v in o.data.vertices]
     print('TRIS', n, 'OBJECTS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
           [round(max(v[i] for v in vs), 1) for i in range(3)])
+    print('LIGHTS', [tuple(round(c, 1) for c in p) for p, _, _ in LIGHTS])
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
