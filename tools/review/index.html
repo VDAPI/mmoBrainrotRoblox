@@ -20,6 +20,8 @@ header{background:var(--wood);color:#f3e6cf;padding:28px 16px 0}
 h1{font:700 44px/1.05 "Cormorant SC",Georgia,serif;margin:0 0 6px;color:#f3d79a}
 .sub{color:#d9c7a8;margin:0 0 18px;max-width:70ch}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.nextopen{margin:8px 0 0;padding:8px 12px;border-radius:8px;border:1px solid #e0a040;background:transparent;color:#e0a040;font:inherit;font-weight:700;cursor:pointer}
+.tabs .open{color:#e0a040;font-weight:700}
 .tabs button{flex:none;font:600 15px "Source Sans 3",sans-serif;border:0;border-radius:10px 10px 0 0;padding:12px 16px;min-height:44px;
 background:#5a4330;color:#f0dfc2;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
@@ -74,6 +76,7 @@ textarea{width:100%;min-height:84px;font:16px/1.4 "Source Sans 3",sans-serif;pad
 <h1>Odbiór rund</h1>
 <p class="sub">Przesuń suwak na każdej karcie i dopisz notatkę, jeśli chcesz. Oceny zapisują się same. Od nich zależy, co zespół robi w następnej rundzie.</p>
 <nav class="tabs" id="tabs" role="tablist"></nav>
+<button id="nextOpen" class="nextopen" hidden></button>
 </div></header>
 <main class="wrap">
 <div class="bar">
@@ -122,8 +125,15 @@ function persist(k) {
 function mark(k, t) { const el = document.querySelector('[data-k="' + CSS.escape(k) + '"] .saved'); if (el) el.textContent = t; }
 
 function round() { return R.find(r => r.id === cur); }
+const openCount = r => r.karty.filter(c => !c.archiwum && ratings[key(r.id, c.id)]?.ocena == null).length;
+// Start on the newest round that still has unrated cards, so rounds behind a fully rated one are not missed.
+function firstOpen() { const r = R.find(x => openCount(x) > 0); if (r) cur = r.id; }
 function tabs() {
-  $('tabs').innerHTML = R.map(r => `<button role="tab" data-r="${esc(r.id)}" aria-selected="${r.id === cur}">${esc(r.tytul || r.id)}</button>`).join('');
+  $('tabs').innerHTML = R.map(r => { const n = openCount(r); return `<button role="tab" data-r="${esc(r.id)}" aria-selected="${r.id === cur}">${esc(r.tytul || r.id)}${n ? ` <b class="open">· ${n} do oceny</b>` : ''}</button>`; }).join('');
+  $('tabs').querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'start' });
+  const left = R.filter(r => r.id !== cur && openCount(r) > 0);
+  $('nextOpen').hidden = !left.length;
+  if (left.length) $('nextOpen').textContent = 'Jeszcze ' + left.length + (left.length === 1 ? ' runda' : ' rund') + ' do oceny: ' + left[0].tytul + ' →';
 }
 function progress() {
   const r = round(); if (!r) return;
@@ -193,6 +203,7 @@ grid.addEventListener('click', e => {
 });
 $('zoom').addEventListener('click', () => $('zoom').classList.remove('on'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('zoom').classList.remove('on'); });
+$('nextOpen').addEventListener('click', () => { const r = R.find(x => x.id !== cur && openCount(x) > 0); if (r) { cur = r.id; render(); scrollTo(0, 0); } });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.r; render(); } });
 $('onlyOpen').addEventListener('click', e => { onlyOpen = !onlyOpen; e.currentTarget.setAttribute('aria-pressed', onlyOpen); e.currentTarget.textContent = onlyOpen ? 'Pokaż wszystkie' : 'Tylko nieocenione'; render(); });
 $('copy').addEventListener('click', async () => {
@@ -201,7 +212,7 @@ $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(JSON.stringify({ runda: r.id, oceny: out }, null, 1)); toast('Skopiowano ' + out.length + ' ocen'); }
   catch (e) { toast('Nie udało się skopiować'); }
 });
-render();
+firstOpen(); render();
 (async () => {
   try {
     if (!window.claude || !window.claude.use) return;
@@ -209,7 +220,7 @@ render();
     db = d;
     const snap = await db.collection('oceny').get();
     for (const s of snap.docs) { const v = s.data(); if (v && v.runda && v.rzecz) ratings[key(v.runda, v.rzecz)] = Object.assign({}, v); }
-    saveLocal(); render();
+    saveLocal(); firstOpen(); render();
   } catch (e) { /* stays local */ }
 })();
 }
