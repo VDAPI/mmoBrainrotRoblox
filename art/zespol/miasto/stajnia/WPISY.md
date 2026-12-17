@@ -132,3 +132,25 @@ i krytą ujeżdżalnią. Jedno źródło: `build.py A|B [render N]`.
   (−15.8, −8.0), (6.0, 11.1); dyszle wozu krótsze (koniec y −9.15), wóz (−12.6, −3.25).
 - Zabrane trójkąty: 1 bela mniej na stryszku (stos środkowy 2-1), mniej źdźbeł na podłodze podwórza / boksów.
 - Rendery `vA3_1..3.png`.
+
+## Wersja A4 (R07, trzecia runda krytyka): A3 + poprawki — `vA4.glb`, `build.py A4 [render N]`
+- Budżet: **19 921 trójkątów** (limit ≤ 20 000), 58 siatek. Bounds x −17.8..16.8, y −9.5..12.5 (22), z −0.6..26.8.
+  Światła: 6 PointLight (zmienione pozycje niżej).
+- Bele (życzenie właściciela): ostry prasowany blok, faza **0.06** (było 0.2); sznurek `sznurek__Fabric` **#8A6E45**,
+  pasy **0.12** (było 0.25), przy fazie 0.06 owinięte prostokątem (4 ściany, spód ukryty); na obu końcach 4 warstwy
+  prasowania: płaski koniec + dwa pasy (2. i 4. od góry) wystające 0.03 w tonie `sloma_stara` / `sloma_ciemna`.
+  Bez kępek słomy na końcach i na wierzchu.
+- Koń w padoku (`kon_gniady` **#5A3F2E**, było #4A3528): beczka zwężona u góry (przekrój jajowaty), węższe lędźwie,
+  szyja zaczyna się wąsko nad piersią (talia), 4 nogi-słupki (trójboczne, kolano / staw skokowy) z ciemnymi kopytami,
+  latka na pysku; stoi w (9.6, −5.6), obrócony 0.15 rad w stronę ulicy, nogi widać między żerdziami.
+  Wszystkie konie: głowa z okrągłą żuchwą, wąskim grzbietem nosa i miękkimi chrapami, ciemne nozdrza i linia pyska.
+- Front: latarnie przy wrotach przeniesione na słupy wrót (−7.9 i −1.1, y −1.45 → ramię do y −2.35), o 1 wyżej
+  (rdzeń z ≈ 6.8..7.6); trzecia latarnia w przejściu na osi wrót (−4.5, 2.6), widać ją przez wrota.
+- **Światła A4 (6 PointLight, 255,186,110)**: latarnie wrót (−7.9, −2.35, 7.2) i (−1.1, −2.35, 7.2) zasięg 14,
+  Brightness 1.5; przejście (−4.5, 2.6, 6.6) zasięg 14, Brightness 2.2 i (0.25, 2.6, 6.6) zasięg 14, Brightness 2;
+  wysięgnik (−2.9, −1.95, 11.6) i brama padoku (7.2, −8.6, 4.6) bez zmian. Latarnia (−9.25, 2.6) świeci tylko Neonem.
+- Wewnętrzna ściana frontowa na zachód od wrót: 2 dodatkowe słupy #3B2A1F (x −13.2, −10.3; razem z dawnymi co ok.
+  1.5–3), zastrzał, listwa z 3 kołkami: chomąto (skóra + okucie), uzda, oparte widły (−9.4, 0.7).
+- Dach: 4 listwy na połać (było 5). Inne oszczędności: kraty boksów 3-boczne, mniej źdźbeł na podłogach, woda
+  w wiadrach jako płaski 8-kąt, słupki latarń bez denek, 2 tylne kamienie niższe.
+- Rendery `vA4_1..3.png`.
