@@ -115,6 +115,7 @@ describe("Map filter setting", function()
 			shop = true,
 			smith = true,
 			bank = true,
+			building = true,
 			exp = true,
 			area = true,
 			worldboss = true,

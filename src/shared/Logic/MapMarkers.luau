@@ -53,6 +53,8 @@ MapMarkers.CATEGORIES = {
 		art = "service_blacksmith",
 	},
 	{ id = "bank", glyph = "¤", color = "catBank", shape = "round", filter = "services", art = "service_deposit" },
+	-- owner 2026-12-17: the city's important buildings (Logic/CityLandmarks), a symbol with the building's name
+	{ id = "building", glyph = "■", color = "catBuilding", shape = "round", filter = "services" },
 	{ id = "npc", glyph = "☺", color = "catNpc", shape = "round", filter = "npc", art = "map_npc" },
 	{ id = "travel", glyph = "◎", color = "catTravel", shape = "diamond", filter = "travel", art = "map_portal" },
 	{ id = "cave", glyph = "∩", color = "catCave", shape = "diamond", filter = "travel", art = "map_cave" },
@@ -191,6 +193,7 @@ local KIND_CATEGORY: { [string]: string } = {
 	monster = "area",
 	npc = "npc",
 	room = "room",
+	building = "building",
 }
 function MapMarkers.kindCategory(kind: string): string
 	return KIND_CATEGORY[kind] or "npc"

@@ -42,6 +42,7 @@ local KIND_ICONS: { [string]: string } = {
 	node = "●",
 	lair = "☠", -- S134i
 	worldboss = "◈", -- S149b
+	building = "■", -- owner 2026-12-17
 }
 
 -- S119: map silhouettes of the result kinds (none for whole maps).

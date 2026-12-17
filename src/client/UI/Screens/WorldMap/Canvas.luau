@@ -38,6 +38,7 @@ local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
+local CityLandmarks = require(ReplicatedStorage.Shared.Logic.CityLandmarks)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
@@ -96,6 +97,7 @@ export type IconKind =
 	| "exp"
 	| "room"
 	| "pass"
+	| "building"
 
 export type Icon = {
 	kind: IconKind,
@@ -122,6 +124,7 @@ export type Icon = {
 	art: string?,
 	area: Areas.Area?, -- EXP spots: the monster area (its card opens on a click)
 	nameKey: string?, -- audit 2026-12-15: a cave room's name (its caption, always shown)
+	always: boolean?, -- owner 2026-12-17: an important building whose name shows without the Labels switch
 }
 
 export type AreaEntry = {
@@ -189,6 +192,7 @@ local PRIORITY: { [IconKind]: number } = {
 	exp = 25,
 	room = 22,
 	pass = 39,
+	building = 18, -- owner 2026-12-17 (major ones +6: over the NPC at their door)
 	npc = 20,
 	node = 10,
 }
@@ -507,6 +511,32 @@ local function expIcons(cached: Cached, layers: { [string]: Frame })
 		local x, z = AreaAdvice.centre(area)
 		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "◆", "exp", nil)
 		entry.area = area
+	end
+end
+
+-- Owner 2026-12-17: the city's important buildings (Logic/CityLandmarks) with their names; the major ones (town hall,
+-- cloth hall, cathedral...) name themselves at every zoom, the others with the Labels switch. A click opens the card.
+local function buildingIcons(cached: Cached, layers: { [string]: Frame })
+	if cached.world then
+		return
+	end
+	for _, landmark in CityLandmarks.onMap(cached.mapId) do
+		local entry = icon(
+			cached,
+			layers.icons,
+			"building",
+			landmark.id,
+			landmark.x,
+			landmark.z,
+			MapSymbol.glyph("building"),
+			"building",
+			nil
+		)
+		entry.nameKey = landmark.nameKey
+		if landmark.major then
+			entry.always = true
+			entry.base, entry.priority = entry.base + 6, entry.priority + 6
+		end
 	end
 end
 
@@ -869,7 +899,7 @@ function Canvas.applyLayout(
 			entry.caption.Visible = false
 			-- EXP spots show their levels without the switch
 			if
-				(labels or entry.kind == "exp" or entry.kind == "room" or entry.kind == "pass")
+				(labels or entry.always or entry.kind == "exp" or entry.kind == "room" or entry.kind == "pass")
 				and entry.button.Visible
 				and entry.caption.Text ~= ""
 			then
@@ -1556,6 +1586,7 @@ function Canvas.get(mapId: string): Cached?
 	worldBossIcon(cached, layers) -- S149b
 	expIcons(cached, layers) -- owner 2026-12-07
 	roomIcons(cached, layers) -- audit 2026-12-15
+	buildingIcons(cached, layers) -- owner 2026-12-17
 	npcIcons(cached, layers)
 	nodeIcons(cached, layers)
 	if WorldLayout.isOpen(mapId) then

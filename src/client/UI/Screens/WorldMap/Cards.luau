@@ -16,6 +16,7 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local CardKit = require(script.Parent.CardKit)
+local CityLandmarks = require(ReplicatedStorage.Shared.Logic.CityLandmarks)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
@@ -31,6 +32,7 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local ItemValue = require(ReplicatedStorage.Shared.Logic.ItemValue)
+local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
@@ -421,6 +423,53 @@ function Cards.portal(ctx: Context, portalId: string): Spec?
 	}
 end
 
+-- Owner 2026-12-17: an important city building: its name, who works inside (a click opens their card), the
+-- distance, "Idź do" (to its door).
+function Cards.building(ctx: Context, id: string): Spec?
+	local landmark = CityLandmarks.get(id)
+	if not landmark then
+		return nil
+	end
+	local color = Theme.readable(UiPalette.map.catBuilding, "paper", 3)
+	local rows: { DetailCard.Row } = {}
+	for _, npcId in landmark.npcs do
+		local def = Npcs.get(npcId)
+		if def and not NpcMarkState.isHidden(npcId) then
+			table.insert(rows, {
+				text = T(def.nameKey),
+				sub = T(`npc.{def.id}.role`),
+				icon = def.icon,
+				onClick = function()
+					ctx.open("npc", npcId)
+				end,
+			})
+		end
+	end
+	local sections: { Section } = {
+		{ lines = { whereLine(ctx, CityLandmarks.MAP, landmark.x, landmark.z) } },
+		if #rows > 0
+			then { title = T("worldmap.building.inside"), rows = rows }
+			else { lines = { { text = T("worldmap.building.empty"), color = Theme.Paper.TextMuted } } },
+	}
+	local target: Target = {
+		map = CityLandmarks.MAP,
+		x = landmark.doorX,
+		z = landmark.doorZ,
+		kind = "building",
+		id = landmark.id,
+		labelKey = landmark.nameKey,
+	}
+	return {
+		icon = MapMarkers.byId.building.glyph,
+		iconColor = color,
+		title = T(landmark.nameKey),
+		subtitle = `{T("worldmap.cat.building")} · {mapName(CityLandmarks.MAP)}`,
+		accent = color,
+		sections = sections,
+		actions = moveActions(ctx, target, { centreAction(ctx, CityLandmarks.MAP, landmark.x, landmark.z) }),
+	}
+end
+
 -- Map thread (audit R01 teleporty P7): an outpost with a wagon: its name, whether its wagon runs for the character or
 -- which wagoner's quest opens it, the distance or route, "Idź do" (to its wagoner).
 function Cards.outpost(ctx: Context, outpostId: string): Spec?
@@ -765,6 +814,8 @@ function Cards.build(ctx: Context, kind: string, id: string, extra: any?): Spec?
 		return Cards.portal(ctx, id)
 	elseif kind == "outpost" then
 		return Cards.outpost(ctx, id)
+	elseif kind == "building" then
+		return Cards.building(ctx, id) -- owner 2026-12-17
 	elseif kind == "pass" then
 		return Cards.pass(ctx, id) -- S3
 	elseif kind == "area" then
@@ -818,6 +869,11 @@ function Cards.hint(kind: string, id: string, level: number, extra: any?): (stri
 				T(if WorldMapView.locked(pass, level) then "worldmap.pass.locked" else "worldmap.pass.from", {
 					level = pass.level,
 				})
+		end
+	elseif kind == "building" then
+		local landmark = CityLandmarks.get(id) -- owner 2026-12-17
+		if landmark then
+			return T(landmark.nameKey), T("worldmap.cat.building")
 		end
 	elseif kind == "region" then
 		local map = Maps.get(id) -- S3: a region's name plate on the world view

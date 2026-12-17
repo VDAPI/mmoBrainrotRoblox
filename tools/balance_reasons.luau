@@ -310,6 +310,7 @@ local M = {
 		["Data/UiArt"] = "generowane", -- S119: interface picture registry (tools/icons/import_ui.py)
 		["Data/UiArtSheets"] = "generowane", -- S119: asset ids of the interface pictures
 		["Data/UiPalette"] = "wygląd", -- S135: interface colours (parchment and iron) and their contrast pairs
+		["Data/MapLandmarks"] = "wygląd", -- 2026-12-17: the city's important buildings on the map (ids and names)
 		["Data/UiWindows"] = "wygląd", -- S135: which windows already use the parchment look
 		["Data/Folds/*"] = "wygląd", -- UI plan 2026-11-10: which interface sections stand open by default (per device)
 		["Data/DamageNumbers"] = "wygląd",

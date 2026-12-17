@@ -8156,3 +8156,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   schodami terenu przełęczy); Spalony Bród bez posterunku (x < −7.6, y < −42: stałby w ścianie kanionu); kotlina brodu
   szersza (`Passes.spalony_brod` hollow 34/60 → 44/100), żeby most stał obok drogi, oś mostu 28 studów w lewo od drogi,
   szare belki zastępcze `PassWriter` znikają, gdy model stoi. Brama wieży: jedyne przejście 16.4 (wing walls w ściany wąwozu).
+- 2026-12-17 (mapa, właściciel: „budynki na mapie oznaczone, typu ratusz, sukiennice”): ważne budynki miasta mają na
+  mapie M znak ■ z nazwą (kategoria `building`, filtr „Usługi”); 7 głównych (Ratusz, Sukiennice, Katedra, Zamek Zakonu,
+  Arena, Dom Kompanii, Karczma) pokazuje nazwę zawsze i rysuje się też na minimapie, 7 pozostałych nazywa się przy
+  włączonych etykietach. Klik otwiera kartę z ludźmi w środku i „Idź do” pod drzwi. Lista: `Data/MapLandmarks`.

@@ -719,3 +719,9 @@ dopasowania do `city.bridges`.
 3. Po zbudowaniu: `HudSlots.bind(scope, "<id>", root)` (opcje `{ place = false }`, `{ scale = false }`,
    `{ hide = false }`); pozycja, skala i ukrycie gracza wygrywają z własnymi. Przycisk telefonu: `TouchControl.bindPhone`.
 4. Element kolumny (`HudSlots.join`) nie obsługuje ukrycia sam. Szczegóły: `docs/zespol/hud/R02/WPISY-dostosowanie.md`.
+
+## Ważny budynek miasta na mapie (2026-12-17)
+- Jedna linia w `src/shared/Data/MapLandmarks.luau`: `id` budynku z `Town.city.specials`, `nameKey` (`map.building.<id>`
+  w `pl.luau` i `en.luau`), `major = true`, gdy nazwa ma być widać przy każdym przybliżeniu i budynek ma się rysować na
+  minimapie. Pozycja, drzwi do „Idź do” i ludzie w środku (NPC z `at`) przychodzą z planu miasta (`Logic/CityLandmarks`);
+  mapa M, minimapa, karta i wyszukiwarka biorą je same. `tests/citylandmarks.spec` sprawdza, że budynek jest w planie.

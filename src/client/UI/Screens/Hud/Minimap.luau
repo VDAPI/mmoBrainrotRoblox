@@ -65,6 +65,7 @@ local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
+local CityLandmarks = require(ReplicatedStorage.Shared.Logic.CityLandmarks)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Experiment = require(ReplicatedStorage.Shared.Logic.Experiment)
@@ -201,6 +202,7 @@ local PRIORITY: { [string]: number } = {
 	lair = 30,
 	room = 28, -- audit 2026-12-15: an Elite II's fixed room in a cave (★★)
 	npc = 20,
+	building = 18, -- owner 2026-12-17: a major city building (under the NPC at its door)
 	node = 10,
 }
 
@@ -1121,6 +1123,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 					priority = PRIORITY.npc + (if mark then 12 else 0),
 					mark = mark,
 				})
+			end
+		end
+		-- owner 2026-12-17: the city's major buildings (Logic/CityLandmarks; the name on hover), also seen from the
+		-- land round the city with the open world on
+		for _, landmark in CityLandmarks.list() do
+			if landmark.major then
+				local lx, lz = MinimapWorld.toLocal(CityLandmarks.MAP, landmark.x, landmark.z, id)
+				if lx and lz then
+					add({
+						hint = landmark.nameKey,
+						key = `building:{landmark.id}`,
+						category = "building",
+						glyph = MapMarkers.byId.building.glyph,
+						p = MapSketch.toPixel(sketch, s, lx, lz),
+						priority = PRIORITY.building,
+					})
+				end
 			end
 		end
 		-- S149b: the world boss's barrow (fixed, faded: the live boss has its own marker)

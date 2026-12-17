@@ -10,6 +10,7 @@
 local AreaAdvice = require("./AreaAdvice")
 local Areas = require("../Data/Areas")
 local Bosses = require("../Data/Bosses")
+local CityLandmarks = require("./CityLandmarks")
 local Maps = require("../Data/Maps")
 local Monsters = require("../Data/Monsters")
 local Npcs = require("../Data/Npcs")
@@ -20,7 +21,7 @@ local MapSearch = {}
 
 MapSearch.LIMIT = 12
 
-export type Kind = "npc" | "map" | "area" | "monster" | "boss" | "node" | "cave" | "lair" | "worldboss"
+export type Kind = "npc" | "map" | "area" | "monster" | "boss" | "node" | "cave" | "lair" | "worldboss" | "building"
 
 export type Result = {
 	kind: Kind,
@@ -51,7 +52,7 @@ export type Translate = (key: string) -> string
 
 -- Kind order when two results score the same.
 local KIND_RANK: { [string]: number } =
-	{ npc = 1, map = 2, cave = 3, area = 4, lair = 5, boss = 5, worldboss = 5, monster = 6, node = 7 }
+	{ npc = 1, map = 2, building = 2, cave = 3, area = 4, lair = 5, boss = 5, worldboss = 5, monster = 6, node = 7 }
 
 -- Lowercase letters without Polish (and a few other) diacritics.
 local FOLD: { [number]: string } = {
@@ -249,6 +250,21 @@ local function lairEntries(translate: Translate, out: { Entry })
 	end
 end
 
+-- Owner 2026-12-17: the city's important buildings (Logic/CityLandmarks) by their name.
+local function buildingEntries(translate: Translate, out: { Entry })
+	for _, landmark in CityLandmarks.list() do
+		table.insert(out, {
+			kind = "building",
+			id = landmark.id,
+			map = CityLandmarks.MAP,
+			x = landmark.x,
+			z = landmark.z,
+			labelKey = landmark.nameKey,
+			texts = { translate(landmark.nameKey) },
+		})
+	end
+end
+
 -- S149b: the world boss: its name, its barrow and "world boss" lead to the barrow (the card says when it wakes).
 local function worldBossEntries(translate: Translate, out: { Entry })
 	local boss = Bosses.get(WorldBossData.boss)
@@ -294,6 +310,7 @@ function MapSearch.build(translate: Translate, extra: { Entry }?): Index
 	lairEntries(translate, entries) -- S134i
 	bossEntries(translate, entries)
 	worldBossEntries(translate, entries) -- S149b
+	buildingEntries(translate, entries) -- owner 2026-12-17
 	if extra then
 		for _, entry in extra do
 			table.insert(entries, entry)

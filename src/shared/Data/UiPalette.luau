@@ -474,6 +474,7 @@ UiPalette.map = {
 	catArea = "#D8C27A",
 	catExp = "#9FE36B", -- owner 2026-12-07: EXP spot markers (the marker itself takes its level band colour)
 	catRoom = "#D9A0FF", -- audit 2026-12-15: cave rooms (the Elite II's ★★ and the room names)
+	catBuilding = "#E3C98F", -- owner 2026-12-17: the city's important buildings (town hall, cloth hall...)
 	plate = "#17110C", -- the dark disc behind every map symbol (reads on any terrain)
 	cluster = "#F2E28A", -- the ring of a cluster badge (several symbols in one)
 }

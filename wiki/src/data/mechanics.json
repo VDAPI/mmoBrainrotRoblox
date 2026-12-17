@@ -66,6 +66,7 @@
     {"color":"#62D37E","glyph":"$","id":"shop","live":false,"name":{"en":"Shop","pl":"Sklep"},"shape":"round"},
     {"color":"#F08A3C","glyph":"⚒","id":"smith","live":false,"name":{"en":"Blacksmith","pl":"Kowal"},"shape":"round"},
     {"color":"#4FB8E8","glyph":"¤","id":"bank","live":false,"name":{"en":"Bank and mail","pl":"Bank i poczta"},"shape":"round"},
+    {"color":"#E3C98F","glyph":"■","id":"building","live":false,"name":{"en":"Important buildings","pl":"Ważne budynki"},"shape":"round"},
     {"color":"#F2E8C9","glyph":"☺","id":"npc","live":false,"name":{"en":"Townsfolk","pl":"Mieszkańcy"},"shape":"round"},
     {"color":"#B58CFF","glyph":"◎","id":"travel","live":false,"name":{"en":"Passages","pl":"Przejścia"},"shape":"diamond"},
     {"color":"#D9B98A","glyph":"∩","id":"cave","live":false,"name":{"en":"Cave","pl":"Jaskinia"},"shape":"diamond"},

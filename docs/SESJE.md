@@ -17934,3 +17934,10 @@ Z `zespol/swiat/import/` (folder projektu) zaimportować w Studio (Import 3D, ws
 `world_gorge_tower_01.glb`, `world_burnt_ford_01.glb`, `world_ash_guardians_01.glb`. Potem wkleić
 `tools/studio/sort_imports.luau` do Command Bar: przeniesie je po znaczniku `<nazwa>__ref` do
 `ReplicatedStorage.Assets.Kit.world`. Zapisać miejsce. Modele stoją tylko z atrybutem `VaelOpenWorld = true`.
+
+## Mapa: ważne budynki miasta (2026-12-17)
+Prośba właściciela: oznaczyć na mapie ważniejsze budynki (ratusz, sukiennice...). Nowe: `Data/MapLandmarks` (lista 14
+budynków, 7 głównych), `Logic/CityLandmarks` (łączy z `Town.city.specials`, drzwi z `TownSpots.start`, NPC z `at`),
+`tests/citylandmarks.spec`. Zmienione: `Logic/MapMarkers` (kategoria `building` ■), `Data/UiPalette` (`catBuilding`),
+`WorldMap/Canvas` (znaki z nazwą, `always`), `WorldMap/Cards` (karta budynku), `Logic/MapSearch` i `WorldMap/Search`
+(szukanie po nazwie), `Hud/Minimap` (główne budynki, nazwa w podpowiedzi), teksty pl/en.
