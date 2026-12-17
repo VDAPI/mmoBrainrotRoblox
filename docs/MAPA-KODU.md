@@ -30,6 +30,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/Skills/`, `Data/SkillPools/`, `Data/SkillMotions`, `Data/SkillVfx`, `Vfx/Sg*`.
 - **Potwory, bossowie, spawny**: `MonsterService`, `DungeonService`, `WorldBossService`, `HazardService` →
   `MonsterViewController`, `MobVizController` → `Data/Monsters`, `Data/Bosses`, `Data/Spawns/`, `Data/MonsterAssets`.
+  Stada i patrole expowisk (prototyp otwartego świata): `Logic/AshenPatrol` ← `WorldGen.packPlan` (Pustkowia:
+  `Logic/AshenGen/Grounds`), liczby `Data/Areas/<kraina>` `packs`.
   Boss świata: `Data/WorldBoss`, `Logic/WorldBoss`, zbiórka między serwerami `Logic/WorldBossGather`, HUD
   `Hud/WorldBossPanel` i linia w `Hud/TimerPanel`, karta `WorldMap/CreatureCards.worldBoss`.
 - **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →

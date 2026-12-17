@@ -17844,3 +17844,14 @@ Tylko z `VaelOpenWorld` (testy budują z `on`): każde z 9 expowisk Łąk dostaj
   `Logic/RegionTerrain.luau` (`openRelief`, `T.open`, `forceLayout`), `Data/Terrain/{duskwood,Types}.luau`,
   `Logic/AreaSpawns.luau` (`patrolOk`), `server/Services/MonsterService.luau`, `tools/balance_reasons.luau`, testy
   `duskwoodhomes.spec`, `packmove.spec` (nowe).
+
+## 2026-12-17 noc: expowiska Pustkowi jako domy potworów (noc/exp-pustkowia)
+
+- 32 domy na 9 expowiskach (orkowie: plac bębna z palisadą, kuźnia w dole, plac trofeów; salamandry: sadzawki lawy,
+  osmalone jaja; hieny: nora pod kopcem, ogryzione kości; sępy: martwe pnie z gniazdami; golemy: zakopane głowy i dłonie,
+  kamienie run; chochliki: gniazda z węgla, fumarole; skorpiony: nory w wydmach, stare kości; mumie: wejścia grobowców,
+  sarkofagi, urny; wywerny: turnie z gniazdami i jajami; bazyliszki: skamieniałe postacie między głazami), pętle patroli,
+  stada 4–8 w domach i na patrolach. Wszystko tylko z `VaelOpenWorld`.
+- Pliki: `Logic/AshenPatrol.luau` (nowy), `Logic/AshenGen/{Grounds,init}.luau`, `Logic/WorldGen/init.luau`,
+  `Data/Areas/{Types,ashen}.luau`, `server/Services/MonsterService.luau`, `server/Entities/Monster.luau`,
+  `tools/balance_reasons.luau`, test `ashengrounds.spec` (nowy).

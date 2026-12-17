@@ -8098,3 +8098,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-17 (exp-bor): watahy/patrole = nowe grupy expowiska (`Data/HuntPacks`, wspólna logika `Logic/PackMove`), dodane
   do dzisiejszych grup tylko w otwartym świecie; członkowie idą wspólną pętlą (`Monster.SetPatrol`, sloty formacji),
   walczą razem jak każda grupa. Bór ~227 → ~363 potworów (×1,6).
+- 2026-12-17 (noc, expowiska Pustkowi, PLAN §10–§11): każde expowisko Pustkowi ma 3–4 „domy” w stylu swojej frakcji
+  (`Logic/AshenGen/Grounds`: wolny środek dla stada + scenografia wokół) i pętlę patrolu przez nie. Tylko w prototypie
+  (`VaelOpenWorld`): `AshenGen.all()` bez niego zwraca dawną listę, budowle domów są doklejane na końcu.
+- 2026-12-17: „2–4 grupy po 4–8” liczone na miejsce (dom), nie na cały obszar: przy dzisiejszych 7–13 grupach na obszar
+  4 grupy po 8 dałyby mniej potworów niż teraz. Obszar = `homePacks` stad w domach + `patrols` patroli, razem 1,65–1,8×
+  potworów (`Data/Areas/ashen` `packs`, wpisy w `tools/balance_reasons.luau`); dodatkowe kopie grup (`EXTRA_GROUPS`)
+  takiego obszaru nie powstają.
+- 2026-12-17: wspólny ruch stad w `Logic/AshenPatrol` (domy i trasy z `WorldGen.packPlan`, skład stada, miejsca w kolumnie);
+  patrol idzie przez `Monster.SetPatrol` z odpoczynkiem tylko przy domach (`pauses`), środek grupy idzie za stadem.

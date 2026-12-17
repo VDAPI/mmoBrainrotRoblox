@@ -63,6 +63,9 @@
   z `VaelOpenWorld`; niesprawdzone w Studio (marsz watahy, zasięg zasadzki, wygląd scen). Brak: króliki wyskakujące
   z nor, kruki zrywające się stadem, młode niedźwiedzia, zadanie uwolnienia jeńca; reszta krain (Bór, Pustkowia,
   Szczyty) w swoich wątkach.
+- **Expowiska Pustkowi jako domy potworów (prototyp, 2026-12-17):** `Logic/AshenGen/Grounds` (domy i scenografia),
+  `Logic/AshenPatrol` (stada i patrole), `Data/Areas/ashen` `packs`. Tylko z `VaelOpenWorld`; poza Studio niesprawdzone
+  (skala rekwizytów, patrole wywern i bazyliszków na trasach, czas wyliczenia tras przy starcie serwera ~1 s).
 
 - **Wozy na posterunkach (świat S2, prototyp, 2026-12-17):** `Data/Outposts` (5 posterunków), zadania „Oczyść szlak
   wozu” (`Data/Quests/Wagon`), `WagonService` + remote `WagonRide`, prosta lista `WagonWindow` i zaciemnienie 3 s

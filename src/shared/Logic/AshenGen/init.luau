@@ -27,6 +27,7 @@ local Finish = require("@self/Finish")
 local FishingSpots = require("./FishingSpots")
 local Flats = require("@self/Flats")
 local Flora = require("./WorldGen/Flora")
+local Grounds = require("@self/Grounds")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
 local Lairs = require("./WorldGen/Lairs")
@@ -45,6 +46,8 @@ local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
+local AshenPatrol = require("./AshenPatrol")
+local WorldLayout = require("../Data/WorldLayout")
 local TerrainLayers = require("./TerrainLayers")
 local Warcamp = require("@self/Warcamp")
 
@@ -59,6 +62,8 @@ export type NodePlacement = { kind: string, x: number, z: number }
 local SHAPE = Shapes.byMap.ashen
 
 local cache: { Build }? = nil
+local groundsCache: { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }? = nil
+local planCache: AshenPatrol.Plan? = nil
 local treeCache: { Flora.TreeInfo } = {}
 local env: Env.Env? = nil
 
@@ -247,8 +252,8 @@ local function terrainSketch(e: Env.Env)
 	end
 end
 
--- Every Build of the Ashen Wastes in a fixed order (cached; identical on the server and every client).
-function AshenGen.all(): { Build }
+-- Every Build of the live Ashen Wastes in a fixed order (cached; identical on the server and every client).
+local function base(): { Build }
 	if cache then
 		return cache
 	end
@@ -336,22 +341,74 @@ function AshenGen.all(): { Build }
 	return out
 end
 
+-- The base Builds and, appended after them, the hunting grounds' homes (Grounds: set dressing; the plan for
+-- Logic/AshenPatrol), cached. Nothing of the base list moves; the homes keep off its trees, nodes and spawn points.
+local function grounds(): { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }
+	if groundsCache then
+		return groundsCache
+	end
+	local list = base()
+	local e = envOf()
+	local keep: Grounds.Keep = { trees = {}, nodes = {}, spawns = {} }
+	for _, t in treeCache do
+		table.insert(keep.trees, { x = t.x, z = t.z })
+	end
+	for _, n in AshenGen.nodes() do
+		table.insert(keep.nodes, { x = n.x, z = n.z })
+	end
+	local map = Maps.get("ashen")
+	for _, s in AreaSpawns.region(e.areas, if map then map.size else { x = 1600, z = 1600 }) do
+		table.insert(keep.spawns, { x = s.position.x, z = s.position.z })
+	end
+	local homes = Grounds.homes(e, keep)
+	local builds = Grounds.dress(e, homes, keep)
+	local all = table.clone(list)
+	for _, b in builds do
+		table.insert(all, b :: any)
+	end
+	local made = { builds = builds, all = all, homes = homes }
+	groundsCache = made
+	return made
+end
+
+-- Every Build of the Ashen Wastes: the base list, with the open world layout on (Data/WorldLayout; `on` overrides
+-- it, tests) followed by the hunting grounds' homes (owner 2026-12-15, PLAN §10).
+function AshenGen.all(on: boolean?): { Build }
+	local use = if on == nil then WorldLayout.proto else on
+	return if use then grounds().all else base()
+end
+
+-- 2026-12-17: the homes' Builds alone (tests, tools).
+function AshenGen.groundBuilds(): { Build }
+	return grounds().builds
+end
+
+-- 2026-12-17: the packs' homes and patrol loops of every area (Logic/AshenPatrol; MonsterService with the layout on).
+-- The loops are searched only here (clients never need them).
+function AshenGen.packPlan(): AshenPatrol.Plan
+	if not planCache then
+		local homes = grounds().homes
+		planCache = { homes = homes, routes = Grounds.routes(envOf(), homes) }
+	end
+	return planCache :: AshenPatrol.Plan
+end
+
 -- Big trees (x, z, kind).
 function AshenGen.trees(): { Flora.TreeInfo }
-	AshenGen.all()
+	base()
 	return treeCache
 end
 
 -- Points the client brings to life (Controllers/WorldLifeController): "vulturePerch", "vultures", "embers", "haze",
 -- "steam", "smoke", "smokeColumn", "lavaBubbles", "wisp".
 function AshenGen.life(): { Life }
-	AshenGen.all()
+	base()
 	return envOf().ctx.life
 end
 
 -- Map sketch shapes: terrain (dry lake, dunes, basins, water, roads), lava, then buildings, walls, bridges.
 function AshenGen.sketch(): { { [string]: any } }
-	AshenGen.all()
+	base()
 	return envOf().ctx.sketch
 end
 
@@ -506,7 +563,7 @@ function AshenGen.nodes(): { NodePlacement }
 	if nodeCache then
 		return nodeCache
 	end
-	AshenGen.all()
+	base()
 	local e = envOf()
 	local out: { NodePlacement } = {}
 	for _, spot in AshenGen.fishingSpots() do
@@ -562,7 +619,7 @@ end
 function AshenGen.fishingSpots(): { { x: number, z: number } }
 	local e = envOf()
 	local out = {}
-	local builds = AshenGen.all()
+	local builds = base()
 	for i, lake in e.areas.lakes do
 		local spot = FishingSpots.find(e.T, builds, lake.x + (if i == 1 then 9 else 0), lake.z - lake.r - 4, 24)
 		if spot then

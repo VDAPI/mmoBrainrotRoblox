@@ -7,6 +7,7 @@
 -- wiki. (Logic/WorldGen/Kit and Flora do not require this module.)
 
 local AshenGen = require("./AshenGen")
+local AshenPatrol = require("./AshenPatrol")
 local CaveDress = require("./CaveDress")
 local DuskwoodGen = require("./DuskwoodGen")
 local FrostpeakGen = require("./FrostpeakGen")
@@ -34,6 +35,8 @@ export type Generator = {
 	nodes: () -> { NodePlacement },
 	counts: () -> Counts,
 	radius: (build: Build) -> number,
+	-- 2026-12-17: the homes and patrol loops of the region's packs (Logic/AshenPatrol; nil = the region plans none)
+	packPlan: (() -> AshenPatrol.Plan)?,
 }
 
 local REGISTRY: { [string]: Generator } = {
