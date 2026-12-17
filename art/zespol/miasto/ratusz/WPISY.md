@@ -7,10 +7,25 @@ rot 180. Dwa warianty bryły z jednego skryptu: `python3 build.py A` → `vA.glb
 | Wariant | Pomysł | Trójkąty | Siatki | Wysokość | PointLight |
 |---|---|---|---|---|---|
 | **A „Ratusz flamandzki”** | ciepły piaskowiec, arkada z ostrołukami, piętro pod stromym łupkowym dachem między dwoma schodkowymi szczytami, dwie schodkowe lukarny od frontu, kwadratowa dzwonnica nad kruchtą: 4 ciepłe tarcze zegara, galeria z 4 wieżyczkami, otwarta ośmioboczna izba z dzwonem (świeci), iglica ze złotym pierścieniem, kulą i chorągiewką; skarbiec jako boniowana przybudówka z tyłu z kratami i złotym kluczem, wschodni bok z kratami i okutymi drzwiami skarbca | 25 312 | 60 | iglica ≈ 74.6 | 8 |
+| **A2 = A + poprawki** | jak A; medalion Ø 3.8 z kluczem, szyld z kluczem przy arkadzie, okna z ramą i krzyżem, bonie i pas ciosów na parterze, piętro tynkowane, wnętrze: równe kliny portalu, ciemniejsze kolumny, granatowe chorągwie | 29 614 | 63 | iglica ≈ 74.6 | 8 |
 | **B „Twierdza skarbca”** | ciemny boniowany kamień, brama-wieża z głębokim łukiem, podniesioną broną i złotym medalionem z kluczem, krenelaż i machikuły, 4 wieżyczki na wspornikach, loggia z balkonem, niski dach za blankami, z tyłu okrągła wieża skarbca (strzelnice z kratami, 2 zegary, złota opaska, kopuła ze złotymi żebrami, świecąca latarnia, złoty klucz-wiatrowskaz); skarbiec wnętrza = izba w podstawie wieży | 26 826 | 56 | wiatrowskaz ≈ 64 | 8 |
 
 Limit: model ≤ 30 000 (oba OK), wnętrze ≤ 25 000 (zawartość sali: lada, meble, żyrandole, skarbiec ok. 8–9 tys.).
 Najwyższy punkt miasta zostaje Katedra (81.25); A ≈ 75, B ≈ 64.
+
+## vA2 (R07: wariant A + poprawki krytyka) — proponowany do gry
+`python3 build.py A2` → `vA2.glb` (29 614 trójkątów, 63 siatki, 8 PointLight, iglica ≈ 74.6; pliki A i B bez zmian).
+- Bank czytelny z rynku: medalion nad kruchtą Ø 3.8 (złoty pierścień, granatowe pole, złoty klucz w reliefie, z 16.7),
+  chorągwie wieży skrócone nad nim; szyld na kutym wysięgniku przy wschodnim łuku arkady (filar x 10.35, wystaje 3.3
+  w stronę rynku, tablica 2.2 × 3 granatowa ze złotą ramką i kluczem po obu stronach, spód z 7.1 = przejście wolne).
+- Okna: każdy ostrołuk (parter, piętro, wieża, lukarny) ma ramę #3B2A1F, krzyż (słupek + ślemię na 60 %) i parapet;
+  świeci 8/14 okien piętra (+ 2 na wieży, 1 z 2 lukarn) ≈ 55–60 %.
+- Parter: narożne bonie (Slate #A7A49D, co 1.4, do gzymsu; nad stropem w `dach_`), pas 3 warstw ciosów do 2.55
+  z listwą pod parapetami. Piętro: tynk `tynk__Plaster` #CFC7B6 (nowa siatka), szczyty zostają kamienne.
+- Wnętrze: bez figury urzędnika (to był tylko statysta renderu, nie część modelu), portal skarbca z 14 równych klińców
+  `portal_skarbca__Slate` #8E8C88 i dużym zwornikiem (głębszy 0.55), klucz nad portalem wyżej; kolumny o 2 tony
+  ciemniejsze (trzon #7E7B76, baza/głowica #5E5C59); dwie chorągwie na tylnej ścianie granatowe #1E2A44.
+- Nie zrobione: kopuła ze złotymi żebrami z B nad przybudówką skarbca (≈ 700–900 trójkątów, przekroczyłaby 30 000).
 
 ## Osie, skala, wymiary
 - 1 jednostka = 1 stud. GLB: Blender (x, y, z) → (x, z, −y). Front (wejście) = Blender −Y, jak w `Data/Town/models.luau`
@@ -61,6 +76,8 @@ zewnętrzne 2 / 18–22, dzwon / latarnia kopuły 2.2 / 30.
 Latarenki w arkadzie / loggii i okna to tylko Neon.
 
 ## DECYZJE / SESJE (krótko)
+- 2026-12-17 R07 miasto.ratusz vA2: do gry idzie wariant A2 (A + poprawki krytyka): czytelny bank z rynku
+  (medalion z kluczem Ø 3.8, szyld na wysięgniku), okna z ramą i krzyżem, piętro tynkowane, parter z boniami.
 - 2026-12-17 R07 miasto.ratusz: Ratusz ze Skarbcem (ratusz + bank) zastępuje generatorowy `townHall`; dwa warianty
   bryły do wyboru przez właściciela (A flamandzki z dzwonnicą, B twierdza z kopułą skarbca), wspólne wnętrze sali
   bankowej z ladą, żyrandolami i okrągłymi drzwiami skarbca.

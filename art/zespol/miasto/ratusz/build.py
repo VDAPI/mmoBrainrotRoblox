@@ -26,9 +26,10 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VAR = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('A', 'B') else 'A'
+VAR = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('A', 'A2', 'B') else 'A'
 VERSION = 'v%s' % VAR
-A = VAR == 'A'
+A = VAR in ('A', 'A2')
+A2 = VAR == 'A2'   # A + critic fixes (R07): framed lancets, quoins, plaster upper floor, readable bank signs
 rnd = random.Random(11)
 
 for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
@@ -108,6 +109,9 @@ mat('Dial', '#E9D6A8', 'tarcza__Neon', 0.5, 0.0, '#FFD08A', 0.9)
 mat('Pane', '#1C222C', 'szyby_ciemne__SmoothPlastic', 0.3)
 mat('Void', '#120F0D', 'cien__SmoothPlastic', 1.0)
 mat('Cobble', '#7E7B76', 'bruk__Cobblestone', 0.95)
+if A2:
+    mat('Plas', '#CFC7B6', 'tynk__Plaster', 0.95)
+    mat('Vous', '#8E8C88', 'portal_skarbca__Slate', 0.9)
 
 PFX = ['']
 
@@ -452,12 +456,33 @@ def clock(M, u, z, r, v):
     cyl((0, 0, 0), 0.3, 0.3, 'Gold', seg=8, M=M @ T(u, v + 0.6, z), R=Rx(-math.pi / 2))
 
 
-def window(M, u, z0, w, spring, kind='r', lit=True, bars=False, sill=True, ring=False, hd=True, wt=WT, mull=True):
+def arch_band(M, cu, w_in, w_out, spring, kind, v, d, m, seg=8):
+    """Flat band between two arch curves of the same spring (window frame head)."""
+    inner = arch_curve(cu, w_in, spring, kind, seg)
+    outer = arch_curve(cu, w_out, spring, kind, seg)
+    prism(outer + list(reversed(inner)), d, m, M, y0=v)
+
+
+def win_frame(M, u, w, z0, spring, kind, v, fw=0.2, d=0.18, seg=6):
+    """Dark wooden frame around a lancet with a cross mullion (vertical bar + transom at 60 %)."""
+    arch_band(M, u, w - 2 * fw, w + 0.04, spring, kind, v, d, 'Wood', seg)
+    for s_ in (-1, 1):
+        wb(M, u + s_ * (w / 2 - fw), u + s_ * w / 2, v, v + d, z0, spring + 0.01, 'Wood')
+    wb(M, u - w / 2 + fw, u + w / 2 - fw, v, v + d, z0, z0 + fw, 'Wood')
+    wb(M, u - 0.12, u + 0.12, v - 0.02, v + d + 0.02, z0 + fw, spring + rise(w - 2 * fw, kind) - 0.05, 'Wood')
+    zt = z0 + (spring - z0) * 0.6
+    wb(M, u - w / 2 + fw, u + w / 2 - fw, v - 0.02, v + d + 0.02, zt - 0.11, zt + 0.11, 'Wood')
+
+
+def window(M, u, z0, w, spring, kind='r', lit=True, bars=False, sill=True, ring=False, hd=True, wt=WT, mull=True,
+           wm='Wall'):
     """Glazing, mullion/transom, sill, hood or voussoirs, optional iron bars, for a hole cut by wall()."""
     top = spring + rise(w, kind)
-    arch_fill(M, u, w, spring, top + 0.01, wt, 'Wall', y0=-wt, kind=kind)
+    arch_fill(M, u, w, spring, top + 0.01, wt, wm, y0=-wt, kind=kind)
     glass(M, u, w, z0, spring, kind, -0.55, lit)
-    if mull:
+    if mull and A2:
+        win_frame(M, u, w, z0, spring, kind, -0.49)
+    elif mull:
         wb(M, u - 0.1, u + 0.1, -0.5, -0.3, z0, spring + rise(w, kind) - 0.1, 'Wood')
         wb(M, u - w / 2, u + w / 2, -0.5, -0.3, spring - 0.1, spring + 0.1, 'Wood')
         if spring - z0 > 4.5:
@@ -762,11 +787,12 @@ for s_ in (-1, 1):
     bb(s_ * 1.9 - 0.15, s_ * 1.9 + 0.15, IYF + 0.1, 2.4, 0.02, 0.08, 'CarpetG')
 # columns with capitals and the beamed ceiling
 COLS = [(-8.5, -1.0), (8.5, -1.0), (-8.5, 7.6), (8.5, 7.6)] if A else [(-9.0, -1.0), (9.0, -1.0)]
+C_SH, C_CAP = ('StoneM', 'StoneD') if A2 else ('StoneL', 'StoneM')   # A2: columns two tones darker
 for (cx, cy) in COLS:
-    bb(cx - 0.9, cx + 0.9, cy - 0.9, cy + 0.9, 0.0, 0.9, 'StoneM')
-    cyl((cx, cy, 0.9), 0.62, GF - 2.6, 'StoneL', seg=8)
-    cyl((cx, cy, GF - 1.7), 0.62, 0.5, 'StoneM', seg=8, r2=0.95)
-    bb(cx - 1.0, cx + 1.0, cy - 1.0, cy + 1.0, GF - 1.2, GF - 0.8, 'StoneM')
+    bb(cx - 0.9, cx + 0.9, cy - 0.9, cy + 0.9, 0.0, 0.9, C_CAP)
+    cyl((cx, cy, 0.9), 0.62, GF - 2.6, C_SH, seg=8)
+    cyl((cx, cy, GF - 1.7), 0.62, 0.5, C_CAP, seg=8, r2=0.95)
+    bb(cx - 1.0, cx + 1.0, cy - 1.0, cy + 1.0, GF - 1.2, GF - 0.8, C_CAP)
 for cx in (-8.5 if A else -9.0, 8.5 if A else 9.0):
     bb(cx - 0.55, cx + 0.55, IYF, IYB, GF - 0.8, GF, 'Wood')
 for k in range(7):
@@ -860,7 +886,7 @@ for s_ in (-1, 1):
 # banners either side of the vault
 MBi = frame((0, IYB - 0.15, 0), (-1, 0, 0), (0, -1, 0))   # inner face of the back wall, facing the hall
 for s_, sign in ((-1, 'coin'), (1, 'coin')):
-    banner(MBi, s_ * (6.2 if A else 7.6), GF - 1.3, 2.4, 7.2, 0.0, base='Ox' if A else 'Navy', sign=sign)
+    banner(MBi, s_ * (6.2 if A else 7.6), GF - 1.3, 2.4, 7.2, 0.0, base='Ox' if (A and not A2) else 'Navy', sign=sign)
 sec('furniture, chests, shelves')
 
 # ---- chandeliers (two game lights)
@@ -910,6 +936,9 @@ def vault_door(hinge, ang, r=VR, zc=VZ):
 
 def vault_frame(M, cz, r):
     """Gold ring and twelve radial stones around a round vault opening, on the hall side of frame M (v out)."""
+    if A2:
+        vault_frame2(M, cz, r)
+        return
     for k in range(12):
         a0, a1 = 2 * math.pi * k / 12 + 0.03, 2 * math.pi * (k + 1) / 12 - 0.03
         ro = r + (1.25 if k % 3 == 0 else 1.0)
@@ -930,6 +959,46 @@ def vault_frame(M, cz, r):
     wb(M, -0.95, 1.5, 0.3, 0.5, zk - 0.08, zk + 0.08, 'Gold')
     wb(M, 1.0, 1.15, 0.3, 0.5, zk - 0.55, zk - 0.08, 'Gold')
     wb(M, 1.35, 1.5, 0.3, 0.5, zk - 0.45, zk - 0.08, 'Gold')
+
+
+def key_relief(M, u, z, s, v, d, m='Gold'):
+    """Key in relief in frame M: bow ring on the left (u - s), shaft to the right, two bits hanging down."""
+    rb = 0.42 * s
+    bu = u - 0.95 * s
+    for k in range(10):
+        a0, a1 = 2 * math.pi * k / 10, 2 * math.pi * (k + 1) / 10
+        beam(M @ Vector((bu + rb * math.cos(a0), v + d / 2, z + rb * math.sin(a0))),
+             M @ Vector((bu + rb * math.cos(a1), v + d / 2, z + rb * math.sin(a1))), 0.2 * s, d, m,
+             up=tuple(M.to_3x3() @ Vector((0, 1, 0))))
+    wb(M, bu + rb - 0.04 * s, u + 1.15 * s, v, v + d, z - 0.11 * s, z + 0.11 * s, m)
+    wb(M, u + 0.85 * s, u + 1.15 * s, v, v + d, z - 0.62 * s, z - 0.11 * s, m)
+    wb(M, u + 0.4 * s, u + 0.66 * s, v, v + d, z - 0.48 * s, z - 0.11 * s, m)
+
+
+def vault_frame2(M, cz, r):
+    """A2: fourteen equal voussoirs (#8E8C88) with a big keystone at the top, the gold ring, the key above."""
+    n = 14
+    hw = math.pi / n
+    for k in range(n):
+        ac = math.pi / 2 + 2 * math.pi * k / n
+        key = k == 0
+        a0, a1 = ac - hw + 0.025, ac + hw - 0.025
+        ro = r + (1.75 if key else 1.1)
+        if key:
+            a0, a1 = ac - hw * 1.25, ac + hw * 1.25
+        if key:   # flat, wider outer edge (classic wedge)
+            pts = [(r * math.cos(a0), cz + r * math.sin(a0)), (0.95, cz + ro), (-0.95, cz + ro),
+                   (r * math.cos(a1), cz + r * math.sin(a1))]
+        else:
+            pts = [(r * math.cos(a0), cz + r * math.sin(a0)), (ro * math.cos(a0), cz + ro * math.sin(a0)),
+                   (ro * math.cos(a1), cz + ro * math.sin(a1)), (r * math.cos(a1), cz + r * math.sin(a1))]
+        pts = [(u, max(z, 0.0)) for u, z in pts]
+        prism(pts, 0.55 if key else 0.35, 'Vous', M, y0=0.0)
+    for k in range(16):
+        a0, a1 = 2 * math.pi * k / 16, 2 * math.pi * (k + 1) / 16
+        beam(M @ Vector(((r + 0.05) * math.cos(a0), 0.4, cz + (r + 0.05) * math.sin(a0))),
+             M @ Vector(((r + 0.05) * math.cos(a1), 0.4, cz + (r + 0.05) * math.sin(a1))), 0.2, 0.2, 'Gold')
+    key_relief(M, 0.0, cz + r + 2.75, 0.9, 0.3, 0.18)
 
 
 def hoard(cx, cy, w, d, seed):
@@ -1004,6 +1073,54 @@ if A:
         wb(MA, min(s_ * TW, s_ * HX) - 0.0, max(s_ * TW, s_ * HX) + 0.0, -0.2, 0.3, GF - 0.5, GF, 'Dress')
     for s_ in (-1, 1):
         bb(min(s_ * (TW + 0.0), s_ * HX), max(s_ * TW, s_ * HX), AYF + WT, YF, GF - 0.35, GF, 'Ceil')
+    if A2:
+        # quoins on the four body corners (ground floor stone, upper floor above the hall hidden indoors)
+        HQ = 1.4
+        for (cx_, cy_, sx_, sy_) in ((-HX, AYF, -1, -1), (HX, AYF, 1, -1), (-HX, YB, -1, 1), (HX, YB, 1, 1)):
+            for k in range(int(UZ / HQ)):
+                za, zb = k * HQ + 0.03, (k + 1) * HQ - 0.03
+                lx, ly = (1.7, 0.85) if k % 2 == 0 else (0.85, 1.7)
+                with part('' if zb <= GF + 0.01 else 'dach'):
+                    bb(min(cx_ + sx_ * 0.12, cx_ - sx_ * lx), max(cx_ + sx_ * 0.12, cx_ - sx_ * lx),
+                       min(cy_ + sy_ * 0.12, cy_ - sy_ * ly), max(cy_ + sy_ * 0.12, cy_ - sy_ * ly), za, zb, 'StoneL')
+        # band of coursed slate ashlar round the ground floor, under the window sills
+        BZ = 2.55
+        bmats = ('StoneL', 'StoneL', 'Dress')
+        face_blocks(MA, -HX + 0.85, -TW, 0.0, BZ, 3, (1.4, 2.4), bmats, 201, v=0.1, holes=holes)
+        face_blocks(MA, TW, HX - 0.85, 0.0, BZ, 3, (1.4, 2.4), bmats, 202, v=0.1, holes=holes)
+        face_blocks(MW0, AYF + 0.85, YB - 0.85, 0.0, BZ, 3, (1.4, 2.4), bmats, 203, v=0.1,
+                    holes=[(-12.6, -9.4, 0.0, 7.6)])
+        face_blocks(ME0, AYF + 0.85, YB - 0.85, 0.0, BZ, 3, (1.4, 2.4), bmats, 204, v=0.1,
+                    holes=[(-12.6, -9.4, 0.0, 7.6), (TDOOR[0] - TDOOR[1] / 2 - 0.9, TDOOR[0] + TDOOR[1] / 2 + 0.9, 0.0, 7.0)])
+        face_blocks(MB0, -HX + 0.85, HX - 0.85, 0.0, BZ, 3, (1.4, 2.4), bmats, 205, v=0.1,
+                    holes=[(-6.7, 6.7, 0.0, 12.0)])
+        for M_, u0, u1 in ((MA, -HX + 0.85, -TW), (MA, TW, HX - 0.85), (MW0, AYF + 0.85, YB - 0.85),
+                           (ME0, AYF + 0.85, YB - 0.85), (MB0, -HX + 0.85, HX - 0.85)):
+            hs = holes if M_ is MA else ([(-12.6, -9.4, 0.0, 7.6)] if M_ is MW0 else
+                                         ([(-12.6, -9.4, 0.0, 7.6), (1.7, 5.3, 0.0, 7.0)] if M_ is ME0 else
+                                          [(-6.7, 6.7, 0.0, 12.0)]))
+            for (s0, s1) in free_spans(u0, u1, hs, BZ, BZ + 0.3):
+                wb(M_, s0, s1, -0.1, 0.22, BZ, BZ + 0.3, 'StoneL')
+        # bank sign: wrought-iron bracket on the pier of the east arcade arch, navy board with a gold key (both faces)
+        SXc, SY0 = 10.35, AYF
+        bb(SXc - 0.4, SXc + 0.4, SY0 - 0.15, SY0, 9.0, 11.3, 'Iron')
+        beam((SXc, SY0 - 0.1, 10.9), (SXc, SY0 - 3.3, 10.9), 0.18, 0.24, 'Iron')
+        beam((SXc, SY0 - 0.1, 9.2), (SXc, SY0 - 2.4, 10.85), 0.14, 0.16, 'Iron')
+        for k in range(6):   # scroll in the bracket corner
+            a0, a1 = math.pi * k / 6 * 1.6, math.pi * (k + 1) / 6 * 1.6
+            beam((SXc, SY0 - 1.1 + 0.45 * math.cos(a0), 10.3 + 0.45 * math.sin(a0)),
+                 (SXc, SY0 - 1.1 + 0.45 * math.cos(a1), 10.3 + 0.45 * math.sin(a1)), 0.1, 0.1, 'Iron', up=(1, 0, 0))
+        ball((SXc, SY0 - 3.35, 10.9), 0.2, 'Gold', u=6, v=4)
+        for yy in (SY0 - 1.0, SY0 - 3.0):
+            bb(SXc - 0.05, SXc + 0.05, yy - 0.05, yy + 0.05, 10.15, 10.8, 'Metal')
+        SZ0, SZ1 = 7.1, 10.15
+        bb(SXc - 0.1, SXc + 0.1, SY0 - 3.1, SY0 - 0.9, SZ0, SZ1, 'Navy')
+        for sx_ in (-1, 1):
+            Mk = frame((SXc + sx_ * 0.1, SY0 - 2.0, 0), (0, -sx_, 0), (sx_, 0, 0))
+            for (u0, u1, z0, z1) in ((-1.1, 1.1, SZ0, SZ0 + 0.16), (-1.1, 1.1, SZ1 - 0.16, SZ1),
+                                     (-1.1, -0.94, SZ0, SZ1), (0.94, 1.1, SZ0, SZ1)):
+                wb(Mk, u0, u1, 0.0, 0.06, z0, z1, 'Gold')
+            key_relief(Mk, 0.0, (SZ0 + SZ1) / 2 + 0.25, 0.78, 0.0, 0.1)
     # ============================================================================================ A: belfry
     TY0, TY1 = -15.0, -6.8
     TC = (TY0 + TY1) / 2
@@ -1026,16 +1143,27 @@ if A:
         for zc in (GF, 24.0, 33.4):
             bb(-TW - 0.3, TW + 0.3, TY0 - 0.3, TY1 + 0.3, zc, zc + 0.5, 'Dress')
         # gold coin medallion over the porch arch, the city banner pair on the tower front
-        cyl((0, 0, 0), 1.7, 0.3, 'StoneD', seg=12, M=MT @ T(0, 0.0, 14.6), R=Rx(-math.pi / 2))
-        cyl((0, 0, 0), 1.35, 0.25, 'Gold', seg=12, M=MT @ T(0, 0.3, 14.6), R=Rx(-math.pi / 2))
-        wb(MT, -0.4, 0.4, 0.5, 0.6, 14.2, 15.0, 'StoneD')
-        for s_ in (-1, 1):
-            banner(MT, s_ * 2.3, 23.2, 1.6, 6.4, 0.08, sign='tower' if s_ < 0 else 'key')
+        if A2:   # bank sign readable from the market: 3.8 gold ring, navy field, gold key in relief
+            MZ = 16.7
+            cyl((0, 0, 0), 2.25, 0.3, 'StoneD', seg=16, M=MT @ T(0, 0.0, MZ), R=Rx(-math.pi / 2))
+            cyl((0, 0, 0), 1.9, 0.3, 'Gold', seg=16, M=MT @ T(0, 0.3, MZ), R=Rx(-math.pi / 2))
+            cyl((0, 0, 0), 1.55, 0.12, 'Navy', seg=16, M=MT @ T(0, 0.6, MZ), R=Rx(-math.pi / 2))
+            key_relief(MT, 0.0, MZ, 1.05, 0.72, 0.26)
+            for s_ in (-1, 1):
+                banner(MT, s_ * 2.3, 23.2, 1.6, 4.0, 0.08, sign='tower' if s_ < 0 else 'key')
+        else:
+            cyl((0, 0, 0), 1.7, 0.3, 'StoneD', seg=12, M=MT @ T(0, 0.0, 14.6), R=Rx(-math.pi / 2))
+            cyl((0, 0, 0), 1.35, 0.25, 'Gold', seg=12, M=MT @ T(0, 0.3, 14.6), R=Rx(-math.pi / 2))
+            wb(MT, -0.4, 0.4, 0.5, 0.6, 14.2, 15.0, 'StoneD')
+            for s_ in (-1, 1):
+                banner(MT, s_ * 2.3, 23.2, 1.6, 6.4, 0.08, sign='tower' if s_ < 0 else 'key')
         # tall blind lancets on the shaft front (lit)
         for s_ in (-1, 1):
             glass(MT, s_ * 1.3, 1.4, 25.0, 30.0, 'p', 0.02, lit=True, seg=6)
             hood(MT, s_ * 1.3, 1.4, 30.0, 'p', t=0.22, v=0.0, d=0.2, seg=6)
             wb(MT, s_ * 1.3 - 0.95, s_ * 1.3 + 0.95, -0.1, 0.3, 24.65, 25.0, 'Dress')
+            if A2:
+                win_frame(MT, s_ * 1.3, 1.4, 25.0, 30.0, 'p', 0.08, fw=0.16, d=0.14, seg=6)
         # clock stage: four warm dials
         CZ = 38.8
         clock(MT, 0.0, CZ, 2.5, 0.0)
@@ -1113,21 +1241,27 @@ if A:
     U_TOP = USP + rise(UW, 'p')
     with part('dach'):
         uh = [(s_ * c - UW / 2, s_ * c + UW / 2, GF + 2.0, U_TOP) for s_ in (-1, 1) for c in (7.6, 15.0)]
+        UM = 'Plas' if A2 else 'Wall'
+        # A2: fixed ~55 % lit pattern (front 3/4, west 2/3, east 1/3, back 2/4); rnd still drawn to keep the stream
+        LIT2 = iter([True, False, True, True, True, False, True, False, True, False, True, False, False, True])
         for (u0, u1) in ((-HX, -TW), (TW, HX)):
-            wall(MA, u0, u1, -WT, 0.0, GF, UZ, uh, 'Wall')
+            wall(MA, u0, u1, -WT, 0.0, GF, UZ, uh, UM)
         for (h0, h1, z0, _) in uh:
-            window(MA, (h0 + h1) / 2, z0, UW, USP, kind='p', lit=rnd.random() < 0.7)
+            lt = rnd.random() < 0.7
+            window(MA, (h0 + h1) / 2, z0, UW, USP, kind='p', lit=next(LIT2) if A2 else lt, wm=UM)
         sides = [-8.0, 0.0, 8.0]
         for M_ in (MW0, ME0):
             hh = [(u - UW / 2, u + UW / 2, GF + 2.0, U_TOP) for u in sides]
-            wall(M_, AYF, YB, -WT, 0.0, GF, UZ, hh, 'Wall')
+            wall(M_, AYF, YB, -WT, 0.0, GF, UZ, hh, UM)
             for u in sides:
-                window(M_, u, GF + 2.0, UW, USP, kind='p', lit=rnd.random() < 0.6)
+                lt = rnd.random() < 0.6
+                window(M_, u, GF + 2.0, UW, USP, kind='p', lit=next(LIT2) if A2 else lt, wm=UM)
         backs = [-13.0, -5.0, 5.0, 13.0]
         hh = [(u - UW / 2, u + UW / 2, GF + 2.0, U_TOP) for u in backs]
-        wall(MB0, -HX, HX, -WT, 0.0, GF, UZ, hh, 'Wall')
+        wall(MB0, -HX, HX, -WT, 0.0, GF, UZ, hh, UM)
         for u in backs:
-            window(MB0, u, GF + 2.0, UW, USP, kind='p', lit=rnd.random() < 0.6)
+            lt = rnd.random() < 0.6
+            window(MB0, u, GF + 2.0, UW, USP, kind='p', lit=next(LIT2) if A2 else lt, wm=UM)
         # cornice and string course
         for M_, u0, u1 in ((MA, -HX - 0.3, -TW), (MA, TW, HX + 0.3), (MB0, -HX - 0.3, HX + 0.3), (MW0, AYF - 0.3, YB + 0.3),
                            (ME0, AYF - 0.3, YB + 0.3)):
@@ -1163,8 +1297,11 @@ if A:
         for s_ in (-1, 1):
             Md = MA @ T(s_ * 11.3, 0, 0)
             crow_gable(Md, 3.8, UZ, 6.2, 2, WT, 'Wall', finial=True)
-            glass(Md, 0.0, 1.8, UZ + 1.0, UZ + 3.4, 'p', 0.02, lit=True, seg=6)
+            glass(Md, 0.0, 1.8, UZ + 1.0, UZ + 3.4, 'p', 0.02, lit=not (A2 and s_ < 0), seg=6)
             hood(Md, 0.0, 1.8, UZ + 3.4, 'p', t=0.25, v=0.0, d=0.2, seg=6)
+            if A2:
+                win_frame(Md, 0.0, 1.8, UZ + 1.0, UZ + 3.4, 'p', 0.08, fw=0.16, d=0.14, seg=6)
+                wb(Md, -1.2, 1.2, -0.1, 0.35, UZ + 0.65, UZ + 1.0, 'Dress')
             prism([(-3.9, UZ - 0.2), (3.9, UZ - 0.2), (0.0, UZ + 6.2)], 9.0, 'Roof', T(s_ * 11.3, 0, 0), y0=AYF + 0.3)
             beam((s_ * 11.3, AYF + 0.3, UZ + 6.45), (s_ * 11.3, AYF + 9.3, UZ + 6.45), 0.5, 0.4, 'RoofEdge')
         for xx in (-9.0, 0.0, 9.0):
@@ -1672,6 +1809,8 @@ def render_extras(shot):
     # scale figures (5.5 studs): the banker in front of the stair, a visitor on the stair, a clerk inside
     for (fx, fy, fz2, coat) in ((0.0, -20.0, ZP, 'Navy'), (-6.0, TER - 2.0, ZP + 2 * STEP_H, 'RCloak'),
                                 (-3.0, 5.2, 0.0, 'Ox'), (3.5, -3.5, 0.0, 'RCloak')):
+        if A2 and fy == 5.2:
+            continue   # the clerk stand-in read as a placeholder box left of the counter
         bb(fx - 0.8, fx + 0.8, fy - 0.45, fy + 0.45, fz2, fz2 + 2.0, coat)
         bb(fx - 0.9, fx + 0.9, fy - 0.5, fy + 0.5, fz2 + 2.0, fz2 + 3.9, coat)
         bb(fx - 0.5, fx + 0.5, fy - 0.5, fy + 0.5, fz2 + 3.9, fz2 + 4.9, 'RSkin')
