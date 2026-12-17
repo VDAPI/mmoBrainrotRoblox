@@ -40,6 +40,10 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_clothhall_01 = require("@self/Models/city_clothhall_01") :: any,
 	city_cathedral_01 = require("@self/Models/city_cathedral_01") :: any,
 	city_guildhall_01 = require("@self/Models/city_guildhall_01") :: any,
+	-- 2026-12-17 (round miasto-R07): geometry only, the plan (docs/miasto/tools/plan.py) places them
+	city_townhall_01 = require("@self/Models/city_townhall_01") :: any,
+	city_stable_01 = require("@self/Models/city_stable_01") :: any,
+	city_pawnshop_01 = require("@self/Models/city_pawnshop_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
@@ -160,6 +164,21 @@ Town.fame = fame
 Town.models = models
 -- R06 (2026-12-16): the Blender models of the plan's bridges by bridge id (Util/TownModels.placeBridges)
 Town.bridgeModels = require("@self/BridgeModels") :: { [string]: Types.TownBridgeModel }
+
+-- R07 (2026-12-17): the generated geometry of a Blender model by its name (Town/Models), placed or not (tests, tools)
+function Town.geo(name: string): Types.TownModelGeo?
+	return GEO[name]
+end
+
+-- every model name with geometry (sorted)
+function Town.geoNames(): { string }
+	local out = {}
+	for name in GEO do
+		table.insert(out, name)
+	end
+	table.sort(out)
+	return out
+end
 
 function Town.model(id: string): Types.TownModel?
 	for _, model in models do

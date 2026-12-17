@@ -82,8 +82,8 @@ if V4:
     # cooler dusk: blue-grey stone, dimmer windows (warm only at the fires), quieter stained glass
     for _n, _v in (('kamien', ('#7C8189', 0.92, 0.0, 0, 'Slate')), ('kamien_jasny', ('#959AA2', 0.9, 0.0, 0, 'Slate')),
                    ('kamien_ciemny', ('#545961', 0.94, 0.0, 0, 'Slate')), ('kamien_sadza', ('#2E3136', 0.97, 0.0, 0, 'Slate')),
-                   ('okna', ('#C98A4A', 0.6, 0.0, 1.3, 'Neon')), ('witraz', ('#8A5A34', 0.5, 0.0, 0.45, 'Neon')),
-                   ('witraz_b', ('#B0703A', 0.5, 0.0, 0.7, 'Neon')), ('piasek', ('#6E6A62', 1.0, 0.0, 0, 'Sand')),
+                   ('okna', ('#C98A4A', 0.6, 0.0, 1.3, 'Neon')), ('witraz', ('#8A5A34', 1.0, 0.0, 0.45, 'Neon')),
+                   ('witraz_b', ('#B0703A', 1.0, 0.0, 0.7, 'Neon')), ('piasek', ('#6E6A62', 1.0, 0.0, 0, 'Sand')),
                    ('tynk', ('#A39C8E', 0.95, 0.0, 0, 'Plaster')), ('tynk_b', ('#948C7E', 0.95, 0.0, 0, 'Plaster'))):
         kit.MATS[_n] = _v
 TAN = math.tan(math.radians(22.5))
@@ -514,6 +514,13 @@ def balustrade(M, u0, u1, z, h=1.4, y=0.0, mat=None):
 # --------------------------------------------------------------------------------------------- shell
 
 GATES = (0, 2, 4, 6)  # sides with a gate tower (east, north, west, south)
+# 2026-12-17 fix (owner in the game: "the entrances are closed", "the gate on the other side leads to nothing"): one
+# open main gate on side 4 (Blender -X = map south, the way out to the town): portcullis raised, a paved passage
+# through the tower and a walled cut through the stands onto the sand. The other three gates are shut: oak doors behind
+# a lowered portcullis (2 and 6 are the fighters' gates, their small gates in the arena wall get a lowered grille).
+OPEN_K = 4
+CUT_W = 4.5  # half width of the open passage (the tower's gate is 9 wide)
+CUT_WALL = 0.7  # its side walls (to the tower's gate piers at +-5.2)
 
 
 def bays_of(k, L):
@@ -528,14 +535,36 @@ def bays_of(k, L):
     return [(L * i / n, L * (i + 1) / n) for i in range(n)]
 
 
+RAIL_H = 3.8  # 2026-12-17 critic: a third of the ground arcade's opening (about 11-12.6 to the crown)
+
+
+def arcade_rail(M, u, hw):
+    """A low stone balustrade across a ground-arcade arch (the critic, 2026-12-17: the dark pointed arches beside the
+    open gate read as doors from 30-40 studs): a solid dado, square balusters and a rail, set in the wall's thickness
+    (y 0..1), ends let into the jambs."""
+    a, b = u - hw - 0.05, u + hw + 0.05
+    block(M, a, b, 0.0, 1.0, 0.15, 0.85, STD, bottom=False)
+    block(M, a, b, 1.0, 1.25, 0.05, 0.95, STJ, bottom=False)
+    top = RAIL_H - 0.4
+    n = max(3, int(round(2 * hw / 0.7)))
+    for i in range(n):
+        uu = u - hw + (i + 0.5) * 2 * hw / n
+        block(M, uu - 0.15, uu + 0.15, 1.25, top, 0.35, 0.65, ST, bottom=False, top=False)
+    block(M, a, b, top, RAIL_H, 0.05, 0.95, STJ)
+
+
 def ground_order(M, u0, u1, k, bi):
     w = u1 - u0
     ow = w - 3.0
     spring = 8.4 if not GOTH else 6.6
     arch_wall(M, u0, u1, 0.0, Z1, ow, spring, ST, d=1.0)
     opening(M, (u0 + u1) / 2, ow, spring, 0.0, 4.0)
+    # the walkway's back wall the whole bay wide (seen past the dark fill at an angle, the hollow under the stands
+    # was open into the arena)
+    block(M, u0, u1, 0.0, ZTOP_STAND - 0.3, -4.15, -4.0, 'kamien_sadza', bottom=False)
     arch_ring(M, (u0 + u1) / 2, ow, spring, 0.0, 1.0, ring=0.8, depth=0.4)
     lantern(M @ T(0, -3.9, 0), (u0 + u1) / 2, 5.2)  # the walkway behind the arches is lit
+    arcade_rail(M, (u0 + u1) / 2, ow / 2)
     # banded stone on the piers (alternate courses of light stone standing proud)
     for side in (0, 1):
         pa, pb = (u0, u0 + 1.5) if side == 0 else (u1 - 1.5, u1)
@@ -617,8 +646,10 @@ def upper_order(M, u0, u1, k, bi, statue_here):
         spring = 4.0
         arch_wall(M, u0, u1, Z1, Z2, ow, spring, ST, y0=-0.2, d=1.0)
         hw = ow / 2
-        # tracery window: glowing glass behind two lights and a rose
-        opening(M, (u0 + u1) / 2, ow, spring, Z1 + 1.2, 0.6, glass='witraz' if (k + bi) % 3 == 0 else 'witraz_b')
+        # tracery window: glowing glass behind two lights and a rose. The glass stands 0.15 proud of the inner
+        # walkway's back wall: in the same plane (as before 2026-12-17) the two fought, and the critic saw lines and
+        # rings in the windows (in the game the glass would flicker)
+        opening(M, (u0 + u1) / 2, ow, spring, Z1 + 1.2, -0.05, glass='witraz' if (k + bi) % 3 == 0 else 'witraz_b')
         arch_ring(M, (u0 + u1) / 2, ow, spring, Z1, 0.8, ring=0.55, depth=0.3)
         uc = (u0 + u1) / 2
         block(M, uc - 0.18, uc + 0.18, Z1 + 1.2, Z1 + spring + 2.2, -0.3, 0.6, STJ)  # mullion
@@ -668,7 +699,10 @@ def attic(M, u0, u1, k, bi):
             block(M, uu - 0.6, uu + 0.6, Z2 + 1.8, z1 - 0.9, 0.9, 1.5, STJ, bottom=False)
         cornice(M, u0, u1, z1 - 0.9, proj=1.6)
     else:
-        block(M, u0, u1, Z2 + 1.6, Z3 + 2.2, 0.0, 0.9, ST, bottom=False)
+        block(M, u0, u1, Z2 + 1.6, Z3 + 2.2, 0.0, 0.9, ST)  # (its underside closes the slot over the band)
+        # the shadow course over the windows: a recessed dark band, closed (it used to be open to the gallery's back
+        # wall, whose back faces Roblox does not draw: a see-through slot between the stained-glass windows)
+        block(M, u0, u1, Z2 - 0.1, Z2 + 1.7, -0.6, -0.2, 'kamien_sadza', back=True)
         parapet(M @ T(u0, 0.5, 0), u1 - u0, Z3 + 2.2, h=1.6, d=1.0, w=1.5, gap=1.0, merlon_h=2.0)
 
 
@@ -691,7 +725,9 @@ def shell():
             pier_dress(M, u, k, edge=(u < 0.01 or u > L - 0.01), L=L)
         inner_face(k)
     oct_ring(FAC_IN - 0.9, FAC + 1.0, ZT - 0.5, ZT - 0.2, 'plyty', inner=False, outer=False)
-    oct_ring(FAC_IN - 0.9, FAC + 1.0, ZTOP_STAND - 0.3, ZTOP_STAND, 'plyty', inner=False, outer=False)
+    # the slab over the ground walkway, now with its underside (seen from the walkway); the walkway's paving
+    oct_ring(FAC_IN - 0.9, FAC + 1.0, ZTOP_STAND - 0.3, ZTOP_STAND, 'plyty', bottom=True)  # closed: one way out
+    oct_ring(FAC - 4.2, FAC + 1.0, -0.4, 0.0, 'plyty', bottom=True)
     for i in range(8):
         corner_pier(i)
 
@@ -743,8 +779,10 @@ def inner_face(k):
         arch_wall(Mi, a, b, zA, zB, ow, spA, ST, y0=-0.1, d=1.0)
         opening(Mi, u, ow, spA, zA, 2.95)
         arch_ring(Mi, u, ow, spA, zA, 0.9, ring=0.6, depth=0.3)
-        block(Mi, a, b, zA, zB, -3.4, -3.0, STD, bottom=False)  # walkway back wall and ceiling
-        block(Mi, a, b, zB - 0.35, zB, -3.4, -0.1, STD, bottom=True)
+        # walkway back wall and ceiling, kept behind the outer windows' glass (their plane is 0.15 further out); the
+        # ceiling used to run 0.4 past it and showed as a dark line across the windows
+        block(Mi, a, b, zA, zB, -3.1, -3.0, STD, bottom=False)
+        block(Mi, a, b, zB - 0.35, zB, -3.0, -0.1, STD, bottom=True)
         lantern(Mi @ T(0, -2.9, 0), u, zA + 3.4)
         owB = ow - 1.0
         spB = 3.6 if not GOTH else 2.6
@@ -772,7 +810,7 @@ def inner_face(k):
         a, b = (Li - TW) / 2, (Li + TW) / 2
         u = (a + b) / 2
         arch_wall(Mi, a, b, zA, zC, 10.0, 9.0, ST, y0=-0.1, d=1.4)
-        opening(Mi, u, 10.0, 9.0, zA, 3.0, glass=None)
+        opening(Mi, u, 10.0, 9.0, zA, 3.0 if k != OPEN_K else 0.2, glass=None)
         arch_ring(Mi, u, 10.0, 9.0, zA, 1.3, ring=1.0, depth=0.45)
         block(Mi, a + 2.0, b - 2.0, zA + 4.2, zA + 4.6, 1.0, 3.2, STJ)
         balustrade(Mi, a + 2.2, b - 2.2, zA + 4.6, h=1.2, y=3.0)
@@ -846,6 +884,171 @@ def velarium(k):
         ball((p.x, p.y, p.z + 6.6), 0.25, 'zloto', u=6, v=4)
 
 
+def gate_doors(M, pts, gw):
+    """A shut gate: two oak leaves filling the lancet (frame M at the leaves' face, local -y into the gate), a dark
+    seam between them, iron straps and studs."""
+    prism(list(reversed(pts)), 0.5, 'drewno', M, y0=-0.5)
+    block(M, -0.09, 0.09, 0.0, gw * 1.3, 0.0, 0.06, 'kamien_sadza', bottom=False)  # the seam
+    for zz in (1.4, 3.9, 6.4):
+        for sgn in (-1, 1):
+            a, b = (-gw / 2 + 0.3, -0.25) if sgn < 0 else (0.25, gw / 2 - 0.3)
+            block(M, a, b, zz, zz + 0.32, 0.0, 0.1, 'metal', bottom=True)
+            for uu in (a + 0.5, b - 0.5):
+                box((uu, 0.14, zz + 0.16), (0.2, 0.1, 0.2), 'metal', M)
+    for sgn in (-1, 1):  # ring handles
+        cyl((0, 0, 0), 0.45, 0.45, 0.08, 'metal', seg=8, M=M @ T(sgn * 0.75, 0.12, 4.9) @ R(-90, 'X'))
+
+
+def portcullis_down(M, hw, spring):
+    """A lowered portcullis inside the lancet (half width hw, springing at `spring`): bars to the ground, cross bars,
+    each cut to the arch so nothing pokes through the stone."""
+    R_ = 2 * hw
+
+    def half(z):  # the lancet's half width at height z
+        if z <= spring:
+            return hw
+        dz = z - spring
+        return max(0.0, hw - R_ + math.sqrt(max(0.0, R_ * R_ - dz * dz)))
+
+    for i in range(7):
+        x = -hw + 0.8 + i * (2 * hw - 1.6) / 6
+        top = spring
+        while half(top + 0.1) > abs(x) + 0.12 and top < spring + R_:
+            top += 0.1
+        box((x, 0, top / 2), (0.24, 0.24, top), 'metal', M)
+    for zz in (1.2, 3.4, 5.6, 7.8, 10.0, 12.2):
+        w = half(zz + 0.12) - 0.08
+        if w > 0.4:
+            box((0, 0, zz), (2 * w, 0.2, 0.24), 'metal', M)
+
+
+CUT_FIRES = set()  # kit.FIRES indices of the passage's wall lanterns (the render lights them softer)
+
+
+def passage_courses(M0, sgn, y0, y1, z0, z1, seed=0, ch=1.0):
+    """Coursed blocks on a passage wall (the face at x = sgn * CUT_W in the open gate's frame M0, facing into the
+    passage): dark grey blocks (a few of the arena wall's grey) standing 0.06 proud of sooty joints, every other
+    course half a block on."""
+    if sgn > 0:
+        Mw = M0 @ T(CUT_W, y0, 0) @ R(90, 'Z')
+    else:
+        Mw = M0 @ T(-CUT_W, y1, 0) @ R(-90, 'Z')
+    L = y1 - y0
+    r = random.Random(seed)
+    z = z0
+    course = 0
+    while z1 - z > 0.4:
+        zb = min(z1, z + ch)
+        u = 0.0
+        first = True
+        while u < L - 0.3:
+            bl = 2.4 * r.uniform(0.8, 1.2) * (0.5 if first and course % 2 else 1.0)
+            first = False
+            e = min(u + bl, L)
+            if L - e < 0.7:
+                e = L
+            mat = STD if r.random() > 0.15 else ST
+            block(Mw, u + 0.04, e - 0.04, z + 0.04, zb - 0.04, 0.0, 0.06, mat, bottom=False, sides=False)
+            u = e
+        z = zb
+        course += 1
+
+
+def open_passage():
+    """The main gate's way in (side OPEN_K): a walled cut through the arena wall, the stands and the gallery, from the
+    tower's open gate to the sand, paved, with gate piers and fire baskets at the sand, lanterns on its walls and the
+    gallery walkway crossing it on a bridge. Everything of the podium, the stands and the gallery inside the cut is
+    sliced off first (bisect, then delete)."""
+    M0, _ = side_frame(OPEN_K, 0.0)  # local x along the side (0 at its middle), local y = apothem, z up
+    inv = M0.inverted()
+    wout = CUT_W + CUT_WALL
+    bm = kit.bm
+
+    def loc(co):
+        return inv @ co
+
+    def pick():
+        out = []
+        for f in bm.faces:
+            ps = [loc(v.co) for v in f.verts]
+            if all(29.0 < q.y < 61.5 and q.z < 11.5 for q in ps):
+                out.append(f)
+        return out
+
+    for side in (-1, 1):
+        fs = pick()
+        vs = list({v for f in fs for v in f.verts})
+        es = list({e for f in fs for e in f.edges})
+        plane = M0 @ Vector((side * wout, 0, 0))
+        nrm = (M0 @ Vector((1, 0, 0)) - M0 @ Vector((0, 0, 0))).normalized()
+        bmesh.ops.bisect_plane(bm, geom=vs + es + fs, plane_co=plane, plane_no=nrm, dist=1e-4)
+    drop = []
+    for f in pick():
+        c = loc(f.calc_center_median())
+        if abs(c.x) < wout - 1e-3 and 0.1 < c.z < 11.45 and (39.2 < c.y < 56.95 or (10.9 < c.z and c.y < 61.05)):
+            drop.append(f)
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    a0, a1, h = PODIUM
+    # the paving from the sand's edge out through the tower to the threshold (critic 2026-12-17: the cream passage
+    # was brighter than the arena; now the dark grey of the arena wall's plinth, a sooty joint every 3 studs)
+    block(M0, -CUT_W, CUT_W, -0.3, 0.04, a0 - 0.1, FAC + TD, 'kamien_ciemny', bottom=False)
+    for i in range(int((FAC + TD - a0) / 3.0)):
+        y = a0 + 1.5 + i * 3.0
+        block(M0, -CUT_W, CUT_W, 0.04, 0.06, y, y + 0.25, 'kamien_sadza', bottom=False)
+    # side walls: stepped with the rows, a coping on each step
+    segs = [(a1 + ROW_D * i, a1 + ROW_D * (i + 1), PODIUM[2] + ROW_H * (i + 1) + 0.9) for i in range(ROWS)]
+    segs.append((GALLERY, FAC_IN, ZTOP_STAND + 1.25))
+    for sgn in (-1, 1):
+        ua, ub = sorted((sgn * CUT_W, sgn * wout))
+        for (ya, yb, top) in segs:
+            block(M0, ua, ub, 0.0, top, ya, yb, 'kamien_sadza', bottom=False, back=True)
+            passage_courses(M0, sgn, ya, yb, 0.7, top - 0.05, seed=int(ya * 10) + sgn)
+            block(M0, ua - 0.12, ub + 0.12, top, top + 0.25, ya - 0.02, yb + 0.02, STJ, back=True)
+            block(M0, ua - 0.06 if sgn > 0 else ua, ub if sgn > 0 else ub + 0.06, 0.0, 0.7, ya, yb, STD,
+                  bottom=False, back=True)  # plinth course inside the cut
+        # the gate piers at the sand, with fire baskets
+        pa, pb = (CUT_W - 0.2, wout + 1.0)
+        ua, ub = (pa, pb) if sgn > 0 else (-pb, -pa)
+        block(M0, ua, ub, 0.0, h + 2.4, a0 - 0.7, a1 + 0.6, ST, bottom=False, back=True)
+        block(M0, ua - 0.2, ub + 0.2, h + 2.4, h + 2.8, a0 - 0.9, a1 + 0.8, STJ, back=True)
+        block(M0, ua - 0.2, ub + 0.2, 0.0, 0.6, a0 - 0.9, a1 + 0.8, STD, bottom=False, back=True)
+        tv = (M0 @ Vector((1, 0, 0)) - M0 @ Vector((0, 0, 0)))
+        nv = -(M0 @ Vector((0, 1, 0)) - M0 @ Vector((0, 0, 0)))
+        emblem(frame(M0 @ Vector(((ua + ub) / 2, a0 - 0.7, h * 0.55)), tv, nv), 0.75, 0.12, field='sztandar',
+               charge='zloto')
+        p = M0 @ Vector(((ua + ub) / 2, (a0 + a1) / 2, h + 2.8))
+        fire_basket(p.x, p.y, h=2.2, z0=p.z)
+        # wall lanterns facing into the cut
+        for y in (a1 + ROW_D * 1.5, a1 + ROW_D * 3.5):
+            fp = M0 @ Vector((sgn * CUT_W, y, 0))
+            nn = (M0 @ Vector((-sgn, 0, 0)) - M0 @ Vector((0, 0, 0))).normalized()
+            Mw = frame(fp, nn.cross(Vector((0, 0, 1))), nn)
+            lantern(Mw @ T(0, -0.45, 0), 0.0, 4.6)
+            CUT_FIRES.add(len(kit.FIRES))
+            kit.FIRES.append(tuple(Mw @ Vector((0, 0.6, 4.6))))
+    # the tower's gate passage gets the same coursing on its jambs, up to the vault's springing
+    for sgn in (-1, 1):
+        passage_courses(M0, sgn, FAC_IN, FAC + TD - 0.6, 0.0, 7.2, seed=50 + sgn)
+    # the gallery walkway crosses the cut on a bridge with a balustrade to the arena
+    block(M0, -wout, wout, ZTOP_STAND - 0.5, ZTOP_STAND + 0.01, GALLERY, FAC_IN, STJ, back=True)
+    balustrade(M0, -CUT_W, CUT_W, ZTOP_STAND + 0.01, h=1.2, y=GALLERY + 0.3)
+    block(M0, -CUT_W, CUT_W, ZTOP_STAND - 1.1, ZTOP_STAND - 0.5, GALLERY - 0.1, GALLERY + 0.5, STJ, back=True)
+
+
+def two_sided(bm):
+    """Roblox draws a face from its front only. A lone face (glass, a dark opening fill, a sand inlay) has no
+    neighbours for recalc_face_normals to agree with, so about half of them came out facing away: in the game the
+    stained glass and the openings read as holes. Each lone face gets a back copy 0.01 behind it."""
+    lone = [f for f in bm.faces if all(e.is_boundary for e in f.edges)]
+    for f in lone:
+        n = f.normal.copy()
+        vs = [bm.verts.new(v.co - n * 0.01) for v in reversed(f.verts)]
+        g = bm.faces.new(vs)
+        g.material_index = f.material_index
+        g.smooth = f.smooth
+    print('  two-sided faces', len(lone), flush=True)
+
+
 def tower(k):
     M, L = side_frame(k, FAC)
     u0, u1 = (L - TW) / 2, (L + TW) / 2
@@ -876,7 +1079,8 @@ def tower(k):
     gm = M @ T(uc, d1, 0)
     if GOTH:
         pts = [(-gw / 2, 0.0)] + _lancet(gw / 2, gs - 2.4, 6) + [(gw / 2, 0.0)]
-        prism(list(reversed(pts)), 0.12, 'kamien_sadza', gm @ T(0, -6.0, 0), y0=0.0, back=False, sides=False)
+        if k != OPEN_K:  # shut: oak doors with iron straps where the dark fill was (the open gate goes through)
+            gate_doors(gm @ T(0, -6.0, 0), pts, gw)
         arch_ring(M, uc, gw, gs - 2.4, 0.0, d1, ring=1.3, depth=0.5)
         for j, r in enumerate((1.9, 2.5)):
             arch_ring(M, uc, gw + r * 1.2, gs - 2.4, 0.0, d1 - 0.3 - j * 0.3, ring=0.5, depth=0.3, key=False)
@@ -891,14 +1095,18 @@ def tower(k):
                 a = math.pi * (i + 0.5) / 7
                 c = Vector((math.cos(a) * gw / 2 * 0.96, -1.0 - j * 1.8, gs + math.sin(a) * gw / 2 * 0.96))
                 box(c, (0.9, 1.2, 0.9), STD, gm, rot=(math.degrees(a) - 90, 'Y'))
-    # portcullis
+    # portcullis: raised into the vault over the open gate, down to the ground in the shut ones
     pm = gm @ T(0, -1.2, 0)
-    for i in range(7):
-        x = -gw / 2 + 0.8 + i * (gw - 1.6) / 6
-        box((x, 0, gs - 1.0 + 2.6), (0.22, 0.22, 7.0), 'metal', pm)
-        cyl((x, 0, gs - 1.0 - 0.9), 0.0001 + 0.15, 0.0, 0.0001 + 0.7, 'metal', seg=4, M=pm, rot=(180, 'X'))
-    for j in range(3):
-        box((0, 0, gs + 0.2 + j * 2.0), (gw - 1.2, 0.2, 0.22), 'metal', pm)
+    if k == OPEN_K or not GOTH:
+        lift = 4.4 if k == OPEN_K else 0.0
+        for i in range(7):
+            x = -gw / 2 + 0.8 + i * (gw - 1.6) / 6
+            box((x, 0, gs - 1.0 + 2.6 + lift), (0.22, 0.22, 7.0), 'metal', pm)
+            cyl((x, 0, gs - 1.0 - 0.9 + lift), 0.0001 + 0.15, 0.0, 0.0001 + 0.7, 'metal', seg=4, M=pm, rot=(180, 'X'))
+        for j in range(3):
+            box((0, 0, gs + 0.2 + j * 2.0 + lift), (gw - 1.2, 0.2, 0.22), 'metal', pm)
+    else:
+        portcullis_down(pm, gw / 2, gs - 2.4)
     # gate jambs: niches with statues left and right
     for s in (-1, 1):
         nu = uc + s * (gw / 2 + 2.7)
@@ -1136,6 +1344,13 @@ def podium():
             prism(list(reversed(opening_pts(4.2, 2.0))), 0.1, 'kamien_sadza', Mi @ T(u, -1.9, 0), y0=0.0, back=False,
                   sides=False)
             voussoir_arch(Mi @ T(u, 0, 0), 4.2, 2.0, ring=0.6, n=9, depth=0.4)
+            # the fighters' gate is shut while no match runs: a lowered iron grille before the dark door
+            for i in range(5):
+                x = -1.6 + i * 0.8
+                top = 2.0 + math.sqrt(max(0.0, 2.1 ** 2 - x * x)) - 0.1
+                box((u + x, 0.12, top / 2), (0.16, 0.16, top), 'metal', Mi)
+            for zz in (0.9, 2.3):
+                box((u, 0.12, zz), (3.9, 0.12, 0.16), 'metal', Mi)
         # braziers on the wall at the corners
         p = oct_pt(a0 + 1.0, k, h + 0.35)
         fire_basket(p.x, p.y, h=2.6, z0=p.z)
@@ -1434,6 +1649,9 @@ def plaza():
     # steps up to each gate
     for k in GATES:
         M, L = side_frame(k, FAC)
+        if k == OPEN_K:  # flat threshold, level with the passage
+            block(M, (L - 12) / 2 - 2, (L + 12) / 2 + 2, -0.4, 0.04, TD, TD + 3.0, STJ, bottom=False)
+            continue
         for i in range(3):
             block(M, (L - 12) / 2 - i, (L + 12) / 2 + i, -0.4, 0.4 - i * 0.27, TD + i * 1.0, TD + (i + 1) * 1.0,
                   STJ, bottom=False)
@@ -1504,6 +1722,8 @@ def build():
     if V4:
         sand_pattern()
         podium_rich()
+    if GOTH:
+        open_passage()
     if V3:
         if not GAME:
             terrace()
@@ -2001,7 +2221,7 @@ def render(sc):
     for k, (x, y, z) in enumerate(kit.FIRES):
         ld = bpy.data.lights.new('fire%d' % k, 'POINT')
         big = z > 50
-        ld.energy = 30000 if big else (1500 if V4 else (2000 if V3 else 1600))
+        ld.energy = 30000 if big else (450 if k in CUT_FIRES else (1500 if V4 else (2000 if V3 else 1600)))
         ld.color = (1.0, 0.62, 0.32)
         ld.shadow_soft_size = 1.5 if big else 0.6
         lo = bpy.data.objects.new('fire%d' % k, ld)
@@ -2012,7 +2232,7 @@ def render(sc):
         M, L = side_frame(k, FAC)
         p = M @ Vector((L / 2, TD - 3.0, 5.0))
         ld = bpy.data.lights.new('gate', 'POINT')
-        ld.energy = 1400 if V4 else 2500
+        ld.energy = (500 if k == OPEN_K else 1400) if V4 else 2500
         ld.color = (1.0, 0.7, 0.42)
         lo = bpy.data.objects.new('gate', ld)
         lo.location = p
@@ -2110,6 +2330,7 @@ def main():
     bm = kit.bm
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    two_sided(bm)
     sc = bpy.context.scene
     col = bpy.data.collections.new('arena')
     sc.collection.children.link(col)
@@ -2128,7 +2349,17 @@ def main():
         me = bpy.data.meshes.new(oname)
         b2.to_mesh(me)
         b2.free()
-        me.materials.append(kit.make_material('arena_' + name, hx, ro, mt, em))
+        mat = kit.make_material('arena_' + name, hx, ro, mt, em)
+        if name.startswith('witraz'):
+            # critic 2026-12-17: lines and rings showed in the windows: the glass took light and shadow like stone
+            # (the fires' shadows of the tracery and ropes fell on it). In the game it is Neon (lit by itself,
+            # no shading), so in the render too it is pure light: a black base, the colour only as emission
+            bsdf = mat.node_tree.nodes['Principled BSDF']
+            bsdf.inputs['Base Color'].default_value = (0.0, 0.0, 0.0, 1.0)
+            bsdf.inputs['Specular IOR Level'].default_value = 0.0
+            bsdf.inputs['Roughness'].default_value = 1.0
+            bsdf.inputs['Emission Strength'].default_value = em * 2.4
+        me.materials.append(mat)
         ob = bpy.data.objects.new(oname, me)
         col.objects.link(ob)
         objs.append(ob)

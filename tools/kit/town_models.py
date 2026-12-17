@@ -1,6 +1,7 @@
 """Whole Blender buildings of the city (2026-12-16): the Forge under the Mountain (city_greatforge_01, art
 miasto.wielka-kuznia v4), the Courtyard of the Iron Oath (city_barracks_01, art miasto.koszary v4) and the
-Champions' Square (city_champions_01 + one bronze statue per class city_champion_<class>, art pvp.plac v04).
+Champions' Square (city_champions_01 + one bronze statue per class city_champion_<class>; since miasto R07 the square
+is art miasto.sala-chwaly vA3, read like the generic buildings below, the statues still pvp.plac's).
 
 For each model this script
   * reruns the art's build.py (its layout constants and ground functions) and reads its accepted v04.glb,
@@ -16,7 +17,12 @@ Coordinates in the data are Blender's (x right, y back, z up; the front of both 
 them into the map with the placement in Data/Town/models.luau (Logic/ModelFrame).
 
     python3 tools/kit/town_models.py --forge <dir of wielka-kuznia> --barracks <dir of koszary> \
-        [--square <dir of pvp/plac>] [--data src/shared/Data/Town/Models] [--glb <out dir>]
+        [--square <dir of miasto/sala-chwaly> [--statues <dir of pvp/plac>]] [--data src/shared/Data/Town/Models] \
+        [--glb <out dir>]
+
+R07 (2026-12-17): `--square art/zespol/miasto/sala-chwaly` (vA3.glb + vA3.json: plinths, boards; without --statues
+the statue rows stay as they are in the data file), generic `city_townhall_01=art/zespol/miasto/ratusz`,
+`city_stable_01=art/zespol/miasto/stajnia`, `city_pawnshop_01=art/zespol/miasto/lombard` (the art is committed).
 
 The art lives on the branches zespol/miasto/wielka-kuznia-v4 and zespol/miasto/koszary-v4 (art/zespol/miasto/...) and
 plac-v2 (art/zespol/pvp/plac: build_d.py is the accepted v04 picture, build_game.py its game cut: no town, the
@@ -50,6 +56,7 @@ def arg(name, default=None):
 FORGE = arg('--forge')
 BARRACKS = arg('--barracks')
 SQUARE = arg('--square')
+STATUES = arg('--statues')
 DATA = arg('--data', os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'Town', 'Models'))
 GLB = arg('--glb')
 STEP = 4.0  # grid step: the terrain's voxel; nodes at 2 mod 4 (the voxel centres when the placement is a multiple of 4)
@@ -521,143 +528,77 @@ CLASSES = (('Warrior', 'warrior'), ('Mage', 'mage'), ('Hunter', 'hunter'), ('Cle
 
 
 def square():
-    """pvp.plac v04 (owner 2026-12-16: 100/100) through its game cut build_game.py: the square's meshes (studs) and
-    the four class statues, the Hall of Fame spots (boards, plinths, plaques) in `fame`."""
+    """miasto.sala-chwaly vA3 (R07/R08, owner 100/100), the Champions' Square as an open exedra: read from its GLB like
+    the generic buildings (SQUARE_SPEC: collision from the meshes, the street z 0 round the 0.8 plaza), the Hall of
+    Fame (8 plinths, index 1 nearest the entrance in both rows, 2 boards at the entrance) from vA3.json. The class
+    statues are the pvp ones (city_champion_<class>, unchanged): with `--statues <dir of pvp/plac>` they are rebuilt by
+    its build_game.py and exported, else their rows are kept from the current data file."""
     import json
-    tmp = tempfile.mkdtemp(prefix='plac_')
-    old = sys.argv
-    sys.argv = ['build_game.py', '--out', tmp]
-    runpy.run_path(os.path.join(SQUARE, 'build_game.py'), run_name='plac_game')
-    sys.argv = old
-    with open(os.path.join(tmp, 'square.json')) as f:
+    with open(os.path.join(SQUARE, 'vA3.json')) as f:
         lay = json.load(f)
-    s = lay['scale']
-    zf, rd, rb = lay['zf'], lay['rd'], lay['rb']
-
-    def S(v):
-        return v * s
-
-    objs = import_glb(os.path.join(tmp, 'city_champions_01.glb'))
-    lo, hi = bounds(objs)
-    colors = {base_name(o.name): colour_of(o) for o in objs}
-    colors.update(lay['colors'])  # the build's own colours (the joined plinths' material has no node colour)
-    if GLB:
-        export(objs, 'city_champions_01', os.path.join(GLB, 'city_champions_01.glb'))
-    statues = {}
-    statue_colors = {}
-    for key, cls in CLASSES:
-        sobjs = import_glb(os.path.join(tmp, 'city_champion_%s.glb' % cls))
-        slo, shi = bounds(sobjs)
-        statues[key] = {'model': 'city_champion_%s' % cls, 'height': shi[2] - slo[2],
-                        'centre': ((slo[0] + shi[0]) / 2, (slo[1] + shi[1]) / 2, slo[2])}
-        statue_colors.update(lay['statues'][cls]['colors'])
-        if GLB:
-            export(sobjs, 'city_champion_%s' % cls, os.path.join(GLB, 'city_champion_%s.glb' % cls))
-
-    # the ground: a little under the stairs' foot and the drum's (the city's own plan height is the outside, 0)
-    def ground(x, y):
-        inside = math.hypot(x, y) <= rd + 1.5 or (abs(x) <= S(16) and -S(41) <= y <= S(41)) or (
-            abs(x) <= 21.5 and -31.5 <= y <= -20)
-        return -0.4 if inside else 0.0
-
-    deep = -1.0
-    col = [
-        {'kind': 'cyl', 'c': (0, 0), 'r': rd, 'z': (deep, zf)},  # the terrace drum
-        ramp((-S(9), S(9)), (S(-40), S(-33.6)), (0, zf), deep),  # the entrance stair
-        box((-S(9), S(9)), (S(-33.6), -rd + 1.5), (deep, zf)),
-    ]
-    for sg in (-1, 1):
-        a, b = sorted((sg * S(9), sg * S(10.4)))
-        col.append(box((a, b), (S(-40.6), S(-33.6)), (0, zf + 1.2)))  # the stair's cheeks with the balustrades
-        a, b = sorted((sg * S(10.8), sg * S(15.6)))
-        col.append(box((a, b), (S(-39.6), S(-33.6)), (0, S(ZF_ART + 9.0))))  # the pylons
-        a, b = sorted((sg * S(9.5 - 5.4), sg * S(9.5 + 5.4)))
-        col.append(box((a, b), (S(30.2), S(41.0)), (zf, zf + S(22))))  # the gate towers
-    col.append(box((-S(4.1), S(4.1)), (S(35.0), S(37.0)), (zf, zf + S(9))))  # the gate's closed doors
-    # the cloister's back wall (its open bays: not the entrance, south, nor the gate, north)
-    nb = 20
-    for k in range(nb):
-        deg = 360.0 * k / nb + 180.0 / nb
-        if abs(deg - 270) < 28 or abs(deg - 90) < 16:
-            continue
-        a0, a1 = math.radians(deg - 9), math.radians(deg + 9)
-        r = rb + S(0.6)
-        p0 = (math.cos(a0) * r, math.sin(a0) * r)
-        p1 = (math.cos(a1) * r, math.sin(a1) * r)
-        mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.6
-        yaw = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
-        col.append(box((mx - L / 2, mx + L / 2), (my - S(0.6), my + S(0.6)), (zf, zf + S(11)), yaw))
-    # the column of the Champions' Fire on its three steps
-    for k, r in enumerate((5.4, 4.5, 3.6)):
-        col.append({'kind': 'cyl', 'c': (0, 0), 'r': S(r), 'z': (zf, zf + S(0.6 * (k + 1)))})
-    col.append({'kind': 'cyl', 'c': (0, 0), 'r': S(2.6), 'z': (zf, lay['fire'][2])})
-    plinths = []
-    for p in lay['plinths']:
-        x, y, z = p['p']
-        col.append(box((x - p['w'] / 2, x + p['w'] / 2), (y - p['w'] / 2, y + p['w'] / 2), (z, p['top']), p['rot']))
-        plinths.append(p)
-    boards = []
-    for b in lay['boards']:
-        x, y, z = b['p']
-        col.append(box((x - b['w'] / 2 - 0.6, x + b['w'] / 2 + 0.6), (y - b['d'] / 2, y + b['d'] / 2),
-                       (0, z + b['h'] / 2 + 1.2)))
-        boards.append(b)
-
-    lights = []
-    for x, y, z, w in lay['lights']:
-        if w < 200:
-            continue
-        rng, bright = (40, 3.0) if w >= 5000 else (22, 2.0) if w >= 1000 else (16, 1.4) if w >= 400 else (12, 1.0)
-        lights.append({'kind': 'point', 'p': (x, y, z), 'range': rng, 'brightness': bright,
-                       'color': '#FFB46B' if w < 5000 else '#FF9E52'})
-
-    extra = ['\t-- the Hall of Fame on the square (Data/Town/Types TownModelFame; World/ChampionSquare)', '\tfame = {',
-             '\t\tstatues = {']
-    for key, _ in CLASSES:
-        st = statues[key]
-        extra.append('\t\t\t%s = { model = "%s", height = %s, centre = %s },' % (key, st['model'], num(st['height']),
-                                                                                vec(st['centre'])))
-    extra.append('\t\t},')
-    extra.append('\t\tstatueColors = {')
-    for k in sorted(statue_colors):
-        extra.append('\t\t\t["%s"] = "%s",' % (k, statue_colors[k]))
-    extra.append('\t\t},')
+    statue_lines = statues_block()
+    extra = ['\t-- the Hall of Fame on the square (Data/Town/Types TownModelFame; World/ChampionSquare)', '\tfame = {']
+    extra.extend(statue_lines)
     extra.append('\t\tboards = {')
-    for b in boards:
+    for b in lay['boards']:
         extra.append('\t\t\t{ hall = "%s", p = %s, w = %s, h = %s, d = %s },' % (b['hall'], vec(b['p']), num(b['w']),
                                                                               num(b['h']), num(b['d'])))
     extra.append('\t\t},')
-    extra.append('\t\t-- per hall in bracket order (Data/Arena BRACKETS); `rot` the plinth\'s turn (its front, -Y, faces'
-                 ' the fire)')
+    extra.append('\t\t-- per hall in bracket order (Data/Arena BRACKETS), index 1 nearest the entrance (-Y) in both rows;'
+                 ' `rot` the')
+    extra.append("\t\t-- plinth's turn (its front, -Y, faces the fire)")
     extra.append('\t\tplinths = {')
-    for p in plinths:
+    for p in lay['plinths']:
         q = p['plaque']
         extra.append('\t\t\t{ hall = "%s", index = %d, p = %s, rot = %s, top = %s, w = %s, plaque = { p = %s, w = %s, h = %s } },'
                      % (p['hall'], p['index'], vec(p['p']), num(p['rot']), num(p['top']), num(p['w']), vec(q['p']),
                         num(q['w']), num(q['h'])))
     extra.append('\t\t},')
     extra.append('\t},')
-    info = {
-        'art': 'pvp.plac v04',
-        'box': (lo, hi),
-        'hide': [],
-        'interior': None,
-        'colors': colors,
-        'grid': make_grid(-30, 30, -38, 30, ground),
-        'core': [(-rd - 0.5, -rd - 0.5, rd + 0.5, rd + 0.5), (S(-15.5), S(23), S(15.5), S(42)),
-                 (-21.5, -31.5, 21.5, -20)],
-        'collide': col,
-        'lights': lights,
-        'npcs': {},
-        'sign': (S(18), -33.5, 0),
-        'arrive': (0, -34.5, 0),
-        'extra': extra,
-    }
-    write_data('city_champions_01', info)
+    spec = dict(SQUARE_SPEC)
+    # the plinths whole (their meshes are open under the statue's foot: the rays see only their sides), turned boxes
+    spec['add'] = [box((p['p'][0] - p['w'] / 2, p['p'][0] + p['w'] / 2), (p['p'][1] - p['w'] / 2, p['p'][1] + p['w'] / 2),
+                       (p['p'][2] - 0.1, p['top']), p['rot']) for p in lay['plinths']]
+    spec['extra'] = extra
+    spec['colors'] = lay['colors']
+    generic('city_champions_01', SQUARE, spec)
 
 
-ZF_ART = 6.65  # build_d's plaza floor (Blender units before the game scale)
+def statues_block():
+    """The `statues` and `statueColors` rows of the fame block: rebuilt from pvp/plac (--statues), else kept."""
+    if STATUES:
+        import json
+        tmp = tempfile.mkdtemp(prefix='plac_')
+        old = sys.argv
+        sys.argv = ['build_game.py', '--out', tmp]
+        runpy.run_path(os.path.join(STATUES, 'build_game.py'), run_name='plac_game')
+        sys.argv = old
+        with open(os.path.join(tmp, 'square.json')) as f:
+            lay = json.load(f)
+        out = ['\t\tstatues = {']
+        colors = {}
+        for key, cls in CLASSES:
+            sobjs = import_glb(os.path.join(tmp, 'city_champion_%s.glb' % cls))
+            slo, shi = bounds(sobjs)
+            out.append('\t\t\t%s = { model = "city_champion_%s", height = %s, centre = %s },' % (
+                key, cls, num(shi[2] - slo[2]), vec(((slo[0] + shi[0]) / 2, (slo[1] + shi[1]) / 2, slo[2]))))
+            colors.update(lay['statues'][cls]['colors'])
+            if GLB:
+                export(sobjs, 'city_champion_%s' % cls, os.path.join(GLB, 'city_champion_%s.glb' % cls))
+        out.append('\t\t},')
+        out.append('\t\tstatueColors = {')
+        for k in sorted(colors):
+            out.append('\t\t\t["%s"] = "%s",' % (k, colors[k]))
+        out.append('\t\t},')
+        return out
+    path = os.path.join(DATA, 'city_champions_01.luau')
+    lines = open(path).read().split('\n')
+    a = lines.index('\t\tstatues = {')
+    b = lines.index('\t\tstatueColors = {')
+    c = next(i for i in range(b, len(lines)) if lines[i] == '\t\t},')
+    return lines[a:c + 1]
+
+
 
 
 
@@ -828,6 +769,93 @@ def merge_boxes(cells, deep):
     return boxes
 
 
+def clip_z(pts, x0, y0, x1, y1):
+    """The z range of the 3D polygon `pts` clipped to the column x0..x1, y0..y1 (None if it misses it)."""
+    for axis, lim, keep_hi in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
+        out = []
+        n = len(pts)
+        for k in range(n):
+            a, b = pts[k], pts[(k + 1) % n]
+            ina = a[axis] >= lim if keep_hi else a[axis] <= lim
+            inb = b[axis] >= lim if keep_hi else b[axis] <= lim
+            if ina:
+                out.append(a)
+            if ina != inb:
+                d = b[axis] - a[axis]
+                t = (lim - a[axis]) / d if d != 0 else 0.0
+                out.append(tuple(a[c] + (b[c] - a[c]) * t for c in range(3)))
+        pts = out
+        if not pts:
+            return None
+    zs = [p[2] for p in pts]
+    return min(zs), max(zs)
+
+
+def wall_runs(objs):
+    """R07: the steep faces of the meshes as solid runs per CELL column ({(i, j): [(bottom, top)]}). The vertical rays of
+    `column` pass along a wall built of open faces (the town hall's: no top cap under its ceiling), so such a wall
+    would have no collision; here every steep triangle fills the columns it crosses over its own height."""
+    out = {}
+    for ob in objs:
+        mw = ob.matrix_world
+        vs = [mw @ v.co for v in ob.data.vertices]
+        for poly in ob.data.polygons:
+            idx = list(poly.vertices)
+            for k in range(1, len(idx) - 1):
+                tri = [tuple(vs[idx[0]]), tuple(vs[idx[k]]), tuple(vs[idx[k + 1]])]
+                ux, uy, uz = (tri[1][c] - tri[0][c] for c in range(3))
+                wx, wy, wz = (tri[2][c] - tri[0][c] for c in range(3))
+                nx, ny, nz = uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx
+                ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+                if ln < 1e-9 or abs(nz) / ln > 0.7:
+                    continue  # degenerate, or a floor / roof face (the columns have those)
+                i0 = int(math.floor(min(p[0] for p in tri) / CELL))
+                i1 = int(math.floor(max(p[0] for p in tri) / CELL))
+                j0 = int(math.floor(min(p[1] for p in tri) / CELL))
+                j1 = int(math.floor(max(p[1] for p in tri) / CELL))
+                for i in range(i0, i1 + 1):
+                    for j in range(j0, j1 + 1):
+                        r = clip_z(tri, i * CELL, j * CELL, (i + 1) * CELL, (j + 1) * CELL)
+                        if r is not None and r[1] - r[0] > 0.05:
+                            out.setdefault((i, j), []).append(r)
+    return out
+
+
+def join_runs(runs):
+    """Runs (bottom, top) joined where they overlap or nearly touch, the highest first (as `column` gives them)."""
+    out = []
+    for b, t in sorted(runs, key=lambda r: -r[1]):
+        if out and t >= out[-1][0] - 0.3:
+            out[-1] = (min(out[-1][0], b), max(out[-1][1], t))
+        else:
+            out.append((b, t))
+    return out
+
+
+def trim(objs, boxes):
+    """R07: drops the part of a mesh inside a box (base name, x0, y0, x1, y1, z0, z1): the mesh is cut along the box's x
+    and y planes first, so a long face that crosses it (the pawnshop's band of old plaster drawn across the door) keeps
+    the parts outside."""
+    for name, x0, y0, x1, y1, z0, z1 in boxes:
+        for ob in objs:
+            if base_name(ob.name) != name:
+                continue
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bm.transform(ob.matrix_world)
+            for co, no in (((x0, 0, 0), (1, 0, 0)), ((x1, 0, 0), (1, 0, 0)), ((0, y0, 0), (0, 1, 0)),
+                           ((0, y1, 0), (0, 1, 0))):
+                geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+                bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
+            drop = [f for f in bm.faces if x0 <= f.calc_center_median().x <= x1
+                    and y0 <= f.calc_center_median().y <= y1 and z0 <= f.calc_center_median().z <= z1]
+            bmesh.ops.delete(bm, geom=drop, context='FACES')
+            bm.transform(ob.matrix_world.inverted())
+            bm.to_mesh(ob.data)
+            bm.free()
+            print('TRIM', ob.name, len(drop))
+
+
 def cut(objs, rects):
     """Drops the faces whose centre lies in one of the Blender rects { x0, y0, x1, y1 } (miasto-R04: the plaza's
     east path, which would run past the upper town's edge); a mesh left with no face is removed."""
@@ -855,8 +883,12 @@ def generic(name, art, spec):
     objs = import_glb(path)
     if spec.get('cut'):
         objs = cut(objs, spec['cut'])
+    if spec.get('trim'):
+        trim(objs, spec['trim'])
     lo, hi = bounds(objs)
     colors = {base_name(o.name): colour_of(o) for o in objs}
+    # the build's own colours where it gives them (sala-chwaly vA3.json)
+    colors.update({k: v for k, v in spec.get('colors', {}).items() if k in colors})
     hide = spec['hide']
 
     def hidden(o):
@@ -864,7 +896,11 @@ def generic(name, art, spec):
 
     def collides(o):
         n = base_name(o.name)
-        if hidden(o) or material_of(o.name) in NOCOLLIDE_MATERIALS:
+        if hidden(o):
+            return False
+        if any(n.startswith(w) for w in spec.get('solid', ())):
+            return True  # R07: solid whatever its material (the stable's hay bales are Fabric)
+        if material_of(o.name) in NOCOLLIDE_MATERIALS:
             return False
         return not any(w in n for w in NOCOLLIDE_WORDS + tuple(spec.get('nocollide', ())))
 
@@ -881,12 +917,16 @@ def generic(name, art, spec):
     i0, i1 = int(math.floor(clo[0] / CELL)), int(math.ceil(chi[0] / CELL))
     j0, j1 = int(math.floor(clo[1] / CELL)), int(math.ceil(chi[1] / CELL))
     cells = {}
+    walls = wall_runs(cobjs) if spec.get('walls') else {}
     for i in range(i0, i1):
         for j in range(j0, j1):
             x, y = (i + 0.5) * CELL, (j + 0.5) * CELL
             runs = []
             g = ground_top(gbvh, x, y, top, deep, gfn)
-            for b, t in standing([(b, min(t, cap)) for b, t in column(bvh, x, y, top, deep) if b <= cap], g, deep):
+            raw = column(bvh, x, y, top, deep)
+            if (i, j) in walls:
+                raw = join_runs(raw + walls[(i, j)])
+            for b, t in standing([(b, min(t, cap)) for b, t in raw if b <= cap], g, deep):
                 if b <= deep + 0.01 and g is not None and t <= g + 0.5:
                     continue  # lies on the model's ground (the terrain carries it)
                 runs.append((b, t))
@@ -894,6 +934,9 @@ def generic(name, art, spec):
                 cells[(i, j)] = runs
     smooth_floors(cells, deep)
     col = merge_boxes(cells, deep)
+    # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
+    for c in spec.get('add', ()):
+        col.append(c(deep) if callable(c) else c)
 
     # the ground grid (nodes at 2 mod 4, over the whole model and a step round it)
     def node(v, up):
@@ -908,7 +951,11 @@ def generic(name, art, spec):
         runs = standing([(b, min(t, cap)) for b, t in column(bvh, x, y, top, deep) if b <= cap], g, deep)
         f = floor_of(runs, deep, cap)
         vals = [v for v in (g, (f - 0.6) if f is not None else None) if v is not None]
-        return min(vals) if vals else None
+        if not vals:
+            return None
+        if g is not None and spec.get('under') is not None:
+            return max(min(vals), g - spec['under'])  # R07: a stone lying on the art's ground keeps the terrain close
+        return min(vals)
 
     clip = spec.get('ground')  # the grid only inside { x0, y0, x1, y1 } (the plan comes back over `blend` past it)
     if clip:
@@ -942,9 +989,11 @@ def generic(name, art, spec):
         'npcs': spec.get('npcs', {}),
         'sign': spec['sign'],
         'arrive': spec['arrive'],
+        'extra': spec.get('extra', []),
     }
     write_data(name, info)
-    print('MODEL', name, 'boxes', len(col), 'grid', nx, 'x', ny, 'deep', deep)
+    print('MODEL', name, 'boxes', len(col), 'grid', nx, 'x', ny, 'deep', deep, 'tris',
+          sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons), 'lights', len(spec['lights']))
     if PREVIEW:
         preview(name, cells, grid, spec, (i0, j0, i1, j1))
 
@@ -1182,6 +1231,76 @@ SPECS = {
         'core': [(-20.8, -31.5, 20.8, 23.3), (-6.2, -42.5, 6.2, -31.5)],
         'sign': (7.0, -44.0, -8.5), 'arrive': (0, -46.0, -8.5),
     },
+    # 2026-12-17, round miasto-R07 (owner 100/100): geometry only, the plan (docs/miasto/tools/plan.py) places them.
+    # The Town Hall with the Treasury (miasto.ratusz vA2): hall floor 0, the market -3 round its plinth (its cobbles
+    # are only in the render), five steps of 0.6 up to the arcade (a ramp under them). `dach_` (the upper floor, its
+    # gables, the roof and the hall's ceiling) go while the player is inside; the belfry (`wieza_`) stays. Lights dim
+    # inside (the owner: the Cloth Hall's interior too bright; WPISY's values). The banker behind the counter's
+    # middle window, facing the door (WPISY's second spot: the hall is the bank).
+    'city_townhall_01': {
+        'label': 'miasto.ratusz vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 14,
+        'ground': (-26, -28, 26, 26),
+        'groundfn': lambda x, y: -3.0, 'under': 0.3, 'walls': True,
+        'interior': ((-18.2, -8.2, -1, 18.2, 19.6, 12), ['dach_']),
+        'add': [lambda deep: ramp((-11.0, 11.0), (-19.5, -15.0), (-3.0, 0), deep)],
+        'lights': [point((0, -20.1, 1.6), 18, 2), point((18.9, 6.5, 7.0), 18, 2), point((0, 4.1, 3.2), 8, 0.8),
+                   point((0, -1.5, 8.5), 16, 1.4), point((0, 8.4, 8.3), 16, 1.4), point((0, -12.0, 9.0), 16, 1.6),
+                   point((0, -10.9, 47.4), 30, 2.2), point((0, 15.6, 4.6), 10, 1.2, FIRE)],
+        'npcs': {'banker': ((0, 4.6, 0), (0, -8.0))},
+        'core': [(-19.0, -15.6, 19.6, 19.6), (-11.6, -21.0, 11.6, -15.6)],
+        'sign': (16.5, -22.5, -3.0), 'arrive': (0, -23.5, -3.0),
+    },
+    # The Stable under the Horseshoe (miasto.stajnia vA4): the hall, its yard (front, -Y) and the paddock (+X) on one
+    # level z 0; its earth mesh is the city's ground. The hay bales are Fabric but solid (`solid`); the horses too.
+    # Interior lights a little under WPISY's (2.2 / 2 in the aisle: the owner finds the interiors too bright).
+    'city_stable_01': {
+        'label': 'miasto.stajnia vA4', 'glb': 'vA4.glb', 'hide': ['ziemia'], 'cap': 12,
+        'ground': (-24, -16, 22, 18),
+        'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'solid': ('sloma', 'sznurek'),
+        'interior': ((-15.2, -1.2, -1, 6.2, 12.2, 12), ['dach_']),
+        'lights': [point((-7.9, -2.35, 7.2), 14, 1.5), point((-1.1, -2.35, 7.2), 14, 1.5),
+                   point((-4.5, 2.6, 6.6), 14, 1.6), point((0.25, 2.6, 6.6), 14, 1.5),
+                   point((-2.9, -1.95, 11.6), 14, 1.5), point((7.2, -8.6, 4.6), 12, 1.4)],
+        'npcs': {'stablemaster': ((-2.2, -5.4, 0), (-2.2, -14.0)), 'trainer': ((1.8, -7.0, 0), (1.8, -15.0))},
+        'core': [(-18.2, -9.8, 17.0, 12.8)],
+        'sign': (-11.5, -12.0, 0), 'arrive': (-3.0, -12.5, 0),
+    },
+    # Skupiec Bertold's Pawnshop (miasto.lombard vA2, the Crooked House): the street z 0 before it, porch and shop
+    # floor 2.4, three steps of 0.6 to the porch (a ramp under them, WPISY), `dach_` (the upper floors and the roof)
+    # hidden inside. Bertold (the fence) at the top of the steps before the door, facing the street.
+    'city_pawnshop_01': {
+        'label': 'miasto.lombard vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 12.5,
+        'ground': (-15, -19, 15, 13),
+        'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'interior': ((-6.8, -7.2, 1.5, 6.8, 8.2, 11.9), ['dach_']),
+        # the art's band of old plaster on the front wall runs on across the doorway at knee height: cut out there
+        'trim': [('lomb_tynk_stary', -4.15, -7.1, -0.45, -6.8, 2.5, 4.0)],
+        'add': [lambda deep: ramp((-4.6, 0.0), (-13.3, -10.4), (0, 2.4), deep)],
+        'lights': [point((5.0, -8.2, 9.1), 16, 1.8), point((0.5, -8.1, 8.8), 16, 1.6),
+                   point((-4.1, 5.0, 5.2), 8, 1.0, '#FFCC73'), point((1.6, 2.7, 8.0), 16, 1.3, '#FFAE61')],
+        'npcs': {'fence': ((-2.3, -9.1, 2.4), (-2.3, -20.0))},
+        # the house with its porch, the steps, and the paving's ends beside them (a cart and crates, the sign's post)
+        'core': [(-10.4, -10.6, 10.2, 8.4), (-4.9, -14.4, 0.3, -10.6), (-10.4, -14.4, -6.6, -10.6),
+                 (2.6, -14.4, 10.2, -10.6)],
+        'sign': (6.0, -17.0, 0), 'arrive': (-2.3, -17.0, 0),
+    },
+}
+
+# The Champions' Square (miasto.sala-chwaly vA3, the Exedra; square() adds its Hall of Fame): the plaza 0.8 over the
+# street (0) on two low steps, the colonnade's half ring round the Champions' Fire (0, -2.5), the two board aediculae
+# at the entrance. Collision from the meshes (plinths, columns, back wall, aediculae, the fire's drum and steps);
+# the flames and the pennants do not collide. No NPC (WPISY's optional herald spot: (0, -9.6, 0.8)).
+SQUARE_SPEC = {
+    'label': 'miasto.sala-chwaly vA3', 'glb': 'vA3.glb', 'hide': [], 'cap': 15,
+    'ground': (-32, -28, 32, 28),
+    'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+    'nocollide': ('ogien', 'zar'),
+    'lights': [point((0, -2.5, 10.5), 36, 2.5, '#FF9E52'), point((-15.8, -20.8, 9.2), 16, 1.3, '#FFB46B'),
+               point((-15.8, -14.4, 9.2), 16, 1.3, '#FFB46B'), point((15.8, -20.8, 9.2), 16, 1.3, '#FFB46B'),
+               point((15.8, -14.4, 9.2), 16, 1.3, '#FFB46B')],
+    'core': [(-27.0, -22.3, 27.0, 5.0), (-25.6, 5.0, 25.6, 14.0), (-20.6, 14.0, 20.6, 20.0), (-13.6, 20.0, 13.6, 23.6)],
+    'sign': (10.5, -24.0, 0), 'arrive': (0, -23.5, 0),
 }
 
 
