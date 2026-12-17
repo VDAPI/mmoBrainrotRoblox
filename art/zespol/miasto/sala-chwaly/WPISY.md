@@ -136,3 +136,42 @@ Zmiany w integracji (dyrektor-tech) w stosunku do A:
   #8E2414 (Neon), `kamien_sadza` #3A3936 (Slate, z kit).
 - Render `vA2_4` ma inne światło: księżyc od strony ściany, a domy-zastępstwa są ukryte, bo w tym widoku zasłaniały
   ścianę. Pozostałe ujęcia mają to samo światło co A.
+
+## A3 = A2 + poprawki krytyka (runda R08, ocena A2 3.8) (`vA3.glb`, `vA3.json`, rendery `vA3_1..5.png`, `vA3_2b.png`)
+Budowa: `build.py --variant A3`. Pliki A, A2 i B zostają bez zmian.
+
+| | A2 | A3 | limit |
+|---|---|---|---|
+| Trójkąty | 19 955 | 19 775 | ≤ 20 000 |
+| Światła punktowe | 5 | 5 | ≤ 6 |
+| Obrys | 55.1 x 45.5 | 54.3 x 45.5 (proporce lecą w +X) | |
+
+1. **Wieniec na attyce** był czarny: dwie identyczne kopie (przód i tył) leżały w tym samym miejscu i Cycles rysował
+   je na czarno. Teraz jest jeden gruby, dwustronny wieniec ze złota `zloto` #C9A050: szerokie liście w parach
+   wzdłuż gałązki (odchylone tylko o 15°) na widocznej łodyżce, więc z daleka czyta się jako złoty krąg, nie gwiazda.
+   Małe wieńce (godło turnieju na frontonach i cokołach) mają pojedyncze liście w tym samym ułożeniu.
+2. **Czarne paski przy stopniach**: przy narożnikach podestu (x ±25.2..26.8, y -20.4..-22) stopnie przednie
+   i boczne nachodziły na siebie tymi samymi stopnicami. Boczne biegi zaczynają się teraz tam, gdzie kończy się ten
+   sam stopień z przodu. Czarny romb pod kalenicą edykuł (dwie połówki dachu miały wspólne płaszczyzny czoła) też
+   zniknął: prawa połówka jest 0.06 płytsza.
+3. **Tylna ściana od ulicy**: w płycinach co drugiej (kąty 0°, 48°, 96°, 144° od środka exedry) jest nisza głęboka
+   0.4 (kamienne obramienie z nadprożem, zwornikiem i parapetem, zaciemnione tło), a w niej brązowa tablica 3 x 4
+   z tarczą w kolorze klasy, złotym znakiem klasy i złotym paskiem na imię (wojownik, łowca, mag, kapłan). Pozostałe
+   4 płyciny są jaśniejsze, `kamien_boniowany` #6A6864 (Slate), z poziomym boniowaniem co 2 study.
+4. **Donice przy wejściu**: sześcioboczne strzyżone stożki zamiast ośmiokątnych kul.
+5. **Latarnie edykuł**: po jednej z przodu i z tyłu, na zewnętrznym boku zewnętrznego filara (x ±23.8), zamiast
+   4 latarni na wewnętrznych filarach (x ±8.65), które zasłaniały głowy posągów areny 1 i turnieju 1 z punktu
+   `arrive`. Światła tablic bez zmian (∓15.8, -20.8 / -14.4, 9.2). Raycast `arrive_view` sprawdza teraz także
+   wysokość głowy (wierzch cokołu + 8): wszystkie 8 posągów widać (`vA3.json`, render `vA3_5.png`).
+6. **Proporce**: wszystkie 6 lecą w +X (jeden wiatr). Na attyce stoją 2 pary (x -6.3 i 3.6, przód wyższy 4.8,
+   tył 3.5).
+7. **Tablica z rankingiem** (`vA3_2b.png`, tylko render, nie ma tego w GLB): tytuł, 8 wierszy z miejscem, ikoną
+   klasy, imieniem i punktami, cienkie brązowe linie. Pokazuje, jak tablica czyta się z ulicy z tekstem gry:
+   pole 12 x 6 mieści 8 wierszy przy wysokości tekstu ok. 0.42 studa.
+8. Budżet: ukryte denka kolumn (baza, trzon, echinus), spody pierścieni leżących na innych pierścieniach i boniowanie
+   z jednym segmentem na płycinę zwalniają ok. 900 trójkątów pod nisze i nowy wieniec.
+
+Zmiany w integracji (dyrektor-tech) w stosunku do A2:
+- Nowy klucz koloru: `kamien_boniowany` #6A6864 (Slate).
+- Kolizja: nisze wystają 0.4–0.5 ze ściany na r 25.2 (do 25.7), czyli tyle co cokół; latarnie są ozdobą bez kolizji.
+- `boards`, `plinths`, `lights`, `npc`, `sign`, `arrive` bez zmian względem A2.
