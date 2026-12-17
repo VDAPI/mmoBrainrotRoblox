@@ -38,6 +38,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   Skróty górskie (S5, Wiszący Most, Szlak Olbrzymów): strażnicy i elity `Data/WayDangers` → `Logic/PassDangers`
   (`Spawns`, `post`), spadające kamienie `RockfallService`; teren, most, półka, kopce i Schronisko
   `Data/Terrain/Passes` → `Logic/PassTerrain` (`props`, `deckAt`) → `World/PassWriter`.
+  Ile potworów żyje (S6): grupy serwera `Logic/SpawnerPlan`, budżet przy graczach `Logic/MonsterBudget` +
+  `Config.MonsterBudget` (pomiar `tools/diag/monster_budget.luau`, `/monsters`).
   Boss świata: `Data/WorldBoss`, `Logic/WorldBoss`, zbiórka między serwerami `Logic/WorldBossGather`, HUD
   `Hud/WorldBossPanel` i linia w `Hud/TimerPanel`, karta `WorldMap/CreatureCards.worldBoss`.
 - **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →

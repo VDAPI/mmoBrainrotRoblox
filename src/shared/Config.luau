@@ -509,6 +509,29 @@ local Config = {
 	-- S19: groups near players only (sleeping groups despawn after 90 s). S134i: 600 -> 700 (every region map full at
 	-- once holds 644 monsters with the Elite II hideouts' Elite IIs and guards, tests/areaprofiles.spec)
 	MaxActiveMonsters = 700,
+	-- S6 (2026-12-17, PLAN §11, Logic/MonsterBudget; numbers and reasons in tools/balance_reasons.luau): which groups
+	-- live and think. A group wakes within wakeRadius studs of a player (flat, |dy| < maxRise) and sleeps once every
+	-- player is past keepRadius; the nearest groups get the budget first (MaxActiveMonsters less `reserve` for world
+	-- events, quest monsters and lures); `spawnsPerTick` monsters at most per spawner pass (1 s); a sleeping idle group
+	-- goes after sleepDespawn s, at once when the awake ones need room. A fresh group that would appear within
+	-- hideRadius in front of a player (facing cos >= hideCone) with no cover waits up to hideWait s for a hidden moment;
+	-- arriveGrace s after a player appears (moved arriveJump studs in one pass: join, teleport, wagon) nothing waits.
+	-- `adapt`: every minute the cap drops by `step` (not under `floor`) while the AI pass takes over aiHotMs per frame
+	-- or physics runs under physicsHot FPS, and comes back by `step` while the AI pass is under aiCoolMs.
+	MonsterBudget = table.freeze({
+		wakeRadius = 300,
+		keepRadius = 360,
+		maxRise = 300,
+		reserve = 60,
+		spawnsPerTick = 24,
+		sleepDespawn = 90,
+		hideRadius = 200,
+		hideCone = 0.34,
+		hideWait = 12,
+		arriveGrace = 6,
+		arriveJump = 120,
+		adapt = table.freeze({ aiHotMs = 4, aiCoolMs = 2.5, physicsHot = 45, step = 50, floor = 400 }),
+	}),
 
 	-- How often (s) the server flushes batched state diffs. 0 = every Heartbeat.
 	StateFlushInterval = 0,

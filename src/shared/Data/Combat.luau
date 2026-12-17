@@ -190,7 +190,7 @@ return table.freeze({
 	meleeApproach = 0.6,
 	passiveLevelGap = 15, -- monsters this many levels below the player do not attack first
 	aiTickRate = 5, -- per second
-	sleepRadius = 250, -- spawners without players this close stop working (S19: was 150)
+	-- S6: sleepRadius (250) became Config.MonsterBudget.wakeRadius / keepRadius (Logic/MonsterBudget)
 	-- Leash (S22, Logic/Leash): past leashRange from the group centre a monster goes home once no player has hit
 	-- its group for leashGrace seconds; past leashMax it always goes home. Going home: no healing, no invulnerability,
 	-- returnSpeedMultiplier x speed, teleported home after returnTimeout seconds. Back home (idle), it regains

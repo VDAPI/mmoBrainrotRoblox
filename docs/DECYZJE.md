@@ -8192,3 +8192,21 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (zakręca, `into = "edge"`) ku przyszłemu wybrzeżu. Pola na ridge'u miasta nie stoją (pastwisko, widok; budżet shell
   pierścienia 1200), za to w Podgórzu (Kamionka) i na Owczych Pastwiskach. Ziemie biorą otwarty wariant sąsiada
   (`LandTerrain.openRegion`), także w Lune.
+
+- **S6 budżet potworów (2026-12-17, noc/s6-gestosc, PLAN §11):** potwory żyją tam, gdzie są gracze. `Logic/MonsterBudget`
+  co przejście spawnerów (1 s): grupa budzi się do 300 st. od gracza (płasko, |dy| < 300), śpi dopiero za 360; budżet
+  (`MaxActiveMonsters` 700 − rezerwa 60 na wydarzenia, questy, przynęty − potwory bez grupy) dostają najpierw grupy w
+  walce, potem najbliższe graczowi. Grupa kosztuje swoich członków (wataha = jedna grupa dla chodu i walki, członkowie
+  dla limitu): wylosowany rozmiar, póki żyje, największy możliwy, gdy pusta. Śpiąca bezczynna grupa znika po 90 s, od
+  razu (najdalsza pierwsza), gdy bliższe potrzebują miejsca. Najwyżej 24 nowe potwory na przejście.
+- **S6 bez pojawiania się na oczach:** wędrowna grupa losuje miejsce poza wzrokiem graczy (dalej niż 200 st., za plecami
+  (cos 0,34) albo za osłoną: promień od oczu gracza); stałe miejsce (obóz, zasadzka, trasa, patrol, stado, Elita,
+  kryjówka, dołączający członkowie) czeka do 12 s na ukrytą chwilę. 6 s po „pojawieniu się” gracza (skok > 120 st.:
+  wejście, teleport, wóz, odrodzenie) nic nie czeka. Budzenie na 300 st. leży poza pełnym wyglądem (160 st.).
+- **S6 `MaxActiveMonsters` zostaje 700 (pomiar `tools/diag/monster_budget.luau`):** serwer ma 739 grup (`Logic/
+  SpawnerPlan`, przeniesione z `MonsterService.Init`), razem najwyżej 3239 potworów, średnio ~2290; krąg 300 st. jednego
+  gracza: p50 61, p90 85 (najwyżej); gracze rozproszeni po expowiskach chcą średnio ~390 (10), ~530–620 (15), ~700–785
+  (20). 640 na grupy = ~15 pełnych miejsc polowania (serwer 50 graczy: miasto, drużyny i AFK). Przejście budżetu: 0,6 ms
+  przy 50 graczach (Lune). Koszt serwera na potwora (Humanoid, fizyka, replikacja) jest niemierzalny w Lune, więc bez
+  podnoszenia; `MonsterBudget.adapt` co minutę obniża limit o 50 (do 400), gdy AI > 4 ms na klatkę albo fizyka < 45 FPS,
+  i oddaje poniżej 2,5 ms. `Combat.sleepRadius` usunięty. `/monsters` pokazuje budżet, czas przejścia i AI na klatkę.

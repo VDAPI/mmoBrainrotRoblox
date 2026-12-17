@@ -8,10 +8,13 @@
 --     members every spawn (2026-12-09, owner); members that can no longer be fought (fallen under the world, idle far
 --     from the group, model gone) are removed; models carry GroupId / GroupSize (living members) for the client's
 --     group rings
---   * a spawner sleeps (no spawning, no AI) while no player is within Combat.sleepRadius; groups asleep for
---     SLEEP_DESPAWN seconds with nobody fighting are removed and spawn fresh on the next wake
+--   * S6 budget (Logic/MonsterBudget, Config.MonsterBudget): a spawner wakes (spawns, thinks) near a player, the
+--     nearest groups first while the budget lasts, and sleeps when every player is far or nearer ones need the room;
+--     an idle sleeping group is removed after sleepDespawn s (at once when the awake ones need room) and spawns fresh on
+--     the next wake; a fresh group appears out of the players' view when it can (a roaming one picks a hidden spot, a
+--     fixed one waits up to hideWait s); at most spawnsPerTick monsters per pass; the cap follows the AI pass's time
 --   * AI ticks at Combat.aiTickRate per monster, staggered across frames
---   * Config.MaxActiveMonsters caps the number of live monsters on the server
+--   * Config.MaxActiveMonsters caps the number of live monsters on the server (SpawnAt refuses past it)
 --   * open world (Data/WorldLayout, Logic/GroundSpawns; the spawners carry `role` only then): a hunting ground's
 --     packs walk their loop together (the first member in front), camps and ambushes wait at their posts, a fight with
 --     one side of an ambush pulls the other, and the ground's groups roll their sizes from its own weights
@@ -27,7 +30,6 @@ local Shared = ReplicatedStorage.Shared
 local AreaSpawns = require(Shared.Logic.AreaSpawns)
 local AshenPatrol = require(Shared.Logic.AshenPatrol)
 local GroundSpawns = require(Shared.Logic.GroundSpawns)
-local Areas = require(Shared.Data.Areas)
 local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
 local FrostPacks = require(Shared.Logic.FrostPacks)
@@ -35,9 +37,9 @@ local HuntPacks = require(Shared.Data.HuntPacks)
 local LevelLock = require(Shared.Logic.LevelLock)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local Log = require(Shared.Util.Log)
-local Maps = require(Shared.Data.Maps)
 local Monster = require(script.Parent.Parent.Entities.Monster)
 local MonsterAbilities = require(Shared.Data.MonsterAbilities)
+local MonsterBudget = require(Shared.Logic.MonsterBudget)
 local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
@@ -45,12 +47,11 @@ local PackMove = require(Shared.Logic.PackMove)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local SpawnerPlan = require(Shared.Logic.SpawnerPlan)
 local Spawns = require(Shared.Data.Spawns)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Temperaments = require(Shared.Data.Temperaments)
 local Types = require(Shared.Types)
-local WorldGen = require(Shared.Logic.WorldGen)
-local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("MonsterService")
 
@@ -123,9 +124,13 @@ type SpawnerRuntime = {
 	herdRoute: FrostPacks.Route?,
 	herdWalk: FrostPacks.State?,
 	herdAt: number?,
+	-- S6 (Logic/MonsterBudget): the most members one spawn brings (Logic/SpawnerPlan), and since when a fresh spawn in
+	-- a player's view waits for a hidden moment (os.clock)
+	maxSize: number,
+	hideSince: number?,
 }
 
-local SLEEP_DESPAWN = 90
+local BUDGET = Config.MonsterBudget
 -- Open world prototype: a walking pack sends its members to their new places once its centre moved this far.
 local PACK_NUDGE = 3
 
@@ -712,9 +717,40 @@ local function standAt(spawner: SpawnerRuntime, position: Vector3, clear: boolea
 	return hit.Position
 end
 
+-- S6 (Logic/MonsterBudget.seen): the players as viewers, gathered once per spawner pass.
+local viewers: { MonsterBudget.Viewer } = {}
+local sight = RaycastParams.new()
+sight.FilterType = Enum.RaycastFilterType.Exclude
+sight.IgnoreWater = true
+
+-- S6: whether a fresh group at `position` appears out of every player's view: far, behind them, just after they
+-- appeared, or behind cover (terrain, a wall, a tree: one ray from the player's eyes to the group's middle).
+local function hiddenAt(position: Vector3): boolean
+	local watching = MonsterBudget.seen(position.X, position.Y, position.Z, viewers, BUDGET)
+	if #watching == 0 then
+		return true
+	end
+	local exclude: { Instance } = { folder }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(exclude, player.Character)
+		end
+	end
+	sight.FilterDescendantsInstances = exclude
+	local target = position + Vector3.new(0, 3, 0)
+	for _, v in watching do
+		local eye = Vector3.new(v.x, v.y + 2.5, v.z)
+		if Workspace:Raycast(eye, target - eye, sight) == nil then
+			return false
+		end
+	end
+	return true
+end
+
 -- 2026-12-09: a fresh place for a group of an area (AreaSpawns.randomSpot: anywhere in the area) or of a cave
 -- (AreaSpawns.randomCaveSpot: anywhere in a fighting room), off the places of the other living groups of the map,
--- checked on the ground (standAt); the generated point when none fits.
+-- checked on the ground (standAt); the generated point when none fits. S6: a place out of the players' view
+-- (hiddenAt) first; the first good one in view when every try is seen.
 local function pickSpot(spawner: SpawnerRuntime): Vector3
 	local fallback = spawner.offset
 		+ Vector3.new(spawner.data.position.x, spawner.data.position.y, spawner.data.position.z)
@@ -724,6 +760,7 @@ local function pickSpot(spawner: SpawnerRuntime): Vector3
 			table.insert(taken, { other.origin.X - spawner.offset.X, other.origin.Z - spawner.offset.Z })
 		end
 	end
+	local seenSpot: Vector3? = nil
 	for _ = 1, 6 do
 		local x, z
 		if spawner.cave then
@@ -744,10 +781,13 @@ local function pickSpot(spawner: SpawnerRuntime): Vector3
 		end
 		local ground = standAt(spawner, spawner.offset + Vector3.new(x, 0, z), true)
 		if ground then
-			return ground
+			if hiddenAt(ground) then
+				return ground
+			end
+			seenSpot = seenSpot or ground
 		end
 	end
-	return fallback
+	return seenSpot or fallback
 end
 
 -- 2026-12-17: the map-relative point a pack belongs to: its home, or the waypoint its patrol starts at.
@@ -1159,43 +1199,148 @@ local function walkPack(spawner: SpawnerRuntime, now: number)
 	end
 end
 
--- Player positions, gathered once per update (spawners x players distance checks are cheap).
-local function playerPositions(): { Vector3 }
-	local list = {}
+-- S6 (Logic/MonsterBudget): the players' last positions and when each appeared, the cap the AI pass's time allows
+-- now (MonsterBudget.adapt every ADAPT_EVERY s) and the last pass's numbers for /monsters.
+local lastSeen: { [Player]: MonsterBudget.Player } = {}
+local arrivedAt: { [Player]: number } = {}
+local capNow = Config.MaxActiveMonsters
+local aiTime, aiFrames = 0, 0
+local adaptAt = 0
+local ADAPT_EVERY = 60
+local SLOW_PASS_MS = 50 -- a spawner pass longer than this is logged (a hitch: spawns, groups removed)
+local lastPass = { budget = 0, used = 0, awake = 0, evicted = 0, waiting = 0, aiMs = 0, passMs = 0, spawned = 0 }
+
+-- The players' positions (and `viewers` for hiddenAt), gathered once per spawner pass.
+local function gatherPlayers(now: number): { MonsterBudget.Player }
+	local list: { MonsterBudget.Player } = {}
+	local present: { [Player]: boolean } = {}
+	table.clear(viewers)
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
-			table.insert(list, root.Position)
+			local p = root.Position
+			local at = { x = p.X, y = p.Y, z = p.Z }
+			if MonsterBudget.jumped(lastSeen[player], at, BUDGET) then
+				arrivedAt[player] = now -- joined, teleported, rode a wagon or came back to life
+			end
+			lastSeen[player] = at
+			present[player] = true
+			table.insert(list, at)
+			local look = root.CFrame.LookVector
+			local flat = math.sqrt(look.X * look.X + look.Z * look.Z)
+			local fx = if flat > 1e-3 then look.X / flat else 0
+			local fz = if flat > 1e-3 then look.Z / flat else 1
+			table.insert(viewers, {
+				x = p.X,
+				y = p.Y,
+				z = p.Z,
+				fx = fx,
+				fz = fz,
+				arrived = now - (arrivedAt[player] or -math.huge) < BUDGET.arriveGrace,
+			})
+		end
+	end
+	for player in lastSeen do
+		if not present[player] then
+			lastSeen[player] = nil
+			arrivedAt[player] = nil
 		end
 	end
 	return list
 end
 
+-- What a group costs the budget: the size it rolled (its leader included) while it lives, else the most one spawn
+-- can bring (it rolls afresh).
+local function costOf(spawner: SpawnerRuntime): number
+	local alive = #spawner.alive
+	local rolled = if spawner.spawned and alive > 0 then #spawner.kinds + (if spawner.leaderKind then 1 else 0) else nil
+	return MonsterBudget.cost(alive, rolled, spawner.maxSize)
+end
+
+-- A group that rolls a fresh place on every spawn (pickSpot finds a hidden one itself).
+local function roams(spawner: SpawnerRuntime): boolean
+	local data = spawner.data
+	return data.variant == "normal"
+		and data.lair == nil
+		and data.post == nil
+		and data.route == nil
+		and spawner.herdRoute == nil
+		and spawner.patrol == nil
+		and (spawner.area ~= nil or spawner.cave ~= nil)
+end
+
+-- S6: may the group's members appear now? A fixed place (a post, a loop, a patrol, a herd, an Elite, a hideout, the
+-- members joining a living group) waits while a player would see it, at most hideWait s.
+local function mayAppear(spawner: SpawnerRuntime, now: number, fresh: boolean): boolean
+	if (fresh and roams(spawner)) or hiddenAt(spawner.origin) then
+		spawner.hideSince = nil
+		return true
+	end
+	local since = spawner.hideSince
+	if since == nil then
+		spawner.hideSince = now
+		return false
+	end
+	if now - since >= BUDGET.hideWait then
+		spawner.hideSince = nil
+		return true
+	end
+	return false
+end
+
+local function adaptCap(now: number)
+	if now < adaptAt then
+		return
+	end
+	adaptAt = now + ADAPT_EVERY
+	if aiFrames == 0 then
+		return
+	end
+	local aiMs = aiTime / aiFrames * 1000
+	aiTime, aiFrames = 0, 0
+	lastPass.aiMs = aiMs
+	local cap = MonsterBudget.adapt(capNow, Config.MaxActiveMonsters, aiMs, Workspace:GetRealPhysicsFPS(), BUDGET)
+	if cap ~= capNow then
+		log:info("monster cap %d -> %d (AI pass %.2f ms per frame)", capNow, cap, aiMs)
+		capNow = cap
+	end
+end
+
 local function updateSpawners()
 	local now = os.clock()
-	local positions = playerPositions()
-	local radiusSq = Combat.sleepRadius * Combat.sleepRadius
-	for _, spawner in spawners do
-		local awake = false
-		for _, position in positions do
-			local d = position - spawner.origin
-			if d.X * d.X + d.Z * d.Z <= radiusSq and math.abs(d.Y) < 300 then
-				awake = true
-				break
-			end
-		end
+	adaptCap(now)
+	local positions = gatherPlayers(now)
+	local groups: { MonsterBudget.Group } = table.create(#spawners)
+	local inGroups = 0
+	for i, spawner in spawners do
+		local alive = #spawner.alive
+		inGroups += alive
+		groups[i] = {
+			x = spawner.origin.X,
+			y = spawner.origin.Y,
+			z = spawner.origin.Z,
+			cost = costOf(spawner),
+			alive = alive,
+			busy = alive > 0 and not groupIdle(spawner),
+			awake = spawner.awake,
+			asleep = if spawner.awake then 0 else now - spawner.asleepSince,
+		}
+	end
+	local plan = MonsterBudget.plan(groups, positions, BUDGET, capNow, math.max(0, #monsters - inGroups))
+	-- far idle sleepers go (spawn fresh on the next wake), the farthest first when the near ones need the room
+	for _, i in plan.evict do
+		despawnGroup(spawners[i])
+	end
+	for i, spawner in spawners do
+		local awake = plan.awake[i]
 		if awake ~= spawner.awake then
 			spawner.awake = awake
 			spawner.asleepSince = now
 		end
 		if not awake then
 			spawner.walkAt = nil -- open world: a pack does not jump ahead when it wakes
-			if spawner.spawned and #spawner.alive > 0 and now - spawner.asleepSince > SLEEP_DESPAWN then
-				if groupIdle(spawner) then
-					despawnGroup(spawner)
-				end
-			end
+			spawner.hideSince = nil
 			continue
 		end
 		-- 2026-12-17: a patrolling pack's centre walks with it (waking, help calls and the lost-member check follow)
@@ -1211,17 +1356,6 @@ local function updateSpawners()
 				spawner.respawnAt = spawner.respawnAt or now + spawner.data.respawn.min
 			end
 		end
-		if spawner.respawnAt and spawner.respawnAt <= now then
-			if #spawner.alive == 0 then
-				spawnGroup(spawner, true)
-			elseif groupIdle(spawner) then
-				refillGroup(spawner)
-			end
-		elseif not spawner.spawned or (#spawner.alive == 0 and spawner.respawnAt == nil) then
-			spawnGroup(spawner, false)
-		elseif spawner.leaderAt and spawner.leaderAt <= now and #spawner.alive > 0 and groupIdle(spawner) then
-			refillGroup(spawner) -- P4: the pack leader's own respawn ran out while its pack lives
-		end
 		walkPack(spawner, now)
 		-- open world prototype: a pack walks its route while all its members are idle (a fight stops it where it is)
 		if spawner.herdRoute then
@@ -1232,6 +1366,83 @@ local function updateSpawners()
 			end
 		end
 	end
+	-- spawns: the most wanted groups first, while the cap (less the reserve) and this pass's share last
+	local live = #monsters
+	local left = BUDGET.spawnsPerTick
+	local waiting = 0
+	for _, i in plan.order do
+		if left <= 0 then
+			break
+		end
+		local spawner = spawners[i]
+		local alive = #spawner.alive
+		local action: string? = nil
+		if spawner.respawnAt and spawner.respawnAt <= now then
+			if alive == 0 then
+				action = "respawn"
+			elseif groupIdle(spawner) then
+				action = "refill"
+			end
+		elseif not spawner.spawned or (alive == 0 and spawner.respawnAt == nil) then
+			action = "fresh"
+		elseif spawner.leaderAt and spawner.leaderAt <= now and alive > 0 and groupIdle(spawner) then
+			action = "refill" -- P4: the pack leader's own respawn ran out while its pack lives
+		end
+		if action == nil then
+			continue
+		end
+		local need = math.max(1, costOf(spawner) - alive)
+		if live + need > capNow - BUDGET.reserve then
+			continue
+		end
+		if not mayAppear(spawner, now, action ~= "refill") then
+			waiting += 1
+			continue
+		end
+		local before = #monsters
+		if action == "refill" then
+			refillGroup(spawner)
+		else
+			spawnGroup(spawner, action == "respawn")
+		end
+		local made = #monsters - before
+		live += made
+		left -= made
+	end
+	lastPass.budget = plan.budget
+	lastPass.used = plan.used
+	lastPass.awake = #plan.order
+	lastPass.evicted = #plan.evict
+	lastPass.waiting = waiting
+	lastPass.spawned = BUDGET.spawnsPerTick - left
+	lastPass.passMs = (os.clock() - now) * 1000
+	if lastPass.passMs > SLOW_PASS_MS then
+		log:warn(
+			"spawner pass of %d ms (%d groups awake, %d monsters spawned, %d removed)",
+			math.floor(lastPass.passMs),
+			lastPass.awake,
+			lastPass.spawned,
+			lastPass.evicted
+		)
+	end
+end
+
+-- S6: the budget's numbers for /monsters: the cap now and its ceiling, the monsters the groups may hold and the awake
+-- ones hold or bring, awake groups, groups removed, spawns waiting out of view and monsters spawned in the last pass,
+-- its time (ms) and the AI pass's ms per frame (the last minute's average).
+function MonsterService.BudgetStats(): { [string]: number }
+	return {
+		cap = capNow,
+		max = Config.MaxActiveMonsters,
+		budget = lastPass.budget,
+		used = lastPass.used,
+		awake = lastPass.awake,
+		evicted = lastPass.evicted,
+		waiting = lastPass.waiting,
+		aiMs = math.floor(lastPass.aiMs * 100 + 0.5) / 100,
+		passMs = math.floor(lastPass.passMs * 10 + 0.5) / 10,
+		spawned = lastPass.spawned,
+	}
 end
 
 -- Group statistics for /groups: groups, size distribution, active (awake) groups.
@@ -1326,6 +1537,8 @@ local function tick()
 		end
 	end
 	local total = os.clock() - now
+	aiTime += total
+	aiFrames += 1
 	if total > SLOW_TICK and now - slowLoggedAt > SLOW_LOG_GAP then
 		slowLoggedAt = now
 		log:warn(
@@ -1352,172 +1565,42 @@ function MonsterService.Init(registry)
 	if not ServerMode.isWorld() then
 		return -- S127: no monsters on arena/tournament servers (the empty folder stays)
 	end
-	for mapId, list in Spawns.byMap do
-		local map = Maps.get(mapId)
-		if not map then
-			log:warn("spawns for unknown map %s", mapId)
-			continue
-		end
-		local areaDefs = Areas.byMap[mapId]
-		local areaById: { [string]: any } = {}
-		if areaDefs then
-			for _, area in areaDefs.areas do
-				areaById[area.id] = area
-			end
-		end
-		local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
-		local led: { [string]: boolean } = {} -- P4: the areas whose pack leader group is chosen
-		-- 2026-12-17 (PLAN §10-§11): an area with `packs` whose generator plans homes
-		-- runs its packs (Logic/AshenPatrol) in place of its roaming groups (and of their extra copies)
-		local packSpecs: { [string]: { AshenPatrol.Spec } } = {}
-		local generator = WorldGen.get(mapId)
-		if areaDefs and generator and generator.packPlan then
-			local plan = generator.packPlan()
-			for _, area in areaDefs.areas do
-				local specs = AshenPatrol.specs(area, plan)
-				if #specs > 0 then
-					packSpecs[area.id] = specs
-				end
-			end
-		end
-		local packed: { [string]: boolean } = {}
-		for _, data in list do
-			if not Monsters.get(data.monster) then
-				log:warn("spawner %s uses unknown monster %s", data.id, data.monster)
-				continue
-			end
-			-- open world prototype: a herd (`herdRoute`) is no roaming area group (no fresh place, no copies, no leader)
-			local area = if data.lair == nil
-					and data.variant == "normal"
-					and data.areaId
-					and data.herdRoute == nil
-				then areaById[data.areaId]
-				else nil
-			local specs = if area then packSpecs[area.id] else nil
-			if area and specs then
-				if not packed[area.id] then
-					packed[area.id] = true
-					for i, spec in specs do
-						-- the area's first generated group lends its record (area, levels, respawn) to every pack
-						local copy = table.clone(data)
-						local home = spec.home
-						copy.id = spec.id
-						copy.monster = if home and home.kind then home.kind else data.monster
-						copy.members = nil
-						copy.radius = AshenPatrol.PACK_RADIUS
-						copy.count = math.floor((area.packs.size[1] + area.packs.size[2]) / 2 + 0.5)
-						local leads = i == 1 and area.lv[1] >= Combat.packLeader.fromLevel
-						table.insert(spawners, {
-							leader = if leads then true else nil,
-							offset = offset,
-							kinds = { copy.monster },
-							variant = "normal",
-							area = area,
-							areas = areaDefs,
-							size = map.size,
-							data = copy,
-							mapId = mapId,
-							origin = offset + packPoint(mapId, spec, data.position.y),
-							alive = {},
-							respawnAt = nil,
-							spawned = false,
-							awake = false,
-							asleepSince = 0,
-							patrol = spec,
-						})
-					end
-				end
-				continue
-			end
-			local cave = Areas.caves.byId[mapId]
-			local roams = data.lair == nil
-				and data.variant == "normal"
-				and data.herdRoute == nil
-				and (area ~= nil or cave ~= nil)
-			-- P4: the first group of every hunting ground from Combat.packLeader.fromLevel on leads with an Elite
-			local leads = area ~= nil and not led[area.id] and area.lv[1] >= Combat.packLeader.fromLevel
-			if leads and area then
-				led[area.id] = true
-			end
-			table.insert(spawners, {
-				leader = if leads then true else nil,
-				offset = offset,
-				kinds = data.members or { data.monster },
-				variant = data.variant :: any,
-				area = area,
-				areas = if area then areaDefs else nil,
-				cave = if roams and area == nil and cave and #cave.normal > 0 then cave else nil,
-				size = map.size,
-				data = data,
-				mapId = mapId,
-				origin = Vector3.new(
-					map.offset.x + data.position.x,
-					map.offset.y + data.position.y,
-					map.offset.z + data.position.z
-				),
-				alive = {},
-				respawnAt = nil,
-				spawned = false,
-				awake = false,
-				asleepSince = 0,
-				-- open world: a pack starts at the first waypoint of its loop
-				walk = if data.route and #data.route >= 2 then GroundSpawns.startWalk(data.route) else nil,
-				herdRoute = if data.herdRoute then FrostPacks.fromPoints(data.herdRoute) else nil,
-				herdWalk = if data.herdRoute then { s = 0, wait = 0 } else nil,
-			})
-			spawnerById[data.id] = spawners[#spawners]
-		end
-		-- 2026-12-09 (owner: too few monsters): extra groups per area / cave (AreaSpawns.extraGroups), copies of its
-		-- generated groups; they roll their own place, size and members each spawn like every group there
-		local byArea: { [string]: { SpawnerRuntime } } = {}
-		local order: { string } = {}
-		for i = #spawners, 1, -1 do
-			local spawner = spawners[i]
-			if spawner.mapId ~= mapId then
-				break
-			end
-			-- open world: a hunting ground with its own rules owns its count (data.role), no copies
-			if (spawner.area or spawner.cave) and spawner.data.role == nil and not spawner.patrol then
-				local key = spawner.data.areaId or mapId
-				if not byArea[key] then
-					byArea[key] = {}
-					table.insert(order, key)
-				end
-				table.insert(byArea[key], 1, spawner)
-			end
-		end
-		table.sort(order)
-		for _, key in order do
-			local group = byArea[key]
-			for n = 1, AreaSpawns.extraGroups(#group) do
-				local source = group[(n - 1) % #group + 1]
-				local data = table.clone(source.data)
-				data.id = `{source.data.id}_x{n}`
-				local copy = table.clone(source)
-				copy.data = data
-				copy.alive = {}
-				copy.leader = nil -- P4: one pack leader per area (the extra groups follow none)
-				copy.kinds = data.members or { data.monster }
-				table.insert(spawners, copy)
-			end
-			-- exp-bor (2026-12-17, PLAN §10-§11): on a map of the open world every hunting ground with a pack
-			-- (Data/HuntPacks) gets its moving packs, copies of its first group that roll their own size and loop
-			local pack = HuntPacks.get(key)
-			local source = group[1]
-			if pack and source.area and WorldLayout.isOpen(mapId) then
-				for n = 1, pack.packs do
-					local data = table.clone(source.data)
-					data.id = `{key}_pack{n}`
-					data.count = pack.size.max
-					local copy = table.clone(source)
-					copy.data = data
-					copy.alive = {}
-					copy.leader = nil
-					copy.pack = pack
-					copy.kinds = data.members or { data.monster }
-					table.insert(spawners, copy)
-				end
-			end
+	-- S6: the groups the server runs (Logic/SpawnerPlan: Data/Spawns with the area copies, packs and patrols)
+	local function vec(p: SpawnerPlan.Point): Vector3
+		return Vector3.new(p.x, p.y, p.z)
+	end
+	for _, e in
+		SpawnerPlan.all(Spawns.byMap, function(message: string)
+			log:warn("%s", message)
+		end)
+	do
+		local spawner: SpawnerRuntime = {
+			data = e.data,
+			mapId = e.mapId,
+			offset = vec(e.offset),
+			origin = vec(e.origin),
+			alive = {},
+			respawnAt = nil,
+			spawned = false,
+			awake = false,
+			asleepSince = 0,
+			kinds = e.kinds,
+			variant = e.variant,
+			area = e.area,
+			areas = e.areas,
+			cave = e.cave,
+			size = e.size,
+			leader = e.leader,
+			pack = e.pack,
+			patrol = e.patrol,
+			walk = e.walk,
+			herdRoute = e.herdRoute,
+			herdWalk = e.herdWalk,
+			maxSize = e.maxSize,
+		}
+		table.insert(spawners, spawner)
+		if e.indexed then
+			spawnerById[e.data.id] = spawner
 		end
 	end
 end

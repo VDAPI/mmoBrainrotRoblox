@@ -178,7 +178,8 @@ T.describe("Area profiles: spawns", function()
 	T.it("stay below the active monster limit", function()
 		-- Groups only spawn near players (Config.MaxActiveMonsters = 700 since S134i, the hideouts). Owner 2026-12-17
 		-- (the one world, PLAN §11: 1.5-2x the monsters on the hunting grounds): every region full stays under the
-		-- limit on its own; all four full at once (about 1100) would not: the limit is S6's (PLAN §6) to measure
+		-- limit on its own; all of them full at once would not: S6's budget (Logic/MonsterBudget, tests/monsterbudget)
+		-- keeps the server under it by waking the groups nearest to the players first
 		for mapId in Areas.byMap do
 			local total = 0
 			for _, spawner in Spawns.byMap[mapId] do
