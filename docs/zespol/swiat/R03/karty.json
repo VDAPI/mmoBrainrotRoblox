@@ -1,0 +1,107 @@
+{
+ "id": "swiat-R03",
+ "tytul": "Otwarty świat: punkty orientacyjne krain",
+ "obszar": "swiat",
+ "data": "2026-12-17",
+ "opis": "7 modeli z Blendera zrobionych w nocy, każdy przez osobnego podagenta. Jeszcze nie w grze: pliki .glb leżą w paczce do wgrania. Oceń wygląd, a po imporcie ustawię je na mapie.",
+ "karty": [
+  {
+   "id": "swiat.serce-puszczy",
+   "dzial": "Świat",
+   "tytul": "Serce Puszczy",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Olbrzymie stare drzewo z dziuplą (128 st.). Pod 8 łukami z korzeni da się przejść, a nad traktem stoi Korzeń-Brama ze świecącymi, wymyślonymi runami. Grzyby świecą na zimno, przy drzwiach wiszą ciepłe latarnie. Budżet: 19 822 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Mroczny Bór (jeszcze nie w grze). Do oceny: Czy korona nie wygląda jak grzyb albo parasol, czy runy nie świecą za mocno i czy drzwi czytają się jako wejście.",
+   "obrazy": [
+    "serce-puszczy.png"
+   ]
+  },
+  {
+   "id": "swiat.wulkan",
+   "dzial": "Świat",
+   "tytul": "Wulkan",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Stożek z warstw bazaltu, z postrzępionym kraterem. Od strony miasta spływają 3 rzeki lawy, nad kraterem wisi pióropusz popiołu. Na zboczu są wykute schody z latarniami i ruina kuźni. Budżet: 19 458 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Spalone Pustkowia (jeszcze nie w grze). Do oceny: Sylwetka z miasta, czy schody i kuźnia czytają się z daleka. Pióropusz wyszedł ciemny i ciężki.",
+   "obrazy": [
+    "wulkan.png"
+   ]
+  },
+  {
+   "id": "swiat.iglica-wyrmow",
+   "dzial": "Świat",
+   "tytul": "Iglica Wyrmów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Skręcona iglica z ciemnej skały (336 st.) ze świecącymi żyłami lodu, lodową koroną, soplami jak żebra, spiralną ścieżką z żagwiami i 3 półkami z gniazdami, łuskami i jajami. Znaki „oko wyrma” są wymyślone. Budżet: 14 986 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Lodowe Szczyty (jeszcze nie w grze). Do oceny: Sylwetka z przełęczy i skala gniazda przy postaci. Cokół trochę przypomina tort.",
+   "obrazy": [
+    "iglica-wyrmow.png"
+   ]
+  },
+  {
+   "id": "swiat.wieza-wawozu",
+   "dzial": "Świat",
+   "tytul": "Wieża Wilczego Wąwozu",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Stara kamienna wieża wbudowana w ścianę wąwozu, ze zrujnowaną koroną, drewnianą platformą i koszem sygnałowym. Nad drogą drewniana brama z głową wilka (przejazd 18 st.), na sztandarach złoty wilk na granacie. Budżet: 9 132 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Przełęcze (jeszcze nie w grze). Do oceny: Czy korona czyta się jako ruina, czy wilk jest czytelny z daleka i czy pasuje do murów miasta.",
+   "obrazy": [
+    "wieza-wawozu.png"
+   ]
+  },
+  {
+   "id": "swiat.wiatrak",
+   "dzial": "Świat",
+   "tytul": "Wiatrak na wzgórzu",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Drewniany wiatrak na kamiennej podstawie, na trawiastym pagórku. 4 duże skrzydła z płótnem (w grze mogą się obracać), przy drzwiach wóz z workami, kamień młyński, latarnia i płot. Budżet: 9 626 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Szepczące Łąki (jeszcze nie w grze). Do oceny: Sylwetka z drogi i czy pasuje do Łąk.",
+   "obrazy": [
+    "wiatrak.png"
+   ]
+  },
+  {
+   "id": "swiat.spalony-brod",
+   "dzial": "Świat",
+   "tytul": "Spalony Bród",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Spalony kamienno-drewniany most (68 st.) z żarem w szczelinach filarów i zawalonym środkiem. Obok bród z 8 płaskich kamieni z liną i latarniami, którym się przechodzi, do tego posterunek i drogowskaz. Budżet: 11 074 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Przełęcze (jeszcze nie w grze). Do oceny: Czy most wygląda na spalony, a nie tylko brudny, i czy bród czyta się jako przejście. Filary wyszły jasne.",
+   "obrazy": [
+    "spalony-brod.png"
+   ]
+  },
+  {
+   "id": "swiat.posagi-schodow",
+   "dzial": "Świat",
+   "tytul": "Strażnicy Popielnych Schodów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Dwa bazaltowe posągi olbrzymów (50 st.), jeden z toporem, drugi z tarczą i włócznią, z wymyślonym herbem: dwa szczyty nad płomieniem. Między nimi brama 18 st. ze schodami w zakosach. U stóp popiół, wyżej szron i sople. Budżet: 9 574 trójkątów.",
+   "zmiana": "Nowy model.",
+   "gdzie": "Przełęcze (jeszcze nie w grze). Do oceny: Twarze i postura posągów, przejście od popiołu do lodu.",
+   "obrazy": [
+    "posagi-schodow.png"
+   ]
+  }
+ ]
+}
