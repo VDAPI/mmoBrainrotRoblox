@@ -11,6 +11,10 @@
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): the bar says the target
 -- and the distance only; the map the way goes through sits in the bar's tooltip ("Dorgan, via Meadows"), which also
 -- shows a name the bar cut.
+-- Open world S3 (audit R01 nawigacja P4/P6, 2026-12-17; UI/NavRoute, nil with the open world off: the bar as above):
+-- "Kowal Dorgan · 1,2 km · ~2 min" (metres under 1 km; the name is cut first so the line keeps 32 characters), the text
+-- in the warning colour when the route crosses a pass into a land above the character's level (the tooltip then names
+-- that land and its level instead of the way's next map), and a "Wagon" button before × when the wagon is faster (its tooltip: both times).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,6 +24,7 @@ local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local NavRoute = require(script.Parent.Parent.Parent.NavRoute)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -38,6 +43,29 @@ export type Props = {
 
 local WIDTH = 264
 local ICON = 20 -- R02 ikony: the signpost / footprints before the text
+local LINE = 32 -- UI-ZASADY §2: a HUD line (the guide)
+local WAGON_W = 64 -- the "Wagon" button
+
+-- "84 m" under a kilometre, else "1,2 km" (the decimal mark is the language's: nav.km).
+local function distanceText(use: Fusion.Use, studs: number): string
+	local n = math.floor(studs)
+	if n < 1000 then
+		return Text.get(use, "nav.m", { n = n })
+	end
+	local tenths = math.floor(n / 100 + 0.5)
+	return Text.get(use, "nav.km", { a = tenths // 10, b = tenths % 10 })
+end
+
+-- `name` cut (with "…") so that the line built around it keeps LINE characters.
+local function fit(name: string, rest: number): string
+	local room = LINE - rest
+	local length = utf8.len(name) or #name
+	if length <= room or room < 4 then
+		return name
+	end
+	local cut = utf8.offset(name, room) or (#name + 1)
+	return string.sub(name, 1, cut - 1) .. "…"
+end
 
 local function NavBar(scope: Scope, props: Props): Instance
 	local target = NavTarget.Target
@@ -81,7 +109,20 @@ local function NavBar(scope: Scope, props: Props): Instance
 			return ""
 		end
 		local distance = math.floor(use(NavTarget.Distance) or 0)
-		local line = Text.get(use, "nav.bar", { name = targetName(use, t), n = distance })
+		local name = targetName(use, t)
+		local eta = use(NavRoute.Eta)
+		local line
+		if eta then
+			-- S3: the whole walk, its length and time
+			local d = distanceText(use, distance)
+			local tail = if eta < 60
+				then Text.get(use, "nav.barTailNear", { d = d })
+				else Text.get(use, "nav.barTail", { d = d, minutes = math.ceil(eta / 60) })
+			local rest = (utf8.len(tail) or #tail) + 3
+			line = `{fit(name, rest)} · {tail}`
+		else
+			line = Text.get(use, "nav.bar", { name = name, n = distance })
+		end
 		if use(pictured) then
 			return line
 		end
@@ -137,12 +178,17 @@ local function NavBar(scope: Scope, props: Props): Instance
 					}),
 					scope:New("TextButton")({
 						Name = "Open",
-						Size = UDim2.new(1, -Theme.Size.MinTouch - 4, 1, 0),
+						Size = scope:Computed(function(use): UDim2
+							local wagon = if use(NavRoute.Wagon) then WAGON_W + 2 else 0
+							return UDim2.new(1, -Theme.Size.MinTouch - 4 - wagon, 1, 0)
+						end),
 						BackgroundTransparency = 1,
 						Text = text,
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Brass.Bright,
+						TextColor3 = scope:Computed(function(use): Color3
+							return if use(NavRoute.WarnLevel) then Theme.Iron.Warning else Theme.Brass.Bright
+						end),
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
 						[OnEvent("Activated")] = function()
@@ -175,6 +221,31 @@ local function NavBar(scope: Scope, props: Props): Instance
 								AnchorPoint = Vector2.new(1, 0.5),
 								Position = UDim2.new(0, -4, 0.5, 0),
 								Size = UDim2.fromOffset(ICON, ICON),
+							}),
+						},
+					}),
+					scope:New("TextButton")({
+						-- S3: a faster wagon (UI/NavRoute): walks to the wagoner of this land's outpost
+						Name = "Wagon",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -Theme.Size.MinTouch - 4, 0.5, 0),
+						Size = UDim2.new(0, WAGON_W, 1, -8),
+						Visible = scope:Computed(function(use): boolean
+							return use(NavRoute.Wagon) ~= nil
+						end),
+						BackgroundColor3 = Theme.Iron.Raised,
+						Text = Text.T(scope, "nav.wagon"),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Brass.Bright,
+						[OnEvent("Activated")] = function()
+							NavRoute.TakeWagon()
+						end,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							scope:New("UIStroke")({
+								Color = Theme.Brass.Line,
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 							}),
 						},
 					}),
@@ -226,12 +297,35 @@ local function NavBar(scope: Scope, props: Props): Instance
 				if not t then
 					return ""
 				end
+				-- S3: the soft gate of a pass (the route leads on anyway): the land and its level
+				local level = use(NavRoute.WarnLevel)
+				local land = Maps.get(use(NavRoute.WarnMap) or "")
+				if level and land then
+					return Text.get(use, "nav.barWarn", { map = Text.get(use, land.nameKey), level = level })
+				end
 				local via = use(NavTarget.Via)
 				local map = if via then Maps.get(via) else nil
 				if map then
 					return Text.get(use, "nav.barVia", { name = targetName(use, t), map = Text.get(use, map.nameKey) })
 				end
 				return targetName(use, t)
+			end)
+		)
+	end
+	local wagon = bar and bar:FindFirstChild("Wagon")
+	if wagon and wagon:IsA("GuiObject") then
+		Tooltip.attach(
+			scope,
+			wagon,
+			scope:Computed(function(use): string
+				local offer = use(NavRoute.Wagon)
+				if not offer then
+					return ""
+				end
+				return Text.get(use, "nav.wagonTip", {
+					minutes = math.max(1, math.ceil(offer.seconds / 60)),
+					total = math.max(1, math.ceil(offer.walk / 60)),
+				})
 			end)
 		)
 	end
