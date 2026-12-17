@@ -11,12 +11,13 @@ This script
   * exports <glb>/city_arena_01.glb (the building, marker `city_arena_01__ref`) and one statue per class
     <glb>/city_arena<class>_01.glb (marker `city_arena<class>_01__ref`; the game clones it to every statue spot),
   * writes src/shared/Data/Town/Models/city_arena_01.luau: box, colours, ground grid, footprint, the invisible
-    collision (floor, arena wall with the fighters' gates, stands as ramps, shell, towers, the four cover piers, the
+    collision (floor, arena wall, stands as ramps, the main gate's passage, shell, towers, the four cover piers, the
     low walls and the dais), lights, statue spots.
 
 Blender axes: x right, y back, z up; sand centre at the origin, sand top z = 0. The game places it with rot 270
 (Data/Town/models.luau): Blender +X = map north (the Arena Lantern), Blender +-Y = map west / east (the fighters'
-gates and the starts at +-25), Blender -X = map south (the way out).
+gates and the starts at +-25), Blender -X = map south (the way out, and since 2026-12-17 the one open gate: through
+the tower and a walled cut in the stands onto the sand; the other three gates are shut).
 
     python3 tools/kit/arena_model.py --art art/zespol/pvp/arena [--glb <out dir>] [--data src/shared/Data/Town/Models]
 """
@@ -217,27 +218,38 @@ def collision(g):
     SAND, PODIUM, ROWS, ROW_D, ROW_H = g['SAND'], g['PODIUM'], g['ROWS'], g['ROW_D'], g['ROW_H']
     STAND0, GALLERY, ZTOP, FAC, FAC_IN, ZT = g['STAND0'], g['GALLERY'], g['ZTOP_STAND'], g['FAC'], g['FAC_IN'], g['ZT']
     TW, TD, TH, GATES, PLAZA = g['TW'], g['TD'], g['TH'], g['GATES'], g['PLAZA']
+    OPEN_K, CUT_W, CUT_WALL = g['OPEN_K'], g['CUT_W'], g['CUT_WALL']
     col = []
     reach = FAC + PLAZA
     # the floor: sand and plaza (a square to the plaza's reach; the grid round it is level with it)
     col.append(tm.box((-reach, reach), (-reach, reach), (-4, 0)))
     a0, a1, h = PODIUM
-    pass_w = 4.4  # the fighters' gates in the arena wall (sides 2 and 6: the starts at y = +-25)
-    walk = 9.0  # the passage from a fighters' gate out through the stands and the tower
+    # 2026-12-17: one way in, the main gate on side OPEN_K (Blender -X = map south): open through the tower, the
+    # stands and the arena wall between its side walls (+-CUT_W .. +-CUT_W + CUT_WALL); the fighters' gates (2, 6)
+    # and the north gate are shut (a lowered portcullis before oak doors in the mesh), so they are solid here
+    wout = CUT_W + CUT_WALL
     for k in range(8):
         _, _, _, Lp = side_frame(k, a0)
-        fighters = k in (2, 6)
-        cuts = [(-Lp / 2 - 0.5, -pass_w / 2), (pass_w / 2, Lp / 2 + 0.5)] if fighters else [(-Lp / 2 - 0.5, Lp / 2 + 0.5)]
+        open_k = k == OPEN_K
+        cuts = [(-Lp / 2 - 0.5, -wout), (wout, Lp / 2 + 0.5)] if open_k else [(-Lp / 2 - 0.5, Lp / 2 + 0.5)]
         for (u0, u1) in cuts:
             col.append(side_box(k, a0 - 0.3, a1 + 0.2, u0, u1, (0, h + 0.35)))
-        # the stands: a ramp from the wall's top to the gallery, solid down to the floor; the fighters' sides keep a
-        # walled passage (roofed under the gallery) from the gate out to the tower
+        # the stands: a ramp from the wall's top to the gallery, solid down to the floor
         _, _, _, Ls = side_frame(k, GALLERY)
-        cuts = [(-Ls / 2 - 1.0, -walk / 2), (walk / 2, Ls / 2 + 1.0)] if fighters else [(-Ls / 2 - 1.0, Ls / 2 + 1.0)]
+        cuts = [(-Ls / 2 - 1.0, -wout), (wout, Ls / 2 + 1.0)] if open_k else [(-Ls / 2 - 1.0, Ls / 2 + 1.0)]
         for (u0, u1) in cuts:
             col.append(side_ramp(k, a1, GALLERY, u0, u1, h + 0.35, ZTOP, 0))
-        if fighters:
-            col.append(side_box(k, a1, FAC_IN, -walk / 2, walk / 2, (7.5, ZTOP)))
+        if open_k:
+            # the cut's side walls, stepped with the rows (each step 0.9 over its row, a 0.25 coping), the gate
+            # piers at the sand (to h + 2.8) and the gallery's bridge over the cut (its walkway box below)
+            for s in (-1, 1):
+                ua, ub = sorted((s * CUT_W, s * wout))
+                for i in range(ROWS):
+                    top = h + ROW_H * (i + 1) + 0.9 + 0.25
+                    col.append(side_box(k, a1 + ROW_D * i, a1 + ROW_D * (i + 1), ua, ub, (0, top)))
+                col.append(side_box(k, GALLERY, FAC_IN, ua, ub, (0, ZTOP + 1.5)))
+                pa, pb = sorted((s * (CUT_W - 0.2), s * (wout + 1.0)))
+                col.append(side_box(k, a0 - 0.7, a1 + 0.6, pa, pb, (0, h + 2.8)))
         # the gallery walkway behind the top row
         _, _, _, Lg = side_frame(k, FAC_IN)
         col.append(side_box(k, GALLERY, FAC_IN, -Lg / 2 - 1.0, Lg / 2 + 1.0, (ZTOP - 0.5, ZTOP)))
@@ -246,11 +258,11 @@ def collision(g):
         if k in GATES:
             for (u0, u1) in ((-Lf / 2 - 1.5, -TW / 2), (TW / 2, Lf / 2 + 1.5)):
                 col.append(side_box(k, FAC_IN, FAC, u0, u1, (0, ZT)))
-            # the tower: open for the passage on the fighters' sides (gate 9 wide, 15.6 high)
-            if fighters:
-                for (u0, u1) in ((-TW / 2, -walk / 2), (walk / 2, TW / 2)):
+            # the tower: the open gate goes through (9 wide; the vault's crown 15, solid from 15.6)
+            if open_k:
+                for (u0, u1) in ((-TW / 2, -CUT_W), (CUT_W, TW / 2)):
                     col.append(side_box(k, FAC_IN, FAC + TD, u0, u1, (0, TH)))
-                col.append(side_box(k, FAC_IN, FAC + TD, -walk / 2, walk / 2, (15.6, TH)))
+                col.append(side_box(k, FAC_IN, FAC + TD, -CUT_W, CUT_W, (15.6, TH)))
             else:
                 col.append(side_box(k, FAC_IN, FAC + TD, -TW / 2, TW / 2, (0, TH)))
             # the champions' plinths before the tower (uc +- 7, 11.6 out)
@@ -270,7 +282,8 @@ def collision(g):
 
 
 def lights(g):
-    """Eight lights: the four cover piers' fire bowls and the four gate towers' braziers (the rest is Neon)."""
+    """Eight lights (tests/arenamodel: the budget): the four cover piers' fire bowls and the four gate towers' braziers
+    (the rest is Neon; the main gate's passage is lit by its Neon lanterns and the fire baskets on its piers)."""
     fire, warm = '#FF9E52', '#FFBA6E'
     out = []
     for (x, y) in ((14.0, 9.0), (-14.0, -9.0), (-14.0, 9.0), (14.0, -9.0)):
