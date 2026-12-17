@@ -3073,6 +3073,9 @@ return {
 	["minimap.compass.e"] = "E",
 	["minimap.compass.s"] = "S",
 	["minimap.compass.w"] = "W",
+	-- S3 open world (audit R01 minimapa P7): the passes between regions (Logic/MinimapWorld.passes)
+	["minimap.pass.spalony_brod"] = "Spalony Bród",
+	["minimap.pass.popielne_schody"] = "Popielne Schody",
 	["menu.sellConfirm"] = "Pytaj przed sprzedażą cennych",
 	["menu.hotkeys"] = "Skróty klawiszowe",
 	["menu.keys.skills"] = "Umiejętności",

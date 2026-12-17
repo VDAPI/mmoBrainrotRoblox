@@ -46,6 +46,12 @@
 -- R01 znaczniki (owner 2026-12-15, docs/zespol/questy/R01/znaczniki.md P6-P7): the quest star stays on the disc's edge
 -- (faded a little) while the target is out of the disc or on another map (then towards the way out, MapRoute), and the
 -- led quest's hunting zone (UI/QuestZoneState) is outlined in the quest gold with "Wolf 3/8" on it.
+-- S3 open world (audit R01 minimapa P1 / P2 / P7, owner 2026-12-17), only with the prototype on (Data/WorldLayout):
+-- the lands of the open maps in reach live in one world layer that only moves when the region watcher changes the map
+-- (no rebuild, no flash on a walk), neighbours shaded behind a dashed border and named on the edge ("Mroczny Bór →"),
+-- the region's name at the top for 3 s after walking in, the walked ways as bright roads, passes as `pass` symbols,
+-- the outposts of every open map; the quest star (with "320 m"), the guide, party, boss, merchant and the nearest
+-- cleared outpost as edge arrows across regions, at most five (Logic/MinimapWorld). Off: everything as before.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -82,6 +88,7 @@ local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
+local MinimapWorld = require(ReplicatedStorage.Shared.Logic.MinimapWorld)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local NpcMarkState = require(script.Parent.Parent.Parent.NpcMarkState)
@@ -105,6 +112,9 @@ local WagonList = require(ReplicatedStorage.Shared.Logic.WagonList)
 local WanderingMerchant = require(ReplicatedStorage.Shared.Logic.WanderingMerchant)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local WorldPos = require(script.Parent.Parent.Parent.WorldPos)
+local WorldWays = require(ReplicatedStorage.Shared.Data.WorldWays)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -183,6 +193,7 @@ local PVP_FOE = UiPalette.zone.yellow
 local SKETCH_CATEGORY: { [string]: string } = { portal = "travel", cave = "cave", dungeon = "dungeon", node = "node" }
 local PRIORITY: { [string]: number } = {
 	travel = 40,
+	pass = 39, -- S3 open world (audit R01 minimapa P7): a pass between two regions
 	outpost = 38, -- map thread: an outpost with a wagon
 	cave = 40,
 	worldboss = 35,
@@ -192,6 +203,31 @@ local PRIORITY: { [string]: number } = {
 	npc = 20,
 	node = 10,
 }
+
+-- S3 open world (audit R01 minimapa P1 / P2 / P7), only with the prototype on (Data/WorldLayout.proto; off: the
+-- minimap draws as before): the lands of the open maps in reach stay built in one world layer that only moves when
+-- the region watcher changes the map, the neighbours faded behind a thin dashed border with their names on the edge,
+-- the walked ways as bright roads, one budget of edge arrows (Logic/MinimapWorld).
+local OPEN = WorldLayout.proto
+local NEIGHBOUR_DIM = 0.55 -- transparency of the shade over a neighbour's land (1 = no shade)
+local DASH_SEGMENT = 96 -- pixels of one dashed border piece (four dashes from one UIGradient)
+local DASH_WIDTH = 1
+local ROAD_MIN, ROAD_MAX = 4, 12 -- pixels of a walked way (its floor's width at the zoom, clamped)
+local REGION_NAME_TIME = 3 -- s: the region's name at the top of the disc after walking into it
+local LABEL_INSET = 12 -- pixels inside the visible radius where a neighbour's name sits
+-- the four dashes of a border piece: opaque, then clear, four times
+local DASHES = (function(): NumberSequence
+	local points = {}
+	for k = 0, 3 do
+		local t = k * 0.25
+		table.insert(points, NumberSequenceKeypoint.new(t, 0))
+		table.insert(points, NumberSequenceKeypoint.new(t + 0.124, 0))
+		table.insert(points, NumberSequenceKeypoint.new(t + 0.125, 1))
+		table.insert(points, NumberSequenceKeypoint.new(t + 0.249, 1))
+	end
+	table.insert(points, NumberSequenceKeypoint.new(1, 1))
+	return NumberSequence.new(points)
+end)()
 
 -- A fixed symbol before the declutter (owner 2026-10-20 "Mapa").
 type Candidate = {
@@ -346,6 +382,19 @@ local function Minimap(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 	}) :: Frame
 	canvas.Parent = holder
+	-- S3: the world layer (prototype on only): world studs * scale from its origin, placed for the current map; under
+	-- everything else of the canvas
+	local world: Frame? = nil
+	if OPEN then
+		local layer = Instance.new("Frame")
+		layer.Name = "World"
+		layer.BackgroundTransparency = 1
+		layer.Size = UDim2.fromOffset(0, 0)
+		layer.ZIndex = 0
+		layer.Visible = false
+		layer.Parent = canvas
+		world = layer
+	end
 	local rotating = State.Value({ "account", "settings", "minimapRotate" })
 	local northPosition = scope:Value(UDim2.new(0.5, 0, 0.5, -RIM_R))
 	-- Audit P4: the map's turn on screen (degrees, 0 = north up); the compass letters ride the rim with it.
@@ -439,12 +488,74 @@ local function Minimap(scope: Scope, props: Props): Instance
 	merchantArrow.TextStrokeTransparency = 0
 	merchantArrow.Visible = false
 	local partyPool: { TextLabel } = {}
+	local partyArrows: { TextLabel } = {} -- S3 (P2): party members past the disc (open world only)
 	for i = 1, 4 do
 		partyPool[i] = glyph(dynamic, "●", MAP.party, Vector2.zero, MARKER - 2, 5)
 		partyPool[i].Visible = false
 		onPlate(partyPool[i], Theme.tint(MAP.party))
 		UiArtState.decorate(partyPool[i], UiArt.mapIcon("party"), { size = NODE_ART + 2 })
+		local arrow = glyph(dynamic, "▲", MAP.party, Vector2.zero, 14, 8)
+		arrow.TextStrokeTransparency = 0
+		arrow.Visible = false
+		partyArrows[i] = arrow
 	end
+	-- S3 (P2): the nearest outpost with a wagon whose road is cleared, when it is past the disc
+	local outpostArrow = glyph(dynamic, "▲", MAP.catTravel, Vector2.zero, 14, 8)
+	outpostArrow.TextStrokeTransparency = 0
+	outpostArrow.Visible = false
+	-- S3 (P2): the quest star's distance while it sits on the edge ("320 m"), open world only
+	local questDistance = Instance.new("TextLabel")
+	questDistance.Name = "Distance"
+	questDistance.AnchorPoint = Vector2.new(0.5, 0)
+	questDistance.Position = UDim2.new(0.5, 0, 1, 1)
+	questDistance.Size = UDim2.fromOffset(44, Theme.TextSize.Tiny + 2)
+	questDistance.BackgroundTransparency = 1
+	questDistance.FontFace = Theme.Fonts.BodyBold
+	questDistance.TextSize = Theme.TextSize.Tiny
+	questDistance.TextColor3 = Theme.tint(MAP.quest)
+	questDistance.TextStrokeColor3 = Theme.Shade
+	questDistance.TextStrokeTransparency = 0.1
+	questDistance.ZIndex = 7
+	questDistance.Visible = false
+	questDistance.Parent = questStar
+	-- S3 (P1): the neighbours' names on the disc's edge (in the disc, upright: not turned with the map) and the
+	-- region's name at the top for a moment after walking into it
+	local function edgeText(name: string, size: number): TextLabel
+		local label = Instance.new("TextLabel")
+		label.Name = name
+		label.AutomaticSize = Enum.AutomaticSize.X
+		label.Size = UDim2.fromOffset(0, size + 4)
+		label.BackgroundColor3 = Theme.tint(MAP.plate)
+		label.BackgroundTransparency = 0.3
+		label.FontFace = Theme.Fonts.BodyBold
+		label.TextSize = size
+		label.TextColor3 = Theme.tint(MAP.label)
+		label.TextStrokeColor3 = Theme.Shade
+		label.TextStrokeTransparency = 0.4
+		label.ZIndex = 8
+		label.Visible = false
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 4)
+		corner.Parent = label
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft = UDim.new(0, 4)
+		padding.PaddingRight = UDim.new(0, 4)
+		padding.Parent = label
+		return label
+	end
+	local neighbourLabels: { TextLabel } = {}
+	if OPEN then
+		for i = 1, MinimapWorld.MAX_LABELS do
+			local label = edgeText(`Neighbour{i}`, Theme.TextSize.Tiny)
+			label.TextTransparency = 0.1
+			neighbourLabels[i] = label
+		end
+	end
+	local regionName = edgeText("RegionName", Theme.TextSize.Small)
+	regionName.AnchorPoint = Vector2.new(0.5, 0)
+	regionName.Position = UDim2.new(0.5, 0, 0, RING + 6)
+	regionName.TextColor3 = Theme.Brass.Bright
+	local regionToken = 0
 	-- P3 / P7: wanted players and remembered foes (in the disc: a plate; beyond it: an arrow on the edge)
 	local pvpPool: { TextLabel } = {}
 	local pvpArrows: { TextLabel } = {}
@@ -606,6 +717,211 @@ local function Minimap(scope: Scope, props: Props): Instance
 	end
 	readSpent()
 
+	-- The land of a map (S119: the painted map once loaded, same frame as the world map; 2026-12-08: only a picture of
+	-- the map as it is, without one the relief of its land once rendered; else the sketch) into `parent`, sized
+	-- sketch.size * s. `ask`: request the relief (only for the map the character is on: MapReliefState keeps few).
+	-- Returns whether the painted map shows and the relief it shows.
+	local function drawLand(
+		parent: Instance,
+		id: string,
+		sketch: MapSketch.Sketch,
+		s: number,
+		ask: boolean
+	): (boolean, Content?)
+		local frame = UiArt.paintedFrame(id)
+		local paintedKey = UiArt.map(id)
+		UiArtState.ensureKey(if frame then paintedKey else nil)
+		local look = if frame then UiArtState.lookNow(paintedKey) else nil
+		local painted = frame ~= nil and look ~= nil
+		if ask then
+			MapReliefState.request(id)
+		end
+		local relief = if painted then nil else MapReliefState.content(id)
+		if frame and look then
+			local corner = MapSketch.toPixel(sketch, s, frame.x0, frame.z0)
+			local image = Instance.new("ImageLabel")
+			image.Name = "Painted"
+			image.Position = UDim2.fromOffset(corner.X, corner.Y)
+			image.Size = UDim2.fromOffset(frame.size * s, frame.size * s)
+			image.BackgroundTransparency = 1
+			image.ScaleType = Enum.ScaleType.Stretch
+			image.ZIndex = 1
+			UiArtState.apply(image, look)
+			image.Parent = parent
+		elseif relief then
+			local x0, z0, side = MapRelief.frame(id)
+			local corner = MapSketch.toPixel(sketch, s, x0, z0)
+			local image = Instance.new("ImageLabel")
+			image.Name = "Relief"
+			image.Position = UDim2.fromOffset(corner.X, corner.Y)
+			image.Size = UDim2.fromOffset(side * s, side * s)
+			image.BackgroundTransparency = 1
+			image.ScaleType = Enum.ScaleType.Stretch
+			image.ImageContent = relief
+			image.ZIndex = 1
+			image.Parent = parent
+			MapSketch.draw(parent, sketch, s, MapSketch.overRelief)
+		else
+			MapSketch.draw(parent, sketch, s)
+		end
+		return painted, relief
+	end
+
+	-- S3 (audit R01 minimapa P1 / P7): the world layer. One land per open map in reach, built at the zoom and then only
+	-- moved with the layer when the map changes (no rebuild, no flash on a walk across a seam); a neighbour's land
+	-- under a shade, every land framed by a thin dashed line, the walked ways on top as bright roads.
+	type Land = { frame: Frame, dim: Frame, painted: boolean, relief: Content? }
+	local lands: { [string]: Land } = {}
+	local worldScale = 0
+	local roads: Frame? = nil
+	local function worldOn(id: string): boolean
+		return OPEN and world ~= nil and MinimapWorld.rectOf(id) ~= nil
+	end
+	-- a dashed line of `length` pixels from (x, y), along x (`vertical` false) or y, inside `parent`
+	local function dashedLine(parent: Instance, x: number, y: number, length: number, vertical: boolean)
+		local done = 0
+		while done < length do
+			local piece = math.min(DASH_SEGMENT, length - done)
+			local line = Instance.new("Frame")
+			line.Name = "Border"
+			line.BorderSizePixel = 0
+			line.BackgroundColor3 = Theme.tint(MAP.label)
+			line.BackgroundTransparency = 0.35
+			line.ZIndex = 6
+			if vertical then
+				line.Position = UDim2.fromOffset(x, y + done)
+				line.Size = UDim2.fromOffset(DASH_WIDTH, piece)
+			else
+				line.Position = UDim2.fromOffset(x + done, y)
+				line.Size = UDim2.fromOffset(piece, DASH_WIDTH)
+			end
+			local gradient = Instance.new("UIGradient")
+			gradient.Transparency = DASHES
+			gradient.Rotation = if vertical then 90 else 0
+			gradient.Parent = line
+			line.Parent = parent
+			done += DASH_SEGMENT
+		end
+	end
+	local function buildLand(id: string): boolean
+		local sketch = MapSketch.get(id)
+		local map = Maps.get(id)
+		if not sketch or not map or not world then
+			return false
+		end
+		local s = worldScale
+		local w, h = sketch.size.x * s, sketch.size.z * s
+		local land = Instance.new("Frame")
+		land.Name = id
+		land.Position = UDim2.fromOffset((map.offset.x - sketch.size.x / 2) * s, (map.offset.z - sketch.size.z / 2) * s)
+		land.Size = UDim2.fromOffset(w, h)
+		land.BackgroundColor3 = MapSketch.background(map.biome)
+		land.BorderSizePixel = 0
+		land.ZIndex = 1
+		land.Parent = world
+		local painted, relief = drawLand(land, id, sketch, s, id == currentMap)
+		local dim = Instance.new("Frame")
+		dim.Name = "Shade"
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.BackgroundColor3 = Theme.Shade
+		dim.BackgroundTransparency = NEIGHBOUR_DIM
+		dim.BorderSizePixel = 0
+		dim.ZIndex = 5
+		dim.Visible = id ~= currentMap
+		dim.Parent = land
+		dashedLine(land, 0, 0, w, false)
+		dashedLine(land, 0, h - DASH_WIDTH, w, false)
+		dashedLine(land, 0, 0, h, true)
+		dashedLine(land, w - DASH_WIDTH, 0, h, true)
+		lands[id] = { frame = land, dim = dim, painted = painted, relief = relief }
+		return true
+	end
+	-- P7: the walked ways (Data/WorldWays, no kinds yet: all of them trade roads), a dark verge under a bright floor
+	local function buildRoads()
+		if not world then
+			return
+		end
+		local layer = Instance.new("Frame")
+		layer.Name = "Roads"
+		layer.BackgroundTransparency = 1
+		layer.Size = UDim2.fromOffset(0, 0)
+		layer.ZIndex = 2
+		layer.Parent = world
+		roads = layer
+		local s = worldScale
+		for _, way in WorldWays do
+			local width = math.clamp(way.half * s, ROAD_MIN, ROAD_MAX)
+			for pass = 1, 2 do
+				local thick = if pass == 1 then width + 2 else width
+				for i = 2, #way.pts do
+					local a = Vector2.new(way.pts[i - 1][1], way.pts[i - 1][2]) * s
+					local b = Vector2.new(way.pts[i][1], way.pts[i][2]) * s
+					local delta = b - a
+					local piece = Instance.new("Frame")
+					piece.Name = way.id
+					piece.AnchorPoint = Vector2.new(0.5, 0.5)
+					piece.Position = UDim2.fromOffset((a.X + b.X) / 2, (a.Y + b.Y) / 2)
+					piece.Size = UDim2.fromOffset(delta.Magnitude + thick, thick)
+					piece.Rotation = math.deg(math.atan2(delta.Y, delta.X))
+					piece.BorderSizePixel = 0
+					piece.BackgroundColor3 = if pass == 1 then Theme.Shade else Theme.tint(MAP.npc)
+					piece.BackgroundTransparency = if pass == 1 then 0.45 else 0.1
+					piece.ZIndex = pass
+					piece.Parent = layer
+				end
+			end
+		end
+	end
+	-- Places the layer for the current map, swaps the shades, builds the lands in reach of the world point (px, pz;
+	-- nil: round the current map's centre) that are missing: all of them when `all`, else one a call (the tick).
+	local function syncWorld(at: Vector2?, all: boolean?)
+		local sketch = current
+		local map = Maps.get(currentMap)
+		if not world or not sketch or not map or not worldOn(currentMap) then
+			return
+		end
+		if worldScale ~= currentScale then
+			for _, land in lands do
+				land.frame:Destroy()
+			end
+			table.clear(lands)
+			if roads then
+				roads:Destroy()
+				roads = nil
+			end
+			worldScale = currentScale
+		end
+		if not roads then
+			buildRoads()
+		end
+		local origin = MapSketch.toPixel(sketch, currentScale, -map.offset.x, -map.offset.z)
+		world.Position = UDim2.fromOffset(origin.X, origin.Y)
+		world.Visible = true
+		for id, land in lands do
+			land.dim.Visible = id ~= currentMap
+		end
+		local point = at or Vector2.new(map.offset.x, map.offset.z)
+		local reach = INNER / currentScale + MinimapWorld.PREBUILD
+		for _, id in MinimapWorld.inRange(currentMap, point.X, point.Y, reach) do
+			if not lands[id] and buildLand(id) and not all then
+				break
+			end
+		end
+		MapReliefState.request(currentMap)
+	end
+	-- the relief or the painted picture of a built land appeared, sharpened or went: that land again
+	local function refreshLands()
+		for id, land in lands do
+			local frame = UiArt.paintedFrame(id)
+			local painted = frame ~= nil and UiArtState.lookNow(UiArt.map(id)) ~= nil
+			local relief = if painted then nil else MapReliefState.content(id)
+			if painted ~= land.painted or relief ~= land.relief then
+				land.frame:Destroy()
+				lands[id] = nil
+				buildLand(id)
+			end
+		end
+	end
 	local function redraw(force: boolean?)
 		local id = Fusion.peek(mapId) or ""
 		local s = Fusion.peek(scale)
@@ -615,7 +931,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end
 		currentLevel = playerLevel
 		for _, child in canvas:GetChildren() do
-			if child ~= dynamic then
+			if child ~= dynamic and child ~= world then
 				child:Destroy()
 			end
 		end
@@ -631,42 +947,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 			return
 		end
 		canvas.Size = UDim2.fromOffset(sketch.size.x * s, sketch.size.z * s)
-		-- S119: the painted map in the sketch's place once loaded (same frame as the world map), else the sketch.
-		-- 2026-12-08: only a picture of the map as it is; without one the relief of its land once rendered.
-		local frame = UiArt.paintedFrame(id)
-		local paintedKey = UiArt.map(id)
-		UiArtState.ensureKey(if frame then paintedKey else nil)
-		local look = if frame then UiArtState.lookNow(paintedKey) else nil
-		paintedShown = frame ~= nil and look ~= nil
-		MapReliefState.request(id)
-		local relief = if paintedShown then nil else MapReliefState.content(id)
-		reliefShown = relief
-		if frame and look then
-			local corner = MapSketch.toPixel(sketch, s, frame.x0, frame.z0)
-			local image = Instance.new("ImageLabel")
-			image.Name = "Painted"
-			image.Position = UDim2.fromOffset(corner.X, corner.Y)
-			image.Size = UDim2.fromOffset(frame.size * s, frame.size * s)
-			image.BackgroundTransparency = 1
-			image.ScaleType = Enum.ScaleType.Stretch
-			image.ZIndex = 1
-			UiArtState.apply(image, look)
-			image.Parent = canvas
-		elseif relief then
-			local x0, z0, side = MapRelief.frame(id)
-			local corner = MapSketch.toPixel(sketch, s, x0, z0)
-			local image = Instance.new("ImageLabel")
-			image.Name = "Relief"
-			image.Position = UDim2.fromOffset(corner.X, corner.Y)
-			image.Size = UDim2.fromOffset(side * s, side * s)
-			image.BackgroundTransparency = 1
-			image.ScaleType = Enum.ScaleType.Stretch
-			image.ImageContent = relief
-			image.ZIndex = 1
-			image.Parent = canvas
-			MapSketch.draw(canvas, sketch, s, MapSketch.overRelief)
+		if worldOn(id) then
+			-- S3: the lands live in the world layer (kept between maps); only it moves and its shades swap
+			local character = Players.LocalPlayer.Character
+			local body = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			syncWorld(if body then Vector2.new(body.Position.X, body.Position.Z) else nil, true)
 		else
-			MapSketch.draw(canvas, sketch, s)
+			if world then
+				world.Visible = false
+			end
+			paintedShown, reliefShown = drawLand(canvas, id, sketch, s, true)
 		end
 		-- Monster areas tinted by level difference (S20; S22: band of the nearest end of the range, ~30% fill,
 		-- level ranges at the closest zoom), under the icons.
@@ -767,16 +1057,37 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end
 		-- map thread (audit R01 teleporty P7): the outposts with a wagon (open world prototype), the world map's ⊕; one
 		-- whose road is not cleared yet faded
-		for _, marker in WagonList.markers(id, State.Get({ "character", "quests" })) do
-			add({
-				hint = marker.nameKey,
-				key = `outpost:{marker.id}`,
-				category = "outpost",
-				glyph = MapMarkers.byId.outpost.glyph,
-				p = MapSketch.toPixel(sketch, s, marker.x, marker.z),
-				priority = PRIORITY.outpost,
-				faded = not marker.open or nil,
-			})
+		-- S3: with the open world, the outposts of every open map (the neighbours' too, as the land shows them) and
+		-- the passes between regions (Logic/MinimapWorld.passes, the `pass` symbol)
+		local open = worldOn(id)
+		for _, markerMap in (if open then WorldLayout.PROTO_OPEN else { id }) :: { string } do
+			for _, marker in WagonList.markers(markerMap, State.Get({ "character", "quests" })) do
+				local mx, mz = MinimapWorld.toLocal(markerMap, marker.x, marker.z, id)
+				if mx and mz then
+					add({
+						hint = marker.nameKey,
+						key = `outpost:{marker.id}`,
+						category = "outpost",
+						glyph = MapMarkers.byId.outpost.glyph,
+						p = MapSketch.toPixel(sketch, s, mx, mz),
+						priority = PRIORITY.outpost,
+						faded = not marker.open or nil,
+					})
+				end
+			end
+		end
+		local centre = Maps.get(id)
+		for _, pass in (if open and centre then MinimapWorld.passes() else {}) :: { MinimapWorld.Pass } do
+			if centre then
+				add({
+					hint = pass.nameKey,
+					key = `pass:{pass.id}`,
+					category = "pass",
+					glyph = MapMarkers.byId.pass.glyph,
+					p = MapSketch.toPixel(sketch, s, pass.x - centre.offset.x, pass.z - centre.offset.z),
+					priority = PRIORITY.pass,
+				})
+			end
 		end
 		-- audit "Jaskinie" P1 (2026-12-15): in a cave the ★★ of the Elite IIs' fixed rooms (from the data, never whether
 		-- they live) and, at the closest zoom, the rooms' names where they cover no symbol
@@ -944,12 +1255,44 @@ local function Minimap(scope: Scope, props: Props): Instance
 	scope:Observer(hidden):onChange(redrawNow)
 
 	scope:Observer(mapId):onChange(redraw)
+	-- S3 (P1): walking into another region of the open world (no loading screen to name it) names it on the disc
+	local lastMap = Fusion.peek(mapId)
+	scope:Observer(mapId):onChange(function()
+		local now, before = Fusion.peek(mapId), lastMap
+		lastMap = now
+		if
+			type(now) ~= "string"
+			or type(before) ~= "string"
+			or not worldOn(now)
+			or not worldOn(before)
+			or not WorldPos.onFoot()
+		then
+			return
+		end
+		local map = Maps.get(now)
+		if not map then
+			return
+		end
+		regionName.Text = Text.now(map.nameKey)
+		regionName.Visible = true
+		regionToken += 1
+		local token = regionToken
+		task.delay(REGION_NAME_TIME, function()
+			if token == regionToken then
+				regionName.Visible = false
+			end
+		end)
+	end)
 	scope:Observer(scale):onChange(redraw)
 	scope:Observer(level):onChange(redraw)
 	scope:Observer(phoneScale):onChange(redrawNow)
 	-- S119: redraw only when this map's painted picture appears or goes (its file loaded, /icons glyph | art);
 	-- other pictures loading (portraits, banners) leave the disc alone, the decorated icons refresh themselves.
 	local function repaint()
+		if worldOn(currentMap) then
+			refreshLands()
+			return
+		end
 		local shown = UiArt.paintedFrame(currentMap) ~= nil and UiArtState.lookNow(UiArt.map(currentMap)) ~= nil
 		if shown ~= paintedShown then
 			currentMap = ""
@@ -960,6 +1303,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 	scope:Observer(IconState.Mode):onChange(repaint)
 	-- 2026-12-08: and when this map's relief appears, sharpens or goes
 	scope:Observer(MapReliefState.Ready):onChange(function()
+		if worldOn(currentMap) then
+			refreshLands()
+			return
+		end
 		local content = if paintedShown then nil else MapReliefState.content(currentMap)
 		if content ~= reliefShown then
 			currentMap = ""
@@ -1025,6 +1372,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local function at(x: number, z: number): Vector2
 				return MapSketch.toPixel(sketch, currentScale, x, z)
 			end
+			-- S3: with the open world, a point of another open map on this canvas (nil off it: the old ways stay)
+			local open = worldOn(currentMap)
+			local function atMap(pointMap: string, x: number, z: number): Vector2?
+				local lx, lz = MinimapWorld.toLocal(pointMap, x, z, currentMap)
+				return if lx and lz then at(lx, lz) else nil
+			end
+			-- S3 (P2): the edge arrows shown this tick (open world: one budget, Logic/MinimapWorld.pickArrows)
+			local edgeArrows: { { key: string, kind: string, distance: number, object: GuiObject } } = {}
+			local function edgeArrow(key: string, kind: string, object: GuiObject, p: Vector2)
+				if open then
+					local distance = (p - pixel).Magnitude / currentScale
+					table.insert(edgeArrows, { key = key, kind = kind, distance = distance, object = object })
+				end
+			end
+			if open then
+				syncWorld(Vector2.new(root.Position.X, root.Position.Z))
+			end
 			-- Quest target (S11)
 			local target = Fusion.peek(QuestTrack.Target)
 			local hide = Fusion.peek(hidden)
@@ -1044,8 +1408,11 @@ local function Minimap(scope: Scope, props: Props): Instance
 				and target.z ~= nil
 				and Fusion.peek(QuestTrack.Tracked) == true
 			then
+				local across = if open and not showQuest then atMap(target.map, target.x, target.z) else nil
 				if showQuest then
 					questPoint, questHere = at(target.x, target.z), true
+				elseif across then
+					questPoint, questHere = across, true -- S3: the target itself, on the next region
 				else
 					local exit = MapRoute.nextExit(currentMap, target.map, MapSketch.isBuilt)
 					if exit then
@@ -1062,6 +1429,21 @@ local function Minimap(scope: Scope, props: Props): Instance
 				questStar.TextTransparency = if pinned then 0.25 else 0
 				questStar.BackgroundTransparency = if pinned then 0.3 else 0.08
 				table.insert(liveHints, { p = p, key = "worldmap.cat.objective" })
+				-- S3 (P2): on the edge with its distance
+				questDistance.Visible = open and pinned and questHere
+				if questDistance.Visible then
+					local meters = MinimapWorld.meters((questPoint - pixel).Magnitude / currentScale)
+					questDistance.Text = Text.now("worldmap.edge.distance", { n = meters })
+					-- on the side towards the disc's centre (never cut by the rim)
+					local below = (questPoint - pixel).Y < 0
+					questDistance.AnchorPoint = Vector2.new(0.5, if below then 0 else 1)
+					questDistance.Position = if below then UDim2.new(0.5, 0, 1, 1) else UDim2.new(0.5, 0, 0, -1)
+				end
+				if pinned then
+					edgeArrow("quest", "quest", questStar, questPoint)
+				end
+			else
+				questDistance.Visible = false
 			end
 			-- R01 znaczniki: the led quest's hunting zone on this map
 			local huntZone = Fusion.peek(QuestZoneState.Zone)
@@ -1083,9 +1465,13 @@ local function Minimap(scope: Scope, props: Props): Instance
 			-- Guide target (S25): the target itself, or an arrow on the edge when it is out of view / elsewhere.
 			local nav = Fusion.peek(NavTarget.Target)
 			local navPoint: Vector2? = nil
+			local navAcross = false -- S3: the target on another open map, drawn where it is
 			if nav then
+				local across = if open and nav.map ~= currentMap then atMap(nav.map, nav.x, nav.z) else nil
 				if nav.map == currentMap then
 					navPoint = at(nav.x, nav.z)
+				elseif across then
+					navPoint, navAcross = across, true
 				else
 					local exit = MapRoute.nextExit(currentMap, nav.map, MapSketch.isBuilt)
 					if exit then
@@ -1094,7 +1480,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				end
 			end
 			local inView = navPoint ~= nil and (navPoint - pixel).Magnitude <= EDGE
-			navGlyph.Visible = navPoint ~= nil and nav ~= nil and nav.map == currentMap and inView
+			navGlyph.Visible = navPoint ~= nil and nav ~= nil and (nav.map == currentMap or navAcross) and inView
 			navArrow.Visible = navPoint ~= nil and not navGlyph.Visible
 			if navPoint then
 				if navGlyph.Visible then
@@ -1109,6 +1495,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local edge = pixel + unit * math.min(EDGE, direction.Magnitude)
 						navArrow.Position = UDim2.fromOffset(edge.X, edge.Y)
 						navArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
+						edgeArrow("guide", "guide", navArrow, navPoint)
 					end
 				end
 			end
@@ -1142,23 +1529,38 @@ local function Minimap(scope: Scope, props: Props): Instance
 				for _, member in party.members do
 					if
 						member.id ~= Players.LocalPlayer.UserId
-						and member.map == currentMap
+						and (member.map == currentMap or (open and WorldLayout.isOpen(member.map)))
 						and usedParty < #partyPool
 					then
 						usedParty += 1
+						-- party positions are world studs: the same sum puts a member on the next region (S3)
 						local p = at(member.x - map.offset.x, member.z - map.offset.z)
+						local direction = p - pixel
+						-- S3 (P2): past the disc an arrow on its edge instead (open world only)
+						local away = open and direction.Magnitude > EDGE
 						partyPool[usedParty].Position = UDim2.fromOffset(p.X, p.Y)
-						partyPool[usedParty].Visible = true
-						table.insert(liveHints, {
-							p = p,
-							text = if type(member.name) == "string" then member.name else nil,
-							key = "worldmap.cat.party",
-						})
+						partyPool[usedParty].Visible = not away
+						local arrow = partyArrows[usedParty]
+						arrow.Visible = away
+						if away then
+							local unit = direction.Unit
+							local edge = pixel + unit * EDGE
+							arrow.Position = UDim2.fromOffset(edge.X, edge.Y)
+							arrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
+							edgeArrow(`party{usedParty}`, "party", arrow, p)
+						else
+							table.insert(liveHints, {
+								p = p,
+								text = if type(member.name) == "string" then member.name else nil,
+								key = "worldmap.cat.party",
+							})
+						end
 					end
 				end
 			end
 			for i = usedParty + 1, #partyPool do
 				partyPool[i].Visible = false
+				partyArrows[i].Visible = false
 			end
 			-- P3 / P7: wanted players and remembered foes on this map
 			local pvpMarks = State.Get({ "pvpMarks" })
@@ -1234,7 +1636,11 @@ local function Minimap(scope: Scope, props: Props): Instance
 			end
 			-- S149b: the world boss while it wakes, fights or has just fallen
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
-			local bossPoint = if WorldBoss.markerLive(boss) and boss.map == currentMap then at(boss.x, boss.z) else nil
+			local bossPoint = if not WorldBoss.markerLive(boss)
+				then nil
+				elseif boss.map == currentMap then at(boss.x, boss.z)
+				elseif open then atMap(boss.map, boss.x, boss.z)
+				else nil
 			local bossIn = bossPoint ~= nil and (bossPoint - pixel).Magnitude <= EDGE
 			bossGlyph.Visible = bossIn
 			bossArrow.Visible = bossPoint ~= nil and not bossIn
@@ -1252,15 +1658,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 						bossArrow.Position = UDim2.fromOffset(edge.X, edge.Y)
 						bossArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
 						bossArrow.TextTransparency = fade
+						edgeArrow("boss", "boss", bossArrow, bossPoint)
 					end
 				end
 			end
 			-- S159w: the wandering merchant
 			local visit = WanderingMerchant.current(Clock.now())
-			local merchantPoint = if visit
-					and not hide.shop
-					and visit.spot.map == currentMap
-				then at(visit.spot.x, visit.spot.z)
+			local merchantPoint = if not visit or hide.shop
+				then nil
+				elseif visit.spot.map == currentMap then at(visit.spot.x, visit.spot.z)
+				elseif open then atMap(visit.spot.map, visit.spot.x, visit.spot.z)
 				else nil
 			local merchantIn = merchantPoint ~= nil and (merchantPoint - pixel).Magnitude <= EDGE
 			merchantGlyph.Visible = merchantIn
@@ -1276,6 +1683,65 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local edge = pixel + unit * EDGE
 						merchantArrow.Position = UDim2.fromOffset(edge.X, edge.Y)
 						merchantArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
+						edgeArrow("merchant", "merchant", merchantArrow, merchantPoint)
+					end
+				end
+			end
+			-- S3 (P2): the nearest outpost with a cleared road, past the disc (its symbol shows it inside)
+			local outpostPoint: Vector2? = nil
+			if open and not hide.outpost then
+				local quests = State.Get({ "character", "quests" })
+				local best = math.huge
+				for _, markerMap in WorldLayout.PROTO_OPEN do
+					for _, marker in WagonList.markers(markerMap, quests) do
+						local p = if marker.open then atMap(markerMap, marker.x, marker.z) else nil
+						if p and (p - pixel).Magnitude < best then
+							outpostPoint, best = p, (p - pixel).Magnitude
+						end
+					end
+				end
+			end
+			outpostArrow.Visible = outpostPoint ~= nil and (outpostPoint - pixel).Magnitude > EDGE
+			if outpostPoint and outpostArrow.Visible then
+				local unit = (outpostPoint - pixel).Unit
+				local edge = pixel + unit * EDGE
+				outpostArrow.Position = UDim2.fromOffset(edge.X, edge.Y)
+				outpostArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
+				outpostArrow.TextColor3 = MapSymbol.color("outpost")
+				edgeArrow("outpost", "outpost", outpostArrow, outpostPoint)
+			end
+			-- S3 (P2): at most MinimapWorld.MAX_ARROWS arrows, the more important first (open world only)
+			if open and #edgeArrows > MinimapWorld.MAX_ARROWS then
+				local keep = MinimapWorld.pickArrows(edgeArrows :: any)
+				for _, entry in edgeArrows do
+					if not keep[entry.key] then
+						entry.object.Visible = false
+					end
+				end
+			end
+			-- S3 (P1): the neighbours' names on the disc's edge, towards their land (turned with the map, upright)
+			local labels = if open
+				then MinimapWorld.labels(currentMap, root.Position.X, root.Position.Z, INNER / currentScale)
+				else {}
+			for i, label in neighbourLabels do
+				local entry = labels[i]
+				local neighbour = if entry then Maps.get(entry.id) else nil
+				label.Visible = neighbour ~= nil and not Fusion.peek(labelsCovered)
+				if entry and neighbour then
+					local unit = turned(Vector2.new(entry.dx, entry.dz).Unit, holder.Rotation)
+					local arrow = MinimapWorld.arrowGlyph(unit.X, unit.Y)
+					local name = Text.now(neighbour.nameKey)
+					local at_ = Vector2.new(SIZE / 2, SIZE / 2) + unit * (INNER - LABEL_INSET)
+					label.Position = UDim2.fromOffset(at_.X, at_.Y)
+					if unit.X > 0.4 then
+						label.AnchorPoint = Vector2.new(1, 0.5)
+						label.Text = `{name} {arrow}`
+					elseif unit.X < -0.4 then
+						label.AnchorPoint = Vector2.new(0, 0.5)
+						label.Text = `{arrow} {name}`
+					else
+						label.AnchorPoint = Vector2.new(0.5, if unit.Y < 0 then 0 else 1)
+						label.Text = `{name} {arrow}`
 					end
 				end
 			end
@@ -1820,6 +2286,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			holder,
+			neighbourLabels :: any, -- S3 (P1)
+			regionName,
 			-- S25: click / tap = the world map, centred on the player. Audit P5 / P8: the wheel over it zooms, the
 			-- pointer over it names the symbol beneath (worked out from the drawing, so the button may stay on top).
 			scope:New("TextButton")({
