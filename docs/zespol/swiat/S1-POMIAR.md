@@ -51,3 +51,12 @@ komórkach), potem S2.
 na lądzie krainy, znikają tylko portale z `WorldLayout`, bez prototypu `Data/Portals` jak dziś. Wysokości na styku
 miasto/Łąki i w Wilczym Wąwozie są „pending” (linia `[pending]` w wyjściu), dopóki kanion Łąk nie dochodzi do brzegu
 mapy, a `Logic/PassTerrain` nie istnieje; potem test sam sprawdza styk (≤ 2 study) i spadek drogi (< 35°).
+
+## Wynik 2026-12-17 (Studio, PC właściciela)
+- Start: prototyp 24,0 s / bez prototypu 23,8 s (+1%); wszystko zbudowane 57,8 / 56,1 s; najdłuższy bieg bez pauzy
+  1,81 / 1,74 s (Bór); pamięć serwera ~6,1 / 6,2 GB; części 18 614 / 18 667. Wąwóz (PassWriter): 2,3 s.
+- Spacer 203 s, 3967 st. (brama wschodnia → Łąki, brama NW → Wilczy Wąwóz → Bór): FPS p50 63, p5 29; 46 klatek > 50 ms
+  (część to teleporty testu). Bez błędów w konsoli.
+- Przejścia przechodzą pieszo bez portalu; Łąki i Bór rozpoznane (strefy „Polana Królików”, „Serce Puszczy”).
+- Próg „start < 15 s” był za ostry: sama gra bez prototypu ma 24 s. Liczy się +30% względem wyłączonego: spełnione.
+  Telefon niesprawdzony.
