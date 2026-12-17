@@ -116,3 +116,38 @@ A2 zastępuje A (ten sam dom, ganek, wnętrze i prefiksy). Wpisy z sekcji A obow
 - `vA_1..4.png`, `vB_1..4.png` (Cycles 32 próbki, 1280 × 800): 1 front 3/4 z oczu gracza, 2 kamera gry z góry ok. 35°,
   3 sylwetka na jasnym tle, 4 wnętrze (bez `dach_`). Tło (trawa, rzeka, sąsiednie domy, sosny, góry, mgła) i jedno
   światło „Ambient” we wnętrzu są tylko w renderze. Poza tym są dokładnie światła z listy wyżej.
+
+## Wersja A3: „to nie młyn” (`vA3.glb`, `build.py A3`)
+A3 zastępuje A2 (ten sam dom, ganek, wnętrze, prefiksy). Wpisy z A i A2 obowiązują poza tym, co niżej.
+- Budżet: **23 838 trójkątów** (limit ≤ 25 000), 72 siatki, **7 PointLight** (limit ≤ 8). Bounds x −12.5..17.6,
+  y −14.6..19.7, z −4.6..27.3.
+- **Koło `kolo_*`: środek (13.5, 0.8, 3.6), promień 6.5, szerokość 3.0** (x 12.0..15.0). W GLB origin węzłów `kolo_*` =
+  **(13.5, 3.6, −0.8)**. Oś od x 5.15 do 17.6, filar z łożem x 15.7..17.3 (y −0.4..2.0), latarnia filara (16.9, −0.2, 3.8).
+  Koło paleczne, `wal_a_*`, `zarna_a_*` bez zmian (wewnątrz). Koło stoi 6.5 od ściany wschodniej: na sylwetce
+  z boku jest poza obrysem domu.
+- **Koryto** na kozłach: x 12.2..14.8 (połowa szerokości 1.3), dno z 10.35 nad kołem (y −0.3..2.2), potem wznosi się
+  o 3 do y 9 i biegnie do y 17 (dno z ≈ 13.5), kończy się skrzynią wodną x 11.6..15.4, y 17..19.6, z 13.3..15.7 na
+  4 słupach. Zastawka z dźwignią na y 15.2. Kozły w rzece na y 5.2 / 9.4 / 13.2 / 16.4 (kolizja: słupy).
+- **Woda `woda_*`: Transparency 0.45, CanCollide false** (dotyczy `woda__Glass` i `woda_strumien__Glass`).
+  `woda_strumien__Glass` (#A9C8D8, Glass): łuk z wargi koryta na kubły w górnym kwadrancie (y −0.3 → −3.0,
+  z ≈ 10.9 → 7.3), szerokość 1.6–1.7 (węższy niż koło 3.0), plus wąska struga (0.5) spod koła do wody na y ≈ −3.6.
+  Piana `piana__SmoothPlastic` (bez kolizji) pod strugą, przy kole i pod skrzynią. Szprychy z kamery gry nie są zasłonięte.
+- **Nabrzeże i filar**: `kamien_nabrzeze__Cobblestone` (#6C6A66, 2 tony ciemniej niż parter) na koronie i ścianie
+  nabrzeża oraz filarze koła, pas wilgoci `kamien_nabrzeze_mokry__Slate` (#43443F) do z ≈ −2.
+- **Worki**: pękate, kanciaste (przekrój „squircle”), szer. : gł. : wys. ≈ 1 : 0.8 : 1.2, osiadłe i przechylone,
+  krótki wiązany czubek (sznurek `lina__Fabric` + supeł), bez stożka i bez opaski; na stojących płaski znak
+  `worki_pas__Fabric` z przodu.
+- **Mąka**: niskie wypukłe kopczyki w 3 odcieniach: `maka_ciemna__SmoothPlastic` (#D3CBBB, brzeg),
+  `maka__SmoothPlastic` (#E4DFD3), `maka_jasna__SmoothPlastic` (#F1EEE7, wierzch). Bez kolizji.
+- **Wycieraczka** `wycieraczka__Fabric` (#3A2A1F) przed schodkami ganku (x −3.1..−0.5, y −10.65..−9.45) zamiast
+  jasnych płyt ścieżki. Bez kolizji.
+- **Zachód (róg ulicy)**: kamień młyński R 1.6 oparty o ścianę zachodnią (środek ≈ (−9.9, −2.7, 1.65)), obok 2 worki,
+  kamień z mchem i mąka. Kolizja: walec R 1.6 albo blok 0.6 × 3.2 × 3.2.
+- **Tył**: wiata x −8.6..−2.4, y 7..11 (słupy na y 11, okap z ≈ 6.1, przy ścianie z ≈ 8.4), pod nią stosy worków
+  (x −8.3..−4.9, y 8.0..10.4) i 2 worki; lukarna z wysięgnikiem nad tylną ścianą (x −2.6..0.6, z 15.3..18.7, `dach_`),
+  bloczek i lina z workiem w powietrzu (−1.0, 9.45, z 7.75..9.3), paleta z workami pod nią (−1.0, 9.45).
+  Kolizja: słupy wiaty, stosy worków (bloki), paleta. Lukarna i wysięgnik bez kolizji (dach).
+- **Światła A3 (7 PointLight, 255,186,110)**: jak A2 (latarnia filara teraz (16.9, −0.2, 3.8)) + latarnia pod wiatą
+  (−2.7, 10.45, 4.6) zasięg 12, Brightness 1.4.
+- Rendery: `vA3_1..5.png`: 1 front 3/4 z oczu gracza, 2 kamera gry, 3 sylwetka z boku (z SE, 52/−58), 4 wnętrze,
+  5 tył/zachód z ulicy (z ok. 34, wysokość oczu 6).
