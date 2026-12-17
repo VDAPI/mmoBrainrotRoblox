@@ -8192,3 +8192,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (zakręca, `into = "edge"`) ku przyszłemu wybrzeżu. Pola na ridge'u miasta nie stoją (pastwisko, widok; budżet shell
   pierścienia 1200), za to w Podgórzu (Kamionka) i na Owczych Pastwiskach. Ziemie biorą otwarty wariant sąsiada
   (`LandTerrain.openRegion`), także w Lune.
+- 2026-12-17 (miasto R07, Most Kupiecki): uwaga właściciela „lepiej sam most”: art `miasto.mosty v03`
+  (gałąź `zespol/miasto/mosty-v3`) bez dwóch kramów na garbie (kostka i pilastry attyki na ich miejscu); pozostałe
+  cztery mosty jak v02. `BridgeModels` (kolizja Kupieckiego bez skrzynek kramów) i `KitColors` przeliczone.
