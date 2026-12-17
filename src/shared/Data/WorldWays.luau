@@ -60,9 +60,10 @@ local WorldWays: { Way } = {
 	{
 		-- city north-west gate (Brama Wąwozu, -407, -288) -> Wolf Gorge -> Duskwood's new south canyon (map offset
 		-- -400, -1952: its land's south edge near local z 810 = world -1142). Points 1-3 follow the city's road to the
-		-- dip under the upper town, 4-10 the gorge (the city's square ends at z -600 on segment 6, the strip only the
-		-- gorge writes runs from there to Duskwood's written square), 11-14 the canyon through Duskwood's rim; the last
-		-- point stands on its forest floor. The shape of the ground: Data/Terrain/Passes, Logic/PassTerrain.
+		-- dip under the upper town, 4-6 the cut through the city's northern ridge (the city's square ends at z -600 on
+		-- segment 6), 6-10 Podgórze's road over the meadow (owner 2026-12-17: the land Data/Lands foothills, no gorge
+		-- strip there any more), 10-14 the canyon through Duskwood's rim; the last point stands on its forest floor.
+		-- The shape of the ground: Data/Terrain/Passes, Logic/PassTerrain (Duskwood), Logic/TownWays (the city), Data/Lands/foothills.
 		id = "wilczy_wawoz",
 		minLevel = 20,
 		from = "city",
@@ -74,9 +75,9 @@ local WorldWays: { Way } = {
 			{ -528, -410 },
 			{ -520, -500 },
 			{ -566, -592 },
-			{ -612, -680 },
-			{ -596, -772 },
-			{ -528, -850 },
+			{ -560, -680 },
+			{ -540, -770 },
+			{ -514, -850 },
 			{ -498, -936 },
 			{ -476, -1022 },
 			{ -452, -1092 },
@@ -86,6 +87,8 @@ local WorldWays: { Way } = {
 		half = 16,
 		-- from the gorge's mouth under the city's ridge to the canyon's mouth in Duskwood's rim
 		blend = { 0.3, 0.88 },
+		-- owner 2026-12-17: the city's cutting (Logic/TownWays) through the low ridge to Podgórze's road
+		seamY = 12.6,
 	},
 	{
 		-- S2: Duskwood's east side -> Spalony Bród (a burnt ford over a canyon river) -> Ashen's west side (Duskwood x
@@ -287,36 +290,29 @@ local WorldWays: { Way } = {
 		-- round the switch point (0.61, the middle of the gap between the squares), deep in the rock
 		blend = { 0.5, 0.71 },
 	},
-	-- S4 (owner: the Meadows round the city like map v4): the city's west and south gates open onto Mill Vale, the
-	-- Meadows' land south of the city (Data/Lands, Data/Lands/millvale). Each way is the city's side only: from the
-	-- gate through a cutting in the outer hills (Logic/TownWays) to the seam at z 600, crossed straight south at the
-	-- seam height; the land's roads run on from there (Logic/LandTerrain blends the city's edge into them).
+	-- S4 (owner: the Meadows round the city like map v4): the city's west and south gates open onto the Meadows' lands
+	-- (Data/Lands). Each way is the city's side only: from the gate through a cutting in the outer ground
+	-- (Logic/TownWays) to the seam, crossed straight at the seam height; the land's roads run on from there
+	-- (Logic/LandTerrain blends the city's edge into them).
 	{
-		-- Brama Wilcza (W gate, -458, 44): over the drawbridge and west along the gate road between the fields, south
-		-- past their west edge (x -558) down the outer hills, crossing the seam at x -466 (the Wolf Road on)
+		-- Brama Wilcza (W gate, -458, 44): over the drawbridge and west along the gate road between the fields to the
+		-- seam at x -600 (owner 2026-12-17: onto Owcze Pastwiska, Data/Lands sheepdowns, straight west; its Shepherds'
+		-- Road runs on to the crossroads, south into Mill Vale's Wolf Road and north to Podgórze)
 		id = "brama_wilcza",
 		minLevel = 1,
 		from = "city",
 		to = "meadows",
-		land = "millvale",
+		land = "sheepdowns",
 		pts = {
 			{ -458, 44 },
 			{ -490, 54 },
 			{ -514, 64 },
 			{ -566, 62 },
-			{ -576, 100 },
-			{ -566, 140 },
-			{ -548, 200 },
-			{ -546, 300 },
-			{ -540, 400 },
-			{ -520, 480 },
-			{ -490, 540 },
-			{ -470, 580 },
-			{ -466, 600 },
-			{ -466, 648 },
+			{ -600, 60 },
+			{ -648, 60 },
 		},
 		half = 10,
-		blend = { 0.85, 0.98 },
+		blend = { 0.6, 0.95 },
 		seamY = 10,
 	},
 	{

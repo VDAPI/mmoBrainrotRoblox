@@ -201,6 +201,9 @@ export type Variant = {
 	ramps: { Ramp },
 	halfCap: number?, -- the land's square is never larger than this (nil: as the rim says)
 	clear: { { number } }, -- { x, z, r }: scenery keeps off (the canyon's new floor)
+	-- owner 2026-12-17: the west edge is open onto the city's square (no rim from the north-west mountains to the reed
+	-- lobe); within this many studs of it the ground blends into the city's edge (Logic/MeadowsTerrain). nil: shut
+	westSeam: number?,
 }
 
 local function seamY(): number
@@ -217,26 +220,31 @@ local function variant(on: boolean): Variant
 		return { rim = rim, ramps = BASE_RAMPS, halfCap = nil, clear = {} }
 	end
 	local y = seamY()
-	-- the canyon from the timber gate past the old portal spot to the edge (-1008, 48) and on into the city's square
 	local edge = { -MAP_HALF, 48 }
 	local beyond = { -MAP_HALF - SEAM_RUN, 54 }
 	local open = table.clone(rim)
-	open.canyons = {
-		{
-			half = 15,
-			pts = {
-				{ -730, 0 },
-				{ -800, -4 },
-				{ -860, 3 },
-				{ CITY_PORTAL[1] - 14, CITY_PORTAL[2] },
-				{ -944, 20 },
-				{ -978, 40 },
-				edge,
-				beyond,
-			},
-		},
-		rim.canyons[2],
-	}
+	-- owner 2026-12-17 ("Szepczące Łąki all round the city"): no rim along the west edge between the north-west
+	-- mountains (they stay over the smugglers' tunnel, their foot at about z -470) and the reed lobe south of the
+	-- city's corner: the outline runs out past the square's edge there (x -1100), so the meadow runs on into the city's
+	-- outer fields (the ground blends into the city's edge, `westSeam`) and the old canyon is a road over open land
+	local outline: { { number } } = { { -1100, -446 } }
+	local from = 0
+	for i, p in rim.outline do
+		if p[1] == -792 and p[2] == -470 then
+			from = i
+		end
+	end
+	assert(from > 0, "meadows rim: the north-west corner's point moved")
+	for i = from, #rim.outline do
+		local p = rim.outline[i]
+		table.insert(outline, p)
+		if p[1] == -840 and p[2] == 610 then
+			break
+		end
+	end
+	table.insert(outline, { -1100, 640 })
+	open.outline = outline
+	open.canyons = { rim.canyons[2] }
 	open.calm = table.clone(rim.calm)
 	table.insert(open.calm, { -950, 24, 80 })
 	table.insert(open.calm, { edge[1], edge[2], 70 })
@@ -256,6 +264,7 @@ local function variant(on: boolean): Variant
 	return {
 		rim = open,
 		ramps = ramps,
+		westSeam = 96,
 		halfCap = MAP_HALF,
 		clear = {
 			{ -900, 0, 26 },
@@ -273,6 +282,7 @@ return table.freeze({
 	-- open world S1: either layout's rim, ramps, land cap and scenery clearings (the module's own are the live one's)
 	variant = variant,
 	halfCap = proto.halfCap,
+	westSeam = proto.westSeam,
 	clear = proto.clear,
 	seed = 26,
 	-- the edge of the land (Logic/MapRim) and the two portals' places (Data/Portals reads them)

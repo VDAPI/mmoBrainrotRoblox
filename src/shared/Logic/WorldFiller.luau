@@ -70,13 +70,10 @@ function WorldFiller.written(on: boolean?): { Rect }
 				table.insert(list, { id = id, x1 = at.x - near, z1 = at.z - near, x2 = at.x + far, z2 = at.z + far })
 			end
 		end
+		-- a land's writer clips its blocks to its rectangle plus the margin exactly (World/LandWriter: no overshoot)
 		for _, land in Lands.active(layout) do
-			local far = WorldFiller.writtenMax(land.half, WorldFiller.MARGIN)
-			local near = land.half + WorldFiller.MARGIN
-			table.insert(
-				list,
-				{ id = land.id, x1 = land.x - near, z1 = land.z - near, x2 = land.x + far, z2 = land.z + far }
-			)
+			local mx, mz = land.hx + WorldFiller.MARGIN, land.hz + WorldFiller.MARGIN
+			table.insert(list, { id = land.id, x1 = land.x - mx, z1 = land.z - mz, x2 = land.x + mx, z2 = land.z + mz })
 		end
 	end
 	writtenCache[layout] = list

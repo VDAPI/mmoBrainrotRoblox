@@ -1,5 +1,6 @@
 --!strict
--- Builds of a land of the open world (Data/Lands): what stands on Mill Vale (Data/Lands/millvale), land-relative like
+-- Builds of a land of the open world (Data/Lands): what stands on Mill Vale (Data/Lands/millvale; the lands of the ring
+-- round the city: Logic/LandGenRing), land-relative like
 -- its terrain (Logic/LandTerrain). Pure and deterministic; World/LandWriter builds every Build's shell and detail on
 -- the server (a land has no client detail controller yet) and the big trees' shells.
 --
@@ -14,9 +15,10 @@
 -- Also the land's zones (name banners), name signs and respawn points for the writer.
 
 local FarmBuild = require("./FarmBuild")
+local LandGenRing = require("./LandGenRing")
+local LandKit = require("./LandKit")
 local Farmland = require("./Farmland")
 local Flora = require("./WorldGen/Flora")
-local Houses = require("./TownGen/Houses")
 local LandTerrain = require("./LandTerrain")
 local Palette = require("./TownGen/Palette")
 local Structures = require("./WorldGen/Structures")
@@ -60,97 +62,12 @@ local function millvale(): Gen
 	local data = LandTerrain.data("millvale")
 	local S = data.sites
 	local ground = L.height
-	local ctx = WorldKit.new("meadows", ground)
-	local out: { Build } = {}
-	local clear: { Clear } = {}
-	local signs: { Sign } = {}
-
-	-- A name sign by the road near (x, z): the nearest dry, gentle point 3 to 6 studs off the road's edge.
-	local function sign(x: number, z: number, nameKey: string)
-		local bx, bz, best = x, z, math.huge
-		for dx = -30, 30, 2 do
-			for dz = -30, 30, 2 do
-				local px, pz = x + dx, z + dz
-				local rd = T.roadDistance(px, pz)
-				local d = dx * dx + dz * dz
-				if
-					d < best
-					and rd >= 3
-					and rd <= 6
-					and T.streamDistance(px, pz) > 8
-					and not L.isWater(px, pz)
-					and L.slope(px, pz) < 0.15
-				then
-					bx, bz, best = px, pz, d
-				end
-			end
-		end
-		-- the board faces the road
-		local e = 2
-		local gx = T.roadDistance(bx + e, bz) - T.roadDistance(bx - e, bz)
-		local gz = T.roadDistance(bx, bz + e) - T.roadDistance(bx, bz - e)
-		table.insert(signs, { x = bx, z = bz, rot = facing(-gx, -gz), nameKey = nameKey })
-	end
-
-	local function keep(x: number, z: number, r: number)
-		table.insert(clear, { x, z, r })
-	end
-
-	-- A thatched cottage (or a barn: style "craft") of the city generator, front facing `rot`.
-	local function cottage(name: string, x: number, z: number, rot: number, w: number, d: number, style: string?): Build
-		local bp, at = Houses.build({
-			id = name,
-			kind = style or "cottage",
-			style = style or "cottage",
-			x = x,
-			z = z,
-			w = w,
-			d = d,
-			rot = rot,
-			floors = 1,
-			seed = WorldKit.seed(name, x, z),
-		}, ground)
-		keep(x, z, math.max(w, d) * 0.75 + 4)
-		local b: Build = { name = name, bp = bp, at = at, tag = "home" }
-		table.insert(out, b)
-		return b
-	end
-
-	-- A kit prop at a local point of a Build (its model if the kit has one, else the fallback pieces).
-	local function prop(b: Build, key: string, lx: number, lz: number, s: number, fallback: (bp: any, y: number) -> ())
-		local y = WorldKit.gy(ctx, b, lx, lz)
-		b.bp:beginProp(key, lx, y, lz, s, "shell")
-		fallback(b.bp, y)
-		b.bp:endKit()
-	end
-
-	-- A fence from local a to b of a Build: posts every ~4 studs on the ground, two rails.
-	local function fence(b: Build, ax: number, az: number, bx: number, bz: number)
-		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
-		local n = math.max(1, math.floor(len / 4 + 0.5))
-		local prev: { number }? = nil
-		for k = 0, n do
-			local t = k / n
-			local x, z = ax + (bx - ax) * t, az + (bz - az) * t
-			local y = WorldKit.gy(ctx, b, x, z)
-			b.bp:box(0.4, 3.2, 0.4, x, y + 1.4, z, o(Palette.timber[1], "detail", { col = false }))
-			if prev then
-				for _, h in { 1.1, 2.3 } do
-					b.bp:beam(
-						prev[1],
-						prev[2] + h,
-						prev[3],
-						x,
-						y + h,
-						z,
-						0.25,
-						o(Palette.timber[2], "detail", { col = false })
-					)
-				end
-			end
-			prev = { x, y, z }
-		end
-	end
+	local K = LandKit.new(L, "meadows")
+	local ctx = K.ctx
+	local out: { Build } = K.out
+	local clear: { Clear } = K.clear
+	local signs: { Sign } = K.signs
+	local sign, keep, cottage, prop, fence = K.sign, K.keep, K.cottage, K.prop, K.fence
 
 	-- the village green ---------------------------------------------------------------------------------------
 	local V = S.village
@@ -520,7 +437,7 @@ local function millvale(): Gen
 
 	-- lanterns along the roads where they meet, the stones of the Wolf Brook's banks ------------------------------
 	local posts = WorldKit.buildAt("RoadLanterns", "road", 0, 0, 0, 0)
-	for _, p in { { 108, -700 }, { -255, -700 }, { -505, -535 }, { -150, -248 }, { 380, 112 }, { -330, -30 } } do
+	for _, p in { { 108, -700 }, { -544, -700 }, { -505, -535 }, { -150, -248 }, { 380, 112 }, { -330, -30 } } do
 		WorldKit.lantern(posts.bp, p[1], ground(p[1], p[2]), p[2], nil, 6, "shell")
 	end
 	table.insert(out, posts)
@@ -578,8 +495,8 @@ local function millvale(): Gen
 	end
 
 	-- trees ------------------------------------------------------------------------------------------------------
-	local half = L.half
-	local seamZ = -half
+	local half = math.max(L.hx, L.hz)
+	local seamZ = -L.hz
 	local function clearOf(x: number, z: number, extra: number): boolean
 		if z < seamZ + 70 then
 			return false -- the seam with the city: its cuttings, the river's ravine and the bank stay bare
@@ -645,6 +562,9 @@ end
 
 local GENERATORS: { [string]: () -> Gen } = {
 	millvale = millvale,
+	-- owner 2026-12-17: the lands that close the ring round the city (Logic/LandGenRing)
+	sheepdowns = LandGenRing.sheepdowns :: any,
+	foothills = LandGenRing.foothills :: any,
 }
 
 -- The Builds of a land (nil for an id without a generator). Cached.

@@ -13,6 +13,7 @@
 
 local AreaTypes = require("../Data/Areas/Types")
 local Areas = require("../Data/Areas/meadows")
+local CityGround = require("./CityGround")
 local MapRim = require("./MapRim")
 local Portals = require("../Data/Portals")
 local Shape = require("../Data/Terrain/meadows")
@@ -252,6 +253,46 @@ local function marshWeight(x: number, z: number): number
 end
 MeadowsTerrain.marshWeight = marshWeight
 
+-- Owner 2026-12-17 ("Szepczące Łąki all round the city"): with the open world the west edge (local x -HALF = the
+-- city's east edge, Data/WorldLayout) has no rim; within WEST_SEAM studs of it the ground blends from the city's own
+-- edge (Logic/CityGround, its last column carried straight in) into the Meadows', so the two writes meet without a
+-- step (the canyon's road keeps its ramp at the way's seam height, as the city's cutting). Along the edge the blend
+-- fades out past the city's square (z +-CITY_HALF; north of it the mountains, south of it Mill Vale's own seam).
+local WEST_SEAM: number? = Shape.westSeam
+local CITY_HALF = 600 -- Data/Town city.size / 2 (Data/Maps requires this module's neighbours: no Maps here)
+local cityEdge: ((z: number) -> number)? = nil
+if WEST_SEAM then
+	local ground = CityGround.open()
+	local cache: { [number]: number } = {}
+	cityEdge = function(z: number): number
+		local k = math.floor(z / 2 + 0.5)
+		local v = cache[k]
+		if v == nil then
+			v = ground(CITY_HALF - 2, math.clamp(k * 2, -CITY_HALF, CITY_HALF))
+			cache[k] = v
+		end
+		return v
+	end
+end
+local function westSeam(x: number, z: number, h: number): number
+	local band, edge = WEST_SEAM, cityEdge
+	if not band or not edge then
+		return h
+	end
+	local d = x + MeadowsTerrain.HALF
+	if d >= band then
+		return h
+	end
+	local along = math.max(math.abs(z) - CITY_HALF, 0)
+	if along >= band then
+		return h
+	end
+	local w = smoothstep(math.max(d, 0) / band)
+	w = 1 - (1 - w) * (1 - smoothstep(along / band))
+	local e = edge(z)
+	return e + (h - e) * w
+end
+
 -- Ground before flats, roads and water: base, hills, highland, ravine, quarry, marsh.
 local function raw(x: number, z: number): number
 	local h = baseHeight(x, z) + hills(x, z)
@@ -294,7 +335,7 @@ local function raw(x: number, z: number): number
 		h = lerp(h, target, mw * m.strength)
 	end
 	-- 2026-12-08: foothills, the cliff and the mountains of the map's edge
-	return h + Rim.lift(x, z)
+	return westSeam(x, z, h + Rim.lift(x, z))
 end
 
 local flatTargets: { number } = {}

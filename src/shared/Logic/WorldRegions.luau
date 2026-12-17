@@ -42,6 +42,7 @@ export type WayGeo = {
 	cum: { number }, -- distance along the way at every point
 	length: number,
 	switch: number, -- distance along the way where the map changes (no hysteresis)
+	back: number, -- ... and where walking it back reaches `from`'s square (= switch unless it crosses a land)
 	blend: { number },
 	land: string?, -- S4: the land (Data/Lands) the way enters, not the `to` map's square
 }
@@ -99,7 +100,7 @@ local function landSquares(on: boolean?): { LandSquare }
 	end
 	local list: { LandSquare } = {}
 	for _, land in Lands.active(layout) do
-		table.insert(list, { id = land.id, map = land.map, cx = land.x, cz = land.z, hx = land.half, hz = land.half })
+		table.insert(list, { id = land.id, map = land.map, cx = land.x, cz = land.z, hx = land.hx, hz = land.hz })
 	end
 	landCache[layout] = list
 	return list
@@ -152,13 +153,34 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 			end
 		end
 	end
-	-- leaves `from`: the first sample outside its square; enters `to`: after the last sample outside its square
+	-- owner 2026-12-17: a land the way crosses on its way (not its own `land`: Wolf Gorge over Podgórze) is the land's
+	-- map's ground (wayAt skips the way there); the way leaves `from` where it leaves that land too
+	local crossed: { Square } = {}
+	for _, sq in landSquares(on) do
+		if sq.id ~= way.land then
+			table.insert(crossed, sq)
+		end
+	end
+	local function inCrossed(x: number, z: number): boolean
+		for _, sq in crossed do
+			if inSquare(sq, x, z) then
+				return true
+			end
+		end
+		return false
+	end
+	-- leaves `from`: the first sample outside its square (and the lands it crosses); enters `to`: after the last
+	-- sample outside its square
 	local sExit, sEnter = length, 0
+	local sLeave: number? = nil -- where it leaves `from`'s own square (before a crossed land)
 	if fromSq then
 		local s = 0
 		while s <= length do
 			local x, z = pointAt(pts, cum, s)
-			if not inSquare(fromSq, x, z) then
+			if sLeave == nil and not inSquare(fromSq, x, z) then
+				sLeave = s
+			end
+			if not inSquare(fromSq, x, z) and not inCrossed(x, z) then
 				sExit = s
 				break
 			end
@@ -180,6 +202,11 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 	if not fromSq or not toSq then
 		switch = length * ((way.blend[1] + way.blend[2]) / 2)
 	end
+	-- the way back reaches `from` where it enters its square (past a crossed land: Go-to's way out, Logic/MapRoute)
+	local back = switch
+	if sLeave and sLeave < sExit - SAMPLE then
+		back = sLeave
+	end
 	return {
 		id = way.id,
 		from = way.from,
@@ -189,6 +216,7 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 		cum = cum,
 		length = length,
 		switch = switch,
+		back = back,
 		blend = way.blend,
 		land = way.land,
 	}
@@ -248,10 +276,20 @@ function WorldRegions.pointOn(geo: WayGeo, along: number): (number, number)
 	return pointAt(geo.pts, geo.cum, along)
 end
 
--- The way whose corridor holds (x, z) (the nearest one), with the distance along it.
+-- The way whose corridor holds (x, z) (the nearest one), with the distance along it. Owner 2026-12-17: a way that
+-- crosses a land it does not end on (Wolf Gorge over Podgórze) is that land's road there: no way holds the point.
 function WorldRegions.wayAt(x: number, z: number, on: boolean?): (WayGeo?, number)
 	local found: WayGeo?, foundAlong, foundDist = nil, 0, math.huge
+	local inLand: string? = nil
+	for _, sq in landSquares(on) do
+		if inSquare(sq, x, z) then
+			inLand = sq.id
+		end
+	end
 	for _, geo in WorldRegions.ways(on) do
+		if inLand and geo.land ~= inLand then
+			continue
+		end
 		local d, along = WorldRegions.project(geo, x, z)
 		if d <= geo.half + WorldRegions.MARGIN and d < foundDist then
 			found, foundAlong, foundDist = geo, along, d

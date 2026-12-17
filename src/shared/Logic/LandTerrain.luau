@@ -4,24 +4,28 @@
 -- south-west corner), a seam: within SEAM studs of the edge the ground blends from the neighbour's own ground at the
 -- edge (its last written column, carried straight in) into the land's, so the two writes meet without a step, the
 -- city's cuttings of the walked ways run on into the land's roads and the city's river channel into the land's river.
--- The city's cuttings (Logic/TownWays) are in TownTerrain.heightAt only in a place with the open world on; elsewhere
--- (Lune: tests, tools) they are applied here, so both read the same numbers.
+-- The city's ground: Logic/CityGround (its cuttings whatever the place's switch). Owner 2026-12-17: lands touch each
+-- other too (Podgórze, Owcze Pastwiska, Mill Vale round the city): the later land in Data/Lands blends into the
+-- earlier one's edge.
 --
 -- Pure (Lune). World/LandWriter writes it, Logic/LandGen stands its Builds on it, Logic/FillerTerrain blends the
 -- mountains into its edge.
 
+local Areas = require("../Data/Areas")
+local CityGround = require("./CityGround")
 local Farmland = require("./Farmland")
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
+local Shapes = require("../Data/Terrain")
 local TerrainLayers = require("./TerrainLayers")
-local TownTerrain = require("./TownTerrain")
-local TownWays = require("./TownWays")
 local WorldLayout = require("../Data/WorldLayout")
 
 local DATA: { [string]: any } = {
 	millvale = require("../Data/Lands/millvale"),
+	sheepdowns = require("../Data/Lands/sheepdowns"),
+	foothills = require("../Data/Lands/foothills"),
 }
 
 local LandTerrain = {}
@@ -46,7 +50,8 @@ export type Land = {
 	land: Lands.Land,
 	T: RegionTerrain.Terrain,
 	seams: { Seam },
-	half: number,
+	hx: number, -- half sides of the rectangle (Data/Lands)
+	hz: number,
 	MATERIALS: { string },
 	-- land-relative
 	sample: (x: number, z: number) -> (number, any),
@@ -61,22 +66,19 @@ export type Land = {
 	worldHeight: (x: number, z: number) -> number,
 }
 
--- The city's ground in world studs with the walked ways' cuttings (baked into TownTerrain only with the open world on).
-local function cityHeight(): (x: number, z: number) -> number
-	local cuts: { TownWays.Cut } = if WorldLayout.proto then {} else TownWays.cuts(true)
-	-- owner 2026-12-17: the open world's city ground (its south edge open onto the land's fields) whatever the place
-	local ground: (x: number, z: number) -> number = if WorldLayout.proto
-		then function(x: number, z: number): number
-			return TownTerrain.heightAt(x, z)
-		end
-		else TownTerrain.openHeight
-	return function(x: number, z: number): number
-		local h = ground(x, z)
-		for _, cut in cuts do
-			h = TownWays.apply(cut, x, z, h, math.huge, 0)
-		end
-		return h
+local openRegions: { [string]: RegionTerrain.Terrain } = {}
+local function openRegion(mapId: string): RegionTerrain.Terrain?
+	local cached = openRegions[mapId]
+	if cached then
+		return cached
 	end
+	local shape, areas = Shapes.byMap[mapId], Areas.byMap[mapId]
+	if not shape or not areas then
+		return nil
+	end
+	local T = RegionTerrain.new(shape, areas, { open = true })
+	openRegions[mapId] = T
+	return T
 end
 
 -- The ground (world studs) of an open map the land may border.
@@ -87,7 +89,7 @@ local function neighbourHeight(mapId: string): ((x: number, z: number) -> number
 	end
 	local ox, oz = at.x, at.z
 	if mapId == "city" then
-		local city = cityHeight()
+		local city = CityGround.open()
 		return function(x, z)
 			return city(x - ox, z - oz)
 		end
@@ -96,7 +98,9 @@ local function neighbourHeight(mapId: string): ((x: number, z: number) -> number
 			return MeadowsTerrain.height(x - ox, z - oz)
 		end
 	end
-	local region = RegionTerrain.get(mapId)
+	-- a land lies in the open world only: its neighbour's open ground (its canyons towards the land), the region's
+	-- own cached one when the place runs open, else built for the seam alone (Lune: the tests, the tools)
+	local region = if WorldLayout.isOpen(mapId) then RegionTerrain.get(mapId) else openRegion(mapId)
 	if not region then
 		return nil
 	end
@@ -106,23 +110,66 @@ local function neighbourHeight(mapId: string): ((x: number, z: number) -> number
 	end
 end
 
--- The open maps whose squares share an edge with the land's square (touching, overlapping along it).
+-- Owner 2026-12-17 (Szepczące Łąki round the city): a land earlier in Data/Lands' list is a neighbour too; its
+-- ground (world studs, its own seams included) is what the later land blends into along their shared edge.
+local function landHeight(id: string): ((x: number, z: number) -> number)?
+	local L = LandTerrain.get(id)
+	return if L then L.worldHeight else nil
+end
+
+-- The open maps' squares and the earlier lands' rectangles that share an edge with the land's rectangle.
 local function seamsOf(land: Lands.Land): { Seam }
 	local out: { Seam } = {}
-	local lx1, lx2, lz1, lz2 = land.x - land.half, land.x + land.half, land.z - land.half, land.z + land.half
+	local lx1, lx2, lz1, lz2 = land.x - land.hx, land.x + land.hx, land.z - land.hz, land.z + land.hz
+	type Rect = {
+		id: string,
+		x1: number,
+		x2: number,
+		z1: number,
+		z2: number,
+		height: () -> ((number, number) -> number)?,
+	}
+	local rects: { Rect } = {}
 	for _, id in WorldLayout.PROTO_OPEN do
 		local def = Maps.get(id)
 		local at = Maps.origin(id, true)
-		if not def or not at then
-			continue
+		if def and at then
+			local h = def.size.x / 2
+			table.insert(rects, {
+				id = id,
+				x1 = at.x - h,
+				x2 = at.x + h,
+				z1 = at.z - h,
+				z2 = at.z + h,
+				height = function()
+					return neighbourHeight(id)
+				end,
+			})
 		end
-		local h = def.size.x / 2
-		local x1, x2, z1, z2 = at.x - h, at.x + h, at.z - h, at.z + h
+	end
+	for _, other in Lands.list do
+		if other.id == land.id then
+			break -- only the lands before this one: the later land blends, the earlier one keeps its edge
+		end
+		table.insert(rects, {
+			id = other.id,
+			x1 = other.x - other.hx,
+			x2 = other.x + other.hx,
+			z1 = other.z - other.hz,
+			z2 = other.z + other.hz,
+			height = function()
+				return landHeight(other.id)
+			end,
+		})
+	end
+	for _, r in rects do
+		local id = r.id
+		local x1, x2, z1, z2 = r.x1, r.x2, r.z1, r.z2
 		local function add(axis: string, line: number, inward: number, lo: number, hi: number)
 			if hi - lo <= 0 then
 				return
 			end
-			local fn = neighbourHeight(id)
+			local fn = r.height()
 			if not fn then
 				return
 			end
@@ -155,9 +202,15 @@ local function seamsOf(land: Lands.Land): { Seam }
 			add("x", lx2, -1, math.max(z1, lz1), math.min(z2, lz2))
 		end
 	end
-	-- the city's seam last: it wins in the corner it shares with another neighbour (the city's ground is walked)
+	-- the order the seams blend in (a stable order: table.sort is not): the maps' first, then the earlier lands' (an
+	-- earlier land's ground already blends into the same map in the corner they share), the city's last: it wins in
+	-- the corner it shares with another neighbour (the city's ground is walked)
+	local rank: { [Seam]: number } = {}
+	for i, seam in out do
+		rank[seam] = i + (if seam.map == "city" then 2000 elseif Lands.get(seam.map) then 1000 else 0)
+	end
 	table.sort(out, function(a, b)
-		return (if a.map == "city" then 1 else 0) < (if b.map == "city" then 1 else 0)
+		return rank[a] < rank[b]
 	end)
 	return out
 end
@@ -249,7 +302,8 @@ function LandTerrain.get(id: string): Land?
 		land = land,
 		T = T,
 		seams = seams,
-		half = land.half,
+		hx = land.hx,
+		hz = land.hz,
 		MATERIALS = RegionTerrain.MATERIALS,
 		sample = sample,
 		height = height,

@@ -81,7 +81,7 @@ local function wayEdges(mapId: string, on: boolean): { Edge }
 		if target and here and there then
 			local forward = geo.from == mapId
 			local past = WorldRegions.HYSTERESIS + WAY_PAST
-			local along = math.clamp(if forward then geo.switch + past else geo.switch - past, 0, geo.length)
+			local along = math.clamp(if forward then geo.switch + past else geo.back - past, 0, geo.length)
 			local wx, wz = WorldRegions.pointOn(geo, along)
 			local bends: { { number } } = {}
 			local count = #geo.pts

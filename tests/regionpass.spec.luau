@@ -625,9 +625,9 @@ describe("Open world S2: the five maps' terrain writers", function()
 					-- along the shared stretch of the two squares (64 studs in from its ends: corners stay out)
 					local lo, hi
 					if split.axis == "x" then
-						lo, hi = math.max(a.z - a.half, b.z - b.half) + 64, math.min(a.z + a.half, b.z + b.half) - 64
+						lo, hi = math.max(a.z - a.hz, b.z - b.hz) + 64, math.min(a.z + a.hz, b.z + b.hz) - 64
 					else
-						lo, hi = math.max(a.x - a.half, b.x - b.half) + 64, math.min(a.x + a.half, b.x + b.half) - 64
+						lo, hi = math.max(a.x - a.hx, b.x - b.hx) + 64, math.min(a.x + a.hx, b.x + b.hx) - 64
 					end
 					for v = lo + 2, hi, 36 do
 						for u = split.at - 130, split.at + 130, 4 do

@@ -67,7 +67,7 @@ describe("WorldRegions", function()
 	end)
 
 	it("standing on the switch point and stepping back and forth never flickers", function()
-		for _, id in { "city_meadows", "wilczy_wawoz" } do
+		for _, id in { "city_meadows", "brama_mlynska" } do
 			local geo = assert(WorldRegions.way(id, true))
 			for _, start in { geo.from, geo.to } do
 				local current = start
@@ -81,25 +81,28 @@ describe("WorldRegions", function()
 		end
 	end)
 
-	it("Wolf Gorge switches in the gap between the city and Duskwood", function()
+	it("Wolf Gorge crosses Podgórze (the Meadows' land) and switches to Duskwood at its edge", function()
+		-- owner 2026-12-17: between the city's square and Duskwood's lies Podgórze (Data/Lands foothills)
 		local geo = assert(WorldRegions.way("wilczy_wawoz", true))
 		local _, sz = WorldRegions.pointOn(geo, geo.switch)
-		expect(sz).toBeBetween(-974, -600)
+		expect(sz).toBeBetween(-990, -962)
 		local changes = walk("wilczy_wawoz", "city", true)
-		expect(#changes).toBe(2)
-		expect(string.sub(changes[1], 1, 14)).toBe("city>duskwood@")
-		-- the gorge's floor belongs to both ends
-		local gx, gz = WorldRegions.pointOn(geo, geo.switch)
-		expect(WorldRegions.belongs("city", gx, gz, true)).toBe(true)
-		expect(WorldRegions.belongs("duskwood", gx, gz, true)).toBe(true)
-		expect(WorldRegions.belongs("meadows", gx, gz, true)).toBe(false)
+		expect(#changes).toBe(4)
+		expect(string.sub(changes[1], 1, 13)).toBe("city>meadows@")
+		expect(string.sub(changes[2], 1, 17)).toBe("meadows>duskwood@")
+		expect(string.sub(changes[3], 1, 17)).toBe("duskwood>meadows@")
+		expect(string.sub(changes[4], 1, 13)).toBe("meadows>city@")
+		-- the road over the land's meadow is the Meadows'
+		local mx, mz = WorldRegions.pointOn(geo, geo.switch - 200)
+		expect(WorldRegions.locate(mx, mz, "city", true).map).toBe("meadows")
+		expect(WorldRegions.locate(mx, mz, "city", true).way).toBeNil()
 	end)
 
 	it("reports the way and the progress along it", function()
-		local geo = assert(WorldRegions.way("wilczy_wawoz", true))
+		local geo = assert(WorldRegions.way("spalony_brod", true))
 		local x, z = WorldRegions.pointOn(geo, geo.length / 2)
-		local place = WorldRegions.locate(x, z, "city", true)
-		expect(place.way).toBe("wilczy_wawoz")
+		local place = WorldRegions.locate(x, z, "duskwood", true)
+		expect(place.way).toBe("spalony_brod")
 		expect(place.t :: number).toBeNear(0.5, 0.02)
 		expect(place.switchT :: number).toBeBetween(0, 1)
 	end)
@@ -113,14 +116,16 @@ describe("WorldRegions", function()
 	end)
 
 	it("outside every map and way: the current map near it, else the nearest map", function()
-		expect(WorldRegions.mapAt(300, -700, "city", true)).toBe("city")
-		expect(WorldRegions.mapAt(300, -700, "meadows", true)).toBe("city")
+		-- (owner 2026-12-17: north of the city lies Podgórze, the Meadows' land; the void west of Owcze Pastwiska)
+		expect(WorldRegions.mapAt(300, -700, "city", true)).toBe("meadows")
+		expect(WorldRegions.mapAt(-1230, 0, "meadows", true)).toBe("meadows")
 		-- S4: south of the city lies the Meadows' land (Data/Lands, tests/lands.spec)
 		expect(WorldRegions.mapAt(0, 700, "city", true)).toBe("meadows")
 		expect(WorldRegions.mapAt(5000, 5000, "city", true)).toBe("meadows")
 		expect(WorldRegions.mapAt(-3000, -4000, "meadows", true)).toBe("duskwood")
 		-- an unknown current map (not open) still gets a map
-		expect(WorldRegions.mapAt(100, -700, "nowhere", true)).toBe("city")
+		expect(WorldRegions.mapAt(100, -700, "nowhere", true)).toBe("meadows")
+		expect(WorldRegions.mapAt(100, -300, "nowhere", true)).toBe("city")
 	end)
 
 	it("lists the maps near a point for the client's detail", function()
@@ -144,6 +149,9 @@ describe("WorldRegions", function()
 
 	it("S2: every way switches once each way in the gap between its two squares", function()
 		for _, geo in WorldRegions.ways(true) do
+			if geo.id == "wilczy_wawoz" then
+				continue -- over Podgórze: city > meadows > duskwood (above)
+			end
 			local changes = walk(geo.id, geo.from, true)
 			expect({ geo.id, #changes }).toEqual({ geo.id, 2 })
 			expect({ geo.id, string.sub(changes[1], 1, #geo.from + #geo.to + 2) }).toEqual({

@@ -17959,3 +17959,21 @@ Młyńskim Trakcie (4 chaty), przy Wilczym Trakcie (3), zagroda nad rzeką. Poł
 - Podglądy: `zespol/swiat/R05/pola/` (przed/po z góry, od Bramy Młyńskiej, róg SW, wschodni brzeg, przysiółek o zmierzchu).
 - Do sprawdzenia w Studio: wygląd płyt upraw (materiał Grass) i ściernisk (Sand) w świetle zmierzchu, liczba części na
   starcie miasta (ostrzeżenie przy 8800).
+## 2026-12-17 noc: Łąki dookoła miasta (noc/laki-dookola)
+
+Właściciel (w Studio): Łąki mają być wokół miasta, rzeka „nagle kończy się w połowie”. Przed: rzeka zaczynała się
+urwana na północnej krawędzi miasta, na zachód od miasta pustka i filler, na wschodzie wał Łąk.
+Teraz z murów: N Podgórze (łąka, Kamionka z polami, Biała Kaskada, droga doliny z mostem, Wilczy Wąwóz do kanionu Boru),
+W Owcze Pastwiska (Rozstaje pod Wiązem, Owczarnia, owczarnie, Owczy Staw z potokiem, pasterska chata, pola), S Dolina
+Młyńska (odpływ stawu zakręcającą szczeliną ku wybrzeżu), E łąki kwadratu Łąk bez wału.
+- Nowe: `Data/Lands/foothills.luau`, `Data/Lands/sheepdowns.luau`, `Logic/LandGenRing.luau`, `Logic/LandKit.luau`,
+  `Logic/CityGround.luau`, `tests/lakidookola.spec.luau`, `tools/maps/worldview.luau` + `worldtop.py` (podgląd świata).
+- Zmienione: `Data/Lands`, `millvale`, `WorldWays` (brama_wilcza, wilczy_wawoz), `Terrain/Passes`, `Terrain/meadows`,
+  `Farmland` (+generator), `LandTerrain`, `LandGen`, `TownTerrain` (strony otwarte, niski grzbiet), `MeadowsTerrain`,
+  `WorldSeam` (hx/hz, szwy z ziemiami), `WorldRegions`/`MapRoute` (droga przez ziemię), `WorldFiller`, `FillerTerrain`,
+  `PassGap`, `PassDangers`, `World/LandWriter`, `World/PassWriter`, teksty pl/en; testy lands, farmland, passterrain,
+  worldseam, worldregions, worldfiller, regionpass.
+- Podglądy: `zespol/swiat/R05/laki/` (before_top, after_top, after_city).
+- Do sprawdzenia w Studio: widok z północnego muru na Podgórze; Biała Kaskada i staw; szwy Podgórze/Pastwiska/Bór (bez
+  stopni); przejście Wilczym Wąwozem do kanionu Boru; ściana/pustka za szczeliną odpływu na południu Doliny; liczba
+  części ziem (Pastwiska ~2200, Podgórze ~1450) i start miasta.

@@ -7,16 +7,16 @@
 --   * Brama Młyńska (S gate, -62, 458): the Mill Road leaves the city straight south through a cutting in the outer
 --     hills (Data/WorldWays `brama_mlynska`, seam y 10 at world z 600), runs down the west bank of the river past a
 --     wayside shrine to Wieś Młyńska (no road crosses the river between the city and the village, PLAN §13).
---   * Brama Wilcza (W gate, -458, 44): the Wolf Road leaves by the west gate road, turns south past the west fields'
---     edge and down the outer hills (Data/WorldWays `brama_wilcza`), crosses the seam at world x -466 and climbs west
---     to the saddle of Wilcze Wzgórza (stone circle on the south knoll, a wolf den in the rocks); from the saddle a
---     narrow trail climbs to the smugglers' cairn under the
---     west cliffs (the way towards Kryjówka Przemytników, PLAN §2 pass 2), a side road runs down to the village over the
---     Wolf Brook's ford. Both gates' roads meet again at the village: a loop, not two dead ends.
+--   * The Wolf Road (owner 2026-12-17: Brama Wilcza's way now runs west into Owcze Pastwiska, Data/Lands sheepdowns,
+--     whose Shepherds' Road comes south over the seam at world x -760) climbs to the saddle of Wilcze Wzgórza (stone
+--     circle on the south knoll, a wolf den in the rocks); from the saddle a narrow trail climbs to the smugglers' cairn
+--     under the west cliffs (the way towards Kryjówka Przemytników, PLAN §2 pass 2), a side road runs down to the
+--     village over the Wolf Brook's ford. Both gates' roads meet again at the village: a loop, not two dead ends.
 --   * The river leaves the city through Krata Rzeczna (world 128, 462) into a short ravine (`gorges`), turns south-west
 --     and runs through Wieś Młyńska past the watermill; the village road east crosses it on a timber bridge by the mill
 --     to Krucze Pole (farmstead, scarecrow, haystacks) and on south to the ruined watchtower over the vale's south edge
---     (where the road to the coast will go, PLAN §2 pass 8); the river ends in Młyński Staw (the fisher's hut and jetty).
+--     (where the road to the coast will go, PLAN §2 pass 8); the river widens into Młyński Staw (the fisher's hut and
+--     jetty), whose outflow leaves south-east through a cleft in the south hills towards the coast.
 --   * West of the village the woodcutter's road into the oak grove; the Wolf Brook (stream 2) falls from the hills and
 --     meets the river north of the village (a ford on the side road, a timber bridge on the Mill Road).
 -- Shape types: Data/Terrain/Types (read by Logic/RegionTerrain through Logic/LandTerrain); roads, streams, the lake,
@@ -34,7 +34,7 @@ local SITES: { [string]: Site } = {
 	shrine = { x = 46, z = -652, rot = 270 }, -- wayside shrine by the Mill Road, facing the road
 	stoneCircle = { x = -610, z = -455, rot = 0 }, -- on the south knoll of Wilcze Wzgórza
 	wolfDen = { x = -655, z = -585, rot = 120 }, -- rocks and gnawed bones under the north knoll
-	cairn = { x = -660, z = -695, rot = 135 }, -- the smugglers' cairn at the trail's end under the west cliffs
+	cairn = { x = -700, z = -684, rot = 120 }, -- the smugglers' cairn at the trail's end under the west cliffs
 	farm = { x = 410, z = 80, rot = 135 }, -- Krucze Pole farmstead, its door to the road's end
 	scarecrow = { x = 330, z = 170, rot = 30 }, -- the field south-west of the farm
 	watchtower = { x = 340, z = 552, rot = 180 }, -- ruined watchtower on the south hill
@@ -52,12 +52,12 @@ local ROADS: { AreaTypes.Road } = {
 		material = "Ground",
 	},
 	{
-		points = { -266, -800, -266, -720, -296, -660, -360, -610, -440, -570, -515, -550 },
+		points = { -560, -812, -560, -760, -556, -700, -548, -640, -530, -590, -515, -550 },
 		width = 10,
 		material = "Ground",
 	},
 	{ points = { -515, -550, -500, -470, -440, -400, -360, -340, -230, -290 }, width = 10, material = "Ground" },
-	{ points = { -515, -550, -580, -562, -628, -602, -652, -656, -660, -690 }, width = 6, material = "Ground" },
+	{ points = { -515, -550, -580, -566, -630, -604, -668, -646, -690, -676 }, width = 6, material = "Ground" },
 	{ points = { -230, -290, -160, -250, -20, -180, 100, -90, 240, 20, 370, 120 }, width = 10, material = "Ground" },
 	{ points = { 370, 120, 390, 250, 380, 400, 340, 540 }, width = 8, material = "Ground" },
 	{ points = { -230, -290, -340, -250, -460, -210, -556, -182 }, width = 8, material = "Ground" },
@@ -65,7 +65,7 @@ local ROADS: { AreaTypes.Road } = {
 }
 
 -- 1 the river (from the city's channel at the seam, local 346, -800 = world 146, 600; water y 0 like the city's)
--- into Młyński Staw; 2 the Wolf Brook into the river north of the village.
+-- into Młyński Staw; 2 the Wolf Brook into the river north of the village; 3 the pond's outflow.
 local STREAMS: { AreaTypes.Stream } = {
 	{
 		id = "river",
@@ -110,6 +110,38 @@ local STREAMS: { AreaTypes.Stream } = {
 		depth = 2,
 		into = "stream:1",
 	},
+	-- 3 the pond's outflow (owner 2026-12-17): from Młyński Staw's south shore down a gorge through the south hills and
+	-- out past the land's edge (`into` "edge": its level the pond's, Logic/RegionTerrain; the coast is the next land)
+	{
+		id = "outflow",
+		-- (it bends east in the cleft, so the way it goes on is rock from the pond's shore and the gorge's mouth)
+		points = {
+			-392,
+			460,
+			-380,
+			530,
+			-364,
+			600,
+			-344,
+			656,
+			-312,
+			698,
+			-264,
+			728,
+			-206,
+			752,
+			-156,
+			790,
+			-126,
+			840,
+			-110,
+			900,
+		},
+		widths = { 20, 20, 22, 22, 22, 22, 22, 22, 22, 22 },
+		bank = 5,
+		depth = 4,
+		into = "edge",
+	},
 }
 
 local areas: AreaTypes.MapAreas = {
@@ -132,11 +164,11 @@ local rim = {
 		{ 400, -900 },
 		{ 0, -900 },
 		{ -400, -900 },
-		-- north-west: the cliffs come down to the trail's end
-		{ -470, -834 },
-		{ -560, -786 },
-		{ -640, -760 },
-		{ -712, -722 },
+		-- owner 2026-12-17: the north-west is open onto Owcze Pastwiska (Data/Lands sheepdowns, its Shepherds' Road
+		-- comes down into the Wolf Road); the west cliffs start at the corner, the cairn under them
+		{ -760, -900 },
+		{ -762, -800 },
+		{ -748, -720 },
 		-- west: behind Wilcze Wzgórza, the oak grove and the lake
 		{ -742, -620 },
 		{ -730, -480 },
@@ -169,9 +201,24 @@ local rim = {
 		{ 722, -700 },
 		{ 760, -860 },
 	},
-	canyons = {},
+	-- owner 2026-12-17 (the river never just stops): the pond's outflow leaves through a cleft in the south hills,
+	-- towards the coast (PLAN §2: Wybrzeże Mgieł, the river's mouth west of Port Mgieł)
+	canyons = {
+		{
+			half = 22,
+			pts = {
+				{ -344, 656 },
+				{ -312, 698 },
+				{ -264, 728 },
+				{ -206, 752 },
+				{ -156, 790 },
+				{ -126, 840 },
+				{ -110, 900 },
+			},
+		},
+	},
 	-- the smugglers' cairn stands against the cliff
-	calm = { { -660, -700, 60, 8 } },
+	calm = { { -706, -686, 60, 8 } },
 	wobble = { amp = 20, scale = 140 },
 	foot = { band = 50, h = 6 },
 	cliff = { width = 30, h = 26, vary = 10 },
@@ -252,6 +299,20 @@ local shape: ShapeTypes.Shape = {
 	plateaus = {},
 	-- the river's ravine from the seam (the city's Krata Rzeczna channel) down to the vale's floor
 	gorges = {
+		-- the outflow's gorge through the south hills (its floor under the pond's level, the water stands at it)
+		{
+			wall = 16,
+			pts = {
+				{ x = -366, z = 590, half = 14, floor = -3 },
+				{ x = -344, z = 656, half = 14, floor = -4 },
+				{ x = -312, z = 698, half = 14, floor = -4 },
+				{ x = -264, z = 728, half = 14, floor = -4.5 },
+				{ x = -206, z = 752, half = 14, floor = -5 },
+				{ x = -156, z = 790, half = 14, floor = -5 },
+				{ x = -126, z = 840, half = 14, floor = -5 },
+				{ x = -110, z = 910, half = 14, floor = -5 },
+			},
+		},
 		{
 			wall = 18,
 			pts = {
@@ -274,13 +335,12 @@ local shape: ShapeTypes.Shape = {
 		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 12, blend = 10 },
 		-- owner 2026-12-17: the farmland's hamlets and farmstead (Data/Farmland sites; their greens and yards level)
 		{ x = -8, z = -628, r = 24, blend = 18 },
-		{ x = -210, z = -672, r = 22, blend = 18 },
+		{ x = -500, z = -700, r = 22, blend = 18 },
 		{ x = 230, z = -710, r = 22, blend = 16 },
 	},
 	-- the first studs of both gate roads hold the seam's height (the city's cutting meets them at y 10)
 	ramps = {
 		{ w = 22, pts = { { 100, -800, 10 }, { 100, -760, 9.6 }, { 98, -700 } } },
-		{ w = 20, pts = { { -266, -800, 10 }, { -266, -760, 9.6 }, { -272, -700 } } },
 	},
 	crossings = {
 		{ x = -107, z = -223, kind = "wood" }, -- the village road over the river by the mill

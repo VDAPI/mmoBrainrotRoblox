@@ -4,8 +4,8 @@
 --   * every strip is a whole rectangle inside its own land's square, never past an edge (no field cut off by the
 --     city's square, the seam with Mill Vale or the forest band), of a field's size, off the walls and the moat, the
 --     gate roads, the walked ways' cuttings and passes, the river, Mill Vale's roads, streams and lake;
---   * no two strips of a layout overlap; the city's ring has fields under both layouts, Mill Vale only with the open
---     world; the open world's city ground does not rise into a rim along the south edge (the fields run on), the live
+--   * no two strips of a layout overlap; the city's ring has fields under both layouts, the lands (Mill Vale, Owcze
+--     Pastwiska, Podgórze: Data/Lands, owner 2026-12-17 "Szepczące Łąki all round the city") only with the open world; the open world's city ground does not rise into a rim along the south edge (the fields run on), the live
 --     city keeps its rim;
 --   * the ground under the ploughed strips and the stubble is painted, the hamlets have their cottages off the roads,
 --     the builds are deterministic and inside their budgets.
@@ -28,8 +28,8 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 local city = Town.city
 local HALF = city.size / 2
 local MOAT_CLEAR = city.terrain.moat.center + city.terrain.moat.half
-local land = assert(Lands.get("millvale"))
 local L = assert(LandTerrain.get("millvale"))
+local LAND_IDS = { "millvale", "sheepdowns", "foothills" }
 local CUTS = TownWays.cuts(true)
 local PASSES = PassTerrain.forMap("city", true)
 
@@ -64,8 +64,11 @@ describe("Farmland round the city (owner 2026-12-17)", function()
 		expect(#Farmland.strips("city", false) >= 60).toBe(true)
 		expect(#Farmland.strips("city", true) >= 80).toBe(true)
 		expect(#Farmland.strips("millvale", true) >= 60).toBe(true)
-		expect(#Farmland.strips("millvale", false)).toBe(0)
-		expect(#Farmland.sites("millvale", false)).toBe(0)
+		for _, id in LAND_IDS do
+			expect({ id, #Farmland.strips(id, true) >= 30, #Farmland.sites(id, true) >= 2 }).toEqual({ id, true, true })
+			expect(#Farmland.strips(id, false)).toBe(0)
+			expect(#Farmland.sites(id, false)).toBe(0)
+		end
 		local crops: { [string]: boolean } = {}
 		for _, s in Farmland.strips("city", true) do
 			crops[s.crop] = true
@@ -91,15 +94,19 @@ describe("Farmland round the city (owner 2026-12-17)", function()
 				expect(math.max(math.abs(c[1]), math.abs(c[2])) < city.outside.forestStart).toBe(true)
 			end
 		end
-		for _, s in Farmland.strips("millvale", true) do
-			expect(s.l >= 28 and s.w >= 10).toBe(true)
-			for _, c in Farmland.corners(s) do
-				-- land-relative: inside the square, a little off the seam with the city (z -800)
-				expect({ s.x, s.z, math.abs(c[1]) < land.half - 10 and c[2] > -land.half + 8 and c[2] < land.half - 10 }).toEqual({
-					s.x,
-					s.z,
-					true,
-				})
+		for _, id in LAND_IDS do
+			local land = assert(Lands.get(id))
+			for _, s in Farmland.strips(id, true) do
+				expect(s.l >= 28 and s.w >= 10).toBe(true)
+				for _, c in Farmland.corners(s) do
+					-- land-relative: inside the rectangle, a little off its edges (the seams)
+					expect({ id, s.x, s.z, math.abs(c[1]) < land.hx - 10 and math.abs(c[2]) < land.hz - 8 }).toEqual({
+						id,
+						s.x,
+						s.z,
+						true,
+					})
+				end
 			end
 		end
 	end)
@@ -128,25 +135,30 @@ describe("Farmland round the city (owner 2026-12-17)", function()
 		end
 	end)
 
-	it("keeps Mill Vale's strips off its roads, streams, lake and water, and its sites", function()
-		local data = LandTerrain.data("millvale")
-		for _, s in Farmland.strips("millvale", true) do
-			for _, p in samples(s, 4) do
-				local x, z = p[1], p[2]
-				local where = { s.x, s.z }
-				expect({ where, L.T.roadDistance(x, z) > 2 }).toEqual({ where, true })
-				expect({ where, L.T.streamDistance(x, z) > 5 }).toEqual({ where, true })
-				expect({ where, L.isWater(x, z) }).toEqual({ where, false })
-			end
-			for id, site in data.sites do
-				local d = math.sqrt((s.x - site.x) ^ 2 + (s.z - site.z) ^ 2)
-				expect({ id, s.x, s.z, d > 14 }).toEqual({ id, s.x, s.z, true })
+	it("keeps the lands' strips off their roads, streams, lakes and water, and their sites", function()
+		for _, landId in LAND_IDS do
+			local data = LandTerrain.data(landId)
+			local LT = assert(LandTerrain.get(landId))
+			for _, s in Farmland.strips(landId, true) do
+				for _, p in samples(s, 4) do
+					local x, z = p[1], p[2]
+					local where = { landId, s.x, s.z }
+					expect({ where, LT.T.roadDistance(x, z) > 2 }).toEqual({ where, true })
+					expect({ where, LT.T.streamDistance(x, z) > 5 }).toEqual({ where, true })
+					expect({ where, LT.isWater(x, z) }).toEqual({ where, false })
+				end
+				for id, site in data.sites do
+					local d = math.sqrt((s.x - site.x) ^ 2 + (s.z - site.z) ^ 2)
+					expect({ id, s.x, s.z, d > 14 }).toEqual({ id, s.x, s.z, true })
+				end
 			end
 		end
 	end)
 
 	it("never lets two strips of one layout overlap", function()
-		for _, pair in { { "city", false }, { "city", true }, { "millvale", true } } do
+		for _, pair in
+			{ { "city", false }, { "city", true }, { "millvale", true }, { "sheepdowns", true }, { "foothills", true } }
+		do
 			local list = Farmland.strips(pair[1] :: string, pair[2] :: boolean)
 			for i = 1, #list do
 				for j = i + 1, #list do
@@ -185,12 +197,18 @@ describe("Farmland round the city (owner 2026-12-17)", function()
 				seen[paint] += 1
 			end
 		end
-		for _, s in Farmland.strips("millvale", true) do
-			local paint = Farmland.CROPS[s.crop].paint
-			if paint then
-				local h, info = L.sample(s.x, s.z)
-				expect(L.materialAt(s.x, s.z, h, L.slope(s.x, s.z, 2), info)).toBe(paint)
-				seen[paint] += 1
+		for _, landId in LAND_IDS do
+			local LT = assert(LandTerrain.get(landId))
+			for _, s in Farmland.strips(landId, true) do
+				local paint = Farmland.CROPS[s.crop].paint
+				if paint then
+					local h, info = LT.sample(s.x, s.z)
+					expect({ landId, LT.materialAt(s.x, s.z, h, LT.slope(s.x, s.z, 2), info) }).toEqual({
+						landId,
+						paint,
+					})
+					seen[paint] += 1
+				end
 			end
 		end
 		expect(seen.Ground > 5 and seen.Sand > 5).toBe(true)

@@ -24,7 +24,9 @@ local Shared = ReplicatedStorage.Shared
 local Log = require(Shared.Util.Log)
 local PassGap = require(Shared.Logic.PassGap)
 local PassTerrain = require(Shared.Logic.PassTerrain)
+local WorldLayout = require(Shared.Data.WorldLayout)
 local WorldSeam = require(Shared.Logic.WorldSeam)
+local WorldWays = require(Shared.Data.WorldWays)
 
 local log = Log.new("PassWriter")
 
@@ -143,31 +145,42 @@ function PassWriter.touches(mapId: string): boolean
 end
 
 -- Writes every pass strip, its walls and the city edge's gaps under `root` (Workspace.World). Returns the number of
--- terrain blocks written.
+-- terrain blocks written. Owner 2026-12-17: a pass without a strip (the Wolf Gorge over Podgórze, Data/Lands) still
+-- gets its walls and props; its walls stop where a land's rectangle starts (WorldSeam.clipOffLands).
 function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
-	local gaps = PassGap.all()
-	if #gaps == 0 then
+	if not WorldLayout.proto then
 		return 0
 	end
 	if TownTerrainWriter.MARGIN ~= PassGap.CITY_MARGIN then
 		log:warn("the city's terrain margin %d is not PassGap's %d", TownTerrainWriter.MARGIN, PassGap.CITY_MARGIN)
 	end
+	local strips: { [string]: PassGap.Gap } = {}
+	for _, gap in PassGap.all() do
+		strips[gap.pass.id] = gap
+	end
 	local total = 0
-	for _, gap in gaps do
+	for _, way in WorldWays do
+		local pass = PassTerrain.get(way.id)
+		if not pass or not WorldLayout.isOpen(way.from) or not WorldLayout.isOpen(way.to) then
+			continue
+		end
 		local started = os.clock()
-		local r = gap.rect
-		local blocks, writing = TerrainWriter.writeRect(
-			Vector3.zero,
-			r.x0,
-			r.z0,
-			r.x1,
-			r.z1,
-			gap.voxels,
-			PassTerrain.MATERIALS,
-			{ bottom = PassGap.BOTTOM, top = TOP, topOf = gap.blockTop, pace = pace }
-		)
-		total += blocks
-		local pass = gap.pass
+		local blocks, writing = 0, 0
+		local gap = strips[pass.id]
+		if gap then
+			local r = gap.rect
+			blocks, writing = TerrainWriter.writeRect(
+				Vector3.zero,
+				r.x0,
+				r.z0,
+				r.x1,
+				r.z1,
+				gap.voxels,
+				PassTerrain.MATERIALS,
+				{ bottom = PassGap.BOTTOM, top = TOP, topOf = gap.blockTop, pace = pace }
+			)
+			total += blocks
+		end
 		local name = `Pass_{pass.id}`
 		local old = root:FindFirstChild(name)
 		if old then
@@ -176,7 +189,7 @@ function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
 		local folder = Instance.new("Folder")
 		folder.Name = name
 		folder.Parent = root
-		local walls = pass.walls()
+		local walls = WorldSeam.clipOffLands(pass.walls())
 		for i, seg in walls do
 			wall(folder, seg)
 			if pace and i % 50 == 0 then
@@ -194,18 +207,13 @@ function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
 			if not sq or not mapFolder then
 				continue
 			end
-			local opened = false
 			local axes = { "z", "z", "x", "x" }
-			local lines = { sq.z - sq.half, sq.z + sq.half, sq.x - sq.half, sq.x + sq.half }
+			local lines = { sq.z - sq.hz, sq.z + sq.hz, sq.x - sq.hx, sq.x + sq.hx }
 			for i, axis in axes do
 				local lo, hi = pass.edgeGapAt(axis, lines[i])
 				if lo and hi then
 					cut += cutEdge(mapFolder, axis, lines[i], lo, hi)
-					opened = true
 				end
-			end
-			if not opened and mapId == "city" then
-				log:warn("pass %s: its walls cross no edge of the city's square", pass.id)
 			end
 		end
 		log:info(

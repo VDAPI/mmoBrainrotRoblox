@@ -57,7 +57,7 @@ local function mapAt(pass: PassTerrain.Pass, x: number, z: number, on: boolean):
 	for _, id in { pass.way.from, pass.way.to } do
 		local sq = WorldSeam.square(id, on)
 		if sq then
-			local d = math.max(math.abs(x - sq.x), math.abs(z - sq.z)) - sq.half
+			local d = math.max(math.abs(x - sq.x) - sq.hx, math.abs(z - sq.z) - sq.hz)
 			if d < bestD then
 				best, bestD = id, d
 			end

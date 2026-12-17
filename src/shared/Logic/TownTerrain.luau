@@ -110,23 +110,69 @@ local cutsReady = false
 
 -- Owner 2026-12-17 (farmland round the city): with the open world the city's south edge meets Mill Vale's fields
 -- (Data/Lands), so the outer rim does not rise there: the ground swells only OPEN_SOUTH_RISE studs towards the seam
--- (the fields run on over it); the east, west and north edges keep the rim. Prototype off: the rim on every side.
+-- (the fields run on over it). Owner 2026-12-17 ("Szepczące Łąki all round the city"): every side the open world
+-- borders opens the same way: west (Owcze Pastwiska), north (Podgórze; the northern ridge sinks, below) and
+-- east (the Meadows' square, whose west edge is this square's east edge, Data/WorldLayout, its rim open there).
+-- Prototype off: the rim on every side.
 TownTerrain.OPEN_SOUTH_RISE = 5
-local function southOpen(on: boolean?): boolean
+-- ... and the northern ridge (Data/Town plateau "ridge", y 55 behind the north wall) sinks to a low green swell, so
+-- the wall walk looks out over Podgórze to Duskwood's mountains; the river's slot and the Wolf Gorge's cutting (now
+-- Logic/TownWays', the way's seamY) go through it as before.
+TownTerrain.OPEN_RIDGE_Y = 18
+TownTerrain.OPEN_RIDGE_BLEND = 90
+export type Sides = { north: boolean, south: boolean, east: boolean, west: boolean }
+local function openSides(on: boolean?): Sides
 	local layout = if on == nil then WorldLayout.proto else on
-	return layout and Lands.at(0, city.size / 2 + 4, layout) ~= nil
+	local h = city.size / 2 + 4
+	return {
+		north = layout and Lands.at(0, -h, layout) ~= nil,
+		south = layout and Lands.at(0, h, layout) ~= nil,
+		west = layout and Lands.at(-h, 0, layout) ~= nil,
+		east = layout and WorldLayout.isOpen("meadows", layout),
+	}
 end
-local OPEN_SOUTH = southOpen()
-TownTerrain.southOpen = southOpen
+local OPEN_SIDES = openSides()
+TownTerrain.openSides = openSides
+TownTerrain.southOpen = function(on: boolean?): boolean
+	return openSides(on).south
+end
+
+-- How far towards a shut side's edge (x, z) lies: max(|x|, |z|) over the sides the rim still closes (-inf when the
+-- open world opens all four); the forest band and the rim's rise grow with it.
+local function shutEdge(x: number, z: number, sides: Sides): number
+	local e = -math.huge
+	if not sides.east then
+		e = math.max(e, x)
+	end
+	if not sides.west then
+		e = math.max(e, -x)
+	end
+	if not sides.south then
+		e = math.max(e, z)
+	end
+	if not sides.north then
+		e = math.max(e, -z)
+	end
+	return e
+end
+TownTerrain.shutEdge = shutEdge
 
 -- The outer rim's rise at (x, z) outside the walls (map-relative studs).
-local function rimRise(x: number, z: number, open: boolean): number
+local function rimRise(x: number, z: number, sides: Sides): number
 	local o = T.outside
-	if not open then
-		return math.max(0, math.max(math.abs(x), math.abs(z)) - o.riseFrom) * o.rise
+	local r = math.max(0, shutEdge(x, z, sides) - o.riseFrom) * o.rise
+	local open = 0
+	for _, c in
+		{
+			if sides.east then x else -math.huge,
+			if sides.west then -x else -math.huge,
+			if sides.south then z else -math.huge,
+			if sides.north then -z else -math.huge,
+		}
+	do
+		open = math.max(open, smoothstep((c - o.riseFrom) / 80))
 	end
-	local r = math.max(0, math.max(math.abs(x), -z) - o.riseFrom) * o.rise
-	return math.max(r, smoothstep((z - o.riseFrom) / 80) * TownTerrain.OPEN_SOUTH_RISE)
+	return math.max(r, open * TownTerrain.OPEN_SOUTH_RISE)
 end
 
 local function plan(
@@ -134,7 +180,7 @@ local function plan(
 	z: number,
 	noRamps: boolean?,
 	passes: { PassTerrain.Pass }?,
-	open: boolean?
+	open: Sides?
 ): (number, boolean, boolean)
 	local h = 0
 	local free = true
@@ -143,20 +189,26 @@ local function plan(
 	local inside = TownGeom.inPoly(city.wall, x, z)
 	if not inside then
 		local o = T.outside
-		local rise = rimRise(x, z, if open == nil then OPEN_SOUTH else open)
+		local rise = rimRise(x, z, open or OPEN_SIDES)
 		local hills = o.base + o.amp * TownTerrain.noise(x / o.scale, z / o.scale, o.seed) + rise
 		h = math.max(h, smoothstep(dWall / o.fade) * hills)
 	else
 		local n = T.insideNoise
 		h = math.max(h, (n.base or 0) + n.amp * TownTerrain.noise(x / n.scale, z / n.scale, n.seed))
 	end
+	local northOpen = (open or OPEN_SIDES).north
 	for _, plateau in T.plateaus do
 		local d = if TownGeom.inPoly(plateau.poly, x, z) then 0 else TownGeom.edgeDist(plateau.poly, x, z)
 		local blend = if inside then plateau.blend else math.max(plateau.blend, T.outside.fade)
+		local py = plateau.y
+		if northOpen and plateau.id == "ridge" then
+			py = TownTerrain.OPEN_RIDGE_Y
+			blend = math.max(blend, TownTerrain.OPEN_RIDGE_BLEND)
+		end
 		if d <= 0 then
-			h = math.max(h, plateau.y)
+			h = math.max(h, py)
 		elseif d < blend then
-			h = math.max(h, plateau.y * (1 - smoothstep(d / blend)))
+			h = math.max(h, py * (1 - smoothstep(d / blend)))
 		end
 	end
 	if not inside then
@@ -223,10 +275,11 @@ function TownTerrain.planHeight(x: number, z: number, noRamps: boolean?): number
 end
 
 -- Open world S1: the plan's ground with the open world's passes over it, whatever the place's switch (tests).
--- (and the south edge open onto Mill Vale, owner 2026-12-17)
+-- (and its edges open onto the lands and the Meadows, owner 2026-12-17)
 local OPEN_PASSES = PassTerrain.forMap("city", true)
+local OPEN_ALL = openSides(true)
 function TownTerrain.openHeight(x: number, z: number): number
-	return (plan(x, z, nil, OPEN_PASSES, southOpen(true)))
+	return (plan(x, z, nil, OPEN_PASSES, OPEN_ALL))
 end
 
 -- The bases of the city's small props that stand on the ground (each { x, z, radius }): the street lamps' posts, the
@@ -563,9 +616,7 @@ function TownTerrain.materialAt(
 	if field then
 		return field
 	end
-	local edge = if (if open == nil then OPEN_SOUTH else southOpen(open))
-		then math.max(math.abs(x), -z)
-		else math.max(math.abs(x), math.abs(z))
+	local edge = shutEdge(x, z, if open == nil then OPEN_SIDES else openSides(open))
 	if edge >= city.outside.forestStart then
 		return if TownTerrain.noise(x / 17, z / 17, 11) > 0.7 then "Mud" else LAWN
 	end

@@ -312,6 +312,15 @@ sąsiadów), budowle `Logic/LandGen`, zapis `World/LandWriter` (po fillerze i pr
 Otwarte: stada/potwory w Dolinie, szkic minimapy i klientowy detal ziemi, powtórzone nazwy Wilcze Wzgórza / Krucze
 Pole z obszarami Łąk (do przeniesienia w kolejnym kroku), Nadmorski Trakt dalej na południe.
 
+**Łąki dookoła miasta (2026-12-17, noc/laki-dookola):** z otwartym światem miasto otaczają ziemie Łąk: N **Podgórze**
+(`Data/Lands/foothills`), W **Owcze Pastwiska** (`sheepdowns`), S Dolina Młyńska, E kwadrat Łąk (bez zachodniego wału).
+Bieg rzeki teraz: potok z kanionu w krawędzi Boru → **Biała Kaskada** (wodospad, ok. x 44, z −914) → staw pod kaskadą →
+doliną Podgórza (drewniany most drogi doliny) → szczelina w niskim grzbiecie miasta (y 18 zamiast 55) → Wodna Brama →
+miasto → Krata Rzeczna → Wieś Młyńska → Młyński Staw → odpływ zakręcającą szczeliną w południowych wzgórzach poza krawędź
+Doliny (ku wybrzeżu; do podłączenia, gdy powstanie Wybrzeże Mgieł). Brama Wilcza: prosto na zachód do Rozstajów pod
+Wiązem (Pasterski Trakt S → Wilczy Trakt Doliny, N → droga doliny Podgórza). Wilczy Wąwóz: wcięcie miasta → droga przez
+Podgórze → kanion Boru (pas między kwadratami usunięty).
+
 **TODO (scalenie noc/merge2, 2026-12-17):** kopiec przemytników w Dolinie Młyńskiej (świat ok. −860, 705: SW od
 miasta) i wylot Ścieżki Przemytników po stronie Łąk (świat 892, −588: NE od miasta, `sciezka_przemytnikow` pkt 7) dzieli
 ok. 2100 st. i całe miasto, więc tanie połączenie nie istnieje. Do decyzji: drugi tunel/ścieżka od kopca pod zachodnimi

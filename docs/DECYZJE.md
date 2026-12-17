@@ -8169,3 +8169,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   „chudy” zestaw (płyty upraw, rzędy tylko przy drogach i przysiółkach, bez płotów) i budżet `lands.spec` 3000 → 4200
   (dęby, studnie, wozy, stogi, strachy to modele Kit liczone kawałkami zastępczymi). Miasto: shell 5458 → 5793
   (budżet 5800 bez zmian: żywopłoty w mieście co 24 st.; mapa miasta: jedna linia na pas), start ~8550 przy `maxParts` 8800 (ostrzeżenie). Łąki (kwadrat na wschód) bez zmian: przy szwie jest kanion.
+- 2026-12-17 (świat, noc/laki-dookola, właściciel: „Szepczące Łąki powinny być dookoła miasta… rzeka nagle się
+  kończy”): pierścień „ziem” Łąk (`Data/Lands`, prostokąty `hx`/`hz`) zamiast nowych map: **Podgórze** (`foothills`,
+  N, x −600..600, z −976..−600), **Owcze Pastwiska** (`sheepdowns`, W, x −1200..−600, z −976..600), Dolina Młyńska (S),
+  kwadrat Łąk (E, jego zachodni wał zdjęty: łąka zlewa się z krawędzią miasta, `westSeam` 96). Późniejsza ziemia
+  zlewa się w krawędź wcześniejszej (stała kolejność szwów: mapy, ziemie, miasto). Z otwartym światem miasto nie ma
+  wału ani niewidzialnej ściany z żadnej strony, grzbiet północny (`ridge` y 55) opada do 18 (`OPEN_RIDGE_Y`), żeby z
+  murów było widać Podgórze. Wilczy Wąwóz bez pasa między kwadratami: w mieście wcięcie `TownWays` (`seamY` 12.6), przez
+  Podgórze droga ziemi, przełęcz kształtuje tylko kanion Boru; punkt zmiany mapy na krawędzi Boru, Go-to wraca do
+  miasta przez `back`. Brama Wilcza prowadzi prosto na zachód do Owczych Pastwisk (Pasterski Trakt na S do Wilczego
+  Traktu, na N do drogi doliny Podgórza). Rzeka ma źródło: potok z kanionu w krawędzi Boru → **Biała Kaskada** → staw
+  → dolina → szczelina w grzbiecie → Wodna Brama; ujście: Młyński Staw → odpływ szczeliną w południowych wzgórzach
+  (zakręca, `into = "edge"`) ku przyszłemu wybrzeżu. Pola na ridge'u miasta nie stoją (pastwisko, widok; budżet shell
+  pierścienia 1200), za to w Podgórzu (Kamionka) i na Owczych Pastwiskach. Ziemie biorą otwarty wariant sąsiada
+  (`LandTerrain.openRegion`), także w Lune.
