@@ -23,6 +23,9 @@ platform under the roof use the prefix `dach_` (the game hides them while the pl
 
 python3 art/zespol/miasto/stajnia/build.py A|B            -> vA.glb / vB.glb + triangle count
 python3 art/zespol/miasto/stajnia/build.py A|B render N   -> also renders shot N (1..3) to vA_N.png / vB_N.png
+python3 art/zespol/miasto/stajnia/build.py A2 [render N]  -> vA2: A with the critic's fixes (bound bales with chamfer,
+    light top, twine bands and end tufts; 3-2-1 stacks; horses over two stall doors and one in the paddock; regular
+    roof battens; ventilation turret from B; darker interior plaster with posts; front yard 3 studs shorter)
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -30,7 +33,8 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
-rnd = random.Random(7 if VAR == 'A' else 9)
+A2 = VAR == 'A2'
+rnd = random.Random(7 if VAR.startswith('A') else 9)
 
 
 def hexcol(h):
@@ -87,7 +91,7 @@ mat('Leather', '#4B3A35', 'skora__Fabric', 0.75)
 mat('LeatherD', '#33261F', 'skora_ciemna__Fabric', 0.75)
 mat('Cloth', '#1E2A44', 'tkanina__Fabric', 0.95)
 mat('Rope', '#7A6A4E', 'lina__Fabric', 0.95)
-mat('Twine', '#4E4030', 'sznurek__Fabric', 0.95)
+mat('Twine', '#5E4A30' if A2 else '#4E4030', 'sznurek__Fabric', 0.95)
 mat('StrawA', '#BFA76A', 'sloma__Fabric', 0.95)
 mat('StrawB', '#A38C52', 'sloma_ciemna__Fabric', 0.95)
 mat('StrawC', '#8A7546', 'sloma_stara__Fabric', 0.97)
@@ -104,6 +108,14 @@ mat('Gold', '#C9A050', 'zloto__SmoothPlastic', 0.35, 0.8)
 mat('Glow', '#FFB35C', 'okna__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('Flame', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('DarkGlass', '#1E2433', 'szyby_ciemne__SmoothPlastic', 0.25)
+if A2:
+    mat('PlasterIn', os.environ.get('PIN', '#9C9382'), 'tynk_wewn__Plaster', 0.97)
+    mat('HorseC', '#7A5236', 'kon_kasztan__SmoothPlastic', 0.8)
+    mat('HorseG', '#A9A398', 'kon_siwy__SmoothPlastic', 0.8)
+    mat('HorseB', '#4A3528', 'kon_gniady__SmoothPlastic', 0.8)
+    mat('Mane', '#1F1813', 'grzywa__Fabric', 0.95)
+    mat('ManeL', '#6B645A', 'grzywa_jasna__Fabric', 0.95)
+    mat('Blaze', '#D8D2C4', 'latka__SmoothPlastic', 0.85)
 
 
 def link(bm, m, name='p'):
@@ -404,7 +416,188 @@ def plinth_stones(rot, d, u0, u1, z0, z1, holes, seed, out=0.28):
 
 
 # ---------------------------------------------------------------- props
-def bale(c, yaw=0.0, size=(2.6, 1.4, 1.15), seed=0, tone=None, tufts=2):
+def oct_pts(hy, hz, b):
+    """Rectangle (half sizes hy, hz) with the corners cut by b, as 8 (y, z) points counter-clockwise."""
+    return [(hy, hz - b), (hy - b, hz), (-hy + b, hz), (-hy, hz - b), (-hy, -hz + b), (-hy + b, -hz), (hy - b, -hz),
+            (hy, -hz + b)]
+
+
+def ring_band(c, yaw, lx, hy, hz, b, width, m, pad=0.04, bottom=True):
+    """Open band (8 quads) wrapped round a chamfered box section at local x = lx; c = section centre."""
+    bm = bmesh.new()
+    pts = oct_pts(hy + pad, hz + pad, b + pad * 0.4)
+    r0 = [bm.verts.new((lx - width / 2, y, z)) for y, z in pts]
+    r1 = [bm.verts.new((lx + width / 2, y, z)) for y, z in pts]
+    for i in range(8):
+        if not bottom and i in (4, 5, 6):     # underside hidden on a bale lying on something
+            continue
+        j = (i + 1) % 8
+        bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    xform(bm, c, (0, 0, yaw))
+    return link(bm, m)
+
+
+DARKER = {'StrawL': 'StrawA', 'StrawA': 'StrawB', 'StrawB': 'StrawC', 'StrawC': 'StrawC'}
+
+
+def bale(c, yaw=0.0, size=(2.6, 1.4, 1.15), seed=0, tone=None, tufts=2, hang=False):
+    if not A2:
+        return bale_v1(c, yaw, size, seed, tone, tufts)
+    """A2 bale: crisp chamfered block (bevel 0.2) in straw, lighter top (#D3C18C), darker pressed ends with straw
+    tufts sticking out, two twine bands (#5E4A30, 0.15 wide) wrapped round the chamfered section."""
+    rr = random.Random(seed)
+    sx, sy, sz = size
+    m = tone or rr.choice(('StrawA', 'StrawA', 'StrawA', 'StrawB'))
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(sx, sy, sz), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.2, segments=1, affect='EDGES', profile=0.5)
+    bm.normal_update()
+    top = bm.copy()
+    ends = bm.copy()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z > 0.95 or abs(f.normal.x) > 0.95
+                               or (f.normal.z < -0.95 and not hang)], context='FACES')
+    bmesh.ops.delete(top, geom=[f for f in top.faces if f.normal.z <= 0.95], context='FACES')
+    bmesh.ops.delete(ends, geom=[f for f in ends.faces if abs(f.normal.x) <= 0.95], context='FACES')
+    sag = rr.uniform(-0.03, 0.03)
+    for b_ in (bm, top, ends):
+        for v in b_.verts:     # tiny sag so the long top edge is not ruler straight
+            if v.co.z > 0:
+                v.co.z += sag * (1 - (2 * v.co.x / sx) ** 2)
+        xform(b_, (c[0], c[1], c[2] + sz / 2), (0, 0, yaw))
+    link(bm, m)
+    link(top, 'StrawL')
+    link(ends, DARKER[m])
+    for fx in (-0.27, 0.27):
+        ring_band((c[0], c[1], c[2] + sz / 2), yaw, fx * sx, sy / 2, sz / 2, 0.2, 0.15, 'Twine', bottom=hang)
+    # straw tufts: three fans on each pressed end, two on the top
+    bm = bmesh.new()
+    for sg in (-1, 1):
+        for k in range(2):
+            py = (k - 0.5) * 0.45 * sy + rr.uniform(-0.08, 0.08)
+            pz = rr.uniform(0.2, 0.8) * sz
+            for j in range(3):
+                w = 0.06
+                tip = (sg * (sx / 2 + rr.uniform(0.18, 0.4)), py + rr.uniform(-0.25, 0.25), pz + rr.uniform(-0.2, 0.2))
+                bm.faces.new((bm.verts.new((sg * (sx / 2 - 0.02), py - w, pz + j * 0.04)),
+                              bm.verts.new((sg * (sx / 2 - 0.02), py + w, pz + j * 0.04)), bm.verts.new(tip)))
+    for i in range(min(tufts, 1)):
+        blades(bm, rr.uniform(-0.38, 0.38) * sx, rr.uniform(-0.3, 0.3) * sy, sz - 0.02, 2, rr, spread=0.06,
+               hmin=0.12, hmax=0.3, lean=0.45)
+    xform(bm, (c[0], c[1], c[2]), (0, 0, yaw))
+    link(bm, 'StrawL')
+
+
+def loft(secs, m, n=6, caps=(True, True), right=Vector((0, 1, 0)), rot0=0.0):
+    """Tube through sections [(centre, w, h)]: each ring lies across the local tangent; w along `right`, h along
+    tangent x right. Built in the caller's local frame (transform the result afterwards)."""
+    bm = bmesh.new()
+    rings = []
+    pts = [Vector(c) for c, w, h in secs]
+    for i, (c, w, h) in enumerate(secs):
+        a = pts[max(i - 1, 0)]
+        b = pts[min(i + 1, len(pts) - 1)]
+        t = (b - a).normalized()
+        up = t.cross(right).normalized()
+        rg = []
+        for k in range(n):
+            ang = 2 * math.pi * k / n + rot0
+            rg.append(bm.verts.new(pts[i] + right * math.cos(ang) * w + up * math.sin(ang) * h))
+        rings.append(rg)
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            bm.faces.new((r0[k], r0[j], r1[j], r1[k]))
+    if caps[0]:
+        bm.faces.new(rings[0][::-1])
+    if caps[1]:
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def horse(loc, yaw, coat, mane, blaze=False, full=True, head_up=0.0):
+    """Stylised low-poly horse in a local frame (forward +x, z up): barrel, neck, long head with a deep jaw, ears,
+    eyes, mane and forelock; with full=True also legs, hooves and tail. full=False keeps only the front half of the
+    barrel (a horse looking over a stall half door)."""
+    M = Matrix.Translation(loc) @ Matrix.Rotation(yaw, 4, 'Z')
+    out = []
+
+    def put(bm, m):
+        bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
+        out.append(link(bm, m))
+    X = Vector((1, 0, 0))
+    body = [((-2.5, 0, 3.8), 0.5, 0.55), ((-1.9, 0, 3.85), 0.8, 0.95), ((0.0, 0, 3.6), 0.86, 1.0),
+            ((1.6, 0, 3.75), 0.78, 1.0), ((2.3, 0, 3.95), 0.5, 0.7)]
+    if not full:
+        body = body[2:]
+    put(loft([(Vector(c), w, h) for c, w, h in body], coat, n=8, right=Vector((0, 1, 0)), rot0=math.pi / 8), coat)
+    hu = head_up
+    neck = [((1.9, 0, 4.3), 0.55, 0.85), ((2.55, 0, 5.4 + hu * 0.4), 0.38, 0.55), ((3.0, 0, 6.3 + hu), 0.3, 0.42)]
+    put(loft([(Vector(c), w, h) for c, w, h in neck], coat, n=6), coat)
+    P0 = Vector((3.05, 0, 6.45 + hu))
+    d = Vector((1.25, 0, -1.4 + hu * 0.5)).normalized()
+    up = d.cross(Vector((0, 1, 0))).normalized()          # face front (forehead side)
+    head = [(P0, 0.3, 0.36), (P0 + d * 0.4 - up * 0.08, 0.32, 0.5), (P0 + d * 1.25, 0.24, 0.32),
+            (P0 + d * 1.85, 0.25, 0.3)]
+    put(loft(head, coat, n=6), coat)
+    for sg in (-1, 1):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=3, radius1=0.12, radius2=0.0001, depth=0.5)
+        bmesh.ops.translate(bm, vec=(0, 0, 0.25), verts=bm.verts)
+        xform(bm, tuple(P0 + Vector((-0.12, sg * 0.18, 0.28))), (sg * 0.25, -0.35, 0))
+        put(bm, coat)
+        e = P0 + d * 0.45 + up * 0.18 + Vector((0, sg * 0.31, 0))
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(0.16, 0.06, 0.12), verts=bm.verts)
+        xform(bm, tuple(e), (0, math.atan2(-d.z, d.x), 0))
+        put(bm, 'Metal')
+    if blaze:
+        a, b = P0 + d * 0.15 + up * 0.37, P0 + d * 1.75 + up * 0.31
+        dd = b - a
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(dd.length, 0.16, 0.05), verts=bm.verts)
+        xform(bm, tuple((a + b) / 2), (0, -math.atan2(dd.z, dd.x), 0))
+        put(bm, 'Blaze')
+    # mane along the crest and a forelock
+    n0, n1 = Vector(neck[0][0]), Vector(neck[-1][0])
+    t = (n1 - n0).normalized()
+    crest = t.cross(Vector((0, 1, 0))).normalized()
+    a, b = n0 + crest * 0.68 - t * 0.2, n1 + crest * 0.38 + t * 0.25
+    dd = b - a
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(dd.length, 0.14, 0.34), verts=bm.verts)
+    xform(bm, tuple((a + b) / 2), (0, -math.atan2(dd.z, dd.x), 0))
+    put(bm, mane)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, cap_tris=False, segments=3, radius1=0.16, radius2=0.0001, depth=0.55)
+    xform(bm, tuple(P0 + up * 0.35 + d * 0.25), (0, math.atan2(d.x, d.z) + 0.3, 0))
+    put(bm, mane)
+    if not full:
+        return out
+    for lx in (-1.75, 1.55):
+        for sg in (-1, 1):
+            bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=False, cap_tris=False, segments=5, radius1=0.2, radius2=0.33,
+                                  depth=3.1)
+            bmesh.ops.translate(bm, vec=(0, 0, 1.55 + 0.3), verts=bm.verts)
+            xform(bm, (lx, sg * 0.45, 0), (0, 0, 0))
+            put(bm, coat)
+            bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=5, radius1=0.28, radius2=0.22, depth=0.35)
+            bmesh.ops.translate(bm, vec=(0, 0, 0.175), verts=bm.verts)
+            xform(bm, (lx + 0.04, sg * 0.45, 0), (0, 0, 0))
+            put(bm, 'Metal')
+    tail = [((-2.45, 0, 4.15), 0.16, 0.2), ((-2.85, 0, 3.4), 0.26, 0.28), ((-2.95, 0, 2.3), 0.12, 0.16)]
+    put(loft([(Vector(c), w, h) for c, w, h in tail], mane, n=5), mane)
+    return out
+
+
+def bale_v1(c, yaw=0.0, size=(2.6, 1.4, 1.15), seed=0, tone=None, tufts=2):
     """Bound rectangular bale: lumpy body, lighter cut ends with a jagged rim, two twine bands, stray straws."""
     rr = random.Random(seed)
     sx, sy, sz = size
@@ -759,7 +952,16 @@ def cart(x, y, z, yaw, seed=0, load=True):
     for sg in (-1, 1):
         beam3(P(2.2, sg * 0.9, R + 0.25), P(6.2, sg * 0.75, 0.25), 0.2, 0.22, 'Wood')
     cbox((0.3, 0.3, 0.6), P(6.2, 0, 0.3), 'StoneD')
-    if load:
+    if load and A2:      # stepped 3-2-1 load, bales across the bed
+        k = 0
+        for lvl, cnt in enumerate((3, 2, 1)):
+            for i in range(cnt):
+                lx = 0.3 + (i - (cnt - 1) / 2) * 1.47
+                bale(P(lx, 0.0, R + 0.53 + lvl * 1.1), yaw + math.pi / 2 + random.Random(seed + k).uniform(-0.05, 0.05),
+                     (2.2, 1.4, 1.12), seed * 7 + k)
+                k += 1
+        pitchfork(P(-1.6, 1.0, R + 0.6), P(1.8, -1.2, R + 4.2))
+    elif load:
         rr = random.Random(seed)
         for i, (lx, ly, lz, ry) in enumerate(((-0.6, -0.75, 0, 0), (-0.6, 0.75, 0, 0), (1.4, -0.75, 0, 0),
                                               (1.4, 0.75, 0, 0.1), (0.4, 0.0, 1.12, 0.05))):
@@ -862,7 +1064,11 @@ def hanging_bale(x, y, z_top, z_bale, seed):
     torus(0.22, 0.06, (x, y, z_bale + 1.85), 'Iron', seg=8, ring=3, rot=(math.pi / 2, 0, 0))
     for sg in (-1, 1):
         seg_between((x, y, z_bale + 1.75), (x + sg * 0.75, y, z_bale + 1.15), 0.05, 'Rope', segs=4)
-    bale((x, y, z_bale), 0.0, (2.2, 1.35, 1.12), seed, tone='StrawA')
+    bale((x, y, z_bale), 0.0, (2.2, 1.35, 1.12), seed, tone='StrawA', hang=True)
+    if A2:     # thin rope slings round the chamfered bale (the old flat plates read as crate slats)
+        for sg in (-1, 1):
+            ring_band((x, y, z_bale + 0.56), 0.0, sg * 0.75, 0.675, 0.56, 0.2, 0.1, 'Rope', pad=0.07, bottom=True)
+        return
     for sg in (-1, 1):
         bb(x + sg * 0.75 - 0.06, x + sg * 0.75 + 0.06, y - 0.72, y + 0.72, z_bale - 0.04, z_bale + 1.17, 'Rope')
         bb(x + sg * 0.75 - 0.06, x + sg * 0.75 + 0.06, y - 0.72, y + 0.72, z_bale - 0.06, z_bale + 0.02, 'Rope')
@@ -924,11 +1130,15 @@ def gable_roof(x0, x1, yc, half, z_wall, pitch, over, seed, rafters=True, ridge_
         Ls = (ridge - eave).length + 0.25
         c = (eave + ridge) / 2 + up * 0.125 - nrm * 0.25
         cbox((Lx, Ls, 0.5), tuple(c), 'Roof', rot=(a, 0, 0))
-        n = int(Ls / courses)
+        if A2:    # six regular batten rows instead of courses and random patches
+            for k in range(6):
+                p = eave + up * (1.0 + k * (Ls - 1.6) / 5.5) + nrm * 0.06
+                cbox((Lx + 0.04, 0.42, 0.2), tuple(p), 'RoofStrip', rot=(a, 0, 0))
+        n = 0 if A2 else int(Ls / courses)
         for k in range(n):
             p = eave + up * (k * courses + 0.2) + nrm * 0.05
             cbox((Lx + 0.04, 0.32, 0.13), tuple(p), 'RoofStrip', rot=(a + rr.uniform(-0.03, 0.03), 0, 0))
-        for k in range(int(Lx * Ls / 14)):
+        for k in range(0 if A2 else int(Lx * Ls / 14)):
             t = rr.uniform(0.6, Ls - 0.8)
             px = rr.uniform(x0 + 0.8, x1 - 0.8)
             p = eave + up * t + nrm * 0.04
@@ -951,6 +1161,48 @@ def gable_tri(x, yc, half, z0, zr, m='Plaster', depth=1.0):
     prism([(-half, z0), (half, z0), (0.0, zr)], depth, (x, yc, 0), m, rot=(0, 0, math.pi / 2))
 
 
+def inner_skin(rot, d, u0, u1, z0, z1, holes, step=3.0):
+    """A2: single-sided darker plaster on the inner face of a wall (#A89F8E), timber posts about every 3 studs
+    and a top plate, all on the inner face only."""
+    vi = -d + T
+    keep = ('-y', '+x', '-x', '+z', '-z')
+    cuts = sorted(set([u0, u1] + [x for a, b, _, _ in holes for x in (a, b) if u0 < x < u1]))
+    for ua, ub in zip(cuts, cuts[1:]):
+        mid = (ua + ub) / 2
+        gaps = sorted((hz0, hz1) for a, b, hz0, hz1 in holes if a < mid < b)
+        z = z0
+        for g0, g1 in gaps:
+            if g0 > z + 0.01:
+                wbox(rot, ua, ub, vi, vi + 0.02, z, min(g0, z1), 'PlasterIn', drop=keep)
+            z = max(z, g1)
+        if z1 > z + 0.01:
+            wbox(rot, ua, ub, vi, vi + 0.02, z, z1, 'PlasterIn', drop=keep)
+    n = max(2, round((u1 - u0) / step))
+    for k in range(n + 1):
+        u = u0 + 0.35 + (u1 - u0 - 0.7) * k / n
+        if any(a - 0.3 < u < b + 0.3 for a, b, hz0, hz1 in holes):
+            continue
+        wbox(rot, u - 0.28, u + 0.28, vi, vi + 0.24, 0.0, z1, 'Wood', drop=('-y',))
+    for za, zb in ((z1 - 0.55, z1), (6.5, 6.9)):     # top plate and a mid rail breaking the plaster field
+        for a, b in free_spans(u0, u1, holes, za, zb):
+            wbox(rot, a, b, vi, vi + 0.3, za, zb, 'WoodD', drop=('-y',))
+
+
+def vent_turret(x, y, zr):
+    """A2 (borrowed from B): louvred ventilation turret on the ridge with a pyramid cap and the horse weathervane."""
+    bb(x - 1.4, x + 1.4, y - 1.4, y + 1.4, zr - 2.2, zr + 0.4, 'Boards')
+    for k in range(3):
+        for sx, sy, w_, d_ in ((0, -1, 2.0, 0.1), (0, 1, 2.0, 0.1), (-1, 0, 0.1, 2.0), (1, 0, 0.1, 2.0)):
+            bb(x + sx * 1.45 - w_ / 2, x + sx * 1.45 + w_ / 2, y + sy * 1.45 - d_ / 2, y + sy * 1.45 + d_ / 2,
+               zr + 0.6 + k * 0.5, zr + 0.82 + k * 0.5, 'WoodD')
+    bb(x - 1.2, x + 1.2, y - 1.2, y + 1.2, zr + 0.4, zr + 2.0, 'DarkGlass')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bb(x + sx * 1.4 - 0.2, x + sx * 1.4 + 0.2, y + sy * 1.4 - 0.2, y + sy * 1.4 + 0.2, zr - 0.2, zr + 2.1, 'Wood')
+    cyl(2.6, 1.9, (x, y, zr + 2.0), 'Roof', segs=4, r2=0.0, rot=(0, 0, math.pi / 4))
+    weathervane(x, y, zr + 3.75, 1.0)
+
+
 # ================================================================ VERSION A
 def build_A():
     global LIGHTS, NPC, CAMS
@@ -965,9 +1217,10 @@ def build_A():
     bb(-14.0, 5.0, 5.6, 11.0, -0.3, 0.08, 'Earth')                      # stalls
     bb(-8.2, -0.8, -1.0, 0.0, -0.3, 0.14, 'StoneL')                     # threshold
     bb(5.0, 6.0, 0.4, 4.8, -0.3, 0.14, 'StoneL')                        # east threshold
-    bb(-15.5, 6.5, -12.5, -1.0, -0.35, 0.02, 'Earth')                   # yard
-    bb(-10.5, 1.5, -12.5, -1.0, -0.3, 0.06, 'Cobble')                   # cobbled apron to the street
-    bb(6.5, 15.5, -12.5, 12.5, -0.35, 0.0, 'Mud')                       # paddock
+    YF = -9.5 if A2 else -12.5                                          # street edge of the yard
+    bb(-15.5, 6.5, YF, -1.0, -0.35, 0.02, 'Earth')                      # yard
+    bb(-10.5, 1.5, YF, -1.0, -0.3, 0.06, 'Cobble')                      # cobbled apron to the street
+    bb(6.5, 15.5, YF, 12.5, -0.35, 0.0, 'Mud')                          # paddock
     bb(-15.5, 6.5, 12.0, 12.5, -0.35, 0.02, 'Earth')
     # ---- walls
     _sec('A walls')
@@ -991,6 +1244,8 @@ def build_A():
             for k in range(3):
                 wbox(rot, uc + (0.0 if k % 2 else 0.3) * (1 if uc < 0 else -1) - 0.1, uc + 1.5, -d - 0.42, -d + 0.1,
                      k * 0.87, k * 0.87 + 0.8, 'StoneL', drop=('+y',))
+        if A2:    # darker interior plaster (lanterns must be the brightest thing in the aisle) and inner posts
+            inner_skin(rot, d, u0, u1, PL, ZW, holes)
     # window frames on the back wall (stall windows) and west wall
     for u in win_back:
         stall_window(math.pi, HY, u, 5.6, lit=u in (7.125, -2.375))
@@ -1040,7 +1295,7 @@ def build_A():
         xp = min(max(x, -13.75), 4.75)
         bb(xp - 0.27, xp + 0.27, 5.35, 5.85, 0.0, 10.0, 'Wood')
         bb(xp - 0.4, xp + 0.4, 5.25, 5.95, 0.0, 0.4, 'StoneD')
-    opens = [-1.95, 0.0, -1.5, -0.35]
+    opens = [-1.95, 0.0, 0.0, -1.2] if A2 else [-1.95, 0.0, -1.5, -0.35]
     for i in range(4):
         x0, x1 = xs[i] + 0.27, xs[i + 1] - 0.27
         cxs = (x0 + x1) / 2
@@ -1052,9 +1307,12 @@ def build_A():
         bucket(x0 + 0.7, 10.2, 0.08, 30 + i)
         name_board(cxs, 5.25, 8.6, math.pi, 40 + i)
         straw_pile(cxs - 0.4, 8.6, 0.05, 1.6, 50 + i, h=0.55, m='StrawB')
-        straw_floor(x0 + 0.1, x1 - 0.1, 6.0, 10.6, 0.08, 45, 60 + i)
+        straw_floor(x0 + 0.1, x1 - 0.1, 6.0, 10.6, 0.08, 30 if A2 else 45, 60 + i)
         bridle(xs[i + 1] - 0.3 if i < 3 else xs[i] + 0.3, 5.3, 6.6, 0, -1) if i in (0, 2) else None
-    straw_floor(-13.6, 4.6, 0.3, 5.3, 0.12, 120, 70, m='StrawC')
+    straw_floor(-13.6, 4.6, 0.3, 5.3, 0.12, 80 if A2 else 120, 70, m='StrawC')
+    if A2:    # two horses looking over the closed half doors of the stalls seen through the main door
+        horse((-6.6, 8.95, 0.0), -math.pi / 2 + 0.3, 'HorseC', 'Mane', blaze=True, full=False)
+        horse((-2.3, 8.95, 0.0), -math.pi / 2 - 0.3, 'HorseG', 'ManeL', full=False, head_up=-0.15)
     # tie beams over the aisle (posts of the stall fronts carry the loft beam)
     for x in xs[1:4]:
         bb(x - 0.32, x + 0.32, -1.0, 12.0, 9.6, 10.35, 'Wood')
@@ -1105,6 +1363,8 @@ def build_A():
         zr = gable_roof(-16.7, 7.7, 5.5, 6.5, ZW, PITCH, 1.9, 5)
         for x, sg in ((-15.0, 1), (6.0, -1)):
             gable_tri(x + sg * 0.5, 5.5, 6.5, ZW, zr - 0.3)
+            if A2:
+                gable_tri(x + sg * 1.01, 5.5, 6.5 - 0.1, ZW, zr - 0.45, m='PlasterIn', depth=0.02)
             # gable framing (outer face)
             fx = x - sg * 0.2
             bb(fx - 0.28, fx + 0.28, -0.8, 11.8, ZW, ZW + 0.55, 'WoodD')
@@ -1164,8 +1424,11 @@ def build_A():
         bb(-9.0, 0.0, -0.1, 2.2, 9.9, 10.3, 'BoardsD')
         bale((-6.4, 1.2, 10.3), 0.1, seed=95)
         bale((-2.8, 1.1, 10.3), -0.2, seed=96)
-        weathervane(4.2, 5.5, zr + 0.4, 1.1)
-        cbox((1.0, 1.0, 0.6), (4.2, 5.5, zr + 0.35), 'Metal', rot=(math.pi / 4, 0, 0))
+        if A2:
+            vent_turret(1.6, 5.5, zr)
+        else:
+            weathervane(4.2, 5.5, zr + 0.4, 1.1)
+            cbox((1.0, 1.0, 0.6), (4.2, 5.5, zr + 0.35), 'Metal', rot=(math.pi / 4, 0, 0))
     hanging_bale(-4.5, -5.1, 13.8, 10.1, 97)
     lantern(-2.9, -1.95, 11.2, hang=1.5)
     beam3((-2.9, -1.0, 14.0), (-2.9, -1.95, 14.0), 0.12, 0.12, 'Metal')
@@ -1173,27 +1436,36 @@ def build_A():
     sign(5.6, -1.0, 9.0, 0, -1)
     # ---- yard
     _sec('A yard')
-    cart(-12.6, -5.0, 0.0, -math.pi / 2 + 0.12, seed=3)
-    bale_stack(4.0, -3.1, 0.02, math.pi / 2, [(3, 0.0), (2, 0.0), (1, 0.15)], 100)
+    S = 3.0 if A2 else 0.0      # A2: the yard is 3 studs shorter (street edge y -9.5)
+    cart(-12.6, -3.4 if A2 else -5.0, 0.0, -math.pi / 2 + (0.06 if A2 else 0.12), seed=3)
+    bale_stack(4.0, -3.1, 0.02, math.pi / 2, [(3, 0.0), (2, 0.0), (1, 0.0 if A2 else 0.15)], 100)
     sheaf(1.4, -4.6, 0.04, 101, h=2.6, lean=0.08)
     sheaf(0.6, -3.4, 0.04, 102, h=2.4, lean=-0.06)
-    sheaf(-14.2, -10.4, 0.0, 103, h=2.5)
-    sheaf(-13.1, -11.2, 0.0, 104, h=2.3, lean=0.1)
-    trough_wood(-8.4, -8.3, 0.04, 0.0, l=3.4)
-    tether_rail(-8.4, -9.3, 0.0, 0.0, l=5.2, seed=1)
-    bucket(-5.6, -8.0, 0.06, 105)
-    bucket(-11.0, -8.8, 0.02, 106, water=False)
+    sheaf(-15.3 if A2 else -14.2, -7.4 if A2 else -10.4, 0.0, 103, h=2.5)
+    sheaf(-14.9 if A2 else -13.1, -8.7 if A2 else -11.2, 0.0, 104, h=2.3, lean=0.1)
+    trough_wood(-8.4 + (1.0 if A2 else 0), -8.3 + S * 0.55, 0.04, 0.0, l=3.4)
+    tether_rail(-8.4 + (1.0 if A2 else 0), -9.3 + S * 0.55, 0.0, 0.0, l=5.2, seed=1)
+    bucket(-5.6 + (1.2 if A2 else 0), -8.0 + S * 0.5, 0.06, 105)
+    bucket(-11.0 + (0.4 if A2 else 0), -8.8 + S * 0.1, 0.02, 106, water=False)
     straw_pile(5.0, -6.2, 0.0, 1.5, 107, h=0.65, m='StrawA')
-    straw_floor(-14.0, 5.5, -11.5, -1.6, 0.06, 140, 108, m='StrawC')
+    straw_floor(-14.0, 5.5, -11.5 + S * 0.9, -1.6, 0.06, 90 if A2 else 140, 108, m='StrawC')
     # bales stacked against the west gable under the overhang (back/side view)
-    bale_stack(-16.4, 6.0, 0.0, 0.0, [(4, 0.0), (3, 0.0), (1, -0.7)], 109)
+    bale_stack(-16.4, 6.0, 0.0, 0.0, [(3, 0.0), (2, 0.0), (1, 0.0)] if A2 else [(4, 0.0), (3, 0.0), (1, -0.7)], 109)
     # ---- paddock
     _sec('A paddock')
-    fence([(6.3, -1.3), (6.8, -11.6), (15.4, -11.6), (15.4, 12.4), (6.2, 12.4)], 0.0, step=3.0, seed=4,
+    YP = -11.6 + S
+    fence([(6.3, -1.3), (6.8, YP), (15.4, YP), (15.4, 12.4), (6.2, 12.4)], 0.0, step=3.0, seed=4,
           gate=(1, 0.45, 0.9))
-    gate_leaf((6.8 + 8.6 * 0.9, -11.6, 0.0), math.pi + 0.85, w=3.6)
+    gate_leaf((6.8 + 8.6 * 0.9, YP, 0.0), math.pi - 0.6 if A2 else math.pi + 0.85, w=3.6)
     trough_stone(13.6, 5.0, 0.0, math.pi / 2)
-    tether_rail(11.2, -10.6, 0.0, 0.0, l=4.6, seed=2)
+    if A2:
+        tether_rail(12.0, 10.7, 0.0, 0.0, l=4.6, seed=2)
+        # a horse in the paddock, broadside to the street, head up: the stable reads as a stable from the road
+        horse((9.9, -5.0, 0.0), 0.1, 'HorseB', 'Mane', blaze=False, full=True, head_up=0.25)
+        for i, (x, y, h_, ln) in enumerate(((13.4, -0.2, 2.5, 0.06), (13.5, -2.2, 2.3, -0.08), (12.6, 1.6, 2.4, 0.0))):
+            sheaf(x, y, 0.0, 140 + i, h=h_, lean=ln)
+    else:
+        tether_rail(11.2, -10.6, 0.0, 0.0, l=4.6, seed=2)
     # round hay feeder with a bale
     for k in range(10):
         a = 2 * math.pi * k / 10
@@ -1202,14 +1474,16 @@ def build_A():
     torus(1.9, 0.08, (11.0, -1.5, 2.4), 'Iron', seg=12, ring=3)
     torus(1.55, 0.08, (11.0, -1.5, 0.5), 'Iron', seg=12, ring=3)
     ico(1.5, (11.0, -1.5, 1.1), 'Hay', sub=1, scale=(1.0, 1.0, 0.85), jitter=0.15, seed=110)
-    straw_pile(13.0, -6.2, 0.0, 1.3, 111, h=0.5, m='StrawC')
+    straw_pile(13.6 if A2 else 13.0, -7.2 if A2 else -6.2, 0.0, 1.3, 111, h=0.5, m='StrawC')
     sheaf(14.3, 10.6, 0.0, 112, h=2.4)
-    lantern(7.2, -11.6, 4.1, hang=0.0)
-    cbox((0.4, 0.4, 0.9), (7.2, -11.6, 3.7), 'Wood')
+    lantern(7.2, YP, 4.1, hang=0.0)
+    cbox((0.4, 0.4, 0.9), (7.2, YP, 3.7), 'Wood')
     # mounting block
     bb(8.0, 9.6, 8.5, 10.4, 0.0, 0.8, 'StoneM', bevel=0.06)
     bb(8.0, 9.6, 9.4, 10.4, 0.8, 1.6, 'StoneM', bevel=0.06)
-    for i, (x, y, s) in enumerate(((15.6, -12.0, 1.0), (14.8, 12.8, 1.2), (-15.8, -12.0, 1.1), (6.0, 12.8, 0.9))):
+    stones = ((15.6, -8.7, 1.0), (14.8, 11.6, 1.1), (-15.8, -8.7, 1.0), (6.0, 11.7, 0.8)) if A2 else \
+        ((15.6, -12.0, 1.0), (14.8, 12.8, 1.2), (-15.8, -12.0, 1.1), (6.0, 12.8, 0.9))
+    for i, (x, y, s) in enumerate(stones):
         ico(s, (x, y, 0.1), 'StoneD', sub=1, scale=(1.2, 1.0, 0.7), jitter=0.25, seed=120 + i)
         ico(s * 0.6, (x + 0.1, y, s * 0.55), 'Moss', sub=0, scale=(1.3, 1.1, 0.35), jitter=0.2, seed=130 + i)
     # game point lights (<= 6) and NPC spots
@@ -1217,9 +1491,10 @@ def build_A():
         ((-12.6, -2.2, 6.2), 320.0), ((3.4, -2.2, 6.2), 320.0),          # door lanterns
         ((xs[1], 2.6, 6.6), 420.0), ((xs[3], 2.6, 6.6), 420.0),          # aisle lanterns
         ((-2.9, -1.95, 11.6), 300.0),                                    # hoist lantern
-        ((7.2, -11.6, 4.6), 260.0),                                      # paddock gate lantern
+        ((7.2, YP, 4.6), 260.0),                                         # paddock gate lantern
     ]
-    NPC = {'stablemaster': (-2.2, -6.2), 'trainer': (1.6, -8.6)}
+    NPC = {'stablemaster': (-2.2, -5.4), 'trainer': (1.8, -7.0)} if A2 else \
+        {'stablemaster': (-2.2, -6.2), 'trainer': (1.6, -8.6)}
     CAMS = {
         1: ((19.0, -29.0, 5.6), (-3.5, 0.0, 8.0), 20),
         2: ((-33.0, 34.0, 15.0), (-2.0, 3.0, 7.0), 24),
@@ -1650,7 +1925,7 @@ class _nullctx:
 
 # ================================================================ build, join, export
 LIGHTS, NPC, CAMS = [], {}, {}
-(build_A if VAR == 'A' else build_B)()
+(build_A if VAR.startswith('A') else build_B)()
 _sec('end')
 
 bpy.context.view_layer.update()
@@ -1690,6 +1965,10 @@ for (a, ta), (b, tb) in zip(_SEC, _SEC[1:]):
 lo = [min(v.co[i] for o in finals for v in o.data.vertices) for i in range(3)]
 hi = [max(v.co[i] for o in finals for v in o.data.vertices) for i in range(3)]
 print('BOUNDS', [round(x, 1) for x in lo], [round(x, 1) for x in hi])
+if os.environ.get('EXTENT'):
+    for o in finals:
+        ys = [v.co.y for v in o.data.vertices]
+        print('EXTENT %-34s y %.1f..%.1f' % (o.name, min(ys), max(ys)))
 print('LIGHTS', len(LIGHTS), LIGHTS)
 print('NPC', NPC)
 

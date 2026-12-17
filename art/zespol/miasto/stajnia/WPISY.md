@@ -83,3 +83,29 @@ i krytą ujeżdżalnią. Jedno źródło: `build.py A|B [render N]`.
 - `vA_1..3.png`, `vB_1..3.png` (Cycles, Standard, 1280 × 800): 1 front 3/4 z wysokości oczu, 2 tył / bok z góry,
   3 w przejściu. Tło (trawa, ulica, sąsiednie domy, sosny, góry, mgła) i jedno szerokie światło „Ambient” we wnętrzu
   istnieją tylko w renderze; poza tym dokładnie 6 świateł z listy wyżej.
+
+## Wersja A2 (R07, po krytyku): A + poprawki — `vA2.glb`, `build.py A2 [render N]`
+- Budżet: **19 915 trójkątów** (limit ≤ 20 000), 57 siatek. Bounds x −18.2..16.8, y −9.8..14.3 (podłoga podwórza
+  od y −9.5, z tyłu poza 12.5 wystaje tylko okap dachu), z −0.6..26.8 (wiatrowskaz na wieżyczce).
+- Bele: każda to fazowany blok (faza 0.2), wierzch jaśniejszy `sloma_jasna` #D3C18C, prasowane końce o ton ciemniejsze
+  z kępkami słomy, 2 pasy sznurka #5E4A30 szer. 0.15 (`sznurek__Fabric`). Bela na wciągarce słomiana (StrawA)
+  na cienkich pętlach liny zamiast płaskich desek. Stos przy zachodnim szczycie i ładunek wozu: schodki 3-2-1.
+  3 snopki przy okrągłym paśniku w padoku.
+- Konie (nowe siatki `kon_kasztan__SmoothPlastic` #7A5236, `kon_siwy__SmoothPlastic` #A9A398,
+  `kon_gniady__SmoothPlastic` #4A3528, `grzywa__Fabric` #1F1813, `grzywa_jasna__Fabric` #6B645A,
+  `latka__SmoothPlastic` #D8D2C4): kasztan i siwek wyglądają nad zamkniętymi drzwiczkami boksów 2 i 3 (x −6.6
+  i −2.3, widać je z ulicy przez wrota; drzwiczki tych boksów zamknięte, CanCollide jak w A), gniady koń w padoku
+  (9.9, −5.0), bokiem do ulicy, głowa w górze. Konie to dekoracja: bez kolizji (albo jeden klocek 5 × 1.8 × 4
+  dla konia w padoku), bez animacji; jeśli gra ma swoje modele koni (wierzchowce), można je podmienić.
+- Dach: 6 regularnych listew na połać zamiast pasów gontu i losowych łat (−490 tris); na kalenicy wieżyczka
+  wentylacyjna z żaluzjami i daszkiem (jak w B) z wiatrowskazem, środek (1.6, 5.5), cała `dach_`.
+- Wnętrze: tynk od środka `tynk_wewn__Plaster` #9C9382 (jednostronna skóra na wewnętrznej ścianie, ciemniejsza niż
+  zewnętrzny #CFC7B6), słupy #3B2A1F co ok. 3 studa, oczep i rygiel na z 6.5–6.9. Wewnętrzna strona szczytów też
+  `dach_tynk_wewn`.
+- Podwórze krótsze o 3 (y −12.5 → −9.5): wóz (−12.6, −3.4) dyszlem do ulicy, koryto i drąg (−7.4, −6.65 / −7.65),
+  płot padoku od frontu na y −8.6 (brama otwiera się do środka), drąg padoku przeniesiony na tył (12.0, 10.7).
+- **NPC A2**: koniuszy (−2.2, −5.4, 0), trener (1.8, −7.0, 0), twarzą do −Y.
+- **Światła A2**: jak w A, tylko latarnia przy bramie padoku na (7.2, −8.6, 4.6). Razem 6.
+- **Kolizja A2**: jak w A, z poprawkami: front podwórza y −9.5, płot padoku y −8.6 (otwór bramy x 10.7..14.5),
+  koryto (−7.4, −6.65), drąg w padoku (12.0, 10.7), wóz blok 4.6 × 4.2 × 3 w (−12.6, −3.8).
+- Rendery `vA2_1..3.png`.
