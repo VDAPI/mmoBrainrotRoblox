@@ -89,6 +89,7 @@ local SECTION: { [string]: string } = {
 	area = "teleport.section.area",
 	cave = "teleport.section.cave",
 	npc = "teleport.section.npc",
+	watch = "teleport.section.watch", -- owner 2026-12-17: the field watch towers (Data/FieldWatch)
 }
 
 type Translate = (key: string, args: { [string]: any }?) -> string

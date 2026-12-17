@@ -127,9 +127,18 @@ T.describe("Map Stone places (owner 2026-12-09)", function()
 
 	T.it("the capital lists its square and the buildings with a service; each finds a free spot", function()
 		local places = StonePlaces.list("city")
-		T.expect(#places).toBe(#StonePlaces.CITY)
-		T.expect(places[1].id).toBe("town:rynek")
+		-- owner 2026-12-17 (PLAN §14): the field watch towers with a stone come after the capital's own places
+		local towns: { StonePlaces.Place } = {}
 		for _, place in places do
+			if place.kind == "town" then
+				table.insert(towns, place)
+			else
+				T.expect({ place.id, place.kind, #towns }).toEqual({ place.id, "watch", #StonePlaces.CITY })
+			end
+		end
+		T.expect(#towns).toBe(#StonePlaces.CITY)
+		T.expect(places[1].id).toBe("town:rynek")
+		for _, place in towns do
 			T.expect({ place.id, place.kind, place.lock }).toEqual({ place.id, "town", nil })
 			local x, z = TownSpots.start(place.ref)
 			T.expect({ place.id, place.x, place.z }).toEqual({ place.id, x, z })

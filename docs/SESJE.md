@@ -18029,3 +18029,17 @@ działał „kto pierwszy”, śpiące grupy trzymały miejsce 90 s.
 - Do sprawdzenia w Studio: Import 3D czterech plików + `sort_imports`; bramy posterunków na drodze (przejazd 16 st.),
   woźnica przy wozie i okno wozu; chata nad wodą, kładka do brzegu; krąg na grzbiecie (pad terenu, brak schodka);
   Strażnica: brama, dziedziniec, Halgrim przed wieżą, obóz Asmunda przy lewym koksowniku; dym chaty; części/FPS.
+
+## 2026-12-17 noc: Straż pól (noc/straznicy)
+
+Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że pola są chronione przed potworami Łąk.
+- Nowe: `Data/FieldWatch` (3 strony, posterunki, pętle patroli, `RULES`), `Logic/FieldWatch` (strażnicy, patrol z
+  czasu serwera, pas pól, uśpienie, reguła odpędzania, alarm), `FieldWatchService` (serwer: budzenie, alarm przez
+  atrybuty, odpędzanie z pasa), `FieldWatchController` (klient: chód patroli, latarnia/pochodnia nocą, okrzyk, róg,
+  zwrot do potwora), `World/FieldWatchPosts` (wieża zastępcza do czasu modelu), `tests/fieldwatch.spec.luau`.
+- Zmienione: `Data/Npcs`, `NpcLooks`, `NpcStyles` (9 strażników), `Logic/StonePlaces` + `StonePicker` (rodzaj miejsca
+  „watch”, sekcja „Strażnice pól”), `Data/Sfx` (`watch.horn`, pożycza róg bossa świata), `WorldBuilder` (wieże po
+  modelach świata), teksty pl/en, `tools/balance_reasons.luau` („FieldWatch:*”), testy stoneplaces i world, dane wiki.
+- Do sprawdzenia w Studio: postacie strażników na ziemi (posterunki przy drogach, patrol idzie po trawie, nie przez
+  żywopłoty), krok patrolu (4 st./s), wieża zastępcza, latarnie nocą, róg i dymek przy Kupieckim Trakcie, gdy gracz
+  przyciągnie potwora z Polany Królików; lądowanie Kamienia Mapy przy wieży.

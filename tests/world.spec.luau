@@ -4,6 +4,7 @@
 
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
+local FieldWatch = require("../src/shared/Logic/FieldWatch")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
 local Npcs = require("../src/shared/Data/Npcs")
@@ -12,6 +13,7 @@ local Town = require("../src/shared/Data/Town")
 local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownModels = require("../src/shared/Logic/TownModels")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
+local WorldRegions = require("../src/shared/Logic/WorldRegions")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -393,7 +395,12 @@ describe("NPCs", function()
 		for _, npc in Npcs.list do
 			local map = Maps.get(npc.map)
 			assert(map, npc.map)
-			if npc.map == "city" then
+			if FieldWatch.guard(npc.id) then
+				-- owner 2026-12-17 (PLAN §14): the field watch stands out on the farmland's edge, on its map's ground (the
+				-- city's ring outside the walls, a land of the Meadows); tests/fieldwatch.spec checks the places
+				local wx, wz = npc.position.x + map.offset.x, npc.position.z + map.offset.z
+				expect(WorldRegions.mapAt(wx, wz, npc.map)).toBe(npc.map)
+			elseif npc.map == "city" then
 				-- S21: inside the walls of the plan, at the plan's spot, on open ground
 				expect(TownGeom.inPoly(Town.city.wall, npc.position.x, npc.position.z)).toBe(true)
 				local spot = assert(Town.npcSpot(npc.id), npc.id)

@@ -8221,3 +8221,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Wilczych Wzgórz, site `stonecircle`), Lodowa Strażnica (brama na końcu drogi od jeziora) zastępują Buildy generatora
   (`replacesBuilds`, `TownModels.skipWorld` na serwerze i kliencie) tylko gdy model jest wgrany. Halgrim stoi w
   dziedzińcu modelu (598, 576). Dym chaty: `Fx = "smoke"` z `FxColor` na kliencie.
+- **Straż pól (2026-12-17, noc/straznicy, PLAN §14):** trzy strażnice na dzikiej krawędzi pól przy drogach do łowisk:
+  Kupiecki Trakt (wschód, z miejscem Kamienia Mapy „watch:kupiecka” na liście miasta), droga Podgórza do Wilczego
+  Wąwozu (północ), Wilczy Trakt Doliny Młyńskiej (Wilcze Wzgórza). Po 2 strażników na posterunkach + 1 w patrolu na
+  stronę (9 postaci `Data/Npcs`, wygląd straży miejskiej, bez rozmowy). Patrol chodzi po stałej pętli liczonej z czasu
+  serwera (`Logic/FieldWatch.guardAt`): klient przesuwa postać, serwer nic nie wysyła. Strona śpi bez gracza w 260 st.
+- **Ochrona pól = smycz + alarm:** żadna grupa potworów nie mieszka bliżej pól niż `leashMax` + 20 (test), więc potwory
+  nie zostają w polach. Strażnicy nie zadają obrażeń: potwór w pasie pól (16 st. od uprawy) z bliskim strażnikiem (40
+  st.) wraca do domu (`StartReturn`), chyba że gracz uderzył go w ciągu 8 s (walka, EXP i łup zostają graczowi).
+  Potwór w 110 st. od strażnicy: róg, okrzyk w dymku, strażnicy odwracają się do niego (atrybuty modeli, bez remote).
+- **Wieża strażnicy:** model Blendera `world_field_tower_01` wejdzie wpisem `Data/WorldModels`; do tego czasu prosta
+  drewniana wieża zastępcza (`World/FieldWatchPosts`), znika sama, gdy model stoi (zaimportowany i ustawiony).

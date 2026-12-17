@@ -7,13 +7,17 @@
 --                a free point, Logic/TownPlaces.resolve)
 --   caves        the entrance (the map's spawn); a boss cave also the place in front of its boss dungeon (owner
 --                2026-12-15, audit R01 teleporty P2: the dungeon stones became this place of the Stone of Travel)
+--   field watch  owner 2026-12-17 (PLAN §14 "Straż pól"): the watchtower of a field watch site with a stone
+--                (Data/FieldWatch `stone`), after the map's other places, on the map the site belongs to
 -- The Everlasting Map Stone may instead keep the very spot its owner stood on when setting it (HERE; TravelService
 -- measures it, the stone keeps it in `sp`). A place in a monster area opens at the area's minimum level, as the areas
 -- of the portals do (S22).
--- Place ids: "area:<area id>", "cave:<cave map id>", "npc:<npc id>", "town:<city place id>", "entry", DUNGEON and HERE.
+-- Place ids: "area:<area id>", "cave:<cave map id>", "npc:<npc id>", "town:<city place id>", "watch:<site id>",
+-- "entry", DUNGEON and HERE.
 
 local AreaAdvice = require("./AreaAdvice")
 local Areas = require("../Data/Areas")
+local FieldWatch = require("./FieldWatch")
 local Maps = require("../Data/Maps")
 local Npcs = require("../Data/Npcs")
 local TownGeom = require("./TownGeom")
@@ -31,12 +35,12 @@ StonePlaces.NPC_FRONT = 3
 -- A person this close to an own spot names it, as on the own map marks (WorldMap/Cards.markName).
 StonePlaces.NAME_RADIUS = 60
 
-export type Kind = "area" | "cave" | "npc" | "town" | "entry" | "dungeon"
+export type Kind = "area" | "cave" | "npc" | "town" | "entry" | "dungeon" | "watch"
 
 export type Place = {
 	id: string,
 	kind: Kind,
-	ref: string, -- the area, cave map, NPC or city place id, the dungeon's region ("" for the entry)
+	ref: string, -- the area, cave map, NPC, city place or field watch site id, the dungeon's region ("" for the entry)
 	x: number, -- map-relative point the trip starts from (the server finds the ground or a free point there)
 	z: number,
 	y: number?, -- the dungeon's entrance only: its floor height (the trip lands there, as the dungeon stones did)
@@ -180,10 +184,30 @@ local function cityPlaces(): { Place }
 	return out
 end
 
+-- The field watch sites with a stone on the map (Data/FieldWatch): in front of the tower's gate, facing the tower.
+local function watchPlaces(mapId: string, out: { Place })
+	for _, site in FieldWatch.stoneSites(mapId) do
+		local stone = site.stone :: { x: number, z: number, lookX: number, lookZ: number }
+		local x, z = FieldWatch.toMap(mapId, stone.x, stone.z)
+		local lookX, lookZ = FieldWatch.toMap(mapId, stone.lookX, stone.lookZ)
+		table.insert(out, {
+			id = `watch:{site.id}`,
+			kind = "watch",
+			ref = site.id,
+			x = x,
+			z = z,
+			lookX = lookX,
+			lookZ = lookZ,
+			lock = StonePlaces.lockAt(mapId, x, z),
+			nameKey = site.nameKey,
+		})
+	end
+end
+
 local cache: { [string]: { Place } } = {}
 
 -- Every place of a Map Stone map, in the picker's order (areas by level, cave mouths, people by id; the capital's
--- square and buildings; a cave's entrance, then its boss dungeon's). Empty for a map that is no Map Stone place.
+-- square and buildings; then the field watch towers; a cave's entrance, then its boss dungeon's). Empty for a map that is no Map Stone place.
 function StonePlaces.list(mapId: string): { Place }
 	local cached = cache[mapId]
 	if cached then
@@ -195,8 +219,10 @@ function StonePlaces.list(mapId: string): { Place }
 		local data = Areas.byMap[mapId]
 		if data then
 			out = regionPlaces(mapId, data)
+			watchPlaces(mapId, out)
 		elseif mapId == "city" then
 			out = cityPlaces()
+			watchPlaces(mapId, out)
 		else
 			table.insert(out, {
 				id = "entry",

@@ -7,6 +7,7 @@
 -- the women beardless and every look within MAX_PIECES. Looks only.
 
 local ClassLooks = require("./ClassLooks")
+local FieldWatch = require("../Logic/FieldWatch")
 
 type Garment = ClassLooks.Garment
 
@@ -278,7 +279,7 @@ end
 local F = { female = true }
 
 -- Every NPC with a figure (Data/Npcs, the wandering merchant too).
-NpcLooks.npcs = table.freeze({
+local NPCS: { [string]: Npc } = {
 	-- the city
 	healer = npc("dress", { female = true, add = { g("belt_book", "leather"), g("amulet", "trim") } }),
 	blacksmith = npc(
@@ -389,7 +390,12 @@ NpcLooks.npcs = table.freeze({
 	bonecarver_gunnar = npc("north", { north = true, look = { beard = "beard_full" } }),
 	squire_asmund = npc("soldier", { north = true }),
 	scholar_vigdis = npc("scholar", { female = true, north = true }),
-} :: { [string]: Npc })
+}
+-- Owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch's guards wear the city guard's look (Logic/FieldWatch).
+for _, guard in FieldWatch.guards() do
+	NPCS[guard.id] = npc("guard")
+end
+NpcLooks.npcs = table.freeze(NPCS)
 
 -- What the id picks from (Data/ClassLooks ids): faces, hairstyles, hair colours, eye colours and beards.
 NpcLooks.FACES = { "face_calm", "face_stern", "face_young", "face_weary", "face_scarred", "face_bearded", "face_sharp" }

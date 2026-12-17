@@ -5,6 +5,7 @@
 -- `services` are the buttons of the dialog window; their windows live on the client (NpcController).
 
 local Areas = require("./Areas")
+local FieldWatch = require("../Logic/FieldWatch")
 local Outposts = require("./Outposts")
 local Town = require("./Town")
 
@@ -560,6 +561,26 @@ for _, w in Outposts.WAGONERS do
 end
 for _, def in OUTPOST_NPCS do
 	table.insert(LIST, def)
+end
+
+-- Owner 2026-12-17 (docs/zespol/swiat/PLAN.md §14 "Straż pól"): the city watch's guards at the field watch sites
+-- (Data/FieldWatch, Logic/FieldWatch): the posts stand at their gate, a patrol's figure stands at its loop's first point
+-- and the clients walk it (FieldWatchController). The city guards' colours and look; no dialog.
+for _, g in FieldWatch.guards() do
+	local site = assert(FieldWatch.site(g.site), g.site)
+	local x, z = FieldWatch.toMap(site.map, g.x, g.z)
+	table.insert(LIST, {
+		id = g.id,
+		map = site.map,
+		nameKey = FieldWatch.NAME_KEY,
+		greetingKey = FieldWatch.NAME_KEY,
+		services = {},
+		position = { x = x, z = z },
+		facing = g.facing,
+		colors = { body = "#8E96A3", accent = "#C2352E" },
+		icon = "⬢",
+		decoration = true,
+	})
 end
 
 local byId: { [string]: NpcDef } = {}

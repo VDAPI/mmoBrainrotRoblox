@@ -340,3 +340,25 @@ Podgórze → kanion Boru (pas między kwadratami usunięty).
 miasta) i wylot Ścieżki Przemytników po stronie Łąk (świat 892, −588: NE od miasta, `sciezka_przemytnikow` pkt 7) dzieli
 ok. 2100 st. i całe miasto, więc tanie połączenie nie istnieje. Do decyzji: drugi tunel/ścieżka od kopca pod zachodnimi
 klifami (nowa droga `shortcut`) albo przeniesienie kopca/opisu („miejsce na Ścieżkę Przemytników”) pod wylot na Łąkach.
+
+## 14. Straż pól (2026-12-17, noc/straznicy)
+
+Pomysł właściciela (2026-12-17, przyjęty): strażnicy pilnują pól zboża wokół miasta, żeby było widać, że pola są
+chronione przed potworami Łąk. Dane `Data/FieldWatch`, reguły `Logic/FieldWatch`, serwer `FieldWatchService`, klient
+`FieldWatchController`, test `tests/fieldwatch.spec.luau`.
+
+| Strażnica | Gdzie (świat) | Droga, dokąd |
+|---|---|---|
+| przy Kupieckim Trakcie | (572, 100), wschodni skraj pierścienia pól | Kupiecki Trakt na Łąki, Polana Królików; miejsce Kamienia Mapy |
+| pod Wąwozem | (−482, −786), Podgórze | droga do Wilczego Wąwozu (Bór) |
+| Wilcza | (−708, 806), Dolina Młyńska | Wilczy Trakt na Wilcze Wzgórza |
+
+- Każda: wieża (model `world_field_tower_01` z bramą, punktem widokowym i kamieniem teleportu, robiony w Blenderze;
+  wejdzie wpisem `Data/WorldModels`, do tego czasu drewniana wieża zastępcza `World/FieldWatchPosts`), 2 strażników na
+  posterunkach przy drodze, 1 patrol wzdłuż krawędzi pól (4 st./s, postoje na posterunkach). Nocą latarnie i pochodnie.
+- Potwory: smycz już trzyma każdą grupę z dala od pól (dom > `leashMax` + 20 od upraw). Strażnicy odsyłają do domu
+  potwora w pasie pól, jeśli żaden gracz go nie bije; przy potworze w 110 st. od wieży: róg, okrzyk, zwrot strażników.
+- Wydajność: strona działa tylko przy graczu w 260 st. (śpi za 320), patrol liczony z czasu serwera po stronie klienta,
+  strażnicy nie są potworami (budżet S6 bez zmian).
+- Do zrobienia: wpis modelu wieży w `Data/WorldModels` po imporcie (wtedy wieża zastępcza znika sama); strażnicy na
+  platformie widokowej, gdy model ją ma.
