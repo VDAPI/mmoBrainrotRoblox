@@ -5,11 +5,10 @@
 -- the same wagoner. Handing it in opens the outpost's wagon for the character (Logic/Wagon.unlocked: the quest is done)
 -- and pays a little EXP and gold. Texts: quest.<id>.title, .p1..p2, .progress, .done, .goal; the arc quest.arc.wagon.
 --
--- Prototype only: Data/Quests adds these to `npcList` / `npcQuest` only under Data/WorldLayout.proto, so with the
--- prototype off (the live game, Lune, the wiki and tools/quest_budget.luau) none of them exists. Their EXP is a small
+-- Data/Quests adds these to `npcList` / `npcQuest` (the one world, owner 2026-12-17). Their EXP is a small
 -- fixed share of the quest level's expToNext (EXP_SHARE, like the S96 stable arc's explicit share), outside the band
 -- split of Data/Quests/Side, so they never move another quest's reward; tests/outposts.spec keeps the four of them
--- under 5% of their bands' side budget. When the open world goes live they join Side's budget (open question, PLAN).
+-- under 5% of their bands' side budget (open question, PLAN: whether they join Side's budget now the world is live).
 
 local Exp = require("../../Logic/Exp")
 local Outposts = require("../Outposts")
@@ -45,7 +44,6 @@ local function wagon(id: string, outpostId: string, level: number, objectives: {
 			gold = math.floor((60 + 45 * level) * GOLD_SHARE),
 		},
 		where = { map = outpost.map, area = area },
-		wiki = false, -- the prototype's (never in the wiki while the open world is off)
 		category = "side",
 	}
 	assert(outpost.quest == id, `{outpostId} opens with {id}`)

@@ -54,8 +54,9 @@ describe("Quest categories (S98)", function()
 		expect(Quests.CATEGORIES).toEqual({ "main", "side", "contract", "boss", "daily", "weekly" })
 	end)
 
-	it("npcList is the side quests and the boss quests without duplicates", function()
-		expect(#Quests.npcList).toBe(#Quests.Side.list + #Quests.Boss.list)
+	it("npcList is the side quests, the boss quests and the wagon quests without duplicates", function()
+		-- (2026-12-17, one world: the outposts' wagon quests, Data/Quests/Wagon, are always on)
+		expect(#Quests.npcList).toBe(#Quests.Side.list + #Quests.Boss.list + #Quests.Wagon.list)
 		local seen: { [string]: boolean } = {}
 		for _, q in Quests.npcList do
 			expect(seen[q.id]).toBeNil()

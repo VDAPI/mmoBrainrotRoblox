@@ -1,5 +1,5 @@
 --!strict
--- Open world S4 (Data/WorldLayout `VaelOpenWorld`): writes the lands (Data/Lands) — squares of ground a map owns
+-- Open world S4 (Data/WorldLayout): writes the lands (Data/Lands) — squares of ground a map owns
 -- outside its own square (Mill Vale: the Meadows' land south of the city, behind Brama Wilcza and Brama Młyńska):
 --   * the terrain (Logic/LandTerrain: the land's own shape blended into the neighbour's edge at every seam), clipped
 --     where a written map's square owns the column (WorldSeam.blockClip),

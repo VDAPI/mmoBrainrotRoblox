@@ -2,9 +2,9 @@
 -- Teleport stones (DESIGN §13). Stone of Return: 5 s channel, interrupted by damage or moving, then a
 -- teleport to the capital (the stone is consumed only on success). Stone of Travel (the old Map Stone): any visited
 -- map (picker on the client, remote UseMapStone). The channel replicates as state branch `travel` = { endsAt, duration, label }.
--- S22: portals and the Map Stone to a region map take an optional monster area: the player arrives at the
--- area's `arrive` point (Data/Areas); without one, at the lowest area. An area opens at its minimum level.
--- Cave exits keep their own arrival in front of the cave mouth; portals to the city keep the city gate.
+-- S22: the Map Stone to a region map lands at a monster area's `arrive` point (Data/Areas; the lowest area). Owner
+-- 2026-12-17 (the one world is the only layout): no portal leads between the regions or out of the city's gates (they
+-- are walked), so the portals left (cave mouths, cave and chamber exits) land at their own arrival.
 -- S126: guards (AddGuard; ArenaService: a fighter of a ranked match) refuse the stone channels (and the VIP free
 -- return) and portals; teleports of the server (TeleportToMap) never ask them.
 -- S160k: the Portal Master's everlasting stones (`use.keep`, Data/PortalShop) work like their stones and are never
@@ -148,12 +148,13 @@ function TravelService.ArriveOnMap(player: Player, mapId: string, place: (() -> 
 	TravelService.MarkVisited(player, mapId)
 end
 
--- Portals (S08): walk up and press E; the client warns before red zones and maps above your level.
+-- Portals (S08; caves and boss chambers): walk up and press E; the client warns before red zones and maps above
+-- your level.
 local PORTAL_RANGE = Portals.SERVER_RANGE -- W28: measured from the field, the prompt's part
 local portalBusy: { [Player]: boolean } = {}
 
--- Arrival on a region map with monster areas (S22): the picked area (or the lowest one). Returns nil without
--- areas on that map; an error key for an unknown or locked area.
+-- Arrival on a region map with monster areas (S22): the picked area (or the lowest one; the Map Stone, the admin's
+-- /arrive). Returns nil without areas on that map; an error key for an unknown or locked area.
 function TravelService.AreaArrival(player: Player, mapId: string, areaId: string?): (CFrame?, string?)
 	local data = Areas.byMap[mapId]
 	if not data then
@@ -184,12 +185,7 @@ function TravelService.AreaArrival(player: Player, mapId: string, areaId: string
 	return WorldService.GroundCFrame(mapId, arrive.x, arrive.z), nil
 end
 
--- Cave exits bring the player back to the cave mouth (no area choice).
-local function isCaveExit(portalId: string): boolean
-	return string.sub(portalId, -5) == "_exit"
-end
-
-local function usePortal(player: Player, portalId: string, areaId: string?): (boolean, string?)
+local function usePortal(player: Player, portalId: string): (boolean, string?)
 	local portal = WorldService.GetPortal(portalId)
 	if not portal or not PlayerStateService.GetCharacter(player) then
 		return false, "error.badRequest"
@@ -211,15 +207,8 @@ local function usePortal(player: Player, portalId: string, areaId: string?): (bo
 	end
 	local arrive = portal.arrive
 	local at: CFrame? = nil
-	if not isCaveExit(portalId) and Areas.byMap[portal.target] then
-		local area, err = TravelService.AreaArrival(player, portal.target, areaId)
-		if err then
-			return false, err
-		end
-		at = area
-	end
 	interrupt(player, false)
-	if not at and arrive then
+	if arrive then
 		at = WorldService.GroundCFrame(portal.target, arrive.x, arrive.z)
 	end
 	portalBusy[player] = true
@@ -494,7 +483,7 @@ local function mapTrip(
 		if char.location.map == mapId and mapId ~= Config.StartingMap then
 			return nil, "teleport.sameMap"
 		end
-		-- S22: the same area choice as portals (the lowest area)
+		-- S22: the lowest area's arrival
 		local at, err = TravelService.AreaArrival(player, mapId, nil)
 		if err then
 			return nil, err

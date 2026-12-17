@@ -62,9 +62,8 @@ T.describe("Outposts: fares (open world S2)", function()
 		local far = assert(Wagon.price("meadows_post", "frostpeak_camp", true))
 		T.expect(near <= 15).toBe(true)
 		T.expect(far >= 50).toBe(true)
-		-- the layout really is the prototype's: the Meadows lie next to the city there, 4000 studs away in the live one
-		T.expect(assert(Wagon.distance("city_stable", "meadows_post", true)) < 800).toBe(true)
-		T.expect(assert(Wagon.distance("city_stable", "meadows_post", false)) > 2500).toBe(true)
+		-- the one world's layout: the Meadows lie next to the city (4000 studs away before 2026-12-17)
+		T.expect(assert(Wagon.distance("city_stable", "meadows_post")) < 800).toBe(true)
 	end)
 
 	T.it("fades for 3 seconds", function()
@@ -239,20 +238,27 @@ T.describe("Outposts: wagon quests (open world S2)", function()
 		end
 	end)
 
-	T.it("exists only in the prototype: off (Lune, live) no wagon quest, wagoner or wagon button", function()
-		T.expect(WorldLayout.proto).toBe(false)
-		for _, quest in Quests.npcList do
-			T.expect(Quests.Wagon.byId[quest.id]).toBeNil()
-		end
+	T.it("is part of the game (one world, 2026-12-17): wagon quests, wagoners and the wagon button", function()
 		for _, id in ALL_QUESTS do
-			T.expect(Quests.npcQuest(id)).toBeNil()
-		end
-		for _, def in Npcs.list do
-			T.expect({ def.id, table.find(def.services, "wagon") }).toEqual({ def.id, nil })
+			T.expect(Quests.npcQuest(id) ~= nil).toBe(true)
+			local listed = false
+			for _, quest in Quests.npcList do
+				if quest.id == id then
+					listed = true
+				end
+			end
+			T.expect({ id, listed }).toEqual({ id, true })
 		end
 		for _, def in Npcs.OUTPOST_NPCS do
-			T.expect(Npcs.get(def.id)).toBe(def)
+			T.expect(Npcs.get(def.id) ~= nil).toBe(true)
 		end
+		local wagon = 0
+		for _, def in Npcs.list do
+			if table.find(def.services, "wagon") then
+				wagon += 1
+			end
+		end
+		T.expect(wagon > 0).toBe(true)
 	end)
 end)
 

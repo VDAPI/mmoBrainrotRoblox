@@ -281,7 +281,7 @@ describe("Ashen Wastes: data", function()
 		end
 	end)
 
-	it("keeps the cave mouths and the portals where they were", function()
+	it("keeps the cave mouths where they were, and no region portal", function()
 		local caves = {
 			{ "ashen_mine", -560, -745, 180 },
 			{ "ashen_lair", 420, -745, 180 },
@@ -294,13 +294,9 @@ describe("Ashen Wastes: data", function()
 			expect(e.z).toBe(c[3])
 			expect(e.rot).toBe(c[4])
 		end
-		-- 2026-12-08: the portals moved to the ends of the free edge's canyons (Data/Terrain/ashen `portals`)
-		local portals: { [string]: { number } } =
-			{ ashen_duskwood = { -902, 0 }, ashen_city = { -902, 160 }, ashen_frostpeak = { 866, -856 } }
-		for id, p in portals do
-			local portal = assert(Portals.get(id), id)
-			expect(portal.x).toBe(p[1])
-			expect(portal.z).toBe(p[2])
+		-- owner 2026-12-17: no region portal any more (the one world is walked); only the caves' stand on the map
+		for _, portal in Portals.onMap(DATA.map) do
+			expect({ portal.id, portal.kind }).toEqual({ portal.id, "cave" })
 		end
 	end)
 
@@ -392,7 +388,8 @@ describe("Ashen Wastes: terrain", function()
 			for z = -860, 860, 20 do
 				local h = T.height(x, z)
 				-- 2026-12-08: the mountains of the free edge stand higher (the writer's `topOf` grows those blocks)
-				local top = if T.inside(x, z, 0) then SHAPE.writer.top - 2 else T.blockTop(x - 8, z - 8, 16)
+				-- (2026-12-17, one world: and the pass mountains inside the land; the writer's `topOf` grows every block)
+				local top = math.max(SHAPE.writer.top - 2, T.blockTop(x - 8, z - 8, 16))
 				expect(h == h and h > SHAPE.writer.bottom + 2 and h < top).toBe(true)
 			end
 		end
@@ -426,7 +423,7 @@ describe("Ashen Wastes: terrain", function()
 	end)
 
 	it("is deterministic", function()
-		local other = RegionTerrain.new(SHAPE, DATA)
+		local other = RegionTerrain.new(SHAPE, DATA, { open = true })
 		for _, p in { { 0, 0 }, { 130, 100 }, { -590, -190 }, { 560, 560 }, { 660, -350 }, { -540, 615 } } do
 			expect(other.height(p[1], p[2])).toBe(T.height(p[1], p[2]))
 			expect(other.material(p[1], p[2])).toBe(T.material(p[1], p[2]))
@@ -434,17 +431,19 @@ describe("Ashen Wastes: terrain", function()
 	end)
 
 	it("matches the frozen heights of S46 (S47 extends the engine without changing the Wastes)", function()
+		-- 2026-12-17 (one world): the frozen engine is the map without the open world's passes and relief (`open` off)
+		local C = RegionTerrain.new(SHAPE, DATA, { open = false })
 		for _, p in Fixture.points do
 			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was
-			if not T.inside(p[1], p[2], 70) then
+			if not C.inside(p[1], p[2], 70) then
 				continue
 			end
-			local h = T.height(p[1], p[2])
+			local h = C.height(p[1], p[2])
 			if math.abs(h - p[3]) > 0.01 then
 				error(`height at {p[1]}, {p[2]}: {h}, fixture {p[3]}`)
 			end
-			expect(T.water(p[1], p[2]) ~= nil).toBe(p[4] ~= false)
-			expect(T.material(p[1], p[2])).toBe(p[5])
+			expect(C.water(p[1], p[2]) ~= nil).toBe(p[4] ~= false)
+			expect(C.material(p[1], p[2])).toBe(p[5])
 		end
 	end)
 
@@ -987,8 +986,9 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			expect(#nodes).toBe(50)
 			-- (studio review 2026-10-21: only the two fishing spots moved, Logic/FishingSpots: -11331 / 1059 before)
 			-- (2026-12-08: the free edge's cliffs took the places of a few nodes by the old border, Logic/MapRim)
-			expect(sx).toBe(-11581)
-			expect(sz).toBe(1312)
+			-- (2026-12-17, one world: the passes' floors and ground moved a few nodes: -11581 / 1312 before)
+			expect(sx).toBe(-11587)
+			expect(sz).toBe(1341)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then
@@ -1113,7 +1113,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 	it(
 		"a prop at the nine anchors of AshenGen/Quest, on the ground by its anchor, clear of trees, rocks and nodes",
 		function()
-			local all = AshenGen.all()
+			-- (2026-12-17, one world: the base list, without the hunting grounds' homes appended after it)
+			local all = AshenGen.all(false)
 			local rocks: { any } = {}
 			local props = 0
 			local others = 0
@@ -1138,7 +1139,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- the Builds before S107 (build/s107_before.json: 527, names and places unchanged)
 			-- S134i: one rock less (Rocks_crags_9 stood in the bone nest hideout)
 			-- 2026-12-08: three tree tiles of the ring past the old square (WorldGen/Flora `outer`)
-			expect(others).toBe(527 - 1 + 3)
+			-- 2026-12-17 (one world): four trees and rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
+			expect(others).toBe(527 - 1 + 3 - 4)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)

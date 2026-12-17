@@ -145,8 +145,7 @@ T.describe("WagonList: surroundings, route strip, symbols", function()
 		end
 	end)
 
-	T.it("shows outposts on their maps only in the open world", function()
-		T.expect(#WagonList.markers("meadows", ALL, false)).toBe(0)
+	T.it("shows outposts on their maps", function()
 		local marks = WagonList.markers("meadows", done({}), true)
 		T.expect(#marks).toBe(1)
 		T.expect(marks[1].id).toBe("meadows_post")

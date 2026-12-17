@@ -39,7 +39,9 @@ local MAPS: { [string]: Budget } = {
 		lowParts = 15100,
 	},
 	["ashen"] = {
-		shell = 1120, -- 2026-12-08: the walk-in caves' steps, timber frames, halls and opened facades (+50)
+		-- 2026-12-08: the walk-in caves' steps, timber frames, halls and opened facades (+50); 2026-12-17: the hunting
+		-- grounds' homes of the one world (Logic/AshenGen/Grounds, built since the open world is the only version) (+120)
+		shell = 1240,
 		cellShell = 40,
 		cellClient = 400,
 		cellLights = 12,
@@ -128,7 +130,7 @@ local MAPS: { [string]: Budget } = {
 		lowParts = 230,
 	},
 	["frostpeak"] = {
-		shell = 1230,
+		shell = 1320, -- 2026-12-17: the monsters' homes of the one world (Logic/FrostpeakGen/Homes) (+90)
 		cellShell = 50,
 		cellClient = 380,
 		cellLights = 11,

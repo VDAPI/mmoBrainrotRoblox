@@ -1,7 +1,7 @@
 --!strict
 -- Open world prototype (docs/zespol/swiat/PLAN.md §10-§11): the homes of the Frost Peaks' monsters (Logic/FrostpeakGen/
--- Homes) and the packs and patrols of its hunting grounds (Data/Packs/frostpeak, Logic/FrostPacks). The live game has
--- neither (Data/WorldLayout.proto off); the tests build both with the layout on.
+-- Homes) and the packs and patrols of its hunting grounds (Data/Packs/frostpeak, Logic/FrostPacks), part of the one
+-- world since 2026-12-17.
 
 local AreaProfiles = require("../src/shared/Data/AreaProfiles")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
@@ -24,7 +24,7 @@ local PACKS = assert(Packs.byMap.frostpeak, "frostpeak packs")
 local planCache: Homes.Plan? = nil
 local function plan(): Homes.Plan
 	if not planCache then
-		planCache = Homes.plan(FrostpeakGen.env(), FrostpeakGen.all(), true)
+		planCache = FrostpeakGen.homePlan()
 	end
 	return planCache :: Homes.Plan
 end
@@ -37,19 +37,6 @@ local function areaOf(id: string): any
 	end
 	return nil
 end
-
-describe("Frost Peaks homes and packs: the live game is unchanged", function()
-	it("plans no home and no pack with the layout off", function()
-		expect(#Homes.plan(FrostpeakGen.env(), FrostpeakGen.all(), false).builds).toBe(0)
-		expect(#Spawns.herds("frostpeak", false)).toBe(0)
-		for _, s in Spawns.byMap.frostpeak do
-			expect(s.herdRoute == nil and s.herd == nil).toBe(true)
-		end
-		for _, b in FrostpeakGen.all() do
-			expect(string.sub(b.name, 1, 5) ~= "Home_").toBe(true)
-		end
-	end)
-end)
 
 describe("Frost Peaks packs (PLAN §11)", function()
 	local packs = Spawns.herds("frostpeak", true)
@@ -91,7 +78,8 @@ describe("Frost Peaks packs (PLAN §11)", function()
 			end
 			local groups = 0
 			for _, s in Spawns.byMap.frostpeak do
-				if s.areaId == area.id and s.variant == "normal" and s.lair == nil then
+				-- (2026-12-17, one world: the packs stand in the live list too; only the roaming groups count here)
+				if s.areaId == area.id and s.variant == "normal" and s.lair == nil and s.herd == nil then
 					groups += 1
 				end
 			end
@@ -344,7 +332,9 @@ describe("Frost Peaks homes (PLAN §10)", function()
 
 	it("is deterministic", function()
 		local a = plan()
-		local b = Homes.plan(FrostpeakGen.env(), FrostpeakGen.all(), true)
+		-- (2026-12-17, one world: `all` ends with the homes; plan again over the Builds before them)
+		local all = FrostpeakGen.all()
+		local b = Homes.plan(FrostpeakGen.env(), table.move(all, 1, #all - #a.builds, 1, {}), true)
 		expect(#b.spots).toBe(#a.spots)
 		for i, s in a.spots do
 			expect(b.spots[i].name).toBe(s.name)

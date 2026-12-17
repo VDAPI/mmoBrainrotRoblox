@@ -10,9 +10,7 @@
 -- from Logic/LandGen, World/LandWriter writes both in the background. The open world's seams treat it as one more open
 -- square (Logic/WorldSeam: the neighbours' margins stop at its edge; Logic/WorldFiller: the mountains round it;
 -- Logic/WorldRegions: inside it you are on its map). The walked ways into it end on its land (Data/WorldWays `land`).
--- Pure data; the switch (`on`, nil = Data/WorldLayout.proto) is explicit like the rest of the open world.
-
-local WorldLayout = require("./WorldLayout")
+-- Pure data; `on` (nil = true; the one world is the only layout since 2026-12-17) lets tests leave the lands out.
 
 export type Land = {
 	id: string,
@@ -50,9 +48,9 @@ function Lands.get(id: string): Land?
 	return byId[id]
 end
 
--- The lands of the layout (`on` nil = the running place): every land with the open world on, none off.
+-- The lands of the world (`on` nil = true): every land; none with `on` false (tests).
 function Lands.active(on: boolean?): { Land }
-	local use = if on == nil then WorldLayout.proto else on
+	local use = if on == nil then true else on
 	return if use then LIST else {}
 end
 

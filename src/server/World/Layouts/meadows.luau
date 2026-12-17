@@ -29,7 +29,6 @@ local MeadowsGen = require(Shared.Logic.MeadowsGen)
 local MeadowsTerrain = require(Shared.Logic.MeadowsTerrain)
 local SignSpots = require(Shared.Logic.SignSpots)
 local TerrainShape = require(Shared.Data.Terrain.meadows)
-local WorldLayout = require(Shared.Data.WorldLayout)
 local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("Meadows")
@@ -178,13 +177,7 @@ return function(ctx: Build.Context)
 	stats.builds = #builds
 	log:info("shell: %d builds, %d parts in %.2f s", #builds, shell, os.clock() - t0)
 
-	-- Portals, cave mouths and signposts (the road lanterns are MeadowsGen builds); the map's name sign by the gate.
-	if not WorldLayout.portalOff("meadows_city") then
-		Prefabs.portalFrom(ctx, "meadows_city") -- open world S1: the west canyon walks on to the city's east gate
-	end
-	if not WorldLayout.portalOff("meadows_duskwood") then
-		Prefabs.portalFrom(ctx, "meadows_duskwood") -- open world S2: Duskwood is walked to through the city's gorge
-	end
+	-- Cave mouths and signposts (the road lanterns are MeadowsGen builds); the map's name sign by the gate.
 	Prefabs.caveEntrances(ctx, AREAS)
 	Prefabs.areaFeatures(ctx, AREAS)
 	local sign = assert(SignSpots.nameSign("meadows"), "meadows name sign") -- Logic/SignSpots

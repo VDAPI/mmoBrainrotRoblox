@@ -119,7 +119,7 @@ export type Trap = {
 }
 
 local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
+	return if on == nil then true else on
 end
 
 local function wayById(id: string): Way?
@@ -1245,7 +1245,7 @@ end
 -- the mouths' fronts and the signpost.
 function TunnelWay.clearings(mapId: string, on: boolean?): { { number } }
 	local out: { { number } } = {}
-	local offset = WorldLayout.offset(mapId, use(on))
+	local offset = WorldLayout.offset(mapId)
 	if not offset then
 		return out
 	end
@@ -1295,7 +1295,7 @@ end
 function TunnelWay.spawners(mapId: string, on: boolean?): { any }
 	local out: { any } = {}
 	local layout = use(on)
-	local offset = WorldLayout.offset(mapId, layout)
+	local offset = WorldLayout.offset(mapId)
 	if not offset then
 		return out
 	end

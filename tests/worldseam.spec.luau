@@ -41,27 +41,6 @@ local function eastGate(): any
 	error("no east gate")
 end
 
-describe("World seam (prototype off)", function()
-	it("changes nothing in the live layout", function()
-		expect(WorldLayout.proto).toBe(false)
-		expect(WorldSeam.blockClip("city")).toBeNil()
-		expect(WorldSeam.blockClip("meadows")).toBeNil()
-		expect(#WorldSeam.edgeGaps("city")).toBe(0)
-		local walls = MeadowsTerrain.rim.walls()
-		expect(WorldSeam.clipWalls("meadows", walls)).toBe(walls)
-		expect(#TownWays.active).toBe(0)
-		expect(#TownWays.cuts(false)).toBe(0)
-		expect(MeadowsShape.halfCap).toBeNil()
-		expect(#MeadowsShape.clear).toBe(0)
-		expect(#MeadowsTerrain.seamClear).toBe(0)
-		expect(MeadowsTerrain.HALF).toBe(1008)
-		-- the live rim and ramps are the off variant's
-		local off = MeadowsShape.variant(false)
-		expect(MeadowsShape.rim).toBe(off.rim)
-		expect(MeadowsShape.ramps).toBe(off.ramps)
-	end)
-end)
-
 describe("World seam: terrain blocks (prototype)", function()
 	-- whether a map's writer (World/TerrainWriter: blocks from -half - margin in steps of 64, cut by `clip`) writes the
 	-- 4-stud column whose centre is at world (x, z)

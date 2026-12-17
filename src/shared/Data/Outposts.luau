@@ -5,9 +5,8 @@
 -- in. Reaching the outpost alone opens nothing. Then a wagon takes the character between open outposts for a little
 -- gold by world distance (Logic/Wagon.price, PRICE below), behind a short fade (FADE_SECONDS), through TravelService.
 --
--- Prototype only (Data/WorldLayout.proto, Workspace attribute VaelOpenWorld): off, no wagon is built, no wagoner below
--- stands in the world (Data/Npcs keeps them out of `list`), no wagon quest is offered (Data/Quests keeps them out of
--- `npcList`) and the stablemaster has no wagon button: the live game is unchanged.
+-- The one world (owner 2026-12-17): the wagons are built, the wagoners stand in the world (Data/Npcs `list`), their
+-- quests are offered (Data/Quests `npcList`) and the stablemaster has the wagon button.
 --
 -- Every point is map-relative (x, z) on its own map (Data/Maps offsets place the maps; the S2 layout moved them).
 -- Spots: inside an existing avoid circle of Data/Areas (a respawn point by the region's west entry, where the walked way

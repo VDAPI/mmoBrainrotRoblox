@@ -131,13 +131,10 @@ end)
 T.describe("Area profiles: spawns", function()
 	T.it("give profiled areas their group sizes and respawn without moving any group", function()
 		local wolf, toad = 0, 0
-		-- S134i: the area groups only (the Elite II hideouts' spawners follow them: tests/lairs.spec)
-		local areaGroups = {}
-		for _, spawner in Spawns.byMap.meadows do
-			if spawner.lair == nil then
-				table.insert(areaGroups, spawner)
-			end
-		end
+		-- S134i: the area groups only (the Elite II hideouts' spawners follow them: tests/lairs.spec). Owner 2026-12-17
+		-- (the one world): Data/Spawns swaps them for the hunting grounds' own groups (Logic/GroundSpawns); the
+		-- profiles act on AreaSpawns.region, checked here
+		local areaGroups = AreaSpawns.region(Areas.byMap.meadows, (Maps.get("meadows") :: any).size)
 		for _, spawner in areaGroups do
 			local profile = AreaProfiles.ofArea(spawner.areaId)
 			T.expect(spawner.respawn).toEqual(if profile then profile.respawn else AreaSpawns.RESPAWN)
@@ -178,16 +175,17 @@ T.describe("Area profiles: spawns", function()
 		end
 	end)
 
-	T.it("stay far below the active monster limit", function()
-		-- Every region map full at once (groups only spawn near players; Config.MaxActiveMonsters = 600).
-		-- S134i: with the Elite II hideouts (12 Elite IIs and their guards) the limit is 700
-		local total = 0
+	T.it("stay below the active monster limit", function()
+		-- Groups only spawn near players (Config.MaxActiveMonsters = 700 since S134i, the hideouts). Owner 2026-12-17
+		-- (the one world, PLAN §11: 1.5-2x the monsters on the hunting grounds): every region full stays under the
+		-- limit on its own; all four full at once (about 1100) would not: the limit is S6's (PLAN §6) to measure
 		for mapId in Areas.byMap do
+			local total = 0
 			for _, spawner in Spawns.byMap[mapId] do
 				total += spawner.count
 			end
+			T.expect({ mapId, total < 700 }).toEqual({ mapId, true })
 		end
-		T.expect(total < 700).toBe(true) -- S134i: 600 -> 700 (the hideouts)
 	end)
 end)
 

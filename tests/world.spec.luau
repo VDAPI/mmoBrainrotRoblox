@@ -16,6 +16,13 @@ local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
+-- 2026-12-17 (one world): the groups the open world adds on the ways (tunnel and pass guards, `post`) and the packs of
+-- the hunting grounds (`herd`, the Meadows' `role`) have their own rules (tests/tunnelway, przelecze_gorne, regionpass,
+-- frostpeak_homes, meadowsgrounds)
+local function wayOrPack(spawner: any): boolean
+	return spawner.post == true or spawner.herd ~= nil or spawner.role ~= nil
+end
+
 describe("World maps", function()
 	it("lists every map from DESIGN §3.2", function()
 		for _, id in
@@ -162,6 +169,9 @@ describe("World spawns", function()
 			local map = Maps.get(mapId)
 			assert(map, mapId)
 			for _, spawner in list do
+				if wayOrPack(spawner) then
+					continue
+				end
 				local x, z = spawner.position.x, spawner.position.z
 				if math.abs(x) + spawner.radius > map.size.x / 2 or math.abs(z) + spawner.radius > map.size.z / 2 then
 					error(`{spawner.id} lies outside {mapId}`)
@@ -173,6 +183,9 @@ describe("World spawns", function()
 	it("are groups of 1-4 (elites 1-2, one Elite II) with one kind per member", function()
 		for _, list in Spawns.byMap do
 			for _, spawner in list do
+				if wayOrPack(spawner) then
+					continue
+				end
 				local members = spawner.members or {}
 				expect(#members).toBe(spawner.count)
 				if spawner.variant == "normal" then
@@ -193,7 +206,12 @@ describe("World spawns", function()
 			assert(map, mapId)
 			for _, spawner in list do
 				-- S134i: an Elite II hideout keeps the zone of its map (no new red zone)
-				if spawner.variant ~= "normal" and map.zone ~= "red" and spawner.lair == nil then
+				if
+					spawner.variant ~= "normal"
+					and map.zone ~= "red"
+					and spawner.lair == nil
+					and not wayOrPack(spawner)
+				then
 					error(`{spawner.id}: elite outside a red zone`)
 				end
 			end
@@ -205,6 +223,9 @@ describe("World spawns", function()
 			local map = Maps.get(mapId)
 			assert(map, mapId)
 			for _, spawner in list do
+				if wayOrPack(spawner) then
+					continue
+				end
 				for _, kind in spawner.members or { spawner.monster } do
 					local def = Monsters.get(kind)
 					if not def then
@@ -224,11 +245,13 @@ describe("World spawns", function()
 			-- S134i: the area groups only (the hideouts' Elite II and guards: tests/lairs.spec)
 			local list = {}
 			for _, spawner in Spawns.byMap[mapId] do
-				if spawner.lair == nil then
+				if spawner.lair == nil and spawner.post ~= true and spawner.herd == nil then
 					table.insert(list, spawner)
 				end
 			end
-			if #list < 45 or #list > 60 then
+			-- (2026-12-17: the Meadows' ruled grounds place their own counts, tests/meadowsgrounds)
+			local ruled = list[1] ~= nil and list[1].role ~= nil
+			if not ruled and (#list < 45 or #list > 60) then
 				error(`{mapId}: {#list} groups`)
 			end
 			local kinds = {}
@@ -243,7 +266,7 @@ describe("World spawns", function()
 				n += 1
 			end
 			expect(n).toBeBetween(8, 10)
-			for i, a in list do
+			for i, a in if ruled then {} else list do
 				expect(AreaSpawns.nearRoad(data.roads, a.position.x, a.position.z, 10)).toBe(false)
 				for j = i + 1, #list do
 					local b = list[j]

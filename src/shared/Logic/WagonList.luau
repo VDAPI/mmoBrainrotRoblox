@@ -1,15 +1,14 @@
 --!strict
 -- Map thread (audit R01 teleporty P1 + P4, owner 2026-12-17): what the travel window (UI/Screens/WagonWindow) and the
 -- map symbols of the outposts show, from Data/Outposts and Logic/Wagon. Pure: no Roblox API.
---   WagonList.build(here, quests, gold, level, on?)  the outposts grouped by region (Data/Outposts order), each row
+--   WagonList.build(here, quests, gold, level)       the outposts grouped by region (Data/Outposts order), each row
 --                                                    with its fare and state, and the row chosen at first (★ for
 --                                                    the level, else the first that can be taken)
 --   WagonList.nearby(outpostId)                      the levels of the monster areas round an outpost, the nearest one
---   WagonList.view(on?)                              the route strip: the open world's maps and every outpost as 0..1
+--   WagonList.view()                                 the route strip: the open world's maps and every outpost as 0..1
 --                                                    points of one box (equal scale on both axes: `aspect` = w / h)
---   WagonList.markers(mapId, quests, on?)            the outposts on a map for the world map and the minimap
---                                                    (map-relative; the wagon prop's spot, else the wagoner's), empty
---                                                    outside the open world prototype
+--   WagonList.markers(mapId, quests)                 the outposts on a map for the world map and the minimap
+--                                                    (map-relative; the wagon prop's spot, else the wagoner's)
 
 local Areas = require("../Data/Areas")
 local Maps = require("../Data/Maps")
@@ -55,13 +54,6 @@ WagonList.REASON_KEYS = table.freeze({
 	gold = "shop.error.gold",
 })
 
-local function useLayout(on: boolean?): boolean
-	if on == nil then
-		return WorldLayout.proto
-	end
-	return on
-end
-
 local function landingLock(outpost: Outposts.Outpost, level: number): number?
 	local area = Areas.areaAt(outpost.map, outpost.land.x, outpost.land.z)
 	local need = if area then area.lv[1] else nil
@@ -74,9 +66,9 @@ local function covers(mapId: string, level: number): boolean
 	return map ~= nil and mapId ~= "city" and level >= map.minLevel and level <= map.maxLevel
 end
 
-function WagonList.build(here: string, quests: any, gold: number, level: number, on: boolean?): ({ Group }, string?)
+function WagonList.build(here: string, quests: any, gold: number, level: number): ({ Group }, string?)
 	local offers: { [string]: Wagon.Offer } = {}
-	for _, offer in Wagon.offers(here, quests, gold, on) do
+	for _, offer in Wagon.offers(here, quests, gold) do
 		offers[offer.id] = offer
 	end
 	local groups: { Group } = {}
@@ -196,14 +188,13 @@ export type View = {
 	points: { [string]: { u: number, v: number } }, -- outpost id -> 0..1 in the box (u east, v south)
 }
 
--- The route strip's geometry: the box round the open world's maps (Data/WorldLayout.PROTO_OPEN) under the layout.
-function WagonList.view(on: boolean?): View
-	local layout = useLayout(on)
+-- The route strip's geometry: the box round the open world's maps (Data/WorldLayout.PROTO_OPEN).
+function WagonList.view(): View
 	local rects: { { id: string, x0: number, z0: number, x1: number, z1: number } } = {}
 	local x0, z0, x1, z1 = math.huge, math.huge, -math.huge, -math.huge
 	for _, id in WorldLayout.PROTO_OPEN do
 		local map = Maps.get(id)
-		local origin = Maps.origin(id, layout)
+		local origin = Maps.origin(id)
 		if map and origin then
 			local r = {
 				id = id,
@@ -230,7 +221,7 @@ function WagonList.view(on: boolean?): View
 	end
 	local points: { [string]: { u: number, v: number } } = {}
 	for _, outpost in Outposts.list do
-		local p = Wagon.worldPoint(outpost, layout)
+		local p = Wagon.worldPoint(outpost)
 		if p then
 			points[outpost.id] = {
 				u = math.clamp((p.x - x0) / w, 0, 1),
@@ -243,12 +234,9 @@ end
 
 export type Marker = { id: string, nameKey: string, x: number, z: number, open: boolean }
 
--- The outposts standing on a map, for its symbols (nothing outside the prototype: no wagon runs there).
-function WagonList.markers(mapId: string, quests: any, on: boolean?): { Marker }
+-- The outposts standing on a map, for its symbols.
+function WagonList.markers(mapId: string, quests: any): { Marker }
 	local out: { Marker } = {}
-	if not useLayout(on) then
-		return out
-	end
 	for _, outpost in Outposts.list do
 		if outpost.map == mapId then
 			local at = outpost.wagon or outpost.spot

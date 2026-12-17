@@ -33,7 +33,6 @@ local Rng = require("./Rng")
 local Tunnel = require("./WorldGen/Tunnel")
 local Water = require("@self/Water")
 local WorldKit = require("./WorldGen/Kit")
-local WorldLayout = require("../Data/WorldLayout")
 
 local MeadowsGen = {}
 
@@ -48,7 +47,7 @@ local nodeCache: { NodePlacement }? = nil
 local openOverride: boolean? = nil
 
 local function openWorld(): boolean
-	return if openOverride ~= nil then openOverride else WorldLayout.proto
+	return if openOverride ~= nil then openOverride else true
 end
 
 -- Tests only: rebuild everything as if the open world were `on` (nil = back to the place's switch).

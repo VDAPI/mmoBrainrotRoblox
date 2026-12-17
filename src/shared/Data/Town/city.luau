@@ -26,7 +26,8 @@ local city: Types.City = {
 		{ -330, 330 },
 		{ -440, 190 },
 	},
-	-- Gate towers on the wall line (PLAN §13); a portal field fills the passage of the four main gates until the open world; arrive = landing point inside.
+	-- Gate towers on the wall line (PLAN §13); owner 2026-12-17: the gates open onto the walked roads (no portal);
+	-- target = the map the road leads to, arrive = a point just inside.
 	gates = {
 		{
 			id = "east",
@@ -34,7 +35,6 @@ local city: Types.City = {
 			z = 60,
 			rot = 275,
 			out = { 1, -0.08 },
-			portal = "city_meadows",
 			target = "meadows",
 			arrive = { 433, 63 },
 		},
@@ -44,7 +44,6 @@ local city: Types.City = {
 			z = -288,
 			rot = 67,
 			out = { -0.92, -0.4 },
-			portal = "city_duskwood",
 			target = "duskwood",
 			arrive = { -376, -274 },
 		},
@@ -54,7 +53,6 @@ local city: Types.City = {
 			z = 44,
 			rot = 97,
 			out = { -0.99, 0.12 },
-			portal = "city_ashen",
 			target = "ashen",
 			arrive = { -424, 40 },
 		},
@@ -64,7 +62,6 @@ local city: Types.City = {
 			z = 458,
 			rot = 164,
 			out = { -0.27, 0.96 },
-			portal = "city_frostpeak",
 			target = "frostpeak",
 			arrive = { -53, 425 },
 		},

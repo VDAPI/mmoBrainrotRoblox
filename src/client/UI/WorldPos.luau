@@ -64,7 +64,7 @@ end
 local TRANSIT_ATTRIBUTE = "VaelInTransit" -- WorldController: true from MapTransition(map) to MapTransition(nil)
 
 function WorldPos.onFoot(): boolean
-	if not WorldLayout.proto or Players.LocalPlayer:GetAttribute(TRANSIT_ATTRIBUTE) == true then
+	if Players.LocalPlayer:GetAttribute(TRANSIT_ATTRIBUTE) == true then
 		return false
 	end
 	local map = WorldPos.currentMap()

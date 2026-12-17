@@ -31,6 +31,12 @@ local pl = require("../src/shared/Data/Localization/pl")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
+-- 2026-12-17 (one world): the outposts' wagoners stand at their outposts (Data/Outposts, tests/outposts), not on npc spots
+local WAGONERS: { [string]: boolean } = {}
+for _, def in Npcs.OUTPOST_NPCS do
+	WAGONERS[def.id] = true
+end
+
 type SideQuest = Quests.SideQuest
 
 local KNOWN_TYPES = {
@@ -285,7 +291,7 @@ describe("Side quest data", function()
 		local spots = Areas.byMap.meadows.npcSpots or {}
 		local count = 0
 		for _, npc in Npcs.list do
-			if npc.map == "meadows" and npc.id ~= "scout_meadows" then
+			if npc.map == "meadows" and npc.id ~= "scout_meadows" and not WAGONERS[npc.id] then
 				count += 1
 				local found = false
 				for _, spot in spots do
@@ -304,7 +310,7 @@ describe("Side quest data", function()
 		local spots = Areas.byMap.frostpeak.npcSpots or {}
 		local seen: { [string]: boolean } = {}
 		for _, npc in Npcs.list do
-			if npc.map == "frostpeak" and npc.id ~= "scout_frostpeak" then
+			if npc.map == "frostpeak" and npc.id ~= "scout_frostpeak" and not WAGONERS[npc.id] then
 				local found = false
 				for _, spot in spots do
 					found = found
@@ -685,7 +691,7 @@ describe("Duskwood side arcs (S106)", function()
 		local spots = Areas.byMap.duskwood.npcSpots or {}
 		local count = 0
 		for _, npc in Npcs.list do
-			if npc.map == "duskwood" and not DUSK_OTHERS[npc.id] then
+			if npc.map == "duskwood" and not DUSK_OTHERS[npc.id] and not WAGONERS[npc.id] then
 				count += 1
 				expect(npc.wiki).toBeNil() -- S109: published on the wiki
 				local found = false
@@ -1014,7 +1020,7 @@ describe("Ashen side arcs (S107)", function()
 		local spots = Areas.byMap.ashen.npcSpots or {}
 		local count, onSpots = 0, 0
 		for _, npc in Npcs.list do
-			if npc.map == "ashen" and npc.id ~= "scout_ashen" then
+			if npc.map == "ashen" and npc.id ~= "scout_ashen" and not WAGONERS[npc.id] then
 				onSpots += 1
 				local found = false
 				for _, spot in spots do

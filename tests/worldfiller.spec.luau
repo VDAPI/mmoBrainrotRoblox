@@ -47,14 +47,6 @@ local function points(): { { number } }
 end
 
 describe("World filler: where", function()
-	it("with the prototype off there is no filler and no wall", function()
-		expect(WorldFiller.classify(0, -800, false)).toBe("void")
-		expect(WorldFiller.isFiller(0, -3094)).toBe(false) -- Lune: the live layout
-		expect(#WorldFiller.walls(false)).toBe(0)
-		expect(#WorldFiller.written(false)).toBe(0)
-		expect(WorldRegions.covered(0, -3094, "duskwood", 10, false)).toBe(false)
-	end)
-
 	it("never over a map's own terrain, another map's square or a way's corridor", function()
 		local list = points()
 		expect(#list > 1000).toBe(true)

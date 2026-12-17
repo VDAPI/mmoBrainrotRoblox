@@ -27,7 +27,6 @@ local Boss = require("@self/Boss")
 local Weekly = require("@self/Weekly")
 local Contracts = require("@self/Contracts")
 local Wagon = require("@self/Wagon")
-local WorldLayout = require("./WorldLayout")
 
 -- Journal tab order (the stable arc of S96 is in the "side" tab like every arc).
 local CATEGORIES: { Category } = { "main", "side", "contract", "boss", "daily", "weekly" }
@@ -41,17 +40,13 @@ end
 for _, quest in Boss.list do
 	table.insert(npcList, quest)
 end
--- Open world S2: the wagoners' "Oczyść szlak wozu" (Data/Quests/Wagon) exist only in the prototype (Data/WorldLayout,
--- read once at require time on the server and the client alike); off (live, Lune, the wiki, the budget tool) none.
-local wagonOn = WorldLayout.proto
-if wagonOn then
-	for _, quest in Wagon.list do
-		table.insert(npcList, quest)
-	end
+-- Open world S2: the wagoners' "Oczyść szlak wozu" (Data/Quests/Wagon).
+for _, quest in Wagon.list do
+	table.insert(npcList, quest)
 end
 
 local function npcQuest(id: string): SideQuest?
-	return Side.byId[id] or Boss.byId[id] or (if wagonOn then Wagon.byId[id] else nil)
+	return Side.byId[id] or Boss.byId[id] or Wagon.byId[id]
 end
 
 -- The category of a quest id (main, side, boss, contract); nil for an unknown id.

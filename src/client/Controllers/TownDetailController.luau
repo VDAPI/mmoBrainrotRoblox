@@ -148,10 +148,10 @@ local function prepare(mapId: string)
 	FrameProbe.stop("TownDetail.prepare", probe)
 end
 
--- Open world prototype: every open map's list and first terrain reads, once, under the join screen (see the top).
+-- Open world: every open map's list and first terrain reads, once, under the join screen (see the top).
 local warmed = false
 local function warmOpenWorld()
-	if warmed or not WorldLayout.proto then
+	if warmed then
 		return
 	end
 	warmed = true
@@ -343,9 +343,9 @@ end
 
 function TownDetailController.Start()
 	-- Generate the list under the loading screen when travelling to a map with generated Builds.
-	-- Open world prototype: then every open map's list (warmOpenWorld, once).
+	-- Open world: then every open map's list (warmOpenWorld, once).
 	Net.On("MapTransition", function(mapId: string?)
-		if mapId and (GENERATORS[mapId] or (WorldLayout.proto and not warmed)) then
+		if mapId and (GENERATORS[mapId] or not warmed) then
 			task.defer(function()
 				if GENERATORS[mapId] then
 					for id, set in sets do

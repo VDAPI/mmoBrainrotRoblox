@@ -157,7 +157,7 @@ local function groundOf(
 		local lo, hi = PassGap.writtenRange(0, Town.city.size / 2, PassGap.CITY_MARGIN)
 		return { base = TownTerrain.baseHeight, lo = lo, hi = hi }
 	end
-	local offset = WorldLayout.offset(mapId, true)
+	local offset = WorldLayout.offset(mapId)
 	if not offset then
 		return nil
 	end
@@ -194,7 +194,7 @@ end
 -- or a region built for the open world). Empty when the prototype is off.
 function PassGap.all(on: boolean?): { Gap }
 	local out: { Gap } = {}
-	local layout = if on == nil then WorldLayout.proto else on
+	local layout = if on == nil then true else on
 	local regions: { [string]: RegionTerrain.Terrain } = {}
 	for _, way in WorldWays do
 		local pass = PassTerrain.get(way.id)

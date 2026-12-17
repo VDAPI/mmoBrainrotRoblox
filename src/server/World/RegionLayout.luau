@@ -4,7 +4,7 @@
 --   * terrain written by World/TerrainWriter with the shape's writer limits, the border mountains (Build.border),
 --   * ctx.height / ctx.wet from the height function (props, nodes and NPCs read the ground from it),
 --   * the "shell" level of every generated Build in <Name>/<tag> folders, big trees for the map's forest patches,
---   * portals (Data/Portals), cave entrances (portal, sign, icon; the generator dresses the mouths), signposts
+--   * cave entrances (portal, sign, icon; the generator dresses the mouths), signposts
 --     where roads enter the areas (road lanterns come from the generator), the map's name sign,
 --   * gathering nodes from the generator, quest anchors, the sketch (terrain shapes and buildings of the generator),
 --   * World/BuildStats and the Output lines "[<Name>] terrain …", "[<Name>] shell …", "[<Name>] parts=… ms=…".
@@ -23,7 +23,6 @@ local CaveTunnel = require(Shared.Logic.CaveTunnel)
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
-local Portals = require(Shared.Data.Portals)
 local RegionTerrain = require(Shared.Logic.RegionTerrain)
 local SignSpots = require(Shared.Logic.SignSpots)
 local WorldGen = require(Shared.Logic.WorldGen)
@@ -133,12 +132,7 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 	stats.lights = lights
 	log:info("shell: %d builds, %d parts, %d trees in %.2f s", #builds, shell, #trees, os.clock() - t0)
 
-	-- Portals, cave entrances, signposts, the map's name sign.
-	for _, portal in Portals.onMap(mapId) do
-		if portal.kind == "portal" then
-			Prefabs.portalFrom(ctx, portal.id)
-		end
-	end
+	-- Cave entrances, signposts, the map's name sign (owner 2026-12-17: no region portal arches, the world is walked).
 	Prefabs.caveEntrances(ctx, areas, nil, { mouth = false })
 	Prefabs.areaFeatures(ctx, areas, options.signColor)
 	local sign = SignSpots.nameSign(mapId) -- the map's name sign by its entrance (Logic/SignSpots)

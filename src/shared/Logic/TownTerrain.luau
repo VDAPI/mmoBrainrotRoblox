@@ -23,7 +23,6 @@ local TownGeom = require("./TownGeom")
 local TownModels = require("./TownModels")
 local TownWays = require("./TownWays")
 local Lands = require("../Data/Lands")
-local WorldLayout = require("../Data/WorldLayout")
 
 local TownTerrain = {}
 
@@ -113,7 +112,7 @@ local cutsReady = false
 -- (the fields run on over it); the east, west and north edges keep the rim. Prototype off: the rim on every side.
 TownTerrain.OPEN_SOUTH_RISE = 5
 local function southOpen(on: boolean?): boolean
-	local layout = if on == nil then WorldLayout.proto else on
+	local layout = if on == nil then true else on
 	return layout and Lands.at(0, city.size / 2 + 4, layout) ~= nil
 end
 local OPEN_SOUTH = southOpen()

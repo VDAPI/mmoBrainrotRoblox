@@ -13,8 +13,7 @@ export type Gate = {
 	z: number,
 	rot: number,
 	out: Vec2,
-	-- R06: the Rabbit Postern has no portal (the four main gates keep theirs until the open world removes them)
-	portal: string?,
+	-- the map the gate's road leads to (owner 2026-12-17: walked, no portal; the Rabbit Postern leads nowhere yet)
 	target: string?,
 	arrive: Vec2,
 }

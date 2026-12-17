@@ -19,7 +19,6 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Music = require(ReplicatedStorage.Shared.Data.Music)
 local MusicPick = require(ReplicatedStorage.Shared.Logic.MusicPick)
 local State = require(script.Parent.Parent.UI.State)
-local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
 local MusicController = {
@@ -241,7 +240,7 @@ end
 local function refresh()
 	local s = situation()
 	local pick = MusicPick.pick(s)
-	local way = if WorldLayout.proto then WorldController.WayBlend() else nil
+	local way = WorldController.WayBlend()
 	if way and MusicPick.same(pick, MusicPick.mapPick(s.map)) then
 		local look = way.look
 		if look and way.dark > 0 then

@@ -1,5 +1,5 @@
 --!strict
--- Open world S5 (Data/WorldLayout `VaelOpenWorld`): carves the tunnel ways (Logic/TunnelWay, Data/Terrain/Tunnels) into
+-- Open world S5 (Data/WorldLayout): carves the tunnel ways (Logic/TunnelWay, Data/Terrain/Tunnels) into
 -- the terrain the maps and the filler mountains wrote, and dresses them:
 --   * the rock: a lining of the tunnel's wall material round the passage, its halls and niches (blocks from the
 --     mouth's plane, rounded on top), then the air, then the floor written cell by cell (as World/Build.tunnel: a Fill*

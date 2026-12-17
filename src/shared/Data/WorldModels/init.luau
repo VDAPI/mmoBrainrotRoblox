@@ -2,7 +2,7 @@
 -- The landmark models of the open world (swiat R03/R04, owner-accepted 2026-12-17; docs/zespol/swiat/PLAN.md §9):
 -- where each Blender model stands, how it meets the ground and what it keeps clear. Their geometry (box, colours,
 -- collision, lights) is generated from the art: Models/<name>.luau (tools/kit/world_models.py). Placed by
--- World/WorldModelWriter with the open-world prototype on (Data/WorldLayout.proto) and the model imported into
+-- World/WorldModelWriter (the one world, owner 2026-12-17) when the model is imported into
 -- ReplicatedStorage.Assets.Kit.world; without it nothing is placed and nothing is said. Pure data; positions resolve
 -- in Logic/WorldModels.
 --

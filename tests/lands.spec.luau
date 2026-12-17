@@ -418,13 +418,13 @@ describe("Open world S4: the world's rules", function()
 end)
 
 describe("Open world S4: the map's height function", function()
-	it("MapTerrain reads the land's ground on the land with the prototype on (fall rescue, click-to-walk)", function()
+	it("MapTerrain reads the land's ground on the land (fall rescue, click-to-walk)", function()
 		local MapTerrain = require("../src/shared/Logic/MapTerrain")
-		local at = assert(Maps.origin("meadows", true))
+		local at = assert(Maps.origin("meadows"))
 		local v = data.sites.village
 		local wx, wz = v.x + land.x, v.z + land.z
-		-- Lune runs the live layout: the Meadows' own function, the land unseen
-		expect(MapTerrain.height("meadows", wx - at.x, wz - at.z)).toBe(MeadowsTerrain.height(wx - at.x, wz - at.z))
+		-- (2026-12-17, one world: the land's own ground, not the Meadows' function)
+		expect(MapTerrain.height("meadows", wx - at.x, wz - at.z)).toBe(L.height(v.x, v.z))
 		local src = fs.readFile("src/shared/Logic/MapTerrain.luau")
 		expect(string.find(src, "local land, lx, lz = landAt(mapId, x, z)", 1, true) ~= nil).toBe(true)
 	end)

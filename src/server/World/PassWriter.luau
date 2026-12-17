@@ -1,5 +1,5 @@
 --!strict
--- Open world S1 prototype (Data/WorldLayout `VaelOpenWorld`): writes what of a walked pass between two open maps no
+-- Open world S1 prototype (Data/WorldLayout): writes what of a walked pass between two open maps no
 -- map writes (Logic/PassGap, Logic/PassTerrain; S1 Wolf Gorge from the city's north-west gate to Duskwood, S2
 -- Spalony Bród from Duskwood to Ashen and Popielne Schody from Ashen to Frostpeak):
 --   * the terrain of the strip between the two maps' written squares (TerrainWriter.writeRect; the maps write the

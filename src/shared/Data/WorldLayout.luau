@@ -1,32 +1,14 @@
 --!strict
--- Open world, stage S1 prototype (docs/zespol/swiat/PLAN.md §6, owner 2026-12-16 "startuj"): the city, the Meadows
--- and Duskwood stand next to each other and are walked between with no portal:
---   * city east gate (Brama Kupiecka) -> the Meadows' west canyon (the old city portal's canyon, cut through),
---   * city north-west gate (Brama Wąwozu) -> Wolf Gorge (Wilczy Wąwóz, grey terrain) -> a new south canyon of Duskwood.
--- Everything else (Ashen, Frostpeak, caves, dungeons, the arena) keeps its place and its portals.
---
--- Off by default: the live game is unchanged. The prototype is switched on per place by the Workspace attribute
--- `VaelOpenWorld = true`, set in Studio (edit mode) before Play; server and client read it once at require time, so
--- both see the same layout. In Lune (tests, tools) there is no `game` and the prototype is off; pure code takes the
--- layout explicitly through `offset(mapId, on)` / `portalOff(id, on)`.
--- Deviation from "no Roblox API in Data" (one guarded attribute read): docs/DECYZJE.md, S1 open world.
+-- The one world (docs/zespol/swiat/PLAN.md §1, §6): the city and the four regions stand next to each other and are
+-- walked between with no portal. Owner 2026-12-17: the open world is the only version of the game (it launches with
+-- it); the S1 switch (the Workspace attribute) and the region-to-region portals are gone. Caves, boss dungeons and the
+-- arena keep their own places and portals; wagons at the outposts and the teleport stones are the fast travel.
+-- The PROTO_ names stay from the prototype (stages S1-S5); they are simply the world's layout now.
 
 local WorldLayout = {}
 
-WorldLayout.ATTRIBUTE = "VaelOpenWorld"
-
-local function readFlag(): boolean
-	local ok, value = pcall(function(): any
-		local g = game :: any -- nil in Lune
-		if g == nil then
-			return false
-		end
-		return g:GetService("Workspace"):GetAttribute(WorldLayout.ATTRIBUTE)
-	end)
-	return ok and value == true
-end
-
--- Map offsets of the prototype (world studs; y stays 0). City (0, 0) size 1200 spans -600..600.
+-- Map offsets of the one world (world studs; y stays 0; Data/Maps takes them as the maps' offsets).
+-- City (0, 0) size 1200 spans -600..600.
 --   meadows 2016: west edge at x 600 = the city's east edge, its west canyon (z 0) faces the east gate (467, 60);
 --   duskwood 1952: x -1376..576, south edge at z -976, about 370 studs of gorge north of the city's edge (z -600).
 --   Every offset lies on the 4-stud voxel grid (Terrain:WriteVoxels takes grid-aligned regions only; -1950 was not).
@@ -43,33 +25,13 @@ WorldLayout.PROTO_OFFSETS = table.freeze({
 -- Maps of the one continuous world (walked between; location.map follows the position, server RegionWatcher).
 WorldLayout.PROTO_OPEN = table.freeze({ "city", "meadows", "duskwood", "ashen", "frostpeak" })
 
--- Portals that a walked way replaces in the prototype (Data/Portals skips them; the city gate builds no field).
-WorldLayout.PROTO_PORTALS_OFF = table.freeze({
-	city_meadows = true, -- east gate
-	meadows_city = true, -- end of the Meadows' west canyon
-	city_duskwood = true, -- north-west gate
-	duskwood_city = true, -- Duskwood's west canyon (the way home is the gorge now)
-	-- S2: every portal between region maps and back to the city goes; the walked ways replace them
-	city_ashen = true, -- west gate (Brama Wilcza: S4, the way into Mill Vale, Data/Lands)
-	city_frostpeak = true, -- south gate (Brama Młyńska: likewise)
-	ashen_city = true,
-	frostpeak_city = true,
-	meadows_duskwood = true,
-	duskwood_meadows = true,
-	duskwood_ashen = true, -- Spalony Bród
-	ashen_duskwood = true,
-	ashen_frostpeak = true, -- Popielne Schody
-	frostpeak_ashen = true,
-})
-
--- City gates whose portal goes in the prototype with no walked way behind them yet (S2): the gate stays shut, its
--- passage keeps the invisible barrier (Logic/TownGen/Structures, `gateOpen` false) and no route leads through it
--- (Logic/MapRoute skips the portal). They open when a way gets their name.
+-- City gates with no walked way behind them (S2): the gate stays shut, its passage keeps the invisible barrier
+-- (Logic/TownGen/Structures, `gateOpen` false). They open when a way gets their name.
 -- S4 (Szepczące Łąki round the city): Brama Wilcza (west) and Brama Młyńska (south) opened onto Mill Vale, the Meadows'
 -- land south of the city (Data/Lands; the ways brama_wilcza and brama_mlynska); no gate is shut now.
 WorldLayout.PROTO_GATES_CLOSED = table.freeze({} :: { [string]: boolean })
 
--- Walked ways of the prototype (the points: Data/WorldWays); the terrain threads own the exact shapes (World/Layouts,
+-- Walked ways of the world (the points: Data/WorldWays); the terrain threads own the exact shapes (World/Layouts,
 -- Logic/PassTerrain). `gate`: the city gate the way starts at, "" for a way from one region to the next (it starts
 -- on the `from` map's land). Used by the region watcher (a way belongs to both maps) and tests.
 export type Way = { id: string, from: string, to: string, gate: string }
@@ -89,27 +51,14 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	table.freeze({ id = "brama_mlynska", from = "city", to = "meadows", gate = "south" }),
 } :: { Way })
 
-WorldLayout.proto = readFlag()
-
--- Offset of a map under the given layout (on = prototype), nil = keep Data/Maps' own offset.
-function WorldLayout.offset(mapId: string, on: boolean?): { x: number, z: number }?
-	local use = if on == nil then WorldLayout.proto else on
-	if not use then
-		return nil
-	end
+-- Offset of an open map (nil for a map off the one world: caves, dungeons, the arena keep Data/Maps' own).
+function WorldLayout.offset(mapId: string): { x: number, z: number }?
 	return (WorldLayout.PROTO_OFFSETS :: any)[mapId]
 end
 
--- True when the walked way replaces this portal under the given layout.
-function WorldLayout.portalOff(id: string, on: boolean?): boolean
-	local use = if on == nil then WorldLayout.proto else on
-	return use and (WorldLayout.PROTO_PORTALS_OFF :: any)[id] == true
-end
-
--- True when the city gate opens onto a walked way (no portal field, no barrier in the passage).
-function WorldLayout.gateOpen(gateId: string, on: boolean?): boolean
-	local use = if on == nil then WorldLayout.proto else on
-	if not use or gateId == "" or (WorldLayout.PROTO_GATES_CLOSED :: any)[gateId] then
+-- True when the city gate opens onto a walked way (no barrier in the passage).
+function WorldLayout.gateOpen(gateId: string): boolean
+	if gateId == "" or (WorldLayout.PROTO_GATES_CLOSED :: any)[gateId] then
 		return false
 	end
 	for _, way in WorldLayout.PROTO_WAYS do
@@ -120,10 +69,9 @@ function WorldLayout.gateOpen(gateId: string, on: boolean?): boolean
 	return false
 end
 
--- True when the map belongs to the continuous world under the given layout.
-function WorldLayout.isOpen(mapId: string, on: boolean?): boolean
-	local use = if on == nil then WorldLayout.proto else on
-	return use and table.find(WorldLayout.PROTO_OPEN, mapId) ~= nil
+-- True when the map belongs to the continuous world.
+function WorldLayout.isOpen(mapId: string): boolean
+	return table.find(WorldLayout.PROTO_OPEN, mapId) ~= nil
 end
 
 return table.freeze(WorldLayout)

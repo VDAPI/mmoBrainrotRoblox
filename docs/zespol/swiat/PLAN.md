@@ -97,6 +97,11 @@ posterunkami za drobne złoto. Pierwszy raz zawsze idziesz pieszo. Okno wozu i j
 
 ## 4. Technika Roblox
 
+> **Jedyna wersja od 2026-12-17** (właściciel, 15:04: gra wychodzi z otwartym światem): przełącznik `VaelOpenWorld`
+> i portale między krainami usunięte; offsety otwartego świata to offsety `Data/Maps`; bramy miasta prowadzą pieszo,
+> szybka podróż to wozy na posterunkach i kamienie teleportu. Zapis postaci: pozycja ze starego układu (krainy co 4000
+> st.) ląduje w punkcie pojawienia się swojej mapy (`WorldRegions.savedOnMap`, `WorldService.ResolveLocation`).
+
 - **Jedno miejsce, jeden serwer** jak dziś. Krainy dostają nowe offsety tak, żeby się stykały (`Data/World`: położenie
   krain, granice jako wielokąty, przełęcze jako korytarze). `Data/Maps` dalej opisuje każdą krainę osobno.
 - **Teren**: każda kraina dalej ma własną funkcję wysokości; na granicy wspólny grzbiet (`Logic/WorldBorder`), w
@@ -134,6 +139,9 @@ posterunkami za drobne złoto. Pierwszy raz zawsze idziesz pieszo. Okno wozu i j
 | Narzędzia admina (`/tp`, `/film`, zrzuty) | po mapie | po krainie i miejscu |
 
 ## 6. Etapy (każdy kończy się kartami na stronie odbioru)
+
+> **Jedyna wersja od 2026-12-17:** od decyzji właściciela nie ma „prototypu” i „gry na żywo”: S2 („usunięcie portali
+> krain, zapis/migracja pozycji”) zrobione w noc/jeden-swiat; kolejne etapy pracują na jedynym układzie.
 
 | Etap | Co | Kto (role z `docs/ZESPOL.md`) | Ocena właściciela |
 |---|---|---|---|

@@ -206,11 +206,9 @@ local PRIORITY: { [string]: number } = {
 	node = 10,
 }
 
--- S3 open world (audit R01 minimapa P1 / P2 / P7), only with the prototype on (Data/WorldLayout.proto; off: the
--- minimap draws as before): the lands of the open maps in reach stay built in one world layer that only moves when
+-- S3 open world (audit R01 minimapa P1 / P2 / P7; Data/WorldLayout): the lands of the open maps in reach stay built in one world layer that only moves when
 -- the region watcher changes the map, the neighbours faded behind a thin dashed border with their names on the edge,
 -- the walked ways as bright roads, one budget of edge arrows (Logic/MinimapWorld).
-local OPEN = WorldLayout.proto
 local NEIGHBOUR_DIM = 0.55 -- transparency of the shade over a neighbour's land (1 = no shade)
 local DASH_SEGMENT = 96 -- pixels of one dashed border piece (four dashes from one UIGradient)
 local DASH_WIDTH = 1
@@ -384,10 +382,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 	}) :: Frame
 	canvas.Parent = holder
-	-- S3: the world layer (prototype on only): world studs * scale from its origin, placed for the current map; under
-	-- everything else of the canvas
+	-- S3: the world layer: world studs * scale from its origin, placed for the current map; under everything else of
+	-- the canvas
 	local world: Frame? = nil
-	if OPEN then
+	do
 		local layer = Instance.new("Frame")
 		layer.Name = "World"
 		layer.BackgroundTransparency = 1
@@ -546,12 +544,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 		return label
 	end
 	local neighbourLabels: { TextLabel } = {}
-	if OPEN then
-		for i = 1, MinimapWorld.MAX_LABELS do
-			local label = edgeText(`Neighbour{i}`, Theme.TextSize.Tiny)
-			label.TextTransparency = 0.1
-			neighbourLabels[i] = label
-		end
+	for i = 1, MinimapWorld.MAX_LABELS do
+		local label = edgeText(`Neighbour{i}`, Theme.TextSize.Tiny)
+		label.TextTransparency = 0.1
+		neighbourLabels[i] = label
 	end
 	local regionName = edgeText("RegionName", Theme.TextSize.Small)
 	regionName.AnchorPoint = Vector2.new(0.5, 0)
@@ -777,7 +773,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local worldScale = 0
 	local roads: Frame? = nil
 	local function worldOn(id: string): boolean
-		return OPEN and world ~= nil and MinimapWorld.rectOf(id) ~= nil
+		return world ~= nil and MinimapWorld.rectOf(id) ~= nil
 	end
 	-- a dashed line of `length` pixels from (x, y), along x (`vertical` false) or y, inside `parent`
 	local function dashedLine(parent: Instance, x: number, y: number, length: number, vertical: boolean)

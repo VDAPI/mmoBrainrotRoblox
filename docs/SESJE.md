@@ -17959,3 +17959,24 @@ Młyńskim Trakcie (4 chaty), przy Wilczym Trakcie (3), zagroda nad rzeką. Poł
 - Podglądy: `zespol/swiat/R05/pola/` (przed/po z góry, od Bramy Młyńskiej, róg SW, wschodni brzeg, przysiółek o zmierzchu).
 - Do sprawdzenia w Studio: wygląd płyt upraw (materiał Grass) i ściernisk (Sand) w świetle zmierzchu, liczba części na
   starcie miasta (ostrzeżenie przy 8800).
+
+## 2026-12-17 noc: jeden świat, bez przełącznika (noc/jeden-swiat)
+
+Właściciel (15:04): gra nie wyszła, wychodzi z otwartym światem, więc to jedyna wersja. Usunięte: atrybut
+`VaelOpenWorld`, `WorldLayout.proto`/`portalOff`/`PROTO_PORTALS_OFF`, portale krain i bram miasta (`Data/Portals`,
+łuki w `RegionLayout`/`Layouts/meadows`/`Layouts/city`, pole portalu w bramach `TownGen`), skrzynki pocztowe przy
+portalach, wybór obszaru przy portalu (`WorldController`, `TravelService.usePortal` bez `areaId`), ścieżki BFS przez
+portale w `MapRoute`, `WorldRegions.convertSaved`. Parametry `on` zniknęły z logiki gry i UI (`WorldRegions`,
+`MapRoute`, `MinimapWorld`, `WorldMapView`, `Wagon`, `WagonList`, `WorldLayout`); generatory terenu zostawiają `on`
+z domyślną prawdą (mniej konfliktów z noc/laki-dookola).
+- Migracja: `WorldService.ResolveLocation` → pozycja spoza mapy (`WorldRegions.savedOnMap`) = punkt pojawienia się mapy.
+- Wozy, woźnice (też na wiki), zadania wozu, legowiska i stada wszystkich krain, strażnicy przełęczy i tuneli są w grze.
+  Zlecenia łowieckie przeliczone (`contracts_gen`: nowe udziały rodzajów), wpis w `balance_reasons`; budżety części
+  Pustkowi 1240 i Szczytów 1320 (`tests/PerfBudgets`).
+- Poprawki terenu wykryte, gdy testy zobaczyły otwarty świat: Spalony Bród gaśnie wcześniej, legowiska Pustkowi poza
+  stokami przełęczy, `FrostPacks` bez stad w kręgach przybycia, płaska trawa przy kościach na Łąkach słomkowa.
+- Testy: usunięte testy „przełącznik wyłączony = bez zmian”, testy terenu z odciskiem S45/S46 liczą silnik bez
+  otwartego świata (`open = false`), sumy kontrolne węzłów/grup przeliczone z komentarzem; nowy test migracji
+  (`worldregions.spec`).
+- Do sprawdzenia w Studio: start bez atrybutu, wejście przez bramy, wóz, stara postać z Łąk (ląduje w spawnie Łąk),
+  liczba potworów (ok. 1090 grup przy `MaxActiveMonsters` 700).

@@ -343,7 +343,8 @@ function GroundProps.boneHeap(b: Build, gy: Ground)
 		local y = gy(x, z) + 0.18
 		bone(bp, x, y, z, x + math.cos(a + 1.2) * 1.6, y + 0.05, z + math.sin(a + 1.2) * 1.6, 0.22)
 	end
-	bp:add("ball", 3.2, 0.25, 2.6, 0, gy(0, 0) + 0.05, 0, 0, 0, 0, o({ c = "#6E7A4A", m = "Grass" }, "fine")) -- flattened grass
+	-- flattened, dried grass (2026-12-17: straw-coloured, not a lone green ball, tests/meadows.spec W28)
+	bp:add("ball", 3.2, 0.25, 2.6, 0, gy(0, 0) + 0.05, 0, 0, 0, 0, o({ c = "#7D7A4C", m = "Grass" }, "fine"))
 end
 
 -- Wolf Hills: the lone dead tree on a hilltop the pack howls under (its trunk a server shape, seen from afar).

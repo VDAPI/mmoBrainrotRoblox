@@ -2,6 +2,7 @@
 -- City building generator (S21): every Build is finite, deterministic and inside its part budget, and the special
 -- hooks the client animates (portal, wheel, sails) exist. Budgets: docs/miasto/MIASTO.md §5.
 
+local WorldLayout = require("../src/shared/Data/WorldLayout")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGen = require("../src/shared/Logic/TownGen")
@@ -113,15 +114,17 @@ T.describe("Town generator", function()
 		for _, sp in city.specials do
 			T.expect(names[sp.id]).toBe(true)
 		end
-		-- R06: every gate has its barrier, the gates with a portal (not the Rabbit Postern) their field
-		local portals = 0
+		-- 2026-12-17 (one world): no gate has a portal field; the gates a way leads out of are open, the others (the
+		-- Rabbit Postern) keep their barrier
+		local closed = 0
 		for _, gate in city.gates do
-			if gate.portal then
-				portals += 1
+			if not WorldLayout.gateOpen(gate.id) then
+				closed += 1
 			end
 		end
-		T.expect(tags.portal).toBe(portals)
-		T.expect(tags.barrier).toBe(#city.gates)
+		T.expect(tags.portal).toBe(nil)
+		T.expect(closed >= 1).toBe(true)
+		T.expect(tags.barrier).toBe(closed)
 		-- the mill's wheel and (R06 follow-up) the Forge's by the Water Gate
 		T.expect(tags.wheelAxle).toBe(2)
 		T.expect((tags.wheel or 0) > 8).toBe(true)

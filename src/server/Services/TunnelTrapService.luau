@@ -4,7 +4,7 @@
 -- near it; a character in a resting trap's reach sets it off: a creak and a puff of dust (the deadfall's net shakes,
 -- the cracked prop sheds grit), and `warn` s later whoever still stands in its reach takes `damage` of their max HP
 -- (ResourceService.Damage, source "trap") while rock or crates fall there. Then the trap rests `cooldown` s. Step out
--- in time and nothing happens. Off (the live game, VaelOpenWorld unset): Start does nothing.
+-- in time and nothing happens.
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -15,7 +15,6 @@ local Shared = ReplicatedStorage.Shared
 
 local Log = require(Shared.Util.Log)
 local TunnelWay = require(Shared.Logic.TunnelWay)
-local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("TunnelTrap")
 
@@ -147,9 +146,6 @@ function TunnelTrapService.Init(registry)
 end
 
 function TunnelTrapService.Start()
-	if not WorldLayout.proto then
-		return
-	end
 	for _, trap in TunnelWay.traps() do
 		table.insert(states, { trap = trap, readyAt = 0, springAt = nil })
 	end

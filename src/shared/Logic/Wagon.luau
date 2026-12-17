@@ -3,11 +3,11 @@
 -- wagon list (UI/Screens/WagonWindow; the map thread's travel window later). Pure: no Roblox API.
 --   Wagon.get(id) / Wagon.atNpc(npcId)          the outpost (by its id / by its wagoner)
 --   Wagon.unlocked(outpost, quests)             open for the character: no quest, or its wagon quest handed in
---   Wagon.worldPoint(outpost, on?)              the wagoner's place in world studs under a layout (on = the prototype)
---   Wagon.distance(a, b, on?) / Wagon.price(a, b, on?)   flat world distance between two outposts and its fare
+--   Wagon.worldPoint(outpost)                   the wagoner's place in world studs
+--   Wagon.distance(a, b) / Wagon.price(a, b)    flat world distance between two outposts and its fare
 --   Wagon.priceFor(distance)                    the fare of a distance (Data/Outposts.PRICE, 10-60 gold)
---   Wagon.check(from, to, quests, gold, on?)    (ok, errorKey?, price): may the character ride from `from` to `to`
---   Wagon.offers(from, quests, gold, on?)       every other outpost with its fare and whether it can be taken now
+--   Wagon.check(from, to, quests, gold)         (ok, errorKey?, price): may the character ride from `from` to `to`
+--   Wagon.offers(from, quests, gold)            every other outpost with its fare and whether it can be taken now
 
 local Maps = require("../Data/Maps")
 local Outposts = require("../Data/Outposts")
@@ -40,18 +40,18 @@ function Wagon.unlocked(outpost: Outposts.Outpost, quests: any): boolean
 	return quest == nil or SideQuests.isDone(quests, quest)
 end
 
-function Wagon.worldPoint(outpost: Outposts.Outpost, on: boolean?): { x: number, z: number }?
-	local origin = Maps.origin(outpost.map, on)
+function Wagon.worldPoint(outpost: Outposts.Outpost): { x: number, z: number }?
+	local origin = Maps.origin(outpost.map)
 	if not origin then
 		return nil
 	end
 	return { x = origin.x + outpost.spot.x, z = origin.z + outpost.spot.z }
 end
 
-function Wagon.distance(fromId: string, toId: string, on: boolean?): number?
+function Wagon.distance(fromId: string, toId: string): number?
 	local a, b = Outposts.byId[fromId], Outposts.byId[toId]
-	local pa = a and Wagon.worldPoint(a, on)
-	local pb = b and Wagon.worldPoint(b, on)
+	local pa = a and Wagon.worldPoint(a)
+	local pb = b and Wagon.worldPoint(b)
 	if not pa or not pb then
 		return nil
 	end
@@ -65,15 +65,15 @@ function Wagon.priceFor(distance: number): number
 	return math.floor(p.min + (p.max - p.min) * t + 0.5)
 end
 
-function Wagon.price(fromId: string, toId: string, on: boolean?): number?
-	local d = Wagon.distance(fromId, toId, on)
+function Wagon.price(fromId: string, toId: string): number?
+	local d = Wagon.distance(fromId, toId)
 	return if d then Wagon.priceFor(d) else nil
 end
 
 -- May a character with `quests` and `gold` ride from the outpost `fromId` (where they stand) to `toId`? The fare too.
 -- Errors: wagon.error.unknown (no such outpost), wagon.error.same, wagon.error.closedHere (this outpost's wagon is not
 -- open for the character yet), wagon.error.locked (the destination is not), shop.error.gold.
-function Wagon.check(fromId: string, toId: string, quests: any, gold: number, on: boolean?): (boolean, string?, number)
+function Wagon.check(fromId: string, toId: string, quests: any, gold: number): (boolean, string?, number)
 	local from, to = Outposts.byId[fromId], Outposts.byId[toId]
 	if not from or not to then
 		return false, "wagon.error.unknown", 0
@@ -81,7 +81,7 @@ function Wagon.check(fromId: string, toId: string, quests: any, gold: number, on
 	if fromId == toId then
 		return false, "wagon.error.same", 0
 	end
-	local price = Wagon.price(fromId, toId, on) or Outposts.PRICE.max
+	local price = Wagon.price(fromId, toId) or Outposts.PRICE.max
 	if not Wagon.unlocked(from, quests) then
 		return false, "wagon.error.closedHere", price
 	end
@@ -95,13 +95,13 @@ function Wagon.check(fromId: string, toId: string, quests: any, gold: number, on
 end
 
 -- Every outpost but `fromId`, in Data/Outposts order, with the fare and whether the ride can be taken now.
-function Wagon.offers(fromId: string, quests: any, gold: number, on: boolean?): { Offer }
+function Wagon.offers(fromId: string, quests: any, gold: number): { Offer }
 	local out: { Offer } = {}
 	for _, outpost in Outposts.list do
 		if outpost.id == fromId then
 			continue
 		end
-		local ok, err, price = Wagon.check(fromId, outpost.id, quests, gold, on)
+		local ok, err, price = Wagon.check(fromId, outpost.id, quests, gold)
 		table.insert(out, {
 			id = outpost.id,
 			map = outpost.map,

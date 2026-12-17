@@ -13,6 +13,7 @@ local Clean = require("./Clean")
 local Locale = require("../../src/shared/Util/Locale")
 local MapRoute = require("../../src/shared/Logic/MapRoute")
 local MapSearch = require("../../src/shared/Logic/MapSearch")
+local Maps = require("../../src/shared/Data/Maps")
 local Npcs = require("../../src/shared/Data/Npcs")
 local Schema = require("./Schema")
 local Spawns = require("../../src/shared/Data/Spawns")
@@ -207,7 +208,14 @@ function Places.groups(): { [string]: { any } }
 	local out = {}
 	for _, mapId in Clean.keys(Spawns.byMap) do
 		local list = {}
+		local size = (Maps.get(mapId) :: any).size
 		for _, s in Spawns.byMap[mapId] do
+			-- 2026-12-17 (one world): the groups inside the tunnel ways stand under the rims, and the passes' guards
+			-- beyond the map's square: both off the map's picture
+			local outside = math.abs(s.position.x) > size.x / 2 or math.abs(s.position.z) > size.z / 2
+			if (s :: any).tunnel ~= nil or outside then
+				continue
+			end
 			local kinds, seen = {}, {}
 			for _, k in (s.choices or s.members or { s.monster }) :: { string } do
 				if not seen[k] then

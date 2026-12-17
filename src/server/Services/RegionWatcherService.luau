@@ -1,5 +1,5 @@
 --!strict
--- Open world S1 ("Gdzie jestem", docs/zespol/swiat/PLAN.md §4; Data/WorldLayout): character.location.map follows
+-- The one world ("Gdzie jestem", docs/zespol/swiat/PLAN.md §4; Data/WorldLayout): character.location.map follows
 -- the position in the continuous world. Every INTERVAL s each playing character on an open map (the city and the four
 -- regions, Data/WorldLayout.PROTO_OPEN) gets its map from Logic/WorldRegions (the ways of Data/WorldWays with
 -- hysteresis, the maps' squares, the nearest map past the world's edge); a change runs TravelService.ArriveOnMap (the
@@ -8,7 +8,6 @@
 -- ZoneService.ZoneChanged).
 -- Monsters need nothing: their spawners wake by distance to players, not by map (MonsterService). The client reacts to
 -- the state like after a teleport, without the screen (UI/WorldPos, WorldController, DecorController...).
--- Off (the live game, VaelOpenWorld unset): Start does nothing.
 -- Skipped: a dead character (the body stays where it fell), an anchored root (Placement: a teleport or a spawn is
 -- moving the character; its map is already the target's) and SETTLE s after anybody else changed the map.
 
@@ -81,9 +80,6 @@ function RegionWatcherService.Init(registry)
 end
 
 function RegionWatcherService.Start()
-	if not WorldLayout.proto then
-		return
-	end
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		seen[player] = nil
 		settleUntil[player] = nil

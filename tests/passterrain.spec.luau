@@ -1,10 +1,10 @@
 --!strict
--- Open world S1 prototype (Data/WorldLayout, docs/zespol/swiat/PLAN.md §3, §6): Wolf Gorge, the walked pass from the
+-- Open world S1 (Data/WorldLayout, docs/zespol/swiat/PLAN.md §3, §6): Wolf Gorge, the walked pass from the
 -- city's north-west gate to Duskwood (Logic/PassTerrain, Data/Terrain/Passes, Data/WorldWays). With the prototype on,
 -- the ground a walker crosses is the city's outside terrain (Logic/TownTerrain), the strip between the maps
 -- (Logic/PassGap) and Duskwood's terrain with its new south canyon (Logic/RegionTerrain): the floor is walkable all
 -- the way, the walls stand tall, the three terrains meet without a step, the invisible walls keep off the floor and
--- the city's edge opens between them, nothing changes with the prototype off.
+-- the city's edge opens between them (the only world since 2026-12-17).
 
 local Areas = require("../src/shared/Data/Areas")
 local PassGap = require("../src/shared/Logic/PassGap")
@@ -376,24 +376,6 @@ describe("Wolf Gorge: Duskwood's south canyon", function()
 			if not reliefAt(p[1], p[2]) then
 				expect(dusk.height(p[1], p[2])).toBeNear(duskOff.height(p[1], p[2]), 1e-9)
 			end
-		end
-	end)
-end)
-
-describe("Wolf Gorge: prototype off", function()
-	it("touches no map", function()
-		expect(#PassTerrain.forMap("city", false)).toBe(0)
-		expect(#PassTerrain.forMap("duskwood", false)).toBe(0)
-		expect(#PassGap.all(false)).toBe(0)
-		expect(duskOff.baseHeight).toBeNil()
-		expect(duskOff.passCut).toBeNil()
-		expect(TownTerrain.blockTop).toBeNil()
-	end)
-
-	it("leaves the city's ground as the plan has it", function()
-		for _, p in { { -528, -410 }, { -566, -592 }, { -520, -500 } } do
-			expect(TownTerrain.heightAt(p[1], p[2])).toBeNear(TownTerrain.baseHeight(p[1], p[2]), 1e-9)
-			expect(math.abs(TownTerrain.openHeight(p[1], p[2]) - TownTerrain.planHeight(p[1], p[2])) > 10).toBe(true)
 		end
 	end)
 end)

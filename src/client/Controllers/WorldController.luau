@@ -12,7 +12,7 @@
 --   * loading screen on MapTransition (start-R02: the Gate look; map name, levels, zone, a tip on longer trips),
 --   * GroundCheck: the server holds the character anchored after a spawn or teleport until this client has the
 --     ground under the target streamed in (server Placement), answered with GroundReady,
---   * open world (S1 prototype, Workspace attribute VaelOpenWorld, Data/WorldLayout): on a walked way (Data/WorldWays)
+--   * open world (Data/WorldLayout): on a walked way (Data/WorldWays)
 --     the light, air, grading, post effects, clouds and terrain colours blend between the way's two maps by the
 --     character's progress (Logic/LightBlend, ~10 Hz with short tweens between); the sky and painted materials switch
 --     at weight 0.5 inside a fog peak. While it runs the blend owns the environment (a map change from the server's
@@ -55,7 +55,6 @@ local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WorldLabel = require(script.Parent.Parent.UI.WorldLabel)
-local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldWays = require(ReplicatedStorage.Shared.Data.WorldWays)
 local TunnelWay = require(ReplicatedStorage.Shared.Logic.TunnelWay)
 local WorldMapWindow = require(script.Parent.Parent.UI.Screens.WorldMap)
@@ -369,7 +368,7 @@ end
 local tweenUntil = 0
 
 -- Open world (S1 prototype): the way the character walks while its blend owns the environment (nil = the map's own
--- look; always nil without WorldLayout.proto).
+-- look).
 export type WayInfo = {
 	id: string,
 	from: string,
@@ -831,14 +830,6 @@ function WorldController.OpenAreaPicker(mapId: string, warnings: { string }, go:
 	WindowManager.Open("areapicker")
 end
 
--- Whether travelling to `mapId` through this portal offers the area choice (not from cave exits).
-function WorldController.HasAreaChoice(mapId: string, portalId: string?): boolean
-	if portalId and string.sub(portalId, -5) == "_exit" then
-		return false
-	end
-	return Areas.byMap[mapId] ~= nil
-end
-
 local function travel(portalId: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke("UsePortal", portalId)
@@ -871,15 +862,7 @@ local function onPortal(portalId: string, targetId: string)
 		table.insert(warnings, Text.now("portal.warnLevel", { level = target.minLevel }))
 	end
 	local both = red and low
-	-- S22: region maps open the area picker; the warnings become a line in it. Review 2026-11-11 (a phone showed under
-	-- 2 areas below the two warnings): both dangers make one line there too, as in the modal below.
-	if WorldController.HasAreaChoice(targetId, portalId) then
-		local line = if both then { Text.now("portal.warnBoth", { level = target.minLevel }) } else warnings
-		WorldController.OpenAreaPicker(targetId, line, function(areaId: string): (boolean, string?)
-			return Net.Invoke("UsePortal", portalId, areaId)
-		end)
-		return
-	end
+	-- owner 2026-12-17: no portal leads to a region map any more (the gates and passes are walked), so no area picker
 	if #warnings == 0 then
 		travel(portalId)
 		return
@@ -1373,26 +1356,24 @@ function WorldController.Start()
 		end
 	end)
 
-	-- Open world (S1 prototype): the blend along the walked ways; without the prototype nothing is connected.
-	if WorldLayout.proto then
-		local wayClock = 0
-		RunService.Heartbeat:Connect(function(dt: number)
-			wayClock += dt
-			if wayClock < WAY_STEP then
-				return
-			end
-			wayClock = 0
-			local probe = FrameProbe.start()
-			local ok, err = pcall(function(): any
-				wayStep()
-				return nil
-			end)
-			if not ok then
-				warn("[WorldController] way blend failed:", err)
-			end
-			FrameProbe.stop("World.wayStep", probe)
+	-- Open world: the blend along the walked ways.
+	local wayClock = 0
+	RunService.Heartbeat:Connect(function(dt: number)
+		wayClock += dt
+		if wayClock < WAY_STEP then
+			return
+		end
+		wayClock = 0
+		local probe = FrameProbe.start()
+		local ok, err = pcall(function(): any
+			wayStep()
+			return nil
 		end)
-	end
+		if not ok then
+			warn("[WorldController] way blend failed:", err)
+		end
+		FrameProbe.stop("World.wayStep", probe)
+	end)
 end
 
 return WorldController

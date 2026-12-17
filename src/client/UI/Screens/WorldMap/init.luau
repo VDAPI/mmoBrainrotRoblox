@@ -89,7 +89,6 @@ local SAVE_DELAY = 1.5 -- seconds after the last filter change before the settin
 local MENU_SIZE = Vector2.new(200, 300) -- about the ground menu's size with the picker (unscaled px), kept in the view
 local MENU_SHORT = 160 -- its height without the picker
 local SIDE = 40 -- phone: the small zoom / mark buttons on the right
-local OPEN = WorldLayout.proto -- S3: the open world's one-world window
 local WORLD = WorldMapView.WORLD
 local ROW = 44 -- S3, PC: the row of region buttons over the map
 local JUMPS = { "meadows", "duskwood", "ashen", "frostpeak" } -- S3: the region buttons (city: a click on the world)
@@ -115,9 +114,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local touch = Device.Touch
 	-- P4: the phone layout is chosen when the window opens (touch input then).
 	local phone = Fusion.peek(touch) == true
-	local listWidth = if phone or OPEN then 0 else LIST_WIDTH + 12 -- the map list column left of the view (PC)
-	local drawer = phone or OPEN -- S3: the map list is a drawer over the map (phone; PC in the open world)
-	local rowHeight = if OPEN and not phone then ROW else 0 -- S3: the region row over the map (PC)
+	local listWidth = 0 -- S3: no map list column left of the view (the one world)
+	local rowHeight = if not phone then ROW else 0 -- S3: the region row over the map (PC)
 	local drawerOpen = scope:Value(false) -- phone: the map list / search drawer
 	local markMode = scope:Value(false) -- P8: the next tap on the map picks a mark's spot
 	local selected = scope:Value(Fusion.peek(mapId) or "city")
@@ -426,7 +424,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- keeps the studs per pixel close), elsewhere it stays on the canvas as before.
 	local function stepZoom(delta: number)
 		local index = Fusion.peek(zoomIndex) + delta
-		if OPEN and current and current.origin then
+		if current and current.origin then
 			if current.world and delta > 0 and index > Canvas.WORLD_TOP then
 				local wx, wz = middleWorld()
 				if wx and wz then
@@ -771,7 +769,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	-- Gestures (drag, zoom, taps, double tap / long press -> ground menu).
-	local pinchSteps, pinchStart = 0, Canvas.BASE
+	local pinchSteps = 0
 	gestures = Gestures.new(scope, {
 		View = view,
 		Canvas = function(): Canvas.Cached?
@@ -792,15 +790,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		Zoom = stepZoom,
 		-- S3: the pinch in steps from its start, so it goes on across the levels like the wheel
 		PinchStart = function(): number
-			pinchStart = Fusion.peek(zoomIndex)
 			pinchSteps = 0
 			return 0
 		end,
 		PinchSet = function(steps: number)
-			if not OPEN then
-				zoomIndex:set(math.clamp(pinchStart + steps, 1, #ZOOMS))
-				return
-			end
 			if steps ~= pinchSteps then
 				local delta = steps - pinchSteps
 				pinchSteps = steps
@@ -1066,7 +1059,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end
 	scope:Observer(level):onChange(refreshView)
-	if OPEN then
+	do
 		-- S3: the fog follows the regions reached and the map the character stands on
 		scope:Observer(State.Value({ "character", "visitedMaps" })):onChange(refreshView)
 		scope:Observer(mapId):onChange(refreshView)
@@ -1404,7 +1397,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		},
 	})
 
-	-- The search box and the map list: a column left of the map on PC, a drawer over the map on the phone.
+	-- The search box and the map list: a drawer over the map (below).
 	local left = scope:New("Frame")({
 		Name = "Left",
 		Size = UDim2.new(0, LIST_WIDTH, 1, 0),
@@ -1439,9 +1432,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		},
 	}) :: Frame
 
-	-- The map list as a drawer over the map (P4 phone; S3 PC in the open world).
+	-- The map list as a drawer over the map (P4 phone; S3 PC too: the one world).
 	local queryBox = (search.box :: Instance):FindFirstChild("Query", true) :: TextBox?
-	if drawer then
+	do
 		left.Size = if phone
 			then UDim2.new(0, LIST_WIDTH + 16, 1, 0)
 			else UDim2.new(0, LIST_WIDTH + 16, 1, -(rowHeight + 64))
@@ -1471,7 +1464,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	-- S3: the level buttons (World / Region / Nearby / ◎ Me) on the view's side; the active level is lit.
-	if OPEN then
+	do
 		local function levelButton(order: number, text: Fusion.UsedAs<string>, which: string?, onClick: () -> ())
 			local active = scope:Computed(function(use): boolean
 				return which ~= nil and use(levelNow) == which
@@ -1569,7 +1562,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		})
 	end
 	local regionRow: Instance? = nil
-	if OPEN and not phone then
+	if not phone then
 		local buttons: { Instance } = {}
 		for i, id in JUMPS do
 			local map = Maps.get(id)

@@ -817,7 +817,7 @@ end
 -- map is not part of the open world.
 function PassTerrain.forMap(mapId: string, on: boolean?): { Pass }
 	local out: { Pass } = {}
-	if not WorldLayout.isOpen(mapId, on) then
+	if not WorldLayout.isOpen(mapId) then
 		return out
 	end
 	for _, way in WorldWays do
@@ -893,7 +893,7 @@ end
 -- (Logic/DuskwoodGen, AshenGen, FrostpeakGen). Empty when the map is not part of the open world.
 function PassTerrain.clearings(mapId: string, on: boolean?): { { number } }
 	local out: { { number } } = {}
-	local offset = WorldLayout.offset(mapId, if on == nil then WorldLayout.proto else on)
+	local offset = WorldLayout.offset(mapId)
 	if not offset then
 		return out
 	end

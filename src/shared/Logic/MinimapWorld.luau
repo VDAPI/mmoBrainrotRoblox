@@ -1,14 +1,13 @@
 --!strict
 -- The minimap of the open world (audit R01 minimapa P1, P2, P7; owner 2026-12-17 "S3"): the pure part of the HUD
--- minimap (UI/Screens/Hud/Minimap) while the prototype is on (Data/WorldLayout):
+-- minimap (UI/Screens/Hud/Minimap) in the one world (Data/WorldLayout):
 --   * which open maps lie within reach of the disc (their land layers stay built and only move: no rebuild, no flash
 --     when the region watcher changes character.location.map on a walk),
 --   * a point of one map in another map's local studs (targets, party and bosses on the next map),
 --   * the neighbours' names on the disc's edge (towards the nearest point of their square, with an 8-way arrow),
 --   * the passes (ways from one region to the next) as `pass` symbols at the way's switch point,
 --   * one budget for the edge arrows: at most MAX_ARROWS, the more important first, then the nearest.
--- With the prototype off (`on` false) nothing is in reach but the current map and no point crosses maps: the minimap
--- draws exactly as it always did. Pure (Lune); `on` nil = the running place (WorldLayout.proto, false in Lune).
+-- Off the one world (a cave, a dungeon) nothing is in reach but the current map and no point crosses maps. Pure (Lune).
 
 local Maps = require("../Data/Maps")
 local WorldLayout = require("../Data/WorldLayout")
@@ -32,18 +31,11 @@ MinimapWorld.PRIORITY = table.freeze({
 	merchant = 10,
 })
 
-local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
-end
-
 export type Rect = { id: string, x0: number, z0: number, x1: number, z1: number }
 
--- The square of an open map in world studs (nil off the prototype or for a map outside the open world).
-function MinimapWorld.rectOf(mapId: string, on: boolean?): Rect?
-	if not use(on) then
-		return nil
-	end
-	for _, sq in WorldRegions.squares(true) do
+-- The square of an open map in world studs (nil for a map outside the open world).
+function MinimapWorld.rectOf(mapId: string): Rect?
+	for _, sq in WorldRegions.squares() do
 		if sq.id == mapId then
 			return { id = sq.id, x0 = sq.cx - sq.hx, z0 = sq.cz - sq.hz, x1 = sq.cx + sq.hx, z1 = sq.cz + sq.hz }
 		end
@@ -58,16 +50,16 @@ function MinimapWorld.nearestPoint(rect: Rect, x: number, z: number): (number, n
 end
 
 -- The open maps whose square lies within `radius` studs of the world point (x, z), nearest first; the current map
--- always first. Off the prototype: just the current map.
-function MinimapWorld.inRange(current: string, x: number, z: number, radius: number, on: boolean?): { string }
+-- always first. Off the one world: just the current map.
+function MinimapWorld.inRange(current: string, x: number, z: number, radius: number): { string }
 	local out = { current }
-	if not use(on) or MinimapWorld.rectOf(current, true) == nil then
+	if MinimapWorld.rectOf(current) == nil then
 		return out
 	end
 	local found: { { id: string, d: number } } = {}
-	for _, sq in WorldRegions.squares(true) do
+	for _, sq in WorldRegions.squares() do
 		if sq.id ~= current then
-			local rect = MinimapWorld.rectOf(sq.id, true) :: Rect
+			local rect = MinimapWorld.rectOf(sq.id) :: Rect
 			local _, _, d = MinimapWorld.nearestPoint(rect, x, z)
 			if d <= radius then
 				table.insert(found, { id = sq.id, d = d })
@@ -87,16 +79,15 @@ function MinimapWorld.inRange(current: string, x: number, z: number, radius: num
 end
 
 -- A point in `fromMap`'s local studs (relative to its centre) in `toMap`'s local studs: the same map always, two
--- open maps only with the prototype on; nil otherwise (the caller keeps its old way: the exit towards it).
-function MinimapWorld.toLocal(fromMap: string, x: number, z: number, toMap: string, on: boolean?): (number?, number?)
+-- open maps; nil otherwise (the caller keeps its old way: the exit towards it).
+function MinimapWorld.toLocal(fromMap: string, x: number, z: number, toMap: string): (number?, number?)
 	if fromMap == toMap then
 		return x, z
 	end
-	local layout = use(on)
-	if not layout or not WorldLayout.isOpen(fromMap, true) or not WorldLayout.isOpen(toMap, true) then
+	if not WorldLayout.isOpen(fromMap) or not WorldLayout.isOpen(toMap) then
 		return nil, nil
 	end
-	local a, b = Maps.origin(fromMap, true), Maps.origin(toMap, true)
+	local a, b = Maps.origin(fromMap), Maps.origin(toMap)
 	if not a or not b then
 		return nil, nil
 	end
@@ -116,15 +107,15 @@ export type Label = { id: string, dx: number, dz: number, distance: number }
 -- The neighbours to name on the disc's edge: other open maps whose square is within LABEL_REACH disc radii, nearest
 -- first (at most MAX_LABELS), with the world direction from the player to the square's nearest point (inside the
 -- square on a way's hysteresis: towards its centre).
-function MinimapWorld.labels(current: string, x: number, z: number, discRadius: number, on: boolean?): { Label }
+function MinimapWorld.labels(current: string, x: number, z: number, discRadius: number): { Label }
 	local out: { Label } = {}
-	if not use(on) or MinimapWorld.rectOf(current, true) == nil then
+	if MinimapWorld.rectOf(current) == nil then
 		return out
 	end
 	local reach = discRadius * MinimapWorld.LABEL_REACH
-	for _, sq in WorldRegions.squares(true) do
+	for _, sq in WorldRegions.squares() do
 		if sq.id ~= current then
-			local rect = MinimapWorld.rectOf(sq.id, true) :: Rect
+			local rect = MinimapWorld.rectOf(sq.id) :: Rect
 			local px, pz, d = MinimapWorld.nearestPoint(rect, x, z)
 			if d <= reach then
 				local dx, dz = px - x, pz - z
@@ -150,14 +141,11 @@ end
 export type Pass = { id: string, from: string, to: string, x: number, z: number, nameKey: string }
 
 -- The passes of the open world: the walked ways from one region to the next (no city gate), as a symbol at the
--- point where the map changes (world studs). Empty off the prototype.
-function MinimapWorld.passes(on: boolean?): { Pass }
+-- point where the map changes (world studs).
+function MinimapWorld.passes(): { Pass }
 	local out: { Pass } = {}
-	if not use(on) then
-		return out
-	end
 	for _, way in WorldLayout.PROTO_WAYS do
-		local geo = WorldRegions.way(way.id, true)
+		local geo = WorldRegions.way(way.id)
 		if way.gate == "" and geo then
 			local x, z = WorldRegions.pointOn(geo, geo.switch)
 			table.insert(

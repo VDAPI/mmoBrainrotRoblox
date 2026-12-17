@@ -230,7 +230,7 @@ end
 local city = assert(Maps.get("city"))
 addBox("city", 0, 0, math.max(city.size.x, city.size.z))
 for _, mapId in REGIONS do
-	local off = assert(WorldLayout.offset(mapId, true))
+	local off = assert(WorldLayout.offset(mapId))
 	local _, _, side = MapRelief.frame(mapId)
 	addBox(mapId, off.x, off.z, side)
 end

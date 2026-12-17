@@ -58,19 +58,25 @@
 
 ## Niedokończone (kod)
 
-- **Expowiska Łąk jako dom potworów (świat, prototyp, 2026-12-17):** sceny 9 expowisk (`MeadowsGen/Grounds`), watahy
-  chodzące pętlą, zasadzki przy trakcie, obozy i gęstsze grupy (`Data/MeadowsGrounds`, `Logic/GroundSpawns`). Tylko
-  z `VaelOpenWorld`; niesprawdzone w Studio (marsz watahy, zasięg zasadzki, wygląd scen). Brak: króliki wyskakujące
+- **Jeden świat (2026-12-17, noc/jeden-swiat):** przełącznik `VaelOpenWorld` usunięty, otwarty świat jest jedyną
+  wersją; niesprawdzone w Studio. Znane: pełne Łąki, Bór, Pustkowia i Szczyty razem mają ok. 1090 grup przy
+  `MaxActiveMonsters` 700 (do S6: usypianie grup działa, liczba do sprawdzenia na żywym serwerze); `wagon.error.closed`
+  i okno `AreaPicker` (zostaje dla `/portalpick`) bez użycia w grze; generatory terenu dalej mają parametr `on`
+  (domyślnie prawda) do sprzątnięcia po scaleniu noc/laki-dookola.
+
+- **Expowiska Łąk jako dom potworów (świat, 2026-12-17):** sceny 9 expowisk (`MeadowsGen/Grounds`), watahy
+  chodzące pętlą, zasadzki przy trakcie, obozy i gęstsze grupy (`Data/MeadowsGrounds`, `Logic/GroundSpawns`). Od
+  2026-12-17 w grze (jeden świat); niesprawdzone w Studio (marsz watahy, zasięg zasadzki, wygląd scen). Brak: króliki wyskakujące
   z nor, kruki zrywające się stadem, młode niedźwiedzia, zadanie uwolnienia jeńca; reszta krain (Bór, Pustkowia,
   Szczyty) w swoich wątkach.
-- **Expowiska Pustkowi jako domy potworów (prototyp, 2026-12-17):** `Logic/AshenGen/Grounds` (domy i scenografia),
-  `Logic/AshenPatrol` (stada i patrole), `Data/Areas/ashen` `packs`. Tylko z `VaelOpenWorld`; poza Studio niesprawdzone
+- **Expowiska Pustkowi jako domy potworów (2026-12-17):** `Logic/AshenGen/Grounds` (domy i scenografia),
+  `Logic/AshenPatrol` (stada i patrole), `Data/Areas/ashen` `packs`. Od 2026-12-17 w grze; poza Studio niesprawdzone
   (skala rekwizytów, patrole wywern i bazyliszków na trasach, czas wyliczenia tras przy starcie serwera ~1 s).
 
-- **Wozy na posterunkach (świat S2, prototyp, 2026-12-17):** `Data/Outposts` (5 posterunków), zadania „Oczyść szlak
+- **Wozy na posterunkach (świat S2, 2026-12-17):** `Data/Outposts` (5 posterunków), zadania „Oczyść szlak
   wozu” (`Data/Quests/Wagon`), `WagonService` + remote `WagonRide`, prosta lista `WagonWindow` i zaciemnienie 3 s
-  (`WagonController`). Tylko z `VaelOpenWorld`; poza Studio niesprawdzone. Brak: okno wozu i ikony na mapie (wątek mapy),
-  model wozu (zastępczy `QuestWagon` bez kolizji), zadania wozu poza budżetem questów do startu otwartego świata.
+  (`WagonController`). Od 2026-12-17 w grze (jeden świat); poza Studio niesprawdzone. Brak: okno wozu i ikony na mapie
+  (wątek mapy), model wozu (zastępczy `QuestWagon` bez kolizji), zadania wozu dalej poza budżetem questów (do decyzji).
 
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
   `do_wgrania/postac-R02-poprawka` (3 warstwy: peleryny obu Strażników i kołczan, `POPRAWKA.txt`) czeka na wgranie.

@@ -1,7 +1,7 @@
 --!strict
 -- 2026-12-17 (PLAN §10-§11, owner: every hunting ground is the home of its monsters): the Ashen hunting grounds' homes
 -- (Logic/AshenGen/Grounds) and packs (Logic/AshenPatrol), built only with the open world layout on (Data/WorldLayout;
--- here `on` = true): the live list is unchanged, every home stands in its area on free ground, every prop inside its
+-- the only world since 2026-12-17): the base list stays first, every home stands in its area on free ground, every prop inside its
 -- area, off roads, spawn points, lava and the homes' middles, on the ground, under the area's part budget; patrol
 -- loops on walkable ground; the packs' numbers give 1.5-2x the monsters of the roaming groups.
 
@@ -17,7 +17,6 @@ local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Rng = require("../src/shared/Logic/Rng")
 local Shapes = require("../src/shared/Data/Terrain")
 local Spawns = require("../src/shared/Data/Spawns")
-local WorldLayout = require("../src/shared/Data/WorldLayout")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -40,13 +39,8 @@ local function areaOfBuild(name: string): string
 end
 
 describe("Ashen hunting grounds: layout gate", function()
-	it("keeps the live list without the homes (the layout is off in Lune)", function()
-		expect(WorldLayout.proto).toBe(false)
-		local live = AshenGen.all()
-		expect(live).toBe(AshenGen.all(false))
-		for _, b in live do
-			expect(string.sub(b.name, 1, 7) == "Ground_").toBe(false)
-		end
+	it("builds the homes by default (one world since 2026-12-17)", function()
+		expect(#AshenGen.all()).toBe(#AshenGen.all(true))
 	end)
 
 	it("appends the homes after every base Build with the layout on", function()

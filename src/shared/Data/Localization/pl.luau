@@ -11027,6 +11027,7 @@ return {
 	["npc.service.portalshop"] = "Kamienie teleportu",
 	["worldmap.search.portalshop"] = "mistrz portali kamienie teleportu kamień powrotu kamień podróży wieczny kamień",
 	["worldmap.search.angler"] = "mistrz wędkarski wędki wędka ulepszanie wędki łowienie ryby",
+	["worldmap.search.wagon"] = "wóz woźnica podróż posterunek szybka podróż przejazd",
 	["portalshop.title"] = "Kamienie teleportu",
 	["portalshop.intro"] = "Na sztuki za złoto, wieczne za Smoczą Walutę. Wieczny się nie zużywa, po teleporcie odpoczywa 30 min, a Wieczny Kamień Podróży ustawiasz przy pierwszym użyciu. Depozyt przeniesie je na inną postać, bez wymiany i poczty.",
 	["portalshop.atMaster"] = "Kupujesz tylko u Mistrza Portali przy wschodniej bramie.",

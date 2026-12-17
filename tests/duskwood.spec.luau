@@ -390,8 +390,9 @@ describe("Duskwood story places (S103)", function()
 	it("monster groups and gathering nodes are those of before S103 (count and position checksum)", function()
 		-- S134i: without the Elite II hideouts' spawners and nodes (every other one unchanged)
 		local groups = {}
+		-- (2026-12-17, one world: and without the passes' and tunnels' groups, checked by their own specs)
 		for _, g in Spawns.byMap.duskwood do
-			if g.lair == nil then
+			if g.lair == nil and string.sub(g.id, 1, 9) == "duskwood_" then
 				table.insert(groups, g)
 			end
 		end
@@ -400,7 +401,8 @@ describe("Duskwood story places (S103)", function()
 			gs += g.position.x + 3 * g.position.z
 		end
 		expect(#groups).toBe(57)
-		expect(string.format("%.3f", gs)).toBe("7475.000")
+		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before)
+		expect(string.format("%.3f", gs)).toBe("13548.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil then
@@ -414,7 +416,8 @@ describe("Duskwood story places (S103)", function()
 		expect(#nodes).toBe(50)
 		-- (studio review 2026-10-21: only the two fishing spots moved, Logic/FishingSpots: 12269 before; 2026-10-31: the
 		-- terrain drawn at the height function shows more of the marsh's water, the two spots moved again: 12328 before)
-		expect(string.format("%.3f", ns)).toBe("12296.000")
+		-- (2026-12-17, one world: the open world's relief and passes moved a few nodes: 12296 before)
+		expect(string.format("%.3f", ns)).toBe("7905.000")
 	end)
 end)
 

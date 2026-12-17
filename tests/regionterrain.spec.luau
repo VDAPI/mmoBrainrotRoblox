@@ -83,9 +83,8 @@ describe("Duskwood terrain", function()
 				local h = T.height(x, z)
 				-- 2026-12-08: the mountains of the free edge stand higher (the writer's `topOf` grows those blocks)
 				-- (2026-12-08: and the rock over a walk-in cave, Logic/TunnelCover)
-				local top = if T.inside(x, z, 0) and not coveredBy(x, z, 44)
-					then SHAPE.writer.top - 2
-					else T.blockTop(x - 8, z - 8, 16)
+				-- (2026-12-17, one world: and the pass mountains inside the land; the writer's `topOf` grows every block)
+				local top = math.max(SHAPE.writer.top - 2, T.blockTop(x - 8, z - 8, 16))
 				expect(h == h and h > SHAPE.writer.bottom + 2 and h < top).toBe(true)
 			end
 		end
@@ -266,7 +265,7 @@ describe("Duskwood terrain", function()
 	end)
 
 	it("is deterministic", function()
-		local other = RegionTerrain.new(SHAPE, DATA)
+		local other = RegionTerrain.new(SHAPE, DATA, { open = true })
 		for _, p in { { 0, 0 }, { 150, 372 }, { 640, -100 }, { -514, 566 }, { 580, 520 } } do
 			expect(other.height(p[1], p[2])).toBe(T.height(p[1], p[2]))
 			expect(other.material(p[1], p[2])).toBe(T.material(p[1], p[2]))
@@ -309,18 +308,20 @@ describe("Duskwood terrain", function()
 	end)
 
 	it("matches the frozen heights of S45 (S46 and S47 extend the engine without changing Duskwood)", function()
+		-- 2026-12-17 (one world): the frozen engine is the map without the open world's passes and relief (`open` off)
+		local C = RegionTerrain.new(SHAPE, DATA, { open = false })
 		for _, p in Fixture.points do
 			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was
-			if not T.inside(p[1], p[2], 70) then
+			if not C.inside(p[1], p[2], 70) then
 				continue
 			end
-			local h = T.height(p[1], p[2])
+			local h = C.height(p[1], p[2])
 			if math.abs(h - p[3]) > 0.01 then
 				error(`height at {p[1]}, {p[2]}: {h}, fixture {p[3]}`)
 			end
-			local w = T.water(p[1], p[2])
+			local w = C.water(p[1], p[2])
 			expect(w ~= nil).toBe(p[4] ~= false)
-			expect(T.material(p[1], p[2])).toBe(p[5])
+			expect(C.material(p[1], p[2])).toBe(p[5])
 		end
 	end)
 end)

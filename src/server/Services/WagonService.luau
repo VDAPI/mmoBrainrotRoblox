@@ -1,6 +1,5 @@
 --!strict
 -- Open world S2 (docs/zespol/swiat/PLAN.md §2 "Szybka podróż", owner 2026-12-15): the outposts' wagons (Data/Outposts).
--- Prototype only (Data/WorldLayout.proto): off, nothing is built and WagonRide answers "wagon.error.closed".
 --
 -- API for the map thread ("Ulepsz mapę świata i minimapę": the wagon window and the map icons):
 --   Data         Data/Outposts.list (id, map, nameKey, npc, spot, wagon, land, quest, from), PRICE, FADE_SECONDS,
@@ -36,7 +35,6 @@ local QuestWagon = require(script.Parent.Parent.World.QuestWagon)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local StonePlaces = require(Shared.Logic.StonePlaces)
 local Wagon = require(Shared.Logic.Wagon)
-local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("WagonService")
 
@@ -116,9 +114,6 @@ local function refusal(player: Player, to: Outposts.Outpost, level: number): str
 end
 
 local function ride(player: Player, toId: string): (boolean, string?)
-	if not WorldLayout.proto then
-		return false, "wagon.error.closed"
-	end
 	local char = PlayerStateService.GetCharacter(player)
 	local to = Outposts.byId[toId]
 	if not char or not to then
@@ -192,10 +187,9 @@ end
 
 function WagonService.Start()
 	Net.Handle("WagonRide", ride)
-	if WorldLayout.proto and ServerMode.isWorld() then
+	if ServerMode.isWorld() then
 		buildWagons()
 	end
-	log:info("wagons %s", if WorldLayout.proto then "on (open world prototype)" else "off")
 end
 
 return WagonService

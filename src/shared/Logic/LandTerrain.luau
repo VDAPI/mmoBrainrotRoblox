@@ -4,8 +4,7 @@
 -- south-west corner), a seam: within SEAM studs of the edge the ground blends from the neighbour's own ground at the
 -- edge (its last written column, carried straight in) into the land's, so the two writes meet without a step, the
 -- city's cuttings of the walked ways run on into the land's roads and the city's river channel into the land's river.
--- The city's cuttings (Logic/TownWays) are in TownTerrain.heightAt only in a place with the open world on; elsewhere
--- (Lune: tests, tools) they are applied here, so both read the same numbers.
+-- The city's cuttings (Logic/TownWays) are in TownTerrain.heightAt (the one world is the only layout).
 --
 -- Pure (Lune). World/LandWriter writes it, Logic/LandGen stands its Builds on it, Logic/FillerTerrain blends the
 -- mountains into its edge.
@@ -17,7 +16,6 @@ local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
 local TerrainLayers = require("./TerrainLayers")
 local TownTerrain = require("./TownTerrain")
-local TownWays = require("./TownWays")
 local WorldLayout = require("../Data/WorldLayout")
 
 local DATA: { [string]: any } = {
@@ -61,27 +59,17 @@ export type Land = {
 	worldHeight: (x: number, z: number) -> number,
 }
 
--- The city's ground in world studs with the walked ways' cuttings (baked into TownTerrain only with the open world on).
+-- The city's ground in world studs with the walked ways' cuttings (baked into TownTerrain: the one world is the only
+-- layout, owner 2026-12-17).
 local function cityHeight(): (x: number, z: number) -> number
-	local cuts: { TownWays.Cut } = if WorldLayout.proto then {} else TownWays.cuts(true)
-	-- owner 2026-12-17: the open world's city ground (its south edge open onto the land's fields) whatever the place
-	local ground: (x: number, z: number) -> number = if WorldLayout.proto
-		then function(x: number, z: number): number
-			return TownTerrain.heightAt(x, z)
-		end
-		else TownTerrain.openHeight
 	return function(x: number, z: number): number
-		local h = ground(x, z)
-		for _, cut in cuts do
-			h = TownWays.apply(cut, x, z, h, math.huge, 0)
-		end
-		return h
+		return TownTerrain.heightAt(x, z)
 	end
 end
 
 -- The ground (world studs) of an open map the land may border.
 local function neighbourHeight(mapId: string): ((x: number, z: number) -> number)?
-	local at = Maps.origin(mapId, true)
+	local at = Maps.origin(mapId)
 	if not at then
 		return nil
 	end
@@ -112,7 +100,7 @@ local function seamsOf(land: Lands.Land): { Seam }
 	local lx1, lx2, lz1, lz2 = land.x - land.half, land.x + land.half, land.z - land.half, land.z + land.half
 	for _, id in WorldLayout.PROTO_OPEN do
 		local def = Maps.get(id)
-		local at = Maps.origin(id, true)
+		local at = Maps.origin(id)
 		if not def or not at then
 			continue
 		end

@@ -7,7 +7,6 @@
 local Areas = require("./Areas")
 local Outposts = require("./Outposts")
 local Town = require("./Town")
-local WorldLayout = require("./WorldLayout")
 
 export type Service =
 	"shop" -- buy / sell / buyback (shop id below)
@@ -362,13 +361,8 @@ townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "☀")
 townsfolk("fishwife", { body = "#3E6B5A", accent = "#C9B98A" }, "≈")
 townsfolk("innkeeper", { body = "#7A3E2A", accent = "#E8D8B0" }, "♪", { gossip = true })
 townsfolk("miller_widow", { body = "#4A4A52", accent = "#1E1E22" }, "⚙")
--- open world S2 (Data/Outposts city_stable): in the prototype the stablemaster also runs the wagons
-townsfolk(
-	"stablemaster",
-	{ body = "#6B4A2B", accent = "#3A2A1A" },
-	"»",
-	{ services = if WorldLayout.proto then { "talk", "mounts", "wagon" } else { "talk", "mounts" } }
-)
+-- open world S2 (Data/Outposts city_stable): the stablemaster also runs the wagons
+townsfolk("stablemaster", { body = "#6B4A2B", accent = "#3A2A1A" }, "»", { services = { "talk", "mounts", "wagon" } })
 townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
 townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
@@ -545,9 +539,9 @@ regionfolk("frostpeak", "bonecarver_gunnar", "bonecarver", { body = "#5A5046", a
 regionfolk("frostpeak", "squire_asmund", "squire", { body = "#5E6670", accent = "#7A1F2B" }, "⬢")
 regionfolk("frostpeak", "scholar_vigdis", "scholar", { body = "#2E3A5A", accent = "#C9A45C" }, "§")
 
--- Open world S2 (Data/Outposts): the wagoners of the new outposts. Every server and client knows them (`byId`, `get`:
--- names, looks, the wiki-free texts), but only the prototype (Data/WorldLayout) puts them in `list`, so only there they
--- stand in the world, show on the map and are placed by NpcService; the live game is unchanged.
+-- Open world S2 (Data/Outposts): the wagoners of the new outposts. Every server and client knows them (`byId`, `get`)
+-- and they are in `list`: they stand in the world, show on the map and the wiki (2026-12-17: the one world is the game)
+-- and are placed by NpcService.
 local OUTPOST_NPCS: { NpcDef } = {}
 for _, w in Outposts.WAGONERS do
 	local outpost = assert(Outposts.byId[w.outpost], `outpost {w.outpost}`)
@@ -562,13 +556,10 @@ for _, w in Outposts.WAGONERS do
 		colors = w.colors,
 		icon = w.icon,
 		lines = 3,
-		wiki = false,
 	})
 end
-if WorldLayout.proto then
-	for _, def in OUTPOST_NPCS do
-		table.insert(LIST, def)
-	end
+for _, def in OUTPOST_NPCS do
+	table.insert(LIST, def)
 end
 
 local byId: { [string]: NpcDef } = {}
@@ -635,6 +626,6 @@ return table.freeze({
 	-- S102: NPCs of later sessions on region spots (exported for tests/story.spec)
 	regionfolk = regionfolk,
 	WANDERER = WANDERER, -- S159w (wandering merchant)
-	OUTPOST_NPCS = OUTPOST_NPCS, -- open world S2: the new outposts' wagoners (in `list` only in the prototype)
+	OUTPOST_NPCS = OUTPOST_NPCS, -- open world S2: the new outposts' wagoners (also in `list`)
 	boards = table.freeze(BOARDS), -- owner 2026-12-15: every notice board's id (the city's first)
 })

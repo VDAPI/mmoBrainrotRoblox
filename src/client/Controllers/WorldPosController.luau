@@ -9,7 +9,6 @@ local RunService = game:GetService("RunService")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local State = require(script.Parent.Parent.UI.State)
-local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
 local WorldPosController = {
@@ -28,15 +27,12 @@ end
 local function refresh()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	WorldPos.update(mapNow(), if WorldLayout.proto and root then root.Position else nil)
+	WorldPos.update(mapNow(), if root then root.Position else nil)
 end
 
 function WorldPosController.Start()
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(refresh)
 	refresh()
-	if not WorldLayout.proto then
-		return
-	end
 	local accumulator = 0
 	RunService.Heartbeat:Connect(function(dt: number)
 		accumulator += dt

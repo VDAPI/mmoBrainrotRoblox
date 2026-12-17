@@ -465,7 +465,6 @@ for _, ID in { "spalony_brod", "popielne_schody" } do
 		it("keep the generators' trees and rocks off the pass's floor (clearings)", function()
 			expect(#PassTerrain.clearings(A, true) > 5).toBe(true)
 			expect(#PassTerrain.clearings(B, true) > 5).toBe(true)
-			expect(#PassTerrain.clearings(A, false)).toBe(0)
 		end)
 	end)
 end
@@ -669,24 +668,6 @@ describe("Open world S2: the five maps' terrain writers", function()
 					end
 				end
 			end
-		end
-	end)
-end)
-
-describe("Open world S2 passes: prototype off", function()
-	it("touches no region and changes no height", function()
-		for _, id in REGIONS do
-			expect(#PassTerrain.forMap(id, false)).toBe(0)
-			expect(offT[id].baseHeight).toBeNil()
-			expect(offT[id].passCut).toBeNil()
-			local live = assert(RegionTerrain.get(id))
-			for _, p in { { 0, 0 }, { 800, -500 }, { -800, 0 }, { 400, 800 }, { -900, -900 } } do
-				expect(live.height(p[1], p[2])).toBeNear(offT[id].height(p[1], p[2]), 1e-9)
-			end
-		end
-		expect(#PassGap.all(false)).toBe(0)
-		for _, id in WorldLayout.PROTO_OPEN do
-			expect(WorldSeam.blockClip(id, false)).toBeNil()
 		end
 	end)
 end)

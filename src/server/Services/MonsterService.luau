@@ -1367,11 +1367,11 @@ function MonsterService.Init(registry)
 		end
 		local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 		local led: { [string]: boolean } = {} -- P4: the areas whose pack leader group is chosen
-		-- 2026-12-17 (PLAN §10-§11): with the open world layout on, an area with `packs` whose generator plans homes
+		-- 2026-12-17 (PLAN §10-§11): an area with `packs` whose generator plans homes
 		-- runs its packs (Logic/AshenPatrol) in place of its roaming groups (and of their extra copies)
 		local packSpecs: { [string]: { AshenPatrol.Spec } } = {}
 		local generator = WorldGen.get(mapId)
-		if WorldLayout.proto and areaDefs and generator and generator.packPlan then
+		if areaDefs and generator and generator.packPlan then
 			local plan = generator.packPlan()
 			for _, area in areaDefs.areas do
 				local specs = AshenPatrol.specs(area, plan)

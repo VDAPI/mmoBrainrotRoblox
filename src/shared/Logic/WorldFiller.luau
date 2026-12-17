@@ -15,8 +15,9 @@
 --               point (directions at least BETWEEN degrees apart), so the gaps between squares and the inner corners
 --               fill, and nothing grows past the world's outer edge (there each map's own rim stands, Logic/MapRim);
 --   "void"      anything else (the outside of the world; the horizon is painted there, HorizonController).
--- Pure (Lune), light (no terrain modules): Logic/WorldRegions.covered asks it on the client. The layout is explicit:
--- `on` nil = the running place (WorldLayout.proto, false in Lune). Off, every point is "void".
+-- Pure (Lune), light (no terrain modules): Logic/WorldRegions.covered asks it on the client. `on` (nil = true): tests
+-- may ask for the world without its filler (false: every point is "void"). Owner 2026-12-17: the one world is the
+-- only layout.
 
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
@@ -37,7 +38,7 @@ export type Rect = { id: string, x1: number, z1: number, x2: number, z2: number 
 export type Class = "map" | "corridor" | "filler" | "void"
 
 local function use(on: boolean?): boolean
-	return if on == nil then WorldLayout.proto else on
+	return if on == nil then true else on
 end
 
 -- How far past its centre a TerrainWriter square of `half` + `margin` reaches on its positive side: whole blocks from
@@ -62,7 +63,7 @@ function WorldFiller.written(on: boolean?): { Rect }
 	if layout then
 		for _, id in WorldLayout.PROTO_OPEN do
 			local def = Maps.get(id)
-			local at = Maps.origin(id, true)
+			local at = Maps.origin(id)
 			if def and at then
 				local half = def.size.x / 2
 				local far = WorldFiller.writtenMax(half, WorldFiller.MARGIN)
@@ -100,8 +101,8 @@ function WorldFiller.blocked(on: boolean?): { Rect }
 		table.sort(ids)
 		for _, id in ids do
 			local def = Maps.byId[id]
-			local at = Maps.origin(id, true)
-			if at and not WorldLayout.isOpen(id, true) then
+			local at = Maps.origin(id)
+			if at and not WorldLayout.isOpen(id) then
 				local hx, hz = def.size.x / 2 + WorldFiller.OTHER_PAD, def.size.z / 2 + WorldFiller.OTHER_PAD
 				table.insert(list, { id = id, x1 = at.x - hx, z1 = at.z - hz, x2 = at.x + hx, z2 = at.z + hz })
 			end
