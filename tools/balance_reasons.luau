@@ -36,7 +36,8 @@ local M = {
 		-- lookups are functions of an id
 		{ path = "Data/Arena", omit = { "VENUES", "bracket", "mode", "venue", "shopOf", "shopByKey" } },
 		{ path = "Data/Areas/Caves", pick = { "levels", "eliteGroups" } },
-		{ path = "Data/Areas/ashen", pick = { "lv" } },
+		-- 2026-12-17: `packs` (PLAN §11, the open world layout's packs and patrols)
+		{ path = "Data/Areas/ashen", pick = { "lv", "packs" } },
 		{ path = "Data/Areas/duskwood", pick = { "lv" } },
 		{ path = "Data/Areas/frostpeak", pick = { "lv" } },
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
@@ -13773,6 +13774,60 @@ local M = {
 			{
 				session = "2026-12-16",
 				why = "owner 2026-12-16: dismantle materials show the rarity of what they come from (look only: frame, name colour, pips)",
+			},
+		},
+		["Areas/ashen:areas[ashen_flats].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 6 home packs + 4 patrols of 5-8 (exp: bigger groups) over 4 homes (2 salamander basking pools, 2 hyena dens): ~65 monsters vs ~38 of 13 roaming groups (1.7x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_oasis].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 3 home packs + 3 patrols of 4-7 (loot: fewer, tougher) over 3 homes (2 vulture roosts, a hyena den): ~33 vs ~20 (1.65x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_warcamp].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 5 home packs + 3 patrols of 4-8 over 4 homes (drum yard, forge pit, trophy yard, vulture roost): ~48 vs ~28 (1.7x); the orcs patrol their camp (PLAN §10); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_golemfields].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 5 home packs + 3 patrols of 4-8 over 4 homes (2 half-buried golem statues, a rune circle, an imp nest): ~48 vs ~28 (1.7x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_burntruins].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 4 home packs + 4 patrols of 5-8 (exp) over 3 homes (2 imp nests, scorpion burrows): ~52 vs ~29.5 (1.75x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_dunes].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 5 home packs + 3 patrols of 4-8 over 4 homes (2 burrow fields, 2 tomb entrances): ~48 vs ~28 (1.7x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_crags].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 5 home packs + 3 patrols of 5-8 (exp) over 4 homes (3 wyvern spires with nests, a basilisk lair): ~52 vs ~29.5 (1.75x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_ashroad].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 3 home packs + 2 patrols of 4-8 over 3 homes (2 basilisk lairs, a wyvern spire): ~30 vs ~16.8 (1.8x); patrols rest 6-12 s at each home",
+			},
+		},
+		["Areas/ashen:areas[ashen_tombs].packs*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 3 home packs + 2 patrols of 5-8 over 3 homes (a tomb entrance, sarcophagi, a basilisk lair): ~32.5 vs ~19 (1.7x); patrols rest 6-12 s at each home",
 			},
 		},
 	} :: { [string]: { Reason } },

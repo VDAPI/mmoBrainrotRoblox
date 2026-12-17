@@ -34,6 +34,7 @@ local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
+local PackMove = require(Shared.Logic.PackMove)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -41,6 +42,8 @@ local Spawns = require(Shared.Data.Spawns)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Temperaments = require(Shared.Data.Temperaments)
 local Types = require(Shared.Types)
+local WorldGen = require(Shared.Logic.WorldGen)
+local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("MonsterService")
 
@@ -99,6 +102,10 @@ type SpawnerRuntime = {
 	leaderKind: string?,
 	leaderAt: number?,
 	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
+	-- 2026-12-17 (open world layout, Logic/PackMove): a pack of its area (at a home or on a patrol loop) and the rest
+	-- its patrol rolled for this spawn at every home it passes
+	pack: PackMove.Spec?,
+	pause: number?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -708,6 +715,47 @@ local function pickSpot(spawner: SpawnerRuntime): Vector3
 	return fallback
 end
 
+-- 2026-12-17: the map-relative point a pack belongs to: its home, or the waypoint its patrol starts at.
+local function packPoint(mapId: string, spec: PackMove.Spec, fallbackY: number): Vector3
+	local x, z
+	if spec.route then
+		local p = spec.route.points[spec.start] or spec.route.points[1]
+		x, z = p[1], p[2]
+	else
+		local home = spec.home :: PackMove.Home
+		x, z = home.x, home.z
+	end
+	return Vector3.new(x, MapTerrain.height(mapId, x, z) or fallbackY, z)
+end
+
+-- 2026-12-17: where a pack spawns: its home, or the waypoint its patrol starts at (stood on the ground; the point
+-- itself when no ground is found there).
+local function packOrigin(spawner: SpawnerRuntime): Vector3
+	local at = spawner.offset + packPoint(spawner.mapId, spawner.pack :: PackMove.Spec, spawner.data.position.y)
+	return standAt(spawner, at, true) or at
+end
+
+-- 2026-12-17: a member of a patrolling pack walks its loop in its own slot of the column (Logic/PackMove.slot), from
+-- the waypoint nearest to it, resting with the pack at every home.
+local function joinPatrol(spawner: SpawnerRuntime, monster: Monster.Monster?, slot: number)
+	local spec = spawner.pack
+	local route = spec and spec.route
+	if not monster or not route then
+		return
+	end
+	local here = monster.root.Position - spawner.offset
+	local dx, dz = PackMove.slot(slot)
+	local points, stops = PackMove.path(route, PackMove.nearest(route.points, here.X, here.Z), dx, dz)
+	local world: { Vector3 } = {}
+	local pauses: { number } = {}
+	for i, p in points do
+		local y = MapTerrain.height(spawner.mapId, p[1], p[2]) or here.Y
+		table.insert(world, spawner.offset + Vector3.new(p[1], y, p[2]))
+		table.insert(pauses, if stops[i] then spawner.pause or 0 else 0)
+	end
+	monster:SetPatrol(world, spawner.pause or 0, pauses)
+end
+
 -- 2026-12-09: one member of a group somewhere in its circle (standAt; the group's centre when no point fits).
 local function spawnMember(
 	spawner: SpawnerRuntime,
@@ -761,10 +809,10 @@ local function refillGroup(spawner: SpawnerRuntime)
 	local leaderKind = spawner.leaderKind
 	if leaderKind and not leaderAlive and os.clock() >= (spawner.leaderAt or 0) then
 		spawner.leaderAt = nil
-		spawnMember(spawner, leaderKind, "elite", attributes)
+		joinPatrol(spawner, spawnMember(spawner, leaderKind, "elite", attributes), 1)
 	end
-	for _, kind in missing do
-		spawnMember(spawner, kind, spawner.variant, attributes)
+	for i, kind in missing do
+		joinPatrol(spawner, spawnMember(spawner, kind, spawner.variant, attributes), #spawner.alive + i)
 	end
 	refreshGroupSize(spawner)
 end
@@ -819,7 +867,22 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	-- 2026-12-09 (owner: groups always on the same spots, always the same size): a group of an area rolls a fresh
 	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
 	if variant == "normal" and data.lair == nil then
-		if spawner.area then
+		local packs = spawner.area and spawner.area.packs
+		if spawner.pack and packs then
+			-- 2026-12-17: a pack of the open world layout: its own size range, its home's kind in the lead, at its home
+			-- or the start of its patrol (Logic/PackMove)
+			local home = spawner.pack.home
+			kinds = PackMove.roll(
+				packs.size,
+				spawner.area.kinds,
+				if home then home.kind else nil,
+				rng,
+				liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds)
+			)
+			spawner.origin = packOrigin(spawner)
+			spawner.level = AreaSpawns.levelRange(spawner.area.lv, kinds)
+			spawner.pause = rng:float(packs.pause[1], packs.pause[2])
+		elseif spawner.area then
 			kinds = AreaSpawns.rollGroup(
 				spawner.area,
 				rng,
@@ -878,10 +941,11 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	local leaderKind = spawner.leaderKind
 	if leaderKind and os.clock() >= (spawner.leaderAt or 0) then
 		spawner.leaderAt = nil
-		spawnMember(spawner, leaderKind, "elite", attributes)
+		joinPatrol(spawner, spawnMember(spawner, leaderKind, "elite", attributes), 1)
 	end
-	for _, kind in kinds do
+	for slot, kind in kinds do
 		local monster = spawnMember(spawner, kind, variant, attributes)
+		joinPatrol(spawner, monster, slot + 1)
 		-- S134i: a hideout's Elite II comes back quietly (the map never tells whether it lives)
 		if monster and announce and monster.variant == "elite2" and data.lair == nil then
 			for _, player in Players:GetPlayers() do
@@ -954,6 +1018,13 @@ local function updateSpawners()
 				end
 			end
 			continue
+		end
+		-- 2026-12-17: a patrolling pack's centre walks with it (waking, help calls and the lost-member check follow)
+		if spawner.pack and spawner.pack.route and #spawner.alive > 0 and groupIdle(spawner) then
+			local lead = spawner.alive[1]
+			if lead.root.Parent ~= nil then
+				spawner.origin = lead.root.Position
+			end
 		end
 		for _, member in table.clone(spawner.alive) do
 			if lostMember(spawner, member) then
@@ -1108,6 +1179,20 @@ function MonsterService.Init(registry)
 		end
 		local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 		local led: { [string]: boolean } = {} -- P4: the areas whose pack leader group is chosen
+		-- 2026-12-17 (PLAN §10-§11): with the open world layout on, an area with `packs` whose generator plans homes
+		-- runs its packs (Logic/PackMove) in place of its roaming groups (and of their extra copies)
+		local packSpecs: { [string]: { PackMove.Spec } } = {}
+		local generator = WorldGen.get(mapId)
+		if WorldLayout.proto and areaDefs and generator and generator.packPlan then
+			local plan = generator.packPlan()
+			for _, area in areaDefs.areas do
+				local specs = PackMove.specs(area, plan)
+				if #specs > 0 then
+					packSpecs[area.id] = specs
+				end
+			end
+		end
+		local packed: { [string]: boolean } = {}
 		for _, data in list do
 			if not Monsters.get(data.monster) then
 				log:warn("spawner %s uses unknown monster %s", data.id, data.monster)
@@ -1118,6 +1203,42 @@ function MonsterService.Init(registry)
 					and data.areaId
 				then areaById[data.areaId]
 				else nil
+			local specs = if area then packSpecs[area.id] else nil
+			if area and specs then
+				if not packed[area.id] then
+					packed[area.id] = true
+					for i, spec in specs do
+						-- the area's first generated group lends its record (area, levels, respawn) to every pack
+						local copy = table.clone(data)
+						local home = spec.home
+						copy.id = spec.id
+						copy.monster = if home and home.kind then home.kind else data.monster
+						copy.members = nil
+						copy.radius = PackMove.PACK_RADIUS
+						copy.count = math.floor((area.packs.size[1] + area.packs.size[2]) / 2 + 0.5)
+						local leads = i == 1 and area.lv[1] >= Combat.packLeader.fromLevel
+						table.insert(spawners, {
+							leader = if leads then true else nil,
+							offset = offset,
+							kinds = { copy.monster },
+							variant = "normal",
+							area = area,
+							areas = areaDefs,
+							size = map.size,
+							data = copy,
+							mapId = mapId,
+							origin = offset + packPoint(mapId, spec, data.position.y),
+							alive = {},
+							respawnAt = nil,
+							spawned = false,
+							awake = false,
+							asleepSince = 0,
+							pack = spec,
+						})
+					end
+				end
+				continue
+			end
 			local cave = Areas.caves.byId[mapId]
 			local roams = data.lair == nil and data.variant == "normal" and (area ~= nil or cave ~= nil)
 			-- P4: the first group of every hunting ground from Combat.packLeader.fromLevel on leads with an Elite
@@ -1157,7 +1278,7 @@ function MonsterService.Init(registry)
 			if spawner.mapId ~= mapId then
 				break
 			end
-			if spawner.area or spawner.cave then
+			if (spawner.area or spawner.cave) and not spawner.pack then
 				local key = spawner.data.areaId or mapId
 				if not byArea[key] then
 					byArea[key] = {}

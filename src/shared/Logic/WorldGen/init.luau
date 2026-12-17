@@ -11,6 +11,7 @@ local CaveDress = require("./CaveDress")
 local DuskwoodGen = require("./DuskwoodGen")
 local FrostpeakGen = require("./FrostpeakGen")
 local MeadowsGen = require("./MeadowsGen")
+local PackMove = require("./PackMove")
 
 local WorldGen = {}
 
@@ -34,6 +35,8 @@ export type Generator = {
 	nodes: () -> { NodePlacement },
 	counts: () -> Counts,
 	radius: (build: Build) -> number,
+	-- 2026-12-17: the homes and patrol loops of the region's packs (Logic/PackMove; nil = the region plans none)
+	packPlan: (() -> PackMove.Plan)?,
 }
 
 local REGISTRY: { [string]: Generator } = {

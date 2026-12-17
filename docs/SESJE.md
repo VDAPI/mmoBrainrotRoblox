@@ -17805,3 +17805,14 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 Okno „Podróż” (UI/Screens/WagonWindow: zakładki Wóz i Kamienie, mapka trasy, posterunki według krain, ★ polecany,
 „Jedź · N zł” przez WagonRide), Logic/WagonList (+ tests/wagonlist.spec), symbol posterunku ⊕ na mapie M (karta
 z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świecie. Do zrobienia: sylwetka koła wozu w atlasie mapy.
+
+## 2026-12-17 noc: expowiska Pustkowi jako domy potworów (noc/exp-pustkowia)
+
+- 32 domy na 9 expowiskach (orkowie: plac bębna z palisadą, kuźnia w dole, plac trofeów; salamandry: sadzawki lawy,
+  osmalone jaja; hieny: nora pod kopcem, ogryzione kości; sępy: martwe pnie z gniazdami; golemy: zakopane głowy i dłonie,
+  kamienie run; chochliki: gniazda z węgla, fumarole; skorpiony: nory w wydmach, stare kości; mumie: wejścia grobowców,
+  sarkofagi, urny; wywerny: turnie z gniazdami i jajami; bazyliszki: skamieniałe postacie między głazami), pętle patroli,
+  stada 4–8 w domach i na patrolach. Wszystko tylko z `VaelOpenWorld`.
+- Pliki: `Logic/PackMove.luau` (nowy), `Logic/AshenGen/{Grounds,init}.luau`, `Logic/WorldGen/init.luau`,
+  `Data/Areas/{Types,ashen}.luau`, `server/Services/MonsterService.luau`, `server/Entities/Monster.luau`,
+  `tools/balance_reasons.luau`, test `ashengrounds.spec` (nowy).

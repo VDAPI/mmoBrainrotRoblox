@@ -296,6 +296,7 @@ local data: Types.MapAreas = {
 			arrive = { x = -680, z = 0 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.ribcage.x, z = SITES.ribcage.z },
 			decor = "ash",
+			packs = { homePacks = 6, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_oasis",
@@ -308,6 +309,7 @@ local data: Types.MapAreas = {
 			arrive = { x = -541, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.strandedBoat.x, z = SITES.strandedBoat.z },
 			decor = "saltflat",
+			packs = { homePacks = 3, patrols = 3, size = { 4, 7 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_warcamp",
@@ -319,6 +321,7 @@ local data: Types.MapAreas = {
 			arrive = { x = -207, z = -356 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.bloodPit.x, z = SITES.bloodPit.z },
 			decor = "warcamp",
+			packs = { homePacks = 5, patrols = 3, size = { 4, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_golemfields",
@@ -330,6 +333,7 @@ local data: Types.MapAreas = {
 			arrive = { x = -43, z = -24 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.colossus.x, z = SITES.colossus.z },
 			decor = "lavafield",
+			packs = { homePacks = 5, patrols = 3, size = { 4, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_burntruins",
@@ -342,6 +346,7 @@ local data: Types.MapAreas = {
 			arrive = { x = -22, z = 492 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.belltower.x, z = SITES.belltower.z },
 			decor = "burnt",
+			packs = { homePacks = 4, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_dunes",
@@ -354,6 +359,7 @@ local data: Types.MapAreas = {
 			arrive = { x = 401, z = 316 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.buriedKing.x, z = SITES.buriedKing.z },
 			decor = "dunes",
+			packs = { homePacks = 5, patrols = 3, size = { 4, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_crags",
@@ -366,6 +372,7 @@ local data: Types.MapAreas = {
 			arrive = { x = 583, z = -307 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wyvernStone.x, z = SITES.wyvernStone.z },
 			decor = "crags",
+			packs = { homePacks = 5, patrols = 3, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_ashroad",
@@ -378,6 +385,7 @@ local data: Types.MapAreas = {
 			arrive = { x = 63, z = -87 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.kingsAvenue.x, z = SITES.kingsAvenue.z },
 			decor = "royalroad",
+			packs = { homePacks = 3, patrols = 2, size = { 4, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 		{
 			id = "ashen_tombs",
@@ -389,6 +397,7 @@ local data: Types.MapAreas = {
 			arrive = { x = 346, z = 185 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.pyramid.x, z = SITES.pyramid.z },
 			decor = "necropolis",
+			packs = { homePacks = 3, patrols = 2, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
 		},
 	},
 	-- S134i: Elite II hideouts, the bone pits (Logic/WorldGen/Lairs "bonepit"); places picked off roads, lava, water,

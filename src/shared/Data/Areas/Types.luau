@@ -60,6 +60,19 @@ export type Area = {
 	decor: string?,
 	-- S33: hunting ground profile (Data/AreaProfiles: "exp" | "loot" | "gold"); nil = neutral.
 	profile: string?,
+	-- 2026-12-17 (PLAN §10-§11, open world layout only): the area's packs (Logic/PackMove) instead of its roaming
+	-- groups; nil = roaming groups as before.
+	packs: Packs?,
+}
+
+-- 2026-12-17: `homePacks` packs rest at the homes the region generator dresses (round-robin), `patrols` walk its
+-- loops through them; every spawn rolls `size` ({ min, max }) members and a patrol rests `pause` ({ min, max }
+-- seconds) at each home it passes. Used only with Data/WorldLayout's open world on (MonsterService).
+export type Packs = {
+	homePacks: number,
+	patrols: number,
+	size: { number },
+	pause: { number },
 }
 
 -- S134i: a hideout of an Elite II on a region map (DESIGN §3.6): a small corner of radius `r` (18-26 studs) at (x, z)

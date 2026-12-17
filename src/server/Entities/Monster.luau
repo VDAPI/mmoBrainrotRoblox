@@ -219,6 +219,8 @@ export type Monster = typeof(setmetatable(
 		patrolIndex: number,
 		patrolWaitUntil: number,
 		patrolPause: number,
+		-- 2026-12-17 (Logic/PackMove): a pack's own rest per waypoint (0 = walk on without stopping); nil = patrolPause
+		patrolPauses: { number }?,
 		nextPatrolMove: number,
 		-- S162m: the pace mirrored as "Gait"; a cast's token (a stun or a new cast drops its dash); the running dash's
 		-- speed and until when it runs (os.clock, 0 = none); whether Dash* attributes announce a flight now
@@ -388,6 +390,7 @@ function Monster.new(
 		patrolIndex = 1,
 		patrolWaitUntil = 0,
 		patrolPause = 0,
+		patrolPauses = nil,
 		nextPatrolMove = 0,
 		gait = MonsterMove.gaitOf("idle"),
 		castToken = 0,
@@ -926,7 +929,8 @@ end
 
 -- S101: walks `points` in a loop (world event champion), resting `pause` seconds on each. The leash centre (`home`)
 -- moves with the champion while it walks: route legs run up to ~1 500 studs, far past the 150 stud leash.
-function Monster.SetPatrol(self: Monster, points: { Vector3 }, pause: number)
+-- 2026-12-17: `pauses` (a pack's patrol, Logic/PackMove) gives every waypoint its own rest (0 = no stop there).
+function Monster.SetPatrol(self: Monster, points: { Vector3 }, pause: number, pauses: { number }?)
 	if #points == 0 then
 		self.patrol = nil
 		return
@@ -935,6 +939,7 @@ function Monster.SetPatrol(self: Monster, points: { Vector3 }, pause: number)
 	self.patrolIndex = 1
 	self.patrolWaitUntil = 0
 	self.patrolPause = pause
+	self.patrolPauses = pauses
 	self.nextPatrolMove = 0
 	self.home = points[1]
 end
@@ -944,8 +949,16 @@ local function stepPatrol(self: Monster, now: number)
 	local route = self.patrol :: { Vector3 }
 	local point = route[self.patrolIndex] or route[1]
 	if distanceFlat(self.root.Position, point) <= 6 then
+		local pauses = self.patrolPauses
+		if pauses and (pauses[self.patrolIndex] or 0) <= 0 then
+			-- 2026-12-17: a pass-through waypoint of a pack's patrol: straight on to the next one
+			self.patrolIndex = self.patrolIndex % #route + 1
+			self.patrolWaitUntil = 0
+			self.nextPatrolMove = 0
+			return
+		end
 		if self.patrolWaitUntil == 0 then
-			self.patrolWaitUntil = now + self.patrolPause
+			self.patrolWaitUntil = now + (if pauses then pauses[self.patrolIndex] else self.patrolPause)
 			self.home = point
 			stop(self)
 		elseif now >= self.patrolWaitUntil then
