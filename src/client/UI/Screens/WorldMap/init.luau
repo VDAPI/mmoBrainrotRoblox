@@ -24,6 +24,14 @@
 -- next tap on the map opens the picker of named marks (Data/MapMarks); a mark's name shows on hover. P4 phone (touch
 -- when the window opens): the map fills the window, the map list and search are a drawer behind icons at the top,
 -- the filters open from a top icon, zoom + − ◎ and the mark button sit small on the right.
+-- S3 open world (audit R01 mapa-okno P1, P3, P9; owner 2026-12-17; Logic/WorldMapView): with the open world on the
+-- window shows one world at three levels, World (WorldMap/Canvas world canvas: regions, roads, passes, outposts, fog),
+-- Region (a region's canvas with its neighbours dimmed round it) and Nearby (its closer zooms). The wheel, the pinch
+-- and + − go on across the levels (past a region's farthest zoom into the world, past the world's closest one into
+-- the region under the view's middle), the level buttons (World / Region / Nearby / ◎ Me) sit on the view's side, and
+-- on PC a row of region buttons and Search / Maps over the map replaces the map list column (the list, with caves
+-- and dungeons, opens as a drawer). The player, party, quest goal and marks of any open map draw on every open
+-- canvas (Canvas.project). Off: the window is the same as before.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -66,6 +74,8 @@ local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local WorldMapView = require(ReplicatedStorage.Shared.Logic.WorldMapView)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -79,6 +89,10 @@ local SAVE_DELAY = 1.5 -- seconds after the last filter change before the settin
 local MENU_SIZE = Vector2.new(200, 300) -- about the ground menu's size with the picker (unscaled px), kept in the view
 local MENU_SHORT = 160 -- its height without the picker
 local SIDE = 40 -- phone: the small zoom / mark buttons on the right
+local OPEN = WorldLayout.proto -- S3: the open world's one-world window
+local WORLD = WorldMapView.WORLD
+local ROW = 44 -- S3, PC: the row of region buttons over the map
+local JUMPS = { "meadows", "duskwood", "ashen", "frostpeak" } -- S3: the region buttons (city: a click on the world)
 
 -- Services handed in by WorldController.
 export type Services = {
@@ -101,7 +115,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local touch = Device.Touch
 	-- P4: the phone layout is chosen when the window opens (touch input then).
 	local phone = Fusion.peek(touch) == true
-	local listWidth = if phone then 0 else LIST_WIDTH + 12 -- the map list column left of the view (PC)
+	local listWidth = if phone or OPEN then 0 else LIST_WIDTH + 12 -- the map list column left of the view (PC)
+	local drawer = phone or OPEN -- S3: the map list is a drawer over the map (phone; PC in the open world)
+	local rowHeight = if OPEN and not phone then ROW else 0 -- S3: the region row over the map (PC)
 	local drawerOpen = scope:Value(false) -- phone: the map list / search drawer
 	local markMode = scope:Value(false) -- P8: the next tap on the map picks a mark's spot
 	local selected = scope:Value(Fusion.peek(mapId) or "city")
@@ -139,10 +155,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local view = scope:New("Frame")({
 		Name = "View",
 		Position = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(listWidth + use(viewLeft), 0)
+			return UDim2.fromOffset(listWidth + use(viewLeft), rowHeight)
 		end),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, -(listWidth + use(viewLeft)), 1, -(if phone then 0 else 48) - use(viewBottom))
+			return UDim2.new(
+				1,
+				-(listWidth + use(viewLeft)),
+				1,
+				-(if phone then 0 else 48) - use(viewBottom) - rowHeight
+			)
 		end),
 		BackgroundColor3 = Theme.Paper.Sunken,
 		ClipsDescendants = true,
@@ -205,15 +226,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return if current then Canvas.toPixel(current, x, z) else nil
 	end
 
+	-- S3: the player on the shown canvas: on its own map, or on any open canvas while on an open map.
 	local function myPixel(): Vector2?
-		local map = Maps.get(Fusion.peek(selected))
+		local map = Maps.get(Fusion.peek(mapId) or "")
 		local character = Players.LocalPlayer.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not current or not map or not root or Fusion.peek(mapId) ~= map.id then
+		if not current or not map or not root then
 			return nil
 		end
 		local relative = root.Position - Vector3.new(map.offset.x, map.offset.y, map.offset.z)
-		return pixelOf(relative.X, relative.Z)
+		return Canvas.project(current, map.id, relative.X, relative.Z)
 	end
 
 	local function myPosition(): Vector3?
@@ -335,6 +357,157 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			center:set(p)
 		end
 	end
+
+	-- S3 open world: the levels -------------------------------------------------------------------------------------
+	-- Canvas pixel of a world point on the shown canvas (open canvases only).
+	local function worldPixel(wx: number, wz: number): Vector2?
+		local origin = current and current.origin
+		return if current and origin then Canvas.toPixel(current, wx - origin.X, wz - origin.Y) else nil
+	end
+
+	-- The world point under the view's middle (open canvases), else the player's.
+	local function middleWorld(): (number?, number?)
+		local wx, wz = nil, nil
+		if current then
+			wx, wz = Canvas.worldOf(current, Fusion.peek(center))
+		end
+		if not wx then
+			local p = myPosition()
+			if p and WorldLayout.isOpen(Fusion.peek(mapId) or "") then
+				wx, wz = p.X, p.Z
+			end
+		end
+		return wx, wz
+	end
+
+	-- Pixels on screen per stud of the shown canvas now.
+	local function pxPerStud(): number
+		return if current then current.scale * zoom() else 1
+	end
+
+	-- The closest zoom (up to `hi`) at which a whole canvas fits the view.
+	local function fitIndex(cached: Canvas.Cached, hi: number): number
+		local size = viewSize()
+		return WorldMapView.fitZoom(ZOOMS, cached.canvas.Size.X.Offset, cached.canvas.Size.Y.Offset, size.X, size.Y, hi)
+	end
+
+	-- Opens a region's canvas at a zoom, on a world point (nil: the canvas's middle).
+	local function enterRegion(id: string, index: number, wx: number?, wz: number?)
+		if Fusion.peek(selected) ~= id then
+			selected:set(id)
+		end
+		zoomIndex:set(math.clamp(index, 1, #ZOOMS))
+		local p = if wx and wz then worldPixel(wx, wz) else nil
+		if p then
+			center:set(p)
+		elseif current then
+			center:set(Vector2.new(current.canvas.Size.X.Offset / 2, current.canvas.Size.Y.Offset / 2))
+		end
+	end
+
+	-- Opens the world canvas at a zoom, on a world point (nil: the world's middle).
+	local function enterWorld(index: number, wx: number?, wz: number?)
+		if not Canvas.get(WORLD) then
+			return
+		end
+		if Fusion.peek(selected) ~= WORLD then
+			selected:set(WORLD)
+		end
+		zoomIndex:set(math.clamp(index, 1, Canvas.WORLD_TOP))
+		local p = if wx and wz then worldPixel(wx, wz) else nil
+		if p then
+			center:set(p)
+		elseif current then
+			center:set(Vector2.new(current.canvas.Size.X.Offset / 2, current.canvas.Size.Y.Offset / 2))
+		end
+	end
+
+	-- One zoom step (wheel, pinch, + −): in the open world it goes on across the levels (Logic/WorldMapView.pickZoom
+	-- keeps the studs per pixel close), elsewhere it stays on the canvas as before.
+	local function stepZoom(delta: number)
+		local index = Fusion.peek(zoomIndex) + delta
+		if OPEN and current and current.origin then
+			if current.world and delta > 0 and index > Canvas.WORLD_TOP then
+				local wx, wz = middleWorld()
+				if wx and wz then
+					local id = WorldMapView.regionAt(wx, wz)
+					local target = Canvas.get(id)
+					if target then
+						enterRegion(id, WorldMapView.pickZoom(ZOOMS, target.scale, pxPerStud(), 1), wx, wz)
+						return
+					end
+				end
+			elseif not current.world and delta < 0 and index < 1 then
+				local wx, wz = middleWorld()
+				local world = Canvas.get(WORLD)
+				if world then
+					enterWorld(WorldMapView.pickZoom(ZOOMS, world.scale, pxPerStud(), -1, 1, Canvas.WORLD_TOP), wx, wz)
+					return
+				end
+			end
+		end
+		zoomIndex:set(math.clamp(index, 1, #ZOOMS))
+	end
+
+	-- The level buttons.
+	local function showWorld()
+		local world = Canvas.get(WORLD)
+		if not world then
+			return
+		end
+		local index = fitIndex(world, Canvas.WORLD_TOP)
+		local size = viewSize()
+		local fits = world.canvas.Size.X.Offset * ZOOMS[index] <= size.X
+			and world.canvas.Size.Y.Offset * ZOOMS[index] <= size.Y
+		if fits then
+			enterWorld(index)
+		else
+			local wx, wz = middleWorld()
+			enterWorld(index, wx, wz)
+		end
+	end
+	local function showRegion(close: boolean)
+		if current and current.world then
+			local wx, wz = middleWorld()
+			if not wx or not wz then
+				return
+			end
+			local id = WorldMapView.regionAt(wx, wz)
+			local target = Canvas.get(id)
+			if not target then
+				return
+			end
+			if close then
+				enterRegion(id, Canvas.step(3), wx, wz)
+			else
+				enterRegion(id, fitIndex(target, Canvas.BASE))
+			end
+			return
+		end
+		if not current then
+			return
+		end
+		if close then
+			zoomIndex:set(math.max(Fusion.peek(zoomIndex), Canvas.step(3)))
+			if Fusion.peek(selected) == Fusion.peek(mapId) then
+				local me = myPixel()
+				if me then
+					center:set(me)
+				end
+			end
+		else
+			enterRegion(current.mapId, fitIndex(current, Canvas.BASE))
+		end
+	end
+	local function jumpTo(id: string)
+		local target = Canvas.get(id)
+		if target then
+			enterRegion(id, fitIndex(target, Canvas.BASE))
+		end
+	end
+	local levelNow = scope:Computed(function(use): WorldMapView.Level
+		return WorldMapView.levelOf(use(selected), use(zoomIndex), Canvas.BASE)
+	end)
 
 	local function context(): Cards.Context
 		local svc = services
@@ -505,6 +678,26 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		if not current then
 			return
 		end
+		if current.world then
+			-- S3: on the world, the ground menu's place is a region's: open the region there (the Mark button stays on)
+			local wx, wz = Canvas.worldOf(current, pixel)
+			if wx and wz then
+				local id = WorldMapView.regionAt(wx, wz)
+				local target = Canvas.get(id)
+				if target then
+					enterRegion(
+						id,
+						math.max(Canvas.BASE, WorldMapView.pickZoom(ZOOMS, target.scale, pxPerStud(), 1)),
+						wx,
+						wz
+					)
+				end
+				if marksOnly then
+					markMode:set(true) -- after the region opened (a new map turns it off)
+				end
+			end
+			return
+		end
 		local x, z = MapSketch.fromPixel(current.sketch, current.scale, pixel)
 		local map = Maps.get(current.mapId)
 		if not map or math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2 then
@@ -578,6 +771,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	-- Gestures (drag, zoom, taps, double tap / long press -> ground menu).
+	local pinchSteps, pinchStart = 0, Canvas.BASE
 	gestures = Gestures.new(scope, {
 		View = view,
 		Canvas = function(): Canvas.Cached?
@@ -595,18 +789,32 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			end
 			center:set(want)
 		end,
-		Zoom = function(delta: number)
-			zoomIndex:set(math.clamp(Fusion.peek(zoomIndex) + delta, 1, #ZOOMS))
-		end,
+		Zoom = stepZoom,
+		-- S3: the pinch in steps from its start, so it goes on across the levels like the wheel
 		PinchStart = function(): number
-			return Fusion.peek(zoomIndex)
+			pinchStart = Fusion.peek(zoomIndex)
+			pinchSteps = 0
+			return 0
 		end,
-		PinchSet = function(index: number)
-			zoomIndex:set(math.clamp(index, 1, #ZOOMS))
+		PinchSet = function(steps: number)
+			if not OPEN then
+				zoomIndex:set(math.clamp(pinchStart + steps, 1, #ZOOMS))
+				return
+			end
+			if steps ~= pinchSteps then
+				local delta = steps - pinchSteps
+				pinchSteps = steps
+				stepZoom(delta)
+			end
 		end,
 		Select = function(entry: Selection)
 			hideMenu()
 			Sounds.play("click")
+			if entry.kind == "region" then
+				overlay.hideHint()
+				jumpTo(entry.id) -- S3: a region's name plate on the world
+				return
+			end
 			if entry.kind == "cluster" then
 				overlay.hideHint()
 				openCluster(entry.extra :: any)
@@ -679,6 +887,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			local entry = selectionOf(cached.mapId, icon)
 			hook(icon.button, entry, function()
 				return icon.shown
+			end)
+		end
+		-- S3: the regions' name plates on the world (a click opens the region)
+		for _, region in (cached.regions or {}) :: { Canvas.RegionEntry } do
+			hook(region.button, { kind = "region", id = region.id }, function()
+				return Vector2.new(region.button.Position.X.Offset, region.button.Position.Y.Offset)
 			end)
 		end
 		-- Cluster badges are pooled in the canvas; the current cluster of a badge is read at the event.
@@ -852,6 +1066,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end
 	scope:Observer(level):onChange(refreshView)
+	if OPEN then
+		-- S3: the fog follows the regions reached and the map the character stands on
+		scope:Observer(State.Value({ "character", "visitedMaps" })):onChange(refreshView)
+		scope:Observer(mapId):onChange(refreshView)
+	end
 	scope:Observer(Text.Lang):onChange(function()
 		refreshView()
 		if current then
@@ -996,7 +1215,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end)
 
 	local function zoomBy(delta: number)
-		zoomIndex:set(math.clamp(Fusion.peek(zoomIndex) + delta, 1, #ZOOMS))
+		stepZoom(delta) -- S3: across the levels in the open world
 	end
 
 	-- P7: party members and the quest goal outside the view (arrows) or on another map (chips).
@@ -1015,11 +1234,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local function edgeTargets(cached: Canvas.Cached): { Edges.Target }
 		local out: { Edges.Target } = {}
 		local hiddenNow = Fusion.peek(hidden)
-		local here = Fusion.peek(mapId) == cached.mapId
+		-- S3: the player's distance on any canvas that shares their map (the world, an open region)
+		local here = Canvas.project(cached, Fusion.peek(mapId), 0, 0) ~= nil
 		local position = if here then myPosition() else nil
 		local function add(entry: Edges.Target, map: Maps.MapDef, worldX: number, worldZ: number)
-			if entry.map == cached.mapId then
-				entry.pixel = Canvas.toPixel(cached, entry.x, entry.z)
+			local at = Canvas.project(cached, entry.map, entry.x, entry.z)
+			if at then
+				entry.pixel = at
 				if position then
 					entry.distance = math.sqrt((position.X - worldX) ^ 2 + (position.Z - worldZ) ^ 2)
 				end
@@ -1127,7 +1348,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	local function centreOnMe()
-		if Fusion.peek(selected) ~= Fusion.peek(mapId) then
+		-- S3: an open canvas that shows the player stays (the world, a neighbour region)
+		local shown = current ~= nil and current.origin ~= nil and myPixel() ~= nil
+		if not shown and Fusion.peek(selected) ~= Fusion.peek(mapId) then
 			selected:set(Fusion.peek(mapId) or "city")
 		end
 		local me = myPixel()
@@ -1216,12 +1439,202 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		},
 	}) :: Frame
 
+	-- The map list as a drawer over the map (P4 phone; S3 PC in the open world).
+	local queryBox = (search.box :: Instance):FindFirstChild("Query", true) :: TextBox?
+	if drawer then
+		left.Size = if phone
+			then UDim2.new(0, LIST_WIDTH + 16, 1, 0)
+			else UDim2.new(0, LIST_WIDTH + 16, 1, -(rowHeight + 64))
+		left.Position = UDim2.fromOffset(if phone then 0 else 8, rowHeight + (if phone then 0 else 6))
+		left.BackgroundColor3 = Theme.Paper.Surface
+		left.BackgroundTransparency = 0.02
+		left.ZIndex = 40
+		left.Active = true
+		scope:Observer(drawerOpen):onBind(function()
+			left.Visible = Fusion.peek(drawerOpen) == true
+		end)
+		scope:New("UIPadding")({
+			Parent = left,
+			PaddingTop = UDim.new(0, 8),
+			PaddingLeft = UDim.new(0, 8),
+			PaddingBottom = UDim.new(0, 8),
+		})
+		scope:New("UIStroke")({ Parent = left, Color = Theme.Paper.Rule })
+	end
+	local function toggleDrawer(focus: boolean)
+		Sounds.play("click")
+		local open = not Fusion.peek(drawerOpen) or focus
+		drawerOpen:set(open)
+		if open and focus and queryBox then
+			queryBox:CaptureFocus()
+		end
+	end
+
+	-- S3: the level buttons (World / Region / Nearby / ◎ Me) on the view's side; the active level is lit.
+	if OPEN then
+		local function levelButton(order: number, text: Fusion.UsedAs<string>, which: string?, onClick: () -> ())
+			local active = scope:Computed(function(use): boolean
+				return which ~= nil and use(levelNow) == which
+			end)
+			return scope:New("TextButton")({
+				Name = `Level{order}`,
+				LayoutOrder = order,
+				Size = if phone then UDim2.fromOffset(0, Theme.Size.MinTouch) else UDim2.fromOffset(112, 34),
+				AutomaticSize = if phone then Enum.AutomaticSize.X else Enum.AutomaticSize.None,
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if use(active) then Theme.Iron.Raised else Theme.Iron.Surface
+				end),
+				BackgroundTransparency = 0.08,
+				Text = text,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(active) then Theme.Brass.Bright else Theme.Iron.Text
+				end),
+				ZIndex = 26,
+				[OnEvent("Activated")] = function()
+					gestures.consume()
+					Sounds.play("click")
+					onClick()
+				end,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Color = Theme.Brass.Bright,
+						Thickness = 2,
+						Enabled = active,
+					}),
+					scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+				},
+			})
+		end
+		scope:New("Frame")({
+			Name = "Levels",
+			Parent = view,
+			AnchorPoint = if phone then Vector2.new(0, 0.5) else Vector2.new(1, 0),
+			Position = if phone then UDim2.new(0, 8, 0.5, 0) else UDim2.new(1, -8, 0, 8),
+			Size = UDim2.new(),
+			AutomaticSize = Enum.AutomaticSize.XY,
+			BackgroundTransparency = 1,
+			ZIndex = 26,
+			[Children] = {
+				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+				levelButton(1, Text.T(scope, "worldmap.level.world"), "world", showWorld),
+				levelButton(2, Text.T(scope, "worldmap.level.region"), "region", function()
+					showRegion(false)
+				end),
+				levelButton(3, Text.T(scope, "worldmap.level.local"), "local", function()
+					showRegion(true)
+				end),
+				levelButton(
+					4,
+					scope:Computed(function(use): string
+						return `◎ {Text.get(use, "worldmap.level.me")}`
+					end),
+					nil,
+					centreOnMe
+				),
+			},
+		})
+	end
+
+	-- S3, PC: the region buttons (a jump to the region), Search and Maps (the drawer with caves and dungeons).
+	local function rowButton(order: number, text: Fusion.UsedAs<string>, lit: Fusion.UsedAs<boolean>, onClick: () -> ())
+		return scope:New("TextButton")({
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(0, ROW - 10),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Theme.Iron.Surface,
+			Text = text,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = scope:Computed(function(use): Color3
+				return if use(lit) then Theme.Brass.Bright else Theme.Iron.Text
+			end),
+			[OnEvent("Activated")] = onClick,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = scope:Computed(function(use): Color3
+						return if use(lit) then Theme.Brass.Bright else Theme.Brass.Line
+					end),
+					Thickness = scope:Computed(function(use): number
+						return if use(lit) then 2 else 1
+					end),
+				}),
+				scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
+			},
+		})
+	end
+	local regionRow: Instance? = nil
+	if OPEN and not phone then
+		local buttons: { Instance } = {}
+		for i, id in JUMPS do
+			local map = Maps.get(id)
+			if not map then
+				continue
+			end
+			table.insert(
+				buttons,
+				rowButton(
+					i,
+					scope:Computed(function(use): string
+						return `{Text.get(use, `worldmap.jump.{id}`)} {map.minLevel}–{map.maxLevel}`
+					end),
+					scope:Computed(function(use): boolean
+						return use(selected) == id
+					end),
+					function()
+						Sounds.play("click")
+						drawerOpen:set(false)
+						jumpTo(id)
+					end
+				)
+			)
+		end
+		table.insert(
+			buttons,
+			rowButton(#JUMPS + 1, Text.T(scope, "worldmap.world.search"), false, function()
+				toggleDrawer(true)
+			end)
+		)
+		table.insert(
+			buttons,
+			rowButton(
+				#JUMPS + 2,
+				scope:Computed(function(use): string
+					return `≡ {Text.get(use, "worldmap.phone.maps")}`
+				end),
+				drawerOpen,
+				function()
+					toggleDrawer(false)
+				end
+			)
+		)
+		regionRow = scope:New("Frame")({
+			Name = "RegionRow",
+			Size = UDim2.new(1, 0, 0, ROW - 6),
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 8),
+				}),
+				buttons :: any,
+			},
+		})
+	end
+
 	if not phone then
-		return {
+		local out: { any } = {
 			left :: Instance,
 			view,
 			Panels.bands(scope, {
-				Position = UDim2.fromOffset(listWidth + 10, 10),
+				Position = UDim2.fromOffset(listWidth + 10, 10 + rowHeight),
 				Selected = selected,
 				Level = level,
 				OnlyRecommended = onlyRecommended,
@@ -1255,25 +1668,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				},
 			}),
 		}
+		if regionRow then
+			table.insert(out, regionRow) -- S3
+		end
+		return out
 	end
 
 	-- Phone (P4) ---------------------------------------------------------------------------------------------------
-	local queryBox = (search.box :: Instance):FindFirstChild("Query", true) :: TextBox?
-	left.Size = UDim2.new(0, LIST_WIDTH + 16, 1, 0)
-	left.BackgroundColor3 = Theme.Paper.Surface
-	left.BackgroundTransparency = 0.02
-	left.ZIndex = 40
-	left.Active = true
-	scope:Observer(drawerOpen):onBind(function()
-		left.Visible = Fusion.peek(drawerOpen) == true
-	end)
-	scope:New("UIPadding")({
-		Parent = left,
-		PaddingTop = UDim.new(0, 8),
-		PaddingLeft = UDim.new(0, 8),
-		PaddingBottom = UDim.new(0, 8),
-	})
-	scope:New("UIStroke")({ Parent = left, Color = Theme.Paper.Rule })
 
 	local function iconButton(order: number, props: { [any]: any }): Instance
 		local base: { [any]: any } = {
@@ -1298,15 +1699,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		}
 		return scope:New("TextButton")(base :: any)
 	end
-	local function toggleDrawer(focus: boolean)
-		Sounds.play("click")
-		local open = not Fusion.peek(drawerOpen) or focus
-		drawerOpen:set(open)
-		if open and focus and queryBox then
-			queryBox:CaptureFocus()
-		end
-	end
-
 	-- Top right of the map: search, the map list, the filters.
 	scope:New("Frame")({
 		Name = "TopIcons",

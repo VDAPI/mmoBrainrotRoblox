@@ -11,6 +11,9 @@
 -- in the background and swapped in when done (a phone keeps the first, a PC goes on to 1024: crisp at the closest
 -- zooms). At most KEEP maps keep a picture (the least recently asked one goes first, never the one asked for last).
 -- `Ready` changes whenever a picture appears, sharpens or goes: the views redraw from `content`.
+-- S3 (open world map, audit R01 mapa-okno P1): small pictures (THUMB pixels a side) of every region for the world
+-- view and the dimmed neighbours round a region, kept apart from the KEEP big ones (never evicted: a few of 64 KB) and
+-- drawn only while no big picture waits; `thumb` gives the big picture where there is one.
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,6 +33,8 @@ MapReliefState.SLICE = 0.002 -- seconds of work per frame
 MapReliefState.URGENT_SLICE = 0.008 -- while the world map waits for the picture
 MapReliefState.KEEP = 3 -- maps that keep a picture
 
+MapReliefState.THUMB = 128 -- S3: pixels a side of a region's small picture (the world view)
+
 MapReliefState.Ready = scope:Value(0)
 
 type Entry = {
@@ -45,6 +50,9 @@ type Entry = {
 }
 
 local entries: { [string]: Entry } = {}
+-- S3: the small pictures (no sharpening, no eviction)
+type Thumb = { mapId: string, job: MapRelief.Job?, content: Content?, failed: boolean }
+local thumbs: { [string]: Thumb } = {}
 local connection: RBXScriptConnection? = nil
 
 local function bump()
@@ -137,9 +145,57 @@ local function nextEntry(): Entry?
 	return best
 end
 
+-- S3: shows a finished small picture (an EditableImage, then plain content where the engine takes it).
+local function publishThumb(thumb: Thumb, job: MapRelief.Job)
+	local ok, image = pcall(function()
+		return AssetService:CreateEditableImage({ Size = Vector2.new(job.size, job.size) })
+	end)
+	if not ok or not image then
+		thumb.failed = true
+		return
+	end
+	local editable = image :: EditableImage
+	editable:WritePixelsBuffer(Vector2.zero, Vector2.new(job.size, job.size), job.pixels)
+	thumb.content = Content.fromObject(editable)
+	bump()
+	task.spawn(function()
+		local moved, result, content = pcall(function()
+			return AssetService:CreateDataModelContentAsync(Content.fromObject(editable))
+		end)
+		if moved and result == Enum.CreateContentResult.Success and content then
+			thumb.content = content :: Content
+			editable:Destroy()
+			bump()
+		end
+	end)
+end
+
+-- S3: one slice of a small picture's work; false when none waits.
+local function stepThumb(): boolean
+	for _, thumb in thumbs do
+		local job = thumb.job
+		if job and not thumb.failed then
+			local ok, done = pcall(MapRelief.step, job, os.clock() + MapReliefState.URGENT_SLICE)
+			if not ok then
+				warn(`[MapRelief] {thumb.mapId} (small): {done}`)
+				thumb.job = nil
+				thumb.failed = true
+			elseif done then
+				thumb.job = nil
+				publishThumb(thumb, job)
+			end
+			return true
+		end
+	end
+	return false
+end
+
 local function onFrame()
 	local entry = nextEntry()
 	if not entry then
+		if stepThumb() then
+			return
+		end
 		if connection then
 			connection:Disconnect()
 			connection = nil
@@ -198,6 +254,27 @@ function MapReliefState.request(mapId: string, urgent: boolean?)
 	if e.job and not e.failed and not connection then
 		connection = RunService.Heartbeat:Connect(onFrame)
 	end
+end
+
+-- S3: asks for the small picture of `mapId` (the world view; a map that does not want a relief is ignored).
+function MapReliefState.requestThumb(mapId: string)
+	if thumbs[mapId] or not MapReliefState.wanted(mapId) then
+		return
+	end
+	thumbs[mapId] = { mapId = mapId, job = MapRelief.new(mapId, MapReliefState.THUMB), content = nil, failed = false }
+	if not connection then
+		connection = RunService.Heartbeat:Connect(onFrame)
+	end
+end
+
+-- S3: the picture to show small for `mapId`: the big one when there is one, else the small one, nil until ready.
+function MapReliefState.thumb(mapId: string): Content?
+	local big = MapReliefState.content(mapId)
+	if big then
+		return big
+	end
+	local thumb = thumbs[mapId]
+	return if thumb then thumb.content else nil
 end
 
 return MapReliefState

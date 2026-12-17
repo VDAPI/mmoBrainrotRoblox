@@ -25,6 +25,12 @@
 -- map as it is (UiArt.paintedFrame); a map without one whose terrain the client reads gets a relief of its land
 -- (UI/MapReliefState) once rendered, with only the sketch's roads, buildings and the like over it (the sketch's own
 -- land shapes stay under it for the moments before, in the "Ground" layer).
+-- S3 open world (audit R01 mapa-okno P1, P3, P9; Logic/WorldMapView): with the open world on there is one more
+-- canvas, the world (`Canvas.get(WorldMapView.WORLD)`): every open region at its world place (its small relief, or
+-- its sketch), the walked ways as light roads, the passes with their level and a lock, the wagon outposts, a name
+-- plate per region (name and levels, a click opens the region) and the fog over regions not reached yet. A region's
+-- own canvas gets its neighbours round its edges, dimmed, with their roads and names. `Canvas.project` draws a point
+-- of any open map on any canvas that shares the world (the overlay's player, party, quest goal and marks).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -53,6 +59,8 @@ local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WagonList = require(ReplicatedStorage.Shared.Logic.WagonList)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local WorldMapView = require(ReplicatedStorage.Shared.Logic.WorldMapView)
 
 local Canvas = {}
 
@@ -63,6 +71,8 @@ Canvas.DETAIL_ZOOM = Canvas.BASE + 1 -- gathering nodes from this zoom index
 Canvas.HIT = 40 -- symbol hit area (and spacing) in screen pixels at every zoom (UI scale 1), PC
 Canvas.HIT_TOUCH = 46 -- the same on touch (>= 44 px tap targets)
 Canvas.PLATE = 34 -- the dark plate of a symbol
+Canvas.WORLD_SIZE = 1100 -- S3: the world canvas's longer side in pixels (zoom 1)
+Canvas.WORLD_TOP = Canvas.BASE -- S3: the world's closest zoom index; zooming in past it opens the region
 local NODE_PLATE = 24
 local CLUSTER_PLATE = 40
 local ART = 22 -- silhouette size on a plate
@@ -85,6 +95,7 @@ export type IconKind =
 	| "worldboss"
 	| "exp"
 	| "room"
+	| "pass"
 
 export type Icon = {
 	kind: IconKind,
@@ -127,6 +138,21 @@ export type AreaEntry = {
 
 export type Cluster = { x: number, y: number, members: { Icon } }
 
+-- S3: a region on the world canvas (its land, picture, fog and name plate).
+export type RegionEntry = {
+	id: string,
+	land: Frame,
+	relief: ImageLabel?,
+	fog: Frame,
+	button: TextButton, -- the name plate (a click opens the region)
+	name: TextLabel,
+	sub: TextLabel,
+	scale: UIScale,
+}
+
+-- S3: a neighbour region round a region's canvas (dimmed picture and its name).
+export type NeighbourEntry = { id: string, relief: ImageLabel?, label: TextLabel, scale: UIScale }
+
 export type Cached = {
 	mapId: string,
 	canvas: Frame,
@@ -145,6 +171,12 @@ export type Cached = {
 	clusterButtons: { TextButton },
 	-- set by the open window: "tap" | "enter" | "leave" on the cluster badge `index`
 	onCluster: ((event: string, index: number, input: InputObject?) -> ())?,
+	-- S3 open world: the world canvas, the world point (studs) of the canvas's map-relative origin (nil with the open
+	-- world off or on a map outside it), the world's region plates and a region's neighbours
+	world: boolean?,
+	origin: Vector2?,
+	regions: { RegionEntry }?,
+	neighbours: { NeighbourEntry }?,
 }
 
 local PRIORITY: { [IconKind]: number } = {
@@ -156,6 +188,7 @@ local PRIORITY: { [IconKind]: number } = {
 	lair = 30,
 	exp = 25,
 	room = 22,
+	pass = 39,
 	npc = 20,
 	node = 10,
 }
@@ -167,6 +200,8 @@ local NODE_COLORS: { [string]: string } = { vein = MAP.vein, bush = MAP.bush, fi
 local cache: { [string]: Cached } = {}
 local artScope = Fusion.scoped(Fusion)
 local paint: (cached: Cached) -> ()
+local paintWorld: (cached: Cached) -> () -- S3
+local refreshWorld: (cached: Cached, level: number) -> () -- S3
 
 local function layer(parent: Instance, name: string, z: number): Frame
 	local f = Instance.new("Frame")
@@ -359,8 +394,32 @@ local function outpostTint(open: boolean): Color3
 	return if open then color else Theme.mix(color, Theme.Paper.TextMuted, OUTPOST_DIM)
 end
 
+-- The outposts of a canvas in its map-relative studs: its own map's, or every open map's on the world canvas (S3).
+local function outpostMarkers(cached: Cached, quests: any): { WagonList.Marker }
+	if not cached.world then
+		return WagonList.markers(cached.mapId, quests)
+	end
+	local out: { WagonList.Marker } = {}
+	local origin = cached.origin or Vector2.zero
+	for _, region in WorldMapView.regions() do
+		for _, marker in WagonList.markers(region.id, quests) do
+			local wx, wz = WorldMapView.toWorld(region.id, marker.x, marker.z)
+			if wx and wz then
+				table.insert(out, {
+					id = marker.id,
+					nameKey = marker.nameKey,
+					x = wx - origin.X,
+					z = wz - origin.Y,
+					open = marker.open,
+				})
+			end
+		end
+	end
+	return out
+end
+
 local function outpostIcons(cached: Cached, layers: { [string]: Frame })
-	for _, marker in WagonList.markers(cached.mapId, State.Get({ "character", "quests" })) do
+	for _, marker in outpostMarkers(cached, State.Get({ "character", "quests" })) do
 		local entry = icon(
 			cached,
 			layers.icons,
@@ -384,7 +443,7 @@ local function recolorOutposts(cached: Cached)
 			continue
 		end
 		local open = false
-		for _, marker in WagonList.markers(cached.mapId, quests) do
+		for _, marker in outpostMarkers(cached, quests) do
 			if marker.id == entry.id then
 				open = marker.open
 			end
@@ -721,7 +780,8 @@ end
 function Canvas.applyNames(cached: Cached, nameOf: (entry: Icon) -> string)
 	for _, entry in cached.icons do
 		entry.name = nameOf(entry)
-		if entry.caption and entry.kind ~= "exp" then -- an EXP spot's caption is its levels (Canvas.refresh)
+		-- an EXP spot's and a pass's caption is its levels (Canvas.refresh)
+		if entry.caption and entry.kind ~= "exp" and entry.kind ~= "pass" then
 			entry.caption.Text = entry.name
 		end
 	end
@@ -739,6 +799,13 @@ function Canvas.applyLayout(
 )
 	local zoom = Canvas.ZOOMS[zoomIndex]
 	local hit = if touch then Canvas.HIT_TOUCH else Canvas.HIT
+	-- S3: the region plates and the neighbours' names keep one screen size
+	for _, entry in (cached.regions or {}) :: { RegionEntry } do
+		entry.scale.Scale = 1 / zoom
+	end
+	for _, entry in (cached.neighbours or {}) :: { NeighbourEntry } do
+		entry.scale.Scale = 1 / zoom
+	end
 	local detail = zoomIndex >= Canvas.DETAIL_ZOOM
 	cached.layers.areas.Visible = not hidden.area
 	local points: { MapMarkers.Point } = {}
@@ -802,7 +869,7 @@ function Canvas.applyLayout(
 			entry.caption.Visible = false
 			-- EXP spots show their levels without the switch
 			if
-				(labels or entry.kind == "exp" or entry.kind == "room")
+				(labels or entry.kind == "exp" or entry.kind == "room" or entry.kind == "pass")
 				and entry.button.Visible
 				and entry.caption.Text ~= ""
 			then
@@ -886,6 +953,9 @@ export type View = { onlyRecommended: boolean, highlight: string?, profiles: boo
 -- change (S22: band of the nearest end of the range, "★" on recommended areas, dimmed others when only the
 -- recommended ones are wanted, a gold outline on the highlighted area). The plates' spots come from applyLayout.
 function Canvas.refresh(cached: Cached, level: number, view: View)
+	if cached.world or cached.neighbours then
+		refreshWorld(cached, level) -- S3
+	end
 	for _, entry in cached.areas do
 		local area = entry.area
 		local color = Theme.tint(LevelBand.COLORS[AreaAdvice.bandOf(area, level)])
@@ -980,7 +1050,7 @@ function paint(cached: Cached)
 		end
 		relief.Visible = content ~= nil
 	end
-	if not look and not cached.sketchLayer then
+	if not look and not cached.sketchLayer and not cached.world then
 		drawSketch(cached)
 	end
 	if cached.sketchLayer then
@@ -989,6 +1059,7 @@ function paint(cached: Cached)
 	if cached.groundLayer then
 		cached.groundLayer.Visible = look == nil and content == nil
 	end
+	paintWorld(cached) -- S3
 end
 
 local function paintAll()
@@ -1000,9 +1071,404 @@ artScope:Observer(UiArtState.Loaded):onChange(paintAll)
 artScope:Observer(IconState.Mode):onChange(paintAll)
 artScope:Observer(MapReliefState.Ready):onChange(paintAll)
 
+-- S3 open world (Logic/WorldMapView) -------------------------------------------------------------------------------
+-- the dark ground between the regions ("cold dusk": the plate's dark with a touch of night blue)
+local WORLD_GROUND = Theme.mix(Theme.tint(MAP.plate), Theme.tint(MAP.party), 0.14)
+local ROAD_LIGHT = Theme.tint(MAP.cluster) -- P9: a walked way, thick and light, over a dark edge
+local ROAD_EDGE = Theme.tint(MAP.plate)
+local ROAD_WIDTH = 7 -- studs: never thinner than this on the canvas (the way's floor is wider at close zooms)
+local FOG_COLOR = Theme.tint(MAP.worldBossCaption) -- pale icy mist
+local FOG_ALPHA = 0.42 -- transparency of the fog over an unreached region
+local NEIGHBOUR_DIM = 0.5 -- transparency of the shade over a neighbour region round a region's canvas
+local LOCKED_COLOR = Theme.tint(MAP.event) -- a pass over the character's level
+
+-- One straight piece of a road (a rotated bar between two canvas pixels).
+local function bar(parent: Instance, a: Vector2, b: Vector2, width: number, color: Color3, z: number)
+	local d = b - a
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromOffset((a.X + b.X) / 2, (a.Y + b.Y) / 2)
+	f.Size = UDim2.fromOffset(d.Magnitude + width, width)
+	f.Rotation = math.deg(math.atan2(d.Y, d.X))
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.ZIndex = z
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = f
+	f.Parent = parent
+end
+
+-- Canvas pixel of a world point on a canvas that shares the world.
+local function worldPixel(cached: Cached, wx: number, wz: number): Vector2
+	local origin = cached.origin or Vector2.zero
+	return Canvas.toPixel(cached, wx - origin.X, wz - origin.Y)
+end
+
+-- The walked ways as roads: a dark edge under a light middle, never thinner than ROAD_WIDTH studs on screen.
+local function drawRoads(cached: Cached, parent: Instance, z: number)
+	for _, road in WorldMapView.roads() do
+		local width = math.max(ROAD_WIDTH, road.half * 0.5) * cached.scale
+		local pts: { Vector2 } = {}
+		for _, p in road.pts do
+			table.insert(pts, worldPixel(cached, p[1], p[2]))
+		end
+		for i = 2, #pts do
+			bar(parent, pts[i - 1], pts[i], width + 3, ROAD_EDGE, z)
+		end
+		for i = 2, #pts do
+			bar(parent, pts[i - 1], pts[i], width, ROAD_LIGHT, z + 1)
+		end
+	end
+end
+
+-- A region's picture (its small relief, under it the biome's colour), or its sketch without the buildings where the
+-- map has no relief (the city). `parent` is a frame over the region's sketch square.
+local function regionPicture(cached: Cached, region: WorldMapView.Region, parent: Frame): ImageLabel?
+	local map = Maps.get(region.id)
+	parent.BackgroundColor3 = if map then MapSketch.background(map.biome) else WORLD_GROUND
+	parent.BackgroundTransparency = 0
+	if MapReliefState.wanted(region.id) then
+		MapReliefState.requestThumb(region.id)
+		local image = Instance.new("ImageLabel")
+		image.Name = "Relief"
+		image.Size = UDim2.fromScale(1, 1)
+		image.BackgroundTransparency = 1
+		image.ScaleType = Enum.ScaleType.Stretch
+		image.ZIndex = parent.ZIndex
+		image.Visible = false
+		image.Parent = parent
+		return image
+	end
+	local sketch = MapSketch.get(region.id)
+	if sketch then
+		local holder = Instance.new("Frame")
+		holder.Name = "Sketch"
+		holder.BackgroundTransparency = 1
+		holder.AnchorPoint = Vector2.new(0.5, 0.5)
+		holder.Position = UDim2.fromScale(0.5, 0.5)
+		holder.Size = UDim2.fromOffset(sketch.size.x * cached.scale, sketch.size.z * cached.scale)
+		holder.ZIndex = parent.ZIndex
+		holder.Parent = parent
+		MapSketch.draw(holder, sketch, cached.scale, function(kind: string): boolean
+			return kind ~= "building"
+		end)
+	end
+	return nil
+end
+
+-- A frame over a region's sketch square on a canvas that shares the world.
+local function squareFrame(
+	cached: Cached,
+	region: WorldMapView.Region,
+	parent: Instance,
+	name: string,
+	z: number
+): Frame
+	local corner = worldPixel(cached, region.cx - region.side / 2, region.cz - region.side / 2)
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.Position = UDim2.fromOffset(corner.X, corner.Y)
+	f.Size = UDim2.fromOffset(region.side * cached.scale, region.side * cached.scale)
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ZIndex = z
+	f.ClipsDescendants = true
+	f.Parent = parent
+	return f
+end
+
+local function textLabel(parent: Instance, name: string, font: Font, size: number, z: number): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.BackgroundTransparency = 1
+	l.FontFace = font
+	l.TextSize = size
+	l.TextColor3 = Theme.Paper.Text
+	l.TextStrokeColor3 = Theme.Shade
+	l.TextStrokeTransparency = 0.2
+	l.ZIndex = z
+	l.Active = false
+	l.Parent = parent
+	return l
+end
+
+-- P9: the passes, their level under them (Canvas.refresh adds the lock).
+local function passIcons(cached: Cached, layers: { [string]: Frame })
+	local origin = cached.origin or Vector2.zero
+	for _, pass in WorldMapView.passes() do
+		local entry = icon(
+			cached,
+			layers.icons,
+			"pass",
+			pass.id,
+			pass.x - origin.X,
+			pass.z - origin.Y,
+			MapSymbol.glyph("pass"),
+			"pass",
+			nil
+		)
+		entry.nameKey = `worldmap.pass.{pass.id}`
+	end
+end
+
+-- The world canvas (built once; nil with the open world off).
+local function buildWorld(): Cached?
+	if not WorldLayout.proto then
+		return nil
+	end
+	local started = os.clock()
+	local b = WorldMapView.bounds()
+	local sketch: MapSketch.Sketch = { size = { x = b.w, z = b.h }, shapes = {}, icons = {} }
+	local scale = Canvas.WORLD_SIZE / math.max(b.w, b.h, 1)
+	local canvas = Instance.new("Frame")
+	canvas.Name = `Map_{WorldMapView.WORLD}`
+	canvas.Size = UDim2.fromOffset(b.w * scale, b.h * scale)
+	canvas.BackgroundColor3 = WORLD_GROUND
+	canvas.BorderSizePixel = 0
+	local layers = {
+		terrain = layer(canvas, "Terrain", 1),
+		fog = layer(canvas, "Fog", 2), -- P3: under the roads (the roads stay clear through the fog)
+		roads = layer(canvas, "Roads", 3),
+		areas = layer(canvas, "Areas", 5),
+		names = layer(canvas, "Names", 6),
+		nodes = layer(canvas, "Nodes", 7),
+		icons = layer(canvas, "Icons", 7),
+		npcs = layer(canvas, "Npcs", 7),
+		clusters = layer(canvas, "Clusters", 8),
+	}
+	local cached: Cached = {
+		mapId = WorldMapView.WORLD,
+		canvas = canvas,
+		scale = scale,
+		sketch = sketch,
+		areas = {},
+		layers = layers,
+		icons = {},
+		npcIcons = {},
+		painted = nil,
+		sketchLayer = nil,
+		relief = nil,
+		groundLayer = nil,
+		clusters = {},
+		clusterButtons = {},
+		onCluster = nil,
+		world = true,
+		origin = Vector2.new(b.cx, b.cz),
+		regions = {},
+		neighbours = nil,
+	}
+	for _, region in WorldMapView.regions() do
+		local land = squareFrame(cached, region, layers.terrain, `Land_{region.id}`, 1)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = land
+		local relief = regionPicture(cached, region, land)
+		local fog = squareFrame(cached, region, layers.fog, `Fog_{region.id}`, 2)
+		fog.BackgroundColor3 = FOG_COLOR
+		fog.BackgroundTransparency = FOG_ALPHA
+		fog.Visible = false
+		local fogCorner = Instance.new("UICorner")
+		fogCorner.CornerRadius = UDim.new(0, 10)
+		fogCorner.Parent = fog
+		local fogStroke = Instance.new("UIStroke")
+		fogStroke.Color = FOG_COLOR
+		fogStroke.Thickness = 2
+		fogStroke.Parent = fog
+		-- the name plate: a button (opens the region) with the name and the levels, one screen size at every zoom
+		local at = worldPixel(cached, region.cx, region.cz)
+		local button = Instance.new("TextButton")
+		button.Name = `Region_{region.id}`
+		button.AnchorPoint = Vector2.new(0.5, 0.5)
+		button.Position = UDim2.fromOffset(at.X, at.Y)
+		button.Size = UDim2.fromOffset(240, 60)
+		button.BackgroundTransparency = 1
+		button.AutoButtonColor = false
+		button.Text = ""
+		button.ZIndex = 6
+		button.Parent = layers.names
+		local plateScale = Instance.new("UIScale")
+		plateScale.Parent = button
+		local name = textLabel(button, "Name", Theme.Fonts.Display, Theme.TextSize.Large, 7)
+		name.Size = UDim2.new(1, 0, 0, 30)
+		local sub = textLabel(button, "Sub", Theme.Fonts.BodyBold, Theme.TextSize.Small, 7)
+		sub.Position = UDim2.fromOffset(0, 32)
+		sub.Size = UDim2.new(1, 0, 0, 22)
+		table.insert(cached.regions :: { RegionEntry }, {
+			id = region.id,
+			land = land,
+			relief = relief,
+			fog = fog,
+			button = button,
+			name = name,
+			sub = sub,
+			scale = plateScale,
+		})
+	end
+	drawRoads(cached, layers.roads, 3)
+	passIcons(cached, layers)
+	outpostIcons(cached, layers)
+	paint(cached)
+	print(
+		`[WorldMap] world: static layer built in {math.floor((os.clock() - started) * 1000)} ms, {#canvas:GetDescendants()} objects`
+	)
+	return cached
+end
+
+-- The neighbours round a region's canvas (open world): their pictures dimmed, their roads and names.
+local function buildNeighbours(cached: Cached)
+	local here = WorldMapView.region(cached.mapId)
+	if not here then
+		return
+	end
+	cached.origin = Vector2.new(here.cx, here.cz)
+	local back = layer(cached.canvas, "Neighbours", 0)
+	local list: { NeighbourEntry } = {}
+	for _, region in WorldMapView.regions() do
+		if region.id == cached.mapId then
+			continue
+		end
+		local frame = squareFrame(cached, region, back, `Near_{region.id}`, 0)
+		local relief = regionPicture(cached, region, frame)
+		local shade = Instance.new("Frame")
+		shade.Name = "Shade"
+		shade.Size = UDim2.fromScale(1, 1)
+		shade.BackgroundColor3 = Theme.Shade
+		shade.BackgroundTransparency = NEIGHBOUR_DIM
+		shade.BorderSizePixel = 0
+		shade.ZIndex = 0
+		shade.Parent = frame
+		local wx, wz = WorldMapView.labelSpot(cached.mapId, region.id)
+		local at = worldPixel(cached, wx, wz)
+		local label = textLabel(back, `Name_{region.id}`, Theme.Fonts.Display, Theme.TextSize.Body, 0)
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromOffset(at.X, at.Y)
+		label.Size = UDim2.fromOffset(240, 26)
+		label.TextTransparency = 0.25
+		local labelScale = Instance.new("UIScale")
+		labelScale.Parent = label
+		table.insert(list, { id = region.id, relief = relief, label = label, scale = labelScale })
+	end
+	-- the roads past the region's own square (its own part lies under its terrain layer)
+	drawRoads(cached, back, 0)
+	cached.neighbours = list
+end
+
+-- S3: small pictures of the world's regions and a region's neighbours, once rendered.
+function paintWorld(cached: Cached)
+	for _, entry in (cached.regions or {}) :: { RegionEntry } do
+		local relief = entry.relief
+		if relief then
+			local content = MapReliefState.thumb(entry.id)
+			if content then
+				relief.ImageContent = content
+			end
+			relief.Visible = content ~= nil
+		end
+	end
+	for _, entry in (cached.neighbours or {}) :: { NeighbourEntry } do
+		local relief = entry.relief
+		if relief then
+			local content = MapReliefState.thumb(entry.id)
+			if content then
+				relief.ImageContent = content
+			end
+			relief.Visible = content ~= nil
+		end
+	end
+end
+
+-- S3: the world's region plates (names, levels in the band colour, fog) for the character now.
+function refreshWorld(cached: Cached, level: number)
+	local visited = State.Get({ "character", "visitedMaps" })
+	local here = State.Get({ "character", "location", "map" })
+	for _, entry in (cached.regions or {}) :: { RegionEntry } do
+		local region = WorldMapView.region(entry.id)
+		if not region then
+			continue
+		end
+		local fogged = WorldMapView.fogged(entry.id, if type(visited) == "table" then visited else nil, here, level)
+		entry.fog.Visible = fogged
+		entry.name.Text = Text.now(region.nameKey)
+		local band =
+			Theme.tint(LevelBand.COLORS[AreaAdvice.bandOf({ lv = { region.minLevel, region.maxLevel } } :: any, level)])
+		local levels = Text.now("worldmap.exp.lv", { min = region.minLevel, max = region.maxLevel })
+		entry.sub.Text = if fogged then Text.now("worldmap.world.fog", { levels = levels }) else levels
+		entry.sub.TextColor3 = if fogged then FOG_COLOR else band
+		entry.name.TextTransparency = if fogged then 0.15 else 0
+	end
+	for _, entry in (cached.neighbours or {}) :: { NeighbourEntry } do
+		local region = WorldMapView.region(entry.id)
+		if region then
+			entry.label.Text = Text.now(region.nameKey)
+		end
+	end
+	-- P9: a pass's level, with the lock while the character is under it
+	for _, entry in cached.icons do
+		if entry.kind ~= "pass" then
+			continue
+		end
+		for _, pass in WorldMapView.passes() do
+			if pass.id == entry.id then
+				local locked = WorldMapView.locked(pass, level)
+				local color = if locked then LOCKED_COLOR else Canvas.categoryColor("pass")
+				entry.color = color
+				entry.stroke.Color = color
+				entry.glyph.TextColor3 = color
+				if entry.caption then
+					entry.caption.Text = Text.now(
+						if locked then "worldmap.pass.locked" else "worldmap.pass.from",
+						{ level = pass.level }
+					)
+					entry.caption.TextColor3 = color
+				end
+			end
+		end
+	end
+end
+
+-- Draws a point of `mapId` (map-relative studs) on the canvas: its own map always, any open map on a canvas that
+-- shares the world (S3); nil where it cannot be drawn.
+function Canvas.project(cached: Cached, mapId: string?, x: number, z: number): Vector2?
+	if mapId == nil then
+		return nil
+	end
+	if mapId == cached.mapId then
+		return Canvas.toPixel(cached, x, z)
+	end
+	if not cached.origin or not WorldMapView.shares(cached.mapId, mapId) then
+		return nil
+	end
+	local wx, wz = WorldMapView.toWorld(mapId, x, z)
+	if not wx or not wz then
+		return nil
+	end
+	return worldPixel(cached, wx, wz)
+end
+
+-- Canvas pixel (zoom 1) -> world studs, on a canvas that shares the world (S3); nil elsewhere.
+function Canvas.worldOf(cached: Cached, pixel: Vector2): (number?, number?)
+	if not cached.origin then
+		return nil, nil
+	end
+	local origin = cached.origin :: Vector2
+	local x, z = MapSketch.fromPixel(cached.sketch, cached.scale, pixel)
+	return x + origin.X, z + origin.Y
+end
+
 -- Static layer of a map (cached), or nil when the map has no sketch yet.
 function Canvas.get(mapId: string): Cached?
 	local existing = cache[mapId]
+	if mapId == WorldMapView.WORLD then
+		if existing then
+			return existing
+		end
+		local built = buildWorld()
+		if built then
+			cache[mapId] = built
+		end
+		return built
+	end
 	if existing then
 		if existing.relief then
 			MapReliefState.request(mapId, true) -- a dropped picture is drawn again
@@ -1092,6 +1558,10 @@ function Canvas.get(mapId: string): Cached?
 	roomIcons(cached, layers) -- audit 2026-12-15
 	npcIcons(cached, layers)
 	nodeIcons(cached, layers)
+	if WorldLayout.isOpen(mapId) then
+		buildNeighbours(cached) -- S3
+		paint(cached)
+	end
 	local count = #canvas:GetDescendants()
 	print(`[WorldMap] {mapId}: static layer built in {math.floor((os.clock() - started) * 1000)} ms, {count} objects`)
 	cache[mapId] = cached

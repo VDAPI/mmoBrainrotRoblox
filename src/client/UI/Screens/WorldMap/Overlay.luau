@@ -400,7 +400,8 @@ function Overlay.new(scope: Scope): Api
 			local used = 0
 			if cached and type(marks) == "table" and not hidden.mark then
 				for index, mark in marks do
-					if mark.map == cached.mapId and used < #markButtons then
+					local p = Canvas.project(cached, mark.map, mark.x, mark.z) -- S3: any map sharing the canvas
+					if p and used < #markButtons then
 						used += 1
 						local button = markButtons[used]
 						local icon = MapMarks.get(mark.icon)
@@ -413,7 +414,6 @@ function Overlay.new(scope: Scope): Api
 						if stroke then
 							stroke.Color = glyph.TextColor3
 						end
-						local p = Canvas.toPixel(cached, mark.x, mark.z)
 						button.Position = UDim2.fromOffset(p.X, p.Y)
 						button:SetAttribute("Index", index)
 						button.Visible = true
@@ -442,16 +442,18 @@ function Overlay.new(scope: Scope): Api
 				end
 			end
 			local target = Fusion.peek(QuestTrack.Target)
-			local questOn = not hidden.objective
-				and target ~= nil
-				and target.map == cached.mapId
-				and target.x ~= nil
-				and target.z ~= nil
-				and Fusion.peek(QuestTrack.Tracked) == true
+			local questAt = if not hidden.objective
+					and target ~= nil
+					and target.x ~= nil
+					and target.z ~= nil
+					and Fusion.peek(QuestTrack.Tracked) == true
+				then Canvas.project(cached, target.map, target.x, target.z)
+				else nil
+			local questOn = questAt ~= nil
 			quest.Visible = questOn
 			questPlace.Visible = questOn and target ~= nil and target.place ~= nil
-			if questOn and target and target.x and target.z then
-				local p = Canvas.toPixel(cached, target.x, target.z)
+			if questAt and target then
+				local p = questAt
 				quest.Position = UDim2.fromOffset(p.X, p.Y)
 				if target.place then
 					questPlace.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
@@ -459,19 +461,18 @@ function Overlay.new(scope: Scope): Api
 				end
 			end
 			local event = State.Get({ "worldEvent" })
-			local eventDef = if not hidden.event
-					and type(event) == "table"
-					and event.map == cached.mapId
-				then WorldEvents.kindOf(event.kind)
+			local eventAt = if not hidden.event and type(event) == "table"
+				then Canvas.project(cached, event.map, event.x, event.z)
 				else nil
+			local eventDef = if eventAt and type(event) == "table" then WorldEvents.kindOf(event.kind) else nil
 			eventMarker.Visible = eventDef ~= nil
 			eventTime.Visible = eventDef ~= nil
 			local zone = if eventDef and type(event) == "table" then tonumber(event.zone) else nil
 			eventZone.Visible = zone ~= nil
-			if eventDef and type(event) == "table" then
-				local p = Canvas.toPixel(cached, event.x, event.z)
+			if eventDef and eventAt and type(event) == "table" then
+				local p = eventAt
 				if zone then
-					local edge = Canvas.toPixel(cached, event.x + zone, event.z)
+					local edge = Canvas.project(cached, event.map, event.x + zone, event.z) or p
 					local size = math.max(8, (edge - p).Magnitude * 2)
 					local tint = Theme.tint(eventDef.color)
 					eventZone.Position = UDim2.fromOffset(p.X, p.Y)
@@ -494,26 +495,30 @@ function Overlay.new(scope: Scope): Api
 				end
 			end
 			local shoal = State.Get({ "shoal" })
-			local shoalOn = not hidden.event and type(shoal) == "table" and shoal.map == cached.mapId
+			local shoalAt = if not hidden.event and type(shoal) == "table"
+				then Canvas.project(cached, shoal.map, shoal.x, shoal.z)
+				else nil
+			local shoalOn = shoalAt ~= nil
 			shoalMarker.Visible = shoalOn
 			shoalTime.Visible = shoalOn
-			if shoalOn and type(shoal) == "table" then
-				local p = Canvas.toPixel(cached, shoal.x, shoal.z)
+			if shoalAt and type(shoal) == "table" then
+				local p = shoalAt
 				shoalMarker.Position = UDim2.fromOffset(p.X, p.Y)
 				shoalTime.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
 				shoalTime.Text = Time.format(shoal.endsAt - Workspace:GetServerTimeNow())
 			end
 			-- S149b: the world boss's live state over its barrow
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
-			local bossHere = boss.map == cached.mapId
+			local bossAt = Canvas.project(cached, boss.map, boss.x, boss.z)
+			local bossHere = bossAt ~= nil
 			local live = bossHere and WorldBoss.markerLive(boss)
 			bossMarker.Visible = live
 			bossCross.Visible = live and (boss.state == "slain" or boss.state == "left")
 			bossRing.Visible = live and boss.state == "active"
 			bossBar.Visible = live and boss.state == "active"
 			bossCaption.Visible = bossHere
-			if bossHere then
-				local p = Canvas.toPixel(cached, boss.x, boss.z)
+			if bossAt then
+				local p = bossAt
 				bossMarker.Position = UDim2.fromOffset(p.X, p.Y)
 				bossMarker.TextTransparency = if boss.state == "warn"
 					then 0.4
@@ -548,13 +553,14 @@ function Overlay.new(scope: Scope): Api
 			local soon = WanderingMerchant.Data.schedule.warn[1]
 			local trading = now >= visit.startsAt
 			-- his caravan is a shop: the "shop" filter chip hides it too
-			local merchantHere = not hidden.shop
-				and visit.spot.map == cached.mapId
-				and (trading or visit.startsAt - now <= soon)
+			local merchantAt = if not hidden.shop and (trading or visit.startsAt - now <= soon)
+				then Canvas.project(cached, visit.spot.map, visit.spot.x, visit.spot.z)
+				else nil
+			local merchantHere = merchantAt ~= nil
 			merchantMarker.Visible = merchantHere
 			merchantCaption.Visible = merchantHere
-			if merchantHere then
-				local p = Canvas.toPixel(cached, visit.spot.x, visit.spot.z)
+			if merchantAt then
+				local p = merchantAt
 				merchantMarker.Position = UDim2.fromOffset(p.X, p.Y)
 				merchantMarker.TextTransparency = if trading then 0 else 0.4
 				merchantCaption.Position = UDim2.fromOffset(p.X, p.Y + 22 / zoomNow)
@@ -570,19 +576,30 @@ function Overlay.new(scope: Scope): Api
 				end
 			end
 			local guide = Fusion.peek(NavTarget.Target)
-			nav.Visible = guide ~= nil and guide.map == cached.mapId
-			if guide and guide.map == cached.mapId then
-				local p = Canvas.toPixel(cached, guide.x, guide.z)
+			local guideAt = if guide then Canvas.project(cached, guide.map, guide.x, guide.z) else nil
+			nav.Visible = guideAt ~= nil
+			if guideAt then
+				local p = guideAt
 				nav.Position = UDim2.fromOffset(p.X, p.Y - 22 / z)
 			end
 			local party = State.Get({ "party" })
 			local shown = 0
-			local map = Maps.get(cached.mapId)
-			if type(party) == "table" and map and not hidden.party then
+			-- S3: members on any map sharing the canvas (member.x / z are world studs)
+			if type(party) == "table" and not hidden.party then
 				for _, member in party.members do
-					if member.id ~= Players.LocalPlayer.UserId and member.map == map.id and shown < PARTY then
+					local memberMap = if type(member.map) == "string" then Maps.get(member.map) else nil
+					local p = if memberMap
+							and member.id ~= Players.LocalPlayer.UserId
+							and shown < PARTY
+						then Canvas.project(
+							cached,
+							memberMap.id,
+							member.x - memberMap.offset.x,
+							member.z - memberMap.offset.z
+						)
+						else nil
+					if p then
 						shown += 1
-						local p = Canvas.toPixel(cached, member.x - map.offset.x, member.z - map.offset.z)
 						partyMarkers[shown].Position = UDim2.fromOffset(p.X, p.Y)
 						partyIds[shown] = member.id
 						if selection and selection.kind == "party" and selection.id == tostring(member.id) then
@@ -601,14 +618,17 @@ function Overlay.new(scope: Scope): Api
 			-- P3 / P7: wanted players and remembered foes on the shown map
 			local pvpMarks = State.Get({ "pvpMarks" })
 			local usedPvp = 0
-			if type(pvpMarks) == "table" and map then
+			if type(pvpMarks) == "table" then
 				for _, mark in pvpMarks do
-					if mark.map == map.id and usedPvp < PVP_MARKS then
+					local markMap = if type(mark.map) == "string" then Maps.get(mark.map) else nil
+					local p = if markMap and usedPvp < PVP_MARKS
+						then Canvas.project(cached, markMap.id, mark.x - markMap.offset.x, mark.z - markMap.offset.z)
+						else nil
+					if p then
 						usedPvp += 1
 						local m = pvpMarkers[usedPvp]
 						local wanted = mark.kind == "wanted"
 						local color = if wanted then PVP_WANTED else PVP_FOE
-						local p = Canvas.toPixel(cached, mark.x - map.offset.x, mark.z - map.offset.z)
 						m.frame.Position = UDim2.fromOffset(p.X, p.Y)
 						m.glyph.Text = if wanted then "☠" else "❖"
 						m.glyph.TextColor3 = color
