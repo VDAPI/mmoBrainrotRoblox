@@ -1,8 +1,10 @@
 --!strict
 -- Walked ways of the open world (S1 prototype, Data/WorldLayout): the corridor of every way in WORLD studs, from the
--- city gate to the region's land. Shared by the terrain (the way's floor and walls), the region watcher (a point on a
--- way belongs to the nearer end, with hysteresis), the light/music blend (progress along the way) and the tests.
--- The terrain owners refine the points; keep the first point at the city gate and the last one inside the region.
+-- first map (a city gate, or a region's land: S2) to the last map's land. Shared by the terrain (the way's floor and
+-- walls), the region watcher (a point on a way belongs to the nearer end, with hysteresis), the light/music blend
+-- (progress along the way) and the tests.
+-- The terrain owners refine the points; keep the first point at the city gate (or on the first region's land) and the
+-- last one inside the last region's land.
 
 export type Way = {
 	id: string,
@@ -73,24 +75,64 @@ local WorldWays: { Way } = {
 		blend = { 0.3, 0.88 },
 	},
 	{
-		-- S2 stub (the passes agent owns the shape): Duskwood's east side -> Spalony Bród (a burnt ford over a canyon
-		-- river) -> Ashen's west side. Duskwood x -1376..576, Ashen x 724..2676 (Data/WorldLayout); lvl 45.
+		-- S2: Duskwood's east side -> Spalony Bród (a burnt ford over a canyon river) -> Ashen's west side (Duskwood x
+		-- -1376..576, Ashen x 724..2676, Data/WorldLayout; lvl 45). Point 1 stands on Duskwood's road to its old Ashen
+		-- arch, 2-4 run through the new canyon in its east rim, 5-9 the burnt canyon over the gap with the ford at 7,
+		-- 10-15 Ashen's old slot canyon (the Duskwood portal's), 16 Ashen's road on its land. The shape of the ground:
+		-- Data/Terrain/Passes, Logic/PassTerrain.
 		id = "spalony_brod",
 		from = "duskwood",
 		to = "ashen",
-		pts = { { 380, -2000 }, { 576, -2000 }, { 650, -2000 }, { 724, -2000 }, { 900, -2000 } },
+		pts = {
+			{ 300, -2518 },
+			{ 395, -2494 },
+			{ 455, -2468 },
+			{ 520, -2445 },
+			{ 572, -2400 },
+			{ 612, -2340 },
+			{ 668, -2306 },
+			{ 726, -2258 },
+			{ 752, -2190 },
+			{ 784, -2112 },
+			{ 822, -2094 },
+			{ 850, -2108 },
+			{ 882, -2090 },
+			{ 910, -2100 },
+			{ 978, -2100 },
+			{ 1030, -2100 },
+		},
 		half = 16,
-		blend = { 0.3, 0.7 },
+		-- from Duskwood's canyon mouth to the slot's
+		blend = { 0.12, 0.88 },
 	},
 	{
-		-- S2 stub: Ashen's north side -> Popielne Schody (ash stairs climbing to the snow) -> Frostpeak's south side.
-		-- Ashen z -3076..-1124, Frostpeak z -5244..-3260; lvl 70.
+		-- S2: Ashen's north side -> Popielne Schody (ash stairs climbing to the snow) -> Frostpeak's south side (Ashen z
+		-- -3076..-1124, Frostpeak z -5244..-3260; lvl 70). Point 1 stands on Ashen's mine road, 2-3 lead to the canyon
+		-- through its north rim, 4-12 the four switchbacks (hairpins 4-5, 6-7, 8-9, 10-11), 13-15 the stair down into
+		-- Frostpeak's south canyon, 16 its land by the Ice Watch's road.
 		id = "popielne_schody",
 		from = "ashen",
 		to = "frostpeak",
-		pts = { { 1200, -2900 }, { 1200, -3076 }, { 1200, -3170 }, { 1200, -3260 }, { 1200, -3450 } },
-		half = 16,
-		blend = { 0.3, 0.7 },
+		pts = {
+			{ 1224, -2660 },
+			{ 1270, -2770 },
+			{ 1300, -2860 },
+			{ 1420, -2905 },
+			{ 1430, -2965 },
+			{ 1260, -2985 },
+			{ 1250, -3045 },
+			{ 1420, -3065 },
+			{ 1430, -3125 },
+			{ 1260, -3145 },
+			{ 1250, -3205 },
+			{ 1400, -3235 },
+			{ 1420, -3300 },
+			{ 1400, -3380 },
+			{ 1380, -3460 },
+			{ 1340, -3570 },
+		},
+		half = 12,
+		blend = { 0.15, 0.85 },
 	},
 }
 

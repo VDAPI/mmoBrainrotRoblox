@@ -1,11 +1,14 @@
 --!strict
--- Open world S1 prototype (Data/WorldLayout `VaelOpenWorld`): writes what of a walked pass between the city and a
--- region no map writes (Logic/PassGap, Logic/PassTerrain; Wolf Gorge from the north-west gate to Duskwood):
---   * the terrain of the strip between the city's written square and the region's (TerrainWriter.writeRect; the
---     maps write the rest of the gorge themselves: Logic/TownTerrain and Logic/RegionTerrain lay the pass over
---     their own ground, so the three meet exactly),
---   * the invisible walls on the gorge's rims (PassTerrain.walls) in Workspace.World.Pass_<way id>,
---   * the gap in the city's square-edge wall (World/Build.boundary) between the gorge's walls.
+-- Open world S1 prototype (Data/WorldLayout `VaelOpenWorld`): writes what of a walked pass between two open maps no
+-- map writes (Logic/PassGap, Logic/PassTerrain; S1 Wolf Gorge from the city's north-west gate to Duskwood, S2
+-- Spalony Bród from Duskwood to Ashen and Popielne Schody from Ashen to Frostpeak):
+--   * the terrain of the strip between the two maps' written squares (TerrainWriter.writeRect; the maps write the
+--     rest of the pass themselves: Logic/TownTerrain and Logic/RegionTerrain lay the pass over their own ground, so
+--     the three meet exactly), with the pass's river where it crosses the strip,
+--   * the invisible walls on the pass's rims (PassTerrain.walls) and the burnt bridge's timbers by a ford
+--     (PassTerrain.props, grey placeholder parts) in Workspace.World.Pass_<way id>,
+--   * the gaps in both maps' square-edge walls (World/Build.boundary: the city's) between the pass's walls (a region
+--     with a free edge has no square wall; its rim walls across the pass's corridor are left out by RegionLayout).
 -- Called by WorldBuilder.buildLate after the startup build (the strip does not depend on any map's terrain: the
 -- maps' writes end where it starts) with a pause whenever the time slice is used, and again after an admin rebuild of
 -- a map it touches (WorldBuilder.rebuild clears the map's square grown by 200 studs, which reaches into the strip).
@@ -20,7 +23,7 @@ local Shared = ReplicatedStorage.Shared
 local Log = require(Shared.Util.Log)
 local PassGap = require(Shared.Logic.PassGap)
 local PassTerrain = require(Shared.Logic.PassTerrain)
-local Town = require(Shared.Data.Town)
+local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("PassWriter")
 
@@ -29,37 +32,63 @@ local PassWriter = {}
 PassWriter.WALL_TOP = 300 -- studs over the floor, like the maps' edge walls
 local TOP = 64 -- the strip's blocks are at least this tall (World/TerrainWriter `top`), more where the rock rises
 
--- Splits the city's square-edge walls (Build.boundary "Boundary" parts running along x) that cross the line
--- z = `edgeZ` between x `lo` and `hi`, keeping the pieces outside. Idempotent: a wall already cut there is left.
-local function cutEdge(cityFolder: Instance, edgeZ: number, lo: number, hi: number): number
+-- Splits a map's square-edge walls (Build.boundary "Boundary" parts, axis-aligned) on the line `axis` = `value`
+-- (axis "z": a north or south edge, the walls run along x; "x": an east or west edge, along z) between `lo` and `hi`
+-- along the edge, keeping the pieces outside. Idempotent: a wall already cut there is left.
+local function cutEdge(folder: Instance, axis: string, value: number, lo: number, hi: number): number
 	local cut = 0
-	for _, child in cityFolder:GetChildren() do
+	local alongX = axis == "z"
+	for _, child in folder:GetChildren() do
 		if not (child:IsA("BasePart") and child.Name == "Boundary") then
 			continue
 		end
 		local part = child :: BasePart
 		local size, pos = part.Size, part.Position
-		local alongX = size.X > size.Z and math.abs(part.CFrame.LookVector.Z) > 0.999
-		if not alongX or math.abs(pos.Z - edgeZ) > size.Z / 2 + 2 then
+		local square = math.abs(part.CFrame.LookVector.Z) > 0.999
+		local long = if alongX then size.X else size.Z
+		local thick = if alongX then size.Z else size.X
+		local across = if alongX then pos.Z else pos.X
+		local along = if alongX then pos.X else pos.Z
+		if not square or long <= thick or math.abs(across - value) > thick / 2 + 2 then
 			continue
 		end
-		local x1, x2 = pos.X - size.X / 2, pos.X + size.X / 2
-		if x2 <= lo or x1 >= hi then
+		local a1, a2 = along - long / 2, along + long / 2
+		if a2 <= lo or a1 >= hi then
 			continue
 		end
-		for _, piece in { { x1, math.min(lo, x2) }, { math.max(hi, x1), x2 } } do
+		for _, piece in { { a1, math.min(lo, a2) }, { math.max(hi, a1), a2 } } do
 			local len = piece[2] - piece[1]
 			if len > 1 then
+				local mid = (piece[1] + piece[2]) / 2
 				local copy = part:Clone()
-				copy.Size = Vector3.new(len, size.Y, size.Z)
-				copy.CFrame = CFrame.new((piece[1] + piece[2]) / 2, pos.Y, pos.Z)
-				copy.Parent = cityFolder
+				copy.Size = if alongX then Vector3.new(len, size.Y, size.Z) else Vector3.new(size.X, size.Y, len)
+				copy.CFrame = if alongX then CFrame.new(mid, pos.Y, pos.Z) else CFrame.new(pos.X, pos.Y, mid)
+				copy.Parent = folder
 			end
 		end
 		part:Destroy()
 		cut += 1
 	end
 	return cut
+end
+
+-- A charred timber of the burnt bridge (PassTerrain.props): a dark block from a to b.
+local function timber(folder: Folder, prop: PassTerrain.Prop)
+	local a = Vector3.new(prop.a[1], prop.a[2], prop.a[3])
+	local b = Vector3.new(prop.b[1], prop.b[2], prop.b[3])
+	local dir = b - a
+	if dir.Magnitude < 0.5 then
+		return
+	end
+	local up = if math.abs(dir.Unit.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
+	local p = Instance.new("Part")
+	p.Name = if prop.kind == "post" then "BurntPost" else "BurntBeam"
+	p.Anchored = true
+	p.Material = Enum.Material.Wood
+	p.Color = Color3.fromRGB(38, 31, 27)
+	p.Size = Vector3.new(prop.w, prop.w, dir.Magnitude)
+	p.CFrame = CFrame.lookAt((a + b) / 2, b, up)
+	p.Parent = folder
 end
 
 local function wall(folder: Folder, seg: { number })
@@ -128,20 +157,30 @@ function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
 				pace()
 			end
 		end
-		-- the city's square-edge wall opens between the gorge's walls (city offset 0 in the open world)
-		local edgeZ = -Town.city.size / 2
-		local lo, hi = pass.edgeGap(edgeZ)
-		local city = root:FindFirstChild("city")
+		for _, prop in pass.props() do
+			timber(folder, prop)
+		end
+		-- both maps' square-edge walls open between the pass's walls where they cross the squares' edges
 		local cut = 0
-		if lo and hi and city then
-			cut = cutEdge(city, edgeZ, lo, hi)
-		elseif pass.way.from == "city" then
-			log:warn(
-				"pass %s: no gap in the city's edge (walls %s, city folder %s)",
-				pass.id,
-				tostring(lo),
-				tostring(city)
-			)
+		for _, mapId in { pass.way.from, pass.way.to } do
+			local sq = WorldSeam.square(mapId)
+			local mapFolder = root:FindFirstChild(mapId)
+			if not sq or not mapFolder then
+				continue
+			end
+			local opened = false
+			local axes = { "z", "z", "x", "x" }
+			local lines = { sq.z - sq.half, sq.z + sq.half, sq.x - sq.half, sq.x + sq.half }
+			for i, axis in axes do
+				local lo, hi = pass.edgeGapAt(axis, lines[i])
+				if lo and hi then
+					cut += cutEdge(mapFolder, axis, lines[i], lo, hi)
+					opened = true
+				end
+			end
+			if not opened and mapId == "city" then
+				log:warn("pass %s: its walls cross no edge of the city's square", pass.id)
+			end
 		end
 		log:info(
 			"pass %s: %d blocks in %.2f s (WriteVoxels %.2f s), %d walls, %d edge walls cut",

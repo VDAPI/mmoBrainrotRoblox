@@ -42,7 +42,6 @@ local Swamp = require("@self/Swamp")
 local TerrainLayers = require("./TerrainLayers")
 local Thicket = require("@self/Thicket")
 local Witch = require("@self/Witch")
-local WorldLayout = require("../Data/WorldLayout")
 
 local o = Kit.o
 
@@ -82,20 +81,8 @@ local function dataClearings(e: Env.Env)
 	end
 	Env.clear(e, -690, -36, 9)
 	-- open world S1 prototype: the floor of a walked pass's canyon through the rim (Logic/PassTerrain) stays free
-	local offset = WorldLayout.offset("duskwood") or { x = 0, z = 0 }
-	for _, pass in PassTerrain.forMap("duskwood") do
-		local pts = pass.canyonWorld("duskwood")
-		for i = 1, #pts - 1 do
-			local a, b = pts[i], pts[i + 1]
-			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-			local steps = math.max(1, math.ceil(len / 12))
-			for k = 0, steps do
-				local wx, wz = a[1] + (b[1] - a[1]) * k / steps, a[2] + (b[2] - a[2]) * k / steps
-				local _, s = pass.near(wx, wz)
-				local x, z = wx - offset.x, wz - offset.z
-				Env.clear(e, x, z, pass.halfAt(s) + 8)
-			end
-		end
+	for _, c in PassTerrain.clearings("duskwood") do
+		Env.clear(e, c[1], c[2], c[3])
 	end
 	for _, c in e.T.crossings() do
 		Env.clear(e, c.x, c.z, c.span / 2 + 8)

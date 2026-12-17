@@ -35,6 +35,7 @@ local Maps = require("../Data/Maps")
 local Mouths = require("@self/Mouths")
 local Necropolis = require("@self/Necropolis")
 local Oasis = require("@self/Oasis")
+local PassTerrain = require("./PassTerrain")
 local Props = require("@self/Props")
 local Quest = require("@self/Quest")
 local Rng = require("./Rng")
@@ -95,6 +96,10 @@ local function dataClearings(e: Env.Env)
 	local anchors: { AreaTypes.QuestAnchor } = e.areas.questAnchors or {}
 	for _, anchor in anchors do
 		Env.clear(e, anchor.x, anchor.z, 4)
+	end
+	-- open world S2: the floor of a walked pass through the rim (Logic/PassTerrain) stays free
+	for _, c in PassTerrain.clearings("ashen") do
+		Env.clear(e, c[1], c[2], c[3])
 	end
 	for _, c in e.T.crossings() do
 		Env.clear(e, c.x, c.z, c.span / 2 + 8)

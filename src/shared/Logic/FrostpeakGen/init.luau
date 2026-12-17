@@ -32,6 +32,7 @@ local Lake = require("@self/Lake")
 local Maps = require("../Data/Maps")
 local Mouths = require("@self/Mouths")
 local Pass = require("@self/Pass")
+local PassTerrain = require("./PassTerrain")
 local Props = require("@self/Props")
 local Rng = require("./Rng")
 local RimScree = require("./WorldGen/RimScree")
@@ -86,6 +87,10 @@ local function dataClearings(e: Env.Env)
 		Env.clear(e, r.x, r.z, 10)
 	end
 	Env.clear(e, -690, -36, 9)
+	-- open world S2: the floor of a walked pass through the rim (Logic/PassTerrain) stays free
+	for _, c in PassTerrain.clearings("frostpeak") do
+		Env.clear(e, c[1], c[2], c[3])
+	end
 	for _, c in e.T.crossings() do
 		Env.clear(e, c.x, c.z, c.span / 2 + 8)
 	end

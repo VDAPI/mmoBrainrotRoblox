@@ -150,16 +150,21 @@ local function _optionalHeight(file: string, path: string): HeightFn?
 end
 
 -- Ground between two maps' squares along a way (world studs). One line per way once its terrain exists.
+local STRIPS = PassGap.all(true)
+local function stripHeight(id: string): HeightFn?
+	for _, gap in STRIPS do
+		if gap.pass.id == id then
+			return gap.height
+		end
+	end
+	return nil
+end
 local GAP_HEIGHT: { [string]: HeightFn? } = {
 	-- Wolf Gorge: the strip written between the city and Duskwood (Logic/PassGap, prototype layout)
-	wilczy_wawoz = (function(): HeightFn?
-		for _, gap in PassGap.all(true) do
-			if gap.pass.id == "wilczy_wawoz" then
-				return gap.height
-			end
-		end
-		return nil
-	end)(),
+	wilczy_wawoz = stripHeight("wilczy_wawoz"),
+	-- S2: the strips between Duskwood and Ashen, Ashen and Frostpeak
+	spalony_brod = stripHeight("spalony_brod"),
+	popielne_schody = stripHeight("popielne_schody"),
 }
 
 -- Whether a way's terrain is built on this branch (nil = ready, a string = why the height checks are pending).
@@ -196,6 +201,18 @@ local READY: { [string]: () -> string? } = {
 			return "the city's gorge overlay needs the prototype switch (covered by tests/passterrain.spec)"
 		end
 		return nil
+	end,
+	-- S2: both regions lay the pass over their ground only with the place's switch on (Lune: off); the seams, the
+	-- strip and the floor with the switch forced on are checked in tests/regionpass.spec
+	spalony_brod = function()
+		return if WorldLayout.proto
+			then nil
+			else "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
+	end,
+	popielne_schody = function()
+		return if WorldLayout.proto
+			then nil
+			else "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
 	end,
 }
 

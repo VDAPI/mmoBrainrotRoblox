@@ -9,6 +9,9 @@
 --     open neighbour's square is cut back to the seam (`blockClip`): each map writes exactly its own side of it. The
 --     blocks are 64 studs and do not all meet the seam on a block edge (the city's run -664 + 64 k, past 600 at 616),
 --     so a block is cut on the 4-stud voxel grid: nothing is left unwritten and no cell is written twice along it.
+--     S2: squares a little apart (Duskwood and Ashen 148 studs, Ashen and the Meadows 116) would both write their
+--     margins over the gap between them; each writes only up to the gap's middle line (`split`), the walked passes'
+--     strips (Logic/PassGap) fill what is left between the two writes.
 --   * invisible walls: the square's boundary walls (World/Build.boundary) open where a way (Data/WorldWays) crosses
 --     the edge (`edgeGaps`); a region's rim walls (Logic/MapRim) are clipped off the neighbour's square (`clipWalls`).
 
@@ -55,6 +58,40 @@ local function neighbours(mapId: string, on: boolean): { Square }
 	return out
 end
 
+-- S2: where the terrain of two open squares facing each other across a gap (or touching) is split: the axis that
+-- separates them ("x": one east of the other, "z": one north of the other) and the world line on it (the middle of
+-- the gap on the 4-stud grid, the same from both sides). nil when they do not face each other (corner to corner).
+export type Split = { axis: string, at: number }
+local function splitSquares(a: Square, b: Square): Split?
+	local overX = math.min(a.x + a.half, b.x + b.half) - math.max(a.x - a.half, b.x - b.half)
+	local overZ = math.min(a.z + a.half, b.z + b.half) - math.max(a.z - a.half, b.z - b.half)
+	local axis: string, lo: number, hi: number
+	if overZ > 0 and overX <= 0 then
+		axis = "x"
+		local first = if a.x < b.x then a else b
+		local second = if a.x < b.x then b else a
+		lo, hi = first.x + first.half, second.x - second.half
+	elseif overX > 0 and overZ <= 0 then
+		axis = "z"
+		local first = if a.z < b.z then a else b
+		local second = if a.z < b.z then b else a
+		lo, hi = first.z + first.half, second.z - second.half
+	else
+		return nil
+	end
+	return { axis = axis, at = math.floor((lo + hi) / 2 / 4 + 0.5) * 4 }
+end
+
+-- The split between two open maps under the layout (nil when either is not open or they do not face each other).
+function WorldSeam.split(aId: string, bId: string, on: boolean?): Split?
+	local layout = use(on)
+	local a, b = WorldSeam.square(aId, layout), WorldSeam.square(bId, layout)
+	if not a or not b then
+		return nil
+	end
+	return splitSquares(a, b)
+end
+
 -- Strict overlap of two world rectangles (touching edges do not overlap).
 local function _overlaps(ax1: number, az1: number, ax2: number, az2: number, sq: Square): boolean
 	return ax1 < sq.x + sq.half and ax2 > sq.x - sq.half and az1 < sq.z + sq.half and az2 > sq.z - sq.half
@@ -77,15 +114,37 @@ function WorldSeam.blockClip(mapId: string, on: boolean?): ClipFn?
 		return nil
 	end
 	local ox, oz, half = own.x, own.z, own.half
+	local splits: { [string]: Split } = {}
+	for _, sq in others do
+		local split = splitSquares(own, sq)
+		if split then
+			splits[sq.id] = split
+		end
+	end
 	return function(x0: number, z0: number, side: number): (number?, number, number, number)
 		local x1, z1, x2, z2 = x0, z0, x0 + side, z0 + side
 		if x1 >= -half and x2 <= half and z1 >= -half and z2 <= half then
 			return x1, z1, x2, z2 -- the map's own square is always written whole
 		end
 		for _, sq in others do
-			-- the neighbour's square in this map's coordinates
+			-- the neighbour's square in this map's coordinates, grown to the split line on the side facing this map
+			-- (S2: the gap between the squares is shared at its middle; touching squares split on their edge)
 			local n1, n2 = sq.x - sq.half - ox, sq.x + sq.half - ox
 			local m1, m2 = sq.z - sq.half - oz, sq.z + sq.half - oz
+			local split = splits[sq.id]
+			if split and split.axis == "x" then
+				if sq.x > ox then
+					n1 = math.min(n1, split.at - ox)
+				else
+					n2 = math.max(n2, split.at - ox)
+				end
+			elseif split and split.axis == "z" then
+				if sq.z > oz then
+					m1 = math.min(m1, split.at - oz)
+				else
+					m2 = math.max(m2, split.at - oz)
+				end
+			end
 			if x1 < n2 and x2 > n1 and z1 < m2 and z2 > m1 then
 				if m1 <= z1 and m2 >= z2 then
 					-- covers the block's whole depth: keep the side away from it

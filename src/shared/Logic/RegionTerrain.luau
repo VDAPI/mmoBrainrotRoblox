@@ -123,6 +123,7 @@ export type Info = {
 	bedMat: string?,
 	hole: number?, -- water level of an ice hole here
 	pass: number?, -- open world S1: weight of a walked pass over the ground here (Logic/PassTerrain; nil: none)
+	passWater: number?, -- open world S2: the surface of a pass's river here (Logic/PassTerrain `water`; nil: none)
 }
 
 export type Crossing = {
@@ -1840,6 +1841,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	-- Water surface over a column (nil when dry): streams (only as deep as their channel), lakes, marsh pools.
 	local function waterOf(h: number, info: Info): number?
+		if info.passWater then
+			return info.passWater
+		end
 		if info.hole then
 			return info.hole
 		end
@@ -2419,6 +2423,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			if w > 0 then
 				info.pass = w
 				h = over
+				-- S2: a pass's river runs over its floor (the water the pass's own strip writes, Logic/PassGap)
+				info.passWater = PassTerrain.waterOver(PASSES, x + OX, z + OZ, h)
 			end
 			return h, info
 		end
@@ -2431,22 +2437,29 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			end
 			return baseMaterial(x, z, h, slope, info)
 		end
-		-- the rim's walls in a pass's corridor, where the pass stands its own walls, go
+		-- the rim's walls in a pass's corridor, where the pass stands its own walls, go (S2: both ends alike, a pass
+		-- may run out of this map's rim as well as into it)
 		function T.passCut(segments: { { number } }): { { number } }
-			local out: { { number } } = {}
-			for _, seg in segments do
-				local mx, mz = (seg[1] + seg[3]) / 2 + OX, (seg[2] + seg[4]) / 2 + OZ
-				local keep = true
+			-- a point in a pass's corridor between its walls' ends (10 studs in from both)
+			local function covered(x: number, z: number): boolean
 				for _, pass in PASSES do
 					local walls = pass.shape.walls
 					local s0, s1 = pass.at(walls.from), pass.at(walls.to)
-					local d, s = pass.near(mx, mz)
-					if d < pass.halfAt(s) + walls.gap + 30 and s > s0 and s < s1 - 10 then
-						keep = false
-						break
+					local d, s = pass.near(x + OX, z + OZ)
+					if d < pass.halfAt(s) + walls.gap + 30 and s > s0 + 10 and s < s1 - 10 then
+						return true
 					end
 				end
-				if keep then
+				return false
+			end
+			-- a segment goes only when it lies wholly in a corridor (both ends and its middle): one reaching out of
+			-- it stays and meets the pass's walls where they begin (segments are up to 48 studs long)
+			local out: { { number } } = {}
+			for _, seg in segments do
+				local gone = covered(seg[1], seg[2])
+					and covered(seg[3], seg[4])
+					and covered((seg[1] + seg[3]) / 2, (seg[2] + seg[4]) / 2)
+				if not gone then
 					table.insert(out, seg)
 				end
 			end
