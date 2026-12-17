@@ -56,6 +56,7 @@ local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local Wagon = require(ReplicatedStorage.Shared.Logic.Wagon)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
+local WorldMapView = require(ReplicatedStorage.Shared.Logic.WorldMapView)
 
 type Spec = DetailCard.Spec
 type Section = DetailCard.Section
@@ -459,6 +460,47 @@ function Cards.outpost(ctx: Context, outpostId: string): Spec?
 	}
 end
 
+-- S3 (audit R01 mapa-okno P9): a pass of the open world: where it leads, its level (a warning while the character is
+-- under it), "Centre" on the higher region's side.
+local function passOf(id: string): WorldMapView.Pass?
+	for _, pass in WorldMapView.passes() do
+		if pass.id == id then
+			return pass
+		end
+	end
+	return nil
+end
+
+function Cards.pass(ctx: Context, passId: string): Spec?
+	local pass = passOf(passId)
+	local to = pass and Maps.get(pass.to)
+	if not pass or not to then
+		return nil
+	end
+	local locked = WorldMapView.locked(pass, ctx.level)
+	local color = Theme.readable(UiPalette.map.catCave, "paper", 3)
+	local lines: { DetailCard.Line } = {
+		{ text = T("worldmap.pass.leads", { from = mapName(pass.from), to = mapName(pass.to) }) },
+		if locked
+			then { text = T("worldmap.pass.low", { level = pass.level }), color = Theme.Paper.Warning, bold = true }
+			else {
+				text = T("worldmap.card.levels", { min = to.minLevel, max = to.maxLevel }),
+				color = bandColor({ to.minLevel, to.maxLevel }, ctx.level),
+				bold = true,
+			},
+	}
+	local x, z = pass.x - to.offset.x, pass.z - to.offset.z
+	return {
+		icon = "◆",
+		iconColor = color,
+		title = T(`worldmap.pass.{pass.id}`),
+		subtitle = `{T("worldmap.cat.pass")} · {T("worldmap.pass.from", { level = pass.level })}`,
+		accent = if locked then Theme.Paper.Warning else color,
+		sections = { { lines = lines } },
+		actions = { centreAction(ctx, to.id, x, z) },
+	}
+end
+
 function Cards.area(ctx: Context, mapId: string, areaId: string): Spec?
 	local data = Areas.byMap[mapId]
 	local area: Areas.Area? = nil
@@ -723,6 +765,8 @@ function Cards.build(ctx: Context, kind: string, id: string, extra: any?): Spec?
 		return Cards.portal(ctx, id)
 	elseif kind == "outpost" then
 		return Cards.outpost(ctx, id)
+	elseif kind == "pass" then
+		return Cards.pass(ctx, id) -- S3
 	elseif kind == "area" then
 		local options = type(extra) == "table" and extra or {}
 		return Cards.area(ctx, options.map or "", id)
@@ -766,6 +810,19 @@ function Cards.hint(kind: string, id: string, level: number, extra: any?): (stri
 		if outpost then
 			local open = Wagon.unlocked(outpost, State.Get({ "character", "quests" }))
 			return T(outpost.nameKey), T(if open then "wagon.map.open" else "wagon.row.closed")
+		end
+	elseif kind == "pass" then
+		local pass = passOf(id)
+		if pass then
+			return T(`worldmap.pass.{pass.id}`),
+				T(if WorldMapView.locked(pass, level) then "worldmap.pass.locked" else "worldmap.pass.from", {
+					level = pass.level,
+				})
+		end
+	elseif kind == "region" then
+		local map = Maps.get(id) -- S3: a region's name plate on the world view
+		if map then
+			return T(map.nameKey), T("worldmap.world.open")
 		end
 	elseif kind == "cave" then
 		local cave = Areas.caves.get(id)
