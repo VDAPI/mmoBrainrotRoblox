@@ -8216,3 +8216,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przy 50 graczach (Lune). Koszt serwera na potwora (Humanoid, fizyka, replikacja) jest niemierzalny w Lune, więc bez
   podnoszenia; `MonsterBudget.adapt` co minutę obniża limit o 50 (do 400), gdy AI > 4 ms na klatkę albo fizyka < 45 FPS,
   i oddaje poniżej 2,5 ms. `Combat.sleepRadius` usunięty. `/monsters` pokazuje budżet, czas przejścia i AI na klatkę.
+- **2026-12-17 miasto R07 w układzie** (uwagi właściciela z 17.12): targ na Wyspie w 3 rzędach straganów (13) z dwiema
+  alejkami po 12 i placykiem przed arkadą Sukiennic; brukowany Plac Sukienniczy przed halą i Cypel Sukienniczy za nią,
+  z tyłu hali Most Sukienniczy (model Mostu Kupieckiego, `BridgeModels` alias) do Zamkowej. Ratusz, stajnia i lombard
+  (`zbrojownia`, Bertold) to modele R07; lombard na rogu Rynku. Sala Chwały obok areny (zachód, front na Północną).
+  Krąg Kamieni Drogi z Teodorem przeniesiony z Bramy Kupieckiej na Rynek. Studnia z trawnika na wschodnim brzegu usunięta.
+  Lampy w Sukiennicach przygaszone (1.1). `export.py` nie pisze już portali bram (jeden świat).

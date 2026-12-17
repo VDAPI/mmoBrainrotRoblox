@@ -1188,9 +1188,10 @@ SPECS = {
         'interior': ((-37.2, -20.2, -1, 37.2, 20.2, 12), ['dach__', 'dach_gont', 'dach_listwy']),
         'nocollide': ('ciosy', 'fugi_ciosow', 'sadza', 'cien', 'markiza', 'sztandar', 'plotno', 'futra', 'gliny',
                       'owoce', 'przyprawy', 'zielenina', 'pieczec', 'kotara', 'iglica', 'wiazania'),
-        'lights': [point((-39.0, 0, 7.8), 18, 2), point((-20.0, -15.4, 6.4), 20, 2), point((16.0, -15.4, 6.4), 20, 2),
-                   point((-20.0, 15.4, 6.4), 20, 2), point((-12.0, 0, 10.7), 22, 2), point((-20.0, 0, 13.0), 24, 2),
-                   point((20.0, 0, 13.0), 24, 2), point((0, 0, 46.1), 30, 2, '#FFA05A')],
+        # 2026-12-17 (owner: "zbyt jasno w środku Sukiennic"): the hall's lamps dimmed to 1.1, shorter reach
+        'lights': [point((-39.0, 0, 7.8), 16, 1.4), point((-20.0, -15.4, 6.4), 16, 1.1),
+                   point((16.0, -15.4, 6.4), 16, 1.1), point((-20.0, 15.4, 6.4), 16, 1.1), point((-12.0, 0, 10.7), 18, 1.1),
+                   point((-20.0, 0, 13.0), 18, 1.1), point((20.0, 0, 13.0), 18, 1.1), point((0, 0, 46.1), 30, 2, '#FFA05A')],
         # Selma on the auction dais (2.4 over the nave), facing the west portal
         'npcs': {'auctioneer': ((-12.0, 0, 2.4), (-20.0, 0))},
         'core': [(-37.2, -20.2, 37.2, 20.2), (-43.2, -5.5, -37.2, 5.5), (-5.7, -30.3, 5.7, -20.2),

@@ -32,7 +32,7 @@ local BEFORE: { [string]: { any } } = {
 	["city.miraPlaza"] = { "city", 154, 91.6 },
 	-- 2026-12-16 (miasto-R03): the stable moved to Nadrzeczna with its stablemaster (was 243, 23)
 	-- R06 (plan B): the stable by the Merchants' Gate (was 260, 124); the Cathedral of Dawn's steps (was -118, -128)
-	["city.stable"] = { "city", 418, 88 },
+	["city.stable"] = { "city", 426.2, 96.6 }, -- 2026-12-17: the stablemaster in the R07 stable model
 	["city.temple"] = { "city", -128, 46 },
 	["duskwood.batRoost"] = { "duskwood", 616, -40 },
 	["duskwood.boneTree"] = { "duskwood", -540, 200 },

@@ -18021,3 +18021,10 @@ działał „kto pierwszy”, śpiące grupy trzymały miejsce 90 s.
 - Do zmierzenia w Studio (konto admina, `/monsters`, `/perf`): AI ms na klatkę i liczba potworów na kilku expowiskach
   naraz; „spawner pass of … ms” w Output przy przybyciu na pełne expowisko; czy grupy pojawiają się na oczach (wóz,
   marsz przez Łąki, obóz po zabiciu); limit po minucie wysokiego obciążenia (`monster cap 700 -> 650`).
+
+## 2026-12-17 miasto R07: układ po uwagach właściciela
+- Plan (`docs/miasto/tools/plan.py`, `export.py`, regen): targ w 3 rzędach, Plac i Cypel Sukienniczy, Most Sukienniczy,
+  modele ratusza, stajni, lombardu, Sala Chwały przy arenie, Krąg Kamieni na Rynku, studnia, ławki Rynku.
+- `tools/kit/bridge_models.py` + `Data/Town/BridgeModels.luau` (alias mostSukienniczy), `Data/Town/npcExtra.luau`
+  (rybaczka, cyrulik przy nowych straganach), `Data/Town/Models/city_clothhall_01.luau` (światła), testy town, npcplates,
+  questplace, cityseason; dane wiki.

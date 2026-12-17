@@ -20,14 +20,17 @@ local function angle(ax: number, az: number, bx: number, bz: number): number
 end
 
 T.describe("NPC places and plates (owner 2026-10-21)", function()
-	T.it("turns the Portal Master to the east gate", function()
+	T.it("puts the Portal Master in the Ring of the Waystones on the Rynek (owner 2026-12-17)", function()
 		local def = assert(Npcs.get("portalmaster"))
-		local gate = assert(Town.gate("meadows"))
-		local fx, fz = TownGeom.front(def.facing)
-		local dx, dz = gate.arrive[1] - def.position.x, gate.arrive[2] - def.position.z
-		-- facing the arrivals' landing point and the gate behind it within 30 degrees
-		T.expect(angle(fx, fz, dx, dz) < 30).toBe(true)
-		T.expect(angle(fx, fz, gate.x - def.position.x, gate.z - def.position.z) < 30).toBe(true)
+		local rynek
+		for _, q in Town.city.squares do
+			if q.id == "rynek" then
+				rynek = q
+			end
+		end
+		assert(rynek, "no Rynek")
+		T.expect(TownGeom.inPoly(rynek.poly, def.position.x, def.position.z)).toBe(true)
+		T.expect((Town.npcSpot("portalmaster") :: any).at).toBe("kamienie")
 	end)
 
 	T.it("shows a guard's plate only close by", function()

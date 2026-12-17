@@ -86,6 +86,9 @@ BRIDGES = [
     ('mostMlynski', 'city_bridge_mill_01', [(-36, 5), (-25, 6.5), (25, 6.5), (36, 3)], []),
     ('mostMaga', 'city_bridge_mage_01', 'mage', [(22, 26)]),
 ]
+# 2026-12-17 (owner: the Cloth Hall's back door led to nothing): the Cloth Bridge from the Isle's tip to Zamkowa is
+# the Merchants' Bridge again (same span 44, width 18, ends 4 / 3), sharing its model
+ALIASES = [('mostSukienniczy', 'mostKupiecki')]
 
 
 def simplify(pts, tol):
@@ -373,6 +376,8 @@ def write(items):
         lines.append('\t\t} :: { any },')
         lines.append('\t},')
     lines.append('}')
+    for alias, of in ALIASES:
+        lines.append('models.%s = models.%s' % (alias, of))
     lines.append('')
     lines.append('return models')
     with open(OUT, 'w') as f:

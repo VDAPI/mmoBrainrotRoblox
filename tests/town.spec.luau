@@ -533,7 +533,8 @@ T.describe("Town plan", function()
 		for _, k in Props.MARKET_KINDS do
 			kinds[k] = true
 		end
-		T.expect(#city.stalls >= 16).toBe(true)
+		-- 2026-12-17 (owner): three rows with wide aisles instead of four tight ones
+		T.expect(#city.stalls >= 12).toBe(true)
 		T.expect(#city.market >= 10 and #city.market <= 16).toBe(true)
 		local items: { { id: string, poly: { Vec2 } } } = {}
 		for _, st in city.stalls do

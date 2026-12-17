@@ -1710,5 +1710,6 @@ local models: { [string]: Types.TownBridgeModel } = {
 		} :: { any },
 	},
 }
+models.mostSukienniczy = models.mostKupiecki
 
 return models

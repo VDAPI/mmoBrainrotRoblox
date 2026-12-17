@@ -63,10 +63,10 @@ lines = ["--!strict",
          "local city: Types.City = {",
          f"\tsize = {P.SIZE},"]
 lines += ["\twall = " + lua(pts2(P.WALL)) + ","]
-lines += block("gates", [dict(id=g["id"], x=g["x"], z=g["z"], rot=g["rot"], out=list(g["out"]), portal=g["portal"],
-                              target=g["target"], arrive=list(g["arrive"])) for g in P.GATES],
-               "Gate towers on the wall line (PLAN §13); a portal field fills the passage of the four main gates until "
-               "the open world; arrive = landing point inside.")
+lines += block("gates", [dict(id=g["id"], x=g["x"], z=g["z"], rot=g["rot"], out=list(g["out"]), target=g["target"],
+                              arrive=list(g["arrive"])) for g in P.GATES],
+               "Gate towers on the wall line (PLAN §13); owner 2026-12-17: the gates open onto the walked roads (no "
+               "portal); target = the map the road leads to, arrive = a point just inside.")
 I = P.INSIDE
 O = P.OUTSIDE
 lines += ["\tterrain = {",

@@ -367,9 +367,19 @@ MODELS = [
     dict(id="arena", model="city_arena_01", x=260, z=-200, rot=270, blend=30, special=(80, 80, 0, 0),
          arena=dict(x=260, z=-200, exit=(275, -116)),
          note="the Ristalle on its terrace in the north-east, the fighters' gates west and east, the way out south"),
-    dict(id="placCzempionow", model="city_champions_01", x=212, z=-296, rot=180, blend=8, props=["arenaFame",
-                                                                                                    "tourneyFame"],
-         note="the Champions' Square before the Ristalle's north gate (its stair and boards face the arena)"),
+    # 2026-12-17 (owner: "Sala Chwały schowana za areną, obok niej wyglądałoby ładniej"): R07 exedra on the arena's
+    # west side, its colonnade's open front south on Północna, seen from Turniejowa on the way to the Ristalle
+    dict(id="placCzempionow", model="city_champions_01", x=130, z=-154, rot=180, blend=8, props=["arenaFame",
+                                                                                                "tourneyFame"],
+         note="the Champions' Square beside the Ristalle, its exedra open south to Północna"),
+    # R07 (owner 100): the town hall with the treasury (the banker inside), the stable under the Horseshoe and the
+    # pawnshop of Bertold the buyer (his old workshop had no stairs) on the Rynek's north-west corner
+    dict(id="ratusz", model="city_townhall_01", x=226, z=-58, rot=180, blend=8, special=(36, 28, 0, 0),
+         sign=(11, -28.5), note="the Town Hall with the Treasury on the Rynek's north side, its arcade south"),
+    dict(id="stajnia", model="city_stable_01", x=424, z=102, rot=0, blend=8, special=(34, 22, 0, 1.5),
+         sign=(-11.5, -12), note="the Stable under the Horseshoe on Karczemna, its gate north to the lane"),
+    dict(id="zbrojownia", model="city_pawnshop_01", x=128, z=-24, rot=180, blend=6, special=(20, 18, 0, -1),
+         sign=(6, -17), note="the Pawnshop of Bertold on the Rynek's north-west corner, its porch south"),
     dict(id="karczma", model="city_tavern_01", x=300, z=100, rot=0, blend=10, special=(30, 26, 0, 2.5),
          sign=(9.5, -25), note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
     dict(id="apteka", model="city_alchemy_01", x=-252, z=236, rot=0, blend=10, special=(22, 20, 0, -1),
@@ -391,8 +401,10 @@ MODELS = [
          note="the Square of the Four Paths at the foot of the castle, its stairs south down to the lower town"),
     dict(id="tablica", model="city_huntboard_01", x=176, z=-36, rot=0, blend=4, y=3.6, props=["questboard"],
          noSign=True, note="the Board under the Antlers on the north side of the market"),
-    dict(id="kamienie", model="city_waystones_01", x=404, z=28, rot=180, blend=6,
-         sign=(11.5, -18.5), note="the Ring of the Waystones inside the Merchants' Gate, its stairs on Ulica Kupiecka"),
+    # 2026-12-17 (owner: "Mistrz Portali Teodor powinien być na głównym dziedzińcu"; the Rynek "przestrzenny i pusty"):
+    # the Ring of the Waystones with Teodor moves from the Merchants' Gate to the Rynek's east side, its stairs west
+    dict(id="kamienie", model="city_waystones_01", x=234, z=16, rot=90, blend=6,
+         sign=(11.5, -18.5), note="the Ring of the Waystones on the Rynek east of the fountain, its stairs west"),
     dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0), **{"raise": True},
          note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
     dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
@@ -488,6 +500,8 @@ BRIDGES = [
     dict(id="mostKupiecki", name="Most Kupiecki", kind="stone", x=84, z=56, rot=90, len=44, w=18, y1=4, y2=3),
     dict(id="mostZamkowy", name="Most Zamkowy", kind="stone", x=15, z=-150, rot=90, len=66, w=12, y1=14, y2=4),
     dict(id="mostMlynski", name="Most Młyński", kind="wood", x=34, z=260, rot=96, len=72, w=16, y1=5, y2=3),
+    dict(id="mostSukienniczy", name="Most Sukienniczy", kind="stone", x=74, z=-66, rot=90, len=44, w=18, y1=4,
+         y2=3),
     dict(id="mostMaga", name="Most Maga", kind="stone", x=-152, z=-284, rot=90, len=66, w=7, y1=14, y2=22),
 ]
 
@@ -502,6 +516,13 @@ SQUARES = [
          poly=_clean([(-40, -62), (0.5, -62), (0.5, 42), (-40, 42)], _WET.buffer(1)), mat="Cobblestone"),
     dict(id="bulwarWschodni", name="Bulwar Sukienniczy Wschodni",
          poly=_clean([(39.5, -62), (80, -62), (80, 42), (39.5, 42)], _WET.buffer(1)), mat="Cobblestone"),
+    # 2026-12-17 (owner: "przy wejściu do Sukiennic nie ma wejścia, jest trawnik"; the back door led to nothing): the
+    # hall's south arcade opens on paving down to the market, its north door on a paved tip of the Isle and the
+    # Cloth Bridge to Zamkowa on the east bank
+    dict(id="placSukienniczy", name="Plac Sukienniczy",
+         poly=_clean([(-40, 26), (80, 26), (80, 46), (-40, 46)], _WET.buffer(1)), mat="Cobblestone"),
+    dict(id="cyplSukienniczy", name="Cypel Sukienniczy",
+         poly=_clean([(-50, -120), (90, -120), (90, -54), (-50, -54)], _WET.buffer(1)), mat="Cobblestone"),
     dict(id="placKatedralny", name="Plac Katedralny", poly=[(-160, 40), (-74, 40), (-74, 72), (-160, 72)],
          mat="Limestone"),
     dict(id="placCzempionow", name="Plac Czempionów",
@@ -519,15 +540,13 @@ SQUARES = [
 # ---------------------------------------------------------------- special buildings (generator)
 # The model-backed specials stand inside their model (MODELS `special`); the rest are the generator's.
 SPECIALS = [
-    dict(id="ratusz", kind="townHall", name="Ratusz ze Skarbcem", x=226, z=-56, w=36, d=28, rot=180),
-    dict(id="zbrojownia", kind="workshop", name="Skupiec", x=-160, z=-384, w=18, d=20, rot=180),
-    dict(id="stajnia", kind="stable", name="Stajnia i Stacja Wozów", x=424, z=104, w=36, d=22, rot=0),
     dict(id="mlyn", kind="watermill", name="Młyn Wodny", x=4, z=300, w=18, d=16, rot=90),
     dict(id="spichlerz", kind="granary", name="Spichlerz", x=200, z=330, w=24, d=34, rot=0),
     dict(id="wartownia", kind="guardhouse", name="Wartownia", x=432, z=10, w=20, d=16, rot=180),
 ]
 _KINDS = dict(kuznia="forge", donzon="keep", arena="arena", karczma="tavern", apteka="apothecary",
-              loza="hunterLodge", wieza="mageTower", hala="marketHall", swiatynia="temple", gildia="guildHall")
+              loza="hunterLodge", wieza="mageTower", hala="marketHall", swiatynia="temple", gildia="guildHall",
+              ratusz="townHall", stajnia="stable", zbrojownia="workshop")
 for _m in MODELS:
     sp = _m.get("special")
     if sp:
@@ -544,41 +563,41 @@ for _m in MODELS:
 # cross passage (z 108) stay open. Kinds: Data/Kit.stallKind (bread, cloth, pottery, fish, herbs, general); the
 # merchant and the backpacker keep their stalls as NPCs in front of the counter.
 STALL_W, STALL_D = 10, 5
-MARKET_AISLE = dict(x=20, half=6, z0=40, z1=134)  # the main aisle, the arcade to the market well
-MARKET_CROSS = dict(z=108, half=3.5)  # the cross passage, the main aisle to both lanes
+# 2026-12-17 (owner: "4 kolumny, mało miejsca, zrób 3 żeby były ścieżki"): three rows with two wide aisles, the middle
+# row starts lower so a small square stays open before the Cloth Hall's arcade (x 20, z 64..83)
+MARKET_AISLE = dict(x=20, half=6, z0=40, z1=134)  # kept for the hall's axis; the walkways are MARKET_WAYS
+MARKET_CROSS = dict(z=113, half=3.5)  # the cross passage, both aisles to both lanes
 MARKET_BRIDGES = dict(z=56, half=8)  # the way across the Isle between the Royal and the Merchants' Bridge
 # the walkways of the market as segments (a, b, width), exported as city.marketWays (tests/town.spec keeps every stall
 # and prop off them and walks them from the spawn)
 MARKET_WAYS = [
-    dict(id="aisle", a=(MARKET_AISLE["x"], MARKET_AISLE["z0"]), b=(MARKET_AISLE["x"], MARKET_AISLE["z1"]),
-         w=MARKET_AISLE["half"] * 2),
+    dict(id="aisleWest", a=(7, 64), b=(7, 134), w=12),
+    dict(id="aisleEast", a=(33, 64), b=(33, 134), w=12),
+    dict(id="front", a=(12, 72), b=(28, 72), w=14),  # the open square before the arcade
     dict(id="cross", a=(-14, MARKET_CROSS["z"]), b=(54, MARKET_CROSS["z"]), w=MARKET_CROSS["half"] * 2),
     dict(id="bridges", a=(-16, MARKET_BRIDGES["z"]), b=(62, MARKET_BRIDGES["z"]), w=MARKET_BRIDGES["half"] * 2),
 ]
 _STALL_ROWS = [
-    # (x of the row's middle, rot, z of its stalls)
-    (9.3, 300, [72, 85, 98, 118, 131]),  # inner west: counters east to the main aisle
-    (-2.1, 60, [72, 85, 98, 118, 131]),  # outer west: counters west to the west lane
-    (30.7, 60, [72, 85, 98, 118, 131]),  # inner east: counters west to the main aisle
-    (42.1, 300, [72, 85, 98, 118, 131]),  # outer east: counters east to the east lane
+    # (x of the row's middle, rots, z of its stalls); rot 300 = counter east, 60 = counter west (turned 30 deg north)
+    (-6, [300], [74, 88, 102, 124, 138]),  # west row: counters east to the west aisle
+    (20, [60, 300, 60], [88, 102, 124]),  # middle row: counters to both aisles in turn
+    (46, [60], [74, 88, 102, 124, 138]),  # east row: counters west to the east aisle
 ]
 _STALL_KINDS = {
-    # (row, index) -> id; the merchant and the backpacker by the main aisle nearest the bridges
+    # (row, index) -> id; the merchant and the backpacker at the heads of the outer rows by the bridge way
     (0, 0): "stall_merchant", (2, 0): "stall_backpacker",
     (0, 1): "stall_bread", (0, 2): "stall_cloth", (0, 3): "stall_fish", (0, 4): "stall_herbs",
     (2, 1): "stall_pottery", (2, 2): "stall_general", (2, 3): "stall_bread_2", (2, 4): "stall_cloth_2",
-    (1, 0): "stall_fish_2", (1, 1): "stall_herbs_2", (1, 2): "stall_pottery_2", (1, 3): "stall_general_2",
-    (3, 0): "stall_bread_3", (3, 1): "stall_cloth_3", (3, 2): "stall_pottery_3", (3, 3): "stall_fish_3",
-    (1, 4): "stall_herbs_3", (3, 4): "stall_general_3",
+    (1, 0): "stall_fish_2", (1, 1): "stall_herbs_2", (1, 2): "stall_pottery_2",
 }
 _STALL_COLOR = dict(merchant="#C8402E", backpacker="#2F6FB0", bread="#E0A030", cloth="#8E3E9E", pottery="#D06A2E",
                     fish="#2E9E7E", herbs="#5E8E3E", general="#A8843A")
 STALLS = []
-for _ri, (_rx, _rot, _zs) in enumerate(_STALL_ROWS):
+for _ri, (_rx, _rots, _zs) in enumerate(_STALL_ROWS):
     for _i, _z in enumerate(_zs):
         _id = _STALL_KINDS[(_ri, _i)]
         _kind = _id.split("_")[1]
-        _st = dict(id=_id, x=_rx, z=_z, rot=_rot, color=_STALL_COLOR[_kind])
+        _st = dict(id=_id, x=_rx, z=_z, rot=_rots[_i % len(_rots)], color=_STALL_COLOR[_kind])
         if _kind in ("merchant", "backpacker"):
             _st["npc"] = _kind
         STALLS.append(_st)
@@ -624,14 +643,12 @@ def market_poly(m, pad=0.0):
 _eo = GATE["east"]["out"]
 _et = (-_eo[1], _eo[0])
 NPCS = {
-    "banker": (226, -36, 180),
     "merchant": stall_front(STALL["stall_merchant"]),
     "backpacker": stall_front(STALL["stall_backpacker"]),
-    "fence": (-160, -368, 180),
     "guard1": (round(E_ARRIVE[0] + _et[0] * 16), round(E_ARRIVE[1] + _et[1] * 16), GATE["east"]["rot"]),
     "guard2": (round(E_ARRIVE[0] - _et[0] * 16), round(E_ARRIVE[1] - _et[1] * 16), GATE["east"]["rot"]),
 }
-NPC_AT = {"banker": "ratusz", "merchant": "stall_merchant", "backpacker": "stall_backpacker", "fence": "zbrojownia"}
+NPC_AT = {"merchant": "stall_merchant", "backpacker": "stall_backpacker"}
 # Master Eldwin (the oblivion scrolls) leaves the temple steps for the Cathedral of Dawn, opposite Brother Anzelm.
 # 2026-12-16 (Studio): both in the nave 5 studs off its axis, before the pillars (8.5 off), seen from the door.
 _tx, _tz = model_point(MODEL["swiatynia"], 5, 26)
@@ -674,7 +691,7 @@ def _boulders():
 MAGE_BOULDERS = _boulders()
 
 FOUNTAIN = (176, 20)
-WELLS = [(300, 180), (-300, 110), (120, -176), (-200, 260), (-380, -110), (104, 292), (238, 100)]
+WELLS = [(300, 180), (-300, 110), (-200, 260), (-380, -110), (104, 292), (238, 100)]
 
 # 2026-12-16 (Studio, plan B: the Rynek was a bare plain of sand before the spawn): its paving in three tones (the
 # square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska,
@@ -688,8 +705,8 @@ PAVING = [
 ]
 # kind: planter (a stone planter with a tree), bench (facing rot), Cart / Barrels / Crates (Data/Kit prop:market<Kind>)
 PLAZA = [
-    dict(kind="planter", x=222, z=12), dict(kind="planter", x=252, z=12), dict(kind="planter", x=222, z=40),
-    dict(kind="planter", x=252, z=40), dict(kind="bench", x=237, z=10, rot=180), dict(kind="bench", x=237, z=42, rot=0),
+    dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40), dict(kind="bench", x=176, z=44, rot=180),
+    dict(kind="bench", x=176, z=-8, rot=0), dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
     dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34), dict(kind="bench", x=152, z=20, rot=90),
     dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122), dict(kind="bench", x=128, z=122, rot=0),
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
