@@ -1,0 +1,97 @@
+--!strict
+-- The Whispering Meadows' hunting grounds as their monsters' homes (docs/zespol/swiat/PLAN.md §10, §11; owner
+-- 2026-12-15, 2026-12-16): the group rules of every ground in the open world (Data/WorldLayout; off = the live game
+-- keeps Logic/AreaSpawns' groups, sizes 1-4 and AreaSpawns.EXTRA_GROUPS). Read by Logic/GroundSpawns (the spawners),
+-- the Meadows set dressing (Logic/MeadowsGen/Grounds) and MonsterService (packs walking, ambushes).
+--
+-- Per ground: `groups` = every group of the ground (no extra copies on top), `sizes` = the size weights of its
+-- ordinary (roaming) groups, then its special groups, placed first so that Combat.packLeader's Elite leads the first:
+--   camp   = { kind, sizes, at = site, dx, dz }: a group that waits by its loot at a site of Data/Areas (bandits' chief,
+--            the goblins' hoard),
+--   packs  = { kind, sizes, count }: groups of one kind (the first member leads) walking a loop over the ground,
+--   ambush = { kind, sizes, pairs, road }: pairs of groups waiting at cover on both sides of a road of Data/Areas;
+--            attacking one side pulls the other.
+-- §11: 2-4 groups of 4-8 per hunting spot, about 1.5-2x the monsters of today (tests/meadowsgrounds.spec checks the
+-- ratio per ground from the mean sizes). Profiles keep their sense: exp grounds bigger groups, loot grounds smaller.
+
+export type Sizes = { [number]: number }
+export type Camp = { kind: string, sizes: Sizes, at: string, dx: number, dz: number }
+export type Packs = { kind: string, sizes: Sizes, count: number }
+export type Ambush = { kind: string, sizes: Sizes, pairs: number, road: number }
+export type Ground = {
+	groups: number,
+	sizes: Sizes,
+	camp: Camp?,
+	packs: Packs?,
+	ambush: Ambush?,
+}
+
+local SMALL: Sizes = { [4] = 45, [5] = 35, [6] = 20 } -- loot grounds: fewer, tougher monsters
+local MID: Sizes = { [4] = 40, [5] = 35, [6] = 25 }
+local BIG: Sizes = { [5] = 35, [6] = 35, [7] = 20, [8] = 10 } -- exp grounds
+local PACK: Sizes = { [4] = 25, [5] = 40, [6] = 35 } -- a leader and 3-5
+
+local GROUNDS: { [string]: Ground } = {
+	meadows_rabbitfields = {
+		groups = 10,
+		sizes = MID,
+		-- young wolves that broke the pasture fence, one pack (no Elite: the ground starts below packLeader.fromLevel)
+		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 1 },
+	},
+	meadows_wolfhills = {
+		groups = 10,
+		sizes = BIG,
+		packs = { kind = "wolf", sizes = PACK, count = 3 },
+	},
+	meadows_toadmire = { groups = 7, sizes = SMALL },
+	meadows_oldforest = {
+		groups = 10,
+		sizes = BIG,
+		packs = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, count = 1 }, -- a sounder rooting its way
+	},
+	meadows_crowfield = {
+		groups = 6,
+		sizes = MID,
+		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock over the field
+	},
+	meadows_banditroad = {
+		groups = 10,
+		sizes = MID,
+		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -12, dz = -6 },
+		-- road 1 = the merchant road, road 4 = the way south to the Smugglers' Hideout (Data/Areas meadows roads)
+		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
+	},
+	meadows_diggings = { groups = 7, sizes = SMALL },
+	meadows_goblincamp = {
+		groups = 9,
+		sizes = BIG,
+		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -14, dz = 6 },
+		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
+	},
+	meadows_bearridge = { groups = 7, sizes = SMALL },
+}
+
+-- How a pack walks (MonsterService): its centre moves at `speedShare` of its slowest member's walk
+-- (Combat.wanderSpeedMul x moveSpeed), rests `pause` seconds on every waypoint, members `spacing` studs apart.
+local PACK_WALK = table.freeze({
+	speedShare = 0.8,
+	pause = table.freeze({ min = 8, max = 16 }),
+	spacing = 5,
+	waypoints = 6, -- of a pack's loop (fewer where the ground does not allow them)
+	loop = table.freeze({ min = 55, max = 110 }), -- studs from the loop's centre to its waypoints
+})
+
+-- Ambush posts: studs from the road's edge to the waiting group, the least gap along the road between two pairs, and
+-- the aggro range of the waiting bandits (they watch the whole road from their cover; ordinary 12).
+local AMBUSH = table.freeze({
+	edge = 13,
+	gap = 90,
+	aggro = 26,
+})
+
+return table.freeze({
+	map = "meadows",
+	grounds = GROUNDS,
+	PACK_WALK = PACK_WALK,
+	AMBUSH = AMBUSH,
+})

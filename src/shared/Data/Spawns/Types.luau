@@ -17,6 +17,13 @@ export type Spawner = {
 	-- S134i: the Elite II hideout (Data/Areas lairs) of the spawner: its Elite II comes back without the map's
 	-- announcement, the Blood Moon, the Cloak of Luring and Auto Hunt leave its groups alone
 	lair: string?,
+	-- Open world (Logic/GroundSpawns, Data/MeadowsGrounds; none when it is off): the hunting ground's own group.
+	role: string?, -- "camp" | "pack" | "ambush" | "roam"; set = the ground owns the count (no extra copies)
+	sizes: { [number]: number }?, -- size weights of every spawn (in place of the area profile's)
+	kind: string?, -- every member is this kind (a camp, a pack, an ambush)
+	route: { { number } }?, -- a pack's closed loop, map-relative { x, z } waypoints (MonsterService walks it)
+	post: boolean?, -- waits at its point: no fresh place on respawn, no wandering (a camp, an ambush)
+	partner: string?, -- the ambush group across the road: a fight with one pulls the other
 }
 
 return nil

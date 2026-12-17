@@ -17824,3 +17824,14 @@ prowadzi do woźnicy. Na później: RegionWatcher nie zapisuje visitedMaps przy 
 - Pliki: `client/Util/FrameProbe.luau` (nowy), `client/Controllers/{TownDetail,WorldLife,MeadowsLife,Horizon,
   MonsterView,Decor,TownFx,CitySeason,WalkPerf,World,WorldPos,Ambience,RegionLight,FrostWeather}Controller.luau`,
   `client/UI/{MapReliefState,Screens/Hud/Minimap}.luau`, `shared/Logic/WorldPerf.luau`, `docs/zespol/swiat/S1-POMIAR.md`.
+## 2026-12-17 świat: expowiska Łąk jako dom potworów (noc/exp-laki)
+
+Tylko z `VaelOpenWorld` (testy budują z `on`): każde z 9 expowisk Łąk dostaje swoje sceny i grupy według PLAN §10–11.
+- Grupy: `Data/MeadowsGrounds` (zasady, moduł balansu z wpisem powodu), `Logic/GroundSpawns` (obozy, pętle watah,
+  pary zasadzek, kroki marszu, szyk), `Data/Spawns` (wołanie przy włączonym świecie), `Data/Spawns/Types` (pola `role`,
+  `sizes`, `kind`, `route`, `post`, `partner`), `Logic/AreaSpawns` (`placeOk`, `rollGroup` z rozmiarami i rodzajem).
+- Zachowanie: `MonsterService` (marsz watahy co sekundę w tempie najwolniejszego, zasadzka ciągnie partnera, posterunki
+  bez wędrówki, zasięg wypatrzenia zasadzki, brak dodatkowych kopii), `Entities/Monster` (`SetPackGoal`, `hold`).
+- Scenografia: `Logic/MeadowsGen/Grounds.luau` (planer: w prostokącie expowiska, poza drogami, wodą, posterunkami
+  i pętlami, na gruncie, w budżecie), `GroundProps.luau` (sceny), `MeadowsGen/init.luau` (`setOpenWorld` dla testów).
+- Test: `tests/meadowsgrounds.spec.luau` (nowy).

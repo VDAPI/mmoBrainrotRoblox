@@ -233,6 +233,18 @@ local function caveCircles(def: AreaTypes.MapAreas): { AreaTypes.Circle }
 	return caves
 end
 
+-- Open world (Logic/GroundSpawns): `groundOk` for any point of a region map, with its own road clearance (studs past
+-- a road's edge; an ambush waits close to its road).
+function AreaSpawns.placeOk(def: AreaTypes.MapAreas, x: number, z: number, road: number?): boolean
+	return not AreaSpawns.nearRoad(def.roads, x, z, road or AreaSpawns.ROAD_CLEARANCE)
+		and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
+		and not inCircles(def.avoid, x, z, 0)
+		and not inCircles(caveCircles(def), x, z, 0)
+		and not inCircles(AreaSpawns.reservedCircles(def), x, z, 0)
+		and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE)
+		and MapTerrain.walkable(def.map, x, z, AreaSpawns.CLIFF_CLEARANCE)
+end
+
 -- 2026-12-09 (owner: groups always come back on the same spots with the same sizes): every time a group of an area
 -- spawns, the server rolls a fresh place anywhere in its area (the same ground rules as the generated points, at least
 -- `gap` studs from the points in `taken`), a fresh size (the area profile's weights) and fresh members. The generated
@@ -270,9 +282,20 @@ end
 
 -- A fresh group of an area: its size from the profile's weights (GROUP_SIZE_WEIGHTS without one) and its members
 -- mixed from the area's kinds (the first is the main kind, the others repeat it 65 % of the time).
-function AreaSpawns.rollGroup(area: AreaTypes.Area, rng: Rng.Rng, weights: { [string]: number }?): { string }
+-- Open world (Logic/GroundSpawns): `sizes` replaces the profile's size weights, `kind` makes every member that kind.
+function AreaSpawns.rollGroup(
+	area: AreaTypes.Area,
+	rng: Rng.Rng,
+	weights: { [string]: number }?,
+	sizes: { [number]: number }?,
+	kind: string?
+): { string }
 	local profile = AreaProfiles.get(area.profile)
-	local count = rng:weighted(if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
+	local count =
+		rng:weighted(sizes or if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS) :: number
+	if kind then
+		return table.create(count, kind)
+	end
 	return members(area.kinds, count, rng, weights)
 end
 

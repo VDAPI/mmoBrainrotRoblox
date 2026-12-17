@@ -8078,3 +8078,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-17 (noc, wydajność klienta): ciężkie kroki klienta rozkładane na klatki z budżetem 2–3 ms (zwierzęta Boru
   i Łąk, pierścień horyzontu, śledzenie nowych potworów, dekoracje 1 kawałek / 1/8 s); TownFx animuje tylko listę
   części w promieniu (+64 st.) przebudowywaną co 0,25 s. `/walkperf` dopisuje do skoku, które kroki trwały w tej klatce.
+- 2026-12-17 (świat, expowiska Łąk, PLAN §10–11): każde expowisko Łąk to dom swoich potworów, tylko przy
+  `VaelOpenWorld`. Grupy z `Data/MeadowsGrounds` przez `Logic/GroundSpawns` (w `Data/Spawns`): liczba grup expowiska
+  6–10 bez kopii `EXTRA_GROUPS`, rozmiary 4–6 (loot, neutral, gold) i 5–8 (exp), średnio 1,6–1,9× potworów dziś; obóz
+  (posterunek, bez wędrówki) pierwszy, więc Elita `packLeader` prowadzi herszta bandytów i skarbiec goblinów; watahy
+  (wilki 3, dziki 1, kruki 1, gobliny 1, wilczki na Polanie 1) chodzą pętlą razem, pierwszy członek z przodu; dwie pary
+  zasadzek przy kupieckim trakcie (13 studów za krawędzią, zasięg wypatrzenia 26), atak na jedną stronę ciągnie drugą.
+- 2026-12-17 (świat, expowiska Łąk): scenografia expowisk to sceny z kodu (`Logic/MeadowsGen/Grounds` planuje,
+  `GroundProps` rysuje), klient-only bez kolizji (poza pniem drzewa wycia), bez świateł; budżet 650 części klienta
+  i 8 serwera na expowisko; `maxParts` Łąk bez zmian (serwer +3 części, drzewa ustępują scenom). Nic z krwią: kości
+  wybielone, padlina = kości i pióra, miód bursztynowy.

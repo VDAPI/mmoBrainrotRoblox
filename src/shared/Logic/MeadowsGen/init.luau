@@ -9,6 +9,7 @@
 --   * Camps: bandits and goblins, Quarry: the Old Quarry, Water: bridges, the ford, the waterfall, brook stones,
 --   * Dressing (W13-W14): the frosted tower stump, the fallen lintel, the upper falls, the hunting grounds' props and
 --     the road's rests,
+--   * Grounds (open world only, PLAN §10): each hunting ground dressed as its monsters' home (MeadowsGen/GroundProps),
 --   * Nature: rock outcrops and tree tiles (trees last: they keep clear of everything above).
 -- Also: gathering node placements by theme (`nodes`), the life points the client animates (`life`) and the big
 -- trees (`trees`, for the map's forest patches).
@@ -19,6 +20,7 @@ local AreaSpawns = require("./AreaSpawns")
 local Camps = require("@self/Camps")
 local Dressing = require("@self/Dressing")
 local FishingSpots = require("./FishingSpots")
+local Grounds = require("@self/Grounds")
 local Homes = require("@self/Homes")
 local Kit = require("@self/Kit")
 local KitSeat = require("./KitSeat")
@@ -31,6 +33,7 @@ local Rng = require("./Rng")
 local Tunnel = require("./WorldGen/Tunnel")
 local Water = require("@self/Water")
 local WorldKit = require("./WorldGen/Kit")
+local WorldLayout = require("../Data/WorldLayout")
 
 local MeadowsGen = {}
 
@@ -40,6 +43,21 @@ export type NodePlacement = { kind: string, x: number, z: number }
 
 local cache: { Build }? = nil
 local treeCache: { Nature.TreeInfo } = {}
+local nodeCache: { NodePlacement }? = nil
+-- tests: build as if the open world were on (true) or off (false); nil = the place's switch (Data/WorldLayout)
+local openOverride: boolean? = nil
+
+local function openWorld(): boolean
+	return if openOverride ~= nil then openOverride else WorldLayout.proto
+end
+
+-- Tests only: rebuild everything as if the open world were `on` (nil = back to the place's switch).
+function MeadowsGen.setOpenWorld(on: boolean?)
+	openOverride = on
+	cache = nil
+	nodeCache = nil
+	Grounds.reset()
+end
 
 -- Every Build of the Meadows in a fixed order (cached; identical on the server and every client).
 function MeadowsGen.all(): { Build }
@@ -59,6 +77,8 @@ function MeadowsGen.all(): { Build }
 	Water.caveCurtain(out) -- W21
 	Water.banks(out)
 	Dressing.all(out) -- W13-W14 part 2: the hunting grounds' props and the landmarks' details
+	-- open world (PLAN §10): every hunting ground dressed as its monsters' home (none when the prototype is off)
+	Grounds.all(out, openWorld())
 	for _, b in Nature.rocks() do
 		table.insert(out, b :: any)
 	end
@@ -221,8 +241,6 @@ local NODE_RULES: { NodeRule } = {
 		end,
 	},
 }
-
-local nodeCache: { NodePlacement }? = nil
 
 -- Places that must stay free of nodes: buildings, NPCs, quest objects, cave mouths, crossings, monster groups.
 local function blocked(x: number, z: number): boolean
