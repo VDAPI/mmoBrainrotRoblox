@@ -76,7 +76,7 @@ local LIST: { Outpost } = {
 		map = "duskwood",
 		nameKey = "outpost.duskwood_settlement.name",
 		npc = "wagoner_mirko",
-		spot = { x = -716, z = 76, facing = 0 },
+		spot = { x = -668, z = 94, facing = 0 }, -- 12-17 Studio: -716, 76 stood on the canyon wall, 24 above the wagon
 		wagon = { x = -690, z = 78, rot = 90 },
 		land = { x = -703, z = 66 },
 		quest = "wagon_duskwood",
@@ -88,7 +88,7 @@ local LIST: { Outpost } = {
 		map = "ashen",
 		nameKey = "outpost.ashen_oasis.name",
 		npc = "wagoner_tamir",
-		spot = { x = -716, z = 76, facing = 0 },
+		spot = { x = -668, z = 94, facing = 0 }, -- 12-17 Studio: -716, 76 stood on the canyon wall, 24 above the wagon
 		wagon = { x = -690, z = 78, rot = 90 },
 		land = { x = -703, z = 66 },
 		quest = "wagon_ashen",
