@@ -1,0 +1,60 @@
+{
+ "id": "postac-R05",
+ "tytul": "Garderoba od nowa: runda 5",
+ "obszar": "postac",
+ "data": "2026-12-17",
+ "opis": "Trzy kolejne stroje na smukłym ciele: najdroższy Wojownika i dwa startowe (Mag, Łowca). Czwarty, Pielgrzym dla Kapłana, jeszcze nie przeszedł krytyka i dojdzie w następnej rundzie. Głowa to goły klocek, twarze i fryzury dojdą w grze.",
+ "karty": [
+  {
+   "id": "postac.zelazny_lord",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Żelazny Lord (Wojownik)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Najdroższy strój Wojownika: władca w czernionej zbroi płytowej. Podpis: kolce na barkach i obojczykach, każdy innej długości, z kołnierzami ze starego mosiądzu, i pełna bordowa peleryna z nierówno poszarpanym dołem i mosiężną koroną nad mieczem. Drobiazgi: wąska bordowa szarfa, ciężka klamra z koroną, dwa łańcuchy na piersi, łańcuch na biodrze, nity o nierównym rozstawie, kolczuga w szczelinach, 4 nabiodrki. Rogaty hełm-korona to osobna część, w garderobie do zdjęcia.",
+   "zmiana": "Przeszedł 3 wersje (krytyk 4.0, na progu). Z dwóch wariantów wybrałem pełną pelerynę, a z drugiego wziąłem szarfę, bo przód był prawie samym czarnym żelazem. Krytyk chce jeszcze dłuższych kolców z jaśniejszymi czubkami (żeby podpis działał bez hełmu), wcięcia w talii i więcej mosiądzu z przodu.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Wojownika. Hełm chowa włosy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R05/zelazny_lord/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R05/zelazny_lord/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R05/zelazny_lord/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R05/zelazny_lord/v3_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.uczen_akademii",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Uczeń Akademii (Mag)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Startowy strój Maga, młody student: bordowa tunika do kolan w kształcie A. Podpis: trzywarstwowy kołnierz (krótka kapa poza barki, pergaminowy kołnierz z klapą i herbem akademii na plecach, stójka) i skórzana torba na plecach, z której nad lewym barkiem wachlarzem wystają zwoje, tuba na mapy i czerwone pieczęcie. Drobiazgi: kałamarz z piórem przy pasie, pióro za uchem, runiczna bransoleta, plakietka akademii, przypięte notatki, zapinka z łańcuszkiem, sznurowane buty z kokardami.",
+   "zmiana": "Przeszedł 2 wersje (krytyk 4.0, na progu). Z dwóch wariantów wybrałem bordo, bo butelkowa zieleń była za blisko Strażnika Lasu. Zwoje są dłuższe i szerzej rozłożone, żeby z kamery wychodziły nad bark. Krytyk chce jeszcze większej torby, zwojów w różnych tonach i żeby tuba z piórem nie wyglądały z przodu jak rogi.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Maga.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R05/uczen_akademii/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R05/uczen_akademii/v2_zblizenie_tyl.png",
+    "/mnt/project-files/zespol/postac/R05/uczen_akademii/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R05/uczen_akademii/v2_kamera_przod.png"
+   ]
+  },
+  {
+   "id": "postac.tropiciel",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Tropiciel (Łowca)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Startowy strój Łowcy, myśliwy z pogranicza: koniakowy skórzany kubrak z łapkami pod pasem i oliwkowa pelerynka z opuszczonym kapturem. Podpis: duży ciemny kołczan na skos pleców z mosiężnymi obręczami i wachlarz rdzawych lotek w paski nad lewym barkiem, plus dwa długie pióra bażancie. Drobiazgi: długi tłoczony karwasz łuczniczy z mosiężną płytką, nóż do skórowania z rękojeścią z poroża, zwój liny przy biodrze, sakwa, amulet z piórami, skórzane sztylpy sznurowane z boku, wysokie buty.",
+   "zmiana": "Przeszedł 3 wersje (krytyk 4.2). Lotki z kremowych zrobiły się rdzawe, żeby było je widać z kamery, a kołczan ciemniejszy od pelerynki. Owijacze i buty skopiowane ze Strażnika Lasu zamieniłem na własne sztylpy, pelerynka chłodniejsza. Krytyk chce jeszcze delikatniejszych ściegów i lżej opadającej pelerynki.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, stroje Łowcy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R05/tropiciel/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R05/tropiciel/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R05/tropiciel/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R05/tropiciel/v3_kamera_przod.png"
+   ]
+  }
+ ]
+}
