@@ -1,0 +1,21 @@
+v01 tris=18865 zmax=68.4 x=-38..38 y=-64..47
+Swiatynia_braz 344
+Swiatynia_jajo_rdzen 100
+Swiatynia_kamien 988
+Swiatynia_kamien_ciemny 658
+Swiatynia_kamien_jasny 954
+Swiatynia_krysztal 378
+Swiatynia_lod 312
+Swiatynia_ogien_zimny 750
+Swiatynia_pekniecie 456
+Swiatynia_plotno 30
+Swiatynia_posadzka 8
+Swiatynia_posag 1313
+Swiatynia_posag_ciemny 438
+Swiatynia_sigil_bursztyn 662
+Swiatynia_sigil_lod 2664
+Swiatynia_snieg 2834
+Swiatynia_zebro 3774
+Swiatynia_zebro_ciemne 1374
+Swiatynia_zelazo 648
+Swiatynia_zloto 180
