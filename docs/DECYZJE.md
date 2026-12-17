@@ -8055,3 +8055,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Poprawione tylko błędy selene, które blokowały krok wcześniej (`passterrain.spec` assert, 2 nieużywane funkcje).
 - 2026-12-16 (miasto, luau-lsp): plan B left 3071 lines of luau-lsp type errors (CI gate). Fixed in the city files: `x or {}` loops cast, Town paving typed `{ any }` and each generated row cast `:: any` (export.py block cast; luau-lsp types an array literal by its first row), Npcs noticeBoard position carries floor.
 - 2026-12-17 (Studio, miasto plan B): kamienie przy Skale Maga to rozciągnięte kule (szkielet), nie skrzynki; budynki „house-like” z Specials (młyn, spichlerz, wartownia, stajnia, warsztat) dostają slot `house:*` z kitu, bo z daleka (sam szkielet) wyglądały jak gołe bryły.
+- 2026-12-17 (świat S2, wozy): posterunek otwiera się na postać oddaniem zadania woźnicy („Oczyść szlak wozu”,
+  `Logic/Wagon.unlocked` = `quests.side.done`), bez osobnego stanu; stajnia w mieście otwarta od startu. Cena 10–60 złota
+  liniowo po odległości w świecie (400 → 10, 4400 → 60; pary S2: 11–59), zaciemnienie 3 s jako kanał podróży.
+- 2026-12-17 (świat S2, wozy): zadania wozu istnieją tylko w prototypie (`Quests.npcList`), więc budżet questów i
+  `MONSTER_EXP_MUL` się nie zmieniają; EXP = 0,12 expToNext (< 5% pasma poboczne). Po starcie otwartego świata dołączyć
+  je do budżetu `Side`.
+- 2026-12-17 (świat S2, wozy): Oaza Karawan dostaje nowego woźnicę (Tamir) przy zachodnim wejściu; Bogna zostaje na
+  Popielnej Drodze (61–69, jej łuk), bo posterunek na jej miejscu byłby dla 45 lvl za trudny do dojścia. Posterunki
+  Boru, Pustkowi i Szczytów stoją przy punkcie odrodzenia przy zachodnim wejściu (koło unikania, bez zmian spawnów).

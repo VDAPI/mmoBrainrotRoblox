@@ -58,6 +58,11 @@
 
 ## Niedokończone (kod)
 
+- **Wozy na posterunkach (świat S2, prototyp, 2026-12-17):** `Data/Outposts` (5 posterunków), zadania „Oczyść szlak
+  wozu” (`Data/Quests/Wagon`), `WagonService` + remote `WagonRide`, prosta lista `WagonWindow` i zaciemnienie 3 s
+  (`WagonController`). Tylko z `VaelOpenWorld`; poza Studio niesprawdzone. Brak: okno wozu i ikony na mapie (wątek mapy),
+  model wozu (zastępczy `QuestWagon` bez kolizji), zadania wozu poza budżetem questów do startu otwartego świata.
+
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
   `do_wgrania/postac-R02-poprawka` (3 warstwy: peleryny obu Strażników i kołczan, `POPRAWKA.txt`) czeka na wgranie.
   Klatki zewnętrzne pozostałych warstw nie obejmują wszystkich punktów (`raport.json`: do 0,1–0,28 studa, najwięcej

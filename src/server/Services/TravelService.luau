@@ -288,9 +288,16 @@ function TravelService.MarkVisited(player: Player, mapId: string)
 	end
 end
 
--- 5 s channel; on success consumes one `itemId` and runs `arrive`.
+-- 5 s channel (open world S2: `seconds` for the wagon's fade); on success consumes one `itemId` and runs `arrive`.
 -- `itemId` nil (S121, the VIP free return): nothing is consumed; every other rule is the stone's.
-local function channel(player: Player, itemId: string?, label: string, arrive: () -> ()): (boolean, string?)
+local function channel(
+	player: Player,
+	itemId: string?,
+	label: string,
+	arrive: () -> (),
+	seconds: number?
+): (boolean, string?)
+	local duration = seconds or CHANNEL_SECONDS
 	if ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
 	end
@@ -308,13 +315,13 @@ local function channel(player: Player, itemId: string?, label: string, arrive: (
 	channeling[player] = true
 	local start = root.Position
 	PlayerStateService.Set(player, { "travel" }, {
-		endsAt = Workspace:GetServerTimeNow() + CHANNEL_SECONDS,
-		duration = CHANNEL_SECONDS,
+		endsAt = Workspace:GetServerTimeNow() + duration,
+		duration = duration,
 		label = label,
 	})
 	Net.Fire(player, "Toast", label, nil, "info")
 	task.spawn(function()
-		local finish = os.clock() + CHANNEL_SECONDS
+		local finish = os.clock() + duration
 		while os.clock() < finish do
 			task.wait(0.1)
 			if tokens[player] ~= token then
@@ -345,6 +352,13 @@ local function channel(player: Player, itemId: string?, label: string, arrive: (
 		arrive()
 	end)
 	return true, nil
+end
+
+-- Open world S2 (WagonService): a ride's channel of `seconds` (the wagon's fade, Data/Outposts.FADE_SECONDS) with the
+-- stones' rules: refused while dead or by a travel guard (a ranked match), cancelled by moving, a hit or death (the
+-- client's fade follows the `travel` state); `arrive` runs only when it ends well. Nothing is consumed here.
+function TravelService.Ride(player: Player, seconds: number, label: string, arrive: () -> ()): (boolean, string?)
+	return channel(player, nil, label, arrive, seconds)
 end
 
 -- S121 (DESIGN-17 §2): the VIP free return to the city: the Stone of Return's channel without a stone (same

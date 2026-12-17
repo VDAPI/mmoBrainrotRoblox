@@ -17780,3 +17780,13 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 - Pliki: `tools/postac/roblox_b.py`, `tools/postac/stroje/{najemnik_polnocy,popielny_arcymag,wyrocznia,wydmowy_biegacz}*.py`,
   `art/zespol/postac/<id>/`, `src/shared/Data/{OutfitsB,Cosmetics}.luau`, `Localization/{pl,en}.luau`,
   `Util/AvatarBuild.luau`, testy `classlooks`, `wikidump`, `passterrain`, `openworld`, `Logic/WorldSeam.luau`, dane wiki.
+
+### swiat S2: wozy na posterunkach (2026-12-17)
+- 5 posterunków (stajnia w mieście, Posterunek Kupiecki, Osada Leśna, Oaza Karawan, Obóz Traperów), 4 nowych woźniców,
+  zadania „Oczyść szlak wozu” (8–12 zabić z expowisk przy drodze), przejazd za 10–60 złota z zaciemnieniem 3 s przez
+  `TravelService.Ride` (kanał: ruch, cios, śmierć, mecz rankingowy przerywa; walka i blokada PvP odmawiają). Tylko w
+  prototypie (`VaelOpenWorld`): bez niego gra bez zmian.
+- Pliki: `Data/{Outposts,Npcs,NpcLooks,NpcStyles}.luau`, `Data/Quests/{Wagon,init}.luau`, `Logic/Wagon.luau`,
+  `Net/Definitions.luau`, `server/Services/{WagonService,TravelService}.luau`, `client/Controllers/{WagonController,
+  NpcController}.luau`, `UI/Screens/WagonWindow.luau`, `Localization/{pl,en}.luau`, `tools/balance_reasons.luau`,
+  testy `outposts.spec` (nowy), `npclook.spec`.

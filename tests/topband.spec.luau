@@ -591,6 +591,7 @@ local SCREEN_GUIS: { [string]: number } = {
 	["src/client/Controllers/UiDevController.luau"] = 1,
 	["src/client/Controllers/WorldController.luau"] = 1,
 	["src/client/Controllers/FilmController.luau"] = 1, -- admin /film: the black screen between shots, not a message
+	["src/client/Controllers/WagonController.luau"] = 1, -- open world S2: the wagon ride's 3 s fade to black, not a message
 	["src/client/Vfx/Textures.luau"] = 1,
 	-- 2026-12-13: the letterbox bars and the boss's title card at the boss gates and the arrival (a cinematic, not a message)
 	["src/client/Vfx/Cinematic.luau"] = 1,

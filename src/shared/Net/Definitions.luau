@@ -234,6 +234,9 @@ local Definitions: { [string]: Definition } = {
 	MapMarkRemove = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
 	-- (inv index, map id or dungeon region, place id?) S22; owner 2026-12-09: a place on the map (Logic/StonePlaces)
 	UseMapStone = { kind = "function", dir = "c2s", rate = 1, args = { "integer", "string", "string?" } },
+	-- open world S2 (WagonService, Data/Outposts): (destination outpost id) a wagon ride from the outpost the player
+	-- stands at; the server checks the place, both ends open, the gold, combat and PvP, then fades 3 s and teleports
+	WagonRide = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 
 	-- Parties and dungeons (S09)
 	PartyInvite = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (character or player name)

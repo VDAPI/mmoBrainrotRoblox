@@ -5,7 +5,9 @@
 -- `services` are the buttons of the dialog window; their windows live on the client (NpcController).
 
 local Areas = require("./Areas")
+local Outposts = require("./Outposts")
 local Town = require("./Town")
+local WorldLayout = require("./WorldLayout")
 
 export type Service =
 	"shop" -- buy / sell / buyback (shop id below)
@@ -34,6 +36,7 @@ export type Service =
 	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
 	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
 	| "angler" -- owner 2026-12-15: the Master Angler, rods and their upgrades (AnglerService)
+	| "wagon" -- open world S2: an outpost's wagon to the other open outposts (Data/Outposts, WagonService; prototype)
 
 export type NpcDef = {
 	id: string,
@@ -359,7 +362,13 @@ townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "☀")
 townsfolk("fishwife", { body = "#3E6B5A", accent = "#C9B98A" }, "≈")
 townsfolk("innkeeper", { body = "#7A3E2A", accent = "#E8D8B0" }, "♪", { gossip = true })
 townsfolk("miller_widow", { body = "#4A4A52", accent = "#1E1E22" }, "⚙")
-townsfolk("stablemaster", { body = "#6B4A2B", accent = "#3A2A1A" }, "»", { services = { "talk", "mounts" } })
+-- open world S2 (Data/Outposts city_stable): in the prototype the stablemaster also runs the wagons
+townsfolk(
+	"stablemaster",
+	{ body = "#6B4A2B", accent = "#3A2A1A" },
+	"»",
+	{ services = if WorldLayout.proto then { "talk", "mounts", "wagon" } else { "talk", "mounts" } }
+)
 townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
 townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
@@ -536,8 +545,37 @@ regionfolk("frostpeak", "bonecarver_gunnar", "bonecarver", { body = "#5A5046", a
 regionfolk("frostpeak", "squire_asmund", "squire", { body = "#5E6670", accent = "#7A1F2B" }, "⬢")
 regionfolk("frostpeak", "scholar_vigdis", "scholar", { body = "#2E3A5A", accent = "#C9A45C" }, "§")
 
+-- Open world S2 (Data/Outposts): the wagoners of the new outposts. Every server and client knows them (`byId`, `get`:
+-- names, looks, the wiki-free texts), but only the prototype (Data/WorldLayout) puts them in `list`, so only there they
+-- stand in the world, show on the map and are placed by NpcService; the live game is unchanged.
+local OUTPOST_NPCS: { NpcDef } = {}
+for _, w in Outposts.WAGONERS do
+	local outpost = assert(Outposts.byId[w.outpost], `outpost {w.outpost}`)
+	table.insert(OUTPOST_NPCS, {
+		id = w.id,
+		map = outpost.map,
+		nameKey = `npc.{w.id}.name`,
+		greetingKey = `npc.{w.id}.greeting`,
+		services = { "talk", "wagon" },
+		position = { x = outpost.spot.x, z = outpost.spot.z },
+		facing = outpost.spot.facing,
+		colors = w.colors,
+		icon = w.icon,
+		lines = 3,
+		wiki = false,
+	})
+end
+if WorldLayout.proto then
+	for _, def in OUTPOST_NPCS do
+		table.insert(LIST, def)
+	end
+end
+
 local byId: { [string]: NpcDef } = {}
 for _, def in LIST do
+	byId[def.id] = def
+end
+for _, def in OUTPOST_NPCS do
 	byId[def.id] = def
 end
 
@@ -597,5 +635,6 @@ return table.freeze({
 	-- S102: NPCs of later sessions on region spots (exported for tests/story.spec)
 	regionfolk = regionfolk,
 	WANDERER = WANDERER, -- S159w (wandering merchant)
+	OUTPOST_NPCS = OUTPOST_NPCS, -- open world S2: the new outposts' wagoners (in `list` only in the prototype)
 	boards = table.freeze(BOARDS), -- owner 2026-12-15: every notice board's id (the city's first)
 })

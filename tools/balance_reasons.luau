@@ -155,6 +155,10 @@ local M = {
 		},
 		{ path = "Data/Quests/Side", omit = { "choices", "recall", "barks", "companion" } },
 		{ path = "Data/Quests/Weekly" },
+		-- open world S2: the wagoners' "Oczyść szlak wozu" (prototype only, Data/Quests init)
+		{ path = "Data/Quests/Wagon" },
+		-- open world S2: the wagons' fares and the fade (spots, wagons and landings are geometry)
+		{ path = "Data/Outposts", pick = { "PRICE", "FADE_SECONDS", "WAGON_RANGE" } },
 		{ path = "Data/Rarities", omit = LOOKS },
 		{ path = "Data/Recipes" },
 		{ path = "Data/Shops" },
@@ -12673,6 +12677,18 @@ local M = {
 			{
 				session = "2026-12-16",
 				why = "owner 2026-12-16 (round lowienie-R02, rated 100/90/88): fish weights and stars, Fish Atlas titles per spot, 3 daily orders at the Master Angler (gold x3 of the fish price, Essence Dust, no EXP)",
+			},
+		},
+		["Outposts:*"] = {
+			{
+				session = "2026-12-17",
+				why = "open world S2 (owner 2026-12-15 'wóz za drobne złoto', map audit: fade 3 s, 10-60 gold by distance): a ride costs 10 gold up to 400 studs, 60 from 4400, linear between (S2 pairs ~480-4350 studs = 11-59 gold); a 3 s fade channel; 16 studs reach to a wagon",
+			},
+		},
+		["Quests/Wagon:*"] = {
+			{
+				session = "2026-12-17",
+				why = "open world S2 (owner 2026-12-15): four wagon-road quests (levels 3, 21, 46, 71; 8-12 kills on the road's hunting grounds) paying 0.12 of expToNext and 0.25 of the base main-quest gold; prototype only, outside the side band split (under 5% of each band's side budget, tests/outposts.spec)",
 			},
 		},
 		["Rods:*"] = {
