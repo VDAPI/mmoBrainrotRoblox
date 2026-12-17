@@ -45,11 +45,13 @@ local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local NpcMarkState = require(script.Parent.Parent.Parent.NpcMarkState)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
+local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local WagonList = require(ReplicatedStorage.Shared.Logic.WagonList)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
 local Canvas = {}
@@ -72,7 +74,17 @@ function Canvas.step(step: number): number
 	return math.clamp(Canvas.BASE + step - 1, 1, #Canvas.ZOOMS)
 end
 
-export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss" | "exp" | "room"
+export type IconKind =
+	"npc"
+	| "portal"
+	| "outpost"
+	| "cave"
+	| "dungeon"
+	| "node"
+	| "lair"
+	| "worldboss"
+	| "exp"
+	| "room"
 
 export type Icon = {
 	kind: IconKind,
@@ -135,8 +147,18 @@ export type Cached = {
 	onCluster: ((event: string, index: number, input: InputObject?) -> ())?,
 }
 
-local PRIORITY: { [IconKind]: number } =
-	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, exp = 25, room = 22, npc = 20, node = 10 }
+local PRIORITY: { [IconKind]: number } = {
+	portal = 40,
+	outpost = 38,
+	cave = 40,
+	worldboss = 35,
+	dungeon = 30,
+	lair = 30,
+	exp = 25,
+	room = 22,
+	npc = 20,
+	node = 10,
+}
 local MAP = UiPalette.map
 local PLATE_COLOR = Theme.tint(MAP.plate)
 local CLUSTER_COLOR = Theme.tint(MAP.cluster)
@@ -324,6 +346,57 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				UiArt.mapIcon("portal")
 			)
 			entry.target = portal.target
+		end
+	end
+end
+
+-- Map thread (audit R01 teleporty P7): the outposts with a wagon (open world prototype only, Logic/WagonList.markers);
+-- one whose road is not cleared yet is dimmed (Canvas.applyMarks keeps it current with the character's quests).
+local OUTPOST_DIM = 0.55
+
+local function outpostTint(open: boolean): Color3
+	local color = Canvas.categoryColor("outpost")
+	return if open then color else Theme.mix(color, Theme.Paper.TextMuted, OUTPOST_DIM)
+end
+
+local function outpostIcons(cached: Cached, layers: { [string]: Frame })
+	for _, marker in WagonList.markers(cached.mapId, State.Get({ "character", "quests" })) do
+		local entry = icon(
+			cached,
+			layers.icons,
+			"outpost",
+			marker.id,
+			marker.x,
+			marker.z,
+			MapSymbol.glyph("outpost"),
+			"outpost",
+			nil,
+			outpostTint(marker.open)
+		)
+		entry.nameKey = marker.nameKey
+	end
+end
+
+local function recolorOutposts(cached: Cached)
+	local quests = State.Get({ "character", "quests" })
+	for _, entry in cached.icons do
+		if entry.kind ~= "outpost" then
+			continue
+		end
+		local open = false
+		for _, marker in WagonList.markers(cached.mapId, quests) do
+			if marker.id == entry.id then
+				open = marker.open
+			end
+		end
+		local color = outpostTint(open)
+		if color ~= entry.color then
+			entry.color = color
+			entry.stroke.Color = color
+			entry.glyph.TextColor3 = color
+			if entry.caption then
+				entry.caption.TextColor3 = color
+			end
 		end
 	end
 end
@@ -627,6 +700,7 @@ function Canvas.applyMarks(cached: Cached, marks: { [string]: NpcMarks.Mark })
 			UiArtState.retarget(entry.glyph, entry.art, entry.color)
 		end
 	end
+	recolorOutposts(cached) -- a wagon quest handed in opens its outpost
 end
 
 -- Symbols per category on this map (NPCs the character sees, areas), for the filter chips.
@@ -1011,6 +1085,7 @@ function Canvas.get(mapId: string): Cached?
 	paint(cached)
 	areaFrames(cached, layers)
 	portalIcons(cached, layers)
+	outpostIcons(cached, layers) -- map thread: the wagon outposts
 	lairIcons(cached, layers) -- S134i
 	worldBossIcon(cached, layers) -- S149b
 	expIcons(cached, layers) -- owner 2026-12-07

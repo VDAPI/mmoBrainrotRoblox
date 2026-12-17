@@ -71,6 +71,7 @@ NpcController.Guild = nil :: any
 NpcController.Market = nil :: any
 NpcController.Arena = nil :: any
 NpcController.Nav = nil :: any
+NpcController.Items = nil :: any -- ItemController (not a Dep: it depends on this controller)
 -- Target of the forge's upgrade tab ({ location, key }), set by dropping an item on the anvil.
 NpcController.UpgradeTarget = scope:Value(nil :: any)
 -- S134j: target of the forge's Transmute tab, set by dropping an item on its anvil.
@@ -729,8 +730,9 @@ local function registerWindows()
 			return AnglerWindow(s, { NpcId = NpcController.Current })
 		end,
 	})
-	-- open world S2 (Data/Outposts, WagonService): the wagon's destinations at an outpost; a ride closes the windows so
-	-- the 3 s fade (WagonController) is seen, the server checks it all again
+	-- open world S2 (Data/Outposts, WagonService): the travel window at an outpost (tabs Wóz / Kamienie, audit R01
+	-- teleporty P1 + P4); a ride closes the windows so the 3 s fade (WagonController) is seen, the server checks it all
+	-- again; a stone is used as from the backpack (ItemController.Use)
 	WindowManager.Register({
 		id = "wagon",
 		titleKey = "wagon.title",
@@ -738,6 +740,11 @@ local function registerWindows()
 		build = function(s)
 			return WagonWindow(s, {
 				NpcId = NpcController.Current,
+				UseStone = function(index: number)
+					if NpcController.Items then
+						NpcController.Items.Use(index)
+					end
+				end,
 				Ride = function(outpostId: string)
 					task.spawn(function()
 						if NetCall.invoke("WagonRide", outpostId) then
@@ -764,6 +771,7 @@ function NpcController.Init(registry)
 	NpcController.Market = registry.Get("MarketController")
 	NpcController.Nav = registry.Get("NavController")
 	NpcController.Arena = registry.Get("ArenaController")
+	NpcController.Items = registry.Get("ItemController") -- the travel window's stones tab (Use)
 	registerWindows()
 end
 

@@ -101,6 +101,7 @@ local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local WagonList = require(ReplicatedStorage.Shared.Logic.WagonList)
 local WanderingMerchant = require(ReplicatedStorage.Shared.Logic.WanderingMerchant)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
@@ -182,6 +183,7 @@ local PVP_FOE = UiPalette.zone.yellow
 local SKETCH_CATEGORY: { [string]: string } = { portal = "travel", cave = "cave", dungeon = "dungeon", node = "node" }
 local PRIORITY: { [string]: number } = {
 	travel = 40,
+	outpost = 38, -- map thread: an outpost with a wagon
 	cave = 40,
 	worldboss = 35,
 	dungeon = 30,
@@ -761,6 +763,19 @@ local function Minimap(scope: Scope, props: Props): Instance
 				art = UiArt.mapIcon("lair"),
 				p = MapSketch.toPixel(sketch, s, lair.x, lair.z),
 				priority = PRIORITY.lair,
+			})
+		end
+		-- map thread (audit R01 teleporty P7): the outposts with a wagon (open world prototype), the world map's ⊕; one
+		-- whose road is not cleared yet faded
+		for _, marker in WagonList.markers(id, State.Get({ "character", "quests" })) do
+			add({
+				hint = marker.nameKey,
+				key = `outpost:{marker.id}`,
+				category = "outpost",
+				glyph = MapMarkers.byId.outpost.glyph,
+				p = MapSketch.toPixel(sketch, s, marker.x, marker.z),
+				priority = PRIORITY.outpost,
+				faded = not marker.open or nil,
 			})
 		end
 		-- audit "Jaskinie" P1 (2026-12-15): in a cave the ★★ of the Elite IIs' fixed rooms (from the data, never whether

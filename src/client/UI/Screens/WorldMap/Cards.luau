@@ -40,6 +40,7 @@ local NpcMarkState = require(script.Parent.Parent.Parent.NpcMarkState)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local NpcQuests = require(script.Parent.Parent.Parent.NpcQuests)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Outposts = require(ReplicatedStorage.Shared.Data.Outposts)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -53,6 +54,7 @@ local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local Wagon = require(ReplicatedStorage.Shared.Logic.Wagon)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
 type Spec = DetailCard.Spec
@@ -418,6 +420,45 @@ function Cards.portal(ctx: Context, portalId: string): Spec?
 	}
 end
 
+-- Map thread (audit R01 teleporty P7): an outpost with a wagon: its name, whether its wagon runs for the character or
+-- which wagoner's quest opens it, the distance or route, "Idź do" (to its wagoner).
+function Cards.outpost(ctx: Context, outpostId: string): Spec?
+	local outpost = Outposts.byId[outpostId]
+	if not outpost then
+		return nil
+	end
+	local open = Wagon.unlocked(outpost, State.Get({ "character", "quests" }))
+	local color = Theme.readable(UiPalette.map.catTravel, "paper", 3)
+	local lines: { DetailCard.Line } = {
+		if open
+			then { text = T("wagon.map.open"), color = Theme.Paper.Success, bold = true }
+			else {
+				text = T("wagon.quest", { quest = T(`quest.{outpost.quest}.title`) }),
+				color = Theme.Paper.Warning,
+				bold = true,
+			},
+		whereLine(ctx, outpost.map, outpost.spot.x, outpost.spot.z),
+	}
+	local target: Target = {
+		map = outpost.map,
+		x = outpost.spot.x,
+		z = outpost.spot.z,
+		npc = outpost.npc,
+		kind = "outpost",
+		id = outpost.id,
+		labelKey = outpost.nameKey,
+	}
+	return {
+		icon = "⊕",
+		iconColor = color,
+		title = T(outpost.nameKey),
+		subtitle = `{T("worldmap.cat.outpost")} · {mapName(outpost.map)}`,
+		accent = if open then color else Theme.Paper.Rule,
+		sections = { { lines = lines } },
+		actions = moveActions(ctx, target, { centreAction(ctx, outpost.map, outpost.spot.x, outpost.spot.z) }),
+	}
+end
+
 function Cards.area(ctx: Context, mapId: string, areaId: string): Spec?
 	local data = Areas.byMap[mapId]
 	local area: Areas.Area? = nil
@@ -680,6 +721,8 @@ function Cards.build(ctx: Context, kind: string, id: string, extra: any?): Spec?
 		return Cards.npc(ctx, id)
 	elseif kind == "portal" then
 		return Cards.portal(ctx, id)
+	elseif kind == "outpost" then
+		return Cards.outpost(ctx, id)
 	elseif kind == "area" then
 		local options = type(extra) == "table" and extra or {}
 		return Cards.area(ctx, options.map or "", id)
@@ -717,6 +760,12 @@ function Cards.hint(kind: string, id: string, level: number, extra: any?): (stri
 		local target = portal and Maps.get(portal.target)
 		if target then
 			return T(target.nameKey), if isOpen(target.id) then levelsOf(target) else T("worldmap.soon")
+		end
+	elseif kind == "outpost" then
+		local outpost = Outposts.byId[id]
+		if outpost then
+			local open = Wagon.unlocked(outpost, State.Get({ "character", "quests" }))
+			return T(outpost.nameKey), T(if open then "wagon.map.open" else "wagon.row.closed")
 		end
 	elseif kind == "cave" then
 		local cave = Areas.caves.get(id)
