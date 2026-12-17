@@ -16434,4 +16434,14 @@ return {
 	["quest.wagon_frostpeak.progress"] = "Wilki jeszcze wyją. Wóz stoi.",
 	["quest.wagon_frostpeak.done"] = "Dolina cicha. Mój wóz jest twój, za drobne złoto.",
 	["quest.wagon_frostpeak.goal"] = "Pokonaj 12 potworów w Dolinie Lodowych Wilków.",
+	-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch (Data/FieldWatch)
+	["npc.fieldwatch.name"] = "Strażnik Pól",
+	["fieldwatch.kupiecka.name"] = "Strażnica przy Kupieckim Trakcie",
+	["fieldwatch.wawozu.name"] = "Strażnica pod Wąwozem",
+	["fieldwatch.wilcza.name"] = "Strażnica Wilcza",
+	["teleport.section.watch"] = "Strażnice pól",
+	["fieldwatch.shout.1"] = "Potwór przy polach! Do mnie!",
+	["fieldwatch.shout.2"] = "Bestia od Łąk! Pilnować miedzy!",
+	["fieldwatch.shout.3"] = "Hej, wracaj do lasu! Tu nie twoje!",
+	["fieldwatch.shout.4"] = "Uwaga na zbożu! Coś idzie od dziczy!",
 }

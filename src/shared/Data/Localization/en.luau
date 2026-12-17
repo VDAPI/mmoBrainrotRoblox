@@ -16436,4 +16436,14 @@ return {
 	["quest.wagon_frostpeak.progress"] = "The wolves still howl. The wagon stands still.",
 	["quest.wagon_frostpeak.done"] = "The valley is quiet. My wagon is yours, for a little gold.",
 	["quest.wagon_frostpeak.goal"] = "Defeat 12 monsters in Ice Wolf Valley.",
+	-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch (Data/FieldWatch)
+	["npc.fieldwatch.name"] = "Field Warden",
+	["fieldwatch.kupiecka.name"] = "Merchant Road Watchtower",
+	["fieldwatch.wawozu.name"] = "Gorge Road Watchtower",
+	["fieldwatch.wilcza.name"] = "Wolf Road Watchtower",
+	["teleport.section.watch"] = "Field watchtowers",
+	["fieldwatch.shout.1"] = "Monster by the fields! To me!",
+	["fieldwatch.shout.2"] = "A beast from the Meadows! Hold the field edge!",
+	["fieldwatch.shout.3"] = "Hey, back to the woods! Not yours!",
+	["fieldwatch.shout.4"] = "Watch the grain! Something's coming from the wild!",
 }

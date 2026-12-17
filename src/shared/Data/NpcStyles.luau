@@ -15,6 +15,8 @@
 -- ("R.x"); `gaze` is where the eyes go while it plays ({ yaw, pitch } from the body's front); `hold` keeps the last key
 -- until the layer lets go.
 
+local FieldWatch = require("../Logic/FieldWatch")
+
 local NpcStyles = {}
 
 export type HandTarget = { at: string, x: number, y: number, z: number, pole: { number }? }
@@ -1832,6 +1834,11 @@ local NPCS: { [string]: { [string]: any } } = {
 	-- the wandering merchant: his wagon stands behind him; a few paces to stretch the legs of the road
 	wanderer = { role = "merchant", pace = { span = 2.2, every = { 20, 40 }, axis = "side" } },
 }
+-- Owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch's guards stand as the city guards; a patrol walks its loop
+-- (FieldWatchController moves its root), so it keeps no sentry's beat of its own.
+for _, g in FieldWatch.guards() do
+	NPCS[g.id] = if g.kind == "patrol" then { role = "guard", pace = false } else { role = "guard" }
+end
 NpcStyles.NPCS = NPCS
 
 local resolved: { [string]: Style } = {}

@@ -285,6 +285,9 @@ local defs: { [string]: Def } = {
 	["ui.potion"] = d("potion drink gulp bubble", 0.5, 0, { ui = true }),
 	["ui.invite"] = d("short horn call invite", 0.45, 0, { ui = true, cooldown = 1 }),
 	["ui.boss.announce"] = d("distant war horn long", 0.55, 0, { ui = true, cooldown = 2 }),
+	-- owner 2026-12-17 (PLAN §14 "Straż pól"): a field watchtower's horn when a monster comes near the fields
+	-- (FieldWatchController, at the tower); borrows the world boss's horn a little higher until its own upload
+	["watch.horn"] = d("short hunting horn call from a watchtower", 0.55, 220, { cooldown = 4 }),
 	["ui.fish.bite"] = d("water splash with small bell ding", 0.7, 0, { ui = true }),
 	["ui.fish.catch"] = d("fish out of water splash flop", 0.6, 0, { ui = true }),
 	["ui.gathered"] = d("item gathered pickup pouch short", 0.45, 0, { ui = true }),
@@ -981,6 +984,7 @@ Sfx.applyUploads(defs, AudioIds)
 -- (tests/sfx.spec: rewards and alarms are not heard in combat).
 export type Fallback = { from: string, pitch: { number }? }
 Sfx.FALLBACK = table.freeze({
+	["watch.horn"] = { from = "vs_ui_worldboss_spawn_1", pitch = { 1.08, 1.12 } },
 	["ui.loot.rare"] = { from = "vs_ui_achievement_1", pitch = { 1.08, 1.08 } },
 	["ui.loot.legendary"] = { from = "vs_ui_worldboss_victory_1" },
 	["ui.boss.danger"] = { from = "vs_boss_phase_1", pitch = { 0.86, 0.86 } },
