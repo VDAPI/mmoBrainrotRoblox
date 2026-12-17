@@ -35,6 +35,10 @@
 --   * the Ice Watch: on the order's knoll, its gate where the lake road ends (facing west, the road's last stretch
 --     runs into it), the patrol road's square round it; stands for the generated walls, towers, gate and keep, the
 --     ghost of Brother Halgrim waits in its courtyard before the keep's door (Data/Areas frostpeak npcSpots).
+-- R06 (2026-12-17, owner-accepted):
+--   * the field watchtower (`fieldwatch_*`, Data/FieldWatch): at each of the three field watch sites, its gate across
+--     the road where it leaves the farmland for the wild, the walls either side, the tower beside the road; each piece
+--     on the ground under its own footprint. World/FieldWatchPosts leaves out a site's timber placeholder while it stands.
 
 local Types = require("@self/Types")
 
@@ -43,6 +47,7 @@ export type Geo = Types.Geo
 export type Pad = Types.Pad
 export type Piece = Types.Piece
 export type Fx = Types.Fx
+export type SetPiece = Types.SetPiece
 
 local GEO: { [string]: Geo } = {
 	world_windmill_01 = require("@self/Models/world_windmill_01") :: any,
@@ -56,13 +61,14 @@ local GEO: { [string]: Geo } = {
 	world_witch_hut_01 = require("@self/Models/world_witch_hut_01") :: any,
 	world_whisper_circle_01 = require("@self/Models/world_whisper_circle_01") :: any,
 	world_ice_watch_01 = require("@self/Models/world_ice_watch_01") :: any,
+	world_field_tower_01 = require("@self/Models/world_field_tower_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
 -- north side behind the stable's corner, the stable's open front to the road, board, campfire and signpost on the
 -- south side, all off the road's floor (the way's 16 studs at Ashen). The wagoner stands at (-37, -42) beside the
 -- wagon, a ride lands at (-37, -28) (Data/Outposts).
-local OUTPOST_PIECES: { { piece: string, at: { number }, yaw: number } } = {
+local OUTPOST_PIECES: { Types.SetPiece } = {
 	{ piece = "woz", at = { -27, -38 }, yaw = 0 },
 	{ piece = "stajnia", at = { -29, -16.5 }, yaw = 90 },
 	{ piece = "tablica", at = { 21, -10 }, yaw = 0 },
@@ -84,6 +90,49 @@ local function outpost(id: string, map: string, outpostId: string, x: number, z:
 		persistent = false,
 		gate = { width = 16, height = 14, approach = 30 },
 		pieces = OUTPOST_PIECES,
+	}
+end
+
+-- R06: the field watchtower (swiat.wieza-polna, Data/FieldWatch): the gate over the road where it leaves the fields
+-- (the placement itself: the road's middle under it, Blender -Y the fields' side towards the city, +Y the Meadows),
+-- the walls either side closing the road's floor (`wall`), the tower beside the road (moved 1.5 studs out from the art
+-- so its stair keeps off a walked way's floor; the left wall with it), the rest by site: the guards' shelter, the hay
+-- cart, the teleport stone (only where the site has a Map Stone place), the sheaves and the two lantern posts.
+local FIELD_WALLS: { Types.SetPiece } = {
+	{ piece = "wieza", at = { -25.5, 2 }, yaw = 0 },
+	{ piece = "mur_lewy", at = { -16.7, 0 }, yaw = 0, wall = true },
+	{ piece = "mur_prawy", at = { 17.9, 0 }, yaw = 0, wall = true },
+	{ piece = "mur_prawy2", at = { 31.9, 0 }, yaw = 0, wall = true },
+}
+
+local function fieldWatch(
+	site: string,
+	map: string,
+	land: string?,
+	x: number,
+	z: number,
+	rot: number,
+	extra: { Types.SetPiece }
+): Types.Placement
+	local pieces = table.clone(FIELD_WALLS)
+	for _, piece in extra do
+		table.insert(pieces, piece)
+	end
+	return {
+		id = `fieldwatch_{site}`,
+		model = "world_field_tower_01",
+		map = map,
+		role = "watch",
+		fieldWatch = site,
+		land = land,
+		world = { x = x, z = z },
+		rot = rot, -- the Meadows' side (+Y) along the road out of the fields
+		ground = { sink = 0.3 },
+		pads = {},
+		persistent = false,
+		-- the passage between the open leaves (13.8) under the chained lanterns (13.2)
+		gate = { width = 13, height = 13, approach = 30 },
+		pieces = pieces,
 	}
 end
 
@@ -249,6 +298,31 @@ local PLACEMENTS: { Placement } = {
 		sites = { "icewatchGate", "keep" },
 		spots = { "halgrim", "squire" }, -- Halgrim in the courtyard, Asmund outside by the gate's left brazier
 	},
+	-- R06: the field watch (Data/FieldWatch sites), each gate on its road's straight
+	-- the Merchant Road (way city_meadows 524, 41 -> 577, 51): the shelter and the cart south of the road clear of its
+	-- bend towards the city gate, the lantern posts and the sheaves on the Meadows' side
+	fieldWatch("kupiecka", "city", nil, 550.5, 46, 79.32, {
+		{ piece = "wartownia", at = { 23.5, -13.2 }, yaw = 0 },
+		{ piece = "woz", at = { 31, -27 }, yaw = 0 },
+		{ piece = "kamien", at = { -38, -12 }, yaw = 0 },
+		{ piece = "snopy", at = { -29, 21 }, yaw = 0 },
+		{ piece = "latarnia", at = { 18, 20 }, yaw = 0 },
+		{ piece = "latarnia2", at = { -18, 22 }, yaw = 0 },
+	}),
+	-- Podgórze's valley road (-500, -754 -> -440, -762), the gate west of Kamionka's fields
+	fieldWatch("wawozu", "meadows", "foothills", -486, -755.87, 277.6, {
+		{ piece = "wartownia", at = { 17.2, -13.2 }, yaw = 0 },
+		{ piece = "woz", at = { 25.5, -27 }, yaw = 0 },
+		{ piece = "snopy", at = { -20, -18 }, yaw = 0 },
+		{ piece = "latarnia", at = { 10.8, -26 }, yaw = 0 },
+		{ piece = "latarnia2", at = { -10.8, -26 }, yaw = 0 },
+	}),
+	-- Mill Vale's Wolf Road (-748, 760 -> -730, 810), south of the last strips: no cart (the downs rise west of it)
+	fieldWatch("wilcza", "meadows", "millvale", -733.6, 800, 19.8, {
+		{ piece = "wartownia", at = { 17.2, -13.2 }, yaw = 0 },
+		{ piece = "latarnia", at = { 10.8, -24 }, yaw = 0 },
+		{ piece = "latarnia2", at = { -10.8, 20 }, yaw = 0 },
+	}),
 }
 
 return table.freeze({

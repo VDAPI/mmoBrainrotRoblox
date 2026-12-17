@@ -178,8 +178,8 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 	if not pieces then
 		return out
 	end
-	local list: { { piece: string, at: { number }, yaw: number } } = { { piece = "brama", at = { 0, 0 }, yaw = 0 } }
-	local extra: { { piece: string, at: { number }, yaw: number } } = p.pieces or {}
+	local list: { WorldModelsData.SetPiece } = { { piece = "brama", at = { 0, 0 }, yaw = 0 } }
+	local extra: { WorldModelsData.SetPiece } = p.pieces or {}
 	for _, item in extra do
 		table.insert(list, item)
 	end
@@ -207,6 +207,9 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			gate = if isGate then p.gate else nil,
 			outpost = p.outpost,
 			piece = item.piece,
+			fieldWatch = p.fieldWatch,
+			land = p.land,
+			wall = item.wall,
 		}
 		table.insert(out, { placement = placement, place = place, geo = pgeo })
 	end
@@ -266,6 +269,18 @@ function WorldModels.replacedBuilds(mapId: string, present: (string) -> boolean)
 	return out
 end
 
+-- R06: the field watch site's model (Data/FieldWatch id), its pieces as WorldModels.active gives them (empty when no
+-- placement stands for the site).
+function WorldModels.fieldWatch(siteId: string): { { placement: Placement, place: Place, geo: Geo } }
+	local out = {}
+	for _, entry in WorldModels.active(true) do
+		if entry.placement.fieldWatch == siteId then
+			table.insert(out, entry)
+		end
+	end
+	return out
+end
+
 -- The world point (x, z) of the Blender point (bx, by) of a placed model.
 function WorldModels.point(place: Place, bx: number, by: number): (number, number)
 	return ModelFrame.point(place, bx, by)
@@ -306,8 +321,8 @@ function WorldModels.footprint(geo: Geo, place: Place): { { pts: { { number } },
 	return out
 end
 
--- Clearings { x, z, r } (map-relative) round the models standing on `mapId`'s ground: the region generators keep
--- trees, rocks and props off them. Empty with the prototype off.
+-- Clearings { x, z, r } (map-relative) round the models standing on `mapId`'s square (not on its lands): the region
+-- generators keep trees, rocks and props off them. Empty with the prototype off.
 function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 	local out: { { number } } = {}
 	local offset = WorldLayout.offset(mapId)
@@ -317,7 +332,8 @@ function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 	for _, entry in WorldModels.active(on) do
 		local p = entry.placement
 		local r = p.clear
-		if r and p.map == mapId then
+		-- R06: a model on a land (the field watch) stands outside its map's square: the land's own generator
+		if r and p.map == mapId and not p.land then
 			table.insert(out, { entry.place.x - offset.x, entry.place.z - offset.z, r })
 		end
 	end

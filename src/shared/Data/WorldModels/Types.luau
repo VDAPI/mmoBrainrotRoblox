@@ -55,7 +55,7 @@ export type Placement = {
 	id: string,
 	model: string,
 	map: string, -- the region it belongs to (Data/Maps id)
-	role: "landmark" | "backdrop" | "pass" | "outpost",
+	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch",
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,
@@ -86,8 +86,18 @@ export type Placement = {
 	-- at the placement itself (the road's middle under it): each at the gate frame's Blender point `at` turned by `yaw`
 	-- (degrees, counter-clockwise from above) on the ground under its own footprint
 	outpost: string?,
-	pieces: { { piece: string, at: { number }, yaw: number } }?,
+	pieces: { SetPiece }?,
 	piece: string?, -- an expanded piece's own placement (Logic/WorldModels.active)
+	-- R06 the field watch (role "watch"): the site (Data/FieldWatch id) whose tower the set is, the land (Data/Lands id)
+	-- it stands on (nil: the city's square), and for an expanded piece whether it is a wall run of the gate (`wall`):
+	-- the walls close the road's floor either side of the gate's passage (tests/fieldwatch.spec)
+	fieldWatch: string?,
+	land: string?,
+	wall: boolean?,
 }
+
+-- R05: one piece of a set's placement besides its gate: the gate frame's Blender point `at` it stands on, turned by
+-- `yaw` (degrees, counter-clockwise from above); R06 `wall`: a wall run of the gate (Placement.wall).
+export type SetPiece = { piece: string, at: { number }, yaw: number, wall: boolean? }
 
 return nil

@@ -93,9 +93,10 @@ def box(x, y, z, yaw=None):
     return {'kind': 'box', 'x': x, 'y': y, 'z': z, 'yaw': yaw}
 
 
-def ramp(x, y, z, base):
-    """y = (low end, high end), z = (height at the low end, at the high end)."""
-    return {'kind': 'ramp', 'x': x, 'y': y, 'z': z, 'base': base}
+def ramp(x, y, z, base, yaw=None):
+    """y = (low end, high end), z = (height at the low end, at the high end); `yaw` turns it about its centre (as a
+    box: degrees, counter-clockwise from above)."""
+    return {'kind': 'ramp', 'x': x, 'y': y, 'z': z, 'base': base, 'yaw': yaw}
 
 
 def cyl(c, r, z):
@@ -409,8 +410,8 @@ def collide_line(c):
         return '{ kind = "box", x = %s, y = %s, z = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
                                                              (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
     if k == 'ramp':
-        return '{ kind = "ramp", x = %s, y = %s, z = %s, base = %s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
-                                                                      num(c['base']))
+        return '{ kind = "ramp", x = %s, y = %s, z = %s, base = %s%s }' % (
+            vec(c['x']), vec(c['y']), vec(c['z']), num(c['base']), (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
     return '{ kind = "cyl", c = %s, r = %s, z = %s }' % (vec(c['c']), num(c['r']), vec(c['z']))
 
 
@@ -708,15 +709,16 @@ def to_local(piece, p):
     return (dx * math.cos(yaw) - dy * math.sin(yaw), dx * math.sin(yaw) + dy * math.cos(yaw), p[2] - o[2])
 
 
-def split_outpost(objs):
-    """Every (piece, material) its own object "posterunek_<piece>_<material>", in the art's layout."""
+def split_set(objs, prefix, owner_of):
+    """Every (piece, material) its own object "<prefix>_<piece>_<material>", in the art's layout; `owner_of(piece, c)`
+    is the piece a face of the art object `<prefix>_<piece>` (centre `c`) goes to."""
     buckets = {}
     for ob in objs:
-        piece = ob.name.replace('posterunek_', '').split('.')[0]
+        piece = ob.name[len(prefix) + 1:].split('.')[0] if ob.name.startswith(prefix + '_') else ob.name
         mw = ob.matrix_world
         me = ob.data
         for poly in me.polygons:
-            owner = prop_owner(mw @ poly.center) if piece == 'rekwizyty' else piece
+            owner = owner_of(piece, mw @ poly.center)
             key = (owner, me.materials[poly.material_index].name)
             buckets.setdefault(key, {}).setdefault(ob.name, []).append(poly.index)
     out = []
@@ -735,18 +737,23 @@ def split_outpost(objs):
             bm.free()
             whole.from_mesh(tmp)
             bpy.data.meshes.remove(tmp)
-        new = bpy.data.meshes.new('posterunek_%s_%s' % (owner, mat))
+        new = bpy.data.meshes.new('%s_%s_%s' % (prefix, owner, mat))
         whole.to_mesh(new)
         whole.free()
         new.materials.append(bpy.data.materials[mat])
         for poly in new.polygons:
             poly.material_index = 0
-        nob = bpy.data.objects.new('posterunek_%s_%s' % (owner, mat), new)
+        nob = bpy.data.objects.new('%s_%s_%s' % (prefix, owner, mat), new)
         bpy.context.scene.collection.objects.link(nob)
         out.append(nob)
     for ob in objs:
         bpy.data.objects.remove(ob)
     return out
+
+
+def split_outpost(objs):
+    """Every (piece, material) its own object "posterunek_<piece>_<material>", in the art's layout."""
+    return split_set(objs, 'posterunek', lambda piece, c: prop_owner(c) if piece == 'rekwizyty' else piece)
 
 
 def build_outpost(name):
@@ -797,6 +804,188 @@ def build_outpost(name):
           [round(v, 1) for v in hi])
 
 
+# ------------------------------------------------------------------------------------------------ the field watchtower
+# swiat.wieza-polna v01 (R06, owner-accepted 2026-12-17): the city watch's outpost where the grain fields meet the
+# Meadows, one Import 3D file the game places at the three field watch sites (Data/FieldWatch). The art: origin = the
+# road's middle in the gate on the ground, the road along Y, the fields (the city's side) at -Y, the Meadows at +Y; each
+# piece its own object with its pivot on the ground (WPISY). The pieces' frames are those pivots (no turn); the loose
+# props (polna_rekwizyty) go to the piece they stand by. Walkable: the tower's outside stair (one ramp per flight, the
+# corner landings) up to the lookout's deck (26); no collision on the banner, the pennant, the lanterns' chains, the
+# sheaves' ears or the rune ring.
+FIELD_TOWER = {
+    'art': 'wieza-polna/v01.glb', 'source': 'swiat.wieza-polna v01',
+    'rename': None,
+    'shadowless': [],
+    'collide': [],
+}
+FIELD_MATS = {'glaz': 'Slate', 'glaz2': 'Slate', 'zywoplot': 'Grass', 'zywoplot2': 'Grass', 'rog': 'SmoothPlastic',
+              'runa': 'Neon'}
+FIELD_SIGNAL_Z = 38.0  # the signal lantern on the roof's peak: its own strong light, not a lantern's
+
+
+def flight(x0, x1, y0, y1, z0, z1, yaw=None):
+    """A stair flight as a thin ramp (1 stud under its treads): x across, y from its foot (y0) to its head (y1)."""
+    return ramp((x0, x1), (y0, y1), (z0, z1), z0 - 1.0, yaw)
+
+
+def wall_run(half):
+    """A field wall with its hedge, `half` its half length along x."""
+    return box((-half, half), (-1.3, 1.3), (0, 6.0))
+
+
+FIELD_PIECES = {
+    # the gate: two stone pillars (inner faces x +-7.5, 15 clear), the tie beam with the sign board (15.6 .. 21), the
+    # leaves open towards the Meadows along the pillars; the lanterns on chains hang to 13.2 over the road
+    'brama': {'origin': (0.0, 0.0, 0.0), 'collide': [
+        box((7.5, 10.9), (-1.7, 1.7), (0, 16)),
+        box((-10.9, -7.5), (-1.7, 1.7), (0, 16)),
+        box((-10.9, 10.9), (-0.9, 0.9), (15.6, 21)),
+        box((6.9, 7.5), (0.7, 7.5), (0, 5.5)),
+        box((-7.5, -6.9), (0.7, 7.5), (0, 5.5)),
+    ]},
+    # the tower (shaft 9 x 9 to 24, the deck 12.4 x 12.4 at 26, its roof from 32.5) and its stair once round the shaft:
+    # west face (0 -> 6.5), north (-> 13), east (-> 19.5), south (-> 26), landings on the corners, the deck's way in
+    # through the gap in its south railing (x -4.5 .. -1.3)
+    'wieza': {'origin': (-24.0, 2.0, 0.0), 'collide': [
+        box((-4.8, 4.8), (-4.8, 4.8), (0, 24)),
+        box((-4.7, 7.7), (-4.7, 7.7), (24, 26)),
+        box((-1.3, 7.7), (-4.7, -4.3), (26, 29)),
+        box((7.3, 7.7), (-4.7, 7.7), (26, 29)),
+        box((-4.7, 7.7), (7.3, 7.7), (26, 29)),
+        box((-4.7, -4.3), (-4.7, 7.7), (26, 29)),
+        box((-6.1, 9.1), (-6.1, 9.1), (32.5, 37)),
+        flight(-7.7, -4.5, -4.5, 4.5, 0.0, 6.5),
+        box((-7.7, -4.5), (4.5, 7.7), (5.5, 6.5)),
+        flight(-1.6, 1.6, 1.6, 10.6, 6.5, 13.0, -90),
+        box((4.5, 7.7), (4.5, 7.7), (12.0, 13.0)),
+        flight(4.5, 7.7, 4.5, -4.5, 13.0, 19.5),
+        box((4.5, 7.7), (-7.7, -4.5), (18.5, 19.5)),
+        flight(0.0, 3.2, -9.0, -3.2, 19.5, 26.0, 90),
+        box((-4.7, -1.3), (-7.7, -4.5), (25.0, 26.0)),
+        cyl((3.1, -6.1), 0.95, (0, 2.3)),  # the barrels and the crate at the stair's south-east corner
+        cyl((1.1, -5.8), 0.95, (0, 2.3)),
+        box((4.9, 6.7), (-7.9, -6.1), (0, 3.0)),
+    ], 'lights': [light((1.5, 1.5, 41.0), 50, 2.5)]},  # the signal lantern on the roof's peak
+    # the field walls topped with hedge (2.4 x 6 along each run), the last with its stone end
+    'mur_lewy': {'origin': (-15.2, 0.0, 0.0), 'collide': [wall_run(4.3)]},
+    'mur_prawy': {'origin': (17.9, 0.0, 0.0), 'collide': [wall_run(7.0)]},
+    'mur_prawy2': {'origin': (31.9, 0.0, 0.0), 'collide': [
+        box((-7.0, 7.0), (-1.3, 1.3), (0, 6.0)),
+        box((5.4, 8.6), (-1.8, 1.8), (0, 5.0)),
+    ]},
+    # the guards' shelter: plank back wall (east), half wall to the fields (south), roof, the spear rack at its north
+    # end, the barrel and the firewood; its floor 0.95 over the ground
+    'wartownia': {'origin': (17.2, -13.2, 0.0), 'collide': [
+        box((-4.6, 4.7), (-4.2, 4.1), (0, 0.95)),
+        box((3.6, 4.4), (-3.8, 3.7), (0.95, 8.6)),
+        box((-4.2, 4.3), (-3.65, -3.2), (0.95, 4.6)),
+        box((-5.3, 5.4), (-4.9, 4.8), (8.6, 12.8)),
+        cyl((-3.8, -3.4), 0.45, (0.95, 8.6)),
+        cyl((-3.8, 3.3), 0.45, (0.95, 8.6)),
+        box((-2.4, 2.4), (4.3, 4.9), (0, 9.0)),
+        cyl((-5.2, -2.8), 1.0, (0, 2.4)),
+        box((-2.6, 1.3), (-4.9, -3.4), (0, 2.2)),
+    ]},
+    # the hay cart on its prop (turned -28 deg in the art) and the three bales by it
+    'woz': {'origin': (25.5, -27.0, 0.0), 'collide': [
+        rotated_box(0.0, -1.5, 2.8, 5.2, (0, 6.0), -28),
+        box((-7.9, -2.5), (3.7, 6.3), (0, 3.2)),
+    ]},
+    # the teleport stone: the stepped octagonal plinth (2.0) and the standing stone (turned 28 deg)
+    'kamien': {'origin': (-38.0, -12.0, 0.0), 'collide': [
+        cyl((0, 0), 5.2, (0, 0.6)),
+        cyl((0, 0), 4.4, (0.6, 1.3)),
+        cyl((0, 0), 3.4, (1.3, 2.0)),
+        rotated_box(0.0, 0.0, 1.5, 1.0, (2.0, 11.0), 28),
+    ], 'lights': [light((0.0, 0.0, 3.2), 12, 0.6, '#A9D2FF', lamp=False)]},
+    # the loose props: a bale and three sheaves by the road on the tower's side, the two lantern posts by the road
+    'snopy': {'origin': (-12.0, -29.0, 0.0), 'collide': [
+        rotated_box(5.0, -2.0, 1.5, 1.0, (0, 1.6), 34),
+        cyl((-4.0, 2.0), 1.0, (0, 3.0)),
+        cyl((-6.0, -0.5), 1.0, (0, 3.0)),
+        cyl((-1.8, -1.6), 1.0, (0, 3.0)),
+    ]},
+    'latarnia': {'origin': (10.8, -40.0, 0.0), 'collide': [
+        box((-0.9, 0.9), (-0.9, 0.9), (0, 0.8)),
+        box((-0.4, 0.4), (-0.4, 0.4), (0.8, 9.6)),
+    ]},
+    'latarnia2': {'origin': (-10.8, -52.0, 0.0), 'collide': [
+        box((-0.9, 0.9), (-0.9, 0.9), (0, 0.8)),
+        box((-0.4, 0.4), (-0.4, 0.4), (0.8, 9.6)),
+    ]},
+}
+
+
+def field_owner(piece, c):
+    """The piece a face of the art object polna_<piece> goes to (the emissive objects with their piece; the loose props
+    by where they stand)."""
+    piece = piece.replace('_swiatlo', '')
+    if piece != 'rekwizyty':
+        return piece
+    if c.x > 15:
+        return 'woz'  # the bales by the cart
+    if c.y < -45:
+        return 'latarnia2'
+    if c.y < -35:
+        return 'latarnia'
+    return 'snopy'
+
+
+def field_local(piece, p):
+    o = FIELD_PIECES[piece]['origin']
+    return (p[0] - o[0], p[1] - o[1], p[2] - o[2])
+
+
+def build_field_tower(name):
+    spec = FIELD_TOWER
+    objs = split_set(load(spec), 'polna', field_owner)
+    mats = dict(MAT)
+    mats.update(FIELD_MATS)
+    colors = {}
+    pieces = {}
+    for ob in objs:
+        rest = ob.name[len('polna_'):]
+        piece = next(p for p in FIELD_PIECES if rest.startswith(p + '_'))
+        key = rest[len(piece) + 1:]
+        mat = mats.get(key)
+        assert mat, '%s: no Roblox material for %s' % (name, key)
+        base = 'polna_%s_%s' % (piece, key)
+        colors[base] = tm.colour_of(ob)
+        ob.name = ob.data.name = '%s__%s' % (base, mat)
+        pieces.setdefault(piece, []).append(ob)
+    lo, hi = tm.bounds(objs)
+    tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
+    out = {}
+    nlights = 0
+    for piece, data in FIELD_PIECES.items():
+        pobjs = pieces[piece]
+        pts = [field_local(piece, ob.matrix_world @ v.co) for ob in pobjs for v in ob.data.vertices]
+        plo = [min(p[i] for p in pts) for i in range(3)]
+        phi = [max(p[i] for p in pts) for i in range(3)]
+        lights = []
+        for ob in pobjs:
+            base = tm.base_name(ob.name)
+            lamp = (16, 1.2) if base.endswith('_ogien') else (10, 0.8) if base.endswith('_okno') else None
+            if not lamp:
+                continue
+            for c in islands(ob):
+                if c.z > FIELD_SIGNAL_Z:
+                    continue  # the signal lantern: its own light below
+                lights.append(light(field_local(piece, (c.x, c.y, c.z)), lamp[0], lamp[1]))
+        lights += data.get('lights', [])
+        nlights += len(lights)
+        out[piece] = {'mesh': 'polna_%s_' % piece, 'origin': data['origin'], 'yaw': 0.0, 'box': (plo, phi),
+                      'collide': data['collide'], 'lights': lights, 'fx': None}
+        print('PIECE', piece, 'meshes', len(pobjs), 'lights', len(lights), 'box', [round(v, 1) for v in plo],
+              [round(v, 1) for v in phi])
+    if GLB:
+        tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': [], 'tris': tris, 'collide': [],
+                       'pieces': out})
+    print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'lights', nlights, 'box', [round(v, 1) for v in lo],
+          [round(v, 1) for v in hi])
+
+
 if GLB:
     os.makedirs(GLB, exist_ok=True)
 for _name, _spec in SPECS.items():
@@ -804,3 +993,5 @@ for _name, _spec in SPECS.items():
         build(_name, _spec)
 if not ONLY or 'world_outpost_set_01' in ONLY:
     build_outpost('world_outpost_set_01')
+if not ONLY or 'world_field_tower_01' in ONLY:
+    build_field_tower('world_field_tower_01')

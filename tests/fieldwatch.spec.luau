@@ -4,12 +4,16 @@
 -- crops and the roads; the patrols walk off the crops, the hedges and the walls on walkable ground; the guards are
 -- city-watch figures; the walk is one rule of the server time; the sites sleep with no player near; the guards drive a
 -- monster out of the belt only when no player is fighting it; no monster group lives within its leash of the fields.
+-- R06: the Blender watchtower (Data/WorldModels `fieldwatch_*`) stands at every site: its gate across the road where it
+-- leaves the fields, the tower, the guards' posts and the Map Stone's place on the model, nothing on crops or roads.
 
 local Combat = require("../src/shared/Data/Combat")
 local Farmland = require("../src/shared/Logic/Farmland")
 local FieldWatch = require("../src/shared/Logic/FieldWatch")
+local LandGen = require("../src/shared/Logic/LandGen")
 local Lands = require("../src/shared/Data/Lands")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local ModelFrame = require("../src/shared/Logic/ModelFrame")
 local Monsters = require("../src/shared/Data/Monsters")
 local NpcLook = require("../src/shared/Logic/NpcLook")
 local NpcStyles = require("../src/shared/Data/NpcStyles")
@@ -20,6 +24,7 @@ local StonePlaces = require("../src/shared/Logic/StonePlaces")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGeom = require("../src/shared/Logic/TownGeom")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 local WorldRegions = require("../src/shared/Logic/WorldRegions")
 local WorldWays = require("../src/shared/Data/WorldWays")
 local en = require("../src/shared/Data/Localization/en")
@@ -407,6 +412,270 @@ T.describe("Field watch: sleep and protection (owner 2026-12-17)", function()
 		-- far from every player every site sleeps (no server check, no client walk)
 		for _, site in FieldWatch.SITES do
 			T.expect({ site.id, FieldWatch.awake(RULES.sleepRadius + 500, true) }).toEqual({ site.id, false })
+		end
+	end)
+end)
+
+-- R06: the watchtower model ------------------------------------------------------------------------------------------
+
+-- Is (x, z) inside the polygon `pts`?
+local function inside(pts: { { number } }, x: number, z: number): boolean
+	local c = false
+	local j = #pts
+	for i = 1, #pts do
+		local a, b = pts[i], pts[j]
+		if (a[2] > z) ~= (b[2] > z) and x < (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2]) + a[1] then
+			c = not c
+		end
+		j = i
+	end
+	return c
+end
+
+-- The collision outlines of a set's pieces (world), each with its piece's name.
+local function outlines(entries: { any }): { { name: string, pts: { { number } } } }
+	local out = {}
+	for _, entry in entries do
+		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+			table.insert(out, { name = entry.placement.piece, pts = piece.pts })
+		end
+	end
+	return out
+end
+
+-- Points every 2 studs round an outline.
+local function rim(pts: { { number } }): { { number } }
+	local out = {}
+	for i = 1, #pts do
+		local a, b = pts[i], pts[i % #pts + 1]
+		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		local n = math.max(1, math.ceil(len / 2))
+		for k = 0, n - 1 do
+			table.insert(out, { a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n })
+		end
+	end
+	return out
+end
+
+-- The first collision piece the world point is in or within `gap` of (nil: clear of the model).
+local function blocked(shapes: { { name: string, pts: { { number } } } }, x: number, z: number, gap: number): string?
+	for _, shape in shapes do
+		if inside(shape.pts, x, z) then
+			return shape.name
+		end
+		local pts = shape.pts
+		for i = 1, #pts do
+			if TownGeom.lineDist({ pts[i], pts[i % #pts + 1] } :: any, x, z) < gap then
+				return shape.name
+			end
+		end
+	end
+	return nil
+end
+
+T.describe("Field watch: the watchtower model (R06, 2026-12-17)", function()
+	local sets: { [string]: { any } } = {}
+	local gates: { [string]: any } = {}
+	for _, site in FieldWatch.SITES do
+		local entries = WorldModels.fieldWatch(site.id)
+		sets[site.id] = entries
+		for _, entry in entries do
+			if entry.placement.piece == "brama" then
+				gates[site.id] = entry
+			end
+		end
+	end
+
+	T.it(
+		"stands at all three sites: one set each, its gate, walls and tower, the teleport stone with the Map Stone",
+		function()
+			T.expect(#FieldWatch.SITES).toBe(3)
+			for _, site in FieldWatch.SITES do
+				local entries = sets[site.id]
+				local pieces: { [string]: number } = {}
+				for _, entry in entries do
+					local p = entry.placement
+					T.expect({ site.id, p.model, p.map, p.role }).toEqual({ site.id, site.model, site.map, "watch" })
+					T.expect({ site.id, p.id }).toEqual({ site.id, `fieldwatch_{site.id}_{p.piece}` })
+					local land = Lands.at(entry.place.x, entry.place.z)
+					T.expect({ site.id, p.land }).toEqual({ site.id, if land then land.id else nil })
+					pieces[assert(p.piece)] = (pieces[assert(p.piece)] or 0) + 1
+					-- a piece's own meshes are in the set's colours
+					local prefix = assert(entry.geo.piece)
+					local named = false
+					for name in entry.geo.colors do
+						named = named or string.sub(name, 1, #prefix) == prefix
+					end
+					T.expect({ site.id, p.piece, named }).toEqual({ site.id, p.piece, true })
+				end
+				for _, name in { "brama", "wieza", "mur_lewy", "mur_prawy", "mur_prawy2", "wartownia" } do
+					T.expect({ site.id, name, pieces[name] }).toEqual({ site.id, name, 1 })
+				end
+				-- the teleport stone only where the site has its Map Stone place
+				T.expect({ site.id, pieces.kamien == 1 }).toEqual({ site.id, site.stone ~= nil })
+				-- the tower piece is the site's tower
+				for _, entry in entries do
+					if entry.placement.piece == "wieza" then
+						local place = entry.place
+						local turn = (place.rot - site.tower.rot) % 360
+						T.expect({
+							site.id,
+							math.abs(place.x - site.tower.x) < 0.2,
+							math.abs(place.z - site.tower.z) < 0.2,
+							math.min(turn, 360 - turn) < 0.1,
+						}).toEqual({ site.id, true, true, true })
+					end
+				end
+			end
+		end
+	)
+
+	T.it("spans the road with its gate where it leaves the fields: the road runs through the passage", function()
+		for _, site in FieldWatch.SITES do
+			local entry = assert(gates[site.id], site.id)
+			local gate = assert(entry.placement.gate)
+			local place = entry.place
+			-- the nearest road runs through the gate's middle and stays in the passage `approach` studs either side
+			local best, line = math.huge, nil
+			for _, road in ROADS do
+				local d = TownGeom.lineDist(road.pts :: any, place.x, place.z)
+				if d < best then
+					best, line = d, road.pts
+				end
+			end
+			T.expect({ site.id, best < 1 }).toEqual({ site.id, true })
+			local pts = assert(line)
+			local checked = 0
+			for i = 1, #pts - 1 do
+				local a, b = pts[i], pts[i + 1]
+				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+				for k = 0, math.ceil(len) do
+					local t = math.min(k / math.max(len, 1e-6), 1)
+					local x, z = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+					if math.sqrt((x - place.x) ^ 2 + (z - place.z) ^ 2) <= assert(gate.approach) then
+						checked += 1
+						local bx = ModelFrame.toLocal(place, x, z)
+						T.expect({ site.id, math.abs(bx) < gate.width / 2 - 2 }).toEqual({ site.id, true })
+					end
+				end
+			end
+			T.expect({ site.id, checked >= 2 * gate.approach - 2 }).toEqual({ site.id, true })
+			-- the fields' side (Blender -Y) towards the crops, the Meadows' side (+Y) to the wild
+			local fx, fz = ModelFrame.point(place, 0, -40)
+			local mx, mz = ModelFrame.point(place, 0, 40)
+			local fields, wild = FieldWatch.beltDistance(fx, fz, 200), FieldWatch.beltDistance(mx, mz, 200)
+			T.expect({ site.id, fields < wild }).toEqual({ site.id, true })
+			-- nothing lower than the gate's height reaches into its passage
+			for _, c in entry.geo.collide do
+				local low = if c.kind == "ramp" then c.base else math.min(c.z[1], c.z[2])
+				if c.kind ~= "cyl" and low < gate.height then
+					local lo, hi = math.min(c.x[1], c.x[2]), math.max(c.x[1], c.x[2])
+					T.expect({ site.id, lo >= gate.width / 2 or hi <= -gate.width / 2 }).toEqual({ site.id, true })
+				end
+			end
+			-- the watch looks out from before the gate
+			local w = site.watch
+			T.expect({ site.id, math.sqrt((w[1] - place.x) ^ 2 + (w[2] - place.z) ^ 2) <= 25 })
+				.toEqual({ site.id, true })
+		end
+	end)
+
+	T.it("keeps its pieces off the crops, the hedges and the roads (the walls only across the gate's road)", function()
+		for _, site in FieldWatch.SITES do
+			local gate = gates[site.id]
+			for _, entry in sets[site.id] do
+				local p = entry.placement
+				local lo, hi = math.huge, -math.huge
+				for _, shape in outlines({ entry }) do
+					for _, pt in rim(shape.pts) do
+						local x, z = pt[1], pt[2]
+						local tag = `{p.id} at {math.floor(x)},{math.floor(z)}`
+						T.expect({ tag, "crops", FieldWatch.beltDistance(x, z, 20) >= 2 })
+							.toEqual({ tag, "crops", true })
+						T.expect({ tag, "hedge", boundGap(x, z) >= 1 }).toEqual({ tag, "hedge", true })
+						T.expect({ tag, "map", WorldRegions.mapAt(x, z, "city") }).toEqual({ tag, "map", site.map })
+						if p.piece ~= "brama" then
+							for _, road in ROADS do
+								local through = TownGeom.lineDist(road.pts :: any, gate.place.x, gate.place.z) < 1
+								if not (p.wall and through) then
+									local gap = TownGeom.lineDist(road.pts :: any, x, z) - road.half
+									T.expect({ tag, "road", gap >= 1 }).toEqual({ tag, "road", true })
+								end
+							end
+						end
+						local h = groundAt(x, z)
+						lo, hi = math.min(lo, h), math.max(hi, h)
+					end
+				end
+				-- each piece sits on the ground under its own footprint: no slope it would sink into or float over
+				T.expect({ p.id, "ground", hi - lo <= 5 }).toEqual({ p.id, "ground", true })
+			end
+		end
+	end)
+
+	T.it(
+		"puts the guards behind the gate's pillars and the Map Stone's place before its stone, off the model",
+		function()
+			for _, site in FieldWatch.SITES do
+				local entries = sets[site.id]
+				local shapes = outlines(entries)
+				local gate = gates[site.id].place
+				for i, post in site.posts do
+					local tag = `{site.id} post {i}`
+					local bx, by = ModelFrame.toLocal(gate, post.x, post.z)
+					-- beside a pillar (inner face 7.5, outer 10.9), on the Meadows' side of the gate
+					T.expect({ tag, math.abs(bx) >= 7.5 and math.abs(bx) <= 12, by > 2 and by < 8 }).toEqual({
+						tag,
+						true,
+						true,
+					})
+					T.expect({ tag, blocked(shapes, post.x, post.z, 1.5) }).toEqual({ tag, nil })
+					-- looking out along the road to the Meadows
+					local mx, mz = ModelFrame.point(gate, 0, 100)
+					local look = FieldWatch.heading({ gate.x, gate.z }, { mx, mz })
+					local turn = (post.facing - look) % 360
+					T.expect({ tag, math.min(turn, 360 - turn) < 2 }).toEqual({ tag, true })
+				end
+				for i, patrol in site.patrols do
+					for _, pt in samples(patrol.points, 2) do
+						local where = `{site.id} patrol {i} at {math.floor(pt[1])},{math.floor(pt[2])}`
+						T.expect({ where, blocked(shapes, pt[1], pt[2], 1.5) }).toEqual({ where, nil })
+					end
+				end
+				local stone = site.stone
+				if stone then
+					T.expect({ site.id, blocked(shapes, stone.x, stone.z, 2) }).toEqual({ site.id, nil })
+					for _, entry in entries do
+						if entry.placement.piece == "kamien" then
+							local d = math.sqrt((entry.place.x - stone.x) ^ 2 + (entry.place.z - stone.z) ^ 2)
+							T.expect({ site.id, d <= 12 }).toEqual({ site.id, true })
+						end
+					end
+					T.expect({ stone.lookX, stone.lookZ }).toEqual({ site.tower.x, site.tower.z })
+				end
+			end
+		end
+	)
+
+	T.it("leaves no tree or Build of the lands under the model", function()
+		for _, site in FieldWatch.SITES do
+			local gate = gates[site.id].place
+			local land = Lands.at(gate.x, gate.z)
+			if not land then
+				continue
+			end
+			local gen = assert(LandGen.get(land.id))
+			local shapes = outlines(sets[site.id])
+			for _, tree in gen.trees do
+				local x, z = tree.x + land.x, tree.z + land.z
+				T.expect({ site.id, tree.kind, blocked(shapes, x, z, 3) }).toEqual({ site.id, tree.kind, nil })
+			end
+			for _, b in gen.builds do
+				if b.tag ~= "trees" then
+					local x, z = b.at.x + land.x, b.at.z + land.z
+					T.expect({ site.id, b.name, blocked(shapes, x, z, 12) }).toEqual({ site.id, b.name, nil })
+				end
+			end
 		end
 	end)
 end)

@@ -168,13 +168,14 @@ local function placeholder(site: FieldWatch.Site, parent: Instance): Model
 	return model
 end
 
--- Whether World/WorldModelWriter stands the Blender model: imported and placed by a Data/WorldModels entry.
-local function standsReal(model: string): boolean
-	if not TownModels.present(model) then
+-- Whether World/WorldModelWriter stands the site's Blender tower: the model imported and a Data/WorldModels placement
+-- for this site (R06: `fieldWatch` = the site's id).
+local function standsReal(site: FieldWatch.Site): boolean
+	if not TownModels.present(site.model) then
 		return false
 	end
-	for _, entry in WorldModels.active() do
-		if entry.placement.model == model then
+	for _, entry in WorldModels.fieldWatch(site.id) do
+		if entry.placement.model == site.model then
 			return true
 		end
 	end
@@ -193,7 +194,7 @@ function FieldWatchPosts.build(root: Instance): number
 	folder.Parent = root
 	local count = 0
 	for _, site in FieldWatch.SITES do
-		local ok0, real = pcall(standsReal, site.model)
+		local ok0, real = pcall(standsReal, site)
 		if ok0 and real then
 			continue
 		end

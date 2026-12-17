@@ -13,3 +13,15 @@ Import 3D w Studio (wszystkie naraz):
 Potem tools/studio/sort_imports.luau w Command Bar: przeniesie je (po znaczniku <nazwa>__ref)
 do ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Świat jest jeden: modele stoją od razu.
 Bez pliku nic się nie zmienia (stary wóz, stara chata, stary krąg i stara strażnica zostają).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-17, R06: Wieża Polna, straż pól)
+
+Import 3D w Studio:
+  world_field_tower_01.glb     Wieża Polna: brama polna z łukiem latarni, mury z żywopłotem, wieża
+                               z tarasem, wiata straży, wózek z sianem, kamień teleportu, snopki,
+                               dwie latarnie (jeden plik, gra stawia go przy każdej z 3 strażnic pól:
+                               Kupiecki Trakt, Podgórze pod Wąwozem, Wilcza Droga)
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Bez pliku zostają
+drewniane zastępcze wieżyczki (World/FieldWatchPosts); z plikiem znikają przy każdej strażnicy.

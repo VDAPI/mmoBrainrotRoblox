@@ -4,8 +4,10 @@
 -- floor, the gates across a way keeping their passage, the generators keeping their spots clear.
 -- R05: the outposts' set (one per region outpost, its pieces each on their own; one wagon per outpost, the wagoner's
 -- spot free), the Witch's Hut, the Whispering Circle and the Ice Watch (standing for generated Builds and sites).
+-- R06: the field watchtower at the three field watch sites (its own checks: tests/fieldwatch.spec).
 
 local Areas = require("../src/shared/Data/Areas")
+local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
@@ -18,6 +20,7 @@ local WorldFiller = require("../src/shared/Logic/WorldFiller")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldModels = require("../src/shared/Logic/WorldModels")
 local WorldModelsData = require("../src/shared/Data/WorldModels")
+local WorldRegions = require("../src/shared/Logic/WorldRegions")
 local WorldWays = require("../src/shared/Data/WorldWays")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -123,15 +126,16 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are fourteen, each with its generated model, and none with the open world off", function()
-		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks
-		expect(#WorldModelsData.placements).toBe(14)
-		expect(#active).toBe(10 + 4 * 6)
+	it("are seventeen, each with its generated model, and none with the open world off", function()
+		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
+		-- watchtowers (11, 10 and 8 pieces)
+		expect(#WorldModelsData.placements).toBe(17)
+		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
 		for _, p in WorldModelsData.placements do
-			if p.role ~= "outpost" then
+			if p.role ~= "outpost" and p.role ~= "watch" then
 				expect(seen[p.model]).toBeNil()
 				seen[p.model] = true
 			end
@@ -158,6 +162,13 @@ describe("World models: placements", function()
 		function()
 			for _, entry in active do
 				local p, place = entry.placement, entry.place
+				if p.role == "watch" then
+					-- R06: on its field watch site's map, on its land (or the city's square)
+					expect(WorldRegions.mapAt(place.x, place.z, "city")).toBe(p.map)
+					local land = Lands.at(place.x, place.z)
+					expect(if land then land.id else nil).toBe(p.land)
+					continue
+				end
 				local cx, cz, half = squareOf(p.map)
 				local dx, dz = math.abs(place.x - cx), math.abs(place.z - cz)
 				if p.role == "landmark" then
@@ -247,6 +258,8 @@ describe("World models: placements", function()
 					keep = p.walk or way.half
 				elseif p.gate and not own and lineDist(way.pts, entry.place.x, entry.place.z) < p.gate.width / 2 then
 					continue -- R05: an outpost's gate on the way's last stretch: its passage, the next test
+				elseif p.wall and lineDist(way.pts, entry.place.x, entry.place.z) < 45 then
+					continue -- R06: a field watch's wall closes the way's floor beside its gate (tests/fieldwatch.spec)
 				end
 				for _, pt in points do
 					expect(lineDist(way.pts, pt[1], pt[2]) >= keep - 0.01).toBe(true)
@@ -280,8 +293,8 @@ describe("World models: placements", function()
 		for _, entry in active do
 			local p, place = entry.placement, entry.place
 			local gate = p.gate
-			if not gate then
-				continue
+			if not gate or p.role == "watch" then
+				continue -- R06: the field watch's gates on the fields' roads: tests/fieldwatch.spec
 			end
 			gates += 1
 			if not p.way then

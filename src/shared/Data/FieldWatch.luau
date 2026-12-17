@@ -5,8 +5,8 @@
 -- fields for the hunting grounds:
 --   * kupiecka  the Merchant Road out of Brama Kupiecka, at the city square's east edge: the last field before the
 --               Meadows' canyon and Polana Królików (the Map Stone's place "watch:kupiecka", Logic/StonePlaces);
---   * wawozu    Podgórze's road to Wilczy Wąwóz (the Wolf Gorge into Duskwood) where it leaves the last strips north
---               of the city;
+--   * wawozu    Podgórze's valley road where it leaves Kamionka's strips (north of the city) for the road to Wilczy
+--               Wąwóz (the Wolf Gorge into Duskwood);
 --   * wilcza    Mill Vale's Wolf Road where it leaves the last strips for Wilcze Wzgórza (the wolf den, the saddle).
 -- Each site has a watchtower (the Blender model `world_field_tower_01` once imported, Data/WorldModels; until then a
 -- small timber placeholder, World/FieldWatchPosts, or nothing), guards standing at the gate posts and one guard walking
@@ -64,26 +64,33 @@ FieldWatch.RULES = table.freeze({
 	alarmLook = 6,
 })
 
+-- R06 (2026-12-17): the Blender watchtower (Data/WorldModels role "watch") stands at every site: its gate across the
+-- road where it leaves the fields (the fields' side, Blender -Y, towards the city), its walls closing the road's floor
+-- either side, the tower beside the road. `tower` is the tower piece's foot (its origin) and turn, the posts stand
+-- just behind the gate's pillars on the Meadows' side, the Merchant Road's Map Stone place before the model's teleport
+-- stone (tests/fieldwatch.spec keeps them on the model).
 local SITES: { Site } = {
 	{
 		id = "kupiecka",
 		map = "city",
 		nameKey = "fieldwatch.kupiecka.name",
-		-- south of the Merchant Road's cutting, 44 studs east of the last oat strip; the gate to the road (north)
-		tower = { x = 572, z = 100, rot = 0 },
+		-- the gate across the Merchant Road's straight between the last oat strips and the cutting (550.5, 46), the tower
+		-- north of the road, the shelter and the hay cart south of it, the teleport stone on the fields' side
+		tower = { x = 557.2, z = 21.3, rot = 79.32 },
 		model = FieldWatch.MODEL,
-		watch = { 584, 70 },
-		stone = { x = 566, z = 78, lookX = 572, lookZ = 100 },
+		watch = { 566.2, 49 },
+		-- before the model's teleport stone (Blender -38, -12), facing the tower
+		stone = { x = 539.4, z = 13.4, lookX = 557.2, lookZ = 21.3 },
 		posts = {
-			{ x = 556, z = 26, facing = 270 }, -- the road's north shoulder, looking down the road to the Meadows
-			{ x = 560, z = 70, facing = 270 }, -- its south shoulder, by the tower
+			{ x = 556.7, z = 37.4, facing = 259 }, -- behind the gate's pillars, looking down the road to the Meadows
+			{ x = 553.1, z = 56.3, facing = 259 },
 		},
 		patrols = {
 			{
-				-- along the east edge of the ring's fields: the road, the strip ends, the far post, back
-				points = { { 548, 82 }, { 552, 160 }, { 560, 236 }, { 556, 160 } },
+				-- from the gate's south wall along the east edge of the ring's fields to the far post, back
+				points = { { 550.8, 76.6 }, { 552, 150 }, { 558, 212 }, { 555, 150 } },
 				pauses = { 8, 0, 7, 0 },
-				looks = { 270, 0, 270, 0 },
+				looks = { 259, 0, 270, 0 },
 			},
 		},
 	},
@@ -91,21 +98,22 @@ local SITES: { Site } = {
 		id = "wawozu",
 		map = "meadows",
 		nameKey = "fieldwatch.wawozu.name",
-		-- Podgórze (Data/Lands foothills): east of the Wolf Gorge's road (Data/WorldWays wilczy_wawoz) where it leaves
-		-- the last strips north of the city for the canyon into Duskwood; the gate to the road (west)
-		tower = { x = -482, z = -786, rot = 90 },
+		-- Podgórze (Data/Lands foothills): the valley road where it leaves Kamionka's fields west for the Wolf Gorge's
+		-- road (Data/WorldWays wilczy_wawoz) and the canyon into Duskwood; the gate across it (-486, -755.9), its
+		-- Meadows' side to the gorge road, the tower south of the road
+		tower = { x = -484.6, z = -730.3, rot = 277.6 },
 		model = FieldWatch.MODEL,
-		watch = { -512, -814 },
+		watch = { -501.9, -753.8 },
 		posts = {
-			{ x = -512, z = -792, facing = 10 }, -- both shoulders of the road, looking up to the canyon
-			{ x = -556, z = -786, facing = 10 },
+			{ x = -489.2, z = -745.8, facing = 98 }, -- behind the gate's pillars, looking to the gorge road
+			{ x = -491.7, z = -764.8, facing = 98 },
 		},
 		patrols = {
 			{
-				-- along the north edge of Podgórze's fields
-				points = { { -500, -772 }, { -440, -766 }, { -380, -768 }, { -440, -766 } },
+				-- from the gate along the valley road by the north edge of Kamionka's fields
+				points = { { -478.9, -762.9 }, { -440, -772 }, { -380, -775 }, { -440, -772 } },
 				pauses = { 8, 0, 7, 0 },
-				looks = { 10, 0, 0, 0 },
+				looks = { 98, 0, 0, 0 },
 			},
 		},
 	},
@@ -113,20 +121,20 @@ local SITES: { Site } = {
 		id = "wilcza",
 		map = "meadows",
 		nameKey = "fieldwatch.wilcza.name",
-		-- Mill Vale (Data/Lands millvale): east of the Wolf Road where it leaves the last strips for Wilcze Wzgórza; the
-		-- gate to the road (west)
-		tower = { x = -708, z = 806, rot = 90 },
+		-- Mill Vale (Data/Lands millvale): the gate across the Wolf Road (-733.6, 800) where it leaves the last strips
+		-- for Wilcze Wzgórza, its Meadows' side south to the saddle and the den, the tower east of the road
+		tower = { x = -708.9, z = 793.2, rot = 19.8 },
 		model = FieldWatch.MODEL,
-		watch = { -740, 820 },
+		watch = { -728.2, 815.1 },
 		posts = {
-			{ x = -746, z = 790, facing = 135 }, -- both shoulders of the Wolf Road, looking to the saddle and the den
-			{ x = -722, z = 800, facing = 135 },
+			{ x = -723, z = 801, facing = 200 }, -- behind the gate's pillars, looking to the saddle and the den
+			{ x = -741.1, z = 807.5, facing = 200 },
 		},
 		patrols = {
 			{
-				points = { { -728, 814 }, { -680, 798 }, { -634, 800 }, { -680, 798 } },
+				points = { { -693.9, 792.1 }, { -680, 798 }, { -634, 800 }, { -680, 798 } },
 				pauses = { 8, 0, 7, 0 },
-				looks = { 135, 0, 180, 0 },
+				looks = { 200, 0, 180, 0 },
 			},
 		},
 	},
