@@ -185,6 +185,9 @@ export type TownModelGeo = {
 	statueColors: { [string]: string }?, -- statue mesh name (without "__<Material>") -> colour
 	statues: { ModelStatue }?,
 	fame: TownModelFame?, -- 2026-12-16: the Hall of Fame on the Champions' Square (World/ChampionSquare)
+	-- 2026-12-17 (miasto R08, the watermill): a water wheel (meshes `kolo_`) turned by the client about Blender x
+	-- through its axle point `p` (radius `r`; Util/TownModels, TownFxController "wheel")
+	wheel: { p: { number }, r: number }?,
 }
 -- 2026-12-16 (pvp.plac v04, tools/kit/town_models.py --square): the Hall of Fame built into a model. `statues` per
 -- class key (Data/Classes ids): the bronze statue model (Assets.Kit.city.<model>), its box height and its box's bottom

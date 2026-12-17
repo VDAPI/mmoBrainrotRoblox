@@ -12,7 +12,7 @@ local spots: { [string]: Types.Spot } = {
 	brother_anzelm = { x = -136.5, z = -38, facing = 270, at = "swiatynia" }, -- (the cathedral's spot, Town/models)
 	fishwife = { x = -0.8, z = 121, facing = 300, at = "stall_fish" }, -- before the counter, in the market's west aisle
 	innkeeper = { x = 306.4, z = 106.4, facing = 0, at = "karczma" }, -- (the inn's spot, Town/models)
-	miller_widow = { x = -8, z = 300, facing = 90, at = "mlyn" },
+	miller_widow = { x = 3.4, z = 298.6, facing = 180, at = "mlyn" }, -- (the watermill's porch, Town/models, R08)
 	-- the stable and wagon station inside the Merchants' Gate: before its door, facing the street
 	stablemaster = { x = 418, z = 88, facing = 0, at = "stajnia" },
 	-- owner 2026-12-15 (pets variant A): the Trainer beside the stablemaster, the same way

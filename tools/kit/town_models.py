@@ -23,6 +23,7 @@ them into the map with the placement in Data/Town/models.luau (Logic/ModelFrame)
 R07 (2026-12-17): `--square art/zespol/miasto/sala-chwaly` (vA3.glb + vA3.json: plinths, boards; without --statues
 the statue rows stay as they are in the data file), generic `city_townhall_01=art/zespol/miasto/ratusz`,
 `city_stable_01=art/zespol/miasto/stajnia`, `city_pawnshop_01=art/zespol/miasto/lombard` (the art is committed).
+R08 (2026-12-17): `city_watermill_01=art/zespol/miasto/mlyn` (vA4.glb, the wheel turned by the client).
 
 The art lives on the branches zespol/miasto/wielka-kuznia-v4 and zespol/miasto/koszary-v4 (art/zespol/miasto/...) and
 plac-v2 (art/zespol/pvp/plac: build_d.py is the accepted v04 picture, build_game.py its game cut: no town, the
@@ -1285,6 +1286,34 @@ SPECS = {
         'core': [(-10.4, -10.6, 10.2, 8.4), (-4.9, -14.4, 0.3, -10.6), (-10.4, -14.4, -6.6, -10.6),
                  (2.6, -14.4, 10.2, -10.6)],
         'sign': (6.0, -17.0, 0), 'arrive': (-2.3, -17.0, 0),
+    },
+    # 2026-12-17, round miasto-R08 (owner 100/100): the Mill under the Wheel (miasto.mlyn vA4). Yard and ground floor
+    # z 0, the river's mirror -3.4 (the plan sets y so it meets the city's water), the house's east wall and its quay
+    # at x 7 on the water, the overshot wheel (`kolo_`, origin on its axle (13.5, 0.8, 3.6), turned by the client:
+    # `wheel` below) and the flume on two trestles over the river. The grid stops at the quay (the river past it is
+    # the city's water); in the river the meshes stand on its bed (-4.6), so the flume and the weir float as they are.
+    # No collision for the wheel, the water, the foam, the flour; the stacks of sacks are solid (WPISY). The yard's
+    # earth is the city's ground. Hanna (miller_widow) on the porch by the door, facing the yard.
+    'city_watermill_01': {
+        'label': 'miasto.mlyn vA4', 'glb': 'vA4.glb', 'hide': ['ziemia'], 'cap': 10,
+        'ground': (-16, -18, 7.5, 18),
+        'groundfn': lambda x, y: 0.0 if x <= 7.6 else -4.6, 'under': 0.3, 'walls': True,
+        'solid': ('worki',),
+        'nocollide': ('kolo_', 'woda', 'piana', 'maka', 'wycieraczka', 'ziarno', 'chleb', 'swiatlo', 'zloto'),
+        'transparent': {'woda': 0.3, 'woda_strumien': 0.3, 'woda_strumien_brzeg': 0.3, 'woda_spieniona': 0.3},
+        'interior': ((-9.0, -5.0, -1, 7.0, 7.0, 9.0), ['dach_']),
+        # WPISY A2/A3: the lanterns by the door, on the porch, on the wheel's pier and under the shed at the back; the
+        # three hanging lanterns inside a little under WPISY's 2 (the owner finds the interiors too bright)
+        'lights': [point((-4.7, -6.35, 5.6), 14, 1.5), point((1.4, -7.6, 5.6), 14, 1.6),
+                   point((16.9, -0.2, 3.8), 14, 1.5), point((-1.0, -1.6, 8.05), 14, 1.6),
+                   point((-4.5, 3.4, 8.05), 14, 1.6), point((-1.1, 3.8, 8.05), 14, 1.6),
+                   point((-2.7, 10.45, 4.6), 12, 1.4)],
+        'npcs': {'miller_widow': ((-0.6, -6.6, 0.55), (-0.6, -14.0))},
+        # the house with the millstones by its west wall, the porch with its steps, the shed at the back
+        'core': [(-10.8, -6.4, 7.0, 7.6), (-6.6, -9.6, 2.6, -6.4), (-8.8, 7.6, -2.2, 11.2)],
+        'sign': (-11.5, -13.0, 0), 'arrive': (-1.8, -12.6, 0),
+        'extra': ['\t-- the overshot wheel (meshes `kolo_`): its axle point, turning about Blender x (Util/TownModels)',
+                  '\twheel = { p = { 13.5, 0.8, 3.6 }, r = 6.5 },'],
     },
 }
 

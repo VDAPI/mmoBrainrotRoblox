@@ -99,6 +99,19 @@ local models: { any } = {
 		sign = { 6, -17 },
 		clear = {},
 	},
+	-- the Mill under the Wheel on the west bank by the Mill Bridge, its wheel in the river
+	{
+		id = "mlyn",
+		model = "city_watermill_01",
+		x = 4,
+		z = 292,
+		y = 3.5,
+		rot = 180,
+		blend = 8,
+		special = { x = 3, z = 291, w = 18, d = 16 },
+		sign = { -11.5, -13 },
+		clear = {},
+	},
 	-- the Inn on its mound south of Ulica Kupiecka, its stairs on the street
 	{
 		id = "karczma",

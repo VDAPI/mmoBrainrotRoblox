@@ -18055,3 +18055,12 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - `tools/kit/bridge_models.py` + `Data/Town/BridgeModels.luau` (alias mostSukienniczy), `Data/Town/npcExtra.luau`
   (rybaczka, cyrulik przy nowych straganach), `Data/Town/Models/city_clothhall_01.luau` (światła), testy town, npcplates,
   questplace, cityseason; dane wiki.
+## 2026-12-17 miasto R08: młyn wodny z Blendera
+- `tools/kit/town_models.py` SPECS `city_watermill_01` (art `art/zespol/miasto/mlyn` vA4: grid tylko do nabrzeża,
+  w rzece dno −4.6, koło/woda/piana/mąka bez kolizji, worki pełne, 7 świateł, Hanna na ganku, `wheel`) →
+  `Data/Town/Models/city_watermill_01.luau`, `docs/miasto/tools/models_geo.json`; GLB do importu w
+  `do_wgrania/miasto-R08/city_watermill_01.glb`.
+- Plan: `mlyn` z SPECIALS do MODELS (fallback generatora `watermill`), Ulica Młyńska przez (−20, 278); regen
+  (`city.luau`, `models.luau`). `Data/Town` (GEO, `Types.TownModelGeo.wheel`), `npcExtra` (Hanna),
+  `Util/TownModels` (`dressWheel`: siatki `kolo_` z Fx wheel + oś `wheelAxle`), test `townmodels` (młyn w R07/R08, koło
+  nad wodą).

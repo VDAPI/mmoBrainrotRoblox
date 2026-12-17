@@ -297,6 +297,53 @@ local function statues(geo: Town.TownModelGeo, frame: CFrame, parent: Instance):
 	return placed
 end
 
+-- The name of a mesh without Import 3D's additions, or of the "<piece>_Node" Model that keeps it.
+local function meshName(part: Instance): string
+	local function clean(name: string): string
+		return (string.gsub(string.gsub(name, "%.%d+$", ""), "_Node$", ""))
+	end
+	local name = clean(part.Name)
+	local holder = part.Parent
+	if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
+		name = clean(holder.Name)
+	end
+	return name
+end
+
+-- 2026-12-17 (miasto R08, the watermill): a model's water wheel (`geo.wheel`, meshes `kolo_`) turned by the client
+-- like the bridge's (TownFxController "wheel" round the "wheelAxle" part's local X). Its axle runs along Blender x;
+-- the axle part's local X points along Blender +x (the frame's -X), so the top of the overshot wheel goes to Blender
+-- -y, the way the water falls on it from the flume behind (art miasto.mlyn WPISY).
+local function dressWheel(id: string, geo: Town.TownModelGeo, frame: CFrame, placed: Model)
+	local wheel = geo.wheel
+	if not wheel then
+		return
+	end
+	local build = `TownModel_{id}`
+	for _, d in placed:GetDescendants() do
+		if d:IsA("BasePart") and string.sub(meshName(d), 1, 5) == "kolo_" then
+			d:SetAttribute("Fx", "wheel")
+			d:SetAttribute("Build", build)
+			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		end
+	end
+	local axle = Instance.new("Part")
+	axle.Name = "WheelAxle"
+	axle.Size = Vector3.new(0.2, 0.2, 0.2)
+	axle.Transparency = 1
+	axle.Anchored = true
+	axle.CanCollide = false
+	axle.CanQuery = false
+	axle.CanTouch = false
+	axle.CastShadow = false
+	axle.Locked = true
+	axle.CFrame = frame * CFrame.new(pos(wheel.p)) * CFrame.Angles(0, math.pi, 0)
+	axle:SetAttribute("Fx", "wheelAxle")
+	axle:SetAttribute("Build", build)
+	CollectionService:AddTag(axle, BlueprintBuild.FX_TAG)
+	axle.Parent = placed
+end
+
 -- 2026-12-16: one model of `geo` in `frame` (the map point of its Blender origin, its local -Z the front) into
 -- `parent`, with its lights, statues, interior zone and collision (a folder beside it). Nil when it is not imported.
 function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, parent: Instance): Model?
@@ -323,6 +370,7 @@ function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, 
 	paint(geo, placedModel)
 	lights(geo, frame, placedModel)
 	statues(geo, frame, placedModel)
+	dressWheel(id, geo, frame, placedModel)
 	local interior = geo.interior
 	if interior then
 		local b = interior.box
@@ -360,19 +408,6 @@ function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolea
 		end
 	end
 	return placed
-end
-
--- The name of a mesh without Import 3D's additions, or of the "<piece>_Node" Model that keeps it.
-local function meshName(part: Instance): string
-	local function clean(name: string): string
-		return (string.gsub(string.gsub(name, "%.%d+$", ""), "_Node$", ""))
-	end
-	local name = clean(part.Name)
-	local holder = part.Parent
-	if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
-		name = clean(holder.Name)
-	end
-	return name
 end
 
 -- R06 (2026-12-16): what the bridge model adds to a placed town model: the import marker hidden, the lanterns and

@@ -5,6 +5,7 @@ local ModelFrame = require("../src/shared/Logic/ModelFrame")
 local SignSpots = require("../src/shared/Logic/SignSpots")
 local Town = require("../src/shared/Data/Town")
 local TownModels = require("../src/shared/Logic/TownModels")
+local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -127,6 +128,8 @@ local R07 = {
 	},
 	city_pawnshop_01 = { z = 2.4, inside = { -2, -2 }, door = { -4.6, -8, 0, -6 }, npcs = { "fence" } },
 	city_champions_01 = { z = 0.8, npcs = {} },
+	-- 2026-12-17 (R08): the watermill, its door in the front wall (x -3.8..0.2) behind the porch
+	city_watermill_01 = { z = 0, inside = { -5, 1 }, door = { -4.2, -6.4, 0.6, -3.8 }, npcs = { "miller_widow" } },
 }
 
 local function inRect(r: { number }, x: number, y: number, m: number?): boolean
@@ -273,5 +276,30 @@ describe("Town models of round R07", function()
 				})
 			end
 		end
+	end)
+end)
+
+-- 2026-12-17 (R08): the watermill on the west bank, its wheel turned by the client (Util/TownModels `wheel`)
+describe("The watermill", function()
+	it("stands with its wheel over the river, its mirror on the city's water, Hanna on its porch", function()
+		local mill = Town.model("mlyn")
+		expect(mill ~= nil).toBe(true)
+		local m = mill :: Town.TownModel
+		expect(m.geo.model).toBe("city_watermill_01")
+		local wheel = m.geo.wheel :: { p: { number }, r: number }
+		expect(wheel ~= nil).toBe(true)
+		-- the wheel's rim (inner and outer face, front and back of the axle) over the water, not on the bank
+		for _, bx in { wheel.p[1] - 1.5, wheel.p[1] + 1.5 } do
+			for _, by in { wheel.p[2] - wheel.r, wheel.p[2], wheel.p[2] + wheel.r } do
+				local x, z = ModelFrame.point(m, bx, by)
+				local e = TownTerrain.water(x, z)
+				expect({ bx, by, e < 0 }).toEqual({ bx, by, true })
+			end
+		end
+		-- the model's river mirror (Blender z -3.4) meets the water level 0 (a little over it, no z-fighting)
+		expect(math.abs(m.y - 3.4 - 0) <= 0.2).toBe(true)
+		local spot = Town.npcSpot("miller_widow")
+		expect(spot ~= nil and spot.at == "mlyn").toBe(true)
+		expect(TownModels.inCore((spot :: any).x, (spot :: any).z)).toBe(true)
 	end)
 end)

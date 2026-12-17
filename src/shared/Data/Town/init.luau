@@ -44,6 +44,8 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_townhall_01 = require("@self/Models/city_townhall_01") :: any,
 	city_stable_01 = require("@self/Models/city_stable_01") :: any,
 	city_pawnshop_01 = require("@self/Models/city_pawnshop_01") :: any,
+	-- 2026-12-17 (round miasto-R08): the watermill (miasto.mlyn vA4), Hanna's mill on the river
+	city_watermill_01 = require("@self/Models/city_watermill_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in

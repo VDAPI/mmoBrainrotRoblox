@@ -8241,3 +8241,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`zbrojownia`, Bertold) to modele R07; lombard na rogu Rynku. Sala Chwały obok areny (zachód, front na Północną).
   Krąg Kamieni Drogi z Teodorem przeniesiony z Bramy Kupieckiej na Rynek. Studnia z trawnika na wschodnim brzegu usunięta.
   Lampy w Sukiennicach przygaszone (1.1). `export.py` nie pisze już portali bram (jeden świat).
+- 2026-12-17 miasto R08: młyn wodny `miasto.mlyn` vA4 (ocena 100) jako cały model `city_watermill_01` na zachodnim
+  brzegu pod Mostem Młyńskim: (4, 292), rot 180 (koło na wschód nad rzeką, ganek na południe), y 3.5 (lustro wody modelu
+  −3.4 na wodzie miasta). Koło `kolo_*` obraca klient (`geo.wheel`, jak koło mostu); Ulica Młyńska zgięta na zachód.

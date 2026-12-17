@@ -380,6 +380,11 @@ MODELS = [
          sign=(-11.5, -12), note="the Stable under the Horseshoe on Karczemna, its gate north to the lane"),
     dict(id="zbrojownia", model="city_pawnshop_01", x=128, z=-24, rot=180, blend=6, special=(20, 18, 0, -1),
          sign=(6, -17), note="the Pawnshop of Bertold on the Rynek's north-west corner, its porch south"),
+    # 2026-12-17 (R08, owner 100): the Mill under the Wheel (miasto.mlyn vA4) on the west bank south of the Mill
+    # Bridge: its wheel (Blender +X) over the river (east), its porch (Blender -Y) south to the yard; `y` puts the
+    # model's river mirror (-3.4) on the city's water (0), its yard 3.5 over it (the bank of the lower town at 5)
+    dict(id="mlyn", model="city_watermill_01", x=4, z=292, rot=180, blend=8, y=3.5, special=(18, 16, -1, 1),
+         sign=(-11.5, -13), note="the Mill under the Wheel on the west bank by the Mill Bridge, its wheel in the river"),
     dict(id="karczma", model="city_tavern_01", x=300, z=100, rot=0, blend=10, special=(30, 26, 0, 2.5),
          sign=(9.5, -25), note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
     dict(id="apteka", model="city_alchemy_01", x=-252, z=236, rot=0, blend=10, special=(22, 20, 0, -1),
@@ -480,7 +485,8 @@ STREETS = [
     dict(id="zielarska", name="Zaułek Zielarzy", pts=[(-264, 56), (-262, 120), (-252, 198)], w=10, kind="lane"),
     dict(id="lecznicza", name="Lecznicza", pts=[(-70, 152), (-108, 144), (-160, 180), (-252, 198)], w=10,
          kind="lane"),
-    dict(id="mlynska", name="Ulica Młyńska", pts=[(-2, 264), (-40, 340), S_ARRIVE], w=18, kind="main"),
+    # 2026-12-17 (R08): bends west off the Mill Bridge, past the watermill's yard (Blender -12.5 = x -8.5)
+    dict(id="mlynska", name="Ulica Młyńska", pts=[(-2, 264), (-20, 278), (-40, 340), S_ARRIVE], w=18, kind="main"),
     dict(id="dolna", name="Dolna", pts=[(-40, 340), (-160, 330), (-290, 300)], w=10, kind="lane"),
     dict(id="sadowa", name="Sadowa", pts=[(-160, 180), (-160, 330)], w=10, kind="lane"),
     dict(id="podmurna", name="Podmurna", pts=[(-336, 50), (-380, 140), (-330, 250)], w=10, kind="lane"),
@@ -540,13 +546,12 @@ SQUARES = [
 # ---------------------------------------------------------------- special buildings (generator)
 # The model-backed specials stand inside their model (MODELS `special`); the rest are the generator's.
 SPECIALS = [
-    dict(id="mlyn", kind="watermill", name="Młyn Wodny", x=4, z=300, w=18, d=16, rot=90),
     dict(id="spichlerz", kind="granary", name="Spichlerz", x=200, z=330, w=24, d=34, rot=0),
     dict(id="wartownia", kind="guardhouse", name="Wartownia", x=432, z=10, w=20, d=16, rot=180),
 ]
 _KINDS = dict(kuznia="forge", donzon="keep", arena="arena", karczma="tavern", apteka="apothecary",
               loza="hunterLodge", wieza="mageTower", hala="marketHall", swiatynia="temple", gildia="guildHall",
-              ratusz="townHall", stajnia="stable", zbrojownia="workshop")
+              ratusz="townHall", stajnia="stable", zbrojownia="workshop", mlyn="watermill")
 for _m in MODELS:
     sp = _m.get("special")
     if sp:
