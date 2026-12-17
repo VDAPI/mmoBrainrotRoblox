@@ -227,14 +227,15 @@ describe("MapRoute in the open world (S3)", function()
 				table.insert(ways, exit.id)
 			end
 		end
-		expect(ways).toEqual({ "wilczy_wawoz", "spalony_brod", "popielne_schody" })
-		expect(maps(route)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		-- S5: the shortest walk takes the east gate and Stara Sztolnia (Meadows -> Ashen) before Popielne Schody
+		expect(ways).toEqual({ "city_meadows", "stara_sztolnia", "popielne_schody" })
+		expect(maps(route)).toEqual({ "city", "meadows", "ashen", "frostpeak" })
 		-- every way's bends are on the route: far more points than the map changes
 		expect(#route > 30).toBe(true)
-		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "meadows", "ashen", "frostpeak" })
 		local first = MapRoute.nextExit("city", "frostpeak", nil, true)
 		assert(first, "first")
-		expect(first.id).toBe("wilczy_wawoz")
+		expect(first.id).toBe("city_meadows")
 	end)
 
 	it("starts at the way's first point from afar and joins it ahead from its corridor", function()

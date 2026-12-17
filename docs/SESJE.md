@@ -17864,3 +17864,18 @@ olbrzymów, ścieżki stad i ciosy mamutów, wymyślone smocze sigile, ruiny Str
 po 4–8, które chodzą pętlą (ok. 1,5–1,8× potworów). Pliki: `Logic/FrostPacks.luau`, `Logic/FrostpeakGen/{Homes,init}.luau`,
 `Data/Packs/{init,Types,frostpeak}.luau`, `Data/Spawns/{init,Types}.luau`, `server/Services/MonsterService.luau`,
 `server/Entities/Monster.luau`, `tools/balance_reasons.luau`, test `frostpeak_homes.spec` (nowy).
+
+## 2026-12-17 noc: tunele Ścieżka Przemytników i Stara Sztolnia (noc/przelecze-tunele, S5)
+
+Prototyp otwartego świata (`VaelOpenWorld`): dwa skróty przez tunele bez ładowania. Ścieżka Przemytników (lvl 20) od
+kupieckiego traktu Łąk pod górami do Boru: kryjówka przemytników w hali (hamaki, stół, skrzynie i beczki, skrzynie ze
+złotem, ukryta przystań z łodzią), schowki w niszach, zawalona boczna nisza, 5 grup + 2 elity, 3 pułapki. Stara
+Sztolnia (lvl 45) od końca drogi 3 Łąk do Pustkowi: stara kopalnia (odrzwia, tory, wózki, kryształy, zawalone boczne
+szyby, hala z kołowrotem), 3 grupy + 2 elity, 3 obrywy skał. Wyloty z ramą, latarniami i drogowskazem, ścieżka do
+drogi. Ciepłe latarnie, chłodna ciemność, muzyka/ambient jaskini w środku.
+- Pliki: `Data/Terrain/Tunnels.luau`, `Logic/TunnelWay.luau`, `server/World/TunnelWriter.luau`,
+  `server/Services/TunnelTrapService.luau` (nowe); `Data/WorldWays.luau`, `Data/WorldLayout.luau`, `Config.luau`
+  (`Tunnels`), `Data/Spawns/{init,Types}.luau`, `server/Services/MonsterService.luau` (`under`),
+  `server/World/WorldBuilder.luau`, `Logic/{WorldFiller,PassTerrain}.luau`, `Logic/MeadowsGen/Nature.luau`,
+  `client/Controllers/{World,Music,Ambience}Controller.luau`, lokalizacja, `tools/balance_reasons.luau`; test
+  `tunnelway.spec` (nowy), poprawki `openworld`, `worldfiller`, `worldregions`, `maproute`.

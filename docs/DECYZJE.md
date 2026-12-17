@@ -8111,3 +8111,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Logic/FrostPacks) dokładane do grup obszaru tylko przy `WorldLayout.proto`; środek watahy idzie pętlą punktów postoju
   (3 st/s, postój 8–16 s), członkowie idą za nim (`Monster.Follow`), walka zatrzymuje marsz. Wystrój expowisk (domy
   potworów) planuje czysty `FrostpeakGen/Homes` po wszystkich Buildach, z budżetem części na expowisko; maxParts bez zmian.
+- 2026-12-17 (świat S5, tunele, noc/przelecze-tunele): Ścieżka Przemytników (lvl 20, Łąki→Bór) i Stara Sztolnia (lvl 45,
+  Łąki→Pustkowia) to drogi `Data/WorldWays` z `tunnel = true`: przejście bez ładowania pod górami regionów (rzeźba
+  terenu przez `Terrain:FillBlock` w `World/TunnelWriter`, kształt w `Data/Terrain/Tunnels`, geometria w czystym
+  `Logic/TunnelWay`). Wypełniacz (`WorldFiller`) nie robi korytarza dla tunelu; niewidzialne ściany krawędzi map nad
+  tunelem są podnoszone nad strop. Wnętrze ma wygląd jaskini (`LightBlend`, muzyka i ambient wg głębokości, pełna
+  ciemność 26 studów za wylotem). Trudniej: grupy po 4 + elity (lvl 22–27 / 47–53) stoją na posterunkach, pułapki
+  (zawał belek, obryw skał) biorą 12% / 15% maks. HP po ostrzeżeniu — liczby w `Config.Tunnels`. Go-to (MapRoute)
+  wybiera tunel, gdy jest krótszy. Tylko z `VaelOpenWorld`.

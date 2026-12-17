@@ -57,6 +57,7 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WorldLabel = require(script.Parent.Parent.UI.WorldLabel)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldWays = require(ReplicatedStorage.Shared.Data.WorldWays)
+local TunnelWay = require(ReplicatedStorage.Shared.Logic.TunnelWay)
 local WorldMapWindow = require(script.Parent.Parent.UI.Screens.WorldMap)
 
 local WorldController = {
@@ -375,6 +376,10 @@ export type WayInfo = {
 	to: string,
 	weight: number, -- 0 = all `from`, 1 = all `to` (LightBlend.weight)
 	cycle: number, -- the shared cycle's clock it was resolved at
+	-- S5 tunnel ways (Logic/TunnelWay.darkAt): how deep in the rock (0 at a mouth .. 1 inside) and the cave map whose
+	-- light, music and ambience the dark takes (nil off a tunnel)
+	dark: number,
+	look: string?,
 }
 local wayInfo: WayInfo? = nil
 
@@ -453,13 +458,18 @@ local function colorMoved(a: Color3, b: Color3): boolean
 	return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) > 1 / 512
 end
 
-local function applyWay(way: LightBlend.Way, weight: number, cycle: number)
+local function applyWay(way: LightBlend.Way, weight: number, cycle: number, dark: number, look: string?)
 	local a = LightBlend.resolve(way.from, cycle)
 	local b = LightBlend.resolve(way.to, cycle)
 	if not a or not b then
 		return
 	end
 	local s = LightBlend.mix(a, b, weight, LightBlend.DIP)
+	-- S5: inside a tunnel the cave's dark takes over by depth (style C: cool dusk; the lanterns are warm PointLights)
+	local cave = if look and dark > 0 then LightBlend.resolve(look, cycle) else nil
+	if cave then
+		s = LightBlend.mix(s, cave, dark)
+	end
 	local lightingProps: { [string]: any } = {
 		Brightness = s.brightness,
 		Ambient = c3(s.ambient),
@@ -559,8 +569,18 @@ local function wayStep()
 			wayMaterials = nil
 			table.clear(wayColors)
 		end
-		wayInfo = { id = hit.way.id, from = hit.way.from, to = hit.way.to, weight = hit.weight, cycle = cycle }
-		applyWay(hit.way, hit.weight, cycle)
+		local position = (root :: BasePart).Position
+		local dark, look = TunnelWay.darkAt(position.X, position.Z, position.Y)
+		wayInfo = {
+			id = hit.way.id,
+			from = hit.way.from,
+			to = hit.way.to,
+			weight = hit.weight,
+			cycle = cycle,
+			dark = dark,
+			look = look,
+		}
+		applyWay(hit.way, hit.weight, cycle, dark, look)
 	elseif wayInfo then
 		wayInfo = nil
 		if previewing then

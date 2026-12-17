@@ -317,15 +317,21 @@ local function step(dt: number)
 	-- open world: on a walked way both maps' moods, by the way's weight (WorldController.WayBlend)
 	local way = if WorldLayout.proto and map and forced ~= "off" then WorldController.WayBlend() else nil
 	local fromMood: Ambience.Mood?, toMood: Ambience.Mood? = nil, nil
+	-- S5: in a tunnel way the cave's mood by the depth in the rock (WorldController.WayBlend dark, look)
+	local caveMood: Ambience.Mood? = nil
 	local target: Mod
 	if way then
 		fromMood = sideMood(way.from, map :: string, areaId)
 		toMood = sideMood(way.to, map :: string, areaId)
 		target = lerpMod(modOf(fromMood), modOf(toMood), way.weight)
+		if way.look and way.dark > 0 then
+			caveMood = Ambience.moodOf(way.look, nil)
+			target = lerpMod(target, modOf(caveMood), way.dark)
+		end
 	else
 		target = modOf(mood)
 	end
-	local moody = mood ~= nil or fromMood ~= nil or toMood ~= nil
+	local moody = mood ~= nil or fromMood ~= nil or toMood ~= nil or caveMood ~= nil
 	-- light: approach the target (about 95 % after Ambience.BLEND seconds; on a way it follows the walk closely)
 	if not close(current, target) then
 		settled = false
@@ -346,16 +352,22 @@ local function step(dt: number)
 		local nightFrom = LightBlend.isNight(way.from, cycle)
 		local nightTo = LightBlend.isNight(way.to, cycle)
 		local step = math.floor(way.weight * WAY_STEPS + 0.5)
-		local wayKey = `way|{way.id}|{step}|{nightFrom}|{nightTo}|{areaId or ""}|{forced or ""}|{season or ""}`
+		local darkStep = if caveMood then math.floor(way.dark * WAY_STEPS + 0.5) else 0
+		local wayKey =
+			`way|{way.id}|{step}|{darkStep}|{nightFrom}|{nightTo}|{areaId or ""}|{forced or ""}|{season or ""}`
 		if wayKey ~= lastKey then
 			lastKey = wayKey
 			local w = step / WAY_STEPS
+			local d = darkStep / WAY_STEPS
 			local wanted: { [string]: Want } = {}
-			if fromMood and w < 1 then
-				wants(if nightFrom then fromMood.sounds.night else fromMood.sounds.day, 1 - w, wanted)
+			if fromMood and w < 1 and d < 1 then
+				wants(if nightFrom then fromMood.sounds.night else fromMood.sounds.day, (1 - w) * (1 - d), wanted)
 			end
-			if toMood and w > 0 then
-				wants(if nightTo then toMood.sounds.night else toMood.sounds.day, w, wanted)
+			if toMood and w > 0 and d < 1 then
+				wants(if nightTo then toMood.sounds.night else toMood.sounds.day, w * (1 - d), wanted)
+			end
+			if caveMood and d > 0 then
+				wants(caveMood.sounds.day, d, wanted)
 			end
 			setLoops(wanted, WAY_FADE)
 			for _, p in pointSounds do

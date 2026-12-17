@@ -224,6 +224,7 @@ local M = {
 		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
 		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
 		"Deposit", -- przedmioty/depozyt 2026-12-15: vault upgrades for gold (a gold sink outside the pace model)
+		"Tunnels", -- S5 open world: the tunnel ways' groups, Elites and traps (prototype only, outside the pace model)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",
@@ -13853,6 +13854,13 @@ local M = {
 			{
 				session = "2026-12-17",
 				why = "new table, open world layout only (owner 2026-12-15, PLAN §10-§11: 2-4 groups of 4-8 per place, 1.5-2x the monsters, packs and patrols moving): 3 home packs + 2 patrols of 5-8 over 3 homes (a tomb entrance, sarcophagi, a basilisk lair): ~32.5 vs ~19 (1.7x); patrols rest 6-12 s at each home",
+			},
+		},
+		-- S5 open world (PLAN §1 passes 2-3, §12): the tunnel ways' groups, Elites and traps
+		["Config:Tunnels*"] = {
+			{
+				session = "2026-12-17",
+				why = "new table, open world layout only (owner 2026-12-15, PLAN §12: the shortcuts through the mountains are faster but riskier: stronger groups, Elites, traps): 5 and 3 groups of 4 at the top of the band the way opens (Ścieżka Przemytników 22-26 for the lvl 20 pass, Stara Sztolnia 47-52 for lvl 45; the land round the mouths is 11-20 and 45-63) and 2 Elites each 1-2 levels over; respawn 150-210 s (a corridor, not a hunting ground); traps take 12 / 15% of max HP 0.8 / 0.7 s after the creak (a step aside avoids them), rest 8 s",
 			},
 		},
 	} :: { [string]: { Reason } },

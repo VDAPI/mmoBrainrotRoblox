@@ -243,8 +243,22 @@ local function refresh()
 	local pick = MusicPick.pick(s)
 	local way = if WorldLayout.proto then WorldController.WayBlend() else nil
 	if way and MusicPick.same(pick, MusicPick.mapPick(s.map)) then
+		local look = way.look
+		if look and way.dark > 0 then
+			-- S5: in a tunnel way the cave's music by the depth in the rock, over the side the way's light shows
+			local side = if way.weight < 0.5 then way.from else way.to
+			if wayMix(MusicPick.mapPick(side), MusicPick.mapPick(look), way.dark) then
+				return
+			end
+			if way.dark >= 0.5 then
+				if onWay then
+					leaveWay()
+				end
+				switch(MusicPick.mapPick(look), Music.FADE_IN)
+				return
+			end
 		-- on a way with nothing above the map's music: the two maps' tracks by the weight
-		if wayMix(MusicPick.mapPick(way.from), MusicPick.mapPick(way.to), way.weight) then
+		elseif wayMix(MusicPick.mapPick(way.from), MusicPick.mapPick(way.to), way.weight) then
 			return
 		end
 	end

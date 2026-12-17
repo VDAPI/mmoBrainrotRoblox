@@ -34,6 +34,10 @@ export type Spawner = {
 		pause: { number },
 		spacing: number,
 	}?,
+	-- S5 tunnel ways (Logic/TunnelWay.spawners): the group waits under the rock; MonsterService stands its members on
+	-- the floor by a short ray down (the map's height function is the mountain over the tunnel)
+	under: boolean?,
+	tunnel: string?, -- the tunnel way's id (Data/WorldWays)
 }
 
 return nil

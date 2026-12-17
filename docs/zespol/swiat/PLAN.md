@@ -48,8 +48,8 @@ sekrety, tunele, zejścia do jaskiń).
 | # | Przejście | Skąd → dokąd | Rodzaj | Od poziomu |
 |---|---|---|---|---|
 | 1 | Wilczy Wąwóz | Łąki → Bór | główny trakt, posterunek | 20 |
-| 2 | Ścieżka Przemytników | Łąki → Bór | ścieżka przez Kryjówkę Przemytników (tunel) | 20 |
-| 3 | Stara Sztolnia | Łąki → Pustkowia | tunel ze Starego Wyrobiska do Opuszczonej Kopalni | 45 |
+| 2 | Ścieżka Przemytników | Łąki → Bór | ścieżka przez Kryjówkę Przemytników (tunel; S5: wylot Łąk świat (892, −588) = Łąki lokalnie (−716, −588), wylot Boru (412, −1090); kryjówka z przystanią w hali (690, −762)) | 20 |
+| 3 | Stara Sztolnia | Łąki → Pustkowia | tunel ze Starego Wyrobiska do Opuszczonej Kopalni (S5: wylot Łąk świat (2456, −866) = Łąki lokalnie (848, −866), koniec drogi 3; wylot Pustkowi (2460, −1188); hala z kołowrotem (2478, −1010)) | 45 |
 | 4 | Spalony Bród | Bór → Pustkowia | główny trakt przez kanion z rzeką | 45 |
 | 5 | Wiszący Most | Bór → Pustkowia | boczna droga, most nad kanionem obok Grobowca Morvane | 45 |
 | 6 | Popielne Schody | Pustkowia → Szczyty | główny trakt po zboczu wulkanu | 70 |

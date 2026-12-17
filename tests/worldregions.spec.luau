@@ -242,9 +242,12 @@ describe("WorldRegions", function()
 	end)
 
 	it("S2: Go-to crosses several ways between any two open maps, never through a removed portal", function()
-		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		-- S5: the tunnels are the shortest walk where they lead (Stara Sztolnia Meadows -> Ashen, Ścieżka Przemytników
+		-- Meadows -> Duskwood); back from the Frost Peaks the Ashen road enters by Spalony Bród, nearer to Duskwood
+		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "meadows", "ashen", "frostpeak" })
 		expect(MapRoute.path("frostpeak", "city", nil, true)).toEqual({ "frostpeak", "ashen", "duskwood", "city" })
-		expect(MapRoute.path("meadows", "ashen", nil, true)).toEqual({ "meadows", "city", "duskwood", "ashen" })
+		expect(MapRoute.path("meadows", "ashen", nil, true)).toEqual({ "meadows", "ashen" })
+		expect(MapRoute.path("meadows", "duskwood", nil, true)).toEqual({ "meadows", "duskwood" })
 		local open = { "city", "meadows", "duskwood", "ashen", "frostpeak" }
 		for _, a in open do
 			for _, b in open do

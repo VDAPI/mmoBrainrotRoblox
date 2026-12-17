@@ -79,6 +79,9 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	table.freeze({ id = "wilczy_wawoz", from = "city", to = "duskwood", gate = "north" }),
 	table.freeze({ id = "spalony_brod", from = "duskwood", to = "ashen", gate = "" }),
 	table.freeze({ id = "popielne_schody", from = "ashen", to = "frostpeak", gate = "" }),
+	-- S5 tunnels (Data/Terrain/Tunnels): from region land to region land under the rims
+	table.freeze({ id = "sciezka_przemytnikow", from = "meadows", to = "duskwood", gate = "" }),
+	table.freeze({ id = "stara_sztolnia", from = "meadows", to = "ashen", gate = "" }),
 } :: { Way })
 
 WorldLayout.proto = readFlag()

@@ -9,7 +9,8 @@
 --   "map"       inside the terrain a map writes itself (an open map's square plus its margin, `written`), the square
 --               of any other map (caves, dungeons, the arena: `blocked`), or an `extra` rectangle (a pass's strip,
 --               Logic/PassGap: the passes write it themselves);
---   "corridor"  within CORRIDOR studs past a walked way's floor (Data/WorldWays): the passes own that ground;
+--   "corridor"  within CORRIDOR studs past a walked way's floor (Data/WorldWays): the passes own that ground (S5: not a
+--               tunnel way's, Data/Terrain/Tunnels: the mountains stand over it);
 --   "filler"    between two open maps: their written rectangles both lie within REACH and on different sides of the
 --               point (directions at least BETWEEN degrees apart), so the gaps between squares and the inner corners
 --               fill, and nothing grows past the world's outer edge (there each map's own rim stands, Logic/MapRim);
@@ -142,6 +143,10 @@ function WorldFiller.nearWay(x: number, z: number, on: boolean?, pad: number?): 
 		return false
 	end
 	for _, way in WorldWays do
+		-- S5: a tunnel way runs under the rock; the mountains grow over it (World/TunnelWriter carves it)
+		if way.tunnel then
+			continue
+		end
 		if #way.pts >= 2 and lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR + (pad or 0) then
 			return true
 		end
