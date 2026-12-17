@@ -1,0 +1,93 @@
+# miasto.mlyn v1: wpisy dla integracji (dyrektor-tech)
+
+Dwie wersje do wyboru przez właściciela. **A** (`vA.glb`) to klasyczny młyn: kamienny parter, szachulcowe piętro i jedno
+wielkie koło nasiębierne z korytem na kozłach. **B** (`vB.glb`) to monumentalny kamienny młyn z wieżyczką, schodkowymi
+szczytami i dwoma kołami podsiębiernymi w kamiennej młynówce. Oba modele powstają z jednego skryptu: `build.py A|B [render N]`
+(render 1: 3/4 z oczu gracza, 2: kamera gry, 3: sylwetka, 4: wnętrze bez `dach_`).
+
+## Wspólne
+- Siatka `<nazwa>__<MateriałRoblox>` = jedna MeshPart z jednym materiałem i kolorem (paleta STYL.md C). W GLB nie ma świateł
+  ani tekstur. Osie: Blender (x, y, z) → GLB (x, z, −y). Front z drzwiami = Blender −Y (GLB +Z). Rzeka = Blender **+X**. 1 j. = 1 stud.
+- Początek układu = środek działki `mlyn` (18 × 16 w (4, 300), rot 90). **Ląd / podłoga z = 0, woda z = −3.4** (świat:
+  przy y modelu ≈ +3.4 lustro wody wypada na 0). Kamienne fundamenty od strony rzeki schodzą do z = −4.6.
+  Nabrzeże w modelu kończy się w x ≈ 7–8 (A) albo 12.6 (B, zewnętrzna ściana młynówki). Teren na +X od tej linii ma być
+  wodą. Rzeka w `city.luau` ma przy z = 300 lewy brzeg w okolicy x ≈ 21 świata, czyli **ok. 17 od środka działki**,
+  a koło A sięga do x ≈ 13, B do 12.8. Teren-kompozytor przesuwa brzeg pod młyn (albo młyn o 4–8 w stronę rzeki).
+  Uwaga: przy rot 90 trzeba sprawdzić, czy Blender +X wypada na stronę rzeki. Jeśli nie, model obrócić o 180.
+- **Prefiksy siatek**:
+  - `dach_*`: wszystko nad parterem (z > 9: piętro, strop, dach, szczyty, kominy, lukarna, w B także górna część wieży).
+    Gra chowa je, gdy gracz jest w środku. Parter jest do wejścia przez otwarte drzwi frontowe.
+  - `kolo_*` (A) oraz `kolo_a_*` i `kolo_b_*` (B): koło wodne razem z osią i wewnętrznym kołem palecznym
+    (pit wheel). **Origin każdej z tych siatek leży na osi koła.** Gra obraca je wokół **osi Blender X = GLB X**.
+  - `wal_*` (B: `wal_a_*`, `wal_b_*`): cewnik (lantern), pionowy wał i koło paleczne poziome. Origin na osi wału,
+    obrót wokół **Blender Z = GLB Y**.
+  - `zarna_*` (B: `zarna_a_*`, `zarna_b_*`): kółko wrzecionowe, wrzeciono i kamień biegunowy (górny). Origin na osi
+    kamienia, obrót wokół **Blender Z = GLB Y**. Kamień leżak (dolny), skrzynia, lej i kozioł są statyczne.
+  - Przełożenia (opcjonalnie, dla wiarygodności): wal = koło × 28/8 = 3.5× (B: 24/8 = 3×), żarna = wal × 24/8 = 3×.
+    Proponowana prędkość koła: 0.35 rad/s. W A woda spada od tyłu (+Y), więc góra koła idzie w −Y. W B woda płynie
+    młynówką w −Y pod kołami, więc dół koła idzie w −Y. Kierunki znaku zależą od konwencji gry.
+- Woda w modelu: `woda__Glass` to tylko woda w korycie i strumień nad kołem (A) oraz lustro w młynówce (B). Sugestia:
+  Transparency 0.3, CanCollide false. Piana `piana__SmoothPlastic` bez kolizji. Rzeka to woda terenu.
+- Statyczne kamienie młyńskie mają nazwy `kamien_mlynski*__Granite` (nie `zarna_`), więc prefiks ich nie łapie.
+
+## Wersja A: „Młyn pod Kołem” (`vA.glb`)
+- Budżet: **15 491 trójkątów** (limit ≤ 25 000), 63 siatki. Bounds x −12.5..13.3, y −13.3..14.0, z −4.6..27.3
+  (komin; kalenica z ≈ 25).
+- Dom x −9..7, y −5..7. Kamienny parter z 0..9 (wschodnia ściana schodzi do −4.6 w wodę), drewniane piętro szachulcowe
+  z 9..15.5, wysunięte o 0.7 nad frontem, z belkami stropowymi i skrzynkami kwiatów. Dach dwuspadowy 54°, kalenica
+  wzdłuż X, szczyt wschodni nad kołem. Lukarna z drzwiami do worków, wysięgnik z bloczkiem i wiszący worek
+  (0.6, −8.25, z 10.7..12.3). Komin (−6.5, 4.6).
+- **Koło nasiębierne `kolo_*`: środek (9.5, 0.8, 3.6), promień 6.5, szerokość 2.4** (x 8.3..10.7), 24 kubły, 2 × 8 ramion.
+  Oś od x 5.15 (wewnątrz) do 13.3 (filar). Koło paleczne wewnątrz: środek (5.4, 0.8, 3.6), R 2.6, 28 zębów.
+  W GLB origin węzłów `kolo_*` = (9.5, 3.6, −0.8).
+- Koryto (młynówka górna) na kozłach: x 8.5..10.5, dno z 10.35, od y −0.3 do 14; zastawka z dźwignią na y 11.6.
+  Kamienny filar z łożem osi x 11.6..13.2, y −0.4..2.0.
+- `wal_a_*`: oś (4.15, 0.8), `zarna_a_*`: oś (1.1, 0.8).
+- Wnętrze (x −8..6, y −4..6, podłoga z deskami z 0.12): podest (hurst) 3.8 × 3.8 × 1.4 pod żarnami (x −0.8..3.0, y −1.1..2.7),
+  lej na koźle, rynna mąki do worka, waga na worki (−1, −3.25), skrzynia na ziarno (1..4.2, 4.6..6), stosy worków przy
+  zachodniej ścianie, schody-drabina na strych (−4.2..−6.6, y 6.1), łańcuch wyciągu (−2.4, 1.2). Wolne przejście od
+  drzwi (x −3.8..0.2, wys. 7.4) do żarn ma ok. 3 szerokości.
+- Ganek: pomost x −6.4..2.4, y −8.2..−5, z 0.55 (2 stopnie z przodu), daszek na 4 słupach (okap z ≈ 7.2), ławka
+  przy ścianie, stolik z chlebem i małym workiem, beczka z ziarnem, latarnie. **Hanna (miller_widow): stopy
+  (−0.6, −6.6, 0.55), twarzą do −Y** (na ganku, obok drzwi).
+- Przed młynem: 2 kamienie młyńskie oparte o ścianę (−8.1 / −6.8, −5.8), trzeci leży płasko (4.6, −6.6) z workiem,
+  stos worków (4.8, −5.7), wóz z workami (−6.6, −11), płot nad nabrzeżem (x 7.2, y −12..−5.5). Szyld z kołem i kłosami
+  na ramieniu na rogu (7.0, −4.2, z 8.2), skierowany na rzekę.
+- **Światła A (6 PointLight, 255,186,110)**: latarnia przy drzwiach (−4.7, −6.35, 5.6) zasięg 14, Brightness 1.5;
+  latarnia ganku (1.4, −7.6, 5.6) zasięg 14, Brightness 1.6; latarnia na filarze koła (12.6, −0.2, 3.8) zasięg 14,
+  Brightness 1.5; wnętrze (−1.0, −1.6, 6.8), (−4.5, 3.4, 6.8), (−1.1, 3.8, 6.4) zasięg 14, Brightness 2.
+- **Kolizja A** (klocki gry): podłoga, 4 ściany parteru grubości 1 do z 9 z otworem drzwi (x −3.8..0.2, do 7.4),
+  pomost ganku (z 0.55) i stopnie, podest żarn (blok 3.8 × 3.8 × 2.4), skrzynia, stosy worków, wóz (4.6 × 4.2 × 3),
+  filar koła i kozły koryta (słupy). Koło: CanCollide false (obraca się). Piętro i dach bez kolizji.
+
+## Wersja B: „Młyn Dwukołowy” (`vB.glb`)
+- Budżet: **24 171 trójkątów** (limit ≤ 25 000), 76 siatek. Bounds x −13.1..12.8, y −14.9..16.6, z −4.6..33.0
+  (chorągiewka wieży; kalenica z ≈ 27.7, schodki szczytów do ≈ 29.5).
+- Dom x −9..7, y −6..13, dwie kamienne kondygnacje (0..9, 9..17) z gzymsem, przyporami i ciosami narożnymi, łukowe okna,
+  kalenica wzdłuż Y, schodkowe szczyty od frontu i z tyłu z okrągłym oknem. Okrągła wieża na rogu (−9.4, −6.4), R 2.7,
+  do z 21.5, z machikułami i stożkowym dachem do z 30.5. Łukowe drzwi x −3.2..1.2, wys. 8 (łuk do ≈ 9), nad nimi
+  kamienny kamień młyński jako płaskorzeźba.
+- **Dwa koła podsiębierne**: `kolo_a_*` środek **(9.3, −0.6, 1.6)**, `kolo_b_*` środek **(9.3, 9.8, 1.6)**, oba
+  **promień 4.8, szerokość 2.3**, 16 łopat. Dół łopat w wodzie (z ≈ −3.5). W GLB origin = (9.3, 1.6, 0.6) i (9.3, 1.6, −9.8).
+  Każde ma własną oś do łoża na zewnętrznej ścianie młynówki i własne koło paleczne wewnątrz (5.4, wy, 1.6), R 2.1.
+- Młynówka: między ścianą domu (x 7) a zewnętrzną ścianą x 11.4..12.6 (korona z −0.2), y −7.5..16.5, woda z −3.4,
+  filar między kołami y 4.45..4.75 (z koroną 4.3..4.9) z latarnią, zastawka na wale z kołowrotem i kładka na y 15.
+- `wal_a_*` (4.15, −0.6), `zarna_a_*` (1.1, −0.6), `wal_b_*` (4.15, 9.8), `zarna_b_*` (1.1, 9.8).
+- Wnętrze (x −8..6, y −5..12, posadzka kamienna): dwa zestawy żarn z kołami zębatymi i lejami wzdłuż wschodniej
+  ściany, 2 kamienne kolumny z belkami stropu (x −2.6, y 2 / 7), stosy worków przy zachodniej ścianie, skrzynia na
+  ziarno (−3..0.4, y 10.6..12), drabina (−5.6, y 9.2..11.9), łańcuch wyciągu. Przejście od drzwi wzdłuż osi x ≈ −1
+  wolne na ≥ 3.
+- Podest przed drzwiami: kamienny, x −6.2..4.2, y −9.4..−6, z 0.6, z daszkiem na 2 słupach, ławka, worki, mąka,
+  2 latarnie na ścianie. **Hanna: stopy (0.8, −8.0, 0.6), twarzą do −Y.**
+- Przed młynem: 2 kamienie młyńskie oparte (−7.5 / −7.9, −9.9 / −9.0), jeden leży (5.6, −10.4) z workiem, stos worków
+  (5.4, −7.4), wóz z workami (−7.2, −12.6), płot nad nabrzeżem. Szyld na rogu (7.0, −5.0, z 8.6) w stronę rzeki.
+- **Światła B (6 PointLight)**: latarnie przy drzwiach (−4.3, −7.4, 5.0) i (2.3, −7.4, 5.0) zasięg 14, Brightness 1.5;
+  filar między kołami (9.2, 4.6, 2.0) zasięg 14, Brightness 1.4; wnętrze (−2.6, 1.2, 6.6), (−1.1, 2.0, 6.4),
+  (−1.1, 7.2, 6.4) zasięg 14, Brightness 2.
+- **Kolizja B**: podłoga, 4 ściany parteru do z 9 z otworem drzwi, wieża (walec R 2.7), podest i stopnie, 2 podesty żarn,
+  kolumny, stosy worków, skrzynia, wóz, ściany młynówki i filar. Koła bez kolizji.
+
+## Rendery
+- `vA_1..4.png`, `vB_1..4.png` (Cycles 32 próbki, 1280 × 800): 1 front 3/4 z oczu gracza, 2 kamera gry z góry ok. 35°,
+  3 sylwetka na jasnym tle, 4 wnętrze (bez `dach_`). Tło (trawa, rzeka, sąsiednie domy, sosny, góry, mgła) i jedno
+  światło „Ambient” we wnętrzu są tylko w renderze. Poza tym są dokładnie światła z listy wyżej.
