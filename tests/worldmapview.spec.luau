@@ -4,6 +4,7 @@
 local Maps = require("../src/shared/Data/Maps")
 local T = require("./Test")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
+local WorldWays = require("../src/shared/Data/WorldWays")
 local WorldMapView = require("../src/shared/Logic/WorldMapView")
 
 T.describe("WorldMapView", function()
@@ -34,7 +35,15 @@ T.describe("WorldMapView", function()
 		T.expect(#passes >= 3).toBe(true)
 		for _, pass in passes do
 			local a, b = Maps.get(pass.from) :: any, Maps.get(pass.to) :: any
-			T.expect(pass.level).toBe(math.max(a.minLevel, b.minLevel))
+			-- the way's own level (Data/WorldWays minLevel): a shortcut may ask more than the higher region
+			local wayLevel = nil
+			for _, way in WorldWays do
+				if way.id == pass.id then
+					wayLevel = way.minLevel
+				end
+			end
+			T.expect(pass.level).toBe(wayLevel or math.max(a.minLevel, b.minLevel))
+			T.expect(pass.level >= math.max(a.minLevel, b.minLevel)).toBe(true)
 			T.expect(pass.level > math.min(a.minLevel, b.minLevel)).toBe(true)
 			T.expect(WorldMapView.locked(pass, pass.level - 1)).toBe(true)
 			T.expect(WorldMapView.locked(pass, pass.level)).toBe(false)
