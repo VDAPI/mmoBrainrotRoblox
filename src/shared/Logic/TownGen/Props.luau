@@ -706,29 +706,34 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 	local bed = ground(x, z)
 	local top = 1 + bp.rng:float(0, 1) + s * 0.15
 	local h = top - bed
-	bp:rbox(
-		s * 2,
-		h,
-		s * 1.6,
+	local yaw = bp.rng:float(0, 180)
+	-- 2026-12-17 (Studio: the boxes read as grey cubes): the stone is a stretched sphere half under the bed (its top
+	-- at `top`, shell: seen from afar); a smaller stone leaning on it (detail)
+	bp:add(
+		"ball",
+		s * 2.1,
+		h * 2,
+		s * 1.7,
 		0,
-		h / 2,
 		0,
-		bp.rng:float(-8, 8),
-		bp.rng:float(0, 180),
-		bp.rng:float(-8, 8),
+		0,
+		bp.rng:float(-6, 6),
+		yaw,
+		bp.rng:float(-6, 6),
 		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell")
 	)
 	local t = s * 0.9
-	bp:rbox(
-		t * 1.4,
-		t,
-		t * 1.2,
-		s * 0.7,
-		h - t * 0.1,
-		s * 0.4,
-		bp.rng:float(-25, 25),
+	bp:add(
+		"ball",
+		t * 1.5,
+		t * 1.1,
+		t * 1.3,
+		s * 0.8,
+		h - t * 0.35,
+		s * 0.45,
+		bp.rng:float(-20, 20),
 		bp.rng:float(0, 180),
-		bp.rng:float(-25, 25),
+		bp.rng:float(-20, 20),
 		o({ c = bp:jitter(BOULDER.c, 0.08), m = "Rock" }, "detail")
 	)
 	return { name = `Boulder_{i}`, bp = bp, at = { x = x, y = bed, z = z, rot = 0 }, tag = "rocks" }

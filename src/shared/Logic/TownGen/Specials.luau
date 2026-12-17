@@ -104,7 +104,7 @@ local function houseLike(
 		rot = sp.rot,
 		floors = floors,
 		seed = seedOf(sp.id),
-	}, ground)
+	}, ground, true) -- 2026-12-17 (Studio: the mill stood as bare boxes): the body is the kit's house model
 end
 
 -- Market hall (Sukiennice): long hall on arcades, an upper floor under a decorated parapet (attic).
