@@ -65,6 +65,8 @@ local M = {
 		{ path = "Data/GuildProgress", omit = { "goalById", "GROUPS" } },
 		-- S134k: the Huntmaster's shop (prices in Hunter's Marks, weekly limits); byKey repeats ENTRIES
 		{ path = "Data/HuntShop", omit = { "byKey", "GROUPS" } },
+		-- exp-bor (2026-12-17): moving packs of the hunting grounds (open world only); byArea gathers the regions' tables
+		{ path = "Data/HuntPacks" },
 		-- Hunter A (P0): the rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (init only gathers them),
 		-- P6b the Marksman's node numbers
 		{ path = "Data/HunterRules/Falcon" },
@@ -12689,6 +12691,12 @@ local M = {
 			{
 				session = "2026-12-17",
 				why = "open world S2 (owner 2026-12-15): four wagon-road quests (levels 3, 21, 46, 71; 8-12 kills on the road's hunting grounds) paying 0.12 of expToNext and 0.25 of the base main-quest gold; prototype only, outside the side band split (under 5% of each band's side budget, tests/outposts.spec)",
+			},
+		},
+		["HuntPacks:*"] = {
+			{
+				session = "2026-12-17",
+				why = "exp-bor (owner, PLAN §10-§11: every hunting ground the home of its monsters, 2-4 groups of 4-8 moving together, ~1.5-2x the monsters): open world only, the Duskwood's 9 grounds get 2-4 moving packs of 4-8 on top of today's groups, ~227 -> ~363 monsters live (x1.6); better-drop grounds (Bear Hollow, Witch Marsh) smaller packs",
 			},
 		},
 		["Rods:*"] = {

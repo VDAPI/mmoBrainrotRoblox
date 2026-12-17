@@ -25,6 +25,7 @@ local AreaSpawns = require(Shared.Logic.AreaSpawns)
 local Areas = require(Shared.Data.Areas)
 local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
+local HuntPacks = require(Shared.Data.HuntPacks)
 local LevelLock = require(Shared.Logic.LevelLock)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local Log = require(Shared.Util.Log)
@@ -34,6 +35,7 @@ local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
+local PackMove = require(Shared.Logic.PackMove)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -41,6 +43,7 @@ local Spawns = require(Shared.Data.Spawns)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Temperaments = require(Shared.Data.Temperaments)
 local Types = require(Shared.Types)
+local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("MonsterService")
 
@@ -99,6 +102,9 @@ type SpawnerRuntime = {
 	leaderKind: string?,
 	leaderAt: number?,
 	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
+	-- exp-bor (2026-12-17, open world only): a moving pack of its area (Data/HuntPacks): its size, and the loop its
+	-- members walk together (Logic/PackMove) from every spawn
+	pack: HuntPacks.Pack?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -741,6 +747,39 @@ local function spawnMember(
 	})
 end
 
+-- exp-bor (2026-12-17, Logic/PackMove): a pack's living members walk one loop round its place together: the loop's
+-- waypoints on walkable ground the pack may cross (AreaSpawns.patrolOk), every member on its formation slot, all of
+-- them starting at the same waypoint with the same pause, so they leave each one together. A pack whose loop finds no
+-- ground stays home and wanders like any group.
+local function startPatrol(spawner: SpawnerRuntime)
+	local pack, areas = spawner.pack, spawner.areas
+	if not pack or not areas or #spawner.alive == 0 then
+		return
+	end
+	local off = spawner.offset
+	local function ok(x: number, z: number): boolean
+		return AreaSpawns.patrolOk(areas, x, z)
+	end
+	local cx, cz = spawner.origin.X - off.X, spawner.origin.Z - off.Z
+	local route = PackMove.route(cx, cz, { radius = pack.radius, points = pack.points }, rng, ok)
+	if #route < 2 then
+		return
+	end
+	local first = PackMove.nearest(route, cx, cz)
+	local n = #spawner.alive
+	for i, member in spawner.alive do
+		local dx, dz = PackMove.formation(i, n)
+		local own = PackMove.offsetRoute(route, dx, dz, ok)
+		local points: { Vector3 } = {}
+		for k = 0, #own - 1 do
+			local p = own[(first + k - 1) % #own + 1]
+			local y = MapTerrain.height(spawner.mapId, p.x, p.z) or (spawner.origin.Y - off.Y)
+			table.insert(points, off + Vector3.new(p.x, y, p.z))
+		end
+		member:SetPatrol(points, pack.pause)
+	end
+end
+
 -- 2026-12-09: brings back the members of a group that died while others of it live (spawner.kinds minus the living).
 local function refillGroup(spawner: SpawnerRuntime)
 	spawner.respawnAt = nil
@@ -767,6 +806,9 @@ local function refillGroup(spawner: SpawnerRuntime)
 		spawnMember(spawner, kind, spawner.variant, attributes)
 	end
 	refreshGroupSize(spawner)
+	if spawner.pack and spawner.variant == "normal" then
+		startPatrol(spawner) -- exp-bor: the newcomers walk with the pack (a fresh loop for all of them)
+	end
 end
 
 -- 2026-12-09: a member that can no longer be fought (its model gone, fallen under the world, or at rest far from its
@@ -820,11 +862,11 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
 	if variant == "normal" and data.lair == nil then
 		if spawner.area then
-			kinds = AreaSpawns.rollGroup(
-				spawner.area,
-				rng,
-				liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds)
-			)
+			local weights = liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds)
+			local pack = spawner.pack
+			kinds = if pack
+				then PackMove.members(spawner.area.kinds, rng:int(pack.size.min, pack.size.max), rng, weights)
+				else AreaSpawns.rollGroup(spawner.area, rng, weights)
 			spawner.origin = pickSpot(spawner)
 			spawner.level = AreaSpawns.levelRange(spawner.area.lv, kinds)
 		elseif spawner.cave then
@@ -893,6 +935,9 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 		end
 	end
 	refreshGroupSize(spawner)
+	if spawner.pack and variant == "normal" then
+		startPatrol(spawner)
+	end
 end
 
 -- S129: sets (or with nil removes) the group hook of spawnGroup (BloodMoonService at the start and the end).
@@ -1179,6 +1224,24 @@ function MonsterService.Init(registry)
 				copy.leader = nil -- P4: one pack leader per area (the extra groups follow none)
 				copy.kinds = data.members or { data.monster }
 				table.insert(spawners, copy)
+			end
+			-- exp-bor (2026-12-17, PLAN §10-§11): on a map of the open world every hunting ground with a pack
+			-- (Data/HuntPacks) gets its moving packs, copies of its first group that roll their own size and loop
+			local pack = HuntPacks.get(key)
+			local source = group[1]
+			if pack and source.area and WorldLayout.isOpen(mapId) then
+				for n = 1, pack.packs do
+					local data = table.clone(source.data)
+					data.id = `{key}_pack{n}`
+					data.count = pack.size.max
+					local copy = table.clone(source)
+					copy.data = data
+					copy.alive = {}
+					copy.leader = nil
+					copy.pack = pack
+					copy.kinds = data.members or { data.monster }
+					table.insert(spawners, copy)
+				end
 			end
 		end
 	end

@@ -359,8 +359,23 @@ describe("Wolf Gorge: Duskwood's south canyon", function()
 	end)
 
 	it("changes nothing far from the canyon", function()
-		for _, p in { { 0, 0 }, { -646, 9 }, { 560, -560 }, { 150, 372 }, { -514, 566 }, { 300, 700 } } do
-			expect(dusk.height(p[1], p[2])).toBeNear(duskOff.height(p[1], p[2]), 1e-9)
+		-- exp-bor (2026-12-17): the open world's own relief (Data/Terrain/duskwood openRelief) changes its hills only
+		local relief = Shapes.byMap.duskwood.openRelief or {}
+		local function reliefAt(x: number, z: number): boolean
+			for _, list in { relief.hills or {}, relief.basins or {} } :: { { any } } do
+				for _, h in list do
+					local reach = math.max(h.rx, h.rz) + 4
+					if (x - h.x) ^ 2 + (z - h.z) ^ 2 < reach * reach then
+						return true
+					end
+				end
+			end
+			return false
+		end
+		for _, p in { { 0, 0 }, { -646, 9 }, { 560, -560 }, { 150, 372 }, { -514, 566 }, { 300, 700 }, { 300, 760 } } do
+			if not reliefAt(p[1], p[2]) then
+				expect(dusk.height(p[1], p[2])).toBeNear(duskOff.height(p[1], p[2]), 1e-9)
+			end
 		end
 	end)
 end)

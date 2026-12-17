@@ -17805,3 +17805,13 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 Okno „Podróż” (UI/Screens/WagonWindow: zakładki Wóz i Kamienie, mapka trasy, posterunki według krain, ★ polecany,
 „Jedź · N zł” przez WagonRide), Logic/WagonList (+ tests/wagonlist.spec), symbol posterunku ⊕ na mapie M (karta
 z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świecie. Do zrobienia: sylwetka koła wozu w atlasie mapy.
+
+### exp-bor: expowiska Boru jako dom potworów (2026-12-17)
+- Tylko otwarty świat. 9 expowisk ze scenami w stylu frakcji (legowiska i kości wilków, miód i barłogi niedźwiedzi,
+  mury i błędne ognie ruin, zgniłe pnie i kręgi grzybów, ołtarze/sztandary/kręgi kultu z wymyślonym znakiem, chaty na
+  palach i suszarnie ryb trolli, fiolki, kotły i klatki z nieudanymi eksperymentami wiedźm, drzewa nietoperzy),
+  rzeźba wyżyny w płaskich expowiskach, 2–4 ruchome watahy/patrole po 4–8 na expowisko.
+- Pliki: `Logic/DuskwoodGen/{Homes,init}.luau`, `Logic/PackMove.luau` (nowy, ogólny), `Data/HuntPacks.luau` (nowy),
+  `Logic/RegionTerrain.luau` (`openRelief`, `T.open`, `forceLayout`), `Data/Terrain/{duskwood,Types}.luau`,
+  `Logic/AreaSpawns.luau` (`patrolOk`), `server/Services/MonsterService.luau`, `tools/balance_reasons.luau`, testy
+  `duskwoodhomes.spec`, `packmove.spec` (nowe).
