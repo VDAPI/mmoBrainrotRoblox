@@ -1,12 +1,12 @@
-"""Montage 1920x1080 of the three renders plus the cult's four invented marks (system python3 + PIL).
-    python3 montage.py [v01] [tris]"""
+"""Montage 1920x1080 of the three renders, the plan from above and the cult's four invented marks (system python3 + PIL).
+    python3 montage.py [v02] [tris]"""
 import math
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = sys.argv[1] if len(sys.argv) > 1 else 'v01'
+VER = sys.argv[1] if len(sys.argv) > 1 else 'v02'
 TRIS = sys.argv[2] if len(sys.argv) > 2 else '?'
 
 
@@ -66,35 +66,52 @@ def label(x, y, t, sz):
 
 
 label(12, 10, 'swiat.osada-kultystow %s  ·  Osada Kultystów przy Kurhanie, Mroczny Bór' % VER, 20)
-label(12, 770, '1  podejście ścieżką między kamieniami bramy', 15)
-label(1294, 372, '2  3/4 z góry (kamera gry)', 15)
-label(1294, 774, '3  w kręgu przy ołtarzu, z oczu gracza (postać 5 st.)', 15)
-# the band: facts and the four marks
+label(12, 770, '1  podejście przez bramę w palisadzie', 15)
+label(1294, 372, '2  3/4 z góry (kamera gry): cała osada', 15)
+label(1294, 774, '3  zachodnia uliczka, z oczu gracza (postać 5 st.)', 15)
+# the band: facts, the four marks, colours, the plan
 f1, f2 = font(18), font(15)
-d.text((20, 818), 'Kurhan z kamiennym wejściem, krąg 8 rzeźbionych kamieni z ołtarzem, 4 chaty-kaptury z ciemnego drewna,', font=f2, fill=(220, 210, 190))
-d.text((20, 842), 'sztandary, świece, kosze z zielono-fioletowym ogniem, amulety z kości i piór (bez krwi).', font=f2, fill=(220, 210, 190))
-d.text((20, 876), '%s trójkątów  ·  ok. 76 × 66 st. z ziemią (zabudowa 70 × 60)  ·  1 GLB, znacznik world_cult_village_01__ref' % TRIS,
-       font=f2, fill=(180, 190, 200))
-d.text((20, 912), 'Znaki kultu są wymyślone (bez liter, bez prawdziwych symboli religijnych, żadne kreski się nie krzyżują):',
+d.text((20, 814), 'v02: z 4 chat zrobiła się osada: 13 chat-kapturów w dwóch uliczkach i przy bramie, długi dom zgromadzeń,', font=f2, fill=(220, 210, 190))
+d.text((20, 836), 'chata przywódcy z podwójnymi rogami, suszarnie z ziołami i skórami, ogródek dziwnych roślin, ogniska, palisada', font=f2, fill=(220, 210, 190))
+d.text((20, 858), 'z bramą i dwoma bocznymi wyjściami, kamienie za kurhanem; kurhan, krąg z ołtarzem i zielono-fioletowy ogień z v01.', font=f2, fill=(220, 210, 190))
+d.text((20, 890), '%s trójkątów  ·  ok. 132 × 108 st. w palisadzie, 140 × 120 z ziemią (v01: 70 × 60)  ·  1 GLB' % TRIS,
+       font=f1, fill=(200, 215, 230))
+d.text((20, 922), 'Znaki kultu są wymyślone (bez liter, bez prawdziwych symboli religijnych, żadne kreski się nie krzyżują):',
        font=f2, fill=(180, 190, 200))
 marks = [('Oko w Spirali', eye()), ('Zwój', coil()), ('Łuki', arches()), ('Strumień', stream())]
 for k, (name, lines) in enumerate(marks):
-    cx, top, s = 160 + k * 300, 945, 100
+    cx, top, s = 90 + k * 300, 955, 90
     for line in lines:
         pts = [(cx + x * s, top + (1 - z) * s) for x, z in line]
         if len(pts) == 2 and math.dist(pts[0], pts[1]) < 8:
             x, y = pts[0]
             d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(157, 255, 138))
         else:
-            d.line(pts, fill=(157, 255, 138), width=7, joint='curve')
-    d.text((cx + 70, top + 40), name, font=f1, fill=(238, 222, 196))
+            d.line(pts, fill=(157, 255, 138), width=6, joint='curve')
+    d.text((cx + 62, top + 34), name, font=f1, fill=(238, 222, 196))
 # key colours
 sw = [('drewno', '#3A2A20'), ('deski', '#4C392B'), ('strzecha', '#5A5C46'), ('kamień', '#6E7072'), ('sztandar', '#33243F'),
-      ('kość', '#E2D8BE'), ('runa', '#9DFF8A'), ('ogień', '#5CFF3A'), ('ogień 2', '#A050FF'), ('wnętrze', '#7E4CB8')]
-d.text((1310, 818), 'Kolory', font=f1, fill=(238, 222, 196))
+      ('kość', '#E2D8BE'), ('runa', '#9DFF8A'), ('ogień', '#5CFF3A'), ('ogień 2', '#A050FF'), ('roślina', '#C8FF7A')]
+d.text((1290, 812), 'Kolory', font=f1, fill=(238, 222, 196))
 for k, (n, hx) in enumerate(sw):
-    x, y = 1310 + (k % 5) * 120, 852 + (k // 5) * 100
-    d.rectangle((x, y, x + 60, y + 50), fill=tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5)), outline=(90, 90, 100))
-    d.text((x, y + 56), n, font=f2, fill=(200, 200, 205))
+    x, y = 1288 + (k % 5) * 62, 842 + (k // 5) * 112
+    d.rectangle((x, y, x + 44, y + 44), fill=tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5)), outline=(90, 90, 100))
+    d.text((x - 6, y + 50 + 12 * (k % 2)), n, font=font(11), fill=(200, 200, 205))
+# the plan from above (ortho 150 studs across)
+pl = Image.open(os.path.join(HERE, '%s_4.png' % VER)).convert('RGB')
+ph = 262
+pw = round(pl.width * ph / pl.height)
+pl = pl.resize((pw, ph), Image.LANCZOS)
+px, py = 1920 - pw - 10, 810
+M.paste(pl, (px, py))
+k_ = pw / 150.0                       # px per stud
+bx, by = px + 10, py + ph - 14
+d.rectangle((bx - 4, by - 18, bx + 50 * k_ + 4, by + 8), fill=(10, 12, 18))
+d.line((bx, by, bx + 50 * k_, by), fill=(238, 222, 196), width=3)
+for xx in (bx, bx + 50 * k_):
+    d.line((xx, by - 5, xx, by + 5), fill=(238, 222, 196), width=2)
+d.text((bx + 8, by - 18), '50 st.', font=font(12), fill=(238, 222, 196))
+d.rectangle((px + 4, py + 4, px + 112, py + 22), fill=(10, 12, 18))
+d.text((px + 8, py + 6), 'plan, brama ↓', font=font(13), fill=(238, 222, 196))
 M.save(os.path.join(HERE, '%s_montaz.png' % VER))
 print('MONTAGE ok')

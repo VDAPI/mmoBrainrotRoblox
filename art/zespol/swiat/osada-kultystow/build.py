@@ -1,27 +1,27 @@
-"""Osada Kultystów v01 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
+"""Osada Kultystów v02 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
 
-A clearing on a gently rising upland shelf, about 70 x 60 studs. At the back a big grassy burial mound (kurhan) with a
-stone kerb round its foot, a sunken entrance passage cut into its front lined with stacked stone walls and a dark
-portal of two jambs and a heavy lintel; on its crown a carved timber totem with the cult's eye sigil and feathers.
-In front of it the ritual circle: eight carved standing stones, a ring of candles, a low altar slab on two supports
-with the eye sigil glowing on its top, a shallow bowl of sickly green fire, bone and feather charms; four iron
-braziers on tripods burning green-violet. Four hooded huts of dark timber stand round it: steep thatched A-frames whose
-ridge sweeps forward like a cowl, a glowing eye painted over each door, bone chimes hanging from the hood. Tall
-violet-black banners (hung from one-armed poles) carry the eye sigil, two tall gate stones with the sigil and a cord of
-bones and feathers strung between them mark the path in from -Y.
+v02 (owner on v01: "very small, more little houses"): a real settlement of about 130 x 110 studs inside a palisade of
+pointed stakes (front and sides) and a row of old standing stones behind the mound. The v01 heart is kept and moved
+back: the big grassy burial mound (kurhan) with its stone-lined entrance cut and dark portal, the timber totem on its
+crown, the ritual circle of eight carved stones with the altar, candle rings and green-violet braziers. Round it:
+13 hooded huts in two lanes (west and east) and by the gate, a long meeting hall with a porch and smoke hoods, the cult
+leader's taller hut with double horns, skull poles and its own fire, drying racks with herb bundles and pelts, a fenced
+garden of strange glowing plants, fire pits, earth paths joining the gate, the lanes and two side exits, and an open
+yard before the circle for monsters to roam.
 
-The cult's marks are invented (no letters, no real religious signs, no crossing strokes): the Eye-in-Spiral (an
-almond eye with a spiral pupil and three short rays), the Coil (a spiral with a wavy tail), the Arches (three nested
-arches over a dot) and the Steps (a zigzag with dots beside it).
+The cult's marks are invented (no letters, no real religious signs, no crossing strokes, no T shapes): the
+Eye-in-Spiral (an almond eye with a spiral pupil and three short rays), the Coil (a spiral with a wavy tail), the Arches
+(three nested arches over a dot) and the Stream (a slow wave with dots beside it).
 
-Units: 1 Blender unit = 1 stud. Origin = middle of the clearing at about ground level. Blender Z up, GLB Y up.
-The path and the front of everything face Blender -Y. One mesh per material, named kult_<material>; a 1-stud marker
+Units: 1 Blender unit = 1 stud. Origin = middle of the settlement at about ground level. Blender Z up, GLB Y up.
+The gate and the front of everything face Blender -Y. One mesh per material, named kult_<material>; a 1-stud marker
 cube `world_cult_village_01__ref` sits at the origin.
 
-    /tmp/bpyenv/bin/python build.py [--ver v01] [--no-render] [--samples 24] [--shots 123]
+    /tmp/bpyenv/bin/python build.py [--ver v02] [--no-render] [--samples 24] [--shots 1234] [--threads 1]
 
-Writes <ver>.glb and <ver>_1.png (approach up the path), <ver>_2.png (3/4 game camera), <ver>_3.png (player eye in the
-circle, 5-stud figure). Forest, far hills, mountains and the figures are render-only.
+Writes <ver>.glb and <ver>_1.png (approach through the gate), <ver>_2.png (3/4 game camera), <ver>_3.png (player eye
+in the west lane, 5-stud figure), <ver>_4.png (plan from above, for the montage). Forest, far peaks and the figures
+are render-only.
 """
 import math
 import os
@@ -40,7 +40,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
+VER = arg('--ver', 'v02')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 MARKER = 'world_cult_village_01__ref'
@@ -71,8 +71,10 @@ PAL = {
     # emissive: carved glowing sigils, fire, candle flames, the glow inside the huts
     'runa': '#9DFF8A', 'ogien_z': '#5CFF3A', 'ogien_f': '#A050FF', 'plomyk': '#E4FFA0', 'wnetrze': '#7E4CB8',
     'zar': '#C46CFF',
+    # v02: the strange garden, the drying racks
+    'lodyga': '#4F5E36', 'lisc': '#4A3656', 'lisc2': '#2F4A3A', 'pak': '#C8FF7A', 'pak2': '#D08CFF', 'skora': '#7A6550',
 }
-EMIT = {'runa': 1.8, 'ogien_z': 1.5, 'ogien_f': 1.7, 'plomyk': 1.6, 'wnetrze': 0.9, 'zar': 1.6}
+EMIT = {'runa': 1.8, 'ogien_z': 1.5, 'ogien_f': 1.7, 'plomyk': 1.6, 'wnetrze': 0.9, 'zar': 1.6, 'pak': 1.3, 'pak2': 1.2}
 ROUGH = {'metal': 0.45, 'sztandar': 0.95, 'sztandar2': 0.95}
 CTX = {'c_ground': '#3A5232', 'c_ground2': '#34492E', 'c_pine': '#203D2B', 'c_pine2': '#27452F', 'c_trunk': '#33281F',
        'c_dead': '#463D35', 'c_rock': '#5E6064', 'c_hill': '#2E4430', 'c_far': '#36425C', 'c_far2': '#424F6E',
@@ -214,6 +216,14 @@ def quad(m, q, out):
         f.normal_flip()
 
 
+def tri(m, q, out):
+    b = bm(m)
+    f = b.faces.new([b.verts.new(Vector(v)) for v in q])
+    f.normal_update()
+    if f.normal.dot(Vector(out)) < 0:
+        f.normal_flip()
+
+
 def ribbon(m, p0, p1, width, out):
     """A flat stroke (2 tris) from p0 to p1, facing direction `out`."""
     p0, p1, out = Vector(p0), Vector(p1), Vector(out).normalized()
@@ -275,21 +285,41 @@ def sigil(kind, M, size, mat='runa', width=0.18, lift=0.06):
             ribbon(mat, p0, p1, width, out)
 
 
-# ---------------------------------------------------------------- layout
-C = Vector((0.0, -7.0))           # ritual circle centre
+# ---------------------------------------------------------------- layout (v02: everything of v01 moved back by OY)
+OY = 14.0
+C = Vector((0.0, -7.0 + OY))      # ritual circle centre
 RING = 10.0                       # carved stones
-MC = Vector((0.0, 19.0))          # mound centre
-MRX, MRY, MH = 15.0, 12.5, 12.0   # mound radii and height
-PY = 12.0                         # the portal face (y)
+MC = Vector((0.0, 19.0 + OY))     # mound centre
+MRX, MRY, MH = 17.0, 14.0, 13.0   # mound radii and height (v01: 15 x 12.5, 12)
+PY = 12.0 + OY                    # the portal face (y)
+P0 = PY - 10.0                    # where the entrance cut starts
 NW = 3.3                          # half-width of the cut entrance passage floor
 NW2 = 5.0                         # ... where the mound's full height starts again
-HUTS = [  # (x, y, facing angle: direction the door looks, W, D, H, seed)
-    (-24.0, -10.0, math.radians(-25), 7.6, 8.4, 10.5, 1),
-    (24.5, -12.0, math.radians(30), 7.2, 8.0, 10.0, 2),
-    (-23.5, 11.0, math.radians(-60), 7.0, 7.6, 9.6, 3),
-    (24.0, 10.0, math.radians(62), 7.8, 8.6, 11.2, 4),
+PRX, PRY = 66.0, 54.0             # the palisade / boundary ellipse
+GATE_Y = -52.5
+D2R = math.radians
+HUTS = [  # (x, y, facing (deg, the way the door looks), W, D, H, seed, detail)
+    (-52.0, -24.0, 4, 7.2, 8.0, 10.0, 1, 1),     # west lane, outer row
+    (-54.0, -7.0, -4, 7.6, 8.4, 10.6, 2, 0),
+    (-52.0, 16.0, 8, 7.0, 7.6, 9.6, 3, 0),
+    (-25.0, -4.0, 184, 7.0, 7.8, 9.8, 4, 0),     # west lane, inner row
+    (-27.0, 21.0, 196, 7.4, 8.0, 10.2, 5, 0),
+    (52.0, -24.0, 178, 7.4, 8.2, 10.4, 6, 0),    # east lane, outer row
+    (55.0, -8.0, 183, 7.0, 7.6, 9.8, 7, 0),
+    (53.0, 14.0, 175, 7.8, 8.6, 11.2, 8, 0),
+    (25.0, -5.0, -6, 7.2, 7.8, 10.0, 9, 0),      # east lane, inner row
+    (26.0, -24.0, -2, 6.8, 7.4, 9.4, 10, 0),
+    (-19.0, -41.0, 8, 7.6, 8.4, 10.6, 11, 1),    # by the gate, facing the path
+    (20.0, -39.0, 172, 7.2, 8.0, 10.2, 12, 0),
+    (-25.0, -24.0, 186, 6.6, 7.2, 9.2, 13, 0),
 ]
-FLATS = [(C.x, C.y, 12.5, 17.0)] + [(x, y, 6.5, 10.0) for x, y, *_ in HUTS]
+LEADER = (-41.0, 35.0, -38, 9.6, 10.6, 13.6, 21)
+HALL = (39.0, 31.0, -100, 11.0, 19.0, 13.0, 22)
+GARDEN = (-8.0, -30.0)
+RACKS = [(-31.0, 9.0, 0.3), (31.0, 9.0, -0.2), (31.0, -40.0, 0.4), (-33.0, -38.0, 0.6)]
+FIREPITS = [(-40.0, -14.0), (40.0, -15.0)]
+FLATS = ([(C.x, C.y, 12.5, 17.0)] + [(x, y, 6.5, 10.0) for x, y, *_ in HUTS]
+         + [(LEADER[0], LEADER[1], 8.0, 12.0), (HALL[0], HALL[1], 10.0, 14.0), (GARDEN[0], GARDEN[1], 6.0, 9.0)])
 
 
 def smooth(e0, e1, x):
@@ -298,10 +328,12 @@ def smooth(e0, e1, x):
 
 
 def base(x, y):
-    """Upland shelf: rising toward the mound (+Y), a gentle swell across, a rim rising at the clearing's edge."""
-    h = 0.045 * y + 0.55 * math.sin(x * 0.085 + 0.4) * math.cos(y * 0.07 + 1.1) + 0.25 * math.sin(x * 0.23 + y * 0.17)
-    r = math.hypot(x / 36.0, (y + 2) / 33.0)
-    h += 2.2 * smooth(0.82, 1.1, r) * (0.6 + 0.4 * math.sin(math.atan2(y, x) * 3 + 0.5))
+    """Upland shelf: rising toward the mound (+Y), a raised back terrace beside the mound (leader, hall), a gentle swell,
+    a rim rising beyond the palisade."""
+    h = 0.04 * y + 0.6 * math.sin(x * 0.06 + 0.4) * math.cos(y * 0.05 + 1.1) + 0.25 * math.sin(x * 0.17 + y * 0.13)
+    h += 1.8 * smooth(14.0, 24.0, y) * smooth(14.0, 22.0, abs(x))
+    r = math.hypot(x / (PRX + 2), y / (PRY + 2))
+    h += 2.6 * smooth(0.96, 1.2, r) * (0.6 + 0.4 * math.sin(math.atan2(y, x) * 3 + 0.5))
     return h
 
 
@@ -317,8 +349,8 @@ def mound(x, y):
 
 def floor_drop(x, y):
     """The entrance passage floor dips toward the portal."""
-    if abs(x) < NW2 and 2.0 < y < PY:
-        return -0.9 * smooth(2.0, PY - 1.5, y) * (1 - smooth(NW, NW2, abs(x)))
+    if abs(x) < NW2 and P0 < y < PY:
+        return -0.9 * smooth(P0, PY - 1.5, y) * (1 - smooth(NW, NW2, abs(x)))
     return 0.0
 
 
@@ -339,13 +371,38 @@ def path_x(y):
     return 1.6 * math.sin(y * 0.11 + 0.8)
 
 
-GX = (-38.0, 38.0)
-GY = (-34.0, 34.0)
+GX = (-70.0, 70.0)
+GY = (-60.0, 60.0)
+
+
+def _ell(cx, cy, rx, ry, n, a0=0.0, a1=2 * math.pi):
+    return [(cx + rx * math.cos(a0 + (a1 - a0) * i / n), cy + ry * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+
+
+# earth paths (polylines, half-width): the gate path, a ring round the circle, two lanes and their spurs to the side exits
+PATHS = [
+    ([(path_x(y), y) for y in range(-62, -4, 2)], 1.9),
+    (_ell(C.x, C.y, 17.5, 16.0, 28), 1.6),
+    ([(-16.0, 4.0), (-28.0, 4.0), (-40.0, 3.0), (-52.0, 4.5), (-70.0, 4.0)], 1.7),
+    ([(16.0, 4.0), (28.0, 3.0), (40.0, 3.0), (52.0, 3.5), (70.0, 3.0)], 1.7),
+    ([(-41.0, -44.0), (-40.0, -30.0), (-39.0, -14.0), (-40.0, 3.0), (-38.5, 16.0), (-37.0, 27.0), (-38.0, 30.0)], 1.8),
+    ([(41.0, -44.0), (40.0, -30.0), (39.5, -14.0), (40.0, 3.0), (38.0, 14.0), (37.0, 19.0)], 1.8),
+    ([(-41.0, -44.0), (-26.0, -47.0), (-10.0, -49.0), (path_x(-50), -50.0), (10.0, -49.0), (26.0, -46.0), (41.0, -44.0)], 1.5),
+]
+
+
+def path_d(x, y):
+    """Distance from (x, y) to the nearest path's edge (negative = on the path)."""
+    best = 1e9
+    for pts, hw in PATHS:
+        for a, b_ in zip(pts, pts[1:]):
+            best = min(best, seg_dist((x, y), a, b_) - hw)
+    return best
 
 
 def ground_mesh():
-    xs = sorted(set([round(GX[0] + i * 1.9, 2) for i in range(41)] + [-NW, NW, -NW2, NW2, -1.6, 1.6]))
-    ys = sorted(set([round(GY[0] + i * 1.9, 2) for i in range(36)] + [PY - 0.05, PY, 3.0, 6.0, 9.0]))
+    xs = sorted(set([round(GX[0] + i * 3.2, 2) for i in range(45)] + [-NW, NW, -NW2, NW2, -1.6, 1.6]))
+    ys = sorted(set([round(GY[0] + i * 3.2, 2) for i in range(39)] + [PY - 0.05, PY, P0 + 1.0, P0 + 4.0, P0 + 7.0]))
     xs = [x for x in xs if GX[0] <= x <= GX[1]]
     ys = [y for y in ys if GY[0] <= y <= GY[1]]
     rr = random.Random(5)
@@ -383,21 +440,26 @@ def ground_mesh():
         x, y = c.x, c.y
         rc = math.hypot(x - C.x, y - C.y)
         mnd = mound(x, y)
-        if abs(x) < NW + 0.6 and 1.0 < y < PY + 0.3 and f.normal.z > 0.5:
+        pd = path_d(x, y) + rr.uniform(-0.6, 0.6)
+        if abs(x) < NW + 0.6 and P0 - 1.0 < y < PY + 0.3 and f.normal.z > 0.5:
             m = 'ziemia2'
         elif f.normal.z < 0.55:
             m = 'ziemia'
         elif mnd > 0.4:
             m = 'trawa_k' if rr.random() > 0.18 else 'mech'
-        elif y < C.y - 8 and abs(x - path_x(y)) < 1.9:
+        elif pd < 0:
             m = 'ziemia'
+        elif pd < 1.4 and rr.random() < 0.5:
+            m = 'ziemia2'
+        elif abs(x - GARDEN[0]) < 7.0 and abs(y - GARDEN[1]) < 5.5:
+            m = 'ziemia2'
         elif rc < 3.8:
             m = 'ziemia2'
         elif 5.6 < rc < 8.0 + 0.4 * math.sin(math.atan2(y - C.y, x) * 5):
             m = 'ziemia'
         elif rc < 12.5 and rr.random() < 0.35:
             m = 'ziemia'
-        elif any(math.hypot(x - hx, y - hy) < 5.2 for hx, hy, *_ in HUTS) and rr.random() < 0.6:
+        elif any(math.hypot(x - hx, y - hy) < 5.8 for hx, hy, *_ in HUTS + [LEADER, HALL]) and rr.random() < 0.6:
             m = 'ziemia'
         else:
             m = rr.choice(('trawa', 'trawa', 'trawa2', 'mech' if rr.random() < 0.3 else 'trawa2'))
@@ -445,7 +507,7 @@ def slab_pts(w, d, h, rr):
     return pts
 
 
-def standing_stone(p, facing, w, d, h, mat, marks, seed, tilt=0.0, mark_size=None, both=False):
+def standing_stone(p, facing, w, d, h, mat, marks, seed, tilt=0.0, mark_size=None, both=False, skirt=True):
     """A carved stone at p (xy) whose carved face looks toward `facing` (an angle); marks are drawn up its face."""
     rr = random.Random(seed)
     x, y = p
@@ -458,11 +520,12 @@ def standing_stone(p, facing, w, d, h, mat, marks, seed, tilt=0.0, mark_size=Non
     hull('mech', [M @ Vector((rr.uniform(-0.3, 0.3) * w, rr.uniform(-0.45, 0.45) * d, hh * rr.uniform(0.9, 0.99) + 0.05))
                   for _ in range(7)] + [M @ Vector((0, 0, hh * 0.86))])
     pts = []
-    for k in range(8):
+    for k in range(8 if skirt else 0):
         a = 2 * math.pi * k / 8
         pts.append(M @ Vector((math.cos(a) * w * 0.56, math.sin(a) * d * 0.62, 0.9)))
         pts.append(M @ Vector((math.cos(a) * w * 0.52, math.sin(a) * d * 0.58, 1.2 + rr.uniform(0.2, 0.7))))
-    hull('mech', pts)
+    if pts:
+        hull('mech', pts)
     size = mark_size or min(w * 0.62, 1.9)
     zc = hh * 0.86 - size
     faces = (-1, 1) if both else (-1,)
@@ -495,22 +558,22 @@ def circle():
             # a cluster of candles at the foot of every other stone
             if (i + (sgn > 0)) % 2 == 0:
                 fx, fy = C.x + (RING - 1.7) * math.cos(a), C.y + (RING - 1.7) * math.sin(a)
-                candles(fx, fy, 3 + (i % 2), 400 + k)
+                candles(fx, fy, 2 + (i % 2), 400 + k)
             k += 1
     # candle ring (pairs) on the trodden ring, leaving the path and the way to the mound open
-    for i in range(18):
-        a = 2 * math.pi * (i + 0.5) / 18
+    for i in range(14):
+        a = 2 * math.pi * (i + 0.5) / 14
         if abs(math.sin(a)) > 0.94:
             continue
         x, y = C.x + 6.8 * math.cos(a), C.y + 6.8 * math.sin(a)
-        candles(x, y, 2, 500 + i, spread=0.35)
+        candles(x, y, 1 + i % 2, 500 + i, spread=0.35)
     altar()
 
 
 def candle(x, y, h=0.7, r=0.16, light=False):
     z = ground(x, y) - 0.05
-    cyl('wosk', (x, y, z), r, h, 5, r * 0.92)
-    cyl('plomyk', (x, y, z + h + 0.05), 0.09 + r * 0.2, 0.34, 4, 0.0)
+    cyl('wosk', (x, y, z), r, h, 4, r * 0.92, (0, 0, x * 3.1))
+    cyl('plomyk', (x, y, z + h + 0.05), 0.1 + r * 0.25, 0.36, 3, 0.0, (0, 0, y * 2.3))
     if light:
         LIGHTS.append(((x, y, z + h + 0.6), 10, (0.85, 1.0, 0.6), 6))
 
@@ -627,13 +690,28 @@ def brazier(x, y, seed):
 
 
 # ---------------------------------------------------------------- huts
-def hut(x, y, facing, W, D, H, seed):
+def charm_lite(top, length, seed):
+    """A cheaper charm: a cord, one bone, one feather."""
+    rr = random.Random(seed)
+    tx, ty, tz = top
+    bot = Vector((tx + rr.uniform(-0.1, 0.1), ty + rr.uniform(-0.1, 0.1), tz - length))
+    beam('sznur', top, bot, 0.06)
+    p = Vector((tx, ty, tz - length * 0.5))
+    beam('kosc', p - Vector((0.05, 0, 0.25)), p + Vector((0.05, 0, 0.25)), 0.13)
+    M = mtx(bot, (rr.uniform(-0.3, 0.3), 0, rr.uniform(0, 6.28)))
+    prism('pioro' if seed % 2 else 'pioro2', [(0, 0), (0.12, -0.25), (0, -1.1), (-0.12, -0.25)], 0.04, M)
+
+
+def hut(x, y, facing, W, D, H, seed, detail=1, kind='hut'):
+    """A hooded hut. kind 'hall' = the long meeting hall (taller walls, wide door, porch, smoke hoods); 'leader' = the
+    cult leader's hut (double horns, more charms, skull poles, the Coil under the Eye)."""
     rr = random.Random(seed)
     gz = ground(x, y) - 0.15
+    big = kind != 'hut'
     # local frame: front (door) at local -Y looks along `facing`
     M = mtx((x, y, gz), (0, 0, facing + math.pi / 2))
     E = W / 2 + 1.5          # eave half-span
-    ze = 1.4                 # eave height
+    ze = 2.5 if kind == 'hall' else 1.4   # eave height
     t = 0.6                  # roof thickness
     yb = D / 2 + 0.9
     yfE, yfR = -(D / 2 + 1.0), -(D / 2 + 3.2)
@@ -643,21 +721,24 @@ def hut(x, y, facing, W, D, H, seed):
         return H - 0.75 - abs(xl) / E * (H - ze)
 
     # stone footing and the low log walls under the eaves
+    courses = 3 if kind == 'hall' else 2
+    nrock = 6 if kind == 'hall' else (4 if detail or big else 0)
     for sx in (-1, 1):
-        for k in range(2):
+        for k in range(courses):
             z0 = 0.45 + k * 0.75
             beam('belki', M @ Vector((sx * (W / 2 - 0.1), -D / 2 - 0.3, z0)), M @ Vector((sx * (W / 2 - 0.1), D / 2 + 0.3, z0)), 0.7)
-        for k in range(4):
-            q = M @ Vector((sx * (W / 2 + 0.2), -D / 2 + k * D / 3, 0))
+        for k in range(nrock):
+            q = M @ Vector((sx * (W / 2 + 0.2), -D / 2 + (k + 0.5 * (nrock == 2)) * D / max(1, nrock - 1), 0))
             rock('k_dark', (q.x, q.y, ground(q.x, q.y)), (0.7, 0.6, 0.45), seed * 100 + k + sx * 7, 7, 0.2)
     # roof: two thatch slabs whose ridge sweeps forward like a hood
+    tiers = 4 if kind == 'hall' else 3
     for sx in (-1, 1):
         nrm = Vector((sx * (H - ze), 0, E)).normalized()
         R0b, R0f = Vector((0, yb, zR)), Vector((0, yfR, zRf))
         E0b, E0f = Vector((sx * E, yb, ze)), Vector((sx * E, yfE, ze))
-        # three shingled tiers of thatch: each tier's lower edge stands proud of the next, ragged along its lip
-        for i in range(3):
-            f0, f1 = max(0.0, i / 3 - 0.04), (i + 1) / 3 + 0.03
+        # shingled tiers of thatch: each tier's lower edge stands proud of the next, ragged along its lip
+        for i in range(tiers):
+            f0, f1 = max(0.0, i / tiers - 0.04), (i + 1) / tiers + 0.03
             lip = nrm * (0.42 - 0.08 * i)
             jb, jf = Vector((0, rr.uniform(0, 0.35), 0)), Vector((0, -rr.uniform(0, 0.35), 0))
             a_b, a_f = R0b.lerp(E0b, f0), R0f.lerp(E0f, f0)
@@ -665,12 +746,13 @@ def hut(x, y, facing, W, D, H, seed):
             top = [a_b, a_f, c_b, c_f]
             pts = top + [p - nrm * t for p in top]
             pts.append(R0b.lerp(E0b, f1).lerp(R0f.lerp(E0f, f1), 0.5) + lip * 1.25)   # a sag in the lip's middle
-            hull('strzecha' if i != 1 else 'strzecha3', [M @ p for p in pts])
+            hull(('strzecha', 'strzecha3')[(i + seed) % 2] if kind == 'hut' else ('strzecha', 'strzecha3')[i % 2],
+                 [M @ p for p in pts])
         # a thick ragged thatch fringe along the eave
         e0 = E0b - nrm * 0.1 + Vector((0, 0.3, 0))
         e1 = E0f - nrm * 0.1 - Vector((0, 0.3, 0))
         beam('strzecha2', M @ e0, M @ e1, 0.7, 1.0)
-        for k in range(2):
+        for k in range(2 if (detail or big) else 1):
             f = rr.uniform(0.2, 0.8)
             q = Vector((sx * E * f, rr.uniform(-D / 2, D / 2), zR + (ze - zR) * f)) + nrm * 0.1
             rock('mech', tuple(M @ q), (rr.uniform(0.6, 1.1), rr.uniform(0.6, 1.0), 0.3), seed * 50 + k + sx, 7, 0.2,
@@ -678,27 +760,49 @@ def hut(x, y, facing, W, D, H, seed):
     # ridge cap, and the hood's tip turning up into a horn of timber hung with charms
     beam('strzecha2', M @ Vector((0, yb + 0.1, zR + 0.15)), M @ Vector((0, yfR - 0.1, zRf + 0.15)), 0.6, 0.9)
     tip = M @ Vector((0, yfR - 0.2, zRf + 0.1))
-    horn = M @ Vector((0, yfR - 1.3, zRf + 1.0))
-    horn2 = M @ Vector((0, yfR - 1.6, zRf + 2.1))
-    beam('belki', tip, horn, 0.35)
-    beam('belki', horn, horn2, 0.26)
-    charm(tuple(M @ Vector((0, yfR - 1.2, zRf + 0.7))), 2.2, seed * 3 + 1, 2, 2)
+    if kind == 'leader':
+        # two horns curling out and up from the hood's tip, like a stag's
+        for sx in (-1, 1):
+            h1 = M @ Vector((sx * 0.9, yfR - 1.1, zRf + 1.0))
+            h2 = M @ Vector((sx * 1.9, yfR - 1.3, zRf + 2.3))
+            h3 = M @ Vector((sx * 2.2, yfR - 0.9, zRf + 3.4))
+            beam('belki', tip, h1, 0.36)
+            beam('belki', h1, h2, 0.28)
+            beam('belki', h2, h3, 0.2)
+            charm_lite(tuple(M @ Vector((sx * 1.7, yfR - 1.25, zRf + 1.9))), 2.0, seed * 3 + sx)
+    else:
+        horn = M @ Vector((0, yfR - 1.3, zRf + 1.0))
+        horn2 = M @ Vector((0, yfR - 1.6, zRf + 2.1))
+        beam('belki', tip, horn, 0.35)
+        beam('belki', horn, horn2, 0.26)
+        charm_lite(tuple(M @ Vector((0, yfR - 1.2, zRf + 0.7))), 2.1, seed * 3 + 1)
+    if kind == 'hall':
+        # two smoke hoods on the ridge: little gabled caps on stubby posts
+        for yy in (-D / 4, D / 4):
+            c = Vector((0, yy, zR + 0.4))
+            for sy in (-1, 1):
+                beam('belki', M @ (c + Vector((0, sy * 0.7, 0))), M @ (c + Vector((0, sy * 0.7, 1.0))), 0.25)
+            pts = [c + Vector((sx * 1.3, sy * 1.2, 1.0)) for sx in (-1, 1) for sy in (-1, 1)]
+            pts += [c + Vector((0, sy * 1.35, 2.0)) for sy in (-1, 1)]
+            hull('strzecha2', [M @ p for p in pts])
+            box('wnetrze', tuple(M @ (c + Vector((0, 0, 0.55)))), (0.8, 1.0, 0.7), (0, 0, facing + math.pi / 2))
     # bone chimes along the hood's front edges
-    for sx in (-1, 1):
+    for sx in ((-1, 1) if (detail or big) else ()):
         for f in (0.45, 0.8):
             p = M @ Vector((sx * E * f, yfR + (yfE - yfR) * f - 0.1, zRf + (ze - zRf) * f - 0.35))
-            charm(tuple(p), 1.2 + rr.uniform(0, 0.6), seed * 7 + int(f * 10) + sx, 1, 1)
+            charm_lite(tuple(p), 1.1 + rr.uniform(0, 0.6), seed * 7 + int(f * 10) + sx)
     # gables: upright planks, alternating tones, fitted under the roof
+    dw = 1.4 if kind == 'hall' else (1.15 if kind == 'leader' else 1.0)   # door scale
     for gy, door in ((-D / 2, True), (D / 2, False)):
-        n = 6
+        n = 8 if big else (6 if detail else 4)
         for k in range(n):
             x0, x1 = -W / 2 - 0.2 + k * (W + 0.4) / n, -W / 2 - 0.2 + (k + 1) * (W + 0.4) / n
             outl = [(x0, 0), (x1, 0), (x1, zr(x1))]
             if x0 < 0 < x1:
                 outl.append((0, zr(0)))
             outl.append((x0, zr(x0)))
-            prism('deski' if k % 2 else 'deski2', outl, 0.35, M @ Matrix.Translation((0, gy, 0)))
-        if not door:
+            prism('deski' if (k + seed) % 2 else 'deski2', outl, 0.35, M @ Matrix.Translation((0, gy, 0)))
+        if not door and (detail or big):
             # a small octagonal smoke-window high in the back gable, a dim violet glow behind its bars
             Mw = M @ Matrix.Translation((0, gy + 0.2, zr(0) - 2.2))
             oct_ = [(0.75 * math.cos(2 * math.pi * (k + 0.5) / 8), 0.75 * math.sin(2 * math.pi * (k + 0.5) / 8)) for k in range(8)]
@@ -709,31 +813,46 @@ def hut(x, y, facing, W, D, H, seed):
         if door:
             Mf = M @ Matrix.Translation((0, gy - 0.18, 0))
             # dark doorway with the violet glow inside, a door leaf hanging half open, a frame of posts and lintel
-            boxM('wnetrze', Mf, (0, -0.02, 1.75), (2.1, 0.06, 3.5))
-            beam('belki', Mf @ Vector((-1.25, -0.1, 0)), Mf @ Vector((-1.25, -0.1, 3.9)), 0.4)
-            beam('belki', Mf @ Vector((1.25, -0.1, 0)), Mf @ Vector((1.25, -0.1, 3.9)), 0.4)
-            beam('belki', Mf @ Vector((-1.7, -0.15, 3.9)), Mf @ Vector((1.7, -0.15, 3.9)), 0.45)
-            Md = Mf @ Matrix.Translation((1.05, -0.15, 0)) @ Matrix.Rotation(math.radians(-62), 4, 'Z')
-            boxM('drzwi', Md, (-1.0, 0, 1.75), (2.0, 0.2, 3.5))
-            # the painted Eye over the door (glows faintly), a skull over the lintel
-            sigil('eye', Mf @ Matrix.Translation((0, -0.05, 4.4)), 1.7, 'runa', 0.2)
-            hp = Mf @ Vector((0, -0.6, 0))
-            LIGHTS.append((tuple(Mf @ Vector((0, -1.4, 2.2))), 60, VIOLET, 10))
+            boxM('wnetrze', Mf, (0, -0.02, 1.75 * dw), (2.1 * dw, 0.06, 3.5 * dw))
+            beam('belki', Mf @ Vector((-1.25 * dw, -0.1, 0)), Mf @ Vector((-1.25 * dw, -0.1, 3.9 * dw)), 0.4)
+            beam('belki', Mf @ Vector((1.25 * dw, -0.1, 0)), Mf @ Vector((1.25 * dw, -0.1, 3.9 * dw)), 0.4)
+            beam('belki', Mf @ Vector((-1.7 * dw, -0.15, 3.9 * dw)), Mf @ Vector((1.7 * dw, -0.15, 3.9 * dw)), 0.45)
+            Md = Mf @ Matrix.Translation((1.05 * dw, -0.15, 0)) @ Matrix.Rotation(math.radians(-62), 4, 'Z')
+            boxM('drzwi', Md, (-1.0 * dw, 0, 1.75 * dw), (2.0 * dw, 0.2, 3.5 * dw))
+            # the painted Eye over the door (glows faintly)
+            sigil('eye', Mf @ Matrix.Translation((0, -0.05, 3.9 * dw + 0.5)), 1.7 * dw, 'runa', 0.2)
+            if kind == 'leader':
+                for sx in (-1, 1):
+                    sigil('coil', Mf @ Matrix.Translation((sx * 2.6, -0.05, 1.2)), 1.3, 'runa', 0.17)
+            if kind == 'hall':
+                for sx in (-1, 1):
+                    sigil('arches', Mf @ Matrix.Translation((sx * 3.1, -0.05, 1.0)), 1.4, 'runa', 0.17)
+            LIGHTS.append((tuple(Mf @ Vector((0, -1.4, 2.2))), 60 if not big else 110, VIOLET, 10 if not big else 14))
             # a step stone and a few candles by the door
-            rock('k_mid', tuple(Mf @ Vector((0, -1.0, 0.0))), (1.4, 0.8, 0.35), seed + 70, 8, 0.3, (0, 0, facing))
-            q = Mf @ Vector((1.9, -0.9, 0))
-            candles(q.x, q.y, 3, seed * 13)
-            del hp
-    # a pole in front of the hut with a skull and charms (hut 1 and 4), a woodpile by the others
-    if seed in (1, 4):
-        q = M @ Vector((-W / 2 - 1.2, -D / 2 - 3.6, 0))
-        pole('belki', (q.x, q.y, ground(q.x, q.y) - 0.5), (q.x, q.y, ground(q.x, q.y) + 5.2), 0.22, 6, 0.17)
-        skull((q.x, q.y, ground(q.x, q.y) + 5.1), facing, 0.75, True)
-        charm((q.x + 0.25, q.y, ground(q.x, q.y) + 4.4), 1.8, seed * 31, 2, 1)
-    else:
+            rock('k_mid', tuple(Mf @ Vector((0, -1.0, 0.0))), (1.4 * dw, 0.8, 0.35), seed + 70, 8, 0.3, (0, 0, facing))
+            q = Mf @ Vector((1.9 * dw, -0.9, 0))
+            candles(q.x, q.y, 3 if (detail or big) else 2, seed * 13)
+            if big:
+                q = Mf @ Vector((-1.9 * dw, -0.9, 0))
+                candles(q.x, q.y, 3, seed * 17)
+            if kind == 'hall':
+                # a porch: two carved posts and a heavy beam carrying the hood's tip
+                for sx in (-1, 1):
+                    q = M @ Vector((sx * 2.9, yfR + 0.6, 0))
+                    pole('belki', (q.x, q.y, ground(q.x, q.y) - 0.4), M @ Vector((sx * 2.9, yfR + 0.6, zRf - 1.6)), 0.32, 6, 0.28)
+                    sigil('steps', M @ Matrix.Translation((sx * 2.9, yfR + 0.25, 1.6)), 1.3, 'runa', 0.15, 0.0)
+                beam('belki', M @ Vector((-3.4, yfR + 0.6, zRf - 1.5)), M @ Vector((3.4, yfR + 0.6, zRf - 1.5)), 0.5)
+    # a pole in front of the hut with a skull and charms, or a woodpile beside it
+    if kind == 'leader' or (kind == 'hut' and seed % 3 == 1):
+        for sx in ((-1, 1) if kind == 'leader' else (-1,)):
+            q = M @ Vector((sx * (W / 2 + 1.2), -D / 2 - 3.6, 0))
+            pole('belki', (q.x, q.y, ground(q.x, q.y) - 0.5), (q.x, q.y, ground(q.x, q.y) + 5.2), 0.22, 6, 0.17)
+            skull((q.x, q.y, ground(q.x, q.y) + 5.1), facing, 0.75, True)
+            charm_lite((q.x + 0.25, q.y, ground(q.x, q.y) + 4.4), 1.8, seed * 31 + sx)
+    elif kind == 'hut' and seed % 3 == 2:
         q = M @ Vector((W / 2 + 1.0, D / 4, 0))
         gq = ground(q.x, q.y)
-        for k in range(5):
+        for k in range(5 if detail else 3):
             r0 = k // 3
             o = (k % 3) * 0.55 - 0.55 + r0 * 0.28
             a = M.to_3x3() @ Vector((0, 1, 0))
@@ -754,7 +873,7 @@ def banner(x, y, facing, h=9.0, seed=0, side=1):
     beam('belki', M @ Vector((arm_x, 0, h - 0.5)), M @ Vector((arm_x + side * 0.35, 0, h - 0.05)), 0.16)
     rock('belki', tuple(M @ Vector((0, 0, h + 0.15))), (0.3, 0.3, 0.35), seed + 9, 7)
     for f in (0.3, 0.7):
-        charm(tuple(M @ Vector((arm_x * f, 0.12, h - 0.6))), 1.0 + f, seed * 5 + int(f * 10), 1, 1)
+        charm_lite(tuple(M @ Vector((arm_x * f, 0.12, h - 0.6))), 1.0 + f, seed * 5 + int(f * 10))
     # cloth: vertical strips swaying slightly, a ragged forked tail
     x0, x1 = (0.25, arm_x - side * 0.15) if side > 0 else (arm_x - side * 0.15, -0.25)
     z1, z0 = h - 0.65, h - 6.4
@@ -805,7 +924,7 @@ def kurhan():
              (0, 0, a + math.pi / 2 + rr.uniform(-0.2, 0.2)))
     # stacked dry-stone walls lining the cut passage, following the mound's slope
     for sx in (-1, 1):
-        y = 2.2
+        y = P0 + 0.2
         while y < PY:
             hgt = mound(sx * NW2, y) + floor_drop(sx * NW, y)
             zf = ground(sx * NW, y)
@@ -824,7 +943,7 @@ def kurhan():
             y += 1.75
         # a flat capstone row along the wall's top
         for k in range(4):
-            y0 = 3.0 + k * 2.3
+            y0 = P0 + 1.0 + k * 2.3
             rock('k_light', (sx * (NW + 1.0), y0, ground(sx * NW2, y0) + 0.25), (1.2, 1.3, 0.35), 3300 + k + sx * 9, 8, 0.2)
     # the portal: two jambs, a heavy lintel, a darker threshold slab; the dark way in between them
     zf = ground(0, PY - 0.3)
@@ -844,13 +963,13 @@ def kurhan():
         sigil('arches', mtx((sx * 2.25, PY - 0.82, zf + 1.5)), 1.1, 'runa', 0.14, 0.0)
     rock('k_light', (0, PY - 1.6, zf - 0.15), (2.6, 1.0, 0.3), 3400, 8, 0.2, (0, 0, 0))
     # steps down into the cut: three worn stones
-    for k, yy in enumerate((2.6, 5.0, 7.6)):
+    for k, yy in enumerate((P0 + 0.6, P0 + 3.0, P0 + 5.6)):
         rock('k_mid', (0.2 * math.sin(k), yy, ground(0, yy) - 0.1), (2.3, 0.75, 0.3), 3500 + k, 8, 0.25, (0, 0, 0.05 * k))
     # candles on the passage floor and skulls in niches
     for k, (xx, yy) in enumerate(((-2.4, 4.0), (2.5, 5.8), (-2.5, 8.4), (2.4, 10.4), (-1.9, 10.6))):
-        candles(xx, yy, 2 + k % 2, 3600 + k)
-    skull((-2.85, 6.8, ground(-NW, 6.8) + 1.7), 0.0 + math.pi / 2 * 0, 0.45, False)
-    skull((2.85, 9.0, ground(NW, 9.0) + 2.1), math.pi, 0.45, False)
+        candles(xx, yy + OY, 2 + k % 2, 3600 + k)
+    skull((-2.85, 6.8 + OY, ground(-NW, 6.8 + OY) + 1.7), 0.0, 0.45, False)
+    skull((2.85, 9.0 + OY, ground(NW, 9.0 + OY) + 2.1), math.pi, 0.45, False)
     # a cairn and the cult's timber totem on the crown
     tz = ground(MC.x, MC.y)
     for k in range(7):
@@ -873,7 +992,7 @@ def kurhan():
         charm((MC.x + sx * 1.3, MC.y, tz + 4.5), 1.8, 3810 + sx, 2, 2)
     LIGHTS.append(((MC.x, MC.y - 2.0, tz + 5.5), 40, GREEN, 10))
     # a few small stones and old bones scattered on the slopes
-    for k in range(10):
+    for k in range(6):
         a = rr.uniform(0.2, math.pi - 0.2) if k % 2 else rr.uniform(math.pi + 0.3, 2 * math.pi - 0.3)
         d = rr.uniform(0.35, 0.85)
         x, y = MC.x + MRX * d * math.cos(a), MC.y + MRY * d * math.sin(a)
@@ -887,12 +1006,12 @@ def gate():
     # two tall gate stones on the path, their Eye looking at whoever comes up it
     top = []
     for sx in (-1, 1):
-        x, y = path_x(-24.0) + sx * 4.0, -24.0
+        x, y = path_x(GATE_Y) + sx * 4.4, GATE_Y
         M, hh = standing_stone((x, y), -math.pi / 2 + sx * 0.05, 2.7, 1.7, 9.5, 'k_mid' if sx < 0 else 'k_v',
-                               ['eye', 'coil', 'steps'], 4000 + sx, -0.03, 2.0, both=True)
+                               ['eye', 'coil'], 4000 + sx, -0.03, 2.0, both=True)
         top.append(M @ Vector((-sx * 0.6, 0, hh - 0.9)))
         candles(x + sx * 1.0, y - 1.4, 3, 4010 + sx)
-    LIGHTS.append(((path_x(-24.0), -26.0, ground(0, -26) + 5.0), 50, GREEN, 10))
+    LIGHTS.append(((path_x(GATE_Y), GATE_Y - 2.0, ground(0, GATE_Y - 2.0) + 5.0), 50, GREEN, 10))
     # a sagging cord strung between them with bones and feathers hanging from it
     a, b2 = top
     n = 8
@@ -905,7 +1024,10 @@ def gate():
     for p0, p1 in zip(pts, pts[1:]):
         beam('sznur', p0, p1, 0.08)
     for i in range(1, n):
-        charm(tuple(pts[i]), 0.6 + 0.5 * (i % 3), 4100 + i, 1 if i % 2 else 0, 1 if i % 2 == 0 else 1)
+        if i in (2, 4, 6):
+            charm(tuple(pts[i]), 0.6 + 0.5 * (i % 3), 4100 + i, 1, 1)
+        else:
+            charm_lite(tuple(pts[i]), 0.6 + 0.5 * (i % 3), 4100 + i)
 
 
 def dead_tree(x, y, seed):
@@ -919,24 +1041,227 @@ def dead_tree(x, y, seed):
         p = base.lerp(top, f)
         q = p + Vector((math.cos(a) * L, math.sin(a) * L, L * 0.55))
         pole('belki', p, q, 0.28 - 0.04 * k, 5, 0.07)
-        charm(tuple(p.lerp(q, 0.7)), 1.3 + 0.4 * (k % 2), seed * 9 + k, 1, 2)
+        charm_lite(tuple(p.lerp(q, 0.7)), 1.3 + 0.4 * (k % 2), seed * 9 + k)
     for k in range(4):
         a = 2 * math.pi * k / 4 + 0.4
         pole('belki', base + Vector((0, 0, 0.6)), base + Vector((math.cos(a) * 2.0, math.sin(a) * 2.0, 0.2)), 0.35, 5, 0.15)
 
 
 def outcrops():
-    """Old grey rock breaking through the upland at the clearing's edge (the ground climbs there)."""
-    rr = random.Random(9)
-    for k, (x, y, s) in enumerate(((-33, -24, 3.0), (-31, -28, 1.8), (33, -25, 2.6), (35, 2, 3.2), (32, 22, 2.4),
-                                   (-34, 26, 3.4), (-33, -2, 2.2), (14, -28, 1.6), (-14, -29, 1.9), (-36, 6, 1.6))):
-        rock(('k_dark', 'k_mid')[k % 2], (x, y, ground(x, y) - 0.4), (s * 1.4, s, s * 0.7), 5000 + k, 10, 0.3)
-        rock('mech', (x + 0.3, y + 0.2, ground(x, y) - 0.4 + s * 0.62), (s * 0.9, s * 0.7, s * 0.2), 5100 + k, 8, 0.3)
-    # logs to sit on near the circle's edge, toward the huts
-    for k, (x, y, a) in enumerate(((-15.0, -3.0, 1.2), (15.5, -4.0, -1.1), (-13.5, -15.0, 0.6))):
+    """Old grey rock breaking through the upland by the boundary (the ground climbs there)."""
+    for k, (x, y, s_) in enumerate(((-46, -38, 2.6), (47, -37, 2.4), (60, 24, 2.8), (-61, 24, 3.0),
+                                   (-62, -14, 2.0), (63, -12, 1.8), (-30, -46, 1.5), (30, -47, 1.7), (-16, 46, 2.2))):
+        rock(('k_dark', 'k_mid')[k % 2], (x, y, ground(x, y) - 0.4), (s_ * 1.4, s_, s_ * 0.7), 5000 + k, 10, 0.3)
+        rock('mech', (x + 0.3, y + 0.2, ground(x, y) - 0.4 + s_ * 0.62), (s_ * 0.9, s_ * 0.7, s_ * 0.2), 5100 + k, 8, 0.3)
+    # logs to sit on round the circle and by the fire pits
+    for k, (x, y, a) in enumerate(((-15.0, 11.0, 1.2), (15.5, 10.0, -1.1), (-13.5, -1.0, 0.6), (13.0, -2.0, -0.7),
+                                   (-43.5, -11.0, 1.4), (-36.6, -17.0, 1.3), (43.6, -12.0, -1.4), (36.4, -18.0, -1.2))):
         g = ground(x, y)
         d = Vector((math.cos(a), math.sin(a), 0)) * 2.2
-        pole('belki', Vector((x, y, g + 0.35)) - d, Vector((x, y, g + 0.35)) + d, 0.45, 7)
+        pole('belki', Vector((x, y, g + 0.35)) - d, Vector((x, y, g + 0.35)) + d, 0.45, 6)
+
+
+def _ell_pts(a0, a1, step, rx=PRX, ry=PRY):
+    """Points every `step` studs along the boundary ellipse from angle a0 to a1."""
+    out = []
+    a = a0
+    while a < a1:
+        out.append((a, rx * math.cos(a), ry * math.sin(a)))
+        a += step / math.hypot(rx * math.sin(a), ry * math.cos(a))
+    return out
+
+
+def palisade():
+    """Pointed stakes on the front and the sides, rails on the inside, open at the gate and at two side exits."""
+    rr = random.Random(88)
+
+    def gap(x, y):
+        return abs(x - path_x(y)) < 7.2 and y < 0 or (abs(x) > 48 and abs(y - 3.5) < 4.6)
+
+    for a0, a1 in ((-math.pi / 2 - 1.95, -math.pi / 2), (-math.pi / 2, 0.36)):
+        run = []
+        for a, x, y in _ell_pts(a0, a1, 1.25):
+            if gap(x, y):
+                if run:
+                    rails(run)
+                run = []
+                continue
+            g = ground(x, y)
+            h = rr.uniform(4.4, 6.0)
+            out = Vector((math.cos(a) / PRX, math.sin(a) / PRY, 0)).normalized()
+            lean = out * rr.uniform(0.0, 0.35)
+            r_ = rr.uniform(0.58, 0.7)
+            rot = rr.uniform(0, 1.5)
+            mat = 'belki' if rr.random() < 0.7 else 'deski2'
+            ring0, ring1 = [], []
+            for k in range(4):
+                an = rot + 2 * math.pi * k / 4
+                ring0.append(Vector((x + r_ * math.cos(an), y + r_ * math.sin(an), g - 0.8)))
+                ring1.append(Vector((x + lean.x + r_ * 0.9 * math.cos(an), y + lean.y + r_ * 0.9 * math.sin(an), g + h - 1.0)))
+            tipv = Vector((x + lean.x * 1.1, y + lean.y * 1.1, g + h))
+            for k in range(4):
+                k2 = (k + 1) % 4
+                mid = (ring0[k] + ring1[k2]) / 2
+                oo = mid - Vector((x, y, mid.z))
+                quad(mat, [ring0[k], ring0[k2], ring1[k2], ring1[k]], oo)
+                tri(mat, [ring1[k], ring1[k2], tipv], oo + Vector((0, 0, 0.6)))
+            run.append((x - out.x * 0.55, y - out.y * 0.55, g))
+        if run:
+            rails(run)
+    # taller gate posts with skulls, at the ends of the palisade by the gate
+    for sx in (-1, 1):
+        x = path_x(GATE_Y) + sx * 7.6
+        y = -PRY * math.sqrt(max(0.0, 1 - (x / PRX) ** 2))
+        g = ground(x, y)
+        pole('belki', (x, y, g - 0.8), (x, y, g + 7.6), 0.55, 6, 0.42)
+        skull((x, y - 0.3, g + 7.5), -math.pi / 2, 0.8, True)
+        charm_lite((x + sx * 0.5, y - 0.4, g + 6.6), 2.0, 8800 + sx)
+
+
+def rails(run):
+    for i in range(0, len(run) - 1, 6):
+        j = min(i + 6, len(run) - 1)
+        if j <= i:
+            continue
+        a, b_ = Vector(run[i]), Vector(run[j])
+        for zz in (2.4,):
+            beam('belki', (a.x, a.y, a.z + zz), (b_.x, b_.y, b_.z + zz), 0.32)
+
+
+def boundary_stones():
+    """Behind the mound the palisade gives way to a row of old standing stones; every third bears the Eye."""
+    rr = random.Random(77)
+    k = 0
+    for a, x, y in _ell_pts(0.44, math.pi - 0.44, 11.5, PRX - 1.0, PRY - 1.0):
+        x += rr.uniform(-0.8, 0.8)
+        y += rr.uniform(-0.8, 0.8)
+        facing = math.atan2(-y, -x) + rr.uniform(-0.2, 0.2)
+        h = rr.uniform(4.0, 6.8)
+        marks = ['eye'] if k % 3 == 1 else []
+        standing_stone((x, y), facing, rr.uniform(2.0, 2.8), rr.uniform(1.2, 1.6), h, ('k_mid', 'k_dark', 'k_v')[k % 3],
+                       marks, 7100 + k, rr.uniform(-0.12, 0.12), 1.6, False, False)
+        # a low stone or two between the tall ones
+        a2 = a + 4.7 / math.hypot(PRX * math.sin(a), PRY * math.cos(a))
+        if a2 < math.pi - 0.44 and k % 2:
+            rock('k_dark', ((PRX - 1) * math.cos(a2), (PRY - 1) * math.sin(a2), ground((PRX - 1) * math.cos(a2), (PRY - 1) * math.sin(a2)) + 0.2),
+                 (1.1, 0.8, 0.7), 7200 + k, 8, 0.3)
+        k += 1
+
+
+def drying_rack(x, y, ang, seed):
+    """Two leaning A-frames and a pole between them, hung with herb bundles, a stretched pelt and a charm."""
+    rr = random.Random(seed)
+    M = mtx((x, y, ground(x, y)), (0, 0, ang))
+    L, hh = 2.4, 3.3
+    for sx in (-1, 1):
+        apex = M @ Vector((sx * L, 0, hh))
+        for sy in (-1, 1):
+            q = M @ Vector((sx * L, sy * 1.0, 0))
+            pole('belki', (q.x, q.y, ground(q.x, q.y) - 0.3), apex, 0.13, 5, 0.1)
+    pole('belki', M @ Vector((-L - 0.4, 0, hh - 0.05)), M @ Vector((L + 0.4, 0, hh - 0.05)), 0.12, 5)
+    for k in range(5):
+        u = -L + 0.6 + k * (2 * L - 1.2) / 4
+        top = M @ Vector((u, 0, hh - 0.15))
+        if k == 2:
+            # a pelt hung over the pole
+            boxM('skora', M, (u, 0, hh - 0.95), (1.4, 0.08, 1.7))
+            boxM('skora', M, (u, 0.12, hh - 0.25), (1.3, 0.2, 0.3))
+        elif k == 4 and seed % 2:
+            charm_lite(tuple(top), 1.4, seed * 3)
+        else:
+            beam('sznur', top, top - Vector((0, 0, 0.4)), 0.05)
+            cyl('lodyga' if k % 2 else 'strzecha2', tuple(top - Vector((0, 0, 1.55))), 0.06, 1.2, 5, rr.uniform(0.3, 0.42))
+
+
+def firepit(x, y, seed):
+    rr = random.Random(seed)
+    g = ground(x, y)
+    for k in range(7):
+        a = 2 * math.pi * k / 7
+        rock('k_dark', (x + 1.3 * math.cos(a), y + 1.3 * math.sin(a), g + 0.05), (0.5, 0.42, 0.35), seed + k, 7, 0.2)
+    cyl('zar', (x, y, g - 0.05), 1.05, 0.2, 7)
+    for k in range(3):
+        a = k * 2.1 + rr.uniform(-0.2, 0.2)
+        pole('belki', (x + 1.0 * math.cos(a), y + 1.0 * math.sin(a), g + 0.1), (x + 0.15 * math.cos(a), y + 0.15 * math.sin(a), g + 0.9), 0.14, 5)
+    for k, (dx, dy, h, r, m) in enumerate(((0, 0, 1.8, 0.5, 'ogien_z'), (0.3, 0.2, 1.1, 0.3, 'ogien_f'), (-0.3, -0.1, 1.2, 0.32, 'ogien_f'))):
+        cyl(m, (x + dx, y + dy, g + 0.2), r, h, 5, 0.0, (0, 0, k))
+    LIGHTS.append(((x, y, g + 2.2), 160, GREEN, 16))
+
+
+def plant(x, y, kind, seed):
+    rr = random.Random(seed)
+    g = ground(x, y) + 0.45
+    if kind == 0:
+        # pod stalks: thin stems, a glowing pod on each, two broad leaves at the foot
+        for k in range(rr.choice((2, 3))):
+            a = rr.uniform(0, 6.28)
+            h = rr.uniform(1.6, 2.8)
+            top = Vector((x + 0.35 * math.cos(a), y + 0.35 * math.sin(a), g + h))
+            pole('lodyga', (x, y, g - 0.2), top, 0.08, 4, 0.05)
+            rock('pak' if (seed + k) % 3 else 'pak2', top + Vector((0, 0, 0.18)), (0.28, 0.28, 0.36), seed * 7 + k, 7)
+        for k in range(2):
+            a = rr.uniform(0, 6.28)
+            d = Vector((math.cos(a), math.sin(a), 0))
+            s_ = Vector((-d.y, d.x, 0))
+            c0 = Vector((x, y, g))
+            hull('lisc2', [c0 - s_ * 0.1, c0 + s_ * 0.1, c0 + d * 0.7 + s_ * 0.38 + Vector((0, 0, 0.35)),
+                           c0 + d * 0.7 - s_ * 0.38 + Vector((0, 0, 0.35)), c0 + d * 1.3 + Vector((0, 0, 0.15)),
+                           c0 + d * 0.6 + Vector((0, 0, 0.42))])
+    elif kind == 1:
+        # a violet head of curled leaves with a pale pod in its heart
+        rock('lisc', (x, y, g + 0.1), (0.85, 0.85, 0.5), seed, 9, 0.3)
+        rock('pak2', (x, y, g + 0.55), (0.25, 0.25, 0.22), seed + 1, 6)
+    else:
+        # a tall fiddlehead curling into a spiral at the top
+        h = rr.uniform(2.4, 3.2)
+        pole('lodyga', (x, y, g - 0.2), (x, y, g + h), 0.11, 4, 0.08)
+        a0 = rr.uniform(0, 6.28)
+        prev = Vector((x, y, g + h))
+        for i in range(1, 6):
+            an = a0 + i * 1.15
+            p = Vector((x + 0.5 * (1 - i / 6) * math.cos(an), y + 0.5 * (1 - i / 6) * math.sin(an), g + h + 0.3 + 0.35 * math.sin(i * 0.9)))
+            beam('lisc', prev, p, 0.12)
+            prev = p
+        rock('pak', prev, (0.14, 0.14, 0.14), seed + 3, 6)
+
+
+def garden():
+    """A wattle-fenced plot of strange glowing plants in three raised beds, open toward the path."""
+    gx, gy = GARDEN
+    ang = 0.08
+    M = mtx((gx, gy, 0), (0, 0, ang))
+    hw, hd = 5.6, 4.2
+    rr = random.Random(55)
+    # fence posts along the four sides, rails between, a gap on the east side facing the path
+    corners = [(-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd)]
+    for i in range(4):
+        a, b_ = Vector(corners[i]), Vector(corners[(i + 1) % 4])
+        n = max(2, int((b_ - a).length / 2.8))
+        posts = []
+        for k in range(n + 1):
+            u = k / n
+            if i == 1 and 0.3 < u < 0.7:
+                posts.append(None)
+                continue
+            q = M @ Vector((*(a.lerp(b_, u)), 0))
+            g = ground(q.x, q.y)
+            pole('belki', (q.x, q.y, g - 0.4), (q.x, q.y, g + rr.uniform(1.5, 1.9)), 0.12, 4, 0.1)
+            posts.append((q.x, q.y, g))
+        for p0, p1 in zip(posts, posts[1:]):
+            if p0 is None or p1 is None:
+                continue
+            for zz in (0.95,):
+                beam('deski2', (p0[0], p0[1], p0[2] + zz), (p1[0], p1[1], p1[2] + zz), 0.1, 0.16)
+    # raised beds and their plants
+    for j, by in enumerate((-2.6, 0.0, 2.6)):
+        c = M @ Vector((-0.6, by, 0))
+        g = ground(c.x, c.y)
+        hull('ziemia2', [M @ Vector((sx * 4.0, by + sy * 0.9, 0)) + Vector((0, 0, g + (0.45 if abs(sy) < 1 else -0.2)))
+                         for sx in (-1, 1) for sy in (-1, -0.6, 0.6, 1)])
+        for k in range(4):
+            q = M @ Vector((-3.6 + k * 2.2 + rr.uniform(-0.3, 0.3), by + rr.uniform(-0.2, 0.2), 0))
+            plant(q.x, q.y, (0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1, 0)[j * 4 + k], 5600 + j * 10 + k)
+    LIGHTS.append(((gx, gy, ground(gx, gy) + 3.5), 60, (0.75, 1.0, 0.5), 12))
 
 
 def build_model():
@@ -946,14 +1271,33 @@ def build_model():
     for k in range(4):
         a = -math.pi / 2 + math.radians((50, 130, -50, -130)[k])
         brazier(C.x + 13.0 * math.cos(a), C.y + 13.0 * math.sin(a), 6000 + k)
-    for x, y, f, W, D, H, s in HUTS:
-        hut(x, y, _face(x, y) if y > 0 else math.atan2(-30.0 - y, path_x(-30.0) - x), W, D, H, s)
-    banner(path_x(-21) - 8.5, -20.5, -math.pi / 2 + 0.15, 9.0, 11, 1)
-    banner(path_x(-21) + 8.5, -20.5, -math.pi / 2 - 0.15, 9.0, 12, -1)
-    banner(-7.0, 3.2, -math.pi / 2 + 0.25, 10.0, 13, 1)
-    banner(7.0, 3.2, -math.pi / 2 - 0.25, 10.0, 14, -1)
+    for x, y, f, W, D, H, s_, det in HUTS:
+        hut(x, y, D2R(f), W, D, H, s_, det)
+    x, y, f, W, D, H, s_ = LEADER
+    ML = hut(x, y, D2R(f), W, D, H, s_, 1, 'leader')
+    q = ML @ Vector((0, -D / 2 - 8.0, 0))
+    brazier(q.x, q.y, 6100)
+    x, y, f, W, D, H, s_ = HALL
+    MH_ = hut(x, y, D2R(f), W, D, H, s_, 1, 'hall')
+    # braziers framing the yard before the circle
+    for sx in (-1, 1):
+        brazier(path_x(-24.0) + sx * 7.5, -24.0, 6300 + sx)
+    banner(path_x(-45) - 9.0, -45.0, -math.pi / 2 + 0.15, 9.0, 11, 1)
+    banner(path_x(-45) + 9.0, -45.0, -math.pi / 2 - 0.15, 9.0, 12, -1)
+    banner(-7.0, P0 + 1.2, -math.pi / 2 + 0.25, 10.0, 13, 1)
+    banner(7.0, P0 + 1.2, -math.pi / 2 - 0.25, 10.0, 14, -1)
+    q = ML @ Vector((6.5, -D / 2 - 2.0, 0))
+    banner(q.x, q.y, D2R(LEADER[2]), 10.5, 15, -1)
     gate()
-    dead_tree(-31.0, -18.0, 71)
+    palisade()
+    boundary_stones()
+    garden()
+    for k, (x, y, a) in enumerate(RACKS):
+        drying_rack(x, y, a, 7300 + k)
+    for k, (x, y) in enumerate(FIREPITS):
+        firepit(x, y, 7400 + k * 10)
+    dead_tree(-23.0, 42.0, 71)
+    dead_tree(22.0, 41.0, 72)
     outcrops()
 
 
@@ -1041,12 +1385,12 @@ def pine(x, y, z, s, k):
 
 def ctx_h(x, y):
     """The forest floor round the model: the model's own ground under it, slopes climbing away from the clearing."""
-    r = math.hypot(x / 40.0, (y + 2) / 37.0)
+    r = math.hypot(x / 71.0, y / 61.0)
     z = ground0(x, y) - 0.45
     if r > 1.0:
-        z += (r - 1) * 9 * (0.7 + 0.3 * math.sin(math.atan2(y, x) * 3))
-    if y > 40:
-        z += (y - 40) * 0.25
+        z += (r - 1) * 16 * (0.7 + 0.3 * math.sin(math.atan2(y, x) * 3))
+    if y > 62:
+        z += (y - 62) * 0.25
     return z
 
 
@@ -1078,7 +1422,7 @@ def context_scene(figs, cultists):
     rr = random.Random(7)
     # the forest floor round the clearing (a coarse heightfield just under the model's edges)
     b = bmesh.new()
-    S, N = 260.0, 80
+    S, N = 320.0, 96
     vs = []
     for j in range(N + 1):
         row = []
@@ -1092,13 +1436,13 @@ def context_scene(figs, cultists):
     bmesh.ops.triangulate(b, faces=b.faces)
     merge(b, 'c_ground')
     # pines on the slopes round the clearing (more behind the mound), some dead trees
-    for k in range(150):
+    for k in range(230):
         a = rr.uniform(0, 2 * math.pi)
-        rx = rr.uniform(1.15, 4.0)
-        x, y = 40 * rx * math.cos(a), 37 * rx * math.sin(a) - 2
-        if y < -40 and abs(x) < 16 + (-y - 40) * 0.3:
+        rx = rr.uniform(1.1, 3.0)
+        x, y = 72 * rx * math.cos(a), 62 * rx * math.sin(a)
+        if y < -60 and abs(x) < 14 + (-y - 60) * 0.35:
             continue          # keep the path's way open
-        if any(seg_dist((x, y), cam, tgt) < 16 for cam, tgt, *_ in SHOTS):
+        if any(seg_dist((x, y), cam, tgt) < 16 or math.hypot(x - cam[0], y - cam[1]) < 34 for cam, tgt, *_ in SHOTS[:3]):
             continue          # and the cameras' view
         z = ctx_h(x, y)
         pine(x, y, z, rr.uniform(1.5, 2.6), k)
@@ -1118,15 +1462,17 @@ def context_scene(figs, cultists):
 
 
 SHOTS = [
-    # (1) approach up the path, eye height a little above the player
-    ((-5.0, -53.0, 0.0), (1.0, 0.0, 6.5), 30, 8.0),
-    # (2) 3/4 game camera from above
-    ((-16.0, -66.0, 0.0), (0.0, 0.0, 3.0), 28, 46.0),
-    # (3) player eye inside the circle, past the altar to the mound's portal
-    ((-2.2, -16.5, 0.0), (1.0, 8.0, 4.5), 22, 5.4),
+    # (1) approach through the gate, eye height a little above the player
+    ((-7.0, -79.0, 0.0), (2.0, -8.0, 5.0), 25, 12.5),
+    # (2) 3/4 game camera from above, the whole settlement
+    ((-46.0, -102.0, 0.0), (3.0, 3.0, 0.0), 28, 70.0),
+    # (3) player eye in the west lane, looking up it to the leader's hut and the mound
+    ((-37.0, -36.0, 0.0), (-36.0, 20.0, 5.5), 22, 5.4),
+    # (4) plan straight down (orthographic), for the montage
+    ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 0, 200.0),
 ]
-FIGS = [(4.4, -5.6), (2.0, -30.0)]
-CULT = [(-4.8, -1.8), (4.9, -2.2), (0.2, 1.0)]
+FIGS = [(-38.5, -27.0), (2.5, -49.0)]
+CULT = [(-4.8, 12.2), (4.9, 11.8), (0.2, 15.0), (-40.0, -10.0), (-37.0, -16.5), (36.0, 22.0), (-36.0, 27.0)]
 
 
 def render_all():
@@ -1137,8 +1483,9 @@ def render_all():
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = int(arg('--threads', '1'))
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = float(arg('--exposure', '1.05'))
@@ -1165,14 +1512,28 @@ def render_all():
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    only = [int(c) for c in arg('--shots', '123')]
+    only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, eye) in enumerate(SHOTS, 1):
         if i not in only:
             continue
         cam.location = loc
-        cam.location.z = ground(loc[0], loc[1]) + eye
-        look_at(cam, tgt)
-        cam.data.lens = lens
+        sc.view_settings.exposure = float(arg('--exposure', '1.05')) + (0.9 if i == 4 else 0.0)
+        for o in bpy.data.objects:
+            if o.name.startswith('ctx_c_pine') or o.name.startswith('ctx_c_trunk'):
+                o.hide_render = (i == 4)
+        sun.rotation_euler = Euler((math.radians(28 if i == 4 else 72), 0, math.radians(-40)), 'XYZ')
+        if i == 4:
+            cam.location.z = eye
+            cam.rotation_euler = (0, 0, 0)
+            cam.data.type = 'ORTHO'
+            cam.data.ortho_scale = 150.0
+            sc.render.resolution_x, sc.render.resolution_y = 1000, 860
+        else:
+            cam.data.type = 'PERSP'
+            sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+            cam.location.z = ground(loc[0], loc[1]) + eye
+            look_at(cam, tgt)
+            cam.data.lens = lens
         cam.data.clip_end = 4000
         sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)
