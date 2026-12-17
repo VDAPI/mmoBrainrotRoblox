@@ -8,6 +8,11 @@
 -- nearest go first and at most Config.TownDetailPartsPerFrame parts are created per frame. Everything lives in
 -- Workspace.Vaelthorn_TownDetail (local only, no collisions, not clickable). Leaving the map drops the models
 -- and the generated list (it is rebuilt in a fraction of a second on the next visit).
+-- Night perf pass (open world prototype only): a generation is pure Luau in one frame (Studio walk: up to ~2 s for
+-- Duskwood when the seam came within WorldPos.NEAR; the city ~1 s, each other region 0.4-0.6 s). With the prototype on,
+-- the first MapTransition (the join screen is up) generates every open map's list and warms the terrain functions
+-- the other controllers read first (Logic/MapTerrain: town, Meadows, region heights), so a walk never generates. The
+-- open maps keep their lists (as before); a set out of sight is cleared once, not on every tick. Prototype off: as before.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,8 +21,10 @@ local Workspace = game:GetService("Workspace")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
+local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
@@ -73,6 +80,7 @@ type Set = {
 	origin: Vector3,
 	kit: KitAssets.Resolver?, -- W02: the asset kit of the map
 	dropSlot: (slot: any, foot: Vector3) -> boolean,
+	idle: boolean, -- no models and nothing queued (clearSet ran, tick has not shown it since)
 }
 
 type Job = { entry: Entry, level: Level, distance: number, set: Set }
@@ -107,6 +115,7 @@ local function prepare(mapId: string)
 		return
 	end
 	preparing = true
+	local probe = FrameProbe.start()
 	local started = os.clock()
 	local map = Maps.get(mapId)
 	local origin = if map then Vector3.new(map.offset.x, map.offset.y, map.offset.z) else Vector3.zero
@@ -132,9 +141,26 @@ local function prepare(mapId: string)
 			})
 		end
 	end
-	sets[mapId] = { map = mapId, entries = list, origin = origin, kit = kit, dropSlot = dropSlotFor(origin) }
+	sets[mapId] =
+		{ map = mapId, entries = list, origin = origin, kit = kit, dropSlot = dropSlotFor(origin), idle = true }
 	preparing = false
 	stats.prepareMs = (os.clock() - started) * 1000
+	FrameProbe.stop("TownDetail.prepare", probe)
+end
+
+-- Open world prototype: every open map's list and first terrain reads, once, under the join screen (see the top).
+local warmed = false
+local function warmOpenWorld()
+	if warmed or not WorldLayout.proto then
+		return
+	end
+	warmed = true
+	for _, id in WorldLayout.PROTO_OPEN do
+		prepare(id)
+		local probe = FrameProbe.start()
+		MapTerrain.height(id, 0, 0)
+		FrameProbe.stop("TownDetail.warmTerrain", probe)
+	end
 end
 
 local function drop(entry: Entry, level: Level)
@@ -152,6 +178,7 @@ end
 -- Drops the models of one set; `release` also forgets its generated list. Open world S1: the open maps keep their
 -- lists (no new generation hitch on every walk back across the seam; models only go).
 local function clearSet(set: Set, release: boolean)
+	set.idle = true
 	for _, entry in set.entries do
 		drop(entry, "detail")
 		drop(entry, "fine")
@@ -207,7 +234,8 @@ local function tick()
 	local mapId = State.Get({ "character", "location", "map" })
 	local shown: { string } = if type(mapId) == "string" then shownMaps(mapId) else {}
 	for id, set in sets do
-		if not table.find(shown, id) then
+		-- an open map's kept list out of sight: cleared once (nothing to drop until it is shown again)
+		if not table.find(shown, id) and not set.idle then
 			clearSet(set, true)
 		end
 	end
@@ -241,6 +269,7 @@ local function tick()
 		if not set then
 			continue
 		end
+		set.idle = false
 		local fx, fz = focus.X - set.origin.X, focus.Z - set.origin.Z
 		for _, entry in set.entries do
 			local distance = math.sqrt((entry.x - fx) ^ 2 + (entry.z - fz) ^ 2) - entry.reach
@@ -314,15 +343,19 @@ end
 
 function TownDetailController.Start()
 	-- Generate the list under the loading screen when travelling to a map with generated Builds.
+	-- Open world prototype: then every open map's list (warmOpenWorld, once).
 	Net.On("MapTransition", function(mapId: string?)
-		if mapId and GENERATORS[mapId] then
+		if mapId and (GENERATORS[mapId] or (WorldLayout.proto and not warmed)) then
 			task.defer(function()
-				for id, set in sets do
-					if id ~= mapId then
-						clearSet(set, true)
+				if GENERATORS[mapId] then
+					for id, set in sets do
+						if id ~= mapId then
+							clearSet(set, true)
+						end
 					end
+					prepare(mapId)
 				end
-				prepare(mapId)
+				warmOpenWorld()
 			end)
 		end
 	end)
@@ -337,16 +370,20 @@ function TownDetailController.Start()
 		accumulator += dt
 		if accumulator >= TICK then
 			accumulator = 0
+			local probe = FrameProbe.start()
 			local ok, err = pcall(function()
 				tick()
 			end)
 			if not ok then
 				warn(`[TownDetailController] {err}`)
 			end
+			FrameProbe.stop("TownDetail.tick", probe)
 		end
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			buildSome()
 		end)
+		FrameProbe.stop("TownDetail.build", probe)
 		if not ok then
 			warn(`[TownDetailController] {err}`)
 			table.clear(queue)

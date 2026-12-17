@@ -19,6 +19,7 @@ local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local State = require(script.Parent.Parent.UI.State)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
 local FrostWeatherController = {
 	Name = "FrostWeatherController",
@@ -268,12 +269,14 @@ function FrostWeatherController.Start()
 		end
 		local elapsed = accumulator
 		accumulator = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			tick(elapsed)
 		end)
 		if not ok then
 			warn(`[FrostWeatherController] {err}`)
 		end
+		FrameProbe.stop("FrostWeather.tick", probe)
 	end)
 end
 

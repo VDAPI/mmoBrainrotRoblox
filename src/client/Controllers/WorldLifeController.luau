@@ -50,6 +50,7 @@ local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local DecorCrow = require(script.Parent.Parent.Anim.DecorCrow)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local State = require(script.Parent.Parent.UI.State)
 local WorldGen = require(ReplicatedStorage.Shared.Logic.WorldGen)
 
@@ -930,47 +931,68 @@ local function newAnimal(kind: string, home: Vector3, radius: number, state: str
 	return a
 end
 
-local function spawnAnimals(origin: Vector3)
-	for _, p in points do
-		local home = origin + Vector3.new(p.x, p.y, p.z)
-		if p.kind == "perch" then
-			newAnimal("crow", home, 0, "rest")
-		elseif p.kind == "batRoost" then
-			for _ = 1, 2 do
-				newAnimal(
-					"bat",
-					home + Vector3.new(rng:NextNumber() * 2 - 1, 0, rng:NextNumber() * 2 - 1),
-					p.r or 3,
-					"rest"
-				)
-			end
-		elseif p.kind == "bats" then
-			for _ = 1, 6 do
-				newAnimal("bat", home, p.r or 40, "swarm")
-			end
-		elseif p.kind == "wisp" then
-			newAnimal("wisp", home, p.r or 10, "drift")
-		elseif p.kind == "vulturePerch" then
-			newAnimal("vulture", home, 0, "rest")
-		elseif p.kind == "vultures" then
-			for _ = 1, 3 + math.floor(rng:NextNumber() * 3) do
-				newAnimal("vulture", home + Vector3.new(0, rng:NextNumber() * 10, 0), p.r or 20, "circle")
-			end
-		elseif p.kind == "spiders" then
-			for k = 1, 3 do
-				local a = k * 2.1
-				local r = (p.r or 12) * 0.6
-				newAnimal("spider", home + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), 6 + k * 2, "hang")
-			end
-		elseif p.kind == "eagles" then
-			for _ = 1, 2 do
-				newAnimal("eagle", home + Vector3.new(0, rng:NextNumber() * 14, 0), p.r or 40, "circle")
-			end
+-- Night perf pass: the animals of a map come over a few ticks, SPAWN_BUDGET seconds of building each (Duskwood
+-- has ~300: crows, bats, wisps), nearest-first order is not needed (they show only near the player anyway).
+local SPAWN_BUDGET = 0.003
+local spawnNext: number? = nil -- the next index of `points` to spawn from, nil when all are out
+local spawnOrigin = Vector3.zero
+
+local function spawnPoint(origin: Vector3, p: WorldGen.Life)
+	local home = origin + Vector3.new(p.x, p.y, p.z)
+	if p.kind == "perch" then
+		newAnimal("crow", home, 0, "rest")
+	elseif p.kind == "batRoost" then
+		for _ = 1, 2 do
+			newAnimal(
+				"bat",
+				home + Vector3.new(rng:NextNumber() * 2 - 1, 0, rng:NextNumber() * 2 - 1),
+				p.r or 3,
+				"rest"
+			)
+		end
+	elseif p.kind == "bats" then
+		for _ = 1, 6 do
+			newAnimal("bat", home, p.r or 40, "swarm")
+		end
+	elseif p.kind == "wisp" then
+		newAnimal("wisp", home, p.r or 10, "drift")
+	elseif p.kind == "vulturePerch" then
+		newAnimal("vulture", home, 0, "rest")
+	elseif p.kind == "vultures" then
+		for _ = 1, 3 + math.floor(rng:NextNumber() * 3) do
+			newAnimal("vulture", home + Vector3.new(0, rng:NextNumber() * 10, 0), p.r or 20, "circle")
+		end
+	elseif p.kind == "spiders" then
+		for k = 1, 3 do
+			local a = k * 2.1
+			local r = (p.r or 12) * 0.6
+			newAnimal("spider", home + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), 6 + k * 2, "hang")
+		end
+	elseif p.kind == "eagles" then
+		for _ = 1, 2 do
+			newAnimal("eagle", home + Vector3.new(0, rng:NextNumber() * 14, 0), p.r or 40, "circle")
 		end
 	end
 end
 
+local function spawnSome()
+	local index = spawnNext
+	if not index then
+		return
+	end
+	local started = os.clock()
+	while index <= #points do
+		spawnPoint(spawnOrigin, points[index])
+		index += 1
+		if os.clock() - started > SPAWN_BUDGET then
+			break
+		end
+	end
+	spawnNext = if index <= #points then index else nil
+end
+
 local function clearAll()
+	spawnNext = nil
 	for _, a in animals do
 		a.model:Destroy()
 	end
@@ -1411,7 +1433,8 @@ local function enter(mapId: string)
 	points = if gen then gen.life() else {}
 	local map = Maps.get(mapId)
 	if map and not SKIP[mapId] then
-		spawnAnimals(Vector3.new(map.offset.x, map.offset.y, map.offset.z))
+		spawnOrigin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
+		spawnNext = 1
 	end
 end
 
@@ -1433,6 +1456,7 @@ local function tick(dt: number)
 	if activeMap ~= mapId then
 		enter(mapId)
 	end
+	spawnSome()
 	local at = rootPosition()
 	local map = Maps.get(mapId)
 	if not at or not map then
@@ -1550,12 +1574,14 @@ function WorldLifeController.Start()
 		end
 		local elapsed = accumulator
 		accumulator = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			tick(elapsed)
 		end)
 		if not ok then
 			warn(`[WorldLifeController] {err}`)
 		end
+		FrameProbe.stop("WorldLife.tick", probe)
 	end)
 end
 

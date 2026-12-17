@@ -19,6 +19,8 @@
 -- wyrmpeak); frozen reeds and ice shards on the shores of the frozen lakes' ice.
 -- W29: the graphics level (Logic/GraphicsLevel) keeps a share of each chunk's tries (low half) and low quality caps
 -- the radius at the "low" World detail.
+-- Night perf pass: one chunk every 1/8 s in place of two every 1/4 s (the same chunks per second, half the work in
+-- any one frame: a chunk is up to 44 raycasts plus the terrain theme lookups).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,6 +32,7 @@ local CaveTerrain = require(ReplicatedStorage.Shared.Logic.CaveTerrain)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local MeadowsTerrain = require(ReplicatedStorage.Shared.Logic.MeadowsTerrain)
@@ -1183,16 +1186,18 @@ function DecorController.Start()
 	RunService.Heartbeat:Connect(function(dt: number)
 		frameTime = frameTime * 0.9 + dt * 0.1
 		accumulator += dt
-		if accumulator < 0.25 then
+		if accumulator < 0.125 then
 			return
 		end
 		accumulator = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
-			update(2)
+			update(1)
 		end)
 		if not ok then
 			warn(`[DecorController] {err}`)
 		end
+		FrameProbe.stop("Decor.update", probe)
 	end)
 end
 

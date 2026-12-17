@@ -79,6 +79,7 @@ local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
 local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
+local FrameProbe = require(script.Parent.Parent.Parent.Parent.Util.FrameProbe)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
@@ -606,7 +607,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	end
 	readSpent()
 
-	local function redraw(force: boolean?)
+	local function redrawWork(force: boolean?)
 		local id = Fusion.peek(mapId) or ""
 		local s = Fusion.peek(scale)
 		local playerLevel = Fusion.peek(level) or 1
@@ -920,6 +921,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 				table.insert(uprightFixed, levels)
 			end
 		end
+	end
+	-- night perf pass: timed for /walkperf (Util/FrameProbe)
+	local function redraw(force: boolean?)
+		local probe = FrameProbe.start()
+		redrawWork(force)
+		FrameProbe.stop("Minimap.redraw", probe)
 	end
 	redrawNow = function()
 		redraw(true)

@@ -17805,3 +17805,14 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 Okno „Podróż” (UI/Screens/WagonWindow: zakładki Wóz i Kamienie, mapka trasy, posterunki według krain, ★ polecany,
 „Jedź · N zł” przez WagonRide), Logic/WagonList (+ tests/wagonlist.spec), symbol posterunku ⊕ na mapie M (karta
 z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świecie. Do zrobienia: sylwetka koła wozu w atlasie mapy.
+
+## 2026-12-17 noc: skoki klatek klienta w otwartym świecie (noc/wydajnosc)
+- Pomiar w Lune: pierwsza generacja `WorldGen.get(map).all()` 0,4–1,8 s (Bór), `TownGen.all` miasta ~0,9 s (bez cache),
+  `RegionTerrain.get` ~25 ms na krainę, `TownTerrain` pierwsze wywołania ~0,5 s. Spacer przez szew odpalał generację
+  w jednej klatce (`TownDetailController.prepare` z `WorldPos.Near`), co pasuje do klatki 2,3 s.
+- Zmiany: rozgrzewka otwartych map pod ekranem wejścia (TownDetail), rozkładanie na klatki (WorldLife, MeadowsLife,
+  Horizon, MonsterView, Decor), listy „blisko” w TownFx, cache list wiosny w CitySeason, `Util/FrameProbe` + linia
+  winowajcy skoku w `/walkperf` (`Logic/WorldPerf.blame`).
+- Pliki: `client/Util/FrameProbe.luau` (nowy), `client/Controllers/{TownDetail,WorldLife,MeadowsLife,Horizon,
+  MonsterView,Decor,TownFx,CitySeason,WalkPerf,World,WorldPos,Ambience,RegionLight,FrostWeather}Controller.luau`,
+  `client/UI/{MapReliefState,Screens/Hud/Minimap}.luau`, `shared/Logic/WorldPerf.luau`, `docs/zespol/swiat/S1-POMIAR.md`.

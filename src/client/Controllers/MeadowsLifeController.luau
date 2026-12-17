@@ -25,6 +25,7 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local MeadowsGen = require(ReplicatedStorage.Shared.Logic.MeadowsGen)
 local MeadowsTerrain = require(ReplicatedStorage.Shared.Logic.MeadowsTerrain)
 local DecorCrow = require(script.Parent.Parent.Anim.DecorCrow)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local State = require(script.Parent.Parent.UI.State)
 
 local MeadowsLifeController = {
@@ -271,13 +272,24 @@ local function model(kind: string): (Model, { BasePart })
 	return m, list
 end
 
-local function spawnAnimals()
+-- Night perf pass: the animals come over a few ticks, SPAWN_BUDGET seconds of building each (open world: the map
+-- changes on a walk, with no loading screen to hide ~85 models built at once).
+local SPAWN_BUDGET = 0.003
+local spawnNext: number? = nil -- the next MeadowsGen.life() index to spawn from, nil when all are out
+
+local function spawnSome()
+	local index = spawnNext
 	local map = Maps.get(MAP)
-	if not map then
+	if not index or not map then
+		spawnNext = nil
 		return
 	end
 	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
-	for _, p in MeadowsGen.life() do
+	local life = MeadowsGen.life()
+	local started = os.clock()
+	while index <= #life do
+		local p = life[index]
+		index += 1
 		local home = origin + Vector3.new(p.x, p.y, p.z)
 		local function add(kind: string, at: Vector3, radius: number)
 			local m, list = model(kind)
@@ -305,10 +317,15 @@ local function spawnAnimals()
 				add("duck", home + Vector3.new(rng:NextNumber() * 10 - 5, 0, rng:NextNumber() * 10 - 5), p.r or 20)
 			end
 		end
+		if os.clock() - started > SPAWN_BUDGET then
+			break
+		end
 	end
+	spawnNext = if index <= #life then index else nil
 end
 
 local function clearAnimals()
+	spawnNext = nil
 	for _, a in animals do
 		a.model:Destroy()
 	end
@@ -589,7 +606,7 @@ end
 
 local function enter()
 	active = true
-	spawnAnimals()
+	spawnNext = 1
 	indexTrees()
 end
 
@@ -604,6 +621,7 @@ local function step(dt: number)
 	if not active then
 		enter()
 	end
+	spawnSome()
 	local at = rootPosition()
 	if not at then
 		return
@@ -650,12 +668,14 @@ function MeadowsLifeController.Start()
 		end
 		local elapsed = accumulator
 		accumulator = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			step(elapsed)
 		end)
 		if not ok then
 			warn(`[MeadowsLifeController] {err}`)
 		end
+		FrameProbe.stop("MeadowsLife.step", probe)
 	end)
 end
 

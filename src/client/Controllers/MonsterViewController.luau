@@ -23,6 +23,8 @@
 -- any other real model when the first of its monsters is tracked (ContentProvider:PreloadAsync); a cloned model whose
 -- content is still loading stays hidden behind the silhouette (no empty gap) and shows the moment it has loaded; the
 -- silhouette of a real boss is dark (a shadow in the snow, not a pale egg).
+-- Night perf pass (open world: a region's monsters stream in together on a walk): new models are tracked from a
+-- queue, TRACK_BUDGET seconds a frame (at least one), not all in the frame they arrive.
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,6 +36,7 @@ local BossMotions = require(ReplicatedStorage.Shared.Data.BossMotions)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
 local LookBuild = require(ReplicatedStorage.Shared.Util.LookBuild)
@@ -964,6 +967,30 @@ function MonsterViewController.Stats(): {
 	return out
 end
 
+local TRACK_BUDGET = 0.003
+local pendingTrack: { Instance } = {}
+
+-- Tracks queued models (arrival order) until TRACK_BUDGET is spent; one that left meanwhile is skipped.
+local function trackSome()
+	local count = #pendingTrack
+	if count == 0 then
+		return
+	end
+	local started = os.clock()
+	local done = 0
+	while done < count do
+		done += 1
+		local model = pendingTrack[done]
+		if model.Parent then
+			track(model)
+		end
+		if os.clock() - started > TRACK_BUDGET then
+			break
+		end
+	end
+	pendingTrack = table.move(pendingTrack, done + 1, count, 1, {})
+end
+
 function MonsterViewController.Start()
 	task.delay(BOSS_PRELOAD_DELAY, function()
 		for _, boss in Bosses.all do
@@ -979,16 +1006,19 @@ function MonsterViewController.Start()
 			return
 		end
 		for _, child in folder:GetChildren() do
-			task.defer(track, child)
+			table.insert(pendingTrack, child)
 		end
 		folder.ChildAdded:Connect(function(child)
-			-- Atomic streaming delivers the whole model at once; one frame lets attributes settle.
-			task.defer(track, child)
+			-- Atomic streaming delivers the whole model at once; the queue (next Heartbeat at the earliest) lets
+			-- attributes settle.
+			table.insert(pendingTrack, child)
 		end)
 		folder.ChildRemoved:Connect(untrack)
 	end)
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
+		local probe = FrameProbe.start()
+		trackSome()
 		acc += dt
 		if acc >= LOOK.checkEvery then
 			acc = 0
@@ -996,6 +1026,7 @@ function MonsterViewController.Start()
 		end
 		drainQueue()
 		stepDeaths(os.clock())
+		FrameProbe.stop("MonsterView", probe)
 	end)
 end
 

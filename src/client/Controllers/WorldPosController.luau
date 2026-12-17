@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local State = require(script.Parent.Parent.UI.State)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPos = require(script.Parent.Parent.UI.WorldPos)
@@ -43,6 +44,7 @@ function WorldPosController.Start()
 			return
 		end
 		accumulator = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function(): any
 			refresh()
 			return nil
@@ -50,6 +52,7 @@ function WorldPosController.Start()
 		if not ok then
 			warn("[WorldPosController]", err)
 		end
+		FrameProbe.stop("WorldPos.refresh", probe)
 	end)
 end
 
