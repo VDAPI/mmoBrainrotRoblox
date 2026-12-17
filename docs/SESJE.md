@@ -17805,3 +17805,12 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 Okno „Podróż” (UI/Screens/WagonWindow: zakładki Wóz i Kamienie, mapka trasy, posterunki według krain, ★ polecany,
 „Jedź · N zł” przez WagonRide), Logic/WagonList (+ tests/wagonlist.spec), symbol posterunku ⊕ na mapie M (karta
 z „Idź do” do woźnicy) i minimapie, tylko przy włączonym otwartym świecie. Do zrobienia: sylwetka koła wozu w atlasie mapy.
+
+## 2026-12-17 noc: S3 mapa i minimapa jednego świata (zespol/mapa/s3-*)
+
+Tylko przy VaelOpenWorld. s3-mapa: okno M z poziomami Świat/Kraina/Okolica (Logic/WorldMapView), krainy na miejscach
+z WorldLayout, drogi WorldWays, przełęcze „od N”, posterunki, mgła nieodwiedzonych krain wyżej niż poziom+5, rząd
+przycisków krain zamiast listy na PC. s3-minimapa: warstwa świata w tarczy (Logic/MinimapWorld), sąsiad przygaszony
+z nazwą na krawędzi, nazwa krainy 3 s po wejściu, jeden limit 5 strzałek na krawędzi. s3-trasa: MapRoute.route po
+drogach i przełęczach, marsz przez granice bez zatrzymania, pasek „km · min”, ostrzeżenie o poziomie krainy, „Wóz”
+prowadzi do woźnicy. Na później: RegionWatcher nie zapisuje visitedMaps przy przejściu pieszo (wątek świata), malowana mapa.
