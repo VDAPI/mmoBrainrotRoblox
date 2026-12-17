@@ -242,9 +242,12 @@ describe("WorldRegions", function()
 	end)
 
 	it("S2: Go-to crosses several ways between any two open maps, never through a removed portal", function()
+		-- S5: the tunnels are shortcuts (Data/WorldWays `shortcut`, weighed MapRoute.SHORTCUT_COST times their walk):
+		-- Go-to keeps to the main roads from spawn to spawn (tests/tunnelway.spec: at plain length a tunnel wins)
 		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
 		expect(MapRoute.path("frostpeak", "city", nil, true)).toEqual({ "frostpeak", "ashen", "duskwood", "city" })
 		expect(MapRoute.path("meadows", "ashen", nil, true)).toEqual({ "meadows", "city", "duskwood", "ashen" })
+		expect(MapRoute.path("meadows", "duskwood", nil, true)).toEqual({ "meadows", "city", "duskwood" })
 		local open = { "city", "meadows", "duskwood", "ashen", "frostpeak" }
 		for _, a in open do
 			for _, b in open do
@@ -270,7 +273,9 @@ describe("WorldRegions", function()
 							expect(point.exit.kind).toBe("way")
 						end
 					end
-					expect({ a, b, hops }).toEqual({ a, b, #path - 1 })
+					-- (S5: from the square's centre, not the spawn, a shortcut can save its weighed cost: Meadows ->
+					-- Ashen by Stara Sztolnia; never more hops than the path)
+					expect({ a, b, hops >= 1 and hops <= #path - 1 }).toEqual({ a, b, true })
 					expect(MapRoute.length(route) > 0).toBe(true)
 				end
 			end

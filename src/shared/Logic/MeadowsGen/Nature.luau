@@ -16,6 +16,7 @@ local Kit = require("./Kit")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Rng = require("../Rng")
 local TerrainLayers = require("../TerrainLayers")
+local TunnelWay = require("../TunnelWay")
 
 local o = Kit.o
 
@@ -615,6 +616,10 @@ local function clearings(kept: boolean?): { Clear }
 	end
 	-- open world S1: the west canyon's floor on to the city (none when the prototype is off)
 	for _, c in MeadowsTerrain.seamClear do
+		table.insert(list, { x = c[1], z = c[2], r = c[3] })
+	end
+	-- S5: the beaten paths to the tunnels' mouths (Logic/TunnelWay; none when the open world is off)
+	for _, c in TunnelWay.clearings("meadows") do
 		table.insert(list, { x = c[1], z = c[2], r = c[3] })
 	end
 	for _, a in (Areas.questAnchors or {}) :: { AreaTypes.QuestAnchor } do

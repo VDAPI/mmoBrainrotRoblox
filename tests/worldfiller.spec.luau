@@ -70,7 +70,8 @@ describe("World filler: where", function()
 				end
 			end
 			for _, way in WorldWays do
-				if lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR then
+				-- S5: a tunnel way runs under the rock; the mountains stand over it
+				if not way.tunnel and lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR then
 					error(`filler at ({x}, {z}) in the corridor of {way.id}`)
 				end
 			end

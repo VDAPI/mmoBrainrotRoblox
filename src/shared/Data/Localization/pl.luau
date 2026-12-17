@@ -3076,6 +3076,8 @@ return {
 	-- S3 open world (audit R01 minimapa P7): the passes between regions (Logic/MinimapWorld.passes)
 	["minimap.pass.spalony_brod"] = "Spalony Bród",
 	["minimap.pass.popielne_schody"] = "Popielne Schody",
+	["minimap.pass.sciezka_przemytnikow"] = "Ścieżka Przemytników",
+	["minimap.pass.stara_sztolnia"] = "Stara Sztolnia",
 	["menu.sellConfirm"] = "Pytaj przed sprzedażą cennych",
 	["menu.hotkeys"] = "Skróty klawiszowe",
 	["menu.keys.skills"] = "Umiejętności",
@@ -4091,6 +4093,8 @@ return {
 	["worldmap.pass.wilczy_wawoz"] = "Wilczy Wąwóz",
 	["worldmap.pass.spalony_brod"] = "Spalony Bród",
 	["worldmap.pass.popielne_schody"] = "Popielne Schody",
+	["worldmap.pass.sciezka_przemytnikow"] = "Ścieżka Przemytników",
+	["worldmap.pass.stara_sztolnia"] = "Stara Sztolnia",
 	["worldmap.jump.meadows"] = "Łąki",
 	["worldmap.jump.duskwood"] = "Bór",
 	["worldmap.jump.ashen"] = "Pustkowia",

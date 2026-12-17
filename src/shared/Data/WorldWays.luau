@@ -19,6 +19,12 @@ export type Way = {
 	seamY: number?,
 	-- the level the way is meant for (PLAN.md §1: the pass's threshold; the map M's "od N" and the soft warning)
 	minLevel: number,
+	-- S5 tunnels (Data/Terrain/Tunnels, Logic/TunnelWay): part of the way runs under the rock; the filler mountains
+	-- grow over it (Logic/WorldFiller leaves it no open corridor) and World/TunnelWriter carves it
+	tunnel: boolean?,
+	-- S5 (PLAN §12: the shortcuts are harder): a side road off the main roads (the mountain shortcuts, the tunnels).
+	-- Go-to (Logic/MapRoute) weighs its walk SHORTCUT_COST times, so it keeps to the main roads
+	shortcut: boolean?,
 }
 
 local WorldWays: { Way } = {
@@ -148,6 +154,7 @@ local WorldWays: { Way } = {
 		-- and south under point 7 in the gap between the squares), 9-11 a canyon down through Ashen's west rim past the
 		-- Hot Spring, 12-13 onto Ashen's caravan trail. The shape of the ground: Data/Terrain/Passes.
 		id = "wiszacy_most",
+		shortcut = true,
 		minLevel = 45,
 		from = "duskwood",
 		to = "ashen",
@@ -178,6 +185,7 @@ local WorldWays: { Way } = {
 		-- drop up to the hut (point 11, the top, in the gap between the squares), 12-15 down a canyon through
 		-- Frostpeak's south rim, 16-19 west of the Harpy Tarn to the end of the harpy trail.
 		id = "szlak_olbrzymow",
+		shortcut = true,
 		minLevel = 75,
 		from = "duskwood",
 		to = "frostpeak",
@@ -204,6 +212,77 @@ local WorldWays: { Way } = {
 		},
 		half = 8,
 		blend = { 0.3, 0.8 },
+	},
+	{
+		-- S5 (PLAN §1 pass 2, §12 shortcuts are harder): Ścieżka Przemytników, the smugglers' path from the Meadows' north-west
+		-- corner through the rim to Duskwood's Troll Swamp (lvl 20). Points 1-6 a beaten path off the merchant road
+		-- (Meadows local -560, 4) north past the farm to the cliff foot, 7 the mouth (Meadows local -716, -588), 7-18
+		-- the tunnel under the rims of both maps (the smugglers' den at 10-11), 18 the mouth in Duskwood's south cliff
+		-- (local 812, 862), 19-20 the swamp's dry east bank. The rock and its shape: Data/Terrain/Tunnels.
+		id = "sciezka_przemytnikow",
+		minLevel = 20,
+		from = "meadows",
+		to = "duskwood",
+		tunnel = true,
+		shortcut = true,
+		pts = {
+			{ 1048, 4 },
+			{ 1052, -110 },
+			{ 1034, -240 },
+			{ 992, -370 },
+			{ 944, -480 },
+			{ 908, -560 },
+			{ 892, -588 },
+			{ 858, -628 },
+			{ 806, -668 },
+			{ 744, -716 },
+			{ 690, -762 },
+			{ 646, -806 },
+			{ 604, -860 },
+			{ 560, -920 },
+			{ 520, -980 },
+			{ 470, -1030 },
+			{ 432, -1066 },
+			{ 412, -1090 },
+			{ 404, -1116 },
+			{ 392, -1160 },
+		},
+		half = 9,
+		-- round the switch point (0.79, where the way leaves the Meadows' square for Duskwood's), deep in the rock
+		-- where the dark of the tunnel hides the swap (Logic/TunnelWay.darkAt)
+		blend = { 0.7, 0.87 },
+	},
+	{
+		-- S5 (PLAN §1 pass 3): Stara Sztolnia, the old adit from the Meadows' diggings road to the Ashen Wastes' south
+		-- dunes (lvl 45). Points 1-5 the road past the goblin camp up the old Duskwood pass (Meadows local 705, -640 ..
+		-- 836, -840), 6 the adit's mouth at the pass's head (local 848, -866), 6-11 the mine under both rims (the old
+		-- hall at 8), 11 the mouth in Ashen's south cliff (local 760, 912), 12-14 the dunes.
+		id = "stara_sztolnia",
+		minLevel = 45,
+		from = "meadows",
+		to = "ashen",
+		tunnel = true,
+		shortcut = true,
+		pts = {
+			{ 2313, -640 },
+			{ 2336, -702 },
+			{ 2378, -752 },
+			{ 2414, -800 },
+			{ 2444, -840 },
+			{ 2456, -866 },
+			{ 2462, -910 },
+			{ 2472, -960 },
+			{ 2478, -1010 },
+			{ 2474, -1070 },
+			{ 2466, -1130 },
+			{ 2460, -1188 },
+			{ 2460, -1220 },
+			{ 2448, -1260 },
+			{ 2400, -1360 },
+		},
+		half = 9,
+		-- round the switch point (0.61, the middle of the gap between the squares), deep in the rock
+		blend = { 0.5, 0.71 },
 	},
 }
 

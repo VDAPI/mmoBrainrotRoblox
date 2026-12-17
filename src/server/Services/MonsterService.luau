@@ -674,6 +674,11 @@ local overlap = OverlapParams.new()
 overlap.FilterType = Enum.RaycastFilterType.Exclude
 overlap.RespectCanCollide = true
 local function standAt(spawner: SpawnerRuntime, position: Vector3, clear: boolean): Vector3?
+	if spawner.data.under then
+		-- S5 tunnel ways (Logic/TunnelWay): the map's height function is the mountain over the tunnel; the short ray
+		-- from just over the group's floor finds the floor under the roof
+		return groundAt(position)
+	end
 	local expected = MapTerrain.height(spawner.mapId, position.X - spawner.offset.X, position.Z - spawner.offset.Z)
 	if expected == nil then
 		return groundAt(position)

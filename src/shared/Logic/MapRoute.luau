@@ -15,13 +15,14 @@
 -- bends over the pass, through the way out, on along the rest of the way (its `tail`) on the next map, and so on;
 -- caves, dungeons and every map off the open world stay portal links. `path` and `nextExit` follow the same walk from
 -- the map's spawn. Off, everything is the S25 breadth-first search, unchanged.
--- S5: a mountain shortcut (a way with dangers, Data/WayDangers: Wiszący Most, Szlak Olbrzymów) counts SHORTCUT_COST
--- times its walk: Go-to keeps to the main roads and takes a shortcut only where it saves that much.
+-- S5: a shortcut way (`shortcut` in Data/WorldWays: the mountain shortcuts Wiszący Most and Szlak Olbrzymów, the tunnels
+-- Ścieżka Przemytników and Stara Sztolnia; PLAN §12) counts SHORTCUT_COST times its walk: Go-to keeps to the main roads
+-- and takes a shortcut only where it saves that much.
 
 local Maps = require("../Data/Maps")
 local Portals = require("../Data/Portals")
-local WayDangers = require("../Data/WayDangers")
 local WorldLayout = require("../Data/WorldLayout")
+local WorldWays = require("../Data/WorldWays")
 local WorldRegions = require("./WorldRegions")
 
 local MapRoute = {}
@@ -48,7 +49,15 @@ type Edge = {
 }
 
 local WAY_PAST = 16 -- studs past the switch point's hysteresis where a way's "way out" stands
-MapRoute.SHORTCUT_COST = 3 -- S5: a mountain shortcut weighs this many times its studs (the risk)
+MapRoute.SHORTCUT_COST = 3 -- S5: a shortcut way weighs this many times its studs (the risk)
+
+-- S5: the ways flagged `shortcut` (Data/WorldWays)
+local SHORTCUT: { [string]: boolean } = {}
+for _, way in WorldWays do
+	if way.shortcut then
+		SHORTCUT[way.id] = true
+	end
+end
 
 local function layout(on: boolean?): boolean
 	return if on == nil then WorldLayout.proto else on
@@ -402,7 +411,7 @@ worldRoute = function(from: Place, to: Place, open: IsOpen): { Waypoint }?
 				leg += math.sqrt((edge.x - lx) ^ 2 + (edge.z - lz) ^ 2)
 				local ax, az = landing(edge)
 				leg += walked(ax, az, tail)
-				if edge.geo and WayDangers.ways[edge.id] then
+				if edge.geo and SHORTCUT[edge.id] then
 					leg *= MapRoute.SHORTCUT_COST
 				end
 				local total = cost[current] + leg

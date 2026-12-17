@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 local Build = require(script.Parent.Build)
 local FillerWriter = require(script.Parent.FillerWriter)
 local PassWriter = require(script.Parent.PassWriter)
+local TunnelWriter = require(script.Parent.TunnelWriter)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -413,6 +414,17 @@ function WorldBuilder.buildLate()
 		end
 	end
 	table.clear(WorldBuilder.late)
+	-- open world S5: the tunnel ways cut through what the maps and the filler wrote (World/TunnelWriter), so last
+	if WorldLayout.proto then
+		local started = os.clock()
+		building = "tunnels"
+		local ok, err = pcall(TunnelWriter.writeAll, root, pacer())
+		if ok then
+			WorldBuilder.lateSeconds.tunnels = os.clock() - started
+		else
+			log:error("open world tunnels failed: %s", tostring(err))
+		end
+	end
 	WorldBuilder.timing.late = os.clock() - lateStarted
 	WorldBuilder.timing.ready = os.clock() - WorldBuilder.timing.started
 	WorldBuilder.auditInvisible(root)
@@ -482,6 +494,13 @@ function WorldBuilder.rebuild(mapId: string): boolean
 		local done, err = pcall(PassWriter.writeAll, root, pacer())
 		if not done then
 			log:error("open world passes failed after rebuilding %s: %s", mapId, tostring(err))
+		end
+	end
+	if ok and WorldLayout.proto and TunnelWriter.touches(mapId) then
+		-- open world S5: the map's terrain and walls came back whole over its tunnels
+		local done, err = pcall(TunnelWriter.writeAll, root, pacer())
+		if not done then
+			log:error("open world tunnels failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
 	if ok then

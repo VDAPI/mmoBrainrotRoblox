@@ -227,6 +227,7 @@ describe("MapRoute in the open world (S3)", function()
 				table.insert(ways, exit.id)
 			end
 		end
+		-- S5: the main roads; Stara Sztolnia (Meadows -> Ashen) is a shortcut weighed SHORTCUT_COST times its walk
 		expect(ways).toEqual({ "wilczy_wawoz", "spalony_brod", "popielne_schody" })
 		expect(maps(route)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
 		-- every way's bends are on the route: far more points than the map changes

@@ -3076,6 +3076,8 @@ return {
 	-- S3 open world (audit R01 minimapa P7): the passes between regions (Logic/MinimapWorld.passes)
 	["minimap.pass.spalony_brod"] = "Burnt Ford",
 	["minimap.pass.popielne_schody"] = "Ashen Stairs",
+	["minimap.pass.sciezka_przemytnikow"] = "Smugglers' Path",
+	["minimap.pass.stara_sztolnia"] = "Old Adit",
 	["menu.sellConfirm"] = "Ask before selling valuables",
 	["menu.hotkeys"] = "Hotkeys",
 	["menu.keys.skills"] = "Skills",
@@ -4093,6 +4095,8 @@ return {
 	["worldmap.pass.wilczy_wawoz"] = "Wolf Gorge",
 	["worldmap.pass.spalony_brod"] = "Burnt Ford",
 	["worldmap.pass.popielne_schody"] = "Ashen Stairs",
+	["worldmap.pass.sciezka_przemytnikow"] = "Smugglers' Path",
+	["worldmap.pass.stara_sztolnia"] = "Old Adit",
 	["worldmap.jump.meadows"] = "Meadows",
 	["worldmap.jump.duskwood"] = "Duskwood",
 	["worldmap.jump.ashen"] = "Wastes",

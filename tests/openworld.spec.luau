@@ -20,6 +20,7 @@ local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Portals = require("../src/shared/Data/Portals")
 local PassGap = require("../src/shared/Logic/PassGap")
 local Passes = require("../src/shared/Data/Terrain/Passes")
+local Tunnels = require("../src/shared/Data/Terrain/Tunnels")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Shapes = require("../src/shared/Data/Terrain")
 local Test = require("./Test")
@@ -38,7 +39,6 @@ local NEIGHBOUR_GAP = 600 -- ... and are neighbours when no more than this many 
 -- Neighbouring open maps with no way between them on purpose (S2): the border stays mountains (Logic/WorldFiller and
 -- both maps' rims). A later stage cuts the way and removes the line.
 local SHUT: { [string]: string } = {
-	["ashen|meadows"] = "Stara Sztolnia (PLAN §2 pass 3, a tunnel from the Old Quarry: later)",
 }
 
 local function pairKey(a: string, b: string): string
@@ -146,6 +146,10 @@ end
 -- Why a way's terrain is not on this branch yet (nil = it is): a way from one region to the next is a stub until its
 -- pass shape (Data/Terrain/Passes, Logic/PassTerrain: the canyons through both rims) exists; its land checks pend.
 local function terrainPending(way: WorldWays.Way): string?
+	-- S5: a tunnel way's rock and floor are its Data/Terrain/Tunnels shape (tests/tunnelway.spec)
+	if way.tunnel and (Tunnels :: any)[way.id] ~= nil then
+		return nil
+	end
 	if way.from ~= "city" and (Passes :: any)[way.id] == nil then
 		return `no Data/Terrain/Passes entry for {way.id} on this branch yet (the passes' terrain)`
 	end
@@ -255,6 +259,14 @@ local READY: { [string]: () -> string? } = {
 			return "the regions' pass overlay needs the prototype switch (covered by tests/regionpass.spec)"
 		end
 		return nil
+	end,
+	-- S5: the tunnel ways run under the rims (the maps' height functions are the mountains over them): the floor, the
+	-- cover, the roof and the seams at both mouths are checked by tests/tunnelway.spec
+	sciezka_przemytnikow = function()
+		return "a tunnel: floor, cover and seams in tests/tunnelway.spec"
+	end,
+	stara_sztolnia = function()
+		return "a tunnel: floor, cover and seams in tests/tunnelway.spec"
 	end,
 	popielne_schody = function()
 		local why = terrainPending(wayById("popielne_schody"))
@@ -431,7 +443,8 @@ describe("Open world S1: squares", function()
 			for key in SHUT do
 				expect({ key, found[key] == true }).toEqual({ key, true })
 			end
-			-- and every way joins two neighbouring open maps
+			-- and every way joins two neighbouring open maps (S5: a tunnel may join two maps that meet only at a corner,
+			-- under the rims and the filler mountains between them)
 			for _, way in WorldWays do
 				local a, b = squares[way.from], squares[way.to]
 				expect({ way.id, WorldLayout.isOpen(way.from, true), WorldLayout.isOpen(way.to, true) }).toEqual({
@@ -439,14 +452,16 @@ describe("Open world S1: squares", function()
 					true,
 					true,
 				})
-				expect({ way.id, (neighbours(a, b)) }).toEqual({ way.id, true })
+				if not way.tunnel then
+					expect({ way.id, (neighbours(a, b)) }).toEqual({ way.id, true })
+				end
 			end
 			-- the city and the Frost Peaks share a span of x, but the Duskwood square stands between them
 			expect((neighbours(squares.city, squares.frostpeak))).toBe(false)
 		end
 	)
 
-	it("all five maps stand in the one world, joined by four ways", function()
+	it("all five maps stand in the one world, joined by the ways (S5: mountain shortcuts and tunnels too)", function()
 		expect(#WorldLayout.PROTO_OPEN).toBe(5)
 		for _, id in { "city", "meadows", "duskwood", "ashen", "frostpeak" } do
 			expect({ id, WorldLayout.isOpen(id, true) }).toEqual({ id, true })

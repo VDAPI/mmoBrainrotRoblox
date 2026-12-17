@@ -82,6 +82,9 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	-- S5: the mountain shortcuts (PLAN §1 passes 5 and 7)
 	table.freeze({ id = "wiszacy_most", from = "duskwood", to = "ashen", gate = "" }),
 	table.freeze({ id = "szlak_olbrzymow", from = "duskwood", to = "frostpeak", gate = "" }),
+	-- S5 tunnels (Data/Terrain/Tunnels): from region land to region land under the rims
+	table.freeze({ id = "sciezka_przemytnikow", from = "meadows", to = "duskwood", gate = "" }),
+	table.freeze({ id = "stara_sztolnia", from = "meadows", to = "ashen", gate = "" }),
 } :: { Way })
 
 WorldLayout.proto = readFlag()

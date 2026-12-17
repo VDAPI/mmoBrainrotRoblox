@@ -8124,3 +8124,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-17 (S5): „Idź do” (`Logic/MapRoute`) liczy drogę skrótem górskim (`Data/WayDangers`) jako 3× jej długości
   (`MapRoute.SHORTCUT_COST`): prowadzi głównymi traktami, skrót tylko gdy oszczędza aż tyle (dziś nigdy od spawnu do
   spawnu). Bez tego „Idź do” wysyłało gracza 70 lvl do Szczytów Szlakiem Olbrzymów (75, elity).
+- 2026-12-17 (świat S5, tunele, noc/przelecze-tunele): Ścieżka Przemytników (lvl 20, Łąki→Bór) i Stara Sztolnia (lvl 45,
+  Łąki→Pustkowia) to drogi `Data/WorldWays` z `tunnel = true`: przejście bez ładowania pod górami regionów (rzeźba
+  terenu przez `Terrain:FillBlock` w `World/TunnelWriter`, kształt w `Data/Terrain/Tunnels`, geometria w czystym
+  `Logic/TunnelWay`). Wypełniacz (`WorldFiller`) nie robi korytarza dla tunelu; niewidzialne ściany krawędzi map nad
+  tunelem są podnoszone nad strop. Wnętrze ma wygląd jaskini (`LightBlend`, muzyka i ambient wg głębokości, pełna
+  ciemność 26 studów za wylotem). Trudniej: grupy po 4 + elity (lvl 22–27 / 47–53) stoją na posterunkach, pułapki
+  (zawał belek, obryw skał) biorą 12% / 15% maks. HP po ostrzeżeniu — liczby w `Config.Tunnels`. Go-to (MapRoute)
+  wybiera tunel, gdy jest krótszy. Tylko z `VaelOpenWorld`.
+- 2026-12-17 (S5, scalenie noc/merge2): skrót = pole `shortcut = true` w `Data/WorldWays` (oba skróty górskie i oba
+  tunele, PLAN §12); `Logic/MapRoute` liczy każdą taką drogę `SHORTCUT_COST` (3×) jej długości, więc „Idź do” od spawnu
+  do spawnu prowadzi głównymi traktami także obok tuneli (zastępuje „tunel, gdy krótszy” wyżej). Z innego punktu startu
+  tunel nadal wygrywa, gdy oszczędza aż tyle (np. ze środka Łąk do Pustkowi Starą Sztolnią).

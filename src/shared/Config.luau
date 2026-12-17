@@ -1464,6 +1464,31 @@ local Config = {
 		screenDelay = 0.8,
 		fallSeconds = 0.9,
 	}),
+	-- S5 tunnel ways (PLAN §1 passes 2 and 3, §12 "shortcuts are harder"; places in Data/Terrain/Tunnels): the groups
+	-- inside are stronger than the land round the mouths (`size` members at `level`, the top of the band the way
+	-- opens), a few Elites (`eliteLevel`), and the traps take `trapDamage` of the victim's max HP `trapWarn` s after
+	-- the creak (step out in time and nothing happens), then rest `trapCooldown` s. Respawn: seconds after a group's
+	-- last member died.
+	Tunnels = table.freeze({
+		sciezka_przemytnikow = table.freeze({
+			level = { 22, 26 },
+			eliteLevel = { 25, 27 },
+			size = 4,
+			respawn = { 150, 210 },
+			trapDamage = 0.12,
+			trapWarn = 0.8,
+			trapCooldown = 8,
+		}),
+		stara_sztolnia = table.freeze({
+			level = { 47, 52 },
+			eliteLevel = { 50, 53 },
+			size = 4,
+			respawn = { 150, 210 },
+			trapDamage = 0.15,
+			trapWarn = 0.7,
+			trapCooldown = 8,
+		}),
+	}),
 }
 
 return table.freeze(Config)
