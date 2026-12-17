@@ -22,7 +22,7 @@ def font(sz):
             return ImageFont.truetype(p, sz)
     return ImageFont.load_default()
 
-labels = {'1': 'widok z miasta (ok. 2900 studów)', '2': '3/4 z południowego zachodu', '3': 'dolne zbocze, postać 5 studów'}
+labels = {'1': '1  widok z miasta (ok. 3000 studów)', '2': '2  3/4 z południowego zachodu', '3': '3  u stóp dolnego wodospadu lawy (postać 5 st.)'}
 ims = {}
 for k in '123':
     p = os.path.join(d, f'{ver}_raw_{k}.png')
@@ -33,12 +33,12 @@ for k in '123':
 if len(ims) == 3:
     W = 1280
     M = Image.new('RGB', (W, 1080), (14, 16, 24))
-    top = ims['1'].crop((0, 80, 1280, 720))          # 1280x640
+    top = ims["1"].crop((0, 60, 1280, 700))          # 1280x640
     M.paste(top, (0, 40))
     M.paste(ims['2'].resize((640, 400), Image.LANCZOS), (0, 680))
     M.paste(ims['3'].resize((640, 400), Image.LANCZOS), (640, 680))
     dr = ImageDraw.Draw(M)
-    dr.text((14, 9), f'swiat.wulkan {ver}  ·  Wulkan, Spalone Pustkowia (45–70)', font=font(20), fill=(235, 225, 210))
+    dr.text((14, 9), f'swiat.wulkan {ver}  ·  wariant A „Żywy wulkan”, Spalone Pustkowia (45–70)', font=font(20), fill=(235, 225, 210))
     for (x, y), k in (((10, 50), '1'), ((10, 690), '2'), ((650, 690), '3')):
         f = font(15)
         t = labels[k]
