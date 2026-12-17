@@ -1,7 +1,7 @@
 """Mosty miasta (miasto.mosty v1): five different bridges of "Miasto Dwóch Brzegów", style C "Chłodny zmierzch".
 
 One GLB, five root nodes (one per bridge), each a separate model with its own pivot:
-  city_bridge_merchant_01  Most Kupiecki   44 x 18, three segmental stone arches, refuges with benches, two stalls
+  city_bridge_merchant_01  Most Kupiecki   44 x 18, three segmental stone arches, refuges with benches (v03: no stalls)
   city_bridge_royal_01     Most Królewski  56 x 14, rises from the island (4) to the high bank (14), guardian statues,
                                            banners, ends in stairs + side ramps on the island
   city_bridge_castle_01    Most Zamkowy    66 x 12, tall viaduct of slender pointed arches, battlements, gatehouse with
@@ -33,7 +33,7 @@ OUT = arg('--out', HERE)
 SHOTS = [s for s in arg('--render', '').split(',') if s]
 SAMPLES = int(arg('--samples', '32'))
 RES = int(arg('--res', '100'))
-VERSION = arg('--version', 'v02')
+VERSION = arg('--version', 'v03')
 ONLY = arg('--only', '')
 
 # ------------------------------------------------------------------------------------------------ scene, materials
@@ -844,28 +844,11 @@ ATTIC_MATS = ['stone_c', 'stone_c', 'stone_a', 'stone_b', 'stone_b', 'stone_b', 
               'stone_a', 'stone_c', 'stone_c', 'stone_c']
 
 
-def crate(o, rr, x, y, z, s=1.0, goods=None):
-    """Slatted crate (wood_c body, wood_b slats); goods: None, 'apple', 'grain'."""
-    o.box((x, y, z + 0.45 * s), (1.0 * s, 0.9 * s, 0.9 * s), 'wood_c')
-    for dz in (0.18, 0.72):
-        o.box((x, y, z + dz * s), (1.06 * s, 0.96 * s, 0.14 * s), 'wood_b')
-    if goods:
-        o.box((x, y, z + 0.88 * s), (0.86 * s, 0.76 * s, 0.08 * s), goods if goods != 'apple' else 'apple')
-        for j in range(2):
-            o.ico(Matrix.Translation((x + rr.uniform(-0.3, 0.3) * s, y + rr.uniform(-0.25, 0.25) * s, z + 0.98 * s)) @
-                  Matrix.Scale(0.17 * s, 4), goods, 0, 0.1, j)
-
-
-def sack(o, rr, x, y, z, s=1.0):
-    o.ico(Matrix.Translation((x, y, z + 0.42 * s)) @ Matrix.Diagonal((0.42 * s, 0.38 * s, 0.48 * s, 1)), 'sack', 1, 0.1,
-          rr.randrange(99))
-    o.cyl(Matrix.Translation((x, y, z + 0.92 * s)), 0.13 * s, 0.2 * s, 0.22 * s, 5, 'sack')
-
-
 def merchant():
     B = Ctx('city_bridge_merchant_01')
     o = B.main
     rr = random.Random(101)
+    rr_fill = random.Random(102)
     L, W = 44.0, 18.0
     hw = W / 2
     X0, X1 = -L / 2, L / 2
@@ -945,9 +928,8 @@ def merchant():
             sweep(o, side_path(xs, top, yf, sgn), attic_profile(0.75), ATTIC_MATS)
             x = a + 2.0
             while x < b - 1.0:
-                if abs(x) > 3.3:     # not behind the stalls
-                    z = top(x)
-                    o.box((x, yf - sgn * 0.84, z + 0.6), (0.55, 0.2, 0.9), 'stone_a')
+                z = top(x)
+                o.box((x, yf - sgn * 0.84, z + 0.6), (0.55, 0.2, 0.9), 'stone_a')
                 x += 5.0
         # kerb along the attic foot
         xs = samples(X0 + 1.2, X1 - 1.2, 3.0)
@@ -977,18 +959,18 @@ def merchant():
         y = -hr - (0.75 if row % 2 else 0.0)
         while y < hr - 0.2:
             ya, yb = max(y, -hr), min(y + rr.uniform(1.3, 1.7), hr)
-            if yb - ya > 0.5 and not (abs((x + xb) / 2) < 3.0 and abs((ya + yb) / 2) > hw - 4.0):
+            if yb - ya > 0.5:
+                # v03: the setts also where the stalls stood (own rng, so the rest of the bridge stays as in v02)
+                was_stall = abs((x + xb) / 2) < 3.0 and abs((ya + yb) / 2) > hw - 4.0
                 tile(o, x + 0.06, xb - 0.06, ya + 0.06, yb - 0.06, top, 0.09,
-                     pick(rr, [('cob_a', 0.36), ('cob_b', 0.38), ('cob_c', 0.26)]), 0.12)
+                     pick(rr_fill if was_stall else rr, [('cob_a', 0.36), ('cob_b', 0.38), ('cob_c', 0.26)]), 0.12)
             y = yb
         x = xb
         row += 1
     for sgn in (-1, 1):
         for fx in (-13.0, 13.0):
             flower_box(o, rr, fx, sgn * (hw - 0.38), top(fx) + 1.33)
-    # two market stalls on the crown (one cloth, one food), against the attics
-    for sgn, kind in ((1, 'cloth'), (-1, 'food')):
-        stall(o, rr, 0.0, sgn * (hw - 0.75), sgn, top(0.0), kind)
+    # v03 (owner, R07): no market stalls on the crown, just the bridge
     # stairs down to the water at the east end (downstream), along the bulwark wall
     for k in range(5):
         tk = 3.0 - 0.45 * (k + 1)
@@ -1000,75 +982,6 @@ def merchant():
     o.cyl(Matrix.Translation((CH - 2.8, yl - 2.5, 0.95)), 0.25, 0.3, 1.1, 6, 'wood')
     B.info = dict(L=L, W=W, z_west=4.0, z_east=3.0, deck_max=round(top(0), 2), channel=2 * CH)
     return B
-
-
-def stall(o, rr, x, y, sgn, z, kind):
-    """Market stall against the attic; front faces the road (towards -sgn*Y). Awning at 7 over the deck."""
-    w, d = 5.6, 3.0
-    yb = y - sgn * 0.2
-    yf = y - sgn * d
-    ZA, ZB = 7.2, 6.3          # awning back / front heights over the deck
-    for xx in (x - w / 2 + 0.2, x + w / 2 - 0.2):
-        for yy, h in ((yb, ZA), (yf, ZB)):
-            o.box((xx, yy, z + h / 2), (0.3, 0.3, h), 'wood')
-        # knee braces under the awning
-        for yy, h, s2 in ((yb, ZA, -sgn), (yf, ZB, sgn)):
-            a = V((xx, yy, z + h - 1.3))
-            bq = V((xx, yy + s2 * 0.9, z + h - 0.15))
-            dd = bq - a
-            rot = V((0, 0, 1)).rotation_difference(dd.normalized()).to_matrix()
-            o.box((a + bq) / 2, (0.16, 0.16, dd.length), 'wood', rot)
-    o.box((x, (yb + yf) / 2, z + ZA - 0.55), (0.2, d, 0.22), 'wood')
-    o.box((x, yf + sgn * 0.35, z + 0.55), (w - 0.3, 0.9, 1.1), 'wood_b')
-    o.box((x, yf + sgn * 0.35, z + 1.15), (w - 0.1, 1.1, 0.12), 'wood')
-    # striped awning, sloped from the back (high) to the front (low), overhanging the front
-    n = 6
-    for k in range(n):
-        x0 = x - w / 2 - 0.2 + (w + 0.4) * k / n
-        x1 = x - w / 2 - 0.2 + (w + 0.4) * (k + 1) / n
-        ya, yb2 = yb + sgn * 0.1, yf - sgn * 0.9
-        za, zb = z + ZA + 0.1, z + ZB - 0.1
-        m = 'cloth' if k % 2 == 0 else 'canvas'
-        hexa8(o, [(x0, ya, za), (x1, ya, za), (x1, yb2, zb), (x0, yb2, zb),
-                  (x0, ya, za + 0.1), (x1, ya, za + 0.1), (x1, yb2, zb + 0.1), (x0, yb2, zb + 0.1)], m)
-        # scalloped valance
-        hexa8(o, [(x0, yb2, zb - 0.6), (x1, yb2, zb - 0.6), (x1, yb2 + sgn * 0.06, zb - 0.6),
-                  (x0, yb2 + sgn * 0.06, zb - 0.6), (x0, yb2, zb), (x1, yb2, zb), (x1, yb2 + sgn * 0.06, zb),
-                  (x0, yb2 + sgn * 0.06, zb)], m)
-    zc = z + 1.21
-    # goods: crates and sacks around the stall on the deck
-    xr, xl = x + w / 2 + 0.75, x - w / 2 - 0.75
-    if kind == 'food':
-        for k, xx in enumerate((x - 1.6, x, x + 1.6)):
-            o.box((xx, yf + sgn * 0.35, zc + 0.2), (1.2, 0.8, 0.4), 'wood_c')
-            for j in range(3):
-                o.ico(Matrix.Translation((xx + rr.uniform(-0.4, 0.4), yf + sgn * (0.35 + rr.uniform(-0.2, 0.2)),
-                                          zc + 0.5)) @ Matrix.Scale(0.22, 4), 'apple' if k != 1 else 'grain', 0, 0.1, j)
-        o.cyl(Matrix.Translation((xr, yb - sgn * 0.7, z + 0.7)), 0.55, 0.55, 1.4, 8, 'wood_b')
-        o.cyl(Matrix.Translation((xr, yb - sgn * 0.7, z + 1.4)), 0.5, 0.5, 0.06, 8, 'grain')
-        crate(o, rr, xr, yb - sgn * 2.0, z, 1.0, 'apple')
-        crate(o, rr, xl, yb - sgn * 0.6, z, 1.0)
-        crate(o, rr, xl, yb - sgn * 0.6, z + 0.9, 0.9, 'grain')
-        crate(o, rr, xl + 0.2, yb - sgn * 1.75, z, 0.85, 'apple')
-        for k in range(3):
-            sack(o, rr, x - 1.6 + k * 1.3, yb - sgn * 0.6, z, 1.0)
-        sack(o, rr, xl - 0.4, yb - sgn * 2.7, z, 0.9)
-    else:
-        for k, (xx, m) in enumerate(((x - 1.7, 'cloth'), (x - 0.5, 'cloth_b'), (x + 0.6, 'canvas'),
-                                     (x + 1.7, 'cloth_b'))):
-            o.box((xx, yf + sgn * 0.35, zc + 0.12 + 0.05 * k), (0.95, 0.7, 0.24 + 0.1 * k), m)
-        o.box((x, yb - sgn * 0.15, z + 3.2), (w - 0.6, 0.06, 2.4), 'cloth_b')   # hanging cloth at the back
-        o.box((x, yb - sgn * 0.2, z + 4.5), (w - 0.6, 0.08, 0.1), 'wood')
-        crate(o, rr, xr, yb - sgn * 0.7, z, 1.0)
-        crate(o, rr, xr, yb - sgn * 0.7, z + 0.9, 0.85)
-        crate(o, rr, xr - 0.1, yb - sgn * 1.9, z, 0.9)
-        crate(o, rr, xl, yb - sgn * 0.7, z, 1.0)
-        for k in range(2):
-            sack(o, rr, xl - 0.2 + k * 0.1, yb - sgn * (1.8 + k * 0.9), z, 0.95)
-        # bolts of cloth leaning on the crates
-        for k, m in enumerate(('cloth', 'canvas', 'cloth_b')):
-            o.cyl(Matrix.Translation((xr + 0.75, yb - sgn * (0.4 + k * 0.45), z + 0.9)) @ Matrix.Rotation(0.18, 4, 'X'),
-                  0.2, 0.2, 1.8, 6, m)
 
 
 # ------------------------------------------------------------------------------------------------ 2. Most Królewski

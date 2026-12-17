@@ -1,6 +1,7 @@
-# miasto.mosty v02: wpisy do plików wspólnych i dane do wstawienia
+# miasto.mosty v03: wpisy do plików wspólnych i dane do wstawienia
 
-Źródło: `build.py` (bpy 5.3), wyjście `v02.glb` (5 węzłów głównych), rendery `v02_1..4.png` (v01 zostaje do porównania).
+Źródło: `build.py` (bpy 5.3), wyjście `v03.glb` (5 węzłów głównych), rendery `v03_1..4.png` (v01, v02 zostają do porównania). v03 (R07, uwaga
+właściciela): Most Kupiecki bez dwóch kramów na garbie; reszta wszystkich pięciu mostów jak w v02.
 Uruchomienie: `python3 art/zespol/miasto/mosty/build.py --render 1,2,3,4 --samples 32` (`--lights` drukuje światła, `--parts`
 trójkąty na siatkę).
 
@@ -17,7 +18,7 @@ trójkąty na siatkę).
 ## Wymiary i wysokości przyczółków (studs; woda = 0)
 | Węzeł | Nazwa | Długość × szerokość | Zachód (z) | Wschód (z) | Kanał (szer. wody) | Najwyżej pomost | Trójkąty | Światła |
 |---|---|---|---|---|---|---|---|---|
-| `city_bridge_merchant_01` | Most Kupiecki | 44 × 18 (z wykuszami 25) | 4 (Wyspa) | 3 (rynek) | 28 (mury bulwaru x = ±14) | 8 (garb) | 9 976 / 10 000 | 6 |
+| `city_bridge_merchant_01` | Most Kupiecki | 44 × 18 (z wykuszami 25) | 4 (Wyspa) | 3 (rynek) | 28 (mury bulwaru x = ±14) | 8 (garb) | 8 594 / 10 000 | 6 |
 | `city_bridge_royal_01` | Most Królewski | 56 × 14 | 14 (wysoki brzeg) | 4 (Wyspa) | 28 (±14) | 14 | 7 880 / 8 000 | 6 |
 | `city_bridge_castle_01` | Most Zamkowy | 66 × 12 (brama 19) | 14 (pod zamkiem) | 4 | 44 (±22) | 14 (wieżyczki do 42) | 7 976 / 8 000 | 6 |
 | `city_bridge_mill_01` | Most Młyński | 72 × 16 (koło do -Y 13,7) | 5 | 3 | 50 (±25) | 6,5 | 7 844 / 8 000 | 6 |
@@ -25,10 +26,10 @@ trójkąty na siatkę).
 
 Odstępstwa od listy `bridges` (uklad_r5.py, B): Most Kupiecki ma 18 szerokości zamiast 14 (warunek UKLAD §6),
 długości bez zmian. Profil pomostów:
-- **Kupiecki** (v02): garb 4 → 8 → 3; trzy łuki (4,5 / 12 / 4,5; środkowy z wierzchołkiem na 6,0), filary
+- **Kupiecki** (v03): garb 4 → 8 → 3; trzy łuki (4,5 / 12 / 4,5; środkowy z wierzchołkiem na 6,0), filary
   x -9,5..-6 i 6..9,5 z wykuszami po obu stronach (ławka + latarnia w każdym), pełna attyka 1,2 (+ daszek 0,2)
-  z cokołem i pilastrami, jezdnia z kostki ok. 1,5 w trzech odcieniach na ciemnej fudze, dwa kramy na szczycie
-  (daszki na 7,2 / 6,3 nad pomostem, skrzynie, worki, beczka, bele sukna), schody do wody po stronie -Y przy
+  z cokołem i pilastrami, jezdnia z kostki ok. 1,5 w trzech odcieniach na ciemnej fudze (v03: bez kramów, kostka
+  i pilastry także tam, gdzie stały), schody do wody po stronie -Y przy
   wschodnim przyczółku (pomost cumowniczy na z 0,45).
 - **Królewski**: na wysokim brzegu podest z = 14 (x -28..-14), potem pomost opada 14 → 7,5 (x -14..18, ok. 11,5°),
   na Wyspę schodzą schody (środek, 7 stopni po 0,5) i dwie rampy po bokach (x 18..28, 7,5 → 4). Cztery posągi
@@ -85,3 +86,5 @@ Ciepłe: kolor 255,186,110, Range 20, Brightness 2,2. Most Maga: 127,184,255 (#7
 - `docs/DECYZJE.md` (v02): „miasto.mosty v02: garb Kupieckiego 8 (łuk środkowy 12), przejazd bramy Zamkowego 10,3,
   koło Młyńskiego promień 6 pod daszkiem z gontu (`daszek_kola__WoodPlanks`, nie znika jak dach wnętrza).”
 - Koło Młyńskiego wymaga skryptu obrotu (np. tag `SpinY` w kliencie, ok. 0,25 obr./s); brak w kodzie.
+- `docs/DECYZJE.md` (v03): „miasto.mosty v03: Most Kupiecki bez kramów na garbie (uwaga właściciela R07: sam most);
+  na ich miejscu kostka i dwa pilastry attyki. Pozostałe mosty bez zmian.”
