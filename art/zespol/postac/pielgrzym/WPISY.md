@@ -22,7 +22,7 @@ różaniec z dużymi paciorkami i drewnianym symbolem.
   z węzłami (3 i 2), miedziany dzwonek na rzemieniu, krótki różaniec przy prawym biodrze (13 paciorków + 1 na ogonie) z drewnianym krzyżykiem,
   pasek torby.
 - L4_Torba: torba podróżna z prawej strony pleców (skóra, klapa, miedziana sprzączka). Bryła sztywna, wagi
-  LowerTorso 0.8 / UpperTorso 0.2. Może zostać w warstwie albo pójść jako akcesorium.
+  LowerTorso 0.8 / UpperTorso 0.2. Zostaje w warstwie L4 (layered clothing), nie jako akcesorium.
 - L5_Ozdoby: różaniec na szyi (16 paciorków na sznurze w różnych rozmiarach, losowe odstępy, duże paciorki co 5–7, zwis z 3
   paciorkami i drewnianym kołem słonecznym z miedzianym ćwiekiem) oraz muszla pielgrzymia (0.42) na plecach
   pelerynki. Wagi sztywne (UpperTorso).
@@ -161,3 +161,35 @@ Ta sekcja nadpisuje opisy ogona, korony i tyłu kaptura z v4. Kości `HoodTail` 
 - Pomiary v5: 11147 / 11700 (L1 1748, L2 2032, L3 1388, L4 296, L5_Glowa 1448, L5_Kij 695, L5_Ozdoby 1148,
   L6 1966, L7 426). Przebicia 21 (8/6/7). To te same pojedyncze wierzchołki co w v2–v4, wszystkie zakryte. Korona,
   ogon, węzeł, chwost, lejki w rękawach i sandały: 0.
+
+## v6 (po R05: v2–v5 dostawały 3.6–3.8 za sylwetkę, bo z kamery gracza kaptur był gładką kopułą)
+Ta sekcja nadpisuje opisy korony, szpicu, ogona i przodu kaptura z v4–v5. Kości `HoodTail` / `HoodTailEnd` i wagi bez zmian.
+- **Róg kaptura nad głową** (`crown_v4` z `V6()`, L5_Glowa, sztywne akcesorium na `Head`, `HatAttachment`). Szpic
+  wychodzi teraz z górnej części kopuły (nasada pod 50°, nie 22°). Unosi się nad koroną, do tyłu i lekko na prawo.
+  Koniec jest w (-0.52; 0.88; 3.80): 0.50 nad szczytem kopuły (3.30), 0.28 za tyłem głowy i 0.88 za tyłem kaptura
+  w widoku z boku. Jest tępy (r 0.10) i zaokrąglony (osobny pierścień 0.62 r przed czapką), środek rogu 15–20%
+  pełniejszy niż proste zwężenie. W kamerze gracza (zza lewego barku, 35°) koniec wystaje 0.19 poza obrys głowy
+  i kaptura (`szpic_kaptura` w `v6_pomiary.json`). Odchyłka 0.28 za głowę zamiast ~0.45 z notatki jest celowa: róg
+  bardziej w tył schodzi w kamerze pod 35° na tło kopuły i nie łamie obrysu (sprawdzone w v6, wersja z (-0.30; 1.02;
+  3.52) miała -0.12, czyli była schowana). Lekki skręt w prawo wynosi go poza obrys w kamerze zza lewego barku.
+  Z przodu widać go jako miękki szpic nad prawą stroną kaptura. Trójkąty: 1448 (limit 1500), bez zmian, bo szpic ma
+  9 rzędów + 1 rząd końca.
+- **Ogon zaczyna się na rogu**: jasny pas wychodzi z końca rogu, biegnie po jego tylnej stronie (tej, którą widzi
+  kamera) do nasady, potem po tyle korony do kręgosłupa i dalej jak w v5, do węzła nad szarfą (x od -0.10 do -0.20).
+  Szerokość: 0.20 przy końcu rogu, 0.30 na rogu, 0.13 przy węźle. Kolor pasa #8A765C (był #9C866A), błękitna lamówka
+  0.06 (była 0.035), ciemne przeszycie obok. Na samym rogu nie ma już malowanego pasa, bo leży na nim pas ogona.
+- **Bez beretu**: kaptur obejmuje twarz. Brzeg kaptura przy twarzy przesunięty do przednich narożników głowy (zakres
+  kolumn 136–141° zamiast 111–126°). Dolna krawędź korony opada w narożnikach twarzy na brzeg kaptura, więc otwór
+  na twarz to łuk. Nad czołem korona ma tę samą błękitną lamówkę co brzegi kaptura (tylko łuk z przodu, |su| < 0.66,
+  to nie obręcz dookoła), więc twarz obrysowuje jeden brzeg kaptura. Dolne 6 rzędów korony położone na kapturze
+  (odstęp 0.010 przy krawędzi, rośnie o 0.008 na rząd), bez progu dookoła głowy. Rondo prawie bez przyciemnienia
+  (0.95).
+- **Boczne panele przy policzkach**: 2 nowe rzędy kaptura nad głową (z 2.45 i 2.13). Brzeg przy twarzy łamie się
+  na przemian do przodu i do tyłu (+5.5°, -4.5°, +3.5°), z wałkiem fałdy na z 2.28. Skośna fałda biegnie od skroni
+  w dół i do tyłu. Pionowe „pasma” przy twarzy mają połowę dawnej głębokości.
+- **Walory od tyłu**: dolna błękitna lamówka pelerynki 0.12 (była 0.075), więc pelerynka i habit nie zlewają się
+  w jedną brązową masę. Kolory wełny bez zmian.
+- **Torba**: tylko warstwa L4 (layered clothing). Opis L4 wyżej poprawiony.
+- Pomiary v6: 11547 / 11700 (L1 1748, L2 2032, L3 1388, L4 296, L5_Glowa 1448, L5_Kij 695, L5_Ozdoby 1148,
+  L6 2366, L7 426). Przebicia 21 (8/6/7). To te same pojedyncze wierzchołki co w v2–v5 (koszula i habit pod pachą,
+  sznur przy przedramieniu, spodnie w kroku w biegu), wszystkie zakryte. Korona, róg, ogon, węzeł, chwost: 0.

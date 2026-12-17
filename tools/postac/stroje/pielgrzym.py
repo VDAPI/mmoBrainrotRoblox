@@ -36,6 +36,7 @@ import json
 import math
 import os
 import sys
+import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -136,6 +137,7 @@ VCFG["v2"] = dict(VCFG["v1a"])
 VCFG["v3"] = dict(VCFG["v1a"])
 VCFG["v4"] = dict(VCFG["v1a"])
 VCFG["v5"] = dict(VCFG["v1a"])
+VCFG["v6"] = dict(VCFG["v1a"])
 VEIL_SV = {}
 
 
@@ -162,6 +164,10 @@ def V4():
 
 def V5():
     return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4")
+
+
+def V6():
+    return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4", "v5")
 
 
 # the shared helpers below come from the Oracle (Wyrocznia v4), where these switch its later fixes on
@@ -874,12 +880,13 @@ def lay_tail_band5():
         d1 = np.abs(frac - 0.5) * arc  # ... and to the edge at frac 0.5
         back = frac < 0.5
         k = np.zeros_like(frac)
+        pipe = TAIL6_PIPE if V6() else 0.036
         for d in (d0, d1):
-            reach = np.where(back, 0.036, 0.012)
+            reach = np.where(back, pipe, 0.012)
             k = np.maximum(k, np.clip((reach + 0.006 - d) / 0.008, 0, 1))
-        cv.img = _tint(cv.img, BLUE, TAIL5_COL, k * 0.95)
+        cv.img = _tint(cv.img, BLUE, tail_col(), k * 0.95)
         for d in (d0, d1):
-            line = np.clip(1 - np.abs(d - 0.050) / 0.007, 0, 1) * back
+            line = np.clip(1 - np.abs(d - (pipe + 0.014)) / 0.007, 0, 1) * back
             cv.mul(1 - 0.20 * line)
     return f
 
@@ -889,19 +896,23 @@ def lay_peak_band5():
     side): from the peak's root it fades in and widens to the tail's 0.26 at the end, with the same blue piping."""
     def f(cv):
         rv = CROWN4.get("row_v")
-        if not rv:
+        if not rv or V6():  # v6: the tail's band itself lies along the horn
             return
         v0 = rv[CROWN4["neck_row"]]
         t = np.clip((cv.V - v0) / max(1e-4, 1 - v0), 0, 1)
-        hw = (0.17 + 0.09 * t) / 2  # 0.17 at the root .. 0.26 at the end
+        if V6():  # v6: 0.30 at the root (the band's width under the horn) .. 0.24 at the horn's blunt end
+            hw = (0.30 - 0.06 * t) / 2
+        else:
+            hw = (0.17 + 0.09 * t) / 2  # 0.17 at the root .. 0.26 at the end
+        pipe = TAIL6_PIPE if V6() else 0.036
         fade = np.clip((cv.V - v0) * cv.H / 0.12, 0, 1) ** 0.8
         dist = np.abs(cv.su)
         k = np.clip((hw - dist) / 0.012, 0, 1) * fade
-        cv.img = _tint(cv.img, TAIL5_COL, CAPE, k)
+        cv.img = _tint(cv.img, tail_col(), CAPE, k)
         cv.mul(1 + 0.22 * k * np.clip(1 - dist / np.maximum(hw, 1e-3), 0, 1) ** 0.5)
-        pip = np.clip((dist - (hw - 0.036)) / 0.006, 0, 1) * np.clip((hw + 0.004 - dist) / 0.006, 0, 1) * fade
+        pip = np.clip((dist - (hw - pipe)) / 0.006, 0, 1) * np.clip((hw + 0.004 - dist) / 0.006, 0, 1) * fade
         cv.img = _tint(cv.img, BLUE, CAPE, pip * 0.95)
-        line = np.clip(1 - np.abs(dist - (hw - 0.050)) / 0.007, 0, 1) * fade
+        line = np.clip(1 - np.abs(dist - (hw - pipe - 0.014)) / 0.007, 0, 1) * fade
         cv.mul(1 - 0.18 * line)
     return f
 
@@ -915,6 +926,17 @@ def lay_soft_brim5(dark=0.90, height=0.06, blur=0.08):
         cv.mul(1 - (1 - dark) * k)
         dots = (np.abs(cv.sv - 0.03) < 0.006) & ((cv.su * 20.0) % 1.0 < 0.5)
         cv.img = np.where(dots[..., None], cv.img * 1.12, cv.img)
+    return f
+
+
+def lay_front_piping6(height=0.055, half=0.66):
+    """v6: the crown's edge over the forehead piped in the hood's blue (it continues the piping down the cheeks):
+    the face opening reads as the hood's one edge, not as a cap's brim over a hood. Front arc only (no hoop)."""
+    def f(cv):
+        k = np.clip((height - cv.sv) / 0.008, 0, 1) * np.clip((half - np.abs(cv.su)) / 0.10, 0, 1)
+        cv.img = _tint(cv.img, BLUE, CAPE, k * 0.95)
+        dots = (np.abs(cv.sv - height * 0.5) < 0.006) & ((cv.su * 20.0) % 1.0 < 0.45) & (k > 0.5)
+        cv.img = np.where(dots[..., None], cv.img * 1.25, cv.img)
     return f
 
 
@@ -1345,6 +1367,10 @@ def hood_cape(under, under_shoulders, hb):
         return u
     zs_top = [2.90, 2.62, 2.28, 1.98]
     spans = (111.0, 113.5, 118.0, 126.0)
+    if V6():  # v6: two more rows over the head (room for the side panels' breaks); the face edge comes forward to
+        # the head's front corners (the hood frames the face: no crown overhanging a face set back between curtains)
+        zs_top = [2.90, 2.62, 2.45, 2.28, 2.13, 1.98]
+        spans = tuple(interp(z, [1.98, 2.28, 2.62, 2.90], [136.0, 141.0, 141.0, 136.0]) for z in zs_top)
     rows = []
     for j, ztop in enumerate(zs_top):
         row = []
@@ -1400,11 +1426,15 @@ def hood_cape(under, under_shoulders, hb):
     rows = rows[::-1]  # hem first
     cents = [Vector((0, 0.02, sum(q.z for q in r) / len(r))) for r in rows]
     amps = [0.042, 0.036, 0.026, 0.016, 0.008, 0.004, 0.014, 0.024, 0.018, 0.0]
+    if V6():
+        amps = [0.042, 0.036, 0.026, 0.016, 0.008, 0.004, 0.014, 0.019, 0.024, 0.021, 0.018, 0.0]
     rows, F = fold_rows(rows, cents, amps, 13, phase=0.9, edge_fade=0.06, closed=False)
     if V3():
         # the hood's sides by the face gathered into 2-3 soft folds (outward only, so never into the head); rows are
         # hem first: the hood rows are the last four (z 1.98, 2.28, 2.62, 2.90), the first cape row under them
         famp = {1.76: 0.016, 1.98: 0.034, 2.28: 0.042, 2.62: 0.030, 2.90: 0.0}
+        if V6():  # v6: the gathered strands at the face halved (they read as straight locks of hair)
+            famp = {1.76: 0.008, 1.98: 0.016, 2.13: 0.018, 2.28: 0.020, 2.45: 0.018, 2.62: 0.014, 2.90: 0.0}
         for j, row in enumerate(rows):
             z0 = round(sum(q.z for q in row) / len(row), 2)
             amp = next((v for zk, v in famp.items() if abs(zk - z0) < 0.06), 0.0)
@@ -1422,6 +1452,8 @@ def hood_cape(under, under_shoulders, hb):
     if V4():
         # v4: two soft vertical folds down the back of the hood, from the crown to the shoulder blades (outward only)
         famp = {1.50: 0.012, 1.64: 0.030, 1.76: 0.040, 1.98: 0.046, 2.28: 0.040, 2.62: 0.026, 2.90: 0.008}
+        if V6():
+            famp.update({2.13: 0.044, 2.45: 0.033})
         for j, row in enumerate(rows):
             z0 = round(sum(q.z for q in row) / len(row), 2)
             amp = next((v for zk, v in famp.items() if abs(zk - z0) < 0.06), 0.0)
@@ -1434,6 +1466,28 @@ def hood_cape(under, under_shoulders, hb):
                 d = Vector((q.x, q.y - 0.02, 0)).normalized()
                 row[i] = q + d * (amp * max(g, -0.3))
                 F[j][i] = max(-1.0, min(1.0, F[j][i] + 1.6 * g))
+    if V6():
+        # v6: the side panels by the cheeks broken by folds, not straight locks: the face edge zigzags forward and
+        # back (a kink every row, two breaks down the cheek) and a fold ridge runs slantwise from the temple down
+        # and back across the panel (outward only)
+        kink = {2.62: 5.5, 2.45: 1.0, 2.28: -4.5, 2.13: 0.0, 1.98: 3.5}
+        lip = {2.62: 0.0, 2.45: 0.012, 2.28: 0.034, 2.13: 0.014, 1.98: 0.0}
+        for j, row in enumerate(rows):
+            z0 = round(sum(q.z for q in row) / len(row), 2)
+            key = next((zk for zk in kink if abs(zk - z0) < 0.05), None)
+            if key is None:
+                continue
+            uc = interp(key, [1.98, 2.90], [0.64, 0.90])
+            for i, q in enumerate(row):
+                au = abs(col_u(i))
+                d = Vector((q.x, q.y - 0.02, 0)).normalized()
+                g = math.exp(-((au - uc) / 0.075) ** 2)
+                k = ss(0.80, 1.0, au)
+                q = q + d * (0.036 * g + lip[key] * k)
+                phi = -math.copysign(1.0, q.x) * math.radians(kink[key]) * k
+                c0 = Vector((0, 0.02, q.z))
+                row[i] = c0 + Matrix.Rotation(phi, 3, Z) @ (q - c0)
+                F[j][i] = max(-1.0, min(1.0, F[j][i] + 1.4 * g + 0.8 * k * (1 if lip[key] > 0.02 else 0)))
     push_out_head(rows, hb, 0.075, HEAD_C)
     if V3():  # the face edge hugs the cheeks (0.03): no deep black slot between the face and the hood's side
         for row in rows:
@@ -1661,6 +1715,12 @@ CROWN4_TIP_DIR = Vector((-0.22, 0.12, -0.97)).normalized()
 CROWN4_TOP = 3.30  # v3's dome stood ~0.15 higher (and rose straight into an upright peak)
 CROWN5_TIP = Vector((0.0, 1.36, 2.20))  # v5: nearer the spine (the light tail hangs from it as the back's axis)
 CROWN5_TIP_DIR = Vector((0.0, 0.16, -0.985)).normalized()
+# v6: the peak's end over the crown and back (a horn that breaks the outline over the head), leaning a little to the
+# right (the player camera looks from behind the left shoulder: the lean carries it out past the dome's edge); the
+# tail only starts there. Its root is higher on the dome (P at 50 degrees), so no fin fills the nape under it.
+CROWN6_TIP = Vector((-0.48, 0.86, 3.74))
+CROWN6_TIP_DIR = Vector((-0.55, 0.30, 0.78)).normalized()
+CROWN6_P = Vector((-0.10, math.cos(math.radians(50.0)), math.sin(math.radians(50.0)))).normalized()
 CROWN4 = {}  # filled by crown_v4: the peak's spine and radius (the tail starts inside its end)
 
 
@@ -1716,13 +1776,15 @@ def crown_v4(hb, hood=None):
         for t in ts:
             bk = max(0.0, math.sin(t)) ** 1.4
             sd = math.cos(t) ** 2 * ss(-0.75, 0.0, math.sin(t))
+            if V6():  # v6: the face opening an arch: the edge drops at the face's corners onto the hood's edge
+                sd = ss(-0.98, -0.70, math.sin(t)) if math.sin(t) < 0 else math.cos(t) ** 2
             zz = z - 0.32 * bk - 0.13 * sd  # the edge drops over the ears and to z ~2.5 at the back, over the hood
             a = lerp(0.735, crown4_rh(zz), bk) + da
             row.append(Vector((0, 0.02, zz)) + Vector((math.cos(t), math.sin(t) * (0.985 if math.sin(t) > 0
                                                                                    else 0.875), 0)) * a)
         rows.append(row)
-    P = CROWN4_P
-    psi_n = math.radians(33.0)  # the peak's root: 40 degrees round P, but never below the brim (at the back the
+    P = CROWN6_P if V6() else CROWN4_P
+    psi_n = math.radians(27.0 if V6() else 33.0)  # the peak's root: 40 degrees round P, but never below the brim (at the back the
     # root is the brim itself, so the peak's underside starts at the back of the head: no hairpin there)
     ND = 9
     dome_cols, tans = [], []
@@ -1745,9 +1807,9 @@ def crown_v4(hb, hood=None):
         rows.append([dome_cols[i][k] for i in range(C)])
     neck = rows[-1]
     N = sum(neck, Vector()) / C
-    T = CROWN5_TIP if V5() else CROWN4_TIP
-    td = CROWN5_TIP_DIR if V5() else CROWN4_TIP_DIR
-    r_end = 0.135 if V5() else 0.10  # v5: the end as wide as the light tail that comes out of it (0.26)
+    T = CROWN6_TIP if V6() else (CROWN5_TIP if V5() else CROWN4_TIP)
+    td = CROWN6_TIP_DIR if V6() else (CROWN5_TIP_DIR if V5() else CROWN4_TIP_DIR)
+    r_end = 0.10 if V6() else (0.135 if V5() else 0.10)  # v5: the end as wide as the light tail (0.26)
     u0, v0 = G.frame(P)
     q_rot = P.rotation_difference(td).to_matrix()
     u1, v1 = q_rot @ u0, q_rot @ v0
@@ -1756,21 +1818,30 @@ def crown_v4(hb, hood=None):
         dq = q - N
         ph = math.atan2(dq.dot(v0), dq.dot(u0))
         tips.append(T + (u1 * math.cos(ph) + v1 * math.sin(ph)) * r_end)
-    NP = 10
+    NP = 9 if V6() else 10  # v6: one row less in the peak, one more for its rounded end
     curves = []
     for i, q in enumerate(neck):
         ti = tips[i]
         L = (ti - q).length
         tg = tans[i] if tans[i] is not None else (ti - q).normalized()
+        if V6():  # v6: the columns leave the dome along the horn's axis too (no pinched neck: a full horn)
+            tg = (tg * 0.45 + (T - N).normalized() * 0.55).normalized()
         curves.append((q, q + tg * (0.38 * L), ti - td * (0.36 * L), ti))
     spine = []
     for k in range(1, NP + 1):
         w = k / NP
         row = [bezier3(*cv, w) for cv in curves]
+        if V6():  # v6: a full horn, not a spout: the middle of the peak 15-20% fuller than a straight taper
+            c0 = sum(row, Vector()) / C
+            sc = 1.0 + 1.2 * w * (1.0 - w) ** 1.5
+            row = [c0 + (x_ - c0) * sc for x_ in row]
         rows.append(row)
         c = sum(row, Vector()) / C
         spine.append((c, None, sum((x_ - c).length for x_ in row) / C))
-    CROWN4.update(spine=spine, end=T, end_dir=td, r_end=r_end, neck_row=len(rows) - NP - 1, brim_rows=len(brim))
+    if V6():  # v6: the horn's end rounded (a blunt felt tip, not a cut pipe)
+        rows.append([T + td * 0.05 + (x_ - T) * 0.62 for x_ in rows[-1]])
+    CROWN4.update(spine=spine, end=T, end_dir=td, r_end=r_end, neck_row=len(rows) - NP - 1 - (1 if V6() else 0),
+                  brim_rows=len(brim))
     # folds running up the dome into the peak (irregular: 5 ridges of different width and height, none at the
     # front), and a soft sag where the cloth slumps over the left brow
     ridges = [(18.0, 0.030, 16.0), (58.0, 0.036, 20.0), (103.0, 0.026, 14.0), (138.0, 0.034, 18.0),
@@ -1806,7 +1877,16 @@ def crown_v4(hb, hood=None):
     if hood is not None:  # the lapped back over the hood (and its folds): 0.02 clear
         push_out_bvh(rows, grid_bvh([hood]), 0.025, lambda z: Vector((0, 0.02, z)), z_max=2.95,
                      spread=(-6.0, 0.0, 6.0))
-    tip = T + td * 0.07
+        if V6():  # v6: the crown's lower edge laid down onto the hood (0.010 at the edge, graded over 6 rows):
+            # the brim sinks into the hood, no ledge round the head
+            hbv = grid_bvh([hood])
+            for j in range(min(6, len(rows))):
+                tgt = 0.010 + 0.008 * j
+                for i, q in enumerate(rows[j]):
+                    loc, _n, _ix, d = hbv.find_nearest(q)
+                    if loc is not None and tgt < d < 0.15:
+                        rows[j][i] = loc + (q - loc).normalized() * tgt
+    tip = T + td * (0.085 if V6() else 0.07)
     pcs = [Piece("hood_crown", "L5_Glowa", "wool", "crown", "Head", rows=rows, closed=True, fold=F,
                  caps=(None, tip), inside=HEAD_C)]
     c = Vector((0.27, -0.695, 2.845))
@@ -1920,8 +2000,21 @@ TAIL5_COL = "#9C866A"  # v5: the light band (v3's readable axis), a warm sand tw
 TAIL5_W = (0.26, 0.13)  # v5: width at the peak's end and at the knot (never under 0.12)
 
 
+TAIL6_COL = "#8A765C"  # v6: the band a tone lower (v5's #9C866A read as an overexposed seam)
+TAIL6_W = (0.20, 0.30, 0.13)  # v6: out of the horn's end (0.20), 0.30 a hand under it, 0.13 at the knot
+TAIL6_PIPE = 0.06  # v6: the blue piping (v5 0.035)
+
+
+def tail_col():
+    return TAIL6_COL if V6() else TAIL5_COL
+
+
 def tail5_hw(f):
-    """v5: the tail's half width, f 0 at the peak's end .. 1 at the knot."""
+    """v5: the tail's half width, f 0 at the peak's end .. 1 at the knot (v6: flaring out of the horn first)."""
+    if V6():
+        if f < 0.10:
+            return lerp(TAIL6_W[0], TAIL6_W[1], ss(0.0, 0.10, f)) / 2
+        return lerp(TAIL6_W[1], TAIL6_W[2], ((f - 0.10) / 0.90) ** 1.15) / 2
     return lerp(TAIL5_W[0], TAIL5_W[1], f ** 1.15) / 2
 
 
@@ -1930,15 +2023,41 @@ def liripipe_v5(crown_pc, hood_pc, under):
     hang as a flat band of wool 0.26 -> 0.13 wide, nearly straight down the back (a vertical axis, only a slight S),
     0.03-0.06 off the cape and the back, to the knot over the sash. Ten-sided flattened section: the back face wide
     and flat so the blue piping along both edges reads in 1x. Bones and weights as v4 (HoodTail, HoodTailEnd)."""
-    bvh = grid_bvh([hood_pc] + list(under or []))
+    extra = []
+    if V6():  # v6: the tail falls from the horn past the crown's back (its dome only, not the horn it starts in)
+        extra = [types.SimpleNamespace(kind="grid", closed=True, rows=crown_pc.rows[:CROWN4["neck_row"] + 1])]
+    bvh = grid_bvh([hood_pc] + list(under or []) + extra)
     T, td = CROWN4["end"], CROWN4["end_dir"]
     start = T - td * 0.10 + Vector((0, -0.015, 0.0))
     n = 20
-    z_top = start.z
     pts = []
 
     def hd_of(hw):
         return 0.30 * hw + 0.016
+
+    FH = 0.24 if V6() else 0.0  # v6: the share of the band that lies along the horn
+
+    def fl(f):
+        return FH + (1.0 - FH) * f
+
+    horn = []
+    if V6():
+        # v6: the band comes out of the horn's blunt end and runs back down along the horn's back (the side the
+        # player camera sees) to its root, one shape with it (no gap between a horn and a separate strap), then
+        # down over the crown and the back as v5
+        sp = CROWN4["spine"]
+        ns = len(sp)
+        k_lo = 3
+        horn.append(T + td * 0.02 + Y * 0.03)
+        for k in range(ns - 1, k_lo - 1, -1):
+            c, _, r = sp[k]
+            tg = (sp[min(k + 1, ns - 1)][0] - sp[k - 1][0]).normalized()
+            dv = Y * 0.75 + (c - CROWN4_O).normalized() * 0.25
+            dv = (dv - tg * dv.dot(tg)).normalized()
+            f0 = FH * (ns - 1 - k + 1) / (ns - k_lo)
+            horn.append(c + dv * (r + hd_of(tail5_hw(f0)) + 0.02))
+        start = horn[-1]
+    z_top = start.z
 
     for k in range(n + 1):
         f = k / n
@@ -1946,8 +2065,10 @@ def liripipe_v5(crown_pc, hood_pc, under):
         # from the spine to the right of the staff's foot (the staff crosses the back from the left shoulder to the
         # middle of the back: the tail's lower half must not hide behind it in the player camera)
         x = lerp(start.x, -0.20, ss(0.05, 0.75, f)) - 0.015 * math.sin(math.pi * 1.6 * f) * ss(0.0, 0.2, f)
+        if V6():  # from the horn's end (right of the spine) in towards the spine over the crown, then as v5
+            x = lerp(lerp(start.x, -0.10, ss(0.0, 0.32, f)), -0.20, ss(0.40, 0.85, f))
         best = None
-        hw = tail5_hw(f)
+        hw = tail5_hw(fl(f))
         for dx in (-hw, 0.0, hw):
             hit = bvh.ray_cast(Vector((x + dx, 4.0, z)), Vector((0, -1, 0)), 8.0)
             if hit[0] is not None:
@@ -1959,18 +2080,21 @@ def liripipe_v5(crown_pc, hood_pc, under):
     y0 = pts[0].y
     for k in range(1, len(pts)):  # from the peak's end it swings in towards the back in an arc (never a kink)
         f = k / n
-        lim = y0 - (pts[0].z - pts[k].z) * lerp(0.35, 1.6, ss(0.0, 0.22, f))
+        lim = y0 - (pts[0].z - pts[k].z) * (lerp(1.0, 2.0, ss(0.0, 0.15, f)) if V6() else
+                                            lerp(0.35, 1.6, ss(0.0, 0.22, f)))
         pts[k].y = max(pts[k].y, lim)
     for _ in range(3):
         for k in range(1, len(pts) - 1):
             pts[k].y = 0.5 * pts[k].y + 0.25 * (pts[k - 1].y + pts[k + 1].y)
     for k in range(1, len(pts)):  # never closer than the clearance after smoothing (across the band's width)
         f = k / n
-        hw = tail5_hw(f)
+        hw = tail5_hw(fl(f))
         for dx in (-hw, 0.0, hw):
             hit = bvh.ray_cast(Vector((pts[k].x + dx, 4.0, pts[k].z)), Vector((0, -1, 0)), 8.0)
             if hit[0] is not None:
                 pts[k].y = max(pts[k].y, hit[0].y + 0.045 + hd_of(hw))
+    if horn:
+        pts = horn[:-1] + pts
     pts = pts[::-1]  # bottom first
     m = len(pts)
     rows, F = [], []
@@ -2650,6 +2774,15 @@ def styles(variant):
             lay_wear_spots([(0.0, 0.6, 0.3), (0.4, 1.4, 0.25)], 0.06)])
         st["tail_knot"] = dict(wool, col=TAIL5_COL, fold_amount=0.0, layers=[lay_creases(4, 0.9, 49, 0.12)])
         st["cape"]["layers"].append(lay_hood_back5())
+        if V6():
+            # v6: the band a tone lower (#8A765C), wider piping (in the painters); the brim hardly darker; the cape's
+            # hem piped 0.12 (the cape and the robe no longer one brown mass from behind in 1x)
+            st["tail"]["col"] = TAIL6_COL
+            st["tail_knot"]["col"] = TAIL6_COL
+            st["crown"]["layers"][1] = lay_soft_brim5(0.95, 0.05, 0.08)
+            st["crown"]["layers"].append(lay_front_piping6())
+            st["cape"]["layers"][3] = lay_band("bottom", 0.12, BLUE, BLUE_D, motif="dots", motif_col=BLUE_L,
+                                               spacing=0.045, offset=0.0, lines=1, motif_size=0.2)
         # the sleeves' inside: the cuff's lining a shaded linen (it showed as a black ring round the raised hand)
         st["cuff_in"] = dict(col=ALB4_IN, weave=0.0, slub=0.04, mottle=0.06, fold_amount=0.0, density=0.5,
                              edge_light=0.0)
@@ -2858,8 +2991,13 @@ def peak_protrusion(pcs, yaw_deg=160.0, pitch_deg=35.0):
         best = min(best, math.hypot(t2[0] - a[0] - t * ab[0], t2[1] - a[1] - t * ab[1]))
     back = max((q.y for p in pcs if p.name == "hood_cape" for row in p.rows for q in row
                 if abs(q.z - tip.z) < 0.2 and abs(q.x - tip.x) < 0.3), default=0.0)
-    return {"kamera_gracza_poza_obrysem": round(-best if inside else best, 3),
-            "bok_za_tylem_kaptura": round(tip.y - back, 3), "koniec": [round(c, 3) for c in tip]}
+    res = {"kamera_gracza_poza_obrysem": round(-best if inside else best, 3),
+           "bok_za_tylem_kaptura": round(tip.y - back, 3), "koniec": [round(c, 3) for c in tip]}
+    if V6():  # v6: the horn's end against the dome's top (z 3.30) and the back of the head (y 0.599)
+        res["koniec_nad_szczytem_kopuly"] = round(tip.z - CROWN4_TOP, 3)
+        res["koniec_za_tylem_glowy"] = round(tip.y - 0.599, 3)
+        res["promien_konca"] = CROWN4["r_end"]
+    return res
 
 
 def trunk_widths(objs):
@@ -2958,6 +3096,7 @@ TITLES = {
     "v3": "Pielgrzym v3 - ogon kaptura do pasa, miekka korona, len na muszli, kij po skosie, rozne latki",
     "v4": "Pielgrzym v4 - miekki kaptur z dlugim szpicem do tylu, zwezajacy sie ogon z chwostem na kosci",
     "v5": "Pielgrzym v5 - miekka korona v4 + jasny pas ogona z blekitna lamowka (jak v3) od szpica do szarfy",
+    "v6": "Pielgrzym v6 - rog kaptura nad korona i do tylu, ogon dopiero od rogu, kaptur obejmuje twarz, bez beretu",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "len: koszula, spodnia spodnica pod habitem, owijacze na lydkach z rzemieniem",
@@ -2980,6 +3119,10 @@ def layer_names():
     d["L5_Glowa"] = "korona kaptura: miekka kopula z dlugim szpicem do tylu i w dol (sztywna), muszelka"
     d["L6_Kaptur"] = ("kaptur zalozony + pelerynka do lokci (welna, blekitna lamowka), ogon kaptura zwezajacy sie "
                       "z chwostem (kosci HoodTail, HoodTailEnd)")
+    if V6():
+        d["L5_Glowa"] = "korona kaptura: miekka kopula z rogiem nad glowa (do tylu, lekko w prawo), muszelka"
+        d["L6_Kaptur"] = ("kaptur obejmujacy twarz + pelerynka do lokci (welna, blekitna lamowka 0.12), jasny pas "
+                          "ogona od konca rogu do szarfy z chwostem (kosci HoodTail, HoodTailEnd)")
     return d
 
 
