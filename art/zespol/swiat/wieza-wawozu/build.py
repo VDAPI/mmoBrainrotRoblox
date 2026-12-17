@@ -1,19 +1,23 @@
-"""Wieża strażnicy Wilczego Wąwozu (swiat.wieza-wawozu): the watchtower at the gorge pass Łąki -> Mroczny Bór.
+"""Wieża strażnicy Wilczego Wąwozu v02 (swiat.wieza-wawozu): watchtower and gatehouse at the gorge pass
+Łąki -> Mroczny Bór (lvl 20).
 
-An old stone tower set into the left gorge wall, its crown half fallen, a timber lookout platform cantilevered over
-the road, a beacon brazier and a pole with the wolf pennant; a timber gate arch with a covered walkway spans the
-road from the tower to a stone pier against the right gorge wall. Invented heraldry: a gold front-facing wolf head
-on a navy field (the city banner colour), also carved in wood over the arch.
+v02 (after the owner's 51/100 on v01): one clear subject, warm readable materials, no rock walls in the model.
+A proud square stone tower (city wall kit stone) with a ruined crown: the back and left battlements still stand with
+merlons, the front-right corner has fallen, and the garrison patched a timber lookout with a little red-roofed
+shelter over the gap. The signal brazier burns on the highest standing corner. A sturdy half-timbered gatehouse
+(warm oak, light plaster, red shingle roof) spans the road from the tower to a stone pier; a carved wolf head over the
+passage, gold-wolf-on-navy banners (invented heraldry) on the tower and the pier. Outside the gate a guard hut with a
+weapon rack, a firewood stack, a barrel and a bench; two lantern posts along the road.
 
-Units: 1 Blender unit = 1 stud. Origin = road centre under the gate, at road level. The road runs along Y; players
-come from the Meadows at -Y (the front of the gate faces -Y) and go on to the Forest at +Y. Blender Z up, the GLB is
-Y up. One mesh per material, named wieza_<material> like the city kit (KitColors: "<part>__<Material>" colours).
-Passage: 18 studs between the gate posts (x -9..9), at least 14.6 clear under the arch timber.
+Units: 1 Blender unit = 1 stud. Origin = road centre under the gate, road level. Road along Y; players come from
+the Meadows at -Y (front faces -Y) and go on to the Forest at +Y. Blender Z up, GLB Y up. One mesh per material,
+named wieza_<material>. Passage: 17.6 between the gate posts (x -8.8..8.8), 16 under the lintel, >= 14 clear at x +-8
+under the knee braces.
 
-    /tmp/bpyenv/bin/python build.py [--ver v01] [--no-render] [--samples 32]
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 32] [--shots 123]
 
-Writes <ver>.glb and <ver>_1.png (approach along the road), <ver>_2.png (3/4), <ver>_3.png (player height under the
-gate, 5-stud figure for scale) next to this file. The gorge cliffs, ground, road, pines and figure are render-only.
+Writes <ver>.glb and <ver>_1.png (approach along the road), <ver>_2.png (3/4 from above), <ver>_3.png (player
+height under the gate, 5-stud figure). Ground, road, hills, pines, mountains and figure are render-only.
 """
 import math
 import os
@@ -32,24 +36,26 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
+VER = arg('--ver', 'v02')
 SAMPLES = int(arg('--samples', '32'))
 RENDER = '--no-render' not in argv
 
-# colours = the city kit (KitColors city_tower_02 / city_gate_02 / bridges), style C
+# stone = city wall kit (KitColors city_wall_02 / city_tower_02); wood lighter and warmer than v01 (owner: the gate
+# read as a dark mass); roof = the windmill's red shingle (rated 100); plaster = windmill 'jasne'
 PAL = {
-    'k_mid': '#8E8C88', 'k_light': '#A7A49D', 'k_dark': '#5E5C59', 'k_v': '#767470', 'fuga': '#3F3D3A',
-    'rock': '#5C6168', 'rock2': '#4E545B', 'mech': '#3F6136', 'mech2': '#4F6E3C', 'zacieki': '#4C4A46',
-    'drewno': '#3B2A1F', 'deski': '#2E2017', 'rzezba': '#6B4A30', 'dach': '#343B47', 'listwy': '#252A33',
-    'metal': '#1E1E22', 'zloto': '#C9A050', 'sztandar': '#1E2A44', 'ogien': '#FFB35C', 'plomien': '#FF7A1F', 'szczelina': '#0E1220',
-    'sadza': '#2A2725',
+    'k_mid': '#8E8C88', 'k_light': '#A7A49D', 'k_dark': '#5E5C59', 'k_v': '#9A968E', 'fuga': '#3F3D3A',
+    'mech': '#3F6136', 'mech2': '#4F6E3C', 'zacieki': '#6E6B66', 'skala': '#77736B',
+    'drewno': '#6E4A2E', 'deski': '#8A6240', 'belki': '#4E3422', 'rzezba': '#B08250', 'tynk': '#D8CFBC',
+    'dach': '#7A3F2E', 'listwy': '#552C21', 'kora': '#5A4130', 'sloj': '#C9A574',
+    'metal': '#2A2A2E', 'zloto': '#C9A050', 'sztandar': '#1E2A44', 'ogien': '#FFB35C', 'plomien': '#FF7A1F',
+    'szczelina': '#14161E', 'okno': '#F4B862',
 }
-EMIT = {'ogien': 1.6, 'plomien': 0.9}
+EMIT = {'ogien': 1.6, 'plomien': 0.9, 'okno': 1.4}
 ROUGH = {'metal': 0.45, 'zloto': 0.4, 'sztandar': 0.9}
 # render-only context colours (style C terrain)
-CTX = {'c_rock': '#5C6168', 'c_rock2': '#4E545B', 'c_grass': '#557A45', 'c_grass2': '#3F6136', 'c_ground': '#5F5242',
-       'c_cobble': '#7E7B76', 'c_cobble2': '#6C6965', 'c_pine': '#24442F', 'c_pine2': '#203C2A', 'c_trunk': '#29231E',
-       'c_snow': '#DCE5F0', 'c_far': '#3A4660', 'c_man': '#3C4560'}
+CTX = {'c_rock': '#6A6862', 'c_rock2': '#5C5B57', 'c_grass': '#557A45', 'c_grass2': '#4A6E3D', 'c_hill': '#4E7040',
+       'c_ground': '#5F5242', 'c_cobble': '#8A867E', 'c_cobble2': '#77736C', 'c_pine': '#24442F', 'c_pine2': '#2B4C35',
+       'c_trunk': '#3A2D22', 'c_snow': '#DCE5F0', 'c_far': '#3A4660', 'c_far2': '#465373', 'c_man': '#3C4560'}
 
 R = random.Random(20261217)
 
@@ -218,198 +224,6 @@ def banner(c, w, h, face_rot, emblem=True, tails=True):
         wolf_emblem(M @ Vector((0, 0, -h * 0.42)), w * 0.34, face_rot, depth=0.28)
 
 
-# ---------------------------------------------------------------- layout
-TX, TY, TH = -16.9, 0.0, 6.5          # tower centre and half width (13 x 13)
-TE = TX + TH                          # tower face toward the road: x = -10.4
-SHAFT = 30.0                          # top of the solid shaft
-PX0, PX1, PY = 10.4, 16.4, 3.2        # right pier: x 10.4..16.4, y -3.2..3.2
-POST_X, POST_Y, POST_T = 9.7, 2.2, 1.4
-LINTEL_Z = 17.0
-DECK = 18.6
-
-
-def masonry_face(x0, x1, z0, z1, axis, fixed, out, n, seed, skip=()):
-    """Stone patches on a wall face: axis 'x' = face perpendicular to Y at y=fixed, outward sign out."""
-    rr = random.Random(seed)
-    for _ in range(n):
-        w = rr.uniform(1.6, 3.2)
-        hgt = rr.choice((1.0, 1.2, 1.4))
-        u = rr.uniform(x0 + w / 2 + 0.3, x1 - w / 2 - 0.3)
-        z = round(rr.uniform(z0 + 0.8, z1 - 0.8) / 1.4) * 1.4
-        if any(a0 < u < a1 and b0 < z < b1 for a0, a1, b0, b1 in skip):
-            continue
-        m = rr.choice(('k_light', 'k_light', 'k_dark', 'k_v'))
-        d = rr.uniform(0.12, 0.25)
-        if axis == 'x':
-            box(m, (u, fixed + out * d / 2, z), (w, d, hgt))
-        else:
-            box(m, (fixed + out * d / 2, u, z), (d, w, hgt))
-
-
-def quoins(cx, cy, z0, z1, sx, sy, seed):
-    rr = random.Random(seed)
-    z, i = z0, 0
-    while z < z1 - 0.6:
-        hgt = min(1.5, z1 - z)
-        long_x = i % 2 == 0
-        lx, ly = (2.6, 1.5) if long_x else (1.5, 2.6)
-        m = 'k_light' if rr.random() < 0.8 else 'k_mid'
-        box(m, (cx - sx * (lx / 2 - 0.25), cy - sy * (ly / 2 - 0.25), z + hgt / 2), (lx, ly, hgt - 0.12))
-        z += hgt
-        i += 1
-
-
-def slit(c, face, h=3.2):
-    """Arrow slit on a face: face = (nx, ny) outward normal."""
-    nx, ny = face
-    x, y, z = c
-    rot = (0, 0, 0) if ny else (0, 0, math.pi / 2)
-    s = 1 if (ny or 0) + (nx or 0) > 0 else -1
-    off = Vector((nx, ny, 0)) * 0.12
-    # dark slot + cross arm
-    box('szczelina', Vector(c) + off, (0.45, 0.2, h), rot)
-    box('szczelina', Vector(c) + off + Vector((0, 0, 0.3)), (1.3, 0.2, 0.4), rot)
-    # light stone surround
-    for dz in (-h / 2 - 0.35, h / 2 + 0.35):
-        box('k_light', Vector((x, y, z + dz)) + off * 1.4, (1.8, 0.3, 0.7), rot)
-    for du in (-0.7, 0.7):
-        d = Vector((du, 0, 0)) if ny else Vector((0, du, 0))
-        box('k_light', Vector(c) + d + off * 1.4, (0.5, 0.3, h), rot)
-    # rain streak under it
-    box('zacieki', Vector((x, y, z - h / 2 - 1.9)) + off * 0.6, (0.7, 0.18, 2.4), rot)
-
-
-def tower():
-    x0, x1, y0, y1 = TX - TH, TX + TH, TY - TH, TY + TH
-    # battered plinth (dark stone) and a moss ledge
-    hull('k_dark', [(x0 - 1.3, y0 - 1.3, -2.0), (x1 + 1.3, y0 - 1.3, -2.0), (x1 + 1.3, y1 + 1.3, -2.0),
-                    (x0 - 1.3, y1 + 1.3, -2.0), (x0 - 0.35, y0 - 0.35, 4.2), (x1 + 0.35, y0 - 0.35, 4.2),
-                    (x1 + 0.35, y1 + 0.35, 4.2), (x0 - 0.35, y1 + 0.35, 4.2)])
-    boxr('k_v', x0 - 0.6, x1 + 0.6, y0 - 0.6, y1 + 0.6, 4.2, 5.0)
-    for i in range(7):
-        u = R.uniform(x0, x1)
-        box(R.choice(('mech', 'mech2')), (u, y0 - 0.45, 5.05), (R.uniform(1.5, 3.5), 0.5, 0.25))
-    # the shaft
-    boxr('k_mid', x0, x1, y0, y1, 4.2, SHAFT)
-    # string courses
-    for z in (15.0, 27.0):
-        boxr('k_dark', x0 - 0.35, x1 + 0.35, y0 - 0.35, y1 + 0.35, z, z + 0.8)
-        for i in range(4):
-            box(R.choice(('mech', 'mech2')), (R.uniform(x0, x1), y0 - 0.3, z + 0.85), (R.uniform(1, 2.6), 0.5, 0.2))
-    # corner quoins
-    for cx, sx in ((x0, -1), (x1, 1)):
-        for cy, sy in ((y0, -1), (y1, 1)):
-            quoins(cx + sx * 0.25, cy + sy * 0.25, 5.0, SHAFT, sx, sy, int(cx * 7 + cy * 3))
-    # masonry patches
-    door = (TX - 2.6, TX + 2.6, 4, 12)
-    ban = (TX - 2.6, TX + 2.6, 13, 27)
-    masonry_face(x0, x1, 5.0, SHAFT, 'x', y0, -1, 34, 11, skip=(door, ban))
-    masonry_face(y0, y1, 5.0, SHAFT, 'y', x1, 1, 22, 12, skip=((-3.5, 3.5, 15, 26),))
-    masonry_face(y0, y1, 5.0, SHAFT, 'y', x0, -1, 22, 13)
-    masonry_face(x0, x1, 5.0, SHAFT, 'x', y1, 1, 18, 14)
-    # arrow slits
-    slit((TX - 3.6, y0, 21.0), (0, -1))
-    slit((TX + 3.4, y0, 9.5), (0, -1), 2.6)
-    slit((x1, TY - 3.6, 9.5), (1, 0), 2.6)
-    slit((x0, TY, 11.0), (-1, 0))
-    slit((x0, TY + 2.0, 22.0), (-1, 0))
-    slit((TX, y1, 18.0), (0, 1))
-    # ground door on the approach face (-Y): arched stone frame, plank leaf, iron bands, step
-    dy = y0
-    boxr('szczelina', TX - 1.9, TX + 1.9, dy - 0.1, dy + 0.3, 4.2, 10.6)
-    for i in range(5):
-        u = TX - 1.6 + i * 0.8
-        boxr('deski', u - 0.37, u + 0.37, dy - 0.32 - (i % 2) * 0.05, dy, 4.3, 10.0 + (0.4 if i in (1, 2, 3) else 0))
-    for z in (5.6, 8.6):
-        boxr('metal', TX - 1.8, TX + 1.8, dy - 0.45, dy - 0.25, z, z + 0.35)
-    box('metal', (TX + 1.1, dy - 0.5, 7.2), (0.35, 0.25, 0.6))
-    # voussoir arch
-    n = 7
-    for i in range(n):
-        a = math.pi * (i + 0.5) / n
-        cx, cz = TX + 2.6 * math.cos(a), 9.6 + 2.0 * math.sin(a)
-        box('k_light' if i != 3 else 'k_mid', (cx, dy - 0.25, cz), (1.0 if i != 3 else 1.3, 0.6, 1.5 if i != 3 else 1.9),
-            (0, -(a - math.pi / 2), 0))
-    for sx in (-1, 1):
-        for j in range(3):
-            box('k_light', (TX + sx * 2.45, dy - 0.25, 5.0 + j * 1.6), (0.9 + (j % 2) * 0.4, 0.6, 1.5))
-    boxr('k_dark', TX - 2.6, TX + 2.6, dy - 1.6, dy, 3.4, 4.25)
-    boxr('k_dark', TX - 3.0, TX + 3.0, dy - 2.6, dy - 1.2, 2.6, 3.45)
-    # lantern beside the door
-    lantern((TX + 3.6, dy - 1.0, 9.4), bracket=(TX + 3.6, dy, 9.6))
-
-    # ---- the broken crown (hollow walls 1.6 thick on top of the shaft)
-    boxr('k_dark', x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3, SHAFT, SHAFT + 0.9)  # corbel course
-    for i in range(12):  # corbels under it
-        u = x0 + 0.7 + i * (2 * TH - 1.4) / 11
-        hull('k_dark', [(u - 0.4, y0, SHAFT - 1.4), (u + 0.4, y0, SHAFT - 1.4), (u - 0.4, y0 - 0.3, SHAFT),
-                        (u + 0.4, y0 - 0.3, SHAFT), (u - 0.4, y0, SHAFT), (u + 0.4, y0, SHAFT)])
-        v = y0 + 0.7 + i * (2 * TH - 1.4) / 11
-        hull('k_dark', [(x1, v - 0.4, SHAFT - 1.4), (x1, v + 0.4, SHAFT - 1.4), (x1 + 0.3, v - 0.4, SHAFT),
-                        (x1 + 0.3, v + 0.4, SHAFT), (x1, v - 0.4, SHAFT), (x1, v + 0.4, SHAFT)])
-    top0 = SHAFT + 0.9
-    T = 1.6
-    seg = 1.625
-    nseg = 8
-    # perimeter: walls N (+y) and W (-x) stand high, the NE / SW corners step down, S and E have fallen.
-    def crown_h(side, i):
-        # side order: W (y0->y1), N (x0->x1), E (y1->y0), S (x1->x0); the NW corner is the high one
-        t = (i + 0.5) / nseg
-        if side == 'W':
-            base = 7.0 + 5.5 * t
-        elif side == 'N':
-            base = 12.5 - 10.0 * t ** 1.5
-        elif side == 'E':
-            base = 2.2 - 1.6 * t
-        else:  # S, from x1 to x0
-            base = 0.6 + 8.0 * t ** 2.2
-        return max(0.5, base + random.Random(hash((side, i)) & 0xffff).uniform(-0.6, 0.6))
-
-    for side in ('W', 'N', 'E', 'S'):
-        for i in range(nseg):
-            h = crown_h(side, i)
-            crenel = h > 8.0 and i % 2 == 1
-            hh = h - 1.6 if crenel else h
-            a = i * seg
-            if side == 'W':
-                c = (x0 + T / 2, y0 + a + seg / 2)
-                sz = (T, seg)
-            elif side == 'N':
-                c = (x0 + a + seg / 2, y1 - T / 2)
-                sz = (seg, T)
-            elif side == 'E':
-                c = (x1 - T / 2, y1 - a - seg / 2)
-                sz = (T, seg)
-            else:
-                c = (x1 - a - seg / 2, y0 + T / 2)
-                sz = (seg, T)
-            m = 'k_mid' if (i + len(side)) % 3 else 'k_v'
-            box(m, (c[0], c[1], top0 + hh / 2), (sz[0] + 0.02, sz[1] + 0.02, hh))
-            # broken tops: a tilted loose block on the low walls, moss on the high ones
-            if hh < 4.5 and i % 2 == 0:
-                box('k_light', (c[0], c[1], top0 + hh + 0.35), (sz[0] * 0.8, sz[1] * 0.9, 0.7), (0.15, -0.2, 0.3))
-            elif not crenel and i % 3 == 0:
-                box('mech', (c[0], c[1], top0 + hh + 0.12), (sz[0] * 0.9, sz[1] * 0.9, 0.24))
-    # damage under the fallen corner: missing stones (dark) and a crack on the S and E faces
-    for (u, z, w, h) in ((TX + 4.6, 28.6, 1.8, 1.0), (TX + 2.6, 27.8, 1.4, 0.9), (TX + 5.2, 25.9, 1.2, 1.1),
-                         (TX + 3.8, 24.6, 0.4, 1.4), (TX + 4.2, 23.2, 0.4, 1.4), (TX + 3.6, 21.8, 0.4, 1.4)):
-        box('fuga', (u, y0 - 0.06, z), (w, 0.2, h))
-    for (v, z, w, h) in ((TY - 4.8, 28.4, 1.8, 1.0), (TY - 2.8, 29.0, 1.2, 0.8), (TY - 5.0, 26.2, 1.0, 1.0)):
-        box('fuga', (x1 + 0.06, v, z), (0.2, w, h))
-    # crack line on the west wall: dark staggered joints below the high corner
-    for k, (u, z) in enumerate(((TY + 3.0, 33.5), (TY + 2.4, 35.0), (TY + 3.2, 36.4), (TY + 2.6, 37.8))):
-        box('fuga', (x0 - 0.06, u, z), (0.2, 0.25, 1.5))
-    # fallen stones on the platform and at the foot of the tower
-    for k in range(5):
-        box('k_mid', (x1 - 2.0 - R.uniform(0, 3), y0 + 1.6 + R.uniform(0, 3), top0 + 0.95), (1.4, 1.0, 0.9),
-            (R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), R.uniform(0, 3)))
-    for k in range(9):
-        box(R.choice(('k_mid', 'k_dark', 'k_light')), (x0 + R.uniform(-1.5, 8), y0 - R.uniform(2.6, 6.0), -0.2),
-            (R.uniform(0.9, 1.8), R.uniform(0.8, 1.4), R.uniform(0.7, 1.2)),
-            (R.uniform(-0.4, 0.4), R.uniform(-0.4, 0.4), R.uniform(0, 3)))
-    return top0
-
-
 def lantern(c, bracket=None, size=1.0, light=True):
     x, y, z = c
     s = size
@@ -431,273 +245,558 @@ def lantern(c, bracket=None, size=1.0, light=True):
 LIGHTS = []
 
 
-def platform(top0):
-    """Timber lookout over the fallen SE corner: floor, joists, struts, railing, a slate pent roof, brazier, pole."""
+
+# ---------------------------------------------------------------- layout
+TX, TY, TH = -18.0, 0.0, 6.0          # tower centre and half width (12 x 12): x -24..-12, y -6..6
+SHAFT = 33.0                          # top of the solid shaft (corbel course on top)
+POST_X, POST_Y, POST_T = 9.7, 3.4, 1.8  # gate posts: inner faces at x +-8.8
+LINTEL = 16.0                         # underside of the lintel
+FLOOR = 17.4                          # upper storey floor
+WALL_TOP = 24.6                       # upper storey wall plate
+GX0, GX1 = -12.0, 13.8                # gatehouse from the tower face to the right pier's outer face
+PIER0 = 10.6                          # right stone pier x 10.6..13.8
+GY = 4.4                              # gatehouse upper walls y -4.4..4.4 (front jettied to -5.0)
+JET = 5.0
+
+
+def masonry_face(x0, x1, z0, z1, axis, fixed, out, n, seed, skip=()):
+    """Stone patches on a wall face: axis 'x' = face perpendicular to Y at y=fixed, outward sign out."""
+    rr = random.Random(seed)
+    for _ in range(n):
+        w = rr.uniform(1.6, 3.0)
+        hgt = rr.choice((1.0, 1.2, 1.4))
+        u = rr.uniform(x0 + w / 2 + 0.3, x1 - w / 2 - 0.3)
+        z = round(rr.uniform(z0 + 0.8, z1 - 0.8) / 1.4) * 1.4
+        if any(a0 - w / 2 < u < a1 + w / 2 and b0 < z < b1 for a0, a1, b0, b1 in skip):
+            continue
+        m = rr.choice(('k_light', 'k_light', 'k_v', 'k_dark'))
+        d = rr.uniform(0.12, 0.22)
+        if axis == 'x':
+            box(m, (u, fixed + out * d / 2, z), (w, d, hgt))
+        else:
+            box(m, (fixed + out * d / 2, u, z), (d, w, hgt))
+
+
+def quoins(cx, cy, z0, z1, sx, sy, seed):
+    rr = random.Random(seed)
+    z, i = z0, 0
+    while z < z1 - 0.6:
+        hgt = min(1.5, z1 - z)
+        lx, ly = (2.6, 1.5) if i % 2 == 0 else (1.5, 2.6)
+        m = 'k_light' if rr.random() < 0.85 else 'k_v'
+        box(m, (cx - sx * (lx / 2 - 0.25), cy - sy * (ly / 2 - 0.25), z + hgt / 2), (lx, ly, hgt - 0.12))
+        z += hgt
+        i += 1
+
+
+def slit(c, face, h=3.0):
+    """Arrow slit; face = (nx, ny) outward normal."""
+    nx, ny = face
+    x, y, z = c
+    rot = (0, 0, 0) if ny else (0, 0, math.pi / 2)
+    off = Vector((nx, ny, 0)) * 0.12
+    box('szczelina', Vector(c) + off, (0.45, 0.2, h), rot)
+    box('szczelina', Vector(c) + off + Vector((0, 0, 0.3)), (1.3, 0.2, 0.4), rot)
+    for dz in (-h / 2 - 0.35, h / 2 + 0.35):
+        box('k_light', Vector((x, y, z + dz)) + off * 1.4, (1.8, 0.3, 0.7), rot)
+    for du in (-0.7, 0.7):
+        d = Vector((du, 0, 0)) if ny else Vector((0, du, 0))
+        box('k_light', Vector(c) + d + off * 1.4, (0.5, 0.3, h), rot)
+
+
+def lit_window(c, face, w=1.8, h=2.6):
+    """A small warm window in a stone wall with a light stone surround, a sill and a round head."""
+    nx, ny = face
+    rot = (0, 0, 0) if ny else (0, 0, math.pi / 2)
+    off = Vector((nx, ny, 0))
+    C = Vector(c)
+    box('okno', C + off * 0.1, (w, 0.2, h), rot)
+    box('belki', C + off * 0.22, (0.22, 0.2, h), rot)
+    box('belki', C + off * 0.22 + Vector((0, 0, 0.2)), (w, 0.2, 0.22), rot)
+    for du in (-1, 1):
+        d = Vector((du * (w / 2 + 0.3), 0, 0)) if ny else Vector((0, du * (w / 2 + 0.3), 0))
+        box('k_light', C + d + off * 0.2, (0.6, 0.35, h + 0.4), rot)
+    box('k_light', C + off * 0.25 + Vector((0, 0, h / 2 + 0.45)), (w + 1.4, 0.4, 0.8), rot)
+    box('k_dark', C + off * 0.4 + Vector((0, 0, -h / 2 - 0.25)), (w + 1.2, 0.8, 0.45), rot)
+
+
+def tower():
     x0, x1, y0, y1 = TX - TH, TX + TH, TY - TH, TY + TH
-    fz = top0 + 0.6
-    # floor extent: from inside the crown to 4.2 past the east wall and 3.6 past the south wall
-    fx0, fx1, fy0, fy1 = x0 + T_IN, x1 + 4.2, y0 - 3.6, y1 - T_IN
-    # joists sticking out under the floor
-    for k in range(6):
-        y = fy0 + 0.6 + k * (fy1 - fy0 - 1.2) / 5
-        boxr('drewno', x1 - 5, fx1 + 0.5, y - 0.45, y + 0.45, fz - 1.3, fz - 0.4)
+    # battered plinth and a moss ledge
+    hull('k_dark', [(x0 - 1.4, y0 - 1.4, -2.0), (x1 + 1.0, y0 - 1.4, -2.0), (x1 + 1.0, y1 + 1.4, -2.0),
+                    (x0 - 1.4, y1 + 1.4, -2.0), (x0 - 0.35, y0 - 0.35, 3.6), (x1 + 0.2, y0 - 0.35, 3.6),
+                    (x1 + 0.2, y1 + 0.35, 3.6), (x0 - 0.35, y1 + 0.35, 3.6)])
+    boxr('k_v', x0 - 0.6, x1 + 0.3, y0 - 0.6, y1 + 0.6, 3.6, 4.3)
+    for i in range(6):
+        box(R.choice(('mech', 'mech2')), (R.uniform(x0, x1 - 2), y0 - 0.45, 4.35), (R.uniform(1.5, 3.0), 0.5, 0.22))
+    boxr('k_mid', x0, x1, y0, y1, 3.6, 24.0)
+    # one string course
+    for z in (18.0,):
+        boxr('k_dark', x0 - 0.3, x1 + 0.05, y0 - 0.3, y1 + 0.3, z, z + 0.7)
+    for cx, sx in ((x0, -1), (x1, 1)):
+        for cy, sy in ((y0, -1), (y1, 1)):
+            if cx == x1 and cy == y1:
+                continue                                      # hidden behind the gatehouse
+            quoins(cx + sx * 0.25, cy + sy * 0.25, 4.3, 24.0 if (cx == x1 and cy == y0) else SHAFT, sx, sy,
+                   int(cx * 7 + cy * 3))
+    door = (TX - 2.6, TX + 2.6, 3, 10.5)
+    ban = (TX - 3.8, TX + 2.6, 17, 30)
+    brk = (TX - 1.5, x1, 23, 40)
+    win = (TX + 1.6, TX + 5.2, 9.5, 15)
+    masonry_face(x0, x1, 4.3, SHAFT, 'x', y0, -1, 34, 11, skip=(door, ban, win, brk))
+    masonry_face(y0, y1, 4.3, SHAFT, 'y', x0, -1, 22, 13)
+    masonry_face(x0, x1, 4.3, 31.0, 'x', y1, 1, 14, 14)
+    masonry_face(y0, y1, 24.6, 31.0, 'y', x1, 1, 4, 12, skip=((y0, y0 + 9, 23, 40),))
+    slit((TX - 3.8, y0, 12.0), (0, -1), 2.6)
+    slit((x0, TY, 11.0), (-1, 0))
+    slit((x0, TY + 2.0, 24.0), (-1, 0))
+    slit((TX + 2.0, y1, 20.0), (0, 1))
+    lit_window((TX + 3.4, y0, 12.2), (0, -1))
+    # big banner on the approach face
+    banner((TX - 0.6, y0 - 0.35, 29.4), 4.6, 11.2, (0, 0, 0))
+    # ground door: arched stone frame, plank leaf (warm), iron bands, steps
+    dy = y0
+    boxr('szczelina', TX - 1.9, TX + 1.9, dy - 0.1, dy + 0.3, 3.6, 10.0)
+    for i in range(5):
+        u = TX - 1.6 + i * 0.8
+        boxr('deski' if i % 2 else 'drewno', u - 0.38, u + 0.38, dy - 0.32, dy, 3.7, 9.4 + (0.4 if i in (1, 2, 3) else 0))
+    for z in (5.0, 8.0):
+        boxr('metal', TX - 1.8, TX + 1.8, dy - 0.45, dy - 0.25, z, z + 0.35)
+    box('metal', (TX + 1.1, dy - 0.5, 6.6), (0.35, 0.25, 0.6))
+    n = 7
+    for i in range(n):
+        a = math.pi * (i + 0.5) / n
+        cx, cz = TX + 2.6 * math.cos(a), 9.0 + 2.0 * math.sin(a)
+        box('k_light' if i != 3 else 'k_v', (cx, dy - 0.25, cz), (1.0 if i != 3 else 1.3, 0.6, 1.5 if i != 3 else 1.9),
+            (0, -(a - math.pi / 2), 0))
+    for sx in (-1, 1):
+        for j in range(3):
+            box('k_light', (TX + sx * 2.45, dy - 0.25, 4.4 + j * 1.6), (0.9 + (j % 2) * 0.4, 0.6, 1.5))
+    boxr('k_dark', TX - 2.6, TX + 2.6, dy - 1.6, dy, 2.8, 3.65)
+    boxr('k_dark', TX - 3.0, TX + 3.0, dy - 2.6, dy - 1.2, 1.9, 2.85)
+    boxr('k_dark', TX - 3.4, TX + 3.4, dy - 3.6, dy - 2.2, 0.9, 1.95)
+    lantern((TX - 3.8, dy - 1.0, 8.6), bracket=(TX - 3.8, dy, 8.8))
+
+    # ---- the broken crown. Above z 24 the shaft is a grid of 1.5 columns: the front-right (SE) corner has
+    # broken away in a stepped breach down to ~25; the rest stands to the corbel course with battlements on top.
+    top0 = SHAFT + 0.9
+    n, c = 8, 1.5
+    full = {}
+    for i in range(n):
+        for j in range(n):
+            u, v = (i + 0.5) / n, 1 - (j + 0.5) / n
+            sb = u + v
+            h = SHAFT
+            if sb > 1.35:
+                h = max(24.6, SHAFT - (sb - 1.35) * 17 + random.Random(i * 31 + j).uniform(-0.7, 0.5))
+            full[i, j] = h >= SHAFT
+            cx, cy = x0 + (i + 0.5) * c, y0 + (j + 0.5) * c
+            boxr('k_mid' if (i + j) % 4 else 'k_v', cx - c / 2, cx + c / 2, cy - c / 2, cy + c / 2, 24.0, h)
+            if not full[i, j]:
+                box('k_light', (cx, cy, h + 0.05), (c - 0.1, c - 0.1, 0.2))     # bright broken edge
+                if (i + 2 * j) % 3 == 0:      # loose broken blocks on the steps
+                    box('k_light', (cx, cy, h + 0.3), (1.2, 1.0, 0.6), (0.15, -0.2, (i + j) * 0.7))
+                elif (i + j) % 3 == 1:
+                    box('mech2', (cx, cy, h + 0.08), (1.3, 1.3, 0.18))
+    # corbel course + crown walls only where the shaft is whole
+    T = 1.6
+    def crown_cell(i, j, hgt, crenel, out):
+        cx, cy = x0 + (i + 0.5) * c, y0 + (j + 0.5) * c
+        ox, oy = out
+        boxr('k_dark', cx - c / 2 - (0.35 if ox < 0 and i == 0 else 0) + (0 if ox <= 0 else 0),
+             cx + c / 2 + (0.35 if ox > 0 else 0), cy - c / 2 - (0.35 if oy < 0 else 0),
+             cy + c / 2 + (0.35 if oy > 0 else 0), SHAFT, top0)
+        if ox:
+            box('k_dark', (cx + ox * 0.15, cy, SHAFT - 0.6), (0.3, 0.7, 1.2))
+        if oy:
+            box('k_dark', (cx, cy + oy * 0.15, SHAFT - 0.6), (0.7, 0.3, 1.2))
+        wx = (cx - c / 2, cx + c / 2) if not ox else ((x0, x0 + T) if ox < 0 else (x1 - T, x1))
+        wy = (cy - c / 2, cy + c / 2) if not oy else ((y0, y0 + T) if oy < 0 else (y1 - T, y1))
+        hh = hgt - (1.6 if crenel else 0)
+        boxr('k_mid' if (i * 3 + j) % 5 else 'k_v', wx[0], wx[1], wy[0], wy[1], top0, top0 + hh)
+        box('k_light', ((wx[0] + wx[1]) / 2, (wy[0] + wy[1]) / 2, top0 + hh + 0.15),
+            (wx[1] - wx[0] + (0 if crenel else 0.3), wy[1] - wy[0] + (0 if crenel else 0.3), 0.3))
+    for j in range(n):                                    # W wall (front to back), high at the front
+        if full[0, j]:
+            crown_cell(0, j, 7.4 - 0.45 * j, j % 3 == 2, (-1, 0))
+    for i in range(1, n):                                 # N wall
+        if full[i, n - 1]:
+            crown_cell(i, n - 1, 4.6 - 0.12 * i + (0.6 if i == 1 else 0), i % 3 == 0, (0, 1))
+    for i in range(1, n):                                 # S wall, up to the breach (stepping down)
+        if full[i, 0]:
+            crown_cell(i, 0, (0, 7.2, 4.6)[i] if i < 3 else 1.0, False, (0, -1))
+    for j in range(1, n - 1):                             # E wall: low broken stumps where it still stands
+        if full[n - 1, j]:
+            crown_cell(n - 1, j, 1.0 + 0.4 * (j % 2), False, (1, 0))
+    # the SW corner stands as a solid stump with the signal brazier on top
+    CH = 9.4
+    boxr('k_mid', x0 - 0.15, x0 + 3.1, y0 - 0.15, y0 + 3.1, top0, top0 + CH)
+    quoins(x0 - 0.05, y0 - 0.05, top0, top0 + CH, -1, -1, 77)
+    boxr('k_dark', x0 - 0.6, x0 + 3.55, y0 - 0.6, y0 + 3.55, top0 + CH, top0 + CH + 0.7)
+    for i in range(3):
+        box('k_dark', (x0 + 0.5 + i * 1.05, y0 - 0.4, top0 + CH - 0.4), (0.6, 0.5, 0.8))
+        box('k_dark', (x0 - 0.4, y0 + 0.5 + i * 1.05, top0 + CH - 0.4), (0.5, 0.6, 0.8))
+    brazier((x0 + 1.5, y0 + 1.5, top0 + CH + 0.7), 1.15)
+    # cracks running down from the breach on the front and the road side
+    for (u, z, w, h) in ((x0 + 6.3, 30.0, 0.4, 1.4), (x0 + 6.0, 28.6, 0.4, 1.4), (x0 + 6.4, 27.2, 0.4, 1.4),
+                         (x0 + 8.6, 23.4, 1.4, 0.9), (x0 + 10.2, 22.6, 1.0, 1.0), (x0 + 9.4, 21.6, 0.4, 1.2)):
+        box('fuga', (u, y0 - 0.06, z), (w, 0.2, h))
+    for (v, z, w, h) in ((y0 + 8.4, 30.2, 0.4, 1.4), (y0 + 8.0, 28.8, 0.4, 1.2)):
+        box('fuga', (x1 + 0.06, v, z), (0.2, w, h))
+    # moss tufts on the corbel course
+    for k in range(3):
+        box(R.choice(('mech', 'mech2')), (R.uniform(x0, x0 + 4), y0 - 0.5, top0 + 0.05), (R.uniform(0.8, 1.6), 0.6, 0.25))
+    # rubble from the fallen corner at the foot of the tower and by the road
+    for k in range(10):
+        box(R.choice(('k_mid', 'k_v', 'k_light')), (x1 - R.uniform(0, 7), y0 - R.uniform(4.6, 8.5), 0.2),
+            (R.uniform(0.9, 1.7), R.uniform(0.8, 1.3), R.uniform(0.7, 1.1)),
+            (R.uniform(-0.4, 0.4), R.uniform(-0.4, 0.4), R.uniform(0, 3)))
+    return top0
+
+
+def brazier(c, s=1.0):
+    """Iron signal bowl on a short stand with three chunky flame tongues; a strong warm point light."""
+    x, y, z = c
+    cyl('metal', (x, y, z), 0.5 * s, 1.0 * s, 6, 0.4 * s)
+    cyl('metal', (x, y, z + 1.0 * s), 0.8 * s, 1.1 * s, 8, 1.6 * s)
+    for k in range(8):
+        a = k * math.pi / 4
+        box('metal', (x + 1.6 * s * math.cos(a), y + 1.6 * s * math.sin(a), z + 2.25 * s), (0.25 * s, 0.25 * s, 0.6 * s))
+    for (dx, dy, h, r) in ((0, 0, 3.6, 1.0), (0.6, -0.5, 2.6, 0.7), (-0.6, 0.4, 2.4, 0.7), (0.2, 0.7, 2.0, 0.55)):
+        cyl('plomien', (x + dx * s, y + dy * s, z + 1.8 * s), r * s, h * s, 5, 0.0, (0, 0, k + dx))
+    LIGHTS.append(((x, y, z + 3.5 * s), 2600 * s, 60))
+
+
+def lookout(top0):
+    """Timber lookout patched over the fallen front-right corner: deck on joists and struts, a railing,
+    a little gabled shelter with a red shingle roof facing the road, and the wolf pennant pole."""
+    x0, x1, y0, y1 = TX - TH, TX + TH, TY - TH, TY + TH
+    fz = top0 + 1.3
+    fx0, fx1, fy0, fy1 = TX - 1.5, x1 + 2.5, TY - 1.8, y1 - 1.6
+    # joists sticking out past the deck (beam ends read as patched work)
     for k in range(5):
-        x = fx0 + 1.5 + k * (fx1 - fx0 - 2.5) / 4
-        boxr('drewno', x - 0.45, x + 0.45, fy0 - 0.5, y0 + 5, fz - 1.3, fz - 0.4)
-    # struts down to the wall
-    for y in (fy0 + 0.8, TY - 0.5, fy1 - 2.0):
-        beam('drewno', (x1 + 0.2, y, SHAFT - 6.5), (fx1 - 0.4, y, fz - 1.2), 0.8)
-        box('metal', (x1 + 0.25, y, SHAFT - 6.5), (0.4, 1.0, 1.0))
-    for x in (x0 + 2.5, TX + 1.0, x1 + 2.0):
-        beam('drewno', (min(x, x1 - 0.8), y0 - 0.2, SHAFT - 6.5), (x, fy0 + 0.4, fz - 1.2), 0.8)
-    # planks (two shades, slight jitter)
+        y = fy0 + 0.6 + k * (fy1 - fy0 - 1.2) / 4
+        boxr('belki', fx0 - 0.3, fx1 + 0.5, y - 0.45, y + 0.45, fz - 1.2, fz - 0.35)
+    # posts standing in the breach, with braces, carrying the deck
+    for (px, py, pz) in ((x1 - 1.0, fy0 + 0.6, 26.0), (TX + 1.6, fy0 + 0.6, 30.0), (x1 + 1.8, fy0 + 0.6, 24.0)):
+        boxr('drewno', px - 0.45, px + 0.45, py - 0.45, py + 0.45, pz - 0.3, fz - 1.2)
+        boxr('k_dark', px - 0.8, px + 0.8, py - 0.8, py + 0.8, pz - 0.5, pz + 0.1)
+        beam('drewno', (px, py, fz - 4.0), (px - 2.4, py, fz - 1.2), 0.4)
+    # struts from the whole wall below the breach out to the deck edges
+    for y in (fy0 + 0.6, fy1 - 0.6):
+        beam('drewno', (x1 + 0.2, y, 27.0), (fx1 - 0.4, y, fz - 1.1), 0.8)
+        box('metal', (x1 + 0.25, y, 27.0), (0.4, 1.0, 1.0))
+    # planks, two warm shades
     n = int((fx1 - fx0) / 1.1)
     for k in range(n):
         x = fx0 + (k + 0.5) * (fx1 - fx0) / n
-        L0 = fy0 + R.uniform(-0.2, 0.3)
-        boxr('deski' if k % 3 else 'drewno', x - 0.5, x + 0.5, L0, fy1, fz - 0.4 + R.uniform(-0.04, 0.04), fz)
-    # railing on the open edges (east and south), posts every ~2.6
-    rz = fz + 3.2
+        boxr('deski' if k % 3 else 'drewno', x - 0.5, x + 0.5, fy0 + R.uniform(-0.2, 0.3), fy1,
+             fz - 0.4 + R.uniform(-0.04, 0.04), fz)
+    rz = fz + 3.0
 
     def rail(a, b):
         a, b = Vector(a), Vector(b)
-        L = (b - a).length
-        k = max(1, round(L / 2.6))
+        k = max(1, round((b - a).length / 2.6))
         for i in range(k + 1):
             p = a + (b - a) * (i / k)
             boxr('drewno', p.x - 0.35, p.x + 0.35, p.y - 0.35, p.y + 0.35, fz, rz + 0.3)
-        beam('drewno', (a.x, a.y, rz), (b.x, b.y, rz), 0.5, 0.6)
-        beam('deski', (a.x, a.y, fz + 1.6), (b.x, b.y, fz + 1.6), 0.35, 0.5)
-        # cross braces in every other bay
+        beam('deski', (a.x, a.y, rz), (b.x, b.y, rz), 0.5, 0.6)
+        beam('deski', (a.x, a.y, fz + 1.5), (b.x, b.y, fz + 1.5), 0.35, 0.5)
         for i in range(0, k, 2):
             p, q = a + (b - a) * (i / k), a + (b - a) * ((i + 1) / k)
-            beam('deski', (p.x, p.y, fz + 0.2), (q.x, q.y, rz - 0.2), 0.25, 0.35)
+            beam('drewno', (p.x, p.y, fz + 0.2), (q.x, q.y, rz - 0.2), 0.25, 0.35)
 
     c_se = (fx1 - 0.35, fy0 + 0.35)
     rail((fx1 - 0.35, fy1 - 0.4), c_se)
-    rail(c_se, (x0 + 1.0, fy0 + 0.35))
-    # lean-to slate roof in the north-west corner, resting on the standing ruin walls and two posts
-    rx1, ry0 = TX + 3.2, TY - 2.4
-    xa, xb = x0 + T_IN - 0.2, rx1 + 1.8          # high edge on the west wall, low eave past the posts
-    ya, yb = ry0 - 1.8, y1 - T_IN + 0.2
-    za, zb = fz + 8.4, fz + 5.9
-
-    def rz_at(x):
-        return za + (zb - za) * (x - xa) / (xb - xa)
-    for py in (ry0 + 0.5, yb - 1.0):
-        boxr('drewno', rx1 - 0.95, rx1 - 0.05, py - 0.45, py + 0.45, fz, rz_at(rx1) - 0.5)
-        beam('drewno', (rx1 - 0.5, py, rz_at(rx1) - 2.2), (rx1 - 2.4, py, rz_at(rx1 - 2.4) - 0.6), 0.4)
-    beam('drewno', (rx1 - 0.5, ya + 1.0, rz_at(rx1) - 0.6), (rx1 - 0.5, yb, rz_at(rx1) - 0.6), 0.7)
-    beam('drewno', (xa + 0.3, ry0 + 0.5, rz_at(xa) - 0.5), (rx1 - 0.5, ry0 + 0.5, rz_at(rx1) - 0.5), 0.5)
-    hull('dach', [(xa, ya, za), (xa, yb, za), (xb, ya, zb), (xb, yb, zb),
-                  (xa, ya, za + 0.5), (xa, yb, za + 0.5), (xb, ya, zb + 0.5), (xb, yb, zb + 0.5)])
-    for k in range(5):  # shingle strips across the slope
-        x = xa + (k + 0.7) * (xb - xa) / 5.6
-        beam('listwy', (x, ya - 0.05, rz_at(x) + 0.62), (x, yb, rz_at(x) + 0.62), 0.22, 0.45)
-    beam('drewno', (xb + 0.1, ya - 0.1, zb + 0.1), (xb + 0.1, yb, zb + 0.1), 0.5, 0.6)
-    beam('drewno', (xa, ya - 0.1, za + 0.1), (xb, ya - 0.1, zb + 0.1), 0.5, 0.5)
-    # hanging lantern under the roof
-    lantern((TX + 1.0, ry0 + 1.6, fz + 4.6), size=0.9)
-    beam('metal', (TX + 1.0, ry0 + 1.6, fz + 5.2), (TX + 1.0, ry0 + 1.6, rz_at(TX + 1.0)), 0.12)
-
-    # ---- the beacon brazier on the SE corner of the platform (warm fire against the cool dusk)
-    bx, by = fx1 - 2.6, fy0 + 2.6
-    hull('k_dark', [(bx - 1.2, by - 1.2, fz), (bx + 1.2, by - 1.2, fz), (bx + 1.2, by + 1.2, fz), (bx - 1.2, by + 1.2, fz),
-                    (bx - 0.9, by - 0.9, fz + 2.2), (bx + 0.9, by - 0.9, fz + 2.2), (bx + 0.9, by + 0.9, fz + 2.2),
-                    (bx - 0.9, by + 0.9, fz + 2.2)])
-    bz = fz + 2.2
-    cyl('metal', (bx, by, bz), 0.9, 1.6, 8, 1.75)          # iron bowl
-    cyl('metal', (bx, by, bz + 1.6), 1.95, 0.3, 8, 1.95)    # rim
-    for k in range(4):  # straps rising above the rim
-        a = k * math.pi / 2 + math.pi / 4
-        beam('metal', (bx + 1.0 * math.cos(a), by + 1.0 * math.sin(a), bz),
-             (bx + 2.1 * math.cos(a), by + 2.1 * math.sin(a), bz + 2.4), 0.22)
-    cyl('sadza', (bx, by, bz + 1.4), 1.6, 0.5, 8, 1.4)       # coals
-    # flame: three chunky tongues
-    for k, (dx, dy, hgt, r) in enumerate(((0, 0, 4.2, 1.15), (0.6, -0.5, 2.8, 0.8), (-0.6, 0.45, 3.2, 0.8),
-                                          (0.3, 0.6, 2.2, 0.6))):
-        rr = random.Random(50 + k)
-        pts = []
-        for i in range(6):
-            a = i * math.pi / 3 + rr.uniform(-0.2, 0.2)
-            pts.append((bx + dx + r * math.cos(a), by + dy + r * math.sin(a), bz + 1.7))
-            pts.append((bx + dx + 0.55 * r * math.cos(a + 0.4), by + dy + 0.55 * r * math.sin(a + 0.4), bz + 1.7 + hgt * 0.45))
-        pts.append((bx + dx + rr.uniform(-0.3, 0.3), by + dy + rr.uniform(-0.3, 0.3), bz + 1.7 + hgt))
-        hull('plomien', pts)
-    LIGHTS.append(((bx + 0.4, by - 2.6, bz + 6.8), 9000, 60))
-    # soot on the wall next to it, firewood stack
-    for k in range(6):
-        y = fy1 - 1.6 - (k % 3) * 0.75
-        z = fz + 0.4 + (k // 3) * 0.7
-        cyl('drewno', (x1 + 1.6, y, z), 0.36, 2.8, 6, rot=(0, math.pi / 2, 0))
-
-    # ---- beacon pole with the wolf pennant on the high NW corner
-    px, py = x0 + 0.8, y1 - 0.8
-    hz = top0 + 9.0
-    boxr('drewno', px - 0.4, px + 0.4, py - 0.4, py + 0.4, hz - 3.0, hz + 14.0)
-    for k in range(3):
-        boxr('metal', px - 0.5, px + 0.5, py - 0.5, py + 0.5, hz - 2 + k * 1.2, hz - 1.6 + k * 1.2)
-    beam('drewno', (px, py, hz + 12.6), (px + 6.5, py, hz + 12.6), 0.45)
-    beam('drewno', (px, py, hz + 9.6), (px + 2.4, py, hz + 12.5), 0.35)
-    cyl('zloto', (px, py, hz + 14.0), 0.45, 0.9, 6, 0.0)
-    # pennant: long navy tongue from the arm, hanging and turned toward the approach
-    banner((px + 3.9, py, hz + 12.1), 3.8, 10.5, (0, 0, 0))
-    return fz
+    rail(c_se, (fx0 + 0.35, fy0 + 0.35))
+    rail((fx0 + 0.35, fy0 + 0.35), (fx0 + 0.35, fy1 - 0.4))
+    # the shelter: 4 posts, gable facing the road (-Y), ridge along Y
+    sx0, sx1, sy0, sy1 = TX + 0.6, fx1 - 0.4, fy0 + 0.3, fy1
+    ez = fz + 5.6
+    for px in (sx0 + 0.4, sx1 - 0.4):
+        for py in (sy0 + 0.4, sy1 - 0.4):
+            boxr('drewno', px - 0.4, px + 0.4, py - 0.4, py + 0.4, fz, ez)
+        beam('belki', (px, sy0 - 0.4, ez + 0.2), (px, sy1 + 0.4, ez + 0.2), 0.6, 0.7)
+        beam('drewno', (px, sy0 + 0.4, ez - 1.6), (px, sy0 + 2.0, ez), 0.35)
+    beam('belki', (sx0 - 0.3, sy0 + 0.4, ez + 0.2), (sx1 + 0.3, sy0 + 0.4, ez + 0.2), 0.6, 0.7)
+    mx, ov = (sx0 + sx1) / 2, 1.0
+    hw = (sx1 - sx0) / 2 + ov
+    rise = 3.4
+    yA, yB = sy0 - 1.2, sy1 + 0.8
+    for sgn in (-1, 1):
+        xe = mx + sgn * hw
+        hull('dach', [(mx, yA, ez + 0.6 + rise), (mx, yB, ez + 0.6 + rise), (xe, yA, ez + 0.3), (xe, yB, ez + 0.3),
+                      (mx, yA, ez + 1.0 + rise), (mx, yB, ez + 1.0 + rise), (xe, yA, ez + 0.7), (xe, yB, ez + 0.7)])
+        for k in range(4):
+            t = (k + 0.6) / 4.4
+            xx, zz = mx + sgn * hw * t, ez + 0.6 + rise - rise * t + 0.45
+            beam('listwy', (xx, yA - 0.05, zz), (xx, yB + 0.05, zz), 0.2, 0.4)
+        beam('belki', (mx, yA - 0.15, ez + 1.0 + rise), (xe, yA - 0.15, ez + 0.6), 0.45, 0.5)   # barge board
+    beam('belki', (mx, yA - 0.3, ez + 1.25 + rise), (mx, yB + 0.3, ez + 1.25 + rise), 0.6, 0.7)  # ridge
+    # gable boards (warm) with a little carved wolf disc
+    prism('deski', [(-hw + ov + 0.2, 0), (hw - ov - 0.2, 0), (0, rise)], 0.3, mtx((mx, sy0 + 0.1, ez + 0.6)))
+    wolf_emblem((mx, sy0 - 0.15, ez + 1.6), 0.8, (0, 0, 0), 0.2, gold='zloto', dark='sztandar')
+    lantern((mx, sy0 + 1.2, ez - 1.3), size=0.85)
+    # pennant pole from the shelter ridge
+    px, py = mx, sy1 - 0.4
+    cyl('drewno', (px, py, ez + rise), 0.3, 9.0, 6, 0.22)
+    beam('metal', (px, py, ez + rise + 8.4), (px - 3.6, py, ez + rise + 8.4), 0.22)
+    pts = [(0, 0), (-3.4, 0), (-3.4, -6.5), (-1.7, -5.3), (0, -6.5)]
+    prism('sztandar', [(x, z) for x, z in pts], 0.16, mtx((px, py, ez + rise + 8.2)))
+    wolf_emblem((px - 1.7, py - 0.12, ez + rise + 5.8), 1.0, (0, 0, 0), 0.24)
+    hull('zloto', [(px, py, ez + rise + 9.6), (px - 0.3, py, ez + rise + 8.9), (px + 0.3, py, ez + rise + 8.9),
+                   (px, py - 0.3, ez + rise + 8.9), (px, py + 0.3, ez + rise + 8.9)])
+    # firewood bundle and a water bucket on the deck
+    for k in range(4):
+        cyl('kora', (TX - 0.6, fy0 + 1.0 + k * 0.7, fz + 0.4 + (k % 2) * 0.5), 0.35, 2.4, 6, rot=(0, math.pi / 2, 0))
 
 
 def gate():
-    """Timber gate arch + covered walkway from the tower face (x=-10.4) to the right pier."""
-    xL, xR = TE, PX0
-    # posts: two pairs (front y=-POST_Y, back y=+POST_Y), each on a stone footing
+    # stone abutment between the tower and the left posts, and the right stone pier carrying the upper storey
+    boxr('k_mid', GX0 - 0.2, -POST_X - POST_T / 2, -GY, GY, 0, FLOOR)
+    boxr('k_mid', PIER0, GX1, -GY, GY, 0, FLOOR)
+    hull('k_dark', [(PIER0 - 0.2, -GY - 1.0, -1), (GX1 + 1.2, -GY - 1.0, -1), (GX1 + 1.2, GY + 1.0, -1),
+                    (PIER0 - 0.2, GY + 1.0, -1), (PIER0, -GY - 0.3, 3.0), (GX1 + 0.3, -GY - 0.3, 3.0),
+                    (GX1 + 0.3, GY + 0.3, 3.0), (PIER0, GY + 0.3, 3.0)])
+    quoins(GX1 + 0.25, -GY - 0.25, 3.0, FLOOR, 1, -1, 31)
+    quoins(GX1 + 0.25, GY + 0.25, 3.0, FLOOR, 1, 1, 32)
+    masonry_face(PIER0, GX1 - 1.2, 3.0, FLOOR, 'x', -GY, -1, 8, 33, skip=((PIER0, GX1, 4, 16),))
+    masonry_face(-GY, GY, 3.0, FLOOR, 'y', GX1, 1, 10, 34)
+    banner(((PIER0 + GX1) / 2 - 0.3, -GY - 0.35, FLOOR - 1.0), 2.8, 9.0, (0, 0, 0))
+    # posts on stone footings, both faces
     for sx in (-1, 1):
         for sy in (-1, 1):
             x, y = sx * POST_X, sy * POST_Y
-            hull('k_dark', [(x - 1.2, y - 1.2, -0.5), (x + 1.2, y - 1.2, -0.5), (x + 1.2, y + 1.2, -0.5),
-                            (x - 1.2, y + 1.2, -0.5), (x - 0.95, y - 0.95, 1.6), (x + 0.95, y - 0.95, 1.6),
-                            (x + 0.95, y + 0.95, 1.6), (x - 0.95, y + 0.95, 1.6)])
-            boxr('drewno', x - POST_T / 2, x + POST_T / 2, y - POST_T / 2, y + POST_T / 2, 1.6, LINTEL_Z)
-            for z in (4.0, 12.5):  # iron bands
-                boxr('metal', x - 0.8, x + 0.8, y - 0.8, y + 0.8, z, z + 0.4)
-            # ties into the stone behind
-            bxx = sx * (POST_X + 0.9)
-            beam('metal', (x, y, 9.0), (bxx, y, 9.0), 0.3)
-        # side braces between front and back posts
-        beam('drewno', (sx * POST_X, -POST_Y, 6.0), (sx * POST_X, POST_Y, 12.0), 0.6)
-        beam('drewno', (sx * POST_X, POST_Y, 6.0), (sx * POST_X, -POST_Y, 12.0), 0.6)
-    # lintels and the arch timber on both faces
+            boxr('k_dark', x - 1.4, x + 1.4, y - 1.4, y + 1.4, 0, 1.8)
+            boxr('k_light', x - 1.15, x + 1.15, y - 1.15, y + 1.15, 1.8, 2.3)
+            boxr('drewno', x - POST_T / 2, x + POST_T / 2, y - POST_T / 2, y + POST_T / 2, 2.3, FLOOR)
+            for z in (4.0, 12.5):
+                boxr('metal', x - POST_T / 2 - 0.08, x + POST_T / 2 + 0.08, y - POST_T / 2 - 0.08,
+                     y + POST_T / 2 + 0.08, z, z + 0.35)
+            # knee braces into the lintel (keep >= 14 clear at x +-8)
+            beam('drewno', (x - sx * 0.7, y, 13.4), (x - sx * 3.4, y, LINTEL + 0.2), 0.7)
     for sy in (-1, 1):
         y = sy * POST_Y
-        boxr('drewno', xL, xR, y - 0.9, y + 0.9, LINTEL_Z, LINTEL_Z + 1.5)
-        # segmental arch: 7 chunky segments from post to post, underside 14.6 at the posts, 16.0 at the crown
-        n = 7
-        pts = []
-        for i in range(n + 1):
-            t = i / n
-            x = -POST_X + 0.7 + t * (2 * POST_X - 1.4)
-            u = x / (POST_X - 0.7)
-            z = 14.6 + 1.4 * (1 - u * u)
-            pts.append((x, z))
-        for i in range(n):
-            (xa, za), (xb, zb) = pts[i], pts[i + 1]
-            beam('drewno', (xa, y, za + 0.45), (xb, y, zb + 0.45), 0.9 if sy < 0 else 0.8, 1.0)
-        # king posts between arch and lintel
-        for x in (-5.0, 0.0, 5.0):
-            u = x / (POST_X - 0.7)
-            z = 14.6 + 1.4 * (1 - u * u) + 0.9
-            boxr('drewno', x - 0.35, x + 0.35, y - 0.35, y + 0.35, z, LINTEL_Z)
-        # knee braces from posts to arch ends
-        for sx in (-1, 1):
-            beam('drewno', (sx * POST_X, y, 11.6), (sx * (POST_X - 2.6), y, 15.2), 0.7)
-    # walkway deck: joists across, planks, railing, gabled slate roof
-    for x in [xL + 1 + k * 2.2 for k in range(10)]:
-        if x > xR - 0.5:
-            break
-        boxr('drewno', x - 0.35, x + 0.35, -POST_Y - 1.2, POST_Y + 1.2, LINTEL_Z + 1.5, DECK - 0.35)
-        box('drewno', (x, -POST_Y - 1.35, LINTEL_Z + 1.25), (0.7, 0.4, 0.7))
-    boxr('deski', xL, xR + 0.2, -POST_Y - 1.0, POST_Y + 1.0, DECK - 0.35, DECK)
-    # front board along the deck edge (a fascia that reads from the road)
-    boxr('drewno', xL, xR, -POST_Y - 1.25, -POST_Y - 0.85, LINTEL_Z + 1.4, DECK + 0.2)
-    rz = DECK + 3.4
-    for sy in (-1, 1):
-        y = sy * (POST_Y + 0.6)
-        for k in range(9):
-            x = xL + 0.6 + k * (xR - xL - 1.2) / 8
-            boxr('drewno', x - 0.35, x + 0.35, y - 0.35, y + 0.35, DECK, DECK + 7.0)
-            if k < 8:
-                xn = xL + 0.6 + (k + 1) * (xR - xL - 1.2) / 8
-                # planked parapet (lower half) – crenel-like breastwork
-                boxr('deski', x + 0.3, xn - 0.3, y - 0.2, y + 0.2, DECK, DECK + 2.3)
-        beam('drewno', (xL, y, rz - 1.0), (xR, y, rz - 1.0), 0.5)
-        beam('drewno', (xL, y, DECK + 7.0), (xR + 0.2, y, DECK + 7.0), 0.7)
-    # roof: ridge along X, eaves past the deck, steep
-    ey = POST_Y + 0.6 + 1.8
-    zr0, zr1 = DECK + 7.2, DECK + 11.4
-    xr1 = xR + 1.2
-    for sy in (-1, 1):
-        hull('dach', [(xL, sy * ey, zr0), (xr1, sy * ey, zr0), (xL, sy * ey, zr0 + 0.45), (xr1, sy * ey, zr0 + 0.45),
-                      (xL, 0, zr1), (xr1, 0, zr1), (xL, 0, zr1 + 0.45), (xr1, 0, zr1 + 0.45)])
-        for k in range(4):
-            t = (k + 0.6) / 5
-            z = zr0 + 0.45 + t * (zr1 - zr0) + 0.1
-            yy = sy * ey * (1 - t) + sy * 0.12
-            beam('listwy', (xL, yy, z), (xr1, yy, z), 0.22, 0.45)
-        beam('drewno', (xL, sy * (ey + 0.1), zr0 + 0.05), (xr1, sy * (ey + 0.1), zr0 + 0.05), 0.6, 0.5)
-    beam('listwy', (xL, 0, zr1 + 0.55), (xr1 + 0.1, 0, zr1 + 0.55), 0.6, 1.0)
-    # open gable over the pier: boards + a carved wolf finial
-    prism('drewno', [(-ey, 0), (ey, 0), (0, zr1 - zr0 + 0.2)], 0.4, mtx((xr1 - 0.2, 0, zr0), (0, 0, math.pi / 2)))
-    hull('rzezba', [(xr1 + 0.1, 0, zr1 + 0.4), (xr1 + 0.1, 0, zr1 + 2.6), (xr1 + 0.1, 0.5, zr1 + 0.8),
-                    (xr1 + 0.1, -0.5, zr1 + 0.8), (xr1 + 0.6, 0, zr1 + 1.0)])
-    # the carved wolf head over the arch (front face) and a small one at the back
-    for sy, s in ((-1, 1.6), (1, 1.1)):
-        y = sy * (POST_Y + 0.95)
-        rot = (0, 0, 0) if sy < 0 else (0, 0, math.pi)
-        c = Vector((0, y, LINTEL_Z + 0.6))
-        M = mtx(c, rot) @ Matrix.Scale(s, 4)
-        prism('rzezba', WOLF, 0.5, M)
-        # muzzle pushes forward, brow ridge
-        hull('rzezba', [M @ Vector(p) for p in [(-0.32, 0, 0.05), (0.32, 0, 0.05), (-0.22, 0, -0.75), (0.22, 0, -0.75),
-                                                 (-0.16, -0.75, -0.25), (0.16, -0.75, -0.25), (-0.1, -0.8, -0.62),
-                                                 (0.1, -0.8, -0.62)]])
-        prism('metal', [(-0.13, -0.55), (0.13, -0.55), (0, -0.7)], 0.3, M @ mtx((0, -0.72, 0)))
-        for sx in (-1, 1):
-            e = [(sx * x, z) for x, z in EYE]
-            prism('ogien' if sy < 0 else 'metal', e if sx > 0 else e[::-1], 0.62, M)
-            ear = [(sx * x, z) for x, z in EAR_IN]
-            prism('metal', ear if sx > 0 else ear[::-1], 0.58, M)
-    # small banners hanging from the front fascia
+        boxr('belki', -POST_X - 1.0, POST_X + 1.0, y - 0.9, y + 0.9, LINTEL, LINTEL + 1.4)
+        # floor joists across, ends visible on the front face
+    for k in range(13):
+        x = -10 + k * 20 / 12
+        boxr('belki', x - 0.35, x + 0.35, -JET - 0.1, GY, FLOOR - 0.7, FLOOR)
+    boxr('drewno', -POST_X - 1.0, POST_X + 1.0, -GY + 0.2, GY - 0.2, LINTEL + 0.7, FLOOR - 0.3)  # passage ceiling
+    # ---- the upper storey: half-timber, plaster, front jettied to -JET
+    for (yf, out) in ((-JET, -1), (GY, 1)):
+        # plaster infill (slightly recessed) and timber frame on the face
+        boxr('tynk', GX0, GX1, yf - out * 0.05 if out < 0 else yf - 0.6, yf + 0.6 if out < 0 else yf + 0.05,
+             FLOOR, WALL_TOP)
+        fy = yf + out * 0.2
+        boxr('drewno', GX0, GX1 + 0.3, fy - 0.35, fy + 0.35, FLOOR, FLOOR + 0.9)          # sill
+        boxr('drewno', GX0, GX1 + 0.3, fy - 0.35, fy + 0.35, WALL_TOP - 0.8, WALL_TOP)    # plate
+        posts = [GX0 + 0.5, -7.2, -2.8, 2.8, 7.2, GX1 - 0.2]
+        for a, b in zip(posts, posts[1:]):                                                 # rail at 0.42
+            if out > 0 or abs(a + b) > 12 or abs(a + b) < 1:
+                boxr('drewno', a, b, fy - 0.25, fy + 0.25, 20.2, 20.7)
+        for px in posts:
+            boxr('drewno', px - 0.45, px + 0.45, fy - 0.35, fy + 0.35, FLOOR + 0.9, WALL_TOP - 0.8)
+        # braces in the end bays
+        for (a, b) in ((posts[0], posts[1]), (posts[4], posts[5])):
+            beam('drewno', (a + 0.4, fy, FLOOR + 0.9), (b - 0.4, fy, WALL_TOP - 0.8), 0.55)
+            beam('drewno', (b - 0.4, fy, FLOOR + 0.9), (a + 0.4, fy, WALL_TOP - 0.8), 0.55)
+        if out < 0:
+            for cx in (-5.0, 5.0):
+                window((cx, fy, 21.2), -1)
+    # jetty brackets under the front overhang
+    for px in (-7.2, -2.8, 2.8, 7.2):
+        beam('drewno', (px, -GY + 0.3, LINTEL + 1.2), (px, -JET + 0.2, FLOOR - 0.4), 0.5)
+    # right gable end wall (x = GX1): plaster with frame
+    boxr('tynk', GX1 - 0.6, GX1 + 0.05, -JET, GY, FLOOR, WALL_TOP)
+    for py in (-JET + 0.3, -0.3, GY - 0.3):
+        boxr('drewno', GX1 - 0.1, GX1 + 0.45, py - 0.4, py + 0.4, FLOOR, WALL_TOP)
+    beam('drewno', (GX1 + 0.15, -JET + 0.6, FLOOR + 0.8), (GX1 + 0.15, -0.7, WALL_TOP - 0.7), 0.5)
+    beam('drewno', (GX1 + 0.15, GY - 0.6, FLOOR + 0.8), (GX1 + 0.15, 0.1, WALL_TOP - 0.7), 0.5)
+    window((GX1 + 0.2, 2.2, 21.2), 1, side=True)
+    # roof: ridge along X, eaves past both faces, gable end at the right, into the tower on the left
+    ov = 1.6
+    ya, yb = -JET - ov, GY + ov
+    ym = (ya + yb) / 2
+    rise = 7.0
+    ez, rzz = WALL_TOP - 0.3, WALL_TOP - 0.3 + rise
+    xa, xb = GX0 - 0.1, GX1 + 1.4
+    for ye in (ya, yb):
+        hull('dach', [(xa, ym, rzz), (xb, ym, rzz), (xa, ye, ez), (xb, ye, ez),
+                      (xa, ym, rzz + 0.5), (xb, ym, rzz + 0.5), (xa, ye, ez + 0.5), (xb, ye, ez + 0.5)])
+        for k in range(5):
+            t = (k + 0.6) / 5.6
+            yy, zz = ye + (ym - ye) * t, ez + rise * t + 0.55
+            beam('listwy', (xa, yy, zz), (xb + 0.05, yy, zz), 0.22, 0.45)
+        beam('belki', (xa, ye - 0.05 * (1 if ye > 0 else -1), ez), (xb, ye, ez), 0.55, 0.6)   # eave board
+        beam('belki', (xb + 0.05, ym, rzz + 0.55), (xb + 0.05, ye, ez + 0.4), 0.5, 0.6)       # barge board
+    beam('belki', (xa, ym, rzz + 0.75), (xb + 0.4, ym, rzz + 0.75), 0.7, 0.8)                 # ridge
+    # gable triangle: warm boards + carved wolf finial
+    hw = (GY + JET) / 2
+    prism('deski', [(-hw, 0), (hw, 0), (0, rise - 0.3)], 0.4,
+          mtx((GX1 + 0.6, (GY - JET) / 2, WALL_TOP), (0, 0, math.pi / 2)))
+    hull('rzezba', [(xb + 0.3, ym, rzz + 1.0), (xb + 1.4, ym, rzz + 2.6), (xb + 0.6, ym - 0.4, rzz + 1.4),
+                    (xb + 0.6, ym + 0.4, rzz + 1.4), (xb + 0.2, ym, rzz + 2.2)])
+    # the carved wolf head over the passage on the front: a round shield board + 3D-ish head
+    wc = Vector((0.0, -JET - 0.45, 19.2))
+    cyl('belki', wc, 2.7, 0.5, 10, rot=(math.pi / 2, 0, 0))
+    cyl('zloto', wc + Vector((0, -0.05, 0)), 2.85, 0.4, 10, rot=(math.pi / 2, 0, 0))
+    cyl('sztandar', wc + Vector((0, -0.3, 0)), 2.45, 0.2, 10, rot=(math.pi / 2, 0, 0))
+    wolf_emblem(wc + Vector((0, -0.75, -0.1)), 1.75, (0, 0, 0), 0.5, gold='rzezba', dark='belki')
+    hull('rzezba', [(-0.5, wc.y - 0.9, wc.z - 0.6), (0.5, wc.y - 0.9, wc.z - 0.6), (0, wc.y - 1.9, wc.z - 1.05),
+                    (-0.32, wc.y - 1.7, wc.z - 1.5), (0.32, wc.y - 1.7, wc.z - 1.5), (0, wc.y - 0.9, wc.z - 1.75)])
+    box('belki', (0, wc.y - 1.95, wc.z - 1.1), (0.5, 0.3, 0.35))
     for sx in (-1, 1):
-        banner((sx * 5.6, -POST_Y - 1.35, LINTEL_Z + 1.2), 2.2, 4.0, (0, 0, 0), emblem=True)
+        box('ogien', (sx * 0.48, wc.y - 1.05, wc.z + 0.15), (0.4, 0.2, 0.22))
+    # gold rings either side
+    for sx in (-1, 1):
+        cyl('zloto', (sx * 3.0, wc.y + 0.1, wc.z), 0.35, 0.3, 6, rot=(math.pi / 2, 0, 0))
     # lanterns on the front posts, facing the approach
     for sx in (-1, 1):
-        lantern((sx * (POST_X - 0.3), -POST_Y - 2.0, 10.0), bracket=(sx * POST_X, -POST_Y - 0.7, 10.2))
+        lantern((sx * (POST_X + 0.2), -POST_Y - 1.9, 9.8), bracket=(sx * (POST_X + 0.2), -POST_Y - 0.9, 10.0))
     # gate leaves, open, flush against the passage sides behind the back posts
     for sx in (-1, 1):
-        x = sx * (POST_X - 0.3)
-        y0, y1 = POST_Y + 0.8, POST_Y + 9.4
-        for k in range(6):
-            y = y0 + (k + 0.5) * (y1 - y0) / 6
-            boxr('deski', x - 0.25, x + 0.25, y - 0.68, y + 0.68, 0.4, 13.4 + (0.3 if k in (2, 3) else 0))
-        for z in (2.5, 7.0, 11.5):
-            boxr('metal', x - 0.4, x + 0.4, y0, y1, z, z + 0.45)
-        beam('drewno', (x - sx * 0.35, y0 + 0.3, 2.7), (x - sx * 0.35, y1 - 0.3, 11.3), 0.5)
-    # door from the walkway into the tower
-    boxr('szczelina', TE, TE + 0.3, -1.7, 1.7, DECK, DECK + 5.4)
-    hull('k_light', [(TE, -2.4, DECK + 5.4), (TE, 2.4, DECK + 5.4), (TE + 0.35, -2.4, DECK + 5.4), (TE + 0.35, 2.4, DECK + 5.4),
-                     (TE, 0, DECK + 7.0), (TE + 0.35, 0, DECK + 7.0)])
+        x = sx * 8.5
+        for k in range(8):
+            y = POST_Y + 1.2 + k * 1.05
+            boxr('deski' if k % 2 else 'drewno', x - 0.25, x + 0.25, y - 0.5, y + 0.5, 0.6, 12.6 + (k % 3) * 0.2)
+        for z in (2.6, 10.2):
+            boxr('belki', x - sx * 0.45 - 0.2, x - sx * 0.45 + 0.2, POST_Y + 0.6, POST_Y + 9.1, z, z + 0.8)
+        beam('belki', (x - sx * 0.45, POST_Y + 0.9, 3.4), (x - sx * 0.45, POST_Y + 8.8, 10.2), 0.6)
 
 
-T_IN = 1.6
+def window(c, out, side=False):
+    """Upper-storey window: warm glass, frame, cross, shutters open, sill (WZORZEC)."""
+    x, y, z = c
+    w, h = 1.6, 2.4
+    if not side:
+        boxr('okno', x - w / 2, x + w / 2, y - 0.15, y + 0.15, z - h / 2, z + h / 2)
+        boxr('belki', x - 0.12, x + 0.12, y + out * 0.25, y + out * 0.35, z - h / 2, z + h / 2)
+        boxr('belki', x - w / 2, x + w / 2, y + out * 0.25, y + out * 0.35, z + 0.1, z + 0.32)
+        for sx in (-1, 1):
+            boxr('belki', x + sx * (w / 2 + 0.1) - 0.2, x + sx * (w / 2 + 0.1) + 0.2, y + out * 0.2, y + out * 0.45,
+                 z - h / 2 - 0.2, z + h / 2 + 0.2)
+            xs = x + sx * (w / 2 + 0.6)
+            boxr('sztandar', xs - 0.4, xs + 0.4, y + out * 0.3, y + out * 0.5, z - h / 2, z + h / 2)
+        boxr('drewno', x - w / 2 - 0.5, x + w / 2 + 0.5, y + out * 0.2, y + out * 0.8, z - h / 2 - 0.45, z - h / 2 - 0.1)
+    else:
+        boxr('okno', x - 0.15, x + 0.15, y - w / 2, y + w / 2, z - h / 2, z + h / 2)
+        boxr('belki', x + 0.25, x + 0.35, y - 0.12, y + 0.12, z - h / 2, z + h / 2)
+        boxr('belki', x + 0.25, x + 0.35, y - w / 2, y + w / 2, z + 0.1, z + 0.32)
+        for sy in (-1, 1):
+            ys = y + sy * (w / 2 + 0.6)
+            boxr('sztandar', x + 0.3, x + 0.5, ys - 0.4, ys + 0.4, z - h / 2, z + h / 2)
+        boxr('drewno', x + 0.2, x + 0.8, y - w / 2 - 0.5, y + w / 2 + 0.5, z - h / 2 - 0.45, z - h / 2 - 0.1)
+    LIGHTS.append(((x, y + out * 1.5 if not side else y, z) if not side else (x + 1.5, y, z), 90, 10))
 
 
-def pier():
-    """Stone pier on the right side, against the gorge wall; carries the walkway end and a banner."""
-    x0, x1, y0, y1 = PX0, PX1, -PY, PY
-    hull('k_dark', [(x0 - 0.8, y0 - 0.8, -1.5), (x1 + 2, y0 - 0.8, -1.5), (x1 + 2, y1 + 0.8, -1.5), (x0 - 0.8, y1 + 0.8, -1.5),
-                    (x0 - 0.2, y0 - 0.2, 3.0), (x1, y0 - 0.2, 3.0), (x1, y1 + 0.2, 3.0), (x0 - 0.2, y1 + 0.2, 3.0)])
-    boxr('k_mid', x0, x1, y0, y1, 3.0, DECK)
-    for cy, sy in ((y0, -1), (y1, 1)):
-        quoins(x0 - 0.25, cy + sy * 0.25, 3.2, DECK, -1, sy, int(cy * 5 + 7))
-    masonry_face(x0, x1, 3.0, DECK, 'x', y0, -1, 9, 21, skip=((x0, x1, 7, 16.5),))
-    masonry_face(y0, y1, 3.0, DECK, 'y', x0, -1, 10, 22)
-    boxr('k_dark', x0 - 0.35, x1 + 0.35, y0 - 0.35, y1 + 0.35, DECK - 0.8, DECK)
-    # low merlons on the pier top beside the walkway end
-    for k, (cx, cy) in enumerate(((x1 - 0.8, y0 + 0.8), (x1 - 0.8, y1 - 0.8), (x1 - 0.8, 0.0))):
-        boxr('k_mid', cx - 0.8, cx + 0.8, cy - 0.8, cy + 0.8, DECK, DECK + 2.4 - 0.6 * (k == 2))
-    banner(((x0 + x1) / 2 + 0.2, y0 - 0.3, 16.2), 3.6, 8.6, (0, 0, 0))
-    lantern((x0 - 0.9, y0 - 0.9, 6.4), bracket=(x0, y0, 6.6), light=False)
+def guard_hut():
+    """Small guard hut outside the gate on the right: stone plinth, warm plank walls, red roof, lit window,
+    door toward the road; weapon rack, firewood stack, barrel, bench."""
+    hx0, hx1, hy0, hy1 = 16.0, 24.0, -19.0, -10.0
+    boxr('k_dark', hx0 - 0.4, hx1 + 0.4, hy0 - 0.4, hy1 + 0.4, -0.5, 1.3)
+    boxr('deski', hx0, hx1, hy0, hy1, 1.3, 8.6)
+    # horizontal plank lines and corner posts
+    for z in (2.6, 3.9, 5.2, 6.5, 7.8):
+        boxr('drewno', hx0 - 0.12, hx0, hy0, hy1, z, z + 0.18)
+        boxr('drewno', hx0, hx1, hy0 - 0.12, hy0, z, z + 0.18)
+    for cx in (hx0, hx1):
+        for cy in (hy0, hy1):
+            boxr('belki', cx - 0.45, cx + 0.45, cy - 0.45, cy + 0.45, 1.3, 8.9)
+    # door on the road side (-x face), plank leaf, iron straps, lintel, step
+    dy = (hy0 + hy1) / 2 + 1.4
+    boxr('belki', hx0 - 0.35, hx0 + 0.1, dy - 1.9, dy + 1.9, 1.3, 7.4)
+    boxr('drewno', hx0 - 0.25, hx0 + 0.1, dy - 1.5, dy + 1.5, 1.3, 6.9)
+    for z in (2.8, 5.6):
+        boxr('metal', hx0 - 0.4, hx0 - 0.2, dy - 1.4, dy + 1.4, z, z + 0.3)
+    boxr('k_dark', hx0 - 1.6, hx0, dy - 2.0, dy + 2.0, 0, 0.8)
+    lantern((hx0 - 1.0, dy - 2.6, 6.8), bracket=(hx0, dy - 2.6, 7.0), size=0.85)
+    # lit window on the approach face (-y)
+    wx = (hx0 + hx1) / 2 + 0.8
+    boxr('okno', wx - 1.0, wx + 1.0, hy0 - 0.15, hy0 + 0.1, 4.0, 6.2)
+    boxr('belki', wx - 0.1, wx + 0.1, hy0 - 0.3, hy0 - 0.15, 4.0, 6.2)
+    boxr('belki', wx - 1.3, wx + 1.3, hy0 - 0.4, hy0 - 0.1, 6.2, 6.6)
+    boxr('belki', wx - 1.4, wx + 1.4, hy0 - 0.7, hy0 - 0.1, 3.6, 4.0)
+    for sx in (-1, 1):
+        boxr('sztandar', wx + sx * 1.8 - 0.7, wx + sx * 1.8 + 0.7, hy0 - 0.35, hy0 - 0.15, 4.0, 6.2)
+    LIGHTS.append(((wx, hy0 - 1.5, 5.0), 80, 10))
+    # roof: ridge along Y, eaves over the road side and the back, gable toward the approach
+    ov = 1.4
+    xa, xb = hx0 - ov - 0.6, hx1 + ov
+    xm = (hx0 + hx1) / 2
+    ya, yb = hy0 - ov, hy1 + ov
+    rise, ez = 5.2, 8.6
+    for xe in (xa, xb):
+        hull('dach', [(xm, ya, ez + rise), (xm, yb, ez + rise), (xe, ya, ez - 0.6), (xe, yb, ez - 0.6),
+                      (xm, ya, ez + rise + 0.45), (xm, yb, ez + rise + 0.45), (xe, ya, ez - 0.15), (xe, yb, ez - 0.15)])
+        for k in range(4):
+            t = (k + 0.6) / 4.6
+            xx, zz = xe + (xm - xe) * t, ez - 0.6 + (rise + 0.6) * t + 0.5
+            beam('listwy', (xx, ya - 0.05, zz), (xx, yb + 0.05, zz), 0.2, 0.42)
+        beam('belki', (xm, ya - 0.1, ez + rise + 0.45), (xe, ya - 0.1, ez - 0.2), 0.45, 0.5)
+    beam('belki', (xm, ya - 0.3, ez + rise + 0.7), (xm, yb + 0.3, ez + rise + 0.7), 0.6, 0.7)
+    hw = (hx1 - hx0) / 2
+    prism('deski', [(-hw, 0), (hw, 0), (0, rise - 0.2)], 0.3, mtx((xm, hy0 + 0.05, 8.6)))
+    beam('drewno', (xm, hy0 - 0.25, 8.7), (xm, hy0 - 0.25, 8.6 + rise - 0.4), 0.35)
+    boxr('k_mid', hx1 - 1.8, hx1 - 0.2, hy1 - 2.3, hy1 - 0.7, ez, ez + rise + 1.8)
+    boxr('k_dark', hx1 - 2.0, hx1, hy1 - 2.5, hy1 - 0.5, ez + rise + 1.8, ez + rise + 2.3)
+    # weapon rack against the road face, left of the door (toward the approach)
+    ry = hy0 + 1.6
+    for dyy in (-1.6, 1.6):
+        boxr('drewno', hx0 - 1.3, hx0 - 0.8, ry + dyy - 0.25, ry + dyy + 0.25, 0, 5.0)
+    for z in (1.2, 4.4):
+        boxr('belki', hx0 - 1.4, hx0 - 0.7, ry - 2.0, ry + 2.0, z, z + 0.35)
+    for k in range(4):
+        yy = ry - 1.2 + k * 0.8
+        beam('drewno', (hx0 - 1.2, yy, 0.6), (hx0 - 0.9, yy, 7.2), 0.18)
+        hull('metal', [(hx0 - 0.9, yy, 7.1), (hx0 - 0.85, yy, 8.4), (hx0 - 0.9, yy - 0.25, 7.3), (hx0 - 0.9, yy + 0.25, 7.3)])
+    for k, yy in enumerate((ry - 0.9, ry + 0.9)):       # two round shields, navy with a gold rim and boss
+        cyl('zloto', (hx0 - 1.6, yy, 2.6), 0.95, 0.15, 10, rot=(0, -math.pi / 2, 0))
+        cyl('sztandar', (hx0 - 1.75, yy, 2.6), 0.8, 0.15, 10, rot=(0, -math.pi / 2, 0))
+        cyl('zloto', (hx0 - 1.9, yy, 2.6), 0.25, 0.2, 6, rot=(0, -math.pi / 2, 0))
+    # firewood stack under the approach-side eave: logs with light end grain
+    for row, n in enumerate((6, 5, 4)):
+        for k in range(n):
+            x = hx0 + 1.2 + k * 1.0 + row * 0.5
+            z = 0.55 + row * 0.85
+            cyl('kora', (x, hy0 - 3.2, z), 0.45, 2.6, 6, rot=(-math.pi / 2, 0, 0))
+            cyl('sloj', (x, hy0 - 3.25, z), 0.36, 0.1, 6, rot=(math.pi / 2, 0, 0))
+    for sx in (hx0 + 0.6, hx0 + 7.4):
+        boxr('belki', sx - 0.2, sx + 0.2, hy0 - 3.4, hy0 - 0.4, 0, 3.4)
+    # chopping block with an axe, barrel, bench
+    cyl('kora', (hx0 - 2.6, hy0 - 4.0, 0), 0.8, 1.4, 7)
+    cyl('sloj', (hx0 - 2.6, hy0 - 4.0, 1.4), 0.72, 0.08, 7)
+    beam('drewno', (hx0 - 2.6, hy0 - 4.0, 1.5), (hx0 - 2.0, hy0 - 4.6, 3.2), 0.16)
+    hull('metal', [(hx0 - 2.6, hy0 - 4.0, 1.45), (hx0 - 2.3, hy0 - 4.3, 1.45), (hx0 - 2.4, hy0 - 4.0, 2.1),
+                   (hx0 - 2.6, hy0 - 3.9, 1.9), (hx0 - 2.5, hy0 - 4.1, 1.5)])
+    cyl('deski', (hx0 - 1.4, hy1 - 1.4, 0), 1.0, 2.4, 8, 1.0)
+    cyl('metal', (hx0 - 1.4, hy1 - 1.4, 0.5), 1.05, 0.2, 8)
+    cyl('metal', (hx0 - 1.4, hy1 - 1.4, 1.8), 1.05, 0.2, 8)
+    boxr('deski', hx0 - 1.3, hx0 - 0.3, dy + 2.4, dy + 5.6, 1.6, 2.0)
+    for yy in (dy + 2.7, dy + 5.3):
+        boxr('belki', hx0 - 1.1, hx0 - 0.5, yy - 0.2, yy + 0.2, 0, 1.6)
 
 
-def buttress_rocks():
-    """The gorge wall the tower and pier are set into (exported: the terrain meets these)."""
-    k = 0
-    for c, s in (((TX - 9, TY + 5, 4), (7, 9, 9)), ((TX - 7, TY - 6, 2), (6, 6, 5)), ((TX - 3, TY + 9.5, 3), (7, 5, 7)),
-                 ((TX - 10, TY - 2, 10), (5, 8, 10)), ((TX + 4, TY + 9, 1), (5, 4, 4)), ((TX - 5, TY - 8.5, 0), (4.5, 3.5, 3)),
-                 ((PX1 + 3, 5, 4), (6, 7, 9)), ((PX1 + 2, -5, 2), (5, 5, 6)), ((PX1 + 4, 0, 11), (5, 7, 9)),
-                 ((PX0 + 1.5, 5.8, 1), (4, 3, 3)), ((PX0 + 0.5, -5.2, 0.2), (3, 2.5, 2))):
-        rock('rock' if k % 2 else 'rock2', c, s, 300 + k)
-        if k % 3 == 0:
-            rock('mech2' if k % 2 else 'mech', (c[0], c[1], c[2] + s[2] * 0.75), (s[0] * 0.6, s[1] * 0.6, s[2] * 0.22), 400 + k)
-        k += 1
+def lamp_post(x, y, side):
+    """Timber lantern post along the road; the arm reaches over the road edge."""
+    boxr('k_dark', x - 0.9, x + 0.9, y - 0.9, y + 0.9, -0.3, 0.8)
+    boxr('drewno', x - 0.4, x + 0.4, y - 0.4, y + 0.4, 0.8, 9.0)
+    ax = x - side * 2.4
+    beam('drewno', (x + side * 0.3, y, 8.6), (ax, y, 8.6), 0.45)
+    beam('drewno', (x, y, 6.6), (x - side * 1.3, y, 8.5), 0.35)
+    beam('metal', (ax + side * 0.3, y, 8.4), (ax + side * 0.3, y, 7.6), 0.12)
+    lantern((ax + side * 0.3, y, 6.9), size=0.9)
+
+
+def boulders():
+    """Only a few modest mossy boulders where the model meets the gorge sides (the terrain makes the gorge)."""
+    for (c, s, seed) in (((-27.5, 5.5, 2.0), (4.5, 5.0, 5.5), 1), ((-26.0, -7.0, 0.8), (2.6, 2.4, 2.2), 2),
+                         ((16.8, 2.5, 1.6), (3.4, 3.8, 4.0), 3), ((26.5, -6.5, 1.0), (2.8, 2.6, 2.6), 4),
+                         ((-12.5, -15.0, 0.3), (1.6, 1.4, 1.1), 5), ((11.5, -20.0, 0.3), (1.3, 1.5, 1.0), 6)):
+        rock('skala', c, s, 500 + seed, 11, flat=0.3)
+        rr = random.Random(seed)
+        box(rr.choice(('mech', 'mech2')), (c[0], c[1], c[2] + s[2] * 0.62), (s[0] * 0.9, s[1] * 0.8, 0.3),
+            (rr.uniform(-0.15, 0.15), rr.uniform(-0.15, 0.15), rr.uniform(0, 3)))
 
 
 # ---------------------------------------------------------------- render-only context
@@ -708,79 +807,6 @@ def ctx_bm(m):
     if m not in CTXBM:
         CTXBM[m] = bmesh.new()
     return CTXBM[m]
-
-
-def context_scene():
-    global BM
-    keep = BM
-    BM = CTXBM
-    rr = random.Random(7)
-    # ground and road
-    boxr('c_grass2', -2000, 2000, -2000, 2000, -1.0, -0.05)
-    boxr('c_ground', -13, 13, -200, 400, -0.6, 0.02)
-    for k in range(260):
-        y = -200 + k * 2.3
-        for j in range(5):
-            x = -8 + j * 4 + (k % 2) * 2 + rr.uniform(-0.4, 0.4)
-            if abs(x) < 9:
-                box('c_cobble' if (j + k) % 3 else 'c_cobble2', (x, y, 0.05), (1.8, 2.0, 0.2), (0, 0, rr.uniform(-0.1, 0.1)))
-    # gorge cliffs (L / R groups, so the 3/4 shot can drop the near side): behind the tower and pier they reach
-    # about the tower's upper string course; toward the meadows (-Y) they step back and down, so the tower reads
-    for side, g in ((-1, 'L:'), (1, 'R:')):
-        for k in range(64):
-            y = rr.uniform(-150, 170)
-            back = max(0.0, (-y - 6) / 100)                     # 0 at the gate, 1 at 100 studs toward the meadows
-            x0 = 27 if side < 0 else 21
-            x = side * (x0 + rr.uniform(0, 12) + back * 70)
-            hgt = (22 + rr.uniform(0, 9)) * (1 - 0.6 * min(1, back))
-            rock(g + ('c_rock' if k % 2 else 'c_rock2'), (x, y, hgt * 0.3), (rr.uniform(9, 15), rr.uniform(9, 15), hgt),
-                 900 + k + side * 100, 13)
-    # pines on the cliff tops (ray cast onto the rocks)
-    from mathutils.bvhtree import BVHTree
-    for side, g in ((-1, 'L:'), (1, 'R:')):
-        tmp = bmesh.new()
-        for key in (g + 'c_rock', g + 'c_rock2'):
-            src = CTXBM[key]
-            mp = {v: tmp.verts.new(v.co) for v in src.verts}
-            for f in src.faces:
-                try:
-                    tmp.faces.new([mp[v] for v in f.verts])
-                except ValueError:
-                    pass
-        tree = BVHTree.FromBMesh(tmp)
-        placed = 0
-        for k in range(400):
-            if placed >= 34:
-                break
-            y = rr.uniform(-60, 170)
-            x = side * rr.uniform(26, 70)
-            hit = tree.ray_cast(Vector((x, y, 200)), Vector((0, 0, -1)))
-            if hit[0] is None or hit[0].z < 8 or hit[1].z < 0.6:
-                continue
-            z = hit[0].z - 0.8
-            sc_ = rr.uniform(0.8, 1.3)
-            cyl(g + 'c_trunk', (x, y, z), 0.5 * sc_, 2.0 * sc_, 5)
-            for i, (rad, zz) in enumerate(((3.4, 1.4), (2.7, 4.0), (1.9, 6.5), (1.1, 8.6))):
-                cyl(g + ('c_pine' if k % 2 else 'c_pine2'), (x, y, z + zz * sc_), rad * sc_, 3.6 * sc_, 6, 0.0)
-            placed += 1
-        tmp.free()
-    # mountains far behind (the Forest highlands) with snow caps
-    for k in range(9):
-        x = -300 + k * 75 + rr.uniform(-20, 20)
-        y = 380 + rr.uniform(-30, 60)
-        h = rr.uniform(120, 200)
-        w = rr.uniform(55, 85)
-        rock('c_far', (x, y, 0), (w, 45, h), 2000 + k, 9, flat=0.05)
-    # the 5-stud figure under the gate
-    fx, fy = 0.4, 1.0
-    boxr('c_man', fx - 0.55, fx - 0.05, fy - 0.3, fy + 0.3, 0, 2.2)
-    boxr('c_man', fx + 0.05, fx + 0.55, fy - 0.3, fy + 0.3, 0, 2.2)
-    boxr('c_man', fx - 0.65, fx + 0.65, fy - 0.38, fy + 0.38, 2.2, 4.0)
-    boxr('c_man', fx - 1.0, fx - 0.68, fy - 0.3, fy + 0.3, 2.0, 3.9)
-    boxr('c_man', fx + 0.68, fx + 1.0, fy - 0.3, fy + 0.3, 2.0, 3.9)
-    box('c_man', (fx, fy, 4.5), (0.8, 0.8, 1.0))
-    BM = keep
-
 
 # ---------------------------------------------------------------- materials, objects, export, render
 def material(name, hexc):
@@ -852,6 +878,94 @@ def setup_world():
     bg.inputs['Strength'].default_value = 1.1
 
 
+
+
+def context_scene():
+    global BM
+    keep = BM
+    BM = CTXBM
+    rr = random.Random(7)
+    boxr('c_grass', -2000, 2000, -2000, 2000, -1.0, -0.05)
+    boxr('c_ground', -13, 13, -220, 400, -0.6, 0.02)
+    for k in range(270):
+        y = -220 + k * 2.3
+        for j in range(5):
+            x = -8 + j * 4 + (k % 2) * 2 + rr.uniform(-0.4, 0.4)
+            if abs(x) < 9:
+                box('c_cobble' if (j + k) % 3 else 'c_cobble2', (x, y, 0.05), (1.8, 2.0, 0.2),
+                    (0, 0, rr.uniform(-0.1, 0.1)))
+    # the pass: grassy shoulders rising to both sides, low rock ledges only behind the gate (the gorge proper)
+    for side, g in ((-1, 'L:'), (1, 'R:')):
+        for k in range(22):
+            y = rr.uniform(-200, 260)
+            near = max(0.0, 1 - abs(y - 30) / 160)
+            x = side * (58 + rr.uniform(0, 40) + (1 - near) * 50)
+            hgt = 8 + 16 * near + rr.uniform(0, 6)
+            rock(g + ('c_hill' if k % 3 else 'c_grass2'), (x, y, -hgt * 0.3), (rr.uniform(26, 40), rr.uniform(26, 40), hgt),
+                 300 + k + side * 50, 12, flat=0.3)
+        for k in range(9):
+            y = rr.uniform(24, 120)
+            x = side * (38 + rr.uniform(0, 16) + max(0, y - 30) * 0.05)
+            hgt = rr.uniform(9, 16)
+            rock(g + ('c_rock' if k % 2 else 'c_rock2'), (x, y, hgt * 0.2), (rr.uniform(6, 10), rr.uniform(7, 11), hgt),
+                 900 + k + side * 100, 11)
+    # pines on the shoulders (ray cast)
+    from mathutils.bvhtree import BVHTree
+    for side, g in ((-1, 'L:'), (1, 'R:')):
+        tmp = bmesh.new()
+        for key in [k for k in CTXBM if k.startswith(g)]:
+            src = CTXBM[key]
+            mp = {v: tmp.verts.new(v.co) for v in src.verts}
+            for f in src.faces:
+                try:
+                    tmp.faces.new([mp[v] for v in f.verts])
+                except ValueError:
+                    pass
+        tree = BVHTree.FromBMesh(tmp)
+        placed = 0
+        for k in range(900):
+            if placed >= 60:
+                break
+            y = rr.uniform(-120, 240)
+            x = side * rr.uniform(40, 120)
+            hit = tree.ray_cast(Vector((x, y, 300)), Vector((0, 0, -1)))
+            if hit[0] is None or hit[1].z < 0.55:
+                continue
+            z = hit[0].z - 0.8
+            sc_ = rr.uniform(0.9, 1.5)
+            cyl(g + 'c_trunk', (x, y, z), 0.5 * sc_, 2.0 * sc_, 5)
+            for i, (rad, zz) in enumerate(((3.4, 1.4), (2.7, 4.0), (1.9, 6.5), (1.1, 8.6))):
+                cyl(g + ('c_pine' if k % 2 else 'c_pine2'), (x, y, z + zz * sc_), rad * sc_, 3.6 * sc_, 6, 0.0)
+            placed += 1
+        tmp.free()
+    # the Forest beyond the gate: pines along the road behind
+    for k in range(70):
+        y = rr.uniform(40, 260)
+        x = rr.choice((-1, 1)) * rr.uniform(16, 60)
+        sc_ = rr.uniform(1.0, 1.7)
+        cyl('c_trunk', (x, y, 0), 0.5 * sc_, 2.0 * sc_, 5)
+        for rad, zz in ((3.4, 1.4), (2.7, 4.0), (1.9, 6.5), (1.1, 8.6)):
+            cyl('c_pine' if k % 2 else 'c_pine2', (x, y, zz * sc_), rad * sc_, 3.6 * sc_, 6, 0.0)
+    # far snowy peaks
+    for k in range(10):
+        x = -420 + k * 95 + rr.uniform(-25, 25)
+        y = 620 + rr.uniform(-40, 80)
+        h = rr.uniform(160, 240)
+        r = rr.uniform(90, 130)
+        cyl('c_far' if k % 2 else 'c_far2', (x, y, -5), r, h, 5, 0.0, (0, 0, rr.uniform(0, 3)))
+        f = 0.3
+        cyl('c_snow', (x, y, -5 + h * (1 - f) - 0.5), r * f * 1.02, h * f + 0.6, 5, 0.0, (0, 0, 0))
+    # 5-stud figure under the gate
+    fx, fy = 0.6, 0.0
+    boxr('c_man', fx - 0.55, fx - 0.05, fy - 0.3, fy + 0.3, 0, 2.2)
+    boxr('c_man', fx + 0.05, fx + 0.55, fy - 0.3, fy + 0.3, 0, 2.2)
+    boxr('c_man', fx - 0.65, fx + 0.65, fy - 0.38, fy + 0.38, 2.2, 4.0)
+    boxr('c_man', fx - 1.0, fx - 0.68, fy - 0.3, fy + 0.3, 2.0, 3.9)
+    boxr('c_man', fx + 0.68, fx + 1.0, fy - 0.3, fy + 0.3, 2.0, 3.9)
+    box('c_man', (fx, fy, 4.5), (0.8, 0.8, 1.0))
+    BM = keep
+
+
 def render_all(model_objs):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
@@ -866,18 +980,17 @@ def render_all(model_objs):
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = 0.2
     setup_world()
-    # render only: the flame glows from inside instead of catching the sun (AgX turned the lit orange white)
     fm = bpy.data.materials.get('plomien')
     if fm:
         pn = fm.node_tree.nodes.get('Principled BSDF')
         pn.inputs['Base Color'].default_value = (0.05, 0.015, 0.0, 1)
-        pn.inputs['Emission Strength'].default_value = 3.0
-    # low warm sun (ColorShift_Top 255,170,120) from the west-southwest + a cool sky fill
+        pn.inputs['Emission Color'].default_value = (1.0, 0.16, 0.02, 1)
+        pn.inputs['Emission Strength'].default_value = 2.2
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
     sun.data.energy = 2.6
     sun.data.color = (1.0, 0.58, 0.38)
     sun.data.angle = 0.05
-    sun.rotation_euler = Euler((math.radians(75), 0, math.radians(40)), 'XYZ')  # from the meadows side, low
+    sun.rotation_euler = Euler((math.radians(72), 0, math.radians(34)), 'XYZ')  # low, from the meadows, front-right
     sc.collection.objects.link(sun)
     fill = bpy.data.objects.new('fill', bpy.data.lights.new('fill', 'SUN'))
     fill.data.energy = 0.9
@@ -896,19 +1009,15 @@ def render_all(model_objs):
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        # (1) approach along the road from the Meadows side, a little above eye height
-        ((7.0, -110.0, 10.0), (-4.0, 0.0, 25.0), 34, ()),
-        # (2) 3/4 from the meadows side and above (game camera ~35 deg), the near right cliff hidden
-        ((66.0, -72.0, 54.0), (-6.0, 0.0, 25.0), 30, ('ctx_R:',)),
-        # (3) player height just before the gate: the 5-stud figure under the arch
-        ((-4.0, -24.0, 5.6), (1.0, 6.0, 12.0), 20, ()),
+        ((10.0, -98.0, 8.0), (-3.0, 0.0, 23.0), 35, ()),       # (1) approach along the road from the Meadows
+        ((60.0, -88.0, 48.0), (-4.0, -2.0, 19.0), 30, ()),     # (2) 3/4 from above (game camera)
+        ((-3.5, -24.0, 5.4), (1.0, 4.0, 13.0), 19, ()),        # (3) player height before the gate, figure inside
+        ((2.0, -40.0, 36.0), (-16.0, 0.0, 32.0), 40, ()),      # (4) work shot of the crown (--shots 4)
     ]
     only = [int(c) for c in arg('--shots', '123')]
     for i, (loc, tgt, lens, hide) in enumerate(shots, 1):
         if i not in only:
             continue
-        for o in bpy.data.objects:
-            o.hide_render = any(o.name.startswith(h) for h in hide)
         cam.location = loc
         look_at(cam, tgt)
         cam.data.lens = lens
@@ -921,17 +1030,20 @@ def render_all(model_objs):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     top0 = tower()
-    platform(top0)
+    lookout(top0)
     gate()
-    pier()
-    buttress_rocks()
+    guard_hut()
+    lamp_post(11.6, -30.0, 1)
+    lamp_post(-11.6, -46.0, -1)
+    boulders()
     sc = bpy.context.scene
     model = bpy.data.collections.new('wieza_wawozu')
     sc.collection.children.link(model)
     objs = build_objects(BM, 'wieza_', PAL, model)
     n = tris(objs)
-    zs = [(o.matrix_world @ v.co).z for o in objs for v in o.data.vertices]
-    print('TRIS', n, 'HEIGHT', round(max(zs), 2), 'MATERIALS', len(objs))
+    vs = [(o.matrix_world @ v.co) for o in objs for v in o.data.vertices]
+    print('TRIS', n, 'MATERIALS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
+          [round(max(v[i] for v in vs), 1) for i in range(3)])
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]

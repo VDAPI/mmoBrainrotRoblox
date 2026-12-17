@@ -26,3 +26,33 @@ Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawia
 ## docs (PROGRESS / SESJE)
 - 2026-12-17 swiat R03: wieża strażnicy Wilczego Wąwozu v01 (Blender, 9 132 trójkątów, wys. 54.8), czeka na krytyka
   i kartę; montaż `zespol/swiat/R03/wieza-wawozu/v01_montaz.png`, GLB `zespol/swiat/R03/do_wgrania/wieza-wawozu_v01.glb`.
+
+---
+
+# Wpisy do plików wspólnych: swiat.wieza-wawozu v02 (zastępuje v01)
+
+## Kit / import
+- Model `pass_wolfgorge_tower_02`, plik `v02.glb` (Y w górę, 1 j. = 1 stud), 10 998 trójkątów, 24 siatki
+  `wieza_<materiał>`, obrys x −30.9…28.0, z (gra) −46.9…12.5, wys. 53.8. Początek = środek drogi pod bramą, front
+  (od Łąk) patrzy w −Z gry (Blender −Y).
+- Kamień = paleta muru miasta (k_mid/k_light/k_dark/fuga jak `city_wall_02`). Nowe kolory (do `KitColors`):
+  `drewno` #6E4A2E, `deski` #8A6240, `belki` #4E3422, `rzezba` #B08250, `tynk` #D8CFBC, `dach` #7A3F2E,
+  `listwy` #552C21, `kora` #5A4130, `sloj` #C9A574, `k_v` #9A968E, `skala` #77736B, `okno` #F4B862 (Neon),
+  `plomien` #FF7A1F (Neon), `ogien` #FFB35C (Neon).
+- Światła PointLight #FFA857 (Blender (x, y, z) → gra (x, z, −y)): kosz sygnałowy (−22.5, −4.5, 48.0) zasięg 60,
+  mocny; latarnie bramy (±9.9, −5.3, 9.8), drzwi wieży (−21.8, −7.0, 8.6), latarnia budki (15.0, −15.7, 6.8),
+  dwa słupy przy drodze (9.5, −30, 6.9) i (−9.5, −46, 6.9), pod daszkiem czatowni, okna piętra bramy i budki
+  (zasięg 10–18). Pełna lista: `LIGHTS` w `build.py`.
+
+## Kolizje (programista / teren)
+- Przejazd: słupy bramy x ±8.8 (wewnętrzne lica) → 17.6 szer.; nadproże 16, pod zastrzałami ≥ 14 przy x ±8;
+  skrzydła bramy otwarte przy ścianach przejazdu za bramą (x ±8.5, y 3.6…12.5).
+- Pudełka: wieża 12×12×44 (środek x −18), filar prawy x 10.6…13.8, y ±4.4, z 0…17.4; piętro bramy x −12…13.8,
+  y −5…4.4, z 17.4…31; budka x 16…24, y −19…−10, wys. 14. Balustrady, sztandary, kosz, latarnie bez kolizji.
+- Bez ścian skalnych w modelu (tylko 6 małych głazów z mchem przy podstawie); wąwóz robi teren, zbocza mogą
+  dochodzić do x ≈ −30 i x ≈ +28 przy bramie.
+
+## docs (PROGRESS / SESJE)
+- 2026-12-17 swiat R04: wieża strażnicy Wilczego Wąwozu v02 po ocenie 51 (bez ścian skalnych, jaśniejsze ciepłe
+  drewno, wyłom korony czytelny z drogi, brama z muru pruskiego, budka strażników); montaż
+  `zespol/swiat/R04/wieza-wawozu/v02_montaz.png`. GLB jeszcze nie w `do_wgrania`.
