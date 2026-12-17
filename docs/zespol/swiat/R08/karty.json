@@ -1,0 +1,87 @@
+{
+ "id": "swiat-R08",
+ "tytul": "Otwarty świat: obozy i port, wersje powiększone",
+ "obszar": "swiat",
+ "data": "2026-12-17",
+ "opis": "Wersje v2 po Twoich notatkach „za małe / powiększ”. Każdy obóz jest mniej więcej dwa razy większy i ma wolny plac, po którym mogą chodzić potwory.",
+ "karty": [
+  {
+   "id": "swiat.chaty-trolli",
+   "dzial": "Świat",
+   "tytul": "Wioska Trolli na Bagnie v2",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "7 chat na palach zamiast 3, rozgałęzione kładki w pętlach i duży błotny plac z kotłem, trofeami z poroży i rybą na rożnie. Obszar ok. 105×100 st. (v1: 78×65).",
+   "gdzie": "Mroczny Bór, bagna.",
+   "obrazy": [
+    "chaty-trolli.png"
+   ]
+  },
+  {
+   "id": "swiat.oboz-orkow",
+   "dzial": "Świat",
+   "tytul": "Obóz Popielnych Orków v2",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Palisada 108×96 st. (v1: 66×56) z bramą z czaszką byka, 4 wieże strażnicze, 8 jurt i 3 chaty, wielki namiot wodza, arena z manekinami, kuźnia, bębny i szeroki plac.",
+   "gdzie": "Spalone Pustkowia, poziom 50–60.",
+   "obrazy": [
+    "oboz-orkow.png"
+   ]
+  },
+  {
+   "id": "swiat.oboz-bandytow",
+   "dzial": "Świat",
+   "tytul": "Obóz Bandytów v2",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Obóz o wymiarach 121×90 st. z traktem (v1: 59×61): sześć pasiastych namiotów, pawilon herszta z tronem, drugi obrabowany wóz, ścięte drzewo na trakcie i zagroda z kradzionymi końmi i mułem. Przewrócony wóz, klatka z kupcem i czatownia zostały.",
+   "gdzie": "Szepczące Łąki, Kupiecki Trakt.",
+   "obrazy": [
+    "oboz-bandytow.png"
+   ]
+  },
+  {
+   "id": "swiat.oboz-goblinow",
+   "dzial": "Świat",
+   "tytul": "Obóz Goblinów v2",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Obóz o wymiarach 123×118 st. (v1: 62×68): 10 chat wokół dużego placu do walki, kopiec złota z tronem herszta, jaskinia w skarpie, ognisko z kotłem, dwie czatownie i pułapki przed bramą. Na renderach zielone figurki pokazują gobliny w skali gry.",
+   "gdzie": "Szepczące Łąki.",
+   "obrazy": [
+    "oboz-goblinow.png"
+   ]
+  },
+  {
+   "id": "swiat.osada-kultystow",
+   "dzial": "Świat",
+   "tytul": "Osada Kultystów v2",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Prawdziwa osada za palisadą o wymiarach ok. 132×108 st. (v1: 70×60): 13 chat w dwóch uliczkach, dom zgromadzeń, chata przywódcy, suszarnie, ogródek świecących roślin, a w środku krąg z ołtarzem i kurhan. Znaki są wymyślone.",
+   "gdzie": "Mroczny Bór.",
+   "obrazy": [
+    "osada-kultystow.png"
+   ]
+  },
+  {
+   "id": "swiat.port-mgiel",
+   "dzial": "Świat",
+   "tytul": "Port Mgieł v2",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Miasteczko portowe o wymiarach ok. 218×163 st. (v1: 126×89), z 18 budynkami zamiast 7. Jest w nim rynek z 5 kramami, karczma, kapitanat z wieżyczką, targ rybny, 4 mola z dźwigami, 4 statki przy molo i 2 na redzie, falochron oraz latarnia na cyplu.",
+   "gdzie": "Wybrzeże Mgieł (kraina jeszcze nie zbudowana).",
+   "obrazy": [
+    "port-mgiel.png"
+   ]
+  }
+ ]
+}
