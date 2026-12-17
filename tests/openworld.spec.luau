@@ -15,6 +15,8 @@
 local fs = require("@lune/fs")
 
 local Areas = require("../src/shared/Data/Areas")
+local LandTerrain = require("../src/shared/Logic/LandTerrain")
+local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Portals = require("../src/shared/Data/Portals")
@@ -38,8 +40,7 @@ local NEIGHBOUR_GAP = 600 -- ... and are neighbours when no more than this many 
 
 -- Neighbouring open maps with no way between them on purpose (S2): the border stays mountains (Logic/WorldFiller and
 -- both maps' rims). A later stage cuts the way and removes the line.
-local SHUT: { [string]: string } = {
-}
+local SHUT: { [string]: string } = {}
 
 local function pairKey(a: string, b: string): string
 	return if a < b then `{a}|{b}` else `{b}|{a}`
@@ -248,6 +249,14 @@ local READY: { [string]: () -> string? } = {
 			return "the city's gorge overlay needs the prototype switch (covered by tests/passterrain.spec)"
 		end
 		return nil
+	end,
+	-- S4: the ways into Mill Vale end on a land, not on the `to` map's square: tests/lands.spec checks the city's
+	-- cutting against the land's ground at the seam and the floor's slope
+	brama_wilcza = function()
+		return "a way into a land (covered by tests/lands.spec)"
+	end,
+	brama_mlynska = function()
+		return "a way into a land (covered by tests/lands.spec)"
 	end,
 	-- S2: the ways from one region to the next (the passes agent builds their ground)
 	spalony_brod = function()
@@ -466,7 +475,16 @@ describe("Open world S1: squares", function()
 		for _, id in { "city", "meadows", "duskwood", "ashen", "frostpeak" } do
 			expect({ id, WorldLayout.isOpen(id, true) }).toEqual({ id, true })
 		end
-		expect(#WorldWays).toBe(#WorldLayout.PROTO_WAYS) -- S5: and the mountain shortcuts
+		expect(#WorldWays).toBe(#WorldLayout.PROTO_WAYS) -- S5: and the mountain shortcuts and tunnels; S4: the lands
+		-- S4: the ways into a land (Data/Lands) join the city to a map's land outside its square, not to another map
+		local between = 0
+		for _, way in WorldWays do
+			if not way.land then
+				between += 1
+			end
+		end
+		-- the four main roads, the two mountain shortcuts and the two tunnels (S5)
+		expect(between).toBe(8)
 		-- every open map is reached from the city by the ways alone (no portal between open maps)
 		local reached: { [string]: boolean } = { city = true }
 		local grew = true
@@ -566,6 +584,16 @@ describe("Open world S1: ways", function()
 				continue
 			end
 			local last = way.pts[#way.pts]
+			if way.land then
+				-- S4: a way into a land ends past the city's edge on the land's own ground (tests/lands.spec)
+				local land = assert(Lands.get(way.land), `{way.id}: no land {way.land}`)
+				expect({ way.id, land.map }).toEqual({ way.id, way.to })
+				local L = assert(LandTerrain.get(way.land))
+				if not L.T.inside(last[1] - land.x, last[2] - land.z) then
+					error(`{way.id} ends off the {way.land} land at ({last[1]}, {last[2]})`)
+				end
+				continue
+			end
 			local s = squares[way.to]
 			if not inSquare(s, last[1], last[2], way.half) then
 				error(`{way.id} ends outside the {way.to} square`)
@@ -724,8 +752,11 @@ describe("Open world S1: portals", function()
 				end
 			end
 		end
-		expect(closed.west).toBe(true)
-		expect(closed.south).toBe(true)
+		-- S4: Brama Wilcza and Brama Młyńska open onto Mill Vale (Data/Lands)
+		expect(closed.west).toBeNil()
+		expect(closed.south).toBeNil()
+		expect(WorldLayout.gateOpen("west", true)).toBe(true)
+		expect(WorldLayout.gateOpen("south", true)).toBe(true)
 		-- the barrier and the drawbridge follow gateOpen alone (Logic/TownGen)
 		local structures = fs.readFile("src/shared/Logic/TownGen/Structures.luau")
 		expect(string.find(structures, "if not WorldLayout.gateOpen(gate.id) then", 1, true) ~= nil).toBe(true)

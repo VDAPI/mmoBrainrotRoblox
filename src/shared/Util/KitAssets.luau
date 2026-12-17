@@ -202,8 +202,10 @@ local function prepare(name: string): Template?
 	return t
 end
 
--- Resolver for a map (nil when the kit is off for it or has no folder: every slot keeps its pieces).
-function KitAssets.resolver(mapId: string): Resolver?
+-- Resolver for a map (nil when the kit is off for it or has no folder: every slot keeps its pieces). S4: `worldGround`
+-- (world studs in, world y out) is the drawn ground of a land of the open world (Data/Lands), which stands outside its
+-- map's square and so outside the map's own height function.
+function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) -> number)?): Resolver?
 	if not KitAssets.enabled() or Config.Kit.skipMaps[mapId] or not folder() then
 		return nil
 	end
@@ -214,8 +216,8 @@ function KitAssets.resolver(mapId: string): Resolver?
 	local biome = map.biome :: string
 	local offset = map.offset
 	-- the drawn ground (world y) of a map with a height function above ground, else nil
-	local ground: ((x: number, z: number) -> number?)? = nil
-	if MapTerrain.has(mapId) and not UNDERGROUND[biome] then
+	local ground: ((x: number, z: number) -> number?)? = worldGround
+	if ground == nil and MapTerrain.has(mapId) and not UNDERGROUND[biome] then
 		ground = function(x: number, z: number): number?
 			local h = MapTerrain.height(mapId, x - offset.x, z - offset.z)
 			return if h then offset.y + h else nil

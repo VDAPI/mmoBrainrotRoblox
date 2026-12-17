@@ -71,6 +71,11 @@ local function wayEdges(mapId: string, on: boolean): { Edge }
 	end
 	local here = Maps.origin(mapId, on)
 	for _, geo in WorldRegions.ways(on) do
+		if geo.land then
+			-- S4: a way into a land (Data/Lands) reaches the map's land outside its square, not the square where the
+			-- map's places are: routes keep to the ways between the squares
+			continue
+		end
 		local target = if geo.from == mapId then geo.to elseif geo.to == mapId then geo.from else nil
 		local there = if target then Maps.origin(target, on) else nil
 		if target and here and there then

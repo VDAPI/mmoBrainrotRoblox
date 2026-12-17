@@ -8136,3 +8136,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   tunele, PLAN §12); `Logic/MapRoute` liczy każdą taką drogę `SHORTCUT_COST` (3×) jej długości, więc „Idź do” od spawnu
   do spawnu prowadzi głównymi traktami także obok tuneli (zastępuje „tunel, gdy krótszy” wyżej). Z innego punktu startu
   tunel nadal wygrywa, gdy oszczędza aż tyle (np. ze środka Łąk do Pustkowi Starą Sztolnią).
+- 2026-12-17 (świat S4, noc/laki-miasto): Łąki wokół miasta przez „ziemie” (`Data/Lands`): kwadrat terenu należący do
+  istniejącej mapy (Dolina Młyńska → `meadows`) poza jej kwadratem, tylko z `VaelOpenWorld`. Odrzucone: przesunięcie Łąk
+  (psuje city_meadows i tunele równoległych agentów), nowa mapa (id w wiki, zapisach, kamieniach, Data/Maps),
+  powiększenie kwadratu Łąk (kwadrat nie obejmie miasta). Drogi z bram (`WorldWays` z polem `land`) kończą się na
+  krawędzi miasta (wcięcie TownWays na y 10), dalej drogi ziemi; ziemia nie ma korytarza fillera ani tras Go-to
+  (`MapRoute` pomija drogi do ziemi), minimapa pokazuje tylko kwadraty map. Zapisy ziemi: shell + detail na serwerze
+  (brak klientowego detalu dla ziem), drzewa tylko shell.

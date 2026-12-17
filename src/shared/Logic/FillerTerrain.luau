@@ -11,6 +11,7 @@
 --     slate and earth by Duskwood, grey rock with grass on the ledges by the Meadows and the city; snow on the tops.
 -- Everything else of the filler (which points, the walls) is Logic/WorldFiller's.
 
+local LandTerrain = require("./LandTerrain")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local PassGap = require("./PassGap")
 local RegionTerrain = require("./RegionTerrain")
@@ -18,6 +19,7 @@ local TerrainLayers = require("./TerrainLayers")
 local TownTerrain = require("./TownTerrain")
 local WorldFiller = require("./WorldFiller")
 local Areas = require("../Data/Areas")
+local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local Shapes = require("../Data/Terrain")
 local WorldLayout = require("../Data/WorldLayout")
@@ -111,6 +113,18 @@ function FillerTerrain.get(on: boolean?): Filler
 	local gapSources: { Source } = {}
 	if layout then
 		for _, r in WorldFiller.written(layout) do
+			-- S4: a land of the open world (Data/Lands) has its own ground and square
+			local land = Lands.get(r.id)
+			local landGround = if land then LandTerrain.get(land.id) else nil
+			if land and landGround then
+				local h = land.half
+				table.insert(squares, {
+					rect = { id = r.id, x1 = land.x - h, z1 = land.z - h, x2 = land.x + h, z2 = land.z + h },
+					height = landGround.worldHeight,
+				})
+				table.insert(sources, { rect = r, height = landGround.worldHeight })
+				continue
+			end
 			local fn = mapHeight(r.id, layout)
 			local def = Maps.get(r.id)
 			local at = Maps.origin(r.id, layout)
@@ -159,7 +173,7 @@ function FillerTerrain.get(on: boolean?): Filler
 		local weights = WorldFiller.weights(x, z, layout)
 		local base = 0
 		for id, w in weights do
-			base += w * (LOOK[id] or DEFAULT_LOOK).base
+			base += w * (LOOK[id] or LOOK[Lands.mapOf(id)] or DEFAULT_LOOK).base
 		end
 		base = math.max(base, FillerTerrain.MIN_PEAK)
 		local roll = fbm(x, z, 230, SEED, 4)
@@ -201,7 +215,8 @@ function FillerTerrain.get(on: boolean?): Filler
 		-- the nearest map with a noise-dithered border
 		local jx = (fbm(x, z, 120, SEED + 31, 2) - 0.5) * 160
 		local jz = (fbm(x, z, 120, SEED + 47, 2) - 0.5) * 160
-		local look = LOOK[WorldFiller.nearestMap(x + jx, z + jz, layout)] or DEFAULT_LOOK
+		local near = WorldFiller.nearestMap(x + jx, z + jz, layout)
+		local look = LOOK[near] or LOOK[Lands.mapOf(near)] or DEFAULT_LOOK
 		local snowLine = look.snow + (fbm(x, z, 60, SEED + 3, 2) - 0.5) * 30
 		if h >= snowLine and slope < 1.6 then
 			return if slope < 0.5 and look.snow < 200 and fbm(x, z, 80, SEED + 9, 2) > 0.62 then "Glacier" else "Snow"

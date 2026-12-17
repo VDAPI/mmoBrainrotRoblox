@@ -13,9 +13,12 @@
 --   3. Inside another open map's square: that map.
 --   4. Elsewhere (fell, flew, climbed the gorge's side): the current open map while within KEEP studs of its square,
 --      else the open map with the nearest square. Never nil.
+-- S4: a land of the open world (Data/Lands: Mill Vale south of the city) counts as a square of the map it belongs to
+-- in rules 2-4 (`squares` itself lists the maps alone: the minimap and the client detail work per map).
 -- With the prototype off (`on` false) nothing moves: the current map comes back as it is.
 -- Pure (Lune): the layout is explicit; `on` nil = the running place (WorldLayout.proto, false in Lune).
 
+local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local WorldFiller = require("./WorldFiller")
 local WorldLayout = require("../Data/WorldLayout")
@@ -40,6 +43,7 @@ export type WayGeo = {
 	length: number,
 	switch: number, -- distance along the way where the map changes (no hysteresis)
 	blend: { number },
+	land: string?, -- S4: the land (Data/Lands) the way enters, not the `to` map's square
 }
 
 -- Where a point is: the map, and the way it stands on (if any) with the distance and fraction along it.
@@ -84,6 +88,23 @@ local function squareOf(id: string, on: boolean?): Square?
 	return nil
 end
 
+-- S4: the squares of the open world's lands (Data/Lands) under the layout, with the map each belongs to.
+export type LandSquare = Square & { map: string }
+local landCache: { [boolean]: { LandSquare } } = {}
+local function landSquares(on: boolean?): { LandSquare }
+	local layout = use(on)
+	local cached = landCache[layout]
+	if cached then
+		return cached
+	end
+	local list: { LandSquare } = {}
+	for _, land in Lands.active(layout) do
+		table.insert(list, { id = land.id, map = land.map, cx = land.x, cz = land.z, hx = land.half, hz = land.half })
+	end
+	landCache[layout] = list
+	return list
+end
+
 -- Distance from a point to a square (0 inside); negative values are not returned.
 local function squareDistance(sq: Square, x: number, z: number): number
 	local dx = math.max(math.abs(x - sq.cx) - sq.hx, 0)
@@ -122,6 +143,15 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 	end
 	local length = cum[#pts]
 	local fromSq, toSq = squareOf(way.from, on), squareOf(way.to, on)
+	-- S4: a way into a land enters the land's square (Data/WorldWays `land`)
+	if way.land then
+		toSq = nil
+		for _, sq in landSquares(on) do
+			if sq.id == way.land then
+				toSq = sq
+			end
+		end
+	end
 	-- leaves `from`: the first sample outside its square; enters `to`: after the last sample outside its square
 	local sExit, sEnter = length, 0
 	if fromSq then
@@ -160,6 +190,7 @@ local function buildWay(way: WorldWays.Way, on: boolean): WayGeo
 		length = length,
 		switch = switch,
 		blend = way.blend,
+		land = way.land,
 	}
 end
 
@@ -229,13 +260,34 @@ function WorldRegions.wayAt(x: number, z: number, on: boolean?): (WayGeo?, numbe
 	return found, foundAlong
 end
 
--- The open map with the square nearest to (x, z).
+-- The open map with the square nearest to (x, z) (S4: a land's square counts for its map).
 function WorldRegions.nearest(x: number, z: number, on: boolean?): string
 	local best, bestD = WorldLayout.PROTO_OPEN[1], math.huge
 	for _, sq in WorldRegions.squares(on) do
 		local d = squareDistance(sq, x, z)
 		if d < bestD then
 			best, bestD = sq.id, d
+		end
+	end
+	for _, sq in landSquares(on) do
+		local d = squareDistance(sq, x, z)
+		if d < bestD then
+			best, bestD = sq.map, d
+		end
+	end
+	return best
+end
+
+-- S4: the distance from (x, z) to the nearest square of `mapId` (its own or one of its lands'), math.huge without one.
+local function mapDistance(mapId: string, x: number, z: number, on: boolean?): number
+	local best = math.huge
+	local own = squareOf(mapId, on)
+	if own then
+		best = squareDistance(own, x, z)
+	end
+	for _, sq in landSquares(on) do
+		if sq.map == mapId then
+			best = math.min(best, squareDistance(sq, x, z))
 		end
 	end
 	return best
@@ -263,12 +315,22 @@ function WorldRegions.locate(x: number, z: number, current: string, on: boolean?
 	if here and inSquare(here, x, z, WorldRegions.HYSTERESIS) then
 		return { map = current }
 	end
+	for _, sq in landSquares(on) do
+		if sq.map == current and inSquare(sq, x, z, WorldRegions.HYSTERESIS) then
+			return { map = current }
+		end
+	end
 	for _, sq in WorldRegions.squares(on) do
 		if inSquare(sq, x, z) then
 			return { map = sq.id }
 		end
 	end
-	if here and squareDistance(here, x, z) <= WorldRegions.KEEP then
+	for _, sq in landSquares(on) do
+		if inSquare(sq, x, z) then
+			return { map = sq.map }
+		end
+	end
+	if mapDistance(current, x, z, on) <= WorldRegions.KEEP then
 		return { map = current }
 	end
 	return { map = WorldRegions.nearest(x, z, on) }
@@ -288,6 +350,11 @@ function WorldRegions.belongs(mapId: string, x: number, z: number, on: boolean?)
 	local sq = squareOf(mapId, on)
 	if sq and inSquare(sq, x, z) then
 		return true
+	end
+	for _, land in landSquares(on) do
+		if land.map == mapId and inSquare(land, x, z) then
+			return true
+		end
 	end
 	local geo = WorldRegions.wayAt(x, z, on)
 	return geo ~= nil and (geo.from == mapId or geo.to == mapId)
@@ -319,6 +386,12 @@ function WorldRegions.covered(x: number, z: number, ownMap: string, pad: number,
 	end
 	for _, sq in WorldRegions.squares(on) do
 		if sq.id ~= ownMap and inSquare(sq, x, z, pad) then
+			return true
+		end
+	end
+	-- S4: a land is real ground for every map's horizon, its own map's too (it lies outside that map's square)
+	for _, sq in landSquares(on) do
+		if inSquare(sq, x, z, pad) then
 			return true
 		end
 	end

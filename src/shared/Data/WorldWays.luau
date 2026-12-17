@@ -25,6 +25,9 @@ export type Way = {
 	-- S5 (PLAN §12: the shortcuts are harder): a side road off the main roads (the mountain shortcuts, the tunnels).
 	-- Go-to (Logic/MapRoute) weighs its walk SHORTCUT_COST times, so it keeps to the main roads
 	shortcut: boolean?,
+	-- S4 (Szepczące Łąki round the city): the way ends on this land of the `to` map (Data/Lands), not in the map's
+	-- own square. Such a way runs inside squares only (the city's, the land's): no pass, no strip, no filler corridor
+	land: string?,
 }
 
 local WorldWays: { Way } = {
@@ -283,6 +286,57 @@ local WorldWays: { Way } = {
 		half = 9,
 		-- round the switch point (0.61, the middle of the gap between the squares), deep in the rock
 		blend = { 0.5, 0.71 },
+	},
+	-- S4 (owner: the Meadows round the city like map v4): the city's west and south gates open onto Mill Vale, the
+	-- Meadows' land south of the city (Data/Lands, Data/Lands/millvale). Each way is the city's side only: from the
+	-- gate through a cutting in the outer hills (Logic/TownWays) to the seam at z 600, crossed straight south at the
+	-- seam height; the land's roads run on from there (Logic/LandTerrain blends the city's edge into them).
+	{
+		-- Brama Wilcza (W gate, -458, 44): over the drawbridge and west along the gate road between the fields, south
+		-- past their west edge (x -558) down the outer hills, crossing the seam at x -466 (the Wolf Road on)
+		id = "brama_wilcza",
+		minLevel = 1,
+		from = "city",
+		to = "meadows",
+		land = "millvale",
+		pts = {
+			{ -458, 44 },
+			{ -490, 54 },
+			{ -514, 64 },
+			{ -566, 62 },
+			{ -576, 100 },
+			{ -566, 140 },
+			{ -548, 200 },
+			{ -546, 300 },
+			{ -540, 400 },
+			{ -520, 480 },
+			{ -490, 540 },
+			{ -470, 580 },
+			{ -466, 600 },
+			{ -466, 648 },
+		},
+		half = 10,
+		blend = { 0.85, 0.98 },
+		seamY = 10,
+	},
+	{
+		-- Brama Młyńska (S gate, -62, 458): over the drawbridge and down the gate road, through the outer hills to the
+		-- seam at x -100 (the Mill Road on, west of the river: it never crosses it before the village)
+		id = "brama_mlynska",
+		minLevel = 1,
+		from = "city",
+		to = "meadows",
+		land = "millvale",
+		pts = {
+			{ -62, 458 },
+			{ -64, 518 },
+			{ -88, 564 },
+			{ -100, 600 },
+			{ -100, 648 },
+		},
+		half = 10,
+		blend = { 0.6, 0.95 },
+		seamY = 10,
 	},
 }
 

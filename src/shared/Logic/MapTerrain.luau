@@ -8,14 +8,45 @@
 
 local CaveTerrain = require("./CaveTerrain")
 local CaveTunnel = require("./CaveTunnel")
+local Lands = require("../Data/Lands")
+local Maps = require("../Data/Maps")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
 local TownTerrain = require("./TownTerrain")
+local WorldLayout = require("../Data/WorldLayout")
 
 local MapTerrain = {}
 
+-- Open world S4 (Data/Lands): a land of `mapId` under its map-relative point, with the land's terrain and the point
+-- land-relative; nil off every land (and always with the prototype off). Required on first use: Logic/LandTerrain
+-- reads the city's and the Meadows' terrain itself.
+local function landAt(mapId: string, x: number, z: number): (any, number, number)
+	if not WorldLayout.proto then
+		return nil, 0, 0
+	end
+	local at = Maps.origin(mapId)
+	if not at then
+		return nil, 0, 0
+	end
+	local wx, wz = at.x + x, at.z + z
+	local land = Lands.at(wx, wz)
+	if not land or land.map ~= mapId then
+		return nil, 0, 0
+	end
+	local LandTerrain = (require :: any)("./LandTerrain")
+	local L = LandTerrain.get(land.id)
+	if not L then
+		return nil, 0, 0
+	end
+	return L, wx - land.x, wz - land.z
+end
+
 -- Ground height (map-relative) at a point, or nil when the map has no height function.
 function MapTerrain.height(mapId: string, x: number, z: number): number?
+	local land, lx, lz = landAt(mapId, x, z)
+	if land then
+		return land.height(lx, lz)
+	end
 	if mapId == "meadows" then
 		return MeadowsTerrain.height(x, z)
 	elseif mapId == "city" then
@@ -70,6 +101,10 @@ end
 
 -- Water surface at a point (nil when dry or unknown).
 function MapTerrain.water(mapId: string, x: number, z: number): number?
+	local land, lx, lz = landAt(mapId, x, z)
+	if land then
+		return land.water(lx, lz)
+	end
 	if mapId == "meadows" then
 		return MeadowsTerrain.water(x, z)
 	end

@@ -15,6 +15,7 @@
 --   * invisible walls: the square's boundary walls (World/Build.boundary) open where a way (Data/WorldWays) crosses
 --     the edge (`edgeGaps`); a region's rim walls (Logic/MapRim) are clipped off the neighbour's square (`clipWalls`).
 
+local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
@@ -30,9 +31,14 @@ local function use(on: boolean?): boolean
 	return if on == nil then WorldLayout.proto else on
 end
 
--- World square of an open map under the layout (nil when the map is not part of the continuous world).
+-- World square of an open map under the layout (nil when the map is not part of the continuous world). S4: a land of
+-- the open world (Data/Lands, by its id) has its square too: the maps' margins stop at its edge like at a map's.
 function WorldSeam.square(mapId: string, on: boolean?): Square?
 	local layout = use(on)
+	local land = Lands.get(mapId)
+	if land then
+		return if layout then { id = land.id, x = land.x, z = land.z, half = land.half } else nil
+	end
 	if not WorldLayout.isOpen(mapId, layout) then
 		return nil
 	end
@@ -44,7 +50,7 @@ function WorldSeam.square(mapId: string, on: boolean?): Square?
 	return { id = mapId, x = at.x, z = at.z, half = def.size.x / 2 }
 end
 
--- The other open maps' squares.
+-- The other open maps' squares (S4: and the lands').
 local function neighbours(mapId: string, on: boolean): { Square }
 	local out: { Square } = {}
 	for _, id in WorldLayout.PROTO_OPEN do
@@ -53,6 +59,11 @@ local function neighbours(mapId: string, on: boolean): { Square }
 			if sq then
 				table.insert(out, sq)
 			end
+		end
+	end
+	for _, land in Lands.active(on) do
+		if land.id ~= mapId then
+			table.insert(out, { id = land.id, x = land.x, z = land.z, half = land.half })
 		end
 	end
 	return out

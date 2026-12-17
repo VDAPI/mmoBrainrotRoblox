@@ -50,7 +50,7 @@ WorldLayout.PROTO_PORTALS_OFF = table.freeze({
 	city_duskwood = true, -- north-west gate
 	duskwood_city = true, -- Duskwood's west canyon (the way home is the gorge now)
 	-- S2: every portal between region maps and back to the city goes; the walked ways replace them
-	city_ashen = true, -- west gate (Brama Wilcza: closed until the Meadows grow round the city, S4)
+	city_ashen = true, -- west gate (Brama Wilcza: S4, the way into Mill Vale, Data/Lands)
 	city_frostpeak = true, -- south gate (Brama Młyńska: likewise)
 	ashen_city = true,
 	frostpeak_city = true,
@@ -64,11 +64,10 @@ WorldLayout.PROTO_PORTALS_OFF = table.freeze({
 
 -- City gates whose portal goes in the prototype with no walked way behind them yet (S2): the gate stays shut, its
 -- passage keeps the invisible barrier (Logic/TownGen/Structures, `gateOpen` false) and no route leads through it
--- (Logic/MapRoute skips the portal). They open when the Meadows grow round the city (S4) and a way gets their name.
-WorldLayout.PROTO_GATES_CLOSED = table.freeze({
-	west = true, -- Brama Wilcza (was the portal to the Ashen Wastes)
-	south = true, -- Brama Młyńska (was the portal to the Frost Peaks)
-})
+-- (Logic/MapRoute skips the portal). They open when a way gets their name.
+-- S4 (Szepczące Łąki round the city): Brama Wilcza (west) and Brama Młyńska (south) opened onto Mill Vale, the Meadows'
+-- land south of the city (Data/Lands; the ways brama_wilcza and brama_mlynska); no gate is shut now.
+WorldLayout.PROTO_GATES_CLOSED = table.freeze({} :: { [string]: boolean })
 
 -- Walked ways of the prototype (the points: Data/WorldWays); the terrain threads own the exact shapes (World/Layouts,
 -- Logic/PassTerrain). `gate`: the city gate the way starts at, "" for a way from one region to the next (it starts
@@ -85,6 +84,9 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	-- S5 tunnels (Data/Terrain/Tunnels): from region land to region land under the rims
 	table.freeze({ id = "sciezka_przemytnikow", from = "meadows", to = "duskwood", gate = "" }),
 	table.freeze({ id = "stara_sztolnia", from = "meadows", to = "ashen", gate = "" }),
+	-- S4: the city's west and south gates into Mill Vale, the Meadows' land south of the city (Data/Lands)
+	table.freeze({ id = "brama_wilcza", from = "city", to = "meadows", gate = "west" }),
+	table.freeze({ id = "brama_mlynska", from = "city", to = "meadows", gate = "south" }),
 } :: { Way })
 
 WorldLayout.proto = readFlag()

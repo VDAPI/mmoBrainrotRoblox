@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 
 local Build = require(script.Parent.Build)
 local FillerWriter = require(script.Parent.FillerWriter)
+local LandWriter = require(script.Parent.LandWriter)
 local PassWriter = require(script.Parent.PassWriter)
 local TunnelWriter = require(script.Parent.TunnelWriter)
 local TerrainWriter = require(script.Parent.TerrainWriter)
@@ -401,6 +402,18 @@ function WorldBuilder.buildLate()
 			log:error("open world passes failed: %s", tostring(err))
 		end
 	end
+	-- open world S4: the lands a map owns outside its square (World/LandWriter; Mill Vale behind the city's west and
+	-- south gates), after the filler and the passes so their ground wins over the filler's margin
+	if WorldLayout.proto then
+		local started = os.clock()
+		building = "lands"
+		local ok, err = pcall(LandWriter.writeAll, root, pacer())
+		if ok then
+			WorldBuilder.lateSeconds.lands = os.clock() - started
+		else
+			log:error("open world lands failed: %s", tostring(err))
+		end
+	end
 	for _, id in table.clone(WorldBuilder.late) do
 		local map = Maps.get(id)
 		if map and not WorldBuilder.built[id] then
@@ -494,6 +507,13 @@ function WorldBuilder.rebuild(mapId: string): boolean
 		local done, err = pcall(PassWriter.writeAll, root, pacer())
 		if not done then
 			log:error("open world passes failed after rebuilding %s: %s", mapId, tostring(err))
+		end
+	end
+	if ok and WorldLayout.proto and LandWriter.touches(mapId) then
+		-- open world S4: the cleared square reached into a land (World/LandWriter)
+		local done, err = pcall(LandWriter.writeAll, root, pacer())
+		if not done then
+			log:error("open world lands failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
 	if ok and WorldLayout.proto and TunnelWriter.touches(mapId) then

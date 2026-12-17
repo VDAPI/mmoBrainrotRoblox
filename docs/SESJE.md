@@ -17879,6 +17879,7 @@ stada (4–5, poziom przy górnej granicy okolicy), po dwie elity, strefy spadaj
   `Logic/PassDangers.luau`, `Data/Spawns/init.luau`, `server/Services/RockfallService.luau` (nowe), `Logic/MapRoute.luau`
   (skrót liczony 3×),
   `tools/balance_reasons.luau`; testy `przelecze_gorne.spec` (nowy), `openworld.spec`, `worldfiller.spec`.
+
 ## 2026-12-17 noc: tunele Ścieżka Przemytników i Stara Sztolnia (noc/przelecze-tunele, S5)
 
 Prototyp otwartego świata (`VaelOpenWorld`): dwa skróty przez tunele bez ładowania. Ścieżka Przemytników (lvl 20) od
@@ -17893,3 +17894,21 @@ drogi. Ciepłe latarnie, chłodna ciemność, muzyka/ambient jaskini w środku.
   `server/World/WorldBuilder.luau`, `Logic/{WorldFiller,PassTerrain}.luau`, `Logic/MeadowsGen/Nature.luau`,
   `client/Controllers/{World,Music,Ambience}Controller.luau`, lokalizacja, `tools/balance_reasons.luau`; test
   `tunnelway.spec` (nowy), poprawki `openworld`, `worldfiller`, `worldregions`, `maproute`.
+## 2026-12-17 świat S4: Łąki wokół miasta — Brama Wilcza i Brama Młyńska (noc/laki-miasto)
+
+Prototyp otwartego świata (`VaelOpenWorld`; bez niego gra bez zmian): obie zamknięte bramy otwarte, za nimi Dolina
+Młyńska — ziemia Łąk na południe od miasta (Wieś Młyńska z młynem wodnym i mostem, Wilcze Wzgórza z kręgiem i norą,
+kopiec przemytników, Krucze Pole z zagrodą, strażnica, drwal, rybak nad stawem; rzeka z Kraty Rzecznej przez wieś do
+stawu). Pliki: `Data/Lands/{init,millvale}.luau`, `Logic/{LandTerrain,LandGen}.luau`, `server/World/LandWriter.luau`
+(nowe); `Data/{WorldWays,WorldLayout}.luau`, `Logic/{WorldSeam,WorldFiller,FillerTerrain,WorldRegions,MapRoute}.luau`,
+`Util/KitAssets.luau`, `server/World/WorldBuilder.luau`, lokalizacje; testy `lands.spec` (nowy), `openworld`,
+`worldfiller`, `worldregions`, `worldseam`.
+
+## 2026-12-17 noc: scalenie przełęczy górnych, tuneli i Łąk wokół miasta (noc/merge2)
+
+Scalone `noc/przelecze-gorne`, `noc/przelecze-tunele`, `noc/laki-miasto` na `origin/main`: 6 nowych dróg w
+`Data/WorldWays` (+ `WorldLayout.PROTO_WAYS`). Skrót to pole `shortcut = true` (oba skróty górskie i oba tunele);
+`Logic/MapRoute` liczy taką drogę 3× (`SHORTCUT_COST`), drogi do ziemi (`land`) pomija. `WorldFiller` nie robi korytarza
+dla tuneli ani dróg do ziemi. `WorldBuilder.buildLate`: filler → przełęcze → ziemie → mapy w tle → tunele. Testy:
+`openworld` (SHUT pusty, 8 dróg między kwadratami), `maproute`/`worldregions` (Go-to głównymi traktami), `tunnelway`
+(tunel jako skrót). TODO w PLAN §13: kopiec przemytników ↔ wylot Ścieżki Przemytników.
