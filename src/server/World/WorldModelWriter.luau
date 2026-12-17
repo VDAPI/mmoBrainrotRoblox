@@ -1,0 +1,320 @@
+--!strict
+-- Open world (Data/WorldLayout `VaelOpenWorld`): places the landmark models of the regions and passes (Data/WorldModels,
+-- Logic/WorldModels; swiat R03/R04, PLAN §9) once every terrain stands:
+--   * the base height: the lowest terrain under the placement's samples (rays down, water counted only where asked),
+--     less its sink, or its fixed height (a backdrop past the world's edge), measured once per server;
+--   * the terrain pads: a knoll, a levelled foot, a bank under a ramp's end (voxels read and rewritten round each pad:
+--     the ground set `h` over the base inside `rIn`, eased back into the old ground by `rOut`);
+--   * the model from ReplicatedStorage.Assets.Kit.world (Util/KitAssets template, scaled from its measured box to the
+--     Blender size, pivot the box's bottom centre) painted by its mesh names, its import marker hidden, streamed with
+--     the area round it or (a backdrop) to every player; its lights (the lanterns lit at night through the client's
+--     TownFxController "lamp", the rest always on); the windmill's sails turning on the client (TownFxController
+--     "sail" round a "sailAxle" along the hub);
+--   * the invisible collision (Util/TownModels.collide, "Collide" parts in WorldModelCollision_<id>), and the
+--     placeholder parts a model replaces (the burnt ford's grey timbers of World/PassWriter) removed.
+-- A model not imported yet (or the kit switched off) is skipped without a word, and its pads are not written: the
+-- world stays as it was. Called by WorldBuilder.buildLate last, and again after an admin rebuild of a map (the base
+-- heights are kept, so the pads land where they did).
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage.Shared
+local BlueprintBuild = require(Shared.Util.BlueprintBuild)
+local KitAssets = require(Shared.Util.KitAssets)
+local Log = require(Shared.Util.Log)
+local TownModels = require(Shared.Util.TownModels)
+local WorldLayout = require(Shared.Data.WorldLayout)
+local WorldModels = require(Shared.Logic.WorldModels)
+
+local log = Log.new("WorldModelWriter")
+
+local WorldModelWriter = {}
+
+WorldModelWriter.FOLDER = "WorldModels"
+local VOXEL = 4
+local RAY_TOP = 1200
+local RAY_DEPTH = 2400
+
+local bases: { [string]: number } = {} -- placement id -> base height (world y), measured once
+
+local function pos(p: { number }): Vector3
+	return TownModels.pos(p)
+end
+
+local function frameOf(place: WorldModels.Place, base: number): CFrame
+	return CFrame.new(place.x, base, place.z) * CFrame.Angles(0, math.rad(place.rot), 0)
+end
+
+-- The terrain's top at (x, z) (water too when `water`), nil when there is no terrain under it.
+local function groundAt(x: number, z: number, water: boolean): number?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = not water
+	local hit = Workspace:Raycast(Vector3.new(x, RAY_TOP, z), Vector3.new(0, -RAY_DEPTH, 0), params)
+	return if hit then hit.Position.Y else nil
+end
+
+local function baseOf(entry: any): number?
+	local p: WorldModels.Placement = entry.placement
+	local cached = bases[p.id]
+	if cached then
+		return cached
+	end
+	local ground = p.ground
+	local base: number? = ground.y
+	if base == nil then
+		local low: number? = nil
+		local samples: { { number } } = ground.samples or { { 0, 0 } }
+		for _, s in samples do
+			local x, z = WorldModels.point(entry.place, s[1], s[2])
+			local h = groundAt(x, z, ground.water == true)
+			if h and (low == nil or h < low) then
+				low = h
+			end
+		end
+		if low == nil then
+			return nil
+		end
+		base = low - (ground.sink or 0)
+	end
+	bases[p.id] = base :: number
+	return base
+end
+
+local function smooth(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+local function solidMaterial(m: Enum.Material): boolean
+	return m ~= Enum.Material.Air and m ~= Enum.Material.Water
+end
+
+-- One pad: the ground inside `rIn` of the pad's centre set to base + h, eased into the old ground by `rOut`.
+local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
+	local centre = frame * pos({ pad.x, pad.y, 0 })
+	local px, pz = centre.X, centre.Z
+	local target = base + pad.h
+	local ok, padMaterial = pcall(function(): Enum.Material
+		return (Enum.Material :: any)[pad.material]
+	end)
+	if not ok then
+		padMaterial = Enum.Material.Ground
+	end
+	local reach = pad.rOut + VOXEL
+	local region =
+		Region3.new(Vector3.new(px - reach, target - 32, pz - reach), Vector3.new(px + reach, target + 112, pz + reach))
+			:ExpandToGrid(VOXEL)
+	local terrain = Workspace.Terrain
+	local materials, occupancies = terrain:ReadVoxels(region, VOXEL)
+	local size = materials.Size
+	local lo = region.CFrame.Position - region.Size / 2
+	for i = 1, size.X do
+		local cx = lo.X + (i - 0.5) * VOXEL
+		for k = 1, size.Z do
+			local cz = lo.Z + (k - 0.5) * VOXEL
+			local r = math.sqrt((cx - px) ^ 2 + (cz - pz) ^ 2)
+			if r > pad.rOut then
+				continue
+			end
+			-- the column's old top and its material
+			local top, topMaterial = lo.Y, padMaterial
+			for j = size.Y, 1, -1 do
+				local m = materials[i][j][k]
+				local occ = occupancies[i][j][k]
+				if occ > 0 and solidMaterial(m) then
+					top = lo.Y + (j - 1) * VOXEL + occ * VOXEL
+					topMaterial = m
+					break
+				end
+			end
+			local w = smooth((r - pad.rIn) / math.max(pad.rOut - pad.rIn, 1e-3))
+			local h = target + (top - target) * w
+			local fresh = if r <= pad.rIn then padMaterial else topMaterial
+			for j = 1, size.Y do
+				local bottom = lo.Y + (j - 1) * VOXEL
+				local fill = math.clamp((h - bottom) / VOXEL, 0, 1)
+				local m = materials[i][j][k]
+				if fill > 0 then
+					if not solidMaterial(m) or occupancies[i][j][k] <= 0 then
+						materials[i][j][k] = fresh
+					end
+					occupancies[i][j][k] = fill
+				elseif m ~= Enum.Material.Water then
+					materials[i][j][k] = Enum.Material.Air
+					occupancies[i][j][k] = 0
+				end
+			end
+		end
+	end
+	terrain:WriteVoxels(region, VOXEL, materials, occupancies)
+end
+
+local function holder(name: string, cf: CFrame, parent: Instance): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = Vector3.new(0.2, 0.2, 0.2)
+	part.Transparency = 1
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Locked = true
+	part.CFrame = cf
+	part.Parent = parent
+	return part
+end
+
+-- The name of a mesh without Import 3D's additions, or of the "<piece>_Node" Model that keeps it.
+local function meshName(part: Instance): string
+	local function clean(name: string): string
+		return (string.gsub(string.gsub(name, "%.%d+$", ""), "_Node$", ""))
+	end
+	local name = clean(part.Name)
+	local parent = part.Parent
+	if not string.find(name, "__", 1, true) and parent and parent:IsA("Model") then
+		name = clean(parent.Name)
+	end
+	return name
+end
+
+-- Paints the placed model, hides its marker, its shadowless meshes; tags the spinning ones.
+local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Model)
+	KitAssets.paintNamed(model, geo.colors, {}, geo.transparent)
+	local build = `WorldModel_{id}`
+	local spin = geo.spin
+	for _, d in model:GetDescendants() do
+		if not d:IsA("BasePart") then
+			continue
+		end
+		local name = meshName(d)
+		local base = string.match(name, "^(.-)__") or name
+		if string.find(name, "__ref", 1, true) then
+			d.Transparency = 1
+			d.CastShadow = false
+		elseif table.find(geo.shadowless, base) then
+			d.CastShadow = false
+		end
+		if spin and string.sub(base, 1, #spin.prefix) == spin.prefix then
+			d:SetAttribute("Fx", "sail")
+			d:SetAttribute("Build", build)
+			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		end
+	end
+	if spin then
+		-- the axle along Blender y = the frame's Z: the part's local X turned onto it (TownFxController turns the
+		-- sails about the axle's local X)
+		local axle = holder("SailAxle", frame * CFrame.new(pos(spin.p)) * CFrame.Angles(0, math.pi / 2, 0), model)
+		axle:SetAttribute("Fx", "sailAxle")
+		axle:SetAttribute("Build", build)
+		CollectionService:AddTag(axle, BlueprintBuild.FX_TAG)
+	end
+	for _, l in geo.lights do
+		local light = holder("Light", frame * CFrame.new(pos(l.p)), model)
+		local point = Instance.new("PointLight")
+		point.Range = l.range
+		point.Brightness = l.brightness
+		point.Color = Color3.fromHex(l.color)
+		point.Shadows = false
+		point.Parent = light
+		if l.lamp then
+			light:SetAttribute("Fx", "lamp")
+			light:SetAttribute("Build", build)
+			CollectionService:AddTag(light, BlueprintBuild.FX_TAG)
+		end
+	end
+end
+
+local function removeReplaced(root: Instance, p: WorldModels.Placement)
+	local replaces = p.replaces
+	if not replaces then
+		return
+	end
+	local folder = root:FindFirstChild(replaces.folder)
+	if not folder then
+		return
+	end
+	for _, child in folder:GetChildren() do
+		if table.find(replaces.names, child.Name) then
+			child:Destroy()
+		end
+	end
+end
+
+-- Places one model (nil when it is not imported or has no ground under it).
+local function placeOne(entry: any, root: Instance, parent: Instance): Model?
+	local p: WorldModels.Placement = entry.placement
+	local geo: WorldModels.Geo = entry.geo
+	if not TownModels.present(geo.model) then
+		return nil
+	end
+	local template, height = KitAssets.model(geo.model)
+	if not template or height <= 0 then
+		return nil
+	end
+	local base = baseOf(entry)
+	if not base then
+		log:warn("no ground under the world model %s: left out", p.id)
+		return nil
+	end
+	local frame = frameOf(entry.place, base)
+	for _, pad in p.pads do
+		writePad(pad, frame, base)
+	end
+	local lo, hi = geo.box.min, geo.box.max
+	local placed = KitAssets.place({
+		template = template,
+		cframe = frame * CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] })),
+		scale = (hi[3] - lo[3]) / height,
+		extent = height,
+		persistent = p.persistent,
+	}, parent)
+	placed.Name = `WorldModel_{p.id}`
+	placed:SetAttribute("WorldModel", p.id)
+	dress(p.id, geo, frame, placed)
+	if #geo.collide > 0 then
+		local walls = Instance.new("Folder")
+		walls.Name = `WorldModelCollision_{p.id}`
+		walls.Parent = parent
+		TownModels.collide(geo :: any, frame, walls)
+	end
+	removeReplaced(root, p)
+	return placed
+end
+
+-- Places every imported model of the open world into Workspace.World.WorldModels (rebuilt from scratch: idempotent).
+-- Returns how many stand.
+function WorldModelWriter.writeAll(root: Instance, pace: (() -> ())?): number
+	if not WorldLayout.proto then
+		return 0
+	end
+	local old = root:FindFirstChild(WorldModelWriter.FOLDER)
+	if old then
+		old:Destroy()
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = WorldModelWriter.FOLDER
+	folder.Parent = root
+	local count = 0
+	for _, entry in WorldModels.active() do
+		local ok, result = pcall(placeOne, entry, root, folder)
+		if not ok then
+			log:error("world model %s failed: %s", entry.placement.id, tostring(result))
+		elseif result then
+			count += 1
+		end
+		if pace then
+			pace()
+		end
+	end
+	if count > 0 then
+		log:info("%d world models placed", count)
+	end
+	return count
+end
+
+return WorldModelWriter

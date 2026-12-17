@@ -25,6 +25,7 @@
 local Passes = require("../Data/Terrain/Passes")
 local TerrainLayers = require("./TerrainLayers")
 local TunnelWay = require("./TunnelWay")
+local WorldModels = require("./WorldModels")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
 
@@ -924,6 +925,10 @@ function PassTerrain.clearings(mapId: string, on: boolean?): { { number } }
 	end
 	-- S5: and the beaten paths to the tunnels' mouths and their fronts (Logic/TunnelWay)
 	for _, c in TunnelWay.clearings(mapId, on) do
+		table.insert(out, c)
+	end
+	-- 2026-12-17: and round the landmark models standing on the map (Data/WorldModels `clear`)
+	for _, c in WorldModels.clearings(mapId, on) do
 		table.insert(out, c)
 	end
 	return out

@@ -17912,3 +17912,25 @@ Scalone `noc/przelecze-gorne`, `noc/przelecze-tunele`, `noc/laki-miasto` na `ori
 dla tuneli ani dróg do ziemi. `WorldBuilder.buildLate`: filler → przełęcze → ziemie → mapy w tle → tunele. Testy:
 `openworld` (SHUT pusty, 8 dróg między kwadratami), `maproute`/`worldregions` (Go-to głównymi traktami), `tunnelway`
 (tunel jako skrót). TODO w PLAN §13: kopiec przemytników ↔ wylot Ścieżki Przemytników.
+
+## 2026-12-17 noc: punkty orientacyjne krain w otwartym świecie (noc/punkty-orientacyjne)
+
+7 przyjętych modeli z Blendera (PLAN §9) w otwartym świecie (`VaelOpenWorld`; bez przełącznika i bez importu gra bez
+zmian): wiatrak na pagórku na Łąkach (lokalnie −468, −96, przodem do traktu kupieckiego; skrzydła kręci klient,
+`TownFxController` "sail"), Serce Puszczy w Borze (−305, 62, drzwiami do głównego traktu, polana 92), wulkan (świat
+2100, −3600, w górach między Pustkowiami a Szczytami, lawą do miasta), Iglica Wyrmów (1850, −4400, za wschodnim brzegiem
+Szczytów), wieża z bramą w poprzek Wilczego Wąwozu (odc. 10, t 0.3; przejście 16.4), spalony most obok brodu (droga po
+kamieniach brodu, most 28 w lewo; szare belki znikają), Strażnicy u stóp Popielnych Schodów (odc. 2, t 0.66; przejście 17.8).
+Podkładki terenu (pagórek wiatraka, równa polana Serca, stopy wieży i posągów, brzegi pod rampami mostu), światła
+latarni nocą (`lamp`), kolizje niewidzialne `Collide`.
+- Pliki: `tools/kit/world_models.py`, `Data/WorldModels/{init,Types}.luau`, `Data/WorldModels/Models/*.luau`
+  (generowane), `Logic/WorldModels.luau`, `server/World/WorldModelWriter.luau` (nowe); `server/World/WorldBuilder.luau`,
+  `Util/TownModels.luau` (`collide`), `Logic/PassTerrain.luau` i `Logic/MeadowsGen/Nature.luau` (polany modeli),
+  `Data/Terrain/Passes.luau` (kotlina brodu); test `worldmodels.spec` (nowy).
+
+### CO WGRAĆ (Import 3D)
+Z `zespol/swiat/import/` (folder projektu) zaimportować w Studio (Import 3D, wszystkie naraz) 7 plików:
+`world_windmill_01.glb`, `world_heart_tree_01.glb`, `world_volcano_01.glb`, `world_wyrm_spire_01.glb`,
+`world_gorge_tower_01.glb`, `world_burnt_ford_01.glb`, `world_ash_guardians_01.glb`. Potem wkleić
+`tools/studio/sort_imports.luau` do Command Bar: przeniesie je po znaczniku `<nazwa>__ref` do
+`ReplicatedStorage.Assets.Kit.world`. Zapisać miejsce. Modele stoją tylko z atrybutem `VaelOpenWorld = true`.

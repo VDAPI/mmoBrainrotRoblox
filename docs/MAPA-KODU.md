@@ -53,6 +53,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
 - **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.
+  Punkty orientacyjne otwartego świata (modele Blendera `world_*_01`): `Data/WorldModels` → `Logic/WorldModels` →
+  `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`).
 - **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe`, `LookWindow` →
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles`, `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`).

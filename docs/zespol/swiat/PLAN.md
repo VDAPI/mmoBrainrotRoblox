@@ -194,6 +194,12 @@ Kolejność: elementy danej krainy robimy w S4 tej krainy (po szarym terenie, ż
 punkty orientacyjne w S5. Wyjątek: punkty orientacyjne widoczne z miasta (wulkan, szczyty, Iglica w sylwetce) mogą
 iść wcześniej, równolegle z budową miasta.
 
+**Wstawione do gry (2026-12-17, noc/punkty-orientacyjne):** wiatrak, Serce Puszczy, wulkan (v02a), Iglica Wyrmów,
+wieża Wilczego Wąwozu, Spalony Bród i Strażnicy Popielnych Schodów jako `world_*_01` (`Data/WorldModels`, tylko z
+`VaelOpenWorld`, po Import 3D do `Assets.Kit.world`). Miejsca i powody: `Data/WorldModels/init.luau`, `docs/DECYZJE.md`.
+Do zrobienia: zestaw `schody_brama` (portal schodów) dopasowany do terenu przełęczy, kolizja korzeni Serca, wejście
+na Iglicę (dziś tło za krawędzią świata).
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z

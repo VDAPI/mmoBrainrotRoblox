@@ -25,6 +25,7 @@ local FillerWriter = require(script.Parent.FillerWriter)
 local LandWriter = require(script.Parent.LandWriter)
 local PassWriter = require(script.Parent.PassWriter)
 local TunnelWriter = require(script.Parent.TunnelWriter)
+local WorldModelWriter = require(script.Parent.WorldModelWriter)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -438,6 +439,14 @@ function WorldBuilder.buildLate()
 			log:error("open world tunnels failed: %s", tostring(err))
 		end
 	end
+	-- open world: the landmark models of the regions and passes (World/WorldModelWriter) once every terrain stands
+	if WorldLayout.proto then
+		building = "models"
+		local ok, err = pcall(WorldModelWriter.writeAll, root, pacer())
+		if not ok then
+			log:error("open world models failed: %s", tostring(err))
+		end
+	end
 	WorldBuilder.timing.late = os.clock() - lateStarted
 	WorldBuilder.timing.ready = os.clock() - WorldBuilder.timing.started
 	WorldBuilder.auditInvisible(root)
@@ -521,6 +530,13 @@ function WorldBuilder.rebuild(mapId: string): boolean
 		local done, err = pcall(TunnelWriter.writeAll, root, pacer())
 		if not done then
 			log:error("open world tunnels failed after rebuilding %s: %s", mapId, tostring(err))
+		end
+	end
+	if ok and WorldLayout.proto then
+		-- the landmark models' pads came back as the map's own ground (their base heights are kept)
+		local done, err = pcall(WorldModelWriter.writeAll, root, pacer())
+		if not done then
+			log:error("open world models failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
 	if ok then

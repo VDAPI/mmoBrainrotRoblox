@@ -452,6 +452,8 @@ function TownModels.frame(id: string, origin: Vector3): CFrame?
 	return if model then frameOf(model, origin) else nil
 end
 TownModels.pos = pos
+-- 2026-12-17 (World/WorldModelWriter): the invisible collision pieces of a model's `collide` list in `frame`
+TownModels.collide = collision
 function TownModels.paint(colors: { [string]: string }, model: Model)
 	paint({ hide = {}, colors = colors, transparent = {} }, model)
 end

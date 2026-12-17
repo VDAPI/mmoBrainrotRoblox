@@ -120,7 +120,9 @@ local passes: { [string]: Pass } = {
 		reach = { core = 60, fade = 50 },
 		enter = { { 2, 0 }, { 3, 0.6 } },
 		leave = { { 14, 0.4 }, { 15, 0.6 } },
-		hollows = { { at = { 7, 0 }, half = 34, len = 60 } },
+		-- 2026-12-17: wider and longer for the burnt bridge's model beside the ford (Data/WorldModels burnt_ford: its
+		-- axis 28 studs left of the road, its abutments 34..50 studs up and down the way)
+		hollows = { { at = { 7, 0 }, half = 44, len = 100 } },
 		narrows = {
 			{ at = { 4, 0.5 }, half = 12, len = 30 },
 			{ at = { 11, 0.5 }, half = 11, len = 50 },

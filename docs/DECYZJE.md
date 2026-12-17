@@ -8144,3 +8144,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`MapRoute` pomija drogi do ziemi), minimapa pokazuje tylko kwadraty map. Zapisy ziemi: shell + detail na serwerze
   (brak klientowego detalu dla ziem), drzewa tylko shell.
 - 2026-12-17 (mapa S3): mgła na mapie M tylko z `visitedMaps` (miasto i bieżąca mapa zawsze odkryte, bez progu poziomu); poziom przełęczy w `WorldMapView.passes` i `MapRoute.wayLevel` z `Data/WorldWays.minLevel`, a gdy go brak, z poziomu krainy.
+- 2026-12-17 (świat, noc/punkty-orientacyjne): 7 przyjętych punktów orientacyjnych (PLAN §9) jako modele Kit
+  `world_*_01` (`Assets.Kit.world`, `tools/kit/world_models.py` → `Data/WorldModels/Models`), stawiane przez
+  `World/WorldModelWriter` na końcu `buildLate`, tylko z `VaelOpenWorld`; brak modelu w miejscu = cisza (bez ostrzeżeń, bez
+  podkładek terenu). Wysokość: promień w dół na teren pod próbkami (raz na serwer), podkładki terenu `pads` (Read/WriteVoxels).
+- 2026-12-17 (świat): wulkan i Iglica to tła poza chodzonym światem (wulkan w górach fillera między Pustkowiami a
+  Szczytami, lawą do miasta; Iglica za wschodnim brzegiem Szczytów, przodem do końca Popielnych Schodów): bez kolizji
+  (nikt tam nie dojdzie), `ModelStreamingMode.Persistent` (widać je z 1–5 tys. studów, poza promieniem streamingu 512);
+  reszta modeli Atomic. Wulkan nie stoi „w środku” Pustkowi (PLAN tab. 1): środek to Golem Fields z kraterem.
+- 2026-12-17 (świat): Strażnicy Popielnych Schodów bez zestawu `schody_brama` (jego schody i zakręt kłócą się ze
+  schodami terenu przełęczy); Spalony Bród bez posterunku (x < −7.6, y < −42: stałby w ścianie kanionu); kotlina brodu
+  szersza (`Passes.spalony_brod` hollow 34/60 → 44/100), żeby most stał obok drogi, oś mostu 28 studów w lewo od drogi,
+  szare belki zastępcze `PassWriter` znikają, gdy model stoi. Brama wieży: jedyne przejście 16.4 (wing walls w ściany wąwozu).
