@@ -1,0 +1,48 @@
+{
+ "id": "swiat-R07",
+ "tytul": "Otwarty świat: Port Mgieł, gobliny i kultyści",
+ "obszar": "swiat",
+ "data": "2026-12-17",
+ "opis": "3 nowe modele do oceny: miasteczko portowe na Wybrzeżu Mgieł oraz dwa obozy potworów, każdy w stylu swojej frakcji.",
+ "karty": [
+  {
+   "id": "swiat.port-mgiel",
+   "dzial": "Świat",
+   "tytul": "Port Mgieł",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Miasteczko na wodzie: promenada i dwa mola na palach, domy i magazyny na palach, chata rybaka z sieciami, chata kapitana z tablicą rejsów „Wkrótce”, budka Mistrza Wędkarskiego i szkutnik ze statkiem na pochylni. Przy molo cumują dwa statki, a na skalistym cyplu świeci biało‑czerwona latarnia.",
+   "gdzie": "Wybrzeże Mgieł, na południe od Łąk (kraina jeszcze nie zbudowana).",
+   "obrazy": [
+    "port-mgiel.png"
+   ]
+  },
+  {
+   "id": "swiat.oboz-goblinow",
+   "dzial": "Świat",
+   "tytul": "Obóz Goblinów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Chciwi złodzieje pod omszałą skarpą: krzywe chaty z desek i łat, niska palisada połatana kradzionymi gratami, brama z blaszaną koroną, a przed nią wnyki i kosz‑pułapka z monetą. W środku kopiec złota z kielichami i koronami, tron herszta przed norą, kocioł i wózek z łupami.",
+   "gdzie": "Szepczące Łąki.",
+   "obrazy": [
+    "oboz-goblinow.png"
+   ]
+  },
+  {
+   "id": "swiat.osada-kultystow",
+   "dzial": "Świat",
+   "tytul": "Osada Kultystów przy Kurhanie",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Porośnięty kurhan z kamiennym wejściem, krąg rzeźbionych kamieni z ołtarzem, świece i kosze z zielono‑fioletowym ogniem, chaty o dachach jak kaptury. Znaki kultu są wymyślone (Oko w Spirali i trzy inne), bez prawdziwych symboli religijnych i bez krwi.",
+   "gdzie": "Mroczny Bór.",
+   "obrazy": [
+    "osada-kultystow.png"
+   ]
+  }
+ ]
+}
