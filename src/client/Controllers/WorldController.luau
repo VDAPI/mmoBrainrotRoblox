@@ -38,6 +38,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Gate = require(ReplicatedFirst.Gate)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local LightBlend = require(ReplicatedStorage.Shared.Logic.LightBlend)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
@@ -1211,7 +1212,9 @@ function WorldController.Start()
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(function()
 		local mapId = State.Get({ "character", "location", "map" })
 		if type(mapId) == "string" then
+			local probe = FrameProbe.start()
 			applyEnvironment(mapId)
+			FrameProbe.stop("World.applyEnvironment", probe)
 		end
 	end)
 	local initial = State.Get({ "character", "location", "map" })
@@ -1359,6 +1362,7 @@ function WorldController.Start()
 				return
 			end
 			wayClock = 0
+			local probe = FrameProbe.start()
 			local ok, err = pcall(function(): any
 				wayStep()
 				return nil
@@ -1366,6 +1370,7 @@ function WorldController.Start()
 			if not ok then
 				warn("[WorldController] way blend failed:", err)
 			end
+			FrameProbe.stop("World.wayStep", probe)
 		end)
 	end
 end

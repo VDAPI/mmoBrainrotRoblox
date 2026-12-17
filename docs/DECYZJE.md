@@ -8072,3 +8072,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-17 (świat S2, wozy): Oaza Karawan dostaje nowego woźnicę (Tamir) przy zachodnim wejściu; Bogna zostaje na
   Popielnej Drodze (61–69, jej łuk), bo posterunek na jej miejscu byłby dla 45 lvl za trudny do dojścia. Posterunki
   Boru, Pustkowi i Szczytów stoją przy punkcie odrodzenia przy zachodnim wejściu (koło unikania, bez zmian spawnów).
+- 2026-12-17 (noc, wydajność klienta): z prototypem otwartego świata klient generuje listy Buildów wszystkich otwartych
+  map (miasto ~1 s, Bór ~1,8 s czystego Luau) raz, pod ekranem wejścia (pierwszy MapTransition), a nie w klatce, gdy
+  szew wchodzi w `WorldPos.Near`; wejście z prototypem trwa przez to kilka sekund dłużej. Bez prototypu bez zmian.
+- 2026-12-17 (noc, wydajność klienta): ciężkie kroki klienta rozkładane na klatki z budżetem 2–3 ms (zwierzęta Boru
+  i Łąk, pierścień horyzontu, śledzenie nowych potworów, dekoracje 1 kawałek / 1/8 s); TownFx animuje tylko listę
+  części w promieniu (+64 st.) przebudowywaną co 0,25 s. `/walkperf` dopisuje do skoku, które kroki trwały w tej klatce.

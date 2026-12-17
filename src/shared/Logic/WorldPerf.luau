@@ -107,7 +107,7 @@ end
 
 -- Walk sampler -----------------------------------------------------------------------------------------------------
 
-export type Spike = { ms: number, t: number, x: number, y: number, z: number }
+export type Spike = { ms: number, t: number, x: number, y: number, z: number, who: string? }
 export type Row = { t: number, fps: number, memory: number, parts: number, instances: number, x: number, z: number }
 
 export type Walk = {
@@ -124,8 +124,8 @@ function WorldPerf.newWalk(): Walk
 	return { frames = {}, count = 0, time = 0, spikes = {}, spikeCount = 0, rows = {}, distance = 0 }
 end
 
--- One frame of `dt` seconds at (x, y, z), `t` seconds since the start.
-function WorldPerf.frame(w: Walk, dt: number, t: number, x: number, y: number, z: number)
+-- One frame of `dt` seconds at (x, y, z), `t` seconds since the start. True when it was kept as a spike.
+function WorldPerf.frame(w: Walk, dt: number, t: number, x: number, y: number, z: number): boolean
 	w.count += 1
 	w.time += dt
 	if #w.frames < WorldPerf.MAX_FRAMES then
@@ -135,7 +135,18 @@ function WorldPerf.frame(w: Walk, dt: number, t: number, x: number, y: number, z
 		w.spikeCount += 1
 		if #w.spikes < WorldPerf.MAX_SPIKES then
 			table.insert(w.spikes, { ms = dt * 1000, t = t, x = x, y = y, z = z })
+			return true
 		end
+	end
+	return false
+end
+
+-- What ran in the frame of the spike `frame` just kept (it returned true): client Util/FrameProbe's line,
+-- "TownDetail.prepare 812 ms, Decor.update 4 ms"; the summary prints it after the spike.
+function WorldPerf.blame(w: Walk, who: string)
+	local last = w.spikes[#w.spikes]
+	if last then
+		last.who = who
 	end
 end
 
@@ -207,6 +218,7 @@ function WorldPerf.summary(w: Walk, proto: boolean): { string }
 		table.insert(
 			lines,
 			string.format("%s spike %.0f ms at %.0f s, (%.0f, %.0f, %.0f)", WorldPerf.PREFIX, s.ms, s.t, s.x, s.y, s.z)
+				.. (if s.who then ` | {s.who}` else "")
 		)
 	end
 	for i, r in w.rows do

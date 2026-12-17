@@ -4,6 +4,8 @@
 -- Logic/WorldPerf.SPIKE_MS with the character's position) and once a second FPS, client memory, the parts streamed in
 -- and the position. On stop the summary (FPS p50/p5, spikes, memory, parts) goes to the console (F9), every line
 -- starting with "[S1 pomiar]". Off: one event listener, nothing per frame.
+-- Night perf pass: while on, Util/FrameProbe is on too; a spike prints at once which timed client steps ran in its
+-- frame ("[S1 pomiar] spike 812 ms (x, z): TownDetail.prepare 790 ms, ...") and the summary's spike lines end with it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Net = require(ReplicatedStorage.Shared.Net)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPerf = require(ReplicatedStorage.Shared.Logic.WorldPerf)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
 local WalkPerfController = {
 	Name = "WalkPerfController",
@@ -51,6 +54,7 @@ local function stop()
 		c:Disconnect()
 	end
 	table.clear(connections)
+	FrameProbe.setOn(false)
 	local w = walk
 	walk = nil
 	if not w then
@@ -68,6 +72,7 @@ local function start()
 	end
 	local w = WorldPerf.newWalk()
 	walk = w
+	FrameProbe.setOn(true)
 	-- one count at the start, then the events keep it (no walk over Workspace every second)
 	parts = 0
 	for _, d in Workspace:GetDescendants() do
@@ -98,7 +103,16 @@ local function start()
 		RunService.RenderStepped:Connect(function(dt: number)
 			local t = os.clock() - started
 			local p = position()
-			WorldPerf.frame(w, dt, t, p.X, p.Y, p.Z)
+			if WorldPerf.frame(w, dt, t, p.X, p.Y, p.Z) then
+				-- the steps that ended since the previous frame began (a few ms of slack for the frame's own order)
+				local who = FrameProbe.blame(dt + 0.005)
+				if who then
+					WorldPerf.blame(w, who)
+					print(
+						string.format("%s spike %.0f ms (%.0f, %.0f): %s", WorldPerf.PREFIX, dt * 1000, p.X, p.Z, who)
+					)
+				end
+			end
 			secondFrames += 1
 			secondTime += dt
 			if t >= nextRow then

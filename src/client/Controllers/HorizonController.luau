@@ -4,6 +4,8 @@
 -- landmarks, ReplicatedStorage.Assets.Kit) among them. Rebuilt when the map, the phase or the graphics level changes;
 -- the low level gets the coarse ring. Looks only. Open world S1: pieces over the neighbour map or a walked way are left
 -- out, and a walk across (no loading screen) swaps the ring at once.
+-- Night perf pass: the ring is built over a few frames (BUILD_BUDGET seconds of part creation per frame; a ring is
+-- ~150-450 parts and a few landmark clones), so the walk across a seam does not build it in one frame.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -12,6 +14,7 @@ local Horizons = require(ReplicatedStorage.Shared.Data.Horizons)
 local HorizonGen = require(ReplicatedStorage.Shared.Logic.HorizonGen)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local State = require(script.Parent.Parent.UI.State)
 local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 
@@ -24,6 +27,7 @@ local folder: Folder
 local shown: string? = nil -- "<map>|<low>" being shown
 
 local CHECK_EVERY = 1
+local BUILD_BUDGET = 0.002
 local COVER_PAD = 40 -- studs between a horizon piece and the neighbour's land or a way (open world S1)
 
 local function low(): boolean
@@ -102,7 +106,9 @@ local function clear()
 	shown = nil
 end
 
-local function build(mapId: string, isLow: boolean)
+-- Builds the ring of `mapId` for the key `key` (= `shown`), yielding a frame whenever BUILD_BUDGET is spent; stops when
+-- `shown` changes meanwhile (a clear).
+local function build(mapId: string, isLow: boolean, key: string)
 	local map = Maps.get(mapId)
 	local def = Horizons.get(mapId)
 	if not map or not def then
@@ -111,11 +117,28 @@ local function build(mapId: string, isLow: boolean)
 	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 	local model = Instance.new("Model")
 	model.Name = `Horizon_{mapId}`
+	model.Parent = folder
+	local started = os.clock()
+	local probe = FrameProbe.start()
+	-- true when the build should go on (after a frame's yield when the budget is spent)
+	local function pace(): boolean
+		if os.clock() - started < BUILD_BUDGET then
+			return true
+		end
+		FrameProbe.stop("Horizon.build", probe)
+		task.wait()
+		started = os.clock()
+		probe = FrameProbe.start()
+		return shown == key and model.Parent == folder
+	end
 	for _, piece in HorizonGen.pieces(mapId, isLow) do
 		-- open world S1: no painted land over the neighbour map or a walked way (Logic/WorldRegions.covered)
 		local pad = math.max(piece.sx, piece.sz) / 2 + COVER_PAD
 		if not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
 			part(piece, origin).Parent = model
+		end
+		if not pace() then
+			return
 		end
 	end
 	for _, mark in def.landmarks do
@@ -137,8 +160,11 @@ local function build(mapId: string, isLow: boolean)
 				smoke(copy, isLow)
 			end
 		end
+		if not pace() then
+			return
+		end
 	end
-	model.Parent = folder
+	FrameProbe.stop("Horizon.build", probe)
 end
 
 local function check()
@@ -157,7 +183,7 @@ local function check()
 	end
 	clear()
 	shown = key
-	build(mapId, isLow)
+	build(mapId, isLow, key)
 end
 
 function HorizonController.Init(registry)

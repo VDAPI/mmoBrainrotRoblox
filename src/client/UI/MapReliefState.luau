@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
 local scope = Fusion.scoped(Fusion)
 
@@ -219,7 +220,9 @@ local function onFrame()
 	end
 	entry.job = nil
 	entry.urgent = false
+	local probe = FrameProbe.start()
 	publish(entry, job)
+	FrameProbe.stop("MapRelief.publish", probe)
 	local k = table.find(MapReliefState.SIZES, job.size)
 	local limit = if k then MapReliefState.SHARPEN[k] else nil
 	if limit and not entry.failed and entry.side == job.size and entry.work / (job.size * job.size) < limit then

@@ -23,6 +23,7 @@ local LightBudget = require(script.Parent.Parent.Util.LightBudget)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
 local RegionLightController = {
 	Name = "RegionLightController",
@@ -262,12 +263,14 @@ function RegionLightController.Start()
 			return
 		end
 		elapsed = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			update()
 		end)
 		if not ok then
 			warn(`[RegionLightController] {err}`)
 		end
+		FrameProbe.stop("RegionLight.update", probe)
 	end)
 end
 

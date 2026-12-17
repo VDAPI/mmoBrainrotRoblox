@@ -23,6 +23,7 @@ local Spring = require(ReplicatedStorage.Shared.Logic.TownGen.Spring)
 local State = require(script.Parent.Parent.UI.State)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
 local CitySeasonController = {
 	Name = "CitySeasonController",
@@ -74,14 +75,31 @@ local function clear()
 	shown = nil
 end
 
+-- Night perf pass: the spring lists are pure and the same every time (per detail level): generated once (~20 ms),
+-- not on every walk back into the city.
+local springCache: { [boolean]: { builds: { any }, petals: { any } } } = {}
+
+local function springLists(low: boolean): { builds: { any }, petals: { any } }
+	local cached = springCache[low]
+	if not cached then
+		cached = {
+			builds = Spring.all(Town.city, TownTerrain.heightAt, low) :: any,
+			petals = Spring.petals(Town.city, TownTerrain.heightAt, low) :: any,
+		}
+		springCache[low] = cached
+	end
+	return cached :: any
+end
+
 local function buildSpring(at: Vector3, low: boolean)
 	local myToken = token
-	local builds = Spring.all(Town.city, TownTerrain.heightAt, low)
+	local lists = springLists(low)
+	local builds = lists.builds
 	-- the first frame: the maypole and the wreath (Spring.all puts them first)
 	for i = 1, math.min(2, #builds) do
 		BlueprintBuild.build(builds[i] :: any, at, ALL_LODS, folder)
 	end
-	for _, p in Spring.petals(Town.city, TownTerrain.heightAt, low) do
+	for _, p in lists.petals do
 		local h = holder("Petals", Vector3.new(14, 1, 14), CFrame.new(at + Vector3.new(p.x, p.y, p.z)))
 		local e = Instance.new("ParticleEmitter")
 		e.Shape = Enum.ParticleEmitterShape.Box
@@ -207,12 +225,14 @@ function CitySeasonController.Start()
 		sinceFollow += dt
 		if sinceCheck >= CHECK then
 			sinceCheck = 0
+			local probe = FrameProbe.start()
 			local ok, err = pcall(function()
 				check()
 			end)
 			if not ok then
 				warn(`[CitySeasonController] {err}`)
 			end
+			FrameProbe.stop("CitySeason.check", probe)
 		end
 		if sinceFollow >= FOLLOW then
 			sinceFollow = 0

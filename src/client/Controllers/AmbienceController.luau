@@ -31,6 +31,7 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
 local AmbienceController = {
 	Name = "AmbienceController",
@@ -397,12 +398,14 @@ function AmbienceController.Start()
 		end
 		local elapsed = accumulator
 		accumulator = 0
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			step(elapsed)
 		end)
 		if not ok then
 			warn(`[AmbienceController] {err}`)
 		end
+		FrameProbe.stop("Ambience.step", probe)
 	end)
 end
 

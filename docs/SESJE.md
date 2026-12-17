@@ -17814,3 +17814,13 @@ przycisków krain zamiast listy na PC. s3-minimapa: warstwa świata w tarczy (Lo
 z nazwą na krawędzi, nazwa krainy 3 s po wejściu, jeden limit 5 strzałek na krawędzi. s3-trasa: MapRoute.route po
 drogach i przełęczach, marsz przez granice bez zatrzymania, pasek „km · min”, ostrzeżenie o poziomie krainy, „Wóz”
 prowadzi do woźnicy. Na później: RegionWatcher nie zapisuje visitedMaps przy przejściu pieszo (wątek świata), malowana mapa.
+## 2026-12-17 noc: skoki klatek klienta w otwartym świecie (noc/wydajnosc)
+- Pomiar w Lune: pierwsza generacja `WorldGen.get(map).all()` 0,4–1,8 s (Bór), `TownGen.all` miasta ~0,9 s (bez cache),
+  `RegionTerrain.get` ~25 ms na krainę, `TownTerrain` pierwsze wywołania ~0,5 s. Spacer przez szew odpalał generację
+  w jednej klatce (`TownDetailController.prepare` z `WorldPos.Near`), co pasuje do klatki 2,3 s.
+- Zmiany: rozgrzewka otwartych map pod ekranem wejścia (TownDetail), rozkładanie na klatki (WorldLife, MeadowsLife,
+  Horizon, MonsterView, Decor), listy „blisko” w TownFx, cache list wiosny w CitySeason, `Util/FrameProbe` + linia
+  winowajcy skoku w `/walkperf` (`Logic/WorldPerf.blame`).
+- Pliki: `client/Util/FrameProbe.luau` (nowy), `client/Controllers/{TownDetail,WorldLife,MeadowsLife,Horizon,
+  MonsterView,Decor,TownFx,CitySeason,WalkPerf,World,WorldPos,Ambience,RegionLight,FrostWeather}Controller.luau`,
+  `client/UI/{MapReliefState,Screens/Hud/Minimap}.luau`, `shared/Logic/WorldPerf.luau`, `docs/zespol/swiat/S1-POMIAR.md`.

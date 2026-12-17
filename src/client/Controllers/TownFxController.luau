@@ -26,6 +26,9 @@
 -- Parts are anchored: all motion is a local CFrame from the remembered base, nothing is replicated.
 -- W29: lamp lights go through Util/LightBudget (the nearest few on, RegionLightController); flags, flickering lights
 -- and water shimmer move only within the graphics level's `fxRadius` of the camera.
+-- Night perf pass (open world: every region's Fx parts stream in at once): the per-frame loops run over short lists
+-- of what lies within its radius + NEAR_PAD of the camera, rebuilt every NEAR_EVERY seconds, not over every tagged
+-- part; the radius checks inside stay as they were.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +38,7 @@ local Workspace = game:GetService("Workspace")
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
+local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local LightBudget = require(script.Parent.Parent.Util.LightBudget)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -83,6 +87,20 @@ local heartLights: { [PointLight]: number } = {}
 local HEART_PERIOD = 2.4
 local forges: { [ParticleEmitter]: number } = {}
 local slowClock = 0
+
+-- Night perf pass: the parts each per-frame loop looks at (within its radius + NEAR_PAD of the camera).
+local NEAR_EVERY = 0.25
+local NEAR_PAD = 64 -- studs the camera may move between two rebuilds (a gallop covers ~10)
+local nearClock = -math.huge
+local near: { [string]: { any } } = {
+	flags = {},
+	flickers = {},
+	shimmers = {},
+	hearts = {},
+	pulses = {},
+	crusts = {},
+	breathers = {},
+}
 
 local function emitter(parent: Instance, props: { [string]: any }): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
@@ -545,8 +563,9 @@ end
 local function animateLava(now: number, at: Vector3)
 	if next(hearts) or next(heartLights) then
 		local beat = math.clamp(heartbeat(now), 0, 1)
-		for part, color in hearts do
-			if (part.Position - at).Magnitude < LAVA_RADIUS * 2 then
+		for _, part in near.hearts do
+			local color = hearts[part]
+			if color and (part.Position - at).Magnitude < LAVA_RADIUS * 2 then
 				part.Color = color:Lerp(Color3.new(0, 0, 0), (1 - beat) * 0.5)
 			end
 		end
@@ -554,20 +573,23 @@ local function animateLava(now: number, at: Vector3)
 			light.Brightness = base * (0.45 + 0.55 * beat)
 		end
 	end
-	for part, phase in pulses do
-		if (part.Position - at).Magnitude < LAVA_RADIUS then
+	for _, part in near.pulses do
+		local phase = pulses[part]
+		if phase and (part.Position - at).Magnitude < LAVA_RADIUS then
 			local k = 0.5 + 0.5 * math.sin(now * 0.9 + phase)
 			part.Color = LAVA_DARK:Lerp(LAVA_BRIGHT, math.clamp(k * 0.8 + 0.2 * math.noise(now * 0.7, phase), 0, 1))
 		end
 	end
-	for part, crust in crusts do
-		if (crust.base.Position - at).Magnitude < LAVA_RADIUS then
+	for _, part in near.crusts do
+		local crust = crusts[part]
+		if crust and (crust.base.Position - at).Magnitude < LAVA_RADIUS then
 			local off = ((now * 0.7 + crust.phase * 3) % 8) - 4
 			part.CFrame = crust.base * CFrame.new(0, 0, off)
 		end
 	end
-	for part, b in breathers do
-		if (part.Position - at).Magnitude < LAVA_RADIUS * 2 then
+	for _, part in near.breathers do
+		local b = breathers[part]
+		if b and (part.Position - at).Magnitude < LAVA_RADIUS * 2 then
 			local k = 0.55 + 0.45 * math.sin(now * 0.8 + b.phase)
 			part.Color = b.color:Lerp(Color3.new(0, 0, 0), (1 - k) * 0.6)
 		end
@@ -771,12 +793,55 @@ local function focus(): Vector3
 	return if camera then camera.Focus.Position else Vector3.zero
 end
 
+-- Keys of `source` whose point (`at` of the key and value; nil = always) is within `radius` + NEAR_PAD of `from`.
+local function collect(list: { any }, source: { [any]: any }, radius: number, from: Vector3, at: (any, any) -> Vector3?)
+	table.clear(list)
+	local reach = radius + NEAR_PAD
+	for key, value in source do
+		local p = at(key, value)
+		if not p or (p - from).Magnitude <= reach then
+			table.insert(list, key)
+		end
+	end
+end
+
+local function partAt(part: BasePart, _value: any): Vector3?
+	return part.Position
+end
+
+local function baseAt(_part: BasePart, value: { base: CFrame }): Vector3?
+	return value.base.Position
+end
+
+local function lightAt(light: PointLight, _value: any): Vector3?
+	local holder = light.Parent
+	return if holder and holder:IsA("BasePart") then holder.Position else nil
+end
+
+local function rebuildNear(at: Vector3, reach: number, flagReach: number)
+	collect(near.flags, flags, flagReach, at, baseAt)
+	collect(near.flickers, flickers, reach, at, lightAt)
+	collect(near.shimmers, shimmers, reach, at, partAt)
+	collect(near.hearts, hearts, LAVA_RADIUS * 2, at, partAt)
+	collect(near.pulses, pulses, LAVA_RADIUS, at, partAt)
+	collect(near.crusts, crusts, LAVA_RADIUS, at, baseAt)
+	collect(near.breathers, breathers, LAVA_RADIUS * 2, at, partAt)
+end
+
 local function animate(now: number)
 	local at = focus()
 	-- W29: flags, flickers and water shimmer only near the camera (Config.Graphics.levels[*].fxRadius)
 	local reach = GraphicsLevel.get(State.Get({ "account", "settings", "quality" })).fxRadius
 	local flagReach = math.min(FLAG_RADIUS, reach)
-	for part, flag in flags do
+	if now - nearClock >= NEAR_EVERY then
+		nearClock = now
+		rebuildNear(at, reach, flagReach)
+	end
+	for _, part in near.flags do
+		local flag = flags[part]
+		if not flag then
+			continue
+		end
 		local base = flag.base
 		if (base.Position - at).Magnitude > flagReach then
 			continue
@@ -801,8 +866,9 @@ local function animate(now: number)
 			part.CFrame = turn * (offset :: CFrame)
 		end
 	end
-	for light, flicker in flickers do
-		if not light.Enabled then
+	for _, light in near.flickers do
+		local flicker = flickers[light]
+		if not flicker or not light.Enabled then
 			continue
 		end
 		local holder = light.Parent
@@ -811,8 +877,9 @@ local function animate(now: number)
 		end
 		light.Brightness = flicker.base * (0.85 + 0.3 * math.noise(now * 3, flicker.phase, 0.5))
 	end
-	for part, base in shimmers do
-		if (part.Position - at).Magnitude > reach then
+	for _, part in near.shimmers do
+		local base = shimmers[part]
+		if not base or (part.Position - at).Magnitude > reach then
 			continue
 		end
 		part.Transparency = math.clamp(base + 0.08 * math.sin(now * 2.2 + part.Position.X), 0, 1)
@@ -866,12 +933,14 @@ function TownFxController.Start()
 	local nightCheck = 0
 	RunService.Heartbeat:Connect(function(dt: number)
 		local now = os.clock()
+		local probe = FrameProbe.start()
 		local ok, err = pcall(function()
 			animate(now)
 		end)
 		if not ok then
 			warn(`[TownFxController] {err}`)
 		end
+		FrameProbe.stop("TownFx.animate", probe)
 		nightCheck += dt
 		if nightCheck >= 0.5 or #nightQueue > 0 then
 			if nightCheck >= 0.5 then

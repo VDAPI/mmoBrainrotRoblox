@@ -27,6 +27,11 @@ longest run … s (mapa) | memory … MB (TerrainVoxels …, PhysicsParts …, �
 klienta (F9 → Client), linie `[S1 pomiar]`: FPS p50 / p5 / średnia, najdłuższa klatka, liczba skoków > 50 ms i 10
 najgorszych z pozycją, pamięć klienta min..max, części w Workspace (streaming) min..max, co 5 s wiersz z pozycją.
 
+Skoki z winowajcą (noc 2026-12-17): przy każdym skoku w trakcie marszu konsola klienta dostaje linię
+`[S1 pomiar] spike 83 ms (x, z): TownDetail.build 41 ms, Horizon.build 3 ms, …` (kroki klienta zmierzone
+`Util/FrameProbe` w tej klatce, ≥ 1 ms); w podsumowaniu linia `spike` kończy się tym samym po `|`. Brak dopisku = skok
+poza mierzonymi krokami (silnik: streaming, fizyka, render, GC, teleport testu).
+
 Trasa: spawn → Brama Kupiecka (wschód) → kanion → Łąki ~200 studów w głąb → z powrotem → Brama Wąwozu (NW) → Wilczy
 Wąwóz → Mroczny Bór ~200 studów → z powrotem. Ta sama trasa z prototypem włączonym i wyłączonym (tam: portale).
 
