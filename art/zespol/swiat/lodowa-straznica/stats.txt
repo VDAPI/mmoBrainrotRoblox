@@ -1,0 +1,26 @@
+v01 tris=17698 zmax=73.0 x=-52..88 y=-31..64
+straz_belki 1164
+straz_dach 38
+straz_deski 354
+straz_drewno 228
+straz_fuga 144
+straz_futro 64
+straz_herb 864
+straz_k_dark 2088
+straz_k_light 3060
+straz_k_mid 1288
+straz_k_v 1248
+straz_listwy 48
+straz_lod 1520
+straz_lod2 108
+straz_lod_blask 828
+straz_metal 1508
+straz_ogien 208
+straz_okno 84
+straz_plomien 80
+straz_plotno 20
+straz_skala 74
+straz_skala2 114
+straz_snieg 2046
+straz_szczelina 288
+straz_sztandar 232
