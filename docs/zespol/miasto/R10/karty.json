@@ -1,0 +1,29 @@
+{
+ "id": "miasto-R10",
+ "tytul": "Miasto R10: nowe domy i zapełnienie pustych miejsc",
+ "obszar": "miasto",
+ "data": "2026-12-18",
+ "opis": "Twoje uwagi: domy mogą być lepsze, za dużo pustych miejsc. Zamiast starych domów z klocków proponuję domy na poziomie karczmy i ratusza oraz małe scenki do pustych trawników.",
+ "karty": [
+  {"id": "miasto.kamienice", "tytul": "Kamienice mieszczan", "wersja": "v3",
+   "opis": "Rząd trzech kamienic do ulic i Rynku: trzypiętrowa, dwupiętrowa z facjatą i wąska z wykuszem. Kamienny parter z łukowymi drzwiami i witrynami, wyżej mur pruski na wysuniętych piętrach, czerwona dachówka, skrzynki z kwiatami, okiennice, szyld szewca. Każdy dom ma inny tynk (krem, ochra, szaroniebieski).",
+   "zmiana": "Krytyk zatrzymał v1: szczebliny okien układały się w krzyże. Teraz okna mają dwa pionowe szczebliny, domy różne kolory tynku, a boki i tył też mają mur pruski z oknami.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R10/kamienice/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: zamiast obecnych domów mieszczańskich (2 i 3 piętra) przy ulicach i Rynku."},
+  {"id": "miasto.domy-rzemieslnikow", "tytul": "Chata i warsztat", "wersja": "v3",
+   "opis": "Chata pod strzechą z facjatą, ławką, płotkiem z grządką i drewnem pod okapem oraz warsztat stolarza i bednarza z bramą na deskach, daszkiem nad stanowiskiem, beczkami, kozłem z piłą i szyldem z toporem.",
+   "zmiana": "Krytyk dał v1 4,0. Dopracowane: ciemniejsza strzecha z warstwami, wyższy okap i jaśniejszy front chaty, mech pasami wzdłuż okapu, większy szyld.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R10/domy-rzemieslnikow/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: dolne miasto i przedmieścia, zamiast obecnych chat i warsztatów."},
+  {"id": "miasto.dom-patrycjusza", "tytul": "Kamienica kupiecka i dom z wieżą", "wersja": "v3",
+   "opis": "Bogata kamienica kupca z kamiennym portalem, balkonem z tarczą z kluczem, murem pruskim i wysokim łupkowym szczytem oraz dom narożny z okrągłą wieżą na całą wysokość, stożkowym dachem i drzwiami u stopy wieży.",
+   "zmiana": "Krytyk zatrzymał v1 za krzyże w oknach i w belkach szczytu. Usunięte; wieżyczkę na wsporniku zastąpiła pełna wieża narożna.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R10/dom-patrycjusza/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: górne miasto i pierzeje Rynku; dom z wieżą na skrzyżowaniach."},
+  {"id": "miasto.zapelniacze", "tytul": "Scenki do pustych miejsc", "wersja": "v3",
+   "opis": "8 małych scenek (do 12×12 studów) na puste trawniki i rogi placów: studnia na korbę, sznury z praniem, stos drewna z pniakiem, ogródek ze strachem na wróble, wóz z sianem, gołębnik, warsztat pod płótnem, kurnik z kurami.",
+   "zmiana": "Z dwóch zestawów wybrane 8 najlepszych; odpadła kamienna latarnia, bo wyglądała jak kapliczka. Poprawione podłoże (bez podstawek), brud przy ziemi, jaśniejsze siano.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R10/zapelniacze/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: generator wstawi je w puste miejsca między domami."}
+ ]
+}
