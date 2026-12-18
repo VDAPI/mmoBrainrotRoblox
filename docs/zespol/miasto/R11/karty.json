@@ -1,0 +1,24 @@
+{
+ "id": "miasto-R11",
+ "tytul": "Miasto R11: nabrzeże, ogrody podwórek, schody na mur",
+ "obszar": "miasto",
+ "data": "2026-12-18",
+ "opis": "Po R10 w mieście najbardziej rzucały się w oczy puste brzegi rzeki, gołe podwórka z ziemią pod murem i długi mur, który od środka jest płaską ścianą. Trzy zestawy na te miejsca.",
+ "karty": [
+  {"id": "miasto.nabrzeze", "tytul": "Nabrzeże nad rzeką", "wersja": "v7",
+   "opis": "Pięć osobnych modeli nad wodę: drewniany pomost na palach z poręczą i latarnią, kamienne schody do wody z glonami na dolnych stopniach, kryta barka z ławkami i drągiem, żuraw portowy ze skrzynią na zawiesiu i skrzyniami u stopy oraz pachoły z liną.",
+   "zmiana": "Krytyk zatrzymał wcześniejsze wersje: żuraw i latarnia wyglądały jak szubienica, listwy na skrzyni i świecące spoiny przyczółka układały się w krzyż. Wszystko usunięte; żuraw stoi teraz osobno na krawędzi ze skośnym wysięgnikiem.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R11/nabrzeze/v7_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: brzegi rzeki w mieście, przy mostach i Wyspie Sukiennic."},
+  {"id": "miasto.ogrody", "tytul": "Zieleń podwórek", "wersja": "v5",
+   "opis": "Sześć modeli na gołe podwórka: strzyżony żywopłot w modułach po 8 studów, klomb z kwiatami w kamiennym obrzeżu, pergola z różami i latarenką, jabłoń, grządki w plecionce z wikliny i kompostownik. Każdy stoi na kawałku darni, która zakrywa ziemię.",
+   "zmiana": "Dopracowane po krytyku: żywopłot był jak zielona skrzynia, jabłoń jak lizak, a zegar słoneczny w klombie wyglądał jak krzyż (usunięty). Ciemniejsze, mniej kreskówkowe zielenie, darń o nieregularnym brzegu.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R11/ogrody/v5_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: podwórka za domami i puste miejsca pod murem."},
+  {"id": "miasto.baszta-schody", "tytul": "Schody na mur z wieżyczką i wartownia", "wersja": "v4",
+   "opis": "Kamienne schody zawracające na chodnik muru, z podestem w połowie i okrągłą wieżyczką strażniczą ze świecącą izbą i stożkowym dachem, plus osobna drewniana wartownia przy murze: daszek z gontu, stojak z włóczniami, kosz z ogniem, latarnie.",
+   "zmiana": "Po krytyku: proste poręcze zamiast krzywych, cieplejszy i ciemniejszy kamień niż mur, niższy płomień, stojak z włóczniami widoczny przy drugiej latarni. Stopnie da się przejść postacią.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R11/baszta-schody/v4_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: przy murze od środka miasta, kilka miejsc wejścia na mur."}
+ ]
+}
