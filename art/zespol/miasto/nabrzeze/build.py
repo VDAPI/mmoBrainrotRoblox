@@ -1,0 +1,1677 @@
+"""Nabrzeze (miasto.nabrzeze, R11): a riverside set for the town of the Two Banks.
+
+Five separate models, each its own GLB with its own pivot (brief R11 point 1, prefix `nabrz`):
+    pomost  - pier, ~8 x 16, water level = Z 0, deck top = Z 1.5
+    schody  - stone stairs down to the water, width 8, drop 4 (top Z 4 -> landing Z 0.4)
+    lodz    - flat-bottomed boat, ~4 x 12, waterline = Z 0
+    zuraw   - wooden unloading crane, height ~14, with crates (pivot on the bank, Z 0 = ground)
+    slupki  - mooring bollards with rope (pivot on the bank, Z 0 = ground)
+
+v1: timber quay. Pier of old planks on piles, perpendicular stone stairs with cheek walls, pointed punt with cargo,
+    post-and-jib crane with a windlass, three timber bollards with rope swags.
+v2: stone quay with a low wall (murek). Masonry jetty with a parapet and a lantern pillar, stairs running along the
+    quay wall behind a stepped parapet, square-ended barge with a canvas canopy, treadwheel crane house (stone ground
+    floor, timber-framed upper floor, red tile roof), cast-iron and stone bollards on a granite kerb.
+
+1 Blender unit = 1 stud, Z up, front = -Y (the water side). GLB exported Y up (Blender (x, y, z) -> GLB (x, z, -y)).
+Meshes: `nabrz_<model>_<material>__<RobloxMaterial>`, one mesh per material, colour in the material, no textures.
+Water is NOT in the models; the renders add it (and the quay wall, terrain, houses) as render-only geometry.
+
+    python3 art/zespol/miasto/nabrzeze/build.py --variant 1|2 [--render 1,2,3] [--samples 20] [--no-glb]
+"""
+import bpy, bmesh, sys, os, math, random
+from contextlib import contextmanager
+from mathutils import Vector, Matrix, Euler, noise
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+
+
+def arg(name, default=None):
+    if name in argv:
+        return argv[argv.index(name) + 1]
+    return default
+
+
+VAR = arg('--variant', '1')
+V2 = VAR == '2'
+RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
+SAMPLES = int(arg('--samples', '20'))
+VERSION = 'v' + VAR
+EXPORT = '--no-glb' not in argv
+LIMIT = 2500
+rng = random.Random(1100 + int(VAR))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+
+def srgb(h):
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+# ------------------------------------------------------------------------------------------------ materials
+MATS, RBX = {}, {}
+
+
+def mat(name, rbx, hexc, rough=0.85, metal=0.0, emit=None, strength=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Base Color'].default_value = (*srgb(hexc), 1)
+    p.inputs['Roughness'].default_value = rough
+    p.inputs['Metallic'].default_value = metal
+    if emit:
+        p.inputs['Emission Color'].default_value = (*srgb(emit), 1)
+        p.inputs['Emission Strength'].default_value = strength
+    m.diffuse_color = (*srgb(hexc), 1)
+    MATS[name], RBX[name] = m, rbx
+
+
+# STYL C palette (docs/wyglad/STYL.md); only the lanterns / windows are bright and saturated
+mat('belki', 'Wood', '#3B2A1F', 0.82)
+mat('drewno', 'Wood', '#5C4433', 0.85)
+mat('drewno_stare', 'Wood', '#6B5B4B', 0.9)        # weathered grey-brown (piles, posts)
+mat('deski', 'WoodPlanks', '#5C4433', 0.88)
+mat('deski_ciemne', 'WoodPlanks', '#46352A', 0.9)
+mat('deski_szare', 'WoodPlanks', '#6B5B4B', 0.9)
+mat('mokre', 'Wood', '#2A2520', 0.6)               # wet dark wood at the waterline
+mat('smola', 'SmoothPlastic', '#1F1C1A', 0.55)     # tarred hull bottom
+mat('drzwi', 'WoodPlanks', '#2E2017', 0.88)
+mat('okiennice', 'WoodPlanks', '#2F4652', 0.85)
+mat('tynk', 'Plaster', '#CFC7B6', 0.92)
+mat('dachowka', 'Slate', '#6E3B30', 0.86)          # red-brown tile (ordinary buildings)
+mat('dachowka_listwy', 'Slate', '#4F2A22', 0.86)   # tile courses (roof x0.72)
+mat('kamien', 'Slate', '#8E8C88', 0.88)
+mat('kamien_ciemny', 'Slate', '#5E5C59', 0.9)
+mat('kamien_jasny', 'Slate', '#A7A49D', 0.86)
+mat('kamien_mokry', 'Slate', '#46443F', 0.55)      # wet stone at the waterline
+mat('bruk', 'Cobblestone', '#7E7B76', 0.9)
+mat('mech', 'Grass', '#4A5E34', 0.95)
+mat('metal', 'SmoothPlastic', '#1E1E22', 0.45, 0.8)
+mat('zelazo', 'Metal', '#2C2D33', 0.5, 0.75)
+mat('rdza', 'CorrodedMetal', '#4A3328', 0.8, 0.4)
+mat('lina', 'Fabric', '#7A6A52', 0.95)
+mat('plotno', 'Fabric', '#A89A7C', 0.98)
+mat('plotno_ciemne', 'Fabric', '#7E7058', 0.98)
+mat('siec', 'Fabric', '#4E4A3E', 0.98)
+mat('worek', 'Fabric', '#8C7A5A', 0.98)
+mat('sloje', 'Wood', '#9A7E5E', 0.9)
+mat('ryba', 'SmoothPlastic', '#8A9098', 0.5)
+mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 3.2)
+
+# ------------------------------------------------------------------------------------------------ accumulators
+GEO = {}            # (model, material) -> [verts, faces]
+CTX = [Matrix()]
+GRP = ['misc']
+LIGHTS = {}         # model -> [local positions of Neon lanterns]
+
+
+@contextmanager
+def frame(M):
+    CTX.append(CTX[-1] @ M)
+    try:
+        yield
+    finally:
+        CTX.pop()
+
+
+def put(m, verts, faces):
+    g = GEO.setdefault((GRP[0], m), [[], []])
+    off = len(g[0])
+    M = CTX[-1]
+    g[0].extend(M @ Vector(v) for v in verts)
+    g[1].extend([i + off for i in f] for f in faces)
+
+
+def put_bm(m, bm, recalc=True):
+    if recalc:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.verts.index_update()
+    put(m, [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+
+
+def xform(loc=(0, 0, 0), rot=(0, 0, 0), scale=None):
+    M = Matrix.Translation(Vector(loc)) @ Euler(rot).to_matrix().to_4x4()
+    if scale is not None:
+        M = M @ Matrix.Diagonal((*scale, 1))
+    return M
+
+
+def box(m, loc, size, rot=(0, 0, 0), bottom=True):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    if not bottom:
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context='FACES_ONLY')
+    bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=xform(loc, rot), verts=bm.verts)
+    put_bm(m, bm, recalc=bottom)
+
+
+def bx(m, x0, x1, y0, y1, z0, z1, top=True, bottom=False):
+    """Axis-aligned box by extents (no bottom face by default)."""
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    f = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    if top:
+        f.append([4, 5, 6, 7])
+    if bottom:
+        f.append([3, 2, 1, 0])
+    put(m, v, f)
+
+
+def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
+    """Box from p0 to p1; w across, d along `up`."""
+    p0, p1 = Vector(p0), Vector(p1)
+    v = p1 - p0
+    L = v.length
+    if L < 1e-4:
+        return
+    t = v.normalized()
+    u = Vector(up)
+    if abs(t.dot(u)) > 0.95:
+        u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
+    s = t.cross(u).normalized()
+    n = s.cross(t).normalized()
+    R = Matrix((s, n, t)).transposed().to_4x4()
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    if not ends:
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.z) > 0.9], context='FACES_ONLY')
+    bmesh.ops.scale(bm, vec=Vector((w, d if d else w, L)), verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((p0 + p1) / 2) @ R, verts=bm.verts)
+    put_bm(m, bm, recalc=False)
+
+
+def cyl(m, loc, r1, depth, segs=8, r2=None, rot=(0, 0, 0), caps=True):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=segs, radius1=r1,
+                          radius2=r1 if r2 is None else max(r2, 0.0), depth=depth)
+    if r2 is not None and r2 <= 1e-4:
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.transform(bm, matrix=xform(loc, rot), verts=bm.verts)
+    put_bm(m, bm)
+
+
+def tube(m, p0, p1, r, segs=5, caps=True, r2=None):
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    if d.length < 1e-4:
+        return
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=segs, radius1=r,
+                          radius2=r if r2 is None else r2, depth=d.length)
+    R = d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((p0 + p1) / 2) @ R, verts=bm.verts)
+    put_bm(m, bm)
+
+
+def path_tube(m, pts, r, segs=5):
+    """One continuous tube (shared rings) through a list of points; open ends."""
+    pts = [Vector(p) for p in pts]
+    rings = []
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        a = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+        s = d.cross(a).normalized()
+        n = s.cross(d).normalized()
+        rings.append([p + (s * math.cos(2 * math.pi * k / segs) + n * math.sin(2 * math.pi * k / segs)) * r
+                      for k in range(segs)])
+    verts = [v for ring in rings for v in ring]
+    faces = []
+    for i in range(len(pts) - 1):
+        for k in range(segs):
+            j = (k + 1) % segs
+            faces.append([i * segs + k, i * segs + j, (i + 1) * segs + j, (i + 1) * segs + k])
+    put(m, verts, faces)
+
+
+def rope(p0, p1, sag=0.6, r=0.09, n=8, m='lina'):
+    """Sagging rope (catenary-ish parabola) between two points."""
+    p0, p1 = Vector(p0), Vector(p1)
+    pts = [p0.lerp(p1, i / n) - Vector((0, 0, sag * 4 * (i / n) * (1 - i / n))) for i in range(n + 1)]
+    path_tube(m, pts, r, 4)
+
+
+def wrap(c, r, z0, turns=2, h=0.35, m='lina', rr=0.08, segs=8):
+    """Rope wound around a post: helix of `turns` around centre c (x, y)."""
+    n = int(turns * segs)
+    pts = [(c[0] + r * math.cos(2 * math.pi * i / segs), c[1] + r * math.sin(2 * math.pi * i / segs),
+            z0 + h * i / n) for i in range(n + 1)]
+    path_tube(m, pts, rr, 4)
+
+
+def coil(x, y, z, R=0.7, n=3, m='lina', rr=0.12):
+    """Coiled rope lying flat: n stacked rings shrinking inwards."""
+    for k in range(n):
+        c = R - k * 0.2 - rr
+        lathe(m, (x, y, z), [(c, k * 0.15), (c + rr, k * 0.15 + rr), (c, k * 0.15 + 2 * rr), (c - rr, k * 0.15 + rr)],
+              10, closed=True)
+
+
+def lathe(m, loc, prof, segs=8, cap0=True, cap1=True, a0=0.0, rot=None, closed=False):
+    """prof: [(r, z)] bottom to top, revolved around local z at loc."""
+    bm = bmesh.new()
+    rings = []
+    for r, z in prof:
+        rings.append([bm.verts.new((r * math.cos(a0 + 2 * math.pi * i / segs), r * math.sin(a0 + 2 * math.pi * i / segs),
+                                    z)) for i in range(segs)])
+    pairs = list(zip(rings, rings[1:]))
+    if closed:
+        pairs.append((rings[-1], rings[0]))
+    for A, B in pairs:
+        for i in range(segs):
+            j = (i + 1) % segs
+            bm.faces.new((A[i], A[j], B[j], B[i]))
+    if not closed:
+        if cap0 and prof[0][0] > 1e-4:
+            bm.faces.new(rings[0][::-1])
+        if cap1 and prof[-1][0] > 1e-4:
+            bm.faces.new(rings[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.transform(bm, matrix=xform(loc, rot or (0, 0, 0)), verts=bm.verts)
+    put_bm(m, bm, recalc=not closed)
+
+
+def prism(m, pts2d, depth, loc, rot=(0, 0, 0), open_bottom=False):
+    """2D polygon (x, z) extruded along y by depth, centred, then placed."""
+    bm = bmesh.new()
+    fr = [bm.verts.new((x, -depth / 2, z)) for x, z in pts2d]
+    bk = [bm.verts.new((x, depth / 2, z)) for x, z in pts2d]
+    bm.faces.new(fr)
+    bm.faces.new(bk[::-1])
+    n = len(pts2d)
+    for i in range(n):
+        if open_bottom and i == 0:
+            continue
+        j = (i + 1) % n
+        bm.faces.new((fr[i], fr[j], bk[j], bk[i]))
+    bmesh.ops.transform(bm, matrix=xform(loc, rot), verts=bm.verts)
+    put_bm(m, bm)
+
+
+def sphere(m, loc, r, sub=1, scale=(1, 1, 1), rot=(0, 0, 0), lumpy=0.0):
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+    if lumpy:
+        sd = rng.uniform(0, 100)
+        for v in bm.verts:
+            v.co *= 1.0 + lumpy * noise.noise(v.co * (1.6 / r) + Vector((sd, 0, 0)))
+    bmesh.ops.transform(bm, matrix=xform(loc, rot, scale), verts=bm.verts)
+    put_bm(m, bm)
+
+
+def barrel(x, y, z, h=1.8, r=0.75, m='drewno', lid=True, hoops='zelazo'):
+    prof = [(r * 0.84, 0), (r * 0.97, h * 0.3), (r, h * 0.5), (r * 0.97, h * 0.7), (r * 0.84, h)]
+    lathe(m, (x, y, z), prof, 8, cap0=False, cap1=False)
+    if lid:
+        cyl('deski_ciemne', (x, y, z + h - 0.06), r * 0.8, 0.1, 8, caps=True)
+    for t in (0.16, 0.84):
+        rr = r * (0.84 + 0.16 * math.sin(math.pi * t)) + 0.04
+        lathe(hoops, (x, y, z), [(rr, h * t - 0.07), (rr, h * t + 0.07)], 8, False, False)
+
+
+def crate(x, y, z, s=(1.4, 1.4, 1.2), yaw=0.0, m='deski'):
+    w, d, h = s
+    with frame(xform((x, y, z), (0, 0, yaw))):
+        bx(m, -w / 2, w / 2, -d / 2, d / 2, 0, h)
+        for zz in (0.1, h - 0.1):
+            bx('belki', -w / 2 - 0.04, w / 2 + 0.04, -d / 2 - 0.04, d / 2 + 0.04, zz - 0.09, zz + 0.09, top=zz > 0.5)
+        beam('belki', (-w / 2 + 0.12, -d / 2 - 0.03, 0.18), (w / 2 - 0.12, -d / 2 - 0.03, h - 0.18), 0.14, 0.06,
+             up=(0, -1, 0))
+
+
+def sack(x, y, z, s=1.0, m='worek', yaw=None):
+    sphere(m, (x, y, z + 0.42 * s), 0.55 * s, 1, (1.25, 0.8, 0.75), (0, 0, rng.uniform(0, 6) if yaw is None else yaw),
+           lumpy=0.08)
+
+
+def bucket(x, y, z, r=0.42, h=0.7, m='drewno'):
+    lathe(m, (x, y, z), [(r * 0.82, 0), (r, h)], 7, cap0=True, cap1=False)
+    lathe('zelazo', (x, y, z), [(r * 0.92 + 0.03, h * 0.55), (r * 0.94 + 0.03, h * 0.65)], 7, False, False)
+
+
+def lantern(x, y, z, s=1.0, model=None, roof='metal'):
+    """Hanging / standing lantern: Neon core, iron frame and cap. (x, y, z) = bottom of the lantern."""
+    w, h = 0.55 * s, 0.75 * s
+    bx('okna', x - w / 2 + 0.05, x + w / 2 - 0.05, y - w / 2 + 0.05, y + w / 2 - 0.05, z + 0.08, z + h - 0.05)
+    bx('metal', x - w / 2, x + w / 2, y - w / 2, y + w / 2, z, z + 0.1, bottom=True)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bx('metal', x + sx * w / 2 - 0.05, x + sx * w / 2 + 0.05, y + sy * w / 2 - 0.05, y + sy * w / 2 + 0.05,
+               z, z + h, top=False)
+    cyl(roof, (x, y, z + h + 0.18 * s), w * 0.78, 0.36 * s, 4, r2=0.05, rot=(0, 0, math.pi / 4))
+    LIGHTS.setdefault(GRP[0], []).append(Vector((x, y, z + h * 0.5)))
+
+
+def ring_iron(x, y, z, face='y', r=0.32):
+    """Iron mooring ring hanging from a plate on a wall."""
+    if face == 'y':
+        bx('zelazo', x - 0.18, x + 0.18, y - 0.05, y, z - 0.12, z + 0.12)
+        lathe('zelazo', (x, y - 0.12, z - r), [(r, -0.05), (r + 0.06, 0), (r, 0.05), (r - 0.06, 0)], 10,
+              closed=True, rot=(math.pi / 2, 0, 0))
+    else:
+        bx('zelazo', x, x + 0.05, y - 0.18, y + 0.18, z - 0.12, z + 0.12)
+        lathe('zelazo', (x + 0.12, y, z - r), [(r, -0.05), (r + 0.06, 0), (r, 0.05), (r - 0.06, 0)], 10,
+              closed=True, rot=(0, math.pi / 2, 0))
+
+
+def pile(x, y, z0, z1, r=0.36, wet_top=0.5, cap=True, lean=0.06):
+    """Timber pile: wet dark below wet_top, weed ring, weathered grey above; slight lean, cut top."""
+    top = Vector((x + rng.uniform(-lean, lean), y + rng.uniform(-lean, lean), z1))
+    bot = Vector((x, y, z0))
+    k = (wet_top - z0) / (z1 - z0)
+    mid = bot.lerp(top, k)
+    tube('mokre', bot, mid, r, 6, caps=False)
+    tube('mech', mid - Vector((0, 0, 0.02)), mid + Vector((0, 0, 0.18)), r + 0.03, 6, caps=False)
+    tube('drewno_stare', mid, top, r, 6, caps=False)
+    if cap:
+        cyl('sloje', tuple(top + Vector((0, 0, 0.02))), r * 0.98, 0.04, 6)
+    return top
+
+
+def stone_course(m, p0, p1, z0, z1, out, depth=0.6, lmin=1.1, lmax=2.0, jit=0.05, top=True, face_only=False):
+    """A course of dressed stone blocks along p0 -> p1 (2D, z separate), outer face towards `out` (unit 2D).
+    Joints read through tiny offsets of each block (+-jit out of plane, 0.06 gaps)."""
+    p0, p1 = Vector((p0[0], p0[1], 0)), Vector((p1[0], p1[1], 0))
+    d = p1 - p0
+    L = d.length
+    u = d.normalized()
+    o = Vector((out[0], out[1], 0))
+    t = 0.0
+    while t < L - 0.05:
+        ln = rng.uniform(lmin, lmax)
+        if L - (t + ln) < lmin * 0.6:
+            ln = L - t
+        a, b = p0 + u * (t + 0.03), p0 + u * (t + ln - 0.03)
+        e = rng.uniform(-jit, jit)
+        dz = rng.uniform(-0.03, 0.03)
+        q = [a + o * e, b + o * e, b - o * depth, a - o * depth]
+        zz0, zz1 = z0 + 0.03, z1 - 0.03 + dz
+        v = [(p.x, p.y, zz0) for p in q] + [(p.x, p.y, zz1) for p in q]
+        f = [[0, 1, 5, 4]]
+        if not face_only:
+            f += [[1, 2, 6, 5], [3, 0, 4, 7]]
+        if top:
+            f.append([4, 5, 6, 7])
+        put(m, v, f)
+        t += ln
+
+
+# ================================================================================================ MODELS v1
+def m_pomost_v1():
+    """Timber pier 8 x 16 on piles; land end at +Y, water end at -Y; deck top Z 1.5."""
+    W, L = 8.0, 16.0
+    rows = [-7.5, -3.75, 0.0, 3.75, 7.5]
+    tops = {}
+    for yy in rows:
+        for sx in (-1, 1):
+            tall = (yy == rows[0]) or (yy == rows[2] and sx == 1) or (yy == rows[4] and sx == -1)
+            z1 = 2.7 if tall else 1.1
+            tops[(yy, sx)] = pile(sx * 3.75, yy, -2.6, z1, 0.36 if tall else 0.32)
+        pile(0.0, yy, -2.6, 0.95, 0.28, cap=False)
+    # caps (cross beams) on each pile row, stringers along Y
+    for yy in rows:
+        beam('belki', (-4.15, yy, 1.02), (4.15, yy + rng.uniform(-0.05, 0.05), 1.02), 0.42, 0.34)
+    for xx in (-3.2, 0.0, 3.2):
+        beam('belki', (xx, -8.0, 1.25), (xx, 8.0, 1.25), 0.36, 0.16)
+    # single diagonal braces under the deck between pile rows (alternating, never an X)
+    for i, (ya, yb) in enumerate(zip(rows, rows[1:])):
+        for sx in (-1, 1):
+            if i % 2:
+                beam('drewno_stare', (sx * 3.95, ya, 0.85), (sx * 3.95, yb, -0.9), 0.22, 0.16, up=(1, 0, 0))
+            else:
+                beam('drewno_stare', (sx * 3.95, ya, -0.9), (sx * 3.95, yb, 0.85), 0.22, 0.16, up=(1, 0, 0))
+    # deck planks across (X): uneven lengths, colours, small tilts, two gaps, one shorter replacement plank
+    y = -8.0
+    k = 0
+    while y < 8.0 - 0.3:
+        w = rng.uniform(0.78, 0.95)
+        y1 = min(8.0, y + w)
+        m = rng.choice(['deski', 'deski', 'deski_ciemne', 'deski_szare'])
+        x0 = -W / 2 - rng.uniform(0.0, 0.25)
+        x1 = W / 2 + rng.uniform(0.0, 0.25)
+        if k == 9:
+            x1 = 1.2         # broken plank: the end is gone
+        dz = rng.uniform(-0.03, 0.04)
+        with frame(xform((0, (y + y1) / 2, 1.42 + dz), (rng.uniform(-0.02, 0.02), rng.uniform(-0.012, 0.012),
+                                                       rng.uniform(-0.015, 0.015)))):
+            bx(m, x0, x1, -(y1 - y) / 2 + 0.04, (y1 - y) / 2 - 0.04, -0.08, 0.08)
+        y = y1 + (0.06 if k not in (4, 12) else 0.16)
+        k += 1
+    # kerb beams along both edges (wheel guard), with a gap at the ladder
+    for sx in (-1, 1):
+        beam('belki', (sx * 3.85, -6.6 if sx == 1 else -8.0, 1.62), (sx * 3.85, 8.0, 1.62), 0.3, 0.24)
+    # ladder down to the water at the end (+X side)
+    for xx in (2.55, 3.45):
+        beam('drewno_stare', (xx, -8.25, 1.9), (xx, -8.35, -1.2), 0.16, 0.14)
+    for zz in (1.1, 0.45, -0.2, -0.85):
+        beam('drewno_stare', (2.5, -8.3, zz), (3.5, -8.3, zz), 0.12, 0.12)
+    # rope wraps on the tall piles (mooring posts)
+    for (yy, sx), t in tops.items():
+        if t.z > 2:
+            wrap((t.x, t.y), 0.4, 1.9, 1.5, 0.28)
+    # lantern post at the water end (-X corner): post, bracket, hanging lantern
+    post = Vector((-3.75, -7.5, 2.7))
+    beam('belki', (-3.75, -7.5, 2.6), (-3.75, -7.5, 5.6), 0.34, 0.34)
+    beam('belki', (-3.75, -7.5, 5.3), (-2.55, -7.5, 5.3), 0.18, 0.18)
+    beam('belki', (-3.75, -7.5, 4.5), (-2.9, -7.5, 5.25), 0.14, 0.14, up=(0, 1, 0))
+    tube('metal', (-2.7, -7.5, 5.2), (-2.7, -7.5, 4.85), 0.03, 4)
+    lantern(-2.7, -7.5, 4.0, 1.0)
+    # cargo near the land end
+    barrel(2.4, 5.6, 1.5, 1.6, 0.62)
+    barrel(3.1, 4.3, 1.5, 1.4, 0.55, m='deski_ciemne')
+    crate(2.6, 6.9, 1.5, (1.3, 1.3, 1.1), 0.25)
+    crate(2.6, 6.9, 2.6, (1.0, 1.0, 0.9), -0.2, m='deski_ciemne')
+    coil(-2.6, -5.6, 1.5, 0.75, 3)
+    bucket(-3.0, -3.9, 1.5)
+    # fish basket and a few fish
+    lathe('plotno_ciemne', (-2.4, 2.6, 1.5), [(0.55, 0), (0.7, 0.55)], 8, cap0=True, cap1=False)
+    for i in range(3):
+        sphere('ryba', (-2.4 + rng.uniform(-0.25, 0.25), 2.6 + rng.uniform(-0.25, 0.25), 2.0), 0.25, 0,
+               (1.6, 0.45, 0.35), (0, 0, rng.uniform(0, 3)))
+    # net drying over the land end kerb (drape: a sagging quad strip)
+    pts = []
+    for i in range(7):
+        t = i / 6
+        x = -3.95
+        yy = 1.0 + t * 5.0
+        pts.append((x, yy))
+    verts, faces = [], []
+    for i, (x, yy) in enumerate(pts):
+        sag = 0.25 * math.sin(math.pi * i / 6)
+        verts += [(x + 0.35, yy, 1.62 + 0.14 - sag * 0.3), (x - 0.15, yy, 1.4 - sag), (x - 0.3, yy, 0.6 - sag * 1.6)]
+    for i in range(6):
+        for j in range(2):
+            a = i * 3 + j
+            faces.append([a, a + 3, a + 4, a + 1])
+            faces.append([a + 1, a + 4, a + 3, a])
+    put('siec', verts, faces)
+    # moss / weed on the end piles at the waterline is in pile(); oar leaning on the lantern post
+    beam('drewno', (-3.45, -7.1, 1.5), (-3.55, -7.2, 4.3), 0.1, 0.1)
+    beam('drewno', (-3.43, -7.1, 1.5), (-3.38, -6.9, 2.4), 0.32, 0.06, up=(1, 0, 0))
+
+
+def stairs_block(x0, x1, y0, y1, z0, z1, m_top='kamien', m_side='kamien_ciemny', wet=0.5):
+    """One step slab made of 2-3 stones; top + front, sides; wet colour on parts under `wet`."""
+    n = max(1, int(round((x1 - x0) / 2.8)))
+    w = (x1 - x0) / n
+    for i in range(n):
+        a, b = x0 + i * w + 0.03, x0 + (i + 1) * w - 0.03
+        dz = rng.uniform(-0.04, 0.03)
+        ms = 'kamien_mokry' if z1 < wet else m_side
+        mt = 'kamien_mokry' if z1 < wet - 0.4 else m_top
+        bx(ms, a, b, y0 - rng.uniform(0, 0.06), y1, z0, z1 + dz, top=False)
+        put(mt, [(a, y0 - 0.03, z1 + dz), (b, y0 - 0.03, z1 + dz), (b, y1, z1 + dz), (a, y1, z1 + dz)], [[0, 1, 2, 3]])
+
+
+def m_schody_v1():
+    """Stone stairs perpendicular to the quay: top slab Z 4 at +Y (on the bank), 6 steps (rise 0.6, tread 1.5),
+    bottom landing Z 0.4, one wet step under the water; stepped cheek walls with copings both sides."""
+    W = 8.0
+    Y_TOP = 7.0
+    hw = W / 2
+    # top slab on the bank
+    stairs_block(-hw, hw, Y_TOP - 1.5, Y_TOP, 3.2, 4.0)
+    steps = []
+    for i in range(1, 7):
+        y1 = Y_TOP - 1.5 - 1.5 * (i - 1)
+        y0 = y1 - 1.5
+        z = 4.0 - 0.6 * i
+        if i == 6:
+            y0 = y1 - 3.5          # bottom landing
+        steps.append((y0, y1, z))
+        stairs_block(-hw, hw, y0, y1, z - 0.6 if i < 6 else -1.0, z)
+    yb = steps[-1][0]
+    stairs_block(-hw, hw, yb - 1.2, yb, -2.2, -0.35)          # submerged step
+    # front face of the landing: wet masonry
+    stone_course('kamien_mokry', (hw, yb - 1.2), (-hw, yb - 1.2), -2.2, -0.35, (0, -1), 0.3, top=False, face_only=True)
+    # cheek walls (stepped, 0.9 thick) with coping stones; they reach down to the riverbed
+    for sx in (-1, 1):
+        xa, xb = (hw, hw + 0.9) if sx > 0 else (-hw - 0.9, -hw)
+        prev = Y_TOP
+        segs = [(Y_TOP - 1.5, Y_TOP, 4.0)] + steps + [(yb - 1.2, yb, -0.35)]
+        for (y0, y1, z) in segs:
+            ztop = z + 1.0 if z > 0 else 0.9
+            if z < 0:
+                ztop = 0.9
+            bx('kamien', xa, xb, y0, y1, -2.2, ztop - 0.2, top=False)
+            bx('kamien_mokry', xa - 0.04, xb + 0.04, y0 + 0.02, y1 - 0.02, -2.2, 0.35, top=False)
+            bx('kamien_jasny', xa - 0.12, xb + 0.12, y0 - 0.02, y1 + 0.02, ztop - 0.25, ztop + rng.uniform(-0.03, 0.03))
+        # moss tufts on the lower copings
+        for (y0, y1, z) in segs[-3:]:
+            sphere('mech', ((xa + xb) / 2, (y0 + y1) / 2 + rng.uniform(-0.3, 0.3), max(z + 1.0, 0.9) - 0.05), 0.35, 0,
+                   (1.6, 1.2, 0.35), lumpy=0.2)
+    # newel posts at the top with a lantern (+X) and a mooring ring at the bottom
+    for sx in (-1, 1):
+        x = sx * (hw + 0.45)
+        bx('kamien', x - 0.6, x + 0.6, Y_TOP - 1.2, Y_TOP, 4.0, 5.6)
+        bx('kamien_jasny', x - 0.72, x + 0.72, Y_TOP - 1.32, Y_TOP + 0.12, 5.6, 5.85)
+        cyl('kamien_jasny', (x, Y_TOP - 0.6, 6.05), 0.4, 0.4, 8, r2=0.12)
+    lantern(hw + 0.45, Y_TOP - 0.6, 6.25, 0.9)
+    # iron handrail on the -X side along the stair line (posts in the coping)
+    pts = []
+    for (y0, y1, z) in [(Y_TOP - 1.5, Y_TOP, 4.0)] + steps[:-1]:
+        pts.append(((y0 + y1) / 2, z + 1.0))
+    for (yy, z) in pts[1:]:
+        tube('metal', (-hw - 0.45, yy, z - 0.25), (-hw - 0.45, yy, z + 1.05), 0.06, 4)
+    path_tube('metal', [(-hw - 0.45, yy, z + 1.05) for (yy, z) in pts[1:]], 0.07, 4)
+    for sx in (-1, 1):
+        ring_iron(sx * (hw + 0.9 + 0.01) if sx > 0 else -hw - 0.9 - 0.01, yb + 1.0, 0.6, face='x' if sx > 0 else 'x')
+    # algae / weed clumps on the wet step
+    for i in range(4):
+        sphere('mech', (rng.uniform(-3.5, 3.5), yb - 0.6, -0.3), 0.3, 0, (1.8, 0.8, 0.3), lumpy=0.3)
+    bucket(2.8, steps[-1][0] + 1.0, 0.4)
+    coil(-2.6, steps[-1][0] + 1.3, 0.4, 0.65, 2)
+
+
+def hull(stations, outer_bands, inner_m='deski_ciemne', thick=0.13, cap_bow=False, cap_stern=True):
+    """Flat-bottomed hull lofted through stations [(y, half_width, z_bottom, z_gunwale, bottom_frac)].
+    outer_bands: materials of the bottom and of the 3 side strakes from the chine up; the strakes are stepped out
+    0.03 at each lap (clinker). Inner skin, gunwale capping, end transoms."""
+    def sect(st, inset):
+        y, hw, zb, zg, bf = st
+        hw2 = max(0.02, hw - inset)
+        bw = max(0.01, hw2 * bf)
+        zb2 = zb + inset
+        pts = [(-bw, zb2)]
+        for k in range(4):
+            t = k / 3
+            lap = 0.03 * (k % 3 > 0) if inset == 0 else 0.0
+            pts.append((-(bw + (hw2 - bw) * t) - lap, zb2 + (zg - zb2) * t))
+        side_l = pts[1:]
+        side_r = [(-x, z) for (x, z) in side_l]
+        return y, side_l, side_r, bw, zb2
+    n = len(stations)
+    for inset, sign in ((0.0, 1), (thick, -1)):
+        S = [sect(s, inset) for s in stations]
+        for i in range(n - 1):
+            ya, la, ra, bwa, za = S[i]
+            yb, lb, rb, bwb, zb_ = S[i + 1]
+            quads = [('bottom', [(-bwa, ya, za), (bwa, ya, za), (bwb, yb, zb_), (-bwb, yb, zb_)])]
+            for k in range(3):
+                for side, A, B in (('l', la, lb), ('r', ra, rb)):
+                    q = [(A[k][0], ya, A[k][1]), (B[k][0], yb, B[k][1]), (B[k + 1][0], yb, B[k + 1][1]),
+                         (A[k + 1][0], ya, A[k + 1][1])]
+                    if side == 'r':
+                        q = q[::-1]
+                    quads.append((k, q))
+            for key, q in quads:
+                if key == 'bottom':
+                    q = q[::-1]
+                if sign < 0:
+                    q = q[::-1]
+                m = inner_m if sign < 0 else outer_bands[0 if key == 'bottom' else key + 1]
+                put(m, q, [[0, 1, 2, 3]])
+    # gunwale capping between outer and inner top edges
+    So = [sect(s, 0.0) for s in stations]
+    Si = [sect(s, thick) for s in stations]
+    for i in range(n - 1):
+        for idx in (1, 2):
+            a0, a1 = So[i][idx][-1], Si[i][idx][-1]
+            b0, b1 = So[i + 1][idx][-1], Si[i + 1][idx][-1]
+            ya, yb = So[i][0], So[i + 1][0]
+            q = [(a0[0], ya, a0[1] + 0.06), (b0[0], yb, b0[1] + 0.06), (b1[0], yb, b1[1] + 0.06), (a1[0], ya, a1[1] + 0.06)]
+            if idx == 2:
+                q = q[::-1]
+            put('belki', q, [[0, 1, 2, 3], [3, 2, 1, 0]])
+    # transoms
+    ends = []
+    if cap_stern:
+        ends.append((n - 1, 1))
+    if cap_bow:
+        ends.append((0, -1))
+    for i, s in ends:
+        y, l, r, bw, zb2 = So[i]
+        poly = [(x, y, z) for (x, z) in l[::-1]] + [(x, y, z) for (x, z) in r]
+        poly = poly if s > 0 else poly[::-1]
+        put('deski_ciemne', poly, [list(range(len(poly)))])
+        put('deski_ciemne', [(x, y - s * 0.12, z) for (x, y, z) in poly], [list(range(len(poly)))[::-1]])
+    return So, Si
+
+
+def m_lodz_v1():
+    """Pointed punt 4 x 12: bow at -Y rises and narrows, square stern at +Y. Waterline Z 0."""
+    st = []
+    N = 13
+    for i in range(N):
+        t = i / (N - 1)
+        y = -6.0 + 12.0 * t
+        hw = 1.95 * min(1.0, (t / 0.38)) ** 0.62 if t < 0.38 else 1.95 - 0.35 * max(0.0, (t - 0.7) / 0.3) ** 1.5
+        hw = max(hw, 0.06)
+        zb = -0.45 + 1.05 * max(0.0, (0.33 - t) / 0.33) ** 1.8 + 0.25 * max(0.0, (t - 0.85) / 0.15) ** 2
+        zg = 0.95 + 0.95 * max(0.0, (0.3 - t) / 0.3) ** 1.6 + 0.3 * max(0.0, (t - 0.8) / 0.2) ** 2
+        bf = 0.55 + 0.25 * min(1.0, t / 0.4)
+        st.append((y, hw, zb, zg, bf))
+    So, Si = hull(st, ['smola', 'smola', 'deski', 'deski_ciemne'])
+    # stem post at the bow
+    beam('belki', (0, -6.05, -0.2), (0, -6.25, 2.15), 0.22, 0.22)
+    # ribs inside, floor boards, thwarts
+    for i in (3, 5, 7, 9, 11):
+        y, l, r, bw, zb2 = Si[i]
+        for side in (l, r):
+            beam('belki', (side[0][0] * 0.98, y, side[0][1] + 0.05), (side[-1][0] * 0.98, y, side[-1][1] - 0.05),
+                 0.14, 0.1, up=(0, 1, 0))
+    for x in (-0.55, 0.0, 0.55):
+        beam('deski_szare', (x, -2.6, -0.26), (x, 5.6, -0.26), 0.48, 0.06)
+    for yy, zz in ((-2.2, 0.55), (1.2, 0.55), (4.6, 0.62)):
+        k = min(range(N), key=lambda j: abs(st[j][0] - yy))
+        hw = st[k][1] - 0.16
+        bx('deski', -hw, hw, yy - 0.35, yy + 0.35, zz - 0.12, zz)
+    # rowlocks + oars lying in the boat
+    for sx in (-1, 1):
+        beam('belki', (sx * 1.86, 1.2, 1.0), (sx * 1.86, 1.2, 1.35), 0.12, 0.12)
+    for sx, yy in ((-1, 0.0), (1, 0.5)):
+        beam('drewno', (sx * 0.9, -3.8, 0.62 + 0.1), (sx * 1.2, 4.5, 0.75), 0.11, 0.11)
+        beam('drewno', (sx * 1.18, 3.4, 0.74), (sx * 1.24, 4.9, 0.76), 0.34, 0.05, up=(1, 0, 0))
+    # cargo: two sacks, a small barrel, a crate, a rope coil at the bow
+    sack(-0.6, -0.6, -0.2)
+    sack(0.55, -0.9, -0.2, 0.95)
+    sack(0.0, -0.5, 0.45, 0.85)
+    barrel(0.7, 2.6, -0.2, 1.2, 0.48)
+    crate(-0.7, 2.7, -0.2, (1.0, 1.0, 0.9), 0.15)
+    coil(0.0, -3.9, 0.05, 0.6, 2, rr=0.1)
+    # stern: lantern on a short pole; mooring ring at the bow and a rope over the side
+    beam('belki', (1.45, 5.55, 0.9), (1.45, 5.55, 2.9), 0.14, 0.14)
+    beam('belki', (1.45, 5.55, 2.8), (1.05, 5.55, 2.8), 0.1, 0.1)
+    lantern(1.0, 5.55, 2.05, 0.75)
+    lathe('zelazo', (0, -6.3, 1.65), [(0.2, -0.04), (0.25, 0), (0.2, 0.04), (0.15, 0)], 8, closed=True,
+          rot=(0, math.pi / 2, 0))
+    path_tube('lina', [(0, -6.3, 1.45), (0.3, -6.7, 1.1), (0.55, -6.9, 0.4), (0.7, -6.95, 0.0)], 0.08, 4)
+    # punt pole along the gunwale
+    beam('drewno_stare', (-1.6, -5.0, 1.15), (-1.55, 5.2, 1.28), 0.12, 0.12)
+
+
+def m_zuraw_v1():
+    """Post-and-jib crane (Gamma silhouette, no mast above the jib root): sill frame on stone pads, mast 10,
+    jib rising to the -Y (water) side, strut, pulley, hanging crate sling, windlass at the back."""
+    # stone pads + sill frame
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bx('kamien', sx * 2.6 - 0.55, sx * 2.6 + 0.55, sy * 2.6 - 0.55, sy * 2.6 + 0.55, -0.2, 0.35)
+    for sy in (-1, 1):
+        beam('belki', (-3.1, sy * 2.6, 0.62), (3.1, sy * 2.6, 0.62), 0.5, 0.5)
+    for sx in (-1, 1):
+        beam('belki', (sx * 2.6, -3.1, 1.08), (sx * 2.6, 3.1, 1.08), 0.46, 0.42)
+    beam('belki', (-2.6, 0, 1.08), (2.6, 0, 1.08), 0.5, 0.42)
+    beam('belki', (0, -2.6, 0.62), (0, 2.6, 0.62), 0.5, 0.5)
+    # mast and four raking struts (a pyramid from the sills to Z 4.6)
+    top = 10.0
+    beam('drewno', (0, 0, 0.9), (0, 0, top), 0.9, 0.9)
+    bx('belki', -0.55, 0.55, -0.55, 0.55, 3.3, 3.6)
+    for (sx, sy) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        beam('belki', (sx * 2.5, sy * 2.5, 1.3), (sx * 0.5, sy * 0.5, 4.6), 0.38, 0.32)
+    # jib: from the mast head up and out over the water
+    root = Vector((0, -0.1, top - 0.2))
+    tip = Vector((0, -8.6, 13.3))
+    beam('drewno', root, tip, 0.62, 0.62, up=(1, 0, 0))
+    beam('belki', (0, 0, 6.0), root.lerp(tip, 0.5), 0.46, 0.4, up=(1, 0, 0))
+    # iron straps at the joints, mast head cap
+    for p in (root.lerp(tip, 0.5), Vector((0, 0, 6.0))):
+        bx('zelazo', p.x - 0.36, p.x + 0.36, p.y - 0.2, p.y + 0.2, p.z - 0.32, p.z + 0.32)
+    bx('belki', -0.6, 0.6, -0.6, 0.6, top - 0.05, top + 0.25)
+    cyl('deski_ciemne', (0, 0, top + 0.55), 0.95, 0.6, 4, r2=0.08, rot=(0, 0, math.pi / 4))
+    # tip: cheek plates + sheave
+    for sx in (-1, 1):
+        bx('belki', sx * 0.34 - 0.06, sx * 0.34 + 0.06, tip.y - 0.55, tip.y + 0.5, tip.z - 0.75, tip.z + 0.3)
+    cyl('zelazo', (0, tip.y, tip.z - 0.35), 0.42, 0.22, 10, rot=(0, math.pi / 2, 0))
+    # rope: tip -> hook, and tip back along the jib to the mast and down to the windlass
+    hook = Vector((0, tip.y - 0.4, 1.8))
+    tube('lina', (0, tip.y - 0.4, tip.z - 0.35), hook, 0.07, 4)
+    path_tube('lina', [(0, tip.y + 0.35, tip.z - 0.62), root.lerp(tip, 0.5) + Vector((0, 0.0, -0.45)),
+                       (0, -0.55, top - 0.7), (0, -0.55, 3.2), (0, -0.4, 2.1)], 0.07, 4)
+    lathe('zelazo', tuple(hook - Vector((0, 0, 0.35))), [(0.22, -0.04), (0.28, 0), (0.22, 0.04), (0.16, 0)], 8,
+          closed=True, rot=(0, math.pi / 2, 0))
+    # sling with a crate under the hook
+    cz = -1.7
+    crate(0, hook.y, cz, (1.5, 1.5, 1.4), 0.2, m='deski_ciemne')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            tube('lina', (sx * 0.62, hook.y + sy * 0.62, cz + 1.4), (0, hook.y, hook.z - 0.6), 0.05, 4)
+    # windlass at the back (+Y): two posts, drum with rope, two crank handles (no cross shapes)
+    for sx in (-1, 1):
+        beam('belki', (sx * 1.6, 1.6, 0.9), (sx * 1.6, 1.6, 3.0), 0.36, 0.36)
+    cyl('drewno', (0, 1.6, 2.5), 0.45, 2.7, 10, rot=(0, math.pi / 2, 0))
+    lathe('lina', (0, 1.6, 2.5), [(0.53, -0.7), (0.53, 0.7)], 10, False, False, rot=(0, math.pi / 2, 0))
+    for sx in (-1, 1):
+        x = sx * 1.95
+        beam('zelazo', (x, 1.6, 2.5), (x, 1.6, 1.75), 0.1, 0.1)
+        beam('zelazo', (x, 1.6, 1.75), (x + sx * 0.5, 1.6, 1.75), 0.08, 0.08)
+        beam('drewno', (x + sx * 0.5, 1.6, 1.75), (x + sx * 0.95, 1.6, 1.75), 0.14, 0.14)
+    # lantern on a bracket on the mast (water side)
+    beam('belki', (0, -0.45, 5.2), (0, -1.4, 5.2), 0.16, 0.16)
+    tube('metal', (0, -1.3, 5.15), (0, -1.3, 4.85), 0.03, 4)
+    lantern(0, -1.3, 4.1, 0.9)
+    # cargo at the foot: crates, sacks, barrel, coil
+    crate(-2.2, -2.3, 1.29, (1.4, 1.4, 1.2), 0.1)
+    crate(-2.0, -2.2, 2.49, (1.1, 1.1, 1.0), -0.25, m='deski_ciemne')
+    crate(3.9, -1.0, 0.0, (1.4, 1.4, 1.3), 0.4)
+    sack(2.3, -2.6, 1.29, 0.95)
+    sack(3.9, -1.0, 1.3, 0.8)
+    barrel(-3.9, 1.2, 0.0, 1.7, 0.65)
+    coil(2.1, 2.3, 1.29, 0.7, 2)
+
+
+def bollard_wood(x, y, h=2.4, r=0.42):
+    """Thick timber bollard: wet-dark foot, iron band, mushroom-cut top."""
+    lathe('drewno_stare', (x, y, 0), [(r * 1.05, -0.3), (r, 0.3), (r * 0.94, h * 0.7), (r * 0.9, h - 0.25),
+                                      (r * 1.12, h - 0.12), (r * 1.0, h), (0.0, h + 0.08)], 8, cap0=False)
+    lathe('mokre', (x, y, 0), [(r * 1.08, -0.3), (r * 1.03, 0.32)], 8, False, False)
+    lathe('zelazo', (x, y, 0), [(r * 0.98, h * 0.7 - 0.1), (r * 0.98, h * 0.7 + 0.08)], 8, False, False)
+    bx('kamien', x - 0.75, x + 0.75, y - 0.75, y + 0.75, -0.1, 0.08)
+
+
+def m_slupki_v1():
+    """Three timber bollards in a row (X), rope swags between, rope wraps, a coil and a lead off the edge (-Y)."""
+    xs = [-4.0, 0.0, 4.0]
+    h = [2.4, 2.1, 2.5]
+    for x, hh in zip(xs, h):
+        bollard_wood(x, 0.0, hh)
+    for i in range(2):
+        rope((xs[i] + 0.4, 0, h[i] - 0.55), (xs[i + 1] - 0.4, 0, h[i + 1] - 0.55), 0.7, 0.09, 8)
+    for x, hh in zip(xs, h):
+        wrap((x, 0.0), 0.48, hh - 0.75, 1.5, 0.3)
+    # mooring line from the right bollard over the edge towards the water (-Y), ends below ground level
+    path_tube('lina', [(4.0, -0.48, 1.4), (4.1, -1.3, 0.75), (4.15, -2.1, 0.1), (4.2, -2.6, -0.9)], 0.1, 4)
+    coil(-2.0, 1.4, 0.0, 0.8, 3)
+    # wooden kerb (fender beam) along the edge between the bollards
+    beam('belki', (-5.4, -1.0, 0.18), (5.4, -1.0, 0.18), 0.4, 0.36, up=(0, 0, 1))
+    bucket(1.8, 1.2, 0.0, 0.4, 0.65)
+
+
+# ================================================================================================ MODELS v2
+def masonry_ring(x0, x1, y0, y1, courses, coping_z, coping_m='kamien_jasny', open_side=None):
+    """Coursed stone walls around a rectangle (outer faces out), with an overhanging coping."""
+    sides = [((x0, y0), (x1, y0), (0, -1), 'S'), ((x1, y0), (x1, y1), (1, 0), 'E'),
+             ((x1, y1), (x0, y1), (0, 1), 'N'), ((x0, y1), (x0, y0), (-1, 0), 'W')]
+    for (p0, p1, out, name) in sides:
+        if name == open_side:
+            continue
+        for (za, zb, m) in courses:
+            stone_course(m, p0, p1, za, zb, out, 0.5, top=False, face_only=True)
+        # coping slabs
+        stone_course(coping_m, (p0[0] + out[0] * 0.15, p0[1] + out[1] * 0.15),
+                     (p1[0] + out[0] * 0.15, p1[1] + out[1] * 0.15), coping_z - 0.38, coping_z, out, 0.8,
+                     1.3, 2.2, 0.02)
+
+
+def m_pomost_v2():
+    """Stone jetty 8 x 16 with a parapet (murek) on -X, lantern pillar at the water end, stone bollards and timber
+    fenders on +X (the mooring side), iron ladder. Deck top Z 1.5."""
+    courses = [(-1.6, -0.6, 'kamien_mokry'), (-0.6, 0.35, 'kamien_mokry'), (0.35, 1.12, 'kamien')]
+    masonry_ring(-4.0, 4.0, -8.0, 8.0, courses, 1.5, open_side='N')
+    # paving inside the coping
+    put('bruk', [(-3.6, -7.6, 1.46), (3.6, -7.6, 1.46), (3.6, 8.0, 1.46), (-3.6, 8.0, 1.46)], [[0, 1, 2, 3]])
+    # moss line on the wet stone at the waterline
+    for (p0, p1) in (((-4.06, -8.0), (-4.06, 8.0)), ((4.06, -8.0), (4.06, 8.0)), ((-4.0, -8.06), (4.0, -8.06))):
+        d = Vector((p1[0] - p0[0], p1[1] - p0[1], 0))
+        o = Vector((0, 0, 0))
+        put('mech', [(p0[0], p0[1], 0.25), (p1[0], p1[1], 0.25), (p1[0], p1[1], 0.42), (p0[0], p0[1], 0.42)],
+            [[0, 1, 2, 3], [3, 2, 1, 0]])
+    # parapet (murek) on the -X edge: blocks + rounded coping, a gap at the land end
+    for (za, zb, m) in ((1.5, 2.15, 'kamien'), (2.15, 2.75, 'kamien_ciemny')):
+        stone_course(m, (-4.0, -6.2), (-4.0, 6.6), za, zb, (-1, 0), 0.7, top=False)
+        stone_course(m, (-3.3, 6.6), (-3.3, -6.2), za, zb, (1, 0), 0.0, top=False, face_only=True)
+    y = -6.2
+    while y < 6.5:
+        ln = min(rng.uniform(1.3, 2.0), 6.6 - y)
+        prism('kamien_jasny', [(-0.45, 0), (0.45, 0), (0.45, 0.14), (0.25, 0.3), (-0.25, 0.3), (-0.45, 0.14)],
+              ln - 0.05, (-3.65, y + ln / 2, 2.75 + rng.uniform(-0.02, 0.02)), (0, 0, 0))
+        y += ln
+    # lantern pillar at the water end (-X corner), standing on the parapet line
+    bx('kamien', -4.0, -2.9, -8.0, -6.9, 1.5, 4.6)
+    bx('kamien_jasny', -4.12, -2.78, -8.12, -6.78, 4.6, 4.85)
+    bx('kamien_jasny', -4.12, -2.78, -8.12, -6.78, 1.5, 1.75)
+    lantern(-3.45, -7.45, 4.85, 1.0, roof='metal')
+    # stone bollards on the +X edge, iron rings on the face, timber fenders
+    for yy in (-6.6, 0.0, 6.0):
+        lathe('kamien_jasny', (3.2, yy, 1.46), [(0.42, 0), (0.36, 0.5), (0.3, 0.75), (0.42, 0.9), (0.36, 1.05),
+                                                (0.0, 1.1)], 8, cap0=False)
+        wrap((3.2, yy), 0.4, 2.0, 1.0, 0.0) if yy == 0.0 else None
+    for yy in (-3.3, 3.0):
+        ring_iron(4.05, yy, 0.75, face='x')
+    for yy in (-7.0, -4.6, -1.8, 1.4, 4.4, 7.2):
+        bx('mokre', 4.05, 4.42, yy - 0.2, yy + 0.2, -1.2, 0.3, top=False)
+        bx('drewno_stare', 4.05, 4.42, yy - 0.2, yy + 0.2, 0.3, 1.35)
+    # iron ladder at the end (+X half)
+    for xx in (1.6, 2.4):
+        beam('zelazo', (xx, -8.15, 1.6), (xx, -8.15, -1.2), 0.08, 0.08)
+    for zz in (1.1, 0.5, -0.1, -0.7):
+        beam('zelazo', (1.6, -8.17, zz), (2.4, -8.17, zz), 0.06, 0.06)
+    # mooring line from the middle bollard down to the water
+    path_tube('lina', [(3.55, 0.0, 2.1), (4.4, 0.2, 1.5), (5.0, 0.4, 0.6), (5.3, 0.5, -0.4)], 0.1, 4)
+    # a little cargo
+    barrel(1.8, 5.8, 1.46, 1.6, 0.62)
+    barrel(0.5, 6.6, 1.46, 1.5, 0.58, m='deski_ciemne')
+    crate(-2.2, 5.2, 1.46, (1.3, 1.3, 1.1), 0.2)
+    coil(1.9, -5.4, 1.46, 0.75, 3)
+    lathe('plotno_ciemne', (-2.2, -3.0, 1.46), [(0.5, 0), (0.65, 0.5)], 8, cap0=True, cap1=False)
+
+
+def m_schody_v2():
+    """Stairs running ALONG the quay wall (the wall is behind, +Y, render-only), from the top landing Z 4 at -X down
+    to a landing Z 0.4 at +X; a stepped parapet on the water side (-Y) opens at the bottom landing to the water."""
+    W = 8.0
+    y0, y1 = -4.0, 4.0
+    XT0, XT1 = -8.5, -6.5            # top landing
+    T = 1.5
+    steps = [(XT0, XT1, 4.0)]
+    for i in range(1, 7):
+        xa = XT1 + (i - 1) * T
+        steps.append((xa, xa + T, 4.0 - 0.6 * i))
+    steps[-1] = (steps[-1][0], 8.5, 0.4)          # bottom landing x 1.0 .. 8.5
+    # steps: slabs (2 stones across 8) + risers; mass below them is the masonry face on -Y
+    for (xa, xb, z) in steps:
+        for (ya, yb) in ((y0, 0.0), (0.0, y1)):
+            dz = rng.uniform(-0.04, 0.03)
+            m_t = 'kamien' if z > 0.5 else 'kamien_mokry'
+            put(m_t, [(xa + 0.03, ya + 0.03, z + dz), (xb - 0.03, ya + 0.03, z + dz), (xb - 0.03, yb - 0.03, z + dz),
+                      (xa + 0.03, yb - 0.03, z + dz)], [[0, 1, 2, 3]])
+            # riser (front, -X facing is the step up from the previous tread: the face at xa toward -X? no: the
+            # stairs descend to +X, so the riser of a tread faces +X at xb)
+        bx('kamien', xb - 0.0, xb + 0.02, y0, y1, z - 0.6, z, top=False) if z > 0.5 else None
+    # the masonry body facing the water (-Y): profile prism (stepped top) from riverbed -2.2
+    prof = [(XT0, -2.2), (8.5, -2.2)]
+    for (xa, xb, z) in reversed(steps):
+        prof += [(xb, z), (xa, z)]
+    prof = prof[:2] + prof[2:]
+    # dedupe consecutive points
+    clean = []
+    for p in prof:
+        if not clean or (abs(clean[-1][0] - p[0]) > 1e-4 or abs(clean[-1][1] - p[1]) > 1e-4):
+            clean.append(p)
+    # wet band lower part + stone upper: two prisms split at z 0.35
+    lower = [(XT0, -2.2), (8.5, -2.2), (8.5, 0.35), (XT0, 0.35)]
+    prism('kamien_mokry', lower, 0.4, (0, y0 - 0.2 + 0.0, 0))
+    upper = [(x, max(z, 0.35)) for (x, z) in clean if z >= 0.35] or []
+    up_poly = [(XT0, 0.35), (8.5, 0.35)] + [(x, z) for (x, z) in clean[2:] if z > 0.35]
+    up_poly = [(XT0, 0.35)] + [(x, z) for (x, z) in clean[2:] if z > 0.35][::-1]
+    pts = [(XT0, 0.35), (1.0, 0.35)]
+    for (xa, xb, z) in reversed(steps[:-1]):
+        pts += [(xb, z), (xa, z)]
+    clean = []
+    for p in pts:
+        if not clean or (abs(clean[-1][0] - p[0]) > 1e-4 or abs(clean[-1][1] - p[1]) > 1e-4):
+            clean.append(p)
+    prism('kamien', clean, 0.4, (0, y0 - 0.2, 0))
+    # course lines on the face: thin darker bands (joint shadows) every 0.8
+    for zz in (-1.4, -0.6, 0.2, 1.0, 1.8, 2.6, 3.4):
+        xs = [xa for (xa, xb, z) in steps[:-1] if z > zz + 0.05]
+        if zz < 0.4:
+            xr = 8.5
+        else:
+            xr = max([xb for (xa, xb, z) in steps if z > zz + 0.05] + [XT0])
+        put('kamien_ciemny', [(XT0, y0 - 0.405, zz), (xr, y0 - 0.405, zz), (xr, y0 - 0.405, zz + 0.06),
+                              (XT0, y0 - 0.405, zz + 0.06)], [[0, 1, 2, 3]])
+    # end face at +X (riverbed to landing)
+    put('kamien_mokry', [(8.5, y0 - 0.4, -2.2), (8.5, y1, -2.2), (8.5, y1, 0.4), (8.5, y0 - 0.4, 0.4)], [[0, 1, 2, 3]])
+    put('kamien_mokry', [(XT0, y0 - 0.4, -2.2), (XT0, y0 - 0.4, 0.35), (XT0, y1, 0.35), (XT0, y1, -2.2)], [[0, 1, 2, 3]])
+    stone_course('kamien', (XT0, y1), (XT0, y0 - 0.4), 0.35, 1.6, (-1, 0), 0.0, top=False, face_only=True)
+    stone_course('kamien', (XT0, y1), (XT0, y0 - 0.4), 1.6, 2.8, (-1, 0), 0.0, top=False, face_only=True)
+    stone_course('kamien', (XT0, y1), (XT0, y0 - 0.4), 2.8, 4.0, (-1, 0), 0.0, top=False, face_only=True)
+    # parapet (murek) on -Y following the steps, opening at the bottom landing (x 2.5..7.0)
+    for (xa, xb, z) in steps[:-1]:
+        top = z + 1.05
+        bx('kamien', xa, xb, y0 - 0.75, y0 + 0.05, z - 0.6 if z > 0.6 else 0.35, top - 0.22, top=False)
+        prism('kamien_jasny', [(-0.5, 0), (0.5, 0), (0.5, 0.12), (0.28, 0.28), (-0.28, 0.28), (-0.5, 0.12)],
+              xb - xa, ((xa + xb) / 2, y0 - 0.35, top - 0.22 + rng.uniform(-0.02, 0.02)), (0, 0, math.pi / 2))
+    xa = steps[-1][0]
+    bx('kamien', xa, xa + 1.5, y0 - 0.75, y0 + 0.05, 0.35, 1.25, top=False)
+    prism('kamien_jasny', [(-0.5, 0), (0.5, 0), (0.5, 0.12), (0.28, 0.28), (-0.28, 0.28), (-0.5, 0.12)],
+          1.5, (xa + 0.75, y0 - 0.35, 1.25), (0, 0, math.pi / 2))
+    # end post at the far side of the opening, with a stone bollard + ring
+    bx('kamien', 7.0, 8.5, y0 - 0.75, y0 + 0.05, 0.35, 1.45)
+    bx('kamien_jasny', 6.9, 8.6, y0 - 0.85, y0 + 0.15, 1.45, 1.65)
+    lathe('kamien_jasny', (4.6, y0 + 0.9, 0.4), [(0.4, 0), (0.33, 0.5), (0.28, 0.72), (0.4, 0.86), (0.0, 0.95)], 8,
+          cap0=False)
+    ring_iron(7.75, y0 - 0.86, 0.95, face='y')
+    # submerged step in the opening
+    bx('kamien_mokry', 2.5, 7.0, y0 - 1.6, y0 - 0.4, -2.2, -0.35)
+    # newel post with a lantern at the top landing (water side) and a small one at the bottom landing
+    bx('kamien', XT0, XT0 + 1.3, y0 - 0.85, y0 + 0.45, 4.0, 6.0)
+    bx('kamien_jasny', XT0 - 0.12, XT0 + 1.42, y0 - 0.97, y0 + 0.57, 6.0, 6.25)
+    lantern(XT0 + 0.65, y0 - 0.2, 6.25, 1.0)
+    # moss on the wet stone, algae on the submerged step
+    for i in range(5):
+        sphere('mech', (rng.uniform(-7, 8), y0 - 0.45, rng.uniform(0.1, 0.4)), 0.35, 0, (1.8, 0.5, 0.4), lumpy=0.3)
+    for i in range(3):
+        sphere('mech', (rng.uniform(3, 6.5), y0 - 1.0, -0.33), 0.3, 0, (1.6, 1.0, 0.25), lumpy=0.3)
+    # iron handrail along the wall side (+Y) on brackets
+    rail = []
+    for (xa, xb, z) in steps[1:-1]:
+        rail.append(((xa + xb) / 2, z))
+    for (x, z) in rail:
+        beam('zelazo', (x, y1 - 0.05, z + 1.0), (x, y1 - 0.35, z + 1.0), 0.07, 0.07)
+    path_tube('zelazo', [(x, y1 - 0.38, z + 1.0) for (x, z) in rail], 0.07, 4)
+    coil(5.5, 2.2, 0.4, 0.7, 3)
+    barrel(7.3, 2.6, 0.4, 1.5, 0.6)
+    crate(6.0, 3.0, 0.4, (1.2, 1.2, 1.0), 0.3)
+
+
+def m_lodz_v2():
+    """Square-ended barge 4 x 12 with a canvas canopy on hoops over the stern half, cargo up front, steering sweep."""
+    st = []
+    N = 11
+    for i in range(N):
+        t = i / (N - 1)
+        y = -6.0 + 12.0 * t
+        hw = 1.95 - 0.3 * max(0.0, (0.18 - t) / 0.18) ** 1.3 - 0.2 * max(0.0, (t - 0.85) / 0.15) ** 1.3
+        zb = -0.45 + 0.75 * max(0.0, (0.22 - t) / 0.22) ** 1.6 + 0.45 * max(0.0, (t - 0.82) / 0.18) ** 1.6
+        zg = 0.9 + 0.45 * max(0.0, (0.2 - t) / 0.2) ** 1.5 + 0.25 * max(0.0, (t - 0.85) / 0.15) ** 1.5
+        st.append((y, hw, zb, zg, 0.82))
+    So, Si = hull(st, ['smola', 'smola', 'deski_ciemne', 'deski'], cap_bow=True, cap_stern=True)
+    # rubbing strake along the sheer
+    for sx in (-1, 1):
+        pts = [(sx * (s[1] + 0.05), s[0], s[3] - 0.18) for s in st]
+        path_tube('belki', pts, 0.09, 4)
+    # floor and two thwarts
+    for x in (-0.7, 0.0, 0.7):
+        beam('deski_szare', (x, -4.6, -0.27), (x, 4.8, -0.27), 0.6, 0.06)
+    for yy in (-4.3, 0.2):
+        bx('deski', -1.78, 1.78, yy - 0.3, yy + 0.3, 0.45, 0.58)
+    # canopy: 4 hoops + canvas loft over y 0.6 .. 5.0
+    hoops = [0.8, 2.2, 3.6, 5.0]
+    R = 1.75
+    segs = 8
+    for yy in hoops:
+        k = min(range(N), key=lambda j: abs(st[j][0] - yy))
+        z0 = st[k][3]
+        pts = [(R * math.cos(math.pi * a / segs), yy, z0 + 0.05 + 1.6 * math.sin(math.pi * a / segs))
+               for a in range(segs + 1)]
+        path_tube('belki', pts, 0.08, 4)
+    verts, faces = [], []
+    for i, yy in enumerate(hoops):
+        k = min(range(N), key=lambda j: abs(st[j][0] - yy))
+        z0 = st[k][3]
+        sag = 0.0 if i in (0, len(hoops) - 1) else 0.08
+        for a in range(segs + 1):
+            ang = math.pi * a / segs
+            verts.append(((R + 0.05) * math.cos(ang), yy, z0 + 0.12 + (1.65 - sag) * math.sin(ang)))
+    for i in range(len(hoops) - 1):
+        for a in range(segs):
+            p = i * (segs + 1) + a
+            q = p + segs + 1
+            faces.append([p, q, q + 1, p + 1])
+            faces.append([p + 1, q + 1, q, p])
+    put('plotno', verts, faces)
+    # canopy front lantern hanging from the first hoop
+    tube('metal', (0, 0.6, 2.4), (0, 0.6, 2.15), 0.03, 4)
+    lantern(0, 0.6, 1.45, 0.75)
+    # cargo up front: barrels and sacks
+    barrel(-0.85, -2.6, -0.24, 1.3, 0.55)
+    barrel(0.85, -2.5, -0.24, 1.3, 0.55, m='deski_ciemne')
+    barrel(0.0, -1.3, -0.24, 1.25, 0.52)
+    sack(-0.8, -0.9, -0.24, 0.85)
+    sack(0.9, -1.0, -0.24, 0.85)
+    crate(0.0, -2.6, 1.05, (1.1, 1.1, 0.9), 0.2, m='deski_ciemne')
+    # steering sweep over the stern, on a post
+    beam('belki', (0.0, 5.7, 1.0), (0.0, 5.7, 1.9), 0.2, 0.2)
+    beam('drewno', (0.25, 2.6, 2.4), (0.0, 8.0, 0.2), 0.14, 0.14)
+    beam('drewno', (0.0, 7.2, 0.55), (0.0, 8.4, -0.05), 0.08, 0.5, up=(1, 0, 0))
+    # bow: mooring cleat + rope over the bow
+    bx('belki', -0.3, 0.3, -5.85, -5.5, 1.2, 1.45)
+    path_tube('lina', [(0, -5.7, 1.45), (0.1, -6.1, 1.35), (0.3, -6.5, 0.8), (0.4, -6.8, 0.0)], 0.08, 4)
+    coil(0.0, -4.95, 0.45, 0.5, 2, rr=0.09)
+
+
+def timber_wall(x0, x1, y, z0, z1, posts, rails, braces, side=-1, m_fill='tynk', windows=()):
+    """Half-timber wall in the XZ plane at y (outer face toward side): plaster fill, posts, rails, corner braces
+    (single diagonals at the corners only, never forming a cross), windows [(xc, zc, w, h, lit)]."""
+    o = side * 0.12
+    put(m_fill, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [[0, 1, 2, 3]] if side < 0 else [[3, 2, 1, 0]])
+    for x in posts:
+        bx('belki', x - 0.18, x + 0.18, y + min(0, o) - 0.02, y + max(0, o) + 0.02, z0, z1)
+    for z in rails:
+        bx('belki', x0 - 0.05, x1 + 0.05, y + min(0, o) - 0.02, y + max(0, o) + 0.02, z - 0.16, z + 0.16)
+    for (a, b) in braces:
+        beam('belki', (a[0], y + o / 2, a[1]), (b[0], y + o / 2, b[1]), 0.26, abs(o) + 0.04, up=(0, 1, 0))
+    for (xc, zc, w, h, lit) in windows:
+        bx('okna' if lit else 'drzwi', xc - w / 2, xc + w / 2, y + o * 1.1 - 0.01, y + o * 1.1 + 0.01, zc - h / 2,
+           zc + h / 2)
+        for sx in (-1, 1):
+            bx('okiennice', xc + sx * (w / 2 + 0.1) - (0.45 if sx > 0 else -0.45) * 0 + (0 if sx > 0 else -w * 0.5),
+               xc + sx * (w / 2 + 0.1) + (w * 0.5 if sx > 0 else 0), y + o * 1.4 - 0.04, y + o * 1.4 + 0.04,
+               zc - h / 2, zc + h / 2)
+        bx('belki', xc - w / 2 - 0.15, xc + w / 2 + 0.15, y + o * 1.6 - 0.12, y + o * 1.6 + 0.12, zc - h / 2 - 0.2,
+           zc - h / 2)
+        if lit:
+            LIGHTS.setdefault(GRP[0], []).append(Vector((xc, y + o * 4, zc)))
+
+
+def m_zuraw_v2():
+    """Treadwheel crane house: stone ground floor 7 x 6 x 4, jettied half-timber upper floor (open on +X to show the
+    treadwheel), steep red tile gable roof (ridge ~14), jib out of the water gable (-Y) with pulley and a crate."""
+    X0, X1, Y0, Y1 = -3.5, 3.5, -3.0, 3.0
+    ZS = 4.0
+    # stone ground floor: courses + quoins + door + ledge
+    for (p0, p1, out) in (((X0, Y0), (X1, Y0), (0, -1)), ((X1, Y0), (X1, Y1), (1, 0)), ((X1, Y1), (X0, Y1), (0, 1)),
+                          ((X0, Y1), (X0, Y0), (-1, 0))):
+        for (za, zb) in ((0.0, 1.0), (1.0, 2.0), (2.0, 3.0), (3.0, ZS - 0.25)):
+            stone_course('kamien' if za > 0 else 'kamien_ciemny', p0, p1, za, zb, out, 0.0, 1.0, 1.9, top=False,
+                         face_only=True)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for k in range(4):
+                zz = k * 0.95
+                big = k % 2 == 0
+                x, y = sx * 3.5, sy * 3.0
+                bx('kamien_jasny', x - (0.1 if sx > 0 else (0.9 if big else 0.55)) + (0.0 if sx < 0 else -0.8 if big else -0.45) + (0.8 if sx > 0 and big else 0.45 if sx > 0 else 0),
+                   x + (0.1 if sx < 0 else 0.1), y - 0.1 if sy < 0 else y - (0.55 if big else 0.9),
+                   y + (0.55 if big else 0.9) if sy < 0 else y + 0.1, zz + 0.03, zz + 0.92)
+    bx('kamien_jasny', X0 - 0.15, X1 + 0.15, Y0 - 0.15, Y1 + 0.15, ZS - 0.28, ZS)
+    # door on the -X side (to the quay), plank door with iron straps, stone lintel
+    bx('drzwi', X0 - 0.06, X0 + 0.02, -0.9, 0.9, 0.0, 2.9)
+    bx('kamien_jasny', X0 - 0.12, X0, -1.25, 1.25, 2.9, 3.4)
+    for zz in (0.6, 2.2):
+        bx('zelazo', X0 - 0.1, X0 - 0.04, -0.8, 0.6, zz, zz + 0.12)
+    # upper floor: jetty 0.45 out on -Y/+Y/-X, Z 4..9.4
+    U0, U1, V0, V1 = X0 - 0.45, X1 + 0.1, Y0 - 0.45, Y1 + 0.45
+    ZT = 9.4
+    bx('belki', U0, U1, V0, V1, ZS, ZS + 0.4)                     # floor plate / joists ends
+    for yy in (V0 + 0.3, 0.0, V1 - 0.3):
+        beam('belki', (X0 + 0.05, yy, ZS - 0.6), (U0 + 0.05, yy, ZS + 0.05), 0.24, 0.24, up=(0, 1, 0))
+    # -Y gable wall (water) and +Y wall: timber frame + plaster; window lit on -Y
+    for y, side in ((V0, -1), (V1, 1)):
+        posts = [U0 + 0.18, -1.0, 1.0, U1 - 0.18]
+        timber_wall(U0, U1, y, ZS + 0.4, ZT, posts, [ZS + 0.55, 6.9, ZT - 0.15],
+                    [((U0 + 0.18, ZS + 0.55), (-1.0, 6.9)), ((U1 - 0.18, ZS + 0.55), (1.0, 6.9))], side,
+                    windows=[(-2.25 if side < 0 else 2.25, 8.1, 0.9, 1.1, side < 0)])
+    # -X wall: frame + plaster + a lit window
+    o = -0.12
+    put('tynk', [(U0, V1, ZS + 0.4), (U0, V0, ZS + 0.4), (U0, V0, ZT), (U0, V1, ZT)], [[0, 1, 2, 3]])
+    for yy in (V0 + 0.18, -1.2, 1.2, V1 - 0.18):
+        bx('belki', U0 - 0.14, U0 + 0.02, yy - 0.18, yy + 0.18, ZS + 0.4, ZT)
+    for zz in (ZS + 0.55, 6.9, ZT - 0.15):
+        bx('belki', U0 - 0.14, U0 + 0.02, V0, V1, zz - 0.16, zz + 0.16)
+    bx('okna', U0 - 0.15, U0 - 0.13, -0.5, 0.5, 7.4, 8.6)
+    for sy in (-1, 1):
+        bx('okiennice', U0 - 0.2, U0 - 0.16, sy * 0.6 - (0.5 if sy < 0 else 0), sy * 0.6 + (0.5 if sy > 0 else 0),
+           7.4, 8.6)
+    LIGHTS.setdefault(GRP[0], []).append(Vector((U0 - 0.5, 0, 8.0)))
+    # +X side: open framing (posts and rails only) showing the treadwheel
+    for yy in (V0 + 0.18, V1 - 0.18):
+        bx('belki', U1 - 0.36, U1, yy - 0.18, yy + 0.18, ZS + 0.4, ZT)
+    bx('belki', U1 - 0.36, U1, V0, V1, ZT - 0.3, ZT)
+    bx('belki', U1 - 0.36, U1, V0, V1, ZS + 0.4, ZS + 0.75)
+    put('deski_ciemne', [(U1 - 2.6, V0 + 0.1, ZS + 0.42), (U1 - 2.6, V1 - 0.1, ZS + 0.42), (U0 + 0.2, V1 - 0.1, ZS + 0.42),
+                         (U0 + 0.2, V0 + 0.1, ZS + 0.42)], [[0, 1, 2, 3]])
+    # treadwheel (plane YZ, axis X) centred under the open side
+    C = Vector((1.9, 0.0, 6.75))
+    Rw, segs = 2.45, 16
+    for xx in (C.x - 0.75, C.x + 0.75):
+        pts = [(xx, C.y + Rw * math.cos(2 * math.pi * k / segs), C.z + Rw * math.sin(2 * math.pi * k / segs))
+               for k in range(segs + 1)]
+        path_tube('drewno', pts, 0.14, 4)
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.26
+            beam('belki', (xx, C.y, C.z), (xx, C.y + (Rw - 0.1) * math.cos(a), C.z + (Rw - 0.1) * math.sin(a)), 0.16, 0.16,
+                 up=(1, 0, 0))
+    for k in range(segs):
+        a = 2 * math.pi * (k + 0.5) / segs
+        p = (C.y + (Rw - 0.05) * math.cos(a), C.z + (Rw - 0.05) * math.sin(a))
+        beam('deski', (C.x - 0.82, p[0], p[1]), (C.x + 0.82, p[0], p[1]), 0.36, 0.08, up=(0, math.cos(a), math.sin(a)))
+    cyl('belki', tuple(C), 0.28, 2.2, 8, rot=(0, math.pi / 2, 0))
+    cyl('lina', (C.x - 1.35, C.y, C.z), 0.38, 0.5, 8, rot=(0, math.pi / 2, 0))
+    # roof: steep gable, ridge along Y, eaves at ZT, ridge 14.1, tiles + courses + barge boards
+    over_x, over_y = 0.9, 0.9
+    hw = (U1 - U0) / 2 + over_x
+    cx = (U0 + U1) / 2
+    rise = 4.7
+    for s in (-1, 1):
+        L = math.hypot(hw, rise)
+        ang = math.atan2(rise, hw)
+        box('dachowka', (cx + s * hw / 2, (V0 + V1) / 2, ZT + rise / 2 + 0.1), (L, V1 - V0 + 2 * over_y, 0.24),
+            (0, s * ang, 0))
+        for k in range(1, 6):
+            t = k / 6
+            xx = cx + s * hw * (1 - t)
+            zz = ZT + 0.1 + rise * t
+            n_ = Vector((s * math.sin(ang), 0, math.cos(ang)))
+            p = Vector((xx, 0, zz)) + n_ * 0.14
+            box('dachowka_listwy', (p.x, (V0 + V1) / 2, p.z), (0.5, V1 - V0 + 2 * over_y + 0.04, 0.1), (0, s * ang, 0))
+    box('belki', (cx, (V0 + V1) / 2, ZT + rise + 0.22), (0.42, V1 - V0 + 2 * over_y + 0.15, 0.34))
+    # gable triangles (plaster + timber king post (stops below the ridge: no cross)), barge boards
+    for y, side in ((V0, -1), (V1, 1)):
+        tri = [(U0, y, ZT), (U1, y, ZT), (cx, y, ZT + rise - 0.25)]
+        put('tynk', tri, [[0, 1, 2]] if side < 0 else [[2, 1, 0]])
+        o = side * 0.12
+        for (a, b) in (((U0 - over_x * 0.3, ZT - 0.1), (cx, ZT + rise + 0.05)), ((U1 + over_x * 0.3, ZT - 0.1),
+                                                                                 (cx, ZT + rise + 0.05))):
+            beam('belki', (a[0], y + side * (over_y - 0.05), a[1]), (b[0], y + side * (over_y - 0.05), b[1]), 0.3, 0.14,
+                 up=(0, 1, 0))
+        for xx in (cx - 1.4, cx + 1.4):
+            bx('belki', xx - 0.16, xx + 0.16, y + min(0, o) - 0.02, y + max(0, o) + 0.02, ZT, ZT + rise * 0.55)
+    # jib out of the water gable (-Y) through a hatch, braced from the stone wall
+    root = Vector((0.0, 1.0, 9.0))
+    tip = Vector((0.0, -7.6, 9.9))
+    beam('drewno', root, tip, 0.6, 0.6, up=(1, 0, 0))
+    bx('drzwi', -0.75, 0.75, V0 - 0.14, V0 - 0.12, 8.3, 9.7)
+    beam('belki', (0.0, Y0 - 0.15, ZS + 0.2), (0.0, -5.6, 9.5), 0.42, 0.42, up=(1, 0, 0))
+    bx('zelazo', -0.36, 0.36, -5.8, -5.4, 9.25, 9.95)
+    for sx in (-1, 1):
+        bx('belki', sx * 0.34 - 0.06, sx * 0.34 + 0.06, tip.y - 0.5, tip.y + 0.5, tip.z - 0.75, tip.z + 0.3)
+    cyl('zelazo', (0, tip.y, tip.z - 0.35), 0.42, 0.22, 10, rot=(0, math.pi / 2, 0))
+    hook = Vector((0, tip.y - 0.4, 0.6))
+    tube('lina', (0, tip.y - 0.4, tip.z - 0.35), hook, 0.07, 4)
+    path_tube('lina', [(0, tip.y + 0.35, tip.z - 0.62), (0, -2.0, 9.0), (0, -1.0, 8.6), (0.0, C.y, C.z + 0.38)], 0.07, 4)
+    lathe('zelazo', tuple(hook - Vector((0, 0, 0.35))), [(0.22, -0.04), (0.28, 0), (0.22, 0.04), (0.16, 0)], 8,
+          closed=True, rot=(0, math.pi / 2, 0))
+    # hanging barrel in a rope sling
+    barrel(0, hook.y, -2.5, 1.5, 0.6)
+    for sx in (-1, 1):
+        tube('lina', (sx * 0.55, hook.y, -1.1), (0, hook.y, hook.z - 0.6), 0.05, 4)
+    # a lantern by the door and goods on the quay side
+    beam('belki', (X0 - 0.05, 1.4, 3.2), (X0 - 0.85, 1.4, 3.2), 0.14, 0.14)
+    tube('metal', (X0 - 0.75, 1.4, 3.15), (X0 - 0.75, 1.4, 2.85), 0.03, 4)
+    lantern(X0 - 0.75, 1.4, 2.15, 0.8)
+    crate(-4.6, -2.6, 0.0, (1.4, 1.4, 1.2), 0.15)
+    crate(-4.5, -2.5, 1.2, (1.0, 1.0, 0.9), -0.3, m='deski_ciemne')
+    sack(-2.4, -4.0, 0.0, 0.95)
+    sack(-1.3, -4.2, 0.0, 0.9)
+    barrel(1.9, -4.1, 0.0, 1.6, 0.62)
+
+
+def m_slupki_v2():
+    """Granite kerb 10 long with two cast-iron bollards and one heavy stone bollard; figure-eight rope, a swag,
+    a line led over the kerb edge to the water side (-Y), and a coil."""
+    # kerb slabs (edge stones) with a rounded front
+    x = -5.0
+    while x < 5.0 - 0.1:
+        ln = min(rng.uniform(1.6, 2.4), 5.0 - x)
+        dz = rng.uniform(-0.03, 0.03)
+        prism('kamien_jasny', [(-0.9, 0), (0.9, 0), (0.9, 0.42), (-0.75, 0.42), (-0.9, 0.3)], ln - 0.06,
+              (x + ln / 2, 0, dz), (0, 0, math.pi / 2))
+        x += ln
+    put('kamien_mokry', [(-5.0, -0.92, -1.4), (5.0, -0.92, -1.4), (5.0, -0.92, 0.0), (-5.0, -0.92, 0.0)], [[0, 1, 2, 3]])
+    # cast-iron bollards
+    prof = [(0.5, 0.42), (0.4, 0.6), (0.3, 0.95), (0.29, 1.3), (0.44, 1.48), (0.47, 1.62), (0.36, 1.76), (0.0, 1.8)]
+    for xx in (-3.2, 3.4):
+        lathe('metal', (xx, 0.1, 0), prof, 10, cap0=False)
+        lathe('rdza', (xx, 0.1, 0), [(0.52, 0.42), (0.44, 0.58)], 10, False, False)
+    # stone bollard (heavy, octagonal) in the middle
+    lathe('kamien', (0.0, 0.15, 0), [(0.62, 0.42), (0.55, 1.2), (0.5, 1.55), (0.62, 1.75), (0.55, 1.95), (0.0, 2.05)],
+          8, cap0=False, a0=math.pi / 8)
+    lathe('zelazo', (0.0, 0.15, 0), [(0.58, 1.05), (0.58, 1.22)], 8, False, False, a0=math.pi / 8)
+    # figure-eight on the left iron bollard
+    pts = []
+    for i in range(25):
+        t = 2 * math.pi * i / 24
+        pts.append((-3.2 + 0.42 * math.sin(t), 0.1 + 0.42 * math.cos(t), 1.12 + 0.12 * math.sin(2 * t) + 0.004 * i))
+    path_tube('lina', pts, 0.1, 4)
+    # swag between the stone and the right iron bollard, wrap on the stone one
+    wrap((0.0, 0.15), 0.62, 1.25, 1.5, 0.2)
+    rope((0.6, 0.15, 1.35), (3.0, 0.1, 1.25), 0.55, 0.09, 8)
+    wrap((3.4, 0.1), 0.35, 1.0, 1.5, 0.22)
+    # line from the left bollard over the kerb front and down (towards a boat)
+    path_tube('lina', [(-3.2, -0.3, 1.12), (-3.0, -0.75, 0.75), (-2.85, -1.05, 0.3), (-2.7, -1.25, -0.6),
+                       (-2.6, -1.4, -1.3)], 0.1, 4)
+    coil(1.7, 0.35, 0.42, 0.65, 3)
+    coil(-1.4, 0.4, 0.42, 0.5, 2, rr=0.1)
+
+
+V_MODELS = {
+    '1': [('pomost', 'Pomost na palach', m_pomost_v1), ('schody', 'Kamienne schody do wody', m_schody_v1),
+          ('lodz', 'Łódź płaskodenna', m_lodz_v1), ('zuraw', 'Żuraw słupowy', m_zuraw_v1),
+          ('slupki', 'Słupki cumownicze', m_slupki_v1)],
+    '2': [('pomost', 'Kamienne molo z murkiem', m_pomost_v2), ('schody', 'Schody wzdłuż nabrzeża', m_schody_v2),
+          ('lodz', 'Barka z daszkiem', m_lodz_v2), ('zuraw', 'Żuraw deptakowy', m_zuraw_v2),
+          ('slupki', 'Pachoły na krawężniku', m_slupki_v2)],
+}[VAR]
+
+# set layout for the renders and the combined GLB: (x, y, z, yaw); river = Y < 0, quay top Z 4 at Y > 0 (x < 6)
+LAYOUT = {
+    '1': {'schody': (-4.0, -5.5, 0.0, 0.0), 'pomost': (16.0, -5.0, 0.0, 0.0), 'lodz': (-20.0, -4.3, 0.0, math.pi / 2),
+          'zuraw': (-20.0, 4.6, 4.0, 0.0), 'slupki': (-33.0, 1.3, 4.0, 0.0)},
+    '2': {'schody': (-4.0, -4.0, 0.0, 0.0), 'pomost': (16.0, -5.0, 0.0, 0.0), 'lodz': (-22.0, -4.6, 0.0, math.pi / 2),
+          'zuraw': (-22.0, 4.4, 4.0, 0.0), 'slupki': (-35.0, 1.0, 4.0, 0.0)},
+}[VAR]
+if V2:
+    pass
+
+for name, label, fn in V_MODELS:
+    GRP[0] = name
+    fn()
+
+# ------------------------------------------------------------------------------------------------ objects
+col_exp = bpy.data.collections.new('export')
+scene.collection.children.link(col_exp)
+col_ren = bpy.data.collections.new('render_only')
+scene.collection.children.link(col_ren)
+
+
+def make_obj(name, m, vf, col):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in vf[0]], [], vf[1])
+    me.materials.append(MATS[m])
+    me.validate(clean_customdata=False)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = False
+    ob = bpy.data.objects.new(name, me)
+    col.objects.link(ob)
+    return ob
+
+
+PARENTS, OBJS, STATS = {}, {}, {}
+for name, label, fn in V_MODELS:
+    par = bpy.data.objects.new('nabrz_' + name, None)
+    par.empty_display_size = 2
+    col_exp.objects.link(par)
+    PARENTS[name] = par
+    OBJS[name] = []
+    for (g, m), vf in GEO.items():
+        if g != name:
+            continue
+        ob = make_obj('nabrz_%s_%s__%s' % (name, m, RBX[m]), m, vf, col_exp)
+        ob.parent = par
+        OBJS[name].append(ob)
+    tris = sum(len(p.vertices) - 2 for ob in OBJS[name] for p in ob.data.polygons)
+    mins = Vector((1e9, 1e9, 1e9))
+    maxs = -mins
+    for ob in OBJS[name]:
+        for v in ob.data.vertices:
+            mins = Vector(map(min, mins, v.co))
+            maxs = Vector(map(max, maxs, v.co))
+    STATS[name] = (tris, len(OBJS[name]), mins, maxs)
+    flag = '' if tris <= LIMIT else '  <-- OVER'
+    print('MODEL %-7s tris %5d meshes %2d  x %.2f..%.2f  y %.2f..%.2f  z %.2f..%.2f  lights %d%s' % (
+        name, tris, len(OBJS[name]), mins.x, maxs.x, mins.y, maxs.y, mins.z, maxs.z, len(LIGHTS.get(name, [])), flag))
+for name, pts in LIGHTS.items():
+    for p in pts:
+        print('LIGHT %s local blender (%.2f, %.2f, %.2f)  roblox (%.2f, %.2f, %.2f)' % (name, p.x, p.y, p.z, p.x, p.z, -p.y))
+
+
+def select_only(objs):
+    for o in bpy.data.objects:
+        o.select_set(False)
+    for o in objs:
+        o.select_set(True)
+
+
+if EXPORT:
+    for name, label, fn in V_MODELS:
+        PARENTS[name].location = (0, 0, 0)
+        PARENTS[name].rotation_euler = (0, 0, 0)
+        select_only([PARENTS[name]] + OBJS[name])
+        out = os.path.join(HERE, '%s_%s.glb' % (VERSION, name))
+        bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
+                                  export_apply=True, export_materials='EXPORT')
+        print('GLB', out, os.path.getsize(out))
+
+for name, (x, y, z, yaw) in LAYOUT.items():
+    PARENTS[name].location = (x, y, z)
+    PARENTS[name].rotation_euler = (0, 0, yaw)
+
+if EXPORT:
+    select_only([o for o in col_exp.objects])
+    out = os.path.join(HERE, VERSION + '.glb')
+    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
+                              export_apply=True, export_materials='EXPORT')
+    print('GLB', out, os.path.getsize(out))
+
+# ================================================================================================ RENDER
+if RENDERS:
+    sc = scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = SAMPLES
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.max_bounces = 4
+    sc.cycles.diffuse_bounces = 2
+    sc.cycles.glossy_bounces = 2
+    sc.cycles.transmission_bounces = 2
+    try:
+        sc.cycles.use_denoising = True
+        sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+    except Exception:
+        pass
+    sc.render.threads_mode = 'FIXED'
+    sc.render.threads = int(arg('--threads', '4'))
+    sc.view_settings.view_transform = 'Standard'
+    sc.view_settings.look = 'None'
+    sc.view_settings.exposure = float(arg('--expo', '0.8'))
+    WARM = (1.0, 0.73, 0.43)
+    rr = random.Random(77)
+
+    def link_ren(ob):
+        col_ren.objects.link(ob)
+        return ob
+
+    def flat_mat(name, hexc, rough=0.95, emit=None, es=0.0):
+        mm = bpy.data.materials.new(name)
+        mm.use_nodes = True
+        p = mm.node_tree.nodes['Principled BSDF']
+        p.inputs['Base Color'].default_value = (*srgb(hexc), 1)
+        p.inputs['Roughness'].default_value = rough
+        if emit:
+            p.inputs['Emission Color'].default_value = (*srgb(emit), 1)
+            p.inputs['Emission Strength'].default_value = es
+        return mm
+
+    def mesh_from_bm(bm, mm, name='r'):
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(mm)
+        return link_ren(bpy.data.objects.new(name, me))
+
+    def smooth(a, b, x):
+        t = min(1.0, max(0.0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+
+    def terrain_h(x, y):
+        """Quay (x < 6): flat Z 4 behind the wall line y = 0, riverbed below. Beach (x > 9): slope from the water up
+        to Z 4 at y ~ 13. Far bank (y < -58) rises; hills beyond both banks."""
+        quay = 4.0 if y > 0.0 else -3.0
+        beach = max(-3.0, min(4.0, -0.9 + (y + 4.5) * 0.36))
+        k = smooth(6.0, 9.5, x)
+        h = quay * (1 - k) + beach * k
+        far = smooth(-58.0, -70.0, y) * (4.5 + 3.0 * noise.noise(Vector((x * 0.03, y * 0.03, 1.0))))
+        far += smooth(-60.0, -54.0, y) * 0.0
+        if y < -50:
+            h = max(h, -3.0 + smooth(-52.0, -62.0, y) * 7.5) + far * 0.5
+        back = smooth(45.0, 120.0, y) * (10.0 + 8.0 * noise.noise(Vector((x * 0.02, y * 0.02, 3.0))))
+        return h + back
+
+    bm = bmesh.new()
+    xs_ = [x * 1.0 for x in range(-90, 91, 2)]
+    ys_ = [y * 1.0 for y in range(-130, 161, 2)]
+    grid = {}
+    for i, x in enumerate(xs_):
+        for j, y in enumerate(ys_):
+            grid[i, j] = bm.verts.new((x, y, terrain_h(x, y)))
+    for i in range(len(xs_) - 1):
+        for j in range(len(ys_) - 1):
+            bm.faces.new((grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]))
+    tm = bpy.data.materials.new('terrain')
+    tm.use_nodes = True
+    nt = tm.node_tree
+    bsdf = nt.nodes['Principled BSDF']
+    bsdf.inputs['Roughness'].default_value = 0.97
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(geo.outputs['Position'], sep.inputs['Vector'])
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 0.09
+    nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')       # grass shades
+    ramp.color_ramp.elements[0].position = 0.42
+    ramp.color_ramp.elements[0].color = (*srgb('#3F6136'), 1)
+    ramp.color_ramp.elements[1].position = 0.62
+    ramp.color_ramp.elements[1].color = (*srgb('#557A45'), 1)
+    nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac'])
+    hramp = nt.nodes.new('ShaderNodeValToRGB')      # sand (low) -> grass (high)
+    hramp.color_ramp.elements[0].position = 0.0
+    hramp.color_ramp.elements[1].position = 1.0
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['From Min'].default_value = 1.6
+    mr.inputs['From Max'].default_value = 3.2
+    nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs['A'].default_value = (*srgb('#A79E86'), 1)
+    nt.links.new(mr.outputs['Result'], mix.inputs['Factor'])
+    nt.links.new(ramp.outputs['Color'], mix.inputs['B'])
+    nt.links.new(mix.outputs['Result'], bsdf.inputs['Base Color'])
+    mesh_from_bm(bm, tm, 'terrain')
+
+    # water plane (dark teal, glossy, small ripples)
+    wm = bpy.data.materials.new('water')
+    wm.use_nodes = True
+    wn = wm.node_tree
+    wb = wn.nodes['Principled BSDF']
+    wb.inputs['Base Color'].default_value = (*srgb('#17585F'), 1)
+    wb.inputs['Roughness'].default_value = 0.06
+    wb.inputs['Specular IOR Level'].default_value = 0.6
+    wnz = wn.nodes.new('ShaderNodeTexNoise')
+    wnz.inputs['Scale'].default_value = 1.4
+    wtc = wn.nodes.new('ShaderNodeTexCoord')
+    wmap = wn.nodes.new('ShaderNodeMapping')
+    wmap.inputs['Scale'].default_value = (0.35, 1.0, 1.0)
+    wn.links.new(wtc.outputs['Object'], wmap.inputs['Vector'])
+    wn.links.new(wmap.outputs['Vector'], wnz.inputs['Vector'])
+    bump = wn.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.08
+    wn.links.new(wnz.outputs['Fac'], bump.inputs['Height'])
+    wn.links.new(bump.outputs['Normal'], wb.inputs['Normal'])
+    bm = bmesh.new()
+    r = bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=600)
+    mesh_from_bm(bm, wm, 'water')
+
+    # quay wall (render only, brick-textured stone) along y = 0 for x < 6
+    qm = bpy.data.materials.new('quay')
+    qm.use_nodes = True
+    qn = qm.node_tree
+    qb = qn.nodes['Principled BSDF']
+    qb.inputs['Roughness'].default_value = 0.9
+    br = qn.nodes.new('ShaderNodeTexBrick')
+    br.inputs['Color1'].default_value = (*srgb('#8E8C88'), 1)
+    br.inputs['Color2'].default_value = (*srgb('#7A7874'), 1)
+    br.inputs['Mortar'].default_value = (*srgb('#4E4C49'), 1)
+    br.inputs['Scale'].default_value = 0.55
+    br.inputs['Mortar Size'].default_value = 0.025
+    qtc = qn.nodes.new('ShaderNodeTexCoord')
+    qmp = qn.nodes.new('ShaderNodeMapping')
+    qmp.inputs['Rotation'].default_value = (math.pi / 2, 0, 0)
+    qn.links.new(qtc.outputs['Object'], qmp.inputs['Vector'])
+    qn.links.new(qmp.outputs['Vector'], br.inputs['Vector'])
+    wet = qn.nodes.new('ShaderNodeMix')
+    wet.data_type = 'RGBA'
+    qgeo = qn.nodes.new('ShaderNodeNewGeometry')
+    qsep = qn.nodes.new('ShaderNodeSeparateXYZ')
+    qn.links.new(qgeo.outputs['Position'], qsep.inputs['Vector'])
+    qmr = qn.nodes.new('ShaderNodeMapRange')
+    qmr.inputs['From Min'].default_value = 0.4
+    qmr.inputs['From Max'].default_value = 0.9
+    qn.links.new(qsep.outputs['Z'], qmr.inputs['Value'])
+    wet.inputs['A'].default_value = (*srgb('#3E3C38'), 1)
+    qn.links.new(qmr.outputs['Result'], wet.inputs['Factor'])
+    qn.links.new(br.outputs['Color'], wet.inputs['B'])
+    qn.links.new(wet.outputs['Result'], qb.inputs['Base Color'])
+    bm = bmesh.new()
+    rq = bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector((96.0, 2.0, 7.4)), verts=rq['verts'])
+    bmesh.ops.translate(bm, vec=Vector((-42.0, 1.0, 0.5)), verts=rq['verts'])
+    mesh_from_bm(bm, qm, 'quaywall')
+    # coping on the quay edge
+    cop = flat_mat('coping', '#A7A49D', 0.85)
+    bm = bmesh.new()
+    rq = bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector((96.0, 1.2, 0.35)), verts=rq['verts'])
+    bmesh.ops.translate(bm, vec=Vector((-42.0, 0.5, 4.1)), verts=rq['verts'])
+    mesh_from_bm(bm, cop, 'coping')
+    # cobbled quay street
+    road = flat_mat('road', '#6F6C68', 0.95)
+    bm = bmesh.new()
+    rq = bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector((96.0, 12.0, 0.1)), verts=rq['verts'])
+    bmesh.ops.translate(bm, vec=Vector((-42.0, 7.0, 4.0)), verts=rq['verts'])
+    mesh_from_bm(bm, road, 'road')
+
+    # houses on the bank (blocky, lit windows, half-timber lines), so the set reads inside the town
+    nb_wall = flat_mat('nb_wall', '#B8AF9D')
+    nb_roof = flat_mat('nb_roof', '#343B47', 0.85)
+    nb_roof2 = flat_mat('nb_roof2', '#6E3B30', 0.85)
+    nb_beam = flat_mat('nb_beam', '#3B2A1F', 0.85)
+    nb_stone = flat_mat('nb_stone', '#7E7B76', 0.9)
+    nb_win = flat_mat('nb_win', '#FFB35C', 0.5, '#FFA94A', 3.0)
+
+    def neighbour(x, y, z, w, d, h, rot=0.0, roof2=False):
+        bms = {k: bmesh.new() for k in ('w', 'r', 'b', 'g', 's')}
+
+        def bxx(k, c, s):
+            r = bmesh.ops.create_cube(bms[k], size=1.0)
+            bmesh.ops.scale(bms[k], vec=Vector(s), verts=r['verts'])
+            bmesh.ops.translate(bms[k], vec=Vector(c), verts=r['verts'])
+        bxx('s', (0, 0, 2.0), (w + 0.2, d + 0.2, 4.0))
+        bxx('w', (0, 0, h / 2), (w, d, h))
+        bm_r = bms['r']
+        v = [bm_r.verts.new(p) for p in ((-w / 2 - 1, -d / 2 - 1.2, h - 0.4), (w / 2 + 1, -d / 2 - 1.2, h - 0.4),
+                                         (w / 2 + 1, d / 2 + 1.2, h - 0.4), (-w / 2 - 1, d / 2 + 1.2, h - 0.4),
+                                         (0, -d / 2 - 1.2, h + w * 0.8), (0, d / 2 + 1.2, h + w * 0.8))]
+        for f in ((0, 4, 5, 3), (1, 2, 5, 4), (0, 1, 4), (2, 3, 5)):
+            bm_r.faces.new([v[i] for i in f])
+        for (yy, sg) in ((-d / 2, -1), (d / 2, 1)):
+            for zz in (4.2, h * 0.55, h - 0.3):
+                bxx('b', (0, yy + sg * 0.12, zz), (w + 0.1, 0.3, 0.45))
+            n = int(w / 3.2)
+            for k in range(n + 1):
+                bxx('b', (-w / 2 + 0.2 + k * (w - 0.4) / n, yy + sg * 0.12, (h + 4) / 2), (0.45, 0.3, h - 4))
+            for k in range(n):
+                xx = -w / 2 + 0.2 + (k + 0.5) * (w - 0.4) / n
+                for zz in (2.4, h * 0.55 + 2.6):
+                    if rr.random() < 0.6:
+                        bxx('g', (xx, yy + sg * 0.05, zz), (1.4, 0.2, 2.0))
+        cx_ = rr.uniform(-w / 4, w / 4)
+        bxx('s', (cx_, 0, h + w * 0.55), (1.4, 1.4, w * 0.6))
+        for k, mm in (('w', nb_wall), ('r', nb_roof2 if roof2 else nb_roof), ('b', nb_beam), ('g', nb_win),
+                      ('s', nb_stone)):
+            o_ = mesh_from_bm(bms[k], mm, 'nb')
+            o_.location = (x, y, z)
+            o_.rotation_euler = (0, 0, rot)
+
+    for k in range(6):
+        x = -60 + k * 13.5 + rr.uniform(-1, 1)
+        neighbour(x, 20.5 + rr.uniform(-1, 1), 4.0, 12.0, 12.0, rr.uniform(15, 20), 0, k % 2 == 0)
+    for k in range(3):
+        x = 22 + k * 14 + rr.uniform(-1, 1)
+        neighbour(x, 24 + rr.uniform(-1, 1), terrain_h(x, 24) - 0.3, 12.0, 11.0, rr.uniform(14, 18), 0, k % 2 == 1)
+    for k in range(7):
+        x = -70 + k * 22 + rr.uniform(-2, 2)
+        y = -72 + rr.uniform(-2, 2)
+        neighbour(x, y, terrain_h(x, y) - 0.5, 12.0, 11.0, rr.uniform(14, 19), math.pi, k % 2 == 0)
+
+    pine_m = [flat_mat('pine%d' % i, c) for i, c in enumerate(('#24442F', '#203C2A', '#2B4C35'))]
+    for _ in range(110):
+        x = rr.uniform(-170, 170)
+        y = rr.choice([rr.uniform(45, 150), rr.uniform(-150, -85)])
+        bm = bmesh.new()
+        h = rr.uniform(12, 22)
+        z = terrain_h(max(-89, min(89, x)), max(-129, min(159, y))) - 0.5
+        for k in range(3):
+            ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=h * (0.3 - k * 0.07), radius2=0.05,
+                                        depth=h * 0.42)
+            bmesh.ops.translate(bm, vec=Vector((x, y, z + h * (0.25 + k * 0.22))), verts=ret['verts'])
+        mesh_from_bm(bm, rr.choice(pine_m), 'pine')
+    peak_m = flat_mat('peak', '#56647F')
+    snow_m = flat_mat('snow', '#C9D3E2', 0.8)
+    for k in range(18):
+        a = math.radians(k * 20 + rr.uniform(-6, 6))
+        dd = rr.uniform(420, 560)
+        x, y = dd * math.sin(a), dd * math.cos(a)
+        h = rr.uniform(230, 380)
+        for (mm, r0, dz, cap, hh) in ((peak_m, h * 0.85, h / 2 - 30, False, h),
+                                      (snow_m, h * 0.26, h - 30 - h * 0.15, True, h * 0.3)):
+            bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=cap, segments=7, radius1=r0, radius2=0.0, depth=hh)
+            bmesh.ops.translate(bm, vec=Vector((x, y, dz)), verts=bm.verts)
+            mesh_from_bm(bm, mm, 'peak')
+
+    # street lanterns on the quay (render only)
+    lamp_m = flat_mat('lamp', '#FFC070', 0.5, '#FFB050', 6.0)
+
+    def light(kind, loc, energy, color, size=0.5, rot=None):
+        ld = bpy.data.lights.new('L', kind)
+        ld.energy = energy
+        ld.color = color
+        if kind == 'SUN':
+            ld.angle = math.radians(3)
+        else:
+            ld.shadow_soft_size = size
+        ob = link_ren(bpy.data.objects.new('L', ld))
+        ob.location = loc
+        if rot:
+            ob.rotation_euler = rot
+        return ob
+
+    for x in (-50.0, -8.0, 30.0):
+        y = 11.0
+        z0 = 4.0 if x < 6 else terrain_h(x, y)
+        bm = bmesh.new()
+        r = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.15, radius2=0.15, depth=7.0)
+        bmesh.ops.translate(bm, vec=Vector((x, y, z0 + 3.5)), verts=r['verts'])
+        mesh_from_bm(bm, MATS['metal'], 'post')
+        bm = bmesh.new()
+        r = bmesh.ops.create_cube(bm, size=0.6)
+        bmesh.ops.translate(bm, vec=Vector((x, y, z0 + 7.3)), verts=r['verts'])
+        mesh_from_bm(bm, lamp_m, 'lamp')
+        light('POINT', (x, y, z0 + 7.3), 260, WARM, 0.4)
+
+    # the mooring line from a bollard to the boat (render only: the boat floats freely in the game)
+    rope_m = MATS['lina']
+    if not V2:
+        a, b = Vector((-29.0, 1.0, 5.9)), Vector((-26.3, -4.3, 1.6))
+    else:
+        a, b = Vector((-38.2, -0.3, 5.1)), Vector((-28.4, -4.6, 1.45))
+    pts = [a.lerp(b, i / 10) - Vector((0, 0, 0.9 * 4 * (i / 10) * (1 - i / 10))) for i in range(11)]
+    bm = bmesh.new()
+    for p0, p1 in zip(pts, pts[1:]):
+        d = p1 - p0
+        ret = bmesh.ops.create_cone(bm, cap_ends=False, segments=5, radius1=0.09, radius2=0.09, depth=d.length)
+        R = d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((p0 + p1) / 2) @ R, verts=ret['verts'])
+    mesh_from_bm(bm, rope_m, 'mooring')
+
+    light('SUN', (0, 0, 60), 1.8, (1.0, 0.667, 0.47), rot=(math.radians(76), 0, math.radians(-60)))
+    light('SUN', (0, 0, 60), 1.1, (0.55, 0.62, 0.85), rot=(math.radians(35), 0, math.radians(160)))
+    # the lanterns' game PointLights (Roblox: Range ~18, Brightness ~2.2)
+    for name, pts in LIGHTS.items():
+        par = PARENTS[name]
+        for p in pts:
+            light('POINT', tuple(par.matrix_world @ p), 120, WARM, 0.25)
+
+    world = bpy.data.worlds.new('sky')
+    sc.world = world
+    world.use_nodes = True
+    wn = world.node_tree
+    bg = wn.nodes['Background']
+    tcw = wn.nodes.new('ShaderNodeTexCoord')
+    sepw = wn.nodes.new('ShaderNodeSeparateXYZ')
+    wn.links.new(tcw.outputs['Generated'], sepw.inputs['Vector'])
+    rampw = wn.nodes.new('ShaderNodeValToRGB')
+    rampw.color_ramp.elements[0].position = 0.0
+    rampw.color_ramp.elements[0].color = (*srgb('#3A4A6A'), 1)
+    rampw.color_ramp.elements[1].position = 0.45
+    rampw.color_ramp.elements[1].color = (*srgb('#1A2236'), 1)
+    el = rampw.color_ramp.elements.new(0.08)
+    el.color = (*srgb('#4A5878'), 1)
+    wn.links.new(sepw.outputs['Z'], rampw.inputs['Fac'])
+    wn.links.new(rampw.outputs['Color'], bg.inputs['Color'])
+    bg.inputs['Strength'].default_value = 1.0
+
+    cam_d = bpy.data.cameras.new('cam')
+    cam = bpy.data.objects.new('cam', cam_d)
+    scene.collection.objects.link(cam)
+    sc.camera = cam
+
+    def aim(loc, target, lens):
+        cam.location = loc
+        d = Vector(target) - Vector(loc)
+        cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+        cam_d.lens = lens
+        cam_d.clip_start = 0.1
+        cam_d.clip_end = 3000
+
+    SHOTS = {
+        '1': dict(loc=(24.0, -38.0, 12.0), target=(-8.0, -2.0, 2.0), lens=24),
+        '2': dict(loc=(-52.0, -19.0, 9.0), target=(-14.0, 0.0, 3.5), lens=26),
+        '3': dict(loc=(-4.0, -26.0, 20.0), target=(-20.0, 0.0, 4.0), lens=28),
+    }
+    if V2:
+        SHOTS['3'] = dict(loc=(-2.0, -24.0, 17.0), target=(-20.0, 2.0, 5.0), lens=28)
+    sc.render.resolution_percentage = int(arg('--pct', '100'))
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    for s in RENDERS:
+        sh = SHOTS[s]
+        aim(sh['loc'], sh['target'], sh['lens'])
+        sc.render.filepath = os.path.join(HERE, '%s_%s.png' % (VERSION, s))
+        bpy.ops.render.render(write_still=True)
+        print('RENDER', sc.render.filepath)
+if '--breakdown' in argv:
+    for n, obs in OBJS.items():
+        print(n, sorted(((sum(len(p.vertices) - 2 for p in o.data.polygons), o.name) for o in obs), reverse=True)[:6])
