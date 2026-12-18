@@ -225,14 +225,18 @@ local function stiltVillage(env: Env.Env, out: { Build })
 end
 
 -- Causeways of logs between the dry banks and the islands (a shell deck, logs across it on the client).
+-- R08: the troll village's model (Data/WorldModels troll_village) stands on its island: the causeway from the north
+-- ends at the shore end of its boardwalk, the one to the south-west islands starts outside its back huts.
 local CAUSEWAYS = {
 	{ 414, 436, 500, 456 },
 	{ 500, 456, 594, 486 },
 	{ 666, 344, 676, 420 },
-	{ 676, 420, 702, 600 },
-	{ 702, 612, 640, 716 },
+	{ 676, 420, 703, 557 },
+	{ 644, 652, 640, 716 },
 	{ 530, 668, 640, 716 },
 }
+
+Swamp.CAUSEWAYS = CAUSEWAYS
 
 local function causeways(env: Env.Env, out: { Build })
 	for i, c in CAUSEWAYS do

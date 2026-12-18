@@ -297,40 +297,6 @@ local function goblins(out: { Build })
 		hut(bp, lx, gy(lx, lz), lz, 4 + (i % 3) * 0.6, math.deg(-a) - 90)
 		Kit.circle("building", s.x + lx, s.z + lz, 4.5)
 	end
-	-- the totem: stacked carved blocks with faces, wings and horns, rags, a skull on top
-	local ty = gy(0, 0)
-	-- W13: the whole totem is one asset kit slot (Data/Kit "landmark:goblinTotem": the owner's painted totem)
-	bp:beginKit("landmark:goblinTotem", 0, ty, 0, 1, "shell")
-	bp:add("cyl", 18, 2.4, 2.4, 0, ty + 8.5, 0, 0, 0, 90, o({ c = "#5A4632", m = "Wood" }, "shell", { q = true }))
-	local paints = { "#7A2A22", "#3E6A2A", "#C8A040" }
-	for k = 0, 3 do
-		local yy = ty + 3 + k * 4
-		bp:box(3.2, 2.8, 3.2, 0, yy, 0, o({ c = bp:jitter("#6A5034", 0.08), m = "Wood" }, "shell", { q = true }))
-		bp:box(2, 0.5, 0.2, 0, yy + 0.6, -1.65, o({ c = paints[k % 3 + 1], m = "SmoothPlastic" }, "detail"))
-		bp:box(0.6, 0.6, 0.2, -0.6, yy + 1, -1.68, o({ c = "#141210", m = "SmoothPlastic" }, "fine"))
-		bp:box(0.6, 0.6, 0.2, 0.6, yy + 1, -1.68, o({ c = "#141210", m = "SmoothPlastic" }, "fine"))
-		bp:box(1.6, 0.4, 0.2, 0, yy - 0.5, -1.68, o({ c = "#E8E0C8", m = "SmoothPlastic" }, "fine"))
-	end
-	for _, side in { -1, 1 } do
-		bp:rbox(5, 0.4, 2.4, side * 3.6, ty + 14.5, 0, 0, 0, side * -20, o({ c = "#5A4632", m = "Wood" }, "detail"))
-		bp:beam(side * 1.2, ty + 17.5, 0, side * 3.2, ty + 20.5, -0.5, 0.5, o(Kit.bone, "detail"))
-	end
-	bp:add("ball", 2.2, 2.4, 2.4, 0, ty + 18.6, 0, 0, 0, 0, o(Kit.bone, "detail"))
-	for k = 0, 2 do
-		bp:rbox(
-			0.15,
-			3,
-			1,
-			1.5,
-			ty + 11 - k * 4,
-			-1 + k,
-			0,
-			k * 60,
-			0,
-			o({ c = paints[k + 1], m = "Fabric" }, "fine", { tag = "flag" })
-		)
-	end
-	bp:endKit()
 	-- drums, cauldrons on fires, bone piles, hide racks, rag banners
 	for _, p in { { 9, 8 }, { -9, 10 }, { 12, -10 } } do
 		local dx, dz = p[1], p[2]
@@ -419,9 +385,57 @@ local function goblins(out: { Build })
 	table.insert(out, b)
 end
 
+-- R08: the goblins' totem, its own Build so it stays when the camp's model (Data/WorldModels goblin_camp) stands for
+-- the camp: on the model's yard left of the chief's throne (Blender (-14, -2)), the quest anchor totem_goblin before it
+-- (Data/Areas meadows); a map offset from the site
+local GOBLIN_TOTEM = { 5.3, -13.1 }
+
+local function goblinTotem(out: { Build })
+	local s = sites.goblinCamp
+	-- its painted faces towards the camp's gate (the model's turn)
+	local b = Kit.build("GoblinTotem", "landmark", s.x + GOBLIN_TOTEM[1], s.z + GOBLIN_TOTEM[2], 60)
+	local bp = b.bp
+	local ty = Kit.gy(b, 0, 0)
+	-- the totem: stacked carved blocks with faces, wings and horns, rags, a skull on top
+	-- W13: the whole totem is one asset kit slot (Data/Kit "landmark:goblinTotem": the owner's painted totem)
+	bp:beginKit("landmark:goblinTotem", 0, ty, 0, 1, "shell")
+	bp:add("cyl", 18, 2.4, 2.4, 0, ty + 8.5, 0, 0, 0, 90, o({ c = "#5A4632", m = "Wood" }, "shell", { q = true }))
+	local paints = { "#7A2A22", "#3E6A2A", "#C8A040" }
+	for k = 0, 3 do
+		local yy = ty + 3 + k * 4
+		bp:box(3.2, 2.8, 3.2, 0, yy, 0, o({ c = bp:jitter("#6A5034", 0.08), m = "Wood" }, "shell", { q = true }))
+		bp:box(2, 0.5, 0.2, 0, yy + 0.6, -1.65, o({ c = paints[k % 3 + 1], m = "SmoothPlastic" }, "detail"))
+		bp:box(0.6, 0.6, 0.2, -0.6, yy + 1, -1.68, o({ c = "#141210", m = "SmoothPlastic" }, "fine"))
+		bp:box(0.6, 0.6, 0.2, 0.6, yy + 1, -1.68, o({ c = "#141210", m = "SmoothPlastic" }, "fine"))
+		bp:box(1.6, 0.4, 0.2, 0, yy - 0.5, -1.68, o({ c = "#E8E0C8", m = "SmoothPlastic" }, "fine"))
+	end
+	for _, side in { -1, 1 } do
+		bp:rbox(5, 0.4, 2.4, side * 3.6, ty + 14.5, 0, 0, 0, side * -20, o({ c = "#5A4632", m = "Wood" }, "detail"))
+		bp:beam(side * 1.2, ty + 17.5, 0, side * 3.2, ty + 20.5, -0.5, 0.5, o(Kit.bone, "detail"))
+	end
+	bp:add("ball", 2.2, 2.4, 2.4, 0, ty + 18.6, 0, 0, 0, 0, o(Kit.bone, "detail"))
+	for k = 0, 2 do
+		bp:rbox(
+			0.15,
+			3,
+			1,
+			1.5,
+			ty + 11 - k * 4,
+			-1 + k,
+			0,
+			k * 60,
+			0,
+			o({ c = paints[k + 1], m = "Fabric" }, "fine", { tag = "flag" })
+		)
+	end
+	bp:endKit()
+	table.insert(out, b)
+end
+
 function Camps.all(out: { Build })
 	bandits(out)
 	goblins(out)
+	goblinTotem(out)
 end
 
 return Camps

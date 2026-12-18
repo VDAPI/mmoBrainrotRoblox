@@ -3,7 +3,11 @@ art/zespol/swiat/<x>/, each with its build.py and WPISY.md): the Meadows' windmi
 the Ashen volcano (variant A), Frostpeak's Wyrm Spire, the Wolf Gorge watchtower and gate, the burnt bridge by the
 Spalony Bród ford and the two guardians at the foot of the Popielne Schody; R05: the outposts' set (gate, wagon,
 stable, board, signpost, campfire: one Import 3D file whose pieces the game places one by one at every outpost), the
-Witch's Hut on stilts (Duskwood), the Whispering Circle (the Meadows' Wolf Hills) and the Ice Watch (Frostpeak).
+Witch's Hut on stilts (Duskwood), the Whispering Circle (the Meadows' Wolf Hills) and the Ice Watch (Frostpeak);
+R08: the monster camps (the bandits' and the goblins' camps on the Meadows, the trolls' village and the cultists'
+settlement in Duskwood, the orcs' camp in Ashen): each one Import 3D file over 30 000 triangles as a whole, its meshes
+merged by material under the one-mesh budget (`meshMax`), the collision fitted from its parts (palisade stakes chained
+into wall runs, huts and props as boxes, boardwalks and ramps as walkable slabs; gates, breaches and plazas open).
 
 For each model this script
   * reads the accepted GLB (Blender units = studs, x right, y back, z up; the front faces -Y),
@@ -458,6 +462,8 @@ def write(name, spec, info):
     hi = [max(hi[0], 0.5), max(hi[1], 0.5), max(hi[2], 1.0)]
     lines.append('\tbox = { min = %s, max = %s },' % (vec(lo), vec(hi)))
     lines.append('\ttris = %d,' % info['tris'])
+    if info.get('mesh_max'):
+        lines.append('\tmeshMax = %d,' % info['mesh_max'])  # R08: the most triangles of one MeshPart
     lines.append('\tcolors = {')
     for k in sorted(info['colors']):
         lines.append('\t\t["%s"] = "%s",' % (k, info['colors'][k]))
@@ -986,6 +992,472 @@ def build_field_tower(name):
           [round(v, 1) for v in hi])
 
 
+
+# ------------------------------------------------------------------------------------------------ the monster camps
+# swiat R08 (owner-accepted 100/100, 2026-12-18): the five monster camps of the hunting grounds (PLAN §10), each one
+# Import 3D file placed whole at its ground (Data/WorldModels role "camp"): the bandits' camp on the Merchant Road and
+# the goblins' camp (the Meadows), the trolls' stilt village and the cultists' barrow village (Duskwood), the ash orcs'
+# war camp (Ashen). The art keeps several materials per object (or one object per part and material): the meshes are
+# merged by material ("<prefix>_<key>__<Material>", one MeshPart per material, under the MeshPart's triangle budget).
+# The collision is built from the art: the palisades' stakes chained into wall runs (their gaps are the gates and the
+# breaches), the huts, tents, wagons and towers as boxes fitted round their pieces (`clusters`), the trolls' boardwalks
+# as walkable slabs and ramps along their planks (`walks`), the rest by hand from WPISY; the plazas and the gates'
+# passages stay free (tests/worldmodels.spec).
+CAMP_MAT = {
+    'beczka': 'Wood', 'broda': 'Fabric', 'but': 'Fabric', 'cien': 'SmoothPlastic', 'dywan': 'Fabric',
+    'dywan2': 'Fabric', 'grzywa': 'Fabric', 'grzywa2': 'Fabric', 'jablko': 'SmoothPlastic', 'kon': 'SmoothPlastic',
+    'mul': 'SmoothPlastic', 'kupiec_czapka': 'Fabric', 'kupiec_kaftan': 'Fabric', 'kupiec_plaszcz': 'Fabric',
+    'kupiec_spodnie': 'Fabric', 'lata': 'Fabric', 'lata2': 'Fabric', 'lisc': 'Grass', 'lisc2': 'Grass',
+    'martwe': 'Wood', 'martwe2': 'Wood', 'obrecz': 'Metal', 'p_czerw': 'Fabric', 'p_krem': 'Fabric',
+    'p_musz': 'Fabric', 'p_nieb': 'Fabric', 'p_ziel': 'Fabric', 'pieczec': 'SmoothPlastic', 'pieczen': 'SmoothPlastic',
+    'pieczen2': 'SmoothPlastic', 'pioro': 'Fabric', 'pioro2': 'Fabric', 'plomien2': 'Neon', 'stal': 'Metal',
+    'sukno_f': 'Fabric', 'sukno_s': 'Fabric', 'sukno_t': 'Fabric', 'swieca': 'SmoothPlastic', 'tarcza': 'WoodPlanks',
+    'tusz': 'SmoothPlastic', 'woz2_farba': 'WoodPlanks', 'woz_farba': 'WoodPlanks', 'woz_kolo': 'Wood',
+    'zloto_c': 'Metal', 'znak': 'Fabric', 'aksamit': 'Fabric', 'aksamit2': 'Fabric', 'blacha': 'Metal',
+    'deski_c': 'WoodPlanks', 'deski_s': 'WoodPlanks', 'deski_z': 'WoodPlanks', 'farba_c': 'SmoothPlastic',
+    'farba_n': 'SmoothPlastic', 'klejnot_n': 'Glass', 'klejnot_r': 'Glass', 'klejnot_z': 'Glass', 'lata_f': 'Fabric',
+    'lata_m': 'Fabric', 'lata_n': 'Fabric', 'lata_r': 'Fabric', 'lata_z': 'Fabric', 'liscie': 'Grass',
+    'liscie2': 'Grass', 'lustro': 'Glass', 'miedz': 'Metal', 'rzepa': 'SmoothPlastic', 'rzepa_l': 'Grass',
+    'srebro': 'Metal', 'ubranie_b': 'Fabric', 'ubranie_c': 'Fabric', 'worek2': 'Fabric', 'zeliwo': 'Metal',
+    'zupa': 'SmoothPlastic',
+    # the trolls (material keys without the art's "ct_")
+    'czolo': 'Wood', 'kora2': 'Wood', 'grzyb_n': 'SmoothPlastic', 'gulasz': 'SmoothPlastic', 'kosc2': 'SmoothPlastic',
+    'oczodol': 'SmoothPlastic', 'pletwa': 'SmoothPlastic', 'ryba': 'SmoothPlastic', 'ryba_g': 'SmoothPlastic',
+    'rzemien': 'Fabric', 'skora2': 'Leather', 'spod': 'Wood', 'trawa_b': 'Grass', 'wiklina': 'Fabric',
+    'wiklina2': 'Fabric',
+    # the cultists
+    'k_v': 'Slate', 'lodyga': 'Grass', 'mrok': 'SmoothPlastic', 'ogien_f': 'Neon', 'ogien_z': 'Neon', 'pak': 'Neon',
+    'pak2': 'Neon', 'plomyk': 'Neon', 'strzecha': 'Grass', 'strzecha2': 'Grass', 'strzecha3': 'Grass',
+    'sztandar2': 'Fabric', 'trawa_k': 'Grass', 'ziemia2': 'Ground',
+    # the ash orcs
+    'grot': 'SmoothPlastic', 'flaga': 'Fabric', 'flaga_r': 'Fabric', 'goraco': 'Neon', 'piasek': 'Sand', 'rdza2': 'CorrodedMetal',
+    'rog': 'SmoothPlastic', 'skora3': 'Fabric', 'skora_c': 'Fabric', 'skora_j': 'Fabric', 'sloma': 'Grass',
+    'tarcza_b': 'SmoothPlastic', 'tarcza_n': 'SmoothPlastic', 'tarcza_z': 'SmoothPlastic',
+}
+
+
+def mat_key(name):
+    """The art material's key: without Blender's ".NNN" and the trolls' "ct_"."""
+    key = name.split('.')[0]
+    return key[3:] if key.startswith('ct_') else key
+
+
+def island_list(objs, names):
+    """(object, points) of every connected piece of the objects whose name starts with one of `names`."""
+    out = []
+    for ob in objs:
+        if any(ob.name.startswith(n) for n in names):
+            for pts in island_pieces(ob):
+                out.append((ob.name, pts))
+    return out
+
+
+def seg_box(a, b, half, z):
+    """A box along a -> b (plan points), `half` wide either side, over the heights `z`."""
+    cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    yaw = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    return rotated_box(cx, cy, length / 2 + half, half, z, yaw)
+
+
+def chain_runs(points, gap):
+    """The points (x, y, ...) as runs: each run walks from an end to its nearest unvisited neighbour while it is
+    within `gap`; a gate, a breach or the open back of a ring ends a run."""
+    left = list(points)
+    runs = []
+    while left:
+        def degree(p):
+            return sum(1 for q in left if q is not p and math.hypot(q[0] - p[0], q[1] - p[1]) < gap)
+        start = min(left, key=lambda p: (degree(p), p[0], p[1]))
+        run = [start]
+        left.remove(start)
+        while True:
+            last = run[-1]
+            near = [q for q in left if math.hypot(q[0] - last[0], q[1] - last[1]) < gap]
+            if not near:
+                break
+            nxt = min(near, key=lambda q: math.hypot(q[0] - last[0], q[1] - last[1]))
+            run.append(nxt)
+            left.remove(nxt)
+        runs.append(run)
+    return runs
+
+
+def stake_walls(objs, opts):
+    """The palisade's stakes (pieces at most `maxw` across and `minh` tall, inside `region` when given) chained into
+    wall runs, each cut into boxes of about `seg` studs, `half` thick either side, from the ground to the stakes'
+    lowest top (at most `top`)."""
+    stakes = []
+    for _, pts in island_list(objs, opts['names']):
+        xs, ys, zs = [p.x for p in pts], [p.y for p in pts], [p.z for p in pts]
+        if max(max(xs) - min(xs), max(ys) - min(ys)) > opts.get('maxw', 2.5):
+            continue
+        if max(zs) - min(zs) < opts.get('minh', 4.0):
+            continue
+        c = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(zs))
+        region = opts.get('region')
+        if region and not region(c[0], c[1]):
+            continue
+        stakes.append(c)
+    out = []
+    for run in chain_runs(stakes, opts.get('gap', 3.2)):
+        if len(run) < 2:
+            continue
+        i = 0
+        while i < len(run) - 1:
+            j = i + 1
+            while j < len(run) - 1 and math.hypot(run[j][0] - run[i][0], run[j][1] - run[i][1]) < opts.get('seg', 7):
+                j += 1
+            top = min(min(p[2] for p in run[i:j + 1]), opts.get('top', 99))
+            out.append(seg_box(run[i], run[j], opts.get('half', 0.8), (0, round(top, 1))))
+            i = j
+    return out
+
+
+def cluster_boxes(objs, opts):
+    """Boxes fitted round the pieces of the named objects, pieces closer than `gap` (in plan) taken together; clusters
+    under `min` studs across are left out; from `z0` (default: their bottom, at least 0) to their top (at most `top`)."""
+    pieces = []
+    for obname, pts in island_list(objs, opts['names']):
+        xs, ys = [p.x for p in pts], [p.y for p in pts]
+        region = opts.get('region')
+        if region and not region((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2):
+            continue
+        pieces.append([min(xs), max(xs), min(ys), max(ys), pts])
+    gap = opts.get('gap', 1.0)
+    parent = list(range(len(pieces)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, a in enumerate(pieces):
+        for j in range(i + 1, len(pieces)):
+            b = pieces[j]
+            if a[0] - gap <= b[1] and b[0] - gap <= a[1] and a[2] - gap <= b[3] and b[2] - gap <= a[3]:
+                parent[find(i)] = find(j)
+    groups = {}
+    for i, p in enumerate(pieces):
+        groups.setdefault(find(i), []).extend(p[4])
+    out = []
+    for pts in groups.values():
+        xs, ys, zs = [p.x for p in pts], [p.y for p in pts], [p.z for p in pts]
+        if max(max(xs) - min(xs), max(ys) - min(ys)) < opts.get('min', 2.0):
+            continue
+        if max(zs) - min(zs) < opts.get('minh', 0.0):
+            continue
+        b = fitted_box(pts, max(0.0, min(zs)) if opts.get('z0') is None else opts['z0'])
+        z0, z1 = b['z']
+        b['z'] = (round(z0, 1), round(min(z1, opts.get('top', 99)), 1))
+        out.append(b)
+    return out
+
+
+def walk_slabs(objs, opts):
+    """A walkway's planks (the named objects' pieces) chained along the way, cut into slabs of about `seg` studs:
+    a box `half` wide under its deck (1 stud thick) where the deck is level, a ramp where it climbs."""
+    out = []
+    for name in opts['names']:
+        planks = []
+        for _, pts in island_list(objs, [name]):
+            xs, ys, zs = [p.x for p in pts], [p.y for p in pts], [p.z for p in pts]
+            planks.append(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(zs)))
+        for run in chain_runs(planks, opts.get('gap', 3.0)):
+            i = 0
+            while i < len(run) - 1:
+                j = i + 1
+                while j < len(run) - 1 and math.hypot(run[j][0] - run[i][0], run[j][1] - run[i][1]) < opts.get('seg', 6):
+                    j += 1
+                a, b = run[i], run[j]
+                half = opts.get('half', 1.8)
+                if abs(b[2] - a[2]) < 0.6:
+                    top = max(a[2], b[2])
+                    out.append(seg_box(a, b, half, (round(top - 1.0, 1), round(top, 1))))
+                else:
+                    lo, hi = (a, b) if a[2] < b[2] else (b, a)
+                    length = math.hypot(hi[0] - lo[0], hi[1] - lo[1])
+                    yaw = math.degrees(math.atan2(hi[1] - lo[1], hi[0] - lo[0])) - 90
+                    cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+                    out.append(ramp((cx - half, cx + half), (cy - length / 2, cy + length / 2),
+                                    (round(lo[2], 1), round(hi[2], 1)), round(lo[2] - 1.0, 1), round(yaw, 1)))
+                i = j
+    return out
+
+
+def merge_by_material(objs, prefix):
+    """Every material its own object "<prefix>_<material name>" in the art's layout (all the objects' faces of it)."""
+    return split_set(objs, prefix, lambda piece, c: 'm')
+
+
+def build_camp(name, spec):
+    objs = load(spec)
+    if spec.get('cut'):
+        objs = keep_only(cut(objs, spec['cut']))
+    collide = list(spec.get('collide', []))
+    for opts in spec.get('stakes', []):
+        collide += stake_walls(objs, opts)
+    for opts in spec.get('clusters', []):
+        collide += cluster_boxes(objs, opts)
+    for opts in spec.get('walks', []):
+        collide += walk_slabs(objs, opts)
+    prefix = spec['prefix']
+    for ob in objs:
+        ob.name = 'src_' + ob.name  # split_set reads "<prefix>_<piece>" names: any piece goes to one bucket
+    objs = merge_by_material(objs, 'src')
+    mats = dict(MAT)
+    mats.update(CAMP_MAT)
+    mats.update(spec.get('mats', {}))
+    colors = {}
+    mesh_max = 0
+    for ob in objs:
+        mat_name = ob.data.materials[0].name
+        key = mat_key(mat_name)
+        mat = mats.get(key)
+        assert mat, '%s: no Roblox material for %s' % (name, key)
+        suffix = mat_name.split('.')[1] if '.' in mat_name else None
+        base = '%s_%s' % (prefix, key) + ('_%d' % int(suffix) if suffix else '')
+        colors[base] = spec.get('colors', {}).get(base) or tm.colour_of(ob)
+        ob.name = ob.data.name = '%s__%s' % (base, mat)
+        mesh_max = max(mesh_max, sum(len(p.vertices) - 2 for p in ob.data.polygons))
+    lo, hi = tm.bounds(objs)
+    tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
+    lights = lamp_lights(objs, spec) + spec.get('lights', [])
+    if GLB:
+        tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide,
+                       'mesh_max': mesh_max})
+    print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'mesh max', mesh_max, 'lights', len(lights), 'collide',
+          len(collide), 'box', [round(v, 1) for v in lo], [round(v, 1) for v in hi])
+
+
+def ellipse_band(cx, cy, ax, ay, band):
+    """Whether a plan point lies within `band` studs of the ellipse (centre, semi-axes)."""
+    def f(x, y):
+        r = math.hypot((x - cx) / ax, (y - cy) / ay)
+        return abs(r - 1.0) * min(ax, ay) < band
+    return f
+
+
+def ring_boxes(c, r, n, z, half, skip):
+    """A ring of `n` wall boxes round the plan point `c` (radius `r`), leaving out those whose middle's angle
+    (degrees, from +x counter-clockwise) passes `skip`."""
+    out = []
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        mid = math.degrees((a0 + a1) / 2)
+        if skip(mid):
+            continue
+        a = (c[0] + math.cos(a0) * r, c[1] + math.sin(a0) * r)
+        b = (c[0] + math.cos(a1) * r, c[1] + math.sin(a1) * r)
+        out.append(seg_box(a, b, half, z))
+    return out
+
+
+def lamp(p, rng=18, bright=1.2, color=WARM):
+    return light(p, rng, bright, color, lamp=True)
+
+
+def fire(p, rng, bright=1.6, color='#FF9A50'):
+    return light(p, rng, bright, color, lamp=False)
+
+
+CAMPS = {
+    # Szepczące Łąki, Kupiecki Trakt (lvl 9-14 ground): the bandits' camp (v02). The art's road (x along the camp, y -36,
+    # 18 wide) lies on the Merchant Road; the overturned wagon, the robbed second wagon, the felled tree and the log
+    # trestle on it stay without collision (the road keeps its floor), the lookout tower and the first wagon only off
+    # it. The plaza (x -20 .. 35, y -15 .. 15) is free for the monsters.
+    'world_bandit_camp_01': {
+        'art': 'oboz-bandytow/v02.glb', 'source': 'swiat.oboz-bandytow v02', 'prefix': 'bandyci',
+        'mats': {'oczy': 'SmoothPlastic', 'kamien': 'Slate', 'kamien2': 'Slate'},
+        'colors': {'bandyci_plomien': '#FF7A24', 'bandyci_plomien2': '#FFB347'},
+        'shadowless': ['bandyci_plomien', 'bandyci_plomien2', 'bandyci_ogien', 'bandyci_cien', 'bandyci_lina',
+                       'bandyci_swieca'],
+        'lamps': {'bandyci_ogien': (16, 1.2)},
+        'lights': [
+            fire((0, 4, 3.2), 30, 1.8), fire((-33, 0, 2.4), 20, 1.3),  # the camp's fire, the west group's
+            lamp((0, -19.4, 7)), lamp((14, -19.4, 7)),  # the gate's torches
+            lamp((-7.9, 12.5, 6.5)), lamp((7.9, 12.5, 6.5)),  # by the chief's banners
+            lamp((-8, 17, 6.5)), lamp((9, 2, 6.5)), lamp((-20, -11.5, 6.5)), lamp((22, 8, 6.5)), lamp((-36, 12, 6.5)),
+            lamp((34, 4, 6.5)), lamp((-30, 34.5, 6.5)), lamp((28, -10, 6.5)), lamp((46, 8, 6.5)),
+        ],
+        'fx': [{'kind': 'fire', 'p': (0, 4, 0.8)}, {'kind': 'fire', 'p': (-33, 0, 0.6)}],
+        'stakes': [{'names': ['oboz_palisada'], 'maxw': 2.5, 'minh': 4.0, 'gap': 3.4, 'seg': 7, 'half': 0.8}],
+        'clusters': [
+            {'names': ['oboz_namioty'], 'gap': 1.0, 'min': 4.0, 'top': 7},  # six tents in two groups
+        ],
+        'collide': [
+            box((-8.2, 8.2), (19.3, 36.0), (0, 17)),  # the chief's pavilion (the throne before it stays free)
+            box((-25.7, -15.3), (-27, -23.1), (0, 5.4)),  # the overturned wagon's bed, off the road
+            box((-50.0, -42.0), (-27, -21.7), (0, 23.6)),  # the lookout tower on its legs
+            rotated_box(-16.0, -6.0, 2.8, 2.5, (0, 7), 17.2),  # the cage (the merchant inside)
+            box((45.1, 50.8), (-10.7, -1.3), (0, 6.2)),  # the stall
+            box((15.1, 23.9), (-14.2, -11.9), (0, 7)),  # the weapon rack
+            box((-13.7, -8.3), (12.5, 15.3), (0, 6.4)),  # the wanted board
+            cyl((0, 4), 2.4, (0, 2)),  # the fire's ring of stones
+            box((-53.2, -52.8), (18, 37), (0, 3.3)),  # the paddock's fence, its way in from the east (y 24 .. 30)
+            box((-53, -32), (17.8, 18.2), (0, 3.3)),
+            box((-53, -32), (36.8, 37.2), (0, 3.3)),
+            box((-32.2, -31.8), (18, 24), (0, 3.3)),
+            box((-32.2, -31.8), (30, 37), (0, 3.3)),
+        ],
+    },
+    # Szepczące Łąki, Gobliński Obóz (lvl 13-18 ground): the goblins' camp (v02); the gate (11 between its posts) at -Y,
+    # the traps before it, the scarp of the Mound with the cave and the burrows closing the back. The plaza (x -22 .. 22,
+    # y -38 .. 2) is the goblins' arena.
+    'world_goblin_camp_01': {
+        'art': 'oboz-goblinow/v02.glb', 'source': 'swiat.oboz-goblinow v02', 'prefix': 'gobliny',
+        'drop': ['oboz_goblinow__ref'],
+        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'skala': 'Rock', 'skala2': 'Rock'},
+        'colors': {'gobliny_plomien': '#FF7A24', 'gobliny_plomien2': '#FFB347'},
+        'shadowless': ['gobliny_plomien', 'gobliny_plomien2', 'gobliny_ogien', 'gobliny_cien', 'gobliny_lina'],
+        'lamps': {'gobliny_ogien': (14, 1.0), 'gobliny_plomien': (14, 1.0)},  # lanterns and windows, the torches
+        'lights': [
+            fire((30, -12, 2.5), 25, 1.6), fire((37.5, -2.5, 2.0), 18, 1.2),  # the fire under the cauldron, the spit
+            light((3, 16, 8), 20, 1.0, '#FFD27A', lamp=False),  # over the hoard and the throne
+        ],
+        'fx': [{'kind': 'fire', 'p': (30, -12, 1.0)}, {'kind': 'fire', 'p': (37.5, -2.5, 0.8)}],
+        'stakes': [{'names': ['oboz_palisada'], 'maxw': 2.5, 'minh': 4.0, 'gap': 3.4, 'seg': 7, 'half': 0.8}],
+        'clusters': [
+            {'names': ['oboz_chaty'], 'gap': 1.0, 'min': 5.0, 'top': 12},  # ten huts
+            {'names': ['oboz_woz'], 'gap': 1.0, 'min': 4.0},
+            {'names': ['oboz_kociol'], 'gap': 0.6, 'min': 3.0, 'minh': 1.5},
+            {'names': ['oboz_skarb'], 'gap': 0.6, 'min': 4.0, 'minh': 1.5},
+            {'names': ['oboz_czatownia'], 'gap': 1.0, 'min': 4.0},  # the two lookouts (their legs, the platforms)
+        ],
+        'collide': [
+            box((5.5, 8.0), (-46.5, -43.6), (0, 13)),  # the gate's posts
+            box((-8.0, -5.5), (-46.5, -43.6), (0, 13)),
+            box((-51, -30), (36, 59), (0, 10)),  # the Mound's scarp: the cave (x +-3.9) and the burrows in it
+            box((-30, -4.5), (42, 59), (0, 12)),
+            box((4.5, 30), (42, 59), (0, 12)),
+            box((30, 51), (36, 59), (0, 10)),
+            box((-4.5, 4.5), (47, 59), (0, 19)),
+        ],
+    },
+    # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' stilt village (v02) over the marsh's water (origin =
+    # the water level), the boardwalk from the shore at -Y, seven huts on stilts round the mud island (the plaza, top
+    # 1.2); the boardwalks walkable, the huts, the cauldron, benches, totem, bones and racks solid (the art's "_K" parts).
+    'world_troll_village_01': {
+        'art': 'chaty-trolli/v02.glb', 'source': 'swiat.chaty-trolli v02', 'prefix': 'trolle',
+        'mats': {'grzyb': 'Neon', 'kamien': 'Slate', 'kamien2': 'Slate', 'skora': 'Leather', 'bloto': 'Mud',
+                 'bloto2': 'Mud', 'kladka': 'WoodPlanks', 'ziemia': 'Ground'},
+        'shadowless': ['trolle_plomien', 'trolle_ogien', 'trolle_zar', 'trolle_wnetrze', 'trolle_grzyb'],
+        'lamps': {'trolle_plomien': (18, 1.4)},
+        'lights': [
+            fire((-2, -4, 9.7), 40, 2.0), fire((5.5, -11, 5.2), 30, 1.0), fire((-9.5, 2, 5.2), 30, 1.0),  # the cauldron
+            fire((13, 0.5, 4.2), 24, 1.2),  # the spit
+            lamp((0, 23.7, 10.5), 22, 1.0), lamp((-30.2, 4.4, 13.5), 22, 1.0), lamp((32.5, -3.4, 10.5), 22, 1.0),
+            lamp((-26.2, 27.7, 11), 22, 1.0), lamp((28.4, 25.8, 11.5), 22, 1.0), lamp((-36.6, -24.6, 10), 22, 1.0),
+            lamp((32.8, -34.8, 9.5), 22, 1.0),  # the doors' warm glow
+            light((-11.8, -14.6, 2.7), 12, 0.8, '#73FFEB', lamp=False), light((-16.6, -12.2, 2.7), 12, 0.8, '#73FFEB',
+                                                                              lamp=False),
+            light((-34.5, 8, 2.7), 12, 0.8, '#73FFEB', lamp=False), light((16, 22, 1.7), 12, 0.8, '#73FFEB', lamp=False),
+        ],
+        'fx': [{'kind': 'fire', 'p': (-2, -4, 2.2)}, {'kind': 'fire', 'p': (13, 0.5, 1.7)}] + [
+            {'kind': 'smoke', 'p': p, 'color': '#8C9AA8'} for p in
+            [(-4, 30, 31.6), (-38, 6, 34.8), (40, -3, 29.8), (-30, 33, 28.8), (34, 30, 30.8), (-42, -22, 26.8),
+             (38, -33, 24.8)]],
+        'clusters': [
+            # the huts (walls and floors: their doors are pictures), one box each
+            {'names': ['Chata_%s_K_' % h], 'gap': 3.0, 'min': 4.0} for h in 'ABCDEFG'
+        ] + [
+            {'names': ['Chata_A_Podloga_K_'], 'gap': 1.0, 'min': 4.0, 'z0': 4.9},  # the chief's porch
+            {'names': ['Chata_B_Drewno_K_'], 'gap': 1.0, 'min': 2.0},  # the woodpile hidden under hut B
+        ] + [
+            # the cauldron, the benches, the totem, the giant's bones, the racks, the trophies and the spit, each apart
+            {'names': [n], 'gap': 0.5, 'min': 1.5, 'minh': 1.0} for n in
+            ['Kociol_K_', 'Lawy_K_', 'Totem_K_', 'Kosci_K_', 'Suszarnia_1_K_', 'Suszarnia_2_K_', 'Trofea_K_',
+             'Pal_trofeum_K_', 'Rozen_K_']
+        ],
+        'walks': [{'names': ['Kladka_%s_K_Kladka' % w for w in
+                             ('Wejscie', 'F', 'G', 'FB', 'A', 'C', 'AE', 'EC', 'B', 'BD', 'D')],
+                   'gap': 3.5, 'seg': 6, 'half': 1.9}],
+    },
+    # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v02); its own ground (raised round
+    # the barrow), the gate (two marked stones and a cord of amulets) at -Y, side ways out west and east, the ritual
+    # circle in the middle, the barrow with its portal behind. Open to the monsters: the yard between the gate and the
+    # circle, both lanes and the ring round the circle.
+    'world_cult_village_01': {
+        'art': 'osada-kultystow/v02.glb', 'source': 'swiat.osada-kultystow v02', 'prefix': 'kult',
+        'drop': ['world_cult_village_01__ref'],
+        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'skora': 'Fabric', 'drzwi': 'WoodPlanks'},
+        'shadowless': ['kult_pioro', 'kult_pioro2', 'kult_sznur', 'kult_kosc', 'kult_plomyk', 'kult_ogien_z',
+                       'kult_ogien_f', 'kult_runa', 'kult_znak', 'kult_lodyga', 'kult_lisc', 'kult_lisc2', 'kult_pak',
+                       'kult_pak2'],
+        'lights': [
+            fire((-10, -1.4, 5.7), 22, 1.4, '#80FF59'), fire((10, -1.4, 5.7), 22, 1.4, '#80FF59'),  # the baskets
+            fire((-10, 15.4, 5.7), 22, 1.4, '#80FF59'), fire((10, 15.4, 5.7), 22, 1.4, '#80FF59'),
+            fire((-9, -24, 4.2), 22, 1.4, '#80FF59'), fire((6, -24, 4.4), 22, 1.4, '#80FF59'),
+            fire((-30.5, 26.8, 7.5), 22, 1.4, '#80FF59'),
+            fire((-40, -14, 1), 16, 1.2, '#80FF59'), fire((40, -15, 1.5), 16, 1.2, '#80FF59'),  # the lanes' fires
+            fire((2.2, 7.9, 4.7), 18, 1.4, '#80FF59'),  # the altar's bowl
+            lamp((-35.6, 30.8, 5.6), 14, 1.0, '#B366FF'), lamp((37.1, 20.1, 4.6), 14, 1.0, '#B366FF'),  # the doors
+            light((0, 24.8, 1.1), 12, 1.0, '#B366FF', lamp=False),  # the barrow's portal
+            lamp((0, 31, 19.4), 10, 0.8, '#80FF59'), lamp((1.5, -54.5, 2.6), 10, 0.8, '#80FF59'),  # totem, gate
+            lamp((-8, -30, 2.5), 12, 0.6, '#C8FF7A'),  # the garden
+        ],
+        'stakes': [{'names': ['kult_belki', 'kult_deski2'], 'maxw': 2.6, 'minh': 3.0, 'gap': 3.6, 'seg': 7,
+                    'half': 0.7, 'top': 5.5, 'region': ellipse_band(0, 0, 66, 54, 4.0)}],
+        'clusters': [
+            # the standing stones of the circle and the boundary stones behind the barrow
+            {'names': ['kult_k_dark', 'kult_k_mid', 'kult_k_light', 'kult_k_v'], 'gap': 0.3, 'min': 1.2, 'minh': 2.5,
+             'region': lambda x, y: math.hypot(x, y - 7) < 12.5 or y > 40},
+        ],
+        'collide': [
+            # the hooded huts (8 x 9, their roofs to the ground) and the leader's, the assembly hall
+            box((h[0] - 4, h[0] + 4), (h[1] - 4.5, h[1] + 4.5), (0, 6)) for h in
+            [(-52, -24), (-54, -7), (-52, 16), (-25, -4), (-27, 21), (-25, -24), (52, -24), (55, -8), (53, 14),
+             (25, -5), (26, -24), (-19, -41), (20, -39)]
+        ] + [
+            box((-46, -36), (29.5, 40.5), (0, 7)),
+            box((33, 45), (21, 41), (0, 8)),
+            # the barrow (radii 17 x 14 round (0, 33), 13 high) either side of its cut way in and behind the portal
+            box((-17, -3.3), (21, 47), (0, 11)),
+            box((3.3, 17), (21, 47), (0, 11)),
+            box((-3.3, 3.3), (26, 47), (0, 13)),
+        ],
+    },
+    # Spalone Pustkowia, Obóz Popielnych Orków (lvl 48-56 ground): the ash orcs' war camp (v02); the palisade (an
+    # ellipse 108 x 96) with the gate at -Y between its towers, four watchtowers on it, yurts and huts round the
+    # campfire, the warchief's great tent, the training arena (its ring of stakes open to the camp), the drums and the
+    # forge. The way from the gate to the fire and the ring along the palisade are free for the patrols.
+    'world_orc_camp_01': {
+        'art': 'oboz-orkow/v02.glb', 'source': 'swiat.oboz-orkow v02', 'prefix': 'orki',
+        'mats': {'kamien': 'Slate', 'skora': 'Fabric', 'woda': 'Glass', 'oczodol': 'SmoothPlastic'},
+        'transparent': {'orki_woda': 0.3},
+        'shadowless': ['orki_ogien', 'orki_zar', 'orki_goraco', 'orki_flaga', 'orki_flaga_r', 'orki_lina'],
+        'lights': [
+            fire((0, -12, 3.2), 30, 1.8, '#FF8A3A'),  # the campfire
+            fire((29, -18.6, 3.6), 26, 1.6, '#FF8A3A'), fire((29, -21.2, 2.6), 14, 1.0, '#FF8A3A'),  # the forge
+        ] + [lamp(p, 22, 1.3, '#FF8A3A') for p in [
+            (-8.9, -45.6, 16.1), (8.9, -45.6, 16.1), (-4.4, -41.6, 4.3), (4.4, -41.6, 4.3), (-10.8, -51.8, 4.9),
+            (10.8, -51.8, 4.9), (-5.6, -26.6, 4.3), (5.6, -26.6, 4.3), (-6.6, 4.1, 4.3), (6.6, 4.1, 4.3),
+            (-12.2, -7.5, 3.7), (-12.2, 3.5, 3.7), (-27.2, -25.4, 6.5), (-43.6, -27.1, 14.5), (43.6, -27.1, 14.5),
+            (-43.6, 27.1, 14.5), (43.6, 27.1, 14.5)]],
+        'fx': [{'kind': 'fire', 'p': (0, -12, 1.0)}, {'kind': 'fire', 'p': (29, -21.2, 1.5)},
+               {'kind': 'smoke', 'p': (0, 25.5, 14.3), 'color': '#8E868C'},
+               {'kind': 'smoke', 'p': (29, -18.5, 12.6), 'color': '#8E868C'}],
+        'stakes': [{'names': ['oboz_palisada_pal'], 'maxw': 2.8, 'minh': 4.0, 'gap': 3.6, 'seg': 7, 'half': 1.0,
+                    'top': 9, 'region': ellipse_band(0, 0, 54, 48, 5.0)}],
+        'collide': [
+            box((5.4, 10.4), (-49.1, -44.1), (0, 15)),  # the gate's towers (the passage 10.8 between them)
+            box((-10.4, -5.4), (-49.1, -44.1), (0, 15)),
+        ] + [
+            box((x - 3.5, x + 3.5), (y - 3.5, y + 3.5), (0, 11.5)) for x in (-43.6, 43.6) for y in (-27.1, 27.1)
+        ] + [
+            cyl(c, 5.0, (0, 7)) for c in
+            [(-41, 13), (-31.5, 30), (-17.5, 39), (18.5, 39), (31, 30), (43, 9), (-43, -6.5), (-19.5, -32.5)]
+        ] + [
+            cyl(c, 3.8, (0, 6)) for c in [(42.5, -9.5), (-24.5, 17.5), (23, 15)]  # the huts
+        ] + [
+            cyl((0, 25.5), 11.5, (0, 14)),  # the warchief's tent
+            box((-36, -25), (-26.5, -17.5), (0, 3.5)),  # the drums' dais (its steps from +x)
+            box((26.2, 31.8), (-23.1, -18.9), (0, 2.4)),  # the forge's hearth
+        ] + ring_boxes((-23, -2), 10, 14, (0, 3), 0.6, lambda a: a < 25 or a > 335),  # the arena's stakes
+    },
+}
+
 if GLB:
     os.makedirs(GLB, exist_ok=True)
 for _name, _spec in SPECS.items():
@@ -995,3 +1467,6 @@ if not ONLY or 'world_outpost_set_01' in ONLY:
     build_outpost('world_outpost_set_01')
 if not ONLY or 'world_field_tower_01' in ONLY:
     build_field_tower('world_field_tower_01')
+for _name, _spec in CAMPS.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)

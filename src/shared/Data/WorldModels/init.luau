@@ -39,6 +39,13 @@
 --   * the field watchtower (`fieldwatch_*`, Data/FieldWatch): at each of the three field watch sites, its gate across
 --     the road where it leaves the farmland for the wild, the walls either side, the tower beside the road; each piece
 --     on the ground under its own footprint. World/FieldWatchPosts leaves out a site's timber placeholder while it stands.
+-- R08 (2026-12-18, owner-accepted 100/100): the monster camps (role "camp"), the homes of their hunting grounds'
+-- monsters (PLAN §10-§11), each standing for the generator's camp, its camp group in its open plaza (`camp`):
+--   * the bandits' camp on its plateau by the merchant road, the gate towards the crossroads; the goblins' camp on its
+--     flat, the gate and traps towards the road west; the trolls' village on stilts in the Troll Swamp, its boardwalk
+--     north where the causeway from the islands ends; the cultists' settlement with its hall and ritual circle, the
+--     gate towards the village road; the orcs' camp on the warcamp's plateau over the Blood Ring, the gate towards
+--     the warcamp's gate over the ramp (the procedural palisade, towers, forge, drum, cages and tents stay round it).
 
 local Types = require("@self/Types")
 
@@ -62,6 +69,11 @@ local GEO: { [string]: Geo } = {
 	world_whisper_circle_01 = require("@self/Models/world_whisper_circle_01") :: any,
 	world_ice_watch_01 = require("@self/Models/world_ice_watch_01") :: any,
 	world_field_tower_01 = require("@self/Models/world_field_tower_01") :: any,
+	world_bandit_camp_01 = require("@self/Models/world_bandit_camp_01") :: any,
+	world_goblin_camp_01 = require("@self/Models/world_goblin_camp_01") :: any,
+	world_troll_village_01 = require("@self/Models/world_troll_village_01") :: any,
+	world_cult_village_01 = require("@self/Models/world_cult_village_01") :: any,
+	world_orc_camp_01 = require("@self/Models/world_orc_camp_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -323,6 +335,126 @@ local PLACEMENTS: { Placement } = {
 		{ piece = "latarnia", at = { 10.8, -24 }, yaw = 0 },
 		{ piece = "latarnia2", at = { -10.8, 20 }, yaw = 0 },
 	}),
+	-- R08: the monster camps (role "camp"), each the home of its hunting ground's monsters (PLAN §10-§11): standing
+	-- for the generator's camp, its camp group in the open plaza (Data/MeadowsGrounds, Logic/SpawnerPlan,
+	-- Logic/AshenGen/Grounds), the gate towards the way in
+	{
+		id = "bandit_camp",
+		model = "world_bandit_camp_01",
+		map = "meadows",
+		role = "camp",
+		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
+		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
+		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.3 },
+		pads = { { x = 3, y = -4, rIn = 58, rOut = 80, h = 0.3, material = "Ground" } },
+		clear = 76,
+		persistent = false,
+		replacesBuilds = {
+			"BanditCamp",
+			"StolenCrates",
+			"Ground_lootPile_meadows_banditroad_1",
+			"Ground_captive_meadows_banditroad_1",
+		},
+		sites = { "banditCamp" },
+		camp = {
+			area = "meadows_banditroad",
+			kind = "bandit",
+			plaza = { { 7, 0, 12 }, { 22, 4, 9 } },
+			gate = { 7, -18 },
+			door = { 7, -56 },
+		},
+	},
+	{
+		id = "goblin_camp",
+		model = "world_goblin_camp_01",
+		map = "meadows",
+		role = "camp",
+		at = { x = 665, z = -410 }, -- the goblins' flat (site goblinCamp)
+		rot = 60, -- the gate and its traps west towards the road from the Wolf Hills (591, -455)
+		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.3 },
+		pads = { { x = 0, y = -5, rIn = 56, rOut = 70, h = 0.3, material = "Ground" } },
+		clear = 76,
+		persistent = false,
+		replacesBuilds = { "GoblinCamp", "GoblinLoot", "Ground_hoard_meadows_goblincamp_1" },
+		sites = { "goblinCamp" },
+		camp = {
+			area = "meadows_goblincamp",
+			kind = "goblinScout",
+			plaza = { { 0, -18, 15 } },
+			gate = { 0, -45 },
+			door = { 0, -64 },
+		},
+	},
+	{
+		id = "troll_village",
+		model = "world_troll_village_01",
+		map = "duskwood",
+		role = "camp",
+		at = { x = 714, z = 614 }, -- the trolls' island in the Troll Swamp (site trollVillage), clear of the sunken tower
+		rot = 11.3, -- the boardwalk north, in line with the causeway from the islands (676, 420)
+		ground = { y = -1 }, -- the swamp's water (Data/Terrain/duskwood: the Troll Swamp), the huts on stilts
+		pads = {
+			-- the island's mud just under the model's plaza (top 1.2), the shore under the boardwalk's end (2.8)
+			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 1.0, material = "Mud" },
+			{ x = 0, y = -57, rIn = 5, rOut = 10, h = 1.8, material = "Mud" },
+		},
+		clear = 62,
+		persistent = false,
+		replacesBuilds = { "trollVillage" },
+		sites = { "trollVillage" },
+		camp = {
+			area = "duskwood_swamp",
+			kind = "swampTroll",
+			plaza = { { -6, -24, 7 } },
+			gate = { 0, -50 },
+			door = { 0, -60 },
+		},
+	},
+	{
+		id = "cult_village",
+		model = "world_cult_village_01",
+		map = "duskwood",
+		role = "camp",
+		at = { x = 560, z = -560 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
+		rot = 148.5, -- the gate towards the end of the village road (500, -462)
+		ground = { samples = { { 0, -25 }, { -40, -10 }, { 40, -10 }, { 0, 7 }, { 0, -50 } }, sink = 0.2 },
+		-- the clearing just under the model's own ground (its edges sink 1.2 under it)
+		pads = { { x = 0, y = 0, rIn = 50, rOut = 72, h = -0.4, material = "Ground" } },
+		clear = 80,
+		persistent = false,
+		-- the village with its hall and ritual circle (the model's own assembly house and altar circle stand for them)
+		replacesBuilds = { "CultVillage", "cultHall", "ritualCircle" },
+		sites = { "cultVillage", "cultHall", "ritualCircle" },
+		camp = {
+			area = "duskwood_cultvillage",
+			kind = "darkCultist",
+			plaza = { { -2, -18, 9 } },
+			gate = { 1.5, -52.5 },
+			door = { 1.5, -68 },
+		},
+	},
+	{
+		id = "orc_camp",
+		model = "world_orc_camp_01",
+		map = "ashen",
+		role = "camp",
+		at = { x = -268, z = -562 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
+		rot = 164.3, -- the gate towards the warcamp's own gate over the ramp (-300, -478)
+		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.3 },
+		-- the plateau levelled under the palisade, the Blood Ring's hollow filled
+		pads = { { x = 0, y = -4, rIn = 42, rOut = 54, h = 0.3, material = "Ground" } },
+		clear = 76,
+		persistent = false,
+		replacesBuilds = { "bloodPit" },
+		sites = { "bloodPit" },
+		camp = {
+			area = "ashen_warcamp",
+			kind = "ashOrc",
+			plaza = { { 8, -26, 12 } },
+			gate = { 0, -46.6 },
+			door = { 0, -64 },
+		},
+	},
 }
 
 return table.freeze({

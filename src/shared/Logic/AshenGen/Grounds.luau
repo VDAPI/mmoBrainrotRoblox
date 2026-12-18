@@ -26,6 +26,7 @@ local AshenPatrol = require("../AshenPatrol")
 local Props = require("./Props")
 local RegionTerrain = require("../RegionTerrain")
 local Rng = require("../Rng")
+local WorldModels = require("../WorldModels")
 
 local o = Kit.o
 
@@ -203,12 +204,31 @@ end
 -- The homes of every area with themes, in data order: valid points sampled over the area (seeded by its id), the
 -- first one nearest the area's landmark side of the sample, each next the valid point farthest from the homes
 -- already placed (at least HOME_GAP), up to the area's theme list.
+-- R08: an area whose monster camp stands (Data/WorldModels camp, the warcamp's orcs) has the camp's plaza for its first
+-- home (theme "camp": the model is its dressing; its patrol stop the point before the camp's gate), the other homes
+-- round it as before.
 function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 	local out: { Home } = {}
 	for _, area in e.areas.areas do
 		local themes = Grounds.THEMES[area.id]
 		if not themes then
 			continue
+		end
+		local camp = WorldModels.camp(area.id)
+		local first = 1
+		if camp then
+			local plaza = camp.plazas[1]
+			table.insert(out, {
+				id = `{area.id}_home_1`,
+				area = area.id,
+				theme = "camp",
+				kind = camp.kind,
+				x = plaza[1],
+				z = plaza[2],
+				r = plaza[3],
+				door = { camp.door[1], camp.door[2] },
+			})
+			first = 2
 		end
 		local rng = Rng.new(Rng.seedOf(`grounds:{area.id}`))
 		local valid: { Point } = {}
@@ -221,7 +241,13 @@ function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 			end
 		end
 		local placed: { Point } = {}
+		if camp then
+			table.insert(placed, { x = out[#out].x, z = out[#out].z })
+		end
 		for i, theme in themes do
+			if i < first then
+				continue
+			end
 			local best: Point? = nil
 			local bestD = -math.huge
 			for _, p in valid do
@@ -308,6 +334,12 @@ function Grounds.routes(e: Env.Env, homes: { Home }): { AshenPatrol.Route }
 		end
 		local stops: { { number } } = {}
 		for _, h in own do
+			local door = h.door
+			if door then
+				-- R08: a camp's stop before its gate (its walls keep the loop out)
+				table.insert(stops, { door[1], door[2] })
+				continue
+			end
 			local dx, dz = cx - h.x, cz - h.z
 			local d = math.max(1, math.sqrt(dx * dx + dz * dz))
 			table.insert(stops, { h.x + dx / d * 14, h.z + dz / d * 14 })

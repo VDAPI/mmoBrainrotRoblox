@@ -21,7 +21,17 @@ local AshenPatrol = {}
 
 -- A pack's resting place: `theme` = the generator's dressing, `kind` = the monster kind that leads its pack (nil =
 -- any of the area's kinds), `r` = the free middle the pack stands in (no dressing there).
-export type Home = { id: string, area: string, theme: string, kind: string?, x: number, z: number, r: number }
+-- R08 `door`: a monster camp's home (Data/WorldModels camp): its patrol stop, before the camp's gate
+export type Home = {
+	id: string,
+	area: string,
+	theme: string,
+	kind: string?,
+	x: number,
+	z: number,
+	r: number,
+	door: { number }?,
+}
 -- A closed patrol loop (map-relative points { x, z }); `stops[i]` true = the patrol rests there (by a home).
 export type Route = { area: string, points: { { number } }, stops: { boolean } }
 export type Plan = { homes: { Home }, routes: { Route } }

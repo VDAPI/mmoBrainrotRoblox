@@ -126,15 +126,16 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("dw_waymark_1", 416, -202, 73), -- the road to the Cultist Village, east verge
 	free("dw_waymark_2", 440, -283, 73),
 	free("dw_waymark_3", 475, -380, 68),
-	-- before the two cages of the Cultist Village (local -30/-14 and -20/-30 of a village built without a turn, so not
-	-- atSite: SITES.cultVillage.rot is the yaw of its avoid circle only)
-	free("dw_cage_1", SITES.cultVillage.x - 30, SITES.cultVillage.z - 9.5, 0),
-	free("dw_cage_2", SITES.cultVillage.x - 20, SITES.cultVillage.z - 25.5, 0),
+	-- before the two cages of the Cultist Village (R08: in the yard of the village's model between its gate and the
+	-- ritual circle, Logic/DuskwoodGen/Cult CAGES; each anchor 4.5 studs before its cage, the cage at its -Z)
+	free("dw_cage_1", SITES.cultVillage.x - 26.6, SITES.cultVillage.z + 32.9, 58.5),
+	free("dw_cage_2", SITES.cultVillage.x - 12.9, SITES.cultVillage.z + 29.6, 238.5),
 	-- the Troll Swamp's reed shore is soft marsh; the traps stand on the nearest firm ground by the jetty, the prop
 	-- towards the water
 	free("dw_trap_1", 572, 502, 296),
 	free("dw_trap_2", 606, 500, 45),
-	anchor("dw_troll_hoard", "trollVillage", -11, -8, 1.5), -- before the heap of bones by the great cauldron
+	-- R08: on the troll village model's island between the great cauldron and the giant's bones (Blender (6, -21))
+	{ id = "dw_troll_hoard", x = 704, z = 594.6, y = 1.5, rot = 11.3 },
 	anchor("dw_charm_1", "hangingTree", 0, -6, 2), -- under the hanging tree
 	free("dw_charm_2", 143, 104, 306), -- the path through the Witch Marsh, west verge
 	free("dw_charm_3", 203, 119, 345), -- north verge, before the ford
@@ -283,7 +284,7 @@ local data: Types.MapAreas = {
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
 		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 },
 		{ x = SITES.gallows.x, z = SITES.gallows.z, r = 20 },
-		{ x = SITES.trollVillage.x, z = SITES.trollVillage.z, r = 40 },
+		{ x = SITES.trollVillage.x, z = SITES.trollVillage.z, r = 74 }, -- R08: the village's model (Data/WorldModels)
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
 		{ x = SITES.witchHut.x, z = SITES.witchHut.z, r = 34 },

@@ -5,7 +5,10 @@
 --   * an area of a map whose generator plans pack homes (Logic/AshenPatrol) runs those packs in place of its roaming
 --     groups (the area's first generated group lends them its record);
 --   * every area / cave group without its own ground rules (`role`) gets AreaSpawns.extraGroups copies;
---   * on a map of the open world (Data/WorldLayout) a hunting ground with Data/HuntPacks gets its moving packs.
+--   * on a map of the open world (Data/WorldLayout) a hunting ground with Data/HuntPacks gets its moving packs;
+--   * R08: on a map of the open world a hunting ground whose monster camp stands (Data/WorldModels camp) keeps its
+--     first group at home: a post in the camp's plaza led by the camp's kind (Duskwood's trolls and cultists; the
+--     Meadows' grounds place their camp group themselves, Data/MeadowsGrounds, Ashen's packs Logic/AshenGen/Grounds).
 -- Plain data (no Roblox types): positions are { x, y, z } world tables; MonsterService turns them into its runtime.
 -- `maxSize` = the most members a group can bring in one spawn (its leader Elite included): what the budget
 -- (Logic/MonsterBudget) reserves for a group that has not spawned yet.
@@ -24,6 +27,7 @@ local Monsters = require("../Data/Monsters")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WorldGen = require("./WorldGen")
 local WorldLayout = require("../Data/WorldLayout")
+local WorldModels = require("./WorldModels")
 
 type Spawner = SpawnTypes.Spawner
 
@@ -264,6 +268,36 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 				copy.indexed = nil
 				table.insert(out, copy)
 			end
+		end
+	end
+	-- R08 (PLAN §10-§11): the camp's group, the area's first own group (no copies follow it: they were taken above)
+	if WorldLayout.isOpen(mapId) then
+		local homed: { [string]: boolean } = {}
+		for _, e in out do
+			local area = e.area
+			if not area or homed[area.id] or not e.indexed or e.patrol or e.data.role ~= nil or e.data.post then
+				continue
+			end
+			homed[area.id] = true
+			local camp = WorldModels.camp(area.id)
+			if not camp then
+				continue
+			end
+			local plaza = camp.plazas[1]
+			local data = table.clone(e.data)
+			data.post = true
+			data.kind = camp.kind
+			data.monster = camp.kind
+			data.members = nil
+			data.radius = math.max(2, plaza[3] - 2)
+			data.position = {
+				x = plaza[1],
+				y = MapTerrain.height(mapId, plaza[1], plaza[2]) or data.position.y,
+				z = plaza[2],
+			}
+			e.data = data
+			e.kinds = { camp.kind }
+			e.origin = add(offset, data.position)
 		end
 	end
 	for _, e in out do

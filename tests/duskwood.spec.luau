@@ -215,6 +215,7 @@ end)
 local Kit = require("../src/shared/Logic/WorldGen/Kit")
 local Npcs = require("../src/shared/Data/Npcs")
 local Quest = require("../src/shared/Logic/DuskwoodGen/Quest")
+local Cult = require("../src/shared/Logic/DuskwoodGen/Cult")
 local Spawns = require("../src/shared/Data/Spawns")
 
 local SITES = assert(DATA.sites, "sites")
@@ -445,8 +446,8 @@ local AT_BUILD = {
 	dw_burrow_1 = "GhoulBurrow_1",
 	dw_burrow_2 = "GhoulBurrow_3",
 	dw_burrow_3 = "GhoulBurrow_4",
-	dw_cage_1 = "CultVillage",
-	dw_cage_2 = "CultVillage",
+	dw_cage_1 = "CultCage_1", -- R08: the cages are their own Builds (the village's model stands for CultVillage)
+	dw_cage_2 = "CultCage_2",
 	dw_troll_hoard = "trollVillage",
 	dw_charm_1 = "hangingTree",
 	dw_cauldron = "witchHut",
@@ -591,7 +592,6 @@ describe("Duskwood side arc places (S106)", function()
 			dw_grave_1 = { "cemetery", -16, -10.5 },
 			dw_grave_4 = { "cemetery", 16, 10.5 },
 			dw_ossuary = { "cemetery", 0, 22 },
-			dw_troll_hoard = { "trollVillage", -11, -8 },
 			dw_cauldron = { "witchHut", 11, -1 },
 		}
 		for id, p in plan do
@@ -601,10 +601,13 @@ describe("Duskwood side arc places (S106)", function()
 			expect(math.abs(a.x - x) < 0.01 and math.abs(a.z - z) < 0.01).toBe(true)
 			expect(a.rot).toBe(s.rot)
 		end
-		-- the cages: the village is built without a turn
+		-- R08: each cage's anchor 4.5 studs before its cage (Logic/DuskwoodGen/Cult CAGES), the cage at its -Z
 		local v = SITES.cultVillage
-		local cage = assert(Areas.anchorById("dw_cage_1"))
-		expect(cage.x).toBe(v.x - 30)
-		expect(cage.z).toBe(v.z - 9.5)
+		for k, p in Cult.CAGES do
+			local a = assert(Areas.anchorById(`dw_cage_{k}`))
+			local r = math.rad(a.rot)
+			local cx, cz = a.x - 4.5 * math.sin(r), a.z - 4.5 * math.cos(r)
+			expect(math.abs(cx - (v.x + p[1])) < 0.2 and math.abs(cz - (v.z + p[2])) < 0.2).toBe(true)
+		end
 	end)
 end)

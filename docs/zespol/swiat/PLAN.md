@@ -209,6 +209,11 @@ Do zrobienia: zestaw `schody_brama` (portal schodów) dopasowany do terenu prze�
 na Iglicę (dziś tło za krawędzią świata).
 **R05 (2026-12-17, noc/modele-r05):** zestaw posterunku przy 4 posterunkach (`outpost_*`, jeden wóz na posterunek),
 Chata Wiedźmy (Moczary), Krąg Szeptów (Wilcze Wzgórza), Lodowa Strażnica; zastępują Buildy generatora, gdy są wgrane.
+**R08 (2026-12-18):** obozy potworów jako domy expowisk (§10–11, rola `camp`): Obóz Bandytów (Kupiecki Trakt) i Obóz
+Goblinów (Łąki), Wioska Trolli (Trolle Bagno, na palach, kładka do grobli od północy) i Osada Kultystów (z salą
+i kręgiem rytualnym, Bór), Obóz Orków (płaskowyż obozu wojennego nad Krwawym Kręgiem, Pustkowia). Grupa obozu stoi
+na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), liczby grup bez zmian; totem goblinów
+i klatki kultystów osobnymi Buildami na podwórzach modeli.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

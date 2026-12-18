@@ -5,12 +5,19 @@
 -- R05: the outposts' set (one per region outpost, its pieces each on their own; one wagon per outpost, the wagoner's
 -- spot free), the Witch's Hut, the Whispering Circle and the Ice Watch (standing for generated Builds and sites).
 -- R06: the field watchtower at the three field watch sites (its own checks: tests/fieldwatch.spec).
+-- R08: the five monster camps at their hunting grounds: standing for the generators' camps, the camp group in the
+-- open plaza, the way in from the gate to a road, the roaming groups' avoid circles over their walls.
 
 local Areas = require("../src/shared/Data/Areas")
+local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
+local Kit = require("../src/shared/Logic/WorldGen/Kit")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
+local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
+local Spawns = require("../src/shared/Data/Spawns")
 local Terrain = require("../src/shared/Data/Terrain")
 local WanderingMerchant = require("../src/shared/Data/WanderingMerchant")
 local WorldGen = require("../src/shared/Logic/WorldGen")
@@ -126,11 +133,11 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are seventeen, each with its generated model, and none with the open world off", function()
+	it("are twenty-two, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
-		-- watchtowers (11, 10 and 8 pieces)
-		expect(#WorldModelsData.placements).toBe(17)
-		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8)
+		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps
+		expect(#WorldModelsData.placements).toBe(22)
+		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8 + 5)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -149,7 +156,12 @@ describe("World models: placements", function()
 			-- a Kit.world name (tools/studio/sort_imports files `world_<what>_NN` into Assets.Kit.world)
 			expect(string.match(p.model, "^world_[%l_]+_%d%d$") ~= nil).toBe(true)
 			-- one Import 3D file: under the MeshPart budget, the marker cube (0 .. 1 over the origin) inside the box
-			expect(geo.tris <= 20000).toBe(true)
+			-- R08: a monster camp (~31 000 triangles) is over it as a whole, each of its meshes under it
+			if p.role == "camp" then
+				expect(geo.tris <= 32000 and (geo.meshMax or math.huge) <= 20000).toBe(true)
+			else
+				expect(geo.tris <= 20000).toBe(true)
+			end
 			for i = 1, 3 do
 				expect(geo.box.min[i] <= 0 and geo.box.max[i] >= (if i == 3 then 1 else 0)).toBe(true)
 			end
@@ -171,7 +183,7 @@ describe("World models: placements", function()
 				end
 				local cx, cz, half = squareOf(p.map)
 				local dx, dz = math.abs(place.x - cx), math.abs(place.z - cz)
-				if p.role == "landmark" then
+				if p.role == "landmark" or p.role == "camp" then
 					local reach = 0
 					for _, pt in outline(entry, true) do
 						reach = math.max(reach, math.abs(pt[1] - cx), math.abs(pt[2] - cz))
@@ -201,7 +213,7 @@ describe("World models: placements", function()
 	it("keep off the regions' roads, places, NPC spots and the spots monsters must not take", function()
 		for _, entry in active do
 			local p = entry.placement
-			if p.role ~= "landmark" then
+			if p.role ~= "landmark" and p.role ~= "camp" then
 				continue
 			end
 			local data = Areas.byMap[p.map]
@@ -213,6 +225,10 @@ describe("World models: placements", function()
 			end
 			local sites = (data.sites or {}) :: { [string]: any }
 			local function ownCircle(c: any): boolean
+				-- R08: a camp's own circle over its walls (the orcs' camp: its middle)
+				if p.camp and math.abs(c.x - (entry.place.x - ox)) < 1 and math.abs(c.z - (entry.place.z - oz)) < 1 then
+					return true
+				end
 				for name in own do
 					local site = assert(sites[name], name)
 					if math.abs(site.x - c.x) < 1 and math.abs(site.z - c.z) < 1 then
@@ -422,10 +438,10 @@ describe("World models: placements", function()
 			end
 		end
 		expect(sails >= 2).toBe(true)
-		-- the windmill, R05: the Whispering Circle and the outpost's six pieces
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6)
-		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6)
+		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2)
+		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists'
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -562,10 +578,26 @@ describe("World models: R05 outposts and landmarks", function()
 					if replaced[b.name] then
 						continue
 					end
+					-- R08: a tile of trees or lily pads (one Build per cell, at the cell's middle): none of its own
+					-- pieces (the trees: the generators' clearings round the models; lily pads float, no collision)
+					local points: { { number } } = { { b.at.x, b.at.z } }
+					if b.tag == "trees" or b.tag == "pool" then
+						points = {}
+						if b.tag == "trees" then
+							for _, piece in b.bp.pieces do
+								local x, _, z = Kit.worldOf(b, piece.p[1], piece.p[2], piece.p[3])
+								table.insert(points, { x, z })
+							end
+						end
+					end
 					for _, entry in entries do
 						for _, piece in WorldModels.footprint(entry.geo, entry.place) do
-							local hit = inside(piece.pts, b.at.x + ox, b.at.z + oz)
-							expect(`{entry.placement.id} {b.name} {hit}`).toBe(`{entry.placement.id} {b.name} false`)
+							for _, pt in points do
+								local hit = inside(piece.pts, pt[1] + ox, pt[2] + oz)
+								expect(`{entry.placement.id} {b.name} {hit}`).toBe(
+									`{entry.placement.id} {b.name} false`
+								)
+							end
 						end
 					end
 				end
@@ -604,6 +636,288 @@ describe("World models: R05 outposts and landmarks", function()
 				smoke = smoke or (f.kind == "smoke" and f.color ~= nil)
 			end
 			expect(smoke).toBe(true)
+		end
+	)
+end)
+
+describe("World models: R08 monster camps", function()
+	local camps: { any } = {}
+	for _, entry in active do
+		if entry.placement.role == "camp" then
+			table.insert(camps, entry)
+		end
+	end
+
+	-- What a monster or a player cannot walk through: a collision piece rising over 3 studs from under 7 (a floor, a
+	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under).
+	local function obstacles(entry: any): { { { number } } }
+		local out = {}
+		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+			if piece.z[2] > 3 and piece.z[1] < 7 then
+				table.insert(out, piece.pts)
+			end
+		end
+		return out
+	end
+
+	-- The least distance from a world point to the obstacles of every camp (0 inside one).
+	local function clearance(x: number, z: number, only: any?): number
+		local best = math.huge
+		for _, entry in camps do
+			if only and entry ~= only then
+				continue
+			end
+			for _, pts in obstacles(entry) do
+				if inside(pts, x, z) then
+					return 0
+				end
+				for i = 1, #pts do
+					local a, b = pts[i], pts[i % #pts + 1]
+					best = math.min(best, (TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)))
+				end
+			end
+		end
+		return best
+	end
+
+	-- Every point of the straight walk from a to b (world) keeps `gap` studs off the camps' obstacles.
+	local function walkClear(a: { number }, b: { number }, gap: number): boolean
+		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		for k = 0, math.ceil(len) do
+			local t = k / math.max(1, math.ceil(len))
+			if clearance(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t) < gap then
+				return false
+			end
+		end
+		return true
+	end
+
+	local function world(entry: any, bx: number, by: number): { number }
+		local x, z = WorldModels.point(entry.place, bx, by)
+		return { x, z }
+	end
+
+	it("stand five camps at their hunting grounds, each for its generator's camp", function()
+		expect(#camps).toBe(5)
+		local areas: { [string]: boolean } = {}
+		for _, entry in camps do
+			local p = entry.placement
+			local camp = assert(p.camp, p.id)
+			expect(areas[camp.area]).toBeNil()
+			areas[camp.area] = true
+			local area: any = nil
+			for _, a in Areas.byMap[p.map].areas do
+				if a.id == camp.area then
+					area = a
+				end
+			end
+			assert(area, camp.area)
+			expect(table.find(area.kinds, camp.kind) ~= nil).toBe(true)
+			local ox, oz = squareOf(p.map)
+			local r = area.rect
+			local x, z = entry.place.x - ox, entry.place.z - oz
+			expect(x > r[1] and x < r[3] and z > r[2] and z < r[4]).toBe(true)
+			expect(#(p.replacesBuilds or {}) > 0 and #(p.sites or {}) > 0).toBe(true)
+			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
+			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)
+			if not p.ground.y then
+				local lo, hi = math.huge, -math.huge
+				for _, pts in obstacles(entry) do
+					for _, pt in pts do
+						local h = assert(MapTerrain.height(p.map, pt[1] - ox, pt[2] - oz))
+						lo, hi = math.min(lo, h), math.max(hi, h)
+					end
+				end
+				expect(`{p.id} {hi - lo < 4}`).toBe(`{p.id} true`)
+			end
+		end
+	end)
+
+	it("keep the plazas open and the walk from the plaza through the gate out before it", function()
+		for _, entry in camps do
+			local camp = entry.placement.camp
+			for _, q in camp.plaza do
+				local c = world(entry, q[1], q[2])
+				for k = 0, 15 do
+					local a = k * math.pi / 8
+					for _, d in { 0, q[3] / 2, q[3] } do
+						local ok = clearance(c[1] + math.cos(a) * d, c[2] + math.sin(a) * d) >= 1
+						expect(`{entry.placement.id} plaza {ok}`).toBe(`{entry.placement.id} plaza true`)
+					end
+				end
+			end
+			local plaza = world(entry, camp.plaza[1][1], camp.plaza[1][2])
+			local gate = world(entry, camp.gate[1], camp.gate[2])
+			local door = world(entry, camp.door[1], camp.door[2])
+			expect(`{entry.placement.id} in {walkClear(plaza, gate, 1.5)}`).toBe(`{entry.placement.id} in true`)
+			expect(`{entry.placement.id} out {walkClear(gate, door, 1.5)}`).toBe(`{entry.placement.id} out true`)
+			-- the door is outside the walls: further from the middle than every obstacle the walk passed
+			expect(clearance(door[1], door[2]) >= 3).toBe(true)
+		end
+	end)
+
+	it("reach a road from the door before the gate (the trolls' village: the causeway from the north)", function()
+		for _, entry in camps do
+			local p = entry.placement
+			local ox, oz = squareOf(p.map)
+			local door = world(entry, p.camp.door[1], p.camp.door[2])
+			if p.id == "troll_village" then
+				-- the swamp has no road: the causeway of logs from the islands to the north ends at the boardwalk
+				local Swamp = require("../src/shared/Logic/DuskwoodGen/Swamp") :: any
+				local found = false
+				for _, c in Swamp.CAUSEWAYS do
+					for _, e in { { c[1], c[2], c[3], c[4] }, { c[3], c[4], c[1], c[2] } } do
+						if math.sqrt((e[1] + ox - door[1]) ^ 2 + (e[2] + oz - door[2]) ^ 2) < 6 then
+							found = true
+							-- its deck keeps off the huts
+							expect(walkClear({ e[1] + ox, e[2] + oz }, { e[3] + ox, e[4] + oz }, 2)).toBe(true)
+						end
+					end
+				end
+				expect(found).toBe(true)
+				continue
+			end
+			-- the nearest point of the region's roads, walked to over walkable ground off every camp's walls
+			local best, target = math.huge, { 0, 0 }
+			for _, road in Areas.byMap[p.map].roads do
+				local pts = roadLine(road, ox, oz)
+				for i = 1, #pts - 1 do
+					local a, b = pts[i], pts[i + 1]
+					local d, t = TerrainLayers.segDist(a[1], a[2], b[1], b[2], door[1], door[2])
+					if d < best then
+						best = d
+						target = { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t }
+					end
+				end
+			end
+			expect(`{p.id} {best < 130}`).toBe(`{p.id} true`)
+			-- a flood over a 4-stud grid (the warcamp's ramp down the plateau's edge is narrow) from the door to the
+			-- road's nearest point
+			local G, M = 4, 60
+			local x0, z0 = math.min(door[1], target[1]) - M, math.min(door[2], target[2]) - M
+			local w = math.ceil((math.max(door[1], target[1]) + M - x0) / G)
+			local h = math.ceil((math.max(door[2], target[2]) + M - z0) / G)
+			local function walk(i: number, j: number): boolean
+				local x, z = x0 + i * G, z0 + j * G
+				return MapTerrain.walkable(p.map, x - ox, z - oz, 2) and clearance(x, z) >= 1.5
+			end
+			local si, sj = math.floor((door[1] - x0) / G + 0.5), math.floor((door[2] - z0) / G + 0.5)
+			local ti, tj = math.floor((target[1] - x0) / G + 0.5), math.floor((target[2] - z0) / G + 0.5)
+			local seen: { [number]: boolean } = { [sj * (w + 1) + si] = true }
+			local queue = { { si, sj } }
+			local reached = false
+			local head = 1
+			while head <= #queue and not reached do
+				local node = queue[head]
+				head += 1
+				for _, step in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+					local i, j = node[1] + step[1], node[2] + step[2]
+					local k = j * (w + 1) + i
+					if i >= 0 and j >= 0 and i <= w and j <= h and not seen[k] then
+						seen[k] = true
+						if math.abs(i - ti) <= 1 and math.abs(j - tj) <= 1 then
+							reached = true
+						elseif walk(i, j) then
+							table.insert(queue, { i, j })
+						end
+					end
+				end
+			end
+			expect(`{p.id} {reached}`).toBe(`{p.id} true`)
+		end
+	end)
+
+	it("keep the camp group in the plaza and every other group off the walls", function()
+		for _, entry in camps do
+			local p = entry.placement
+			local camp = assert(WorldModels.camp(p.camp.area))
+			local plaza = camp.plazas[1]
+			local home = 0
+			for _, e in SpawnerPlan.map(p.map, Spawns.byMap[p.map] or {}) do
+				local x, z = e.origin.x - e.offset.x, e.origin.z - e.offset.z
+				local d = math.sqrt((x - plaza[1]) ^ 2 + (z - plaza[2]) ^ 2)
+				local fixed = e.data.post or e.data.lair ~= nil or e.data.variant ~= "normal"
+				local homeHere = e.patrol and e.patrol.home and e.patrol.home.theme == "camp"
+				if e.area and e.area.id == camp.area and (e.data.post or homeHere) and d < plaza[3] then
+					home += 1
+					-- its members stand inside the plaza (a pack's formation: AshenPatrol.PACK_RADIUS)
+					local spread = if homeHere then AshenPatrol.PACK_RADIUS else e.data.radius
+					expect(`{p.id} {d + spread <= plaza[3] + 0.01}`).toBe(`{p.id} true`)
+					local lead = if homeHere then e.patrol.home.kind else e.data.kind
+					expect(lead).toBe(camp.kind)
+				elseif fixed then
+					expect(`{e.data.id} {clearance(e.origin.x, e.origin.z, entry) >= 3}`).toBe(`{e.data.id} true`)
+				end
+			end
+			-- one camp group (the warcamp: its home's two packs, as the drum yard's before it)
+			expect(`{p.id} {home}`).toBe(`{p.id} {if p.map == "ashen" then 2 else 1}`)
+			-- the groups that roll a fresh spot (and the packs' loops) keep out of the area's avoid circles: those
+			-- cover every wall of the camp with room to spare (AshenGen/Grounds.walkOk: 6 studs)
+			local ox, oz = squareOf(p.map)
+			for _, pts in obstacles(entry) do
+				for _, pt in pts do
+					local covered = false
+					for _, c in Areas.byMap[p.map].avoid do
+						covered = covered or math.sqrt((pt[1] - ox - c.x) ^ 2 + (pt[2] - oz - c.z) ^ 2) < c.r - 6
+					end
+					expect(`{p.id} {covered}`).toBe(`{p.id} true`)
+				end
+			end
+		end
+	end)
+
+	it(
+		"stand clear of the other models, their quest places and props in the yard off the walls and the plaza",
+		function()
+			for _, entry in camps do
+				for _, other in active do
+					if other == entry then
+						continue
+					end
+					local near = math.sqrt((other.place.x - entry.place.x) ^ 2 + (other.place.z - entry.place.z) ^ 2)
+					if near > 400 then
+						continue
+					end
+					for _, pt in outline(other, true) do
+						expect(clearance(pt[1], pt[2], entry) > 10).toBe(true)
+					end
+				end
+			end
+			-- the quest anchors inside the camps and the generator's props they use (the goblins' totem, the cultists'
+			-- cages) stand on open ground beside the plaza
+			local byId: { [string]: any } = {}
+			for _, entry in camps do
+				byId[entry.placement.id] = entry
+			end
+			local checks = {
+				{ "goblin_camp", "meadows", { "totem_goblin" }, { "GoblinTotem" } },
+				{ "cult_village", "duskwood", { "dw_cage_1", "dw_cage_2" }, { "CultCage_1", "CultCage_2" } },
+				{ "troll_village", "duskwood", { "dw_troll_hoard" }, {} },
+			}
+			for _, check in checks do
+				local entry = assert(byId[check[1]])
+				local ox, oz = squareOf(check[2])
+				local camp = assert(WorldModels.camp(entry.placement.camp.area))
+				local plaza = camp.plazas[1]
+				for _, id in check[3] do
+					local a = assert(Areas.anchorById(id), id)
+					expect(`{id} {clearance(a.x + ox, a.z + oz, entry) >= 2}`).toBe(`{id} true`)
+					-- inside the camp: nearer its middle than its walls reach
+					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < 50).toBe(true)
+				end
+				for _, name in check[4] do
+					local found = false
+					for _, b in WorldGen.get(check[2]).all() do
+						if b.name == name then
+							found = true
+							expect(`{name} {clearance(b.at.x + ox, b.at.z + oz, entry) >= 3}`).toBe(`{name} true`)
+							local d = math.sqrt((b.at.x - plaza[1]) ^ 2 + (b.at.z - plaza[2]) ^ 2)
+							expect(`{name} {d > plaza[3] + 2.5}`).toBe(`{name} true`)
+						end
+					end
+					expect(`{name} {found}`).toBe(`{name} true`)
+				end
+			end
 		end
 	)
 end)

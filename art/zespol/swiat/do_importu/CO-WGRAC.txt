@@ -25,3 +25,21 @@ Import 3D w Studio:
 
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Bez pliku zostają
 drewniane zastępcze wieżyczki (World/FieldWatchPosts); z plikiem znikają przy każdej strażnicy.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-18, R08: obozy potworów, domy expowisk)
+
+Import 3D w Studio (wszystkie naraz; każdy ok. 27–31 tys. trójkątów, siatki połączone po materiale,
+każda poniżej limitu jednej siatki):
+  world_bandit_camp_01.glb     Obóz Bandytów (płaskowyż przy Kupieckim Trakcie, Szepczące Łąki)
+  world_goblin_camp_01.glb     Obóz Goblinów (Szepczące Łąki, brama i pułapki na zachód)
+  world_troll_village_01.glb   Wioska Trolli na palach (Trolle Bagno, Mroczny Bór; kładka od grobli
+                               z północy)
+  world_cult_village_01.glb    Osada Kultystów z salą i kręgiem rytualnym (Mroczny Bór)
+  world_orc_camp_01.glb        Obóz Orków (płaskowyż obozu wojennego, Spalone Pustkowia)
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+obozy stoją od razu. Bez pliku zostają stare obozy z generatora (palisady, chaty, Krwawy Krąg);
+z plikiem znikają. Grupa obozu (bandyci, gobliny, trolle, kultyści, orkowie) stoi na placu modelu
+(bez pliku w tym samym miejscu, w obrębie starego obozu).
+Port Mgieł v02 czeka (jego wybrzeża jeszcze nie ma).

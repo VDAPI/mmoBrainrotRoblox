@@ -7,7 +7,8 @@
 -- Per ground: `groups` = every group of the ground (no extra copies on top), `sizes` = the size weights of its
 -- ordinary (roaming) groups, then its special groups, placed first so that Combat.packLeader's Elite leads the first:
 --   camp   = { kind, sizes, at = site, dx, dz }: a group that waits by its loot at a site of Data/Areas (bandits' chief,
---            the goblins' hoard),
+--            the goblins' hoard; R08: in the open plaza of the camp's model, Data/WorldModels camp.plaza,
+--            tests/worldmodels.spec),
 --   packs  = { kind, sizes, count }: groups of one kind (the first member leads) walking a loop over the ground,
 --   ambush = { kind, sizes, pairs, road }: pairs of groups waiting at cover on both sides of a road of Data/Areas;
 --            attacking one side pulls the other.
@@ -57,7 +58,7 @@ local GROUNDS: { [string]: Ground } = {
 	meadows_banditroad = {
 		groups = 10,
 		sizes = MID,
-		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -12, dz = -6 },
+		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -6.3, dz = 3.1 },
 		-- road 1 = the merchant road, road 4 = the way south to the Smugglers' Hideout (Data/Areas meadows roads)
 		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
 	},
@@ -65,7 +66,7 @@ local GROUNDS: { [string]: Ground } = {
 	meadows_goblincamp = {
 		groups = 9,
 		sizes = BIG,
-		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -14, dz = 6 },
+		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -15.6, dz = -9 },
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
 	},
 	meadows_bearridge = { groups = 7, sizes = SMALL },

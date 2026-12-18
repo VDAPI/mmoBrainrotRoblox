@@ -94,7 +94,7 @@ local PLACES: { [string]: Place } = {
 	["duskwood.stiltVillage"] = { map = "duskwood", spot = "ragna" },
 	["duskwood.cryptGate"] = { map = "duskwood", site = "cryptGate", dx = -26 }, -- the courtyard before the gate
 	["duskwood.boneTree"] = { map = "duskwood", site = "boneTree", dz = -14 },
-	["duskwood.cultCages"] = { map = "duskwood", site = "cultVillage", dx = -25, dz = -17 },
+	["duskwood.cultCages"] = { map = "duskwood", site = "cultVillage", dx = -19.8, dz = 31.3 }, -- R08: the model's yard
 	["duskwood.trollVillage"] = { map = "duskwood", site = "trollVillage" },
 	["duskwood.witchHut"] = { map = "duskwood", site = "witchHut" },
 	["duskwood.batRoost"] = { map = "duskwood", site = "batRoost" },

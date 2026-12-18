@@ -244,7 +244,8 @@ local data: Types.MapAreas = {
 		at("caravanGrave", 34),
 		at("caravanChest", 14),
 		at("warcampGate", 30),
-		at("bloodPit", 26),
+		-- R08: the orcs' camp (Data/WorldModels orc_camp) over the Blood Ring: its palisade and yurts
+		{ x = -268, z = -562, r = 72 },
 		at("orcForge", 22),
 		at("warDrum", 16),
 		at("orcCages", 16),

@@ -27,6 +27,13 @@ local ROOF = { c = "#16141A", m = "Slate" }
 local WALL = { c = "#3A3438", m = "WoodPlanks" }
 local RUNE = { c = "#545058", m = "Slate" }
 local R = 72 -- palisade radius
+-- R08: the two cages (side_cultCages, Data/Areas duskwood dw_cage_1/2 4.5 studs before them), their own Builds so they
+-- stay when the village's model (Data/WorldModels cult_village) stands for the village: in its yard between the gate
+-- and the ritual circle (Blender (-10, -42) and (9, -32)), turned with it; map offsets from the site
+local CAGES = { { -30.5, 30.6 }, { -9, 32 } }
+local CAGE_ROT = 148.5
+Cult.CAGES = CAGES
+Cult.CAGE_ROT = CAGE_ROT
 
 local function violetCap(bp: BP, x: number, y: number, z: number, k: number)
 	if k % 2 == 0 then
@@ -110,17 +117,6 @@ local function village(env: Env.Env, out: { Build })
 	end
 	Kit.campfire(bp, -26, Kit.gy(ctx, b, -26, 20), 20, "detail")
 	Kit.campfire(bp, 16, Kit.gy(ctx, b, 16, 34), 34, "detail")
-	for k, p in { { -30, -14 }, { -20, -30 } } do
-		local gy = Kit.gy(ctx, b, p[1], p[2])
-		bp:box(5, 0.5, 5, p[1], gy + 0.25, p[2], o(BLACK_WOOD, "shell", { q = true }))
-		bp:box(5, 0.5, 5, p[1], gy + 6.2, p[2], o(BLACK_WOOD, "detail", { col = false }))
-		for i = 0, 7 do
-			local bx = p[1] - 2.3 + (i % 4) * 1.53
-			local bz = p[2] + (if i < 4 then -2.3 else 2.3)
-			bp:box(0.3, 6, 0.3, bx, gy + 3.2, bz, o(Kit.iron, "detail", { col = false }))
-		end
-		Kit.bones(bp, p[1], gy + 0.5, p[2], 2 + k)
-	end
 	for _, p in { { 30, -8 }, { -8, 30 } } do
 		local gy = Kit.gy(ctx, b, p[1], p[2])
 		for i = 0, 5 do
@@ -406,8 +402,29 @@ local function barrow(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
+-- R08: the cages of the captives (see CAGES).
+local function cages(env: Env.Env, out: { Build })
+	local ctx = env.ctx
+	local s = env.sites.cultVillage
+	for k, p in CAGES do
+		local b = Kit.build(ctx, `CultCage_{k}`, "camp", s.x + p[1], s.z + p[2], CAGE_ROT)
+		local bp = b.bp
+		local gy = Kit.gy(ctx, b, 0, 0)
+		bp:box(5, 0.5, 5, 0, gy + 0.25, 0, o(BLACK_WOOD, "shell", { q = true }))
+		bp:box(5, 0.5, 5, 0, gy + 6.2, 0, o(BLACK_WOOD, "detail", { col = false }))
+		for i = 0, 7 do
+			local bx = -2.3 + (i % 4) * 1.53
+			local bz = if i < 4 then -2.3 else 2.3
+			bp:box(0.3, 6, 0.3, bx, gy + 3.2, bz, o(Kit.iron, "detail", { col = false }))
+		end
+		Kit.bones(bp, 0, gy + 0.5, 0, 2 + k)
+		table.insert(out, b)
+	end
+end
+
 function Cult.all(env: Env.Env, out: { Build })
 	village(env, out)
+	cages(env, out)
 	hall(env, out)
 	ritualCircle(env, out)
 	serpentPond(env, out)

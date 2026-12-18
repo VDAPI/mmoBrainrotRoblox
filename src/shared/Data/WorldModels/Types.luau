@@ -22,6 +22,9 @@ export type Geo = {
 	model: string, -- ReplicatedStorage.Assets.Kit.world.<model> (Import 3D, sorted by tools/studio/sort_imports)
 	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
 	tris: number,
+	-- R08: the largest single MeshPart's triangles (the monster camps are over the one-mesh budget as a whole, each of
+	-- their meshes under it; tests/worldmodels.spec)
+	meshMax: number?,
 	colors: { [string]: string }, -- mesh name (without "__<Material>") -> colour
 	transparent: { [string]: number },
 	shadowless: { string }, -- mesh names that cast no shadow (the volcano's plume)
@@ -55,7 +58,7 @@ export type Placement = {
 	id: string,
 	model: string,
 	map: string, -- the region it belongs to (Data/Maps id)
-	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch",
+	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp",
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,
@@ -94,6 +97,19 @@ export type Placement = {
 	fieldWatch: string?,
 	land: string?,
 	wall: boolean?,
+	-- R08 the monster camps (role "camp"): the home of a hunting ground's monsters (docs/zespol/swiat/PLAN.md §10-§11)
+	camp: Camp?,
+}
+
+-- R08: a monster camp's hunting ground (Data/Areas id) and the kind leading its camp group, the open plazas inside its
+-- walls (Blender { x, y, r }: the camp group stands in the first, nothing collides in any), its gate (the Blender
+-- point in the passage) and the Blender point before the gate where the way in starts (`door`).
+export type Camp = {
+	area: string,
+	kind: string,
+	plaza: { { number } },
+	gate: { number },
+	door: { number },
 }
 
 -- R05: one piece of a set's placement besides its gate: the gate frame's Blender point `at` it stands on, turned by

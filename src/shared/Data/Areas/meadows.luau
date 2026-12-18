@@ -81,7 +81,8 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	{ id = "tunnel_1", x = 620, z = -176 },
 	{ id = "tunnel_2", x = 647, z = -95 },
 	{ id = "tunnel_3", x = 480, z = -84 },
-	anchor("totem_goblin", SITES.goblinCamp, 5, 0, 2),
+	-- R08: before the totem (Logic/MeadowsGen/Camps GOBLIN_TOTEM), on the yard of the goblin camp's model
+	{ id = "totem_goblin", x = SITES.goblinCamp.x + 2.8, z = SITES.goblinCamp.z - 8.8, y = 2 },
 	{ id = "bear_den", x = 700, z = 470 },
 	-- S96: the stable arc: open grass at the edge of Bear Ravine where the wild stallion grazes
 	{ id = "wild_stallion", x = 560, z = 200 },
@@ -112,9 +113,10 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 22 },
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 32 },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
-		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 66 },
+		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach ~76 / ~80 studs from their sites
+		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 78 },
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
-		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 62 },
+		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 84 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
 	}

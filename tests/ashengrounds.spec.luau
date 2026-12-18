@@ -4,6 +4,8 @@
 -- the only world since 2026-12-17): the base list stays first, every home stands in its area on free ground, every prop inside its
 -- area, off roads, spawn points, lava and the homes' middles, on the ground, under the area's part budget; patrol
 -- loops on walkable ground; the packs' numbers give 1.5-2x the monsters of the roaming groups.
+-- R08: the warcamp's first home is the plaza of the orcs' camp model (Data/WorldModels orc_camp): the model is its
+-- dressing, its avoid circle the camp's own.
 
 local AreaProfiles = require("../src/shared/Data/AreaProfiles")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
@@ -18,6 +20,7 @@ local Rng = require("../src/shared/Logic/Rng")
 local Shapes = require("../src/shared/Data/Terrain")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -71,7 +74,17 @@ describe("Ashen hunting grounds: homes", function()
 				error(`{area.id}: {#own} homes`)
 			end
 			expect(#own <= #themes).toBe(true)
+			local camp = WorldModels.camp(area.id)
 			for i, h in own do
+				if camp and i == 1 then
+					-- R08: the camp's plaza, its patrol stop before the camp's gate
+					local plaza = camp.plazas[1]
+					expect(h.theme).toBe("camp")
+					expect(h.x == plaza[1] and h.z == plaza[2]).toBe(true)
+					expect(h.door ~= nil).toBe(true)
+					expect(table.find(area.kinds, h.kind) ~= nil).toBe(true)
+					continue
+				end
 				expect(h.theme).toBe(themes[i][1])
 				expect(table.find(area.kinds, h.kind) ~= nil).toBe(true)
 				expect(Grounds.THEME_ITEMS[h.theme] ~= nil).toBe(true)
@@ -97,7 +110,9 @@ describe("Ashen hunting grounds: homes", function()
 				expect((h.x - c.x) ^ 2 + (h.z - c.z) ^ 2 >= c.r ^ 2).toBe(true)
 			end
 			for _, c in DATA.avoid do
-				expect((h.x - c.x) ^ 2 + (h.z - c.z) ^ 2 >= c.r ^ 2).toBe(true)
+				-- R08: a camp's home lies inside its camp's own circle (the model's walls keep the others out)
+				local own = h.theme == "camp" and WorldModels.camp(h.area) ~= nil and c.r >= 60
+				expect(own or (h.x - c.x) ^ 2 + (h.z - c.z) ^ 2 >= c.r ^ 2).toBe(true)
 			end
 			for _, c in DATA.caves do
 				expect((h.x - c.x) ^ 2 + (h.z - c.z) ^ 2 >= AreaSpawns.CAVE_CLEARANCE ^ 2).toBe(true)
@@ -124,6 +139,9 @@ describe("Ashen hunting grounds: set dressing", function()
 			per[id] = (per[id] or 0) + 1
 		end
 		for _, h in plan.homes do
+			if h.theme == "camp" then
+				continue -- R08: the camp's model dresses it
+			end
 			if (per[h.id] or 0) < 3 then
 				error(`{h.id} ({h.theme}): {per[h.id] or 0} props`)
 			end

@@ -281,6 +281,60 @@ function WorldModels.fieldWatch(siteId: string): { { placement: Placement, place
 	return out
 end
 
+-- R08: a monster camp as its hunting ground sees it: the placement and, map-relative, its plazas { x, z, r } (the
+-- camp group stands in the first), its gate and the point before the gate where the way in starts.
+export type Camp = {
+	entry: { placement: Placement, place: Place, geo: Geo },
+	area: string,
+	kind: string,
+	plazas: { { number } },
+	gate: { number },
+	door: { number },
+}
+
+local campCache: { [string]: Camp } = {}
+local campNone: { [string]: boolean } = {}
+
+-- R08: the monster camp standing for the hunting ground `areaId` (Data/Areas id), nil when none does.
+function WorldModels.camp(areaId: string): Camp?
+	local cached = campCache[areaId]
+	if cached or campNone[areaId] then
+		return cached
+	end
+	local found: Camp? = nil
+	for _, entry in WorldModels.active(true) do
+		local p = entry.placement
+		local c = p.camp
+		local offset = WorldLayout.offset(p.map)
+		if c and c.area == areaId and offset then
+			local function rel(bx: number, by: number): { number }
+				local x, z = ModelFrame.point(entry.place, bx, by)
+				return { x - offset.x, z - offset.z }
+			end
+			local plazas = {}
+			for _, q in c.plaza do
+				local pt = rel(q[1], q[2])
+				table.insert(plazas, { pt[1], pt[2], q[3] })
+			end
+			found = {
+				entry = entry,
+				area = c.area,
+				kind = c.kind,
+				plazas = plazas,
+				gate = rel(c.gate[1], c.gate[2]),
+				door = rel(c.door[1], c.door[2]),
+			}
+			break
+		end
+	end
+	if found then
+		campCache[areaId] = found
+	else
+		campNone[areaId] = true
+	end
+	return found
+end
+
 -- The world point (x, z) of the Blender point (bx, by) of a placed model.
 function WorldModels.point(place: Place, bx: number, by: number): (number, number)
 	return ModelFrame.point(place, bx, by)
