@@ -11,6 +11,9 @@ v2 "Ceglany gotyk": brick Hanseatic town house with a stepped front gable and pi
    niches, pointed windows, a stone pointed portal with the ship shield above it, a corbelled polygonal corner oriel.
    Corner house: brick with a full-height round corner tower (door at its foot, red tiled cone), stepped side gable,
    red tile roof (ordinary house).
+v3 = v1 fixed after the critic: no cross mullions (mullion or 2 x 3 grid), front gable king post cut at the collar
+   beam (two raking struts to the oculus), roof/balcony/steps kept inside the slot, grime bands. Corner house: the
+   full-height round corner tower of v2 (round arches only, 3.2 x 5.6 door, rusticated base, red tile cone).
 
 Houses are closed (no interior): door boards with iron straps, windows glow (Neon), no PointLights.
 1 Blender unit = 1 stud, Z up, front (street) faces -Y; GLB is exported Y up. Pivot of each house = centre of the
@@ -39,7 +42,8 @@ RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '48'))
 DEBUG = '--debug' in argv
 EXPORT = '--no-glb' not in argv
-rng = random.Random(4100 + (1 if VER == 'v1' else 2))
+rng = random.Random(4100 + (2 if VER == 'v2' else 1))
+FIX3 = VER == 'v3'      # v3 = v1 fixed after the critic (no cross mullions, cut king post, slot limits, grime)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -88,6 +92,7 @@ mat('metal', 'SmoothPlastic', '#1E1E22', 0.45, 0.8)
 mat('zloto', 'SmoothPlastic', '#C9A050', 0.3, 1.0)
 mat('szyba', 'Glass', '#1E2433', 0.12)
 mat('kwiaty', 'SmoothPlastic', '#B5524A', 0.85)
+mat('brud', 'Plaster', '#857A6A', 0.95)          # v3 grime: splash band over the plinth, soot under beams
 mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 4.0)
 
 # ------------------------------------------------------------------------------------------------ accumulators
@@ -286,12 +291,12 @@ def arch_pointed(a, w, zs, n=3, grow=0.0, bottom=None):
     return out
 
 
-def zprism(m, pts, z0, z1, top=True, bottom=False):
-    """Polygon (x, y) CCW from above, extruded z0..z1."""
+def zprism(m, pts, z0, z1, top=True, bottom=False, skip_edges=()):
+    """Polygon (x, y) CCW from above, extruded z0..z1. skip_edges: side faces (edge i = pts[i]..pts[i+1]) left out."""
     n = len(pts)
     lo = [(x, y, z0) for x, y in pts]
     hi = [(x, y, z1) for x, y in pts]
-    faces = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    faces = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n) if i not in skip_edges]
     if top:
         faces.append([n + i for i in range(n)])
     if bottom:
@@ -335,7 +340,13 @@ def window(a, z0, w, h, lit=True, kind='rect', frame_m='belki', fw=0.3, shutters
         top = z0 + h
     face2d(pane, inner, 0.04)
     ring2d(frame_m, outer, inner, 0.0, depth)
-    if mull:
+    if mull and FIX3:
+        # mullion only; big rect windows get a 2 x 3 grid (two transoms), never a single crossbar
+        plank(frame_m, a, z0, a, top - (0 if kind == 'rect' else w * 0.3), 0.13, 0.0, depth * 0.6, ends=False)
+        if kind == 'rect' and h >= 2.5 and w >= 1.6:
+            for f in (0.33, 0.66):
+                plank(frame_m, a - w / 2, z0 + h * f, a + w / 2, z0 + h * f, 0.11, 0.0, depth * 0.52, ends=False)
+    elif mull:
         mz = z0 + h * (0.62 if kind == 'rect' else 0.5)
         plank(frame_m, a, z0, a, top - (0 if kind == 'rect' else w * 0.3), 0.13, 0.0, depth * 0.6, ends=False)
         plank(frame_m, a - w / 2, mz, a + w / 2, mz, 0.13, 0.0, depth * 0.52, ends=False)
@@ -500,6 +511,34 @@ def lathe_arc(m, loc, prof, a0, a1, segs=6):
     put(m, verts, faces)
 
 
+def lathe_angles(m, loc, prof, angles):
+    """Open lathe through explicit angles (radians, CCW): polygonal tower parts with uneven faces."""
+    rings, verts = [], []
+    for r, z in prof:
+        ring = []
+        for t in angles:
+            ring.append(len(verts))
+            verts.append((loc[0] + r * math.cos(t), loc[1] + r * math.sin(t), loc[2] + z))
+        rings.append(ring)
+    faces = []
+    for A, B in zip(rings, rings[1:]):
+        for i in range(len(angles) - 1):
+            faces.append([A[i], A[i + 1], B[i + 1], B[i]])
+    put(m, verts, faces)
+
+
+def grime(a0, a1, z0, h, o=0.012, down=False, step=1.3):
+    """Grime band on the current wall frame: flat strip with a ragged edge (up from z0, or down from z0 if down)."""
+    n = max(2, int((a1 - a0) / step) + 1)
+    sg = -1 if down else 1
+    edge = [(a0 + (a1 - a0) * k / n, z0 + sg * h * rng.uniform(0.45, 1.0)) for k in range(n + 1)]
+    edge[0], edge[-1] = (a0, z0 + sg * h * 0.5), (a1, z0 + sg * h * 0.5)
+    # CCW seen from outside: up band = straight bottom left->right, ragged top right->left;
+    # down band = ragged bottom left->right, straight top right->left
+    pts = edge + [(a1, z0), (a0, z0)] if down else [(a0, z0), (a1, z0)] + edge[::-1]
+    face2d('brud', pts, o)
+
+
 def pyramid(m, cx, co, z0, half, h, o_half=None):
     """Square pyramid on the current frame (centre cx along the wall, co out of it)."""
     oh = o_half if o_half is not None else half
@@ -545,11 +584,16 @@ def pat_v1():
     YF2, YF3 = -11.0, -11.9      # jettied fronts
     XS = 8.4                     # upper floors sides
     RID = 34.0
+    # roof: side eaves (x), front edge (y), eave height; v3 keeps the slot: eaves at +-8.6, nothing beyond y = -12
+    RX, RYF, REZ = (XS + 0.2, -11.9, EAV - 0.1) if FIX3 else (XS + 1.3, YF3 - 1.2, EAV - 0.8)
+    if FIX3:
+        YF2, YF3 = -10.5, -11.0
+    BY1 = 1.2 if FIX3 else 1.7   # balcony depth
     # plinth + ground floor (light stone)
     bx('kamien_obr', -X - 0.3, X + 0.3, YF - 0.3, YB + 0.3, -1.5, 1.0, skip=('z0',))
     bx('kamien', -X, X, YF, YB, 1.0, G, skip=('z0', 'z1'))
     # string course / cornice under the jetty
-    bx('kamien_obr', -X - 0.25, X + 0.25, YF - 0.45, YB + 0.25, G - 0.5, G, skip=())
+    bx('kamien_obr', -X - 0.25, X + 0.25, YF - (0.35 if FIX3 else 0.45), YB + 0.25, G - 0.5, G, skip=())
     # upper floors (plaster), jettied
     bx('tynk', -XS, XS, YF2, YB, F2, F3, skip=('z1',))
     bx('tynk', -XS, XS, YF3, YB, F3, EAV, skip=('z1',))
@@ -557,7 +601,7 @@ def pat_v1():
     for k in range(9):
         xx = -XS + 0.6 + k * (2 * XS - 1.2) / 8
         bx('belki', xx - 0.22, xx + 0.22, YF3 - 0.05, YF2, F3 - 0.5, F3, skip=('y1',))
-        bx('belki', xx - 0.22, xx + 0.22, YF2 - 0.05, YF - 0.45, F2 - 0.02, F2 + 0.4, skip=('y1',))
+        bx('belki', xx - 0.22, xx + 0.22, YF2 - 0.05, YF - (0.35 if FIX3 else 0.45), F2 - 0.02, F2 + 0.4, skip=('y1',))
 
     # ---------------- FRONT
     with frame(wall_frame((0, YF), (0, -1))):
@@ -585,6 +629,9 @@ def pat_v1():
         # lanterns either side of the portal
         wall_lantern(-3.9, 4.6)
         wall_lantern(3.9, 4.6)
+        if FIX3:
+            grime(-X, -3.35, 1.0, 0.9)
+            grime(3.35, X, 1.0, 0.9)
         # ground floor windows: stone frames, iron bars (counting house)
         window(-5.6, 2.8, 2.0, 3.4, lit=True, frame_m='kamien_obr', fw=0.35, bars=True, mull=False)
         window(5.6, 2.8, 2.0, 3.4, lit=False, frame_m='kamien_obr', fw=0.35, bars=True, mull=False)
@@ -593,6 +640,8 @@ def pat_v1():
         zb, zt = F2 + 0.4, F3 - 0.05
         plank('belki', -XS, zb + 0.2, XS, zb + 0.2, 0.42, ends=True)
         plank('belki', -XS, zt - 0.2, XS, zt - 0.2, 0.42, ends=True)
+        if FIX3:
+            grime(-XS, XS, zt - 0.41, 0.55, down=True)
         for aa in (-XS + 0.25, -3.6, -1.75, 1.75, 3.6, XS - 0.25):
             plank('belki', aa + jit(), zb + 0.4, aa + jit(), zt - 0.4, 0.42, ends=False)
         # braces in the outer panels (one diagonal each, mirrored)
@@ -605,7 +654,7 @@ def pat_v1():
         window(-5.4, F2 + 1.8, 2.2, 2.9, lit=True, shutters=True, flowers=True)
         window(5.4, F2 + 1.8, 2.2, 2.9, lit=False, shutters=True, flowers=True)
         # balcony: stone slab on two consoles, wrought railing, shield in the middle
-        by0, by1 = 0.0, 1.7
+        by0, by1 = 0.0, BY1
         wb('kamien_obr', -3.0, 3.0, F2 + 0.1, F2 + 0.55, by0 - 0.6, by1, skip=('y0',))
         for s in (-1, 1):
             beam('kamien_obr', (s * 2.4, 0.0, F2 - 1.6), (s * 2.4, 0.0, F2 + 0.1), 0.55, 0.5, up=(0, 1, 0))
@@ -656,6 +705,8 @@ def pat_v1():
         zb, zt = F3 + 0.05, EAV
         plank('belki', -XS, zb + 0.2, XS, zb + 0.2, 0.42)
         plank('belki', -XS, zt - 0.25, XS, zt - 0.25, 0.48)
+        if FIX3:
+            grime(-XS, XS, zt - 0.49, 0.6, down=True)
         for aa in (-XS + 0.25, -2.4, 2.4, XS - 0.25):
             plank('belki', aa + jit(), zb + 0.4, aa + jit(), zt - 0.5, 0.42, ends=False)
         for s in (-1, 1):
@@ -670,16 +721,24 @@ def pat_v1():
         plank('belki', -XS + 0.4, EAV + 0.3, 0, RID - 0.9, 0.4, ends=False)
         plank('belki', XS - 0.4, EAV + 0.3, 0, RID - 0.9, 0.4, ends=False)
         plank('belki', -5.5, EAV + 4.4, 5.5, EAV + 4.4, 0.4)
-        plank('belki', 0.0, EAV, 0.0, RID - 1.2, 0.4, ends=False)
+        if FIX3:
+            # king post stops at the collar beam; above it only two raking struts towards the oculus
+            plank('belki', 0.0, EAV, 0.0, EAV + 4.2, 0.4, ends=False)
+            for sd in (-1, 1):
+                plank('belki', sd * 3.4, EAV + 4.6, sd * 1.05, EAV + 6.9, 0.32, ends=False)
+            grime(-5.5, 5.5, EAV + 4.19, 0.45, down=True)
+        else:
+            plank('belki', 0.0, EAV, 0.0, RID - 1.2, 0.4, ends=False)
         plank('belki', -3.0, EAV, -3.0, EAV + 4.4, 0.36, ends=False)
         plank('belki', 3.0, EAV, 3.0, EAV + 4.4, 0.36, ends=False)
         window(-1.5, EAV + 1.2, 1.5, 2.4, lit=True, mull=False, fw=0.25)
         window(1.5, EAV + 1.2, 1.5, 2.4, lit=False, mull=False, fw=0.25)
         window(0.0, EAV + 6.0, 1.2, 1.9, lit=True, kind='round', mull=False, fw=0.25)
         # hoist beam at the apex (merchant house)
-        beam('belki', (0, 0.0, RID - 2.4), (0, 2.6, RID - 2.4), 0.45, 0.45, skip=('z0',))
-        beam('metal', (0, 2.4, RID - 2.6), (0, 2.4, RID - 4.4), 0.05, 0.05, skip=())
-        bx('drzwi', -0.35, 0.35, 2.05, 2.75, RID - 4.9, RID - 4.4, skip=())
+        if not FIX3:   # v3: no hoist (its rope hung on the gable axis above the collar beam)
+            beam('belki', (0, 0.0, RID - 2.4), (0, 2.6, RID - 2.4), 0.45, 0.45, skip=('z0',))
+            beam('metal', (0, 2.4, RID - 2.6), (0, 2.4, RID - 4.4), 0.05, 0.05, skip=())
+            bx('drzwi', -0.35, 0.35, 2.05, 2.75, RID - 4.9, RID - 4.4, skip=())
 
     # ---------------- SIDES (both; detail on the right one = 3/4 view side, simpler left)
     for s in (-1, 1):
@@ -687,12 +746,16 @@ def pat_v1():
         # ground floor (stone) windows
         with frame(wall_frame((s * X, 0), n)):
             window(0.0 if s > 0 else 2.0, 2.8, 1.8, 3.2, lit=(s > 0), frame_m='kamien_obr', fw=0.32, bars=True, mull=False)
+            if FIX3:
+                grime(YF, YB, 1.0, 0.9)
         with frame(wall_frame((s * XS, (YF2 + YB) / 2), n)):
             # in this frame a runs along y: a = -s * (y - yc)... keep simple: positions symmetric
             hw = (YB - YF2) / 2
             zb, zt = F2, F3
             plank('belki', -hw, zb + 0.6, hw, zb + 0.6, 0.42)
             plank('belki', -hw, zt - 0.25, hw, zt - 0.25, 0.42)
+            if FIX3:
+                grime(-hw, hw, zt - 0.46, 0.5, down=True)
             for aa in (-hw + 0.25, -3.4, 3.4, hw - 0.25):
                 plank('belki', aa + jit(), zb + 0.8, aa + jit(), zt - 0.45, 0.42, ends=False)
             plank('belki', -hw + 0.5, zb + 0.8, -hw + 2.3, zt - 0.45, 0.34, ends=False)
@@ -705,6 +768,8 @@ def pat_v1():
             zb, zt = F3, EAV
             plank('belki', -hw, zb + 0.25, hw, zb + 0.25, 0.42)
             plank('belki', -hw, zt - 0.25, hw, zt - 0.25, 0.42)
+            if FIX3:
+                grime(-hw, hw, zt - 0.46, 0.6, down=True)
             for aa in (-hw + 0.25, -3.4, 3.4, hw - 0.25):
                 plank('belki', aa + jit(), zb + 0.45, aa + jit(), zt - 0.45, 0.42, ends=False)
             window(-6.4, F3 + 1.6, 2.0, 2.8, lit=True, shutters=(s > 0))
@@ -724,15 +789,18 @@ def pat_v1():
         plank('belki', -XS, EAV + 0.2, XS, EAV + 0.2, 0.42)
         window(0.0, EAV + 3.0, 1.6, 2.4, lit=True, mull=False, fw=0.25)
     # roof: tall slate gable to the street
-    roof_gable('dach', 'dach_listwy', -XS - 1.3, XS + 1.3, YF3 - 1.2, YB + 0.8, EAV - 0.8, RID, thick=0.6, sag=0.3,
-               courses=7)
+    roof_gable('dach', 'dach_listwy', -RX, RX, RYF, YB + 0.8, REZ, RID, thick=0.6, sag=0.3, courses=7)
     # barge boards on the front gable
+    by_ = RYF + 0.25 if FIX3 else YF3 - 1.0
     for s in (-1, 1):
-        beam('belki', (s * (XS + 1.0), YF3 - 1.0, EAV - 0.55), (0, YF3 - 1.0, RID + 0.25), 0.55, 0.45, up=(0, -1, 0))
-    sphere('zloto', (0, YF3 - 1.1, RID + 0.75), 0.35, 0)
+        beam('belki', (s * (RX - 0.3), by_, REZ + 0.25), (0, by_, RID + 0.25), 0.55, 0.45, up=(0, -1, 0))
+    sphere('zloto', (0, RYF + 0.5 if FIX3 else YF3 - 1.1, RID + 0.75), 0.35, 0)
     # chimneys: tall stone stacks with caps
     for (cx, cy, top) in ((-4.6, 4.0, RID + 1.5), (4.3, -2.5, RID - 0.5)):
-        zb = EAV + (RID - EAV) * (1 - abs(cx) / (XS + 1.3)) - 2.0
+        if FIX3:
+            zb = REZ + (RID - REZ) * (1 - abs(cx) / RX) - 1.2
+        else:
+            zb = EAV + (RID - EAV) * (1 - abs(cx) / (XS + 1.3)) - 2.0
         bx('kamien', cx - 0.9, cx + 0.9, cy - 0.9, cy + 0.9, zb, top, skip=('z0', 'z1'))
         bx('kamien_obr', cx - 1.15, cx + 1.15, cy - 1.15, cy + 1.15, top, top + 0.45, skip=())
         bx('dach_listwy', cx - 0.6, cx + 0.6, cy - 0.6, cy + 0.6, top + 0.45, top + 0.6, skip=('z0',))
@@ -893,6 +961,203 @@ def nar_v1():
     bx('kamien_obr', cx - 1.05, cx + 1.05, cy - 1.05, cy + 1.05, RID + 2.6, RID + 3.0, skip=())
     cyl('kamien_obr', (cx, cy, RID + 3.4), 0.3, 0.8, 6, caps=False)
     return dict(w=2 * X, d=2 * Y, h=RID)
+
+
+# ================================================================================================ v3 CORNER
+def nar_v3():
+    """v1 corner house reworked after the critic: the corbelled turret becomes a full-height round corner tower
+    (idea from v2, but round arches only, no pinnacles) with a big round-arched door at its foot (3.2 x 5.6),
+    rusticated stone bands, red tiled cone; red tile main roof (ordinary house); big quoins; grime bands."""
+    HOUSE[0] = 'nar'
+    X, Y = 7.0, 7.0
+    G = F2 = 7.5
+    EAV = 13.5
+    J = 0.4                    # jetty of the upper floor on both streets
+    RID = 23.5
+    TX, TY, TR = 5.2, -5.2, 3.2
+    TT = 18.0                  # tower wall top (cone base)
+    D = math.radians
+    # where the tower meets the ground walls (x = X, y = -Y) and the jettied upper walls (x = X + J, y = -Y - J)
+    g1 = math.acos((X - TX) / TR)
+    ga0, ga1 = -math.pi / 2 - g1, g1
+    xg = TX + TR * math.cos(ga0)                     # = -(TY + TR sin ga1) by symmetry
+    u1 = math.acos((X + J - TX) / TR)
+    xu = TX - TR * math.sin(u1)
+    # ground floor tower: three faces each side + one wide flat face for the door (centred on -45 deg)
+    ga = [ga0 + (D(-81) - ga0) * k / 3 for k in range(4)] + [D(-9) + (ga1 - D(-9)) * k / 3 for k in range(4)]
+    # upper tower: 20 deg faces, one centred on -45 deg; ends tucked inside the upper walls
+    ua = [D(-155 + 20 * k) for k in range(12)]
+    # ---- ground floor (stone) with plinth and cornice; the corner is cut where the tower stands (chord face left out)
+    zprism('kamien_obr', [(-X - 0.3, -Y - 0.3), (xg, -Y - 0.3), (X + 0.3, -xg), (X + 0.3, Y + 0.3), (-X - 0.3, Y + 0.3)],
+           -1.5, 0.8, skip_edges=(1,))
+    zprism('kamien', [(-X, -Y), (xg, -Y), (X, -xg), (X, Y), (-X, Y)], 0.8, G, top=False, skip_edges=(1,))
+    rc = TR + 0.25
+    xc = TX - math.sqrt(rc ** 2 - (Y + 0.4 + TY) ** 2)
+    zprism('kamien_obr', [(-X - 0.2, -Y - 0.4), (xc, -Y - 0.4), (X + 0.4, -xc), (X + 0.4, Y + 0.2), (-X - 0.2, Y + 0.2)],
+           G - 0.45, G + 0.05, bottom=True, skip_edges=(1,))
+    # ---- tower: plinth, rusticated stone ground floor, cornice
+    lathe_angles('kamien_obr', (TX, TY, 0), [(TR + 0.3, -1.5), (TR + 0.3, 0.82), (TR, 0.82)], ga)
+    lathe_angles('kamien', (TX, TY, 0), [(TR, 0.82), (TR, G - 0.45)], ga)
+    for z0, z1 in ((1.7, 2.55), (3.45, 4.3), (5.2, 6.05)):
+        for part in (ga[:4], ga[4:]):
+            lathe_angles('kamien_obr', (TX, TY, 0), [(TR, z0), (TR + 0.14, z0 + 0.06), (TR + 0.14, z1 - 0.06), (TR, z1)],
+                         part)
+    lathe_angles('kamien_obr', (TX, TY, 0), [(2.45, G - 0.45), (rc, G - 0.45), (rc, G + 0.05), (TR - 0.08, G + 0.05)], ga)
+    # door in the flat face: 3.2 x 5.6 round arch, stone ring with a keystone, two steps
+    dflat = TR * math.cos(D(36))
+    td = D(-45)
+    with frame(wall_frame((TX + dflat * math.cos(td), TY + dflat * math.sin(td)), (math.cos(td), math.sin(td)))):
+        dw, z0, zs = 3.2, 0.8, 0.8 + 5.6 - 1.6
+        door_planks(0.0, dw, z0, zs, 'round', o=0.0, n=5)
+        inner = arch_round(0.0, dw, zs, 6, 0.0, bottom=z0)
+        outer = arch_round(0.0, dw, zs, 6, 0.38, bottom=z0 + 0.38)
+        ring2d('kamien_obr', outer, inner, -0.55, 0.36, closed=False)
+        wb('kamien_obr', -0.36, 0.36, zs + dw / 2 - 0.1, G - 0.45, -0.2, 0.52, skip=('y0',))     # keystone
+        for s_ in (-1, 1):   # impost blocks
+            a0, a1 = sorted((s_ * (dw / 2 - 0.05), s_ * (dw / 2 + 0.6)))
+            wb('kamien_obr', a0, a1, zs - 0.3, zs, -0.3, 0.5, skip=('y0',))
+        wb('kamien_obr', -2.2, 2.2, -0.4, 0.4, -0.3, 1.15, skip=('y0',))
+        wb('kamien_obr', -1.95, 1.95, 0.4, 0.8, -0.3, 0.6, skip=('y0',))
+    for t in ((ga[2] + ga[3]) / 2, (ga[4] + ga[5]) / 2):
+        r = TR * math.cos((ga[3] - ga[2]) / 2)
+        with frame(wall_frame((TX + r * math.cos(t), TY + r * math.sin(t)), (math.cos(t), math.sin(t)))):
+            wall_lantern(0.0, 4.3)
+    # ---- tower upper floor (plaster, timber rings and posts) and the free part above the eave (full ring)
+    lathe_angles('tynk', (TX, TY, 0), [(TR, G + 0.05), (TR, EAV)], ua)
+    lathe('tynk', (TX, TY, 0), [(TR, EAV), (TR, TT)], 18, cap0=False, cap1=False, a0=ua[0])
+    for z in (F2 + 0.35,):
+        lathe_angles('belki', (TX, TY, 0), [(TR - 0.01, z - 0.2), (TR + 0.15, z - 0.2), (TR + 0.15, z + 0.2),
+                                            (TR - 0.01, z + 0.2)], ua)
+    for z in (TT - 0.25,):
+        lathe('belki', (TX, TY, 0), [(TR - 0.01, z - 0.2), (TR + 0.15, z - 0.2), (TR + 0.15, z + 0.2), (TR - 0.01, z + 0.2)],
+              18, cap0=False, cap1=False, a0=ua[0])
+    rf = TR * math.cos(D(10))
+
+    def tface(deg, inset=0.03):
+        t = D(deg)
+        return wall_frame((TX + (rf - inset) * math.cos(t), TY + (rf - inset) * math.sin(t)), (math.cos(t), math.sin(t)))
+    for deg, lit in ((-85, True), (-45, True), (-5, False)):
+        with frame(tface(deg)):
+            window(0.0, F2 + 1.3, 1.0, 2.6, lit=lit, mull=True, fw=0.2, depth=0.25)
+            grime(-1.0, 1.0, EAV - 0.1, 0.5, down=True)
+    for deg in (-95, -75, -55, -35, -15, 5):
+        b = D(deg)
+        q = Vector((TX + (TR + 0.02) * math.cos(b), TY + (TR + 0.02) * math.sin(b), 0))
+        beam('belki', (q.x, q.y, F2 + 0.55), (q.x, q.y, EAV - 0.1), 0.3, 0.22, up=(math.cos(b), math.sin(b), 0),
+             skip=('y0', 'z0', 'z1'))
+    for deg, lit in ((-85, False), (-45, True)):
+        with frame(tface(deg)):
+            window(0.0, EAV + 1.1, 0.95, 1.9, lit=lit, kind='round', mull=False, fw=0.2, depth=0.25)
+    # cone: corbel ring, red tile cone with courses, finial
+    CS = 14
+    lathe('dachowka', (TX, TY, 0), [(TR + 0.95, TT - 0.1), (TR + 0.5, TT + 1.1), (0.3, TT + 10.2), (0.0, TT + 10.7)], CS,
+          cap0=True, cap1=False)
+    for f in (0.0, 0.33, 0.62):
+        zf = TT + 1.1 + 9.1 * f
+        r = (TR + 0.5) * (1 - f) + 0.3 * f
+        lathe('dachowka_l', (TX, TY, 0), [(r + 0.06, zf - 0.14), (r + 0.06, zf + 0.16)], CS, cap0=False, cap1=False)
+    lathe('dachowka_l', (TX, TY, 0), [(TR + 0.97, TT - 0.12), (TR + 1.0, TT + 0.1), (TR + 0.6, TT + 0.95)], CS,
+          cap0=False, cap1=False)
+    beam('metal', (TX, TY, TT + 10.4), (TX, TY, TT + 12.4), 0.1, 0.1, skip=('z0',))
+    sphere('zloto', (TX, TY, TT + 11.2), 0.32, 1)
+
+    # ---- upper floor (plaster, jettied on both streets), corner cut by the tower
+    zprism('tynk', [(-X, -Y - J), (xu, -Y - J), (X + J, -xu), (X + J, Y), (-X, Y)], F2, EAV, top=False, bottom=True,
+           skip_edges=(1,))
+    xx = -X + 0.6
+    while xx < xu - 0.6:
+        bx('belki', xx - 0.2, xx + 0.2, -Y - J - 0.05, -Y - 0.2, F2 + 0.05, F2 + 0.4, skip=('y1',))
+        xx += 1.7
+    yy = Y - 0.6
+    while yy > -xu + 0.6:
+        bx('belki', X + 0.2, X + J + 0.05, yy - 0.2, yy + 0.2, F2 + 0.05, F2 + 0.4, skip=('y0',))
+        yy -= 1.8
+
+    # front wall (street 1)
+    with frame(wall_frame((0, -Y), (0, -1))):
+        quoins('kamien_obr', -X, 0.8, G - 0.45, -1, h=0.95, w0=1.8, w1=1.05, d=0.26)
+        window(-4.4, 2.6, 2.0, 3.2, lit=True, frame_m='kamien_obr', fw=0.32, bars=True, mull=False)
+        window(-0.4, 2.6, 2.0, 3.2, lit=False, frame_m='kamien_obr', fw=0.32, bars=True, mull=False)
+        grime(-X, xg, 0.8, 0.9)
+    with frame(wall_frame((0, -Y - J), (0, -1))):
+        zb, zt = F2, EAV
+        plank('belki', -X, zb + 0.6, xu, zb + 0.6, 0.42)
+        plank('belki', -X, zt - 0.25, xu, zt - 0.25, 0.42)
+        grime(-X, xu, zt - 0.46, 0.55, down=True)
+        for aa in (-X + 0.25, -2.4, 1.6):
+            plank('belki', aa + jit(), zb + 0.8, aa + jit(), zt - 0.45, 0.42, ends=False)
+        plank('belki', -X + 0.5, zb + 0.8, -X + 1.9, zt - 0.45, 0.34, ends=False)
+        plank('belki', -2.2, zb + 0.8, -0.7, zb + 2.3, 0.3, ends=False)
+        window(-4.5, F2 + 1.9, 2.0, 2.8, lit=True, shutters=True, flowers=True)
+        window(-0.1, F2 + 1.9, 2.0, 2.8, lit=False, shutters=True)
+    # side wall (street 2, +x); in this frame a = y
+    with frame(wall_frame((X, 0), (1, 0))):
+        quoins('kamien_obr', Y, 0.8, G - 0.45, 1, h=0.95, w0=1.8, w1=1.05, d=0.26)
+        window(-0.4, 2.6, 2.0, 3.2, lit=False, frame_m='kamien_obr', fw=0.32, bars=True, mull=False)
+        window(3.6, 2.6, 2.0, 3.2, lit=True, frame_m='kamien_obr', fw=0.32, bars=True, mull=False)
+        grime(-xg, Y, 0.8, 0.9)
+    with frame(wall_frame((X + J, 0), (1, 0))):
+        zb, zt = F2, EAV
+        plank('belki', -xu, zb + 0.6, Y, zb + 0.6, 0.42)
+        plank('belki', -xu, zt - 0.25, Y, zt - 0.25, 0.42)
+        grime(-xu, Y, zt - 0.46, 0.55, down=True)
+        for aa in (-xu + 0.25, 2.95, Y - 0.25):
+            plank('belki', aa + jit(), zb + 0.8, aa + jit(), zt - 0.45, 0.42, ends=False)
+        window(0.1, F2 + 1.9, 2.0, 2.8, lit=True, shutters=True)
+        window(5.0, F2 + 1.9, 2.0, 2.8, lit=True, flowers=True)
+        # gable (side street): timber triangle + window, no post on the axis
+        hw = (2 * Y + J) / 2
+        with frame(Matrix.Translation((-J / 2, 0, 0))):
+            face2d('tynk', [(-hw, EAV), (hw, EAV), (0.0, RID - 0.6)], 0.0)
+            plank('belki', -hw + 0.4, EAV + 0.3, 0, RID - 0.9, 0.4, ends=False)
+            plank('belki', hw - 0.4, EAV + 0.3, 0, RID - 0.9, 0.4, ends=False)
+            plank('belki', -4.4, EAV + 3.6, 4.4, EAV + 3.6, 0.4)
+            grime(-4.4, 4.4, EAV + 3.39, 0.45, down=True)
+            plank('belki', -2.0, EAV, -2.0, EAV + 3.6, 0.36, ends=False)
+            plank('belki', 2.0, EAV, 2.0, EAV + 3.6, 0.36, ends=False)
+            window(0.0, EAV + 0.9, 1.6, 2.3, lit=True, mull=False, fw=0.25)
+            window(0.0, EAV + 5.0, 1.0, 1.6, lit=False, kind='round', mull=False, fw=0.22)
+    # left wall (party wall side, plain) and back
+    with frame(wall_frame((-X, 0), (-1, 0))):
+        plank('belki', -Y, F2 + 0.4, Y + J, F2 + 0.4, 0.42)
+        plank('belki', -Y, EAV - 0.25, Y + J, EAV - 0.25, 0.42)
+        window(0.0, F2 + 1.9, 1.8, 2.6, lit=False, mull=False)
+        hw = (2 * Y + J) / 2
+        with frame(Matrix.Translation((J / 2, 0, 0))):
+            face2d('tynk', [(-hw, EAV), (hw, EAV), (0.0, RID - 0.6)], 0.0)
+            window(0.0, EAV + 1.5, 1.4, 2.0, lit=True, mull=False, fw=0.22)
+    with frame(wall_frame((0, Y), (0, 1))):
+        window(1.0, 2.6, 1.8, 2.8, lit=False, frame_m='kamien_obr', mull=False)
+        bx('drzwi', -5.0, -2.6, 0.0, 0.2, 0.8, 5.4, skip=('y0', 'z0'))
+        plank('belki', -X, F2 + 0.4, X + J, F2 + 0.4, 0.42)
+        window(-3.5, F2 + 1.9, 1.8, 2.6, lit=True, mull=False)
+        window(3.0, F2 + 1.9, 1.8, 2.6, lit=False, mull=False)
+    # main roof: red tile, ridge along x (eaves to the front street), gable to the side street
+    roof_gable('dachowka', 'dachowka_l', -X - 0.9, X + J + 1.1, -Y - J - 1.2, Y + 1.2, EAV - 0.7, RID, thick=0.55,
+               sag=0.2, courses=5, axis='x')
+    for ye in (-Y - J - 1.0, Y + 1.0):
+        beam('belki', (X + J + 0.9, ye, EAV - 0.45), (X + J + 0.9, -J / 2, RID + 0.2), 0.5, 0.4, up=(1, 0, 0))
+    # dormer on the front slope (lit), round-headed window with a mullion
+    dx, dw = -3.4, 2.0
+    slope = (RID - (EAV - 0.7)) / (Y + J + 1.2 - J / 2)
+    yfront = -Y - J + 0.3
+    zfl = EAV - 0.7 + slope * (yfront - (-Y - J - 1.2)) - 0.3
+    bx('tynk', dx - dw, dx + dw, yfront, yfront + 3.0, zfl, zfl + 3.4, skip=('z0', 'z1', 'y1'))
+    with frame(wall_frame((dx, yfront), (0, -1))):
+        window(0.0, zfl + 0.6, 1.5, 2.2, lit=True, fw=0.25, mull=True)
+    dz = zfl + 3.4
+    for s in (-1, 1):
+        roof_plate('dachowka', Vector((dx + s * (dw + 0.6), yfront - 0.5, dz - 0.4)), Vector((dx, yfront - 0.5, dz + 2.0)),
+                   Vector((0, 4.1, 0)), 0.3)
+    with frame(wall_frame((0, yfront), (0, -1))):
+        face2d('tynk', [(dx - dw, dz), (dx + dw, dz), (dx, dz + 1.9)], 0.0)
+    # chimney
+    cx, cy = -4.4, 3.0
+    zb = EAV - 0.7 + (RID - EAV + 0.7) * (1 - abs(cy + J / 2) / (Y + 0.6 + 1.1)) - 2.0
+    bx('kamien', cx - 0.8, cx + 0.8, cy - 0.8, cy + 0.8, zb, RID + 2.6, skip=('z0', 'z1'))
+    bx('kamien_obr', cx - 1.05, cx + 1.05, cy - 1.05, cy + 1.05, RID + 2.6, RID + 3.0, skip=())
+    cyl('kamien_obr', (cx, cy, RID + 3.4), 0.3, 0.8, 6, caps=False)
+    return dict(w=2 * X, d=2 * Y, h=TT + 12.4)
 
 
 # ================================================================================================ v2 PATRICIAN
@@ -1137,7 +1402,7 @@ def nar_v2():
     return dict(w=2 * X, d=2 * Y, h=TT + 12.2)
 
 
-BUILD = {'v1': (pat_v1, nar_v1), 'v2': (pat_v2, nar_v2)}
+BUILD = {'v1': (pat_v1, nar_v1), 'v2': (pat_v2, nar_v2), 'v3': (pat_v1, nar_v3)}
 
 
 # ================================================================================================ run
@@ -1425,6 +1690,8 @@ if RENDERS:
         'f': dict(loc=(26.0, -18.0, 9.0), target=(18.5, -10.0, 9.0), lens=35),
         'e': dict(loc=(30.0, -24.0, 10.0), target=(14.0, -8.0, 12.0), lens=30),    # detail: corner turret
         'd': dict(loc=(-6.0, -30.0, 6.0), target=(-12.5, -10.0, 8.0), lens=30),    # detail: patrician portal
+        'g': dict(loc=(-10.0, -36.0, 24.0), target=(-12.5, -11.0, 26.0), lens=35),  # detail: patrician front gable
+        't': dict(loc=(30.0, -30.0, 5.0), target=(17.5, -17.5, 8.0), lens=28),     # detail: corner tower door
     }
     for s in RENDERS:
         sh = SHOTS[s]
