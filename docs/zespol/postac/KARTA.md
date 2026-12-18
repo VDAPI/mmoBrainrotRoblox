@@ -56,6 +56,10 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.popielny_arcymag` | modelarz-postaci | `tools/postac/stroje/popielny_arcymag*.py`; `zespol/postac/popielny_arcymag-v4` | v4 | 4.0 (v2, v3 3.6) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; maska = sztywna ozdoba twarzy, 2 Neony, bez PointLight |
 | `postac.wyrocznia` | modelarz-postaci | `tools/postac/stroje/wyrocznia*.py`; `zespol/postac/wyrocznia-v4` | v4 | 4.0 (v2, v3 3.8) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; welony na łańcuchu kości Cape→Cape2→Cape3, czepiec chowa włosy |
 | `postac.wydmowy_biegacz` | modelarz-postaci | `tools/postac/stroje/wydmowy_biegacz*.py`; `zespol/postac/wydmowy_biegacz-v3` | v3 | 4.0 | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; zawój chowa włosy, koniec na kości TurbanTailL |
+| `postac.zelazny_lord` | modelarz-postaci | `tools/postac/stroje/zelazny_lord*.py`; `zespol/postac/zelazny_lord-v1` (v3) | v3 | 4.0 | **zaakceptowane 100** (R05); czeka na integrację; hełm do zdjęcia, chowa włosy |
+| `postac.uczen_akademii` | modelarz-postaci | `tools/postac/stroje/uczen_akademii*.py`; `zespol/postac/uczen_akademii-v1` (v2) | v2 | 4.0 | **zaakceptowane 100** (R05); czeka na integrację; pióro za uchem = sztywna ozdoba głowy |
+| `postac.tropiciel` | modelarz-postaci | `tools/postac/stroje/tropiciel*.py`; `zespol/postac/tropiciel-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R05); czeka na integrację |
+| `postac.pielgrzym` | modelarz-postaci | `tools/postac/stroje/pielgrzym*.py`; `zespol/postac/pielgrzym-v7` | v7 | 4.0 (v2–v6 3.6–3.8) | **zaakceptowane 100** (R05); czeka na integrację; kaptur na głowie odpadł 5x, v7 kaptur zrzucony na plecy; kości HoodTail/HoodTailEnd |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
