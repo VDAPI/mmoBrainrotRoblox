@@ -26,7 +26,7 @@ flush under the top rail, fence stakes are wattle stakes with no cross rails), n
 
 1 Blender unit = 1 stud, Z up. GLB exported Y up. Meshes `ogr_<model>_<material>__<RobloxMaterial>`.
 
-    python3 art/zespol/miasto/ogrody/build.py --variant 1|2|3|4 [--render 1,2,cells] [--samples 24] [--no-glb]
+    python3 art/zespol/miasto/ogrody/build.py --variant 1|2|3|4|5 [--render 1,2,cells] [--samples 24] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
@@ -155,7 +155,13 @@ FOOT = {}           # model -> [xmin, xmax, ymin, ymax] of non-slab geometry nea
 SODB = {}           # model -> [xmin, xmax, ymin, ymax] of the slabs
 
 
+REMAP = {}          # v5: material substitutions while reusing an older model function (None drops the geometry)
+
+
 def put(m, verts, faces):
+    m = REMAP.get(m, m)
+    if m is None:
+        return
     g = GEO.setdefault((GRP[0], m), [[], []])
     off = len(g[0])
     M = CTX[-1]
@@ -165,7 +171,7 @@ def put(m, verts, faces):
     tgt = SODB if SODF[0] else FOOT
     for i in used:
         v = vs[i]
-        if SODF[0] or (v.z < 0.6 and m not in ('trawa', 'liscie_br', 'liscie_rd', 'mech')):
+        if SODF[0] or (v.z < 0.6 and m not in ('trawa', 'trawa5', 'liscie_br', 'liscie_rd', 'mech')):
             b = tgt.setdefault(GRP[0], [1e9, -1e9, 1e9, -1e9])
             b[0], b[1], b[2], b[3] = min(b[0], v.x), max(b[1], v.x), min(b[2], v.y), max(b[3], v.y)
     g[1].extend([i + off for i in f] for f in faces)
@@ -1889,6 +1895,445 @@ def v4_kompost():
         tuft('trawa', x, y, 0.65, 3)
 
 
+# ================================================================================================ MODELS v5
+# v5 = v4 with the R11 critic fixes of v4: irregular olive sod chamfered to 0 over its outer 0.5 with grass tufts on
+# the rim (no flat "token" with a vertical edge), calm clipped hedge (flat top, lighter top, ~700 tris), flower bed with
+# real stems and flat flowers in a taller planter, wider-than-tall uneven apple crown on a crooked trunk, a true woven
+# willow fence round the beds with the hoe leaning on it, pergola leaves in the new duller greens.
+mat('darn5', 'Grass', '#4B5632', 0.97)             # olive, ~15 % darker than v4 'darn'
+mat('darn5_brzeg', 'Grass', '#3E4729', 0.98)       # the chamfer
+mat('trawa5', 'Grass', '#5A6638', 0.95)
+mat('zyw5_d', 'Grass', '#34482F', 0.95)            # hedge / foliage tones, bottom -> top
+mat('zyw5_m', 'Grass', '#3F5636', 0.94)
+mat('zyw5_l1', 'Grass', '#4A633F', 0.94)
+mat('zyw5_l2', 'Grass', '#567148', 0.93)
+mat('kamien_c1', 'Slate', '#B3AA99', 0.87)         # curb stones one tone lighter than v4
+mat('kamien_c2', 'Slate', '#A0988A', 0.87)
+mat('kamien_c3', 'Slate', '#C3BAA8', 0.86)
+mat('kwiat_roz', 'SmoothPlastic', '#C27486', 0.85)
+mat('kwiat_bordo', 'SmoothPlastic', '#6F2436', 0.85)
+mat('wiklina5', 'Fabric', '#8A7352', 0.95)         # peeled willow withies (lighter than the stakes)
+mat('wiklina5_c', 'Fabric', '#6E5A40', 0.95)
+GREEN5 = {'liscv3': 'zyw5_m', 'liscv3_jasny': 'zyw5_l1', 'liscv3_ciemny': 'zyw5_d', 'lisc': 'zyw5_m', 'trawa': None}
+
+
+@contextmanager
+def remap(d):
+    old = dict(REMAP)
+    REMAP.update(d)
+    try:
+        yield
+    finally:
+        REMAP.clear()
+        REMAP.update(old)
+
+
+@slab
+def _sod5_ring(pts, dirs, inset, h):
+    n = len(pts)
+    base = [Vector((p.x, p.y, 0.0)) for p in pts]
+    top = [Vector((p.x - d.x * inset, p.y - d.y * inset, h)) for p, d in zip(pts, dirs)]
+    put('darn5', top, [list(range(n))])
+    put('darn5_brzeg', base + top, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)])
+
+
+def sod5(rx, ry, cx=0.0, cy=0.0, n=12, square=0.0, dev=(0.3, 0.45), inset=0.5, h=SOD, tufts=8):
+    """Irregular olive sod: n outline points, each pushed in or out by 0.3-0.45 from the (rounded) rx x ry outline,
+    the edge sloping from z = h down to 0 over the outer `inset` (no vertical rim), grass tufts on the slope."""
+    pts, dirs = [], []
+    sgn = 1
+    for i in range(n):
+        a = 2 * math.pi * i / n + jit(0.05)
+        c, s_ = math.cos(a), math.sin(a)
+        if square > 0:
+            e = 2.0 / (2.0 + 6.0 * square)
+            c = math.copysign(abs(c) ** e, c)
+            s_ = math.copysign(abs(s_) ** e, s_)
+        p = Vector((rx * c, ry * s_, 0.0))
+        d = Vector((p.x / rx ** 2, p.y / ry ** 2, 0.0)).normalized()       # outline normal (ellipse approx.)
+        sgn = -sgn if rng.random() < 0.75 else sgn
+        p = p + d * (sgn * rng.uniform(*dev))
+        pts.append(p + Vector((cx, cy, 0)))
+        dirs.append(d)
+    _sod5_ring(pts, dirs, inset, h)
+    idx = sorted(rng.sample(range(n), min(tufts, n)))
+    for i in idx:
+        t = rng.uniform(0.0, 0.6)
+        p = pts[i].lerp(pts[(i + 1) % n], t) - dirs[i] * 0.22
+        tuft('trawa5', p.x, p.y, rng.uniform(0.45, 0.7), 3, z=h * 0.5)
+
+
+@slab
+def _sod5_strip(front, back, inset, h):
+    n = len(front)
+    bf = [Vector((x, y, 0)) for x, y in front]
+    tf = [Vector((x, y + inset, h)) for x, y in front]
+    bb = [Vector((x, y, 0)) for x, y in back]
+    tb = [Vector((x, y - inset, h)) for x, y in back]
+    put('darn5', tf + tb, [[i, i + 1, n + i + 1, n + i] for i in range(n - 1)])
+    put('darn5_brzeg', bf + tf, [[i + 1, i, n + i, n + i + 1] for i in range(n - 1)])
+    put('darn5_brzeg', bb + tb, [[i, i + 1, n + i + 1, n + i] for i in range(n - 1)])
+
+
+def sod5_strip(x0, x1, yb, nside=6, dev=(0.3, 0.45), inset=0.5, h=SOD, tufts=8):
+    """Hedge sod: across the module it is the same chamfered irregular edge; the ends x0 / x1 are flat and identical
+    (y = +-yb exactly) so modules join every 8 without a step."""
+    front, back = [], []
+    for i in range(nside + 1):
+        x = x0 + (x1 - x0) * i / nside
+        end = i in (0, nside)
+        df = 0.0 if end else (1 if i % 2 else -1) * rng.uniform(*dev)
+        db = 0.0 if end else (-1 if i % 2 else 1) * rng.uniform(*dev)
+        front.append((x, -yb - df))
+        back.append((x, yb + db))
+    _sod5_strip(front, back, inset, h)
+    for k in range(tufts):
+        side = front if k % 2 else back
+        i = 1 + (k // 2) % (nside - 1)
+        x = side[i][0] + jit(0.3)
+        y = side[i][1] + (0.22 if side is front else -0.22)
+        tuft('trawa5', x, y, rng.uniform(0.45, 0.65), 3, z=h * 0.5)
+
+
+def hedge5(x0, x1, w, z0, z1, ch, seed, nx=12):
+    """Clipped hedge: grid every ~0.67 along x, five rows up each side, chamfered top edges and a flat top. Inner
+    vertices move at most 0.15 (x and along the normal); the top stays flat. Side cells are split into four
+    triangles round a centre pushed out 0.02-0.1 (leaf facets), top cells into two. Tones by height: the top is two
+    tones lighter than the foot. Both ends keep the same undisplaced profile -> seamless rows every 8."""
+    r = random.Random(seed)
+    hw = w / 2
+    zs = [z0 + (z1 - ch - z0) * t for t in (0.0, 0.22, 0.46, 0.72, 1.0)]
+    prof = [(-hw, z, (-1.0, 0.0)) for z in zs]
+    prof += [(-hw + ch, z1, (0.0, 1.0)), (0.0, z1, (0.0, 1.0)), (hw - ch, z1, (0.0, 1.0))]
+    prof += [(hw, z, (1.0, 0.0)) for z in reversed(zs)]
+    P = len(prof)
+    verts = []
+    for i in range(nx + 1):
+        x = x0 + (x1 - x0) * i / nx
+        for j, (y, z, (ny_, nz_)) in enumerate(prof):
+            p = Vector((x, y, z))
+            if 0 < i < nx:
+                p.x += r.uniform(-0.12, 0.12)
+                if nz_ == 0:
+                    if j in (0, P - 1):
+                        p.y += ny_ * r.uniform(0.0, 0.08)
+                    else:
+                        p.y += ny_ * r.uniform(-0.15, 0.15)
+                else:
+                    p.y += r.uniform(-0.06, 0.06)        # top edge line wobbles a little in plan, z stays flat
+            verts.append(p)
+    faces = {}
+    tone = {0: 'zyw5_d', 1: 'zyw5_m', 2: 'zyw5_l1', 3: 'zyw5_l1'}
+    for i in range(nx):
+        for j in range(P - 1):
+            a, b, c, d = i * P + j, (i + 1) * P + j, (i + 1) * P + j + 1, i * P + j + 1
+            ys = (prof[j][2][1], prof[j + 1][2][1])
+            if ys == (1.0, 1.0):
+                m = 'zyw5_l2'
+                faces.setdefault(m, []).extend([[a, b, c], [a, c, d]])
+                continue
+            row = j if j < 5 else P - 2 - j
+            if row >= 4:
+                m = 'zyw5_l2'                                 # chamfer
+            else:
+                m = tone[row]
+                if r.random() < 0.2 and row in (1, 2):
+                    m = tone[row + 1]
+            ctr = (verts[a] + verts[b] + verts[c] + verts[d]) / 4
+            nn = Vector((0, prof[j][2][0] + prof[j + 1][2][0], prof[j][2][1] + prof[j + 1][2][1])).normalized()
+            verts.append(ctr + nn * r.uniform(0.02, 0.1))
+            e = len(verts) - 1
+            faces.setdefault(m, []).extend([[a, b, e], [b, c, e], [c, d, e], [d, a, e]])
+    faces.setdefault('zyw5_m', []).extend([list(range(P))[::-1], [nx * P + j for j in range(P)]])
+    for m, fl in faces.items():
+        put(m, verts, fl)
+    return r
+
+
+def v5_zywoplot():
+    """Clipped hedge, module 8 x 1.6 x 3: flat top, chamfer 0.3, calm leafy skin (<= 0.15), foot dark -> top light;
+    olive sod chamfered across, flat ends at +-4."""
+    sod5_strip(-4.0, 4.0, 2.05)
+    r = hedge5(-4.0, 4.0, 1.6, SOD, 3.0, 0.3, 5505)
+    for k in range(5):
+        x = -3.2 + k * 1.6 + jit(0.2)
+        for sy in (-1, 1):
+            tube('kora', (x, sy * 0.86, SOD), (x + jit(0.12), sy * 0.8, SOD + 0.4), 0.07, 4, caps=False)
+    for k in range(6):
+        x, y = rng.uniform(-3.6, 3.6), rng.choice((-1, 1)) * rng.uniform(0.95, 1.2)
+        box(rng.choice(('liscie_br', 'liscie_rd')), (x, y, SOD + 0.02), (0.22, 0.16, 0.03), (0, 0, rng.uniform(0, 3)),
+            bottom=False)
+
+
+def flower5(c, nrm, r, col):
+    """Flat five-petal flower facing nrm (star: 5 tips + 5 notches round a slightly raised centre), green calyx on the
+    back."""
+    nrm = Vector(nrm).normalized()
+    u = nrm.cross(Vector((0, 0, 1)) if abs(nrm.z) < 0.95 else Vector((1, 0, 0))).normalized()
+    v = nrm.cross(u)
+    a0 = rng.uniform(0, 6.28)
+    ring = []
+    for k in range(10):
+        a = a0 + math.pi * k / 5
+        rr = r if k % 2 == 0 else r * 0.42
+        ring.append(c + (u * math.cos(a) + v * math.sin(a)) * rr)
+    put(col, [c + nrm * 0.04] + ring, [[0, 1 + k, 1 + (k + 1) % 10] for k in range(10)])
+    back = [c - nrm * 0.1] + [c + (ring[2 * k] - c) * 0.55 - nrm * 0.02 for k in range(5)]
+    put('zyw5_d', back, [[0, 1 + (k + 1) % 5, 1 + k] for k in range(5)])
+
+
+def stem5(b, h, lean, cols, nf):
+    """Tall flower stem (hollyhock-like) with nf flat flowers along its upper 45 % and two leaves at the foot."""
+    mid = b + Vector((lean.x * 0.4, lean.y * 0.4, h * 0.5))
+    t = b + Vector((lean.x, lean.y, h))
+    tube('zyw5_d', b, mid, 0.065, 3, caps=False)
+    tube('zyw5_d', mid, t, 0.055, 3, caps=False, r2=0.035)
+    out = Vector((lean.x, lean.y, 0))
+    out = out.normalized() if out.length > 1e-3 else Vector((1, 0, 0))
+    for k in range(nf):
+        f = 0.55 + 0.45 * k / max(1, nf - 1)
+        p = b.lerp(mid, f * 2) if f < 0.5 else mid.lerp(t, (f - 0.5) * 2)
+        a = 2.4 * k + rng.uniform(-0.3, 0.3)
+        side = Vector((math.cos(a), math.sin(a), 0))
+        dirv = (out * 0.6 + side * 0.7 + Vector((0, 0, 0.55))).normalized()
+        flower5(p + dirv * 0.12, dirv, 0.34 - 0.03 * k, cols[k % len(cols)])
+    for k in range(2):
+        a = rng.uniform(0, 6.28)
+        q = b + Vector((0, 0, 0.25 + 0.3 * k))
+        d = Vector((math.cos(a), math.sin(a), 0.35)).normalized()
+        s = d.cross(Vector((0, 0, 1))).normalized() * 0.13
+        put('zyw5_l1', [q - s, q + s, q + d * 0.55], [[0, 1, 2], [2, 1, 0]])
+
+
+def v5_klomb():
+    """Flower bed 6 x 6: 19 light curb stones ~0.8, raised soil, a planter 0.5 taller than v4 with six tall stems
+    (2-2.5) of flat pink and burgundy flowers, low clumps round it; irregular olive sod."""
+    sod5(3.05, 3.05, n=13)
+    R = 2.2
+    with remap(GREEN5):
+        lathe('kamien_brud', (0, 0, SOD), [(R + 0.3, 0), (R + 0.28, 0.24), (R - 0.3, 0.24)], 14, cap0=False,
+              cap1=False)
+        lathe('grzadka', (0, 0, SOD), [(R - 0.25, 0.23), (R - 0.4, 0.48), (1.2, 0.6), (0.0, 0.64)], 12, cap0=False)
+        nst = 19
+        tones = ('kamien_c1', 'kamien_c2', 'kamien_c3')
+        for k in range(nst):
+            a = 2 * math.pi * k / nst + jit(0.04)
+            s = rng.uniform(0.92, 1.08)
+            stone(tones[k % 3], (R * math.cos(a), R * math.sin(a), SOD + 0.3), (0.8 * s, 0.62, 0.42),
+                  rot_z=a + math.pi / 2, lumpy=0.1)
+        zp = SOD + 0.5
+        lathe('kamien_brud', (0, 0, zp), [(0.62, 0), (0.7, 0.3)], 10, cap0=False, cap1=False, a0=0.1)
+        lathe('kamien_c1', (0, 0, zp), [(0.7, 0.3), (0.8, 0.7), (1.02, 1.0), (1.1, 1.12), (0.96, 1.16)], 10,
+              cap0=False, cap1=False, a0=0.1)
+        lathe('grzadka', (0, 0, zp), [(0.96, 1.1), (0.0, 1.16)], 10, cap0=False, cap1=False, a0=0.1)
+        zs = zp + 1.12
+        sphere('zyw5_m', (0, 0, zs + 0.15), 0.7, 0, (1.0, 1.0, 0.5), lumpy=0.18)
+        cols = (('kwiat_roz', 'kwiat_roz', 'kwiat_bordo'), ('kwiat_bordo', 'kwiat_roz'))
+        ns = 6
+        for k in range(ns):
+            a = 2 * math.pi * k / ns + jit(0.25)
+            rr = 0.0 if k == 0 else rng.uniform(0.35, 0.6)
+            b = Vector((rr * math.cos(a), rr * math.sin(a), zs))
+            lean = Vector((math.cos(a), math.sin(a), 0)) * (0.1 if k == 0 else rng.uniform(0.3, 0.45))
+            stem5(b, rng.uniform(2.0, 2.5), lean, cols[k % 2], 4 + k % 3)
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 0.9
+            sphere('zyw5_d', (0.95 * math.cos(a), 0.95 * math.sin(a), zp + 1.08), 0.3, 0, (1.2, 1.0, 0.6), lumpy=0.2)
+        ccols = ['kwiat_roz', 'kwiaty_bi', 'kwiat_bordo', 'kwiaty_fi']
+        for k in range(8):
+            a = 2 * math.pi * k / 8 + 0.2
+            flower_clump(1.55 * math.cos(a), 1.55 * math.sin(a), SOD + 0.38, 0.85, ccols[k % 4],
+                         'liscv3' if k % 2 else 'liscv3_ciemny', 3)
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 1.0
+            sphere('mech', ((R + 0.26) * math.cos(a), (R + 0.26) * math.sin(a), SOD + 0.1), 0.3, 0, (1.2, 1.0, 0.35))
+
+
+def v5_pergola():
+    """v3 pergola (timber frame, climbing roses, bench, Neon lantern) with the leaves in the v5 greens and the
+    irregular olive sod."""
+    sod5(4.35, 3.35, 0.0, -0.17, n=14, square=0.75)
+    with remap({'darn': None, 'darn_ciemna': None, **GREEN5}):
+        v3_pergola()
+
+
+def v5_drzewko():
+    """Apple tree ~10: crooked trunk (two kinks of 8-10 deg), a crown about 1.3x wider than tall from eight uneven
+    blobs (two drooping side lobes, two top lumps off-centre), darker underside, small apples, basket."""
+    sod5(3.35, 3.35, n=13)
+    with remap(GREEN5):
+        sod('sciolka', 1.55, 1.5, 10, 0.05, h=SOD + 0.04, inset=0.08)
+    base = Vector((0.0, 0.0, SOD))
+    lathe('kora', tuple(base), [(1.0, 0), (0.75, 0.25), (0.54, 0.6), (0.43, 1.0)], 8, cap0=False, cap1=False)
+    lathe('brud', tuple(base), [(1.03, -0.01), (0.92, 0.12)], 8, cap0=False, cap1=False)
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + 0.4
+        beam('kora', base + Vector((0.4 * math.cos(a), 0.4 * math.sin(a), 0.35)),
+             base + Vector((1.2 * math.cos(a), 1.2 * math.sin(a), 0.02)), 0.24, 0.16)
+    pts = [base + Vector((0, 0, 0.95)), base + Vector((0.22, -0.06, 2.4)), base + Vector((0.0, 0.16, 3.9))]
+    for a, b in zip(pts, pts[1:]):
+        tube('kora', a, b, 0.43 if a.z < 2 else 0.39, 7, caps=False, r2=0.36)
+    fork = pts[-1]
+    for v, r in ((Vector((2.4, -0.9, 1.3)), 0.26), (Vector((-2.4, 0.4, 1.0)), 0.26), (Vector((0.5, 2.1, 1.3)), 0.24),
+                 (Vector((-0.7, -2.0, 1.4)), 0.22), (Vector((-0.3, 0.1, 2.4)), 0.27)):
+        tube('kora', fork, fork + v, r + 0.06, 6, caps=False, r2=r * 0.6)
+    zc = 6.5
+    blobs = [((0.1, 0.1, 0.6), 1.75, 'korona4'), ((2.05, -0.75, -0.15), 1.45, 'korona4_jasna'),
+             ((-2.1, 0.45, -0.4), 1.4, 'korona4'), ((0.5, 1.95, -0.05), 1.4, 'korona4'),
+             ((-0.75, -1.85, -0.1), 1.4, 'korona4_jasna'), ((0.85, -0.45, 1.55), 1.1, 'korona4_jasna'),
+             ((-1.15, 1.0, 1.0), 1.05, 'korona4'), ((3.1, 0.75, -0.7), 0.9, 'korona4')]
+    SQ = 0.93
+    centers = []
+    lo_z, hi_z, lo_x, hi_x, lo_y, hi_y = 1e9, -1e9, 1e9, -1e9, 1e9, -1e9
+    for (dx, dy, dz), r, m in blobs:
+        c = Vector((dx, dy, zc + dz))
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=11, v_segments=7, radius=r)
+        sd = rng.uniform(0, 100)
+        for vv in bm.verts:
+            vv.co *= 1.0 + 0.1 * noise.noise(vv.co * (1.3 / r) + Vector((sd, 0, 0)))
+        bmesh.ops.transform(bm, matrix=xform(tuple(c), (jit(0.15), jit(0.15), rng.uniform(0, 3)),
+                                             (1.0, rng.uniform(0.9, 1.05), SQ)), verts=bm.verts)
+        bm.verts.index_update()
+        vs = [v.co.copy() for v in bm.verts]
+        for v in vs:
+            lo_z, hi_z, lo_x, hi_x = min(lo_z, v.z), max(hi_z, v.z), min(lo_x, v.x), max(hi_x, v.x)
+            lo_y, hi_y = min(lo_y, v.y), max(hi_y, v.y)
+        lo, hi = [], []
+        for f in bm.faces:
+            (lo if f.calc_center_median().z < c.z - r * SQ * 0.3 else hi).append([v.index for v in f.verts])
+        bm.free()
+        put('korona4_spod', vs, lo)
+        put(m, vs, hi)
+        centers.append((c, r))
+    print('  crown x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f  width/height %.2f' % (
+        lo_x, hi_x, lo_y, hi_y, lo_z, hi_z, ((hi_x - lo_x) + (hi_y - lo_y)) / 2 / (hi_z - lo_z)))
+
+    def inside(p, skip):
+        for c, r in centers:
+            if c is skip:
+                continue
+            d = p - c
+            if (d.x ** 2 + d.y ** 2) / r ** 2 + (d.z / SQ) ** 2 / r ** 2 < 1.0:
+                return True
+        return False
+
+    fr = 0.15
+    placed, tries = [], 0
+    while len(placed) < 9 and tries < 3000:
+        tries += 1
+        c, r = rng.choice(centers)
+        a = rng.uniform(0, 2 * math.pi)
+        el = rng.uniform(-0.6, 0.3)
+        d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+        surf = c + Vector((d.x * r, d.y * r, d.z * r * SQ))
+        p = surf + d * (fr * 0.3)
+        if inside(surf, c) or p.y > 1.2 and rng.random() < 0.7:
+            continue
+        if any((p - q).length < 1.2 for q in placed):
+            continue
+        placed.append(p)
+    for k, p in enumerate(placed):
+        sphere('owoce_cz' if k % 3 else 'owoce_po', tuple(p), fr, 0, (1, 1, 0.92), (jit(0.4), jit(0.4), jit(1)))
+    for k, (x, y) in enumerate(((-1.7, -1.9), (2.0, -1.2), (-2.2, 0.7))):
+        sphere('owoce_cz' if k % 2 else 'owoce_po', (x, y, SOD + 0.14), fr, 0, (1, 1, 0.9), (1.2, 0, jit(1)))
+    basket(1.55, -2.1, SOD, 0.5, 0.5, 'owoce_cz', 5)
+
+
+def wattle5(pts, h=1.15, step=1.2, rods=9, z=SOD):
+    """Woven willow fence: dark round stakes (pointed, rising ~0.25 over the weave) and thin light withies that pass
+    in front of one stake and behind the next (neighbouring withies in opposite phase), small gaps between them.
+    Each withy is a two-sided band 0.1 high (4 triangles per span), so nine fit the budget and read as a weave."""
+    stakes = []
+    for a, b in zip(pts, pts[1:]):
+        a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+        n = max(1, int(round((b - a).length / step)))
+        for k in range(n + 1):
+            p = a + (b - a) * (k / n)
+            if stakes and (stakes[-1] - p).length < 1e-3:
+                continue
+            stakes.append(p)
+    zt = z + h
+    for c in stakes:
+        cz = c + Vector((0, 0, z))
+        top = cz + Vector((jit(0.04), jit(0.04), h + 0.22 + rng.uniform(-0.04, 0.06)))
+        tube('kora', cz - Vector((0, 0, 0.02)), top - Vector((0, 0, 0.12)), 0.075, 4, caps=False, r2=0.068)
+        tube('kora', top - Vector((0, 0, 0.12)), top, 0.068, 4, caps=False, r2=0.0)
+    zs = [z + 0.16 + (h - 0.22) * b / (rods - 1) for b in range(rods)]
+    for b, zc in enumerate(zs):
+        for k in range(len(stakes) - 1):
+            p0, p1 = stakes[k], stakes[k + 1]
+            u = (p1 - p0).normalized()
+            side = Vector((-u.y, u.x, 0))
+            s0 = 0.085 if (k + b) % 2 == 0 else -0.085
+            a = p0 - u * 0.05 + side * s0 + Vector((0, 0, zc + jit(0.025)))
+            c = p1 + u * 0.05 - side * s0 + Vector((0, 0, zc + jit(0.025)))
+            hh = 0.05
+            put('wiklina5' if (b + k) % 3 else 'wiklina5_c',
+                [a - Vector((0, 0, hh)), c - Vector((0, 0, hh)), c + Vector((0, 0, hh)), a + Vector((0, 0, hh))],
+                [[0, 1, 2, 3], [3, 2, 1, 0]])
+    return zt
+
+
+def v5_grzadki():
+    """Kitchen garden 10 x 8: woven willow fence 1.15 high (pointed stakes every 1.2, six thin withies, opening at
+    the front), two beds of dark soil edged with half-buried logs, cabbages, carrots and leeks, bean tripods, straw
+    path, the hoe leaning diagonally on the back fence, watering can; irregular olive sod."""
+    X, Y = 4.35, 3.35
+    sod5(5.15, 4.15, n=14, square=0.75, tufts=10)
+    zt = wattle5([(-1.0, -Y), (-X, -Y), (-X, Y), (X, Y), (X, -Y), (1.0, -Y)])
+    with remap(GREEN5):
+        bx('slomka', -0.9, 0.9, -Y + 0.05, Y - 0.25, SOD, SOD + 0.05, top=True)
+        zb = SOD + 0.36
+        for xc in (-2.55, 2.55):
+            bx('grzadka', xc - 1.25, xc + 1.25, -2.75, 2.75, SOD, zb)
+            for sx in (-1, 1):
+                tube('kora', (xc + sx * 1.33, -2.95, SOD + 0.12), (xc + sx * 1.33, 2.95, SOD + 0.12), 0.17, 5,
+                     caps=False)
+            for sy in (-1, 1):
+                tube('kora', (xc - 1.45, sy * 2.83, SOD + 0.12), (xc + 1.45, sy * 2.83, SOD + 0.12), 0.16, 5)
+        for row, xx in enumerate((-3.15, -1.95)):
+            for k in range(4):
+                y = -2.15 + k * 1.4 + jit(0.08)
+                sphere('kapusta' if (k + row) % 2 else 'liscv3', (xx, y, zb + 0.28), 0.5, 0, (1.1, 1.1, 0.7),
+                       (0, 0, rng.uniform(0, 3)), lumpy=0.22)
+        for xx in (1.9, 2.55, 3.2):
+            for k in range(5):
+                y = -2.3 + k * 1.15 + jit(0.08)
+                if xx == 2.55:
+                    tuft('liscv3', xx, y, 1.0, 2, z=zb)
+                else:
+                    tuft('liscv3_jasny' if k % 2 else 'liscv3', xx, y, 0.7, 2, z=zb)
+                    if k % 2 == 0:
+                        box('marchew', (xx + 0.1, y - 0.1, zb + 0.03), (0.2, 0.2, 0.1), (0.3, 0.2, 0.4))
+        for xc in (-2.55, 2.55):
+            top = Vector((xc, 2.2, zb + 2.8))
+            for k in range(3):
+                a = 2 * math.pi * k / 3 + 0.5
+                b = Vector((xc + 0.8 * math.cos(a), 2.2 + 0.55 * math.sin(a), zb))
+                tube('drewno_stare', b, top + Vector((0.1 * math.cos(a), 0.1 * math.sin(a), 0.2)), 0.06, 4,
+                     caps=False)
+            for k, z in enumerate((0.9, 1.7, 2.4)):
+                sphere('liscv3' if k % 2 else 'liscv3_ciemny', (xc + jit(0.1), 2.2 + jit(0.1), zb + z),
+                       0.6 - k * 0.12, 0, (1, 1, 1.25), lumpy=0.2)
+                if k < 2:
+                    bud('kwiaty_cz', (xc + 0.45, 2.0, zb + z + 0.1), 0.12)
+        # hoe leaning diagonally on the inside of the back fence (blade on the straw path, handle tip on the weave)
+        hb = Vector((-0.55, Y - 1.25, SOD + 0.12))
+        ht = Vector((0.75, Y - 0.16, zt - 0.05))
+        beam('drewno', hb, ht, 0.1, 0.1)
+        box('zelazo', tuple(hb + Vector((-0.12, -0.12, -0.04))), (0.42, 0.06, 0.24), (0.0, 0.0, 0.7))
+        lathe('miedz', (0.45, -1.6, SOD + 0.05), [(0.32, 0), (0.34, 0.6), (0.18, 0.7)], 7, cap1=True)
+        tube('miedz', (0.75, -1.6, SOD + 0.25), (1.2, -1.75, SOD + 0.75), 0.06, 4)
+
+
+def v5_kompost():
+    """v4 compost bin on the irregular olive sod."""
+    sod5(3.3, 2.85, 0.07, -0.07, n=13, square=0.5)
+    with remap({'darn': None, 'darn_ciemna': None, **GREEN5}):
+        v4_kompost()
+
+
 MODELS = {
     '1': [('zywoplot', 'Żywopłot (moduł 8)', v1_zywoplot), ('klomb', 'Klomb w kamieniach', v1_klomb),
           ('pergola', 'Pergola z winoroślą', v1_pergola), ('drzewko', 'Jabłoń z podpórką', v1_drzewko),
@@ -1902,6 +2347,9 @@ MODELS = {
     '4': [('zywoplot', 'Żywopłot strzyżony (moduł 8)', v4_zywoplot), ('klomb', 'Klomb z donicą i malwami', v4_klomb),
           ('pergola', 'Pergola różana z latarenką', v3_pergola), ('drzewko', 'Jabłoń z owocami', v4_drzewko),
           ('grzadki', 'Grządki w plecionce', v4_grzadki), ('kompost', 'Kompostownik', v4_kompost)],
+    '5': [('zywoplot', 'Żywopłot strzyżony (moduł 8)', v5_zywoplot), ('klomb', 'Klomb z donicą i malwami', v5_klomb),
+          ('pergola', 'Pergola różana z latarenką', v5_pergola), ('drzewko', 'Jabłoń z owocami', v5_drzewko),
+          ('grzadki', 'Grządki w plecionce z wikliny', v5_grzadki), ('kompost', 'Kompostownik', v5_kompost)],
 }[VAR]
 
 # courtyard layout for renders and the combined GLB (Blender x, y, yaw)
