@@ -18,6 +18,14 @@ v2 (one model):
                 wall) climbs back -X to the top landing (16.5) with a beacon fire basket. On the landing's outer
                 corner a round stone watch turret with a timber watch room (lit windows) under a tall slate cone;
                 a store door under the top landing, spears against the wall on the landing.
+v3 (two models, R11 critic notes):
+  v3_schody     the v2 switchback: turret blocks with an even face (+-0.05), one ring of 8 equal corbels under the
+                watch room, the lower drum's cladding merged (2-segment blocks, front faces only); flight 2 and the
+                top landing get the same post-and-coping railing as flight 1; a Neon lantern by the turret door on
+                the mid landing; stone contrast -30 %, 3 dark rain streaks, moss along the whole plinth, risers and
+                nosings one tone lighter than the treads; leaf-only spear heads, plain shields with one boss.
+  v3_wartownia  the v1 porch: a low fire (4 short tongues over darker embers), a free-standing rack of 5 upright
+                spears in front (tips at ~6), the wall behind boarded with dark planks, an old uneven plank roof.
 
 Axes: 1 unit = 1 stud, Z up, front (city side) = Blender -Y, the wall's inner face is the plane y = WALL_Y of each
 model (printed, WPISY.md). Pivot: middle of the model's footprint at ground level (z = 0 = threshold of the first
@@ -77,8 +85,18 @@ def mat(name, rbx, hexc, rough=0.85, metal=0.0, emit=None, strength=0.0):
 
 # STYL C palette (docs/wyglad/STYL.md); the stone tones are the town wall's (mur-brama v1)
 mat('kamien', 'Slate', '#8E8C88', 0.9)
-mat('kamien_ciemny', 'Slate', '#5E5C59', 0.92)
-mat('kamien_jasny', 'Slate', '#A7A49D', 0.88)
+if VER >= 3:   # block contrast -30 % (R11 critic: no chequerboard)
+    mat('kamien_ciemny', 'Slate', '#6C6A67', 0.92)
+    mat('kamien_jasny', 'Slate', '#A09D97', 0.88)
+else:
+    mat('kamien_ciemny', 'Slate', '#5E5C59', 0.92)
+    mat('kamien_jasny', 'Slate', '#A7A49D', 0.88)
+mat('lico', 'Slate', '#A6A39D', 0.88)          # v3 riser + nosing (one tone over the treads)
+mat('smuga', 'Slate', '#4F4D4A', 0.95)         # v3 rain streaks
+mat('zar_ciemny', 'Neon', '#C8501C', 0.6, 0, '#B84616', 2.2)   # v3 embers
+mat('deski_stare', 'WoodPlanks', '#4D4136', 0.92)
+mat('deski_szare', 'WoodPlanks', '#5B5045', 0.94)
+mat('tlo_deski', 'WoodPlanks', '#2C221B', 0.92)
 mat('fuga', 'Slate', '#45433F', 0.97)
 mat('sadza', 'Slate', '#2E2D2B', 1.0)
 mat('plyty', 'Cobblestone', '#7E7B76', 0.9)
@@ -425,10 +443,21 @@ def crate(x, y, z, s=(1.7, 1.5, 1.4), yaw=0.0):
 
 
 def spear(p_butt, p_top, rng):
-    """Shaft, iron socket and a leaf-shaped head (flat diamond), all along p_butt -> p_top."""
+    """Shaft, iron socket and a leaf-shaped head (flat diamond), all along p_butt -> p_top.
+    v3: the shaft and a bare leaf head only (no socket, no butt spike: nothing reads as a cross-piece)."""
     a, b = Vector(p_butt), Vector(p_top)
     t = (b - a).normalized()
     tube('drewno', a, b, 0.09, 5, caps=False)
+    if VER >= 3:
+        s = Vector((1, 0, 0)) - t * t.x
+        s.normalize()
+        nrm = s.cross(t).normalized()
+        L = 1.35
+        pts = [b - t * 0.05 + s * 0.06, b + t * L * 0.3 + s * 0.24, b + t * L * 0.68 + s * 0.15, b + t * L,
+               b + t * L * 0.68 - s * 0.15, b + t * L * 0.3 - s * 0.24, b - t * 0.05 - s * 0.06]
+        for sg in (1, -1):
+            poly('zelazo', [p + nrm * 0.03 * sg for p in pts], nrm * sg)
+        return
     tube('metal', b - t * 0.1, b + t * 0.35, 0.12, 5, caps=True, r1=0.08)
     s = t.cross(Vector((0, 0, 1)))
     if s.length < 1e-3:
@@ -451,6 +480,10 @@ def round_shield(c, n, r, m):
     n = Vector(n).normalized()
     rot = n.to_track_quat('Z', 'Y').to_euler()
     lathe(m, c, [(r, 0), (r, 0.14), (0, 0.2)], 10, cap0=False, cap1=False, rot=tuple(rot))
+    if VER >= 3:  # one plain boss, no rim ring
+        lathe('metal', c + n * 0.15, [(0.34, 0), (0.3, 0.14), (0.16, 0.27), (0.0, 0.31)], 8, cap0=False, cap1=False,
+              rot=tuple(rot))
+        return
     lathe('metal', c + n * 0.02, [(r + 0.06, 0), (r + 0.06, 0.18), (r - 0.12, 0.2)], 10, cap0=False, cap1=False,
           rot=tuple(rot))
     lathe('metal', c + n * 0.18, [(0.28, 0), (0.22, 0.14), (0.0, 0.22)], 6, cap0=False, cap1=False, rot=tuple(rot))
@@ -482,6 +515,15 @@ def fire_basket(x, y, z0=0.0, h=4.2, rng=None, s=1.0):
         a = 2 * math.pi * (k + 0.5) / 8
         tube('metal', (x + math.cos(a) * 1.4 * s, y + math.sin(a) * 1.4 * s, z0 + h - 0.4 * s),
              (x + math.cos(a) * 1.62 * s, y + math.sin(a) * 1.62 * s, z0 + h + 0.25 * s), 0.06, 3, caps=False)
+    if VER >= 3:  # low fire: dark embers and 4 short tongues (about half the v1/v2 flame)
+        FIRES[-1] = (MODEL[0], Vector((x, y, z0 + h + 0.5 * s)))
+        lathe('zar_ciemny', (x, y, z0 + h - 0.15 * s), [(1.35 * s, 0), (1.15 * s, 0.22 * s), (0.5 * s, 0.38 * s),
+                                                        (0.0, 0.42 * s)], 8, cap0=True, cap1=False)
+        for k, (d, hh, rr_) in enumerate(((0.0, 1.15, 0.5), (0.62, 0.8, 0.36), (0.6, 0.7, 0.34), (0.66, 0.6, 0.3))):
+            a = 2 * math.pi * k / 3 + 0.5 + rng.uniform(-0.3, 0.3)
+            flame_drop((x + math.cos(a) * d * s, y + math.sin(a) * d * s, z0 + h + 0.05 * s), rr_ * s, hh * s,
+                       'ogien', (math.cos(a) * 0.12 + jit(rng, 0.08), math.sin(a) * 0.12 + jit(rng, 0.08)), 6, 4)
+        return
     lathe('zar', (x, y, z0 + h - 0.15 * s), [(1.35 * s, 0), (1.1 * s, 0.25 * s), (0.0, 0.45 * s)], 8, cap0=True,
           cap1=False)
     flame_drop((x, y, z0 + h - 0.05 * s), 0.7 * s, 2.3 * s, 'ogien', (jit(rng, 0.2), jit(rng, 0.2)), 6, 4)
@@ -549,16 +591,24 @@ def stair_treads(x_of, y0, y1, k0, k1, rng, direction=1):
         ys = sorted([y0, y0 + (y1 - y0) * rng.uniform(0.35, 0.65), y1])
         for i in range(2):
             m = rng.choice(('kamien_jasny', 'kamien', 'kamien_jasny', 'kamien_ciemny'))
+            if VER >= 3:
+                m = rng.choice(('kamien', 'kamien', 'kamien_ciemny'))
             if direction > 0:
                 xa2, xb2 = xa - 0.12, xb
                 skip = ('-z', '+x', '-y', '+y')
             else:
                 xa2, xb2 = xa, xb + 0.12
                 skip = ('-z', '-x', '-y', '+y')
+            if VER >= 3:   # the nosing face in the lighter riser stone (steps read from the town)
+                skip = ('-z', '+x', '-x', '-y', '+y')
+                xn = xa2 + 0.03 if direction > 0 else xb2 - 0.03
+                poly('lico', [(xn, ys[i] + 0.05, zt - th), (xn, ys[i + 1] - 0.05, zt - th), (xn, ys[i + 1] - 0.05, zt),
+                              (xn, ys[i] + 0.05, zt)], (-direction, 0, 0))
             bx(m, xa2 + 0.03, xb2 - 0.03, ys[i] + 0.05, ys[i + 1] - 0.05, zt - th, zt, skip=skip)
         # riser under the slab (the joint line between the two stones shows the mortar)
         xr = xa if direction > 0 else xb
-        poly('fuga', [(xr, y0, (k - 1) * R_), (xr, y1, (k - 1) * R_), (xr, y1, zt - th), (xr, y0, zt - th)],
+        poly('lico' if VER >= 3 else 'fuga',
+             [(xr, y0, (k - 1) * R_), (xr, y1, (k - 1) * R_), (xr, y1, zt - th), (xr, y0, zt - th)],
              (-direction, 0, 0))
         tread_gap = [(xa, y0, zt - th), (xb, y0, zt - th), (xb, y1, zt - th), (xa, y1, zt - th)]
         poly('fuga', tread_gap, (0, 0, 1))
@@ -580,7 +630,7 @@ def paving(x0, x1, y0, y1, z, rng, n=(3, 2)):
 
 def balusters(x0, x1, string, rail, y0, y1, rng, step=2.1):
     """Stone posts between the cheek's string course and the railing's coping (gaps show the steps)."""
-    n = max(1, int(round((x1 - x0) / step)))
+    n = max(1, int(round(abs(x1 - x0) / step)))  # abs: v2's flight-2 runs -X (it got 2 posts only)
     for i in range(n + 1):
         x = x0 + (x1 - x0) * i / n
         w = 0.75 if i in (0, n) else 0.55
@@ -714,7 +764,7 @@ def build_v1_porch(rng):
         bx('kamien', px - 0.6, px + 0.6, YF - 0.6, YF + 0.6, DECK - 0.15, DECK + 0.45, skip=('-z',))
         bx('belki', px - 0.36, px + 0.36, YF - 0.36, YF + 0.36, DECK + 0.45, ZB - 0.75, skip=('-z', '+z'))
     for (a, b) in ((X0 - 0.2, 0.0), (0.0, X1 + 0.2)):
-        sag = -0.12
+        sag = -0.12 if VER < 3 else -0.26
         beam('belki', (a, YF, ZB - 0.4 + (0 if a < 0 else sag)), (b, YF, ZB - 0.4 + (sag if a < 0 else 0)), 0.75, 0.8)
     for px, dirs in ((posts[0], (1,)), (posts[1], (-1, 1)), (posts[2], (-1,))):
         for d in dirs:
@@ -742,7 +792,26 @@ def build_v1_porch(rng):
             base + Vector((X1 + 0.6, 0, 0)) + t * L, base + Vector((X0 - 0.6, 0, 0)) + t * L]
     poly('deski_ciemne', deck, (0, 0, -1))
     rows = 5
-    for r in range(rows):
+    for r in range(rows if VER >= 3 else 0):  # v3: old shingle boards, uneven, weathered, a few slipped
+        s0 = L * r / rows - 0.1
+        s1 = L * (r + 1) / rows + 0.45
+        k = 0.06 + (rows - 1 - r) * 0.13
+        ang = math.atan2(t.z, -t.y)
+        xs = [X0 - 0.7]
+        while xs[-1] < X1 + 0.7 - 1.2:
+            xs.append(min(xs[-1] + rng.uniform(1.6, 2.6), X1 + 0.7))
+        if xs[-1] < X1 + 0.7:
+            xs.append(X1 + 0.7)
+        for xa, xb in zip(xs, xs[1:]):
+            slip = rng.uniform(-0.05, 0.35) if rng.random() < 0.25 else rng.uniform(-0.08, 0.08)
+            c = base + t * ((s0 + s1) / 2 + slip) + up * (0.18 + k + jit(rng, 0.05))
+            m = rng.choice(('deski_stare', 'deski_stare', 'deski_szare', 'dach_drugi'))
+            box(m, ((xa + xb) / 2, c.y, c.z), (xb - xa - 0.06, s1 - s0 + jit(rng, 0.12), 0.3),
+                (ang + jit(rng, 0.035), jit(rng, 0.04), jit(rng, 0.02)), bottom=False)
+            if r == 0 and rng.random() < 0.5:   # moss creeping on the top course by the wall
+                mc = base + t * (s0 + 0.4) + up * (0.36 + k)
+                box('mech', ((xa + xb) / 2, mc.y, mc.z), ((xb - xa) * 0.6, 0.9, 0.06), (ang, 0, 0), bottom=False)
+    for r in range(rows if VER < 3 else 0):
         s0 = L * r / rows - 0.1
         s1 = L * (r + 1) / rows + 0.45
         k = 0.06 + (rows - 1 - r) * 0.13
@@ -774,17 +843,40 @@ def build_v1_porch(rng):
     lathe('zelazo', (X0 + 1.3, YF + 2.6, DECK + 1.75), [(0.5, 0), (0.52, 0.3), (0.42, 0.6), (0.2, 0.82), (0.0, 0.88)],
           7, cap0=False, cap1=False)
     lathe('metal', (X0 + 1.3, YF + 2.6, DECK + 1.75), [(0.56, 0.0), (0.56, 0.12)], 7, False, False)
-    # spears leaning against the wall in a trough (shafts slanted, nothing crosses them)
-    bx('deski', -4.4, 1.4, -2.0, -0.05, DECK, DECK + 0.9, skip=('-z', '+y'))
-    bx('belki', -4.55, 1.55, -2.1, -0.05, DECK + 0.9, DECK + 1.05, skip=('-z', '+y'))
-    for i in range(7):
-        x = -3.9 + i * 0.85 + jit(rng, 0.1)
-        spear((x + jit(rng, 0.15), -1.35, DECK + 0.5), (x + jit(rng, 0.35), -0.42, DECK + 7.2 + jit(rng, 0.4)), rng)
+    SHY = -0.05
+    if VER < 3:
+        # spears leaning against the wall in a trough (shafts slanted, nothing crosses them)
+        bx('deski', -4.4, 1.4, -2.0, -0.05, DECK, DECK + 0.9, skip=('-z', '+y'))
+        bx('belki', -4.55, 1.55, -2.1, -0.05, DECK + 0.9, DECK + 1.05, skip=('-z', '+y'))
+        for i in range(7):
+            x = -3.9 + i * 0.85 + jit(rng, 0.1)
+            spear((x + jit(rng, 0.15), -1.35, DECK + 0.5), (x + jit(rng, 0.35), -0.42, DECK + 7.2 + jit(rng, 0.4)),
+                  rng)
+    else:
+        # the wall behind the porch boarded with dark upright planks (no bright 'curtain' behind the arms)
+        SHY = -0.3
+        nb = 16
+        for i in range(nb):
+            xa = X0 + 0.6 + (X1 - X0 - 1.2) * i / nb + 0.03
+            xb = X0 + 0.6 + (X1 - X0 - 1.2) * (i + 1) / nb - 0.03
+            poly(rng.choice(('tlo_deski', 'tlo_deski', 'drzwi')),
+                 [(xa, -0.25, DECK), (xb, -0.25, DECK), (xb, -0.25, ZL - 1.0 + jit(rng, 0.15)),
+                  (xa, -0.25, ZL - 1.0 + jit(rng, 0.15))], (0, -1, 0))
+        # free-standing spear rack in front: a heavy slotted block, 5 upright spears, tips at ~6
+        RX0, RX1, RY = -4.2, -1.0, -3.4
+        bx('belki', RX0, RX1, RY - 0.45, RY + 0.45, DECK, DECK + 0.75, skip=('-z',))
+        bx('drewno', RX0 + 0.1, RX1 - 0.1, RY - 0.35, RY + 0.35, DECK + 0.75, DECK + 0.95, skip=('-z',))
+        for fx in (RX0 - 0.05, RX1 + 0.05):  # feet
+            bx('belki', fx - 0.25, fx + 0.25, RY - 0.8, RY + 0.8, DECK, DECK + 0.35, skip=('-z',))
+        for i in range(5):
+            x = RX0 + 0.45 + i * (RX1 - RX0 - 0.9) / 4
+            lean = (i - 2) * 0.09
+            spear((x, RY + jit(rng, 0.05), DECK + 0.6), (x + lean, RY + 0.12, 6.0 - 1.35 + jit(rng, 0.12)), rng)
     # round shields hung on the wall over the barrels
-    round_shield(Vector((2.9, -0.05, 5.6)), (0, -1, 0), 1.05, 'tarcza_nieb')
-    round_shield(Vector((5.0, -0.05, 5.0)), (0, -1, 0), 0.95, 'tarcza_cz')
+    round_shield(Vector((2.9, SHY, 5.6)), (0, -1, 0), 1.05, 'tarcza_nieb')
+    round_shield(Vector((5.0, SHY, 5.0)), (0, -1, 0), 0.95, 'tarcza_cz')
     for (sx, sz) in ((2.9, 6.75), (5.0, 6.05)):  # pegs
-        bx('metal', sx - 0.08, sx + 0.08, -0.35, -0.0, sz - 0.08, sz + 0.08, skip=('+y',))
+        bx('metal', sx - 0.08, sx + 0.08, SHY - 0.3, SHY + 0.05, sz - 0.08, sz + 0.08, skip=('+y',))
     # barrels and crates in the +X corner
     barrel(3.1, -1.25, DECK, 2.0, 0.85)
     barrel(5.2, -1.4, DECK, 1.8, 0.8)
@@ -805,6 +897,47 @@ def build_v1_porch(rng):
 
 
 # ================================================================================================ v2: switchback + turret
+def turret_v3_blocks(cx, cy, rng, z_room, r, seg):
+    """v3 cladding: even courses, an even face (block faces at r + 0.18 +- 0.05). Below the string course the
+    blocks are merged in pairs and drawn as front faces only (a cheaper, quieter base); above it single blocks with
+    top faces; one ring of 8 equal corbels under the watch room."""
+    ZS0, ZS1 = 8.45, 9.05                 # string course (landing level)
+
+    def ring(z0, z1, n_crs, span, tops, keep, dark):
+        hh = (z1 - z0) / n_crs
+        for c in range(n_crs):
+            za, zb = z0 + c * hh, z0 + (c + 1) * hh
+            off = (c % 2) * 0.5 * span
+            for k in range(0, seg, span):
+                if rng.random() > keep:
+                    continue
+                d = r + 0.18 + rng.uniform(-0.05, 0.05)
+                q = rng.random()
+                m = 'kamien_ciemny' if q < dark else ('kamien_jasny' if q < dark + 0.2 else 'kamien')
+                angs = [2 * math.pi * (k + off + i) / seg for i in range(span + 1)]
+                angs[0] += 0.03
+                angs[-1] -= 0.03
+                for a0, a1 in zip(angs, angs[1:]):
+                    P0 = (cx + d * math.cos(a0), cy + d * math.sin(a0))
+                    P1 = (cx + d * math.cos(a1), cy + d * math.sin(a1))
+                    nrm = Vector((math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))
+                    poly(m, [(P0[0], P0[1], za + 0.09), (P1[0], P1[1], za + 0.09), (P1[0], P1[1], zb - 0.09),
+                             (P0[0], P0[1], zb - 0.09)], nrm)
+                    if tops:
+                        poly(m, [(P0[0], P0[1], zb - 0.09), (P1[0], P1[1], zb - 0.09),
+                                 (cx + r * math.cos(a1), cy + r * math.sin(a1), zb - 0.09),
+                                 (cx + r * math.cos(a0), cy + r * math.sin(a0), zb - 0.09)], (0, 0, 1))
+
+    ring(1.5, ZS0, 4, 2, False, 1.0, 0.3)
+    ring(ZS1, z_room - 1.25, 4, 1, True, 0.85, 0.2)
+    # one continuous band of 8 equal corbels (under the watch room's 8 faces) on a plain stone collar
+    lathe('kamien', (cx, cy, z_room - 1.25), [(r + 0.2, 0), (r + 0.2, 0.35)], seg, cap0=False, cap1=False)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        c = Vector((cx + (r + 0.45) * math.cos(a), cy + (r + 0.45) * math.sin(a), z_room - 0.72))
+        box('kamien_jasny', c, (0.95, 0.75, 0.75), (0, 0, a + math.pi / 2))
+
+
 def turret(cx, cy, rng, z_room=17.2, r=3.4):
     """Round stone watch turret with a timber watch room and a tall slate cone."""
     seg = 12
@@ -814,6 +947,9 @@ def turret(cx, cy, rng, z_room=17.2, r=3.4):
     lathe('fuga', (cx, cy, 1.5), [(r, 0), (r, z_room - 1.5)], seg, cap0=False, cap1=False)
     z = 1.5
     course = 0
+    if VER >= 3:
+        turret_v3_blocks(cx, cy, rng, z_room, r, seg)
+        z = z_room
     while z < z_room - 0.6:
         h = rng.uniform(1.5, 1.9)
         zb = min(z + h, z_room - 0.5)
@@ -839,7 +975,7 @@ def turret(cx, cy, rng, z_room=17.2, r=3.4):
     # string course at the landing level
     lathe('kamien_jasny', (cx, cy, 8.25 + 0.2), [(r + 0.42, 0), (r + 0.42, 0.35), (r, 0.6)], seg, cap0=True, cap1=False)
     # corbels and the timber watch room
-    for k in range(10):
+    for k in range(10 if VER < 3 else 0):
         a = 2 * math.pi * k / 10
         c = Vector((cx + (r + 0.35) * math.cos(a), cy + (r + 0.35) * math.sin(a), z_room - 0.55))
         box('kamien_jasny', c, (0.9, 0.55, 0.5), (0, 0, a + math.pi / 2))
@@ -1020,6 +1156,45 @@ def build_v2(rng):
     barrel(-3.2, LA0 + 1.4, 0.0, 1.9, 0.8)
     barrel(-4.6, LA0 + 2.9, 0.0, 1.7, 0.72)
     crate(-3.9, LA0 - 0.6, 0.0, (1.6, 1.4, 1.3), 0.25)
+    if VER >= 3:
+        # Neon lantern by the turret door so the mid landing is not a dark hole
+        al = math.radians(104)
+        Fl = Face((TX + 3.58 * math.cos(al), TY + 3.58 * math.sin(al), 0),
+                  (-math.sin(al), math.cos(al), 0), (math.cos(al), math.sin(al), 0))
+        wall_lantern(Fl, 0.0, ZM + 2.5)
+        Fl.blk('sadza', -0.45, 0.45, ZM + 4.0, ZM + 5.6, -0.02, 0.03, top=False)
+        # weathering: 3 broad dark rain streaks off the copings, moss along the whole plinth
+        for a_, w_, ln in ((4.2, 1.1, 4.2), (10.9, 0.9, 5.0), (17.2, 1.2, 4.6)):
+            zt = s1(a_) if a_ < X1L else ZM + RAIL
+            zl = max(zt - ln, 1.6)
+            poly('smuga', [Fc.pt(a_, zl, 0.3), Fc.pt(a_ + w_ * 0.55, zl - 0.6, 0.3),
+                           Fc.pt(a_ + w_, zl + 0.4, 0.3), Fc.pt(a_ + w_, zt - 0.2, 0.3), Fc.pt(a_, zt - 0.2, 0.3)],
+                 Fc.n)
+        Fs.blk('smuga', -3.9, -3.1, 9.0, HT - 0.6, 0.27, 0.3, top=False)
+
+        def moss_strip(F, a0, a1, d):
+            pts = [(a1, -0.2), (a0, -0.2)]
+            a = a0
+            while a < a1:
+                pts.append((a, rng.uniform(0.2, 0.58)))
+                a += rng.uniform(0.9, 1.6)
+            pts.append((a1, rng.uniform(0.2, 0.58)))
+            poly('mech', [F.pt(aa, zz, d) for aa, zz in pts], F.n)
+            poly('mech', [F.pt(a0, 0.61, 0.15), F.pt(a1, 0.61, 0.15), F.pt(a1, 0.61, d), F.pt(a0, 0.61, d)], (0, 0, 1))
+
+        moss_strip(Fc, -0.05, XE + 0.3, 0.53)
+        moss_strip(Fs, XT1 - 0.3, 0.2, 0.53)
+        moss_strip(Fe, 0.0, 7.0, 0.53)
+        for k in range(12):  # ragged moss round the turret's plinth
+            a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+            if k in (3, 4, 5):
+                continue  # hidden in the landing's corner
+            h0 = rng.uniform(0.15, 0.45)
+            P = [(TX + 3.98 * math.cos(a), TY + 3.98 * math.sin(a)) for a in (a0, a1)]
+            poly('mech', [(P[0][0], P[0][1], -0.1), (P[1][0], P[1][1], -0.1), (P[1][0], P[1][1], h0),
+                          (P[0][0], P[0][1], h0 + rng.uniform(-0.1, 0.1))],
+                 (math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))
+        return dict(TX=TX, TY=TY, XE=XE, XT1=XT1)
     # weathering
     for k in range(4):
         a_ = rng.uniform(2, XE - 2)
@@ -1040,8 +1215,10 @@ scene.collection.children.link(col_ren)
 rng = random.Random(1100 + VER)
 if VER == 1:
     INFO = {'schody': build_v1_stairs(rng), 'wartownia': build_v1_porch(rng)}
-else:
+elif VER == 2:
     INFO = {'schody': build_v2(rng)}
+else:
+    INFO = {'schody': build_v2(rng), 'wartownia': build_v1_porch(rng)}
 MODELS = sorted({k[0] for k in GEO})
 
 # per model: footprint middle -> pivot (x, y), z stays (ground / first step = 0)
@@ -1072,8 +1249,10 @@ def make_obj(name, m, vf, col, off):
 PLACE = {}    # model -> render placement (wall frame: wall face y = 0)
 if VER == 1:
     PLACE = {'schody': Vector((0, 0, 0)), 'wartownia': Vector((-12.5, 0, 0))}
-else:
+elif VER == 2:
     PLACE = {'schody': Vector((0, 0, 0))}
+else:
+    PLACE = {'schody': Vector((0, 0, 0)), 'wartownia': Vector((-19.0, 0, 0))}
 OBJS = {}
 REPORT = []
 for md in MODELS:
@@ -1099,6 +1278,8 @@ for md in MODELS:
         bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                                   export_apply=True, export_materials='EXPORT')
         REPORT[-1] += ', %s %d B' % (os.path.basename(out), os.path.getsize(out))
+    for o in objs:  # free the names for the next model (else its meshes export as `...__Wood.001`)
+        o.name = o.data.name = o.name + '~' + md
     for o in objs:
         o.location = PLACE[md] + off
 for line in REPORT:
@@ -1359,9 +1540,13 @@ if RENDERS:
     if VER == 1:
         guard(-20.5, -9.0, 0.0, 0.5)
         guard(14.0, -2.6, 8 * R_, 0.0)
-    else:
+    elif VER == 2:
         guard(3.0, -15.5, 0.0, 0.3)
         guard(15.0, -3.0, (NR // 2) * R_, 0.0)
+    else:
+        guard(3.0, -15.5, 0.0, 0.3)
+        guard(15.5, -6.0, (NR // 2) * R_, 0.6)
+        guard(-9.5, -10.5, 0.0, -0.9)
 
     def light(kind, loc, energy, color, size=0.5, rot=None):
         ld = bpy.data.lights.new('L', kind)
@@ -1422,6 +1607,13 @@ if RENDERS:
             '1': dict(loc=(-10.0, -30.0, 6.5), target=(8.0, -2.0, 8.0), lens=17),
             '2': dict(loc=(46.0, -26.0, 27.0), target=(14.0, -2.0, 11.0), lens=22),
             '3': dict(loc=(-4.5, -19.0, 6.0), target=(-11.5, -3.0, 4.2), lens=22),
+        }
+    elif VER >= 3:
+        SHOTS = {
+            '1': dict(loc=(-30.0, -42.0, 6.5), target=(0.0, -5.0, 10.5), lens=17),
+            '2': dict(loc=(44.0, -34.0, 29.0), target=(-4.0, -5.0, 7.0), lens=17),
+            '3': dict(loc=(-25.5, -20.5, 6.2), target=(-17.5, -3.5, 3.4), lens=20),
+            '4': dict(loc=(3.0, -17.0, 18.5), target=(16.0, -5.0, 10.5), lens=20),
         }
     else:
         SHOTS = {

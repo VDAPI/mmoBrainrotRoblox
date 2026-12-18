@@ -1,7 +1,7 @@
 # miasto.baszta-schody (R11): wpisy dla integracji (dyrektor-tech, teren-kompozytor)
 
 Schody na chodnik muru od strony miasta + drewniana wartownia. Mur NIE jest częścią modeli (w renderach szary blok
-6 grub., chodnik 16,5). Jedno źródło: `build.py --version 1|2 [--render 1,2,3]` (Blender 5.3 bpy, Cycles w chmurze:
+6 grub., chodnik 16,5). Jedno źródło: `build.py --version 1|2|3 [--render 1,2,3]` (Blender 5.3 bpy, Cycles w chmurze:
 Eevee nie startuje bez EGL).
 
 ## Wspólne
@@ -50,6 +50,31 @@ Eevee nie startuje bez EGL).
   Pod górnym podestem zamknięte drzwi do składziku z latarnią, na górnym podeście kosz ognia (sygnałowy),
   na podeście pośrednim 4 włócznie przy murze i tarcza, beczki i skrzynia przy wejściu.
 - Budżet na granicy (3491): każda dodatkowa rzecz wymaga zdjęcia czegoś (np. `keep` bloków wieżyczki).
+
+## v3 (dwa modele: v2 + wartownia z v1, poprawki krytyka R11)
+| plik | trójkąty | siatki | wymiary x × y × z | lico muru (Blender y) |
+|---|---|---|---|---|
+| `v3_schody.glb` | 3378 / 3500 | 22 | 30,8 × 16,4 × 32,6 | +8,09 |
+| `v3_wartownia.glb` | 2019 / 3500 | 21 | 14,8 × 11,1 × 13,5 | +5,53 |
+
+- Stopnie bez zmian: **18 podstopnic po 0,917** (≤ 1), **stopnica 1,6** (≥ 1,5), szerokość biegu 5; podest
+  pośredni na z 8,25, górny na **z 16,5** (chodnik muru). Układ i pivot jak v2.
+- **v3_schody**: wieżyczka z równym licem bloków (r + 0,18 ± 0,05), dolna część bębna scalona (bloki po 2 segmenty,
+  same lica), pod izbą jeden pierścień **8 równych kroksztynów** na kamiennym kołnierzu. Bieg 2 i górny podest mają tę
+  samą balustradę co bieg 1 (pełny policzek, słupki co ok. 2, kamienna listwa; w v2 błąd w `balusters` dawał tylko
+  2 słupki przy biegu w stronę −X). Latarnia Neon na wysięgniku przy drzwiach wieżyczki (podest pośredni). Kamień:
+  kontrast bloków −30 % (`kamien_ciemny` #6C6A67, `kamien_jasny` #A09D97), 3 ciemne smugi `smuga` #4F4D4A, mech
+  wzdłuż całego cokołu (front, ściana pod górnym podestem, czoło, wokół wieżyczki), podstopnice i czoła stopni
+  `lico` #A6A39D (o ton jaśniejsze od stopnic). Groty: sam liść, bez tulei i grotu-trzpienia; tarcze z jednym umbem,
+  bez obręczy. Kosz sygnałowy z niskim ogniem (jak niżej).
+- **v3_wartownia**: płomień ok. 50 % niższy (4 niskie języki do 1,0) nad żarem `zar_ciemny` #C8501C; wolnostojący
+  stojak (kloc z nóżkami) z 5 pionowymi włóczniami (drzewce ok. 3,7 + grot 1,35) 3,4 przed murem, groty do z ≈ 6; mur za gankiem obity ciemnymi
+  deskami `tlo_deski` #2C221B (znika jasna „zasłona”); dach ze starych, nierównych desek (3 odcienie, przesunięte
+  i przekrzywione, mech przy murze), mocniej ugięta belka czołowa. Brak krzyży jak w v1.
+- Eksport: nazwy siatek drugiego modelu bez sufiksu `.001` (w `v1_wartownia.glb` część siatek ma `__Wood.001`
+  itp.: przy imporcie v1 obciąć sufiks albo przebudować `--version 1`).
+- `build.py --version 3 --render 1,2,3,4`: 1 = 3/4 z oczu gracza, 2 = kamera gry, 3 = wartownia z bliska,
+  4 = podest pośredni z latarnią.
 
 ## Do DECYZJE / PROGRESS (jeśli przyjęte)
 - Kit: nowy slot `wall:stairs` (i `wall:guardpost` dla wartowni) stawiany od strony miasta przy odcinku muru, licem
