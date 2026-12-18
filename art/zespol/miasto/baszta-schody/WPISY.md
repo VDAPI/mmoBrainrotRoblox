@@ -1,0 +1,56 @@
+# miasto.baszta-schody (R11): wpisy dla integracji (dyrektor-tech, teren-kompozytor)
+
+Schody na chodnik muru od strony miasta + drewniana wartownia. Mur NIE jest częścią modeli (w renderach szary blok
+6 grub., chodnik 16,5). Jedno źródło: `build.py --version 1|2 [--render 1,2,3]` (Blender 5.3 bpy, Cycles w chmurze:
+Eevee nie startuje bez EGL).
+
+## Wspólne
+- Osie: Blender (x, y, z) → GLB (x, z, −y). Front (miasto) = Blender −Y = GLB **+Z**. 1 jednostka = 1 stud.
+  Pivot = środek obrysu modelu na wysokości gruntu (z = 0 = próg pierwszego stopnia). Fundament schodzi do z −0,4.
+- **Lico muru** (wewnętrzna ściana muru, o którą model się opiera) leży w Blenderze na y = +„wall face” z tabeli
+  (GLB z = −wartość). Mur biegnie wzdłuż X.
+- Wysokość: chodnik muru w grze = 16 + 0,6 (Structures.WALL_HEIGHT + daszek), kit `wall:segment` trafia chodnikiem
+  w 16,5, więc schody kończą się podestem na **z 16,5** (brief mówi „ok. 20” = szczyt blanków). `--rise 20` przebuduje
+  wszystko na inną wysokość (stopień zostaje ≤ 1).
+- Stopnie: **18 podstopnic po 0,917**, **stopnica 1,6**, szerokość biegu **5**. Balustrada od miasta: pełny kamienny
+  policzek do 0,3 nad krawędziami stopni, nad nim słupki co ok. 2,1 i pochyła kamienna poręcz 2,8 nad krawędziami.
+- Kolizja: proponuję niewidzialną rampę (WedgePart) po krawędziach stopni każdego biegu zamiast kolizji siatki
+  (jak schody w `tools/kit/town_models.py`); podesty płaskie.
+- Siatki `basz_<materiał>__<MateriałRoblox>` (jedna MeshPart na materiał). Kolory: kamień muru z mur-brama v1
+  (#8E8C88 / #5E5C59 / #A7A49D, fuga #45433F), drewno #3B2A1F / #5C4433, dach #343B47 i #4B3A35, metal #1E1E22,
+  Neon #FFB35C (latarnie, okna) i ogień #FF9A45 / żar #FF7A30. **0 PointLight**, bez tekstur.
+- Brak krzyży: włócznie oparte skośnie o mur w korycie (nic ich nie przecina), tarcze gładkie z umbem, okna bez
+  szczebli, drzwi z dwoma poziomymi okuciami, chorągiewka bez poprzeczki.
+
+## v1 (dwa modele)
+| plik | trójkąty | siatki | wymiary x × y × z | lico muru (Blender y) |
+|---|---|---|---|---|
+| `v1_schody.glb` | 1567 / 3500 | 11 | 35,3 × 7,5 × 20,1 | +3,65 |
+| `v1_wartownia.glb` | 1977 / 3500 | 17 | 14,8 × 11,1 × 13,4 | +5,53 |
+
+- **v1_schody**: prosty bieg wzdłuż muru w stronę +X. Pierwsza podstopnica w x = −15,85 od pivotu (wejście od −X),
+  podest 5 × 5 na z 16,5 na końcu +X, otwarty w stronę muru (+Y) na chodnik. Pas chodzenia: 5 od lica muru.
+  Słupek z latarnią przy wejściu, łukowa nisza z beczkami pod wysokim końcem, latarnia na wysięgniku obok niszy.
+  Integracja: w balustradzie / blankach muru od strony miasta nie ma przeszkody w generatorze (blanki są na
+  zewnętrznej krawędzi), więc wejście z podestu na chodnik jest wolne.
+- **v1_wartownia**: daszek pulpitowy 13 × 7 przy murze (okap 7,6 z przodu, 11,6 przy murze), pomost z desek 0,4,
+  3 słupy z zastrzałami, półścianka z desek od −X, ława z hełmem, 7 włóczni w korycie przy murze, 2 tarcze,
+  beczki, skrzynie, wisząca latarnia, kosz ognia (Neon) przed daszkiem i stosik polan. Pivot = środek obrysu.
+
+## v2 (jeden model)
+| plik | trójkąty | siatki | wymiary x × y × z | lico muru (Blender y) |
+|---|---|---|---|---|
+| `v2_schody.glb` | 3491 / 3500 | 19 | 30,8 × 16,4 × 32,6 | +8,09 |
+
+- Schody zawracające: bieg 1 (pas zewnętrzny, 5 szer.) od x = −9,62 względem pivotu w stronę +X do podestu
+  pośredniego 6,5 × 11 na z 8,25; bieg 2 (pas przy murze, 5 szer.) wraca w stronę −X na górny podest 4,5 × 5 na
+  z 16,5 (wyjście na chodnik w stronę +Y). Między biegami kamienna ściana z balustradą biegu 2.
+- Na zewnętrznym narożniku podestu okrągła **wieżyczka strażnicza** (Ø 6,8, kamień do 17, drewniana izba
+  strażnicza z 3 świecącymi oknami, stożkowy dach z łupka do ok. 32 z grotem i chorągiewką); drzwi z podestu.
+  Pod górnym podestem zamknięte drzwi do składziku z latarnią, na górnym podeście kosz ognia (sygnałowy),
+  na podeście pośrednim 4 włócznie przy murze i tarcza, beczki i skrzynia przy wejściu.
+- Budżet na granicy (3491): każda dodatkowa rzecz wymaga zdjęcia czegoś (np. `keep` bloków wieżyczki).
+
+## Do DECYZJE / PROGRESS (jeśli przyjęte)
+- Kit: nowy slot `wall:stairs` (i `wall:guardpost` dla wartowni) stawiany od strony miasta przy odcinku muru, licem
+  muru do lica; wysokość podestu musi równać się chodnikowi odcinka (16,5 nad gruntem dolnego końca).
