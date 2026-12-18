@@ -21,7 +21,7 @@ v2: stone quay with a low wall (murek). Masonry jetty with a parapet and a lante
 Meshes: `nabrz_<model>_<material>__<RobloxMaterial>`, one mesh per material, colour in the material, no textures.
 Water is NOT in the models; the renders add it (and the quay wall, terrain, houses) as render-only geometry.
 
-    python3 art/zespol/miasto/nabrzeze/build.py --variant 1|2|3|4|5 [--render 1,2,3] [--samples 20] [--no-glb]
+    python3 art/zespol/miasto/nabrzeze/build.py --variant 1|2|3|4|5|6 [--render 1,2,3] [--samples 20] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
@@ -348,6 +348,8 @@ def barrel(x, y, z, h=1.8, r=0.75, m='drewno', lid=True, hoops='zelazo'):
 
 
 def crate(x, y, z, s=(1.4, 1.4, 1.2), yaw=0.0, m='deski'):
+    if VAR == '6':
+        return crate6(x, y, z, s, yaw, m)
     w, d, h = s
     with frame(xform((x, y, z), (0, 0, yaw))):
         bx(m, -w / 2, w / 2, -d / 2, d / 2, 0, h)
@@ -2287,6 +2289,341 @@ def m_zuraw_v5():
     sack(-1.55, -0.95, 0.0, 0.9)
     sack(-2.35, -0.35, 0.0, 0.8)
 
+# ================================================================================================ MODELS v6
+# v6 (R11, critique of v5): no crossed / X battens anywhere (crates get horizontal battens only), crane in mid-tone
+# timber with a 2 x 2 x 2 crate on a two-leg sling, squat mushroom bollards, lighter punt with two thwarts, pole, oar
+# and a bow coil, stairs in three stone tones with a 0.1 chamfer and a dark wet band 0.5 above the water.
+mat('drewno_z6', 'Wood', '#6E5238', 0.85)        # crane timber: between the house beams #3A2A1E and v5's pale wood
+mat('drewno_z6b', 'Wood', '#604731', 0.86)       # crane braces / cheeks, one tone darker
+mat('deski_z6', 'WoodPlanks', '#8A6B4B', 0.86)   # hanging crate (reads against the water)
+mat('deski_l', 'WoodPlanks', '#76593F', 0.86)    # punt strakes, two tones lighter than v5
+mat('deski_l2', 'WoodPlanks', '#86684A', 0.85)
+mat('deski_l3', 'WoodPlanks', '#6A5039', 0.88)   # punt inner skin
+mat('kamien_r1', 'Slate', '#757675', 0.88)       # stair stone: three tones +-8 % around #6C6D6C
+mat('kamien_r2', 'Slate', '#6C6D6C', 0.9)
+mat('kamien_r3', 'Slate', '#636463', 0.9)
+mat('kamien_r1c', 'Slate', '#5A5C5B', 0.9)       # risers in the same three tones around #525453
+mat('kamien_r2c', 'Slate', '#525453', 0.9)
+mat('kamien_r3c', 'Slate', '#4B4D4C', 0.9)
+mat('kamien_wet6', 'Slate', '#383A3A', 0.5)      # wet band, Z 0..0.5
+mat('pachol', 'Wood', '#5A4838', 0.88)           # squat bollards (old oak)
+
+
+def crate6(x, y, z, s=(1.4, 1.4, 1.2), yaw=0.0, m='deski', band='belki'):
+    """v6 crate: body, top and bottom frame bands, one horizontal mid batten on every side, two lid battens running
+    parallel to each other. No diagonal or crossed members at all."""
+    w, d, h = s
+    with frame(xform((x, y, z), (0, 0, yaw))):
+        bx(m, -w / 2, w / 2, -d / 2, d / 2, 0, h)
+        e = 0.04
+        for zz in (0.09, h / 2, h - 0.09):
+            bx(band, -w / 2 - e, w / 2 + e, -d / 2 - e, d / 2 + e, zz - 0.08, zz + 0.08, top=False)
+        for xx in (-w / 4, w / 4):
+            bx(band, xx - 0.09, xx + 0.09, -d / 2 + 0.02, d / 2 - 0.02, h, h + 0.05)
+
+
+def m_pomost_v6():
+    m_pomost_v5()      # crates resolve to crate6 through crate() in v6
+
+
+def step_v6(x0, x1, y0, y1, z0, z1, ch=0.1, wet=False):
+    """v6 step: 2-3 staggered stones, each in one of three tones (never the same tone side by side), 0.1 chamfer;
+    worn light nose on the middle (walked) stones; wet steps (top <= 0.5) dark."""
+    n = rng.choice((2, 3))
+    if n == 3:
+        cuts = [x0 + (x1 - x0) * rng.uniform(0.28, 0.38), x0 + (x1 - x0) * rng.uniform(0.62, 0.72)]
+    else:
+        cuts = [x0 + (x1 - x0) * rng.uniform(0.38, 0.62)]
+    edges = [x0] + cuts + [x1]
+    sgn = rng.choice((-1, 1))
+    last = None
+    for i in range(n):
+        a, b = edges[i] + 0.03, edges[i + 1] - 0.03
+        zt = z1 + rng.uniform(-0.04, 0.03)
+        fy = y0 + sgn * rng.uniform(0.1, 0.15)
+        sgn = -sgn
+        tone = rng.choice([t for t in (1, 2, 3) if t != last])
+        last = tone
+        worn = (a < 1.2 and b > -1.2)
+        mt = 'kamien_wet6' if wet else 'kamien_r%d' % tone
+        mc = 'kamien_wet6' if wet else ('kamien_q_nos' if worn else mt)
+        mr = 'kamien_wet6' if wet else 'kamien_r%dc' % tone
+        yb = y1 + 0.18
+        put(mt, [(a, fy + ch, zt), (b, fy + ch, zt), (b, yb, zt), (a, yb, zt)], [[0, 1, 2, 3]])
+        put(mc, [(a, fy, zt - ch), (b, fy, zt - ch), (b, fy + ch, zt), (a, fy + ch, zt)], [[0, 1, 2, 3]])
+        if not wet and z0 < 0.5:      # the riser's foot in the wet band
+            put('kamien_wet6', [(a, fy - 0.01, z0), (b, fy - 0.01, z0), (b, fy - 0.01, 0.5), (a, fy - 0.01, 0.5)],
+                [[0, 1, 2, 3]])
+            put(mr, [(a, fy, 0.5), (b, fy, 0.5), (b, fy, zt - ch), (a, fy, zt - ch)], [[0, 1, 2, 3]])
+        else:
+            put(mr, [(a, fy, z0), (b, fy, z0), (b, fy, zt - ch), (a, fy, zt - ch)], [[0, 1, 2, 3]])
+        for xx, flip in ((a, True), (b, False)):
+            poly = [(xx, fy, z0), (xx, yb, z0), (xx, yb, zt), (xx, fy + ch, zt), (xx, fy, zt - ch)]
+            put(mr, poly, [[0, 1, 2, 3, 4][::-1] if not flip else [0, 1, 2, 3, 4]])
+    return z1
+
+
+def m_schody_v6():
+    """v5 stairs with three stone tones per stone, 0.1 chamfers and a dark wet band from Z 0 to 0.5 (landing,
+    bottom step, riser feet, cheek walls)."""
+    W = 8.0
+    Y_TOP = 7.0
+    hw = W / 2
+    step_v6(-hw, hw, Y_TOP - 1.5, Y_TOP, 3.2, 4.0)
+    steps = []
+    for i in range(1, 7):
+        y1 = Y_TOP - 1.5 - 1.5 * (i - 1)
+        y0 = y1 - 1.5
+        z = 4.0 - 0.6 * i
+        if i == 6:
+            y0 = y1 - 3.5
+        steps.append((y0, y1, z))
+        step_v6(-hw, hw, y0, y1, z - 0.6 if i < 6 else -1.0, z, wet=z <= 0.5)
+    yb = steps[-1][0]
+    step_v6(-hw, hw, yb - 1.2, yb, -2.2, -0.35, wet=True)
+    for (i, xa, xb) in ((3, -hw + 0.05, -hw + 1.9), (4, hw - 1.6, hw - 0.05), (5, -hw + 0.05, -hw + 2.4)):
+        y0, y1, z = steps[i - 1]
+        moss_patch(xa, xb, y1 - 0.02, z + 0.03)
+    segs = [(Y_TOP - 1.5, Y_TOP, 4.0)] + steps + [(yb - 1.2, yb, -0.35)]
+    for sx in (-1, 1):
+        xa, xb = (hw, hw + 0.9) if sx > 0 else (-hw - 0.9, -hw)
+        xo = xb if sx > 0 else xa
+        for n_, (y0, y1, z) in enumerate(segs):
+            ztop = z + 1.1 if z > 0 else 0.9
+            bx('kamien_q_czolo2', xa, xb, y0, y1, -2.2, ztop - 0.2, top=False)
+            bx('kamien_wet6', xa - 0.06, xb + 0.06, y0 + 0.02, y1 - 0.02, -2.2, 0.5, top=False)
+            bx('kamien_r1' if n_ % 3 == 0 else ('kamien_r2' if n_ % 3 == 1 else 'kamien_r3'), xa - 0.12, xb + 0.12,
+               y0 - 0.02, y1 + 0.02, ztop - 0.25, ztop + rng.uniform(-0.03, 0.03))
+        zc = 0.5
+        ci = 0
+        while zc < 4.6:
+            zc1 = zc + 1.0
+            ya = segs[-1][0]
+            t = Y_TOP - (1.0 if ci % 2 else 0.0)
+            bi = ci
+            while t > ya + 0.05:
+                t0 = max(ya, t - rng.uniform(1.8, 2.2))
+                if t0 - ya < 0.7:
+                    t0 = ya
+                htop = min((s_[2] + 1.1 if s_[2] > 0 else 0.9) - 0.27 for s_ in segs if s_[0] < t and s_[1] > t0)
+                zb = min(zc1, htop) - 0.035 + rng.uniform(-0.02, 0.02)
+                za = zc + 0.035
+                if zb - za > 0.3:
+                    m_ = ('kamien_r1c', 'kamien_r2', 'kamien_r3c')[bi % 3]
+                    xf = xo + sx * rng.uniform(0.03, 0.07)
+                    yy0, yy1 = t0 + 0.035, min(Y_TOP, t) - 0.035
+                    q = [(xf, yy0, za), (xf, yy1, za), (xf, yy1, zb), (xf, yy0, zb)]
+                    put(m_, q, [[0, 1, 2, 3]] if sx > 0 else [[3, 2, 1, 0]])
+                t = t0
+                bi += 1
+            zc = zc1
+            ci += 1
+    for sx in (-1, 1):
+        x = sx * (hw + 0.45)
+        bx('kamien_r3c', x - 0.6, x + 0.6, Y_TOP - 1.2, Y_TOP, 4.0, 5.6)
+        bx('kamien_r1', x - 0.72, x + 0.72, Y_TOP - 1.32, Y_TOP + 0.12, 5.6, 5.85)
+        cyl('kamien_r1', (x, Y_TOP - 0.6, 6.05), 0.4, 0.4, 8, r2=0.12)
+    lantern(hw + 0.45, Y_TOP - 0.6, 6.25, 0.9)
+    for sx in (-1, 1):
+        ring_iron(hw + 0.91 if sx > 0 else -hw - 0.91, yb + 1.0, 0.9, face='x')
+    bucket(2.8, steps[-1][0] + 1.0, 0.4)
+    coil(-2.6, steps[-1][0] + 1.3, 0.4, 0.65, 2)
+
+
+def m_lodz_v6():
+    """v5 barge in timber two tones lighter, two clear thwarts, a punt pole along the +X side, an oar on the
+    thwarts, a rope coil on a small bow deck, cargo (barrel, sack, crate with horizontal battens) between them."""
+    st = []
+    N = 11
+    for i in range(N):
+        t = i / (N - 1)
+        y = -6.0 + 12.0 * t
+        hw = 1.95 - 0.3 * max(0.0, (0.18 - t) / 0.18) ** 1.3 - 0.2 * max(0.0, (t - 0.85) / 0.15) ** 1.3
+        zb = -0.45 + 0.75 * max(0.0, (0.22 - t) / 0.22) ** 1.6 + 0.45 * max(0.0, (t - 0.82) / 0.18) ** 1.6
+        zg = 0.9 + 0.45 * max(0.0, (0.2 - t) / 0.2) ** 1.5 + 0.25 * max(0.0, (t - 0.85) / 0.15) ** 1.5
+        st.append((y, hw, zb, zg, 0.82))
+    hull(st, ['smola', 'deski_l', 'deski_l2', 'deski_l2'], inner_m='deski_l3', cap_bow=True, cap_stern=True)
+    for sx in (-1, 1):
+        path_tube('listwa', [(sx * (s[1] + 0.05), s[0], s[3] - 0.18) for s in st], 0.11, 4)
+    for x in (-0.7, 0.0, 0.7):
+        beam('deski_szare', (x, -4.6, -0.27), (x, 4.8, -0.27), 0.6, 0.06)
+    # two thwarts (benches) right across, on small knees
+    for yy in (-3.9, -0.1):
+        bx('deski_l2', -1.8, 1.8, yy - 0.32, yy + 0.32, 0.5, 0.64)
+        for sx in (-1, 1):
+            bx('deski_l3', sx * 1.2 - 0.1, sx * 1.2 + 0.1, yy - 0.12, yy + 0.12, -0.3, 0.5, top=False)
+    # canopy over the stern half
+    hoops = [0.8, 2.2, 3.6, 5.0]
+    R = 1.75
+    segs = 8
+    for yy in hoops:
+        k = min(range(N), key=lambda j: abs(st[j][0] - yy))
+        z0 = st[k][3]
+        path_tube('belki', [(R * math.cos(math.pi * a / segs), yy, z0 + 0.05 + 1.6 * math.sin(math.pi * a / segs))
+                            for a in range(segs + 1)], 0.08, 4)
+    verts, faces = [], []
+    for i, yy in enumerate(hoops):
+        k = min(range(N), key=lambda j: abs(st[j][0] - yy))
+        z0 = st[k][3]
+        sag = 0.0 if i in (0, len(hoops) - 1) else 0.08
+        for a in range(segs + 1):
+            ang = math.pi * a / segs
+            verts.append(((R + 0.05) * math.cos(ang), yy, z0 + 0.12 + (1.65 - sag) * math.sin(ang)))
+    for i in range(len(hoops) - 1):
+        for a in range(segs):
+            p = i * (segs + 1) + a
+            q = p + segs + 1
+            faces.append([p, q, q + 1, p + 1])
+            faces.append([p + 1, q + 1, q, p])
+    put('plotno', verts, faces)
+    # bow lantern on a short post (-X side, the pole runs along +X)
+    beam('belki', (-1.0, -4.75, -0.1), (-1.0, -4.75, 1.75), 0.18, 0.18)
+    bx('belki', -1.18, -0.82, -4.93, -4.57, 1.75, 1.83, bottom=True)
+    lantern(-1.0, -4.75, 1.83, 0.7)
+    # cargo between the thwarts
+    barrel(-0.85, -2.0, -0.24, 1.3, 0.55)
+    crate6(0.75, -2.05, -0.24, (1.1, 1.1, 0.95), 0.15, m='deski_ciemne')
+    sack(0.0, -1.15, -0.24, 0.8)
+    # punt pole lying along the +X side on both thwarts, oar on the thwarts at -X with its blade over the bow thwart
+    tube('drewno_stare', (1.45, -5.4, 0.78), (1.35, 5.3, 0.95), 0.07, 5)
+    tube('drewno', (-1.35, 0.6, 0.75), (-1.15, -4.3, 0.72), 0.06, 5)
+    beam('drewno', (-1.15, -4.3, 0.72), (-1.07, -5.5, 0.7), 0.34, 0.05, up=(0, 0, 1))
+    # small bow deck with a cleat and a coil of rope on it, rope over the bow
+    bx('deski_l', -1.3, 1.3, -5.9, -4.5, 0.78, 0.86, bottom=True)
+    bx('belki', -0.3, 0.3, -5.85, -5.5, 1.2, 1.45)
+    coil(0.15, -5.05, 0.86, 0.55, 3, rr=0.09)
+    path_tube('lina', [(0, -5.7, 1.45), (0.1, -6.0, 1.3), (0.2, -6.15, 0.8)], 0.08, 4)
+    # steering sweep over the stern
+    beam('belki', (0.0, 5.7, 1.0), (0.0, 5.7, 1.3), 0.2, 0.2)
+    beam('drewno', (0.25, 3.2, 2.3), (0.0, 6.6, 0.85), 0.14, 0.14)
+    beam('drewno', (0.0, 6.1, 1.05), (0.0, 6.9, 0.7), 0.08, 0.42, up=(1, 0, 0))
+
+
+ZURAW6 = {}
+
+
+def m_zuraw_v6():
+    """v5 free-standing crane in mid-tone timber (#6E5238), two iron hoops on the post, and a 2 x 2 x 2 crate on a
+    two-leg sling hanging ~3.5 below the jib head, ~7.3 out from the post. Crate stack (4) and a barrel at the foot."""
+    W, W2 = 'drewno_z6', 'drewno_z6b'
+    bx('kamien', -1.1, 1.1, -1.1, 1.1, 0.0, 0.55)
+    bx('kamien_jasny', -1.2, 1.2, -1.2, 1.2, 0.55, 0.75)
+    bx(W, -0.6, 0.6, -0.6, 0.6, 0.75, 10.4)
+    bx(W2, -0.74, 0.74, -0.74, 0.74, 10.4, 10.72, bottom=True)
+    cyl(W2, (0, 0, 10.97), 0.62, 0.5, 4, r2=0.08, rot=(0, 0, math.pi / 4))
+    for zz in (2.9, 8.7):
+        bx('zelazo', -0.67, 0.67, -0.67, 0.67, zz, zz + 0.22)
+    for sx in (-1, 1):
+        beam(W2, (sx * 1.05, 0.0, 0.75), (sx * 0.55, 0.0, 2.3), 0.34, 0.34, up=(0, 1, 0))
+    ang = math.radians(40)
+    d = Vector((0, -math.cos(ang), math.sin(ang)))
+    nrm = Vector((0, math.sin(ang), math.cos(ang)))
+    JT = 0.72
+    root = Vector((0, -0.15, 6.0))
+    JL = 9.6
+    tip = root + d * JL
+    beam(W, root, tip, JT, JT, up=(1, 0, 0))
+    for t_ in (0.95, JL - 0.9):
+        box('zelazo', tuple(root + d * t_), (JT + 0.08, 0.16, JT + 0.08), (-ang, 0, 0))
+    beam(W2, (0, -0.55, 2.5), tuple(root + d * 2.9 - nrm * (JT / 2 - 0.05)), 0.46, 0.46, up=(1, 0, 0))
+    tube('lina', (0, -0.55, 10.15), tuple(root + d * (JL - 0.6) + nrm * (JT / 2)), 0.09, 5)
+    wc = tip + d * 0.3
+    for sx in (-1, 1):
+        beam(W2, tuple(tip - d * 1.0 + Vector((sx * 0.42, 0, 0))), tuple(wc + d * 0.5 + Vector((sx * 0.42, 0, 0))),
+             0.1, 1.15, up=(1, 0, 0))
+    lathe('drewno', tuple(wc), [(0.62, -0.15), (0.62, 0.15)], 12, rot=(0, math.pi / 2, 0))
+    lathe('lina', tuple(wc), [(0.65, -0.05), (0.65, 0.05)], 12, False, False, rot=(0, math.pi / 2, 0))
+    cyl('zelazo', tuple(wc), 0.14, 1.0, 6, rot=(0, math.pi / 2, 0))
+    ropey = wc.y - 0.65
+    ZURAW6['rope_y'] = ropey
+    CT = tip.z - 3.5                 # crate top
+    CS = 2.0
+    hook_z = CT + 1.15
+    BZ = hook_z + 0.75               # block bottom
+    tube('lina', (0, ropey, wc.z), (0, ropey, BZ + 0.9), 0.08, 5)
+    bx('blok_z', -0.3, 0.3, ropey - 0.34, ropey + 0.34, BZ, BZ + 0.9, bottom=True)
+    for zz in (BZ + 0.12, BZ + 0.66):
+        bx('zelazo', -0.33, 0.33, ropey - 0.37, ropey + 0.37, zz, zz + 0.1)
+    cyl('zelazo', (0, ropey, BZ + 0.45), 0.1, 0.7, 6, rot=(0, math.pi / 2, 0))
+    tube('zelazo', (0, ropey, BZ), (0, ropey, BZ - 0.3), 0.08, 5)
+    hc = Vector((0, ropey + 0.2, BZ - 0.55))
+    hp = [(0, ropey, BZ - 0.3)] + [(0, hc.y - 0.2 * math.cos(a), hc.z - 0.2 * math.sin(a))
+                                    for a in (0.0, 0.8, 1.6, 2.4, 3.2)] + [(0, hc.y + 0.24, hc.z + 0.12)]
+    path_tube('zelazo', hp, 0.07, 4)
+    hook = Vector((0, ropey + 0.05, hook_z))
+    crate6(0, ropey, CT - CS, (CS, CS, CS), 0.0, m='deski_z6')
+    # two-leg sling: one rope from the hook to each side (X) of the lid, then down the side under the crate
+    for sx in (-1, 1):
+        path_tube('lina', [tuple(hook), (sx * 0.95, ropey, CT + 0.08), (sx * 1.06, ropey, CT - 0.3),
+                           (sx * 1.06, ropey, CT - CS - 0.04)], 0.06, 4)
+    bx('lina', -1.06, 1.06, ropey - 0.06, ropey + 0.06, CT - CS - 0.1, CT - CS - 0.0, bottom=True)
+    path_tube('lina', [(0, wc.y + 0.05, wc.z + 0.65), tuple(root + d * 4.0 + nrm * (JT / 2 + 0.08)),
+                       tuple(root + d * 1.3 + nrm * (JT / 2 + 0.08)), (-0.72, -0.66, 5.8), (-0.72, -0.1, 2.4),
+                       (-0.6, 1.55, 1.72)], 0.07, 4)
+    for sx in (-1, 1):
+        bx(W2, sx * 1.0 - 0.16, sx * 1.0 + 0.16, 1.35, 1.75, 0.0, 1.95)
+        beam(W2, (sx * 1.0, 0.95, 0.0), (sx * 1.0, 1.4, 1.2), 0.2, 0.2, up=(1, 0, 0))
+    bx(W2, -1.2, 1.2, 1.35, 1.75, 0.0, 0.25)
+    cyl(W, (0, 1.55, 1.35), 0.36, 1.7, 8, rot=(0, math.pi / 2, 0))
+    for xx in (-0.55, -0.3):
+        lathe('lina', (xx, 1.55, 1.35), [(0.4, -0.06), (0.4, 0.06)], 8, False, False, rot=(0, math.pi / 2, 0))
+    for sx in (-1, 1):
+        beam('zelazo', (sx * 1.25, 1.55, 1.35), (sx * 1.25, 1.55 + 0.45 * sx, 1.35 + 0.45), 0.08, 0.08)
+        beam('zelazo', (sx * 1.25, 1.55 + 0.45 * sx, 1.8), (sx * 1.55, 1.55 + 0.45 * sx, 1.8), 0.07, 0.07)
+    S0, S1, T0, T1, H = -1.9, 1.9, 2.4, 5.0, 2.6
+    for (p, q) in (((S0, T0), (S1, T0)), ((S1, T0), (S1, T1)), ((S1, T1), (S0, T1)), ((S0, T1), (S0, T0))):
+        put('deski_ciemne', [(p[0], p[1], 0), (q[0], q[1], 0), (q[0], q[1], H), (p[0], p[1], H)], [[0, 1, 2, 3]])
+    for (x, y) in ((S0, T0), (S1, T0), (S1, T1), (S0, T1)):
+        bx('belki', x - 0.15, x + 0.15, y - 0.15, y + 0.15, 0.0, H)
+    for x, side in ((S0, -1), (S1, 1)):
+        tri = [(x, T0, H), (x, T1, H), (x, (T0 + T1) / 2, H + 1.5)]
+        put('deski_ciemne', tri, [[0, 1, 2]] if side > 0 else [[2, 1, 0]])
+    rise, half = 1.5, (T1 - T0) / 2 + 0.4
+    Lr = math.hypot(half, rise)
+    a_ = math.atan2(rise, half)
+    for s in (-1, 1):
+        box('dachowka', (0, (T0 + T1) / 2 + s * half / 2, H + rise / 2 + 0.08), (S1 - S0 + 0.8, Lr, 0.2), (-s * a_, 0, 0))
+    box('belki', (0, (T0 + T1) / 2, H + rise + 0.12), (S1 - S0 + 0.95, 0.3, 0.26))
+    bx('drzwi', 0.1, 1.2, T0 - 0.06, T0 - 0.02, 0.0, 2.1)
+    bx('belki', 0.0, 1.3, T0 - 0.1, T0 - 0.02, 2.1, 2.3)
+    bx('belki', -1.75, -1.15, T0 - 0.5, T0, 1.95, 2.08, bottom=True)
+    lantern(-1.45, T0 - 0.25, 2.08, 0.75)
+    # goods at the foot: stack of four crates (2 + 1 on the +X side, 1 on -X) and a barrel
+    crate6(2.05, -0.85, 0.0, (1.4, 1.4, 1.2), 0.08)
+    crate6(2.0, 0.65, 0.0, (1.3, 1.3, 1.1), -0.06, m='deski_ciemne')
+    crate6(2.05, -0.15, 1.2, (1.15, 1.15, 1.0), 0.18, m='deski_z6')
+    crate6(-2.0, -0.7, 0.0, (1.2, 1.2, 1.05), -0.12, m='deski_ciemne')
+    barrel(-2.15, 0.75, 0.0, 1.5, 0.6)
+
+
+def pachol(x, y, h=1.5, r=0.6):
+    """Squat timber bollard 1.2 across, 1.5 tall: a neck under a mushroom collar, domed top; no roof, no holes."""
+    lathe('pachol', (x, y, 0), [(r * 1.04, -0.2), (r, 0.1), (r * 0.97, h * 0.62), (r * 0.86, h * 0.72),
+                                (r * 0.86, h * 0.8), (r * 1.3, h * 0.86), (r * 1.3, h * 0.93), (r * 1.05, h),
+                                (0.0, h + 0.06)], 10, cap0=False)
+    lathe('mokre', (x, y, 0), [(r * 1.07, -0.2), (r * 1.04, 0.16)], 10, False, False)
+    lathe('zelazo', (x, y, 0), [(r * 1.0, h * 0.3), (r * 1.0, h * 0.4)], 10, False, False)
+    bx('kamien', x - 0.95, x + 0.95, y - 0.95, y + 0.95, -0.1, 0.08)
+
+
+def m_slupki_v6():
+    """Three squat mushroom bollards in a row (X), rope turns on each neck, rope swags (sag 0.5) between them, a coil
+    on the ground and a lead over the edge towards the water (-Y)."""
+    xs = [-3.6, 0.0, 3.6]
+    H = 1.5
+    for x in xs:
+        pachol(x, 0.0, H)
+    zn = H * 0.76
+    for i in range(2):
+        rope((xs[i] + 0.55, 0, zn), (xs[i + 1] - 0.55, 0, zn), 0.5, 0.09, 8)
+    for x in xs:
+        wrap((x, 0.0), 0.56, zn - 0.17, 2, 0.24)
+    path_tube('lina', [(3.6, -0.58, zn - 0.1), (3.7, -1.3, 0.45), (3.75, -2.1, 0.0), (3.8, -2.6, -0.9)], 0.1, 4)
+    coil(-1.8, 1.5, 0.0, 0.8, 3)
+    beam('belki', (-5.2, -1.15, 0.18), (5.2, -1.15, 0.18), 0.4, 0.36, up=(0, 0, 1))
+    bucket(1.8, 1.3, 0.0, 0.4, 0.65)
+
+
 
 V_MODELS = {
     '1': [('pomost', 'Pomost na palach', m_pomost_v1), ('schody', 'Kamienne schody do wody', m_schody_v1),
@@ -2304,6 +2641,9 @@ V_MODELS = {
     '5': [('pomost', 'Pomost z poręczą i kładką', m_pomost_v5), ('schody', 'Kamienne schody do wody', m_schody_v5),
           ('lodz', 'Barka z daszkiem', m_lodz_v5), ('zuraw', 'Żuraw słupowy na krawędzi', m_zuraw_v5),
           ('slupki', 'Słupki cumownicze', m_slupki_v1)],
+    '6': [('pomost', 'Pomost z poręczą i kładką', m_pomost_v6), ('schody', 'Kamienne schody do wody', m_schody_v6),
+          ('lodz', 'Barka z ławkami', m_lodz_v6), ('zuraw', 'Żuraw słupowy na krawędzi', m_zuraw_v6),
+          ('slupki', 'Pachoły cumownicze', m_slupki_v6)],
 }[VAR]
 
 # set layout for the renders and the combined GLB: (x, y, z, yaw); river = Y < 0, quay top Z 4 at Y > 0 (x < 6)
@@ -2318,6 +2658,8 @@ LAYOUT = {
           'zuraw': (-23.6, 8.0, 4.0, 0.0), 'slupki': (-35.0, 1.3, 4.0, 0.0)},
     '5': {'schody': (-4.0, -5.5, 0.0, 0.0), 'pomost': (16.0, -5.0, 0.0, 0.0), 'lodz': (-21.5, -6.4, 0.0, math.pi / 2),
           'zuraw': (-18.0, 1.6, 4.0, 0.0), 'slupki': (-35.0, 1.3, 4.0, 0.0)},
+    '6': {'schody': (-2.0, -5.5, 0.0, 0.0), 'pomost': (15.0, -10.0, 0.0, 0.0), 'lodz': (-15.0, -6.6, 0.0, math.pi / 2),
+          'zuraw': (-15.0, 1.6, 4.0, 0.0), 'slupki': (-27.0, 1.4, 4.0, 0.0)},
 }[VAR]
 if V2:
     pass
@@ -2332,6 +2674,8 @@ if VAR == '4':
     zx, zy, zz, zr = LAYOUT['zuraw']
     LAYOUT['zuraw'] = (zx, ZURAW_BACK, zz, zr)
     print('ZURAW rope local y %.2f -> pivot %.2f behind the quay edge' % (ZURAW_ROPE_Y, ZURAW_BACK))
+if VAR == '6':
+    print('ZURAW v6 rope local y %.2f -> %.2f past the quay edge' % (ZURAW6['rope_y'], -ZURAW6['rope_y'] - 1.6))
 if VAR == '5':
     print('ZURAW v5 rope local y %.2f -> %.2f past the quay edge (pivot 1.6 behind it)' % (ZURAW5['rope_y'],
                                                                                           -ZURAW5['rope_y'] - 1.6))
@@ -2471,7 +2815,7 @@ if RENDERS:
         """Quay (x < 6): flat Z 4 behind the wall line y = 0, riverbed below. Beach (x > 9): slope from the water up
         to Z 4 at y ~ 13. Far bank (y < -58) rises; hills beyond both banks."""
         quay = 4.0 if y > 0.0 else -3.0
-        beach = max(-3.0, min(4.0, -0.9 + (y + 4.5) * 0.36))
+        beach = max(-3.0, min(4.0, -0.9 + (y + (4.5 if VAR != '6' else -1.3)) * 0.36))
         k = smooth(6.0, 9.5, x)
         h = quay * (1 - k) + beach * k
         far = smooth(-58.0, -70.0, y) * (4.5 + 3.0 * noise.noise(Vector((x * 0.03, y * 0.03, 1.0))))
@@ -2529,8 +2873,8 @@ if RENDERS:
     wn = wm.node_tree
     wb = wn.nodes['Principled BSDF']
     wb.inputs['Base Color'].default_value = (*srgb('#17585F'), 1)
-    wb.inputs['Roughness'].default_value = 0.06
-    wb.inputs['Specular IOR Level'].default_value = 0.6
+    wb.inputs['Roughness'].default_value = 0.06 if VAR != '6' else 0.2
+    wb.inputs['Specular IOR Level'].default_value = 0.6 if VAR != '6' else 0.35
     wnz = wn.nodes.new('ShaderNodeTexNoise')
     wnz.inputs['Scale'].default_value = 1.4
     wtc = wn.nodes.new('ShaderNodeTexCoord')
@@ -2640,6 +2984,8 @@ if RENDERS:
 
     for k in range(6):
         x = -60 + k * 13.5 + rr.uniform(-1, 1)
+        if VAR == '6' and k in (3, 4):  # v6: a gap behind the crane (a lane down to the quay) so it reads on the sky
+            continue
         neighbour(x, 20.5 + rr.uniform(-1, 1), 4.0, 12.0, 12.0, rr.uniform(15, 20), 0, k % 2 == 0)
     for k in range(3):
         x = 22 + k * 14 + rr.uniform(-1, 1)
@@ -2683,7 +3029,7 @@ if RENDERS:
         ld.energy = energy
         ld.color = color
         if kind == 'SUN':
-            ld.angle = math.radians(3)
+            ld.angle = math.radians(3 if VAR != '6' else 16)
         else:
             ld.shadow_soft_size = size
         ob = link_ren(bpy.data.objects.new('L', ld))
@@ -2692,7 +3038,7 @@ if RENDERS:
             ob.rotation_euler = rot
         return ob
 
-    for x in ((-50.0, -8.0, 30.0) if VAR != '5' else (-50.0, -32.0, 30.0)):
+    for x in ((-50.0, -8.0, 30.0) if VAR not in ('5', '6') else (-50.0, -32.0, 30.0)):
         y = 11.0
         z0 = 4.0 if x < 6 else terrain_h(x, y)
         bm = bmesh.new()
@@ -2713,6 +3059,8 @@ if RENDERS:
         a, b = Vector((-31.0, 0.9, 5.9)), Vector((-27.7, -3.75, 1.9))
     elif VAR == '5':
         a, b = Vector((-31.0, 0.9, 5.9)), Vector((-27.2, -6.4, 1.9))
+    elif VAR == '6':
+        a, b = Vector((-23.4, 0.85, 5.05)), Vector((-21.2, -6.6, 1.35))
     elif not V2:
         a, b = Vector((-29.0, 1.0, 5.9)), Vector((-26.3, -4.3, 1.6))
     else:
@@ -2732,7 +3080,7 @@ if RENDERS:
     for name, pts in LIGHTS.items():
         par = PARENTS[name]
         for p in pts:
-            light('POINT', tuple(par.matrix_world @ p), 120, WARM, 0.25)
+            light('POINT', tuple(par.matrix_world @ p), 120 if VAR != '6' else 55, WARM, 0.25 if VAR != '6' else 0.6)
 
     world = bpy.data.worlds.new('sky')
     sc.world = world
@@ -2780,6 +3128,10 @@ if RENDERS:
         SHOTS['1'] = dict(loc=(-4.0, -18.0, 2.4), target=(-16.0, 0.0, 9.5), lens=19)
         SHOTS['2'] = dict(loc=(-24.0, -21.0, 13.0), target=(0.0, -3.0, 1.5), lens=27)
         SHOTS['3'] = dict(loc=(2.0, 14.0, 7.5), target=(-16.0, -4.0, 9.0), lens=22)
+    if VAR == '6':
+        SHOTS['1'] = dict(loc=(-26.0, -33.0, 9.0), target=(-4.0, -2.0, 6.8), lens=22)
+        SHOTS['2'] = dict(loc=(-22.0, -26.0, 15.0), target=(0.0, -3.0, 1.5), lens=26)
+        SHOTS['3'] = dict(loc=(-6.0, -24.0, 1.6), target=(-15.0, -3.0, 11.0), lens=24)
     if arg('--cam'):          # debug view: --cam x,y,z,tx,ty,tz,lens --render c
         c = [float(v) for v in arg('--cam').split(',')]
         SHOTS['c'] = dict(loc=tuple(c[:3]), target=tuple(c[3:6]), lens=c[6])

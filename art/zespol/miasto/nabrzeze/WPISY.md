@@ -169,3 +169,41 @@ Pliki: `v5_pomost.glb`, `v5_schody.glb`, `v5_lodz.glb` (barka jak v4), `v5_zuraw
 łódź (1.10, 2.09, 4.90); żuraw: latarnia przy drzwiach budy (−1.45, 2.36, −2.15).
 Kolizje v5: słup, stopa, buda, skrzynie u stopy kolidują; wysięgnik, koło, lina, bloczek, hak i wisząca skrzynia
 `CanCollide = false`. Pomost: poręcz i kładka kolidują.
+
+## v6 (R11, poprawki krytyka v5: bez krzyży, żuraw ze skrzynią na zawiesiu, pachoły-grzybki, jaśniejsza barka)
+
+Pliki: `v6_pomost.glb`, `v6_schody.glb`, `v6_lodz.glb`, `v6_zuraw.glb`, `v6_slupki.glb`, `v6.glb` (montaż),
+`v6_1..3.png`, `v6_karta.jpg` (`python3 art/zespol/miasto/nabrzeze/build.py --variant 6 --render 1,2,3 --samples 32`;
+karta: `python3 .../karta.py 6`). Pivoty, osie i nazwy siatek jak w v5.
+
+- **Skrzynie (cały zestaw)**: nowa skrzynia `crate6`: obręcze góra / środek / dół i dwie równoległe listwy na wieku;
+  żadnych ukośnych listew ani krzyży (łódź, żuraw, pomost).
+- **Żuraw**: drewno `drewno_z6` Wood `#6E5238` / `drewno_z6b` `#604731`, 2 żelazne obręcze na słupie (Z 2.9 i 8.7).
+  Na linie bloczek, hak i skrzynia 2 × 2 × 2 (`deski_z6` WoodPlanks `#8A6B4B`) na zawiesiu z dwóch lin (po jednej na
+  bok X, pod dnem listwa z liny); wierzch skrzyni 3.5 pod głowicą wysięgnika, oś liny 8.4 od osi słupa (lokalne Y −8.38,
+  6.8 za krawędzią nabrzeża). U stopy stos 4 skrzyń (2 + 1 na górze po +X, 1 po −X) i beczka.
+- **Pachoły** (`v6_slupki.glb`): 3 przysadziste walce Ø 1.2 × 1.5 (`pachol` Wood `#5A4838`) z szyjką i kołnierzem-grzybkiem
+  Ø 1.56, zaokrąglony wierzch, mokra stopa, żelazna obręcz, kamienna płyta; na każdej szyjce 2 zwoje liny, liny między
+  nimi zwisają 0.5; zwój na ziemi i lina przez krawędź.
+- **Łódź**: burty `deski_l` `#76593F` / `deski_l2` `#86684A`, wnętrze `deski_l3` `#6A5039` (1–2 tony jaśniej); 2 ławki
+  poprzeczne (Y −3.9 i −0.1, Z 0.64), drąg wzdłuż burty +X, wiosło na ławkach po −X, pokładzik dziobowy ze zwojem liny;
+  latarnia na słupku przeniesiona na −X.
+- **Schody**: każdy kamień w jednym z 3 tonów (stopnice `#757675` / `#6C6D6C` / `#636463`, czoła `#5A5C5B` / `#525453` /
+  `#4B4D4C`, nigdy dwa takie same obok siebie), faza 0.1; mokry pas `kamien_wet6` Slate `#383A3A` od Z 0 do 0.5
+  (podest, dolny stopień, murki), bez pasa glonów.
+- **Pomost**: model jak v5; w montażu przesunięty w rzekę (cały pomost nad wodą, pale w wodzie, przyczółek kładki na linii
+  brzegu). W grze stawiać pomost tak, by teren pod pokładem był < Z 0.
+- Rendery: miękkie słońce (kąt 16°), woda mniej lustrzana, słabsze światła latarni; bez twardych jasnych klinów.
+
+| v | model | trójkąty | siatki | obwiednia X × Y (Blender) | Z |
+|---|---|---|---|---|---|
+| 6 | pomost | 2157 | 19 | −4.78..4.85 × −8.42..10.90 | −2.0..7.2 |
+| 6 | schody | 1327 | 15 | −5.17..5.17 × −6.81..7.18 | −2.2..7.25 |
+| 6 | lodz | 1542 | 16 | −2.11..2.11 × −6.23..6.92 | −0.45..2.72 |
+| 6 | zuraw | 1246 | 16 | −2.75..2.85 × −9.42..5.47 | −0.04..13.07 |
+| 6 | slupki | 1421 | 7 | −5.20..5.20 × −2.69..2.26 | −0.95..1.56 |
+
+Światła v6 (lokalne Roblox x, y, z; 0 PointLight w GLB): pomost (4.35, 6.54, 7.35); schody (4.45, 6.59, −6.40);
+łódź (−1.00, 2.09, 4.75); żuraw: latarnia przy drzwiach budy (−1.45, 2.36, −2.15).
+Kolizje v6: jak v5; wisząca skrzynia, zawiesie, lina, bloczek i hak `CanCollide = false`; pachoły kolidują (walec),
+liny między nimi nie.
