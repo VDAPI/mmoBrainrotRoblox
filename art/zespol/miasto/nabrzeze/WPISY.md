@@ -207,3 +207,41 @@ karta: `python3 .../karta.py 6`). Pivoty, osie i nazwy siatek jak w v5.
 łódź (−1.00, 2.09, 4.75); żuraw: latarnia przy drzwiach budy (−1.45, 2.36, −2.15).
 Kolizje v6: jak v5; wisząca skrzynia, zawiesie, lina, bloczek i hak `CanCollide = false`; pachoły kolidują (walec),
 liny między nimi nie.
+
+## v7 (R11, poprawki krytyka v6: krzyż na przyczółku, zawiesie w V, ciągłe policzki schodów, spłowiały pokład)
+
+Pliki: `v7_pomost.glb`, `v7_schody.glb`, `v7_lodz.glb`, `v7_zuraw.glb`, `v7_slupki.glb`, `v7.glb` (montaż),
+`v7_1..3.png`, `v7_zblizenie.png` (zbliżenie przyczółka), `v7_karta.jpg`
+(`python3 art/zespol/miasto/nabrzeze/build.py --variant 7 --render 1,2,3 --samples 32`; karta: `python3 .../karta.py 7`).
+Pivoty, osie, układ montażu, kamery i światła renderu jak w v6; łódź i pachoły bez zmian (funkcje v6).
+
+- **Krzyż (v6_1, x 830 y 490)**: to nie był przedmiot, tylko świecące spoiny kamiennego przyczółka kładki pomostu.
+  Przyczółek v5/v6 był pusty w środku (same lica bloków `stone_course(face_only=True)` ze spoinami 0.06), więc światło
+  ulicznej latarni renderu przechodziło przez pionową spoinę i spoinę warstwy: jasny „pręt z poprzeczką”. v7: pełny
+  rdzeń `kamien_ciemny` (5.92 × 2.36, Z −1.6..1.9) za licami; na zbliżeniu spoiny są ciemne.
+- **Żuraw**: koło na końcu wysięgnika 1.5× (r 0.93, jasne `blok_z`), wąskie policzki 0.8, żeby koło było widać; jedna
+  lina do bloczka, hak J szer. 0.6 w płaszczyźnie XZ, z dna haka dwa cięgna w V do dwóch przeciwległych górnych rogów
+  skrzyni 2 × 2 × 2 (żelazne okucia na rogach), bez lin bocznych i pod dnem. Wierzch skrzyni 4.4 pod głowicą, lina
+  8.8 od osi słupa (7.2 za krawędzią nabrzeża).
+- **Schody**: bieg 8 szer., zejście 4 (Z 4 → podest Z 0.4 → mokry stopień). Po każdej stronie jeden ciągły policzek
+  0.8 (`kamien_pol` Slate `#4F5150`) z czapką `kamien_polk` `#6F706E`: płaski nad górnym podestem (Z 4.6), skos 0.4
+  (= nachylenie biegu, 0.6 nad noskami), płaski nad podestem przy wodzie (Z 1.0); mokry pas Z 0..0.5 na licu.
+  Słupki na policzkach u góry, latarnia na +X. Podest przy wodzie w 3 tonach `#8A8B88` / `#82837F` / `#7A7B78`
+  (2 tony jaśniej od stopnic), tylko jego czoło mokre.
+- **Pomost**: pokład spłowiały szary `deski_p` WoodPlanks `#867D70`, co 3–4 deska na przemian `deski_pj` `#948B7D` /
+  `deski_pc` `#776E62`; pale (nad wodą), oczepy, legary, zastrzały, słup latarni i drabina ciemne `pal` Wood `#33261C`;
+  ciemna belka czołowa w poprzek końca od wody (Y −8.32..−7.98, Z 0.78..1.36). Drobnica tylko w jednej grupie przy
+  końcu od lądu (+X): 2 beczki, 2 skrzynie w stosie, zwój liny; usunięte wiadro, kosz z rybami, zwój na końcu od wody.
+
+| v | model | trójkąty | siatki | obwiednia X × Y (Blender) | Z |
+|---|---|---|---|---|---|
+| 7 | pomost | 2000 | 20 | −4.75..4.89 × −8.62..10.90 | −2.0..7.2 |
+| 7 | schody | 915 | 18 | −5.02..5.02 × −6.80..7.26 | −2.2..7.12 |
+| 7 | lodz | 1542 | 16 | −2.11..2.11 × −6.23..6.92 | −0.45..2.72 |
+| 7 | zuraw | 1266 | 16 | −2.75..2.85 × −9.87..5.47 | −0.04..13.47 |
+| 7 | slupki | 1421 | 7 | −5.20..5.20 × −2.69..2.26 | −0.95..1.56 |
+
+Światła v7 (lokalne Roblox x, y, z; 0 PointLight w GLB): pomost (4.29, 6.54, 7.38); schody (4.40, 6.46, −6.40);
+łódź (−1.00, 2.09, 4.75); żuraw (−1.45, 2.36, −2.15).
+Kolizje v7: jak v6; policzki schodów kolidują (prosty klin), zawiesie, hak, bloczek, lina i wisząca skrzynia
+`CanCollide = false`.
