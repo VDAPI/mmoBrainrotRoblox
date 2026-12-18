@@ -509,7 +509,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_warcamp",
-		objectives = { { type = "kill", n = 26, monster = "ashOrc", area = "ashen_warcamp" } },
+		objectives = { { type = "kill", n = 18, monster = "ashOrc", area = "ashen_warcamp" } },
 		reward = { exp = 36830, gold = 212, marks = 6 },
 	},
 	{
@@ -541,7 +541,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_warcamp",
-		objectives = { { type = "kill", n = 27, monster = "ashOrc", area = "ashen_warcamp" } },
+		objectives = { { type = "kill", n = 19, monster = "ashOrc", area = "ashen_warcamp" } },
 		reward = { exp = 41322, gold = 224, marks = 7 },
 	},
 	{
@@ -559,7 +559,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_warcamp",
-		objectives = { { type = "kill", n = 27, monster = "ashOrc", area = "ashen_warcamp" } },
+		objectives = { { type = "kill", n = 19, monster = "ashOrc", area = "ashen_warcamp" } },
 		reward = { exp = 44453, gold = 232, marks = 7 },
 	},
 	{
