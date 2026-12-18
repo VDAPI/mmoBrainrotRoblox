@@ -26,6 +26,7 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VER = sys.argv[1] if len(sys.argv) > 1 else 'v1'
 V2 = VER == 'v2'
+V3 = VER == 'v3'   # v3 = v1 refined after the critic's notes (R10)
 ARGS = sys.argv[2:]
 
 
@@ -81,6 +82,14 @@ MT = {
     'Moss': ('mech', 'Grass', '#46603A', 1.0),
     'Flower': ('kwiaty', 'SmoothPlastic', '#B5524A', 0.8),
 }
+if V3:   # critic R10: thatch ~2 tones darker and less saturated, brighter cottage plaster and door, lighter axe
+    MT.update({'Thatch': ('strzecha', 'Fabric', '#8A7350', 0.97),
+               'ThatchD': ('strzecha_kalenica', 'Fabric', '#574A37', 0.97),
+               'Steel': ('stal', 'SmoothPlastic', '#9A9A9A', 0.4),
+               'Moss': ('mech', 'Grass', '#587A42', 1.0),
+               'Green': ('rosliny', 'Grass', '#557A44', 0.97),
+               'PlasterC': ('tynk', 'Plaster', '#E4DAC3', 0.95),
+               'DoorC': ('drzwi', 'WoodPlanks', '#6E5038', 0.85)})
 MATS = {}
 
 
@@ -366,6 +375,22 @@ def stones(u0, u1, z0, z1, seed, out=0.16, keys=('Stone', 'StoneL'), dens=0.55, 
 
 
 # ---------------------------------------------------------------- roof helpers (ridge along local x)
+def moss_bm(ls, lc, rr, th=0.09):
+    """Moss strip lying along a roof batten: long (ls, local x) and narrow (lc, local y), slightly raised, ragged."""
+    bm = bmesh.new()
+    pr = [(-0.5, 0.0), (-0.3, -0.5), (0.05, -0.42), (0.32, -0.5), (0.5, 0.0), (0.28, 0.5), (-0.05, 0.4), (-0.34, 0.5)]
+    top = [bm.verts.new((p * ls * rr.uniform(0.9, 1.05), q * lc * rr.uniform(0.75, 1.1), th)) for p, q in pr]
+    bot = [bm.verts.new((p * ls, q * lc, -0.02)) for p, q in pr]
+    bm.faces.new(top)
+    n = len(pr)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    return bm
+
+
 def slope_z(c, c0, c1, zw, tp):
     """Underside height of a gable roof at cross coordinate c (walls at c0, c1, eave height zw)."""
     cm = (c0 + c1) / 2
@@ -403,12 +428,19 @@ def gable_roof(s0, s1, c0, c1, zw, pitch, over, t, key, edge, axis='x', sag=0.0,
             cc = ce + (cm - ce) * fc
             zz = ze + (zr - ze) * fc + dt + 0.03
             ang = sg * pitch
-            bm = bmesh.new()
-            nn = 7
-            vs = [bm.verts.new((math.cos(2 * math.pi * i / nn) * ls / 2 * rr.uniform(0.6, 1.1),
-                                math.sin(2 * math.pi * i / nn) * lc / 2 * rr.uniform(0.6, 1.1), 0.0)) for i in range(nn)]
-            bm.faces.new(vs)
-            if axis == 'x':
+            bm = moss_bm(ls, lc, rr) if V3 else bmesh.new()
+            if not V3:
+                nn = 7
+                vs = [bm.verts.new((math.cos(2 * math.pi * i / nn) * ls / 2 * rr.uniform(0.6, 1.1),
+                                    math.sin(2 * math.pi * i / nn) * lc / 2 * rr.uniform(0.6, 1.1), 0.0))
+                      for i in range(nn)]
+                bm.faces.new(vs)
+            if V3 and axis == 'x':   # long side along the battens, lying in the slope
+                xform(bm, (sc, cc, zz), (-ang, 0, 0))
+            elif V3:
+                bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.pi / 2, 4, 'Z'), verts=bm.verts)
+                xform(bm, (cc, sc, zz), (0, ang, 0))
+            elif axis == 'x':
                 xform(bm, (sc, cc, zz), (ang, 0, 0))
             else:
                 xform(bm, (cc, sc, zz), (0, -ang, math.pi / 2))
@@ -607,6 +639,16 @@ def sign(x, y, z, length=2.4, yaw=-math.pi / 2):
         bx = length * 0.62
         for s in (-0.45, 0.45):
             cbox((0.06, 0.06, 0.4), (bx + s, 0, -0.33), 'Metal')
+        if V3:   # bigger board, axe 1.5x with a light steel head (#9A9A9A)
+            cbox((2.0, 0.12, 1.5), (bx, 0, -1.2), 'WoodL')
+            cbox((2.15, 0.16, 0.12), (bx, 0, -0.44), 'Beam')
+            cbox((2.15, 0.16, 0.12), (bx, 0, -1.96), 'Beam')
+            for sd in (-1, 1):
+                beam((bx - 0.75, sd * 0.09, -1.8), (bx + 0.55, sd * 0.09, -0.7), 0.09, 0.15, 'Beam', drop=('-x', '+x'))
+                prism([(0.0, 0.0), (0.54, -0.2), (0.64, 0.52), (0.0, 0.34)], sd * 0.07, sd * 0.13, 'y', 'Steel')
+                for o in CUR['parts']['Steel'][-1:]:
+                    o.data.transform(Matrix.Translation((bx + 0.33, 0, -1.08)))
+            return
         cbox((1.4, 0.12, 1.05), (bx, 0, -1.05), 'WoodL')
         cbox((1.55, 0.16, 0.12), (bx, 0, -0.5), 'Beam')
         for sd in (-1, 1):   # broad axe: handle diagonal, head as a flared blade
@@ -619,13 +661,73 @@ def sign(x, y, z, length=2.4, yaw=-math.pi / 2):
 # ================================================================ COTTAGE
 def cottage_v1():
     x0, x1, y0, y1 = -3.4, 2.95, -3.0, 4.6
-    zp, zw = 0.7, 5.0
+    zp, zw = 0.7, (5.8 if V3 else 5.0)
+    dz = zw - 5.0
     pitch = math.radians(50)
     tp = math.tan(pitch)
     yc, half = (y0 + y1) / 2, (y1 - y0) / 2
     zr = zw + half * tp
     bb(x0 - 0.12, x1 + 0.12, y0 - 0.12, y1 + 0.12, -0.5, zp, 'Stone', drop=('-z',))
     prism([(y0, zp), (y1, zp), (y1, zw), (yc, zr), (y0, zw)], x0, x1, 'x', 'Plaster')
+    if V3:
+        dt = cottage_thatch_v3(x0, x1, y0, y1, zw, pitch)
+    else:
+        dt = cottage_thatch_v1(x0, x1, y0, y1, zw, pitch)
+    cottage_body_v1(x0, x1, y0, y1, zp, zw, dz, pitch, dt)
+
+
+def cottage_thatch_v3(x0, x1, y0, y1, zw, pitch):
+    """Thatch in three stepped courses per slope (thick butts), front eave high (z ~5) so the walls show,
+    a ridge roll held by thin hazel liggers and wrapped binding bands (no pegs sticking up), moss strips along
+    the eave roll and under the ridge."""
+    tp = math.tan(pitch)
+    yc, half = (y0 + y1) / 2, (y1 - y0) / 2
+    zr = zw + half * tp
+    t = 0.7
+    dt = t / math.cos(pitch)
+    xa, xb = x0 - 0.35, x1 + 0.35
+    rr = random.Random(3)
+    for sg in (-1, 1):
+        ov = 0.65 if sg < 0 else 1.0
+        ce, ze = yc + sg * (half + ov), zw - ov * tp
+        fs = (0.0, 0.36, 0.69, 1.0)
+        for i in range(3):   # course i: lower edge stands proud (butt), upper edge tucks under the next course
+            ca, cb = ce + (yc - ce) * fs[i], ce + (yc - ce) * fs[i + 1]
+            za, zb = ze + (zr - ze) * fs[i], ze + (zr - ze) * fs[i + 1]
+            butt = 0.42 - 0.08 * i
+            pts = [(ca, za - 0.05), (cb, zb), (cb, zb + dt), (ca + sg * 0.12, za + dt + butt)]
+            prism(pts, xa + 0.05 * i, xb - 0.05 * i, 'x', 'Thatch', n=3, sag=0.12)
+        # rolled eave
+        prism([(ce + sg * 0.1, ze + dt * 0.5 - 0.42), (ce + sg * 0.45, ze + dt * 0.5),
+               (ce + sg * 0.1, ze + dt * 0.5 + 0.5), (ce - sg * 0.35, ze + dt * 0.5)],
+              x0 - 0.45, x1 + 0.45, 'x', 'ThatchD', n=3, sag=0.12)
+        for xe in (xa, xb):   # rolled rake edges
+            seg((xe, ce, ze + dt * 0.5 + 0.2), (xe, yc, zr + dt * 0.6 + 0.2), 0.34, 'ThatchD', segs=5, caps=False)
+        # moss strips along the eave roll and under the ridge (~1.2 x 0.3)
+        for fx, fc, ls in ((0.16, 0.05, 1.4), (0.58, 0.04, 1.1), (0.82, 0.06, 1.3), (0.3, 0.9, 1.3), (0.7, 0.92, 1.0)):
+            if sg < 0 and fc < 0.5 and fx > 0.5:
+                continue   # keep the front eave over the window clean
+            sc = xa + (xb - xa) * fx
+            cc = ce + (yc - ce) * fc
+            zz = ze + (zr - ze) * fc + dt + (0.42 if fc < 0.5 else 0.05) - 0.12 * math.sin(math.pi * fx)
+            bm = moss_bm(ls, 0.34, rr)
+            xform(bm, (sc, cc + sg * 0.08, zz), (-sg * pitch, 0, 0))
+            link(bm, 'Moss')
+    # ridge roll, liggers along its foot, binding bands around it
+    zrr = zr + dt - 0.1
+    seg((x0 - 0.55, yc, zrr), (x1 + 0.55, yc, zrr), 0.62, 'ThatchD', segs=6)
+    for sg in (-1, 1):
+        seg((x0 - 0.45, yc + sg * 0.56, zrr - 0.3), (x1 + 0.45, yc + sg * 0.56, zrr - 0.3), 0.07, 'Beam', segs=4)
+    for k in range(5):
+        xx = x0 - 0.2 + k * (x1 - x0 + 0.4) / 4
+        seg((xx - 0.075, yc, zrr), (xx + 0.075, yc, zrr), 0.66, 'Beam', segs=6, caps=False)
+    return dt
+
+
+def cottage_thatch_v1(x0, x1, y0, y1, zw, pitch):
+    tp = math.tan(pitch)
+    yc, half = (y0 + y1) / 2, (y1 - y0) / 2
+    zr = zw + half * tp
     # thatch: thick slabs with a sagging ridge, rolled eaves and rakes, a ridge roll with binding pegs
     t = 0.95
     zr_, dt = gable_roof(x0 - 0.35, x1 + 0.35, y0, y1, zw, pitch, 1.0, t, 'Thatch', None, axis='x', sag=0.14,
@@ -650,6 +752,13 @@ def cottage_v1():
     for k in range(6):
         xx = x0 - 0.3 + k * (x1 - x0 + 0.6) / 5
         cbox((0.22, 1.5, 0.22), (xx, yc, zr + dt + 0.18), 'Beam', rot=(0, 0, 0))
+    return dt
+
+
+def cottage_body_v1(x0, x1, y0, y1, zp, zw, dz, pitch, dt):
+    tp = math.tan(pitch)
+    yc, half = (y0 + y1) / 2, (y1 - y0) / 2
+    zr = zw + half * tp
     # eyebrow dormer over the door with a lit attic window
     xd, wd = -0.45, 2.3
     yf = y0 + 0.9
@@ -674,14 +783,18 @@ def cottage_v1():
         post(-1.85, zp, zw - 0.2)
         post(0.95, zp, zw - 0.2)
         rail(0.95, x1, 2.05, w=0.32)
-        rail(0.95, x1, 3.85, w=0.32)
+        rail(0.95, x1, 3.85 + dz * 0.5, w=0.32)
         rail(x0, -1.85, 2.6, w=0.32)
-        brace((-3.1, 2.75), (-2.05, 4.6))
-        door(-0.45, 2.0, 3.75, z0=0.4)
+        brace((-3.1, 2.75), (-2.05, 4.6 + dz))
+        door(-0.45, 2.0, 3.95 if V3 else 3.75, z0=0.4)
         bb(-1.7, 0.8, -0.95, 0.0, -0.3, 0.4, 'StoneL', drop=('-z',))
         lantern(1.2, 3.35)
         window(1.9, 2.25, 1.0, 1.4, shutters=False, bars=1, sill=True)
-        bench(-3.2, -2.1)
+        if V3:   # deeper bench in light wood with a bucket on it, readable from the game camera
+            bench(-3.25, -2.05, d=0.75, h=1.05)
+            barrel(-2.5, -0.5, 1.13, r=0.24, h=0.42)   # small wooden pail with iron hoops
+        else:
+            bench(-3.2, -2.1)
         stones(x0 - 0.12, x1 + 0.12, -0.1, zp, 31, out=0.14, skip=((-1.75, 0.85, -1, 1),))
     logpile(1.0, 2.85, y0 - 1.15, y0 - 0.15, 0.0, 1.75, '-y', 0.24, seed=5)
     # garden side (+x): gable with attic window, fenced vegetable bed
@@ -693,11 +806,11 @@ def cottage_v1():
         rail(y0, y1, zw - 0.22, w=0.44)
         for u in (-0.9, 2.5):
             post(u, zp, zt_r(u) - 0.1)
-        brace((2.7, 0.95), (4.15, 4.6))
-        brace((-2.75, 4.6), (-1.1, 0.95))
+        brace((2.7, 0.95), (4.15, 4.6 + dz))
+        brace((-2.75, 4.6 + dz), (-1.1, 0.95))
         window(0.8, 2.2, 1.3, 1.4, shutters=True, bars=1)
-        rail(-0.9, 2.5, 6.6, w=0.32)
-        window(0.8, 7.0, 0.9, 1.0, shutters=False, bars=0, sill=False)
+        rail(-0.9, 2.5, 6.6 + dz, w=0.32)
+        window(0.8, 7.0 + dz, 0.9, 1.0, shutters=False, bars=0, sill=False)
         stones(y0, y1, -0.1, zp, 33, out=0.14)
     pickets((x1 + 0.95, y0 - 2.85, 0), (x1 + 0.95, y1 - 1.2, 0), 1.25, 7)
     pickets((x1 + 0.12, y0 - 2.85, 0), (x1 + 0.95, y0 - 2.85, 0), 1.25, 8, step=0.45)
@@ -709,7 +822,7 @@ def cottage_v1():
         rail(-x1, -x0, zp + 0.18, w=0.36)
         rail(-x1, -x0, zw - 0.22, w=0.44)
         post(-0.6, zp, zw - 0.2)
-        brace((-2.65, 0.95), (-0.8, 4.6))
+        brace((-2.65, 0.95), (-0.8, 4.6 + dz))
         window(1.6, 2.2, 1.3, 1.4, shutters=True, bars=1)
     # left (-x): chimney side, shuttered window
     with frame((x0, 0, 0), -math.pi / 2):
@@ -719,7 +832,7 @@ def cottage_v1():
         rail(-y1, -y0, zw - 0.22, w=0.44)
         for u in (-2.2, 0.9):
             post(u, zp, zw - 0.2)
-        brace((-4.35, 0.95), (-2.4, 4.6))
+        brace((-4.35, 0.95), (-2.4, 4.6 + dz))
         window(-1.0, 2.2, 1.1, 1.3, lit=False, shutters=True, bars=0)
     chimney(x0 + 1.0, yc + 1.9, 1.1, 1.1, zw, zr + 2.1)
 
@@ -830,9 +943,10 @@ def workshop_v1():
     zr = zw + half * tp
     bb(x0 - 0.12, x1 + 0.12, y0 - 0.12, y1 + 0.12, -0.5, zp, 'Stone', drop=('-z',))
     prism([(x0, zp), (x1, zp), (x1, zw), (0.0, zr), (x0, zw)], y0, y1, 'y', 'Plaster')
+    mo = (((0.18, 0.07, 1.3, 0.3), (0.62, 0.05, 1.1, 0.28), (0.4, 0.9, 1.2, 0.3), (0.82, 0.88, 0.9, 0.26))
+          if V3 else ((0.15, 0.3, 1.8, 0.9), (0.75, 0.2, 1.2, 0.7), (0.5, 0.65, 1.0, 0.6)))
     zr_, dt = gable_roof(y0 - 0.85, y1 + 0.3, x0, x1, zw, pitch, 0.45, 0.45, 'Tile', 'TileD', axis='y', sag=0.16,
-                         courses=4, ridge='box', moss=((0.15, 0.3, 1.8, 0.9), (0.75, 0.2, 1.2, 0.7),
-                                                      (0.5, 0.65, 1.0, 0.6)), seed=5)
+                         courses=4, ridge='box', moss=mo, seed=5)
     # bargeboards on the front gable
     for sg in (-1, 1):
         beam((sg * (half + 0.5), y0 - 0.95, zw - 0.5 * tp + 0.05), (0, y0 - 0.95, zr + dt + 0.1), 0.3, 0.6,
@@ -868,7 +982,11 @@ def workshop_v1():
         window(0, 10.25, 0.9, 0.8, shutters=False, bars=0, sill=False)
         cbox((0.4, 3.0, 0.45), (0, -1.5, 11.55), 'Beam', drop=('+y',))
         cyl(0.24, 0.16, (0, -2.75, 11.12), 'Metal', segs=6, rot=(0, math.pi / 2, 0))
-        cbox((0.05, 0.05, 2.6), (0, -2.75, 9.8), 'WoodL')
+        if V3:   # rope hauled up: a short coil and hook under the pulley, nothing crosses the rail (no T on the axis)
+            cbox((0.06, 0.06, 0.45), (0, -2.75, 10.72), 'WoodL')
+            cbox((0.2, 0.08, 0.16), (0.04, -2.75, 10.45), 'Metal')
+        else:
+            cbox((0.05, 0.05, 2.6), (0, -2.75, 9.8), 'WoodL')
         lantern(-7.25, 3.6, out=0.7)
     # lean-to work stand over the right half of the front
     yl0, yl1 = y0, -7.3
@@ -1064,6 +1182,8 @@ MERGE = {
     ('v1', 'cot'): {'StoneD': 'Stone', 'StoneL': 'Stone', 'Moss': 'Green'},
     ('v2', 'cot'): {'StoneL': 'Stone', 'Moss': 'Green', 'LogEnd': 'WoodL'},
     ('v1', 'ws'): {},
+    ('v3', 'cot'): {'StoneD': 'Stone', 'StoneL': 'Stone', 'Moss': 'Green', 'Plaster': 'PlasterC', 'Door': 'DoorC'},
+    ('v3', 'ws'): {},
     ('v2', 'ws'): {'StoneD': 'Stone'},
 }
 HOUSES = (('city_cottage_02', 'cot', cottage_v2 if V2 else cottage_v1, (-11.0, 0.0, 0.0)),

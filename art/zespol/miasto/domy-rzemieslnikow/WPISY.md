@@ -62,3 +62,22 @@ rendery Cycles CPU, bo Eevee w chmurze nie ma GPU/EGL).
 ## Rendery
 `v1_1..3.png`, `v1_karta.jpg`, `v2_1..3.png`, `v2_karta.jpg` (1 = 3/4 z przodu z oczu gracza, 2 = tył / bok,
 3 = z góry jak kamera gry). Kopie w `/mnt/project-files/zespol/miasto/R10/domy-rzemieslnikow/`.
+
+## v3: v1 dopracowana po uwagach krytyka (R10)
+Ten sam układ i wymiary co v1, `build.py v3` (gałąź kodu v1 z flagą `V3`).
+- **city_cottage_02**: 2 184 trójkąty, 14 siatek. Bounds x −4.07..4.03, y −6.0..6.05, z −0.5..12.48. Ściany do z 5.8
+  (było 5.0), przedni okap na z ≈ 5.0 (był ≈ 3.4), tylny ≈ 4.6, więc ściany frontu są odsłonięte. Strzecha #8A7350
+  (była #A68A58), kalenica #574A37, każda połać z 3 warstw z grubymi czołami (uskoki). Wałek kalenicy bez kołków:
+  5 opasek owiniętych wokół wałka + dwie cienkie leszczynowe listwy u jego stóp. Tynk chaty jaśniejszy #E4DAC3,
+  drzwi z jasnych desek #6E5038 (wyższe, 3.95), ławka głębsza z cebrzykiem. Mech: pasy ~1.4 × 0.34 wzdłuż okapu
+  i pod kalenicą zamiast owali.
+- **city_workshop_02**: 2 828 trójkątów, 14 siatek. Bounds jak v1. Mech jako pasy wzdłuż listew (przy okapie i pod
+  kalenicą). Szyld 2.0 × 1.5 z toporem o 50% większym, ostrze #9A9A9A. Wciągarka bez liny przez cały szczyt: belka,
+  bloczek i krótka zwinięta lina z hakiem nad ryglem, nic na osi frontu nie tworzy krzyża ani „T”.
+
+| wersja | dom | trójkąty (≤ 3000) | siatki (≤ 14) | PointLight (0) |
+|---|---|---|---|---|
+| v3 | city_cottage_02 | 2 184 | 14 | 0 |
+| v3 | city_workshop_02 | 2 828 | 14 | 0 |
+
+Rendery `v3_1..3.png`, `v3_karta.jpg` (kopie w `/mnt/project-files/zespol/miasto/R10/domy-rzemieslnikow/`).
