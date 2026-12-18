@@ -1,0 +1,63 @@
+v01 tris=26457 bbox x=-67.1..63.0 y=-62.6..45.9 z=-1.6..26.5 lights=35
+traperzy_chata                 7604  mats 24
+traperzy_chata_swiatlo          156  mats 2
+traperzy_domki                 5776  mats 17
+traperzy_domki_swiatlo           96  mats 2
+traperzy_lod                   4448  mats 18
+traperzy_lod_swiatlo             68  mats 2
+traperzy_oboz                  8141  mats 30
+traperzy_oboz_swiatlo           168  mats 3
+LIGHT (-12.7, -17.9, 6.7) 112 16
+LIGHT (-21.5, -17.5, 6.0) 160 14
+LIGHT (-25.8, -17.5, 6.0) 160 14
+LIGHT (-8.5, -17.5, 6.0) 160 14
+LIGHT (-3.5, -17.5, 6.0) 160 14
+LIGHT (-8.0, -36.5, 6.0) 160 14
+LIGHT (-20.0, -36.5, 6.0) 160 14
+LIGHT (2.0, -31.6, 6.0) 160 14
+LIGHT (-23.8, -14.9, 6.5) 153 18
+LIGHT (-5.2, -14.9, 6.5) 153 18
+LIGHT (-32.1, -18.5, 5.4) 160 14
+LIGHT (-41.1, -26.5, 5.4) 160 14
+LIGHT (-33.6, -34.5, 5.4) 160 14
+LIGHT (23.0, -24.2, 6.7) 112 16
+LIGHT (25.8, -22.3, 5.6) 160 14
+LIGHT (18.3, -33.7, 5.6) 160 14
+LIGHT (27.2, -37.2, 5.6) 160 14
+LIGHT (38.8, -6.9, 6.7) 112 16
+LIGHT (36.7, -13.9, 5.5) 160 14
+LIGHT (45.8, -4.7, 5.5) 160 14
+LIGHT (42.2, -20.3, 10.2) 160 14
+LIGHT (-3.0, -8.0, 4.6) 2600 30
+LIGHT (39.6, -41.6, 8.0) 140 18
+LIGHT (10.0, -32.2, 6.8) 50 12
+LIGHT (26.0, -14.2, 7.3) 140 18
+LIGHT (2.8, -21.0, 7.3) 140 18
+LIGHT (-20.0, -7.2, 7.3) 140 18
+LIGHT (16.2, -40.0, 7.3) 140 18
+LIGHT (31.0, -4.2, 7.3) 140 18
+LIGHT (-50.1, -6.1, 16.4) 166 22
+LIGHT (-19.6, 13.7, 2.0) 36 12
+LIGHT (3.6, 22.1, 2.0) 36 12
+LIGHT (2.0, 19.9, 1.4) 260 12
+LIGHT (22.5, 10.7, 2.0) 36 12
+LIGHT (37.7, 26.7, 2.0) 36 12
+SPOT lodge_door (-15.0, -16.5) rz 0.00
+SPOT cabin_a_door (20.3, -23.9) rz 0.45
+SPOT bench0 (0.1, -4.1) rz 4.04
+SPOT bench1 (-7.3, -5.4) rz 5.74
+SPOT bench2 (-5.5, -12.4) rz 7.34
+SPOT bench3 (0.9, -11.2) rz 8.74
+SPOT trapper_rack (-41.0, -13.3) rz 0.35
+SPOT wagon (40.0, -42.0) rz -0.75
+SPOT notice_board (12.0, -30.0) rz -2.10
+SPOT lookout_top (-53.0, -9.0) rz 0.00
+SPOT ice_hole (-21.2, 13.5) rz 0.30
+SPOT ice_hole (2.0, 22.4) rz 0.00
+SPOT ice_hole (21.1, 11.6) rz -0.35
+SPOT ice_hole (36.5, 27.9) rz -0.60
+SMOKE (1.8, -27.0, 22.1)
+SMOKE (-23.0, -24.4, 18.8)
+SMOKE (-35.6, -29.0, 14.9)
+SMOKE (29.9, -30.1, 15.1)
+SMOKE (44.9, -15.8, 15.0)
