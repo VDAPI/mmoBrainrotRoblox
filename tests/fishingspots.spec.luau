@@ -15,13 +15,15 @@ local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 type Spot = { x: number, z: number }
 
 local MAPS: { { id: string, T: any, spots: () -> { Spot }, builds: () -> { any }, count: number } } = {
-	{ id = "meadows", T = MeadowsTerrain, spots = MeadowsGen.fishingSpots, builds = MeadowsGen.all, count = 3 },
+	-- R09: the waterfall's and the southern pond's, the four on the Fisher's Haven's jetty
+	{ id = "meadows", T = MeadowsTerrain, spots = MeadowsGen.fishingSpots, builds = MeadowsGen.all, count = 6 },
 	{
 		id = "duskwood",
 		T = RegionTerrain.get("duskwood"),
@@ -45,6 +47,16 @@ describe("Fishing spots (studio review 2026-10-21)", function()
 			local spots = map.spots()
 			expect(#spots).toBe(map.count)
 			for _, s in spots do
+				-- R09: a spot on a model's deck over the water (Data/WorldModels `fishing`): water under it, its own
+				-- turn of the buoys, all three on water
+				local deck = WorldModels.deckSpotAt(map.id, s.x, s.z)
+				if deck then
+					expect(TerrainLayers.voxelWater(map.T.height, map.T.water, s.x, s.z) ~= nil).toBe(true)
+					for _, b in FishingSpots.buoys(s.x, s.z, deck.face) do
+						expect(TerrainLayers.voxelWater(map.T.height, map.T.water, b[1], b[2]) ~= nil).toBe(true)
+					end
+					continue
+				end
 				if not FishingSpots.ok(map.T, s.x, s.z) then
 					error(`{map.id}: the fishing spot at {s.x}, {s.z} breaks the rule`)
 				end
@@ -63,7 +75,24 @@ describe("Fishing spots (studio review 2026-10-21)", function()
 	it("keep the sign and the buoys clear of the builds (jetties, huts, rocks)", function()
 		for _, map in MAPS do
 			local builds = map.builds()
+			-- R09: without the generator's Builds a model stands for (the haven's jetty replaces the old one)
+			local replaced = WorldModels.replacedBuilds(map.id, function()
+				return true
+			end)
+			local kept = {}
+			for _, b in builds do
+				if not replaced[b.name] then
+					table.insert(kept, b)
+				end
+			end
 			for _, s in map.spots() do
+				local deck = WorldModels.deckSpotAt(map.id, s.x, s.z)
+				if deck then
+					if not FishingSpots.clearOf(map.T, kept, s.x, s.z, deck.face) then
+						error(`{map.id}: the deck's fishing spot at {s.x}, {s.z} stands in a build`)
+					end
+					continue
+				end
 				local face = FishingSpots.face(map.T.height, map.T.water, s.x, s.z) :: number
 				if not FishingSpots.clearOf(map.T, builds, s.x, s.z, face) then
 					error(`{map.id}: the fishing spot at {s.x}, {s.z} stands in a build`)
@@ -73,7 +102,7 @@ describe("Fishing spots (studio review 2026-10-21)", function()
 	end)
 
 	it("puts the Meadows' waterfall spot on the pool's bank, off the ravine wall", function()
-		local spot = MeadowsGen.fishingSpots()[2]
+		local spot = MeadowsGen.fishingSpots()[1]
 		local pool = MeadowsTerrain.streamLevel(1, 0)
 		local h = MeadowsTerrain.height(spot.x, spot.z)
 		expect(h > pool and h < pool + 2).toBe(true)

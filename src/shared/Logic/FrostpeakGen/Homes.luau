@@ -39,6 +39,7 @@ local Maps = require("../../Data/Maps")
 local Packs = require("../../Data/Packs")
 local Props = require("./Props")
 local Rng = require("../Rng")
+local WorldModels = require("../WorldModels")
 
 local o = Kit.o
 
@@ -1060,6 +1061,12 @@ function Homes.fits(
 	local lo, hi = Kit.range(env.ctx, x, z, r * 2, r * 2, 0)
 	if hi - lo > Homes.FLAT_RISE then
 		return false
+	end
+	-- R09: off the monster camps' models (Data/WorldModels: the Harpies' Rocks are their own home)
+	for _, c in WorldModels.campClearings("frostpeak") do
+		if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < (r + c[3]) ^ 2 then
+			return false
+		end
 	end
 	return gridClear(grid, x, z, r)
 end

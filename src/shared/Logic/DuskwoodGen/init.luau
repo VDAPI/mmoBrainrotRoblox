@@ -434,7 +434,7 @@ local function nodeRules(e: Env.Env): { NodeRule }
 		},
 		{
 			kind = "vein_silver",
-			count = 6,
+			count = 10, -- R09: 6, and the four the manor's rise lost to the Haunted Ruins (their clearing)
 			where = function(_x, _z, theme)
 				return theme == "cliffs"
 			end,

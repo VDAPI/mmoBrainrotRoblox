@@ -77,14 +77,14 @@ for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })
 end
 
--- Harpy Rocks: a forest of spires round the tarn (the Queen's Spire first).
+-- Harpy Rocks: a forest of spires round the tarn (the Queen's Spire first). R09: the spire south of the tarn
+-- (-460, 540) gave way to the Harpies' Rocks model (Data/WorldModels harpy_rocks: its own spires and plateau).
 local spires: { Types.Spire } = {
 	{ x = -420, z = 650, r = 20, h = 62, lean = 250, asym = 0.25, cap = "Snow" },
 	{ x = -656, z = 500, r = 12, h = 30, lean = 30, asym = 0.2, cap = "Snow" },
 	{ x = -704, z = 640, r = 14, h = 40, lean = 120, asym = 0.25, cap = "Snow" },
 	{ x = -640, z = 734, r = 12, h = 34, lean = 300, asym = 0.2, cap = "Snow" },
 	{ x = -520, z = 724, r = 13, h = 42, lean = 200, asym = 0.25, cap = "Snow" },
-	{ x = -460, z = 540, r = 10, h = 28, lean = 80, asym = 0.2, cap = "Snow" },
 	{ x = -356, z = 726, r = 14, h = 46, lean = 160, asym = 0.3, cap = "Snow" },
 	{ x = -300, z = 600, r = 12, h = 34, lean = 330, asym = 0.2, cap = "Snow" },
 	{ x = -372, z = 500, r = 10, h = 26, lean = 60, asym = 0.2, cap = "Snow" },

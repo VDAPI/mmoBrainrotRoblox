@@ -33,6 +33,7 @@ local Rng = require("./Rng")
 local Tunnel = require("./WorldGen/Tunnel")
 local Water = require("@self/Water")
 local WorldKit = require("./WorldGen/Kit")
+local WorldModels = require("./WorldModels")
 
 local MeadowsGen = {}
 
@@ -310,18 +311,22 @@ function MeadowsGen.nodes(): { NodePlacement }
 end
 
 -- Fishing spots (Logic/FishingSpots: dry, gentle ground at the water's edge, no wall over it, the buoys on water the
--- voxels show, clear of the builds): by the jetty on Toad Pond, on the north bank of the pool under the waterfall
--- (studio review 2026-10-21: before, the sign stood in the ravine wall and the buoys on the pool's dry rim) and at the
--- pond in the southern hills.
+-- voxels show, clear of the builds): on the north bank of the pool under the waterfall (studio review 2026-10-21:
+-- before, the sign stood in the ravine wall and the buoys on the pool's dry rim) and at the pond in the southern
+-- hills; R09: the four places on the Fisher's Haven's jetty on Toad Pond (Data/WorldModels fisher_haven `fishing`,
+-- on its deck over the water; before, one spot on the shore by the jetty).
 function MeadowsGen.fishingSpots(): { { x: number, z: number } }
 	local out = {}
 	local sites = assert(Areas.sites, "meadows sites")
 	local builds = MeadowsGen.all()
-	for _, c in { { sites.jetty.x, sites.jetty.z }, { sites.waterfall.x - 14, sites.waterfall.z - 10 }, { -60, 560 } } do
+	for _, c in { { sites.waterfall.x - 14, sites.waterfall.z - 10 }, { -60, 560 } } do
 		local spot = FishingSpots.find(MeadowsTerrain, builds, c[1], c[2], 40)
 		if spot then
 			table.insert(out, spot)
 		end
+	end
+	for _, s in WorldModels.fishingSpots("meadows") do
+		table.insert(out, { x = s.x, z = s.z })
 	end
 	return out
 end

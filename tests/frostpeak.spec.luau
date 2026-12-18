@@ -844,8 +844,9 @@ describe("Frost Peaks: story places (S105)", function()
 				end
 			end
 		end
-		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay
-		expect(#DATA.avoid).toBe(38)
+		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
+		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks)
+		expect(#DATA.avoid).toBe(39)
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1270,8 +1271,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 				end
 			end
 		end
-		-- no new avoid circle: the 38 of S105
-		expect(#DATA.avoid).toBe(38)
+		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks')
+		expect(#DATA.avoid).toBe(39)
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()

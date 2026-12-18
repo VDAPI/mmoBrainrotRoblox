@@ -20,6 +20,7 @@ local WorldModels = {}
 export type Placement = WorldModelsData.Placement
 export type Geo = WorldModelsData.Geo
 export type Pad = WorldModelsData.Pad
+export type Hole = WorldModelsData.Hole
 export type Piece = WorldModelsData.Piece
 export type Fx = WorldModelsData.Fx
 
@@ -333,6 +334,97 @@ function WorldModels.camp(areaId: string): Camp?
 		campNone[areaId] = true
 	end
 	return found
+end
+
+-- R09: a model's own fishing spot (Data/WorldModels `fishing`), map-relative: where the angler stands (x, z) at the
+-- deck's height y, the turn of its buoys (Logic/FishingSpots face: degrees, 0 = +Z) and the placement.
+export type DeckSpot = { kind: string, x: number, z: number, y: number, face: number, id: string, model: string }
+
+local deckCache: { [string]: { DeckSpot } } = {}
+
+-- R09: the fishing spots on the models' decks standing on `mapId` (empty with the open world off).
+function WorldModels.fishingSpots(mapId: string, on: boolean?): { DeckSpot }
+	local key = `{mapId}:{use(on)}`
+	local cached = deckCache[key]
+	if cached then
+		return cached
+	end
+	local out: { DeckSpot } = {}
+	local offset = WorldLayout.offset(mapId)
+	for _, entry in WorldModels.active(on) do
+		local p = entry.placement
+		local fishing = p.fishing
+		local level = p.ground.y
+		if not fishing or not offset or p.map ~= mapId or level == nil then
+			continue
+		end
+		for _, s in fishing.spots do
+			local x, z = ModelFrame.point(entry.place, s[1], s[2])
+			local ax, az = ModelFrame.point(entry.place, s[1] + s[3], s[2] + s[4])
+			table.insert(out, {
+				kind = fishing.kind,
+				x = x - offset.x,
+				z = z - offset.z,
+				y = level - (offset.y or 0) + fishing.deck,
+				face = math.deg(math.atan2(ax - x, az - z)),
+				id = p.id,
+				model = p.model,
+			})
+		end
+	end
+	deckCache[key] = out
+	return out
+end
+
+-- R09: the deck spot at the map point (x, z) (a node placed there by the generators), nil when none stands there.
+function WorldModels.deckSpotAt(mapId: string, x: number, z: number): DeckSpot?
+	for _, s in WorldModels.fishingSpots(mapId) do
+		if math.abs(s.x - x) < 0.5 and math.abs(s.z - z) < 0.5 then
+			return s
+		end
+	end
+	return nil
+end
+
+-- R09: the clearings { x, z, r } (map-relative) of the monster camps (role "camp") standing on `mapId`'s square:
+-- the generators' own homes of the hunting grounds (Logic/FrostpeakGen/Homes) keep off them.
+local campClearCache: { [string]: { { number } } } = {}
+function WorldModels.campClearings(mapId: string): { { number } }
+	local cached = campClearCache[mapId]
+	if cached then
+		return cached
+	end
+	local keep: { { number } } = {}
+	local offset = WorldLayout.offset(mapId)
+	for _, entry in WorldModels.active() do
+		local p = entry.placement
+		if offset and p.role == "camp" and p.map == mapId and p.clear and not p.land then
+			table.insert(keep, { entry.place.x - offset.x, entry.place.z - offset.z, p.clear })
+		end
+	end
+	campClearCache[mapId] = keep
+	return keep
+end
+
+-- R09: how deep under the base the hole takes the ground at the Blender point (bx, by): its `depth` inside, easing
+-- (smoothstep) to 0 over the outer `edge` part of its radius, 0 outside.
+function WorldModels.holeDepth(hole: Hole, bx: number, by: number): number
+	local dx, dy = (bx - hole.x) / hole.rx, (by - hole.y) / hole.ry
+	local q = if hole.rect then math.max(math.abs(dx), math.abs(dy)) else math.sqrt(dx * dx + dy * dy)
+	if q >= 1 then
+		return 0
+	end
+	local edge = hole.edge or 0
+	if edge <= 0 or q <= 1 - edge then
+		return hole.depth
+	end
+	local t = (1 - q) / edge
+	return hole.depth * t * t * (3 - 2 * t)
+end
+
+-- The Blender point (bx, by) of the world point (x, z) of a placed model.
+function WorldModels.toLocal(place: Place, x: number, z: number): (number, number)
+	return ModelFrame.toLocal(place, x, z)
 end
 
 -- The world point (x, z) of the Blender point (bx, by) of a placed model.

@@ -16,8 +16,9 @@ local SITES: { [string]: Site } = {
 	gate = { x = -736, z = 0, rot = 90 }, -- timber gate over the road behind the city portal
 	shrine = { x = -604, z = -70, rot = 200 }, -- old oak with a wayside shrine on a knoll
 	farm = { x = -652, z = -196, rot = 180 }, -- farmstead yard (house, barn, well, cabbage field, hives)
-	fisher = { x = -546, z = 396, rot = 160 }, -- fisherman's hut on the north shore of Toad Pond
-	jetty = { x = -468, z = 426, rot = 180 }, -- jetty from the shore into the pond (with a boat)
+	-- R09: the Fisher's Haven (Data/WorldModels fisher_haven): the fisher's cottage, the jetty's middle
+	fisher = { x = -506, z = 421, rot = 180 }, -- fisherman's hut on the north shore of Toad Pond
+	jetty = { x = -520, z = 459, rot = 180 }, -- jetty from the shore into the pond (with a boat)
 	woodcutter = { x = 104, z = -452, rot = 90 }, -- woodcutter's hut on a clearing by the forest path
 	ruins = { x = -150, z = -380, rot = 20 },
 	wallow = { x = -205, z = -560, rot = 0 }, -- boar wallow in the forest
@@ -46,9 +47,10 @@ end
 -- NPC places for S27 (in front of their building or landmark, facing the visitor).
 local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	farmer = spot(SITES.farm, 14, 25, 160),
-	fisher = spot(SITES.fisher, 11, 0, 150),
+	-- R09: on the haven's cottage porch facing the pond, the Master Angler by the jetty's root
+	fisher = { x = -506.5, z = 428, facing = 180 },
 	-- owner 2026-12-15: the Master Angler waits by Wit's hut until Port Mgieł is built (plan świata §12), then moves
-	angler = spot(SITES.fisher, 16, -30, 160),
+	angler = { x = -517, z = 432, facing = 180 },
 	woodcutter = spot(SITES.woodcutter, 11, 0, 90),
 	merchant = spot(SITES.wagon, 9, 90, 120),
 	miner = spot(SITES.minerShed, 9, 0, 70),
@@ -69,7 +71,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	{ id = "fence_2", x = -621, z = -176 },
 	{ id = "fence_3", x = -601, z = -176 },
 	{ id = "fence_4", x = -601, z = -214 },
-	{ id = "net_shore", x = -500, z = 424 },
+	{ id = "net_shore", x = -496, z = 414 }, -- R09: on the Fisher's Haven's shore, off its cottage
 	{ id = "logpile_1", x = 120, z = -440 },
 	{ id = "logpile_2", x = 116, z = -470 },
 	{ id = "logpile_3", x = -70, z = -560 },
@@ -106,8 +108,9 @@ local function avoidSpots(): { Types.Circle }
 		-- buildings and landmarks
 		{ x = SITES.shrine.x, z = SITES.shrine.z, r = 30 },
 		{ x = SITES.farm.x, z = SITES.farm.z, r = 58 },
-		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 30 },
-		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 22 },
+		-- R09: the Fisher's Haven (its cottages and yard; the jetty)
+		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 64 },
+		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 36 },
 		{ x = SITES.ruins.x, z = SITES.ruins.z, r = 32 },
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 22 },
@@ -230,8 +233,8 @@ local data: Types.MapAreas = {
 		{ points = { 300, 370, 250, 450, 180, 560, 100, 660, 64, 704 }, width = 10, material = "Ground" },
 		-- to the Goblin Warren
 		{ points = { 600, -470, 520, -560, 450, -640, 425, -712 }, width = 10, material = "Ground" },
-		-- S26: from the merchant road south to the jetty on Toad Pond
-		{ points = { -520, 6, -506, 140, -492, 270, -482, 350, -470, 410 }, width = 8, material = "Ground" },
+		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
+		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
 	-- Toad Pond (irregular: several circles) and the bandits' pond
 	lakes = {

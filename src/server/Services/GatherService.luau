@@ -38,6 +38,7 @@ local Net = require(Shared.Net)
 local PickBuild = require(Shared.Util.PickBuild)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Rng = require(Shared.Logic.Rng)
+local WorldModels = require(Shared.Logic.WorldModels)
 
 local GatherService = {
 	Name = "GatherService",
@@ -340,9 +341,9 @@ end
 -- Studio review 2026-10-21: a fishing spot's buoys face the water (Logic/FishingSpots: +Z, or the nearest turn by 45
 -- degrees that puts all three on water the voxels show, the rule the generators placed the spot by) and float on its
 -- surface. Maps without a height function keep +Z at the spot's ground.
-local function fishingBuoys(map: Maps.MapDef, x: number, z: number, at: Vector3): { Vector3 }
-	local face = 0
-	if MapTerrain.has(map.id) then
+local function fishingBuoys(map: Maps.MapDef, x: number, z: number, at: Vector3, fixed: number?): { Vector3 }
+	local face = fixed or 0
+	if not fixed and MapTerrain.has(map.id) then
 		face = FishingSpots.face(function(px: number, pz: number): number
 			return MapTerrain.height(map.id, px, pz) or 0
 		end, function(px: number, pz: number): number?
@@ -369,9 +370,19 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 		return nil
 	end
 	local at = groundAt(Vector3.new(map.offset.x + x, map.offset.y, map.offset.z + z), MapTerrain.height(mapId, x, z))
+	-- R09: a spot on a model's deck over the water (the Fisher's Haven's jetty): the deck's height, its own turn
+	local deck = if kind.category == "fishing" then WorldModels.deckSpotAt(mapId, x, z) else nil
+	if deck then
+		at = Vector3.new(map.offset.x + x, map.offset.y + deck.y, map.offset.z + z)
+	end
 	local uid = HttpService:GenerateGUID(false)
 	local seed = Rng.seedOf(`{kind.id}:{mapId}:{math.floor(x)}:{math.floor(z)}`)
-	local model = buildModel(kind, at, seed, if kind.category == "fishing" then fishingBuoys(map, x, z, at) else nil)
+	local model = buildModel(
+		kind,
+		at,
+		seed,
+		if kind.category == "fishing" then fishingBuoys(map, x, z, at, deck and deck.face) else nil
+	)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("Kind", kind.id)
 	model:SetAttribute("Uid", uid)

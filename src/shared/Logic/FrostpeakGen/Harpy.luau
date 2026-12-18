@@ -86,8 +86,8 @@ local function queen(env: Env.Env, out: { Build })
 	end
 	Kit.lifeAt(env.ctx, b, "eagles", 0, 40, 0, 60)
 	table.insert(out, b)
-	-- nests on a few more spires
-	for i = 2, 7 do
+	-- nests on a few more spires (R09: the five tallest after the Queen's; the Harpies' Rocks model has its own)
+	for i = 2, 6 do
 		local sp = (SHAPE.spires :: { any })[i]
 		if sp.h >= 30 then
 			local nb = Kit.buildAt(`HarpyNest_{i}`, "ice", sp.x, env.T.height(sp.x, sp.z), sp.z, 0)
@@ -154,7 +154,7 @@ end
 local function tarn(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local s = env.sites.tarn
-	local b = Kit.build(ctx, "tarn", "traces", s.x + 50, s.z - 54, 0)
+	local b = Kit.build(ctx, "tarn", "traces", s.x + 30, s.z - 34, 0) -- R09: off the Harpies' Rocks (their spire 6)
 	local bp = b.bp
 	local ground = function(lx: number, lz: number): number
 		return Kit.gy(ctx, b, lx, lz)

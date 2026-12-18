@@ -1201,12 +1201,15 @@ def build_camp(name, spec):
         collide += cluster_boxes(objs, opts)
     for opts in spec.get('walks', []):
         collide += walk_slabs(objs, opts)
+    if spec.get('collide_fn'):
+        collide += spec['collide_fn'](objs, spec)  # R09
     prefix = spec['prefix']
     for ob in objs:
         ob.name = 'src_' + ob.name  # split_set reads "<prefix>_<piece>" names: any piece goes to one bucket
     objs = merge_by_material(objs, 'src')
     mats = dict(MAT)
     mats.update(CAMP_MAT)
+    mats.update(R09_MAT)
     mats.update(spec.get('mats', {}))
     colors = {}
     mesh_max = 0
@@ -1458,6 +1461,420 @@ CAMPS = {
     },
 }
 
+
+# ------------------------------------------------------------------------------------------------ R09 hunting grounds
+# R09 (2026-12-18, owner-accepted 100/100): the haunted ruins (Duskwood), the dead oasis (Ashen), the harpies' rocks
+# (Frostpeak) and the fisher's haven (the Meadows). Built as the camps (one mesh per material under the one-mesh
+# budget); their collision from the art: the ruins' walls from the art's own wall runs (build.py `wall`: each run's
+# segments merged into boxes, doors and breaches open), the harpies' rock as columns over a grid of rays down the rock
+# (the plateau, the spires, the shelves) with the ramp as wedges along its path, the oasis's palms as trunks, the
+# rest fitted round the art's pieces or by hand from WPISY.
+R09_MAT = {
+    # the ruins
+    'belki2': 'Wood', 'bluszcz': 'Grass', 'bluszcz2': 'Grass', 'duch': 'Neon', 'duch2': 'Neon', 'k_ziel': 'Slate',
+    'listowie': 'Grass', 'listowie2': 'Grass', 'mgla': 'SmoothPlastic', 'ognik': 'Neon', 'plyty': 'Slate',
+    # the oasis
+    'bloto3': 'Mud', 'bloto_m': 'Mud', 'cegla': 'Brick', 'cegla2': 'Brick', 'czern': 'SmoothPlastic',
+    'daktyl': 'SmoothPlastic', 'dzban': 'SmoothPlastic', 'dzban2': 'SmoothPlastic', 'dzban_c': 'SmoothPlastic',
+    'kafel': 'Slate', 'kafel2': 'Slate', 'kopiec': 'Sand', 'lisc_s': 'Grass', 'lisc_s2': 'Grass', 'p_rdza': 'Fabric',
+    'pancerz': 'SmoothPlastic', 'piaskowiec': 'Sandstone', 'piaskowiec2': 'Sandstone', 'pien': 'Wood', 'pien2': 'Wood',
+    'popiol3': 'Slate', 'wegiel2': 'Wood',
+    # the harpies' rocks
+    'galaz': 'Wood', 'galaz2': 'Wood', 'galaz3': 'Wood', 'jajo_c': 'SmoothPlastic', 'klejnot': 'Neon',
+    'klejnot2': 'Neon', 'pioro3': 'Fabric', 'skala3': 'Slate', 'skala_c': 'Rock', 'slomka': 'Fabric',
+    'szmata_b': 'Fabric', 'szmata_n': 'Fabric', 'szmata_r': 'Fabric',
+    # the fisher's haven
+    'dach_l': 'RoofShingles', 'dachowka': 'RoofShingles', 'dachowka_l': 'RoofShingles', 'kadlub': 'WoodPlanks',
+    'kadlub2': 'WoodPlanks', 'kapusta': 'Grass', 'korek': 'Wood', 'kwiat2': 'SmoothPlastic', 'mokry': 'WoodPlanks',
+    'okiennice': 'WoodPlanks', 'okiennice2': 'WoodPlanks', 'pas': 'Fabric', 'siec': 'Fabric', 'stare2': 'WoodPlanks',
+    'strzecha_l': 'Grass', 'trzcina2': 'Grass',
+}
+
+
+def art_namespace(rel):
+    """The art's build.py (`rel` under --art) run without its last line (`main()`: the scene, the export and the
+    renders): its functions and layout constants, nothing built yet."""
+    path = os.path.join(ART, rel)
+    src = open(path).read().rstrip()
+    assert src.endswith('main()'), path
+    ns = {'__name__': 'r09_art', '__file__': path}
+    saved = sys.argv
+    sys.argv = [path, '--no-render']
+    exec(compile(src[:-len('main()')], path, 'exec'), ns)
+    sys.argv = saved
+    return ns
+
+
+def ruins_walls(spec):
+    """The ruins' wall runs as the art builds them (nawiedzone-ruiny/build.py run without its export: `wall` records
+    each run, `ivy_on` the round tower's ring): every run's segments merged into boxes of up to `seg` studs whose
+    tops differ by under 1.2 (the lowest top), from the run's foot; a door (an opening from the ground) and anything
+    under 1.0 over the ground stay open; the tower's ring, its door and its southern breach open, the rest of it to
+    its tops. Returns (boxes, the art's namespace)."""
+    ns = art_namespace(spec['art_build'])
+    runs = {}
+    rings = []
+    wall0, ivy0 = ns['wall'], ns['ivy_on']
+
+    def wall(name, a, b_, t, prof, seed, opens=(), seg=2.0, zfix=None, moss=0.25):
+        runs[name] = (a, b_, t, tuple(opens), zfix)
+        return wall0(name, a, b_, t, prof, seed, opens, seg, zfix, moss)
+
+    def ivy_on(segs, *a, **k):
+        if not any(segs is v for v in ns['SEGS'].values()):
+            rings.append(segs)
+        return ivy0(segs, *a, **k)
+    ns['wall'], ns['ivy_on'] = wall, ivy_on
+    ns['build_model']()
+    ground = ns['ground']
+    out = []
+    for name, (a, b_, t, opens, zfix) in runs.items():
+        if name in spec.get('skip_walls', ()):
+            continue
+        cells = []
+        for p0, p1, top, _, _, _ in ns['SEGS'][name]:
+            foot = (zfix if zfix is not None else min(ground(*p0), ground(*p1)))
+            s0 = math.hypot(p0[0] - a[0], p0[1] - a[1])
+            s1 = math.hypot(p1[0] - a[0], p1[1] - a[1])
+            if any(o[2] <= 0 and o[0] - 1e-3 <= s0 and s1 <= o[1] + 1e-3 for o in opens):
+                cells.append(None)  # a door
+                continue
+            if top - foot < 1.0:
+                cells.append(None)  # a breach
+                continue
+            cells.append(((p0[0], p0[1]), (p1[0], p1[1]), top, foot))
+        i = 0
+        while i < len(cells):
+            if cells[i] is None:
+                i += 1
+                continue
+            j = i
+            while (j + 1 < len(cells) and cells[j + 1] is not None and abs(cells[j + 1][2] - cells[i][2]) < 1.2
+                   and math.hypot(cells[j + 1][1][0] - cells[i][0][0], cells[j + 1][1][1] - cells[i][0][1]) <= spec['seg']):
+                j += 1
+            run = cells[i:j + 1]
+            top = min(c[2] for c in run)
+            foot = min(c[3] for c in run) - 0.6
+            out.append(seg_box(run[0][0], run[-1][1], t / 2, (round(foot, 1), round(top, 1))))
+            i = j + 1
+    tx, ty, _ = ns['TOWER']
+    for ring in rings:
+        for p0, p1, top, _, t, _ in ring:
+            am = math.atan2((p0[1] + p1[1]) / 2 - ty, (p0[0] + p1[0]) / 2 - tx)
+            foot = ns['TF'] - 0.6
+            if top - foot < 4.0:
+                continue  # the breach and its broken edges: a way in over the rubble
+            lo = foot + 6.2 if abs(am) < 0.25 else foot  # the door: only over its lintel
+            # the ring's boxes overlap at their ends (half the wall's thickness), closing the corners
+            out.append(seg_box((p0[0], p0[1]), (p1[0], p1[1]), t / 2, (round(lo, 1), round(top, 1))))
+    return out, ns
+
+
+def ruins_collision(objs, spec):
+    out, ns = ruins_walls(spec)
+    ground = ns['ground']
+    x0, x1, y0, y1 = ns['CRYPT']
+    cf = ns['CF']
+    zb = cf - 4.6
+    # the fountain's basin: a ring of 8 low walls (its low segment open), the column in the middle
+    fx, fy = ns['FOUNT']
+    fz = ground(fx, fy)
+    out += ring_boxes((fx, fy), 5.45, 8, (round(fz - 0.4, 1), round(fz + 1.2, 1)), 0.45,
+                      lambda a: abs(((a - 22.5 - 5 * 45) + 180) % 360 - 180) < 10)
+    out.append(cyl((fx, fy), 1.9, (round(fz - 0.4, 1), round(fz + 4.5, 1))))
+    # the arcade's columns (their heights in the art) and the well
+    for y, h in zip(ns['ARC_Y'], (7.5, 7.5, 7.5, 2.4, 7.5, 7.5, 3.6)):
+        z = ground(ns['ARC_X'], y)
+        out.append(cyl((ns['ARC_X'], y), 0.75, (round(z - 0.4, 1), round(z + h, 1))))
+    wx, wy = ns['WELL']
+    out.append(cyl((wx, wy), 2.35, (round(ground(wx, wy) - 0.4, 1), round(ground(wx, wy) + 1.5, 1))))
+    # the crypt: the stairs down as one wedge from the cut's top edge to the landing, the landing, the side walls,
+    # the portal wall (its doorway is a picture), the crypt's head over the ground
+    out.append(ramp((x0 + 0.9, x1 - 0.9), (y1 - 1.6, y0), (round(zb, 1), round(cf, 1)), round(zb - 0.6, 1)))
+    out.append(box((x0 + 0.9, x1 - 0.9), (y1 - 1.6, y1 - 0.2), (round(zb - 0.6, 1), round(zb, 1))))
+    out.append(box((x0, x0 + 0.9), (y0 - 0.3, y1), (round(zb - 0.6, 1), round(cf + 0.9, 1))))
+    out.append(box((x1 - 0.9, x1), (y0 - 0.3, y1), (round(zb - 0.6, 1), round(cf + 0.9, 1))))
+    out.append(box((x0 - 1.0, x1 + 1.0), (y1 - 0.2, y1 + 5.0), (round(zb - 0.6, 1), round(cf + 4.4, 1))))
+    # the gate's posts (the mass over its west half is out of reach)
+    gy = ns['WY0']
+    gz = ground(0, gy)
+    for sx in (-1, 1):
+        out.append(box(tuple(sorted((sx * 3.6, sx * 4.6))), (gy - 1.5, gy + 1.5), (round(gz - 0.4, 1), round(gz + 6.4, 1))))
+    # the hall's fireplace and long table, the outbuilding's chimney stack, the trees' trunks
+    hf = ns['HF']
+    hx0 = ns['HALL'][0]
+    out.append(box((hx0 + 1.6, hx0 + 3.5), (23.0, 31.0), (round(hf - 0.4, 1), round(hf + 19.5, 1))))
+    out.append(box((-15.0, -5.5), (33.8, 35.8), (round(hf - 0.4, 1), round(hf + 2.4, 1))))
+    ox0, _, _, oy1 = ns['OUTB']
+    cz = ground(ox0 + 2, oy1 - 2)
+    out.append(box((ox0 + 0.6, ox0 + 3.6), (oy1 - 3.6, oy1 - 0.6), (round(cz - 0.6, 1), round(cz + 9.5, 1))))
+    for (x, y, r, h) in ((21.2, 25.5, 1.3, 14), (50, 0, 0.7, 10), (-51.5, 46.5, 0.9, 10), (-49, -17.5, 1.0, 10)):
+        z = ground(x, y)
+        out.append(cyl((x, y), r, (round(z - 0.4, 1), round(z + h, 1))))
+    return out
+
+
+def ray_columns(objs, opts):
+    """Columns over a grid of rays straight down the named objects (every `step` studs over their plan): each cell its
+    column from 0 to the first hit, rows of cells along x with tops within `tol` merged into one box (their lowest
+    top); cells under `zmin` and inside the `keep_out` test (the ramp's path) left out."""
+    from mathutils.bvhtree import BVHTree
+    trees = []
+    lo = [1e9, 1e9]
+    hi = [-1e9, -1e9]
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in opts['names']):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        for v in bm.verts:
+            lo[0], lo[1] = min(lo[0], v.co.x), min(lo[1], v.co.y)
+            hi[0], hi[1] = max(hi[0], v.co.x), max(hi[1], v.co.y)
+        trees.append(BVHTree.FromBMesh(bm))
+        bm.free()
+    step = opts['step']
+    out = []
+    y = math.floor(lo[1] / step) * step
+    while y < hi[1]:
+        row = []
+        x = math.floor(lo[0] / step) * step
+        while x < hi[0]:
+            cx, cy = x + step / 2, y + step / 2
+            top = None
+            for t in trees:
+                hit = t.ray_cast(Vector((cx, cy, 200.0)), Vector((0, 0, -1)))
+                if hit[0] is not None and (top is None or hit[0].z > top):
+                    top = hit[0].z
+            keep = opts.get('keep_out')
+            if top is None or top < opts.get('zmin', 0.8) or (keep and keep(cx, cy)):
+                row.append(None)
+            else:
+                row.append((x, top))
+            x += step
+        i = 0
+        while i < len(row):
+            if row[i] is None:
+                i += 1
+                continue
+            j = i
+            while j + 1 < len(row) and row[j + 1] is not None and abs(row[j + 1][1] - row[i][1]) < opts.get('tol', 1.0):
+                j += 1
+            top = min(c[1] for c in row[i:j + 1])
+            out.append(box((row[i][0], row[j][0] + step), (y, y + step), (0, round(top, 1))))
+            i = j + 1
+        y += step
+    return out
+
+
+def path_ramps(points, half, landing):
+    """Wedges along a climbing path (Blender (x, y, z) points), `half` wide either side, each from the ground up; a
+    round landing at every inner point."""
+    out = []
+    for a, b in zip(points, points[1:]):
+        lo, hi = (a, b) if a[2] <= b[2] else (b, a)
+        length = math.hypot(hi[0] - lo[0], hi[1] - lo[1])
+        yaw = math.degrees(math.atan2(hi[1] - lo[1], hi[0] - lo[0])) - 90
+        cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+        out.append(ramp((cx - half, cx + half), (cy - length / 2, cy + length / 2), (round(lo[2], 1), round(hi[2], 1)),
+                        0, round(yaw, 1)))
+    for p in points[1:-1]:
+        out.append(cyl((p[0], p[1]), landing, (0, round(p[2], 1))))
+    return out
+
+
+def seg_dist(px, py, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+    return math.hypot(px - a[0] - t * dx, py - a[1] - t * dy)
+
+
+HARPY_RAMP = [(-38, -18, 0), (-16, -15, 3.2), (6, -13, 6.4), (22, -10, 9.2), (29.5, -1, 11.6), (29.5, 9, 13.8),
+              (21, 14, 14.6)]
+
+
+def near_ramp(x, y, margin=4.2):
+    return any(seg_dist(x, y, a, b) < margin for a, b in zip(HARPY_RAMP, HARPY_RAMP[1:]))
+
+
+def harpy_collision(objs, spec):
+    out = ray_columns(objs, {'names': ['harpie_plaskowyz', 'harpie_iglica_', 'harpie_polka_', 'harpie_luk'],
+                             'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_ramp})
+    out += path_ramps(HARPY_RAMP, 3.2, 3.4)
+    return out
+
+
+def oasis_palms(spec):
+    """The standing palms as the art plants them (martwa-oaza/build.py `palms`, its `palm` recorded): a trunk each,
+    the snapped ones to their broken top."""
+    ns = art_namespace(spec['art_build'])
+    out = []
+    palm0 = ns['palm']
+
+    def palm(x, y, h, lean_a, lean, kind='dead', seed=0, z0=0.0):
+        top = h * (0.55 if kind == 'snapped' else 1.0)
+        out.append(cyl((round(x, 2), round(y, 2)), 0.9, (0, round(min(top, 14), 1))))
+        return palm0(x, y, h, lean_a, lean, kind, seed, z0)
+    ns['palm'] = palm
+    ns['palms']()
+    return out
+
+
+def oasis_gate():
+    """The gate's ruin (martwa-oaza/build.py `ruins`: its frame at (-37, 35), turned -0.55 rad, scaled 1.3, sunk 1.2):
+    the tall carved pillar, the broken one, the fallen lintel's foot, the rows of fallen blocks either side."""
+    c, s_, k = math.cos(-0.55), math.sin(-0.55), 1.3
+
+    def at(x, y):
+        return -37.0 + k * (x * c - y * s_), 35.0 + k * (x * s_ + y * c)
+    yaw = round(math.degrees(-0.55), 1)
+    out = []
+    for (x, y, hx, hy, top) in ((-5.5, 1.5, 1.9, 1.9, 21.0), (5.5, 1.5, 1.9, 1.9, 10.0), (0.5, 1.2, 2.0, 1.3, 4.0),
+                                (-14.0, 1.6, 6.5, 1.0, 3.0), (14.0, 1.6, 6.5, 1.0, 3.0)):
+        cx, cy = at(x, y)
+        out.append(rotated_box(round(cx, 2), round(cy, 2), k * hx, k * hy, (0, top), yaw))
+    return out
+
+
+def mudwall_boxes(a, b, h, gaps):
+    """The oasis's mud-brick wall from a to b as the art lays it (bricks of about 2.2 along it, the `gaps` left out):
+    its runs as boxes 0.65 either side, up to 0.7 of its height (the art's courses are ragged)."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    n = int(length / 2.2)
+    out = []
+    i = 0
+    while i < n:
+        if i in gaps:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and j + 1 not in gaps:
+            j += 1
+        p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+        q = (a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n)
+        c = seg_box(p, q, 0.65, (0, round(h * 0.7, 1)))
+        half = math.hypot(q[0] - p[0], q[1] - p[1]) / 2
+        c['x'] = (round((p[0] + q[0]) / 2 - half, 2), round((p[0] + q[0]) / 2 + half, 2))  # no overhang at the gaps
+        out.append(c)
+        i = j + 1
+    return out
+
+
+def oasis_collision(objs, spec):
+    out = oasis_palms(spec) + oasis_gate()
+    # the caravan rest: its mud-brick walls (the gaps are its ways in), the three carts; the well
+    out += mudwall_boxes((62.0, -46.0), (62.0, -6.0), 4.0, (6, 7))
+    out += mudwall_boxes((26.0, -48.0), (62.0, -48.0), 3.6, (3, 4, 5, 11))
+    out += mudwall_boxes((26.0, -48.0), (24.0, -38.0), 2.6, ())
+    out += mudwall_boxes((62.0, -6.0), (55.0, -2.0), 3.0, ())
+    for (x, y, rz) in ((33.5, -27.0, 0.55), (28.0, -41.0, -0.3), (55.0, -22.0, 1.75)):
+        out.append(rotated_box(x, y, 3.4, 1.7, (0, 2.6), round(math.degrees(rz), 1)))
+    out.append(cyl((31.0, 3.0), 3.3, (0, 2.6)))
+    return out
+
+
+R09 = {
+    # Mroczny Bór, Nawiedzone Ruiny (duskwood_ruins, the ghosts' ground): the manor's ruin (v01) with its own ground
+    # (the edges 1.2 under it), the gate at -Y, the courtyard with the dry fountain, the great hall (its door south,
+    # its east wall fallen), the round tower, the arcade, the graveyard, the crypt's stairs down a cut in the ground
+    # (the terrain's hole: Data/WorldModels `holes`).
+    'world_haunted_ruins_01': {
+        'art': 'nawiedzone-ruiny/v01.glb', 'source': 'swiat.nawiedzone-ruiny v01', 'prefix': 'ruiny',
+        'art_build': 'nawiedzone-ruiny/build.py', 'seg': 6.0, 'skip_walls': ('gy_kerb', 'gy_kerb2', 'crypt_head'),
+        'drop': ['world_haunted_ruins_01__ref'],
+        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'znak': 'Neon', 'dachowka': 'Slate'},
+        'transparent': {'ruiny_mgla': 0.65},
+        'shadowless': ['ruiny_mgla', 'ruiny_ognik', 'ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz',
+                       'ruiny_bluszcz2', 'ruiny_trawa_k', 'ruiny_sztandar', 'ruiny_sztandar2'],
+        'lights': [
+            fire((-17.9, 27, 2.5), 26, 1.4, '#6BFFD9'),  # the fireplace's cold fire
+        ] + [lamp(p, 18, 1.0, '#6BFFD9') for p in [(-3.6, -41, 3.6), (3.6, -41, 3.6), (-4.2, -28, 3.6), (4.2, -28, 3.6),
+                                                   (-3.8, 8.5, 3.6), (3.8, 8.5, 3.6)]] + [
+            lamp((36.4, 24.4, 5.3), 14, 1.0, '#80CCFF'), lamp((47.6, 24.4, 5.3), 14, 1.0, '#80CCFF'),  # the crypt
+            light((42, 39, -1.9), 14, 1.0, '#80CCFF', lamp=False),
+            lamp((-37.5, -42.7, 3.7), 14, 1.0, '#6BFFD9'), lamp((-42.5, -42.7, 3.7), 14, 1.0, '#6BFFD9'),  # graveyard
+            lamp((-37.7, 38.4, 7.4), 14, 1.0, '#6BFFD9'),  # the tower's door
+        ],
+        'fx': [{'kind': 'fire', 'p': (-17.9, 27, 1.2), 'color': '#6BFFD9'}],
+        'collide_fn': ruins_collision,
+    },
+    # Spalone Pustkowia, Martwa Oaza (ashen_oasis): the dried pond's basin (2.4 under the ground: the terrain's hole),
+    # the dead palms, the caravan rest (SE), the gate's ruin (NW), the beast's skeleton, the nests; three open fields
+    # for the monsters (south, west, north-east).
+    'world_dead_oasis_01': {
+        'art': 'martwa-oaza/v01.glb', 'source': 'swiat.martwa-oaza v01', 'prefix': 'oaza',
+        'art_build': 'martwa-oaza/build.py',
+        'drop': ['world_dead_oasis_01__ref'],
+        'mats': {'kamien': 'Slate', 'kamien2': 'Slate'},
+        'transparent': {'oaza_woda': 0.2},
+        'shadowless': ['oaza_zar', 'oaza_szczelina', 'oaza_woda'],
+        'lights': [fire((-14, -14.5, 3.4), 10, 0.8, '#FF6A26'), fire((-27.5, 20, 4.0), 10, 0.8, '#FF6A26'),
+                   fire((40, -24, 1.5), 10, 0.8, '#FF6A26')],
+        'clusters': [
+            {'names': ['oaza_kosci'], 'gap': 1.5, 'min': 8.0, 'minh': 2.0, 'top': 3},
+            {'names': ['oaza_skaly'], 'gap': 0.3, 'min': 2.0, 'minh': 1.5},
+        ],
+        'collide_fn': oasis_collision,
+    },
+    # Lodowe Szczyty, Skały Harpii (frostpeak_harpyrocks): the plaza at the foot (A, open), the ramp (B) up the
+    # plateau's flank, the plateau (C) with the mother's nest, the spires with the harpies' nests round it.
+    'world_harpy_rocks_01': {
+        'art': 'skaly-harpii/v01.glb', 'source': 'swiat.skaly-harpii v01', 'prefix': 'harpie',
+        'drop': ['world_harpy_rocks_01__ref'],
+        'mats': {'sciezka': 'Snow', 'skala': 'Slate', 'okno': 'Neon', 'lod2': 'Glass'},
+        'shadowless': ['harpie_lod_blask', 'harpie_klejnot', 'harpie_klejnot2', 'harpie_okno', 'harpie_pioro',
+                       'harpie_pioro2', 'harpie_pioro3', 'harpie_szmata_b', 'harpie_szmata_n', 'harpie_szmata_r'],
+        'lights': [lamp((-40.4, -23, 4.9), 14, 1.2, '#FFA050')] + [
+            light(p, 11, 0.6, '#73D9FF', lamp=False) for p in
+            [(-21, 9.5, 16), (18.5, 25.5, 15.7), (-39, -4, 2), (-38.5, 8.6, 1.6), (44, 10, 1.7)]],
+        'clusters': [
+            {'names': ['harpie_rekwizyty'], 'gap': 0.3, 'min': 1.8, 'minh': 1.8, 'top': 8},
+        ],
+        'collide_fn': harpy_collision,
+    },
+    # Szepczące Łąki, Przystań Rybaka (the fisher's place on Toad Pond): the fisher's cottage with its porch, the
+    # smokehouse, three cottages, the jetty with its T-head and the four fishing places, the boat shed on piles, the
+    # wagon stop's shelter. The origin is the water's level on the jetty's axis at the shore; the land 3 over it.
+    'world_fisher_haven_01': {
+        'art': 'przystan-rybaka/v01.glb', 'source': 'swiat.przystan-rybaka v01', 'prefix': 'przystan',
+        'drop': ['world_fisher_haven_01__ref'],
+        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'strzecha': 'Grass', 'strzecha2': 'Grass', 'lisc': 'Grass',
+                 'lisc2': 'Grass', 'ryba': 'SmoothPlastic'},
+        'transparent': {'przystan_woda': 0.3},
+        'shadowless': ['przystan_ogien', 'przystan_okno', 'przystan_zar', 'przystan_siec', 'przystan_lina',
+                       'przystan_woda'],
+        'lights': [lamp(p, 18) for p in [(2.2, -4.1, 8.9), (-4.1, 10.0, 8.9), (4.1, 26.0, 8.9), (21.3, -40.0, 9.0),
+                                         (6.8, -26.0, 9.0), (-32.0, -10.3, 8.5), (42.0, -45.8, 8.1)]] + [
+            lamp(p, 14) for p in [(-13.2, 35.2, 6.4), (-0.7, 35.2, 6.4), (9.3, 35.2, 6.4), (8.6, 19.0, 6.4),
+                                  (-13.1, -16.8, 7.8), (-18.8, -14.9, 7.6), (-45.2, -32.5, 7.8), (-0.5, -49.6, 7.8),
+                                  (40.3, -26.5, 7.8), (34.4, -13.4, 7.8)]] + [
+            fire((-31.8, -17.2, 3.8), 10, 0.9, '#FF7A30')],
+        'fx': [{'kind': 'smoke', 'p': (-31.5, -21.0, 13.5), 'color': '#8C8C8C'}],
+        'collide': [
+            # the jetty (its decks' tops at 3): the stem, the T-head, the side jetty, the boats' landing
+            box((-2.6, 2.6), (-8, 28), (1.8, 3)), box((-15, 15), (28, 35), (1.8, 3)),
+            box((2.6, 8.6), (13, 18.5), (1.8, 3)), box((-7, -2.6), (4, 8), (1.8, 3)),
+            # the boat shed: its side walls, the back wall either side of its door, the walkways inside
+            box((23.8, 24.3), (-12, 10), (0.8, 10.5)), box((35.8, 36.3), (-12, 10), (0.8, 10.5)),
+            box((23.8, 32.4), (-12.4, -11.8), (0.8, 10.5)),
+            box((24, 26.6), (-11.8, 10), (1.8, 3)), box((33.4, 36), (-11.8, 10), (1.8, 3)),
+            # the cottages (the fisher's, its porch towards the pond free), the smokehouse, the wagon stop's shelter
+            box((-21, -7), (-28, -18), (2.5, 10)),
+            box((-34.75, -28.25), (-24, -18), (2.5, 10)),
+            rotated_box(-47, -38, 6, 4.5, (2.5, 10), 165.7),
+            rotated_box(-6, -50, 5.5, 4.25, (2.5, 10), 95.7),
+            rotated_box(46, -26, 6, 4.5, (2.5, 10), -81.4),
+            rotated_box(40, -50, 5, 2.5, (2.5, 9.8), 92.9),
+            # the notice board, the signpost, the lantern posts
+            rotated_box(9, -14, 2.8, 0.4, (2.5, 10.6), -31.5),
+            cyl((16, -42), 0.6, (2.5, 12.4)),
+            cyl((23, -40), 0.4, (2.5, 10)), cyl((8.5, -26), 0.4, (2.5, 10)), cyl((-32, -12), 0.4, (2.5, 10)),
+        ],
+    },
+}
+
+
+
 if GLB:
     os.makedirs(GLB, exist_ok=True)
 for _name, _spec in SPECS.items():
@@ -1468,5 +1885,8 @@ if not ONLY or 'world_outpost_set_01' in ONLY:
 if not ONLY or 'world_field_tower_01' in ONLY:
     build_field_tower('world_field_tower_01')
 for _name, _spec in CAMPS.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)
+for _name, _spec in R09.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)

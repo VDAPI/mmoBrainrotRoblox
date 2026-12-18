@@ -133,11 +133,11 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are twenty-two, each with its generated model, and none with the open world off", function()
+	it("are twenty-six, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
-		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps
-		expect(#WorldModelsData.placements).toBe(22)
-		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8 + 5)
+		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven
+		expect(#WorldModelsData.placements).toBe(26)
+		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8 + 5 + 4)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -156,8 +156,9 @@ describe("World models: placements", function()
 			-- a Kit.world name (tools/studio/sort_imports files `world_<what>_NN` into Assets.Kit.world)
 			expect(string.match(p.model, "^world_[%l_]+_%d%d$") ~= nil).toBe(true)
 			-- one Import 3D file: under the MeshPart budget, the marker cube (0 .. 1 over the origin) inside the box
-			-- R08: a monster camp (~31 000 triangles) is over it as a whole, each of its meshes under it
-			if p.role == "camp" then
+			-- R08: a monster camp (~31 000 triangles) is over it as a whole, each of its meshes under it (R09: the
+			-- fisher's haven too, merged by material the same way)
+			if geo.meshMax then
 				expect(geo.tris <= 32000 and (geo.meshMax or math.huge) <= 20000).toBe(true)
 			else
 				expect(geo.tris <= 20000).toBe(true)
@@ -232,6 +233,13 @@ describe("World models: placements", function()
 				for name in own do
 					local site = assert(sites[name], name)
 					if math.abs(site.x - c.x) < 1 and math.abs(site.z - c.z) < 1 then
+						return true
+					end
+				end
+				-- R09: the circle round an NPC place inside it (the fisher's haven: the fisher and the angler)
+				for _, name in p.spots or {} do
+					local spot = (data.npcSpots :: any)[name]
+					if spot and math.abs(spot.x - c.x) < 1 and math.abs(spot.z - c.z) < 1 then
 						return true
 					end
 				end
@@ -438,10 +446,12 @@ describe("World models: placements", function()
 			end
 		end
 		expect(sails >= 2).toBe(true)
-		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2)
-		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists'
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2)
+		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
+		-- R09: the fisher's haven
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1)
+		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
+		-- R09: the haunted ruins
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -643,6 +653,8 @@ describe("World models: R05 outposts and landmarks", function()
 end)
 
 describe("World models: R08 monster camps", function()
+	-- the camp groups standing in a camp's plaza (Ashen's packs at their home: Logic/AshenGen/Grounds)
+	local CAMP_HOME: { [string]: number } = { orc_camp = 2 }
 	local camps: { any } = {}
 	for _, entry in active do
 		if entry.placement.role == "camp" then
@@ -699,8 +711,9 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand five camps at their hunting grounds, each for its generator's camp", function()
-		expect(#camps).toBe(5)
+	it("stand eight camps at their hunting grounds, each for its generator's camp", function()
+		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks
+		expect(#camps).toBe(8)
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -719,7 +732,9 @@ describe("World models: R08 monster camps", function()
 			local r = area.rect
 			local x, z = entry.place.x - ox, entry.place.z - oz
 			expect(x > r[1] and x < r[3] and z > r[2] and z < r[4]).toBe(true)
-			expect(#(p.replacesBuilds or {}) > 0 and #(p.sites or {}) > 0).toBe(true)
+			-- R09: the harpies' rocks stand for no generated camp (the spires' forest and the Queen's nest stay round
+			-- them; their own site, Data/Areas frostpeak harpyRocks)
+			expect((#(p.replacesBuilds or {}) > 0 or p.id == "harpy_rocks") and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)
 			if not p.ground.y then
@@ -851,8 +866,8 @@ describe("World models: R08 monster camps", function()
 					expect(`{e.data.id} {clearance(e.origin.x, e.origin.z, entry) >= 3}`).toBe(`{e.data.id} true`)
 				end
 			end
-			-- one camp group (the warcamp: its home's two packs, as the drum yard's before it)
-			expect(`{p.id} {home}`).toBe(`{p.id} {if p.map == "ashen" then 2 else 1}`)
+			-- one camp group (the warcamp: its home's two packs, as the drum yard's before it; CAMP_HOME)
+			expect(`{p.id} {home}`).toBe(`{p.id} {CAMP_HOME[p.id] or 1}`)
 			-- the groups that roll a fresh spot (and the packs' loops) keep out of the area's avoid circles: those
 			-- cover every wall of the camp with room to spare (AshenGen/Grounds.walkOk: 6 studs)
 			local ox, oz = squareOf(p.map)
@@ -922,4 +937,286 @@ describe("World models: R08 monster camps", function()
 			end
 		end
 	)
+end)
+
+describe("World models: R09 hunting grounds and the fisher's haven", function()
+	local byId: { [string]: any } = {}
+	for _, entry in active do
+		byId[entry.placement.id] = entry
+	end
+
+	local function world(entry: any, bx: number, by: number): { number }
+		local x, z = WorldModels.point(entry.place, bx, by)
+		return { x, z }
+	end
+
+	-- The least distance from a world point to a placement's collision pieces rising over 3 studs from under 7 (0
+	-- inside one).
+	local function clearance(entry: any, x: number, z: number): number
+		local best = math.huge
+		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+			if piece.z[2] > 3 and piece.z[1] < 7 then
+				if inside(piece.pts, x, z) then
+					return 0
+				end
+				local pts = piece.pts
+				for i = 1, #pts do
+					local a, b = pts[i], pts[i % #pts + 1]
+					best = math.min(best, (TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)))
+				end
+			end
+		end
+		return best
+	end
+
+	local function walkClear(entry: any, path: { { number } }, gap: number): boolean
+		for i = 1, #path - 1 do
+			local a, b = world(entry, path[i][1], path[i][2]), world(entry, path[i + 1][1], path[i + 1][2])
+			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			for k = 0, math.ceil(len) do
+				local t = k / math.max(1, math.ceil(len))
+				if clearance(entry, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t) < gap then
+					return false
+				end
+			end
+		end
+		return true
+	end
+
+	it("stand the three camps at their grounds and the haven on Toad Pond, standing for their places", function()
+		local want = {
+			haunted_ruins = { "duskwood", "camp", "duskwood_ruins" },
+			dead_oasis = { "ashen", "camp", "ashen_oasis" },
+			harpy_rocks = { "frostpeak", "camp", "frostpeak_harpyrocks" },
+			fisher_haven = { "meadows", "landmark", nil },
+		}
+		for id, w in want do
+			local entry = assert(byId[id], id)
+			local p = entry.placement
+			expect(p.map).toBe(w[1])
+			expect(p.role).toBe(w[2])
+			if w[3] then
+				expect(assert(p.camp).area).toBe(w[3])
+			end
+			-- the sites they stand for lie inside them
+			local ox, oz = squareOf(p.map)
+			for _, name in p.sites do
+				local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
+				local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
+				expect(`{id} {name} {d < 60}`).toBe(`{id} {name} true`)
+			end
+		end
+		-- one procedural spire gave way to the rocks: no terrain spire stands in their footprint
+		local rocks = byId.harpy_rocks
+		local ox, oz = squareOf("frostpeak")
+		for _, s in (Terrain.byMap :: any).frostpeak.spires do
+			local bx, by = WorldModels.toLocal(rocks.place, s.x + ox, s.z + oz)
+			local box = rocks.geo.box
+			local outside = bx < box.min[1] - s.r
+				or bx > box.max[1] + s.r
+				or by < box.min[2] - s.r
+				or by > box.max[2] + s.r
+			expect(`{s.x},{s.z} {outside}`).toBe(`{s.x},{s.z} true`)
+		end
+	end)
+
+	it("cut the terrain under the crypt's stairs and the oasis's basin (holes)", function()
+		-- the pure rule the writer cuts by (World/WorldModelWriter.writeHole)
+		local ellipse = { x = 0, y = 6, rx = 26, ry = 19, depth = 2.5, edge = 0.25 }
+		expect(WorldModels.holeDepth(ellipse, 0, 6)).toBe(2.5)
+		expect(WorldModels.holeDepth(ellipse, 26 * 0.7, 6)).toBe(2.5)
+		local rim = WorldModels.holeDepth(ellipse, 26 * 0.9, 6)
+		expect(rim > 0 and rim < 2.5).toBe(true)
+		expect(WorldModels.holeDepth(ellipse, 26, 6)).toBe(0)
+		expect(WorldModels.holeDepth(ellipse, 0, 6 + 19.5)).toBe(0)
+		local rect = { x = 42, y = 33, rx = 5, ry = 8, depth = 5, rect = true }
+		expect(WorldModels.holeDepth(rect, 46.9, 40.9)).toBe(5)
+		expect(WorldModels.holeDepth(rect, 47.1, 33)).toBe(0)
+		-- the ruins: the stairs' wedge and the landing inside the cut, its floor under the landing
+		local ruins = byId.haunted_ruins
+		local hole = assert(ruins.placement.holes)[1]
+		local stairs = 0
+		for _, c in ruins.geo.collide do
+			if c.kind == "ramp" then
+				stairs += 1
+				for _, x in c.x do
+					for _, y in c.y do
+						expect(WorldModels.holeDepth(hole, x, y) > 0).toBe(true)
+					end
+				end
+				expect(-hole.depth < c.base).toBe(true)
+				-- a walkable flight: under 1 in 2
+				local run = math.abs(c.y[2] - c.y[1])
+				expect(math.abs(c.z[2] - c.z[1]) / run < 0.5).toBe(true)
+			end
+		end
+		expect(stairs).toBe(1)
+		-- the oasis: the hole is WPISY's ellipse round the basin's middle, as deep as the basin's floor
+		local oasis = byId.dead_oasis
+		local basin = assert(oasis.placement.holes)[1]
+		expect(basin.x == 0 and basin.y == 6 and basin.rx == 26 and basin.ry == 19).toBe(true)
+		expect(basin.depth >= 2.4 and basin.depth < 3).toBe(true)
+		-- no collision in the basin (the dried pond is walked over its cut terrain)
+		for _, piece in WorldModels.footprint(oasis.geo, oasis.place) do
+			for _, pt in piece.pts do
+				local bx, by = WorldModels.toLocal(oasis.place, pt[1], pt[2])
+				expect(WorldModels.holeDepth(basin, bx, by) < 1).toBe(true)
+			end
+		end
+	end)
+
+	it("let players climb the harpies' ramp from the plaza to the plateau", function()
+		local rocks = byId.harpy_rocks
+		local ramps = {}
+		for _, c in rocks.geo.collide do
+			if c.kind == "ramp" then
+				table.insert(ramps, c)
+			end
+		end
+		expect(#ramps).toBe(6)
+		local plateau = 0
+		for _, c in rocks.geo.collide do
+			if c.kind == "box" and math.abs((c.x[1] + c.x[2]) / 2) < 10 and math.abs((c.y[1] + c.y[2]) / 2 - 8) < 4 then
+				plateau = math.max(plateau, c.z[2])
+			end
+		end
+		expect(plateau > 13.5 and plateau < 15.5).toBe(true)
+		local lo, hi = math.huge, -math.huge
+		for _, c in ramps do
+			local run = math.abs(c.y[2] - c.y[1])
+			local rise = math.abs(c.z[2] - c.z[1])
+			expect(rise / run < 0.35).toBe(true) -- WPISY: at most about 1 in 7, gentle for every walker
+			expect(c.x[2] - c.x[1] >= 6).toBe(true)
+			lo, hi = math.min(lo, c.z[1], c.z[2]), math.max(hi, c.z[1], c.z[2])
+			-- along its middle nothing higher than its surface stands over it (the rock's columns keep off)
+			local cx, cy = (c.x[1] + c.x[2]) / 2, (c.y[1] + c.y[2]) / 2
+			local yaw = math.rad(c.yaw or 0)
+			for k = 0, 10 do
+				local t = k / 10
+				local ly = c.y[1] + (c.y[2] - c.y[1]) * t
+				local top = c.z[1] + (c.z[2] - c.z[1]) * t
+				local bx = cx - (ly - cy) * math.sin(yaw)
+				local by = cy + (ly - cy) * math.cos(yaw)
+				for _, o in rocks.geo.collide do
+					if o.kind == "box" and not o.yaw then
+						local over = bx > o.x[1] and bx < o.x[2] and by > o.y[1] and by < o.y[2]
+						expect(over and o.z[2] > top + 0.6 and o.z[1] < top + 5).toBe(false)
+					end
+				end
+			end
+		end
+		expect(lo).toBe(0)
+		expect(math.abs(hi - 14.6) < 0.2).toBe(true)
+	end)
+
+	it("keep the camp groups in the open plazas and every group out of the haven", function()
+		-- the plazas: the ruins' courtyard, the oasis's south field, the rocks' plaza A (WPISY)
+		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 5, -42 }, harpy_rocks = { 0, -38 } } do
+			local entry = byId[id]
+			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
+			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local ox, oz = squareOf(entry.placement.map)
+			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
+				true
+			)
+		end
+		local haven = byId.fisher_haven
+		local box = haven.geo.box
+		for _, e in SpawnerPlan.map("meadows", Spawns.byMap.meadows or {}) do
+			local bx, by = WorldModels.toLocal(haven.place, e.origin.x, e.origin.z)
+			local inHaven = bx > box.min[1] - 8 and bx < box.max[1] + 8 and by > box.min[2] - 8 and by < box.max[2] + 8
+			expect(`{e.data.id} {inHaven}`).toBe(`{e.data.id} false`)
+		end
+	end)
+
+	it("open the haven to its road: from the road's end by the wagon stop to the jetty's root", function()
+		local haven = byId.fisher_haven
+		local ox, oz = squareOf("meadows")
+		local road = Areas.byMap.meadows.roads[#Areas.byMap.meadows.roads]
+		local n = #road.points
+		local stop = world(haven, 26, -80)
+		expect(math.sqrt((road.points[n - 1] + ox - stop[1]) ^ 2 + (road.points[n] + oz - stop[2]) ^ 2) < 1).toBe(true)
+		expect(walkClear(haven, { { 26, -80 }, { 26, -46 }, { 14, -34 }, { 2, -26 }, { 0, -8 }, { 0, 28 } }, 1.5)).toBe(
+			true
+		)
+		-- the fisher on the porch, the angler at the jetty's root: off the collision, on its levelled land
+		for _, name in { "fisher", "angler" } do
+			local spot = (Areas.byMap.meadows.npcSpots :: any)[name]
+			expect(clearance(haven, spot.x + ox, spot.z + oz) >= 2).toBe(true)
+		end
+		-- the net quest's place on the shore, off the cottage
+		local net = assert(Areas.anchorById("net_shore"))
+		expect(clearance(haven, net.x + ox, net.z + oz) >= 2).toBe(true)
+	end)
+
+	it("give the jetty its four fishing spots on the deck over the water", function()
+		local haven = byId.fisher_haven
+		local spots = WorldModels.fishingSpots("meadows")
+		expect(#spots).toBe(4)
+		local ox, oz = squareOf("meadows")
+		local nodes = 0
+		local MeadowsGen = require("../src/shared/Logic/MeadowsGen") :: any
+		for _, s in spots do
+			expect(s.kind).toBe("fishing_meadows")
+			-- over the pond's water, at the deck's height (3 over the water level)
+			local level = assert(MapTerrain.water("meadows", s.x, s.z))
+			expect(level > (MapTerrain.height("meadows", s.x, s.z) or 0)).toBe(true)
+			expect(math.abs(s.y - (level + 3)) < 0.01).toBe(true)
+			-- on a deck's slab (a box whose top is the deck)
+			local onDeck = false
+			for _, c in haven.geo.collide do
+				if c.kind == "box" and c.z[2] == 3 then
+					local bx, by = WorldModels.toLocal(haven.place, s.x + ox, s.z + oz)
+					onDeck = onDeck
+						or (bx > c.x[1] + 0.5 and bx < c.x[2] - 0.5 and by > c.y[1] + 0.5 and by < c.y[2] - 0.5)
+				end
+			end
+			expect(onDeck).toBe(true)
+			-- the buoys float off the decks
+			for _, b in require("../src/shared/Logic/FishingSpots").buoys(s.x, s.z, s.face) do
+				local bx, by = WorldModels.toLocal(haven.place, b[1] + ox, b[2] + oz)
+				for _, c in haven.geo.collide do
+					if c.kind == "box" and not c.yaw then
+						local over = bx > c.x[1] - 0.5 and bx < c.x[2] + 0.5 and by > c.y[1] - 0.5 and by < c.y[2] + 0.5
+						expect(over).toBe(false)
+					end
+				end
+			end
+			for _, node in MeadowsGen.nodes() do
+				if node.kind == s.kind and node.x == s.x and node.z == s.z then
+					nodes += 1
+				end
+			end
+		end
+		expect(nodes).toBe(4)
+	end)
+
+	it("keep clear of every other model and its pads", function()
+		for _, id in { "haunted_ruins", "dead_oasis", "harpy_rocks", "fisher_haven" } do
+			local entry = byId[id]
+			local mine = outline(entry, true)
+			for _, other in active do
+				if other == entry or other.placement.map ~= entry.placement.map then
+					continue
+				end
+				local near = math.huge
+				for _, a in mine do
+					for _, b in outline(other, true) do
+						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
+					end
+				end
+				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+			end
+		end
+		-- the quests' places moved with them: the caravan's chest in the oasis's caravan rest, the third dry well
+		-- by its well
+		local oasis = byId.dead_oasis
+		local ox, oz = squareOf("ashen")
+		local chest = assert(Areas.anchorById("caravan_chest"))
+		expect(clearance(oasis, chest.x + ox, chest.z + oz) >= 2).toBe(true)
+		local well = assert(Areas.anchorById("ash_well_3"))
+		local w = world(oasis, 31, 3)
+		local d = math.sqrt((well.x + ox - w[1]) ^ 2 + (well.z + oz - w[2]) ^ 2)
+		expect(d > 3.3 and d < 9).toBe(true)
+	end)
 end)

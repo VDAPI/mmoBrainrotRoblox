@@ -43,3 +43,24 @@ obozy stoją od razu. Bez pliku zostają stare obozy z generatora (palisady, cha
 z plikiem znikają. Grupa obozu (bandyci, gobliny, trolle, kultyści, orkowie) stoi na placu modelu
 (bez pliku w tym samym miejscu, w obrębie starego obozu).
 Port Mgieł v02 czeka (jego wybrzeża jeszcze nie ma).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-18, R09: expowiska Nawiedzone Ruiny, Martwa Oaza, Skały Harpii; Przystań Rybaka)
+
+Import 3D w Studio (wszystkie naraz; każdy ok. 23–31 tys. trójkątów, siatki połączone po materiale,
+każda poniżej limitu jednej siatki):
+  world_haunted_ruins_01.glb   Nawiedzone Ruiny (dawny dwór, Mroczny Bór): mury, fontanna, arkady,
+                               zejście do krypty (gra kopie w terenie dziurę pod schody), mgła
+                               (przezroczysta, bez kolizji)
+  world_dead_oasis_01.glb      Martwa Oaza (cmentarz karawan, Spalone Pustkowia): wyschnięta niecka
+                               (gra obniża teren pod nią), palmy, brama, wozy karawany, studnia
+  world_harpy_rocks_01.glb     Skały Harpii (Lodowe Szczyty): płaskowyż z gniazdami, ścieżka-rampa
+                               na górę (da się wejść), iglice
+  world_fisher_haven_01.glb    Przystań Rybaka (Żabi Staw, Szepczące Łąki): pomosty, szopa na łodzie,
+                               chaty, tablica, latarnie; 4 łowiska (A–D) na pomostach
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu. Bez pliku zostaje stary dwór, stary grób karawan, stare skały i stara chata
+rybaka z pomostem; teren (podesty, dziura krypty, niecka) zmienia się tylko z plikiem. Grupy
+(upiory, hieny, harpie) stoją na placach modeli. Łowiska A–D są na pomostach: bez pliku
+przystani pływają na wysokości pomostu (trzeba wgrać ten plik razem z resztą).

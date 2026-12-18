@@ -508,7 +508,7 @@ end
 
 -- Boardwalks of planks over the shallows from hummock to hummock (the planks are walkable, like the jetty).
 local BOARDWALKS: { { number } } = {
-	{ -596, 436, -560, 470 },
+	{ -606, 470, -572, 500 }, -- R09: west of the Fisher's Haven (Data/WorldModels fisher_haven)
 	{ -656, 652, -612, 658 },
 	{ -492, 612, -440, 622 },
 }

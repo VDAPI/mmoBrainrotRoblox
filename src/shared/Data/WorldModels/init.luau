@@ -46,12 +46,27 @@
 --     north where the causeway from the islands ends; the cultists' settlement with its hall and ritual circle, the
 --     gate towards the village road; the orcs' camp on the warcamp's plateau over the Blood Ring, the gate towards
 --     the warcamp's gate over the ramp (the procedural palisade, towers, forge, drum, cages and tents stay round it).
+-- R09 (2026-12-18, owner-accepted 100/100): three more homes of hunting grounds' monsters (role "camp") and the
+-- fisher's haven:
+--   * the Haunted Ruins: Duskwood's manor on its rise (site manor, the ghosts' ground), the gate towards the end of
+--     the manor road, the ghosts' camp group in the courtyard before the dry fountain; the crypt's stairs go down a
+--     hole cut in the terrain (`holes`); stands for the generated manor;
+--   * the Dead Oasis: Ashen's dried pond east of the last pond on the dry lake's bed, its open south field towards the
+--     caravan trail's end, the basin a hole in the terrain; stands for the caravans' graveyard (the chest of the
+--     quest stands in its caravan rest, the third well beside its well);
+--   * the Harpies' Rocks: Frostpeak's rock with its plateau, ramp and spires south of the Harpy Tarn (one procedural
+--     spire gave way), its plaza north towards the tarn trail's end; the harpies' camp group on the plaza;
+--   * the Fisher's Haven (role "landmark"): the fisher's place on Toad Pond's north shore (sites fisher and jetty),
+--     on the pond's water level, the land raised to it by pads; the fisher on the porch, the jetty's four fishing
+--     spots (Logic/MeadowsGen.fishingSpots), the road from the merchant road ending at the wagon stop.
 
 local Types = require("@self/Types")
 
 export type Placement = Types.Placement
 export type Geo = Types.Geo
 export type Pad = Types.Pad
+export type Hole = Types.Hole
+export type Fishing = Types.Fishing
 export type Piece = Types.Piece
 export type Fx = Types.Fx
 export type SetPiece = Types.SetPiece
@@ -74,6 +89,10 @@ local GEO: { [string]: Geo } = {
 	world_troll_village_01 = require("@self/Models/world_troll_village_01") :: any,
 	world_cult_village_01 = require("@self/Models/world_cult_village_01") :: any,
 	world_orc_camp_01 = require("@self/Models/world_orc_camp_01") :: any,
+	world_haunted_ruins_01 = require("@self/Models/world_haunted_ruins_01") :: any,
+	world_dead_oasis_01 = require("@self/Models/world_dead_oasis_01") :: any,
+	world_harpy_rocks_01 = require("@self/Models/world_harpy_rocks_01") :: any,
+	world_fisher_haven_01 = require("@self/Models/world_fisher_haven_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -453,6 +472,107 @@ local PLACEMENTS: { Placement } = {
 			plaza = { { 8, -26, 12 } },
 			gate = { 0, -46.6 },
 			door = { 0, -64 },
+		},
+	},
+	-- R09: the haunted ruins, the dead oasis and the harpies' rocks (role "camp"), the fisher's haven
+	{
+		id = "haunted_ruins",
+		model = "world_haunted_ruins_01",
+		map = "duskwood",
+		role = "camp",
+		at = { x = -130, z = -436 }, -- the manor's rise (site manor: the courtyard's middle)
+		rot = 180, -- the gate north towards the end of the manor road (-134, -346)
+		ground = {
+			samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -48 }, { -40, 30 }, { 40, 30 }, { 0, 45 } },
+			sink = 0.3,
+		},
+		-- the rise levelled just under the model's own ground (its edges sink 1.2 under it)
+		pads = { { x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" } },
+		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground
+		holes = { { x = 42, y = 33, rx = 5, ry = 8, depth = 5, rect = true } },
+		clear = 84,
+		persistent = false,
+		replacesBuilds = { "manor" },
+		sites = { "manor" },
+		camp = {
+			area = "duskwood_ruins",
+			kind = "forestWraith",
+			plaza = { { 0, -33, 9 } },
+			gate = { 0, -50 },
+			door = { 0, -64 },
+		},
+	},
+	{
+		id = "dead_oasis",
+		model = "world_dead_oasis_01",
+		map = "ashen",
+		role = "camp",
+		at = { x = -465, z = 610 }, -- the dry lake's bed east of the last pond (the caravans' graveyard)
+		rot = 15, -- the open south field towards the end of the caravan trail (-548, 480)
+		ground = { samples = { { 0, -40 }, { -45, 0 }, { 45, -25 }, { 0, 45 }, { 40, 40 } }, sink = 0.2 },
+		-- the bed levelled to the model's ground, the basin cut into it (its floor 2.4 under, the rim easing up)
+		pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = 0, material = "Ground" } },
+		holes = { { x = 0, y = 6, rx = 26, ry = 19, depth = 2.5, edge = 0.25 } },
+		clear = 86,
+		persistent = false,
+		replacesBuilds = { "caravanGrave" },
+		sites = { "caravanGrave", "caravanChest" },
+		camp = {
+			area = "ashen_oasis",
+			kind = "wasteHyena",
+			plaza = { { 5, -42, 11 } },
+			gate = { 5, -56 },
+			door = { 5, -70 },
+		},
+	},
+	{
+		id = "harpy_rocks",
+		model = "world_harpy_rocks_01",
+		map = "frostpeak",
+		role = "camp",
+		at = { x = -460, z = 510 }, -- south of the Harpy Tarn, where the spire forest opens
+		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
+		ground = { samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } }, sink = 0.3 },
+		-- the plaza at the foot levelled
+		pads = { { x = 0, y = -30, rIn = 20, rOut = 28, h = 0, material = "Snow" } },
+		clear = 92,
+		persistent = false,
+		replacesBuilds = {},
+		sites = { "harpyRocks" },
+		camp = {
+			area = "frostpeak_harpyrocks",
+			kind = "peakHarpy",
+			plaza = { { 0, -38, 14 } },
+			gate = { 0, -58 },
+			door = { 0, -70 },
+		},
+	},
+	{
+		id = "fisher_haven",
+		model = "world_fisher_haven_01",
+		map = "meadows",
+		role = "landmark",
+		at = { x = -520, z = 444 }, -- Toad Pond's north shore: the origin on the water at the jetty's root
+		rot = 0, -- the land north, the jetty south into the pond
+		ground = { y = -1 }, -- the pond's water level (Data/Areas/meadows lakeLevel), the land 3 over it
+		-- the shore raised (or cut) to the land's level 3 over the water; the wagon stop's bay apart (the road ends
+		-- before it)
+		pads = {
+			{ x = -30, y = -34, rIn = 26, rOut = 34, h = 3, material = "Grass" },
+			{ x = 8, y = -30, rIn = 22, rOut = 30, h = 3, material = "Grass" },
+			{ x = 40, y = -24, rIn = 18, rOut = 26, h = 3, material = "Grass" },
+			{ x = 26, y = -52, rIn = 12, rOut = 18, h = 3, material = "Ground" },
+		},
+		clear = 72,
+		persistent = false,
+		replacesBuilds = { "FisherHut", "FisherYard", "Jetty" },
+		sites = { "fisher", "jetty" },
+		spots = { "fisher", "angler" },
+		-- the four places on the jetty (A, B, C on the T-head over the pond, D on the side jetty, WPISY)
+		fishing = {
+			kind = "fishing_meadows",
+			deck = 3,
+			spots = { { -11, 32, 0, 1 }, { 1.5, 32, 0, 1 }, { 11.5, 32, 0, 1 }, { 5.4, 16.8, 1, 0 } },
 		},
 	},
 }

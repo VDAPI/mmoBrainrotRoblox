@@ -50,6 +50,12 @@ export type Ground = { samples: { { number } }?, water: boolean?, sink: number?,
 -- back into the existing ground by `rOut` (a knoll, a levelled foot, a bank under a ramp's end).
 export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string }
 
+-- R09: a hole cut into the terrain round the Blender point (x, y) (after the pads): an ellipse of the semi-axes rx, ry
+-- (or with `rect` the rectangle of those half-sizes) where the ground goes down to `depth` studs under the base,
+-- rising back to the old ground over the outer `edge` part of its radius (0..1; 0: a sheer cut), so a model's own
+-- floor below its base shows (the oasis's dried basin, the crypt's stairs down a cut in the ruins' ground).
+export type Hole = { x: number, y: number, rx: number, ry: number, depth: number, rect: boolean?, edge: number? }
+
 -- Where it stands. Exactly one of `at` (map-relative studs on `map`, its open-world offset), `world` (world studs) or
 -- `way` (on a walked way of Data/WorldWays: at the position { segment, t } or where its pass's river crosses it; the
 -- Blender point `anchor` of the model stands there and the model's +Y points along the way). Turned by `rot` (the
@@ -66,6 +72,8 @@ export type Placement = {
 	faceTo: { number }?,
 	ground: Ground,
 	pads: { Pad },
+	-- R09: holes cut into the terrain (Hole)
+	holes: { Hole }?,
 	-- the generators keep trees, rocks and props this many studs from the origin (Logic/WorldModels.clearings)
 	clear: number?,
 	-- streamed to every player wherever they are (a backdrop seen from across the world; Roblox streaming radius 512)
@@ -99,7 +107,13 @@ export type Placement = {
 	wall: boolean?,
 	-- R08 the monster camps (role "camp"): the home of a hunting ground's monsters (docs/zespol/swiat/PLAN.md §10-§11)
 	camp: Camp?,
+	-- R09: the fishing spots on the model's deck (a placement on a fixed `ground.y`: the fisher's haven's jetty)
+	fishing: Fishing?,
 }
+
+-- R09: a model's own fishing spots (Data/GatherNodes `kind`): where the angler stands on the deck (Blender { x, y } at
+-- the deck's top `deck` over the base) and the way the line goes ({ dx, dy }: the buoys float that way, over water).
+export type Fishing = { kind: string, deck: number, spots: { { number } } }
 
 -- R08: a monster camp's hunting ground (Data/Areas id) and the kind leading its camp group, the open plazas inside its
 -- walls (Blender { x, y, r }: the camp group stands in the first, nothing collides in any), its gate (the Blender

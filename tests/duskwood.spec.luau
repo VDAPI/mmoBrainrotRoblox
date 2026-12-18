@@ -418,7 +418,8 @@ describe("Duskwood story places (S103)", function()
 		-- (studio review 2026-10-21: only the two fishing spots moved, Logic/FishingSpots: 12269 before; 2026-10-31: the
 		-- terrain drawn at the height function shows more of the marsh's water, the two spots moved again: 12328 before)
 		-- (2026-12-17, one world: the open world's relief and passes moved a few nodes: 12296 before)
-		expect(string.format("%.3f", ns)).toBe("7905.000")
+		-- (R09: the Haunted Ruins' clearing over the manor's rise took four silver veins, the cliffs got four more: 7905 before)
+		expect(string.format("%.3f", ns)).toBe("13253.000")
 	end)
 end)
 

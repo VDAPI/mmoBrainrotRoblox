@@ -16,7 +16,7 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 -- rebuild that moves a place on purpose updates its line here in the same commit; nothing moves silently.
 local BEFORE: { [string]: { any } } = {
 	["ashen.buriedKing"] = { "ashen", 560, 560 },
-	["ashen.caravanRemains"] = { "ashen", -448, 628 },
+	["ashen.caravanRemains"] = { "ashen", -487, 591 }, -- R09: in the Dead Oasis's south field
 	["ashen.kasparThreshold"] = { "ashen", 175, 634 },
 	["ashen.kesraCamp"] = { "ashen", -668, -30 },
 	["ashen.kingsAvenue"] = { "ashen", 220, -153 },

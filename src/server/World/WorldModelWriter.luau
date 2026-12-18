@@ -5,6 +5,7 @@
 --     less its sink, or its fixed height (a backdrop past the world's edge), measured once per server;
 --   * the terrain pads: a knoll, a levelled foot, a bank under a ramp's end (voxels read and rewritten round each pad:
 --     the ground set `h` over the base inside `rIn`, eased back into the old ground by `rOut`);
+--   * R09: the holes (the oasis's basin, the crypt's cut): the ground inside cleared down under the base;
 --   * the model from ReplicatedStorage.Assets.Kit.world (Util/KitAssets template, scaled from its measured box to the
 --     Blender size, pivot the box's bottom centre) painted by its mesh names, its import marker hidden, streamed with
 --     the area round it or (a backdrop) to every player; its lights (the lanterns lit at night through the client's
@@ -155,6 +156,49 @@ local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 	terrain:WriteVoxels(region, VOXEL, materials, occupancies)
 end
 
+-- R09: one hole (Logic/WorldModels.holeDepth): every column inside it cleared of ground down to base - depth there
+-- (water left as it is), after the pads.
+local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base: number)
+	local frame = frameOf(place, base)
+	local centre = frame * pos({ hole.x, hole.y, 0 })
+	local reach = math.max(hole.rx, hole.ry) * (if hole.rect then math.sqrt(2) else 1) + VOXEL
+	local region = Region3.new(
+		Vector3.new(centre.X - reach, base - hole.depth - 8, centre.Z - reach),
+		Vector3.new(centre.X + reach, base + 64, centre.Z + reach)
+	):ExpandToGrid(VOXEL)
+	local terrain = Workspace.Terrain
+	local materials, occupancies = terrain:ReadVoxels(region, VOXEL)
+	local size = materials.Size
+	local lo = region.CFrame.Position - region.Size / 2
+	for i = 1, size.X do
+		local cx = lo.X + (i - 0.5) * VOXEL
+		for k = 1, size.Z do
+			local cz = lo.Z + (k - 0.5) * VOXEL
+			local bx, by = WorldModels.toLocal(place, cx, cz)
+			local depth = WorldModels.holeDepth(hole, bx, by)
+			if depth <= 0 then
+				continue
+			end
+			local floor = base - depth
+			for j = 1, size.Y do
+				local bottom = lo.Y + (j - 1) * VOXEL
+				local m = materials[i][j][k]
+				if m == Enum.Material.Water or not solidMaterial(m) then
+					continue
+				end
+				local keep = math.clamp((floor - bottom) / VOXEL, 0, 1)
+				if keep <= 0 then
+					materials[i][j][k] = Enum.Material.Air
+					occupancies[i][j][k] = 0
+				else
+					occupancies[i][j][k] = math.min(occupancies[i][j][k], keep)
+				end
+			end
+		end
+	end
+	terrain:WriteVoxels(region, VOXEL, materials, occupancies)
+end
+
 local function holder(name: string, cf: CFrame, parent: Instance): Part
 	local part = Instance.new("Part")
 	part.Name = name
@@ -292,6 +336,9 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	local frame = frameOf(entry.place, base)
 	for _, pad in p.pads do
 		writePad(pad, frame, base)
+	end
+	for _, hole in p.holes or {} do
+		writeHole(hole, entry.place, base)
 	end
 	local lo, hi = geo.box.min, geo.box.max
 	local pivot = CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))

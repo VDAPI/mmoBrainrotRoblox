@@ -11,6 +11,8 @@ local Portals = require("../src/shared/Data/Portals")
 local Shape = require("../src/shared/Data/Terrain/meadows")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -87,7 +89,29 @@ describe("Meadows terrain", function()
 	end)
 
 	it("gives the NPC places of S27 flat, dry ground within 10 studs", function()
+		-- R09: a place inside a model (Data/WorldModels `spots`: the Fisher's Haven's porch and jetty root) stands on
+		-- the ground its pads level (inside a pad's flat circle)
+		local levelled: { [string]: boolean } = {}
+		for _, entry in WorldModels.active(true) do
+			local p = entry.placement
+			if p.map ~= "meadows" then
+				continue
+			end
+			local offset = assert(WorldLayout.offset("meadows"))
+			for _, name in p.spots or {} do
+				local spot = (DATA.npcSpots :: any)[name]
+				for _, pad in p.pads do
+					local x, z = WorldModels.point(entry.place, pad.x, pad.y)
+					if spot and math.sqrt((spot.x + offset.x - x) ^ 2 + (spot.z + offset.z - z) ^ 2) < pad.rIn then
+						levelled[name] = true
+					end
+				end
+			end
+		end
 		for name, spot in assert(DATA.npcSpots, "npc spots") do
+			if levelled[name] then
+				continue
+			end
 			local slope = slopeAround(spot.x, spot.z, 10)
 			if slope >= MAX_SLOPE or MeadowsTerrain.isWater(spot.x, spot.z) then
 				error(`npc spot {name}: slope {math.deg(math.atan(slope))} deg`)

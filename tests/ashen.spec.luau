@@ -987,8 +987,9 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- (studio review 2026-10-21: only the two fishing spots moved, Logic/FishingSpots: -11331 / 1059 before)
 			-- (2026-12-08: the free edge's cliffs took the places of a few nodes by the old border, Logic/MapRim)
 			-- (2026-12-17, one world: the passes' floors and ground moved a few nodes: -11581 / 1312 before)
-			expect(sx).toBe(-11587)
-			expect(sz).toBe(1341)
+			-- (R09: the third dry well moved beside the Dead Oasis model's well, Data/Areas/ashen: -11587 / 1341 before)
+			expect(sx).toBe(-11605)
+			expect(sz).toBe(1339)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then

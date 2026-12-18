@@ -17,6 +17,7 @@ local SignSpots = require("../src/shared/Logic/SignSpots")
 local Spawns = require("../src/shared/Data/Spawns")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -284,7 +285,10 @@ describe("Meadows generator (S26)", function()
 			end
 			for k = i + 1, #nodes do
 				local o = nodes[k]
-				expect((n.x - o.x) ^ 2 + (n.z - o.z) ^ 2 >= 23 * 23).toBe(true)
+				-- R09: the Fisher's Haven's four places stand side by side on its jetty (Data/WorldModels fishing)
+				local decks = WorldModels.deckSpotAt("meadows", n.x, n.z)
+					and WorldModels.deckSpotAt("meadows", o.x, o.z)
+				expect(decks ~= nil or (n.x - o.x) ^ 2 + (n.z - o.z) ^ 2 >= 23 * 23).toBe(true)
 			end
 			if inLair then
 				continue
@@ -300,7 +304,7 @@ describe("Meadows generator (S26)", function()
 		expect(counts.bush_meadowsweet or 0).toBe(14)
 		expect(counts.bush_nightshade or 0).toBe(10)
 		expect(counts.bush_moonpetal or 0).toBe(8)
-		expect(counts.fishing_meadows or 0).toBe(3)
+		expect(counts.fishing_meadows or 0).toBe(6) -- R09: the jetty's one by the shore became the haven's four
 	end)
 
 	it("gives the client life to animate and the map a sketch", function()

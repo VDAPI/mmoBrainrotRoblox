@@ -13945,4 +13945,17 @@ for _, axis in { "x", "z" } do
 	M.reasons[key] = list
 end
 
+-- R09 (2026-12-18): the Dead Oasis's Blender model stands over the caravans' graveyard; the third dry well moved beside
+-- its well and the escort's end ("ashen.caravanRemains") into its open south field
+local R09_OASIS = {
+	session = "2026-12-18",
+	why = "R09: the caravan remains moved into the Dead Oasis model's south field (Data/QuestPlaces ashen.caravanRemains)",
+}
+for _, axis in { "x", "z" } do
+	local key = `Quests/Main:byId.deadOasis.objectives[1].{axis}`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, R09_OASIS)
+	M.reasons[key] = list
+end
+
 return M

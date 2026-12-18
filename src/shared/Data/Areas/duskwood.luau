@@ -275,7 +275,8 @@ local data: Types.MapAreas = {
 		{ x = SITES.boneTree.x, z = SITES.boneTree.z, r = 22 },
 		{ x = SITES.fallenGiant.x, z = SITES.fallenGiant.z, r = 30 },
 		{ x = SITES.lostCamp.x, z = SITES.lostCamp.z, r = 30 },
-		{ x = SITES.manor.x, z = SITES.manor.z, r = 60 },
+		-- R09: the Haunted Ruins (Data/WorldModels haunted_ruins) round the manor's site: their walls and the crypt
+		{ x = SITES.manor.x, z = SITES.manor.z, r = 92 },
 		{ x = SITES.cemetery.x, z = SITES.cemetery.z, r = 38 },
 		{ x = SITES.chapel.x, z = SITES.chapel.z, r = 24 },
 		{ x = SITES.familyCrypt.x, z = SITES.familyCrypt.z, r = 20 },
