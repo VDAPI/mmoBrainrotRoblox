@@ -43,6 +43,18 @@ export type Variant = {
 	-- 2026-12-16 (wall gaps): the share of the model's box along its X that is its unbroken body (a wall piece's stone,
 	-- without the rocks and lips past its ends): a slot with a length stretches the body, not the box, to it
 	span: number?,
+	-- 2026-12-18 (miasto R10): a whole Blender house (art miasto.kamienice, domy-rzemieslnikow, dom-patrycjusza v3):
+	-- its footprint in studs { front width, depth, box height } (the box's height measures the template's unit);
+	-- Logic/KitSeat.houseFit scales it into the slot's front x depth whole, stretches the front at most `stretch`
+	-- (default KitSeat.STRETCH_MAX) and puts its front on the slot's front. `fit` / `size` of the entry are not used.
+	foot: { number }?,
+	stretch: number?,
+	-- the widest slot front (studs) the variant is picked for (Logic/KitPick: a narrow house on a narrow lot only)
+	maxFront: number?,
+	-- a whole house with its own closed doors and solid walls: Util/KitAssets.closeHouse adds nothing (no `plan`)
+	closed: boolean?,
+	-- the variant in its place while its model is not in Assets.Kit (the R10 houses: the Quaternius house before)
+	fallback: Variant?,
 }
 
 export type Entry = {
@@ -95,6 +107,43 @@ local function house(model: string, w: number, door: number): Variant
 		turn = 0,
 		door = { door / w, 1 / w },
 		plan = if plan then { w = w, d = plan.d, floors = plan.floors, door = door } else nil,
+	}
+end
+
+-- 2026-12-18 (miasto R10, owner 100/100): the Blender houses of art miasto.kamienice, domy-rzemieslnikow and
+-- dom-patrycjusza (v3; tools/kit/town_models.py exports them for Import 3D). Front = Blender -Y = the template's +Z, so
+-- a half turn puts it on the slot's -Z (the corner house on a lot whose cross street is on its left: a quarter turn,
+-- its front to that street, its entrance corner still on the crossing). `foot` { front, depth, box height } in studs
+-- (KitSeat.houseFit), `door` its middle off the front's middle and its half width in studs, `anchor` the footprint's
+-- middle off the template's box middle (Roblox axes, before the turn). Own closed doors and solid walls (`closed`:
+-- no plank core); the slot's foot is the plinth's foot like the Quaternius houses' (no sink, Logic/LotPads), so the
+-- sill stands the plinth's depth over the pad. `fallback`: the Quaternius house while the model is not imported.
+type BlenderHouse = {
+	model: string,
+	foot: { number },
+	door: number,
+	half: number,
+	anchor: { number },
+	weight: number?,
+	turn: number?,
+	stretch: number?,
+	maxFront: number?,
+	fallback: Variant,
+}
+local function blenderHouse(spec: BlenderHouse): Variant
+	return {
+		model = spec.model,
+		weight = spec.weight or 1,
+		scale = { 1, 1 },
+		yaw = false,
+		turn = spec.turn or 180,
+		door = { spec.door / spec.foot[1], spec.half / spec.foot[1] },
+		anchor = spec.anchor,
+		foot = spec.foot,
+		stretch = spec.stretch,
+		maxFront = spec.maxFront,
+		closed = true,
+		fallback = spec.fallback,
 	}
 end
 
@@ -169,6 +218,47 @@ local ROCKS = {
 	v("common_rock_06", 1, 0.9, 1.15, 0.15),
 }
 
+local COTTAGE = blenderHouse({
+	model = "city_cottage_02",
+	foot = { 8, 12, 12.98 },
+	door = 0.45,
+	half = 1.3,
+	anchor = { 0.02, 0.03 },
+	stretch = 1.2,
+	fallback = house("city_cottage_01", 4, 1),
+})
+local WORKSHOP = blenderHouse({
+	model = "city_workshop_02",
+	foot = { 16, 16, 14.99 },
+	door = 3.7,
+	half = 3.2,
+	anchor = { 0, 0.01 },
+	stretch = 1.2,
+	fallback = house("city_workshop_01", 8, 1),
+})
+local PATRICIAN = blenderHouse({
+	model = "city_patrician_01",
+	foot = { 16, 20, 38.45 },
+	door = 0,
+	half = 2.7,
+	anchor = { 0, -0.59 },
+	stretch = 1.3,
+	fallback = house("city_house_04", 8, 1),
+})
+-- the entrance at the foot of the round tower on the model's front-right corner (Blender (5.2, -5.2))
+local function corner(turn: number): Variant
+	return blenderHouse({
+		model = "city_corner_01",
+		foot = { 14, 14, 31.9 },
+		door = 5.2,
+		half = 2.1,
+		anchor = { -0.98, -0.79 },
+		turn = turn,
+		stretch = 1.1,
+		fallback = house("city_house_02", 6, 0),
+	})
+end
+
 -- Slot keys of the generators (W02 inventory: docs/wyglad/SESJE-W.md "W02"). Sizes are the generators' own props at
 -- slot scale 1; the trees about a third taller, so their slimmer crowns are as wide as the old ball crowns (W02
 -- screenshots).
@@ -187,6 +277,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:woodBridge",
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
+	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
@@ -223,6 +314,32 @@ local function market(model: string, height: number, anchor: { number }, sink: n
 		},
 	}
 end
+
+-- 2026-12-18 (miasto R10, art/zespol/miasto/zapelniacze v3): the city's little scenes in gardens, yards and the
+-- outskirts (Data/Town city `fillers`, Logic/TownGen/Fillers), 1:1 (the model's height incl. what stands in the
+-- ground), each on its own ground patch of at most 12 x 12; front (Blender -Y) to the slot's -Z, the pivot (the
+-- middle of the base) on the slot's foot. Only the generator's simple pieces collide (Kit.KEEP_PIECES "prop:fill").
+local function filler(model: string, height: number, anchor: { number }, sink: number): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{ model = model, weight = 1, scale = { 1, 1 }, yaw = false, turn = 180, sink = sink, anchor = anchor },
+		},
+	}
+end
+
+-- the kinds of the plan's fillers (docs/miasto/tools/extras.py FILLERS) and their models
+Kit.fillerModel = table.freeze({
+	well = "city_fill_studnia",
+	washing = "city_fill_pranie",
+	woodpile = "city_fill_drewno",
+	garden = "city_fill_ogrodek",
+	hayCart = "city_fill_woz",
+	dovecote = "city_fill_golebnik",
+	workshop = "city_fill_warsztat",
+	henhouse = "city_fill_kurnik",
+}) :: { [string]: string }
 
 -- 2026-12-16 (miasto R05): the kind of a market stall (Data/Town city `stalls` id -> "prop:stall<Kind>" slot); an id
 -- not listed takes its own word ("stall_herbs" -> herbs) when such a slot exists, else the generator's stall alone
@@ -382,6 +499,15 @@ Kit.slots = {
 	["prop:marketPriceBoard"] = market("city_market_priceboard_01", 3.93, { 0, 0 }),
 	["prop:marketWell"] = market("city_market_well_01", 7.77, { -1.72, 0 }, 0.129),
 	["prop:marketTable"] = market("city_market_table_01", 8.25, { 0, 0 }, 0.061),
+	-- 2026-12-18 (miasto R10): the fillers (Kit.fillerModel), slot key "prop:fill" .. the kind with a capital
+	["prop:fillWell"] = filler("city_fill_studnia", 7.57, { 0.27, -0.59 }, 0.044),
+	["prop:fillWashing"] = filler("city_fill_pranie", 6.82, { -0.08, 0.06 }, 0.003),
+	["prop:fillWoodpile"] = filler("city_fill_drewno", 5.08, { -0.1, -0.34 }, 0.018),
+	["prop:fillGarden"] = filler("city_fill_ogrodek", 6.19, { -0.04, -0.33 }, 0.002),
+	["prop:fillHayCart"] = filler("city_fill_woz", 5.57, { 0.31, 0.01 }, 0.04),
+	["prop:fillDovecote"] = filler("city_fill_golebnik", 12.74, { 0.28, 0.23 }, 0.006),
+	["prop:fillWorkshop"] = filler("city_fill_warsztat", 5.79, { 0.25, -0.25 }, 0.032),
+	["prop:fillHenhouse"] = filler("city_fill_kurnik", 5.73, { 0.32, -0.04 }, 0.009),
 	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
 	-- draws (Blueprint.beginProp keeps a tent's or a lantern's turn and a campfire's or a lantern's effect pieces). Sizes
 	-- are the generators' own: the campfire's stone ring, a lantern post of 6 (scaled by its height), a barrel of 2.2,
@@ -489,24 +615,72 @@ Kit.slots = {
 	["landmark:harpyNest"] = { fit = "width", size = 14, snow = { fixed("snow_nest_01", 0) } },
 	-- owner 2026-10-20 (no paid packs: Tripo / CC0, docs/wyglad/ZAKUPY.md, TRIPO-KIT-MIASTO): the city's ordinary
 	-- houses, one slot per house (TownGen/Houses): fitted to the lot's longer side (the slot's scale, size 1) and
-	-- stretched to its front; the front faces local -Z. A style shares its model across floor counts until a taller
-	-- one comes; the patrician houses take the tall townhouse. Without the model the generator's house stays.
+	-- stretched to its front; the front faces local -Z. Without the model the generator's house stays.
+	-- 2026-12-18 (miasto R10): the Blender houses (blenderHouse above), the Quaternius ones only as their fallback.
+	-- Burghers: the 3- and 2-storey townhouses (a terrace: stretched up to 1.35 to close the row), the narrow one on
+	-- the narrow lots alone (a lot front of 13 at most, its sides an alley's width off its neighbours); cottages and
+	-- workshops stand apart (a little stretch, the rest of the lot is yard); the corner house on the corner lots
+	-- (Logic/LotPads.kitKey: `house:corner:R` the cross street on the front's right, `L` on its left).
 	["house:burgher:3"] = {
 		fit = "width",
 		size = 1,
-		city = { house("city_house_01", 6, 0), house("city_house_02", 6, 0) },
+		city = {
+			blenderHouse({
+				model = "city_townhouse_3f",
+				foot = { 12, 16, 30.78 },
+				door = 3.6,
+				half = 1.8,
+				anchor = { 0, -0.97 },
+				weight = 3,
+				stretch = 1.35,
+				fallback = house("city_house_01", 6, 0),
+			}),
+			blenderHouse({
+				model = "city_townhouse_narrow",
+				foot = { 8, 16, 26.18 },
+				door = 1.7,
+				half = 1.5,
+				anchor = { 0, -0.66 },
+				stretch = 1.25,
+				maxFront = 13,
+				fallback = house("city_house_02", 6, 0),
+			}),
+		},
 	},
 	["house:burgher:2"] = {
 		fit = "width",
 		size = 1,
-		city = { house("city_house_03", 4, 1), house("city_house_02", 6, 0) },
+		city = {
+			blenderHouse({
+				model = "city_townhouse_2f",
+				foot = { 12, 16, 23.78 },
+				door = 3.6,
+				half = 1.8,
+				anchor = { 0, -1.19 },
+				weight = 2,
+				stretch = 1.35,
+				fallback = house("city_house_03", 4, 1),
+			}),
+			blenderHouse({
+				model = "city_townhouse_narrow",
+				foot = { 8, 16, 26.18 },
+				door = 1.7,
+				half = 1.5,
+				anchor = { 0, -0.66 },
+				stretch = 1.25,
+				maxFront = 13,
+				fallback = house("city_house_02", 6, 0),
+			}),
+		},
 	},
-	["house:cottage:1"] = { fit = "width", size = 1, city = { house("city_cottage_01", 4, 1) } },
-	["house:cottage:2"] = { fit = "width", size = 1, city = { house("city_cottage_01", 4, 1) } },
-	["house:craft:1"] = { fit = "width", size = 1, city = { house("city_workshop_01", 8, 1) } },
-	["house:craft:2"] = { fit = "width", size = 1, city = { house("city_workshop_01", 8, 1) } },
-	["house:patrician:2"] = { fit = "width", size = 1, city = { house("city_house_04", 8, 1) } },
-	["house:patrician:3"] = { fit = "width", size = 1, city = { house("city_house_04", 8, 1) } },
+	["house:cottage:1"] = { fit = "width", size = 1, city = { COTTAGE } },
+	["house:cottage:2"] = { fit = "width", size = 1, city = { COTTAGE } },
+	["house:craft:1"] = { fit = "width", size = 1, city = { WORKSHOP } },
+	["house:craft:2"] = { fit = "width", size = 1, city = { WORKSHOP } },
+	["house:patrician:2"] = { fit = "width", size = 1, city = { PATRICIAN } },
+	["house:patrician:3"] = { fit = "width", size = 1, city = { PATRICIAN } },
+	["house:corner:R"] = { fit = "width", size = 1, city = { corner(180) } },
+	["house:corner:L"] = { fit = "width", size = 1, city = { corner(90) } },
 	-- the town wall (TownGen/Structures): a dry piece from the low ground to the merlons (the slot's scale is that
 	-- height) stretched to its length, a corner tower to its merlons, the gatehouse to its full width (34)
 	-- 2026-12-16 (miasto R03, art/zespol/miasto/mur-brama v1): the Blender wall. Its ground line z = 0 on the slot's

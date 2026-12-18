@@ -36,6 +36,9 @@ Kit models (2026-12-16, miasto R03: street lamp, spruces, town wall): `name=<fil
 mesh; Util/KitAssets paints the template by it). Models not passed keep their rows (R05: merged).
 
     python3 tools/kit/town_models.py --glb <out> city_streetlamp_01=<latarnia>/v01_a.glb common_spruce_01=... ...
+
+R10 (2026-12-18): the houses and fillers, e.g. `city_townhouse_3f=art/zespol/miasto/kamienice/v3.glb`,
+`city_fill_studnia=art/zespol/miasto/zapelniacze/v3.glb` (one GLB per root empty, out dir zespol/miasto/do_wgrania/miasto-R10).
 """
 import math
 import os
@@ -1435,6 +1438,16 @@ KIT = {
     # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py.
     # R07: v03 (Most Kupiecki without its two stalls; the other four bridges as in v02)
     **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill', 'mage')},
+    # miasto R10 (2026-12-18, owner 100/100): the houses (Data/Kit house:*) and the fillers (prop:fill*), several root
+    # empties per file like the stalls; the names keep the art's (tools/studio/sort_imports routes city_townhouse_* and
+    # city_fill_* to Kit.city)
+    **{'city_townhouse_%s' % k: 'kamienice v3.glb' for k in ('3f', '2f', 'narrow')},
+    'city_cottage_02': 'domy-rzemieslnikow v3.glb',
+    'city_workshop_02': 'domy-rzemieslnikow v3.glb',
+    'city_patrician_01': 'dom-patrycjusza v3.glb',
+    'city_corner_01': 'dom-patrycjusza v3.glb',
+    **{'city_fill_%s' % k: 'zapelniacze v3.glb'
+       for k in ('studnia', 'pranie', 'drewno', 'ogrodek', 'woz', 'golebnik', 'warsztat', 'kurnik')},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 

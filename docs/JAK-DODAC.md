@@ -705,6 +705,12 @@ Most z Blendera (miasto R06): GLB i kolory przez `KIT` w `town_models.py`, dane 
 `python3 tools/kit/bridge_models.py <v02.glb>` (wpis w `BRIDGES`: id mostu planu, model, profil pomostu) →
 `Data/Town/BridgeModels.luau`; `TownModels.placeBridges` stawia go zamiast `Bridge_<id>`; `bridgemodels.spec` pilnuje
 dopasowania do `city.bridges`.
+Dom z Blendera w slocie `house:*` (miasto R10): `blenderHouse({ model, foot = { front, głębokość, wysokość pudła },
+door, half, anchor, stretch?, maxFront?, fallback })` w `Data/Kit` (front Blender −Y → `turn` 180, `closed` = bez rdzenia
+`closeHouse`, skala z `KitSeat.houseFit`, front na linii ulicy); działka narożna: `corner` w `plan.py mark_corners` →
+klucz `LotPads.kitKey`. Zapełniacz (scenka w ogrodzie): model w `KIT` (`town_models.py`), wpis `prop:fill<Rodzaj>` +
+`Kit.fillerModel`, reguła sensu w `docs/miasto/tools/extras.py` (`FILL_KINDS`, `score`) → `regen.sh` → `city.fillers`
+i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` pilnuje miejsc.
 
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
 - Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz

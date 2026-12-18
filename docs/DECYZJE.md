@@ -8265,3 +8265,23 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   bloomie), światło bez zmian; maska Popielnego Arcymaga chowa fryzurę (`hood`). Tylko dane, bez importu.
 - 2026-12-17 postac R05: zestawy zapasowe (zanim ciało B jest w miejscu) Lorda `kit_warrior_dark`, Tropiciela
   `kit_hunter_scout`: na zestawie bazowym kolory były za blisko Strażnika Bramy i Strażnika Lasu (`outfitcolors.spec`).
+- 2026-12-18 miasto R10: domy z Blendera (kamienice, domy rzemieślników, dom patrycjusza, dom narożny, v3) w slotach
+  `house:*` przez `blenderHouse` w `Data/Kit`: obrys (`foot`) skalowany w całości w front × głębokość działki
+  (`KitSeat.houseFit`), front rozciągany najwyżej o `stretch` (kamienice 1.35, chaty i warsztaty 1.2: reszta działki to
+  podwórze), front na linii ulicy; obrót 180 (front Blender −Y). Stopa slotu = spód cokołu jak u domów Quaterniusa (bez
+  `sink`), więc próg stoi głębokość cokołu nad padem.
+- 2026-12-18 miasto R10: nowe domy są zamknięte same (`closed`, bez `plan`): `closeHouse` nic nie dokłada. Stare modele
+  Quaterniusa zostają tylko jako `fallback` wariantu, gdy nowego szablonu nie ma w `Assets.Kit` (potem kawałki generatora).
+- 2026-12-18 miasto R10: wąska kamienica tylko na frontach ≤ 13 (`maxFront`, `KitPick.pick(..., front)`), bo na
+  szerszych działkach trzeba by ją rozciągać 1.3–2×; zostaje szczelina jak przesmyk między domami.
+- 2026-12-18 miasto R10: działki narożne (`plan.py mark_corners`: ulica główna, uliczka albo plac 7 studów za bokiem,
+  przy froncie) dostają dom narożny `house:corner:R|L` (L = obrót 90, front do bocznej ulicy, wejście dalej na rogu);
+  8 działek (3 mieszczańskie, 1 patrycjuszowska, 4 rzemieślnicze), chaty przedmieścia nie.
+- 2026-12-18 miasto R10: zapełniacze (8 scenek) tylko w ogrodach, sens z planu (`extras.py FILL_KINDS`): ogródek i kurnik
+  przy chatach poza zabudową miejską, drewno i warsztat przy domach rzemieślników, pranie za domem z sąsiadem, studnia
+  w podwórzu ≥ 45 od studni miasta, wóz z sianem przy stajni lub bramie, gołębnik na przedmieściu; 35 sztuk, odstęp 22
+  (tego samego rodzaju 70), środek ≥ 8.5 od ulic, domów, wody, rdzeni modeli, lamp i NPC. Ogród nie sadzi nic w kole 9
+  (`gardens[].clear`), łata dostaje poziome miejsce (`LotPads` spot, `KitSeat.FILL` 6).
+- 2026-12-18 miasto R10: zapełniacze na poziomie detail (klient), kolizja tylko z prostych brył generatora
+  (`TownGen/Fillers.BODIES`, `Kit.KEEP_PIECES` „prop:fill”); pranie, ogródek i warsztat bez kolizji. Nazwy modeli jak
+  w sztuce (`city_townhouse_*`, `city_fill_*`): `sort_imports` kieruje je do `Kit.city`; znacznik `__ref` niewidoczny.

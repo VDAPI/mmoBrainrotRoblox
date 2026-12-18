@@ -22,6 +22,8 @@ KitSeat.GAP = 0.05
 -- radius of a street lamp's post base and of a well's stones (the city's props, Logic/TownGen)
 KitSeat.LAMP = 1
 KitSeat.WELL = 3
+-- miasto R10: the half side of a filler's ground patch (Logic/TownGen/Fillers, 12 x 12)
+KitSeat.FILL = 6
 -- a rock is left out where the drawn ground under its base (ROCK of its width round it) varies by more than RISE of
 -- its width (and 1.5 studs)
 KitSeat.ROCK = 0.4
@@ -67,6 +69,29 @@ function KitSeat.stretch(slotLength: number, length: number, span: number?): (nu
 	end
 	local f = math.clamp(slotLength / body, KitSeat.STRETCH_MIN, KitSeat.STRETCH_MAX)
 	return f, body * f
+end
+
+-- 2026-12-18 (miasto R10): a whole Blender house (Data/Kit `foot`: its footprint `foot[1]` wide, `foot[2]` deep,
+-- turned a quarter when `quarter`) in a slot `front` wide and `depth` deep: the scale that fits the footprint into
+-- both whole, the stretch of its front towards the slot's (at least 1, at most `most`) and how far it moves back so
+-- its front stands on the slot's front (a house shallower than its lot keeps the street line, its yard behind it).
+function KitSeat.houseFit(
+	foot: { number },
+	front: number,
+	depth: number,
+	quarter: boolean,
+	most: number?
+): (number, number, number)
+	local fw, fd = foot[1], foot[2]
+	if quarter then
+		fw, fd = fd, fw
+	end
+	if fw <= 0 or fd <= 0 or front <= 0 or depth <= 0 then
+		return 1, 1, 0
+	end
+	local scale = math.min(front / fw, depth / fd)
+	local stretch = math.clamp(front / (fw * scale), 1, math.max(1, most or KitSeat.STRETCH_MAX))
+	return scale, stretch, (depth - fd * scale) / 2
 end
 
 -- The lowest and the highest drawn ground under a round base of radius `r` at (x, z): its middle, half way out and

@@ -41,6 +41,7 @@ type Lot = {
 	floors: number,
 	seed: number,
 	arcade: boolean?,
+	corner: string?,
 }
 
 -- Lowest and highest ground under a rotated footprint (corners, edge midpoints and centre).
@@ -365,7 +366,7 @@ function Houses.build(lot: Lot, ground: Ground, slot: boolean?): (BP, Placement,
 		local _, D = LotPads.footprint(lot)
 		local foot = -0.2 - LotPads.SEAT
 		local gap = hi - LotPads.SEAT - lo
-		bp:beginKit(`house:{style}:{floors}`, 0, foot, 0, D, "shell", W, if gap > 0 then gap + 0.5 else nil)
+		bp:beginKit(LotPads.kitKey(lot), 0, foot, 0, D, "shell", W, if gap > 0 then gap + 0.5 else nil)
 	end
 	local G = if style == "patrician" then 10 elseif style == "cottage" then 7.5 elseif style == "craft" then 8.5 else 9
 	local U = if style == "patrician" then 8 else 7.5

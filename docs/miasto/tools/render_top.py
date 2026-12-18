@@ -99,6 +99,15 @@ w = P.FORGE_WHEEL
 wf = P.front_of(w["rot"])  # the wheel's plane runs along the flow (local Z), its axle along local X
 d.line([px(w["x"] + wf[0] * w["r"], w["z"] + wf[1] * w["r"]), px(w["x"] - wf[0] * w["r"], w["z"] - wf[1] * w["r"])],
        fill=(90, 50, 20), width=max(2, int(2.5 * S)))
+# miasto R10: the fillers (their 12 x 12 patches, the front's tick, a letter of the kind)
+FILL_COL = dict(well=(60, 120, 200), washing=(240, 240, 240), woodpile=(140, 90, 40), garden=(60, 180, 60),
+                hayCart=(230, 200, 80), dovecote=(160, 160, 200), workshop=(200, 120, 60), henhouse=(220, 60, 60))
+for f in E.FILLERS:
+    poly(list(P.rect_poly(f["x"], f["z"], 12, 12, f["rot"]).exterior.coords), fill=FILL_COL[f["kind"]] + (200,),
+         outline=(0, 0, 0))
+    fx, fz = P.front_of(f["rot"])
+    d.line([px(f["x"], f["z"]), px(f["x"] + fx * 8, f["z"] + fz * 8)], fill=(0, 0, 0), width=2)
+    d.text(px(f["x"] - 2, f["z"] - 3), f["kind"][:2], fill=(0, 0, 0))
 for n, (x, z, f) in P.NPCS.items():
     d.ellipse([px(x - 2, z - 2), px(x + 2, z + 2)], fill=(0, 200, 255))
 for g in P.GATES:

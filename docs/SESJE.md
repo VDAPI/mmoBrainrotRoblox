@@ -18095,3 +18095,20 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Pliki: `tools/postac/roblox_b.py`, `tools/postac/stroje/{zelazny_lord,uczen_akademii,tropiciel,pielgrzym}*.py`,
   `art/zespol/postac/<id>/`, `src/shared/Data/{OutfitsB,Cosmetics}.luau`, `Localization/{pl,en}.luau`, testy
   `classlooks`, `wikidump` (+ poprawki selene), dane wiki.
+
+## 2026-12-18 miasto R10: domy i zapełniacze z Blendera w mieście
+- Sztuka (właściciel 100/100) w repo: `art/zespol/miasto/{kamienice,domy-rzemieslnikow,dom-patrycjusza,zapelniacze}/`
+  (`build.py`, `v3.glb`, `WPISY.md`). `tools/kit/town_models.py` KIT: 7 domów i 8 scenek → 15 GLB ze znacznikiem
+  `__ref` w `do_wgrania/miasto-R10/` + `Data/KitColors`.
+- `Data/Kit`: `blenderHouse` (pola wariantu `foot`, `stretch`, `maxFront`, `closed`, `fallback`), sloty burgher (3f +
+  wąska, 2f + wąska), cottage, craft, patrician, `house:corner:R/L`, `prop:fill*` + `Kit.fillerModel`.
+  `Logic/KitSeat.houseFit`, `KitPick.pick(..., front)`, `LotPads.kitKey`, `Util/KitAssets` (dopasowanie domu, fallback,
+  znacznik niewidoczny), `Util/BlueprintBuild` (znacznik bez kolizji).
+- Plan: `plan.py mark_corners` (`corner` działek), `extras.py FILLERS` (reguły sensu, `clear` ogrodów), `export.py`,
+  `render_top.py` (łaty zapełniaczy); regen (`city.luau`: 8 narożnych, 35 zapełniaczy, lampy bez zmian).
+- Gra: `Logic/TownGen/Fillers.luau` (nowe), `Gardens`/`Spring` (bez sadzenia na łatach), `TownTerrain.propBases`
+  (poziome miejsca łat), `TownLamps` (omija łaty), `Data/Town/Types` (`Lot.corner`, `Garden.clear`, `Filler`),
+  `tools/studio/sort_imports.luau` (trasy `city_townhouse_*`, `city_fill_*`).
+- Testy: nowy `fillers.spec` (liczba, ogrody, ulice, place, mosty, woda, rdzenie, domy, NPC, lampy, znaki, studnie,
+  poziom łat, sens rodzaju, ogród bez sadzenia), `kit.spec` (houseFit, wąska tylko na wąskich, narożne), `kitcollision`
+  (`closed`), `town.spec` (bryły zapełniaczy w teście przejścia). Części: shell 4337 (+19), detail 34127.

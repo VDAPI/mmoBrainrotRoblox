@@ -5,6 +5,8 @@ local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
 local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
 local KitPick = require("../src/shared/Logic/KitPick")
+local KitSeat = require("../src/shared/Logic/KitSeat")
+local LotPads = require("../src/shared/Logic/LotPads")
 local Maps = require("../src/shared/Data/Maps")
 local Props = require("../src/shared/Logic/TownGen/Props")
 local Spring = require("../src/shared/Logic/TownGen/Spring")
@@ -79,6 +81,13 @@ describe("Asset kit data (W02)", function()
 				expect(`{label} {#list > 0}`).toBe(`{label} true`)
 				for _, v in list :: { Kit.Variant } do
 					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%d$") -- R05: city_stall_bread_01
+					if not folder then
+						-- miasto R10: the art's names (tools/studio/sort_imports routes them to Kit.city)
+						folder, prefab = string.match(v.model, "^(city)_(townhouse_%w+)$")
+					end
+					if not folder then
+						folder, prefab = string.match(v.model, "^(city)_(fill_%l+)$")
+					end
 					local ok = folder ~= nil
 						and FOLDERS[folder] == true
 						and prefab ~= nil
@@ -228,5 +237,54 @@ describe("Kit slots of the generators (W02)", function()
 		for _, key in { "tree:oak", "tree:pine", "rock", "under:bush", "tree:darkPine", "tree:snowPine" } do
 			expect(`{key} {(generated[key] or 0) > 0}`).toBe(`{key} true`)
 		end
+	end)
+end)
+
+describe("Blender houses (miasto R10)", function()
+	it("fits a footprint whole into the slot, stretches the front within its cap and keeps the street line", function()
+		-- a 12 x 16 townhouse on a 14.7 x 17.4 lot: the depth limits the scale, the front stretches the rest
+		local scale, stretch, back = KitSeat.houseFit({ 12, 16, 30 }, 14.7, 17.4, false, 1.35)
+		expect(math.abs(scale - 17.4 / 16) < 1e-9).toBe(true)
+		expect(math.abs(12 * scale * stretch - 14.7) < 1e-9).toBe(true)
+		expect(back).toBe(0)
+		-- an 8 x 12 cottage on a wide lot: the stretch stops at its cap, the yard stays at the sides
+		local s2, t2 = KitSeat.houseFit({ 8, 12, 13 }, 15.4, 15.4, false, 1.2)
+		expect(t2).toBe(1.2)
+		expect(8 * s2 * t2 < 15.4).toBe(true)
+		-- a square corner house a quarter turned on a deep lot: its front on the slot's front, the rest behind
+		local s3, t3, b3 = KitSeat.houseFit({ 14, 14, 31.9 }, 12, 19, true, 1.1)
+		expect(math.abs(s3 - 12 / 14) < 1e-9 and t3 == 1).toBe(true)
+		expect(math.abs(b3 - (19 - 12) / 2) < 1e-9).toBe(true)
+	end)
+
+	it("puts the narrow townhouse only on narrow fronts and the corner house on every corner lot", function()
+		local narrow, wide = 0, 0
+		for i = 1, 200 do
+			local a = assert(KitPick.pick("house:burgher:2", "city", i * 7.3, i * -3.1, 17, 16.7))
+			if a.variant.model == "city_townhouse_narrow" then
+				wide += 1
+			end
+			local b = assert(KitPick.pick("house:burgher:2", "city", i * 7.3, i * -3.1, 17, 11.7))
+			if b.variant.model == "city_townhouse_narrow" then
+				narrow += 1
+			end
+		end
+		expect(wide).toBe(0)
+		expect(narrow > 30).toBe(true)
+		local corners = 0
+		for _, lot in Town.city.lots do
+			local key = LotPads.kitKey(lot)
+			if lot.corner then
+				corners += 1
+				expect(key).toBe(`house:corner:{lot.corner}`)
+				expect(lot.style ~= "cottage").toBe(true)
+			end
+			local entry = assert(Kit.slots[key], key)
+			for _, v in entry.city :: { Kit.Variant } do
+				-- every Blender house closed by itself, its Quaternius fallback closed by the plank core
+				expect(v.closed == true and v.foot ~= nil and v.fallback ~= nil and v.fallback.plan ~= nil).toBe(true)
+			end
+		end
+		expect(corners >= 4).toBe(true)
 	end)
 end)

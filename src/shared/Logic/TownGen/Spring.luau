@@ -85,6 +85,17 @@ function Spring.gardenPoints(g: any, low: boolean): { Vec2 }
 			break
 		end
 		local x, z = cx + p[1], cz + p[2]
+		-- miasto R10: not on a filler's patch (Data/Town gardens `clear`)
+		local onFiller = false
+		for _, k in g.clear or {} do
+			if (x - k[1]) ^ 2 + (z - k[2]) ^ 2 < k[3] * k[3] then
+				onFiller = true
+				break
+			end
+		end
+		if onFiller then
+			continue
+		end
 		-- a few plots touch a street's edge: no flowers on the paving
 		local onStreet = false
 		for _, street in Town.city.streets do

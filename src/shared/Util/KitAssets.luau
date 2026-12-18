@@ -143,6 +143,15 @@ local function folder(): Instance?
 	return assets and assets:FindFirstChild("Kit")
 end
 
+-- 2026-12-18: the 1-stud `<name>__ref` marker of a Blender kit model's import (its own name or its node's)
+function KitAssets.isMarker(part: Instance): boolean
+	if string.find(part.Name, "__ref", 1, true) then
+		return true
+	end
+	local holder = part.Parent
+	return holder ~= nil and holder:IsA("Model") and string.find(holder.Name, "__ref", 1, true) ~= nil
+end
+
 local function prepare(name: string): Template?
 	local cached = templates[name]
 	if cached == false then
@@ -177,6 +186,11 @@ local function prepare(name: string): Template?
 			d.CanQuery = false
 			d.CanTouch = false
 			d.Locked = true
+			-- 2026-12-18: the import's `<name>__ref` marker cube (tools/kit/town_models.py) stays in the box, unseen
+			if KitAssets.isMarker(d) then
+				d.Transparency = 1
+				d.CastShadow = false
+			end
 		elseif
 			d:IsA("LuaSourceContainer")
 			or d:IsA("ProximityPrompt")
@@ -225,11 +239,24 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 	end
 	return function(slot: Slot, base: CFrame): Placement?
 		local foot = base * Vector3.new(slot.p[1], slot.p[2], slot.p[3])
-		local choice = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s)
-		if not choice then
+		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x)
+		if not picked then
 			return nil
 		end
+		local choice: KitPick.Choice = picked
 		local t = prepare(choice.variant.model)
+		local fallback = choice.variant.fallback
+		if not t and fallback then
+			-- 2026-12-18 (miasto R10): the model this variant replaced, while the new one is not imported
+			t = prepare(fallback.model)
+			choice = {
+				variant = fallback,
+				fit = choice.fit,
+				size = choice.size,
+				yaw = fallback.turn or 0,
+				sink = fallback.sink or 0,
+			}
+		end
 		if not t then
 			return nil
 		end
@@ -238,6 +265,19 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			return nil
 		end
 		local scale = choice.size / native
+		-- 2026-12-18 (miasto R10): a whole Blender house fits its footprint into the slot's front x depth
+		-- (Logic/KitSeat.houseFit; the box height measures the template's unit), its front on the slot's front
+		local footprint = choice.variant.foot
+		local houseStretch: number? = nil
+		local back = 0
+		if footprint and footprint[3] and footprint[3] > 0 then
+			local quarter = math.floor((choice.yaw % 180) / 90 + 0.5) % 2 == 1
+			local fitScale, fitStretch, fitBack =
+				KitSeat.houseFit(footprint, slot.x or slot.s, slot.s, quarter, choice.variant.stretch)
+			scale = fitScale * footprint[3] / t.height
+			houseStretch = fitStretch
+			back = fitBack
+		end
 		local drop = choice.sink * t.height * scale
 		local reach = BASE[(string.split(slot.key, ":"))[1]]
 		if reach and ground then
@@ -264,8 +304,8 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 		-- a slot with a length (`x`): a fixed-turn model stretched along the slot's local X to that length (a wall piece,
 		-- a house front), at most 0.6x..1.6x so the painted texture keeps its look; 2026-12-16: the model's unbroken body
 		-- (Data/Kit `span`) reaches the slot's ends, not its box (the wall's footing rocks left a gap at every seam)
-		local stretch: number? = nil
-		if slot.x and not choice.variant.yaw then
+		local stretch: number? = houseStretch
+		if houseStretch == nil and slot.x and not choice.variant.yaw then
 			local quarter = math.floor((choice.yaw % 180) / 90 + 0.5) % 2 == 1
 			local length = (if quarter then t.sizeZ else t.sizeX) * scale
 			if length > 0 then
@@ -276,7 +316,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 		-- own yaw
 		local cframe = if choice.variant.yaw
 			then CFrame.new(foot - Vector3.new(0, drop, 0)) * CFrame.Angles(0, math.rad(choice.yaw), 0)
-			else CFrame.new(foot - Vector3.new(0, drop, 0)) * base.Rotation * CFrame.Angles(
+			else CFrame.new(foot - Vector3.new(0, drop, 0)) * base.Rotation * CFrame.new(0, 0, back) * CFrame.Angles(
 				0,
 				math.rad(choice.yaw + (slot.ry or 0)),
 				0

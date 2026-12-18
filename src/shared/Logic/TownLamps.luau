@@ -117,6 +117,11 @@ local function makeChecker(city: any)
 	for _, w in city.wells do
 		table.insert(points, { w[1], w[2], 5 })
 	end
+	-- miasto R10: the fillers' patches in the gardens
+	local fillers: { any } = city.fillers or {}
+	for _, f in fillers do
+		table.insert(points, { f.x, f.z, 8 })
+	end
 	table.insert(points, { city.fountain[1], city.fountain[2], 13 })
 	-- 2026-12-16: the Rynek's furniture (planters, benches, the cart)
 	for _, p in city.plaza or {} do
