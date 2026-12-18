@@ -26,6 +26,14 @@ v3 (two models, R11 critic notes):
                 nosings one tone lighter than the treads; leaf-only spear heads, plain shields with one boss.
   v3_wartownia  the v1 porch: a low fire (4 short tongues over darker embers), a free-standing rack of 5 upright
                 spears in front (tips at ~6), the wall behind boarded with dark planks, an old uneven plank roof.
+v4 (two models, R11 critic notes on v3):
+  v4_schody     v3 with one straight handrail per flight parallel to the nosing line, plumb posts every 3.2
+                (2 treads), a capped corner post where it turns level on the landing (8.25 / 16.5), stopped 0.2
+                clear of the turret's string course; stone ~15 % darker and warmer than the grey wall, a 25 %
+                darker plinth (two lowest courses), ~20 % of blocks in two darker shades, rain streaks on the drum
+                under the watch room's overhang.
+  v4_wartownia  back boards out to the right-hand post and up under the ledger, deck planks trimmed to the stone
+                footing, a second Neon lantern on the back boards behind the spear rack, brighter embers.
 
 Axes: 1 unit = 1 stud, Z up, front (city side) = Blender -Y, the wall's inner face is the plane y = WALL_Y of each
 model (printed, WPISY.md). Pivot: middle of the model's footprint at ground level (z = 0 = threshold of the first
@@ -94,6 +102,15 @@ else:
 mat('lico', 'Slate', '#A6A39D', 0.88)          # v3 riser + nosing (one tone over the treads)
 mat('smuga', 'Slate', '#4F4D4A', 0.95)         # v3 rain streaks
 mat('zar_ciemny', 'Neon', '#C8501C', 0.6, 0, '#B84616', 2.2)   # v3 embers
+if VER >= 4:   # R11 critic v3: the stair stone ~15 % darker and warmer than the grey wall (#86847F)
+    mat('kamien', 'Slate', '#7A7266', 0.9)
+    mat('kamien_ciemny', 'Slate', '#6A6359', 0.92)       # darker shade 1 (~10 % of blocks)
+    mat('kamien_ciemny2', 'Slate', '#5F584F', 0.93)      # darker shade 2 (~10 % of blocks)
+    mat('kamien_jasny', 'Slate', '#857D71', 0.9)         # quoins, handrail, a few blocks
+    mat('kamien_cokol', 'Slate', '#5C564D', 0.94)        # plinth: the two lowest courses, 25 % darker
+    mat('lico', 'Slate', '#8C8478', 0.9)
+    mat('smuga', 'Slate', '#4C463F', 0.96)
+    mat('zar_ciemny', 'Neon', '#E0662A', 0.6, 0, '#D85A20', 3.4)  # brighter embers (the porch read as a dark blot)
 mat('deski_stare', 'WoodPlanks', '#4D4136', 0.92)
 mat('deski_szare', 'WoodPlanks', '#5B5045', 0.94)
 mat('tlo_deski', 'WoodPlanks', '#2C221B', 0.92)
@@ -355,6 +372,10 @@ def ashlar(F, extent, z0, z1, rng, holes=(), size=(3.3, 1.75), keep=1.0, moss=0.
                 pd = dark + (0.35 if low else 0.0)
                 m = 'kamien_jasny' if corner and course % 2 == 0 else (
                     'kamien_ciemny' if q < pd else ('kamien_jasny' if q < pd + light else 'kamien'))
+                if VER >= 4:   # plinth = two lowest courses; ~20 % of the rest in two darker shades
+                    m = 'kamien_cokol' if course <= 2 else ('kamien_jasny' if corner and course % 2 == 0 else (
+                        'kamien_ciemny' if q < 0.1 else ('kamien_ciemny2' if q < 0.2 else (
+                            'kamien_jasny' if q < 0.27 else 'kamien'))))
                 d = depth * rng.uniform(0.6, 1.3) + (0.1 if corner else 0.0)
                 F.blk(m, u + GAP / 2, e1 - GAP / 2, za + GAP / 2, zb - GAP / 2, 0.0, d, sides=corner)
                 if low and course == 1 and rng.random() < moss:
@@ -593,6 +614,9 @@ def stair_treads(x_of, y0, y1, k0, k1, rng, direction=1):
             m = rng.choice(('kamien_jasny', 'kamien', 'kamien_jasny', 'kamien_ciemny'))
             if VER >= 3:
                 m = rng.choice(('kamien', 'kamien', 'kamien_ciemny'))
+            if VER >= 4:
+                q = rng.random()
+                m = 'kamien_ciemny' if q < 0.12 else ('kamien_ciemny2' if q < 0.22 else 'kamien')
             if direction > 0:
                 xa2, xb2 = xa - 0.12, xb
                 skip = ('-z', '+x', '-y', '+y')
@@ -636,6 +660,44 @@ def balusters(x0, x1, string, rail, y0, y1, rng, step=2.1):
         w = 0.75 if i in (0, n) else 0.55
         za, zb = string(x) + 0.1, rail(x) - 0.02
         bx('kamien' if i % 2 else 'kamien_jasny', x - w / 2, x + w / 2, y0 + 0.08, y1 - 0.08, za, zb,
+           skip=('-z', '+z'))
+
+
+def straight_piece(m, p0, p1, y0, y1, th):
+    """v4: one straight stone piece (no joints, no jitter) whose top surface runs on p0 -> p1 (x, z)."""
+    a, b = Vector((p0[0], 0, p0[1])), Vector((p1[0], 0, p1[1]))
+    t = (b - a).normalized()
+    up = Vector((-t.z, 0, t.x))
+    if up.z < 0:
+        up = -up
+    yc = (y0 + y1) / 2
+    beam(m, a - up * (th / 2) + Vector((0, yc, 0)), b - up * (th / 2) + Vector((0, yc, 0)), y1 - y0, th, up=(0, 0, 1))
+
+
+def rail_run(xs, string, rail, y0, y1, x_knee, x_end, z_flat, posts, rng, end_post=True):
+    """v4 balustrade: a straight string over the nosings and one straight handrail parallel to the nosing line
+    (top at rail(x) + 0.35), plumb posts at `posts` (every 2 treads), a corner post at the knee x_knee where both
+    turn level (handrail top z_flat + 0.35) and run on to x_end."""
+    x0 = xs
+    yr0, yr1 = y0 - 0.35, y1 + 0.15
+    z0 = rail(x_knee) - abs(x_knee - x0) * R_ / G_      # on the nosing line's slope (rail() clamps at the ends)
+    straight_piece('kamien_jasny', (x0, z0 + 0.35), (x_knee, rail(x_knee) + 0.35), yr0, yr1, 0.4)
+    straight_piece('kamien_jasny', (x_knee, z_flat + 0.35), (x_end, z_flat + 0.35), yr0, yr1, 0.4)
+    ys0, ys1 = y0 + 0.08, y1 - 0.08
+    for x in posts:
+        w = 0.55
+        lo, hi = sorted((x - w / 2, x + w / 2))
+        za = min(string(lo), string(hi)) + 0.05
+        zb = max(rail(lo), rail(hi)) - 0.05
+        bx('kamien', lo, hi, ys0, ys1, za, zb, skip=('-z', '+z'))
+    # corner post at the knee: square, stands proud of the handrail with a cap
+    w = 0.9
+    zc = z_flat + 0.35 + 0.45
+    bx('kamien', x_knee - w / 2, x_knee + w / 2, y0 - 0.05, y1 + 0.05, string(x_knee) - 0.2, zc, skip=('-z',))
+    bx('kamien_jasny', x_knee - w / 2 - 0.12, x_knee + w / 2 + 0.12, y0 - 0.17, y1 + 0.17, zc, zc + 0.22)
+    if end_post:   # where the level rail stops
+        xe = x_end - 0.35 if x_end > x_knee else x_end + 0.35
+        bx('kamien', xe - 0.32, xe + 0.32, ys0, ys1, z_flat - (rail(x_knee) - string(x_knee)) - 0.05, z_flat - 0.05,
            skip=('-z', '+z'))
 
 
@@ -756,6 +818,9 @@ def build_v1_porch(rng):
         x0 = X0 + 0.2 + (X1 - X0 - 0.4) * i / n + 0.04
         x1 = X0 + 0.2 + (X1 - X0 - 0.4) * (i + 1) / n - 0.04
         ya = YF - 0.5 + jit(rng, 0.12)
+        if VER >= 4:   # trimmed to the stone footing (nothing hangs over its front edge)
+            x0, x1 = max(x0, X0 + 0.12), min(x1, X1 - 0.12)
+            ya = YF - 0.58 + rng.uniform(0.0, 0.06)
         bx(rng.choice(('deski', 'deski', 'deski_ciemne')), x0, x1, ya, -0.05, DECK - 0.15, DECK + jit(rng, 0.03),
            skip=('-z', '+y', '-x', '+x'))
     # posts on pads, front beam (two lengths, a little sag), knee braces
@@ -856,12 +921,17 @@ def build_v1_porch(rng):
         # the wall behind the porch boarded with dark upright planks (no bright 'curtain' behind the arms)
         SHY = -0.3
         nb = 16
+        BX0, BX1, BZ = X0 + 0.6, X1 - 0.6, ZL - 1.0
+        if VER >= 4:   # boards run out to the right-hand post and up under the ledger: no bright gap of wall
+            nb, BX0, BX1, BZ = 18, X0 + 0.45, X1 + 0.4, ZL - 0.8
         for i in range(nb):
-            xa = X0 + 0.6 + (X1 - X0 - 1.2) * i / nb + 0.03
-            xb = X0 + 0.6 + (X1 - X0 - 1.2) * (i + 1) / nb - 0.03
+            xa = BX0 + (BX1 - BX0) * i / nb + 0.03
+            xb = BX0 + (BX1 - BX0) * (i + 1) / nb - 0.03
             poly(rng.choice(('tlo_deski', 'tlo_deski', 'drzwi')),
-                 [(xa, -0.25, DECK), (xb, -0.25, DECK), (xb, -0.25, ZL - 1.0 + jit(rng, 0.15)),
-                  (xa, -0.25, ZL - 1.0 + jit(rng, 0.15))], (0, -1, 0))
+                 [(xa, -0.25, DECK), (xb, -0.25, DECK), (xb, -0.25, BZ + jit(rng, 0.15)),
+                  (xa, -0.25, BZ + jit(rng, 0.15))], (0, -1, 0))
+        if VER >= 4:   # a second Neon lantern on the back boards, behind the rack: the spears read against it
+            wall_lantern(Face((0, -0.25, 0), (1, 0, 0), (0, -1, 0)), -0.3, 4.2)
         # free-standing spear rack in front: a heavy slotted block, 5 upright spears, tips at ~6
         RX0, RX1, RY = -4.2, -1.0, -3.4
         bx('belki', RX0, RX1, RY - 0.45, RY + 0.45, DECK, DECK + 0.75, skip=('-z',))
@@ -914,6 +984,10 @@ def turret_v3_blocks(cx, cy, rng, z_room, r, seg):
                 d = r + 0.18 + rng.uniform(-0.05, 0.05)
                 q = rng.random()
                 m = 'kamien_ciemny' if q < dark else ('kamien_jasny' if q < dark + 0.2 else 'kamien')
+                if VER >= 4:
+                    m = 'kamien_cokol' if (z0 < 2 and c < 2) else (
+                        'kamien_ciemny' if q < 0.1 else ('kamien_ciemny2' if q < 0.2 else (
+                            'kamien_jasny' if q < 0.27 else 'kamien')))
                 angs = [2 * math.pi * (k + off + i) / seg for i in range(span + 1)]
                 angs[0] += 0.03
                 angs[-1] -= 0.03
@@ -936,14 +1010,24 @@ def turret_v3_blocks(cx, cy, rng, z_room, r, seg):
         a = 2 * math.pi * k / 8
         c = Vector((cx + (r + 0.45) * math.cos(a), cy + (r + 0.45) * math.sin(a), z_room - 0.72))
         box('kamien_jasny', c, (0.95, 0.75, 0.75), (0, 0, a + math.pi / 2))
+    if VER >= 4:   # dark rain streaks running down the drum from under the watch room's overhang (city side)
+        for a_deg, w_, ln in ((150, 0.14, 3.8), (196, 0.18, 5.0), (232, 0.12, 3.2), (262, 0.17, 4.4), (298, 0.12, 3.6)):
+            a = math.radians(a_deg)
+            d = r + 0.27
+            zt = z_room - 1.3
+            zl = zt - ln
+            pa = lambda aa: (cx + d * math.cos(aa), cy + d * math.sin(aa))
+            P0, P1, Pm = pa(a - w_ / 2), pa(a + w_ / 2), pa(a + w_ * 0.1)
+            poly('smuga', [(P0[0], P0[1], zt), (P0[0], P0[1], zl + 0.7), (Pm[0], Pm[1], zl), (P1[0], P1[1], zl + 1.1),
+                           (P1[0], P1[1], zt)], (math.cos(a), math.sin(a), 0))
 
 
 def turret(cx, cy, rng, z_room=17.2, r=3.4):
     """Round stone watch turret with a timber watch room and a tall slate cone."""
     seg = 12
     # plinth flare, body as rings of blocks over a mortar drum
-    lathe('kamien_ciemny', (cx, cy, -0.4), [(r + 0.55, 0), (r + 0.55, 0.9), (r + 0.1, 1.5)], seg, cap0=False,
-          cap1=False)
+    lathe('kamien_cokol' if VER >= 4 else 'kamien_ciemny', (cx, cy, -0.4),
+          [(r + 0.55, 0), (r + 0.55, 0.9), (r + 0.1, 1.5)], seg, cap0=False, cap1=False)
     lathe('fuga', (cx, cy, 1.5), [(r, 0), (r, z_room - 1.5)], seg, cap0=False, cap1=False)
     z = 1.5
     course = 0
@@ -1070,10 +1154,20 @@ def build_v2(rng):
     poly('kamien', [(0.0, CH1, 0.0), (X1L, CH1, ZM), (XLE, CH1, ZM), (XLE, CH1, SM), (X1L, CH1, SM),
                     (0.0, CH1, s1(0.0))], (0, 1, 0))
     poly('kamien', [(0.0, CH0, -0.3), (0.0, CH1, -0.3), (0.0, CH1, s1(0)), (0.0, CH0, s1(0))], (-1, 0, 0))
-    coping((-0.1, s1(0.0) + 0.12), (X1L, SM + 0.12), CH0 - 0.15, CH1 + 0.08, rng, 4.6, 0.3, ('kamien_ciemny', 'kamien'))
-    coping((X1L, SM + 0.12), (XLE, SM + 0.12), CH0 - 0.15, CH1 + 0.08, rng, 5.0, 0.3, ('kamien_ciemny',))
-    balusters(0.9, X1L - 0.4, s1, rail1, CH0, CH1, rng)
-    balusters(X1L + 0.9, XLE - 3.6, lambda x: SM, lambda x: ZM + RAIL, CH0, CH1, rng)
+    TX, TY = XE - 0.6, CH0 + 0.4          # turret centre (built below)
+    if VER >= 4:   # one straight string, one straight handrail, plumb posts every 2 treads, a corner post
+        straight_piece('kamien_ciemny', (-0.1, SM + 0.12 - (X1L + 0.1) * R_ / G_), (X1L, SM + 0.12), CH0 - 0.15,
+                       CH1 + 0.08, 0.3)
+        straight_piece('kamien_ciemny', (X1L, SM + 0.12), (XLE, SM + 0.12), CH0 - 0.15, CH1 + 0.08, 0.3)
+        x_stop = TX - (3.4 + 0.42) - 0.2          # 0.2 clear of the turret's string course (its widest ring)
+        rail_run(-0.3, lambda x: s1(x) + 0.12, rail1, CH0, CH1, X1L, x_stop, ZM + RAIL,
+                 [G_ * (2 * j + 1) for j in range(4)], rng)
+    else:
+        coping((-0.1, s1(0.0) + 0.12), (X1L, SM + 0.12), CH0 - 0.15, CH1 + 0.08, rng, 4.6, 0.3,
+               ('kamien_ciemny', 'kamien'))
+        coping((X1L, SM + 0.12), (XLE, SM + 0.12), CH0 - 0.15, CH1 + 0.08, rng, 5.0, 0.3, ('kamien_ciemny',))
+        balusters(0.9, X1L - 0.4, s1, rail1, CH0, CH1, rng)
+        balusters(X1L + 0.9, XLE - 3.6, lambda x: SM, lambda x: ZM + RAIL, CH0, CH1, rng)
     # end wall of the mid landing (solid)
     poly('fuga', [(XE, CH0, -0.3), (XE, LB1, -0.3), (XE, LB1, ZM + RAIL), (XE, CH0, ZM + RAIL)], (1, 0, 0))
     poly('fuga', [(XLE, CH0, -0.3), (XE, CH0, -0.3), (XE, CH0, ZM + RAIL), (XLE, CH0, ZM + RAIL)], (0, -1, 0))
@@ -1085,11 +1179,18 @@ def build_v2(rng):
     poly('kamien', [(X1L, SP1, ZM), (X1L, SP1, s2(X1L)), (0.0, SP1, SH), (XT0, SP1, SH), (XT0, SP1, RISE),
                     (0.0, SP1, RISE)], (0, 1, 0))
     poly('kamien', [(X1L, SP0, ZM), (X1L, SP1, ZM), (X1L, SP1, s2(X1L)), (X1L, SP0, s2(X1L))], (1, 0, 0))
-    coping((X1L + 0.1, s2(X1L) + 0.12), (0.0, SH + 0.12), SP0 - 0.15, SP1 + 0.08, rng, 4.6, 0.3,
-           ('kamien_ciemny', 'kamien'))
-    coping((0.0, SH + 0.12), (XT0, SH + 0.12), SP0 - 0.15, SP1 + 0.08, rng, 5.0, 0.3, ('kamien_ciemny',))
-    balusters(X1L - 0.4, 0.9, s2, rail2, SP0, SP1, rng)
-    balusters(-0.4, XT0 + 0.5, lambda x: SH, lambda x: HT, SP0, SP1, rng, 2.0)
+    if VER >= 4:
+        straight_piece('kamien_ciemny', (X1L + 0.1, SH + 0.12 - (X1L + 0.1) * R_ / G_), (0.0, SH + 0.12), SP0 - 0.15,
+                       SP1 + 0.08, 0.3)
+        straight_piece('kamien_ciemny', (0.0, SH + 0.12), (XT0, SH + 0.12), SP0 - 0.15, SP1 + 0.08, 0.3)
+        rail_run(X1L + 0.3, lambda x: s2(x) + 0.12, rail2, SP0, SP1, 0.0, XT1 - 0.3, HT,
+                 [G_ * (2 * j + 1) for j in range(4)] + [XT0 / 2], rng, end_post=False)
+    else:
+        coping((X1L + 0.1, s2(X1L) + 0.12), (0.0, SH + 0.12), SP0 - 0.15, SP1 + 0.08, rng, 4.6, 0.3,
+               ('kamien_ciemny', 'kamien'))
+        coping((0.0, SH + 0.12), (XT0, SH + 0.12), SP0 - 0.15, SP1 + 0.08, rng, 5.0, 0.3, ('kamien_ciemny',))
+        balusters(X1L - 0.4, 0.9, s2, rail2, SP0, SP1, rng)
+        balusters(-0.4, XT0 + 0.5, lambda x: SH, lambda x: HT, SP0, SP1, rng, 2.0)
     # lane B's end face at the landing below flight 2's first riser
     poly('fuga', [(X1L, SP1, ZM), (X1L, LB1, ZM), (X1L, LB1, ZM + R_), (X1L, SP1, ZM + R_)], (1, 0, 0))
     # top landing end parapet (full height)
@@ -1124,13 +1225,15 @@ def build_v2(rng):
     Fe = Face((XE, LB1, 0), (0, -1, 0), (1, 0, 0))
     ashlar(Fe, lambda za, zb: (0.1, 6.5), 0.6, ZM + RAIL - 0.4, rng, size=(3.0, 1.8), keep=0.9)
     for F, a0, L in ((Fc, -0.05, XE + 0.3), (Fs, XT1 - 0.3, 0.2), (Ft, 0.0, LB1 - SP0 + 0.3), (Fe, 0.0, 7.0)):
-        F.blk('kamien_ciemny', a0, L, -0.4, 0.6, 0.0, 0.5, sides=True)
-    # copings
-    coping((-0.15, rail1(0.0) + 0.35), (X1L, ZM + RAIL + 0.35), CH0 - 0.35, CH1 + 0.15, rng, 3.3)
-    coping((X1L, ZM + RAIL + 0.35), (XE + 0.3, ZM + RAIL + 0.35), CH0 - 0.35, CH1 + 0.15, rng, 3.3)
+        F.blk('kamien_cokol' if VER >= 4 else 'kamien_ciemny', a0, L, -0.4, 0.6, 0.0, 0.5, sides=True)
+    # copings (v4: the handrails are drawn by rail_run above)
+    if VER < 4:
+        coping((-0.15, rail1(0.0) + 0.35), (X1L, ZM + RAIL + 0.35), CH0 - 0.35, CH1 + 0.15, rng, 3.3)
+        coping((X1L, ZM + RAIL + 0.35), (XE + 0.3, ZM + RAIL + 0.35), CH0 - 0.35, CH1 + 0.15, rng, 3.3)
     box('kamien_jasny', ((XLE + XE) / 2, (CH1 + LB1) / 2, ZM + RAIL + 0.18), (1.4, LB1 - CH1 + 0.2, 0.36))
-    coping((X1L + 0.3, rail2(X1L) + 0.35), (0.0, HT + 0.35), SP0 - 0.35, SP1 + 0.15, rng, 3.3)
-    coping((0.0, HT + 0.35), (XT1 - 0.3, HT + 0.35), SP0 - 0.35, SP1 + 0.15, rng, 3.3)
+    if VER < 4:
+        coping((X1L + 0.3, rail2(X1L) + 0.35), (0.0, HT + 0.35), SP0 - 0.35, SP1 + 0.15, rng, 3.3)
+        coping((0.0, HT + 0.35), (XT1 - 0.3, HT + 0.35), SP0 - 0.35, SP1 + 0.15, rng, 3.3)
     box('kamien_jasny', ((XT0 + XT1) / 2, (SP1 + LB1) / 2, HT + 0.18), (1.4, LB1 - SP1 + 0.2, 0.36))
     # store door under the top landing (closed) with a lantern
     door(Fs, DOORX, 3.0, 5.4)

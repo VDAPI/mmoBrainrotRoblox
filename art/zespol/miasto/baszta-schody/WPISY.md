@@ -76,6 +76,27 @@ Eevee nie startuje bez EGL).
 - `build.py --version 3 --render 1,2,3,4`: 1 = 3/4 z oczu gracza, 2 = kamera gry, 3 = wartownia z bliska,
   4 = podest pośredni z latarnią.
 
+## v4 (v3 + poprawki krytyka v3: balustrada, wartownia, kamień)
+| plik | trójkąty | siatki | wymiary x × y × z | lico muru (Blender y) |
+|---|---|---|---|---|
+| `v4_schody.glb` | 3207 / 3500 (cel ≤ 3300) | 24 | 30,8 × 16,4 × 32,6 | +8,09 |
+| `v4_wartownia.glb` | 2087 / 3500 | 21 | 14,8 × 11,1 × 13,5 | +5,53 |
+
+- Stopnie bez zmian (18 × 0,917, stopnica 1,6). Układ, pivot i lico muru jak v3. 0 PointLight, bez krzyży.
+- **Balustrada** (oba biegi): jeden prosty policzek i jedna prosta poręcz równoległa do linii nosków (bez segmentów
+  i drgań), pionowe słupki co 3,2 (co 2 stopnie), na podeście (8,25 i 16,5) poręcz w poziomie z osobnym słupkiem
+  narożnym z czapą; bieg 1 kończy się słupkiem 0,2 przed pierścieniem wieżyczki (jej najszerszym miejscem przy
+  poręczy). Uproszczenie poręczy zwolniło ok. 170 trójkątów; bloków muru nie trzeba było zdejmować.
+- **Kamień**: `kamien` #7A7266 (ok. 13 % ciemniej i cieplej niż szary mur #86847F), cokół = dwie dolne warstwy
+  `kamien_cokol` #5C564D (−25 %), ok. 20 % bloków w `kamien_ciemny` #6A6359 i `kamien_ciemny2` #5F584F,
+  `lico` #8C8478; 5 ciemnych zacieków `smuga` #4C463F na bębnie pod nadwieszeniem izby (strona miasta). Nowe siatki:
+  `basz_kamien_cokol__Slate`, `basz_kamien_ciemny2__Slate`.
+- **Wartownia**: deski tylnej ściany od półścianki do prawego słupa i pod belkę murłatą (bez jasnej dziury muru),
+  deski podłogi przycięte do kamiennego cokołu, druga latarnia Neon na wysięgniku na tylnej ścianie przy stojaku
+  (groty włóczni czytelne na jej tle), żar jaśniejszy (`zar_ciemny` #E0662A, Neon).
+- `build.py --version 4 --render 1,2,3,4` (Cycles, 24 próbki; ujęcia jak v3), karta `v4_karta.jpg` = 1 u góry,
+  2 / 3 / 4 u dołu.
+
 ## Do DECYZJE / PROGRESS (jeśli przyjęte)
 - Kit: nowy slot `wall:stairs` (i `wall:guardpost` dla wartowni) stawiany od strony miasta przy odcinku muru, licem
   muru do lica; wysokość podestu musi równać się chodnikowi odcinka (16,5 nad gruntem dolnego końca).
