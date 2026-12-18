@@ -1,6 +1,6 @@
 """Montage card for miasto.nabrzeze: 1280 x 1080, big render 1 on top, renders 2 and 3 below.
 
-    python3 art/zespol/miasto/nabrzeze/karta.py 1|2|3
+    python3 art/zespol/miasto/nabrzeze/karta.py 1|2|3|4|5
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -10,7 +10,8 @@ V = sys.argv[1] if len(sys.argv) > 1 else '1'
 TITLE = {'1': 'miasto.nabrzeze v1  ·  drewniane nabrzeże: pomost na palach, schody, łódź, żuraw, słupki',
          '2': 'miasto.nabrzeze v2  ·  kamienne nabrzeże z murkiem: molo, schody wzdłuż muru, barka, żuraw deptakowy, pachoły',
          '3': 'miasto.nabrzeze v3  ·  pomost na palach, ciemniejsze schody, barka, żuraw deptakowy z wysięgnikiem, słupki',
-         '4': 'miasto.nabrzeze v4  ·  latarnia na słupie, schody z dwóch tonów kamienia, żuraw z bloczkiem nad barką'}[V]
+         '4': 'miasto.nabrzeze v4  ·  latarnia na słupie, schody z dwóch tonów kamienia, żuraw z bloczkiem nad barką',
+         '5': 'miasto.nabrzeze v5  ·  wolnostojący żuraw na krawędzi, schody w szarości nabrzeża, pomost z poręczą i kładką'}[V]
 
 
 def font(size):

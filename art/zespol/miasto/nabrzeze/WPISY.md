@@ -127,3 +127,45 @@ Pliki: `v4_pomost.glb`, `v4_schody.glb`, `v4_lodz.glb`, `v4_zuraw.glb`, `v4_slup
 −6.40); łódź (1.10, 2.09, 4.90); żuraw: okno od wody (−0.10, 7.60, 3.93), okno boczne (−4.45, 7.80, 0.00), latarnia
 przy drzwiach (−3.90, 2.55, −1.40).
 Kolizje v4: jak v3; bloczek, hak, skrzynia na linie i liny `CanCollide = false`.
+
+## v5 (R11, poprawki krytyka v4: żuraw osobno, schody w szarości nabrzeża, pomost z poręczą)
+
+Pliki: `v5_pomost.glb`, `v5_schody.glb`, `v5_lodz.glb` (barka jak v4), `v5_zuraw.glb`, `v5_slupki.glb` (jak v1),
+`v5.glb` (montaż), `v5_1..3.png`, `v5_karta.jpg`. Pivoty, osie, nazwy siatek jak w v3/v4
+(`python3 art/zespol/miasto/nabrzeze/build.py --variant 5 --render 1,2,3`; karta: `python3 .../karta.py 5`).
+
+- **Żuraw wolnostojący** (`v5_zuraw.glb`, pivot = środek słupa na poziomie bruku): kamienna stopa 2.4 × 2.4 (Z 0..0.75),
+  słup 1.2 × 1.2 do Z 10.4 z czapką (szczyt 11.2), trzy żelazne obejmy, dwa krótkie zastrzały u stopy (w płaszczyźnie X).
+  Wysięgnik 0.72 × 0.72, dł. 9.6, 40° w górę w stronę wody (−Y), od Z 6.0 do ok. 12.2; zastrzał słup → wysięgnik,
+  lina odciągowa z głowicy słupa skośnie do głowicy wysięgnika (nigdy poziomo). Na końcu policzki i koło linowe Ø 1.24,
+  lina do jasnego bloczka (`blok_z`, Wood `#B89A72`, żelazne obręcze), hak, zawiesie i jasna skrzynia 1.4 (`deski_z`,
+  WoodPlanks `#A6865E`, spód Z −1.6). Drewno żurawia `drewno_z` `#977552` / `drewno_z2` `#836446` (2 tony jaśniej niż
+  belki fasad `#3B2A1F`). Lina nośna wraca po wysięgniku i po boku słupa do kołowrotu za słupem (bęben Ø 0.72, korby);
+  za kołowrotem mała buda z desek 3.8 × 2.6 (kalenica Z 4.2, poniżej nasady wysięgnika) z latarnią przy drzwiach.
+  U stopy 3 skrzynie i 2 worki.
+- **Gdzie postawić żuraw**: środek słupa **1.6 studa za krawędzią nabrzeża** (lokalne −Y = woda, przód stopy 0.5 za
+  krawędzią). Wtedy koniec wysięgnika wystaje 5.9 nad wodę, a lina ze skrzynią wisi 6.8 od krawędzi. Barka pod hakiem:
+  oś barki 6.4–6.8 od krawędzi, skrzynia przy dziobie (w montażu barka X −21.5, żuraw X −18).
+- **Schody**: kamień schłodzony i przyciemniony do szarości nabrzeża (stopnice `#6C6D6C` / `#626362`, czoła `#525453` /
+  `#4A4C4C`, czapki murków `#7C7D7B` / `#727371`); jasny nosek `#8E8E8A` tylko na środkowych (chodzonych) kamieniach.
+  Mech: 4 łatki grubości 0.05 wtopione w wewnętrzne naroża stopni (język na stopnicy u stóp czoła + rąbek 0.2–0.4 na
+  czole), `mech_d` Grass `#33432A` (2 tony ciemniej niż `mech`); bez luźnych sześciokątnych łatek. Zewnętrzne ściany
+  murków: bloki ok. 2.0 × 1.0 w dwóch szarościach (`#6A6C6C` / `#5D5F5F`) z przesuniętymi spoinami, ciemny rdzeń jako
+  spoina; bloki przycięte pod czapką każdego stopnia murka.
+- **Pomost**: niskie belki krawędziowe (czytane jako ukośna belka na pokładzie) usunięte; poręcz wzdłuż krawędzi −X
+  równolegle do niej: 7 słupków co ok. 2.6, 2.5 nad pokładem, poręcz i środkowa listwa; sieć suszy się na poręczy.
+  Od strony lądu (+Y) kładka 2 × 5.2 z desek na kamiennym przyczółku 6.3 × 2.4 (Y 8.5..10.9, wierzch Z 2.15), dwa
+  słupki na końcu. Latarnia na słupie na zewnętrznym rogu od wody (+X, −Y); drabina przeniesiona na stronę −X.
+
+| v | model | trójkąty | siatki | obwiednia X × Y (Blender) | Z |
+|---|---|---|---|---|---|
+| 5 | pomost | 2131 | 19 | −4.75..4.90 × −8.42..10.90 | −2.0..7.2 |
+| 5 | schody | 1475 | 18 | −5.17..5.17 × −6.84..7.18 | −2.2..7.25 |
+| 5 | lodz | 1628 | 14 | −2.11..2.11 × −6.23..6.92 | −0.45..2.72 |
+| 5 | zuraw | 1062 | 17 | −2.66..2.56 × −9.14..5.47 | −1.6..13.07 |
+| 5 | slupki | 1115 | 7 | −5.40..5.40 × −2.69..2.16 | −0.94..2.58 |
+
+Światła v5 (pozycje lokalne Roblox x, y, z; 0 PointLight w GLB): pomost (4.30, 6.54, 7.44); schody (4.45, 6.59, −6.40);
+łódź (1.10, 2.09, 4.90); żuraw: latarnia przy drzwiach budy (−1.45, 2.36, −2.15).
+Kolizje v5: słup, stopa, buda, skrzynie u stopy kolidują; wysięgnik, koło, lina, bloczek, hak i wisząca skrzynia
+`CanCollide = false`. Pomost: poręcz i kładka kolidują.
