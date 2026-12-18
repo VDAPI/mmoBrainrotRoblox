@@ -21,7 +21,7 @@ v2: stone quay with a low wall (murek). Masonry jetty with a parapet and a lante
 Meshes: `nabrz_<model>_<material>__<RobloxMaterial>`, one mesh per material, colour in the material, no textures.
 Water is NOT in the models; the renders add it (and the quay wall, terrain, houses) as render-only geometry.
 
-    python3 art/zespol/miasto/nabrzeze/build.py --variant 1|2|3 [--render 1,2,3] [--samples 20] [--no-glb]
+    python3 art/zespol/miasto/nabrzeze/build.py --variant 1|2|3|4 [--render 1,2,3] [--samples 20] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
@@ -111,6 +111,11 @@ mat('kamien_s_jasny', 'Slate', '#8E877C', 0.86)    # chamfers and copings (catch
 mat('glony', 'Grass', '#2E3B2B', 0.7)              # wet weed band on the lowest steps
 mat('deski_jasne', 'WoodPlanks', '#76593F', 0.86)  # barge upper strake (v3)
 mat('listwa', 'Wood', '#AE8E66', 0.8)             # pale rubbing strake on the barge (v3)
+# v4: second stair stone tone ~15 % darker, dark green-brown weed on the two lowest steps
+mat('kamien_s_stopien2', 'Slate', '#69645C', 0.9)
+mat('kamien_s_czolo2', 'Slate', '#48443F', 0.9)
+mat('kamien_s_jasny2', 'Slate', '#79736A', 0.88)
+mat('glony_b', 'Grass', '#353A24', 0.7)
 mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 3.2)
 
 # ------------------------------------------------------------------------------------------------ accumulators
@@ -118,6 +123,7 @@ GEO = {}            # (model, material) -> [verts, faces]
 CTX = [Matrix()]
 GRP = ['misc']
 LIGHTS = {}         # model -> [local positions of Neon lanterns]
+ZURAW_ROPE_Y = 0.0  # v4: local Y of the crane rope (set by m_zuraw_v4)
 
 
 @contextmanager
@@ -961,7 +967,7 @@ def m_schody_v2():
     crate(6.0, 3.0, 0.4, (1.2, 1.2, 1.0), 0.3)
 
 
-def m_lodz_v2(bands=('smola', 'smola', 'deski_ciemne', 'deski'), strake=('belki', 0.09)):
+def m_lodz_v2(bands=('smola', 'smola', 'deski_ciemne', 'deski'), strake=('belki', 0.09), v4=False):
     """Square-ended barge 4 x 12 with a canvas canopy on hoops over the stern half, cargo up front, steering sweep."""
     st = []
     N = 11
@@ -1007,9 +1013,15 @@ def m_lodz_v2(bands=('smola', 'smola', 'deski_ciemne', 'deski'), strake=('belki'
             faces.append([p, q, q + 1, p + 1])
             faces.append([p + 1, q + 1, q, p])
     put('plotno', verts, faces)
-    # canopy front lantern hanging from the first hoop
-    tube('metal', (0, 0.6, 2.4), (0, 0.6, 2.15), 0.03, 4)
-    lantern(0, 0.6, 1.45, 0.75)
+    if v4:
+        # v4: lantern standing on a short post at the bow (nothing hangs from the hoops)
+        beam('belki', (1.1, -4.9, -0.24), (1.1, -4.9, 1.75), 0.18, 0.18)
+        bx('belki', 0.92, 1.28, -5.08, -4.72, 1.75, 1.83, bottom=True)
+        lantern(1.1, -4.9, 1.83, 0.7)
+    else:
+        # canopy front lantern hanging from the first hoop
+        tube('metal', (0, 0.6, 2.4), (0, 0.6, 2.15), 0.03, 4)
+        lantern(0, 0.6, 1.45, 0.75)
     # cargo up front: barrels and sacks
     barrel(-0.85, -2.6, -0.24, 1.3, 0.55)
     barrel(0.85, -2.5, -0.24, 1.3, 0.55, m='deski_ciemne')
@@ -1018,12 +1030,20 @@ def m_lodz_v2(bands=('smola', 'smola', 'deski_ciemne', 'deski'), strake=('belki'
     sack(0.9, -1.0, -0.24, 0.85)
     crate(0.0, -2.6, 1.05, (1.1, 1.1, 0.9), 0.2, m='deski_ciemne')
     # steering sweep over the stern, on a post
-    beam('belki', (0.0, 5.7, 1.0), (0.0, 5.7, 1.9), 0.2, 0.2)
-    beam('drewno', (0.25, 2.6, 2.4), (0.0, 8.0, 0.2), 0.14, 0.14)
-    beam('drewno', (0.0, 7.2, 0.55), (0.0, 8.4, -0.05), 0.08, 0.5, up=(1, 0, 0))
+    beam('belki', (0.0, 5.7, 1.0), (0.0, 5.7, 1.3 if v4 else 1.9), 0.2, 0.2)
+    if v4:
+        # v4: shorter sweep (tip 0.6 past the stern) and a short bow line, so the barge reads 12 long overall
+        beam('drewno', (0.25, 3.2, 2.3), (0.0, 6.6, 0.85), 0.14, 0.14)
+        beam('drewno', (0.0, 6.1, 1.05), (0.0, 6.9, 0.7), 0.08, 0.42, up=(1, 0, 0))
+    else:
+        beam('drewno', (0.25, 2.6, 2.4), (0.0, 8.0, 0.2), 0.14, 0.14)
+        beam('drewno', (0.0, 7.2, 0.55), (0.0, 8.4, -0.05), 0.08, 0.5, up=(1, 0, 0))
     # bow: mooring cleat + rope over the bow
     bx('belki', -0.3, 0.3, -5.85, -5.5, 1.2, 1.45)
-    path_tube('lina', [(0, -5.7, 1.45), (0.1, -6.1, 1.35), (0.3, -6.5, 0.8), (0.4, -6.8, 0.0)], 0.08, 4)
+    if v4:
+        path_tube('lina', [(0, -5.7, 1.45), (0.1, -6.0, 1.3), (0.2, -6.15, 0.8)], 0.08, 4)
+    else:
+        path_tube('lina', [(0, -5.7, 1.45), (0.1, -6.1, 1.35), (0.3, -6.5, 0.8), (0.4, -6.8, 0.0)], 0.08, 4)
     coil(0.0, -4.95, 0.45, 0.5, 2, rr=0.09)
 
 
@@ -1547,6 +1567,368 @@ def m_zuraw_v3():
     barrel(-0.2, -4.3, 0.0, 1.6, 0.62)
 
 
+# ================================================================================================ MODELS v4
+def m_pomost_v4():
+    """v4: v3 pier with three-tone planks of uneven length and a plain lantern post. Timber pier 8 x 16 (land end +Y, water end -Y), deck top Z 1.5. Eight thick piles (0.9) outside the deck
+    edges, Z -2 .. 2.2 (0.7 above the deck), cap beams, stringers, diagonal braces between piles (never an X)."""
+    W, L = 8.0, 16.0
+    rows = [-7.4, -2.5, 2.5, 7.4]
+    PX = 4.3
+    tops = {}
+    for yy in rows:
+        for sx in (-1, 1):
+            tops[(yy, sx)] = pile(sx * PX, yy, -2.0, 2.2, 0.45, wet_top=0.45, lean=0.05)
+    # cap beams across each pile row (through the piles), stringers along Y
+    for yy in rows:
+        beam('belki', (-PX - 0.3, yy, 1.0), (PX + 0.3, yy + rng.uniform(-0.05, 0.05), 1.0), 0.42, 0.34)
+    for xx in (-3.2, 0.0, 3.2):
+        beam('belki', (xx, -8.0, 1.25), (xx, 8.0, 1.25), 0.36, 0.16)
+    # diagonal braces in the plane of the piles, under the deck (single diagonals, different bays)
+    for sx, (ia, ib), down in ((1, (0, 1), True), (1, (2, 3), False), (-1, (1, 2), True)):
+        ya, yb = rows[ia] + 0.35, rows[ib] - 0.35
+        za, zb = (0.85, -0.55) if down else (-0.55, 0.85)
+        beam('drewno_stare', (sx * PX, ya, za), (sx * PX, yb, zb), 0.26, 0.2, up=(1, 0, 0))
+    # deck planks across (X): three wood tones (never the same tone twice in a row), uneven ends, every third
+    # plank pieced from two boards of different tones with a staggered butt joint, small tilts, one broken plank
+    tones = ['deski', 'deski_ciemne', 'deski_jasne']
+    y = -8.0
+    k = 0
+    last = None
+    while y < 8.0 - 0.3:
+        w = rng.uniform(0.74, 0.98)
+        y1 = min(8.0, y + w)
+        m = rng.choice([t for t in tones if t != last])
+        last = m
+        x0 = -W / 2 - rng.uniform(-0.2, 0.5)
+        x1 = W / 2 + rng.uniform(-0.2, 0.5)
+        if k == 9:
+            x1 = 1.2
+        pieces = [(x0, x1, m)]
+        if k % 3 == 1 and k != 9:
+            xj = rng.uniform(-1.8, 1.8)
+            pieces = [(x0, xj - 0.04, m), (xj + 0.04, x1, rng.choice([t for t in tones if t != m]))]
+        for (a, b_, mm) in pieces:
+            dz = rng.uniform(-0.035, 0.045)
+            with frame(xform((0, (y + y1) / 2, 1.42 + dz), (rng.uniform(-0.02, 0.02), rng.uniform(-0.014, 0.014),
+                                                           rng.uniform(-0.015, 0.015)))):
+                bx(mm, a, b_, -(y1 - y) / 2 + 0.04, (y1 - y) / 2 - 0.04, -0.08, 0.08)
+        y = y1 + (0.06 if k not in (4, 12) else 0.16)
+        k += 1
+    # kerb beams along both edges (between the piles), gap at the ladder
+    for sx in (-1, 1):
+        beam('belki', (sx * 3.6, -6.6 if sx == 1 else -8.0, 1.62), (sx * 3.6, 8.0, 1.62), 0.3, 0.24)
+    # ladder down to the water at the end (+X half)
+    for xx in (2.2, 3.1):
+        beam('drewno_stare', (xx, -8.25, 1.9), (xx, -8.35, -1.2), 0.16, 0.14)
+    for zz in (1.1, 0.45, -0.2, -0.85):
+        beam('drewno_stare', (2.15, -8.3, zz), (3.15, -8.3, zz), 0.12, 0.12)
+    # rope wraps on two piles (mooring posts) on the +X side
+    for key in ((rows[0], 1), (rows[2], 1), (rows[3], -1)):
+        t = tops[key]
+        wrap((t.x, t.y), 0.5, 1.6, 1.5, 0.28)
+    # lantern post on the water-end -X pile: a plain straight post 4 high on the pile head, lantern ON its top
+    # (no arm, nothing hanging)
+    t = tops[(rows[0], -1)]
+    PT = t.z - 0.1 + 4.0
+    beam('belki', (t.x, t.y, t.z - 0.1), (t.x, t.y, PT), 0.36, 0.36)
+    bx('belki', t.x - 0.3, t.x + 0.3, t.y - 0.3, t.y + 0.3, PT, PT + 0.1, bottom=True)
+    lantern(t.x, t.y, PT + 0.1, 0.9)
+    # cargo near the land end
+    barrel(2.3, 5.6, 1.5, 1.6, 0.62)
+    barrel(2.6, 4.2, 1.5, 1.4, 0.55, m='deski_ciemne')
+    crate(2.2, 6.9, 1.5, (1.3, 1.3, 1.1), 0.25)
+    crate(2.2, 6.9, 2.6, (1.0, 1.0, 0.9), -0.2, m='deski_ciemne')
+    coil(-2.4, -5.6, 1.5, 0.75, 3)
+    bucket(-2.6, -3.9, 1.5)
+    lathe('plotno_ciemne', (-2.4, 2.0, 1.5), [(0.55, 0), (0.7, 0.55)], 8, cap0=True, cap1=False)
+    for i in range(3):
+        sphere('ryba', (-2.4 + rng.uniform(-0.25, 0.25), 2.0 + rng.uniform(-0.25, 0.25), 2.0), 0.25, 0,
+               (1.6, 0.45, 0.35), (0, 0, rng.uniform(0, 3)))
+    # net drying over the -X kerb (land half)
+    verts, faces = [], []
+    for i in range(7):
+        yy = 3.2 + i / 6 * 3.6
+        sag = 0.25 * math.sin(math.pi * i / 6)
+        x = -3.6
+        verts += [(x + 0.35, yy, 1.76 - sag * 0.3), (x - 0.15, yy, 1.4 - sag), (x - 0.3, yy, 0.6 - sag * 1.6)]
+    for i in range(6):
+        for j in range(2):
+            a = i * 3 + j
+            faces.append([a, a + 3, a + 4, a + 1])
+            faces.append([a + 1, a + 4, a + 3, a])
+    put('siec', verts, faces)
+    # oar leaning on the lantern post
+    beam('drewno', (t.x + 0.35, t.y + 0.4, 1.5), (t.x + 0.25, t.y + 0.3, 4.3), 0.1, 0.1)
+    beam('drewno', (t.x + 0.37, t.y + 0.4, 1.5), (t.x + 0.42, t.y + 0.6, 2.4), 0.32, 0.06, up=(1, 0, 0))
+
+
+def step_v4(x0, x1, y0, y1, z0, z1, ch=0.15, weed=False, wet=False, tone0=0):
+    """v4 step: 2-3 stones of random width, each front pushed +-0.1..0.15 (alternating, so the joints read as a
+    stagger), two stone tones alternating stone to stone; chamfer 0.15 on the front top edge; the tread runs 0.18 back
+    under the next step so a pushed-back stone never opens a hole. Optional 0.3 green-brown weed at the riser foot."""
+    n = rng.choice((2, 3))
+    if n == 3:
+        cuts = [x0 + (x1 - x0) * rng.uniform(0.28, 0.38), x0 + (x1 - x0) * rng.uniform(0.62, 0.72)]
+    else:
+        cuts = [x0 + (x1 - x0) * rng.uniform(0.38, 0.62)]
+    edges = [x0] + cuts + [x1]
+    sgn = rng.choice((-1, 1))
+    for i in range(n):
+        a, b = edges[i] + 0.03, edges[i + 1] - 0.03
+        dz = rng.uniform(-0.04, 0.03)
+        zt = z1 + dz
+        fy = y0 + sgn * rng.uniform(0.1, 0.15)
+        sgn = -sgn
+        dark = (i + tone0) % 2 == 1
+        mt = 'kamien_mokry' if wet else ('kamien_s_stopien2' if dark else 'kamien_s_stopien')
+        mc = 'kamien_mokry' if wet else ('kamien_s_jasny2' if dark else 'kamien_s_jasny')
+        mr = 'kamien_mokry' if wet else ('kamien_s_czolo2' if dark else 'kamien_s_czolo')
+        yb = y1 + 0.18
+        put(mt, [(a, fy + ch, zt), (b, fy + ch, zt), (b, yb, zt), (a, yb, zt)], [[0, 1, 2, 3]])
+        put(mc, [(a, fy, zt - ch), (b, fy, zt - ch), (b, fy + ch, zt), (a, fy + ch, zt)], [[0, 1, 2, 3]])
+        put(mr, [(a, fy, z0), (b, fy, z0), (b, fy, zt - ch), (a, fy, zt - ch)], [[0, 1, 2, 3]])
+        for xx, flip in ((a, True), (b, False)):
+            poly = [(xx, fy, z0), (xx, yb, z0), (xx, yb, zt), (xx, fy + ch, zt), (xx, fy, zt - ch)]
+            put(mr, poly, [[0, 1, 2, 3, 4][::-1] if not flip else [0, 1, 2, 3, 4]])
+        if weed:
+            wz = max(z0, -0.05)
+            put('glony_b', [(a - 0.01, fy - 0.02, wz), (b + 0.01, fy - 0.02, wz), (b + 0.01, fy - 0.02, wz + 0.3),
+                            (a - 0.01, fy - 0.02, wz + 0.3)], [[0, 1, 2, 3]])
+            # weed creeping onto the tread at the front edge, ragged
+            put('glony_b', [(a + 0.05, fy + ch + 0.01, zt + 0.012), (b - 0.05, fy + ch + 0.01, zt + 0.012),
+                            (b - 0.05 - rng.uniform(0, 0.3), fy + ch + rng.uniform(0.2, 0.45), zt + 0.012),
+                            (a + 0.05 + rng.uniform(0, 0.3), fy + ch + rng.uniform(0.2, 0.45), zt + 0.012)],
+                [[0, 1, 2, 3]])
+
+
+def m_schody_v4():
+    """v3 stairs with staggered two-tone stones on every step, green-brown weed on the two lowest steps and the
+    thin iron handrail replaced by the stone cheek walls alone (parapet 1.1 above the treads with a light coping)."""
+    W = 8.0
+    Y_TOP = 7.0
+    hw = W / 2
+    step_v4(-hw, hw, Y_TOP - 1.5, Y_TOP, 3.2, 4.0)
+    steps = []
+    for i in range(1, 7):
+        y1 = Y_TOP - 1.5 - 1.5 * (i - 1)
+        y0 = y1 - 1.5
+        z = 4.0 - 0.6 * i
+        if i == 6:
+            y0 = y1 - 3.5
+        steps.append((y0, y1, z))
+        step_v4(-hw, hw, y0, y1, z - 0.6 if i < 6 else -1.0, z, weed=i >= 5, tone0=i % 2)
+    yb = steps[-1][0]
+    step_v4(-hw, hw, yb - 1.2, yb, -2.2, -0.35, wet=True)
+    for i in range(4):
+        sphere('glony_b', (rng.uniform(-3.5, 3.5), yb - 0.6, -0.32), 0.3, 0, (1.8, 0.8, 0.3), lumpy=0.3)
+    # cheek walls = stone parapets 1.1 above the treads, coping overhanging 0.12, wet band at the waterline
+    for sx in (-1, 1):
+        xa, xb = (hw, hw + 0.9) if sx > 0 else (-hw - 0.9, -hw)
+        segs = [(Y_TOP - 1.5, Y_TOP, 4.0)] + steps + [(yb - 1.2, yb, -0.35)]
+        for n_, (y0, y1, z) in enumerate(segs):
+            ztop = z + 1.1 if z > 0 else 0.9
+            bx('kamien_s', xa, xb, y0, y1, -2.2, ztop - 0.2, top=False)
+            bx('kamien_mokry', xa - 0.04, xb + 0.04, y0 + 0.02, y1 - 0.02, -2.2, 0.35, top=False)
+            bx('glony_b', xa - 0.06, xb + 0.06, y0 + 0.04, y1 - 0.04, 0.25, 0.5, top=False)
+            bx('kamien_s_jasny' if n_ % 2 == 0 else 'kamien_s_jasny2', xa - 0.12, xb + 0.12, y0 - 0.02, y1 + 0.02,
+               ztop - 0.25, ztop + rng.uniform(-0.03, 0.03))
+        for (y0, y1, z) in segs[-3:]:
+            sphere('mech', ((xa + xb) / 2, (y0 + y1) / 2 + rng.uniform(-0.3, 0.3), max(z + 1.1, 0.9) - 0.05), 0.35, 0,
+                   (1.6, 1.2, 0.35), lumpy=0.2)
+    # newel posts at the top, lantern standing on the +X one
+    for sx in (-1, 1):
+        x = sx * (hw + 0.45)
+        bx('kamien_s', x - 0.6, x + 0.6, Y_TOP - 1.2, Y_TOP, 4.0, 5.6)
+        bx('kamien_s_jasny', x - 0.72, x + 0.72, Y_TOP - 1.32, Y_TOP + 0.12, 5.6, 5.85)
+        cyl('kamien_s_jasny', (x, Y_TOP - 0.6, 6.05), 0.4, 0.4, 8, r2=0.12)
+    lantern(hw + 0.45, Y_TOP - 0.6, 6.25, 0.9)
+    for sx in (-1, 1):
+        ring_iron(hw + 0.91 if sx > 0 else -hw - 0.91, yb + 1.0, 0.6, face='x')
+    bucket(2.8, steps[-1][0] + 1.0, 0.4)
+    coil(-2.6, steps[-1][0] + 1.3, 0.4, 0.65, 2)
+
+
+def m_lodz_v4():
+    """v3 barge (hull 4 x 12) with a lantern standing at the bow and a shorter sweep and bow line."""
+    m_lodz_v2(bands=('smola', 'deski', 'deski_jasne', 'deski_jasne'), strake=('listwa', 0.11), v4=True)
+
+
+def m_zuraw_v4():
+    """v4: v3 crane with a 0.8 jib 8.6 long (rope 3.75 past the quay edge when the pivot sits ZURAW_BACK behind it),
+    two struts from the post, a visible iron-banded block with a hook, a 10-segment treadwheel (8 spokes) and the
+    door lantern standing on a stone corbel. v3 notes: Treadwheel crane house (v2 body) with the critique fixes: the jib sits ON TOP of an outside post on the water
+    gable and rakes up 17 deg (nothing above the joint), 1.5 pulley wheel at the tip, crate hanging on the rope;
+    gable with two V struts (no post through the tie beam); walls without mid rails (no post/rail crossings);
+    treadwheel with 8 spokes per rim."""
+    X0, X1, Y0, Y1 = -3.5, 3.5, -3.0, 3.0
+    ZS = 4.0
+    for (p0, p1, out) in (((X0, Y0), (X1, Y0), (0, -1)), ((X1, Y0), (X1, Y1), (1, 0)), ((X1, Y1), (X0, Y1), (0, 1)),
+                          ((X0, Y1), (X0, Y0), (-1, 0))):
+        for (za, zb) in ((0.0, 1.0), (1.0, 2.0), (2.0, 3.0), (3.0, ZS - 0.25)):
+            stone_course('kamien' if za > 0 else 'kamien_ciemny', p0, p1, za, zb, out, 0.0, 1.0, 1.9, top=False,
+                         face_only=True)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for k in range(4):
+                zz = k * 0.95
+                big = k % 2 == 0
+                lx = 0.9 if big else 0.55
+                ly = 0.55 if big else 0.9
+                x, y = sx * 3.5, sy * 3.0
+                bx('kamien_jasny', min(x, x - sx * lx) - 0.1 * (sx < 0), max(x, x - sx * lx) + 0.1 * (sx > 0),
+                   min(y, y - sy * ly) - 0.1 * (sy < 0), max(y, y - sy * ly) + 0.1 * (sy > 0), zz + 0.03, zz + 0.92)
+    bx('kamien_jasny', X0 - 0.15, X1 + 0.15, Y0 - 0.15, Y1 + 0.15, ZS - 0.28, ZS)
+    # door on the -X side (quay), plank door with straps, stone lintel
+    bx('drzwi', X0 - 0.06, X0 + 0.02, -0.9, 0.9, 0.0, 2.9)
+    bx('kamien_jasny', X0 - 0.12, X0, -1.25, 1.25, 2.9, 3.4)
+    for zz in (0.6, 2.2):
+        bx('zelazo', X0 - 0.1, X0 - 0.04, -0.8, 0.6, zz, zz + 0.12)
+    # upper floor: jetty 0.45 on -Y/+Y/-X, Z 4..9.4
+    U0, U1, V0, V1 = X0 - 0.45, X1 + 0.1, Y0 - 0.45, Y1 + 0.45
+    ZT = 9.4
+    bx('belki', U0, U1, V0, V1, ZS, ZS + 0.4)
+    for yy in (V0 + 0.3, V1 - 0.3):
+        beam('belki', (X0 + 0.05, yy, ZS - 0.6), (U0 + 0.05, yy, ZS + 0.05), 0.24, 0.24, up=(0, 1, 0))
+    JX = 1.6            # jib post line on the water gable (in front of the wall post at x 1.6)
+    # -Y (water) wall: sill + top plate only, posts, single corner braces, lit window in the middle bay
+    timber_wall(U0, U1, V0, ZS + 0.4, ZT, [U0 + 0.18, -1.6, JX, U1 - 0.18], [ZS + 0.55, ZT - 0.15],
+                [((U0 + 0.18, ZS + 0.55), (-1.6, 7.3)), ((U1 - 0.18, ZS + 0.55), (JX, 7.3))], -1,
+                windows=[(-0.1, 7.6, 0.95, 1.15, True)])
+    # +Y wall
+    timber_wall(U0, U1, V1, ZS + 0.4, ZT, [U0 + 0.18, -1.0, 1.0, U1 - 0.18], [ZS + 0.55, ZT - 0.15],
+                [((U0 + 0.18, ZS + 0.55), (-1.0, 7.3)), ((U1 - 0.18, ZS + 0.55), (1.0, 7.3))], 1,
+                windows=[(2.25, 8.0, 0.9, 1.1, False)])
+    # -X wall: posts, sill + plate, corner braces, lit window between the middle posts
+    put('tynk', [(U0, V1, ZS + 0.4), (U0, V0, ZS + 0.4), (U0, V0, ZT), (U0, V1, ZT)], [[0, 1, 2, 3]])
+    for yy in (V0 + 0.18, -1.2, 1.2, V1 - 0.18):
+        bx('belki', U0 - 0.14, U0 + 0.02, yy - 0.18, yy + 0.18, ZS + 0.4, ZT)
+    for zz in (ZS + 0.55, ZT - 0.15):
+        bx('belki', U0 - 0.14, U0 + 0.02, V0, V1, zz - 0.16, zz + 0.16)
+    for (a, b) in (((V0 + 0.18, ZS + 0.55), (-1.2, 7.3)), ((V1 - 0.18, ZS + 0.55), (1.2, 7.3))):
+        beam('belki', (U0 - 0.06, a[0], a[1]), (U0 - 0.06, b[0], b[1]), 0.26, 0.16, up=(1, 0, 0))
+    bx('okna', U0 - 0.15, U0 - 0.13, -0.5, 0.5, 7.2, 8.4)
+    for sy in (-1, 1):
+        bx('okiennice', U0 - 0.2, U0 - 0.16, sy * 0.6 - (0.5 if sy < 0 else 0), sy * 0.6 + (0.5 if sy > 0 else 0),
+           7.2, 8.4)
+    LIGHTS.setdefault(GRP[0], []).append(Vector((U0 - 0.5, 0, 7.8)))
+    # +X side: open framing showing the treadwheel
+    for yy in (V0 + 0.18, V1 - 0.18):
+        bx('belki', U1 - 0.36, U1, yy - 0.18, yy + 0.18, ZS + 0.4, ZT)
+    bx('belki', U1 - 0.36, U1, V0, V1, ZT - 0.3, ZT)
+    bx('belki', U1 - 0.36, U1, V0, V1, ZS + 0.4, ZS + 0.75)
+    put('deski_ciemne', [(U1 - 2.6, V0 + 0.1, ZS + 0.42), (U1 - 2.6, V1 - 0.1, ZS + 0.42), (U0 + 0.2, V1 - 0.1, ZS + 0.42),
+                         (U0 + 0.2, V0 + 0.1, ZS + 0.42)], [[0, 1, 2, 3]])
+    # treadwheel (plane YZ, axis X): two rims with 8 spokes each (offset so none is vertical or horizontal)
+    C = Vector((1.9, 0.0, 6.75))
+    Rw, segs = 2.45, 10
+    for xx in (C.x - 0.75, C.x + 0.75):
+        pts = [(xx, C.y + Rw * math.cos(2 * math.pi * k / segs), C.z + Rw * math.sin(2 * math.pi * k / segs))
+               for k in range(segs + 1)]
+        path_tube('drewno', pts, 0.14, 4)
+        for k in range(8):
+            a = 2 * math.pi * k / 8 + math.pi / 8
+            beam('belki', (xx, C.y, C.z), (xx, C.y + (Rw - 0.1) * math.cos(a), C.z + (Rw - 0.1) * math.sin(a)), 0.15,
+                 0.15, up=(1, 0, 0), ends=False)
+    for k in range(segs):
+        a = 2 * math.pi * (k + 0.5) / segs
+        p = (C.y + (Rw - 0.05) * math.cos(a), C.z + (Rw - 0.05) * math.sin(a))
+        beam('deski', (C.x - 0.82, p[0], p[1]), (C.x + 0.82, p[0], p[1]), 0.36, 0.08, up=(0, math.cos(a), math.sin(a)), ends=False)
+    cyl('belki', tuple(C), 0.28, 2.2, 8, rot=(0, math.pi / 2, 0))
+    cyl('lina', (C.x - 1.35, C.y, C.z), 0.38, 0.5, 8, rot=(0, math.pi / 2, 0))
+    # roof: steep gable, ridge along Y
+    over_x, over_y = 0.9, 0.9
+    hw = (U1 - U0) / 2 + over_x
+    cx = (U0 + U1) / 2
+    rise = 4.7
+    for s in (-1, 1):
+        L = math.hypot(hw, rise)
+        ang = math.atan2(rise, hw)
+        box('dachowka', (cx + s * hw / 2, (V0 + V1) / 2, ZT + rise / 2 + 0.1), (L, V1 - V0 + 2 * over_y, 0.24),
+            (0, s * ang, 0))
+        for k in range(1, 6):
+            t = k / 6
+            n_ = Vector((s * math.sin(ang), 0, math.cos(ang)))
+            p = Vector((cx + s * hw * (1 - t), 0, ZT + 0.1 + rise * t)) + n_ * 0.14
+            box('dachowka_listwy', (p.x, (V0 + V1) / 2, p.z), (0.5, V1 - V0 + 2 * over_y + 0.04, 0.1), (0, s * ang, 0))
+    box('belki', (cx, (V0 + V1) / 2, ZT + rise + 0.22), (0.42, V1 - V0 + 2 * over_y + 0.15, 0.34))
+    # gable triangles: plaster, barge boards, two struts in a V rising from the tie beam (no king post)
+    for y, side in ((V0, -1), (V1, 1)):
+        tri = [(U0, y, ZT), (U1, y, ZT), (cx, y, ZT + rise - 0.25)]
+        put('tynk', tri, [[0, 1, 2]] if side < 0 else [[2, 1, 0]])
+        for (a, b) in (((U0 - over_x * 0.3, ZT - 0.1), (cx, ZT + rise + 0.05)),
+                       ((U1 + over_x * 0.3, ZT - 0.1), (cx, ZT + rise + 0.05))):
+            beam('belki', (a[0], y + side * (over_y - 0.05), a[1]), (b[0], y + side * (over_y - 0.05), b[1]), 0.3, 0.14,
+                 up=(0, 1, 0))
+        for sx in (-1, 1):
+            beam('belki', (cx + sx * 0.2, y + side * 0.07, ZT + 0.05), (cx + sx * 1.55, y + side * 0.07, ZT + 2.5), 0.26,
+                 0.14, up=(0, 1, 0))
+    # jib post: stone corbel on the ground floor wall, post up to the top plate, jib on its head raking 17 deg up
+    PY = V0 - 0.32
+    bx('kamien_jasny', JX - 0.45, JX + 0.45, PY - 0.35, Y0, ZS - 0.9, ZS + 0.4, bottom=True)
+    PT = ZT + 0.1
+    beam('drewno', (JX, PY, ZS + 0.4), (JX, PY, PT), 0.5, 0.5)
+    ang = math.radians(17)
+    d = Vector((0, -math.cos(ang), math.sin(ang)))
+    nrm = Vector((0, math.sin(ang), math.cos(ang)))
+    root = Vector((JX, PY + 0.25, PT)) + nrm * 0.25          # beam underside sits on the post head
+    JT = 0.8
+    root = root + nrm * (JT / 2 - 0.25)
+    JL = 8.6
+    tip = root + d * JL
+    beam('drewno', root, tip, JT, JT, up=(1, 0, 0))
+    bx('zelazo', JX - 0.32, JX + 0.32, PY - 0.32, PY + 0.32, PT - 0.5, PT - 0.32)    # iron strap on the post head
+    for t_ in (0.35, 3.0):                                                           # iron bands round the jib
+        cb_ = root + d * t_
+        box('zelazo', tuple(cb_), (JT + 0.08, 0.16, JT + 0.08), (-ang, 0, 0))
+    # two struts from the post to the jib (a fan under the jib, never crossing)
+    beam('belki', (JX, PY, ZS + 2.6), tuple(root + d * 2.4 - nrm * (JT / 2 - 0.05)), 0.4, 0.4, up=(1, 0, 0))
+    beam('belki', (JX, PY, ZS + 0.7), tuple(root + d * 4.9 - nrm * (JT / 2 - 0.05)), 0.38, 0.38, up=(1, 0, 0))
+    # pulley at the tip: two cheek plates past the end, wheel D 1.5 between them
+    wc = tip + d * 0.15 - nrm * 0.05
+    for sx in (-1, 1):
+        beam('belki', tuple(tip - d * 0.9 + Vector((sx * 0.46, 0, 0))), tuple(wc + d * 0.45 + Vector((sx * 0.46, 0, 0))),
+             0.1, 1.1, up=(1, 0, 0))
+    lathe('drewno', tuple(wc), [(0.75, -0.16), (0.75, 0.16)], 12, rot=(0, math.pi / 2, 0))
+    lathe('lina', tuple(wc), [(0.78, -0.05), (0.78, 0.05)], 12, False, False, rot=(0, math.pi / 2, 0))
+    cyl('zelazo', tuple(wc), 0.16, 1.05, 6, rot=(0, math.pi / 2, 0))
+    # rope: over the wheel down to an iron-banded block, hook under the block, back along the jib into the wall
+    global ZURAW_ROPE_Y
+    drop = Vector((JX, wc.y - 0.78, wc.z))
+    ZURAW_ROPE_Y = drop.y
+    cb = -1.4                                                     # crate bottom: just above the barge cargo
+    BZ = cb + 2.55                                                # block bottom
+    tube('lina', tuple(drop), (JX, drop.y, BZ + 0.85), 0.07, 4)
+    bx('drewno', JX - 0.26, JX + 0.26, drop.y - 0.3, drop.y + 0.3, BZ, BZ + 0.85, bottom=True)
+    for zz in (BZ + 0.12, BZ + 0.62):
+        bx('zelazo', JX - 0.29, JX + 0.29, drop.y - 0.33, drop.y + 0.33, zz, zz + 0.1)
+    cyl('zelazo', (JX, drop.y, BZ + 0.42), 0.09, 0.62, 6, rot=(0, math.pi / 2, 0))
+    tube('zelazo', (JX, drop.y, BZ), (JX, drop.y, BZ - 0.3), 0.08, 5)
+    # hook: shank, bend and point (an open J, thick enough to read)
+    hc = Vector((JX, drop.y + 0.2, BZ - 0.62))
+    hp = [(JX, drop.y, BZ - 0.3)] + [(JX, hc.y - 0.2 * math.cos(a), hc.z - 0.22 * math.sin(a))
+                                       for a in (0.0, 0.8, 1.6, 2.4, 3.2)] + [(JX, hc.y + 0.24, hc.z + 0.12)]
+    path_tube('zelazo', hp, 0.07, 4)
+    hook = Vector((JX, drop.y + 0.1, hc.z - 0.2))
+    path_tube('lina', [(JX, wc.y + 0.05, wc.z + 0.78), tuple(root + d * 3.0 + nrm * (JT / 2 + 0.08)),
+                       tuple(root + nrm * (JT / 2 + 0.08) + d * 0.4), (JX - 0.2, V0 + 0.2, 8.9),
+                       (C.x - 1.35, C.y - 0.2, C.z + 0.38)], 0.06, 4)
+    bx('drzwi', JX - 0.45, JX + 0.45, V0 - 0.2, V0 - 0.16, 8.55, 9.15)
+    # hanging crate in a four-leg sling
+    crate(JX, drop.y, cb, (1.4, 1.4, 1.2), 0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            tube('lina', (JX + sx * 0.6, drop.y + sy * 0.6, cb + 1.22), tuple(hook), 0.045, 4)
+    # lantern by the door and goods on the quay side
+    bx('kamien_jasny', X0 - 0.7, X0, 1.05, 1.75, 2.0, 2.25, bottom=True)          # corbel, lantern stands on it
+    bx('kamien_jasny', X0 - 0.35, X0, 1.15, 1.65, 1.7, 2.0, bottom=True)
+    lantern(X0 - 0.4, 1.4, 2.25, 0.8)
+    crate(-4.6, -2.6, 0.0, (1.4, 1.4, 1.2), 0.15)
+    crate(-4.5, -2.5, 1.2, (1.0, 1.0, 0.9), -0.3, m='deski_ciemne')
+    sack(-2.4, -4.0, 0.0, 0.95)
+    sack(-1.3, -4.2, 0.0, 0.9)
+    barrel(-0.2, -4.3, 0.0, 1.6, 0.62)
+
+
 V_MODELS = {
     '1': [('pomost', 'Pomost na palach', m_pomost_v1), ('schody', 'Kamienne schody do wody', m_schody_v1),
           ('lodz', 'Łódź płaskodenna', m_lodz_v1), ('zuraw', 'Żuraw słupowy', m_zuraw_v1),
@@ -1556,6 +1938,9 @@ V_MODELS = {
           ('slupki', 'Pachoły na krawężniku', m_slupki_v2)],
     '3': [('pomost', 'Pomost na palach', m_pomost_v3), ('schody', 'Kamienne schody do wody', m_schody_v3),
           ('lodz', 'Barka z daszkiem', m_lodz_v3), ('zuraw', 'Żuraw deptakowy', m_zuraw_v3),
+          ('slupki', 'Słupki cumownicze', m_slupki_v1)],
+    '4': [('pomost', 'Pomost na palach', m_pomost_v4), ('schody', 'Kamienne schody do wody', m_schody_v4),
+          ('lodz', 'Barka z daszkiem', m_lodz_v4), ('zuraw', 'Żuraw deptakowy', m_zuraw_v4),
           ('slupki', 'Słupki cumownicze', m_slupki_v1)],
 }[VAR]
 
@@ -1567,6 +1952,8 @@ LAYOUT = {
           'zuraw': (-22.0, 4.4, 4.0, 0.0), 'slupki': (-35.0, 1.0, 4.0, 0.0)},
     '3': {'schody': (-4.0, -5.5, 0.0, 0.0), 'pomost': (16.0, -5.0, 0.0, 0.0), 'lodz': (-22.0, -4.8, 0.0, math.pi / 2),
           'zuraw': (-22.0, 4.4, 4.0, 0.0), 'slupki': (-35.0, 1.3, 4.0, 0.0)},
+    '4': {'schody': (-4.0, -5.5, 0.0, 0.0), 'pomost': (16.0, -5.0, 0.0, 0.0), 'lodz': (-22.0, -3.75, 0.0, math.pi / 2),
+          'zuraw': (-23.6, 8.0, 4.0, 0.0), 'slupki': (-35.0, 1.3, 4.0, 0.0)},
 }[VAR]
 if V2:
     pass
@@ -1574,6 +1961,13 @@ if V2:
 for name, label, fn in V_MODELS:
     GRP[0] = name
     fn()
+ZURAW_BACK = None
+if VAR == '4':
+    # crane pivot this far behind the quay edge puts the rope 3.75 out over the water, the crate over the barge
+    ZURAW_BACK = -ZURAW_ROPE_Y - 3.75
+    zx, zy, zz, zr = LAYOUT['zuraw']
+    LAYOUT['zuraw'] = (zx, ZURAW_BACK, zz, zr)
+    print('ZURAW rope local y %.2f -> pivot %.2f behind the quay edge' % (ZURAW_ROPE_Y, ZURAW_BACK))
 
 # ------------------------------------------------------------------------------------------------ objects
 col_exp = bpy.data.collections.new('export')
@@ -1948,6 +2342,8 @@ if RENDERS:
     rope_m = MATS['lina']
     if VAR == '3':
         a, b = Vector((-31.0, 0.9, 5.9)), Vector((-27.7, -4.8, 1.9))
+    elif VAR == '4':
+        a, b = Vector((-31.0, 0.9, 5.9)), Vector((-27.7, -3.75, 1.9))
     elif not V2:
         a, b = Vector((-29.0, 1.0, 5.9)), Vector((-26.3, -4.3, 1.6))
     else:
@@ -2008,6 +2404,9 @@ if RENDERS:
     }
     if VAR != '1':
         SHOTS['3'] = dict(loc=(-2.0, -24.0, 17.0), target=(-20.0, 2.0, 5.0), lens=28)
+    if VAR == '4':
+        SHOTS['2'] = dict(loc=(-24.0, -21.0, 13.0), target=(0.0, -3.0, 1.5), lens=27)
+        SHOTS['3'] = dict(loc=(-46.0, -17.0, 9.0), target=(-21.0, 0.0, 7.8), lens=26)
     if arg('--cam'):          # debug view: --cam x,y,z,tx,ty,tz,lens --render c
         c = [float(v) for v in arg('--cam').split(',')]
         SHOTS['c'] = dict(loc=tuple(c[:3]), target=tuple(c[3:6]), lens=c[6])

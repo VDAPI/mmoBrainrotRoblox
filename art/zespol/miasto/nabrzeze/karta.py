@@ -9,7 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = sys.argv[1] if len(sys.argv) > 1 else '1'
 TITLE = {'1': 'miasto.nabrzeze v1  ·  drewniane nabrzeże: pomost na palach, schody, łódź, żuraw, słupki',
          '2': 'miasto.nabrzeze v2  ·  kamienne nabrzeże z murkiem: molo, schody wzdłuż muru, barka, żuraw deptakowy, pachoły',
-         '3': 'miasto.nabrzeze v3  ·  pomost na palach, ciemniejsze schody, barka, żuraw deptakowy z wysięgnikiem, słupki'}[V]
+         '3': 'miasto.nabrzeze v3  ·  pomost na palach, ciemniejsze schody, barka, żuraw deptakowy z wysięgnikiem, słupki',
+         '4': 'miasto.nabrzeze v4  ·  latarnia na słupie, schody z dwóch tonów kamienia, żuraw z bloczkiem nad barką'}[V]
 
 
 def font(size):

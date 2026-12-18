@@ -90,3 +90,40 @@ podgląd), `v3_1..3.png`, `v3_karta.jpg`. Pivoty, osie, nazwy siatek i kolizje j
 schody (4.45, 6.59, −6.40); łódź (0.00, 1.73, −0.60); żuraw: okno od wody (−0.10, 7.60, 3.93), okno boczne
 (−4.45, 7.80, 0.00), latarnia przy drzwiach (−4.25, 2.45, −1.40) (wystarczy jedna, przy drzwiach).
 Kolizje v3: jak wyżej; skrzynia na linie i liny `CanCollide = false`, koło linowe bez kolizji.
+
+## v4 (R11, poprawki krytyka v3)
+
+Pliki: `v4_pomost.glb`, `v4_schody.glb`, `v4_lodz.glb`, `v4_zuraw.glb`, `v4_slupki.glb` (słupki bez zmian od v1),
+`v4.glb` (montaż), `v4_1..3.png`, `v4_karta.jpg`. Pivoty, osie, nazwy siatek jak w v3
+(`python3 art/zespol/miasto/nabrzeze/build.py --variant 4`).
+
+- **Latarnia pomostu**: prosty słup 0.36 × 4.0 na głowicy pala od wody (−X), latarnia Neon stoi na czubku. Bez ramienia
+  i bez niczego wiszącego. Latarnia przy drzwiach żurawia stoi na kamiennym wsporniku, latarnia barki na słupku na
+  dziobie (zamiast wiszących).
+- **Schody**: każdy stopień z 2–3 bloków o losowej szerokości, czoło każdego przesunięte naprzemiennie o 0.10–0.15;
+  dwa tony kamienia naprzemiennie (stopnica `#7C766D` / `#69645C`, czoło `#54504A` / `#48443F`, faza `#8E877C` /
+  `#79736A`, ok. 15 % różnicy). Glony ciemnozielono-brązowe (`glony_b`, Grass `#353A24`) na 2 najniższych stopniach
+  (pas u stóp czoła i postrzępiony język na stopnicy). Żelazna poręcz usunięta; zamiast niej kamienne murki boczne
+  1.1 nad stopnicą z czapką (dwa tony czapki).
+- **Żuraw**: wysięgnik 0.8 × 0.8, dł. 8.6 (17°) z dwiema żelaznymi obejmami, dwa zastrzały ze słupa (wachlarz, bez
+  krzyżowania), koło linowe między policzkami 1.0; lina schodzi do bloczka (drewno 0.5 × 0.6 × 0.85, dwie żelazne
+  obręcze, oś), pod nim otwarty żelazny hak J, zawiesie 4-cięgnowe i skrzynia 1.4 (spód Z −1.4 lokalnie, czyli nad
+  barką). Lina w lokalnym Y −12.57: **pivot żurawia stawiać 8.8 studa za krawędzią nabrzeża**, wtedy lina jest 3.75
+  poza krawędzią, a skrzynia nad wodą / barką (barka w montażu: oś 3.75 od krawędzi). Koło deptakowe: obręcz z 10
+  segmentów, 8 szprych na obręcz.
+- **Deski pomostu**: 3 tony (`deski`, `deski_ciemne`, `deski_jasne`, nigdy dwa takie same obok siebie), końce
+  nierówne (−0.2..+0.5 poza krawędź), co trzecia deska z dwóch kawałków z przesuniętym stykiem w innym tonie.
+- **Barka**: kadłub 12.0 (Y −6..6); krótsze wiosło sterowe (do Y 6.9) i lina dziobowa (do Y −6.2), obwiednia 13.2.
+
+| v | model | trójkąty | siatki | obwiednia X × Y (Blender) | Z |
+|---|---|---|---|---|---|
+| 4 | pomost | 2003 | 16 | −4.9..4.9 × −8.4..8.0 | −2.0..7.2 |
+| 4 | schody | 1539 | 15 | −5.2..5.2 × −6.8..7.2 | −2.2..7.3 |
+| 4 | lodz | 1628 | 14 | −2.1..2.1 × −6.2..6.9 | −0.45..2.7 |
+| 4 | zuraw | 2282 | 17 | −5.4..4.6 × −13.3..4.4 | −1.4..14.5 |
+| 4 | slupki | 1115 | 7 | −5.4..5.4 × −2.7..2.2 | −0.9..2.6 |
+
+Światła v4 (pozycje lokalne Roblox x, y, z; 0 PointLight w GLB): pomost (−4.32, 6.54, 7.36); schody (4.45, 6.59,
+−6.40); łódź (1.10, 2.09, 4.90); żuraw: okno od wody (−0.10, 7.60, 3.93), okno boczne (−4.45, 7.80, 0.00), latarnia
+przy drzwiach (−3.90, 2.55, −1.40).
+Kolizje v4: jak v3; bloczek, hak, skrzynia na linie i liny `CanCollide = false`.
