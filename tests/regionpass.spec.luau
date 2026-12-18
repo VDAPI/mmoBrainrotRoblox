@@ -472,8 +472,8 @@ end
 describe("Spalony Bród: the ford", function()
 	local pass = assert(PassTerrain.get("spalony_brod"))
 	local shape = Passes.spalony_brod
-	local river = assert(shape.river)
-	local gap = assert(gaps.spalony_brod)
+	local river = assert(shape.river, "shape.river missing")
+	local gap = assert(gaps.spalony_brod, "gaps.spalony_brod missing")
 
 	it("crosses a shallow river in the hollow, its water in the maps' terrain and the strip alike", function()
 		local line = TerrainLayers.line(river.pts)

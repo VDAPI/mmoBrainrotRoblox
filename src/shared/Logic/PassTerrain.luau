@@ -815,7 +815,7 @@ end
 
 -- The passes that touch a map under the given layout (on = prototype; default: the place's switch): empty when the
 -- map is not part of the open world.
-function PassTerrain.forMap(mapId: string, on: boolean?): { Pass }
+function PassTerrain.forMap(mapId: string, _on: boolean?): { Pass }
 	local out: { Pass } = {}
 	if not WorldLayout.isOpen(mapId) then
 		return out

@@ -1,6 +1,6 @@
 # Obszar: garderoba i stroje postaci (`postac`)
 
-Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: R04 zintegrowane 2026-12-16 (R01–R04 ocenione: wszystko 100), paczka `postac-R03` wgrana, `postac-R04` czeka na wgranie
+Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: R05 zintegrowane 2026-12-17 (R01–R05 ocenione: wszystko 100), paczka `postac-R03` wgrana, `postac-R04` i `postac-R05` czekają na wgranie
 Plan dla właściciela: https://claude.ai/artifact/CyqNLuEkjyBv9atAgJ9338
 
 ## Cel
@@ -56,10 +56,10 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.popielny_arcymag` | modelarz-postaci | `tools/postac/stroje/popielny_arcymag*.py`; `zespol/postac/popielny_arcymag-v4` | v4 | 4.0 (v2, v3 3.6) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; maska = sztywna ozdoba twarzy, 2 Neony, bez PointLight |
 | `postac.wyrocznia` | modelarz-postaci | `tools/postac/stroje/wyrocznia*.py`; `zespol/postac/wyrocznia-v4` | v4 | 4.0 (v2, v3 3.8) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; welony na łańcuchu kości Cape→Cape2→Cape3, czepiec chowa włosy |
 | `postac.wydmowy_biegacz` | modelarz-postaci | `tools/postac/stroje/wydmowy_biegacz*.py`; `zespol/postac/wydmowy_biegacz-v3` | v3 | 4.0 | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; zawój chowa włosy, koniec na kości TurbanTailL |
-| `postac.zelazny_lord` | modelarz-postaci | `tools/postac/stroje/zelazny_lord*.py`; `zespol/postac/zelazny_lord-v1` (v3) | v3 | 4.0 | **zaakceptowane 100** (R05); czeka na integrację; hełm do zdjęcia, chowa włosy |
-| `postac.uczen_akademii` | modelarz-postaci | `tools/postac/stroje/uczen_akademii*.py`; `zespol/postac/uczen_akademii-v1` (v2) | v2 | 4.0 | **zaakceptowane 100** (R05); czeka na integrację; pióro za uchem = sztywna ozdoba głowy |
-| `postac.tropiciel` | modelarz-postaci | `tools/postac/stroje/tropiciel*.py`; `zespol/postac/tropiciel-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R05); czeka na integrację |
-| `postac.pielgrzym` | modelarz-postaci | `tools/postac/stroje/pielgrzym*.py`; `zespol/postac/pielgrzym-v7` | v7 | 4.0 (v2–v6 3.6–3.8) | **zaakceptowane 100** (R05); czeka na integrację; kaptur na głowie odpadł 5x, v7 kaptur zrzucony na plecy; kości HoodTail/HoodTailEnd |
+| `postac.zelazny_lord` | modelarz-postaci | `tools/postac/stroje/zelazny_lord*.py`; `zespol/postac/zelazny_lord-v1` (v3) | v3 | 4.0 | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_zelazny_lord`, 1500), paczka `postac-R05` czeka na wgranie; hełm sztywny, chowa włosy (bez osobnego zdejmowania) |
+| `postac.uczen_akademii` | modelarz-postaci | `tools/postac/stroje/uczen_akademii*.py`; `zespol/postac/uczen_akademii-v1` (v2) | v2 | 4.0 | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_uczen_akademii`, 400), paczka `postac-R05` czeka na wgranie; pióro i torba ze zwojami sztywne |
+| `postac.tropiciel` | modelarz-postaci | `tools/postac/stroje/tropiciel*.py`; `zespol/postac/tropiciel-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_tropiciel`, 400), paczka `postac-R05` czeka na wgranie; kołczan sztywny |
+| `postac.pielgrzym` | modelarz-postaci | `tools/postac/stroje/pielgrzym*.py`; `zespol/postac/pielgrzym-v7` | v7 | 4.0 (v2–v6 3.6–3.8) | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_pielgrzym`, 400), paczka `postac-R05` czeka na wgranie; ogon kaptura kołysany (HoodTail+HoodTailEnd jako jedna część), kij sztywny |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
@@ -81,3 +81,6 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 - R04 (2026-12-16): Najemnik Północy, Popielny Arcymag, Wyrocznia, Wydmowy Biegacz w kodzie (`outfit_b_<id>`); paczka
   /mnt/project-files/zespol/postac/do_wgrania/postac-R04/ (`LISTA.md`, import po jednym stroju). Koniec zawoju się
   kołysze, zawój i czepiec chowają włosy, łeb wilka sztywny; welony Wyroczni bez łańcucha kości (jedna płyta).
+- R05 (2026-12-17): Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym w kodzie (`outfit_b_<id>`); paczka
+  /mnt/project-files/zespol/postac/do_wgrania/postac-R05/ (`LISTA.md`, import po jednym stroju). Poprawki Studio
+  (tylko dane): Neon Maga Szronu #4FB6FF 0,11, maska Arcymaga chowa włosy.

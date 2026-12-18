@@ -294,7 +294,7 @@ local function berryTorn(bp: BP, g: Ground, rng: Rng.Rng)
 		local lx, lz = math.cos(a) * 1.8, math.sin(a) * 1.8
 		bp:add("ball", 3, 2, 3, lx, g(lx, lz) + 0.8, lz, 0, 0, 0, o(FERN, "detail", { col = false }))
 	end
-	for k = 0, 7 do
+	for _k = 0, 7 do
 		local a = rng:float(0, math.pi * 2)
 		local d = rng:float(1.5, 3.6)
 		local lx, lz = math.cos(a) * d, math.sin(a) * d
@@ -318,7 +318,7 @@ local function brokenWall(bp: BP, g: Ground, rng: Rng.Rng)
 		bp:box(1.2, 0.2, 0.25, lx, y + h1 - 0.6 - k * 1.7, -0.78, o(IVY, "fine"))
 	end
 	bp:box(0.25, h1 * 0.8, 1.6, -6.5, y + h1 * 0.45, 0, o(IVY, "fine", { col = false }))
-	for k = 0, 3 do
+	for _k = 0, 3 do
 		local lx, lz = rng:float(-6, 6), rng:float(-4, -1.5)
 		Kit.rock(bp, lx, g(lx, lz) - 0.1, lz, rng:float(0.8, 1.4), Kit.mossyStone, "detail")
 	end

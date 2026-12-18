@@ -212,7 +212,8 @@ T.describe("Outposts: wagon quests (open world S2)", function()
 				local kills = 0
 				for _, objective in quest.objectives do
 					T.expect(objective.type).toBe("kill")
-					local area = assert(Areas.areaById(assert(objective.area)), objective.area)
+					local area =
+						assert(Areas.areaById(assert(objective.area, "objective.area missing")), objective.area)
 					-- the quest's level is the road's: within its hunting grounds' levels (2 over at most)
 					T.expect({ id, quest.level >= area.lv[1] and quest.level <= area.lv[2] + 2 }).toEqual({ id, true })
 					kills += objective.n

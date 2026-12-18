@@ -8253,3 +8253,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   fontanny na środku Rynku: (176, 20), rot 90 (główne schody z koszami ognia i różą wiatrów na zachód, do spawnu), y 3.
   Fontanna generatora zostaje tylko fallbackiem (`props = {"fountain"}`); płyty r 21 i 3 ławki planu usunięte, ścieżka
   z Turniejowej obchodzi bruk pomnika (x 204), wieniec wiosny na r 21 za jego brukiem (`Spring.WELL_R` 19.5).
+- 2026-12-17 postac R05 (integracja): Żelazny Lord 1500 (najdroższy strój Wojownika, jak Arcymag i Wyrocznia); stroje
+  startowe Uczeń Akademii, Tropiciel, Pielgrzym po 400 jako nowe `outfit_b_*` (cena najtańszych strojów klas za Odłamki z
+  S132; stare proceduralne „Tropiciel” / „Pielgrzym” zostają, nazwy się powtarzają do decyzji właściciela).
+- 2026-12-17 postac R05: hełm Lorda sztywny na głowie z `hood` (bez osobnego wpisu „hełm do zdjęcia” z WPISY); kolce
+  naramienników i obojczyków zostają w warstwach (0 punktów poza klatką); peleryna `loose` na Cape1..4 (jedna płyta).
+- 2026-12-17 postac R05: kołczan Tropiciela (0,13 poza klatką jako warstwa) i torba ze zwojami Ucznia (0,08; `extract.box`,
+  `pin` UpperTorso) są sztywne; ogon kaptura Pielgrzyma wycięty z kaptura i kołysany jak jedna część (`swing.with`:
+  HoodTail + HoodTailEnd, zawias HoodTail); buty Ucznia zostają z 24 punktami do 0,22 poza klatką (ostatnia warstwa).
+- 2026-12-17 postac (Studio R03/R04): Neon kryształów Maga Szronu #4FB6FF, 0,11 (był #BFE8FF 0,16: białe kropki w
+  bloomie), światło bez zmian; maska Popielnego Arcymaga chowa fryzurę (`hood`). Tylko dane, bez importu.
+- 2026-12-17 postac R05: zestawy zapasowe (zanim ciało B jest w miejscu) Lorda `kit_warrior_dark`, Tropiciela
+  `kit_hunter_scout`: na zestawie bazowym kolory były za blisko Strażnika Bramy i Strażnika Lasu (`outfitcolors.spec`).

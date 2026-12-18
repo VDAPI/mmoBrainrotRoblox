@@ -1,0 +1,93 @@
+{
+  "rzecz": "postac.uczen_akademii",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 792,
+    "L2_Szata": 2240,
+    "L3_Plaszcz": 3172,
+    "L4_Pas": 1857,
+    "L5_Ozdoby": 172,
+    "L5_Pioro": 100,
+    "L6_Buty": 952
+  },
+  "trojkaty_razem": 9285,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "koszula lniana (sznurowanie), bufiaste rekawy z mankietem poplamionym atramentem, welniane spodnie (cera na kolanie)",
+    "L2_Szata": "tunika do kolan: dekolt V, guziki, spodnica w kształcie A z klinami, rekawy do lokcia z wywinietym mankietem",
+    "L3_Plaszcz": "kolnierz w 3 warstwach: krotka kapa poza barki, pergaminowy kolnierz (klapa z herbem na plecach), stojka; mosiezna zapinka z lancuszkiem",
+    "L4_Pas": "pas z klamra, kalamarz z piorem, 2 przypiete notatki, pas torby przez bark, torba ze zwojami (6 zwojow, mapa, 2 pieczecie)",
+    "L5_Ozdoby": "plakietka akademii, runiczna bransoleta, notatka przypieta do kapy",
+    "L5_Pioro": "pioro za uchem (sztywna ozdoba glowy)",
+    "L6_Buty": "sznurowane buty do pol lydki z wywinieciem i kokarda"
+  },
+  "materialy": {
+    "welna akademii (tunika, kapa, stojka)": [
+      "#5C2430",
+      "#3D1820"
+    ],
+    "len pergaminowy (koszula, kolnierz, mankiety)": [
+      "#D5C7A4",
+      "#B09E76"
+    ],
+    "skora ciemny braz (pas, torba, buty, pasek)": [
+      "#3E2C20",
+      "#5A3F2C"
+    ],
+    "welna spodni (braz)": "#4A3A2E",
+    "mosiadz (klamry, guziki, plakietka, bransoleta)": "#B08A4A",
+    "papier (zwoje, notatki, mapa)": "#E6DCC2",
+    "lak pieczeci (cieply akcent)": "#A2442F"
+  },
+  "akcesoria": {
+    "torba ze zwojami na plecach": 1,
+    "zwoje": 7,
+    "galki zwojow": 2,
+    "mapa w torbie": 1,
+    "pieczecie lakowe na wstazce": 2,
+    "kalamarz z piorem": 1,
+    "pioro za uchem": 1,
+    "runiczna bransoleta": 1,
+    "plakietka akademii": 1,
+    "notatki przypiete": 3,
+    "pas z klamra i jezykiem": 1,
+    "pas torby przez bark z kolkiem": 1,
+    "zapinka kapy z lancuszkiem": 1,
+    "kokardy butow": 2,
+    "guziki (malowane)": 4
+  },
+  "neon_poza_warstwami": [],
+  "pointlight": "brak",
+  "tekstury": {
+    "atlas": "1024 (v2_atlas.png)",
+    "normal": "1024 (v2_normal.png)",
+    "mr": "512 (v2_mr.png)",
+    "emisja": "brak",
+    "wykorzystanie_atlasu": 0.78
+  },
+  "szerokosci_studs": {
+    "barki": 2.557,
+    "talia": 2.507,
+    "dol": 1.28
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.492,
+    "talia": 1.58,
+    "dol": 1.28
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 107.3,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run",
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "grupy": {},
+    "elementy": {}
+  }
+}

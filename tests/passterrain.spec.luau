@@ -246,7 +246,7 @@ describe("Wolf Gorge: the seams", function()
 		for x = x0 - 12, x0 + 12, 4 do
 			expect(math.abs(cityGround(x, CITY_EDGE + 1) - FH.worldHeight(x, CITY_EDGE - 1)) < 2.5).toBe(true)
 		end
-		expect(math.abs(cityGround(x0, CITY_EDGE + 1) - assert(way().seamY)) < 1.5).toBe(true)
+		expect(math.abs(cityGround(x0, CITY_EDGE + 1) - assert(way().seamY, "way.seamY missing")) < 1.5).toBe(true)
 	end)
 
 	it("Podgórze's road meets the canyon's floor at Duskwood's edge", function()

@@ -116,7 +116,7 @@ local function millvale(): Gen
 
 	-- the watermill and its wheel in the river -------------------------------------------------------------------
 	local M = S.mill
-	local mill = cottage("Watermill", M.x, M.z, M.rot, 14, 12, "craft")
+	cottage("Watermill", M.x, M.z, M.rot, 14, 12, "craft")
 	-- the river's nearest point and its direction
 	local river = data.areas.streams[1].points :: { number }
 	local bestD, nx, nz = math.huge, 0, 0

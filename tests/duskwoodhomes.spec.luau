@@ -113,7 +113,7 @@ describe("Duskwood homes (exp-bor, open world only)", function()
 
 	it("keeps the server's shell within maxParts (generator shell + 300)", function()
 		local c = opened().counts
-		if c.shell + 300 > assert(MAP.maxParts) then
+		if c.shell + 300 > assert(MAP.maxParts, "MAP.maxParts missing") then
 			error(`open shell {c.shell} + 300 > {MAP.maxParts}`)
 		end
 	end)
@@ -188,7 +188,7 @@ describe("Duskwood open relief (exp-bor, PLAN §12 upland)", function()
 	end)
 
 	it("lies inside the hunting grounds, 40+ studs off the roads", function()
-		local relief = assert(SHAPE.openRelief)
+		local relief = assert(SHAPE.openRelief, "SHAPE.openRelief missing")
 		local all: { any } = {}
 		for _, h in relief.hills or {} do
 			table.insert(all, h)

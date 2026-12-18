@@ -624,7 +624,9 @@
   `{ hinge = "top" | głowa kości, amp, most }` kołysze się przez `ClothController`, `glows` z `swing` jadą z nią.
   R04: `extract` z `box` (współrzędne Blendera: kawałki siatki leżące całe w pudełku, gdy część ma wagi jak warstwa),
   `pin` (część sztywna w całości na jednej części ciała), glow bez `light` = sam Neon; `hood = true` chowa fryzurę i
-  włosy z katalogu (zawój, czepiec).
+  włosy z katalogu (zawój, czepiec). R05: `swing` z `with` (łańcuch kości, np. `HoodTail` + `HoodTailEnd`, kołysany jako
+  jedna część wokół zawiasu pierwszej kości); warstwę, która wychodzi poza klatkę (kołczan, torba ze zwojami), robi się
+  sztywną (cała warstwa w `rigid` albo `extract.box` + `pin`).
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele

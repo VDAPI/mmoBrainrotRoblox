@@ -193,7 +193,7 @@ describe("World models: placements", function()
 				elseif p.role == "outpost" then
 					-- R05: by the region's west entry, inside its square, on its outpost's map
 					expect(dx < half - 100 and dz < half - 100).toBe(true)
-					expect(Outposts.byId[assert(p.outpost)].map).toBe(p.map)
+					expect(Outposts.byId[assert(p.outpost, "p.outpost missing")].map).toBe(p.map)
 				elseif p.role == "backdrop" then
 					expect(dx > half or dz > half).toBe(true)
 					expect(math.max(dx, dz) < half + 1200).toBe(true)
@@ -336,7 +336,7 @@ describe("World models: placements", function()
 					return -((x - place.x) * math.cos(r) - (z - place.z) * math.sin(r))
 				end
 				local approach = gate.approach or 30
-				local pts = assert(bestLine)
+				local pts = assert(bestLine, "bestLine missing")
 				local checked = 0
 				local nearest, nx, nz = math.huge, 0, 0
 				for i = 1, #pts - 1 do
@@ -401,7 +401,7 @@ describe("World models: placements", function()
 			end
 			-- the way itself runs through: 30 studs either side of the gate it stays inside the passage
 			local way = wayOf(assert(p.way).id)
-			local s = assert(place.s)
+			local s = assert(place.s, "place.s missing")
 			local line = TerrainLayers.line(way.pts)
 			for d = -30, 30, 5 do
 				local x, z = TerrainLayers.pointAt(line, s + d)
@@ -430,7 +430,7 @@ describe("World models: placements", function()
 
 	it("turn the windmill's sails about the hub and give the generators the landmarks' clearings", function()
 		local geo = WorldModelsData.geo.world_windmill_01
-		local spin = assert(geo.spin)
+		local spin = assert(geo.spin, "geo.spin missing")
 		local sails = 0
 		for name in geo.colors do
 			if string.sub(name, 1, #spin.prefix) == spin.prefix then
@@ -451,7 +451,7 @@ describe("World models: R05 outposts and landmarks", function()
 	for _, entry in active do
 		local p = entry.placement
 		if p.role == "outpost" then
-			local id = assert(p.outpost)
+			local id = assert(p.outpost, "p.outpost missing")
 			byOutpost[id] = byOutpost[id] or {}
 			table.insert(byOutpost[id], entry)
 		end
@@ -469,11 +469,11 @@ describe("World models: R05 outposts and landmarks", function()
 			count += 1
 			local pieces: { [string]: number } = {}
 			for _, entry in assert(entries, outpost.id) do
-				local piece = assert(entry.placement.piece)
+				local piece = assert(entry.placement.piece, "entry.placement.piece missing")
 				pieces[piece] = (pieces[piece] or 0) + 1
 				expect(entry.placement.map).toBe(outpost.map)
 				-- a piece's own meshes are in the set's colours (its prefix names some)
-				local prefix = assert(entry.geo.piece)
+				local prefix = assert(entry.geo.piece, "entry.geo.piece missing")
 				local named = false
 				for name in entry.geo.colors do
 					named = named or string.sub(name, 1, #prefix) == prefix
@@ -485,8 +485,10 @@ describe("World models: R05 outposts and landmarks", function()
 			end
 			-- one wagon: the set's, where the outpost (and WagonService's marker) keeps it
 			local x, z, rot = WorldModels.outpostWagon(outpost.id)
-			expect(math.abs(assert(x) - spot.x) < 0.2 and math.abs(assert(z) - spot.z) < 0.2).toBe(true)
-			local turn = (assert(rot) - spot.rot) % 360
+			expect(math.abs(assert(x, "x missing") - spot.x) < 0.2 and math.abs(assert(z, "z missing") - spot.z) < 0.2).toBe(
+				true
+			)
+			local turn = (assert(rot, "rot missing") - spot.rot) % 360
 			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
 		end
 		expect(count).toBe(4)
@@ -612,12 +614,12 @@ describe("World models: R05 outposts and landmarks", function()
 			for _, entry in active do
 				byId[entry.placement.id] = entry
 			end
-			local hut = assert(byId.witch_hut)
+			local hut = assert(byId.witch_hut, "byId.witch_hut missing")
 			expect(hut.placement.map).toBe("duskwood")
 			expect(hut.placement.ground.y ~= nil).toBe(true) -- on the marsh's water level, on stilts
-			local circle = assert(byId.whisper_circle)
+			local circle = assert(byId.whisper_circle, "byId.whisper_circle missing")
 			expect(circle.placement.map).toBe("meadows")
-			local watch = assert(byId.ice_watch)
+			local watch = assert(byId.ice_watch, "byId.ice_watch missing")
 			expect(watch.placement.map).toBe("frostpeak")
 			-- the sites they stand for are within their reach
 			for _, entry in { hut, circle, watch } do
@@ -630,7 +632,7 @@ describe("World models: R05 outposts and landmarks", function()
 				end
 			end
 			-- the smoke of the hut's chimney is a client effect (TownFxController "smoke", tinted)
-			local fx = assert(hut.geo.fx)
+			local fx = assert(hut.geo.fx, "hut.geo.fx missing")
 			local smoke = false
 			for _, f in fx do
 				smoke = smoke or (f.kind == "smoke" and f.color ~= nil)
@@ -895,7 +897,7 @@ describe("World models: R08 monster camps", function()
 				{ "troll_village", "duskwood", { "dw_troll_hoard" }, {} },
 			}
 			for _, check in checks do
-				local entry = assert(byId[check[1]])
+				local entry = assert(byId[check[1]], check[1])
 				local ox, oz = squareOf(check[2])
 				local camp = assert(WorldModels.camp(entry.placement.camp.area))
 				local plaza = camp.plazas[1]

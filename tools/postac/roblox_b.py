@@ -37,6 +37,9 @@ Rigid pieces on a bone of their own (a lantern, scarf ends) swing in the game (O
 R04 (2026-12-16): najemnik_polnocy.py --variant v6, popielny_arcymag.py --variant v4, wyrocznia.py --variant v4,
 wydmowy_biegacz.py --variant v3 (GLB and maps from art/zespol/postac/<id>/ on the round's branches), built with
 `--only najemnik_polnocy,popielny_arcymag,wyrocznia,wydmowy_biegacz`.
+R05 (2026-12-17): zelazny_lord.py --variant v3, uczen_akademii.py --variant v2, tropiciel.py --variant v3,
+pielgrzym.py --variant v7 (GLB and maps from art/zespol/postac/<id>/ on the round's branches; the Pilgrim's normal and
+MR maps from the round's renders), built with `--only zelazny_lord,uczen_akademii,tropiciel,pielgrzym`.
 """
 
 import itertools
@@ -137,11 +140,12 @@ OUTFITS = {
         "fit": "strict",
         # the shoulder plates and their ice crystals: rigid (fixed weights in the GLB)
         "rigid": ["L5_Krysztaly"],
-        # WPISY v4: in the biggest crystal of each cluster, 0.35 over the plate and 0.12 out, Brightness 0.7 both
+        # WPISY v4: in the biggest crystal of each cluster, 0.35 over the plate and 0.12 out, Brightness 0.7 both;
+        # R05 (Studio): the pale #BFE8FF Neon read as white dots under bloom: a saturated blue, smaller
         "glows": [
-            {"at": (1.05, 0.05, 2.16), "part": "UpperTorso", "color": "#BFE8FF", "light": "#9FD8FF", "size": 0.16,
+            {"at": (1.05, 0.05, 2.16), "part": "UpperTorso", "color": "#4FB6FF", "light": "#9FD8FF", "size": 0.11,
              "range": 6.0, "brightness": 0.7},
-            {"at": (-1.05, 0.05, 2.16), "part": "UpperTorso", "color": "#BFE8FF", "light": "#9FD8FF", "size": 0.16,
+            {"at": (-1.05, 0.05, 2.16), "part": "UpperTorso", "color": "#4FB6FF", "light": "#9FD8FF", "size": 0.11,
              "range": 6.0, "brightness": 0.7},
         ],
     },
@@ -192,8 +196,10 @@ OUTFITS = {
         "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
         "layers": ["L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
         "fit": "strict",
-        # the bone mask with its horns: rigid on the head (Head weights only)
+        # the bone mask with its horns: rigid on the head (Head weights only); R05 (Studio): it hides the hair (the long
+        # hair stood ~0.08 out behind the mask)
         "rigid": ["L5_Maska"],
+        "hood": True,
         # WPISY v4: two Neon embers, no PointLight: the pendant's coal (r 0.07) and the book's stone (r 0.08; the
         # positions from popielny_arcymag.py's K.CFG["neon"]); the book swings with the skirt (61% RightUpperLeg,
         # 30% LowerTorso), so its stone goes on the thigh
@@ -230,6 +236,53 @@ OUTFITS = {
         # WPISY v3: the tail back with the speed, walk +7, run +29 deg, at most ~40 from the back
         "swing": {"TurbanTailL": {"amp": 1.6, "most": 0.7}},
         "hood": True,
+    },
+    # postac R05 (owner 2026-12-17, all 100). `swing` with `with`: a bone chain swinging as one rigid piece.
+    "zelazny_lord": {
+        "glb": "v3_zelazny_lord.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Kolczuga", "L2_Szata", "L3_Napiersnik", "L3_Naramienniki", "L3_Rece", "L4_Pas", "L5_Ozdoby",
+                   "L6_Buty", "L5_Peleryna"],
+        # the cape on Cape1..Cape4 (-> UpperTorso): one board with the torso, like the other capes
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        # the horned crown helm: rigid on the head (Head weights only), it hides the hair (WPISY v3)
+        "rigid": ["L7_Helm"],
+        "hood": True,
+    },
+    "uczen_akademii": {
+        "glb": "v2_uczen_akademii.glb",
+        "maps": {"color": "v2_atlas.png", "normal": "v2_normal.png", "mr": "v2_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        "fit": "strict",
+        # the quill behind the right ear: rigid on the head (Head weights only); the scroll bag fanning over the left
+        # shoulder (in L4_Pas, all UpperTorso) went 0.08 out of the belt's cage: cut out whole as a rigid piece
+        "extract": {"L4_Torba": {"from": "L4_Pas", "box": ((-0.15, 0.55, 0.35), (1.6, 1.6, 3.25))}},
+        "rigid": ["L5_Pioro", "L4_Torba"],
+        "pin": {"L4_Torba": "UpperTorso"},
+    },
+    "tropiciel": {
+        "glb": "v3_tropiciel.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
+                 "rough": "v3_rough.png"},
+        "layers": ["Koszula", "Spodnie", "Kaftan", "Kubrak", "Buty", "Pas", "Karwasze", "Peleryna"],
+        "loose": ["Peleryna"],
+        "fit": "strict",
+        # the quiver with its fletchings went 0.13 out of its cage as a layer: rigid (WPISY v3: quiver 100%
+        # UpperTorso, the rope coil at the hip 100% LowerTorso; its strap is in Pas)
+        "rigid": ["Kolczan"],
+    },
+    "pielgrzym": {
+        "glb": "v7_pielgrzym.glb",
+        "maps": {"color": "v7_atlas.png", "normal": "v7_normal.png", "mr": "v7_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Habit", "L3_Pas", "L4_Torba", "L5_Ozdoby", "L6_Kaptur", "L7_Sandaly"],
+        "fit": "strict",
+        # the hood thrown back (head bare, the hair drawn); its tail on HoodTail -> HoodTailEnd cut out of the hood
+        # as one rigid piece swinging round HoodTail's hinge under the hood bag's tip (WPISY v7: walk 9+8, run 24+16
+        # deg); the staff with the gourd rigid on UpperTorso
+        "extract": {"L6_Ogon": {"from": "L6_Kaptur", "bones": ["HoodTail", "HoodTailEnd"]}},
+        "rigid": ["L5_Kij", "L6_Ogon"],
+        "swing": {"HoodTail": {"with": ["HoodTailEnd"], "amp": 1.6, "most": 0.6}},
     },
 }
 
@@ -1075,16 +1128,30 @@ SWING_MIN = 0.05  # a point with this much weight on a swinging bone goes with i
 
 
 def bone_of_vertices(me, gnames, own):
-    """Per vertex: the bone of `own` with the most weight when it has at least SWING_MIN of it, else its R15 part."""
+    """Per vertex: the bone of `own` with the most weight when it has at least SWING_MIN of it, else its R15 part.
+    `own` a set of bones, or bone -> key (R05: a bone chain swinging as one piece sums its weights on its key)."""
     out = dominant(me, gnames)
+    key_of = own if isinstance(own, dict) else {b: b for b in own}
     for i, v in enumerate(me.vertices):
-        best = None
+        acc = {}
         for g in v.groups:
-            name = gnames[g.group]
-            if name in own and g.weight >= SWING_MIN and (best is None or g.weight > best[1]):
-                best = (name, g.weight)
-        if best:
+            key = key_of.get(gnames[g.group])
+            if key is not None:
+                acc[key] = acc.get(key, 0.0) + g.weight
+        best = max(acc.items(), key=lambda kv: kv[1]) if acc else None
+        if best and best[1] >= SWING_MIN:
             out[i] = best[0]
+    return out
+
+
+def swing_keys(cfg):
+    """`swing` bone -> its key, with the bones each swings `with` (R05: the Pilgrim's hood tail, HoodTail and its
+    child HoodTailEnd as one rigid piece round HoodTail's hinge)."""
+    out = {}
+    for bone, sw in cfg.get("swing", {}).items():
+        out[bone] = bone
+        for other in sw.get("with", ()):
+            out[other] = bone
     return out
 
 
@@ -1210,7 +1277,7 @@ def export_outfit(body, oid, cfg, src, out, report):
     for lname in cfg["rigid"]:
         me, gnames = layers[lname]
         asset = f"lb_{oid}_{ascii_name(lname)}"
-        keys = bone_of_vertices(me, gnames, set(swing_cfg))
+        keys = bone_of_vertices(me, gnames, swing_keys(cfg))
         pin = cfg.get("pin", {}).get(lname)
         if pin:
             keys = [pin] * len(keys)

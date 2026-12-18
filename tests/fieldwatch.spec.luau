@@ -499,9 +499,9 @@ T.describe("Field watch: the watchtower model (R06, 2026-12-17)", function()
 					T.expect({ site.id, p.id }).toEqual({ site.id, `fieldwatch_{site.id}_{p.piece}` })
 					local land = Lands.at(entry.place.x, entry.place.z)
 					T.expect({ site.id, p.land }).toEqual({ site.id, if land then land.id else nil })
-					pieces[assert(p.piece)] = (pieces[assert(p.piece)] or 0) + 1
+					pieces[assert(p.piece, "p.piece missing")] = (pieces[assert(p.piece, "p.piece missing")] or 0) + 1
 					-- a piece's own meshes are in the set's colours
-					local prefix = assert(entry.geo.piece)
+					local prefix = assert(entry.geo.piece, "entry.geo.piece missing")
 					local named = false
 					for name in entry.geo.colors do
 						named = named or string.sub(name, 1, #prefix) == prefix
@@ -533,7 +533,7 @@ T.describe("Field watch: the watchtower model (R06, 2026-12-17)", function()
 	T.it("spans the road with its gate where it leaves the fields: the road runs through the passage", function()
 		for _, site in FieldWatch.SITES do
 			local entry = assert(gates[site.id], site.id)
-			local gate = assert(entry.placement.gate)
+			local gate = assert(entry.placement.gate, "entry.placement.gate missing")
 			local place = entry.place
 			-- the nearest road runs through the gate's middle and stays in the passage `approach` studs either side
 			local best, line = math.huge, nil
@@ -544,7 +544,7 @@ T.describe("Field watch: the watchtower model (R06, 2026-12-17)", function()
 				end
 			end
 			T.expect({ site.id, best < 1 }).toEqual({ site.id, true })
-			local pts = assert(line)
+			local pts = assert(line, "line missing")
 			local checked = 0
 			for i = 1, #pts - 1 do
 				local a, b = pts[i], pts[i + 1]
@@ -552,7 +552,10 @@ T.describe("Field watch: the watchtower model (R06, 2026-12-17)", function()
 				for k = 0, math.ceil(len) do
 					local t = math.min(k / math.max(len, 1e-6), 1)
 					local x, z = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
-					if math.sqrt((x - place.x) ^ 2 + (z - place.z) ^ 2) <= assert(gate.approach) then
+					if
+						math.sqrt((x - place.x) ^ 2 + (z - place.z) ^ 2)
+						<= assert(gate.approach, "gate.approach missing")
+					then
 						checked += 1
 						local bx = ModelFrame.toLocal(place, x, z)
 						T.expect({ site.id, math.abs(bx) < gate.width / 2 - 2 }).toEqual({ site.id, true })

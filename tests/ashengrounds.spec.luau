@@ -180,7 +180,7 @@ describe("Ashen hunting grounds: set dressing", function()
 	it("keeps every solid piece off the places players stand on (arrivals, NPCs, quest anchors)", function()
 		local places = {}
 		for _, a in DATA.areas do
-			table.insert(places, assert(a.arrive))
+			table.insert(places, (assert(a.arrive, "a.arrive missing")))
 		end
 		for _, s in DATA.npcSpots or {} do
 			table.insert(places, { x = s.x, z = s.z })
@@ -218,7 +218,7 @@ describe("Ashen hunting grounds: set dressing", function()
 			end
 		end
 		local base = AshenGen.counts()
-		expect(base.shell + shell + 300 <= assert(MAP.maxParts)).toBe(true)
+		expect(base.shell + shell + 300 <= assert(MAP.maxParts, "MAP.maxParts missing")).toBe(true)
 	end)
 end)
 

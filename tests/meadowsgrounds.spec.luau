@@ -74,8 +74,8 @@ describe("Meadows grounds: groups (open world)", function()
 					if s.areaId == area.id then
 						groups += 1
 						expect(s.role ~= nil).toBe(true)
-						mean += GroundSpawns.meanSize(assert(s.sizes))
-						for size in assert(s.sizes) do
+						mean += GroundSpawns.meanSize((assert(s.sizes, "s.sizes missing")))
+						for size in assert(s.sizes, "s.sizes missing") do
 							if size < 3 or size > 8 then
 								error(`{s.id}: size {size} outside 3-8`)
 							end
@@ -107,12 +107,12 @@ describe("Meadows grounds: groups (open world)", function()
 			if s.lair then
 				lairs += 1
 			else
-				local area = areaOf(assert(s.areaId))
-				for _, kind in assert(s.members) do
+				local area = areaOf((assert(s.areaId, "s.areaId missing")))
+				for _, kind in assert(s.members, "s.members missing") do
 					expect(table.find(area.kinds, kind) ~= nil).toBe(true)
 					expect(Monsters.get(kind) ~= nil).toBe(true)
 				end
-				expect(#assert(s.members)).toBe(s.count)
+				expect(#assert(s.members, "s.members missing")).toBe(s.count)
 			end
 		end
 		expect(lairs).toBe(#AreaSpawns.lairs(DATA))
@@ -145,7 +145,7 @@ describe("Meadows grounds: groups (open world)", function()
 		for _, s in ON do
 			local route = s.route
 			if route then
-				local area = areaOf(assert(s.areaId))
+				local area = areaOf((assert(s.areaId, "s.areaId missing")))
 				expect(#route >= 3).toBe(true)
 				expect(s.kind ~= nil).toBe(true)
 				for i, p in route do
@@ -176,7 +176,7 @@ describe("Meadows grounds: groups (open world)", function()
 			if s.role == "ambush" then
 				n += 1
 				expect(s.post).toBe(true)
-				local partner = byId[assert(s.partner)]
+				local partner = byId[assert(s.partner, "s.partner missing")]
 				expect(partner.partner).toBe(s.id)
 				local d = MeadowsTerrain.roadDistance(s.position.x, s.position.z)
 				expect(d > 4 and d < 20).toBe(true)
@@ -184,7 +184,7 @@ describe("Meadows grounds: groups (open world)", function()
 				local mx, mz = (s.position.x + partner.position.x) / 2, (s.position.z + partner.position.z) / 2
 				expect(MeadowsTerrain.roadDistance(mx, mz) < 0).toBe(true)
 				expect(MeadowsTerrain.walkable(s.position.x, s.position.z)).toBe(true)
-				local arrive = areaOf(assert(s.areaId)).arrive
+				local arrive = areaOf((assert(s.areaId, "s.areaId missing"))).arrive
 				expect((s.position.x - arrive.x) ^ 2 + (s.position.z - arrive.z) ^ 2 > 60 * 60).toBe(true)
 			end
 		end

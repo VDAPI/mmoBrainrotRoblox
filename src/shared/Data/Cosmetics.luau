@@ -960,6 +960,9 @@ local OUTFIT_KITS: { [string]: string } = {
 	outfit_mage_voidcaller = "kit_mage_warlock",
 	outfit_mage_druid = "kit_mage_druid",
 	outfit_mage_autumn = "kit_mage_druid",
+	-- R05: the fallbacks until body B is in the place (apart from the same class kit's colours)
+	outfit_b_zelazny_lord = "kit_warrior_dark",
+	outfit_b_tropiciel = "kit_hunter_scout",
 }
 
 local function classOutfit(
@@ -1640,6 +1643,61 @@ classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1300, "♣", {
 	wear("belt", "second"),
 	wear("boots", "leather"),
 }, { bodyB = "wydmowy_biegacz" })
+-- Postac R05 (owner 2026-12-17, accepted at 100): the Iron Lord is the Warrior's dearest (1500, like the Archmage and the
+-- Oracle); the Academy Student, the Tracker and the Pilgrim are their classes' starting outfits, priced like the
+-- cheapest class outfits for shards (400: Scholar, Tracker, Pilgrim of S132). The helm and the Archmage's mask hide the
+-- hair (Data/OutfitsB hood); the Pilgrim's hood tail swings, the Student's scroll bag and the Tracker's quiver are rigid.
+classOutfit("outfit_b_zelazny_lord", "Warrior", 1500, "⚔", {
+	main = "#4A4F57",
+	second = "#5E1B26",
+	trim = "#A07C3E",
+	leather = "#2E241F",
+	metal = "#6A7078",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("belt", "leather"),
+	wear("cape", "second"),
+	wear("helm_crest", "metal"),
+}, { bodyB = "zelazny_lord" })
+classOutfit("outfit_b_uczen_akademii", "Mage", 400, "✏", {
+	main = "#5C2430",
+	second = "#D5C7A4",
+	trim = "#A2442F",
+	leather = "#3E2C20",
+	metal = "#B08A4A",
+}, {
+	wear("robe_skirt", "main"),
+	wear("shoulder_mantle", "second"),
+	wear("belt_book", "leather"),
+	wear("sash", "trim"),
+}, { bodyB = "uczen_akademii" })
+classOutfit("outfit_b_tropiciel", "Hunter", 400, "↗", {
+	main = "#585E3C",
+	second = "#77482A",
+	trim = "#D8CCAC",
+	leather = "#4A3022",
+	metal = "#B08A4A",
+}, {
+	wear("leather_vest", "second"),
+	wear("cape", "main"),
+	wear("quiver_back", "leather"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+}, { bodyB = "tropiciel" })
+classOutfit("outfit_b_pielgrzym", "Cleric", 400, "☀", {
+	main = "#6B5641",
+	second = "#526C85",
+	trim = "#CDBF9F",
+	leather = "#5A4030",
+	metal = "#A3653F",
+}, {
+	wear("robe_skirt", "main"),
+	wear("sash", "second"),
+	wear("holy_symbol", "trim"),
+}, { bodyB = "pielgrzym" })
 
 -- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
 -- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice

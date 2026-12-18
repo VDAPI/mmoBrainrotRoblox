@@ -509,8 +509,8 @@ end
 describe("Wiszący Most: the bridge over the chasm", function()
 	local pass = assert(PassTerrain.get("wiszacy_most"))
 	local shape = Passes.wiszacy_most
-	local bridge = assert(shape.bridge)
-	local gap = assert(gaps.wiszacy_most)
+	local bridge = assert(shape.bridge, "shape.bridge missing")
+	local gap = assert(gaps.wiszacy_most, "gaps.wiszacy_most missing")
 	local s0, s1 = pass.at(bridge.from), pass.at(bridge.to)
 
 	-- the bare ground at world (x, z): the strip between the maps, else the map whose written side holds it
@@ -541,7 +541,7 @@ describe("Wiszący Most: the bridge over the chasm", function()
 			end
 		end
 		-- the chasm's bottom holds a stream (in the strip between the squares)
-		local river = assert(shape.river)
+		local river = assert(shape.river, "shape.river missing")
 		local mx, mz = river.pts[2][1], river.pts[2][2]
 		expect(gap.water(mx, mz, gap.height(mx, mz)) ~= nil).toBe(true)
 	end)
@@ -592,7 +592,7 @@ describe("Szlak Olbrzymów: the ledge, the cairns and the Schronisko", function(
 	local shape = Passes.szlak_olbrzymow
 	local way = wayOf("szlak_olbrzymow")
 	local ledge = assert(shape.ledges)[1]
-	local gap = assert(gaps.szlak_olbrzymow)
+	local gap = assert(gaps.szlak_olbrzymow, "gaps.szlak_olbrzymow missing")
 
 	-- the bare ground at world (x, z) (Frostpeak north of the strip, Duskwood south of it)
 	local function bare(x: number, z: number): number
@@ -665,12 +665,12 @@ describe("Szlak Olbrzymów: the ledge, the cairns and the Schronisko", function(
 				tall += 1
 			end
 		end
-		expect(stones).toBe(#assert(shape.cairns) * 5)
-		expect(tall).toBe(#assert(shape.cairns))
+		expect(stones).toBe(#assert(shape.cairns, "shape.cairns missing") * 5)
+		expect(tall).toBe(#assert(shape.cairns, "shape.cairns missing"))
 	end)
 
 	it("stands the Schronisko on the top, in the hollow beside the path, its door towards it", function()
-		local hut = assert(shape.hut)
+		local hut = assert(shape.hut, "shape.hut missing")
 		local s = pass.at(hut.at)
 		-- the top of the path
 		for k = 0, pass.line.length, 8 do
@@ -800,7 +800,7 @@ describe("Open world S5: the shortcuts' dangers (Data/WayDangers, Logic/PassDang
 				local pass = assert(PassTerrain.get(wayId))
 				local d, s = pass.near(sp.position.x + o.x, sp.position.z + o.z)
 				expect(d <= pass.halfAt(s)).toBe(true)
-				expect(sp.count).toBe(#assert(sp.members))
+				expect(sp.count).toBe(#assert(sp.members, "sp.members missing"))
 				expect(sp.level.min <= sp.level.max).toBe(true)
 				expect(sp.level.min >= wayOf(wayId).minLevel).toBe(true)
 				if sp.variant == "elite" then

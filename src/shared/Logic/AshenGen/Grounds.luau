@@ -414,7 +414,7 @@ local function warDrum(e: Env.Env, b: Build)
 	orcBanner(bp, 3.6, Kit.gy(e.ctx, b, 3.6, 2), 2, 9)
 end
 
-local function brazier(e: Env.Env, b: Build)
+local function brazier(_e: Env.Env, b: Build)
 	local bp = b.bp
 	bp:box(0.5, 3.6, 0.5, 0, 1.6, 0, o(Props.ironDark, "shell", { q = false }))
 	bp:add("cyl", 1, 2, 2, 0, 3.8, 0, 0, 0, 90, o(Props.ironDark, "detail", { col = false }))
@@ -679,7 +679,7 @@ local function carcass(e: Env.Env, b: Build)
 	Props.carcass(b.bp, 0, Kit.gy(e.ctx, b, 0, 0) - 0.2, 0, b.bp.rng:float(0, 360))
 end
 
-local function roostTrunk(e: Env.Env, b: Build)
+local function roostTrunk(_e: Env.Env, b: Build)
 	local bp = b.bp
 	local h = 11 + bp.rng:float(0, 3)
 	bp:rbox(1.2, h, 1.2, 0, h / 2 - 0.5, 0, 4, 0, 6, o(Kit.charred, "shell", { q = false }))

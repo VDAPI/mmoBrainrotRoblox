@@ -230,7 +230,7 @@ describe("Open world S4: the river", function()
 	local river = data.areas.streams[1].points
 
 	it("leaves the city at Krata Rzeczna with water at the city's level", function()
-		local x, z = river[1] + land.x, river[2] + land.z
+		local x = river[1] + land.x
 		expect(math.abs(x - 125) < 40).toBe(true) -- Krata Rzeczna (+125, +470) runs on south to the edge
 		local edge = assert(Maps.get("city")).size.z / 2
 		local level = L.water(x - land.x, edge + 2 - land.z)

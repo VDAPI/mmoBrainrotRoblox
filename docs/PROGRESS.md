@@ -100,8 +100,15 @@
 - **4 stroje R04 na ciele B (postac R04, 2026-12-16):** Najemnik Północy, Popielny Arcymag, Wyrocznia, Wydmowy Biegacz
   w kodzie; paczka `do_wgrania/postac-R04` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
   Studio: koniec zawoju (`swing` na głowie), łeb wilka jako część sztywna, maska Arcymaga a grzywki (włosy nie są
-  chowane), Neon kamienia księgi na udzie (księga w warstwie idzie w 61% z udem). Welony Wyroczni bez łańcucha kości
+  chowane, od R05 `hood`), Neon kamienia księgi na udzie (księga w warstwie idzie w 61% z udem). Welony Wyroczni bez łańcucha kości
   (jedna płyta z tułowiem jak peleryny); buty Najemnika 8 punktów poza klatką (między łydkami i podeszwa, do 0,137).
+
+- **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord (1500), Uczeń Akademii, Tropiciel, Pielgrzym (po 400)
+  w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
+  Studio: kołysanie ogona kaptura Pielgrzyma (łańcuch HoodTail+HoodTailEnd jako jedna część, bez zgięcia w węźle),
+  kolce Lorda w warstwach. Hełm Lorda nie jest osobnym elementem garderoby (WPISY chciały zdejmowany); buty Ucznia 24
+  punkty poza klatką (do 0,216); nazwy „Tropiciel” i „Pielgrzym” powtarzają się ze starymi strojami S132; brak ikon
+  garderoby (emoji). Poprawki Studio w danych: Neon Maga Szronu nasycony, maska Arcymaga chowa włosy.
 
 - **HUD R02 (przebudowa HUD i okien, 2026-12-16):** całość nieobejrzana w Studio / emulatorze telefonu (portret i cel PC w lewym
   górnym rogu od 2026-12-16, „Układ HUD”, łuki i skok telefonu ze strażnikiem skoku Robloxa, dymek po przytrzymaniu, tarcze zegara na okrągłych

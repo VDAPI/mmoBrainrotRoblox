@@ -18080,3 +18080,18 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `models.luau`). `Data/Town/init.luau` (GEO), `Logic/TownGen/Spring.luau` (wieniec r 21 między schodami, `WELL_R`).
 - Testy: `townmodels` (pomnik na Rynku, wolny bruk), `cityseason` (drzewko majowe na (188, 48)), `townplaces` (środek Rynku
   to rdzeń modelu); dane wiki.
+
+### zespol/postac/integracja-v4: 4 stroje R05 na ciele B w grze (2026-12-17)
+- Scalone pliki końcowe z gałęzi `zelazny_lord-v1` (v3), `uczen_akademii-v1` (v2), `tropiciel-v3`, `pielgrzym-v7`
+  (skrypty `tools/postac/stroje/`, `WPISY.md`, pomiary; bez renderów i GLB, repo publiczne). Mapy normal/MR Pielgrzyma v7
+  z renderów rundy (`R05/pielgrzym/`), na gałęzi był tylko atlas.
+- `tools/postac/roblox_b.py`: OUTFITS dla 4 strojów; `swing.with` (łańcuch kości jako jedna kołysana część),
+  `bone_of_vertices` sumuje wagi kości jednego klucza. Warstwy: 0 punktów poza klatką poza pasem Ucznia (2, 0,013), butami
+  Ucznia (24, 0,216) i sandałami Pielgrzyma (4, 0,019). Trójkąty 11087 / 9285 / 10980 / 11077.
+- Kod: 4 stroje w `Data/Cosmetics` (Lord 1500, startowe 400), nazwy pl/en, `hood` dla Lorda i Arcymaga, Neon Maga
+  Szronu; testy liczby strojów (11 na klasę, 13 na wiki).
+- Bramka: selene na `main` (52 `assert` bez komunikatu, 11 nieużywanych zmiennych w kodzie światów i testach).
+- Paczka: `do_wgrania/postac-R05` (płaska: 30 `lb_*`, 4 `kb_*`, tekstury, `LISTA.md` z porcjami po jednym stroju).
+- Pliki: `tools/postac/roblox_b.py`, `tools/postac/stroje/{zelazny_lord,uczen_akademii,tropiciel,pielgrzym}*.py`,
+  `art/zespol/postac/<id>/`, `src/shared/Data/{OutfitsB,Cosmetics}.luau`, `Localization/{pl,en}.luau`, testy
+  `classlooks`, `wikidump` (+ poprawki selene), dane wiki.

@@ -47,7 +47,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 			for _, s in packs do
 				if s.areaId == area.id then
 					n += 1
-					local pack = assert(s.herd)
+					local pack = assert(s.herd, "s.herd missing")
 					expect(pack.size[1] >= 4 and pack.size[2] <= 8 and pack.size[1] <= pack.size[2]).toBe(true)
 					expect(s.count >= pack.size[1] and s.count <= pack.size[2]).toBe(true)
 					for _, kind in pack.kinds do
@@ -56,7 +56,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 						end
 						expect(Monsters.get(kind) ~= nil).toBe(true)
 					end
-					for _, kind in assert(s.members) do
+					for _, kind in assert(s.members, "s.members missing") do
 						expect(table.find(pack.kinds, kind) ~= nil).toBe(true)
 					end
 				end
@@ -87,7 +87,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 			local more = 0
 			for _, s in packs do
 				if s.areaId == area.id then
-					local pack = assert(s.herd)
+					local pack = assert(s.herd, "s.herd missing")
 					more += (pack.size[1] + pack.size[2]) / 2
 				end
 			end
@@ -102,8 +102,8 @@ describe("Frost Peaks packs (PLAN §11)", function()
 		local g = FrostPacks.ground(DATA)
 		local moving = 0
 		for _, s in packs do
-			local area = areaOf(assert(s.areaId))
-			local route = assert(s.herdRoute)
+			local area = areaOf((assert(s.areaId, "s.areaId missing")))
+			local route = assert(s.herdRoute, "s.herdRoute missing")
 			expect(#route >= 1).toBe(true)
 			if #route >= 2 then
 				moving += 1
@@ -248,7 +248,7 @@ describe("Frost Peaks homes (PLAN §10)", function()
 		end
 		expect(counted).toBe(shell)
 		local c = FrostpeakGen.counts()
-		if c.shell + shell + 300 > assert(MAP.maxParts) then
+		if c.shell + shell + 300 > assert(MAP.maxParts, "MAP.maxParts missing") then
 			error(`shell {c.shell} + homes {shell} + 300 > {MAP.maxParts}`)
 		end
 	end)
@@ -264,7 +264,7 @@ describe("Frost Peaks homes (PLAN §10)", function()
 			table.insert(spawns, { s.position.x, s.position.z })
 		end
 		for _, s in Spawns.herds("frostpeak", true) do
-			for _, q in assert(s.herdRoute) do
+			for _, q in assert(s.herdRoute, "s.herdRoute missing") do
 				table.insert(spawns, q)
 			end
 		end

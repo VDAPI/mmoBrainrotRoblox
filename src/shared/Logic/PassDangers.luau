@@ -33,7 +33,7 @@ local function use(on: boolean?): boolean
 end
 
 -- The pass of a shortcut with dangers, nil when either map is not open under the layout.
-local function passOf(wayId: string, on: boolean): PassTerrain.Pass?
+local function passOf(wayId: string, _on: boolean): PassTerrain.Pass?
 	local pass = PassTerrain.get(wayId)
 	if not pass then
 		return nil

@@ -1,0 +1,179 @@
+{
+ "rzecz": "postac.tropiciel",
+ "wersja": "v3",
+ "cialo": "cialo_b v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 512,
+   "Spodnie": 510,
+   "Kaftan": 1680,
+   "Kubrak": 1544,
+   "Buty": 1780,
+   "Pas": 950,
+   "Karwasze": 872,
+   "Peleryna": 1618,
+   "Kolczan": 1514
+  },
+  "razem": 10980,
+  "limit_razem": 11700,
+  "limit_warstwa": 4000,
+  "max_warstwa": 1780
+ },
+ "warstwy_ubioru": [
+  "Koszula (len kremowy: kolnierz, mankiety)",
+  "Kaftan (len oliwkowy ciemny, rozciety dol)",
+  "Kubrak (skora koniakowa przygaszona, sznurowanie, patki)",
+  "Peleryna-pelerynka (welna oliwkowa chlodna, ciemny rabek, przetarte barki)"
+ ],
+ "materialy": [
+  "len (koszula, kaftan)",
+  "welna (pelerynka, spodnie)",
+  "skora (kubrak, pas, buty, sztylpy, karwasz twardy, kolczan, sakwy, pochwa)",
+  "konopie (lina), pierze (lotki, piora)",
+  "poroze (rekojesc, kolki, koralik), drewno (strzaly)",
+  "mosiadz i zelazo (klamry, obrecze, zapinka, plytka karwasza, oczka sztylp)"
+ ],
+ "akcesoria": [
+  "pas kolczana przez piers z mosiezna klamra",
+  "mosiezna zapinka-pierscien z zelazna szpila na sznurach",
+  "noz do skorowania w pochwie (rekojesc z poroza, zelazny bolster)",
+  "sakwa z klapka i kolkiem z poroza",
+  "pas z mosiezna klamra i dlugim jezykiem",
+  "rzemyki sciagajace rekawy nad lokciem (x2)",
+  "zwoj liny konopnej przy lewym biodrze z tylu (4 petle, 2 owijki, rzemien do pasa)",
+  "rzemyk z koralikiem z poroza i 2 piorkami pod klamra pasa kolczana",
+  "duzy kolczan na skos plecow (ciemna skora, 2 tony ciemniej od pelerynki): wytloczona strzala, sznurowany szew, 2 szerokie mosiezne obrecze (pas 0,046), kieszonka z klapka, fredzle przy stopie",
+  "11 strzal wysokim wachlarzem nad lewym barkiem (lotki rdzawe w ciemne paski, ciemne w jasne paski, ciemne z rdzawym pasem)",
+  "2 dlugie ciemne piora bazancie w jasne paski przy wylocie kolczana (0,69 i 0,57)",
+  "kaptur opuszczony na plecach (szew srodkowy, 2 falty, ciemniejszy wywiniety brzeg)",
+  "karwasz luczniczy (lewe przedramie, ~70%: twarda gladka skora z tloczonym pnaczem, mosiezna wygieta plytka z 2 nitami od zewnatrz, sznurowany z przodu)",
+  "krotki gladki mankiet (prawy nadgarstek, z paskiem)",
+  "skorzane sztylpy sznurowane z boku (x2): zelazne oczka, pasek z zelazna klamra pod kolanem, konce rzemienia",
+  "wysokie buty z gladka cholewa bez wywiniecia (rolowany brzeg, uszko z tylu, pasek z klamra) (x2)"
+ ],
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "metal": true,
+  "szorstkosc": true,
+  "mr_rozmiar": 512,
+  "wypelnienie_proc": 94.7
+ },
+ "przebicia": {
+  "metoda": "clip_check: (1) wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Kaftan, Kubrak, Buty) zakryte w spoczynku i odsloniete w pozie; (2) przeciecia trojkatow kazdej warstwy zewnetrznej (Pas, Karwasze, Peleryna, Kolczan) z kazda inna warstwa i z cialem w spoczynku, chodzie i biegu (oba kroki)",
+  "pozy": {
+   "walk": "lclib walk",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45 (run i run2: oba kroki)"
+  },
+  "razem": 17,
+  "lista": [
+   {
+    "poza": "rest",
+    "co": "Pas",
+    "przez": "Kaftan",
+    "ile": 16,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      0.76,
+      -0.0,
+      0.4
+     ],
+     [
+      0.74,
+      -0.0,
+      0.48
+     ],
+     [
+      -0.77,
+      -0.0,
+      0.4
+     ]
+    ]
+   },
+   {
+    "poza": "run2",
+    "co": "body:RightUpperArm",
+    "przez": "Kubrak",
+    "ile": 1,
+    "glebokosc": 0.008,
+    "gdzie": [
+     [
+      -0.8,
+      0.32,
+      1.25
+     ]
+    ]
+   }
+  ],
+  "rest": 16,
+  "walk": 0,
+  "run": 0
+ },
+ "sylwetka_tyl": {
+  "glowa_z1.95-2.5": [
+   0.436,
+   1.466
+  ],
+  "barki_z1.35-1.60": [
+   -1.389,
+   1.389
+  ],
+  "pas_z0.3-0.6": [
+   -1.162,
+   1.162
+  ],
+  "dol_z-0.4-0.0": [
+   -0.92,
+   0.913
+  ],
+  "najwyzej_z": 2.775
+ },
+ "peleryna": {
+  "rabek_tyl_z": 0.874,
+  "rabek_bok_z": 0.987,
+  "jezyki": 10
+ },
+ "kaptur": {
+  "gora_z": 1.941,
+  "czubek_z": 1.331
+ },
+ "kolczan": {
+  "dlugosc": 1.588,
+  "strzaly": 11,
+  "stopa": [
+   -0.38,
+   0.913,
+   0.36
+  ],
+  "wylot": [
+   0.56,
+   0.93,
+   1.64
+  ],
+  "lotki_najwyzej_z": 2.775,
+  "lotki_najdalej_x": 1.466
+ },
+ "glowa": {
+  "rest": {
+   "Kolczan": 0,
+   "Peleryna": 0,
+   "odstep_kolczan_glowa": 0.328
+  },
+  "walk": {
+   "Kolczan": 0,
+   "Peleryna": 0,
+   "odstep_kolczan_glowa": 0.328
+  },
+  "run": {
+   "Kolczan": 0,
+   "Peleryna": 0,
+   "odstep_kolczan_glowa": 0.328
+  },
+  "run2": {
+   "Kolczan": 0,
+   "Peleryna": 0,
+   "odstep_kolczan_glowa": 0.328
+  }
+ }
+}

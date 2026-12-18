@@ -307,7 +307,7 @@ describe("Open world S5: Go-to and the tunnels (Logic/MapRoute)", function()
 			MapRoute.SHORTCUT_COST = keep
 			assert(ok, route)
 			local used = false
-			for _, point in assert(route) do
+			for _, point in assert(route, "route missing") do
 				if point.exit and point.exit.id == id then
 					used = true
 				end
