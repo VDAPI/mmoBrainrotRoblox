@@ -1,7 +1,7 @@
 """Montage for miasto.ogrody: vN_3.png (3 x 2 grid of the six model close-ups with names, 1280 x 800) and
 vN_karta.jpg (1280 x 1080: vN_1 large on top, vN_2 and vN_3 below).
 
-    python3 art/zespol/miasto/ogrody/karta.py 1|2|3
+    python3 art/zespol/miasto/ogrody/karta.py 1|2|3|4
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -16,10 +16,14 @@ NAMES = {
     '3': [('zywoplot', 'Żywopłot strzyżony, moduł 8'), ('klomb', 'Klomb z kamienną donicą'),
           ('pergola', 'Pergola różana'), ('drzewko', 'Jabłoń z owocami'), ('grzadki', 'Grządki w plecionce 1.2'),
           ('kompost', 'Kompostownik')],
+    '4': [('zywoplot', 'Żywopłot strzyżony, moduł 8'), ('klomb', 'Klomb z donicą i malwami'),
+          ('pergola', 'Pergola różana'), ('drzewko', 'Jabłoń z owocami'), ('grzadki', 'Grządki w plecionce 1.2'),
+          ('kompost', 'Kompostownik')],
 }[V]
 TITLE = {'1': 'miasto.ogrody v1 · ogród przydomowy (plecionka, drewno)',
          '2': 'miasto.ogrody v2 · ogród ziołowy w kamiennych murkach',
-         '3': 'miasto.ogrody v3 · ogród przydomowy z pergolą różaną (drewno, plecionka)'}[V]
+         '3': 'miasto.ogrody v3 · ogród przydomowy z pergolą różaną (drewno, plecionka)',
+         '4': 'miasto.ogrody v4 · ogród przydomowy: szorstki żywopłot, plecionka, darń'}[V]
 
 
 def font(size):

@@ -1,8 +1,8 @@
-# Ogrody (miasto.ogrody, R11) v1, v2 i v3: wpisy dla integracji
+# Ogrody (miasto.ogrody, R11) v1–v4: wpisy dla integracji
 
 Zieleń podwórek pod murem (brief R11 pkt 2): sześć osobnych modeli, każdy na własnej płycie darni / ściółki grubości
-0.2, która zakrywa gołą ziemię. Źródło: `python3 art/zespol/miasto/ogrody/build.py --variant 1|2|3 [--render 1,2,cells]`,
-montaż `python3 art/zespol/miasto/ogrody/karta.py 1|2|3` (robi `vN_3.png` = siatka 6 zbliżeń z nazwami i `vN_karta.jpg`).
+0.2, która zakrywa gołą ziemię. Źródło: `python3 art/zespol/miasto/ogrody/build.py --variant 1|2|3|4 [--render 1,2,cells]`,
+montaż `python3 art/zespol/miasto/ogrody/karta.py 1|2|3|4` (robi `vN_3.png` = siatka 6 zbliżeń z nazwami i `vN_karta.jpg`).
 Rendery: Cycles CPU, 32 próbki + odszumianie (Eevee w kontenerze nie startuje: brak EGL/GPU), wieczór stylu C.
 
 - **v1 „ogród przydomowy”**: plecionka z wikliny, drewniana pergola z winoroślą i winogronami, jabłoń, okrągły klomb
@@ -18,6 +18,18 @@ Rendery: Cycles CPU, 32 próbki + odszumianie (Eevee w kontenerze nie startuje: 
   i latarenką Neon; jabłoń z koroną z 6 spłaszczonych gładkich brył w 2 zieleniach, 12 owoców 0.6 (czerwone
   i pomarańczowe) na zewnątrz korony + 4 w trawie + kosz; grządki w plecionce wys. 1.2; kompostownik v1. Darń / ściółka
   0.2 pod każdym modelem, min. 0.5 poza obrys części stojących na ziemi (skrypt drukuje zapas dla każdego modelu).
+
+- **v4 „ogród przydomowy III”** (v3 + poprawki krytyka v3, „poważne fantasy, nie kreskówka”): żywopłot bez kul, boki
+  i wierzch to siatka co ok. 0.7 × 0.5 z wierzchołkami przesuniętymi losowo o 0.15–0.25 wzdłuż normalnej i fasetami
+  liści (każdy czworokąt na 4 trójkąty wokół wypchniętego środka), górna krawędź sfazowana 0.32 i nierówna ±0.2, końce
+  ±4 płaskie z tym samym profilem (łączenie co 8), drobne gałązki łamią obrys; zieleń w 3 tonach ok. 18 % ciemniejsza
+  i 25 % mniej nasycona (#435B3E / #58724D / #324530); pod spodem zielona darń ±1.73 (v3: ściółka ±1.46). Jabłoń:
+  owoce r 0.15 (v3: 0.3), 9 w koronie + 3 na ziemi, korona 2 tony ciemniejsza (#3F6432 / #5A7E43) ze spodem #2E4727,
+  pień przy ziemi r 1.05 (v3: 0.75) + 4 korzenie. Grządki: prawdziwa plecionka 1.2 (paliki co ok. 1.05, 5 prętów
+  wikliny r 0.1 na przemian przed i za palikiem, sąsiednie pręty w przeciwnej fazie), obrzeża grządek z okrąglaków
+  zamiast desek, cały ogródek na zielonej darni. Kompost: niska kopa (wys. 1.1, ścianki 1.7) w 2 ciemnych brązach
+  (#3A2C20 / #4E3B2A) + 14 płaskich liści w kolorze rdzy, na zielonej darni. Klomb: w donicy 8 wysokich kwiatów
+  (malwy / ostróżki) 1.6–1.9 nad rantem. Pergola bez zmian (funkcja v3).
 
 ## Pliki GLB i pivot
 - Osobno: `vN_zywoplot.glb`, `vN_klomb.glb`, `vN_pergola.glb`, `vN_drzewko.glb`, `vN_grzadki.glb`, `vN_kompost.glb`.
@@ -50,10 +62,17 @@ Rendery: Cycles CPU, 32 próbki + odszumianie (Eevee w kontenerze nie startuje: 
 | 3 | drzewko: jabłoń, 6 brył korony (gładkie), 12 + 4 jabłka r 0.3, kosz | 1570 | 12 | −3.29..3.30 × −3.28..3.30 | 9.69 |
 | 3 | grzadki: plecionka wys. 1.2 z wejściem, 2 grządki w deskach, kapusta, marchew, fasola | 1491 | 18 | −5.08..5.10 × −4.09..4.08 | 3.63 |
 | 3 | kompost: skrzynia z deszczułek, kopa liści, widły, kosz wiklinowy | 699 | 14 | −3.19..3.35 × −2.84..2.70 | 3.67 |
+| 4 | zywoplot: szorstka siatka liści, fazy 0.32, bez kul, darń, moduł 8 | 1202 | 9 | −4.00..4.00 × −1.73..1.74 | 3.29 |
+| 4 | klomb: obrzeże 17 kamieni, donica z 8 wysokimi kwiatami, 10 kęp | 1608 | 17 | −3.13..3.13 × −3.04..3.05 | 3.39 |
+| 4 | pergola: jak v3 | 1796 | 17 | −4.02..4.06 × −3.39..3.04 | 7.33 |
+| 4 | drzewko: jabłoń, ciemniejsza korona ze spodem, 9 + 3 jabłka r 0.15, szeroki pień | 1560 | 13 | −3.26..3.30 × −3.29..3.29 | 9.70 |
+| 4 | grzadki: plecionka 1.2 (paliki co 1, 5 prętów), obrzeża z okrąglaków, darń | 1835 | 18 | −5.10..5.07 × −4.06..4.09 | 3.57 |
+| 4 | kompost: niska kopa w 2 brązach, liście rdzawe, darń | 872 | 15 | −3.17..3.34 × −2.84..2.68 | 3.47 |
 
 v3: zapas darni/ściółki poza obrys części przy gruncie (bez trawy i liści na płycie) zmierzony skryptem: żywopłot
 0.53/0.57 w poprzek (końce równo ±4 dla łączenia), klomb ≥ 0.51, pergola ≥ 0.51, drzewko ≥ 0.76, grządki ≥ 0.53,
-kompost ≥ 0.54. Korona drzewa i owoce mają gładkie cieniowanie (reszta płaskie).
+kompost ≥ 0.54. v4: żywopłot 0.67/0.73 w poprzek, klomb ≥ 0.53, pergola ≥ 0.49, drzewko ≥ 0.80, grządki ≥ 0.51,
+kompost ≥ 0.52. Korona drzewa i owoce mają gładkie cieniowanie (reszta płaskie).
 
 Liście korony, róże i pnącza wystają do ok. 0.5 poza nominalną podstawę (8 × 6, 6 × 6, 10 × 8); płyty darni trzymają
 wymiar z briefu.
@@ -74,6 +93,6 @@ wymiar z briefu.
 - Kolory z palety stylu C; nasycone tylko kwiaty, owoce i latarenka.
 
 ## Pliki
-`build.py`, `karta.py`, `v1.glb`, `v2.glb`, `v3.glb`, `v1_*.glb`, `v2_*.glb`, `v3_*.glb`, `v1_1..3.png`, `v2_1..3.png`,
-`v3_1..3.png` (1: 3/4 z przodu,
-2: z tyłu/boku, 3: siatka zbliżeń sześciu modeli), `v1_karta.jpg`, `v2_karta.jpg`, `v3_karta.jpg`. Kadry `cells/` nie są commitowane.
+`build.py`, `karta.py`, `v1.glb`, `v2.glb`, `v3.glb`, `v4.glb`, `v1_*.glb` … `v4_*.glb`, `v1_1..3.png`, `v2_1..3.png`,
+`v3_1..3.png`, `v4_1..3.png` (1: 3/4 z przodu,
+2: z tyłu/boku, 3: siatka zbliżeń sześciu modeli), `v1_karta.jpg`, `v2_karta.jpg`, `v3_karta.jpg`, `v4_karta.jpg`. Kadry `cells/` nie są commitowane.
