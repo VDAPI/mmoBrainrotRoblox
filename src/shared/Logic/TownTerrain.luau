@@ -21,6 +21,7 @@ local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
 local TownModels = require("./TownModels")
 local TownWays = require("./TownWays")
+local TownTypes = require("../Data/Town/Types")
 local Lands = require("../Data/Lands")
 
 local TownTerrain = {}
@@ -290,6 +291,11 @@ function TownTerrain.propBases(): { { number } }
 	end
 	for _, p in city.wells do
 		table.insert(out, { p[1], p[2], KitSeat.WELL })
+	end
+	-- miasto R10: the fillers' 12 x 12 ground patches (Logic/TownGen/Fillers)
+	local fillers: { TownTypes.Filler } = city.fillers or {}
+	for _, f in fillers do
+		table.insert(out, { f.x, f.z, KitSeat.FILL })
 	end
 	for _, f in city.outside.farms do
 		-- the farmyard's well, 6 studs in front of its middle (Logic/TownGen/Outside)

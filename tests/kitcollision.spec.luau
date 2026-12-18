@@ -90,7 +90,8 @@ describe("House doors", function()
 					if type(list) == "table" then
 						for _, variant in list do
 							local plan = variant.plan
-							expect(`{key} {biome} {variant.model} {plan ~= nil}`).toBe(
+							-- miasto R10: a Blender house with its own closed doors and solid walls needs none
+							expect(`{key} {biome} {variant.model} {plan ~= nil or variant.closed == true}`).toBe(
 								`{key} {biome} {variant.model} true`
 							)
 							if plan then

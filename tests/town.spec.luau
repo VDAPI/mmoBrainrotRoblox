@@ -360,6 +360,10 @@ T.describe("Town plan", function()
 		for _, w in city.wells do
 			disc(w[1], w[2], 3.5)
 		end
+		-- miasto R10: the fillers' solid bodies (a well, a woodpile, a cart, a henhouse) block the middle of the patch
+		for _, f in city.fillers or {} do
+			disc(f.x, f.z, 4)
+		end
 		for _, w in city.retaining do
 			local ax, az, bx, bz = w.a[1], w.a[2], w.b[1], w.b[2]
 			local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)

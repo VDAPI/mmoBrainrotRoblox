@@ -132,13 +132,21 @@ lines += [f"\tfountain = {lua(list(P.FOUNTAIN))},", f"\twells = {lua([list(w) fo
 lines += ["\tcemetery = " + lua(pts2(P.CEMETERY)) + ","]
 lines += block("districts", [dict(id=d["id"], style=d["style"], poly=pts2(d["poly"])) for d in P.DISTRICTS])
 lines += block("lots", [dict(id=l["id"], kind=l["kind"], style=l["style"], x=l["x"], z=l["z"], w=l["w"], d=l["d"],
-                             rot=l["rot"], floors=l["floors"], seed=l["seed"], arcade=l["arcade"] or None)
-                        for l in P.LOTS], "Ordinary houses (TownGen). arcade = market arcade (podcienia) on the front.")
+                             rot=l["rot"], floors=l["floors"], seed=l["seed"], arcade=l["arcade"] or None,
+                             corner=l.get("corner"))
+                        for l in P.LOTS], "Ordinary houses (TownGen). arcade = market arcade (podcienia) on the front; "
+               "corner = a corner lot, the cross street on the R(ight) / L(eft) of its front (the corner house).")
 lines += block("retaining", [dict(id=w["id"], kind=w["kind"], a=[w["x1"], w["z1"]], b=[w["x2"], w["z2"]],
                                   top=w["top"], bottom=w["bottom"], parapet=w["parapet"]) for w in P.RETAINING],
                "Stone retaining walls and quays (centre line a..b, thickness 2.5), cliffs, ramp side walls.")
-lines += block("gardens", [dict(id=g["id"], kind=g["kind"], seed=g["seed"], poly=g["poly"]) for g in E.GARDENS],
-               "Every empty block is a garden, orchard, field or yard (no bare grass). kind decides the fill.")
+lines += block("gardens", [dict(id=g["id"], kind=g["kind"], seed=g["seed"], poly=g["poly"], clear=g.get("clear"))
+                           for g in E.GARDENS],
+               "Every empty block is a garden, orchard, field or yard (no bare grass). kind decides the fill; clear = "
+               "{ x, z, r } of the fillers standing in it (its planting keeps off them).")
+lines += block("fillers", [dict(id=f["id"], kind=f["kind"], x=f["x"], z=f["z"], rot=f["rot"], garden=f["garden"])
+                           for f in E.FILLERS],
+               "miasto R10: the little scenes in the gardens (Logic/TownGen/Fillers, Data/Kit prop:fill<Kind>), 12 x 12 "
+               "patches, front local -Z to the nearest street (docs/miasto/tools/extras.py FILLERS).")
 lines += block("lamps", [dict(id=l["id"], kind=l["kind"], x=l["x"], z=l["z"]) for l in E.LAMPS])
 lines += ["\toutside = {", f"\t\tforestStart = {E.FOREST_START},",
           "\t\twindmill = " + lua(E.WINDMILL) + ",",

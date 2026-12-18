@@ -863,7 +863,7 @@ local city: Types.City = {
 		},
 		{ id = "meadow", style = "cottage", poly = { { -490, -600 }, { 600, -600 }, { 600, 600 }, { -490, 600 } } },
 	},
-	-- Ordinary houses (TownGen). arcade = market arcade (podcienia) on the front.
+	-- Ordinary houses (TownGen). arcade = market arcade (podcienia) on the front; corner = a corner lot, the cross street on the R(ight) / L(eft) of its front (the corner house).
 	lots = {
 		{
 			id = "h001",
@@ -1008,6 +1008,7 @@ local city: Types.City = {
 			rot = 115,
 			floors = 2,
 			seed = 83771,
+			corner = "L",
 		},
 		{
 			id = "h013",
@@ -1068,6 +1069,7 @@ local city: Types.City = {
 			rot = 273,
 			floors = 2,
 			seed = 45537,
+			corner = "R",
 		},
 		{
 			id = "h018",
@@ -1092,6 +1094,7 @@ local city: Types.City = {
 			rot = 91,
 			floors = 2,
 			seed = 86112,
+			corner = "L",
 		},
 		{
 			id = "h020",
@@ -1332,6 +1335,7 @@ local city: Types.City = {
 			rot = 0,
 			floors = 2,
 			seed = 78758,
+			corner = "L",
 		},
 		{
 			id = "h040",
@@ -1620,6 +1624,7 @@ local city: Types.City = {
 			rot = 355,
 			floors = 2,
 			seed = 15334,
+			corner = "L",
 		},
 		{
 			id = "h064",
@@ -1872,6 +1877,7 @@ local city: Types.City = {
 			rot = 11,
 			floors = 1,
 			seed = 58450,
+			corner = "L",
 		},
 		{
 			id = "h085",
@@ -2016,6 +2022,7 @@ local city: Types.City = {
 			rot = 90,
 			floors = 2,
 			seed = 49655,
+			corner = "L",
 		},
 		{
 			id = "h097",
@@ -2112,6 +2119,7 @@ local city: Types.City = {
 			rot = 64,
 			floors = 2,
 			seed = 24333,
+			corner = "L",
 		},
 		{
 			id = "h105",
@@ -3657,7 +3665,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 	},
-	-- Every empty block is a garden, orchard, field or yard (no bare grass). kind decides the fill.
+	-- Every empty block is a garden, orchard, field or yard (no bare grass). kind decides the fill; clear = { x, z, r } of the fillers standing in it (its planting keeps off them).
 	gardens = {
 		{
 			id = "g001",
@@ -3800,6 +3808,7 @@ local city: Types.City = {
 			kind = "yard",
 			seed = 65163,
 			poly = { { -396.8, 146 }, { -396.8, 114.8 }, { -429.2, 114.8 }, { -429.2, 147.2 } },
+			clear = { { -405, 126, 9 } },
 		},
 		{
 			id = "g021",
@@ -3813,6 +3822,7 @@ local city: Types.City = {
 				{ -429.2, 148.8 },
 				{ -429.2, 181.2 },
 			},
+			clear = { { -405, 165, 9 } },
 		},
 		{
 			id = "g022",
@@ -3943,6 +3953,7 @@ local city: Types.City = {
 				{ -395.2, 182.8 },
 				{ -395.2, 215.2 },
 			},
+			clear = { { -387, 201, 9 } },
 		},
 		{
 			id = "g036",
@@ -3957,6 +3968,7 @@ local city: Types.City = {
 				{ -395.2, 216.8 },
 				{ -395.2, 231.2 },
 			},
+			clear = { { -372, 240, 9 } },
 		},
 		{
 			id = "g037",
@@ -3982,6 +3994,7 @@ local city: Types.City = {
 				{ -361.2, -354 },
 				{ -361.2, -328.8 },
 			},
+			clear = { { -354, -336, 9 } },
 		},
 		{
 			id = "g040",
@@ -4199,6 +4212,7 @@ local city: Types.City = {
 				{ -317, 215.2 },
 				{ -302.2, 215.2 },
 			},
+			clear = { { -315, 204, 9 } },
 		},
 		{
 			id = "g057",
@@ -4457,6 +4471,7 @@ local city: Types.City = {
 				{ -259.2, -259.2 },
 				{ -259.2, -226.8 },
 			},
+			clear = { { -243, -237, 9 } },
 		},
 		{
 			id = "g080",
@@ -4524,6 +4539,7 @@ local city: Types.City = {
 			kind = "orchard",
 			seed = 64988,
 			poly = { { -230.7, 306.3 }, { -226.8, 293.2 }, { -226.8, 284.8 }, { -259.2, 284.8 }, { -259.2, 299.7 } },
+			clear = { { -234, 294, 9 } },
 		},
 		{
 			id = "g085",
@@ -4540,6 +4556,7 @@ local city: Types.City = {
 				{ -226.8, 351.2 },
 				{ -226.8, 322 },
 			},
+			clear = { { -249, 342, 9 } },
 		},
 		{
 			id = "g086",
@@ -4651,6 +4668,7 @@ local city: Types.City = {
 				{ -192.8, 148.8 },
 				{ -225.2, 148.8 },
 			},
+			clear = { { -204, 156, 9 } },
 		},
 		{
 			id = "g097",
@@ -4686,6 +4704,7 @@ local city: Types.City = {
 				{ -192.8, 284.8 },
 				{ -225.2, 284.8 },
 			},
+			clear = { { -201, 303, 9 } },
 		},
 		{
 			id = "g100",
@@ -5100,6 +5119,7 @@ local city: Types.City = {
 			kind = "meadow",
 			seed = 93331,
 			poly = { { -123.2, 315.3 }, { -120.6, 311 }, { -90.8, 312.5 }, { -90.8, 284.8 }, { -123.2, 284.8 } },
+			clear = { { -114, 303, 9 } },
 		},
 		{
 			id = "g146",
@@ -5251,6 +5271,7 @@ local city: Types.City = {
 				{ -89.2, 182.8 },
 				{ -89.2, 215.2 },
 			},
+			clear = { { -81, 204, 9 } },
 		},
 		{
 			id = "g163",
@@ -5264,6 +5285,7 @@ local city: Types.City = {
 				{ -89.2, 249.2 },
 				{ -56.8, 249.2 },
 			},
+			clear = { { -69, 228, 9 } },
 		},
 		{
 			id = "g164",
@@ -5284,6 +5306,7 @@ local city: Types.City = {
 				{ -89.2, 313.1 },
 				{ -87.4, 317.2 },
 			},
+			clear = { { -81, 309, 9 } },
 		},
 		{
 			id = "g166",
@@ -5387,6 +5410,7 @@ local city: Types.City = {
 				{ -55.2, 283.2 },
 				{ -33.5, 283.2 },
 			},
+			clear = { { -42, 261, 9 } },
 		},
 		{
 			id = "g178",
@@ -5405,12 +5429,14 @@ local city: Types.City = {
 			kind = "meadow",
 			seed = 21673,
 			poly = { { -23, 399.5 }, { -37.4, 397.2 }, { -39.6, 412 }, { -35.3, 419.2 }, { -22.8, 419.2 } },
+			clear = { { -30, 405, 9 } },
 		},
 		{
 			id = "g181",
 			kind = "meadow",
 			seed = 14220,
 			poly = { { -34.7, 421.7 }, { -34.5, 428.1 }, { -41.3, 453.2 }, { -22.8, 453.2 }, { -22.8, 420.8 } },
+			clear = { { -30, 438, 9 } },
 		},
 		{
 			id = "g182",
@@ -5467,6 +5493,7 @@ local city: Types.City = {
 				{ 11.2, 351.2 },
 				{ 11.2, 318.8 },
 			},
+			clear = { { -12, 336, 9 } },
 		},
 		{
 			id = "g189",
@@ -5482,6 +5509,7 @@ local city: Types.City = {
 				{ 11.2, 385.2 },
 				{ 11.2, 352.8 },
 			},
+			clear = { { -9, 366, 9 } },
 		},
 		{
 			id = "g190",
@@ -5755,6 +5783,7 @@ local city: Types.City = {
 				{ 113.2, 250.8 },
 				{ 98.1, 250.8 },
 			},
+			clear = { { 105, 270, 9 } },
 		},
 		{
 			id = "g229",
@@ -5863,6 +5892,7 @@ local city: Types.City = {
 				{ 147.2, 249.2 },
 				{ 147.2, 231.2 },
 			},
+			clear = { { 126, 225, 9 } },
 		},
 		{
 			id = "g244",
@@ -6026,6 +6056,7 @@ local city: Types.City = {
 				{ 172, 185.2 },
 				{ 173.8, 182.8 },
 			},
+			clear = { { 165, 198, 9 } },
 		},
 		{
 			id = "g264",
@@ -6054,6 +6085,7 @@ local city: Types.City = {
 				{ 148.8, 283.2 },
 				{ 181.2, 283.2 },
 			},
+			clear = { { 165, 273, 9 } },
 		},
 		{
 			id = "g266",
@@ -6223,6 +6255,7 @@ local city: Types.City = {
 				{ 249.2, 181.2 },
 				{ 249.2, 168.1 },
 			},
+			clear = { { 225, 174, 9 } },
 		},
 		{
 			id = "g287",
@@ -6242,6 +6275,7 @@ local city: Types.City = {
 			kind = "meadow",
 			seed = 87616,
 			poly = { { 224.9, 232.7 }, { 226.4, 247.6 }, { 220.9, 249.2 }, { 249.2, 249.2 }, { 249.2, 229.5 } },
+			clear = { { 234, 240, 9 } },
 		},
 		{
 			id = "g289",
@@ -6257,6 +6291,7 @@ local city: Types.City = {
 				{ 249.2, 250.8 },
 				{ 216.8, 250.8 },
 			},
+			clear = { { 231, 276, 9 } },
 		},
 		{
 			id = "g290",
@@ -6458,6 +6493,7 @@ local city: Types.City = {
 				{ 317.2, -21.2 },
 				{ 287.2, -21.2 },
 			},
+			clear = { { 294, -9, 9 } },
 		},
 		{
 			id = "g317",
@@ -6506,6 +6542,7 @@ local city: Types.City = {
 				{ 317.2, 148.8 },
 				{ 290.4, 148.8 },
 			},
+			clear = { { 297, 159, 9 } },
 		},
 		{
 			id = "g320",
@@ -6537,6 +6574,7 @@ local city: Types.City = {
 				{ 284.8, 351.2 },
 				{ 317.2, 351.2 },
 			},
+			clear = { { 309, 339, 9 } },
 		},
 		{
 			id = "g322",
@@ -6632,6 +6670,7 @@ local city: Types.City = {
 			kind = "pasture",
 			seed = 56272,
 			poly = { { 318.9, 31.8 }, { 333.9, 31.6 }, { 334.8, 12.8 }, { 318.8, 12.8 } },
+			clear = { { 327, 24, 9 } },
 		},
 		{
 			id = "g333",
@@ -6667,6 +6706,7 @@ local city: Types.City = {
 				{ 351.2, 181.2 },
 				{ 351.2, 175.6 },
 			},
+			clear = { { 336, 174, 9 } },
 		},
 		{
 			id = "g336",
@@ -6728,6 +6768,7 @@ local city: Types.City = {
 				{ 385.2, -21.2 },
 				{ 352.8, -21.2 },
 			},
+			clear = { { 363, -3, 9 } },
 		},
 		{
 			id = "g345",
@@ -6743,6 +6784,7 @@ local city: Types.City = {
 				{ 385.2, 33.3 },
 				{ 385.2, 12.8 },
 			},
+			clear = { { 378, 27, 9 } },
 		},
 		{
 			id = "g346",
@@ -7020,6 +7062,7 @@ local city: Types.City = {
 				{ 453.2, 114.8 },
 				{ 449.8, 114.8 },
 			},
+			clear = { { 429, 132, 9 } },
 		},
 		{
 			id = "g375",
@@ -7045,6 +7088,44 @@ local city: Types.City = {
 			seed = 61963,
 			poly = { { 461.4, 114.8 }, { 454.8, 114.8 }, { 454.8, 147.2 }, { 464, 147.2 } },
 		},
+	},
+	-- miasto R10: the little scenes in the gardens (Logic/TownGen/Fillers, Data/Kit prop:fill<Kind>), 12 x 12 patches, front local -Z to the nearest street (docs/miasto/tools/extras.py FILLERS).
+	fillers = {
+		{ id = "fill01", kind = "woodpile", x = -405, z = 126, rot = 245, garden = "g020" },
+		{ id = "fill02", kind = "workshop", x = -405, z = 165, rot = 295, garden = "g021" },
+		{ id = "fill03", kind = "woodpile", x = -387, z = 201, rot = 295, garden = "g035" },
+		{ id = "fill04", kind = "workshop", x = -372, z = 240, rot = 295, garden = "g036" },
+		{ id = "fill05", kind = "well", x = -354, z = -336, rot = 205, garden = "g039" },
+		{ id = "fill06", kind = "woodpile", x = -315, z = 204, rot = 115, garden = "g056" },
+		{ id = "fill07", kind = "dovecote", x = -249, z = 342, rot = 345, garden = "g085" },
+		{ id = "fill08", kind = "washing", x = -243, z = -237, rot = 255, garden = "g079" },
+		{ id = "fill09", kind = "henhouse", x = -234, z = 294, rot = 165, garden = "g084" },
+		{ id = "fill10", kind = "workshop", x = -204, z = 156, rot = 190, garden = "g096" },
+		{ id = "fill11", kind = "garden", x = -201, z = 303, rot = 165, garden = "g099" },
+		{ id = "fill12", kind = "henhouse", x = -114, z = 303, rot = 175, garden = "g145" },
+		{ id = "fill13", kind = "woodpile", x = -81, z = 204, rot = 295, garden = "g162" },
+		{ id = "fill14", kind = "dovecote", x = -81, z = 309, rot = 175, garden = "g165" },
+		{ id = "fill15", kind = "workshop", x = -69, z = 228, rot = 295, garden = "g163" },
+		{ id = "fill16", kind = "garden", x = -42, z = 261, rot = 230, garden = "g177" },
+		{ id = "fill17", kind = "garden", x = -30, z = 405, rot = 80, garden = "g180" },
+		{ id = "fill18", kind = "hayCart", x = -30, z = 438, rot = 65, garden = "g181" },
+		{ id = "fill19", kind = "henhouse", x = -12, z = 336, rot = 70, garden = "g188" },
+		{ id = "fill20", kind = "washing", x = -9, z = 366, rot = 80, garden = "g189" },
+		{ id = "fill21", kind = "garden", x = 105, z = 270, rot = 50, garden = "g228" },
+		{ id = "fill22", kind = "washing", x = 126, z = 225, rot = 55, garden = "g243" },
+		{ id = "fill23", kind = "dovecote", x = 165, z = 198, rot = 150, garden = "g263" },
+		{ id = "fill24", kind = "henhouse", x = 165, z = 273, rot = 270, garden = "g265" },
+		{ id = "fill25", kind = "washing", x = 225, z = 174, rot = 90, garden = "g286" },
+		{ id = "fill26", kind = "well", x = 231, z = 276, rot = 90, garden = "g289" },
+		{ id = "fill27", kind = "dovecote", x = 234, z = 240, rot = 5, garden = "g288" },
+		{ id = "fill28", kind = "washing", x = 294, z = -9, rot = 90, garden = "g316" },
+		{ id = "fill29", kind = "washing", x = 297, z = 159, rot = 95, garden = "g319" },
+		{ id = "fill30", kind = "hayCart", x = 309, z = 339, rot = 355, garden = "g321" },
+		{ id = "fill31", kind = "henhouse", x = 327, z = 24, rot = 265, garden = "g332" },
+		{ id = "fill32", kind = "garden", x = 336, z = 174, rot = 330, garden = "g335" },
+		{ id = "fill33", kind = "garden", x = 363, z = -3, rot = 85, garden = "g344" },
+		{ id = "fill34", kind = "well", x = 378, z = 27, rot = 175, garden = "g345" },
+		{ id = "fill35", kind = "hayCart", x = 429, z = 132, rot = 165, garden = "g374" },
 	},
 	lamps = {
 		{ id = "l001", kind = "rampLantern", x = -261, z = 66.6, rot = 0 },

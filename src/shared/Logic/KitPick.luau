@@ -49,12 +49,25 @@ function KitPick.variants(key: string, biome: string): { Kit.Variant }?
 	return list
 end
 
--- The model, size and turn of a slot `key` of generator scale `s` standing at world (x, z) on `biome`.
-function KitPick.pick(key: string, biome: string, x: number, z: number, s: number): Choice?
+-- The model, size and turn of a slot `key` of generator scale `s` standing at world (x, z) on `biome`. 2026-12-18
+-- (miasto R10): `front`, the slot's length (a house's front), leaves out the variants made for narrower fronts
+-- (Data/Kit `maxFront`), unless none is left.
+function KitPick.pick(key: string, biome: string, x: number, z: number, s: number, front: number?): Choice?
 	local list = KitPick.variants(key, biome)
 	local entry = Kit.slots[key]
 	if not list or not entry then
 		return nil
+	end
+	if front then
+		local fits: { Kit.Variant } = {}
+		for _, v in list do
+			if v.maxFront == nil or front <= v.maxFront then
+				table.insert(fits, v)
+			end
+		end
+		if #fits > 0 then
+			list = fits
+		end
 	end
 	local total = 0
 	for _, v in list do

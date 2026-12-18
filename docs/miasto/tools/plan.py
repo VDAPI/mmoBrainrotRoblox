@@ -920,6 +920,34 @@ def generate_lots(seed=2026):
 LOTS = generate_lots()
 
 
+# 2026-12-18 (miasto R10): corner lots take the corner house (art miasto.dom-patrycjusza `city_corner_01`, its entrance
+# at the foot of a round tower on the front's right corner). A lot of the town (not the cottages of the outskirts) is a
+# corner lot when a main street, a lane or a square runs past one of its sides: of three points 7 studs past that
+# side (at the front, a quarter in, the middle) the front one and one more stand on it. corner = "R" (the cross street
+# on the right of the front, seen from the street: the lot's local -X) or "L" (local +X).
+def mark_corners(lots):
+    ways = {st["id"]: street_poly(st, 0) for st in STREETS if st["kind"] != "alley"}
+    for sq in SQUARES:
+        ways[sq["id"]] = Polygon(sq["poly"])
+    for lot in lots:
+        if lot["style"] == "cottage":
+            continue
+        r = math.radians(lot["rot"])
+        c, s = math.cos(r), math.sin(r)
+        for e, side in ((-1, "R"), (1, "L")):
+            hits = []
+            for lz in (-lot["d"] / 2 + 2, -lot["d"] / 4, 0):
+                lx = e * (lot["w"] / 2 + 7)
+                p = Point(lot["x"] + lx * c + lz * s, lot["z"] - lx * s + lz * c)
+                hits.append(any(k != lot["street"] and poly.contains(p) for k, poly in ways.items()))
+            if hits[0] and sum(hits) >= 2:
+                lot["corner"] = side
+                break
+
+
+mark_corners(LOTS)
+
+
 # ---------------------------------------------------------------- retaining walls, cliffs and quays (exported)
 def _merge_samples(samples, kind, max_len=24.0):
     """samples: list of (x, z, top, bottom, parapet) along a line at ~2 stud spacing, None = gap."""

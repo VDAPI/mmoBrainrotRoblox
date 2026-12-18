@@ -41,7 +41,16 @@ LotPads.SPOT = 3
 LotPads.UNEVEN = 0.5
 LotPads.BANK = 1
 
-type Lot = { x: number, z: number, w: number, d: number, rot: number, style: string, floors: number }
+type Lot = {
+	x: number,
+	z: number,
+	w: number,
+	d: number,
+	rot: number,
+	style: string,
+	floors: number,
+	corner: string?,
+}
 
 type Pad = {
 	x: number,
@@ -76,11 +85,20 @@ function LotPads.footprint(lot: Lot): (number, number)
 	return W, D
 end
 
+-- The kit slot key of a lot's house (Data/Kit): `house:<style>:<floors>`; 2026-12-18 (miasto R10) a corner lot
+-- (Data/Town `corner`: "R" the cross street on the right of its front, "L" on its left) takes the corner house.
+function LotPads.kitKey(lot: Lot): string
+	if lot.corner then
+		return `house:corner:{lot.corner}`
+	end
+	return `house:{lot.style}:{lot.floors}`
+end
+
 -- Half the width of the lip before the house's door: the city's model for the lot (Logic/KitPick picks it from the
 -- slot's key and the lot's middle; the city's map offset is 0) and its door (Data/Kit), else the whole front.
 function LotPads.doorHalf(lot: Lot): number
 	local W, D = LotPads.footprint(lot)
-	local choice = KitPick.pick(`house:{lot.style}:{lot.floors}`, "city", lot.x, lot.z, D)
+	local choice = KitPick.pick(LotPads.kitKey(lot), "city", lot.x, lot.z, D, W)
 	local door = choice and choice.variant.door
 	if not door then
 		return W / 2

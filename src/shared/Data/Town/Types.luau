@@ -85,6 +85,8 @@ export type Lot = {
 	floors: number,
 	seed: number,
 	arcade: boolean?,
+	-- 2026-12-18 (miasto R10): a corner lot, the cross street on the "R"ight or "L"eft of its front (the corner house)
+	corner: string?,
 }
 
 export type Retaining = {
@@ -97,7 +99,10 @@ export type Retaining = {
 	parapet: boolean,
 }
 
-export type Garden = { id: string, kind: string, seed: number, poly: { Vec2 } }
+-- clear (miasto R10): { x, z, r } of the fillers standing in the garden; its own planting keeps off them
+export type Garden = { id: string, kind: string, seed: number, poly: { Vec2 }, clear: { { number } }? }
+-- miasto R10: a little scene in a garden (Logic/TownGen/Fillers, Data/Kit "prop:fill<Kind>"), front local -Z
+export type Filler = { id: string, kind: string, x: number, z: number, rot: number, garden: string }
 export type Lamp = { id: string, kind: "post" | "rampLantern", x: number, z: number, rot: number? } -- W28: rot = arm toward the road
 export type Field = { id: string, crop: string, rows: number, seed: number, poly: { Vec2 } }
 export type OutsideRoad = {
@@ -139,6 +144,7 @@ export type City = {
 	lots: { Lot },
 	retaining: { Retaining },
 	gardens: { Garden },
+	fillers: { Filler }?,
 	lamps: { Lamp },
 	outside: {
 		forestStart: number,

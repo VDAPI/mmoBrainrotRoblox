@@ -117,7 +117,7 @@ end
 function BlueprintBuild.fitCollision(model: Model, solid: boolean, hidden: { BasePart }?)
 	if solid then
 		for _, d in model:GetDescendants() do
-			if d:IsA("BasePart") and d.Name ~= "Skirt" then
+			if d:IsA("BasePart") and d.Name ~= "Skirt" and not KitAssets.isMarker(d) then
 				d.CanCollide = true
 			end
 		end

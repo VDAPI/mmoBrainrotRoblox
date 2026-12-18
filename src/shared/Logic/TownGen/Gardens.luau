@@ -22,7 +22,30 @@ local Gardens = {}
 local HEDGE = { c = "#2F4A2A", m = "LeafyGrass" }
 local SOIL = { c = "#4A3A2A", m = "Ground" }
 
-type Ctx = { bp: BP, poly: { Vec2 }, gy: (x: number, z: number) -> number }
+-- clear (miasto R10): circles { x, z, r } in the plot's local space where its planting stays off (the fillers)
+type Ctx = { bp: BP, poly: { Vec2 }, gy: (x: number, z: number) -> number, clear: { { number } } }
+
+-- Fill.scatter inside the plot, without the points in its `clear` circles (the same random draws either way)
+local function scatter(c: Ctx, rng: any, spacing: number, margin: number): { Vec2 }
+	local pts = Fill.scatter(c.poly, rng, spacing, margin)
+	if #c.clear == 0 then
+		return pts
+	end
+	local out: { Vec2 } = {}
+	for _, p in pts do
+		local free = true
+		for _, k in c.clear do
+			if (p[1] - k[1]) ^ 2 + (p[2] - k[2]) ^ 2 < k[3] * k[3] then
+				free = false
+				break
+			end
+		end
+		if free then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
 
 local function fenceAround(c: Ctx, kind: string, gap: boolean)
 	local poly = c.poly
@@ -87,7 +110,7 @@ local function bush(c: Ctx, x: number, z: number, s: number, flower: string?)
 end
 
 local function orchard(c: Ctx)
-	local pts = Fill.scatter(c.poly, c.bp.rng, 8, 3)
+	local pts = scatter(c, c.bp.rng, 8, 3)
 	for i, p in pts do
 		if i > 10 then
 			break
@@ -123,7 +146,7 @@ local function vegetables(c: Ctx)
 		)
 	end
 	-- scarecrow
-	local pts = Fill.scatter(c.poly, bp.rng, 9, 3)
+	local pts = scatter(c, bp.rng, 9, 3)
 	if #pts > 0 and bp.rng:chance(0.6) then
 		local p = pts[bp.rng:int(1, #pts)]
 		local y = c.gy(p[1], p[2])
@@ -206,7 +229,7 @@ local function formal(c: Ctx)
 		end
 	end
 	-- topiary on the quarters, a sundial or a statue in the middle
-	for _, p in Fill.scatter(c.poly, bp.rng, 9, 4) do
+	for _, p in scatter(c, bp.rng, 9, 4) do
 		if (p[1] - cx) ^ 2 + (p[2] - cz) ^ 2 > 16 then
 			local y = c.gy(p[1], p[2])
 			bp:add("cyl", 1.4, 1.4, 1.4, p[1], y + 0.7, p[2], 0, 0, 90, o(Palette.ashlar[1]))
@@ -232,7 +255,7 @@ end
 local function yard(c: Ctx)
 	local bp = c.bp
 	local rng = bp.rng
-	local pts = Fill.scatter(c.poly, rng, 7, 2.5)
+	local pts = scatter(c, rng, 7, 2.5)
 	for i, p in pts do
 		if i > 5 then
 			break
@@ -281,7 +304,7 @@ end
 local function backGarden(c: Ctx)
 	local bp = c.bp
 	local rng = bp.rng
-	local pts = Fill.scatter(c.poly, rng, 8, 2.5)
+	local pts = scatter(c, rng, 8, 2.5)
 	for i, p in pts do
 		if i > 6 then
 			break
@@ -322,7 +345,7 @@ end
 local function paddock(c: Ctx)
 	local bp = c.bp
 	fenceAround(c, "rail", true)
-	local pts = Fill.scatter(c.poly, bp.rng, 9, 3)
+	local pts = scatter(c, bp.rng, 9, 3)
 	if #pts > 0 then
 		local p = pts[1]
 		local y = c.gy(p[1], p[2])
@@ -341,7 +364,7 @@ end
 local function herbs(c: Ctx)
 	local bp = c.bp
 	local cols = { "#8A6AB0", "#E0C050", "#E8E0D0", "#6A9A50", "#C8505A" }
-	for i, p in Fill.scatter(c.poly, bp.rng, 4, 2) do
+	for i, p in scatter(c, bp.rng, 4, 2) do
 		if i > 16 then
 			break
 		end
@@ -356,7 +379,7 @@ end
 local function trainingYard(c: Ctx)
 	local bp = c.bp
 	local rng = bp.rng
-	for i, p in Fill.scatter(c.poly, rng, 7, 3) do
+	for i, p in scatter(c, rng, 7, 3) do
 		if i > 6 then
 			break
 		end
@@ -385,7 +408,7 @@ local function trainingYard(c: Ctx)
 			bp:endKit()
 		end
 	end
-	local pts = Fill.scatter(c.poly, rng, 11, 2)
+	local pts = scatter(c, rng, 11, 2)
 	if #pts > 0 then
 		local p = pts[#pts]
 		local y = c.gy(p[1], p[2])
@@ -407,7 +430,7 @@ local function meadow(c: Ctx, pasture: boolean)
 	local rng = bp.rng
 	-- 2026-12-16 (Studio, plan B: the meadows were sprinkled with grass cubes): clumps of wild flowers and low bushes
 	-- (the kit's undergrowth on the detail level, a low leafy mound without the kit), fewer and farther apart
-	for i, p in Fill.scatter(c.poly, rng, 7, 1.5) do
+	for i, p in scatter(c, rng, 7, 1.5) do
 		if i > 10 then
 			break
 		end
@@ -436,7 +459,7 @@ local function meadow(c: Ctx, pasture: boolean)
 			})
 		end
 	end
-	local pts = Fill.scatter(c.poly, rng, 14, 4)
+	local pts = scatter(c, rng, 14, 4)
 	if #pts > 0 then
 		local p = pts[1]
 		Parts.tree(bp, p[1], c.gy(p[1], p[2]), p[2], if rng:chance(0.5) then "oak" else "willow", rng:float(1, 1.25))
@@ -454,12 +477,17 @@ function Gardens.build(g: any, ground: Ground): Build
 	local cx, cz = Fill.centroid(g.poly)
 	local y0 = ground(cx, cz)
 	local bp = Blueprint.new(g.seed)
+	local clear: { { number } } = {}
+	for _, k in g.clear or {} do
+		table.insert(clear, { k[1] - cx, k[2] - cz, k[3] })
+	end
 	local c: Ctx = {
 		bp = bp,
 		poly = Fill.localPoly(g.poly, cx, cz),
 		gy = function(x: number, z: number): number
 			return ground(cx + x, cz + z) - y0
 		end,
+		clear = clear,
 	}
 	local kind = g.kind
 	if kind == "orchard" then
@@ -485,7 +513,7 @@ function Gardens.build(g: any, ground: Ground): Build
 	end
 	if #bp.pieces == 0 then
 		-- narrow leftover strips: a few shrubs so no garden is bare
-		for i, p in Fill.scatter(c.poly, bp.rng, 4.5, 1.4) do
+		for i, p in scatter(c, bp.rng, 4.5, 1.4) do
 			if i > 6 then
 				break
 			end

@@ -198,3 +198,202 @@ if __name__ == "__main__":
     print("lamps", len(LAMPS))
     print("fields", len(FIELDS), Counter(f["crop"] for f in FIELDS))
     print("roads out", [(r["gate"], r["pts"]) for r in ROADS_OUT])
+
+
+# ---------------------------------------------------------------- fillers (miasto R10, 2026-12-18)
+# The little scenes of art/zespol/miasto/zapelniacze v3 (Data/Kit "prop:fill<Kind>", Logic/TownGen/Fillers), owner:
+# "Tylko żeby były w sensownych miejscach". Each stands inside a garden (never on a street, a square's paving, a
+# bridge, the water, a model's core, by an NPC, a lamp or a well), its 12 x 12 patch FILL_R round its middle on ground
+# that varies at most FILL_SLOPE under it (Logic/LotPads levels what is left), and only where it means something:
+#   garden (vegetable patch, scarecrow) and henhouse: beside a cottage of the outskirts,
+#   woodpile and workshop (open-air carpentry): beside a craftsman's house,
+#   washing (lines): in a back yard behind a house with another house near,
+#   well: in a yard among houses, far from the city's wells,
+#   hayCart: near the stable or a gate, dovecote: in the outskirts' meadows and orchards near a cottage.
+# Deterministic (the plan's seed); the gardens they stand in keep their own planting off them (`clear`).
+FILL_R = 6.5
+FILL_SLOPE = 1.2
+FILL_REACH = 6 * math.sqrt(2)  # the patch's corners (KitSeat.FILL 6), whatever its turn: the middle keeps this off
+FILL_GAP = 22  # between any two fillers' middles
+FILL_SAME = 70  # between two of a kind
+FILL_KINDS = [  # (kind, the most, the garden kinds it may stand in)
+    ("hayCart", 3, ("paddock", "yard", "meadow", "pasture")),
+    ("well", 3, ("yard", "backGarden", "meadow")),
+    ("workshop", 4, ("yard", "meadow", "backGarden", "orchard")),
+    ("woodpile", 5, ("yard", "meadow", "backGarden", "orchard")),
+    ("washing", 6, ("backGarden", "yard", "meadow", "orchard")),
+    ("garden", 6, ("meadow", "pasture", "orchard", "backGarden")),
+    ("henhouse", 5, ("meadow", "pasture", "orchard", "yard")),
+    ("dovecote", 4, ("meadow", "pasture", "orchard")),
+]
+FILL_CLEAR = 9  # a garden's own trees, bushes and benches keep this far from a filler's middle
+
+
+def _lot_foot(l):
+    """The most a lot's house model covers (Logic/LotPads.footprint)."""
+    det = l["style"] in ("craft", "cottage")
+    w = l["w"] - (0.6 if det else 0.3)
+    return P.rect_poly(l["x"], l["z"], w, max(w, l["d"] - 0.6), l["rot"])
+
+
+def _city_points(pattern):
+    import os
+    import re
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "src", "shared", "Data", "Town",
+                        pattern)
+    text = open(path, encoding="utf-8").read()
+    return text, re
+
+
+def _avoid():
+    """Where a filler's middle may not stand besides the gardens' edges (the patch's corners reach FILL_REACH): the
+    houses' models, the plan's lamps and the hand-placed NPC spots (Data/Town/npcExtra), the wells, the models, the
+    gates, the streets, the paving and the water."""
+    occ = [_lot_foot(l).buffer(FILL_REACH + 0.5) for l in P.LOTS]
+    text, re = _city_points("city.luau")
+    for m in re.finditer(r'kind = "(post|rampLantern)", x = ([-\d.]+), z = ([-\d.]+)', text):
+        occ.append(Point(float(m.group(2)), float(m.group(3))).buffer(FILL_REACH + 1.5))
+    text, re = _city_points("npcExtra.luau")
+    for m in re.finditer(r"x = ([-\d.]+), z = ([-\d.]+)", text):
+        occ.append(Point(float(m.group(1)), float(m.group(2))).buffer(FILL_REACH + 3.5))
+    for wx, wz in P.WELLS:
+        occ.append(Point(wx, wz).buffer(14))
+    for m in P.MODELS:
+        occ.append(m["core_poly"].buffer(FILL_REACH + 0.5))
+        occ.append(m["box_poly"].buffer(2))
+    for g in P.GATES:
+        occ.append(Point(g["x"], g["z"]).buffer(30))
+    for st in P.STREETS:
+        occ.append(P.street_poly(st, FILL_REACH + 0.5))
+    for v in P.PAVING:
+        if "pts" in v:
+            occ.append(LineString(v["pts"]).buffer(v["w"] / 2 + FILL_REACH + 0.5))
+    occ.append(P.WATER_POLY.buffer(P.WATER["bank"] + FILL_REACH))
+    return unary_union(occ)
+
+
+def _flat(x, z):
+    hs = [P.height_at(x, z)]
+    for k in range(8):
+        a = k * math.pi / 4
+        for r in (FILL_R / 2, FILL_R):
+            hs.append(P.height_at(x + math.cos(a) * r, z + math.sin(a) * r))
+    return max(hs) - min(hs) <= FILL_SLOPE
+
+
+def _streets_line():
+    return unary_union([LineString(st["pts"]).buffer(st["w"] / 2) for st in P.STREETS] +
+                       [Polygon(sq["poly"]) for sq in P.SQUARES])
+
+
+def fillers():
+    fr = random.Random(1018)
+    avoid = _avoid()
+    ways = _streets_line()
+    stable = P.MODEL["stajnia"]
+    gates = [Point(*g["arrive"]) for g in P.GATES]
+    lots = [(l, _lot_foot(l)) for l in P.LOTS]
+    cands = []
+    for gd in GARDENS:
+        inner = gd["_p"].buffer(-FILL_R)
+        if inner.is_empty:
+            continue
+        inner = inner.difference(avoid)
+        if inner.is_empty:
+            continue
+        x0, z0, x1, z1 = inner.bounds
+        x = math.floor(x0 / 3) * 3
+        while x <= x1:
+            z = math.floor(z0 / 3) * 3
+            while z <= z1:
+                pt = Point(x, z)
+                if inner.contains(pt) and P.WALL_POLY.buffer(-20).contains(pt) and _flat(x, z):
+                    near = sorted((foot.distance(pt), l) for l, foot in lots if foot.distance(pt) < 40)
+                    cands.append(dict(x=x, z=z, garden=gd, pt=pt, near=near,
+                                      district=P.district_of(x, z)["style"]))
+                z += 3
+            x += 3
+    chosen = []
+
+    def dist_kind(c, style, most):
+        for d, l in c["near"]:
+            if l["style"] == style and d <= most:
+                return d
+        return None
+
+    def behind(c):
+        """A back yard: behind the nearest house (on its back side) with another house within 24 studs."""
+        if len(c["near"]) < 2 or c["near"][1][0] > 24:
+            return None
+        d, l = c["near"][0]
+        r = math.radians(l["rot"])
+        fx, fz = -math.sin(r), -math.cos(r)
+        if (c["x"] - l["x"]) * fx + (c["z"] - l["z"]) * fz > -l["d"] / 2:
+            return None
+        return d
+
+    def town(c):
+        """Among the town's houses (a burgher's or a patrician's within 30 studs): no farmyard scenes there."""
+        return any(d < 30 and l["style"] in ("burgher", "patrician") for d, l in c["near"])
+
+    def score(kind, c):
+        if kind in ("garden", "henhouse", "dovecote") and town(c):
+            return None
+        if kind == "garden" or kind == "henhouse":
+            d = dist_kind(c, "cottage", 18 if kind == "garden" else 24)
+            return d
+        if kind in ("woodpile", "workshop"):
+            return dist_kind(c, "craft", 14)
+        if kind == "washing":
+            d = behind(c)
+            return None if d is None or d > 14 else d
+        if kind == "well":
+            if not c["near"] or c["near"][0][0] > 16 or len(c["near"]) < 2:
+                return None
+            if min(math.hypot(c["x"] - wx, c["z"] - wz) for wx, wz in P.WELLS) < 45:
+                return None
+            return c["near"][0][0]
+        if kind == "hayCart":
+            d = min([math.hypot(c["x"] - stable["x"], c["z"] - stable["z"])] + [g.distance(c["pt"]) for g in gates])
+            return d if d <= 70 else None
+        if kind == "dovecote":
+            if c["district"] != "cottage":
+                return None
+            return dist_kind(c, "cottage", 40)
+        return None
+
+    for kind, most, gardens in FILL_KINDS:
+        ranked = []
+        for c in cands:
+            if c["garden"]["kind"] not in gardens:
+                continue
+            s = score(kind, c)
+            if s is not None:
+                ranked.append((s + fr.random() * 4, c))
+        ranked.sort(key=lambda t: t[0])
+        n = 0
+        for _, c in ranked:
+            if n >= most:
+                break
+            ok = all(math.hypot(c["x"] - f["x"], c["z"] - f["z"]) >= (FILL_SAME if f["kind"] == kind else FILL_GAP)
+                     for f in chosen)
+            if not ok:
+                continue
+            # the front (local -Z) to the nearest street or square, the way players see it
+            p1, p2 = nearest_points(c["pt"], ways)
+            dx, dz = p2.x - c["x"], p2.y - c["z"]
+            rot = round(P.rot_for_front(dx, dz) / 5) * 5 % 360 if math.hypot(dx, dz) > 0.1 else 0
+            chosen.append(dict(kind=kind, x=float(c["x"]), z=float(c["z"]), rot=rot, garden=c["garden"]["id"]))
+            n += 1
+    chosen.sort(key=lambda f: (f["x"], f["z"]))
+    for i, f in enumerate(chosen):
+        f["id"] = f"fill{i + 1:02d}"
+    for gd in GARDENS:
+        cl = [[f["x"], f["z"], FILL_CLEAR] for f in chosen if f["garden"] == gd["id"]]
+        gd["clear"] = cl or None
+    return chosen
+
+
+from shapely.ops import nearest_points  # noqa: E402
+
+FILLERS = fillers()
