@@ -56,7 +56,9 @@ local flats: { Types.Flat } = {
 	site("hyenaDen", 12, 14),
 	site("fissures", 10, 12),
 	site("strandedBoat", 12, 10),
-	site("caravanGrave", 22, 14),
+	-- R09: the old caravan graveyard's flat, now under the Dead Oasis (Areas/ashen `caravanGrave` moved to the oasis's
+	-- caravan rest); kept where it was so the frozen heights stay (tests/ashen.spec)
+	{ x = -430, z = 640, r = 22, blend = 14 },
 	site("carrionHeap", 14, 14),
 	site("basaltColumns", 16, 14),
 	site("ruinsGate", 10, 12),
@@ -407,7 +409,7 @@ local shape: Types.Shape = {
 		{ x = -680, z = 304, r = 30, material = "Sand" },
 		-- the hyenas' trampled ring
 		{ x = sites.hyenaDen.x, z = sites.hyenaDen.z, r = 10, material = "Ground" },
-		{ x = sites.caravanGrave.x, z = sites.caravanGrave.z, r = 18, material = "Ground" },
+		{ x = -430, z = 640, r = 18, material = "Ground" }, -- R09: the old caravan graveyard (see its flat)
 	},
 	materialRules = {
 		-- 2026-12-08: the free edge: banded walls, dune sand climbing the south-east, ash and basalt scree on the tiers

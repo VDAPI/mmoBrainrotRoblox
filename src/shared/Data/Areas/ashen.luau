@@ -25,7 +25,8 @@ local SITES: { [string]: Site } = {
 	-- Dead Oasis
 	strandedBoat = { x = -652, z = 650, rot = 30 }, -- a boat stranded on the dry bed far from the water
 	oasisJetty = { x = -560, z = 536, rot = 0 }, -- the old jetty running over the dry bed to the last pond
-	caravanGrave = { x = -430, z = 640, rot = 200 }, -- torn tents, overturned wagons, pack animal skeletons
+	-- R09: the caravan rest of the Dead Oasis (Data/WorldModels dead_oasis, Blender (43, -27)): its carts and awnings
+	caravanGrave = { x = -512, z = 596, rot = 200 }, -- torn tents, overturned wagons, pack animal skeletons
 	-- R09: in the caravan rest of the Dead Oasis (Data/WorldModels dead_oasis), off its carts and walls
 	caravanChest = { x = -512, z = 588, rot = 160 }, -- the chest in the middle of the bed the vultures circle
 	-- Ash Orc Warcamp

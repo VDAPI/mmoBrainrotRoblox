@@ -389,7 +389,7 @@ local data: Types.MapAreas = {
 			rect = { -760, 360, -200, 780 },
 			groups = 6,
 			profile = "loot", -- S33: the bog swallowed many travellers' gear
-			arrive = { x = -477, z = 376 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -456, z = 632 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.jetty.x, z = SITES.jetty.z },
 			decor = "marsh",
 		},
@@ -476,13 +476,15 @@ local data: Types.MapAreas = {
 	-- Meadows kinds with Elites (wolf, lynx, brown bear) are too strong as an Elite II for the S32 targets (DECYZJE S134i).
 	lairs = {
 		{
-			id = "meadows_snarecamp", -- a dry hummock on the north edge of Toad Pond's mire, below the merchant road
+			-- a dry hummock west of Toad Pond's mire, past the end of the haven road (R09: moved from (-426, 400) when the
+			-- road turned to the Fisher's Haven and left it 117 studs off; clear of the haven and its groups)
+			id = "meadows_snarecamp",
 			nameKey = "lair.meadows_snarecamp.name",
 			area = "meadows_toadmire",
-			x = -426,
-			z = 400,
+			x = -608,
+			z = 368,
 			r = 18,
-			rot = 100,
+			rot = 274,
 			lv = { 7, 8 },
 			elite2 = "swampToad",
 			guards = { "swampToad", "lynx" },
