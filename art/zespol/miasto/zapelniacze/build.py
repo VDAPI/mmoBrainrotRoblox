@@ -15,7 +15,7 @@ v2 (other ideas): pasieka (straw skeps on a roofed stand), golebnik (dovecote on
 1 Blender unit = 1 stud, Z up, scene front faces -Y; each parent's origin = centre of the base at ground level.
 GLB exported Y up (Blender (x, y, z) -> GLB (x, z, -y)). Meshes: `<scene>_<material>__<RobloxMaterial>`.
 
-    python3 art/zespol/miasto/zapelniacze/build.py --variant 1|2 [--render 1,2,3,cells] [--samples 24] [--no-glb]
+    python3 art/zespol/miasto/zapelniacze/build.py --variant 1|2|3 [--render 1,2,3,cells] [--samples 24] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
@@ -35,6 +35,7 @@ VAR = arg('--variant', '1')
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 VERSION = 'v' + VAR
+V3 = VAR == '3'     # v3: the best 8 of v1 + v2 with the critic's fixes (irregular ground patches, dirt band, ...)
 EXPORT = '--no-glb' not in argv
 rng = random.Random(9100 + int(VAR))
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -111,6 +112,13 @@ mat('pioro_jasne', 'SmoothPlastic', '#D8D2C4', 0.9)
 mat('dziob', 'SmoothPlastic', '#C08A3A', 0.7)
 mat('sadza', 'Slate', '#1E1C1B', 1.0)
 mat('glina', 'SmoothPlastic', '#8A5440', 0.9)
+# v3: darker rims of the ground patches and the dirt band on the bottom 0.3 of wood touching the ground
+mat('trawa_ciemna', 'Grass', '#38542D', 0.97)
+mat('ziemia_ciemna', 'Ground', '#4A3F33', 0.98)
+mat('bruk_ciemny', 'Cobblestone', '#5F5C58', 0.92)
+mat('brud', 'Wood', '#2E251D', 0.97)
+mat('siano_jasne', 'Fabric', '#C8AB60', 0.98)     # straw yellow hay (v3 cart)
+mat('slomka_jasna', 'Fabric', '#D4BA72', 0.98)
 mat('ogien', 'Neon', '#FFC070', 0.4, 0, '#FFB050', 4.0)
 mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 3.2)
 
@@ -172,6 +180,9 @@ def bx(m, x0, x1, y0, y1, z0, z1, top=True, bottom=False):
     if bottom:
         f.append([3, 2, 1, 0])
     put(m, v, f)
+    if V3 and m in WOOD and _upright() and _world_z((x0, y0, z0)) < 0.08 and z1 - z0 > DIRT_H + 0.05:
+        e = 0.025
+        bx('brud', x0 - e, x1 + e, y0 - e, y1 + e, z0, z0 + DIRT_H, top=False)
 
 
 def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
@@ -195,6 +206,12 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
     bmesh.ops.scale(bm, vec=Vector((w, d if d else w, L)), verts=bm.verts)
     bmesh.ops.transform(bm, matrix=Matrix.Translation((p0 + p1) / 2) @ R, verts=bm.verts)
     put_bm(m, bm, recalc=False)
+    if V3 and m in WOOD:
+        a, b = (p0, p1) if _world_z(p0) <= _world_z(p1) else (p1, p0)
+        wt = (CTX[-1].to_3x3() @ (b - a)).normalized()
+        if _world_z(a) < 0.08 and wt.z > 0.5 and L > 0.5:
+            e = a + (b - a).normalized() * min(L, DIRT_H / wt.z)
+            beam('brud', a, e, w + 0.04, (d if d else w) + 0.04, up=up, ends=False)
 
 
 def cyl(m, loc, r1, depth, segs=8, r2=None, rot=(0, 0, 0), caps=True):
@@ -267,6 +284,14 @@ def lathe(m, loc, prof, segs=8, cap0=True, cap1=True, a0=0.0, rot=None, closed=F
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.transform(bm, matrix=xform(loc, rot or (0, 0, 0)), verts=bm.verts)
     put_bm(m, bm, recalc=not closed)
+    if V3 and m in WOOD and not closed and rot is None and _upright() and _world_z(loc) < 0.08 \
+            and prof[0][1] <= 0.05 and prof[-1][1] > DIRT_H + 0.1:
+        def r_at(zz):
+            for (ra, za), (rb, zb) in zip(prof, prof[1:]):
+                if za <= zz <= zb and zb > za:
+                    return ra + (rb - ra) * (zz - za) / (zb - za)
+            return prof[0][0]
+        lathe('brud', loc, [(r_at(0.0) + 0.03, prof[0][1]), (r_at(DIRT_H) + 0.03, DIRT_H)], segs, False, False, a0=a0)
 
 
 def prism(m, pts2d, depth, loc, rot=(0, 0, 0), open_bottom=False):
@@ -287,8 +312,14 @@ def prism(m, pts2d, depth, loc, rot=(0, 0, 0), open_bottom=False):
     put_bm(m, bm)
 
 
+RIM = {'trawa': 'trawa_ciemna', 'ziemia': 'ziemia_ciemna', 'bruk': 'bruk_ciemny'}
+LIM = 5.95      # half of the 12 x 12 base
+
+
 def patch(m, rx, ry, z=0.04, n=11, cx=0.0, cy=0.0, wob=0.18):
     """Flat irregular ground patch (n-gon) lying just above the terrain."""
+    if V3:
+        return patch3(m, rx, ry, z, n, cx, cy)
     sd = rng.uniform(0, 50)
     pts = []
     for i in range(n):
@@ -296,6 +327,41 @@ def patch(m, rx, ry, z=0.04, n=11, cx=0.0, cy=0.0, wob=0.18):
         k = 1.0 + wob * noise.noise(Vector((math.cos(a) * 1.3 + sd, math.sin(a) * 1.3, 0.5)))
         pts.append((cx + rx * k * math.cos(a), cy + ry * k * math.sin(a), z))
     put(m, pts, [list(range(n))])
+
+
+def patch3(m, rx, ry, z, n, cx, cy):
+    """v3 patch: vertex radius +-15-20 % (smooth noise + per-vertex jitter), a 0.4 darker rim on the edge, cobble
+    patches 30 % smaller; never wider than the 12 x 12 base (scaled, not clamped, so no straight edges)."""
+    if m == 'bruk':
+        rx, ry = rx * 0.7, ry * 0.7
+    n = max(n, 14)
+    sd = rng.uniform(0, 50)
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n + rng.uniform(-0.12, 0.12)
+        nz = max(-1.0, min(1.0, 2.2 * noise.noise(Vector((math.cos(a) * 1.1 + sd, math.sin(a) * 1.1, 0.5)))))
+        k = 1.0 + 0.19 * (0.6 * nz + 0.4 * rng.uniform(-1, 1))
+        pts.append(Vector((cx + rx * k * math.cos(a), cy + ry * k * math.sin(a), z)))
+    sx = min(1.0, LIM / max(abs(p.x) for p in pts))
+    sy = min(1.0, LIM / max(abs(p.y) for p in pts))
+    pts = [Vector((p.x * sx, p.y * sy, z)) for p in pts]
+    c = Vector((cx, cy, z))
+    inner = [c + (p - c) * max(0.2, 1.0 - 0.4 / max((p - c).length, 0.5)) for p in pts]
+    put(m, inner, [list(range(n))])
+    ring = [p - Vector((0, 0, 0.004)) for p in pts] + [p - Vector((0, 0, 0.004)) for p in inner]
+    put(RIM.get(m, m), ring, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)])
+
+
+WOOD = {'belki', 'drewno', 'drewno_stare', 'deski', 'deski_ciemne', 'kora'}
+DIRT_H = 0.3
+
+
+def _world_z(p):
+    return (CTX[-1] @ Vector(p)).z
+
+
+def _upright():
+    return (CTX[-1].to_3x3() @ Vector((0, 0, 1))).z > 0.95
 
 
 def tuft(m, x, y, h=0.9, n=4, z=0.0):
@@ -357,7 +423,7 @@ def bucket(x, y, z, r=0.42, h=0.7, m='drewno', handle=True, tilt=(0, 0, 0)):
                 beam('zelazo', a_, b_, 0.05, 0.05, up=(0, 1, 0))
 
 
-def fence_run(p0, p1, h=2.4, step=1.15, m='drewno_stare', pickets=True, gap=None):
+def fence_run(p0, p1, h=2.4, step=1.15, m='drewno_stare', pickets=True, gap=None, skip_first=False, skip_last=False):
     """Old picket fence: leaning posts, two rails, pointed pickets of uneven height. gap=(t0, t1) leaves a hole."""
     p0, p1 = Vector(p0), Vector(p1)
     d = p1 - p0
@@ -365,11 +431,13 @@ def fence_run(p0, p1, h=2.4, step=1.15, m='drewno_stare', pickets=True, gap=None
     u = d.normalized()
     side = Vector((-u.y, u.x, 0))
     yaw = math.atan2(u.y, u.x)
-    nposts = max(1, int(round(L / 2.6)))
+    nposts = max(1, int(round(L / (3.3 if V3 and not pickets else 2.6))))
     for k in range(nposts + 1):
         t = k / nposts
         if gap and gap[0] < t < gap[1]:
             continue
+        if (skip_first and k == 0) or (skip_last and k == nposts):
+            continue        # the corner post already stands (previous run)
         c = p0 + d * t
         tilt = Vector((rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), 0))
         beam('belki', c - side * 0.05, c + tilt + Vector((0, 0, h + 0.25)), 0.28, 0.28)
@@ -377,9 +445,15 @@ def fence_run(p0, p1, h=2.4, step=1.15, m='drewno_stare', pickets=True, gap=None
         segs = [(0.0, 1.0)] if not gap else [(0.0, gap[0]), (gap[1], 1.0)]
         for a, b in segs:
             beam(m, p0 + d * a + side * 0.18 + Vector((0, 0, zz)),
-                 p0 + d * b + side * 0.18 + Vector((0, 0, zz + rng.uniform(-0.12, 0.12))), 0.16, 0.12, up=(0, 0, 1))
+                 p0 + d * b + side * 0.18 + Vector((0, 0, zz + rng.uniform(-0.12, 0.12))), 0.16, 0.12, up=(0, 0, 1),
+                 ends=not V3)
     if not pickets:
         return
+    if V3:      # dirt band along the foot of the pickets
+        segs = [(0.0, 1.0)] if not gap else [(0.0, gap[0]), (gap[1], 1.0)]
+        for a, b in segs:
+            beam('brud', p0 + d * a + side * 0.3 + Vector((0, 0, DIRT_H / 2)),
+                 p0 + d * b + side * 0.3 + Vector((0, 0, DIRT_H / 2)), 0.15, DIRT_H, up=(0, 0, 1), ends=False)
     n = int(L / step)
     for k in range(n):
         t = (k + 0.5) / n
@@ -429,10 +503,11 @@ def s_ogrodek():
     patch('trawa', 5.8, 5.6, 0.02, 12)
     bx('grzadka', -4.6, 4.6, -3.6, 4.4, 0.0, 0.12)
     # fence: 10 x 9, gate gap in the front
-    fence_run((-5.0, -4.2, 0), (5.0, -4.2, 0), gap=(0.38, 0.6))
-    fence_run((5.0, -4.2, 0), (5.0, 4.9, 0))
-    fence_run((5.0, 4.9, 0), (-5.0, 4.9, 0), pickets=False)
-    fence_run((-5.0, 4.9, 0), (-5.0, -4.2, 0), pickets=False)
+    st = 1.32 if V3 else 1.15
+    fence_run((-5.0, -4.2, 0), (5.0, -4.2, 0), gap=(0.38, 0.6), step=st)
+    fence_run((5.0, -4.2, 0), (5.0, 4.9, 0), step=st, skip_first=V3)
+    fence_run((5.0, 4.9, 0), (-5.0, 4.9, 0), pickets=False, skip_first=V3)
+    fence_run((-5.0, 4.9, 0), (-5.0, -4.2, 0), pickets=False, skip_first=V3, skip_last=V3)
     # gate swung inwards
     gx = -5.0 + 10 * 0.38
     with frame(xform((gx, -4.0, 0), (0, 0, 0.9))):
@@ -455,7 +530,7 @@ def s_ogrodek():
     for xx in (-0.05, 1.05):
         for k in range(7):
             y = -2.4 + k * 1.0 + rng.uniform(-0.08, 0.08)
-            tuft('lisc_jasny' if k % 2 else 'lisc', xx, y, 0.85, 3, z=0.5)
+            tuft('lisc_jasny' if k % 2 else 'lisc', xx, y, 0.85, 2 if V3 else 3, z=0.5)
             if (k + int(xx > 0.5)) % 4 == 0:
                 box('marchew', (xx + 0.15, y - 0.12, 0.52), (0.22, 0.22, 0.12), (0.3, 0.2, 0.4))
     # side bed with flowers along the back fence (colour accent)
@@ -476,8 +551,8 @@ def s_ogrodek():
                  0.14, 0.05)
         for sx in (-1, 1):
             sh = Vector((sx * 0.5, 0, 3.95))
-            el = Vector((sx * 1.25, -0.15, 3.35))
-            hd = Vector((sx * 1.55, -0.25, 2.55))
+            el = Vector((sx * 1.25, -0.15, 3.35)) if not V3 else Vector((sx * 0.85, -0.12, 3.15))
+            hd = Vector((sx * 1.55, -0.25, 2.55)) if not V3 else Vector((sx * 0.98, -0.2, 2.25))
             beam('tkanina_br', sh, el, 0.42, 0.42)
             beam('tkanina_br', el, hd, 0.36, 0.36)
             for j in range(2):
@@ -512,9 +587,14 @@ def s_studnia():
     # windlass with rope, crank on +x
     tube('drewno', (-(R + 0.05), 0, 4.2), (R + 0.05, 0, 4.2), 0.24, 7)
     tube('lina', (-0.7, 0, 4.2), (0.5, 0, 4.2), 0.31, 7, caps=False)
-    tube('zelazo', (R, 0, 4.2), (R + 0.7, 0, 4.2), 0.06, 4)
-    beam('zelazo', (R + 0.7, 0, 4.2), (R + 0.7, -0.15, 3.35), 0.1, 0.1, up=(1, 0, 0))
-    tube('drewno', (R + 0.7, -0.15, 3.35), (R + 1.15, -0.15, 3.35), 0.08, 5)
+    if not V3:
+        tube('zelazo', (R, 0, 4.2), (R + 0.7, 0, 4.2), 0.06, 4)
+        beam('zelazo', (R + 0.7, 0, 4.2), (R + 0.7, -0.15, 3.35), 0.1, 0.1, up=(1, 0, 0))
+        tube('drewno', (R + 0.7, -0.15, 3.35), (R + 1.15, -0.15, 3.35), 0.08, 5)
+    else:       # short stub, the arm drops forward-down, handle parallel to the axle
+        tube('zelazo', (R, 0, 4.2), (R + 0.5, 0, 4.2), 0.06, 4)
+        beam('zelazo', (R + 0.5, 0, 4.2), (R + 0.5, -0.75, 3.6), 0.1, 0.1, up=(1, 0, 0))
+        tube('drewno', (R + 0.5, -0.75, 3.6), (R + 0.95, -0.75, 3.6), 0.08, 5)
     tube('lina', (0.1, -0.28, 4.1), (0.1, -0.28, 2.75), 0.04, 4, caps=False)
     bucket(0.1, -0.28, 2.05, 0.38, 0.65)
     # second bucket on the rim + a trough and pail by the well
@@ -700,20 +780,47 @@ def s_woz():
             # back board
             bx('deski_ciemne', 2.9, 3.05, -1.45, 1.45, 0.25, 0.95)
             # hay load
-            for (x, y, z, r, s) in ((-1.6, 0.0, 1.4, 1.7, (1.3, 1.25, 0.85)), (0.6, 0.15, 1.55, 1.9, (1.3, 1.15, 0.9)),
-                                    (2.2, -0.1, 1.3, 1.5, (1.0, 1.2, 0.8)), (0.0, 0.0, 2.5, 1.3, (1.5, 1.0, 0.7))):
-                sphere('siano', (x, y, z), r, 1, s, (0, 0, rng.uniform(0, 3)), lumpy=0.12)
-            for k in range(8):       # loose wisps
-                x = rng.uniform(-2.6, 2.6)
-                y = rng.choice((-1, 1)) * rng.uniform(1.6, 2.0)
-                beam('slomka', (x, y, 1.4), (x + jitter(0.4), y * 1.08, 0.7), 0.12, 0.04)
+            if not V3:
+                for (x, y, z, r, s) in ((-1.6, 0.0, 1.4, 1.7, (1.3, 1.25, 0.85)), (0.6, 0.15, 1.55, 1.9, (1.3, 1.15, 0.9)),
+                                        (2.2, -0.1, 1.3, 1.5, (1.0, 1.2, 0.8)), (0.0, 0.0, 2.5, 1.3, (1.5, 1.0, 0.7))):
+                    sphere('siano', (x, y, z), r, 1, s, (0, 0, rng.uniform(0, 3)), lumpy=0.12)
+                for k in range(8):       # loose wisps
+                    x = rng.uniform(-2.6, 2.6)
+                    y = rng.choice((-1, 1)) * rng.uniform(1.6, 2.0)
+                    beam('slomka', (x, y, 1.4), (x + jitter(0.4), y * 1.08, 0.7), 0.12, 0.04)
+            else:
+                # one soft mound (low noise, flattened) + a smaller crown: reads as hay, not as rocks
+                sphere('siano_jasne', (0.1, 0.0, 1.3), 1.0, 2, (3.15, 1.9, 1.0), lumpy=0.035)
+                sphere('siano_jasne', (-0.2, 0.05, 2.0), 1.0, 1, (2.5, 1.45, 0.62), (0, 0, 0.12), lumpy=0.04)
+                # 14 straw blades poking out of the edges (sides, ends, top), lighter straw
+                for k in range(14):
+                    if k < 8:
+                        x = -2.6 + (k // 2) * 1.6 + jitter(0.3)
+                        y = (1 if k % 2 else -1) * rng.uniform(1.75, 1.95)
+                        z = rng.uniform(1.3, 2.1)
+                        p = Vector((x, y, z))
+                        q = p + Vector((jitter(0.25), (1 if y > 0 else -1) * rng.uniform(0.45, 0.7), rng.uniform(-0.45, 0.1)))
+                    elif k < 12:
+                        sx_ = 1 if k % 2 else -1
+                        p = Vector((sx_ * rng.uniform(2.7, 3.0), jitter(1.1), rng.uniform(1.2, 1.9)))
+                        q = p + Vector((sx_ * rng.uniform(0.45, 0.7), jitter(0.3), rng.uniform(-0.4, 0.1)))
+                    else:
+                        p = Vector((jitter(1.2), jitter(0.6), rng.uniform(2.7, 2.95)))
+                        q = p + Vector((jitter(0.5), jitter(0.5), rng.uniform(0.4, 0.6)))
+                    beam('slomka_jasna', p, q, 0.09, 0.035)
         # wheels on the axle (axle at bed underside)
         for sy in (-1, 1):
             wheel((0.0, sy * 1.95, R), 'y', R, 0.3, 8)
         tube('belki', (0, -2.1, R), (0, 2.1, R), 0.16, 6)
     # hay dropped on the ground + pitchfork leaning on the wheel
     for x, y in ((-2.6, -2.9), (1.8, -3.2)):
-        sphere('siano', (x, y, 0.0), 0.7, 1, (1.4, 1.0, 0.5), lumpy=0.15)
+        sphere('siano_jasne' if V3 else 'siano', (x, y, 0.0), 0.7, 1, (1.4, 1.0, 0.5 if not V3 else 0.32),
+               lumpy=0.15 if not V3 else 0.06)
+        if V3:
+            for k in range(3):
+                a = rng.uniform(0, 6.28)
+                pp = Vector((x + 0.7 * math.cos(a), y + 0.5 * math.sin(a), 0.08))
+                beam('slomka_jasna', pp, pp + Vector((0.5 * math.cos(a), 0.4 * math.sin(a), 0.05)), 0.09, 0.035)
     base = Vector((4.9, -1.6, 0.0))
     topp = Vector((3.5, -0.4, 3.9))
     beam('drewno', base, topp, 0.12, 0.12)
@@ -967,11 +1074,18 @@ def s_golebnik():
             sphere(m, (0.32, 0, 0.45), 0.14, 0)
             box('dziob', (0.47, 0, 0.43), (0.1, 0.05, 0.05))
             box(m, (-0.42, 0, 0.18), (0.36, 0.22, 0.05), (0, 0.25, 0))
-    pigeon(0.6, -0.35, Z0 + 4.45, 0.4)
-    pigeon(-0.8, 0.3, Z0 + 4.35, 2.8, 'pioro_jasne')
-    pigeon(0.0, -1.3, Z0 + 0.69, -1.57)
-    pigeon(1.4, -2.0, 0.0, 2.2)
-    pigeon(-1.6, -2.6, 0.0, 0.8, 'pioro_jasne')
+    if not V3:
+        pigeon(0.6, -0.35, Z0 + 4.45, 0.4)
+        pigeon(-0.8, 0.3, Z0 + 4.35, 2.8, 'pioro_jasne')
+        pigeon(0.0, -1.3, Z0 + 0.69, -1.57)
+        pigeon(1.4, -2.0, 0.0, 2.2)
+        pigeon(-1.6, -2.6, 0.0, 0.8, 'pioro_jasne')
+    else:       # only two, x1.5, sitting on the ridge in profile (readable silhouettes against the sky)
+        ridge = Z0 + 3.0 + 1.6 + 0.06 + 0.12
+        with frame(xform((0.35, 0.0, ridge), (0, 0, 0.15), (1.5, 1.5, 1.5))):
+            pigeon(0, 0, 0, 0)
+        with frame(xform((-0.75, 0.0, ridge), (0, 0, math.pi - 0.2), (1.5, 1.5, 1.5))):
+            pigeon(0, 0, 0, 0, 'pioro_jasne')
     for k in range(5):
         box('slomka', (rng.uniform(-2.6, 2.6), rng.uniform(-3.4, -1.4), 0.05), (0.12, 0.12, 0.05))
     for x, y in ((-3.6, 1.8), (3.4, 2.4), (-2.8, -3.4), (3.8, -2.0)):
@@ -1229,6 +1343,9 @@ def s_ognisko():
         tuft('trawa', x, y, 0.9, 4)
 
 
+HOLE_X = 0.375
+
+
 def s_kurnik():
     """Chicken coop on short stilts with a ramp and a nest box, a wattle-fenced run and three hens."""
     patch('ziemia', 5.6, 5.4, 0.03, 12)
@@ -1242,9 +1359,14 @@ def s_kurnik():
         for k in range(5):      # vertical battens on the front
             x = -1.5 + k * 0.75
             bx('belki', x - 0.08, x + 0.08, -1.3, -1.2, 1.4, 3.9)
-        box('sadza', (0.6, -1.24, 2.0), (0.8, 0.06, 1.0))            # pop hole
-        box('belki', (0.6, -1.3, 2.55), (1.1, 0.1, 0.12))
-        box('sadza', (-0.9, -1.24, 3.2), (0.7, 0.06, 0.45))           # vent
+        if not V3:
+            box('sadza', (0.6, -1.24, 2.0), (0.8, 0.06, 1.0))            # pop hole
+            box('belki', (0.6, -1.3, 2.55), (1.1, 0.1, 0.12))
+            box('sadza', (-0.9, -1.24, 3.2), (0.7, 0.06, 0.45))           # vent
+        else:       # hole and vent sit between battens; the lintel tucks behind them (no + anywhere)
+            box('sadza', (HOLE_X, -1.23, 2.0), (0.5, 0.06, 1.0))
+            box('belki', (HOLE_X, -1.25, 2.56), (0.7, 0.08, 0.12))
+            box('sadza', (-1.125, -1.23, 3.2), (0.48, 0.06, 0.4))
         gable_roof(0, 0, 3.8, 2.6, 3.9, 1.6, 'dachowka', over=0.45, thick=0.16, along='x')
         for sx in (-1, 1):
             prism('deski_ciemne', [(-1.3, 0), (1.3, 0), (0, 1.55)], 0.1, (sx * 1.85, 0, 3.9), (0, 0, math.pi / 2))
@@ -1252,7 +1374,8 @@ def s_kurnik():
         bx('deski', 1.9, 2.9, -0.8, 0.8, 1.8, 2.8, bottom=True)
         prism('dach', [(-0.9, 0), (0.9, 0), (0.9, 0.25), (-0.9, 0.55)], 1.2, (2.4, 0.0, 2.8), (0, 0, math.pi / 2))
         # ramp with cleats
-        a, b = Vector((0.6, -1.35, 1.4)), Vector((0.6, -3.4, 0.0))
+        rx_ = HOLE_X if V3 else 0.6
+        a, b = Vector((rx_, -1.35, 1.4)), Vector((rx_, -3.4, 0.0))
         beam('deski', a, b, 0.7, 0.08, up=(0, -0.6, 1))
         for k in range(1, 5):
             p = a + (b - a) * (k / 5)
@@ -1273,7 +1396,7 @@ def s_kurnik():
     # hens: body, head, comb, tail, legs (~70 tris)
 
     def hen(x, y, yaw, m='pioro_jasne'):
-        with frame(xform((x, y, 0), (0, 0, yaw))):
+        with frame(xform((x, y, 0), (0, 0, yaw), (1.4, 1.4, 1.4) if V3 else None)):
             sphere(m, (0, 0, 0.75), 0.48, 1, (1.25, 0.85, 0.95))
             sphere(m, (0.48, 0, 1.25), 0.24, 0)
             box('kwiaty_cz', (0.5, 0, 1.52), (0.24, 0.06, 0.16))
@@ -1303,6 +1426,10 @@ SCENES = {
           ('deszczowka', 'Beczki z deszczówką', s_deszczowka), ('koziol', 'Kozioł z piłą', s_koziol),
           ('kwiaty', 'Stragan z kwiatami', s_kwiaty), ('warsztat', 'Warsztat pod chmurą', s_warsztat),
           ('ognisko', 'Ognisko z kociołkiem', s_ognisko), ('kurnik', 'Kurnik z wybiegiem', s_kurnik)],
+    '3': [('studnia', 'Studnia na korbę', s_studnia), ('pranie', 'Sznury z praniem', s_pranie),
+          ('drewno', 'Stos drewna z pniakiem', s_drewno), ('ogrodek', 'Ogródek ze strachem', s_ogrodek),
+          ('woz', 'Wóz z sianem', s_woz), ('golebnik', 'Gołębnik', s_golebnik),
+          ('warsztat', 'Warsztat pod płótnem', s_warsztat), ('kurnik', 'Kurnik z wybiegiem', s_kurnik)],
 }[VAR]
 
 SPACING = 18.0

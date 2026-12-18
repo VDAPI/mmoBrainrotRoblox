@@ -64,3 +64,39 @@ wzorca, nie budować od nowa.
 `build.py`, `karta.py`, `v1.glb`, `v2.glb`, `v1_1..3.png`, `v2_1..3.png` (1: 3/4 z ulicy, 2: z drugiej strony,
 3: z góry), `v1_karta.jpg`, `v2_karta.jpg`. Pojedyncze kadry scenek (`cells/`) nie są commitowane (`.gitignore`),
 odtwarza je `--render cells`.
+
+## v3: jeden zestaw 8 najlepszych scenek (v1 + v2) z poprawkami krytyka
+`python3 art/zespol/miasto/zapelniacze/build.py --variant 3 [--render 1,2,3,cells]`, montaż `karta.py 3`.
+**Do gry bierzemy `v3.glb`** (v1/v2 zostają jako źródło; ich geometria się nie zmieniła, poprawki działają tylko przy
+`--variant 3`). Układ GLB, pivoty, kolizje i zasady jak wyżej; v3 nie ma żadnego PointLight (bez latarni i ogniska).
+
+| scenka (`city_fill_…`) | skąd | trójkąty | siatki | obwiednia X × Z | wys. |
+|---|---|---|---|---|---|
+| studnia | v1 | 753 | 16 | −5.6..5.1 × −5.0..3.8 | 7.2 |
+| pranie | v1 | 1018 | 15 | −5.7..5.8 × −3.4..3.5 | 6.8 |
+| drewno | v1 | 1208 | 11 | −5.7..5.9 × −5.1..4.4 | 5.0 |
+| ogrodek | v1 | 1494 | 21 | −5.6..5.7 × −5.9..5.3 | 6.2 |
+| woz | v1, poprawiony | 1210 | 12 | −5.6..5.0 × −4.5..4.5 | 5.3 |
+| golebnik | v2 | 796 | 18 | −5.3..4.8 × −4.1..4.6 | 12.7 |
+| warsztat (Warsztat pod płótnem) | v2 | 1028 | 13 | −5.9..5.5 × −5.3..4.8 | 5.6 |
+| kurnik | v2 | 1381 | 19 | −5.9..5.3 × −5.2..5.1 | 5.7 |
+
+Razem 8888 trójkątów, 125 siatek, 0 obrazów w GLB.
+
+Zmiany względem v1/v2:
+- Łaty podłoża: 14+ wierzchołków, promień każdego ±15–20 % (gładki szum + losowo), obrys skalowany do 12 × 12 (bez
+  przycinania na prostą); ciemniejszy pierścień 0.4 studa na brzegu (`*_trawa_ciemna__Grass`, `*_ziemia_ciemna__Ground`,
+  `*_bruk_ciemny__Cobblestone`, 4 mm niżej niż środek łaty); szare łaty bruku 30 % mniejsze (studnia, gołębnik).
+- Brud: `<scenka>_brud__Wood` (#2E251D, 1 siatka na scenkę) na dolnych 0.3 studa każdego drewnianego słupka, nogi, deski,
+  beczki, koryta i pniaka stojącego na ziemi, plus pas wzdłuż stóp sztachet.
+- Wóz: siano `siano_jasne` #C8AB60 (było #A08C55), jedna niska kopa + mniejsza czapa zamiast 4 kulistych brył, 14 źdźbeł
+  `slomka_jasna` #D4BA72 na bokach, końcach i czubku; kupki siana na ziemi płaskie, z 3 źdźbłami każda.
+- Kurnik: otwór między listwami (x = 0.375), nadproże 0.7 schowane za listwami, trap pod otworem; okienko też między
+  listwami; kury ×1.4.
+- Gołębnik: zostały 2 gołębie ×1.5 na kalenicy (profilem do ulicy); usunięte z ziemi i ten z półki.
+- Krzyże: strach na wróble ma ręce opuszczone wzdłuż płaszcza (łokieć 3.15, dłoń 2.25); korba studni ma krótki czop
+  (0.5) i ramię opadające do przodu, więc na słupie nie zostaje „+”; płoty to sztachety, plecionka i drabina wozu bez
+  przedłużeń za słupki. Ogródek: narożne słupki nie są dublowane, rzadsze sztachety (krok 1.32), żeby zmieścić brud w
+  1500 tr.
+
+Pliki v3: `v3.glb`, `v3_1..3.png`, `v3_karta.jpg` (siatka 4 × 2 z nazwami).

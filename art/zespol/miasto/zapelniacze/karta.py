@@ -1,6 +1,6 @@
 """Montage card for miasto.zapelniacze: 4 x 2 grid of the scene renders with names (1920 x 1080).
 
-    python3 art/zespol/miasto/zapelniacze/karta.py 1|2
+    python3 art/zespol/miasto/zapelniacze/karta.py 1|2|3
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -14,6 +14,9 @@ NAMES = {
     '2': [('pasieka', 'Pasieka'), ('golebnik', 'Gołębnik'), ('deszczowka', 'Beczki z deszczówką'),
           ('koziol', 'Kozioł z piłą'), ('kwiaty', 'Stragan z kwiatami'), ('warsztat', 'Warsztat pod chmurą'),
           ('ognisko', 'Ognisko z kociołkiem'), ('kurnik', 'Kurnik z wybiegiem')],
+    '3': [('studnia', 'Studnia na korbę'), ('pranie', 'Sznury z praniem'), ('drewno', 'Stos drewna z pniakiem'),
+          ('ogrodek', 'Ogródek ze strachem'), ('woz', 'Wóz z sianem'), ('golebnik', 'Gołębnik'),
+          ('warsztat', 'Warsztat pod płótnem'), ('kurnik', 'Kurnik z wybiegiem')],
 }[V]
 W, H, TOP = 1920, 1080, 56
 CW, CH = W // 4, (H - TOP) // 2
