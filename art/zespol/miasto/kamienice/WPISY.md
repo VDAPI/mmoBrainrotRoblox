@@ -1,4 +1,4 @@
-# miasto.kamienice (R10): kamienice mieszczan, zestaw 3 domów, wersje v1 i v2
+# miasto.kamienice (R10): kamienice mieszczan, zestaw 3 domów, wersje v1, v2 i v3
 
 Jeden skrypt `build.py` robi cały zestaw: `python3 build.py v1` → `v1.glb`, `python3 build.py v1 render N` → `v1_N.png`
 (1 front 3/4 wieczorem, 2 tył/bok, 3 kamera gry z góry), `python3 build.py v1 karta` → `v1_karta.jpg` (1280 × 1080).
@@ -53,3 +53,28 @@ latarnie, kamienne obramienia okien z kluczem, bonie, gzymsy, czerwona dachówka
   dla nich nic dokładać. Wnętrza nie ma: obrys parteru i pięter to pełne bryły.
 - Materiał dachu to `ClayRoofTiles` (jak `Logic/TownGen/Palette.tiles`). Jeśli importer przyjmuje tylko starsze
   materiały, zmień na `Slate`.
+
+## v3 „Mur pruski, poprawka” (v1 po krytyku, średnia 3.6)
+`python3 build.py v3` (+ `render 1..3`, `karta`); te same osie, pivoty, wymiary, drzwi i wpisy do `Data/Kit` co v1
+(drzwi 3f −1.8, 2f +1.8, wąska −0.85). Boki dalej równo ±6.02 / ±4.02: na ścianach szczytowych nic nie wystaje
+(okna boczne bez parapetów, okap dachu kończy się na licu).
+1. **Bez krzyży**: każde okno ma dwa pionowe szczebliny na u ± w/6, bez poprzeczki (piętra, szczyty, facjata, okienko
+   parteru); wykusz wąskiej bez poprzeczki; drzwi: dwie linie desek zamiast jednej (z okuciami siatka, nie krzyż).
+   Szczyt 3f: słupki przy drzwiczkach strychu kończą się pod jętką, jętka opiera się o kolejne słupki; szczyt wąskiej:
+   słupki wewnętrzne kończą się na ryglu, słupki okienka stoją na nim. Żaden słupek nie przechodzi przez rygiel.
+2. **Tynk każdego domu inny** (luminancja): 3f kremowy #D8CCAE (0.61), 2f jasna ochra #CFB27A (0.47, −24 %), wąska
+   szaroniebieska #9AA3A9 (0.36, −23 %; ciemniej niż #A9B0B4 z notatki, żeby różnica do ochry była ≥ 15 %). Nad
+   podwalinami i ryglami pas brudu 0.5 studa (siatka `tynk_brud__Plaster`, tynk × 0.82). Na okapie dachu pas dachówki
+   0.85 studa w kolorze `dachowka_listwy` = dachówka × 0.85.
+3. **Boki i tył pięter w ramie**: słupy co ≤ 2.5 studa, zastrzały `/` przed środkiem ściany i `\` za nim, w środkowym
+   polu para mieczy „V”; okna: 3f 1 (1. piętro) i 2 (2. piętro) na bok, 2f 2 na bok, wąska 1 na bok; tył też w siatce.
+   Zastrzały w v3 bez niewidocznych końców i tylnej ściany (6 tr. zamiast 12). Z tyłu parteru zdjęte narożne bonie
+   (prościej z tyłu, trójkąty poszły na boki).
+- Siatka `zloto` w 3f i 2f zniknęła (kwiaty i but szewca czerwone), bo pas brudu zajął jej miejsce w limicie 14 siatek.
+- Render 2 w v3 z tyłu po lewej (widać ramę lewego boku 3f).
+
+| Dom | v3 trójkąty / siatki | najwyższy punkt |
+|---|---|---|
+| city_townhouse_3f | 2819 / 14 | 30.0 |
+| city_townhouse_2f | 2318 / 14 | 23.0 |
+| city_townhouse_narrow | 1806 / 14 | 25.4 |

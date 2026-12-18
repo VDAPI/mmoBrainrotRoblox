@@ -10,6 +10,7 @@ Two ideas for the whole set from one script:
      carved brackets, red clay tiles. 3f: front gable with a hoist beam and loading door, two jetties. 2f: eaves to
      the street with a big wall dormer (facjata) and the shoemaker's hanging sign. Narrow: very steep half-hipped
      gable and an oriel on a stone corbel.
+  v3: v1 corrected after the critic (no window crosses, own plaster per house, framed sides and backs).
   v2 "Rynek": plastered masonry townhouses of a market square: a continuous arcade (podcienie) on the ground floor
      with lit shop fronts inside, stone window surrounds, quoins and cornices, red tiles. 3f: tall crow-stepped front
      gable and the hanging sign on the arcade. 2f: eaves to the street with a crow-stepped wall dormer. Narrow: a
@@ -29,8 +30,9 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('v1', 'v2') else 'v1'
+VERSION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('v1', 'v2', 'v3') else 'v1'
 V2 = VERSION == 'v2'
+V3 = VERSION == 'v3'   # v3 = v1 corrected after the critic: no crosses, own plaster per house, framed sides
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'glb'
 
 if MODE == 'karta':
@@ -76,9 +78,20 @@ PAL = {
     'Flower': ('#B5524A', 'kwiaty__SmoothPlastic', 0.8),
     'Leaf': ('#3F6136', 'liscie__SmoothPlastic', 0.9),
     'Gold': ('#D9B44A', 'zloto__SmoothPlastic', 0.45),
+    'Dirt': ('#B0A68E', 'tynk_brud__Plaster', 0.97),
 }
 # v2: each house its own plaster tone (broken whites of a market row), all within the palette's plaster family
 PLASTER_V2 = {'t3f': '#CFC7B6', 't2f': '#C6B9A0', 'tnw': '#BDB8AC'}
+
+# v3: each house its own plaster, luminance at least 15 % apart (cream / light ochre / muted blue-grey); the grime band
+# above the rails is the same plaster two tones darker, the tile eave course 15 % darker than the tiles
+PLASTER_V3 = {'t3f': '#D8CCAE', 't2f': '#CFB27A', 'tnw': '#9AA3A9'}
+
+
+def shade(h, f):
+    h = h.lstrip('#')
+    return '#' + ''.join('%02X' % int(round(int(h[i:i + 2], 16) * f)) for i in (0, 2, 4))
+
 
 MATS = {}
 
@@ -90,6 +103,12 @@ def get_mat(house, key):
     col, mesh, rough = PAL[key]
     if V2 and key == 'Plaster':
         col = PLASTER_V2[house]
+    if V3 and key == 'Plaster':
+        col = PLASTER_V3[house]
+    if V3 and key == 'Dirt':
+        col = shade(PLASTER_V3[house], 0.82)
+    if V3 and key == 'RoofS':
+        col = shade(PAL['Roof'][0], 0.85)
     m = bpy.data.materials.new('%s_%s' % (house, mesh.split('__')[0]))
     m.use_nodes = True
     b = m.node_tree.nodes.get('Principled BSDF')
@@ -111,6 +130,8 @@ CUR = ['t3f']
 
 
 def bmf(m):
+    if V3 and m == 'Gold' and CUR[0] in ('t3f', 't2f'):
+        m = 'Flower'   # v3: the grime band needs a mesh slot; flowers and the boot sign go red instead of gold
     k = (CUR[0], m)
     if k not in BMS:
         BMS[k] = bmesh.new()
@@ -267,6 +288,10 @@ def pane(F, u, w, z0, z1, lit, v=0.04):
 
 
 def cross(F, u, w, z0, z1, v1=0.14):
+    if V3:   # two vertical mullions, no transom: never a cross in a window
+        for s in (-1, 1):
+            lbox(F, u + s * w / 6 - 0.07, u + s * w / 6 + 0.07, 0.0, v1, z0, z1, 'Wood', top=False, bottom=False)
+        return
     lbox(F, u - 0.07, u + 0.07, 0.0, v1, z0, z1, 'Wood')
     zt = z0 + (z1 - z0) * 0.62
     lbox(F, u - w / 2, u + w / 2, 0.0, v1, zt - 0.07, zt + 0.07, 'Wood')
@@ -315,7 +340,13 @@ def plank_door(F, u, w, h, arch, v_face=0.0, straps=True):
         for zz in (0.9, h - (w / 2 if arch else 0) - 0.6):
             lbox(F, u - w / 2 + 0.05, u + w / 2 - 0.05, v_face, v_face + 0.06, zz - 0.11, zz + 0.11, 'Metal')
         lbox(F, u + w / 4 - 0.12, u + w / 4 + 0.12, v_face, v_face + 0.14, 2.6, 3.0, 'Metal')
-        lbox(F, u - 0.04, u + 0.04, v_face, v_face + 0.05, 0.3, h - 0.3 if not arch else h - 0.25, 'Wood')
+        if V3:   # plank joints as two lines (with the straps a grid of planks, not a cross)
+            for s in (-1, 1):
+                lbox(F, u + s * w / 6 - 0.04, u + s * w / 6 + 0.04, v_face, v_face + 0.05, 0.3,
+                     h - 0.3 if not arch else h - 0.25 - (w / 2 - math.sqrt(max(0.0, (w / 2) ** 2 - (w / 6) ** 2))),
+                     'Wood', top=False, bottom=False)
+        else:
+            lbox(F, u - 0.04, u + 0.04, v_face, v_face + 0.05, 0.3, h - 0.3 if not arch else h - 0.25, 'Wood')
 
 
 def voussoirs(F, u, r_in, r_out, spring, v0, v1, n, m_a, m_b, key=0.25):
@@ -406,12 +437,18 @@ def roof_side(c_axis, a_axis, origin, h, ze, zr, a0, a1, side, th=0.42, strips=8
         zz = zr - (zr - ze) * d1 / h
         if strip_z_max is not None and zz > strip_z_max:
             continue
+        if V3 and d1 > h - 0.95:
+            continue
         if strip_z_max is not None:
             aa0 = a0 + 0.05
         else:
             aa0 = a0
         Q = [P(d0, aa0, 0.0), P(d0, a1, 0.0), P(d1, a1, 0.0), P(d1, aa0, 0.0)]
         Q2 = [q + nrm * 0.13 for q in Q]
+        hexa(Q + Q2, 'RoofS', skip=(0,))
+    if V3:   # eave course: a darker band of tiles along the whole eave
+        Q = [P(h - 0.85, a0), P(h - 0.85, a1), P(h - 0.12, a1), P(h - 0.12, a0)]
+        Q2 = [q + nrm * 0.15 for q in Q]
         hexa(Q + Q2, 'RoofS', skip=(0,))
     return P, nrm
 
@@ -420,7 +457,35 @@ def roof_side(c_axis, a_axis, origin, h, ze, zr, a0, a1, side, th=0.42, strips=8
 GF = 6.5
 
 
-def tf_wall(F, u0, u1, z0, z1, wins, corners=(True, True), braces=True, tv=0.18, seed=0, mid_rail=True):
+def wall_brace(F, p0, p1, w, tv):
+    """Diagonal brace lying on a wall (frame F, points (u, z)): front and edges only, its ends sit in posts / rails."""
+    d = Vector((p1[0] - p0[0], p1[1] - p0[1])).normalized()
+    n = Vector((-d.y, d.x)) * (w / 2)
+    P = []
+    for (u, z) in (p0, p1):
+        for (sn, v) in ((-1, 0.0), (1, 0.0), (1, tv), (-1, tv)):
+            P.append(F @ Vector((u + n.x * sn, v, z + n.y * sn)))
+    hexa(P, 'Wood', skip=(0, 1, 2))
+
+
+def grid_posts(u0, u1, wins, pw=0.32, step=2.5):
+    """Extra posts so that no panel between corner / window posts is wider than `step` (v3 sides and backs)."""
+    hard = [u0 + pw / 2, u1 - pw / 2]
+    for (u, w, a, b) in wins:
+        hard += [u - w / 2 - pw / 2, u + w / 2 + pw / 2]
+    hard = sorted(hard)
+    win_spans = [(u - w / 2 - 0.01, u + w / 2 + 0.01) for (u, w, a, b) in wins]
+    out = []
+    for pa, pb in zip(hard, hard[1:]):
+        if any(s0 <= (pa + pb) / 2 <= s1 for s0, s1 in win_spans):
+            continue
+        n = int(math.ceil((pb - pa) / step - 1e-6))
+        out += [pa + (pb - pa) * k / n for k in range(1, n)]
+    return out
+
+
+def tf_wall(F, u0, u1, z0, z1, wins, corners=(True, True), braces=True, tv=0.18, seed=0, mid_rail=True, pv=-0.15,
+            extra_posts=()):
     """Half-timbering of one storey on one wall (the plaster is the storey block behind, at v = 0):
     sill and head rails, corner and window posts, window sill / head rails, diagonal braces (never an X).
     wins: list of (u, w, wz0, wz1)."""
@@ -435,7 +500,9 @@ def tf_wall(F, u0, u1, z0, z1, wins, corners=(True, True), braces=True, tv=0.18,
         posts.append(u1 - pw / 2)
     for (u, w, a, b) in wins:
         posts += [u - w / 2 - pw / 2, u + w / 2 + pw / 2]
-    posts = sorted(posts)
+    posts = sorted(posts + list(extra_posts))
+    if V3:   # grime band on the plaster above the sill rail
+        quad(F, u0, u1, z0 + 0.38, z0 + 0.88, pv + 0.012, 'Dirt')
     merged = []
     for p in posts:
         if merged and p - merged[-1] < pw * 1.2:
@@ -467,18 +534,29 @@ def tf_wall(F, u0, u1, z0, z1, wins, corners=(True, True), braces=True, tv=0.18,
             else:
                 # middle panel: two short knee braces from the sill rail into the posts, like a 'V' opening up
                 zk = za + (zb - za) * 0.45
+                if V3:
+                    wall_brace(F, (mid - 0.15, za), (a, zk), 0.26, tv)
+                    wall_brace(F, (mid + 0.15, za), (b, zk), 0.26, tv)
+                    continue
                 beam(F @ Vector((mid - 0.15, tv / 2, za)), F @ Vector((a, tv / 2, zk)), 0.26, tv, 'Wood')
                 beam(F @ Vector((mid + 0.15, tv / 2, za)), F @ Vector((b, tv / 2, zk)), 0.26, tv, 'Wood')
+                continue
+            if V3:
+                wall_brace(F, p0, p1, 0.28, tv)
                 continue
             beam(F @ Vector((p0[0], tv / 2, p0[1])), F @ Vector((p1[0], tv / 2, p1[1])), 0.28, tv, 'Wood')
         elif mid_rail:
             zm = (za + zb) / 2 + r.uniform(-0.2, 0.2)
             lbox(F, a, b, 0.0, tv * 0.9, zm - 0.14, zm + 0.14, 'Wood')
+            if V3:
+                quad(F, a, b, zm + 0.14, zm + 0.64, pv + 0.012, 'Dirt')
 
 
-def upper_window(F, u, w, a, b, lit, shut=False, flower=False, seed=0, tv=0.18):
+def upper_window(F, u, w, a, b, lit, shut=False, flower=False, seed=0, tv=0.18, ledge=True):
     pane(F, u, w, a, b, lit)
     cross(F, u, w, a, b, v1=tv * 0.8)
+    if not ledge:   # party-wall side: nothing may stick out past the timbers
+        return
     if flower:
         flowerbox(F, u, w, a - 0.3, seed)
     else:
@@ -546,8 +624,9 @@ def gf_v1(W, yg, door_u, shop_u, shop_w, seed, small_win=None):
     Fb = frame((0, 8.0, 0), (-1, 0, 0), (0, 1, 0))
     pane(Fb, 0.0, 1.2, 2.4, 4.0, False, v=0.02)
     stone_frame(Fb, 0.0, 1.2, 2.4, 4.0, fw=0.25, d=0.18)
-    quoins(Fb, -W / 2, -1, 0.45, GF - 0.1, d=0.12)
-    quoins(Fb, W / 2, 1, 0.45, GF - 0.1, d=0.12)
+    if not V3:   # v3: the triangles go to the framed sides instead
+        quoins(Fb, -W / 2, -1, 0.45, GF - 0.1, d=0.12)
+        quoins(Fb, W / 2, 1, 0.45, GF - 0.1, d=0.12)
 
 
 def jetty_brackets(W, y_wall, y_out, z_top, us):
@@ -559,6 +638,9 @@ def jetty_brackets(W, y_wall, y_out, z_top, us):
 
 def side_and_back_storey(W, yf, z0, z1, seed, back_wins, side_win, lit_back=False):
     fr = frames(W, yf)
+    if V3:
+        side_back_v3(W, yf, z0, z1, seed, back_wins, side_win, lit_back)
+        return
     # sides: rails, two posts, braces; one small window high on each side
     L = abs(8.0 - yf)
     for key, sgn in (('L', 1), ('R', -1)):
@@ -579,6 +661,32 @@ def side_and_back_storey(W, yf, z0, z1, seed, back_wins, side_win, lit_back=Fals
         wins.append((u, 1.4, z0 + 1.6, z0 + 3.9))
         upper_window(F, u, 1.4, z0 + 1.6, z0 + 3.9, lit_back and k == 0, seed=seed + 5 + k)
     tf_wall(F, -W / 2, W / 2, z0, z1, wins, corners=(False, False), seed=seed + 3)
+
+
+def side_back_v3(W, yf, z0, z1, seed, back_wins, side_wins, lit_back):
+    """v3: full half-timber frame on the sides and the back: posts every ~2.5, '/' and '\\' braces, 1-2 windows."""
+    fr = frames(W, yf)
+    a, b = z0 + 1.6, z1 - 1.15
+    for key in ('L', 'R'):
+        F = fr[key]
+        u0, u1 = (yf, 8.0) if key == 'L' else (-8.0, -yf)
+        L = u1 - u0
+        # side_wins: number of windows; centred in the front and back thirds (mirrored on the right side)
+        fr_pos = {1: (0.3,), 2: (0.22, 0.7)}.get(side_wins, ())
+        wins = []
+        for k, f in enumerate(fr_pos):
+            uc = u0 + L * f if key == 'L' else u1 - L * f
+            wins.append((uc, 1.1, a, b))
+            upper_window(F, uc, 1.1, a, b, (seed + k + (key == 'R')) % 3 == 0, seed=seed + 20 + k, ledge=False)
+        tf_wall(F, u0, u1, z0, z1, wins, corners=(True, True), seed=seed + (1 if key == 'L' else 2), pv=0.03,
+                extra_posts=grid_posts(u0, u1, wins))
+    F = fr['B']
+    wins = []
+    for k, u in enumerate(back_wins):
+        wins.append((u, 1.4, z0 + 1.6, z0 + 3.9))
+        upper_window(F, u, 1.4, z0 + 1.6, z0 + 3.9, lit_back and k == 0, seed=seed + 5 + k)
+    tf_wall(F, -W / 2, W / 2, z0, z1, wins, corners=(False, False), seed=seed + 3,
+            extra_posts=grid_posts(-W / 2, W / 2, wins))
 
 
 def gable_tf(F, half, z0, zr_at, items, seed, posts_u=()):
@@ -606,7 +714,8 @@ def house_3f_v1():
             lit = (seed + k) % 3 != 1
             upper_window(F, u, w, aa, bb_, lit, shut=(k != 1), flower=flw and k != 1, seed=seed + k)
         tf_wall(F, -W / 2, W / 2, za, zb, wins, seed=seed)
-        side_and_back_storey(W, yf, za, zb, seed + 7, back_wins=(-2.6, 2.6), side_win=(yf == y2), lit_back=(yf == y1))
+        side_and_back_storey(W, yf, za, zb, seed + 7, back_wins=(-2.6, 2.6), side_win=((2 if yf == y2 else 1) if V3 else (yf == y2)),
+                             lit_back=(yf == y1))
     jetty_brackets(W, y1, y2, z2, (-5.4, 5.4))
     # roof: ridge along y, gable to the street with a deep overhang
     yfr, ybk = y2 - 1.3, 8.6
@@ -619,7 +728,12 @@ def house_3f_v1():
     k = (zr - ze) / (W / 2)
     zr_at = lambda u: zr - k * abs(u)
     prism(Fg, [(-half, ze), (half, ze), (0.0, zr - 0.2)], -0.15, 0.0, 'Plaster', back=False)
-    gable_tf(Fg, half, ze, zr_at, None, 60, posts_u=(-3.9, -2.2, -0.95, 0.95, 2.2, 3.9))
+    if V3:   # the door posts stop under the collar, the collar ends in the next posts: no post crosses a rail
+        gable_tf(Fg, half, ze, zr_at, None, 60, posts_u=(-3.9, -2.2, 2.2, 3.9))
+        for s in (-1, 1):
+            lbox(Fg, s * 0.95 - 0.16, s * 0.95 + 0.16, 0.0, 0.18, ze + 0.36, ze + 3.9, 'Wood', top=False, bottom=False)
+    else:
+        gable_tf(Fg, half, ze, zr_at, None, 60, posts_u=(-3.9, -2.2, -0.95, 0.95, 2.2, 3.9))
     for u in (-3.05, 3.05):
         pane(Fg, u, 1.1, ze + 0.9, ze + 2.5, u < 0)
         cross(Fg, u, 1.1, ze + 0.9, ze + 2.5, v1=0.12)
@@ -628,7 +742,8 @@ def house_3f_v1():
     lbox(Fg, -0.95, 0.95, 0.0, 0.2, ze + 3.4, ze + 3.7, 'Wood')
     lbox(Fg, -0.8, 0.8, 0.0, 0.2, ze + 0.36, ze + 0.5, 'Wood')
     lbox(Fg, -0.4, 0.4, 0.0, 0.15, ze + 4.9, ze + 6.0, 'Glow')        # small attic light under the apex
-    lbox(Fg, -1.95, 1.95, 0.0, 0.18, ze + 3.9, ze + 4.2, 'Wood')      # collar
+    cl = 2.04 if V3 else 1.95
+    lbox(Fg, -cl, cl, 0.0, 0.18, ze + 3.9, ze + 4.2, 'Wood')      # collar
     for s in (-1, 1):   # bargeboards along the rake, under the roof edge
         beam((s * (W / 2 - 0.15), yfr + 0.25, ze - 0.1), (0.0, yfr + 0.25, zr - 0.25), 0.3, 0.55, 'Wood', up=(0, 1, 0))
     # hoist beam with rope, pulley and hook
@@ -660,7 +775,7 @@ def house_2f_v1():
     for k, (u, w, aa, bb_) in enumerate(wins):
         upper_window(F, u, w, aa, bb_, k in (0, 2, 3), shut=k in (0, 3), flower=k in (1, 2), seed=80 + k)
     tf_wall(F, -W / 2, W / 2, z1, z2, wins, seed=81)
-    side_and_back_storey(W, y1, z1, z2, 90, back_wins=(-3.0, 3.0), side_win=True, lit_back=True)
+    side_and_back_storey(W, y1, z1, z2, 90, back_wins=(-3.0, 3.0), side_win=(2 if V3 else True), lit_back=True)
     # roof: ridge along x, eaves to the street and to the yard, gables on the party walls
     hd = 8.0 + 1.1
     kk = (zr - ze) / 8.0
@@ -737,8 +852,9 @@ def house_nw_v1():
     pane(Fo, 0.0, 2.9, oz0 + 0.95, oz1 - 0.6, True)
     for u in (-0.72, 0.72):
         lbox(Fo, u - 0.07, u + 0.07, 0.0, 0.13, oz0 + 0.95, oz1 - 0.6, 'Wood')
-    zt = oz0 + 0.95 + (oz1 - 0.6 - oz0 - 0.95) * 0.62
-    lbox(Fo, -1.45, 1.45, 0.0, 0.13, zt - 0.07, zt + 0.07, 'Wood')
+    if not V3:   # v3: mullions only, no transom across them
+        zt = oz0 + 0.95 + (oz1 - 0.6 - oz0 - 0.95) * 0.62
+        lbox(Fo, -1.45, 1.45, 0.0, 0.13, zt - 0.07, zt + 0.07, 'Wood')
     lbox(Fo, -1.45, 1.45, 0.0, 0.16, oz0 + 0.65, oz0 + 0.95, 'Wood')
     flowerbox(Fo, 0.0, 2.6, oz0 + 0.6, 125)
     for s in (-1, 1):   # side lights of the oriel
@@ -753,7 +869,7 @@ def house_nw_v1():
     for (ww, z_a, z_b, vv) in ((ow, oz0 - 0.45, oz0, od), (ow * 0.7, oz0 - 1.1, oz0 - 0.45, od * 0.75),
                                (ow * 0.42, oz0 - 1.7, oz0 - 1.1, od * 0.48)):
         lbox(Fc, -ww, ww, -0.2, vv, z_a, z_b, 'StoneL')
-    side_and_back_storey(W, y1, z1, z2, 130, back_wins=(0.0,), side_win=False, lit_back=True)
+    side_and_back_storey(W, y1, z1, z2, 130, back_wins=(0.0,), side_win=(1 if V3 else False), lit_back=True)
     # half-hipped steep gable, ridge along y
     yfr, ybk = y1 - 0.9, 8.6
     zh = ze + 7.6          # where the gable stops and the half-hip starts (on the front rake)
@@ -784,7 +900,10 @@ def house_nw_v1():
     half = W / 2 - 0.15
     prism(Fg, [(-half, ze), (half, ze), (min(aw, half), zw), (-min(aw, half), zw)], -0.15, 0.0, 'Plaster', back=False)
     zr_at = lambda u: min(zr - k * abs(u), zw)
-    gable_tf(Fg, half, ze, zr_at, None, 140, posts_u=(-2.7, -1.35, 1.35, 2.7))
+    if V3:   # the inner posts stop at the rail, the window posts stand on it
+        gable_tf(Fg, half, ze, lambda u: min(zr_at(u), ze + 3.6), None, 140, posts_u=(-2.7, -1.35, 1.35, 2.7))
+    else:
+        gable_tf(Fg, half, ze, zr_at, None, 140, posts_u=(-2.7, -1.35, 1.35, 2.7))
     for u in (-2.0, 2.0):
         pane(Fg, u, 0.9, ze + 1.0, ze + 2.7, u > 0)
         cross(Fg, u, 0.9, ze + 1.0, ze + 2.7, v1=0.12)
@@ -1323,6 +1442,10 @@ def render(shot):
         cam.location = (-18.0, -47.0, 7.0)
         target = Vector((1.5, 0.0, 12.5))
         cam_d.lens = 25
+    elif shot == 2 and V3:   # back-left: the framed left side of the 3-storey house and the backs
+        cam.location = (-38.0, 30.0, 17.0)
+        target = Vector((-3.0, 0.0, 11.0))
+        cam_d.lens = 24
     elif shot == 2:
         cam.location = (30.0, 34.0, 17.0)
         target = Vector((0.0, 0.0, 11.0))
