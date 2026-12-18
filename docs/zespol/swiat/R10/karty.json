@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R10",
+ "tytul": "Otwarty świat: wybrzeże, traperzy i wywerny",
+ "obszar": "swiat",
+ "data": "2026-12-18",
+ "opis": "4 nowe modele: dwa expowiska Wybrzeża Mgieł, posterunek nad zamarzniętym jeziorem i gniazda wywern na Pustkowiach.",
+ "karty": [
+  {
+   "id": "swiat.wrak-przemytnikow",
+   "dzial": "Świat",
+   "tytul": "Wrak Przemytników",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Statek przemytników (~70 st.) przełamany na pół: dziób w piasku z ładownią, do której się wchodzi, rufa z kasztelem na rafie, kładka nad szczeliną, kontrabanda na plaży. W klifie obok ukryta przystań w jaskini, most linowy na rufę i czatownia z latarnią. Obszar 134×100 st.",
+   "gdzie": "Wybrzeże Mgieł, poziom 14–20.",
+   "obrazy": [
+    "wrak-przemytnikow.png"
+   ]
+  },
+  {
+   "id": "swiat.zatoka-krabow",
+   "dzial": "Świat",
+   "tytul": "Zatoka Krabów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Osłonięta zatoka z plażą‑półksiężycem pod stada krabów (138×122 st.): olbrzymie nory, kopce muszli, wielki pusty pancerz, rozgrabiony obóz rybaków, iglice skalne, łuk i sadzawki ze świecącymi ukwiałami.",
+   "gdzie": "Wybrzeże Mgieł, poziom 10–16.",
+   "obrazy": [
+    "zatoka-krabow.png"
+   ]
+  },
+  {
+   "id": "swiat.chata-traperow",
+   "dzial": "Świat",
+   "tytul": "Obóz Traperów nad lodem",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Ciepło oświetlony posterunek na brzegu zamarzniętego jeziora (≈130×108 st.): duża chata z bali, dwie mniejsze, spiżarnia na palach, suszarnia futer, sanie, wieża i przystanek wozu. Na lodzie 4 przeręble do łowienia, namiot ze skór i łódź wmarznięta w lód.",
+   "gdzie": "Lodowe Szczyty, Zamarznięte Jezioro.",
+   "obrazy": [
+    "chata-traperow.png"
+   ]
+  },
+  {
+   "id": "swiat.turnie-wywern",
+   "dzial": "Świat",
+   "tytul": "Turnie Wywern",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Bazaltowe turnie z sześciokątnych kolumn (do 50 st.) wokół płaskowyżu walki, lawa żarząca się u stóp, 11 gniazd ze zwęglonych gałęzi z łuskowatymi jajami i spalony obóz poszukiwaczy u podnóża. Kręta półka prowadzi na płaskowyż. Obszar 140×128 st.",
+   "gdzie": "Spalone Pustkowia.",
+   "obrazy": [
+    "turnie-wywern.png"
+   ]
+  }
+ ]
+}
