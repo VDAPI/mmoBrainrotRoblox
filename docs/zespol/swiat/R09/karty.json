@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R09",
+ "tytul": "Otwarty świat: ruiny, oaza, harpie i przystań",
+ "obszar": "swiat",
+ "data": "2026-12-18",
+ "opis": "4 nowe modele do oceny. Od razu w dużej skali (ok. 110–140 st.), z wolnymi placami dla potworów.",
+ "karty": [
+  {
+   "id": "swiat.nawiedzone-ruiny",
+   "dzial": "Świat",
+   "tytul": "Nawiedzone Ruiny",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Ruiny starego kamiennego dworu (mur 112×100 st.): brama z łukiem, zarośnięty dziedziniec z suchą fontanną, zawalona wielka sala, półzburzona wieża, krużganek, cmentarz z wymyślonymi znakami i zejście do krypty. Bluszcz, korzenie, zimne niebiesko‑zielone ogniki i mgła, a między ruinami duże place, po których krążą widma.",
+   "gdzie": "Mroczny Bór.",
+   "obrazy": [
+    "nawiedzone-ruiny.png"
+   ]
+  },
+  {
+   "id": "swiat.martwa-oaza",
+   "dzial": "Świat",
+   "tytul": "Martwa Oaza",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Wyschnięty, zasypany popiołem staw pod wulkanem (132×122 st.): spękane płyty błota z ostatnią kałużą, spalone palmy, porzucony postój karawan z rozbitymi wozami, sucha studnia, zapadnięta brama dawnej kapliczki z wymyślonymi glifami wody, szkielet wielkiej bestii i nory skorpionów. Szerokie pola popiołu zostają dla potworów.",
+   "gdzie": "Spalone Pustkowia, poziom 45–70.",
+   "obrazy": [
+    "martwa-oaza.png"
+   ]
+  },
+  {
+   "id": "swiat.skaly-harpii",
+   "dzial": "Świat",
+   "tytul": "Skały Harpii",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Gniazdowisko harpii (138×122 st.): 12 ośnieżonych iglic do 46 st., kręta rampa na płaskowyż, 12 wielkich gniazd z gałęzi i kości z olbrzymimi jajami i kradzionymi błyskotkami, skalny łuk i zamarznięty wodospad. Plac u podnóża i płaskowyż są wolne do walki z nurkującymi stadami.",
+   "gdzie": "Lodowe Szczyty, poziom 70–100.",
+   "obrazy": [
+    "skaly-harpii.png"
+   ]
+  },
+  {
+   "id": "swiat.przystan-rybaka",
+   "dzial": "Świat",
+   "tytul": "Przystań Rybaka",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Bezpieczna osada rybacka z przystankiem wozu nad Młyńskim Stawem (113×101 st. z wodą): chata rybaka z wędzarnią, 3 chaty sąsiadów, szopa na łodzie na palach i długi pomost z głowicą T z 4 miejscami łowienia. Do tego łodzie, sieci, suszarnie ryb, jaz z więcierzem i ciepłe latarnie.",
+   "gdzie": "Szepczące Łąki (posterunek z wozem).",
+   "obrazy": [
+    "przystan-rybaka.png"
+   ]
+  }
+ ]
+}
