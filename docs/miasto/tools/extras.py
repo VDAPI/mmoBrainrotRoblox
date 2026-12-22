@@ -76,7 +76,9 @@ def _kind_for(poly, r):
 
 
 def gardens(cell=34, min_area=160):
-    fs = free_space()
+    # R14 (2026-12-22): laid as before the `late` models (the shared seed RNG keeps every other garden), then the
+    # gardens in their way are dropped (their ids stay unused)
+    fs = free_space(late=False)
     out = []
     span = range(-int(P.HALF), int(P.HALF), cell)
     for gx in span:
@@ -103,7 +105,7 @@ def gardens(cell=34, min_area=160):
     ty = sorted([g for g in out if g["kind"] == "trainingYard"], key=lambda g: g["_p"].centroid.distance(Point(432, 10)))
     for g in ty[2:]:
         g["kind"] = "orchard"
-    return out
+    return [g for g in out if not g["_p"].intersects(P._LATE_ZONE)]
 
 
 GARDENS = gardens()

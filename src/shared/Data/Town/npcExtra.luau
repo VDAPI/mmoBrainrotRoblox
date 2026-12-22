@@ -26,8 +26,9 @@ local spots: { [string]: Types.Spot } = {
 	huntmaster = { x = 188, z = -32, facing = 200 },
 	-- S160k: the Portal Master in the Ring of the Waystones inside the Merchants' Gate (the model's spot)
 	portalmaster = { x = 404, z = 26, facing = 270 },
-	-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across Ulica Kupiecka from the Portal Master, facing the street
-	oblivion_monk = { x = 380, z = 76, facing = 0 },
+	-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across from the Portal Master; 2026-12-22 (miasto R14): on
+	-- the step of the Well of Mist across the Rynek's walk from the Ring of the Waystones (the model's spot, Town/models)
+	oblivion_monk = { x = 234, z = 65.4, facing = 0, at = "kapliczka" },
 }
 
 return spots

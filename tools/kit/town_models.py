@@ -47,6 +47,9 @@ out dir art/zespol/miasto/do_importu).
 R13 (2026-12-22): `city_tower_03=art/zespol/miasto/baszty/v3_a.glb`, `city_tower_04=.../baszty/v3_b.glb`,
 `city_gate_04=art/zespol/miasto/furtka/v3.glb` and the seven `city_street_<kind>_01=art/zespol/miasto/meble-ulic/v3_<x>.glb`
 (kit; out dir art/zespol/miasto/do_importu).
+R14 (2026-12-22): the generic `city_scriptorium_01=art/zespol/miasto/skryptorium` (v3.glb),
+`city_guildbanners_01=art/zespol/miasto/choragwie` (v2.glb), `city_oblivionshrine_01=art/zespol/miasto/kapliczka` (v3.glb)
+and the kit `city_stallsign_<key>_01=art/zespol/miasto/szyldy/v3_<key>.glb` (out dir art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1392,6 +1395,57 @@ SPECS = {
         'npcs': {'granary_keeper': ((3.0, -9.0, 0), (3.0, -20.0))},
         'sign': (15.0, -13.0, 0), 'arrive': (0, -14.0, 0),
     },
+    # 2026-12-22, round miasto-R14 (owner 100/100): the Hourglass Scriptorium (miasto.skryptorium v3) by the Square of
+    # the Four Paths: the octagonal stone tower (door shut, not to be entered) with its timber gallery, the lantern on
+    # the roof and the hourglass whose sand runs up (glass Transparency 0.6), the porch with its scroll shelf before
+    # it, the lectern with the open book, the lantern post and the scroll barrel in front. Ground 0 (the plinth sinks
+    # to -0.5). Master Eldwin (teacher) on the free 4 x 4 before the door, the lectern on his right (WPISY v3).
+    'city_scriptorium_01': {
+        'label': 'miasto.skryptorium v3', 'glb': 'v3.glb', 'hide': [], 'cap': 14,
+        'ground': (-12, -16, 12, 12),
+        'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'nocollide': ('piasek', 'szklo', 'papier', 'smuga', 'mech', 'okna'),
+        'transparent': {'skr_szklo': 0.6},
+        'lights': [point((-5.4, -9.6, 6.7), 14, 1.4), point((4.85, -8.9, 2.85), 10, 1.0),
+                   point((-1.15, -6.1, 3.75), 12, 1.2), point((0, 1.6, 23.0), 18, 1.2, '#FFC45A')],
+        # the tower, its porch and the lectern, the lantern post and the barrel before it (Eldwin's ground)
+        'core': [(-7.0, -11.5, 7.0, 8.5)],
+        'npcs': {'teacher': ((-0.2, -9.0, 0), (-0.2, -20.0))},
+        'sign': (11.5, -12.0, 0), 'arrive': (0, -14.0, 0),
+    },
+    # The Courtyard of Banners (miasto.choragwie v2) at the foot of the House of Companies: the paving (top 0.32) in a
+    # U of a low wall with its eight masts and the guilds' shields, the iron hearth in the middle, the table and its
+    # bench, two lantern posts at the open front (Blender -Y). Walked into; the banners, the embroidery, the mugs and
+    # the flames do not collide. Guildmaster Varek before the table (WPISY v2). The ground 0.2 under the paving, so
+    # the paving is a floor of its own (the player stands on it, not 0.3 in it).
+    'city_guildbanners_01': {
+        'label': 'miasto.choragwie v2', 'glb': 'v2.glb', 'hide': [], 'cap': 14,
+        'ground': (-16, -12, 16, 12),
+        'groundfn': lambda x, y: -0.2, 'under': 0.3, 'walls': True,
+        'nocollide': ('cyna', 'glina', 'chleb', 'sadza', 'mech', 'haft', 'sukno', 'ogien', 'zar_'),
+        'lights': [point((-11.6, -7.6, 6.9), 14, 1.4), point((11.6, -7.6, 6.9), 14, 1.4),
+                   point((-11.6, 0.75, 4.55), 10, 1.0), point((11.6, 0.75, 4.55), 10, 1.0),
+                   point((0, 1.0, 4.0), 16, 1.6, FIRE)],
+        'core': [(-13.0, -9.0, 13.0, 9.0)],
+        # Varek 1.1 further out than WPISY's (5.4, -6.7): a body's width off the table top's edge (y -6.15)
+        'npcs': {'guildmaster': ((5.4, -7.8, 0.32), (5.4, -20.0))},
+        'sign': (17.0, -10.0, 0), 'arrive': (0, -12.0, 0),
+    },
+    # The Well of Mist (miasto.kapliczka-niepamieci v3) across the Rynek from the Ring of the Waystones: the round
+    # paving (r 4.05) with its step south, the well with its faint water, the wall and the hooded Guardian of Oblivion
+    # pouring mist from an urn, two leaning menhirs; the mist (`mgla`, Transparency 0.65, no shadow, no collision) in a
+    # ring round it. Ignacy (oblivion_monk) on the step before the well (WPISY v3), one faint cold light.
+    'city_oblivionshrine_01': {
+        'label': 'miasto.kapliczka-niepamieci v3', 'glb': 'v3.glb', 'hide': [], 'cap': 12,
+        'ground': (-10, -10, 10, 10),
+        'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'nocollide': ('mgla', 'poswiata', 'wosk', 'knoty', 'wianki', 'kwiaty', 'mech', 'porosty', 'sadza'),
+        'transparent': {'mgla': 0.65},
+        'lights': [point((0, -0.55, 1.4), 10, 0.5, '#8FA8C8')],
+        'core': [(-5.4, -6.7, 5.7, 5.4)],
+        'npcs': {'oblivion_monk': ((0, -4.6, 0.15), (0, -20.0))},
+        'sign': (10.0, -7.5, 0), 'arrive': (0, -9.0, 0),
+    },
 }
 
 # The Champions' Square (miasto.sala-chwaly vA3, the Exedra; square() adds its Hall of Fame): the plaza 0.8 over the
@@ -1523,6 +1577,9 @@ KIT = {
     'city_street_postercolumn_01': 'meble-ulic v3_slup.glb',
     'city_street_rainbarrels_01': 'meble-ulic v3_beczki.glb',
     'city_street_peddlercart_01': 'meble-ulic v3_wozek.glb',
+    # miasto R14 (2026-12-22, owner 100/100): the carved signs on the ridges of four market stalls (art miasto.szyldy v3,
+    # one root empty per file, its pivot the ridge's apex; Data/Kit "prop:stallSign<Kind>")
+    **{'city_stallsign_%s_01' % k: 'szyldy v3_%s.glb' % k for k in ('purse', 'backpack', 'barber', 'fish')},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 

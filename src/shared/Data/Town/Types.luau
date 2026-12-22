@@ -250,8 +250,9 @@ export type TownModelPlace = {
 	noSign: boolean?, -- its NPCs get no signpost (the war table)
 	sign: { number }?, -- R06: the sign's Blender point instead of the model's own (geo.sign)
 	raise: boolean?, -- 2026-12-16: its ground never below the plan's (Logic/TownModels.ground)
-	-- 2026-12-16: NPC spots instead of the model's own (geo.npcs: { p = { x, y, floor z }, look = { x, y } })
-	npcs: { [string]: { p: { number }, look: { number } } }?,
+	-- 2026-12-16: NPC spots instead of the model's own (geo.npcs: { p = { x, y, floor z }, look = { x, y } });
+	-- 2026-12-22 (R14): `false` drops the model's own spot (Varek left the House of Companies for its courtyard)
+	npcs: { [string]: { p: { number }, look: { number } } | false }?,
 	move: { [string]: { x: number, z: number, rot: number } }?, -- other specials moved out of its way (the stable)
 	-- 2026-12-16: the tags of generated Builds (Logic/TownGen) the model replaces while it is present
 	props: { string }?,

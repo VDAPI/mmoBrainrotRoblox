@@ -3,7 +3,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 
-def occupied():
+def occupied(late=True):
+    """late=False: without the R14 `late` models and their NPCs (the gardens are laid before them, plan.LATE_IDS)."""
     occ = []
     for l in P.LOTS:
         occ.append(P.rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).buffer(2.5))
@@ -14,6 +15,8 @@ def occupied():
         else:
             occ.append(P.rect_poly(sp["x"], sp["z"], sp["w"], sp["d"], sp["rot"]).buffer(5))
     for m in P.MODELS:
+        if m.get("late") and not late:
+            continue
         # the model's ground grid is its own (its terraces, its garden)
         occ.append(m["grid_poly"].buffer(3))
         occ.append(m["box_poly"].buffer(3))
@@ -36,8 +39,9 @@ def occupied():
         occ.append(P.market_poly(m, 4))
     for wx, wz in P.WELLS:
         occ.append(Point(wx, wz).buffer(6))
-    for x, z, f in P.NPCS.values():
-        occ.append(Point(x, z).buffer(6))
+    for k, (x, z, f) in P.NPCS.items():
+        if late or P.NPC_AT.get(k) not in P.LATE_IDS:
+            occ.append(Point(x, z).buffer(6))
     occ.append(Point(P.SPAWN[0], P.SPAWN[1]).buffer(10))
     # R06: the gate passage (the gatehouse, its field and the walk in to the arrive point) stays open
     for g in P.GATES:
@@ -45,6 +49,6 @@ def occupied():
     return unary_union(occ)
 
 
-def free_space():
+def free_space(late=True):
     inner = P.WALL_POLY.buffer(-9)
-    return inner.difference(occupied())
+    return inner.difference(occupied(late))

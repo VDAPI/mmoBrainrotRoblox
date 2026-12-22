@@ -289,6 +289,13 @@ local function stall(st: any, ground: Ground): Build
 	if key then
 		bp:endKit()
 	end
+	-- 2026-12-22 (miasto R14): a vendor's stall carries its carved sign on the ridge (Kit.stallSign), the client's
+	-- detail; it has no pieces of its own, so nothing stands there until the sign (and the Blender stall) is imported
+	local sign = Kit.stallSign[st.id]
+	if key and sign then
+		bp:beginProp("prop:stallSign" .. sign, 0, Kit.STALL_RIDGE, 0, 1, "detail")
+		bp:endKit()
+	end
 	return { name = st.id, bp = bp, at = { x = st.x, y = y0, z = st.z, rot = st.rot }, tag = "stall" }
 end
 

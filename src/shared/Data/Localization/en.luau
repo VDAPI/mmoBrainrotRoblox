@@ -3892,6 +3892,8 @@ return {
 	["town.sign.plac"] = "Square of the Four Paths",
 	["town.sign.kamienie"] = "Ring of the Waystones",
 	["town.sign.tablica"] = "Board under the Antlers", -- (the wiki's place of the board and the Huntmaster)
+	["town.sign.skryptorium"] = "Hourglass Scriptorium", -- miasto R14: Master Eldwin's place
+	["town.sign.choragwie"] = "Courtyard of Banners", -- miasto R14: Guildmaster Varek's place
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <place|npc>: starting city",
 	["admin.town.places"] = "Places: {list} (or an NPC id).",
 	["admin.town.notInCity"] = "This command only works in the city.",

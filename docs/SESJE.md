@@ -18157,3 +18157,18 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   sloty i światła), `townwall.spec` (zasięg baszt obu kształtów i furtki, przejazd 12 × 14,2, baszty na zmianę i na
   zewnątrz), `kit.spec` (kolory modeli `fallback`). Miasto: shell 4593 (+91), światła 272 (+13), najgorsza komórka
   197 / 2948 / 14 świateł (limity 300 / 3650 / 40). Dane wiki.
+
+## 2026-12-22 miasto R14: Skryptorium Klepsydry, Dziedziniec Chorągwi, Studnia Mgły i szyldy straganów z Blendera
+- Sztuka (właściciel 100/100) w repo: `art/zespol/miasto/{skryptorium (v3),choragwie (v2),kapliczka (v3),szyldy (v3_*)}/`
+  (`build.py`, GLB, `WPISY.md`). `tools/kit/town_models.py`: SPECS `city_scriptorium_01`, `city_guildbanners_01`,
+  `city_oblivionshrine_01` → `Data/Town/Models/*.luau`; KIT 4 × `city_stallsign_*_01` → `Data/KitColors`; GLB ze
+  znacznikiem `__ref` w `art/zespol/miasto/do_importu/` + `CO-WGRAC-miasto-R14.txt` (paczka R13 usunięta).
+- Plan: `plan.py` MODELS `skryptorium`, `choragwie` (przed `gildia`, która oddaje Varka), `kapliczka` z `late` (działki
+  i ogrody bez przetasowania RNG, kolidujące odpadają), Eldwin w NPCS; `extras.py`/`free.py` (`free_space(late)`);
+  regen (`city.luau`, `models.luau`, `furniture.luau`, 150 lamp). `Data/Town/init` (GEO, `npcs = false`), `Types`,
+  `npcExtra` (Ignacy), `Localization` (`town.sign.skryptorium`, `town.sign.choragwie`).
+- Szyldy: `Data/Kit` (`stallSign`, `STALL_RIDGE`, sloty `prop:stallSign<Kind>`), `Logic/TownGen/Props` (pusty slot detalu
+  na kalenicy straganów Bogdana, Hildy, Bazylego i Jagny), `Util/KitAssets` (mgła bez cienia, lustro Reflectance 0,25).
+- Testy: `townmodels.spec` (R14: miejsca, NPC w rdzeniu, poza kolizją, przed frontem, dojście z zewnątrz, skryptorium
+  zamknięte, ulice / wejścia innych modeli / punkty dojścia wolne, jeden NPC na miejsce), nowy `stallsigns.spec`. Miasto:
+  shell 4591, najgorsza komórka 197 / 2925 / 14 świateł (limity 300 / 3650 / 40). Dane wiki.

@@ -53,6 +53,11 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	-- 2026-12-22 (round miasto-R12): the guardhouse (miasto.wartownia v3) and the granary (miasto.spichlerz v3)
 	city_guardhouse_01 = require("@self/Models/city_guardhouse_01") :: any,
 	city_granary_01 = require("@self/Models/city_granary_01") :: any,
+	-- 2026-12-22 (round miasto-R14): the Hourglass Scriptorium (miasto.skryptorium v3), the Courtyard of Banners
+	-- (miasto.choragwie v2) and the Well of Mist (miasto.kapliczka v3)
+	city_scriptorium_01 = require("@self/Models/city_scriptorium_01") :: any,
+	city_guildbanners_01 = require("@self/Models/city_guildbanners_01") :: any,
+	city_oblivionshrine_01 = require("@self/Models/city_oblivionshrine_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
@@ -141,7 +146,7 @@ for _, place in placements do
 	-- pillars)
 	local spots = table.clone(geo.npcs)
 	for id, spot in (place.npcs or {}) :: { [string]: any } do
-		spots[id] = spot
+		spots[id] = if spot == false then nil else spot
 	end
 	for id, spot in spots do
 		local x, z = ModelFrame.point(place, spot.p[1], spot.p[2])

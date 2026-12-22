@@ -402,3 +402,91 @@ describe("Town models of round R12", function()
 		end
 	end)
 end)
+
+-- 2026-12-22 (R14): the Hourglass Scriptorium (miasto.skryptorium v3), the Courtyard of Banners (miasto.choragwie v2)
+-- and the Well of Mist (miasto.kapliczka v3): new places with no generator building, each with its NPC moved onto the
+-- model's spot (in the footprint, off every collision piece, before the front and reachable from outside); the
+-- scriptorium cannot be entered; the ways round them stay open (streets, the hall's stairs, the squares' exits).
+local R14 = {
+	city_scriptorium_01 = { id = "skryptorium", npc = "teacher", inside = { { 0, 1.6 }, { -3, 3 } } },
+	city_guildbanners_01 = { id = "choragwie", npc = "guildmaster", inside = {} },
+	city_oblivionshrine_01 = { id = "kapliczka", npc = "oblivion_monk", inside = {} },
+}
+
+describe("Town models of round R14", function()
+	it("are placed, their NPC on the model's spot: in the footprint, off the collision, before the front", function()
+		for name, want in R14 do
+			local model = Town.model(want.id)
+			expect({ name, model ~= nil }).toEqual({ name, true })
+			local m = model :: Town.TownModel
+			expect(m.geo.model).toBe(name)
+			expect({ name, Town.special(want.id) }).toEqual({ name, nil })
+			local spot = Town.npcSpot(want.npc) :: Town.Spot
+			expect({ name, spot.at }).toEqual({ name, want.id })
+			local floor = m.geo.npcs[want.npc].p[3]
+			local bx, by = ModelFrame.toLocal(m, spot.x, spot.z)
+			expect({ name, inCoreOf(m.geo, bx, by) }).toEqual({ name, true })
+			for _, c in m.geo.collide do
+				for _, d in { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+					expect({ name, blocks(c, bx + d[1], by + d[2], floor + 0.5, floor + 4.5) }).toEqual({ name, false })
+				end
+			end
+			expect({ name, by < m.geo.box.min[2] + 9 }).toEqual({ name, true })
+			expect({ name, reachable(m.geo, floor, bx, by, {}) }).toEqual({ name, true })
+			for _, p in want.inside do
+				expect({ name, p[1], p[2], reachable(m.geo, 0, p[1], p[2], {}) }).toEqual({ name, p[1], p[2], false })
+			end
+		end
+	end)
+
+	it("take Varek out of the House of Companies, Eldwin from the Circle, Ignacy from the Merchants' Gate", function()
+		expect((Town.npcSpot("guildmaster") :: Town.Spot).at).toBe("choragwie")
+		expect((Town.npcSpot("teacher") :: Town.Spot).at).toBe("skryptorium")
+		expect((Town.npcSpot("oblivion_monk") :: Town.Spot).at).toBe("kapliczka")
+		-- each NPC spot of the city stands for one NPC (no two in one place)
+		for id, s in Town.allNpcSpots() do
+			for id2, s2 in Town.allNpcSpots() do
+				if id < id2 then
+					expect({ id, id2, (s.x - s2.x) ^ 2 + (s.z - s2.z) ^ 2 >= 4 }).toEqual({ id, id2, true })
+				end
+			end
+		end
+	end)
+
+	it("leave the streets, the other buildings' ways in and the squares' exits open", function()
+		for _, want in R14 do
+			local m = Town.model(want.id) :: Town.TownModel
+			-- no street's middle line through the footprint
+			for _, st in Town.city.streets do
+				for k = 1, #st.pts - 1 do
+					local a, b = st.pts[k], st.pts[k + 1]
+					local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+					for s = 0, len, 1 do
+						local t = if len > 0 then s / len else 0
+						local bx, by = ModelFrame.toLocal(m, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+						expect({ want.id, st.id, inCoreOf(m.geo, bx, by) }).toEqual({ want.id, st.id, false })
+					end
+				end
+			end
+			-- no other model's footprint, sign or arrival inside it (the hall's stairs, the square's north stairs)
+			for _, other in Town.models do
+				if other ~= m then
+					for _, p in { other.geo.arrive, (other :: any).sign or other.geo.sign } do
+						local x, z = ModelFrame.point(other, p[1], p[2])
+						local bx, by = ModelFrame.toLocal(m, x, z)
+						expect({ want.id, other.id, inCoreOf(m.geo, bx, by) }).toEqual({ want.id, other.id, false })
+					end
+					for _, poly in TownModels.corePolys(other) do
+						for _, c in poly do
+							local bx, by = ModelFrame.toLocal(m, c[1], c[2])
+							expect({ want.id, other.id, inCoreOf(m.geo, bx, by) }).toEqual({ want.id, other.id, false })
+						end
+					end
+				end
+			end
+			-- its own arrival point is open ground of the city
+			local ax, az = ModelFrame.point(m, m.geo.arrive[1], m.geo.arrive[2])
+			expect({ want.id, TownTerrain.isOpen(ax, az) }).toEqual({ want.id, true })
+		end
+	end)
+end)

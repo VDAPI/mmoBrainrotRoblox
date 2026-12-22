@@ -303,6 +303,8 @@ local models: { any } = {
 		npcs = { brother_anzelm = { p = { -5, 26, 10 }, look = { 0, 26 } } },
 		clear = {},
 	},
+	-- the Courtyard of Banners at the foot of the House of Companies, open south to Ulica Wilcza
+	{ id = "choragwie", model = "city_guildbanners_01", x = -310, z = 26, y = 5, rot = 180, blend = 6, clear = {} },
 	-- the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza
 	{
 		id = "gildia",
@@ -314,8 +316,22 @@ local models: { any } = {
 		blend = 8,
 		special = { x = -336, z = -19.9, w = 30, d = 24 },
 		sign = { 11.2, -44 },
+		npcs = { guildmaster = false },
 		clear = {},
 	},
+	-- the Hourglass Scriptorium by the Square of the Four Paths, its door south to the square
+	{
+		id = "skryptorium",
+		model = "city_scriptorium_01",
+		x = -204,
+		z = -136,
+		y = 14,
+		rot = 180,
+		blend = 6,
+		clear = {},
+	},
+	-- the Well of Mist on the Rynek across the walk from the Ring of the Waystones, facing it
+	{ id = "kapliczka", model = "city_oblivionshrine_01", x = 234, z = 70, y = 3, rot = 0, blend = 4, clear = {} },
 }
 
 return models :: { Types.TownModelPlace }

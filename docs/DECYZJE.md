@@ -8315,3 +8315,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`tools/town_furniture.luau`): 51 sztuk (10 drogowskazów, 5 studni, 5 poideł, 12 ławek, 5 słupów, 12 beczek, 2 wózki).
   Meble trzymają się latarni o promień + 1,5, latarnie ich o promień + 1, więc latarnie stoją jak były; ogrody nie sadzą
   na miejscach mebli. Światła drogowskazów i wózków (12) w budżecie.
+- 2026-12-22 miasto R14: Skryptorium Klepsydry `city_scriptorium_01` (-204; -136, front na płd.) NE od Placu Czterech
+  Ścieżek (działka planu (-165; -160) już nie istnieje), Eldwin z Kręgu Ćwiczebnego przed drzwiami; Dziedziniec Chorągwi
+  `city_guildbanners_01` (-310; 26) u stóp Domu Kompanii, na wschód od jego schodów (taras przed halą za płytki), otwarty na
+  Wilczą, Varek z hali przed stołem (o 1,1 dalej niż WPISY, ciało poza blatem); hala bez własnego NPC (`npcs = { guildmaster = false }`).
+- 2026-12-22 miasto R14: Studnia Mgły `city_oblivionshrine_01` na Rynku (234; 70) naprzeciw Kręgu Kamieni Drogi (krąg
+  od 12-17 stoi na Rynku), Ignacy z Bramy Kupieckiej na jej stopień. Nowe modele bez fallbacku generatora: do importu NPC
+  stoją na nowych miejscach na pustym, wyrównanym gruncie.
+- 2026-12-22 miasto R14: modele `late` w planie (`plan.py`, `extras.py`, `free.py`) kładzie się na gotowy plan działek
+  i ogrodów (wspólne RNG bez zmian), działki i ogrody na ich drodze odpadają (ogród g052); inaczej 75 domów miasta
+  przestawiało się. Szyldy straganów: puste sloty detalu `prop:stallSign<Kind>` na kalenicy (Kit.STALL_RIDGE 11,6, 0,25
+  pod szczytem, bo stopy sztuki są pod łagodniejszy dach), mgła bez cienia i lustro Reflectance 0,25 po nazwie w `KitAssets`.

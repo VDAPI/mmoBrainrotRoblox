@@ -132,8 +132,13 @@ function KitAssets.paintNamed(
 		if t then
 			d.Transparency = t
 		end
-		if string.find(base, "fuga", 1, true) or material == "Neon" then
+		-- 2026-12-22 (miasto R14): the Well of Mist's ground mist (`mgla`, see-through) casts no shadow and is never
+		-- hit; the barber sign's mirror (`lustro`) shines a little (art WPISY: Reflectance 0.25)
+		if string.find(base, "fuga", 1, true) or material == "Neon" or string.find(base, "mgla", 1, true) then
 			d.CastShadow = false
+		end
+		if string.find(base, "lustro", 1, true) then
+			d.Reflectance = 0.25
 		end
 	end
 end

@@ -378,6 +378,19 @@ Kit.stallKind = table.freeze({
 	stall_general = "General",
 }) :: { [string]: string }
 
+-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the carved sign on the ridge of the stall of a
+-- vendor (Data/Town city `stalls` id -> "prop:stallSign<Kind>"): Bogdan's purse, Hilda's backpack, Bazyli the barber's
+-- mirror and shears (the cloth stall), Jagna's fish (Logic/TownGen/Props).
+Kit.stallSign = table.freeze({
+	stall_merchant = "Purse",
+	stall_backpacker = "Backpack",
+	stall_cloth = "Barber",
+	stall_fish = "Fish",
+}) :: { [string]: string }
+-- the ridge's apex of the Blender stalls (stragany v03_b: the canvas' top at Blender z 11.85 over the base's middle) in
+-- the stall's frame, 0.25 lower: the art's saddle feet are cut for a gentler roof, so the sill sits in the canvas
+Kit.STALL_RIDGE = 11.6
+
 Kit.slots = {
 	["tree:oak"] = { fit = "height", size = 17, grass = BROADLEAF, city = CITY_BROADLEAF },
 	["tree:birch"] = {
@@ -555,6 +568,13 @@ Kit.slots = {
 	["prop:streetPostercolumn"] = filler("city_street_postercolumn_01", 8.98, { 0, 0 }, 0),
 	["prop:streetRainbarrels"] = filler("city_street_rainbarrels_01", 5.78, { -0.375, -0.275 }, 0.0104),
 	["prop:streetPeddlercart"] = filler("city_street_peddlercart_01", 5.33, { 0, -0.775 }, 0.0056),
+	-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the stall signs (Kit.stallSign), 1:1 like
+	-- the furniture, the pivot the ridge's apex (the saddle feet hang 0.51 under it), front (Blender -Y) to the stall's
+	-- counter; client detail, no collision
+	["prop:stallSignPurse"] = filler("city_stallsign_purse_01", 6.64, { 0, 0.035 }, 0.0768),
+	["prop:stallSignBackpack"] = filler("city_stallsign_backpack_01", 6.36, { -0.08, -0.15 }, 0.0802),
+	["prop:stallSignBarber"] = filler("city_stallsign_barber_01", 6.46, { -0.01, -0.04 }, 0.0789),
+	["prop:stallSignFish"] = filler("city_stallsign_fish_01", 6.79, { 0, -0.04 }, 0.0751),
 	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
 	-- draws (Blueprint.beginProp keeps a tent's or a lantern's turn and a campfire's or a lantern's effect pieces). Sizes
 	-- are the generators' own: the campfire's stone ring, a lantern post of 6 (scaled by its height), a barrel of 2.2,

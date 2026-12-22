@@ -428,9 +428,23 @@ MODELS = [
     dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
          sign=(17, -60), npcs={"brother_anzelm": dict(p=[-5, 26, 10], look=[0, 26])},
          note="the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska"),
+    dict(id="choragwie", model="city_guildbanners_01", x=-310, z=26, rot=180, blend=6, late=True,
+         note="the Courtyard of Banners at the foot of the House of Companies, open south to Ulica Wilcza"),
+    # R14: before `gildia`, so its own ground wins where the hall's slope reaches it; Varek leaves the hall (`false`)
     dict(id="gildia", model="city_guildhall_01", x=-336, z=-24, rot=180, blend=8, special=(30, 24, 0, -4.1),
-         sign=(11.2, -44),
+         sign=(11.2, -44), npcs={"guildmaster": False},
          note="the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza"),
+    # 2026-12-22 (R14, owner 100): the Hourglass Scriptorium (miasto.skryptorium v3) north-east of the Square of the Four
+    # Paths, its front south to the square's north stairs (Master Eldwin before its door); the Courtyard of Banners
+    # (miasto.choragwie v2) at the foot of the House of Companies, east of its stairs, open south to Ulica Wilcza
+    # (Guildmaster Varek before its table, the hall's own spot dropped); the Well of Mist (miasto.kapliczka v3)
+    # across the Rynek's walk from the Ring of the Waystones, facing it (Ignacy on its step). No generator fallback.
+    # `late`: set on the finished lot plan (generate_lots does not see them, the lots in their way are dropped after),
+    # so the shared lot RNG and every other house of the city stay as they were.
+    dict(id="skryptorium", model="city_scriptorium_01", x=-204, z=-136, rot=180, blend=6, late=True,
+         note="the Hourglass Scriptorium by the Square of the Four Paths, its door south to the square"),
+    dict(id="kapliczka", model="city_oblivionshrine_01", x=234, z=70, rot=0, blend=4, late=True,
+         note="the Well of Mist on the Rynek across the walk from the Ring of the Waystones, facing it"),
 ]
 MODEL = {m["id"]: m for m in MODELS}
 for _m in MODELS:
@@ -677,9 +691,10 @@ NPC_AT = {"merchant": "stall_merchant", "backpacker": "stall_backpacker"}
 # Master Eldwin (the oblivion scrolls; 2026-12-16 in the Cathedral of Dawn nave, opposite Brother Anzelm):
 # 2026-12-17 (owner: the purple circle by the Mage's Spire stands empty): Eldwin, the teacher of the paths (his
 # colours are the circle's violet), moves to the Training Circle, just before its rune ring, facing the way in.
-_tx, _tz = model_point(MODEL["krag"], 0, -5)
-NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), rot_for_front(-1, 0))
-NPC_AT["teacher"] = "krag"
+# 2026-12-22 (R14): Eldwin before the Hourglass Scriptorium by the Square of the Four Paths (its model's spot)
+_tx, _tz = model_point(MODEL["skryptorium"], -0.2, -9.0)
+NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 180)
+NPC_AT["teacher"] = "skryptorium"
 SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
 
 # The Forge's water wheel (R06 follow-up): against the west quay wall (rw132, top 16.5) below the forge's terrace by
@@ -808,6 +823,8 @@ def _blockers():
         else:
             out.append(rect_poly(sp["x"], sp["z"], sp["w"], sp["d"], sp["rot"]).buffer(4))
     for m in MODELS:
+        if m.get("late"):
+            continue
         out.append(m["box_poly"].buffer(4))
         out.append(m["grid_poly"].buffer(m["blend"] + 6))
     for s in STALLS:
@@ -823,8 +840,9 @@ def _blockers():
     out.append(Polygon(CASTLE).buffer(10))
     for wx, wz in WELLS:
         out.append(Point(wx, wz).buffer(7))
-    for x, z, f in NPCS.values():
-        out.append(Point(x, z).buffer(5))
+    for k, (x, z, f) in NPCS.items():
+        if NPC_AT.get(k) not in LATE_IDS:
+            out.append(Point(x, z).buffer(5))
     out.append(Point(SPAWN[0], SPAWN[1]).buffer(8))
     out.append(Polygon(CEMETERY).buffer(2))
     return unary_union(out)
@@ -923,7 +941,12 @@ def generate_lots(seed=2026):
     return lots
 
 
-LOTS = generate_lots()
+# 2026-12-22 (R14): the `late` models drop the lots in their way after the plan is laid (box + 2, their grid)
+LATE_IDS = {m["id"] for m in MODELS if m.get("late")}
+_LATE_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("late")]
+                         + [m["grid_poly"] for m in MODELS if m.get("late")])
+LOTS = [l for l in generate_lots()
+        if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_LATE_ZONE)]
 
 
 # 2026-12-18 (miasto R10): corner lots take the corner house (art miasto.dom-patrycjusza `city_corner_01`, its entrance
