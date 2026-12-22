@@ -44,6 +44,9 @@ R11 (2026-12-22): the quays, greens and wall stairs, e.g. `city_quay_pier_01=art
 R12 (2026-12-22): `city_gate_03=art/zespol/miasto/brama-kupiecka/v3.glb` (kit), the generic
 `city_guardhouse_01=art/zespol/miasto/wartownia` and `city_granary_01=art/zespol/miasto/spichlerz` (v3.glb each;
 out dir art/zespol/miasto/do_importu).
+R13 (2026-12-22): `city_tower_03=art/zespol/miasto/baszty/v3_a.glb`, `city_tower_04=.../baszty/v3_b.glb`,
+`city_gate_04=art/zespol/miasto/furtka/v3.glb` and the seven `city_street_<kind>_01=art/zespol/miasto/meble-ulic/v3_<x>.glb`
+(kit; out dir art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1507,6 +1510,19 @@ KIT = {
     # miasto R12 (2026-12-22, owner 100/100): the Merchants' Gate (art miasto.brama-kupiecka v3), the gatehouse of every
     # city gate but the Rabbit Postern (Data/Kit "wall:gatetower")
     'city_gate_03': 'brama-kupiecka v3.glb',
+    # miasto R13 (2026-12-22, owner 100/100): the corner towers in turn (art miasto.baszty v3, Data/Kit "wall:tower" and
+    # "wall:towerSquare"), the Rabbit Postern (furtka v3, "wall:postern") and the street furniture (meble-ulic v3, one
+    # root empty per file, Data/Kit "prop:street<Kind>")
+    'city_tower_03': 'baszty v3_a.glb',
+    'city_tower_04': 'baszty v3_b.glb',
+    'city_gate_04': 'furtka v3.glb',
+    'city_street_signpost_01': 'meble-ulic v3_drogowskaz.glb',
+    'city_street_well_01': 'meble-ulic v3_studnia.glb',
+    'city_street_trough_01': 'meble-ulic v3_koryto.glb',
+    'city_street_bench_01': 'meble-ulic v3_lawka.glb',
+    'city_street_postercolumn_01': 'meble-ulic v3_slup.glb',
+    'city_street_rainbarrels_01': 'meble-ulic v3_beczki.glb',
+    'city_street_peddlercart_01': 'meble-ulic v3_wozek.glb',
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 

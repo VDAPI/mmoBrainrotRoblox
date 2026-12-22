@@ -18139,3 +18139,21 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `Data/Town/init` (GEO), `npcExtra` (sierżant, Kazimir).
 - Testy: `townmodels.spec` (R12: działki, NPC w rdzeniu i poza kolizją, bez wejścia), `townwall.spec` (zasięg wieży
   bramnej, bramy z nowym slotem i wolny przejazd 14 × 14). Części miasta: shell 4502 (−1), światła 259 (+6). Dane wiki.
+
+## 2026-12-22 miasto R13: baszty, Furtka Królicza i meble ulic z Blendera
+- Sztuka (właściciel 100/100) w repo: `art/zespol/miasto/{baszty,furtka,meble-ulic}/` (`build.py`, GLB v3, `WPISY.md`).
+  `tools/kit/town_models.py` KIT: `city_tower_03/04`, `city_gate_04`, 7 × `city_street_*_01` → `Data/KitColors`; GLB ze
+  znacznikiem `__ref` w `art/zespol/miasto/do_importu/` + `CO-WGRAC-miasto-R13.txt` (paczka R12 usunięta).
+- Baszty: `Logic/TownGen/Structures` (`tower`: na zmianę okrągła / czworoboczna, obrót po dwusiecznej, zastępstwo
+  i kolizja w kształcie modelu, `TOWER_SLOT`, `TOWER_SQUARE_HALF`), `Data/Kit` `wall:tower` + `wall:towerSquare`
+  (fallback `city_tower_02`).
+- Furtka: `Structures.postern`, `POSTERN_GATES`, `POSTERN_FLOOR`, `POSTERN_PASSAGE`; `Data/Kit` `wall:postern`
+  (fallback `city_gate_02`), `wall:gate` usunięty.
+- Meble: `Logic/TownGen/Furniture` (Buildy, sloty `prop:street*`, `Kit.KEEP_PIECES`), `Logic/TownFurniture` (reguły
+  miejsc), `tools/town_furniture.luau` → `Data/Town/furniture.luau` (`Town.city.furniture`, `Types.Furniture`);
+  `Logic/TownLamps` (latarnie omijają meble), `TownGen/Gardens` (bez sadzenia na meblach), `regen.sh`
+  (latarnie → meble → latarnie), `sort_imports` (komentarz).
+- Testy: `townfurniture.spec` (nowy: aktualność danych, liczby, z dala od jezdni, domów, wody, NPC, latarni, poziom,
+  sloty i światła), `townwall.spec` (zasięg baszt obu kształtów i furtki, przejazd 12 × 14,2, baszty na zmianę i na
+  zewnątrz), `kit.spec` (kolory modeli `fallback`). Miasto: shell 4593 (+91), światła 272 (+13), najgorsza komórka
+  197 / 2948 / 14 świateł (limity 300 / 3650 / 40). Dane wiki.

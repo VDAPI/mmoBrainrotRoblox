@@ -5,6 +5,7 @@ local Kit = require("../Data/Kit")
 local Blueprint = require("@self/Blueprint")
 local Fill = require("@self/Fill")
 local Fillers = require("@self/Fillers")
+local Furniture = require("@self/Furniture")
 local Gardens = require("@self/Gardens")
 local Greens = require("@self/Greens")
 local Houses = require("@self/Houses")
@@ -21,6 +22,7 @@ local TownGen = {}
 TownGen.Blueprint = Blueprint
 TownGen.Fill = Fill
 TownGen.Fillers = Fillers
+TownGen.Furniture = Furniture
 TownGen.Gardens = Gardens
 TownGen.Greens = Greens
 TownGen.Houses = Houses
@@ -39,7 +41,7 @@ export type Build = Structures.Build
 export type Ground = Structures.Ground
 
 -- Every Build of the city in a fixed order: houses, walls (with towers and gatehouses), retaining walls, ramps,
--- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), greens and quays (R11), outside. Server and client call it with the same plan and
+-- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), greens and quays (R11), street furniture (R13), outside. Server and client call it with the same plan and
 -- TownTerrain.heightAt and get identical lists (same names, same pieces), so the client can build the detail
 -- levels of what the server built as shell.
 function TownGen.all(city: any, ground: Ground): { Build }
@@ -53,7 +55,7 @@ function TownGen.all(city: any, ground: Ground): { Build }
 			table.insert(out, b)
 		end
 	end
-	for _, mod in { Specials, Props, Gardens, Fillers, Greens, Quays, Outside } :: { any } do
+	for _, mod in { Specials, Props, Gardens, Fillers, Greens, Quays, Furniture, Outside } :: { any } do
 		for _, b in mod.all(city, ground) do
 			table.insert(out, b)
 		end

@@ -113,6 +113,9 @@ export type Quay = { id: string, x: number, z: number, rot: number, parts: { Qua
 -- miasto R11: a stairs up the town wall or a guard post against its inner face (Logic/TownGen/Structures): x, z on
 -- the wall's centre line, local +X along the wall, local +Z into the city
 export type WallStair = { id: string, kind: string, x: number, z: number, rot: number }
+-- miasto R13: a piece of street furniture (Logic/TownGen/Furniture, Data/Kit "prop:street<Kind>"), front local -Z;
+-- kind "signpost", "well", "trough", "bench", "postercolumn", "rainbarrels" or "peddlercart"
+export type Furniture = { id: string, kind: string, x: number, z: number, rot: number }
 export type Lamp = { id: string, kind: "post" | "rampLantern", x: number, z: number, rot: number? } -- W28: rot = arm toward the road
 export type Field = { id: string, crop: string, rows: number, seed: number, poly: { Vec2 } }
 export type OutsideRoad = {
@@ -158,6 +161,7 @@ export type City = {
 	greens: { Green }?,
 	quays: { Quay }?,
 	wallStairs: { WallStair }?,
+	furniture: { Furniture }?, -- miasto R13: Town/furniture (tools/town_furniture.luau)
 	lamps: { Lamp },
 	outside: {
 		forestStart: number,

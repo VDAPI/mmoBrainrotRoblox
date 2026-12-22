@@ -8,16 +8,25 @@ local Kit = require("../src/shared/Data/Kit")
 local KitSeat = require("../src/shared/Logic/KitSeat")
 local Structures = require("../src/shared/Logic/TownGen/Structures")
 local Town = require("../src/shared/Data/Town")
+local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
 local city = Town.city
 
--- the Blender models' boxes (art/zespol/miasto/mur-brama/budzet.txt): wall piece 16.8 long, 23.2 high; the round
--- tower 42.1 high with a body of radius 7.5; the barbican 46.3 wide with its towers reaching 20 from its axis
+-- the Blender models' boxes (art/zespol/miasto/mur-brama/budzet.txt): wall piece 16.8 long, 23.2 high; miasto R13
+-- (art/zespol/miasto/baszty v3): the round tower 47.84 high with a body of radius 7.5, the square one 36.76 high with
+-- a body of half side 6.6 (its inscribed circle); the Rabbit Postern (art/zespol/miasto/furtka v3) 31.86 wide with its
+-- wall stubs reaching Structures.GATE_HALF from its axis
 local WALL_X, WALL_H = 16.8, 23.2
-local TOWER_H, TOWER_R = 42.1, 7.5
-local GATE_W, GATE_REACH = 46.3, 20
+local TOWER = { ["wall:tower"] = { 47.84, 7.5 }, ["wall:towerSquare"] = { 36.76, 6.6 } }
+local POSTERN_W = 31.86
 local GATE3_W = 40.16 -- miasto R12: the gate tower's box (its wings reach Structures.TOWER_GATE_WING)
+
+-- the radius of a tower's body (the part of the wall's line it covers) in its slot
+local function towerReach(slot: any): number
+	local t = TOWER[slot.key]
+	return t[2] * Kit.slots[slot.key].size * slot.s / t[1]
+end
 local GAP = 0.1
 
 local function variant(key: string): any
@@ -52,15 +61,14 @@ local function cover(builds: { any }, a: { number }, b: { number }): ({ { number
 				table.insert(out, { t - half, t + half })
 			end
 		elseif bd.tag == "tower" and off < 0.5 then
-			local slot = bd.bp.kits[1]
-			local r = TOWER_R * Kit.slots["wall:tower"].size * slot.s / TOWER_H
+			local r = towerReach(bd.bp.kits[1])
 			table.insert(out, { t - r, t + r })
 		elseif bd.tag == "gate" and off < 4 then
 			local slot = bd.bp.kits[1]
 			-- miasto R12: the gate tower (art miasto.brama-kupiecka v3, 1:1) reaches the wings' outer faces
 			local r = if slot.key == "wall:gatetower"
 				then Structures.TOWER_GATE_WING * Kit.slots["wall:gatetower"].size * slot.s / GATE3_W
-				else GATE_REACH * Kit.slots["wall:gate"].size * slot.s / GATE_W
+				else Structures.GATE_HALF * Kit.slots["wall:postern"].size * slot.s / POSTERN_W
 			table.insert(out, { t - r, t + r })
 		end
 	end
@@ -90,7 +98,7 @@ local function check(ground: Structures.Ground)
 	-- a piece's outer corner (its body's end beside a tower, half the kit wall's depth out) stays inside the tower
 	for _, bd in builds do
 		if bd.tag == "tower" then
-			local r = TOWER_R * Kit.slots["wall:tower"].size * bd.bp.kits[1].s / TOWER_H
+			local r = towerReach(bd.bp.kits[1])
 			local e = Structures.TOWER_INSET - Structures.OVERLAP
 			T.expect(math.sqrt(e * e + Structures.KIT_HALF_DEPTH ^ 2) < r).toBe(true)
 		end
@@ -120,9 +128,10 @@ T.describe("Town wall", function()
 end)
 
 -- miasto R12 (2026-12-22): the gate tower (art miasto.brama-kupiecka v3) at every gate but the Rabbit Postern, its
--- 14 x 14 passage clear of every colliding piece, the Postern keeping the old gatehouse
+-- 14 x 14 passage clear of every colliding piece; miasto R13: the Rabbit Postern (art miasto.furtka v3) with its
+-- 12 x 14.2 passage clear
 T.describe("Gate towers", function()
-	T.it("stand at every gate but the Rabbit Postern with their passage open", function()
+	T.it("stand at every gate, the Rabbit Postern its own, with their passage open", function()
 		local builds = Structures.walls(city, function(): number
 			return 0
 		end)
@@ -134,24 +143,53 @@ T.describe("Gate towers", function()
 			seen += 1
 			local slot = bd.bp.kits[1]
 			local id = bd.gate.id
-			T.expect({ id, slot.key }).toEqual({ id, if id == "southeast" then "wall:gate" else "wall:gatetower" })
-			if slot.key == "wall:gatetower" then
-				T.expect(slot.s).toBe(34)
-				for _, p in bd.bp.pieces do
-					if p.col and p.s == "box" and p.tag ~= "barrier" and p.r[1] > 0.999 and p.r[5] > 0.999 then
-						-- an upright box (the arch's spandrels are wedges): its extent along x, y (up), z
-						local hx, hy, hz = p.size[1] / 2, p.size[2] / 2, p.size[3] / 2
-						local inPassage = math.abs(p.p[1]) - hx < 7 - 0.01
-							and p.p[2] - hy < slot.p[2] + 14 - 0.01
-							and p.p[2] + hy > slot.p[2] + 0.2
-							and p.p[3] - hz < 7
-							and p.p[3] + hz > -9
-						T.expect({ id, p.p[1], p.p[2], p.p[3], inPassage })
-							.toEqual({ id, p.p[1], p.p[2], p.p[3], false })
-					end
+			T.expect({ id, slot.key }).toEqual({ id, if id == "southeast" then "wall:postern" else "wall:gatetower" })
+			T.expect(slot.s).toBe(34)
+			-- the passage: half its width, its height, its depth (local z) from the outer mouth to the inner
+			local half, high, z0, z1 = 7, 14, -9, 7
+			if slot.key == "wall:postern" then
+				half, high, z0, z1 = Structures.POSTERN_PASSAGE / 2, 14.2, -4.5, 4
+			end
+			for _, p in bd.bp.pieces do
+				if p.col and p.s == "box" and p.tag ~= "barrier" and p.r[1] > 0.999 and p.r[5] > 0.999 then
+					-- an upright box (the arch's spandrels are wedges): its extent along x, y (up), z
+					local hx, hy, hz = p.size[1] / 2, p.size[2] / 2, p.size[3] / 2
+					local inPassage = math.abs(p.p[1]) - hx < half - 0.01
+						and p.p[2] - hy < slot.p[2] + high - 0.01
+						and p.p[2] + hy > slot.p[2] + 0.2
+						and p.p[3] - hz < z1
+						and p.p[3] + hz > z0
+					T.expect({ id, p.p[1], p.p[2], p.p[3], inPassage }).toEqual({ id, p.p[1], p.p[2], p.p[3], false })
 				end
 			end
 		end
 		T.expect(seen).toBe(#city.gates)
+	end)
+end)
+
+-- miasto R13 (2026-12-22): the corner towers of art miasto.baszty v3, the round and the square one in turn along the
+-- wall, each with its field side (local -Z) out of the city
+T.describe("Corner towers", function()
+	T.it("alternate round and square and face out of the city", function()
+		local builds = Structures.walls(city, function(): number
+			return 0
+		end)
+		local keys: { string } = {}
+		for _, bd in builds do
+			if bd.tag ~= "tower" then
+				continue
+			end
+			table.insert(keys, bd.bp.kits[1].key)
+			-- local -Z of the build's turn: (-sin, -cos) of rot
+			local r = math.rad(bd.at.rot)
+			local fx, fz = -math.sin(r), -math.cos(r)
+			local outer = TownGeom.inPoly(city.wall, bd.at.x + fx * 12, bd.at.z + fz * 12)
+			local inner = TownGeom.inPoly(city.wall, bd.at.x - fx * 12, bd.at.z - fz * 12)
+			T.expect({ bd.at.x, outer, inner }).toEqual({ bd.at.x, false, true })
+		end
+		T.expect(#keys >= 4).toBe(true)
+		for i, key in keys do
+			T.expect(key).toBe(if i % 2 == 0 then "wall:towerSquare" else "wall:tower")
+		end
 	end)
 end)

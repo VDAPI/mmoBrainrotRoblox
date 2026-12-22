@@ -8302,3 +8302,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-22 miasto R12: wartownia (`city_guardhouse_01`) i spichlerz (`city_granary_01`) to modele w `Town/models`
   na działkach dawnych specjalnych (generator jako fallback), nie do wchodzenia; sierżant Dobrosław przed gankiem
   (430,5; 20), Kazimir przed schodami pomostu (197; 321), obaj w rdzeniu modelu (podwórze), poza jego kolizją.
+- 2026-12-22 miasto R13: baszty z Blendera na zmianę wzdłuż muru: okrągła `city_tower_03` (slot `wall:tower`) i czworoboczna
+  z gankiem `city_tower_04` (nowy slot `wall:towerSquare`), co druga; każda obrócona po dwusiecznej narożnika stroną
+  pola (Blender +Y) na zewnątrz, drzwiami do miasta. Mur dalej kończy się 5 od osi (w obu bryłach); do importu `fallback`
+  `city_tower_02`. Flaga generatora weszła do slotu baszty okrągłej (model ma własny proporzec).
+- 2026-12-22 miasto R13: Furtka Królicza `city_gate_04` w slocie `wall:postern` (1:1, pół obrotu, `anchor` na osi
+  przejazdu), `Structures.POSTERN_GATES` zamiast `OLD_GATES`; stara `gatehouse()` i slot `wall:gate` usunięte. Mur kończy
+  się 15 od osi (do końców kikutów muru modelu); kolizja z brył w kształcie modelu, przejazd 12 × 14,2 wolny, 3 światła
+  przy latarniach. Do importu stoi `city_gate_02` (`fallback`).
+- 2026-12-22 miasto R13: meble ulic (7 modeli `city_street_*_01`, sloty `prop:street<Kind>`, detal klienta jak zieleń R11,
+  kolizja z prostych brył generatora) rozstawia reguła `Logic/TownFurniture` (jak latarnie) do `Data/Town/furniture.luau`
+  (`tools/town_furniture.luau`): 51 sztuk (10 drogowskazów, 5 studni, 5 poideł, 12 ławek, 5 słupów, 12 beczek, 2 wózki).
+  Meble trzymają się latarni o promień + 1,5, latarnie ich o promień + 1, więc latarnie stoją jak były; ogrody nie sadzą
+  na miejscach mebli. Światła drogowskazów i wózków (12) w budżecie.

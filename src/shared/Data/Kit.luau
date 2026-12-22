@@ -280,6 +280,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
 	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
+	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
@@ -544,6 +545,16 @@ Kit.slots = {
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
 	["prop:greenBeds"] = filler("city_garden_beds_01", 3.573, { 0.099, 0.029 }, 0),
 	["prop:greenCompost"] = filler("city_garden_compost_01", 3.47, { -0.091, -0.091 }, 0),
+	-- 2026-12-22 (miasto R13, art/zespol/miasto/meble-ulic v3, owner 100/100): the street furniture (Data/Town
+	-- `furniture`, Logic/TownGen/Furniture), 1:1 like the greens: its height, the pivot (the middle of its base on the
+	-- ground) off its box's middle and the part of its box under the ground
+	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
+	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
+	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),
+	["prop:streetBench"] = filler("city_street_bench_01", 3.65, { -0.045, 0.275 }, 0),
+	["prop:streetPostercolumn"] = filler("city_street_postercolumn_01", 8.98, { 0, 0 }, 0),
+	["prop:streetRainbarrels"] = filler("city_street_rainbarrels_01", 5.78, { -0.375, -0.275 }, 0.0104),
+	["prop:streetPeddlercart"] = filler("city_street_peddlercart_01", 5.33, { 0, -0.775 }, 0.0056),
 	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
 	-- draws (Blueprint.beginProp keeps a tent's or a lantern's turn and a campfire's or a lantern's effect pieces). Sizes
 	-- are the generators' own: the campfire's stone ring, a lantern post of 6 (scaled by its height), a barrel of 2.2,
@@ -745,23 +756,90 @@ Kit.slots = {
 			{ model = "city_wall_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.103, span = 16 / 16.8 },
 		},
 	},
+	-- 2026-12-22 (miasto R13, art/zespol/miasto/baszty v3, owner 100/100): the corner towers in turn along the wall
+	-- (Logic/TownGen/Structures tower), the round one (v3_a, 47.84 high with its rocks 2.39 under its z 0) and the
+	-- square one with the timber gallery (v3_b, 36.76, 2.36 under), each 1:1 on level ground (the slot 25.3 high,
+	-- Structures.TOWER_SLOT). No turn: the field side (Blender +Y) is the template's -Z, the slot's -Z out of the city;
+	-- `anchor` the tower's axis off its box's middle. Until they are imported the old round tower stands in both
+	-- (`fallback`: city_tower_02 at its old size 1.664, its `scale` that size over this entry's).
 	["wall:tower"] = {
 		fit = "height",
-		size = 1.664,
-		city = { { model = "city_tower_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.052 } },
+		size = 47.84 / 25.3,
+		city = {
+			{
+				model = "city_tower_03",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				sink = 2.39 / 47.84,
+				anchor = { 0.045, 0 },
+				fallback = {
+					model = "city_tower_02",
+					weight = 1,
+					scale = { 1.664 * 25.3 / 47.84, 1.664 * 25.3 / 47.84 },
+					yaw = false,
+					sink = 0.052,
+				},
+			},
+		},
 	},
-	["wall:gate"] = {
+	["wall:towerSquare"] = {
+		fit = "height",
+		size = 36.76 / 25.3,
+		city = {
+			{
+				model = "city_tower_04",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				sink = 2.36 / 36.76,
+				anchor = { -0.045, 0 },
+				fallback = {
+					model = "city_tower_02",
+					weight = 1,
+					scale = { 1.664 * 25.3 / 36.76, 1.664 * 25.3 / 36.76 },
+					yaw = false,
+					sink = 0.052,
+				},
+			},
+		},
+	},
+	-- 2026-12-22 (miasto R13, art/zespol/miasto/furtka v3, owner 100/100): the Rabbit Postern, the hunters' lodge over
+	-- the gate (Logic/TownGen/Structures postern, slot width 34), 1:1 (its box 31.86 wide: x -16.81..15.05 with the
+	-- square tower on one side). Its front (Blender -Y, the hunters' hill) is the template's +Z: a half turn puts it on
+	-- the slot's -Z; `anchor` the passage's middle on the wall's axis off its box's middle (Blender y -9.5..7); its z 0
+	-- (the passage's floor) on the slot's foot (Structures.POSTERN_FLOOR over the gate's floor). Until it is imported
+	-- the old gatehouse stands there as before (`fallback` as at "wall:gatetower": 1.362 of the slot's 34 wide).
+	["wall:postern"] = {
 		fit = "width",
-		size = 1.362,
-		city = { { model = "city_gate_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.044 } },
+		size = 31.86 / 34,
+		city = {
+			{
+				model = "city_gate_04",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 0,
+				anchor = { 0.88, -1.25 },
+				fallback = {
+					model = "city_gate_02",
+					weight = 1,
+					scale = { 1.362 * 34 / 31.86, 1.362 * 34 / 31.86 },
+					yaw = false,
+					sink = 2.9 / 50.3,
+				},
+			},
+		},
 	},
 	-- 2026-12-22 (miasto R12, art/zespol/miasto/brama-kupiecka v3, owner 100/100): the gate tower of the Merchants'
 	-- Gate at every city gate but the Rabbit Postern (Logic/TownGen/Structures gateTower, slot width 34), 1:1 (its
 	-- box 40.16 wide). Its front (Blender -Y, out of the city) is the template's +Z: a half turn puts it on the slot's
 	-- -Z; its wall axis (Blender y 0) is 1.575 behind its box's middle (Blender y -13.15..10); its z 0 (the passage's
 	-- floor) on the slot's foot (the generator's passage floor, Structures.TOWER_GATE_FLOOR over the gate's floor).
-	-- Until it is imported the old gatehouse stands there as before (`fallback`: the size of "wall:gate", its `scale`
-	-- that size over this entry's; its sink 2.2 + 0.7 of its 50.3, the foot 0.7 higher than "wall:gate"'s).
+	-- Until it is imported the old gatehouse stands there as before (`fallback`: the size of the old slot "wall:gate",
+	-- 1.362 of the slot's width, its `scale` that size over this entry's; its sink 2.2 + 0.7 of its 50.3, the foot 0.7
+	-- higher than the old gatehouse's).
 	["wall:gatetower"] = {
 		fit = "width",
 		size = 40.16 / 34,
