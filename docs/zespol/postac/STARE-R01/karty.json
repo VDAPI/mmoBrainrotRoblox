@@ -1,0 +1,373 @@
+{
+ "id": "postac-STARE-R01",
+ "tytul": "Garderoba: co zostaje ze starych rzeczy",
+ "obszar": "postac",
+ "data": "2026-12-22",
+ "opis": "Przegląd starych rzeczy z garderoby: 90 strojów zrobionych pod kwadratowe ciało, 26 wyglądów wierzchowców i 13 zwierzaków. Stroje: 80 i więcej zostaje i dostaje wersję na nowe ciało, niżej znika z gry. Wierzchowce i zwierzaki: 80 i więcej zostaje, niżej idzie do przerobienia. Nowych strojów tu nie ma, one zostają. Nic nie zostało jeszcze zmienione w grze.",
+ "karty": [
+  {
+   "id": "stare.wojownik",
+   "dzial": "Stare stroje",
+   "tytul": "Stare stroje Wojownika",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Siedem sklepowych strojów Wojownika na kwadratowe ciało: zbroje, kolczugi i futra z pelerynami. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_wojownik.png"
+   ]
+  },
+  {
+   "id": "stare.kaplan",
+   "dzial": "Stare stroje",
+   "tytul": "Stare stroje Kapłana",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Siedem sklepowych strojów Kapłana na kwadratowe ciało. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_kaplan.png"
+   ]
+  },
+  {
+   "id": "stare.lowca",
+   "dzial": "Stare stroje",
+   "tytul": "Stare stroje Łowcy",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Siedem sklepowych strojów Łowcy na kwadratowe ciało. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_lowca.png"
+   ]
+  },
+  {
+   "id": "stare.mag",
+   "dzial": "Stare stroje",
+   "tytul": "Stare stroje Maga",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Siedem sklepowych strojów Maga na kwadratowe ciało. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_mag.png"
+   ]
+  },
+  {
+   "id": "stare.rycerz",
+   "dzial": "Stare stroje",
+   "tytul": "Rycerz (5 kolorów)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: pełna zbroja płytowa z peleryną. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_rycerz.png"
+   ]
+  },
+  {
+   "id": "stare.mroczny_rycerz",
+   "dzial": "Stare stroje",
+   "tytul": "Mroczny rycerz (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: ciężka mroczna zbroja. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_mroczny_rycerz.png"
+   ]
+  },
+  {
+   "id": "stare.zimowa_szata",
+   "dzial": "Stare stroje",
+   "tytul": "Zimowa szata (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: długa szata z futrem. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_zimowa_szata.png"
+   ]
+  },
+  {
+   "id": "stare.czarodziej",
+   "dzial": "Stare stroje",
+   "tytul": "Czarodziej (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: szata maga. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_czarodziej.png"
+   ]
+  },
+  {
+   "id": "stare.szaty_kaplana",
+   "dzial": "Stare stroje",
+   "tytul": "Szaty kapłana (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: uroczysta szata ze stułą. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_szaty_kaplana.png"
+   ]
+  },
+  {
+   "id": "stare.mnich",
+   "dzial": "Stare stroje",
+   "tytul": "Mnich (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: prosty habit przewiązany pasem. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_mnich.png"
+   ]
+  },
+  {
+   "id": "stare.lesny_lowca",
+   "dzial": "Stare stroje",
+   "tytul": "Leśny łowca (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: tunika i skóry. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_lesny_lowca.png"
+   ]
+  },
+  {
+   "id": "stare.cien",
+   "dzial": "Stare stroje",
+   "tytul": "Cień (4 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: płaszcz skrytobójcy z kapturem. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_cien.png"
+   ]
+  },
+  {
+   "id": "stare.frak",
+   "dzial": "Stare stroje",
+   "tytul": "Frak (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: elegancki frak. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_frak.png"
+   ]
+  },
+  {
+   "id": "stare.wladca_nocy",
+   "dzial": "Stare stroje",
+   "tytul": "Władca Nocy (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: dworski płaszcz ze złotem. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_wladca_nocy.png"
+   ]
+  },
+  {
+   "id": "stare.wedrowiec",
+   "dzial": "Stare stroje",
+   "tytul": "Wędrowiec (3 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: podróżny płaszcz. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_wedrowiec.png"
+   ]
+  },
+  {
+   "id": "stare.suknia",
+   "dzial": "Stare stroje",
+   "tytul": "Suknia (4 kolory)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Strój wspólny (dla każdej klasy) z grudniowego arkusza wzorów, zrobiony pod kwadratowe ciało: długa suknia. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_suknia.png"
+   ]
+  },
+  {
+   "id": "stare.przebrane",
+   "dzial": "Stare stroje",
+   "tytul": "Najstarsze stroje w nowym przebraniu",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Osiem najstarszych strojów sklepowych. W grudniu dostały modele z arkusza wzorów, więc powtarzają kroje z innych kart w innych kolorach. Ocena 80 lub więcej: zostaje w garderobie i dostaje wersję na nowe, smukłe ciało. Niżej: znika z gry, a gracze, którzy go mają, dostaną zamiennik albo zwrot. Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_przebrane.png"
+   ]
+  },
+  {
+   "id": "stare.nagrody_klasowe",
+   "dzial": "Stare stroje",
+   "tytul": "Stroje-nagrody: zadanie i Azgor",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Osiem strojów, których nie da się kupić. 1–4 (po jednym na klasę) daje zadanie „Dziedzictwo królowej”, 5–8 wygrana z Azgorem tą klasą. Ocena 80 lub więcej: wzór zostaje i dostaje wersję na nowe, smukłe ciało. Niżej: znika, a w jego miejsce za to samo wchodzi nowy strój (gracze nic nie tracą). Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_nagrody_klasowe.png"
+   ]
+  },
+  {
+   "id": "stare.nagrody_platne",
+   "dzial": "Stare stroje",
+   "tytul": "Stroje-nagrody: VIP, paczka, przepustki",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Sześć strojów z VIP-a, płatnej paczki i przepustek dwóch sezonów. Też korzystają z krojów z arkusza wzorów. Ocena 80 lub więcej: wzór zostaje i dostaje wersję na nowe, smukłe ciało. Niżej: znika, a w jego miejsce za to samo wchodzi nowy strój (gracze nic nie tracą). Jeśli chcesz zostawić tylko część, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Wygląd → Stroje. Obraz to render modeli z gry na manekinie, nie zrzut ekranu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/stare_nagrody_platne.png"
+   ]
+  },
+  {
+   "id": "wierzchowce.kon",
+   "dzial": "Wierzchowce",
+   "tytul": "Koń (6 wyglądów)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Sześć wyglądów gniadego konia: siodła, czapraki i pancerze. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Wierzchowce. Obraz to render modelu z gry (sierść w grze jest ostrzejsza). Bez efektów ruchomych (iskry, mgła, płatki).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/wierzchowce_kon.png"
+   ]
+  },
+  {
+   "id": "wierzchowce.lew",
+   "dzial": "Wierzchowce",
+   "tytul": "Lew Azgora (4 wyglądy)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Cztery zestawy na Żarogrzywego Lwa: siodła, okrycia, zbroje i sztandary. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Wierzchowce. Obraz to render modelu z gry (sierść w grze jest ostrzejsza). Bez efektów ruchomych (iskry, mgła, płatki).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/wierzchowce_lew.png"
+   ]
+  },
+  {
+   "id": "wierzchowce.warg",
+   "dzial": "Wierzchowce",
+   "tytul": "Warg Grimroka (4 wyglądy)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Cztery zestawy na bojowego warga: pancerze, okrycia i sztandary. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Wierzchowce. Obraz to render modelu z gry (sierść w grze jest ostrzejsza). Bez efektów ruchomych (iskry, mgła, płatki).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/wierzchowce_warg.png"
+   ]
+  },
+  {
+   "id": "wierzchowce.jelen",
+   "dzial": "Wierzchowce",
+   "tytul": "Rumak Morvane (4 wyglądy)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Cztery zestawy na upiornego rumaka: okrycia i ozdoby na porożu. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Wierzchowce. Obraz to render modelu z gry (sierść w grze jest ostrzejsza). Bez efektów ruchomych (iskry, mgła, płatki).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/wierzchowce_jelen.png"
+   ]
+  },
+  {
+   "id": "wierzchowce.smok",
+   "dzial": "Wierzchowce",
+   "tytul": "Smok Vaelgratha (4 wyglądy)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Cztery zestawy na Szronoroga, młodego smoka mrozu: okrycia, zbroje i ozdoby na rogach. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Wierzchowce. Obraz to render modelu z gry (sierść w grze jest ostrzejsza). Bez efektów ruchomych (iskry, mgła, płatki).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/wierzchowce_smok.png"
+   ]
+  },
+  {
+   "id": "wierzchowce.gryf",
+   "dzial": "Wierzchowce",
+   "tytul": "Królewski Gryf (4 wyglądy)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Cztery zestawy na Królewskiego Gryfa. Sam gryf (płatny) nie jest jeszcze w sprzedaży. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Wierzchowce. Obraz to render modelu z gry (sierść w grze jest ostrzejsza). Bez efektów ruchomych (iskry, mgła, płatki).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/wierzchowce_gryf.png"
+   ]
+  },
+  {
+   "id": "zwierzaki.wszystkie",
+   "dzial": "Zwierzaki",
+   "tytul": "Zwierzaki (13)",
+   "autor": "Grafik 2D (przegląd)",
+   "etap": "W grze",
+   "wersja": "v1",
+   "opis": "Wszyscy towarzysze: 8 własnych modeli i 5 zwierzaków z przepustek (9–13), które nie mają własnego modelu. Gra pokazuje je dziś jako zwykłego Charta albo Sowę, bez kolorów z nazwy, więc te pięć i tak warto zrobić od nowa. Ocena 80 lub więcej: zostaje tak, jak jest. Niżej: idzie do przerobienia (nie znika z gry). Jeśli dotyczy to tylko części, wpisz w notatce numery z obrazka.",
+   "zmiana": "",
+   "gdzie": "Garderoba → Towarzysze → Zwierzaki. Obraz to render modeli z gry, w pozie spoczynkowej.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/STARE-R01/zwierzaki_wszystkie.png"
+   ]
+  }
+ ]
+}
