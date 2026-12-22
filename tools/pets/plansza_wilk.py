@@ -1,6 +1,6 @@
 """Review boards of the wolf (postac.pet_wilk): the exported GLBs, posed by the game's own motion (qa_motion.luau).
 
-  python plansza_wilk.py --glb DIR --frames DIR --mode widoki|zblizenie|kamera|przed_po|siatka --title T --out PNG
+  python plansza_wilk.py --glb DIR --frames DIR --mode widoki|zblizenie|kamera|przed_po|ikona --title T --out PNG
     [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
 DIR of frames holds <model>_sit.json and <model>_trot.json (lune run tools/pets/qa_motion.luau MODEL sit 8 / trot ...)."""
@@ -147,7 +147,7 @@ def main():
         for model, nice in models:
             scene(a.samples)
             _, arm = load(f'{a.glb}/{model}.glb')
-            c = (0, 0.05, 1.0)
+            c = (0, 0.12, 1.0)
             sit = json.load(open(f'{a.frames}/{model}_sit.json'))['frames'][-1]
             trot = json.load(open(f'{a.frames}/{model}_trot.json'))['frames']
             for lab, yaw, fr in (('przod 3/4', 35, None), ('bok', 90, None), ('tyl', 180, None), ('siad', 40, sit),
@@ -155,7 +155,7 @@ def main():
                                  ('trucht tyl', 205, trot[2])):
                 if fr:
                     pose(arm, fr)
-                tile(f'{nice}: {lab}', around(c, 7.6, yaw, 14), c, px, px)
+                tile(f'{nice}: {lab}', around(c, 8.6, yaw, 14), c, px, px)
         sheet(tiles, 4, a.title, a.out, labels)
     elif a.mode == 'zblizenie':
         for model, nice in models:
@@ -196,6 +196,15 @@ def main():
             d.text((1280 - 406, y + 272), lab, font=f, fill='#FFFFFF')
         im.save(a.out)
         print('saved', a.out)
+    elif a.mode == 'ikona':  # transparent 512 px portraits: <out>_<model>.png
+        for model, _n in models:
+            sc = scene(a.samples)
+            load(f'{a.glb}/{model}.glb')
+            bpy.data.objects['__floor'].hide_render = True
+            sc.render.film_transparent = True
+            c = (0, 0.55, 1.42)
+            shoot(f'{a.out}_{model}.png', around(c, 5.6, -38 if 'ice' in model else -142, 16 if 'ice' in model else 26), c,
+                  512, 512)
     elif a.mode == 'przed_po':
         scene(a.samples)
         items = [(a.old, 1.0, -3.6)] + [(f'{a.glb}/{m}.glb', 1.0, x) for (m, _n), x in zip(models, (-0.4, 3.4))]
@@ -205,9 +214,9 @@ def main():
                 o.matrix_world = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-38), 4, 'Z') \
                     @ Matrix.Scale(k, 4) @ o.matrix_world
         c = (0, 0, 1.0)
-        tile('dzis w grze (oba wilki = beagle)          Lodowy Wilk          Wilk Zmierzchu', around(c, 15.5, 0, 14), c,
+        tile('od lewej: Wilk Zmierzchu, Lodowy Wilk, dzis w grze (oba wilki = ten beagle, 1,3 studa)', around(c, 15.5, 0, 14), c,
              px * 3, int(px * 1.3), lens=62)
-        tile('to samo z gory', around(c, 15.5, 180, 35), c, px * 3, int(px * 1.3), lens=62)
+        tile('z tylu z gory, od lewej: dzis w grze, Lodowy Wilk, Wilk Zmierzchu', around(c, 15.5, 180, 35), c, px * 3, int(px * 1.3), lens=62)
         sheet(tiles, 1, a.title, a.out, labels)
 
 

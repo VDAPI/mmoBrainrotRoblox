@@ -91,10 +91,10 @@ class Wolf(Quad):
     TAIL = [(0, -0.62, 0.93), (0, -0.735, 0.83), (0, -0.8, 0.69), (0, -0.845, 0.54), (0, -0.885, 0.4), (0, -0.95, 0.27)]
     TAIL_R = [0.07, 0.085, 0.098, 0.1, 0.08, 0.03]
     LEGS = {
-        'scap': (0.115, 0.34, 1.06), 'shoulder': (0.15, 0.45, 0.76), 'elbow': (0.155, 0.34, 0.54),
-        'wrist': (0.145, 0.4, 0.21), 'fball': (0.145, 0.45, 0.052), 'ftoe': (0.145, 0.57, 0.035),
+        'scap': (0.115, 0.34, 1.06), 'shoulder': (0.15, 0.46, 0.76), 'elbow': (0.155, 0.295, 0.545),
+        'wrist': (0.145, 0.4, 0.21), 'fball': (0.145, 0.45, 0.052), 'ftoe': (0.145, 0.57, 0.031),
         'hip': (0.135, -0.44, 0.83), 'knee': (0.16, -0.27, 0.56), 'hock': (0.15, -0.58, 0.28),
-        'hball': (0.145, -0.52, 0.052), 'htoe': (0.145, -0.41, 0.035),
+        'hball': (0.145, -0.52, 0.052), 'htoe': (0.145, -0.41, 0.031),
     }
     LEG_R = {'arm': (0.09, 0.068), 'fore': (0.062, 0.046), 'wrist': (0.048, 0.052), 'paw': (0.08, 0.1, 0.054),
              'thigh': (0.115, 0.072), 'shin': (0.064, 0.044), 'hock': (0.042, 0.046), 'foot': (0.073, 0.094, 0.052),
@@ -657,12 +657,12 @@ class Wolf(Quad):
         out = np.zeros((ctx.n, 3))
         out[:, 1] = 0.88
         out[ctx.w('Head') > 2] = 0
-        for part, rough, metal in ((cr.PART_EYE, 0.12, 0), (LEATHER, 0.62, 0), (METAL, 0.36, 0.75), (ICE, 0.16, 0), (GEM, 0.12, 0),
+        for part, rough, metal in ((cr.PART_EYE, 0.12, 0), (LEATHER, 0.62, 0), (METAL, 0.4, 0.4), (ICE, 0.16, 0), (GEM, 0.12, 0),
                                    (CLOTH, 0.9, 0)):
             out[ctx.part == part, 1] = rough
             out[ctx.part == part, 2] = metal
         t = (self.trim(ctx) > 0.5) & (ctx.part == LEATHER)
-        out[t, 1], out[t, 2] = 0.36, 0.75
+        out[t, 1], out[t, 2] = 0.4, 0.4
         nd = np.linalg.norm(ctx.P - (self.H + self.v(self.NOSE)), axis=1)
         out[(nd < self.NOSE_R * 1.05) & (ctx.part == 0), 1] = 0.35
         return out
@@ -715,7 +715,7 @@ class Wolf(Quad):
         fore = ctx.w('ForeL', 'ForeR', 'WristL', 'WristR', 'ShinL', 'ShinR', 'HockL', 'HockR')
         col = tx.mix(col, h(self.BACK), fore * tx.smooth(0.1, 0.8, np.abs(P[:, 0] * 0 + N[:, 1]) + 0.3 * cl) * 0.45)
         toes = ctx.w('PawL', 'PawR', 'FootL', 'FootR')
-        col = tx.mix(col, h(self.PALE), toes * 0.6)
+        col = tx.mix(col, h(self.SOCK), np.clip(toes + fore * tx.smooth(0.35, 0.15, z + 0.04 * cl), 0, 1) * 0.75)
         # the tail: dark on top, dark brush
         tail = ctx.group('Tail')
         ts, _ = ctx.polyline(self.tail())
@@ -780,6 +780,7 @@ class Wolf(Quad):
         return np.clip(col, 0, 1)
 
     CAPE = 0.07  # how high the dark back starts
+    SOCK = '#FBFDFF'
     INNER = '#B9A9B4'
     TIP_K = 0.75
     SHADE = '#5F6F9A'
@@ -804,7 +805,7 @@ class Wolf(Quad):
         m = ctx.part == METAL
         sky = np.clip(N[:, 2] * 0.5 + 0.5, 0, 1)
         band = tx.smooth(0.35, 0.75, sky) - 0.35 * tx.smooth(0.8, 0.95, sky)
-        metal = tx.mix(np.tile(h('#5E6674'), (ctx.n, 1)), h('#E9EEF6'), np.clip(band + 0.2 * n3, 0, 1))
+        metal = tx.mix(np.tile(h('#8E97A8'), (ctx.n, 1)), h('#F2F6FC'), np.clip(band + 0.2 * n3, 0, 1))
         metal = tx.mix(metal, h('#FFFFFF'), tx.smooth(0.3, 0.55, gv) * 0.35)
         metal = tx.mix(metal, h('#2C3140'), tx.smooth(0.25, 0.6, n4 + 0.5 * n3) * 0.4)
         scr = tx.vnoise(np.stack([P[:, 0] * 160 + P[:, 2] * 60, P[:, 1] * 20, P[:, 2] * 14], axis=1))
@@ -900,15 +901,16 @@ class DuskWolf(Wolf):
     MANE = False
     CAPE = 0.0
     ID = 'pet_wolf_dusk'
-    BASE = '#5C5674'
+    BASE = '#524D66'
+    SOCK = '#2F2A3E'
     BACK = '#413B54'
     RIDGE = '#2A2539'
-    PALE = '#B8B0D8'
+    PALE = '#AFA9C8'
     DARK = '#1B1826'
     TIP = '#D6CFF2'
     LINE = '#100E18'
     INNER = '#8A6F80'
-    SHADE = '#4A4478'
+    SHADE = '#46426A'
     MASK = 0.9
     TIP_K = 0.88
     IRIS = ('#FFD96A', '#F08A1E', '#3A1C08')
@@ -922,8 +924,8 @@ class DuskWolf(Wolf):
         super().ear(F, s)
         if s > 0:  # an old notch
             base, tip = self.ear_points(s)
-            c = base + (tip - base) * 0.62 + V((0.052, 0, 0.0))
-            F.cut(sdf.round_cone(c + V((0.01, -0.08, 0)), c + V((0.01, 0.08, 0)), 0.026, 0.026), k=0.006)
+            c = base + (tip - base) * 0.5 + V((0.05, 0, 0.0))
+            F.cut(sdf.round_cone(c + V((0.01, -0.08, 0)), c + V((0.01, 0.08, 0)), 0.03, 0.03), k=0.004)
 
     def gear(self):
         full = list(np.linspace(-180, 180, 19))
@@ -941,7 +943,7 @@ class DuskWolf(Wolf):
         tilt = math.radians(24)
         rt = V((math.cos(tilt), 0, 0)) - up * math.sin(tilt)
         u2 = V((math.sin(tilt), 0, 0)) + up * math.cos(tilt)
-        self.crescent(p + up * 0.25, rt, u2, 0.28, 0.06, width=0.66, segs=16)
+        self.crescent(p + up * 0.265, rt, u2, 0.3, 0.055, width=0.76, segs=16)
         self.stud(p + V((0, 0, 0.0)), up, 0.055, sides=8, flatness=0.8)
         self.shard(p + up * 0.25 - u2 * 0.1, u2, 0.17, 0.036, seed=5, soft=False, part=GEM)
         for s in (-1, 1):

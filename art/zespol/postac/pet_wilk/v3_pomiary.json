@@ -1,0 +1,106 @@
+{
+ "pet_wolf_ice": {
+  "trojkaty": 7746,
+  "czesci": {
+   "cialo": 5000,
+   "oczy": 196,
+   "powieki": 192,
+   "futro": 1332,
+   "skora": 230,
+   "metal": 416,
+   "lod": 332,
+   "pazury": 48
+  },
+  "wymiary_studs_szer_wys_dl": [
+   1.29,
+   2.309,
+   3.445
+  ],
+  "kosci": 36,
+  "glb_KB": 2107,
+  "atlas": 1024,
+  "spoczynek_skora_przez_plyty": 10,
+  "ruch": {
+   "jog": {
+    "klatek": 14,
+    "najnizszy_punkt": -0.049,
+    "wierzcholki_osprzetu_w_ciele": "0/674",
+    "najglebiej": 0.0,
+    "plyty_przebite_nowe": "7/230"
+   },
+   "run": {
+    "klatek": 14,
+    "najnizszy_punkt": -0.116,
+    "wierzcholki_osprzetu_w_ciele": "2/674",
+    "najglebiej": -0.029,
+    "plyty_przebite_nowe": "6/230"
+   },
+   "sit": {
+    "klatek": 5,
+    "najnizszy_punkt": -0.028,
+    "wierzcholki_osprzetu_w_ciele": "1/674",
+    "najglebiej": -0.023,
+    "plyty_przebite_nowe": "4/230"
+   },
+   "walk": {
+    "klatek": 14,
+    "najnizszy_punkt": -0.049,
+    "wierzcholki_osprzetu_w_ciele": "1/674",
+    "najglebiej": -0.028,
+    "plyty_przebite_nowe": "7/230"
+   }
+  }
+ },
+ "pet_wolf_dusk": {
+  "trojkaty": 7651,
+  "czesci": {
+   "cialo": 5000,
+   "oczy": 196,
+   "powieki": 192,
+   "futro": 1260,
+   "skora": 388,
+   "metal": 542,
+   "pazury": 48,
+   "kamien": 25
+  },
+  "wymiary_studs_szer_wys_dl": [
+   1.241,
+   2.383,
+   3.445
+  ],
+  "kosci": 36,
+  "glb_KB": 1950,
+  "atlas": 1024,
+  "spoczynek_skora_przez_plyty": 9,
+  "ruch": {
+   "jog": {
+    "klatek": 14,
+    "najnizszy_punkt": -0.049,
+    "wierzcholki_osprzetu_w_ciele": "0/657",
+    "najglebiej": 0.0,
+    "plyty_przebite_nowe": "3/388"
+   },
+   "run": {
+    "klatek": 14,
+    "najnizszy_punkt": -0.116,
+    "wierzcholki_osprzetu_w_ciele": "2/657",
+    "najglebiej": -0.038,
+    "plyty_przebite_nowe": "5/388"
+   },
+   "sit": {
+    "klatek": 5,
+    "najnizszy_punkt": -0.028,
+    "wierzcholki_osprzetu_w_ciele": "0/657",
+    "najglebiej": 0.0,
+    "plyty_przebite_nowe": "8/388"
+   },
+   "walk": {
+    "klatek": 14,
+    "najnizszy_punkt": -0.049,
+    "wierzcholki_osprzetu_w_ciele": "1/657",
+    "najglebiej": -0.028,
+    "plyty_przebite_nowe": "3/388"
+   }
+  }
+ }
+}

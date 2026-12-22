@@ -1,5 +1,29 @@
+diff --git a/src/shared/Data/PetModels.luau b/src/shared/Data/PetModels.luau
+index 6fb27a763..27801cfba 100644
+--- a/src/shared/Data/PetModels.luau
++++ b/src/shared/Data/PetModels.luau
+@@ -20,15 +20,17 @@ PetModels.MODEL = table.freeze({
+ 	pet_s1_snowfox = "pet_snowfox",
+ 	-- powroty/przepustka 2026-12-15: the pass's new pets wear an existing rig in their own colours
+ 	pet_s1_snowpup = "pet_hound",
+-	pet_s1_icewolf = "pet_hound",
++	pet_s1_icewolf = "pet_wolf_ice",
+ 	pet_s2_wolfpup = "pet_hound",
+-	pet_s2_duskwolf = "pet_hound",
++	pet_s2_duskwolf = "pet_wolf_dusk",
+ 	pet_s2_nightowl = "pet_owl",
+ } :: { [string]: string })
+ 
+ -- A model name -> the model used while it is not in Assets.Pets.
+ PetModels.FALLBACK = table.freeze({
+ 	pet_snowfox = "pet_fox",
++	pet_wolf_ice = "pet_hound",
++	pet_wolf_dusk = "pet_hound",
+ } :: { [string]: string })
+ 
+ -- Colours no look sets (look colours win when the look has the key).
 diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
-index 848b76a1b..99f1d517b 100644
+index 848b76a1b..6c5100fc4 100644
 --- a/src/shared/Data/PetRigs.luau
 +++ b/src/shared/Data/PetRigs.luau
 @@ -124,6 +124,21 @@ end
@@ -8,7 +32,7 @@ index 848b76a1b..99f1d517b 100644
  
 +local function wolf(): Rig
 +	local sit = sitPose({ 41, 40, 11, -2, -8 }, { 12, 16, 20, 22, 22 }, 9, -35)
-+	sit.by = 0.05 -- longer, straighter front legs than the fox's: the chest stays higher
++	sit.by = 0.02 -- longer, straighter front legs than the fox's: the chest stays higher
 +	return {
 +		kind = "quad",
 +		style = "canine",
@@ -35,22 +59,24 @@ index 848b76a1b..99f1d517b 100644
  	pet_dragon = { kind = "dragon", lids = lids(0.947, 0.323), blink = QUAD_BLINK },
  	pet_frog = {
 diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
-index 47a6f5f9f..fa5494a82 100644
+index 47a6f5f9f..a5693a560 100644
 --- a/tests/petrigs.spec.luau
 +++ b/tests/petrigs.spec.luau
-@@ -299,7 +299,14 @@ end
+@@ -299,7 +299,16 @@ end
  
  T.describe("Pets: what the motions do", function()
  	T.it("a quad sits after standing: hips low, paws flat, tail along the ground; it gets up when it moves", function()
 -		for _, model in { "pet_fox", "pet_snowfox", "pet_hound", "pet_cat" } do
-+		for _, model in {
-+			"pet_fox",
-+			"pet_snowfox",
-+			"pet_hound",
-+			"pet_cat",
-+			"pet_wolf_ice",
-+			"pet_wolf_dusk",
-+		} do
++		for _, model in
++			{
++				"pet_fox",
++				"pet_snowfox",
++				"pet_hound",
++				"pet_cat",
++				"pet_wolf_ice",
++				"pet_wolf_dusk",
++			}
++		do
  			local rig = rigOf(model)
  			local m = makeMotion(model, 9)
  			local stand = joints(rig, run(makeMotion(model, 9), 1, 0, false))
