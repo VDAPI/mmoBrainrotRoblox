@@ -439,7 +439,9 @@ describe("Open world S1: squares", function()
 					true,
 					true,
 				})
-				if not way.tunnel then
+				-- (Nadmorski Trakt leaves the Meadows' land Mill Vale, whose south edge the coast's square touches)
+				local fromLand = Lands.at(way.pts[1][1], way.pts[1][2], true) ~= nil
+				if not way.tunnel and not fromLand then
 					expect({ way.id, (neighbours(a, b)) }).toEqual({ way.id, true })
 				end
 			end
@@ -448,9 +450,9 @@ describe("Open world S1: squares", function()
 		end
 	)
 
-	it("all five maps stand in the one world, joined by the ways (S5: mountain shortcuts and tunnels too)", function()
-		expect(#WorldLayout.PROTO_OPEN).toBe(5)
-		for _, id in { "city", "meadows", "duskwood", "ashen", "frostpeak" } do
+	it("all six maps stand in the one world, joined by the ways (S5: mountain shortcuts and tunnels too)", function()
+		expect(#WorldLayout.PROTO_OPEN).toBe(6) -- + Wybrzeże Mgieł (coast)
+		for _, id in { "city", "meadows", "duskwood", "ashen", "frostpeak", "coast" } do
 			expect({ id, WorldLayout.isOpen(id, true) }).toEqual({ id, true })
 		end
 		expect(#WorldWays).toBe(#WorldLayout.PROTO_WAYS) -- S5: and the mountain shortcuts and tunnels; S4: the lands
@@ -461,8 +463,8 @@ describe("Open world S1: squares", function()
 				between += 1
 			end
 		end
-		-- the four main roads, the two mountain shortcuts and the two tunnels (S5)
-		expect(between).toBe(8)
+		-- the four main roads, the two mountain shortcuts and the two tunnels (S5), Nadmorski Trakt
+		expect(between).toBe(9)
 		-- every open map is reached from the city by the ways alone (no portal between open maps)
 		local reached: { [string]: boolean } = { city = true }
 		local grew = true

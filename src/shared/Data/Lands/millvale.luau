@@ -15,7 +15,7 @@
 --   * The river leaves the city through Krata Rzeczna (world 128, 462) into a short ravine (`gorges`), turns south-west
 --     and runs through Wieś Młyńska past the watermill; the village road east crosses it on a timber bridge by the mill
 --     to Krucze Pole (farmstead, scarecrow, haystacks) and on south to the ruined watchtower over the vale's south edge
---     (where the road to the coast will go, PLAN §2 pass 8); the river widens into Młyński Staw (the fisher's hut and
+--     (the road to the coast leaves the watchtower road for the canyon in the south hills, PLAN §2 pass 8); the river widens into Młyński Staw (the fisher's hut and
 --     jetty), whose outflow leaves south-east through a cleft in the south hills towards the coast.
 --   * West of the village the woodcutter's road into the oak grove; the Wolf Brook (stream 2) falls from the hills and
 --     meets the river north of the village (a ford on the side road, a timber bridge on the Mill Road).
@@ -62,6 +62,13 @@ local ROADS: { AreaTypes.Road } = {
 	{ points = { 370, 120, 390, 250, 380, 400, 340, 540 }, width = 8, material = "Ground" },
 	{ points = { -230, -290, -340, -250, -460, -210, -556, -182 }, width = 8, material = "Ground" },
 	{ points = { -230, -290, -270, -170, -330, -20, -400, 130, -486, 246 }, width = 8, material = "Ground" },
+	-- 9 Nadmorski Trakt (PLAN §2 pass 8, Data/WorldWays nadmorski_trakt): off the watchtower road south past the east
+	-- hills and through the canyon in the south hills (`rim.canyons`) over the edge to Wybrzeże Mgieł
+	{
+		points = { 380, 400, 440, 470, 452, 560, 430, 650, 394, 730, 362, 790, 350, 830 },
+		width = 12,
+		material = "Ground",
+	},
 }
 
 -- 1 the river (from the city's channel at the seam, local 346, -800 = world 146, 600; water y 0 like the city's)
@@ -111,7 +118,8 @@ local STREAMS: { AreaTypes.Stream } = {
 		into = "stream:1",
 	},
 	-- 3 the pond's outflow (owner 2026-12-17): from Młyński Staw's south shore down a gorge through the south hills and
-	-- out past the land's edge (`into` "edge": its level the pond's, Logic/RegionTerrain; the coast is the next land)
+	-- out past the land's edge (`into` "edge": its level the pond's, Logic/RegionTerrain; the coast's river gorge runs on
+	-- from the seam to the sea, Data/Areas/coast)
 	{
 		id = "outflow",
 		-- (it bends east in the cleft, so the way it goes on is rock from the pond's shore and the gorge's mouth)
@@ -124,20 +132,22 @@ local STREAMS: { AreaTypes.Stream } = {
 			600,
 			-344,
 			656,
-			-312,
+			-300,
+			680,
+			-244,
+			690,
+			-190,
 			698,
-			-264,
-			728,
-			-206,
+			-152,
+			716,
+			-136,
 			752,
-			-156,
-			790,
-			-126,
-			840,
-			-110,
-			900,
+			-130,
+			800,
+			-128,
+			860,
 		},
-		widths = { 20, 20, 22, 22, 22, 22, 22, 22, 22, 22 },
+		widths = { 20, 20, 22, 22, 22, 22, 22, 22, 22, 22, 22 },
 		bank = 5,
 		depth = 4,
 		into = "edge",
@@ -204,16 +214,19 @@ local rim = {
 	-- owner 2026-12-17 (the river never just stops): the pond's outflow leaves through a cleft in the south hills,
 	-- towards the coast (PLAN §2: Wybrzeże Mgieł, the river's mouth west of Port Mgieł)
 	canyons = {
+		-- Nadmorski Trakt's canyon through the south hills to the coast (the coast's own canyon runs on past the seam)
+		{ half = 18, pts = { { 440, 640 }, { 412, 700 }, { 382, 760 }, { 358, 820 }, { 350, 880 } } },
 		{
 			half = 22,
 			pts = {
 				{ -344, 656 },
-				{ -312, 698 },
-				{ -264, 728 },
-				{ -206, 752 },
-				{ -156, 790 },
-				{ -126, 840 },
-				{ -110, 900 },
+				{ -300, 680 },
+				{ -244, 690 },
+				{ -190, 698 },
+				{ -152, 716 },
+				{ -136, 752 },
+				{ -130, 800 },
+				{ -128, 880 },
 			},
 		},
 	},
@@ -305,12 +318,13 @@ local shape: ShapeTypes.Shape = {
 			pts = {
 				{ x = -366, z = 590, half = 14, floor = -3 },
 				{ x = -344, z = 656, half = 14, floor = -4 },
-				{ x = -312, z = 698, half = 14, floor = -4 },
-				{ x = -264, z = 728, half = 14, floor = -4.5 },
-				{ x = -206, z = 752, half = 14, floor = -5 },
-				{ x = -156, z = 790, half = 14, floor = -5 },
-				{ x = -126, z = 840, half = 14, floor = -5 },
-				{ x = -110, z = 910, half = 14, floor = -5 },
+				{ x = -300, z = 680, half = 14, floor = -4 },
+				{ x = -244, z = 690, half = 14, floor = -4.5 },
+				{ x = -190, z = 698, half = 14, floor = -5 },
+				{ x = -152, z = 716, half = 14, floor = -5 },
+				{ x = -136, z = 752, half = 14, floor = -5 },
+				{ x = -130, z = 800, half = 14, floor = -5 },
+				{ x = -128, z = 880, half = 14, floor = -5 },
 			},
 		},
 		{
