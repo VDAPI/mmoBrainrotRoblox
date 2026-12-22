@@ -30,11 +30,13 @@ def arg(name, default=None):
 
 VAR = arg('--variant', '1')
 V2 = VAR == '2'
+FIX = VAR == '3'          # v3 = v1 + the critic's small fixes (same idea, same element names as v1)
+BASE = '1' if FIX else VAR
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 VERSION = 'v' + VAR
 EXPORT = '--no-glb' not in argv
-rng = random.Random(1300 + int(VAR))
+rng = random.Random(1300 + int(BASE))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -75,11 +77,18 @@ mat('dachowka', 'Slate', '#6E3B30', 0.86)          # red-brown tile (ordinary ho
 mat('dachowka_listwy', 'Slate', '#4F2B23', 0.88)    # tile strips = roof x0.72
 mat('dach', 'Slate', '#343B47', 0.85)              # slate (patricians)
 mat('dach_listwy', 'Slate', '#252A33', 0.88)
-mat('kamien', 'Slate', '#8E8C88', 0.88)
-mat('kamien_ciemny', 'Slate', '#5E5C59', 0.9)
-mat('kamien_jasny', 'Slate', '#A7A49D', 0.86)
-mat('kamien_brudny', 'Slate', '#75716B', 0.92)     # brown-grey stained stone
-mat('zaciek', 'Slate', '#46433F', 0.95)            # streaks and dark plinth bands
+if FIX:   # v3: three worn shades (grey, brown-grey, greenish-grey), plinth = main shade x0.7
+    mat('kamien', 'Slate', '#7E7A72', 0.9)
+    mat('kamien_ciemny', 'Slate', '#58554F', 0.92)
+    mat('kamien_jasny', 'Slate', '#8F8A7E', 0.88)
+    mat('kamien_brudny', 'Slate', '#6B6459', 0.93)
+    mat('zaciek', 'Slate', '#3A3631', 0.96)
+else:
+    mat('kamien', 'Slate', '#8E8C88', 0.88)
+    mat('kamien_ciemny', 'Slate', '#5E5C59', 0.9)
+    mat('kamien_jasny', 'Slate', '#A7A49D', 0.86)
+    mat('kamien_brudny', 'Slate', '#75716B', 0.92)     # brown-grey stained stone
+    mat('zaciek', 'Slate', '#46433F', 0.95)            # streaks and dark plinth bands
 mat('tynk', 'Plaster', '#CFC7B6', 0.95)
 mat('tynk_brudny', 'Plaster', '#9C937F', 0.96)
 mat('metal', 'SmoothPlastic', '#1E1E22', 0.45, 0.8)
@@ -461,14 +470,17 @@ def v1_drogowskaz():
     stone(0.85, -0.55, 0, 0.7, 0.6, 0.35, 0.9, jt=0.06)
     stone(-0.7, 0.7, 0, 0.6, 0.55, 0.3, 0.4, 'kamien_brudny', jt=0.06)
     moss(-0.55, -0.6, 0.5, 0.32)
-    top = Vector((0.06, 0.04, 7.0))
+    # v3: the top right board is 1.05 higher, so its gap to the top left board is >= 2 board heights (no cross
+    # reading from any side); the post grows by 1 stud to keep the lantern above it
+    TOPZ = 8.0 if FIX else 7.0
+    top = Vector((0.06 * TOPZ / 7, 0.04 * TOPZ / 7, TOPZ))
     beam('belki', (0, 0, 0.4), top, 0.5, 0.5)
     box('zelazo', (0.0, 0.0, 0.95), (0.56, 0.56, 0.16), bottom=False)
-    box('zelazo', (0.05, 0.03, 6.6), (0.56, 0.56, 0.14), bottom=False)
+    box('zelazo', (0.05, 0.03, TOPZ - 0.4), (0.56, 0.56, 0.14), bottom=False)
     # boards: (height, yaw deg, length, pitch deg); adjacent heights differ by >= 100 deg, none opposite on a height
-    BOARDS = [(6.1, 28, 3.1, 6), (5.15, 147, 2.8, -4), (4.2, 268, 2.5, 3), (3.25, 205, 2.2, -7)]
+    BOARDS = [(7.15 if FIX else 6.1, 28, 3.1, 6), (5.15, 147, 2.8, -4), (4.2, 268, 2.5, 3), (3.25, 205, 2.2, -7)]
     for (zz, yaw, L, pitch) in BOARDS:
-        with frame(xform((0.04 * zz / 7, 0.03 * zz / 7, zz), (0, -math.radians(pitch), math.radians(yaw)))):
+        with frame(xform((0.06 * zz / 7, 0.04 * zz / 7, zz), (0, -math.radians(pitch), math.radians(yaw)))):
             h, t = 0.66, 0.14
             pts = [(0.22, -h / 2), (L - 0.42, -h / 2), (L, 0.0), (L - 0.42, h / 2), (0.22, h / 2)]
             prism('deski_ciemne', pts, t, (0, 0, 0), (0, 0, 0))
@@ -489,7 +501,8 @@ def v1_drogowskaz():
             # iron strap holding the board to the post
             box('zelazo', (0.34, 0, 0), (0.12, t + 0.06, h + 0.08), bottom=True)
     # small brace blocks under the lantern so the top reads heavy (roof + light), not a thin stick
-    for a in (0.3, 0.3 + math.pi):
+    ba = 1.25 if FIX else 0.3       # v3: braces turned away from the raised top board
+    for a in (ba, ba + math.pi):
         beam('belki', top + Vector((0.2 * math.cos(a), 0.2 * math.sin(a), -0.75)),
              top + Vector((0.52 * math.cos(a), 0.52 * math.sin(a), -0.05)), 0.16, 0.16)
     box('belki', tuple(top + Vector((0, 0, 0.04))), (1.4, 1.4, 0.18))
@@ -527,6 +540,12 @@ def v1_studnia():
                rng.uniform(0.6, 1.2))
     for a in (-1.3, 2.4, 3.9):
         moss((R1 + 0.02) * math.cos(a), (R1 + 0.02) * math.sin(a), 0.15, 0.38)
+    if FIX:     # v3: drip stains under the coping all round (thin dark wedges with a hidden core, no floating quads)
+        for k in range(12):
+            a = 2 * math.pi * (k + rng.uniform(-0.25, 0.25)) / 12
+            w, h = rng.uniform(0.22, 0.42), rng.uniform(0.7, 1.6)
+            da = w / 2 / R1
+            ring_block('zaciek', R1 - 0.14, R1 + 0.06, a - da, a + da, zc - 0.3 - h, zc - 0.3, jt=0.0)
     # posts on the coping at x = +-2.25
     PX, ZT = 2.25, 7.0
     for s in (-1, 1):
@@ -635,6 +654,14 @@ def v1_lawka():
         moss(px, (WY0 + WY1) / 2 - 0.2, pz, 0.3, 0.45)
     for px in (-2.0, -0.3, 1.6):
         streak((px, WY0 - 0.01, 2.4), (0, -1, 0), 0.22, rng.uniform(0.6, 1.1))
+    if FIX:     # v3: more drips under the wall top and the seat edge, plus the ends of the wall
+        for px in (-2.6, -1.1, 0.6, 2.3):
+            streak((px, WY0 - 0.01, 3.0 if -2.1 < px < 2.0 else 2.4), (0, -1, 0), rng.uniform(0.2, 0.32),
+                   rng.uniform(0.8, 1.4))
+        for px in (-2.3, 0.5, 1.4):
+            streak((px, -0.995, LEGZ + 0.22), (0, -1, 0), 0.3, 0.32)
+        for x in (-1.9, 1.9):
+            streak((x + 0.2, -0.64, LEGZ - 0.1), (0, -1, 0), 0.18, 1.1)
     # clay pot with flowers on the low right end of the wall
     PX, PZ = 2.6, 2.45
     lathe('glina', (PX, 1.1, PZ), [(0.3, 0), (0.42, 0.55), (0.46, 0.6), (0.4, 0.64)], 8, cap0=False, cap1=True)
@@ -725,6 +752,12 @@ def v1_beczki():
     lathe('drewno', (2.7, -1.0, 0), [(0.7, 0), (0.78, 0.55)], 9, cap0=True, cap1=False)       # wash tub
     lathe('zelazo', (2.7, -1.0, 0), [(0.76, 0.3), (0.77, 0.4)], 9, False, False)
     cyl('woda', (2.7, -1.0, 0.42), 0.72, 0.02, 9)
+    if FIX:
+        _v3_beczki_roof(PW, PD, PZ, zb)
+        moss(-PW / 2 + 0.2, -PD / 2 + 0.2, 0.05, 0.3)
+        tuft('lisc', 2.4, 0.9, 0.6)
+        tuft('lisc', -2.6, -0.3, 0.55)
+        return
     # lean-to: two back posts, two short front posts on the platform
     BZ, FZ = 4.6, 3.6
     for x in (-PW / 2 + 0.2, PW / 2 - 0.2):
@@ -748,6 +781,39 @@ def v1_beczki():
     moss(-PW / 2 + 0.2, -PD / 2 + 0.2, 0.05, 0.3)
     tuft('lisc', 2.4, 0.9, 0.6)
     tuft('lisc', -2.6, -0.3, 0.55)
+
+
+def _v3_beczki_roof(PW, PD, PZ, zb):
+    """v3: gable roof on four posts with eave plates, tie beams, king posts and exposed rafters (like the well);
+    the log gutter sits on two bracketed arms from the front posts, right under the front eave."""
+    EZ, RISE, OVER = 3.95, 1.3, 0.4
+    PY = PD / 2 - 0.2
+    XS = (-PW / 2 + 0.2, PW / 2 - 0.2)
+    for x in XS:
+        beam('belki', (x, PY, 0), (x + jit(0.04), PY, EZ), 0.32, 0.32)               # back posts from the ground
+        beam('belki', (x, -PY, PZ + 0.14), (x, -PY, EZ), 0.28, 0.28)                  # front posts on the platform
+        beam('belki', (x, -PY - 0.12, EZ + 0.02), (x, PY + 0.12, EZ + 0.02), 0.24, 0.24)  # tie beam
+        beam('belki', (x, 0, EZ + 0.14), (x, 0, EZ + RISE - 0.05), 0.2, 0.2)          # king post to the ridge
+    for s_ in (-1, 1):
+        box('belki', (0, s_ * PY, EZ + 0.16), (PW + 0.5, 0.24, 0.22))                 # eave plates
+    roof_gable(0, 0, PW + 0.2, 2 * PY, EZ + 0.27, RISE, over=OVER, strips=2)
+    # exposed rafters under both slopes (ends stick out past the eave plates)
+    for x in (-PW / 2 - 0.2, -0.7, 0.7, PW / 2 + 0.2):
+        for s_ in (-1, 1):
+            beam('belki', (x, 0, EZ + RISE + 0.05), (x, s_ * (PY + OVER - 0.05), EZ + 0.27 - RISE * (OVER - 0.05) / PY),
+                 0.14, 0.16, up=(0, 0, 1), dirt=False)
+    # gutter: hollow log under the front eave, falling to the open barrel, on two arms with braces
+    gy = -(PY + OVER) + 0.02
+    gz0, gz1 = EZ - 0.72, EZ - 0.86        # +x end higher, -x end lower
+    gx0, gx1 = PW / 2 + 0.3, -PW / 2 - 0.15
+    beam('drewno', (gx0, gy, gz0), (gx1, gy, gz1), 0.34, 0.22, dirt=False)
+    for x in XS:
+        gz = gz0 + (gz1 - gz0) * (x - gx0) / (gx1 - gx0)
+        beam('belki', (x, -PY + 0.1, gz - 0.17), (x, gy - 0.12, gz - 0.17), 0.16, 0.14, dirt=False)   # arm
+        beam('belki', (x, -PY - 0.1, gz - 0.75), (x, gy + 0.12, gz - 0.2), 0.12, 0.12, dirt=False)    # brace
+    xs = -1.05
+    gz = gz0 + (gz1 - gz0) * (xs - gx0) / (gx1 - gx0)
+    beam('drewno', (xs, gy + 0.05, gz - 0.05), (xs, -0.45, zb + 2.12), 0.2, 0.15, dirt=False)       # spout
 
 
 def v1_wozek():
@@ -774,8 +840,12 @@ def v1_wozek():
     for x in (-BW / 2 + 0.05, BW / 2 - 0.05):
         for y in (-BD / 2 + 0.05, BD / 2 - 0.05):
             beam('belki', (x, y, BZ + 0.16), (x, y, PZ - 0.1), 0.13, 0.13, dirt=False)
-    roof_gable(0, 0, BW, BD, PZ - 0.35, 0.75, m='plotno', ms='plotno_pasy', over=0.35, thick=0.06, strips=2,
-               ridge='belki')
+    if FIX:     # v3: red canvas with pale stripes (darker than v1's pale canvas, reads with the planks)
+        roof_gable(0, 0, BW, BD, PZ - 0.35, 0.75, m='plotno_pasy', ms='plotno', over=0.35, thick=0.06, strips=2,
+                   ridge='belki')
+    else:
+        roof_gable(0, 0, BW, BD, PZ - 0.35, 0.75, m='plotno', ms='plotno_pasy', over=0.35, thick=0.06, strips=2,
+                   ridge='belki')
     # goods
     z = BZ + 0.16
     crate(-0.75, -0.4, z, (1.1, 0.9, 0.62), 0.05, fill='jablka')
@@ -786,8 +856,17 @@ def v1_wozek():
         lathe('glina', (x, y, z), [(0.18, 0), (0.26, 0.25), (0.2, 0.5), (0.08, 0.62), (0.09, 0.75)], 7,
               cap0=False, cap1=True)
     crate(0.0, -2.0, 0.0, (1.0, 0.8, 0.55), 0.4, fill='jablka')      # one crate set down in front
-    lantern(BW / 2 - 0.05, -BD / 2 + 0.05, PZ - 0.1 + 0.62, 0.7, cap='zelazo', finial=False)
-    LIGHTS[GRP[0]] = Vector((BW / 2 - 0.05, -BD / 2 + 0.05, PZ + 0.85))
+    if FIX:     # v3: lantern on a short post bolted to the back-right corner of the bed (under the eave)
+        lx, ly = BW / 2 - 0.3, BD / 2 + 0.17
+        bx('belki', lx - 0.1, lx + 0.1, ly - 0.09, ly + 0.09, BZ - 0.45, BZ + 1.05, dirt=False)
+        for zz in (BZ + 0.05, BZ + 0.5):
+            box('zelazo', (lx, ly - 0.04, zz), (0.28, 0.24, 0.1), bottom=True)
+        box('belki', (lx, ly, BZ + 1.1), (0.42, 0.42, 0.1))
+        lantern(lx, ly, BZ + 1.15, 0.62, cap='zelazo', finial=False)
+        LIGHTS[GRP[0]] = Vector((lx, ly, BZ + 1.15 + 0.32))
+    else:
+        lantern(BW / 2 - 0.05, -BD / 2 + 0.05, PZ - 0.1 + 0.62, 0.7, cap='zelazo', finial=False)
+        LIGHTS[GRP[0]] = Vector((BW / 2 - 0.05, -BD / 2 + 0.05, PZ + 0.85))
     tuft('lisc', -1.8, -1.0, 0.5)
 
 
@@ -1134,7 +1213,7 @@ MODELS = {
           ('slup', 'postercolumn', 'Słup pod łupkiem', v2_slup, 1500),
           ('beczki', 'rainbarrels', 'Beczki na cokole', v2_beczki, 1500),
           ('wozek', 'peddlercart', 'Kram na kołach', v2_wozek, 1500)],
-}[VAR]
+}[BASE]
 
 # street layout for the renders (Blender coords; yaw so the front faces the street centre line y = 0)
 PLACE = {
@@ -1180,7 +1259,7 @@ def make_obj(name, m, vf):
 
 PARENTS, OBJS, STATS = {}, {}, {}
 for (name, en, label, fn, lim) in MODELS:
-    par = bpy.data.objects.new('city_street_%s_0%s' % (en, VAR), None)
+    par = bpy.data.objects.new('city_street_%s_0%s' % (en, BASE), None)
     par.empty_display_size = 2
     col_exp.objects.link(par)
     PARENTS[name] = par

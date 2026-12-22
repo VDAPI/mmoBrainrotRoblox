@@ -10,12 +10,15 @@ V = sys.argv[1] if len(sys.argv) > 1 else '1'
 TITLE = {
     '1': 'miasto.meble-ulic v1  ·  rzemieślniczy: ciemne drewno, czerwona dachówka, łamany kamień',
     '2': 'miasto.meble-ulic v2  ·  patrycjuszowski: ciosany kamień, kute żelazo, łupek, granatowa farba',
+    '3': 'miasto.meble-ulic v3  ·  v1 + poprawki: daszek beczek, płótno i latarnia wózka, brudny kamień',
 }[V]
 NAMES = {
     '1': 'drogowskaz z latarnią · studnia z daszkiem · poidło z pompą · ławka przy murku · słup ogłoszeniowy · '
          'beczki pod daszkiem · wózek handlarza',
     '2': 'drogowskaz kamienny · studnia ośmioboczna · kamienne poidło · ławka z oparciem · słup pod łupkiem · '
          'beczki na cokole · kram na kołach',
+    '3': 'drogowskaz z latarnią · studnia z daszkiem · poidło z pompą · ławka przy murku · słup ogłoszeniowy · '
+         'beczki pod dwuspadem · wózek handlarza',
 }[V]
 W, H, TOP, BIG_H = 1280, 1080, 44, 640
 SMALL_H = H - TOP - BIG_H

@@ -59,3 +59,32 @@ Kolor 255,186,110, Brightness 2.2, Range 16–18, Shadows wył. Pozycje lokalne 
 - Bez krzyży: deski drogowskazów nigdy naprzeciw na jednej wysokości; skrzynki bez listew X/+; koła mają 10 szprych
   (bez wzoru „+”); zwieńczenia to kule i stożki. Bez szubienic: latarnie stoją na słupach, wiadro w studni v1 stoi na
   cembrowinie (lina skośnie), w v2 na cembrowinie pod dachem na 4 słupkach. Bez krwi.
+
+## v3 = v1 + poprawki krytyka (zastępuje v1 w grze)
+Źródło: `build.py --variant 3` (flaga `FIX`), karta `karta.py 3`. Ten sam pomysł i te same nazwy węzłów co v1
+(`city_street_<en>_01`, siatki `mbl_<mebel>_<materiał>__<Materiał>`), więc pliki v3 podmieniają v1 1:1.
+Pivot bez zmian: środek podstawy na gruncie (0, 0, 0).
+
+- **beczki**: daszek dwuspadowy z dachówki na 4 słupach, z oczepami, ściągami, słupkami pod kalenicą i krokwiami
+  wystającymi spod okapu (jak w studni). Rynna z kłody leży tuż pod przednim okapem na dwóch ramionach z zastrzałami
+  wyprowadzonych z przednich słupów (nie wisi w powietrzu), krótki spust do otwartej beczki.
+- **wozek**: daszek z czerwonego płótna w jasne pasy (zamiast jasnego płótna); latarnia zdjęta z kalenicy i postawiona
+  na krótkim słupku przykręconym do tylnego prawego narożnika skrzyni (pod okapem).
+- **kamień** (studnia, ławka, murek, stopy drogowskazu, koryta, słupa): 3 przybrudzone odcienie (szary, brązowoszary,
+  zielonkawoszary), cokół / dolna warstwa = odcień główny × 0.7, 12 zacieków pod cembrowiną studni (z rdzeniem w kamieniu),
+  dodatkowe zacieki pod koroną murka, pod krawędzią siedziska i na nogach ławki.
+- **drogowskaz**: prawa górna deska podniesiona z 6.1 na 7.15 (odstęp do lewej górnej 1.34 = 2 wysokości deski 0.66),
+  słup dłuższy o 1 stud, zastrzały pod latarnią obrócone, żeby nie trafiały w deskę.
+
+| mebel | trójkąty | siatki | X | Z (głęb., front −) | wys. |
+|---|---|---|---|---|---|
+| drogowskaz | 404 / 800 | 12 | −2.3..2.8 | −1.6..2.5 | 10.5 |
+| studnia | 1218 / 1500 | 14 | −3.0..3.1 | −2.8..2.9 | 7.4 |
+| koryto | 348 / 1500 | 13 | −3.6..3.6 | −2.1..1.9 | 4.2 |
+| lawka | 405 / 1500 | 10 | −3.3..3.4 | −1.6..1.0 | 3.7 |
+| slup | 495 / 1500 | 15 | −2.0..2.0 | −2.0..2.0 | 9.0 |
+| beczki | 1048 / 1500 | 11 | −2.7..3.5 | −1.2..1.8 | 5.7 |
+| wozek | 1215 / 1500 | 15 | −2.0..2.0 | −1.6..3.1 | 5.3 |
+
+Światła v3 (lokalnie, Roblox Y w górę): drogowskaz (0.07, 8.85, −0.05), Range 16–18; wozek (1.20, 3.02, −1.27),
+Range 12. Reszta jak v1.
