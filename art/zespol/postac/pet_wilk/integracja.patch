@@ -1,0 +1,56 @@
+diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
+index 848b76a1b..99f1d517b 100644
+--- a/src/shared/Data/PetRigs.luau
++++ b/src/shared/Data/PetRigs.luau
+@@ -124,6 +124,21 @@ end
+ 
+ local QUAD_BLINK = rad(125)
+ 
++local function wolf(): Rig
++	local sit = sitPose({ 41, 40, 11, -2, -8 }, { 12, 16, 20, 22, 22 }, 9, -35)
++	sit.by = 0.05 -- longer, straighter front legs than the fox's: the chest stays higher
++	return {
++		kind = "quad",
++		style = "canine",
++		map = quadMap(),
++		sit = sit,
++		sitAfter = 7,
++		ground = tailGround({ 0, -0.198, 0.137 }, 0.05),
++		lids = lids(0.928, 0.371),
++		blink = QUAD_BLINK,
++	}
++end
++
+ local RIGS: { [string]: Rig } = {
+ 	pet_fox = {
+ 		kind = "quad",
+@@ -165,6 +180,9 @@ local RIGS: { [string]: Rig } = {
+ 		lids = lids(0.972, 0.234),
+ 		blink = QUAD_BLINK,
+ 	},
++	-- postac.pet_wilk 2026-12-22: the wolf of the season passes, one skeleton, two coats (tools/pets/spec_wolf.py)
++	pet_wolf_ice = wolf(),
++	pet_wolf_dusk = wolf(),
+ 	pet_owl = { kind = "owl", lids = lids(0.99, 0.139), blink = QUAD_BLINK },
+ 	pet_dragon = { kind = "dragon", lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+ 	pet_frog = {
+diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
+index 47a6f5f9f..fa5494a82 100644
+--- a/tests/petrigs.spec.luau
++++ b/tests/petrigs.spec.luau
+@@ -299,7 +299,14 @@ end
+ 
+ T.describe("Pets: what the motions do", function()
+ 	T.it("a quad sits after standing: hips low, paws flat, tail along the ground; it gets up when it moves", function()
+-		for _, model in { "pet_fox", "pet_snowfox", "pet_hound", "pet_cat" } do
++		for _, model in {
++			"pet_fox",
++			"pet_snowfox",
++			"pet_hound",
++			"pet_cat",
++			"pet_wolf_ice",
++			"pet_wolf_dusk",
++		} do
+ 			local rig = rigOf(model)
+ 			local m = makeMotion(model, 9)
+ 			local stand = joints(rig, run(makeMotion(model, 9), 1, 0, false))
