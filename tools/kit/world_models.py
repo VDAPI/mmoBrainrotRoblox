@@ -488,6 +488,10 @@ def collide_line(c):
     if k == 'box':
         return '{ kind = "box", x = %s, y = %s, z = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
                                                              (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
+    if k == 'truss':
+        # R13: an invisible climbable TrussPart (a ladder's), 2 x 2 across, as a box (Util/TownModels.collide)
+        return '{ kind = "truss", x = %s, y = %s, z = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
+                                                               (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
     if k == 'ramp':
         return '{ kind = "ramp", x = %s, y = %s, z = %s, base = %s%s }' % (
             vec(c['x']), vec(c['y']), vec(c['z']), num(c['base']), (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
@@ -1576,15 +1580,16 @@ R09_MAT = {
 }
 
 
-def art_namespace(rel):
+def art_namespace(rel, extra=()):
     """The art's build.py (`rel` under --art) run without its last line (`main()`: the scene, the export and the
-    renders): its functions and layout constants, nothing built yet."""
+    renders): its functions and layout constants, nothing built yet. R13: `extra` arguments for the art (the quarry's
+    `--ver v02`)."""
     path = os.path.join(ART, rel)
     src = open(path).read().rstrip()
     assert src.endswith('main()'), path
     ns = {'__name__': 'r09_art', '__file__': path}
     saved = sys.argv
-    sys.argv = [path, '--no-render']
+    sys.argv = [path, '--no-render'] + list(extra)
     exec(compile(src[:-len('main()')], path, 'exec'), ns)
     sys.argv = saved
     return ns
@@ -3166,5 +3171,578 @@ R12 = {
 }
 
 for _name, _spec in R12.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ R13 models
+# R13 (2026-12-22 art, owner-accepted 100/100, wired 2026-12-22): the Old Quarry v02 (the Meadows' diggings), the Cave
+# Cliff (Duskwood's Wolf Den), the Meadow Farm (Bartosz's farmstead) and the Merchants' Waystation on the Kupiecki
+# Trakt. Built as R12 (one mesh per material); the collision from WPISY and the art's build scripts (their layout
+# constants and recorded calls, run in the art's own order so its random draws match the GLB). R13 adds the ladders'
+# climbable trusses (collision kind "truss": an invisible TrussPart, Util/TownModels.collide).
+R13_MAT = {
+    # the old quarry
+    'kamien_d': 'Cobblestone', 'zwir': 'Slate', 'zwir2': 'Slate', 'ziemia2': 'Ground', 'brzoza': 'Wood',
+    'lisc': 'Grass', 'lisc2': 'Grass', 'lisc3': 'Grass', 'kwiat_o': 'SmoothPlastic', 'kwiat_n': 'SmoothPlastic',
+    'ruda': 'Slate', 'ruda2': 'Slate', 'woda': 'Glass', 'woda2': 'Glass', 'woda3': 'Glass', 'skala3': 'Slate',
+    'czern': 'SmoothPlastic', 'dach2': 'RoofShingles', 'stare2': 'WoodPlanks',
+    # the cave cliff
+    'skala_m': 'Slate', 'ciemny': 'Slate', 'mrok': 'SmoothPlastic', 'korzen': 'Wood', 'mech3': 'Grass',
+    'mech_z': 'Grass', 'woda_j': 'Glass', 'kropla': 'Glass', 'grzyb_g': 'Neon', 'grzyb_g2': 'Neon',
+    'krysztal': 'Neon', 'krysztal2': 'Neon', 'krysztal_p': 'Slate', 'kamyk': 'Slate', 'drzazga': 'Wood',
+    'siec': 'SmoothPlastic', 'kokon': 'SmoothPlastic', 'grzyb_s': 'SmoothPlastic',
+    # the meadow farm
+    'kwiat2': 'SmoothPlastic', 'kwiat3': 'SmoothPlastic', 'klepisko': 'Ground', 'gleba': 'Ground', 'gleba2': 'Ground',
+    'kaluza': 'Glass', 'stern': 'Grass', 'stern2': 'Grass', 'pszenica': 'Grass', 'pszenica2': 'Grass',
+    'kapusta': 'SmoothPlastic', 'kapusta2': 'SmoothPlastic', 'nac': 'Grass', 'marchew': 'SmoothPlastic',
+    'dynia': 'SmoothPlastic', 'dynia2': 'SmoothPlastic', 'fasola': 'Grass', 'zdeptane': 'Grass', 'siano3': 'Grass',
+    'tynk2': 'Plaster', 'stodola': 'WoodPlanks', 'stodola2': 'WoodPlanks', 'okiennice': 'WoodPlanks',
+    'strzecha_l': 'Grass', 'gont': 'RoofShingles', 'gont_l': 'RoofShingles', 'kapelusz': 'Fabric', 'szmata': 'Fabric',
+    'szmata2': 'Fabric', 'pien': 'Wood', 'korona': 'Grass', 'korona2': 'Grass', 'korona3': 'Grass',
+    'jablko2': 'SmoothPlastic', 'ul': 'Grass', 'ul2': 'Grass', 'kura': 'SmoothPlastic', 'grzebien': 'SmoothPlastic',
+    'dziob': 'SmoothPlastic', 'swinia': 'SmoothPlastic', 'swinia2': 'SmoothPlastic',
+    # the merchants' waystation
+    'kupiec': 'Fabric', 'piana': 'SmoothPlastic', 'dzban': 'SmoothPlastic', 'dzban2': 'SmoothPlastic',
+    'chleb': 'SmoothPlastic', 'ser': 'SmoothPlastic', 'dywan3': 'Fabric', 'woz2_kolo': 'Wood', 'kon3': 'SmoothPlastic',
+    'kura2': 'SmoothPlastic', 'plotno': 'Fabric', 'plomien': 'Neon', 'pysk': 'SmoothPlastic',
+}
+
+
+def frame_pt(f, lx, ly):
+    """The art's point (lx, ly) of the local frame f = (x, y, rz) (its `place`) in the scene's plan."""
+    x, y, rz = f
+    c, s_ = math.cos(rz), math.sin(rz)
+    return (x + lx * c - ly * s_, y + lx * s_ + ly * c)
+
+
+def frame_box(f, x, y, z, kind='box'):
+    """A box of the local frame f = (x, y, rz) (x, y ranges in it) as a turned box of the scene."""
+    cx, cy = frame_pt(f, (x[0] + x[1]) / 2, (y[0] + y[1]) / 2)
+    out = rotated_box(round(cx, 2), round(cy, 2), round((x[1] - x[0]) / 2, 2), round((y[1] - y[0]) / 2, 2),
+                      (round(z[0], 2), round(z[1], 2)), round(math.degrees(f[2]) % 180.0, 1))
+    out['kind'] = kind
+    return out
+
+
+def truss(f, lx, ly, z0, z1):
+    """A ladder's climbable truss (2 x 2 across) at the local point (lx, ly) of frame f, from z0 up to at least z1 (the
+    TrussPart's height in whole 2-stud sections)."""
+    h = max(2.0, 2.0 * math.ceil((z1 - z0) / 2.0 - 1e-6))
+    return frame_box(f, (lx - 1.0, lx + 1.0), (ly - 1.0, ly + 1.0), (z0, z0 + h), 'truss')
+
+
+def ramp_between(a, b, half, za, zb, base):
+    """A ramp from the plan point a (height za) to b (zb), `half` wide either side."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    yaw = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) - 90.0
+    cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    return ramp((round(cx - half, 2), round(cx + half, 2)), (round(cy - length / 2, 2), round(cy + length / 2, 2)),
+                (round(za, 2), round(zb, 2)), base, round(yaw, 1))
+
+
+def record_steps(ns, names, steps):
+    """record_calls with the art's own build order: `steps` (ns) -> None runs it (its calls go through ns, so the
+    wrapped names record their arguments and the art's current transform XF)."""
+    calls = {n: [] for n in names}
+    saved = {n: ns[n] for n in names}
+
+    def wrap(n):
+        def f(*a, **k):
+            calls[n].append((a, k, ns['XF'].copy() if 'XF' in ns else None))
+            return saved[n](*a, **k)
+        return f
+    for n in names:
+        ns[n] = wrap(n)
+    steps(ns)
+    for n in names:
+        ns[n] = saved[n]
+    return calls
+
+
+def quarry_collision(objs, spec):
+    """The quarry by WPISY v02 (stare-wyrobisko/build.py --ver v02): every cut face's segment as the art builds it
+    (seg_hull: from its face, the first bedding layer's, back to the next tier, up to its top layer's lower end); the
+    rock cliff and the grassy rim per rim segment (from the cliff's face to the outer edge, up to the cliff's top);
+    the four overhanging shelves, the spur's five rock columns, the rim's tors; the adit's portal, the upright and the
+    overturned carts, the block heaps, the saw table, the worker's hut, the lantern posts, the trees' trunks; the
+    timber ramp (and its landing onto the first terrace), the scaffolds' decks; the climbable trusses of the seven
+    ladders and of the scaffolds' ladders (WPISY: TrussPart under every ladder). The floor is the terrain."""
+    ns = art_namespace(spec['art_build'], ('--ver', 'v02'))
+    RXS, RYS, HS, NT, A0, A1 = ns['RXS'], ns['RYS'], ns['HS'], ns['NT'], ns['A0'], ns['A1']
+    ROX, ROY, RIM_IN = ns['ROX'], ns['ROY'], ns['RIM_IN']
+    fall, ep, frame_at = ns['fall'], ns['ep'], ns['frame_at']
+
+    def steps(n):
+        n['walls']()
+        n['moss']()
+        n['floor']()
+        n['rubble']()
+        n['cut_blocks']()
+        n['saw_table']((-24.0, -2.0, 0.0), math.radians(70))
+        ax, ay, arz = n['adit']()
+        n['track'](ax, ay, arz)
+        n['scaffold'](128.0, 0, 4, (4.0, HS[0]))
+        n['scaffold'](112.0, 1, 3, (4.0, HS[1] - HS[0]))
+        n['scaffold'](142.0, 2, 3, (4.0, HS[2] - HS[1]))
+        n['spur'](167.0, 1901)
+        n['overhang'](140.0, 8.0, 6.5, 12.0, 1902)
+        n['overhang'](98.0, 6.0, 7.0, 9.0, 1904)
+        n['overhang'](18.0, 5.5, 6.5, 8.0, 1903)
+        n['waterfall']()
+        n['timber_ramp'](10.0, 44.0)
+        n['ladders']()
+        n['hut']()
+        n['lantern_posts']()
+        n['greenery']()
+    rec = record_steps(ns, ['seg_hull', 'overhang', 'block_heap', 'cart', 'tree'], steps)
+    out = []
+    # the cut faces: one box per segment (its bedding layers stacked)
+    segs = {}
+    for a, k, _ in rec['seg_hull']:
+        m, rin0, rin1, rout_x, rout_y, a0, a1, z0, zt0, zt1, kk = a[:11]
+        segs.setdefault((kk, round(a0, 4)), []).append((rin0, rout_x, rout_y, a0, a1, z0, zt0, zt1))
+    for (kk, _), layers in sorted(segs.items()):
+        rin, rout_x, rout_y, a0, a1 = layers[0][:5]
+        top = max(min(l[6], l[7]) for l in layers)
+        if top < 0.5:
+            continue
+        pts = []
+        for a_ in (a0, a1):
+            for (rx, ry) in ((RXS[kk] + rin, RYS[kk] + rin), (rout_x, rout_y)):
+                x, y = ep(rx, ry, a_)
+                pts += [Vector((x, y, -1.0)), Vector((x, y, top))]
+        b = fitted_box(pts)
+        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
+        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
+        b['z'] = (-1.0, round(top, 1))
+        out.append(b)
+    # the rock cliff (tier 4, 32 -> 44) and the rim over it: per rim segment from the cliff's face to the outer edge
+    k = NT - 1
+    n = int(math.radians(A1 - A0) * RXS[NT] / 5.0)
+    for i in range(n):
+        a0 = A0 + (A1 - A0) * i / n
+        a1 = A0 + (A1 - A0) * (i + 1) / n
+        top = HS[k] * min(fall(a0), fall(a1))
+        if top < 0.5:
+            continue
+        pts = []
+        for a_ in (a0, a1):
+            for (rx, ry) in ((RXS[k] + 0.4, RYS[k] + 0.4), (ROX, ROY)):
+                x, y = ep(rx, ry, a_)
+                pts += [Vector((x, y, -1.0)), Vector((x, y, top))]
+        b = fitted_box(pts)
+        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
+        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
+        b['z'] = (-1.0, round(top, 1))
+        out.append(b)
+    # the overhanging shelves (walked under: their underside over the top ledge)
+    for a, kw, _ in rec['overhang']:
+        ang, jut, zb, w = a[:4]
+        x, y, rz = frame_at(RXS[k], RYS[k], ang)
+        f = fall(ang)
+        h = (HS[k] - HS[k - 1] - zb) * f + 0.4
+        z0 = HS[k - 1] * f + zb
+        out.append(frame_box((x, y, rz), (-w * 0.42, w * 0.42), (-jut * 0.95, 1.0), (round(z0 - 0.4, 1), z0 + h)))
+    # the spur's rock columns (spur(167)), leaning back on the wall
+    fs = frame_at(RXS[0], RYS[0], 167.0)
+    for (cx, cy, hx, hy, hh, lean) in ((0.0, -1.0, 4.2, 4.0, 18.5, 1.2), (-2.8, -5.0, 3.0, 3.0, 12.0, 0.9),
+                                       (2.6, -5.6, 2.8, 2.6, 9.5, 0.8), (-0.4, -8.6, 2.6, 2.0, 5.0, 0.5),
+                                       (3.6, 0.2, 2.4, 2.6, 14.0, 1.0)):
+        out.append(frame_box(fs, (cx - hx * 0.9, cx + hx * 0.9), (cy - hy * 0.9, cy + hy * 0.9 + lean * 0.5),
+                             (-0.8, hh - 1.2)))
+    # the rim's tors
+    for (a_, d, s_) in ((-8, 3.0, 2.2), (22, 5.0, 3.2), (48, 2.0, 2.6), (96, 4.5, 3.6), (118, 1.8, 2.4), (146, 5.5, 3.0),
+                        (172, 2.5, 2.8), (196, 4.0, 2.2), (70, 7.0, 2.0)):
+        x, y = ep(RXS[NT] + d, RYS[NT] + d, a_)
+        z = ns['ground_z'](x, y)
+        out.append(cyl((round(x, 2), round(y, 2)), round(s_ * 1.3, 2), (round(z - 0.5, 1), round(z + s_ * 1.1, 1))))
+    # the adit's portal (its brow, the boarded mouth, the lantern posts) at the face of tier 0
+    fa = frame_at(RXS[0], RYS[0], ns['ADIT_A'])
+    out.append(frame_box(fa, (-6.5, 6.5), (-3.6, 3.0), (-0.5, 7.4)))
+    for sx in (-1, 1):
+        p = frame_pt(fa, sx * 5.0, -4.8)
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.45, (-0.5, 4.2)))
+    # the carts (the upright one in the mouth, the overturned one past the rails' end)
+    for a, kw, XF in rec['cart']:
+        c = XF @ Vector(a[0])
+        out.append(cyl((round(c.x, 2), round(c.y, 2)), 1.9, (-0.5, 2.6)))
+    # the block heaps (rows of 2.6-stud blocks, 1.6 high each)
+    for a, kw, _ in rec['block_heap']:
+        c, rz, rows = a[0], a[1], a[2]
+        w = max(rows) * 2.6 / 2 + 0.1
+        out.append(frame_box((c[0], c[1], rz), (-w, w), (-1.9, 1.9), (c[2] - 0.5, c[2] + 1.6 * len(rows))))
+    # the saw table with the half-sawn block on it
+    out.append(frame_box((-24.0, -2.0, math.radians(70)), (-3.6, 3.6), (-2.0, 2.0), (0.0, 5.0)))
+    # the worker's hut (walls under the eaves; its roof over them)
+    out.append(frame_box((41.0, -27.0, math.radians(-120)), (-5.4, 5.4), (-4.4, 4.4), (-0.5, 7.5)))
+    # the lantern posts
+    for (x, y) in ((-8.5, -47.0), (6.5, -36.0), (-32.0, -14.0), (31.0, 6.0), (-12.0, 26.0)):
+        out.append(cyl((x, y), 0.55, (-0.5, 4.3)))
+    # the trees' trunks (birches and the others on the floor, the ledges and the rim)
+    for a, kw, _ in rec['tree']:
+        c, h = a[0], a[1]
+        out.append(cyl((round(c[0], 2), round(c[1], 2)), 0.6, (round(c[2] - 0.5, 1), round(c[2] + h * 0.6, 1))))
+    # the timber ramp along the north-east face (floor -> first terrace) and its landing onto the ledge
+    x0, y0 = ep(RXS[0] - 3.2, RYS[0] - 3.2, 10.0)
+    x1, y1 = ep(RXS[0] - 1.2, RYS[0] - 1.2, 44.0)
+    z1 = HS[0] * fall(44.0) + 0.1
+    out.append(ramp_between((x0, y0), (x1, y1), 2.3, 0.15, z1, -0.5))
+    dx, dy = x1 - x0, y1 - y0
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    out.append(seg_box((x1, y1), (x1 + ux * 2.4, y1 + uy * 2.4), 2.3, (round(z1 - 1.0, 2), round(z1, 2))))
+    # the scaffolds (scaffold(a, k, nb, decks)): their decks and the climbable trusses of their ladders
+    for (ang, k_, nb, decks) in ((128.0, 0, 4, (4.0, HS[0])), (112.0, 1, 3, (4.0, HS[1] - HS[0])),
+                                 (142.0, 2, 3, (4.0, HS[2] - HS[1]))):
+        x, y, rz = frame_at(RXS[k_], RYS[k_], ang)
+        base = HS[k_ - 1] * fall(ang) if k_ else 0.0
+        f = (x, y, rz)
+        W = nb * 4.2
+        for d in decks:
+            out.append(frame_box(f, (-W / 2 - 0.3, W / 2 + 0.3), (-4.0, -0.55), (base + d - 0.6, base + d + 0.12)))
+        zs = [0.0] + list(decks)
+        for j in range(len(decks)):
+            lx = (-W / 2 + 1.4) if j % 2 == 0 else (W / 2 - 1.4)
+            out.append(truss(f, lx, -5.1, base + zs[j], base + zs[j + 1] + 1.0))
+    # the seven ladders onto the terraces (ladders(): at angle a against tier k's face)
+    for ang, k_ in ((104, 3), (160, 3), (30, 2), (78, 2), (68, 1), (14, 3), (122, 4)):
+        x, y, rz = frame_at(RXS[k_], RYS[k_], ang)
+        base = HS[k_ - 1] * fall(ang) if k_ else 0.0
+        top = HS[k_] * fall(ang)
+        out.append(truss((x, y, rz), 0.0, -1.05, base, top + 1.1))
+    return out
+
+
+def cave_collision(objs, spec):
+    """The cave cliff by WPISY (urwisko-jaskini/build.py): the cliff's columns as the art cuts them (chunk: each band's
+    block, turned along the arc on the wings, square to the mouth beside it, none in the clear opening x +-10 under
+    19.5); the mouth's inner side walls, the wings' buttresses; the forecourt's west shelf and east knoll (their slabs)
+    with their gravel ramps, the boulders, the fallen trunks and the stumps, the palisade's standing stakes, the two
+    giant mushrooms' stems, the crown's trees. No collision: roots, moss, water, webs, bones, the lying barricades."""
+    ns = art_namespace(spec['art_build'])
+    yface, MHW, DEEP, XL = ns['yface'], ns['MOUTH_HW'], ns['DEEP'], ns['XL']
+    rec = record_steps(ns, ['chunk', 'slab', 'boulder', 'stake', 'mushroom', 'tree', 'fallen_trunk'],
+                       lambda n: n['build_scene']())
+    out = []
+    for a, kw, _ in rec['chunk']:
+        m, x0, x1, z0, z1, depth = a[:6]
+        sb = kw.get('set_back', 0.0)
+        zb = kw.get('zb')
+        zlo = min(zb) if zb else z0
+        xm = (x0 + x1) / 2
+        if abs(xm) <= 22.0:
+            # square to the mouth: never into the opening's width behind it (the den's passage)
+            if x1 <= 0:
+                x1 = min(x1, -MHW)
+            else:
+                x0 = max(x0, MHW)
+            yf = min(yface(x0, zlo), yface(x1, zlo)) + sb
+            if zlo >= 19.5 or x1 <= -MHW or x0 >= MHW:
+                out.append(box((round(x0, 2), round(x1, 2)), (round(yf, 2), round(yf + depth, 2)),
+                               (round(zlo, 1), round(z1, 1))))
+            continue
+        pts = []
+        for x in (x0, x1):
+            for z in (zlo, z1):
+                yf = yface(x, zlo) + sb
+                pts += [Vector((x, yf, z)), Vector((x, yf + depth, z))]
+        b = fitted_box(pts)
+        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
+        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
+        b['z'] = (round(zlo, 1), round(z1, 1))
+        out.append(b)
+    # the mouth's inner side walls (outside the clear rectangle) and the wings' buttresses
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * MHW, sx * (MHW + 3.0)))
+        out.append(box((x0, x1), (0.4, DEEP + 0.5), (-0.3, 21.5)))
+        x = sx * XL
+        for j, (h, w, dy) in enumerate(((24, 9, -2), (14, 8, -7), (7, 7, -11))):
+            cx, cy = x - sx * 2 + sx * j * 2.5, yface(x) + 8 + dy
+            out.append(box((round(cx - w * 0.75, 2), round(cx + w * 0.75, 2)), (round(cy - 7.0, 2), round(cy + 7.0, 2)),
+                           (-0.5, round(h * 0.95, 1))))
+    # the forecourt's shelves and knoll (their slabs), their gravel ramps
+    for a, kw, _ in rec['slab']:
+        m, c, rx, ry, h = a[:5]
+        if m == 'mech_z':
+            continue  # the moss pads on their tops
+        out.append(box((round(c[0] - rx * 0.8, 2), round(c[0] + rx * 0.8, 2)),
+                       (round(c[1] - ry * 0.8, 2), round(c[1] + ry * 0.8, 2)), (-0.6, round(h - 0.2, 1))))
+    out.append(ramp_between((-19.5, -27.0), (-34.0, -24.0), 8.0, 0.0, 4.4, -0.6))
+    out.append(ramp_between((22.0, -35.0), (32.5, -34.0), 4.5, 0.0, 2.7, -0.6))
+    # the boulders
+    for a, kw, _ in rec['boulder']:
+        c, s_ = a[0], a[1]
+        out.append(cyl((round(c[0], 2), round(c[1], 2)), round(0.8 * max(s_[0], s_[1]), 2),
+                       (round(c[2] - 0.3, 1), round(c[2] + s_[2] * 1.1, 1))))
+    # the fallen trunks (along their local x) and their root plates; the stumps
+    for a, kw, _ in rec['fallen_trunk']:
+        c, rz, L, r = a[:4]
+        plate = kw.get('plate', True)
+        out.append(frame_box((c[0], c[1], rz), (-L / 2, L / 2), (-r, r), (-0.3, round(r * 1.8, 1))))
+        if plate:
+            out.append(frame_box((c[0], c[1], rz), (-L / 2 - 1.4, -L / 2), (-r * 2.4, r * 2.4), (-0.3, round(r * 3.4, 1))))
+    for (x, y, r) in ((-52, -22, 1.6), (50, -60, 1.4), (-40, 4, 1.3)):
+        z0 = 5.0 if (-62 < x < -30 and -40 < y < 0) else 0.0
+        out.append(cyl((x, y), r, (z0 - 0.3, z0 + 2.4)))
+    # the palisade's standing stakes, the giant mushrooms' stems, the crown's trees
+    for a, kw, _ in rec['stake']:
+        base, h = a[0], a[1]
+        out.append(cyl((round(base[0], 2), round(base[1], 2)), 0.45, (-0.4, round(h, 1))))
+    for a, kw, _ in rec['mushroom']:
+        c, h, r = a[0], a[1], a[2]
+        if r > 2.0:
+            out.append(cyl((round(c[0], 2), round(c[1], 2)), 1.0, (-0.2, round(h, 1))))
+    for a, kw, _ in rec['tree']:
+        x, y, z, h = a[:4]
+        out.append(cyl((round(x, 2), round(y, 2)), 3.5, (round(z - 1.5, 1), round(z + h, 1))))
+    return out
+
+
+def farm_collision(objs, spec):
+    """The farm by WPISY (farma-lak/build.py): the house (its plinth and walls, the porch's posts), the barn, the
+    granary on its staddle stones (its body over them, the steps), the coop, the pigsty's shed, the well, the cart,
+    the woodpile, the kennel, the hives' bench, the bales; the field, garden and pen fences as thin rails of 3 (the
+    art's rail_fence: their gates, the broken span and the gaps open), the coop's wattle run; the trees' trunks (the
+    apple trees, the oaks). No collision: crops, the hay rows, roofs over the walls, animals, the raided corner."""
+    ns = art_namespace(spec['art_build'])
+    HX0, HX1, HY0, HY1 = ns['HX0'], ns['HX1'], ns['HY0'], ns['HY1']
+    BX0, BX1, BY0, BY1 = ns['BX0'], ns['BX1'], ns['BY0'], ns['BY1']
+    rec = record_steps(ns, ['rail_fence', 'wattle', 'apple_tree', 'round_bale', 'square_bale', 'woodpile', 'cart',
+                            'well', 'lamp_post', 'scarecrow'],
+                       lambda n: [n[f]() for f in ('farmhouse', 'barn', 'granary', 'coop', 'pigsty', 'yard', 'garden',
+                                                   'fields', 'orchard', 'raided')])
+    out = []
+    # the house: plinth and walls (the jettied floor over them), the barn, the granary, the coop, the pigsty's shed
+    out.append(box((HX0 - 0.4, HX1 + 0.4), (HY0 - 0.4, HY1 + 0.4), (-0.5, 17.2)))
+    out.append(box((BX0 - 0.4, BX1 + 0.4), (BY0 - 0.4, BY1 + 0.4), (-0.5, 13.0)))
+    out.append(box((41.4, 52.6), (-13.3, -4.7), (2.4, 9.0)))
+    for ix in (-4, 0, 4):
+        for iy in (-3, 0, 3):
+            out.append(cyl((47.0 + ix, -9.0 + iy), 0.8, (-0.3, 2.4)))
+    out.append(ramp_between((36.6, -9.0), (41.0, -9.0), 1.6, 0.0, 2.3, -0.3))
+    out.append(box((-24.8, -19.2), (6.8, 11.2), (1.8, 5.2)))
+    for x in (-24.4, -19.6):
+        for y in (7.2, 10.8):
+            out.append(cyl((x, y), 0.3, (-0.3, 1.8)))
+    out.append(box((45.0, 62.0), (21.0, 27.0), (-0.3, 4.2)))
+    # the kennel, the hives' bench, the trough by the pigsty
+    out.append(frame_box((38.0, 8.0, -0.2), (-1.4, 1.4), (-1.0, 1.4), (-0.2, 3.2)))
+    out.append(box((48.0, 53.0), (9.2, 10.6), (-0.2, 1.1)))
+    # the fences (posts and rails), their gates, gaps and broken spans open
+    for a, kw, _ in rec['rail_fence']:
+        pts = a[0]
+        gaps = kw.get('gaps', a[1] if len(a) > 1 else ())
+        step = kw.get('step', a[2] if len(a) > 2 else 6.0)
+        h = kw.get('h', a[3] if len(a) > 3 else 3.0)
+        broken = kw.get('broken', a[4] if len(a) > 4 else ())
+        for (p, q) in zip(pts[:-1], pts[1:]):
+            L = math.hypot(q[0] - p[0], q[1] - p[1])
+            n = max(1, round(L / step))
+            ps = [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n + 1)]
+            for i in range(n):
+                mid = ((ps[i][0] + ps[i + 1][0]) / 2, (ps[i][1] + ps[i + 1][1]) / 2)
+                if any(math.hypot(mid[0] - gx, mid[1] - gy) < gr for gx, gy, gr in gaps):
+                    continue
+                if any(math.hypot(mid[0] - gx, mid[1] - gy) < gr for gx, gy, gr in broken):
+                    continue
+                out.append(seg_box(ps[i], ps[i + 1], 0.3, (-0.3, round(h, 1))))
+    for a, kw, _ in rec['wattle']:
+        p, q = a[0], a[1]
+        gaps = kw.get('gaps', ())
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        n = max(1, round(L / 2.6))
+        ps = [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n + 1)]
+        for i in range(n):
+            mid = ((ps[i][0] + ps[i + 1][0]) / 2, (ps[i][1] + ps[i + 1][1]) / 2)
+            if any(math.hypot(mid[0] - gx, mid[1] - gy) < gr + 0.8 for gx, gy, gr in gaps):
+                continue
+            out.append(seg_box(ps[i], ps[i + 1], 0.25, (-0.2, 2.6)))
+    # the well, the cart, the woodpile, the lantern posts, the bales, the scarecrows' poles
+    for a, kw, _ in rec['well']:
+        out.append(cyl((a[0], a[1]), 2.5, (-0.3, 2.9)))
+        out.append(box((a[0] - 1.5, a[0] + 2.5), (a[1] - 4.8, a[1] - 3.2), (-0.3, 1.1)))
+    for a, kw, _ in rec['cart']:
+        c, rz = a[0], a[1]
+        out.append(frame_box((c[0], c[1], rz), (-3.2, 3.2), (-2.3, 2.3), (-0.2, 4.4)))
+    for a, kw, _ in rec['woodpile']:
+        x0, y0, y1 = a[:3]
+        out.append(box((round(x0 - 2.4, 2), round(x0 + 0.2, 2)), (round(y0 - 0.4, 2), round(y1 + 0.4, 2)), (-0.2, 4.4)))
+    for a, kw, XF in rec['lamp_post']:
+        out.append(cyl((a[0], a[1]), 0.4, (-0.3, round(a[2] if len(a) > 2 else 5.0, 1))))
+    for a, kw, XF in rec['round_bale']:
+        c, rz = XF @ Vector(a[0]), a[1]
+        out.append(frame_box((c.x, c.y, rz), (-1.6, 1.6), (-1.2, 1.2), (c.z - 0.2, c.z + 3.2)))
+    for a, kw, XF in rec['square_bale']:
+        c = XF @ Vector(a[0])
+        if c.z < 0.5:
+            out.append(frame_box((c.x, c.y, a[1]), (-1.25, 1.25), (-0.7, 0.7), (-0.2, 1.25)))
+    for a, kw, XF in rec['scarecrow']:
+        c = XF @ Vector(a[0])
+        out.append(cyl((round(c.x, 2), round(c.y, 2)), 0.3, (round(c.z - 0.3, 1), round(c.z + 4.0, 1))))
+    # the trees' trunks
+    for a, kw, _ in rec['apple_tree']:
+        x, y, s_ = a[:3]
+        out.append(cyl((round(x, 2), round(y, 2)), 0.6, (-0.3, round(4.0 * s_, 1))))
+    return out
+
+
+def waystation_collision(objs, spec):
+    """The waystation by WPISY (woz-kupiecki/build.py): the inn (its stone floor and the jettied upper floor over it),
+    its woodshed and front benches, the trestle tables, the barrels by the inn, the handcart; the campfire's ring and
+    its log benches, the two covered wagons (their beds over the wheels) and their unloaded goods, the stalls'
+    counters and posts, the horse line's rail and trough, the paddock's fence (its gate open) and haystack, the
+    milestone, the signpost's post, the lantern posts, the oaks' trunks. No collision: hens, mugs, the stalls' goods,
+    the low kerb, leaves and bushes."""
+    ns = art_namespace(spec['art_build'])
+    rec = record_steps(ns, ['tree', 'log_bench', 'trestle_table', 'lamp_post', 'barrel', 'crate'],
+                       lambda n: [n[f]() for f in ('inn', 'inn_yard', 'campfire', 'wagons', 'goods', 'stalls',
+                                                   'horse_line', 'paddock', 'roadside', 'trees')])
+    out = []
+    # the inn (14 x 8 half sizes at (-30, 38)), its woodshed on the west gable, the benches under the jetty
+    out.append(box((-44.5, -15.5), (29.5, 46.5), (-0.4, 17.6)))
+    out.append(box((-50.0, -44.0), (30.7, 45.3), (-0.2, 6.6)))
+    for sx in (-1, 1):
+        out.append(box((-30.0 + sx * 8.0 - 3.0, -30.0 + sx * 8.0 + 3.0), (28.6, 29.5), (-0.2, 1.6)))
+    out.append(cyl((-38.0, 29.0), 0.8, (-0.2, 1.1)))
+    # the tables, the log benches round the fire, the fire's stone ring and pot
+    for a, kw, XF in rec['trestle_table']:
+        c, rz = a[0], a[1]
+        out.append(frame_box((c[0], c[1], rz), (-2.8, 2.8), (-2.3, 2.3), (-0.2, 3.0)))
+    for a, kw, XF in rec['log_bench']:
+        c, rz = a[0], a[1]
+        L = a[2] if len(a) > 2 else kw.get('L', 3.6)
+        out.append(frame_box((c[0], c[1], rz), (-L / 2, L / 2), (-0.6, 0.6), (-0.2, 1.3)))
+    out.append(cyl((-4.0, 2.0), 2.9, (-0.2, 1.0)))
+    # the barrels and the crates standing on the ground (the wagons' own over their beds, below)
+    for a, kw, XF in rec['barrel']:
+        c = XF @ Vector(a[0])
+        r = a[2] if len(a) > 2 else kw.get('r', 1.15)
+        rot = a[3] if len(a) > 3 else kw.get('rot', (0, 0, 0))
+        if c.z < 0.5 and abs(rot[0]) < 0.1 and abs(rot[1]) < 0.1:
+            h = a[1] if len(a) > 1 else kw.get('h', 3.0)
+            out.append(cyl((round(c.x, 2), round(c.y, 2)), round(r * 1.05, 2), (-0.2, round(h, 1))))
+    for a, kw, XF in rec['crate']:
+        c = XF @ Vector(a[0])
+        s_ = a[1] if len(a) > 1 else kw.get('s', 2.4)
+        if c.z - s_ / 2 < 0.5:
+            out.append(cyl((round(c.x, 2), round(c.y, 2)), round(s_ * 0.7, 2), (-0.2, round(c.z + s_ / 2, 1))))
+    # the handcart by the inn
+    out.append(frame_box((-6.0, 31.0, 0.5), (-2.6, 5.6), (-2.3, 2.3), (-0.2, 3.0)))
+    # the covered wagons (scaled 1.3: the bed 11.2 x 5.2 over its wheels, the canvas over it), their draw poles
+    for (x, y, rz) in ((30.0, -27.0, 0.04), (38.0, -6.0, 0.6)):
+        out.append(frame_box((x, y, rz), (-7.5, 7.5), (-4.6, 4.6), (-0.2, 9.6)))
+    # the stalls (counter and posts, front at x -40: scaled 1.25, turned to face the yard)
+    for y in (-32.0, -17.5, -3.0):
+        out.append(box((-46.0 - 0.8 * 1.25 + 0.0, -46.0 + 4.4 * 1.25), (y - 4.3 * 1.25, y + 4.3 * 1.25), (-0.2, 3.7)))
+    # the horse line: the rail on its posts and the trough behind it
+    out.append(box((22.0, 42.5), (12.4, 13.3), (-0.3, 3.6)))
+    out.append(box((23.65, 40.85), (13.75, 15.25), (-0.2, 1.45)))
+    # the paddock's fence (its gate 24..30 on the front open), the haystack
+    for (a_, b_) in (((21.0, 20.0), (24.0, 20.0)), ((30.0, 20.0), (52.0, 20.0)), ((52.0, 20.0), (52.0, 48.0)),
+                     ((52.0, 48.0), (21.0, 48.0)), ((21.0, 48.0), (21.0, 20.0))):
+        out.append(seg_box(a_, b_, 0.35, (-0.3, 3.4)))
+    out.append(cyl((45.5, 41.5), 4.0, (-0.2, 6.5)))
+    # the milestone, the signpost, the lantern posts, the oaks
+    out.append(box((-35.3, -32.7), (-48.3, -45.7), (-0.2, 4.0)))
+    out.append(cyl((20.0, -46.5), 0.5, (-0.2, 9.5)))
+    for a, kw, XF in rec['lamp_post']:
+        out.append(cyl((a[0], a[1]), 0.4, (-0.2, round(a[2] if len(a) > 2 else 5.2, 1))))
+    for a, kw, XF in rec['tree']:
+        x, y, s_ = a[:3]
+        out.append(cyl((round(x, 2), round(y, 2)), round(1.0 * s_, 2), (-0.3, round(7.0 * s_, 1))))
+    return out
+
+
+R13_MATS = dict(R11_MAT, **R12_MAT)
+R13_MATS.update(R13_MAT)
+
+R13 = {
+    # Szepczące Łąki, the Old Quarry v02 (meadows_diggings' landmark): a horseshoe of four sheer cut-stone terraces
+    # (8 / 16 / 24 / 32) under a natural rock cliff to ~44 and the grassy rim (to 49), open to the west road; four
+    # overhanging shelves, the rock spur, the spring falling into a pool and trickling down the faces, three
+    # scaffolds, the timber ramp and seven ladders, the boarded adit with its rails and carts, block heaps, the broken
+    # saw table, the worker's hut, lanterns, grass, flowers and birches. The origin is the floor at the mouth line's
+    # middle (the horseshoe's centre at (0, 8)).
+    'world_old_quarry_01': {
+        'art': 'stare-wyrobisko/v02.glb', 'source': 'swiat.stare-wyrobisko v02', 'prefix': 'wyrob',
+        'art_build': 'stare-wyrobisko/build.py',
+        'drop': ['world_old_quarry_01__ref'],
+        'mats': R13_MATS,
+        'transparent': {'wyrob_woda': 0.2, 'wyrob_woda2': 0.2, 'wyrob_woda3': 0.2},
+        'shadowless': ['wyrob_woda', 'wyrob_woda2', 'wyrob_woda3', 'wyrob_ogien', 'wyrob_okno'],
+        'lights': [lamp(p, 14, 1.2) for p in [(-0.7, 32.5, 3.9), (9.3, 31.4, 3.9), (-19.3, 27.3, 9.9), (-12.0, 37.2, 18.0),
+                                              (-32.5, 32.0, 26.0), (28.9, 9.7, 3.7), (33.7, -25.3, 4.0),
+                                              (-8.5, -47.0, 4.2), (6.5, -36.0, 4.2), (-32.0, -14.0, 4.2),
+                                              (31.0, 6.0, 4.2), (-12.0, 26.0, 4.2)]],
+        'collide_fn': quarry_collision,
+    },
+    # Mroczna Puszcza, the Cave Cliff (the Wolf Den's mouth, duskwood_den): a dark slate cliff curving round a rocky
+    # forecourt like an amphitheatre (its crown ~58 over the mouth, the wings down to ~20), the cave's mouth 20 x 19.5
+    # clear at its foot with the dark wet lining 12 deep (the den's passage carved on into the terrain), three giant
+    # twisted trees on the crown with their roots over the face, moss curtains, the cascade and the stream, glowing
+    # mushrooms and crystals, the old palisade's remains, bones and webs; the west shelf and the east knoll. The
+    # origin is the mouth's floor at the face's line (Data/Areas caves duskwood_den); the black veil at the lining's
+    # end is left out (it would stand across the den's passage: WPISY).
+    'world_cave_cliff_01': {
+        'art': 'urwisko-jaskini/v01.glb', 'source': 'swiat.urwisko-jaskini v01', 'prefix': 'urwisko',
+        'art_build': 'urwisko-jaskini/build.py',
+        'drop': ['world_cave_cliff_01__ref', 'urwisko_mrok'],
+        'mats': R13_MATS,
+        'transparent': {'urwisko_woda': 0.15, 'urwisko_woda_j': 0.4, 'urwisko_kropla': 0.3, 'urwisko_siec': 0.3},
+        'shadowless': ['urwisko_woda', 'urwisko_woda_j', 'urwisko_kropla', 'urwisko_grzyb_g', 'urwisko_grzyb_g2',
+                       'urwisko_krysztal', 'urwisko_krysztal2', 'urwisko_ogien', 'urwisko_siec'],
+        'lights': [light((-15.5, -6.8, 6.0), 18, 2.0, '#55FFD9', lamp=False),
+                   light((15.5, -6.8, 4.7), 18, 2.0, '#55FFD9', lamp=False)] + [
+            light(p, 8, 0.8, c, lamp=False) for p, c in (((-14.0, -6.0, 1.2), '#5AFFD9'), ((16.0, -5.0, 1.2), '#73D9FF'),
+                                                         ((-12.2, -1.5, 1.2), '#73D9FF'), ((12.5, -2.5, 1.2), '#5AFFD9'),
+                                                         ((-36.0, -3.0, 1.2), '#5AFFD9'), ((33.0, -12.0, 1.2), '#73D9FF'),
+                                                         ((-20.0, -30.0, 1.2), '#73D9FF'), ((24.0, -36.0, 1.2), '#5AFFD9'))] + [
+            lamp((-17.0, -4.0, 4.4), 12, 1.2)],
+        'collide_fn': cave_collision,
+    },
+    # Szepczące Łąki, the Meadow Farm (Bartosz's farmstead): the timber-framed thatched house with its porch, the tall
+    # barn, the granary on staddle stones, the coop and its wattle run, the stone pigsty, the well, the hay cart, bales
+    # and the woodpile round the open yard; the wheat field and the mown meadow by the path from the south, the
+    # vegetable garden (west: the fence quest's plot, its north span broken), the orchard and the hives (north-east),
+    # the raided corner (north-west). The origin is the yard's middle, the path out at -Y.
+    'world_meadow_farm_01': {
+        'art': 'farma-lak/v01.glb', 'source': 'swiat.farma-lak v01', 'prefix': 'farma',
+        'art_build': 'farma-lak/build.py',
+        'drop': ['world_meadow_farm_01__ref'],
+        'mats': R13_MATS,
+        'transparent': {'farma_woda': 0.2, 'farma_kaluza': 0.15},
+        'shadowless': ['farma_ogien', 'farma_okno', 'farma_woda', 'farma_kaluza'],
+        'lights': [lamp(p, 14, 1.2) for p in [(28.4, 13.1, 7.4), (-6.1, 23.5, 8.4), (-4.5, -22.0, 5.4),
+                                              (8.5, -2.0, 5.4)]] + [
+            lamp(p, 8, 0.6) for p in [(26.0, 12.5, 5.0), (26.0, 12.0, 13.5)]],
+        'fx': [{'kind': 'smoke', 'p': (34.3, 22.3, 30.2)}],
+        'collide_fn': farm_collision,
+    },
+    # Szepczące Łąki, the Merchants' Waystation on the Kupiecki Trakt: the inn "Pod Złotym Kuflem" (stone ground floor,
+    # jettied timber upper floor), the two covered merchants' wagons with their unloaded goods, the horse line and the
+    # paddock, three striped stalls, the campfire ring with its log benches, the milestone, the signpost and the
+    # lantern posts round the yard; the road runs along its -Y side (its kerb on the verge). The origin is the yard's
+    # middle at the ground's level.
+    'world_merchant_waystation_01': {
+        'art': 'woz-kupiecki/v01.glb', 'source': 'swiat.woz-kupiecki v01', 'prefix': 'postoj',
+        'art_build': 'woz-kupiecki/build.py',
+        'drop': ['world_merchant_waystation_01__ref'],
+        'mats': R13_MATS,
+        'transparent': {'postoj_woda': 0.2},
+        'shadowless': ['postoj_ogien', 'postoj_okno', 'postoj_wnetrze', 'postoj_plomien', 'postoj_plomien2',
+                       'postoj_woda', 'postoj_piana'],
+        'lights': [fire((-4.0, 2.0, 3.2), 30, 1.6)] + [lamp(p, 18, 1.2) for p in [(-30.0, 31.8, 4.5)]] + [
+            lamp(p, 14, 1.0) for p in [(-33.6, 29.4, 7.9), (-26.4, 29.4, 7.9), (36.7, -29.5, 6.9), (45.0, -4.5, 6.9),
+                                       (-42.4, 0.6, 4.2)]] + [
+            lamp((x, y, 5.9), 16, 1.0) for (x, y) in [(-25.0, -45.0), (17.0, -45.0), (-20.0, -22.0), (10.0, -15.0),
+                                                      (-15.0, 14.0), (14.0, 22.0), (-36.0, 6.5), (50.0, -27.0),
+                                                      (-36.0, -40.0)]],
+        'fx': [{'kind': 'smoke', 'p': (-20.4, 41.2, 31.4)}],
+        'collide_fn': waystation_collision,
+    },
+}
+
+for _name, _spec in R13.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)

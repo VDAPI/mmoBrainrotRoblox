@@ -18,6 +18,8 @@ local SITES: { [string]: Site } = {
 	ravagedCamp = { x = -598, z = -76, rot = 160 }, -- hunters' camp torn apart at the forest's edge
 	moonstone = { x = -606, z = -262, rot = 0 }, -- Moon Glade: clawed menhir in a trampled ring
 	boneTree = { x = -540, z = 214, rot = 0 }, -- bones and antlers under a black dead tree
+	-- R13: the Wolf Den's cave cliff (Data/WorldModels cave_cliff): the mouth on its cave entry, the courtyard south
+	wolfDen = { x = -420, z = -745, rot = 180 },
 	-- Bear Hollow
 	fallenGiant = { x = -514, z = 566, rot = 0 }, -- giant trunk lying across the gorge (a bridge)
 	lostCamp = { x = -626, z = 664, rot = 30 }, -- lost hunters' camp on the gorge floor
@@ -290,6 +292,8 @@ local data: Types.MapAreas = {
 		{ x = SITES.boneTree.x, z = SITES.boneTree.z, r = 22 },
 		{ x = SITES.fallenGiant.x, z = SITES.fallenGiant.z, r = 30 },
 		{ x = SITES.lostCamp.x, z = SITES.lostCamp.z, r = 30 },
+		-- R13: the Wolf Den's cave cliff (Data/WorldModels cave_cliff): its arc, its wings and the courtyard
+		{ x = SITES.wolfDen.x, z = SITES.wolfDen.z, r = 92 },
 		-- R09: the Haunted Ruins (Data/WorldModels haunted_ruins) round the manor's site: their walls and the crypt
 		{ x = SITES.manor.x, z = SITES.manor.z, r = 92 },
 		{ x = SITES.cemetery.x, z = SITES.cemetery.z, r = 38 },
@@ -323,7 +327,8 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_werethicket",
 			lv = { 20, 25 },
 			kinds = { "werewolf", "blackBear" },
-			rect = { -760, -400, -420, 400 },
+			-- R13: north to the Wolf Den, its cave cliff's courtyard the werewolves' camp (Data/WorldModels cave_cliff)
+			rect = { -760, -780, -410, 400 },
 			groups = 8,
 			profile = "exp", -- S33: werewolf packs
 			arrive = { x = -682, z = 7 }, -- S22: portal / map stone arrival (Logic/AreaArrival)

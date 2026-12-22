@@ -22,6 +22,10 @@ export type Patch = { x: number, z: number, r: number, material: string }
 export type Crossing = { x: number, z: number, kind: "stone" | "wood" | "ford" }
 -- Quarry profile breakpoint: normalised radius e and terrace height y (nil = the ground around the pit).
 export type Level = { e: number, y: number? }
+-- R13: the old quarry's rim (Data/WorldModels old_quarry): at the map angle `a` (degrees, 0 = +x, 90 = +z) the ground
+-- at the pit's edge (e = 1) is at `y`, stays there `hold` (in e, default 0) further out and eases back into the ground
+-- around over `fade` (in e) past that.
+export type RimPoint = { a: number, y: number, fade: number, hold: number? }
 
 local sites = assert(Areas.sites, "meadows sites")
 
@@ -40,11 +44,11 @@ local flats: { Flat } = {
 	{ x = 745, z = 330, r = 16, blend = 8 },
 	{ x = -700, z = 30, r = 10, blend = 12 }, -- respawn points
 	{ x = -60, z = -250, r = 10, blend = 12 },
-	{ x = 120, z = 300, r = 10, blend = 12 },
+	{ x = 120, z = 300, r = 10, blend = 12 }, -- (R13: in the merchants' waystation's yard, its flat below)
 	{ x = 395, z = -150, r = 10, blend = 12 },
 	site("gate", 14, 16),
 	site("shrine", 13, 22),
-	site("farm", 44, 30),
+	site("farm", 66, 24), -- R13: under the whole meadow farm model (Data/WorldModels meadow_farm: fields, orchard)
 	site("fisher", 16, 18, 1.2),
 	site("woodcutter", 22, 22),
 	site("ruins", 18, 18),
@@ -55,9 +59,18 @@ local flats: { Flat } = {
 	site("minerShed", 14, 16),
 	site("goblinCamp", 56, 30),
 	site("hunterCamp", 15, 14),
+	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do
-	table.insert(flats, { x = s.x, z = s.z, r = 8, blend = 10 })
+	-- R13: a spot on a big site's flat keeps that flat's level (the farmer in the meadow farm model's yard: its own
+	-- flat stood 2 studs over the yard's, a bump through the model's floor)
+	local onSite = false
+	for _, f in flats do
+		onSite = onSite or (f.r >= 30 and (s.x - f.x) ^ 2 + (s.z - f.z) ^ 2 < (f.r - 8) ^ 2)
+	end
+	if not onSite then
+		table.insert(flats, { x = s.x, z = s.z, r = 8, blend = 10 })
+	end
 end
 
 -- Owner 2026-12-08 ("the maps are square, make them more interesting, portals in canyons or at real cave mouths"):
@@ -181,18 +194,9 @@ local MAP_HALF = 1008 -- Data/Maps meadows size / 2
 local SEAM_RUN = 52
 local BASE_RAMPS: { Ramp } = {
 	{ w = 9, pts = { { 676, 346 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
-	{ w = 9, pts = { { 428, -126 }, { 448, -150, -1.5 }, { 470, -176, -1.5 } } },
-	{ w = 9, pts = { { 488, -186, -1.5 }, { 530, -196, -4.2 }, { 575, -192, -7 }, { 600, -180, -7 } } },
-	{
-		w = 9,
-		pts = {
-			{ 600, -180, -7 },
-			{ 630, -160, -7 },
-			{ 640, -125, -9.5 },
-			{ 622, -100, -12.5 },
-			{ 600, -95, -12.5 },
-		},
-	},
+	-- R13: from the bandit road down to the old quarry's floor before its mouth, where the model's own road starts
+	-- (Data/WorldModels old_quarry, Blender (-1, -68)); the two ramps round the old pit's terraces went with them
+	{ w = 9, pts = { { 428, -126 }, { 454, -124, -6 }, { 484, -121, -12.5 } } },
 }
 
 export type Variant = {
@@ -334,6 +338,8 @@ return table.freeze({
 		{ x = 705, z = -10, rx = 60, rz = 55, rot = 0, h = 8, flat = 0 },
 		{ x = 330, z = -240, rx = 50, rz = 45, rot = 0, h = 5, flat = 0 },
 		{ x = 520, z = -660, rx = 60, rz = 55, rot = 0, h = 8, flat = 0 },
+		-- R13: the slope the old quarry is cut into (Data/WorldModels old_quarry), up to its rim behind the horseshoe
+		{ x = 640, z = -120, rx = 95, rz = 125, rot = 0, h = 36, flat = 0.35 },
 		{ x = 760, z = -560, rx = 50, rz = 70, rot = 0, h = 10, flat = 0 },
 	} :: { Hill },
 	-- Eastern highland: Bear Ridge stands ~20 studs over the plains; Bear Ravine is cut into it.
@@ -365,21 +371,40 @@ return table.freeze({
 	-- in the shallows and grey gravel in the deep, its dry shore a ring of sand (Logic/MeadowsTerrain).
 	pond = { x = 738, z = 278, r = 16, ragged = 1.8, blend = 6, deep = 4.5, shore = 0.3 },
 	-- Old Quarry: elliptic pit, three terraces (outer ring -> bottom), each `y` deep, walls between them.
+	-- R13 (Data/WorldModels old_quarry, its origin at the mouth's floor (552, -120) on -12.5): the pit is the model's
+	-- outline (its floor ellipse round Blender (0, 8): 63 across the mouth's axis, 69 along it), one floor at -12.5 under
+	-- the model's terraces (the model stands on it and its walls reach the ground), the ground at its edge as high as the
+	-- model's rim (`rim`: the horseshoe's back at +36, its ends down to the floor in the open mouth to the west).
 	quarry = {
 		x = sites.quarry.x,
 		z = sites.quarry.z,
-		rx = 122,
-		rz = 96,
+		rx = 63,
+		rz = 69,
 		-- breakpoints of the profile by normalised radius e (1 = rim): ground outside, terraces inside
 		levels = {
-			{ e = 1.07, y = nil },
-			{ e = 1.0, y = -1.5 },
-			{ e = 0.83, y = -1.5 },
-			{ e = 0.78, y = -7 },
-			{ e = 0.56, y = -7 },
-			{ e = 0.51, y = -12.5 },
+			{ e = 1.0, y = nil },
+			{ e = 0.97, y = -12.5 },
 			{ e = 0, y = -12.5 },
 		} :: { Level },
+		noise = 0, -- the floor level under the model's gravel (no bumps through it)
+		-- the model's rim by angle (Blender rim height - 12.5 a stud under its top, the mouth at the floor), easing
+		-- into the hill behind and the slopes beside it; the mouth's floor on out under the model's road (`hold`), then
+		-- up into the meadow over a whole radius (the ramp's slope)
+		rim = {
+			{ a = 0, y = 35.5, fade = 0.4 },
+			{ a = 40, y = 35.5, fade = 0.5 },
+			{ a = 62, y = 35.5, fade = 0.8 },
+			{ a = 76, y = 30.5, fade = 0.8 },
+			{ a = 90, y = 14.5, fade = 0.8 },
+			{ a = 105, y = -2, fade = 0.9 },
+			{ a = 118, y = -12.5, fade = 1, hold = 0.22 },
+			{ a = 242, y = -12.5, fade = 1, hold = 0.22 },
+			{ a = 255, y = -2, fade = 0.9 },
+			{ a = 270, y = 14.5, fade = 0.8 },
+			{ a = 284, y = 30.5, fade = 0.8 },
+			{ a = 298, y = 35.5, fade = 0.8 },
+			{ a = 320, y = 35.5, fade = 0.5 },
+		} :: { RimPoint },
 	},
 	-- Paths with their own height: down into Bear Ravine by the hunter's camp, the quarry ramps (open world S1: and the
 	-- way up the west canyon to the seam with the city, `variant`).
@@ -425,7 +450,8 @@ return table.freeze({
 		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 46, material = "Ground" },
 		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 50, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },
-		{ x = -611, z = -195, r = 13, material = "Ground" }, -- vegetable plot of the farm
+		-- vegetable plot of the farm (R13: under the meadow farm model's garden west of its yard)
+		{ x = -693, z = -195, r = 13, material = "Ground" },
 		{ x = sites.mill.x, z = sites.mill.z, r = 15, material = "Ground" },
 		{ x = sites.woodcutter.x, z = sites.woodcutter.z, r = 16, material = "Ground" },
 	} :: { Patch },

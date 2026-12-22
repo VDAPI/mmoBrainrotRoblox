@@ -15,6 +15,7 @@ local Kit = require("../src/shared/Logic/WorldGen/Kit")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
@@ -151,14 +152,15 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are forty-one, each with its generated model, and none with the open world off", function()
+	it("are forty-five, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
 		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
 		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags; R11: the cape's lighthouse, the mammoth
-		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads
-		expect(#WorldModelsData.placements).toBe(41)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3)
+		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
+		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation
+		expect(#WorldModelsData.placements).toBe(45)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -210,8 +212,10 @@ describe("World models: placements", function()
 					for _, pt in outline(entry, true) do
 						reach = math.max(reach, math.abs(pt[1] - cx), math.abs(pt[2] - cz))
 					end
-					-- clear of the square's rim (its mountains take the outer ~200 studs)
-					expect(reach < half - 200).toBe(true)
+					-- clear of the square's rim (its mountains take the outer ~200 studs); R13: the cave cliff is the
+					-- rim's own cliff at the Wolf Den's mouth (its back in the edge's rock, Data/Terrain/duskwood)
+					local margin = if p.id == "cave_cliff" then 100 else 200
+					expect(`{p.id} {reach < half - margin}`).toBe(`{p.id} true`)
 				elseif p.role == "outpost" then
 					-- R05: by the region's west entry, inside its square, on its outpost's map
 					expect(dx < half - 100 and dz < half - 100).toBe(true)
@@ -476,11 +480,11 @@ describe("World models: placements", function()
 		end
 		expect(sails >= 2).toBe(true)
 		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
-		-- R09: the fisher's haven
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1)
+		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3)
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
-		-- R09: the haunted ruins, R12: the misty crossroads
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1)
+		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -743,10 +747,11 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand fifteen camps at their hunting grounds, each for its generator's camp", function()
+	it("stand seventeen camps at their hunting grounds, each for its generator's camp", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
-		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins
-		expect(#camps).toBe(15)
+		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins,
+		-- R13: the old quarry, the cave cliff
+		expect(#camps).toBe(17)
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -777,6 +782,19 @@ describe("World models: R08 monster camps", function()
 				local lo, hi = math.huge, -math.huge
 				for _, pts in obstacles(entry) do
 					for _, pt in pts do
+						-- R13: the cave cliff's rock stands in the edge's cliff behind its face (the arc y = -0.0055 x^2,
+						-- Blender): only its feet before the face stand on the courtyard's flat
+						if p.id == "cave_cliff" then
+							local bx, by = WorldModels.toLocal(entry.place, pt[1], pt[2])
+							if by > -0.0055 * bx * bx - 4 then
+								continue
+							end
+						end
+						-- R13: and the old quarry's rim in the ground round its pit (Data/Terrain/meadows quarry `rim`):
+						-- only its floor's and its terraces' feet on the pit's floor
+						if p.id == "old_quarry" and MeadowsTerrain.quarryRadius(pt[1] - ox, pt[2] - oz) > 0.9 then
+							continue
+						end
 						local h = assert(MapTerrain.height(p.map, pt[1] - ox, pt[2] - oz))
 						lo, hi = math.min(lo, h), math.max(hi, h)
 					end
@@ -1889,6 +1907,242 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 				expect(offCollision(entry, a.x + ox, a.z + oz, 3)).toBe(true)
 			end
 		end
+	end)
+
+	it("keep clear of every other model and its pads", function()
+		for _, id in IDS do
+			local entry = byId[id]
+			local mine = outline(entry, true)
+			for _, other in active do
+				if other == entry or other.placement.map ~= entry.placement.map then
+					continue
+				end
+				local near = math.huge
+				for _, a in mine do
+					for _, b in outline(other, true) do
+						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
+					end
+				end
+				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+			end
+		end
+	end)
+end)
+
+describe("World models: R13 (the old quarry, the cave cliff, the meadow farm, the merchants' waystation)", function()
+	local MeadowsShape = require("../src/shared/Data/Terrain/meadows")
+	local CaveTunnels = require("../src/shared/Data/CaveTunnels")
+	local QuarryShape = MeadowsShape.quarry
+	local byId: { [string]: any } = {}
+	for _, entry in active do
+		byId[entry.placement.id] = entry
+	end
+	local IDS = { "old_quarry", "cave_cliff", "meadow_farm", "merchant_waystation" }
+
+	-- The least distance from a world point to the placement's collision rising over 3 studs from under 7 (0 inside).
+	local function wallGap(entry: any, x: number, z: number): number
+		local best = math.huge
+		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+			if piece.z[2] > 3 and piece.z[1] < 7 then
+				if inside(piece.pts, x, z) then
+					return 0
+				end
+				local pts = piece.pts
+				for i = 1, #pts do
+					local a, b = pts[i], pts[i % #pts + 1]
+					best = math.min(best, (TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)))
+				end
+			end
+		end
+		return best
+	end
+
+	it(
+		"cut the old quarry's pit to its model: one floor under it, the rim's ground at its edge, the ramp down",
+		function()
+			local entry = assert(byId.old_quarry, "old_quarry")
+			local ox, oz = squareOf("meadows")
+			local place = entry.place
+			-- the model's floor ellipse round Blender (0, 8) (70 x 64): the terrain at the floor's level under all of it
+			for k = 0, 23 do
+				local a = k * math.pi / 12
+				for _, f in { 0, 0.5, 0.95 } do
+					local x, z = WorldModels.point(place, math.cos(a) * 70 * f, 8 + math.sin(a) * 64 * f)
+					local h = MeadowsTerrain.height(x - ox, z - oz)
+					expect(`{k} {f} {math.abs(h + 12.5) < 0.05}`).toBe(`{k} {f} true`)
+				end
+			end
+			-- the ground just outside the horseshoe's back as high as its rim (Blender 48.5 over the floor), its open mouth
+			-- level with the floor
+			local back = MeadowsTerrain.height(QuarryShape.x + QuarryShape.rx * 1.02, QuarryShape.z)
+			expect(back > 33 and back < 40).toBe(true)
+			local mouth = MeadowsTerrain.height(QuarryShape.x - QuarryShape.rx * 1.1, QuarryShape.z)
+			expect(math.abs(mouth + 12.5) < 0.3).toBe(true)
+			-- the ramp from the bandit road ends at the camp's door on the floor
+			local ramp = MeadowsShape.ramps[2].pts
+			local last = ramp[#ramp]
+			local dx, dz = WorldModels.point(place, entry.placement.camp.door[1], entry.placement.camp.door[2])
+			expect(math.sqrt((last[1] + ox - dx) ^ 2 + (last[2] + oz - dz) ^ 2) < 4).toBe(true)
+			expect(last[3]).toBe(-12.5)
+			-- no other ramp goes down into the pit (the old pit's two round its terraces are gone)
+			for i, r in MeadowsShape.ramps do
+				for _, p in r.pts do
+					local e = MeadowsTerrain.quarryRadius(p[1], p[2])
+					expect(`{i} {e >= 1.15 or i == 2}`).toBe(`{i} true`)
+				end
+			end
+		end
+	)
+
+	it(
+		"keep the kobolds' tunnels in the quarry: the first before the adit, the others before its lowest face",
+		function()
+			local entry = assert(byId.old_quarry, "old_quarry")
+			local ox, oz = squareOf("meadows")
+			for _, id in { "tunnel_1", "tunnel_2", "tunnel_3" } do
+				local a = assert(Areas.anchorById(id), id)
+				expect(`{id} {wallGap(entry, a.x + ox, a.z + oz) >= 1}`).toBe(`{id} true`)
+				expect(math.abs(MeadowsTerrain.height(a.x, a.z) + 12.5) < 0.05).toBe(true)
+				local bx, by = WorldModels.toLocal(entry.place, a.x + ox, a.z + oz)
+				-- before the face of the first terrace (35 x 29 round Blender (0, 8)), on its north side
+				expect(`{id} {(bx / 35) ^ 2 + ((by - 8) / 29) ^ 2 < 1 and by > 25}`).toBe(`{id} true`)
+			end
+			-- the first right before the adit's boarded portal (its face at Blender (4.9, 36.7))
+			local a1 = assert(Areas.anchorById("tunnel_1"), "tunnel_1")
+			local bx, by = WorldModels.toLocal(entry.place, a1.x + ox, a1.z + oz)
+			expect(math.sqrt((bx - 4.9) ^ 2 + (by - 36.7) ^ 2) < 8).toBe(true)
+		end
+	)
+
+	it("make the quarry's seven ladders and six scaffold posts climbable", function()
+		local trusses = 0
+		for _, c in WorldModelsData.geo.world_old_quarry_01.collide do
+			if c.kind == "truss" then
+				trusses += 1
+				-- a TrussPart: 2 studs a side, a whole number of 2-stud segments high
+				expect(math.abs(c.x[2] - c.x[1] - 2) < 0.01 and math.abs(c.y[2] - c.y[1] - 2) < 0.01).toBe(true)
+				local h = (c.z[2] - c.z[1]) / 2
+				expect(math.abs(h - math.floor(h + 0.5)) < 0.01).toBe(true)
+			end
+		end
+		expect(trusses).toBe(7 + 6)
+	end)
+
+	it("open the cave cliff's mouth onto the den's passage, its courtyard flat before it", function()
+		local entry = assert(byId.cave_cliff, "cave_cliff")
+		local ox, oz = squareOf("duskwood")
+		-- on the Wolf Den's cave entry, turned as it is (the passage runs into the model's +Y)
+		local cave = Areas.byMap.duskwood.caves[1]
+		expect(cave.cave).toBe("duskwood_den")
+		expect(math.abs(entry.place.x - ox - cave.x) < 0.01 and math.abs(entry.place.z - oz - cave.z) < 0.01).toBe(true)
+		expect(entry.place.rot).toBe(cave.rot)
+		expect(CaveTunnels.duskwood_duskwood_den ~= nil).toBe(true)
+		-- the mouth's opening (x +-10, 19.5 high, 12 deep to the passage) holds no collision
+		for _, c in entry.geo.collide do
+			if c.kind == "cyl" then
+				local clear = math.abs(c.c[1]) - c.r >= 10 or c.c[2] - c.r > 14 or c.c[2] + c.r < -1 or c.z[1] >= 19.5
+				expect(clear).toBe(true)
+			else
+				local x0, x1 = math.min(c.x[1], c.x[2]), math.max(c.x[1], c.x[2])
+				local y0, y1 = math.min(c.y[1], c.y[2]), math.max(c.y[1], c.y[2])
+				local low = if c.kind == "ramp" then c.base else math.min(c.z[1], c.z[2])
+				local clear = x1 <= -10 or x0 >= 10 or y0 > 14 or y1 < -1 or low >= 19.5
+				expect(`{x0},{y0} {clear}`).toBe(`{x0},{y0} true`)
+			end
+		end
+		-- the black curtain at the passage's end is not in the model (the walk-in passage goes on behind it)
+		for name in entry.geo.colors do
+			expect(string.find(name, "mrok", 1, true)).toBeNil()
+		end
+		-- the courtyard flat at the mouth's level: the plaza and the way out to the door
+		local base = assert(MapTerrain.height("duskwood", cave.x, cave.z), "mouth")
+		for _, p in { { 0, -10 }, { 0, -40 }, { -16, -40 }, { 16, -40 }, { 0, -62 }, { 0, -80 } } do
+			local x, z = WorldModels.point(entry.place, p[1], p[2])
+			local h = assert(MapTerrain.height("duskwood", x - ox, z - oz), "courtyard")
+			-- (the den's road down its middle keeps its own profile: within half a stud)
+			expect(`{p[1]},{p[2]} {math.abs(h - base) < 0.5}`).toBe(`{p[1]},{p[2]} true`)
+		end
+	end)
+
+	it("bring the den's road into the courtyard clear of the rock, the stumps and the palisade", function()
+		local entry = assert(byId.cave_cliff, "cave_cliff")
+		local ox, oz = squareOf("duskwood")
+		local road = Areas.byMap.duskwood.roads[assert(entry.placement.throughRoad, "throughRoad")]
+		local pts = roadLine(road, ox, oz)
+		local last = pts[#pts]
+		local bx, by = WorldModels.toLocal(entry.place, last[1], last[2])
+		expect(math.abs(bx) < 4 and by < -20 and by > -40).toBe(true)
+		local walked = 0
+		for i = 1, #pts - 1 do
+			local a, b = pts[i], pts[i + 1]
+			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			for k = 0, math.ceil(len) do
+				local t = k / math.max(1, math.ceil(len))
+				local x, z = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+				local _, ly = WorldModels.toLocal(entry.place, x, z)
+				if ly > -80 then
+					walked += 1
+					local at = `{math.floor(x)},{math.floor(z)}`
+					expect(`{at} {wallGap(entry, x, z) >= road.width / 2}`).toBe(`{at} true`)
+				end
+			end
+		end
+		expect(walked > 40).toBe(true)
+	end)
+
+	it(
+		"give Bartosz his yard and the plot's corners at the meadow farm's garden, the farm's circle round it",
+		function()
+			local entry = assert(byId.meadow_farm, "meadow_farm")
+			local ox, oz = squareOf("meadows")
+			-- the garden's fence (Blender x -51..-31, y -20..18): each corner anchor by its post, none inside a piece
+			for i, corner in { { -51, 18 }, { -51, -20 }, { -31, -20 }, { -31, 18 } } do
+				local a = assert(Areas.anchorById(`fence_{i}`), "fence")
+				local bx, by = WorldModels.toLocal(entry.place, a.x + ox, a.z + oz)
+				expect(`fence_{i} {math.sqrt((bx - corner[1]) ^ 2 + (by - corner[2]) ^ 2) < 2.5}`).toBe(
+					`fence_{i} true`
+				)
+				expect(`fence_{i} {offCollision(entry, a.x + ox, a.z + oz, 0.5)}`).toBe(`fence_{i} true`)
+			end
+			-- the farmer in the open yard (x -14..10, y -16..14), well off the walls
+			local spot = (Areas.byMap.meadows.npcSpots :: any).farmer
+			local fx, fy = WorldModels.toLocal(entry.place, spot.x + ox, spot.z + oz)
+			expect(fx > -14 and fx < 10 and fy > -16 and fy < 14).toBe(true)
+			expect(wallGap(entry, spot.x + ox, spot.z + oz) >= 4).toBe(true)
+			-- his mailbox beside him (Data/Mailboxes: 6, 4 studs aside) on open ground
+			expect(offCollision(entry, spot.x + 6 + ox, spot.z + 4 + oz, 1.5)).toBe(true)
+			-- the farm's avoid circle over the whole model (its fields and orchard)
+			local farm = (Areas.byMap.meadows.sites :: any).farm
+			local covered = false
+			for _, c in Areas.byMap.meadows.avoid do
+				covered = covered or (c.x == farm.x and c.z == farm.z and c.r >= 80)
+			end
+			expect(covered).toBe(true)
+		end
+	)
+
+	it("put the respawn point by the waystation's campfire and its kerb off the merchant road", function()
+		local entry = assert(byId.merchant_waystation, "merchant_waystation")
+		local ox, oz = squareOf("meadows")
+		-- the respawn point (World/Layouts/meadows spawnPoint, on its flat in Data/Terrain/meadows)
+		local r = { x = 120, z = 300 }
+		expect(offCollision(entry, r.x + ox, r.z + oz, 6)).toBe(true)
+		local bx, by = WorldModels.toLocal(entry.place, r.x + ox, r.z + oz)
+		-- on the open yard (x -35..20, y -40..14)
+		expect(bx > -35 and bx < 20 and by > -40 and by < 14).toBe(true)
+		-- the wandering merchant's stop on the yard, its wagon (7 studs behind him) clear of the fire and the benches
+		for _, stop in WanderingMerchant.spots do
+			if stop.id == "meadowsTrail" then
+				local f = math.rad(stop.facing)
+				expect(offCollision(entry, stop.x + ox, stop.z + oz, 4)).toBe(true)
+				local wx, wz = stop.x + math.sin(f) * 7, stop.z + math.cos(f) * 7
+				expect(offCollision(entry, wx + ox, wz + oz, 7)).toBe(true)
+			end
+		end
+		-- the merchant road (the first) runs along the kerb: its middle 55-66 studs before the yard's middle
+		local road = Areas.byMap.meadows.roads[1]
+		local d = flatDist(road.points, entry.place.x - ox, entry.place.z - oz)
+		expect(d > 55 and d < 66).toBe(true)
 	end)
 
 	it("keep clear of every other model and its pads", function()

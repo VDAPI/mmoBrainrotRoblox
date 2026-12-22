@@ -185,7 +185,7 @@ local function nearWater(x: number, z: number): boolean
 end
 
 -- Herbs and ores by the area's character: meadowsweet on the glades, nightshade in the forest, moonpetal by the
--- water, copper on the hills and in the quarry, iron in the quarry and the ravine.
+-- water, copper on the hills and round the quarry, iron round the quarry and in the ravine.
 local NODE_RULES: { NodeRule } = {
 	{
 		kind = "vein_copper",
@@ -194,21 +194,25 @@ local NODE_RULES: { NodeRule } = {
 			return theme == "hills" or theme == "goblin"
 		end,
 	},
+	-- R13: round the old quarry (its model's walls and the kobolds' camp fill the pit: the avoid circle keeps nodes
+	-- out of it), on the slopes and the hill it is cut into
 	{
 		kind = "vein_copper",
 		count = 7,
 		where = function(x, z, _theme)
-			return MeadowsTerrain.quarryRadius(x, z) < 1
+			local e = MeadowsTerrain.quarryRadius(x, z)
+			return e > 1.1 and e < 2.6
 		end,
-		box = { 430, -225, 690, -15 },
+		box = { 380, -300, 740, 60 },
 	},
 	{
 		kind = "vein_iron",
 		count = 8,
 		where = function(x, z, _theme)
-			return MeadowsTerrain.quarryRadius(x, z) < 0.8
+			local e = MeadowsTerrain.quarryRadius(x, z)
+			return e > 1.1 and e < 2.6
 		end,
-		box = { 430, -225, 690, -15 },
+		box = { 380, -300, 740, 60 },
 	},
 	{
 		kind = "vein_iron",
@@ -276,8 +280,10 @@ function MeadowsGen.nodes(): { NodePlacement }
 	for _, spot in MeadowsGen.fishingSpots() do
 		table.insert(out, { kind = "fishing_meadows", x = spot.x, z = spot.z })
 	end
-	local rng = Rng.new(2606)
-	for _, rule in NODE_RULES do
+	for i, rule in NODE_RULES do
+		-- R13: each rule its own draw (the quarry's ores moved round its model; the other rules' places do not depend on
+		-- how many draws the ores before them took)
+		local rng = Rng.new(2606 + i)
 		local placed, tries = 0, 0
 		local box = rule.box or { -770, -770, 770, 770 }
 		while placed < rule.count and tries < rule.count * 400 do

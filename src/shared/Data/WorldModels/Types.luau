@@ -28,7 +28,9 @@ export type Geo = {
 	colors: { [string]: string }, -- mesh name (without "__<Material>") -> colour
 	transparent: { [string]: number },
 	shadowless: { string }, -- mesh names that cast no shadow (the volcano's plume)
-	collide: { any }, -- { kind = "box" | "ramp" | "cyl", ... } as Data/Town/Types (Util/TownModels.collide)
+	-- { kind = "box" | "ramp" | "cyl", ... } as Data/Town/Types (Util/TownModels.collide); R13: "truss" a box that is a
+	-- climbable TrussPart (the old quarry's ladders and scaffold posts)
+	collide: { any },
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
 	spin: { prefix: string, p: { number } }?, -- meshes turning about the axis along Blender y through `p` (sails)
 	fx: { Fx }?,

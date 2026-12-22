@@ -105,6 +105,22 @@
 --     plaza) as walked floors (`deck`); the way shrine's site on the stone ring's terrace (Jorund between the hearth
 --     and the stones), the warden before the shelter; stands for the shrine, the crooked signpost and the gallows
 --     (gone with its site: nothing shaped like a gallows).
+-- R13 (2026-12-22, owner-accepted 100/100):
+--   * the Old Quarry (role "camp", meadows_diggings): its mouth's floor (552, -120) at the old pit's bottom (-12.5), the
+--     horseshoe round the pit's middle, open west to the ramp down from the bandit road; the pit is the model's floor
+--     and the ground at its edge as high as its rim (Data/Terrain/meadows quarry `rim`, the hill behind it); stands for
+--     the generator's scaffolds, rails, ore heaps, kobold lanterns, the winch and the first tunnel (its adit; the other
+--     two boarded mouths against its lowest face); the kobolds' camp group on the floor (Data/MeadowsGrounds); its 7
+--     ladders and 6 scaffold posts are climbable (collision kind "truss", Util/TownModels);
+--   * the Cave Cliff (role "camp", duskwood_werethicket): the Wolf Den's mouth (-420, -745) on the den's cave entry, its
+--     passage the walk-in tunnel's (Data/CaveTunnels), the black curtain left out of the model; the courtyard flat
+--     before it and the map's edge round its arc (Data/Terrain/duskwood); stands for the generator's WolfDen; the
+--     werewolves' camp group in the courtyard (Logic/SpawnerPlan);
+--   * the Meadow Farm (role "landmark"): on the farm's site (-652, -196), its path south towards the merchant road;
+--     stands for the farmhouse, the barn, the yard and the torn wattle; Bartosz in its yard, the plot's corners
+--     (fence_1..4) at its garden, the sheep on its mown meadow;
+--   * the Merchants' Waystation (role "landmark"): on the merchant road (111, 311), its kerb along the road, the
+--     respawn point (120, 300) in its yard by the campfire.
 
 local Types = require("@self/Types")
 
@@ -153,6 +169,10 @@ local GEO: { [string]: Geo } = {
 	world_giant_statues_01 = require("@self/Models/world_giant_statues_01") :: any,
 	world_burnt_ruins_01 = require("@self/Models/world_burnt_ruins_01") :: any,
 	world_misty_crossroads_01 = require("@self/Models/world_misty_crossroads_01") :: any,
+	world_old_quarry_01 = require("@self/Models/world_old_quarry_01") :: any,
+	world_cave_cliff_01 = require("@self/Models/world_cave_cliff_01") :: any,
+	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
+	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1008,6 +1028,119 @@ table.insert(PLACEMENTS, {
 	spots = { "jorund", "warden" },
 	throughRoads = { 1, 4 },
 	deck = 3.5,
+})
+
+-- R13 (owner-accepted 100/100): the Old Quarry (Meadows, role "camp"), the Cave Cliff at the Wolf Den (Duskwood, role
+-- "camp"), the Meadow Farm and the Merchants' Waystation (Meadows, role "landmark").
+table.insert(PLACEMENTS, {
+	id = "old_quarry",
+	model = "world_old_quarry_01",
+	map = "meadows",
+	role = "camp",
+	-- the mouth's floor: the horseshoe's middle (Blender (0, 8)) on the pit's middle (site quarry), open west
+	at = { x = 552, z = -120 },
+	rot = 90,
+	-- on the pit's floor (Data/Terrain/meadows quarry: -12.5 under the whole model, no noise)
+	ground = { samples = { { 0, 0 }, { 0, -30 }, { -20, 10 }, { 20, 10 }, { 0, 25 } }, sink = 0 },
+	-- the terrain is shaped for it (the pit's floor, the rim's ground, the hill behind; Data/Terrain/meadows)
+	pads = {},
+	clear = 80,
+	persistent = false,
+	-- Logic/MeadowsGen/Quarry: the scaffolds, rails, heaps, lanterns, the winch and the first tunnel (the model's adit)
+	replacesBuilds = {
+		"QuarryTunnel_1",
+		"QuarryScaffold_1",
+		"QuarryScaffold_2",
+		"QuarryScaffold_3",
+		"QuarryScaffold_4",
+		"QuarryRails_1",
+		"QuarryRails_2",
+		"OreHeap_1",
+		"OreHeap_2",
+		"OreHeap_3",
+		"OreHeap_4",
+		"OreHeap_5",
+		"KoboldLamp_1",
+		"KoboldLamp_2",
+		"KoboldLamp_3",
+		"KoboldLamp_4",
+		"KoboldLamp_5",
+		"QuarryWinch",
+	},
+	sites = { "quarry" },
+	camp = {
+		area = "meadows_diggings",
+		kind = "koboldMiner",
+		plaza = { { 1, -10, 14 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
+		gate = { 0, -30 }, -- between the horseshoe's ends
+		door = { -1, -66 }, -- on the model's road, at the ramp's foot (Data/Terrain/meadows ramps)
+	},
+})
+
+table.insert(PLACEMENTS, {
+	id = "cave_cliff",
+	model = "world_cave_cliff_01",
+	map = "duskwood",
+	role = "camp",
+	-- the Wolf Den's cave entry (Data/Areas/duskwood caves): the mouth's floor on the cliff's line, its passage north
+	at = { x = -420, z = -745 },
+	rot = 180,
+	-- the courtyard's flat (Data/Terrain/duskwood: the mouth's level)
+	ground = { samples = { { 0, -10 }, { -20, -40 }, { 20, -40 }, { 0, -60 } }, sink = 0.2 },
+	pads = {},
+	clear = 88, -- out to its wings' buttresses
+	persistent = false,
+	-- Logic/DuskwoodGen/Thicket: the den's dead oak, banks and root arch over the mouth
+	replacesBuilds = { "WolfDen" },
+	-- the road from the thicket ends in its courtyard (Data/Areas/duskwood roads, the Wolf Den's)
+	throughRoad = 7,
+	sites = { "wolfDen" },
+	camp = {
+		area = "duskwood_werethicket",
+		kind = "werewolf",
+		plaza = { { 0, -40, 16 } }, -- the courtyard's open middle
+		gate = { 0, -62 },
+		door = { 0, -80 },
+	},
+})
+
+table.insert(PLACEMENTS, {
+	id = "meadow_farm",
+	model = "world_meadow_farm_01",
+	map = "meadows",
+	role = "landmark",
+	at = { x = -652, z = -196 }, -- the farm's yard (site farm)
+	rot = 180, -- its path (Blender -Y) south towards the merchant road
+	ground = {
+		samples = { { 0, -50 }, { -45, -45 }, { 45, -45 }, { 0, 0 }, { -45, 35 }, { 45, 45 } },
+		sink = 0.3,
+	},
+	-- the fields' and the orchard's corners level with the yard (the site's flat: r 66, Data/Terrain/meadows)
+	pads = { { x = 0, y = 0, rIn = 84, rOut = 96, h = 0, material = "Grass" } },
+	clear = 90,
+	persistent = false,
+	-- Logic/MeadowsGen/Homes farm(): the house, the barn, the yard; Dressing: the torn wattle by the old plot
+	-- (no tree in its fields: the fences' corners reach ~88 from the yard)
+	replacesBuilds = { "Farmhouse", "Barn", "Farmyard", "TornWattle" },
+	sites = { "farm" },
+	spots = { "farmer" },
+})
+
+table.insert(PLACEMENTS, {
+	id = "merchant_waystation",
+	model = "world_merchant_waystation_01",
+	map = "meadows",
+	role = "landmark",
+	-- by the merchant road between (130, 250) and (220, 320): the yard's middle (site waystation), the kerb along the
+	-- road, the respawn point (120, 300) in the yard south of the campfire
+	at = { x = 111, z = 311 },
+	rot = 322,
+	ground = { samples = { { 0, 0 }, { -30, 38 }, { 30, -27 }, { 36, 34 }, { -45, -17 } }, sink = 0.3 },
+	-- the site's flat (Data/Terrain/meadows); the north-west corner's trees level with the yard
+	pads = { { x = -45, y = 40, rIn = 24, rOut = 34, h = 0, material = "Grass" } },
+	clear = 88, -- out to its corners (the inn's and the paddock's, ~86 from the yard's middle)
+	persistent = false,
+	sites = { "waystation" },
 })
 
 return table.freeze({

@@ -402,8 +402,9 @@ describe("Duskwood story places (S103)", function()
 			gs += g.position.x + 3 * g.position.z
 		end
 		expect(#groups).toBe(57)
-		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before)
-		expect(string.format("%.3f", gs)).toBe("13548.000")
+		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before;
+		-- R13: the Werewolf Thicket's rect north to the Wolf Den's cave cliff, its camp: 13548 before)
+		expect(string.format("%.3f", gs)).toBe("15083.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil then
