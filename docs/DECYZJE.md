@@ -8352,3 +8352,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dojścia (`WELLS_MOVED`, -362; -118). Podłoga, podest i stopnie to ręczne kolizje, bez NPC i bez szyldu.
 - 2026-12-22 miasto: miejsce bez własnego NPC dostaje tabliczkę przez `signpost = true` w `plan.py` MODELS (`Logic/TownSigns`):
   Plac Próby i Dom Kompanii (jego tabliczka zniknęła, gdy Varek przeszedł na Dziedziniec Chorągwi w R14).
+- 2026-12-22 postac światła: nowy rodzaj kosmetyku `light` (slot `equipped.light`, noszony razem z aurą, bez statystyk).
+  Zapis bez migracji (brak pola = nic nie noszone, test starego zapisu). `Cosmetics.hidden = true` = zrobione, niewydane:
+  nigdy w sprzedaży ani w puli tygodnia, poza wiki, w garderobie tylko u konta, które to ma (`/cosmetic give <id>`);
+  zakładka „Światła” znika, gdy nie ma czego pokazać. Id: `light_ogniki`, `light_latarnia` (w planie były angielskie).
+- Ruch świateł to jedna czysta funkcja `Logic/LightMotion` dla gry, podglądu i renderów; `swing` też w niej, nie w
+  `ClothController` (jego panele liczą się od części ciała, a tu wisi rzecz, która sama się unosi, i podgląd musi liczyć tak samo).
+- Najwyżej 2 PointLight na gracza (telefon i niska jakość: 1) w kolejności światło, strój, aura, broń, zwierzak
+  (`Logic/WornLights`, `Config.WornLights`); reszta gaśnie, bryły zostają. Każde nowe światło na postaci: `Util/WornLight.mark`.

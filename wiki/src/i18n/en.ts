@@ -1096,6 +1096,7 @@ export const en: Record<Key, string> = {
   "block.auction.categories": "Categories:",
   "cos.kind.outfit": "Outfit",
   "cos.kind.aura": "Aura around your character",
+  "cos.kind.light": "Light floating by your character",
   "cos.kind.trail": "Trail behind you while moving",
   "cos.kind.weapon": "Weapon effect",
   "cos.kind.pet": "Pet",

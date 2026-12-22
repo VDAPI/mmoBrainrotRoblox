@@ -27,6 +27,7 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local AutoGrind = require(Shared.Logic.AutoGrind)
 local AutoPotion = require(Shared.Logic.AutoPotion)
 local Clock = require(Shared.Util.Clock)
+local CosmeticLook = require(Shared.Util.CosmeticLook)
 local Cosmetics = require(Shared.Data.Cosmetics)
 local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -266,6 +267,10 @@ local function buyCosmetic(player: Player, id: string, expected: number?): (bool
 		return false, "premium.error.priceChanged"
 	end
 	local owned = if def.kind == "pet" then data.pets.owned else data.cosmetics.owned
+	-- 2026-12-22: a worn light whose model is not in this place would be paid for and never seen
+	if not CosmeticLook.offered(def) then
+		return false, "premium.error.notForSale"
+	end
 	local ok, err = Premium.canBuyCosmetic(id, owned, data.dragonShards, now)
 	if not ok then
 		return false, err

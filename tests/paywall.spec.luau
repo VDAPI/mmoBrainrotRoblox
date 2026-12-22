@@ -84,6 +84,7 @@ local EXCEPTIONS: { [string]: string } = {
 local ALLOWED_COSMETIC_KINDS: { [string]: string } = {
 	outfit = "looks",
 	aura = "looks",
+	light = "looks (2026-12-22)",
 	trail = "looks",
 	weapon = "looks",
 	pet = "looks",
@@ -115,6 +116,7 @@ local COSMETIC_FIELDS = {
 	gear = true, -- its gear model (Assets.MountGear)
 	obtain = true,
 	wiki = true,
+	hidden = true, -- 2026-12-22: not released: never sold
 	-- S123
 	frame = true,
 	chat = true,

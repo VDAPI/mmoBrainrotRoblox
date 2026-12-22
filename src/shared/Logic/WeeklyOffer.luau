@@ -18,11 +18,11 @@ local WeeklyOffer = {}
 
 export type Offer = { items: { string }, discounted: string, discount: number, week: number }
 
--- Ids of the pool (weekly, price > 0, no obtain, not free), sorted by id so the offer never depends on the file order.
+-- Ids of the pool (weekly, price > 0, no obtain, not free, not hidden), sorted by id so the offer never depends on the file order.
 function WeeklyOffer.pool(list: { Def }?): { string }
 	local out: { string } = {}
 	for _, def in list or Cosmetics.list do
-		if def.weekly == true and def.price > 0 and def.obtain == nil and def.free ~= true then
+		if def.weekly == true and def.price > 0 and def.obtain == nil and def.free ~= true and def.hidden ~= true then
 			table.insert(out, def.id)
 		end
 	end

@@ -733,3 +733,16 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   w `pl.luau` i `en.luau`), `major = true`, gdy nazwa ma być widać przy każdym przybliżeniu i budynek ma się rysować na
   minimapie. Pozycja, drzwi do „Idź do” i ludzie w środku (NPC z `at`) przychodzą z planu miasta (`Logic/CityLandmarks`);
   mapa M, minimapa, karta i wyszukiwarka biorą je same. `tests/citylandmarks.spec` sprawdza, że budynek jest w planie.
+
+## Światło przy postaci (kosmetyk `light`, 2026-12-22)
+1. Wpis w `Data/CosmeticLights`: do 5 brył (`pieces`), każda z `motion` (`orbit` / `hover` / `swing`, pola w
+   `Logic/LightMotion`) i `parts` (do 4 prostych części) albo `model`; opcjonalnie `tail`, `layers` (format
+   `CosmeticStyles`, najwyżej jedna warstwa) i jedno `light` (≤ 2 / ≤ 12). Rytm: `motion.beat`; błyska część z `glow = true`.
+2. Model: `ReplicatedStorage.Assets.CosmeticLights.<nazwa>` ze znacznikami `__ref`, `__up`, `__fwd`; `__ref` stoi w środku
+   bryły, a przy `swing` w haku. Część z „glow” w nazwie błyska z rytmem. Bez modelu rzecz nie jest oferowana.
+3. `add("light_<x>", "light", 0, "✺", kolor, { hidden = true, color2 = … })` w `Data/Cosmetics` i `cosmetic.light_<x>` w
+   `pl.luau` i `en.luau`. Oglądanie w grze: `/cosmetic give light_<x>`. Po ocenie i cenie: cena zamiast 0,
+   `weekly = true`, bez `hidden`, potem `npm run data` w `wiki/`.
+4. Klatki do oceny: `lune run tools/postac/swiatla/pozy.luau light_<x> 0.5,5.5 > p.json`, potem `render.py p.json STRÓJ.glb …`
+   (na razie tylko bryły z prostych części).
+- Nowy PointLight na postaci albo zwierzaku (nie tylko tu): `Util/WornLight.mark(light, slot)`, slot z `Logic/WornLights.ORDER`.

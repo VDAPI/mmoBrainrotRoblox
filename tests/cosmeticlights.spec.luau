@@ -1,0 +1,284 @@
+--!strict
+-- Worn lights (2026-12-22, docs/zespol/postac/DODATKI.md §4): the data's shape and budget, the one function that moves the
+-- pieces in the game and in the preview (Logic/LightMotion), the limit of the lights a player carries
+-- (Logic/WornLights), the slot next to the aura, old saves, and that nothing hidden can be bought.
+
+local AccountSchema = require("../src/shared/Logic/AccountSchema")
+local Config = require("../src/shared/Config")
+local CosmeticLights = require("../src/shared/Data/CosmeticLights")
+local CosmeticRules = require("../src/shared/Logic/CosmeticRules")
+local Cosmetics = require("../src/shared/Data/Cosmetics")
+local LightMotion = require("../src/shared/Logic/LightMotion")
+local Premium = require("../src/shared/Logic/Premium")
+local Test = require("./Test")
+local VfxTextures = require("../src/shared/Data/VfxTextures")
+local WeeklyOffer = require("../src/shared/Logic/WeeklyOffer")
+local WornLights = require("../src/shared/Logic/WornLights")
+
+local describe, it, expect = Test.describe, Test.it, Test.expect
+
+local SHAPES = { ball = true, block = true, cylinder = true }
+local MATERIALS =
+	{ Neon = true, Glass = true, Ice = true, Metal = true, Slate = true, SmoothPlastic = true, Wood = true }
+local HEX = "^#%x%x%x%x%x%x$"
+local STEP = 1 / 60
+
+local function near(a: number, b: number, eps: number?): boolean
+	return math.abs(a - b) <= (eps or 1e-6)
+end
+
+describe("CosmeticLights data", function()
+	it("every light cosmetic has its pieces and every light its cosmetic", function()
+		for id in CosmeticLights.list do
+			local def = Cosmetics.get(id)
+			expect({ id, def and def.kind }).toEqual({ id, "light" })
+		end
+		for _, def in Cosmetics.list do
+			if def.kind == "light" then
+				expect({ def.id, CosmeticLights.get(def.id) ~= nil }).toEqual({ def.id, true })
+			end
+		end
+	end)
+
+	it("pieces are a model or plain parts within the budget, with one light in its limits", function()
+		for id, light in CosmeticLights.list do
+			expect({ id, #light.pieces >= 1 and #light.pieces <= CosmeticLights.MAX_PIECES }).toEqual({ id, true })
+			for _, piece in light.pieces do
+				local parts = piece.parts or {}
+				expect({ id, piece.model ~= nil or #parts > 0, #parts <= CosmeticLights.MAX_PARTS }).toEqual({
+					id,
+					true,
+					true,
+				})
+				for _, part in parts do
+					expect({ id, SHAPES[part.shape], MATERIALS[part.material], #part.size }).toEqual({
+						id,
+						true,
+						true,
+						3,
+					})
+					expect({ id, string.match(part.color, HEX) ~= nil }).toEqual({ id, true })
+				end
+				if piece.tail then
+					expect({ id, VfxTextures.get(piece.tail.texture) ~= nil }).toEqual({ id, true })
+				end
+				local beat = piece.motion.beat
+				if beat then
+					expect({ id, beat.hold + (beat.catchUp or 0) < beat.every, (beat.turn or 0) < (beat.of or 1) }).toEqual({
+						id,
+						true,
+						true,
+					})
+				end
+				expect({ id, piece.motion.period > 0 }).toEqual({ id, true })
+			end
+			for _, layer in light.layers or {} do
+				expect({ id, VfxTextures.get(layer.texture) ~= nil }).toEqual({ id, true })
+			end
+			expect({ id, #(light.layers or {}) <= 1 }).toEqual({ id, true })
+			if light.layersOn then
+				expect({ id, light.pieces[light.layersOn] ~= nil }).toEqual({ id, true })
+			end
+			local lamp = light.light
+			if lamp then
+				expect({
+					id,
+					lamp.brightness <= CosmeticLights.MAX_BRIGHTNESS,
+					lamp.range <= CosmeticLights.MAX_RANGE,
+					lamp.on == nil or light.pieces[lamp.on] ~= nil,
+				}).toEqual({ id, true, true, true })
+			end
+		end
+	end)
+
+	it("the wisps need no model, the lantern does", function()
+		expect(CosmeticLights.models(CosmeticLights.get("light_ogniki") :: any)).toEqual({})
+		expect(CosmeticLights.models(CosmeticLights.get("light_latarnia") :: any)).toEqual({ "light_latarnia" })
+	end)
+end)
+
+describe("LightMotion", function()
+	it("never jumps: every piece moves and turns smoothly, through its beats too", function()
+		for id, light in CosmeticLights.list do
+			for i, piece in light.pieces do
+				local m = piece.motion
+				local px, py, pz = LightMotion.at(m, 0)
+				local g = LightMotion.glow(m, 0)
+				local fastest, flash = 0, 0
+				for t = STEP, 60, STEP do
+					local x, y, z = LightMotion.at(m, t)
+					fastest = math.max(fastest, math.sqrt((x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2) / STEP)
+					px, py, pz = x, y, z
+					local now = LightMotion.glow(m, t)
+					flash = math.max(flash, math.abs(now - g))
+					g = now
+				end
+				expect({ id, i, fastest < 6, flash < 0.1 }).toEqual({ id, i, true, true })
+			end
+		end
+	end)
+
+	it("an orbit keeps its radius, goes its way round and is back on its place after a beat", function()
+		local m: LightMotion.Motion = {
+			kind = "orbit",
+			radius = 2,
+			period = 8,
+			beat = { every = 5, hold = 1, catchUp = 1.5, glow = 1 },
+		}
+		for t = 0, 20, 0.25 do
+			local x, _, z = LightMotion.at(m, t)
+			expect(near(math.sqrt(x * x + z * z), 2)).toBe(true)
+		end
+		-- standing in the hold
+		local x1, _, z1 = LightMotion.at(m, 5.4)
+		local x2, _, z2 = LightMotion.at(m, 5.9)
+		expect(near(x1, x2) and near(z1, z2)).toBe(true)
+		expect(near(LightMotion.glow(m, 5.5), 1)).toBe(true)
+		-- caught up: where it would be without the beat
+		local even = table.clone(m) :: any
+		even.beat = nil
+		local a, _, b = LightMotion.at(m, 8)
+		local c, _, d = LightMotion.at(even, 8)
+		expect(near(a, c) and near(b, d)).toBe(true)
+		-- the other way round mirrors it
+		even.dir = -1
+		local e, _, f = LightMotion.at(even, 1)
+		even.dir = 1
+		local g, _, h = LightMotion.at(even, 1)
+		expect(near(e, g) and near(f, -h)).toBe(true)
+	end)
+
+	it("one wisp of three flares at a time", function()
+		local pieces = (CosmeticLights.get("light_ogniki") :: any).pieces
+		local seen = { 0, 0, 0 }
+		for t = 0, 15 - STEP, STEP do
+			local lit = 0
+			for i, piece in pieces do
+				if LightMotion.glow(piece.motion, t) > 0.01 then
+					lit += 1
+					seen[i] = math.max(seen[i], LightMotion.glow(piece.motion, t))
+				end
+			end
+			expect(lit <= 1).toBe(true)
+		end
+		for _, best in seen do
+			expect(best > 0.95).toBe(true)
+		end
+	end)
+
+	it("no wisp passes before the face or into the body", function()
+		for i, piece in (CosmeticLights.get("light_ogniki") :: any).pieces do
+			for t = 0, 120, 0.05 do
+				local x, y, z = LightMotion.at(piece.motion, t)
+				expect({ i, z >= 0 or y <= 0.5 }).toEqual({ i, true }) -- with its tip under the chin (0.94)
+				expect({ i, math.sqrt(x * x + z * z) >= 1.9 }).toEqual({ i, true })
+				expect({ i, y > -2.6 }).toEqual({ i, true }) -- over the ground
+			end
+		end
+	end)
+
+	it("follow and tilt: left behind by a run forwards, no farther than a full run", function()
+		local hover: LightMotion.Motion = { kind = "hover", at = { 1, 2, 3 }, period = 4, follow = 0.8, tilt = 20 }
+		local _, _, z0 = LightMotion.at(hover, 0)
+		local _, _, z1, pitch = LightMotion.at(hover, 0, 0, -LightMotion.RUN)
+		local _, _, z2 = LightMotion.at(hover, 0, 0, -5 * LightMotion.RUN)
+		expect(near(z1 - z0, 0.8) and near(z2, z1)).toBe(true)
+		expect(pitch > 0).toBe(true) -- the tip leans back (+z)
+	end)
+
+	it("a hanging piece keeps its length and trails with its lower end", function()
+		local swing: LightMotion.Motion =
+			{ kind = "swing", at = { -1, 3, 1 }, period = 3, angle = 12, drop = 0.8, tilt = 25, yaw = 40 }
+		for t = 0, 12, 0.1 do
+			local x, y, z = LightMotion.at(swing, t, 6, -10)
+			expect(near(math.sqrt((x + 1) ^ 2 + (y - 3) ^ 2 + (z - 1) ^ 2), 0.8, 1e-6)).toBe(true)
+			expect(y < 3).toBe(true)
+		end
+		swing.angle = 0
+		local x, _, z = LightMotion.at(swing, 0, 0, -LightMotion.RUN)
+		expect(z > 1.2 and near(x, -1, 0.06)).toBe(true)
+	end)
+
+	it("candles in a row ripple one after another (hover with phases)", function()
+		local tops = {}
+		for i = 0, 4 do
+			local m: LightMotion.Motion = { kind = "hover", at = { 0, 0, 0 }, period = 5, phase = -i * 0.12, bob = 0.2 }
+			local best, at = -1, 0
+			for t = 0, 4.99, 0.01 do
+				local _, y = LightMotion.at(m, t)
+				if y > best then
+					best, at = y, t
+				end
+			end
+			tops[i + 1] = at
+		end
+		for i = 2, 5 do
+			expect(tops[i] > tops[i - 1]).toBe(true)
+		end
+	end)
+end)
+
+describe("WornLights", function()
+	it("at most two, the worn light first and the pet last; one on a weak device", function()
+		local slots = { "pet", "weapon", "aura", "outfit", "light" }
+		expect(WornLights.pick(slots, Config.WornLights.max)).toEqual({ false, false, false, true, true })
+		expect(WornLights.pick(slots, Config.WornLights.maxLow)).toEqual({ false, false, false, false, true })
+		expect(WornLights.pick({ "pet", "aura" }, 2)).toEqual({ true, true })
+		expect(WornLights.pick({ "outfit", "outfit", "light" }, 2)).toEqual({ true, false, true })
+		expect(WornLights.pick({ "?", "pet", "weapon" }, 2)).toEqual({ false, true, true })
+		expect(WornLights.pick({}, 2)).toEqual({})
+	end)
+end)
+
+describe("Worn light: slot, saves, sale", function()
+	local owned = { light_ogniki = true, aura_gold = true }
+
+	it("is worn with the aura, only by its owner, and goes into a saved look", function()
+		expect(table.find(CosmeticRules.SLOT_KINDS, "light") ~= nil).toBe(true)
+		expect({ Premium.canEquip("light", "light_ogniki", owned) }).toEqual({ true, nil })
+		expect({ Premium.canEquip("light", "light_ogniki", {}) }).toEqual({ false, "premium.error.notOwned" })
+		expect({ Premium.canEquip("aura", "light_ogniki", owned) }).toEqual({ false, "error.badRequest" })
+		expect({ Premium.canEquip("light", "aura_gold", owned) }).toEqual({ false, "error.badRequest" })
+		expect({ Premium.canEquip("light", nil, {}) }).toEqual({ true, nil })
+		local worn = { aura = "aura_gold", light = "light_ogniki" }
+		local look = Premium.snapshotOutfit({ equipped = worn }, {})
+		expect((Premium.outfitLooks(look, owned, {}))).toEqual(worn)
+		expect((Premium.outfitLooks(look, { aura_gold = true }, {}))).toEqual({ aura = "aura_gold" })
+	end)
+
+	it("an old save without the slot loads as it was (no schema step) and keeps a light put on later", function()
+		local old: any = AccountSchema.accountTemplate()
+		old.schema = AccountSchema.CURRENT - 1
+		old.cosmetics.owned = { aura_gold = true }
+		old.cosmetics.equipped = { aura = "aura_gold", trail = "trail_spark" }
+		AccountSchema.migrate(old)
+		expect(old.cosmetics.equipped).toEqual({ aura = "aura_gold", trail = "trail_spark" })
+		expect(old.cosmetics.equipped.light).toBeNil()
+		old.cosmetics.equipped.light = "light_ogniki"
+		AccountSchema.migrate(old)
+		expect(old.cosmetics.equipped.light).toBe("light_ogniki")
+		expect(old.cosmetics.equipped.aura).toBe("aura_gold")
+	end)
+
+	it("a hidden cosmetic is never sold and never in the offer of the week", function()
+		local n = 0
+		for _, def in Cosmetics.list do
+			if def.hidden == true then
+				n += 1
+				expect({ def.id, Premium.canBuyCosmetic(def.id, {}, 1e9) }).toEqual({
+					def.id,
+					false,
+					"premium.error.notForSale",
+				})
+			end
+		end
+		expect(n >= 2).toBe(true)
+		local base = { id = "x", kind = "light", nameKey = "x", price = 500, weekly = true }
+		local held = table.clone(base) :: any
+		held.id, held.hidden = "y", true
+		expect(WeeklyOffer.pool({ base :: any, held })).toEqual({ "x" })
+		expect(WeeklyOffer.pool({ Cosmetics.get("light_ogniki") :: any })).toEqual({})
+	end)
+end)
+
+return nil

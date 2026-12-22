@@ -53,6 +53,7 @@ local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Button = require(script.Parent.Parent.Components.Button)
+local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -154,6 +155,7 @@ local NOT_LOOK_NAMES = {
 	VaelthornAura = true,
 	VaelthornTrail = true,
 	VaelthornWeaponFx = true,
+	VaelthornLight = true,
 } :: { [string]: boolean }
 local NOT_LOOK_CLASSES = {
 	"LuaSourceContainer",
@@ -783,6 +785,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			if def.kind ~= k then
 				continue
 			end
+			if k == "light" and not CosmeticLook.offered(def) and not owns(acc, def) then
+				continue -- 2026-12-22: not released yet, or its model is not in the place
+			end
 			if k == "mountskin" and def.mount ~= shownMountId then
 				continue -- owner 2026-12-13: only the looks of the shown mount
 			end
@@ -1168,6 +1173,17 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 		end
 	end)
+	-- 2026-12-22: the tab of the worn lights only while there is one to show (offered, or the account's own)
+	local lightsShown = scope:Computed(function(use): boolean
+		local acc = use(account)
+		for id in CosmeticLights.list do
+			local def = Cosmetics.get(id)
+			if def and (CosmeticLook.offered(def) or owns(acc, def)) then
+				return true
+			end
+		end
+		return false
+	end)
 	local kindTabs = scope:Computed(function(use, s: Scope): Instance
 		local g = use(group)
 		if g == TRANSMOG then
@@ -1177,6 +1193,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		for _, entry in Cosmetics.groups do
 			if entry.id == g then
 				for _, k in entry.kinds do
+					if k == "light" and not use(lightsShown) then
+						continue
+					end
 					table.insert(tabs, { id = k :: string, label = Text.T(s, `wardrobe.kind.{k}`) })
 				end
 			end

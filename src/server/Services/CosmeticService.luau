@@ -22,6 +22,8 @@
 -- when a catalog id or the mode changed (model attribute VaelthornLookKey). SetCharacterLook: the free change, then gold
 -- at the barber. Class outfits of a quest (GrantQuestOutfits) and of a boss win (GrantBossWin), given back on entering
 -- the world when the save proves them. The mannequin of the client previews (ReplicatedStorage.VaelthornMannequin).
+-- 2026-12-22: the worn light (slot equipped.light, next to the aura; Data/CosmeticLights): owned, equipped and drawn the
+-- way the aura is.
 -- Catalog clothing 2026-11-01: the dev try-on (/trylook, Logic/TryLook) keeps a trial per player for the session,
 -- worn over the look through every respawn until it is cleared.
 

@@ -375,7 +375,8 @@ function Premium.balanceAfter(shards: number, price: number): number
 end
 
 -- `now` (S123): the price of that moment (the offer of the week, Logic/WeeklyOffer.priceOf); without it the list
--- price. A free cosmetic is owned already; one earned in the game or in a starter pack (obtain) is not for sale.
+-- price. A free cosmetic is owned already; one earned in the game or in a starter pack (obtain) is not for sale, nor is
+-- a hidden one (Data/Cosmetics `hidden`).
 function Premium.canBuyCosmetic(
 	id: string,
 	owned: { [string]: boolean },
@@ -389,7 +390,7 @@ function Premium.canBuyCosmetic(
 	if CosmeticRules.ownsIn(def, owned) then
 		return false, "premium.error.owned"
 	end
-	if def.obtain ~= nil then
+	if def.obtain ~= nil or def.hidden == true then
 		return false, "premium.error.notForSale"
 	end
 	local price = if now then WeeklyOffer.priceOf(id, now) or def.price else def.price

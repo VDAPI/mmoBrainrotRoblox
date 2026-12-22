@@ -12,6 +12,8 @@
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
 --     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
+--   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
+--     the game (Logic/LightMotion), a few fading beads in place of the ribbon behind each;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
 --     circle, embers, ice shards) again every few seconds while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
@@ -19,10 +21,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
+local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
@@ -82,6 +87,7 @@ type Source = {
 
 local WHITE = Color3.new(1, 1, 1)
 local MAX_MOTES = 220 -- motes alive at once in the preview
+local BEADS = 4 -- beads of the ribbon behind a worn light's piece
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
 local FEET = 3 -- studs from the root's centre down to the soles
 local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
@@ -124,7 +130,7 @@ local function within(axis: Vector3, spread: number): Vector3
 	return axis * c + (u * math.cos(a) + v * math.sin(a)) * s
 end
 
--- Starts the stand-ins of `equipped` (kind -> cosmetic id: aura, trail, weapon) and of the level-up `levelUp` (a
+-- Starts the stand-ins of `equipped` (kind -> cosmetic id: aura, light, trail, weapon) and of the level-up `levelUp` (a
 -- cosmetic id, or nil) on `model` in `viewport`.
 function PreviewFx.start(
 	viewport: ViewportFrame,
@@ -424,6 +430,34 @@ function PreviewFx.start(
 		end
 	end
 
+	-- the worn light's pieces, anchored, with their beads
+	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, beads: { Part } } } = {}
+	local lightDef = if type(equipped.light) == "string" then Cosmetics.get(equipped.light) else nil
+	local light = if lightDef then CosmeticLights.get(lightDef.id) else nil
+	if light then
+		for i, built in LightLook.build((lightDef :: Cosmetics.Def).id) do
+			local piece = light.pieces[i]
+			local beads: { Part } = {}
+			local tail = piece.tail
+			for k = 1, if tail then BEADS else 0 do
+				local bead = bare()
+				bead.Shape = Enum.PartType.Ball
+				bead.Material = Enum.Material.Neon
+				bead.Color = Color3.fromHex((tail :: CosmeticLights.Tail).color)
+				bead.Size = Vector3.one * (tail :: CosmeticLights.Tail).width * (1 - k / (BEADS + 1))
+				bead.Transparency = 0.35 + 0.5 * k / BEADS
+				bead.Parent = folder
+				beads[k] = bead
+			end
+			built.centre.Anchored = true
+			for _, entry in built.parts do
+				entry.part.Anchored = true
+			end
+			built.centre.Parent = folder
+			table.insert(floating, { piece = piece, built = built, beads = beads })
+		end
+	end
+
 	-- a direction of a layer's particle: round its `dir` within its spread (any direction for "any")
 	local function direction(l: CosmeticStyles.Layer, root: BasePart): Vector3
 		if l.dir == "any" or l.spread >= 180 then
@@ -557,6 +591,22 @@ function PreviewFx.start(
 					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
 					spawn(source, root, place, u * source.layer.life[2] * 0.8)
 				end
+			end
+		end
+		for _, item in floating do
+			if not root then
+				break
+			end
+			local motion, tail = item.piece.motion, item.piece.tail
+			local base = root.CFrame
+			local cf = base * LightLook.pose(motion, clock)
+			item.built.centre.CFrame = cf
+			for _, entry in item.built.parts do
+				entry.part.CFrame = cf * entry.offset
+			end
+			LightLook.glow(item.built.centre, LightMotion.glow(motion, clock))
+			for k, bead in item.beads do
+				bead.CFrame = base * LightLook.pose(motion, clock - (if tail then tail.life else 0) * k / BEADS)
 			end
 		end
 		-- the weapon's glow on its parts (a viewport solves no welds), pulsing as in the world

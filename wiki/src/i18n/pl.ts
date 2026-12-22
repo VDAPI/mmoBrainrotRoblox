@@ -1094,6 +1094,7 @@ export const pl = {
   "block.auction.categories": "Kategorie:",
   "cos.kind.outfit": "Strój",
   "cos.kind.aura": "Aura wokół postaci",
+  "cos.kind.light": "Światło krążące przy postaci",
   "cos.kind.trail": "Ślad za postacią w ruchu",
   "cos.kind.weapon": "Efekt na broni",
   "cos.kind.pet": "Pet",

@@ -14,6 +14,7 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Cards = require(script.Parent.Cards)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local CosmeticData = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -52,7 +53,7 @@ end
 local function forSale(owned: { [string]: boolean }, pets: { [string]: boolean }): { CosmeticData.Def }
 	local list: { CosmeticData.Def } = {}
 	for _, def in CosmeticData.list do
-		if def.price > 0 and def.obtain == nil and not owns(def, owned, pets) then
+		if def.price > 0 and def.obtain == nil and CosmeticLook.offered(def) and not owns(def, owned, pets) then
 			table.insert(list, def)
 		end
 	end

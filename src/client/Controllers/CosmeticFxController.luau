@@ -3,14 +3,28 @@
 --   * a trail (its hosts tagged CosmeticLook.RUN_TAG) emits only while its character runs: the root's flat speed over
 --     Data/CosmeticStyles.RUN_SPEED ("only while running", never a bar behind a standing figure);
 --   * a weapon effect's glowing copies and light (CosmeticLook.GLOW_TAG) flicker, breathe, beat or shift colour
---     (CosmeticLook.pulseGlow), each weapon on its own phase.
+--     (CosmeticLook.pulseGlow), each weapon on its own phase;
+--   * the pieces of a worn light (Util/LightLook.TAG, 2026-12-22) circle, float or swing round their character: the C0 of
+--     their weld from Logic/LightMotion at the server's time, so everyone sees the same moment (Config.WornLights: the
+--     characters near the camera only, fewer and without tails on a phone or at low quality);
+--   * the limit of the PointLights one player carries, the pet's among them (Logic/WornLights).
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Shared.Config)
+local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
+local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
+local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
+local Pool = require(script.Parent.Parent.Vfx.Pool)
+local State = require(script.Parent.Parent.UI.State)
+local WornLight = require(ReplicatedStorage.Shared.Util.WornLight)
+local WornLights = require(ReplicatedStorage.Shared.Logic.WornLights)
 
 local CosmeticFxController = {
 	Name = "CosmeticFxController",
@@ -18,6 +32,8 @@ local CosmeticFxController = {
 }
 
 local CHECK = 0.1 -- seconds between the running checks
+local LIMIT_CHECK = 0.5 -- seconds between the checks of the lights' limit
+local SETTLE = 5 -- how fast a floating piece takes up a change of its character's run (share per second)
 
 -- The root of the character a host part is welded to.
 local function rootOf(part: Instance): BasePart?
@@ -34,6 +50,119 @@ local function setRunning(part: Instance, on: boolean)
 	end
 end
 
+-- A phone or low quality: one light a player, no tails, fewer characters with moving pieces.
+local function isLow(): boolean
+	return Pool.isTouch() or State.Get({ "account", "settings", "quality" }) == "low"
+end
+
+-- The character that carries `item`: the one a pet belongs to (OwnerId on its model), else the model with a root over it
+-- (a weapon's own model is skipped).
+local function carrier(item: Instance): Instance?
+	local at = item.Parent
+	while at and at ~= Workspace do
+		if at:IsA("Model") then
+			local owner = at:GetAttribute("OwnerId")
+			if type(owner) == "number" then
+				local player = Players:GetPlayerByUserId(owner)
+				return if player and player.Character then player.Character else at
+			elseif at:FindFirstChild("HumanoidRootPart") then
+				return at
+			end
+		end
+		at = at.Parent
+	end
+	return nil
+end
+
+local function limitLights()
+	local byCarrier: { [Instance]: { PointLight } } = {}
+	for _, item in CollectionService:GetTagged(WornLight.TAG) do
+		local who = if item:IsA("PointLight") and item:IsDescendantOf(Workspace) then carrier(item) else nil
+		if who then
+			local list = byCarrier[who]
+			if not list then
+				list = {}
+				byCarrier[who] = list
+			end
+			table.insert(list, item :: PointLight)
+		end
+	end
+	local max = if isLow() then Config.WornLights.maxLow else Config.WornLights.max
+	for _, list in byCarrier do
+		local slots = {}
+		for i, light in list do
+			slots[i] = light:GetAttribute(WornLight.SLOT)
+		end
+		for i, on in WornLights.pick(slots, max) do
+			if list[i].Enabled ~= on then
+				list[i].Enabled = on
+			end
+		end
+	end
+end
+
+type Mover = { velocity: Vector3, phase: number, seen: number }
+local movers: { [BasePart]: Mover } = setmetatable({}, { __mode = "k" }) :: any
+local glowing: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+-- Moves the pieces of the worn lights near the camera for this frame (`frame` counts the frames).
+local function moveLights(dt: number, frame: number, low: boolean)
+	local pieces = CollectionService:GetTagged(LightLook.TAG)
+	local camera = Workspace.CurrentCamera
+	if #pieces == 0 or not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	local now = Workspace:GetServerTimeNow()
+	local left = if low then Config.WornLights.budgetLow else Config.WornLights.budget
+	local skipped: { [BasePart]: boolean } = {}
+	for _, centre in pieces do
+		local seat = centre:FindFirstChild(LightLook.SEAT)
+		local root = if seat and seat:IsA("Weld") then seat.Part0 else nil
+		if not root or skipped[root] or not root:IsDescendantOf(Workspace) then
+			continue
+		end
+		local id, index = centre:GetAttribute("LightId"), centre:GetAttribute("LightPiece")
+		local light = if type(id) == "string" then CosmeticLights.get(id) else nil
+		local piece = if light and type(index) == "number" then light.pieces[index] else nil
+		if not piece then
+			continue
+		end
+		local mover = movers[root]
+		if not mover or mover.seen ~= frame then
+			if left <= 0 or (root.Position - eye).Magnitude > Config.WornLights.radius then
+				skipped[root] = true
+				continue
+			end
+			left -= 1
+			local v = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
+			if not mover then
+				-- two players side by side never circle in step
+				local player = Players:GetPlayerFromCharacter(root.Parent :: Instance)
+				local phase = if player then (player.UserId % 97) * 1.7 else 0
+				local fresh: Mover = { velocity = v, phase = phase, seen = frame }
+				mover = fresh
+				movers[root] = fresh
+			else
+				mover.velocity = mover.velocity:Lerp(v, 1 - math.exp(-SETTLE * dt))
+				mover.seen = frame
+			end
+		end
+		local m = mover :: Mover
+		local t = now + m.phase;
+		(seat :: Weld).C0 = LightLook.pose(piece.motion, t, m.velocity.X, m.velocity.Z)
+		local glow = LightMotion.glow(piece.motion, t)
+		if glow ~= 0 or glowing[centre] ~= 0 then
+			glowing[centre] = glow
+			LightLook.glow(centre, glow)
+		end
+		local tail = centre:FindFirstChildOfClass("Trail")
+		if tail and tail.Enabled == low then
+			tail.Enabled = not low
+		end
+	end
+end
+
 function CosmeticFxController.Init(_registry) end
 
 function CosmeticFxController.Start()
@@ -41,6 +170,9 @@ function CosmeticFxController.Start()
 	local rng = Random.new()
 	local clock = 0
 	local untilCheck = 0
+	local untilLimit = 0
+	local frame = 0
+	local low = false
 	RunService.RenderStepped:Connect(function(dt: number)
 		clock += dt
 		for _, item in CollectionService:GetTagged(CosmeticLook.GLOW_TAG) do
@@ -53,6 +185,14 @@ function CosmeticFxController.Start()
 			end
 			CosmeticLook.pulseGlow(item, clock + p)
 		end
+		untilLimit -= dt
+		if untilLimit <= 0 then
+			untilLimit = LIMIT_CHECK
+			low = isLow()
+			limitLights()
+		end
+		frame += 1
+		moveLights(dt, frame, low)
 		untilCheck -= dt
 		if untilCheck > 0 then
 			return
