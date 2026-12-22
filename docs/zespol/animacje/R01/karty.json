@@ -19,19 +19,19 @@
     {
      "id": "a",
      "tytul": "Wersja A",
-     "plik": "/tmp/r1a/mightyStrike@v1a.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/mightyStrike@v1a.mp4",
      "wybor": true
     },
     {
      "id": "b",
      "tytul": "Wersja B",
-     "plik": "/tmp/r1a/mightyStrike@v1b.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/mightyStrike@v1b.mp4",
      "wybor": true
     },
     {
      "id": "stara",
      "tytul": "Obecna w grze",
-     "plik": "/tmp/r1a/mightyStrike.mp4"
+     "plik": "/mnt/project-files/zespol/animacje/R01/mightyStrike.mp4"
     }
    ]
   },
@@ -49,19 +49,19 @@
     {
      "id": "a",
      "tytul": "Wersja A",
-     "plik": "/tmp/r1a/aimedShot@v1a.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/aimedShot@v1a.mp4",
      "wybor": true
     },
     {
      "id": "b",
      "tytul": "Wersja B",
-     "plik": "/tmp/r1a/aimedShot@v1b.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/aimedShot@v1b.mp4",
      "wybor": true
     },
     {
      "id": "stara",
      "tytul": "Obecna w grze",
-     "plik": "/tmp/r1a/aimedShot.mp4"
+     "plik": "/mnt/project-files/zespol/animacje/R01/aimedShot.mp4"
     }
    ]
   },
@@ -79,19 +79,19 @@
     {
      "id": "a",
      "tytul": "Wersja A",
-     "plik": "/tmp/r1a/holyStrike@v1a.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyStrike@v1a.mp4",
      "wybor": true
     },
     {
      "id": "b",
      "tytul": "Wersja B",
-     "plik": "/tmp/r1a/holyStrike@v1b.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyStrike@v1b.mp4",
      "wybor": true
     },
     {
      "id": "stara",
      "tytul": "Obecna w grze",
-     "plik": "/tmp/r1a/holyStrike.mp4"
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyStrike.mp4"
     }
    ]
   },
@@ -109,19 +109,19 @@
     {
      "id": "a",
      "tytul": "Wersja A",
-     "plik": "/tmp/r1a/firebolt@v1a.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firebolt@v1a.mp4",
      "wybor": true
     },
     {
      "id": "b",
      "tytul": "Wersja B",
-     "plik": "/tmp/r1a/firebolt@v1b.mp4",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firebolt@v1b.mp4",
      "wybor": true
     },
     {
      "id": "stara",
      "tytul": "Obecna w grze",
-     "plik": "/tmp/r1a/firebolt.mp4"
+     "plik": "/mnt/project-files/zespol/animacje/R01/firebolt.mp4"
     }
    ]
   }

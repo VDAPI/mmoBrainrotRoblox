@@ -25,7 +25,11 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   przy chodzie, więc ręce i talia same muszą czytelnie pokazać czar. Nie dawaj `run` skokom, obrotom i ruchom z `lock`.
 - Chwyt spoczynkowy broni sam wygasa na początku i wraca w `recover` (jak na filmie); ostatni klucz niech będzie blisko
   niego. Ruch, który nie rusza prawej ręki, zostawia broń w chwycie.
-- Łuk i kusza: ramiona licz przez `art/zespol/animacje/aimedShot/luk.py` (pilnuje i dłoni, i kierunku strzału).
+- Łuk: ramiona licz przez `art/zespol/animacje/aimedShot/luk.py`; kusza: `art/zespol/animacje/heavyBolt/kusza.py`
+  (`Hold.braced`: kolba przy barku albo biodrze; `clip()` mierzy przenikanie). Uchwyt z heavyBolt v1a to wzorzec klasy.
+- Miecz dwuręczny: `art/zespol/animacje/brutalStrike/oburacz.py` liczy obie dłonie na jednej rękojeści; samo `TWO` w
+  `kin.py` gubi lewą dłoń. Ostrze 2h sięga 4,8 studa od dłoni: przy ciosach w dół pilnuj, żeby nie weszło w ziemię.
+- Pliki robocze i skrypty trzymaj tylko w `/tmp/<id>_praca/` (inni animatorzy pracują obok, wspólne nazwy się nadpisują).
 - Mag: klucze główne dla różdżki (`<id>#wand`), wariant `staff` dla kija, jak w `firebolt/v1a.spec.py`.
 
 ## Pętla pracy (min. 2 przebiegi na wersję)

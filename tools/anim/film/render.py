@@ -247,7 +247,7 @@ def weapon_object(kind, grip, side):
         s = faces()
         box(bm, g + Vector((0.38, 0, 0.55)), (0.04, 0.5, 0.5))
         mark(s, 2)
-    elif kind == "staff":
+    elif kind in ("staff", "holystaff"):
         s = faces()
         cyl(bm, g - up * 2.2, g + up * 2.4, 0.08)
         mark(s, 1)
