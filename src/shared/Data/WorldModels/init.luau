@@ -969,9 +969,9 @@ table.insert(PLACEMENTS, {
 	pads = {},
 	-- the dry moat before the south wall (its straight part and its round ends; the model's own banks and floor)
 	holes = {
-		{ x = 0, y = -58, rx = 60, ry = 5.6, depth = 3.7, rect = true },
-		{ x = -60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 },
-		{ x = 60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 },
+		{ x = 0, y = -58, rx = 60, ry = 5.6, depth = 3.7, rect = true } :: Types.Hole,
+		{ x = -60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 } :: Types.Hole,
+		{ x = 60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 } :: Types.Hole,
 	},
 	clear = 96,
 	persistent = false,

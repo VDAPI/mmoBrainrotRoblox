@@ -1426,7 +1426,7 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 		for i, s in spots do
 			expect(s.kind).toBe("fishing_frostpeak")
 			expect(s.y).toBe(22) -- on the ice (Data/Terrain/frostpeak ICE_Y)
-			local hole = assert(s.hole)
+			local hole = assert(s.hole, "s.hole missing")
 			expect(hole.r).toBe(1.3)
 			local bx, by = WorldModels.toLocal(camp.place, hole.x + ox, hole.z + oz)
 			expect(math.abs(bx - holes[i][1]) < 0.3 and math.abs(by - holes[i][2]) < 0.3).toBe(true)
@@ -1553,7 +1553,7 @@ describe(
 		it("keep the graveyard's carver by the road outside its rim, the tusk quest's place by its gate", function()
 			local entry = byId.mammoth_graveyard
 			local ox, oz = squareOf("frostpeak")
-			local gunnar = assert((Areas.byMap.frostpeak.npcSpots :: any).bonecarver)
+			local gunnar = assert((Areas.byMap.frostpeak.npcSpots :: any).bonecarver, "bonecarver spot missing")
 			local near = math.huge
 			for _, pt in outline(entry, true) do
 				near = math.min(near, math.sqrt((pt[1] - ox - gunnar.x) ^ 2 + (pt[2] - oz - gunnar.z) ^ 2))
@@ -1796,7 +1796,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			end
 			expect(guards).toBe(2)
 			-- the stair's flight and the cleft open in the terrain under the model's own
-			local holes = assert(entry.placement.holes)
+			local holes = assert(entry.placement.holes, "entry.placement.holes missing")
 			expect(WorldModels.holeDepth(holes[1], 0, -60) >= 8.6).toBe(true)
 			expect(WorldModels.holeDepth(holes[2], 0, -43) >= 16.5).toBe(true)
 		end
@@ -1829,7 +1829,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 		expect(offCollision(entry, anchor.x + ox, anchor.z + oz, 2)).toBe(true)
 		expect(math.sqrt((anchor.x + ox - entry.place.x) ^ 2 + (anchor.z + oz - entry.place.z) ^ 2) < 12).toBe(true)
 		-- the moat: its straight part and its round ends open in the terrain
-		local holes = assert(p.holes)
+		local holes = assert(p.holes, "p.holes missing")
 		for _, x in { -60, -30, 0, 30, 60 } do
 			local deepest = 0
 			for _, h in holes do
@@ -1849,8 +1849,8 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 		local entry = byId.misty_crossroads
 		local p = entry.placement
 		local roads = Areas.byMap.duskwood.roads
-		expect(table.concat(assert(p.throughRoads), ",")).toBe("1,4")
-		for _, i in assert(p.throughRoads) do
+		expect(table.concat(assert(p.throughRoads, "p.throughRoads missing"), ",")).toBe("1,4")
+		for _, i in assert(p.throughRoads, "p.throughRoads missing") do
 			local walked = 0
 			local nearest = math.huge
 			for _, pt in roadInside(entry, roads[i], 68) do
@@ -1885,7 +1885,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 		-- the area's arrival off the bowl's walls
 		for _, area in Areas.byMap.duskwood.areas do
 			if area.id == "duskwood_crossroads" then
-				local a = assert(area.arrive)
+				local a = assert(area.arrive, "area.arrive missing")
 				expect(offCollision(entry, a.x + ox, a.z + oz, 3)).toBe(true)
 			end
 		end

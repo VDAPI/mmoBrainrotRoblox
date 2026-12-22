@@ -146,7 +146,7 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 
 	-- R12: the level stretches { s0, s1, y, ease }
 	local levels: { { number } } = {}
-	for _, lv in shape.levels or {} do
+	for _, lv in (shape.levels or {}) :: { any } do
 		local c = at(lv.at)
 		table.insert(levels, { c + lv.lo, c + lv.hi, lv.y, lv.ease })
 	end

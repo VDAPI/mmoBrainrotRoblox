@@ -376,7 +376,7 @@ function WorldModels.fishingSpots(mapId: string, on: boolean?): { DeckSpot }
 				kind = fishing.kind,
 				x = x - offset.x,
 				z = z - offset.z,
-				y = level - (offset.y or 0) + fishing.deck,
+				y = level - ((offset :: any).y or 0) + fishing.deck,
 				face = math.deg(math.atan2(ax - x, az - z)),
 				id = p.id,
 				model = p.model,
