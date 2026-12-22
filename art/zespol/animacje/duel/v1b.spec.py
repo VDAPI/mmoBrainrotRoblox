@@ -19,19 +19,19 @@ KEYS = solve_keys([
    "shield": ((-0.85, 0.95, -0.75), 0, 70), "rAnk": RB, "lAnk": (-0.4, -1.55, -0.4)}),
  (0.22, "HIT: YOU. The foot stamps, the arm points, the weapon lands on the shoulder", "linear", {
    "root": (-3, -14, -0.14), "chest": (-3, -26), "arm": REST, "flat": True,
-   "shield": ((-0.85, 1.45, -1.84), 5, 90), "rAnk": RB, "lAnk": LF}),
+   "shield": ((-0.85, 1.2, -1.9), 0, 90), "rAnk": RB, "lAnk": LF}),
  (0.27, "settles", "out", {
    "root": (-4, -16, -0.17), "chest": (-5, -30), "arm": REST, "flat": True,
-   "shield": ((-0.85, 1.48, -1.92), 5, 90), "rAnk": RB, "lAnk": LF}),
+   "shield": ((-0.85, 1.22, -1.96), 0, 90), "rAnk": RB, "lAnk": LF}),
  (0.4, "holds the enemy, the chin up", "inOut", {
    "root": (-5, -16, -0.12), "chest": (-8, -30), "arm": REST, "flat": True, "look": (6, 0),
-   "shield": ((-0.85, 1.6, -1.85), 5, 90), "rAnk": RB, "lAnk": LF}),
+   "shield": ((-0.85, 1.32, -1.92), 2, 90), "rAnk": RB, "lAnk": LF}),
  (0.5, "HERE: the arm lashed down at the ground between them", "in", {
    "root": (4, -14, -0.26), "chest": (13, -28), "arm": REST, "flat": True,
    "shield": ((-1.0, 0.18, -1.42), 0, 90), "rAnk": RB, "lAnk": LF}),
- (0.57, "the arm lifts a little", "inOut", {
-   "root": (2, -14, -0.2), "chest": (7, -28), "arm": REST, "flat": True,
-   "shield": ((-1.0, 0.5, -1.6), 0, 90), "rAnk": RB, "lAnk": LF}),
+ (0.57, "the arm lifts high again", "inOut", {
+   "root": (0, -14, -0.16), "chest": (2, -28), "arm": REST, "flat": True,
+   "shield": ((-0.95, 1.0, -1.8), 0, 90), "rAnk": RB, "lAnk": LF}),
  (0.64, "HERE, once more", "in", {
    "root": (4, -14, -0.27), "chest": (13, -28), "arm": REST, "flat": True,
    "shield": ((-1.0, 0.14, -1.4), 0, 90), "rAnk": RB, "lAnk": LF}),
