@@ -1,0 +1,24 @@
+{
+ "id": "miasto-R12",
+ "tytul": "Miasto R12: Brama Kupiecka, wartownia straży, spichlerz",
+ "obszar": "miasto",
+ "data": "2026-12-22",
+ "opis": "Wjazd z Łąk to pierwsze wrażenie z gry, a dziś wszystkie bramy to jeden prosty model. Obok bramy stoi wartownia straży (sierżant Dobrosław), a na północy spichlerz (Kazimir): oba jeszcze z klocków generatora.",
+ "karty": [
+  {"id": "miasto.brama-kupiecka", "tytul": "Brama Kupiecka", "wersja": "v3",
+   "opis": "Wschodnia brama wjazdowa od Łąk: wysoka wieża bramna z piętrem celnym z muru pruskiego, łupkowym dachem z lukarnami i latarnią na szczycie, kamienne machikuły, herb z kluczem i dwa sztandary, dwie smukłe baszty po bokach, latarnie na słupkach przy wjeździe, od miasta budka celnika. Przejazd 14 x 14 dla jeźdźca.",
+   "zmiana": "Krytyk wybrał wieżę bramną zamiast wersji z dwiema basztami. Dopracowane: stary, brudny kamień z ciemnym cokołem i zaciekami, ciemne strzelnice, sztandary przeniesione na front, machikuły.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R12/brama-kupiecka/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: brama wschodnia (wjazd z Łąk); po ocenie może zastąpić też pozostałe bramy."},
+  {"id": "miasto.wartownia", "tytul": "Wartownia straży", "wersja": "v3",
+   "opis": "Przysadzista kamienna wieża straży z drewnianą galerią i dzwonem alarmowym, obok izba straży z gankiem: stojak z halabardami, tablica z listami gończymi pod latarnią, ławka z hełmem, kosz ognia, tarcze, herb z kluczem.",
+   "zmiana": "Krytyk wybrał wersję z wieżą. Dopracowane: dodany stojak z halabardami, okno wieży bez poprzeczki, brudniejszy kamień, większa izba straży.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R12/wartownia/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: przy bramie wschodniej, miejsce sierżanta Dobrosława."},
+  {"id": "miasto.spichlerz", "tytul": "Spichlerz Miejski", "wersja": "v3",
+   "opis": "Wysoki spichlerz z muru pruskiego na kamiennej podmurówce, stromy łupkowy dach z dymnikiem, wyciąg pod daszkiem z herbem, drzwi załadunkowe jedne nad drugimi, zamknięte okiennice i szczeliny wentylacyjne, wóz z workami i rudym kotem, worki na rampie.",
+   "zmiana": "Dopracowane po krytyku: mniej świecących okien (teraz wygląda jak magazyn, nie kamienica), brudniejszy kamień, wóz i kot przy rampie.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R12/spichlerz/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: działka spichlerza na północy, miejsce Kazimira."}
+ ]
+}
