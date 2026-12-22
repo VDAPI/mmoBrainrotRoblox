@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R11",
+ "tytul": "Otwarty świat: latarnia, mamuty, grobowce i kuźnia",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "4 nowe modele do oceny, od razu w dużej skali, z wolnymi placami dla potworów.",
+ "karty": [
+  {
+   "id": "swiat.latarnia-cypla",
+   "dzial": "Świat",
+   "tytul": "Latarnia na Cyplu",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Wysoka kamienna latarnia (78 st.) z ciepłym światłem na skalistym cyplu, chata latarnika w kamiennym podwórzu, sosny pochylone od wiatru i kamienne schody w dół klifu do pomostu z łodzią. Obrys 137×139 st.",
+   "gdzie": "Wybrzeże Mgieł, wschodni cypel (zastąpi prostą latarnię z generatora).",
+   "obrazy": [
+    "latarnia-cypla.png"
+   ]
+  },
+  {
+   "id": "swiat.cmentarzysko-mamutow",
+   "dzial": "Świat",
+   "tytul": "Cmentarzysko Mamutów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Śnieżna niecka z wybielonymi szkieletami olbrzymich mamutów (bez krwi): kolosalna czaszka z łukiem kłów, pod którym się przechodzi, żebra jak tunel, brama z dwóch kłów z latarniami, porzucony obóz łowców kłów i szerokie pola śniegu dla stad. 140×123 st.",
+   "gdzie": "Lodowe Szczyty, tundra (poziom 80–95).",
+   "obrazy": [
+    "cmentarzysko-mamutow.png"
+   ]
+  },
+  {
+   "id": "swiat.grobowce-pustyni",
+   "dzial": "Świat",
+   "tytul": "Grobowce Pustyni",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Na wpół zasypana popiołem nekropolia: zapadnięta aleja z dziesięcioma rozbitymi strażnikami o głowach popielnej bestii, dziedziniec z żarzącymi się paleniskami, wielki schodkowy grobowiec z zapieczętowanymi drzwiami, mauzolea, obeliski z wymyślonymi glifami i porzucony wykop rabusiów. 146×154 st.",
+   "gdzie": "Spalone Pustkowia, Grobowce (poziom 66–70).",
+   "obrazy": [
+    "grobowce-pustyni.png"
+   ]
+  },
+  {
+   "id": "swiat.kuznia-lawy",
+   "dzial": "Świat",
+   "tytul": "Kuźnia przy Lawie",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Prastara krasnoludzka kuźnia nad kanałem lawy: hala z ogromnym kowadłem i dymiącymi kominami, tygiel lejący lawę do form, kolosalny nieaktywny golem na kołysce roboczej, wózki z rudą na torach i brukowany dziedziniec dla golemów ognia. 146×141 st.",
+   "gdzie": "Spalone Pustkowia, Pola Golemów (poziom 52–60).",
+   "obrazy": [
+    "kuznia-lawy.png"
+   ]
+  }
+ ]
+}
