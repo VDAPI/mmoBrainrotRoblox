@@ -18127,3 +18127,15 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   slotami), `Data/Town/Types`, `tools/studio/sort_imports.luau` (komentarz tras R11).
 - Testy: nowe `quays.spec`, `greens.spec`, `wallstairs.spec`; `fillers.spec` (`clear` ≥), `town.spec` (żywopłoty
   i schody w teście przejścia). Dane wiki odświeżone (zaległe z `main`).
+
+## 2026-12-22 miasto R12: Brama Kupiecka, wartownia i spichlerz z Blendera
+- Sztuka (właściciel 100/100) w repo: `art/zespol/miasto/{brama-kupiecka,wartownia,spichlerz}/` (`build.py`, `v3.glb`,
+  `WPISY.md`). `tools/kit/town_models.py`: KIT `city_gate_03`, SPECS `city_guardhouse_01`, `city_granary_01` →
+  `Data/Town/Models/*.luau`, `Data/KitColors`, `docs/miasto/tools/models_geo.json`; GLB ze znacznikiem `__ref`
+  w `art/zespol/miasto/do_importu/` + `CO-WGRAC-miasto-R12.txt` (paczka R11 usunięta, zaimportowana).
+- Brama: `Data/Kit` slot `wall:gatetower` (fallback `city_gate_02`), `Util/KitAssets` (rozmiar fallbacku wg jego skali),
+  `Logic/TownGen/Structures` (`gateTower`, `towerGate`, `gateHalf`, `OLD_GATES`, `TOWER_GATE_*`).
+- Plan: `plan.py` MODELS `wartownia`, `spichlerz` (SPECIALS puste); regen (`city.luau`, `models.luau`, 150 lamp).
+  `Data/Town/init` (GEO), `npcExtra` (sierżant, Kazimir).
+- Testy: `townmodels.spec` (R12: działki, NPC w rdzeniu i poza kolizją, bez wejścia), `townwall.spec` (zasięg wieży
+  bramnej, bramy z nowym slotem i wolny przejazd 14 × 14). Części miasta: shell 4502 (−1), światła 259 (+6). Dane wiki.

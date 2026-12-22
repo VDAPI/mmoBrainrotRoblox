@@ -1,5 +1,8 @@
 {
   "portals": [
+    {"id":"meadows_meadows_hideout","kind":"cave","map":"meadows","rot":0,"target":"meadows_hideout","x":60,"z":735},
+    {"id":"meadows_meadows_burrow","kind":"cave","map":"meadows","rot":180,"target":"meadows_burrow","x":420,"z":-745},
+    {"id":"meadows_meadows_cave","kind":"cave","map":"meadows","rot":45,"target":"meadows_cave","x":745,"z":330},
     {"id":"duskwood_duskwood_den","kind":"cave","map":"duskwood","rot":180,"target":"duskwood_den","x":-420,"z":-745},
     {"id":"duskwood_duskwood_barrow","kind":"cave","map":"duskwood","rot":180,"target":"duskwood_barrow","x":180,"z":-745},
     {"id":"duskwood_duskwood_cave","kind":"cave","map":"duskwood","rot":90,"target":"duskwood_cave","x":748.5,"z":0},
@@ -9,9 +12,6 @@
     {"id":"frostpeak_frostpeak_grotto","kind":"cave","map":"frostpeak","rot":180,"target":"frostpeak_grotto","x":-300,"z":-745},
     {"id":"frostpeak_frostpeak_hold","kind":"cave","map":"frostpeak","rot":180,"target":"frostpeak_hold","x":300,"z":-745},
     {"id":"frostpeak_frostpeak_cave","kind":"cave","map":"frostpeak","rot":90,"target":"frostpeak_cave","x":745,"z":0},
-    {"id":"meadows_meadows_hideout","kind":"cave","map":"meadows","rot":0,"target":"meadows_hideout","x":60,"z":735},
-    {"id":"meadows_meadows_burrow","kind":"cave","map":"meadows","rot":180,"target":"meadows_burrow","x":420,"z":-745},
-    {"id":"meadows_meadows_cave","kind":"cave","map":"meadows","rot":45,"target":"meadows_cave","x":745,"z":330},
     {"arrive":{"x":60,"z":709},"id":"meadows_hideout_exit","kind":"exit","map":"meadows_hideout","rot":270,"target":"meadows","x":-284.85,"z":0},
     {"arrive":{"x":420,"z":-719},"id":"meadows_burrow_exit","kind":"exit","map":"meadows_burrow","rot":270,"target":"meadows","x":-284.85,"z":0},
     {"arrive":{"x":726.6152,"z":311.6152},"id":"meadows_cave_exit","kind":"exit","map":"meadows_cave","rot":270,"target":"meadows","x":-375.3,"z":0},
@@ -29,8 +29,8 @@
     {"arrive":{"x":719,"z":0},"id":"frostpeak_cave_exit","kind":"exit","map":"frostpeak_cave","rot":270,"target":"frostpeak","x":-375.3,"z":0},
     {"id":"dungeon_frostpeak","kind":"dungeon","map":"frostpeak_cave","rot":90,"target":"dungeon_frostpeak","x":383.4,"z":0},
     {"arrive":{"x":313.5,"z":0},"id":"dungeon_frostpeak_exit","kind":"exit","map":"dungeon_frostpeak","rot":0,"target":"frostpeak_cave","x":0,"z":78},
-    {"arrive":{"x":313.5,"z":0},"id":"dungeon_meadows_exit","kind":"exit","map":"dungeon_meadows","rot":0,"target":"meadows_cave","x":0,"z":78},
+    {"arrive":{"x":313.5,"z":0},"id":"dungeon_ashen_exit","kind":"exit","map":"dungeon_ashen","rot":0,"target":"ashen_cave","x":0,"z":78},
     {"arrive":{"x":313.5,"z":0},"id":"dungeon_duskwood_exit","kind":"exit","map":"dungeon_duskwood","rot":0,"target":"duskwood_cave","x":0,"z":78},
-    {"arrive":{"x":313.5,"z":0},"id":"dungeon_ashen_exit","kind":"exit","map":"dungeon_ashen","rot":0,"target":"ashen_cave","x":0,"z":78}
+    {"arrive":{"x":313.5,"z":0},"id":"dungeon_meadows_exit","kind":"exit","map":"dungeon_meadows","rot":0,"target":"meadows_cave","x":0,"z":78}
   ]
 }

@@ -125,6 +125,30 @@ local models: { any } = {
 		props = { "fountain" },
 		clear = {},
 	},
+	-- the Guardhouse of the Town Watch inside the Merchants' Gate, its porch and bell south
+	{
+		id = "wartownia",
+		model = "city_guardhouse_01",
+		x = 432,
+		z = 10,
+		y = 2.6,
+		rot = 180,
+		blend = 6,
+		special = { x = 432, z = 10, w = 20, d = 16 },
+		clear = {},
+	},
+	-- the City Granary in the lower town, its loading dock and hoist north to the street
+	{
+		id = "spichlerz",
+		model = "city_granary_01",
+		x = 200,
+		z = 330,
+		y = 2.2,
+		rot = 0,
+		blend = 6,
+		special = { x = 200, z = 330, w = 24, d = 34 },
+		clear = {},
+	},
 	-- the Inn on its mound south of Ulica Kupiecka, its stairs on the street
 	{
 		id = "karczma",

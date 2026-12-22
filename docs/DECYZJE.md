@@ -8294,3 +8294,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-22 miasto R11: zieleń ogrodów (44: 11 rzędów żywopłotu po 2–4 moduły 8 st. wzdłuż brzegu ogrodu od ulicy lub
   placu, jabłonie/klomby/pergole przy kamienicach, grządki/kompost przy chatach) to detal klienta bez kolizji poza
   żywopłotem i pniem; ogród nie sadzi nic w kołach `clear` (teraz też rzędy, płoty i ławki: `Gardens.prune`).
+- 2026-12-22 miasto R12: Brama Kupiecka (`city_gate_03`, slot `wall:gatetower`, 1:1, pół obrotu, oś muru `anchor`)
+  na bramach wsch., płn., zach. i płd.; Furtka Królicza (`southeast`) zostaje przy `city_gate_02` do własnego modelu
+  w R13 (`Structures.OLD_GATES`). Mur przy wieży bramnej kończy się 17 od osi (skrzydła do 16,5, ich góra 17 łączy się
+  z chodnikiem muru); kolizja i zastępstwo to bryły generatora w kształcie modelu, bez kraty i pochodni gry, 4 światła
+  przy latarniach modelu. Do importu stoi stara brama (`fallback` ze skalą „wall:gate”, `KitAssets`).
+- 2026-12-22 miasto R12: wartownia (`city_guardhouse_01`) i spichlerz (`city_granary_01`) to modele w `Town/models`
+  na działkach dawnych specjalnych (generator jako fallback), nie do wchodzenia; sierżant Dobrosław przed gankiem
+  (430,5; 20), Kazimir przed schodami pomostu (197; 321), obaj w rdzeniu modelu (podwórze), poza jego kolizją.

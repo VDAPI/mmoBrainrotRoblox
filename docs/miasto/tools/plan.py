@@ -391,6 +391,13 @@ MODELS = [
     # Bridge; its paving disc (top 0.05) lies on the square (3). Its own benches and lanterns: the plan's go.
     dict(id="pomnik", model="city_monument_01", x=176, z=20, rot=90, blend=6, y=3, props=["fountain"], noSign=True,
          note="the Founder's Monument, the fountain in the middle of the Rynek, its main stairs west to the spawn"),
+    # 2026-12-22 (R12, owner 100): the guardhouse of the Town Watch (miasto.wartownia v3) by the Merchants' Gate and the
+    # City Granary (miasto.spichlerz v3) in the lower town, both in place of the generator's specials (their fallback
+    # while the model is not imported, the same plots); fronts (Blender -Y) south to the lane and north to the street
+    dict(id="wartownia", model="city_guardhouse_01", x=432, z=10, rot=180, blend=6, special=(20, 16, 0, 0),
+         note="the Guardhouse of the Town Watch inside the Merchants' Gate, its porch and bell south"),
+    dict(id="spichlerz", model="city_granary_01", x=200, z=330, rot=0, blend=6, special=(24, 34, 0, 0),
+         note="the City Granary in the lower town, its loading dock and hoist north to the street"),
     dict(id="karczma", model="city_tavern_01", x=300, z=100, rot=0, blend=10, special=(30, 26, 0, 2.5),
          sign=(9.5, -25), note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
     dict(id="apteka", model="city_alchemy_01", x=-252, z=236, rot=0, blend=10, special=(22, 20, 0, -1),
@@ -559,13 +566,12 @@ SQUARES = [
 
 # ---------------------------------------------------------------- special buildings (generator)
 # The model-backed specials stand inside their model (MODELS `special`); the rest are the generator's.
-SPECIALS = [
-    dict(id="spichlerz", kind="granary", name="Spichlerz", x=200, z=330, w=24, d=34, rot=0),
-    dict(id="wartownia", kind="guardhouse", name="Wartownia", x=432, z=10, w=20, d=16, rot=180),
-]
+# R12 (2026-12-22): the granary and the guardhouse are models now (MODELS `spichlerz`, `wartownia`)
+SPECIALS = []
 _KINDS = dict(kuznia="forge", donzon="keep", arena="arena", karczma="tavern", apteka="apothecary",
               loza="hunterLodge", wieza="mageTower", hala="marketHall", swiatynia="temple", gildia="guildHall",
-              ratusz="townHall", stajnia="stable", zbrojownia="workshop", mlyn="watermill")
+              ratusz="townHall", stajnia="stable", zbrojownia="workshop", mlyn="watermill",
+              wartownia="guardhouse", spichlerz="granary")
 for _m in MODELS:
     sp = _m.get("special")
     if sp:

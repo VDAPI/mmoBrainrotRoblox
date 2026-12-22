@@ -17,6 +17,7 @@ local city = Town.city
 local WALL_X, WALL_H = 16.8, 23.2
 local TOWER_H, TOWER_R = 42.1, 7.5
 local GATE_W, GATE_REACH = 46.3, 20
+local GATE3_W = 40.16 -- miasto R12: the gate tower's box (its wings reach Structures.TOWER_GATE_WING)
 local GAP = 0.1
 
 local function variant(key: string): any
@@ -56,7 +57,10 @@ local function cover(builds: { any }, a: { number }, b: { number }): ({ { number
 			table.insert(out, { t - r, t + r })
 		elseif bd.tag == "gate" and off < 4 then
 			local slot = bd.bp.kits[1]
-			local r = GATE_REACH * Kit.slots["wall:gate"].size * slot.s / GATE_W
+			-- miasto R12: the gate tower (art miasto.brama-kupiecka v3, 1:1) reaches the wings' outer faces
+			local r = if slot.key == "wall:gatetower"
+				then Structures.TOWER_GATE_WING * Kit.slots["wall:gatetower"].size * slot.s / GATE3_W
+				else GATE_REACH * Kit.slots["wall:gate"].size * slot.s / GATE_W
 			table.insert(out, { t - r, t + r })
 		end
 	end
@@ -112,5 +116,42 @@ T.describe("Town wall", function()
 		local f =
 			KitSeat.stretch(Structures.PIECE + 2 * Structures.OVERLAP, WALL_X * scale, variant("wall:segment").span)
 		T.expect(f < KitSeat.STRETCH_MAX).toBe(true)
+	end)
+end)
+
+-- miasto R12 (2026-12-22): the gate tower (art miasto.brama-kupiecka v3) at every gate but the Rabbit Postern, its
+-- 14 x 14 passage clear of every colliding piece, the Postern keeping the old gatehouse
+T.describe("Gate towers", function()
+	T.it("stand at every gate but the Rabbit Postern with their passage open", function()
+		local builds = Structures.walls(city, function(): number
+			return 0
+		end)
+		local seen = 0
+		for _, bd in builds do
+			if bd.tag ~= "gate" then
+				continue
+			end
+			seen += 1
+			local slot = bd.bp.kits[1]
+			local id = bd.gate.id
+			T.expect({ id, slot.key }).toEqual({ id, if id == "southeast" then "wall:gate" else "wall:gatetower" })
+			if slot.key == "wall:gatetower" then
+				T.expect(slot.s).toBe(34)
+				for _, p in bd.bp.pieces do
+					if p.col and p.s == "box" and p.tag ~= "barrier" and p.r[1] > 0.999 and p.r[5] > 0.999 then
+						-- an upright box (the arch's spandrels are wedges): its extent along x, y (up), z
+						local hx, hy, hz = p.size[1] / 2, p.size[2] / 2, p.size[3] / 2
+						local inPassage = math.abs(p.p[1]) - hx < 7 - 0.01
+							and p.p[2] - hy < slot.p[2] + 14 - 0.01
+							and p.p[2] + hy > slot.p[2] + 0.2
+							and p.p[3] - hz < 7
+							and p.p[3] + hz > -9
+						T.expect({ id, p.p[1], p.p[2], p.p[3], inPassage })
+							.toEqual({ id, p.p[1], p.p[2], p.p[3], false })
+					end
+				end
+			end
+		end
+		T.expect(seen).toBe(#city.gates)
 	end)
 end)

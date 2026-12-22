@@ -247,12 +247,13 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 		local t = prepare(choice.variant.model)
 		local fallback = choice.variant.fallback
 		if not t and fallback then
-			-- 2026-12-18 (miasto R10): the model this variant replaced, while the new one is not imported
+			-- 2026-12-18 (miasto R10): the model this variant replaced, while the new one is not imported; 2026-12-22
+			-- (miasto R12, the gate tower): at its own scale against the variant's (1 for the houses)
 			t = prepare(fallback.model)
 			choice = {
 				variant = fallback,
 				fit = choice.fit,
-				size = choice.size,
+				size = choice.size * fallback.scale[1] / choice.variant.scale[1],
 				yaw = fallback.turn or 0,
 				sink = fallback.sink or 0,
 			}

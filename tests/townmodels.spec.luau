@@ -359,3 +359,46 @@ describe("The Founder's Monument", function()
 		end
 	end)
 end)
+
+-- 2026-12-22 (R12): the guardhouse (miasto.wartownia v3) and the granary (miasto.spichlerz v3) in place of the
+-- generator's specials: not to be entered (no way inside at all), their NPC before them in the model's footprint (its
+-- yard), out of every collision piece of the model.
+local R12 = {
+	-- points inside: the tower and the watch room; the granary's ground floor
+	city_guardhouse_01 = { id = "wartownia", inside = { { -5, 1 }, { 4, 2 } }, npc = "sergeant" },
+	city_granary_01 = { id = "spichlerz", inside = { { 0, 6 }, { -5, 10 } }, npc = "granary_keeper" },
+}
+
+describe("Town models of round R12", function()
+	it("stand on the plots of the specials they replace, their NPC before them out of the model", function()
+		for name, want in R12 do
+			local model = Town.model(want.id)
+			expect({ name, model ~= nil }).toEqual({ name, true })
+			local m = model :: Town.TownModel
+			expect(m.geo.model).toBe(name)
+			local special = Town.special(want.id) :: Town.Special
+			expect({ name, special.x == m.x and special.z == m.z }).toEqual({ name, true })
+			local spot = Town.npcSpot(want.npc) :: Town.Spot
+			expect({ name, spot.at }).toEqual({ name, want.id })
+			local bx, by = ModelFrame.toLocal(m, spot.x, spot.z)
+			-- in the footprint and off every collision piece of the model (a body's band over the ground)
+			expect({ name, inCoreOf(m.geo, bx, by) }).toEqual({ name, true })
+			for _, c in m.geo.collide do
+				for _, d in { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+					expect({ name, blocks(c, bx + d[1], by + d[2], 0.5, 4.5) }).toEqual({ name, false })
+				end
+			end
+			-- in front of the building (its front faces Blender -Y), out of the model's box or by its front edge
+			expect({ name, by < m.geo.box.min[2] + 9 and by > m.geo.box.min[2] - 4 }).toEqual({ name, true })
+		end
+	end)
+
+	it("cannot be entered", function()
+		for name, want in R12 do
+			local g = Town.geo(name) :: Town.TownModelGeo
+			for _, p in want.inside do
+				expect({ name, p[1], p[2], reachable(g, 0, p[1], p[2], {}) }).toEqual({ name, p[1], p[2], false })
+			end
+		end
+	end)
+end)

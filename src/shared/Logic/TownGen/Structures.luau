@@ -28,6 +28,22 @@ export type Build = {
 Structures.WALL_HEIGHT = 16
 Structures.WALL_THICK = 6
 Structures.GATE_HALF = 15
+-- miasto R12 (2026-12-22, art/zespol/miasto/brama-kupiecka v3, owner 100/100): the gate tower of the Merchants' Gate
+-- stands at every city gate but these (the Rabbit Postern gets its own model in R13 and keeps the old gatehouse). Its
+-- wings reach TOWER_GATE_WING from the gate's axis, so the wall stops at TOWER_GATE_HALF (its piece's OVERLAP inside).
+Structures.OLD_GATES = table.freeze({ southeast = true }) :: { [string]: boolean }
+Structures.TOWER_GATE_WING = 16.5
+Structures.TOWER_GATE_HALF = 17
+
+-- Whether the gate `id` gets the Blender gate tower (kit slot "wall:gatetower"), else the old gatehouse ("wall:gate").
+function Structures.towerGate(id: string): boolean
+	return not Structures.OLD_GATES[id]
+end
+
+-- Half the wall's gap at the gate `id` (along the wall, from the gate's axis).
+function Structures.gateHalf(id: string): number
+	return if Structures.towerGate(id) then Structures.TOWER_GATE_HALF else Structures.GATE_HALF
+end
 Structures.TOWER_CLEAR = 30
 -- 2026-12-16 (wall gaps): a wall piece is at most PIECE studs long and is split in two while the ground under it
 -- varies by more than STEP and both halves stay PIECE_MIN long (shorter steps and fewer thick pieces on a slope); its
@@ -320,6 +336,104 @@ local function gatehouse(gate: any, ground: Ground): Build
 	}
 end
 
+-- miasto R12 (2026-12-22, art/zespol/miasto/brama-kupiecka v3, owner 100/100): the gate tower. One kit slot
+-- "wall:gatetower" (Data/Kit, 1:1): the model's passage floor (Blender z 0) a little over the generator's (no
+-- z-fighting with its cobbles), the wall's axis (Blender y 0) on the gate's, its front (Blender -Y, the meadows) out of
+-- the city (local -Z). Blender (x, y) is (-x, y) here (the slot turns the template half round). The generator's pieces
+-- in the slot are the stand-in while the model is not imported and its collision after (Kit.KEEP_PIECES "wall:"): the
+-- tower over the 14 x 14 passage (x +-10, Blender y -9..7, its gallery to 31.4), the wings (x 10..16.5, y -7..5) with a
+-- walkable top at 17 that meets the wall's walk, their front parapets, the round corner turrets (r 2.5 at x 16.7,
+-- y -7.2, to 22), the customs booth on the city side and the two lantern posts before the gate. The model has no
+-- portcullis or torches of the game (its own hang in it); the lights at its lanterns (WPISY v3).
+Structures.TOWER_GATE_FLOOR = 0.2 -- the model's z 0 over the gate's floor (the generator's passage floor top)
+local function gateTower(gate: any, ground: Ground): Build
+	local bp = Blueprint.new(hash(gate.x, gate.z))
+	local lo = math.huge
+	for _, d in { { 0, 0 }, { 13, 0 }, { -13, 0 }, { 0, 9 }, { 0, -9 } } do
+		local r = math.rad(gate.rot)
+		local wx = gate.x + d[1] * math.cos(r) + d[2] * math.sin(r)
+		local wz = gate.z - d[1] * math.sin(r) + d[2] * math.cos(r)
+		lo = math.min(lo, ground(wx, wz))
+	end
+	local floor = math.max(ground(gate.x, gate.z), 0)
+	local f = floor + Structures.TOWER_GATE_FLOOR -- the model's z 0
+	local base = lo - 3
+	local pw = 14 -- passage width (and height, a round arch springing at 7)
+	local z0, z1 = -9, 7 -- the tower's depth (Blender y)
+	local wing = Structures.TOWER_GATE_WING
+	local stone = o(WALL_STONE, "shell", { q = true })
+	-- the slot's foot is the model's z 0
+	bp:beginKit("wall:gatetower", 0, f, 0, pw + 20, "shell")
+	local function block(x0: number, x1: number, y0: number, y1: number, zz0: number, zz1: number, opt: any)
+		bp:box(x1 - x0, y1 - y0, zz1 - zz0, (x0 + x1) / 2, (y0 + y1) / 2, (zz0 + zz1) / 2, opt)
+	end
+	for _, side in { -1, 1 } do
+		local function xs(a: number, b: number): (number, number)
+			return math.min(side * a, side * b), math.max(side * a, side * b)
+		end
+		-- the passage's side walls up to the gallery, the wing with its walkable top and its front parapet
+		local a, b = xs(pw / 2, 10)
+		block(a, b, base, f + 31.4, z0, z1, stone)
+		a, b = xs(10, wing)
+		block(a, b, base, f + 17, -7, 5, stone)
+		block(a, b, f + 17, f + 18.6, -7.9, -6.9, o(WALL_STONE, "shell"))
+		block(a, b, f + 17, f + 18.2, 5, 5.8, o(WALL_STONE, "shell"))
+		-- the corner turret before the wing's outer end
+		a, b = xs(14.2, 19.2)
+		block(a, b, base, f + 22, -9.7, -4.7, stone)
+		bp:box(5.6, 0.6, 5.6, side * 16.7, f + 22.3, -7.2, o(WALL_CAP))
+		-- the lantern posts before the gate (Blender (+-8.6, -12.2))
+		bp:box(0.9, 5.2, 0.9, side * 8.6, f + 2.6, -12.2, o(WALL_STONE, "shell"))
+		-- the arch's spandrels (a round arch r 7 springing at 7: the corners of the passage's top)
+		bp:add(
+			"wedge",
+			z1 - z0,
+			3,
+			3,
+			side * (pw / 2 - 1.5),
+			f + 12.5,
+			(z0 + z1) / 2,
+			0,
+			side * 90,
+			180,
+			o(WALL_STONE, "shell")
+		)
+	end
+	-- the tower over the passage up to the gallery, the gallery's floor and the roof's foot
+	block(-pw / 2, pw / 2, f + 14, f + 31.4, z0, z1, stone)
+	block(-11, 11, f + 31.4, f + 32.2, z0 - 1, z1 + 1, o(WALL_CAP))
+	-- the customs booth on the city side (Blender x 10.6..15.9, y 5..8.7: here on the left)
+	block(-15.9, -10.6, f, f + 3.3, 5, 8.7, o(Palette.timber[1], "shell"))
+	bp:endKit()
+	-- the lanterns (Neon in the model): the posts before the gate, the brackets beside the inner mouth, the booth
+	for _, side in { -1, 1 } do
+		bp:light(side * 8.6, f + 5.6, -12.2, "#FFB35C", 18, 1.4, "lamp")
+		bp:light(side * 1.25, f + 7.2, 7.6, "#FFB35C", 16, 1.2, "lamp")
+	end
+	-- passage floor (the model's cobbles lie a little over it)
+	bp:box(pw, 0.6, z1 - z0 + 2, 0, floor - 0.1, (z0 + z1) / 2, o(Palette.rubble[1], "shell", { q = true }))
+	-- invisible barrier at the outer end of a gate with no walked way behind it (as the old gatehouse's)
+	if not WorldLayout.gateOpen(gate.id) then
+		bp:box(pw, 20, 0.4, 0, floor + 10, z0 + 0.6, {
+			c = "#000000",
+			m = "SmoothPlastic",
+			lod = "shell",
+			col = true,
+			q = false,
+			t = 1,
+			tag = "barrier",
+			jitter = 0,
+		})
+	end
+	return {
+		name = `Gate_{gate.id}`,
+		bp = bp,
+		at = { x = gate.x, y = 0, z = gate.z, rot = gate.rot },
+		tag = "gate",
+		gate = gate,
+	}
+end
+
 -- miasto R11 (2026-12-22, art/zespol/miasto/baszta-schody v4, owner 100/100): a stairs up to the wall's walk (two
 -- flights round a mid landing, a turret on its outer corner) or a timber guard post against the wall's inner face
 -- (Data/Town city `wallStairs`, placed by docs/miasto/tools/extras.py WALL_STAIRS): one kit slot "wall:stairs" /
@@ -518,7 +632,8 @@ function Structures.walls(city: any, ground: Ground): { Build }
 			local d, t = segDist(ax, az, bx, bz, gate.x, gate.z)
 			if d < 4 then
 				local at = t * len
-				table.insert(skip, { at - Structures.GATE_HALF, at + Structures.GATE_HALF })
+				local half = Structures.gateHalf(gate.id)
+				table.insert(skip, { at - half, at + half })
 			end
 		end
 		table.sort(skip, function(p, q)
@@ -604,7 +719,7 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		table.insert(out, Structures.wallSite(site, i, Structures.walkAt(walkPieces, site), ground))
 	end
 	for _, gate in city.gates do
-		table.insert(out, gatehouse(gate, ground))
+		table.insert(out, if Structures.towerGate(gate.id) then gateTower(gate, ground) else gatehouse(gate, ground))
 	end
 	return out
 end

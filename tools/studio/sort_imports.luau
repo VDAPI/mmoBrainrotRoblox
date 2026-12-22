@@ -11,7 +11,8 @@
 --   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
 --                     tools/mountgear; named after its mesh `gear_mountskin_<look>`, Util/MountGear fits it)
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01; R10 also city_townhouse_*, city_fill_*;
---                  R11 city_quay_*_01, city_garden_*_01, city_wallstairs_01, city_wallguard_01)
+--                  R11 city_quay_*_01, city_garden_*_01, city_wallstairs_01, city_wallguard_01;
+--                  R12 city_gate_03, city_guardhouse_01, city_granary_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)

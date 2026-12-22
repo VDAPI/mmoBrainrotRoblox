@@ -48,6 +48,9 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_watermill_01 = require("@self/Models/city_watermill_01") :: any,
 	-- 2026-12-17 (round miasto-R09): the Founder's Monument (miasto.pomnik vA2), the fountain in the middle of the Rynek
 	city_monument_01 = require("@self/Models/city_monument_01") :: any,
+	-- 2026-12-22 (round miasto-R12): the guardhouse (miasto.wartownia v3) and the granary (miasto.spichlerz v3)
+	city_guardhouse_01 = require("@self/Models/city_guardhouse_01") :: any,
+	city_granary_01 = require("@self/Models/city_granary_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in

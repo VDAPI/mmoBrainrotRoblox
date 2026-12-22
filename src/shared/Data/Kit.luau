@@ -755,6 +755,35 @@ Kit.slots = {
 		size = 1.362,
 		city = { { model = "city_gate_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.044 } },
 	},
+	-- 2026-12-22 (miasto R12, art/zespol/miasto/brama-kupiecka v3, owner 100/100): the gate tower of the Merchants'
+	-- Gate at every city gate but the Rabbit Postern (Logic/TownGen/Structures gateTower, slot width 34), 1:1 (its
+	-- box 40.16 wide). Its front (Blender -Y, out of the city) is the template's +Z: a half turn puts it on the slot's
+	-- -Z; its wall axis (Blender y 0) is 1.575 behind its box's middle (Blender y -13.15..10); its z 0 (the passage's
+	-- floor) on the slot's foot (the generator's passage floor, Structures.TOWER_GATE_FLOOR over the gate's floor).
+	-- Until it is imported the old gatehouse stands there as before (`fallback`: the size of "wall:gate", its `scale`
+	-- that size over this entry's; its sink 2.2 + 0.7 of its 50.3, the foot 0.7 higher than "wall:gate"'s).
+	["wall:gatetower"] = {
+		fit = "width",
+		size = 40.16 / 34,
+		city = {
+			{
+				model = "city_gate_03",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 0,
+				anchor = { 0, -1.575 },
+				fallback = {
+					model = "city_gate_02",
+					weight = 1,
+					scale = { 1.362 * 34 / 40.16, 1.362 * 34 / 40.16 },
+					yaw = false,
+					sink = 2.9 / 50.3,
+				},
+			},
+		},
+	},
 	-- dead trees (WorldGen/Flora): the Duskwood's black dead trees, the Wastes' burnt trees and stumps, Frostpeak's
 	-- frost-killed trees (CC0 Quaternius or Tripo, docs TRIPO-KIT-MIASTO)
 	-- 2026-10-21: Quaternius Stylized Nature MegaKit dead trees (CC0, tools/kit/prepare_kit.py), painted per region

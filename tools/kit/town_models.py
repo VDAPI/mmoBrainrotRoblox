@@ -41,6 +41,9 @@ R10 (2026-12-18): the houses and fillers, e.g. `city_townhouse_3f=art/zespol/mia
 `city_fill_studnia=art/zespol/miasto/zapelniacze/v3.glb` (one GLB per root empty, out dir zespol/miasto/do_wgrania/miasto-R10).
 R11 (2026-12-22): the quays, greens and wall stairs, e.g. `city_quay_pier_01=art/zespol/miasto/nabrzeze/v7_pomost.glb`
 (one model per file; out dir zespol/miasto/do_wgrania/miasto-R11).
+R12 (2026-12-22): `city_gate_03=art/zespol/miasto/brama-kupiecka/v3.glb` (kit), the generic
+`city_guardhouse_01=art/zespol/miasto/wartownia` and `city_granary_01=art/zespol/miasto/spichlerz` (v3.glb each;
+out dir art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1350,6 +1353,42 @@ SPECS = {
                 lambda deep: dict(ramp((-17.95, -11.55), (-1.25, 1.25), (0, 2.0), deep), yaw=-90)],
         'sign': (12.0, -24.0, 0), 'arrive': (0, -24.0, 0),
     },
+    # 2026-12-22, round miasto-R12 (owner 100/100): the Town Watch's guardhouse (miasto.wartownia v3) in place of the
+    # generator's guardhouse by the Merchants' Gate. Not to be entered (the doors are shut, the bodies solid): the
+    # squat tower (left, -X) with its gallery and alarm bell, the watch room with its porch, the halberd stand, the
+    # wanted board, the fire basket and the lantern post before them; ground 0 (the plinth sinks to -0.5). Sergeant
+    # Dobroslaw before the porch, between the fire basket and the board, facing the lane. Lights: WPISY v3.
+    'city_guardhouse_01': {
+        'label': 'miasto.wartownia v3', 'glb': 'v3.glb', 'hide': [], 'cap': 14,
+        'ground': (-14, -12, 14, 12),
+        'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'nocollide': ('ogien', 'zar_', 'smuga', 'papier', 'szyba', 'okna', 'sztandar', 'mech'),
+        'lights': [point((9.7, -7.3, 7.6), 14, 1.5), point((-6.4, -6.4, 4.0), 14, 1.6, FIRE),
+                   point((-5.7, -2.7, 21.0), 14, 1.4), point((4.75, -3.5, 7.5), 12, 1.3)],
+        # the tower, the watch room and its porch, the props before them (the whole 20 x 16 plot) and the sergeant's
+        # ground before it
+        'core': [(-10.0, -11.0, 10.3, 8.1)],
+        'npcs': {'sergeant': ((-1.5, -10.0, 0), (-1.5, -20.0))},
+        'sign': (15.5, -11.0, 0), 'arrive': (4.0, -12.0, 0),
+    },
+    # The City Granary (miasto.spichlerz v3): a stone ground floor (x +-9, y -4..14) under two timber-framed floors,
+    # the hoist's hood over the gable to the street (Blender -Y), the loading dock before the arched gate (x +-6.5,
+    # y -7.2..-4, 1.3 high) with its stairs and plank ramp, the wagon, the barrels and the cat in the yard. Not to be
+    # entered; its thin yard (cobbles and earth, z -0.3..0.07) lies on the ground 0. The sacks are Fabric but solid.
+    # Kazimir (granary_keeper) before the dock's stairs, facing the street (WPISY v3).
+    'city_granary_01': {
+        'label': 'miasto.spichlerz v3', 'glb': 'v3.glb', 'hide': [], 'cap': 14,
+        'ground': (-16, -21, 16, 19),
+        'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'solid': ('spi_worki',),
+        'nocollide': ('lina', 'kot', 'ziarno', 'zacieki', 'mech', 'okna', 'szyby', 'bruk', 'ziemia'),
+        'lights': [point((-4.9, -5.0, 5.2), 14, 1.5), point((4.9, -5.0, 5.2), 14, 1.5),
+                   point((0, -5.2, 21.5), 12, 1.2)],
+        # the granary with its jetties, the loading dock, the wagon and the barrels before it (Kazimir's yard)
+        'core': [(-10.5, -12.0, 10.5, 15.8)],
+        'npcs': {'granary_keeper': ((3.0, -9.0, 0), (3.0, -20.0))},
+        'sign': (15.0, -13.0, 0), 'arrive': (0, -14.0, 0),
+    },
 }
 
 # The Champions' Square (miasto.sala-chwaly vA3, the Exedra; square() adds its Hall of Fame): the plaza 0.8 over the
@@ -1465,6 +1504,9 @@ KIT = {
     'city_garden_compost_01': 'ogrody v5_kompost.glb',
     'city_wallstairs_01': 'baszta-schody v4_schody.glb',
     'city_wallguard_01': 'baszta-schody v4_wartownia.glb',
+    # miasto R12 (2026-12-22, owner 100/100): the Merchants' Gate (art miasto.brama-kupiecka v3), the gatehouse of every
+    # city gate but the Rabbit Postern (Data/Kit "wall:gatetower")
+    'city_gate_03': 'brama-kupiecka v3.glb',
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
