@@ -994,6 +994,20 @@ def mark_corners(lots):
 
 mark_corners(LOTS)
 
+# 2026-12-22 (R15 audit): the corner house's roof reaches past its 14-stud footprint on the neighbour's side too. Where it went
+# into the next house, that side of the corner lot is cut on the finished plan: id -> (local x side, studs); the other
+# side (the crossing) and the front stay. extras.py and free.py lay the gardens, fillers and greens round LOTS_LAID (the
+# lots before the cut), so the shared RNG keeps the rest of the city.
+LOT_TRIM = {"h012": (-1, 1.0), "h096": (-1, 0.5)}
+LOTS_LAID = [dict(l) for l in LOTS]
+for _l in LOTS:
+    if _l["id"] in LOT_TRIM:
+        _side, _cut = LOT_TRIM[_l["id"]]
+        _r = math.radians(_l["rot"])
+        _l["w"] -= _cut
+        _l["x"] = round(_l["x"] - _side * _cut / 2 * math.cos(_r), 2)
+        _l["z"] = round(_l["z"] + _side * _cut / 2 * math.sin(_r), 2)
+
 
 # ---------------------------------------------------------------- quays (miasto R11, 2026-12-22)
 # The quay sets of art/zespol/miasto/nabrzeze v7 (owner 100/100; Data/Kit "prop:quay<Part>", Logic/TownGen/Quays): a

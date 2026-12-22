@@ -6,7 +6,7 @@ from shapely.ops import unary_union
 def occupied(late=True):
     """late=False: without the R14 `late` models and their NPCs (the gardens are laid before them, plan.LATE_IDS)."""
     occ = []
-    for l in P.LOTS:
+    for l in P.LOTS_LAID:
         occ.append(P.rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).buffer(2.5))
     for sp in P.SPECIALS:
         if sp["kind"] == "arena":

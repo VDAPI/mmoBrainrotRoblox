@@ -238,7 +238,9 @@ local WORKSHOP = blenderHouse({
 })
 local PATRICIAN = blenderHouse({
 	model = "city_patrician_01",
-	foot = { 16, 20, 38.45 },
+	-- 2026-12-22 (R15 audit): 17.5, not the ground floor's 16: the jettied storeys and the eaves (17.84 wide) went into the next
+	-- patrician house's in the closed rows
+	foot = { 17.5, 20, 38.45 },
 	door = 0,
 	half = 2.7,
 	anchor = { 0, -0.59 },

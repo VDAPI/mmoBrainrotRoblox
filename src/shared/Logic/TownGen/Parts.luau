@@ -451,6 +451,10 @@ local FENCE_KEYS: { [string]: string } =
 
 -- `gy` (R15 audit, the city's gardens): each post's height from the ground under it (the sections between two posts
 -- at their mean), not on the straight line from `ya` to `yb` (long sides over a bump hung or sank 2-3.5 studs).
+-- 2026-12-22 (R15 audit): on real ground (`gy`) no span over a rise of more than FENCE_RISE between its posts, and its foot
+-- at most FENCE_DIP over the ground at its middle
+Parts.FENCE_RISE = 4.2
+Parts.FENCE_DIP = 0.3
 function Parts.fence(
 	bp: BP,
 	ax: number,
@@ -474,6 +478,7 @@ function Parts.fence(
 		local x, z = ax + (bx - ax) * t, az + (bz - az) * t
 		return x, if gy then gy(x, z) else ya + (yb - ya) * t, z
 	end
+	local joined = false -- the span before post i stands (its far end needs a post)
 	for i = 0, posts do
 		local t0 = i / posts
 		local x0, y0, z0 = at(t0)
@@ -488,8 +493,26 @@ function Parts.fence(
 		local t1 = (i + 1) / posts
 		local x1, y1, z1 = at(t1)
 		local mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+		if gy and math.abs(y1 - y0) > Parts.FENCE_RISE then
+			-- a bank: the level span would hang on one side and sink on the other; the fence stops at a post
+			if joined then
+				bp:push(x0, 0, z0, 0, yaw, 0)
+				bp:beginProp("prop:fencePost", 0, y0 - 1, 0, 1, "detail")
+				bp:pop()
+				bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
+				bp:endKit()
+			end
+			joined = false
+			continue
+		end
+		joined = true
+		local foot = (y0 + y1) / 2
+		if gy then
+			-- over a dip between the posts the span goes down to it
+			foot = math.min(foot, gy(mx, mz) + Parts.FENCE_DIP)
+		end
 		bp:push(mx, 0, mz, 0, yaw, 0)
-		bp:beginProp(key, 0, (y0 + y1) / 2 - 1, 0, 1, "detail", len / posts)
+		bp:beginProp(key, 0, foot - 1, 0, 1, "detail", len / posts)
 		bp:pop()
 		bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
 		if kind == "wattle" then

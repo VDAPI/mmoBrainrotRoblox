@@ -251,7 +251,7 @@ def _avoid():
     """Where a filler's middle may not stand besides the gardens' edges (the patch's corners reach FILL_REACH): the
     houses' models, the plan's lamps and the hand-placed NPC spots (Data/Town/npcExtra), the wells, the models, the
     gates, the streets, the paving and the water."""
-    occ = [_lot_foot(l).buffer(FILL_REACH + 0.5) for l in P.LOTS]
+    occ = [_lot_foot(l).buffer(FILL_REACH + 0.5) for l in P.LOTS_LAID]
     text, re = _city_points("city.luau")
     for m in re.finditer(r'kind = "(post|rampLantern)", x = ([-\d.]+), z = ([-\d.]+)', text):
         occ.append(Point(float(m.group(2)), float(m.group(3))).buffer(FILL_REACH + 1.5))
@@ -297,7 +297,7 @@ def fillers():
     ways = _streets_line()
     stable = P.MODEL["stajnia"]
     gates = [Point(*g["arrive"]) for g in P.GATES]
-    lots = [(l, _lot_foot(l)) for l in P.LOTS]
+    lots = [(l, _lot_foot(l)) for l in P.LOTS_LAID]
     cands = []
     for gd in GARDENS:
         inner = gd["_p"].buffer(-FILL_R)
@@ -567,7 +567,7 @@ HEDGE_GARDENS = ("backGarden", "formal", "herbs", "yard", "orchard", "vegetables
 
 
 def _green_avoid():
-    occ = [_lot_foot(l).buffer(1.0) for l in P.LOTS]
+    occ = [_lot_foot(l).buffer(1.0) for l in P.LOTS_LAID]
     text, re = _city_points("npcExtra.luau")
     for m in re.finditer(r"x = ([-\d.]+), z = ([-\d.]+)", text):
         occ.append(Point(float(m.group(1)), float(m.group(2))).buffer(5))
@@ -617,7 +617,7 @@ def greens():
     fr = random.Random(1122)
     avoid = _green_avoid()
     ways = _streets_line()
-    lots = [(l, _lot_foot(l)) for l in P.LOTS]
+    lots = [(l, _lot_foot(l)) for l in P.LOTS_LAID]
     inner_wall = P.WALL_POLY.buffer(-12)
     chosen = []
 

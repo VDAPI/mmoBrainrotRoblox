@@ -18198,3 +18198,11 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   jak R04. `Data/OutfitsB.luau`: bez `lb_najemnik_polnocy_leb__UpperTorso`.
 - Paczka `do_wgrania/najemnik-fix` (`LISTA.md`): `lb_najemnik_polnocy_plaszcz.fbx` (Layered) i `kb_najemnik_polnocy.fbx`;
   rendery bpy z tyłu i z boku na ciele B, spoczynek i suwaki (szer. 1,1, głęb. 1,2) przed / po.
+
+## 2026-12-22 miasto R15: okapy domów i płoty ogrodów
+- Pomiar na siatkach GLB (przecięcia trójkątów sąsiadów w miejscach z `KitPick` + `KitSeat.houseFit`): 9 par faktycznie
+  wchodziło w siebie (7 par kamienic patrycjusza po 1,0–1,4; h011×h012 1,1; h096×h097 0,2), po poprawce 0.
+- `Data/Kit` (`city_patrician_01` `foot` 17,5), `docs/miasto/tools/{plan,extras,free}.py` (`LOT_TRIM`, `LOTS_LAID`);
+  regen: w `city.luau` zmienione tylko działki h012 (w 16 → 15) i h096 (w 18 → 17,5), reszta miasta bez zmian.
+- `Logic/TownGen/Parts.fence`: skarpy i dołki; g139, g157, g042 bez przęsła na skarpie, g029 i g057 niżej.
+- Testy: `townaudit.spec` (płot na skarpie i nad dołkiem, okapy domów w rzędzie nie wchodzą w sąsiada).

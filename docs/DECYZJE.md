@@ -8340,3 +8340,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   warstwa idzie za klatką, więc przy suwakach ciała (szerokość, głębokość) sztywny łeb wilka odstawał od futrzanego
   kołnierza. Łeb z uszami jest w `L3_Plaszcz`; `cage_skip` w `roblox_b.py` pomija go przy dopasowaniu klatki zewnętrznej
   (klatki i warstwy nad płaszczem bez zmian). Ozdoby leżące na warstwie robić w tej warstwie, nie jako części sztywne.
+- 2026-12-22 miasto R15 (okapy, płoty): nachodzenie domów mierzy się na modelach z Blendera, nie na bryłach generatora
+  (22 pary z audytu to w większości okapy brył, których gracz nie widzi). Kamienica patrycjusza pasuje do działki szerokością
+  wysuniętych pięter i okapu (`foot` 17,5 zamiast parteru 16), dom narożny traci bok od sąsiada na gotowym planie
+  (`plan.LOT_TRIM`, ogrody i zieleń kładzione po `LOTS_LAID`). Płot ogrodu: brak przęsła na skarpie (uskok > 4,2),
+  nad dołkiem przęsło schodzi do gruntu (`Parts.FENCE_RISE`, `FENCE_DIP`).
