@@ -183,8 +183,8 @@ add("aura_shadow", "aura", 650, "◐", "#7A3AB0", { color2 = "#1E1430", weekly =
 add("aura_ember", "aura", 650, "♨", "#FF6A2A", { color2 = "#FFC35C", weekly = true })
 -- Worn lights (2026-12-22, docs/zespol/postac/DODATKI.md §4). Hidden until the owner has seen and priced them: then the
 -- price in place of 0, `weekly = true` and no `hidden`.
-add("light_ogniki", "light", 0, "✺", "#A8D88A", { hidden = true, color2 = "#FFE3A0" })
-add("light_latarnia", "light", 0, "✺", "#FFB35C", { hidden = true, color2 = "#3B3F45" })
+add("light_ogniki", "light", 0, "✽", "#A8D88A", { hidden = true, color2 = "#FFE3A0" })
+add("light_latarnia", "light", 0, "✽", "#FFB35C", { hidden = true, color2 = "#3B3F45" })
 -- Trails
 add("trail_spark", "trail", 250, "≈", "#FFE08A", { weekly = true, color2 = "#FF9F1C" })
 add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A4FCF" })
