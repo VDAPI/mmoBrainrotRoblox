@@ -205,10 +205,15 @@ end
 
 -- The lighthouse on the cape -------------------------------------------------------------------------------------
 
+-- R11: the site is the lighthouse model's origin over its own cape (Data/WorldModels cape_lighthouse); the placeholder
+-- stands this far north of it on the terrain's rock table, its door south-west to the path from the wreck
+local LIGHTHOUSE_BACK = 42
+
 local function lighthouse(e: Env, out: { Build })
 	local s = e.sites.lighthouse
-	clear(e, s.x, s.z, 18)
-	local b = Kit.build(e.ctx, "Lighthouse", "landmark", s.x, s.z, s.rot)
+	local x, z = s.x, s.z - LIGHTHOUSE_BACK
+	clear(e, x, z, 18)
+	local b = Kit.build(e.ctx, "Lighthouse", "landmark", x, z, 225)
 	local bp = b.bp
 	bp:add("cyl", 4, 12, 12, 0, 1.4, 0, 0, 0, 90, o(Kit.stone, "shell"))
 	local y = 3.4
@@ -231,7 +236,7 @@ local function lighthouse(e: Env, out: { Build })
 	bp:light(0, y + 2.4, 0, "#FFC773", 60, 2, "lamp")
 	bp:box(2.4, 3.6, 0.4, 0, 5, -5.6, o(Palette.door[1], "detail")) -- the door towards the path
 	table.insert(out, b)
-	Kit.circle(e.ctx, "building", s.x, s.z, 6)
+	Kit.circle(e.ctx, "building", x, z, 6)
 end
 
 -- The R10 sites' placeholders ------------------------------------------------------------------------------------
@@ -478,10 +483,12 @@ end
 
 -- The coast's fishing spots (Data/Fish coast_bay, coast_deep; PLAN §12: the lighthouse rocks and by the wreck, the
 -- bay at the river's mouth and the crab cove), each the nearest good spot to its wish point.
-local FISHING: { { kind: string, x: number, z: number } } = {
+-- R11 `model`: the wish stands for a world model's own spots (Data/WorldModels `fishing`) and is skipped while that
+-- model stands (the lighthouse's jetty head, Data/WorldModels cape_lighthouse).
+local FISHING: { { kind: string, x: number, z: number, model: string? } } = {
 	{ kind = "fishing_coast_bay", x = -300, z = 160 }, -- west of the river's mouth
 	{ kind = "fishing_coast_bay", x = -470, z = 130 }, -- the crab cove's beach
-	{ kind = "fishing_coast_deep", x = 470, z = 440 }, -- the rocks under the lighthouse
+	{ kind = "fishing_coast_deep", x = 470, z = 440, model = "cape_lighthouse" }, -- the rocks under the lighthouse
 	{ kind = "fishing_coast_deep", x = 400, z = 330 }, -- off the wreck
 }
 
@@ -491,13 +498,21 @@ function CoastGen.fishingSpots(): { NodePlacement }
 	local e = envOf()
 	local builds = CoastGen.all()
 	local out: { NodePlacement } = {}
+	local standing: { [string]: boolean } = {}
+	for _, s in WorldModels.fishingSpots("coast") do
+		standing[s.id] = true
+	end
 	for _, wish in FISHING do
+		if wish.model and standing[wish.model] then
+			continue
+		end
 		local spot = FishingSpots.find(e.T :: any, builds, wish.x, wish.z, 40)
 		if spot then
 			table.insert(out, { kind = wish.kind, x = spot.x, z = spot.z })
 		end
 	end
-	-- Port Mgieł's piers (Data/WorldModels port_mists: pier B's end, pier C's head; on the deck with the model)
+	-- Port Mgieł's piers (Data/WorldModels port_mists: pier B's end, pier C's head; on the deck with the model); R11: the
+	-- lighthouse's jetty head (cape_lighthouse)
 	for _, s in WorldModels.fishingSpots("coast") do
 		table.insert(out, { kind = s.kind, x = s.x, z = s.z })
 	end

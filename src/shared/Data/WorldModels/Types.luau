@@ -93,6 +93,10 @@ export type Placement = {
 	-- it) and the NPC places inside it (kept off its collision instead of 20 studs away; tests/worldmodels.spec)
 	sites: { string }?,
 	spots: { string }?,
+	-- R11: a road of the map (its index in Data/Areas `roads`) that runs through the model on the model's own walk
+	-- (the lava forge: over its bridge, the crossing's stone bridge it stands for); the roads' distance does not apply
+	-- to it, the road keeps off the model's collision instead (tests/worldmodels.spec R11)
+	throughRoad: number?,
 	-- R05 outposts (role "outpost"): the outpost (Data/Outposts id) and the set's pieces besides the gate, which stands
 	-- at the placement itself (the road's middle under it): each at the gate frame's Blender point `at` turned by `yaw`
 	-- (degrees, counter-clockwise from above) on the ground under its own footprint

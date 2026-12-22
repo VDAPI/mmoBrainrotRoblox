@@ -126,3 +126,35 @@ Grupy (przemytnicy, kraby, wywerny) stoją na placach modeli. Łowiska traperów
 przeręblach w modelu: bez pliku stoją na gołym lodzie, a spławiki pływają w pustym miejscu
 (trzeba wgrać ten plik razem z resztą). Turnie stoją tam, gdzie była jedna iglica terenu
 (już jej nie ma, z plikiem i bez).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, R11: Latarnia na Cyplu, Cmentarzysko Mamutów, Grobowce Pustyni, Kuźnia przy Lawie)
+
+Import 3D w Studio (wszystkie naraz; każdy poniżej 30 tys. trójkątów, siatki połączone po
+materiale, każda poniżej limitu jednej siatki, bez dzielenia):
+  world_cape_lighthouse_01.glb  Latarnia na Cyplu (Wybrzeże Mgieł, wschodni cypel): skalisty cypel
+                                z klifami nad morzem, wieża latarni z laterną i miedzianą kopułą,
+                                dzwon mgłowy, chata latarnika w podwórzu, schody do morza, pomost
+                                z łodzią, trzy iglice w morzu; 16 973 trójkątów, 45 siatek
+  world_mammoth_graveyard_01.glb  Cmentarzysko Mamutów (Lodowe Szczyty, tundra): niecka z wałem
+                                śniegu, czaszka z łukiem kłów, trzy szkielety (A z pustą klatką
+                                żeber), brama z kłów na wschód do drogi, obóz łowców, totemy,
+                                lodowa iglica; 29 724 trójkątów, 34 siatki
+  world_desert_tombs_01.glb     Grobowce Pustyni (Spalone Pustkowia, Grobowce): zatopiona aleja
+                                ze strażnikami (wylot na zachód), dziedziniec z kolumnadą, wielki
+                                grobowiec z pylonem, trzy mauzolea, obeliski, wykop rabusiów;
+                                27 261 trójkątów, 39 siatek
+  world_lava_forge_01.glb       Kuźnia przy Lawie (Spalone Pustkowia, Pola Golemów): kanał lawy
+                                na Ognistej Żyle z mostem, hala kuźni z kowadłem i paleniskiem,
+                                wieża śluzy, tygiel i formy, tors golema, tory z wózkami, hałdy
+                                żużlu; 19 980 trójkątów, 41 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu. Bez plików zostają zastępcze: latarnia z generatora na skalnym stole cypla,
+proceduralne cmentarzysko z łukiem kłów nad drogą, zatopiony dziedziniec z sarkofagami (już na
+płaskim terenie) i aleja procesji, kamienny most na Ognistej Żyle; z plikami znikają. Teren pod
+grobowcami i kuźnią jest płaski z plikiem i bez; otwór nad aleją grobowców i nad kanałem kuźni
+(lawa modelu na -2) robi się tylko z plikiem. Droga do ruin idzie przez kuźnię: dziedziniec,
+most, przed halą i jej zachodnim bokiem. Grupy (mamuty, mumie, golemy) stoją na placach modeli.
+Łowisko głębin pod latarnią (dwa miejsca) jest na głowie pomostu w modelu: bez pliku stoi nad
+wodą bez pomostu (trzeba wgrać ten plik razem z resztą).

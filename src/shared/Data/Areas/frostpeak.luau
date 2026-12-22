@@ -50,7 +50,9 @@ local SITES: { [string]: Site } = {
 	crystals = { x = 300, z = 640, rot = 0 }, -- the garden of crystals growing out of the ice
 	iceHoard = { x = 96, z = 660, rot = 0 }, -- things locked in the ice (chests, a shield, a sword)
 	-- Mammoth Tundra
-	mammothGraveyard = { x = 236, z = -500, rot = 90 }, -- a field of giant skeletons, crossed tusks over the road
+	-- a field of giant skeletons (R11: Cmentarzysko Mamutów, Data/WorldModels mammoth_graveyard: the model's origin, its
+	-- tusk gate east to the tundra road, Gunnar between the gate and the road)
+	mammothGraveyard = { x = 170, z = -488, rot = 270 },
 	huntingCamp = { x = 100, z = -640, rot = 160 }, -- the giants' hunting camp
 	holdGate = { x = 300, z = -745, rot = 180 }, -- the gate of the Frozen Hold swallowed by the glacier tongue
 	-- Ruins of the Dragon Temple
@@ -160,7 +162,9 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("fp_hoard_1", 100, 673, 1, 15), -- by the blocks of the hoard in the ice: the chest
 	free("fp_hoard_2", 85, 668, 1, 304), -- the shield
 	free("fp_hoard_3", 84, 651, 1, 230), -- the sword
-	free("fp_tusk_arch", 270, -472, 1, 252), -- by the west foot of the tusk arch over the road
+	-- by the north cairn outside the graveyard's tusk gate (R11: the model's gate, Data/WorldModels mammoth_graveyard;
+	-- the procedural tusk arch over the road was at 285, -470)
+	free("fp_tusk_arch", 226, -474, 1, 252),
 	free("fp_watch_shield_1", 569, 538, 2, 270), -- the Ice Watch's outer west wall, north of the gate
 	free("fp_watch_shield_2", 569, 600, 2, 270), -- south of the gate
 	free("fp_watch_shield_3", 569, 620, 2, 270), -- further south
@@ -268,7 +272,9 @@ local data: Types.MapAreas = {
 		at("frozenFalls", 30),
 		at("crystals", 30),
 		at("iceHoard", 20),
-		at("mammothGraveyard", 36),
+		at("mammothGraveyard", 82), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
+		-- R11: Gunnar and his camp between the graveyard's gate and the road (the graveyard's old circle held them)
+		{ x = 260, z = -488, r = 12 },
 		at("huntingCamp", 30),
 		at("dragonStairs", 24),
 		at("sanctuary", 40),

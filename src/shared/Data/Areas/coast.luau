@@ -18,7 +18,9 @@ local SITES: { [string]: Site } = {
 	-- Port Mgieł: the origin of the port model, on the water at the main pier's root, 40 studs out from the quay's
 	-- face (the quay at z 260, the land town north of it, the piers south over the sea)
 	port = { x = 0, z = 300, rot = 0 },
-	lighthouse = { x = 500, z = 392, rot = 225 }, -- on the cape's rocky table, its door to the path from the wreck
+	-- R11: Latarnia na Cyplu (Data/WorldModels cape_lighthouse): the model's origin, the middle of the cape's table where
+	-- the path from the wreck comes up (the gate north, the tower and the cape's tip south over the sea)
+	lighthouse = { x = 500, z = 434, rot = 12 },
 	-- R10: Zatoka Krabów (Data/WorldModels crab_cove): the model's origin, the water's level on the cove's axis at the
 	-- middle of its beach's shore line; the gully north to the cove road's end, the cove open south to the bay
 	crabCove = { x = -440, z = 146, rot = 0 },
@@ -82,8 +84,9 @@ local data: Types.MapAreas = {
 		-- 3 the beach road east to the wreck
 		{ points = { 0, 192, 24, 192, 60, 188, 140, 176, 250, 196, 318, 246 }, width = 10, material = "Ground" },
 		-- 4 the cape path from the wreck to the lighthouse (R10: behind the wreck's beach and round the land end of its
-		-- cliff, Data/WorldModels smuggler_wreck)
-		{ points = { 318, 246, 364, 258, 436, 286, 476, 340, 486, 376 }, width = 6, material = "Ground" },
+		-- cliff, Data/WorldModels smuggler_wreck; R11: it ends at the land edge of the lighthouse's cape, where the
+		-- model's own path goes on to the yard's gate, Data/WorldModels cape_lighthouse)
+		{ points = { 318, 246, 364, 258, 436, 286, 476, 340, 485, 370 }, width = 6, material = "Ground" },
 	},
 	-- the sea: circles past the shore (their union reaches the south edge everywhere)
 	lakes = {
@@ -91,6 +94,7 @@ local data: Types.MapAreas = {
 		{ x = -420, z = 620, r = 480 }, -- Zatoka Krabów, the bay west of the river's mouth
 		{ x = -700, z = 900, r = 600 },
 		{ x = 700, z = 1000, r = 560 },
+		{ x = 577, z = 459, r = 34 }, -- R11: the cove east of the cape (the lighthouse model's cliffs over the water)
 	},
 	streams = {
 		{
@@ -133,7 +137,7 @@ local data: Types.MapAreas = {
 		at("port", 120), -- the port town and its piers (the model's footprint)
 		{ x = -20, z = 155, r = 48 }, -- the wagon stop (Data/Outposts coast_port) and the respawn point above the town
 		{ x = 318, z = -560, r = 35 }, -- the respawn point where the trakt leaves the canyon
-		at("lighthouse", 40),
+		at("lighthouse", 72), -- R11: the cape, its cliffs, stairs and jetty (Data/WorldModels cape_lighthouse)
 		at("bridge", 24),
 		at("crabCove", 84), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
 		at("smugglerWreck", 100), -- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck)

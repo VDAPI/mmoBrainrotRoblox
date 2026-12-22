@@ -155,7 +155,9 @@ describe("Wybrzeże Mgieł: the square in the one world", function()
 		end
 		expect(north / 21 > south / 21 + 8).toBe(true)
 		-- the dunes, the headland's cliffs, the cape stand over the water
-		expect(T.height(SITES.lighthouse.x, SITES.lighthouse.z) > SEA + 8).toBe(true)
+		-- (R11: the terrain's table 42 studs north of the lighthouse model's origin; the model's own cape and cliffs
+		-- stand on over the sea, Data/WorldModels cape_lighthouse)
+		expect(T.height(SITES.lighthouse.x, SITES.lighthouse.z - 42) > SEA + 8).toBe(true)
 	end)
 end)
 
@@ -249,7 +251,8 @@ describe("Wybrzeże Mgieł: Port Mgieł", function()
 	it("stands the port's two model files on the shore at the sea's level, the placeholder in their place", function()
 		local ids = {}
 		for _, p in WorldModelsData.placements do
-			if p.map == "coast" and p.role == "landmark" then
+			-- (R11: the lighthouse's model is a landmark of its own on the cape, Data/WorldModels cape_lighthouse)
+			if p.map == "coast" and p.role == "landmark" and p.id ~= "cape_lighthouse" then
 				ids[p.id] = p
 				expect(p.ground.y).toBe(SEA)
 				expect(table.find(p.sites or {}, "port") ~= nil).toBe(true)
@@ -274,10 +277,16 @@ describe("Wybrzeże Mgieł: Port Mgieł", function()
 			end
 		end
 		expect(names.Lighthouse).toBe(true)
-		-- the fishing places on the piers' decks over the water
+		-- the fishing places on the piers' decks over the water (R11: + the two on the lighthouse's jetty head, its
+		-- deck lower over the sea)
 		local deck = WorldModels.fishingSpots("coast", true)
-		expect(#deck).toBe(4)
+		expect(#deck).toBe(4 + 2)
 		for _, s in deck do
+			if s.id == "cape_lighthouse" then
+				expect(T.isWater(s.x, s.z)).toBe(true)
+				expect(math.abs(s.y - (SEA + 2.25)) < 0.01).toBe(true)
+				continue
+			end
 			expect(T.isWater(s.x, s.z)).toBe(true)
 			expect(s.y).toBe(SEA + 3)
 		end

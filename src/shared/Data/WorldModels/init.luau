@@ -74,6 +74,22 @@
 --   * the Wyvern Crags (role "camp", ashen_crags): the basalt plateau with its crags and ramps in Ashen's crags, where
 --     one terrain spire stood (Data/Terrain ashen keeps its entry flat for the others' seeds); the first home of the
 --     wyverns' packs on its foot plaza.
+-- R11 (2026-12-22, owner-accepted 100/100):
+--   * the Cape's Lighthouse (role "landmark"): Wybrzeże Mgieł's east cape (site lighthouse), the model's own table,
+--     cliffs, stairs and jetty over the sea south of the terrain's rock table, the cape path from the wreck ending at
+--     its land edge; stands for the generator's lighthouse (its placeholder 42 studs north on the table), the deep
+--     water's fishing spot by the rocks moved to the jetty's head (two spots, CoastGen FISHING `model`);
+--   * the Mammoth Graveyard (role "camp", frostpeak_tundra): the hollow of skeletons west of the tundra road (site
+--     mammothGraveyard), its tusk gate east to the road with Gunnar between them; stands for the generated graveyard
+--     and the tusk arch over the road (the tusk quest's place by the gate's north cairn); the mammoths on the field
+--     inside the gate;
+--   * the Desert Tombs (role "camp", ashen_tombs): the sunken avenue (a hole in the terrain) west to the area's
+--     arrival, the forecourt and the great tomb east (site courtyardWest, its sunken courtyard kept off the open world
+--     only); stands for the generated courtyard and the procession's avenue; the mummies on the forecourt;
+--   * the Lava Forge (role "camp", ashen_golemfields): on the lower Fire Vein (site lavaBridge), its channel over the
+--     river (a rect hole keeps the terrain open, the river's lava on), the hall north, the courtyard south; the road to
+--     the ruins runs through it over its bridge (`throughRoad`), which stands for the crossing's stone bridge; the
+--     golems' first home in the courtyard.
 
 local Types = require("@self/Types")
 
@@ -115,6 +131,10 @@ local GEO: { [string]: Geo } = {
 	world_crab_cove_01 = require("@self/Models/world_crab_cove_01") :: any,
 	world_trapper_camp_01 = require("@self/Models/world_trapper_camp_01") :: any,
 	world_wyvern_crags_01 = require("@self/Models/world_wyvern_crags_01") :: any,
+	world_cape_lighthouse_01 = require("@self/Models/world_cape_lighthouse_01") :: any,
+	world_mammoth_graveyard_01 = require("@self/Models/world_mammoth_graveyard_01") :: any,
+	world_desert_tombs_01 = require("@self/Models/world_desert_tombs_01") :: any,
+	world_lava_forge_01 = require("@self/Models/world_lava_forge_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -781,6 +801,106 @@ table.insert(PLACEMENTS, {
 		plaza = { { 8, -40, 12 } },
 		gate = { 8, -56 },
 		door = { 8, -70 },
+	},
+})
+
+-- R11 (owner-accepted 100/100): Wybrzeże Mgieł's lighthouse on the cape (role "landmark"), the mammoth graveyard on
+-- Frostpeak's tundra, the desert tombs and the lava forge in Ashen (role "camp")
+table.insert(PLACEMENTS, {
+	id = "cape_lighthouse",
+	model = "world_cape_lighthouse_01",
+	map = "coast",
+	role = "landmark",
+	at = { x = 500, z = 434 }, -- Data/Areas/coast sites.lighthouse: the middle of the cape's table
+	rot = 12, -- the land end (Blender -Y) north to the cape path's end, the tower and the tip south over the sea
+	ground = { y = 12 }, -- the terrain's rock table (Data/Terrain/coast: the cape's plateau)
+	pads = {},
+	clear = 100,
+	persistent = false,
+	replacesBuilds = { "Lighthouse" },
+	sites = { "lighthouse" },
+	-- the jetty's head (WPISY: deck -10.75 under the table, 1.25 over the sea), the buoys out over the water
+	fishing = {
+		kind = "fishing_coast_deep",
+		deck = -10.75,
+		spots = { { 68, 1.5, 0, 1 }, { 70, -1.5, 1, 0 } },
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "mammoth_graveyard",
+	model = "world_mammoth_graveyard_01",
+	map = "frostpeak",
+	role = "camp",
+	at = { x = 170, z = -488 }, -- Data/Areas/frostpeak sites.mammothGraveyard: the hollow's middle
+	rot = 270, -- the tusk gate (Blender -Y) east to the tundra road, Gunnar (262, -488) between them
+	ground = {
+		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
+		sink = 0.3,
+	},
+	pads = { { x = 0, y = 0, rIn = 56, rOut = 70, h = 0, material = "Snow" } },
+	clear = 80,
+	persistent = false,
+	replacesBuilds = { "mammothGraveyard", "TuskArch" },
+	sites = { "mammothGraveyard" },
+	camp = {
+		area = "frostpeak_tundra",
+		kind = "iceMammoth",
+		plaza = { { -5, -30, 8 } }, -- WPISY's open field inside the gate, off the hunters' sled
+		gate = { 0, -50 },
+		door = { 0, -66 },
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "desert_tombs",
+	model = "world_desert_tombs_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = 450, z = 178 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
+	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
+	ground = {
+		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
+		sink = 0.3,
+	},
+	pads = { { x = 0, y = -5, rIn = 62, rOut = 76, h = 0, material = "Ground" } },
+	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
+	holes = { { x = 0, y = -41, rx = 11.6, ry = 31, depth = 3.2, rect = true } },
+	clear = 90,
+	persistent = false,
+	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
+	sites = { "courtyardWest" },
+	camp = {
+		area = "ashen_tombs",
+		kind = "desertMummy",
+		plaza = { { 0, 0, 9 } }, -- the forecourt before the great tomb's steps
+		gate = { 0, -40 }, -- down the avenue (the sentinels' fallen pieces in its middle are jumped over)
+		door = { 0, -80 }, -- out of the ramp's mouth between the obelisks
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "lava_forge",
+	model = "world_lava_forge_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = -56.6, z = 298.7 }, -- Data/Areas/ashen sites.lavaBridge: the courtyard's middle
+	rot = 191, -- the courtyard and its road (Blender -Y) south to the ruins, the channel on the Fire Vein, the hall north
+	ground = {
+		samples = { { 0, -12 }, { -40, -20 }, { 40, -20 }, { 0, -50 }, { 0, 50 }, { -40, 45 }, { 40, 45 } },
+		sink = 0.3,
+	},
+	pads = {}, -- the terrain's flat (Data/Terrain/ashen; a pad would fill the river past the channel's ends)
+	-- the channel's strip (WPISY x -67 .. 62.5, y 10.4 .. 25.6): the terrain open down to its bed, the model's lava
+	holes = { { x = -2, y = 18, rx = 65, ry = 7.6, depth = 4.6, rect = true } },
+	clear = 96,
+	persistent = false,
+	replacesBuilds = { "Bridge_1_stone" },
+	throughRoad = 9,
+	sites = { "lavaBridge" },
+	camp = {
+		area = "ashen_golemfields",
+		kind = "fireGolem",
+		plaza = { { 0, -12, 18 } }, -- the courtyard round the bronze ring
+		gate = { 0, -40 },
+		door = { 0, -66 },
 	},
 })
 

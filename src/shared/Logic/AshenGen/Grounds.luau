@@ -190,6 +190,18 @@ function Grounds.homeOk(e: Env.Env, area: AreaTypes.Area, keep: Keep, x: number,
 	if near(keep.trees, x, z, Grounds.CORE + 3) or not Env.isClear(e, x, z, Grounds.CORE) then
 		return false
 	end
+	-- R11: its dressing 14 studs off the places players stand on (the NPCs' places, the quest anchors; the lava forge's
+	-- camp moved the Golem Fields' homes next to Dragan's claim among the basalt columns)
+	for _, spot in (e.areas.npcSpots or {}) :: { [string]: AreaTypes.NpcSpot } do
+		if (x - spot.x) ^ 2 + (z - spot.z) ^ 2 < (Grounds.RING + 14) ^ 2 then
+			return false
+		end
+	end
+	for _, q in e.areas.questAnchors or {} do
+		if (x - q.x) ^ 2 + (z - q.z) ^ 2 < (Grounds.RING + 14) ^ 2 then
+			return false
+		end
+	end
 	if not T.inside(x, z, 30) or T.rockAt(x, z) or T.lavaDistance(x, z) < Grounds.LAVA_GAP then
 		return false
 	end

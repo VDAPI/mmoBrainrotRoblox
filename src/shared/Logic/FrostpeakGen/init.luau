@@ -266,7 +266,8 @@ local function buildingSketch(e: Env.Env)
 		local a = k * math.pi / 2 + 0.6
 		Kit.circle(ctx, "building", s.huntingCamp.x + math.cos(a) * 20, s.huntingCamp.z + math.sin(a) * 20, 4)
 	end
-	Kit.rect(ctx, "building", s.mammothGraveyard.x, s.mammothGraveyard.z, 30, 20, 0)
+	-- R11: the graveyard's model, 140 studs across (Data/WorldModels mammoth_graveyard)
+	Kit.rect(ctx, "building", s.mammothGraveyard.x, s.mammothGraveyard.z, 140, 140, 0)
 	for _, x in { 500, 580, 650 } do
 		Kit.rect(ctx, "wall", x - 4, 0, 3, 400 - (x - 500) * 0.8, 0)
 	end

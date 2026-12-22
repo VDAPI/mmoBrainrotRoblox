@@ -40,7 +40,9 @@ local SITES: { [string]: Site } = {
 	-- Golem Fields
 	crater = { x = 130, z = 100, rot = 0 }, -- the crater with its lava lake
 	lavafall = { x = 92, z = 138, rot = 135 }, -- the Fire Vein falling from the crater's lip
-	lavaBridge = { x = -60, z = 281, rot = 0 }, -- stone bridge over the Fire Vein on the road to the ruins
+	-- stone bridge over the Fire Vein on the road to the ruins (R11: Kuźnia przy Lawie, Data/WorldModels lava_forge: the
+	-- model's origin, the courtyard's middle; its bridge over the Fire Vein north to the hall's porch)
+	lavaBridge = { x = -56.6, z = 298.7, rot = 191 },
 	colossus = { x = -150, z = 150, rot = 80 }, -- the Sleeping Colossus: a hill shaped like a lying golem
 	basaltColumns = { x = 214, z = 330, rot = 0 }, -- field of basalt columns
 	impChimneys = { x = -10, z = 60, rot = 0 }, -- fumaroles and charcoal nests of the imps
@@ -68,7 +70,9 @@ local SITES: { [string]: Site } = {
 	basiliskDen = { x = 120, z = -252, rot = 0 }, -- the basilisk's rocky pit
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
-	courtyardWest = { x = 470, z = 196, rot = 0 }, -- sunken courtyard with sarcophagi
+	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
+	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east)
+	courtyardWest = { x = 450, z = 178, rot = 90 },
 	courtyardEast = { x = 724, z = 214, rot = 0 }, -- sunken courtyard with altars
 	rockTombs = { x = 520, z = 286, rot = 0 }, -- tombs carved in the scarp under the dunes
 	forgeGate = { x = 752, z = 0, rot = 90 }, -- the dwarven gate of Deepforge in the Forge Mountain
@@ -217,7 +221,33 @@ local data: Types.MapAreas = {
 		-- S46: the old royal road (straight, broad), the road over the Fire Vein to the ruins, the caravan trail to the
 		-- oasis, the procession road to the pyramid
 		{ points = { 0, -60, 590, -310 }, width = 14, material = "Pavement" },
-		{ points = { -40, -60, -56, 120, -60, 281, -40, 400, -26, 470, 0, 600 }, width = 10, material = "Cobblestone" },
+		-- (R11: the road to the ruins runs through the lava forge's model on its own walk, Data/WorldModels lava_forge
+		-- `throughRoad`: round the hall's west side, along its front, over the model's bridge (the crossing's stone bridge
+		-- it stands for) and down the courtyard's road out of the mouth)
+		{
+			points = {
+				-40,
+				-60,
+				-56,
+				120,
+				-105.7,
+				226.8,
+				-96.3,
+				275.2,
+				-62.4,
+				268.7,
+				-42.3,
+				372.3,
+				-40,
+				400,
+				-26,
+				470,
+				0,
+				600,
+			},
+			width = 10,
+			material = "Cobblestone",
+		},
 		{ points = { -520, 0, -526, 200, -520, 380, -548, 480 }, width = 8, material = "Ground" },
 		{ points = { 600, 0, 606, 132 }, width = 12, material = "Pavement" },
 	},
@@ -280,7 +310,8 @@ local data: Types.MapAreas = {
 		at("robbedWagons", 20),
 		at("basiliskDen", 30),
 		at("pyramid", 56),
-		at("courtyardWest", 40),
+		at("courtyardWest", 92), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
+		at("lavaBridge", 97), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
 		at("rockTombs", 30),
 		at("forgeGate", 40),
@@ -448,8 +479,9 @@ local data: Types.MapAreas = {
 			id = "ashen_sunkengrave", -- a fallen-in grave west of the pyramid
 			nameKey = "lair.ashen_sunkengrave.name",
 			area = "ashen_tombs",
-			x = 540,
-			z = 138,
+			-- (R11: 26 studs north of where it was, out of the desert tombs' circle, Data/WorldModels desert_tombs)
+			x = 546,
+			z = 112,
 			r = 22,
 			rot = 275,
 			lv = { 67, 69 },

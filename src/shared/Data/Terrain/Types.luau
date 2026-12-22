@@ -57,7 +57,21 @@ export type GorgePoint = { x: number, z: number, half: number, floor: number }
 export type Gorge = { wall: number, pts: { GorgePoint } }
 
 -- Bowl pressed into the ground: `depth` studs at the centre, flat bottom over `flat` (0..1) of the radius.
-export type Basin = { x: number, z: number, rx: number, rz: number, rot: number, depth: number, flat: number }
+-- R11 `layout` (on a basin, a flat or a ramp): "open" = only the open-world layout builds it, "closed" = only the map
+-- without it (the frozen engine of the tests keeps its heights where a world model reshaped the open world's ground;
+-- Logic/RegionTerrain `open`); nil = both.
+export type Layout = "open" | "closed"
+
+export type Basin = {
+	x: number,
+	z: number,
+	rx: number,
+	rz: number,
+	rot: number,
+	depth: number,
+	flat: number,
+	layout: Layout?,
+}
 
 -- Island of a marsh: dry ground `h` studs over the marsh water inside radius `r` (edge blends over 10 studs).
 export type Island = { x: number, z: number, r: number, h: number }
@@ -83,10 +97,10 @@ export type Marsh = {
 
 -- Flattened place (portals, cave mouths, respawn points, buildings): radius `r`, edge blend, height `y` (default
 -- the ground there).
-export type Flat = { x: number, z: number, r: number, blend: number, y: number? }
+export type Flat = { x: number, z: number, r: number, blend: number, y: number?, layout: Layout? }
 
 -- Path with its own height: points { x, z, y? } (y = nil: the ground there before the ramp).
-export type Ramp = { w: number, pts: { { number } } }
+export type Ramp = { w: number, pts: { { number } }, layout: Layout? }
 
 -- Bridge or ford where a road crosses a stream (hint by position).
 export type Crossing = { x: number, z: number, kind: "stone" | "wood" | "ford" }
