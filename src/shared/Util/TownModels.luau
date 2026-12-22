@@ -175,6 +175,18 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 					parent
 				)
 			end
+		elseif c.kind == "truss" then
+			-- R13: a climbable ladder or scaffold post (the old quarry's): an invisible TrussPart over the box (a truss
+			-- is square across, 2 studs a side; its height a whole number of 2-stud segments)
+			local x0, x1, y0, y1, z0, z1 = c.x[1], c.x[2], c.y[1], c.y[2], c.z[1], c.z[2]
+			local centre = pos({ (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 })
+			solid(
+				"Climb",
+				Vector3.new(2, math.max(2, z1 - z0), 2),
+				frame * CFrame.new(centre) * CFrame.Angles(0, math.rad(c.yaw or 0), 0),
+				parent,
+				"TrussPart"
+			)
 		elseif c.kind == "cyl" then
 			local part: Part = solid(
 				"Collide",

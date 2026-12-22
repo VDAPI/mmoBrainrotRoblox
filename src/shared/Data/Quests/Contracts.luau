@@ -161,7 +161,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_diggings",
-		objectives = { { type = "kill", n = 7, monster = "goblinScout", area = "meadows_diggings" } },
+		objectives = { { type = "kill", n = 8, monster = "goblinScout", area = "meadows_diggings" } },
 		reward = { exp = 2274, gold = 64, marks = 3 },
 	},
 	{
@@ -188,7 +188,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_diggings",
-		objectives = { { type = "kill", n = 16, monster = "koboldMiner", area = "meadows_diggings" } },
+		objectives = { { type = "kill", n = 15, monster = "koboldMiner", area = "meadows_diggings" } },
 		reward = { exp = 3575, gold = 76, marks = 3 },
 	},
 	{
@@ -242,7 +242,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 18, monster = "blackBear", area = "duskwood_werethicket" } },
+		objectives = { { type = "kill", n = 16, monster = "blackBear", area = "duskwood_werethicket" } },
 		reward = {
 			exp = 7007,
 			gold = 100,
@@ -265,7 +265,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 19, monster = "blackBear", area = "duskwood_werethicket" } },
+		objectives = { { type = "kill", n = 16, monster = "blackBear", area = "duskwood_werethicket" } },
 		reward = { exp = 8392, gold = 108, marks = 4 },
 	},
 	{
@@ -292,7 +292,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 19, monster = "blackBear", area = "duskwood_werethicket" } },
+		objectives = { { type = "kill", n = 17, monster = "blackBear", area = "duskwood_werethicket" } },
 		reward = { exp = 10689, gold = 120, marks = 4 },
 	},
 	{

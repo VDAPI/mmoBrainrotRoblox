@@ -2,6 +2,8 @@
 -- Old Quarry dressing (S26): scaffolds against the terrace walls, rails with ore carts on the first terrace, heaps
 -- of copper and iron ore, small green kobold lanterns, three boarded tunnel mouths (the quest anchors tunnel_1..3
 -- stand in front of them), a winch on the rim and the miner's shed. Pure.
+-- R13: the old quarry's model (Data/WorldModels old_quarry) stands for the scaffolds, rails, heaps, lanterns, the winch
+-- and the first tunnel (its adit); the other two tunnels stand against its lowest face, the miner's shed stays.
 
 local Areas = require("../../Data/Areas/meadows")
 local AreaTypes = require("../../Data/Areas/Types")
@@ -200,9 +202,11 @@ function Quarry.all(out: { Build })
 	Kit.circle("quarry", Q.x, Q.z, (Q.rx + Q.rz) / 2)
 	Kit.circle("quarryMid", Q.x, Q.z, (Q.rx + Q.rz) / 2 * 0.8)
 	Kit.circle("quarryDeep", Q.x, Q.z, (Q.rx + Q.rz) / 2 * 0.53)
-	for i, a in (Areas.questAnchors or {}) :: { AreaTypes.QuestAnchor } do
+	-- R13: each named after its anchor (QuarryTunnel_1 at tunnel_1: the old quarry's model stands for the first, its
+	-- adit; Data/WorldModels old_quarry)
+	for _, a in (Areas.questAnchors or {}) :: { AreaTypes.QuestAnchor } do
 		if string.sub(a.id, 1, 7) == "tunnel_" then
-			tunnel(out, i, a.x, a.z)
+			tunnel(out, assert(tonumber(string.sub(a.id, 8)), a.id), a.x, a.z)
 		end
 	end
 	-- scaffolds on the outer wall (first terrace) and the inner wall (second terrace)

@@ -25,8 +25,11 @@ local SITES: { [string]: Site } = {
 	stonecircle = { x = -340, z = -150, rot = 0 }, -- on the Wolf Hills ridge
 	mill = { x = 40, z = -150, rot = 200 }, -- burnt post mill on Crow Field
 	wagon = { x = 172, z = 262, rot = 30 }, -- wrecked merchant wagon by the merchant road
+	-- R13: the Merchants' Waystation (Data/WorldModels merchant_waystation): the yard's middle by the campfire, the inn
+	-- north-west of it, the merchant road along its south-east kerb
+	waystation = { x = 111, z = 311, rot = 322 },
 	banditCamp = { x = 350, z = 470, rot = 0 },
-	quarry = { x = 560, z = -120, rot = 0 }, -- centre of the Old Quarry pit
+	quarry = { x = 560, z = -120, rot = 0 }, -- centre of the Old Quarry pit (R13: of its model's floor and horseshoe)
 	minerShed = { x = 462, z = -206, rot = 50 }, -- miner's shed on the quarry rim
 	goblinCamp = { x = 665, z = -410, rot = 0 },
 	hunterCamp = { x = 618, z = 376, rot = 330 }, -- hunter's camp on the plateau south of Bear Ravine
@@ -66,11 +69,13 @@ end
 
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("shrine_candles", SITES.shrine, 2.5, 0, 1.5),
-	-- the farm fence: corners of the vegetable plot east of the yard
-	{ id = "fence_1", x = -621, z = -214 },
-	{ id = "fence_2", x = -621, z = -176 },
-	{ id = "fence_3", x = -601, z = -176 },
-	{ id = "fence_4", x = -601, z = -214 },
+	-- the farm fence: corners of the vegetable plot (R13: the meadow farm model's garden west of the yard, Data/WorldModels
+	-- meadow_farm, Blender x -51..-31, y -20..18, each 1.5 studs out past its corner post; its torn stretch on the
+	-- north side between fence_1 and fence_4)
+	{ id = "fence_1", x = -704.5, z = -215.5 },
+	{ id = "fence_2", x = -704.5, z = -174.5 },
+	{ id = "fence_3", x = -681.5, z = -174.5 },
+	{ id = "fence_4", x = -681.5, z = -215.5 },
 	{ id = "net_shore", x = -496, z = 414 }, -- R09: on the Fisher's Haven's shore, off its cottage
 	{ id = "logpile_1", x = 120, z = -440 },
 	{ id = "logpile_2", x = 116, z = -470 },
@@ -80,9 +85,11 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("mill_ruin", SITES.mill, 9, 0, 1),
 	anchor("wagon_goods", SITES.wagon, 6, 180, 1),
 	-- boarded tunnels in the wall between the first and the second terrace of the quarry (World/Meadows)
-	{ id = "tunnel_1", x = 620, z = -176 },
-	{ id = "tunnel_2", x = 647, z = -95 },
-	{ id = "tunnel_3", x = 480, z = -84 },
+	-- R13: in the old quarry model's floor (Data/WorldModels old_quarry): the first before its adit (Blender (4.3, 30)),
+	-- the other two boarded mouths against its lowest face west and east of it (Logic/MeadowsGen/Quarry)
+	{ id = "tunnel_1", x = 582, z = -115.7 },
+	{ id = "tunnel_2", x = 584.2, z = -125.2 },
+	{ id = "tunnel_3", x = 582.5, z = -107.8 },
 	-- R08: before the totem (Logic/MeadowsGen/Camps GOBLIN_TOTEM), on the yard of the goblin camp's model
 	{ id = "totem_goblin", x = SITES.goblinCamp.x + 2.8, z = SITES.goblinCamp.z - 8.8, y = 2 },
 	{ id = "bear_den", x = 700, z = 470 },
@@ -102,12 +109,13 @@ local function avoidSpots(): { Types.Circle }
 		-- respawn points
 		{ x = -700, z = 30, r = 40 },
 		{ x = -60, z = -250, r = 35 },
-		{ x = 120, z = 300, r = 35 },
+		-- (R13: the one at (120, 300) in the merchants' waystation's yard: its circle below)
 		{ x = 395, z = -150, r = 35 },
 		{ x = 680, z = 322, r = 35 },
 		-- buildings and landmarks
 		{ x = SITES.shrine.x, z = SITES.shrine.z, r = 30 },
-		{ x = SITES.farm.x, z = SITES.farm.z, r = 58 },
+		-- R13: the meadow farm's model (Data/WorldModels meadow_farm) reaches ~70 from its yard: its fields and orchard
+		{ x = SITES.farm.x, z = SITES.farm.z, r = 80 },
 		-- R09: the Fisher's Haven (its cottages and yard; the jetty)
 		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 64 },
 		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
@@ -119,6 +127,10 @@ local function avoidSpots(): { Types.Circle }
 		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach ~76 / ~80 studs from their sites
 		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 78 },
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
+		-- R13: the old quarry's model (Data/WorldModels old_quarry, the diggings' camp): its horseshoe and the mouth
+		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },
+		-- R13: the merchants' waystation (Data/WorldModels merchant_waystation; the respawn point in its yard)
+		{ x = SITES.waystation.x, z = SITES.waystation.z, r = 66 },
 		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 84 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },

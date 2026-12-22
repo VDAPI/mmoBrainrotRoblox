@@ -62,7 +62,13 @@ local GROUNDS: { [string]: Ground } = {
 		-- road 1 = the merchant road, road 4 = the way south to the Smugglers' Hideout (Data/Areas meadows roads)
 		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
 	},
-	meadows_diggings = { groups = 7, sizes = SMALL },
+	meadows_diggings = {
+		groups = 7,
+		sizes = SMALL,
+		-- R13: the kobolds' camp group on the old quarry model's floor (Data/WorldModels old_quarry: its plaza, Blender
+		-- (1, -10), 18 studs west of the pit's middle)
+		camp = { kind = "koboldMiner", sizes = SMALL, at = "quarry", dx = -18, dz = 1 },
+	},
 	meadows_goblincamp = {
 		groups = 9,
 		sizes = BIG,

@@ -11,6 +11,7 @@ local Nature = require("./Nature")
 local Outside = require("../TownGen/Outside")
 local Palette = require("../TownGen/Palette")
 local Parts = require("../TownGen/Parts")
+local Shape = require("../../Data/Terrain/meadows")
 local TerrainLayers = require("../TerrainLayers")
 
 local o = Kit.o
@@ -740,7 +741,8 @@ end
 local function quarryCrane(out: { Build })
 	local q = sites.quarry
 	local a = math.rad(45)
-	local x, z = q.x + math.sin(a) * 122 * 1.1, q.z - math.cos(a) * 96 * 1.1
+	-- R13: just outside the old quarry model's rim (Data/Terrain/meadows quarry: the model's outline)
+	local x, z = q.x + math.sin(a) * Shape.quarry.rx * 1.12, q.z - math.cos(a) * Shape.quarry.rz * 1.12
 	local b = Kit.build("QuarryCrane", "quarry", x, z, 135) -- local -Z toward the pit
 	local bp = b.bp
 	local wood = Kit.timber

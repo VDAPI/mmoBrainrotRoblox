@@ -75,7 +75,9 @@ local SPOTS: { Spot } = {
 	spot("placSwiatynny", "city", -117, 68, 0),
 	-- the regions: by the respawn camps (Data/Terrain respawns, the Meadows' in Data/Terrain/meadows flats)
 	spot("meadowsGate", "meadows", -700, 40, 0),
-	spot("meadowsTrail", "meadows", 120, 310, 0),
+	-- R13: on the merchants' waystation's open yard south-east of the respawn point (Data/WorldModels
+	-- merchant_waystation: by (120, 310) the caravan's wagon stood in its campfire's ring and benches)
+	spot("meadowsTrail", "meadows", 131, 284, 0),
 	spot("meadowsDiggings", "meadows", 395, -140, 0),
 	spot("duskwoodGate", "duskwood", -700, 62, 0),
 	spot("duskwoodMarsh", "duskwood", 112, 94, 0),

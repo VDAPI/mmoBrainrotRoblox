@@ -38,7 +38,9 @@ local flats: { Types.Flat } = {
 	{ x = -900, z = 0, r = 18, blend = 24 }, -- Meadows portal
 	{ x = -900, z = 166, r = 18, blend = 24 }, -- city portal
 	{ x = 856, z = -856, r = 18, blend = 24 }, -- Ashen portal
-	{ x = -420, z = -745, r = 24, blend = 22 }, -- Wolf Den
+	-- Wolf Den (R13: the cave cliff's courtyard before its mouth, Data/WorldModels cave_cliff: the model's floor level,
+	-- the mouth's old height)
+	{ x = -420, z = -712, r = 58, blend = 18, y = 9 },
 	{ x = 180, z = -745, r = 24, blend = 22 }, -- Cultists' Barrow
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
@@ -104,11 +106,16 @@ local rim = {
 		{ -610, -445 },
 		{ -525, -525 },
 		{ -500, -630 },
-		{ -490, -715 },
-		-- the Wolf Den at the cliff foot
-		{ -470, -774 },
+		-- the Wolf Den at the cliff foot (R13: the edge behind the cave cliff model's arc, its wings round to the courtyard,
+		-- Data/WorldModels cave_cliff)
+		{ -512, -700 },
+		{ -500, -736 },
+		{ -470, -752 },
+		{ -445, -762 },
 		{ -420, -765 },
-		{ -370, -774 },
+		{ -395, -762 },
+		{ -370, -752 },
+		{ -340, -736 },
 		-- north: a gully past the ruins
 		{ -310, -830 },
 		{ -250, -870 },
@@ -194,7 +201,7 @@ local rim = {
 		{ -900, 0, 90 },
 		{ -900, 166, 90 },
 		{ 856, -856, 90 },
-		{ -420, -752, 70, 6 },
+		{ -420, -752, 100, 6 }, -- R13: round the cave cliff model's wings
 		{ 180, -752, 70, 6 },
 		{ 758, 0, 70, 6 },
 	},

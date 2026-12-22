@@ -269,6 +269,19 @@ fosa w terenie, `ash_dry_fountain` przy fontannie modelu, wypłaszczenie tylko w
 (nowe pole `throughRoads`, `deck` dla chodzonych tarasów); `wayShrine` na tarczy kręgu (398, −60) z celem zadania
 i Jorundem, strażnik pod schronieniem; zastępuje `wayShrine` i `CrookedSign`, szubienica i jej miejsce usunięte;
 trzy punkty zamrożonych wysokości Mrocznej Puszczy przemierzone). 15 obozów, 41 wpisów; przybycia regenerowane.
+**R13 (2026-12-22, noc/r13):** Stare Wyrobisko v02 (`world_old_quarry_01`, Szepczące Łąki, obóz `meadows_diggings`,
+wylot (552, −120) rot 90 na dnie −12.5; dół `Shape.quarry` to obrys modelu z jednym dnem, grunt przy krawędzi tak
+wysoki jak krawędź modelu (nowe pole `rim` z `hold`/`fade`, pagór h 36 za podkową), rampa 2 schodzi na dno przed
+wylotem, rampy 3 i 4 usunięte; zastępuje rusztowania, tory, rudę, latarnie koboldów, kołowrót i `QuarryTunnel_1`
+(sztolnie nazwane po kotwicach), `tunnel_1` przed sztolnią modelu, `tunnel_2`/`tunnel_3` pod najniższym licem;
+drabiny i słupy rusztowań jako `TrussPart` (nowy rodzaj kolizji `truss`); grupa koboldów na dnie
+(`Data/MeadowsGrounds`); żyły rudy wokół wyrobiska); Urwisko z Jaskinią (`world_cave_cliff_01`, Mroczna Puszcza,
+Wilcza Nora (−420, −745) rot 180, obóz wilkołaków `duskwood_werethicket` (prostokąt do Nory) na dziedzińcu; zastępuje
+`WolfDen`, czarna zasłona wyrzucona, korytarz jaskini zaczyna się w wylocie; dziedziniec płaski, krawędź mapy obchodzi
+łuk od tyłu); Farma na Łąkach (`world_meadow_farm_01`, (−652, −196) rot 180; zastępuje dom, stodołę, podwórze
+i `TornWattle`; płot `fence_1..4` na narożnikach ogrodu modelu, owce na skoszonej łące); Postój Kupców
+(`world_merchant_waystation_01`, Kupiecki Trakt (111, 311) rot 322, nowe miejsce `waystation`, punkt odrodzenia
+(120, 300) na placu). 17 obozów, 45 wpisów.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

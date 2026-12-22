@@ -187,3 +187,42 @@ fosa ruin) robią się tylko z plikiem. Droga do ruin idzie przez most i bramę 
 rozstaju (główna i do wioski) spotykają się przy totemie. Grupy (impy ognia) stoją na rynku ruin.
 Kapliczka (cel zadania), Jorund i strażnik stoją w modelu rozstaju: bez pliku na gołym terenie
 (trzeba wgrać ten plik razem z resztą).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, R13: Stare Wyrobisko, Urwisko z Jaskinią, Farma na Łąkach, Postój Kupców)
+
+Import 3D w Studio (wszystkie naraz; każdy poniżej 30 tys. trójkątów, siatki połączone po
+materiale, każda poniżej limitu jednej siatki, bez dzielenia):
+  world_old_quarry_01.glb       Stare Wyrobisko v02 (Szepczące Łąki, Wykopaliska): podkowa
+                                czterech tarasów z ciętego kamienia i dzikie urwisko z nawisami,
+                                ostroga, strumyk z kaskadą, sztolnia z wózkami i torem, trzy
+                                rusztowania, rampa, 7 drabin, chata robotnika, latarnie;
+                                29 700 trójkątów, 45 siatek
+  world_cave_cliff_01.glb       Urwisko z Jaskinią (Mroczna Puszcza, Wilcza Nora): łupkowe urwisko
+                                łukiem wokół dziedzińca, ogromny wylot jaskini (bez czarnej
+                                zasłony: korytarz jaskini idzie dalej w teren), trzy drzewa na
+                                koronie, korzenie, mech, grzyby i kryształy, resztki palisady,
+                                strumień; 25 152 trójkąty, 39 siatek
+  world_meadow_farm_01.glb      Farma na Łąkach (Szepczące Łąki, farma Bartosza): dom, stodoła,
+                                spichlerz, kurnik i chlew, podwórze ze studnią, ogród z płotem,
+                                pola pszenicy i skoszona łąka, sad z pasieką, kąt szkód, dym
+                                z komina; 25 966 trójkątów, 72 siatki
+  world_merchant_waystation_01.glb  Postój Kupców (Szepczące Łąki, Kupiecki Trakt): karczma
+                                z piętrem, drewutnia, dwa wozy kupców, kramy, koniowiąz z końmi,
+                                zagroda, ognisko, ławy i stoły, kamień milowy, drogowskaz,
+                                latarnie, dym z komina; 26 464 trójkąty, 74 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu. Bez plików zostają zastępcze: rusztowania, tory, kupki rudy, latarnie
+koboldów, kołowrót i pierwsza zabita sztolnia w wyrobisku; dąb z korzeniami nad Wilczą Norą;
+dom, stodoła i podwórze farmy (z zagrodą owiec i ogródkiem). Teren jest zmieniony z plikiem i bez:
+wyrobisko to jedno dno na -12.5 pod całym modelem, wokół krawędź tak wysoka jak krawędź modelu
+(z tyłu pagór do +36, wylot na zachód łagodnym stokiem), rampa z drogi bandytów schodzi na dno
+przed wylotem, dwie stare rampy wokół tarasów zniknęły; dziedziniec przed Wilczą Norą jest płaski,
+a skała krawędzi mapy obchodzi łuk urwiska od tyłu; farma i postój stoją na płaskim. Drabiny
+i słupy rusztowań w wyrobisku mają niewidoczne TrussPart (da się po nich wspinać). Dwie pozostałe
+zabite sztolnie (zadanie z koboldami) stoją pod najniższym licem modelu, pierwsza przy sztolni
+modelu; płot do naprawy (zadanie Bartosza) to narożniki ogrodu modelu, na zachód od podwórza; owce
+pasą się na skoszonej łące. Punkt odrodzenia przy trakcie jest na placu postoju, przy ognisku.
+Grupy: koboldy na dnie wyrobiska, wilkołaki na dziedzińcu Wilczej Nory. Wejście do Nory działa
+jak dotąd (korytarz jaskini zaczyna się w wylocie modelu).
