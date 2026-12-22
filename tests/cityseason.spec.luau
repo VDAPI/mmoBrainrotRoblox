@@ -146,7 +146,8 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 			-- R06 (plan B, 2.2x the area): the outskirts' orchards in clumps (docs/miasto/tools/extras.py)
 			-- 2026-12-16 (Studio review): the smaller Mage's Pond and its rock leave room for six more (docs/DECYZJE.md)
 			-- 2026-12-17 (R07): three gave way to the Champions' Square beside the arena (docs/miasto/tools/plan.py)
-			expect(orchards).toBe(49)
+			-- 2026-12-22 (R16): two gave way to the Trial Yard of the warriors (g015, g027)
+			expect(orchards).toBe(47)
 			for _, p in points do
 				expect(p.y > ground(p.x, p.z)).toBe(true)
 			end

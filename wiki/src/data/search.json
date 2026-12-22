@@ -1073,7 +1073,7 @@
     {"id":"skeletonGuard","key":"szkielet straznik skeleton guard","level":38,"name":{"en":"Skeleton Guard","pl":"Szkielet Strażnik"},"type":"monster"},
     {"id":"specter","key":"upior specter","level":38,"name":{"en":"Specter","pl":"Upiór"},"type":"monster"},
     {"id":"necromancer","key":"nekromanta necromancer","level":38,"name":{"en":"Necromancer","pl":"Nekromanta"},"type":"monster"},
-    {"id":"blackBear","key":"czarny niedzwiedz black bear","level":20,"name":{"en":"Black Bear","pl":"Czarny Niedźwiedź"},"type":"monster"},
+    {"id":"blackBear","key":"czarny niedzwiedz black bear","level":21,"name":{"en":"Black Bear","pl":"Czarny Niedźwiedź"},"type":"monster"},
     {"id":"ghoul","key":"ghul ghoul","level":21,"name":{"en":"Ghoul","pl":"Ghul"},"type":"monster"},
     {"id":"bogSerpent","key":"bagienny waz bog serpent","level":29,"name":{"en":"Bog Serpent","pl":"Bagienny Wąż"},"type":"monster"},
     {"id":"marshWitch","key":"wiedzma mokradel marsh witch","level":36,"name":{"en":"Marsh Witch","pl":"Wiedźma Mokradeł"},"type":"monster"},

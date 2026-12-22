@@ -52,6 +52,8 @@ R14 (2026-12-22): the generic `city_scriptorium_01=art/zespol/miasto/skryptorium
 and the kit `city_stallsign_<key>_01=art/zespol/miasto/szyldy/v3_<key>.glb` (out dir art/zespol/miasto/do_importu).
 R15 (2026-12-22): the generic `city_wagonstation_01=art/zespol/miasto/stacja-wozow` (v3.glb; out dir
 art/zespol/miasto/do_importu).
+R16 (2026-12-22): the generic `city_trainingyard_01=art/zespol/miasto/plac-proby` (v5.glb; out dir
+art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1472,6 +1474,37 @@ SPECS = {
         # Zoran 0.7 further out than WPISY's (8.0, -8.9): a body's width off the ramp's foot (y -7)
         'npcs': {'stablemaster': ((8.0, -9.6, 0), (8.0, -20.0))},
         'sign': (-12.0, -16.0, 0), 'arrive': (4.0, -17.0, 0),
+    },
+    # 2026-12-22, round miasto-R16 (owner 100): the Trial Yard (miasto.plac-proby v5) of the warriors by the Courtyard of
+    # the Iron Oath: the gate between two stone pillars and two watch turrets (Blender -Y, 10.6 wide), the octagonal
+    # duel platform (2.2 high, four steps), the obstacle track (-X: hurdles, stumps, the ditch with its beam, the
+    # climbing wall), the charge lane with four quintains (+X), eight straw dummies, the stands and the palisade at the
+    # back. An open yard, walked all over. The sand is the floor 0 (hand boxes: the city's ground lies 0.3 under it, so
+    # neither shows through the other); the platform and its steps are hand pieces too (the 0.5 grid gives 2.0 and
+    # stairs a Humanoid reads as walls). The straw, the banners, the ropes, the shields and the helmets do not
+    # collide. Lights: the two fire baskets by the platform's steps (WPISY v5). No NPC.
+    'city_trainingyard_01': {
+        'label': 'miasto.plac-proby v5', 'glb': 'v5.glb', 'hide': [], 'cap': 12,
+        'ground': (-26, -24, 26, 24),
+        'groundfn': lambda x, y: -0.8 if -21.0 < x < -16.0 and -1.5 < y < 11.5 else -0.3, 'under': 0, 'walls': True,
+        'nocollide': ('sloma', 'stal', 'sztandar', 'tarcza', 'ogien', 'zar_', 'zaciek', 'fuga', 'zloto', 'metal',
+                      'piasek', 'ziemia', 'plyty', 'bloto'),
+        'lights': [point((-5.6, -7.47, 5.2), 16, 1.6, FIRE), point((5.6, -7.47, 5.2), 16, 1.6, FIRE)],
+        'core': [(-25.0, -23.4, 25.0, 24.4)],
+        'add': [
+            # the yard's floor (0) round the ditch (x -19.6..-17.4, y -1..11), the ditch's bottom (-0.6)
+            lambda deep: box((-24.5, 24.5), (-22.0, -1.0), (deep, 0)),
+            lambda deep: box((-24.5, 24.5), (11.0, 22.0), (deep, 0)),
+            lambda deep: box((-24.5, -19.6), (-1.0, 11.0), (deep, 0)),
+            lambda deep: box((-17.4, 24.5), (-1.0, 11.0), (deep, 0)),
+            lambda deep: box((-19.6, -17.4), (-1.0, 11.0), (deep, -0.6)),
+            # the duel platform: the octagon (its middle (0, 4.6), 17.74 between the walls) as four turned boxes
+            *[(lambda yaw: lambda deep: box((-3.68, 3.68), (4.6 - 8.87, 4.6 + 8.87), (deep, 2.25), yaw))(a)
+              for a in (0, 45, 90, 135)],
+            # its steps (y -8.07..-4.6, 0.45 each): a ramp over their noses
+            lambda deep: ramp((-3.3, 3.3), (-9.07, -4.57), (0, 2.25), deep),
+        ],
+        'sign': (12.0, -27.5, -0.1), 'arrive': (0, -27.5, -0.1),
     },
 }
 

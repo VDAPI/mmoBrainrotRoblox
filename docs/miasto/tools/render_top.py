@@ -41,7 +41,7 @@ def poly(pts, fill=None, outline=None, width=1):
 d.line([px(x, z) for x, z in P.WALL + [P.WALL[0]]], fill=(70, 60, 60), width=int(4 * S))
 for g in E.GARDENS:
     poly(g["poly"], fill=(80, 140, 60, 90))
-for st in P.STREETS:
+for st in P.STREETS + P.POST_STREETS:
     col = {"main": (200, 190, 170), "lane": (175, 170, 160), "alley": (150, 130, 100)}[st["kind"]]
     d.line([px(x, z) for x, z in st["pts"]], fill=col, width=max(1, int(st["w"] * S)))
 for sq in P.SQUARES:

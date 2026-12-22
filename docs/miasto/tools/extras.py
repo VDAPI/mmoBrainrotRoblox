@@ -753,10 +753,23 @@ def greens():
 
 GREENS = greens()
 
+CLIP_MIN, CLIP_WIDE = 150, 8  # R16: the smallest garden a cut leaves, and how wide it must be somewhere
 # 2026-12-22 (R15): the `post` models (plan._POST_ZONE) come last: the gardens, fillers and greens in their way are
 # dropped (their ids stay unused), every other one stays where the shared RNG laid it
 if not P._POST_ZONE.is_empty:
     _post_avoid = P._POST_ZONE.buffer(1)
+    # R16: a garden in the way of a `clip` model or its walk is cut back to it (its largest piece, id, kind and seed kept)
+    # when enough of it is left: no bare grass round the Trial Yard
+    for _g in GARDENS:
+        if not _g["_p"].intersects(P._CLIP_ZONE):
+            continue
+        _left = _g["_p"].difference(P._CLIP_ZONE.buffer(1, join_style=2))
+        _left = _left.buffer(-1.5, join_style=2).buffer(1.5, join_style=2)  # no slivers along the yard
+        _left = max(_left.geoms, key=lambda q: q.area) if hasattr(_left, "geoms") else _left
+        _left = Polygon(_left.exterior).simplify(1).buffer(0) if not _left.is_empty else _left
+        if _left.area >= CLIP_MIN and not _left.buffer(-CLIP_WIDE / 2).is_empty and not _left.intersects(P._POST_ZONE):
+            _pts = [(round(x, 1), round(z, 1)) for x, z in list(_left.exterior.coords)[:-1]]
+            _g.update(poly=_pts, area=round(_left.area), _p=_left)
     GARDENS = [g for g in GARDENS if not g["_p"].intersects(P._POST_ZONE)]
     _kept = {g["id"] for g in GARDENS}
     FILLERS = [f for f in FILLERS if f["garden"] in _kept and Point(f["x"], f["z"]).distance(_post_avoid) > FILL_REACH]

@@ -18206,3 +18206,12 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   regen: w `city.luau` zmienione tylko działki h012 (w 16 → 15) i h096 (w 18 → 17,5), reszta miasta bez zmian.
 - `Logic/TownGen/Parts.fence`: skarpy i dołki; g139, g157, g042 bez przęsła na skarpie, g029 i g057 niżej.
 - Testy: `townaudit.spec` (płot na skarpie i nad dołkiem, okapy domów w rzędzie nie wchodzą w sąsiada).
+
+## 2026-12-22 miasto R16: Plac Próby wojownika
+- Sztuka `art/zespol/miasto/plac-proby/` (`build.py`, `v5.glb`, `WPISY.md`); `tools/kit/town_models.py` SPEC
+  `city_trainingyard_01` → `Data/Town/Models/city_trainingyard_01.luau`, `Data/Town/init` (GEO), `models_geo.json`; paczka
+  `art/zespol/miasto/do_importu/` (`city_trainingyard_01.glb` z `__ref` + `CO-WGRAC-miasto-R16.txt`, R15 zostaje).
+- Plan: `plan.py` (`placProby` z `late` + `post` + `clip`, `POST_STREETS`, `WELLS_MOVED`), `extras.py` (przycinanie
+  ogrodów), `export.py`, `render_top.py`; regen: jedna latarnia więcej, jedna przesunięta o 6, reszta miasta bez zmian.
+- Grunt 0,3 pod piaskiem (rów toru 0,8), kosze ognia jako dwa światła `lamp`. Testy: `townmodels.spec` (R16). Audyt
+  statyczny miasta bez nowych znalezisk.

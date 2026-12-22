@@ -458,6 +458,12 @@ MODELS = [
     # greens stay as they were laid, the ones in its way dropped.
     dict(id="stacja", model="city_wagonstation_01", x=385, z=92, rot=0, blend=6, late=True, post=True,
          note="the Wagon Station beside the Stable under the Horseshoe, its gate north to Karczemna"),
+    # 2026-12-22 (R16, owner 100): the Trial Yard of the warriors (miasto.plac-proby v5) on the level of the upper town
+    # south-west of the Courtyard of the Iron Oath, its gate east, a walk (POST_STREETS) to Rycerska at the foot of the
+    # Courtyard's stairs. NPC-MIEJSCA's terrace (-235, -262) holds Trakt Wawozu and its houses in plan B. No lot in its
+    # way; `clip`: the gardens it touches are cut back to it, the scraps dropped.
+    dict(id="placProby", model="city_trainingyard_01", x=-400, z=-104, rot=270, blend=6, late=True, post=True,
+         clip=True, noSign=True, note="the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska"),
 ]
 MODEL = {m["id"]: m for m in MODELS}
 for _m in MODELS:
@@ -546,6 +552,11 @@ STREETS = [
     dict(id="schodyPlacu", name="Schody Placu", pts=[(-236, 4), (-236, 41), (-268, 44)], w=7, kind="alley"),
 ]
 STREET = {s["id"]: s for s in STREETS}
+# 2026-12-22 (R16): walks to the `post` models, exported with the streets but laid after the lots, gardens, fillers and
+# greens (the ones in their way cut or dropped by extras.py), so the rest of the city stays as it was
+POST_STREETS = [
+    dict(id="dojsciePlacuProby", name="Dojście", pts=[(-376, -104), (-360, -108), (-340, -119)], w=7, kind="alley"),
+]
 
 # Bridges (generator decks until the Blender bridges come): y1 / y2 = deck height at the local -Z / +Z end (west /
 # east for rot 90). Lengths, widths and abutment heights of WPISY.md (Kupiecki 18 wide by the spawn, UKLAD §6).
@@ -746,6 +757,9 @@ MAGE_BOULDERS = _boulders()
 
 FOUNTAIN = (176, 20)  # R09: the Founder's Monument stands here (MODELS `pomnik`); the generator's fountain is its fallback
 WELLS = [(300, 180), (-300, 110), (-200, 260), (-380, -110), (104, 292), (238, 100)]
+# 2026-12-22 (R16): the well of the upper town's west stood where the Trial Yard's gate is now: exported beside its walk
+# (the gardens, fillers and greens are still laid round the old place, so the rest of the city stays)
+WELLS_MOVED = {(-380, -110): (-362, -118)}
 
 # 2026-12-16 (Studio, plan B: the Rynek was a bare plain of sand before the spawn): its paving in three tones (the
 # square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska;
@@ -962,6 +976,11 @@ _LATE_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("late
 # without them and drops the ones in their way), so the shared filler / green RNG keeps the rest of the city
 _POST_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("post")]
                          + [m["grid_poly"] for m in MODELS if m.get("post")])
+# R16: the part of the zone where the gardens are cut back instead of dropped (`clip` models and the POST_STREETS)
+_CLIP_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("clip")]
+                         + [m["grid_poly"] for m in MODELS if m.get("clip")]
+                         + [street_poly(st, 1.5) for st in POST_STREETS])
+_POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
 LOTS = [l for l in generate_lots()
         if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_LATE_ZONE)
         and not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_POST_ZONE)]

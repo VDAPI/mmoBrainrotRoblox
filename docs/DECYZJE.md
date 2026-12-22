@@ -8345,3 +8345,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wysuniętych pięter i okapu (`foot` 17,5 zamiast parteru 16), dom narożny traci bok od sąsiada na gotowym planie
   (`plan.LOT_TRIM`, ogrody i zieleń kładzione po `LOTS_LAID`). Płot ogrodu: brak przęsła na skarpie (uskok > 4,2),
   nad dołkiem przęsło schodzi do gruntu (`Parts.FENCE_RISE`, `FENCE_DIP`).
+- 2026-12-22 miasto R16: Plac Próby `city_trainingyard_01` (art v5, ocena 100, 50 x 48 bez zmniejszania) na (-400; -104),
+  na płd.-zach. od Dziedzińca Żelaznej Przysięgi, brama na wsch.; taras (-235; -262) z NPC-MIEJSCA zajmuje w planie B Trakt
+  Wąwozu z domami. Bez usuwania domów. Dojście do Rycerskiej = `POST_STREETS` planu (ulice dokładane po zabudowie), flaga
+  `clip`: ogrody przy placu przycięte (g014, g016, g028, g041), resztki odpadają (g015, g027), studnia z bramy placu obok
+  dojścia (`WELLS_MOVED`, -362; -118). Podłoga, podest i stopnie to ręczne kolizje, bez NPC i bez szyldu.
