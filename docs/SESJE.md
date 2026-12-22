@@ -18216,3 +18216,20 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Grunt 0,3 pod piaskiem (rów toru 0,8), kosze ognia jako dwa światła `lamp`. Testy: `townmodels.spec` (R16). Audyt
   statyczny miasta bez nowych znalezisk.
 - Potem: tabliczki Placu Próby i Domu Kompanii (`signpost`, klucz `town.sign.placProby`, test w `townsigns.spec`).
+
+## 2026-12-22 postac D1: żywy podgląd zwierzaka (`postac.pet_podglad` v1)
+- `Anim/PetActor` (żywy zwierzak w dowolnym `ViewportFrame`: `PetRig`, oddech, mruganie, siad, skrzydła; `closeUp` = kamera
+  do zwierzaka i z powrotem), `Components/PetPreview` (samodzielny podgląd `whole` / `bust`, PNG przy `Icon`, glif bez
+  modelu), `Logic/PetFrame` (kadr). Praca klatkowa stoi, gdy podglądu nie widać, a znika ze scope okna.
+- Podpięte: garderoba (zakładka zwierzaków: z bliska, postać z tyłu; inne zakładki: żywy obok postaci), okno zwierzaka
+  (głowa zamiast glifu, na telefonie PNG, gdy jest). `PreviewTurn`: `Buttons`, `Spin`; `PreviewOrbit.fit`.
+- `Data/PetRigs` `scale` (psowate, sowa, duszek 1,5; kotek 1,4; smoczek 1,75; żaba 1,2), `PetMotion`, `PetRig`,
+  `CosmeticLook.skinnedPet` (`PetScale`, `PetSize`, `PetMiddle`), `PetController` i `PetWander` (`room`, `tuned`).
+- Testy: nowy `petframe.spec`; `petrigs.spec` w rozmiarze z gry (stopy na ziemi, krok, ten sam ruch w skali); `petwander`,
+  `previewturn`. Plansza bpy z tym samym kadrem: `art/zespol/postac/pet_podglad/`.
+- Bez Studio: nie sprawdzono w grze, m.in. czy `ViewportFrame` rusza kośćmi siatki (zwierzak stoi w `WorldModel`),
+  jasności, płynności na telefonie ani zderzeń większych zwierzaków z peleryną i terenem. Po drodze: nieużywana zmienna w
+  `townmodels.spec` (blokowała selene na `main`).
+- Scalenie do `main` (przegląd): w garderobie ten sam zwierzak w tym samym miejscu zostaje przy przebudowie podglądu
+  (`showPet`; konto zmienia się co chwilę i zwierzak wstawał od nowa), a kamera nie trzyma się usuniętego zwierzaka, gdy
+  podgląd nie ma postaci.

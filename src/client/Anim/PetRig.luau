@@ -13,6 +13,7 @@ local PetRig = {}
 export type Rig = {
 	motion: PetMotion.Instance,
 	bones: { [string]: Bone },
+	posed: QuadPose.Posed, -- the last frame (PetRig.jointAt)
 	flies: boolean, -- the motion leans and bobs a flyer itself
 }
 
@@ -48,16 +49,17 @@ function PetRig.new(pet: Model, seed: number): Rig?
 			parent = if parent and parent:IsA("Bone") then parent.Name else nil,
 		}
 	end
-	local motion = PetMotion.new(data, model, seed)
+	local motion = PetMotion.new(data, model, seed, pet:GetAttribute("PetScale") :: number?)
 	if not motion then
 		return nil
 	end
-	return { motion = motion, bones = byName, flies = PetMotion.flies(motion) }
+	return { motion = motion, bones = byName, posed = {}, flies = PetMotion.flies(motion) }
 end
 
 -- One frame: the motion's Transforms written to the bones.
 function PetRig.step(rig: Rig, input: PetMotion.Input)
 	local posed = PetMotion.step(rig.motion, input)
+	rig.posed = posed
 	for name, entry in posed do
 		local bone = rig.bones[name]
 		if bone and bone.Parent then
@@ -70,6 +72,12 @@ function PetRig.step(rig: Rig, input: PetMotion.Input)
 			bone.Transform = cf
 		end
 	end
+end
+
+-- Where a bone's joint is in the last frame, in the pet root's space (nil: no such bone).
+function PetRig.jointAt(rig: Rig, name: string): Vector3?
+	local at = PetMotion.jointAt(rig.motion, rig.posed, name)
+	return if at then Vector3.new(at[1], at[2], at[3]) else nil
 end
 
 return PetRig

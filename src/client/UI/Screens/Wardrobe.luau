@@ -41,6 +41,9 @@
 -- or trails: the aura, the trail and the weapon effect are drawn by Vfx/PreviewFx, and a tried-on gesture or level-up
 -- plays in the preview again and again ("Preview" plays it from the start) instead of on the character behind the
 -- window.
+-- D1 2026-12-22 ("I don't see a preview of the companions"): the pet beside the figure is alive (Anim/PetActor); on the
+-- pets' tab it stands in front of the figure and the camera goes close to it (PetActor.closeUp): there the player's
+-- hand turns the pet, the figure stays behind it for its size.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -67,6 +70,7 @@ local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
+local PetActor = require(script.Parent.Parent.Parent.Anim.PetActor)
 local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
 local PetProgress = require(ReplicatedStorage.Shared.Logic.PetProgress)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -122,6 +126,10 @@ local AREA_PC = GearLayout.area({ w = 1920, h = 1080 }, { w = 980, h = 640 }, fa
 local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
 local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
+-- D1: where the pet stands (the figure's soles at -3): at its right hand, turned a little towards the starting view, and
+-- on the pets' tab in front of it, seen half from its side
+local PET_BESIDE = CFrame.new(2.6, -3, -0.6) * CFrame.Angles(0, math.rad(-20), 0)
+local PET_CLOSE = CFrame.new(0.7, -3, -3.8) * CFrame.Angles(0, math.rad(15), 0)
 -- S123: the kind tabs under the group tabs, then the balance; both are Components/Tabs' scrolling strip (adoption
 -- stage 2026-11-10: WindowFrame.tabStrip(true), 44-px tabs over the bar's room, 50 high as these offsets were)
 local KIND_TABS_Y = WindowFrame.tabStrip(true).height
@@ -442,7 +450,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 	table.insert(scope, camera)
 
 	local model: Model? = nil
-	local pet: Model? = nil
+	local pet: PetActor.Actor? = nil
+	local petShown: string? = nil -- which pet `pet` is and where it stands
+	local closeUp = PetActor.closeUp()
+	local petClose = false
 	local rig: PreviewRig.Rig? = nil
 	local fx: PreviewFx.Handle? = nil
 	local orbit = CHARACTER_ORBIT
@@ -457,6 +468,32 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 		end
 	end
+	-- the camera to the pet (its tab) or back to the figure; the view starts anew at each change
+	local function showClose(actor: PetActor.Actor?)
+		closeUp.set(actor)
+		local close = actor ~= nil
+		if close ~= petClose then
+			petClose = close
+			local t = turn
+			if t then
+				t.front()
+				t.state.yaw = t.state.goal
+			end
+		end
+	end
+	-- The pet of the preview (nil: none), in front of the figure (`close`) or beside it. The same one in the same place
+	-- stays as it is: the account changes often (a pet's experience, gold) and it would stand up again every time.
+	local function showPet(id: string?, close: boolean)
+		local key = if id then `{id}/{close}` else nil
+		if key ~= petShown then
+			petShown = key
+			if pet then
+				pet.stop()
+			end
+			pet = if id then PetActor.new(viewport, id, if close then PET_CLOSE else PET_BESIDE) else nil
+		end
+		showClose(if close then pet else nil)
+	end
 	local function clear()
 		if rig then
 			rig.stop()
@@ -469,10 +506,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		if model then
 			model:Destroy()
 			model = nil
-		end
-		if pet then
-			pet:Destroy()
-			pet = nil
 		end
 	end
 	replay = function(def: Cosmetics.Def)
@@ -490,6 +523,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		-- S97: the mount skin tab (or a tried-on mount skin) shows the active mount instead of the character.
 		if Fusion.peek(kind) == "mountskin" or (triedDef and triedDef.kind == "mountskin") then
 			orbit = MOUNT_ORBIT
+			showPet(nil, false)
 			shownOn(true)
 			-- owner 2026-12-13: a tried look shows on the mount it fits, otherwise the shown mount wears its own look
 			local tryingSkin = triedDef ~= nil and triedDef.kind == "mountskin"
@@ -506,6 +540,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		orbit = CHARACTER_ORBIT
 		shownOn(false)
 		if type(acc) ~= "table" then
+			showPet(nil, false)
 			return
 		end
 		local look = table.clone(acc.cosmetics.equipped)
@@ -591,6 +626,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		else
 			local clone = cloneCharacter()
 			if not clone then
+				showPet(nil, false)
 				return
 			end
 			model = clone
@@ -627,18 +663,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			rig.play(def.emote)
 		end
 		fx = PreviewFx.start(viewport, shown, look, if def and def.kind == "levelup" then def.id else nil)
-		if petId then
-			pet = CosmeticLook.buildPet(petId)
-			if pet then
-				local lift = pet:GetAttribute("PetLift")
-				-- at the figure's right hand, facing the way it faces, turned a little towards the starting view
-				pet:PivotTo(
-					CFrame.new(2.6, -3 + (if type(lift) == "number" then lift else 1.2), 0.5)
-						* CFrame.Angles(0, math.rad(-20), 0)
-				)
-				pet.Parent = viewport
-			end
-		end
+		showPet(petId, Fusion.peek(kind) == "pet")
 	end
 	rebuild()
 	scope:Observer(tried):onChange(function()
@@ -672,7 +697,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			rebuild()
 		end
 	end)
-	table.insert(scope, clear)
+	table.insert(scope, function()
+		clear()
+		showPet(nil, false)
+	end)
 
 	-- List ---------------------------------------------------------------------------------------
 	-- S123: the purchase spec at the price of the week (sent along: the server refuses another price)
@@ -1550,8 +1578,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		Parent = overlay :: Frame,
 		Yaw = if onMount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER,
 		Aim = function(): (Vector3, number)
-			return LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH)
+			return closeUp.aim(LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH), camera, viewport)
 		end,
+		Spin = closeUp.spin,
 	})
 	-- the bar of the picked card (VendorShop.bar; the hint while none is picked), its own width measured
 	local barView = ViewSize.new(scope)
