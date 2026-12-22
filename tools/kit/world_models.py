@@ -342,6 +342,81 @@ SPECS = {
             cyl((-1.5, 18.5), 2.2, (0, 2.5)),  # the courtyard's fire
         ],
     },
+    # Lodowe Szczyty: the Ruins of the Dragon Temple (v01, swiat.smocza-swiatynia): the origin is the snow before the
+    # stairs, the platform's floor at 9 (x -34 .. 34, y -16 .. 36), the twelve steps (22 wide) from y -34, the path with
+    # its two waymark posts to y -64 at -Y; the colonnade's six vertebra pillars, the hall's broken side walls under
+    # the ribs (left side and the ridge's front fallen), the back wall (the dragon's breast, head and wings) at y 31 ..
+    # 35, the three-tier dais (r 9.2, 7.2, 5.3 round (0, 19)) with the cracked amber egg. The ribs, the ridge, the
+    # wings, the head, the icicles, the flames and the sigils are out of reach (no collision).
+    'world_dragon_temple_01': {
+        'art': 'smocza-swiatynia/v01.glb', 'source': 'swiat.smocza-swiatynia v01',
+        'rename': prefixed('Swiatynia'),
+        'mats': {'kamien': 'Slate', 'kamien_ciemny': 'Slate', 'kamien_jasny': 'Limestone', 'posadzka': 'Slate',
+                 'zebro': 'Limestone', 'zebro_ciemne': 'SmoothPlastic', 'posag': 'Slate', 'posag_ciemny': 'Slate',
+                 'lod': 'Glass', 'plotno': 'Fabric', 'ogien_zimny': 'Neon', 'sigil_lod': 'Neon',
+                 'sigil_bursztyn': 'Neon', 'pekniecie': 'Neon', 'jajo_rdzen': 'Neon', 'krysztal': 'Glass'},
+        'transparent': {'Swiatynia_lod': 0.35, 'Swiatynia_sigil_lod': 0.3, 'Swiatynia_krysztal': 0.45},
+        'shadowless': ['Swiatynia_ogien_zimny', 'Swiatynia_sigil_lod', 'Swiatynia_sigil_bursztyn',
+                       'Swiatynia_pekniecie', 'Swiatynia_jajo_rdzen', 'Swiatynia_lod', 'Swiatynia_plotno'],
+        # the six baskets of cold fire (build.py build_braziers: the bowls' tops 5.2 x their scale over their feet)
+        # and the egg's amber core (WPISY: Range 18 / 40)
+        'lights': [light((sx * 12.6, -38.6, 7.0), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
+            light((sx * 10.5, -13.0, 15.6), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
+            light((sx * 11.5, 20.5, 15.4), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
+            light((0, 19, 17.7), 40, 2.0, '#FF9628', lamp=False)],
+        'collide': [
+            # the platform (its floor at 9) and the stairs as one flight from the path (a wedge through the steps'
+            # noses: 0 at y -34.75, 9 at -16.75), the cheeks either side and their posts at the foot
+            box((-34, 34), (-16.75, 36), (0, 9)),
+            ramp((-11, 11), (-34.75, -16.75), (0, 9), 0),
+            ramp((11, 14.2), (-34.5, -15.5), (3, 11.4), 0),
+            ramp((-14.2, -11), (-34.5, -15.5), (3, 11.4), 0),
+            box((10.2, 15), (-36.7, -31.9), (0, 4.8)),
+            box((-15, -10.2), (-36.7, -31.9), (0, 4.8)),
+            # the coiled dragons on their plinths (the plinth 13.2 square to 5.5, the coil over it)
+            box((-29.4, -16.2), (-34.1, -20.9), (0, 5.5)),
+            box((16.2, 29.4), (-34.1, -20.9), (0, 5.5)),
+            box((-27.3, -18.3), (-32, -23), (5.5, 22)),
+            box((18.3, 27.3), (-32, -23), (5.5, 12)),  # the headless one
+            # the waymark posts by the path and the baskets of cold fire at the stairs' foot
+            box((-8.6, -6.4), (-51.1, -48.9), (0, 6.4)),
+            box((6.4, 8.6), (-54.1, -51.9), (0, 6.4)),
+            cyl((-12.6, -38.6), 2.0, (0, 6.0)),
+            cyl((12.6, -38.6), 2.0, (0, 6.0)),
+            # the colonnade's vertebra pillars (to their capitals or broken tops) and its fallen drums
+            cyl((20, -12), 2.6, (9, 37.7)),
+            cyl((20, -4.5), 2.6, (9, 37.7)),
+            cyl((20, 3), 2.6, (9, 25.2)),
+            cyl((-20, -12), 2.6, (9, 37.7)),
+            cyl((-20, -4.5), 2.6, (9, 18.2)),
+            cyl((-20, 3), 2.6, (9, 34.3)),
+            rotated_box(-10.0, -4.6, 6.0, 2.2, (9, 13.3), 20),
+            rotated_box(24.3, 9.0, 2.3, 2.2, (9, 13.2), 60),
+            # the baskets of cold fire on the floor
+            cyl((-10.5, -13), 1.9, (9, 14)),
+            cyl((10.5, -13), 1.9, (9, 14)),
+            cyl((-11.5, 20.5), 1.8, (9, 14)),
+            cyl((11.5, 20.5), 1.8, (9, 14)),
+            # the hall's broken side walls (their lowest tops) and the pilasters under the ribs
+            box((17.4, 19.6), (8, 31), (9, 11.4)),
+            box((-19.6, -17.4), (8, 31), (9, 10.2)),
+        ] + [box((sx * 18.5 - 2, sx * 18.5 + 2), (y - 2, y + 2), (9, 16.1)) for sx in (-1, 1)
+             for y in (10.0, 14.5, 19.0, 23.5, 28.0)] + [
+            # the back wall (the dragon's breast) in its steps up, its buttresses
+            box((-21, 21), (30.5, 35), (9, 30)),
+            box((-16, 16), (30.5, 35), (30, 33)),
+            box((-11, 11), (30.5, 35), (33, 48)),
+            box((-23.2, -19.8), (29, 31), (9, 30.9)),
+            box((19.8, 23.2), (29, 31), (9, 30.9)),
+            box((-14.2, -10.8), (29, 31), (9, 38.4)),
+            box((10.8, 14.2), (29, 31), (9, 38.4)),
+            # the dais in three tiers, the egg in its claws
+            cyl((0, 19), 9.2, (9, 10)),
+            cyl((0, 19), 7.2, (10, 11)),
+            cyl((0, 19), 5.3, (11, 12.2)),
+            cyl((0, 19), 4.0, (12.2, 23.3)),
+        ],
+    },
 }
 
 

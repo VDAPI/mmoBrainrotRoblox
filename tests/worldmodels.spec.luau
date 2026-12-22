@@ -133,11 +133,12 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are twenty-six, each with its generated model, and none with the open world off", function()
+	it("are twenty-seven, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
-		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven
-		expect(#WorldModelsData.placements).toBe(26)
-		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8 + 5 + 4)
+		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
+		-- the Dragon Temple
+		expect(#WorldModelsData.placements).toBe(27)
+		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8 + 5 + 4 + 1)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -1218,5 +1219,104 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		local w = world(oasis, 31, 3)
 		local d = math.sqrt((well.x + ox - w[1]) ^ 2 + (well.z + oz - w[2]) ^ 2)
 		expect(d > 3.3 and d < 9).toBe(true)
+	end)
+end)
+
+describe("World models: the Ruins of the Dragon Temple", function()
+	local temple: any = nil
+	for _, entry in active do
+		if entry.placement.id == "dragon_temple" then
+			temple = entry
+		end
+	end
+	local ox, oz = squareOf("frostpeak")
+
+	-- The least distance from a world point standing on `ground` (0: the snow, 9: the floor) to the temple's collision
+	-- pieces rising over it from under `top` (0 inside one).
+	local function clearance(x: number, z: number, ground: number, top: number): number
+		local best = math.huge
+		for _, piece in WorldModels.footprint(temple.geo, temple.place) do
+			if piece.z[2] > ground + 0.5 and piece.z[1] < top then
+				if inside(piece.pts, x, z) then
+					return 0
+				end
+				local pts = piece.pts
+				for i = 1, #pts do
+					local a, b = pts[i], pts[i % #pts + 1]
+					best = math.min(best, (TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)))
+				end
+			end
+		end
+		return best
+	end
+
+	it("stands for the generated sanctuary on the second terrace, its stairs towards the main road", function()
+		expect(temple ~= nil).toBe(true)
+		local p = temple.placement
+		expect(p.map).toBe("frostpeak")
+		expect(p.role).toBe("landmark")
+		expect(table.find(p.replacesBuilds, "sanctuary") ~= nil).toBe(true)
+		local site = (Areas.byMap.frostpeak.sites :: any).sanctuary
+		local bx, by = WorldModels.toLocal(temple.place, site.x + ox, site.z + oz)
+		local box = temple.geo.box
+		expect(bx > box.min[1] and bx < box.max[1] and by > box.min[2] and by < box.max[2]).toBe(true)
+		-- the path's end (Blender y -64) nearer the main road than the back wall, the road ahead of it
+		local road = Areas.byMap.frostpeak.roads[1]
+		local fx, fz = WorldModels.point(temple.place, 0, -64)
+		local bx2, bz2 = WorldModels.point(temple.place, 0, 36)
+		local front = flatDist(road.points, fx - ox, fz - oz)
+		expect(front < flatDist(road.points, bx2 - ox, bz2 - oz)).toBe(true)
+		expect(front < 90).toBe(true)
+		-- no monster group stands on the platform or the stairs
+		local map = assert(Maps.get("frostpeak"))
+		for _, s in require("../src/shared/Logic/AreaSpawns").region(Areas.byMap.frostpeak, map.size) do
+			local gx, gy = WorldModels.toLocal(temple.place, s.position.x + ox, s.position.z + oz)
+			local onIt = gx > box.min[1] - 8 and gx < box.max[1] + 8 and gy > box.min[2] - 8 and gy < box.max[2] + 8
+			expect(onIt).toBe(false)
+		end
+	end)
+
+	it("lets players climb the stairs onto the floor and keeps the dais reachable", function()
+		local floor, flight = 0, nil
+		for _, c in temple.geo.collide do
+			if c.kind == "box" and c.x[1] <= -30 and c.x[2] >= 30 then
+				floor = c.z[2]
+			elseif c.kind == "ramp" and c.x[1] <= -10 and c.x[2] >= 10 then
+				flight = c
+			end
+		end
+		expect(floor).toBe(9)
+		local f = assert(flight, "the stairs' flight")
+		expect(f.z[1]).toBe(0)
+		expect(f.z[2]).toBe(floor)
+		expect(math.abs(f.z[2] - f.z[1]) / math.abs(f.y[2] - f.y[1]) <= 0.5).toBe(true)
+		-- the aisle from the stairs' top to the dais's first step keeps its 6 studs free over the floor
+		for y = -16, 6, 1 do
+			local x, z = WorldModels.point(temple.place, 0, y)
+			expect(clearance(x, z, 9, 9 + 6) >= 3).toBe(true)
+		end
+	end)
+
+	it("keeps the colossus's quest place before the stairs, between the baskets of cold fire", function()
+		local anchor = assert(Areas.anchorById("temple_colossus"))
+		local bx, by = WorldModels.toLocal(temple.place, anchor.x + ox, anchor.z + oz)
+		expect(math.abs(bx) < 8 and by < -34.75 and by > -42).toBe(true)
+		expect(clearance(anchor.x + ox, anchor.z + oz, 0, 8) >= 2).toBe(true)
+	end)
+
+	it("keeps clear of every other model and its pads", function()
+		local mine = outline(temple, true)
+		for _, other in active do
+			if other == temple or other.placement.map ~= "frostpeak" then
+				continue
+			end
+			local near = math.huge
+			for _, a in mine do
+				for _, b in outline(other, true) do
+					near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
+				end
+			end
+			expect(`{other.placement.id} {near > 10}`).toBe(`{other.placement.id} true`)
+		end
 	end)
 end)

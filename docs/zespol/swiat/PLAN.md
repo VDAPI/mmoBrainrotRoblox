@@ -214,6 +214,10 @@ Goblinów (Łąki), Wioska Trolli (Trolle Bagno, na palach, kładka do grobli od
 i kręgiem rytualnym, Bór), Obóz Orków (płaskowyż obozu wojennego nad Krwawym Kręgiem, Pustkowia). Grupa obozu stoi
 na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), liczby grup bez zmian; totem goblinów
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
+**Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
+na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
+sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia
+u stóp schodów.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

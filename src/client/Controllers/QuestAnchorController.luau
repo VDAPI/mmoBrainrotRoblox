@@ -39,6 +39,7 @@ local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local StoryProps = require(script.Parent.Parent.Util.StoryProps)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local TownModels = require(ReplicatedStorage.Shared.Util.TownModels)
 
 local QuestAnchorController = {
 	Name = "QuestAnchorController",
@@ -738,8 +739,10 @@ local BUILDERS: { [string]: (model: Model, base: CFrame, anchorId: string) -> ()
 			local brazier = base * CFrame.new(2.2, 3.8, 5.6)
 			table.insert(embers, brazier)
 			quench(model, { brazier.Position }, 4, { fire = true })
-		elseif anchorId == "temple_colossus" then
-			-- the colossus's eyes (Props.dragonStatue at scale 1.6, 8 studs behind the sanctuary's middle)
+		elseif anchorId == "temple_colossus" and not TownModels.present("world_dragon_temple_01") then
+			-- the colossus's eyes (Props.dragonStatue at scale 1.6, 8 studs behind the sanctuary's middle); the Dragon
+			-- Temple's model stands for the sanctuary (Data/WorldModels dragon_temple: the anchor comes before its
+			-- stairs, between the two baskets of cold fire), only the embers stay
 			local eyes: { Vector3 } = {}
 			for _, side in { -1, 1 } do
 				local eye = base * CFrame.new(side * 1.28, 15.56, 1.1)

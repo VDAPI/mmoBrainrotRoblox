@@ -64,3 +64,18 @@ modele stoją od razu. Bez pliku zostaje stary dwór, stary grób karawan, stare
 rybaka z pomostem; teren (podesty, dziura krypty, niecka) zmienia się tylko z plikiem. Grupy
 (upiory, hieny, harpie) stoją na placach modeli. Łowiska A–D są na pomostach: bez pliku
 przystani pływają na wysokości pomostu (trzeba wgrać ten plik razem z resztą).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, Ruiny Smoczej Świątyni, gałąź noc/smocza)
+
+Import 3D w Studio:
+  world_dragon_temple_01.glb   Ruiny Smoczej Świątyni (drugi taras Lodowych Szczytów, na północ od
+                               głównej drogi, schody i dróżka na południe do drogi): platforma, schody
+                               z dwoma zwiniętymi smokami, kolumnada z kręgów, sala pod żebrami, ściana
+                               z głową smoka, podwyższenie z bursztynowym jajem; 18 865 trójkątów,
+                               20 siatek (jedna na materiał)
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+model stoi od razu. Bez pliku zostaje stare sanktuarium z kolosem i mur tarasu; z plikiem znikają.
+Miejsce zadania „zgaś niebieskie ognie” przy kolosie (temple_colossus) jest przed schodami, między
+koszami zimnego ognia (bez pliku: przed kolosem jak dotąd).

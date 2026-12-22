@@ -1,0 +1,1476 @@
+# Ruiny Smoczej Świątyni (Lodowe Szczyty, lvl 80–90) – wersja v01.
+# Pradawne smocze sanktuarium: schody strzeżone przez dwa zwinięte kamienne smoki (jeden bez głowy, głowa leży
+# w śniegu), kolumnada z filarów jak ułożone kręgi smoczego kręgosłupa, na wpół zawalona wielka sala, której
+# sklepienie to żebra jak klatka piersiowa smoka, na tylnej ścianie kamienna głowa i skrzydła, a pośrodku
+# na podwyższeniu ogromne, pęknięte kryształowe jajo świecące bursztynem. Paleniska z biało-niebieskim ogniem.
+#   /tmp/bpyenv/bin/python build.py [--no-render] [--ver v01] [--cams 1,2,3] [--pct 50] [--samples 28]
+# 1 jednostka = 1 stud. Blender Z w górę, GLB eksportowany Y w górę. Środek (0,0,0) = poziom śniegu przed schodami.
+# Oś świątyni: wejście od −Y (schody), tylna ściana na +Y.
+import bpy, bmesh, math, os, sys, random
+from mathutils import Vector, noise
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ARGS = sys.argv[1:]
+VER = ARGS[ARGS.index('--ver') + 1] if '--ver' in ARGS else 'v01'
+RENDER = '--no-render' not in ARGS
+CAMS = [int(c) for c in ARGS[ARGS.index('--cams') + 1].split(',')] if '--cams' in ARGS else [1, 2, 3]
+PCT = int(ARGS[ARGS.index('--pct') + 1]) if '--pct' in ARGS else 100
+SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 28
+R = random.Random(80906)
+TAU = math.tau
+
+# ---------------------------------------------------------------- akumulatory geometrii (po materiale)
+class Acc:
+    def __init__(self):
+        self.parts = {}            # mat -> [verts, faces]
+
+    def add(self, verts, faces, mat):
+        """mat: str albo funkcja(face_idx, normal, center) -> str"""
+        for fi, f in enumerate(faces):
+            pts = [verts[i] for i in f]
+            n = newell(pts)
+            c = sum(pts, Vector()) / len(pts)
+            m = mat(fi, n, c) if callable(mat) else mat
+            vs, fs = self.parts.setdefault(m, [[], []])
+            base = len(vs)
+            vs.extend(pts)
+            fs.append(list(range(base, base + len(pts))))
+
+MODEL = Acc()   # eksportowane
+TLO = Acc()     # tło do renderów (nie idzie do GLB)
+
+
+def newell(pts):
+    n = Vector((0, 0, 0))
+    for i, a in enumerate(pts):
+        b = pts[(i + 1) % len(pts)]
+        n.x += (a.y - b.y) * (a.z + b.z)
+        n.y += (a.z - b.z) * (a.x + b.x)
+        n.z += (a.x - b.x) * (a.y + b.y)
+    return n.normalized() if n.length > 1e-9 else Vector((0, 0, 1))
+
+
+def orient_out(verts, faces, center):
+    out = []
+    for f in faces:
+        pts = [verts[i] for i in f]
+        c = sum(pts, Vector()) / len(pts)
+        if newell(pts).dot(c - center) < 0:
+            f = list(reversed(f))
+        out.append(f)
+    return out
+
+
+def loft(rings, closed=True):
+    """rings: lista pierścieni (ta sama liczba wierzchołków, CCW wokół osi kierunku)."""
+    verts, faces = [], []
+    n = len(rings[0])
+    for r in rings:
+        verts.extend(r)
+    for j in range(len(rings) - 1):
+        for i in range(n if closed else n - 1):
+            a = j * n + i
+            b = j * n + (i + 1) % n
+            faces.append([a, b, b + n, a + n])
+    return verts, faces
+
+
+def frame(T):
+    T = T.normalized()
+    up = Vector((0, 0, 1)) if abs(T.z) < 0.95 else Vector((1, 0, 0))
+    N = up.cross(T).normalized()
+    B = T.cross(N).normalized()
+    return T, N, B
+
+
+def tube(path, radii, sides=6, flat=(1.0, 1.0), tip=True, roll=0.0):
+    """Rura wzdłuż ścieżki; promień radii[j]; ostatni punkt = szpic gdy tip."""
+    rings = []
+    m = len(path) - (1 if tip else 0)
+    for j in range(m):
+        T = (path[min(j + 1, len(path) - 1)] - path[max(j - 1, 0)])
+        T, N, B = frame(T)
+        ring = []
+        for i in range(sides):
+            a = TAU * i / sides + roll
+            ring.append(path[j] + radii[j] * (math.cos(a) * flat[0] * N + math.sin(a) * flat[1] * B))
+        rings.append(ring)
+    verts, faces = loft(rings)
+    if tip:
+        t = len(verts)
+        verts.append(path[-1])
+        base = (m - 1) * sides
+        for i in range(sides):
+            faces.append([base + i, base + (i + 1) % sides, t])
+    # orientacja: od osi ścieżki na zewnątrz
+    out = []
+    for f in faces:
+        pts = [verts[i] for i in f]
+        c = sum(pts, Vector()) / len(pts)
+        jj = min(f) // sides
+        ref = path[min(jj, len(path) - 1)]
+        refn = path[min(jj + 1, len(path) - 1)]
+        mid = (ref + refn) / 2
+        if newell(pts).dot(c - mid) < 0:
+            f = list(reversed(f))
+        out.append(f)
+    return verts, out
+
+
+def box(center, size, rot_z=0.0, tilt=(0.0, 0.0), taper=1.0):
+    sx, sy, sz = size[0] / 2, size[1] / 2, size[2] / 2
+    vs = []
+    for z in (-sz, sz):
+        k = taper if z > 0 else 1.0
+        for x, y in ((-sx, -sy), (sx, -sy), (sx, sy), (-sx, sy)):
+            vs.append(Vector((x * k, y * k, z)))
+    out = []
+    for v in vs:
+        # pochylenie i obrót
+        x, y, z = v
+        cx, sxn = math.cos(tilt[0]), math.sin(tilt[0])
+        y, z = y * cx - z * sxn, y * sxn + z * cx
+        cy, syn = math.cos(tilt[1]), math.sin(tilt[1])
+        x, z = x * cy + z * syn, -x * syn + z * cy
+        c, s = math.cos(rot_z), math.sin(rot_z)
+        x, y = x * c - y * s, x * s + y * c
+        out.append(Vector((x, y, z)) + Vector(center))
+    faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    return out, orient_out(out, faces, Vector(center))
+
+
+def ellipsoid(center, rad, nu=10, nv=7):
+    vs = [Vector(center) + Vector((0, 0, -rad[2]))]
+    for j in range(1, nv):
+        ph = math.pi * j / nv - math.pi / 2
+        for i in range(nu):
+            a = TAU * i / nu
+            vs.append(Vector(center) + Vector((math.cos(ph) * math.cos(a) * rad[0],
+                                               math.cos(ph) * math.sin(a) * rad[1],
+                                               math.sin(ph) * rad[2])))
+    vs.append(Vector(center) + Vector((0, 0, rad[2])))
+    top = len(vs) - 1
+    faces = []
+    for i in range(nu):
+        faces.append([0, 1 + (i + 1) % nu, 1 + i])
+    for j in range(nv - 2):
+        for i in range(nu):
+            a = 1 + j * nu + i
+            b = 1 + j * nu + (i + 1) % nu
+            faces.append([a, b, b + nu, a + nu])
+    base = 1 + (nv - 2) * nu
+    for i in range(nu):
+        faces.append([base + i, base + (i + 1) % nu, top])
+    return vs, orient_out(vs, faces, Vector(center))
+
+
+def lin(h):
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+MATDEF = {  # nazwa: (kolor, chropowatość, emisja, siła, metal[, alfa])
+    'kamien': ('#857A6E', 0.88, None, 0, 0),         # ciepły, zwietrzały piaskowiec świątyni
+    'kamien_ciemny': ('#5E554C', 0.9, None, 0, 0),
+    'kamien_jasny': ('#AC9F8A', 0.85, None, 0, 0),   # schody, gzymsy, płyty
+    'posadzka': ('#6F675E', 0.9, None, 0, 0),
+    'zebro': ('#D9CDB4', 0.75, None, 0, 0),          # żebra i kręgi (kamień jak kość)
+    'zebro_ciemne': ('#9E9078', 0.8, None, 0, 0),
+    'posag': ('#828A8A', 0.85, None, 0, 0),          # chłodniejszy szary kamień posągów
+    'posag_ciemny': ('#5F6362', 0.9, None, 0, 0),
+    'snieg': ('#E4EAF2', 0.7, None, 0, 0),
+    'lod': ('#8ECDE8', 0.12, '#62BDEB', 0.6, 0, 0.65),
+    'braz': ('#4F8A78', 0.45, None, 0, 0.55),        # patynowany brąz (szpony kołyski, okucia)
+    'zloto': ('#B48C46', 0.45, None, 0, 0.6),
+    'zelazo': ('#2A292B', 0.55, None, 0, 0.7),
+    'plotno': ('#6E2433', 0.9, None, 0, 0),          # wyblakły bordowy proporzec
+    'ogien_zimny': ('#9FD4FF', 0.5, '#5AB0FF', 4.5, 0),
+    'sigil_lod': ('#A8E8FF', 0.2, '#62CFFF', 2.2, 0),
+    'sigil_bursztyn': ('#FFC060', 0.3, '#FF9A2E', 7.0, 0),
+    'jajo_rdzen': ('#FFA010', 0.3, '#FF9000', 3.2, 0),
+    'krysztal': ('#C8700E', 0.15, '#FF8A00', 0.7, 0, 0.55),
+    'pekniecie': ('#FFD27A', 0.3, '#FFB040', 10.0, 0),
+    # tło
+    't_snieg': ('#D3DDEA', 0.75, None, 0, 0),
+    't_skala': ('#4E545B', 0.9, None, 0, 0),
+    't_daleka_skala': ('#5D6A86', 0.95, None, 0, 0),
+    't_daleki_snieg': ('#AEBBD3', 0.9, None, 0, 0),
+    't_sosna': ('#203C2A', 0.9, None, 0, 0),
+    't_postac': ('#1A1C23', 0.8, None, 0, 0),
+    't_peleryna': ('#3F6B9A', 0.8, None, 0, 0),
+}
+def make_mat(name):
+    col, rough, em, es, metal, *al = MATDEF[name]
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    b = m.node_tree.nodes.get('Principled BSDF')
+    b.inputs['Base Color'].default_value = (*lin(col), 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    if em:
+        b.inputs['Emission Color'].default_value = (*lin(em), 1)
+        b.inputs['Emission Strength'].default_value = es
+    if al:
+        b.inputs['Alpha'].default_value = al[0]
+        try:
+            m.surface_render_method = 'BLENDED'
+        except Exception:
+            pass
+    m.diffuse_color = (*lin(col), al[0] if al else 1)
+    return m
+
+
+def realize(acc, coll, prefix, smooth=('jajo',)):
+    objs = []
+    for mname, (vs, fs) in sorted(acc.parts.items()):
+        me = bpy.data.meshes.new(prefix + mname)
+        me.from_pydata([tuple(v) for v in vs], [], fs)
+        me.update()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(bpy.data.materials.get(mname) or make_mat(mname))
+        for p in me.polygons:
+            p.use_smooth = mname in smooth
+        ob = bpy.data.objects.new(prefix + mname, me)
+        coll.objects.link(ob)
+        objs.append(ob)
+    return objs
+
+
+def tri_count(objs):
+    return sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
+
+
+TLO_H = Acc()
+
+
+def human(pos, face_a):
+    """Sylwetka człowieka 5 studów (skala)."""
+    fw = Vector((math.cos(face_a), math.sin(face_a), 0))
+    parts = [((0, 0, 1.15), (1.15, 0.6, 2.3)), ((0, 0, 3.15), (1.5, 0.8, 1.9))]
+    for off, size in parts:
+        v, f = box(pos + Vector(off), size, rot_z=face_a + math.pi / 2)
+        TLO_H.add(v, f, 't_postac')
+    v, f = ellipsoid(pos + Vector((0, 0, 4.5)), (0.45, 0.45, 0.5), nu=8, nv=5)
+    TLO_H.add(v, f, 't_postac')
+    v, f = box(pos - fw * 0.45 + Vector((0, 0, 2.5)), (1.6, 0.18, 3.4), rot_z=face_a + math.pi / 2, taper=0.8)
+    TLO_H.add(v, f, 't_peleryna')
+
+
+# ---------------------------------------------------------------- scena, światło, kamery
+def setup_world():
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new('zmierzch')
+    sc.world = w
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    nt = w.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputWorld')
+    bg = nt.nodes.new('ShaderNodeBackground')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    nt.links.new(tc.outputs['Generated'], sep.inputs[0])
+    # Generated dla świata = kierunek; Z w [-1,1] → mapujemy
+    mp = nt.nodes.new('ShaderNodeMapRange')
+    mp.inputs['From Min'].default_value = -0.15
+    mp.inputs['From Max'].default_value = 1.0
+    nt.links.new(sep.outputs['Z'], mp.inputs['Value'])
+    nt.links.new(mp.outputs['Result'], ramp.inputs['Fac'])
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = (*lin('#C98A72'), 1)
+    cr.elements[1].position = 1.0
+    cr.elements[1].color = (*lin('#141C33'), 1)
+    e = cr.elements.new(0.22)
+    e.color = (*lin('#7C7FA6'), 1)
+    e2 = cr.elements.new(0.5)
+    e2.color = (*lin('#34416A'), 1)
+    nt.links.new(ramp.outputs['Color'], bg.inputs['Color'])
+    bg.inputs['Strength'].default_value = 1.0
+    nt.links.new(bg.outputs[0], out.inputs[0])
+
+    sun = bpy.data.lights.new('slonce', 'SUN')
+    sun.energy = 2.6
+    sun.color = (1.0, 0.67, 0.47)
+    sun.angle = math.radians(3)
+    so = bpy.data.objects.new('slonce', sun)
+    so.rotation_euler = (math.radians(76), 0, math.radians(-40))
+    sc.collection.objects.link(so)
+    fill = bpy.data.lights.new('niebo', 'SUN')
+    fill.energy = 0.9
+    fill.color = (0.55, 0.65, 1.0)
+    fo = bpy.data.objects.new('niebo', fill)
+    fo.rotation_euler = (math.radians(35), 0, math.radians(150))
+    sc.collection.objects.link(fo)
+
+
+LIGHTS = []   # (pozycja, moc, kolor) – tylko do renderu
+
+
+def add_point_lights(coll):
+    for pos, e, col in LIGHTS:
+        L = bpy.data.lights.new('swiatlo', 'POINT')
+        L.energy = e
+        L.color = col
+        L.shadow_soft_size = 1.2
+        lo = bpy.data.objects.new('swiatlo', L)
+        lo.location = pos
+        bpy.context.scene.collection.objects.link(lo)
+
+
+def setup_render():
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = SAMPLES
+    sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 4
+    sc.render.threads_mode = 'FIXED'
+    sc.render.threads = 2
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_percentage = 100
+    try:
+        sc.view_settings.view_transform = 'AgX'
+        sc.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception:
+        pass
+    sc.view_settings.exposure = 0.25
+    # mgła odległości przez wolumen świata byłaby droga – zamiast tego glare + mgła w kompozytorze
+    try:
+        sc.render.use_compositing = True
+        sc.render.compositor_device = 'CPU'
+        vl = sc.view_layers[0]
+        vl.use_pass_mist = True
+        sc.world.mist_settings.start = 300
+        sc.world.mist_settings.depth = 2800
+        sc.world.mist_settings.falloff = 'QUADRATIC'
+        ng = bpy.data.node_groups.new('komp', 'CompositorNodeTree')
+        sc.compositing_node_group = ng
+        rl = ng.nodes.new('CompositorNodeRLayers')
+        mix = ng.nodes.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        mix.inputs['B'].default_value = (*lin('#5A6890'), 1)
+        lt = ng.nodes.new('ShaderNodeMath')
+        lt.operation = 'LESS_THAN'
+        lt.inputs[1].default_value = 0.995          # niebo (mist=1) zostaje bez mgły
+        ng.links.new(rl.outputs['Mist'], lt.inputs[0])
+        mul = ng.nodes.new('ShaderNodeMath')
+        mul.operation = 'MULTIPLY'
+        ng.links.new(rl.outputs['Mist'], mul.inputs[0])
+        ng.links.new(lt.outputs[0], mul.inputs[1])
+        mul2 = ng.nodes.new('ShaderNodeMath')
+        mul2.operation = 'MULTIPLY'
+        mul2.inputs[1].default_value = 0.75
+        ng.links.new(mul.outputs[0], mul2.inputs[0])
+        ng.links.new(mul2.outputs[0], mix.inputs['Factor'])
+        ng.links.new(rl.outputs['Image'], mix.inputs['A'])
+        gl = ng.nodes.new('CompositorNodeGlare')
+        ng.links.new(mix.outputs['Result'], gl.inputs['Image'])
+        for k, v in (('Threshold', 1.6), ('Strength', 0.55), ('Size', 0.6)):
+            if k in gl.inputs:
+                gl.inputs[k].default_value = v
+        try:
+            gl.inputs['Type'].default_value = 'Bloom'
+        except Exception:
+            try:
+                gl.glare_type = 'BLOOM'
+            except Exception:
+                pass
+        ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        go = ng.nodes.new('NodeGroupOutput')
+        ng.links.new(gl.outputs['Image'], go.inputs[0])
+        print('kompozytor OK')
+    except Exception as ex:
+        print('kompozytor pominięty:', ex)
+
+
+def camera(name, loc, target, lens):
+    cd = bpy.data.cameras.new(name)
+    cd.lens = lens
+    cd.clip_start = 1
+    cd.clip_end = 8000
+    co = bpy.data.objects.new(name, cd)
+    co.location = loc
+    d = Vector(target) - Vector(loc)
+    co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    bpy.context.scene.collection.objects.link(co)
+    return co
+
+
+def render(cam, path):
+    sc = bpy.context.scene
+    sc.camera = cam
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def hull(points):
+    """Wypukła bryła z punktów (czaszka, kręgi, kamienie)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new(Vector(p)) for p in points]
+    bmesh.ops.convex_hull(bm, input=vs)
+    used = {}
+    verts, faces = [], []
+    for f in bm.faces:
+        idx = []
+        for v in f.verts:
+            if v not in used:
+                used[v] = len(verts)
+                verts.append(v.co.copy())
+            idx.append(used[v])
+        faces.append(idx)
+    bm.free()
+    c = sum(verts, Vector()) / len(verts)
+    return verts, orient_out(verts, faces, c)
+
+
+def beam(a, b, w, h, up=None):
+    """Prostopadłościan od a do b (belka, deska, poręcz)."""
+    a, b = Vector(a), Vector(b)
+    T = (b - a).normalized()
+    up = up or Z
+    S = T.cross(up)
+    if S.length < 1e-4:
+        S = T.cross(Vector((1, 0, 0)))
+    S.normalize()
+    U = S.cross(T).normalized()
+    vs = []
+    for p in (a, b):
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            vs.append(p + S * sx * w / 2 + U * sy * h / 2)
+    faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    return vs, orient_out(vs, faces, (a + b) / 2)
+
+
+def hashf(c, k=0.0):
+    return (math.sin(c.x * 12.9898 + c.y * 78.233 + c.z * 37.719 + k) * 43758.5453) % 1.0
+
+
+
+
+# ================================================================ Smocza Świątynia
+Z = Vector((0, 0, 1))
+FLOOR = 9.0            # poziom posadzki platformy
+PLAT = (-34.0, 34.0, -16.0, 36.0)   # x0, x1, y0, y1
+HALL_Y = [10.0, 14.5, 19.0, 23.5, 28.0]
+EGG = Vector((0.0, 19.0, 0.0))
+
+
+def smooth01(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def V(*a):
+    return Vector(a)
+
+
+def cyl(c, r, z0, z1, sides=12, mat='kamien', rot=0.0, r1=None, acc=None):
+    r1 = r if r1 is None else r1
+    rings = [[Vector((c[0] + rr * math.cos(rot + TAU * i / sides), c[1] + rr * math.sin(rot + TAU * i / sides), z))
+              for i in range(sides)] for rr, z in ((r, z0), (r1, z1))]
+    v, f = loft(rings)
+    f.append(list(range(sides)))
+    f.append(list(range(sides, 2 * sides)))
+    (acc or MODEL).add(v, orient_out(v, f, Vector((c[0], c[1], (z0 + z1) / 2))), mat)
+
+
+def prism_xz(prof, y0, y1, mat, acc=None):
+    """Bryła z profilu (x,z) wyciągnięta wzdłuż Y (ściany z nieregularną koroną)."""
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(prof, prof[1:] + prof[:1]))
+    if area < 0:
+        prof = prof[::-1]
+    n = len(prof)
+    v = [Vector((x, y0, z)) for x, z in prof] + [Vector((x, y1, z)) for x, z in prof]
+    f = []
+    front = list(range(n))
+    if newell([v[i] for i in front]).y > 0:
+        front = front[::-1]
+    back = list(range(n, 2 * n))
+    if newell([v[i] for i in back]).y < 0:
+        back = back[::-1]
+    f += [front, back]
+    for i in range(n):
+        j = (i + 1) % n
+        q = [i, j, n + j, n + i]
+        dx, dz = prof[j][0] - prof[i][0], prof[j][1] - prof[i][1]
+        outv = Vector((dz, 0, -dx))
+        if newell([v[k] for k in q]).dot(outv) < 0:
+            q = q[::-1]
+        f.append(q)
+    (acc or MODEL).add(v, f, mat)
+
+
+def blk(c, size, mat='kamien', rot=0.0, tilt=(0.0, 0.0), taper=1.0, snow=0.72, under=None):
+    v, f = box(c, size, rot_z=rot, tilt=tilt, taper=taper)
+
+    def m(fi, n, cc):
+        if snow and n.z > snow:
+            return 'snieg'
+        if under and n.z < -0.5:
+            return under
+        return mat
+    MODEL.add(v, f, m)
+
+
+def spike(base, dirv, length, w, mat, acc=None):
+    T, N, B = frame(dirv)
+    pts = [base + N * w + B * w * 0.6, base - N * w + B * w * 0.6, base - N * w - B * w * 0.6,
+           base + N * w - B * w * 0.6, base + T * length]
+    (acc or MODEL).add(*hull(pts), mat)
+
+
+def icicle(top, length, rad=0.35):
+    v, f = tube([top, top - Vector((0, 0, length))], [rad, rad], sides=4, tip=True, roll=R.uniform(0, 3))
+    MODEL.add(v, f, 'lod')
+
+
+def drift(c, rad, mat='snieg'):
+    v, f = ellipsoid(c, rad, nu=9, nv=4)
+    MODEL.add(v, f, mat)
+
+
+def rubble(c, s, mat='kamien', n=1, spread=2.0):
+    for _ in range(n):
+        p = Vector(c) + Vector((R.uniform(-spread, spread), R.uniform(-spread, spread), 0))
+        ss = s * R.uniform(0.6, 1.3)
+        blk(p + Vector((0, 0, ss * 0.25)), (ss, ss * R.uniform(0.6, 1.2), ss * R.uniform(0.5, 0.9)), mat,
+            rot=R.uniform(0, TAU), tilt=(R.uniform(-.35, .35), R.uniform(-.35, .35)), taper=R.uniform(0.6, 0.95),
+            snow=0.8)
+
+
+def jag(center, rad, mat, k=9, seed=0):
+    """Postrzępiony ułamek (kikut złamanego kamienia)."""
+    rr = random.Random(seed)
+    pts = [Vector(center) + Vector((rr.uniform(-1, 1) * rad[0], rr.uniform(-1, 1) * rad[1],
+                                    rr.uniform(-1, 1) * rad[2])) for _ in range(k)]
+    MODEL.add(*hull(pts), mat)
+
+
+# ---------------------------------------------------------------- sigil (wymyślony: „zwinięty wyrm”)
+# otwarty pierścień (ciało), pionowy kręgosłup z trzema poprzeczkami, dwa rogi, kieł u dołu
+SIGIL = [
+    [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in (-50, 25, 100, 175, 250)],
+    [(0, 0.75), (0, -0.75)],
+    [(-0.38, 0.3), (0.38, 0.3)], [(-0.3, -0.3), (0.3, -0.3)],
+    [(0, 0.75), (-0.38, 1.12), (-0.5, 1.5)], [(0, 0.75), (0.38, 1.12), (0.5, 1.5)],
+]
+
+
+def sigil(center, normal, up, scale, width=0.16, depth=0.3, mat='sigil_lod'):
+    n = normal.normalized()
+    u = (up - n * up.dot(n)).normalized()
+    w = u.cross(n)
+    for stroke in SIGIL:
+        for (x0, y0), (x1, y1) in zip(stroke, stroke[1:]):
+            p0 = center + (x0 * w + y0 * u) * scale
+            p1 = center + (x1 * w + y1 * u) * scale
+            d = (p1 - p0)
+            L = d.length + width * scale
+            mid = (p0 + p1) / 2
+            dn = d.normalized()
+            side = n.cross(dn).normalized() * width * scale / 2
+            along = dn * L / 2
+            vs = []
+            for dd in (0, depth * scale):
+                for sa, ss in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    vs.append(mid + along * sa + side * ss + n * (dd - 0.05 * scale))
+            faces = [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]   # bez ukrytego dna
+            MODEL.add(vs, orient_out(vs, faces, mid + n * depth * scale * 0.4), mat)
+
+
+def bezier(p0, p1, p2, p3, t):
+    u = 1 - t
+    return p0 * u ** 3 + p1 * 3 * u * u * t + p2 * 3 * u * t * t + p3 * t ** 3
+
+
+# ---------------------------------------------------------------- platforma, schody
+def stone_var(fi, n, c):
+    if n.z > 0.75:
+        return 'snieg'
+    h = noise.noise(Vector((c.x / 7, c.y / 7, c.z / 3)))
+    return 'kamien_ciemny' if h > 0.3 else 'kamien'
+
+
+def build_platform():
+    x0, x1, y0, y1 = PLAT
+    # cokół, trzy warstwy ciosów, gzyms
+    blk(((x0 + x1) / 2, (y0 + y1) / 2, 0.9), (x1 - x0 + 2.4, y1 - y0 + 2.4, 1.8), 'kamien_ciemny', snow=0.9)
+    layers = [(1.8, 4.6, 0.0), (4.6, 7.4, -0.35), (7.4, 8.4, -0.15)]
+    for za, zb, ins in layers:
+        v, f = box(((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2), (x1 - x0 + 2 * ins, y1 - y0 + 2 * ins, zb - za))
+        MODEL.add(v, f, lambda fi, n, c: 'posadzka' if n.z > 0.5 else ('kamien' if c.z < 7 else 'kamien_ciemny'))
+    # gzyms posadzki – osobne odcinki z przerwą na schody i wyłamanym narożnikiem
+    for xa, xb in ((x0 - 0.7, -11.4), (-11.4 + 22.8, x1 - 5.0)):
+        blk(((xa + xb) / 2, y0 - 0.1, 8.7), (xb - xa, 1.6, 0.9), 'kamien_jasny', snow=0.6)
+    for sx in (x0 - 0.1, x1 + 0.1):
+        blk((sx, (y0 + y1) / 2, 8.7), (1.6, y1 - y0 + 1.2, 0.9), 'kamien_jasny', snow=0.6)
+    v, f = box(((x0 + x1) / 2, y1 + 0.1, 8.7), (x1 - x0 + 1.2, 1.6, 0.9))
+    MODEL.add(v, f, 'kamien_jasny')
+    v, f = box(((x0 + x1) / 2, (y0 + y1) / 2, 8.75), (x1 - x0 - 0.4, y1 - y0 - 0.4, 0.5))
+    MODEL.add(v, f, lambda fi, n, c: 'posadzka' if n.z > 0.5 else 'kamien_ciemny')
+    # wyłamany narożnik (prawy przód) + gruz
+    jag((x1 - 2.2, y0 + 0.5, 8.2), (3.0, 2.2, 1.4), 'kamien_ciemny', seed=3)
+    for i in range(5):
+        rubble((x1 - 1 + R.uniform(-3, 3), y0 - 3.5 + R.uniform(-2, 2), 0), 1.8, 'kamien')
+    # wystające i brakujące ciosy na czole (ręczna robota)
+    for i in range(16):
+        x = R.uniform(x0 + 1, x1 - 1)
+        if abs(x) < 13:
+            continue
+        z = R.choice([3.2, 6.0])
+        blk((x, y0 - 0.35, z), (R.uniform(2.5, 4.5), 0.9, 2.5), R.choice(['kamien', 'kamien_ciemny', 'kamien_jasny']),
+            snow=0.8)
+    for side in (-1, 1):
+        for i in range(10):
+            y = R.uniform(y0 + 2, y1 - 2)
+            z = R.choice([3.2, 6.0])
+            blk((side * (x1 + 0.35), y, z), (0.9, R.uniform(2.5, 4.5), 2.5),
+                R.choice(['kamien', 'kamien_ciemny', 'kamien_jasny']), snow=0.8)
+    # płyty środkowej alei (od schodów do podwyższenia)
+    y = y0 + 0.4
+    k = 0
+    while y < EGG.y - 9.5:
+        L = R.uniform(3.2, 4.2)
+        for xs in (-2.6, 2.6):
+            if (k * 3 + int(xs > 0)) % 7 == 5:
+                continue                      # brakująca płyta
+            h = R.uniform(0.18, 0.4)
+            blk((xs + R.uniform(-.15, .15), y + L / 2, 9.0 + h / 2), (4.9, L - 0.3, h), 'kamien_jasny',
+                rot=R.uniform(-.03, .03), snow=0.99)
+        y += L
+        k += 1
+    # sople pod gzymsem
+    for x in [x0 + 1.5 + 2.7 * i for i in range(26)]:
+        if abs(x) < 12.5 or x > x1 - 5:
+            continue
+        icicle(Vector((x + R.uniform(-.6, .6), y0 - 0.6, 8.25)), R.uniform(0.8, 2.4), R.uniform(0.2, 0.35))
+
+
+def build_stairs():
+    y0, yt = -34.0, PLAT[2]
+    n = 12
+    run = (yt - y0) / n
+    rise = FLOOR / n
+    for i in range(n):
+        top = (i + 1) * rise
+        ya = y0 + i * run
+        w = 22.0 - (R.uniform(0, 1.2) if i % 4 == 1 else 0)
+        off = R.uniform(-0.4, 0.4) if i % 4 == 1 else 0
+        v, f = box((off, ya + run / 2 + 0.25, top / 2), (w, run + 0.5, top))
+        MODEL.add(v, f, lambda fi, nn, c: 'kamien_jasny' if nn.z > 0.5 else ('kamien' if nn.y < -0.5 else 'kamien_ciemny'))
+        # wyszczerbiona krawędź
+        if i in (3, 8):
+            jag((R.uniform(-6, 6), ya + 0.4, top - 0.2), (1.2, 0.6, 0.4), 'kamien_ciemny', seed=i)
+    # policzki schodów (pochylone murki) z kamiennymi słupkami
+    for s in (-1, 1):
+        x = s * 12.6
+        pts = []
+        for xx in (x - 1.6, x + 1.6):
+            pts += [V(xx, y0 - 0.5, 0), V(xx, y0 - 0.5, 3.0), V(xx, yt + 0.5, 0), V(xx, yt + 0.5, FLOOR + 2.4)]
+        MODEL.add(*hull(pts), lambda fi, nn, c: 'kamien_jasny' if nn.z > 0.3 else 'kamien')
+        blk((x, y0 - 0.3, 2.0), (4.2, 4.2, 4.0), 'kamien_ciemny', snow=0.7)
+        blk((x, y0 - 0.3, 4.4), (4.8, 4.8, 0.8), 'kamien_jasny', snow=0.7)
+        sigil(V(x, y0 - 2.45, 2.0), V(0, -1, 0), Z, 0.85, mat='sigil_lod')
+        # zaspy przy policzkach
+        for t in (0.15, 0.5, 0.82):
+            yy = y0 + (yt - y0) * t
+            drift(V(x - s * 2.4, yy, t * FLOOR + 0.3), (1.8, 3.4, 0.9))
+    # zaspy u stóp
+    drift(V(-9, -35.5, 0.0), (4.5, 2.6, 1.0))
+    drift(V(8, -35.8, 0.0), (3.2, 2.0, 0.8))
+    # płyty dróżki podejścia
+    y = -36.5
+    for k in range(9):
+        L = R.uniform(2.6, 3.6)
+        for xs in (-2.2, 2.2):
+            if (k + (xs > 0)) % 4 == 3:
+                continue
+            blk((xs + R.uniform(-.5, .5), y - L / 2, 0.05), (4.0, L - 0.4, 0.5), 'kamien_ciemny',
+                rot=R.uniform(-.08, .08), snow=0.99)
+        y -= L
+    # słupy drogowe z sigilem przy dróżce
+    for s, yy in ((-1, -50), (1, -53)):
+        blk((s * 7.5, yy, 3.2), (2.2, 2.2, 6.4), 'kamien', tilt=(0.06 * s, 0.05), taper=0.75, snow=0.6)
+        sigil(V(s * 7.5, yy - 1.12, 3.4), V(0, -1, 0), Z, 0.6)
+        drift(V(s * 7.5, yy, 0), (2.6, 2.6, 0.9))
+
+
+# ---------------------------------------------------------------- smocza głowa (posągi, ściana)
+def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=True):
+    F = F.normalized()
+    S = U.cross(F).normalized()
+    U = F.cross(S).normalized()
+
+    def W(x, y, z):
+        return P + (F * x + S * y + U * z) * s
+
+    def pm(fi, n, c):
+        if n.z > 0.72:
+            return 'snieg'
+        if n.z < -0.45:
+            return mat + '_ciemny' if mat in ('posag', 'zebro') else mat
+        return mat
+
+    sk = []
+    for y in (-1, 1):
+        sk += [W(-1.3, 1.1 * y, 0.9), W(-1.4, 1.2 * y, -0.4), W(0.4, 1.25 * y, 1.15), W(0.5, 1.0 * y, -0.55),
+               W(2.2, 0.8 * y, 0.75), W(3.5, 0.6 * y, 0.45), W(3.7, 0.55 * y, -0.2), W(2.0, 0.85 * y, -0.5)]
+    sk += [W(3.95, 0, 0.15), W(-0.3, 0, 1.55), W(1.6, 0, 1.0)]
+    MODEL.add(*hull(sk), pm)
+    # żuchwa
+    ca, sa = math.cos(jaw), math.sin(jaw)
+
+    def J(x, y, z):
+        px, pz = x + 0.9, z + 0.4
+        return W(px * ca + pz * sa - 0.9, y, -px * sa + pz * ca - 0.4)
+    jw = []
+    for y in (-1, 1):
+        jw += [J(-1.0, 0.95 * y, -0.5), J(-0.8, 0.85 * y, -1.05), J(3.2, 0.5 * y, -0.55), J(3.3, 0.42 * y, -0.95)]
+    MODEL.add(*hull(jw), pm)
+    # zęby
+    for y in (-1, 1):
+        for x in (1.4, 2.3, 3.1):
+            spike(W(x, 0.55 * y, -0.5), -U + F * 0.15, 0.55 * s, 0.13 * s, 'kamien_jasny')
+    # rogi
+    if horns:
+        for y in (-1, 1):
+            path = [W(-0.7, 0.75 * y, 1.1), W(-2.0, 1.25 * y, 1.9), W(-3.3, 1.5 * y, 1.6), W(-4.1, 1.45 * y, 0.7)]
+            v, f = tube(path, [0.42 * s, 0.33 * s, 0.22 * s], sides=5, tip=True)
+            MODEL.add(v, f, pm)
+            spike(W(-1.2, 1.2 * y, 0.1), F * -1 + S * 0.6 * y - U * 0.2, 1.4 * s, 0.25 * s, mat)
+            spike(W(0.6, 0.9 * y, 1.1), U + F * -0.4 + S * 0.3 * y, 0.6 * s, 0.18 * s, mat)
+        # grzebień
+        for x in (-0.6, -1.3):
+            spike(W(x, 0, 1.35), U - F * 0.9, 0.9 * s, 0.2 * s, mat)
+    # oczy (lekka poświata)
+    for y in (-1, 1):
+        v, f = box(W(1.0, 1.08 * y, 0.62), (0.55 * s, 0.25 * s, 0.25 * s),
+                   rot_z=math.atan2(F.y, F.x))
+        MODEL.add(v, f, eyes)
+    if ice:
+        for x in (0.8, 2.0, 2.9):
+            icicle(W(x, 0.2, -1.0 - 0.6 * jaw) if jaw > 0.2 else W(x, 0.2, -0.95), R.uniform(0.6, 1.4) * s / 1.3,
+                   0.14 * s)
+
+
+# ---------------------------------------------------------------- zwinięty smok na cokole
+def statue(cx, cy, face, broken=False, seed=1, K=1.25):
+    global MODEL
+    keep = MODEL
+    MODEL = Acc()                  # posąg budowany w małej skali, potem powiększony o K wokół (cx, cy, 0)
+    rr = random.Random(seed)
+    C = V(cx, cy, 0)
+    F = Vector((math.cos(face), math.sin(face), 0))
+    S = Z.cross(F)
+    # cokół
+    blk((cx, cy, 0.4), (10.6, 10.6, 0.8), 'kamien_ciemny', snow=0.8)
+    blk((cx, cy, 2.3), (9.0, 9.0, 3.0), 'kamien', snow=0.8, rot=0)
+    blk((cx, cy, 4.05), (10.0, 10.0, 0.7), 'kamien_jasny', snow=0.6)
+    for n in (F_axis := Vector((0, -1, 0)), Vector((-1 if cx > 0 else 1, 0, 0))):
+        sigil(V(cx, cy, 2.3) + n * 4.52, n, Z, 0.75)
+    base = 4.4
+
+    def pm(fi, n, c):
+        if n.z > 0.7:
+            return 'snieg'
+        if n.z < -0.5:
+            return 'posag_ciemny'
+        return 'posag'
+    # ciało: od głowy w dół do ogona (ogon kończy się szpicem)
+    coil = []
+    N = 30
+    a0 = face + math.pi * 0.95
+    for i in range(N + 1):
+        t = i / N
+        a = a0 + t * TAU * 1.55
+        rad = 3.3 - 0.9 * t
+        coil.append((V(cx + rad * math.cos(a), cy + rad * math.sin(a), base + 1.0 + 3.6 * t), t))
+    pe = coil[-1][0]
+    hp = C + F * 2.6 + V(0, 0, base + 12.4)      # nasada głowy
+    neck = [bezier(pe, pe + V(0, 0, 3.5), hp - F * 2.5 - V(0, 0, 2.5), hp, k / 10) for k in range(1, 11)]
+    if broken:
+        neck = neck[:4]
+    path = list(reversed(neck)) + [p for p, t in reversed(coil)]
+    radii = []
+    nn = len(neck)
+    for i, p in enumerate(path):
+        if i < nn:
+            radii.append(1.25 + 0.4 * (i / max(nn - 1, 1)))
+        else:
+            t = coil[len(path) - 1 - i][1]
+            radii.append(0.25 + 1.45 * smooth01(t / 0.55))
+    v, f = tube(path, radii[:-1], sides=8, tip=True)
+    MODEL.add(v, f, pm)
+    # brzuszne łuski: jaśniejszy pas (krótkie płytki) i grzbietowe kolce
+    for i in range(1, len(path) - 3, 2):
+        p, q = path[i], path[i + 1]
+        T = (q - p).normalized()
+        out = (p - V(cx, cy, p.z))
+        out = out.normalized() if out.length > 0.1 else F
+        up = (Z * 0.75 + out * 0.45).normalized()
+        spike(p + up * radii[i] * 0.85, up - T * 0.35, 1.1 + 0.5 * radii[i], 0.28 * radii[i] + 0.1, 'posag')
+    if broken:
+        jag(path[0] + V(0, 0, 0.4), (1.5, 1.5, 0.9), 'posag_ciemny', seed=seed + 7)
+        jag(path[0] + V(0.3, 0.2, 1.0), (1.0, 1.0, 0.8), 'kamien_jasny', seed=seed + 8)
+    else:
+        Fh = (F * 0.95 - Z * 0.25).normalized()
+        head(hp + Fh * 0.6, Fh, Z, 1.3, jaw=0.42)
+    # złożone skrzydła
+    for y in (-1, 1):
+        sh = C + V(0, 0, base + 5.6) - F * 1.4 + S * y * 1.6
+        pts = [sh, sh + V(0, 0, 0.6) - F * 0.6, C + V(0, 0, base + 11.5) - F * 3.4 + S * y * 3.3,
+               C + V(0, 0, base + 3.2) - F * 3.9 + S * y * 3.9, C + V(0, 0, base + 6.0) - F * 4.4 + S * y * 3.0]
+        pts += [p + S * y * 0.5 for p in pts[2:]]
+        MODEL.add(*hull(pts), pm)
+        v, f = tube([sh + V(0, 0, 0.3), C + V(0, 0, base + 11.8) - F * 3.4 + S * y * 3.5,
+                     C + V(0, 0, base + 13.0) - F * 4.2 + S * y * 3.2], [0.45, 0.3], sides=5, tip=True)
+        MODEL.add(v, f, pm)
+    # przednie łapy trzymające krawędź cokołu
+    for y in (-1, 1):
+        a = C + F * 2.1 + S * y * 2.2 + V(0, 0, base + 3.4)
+        b = C + F * 3.6 + S * y * 2.4 + V(0, 0, base + 1.4)
+        c = C + F * 4.6 + S * y * 2.5 + V(0, 0, base + 0.2)
+        v, f = tube([a, b, c], [0.75, 0.6, 0.55], sides=6, tip=False)
+        MODEL.add(v, f, pm)
+        for k in (-1, 0, 1):
+            spike(c + S * k * 0.45, F * 0.6 - Z, 1.2, 0.18, 'posag_ciemny')
+    part = MODEL
+    MODEL = keep
+    for m, (vs, fs) in part.parts.items():
+        vs2 = [C + (p - C) * K for p in vs]
+        MODEL.add(vs2, fs, m)
+    # zaspy na cokole i u stóp
+    drift(C + F * -2.5 * K + S * 2 * K + V(0, 0, base * K - 0.1), (3.0, 2.6, 0.8))
+    drift(C + F * 4 + S * -3 + V(0, 0, 0), (3.5, 2.2, 1.2))
+    drift(C - F * 5 + V(0, 0, 0), (4.5, 3.0, 1.4))
+
+
+# ---------------------------------------------------------------- filary-kręgosłupy kolumnady
+SEG = 3.5
+PROF = [(0.0, 1.5), (0.45, 2.15), (1.25, 2.4), (2.3, 2.3), (3.05, 1.95)]
+
+
+def pillar(x, y, nseg, broken=False, lintel_h=None, seed=0):
+    rr = random.Random(seed)
+    out = Vector((1 if x > 0 else -1, 0, 0))
+    z = FLOOR
+    blk((x, y, z + 0.75), (5.6, 5.6, 1.5), 'kamien_ciemny', snow=0.7)
+    blk((x, y, z + 1.85), (4.8, 4.8, 0.7), 'kamien', snow=0.7, taper=0.9)
+    sigil(V(x, y, z + 0.8) + out * 2.82, out, Z, 0.42)
+    z0 = z + 2.2
+    rings = []
+    shift = Vector((0, 0, 0))
+    for k in range(nseg):
+        shift = shift + Vector((rr.uniform(-.12, .12), rr.uniform(-.12, .12), 0))
+        rot = math.pi / 8 + rr.uniform(-0.08, 0.08)
+        for j, (dz, r) in enumerate(PROF):
+            zz = z0 + k * SEG + dz
+            rings.append([V(x, y, zz) + shift + Vector((r * math.cos(rot + TAU * i / 8), r * math.sin(rot + TAU * i / 8), 0))
+                          for i in range(8)])
+        top_ring_z = z0 + (k + 1) * SEG
+    rings.append([V(x, y, top_ring_z) + shift + Vector((1.5 * math.cos(math.pi / 8 + TAU * i / 8),
+                                                         1.5 * math.sin(math.pi / 8 + TAU * i / 8), 0)) for i in range(8)])
+    v, f = loft(rings)
+    t = len(v)
+    topc = V(x, y, top_ring_z + (0.0 if broken else 0.0)) + shift
+    v.append(topc)
+    b = len(rings) - 1
+    for i in range(8):
+        f.append([b * 8 + i, b * 8 + (i + 1) % 8, t])
+
+    def pm(fi, n, c):
+        if n.z > 0.62:
+            return 'snieg'
+        u = (c.z - z0) % SEG
+        if u < 0.35 or u > 3.0:
+            return 'zebro_ciemne'
+        return 'zebro'
+    # orientacja: od osi
+    ff = []
+    for fc in f:
+        pts = [v[i] for i in fc]
+        c = sum(pts, Vector()) / len(pts)
+        ax = V(x, y, c.z) + shift
+        if newell(pts).dot(c - ax) < 0:
+            fc = fc[::-1]
+        ff.append(fc)
+    MODEL.add(v, ff, pm)
+    # wyrostki: kolczysty na zewnątrz (w dół), poprzeczne wzdłuż kolumnady
+    for k in range(nseg):
+        zc = z0 + k * SEG + 1.4
+        c = V(x, y, zc) + shift
+        spike(c + out * 1.9 + Z * 0.3, out - Z * 0.45, 2.8, 0.55, 'zebro')
+        for sy in (-1, 1):
+            spike(c + V(0, sy * 2.0, 0.2), V(0, sy, 0.25), 1.6, 0.38, 'zebro')
+        spike(c - out * 1.9 + Z * 0.3, -out - Z * 0.6, 1.0, 0.4, 'zebro_ciemne')
+    ztop = top_ring_z
+    if broken:
+        jag(topc + V(0, 0, 0.4), (1.7, 1.7, 0.9), 'zebro_ciemne', seed=seed + 11)
+        drift(topc + V(0, 0, 0.8), (1.4, 1.4, 0.5))
+    else:
+        # kapitel: rozszerzona „czaszka” kręgu + płyta
+        blk(topc + V(0, 0, 0.6), (4.6, 4.6, 1.2), 'zebro', taper=1.25, snow=0.7)
+        blk(topc + V(0, 0, 1.6), (6.0, 6.0, 0.9), 'kamien_jasny', snow=0.6, under='kamien_ciemny')
+        for k in range(3):
+            icicle(topc + V(rr.uniform(-2.6, 2.6), rr.uniform(-2.6, 2.6), 1.12), rr.uniform(0.7, 1.8), 0.25)
+        ztop = topc.z + 2.05
+    return topc, ztop
+
+
+def drum(a, b, r, mat='zebro', sides=8):
+    a, b = Vector(a), Vector(b)
+    T, N, B = frame(b - a)
+    rings = [[p + r * (math.cos(TAU * i / sides) * N + math.sin(TAU * i / sides) * B) for i in range(sides)] for p in (a, b)]
+    v, f = loft(rings)
+    f.append(list(range(sides)))
+    f.append(list(range(sides, 2 * sides)))
+    MODEL.add(v, orient_out(v, f, (a + b) / 2), lambda fi, n, c: 'snieg' if n.z > 0.8 else mat)
+
+
+def build_colonnade():
+    cols = {}
+    spec = [(20, -12, 7, False), (20, -4.5, 7, False), (20, 3, 4, True),
+            (-20, -12, 7, False), (-20, -4.5, 2, True), (-20, 3, 6, False)]
+    for i, (x, y, n, br) in enumerate(spec):
+        cols[(x, y)] = pillar(x, y, n, br, seed=20 + i)
+    # nadproża (tylko tam, gdzie oba filary całe)
+    for x, ya, yb in ((20, -12, -4.5),):
+        za = cols[(x, ya)][1]
+        blk((x, (ya + yb) / 2, za + 0.7), (3.4, yb - ya + 6.0, 1.4), 'kamien_jasny', snow=0.6, under='kamien_ciemny')
+        sigil(V(x + 1.72, (ya + yb) / 2, za + 0.7), V(1, 0, 0), Z, 0.45)
+        sigil(V(x - 1.72, (ya + yb) / 2, za + 0.7), V(-1, 0, 0), Z, 0.45)
+        for k in range(4):
+            icicle(V(x + R.uniform(-1.4, 1.4), R.uniform(ya + 1, yb - 1), za - 0.05), R.uniform(0.8, 2.0), 0.25)
+    # złamane nadproże: jeden koniec na filarze, drugi na posadzce
+    za = cols[(-20, -12)][1]
+    a = V(-20, -13.5, za + 0.6)
+    b = V(-18.5, -1.0, FLOOR + 1.0)
+    v, f = beam(a, b, 3.2, 1.3)
+    MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.6 else 'kamien_jasny')
+    # przewrócone bębny filara (-20,-4.5) leżą w poprzek posadzki
+    p = V(-15.5, -6.2, FLOOR + 2.1)
+    for k, (dx, dy) in enumerate(((0, 0), (3.9, 1.4), (7.8, 2.0))):
+        q = p + V(dx, dy, 0)
+        d = V(0.94, 0.34, 0) if k != 1 else V(0.88, 0.47, 0)
+        drum(q, q + d * 3.3, 2.2 if k < 2 else 2.0)
+        spike(q + d * 1.6 + V(0, 0, 2.0), V(0.1, -0.2, 1), 2.2, 0.5, 'zebro')
+    drift(V(-13, -8.5, FLOOR), (3.6, 2.0, 0.9))
+    # bęben filara (20,3) obok
+    drum(V(23.5, 7.5, FLOOR + 2.1), V(25.2, 10.5, FLOOR + 2.0), 2.1)
+    rubble(V(22, 5, FLOOR), 1.6, 'zebro', n=3)
+    # zaspy przy bazach
+    for (x, y) in cols:
+        s = 1 if x > 0 else -1
+        drift(V(x + s * 2.8, y + R.uniform(-1, 1), FLOOR), (2.4, 3.6, 1.1))
+
+
+# ---------------------------------------------------------------- sala: murki, żebra, kręgosłup kalenicy
+RIDGE_Z = 51.0
+
+
+def rib_path(y, s):
+    p0 = V(s * 18.0, y, FLOOR + 6.4)
+    p1 = V(s * 25.5, y, FLOOR + 22.0)
+    p2 = V(s * 15.0, y, RIDGE_Z + 1.0)
+    p3 = V(s * 2.2, y, RIDGE_Z)
+    return [bezier(p0, p1, p2, p3, k / 12) for k in range(13)]
+
+
+def rib(y, s, cut=1.0, seed=0):
+    path = rib_path(y, s)
+    n = max(3, int(round(cut * 12)) + 1)
+    path = path[:n]
+    radii = [1.45 - 0.55 * i / 12 for i in range(len(path))]
+
+    def pm(fi, nrm, c):
+        if nrm.z > 0.62:
+            return 'snieg'
+        if nrm.z < -0.45:
+            return 'zebro_ciemne'
+        return 'zebro'
+    v, f = tube(path, radii, sides=6, flat=(1.0, 0.75), tip=False, roll=0.5)
+    MODEL.add(v, f, pm)
+    if cut < 1.0:
+        jag(path[-1], (1.2, 1.0, 1.2), 'zebro_ciemne', seed=seed)
+    # sople pod żebrem (część wewnętrzna, nad salą)
+    for k in range(6, len(path) - 1, 2):
+        p = path[k]
+        icicle(p - V(0, 0, radii[k] * 0.7), R.uniform(0.8, 2.2), 0.22)
+    return path
+
+
+def build_hall():
+    # murki boczne (ruiny), z filarkami pod żebrami
+    for s in (-1, 1):
+        x = s * 18.5
+        ys = [8.0] + HALL_Y + [31.0]
+        for i in range(len(ys) - 1):
+            ya, yb = ys[i], ys[i + 1]
+            h = [5.5, 3.0, 4.8, 2.2, 5.0, 3.6][i] if s > 0 else [4.2, 2.0, 1.2, 3.4, 5.4, 4.0][i]
+            prof = [(ya, FLOOR), (yb, FLOOR), (yb, FLOOR + h + R.uniform(-.6, .6)),
+                    ((ya + yb) / 2 + 0.8, FLOOR + h - R.uniform(0.6, 1.6)), (ya, FLOOR + h + R.uniform(0, 1.0))]
+            # profil w (y,z) → zbuduj w lokalnym układzie: zamiana osi
+            n = len(prof)
+            vs = [V(x - 1.1, yy, zz) for yy, zz in prof] + [V(x + 1.1, yy, zz) for yy, zz in prof]
+            fs = [list(range(n)), list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+            MODEL.add(vs, orient_out(vs, fs, V(x, (ya + yb) / 2, FLOOR + h / 2)), stone_var)
+        for i, y in enumerate(HALL_Y):
+            blk((x, y, FLOOR + 3.3), (3.4, 3.4, 6.6), 'kamien', snow=0.7)
+            blk((x, y, FLOOR + 6.7), (4.0, 4.0, 0.8), 'kamien_jasny', snow=0.6)
+            if i % 2 == 0:
+                sigil(V(x - s * 1.72, y, FLOOR + 3.6), V(-s, 0, 0), Z, 0.5)
+    # żebra (lewa strona częściowo zawalona)
+    cuts = {(-1, 0): 0.45, (-1, 1): 0.62, (1, 0): 0.92}
+    for i, y in enumerate(HALL_Y):
+        for s in (-1, 1):
+            rib(y, s, cuts.get((s, i), 1.0), seed=100 + i * 2 + s)
+    # kręgosłup kalenicy (od 2. pary żeber do ściany), przednia część zawalona
+    ys = [16.0 + 1.85 * k for k in range(9)]
+    for k, y in enumerate(ys):
+        c = V(0, y, RIDGE_Z + 0.2)
+        cyl(c, 1.9, RIDGE_Z - 1.0, RIDGE_Z + 1.1, sides=7, mat='zebro', rot=0.2 * k, r1=1.6)
+        cyl(c, 1.3, RIDGE_Z - 1.4, RIDGE_Z - 1.0, sides=6, mat='zebro_ciemne')
+        spike(c + V(0, 0, 1.0), V(0, -0.35, 1), 2.6 if k % 2 == 0 else 1.8, 0.55, 'zebro')
+        for sx in (-1, 1):
+            spike(c + V(sx * 1.6, 0, 0), V(sx, 0, -0.2), 1.6, 0.4, 'zebro_ciemne')
+        if k % 2 == 0:
+            icicle(c - V(R.uniform(-.6, .6), 0, 1.4), R.uniform(1.0, 2.6), 0.28)
+    jag(V(0, 14.8, RIDGE_Z), (1.5, 1.2, 1.4), 'zebro_ciemne', seed=77)
+    # zawalone kawałki na posadzce: kręgi kalenicy i odłamek żebra
+    for k, p in enumerate((V(-7.5, 9.5, FLOOR + 1.2), V(-11.5, 12.5, FLOOR + 1.0), V(-4.5, 5.0, FLOOR + 0.9))):
+        drum(p, p + V(0.7, 1.6, 0.4), 1.8 if k else 1.9, 'zebro')
+        spike(p + V(0.3, 0.8, 1.6), V(0.6, -0.2, 0.8), 2.0, 0.45, 'zebro')
+    seg = rib_path(10.0, -1)[6:11]
+    off = V(3.0, -5.0, 0)
+    pts = [V(p.x * 0.9, p.y, 0) + off for p in seg]
+    pts = [V(-9 + (p.z - 30) * 0.35, 3.5 + (p.x + 12) * 0.8, FLOOR + 1.1) for p in seg]
+    v, f = tube(pts, [1.1] * len(pts), sides=6, flat=(1.0, 0.75), tip=False)
+    MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.6 else 'zebro')
+    rubble(V(-12, 8, FLOOR), 1.4, 'zebro', n=4, spread=3)
+    rubble(V(-14, 16, FLOOR), 1.3, 'kamien', n=4, spread=2.5)
+    drift(V(-14.5, 13, FLOOR), (3.5, 5.5, 1.3))
+    drift(V(15.5, 25, FLOOR), (2.6, 5, 1.0))
+    # postrzępione proporce na żebrach
+    for y in (HALL_Y[2], HALL_Y[4]):
+        banner(y, 1)
+    banner(HALL_Y[3], -1, short=True)
+
+
+def banner(y, s, short=False):
+    path = rib_path(y, s)
+    top = path[8]
+    w = 3.6
+    L = 8.0 if short else 12.0
+    x = top.x - s * 0.2
+    zt = top.z - 0.9
+    tops = [V(x, y - w / 2, zt), V(x, y + w / 2, zt)]
+    bot = [V(x - s * 0.5, y - w / 2 + w * k / 4, zt - L + (1.6 if k % 2 else 0) + R.uniform(-.6, .6)) for k in range(5)]
+    vs = tops + bot
+    fs = [[0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 4, 5], [1, 5, 6]]
+    MODEL.add(vs, fs, 'plotno')
+    vs2 = [V(p.x - s * 0.06, p.y, p.z) for p in vs]
+    MODEL.add(vs2, [ff[::-1] for ff in fs], 'plotno')
+    # wyblakły złoty znak
+    c = V(x - s * 0.12, y, zt - 3.2)
+    for (a, b) in (((0, 1.1), (0, -1.1)), ((-0.8, 0.6), (0.8, 0.6)), ((-0.6, -0.4), (0.6, -0.4)),
+                   ((0, 1.1), (-0.7, 1.7)), ((0, 1.1), (0.7, 1.7))):
+        v, f = beam(c + V(0, a[0], a[1]), c + V(0, b[0], b[1]), 0.32, 0.1, up=V(s, 0, 0))
+        MODEL.add(v, f, 'zloto')
+    cyl(top + V(0, 0, -0.3), 0.18, zt - 0.1, zt + 0.15, sides=4, mat='zelazo')
+
+
+# ---------------------------------------------------------------- tylna ściana: pierś, głowa i skrzydła smoka
+def crown_z(prof, x):
+    top = [(px, pz) for px, pz in prof if px >= 0 and pz > FLOOR]
+    top.sort()
+    for (xa, za), (xb, zb) in zip(top, top[1:]):
+        if xa <= x <= xb:
+            return za + (zb - za) * (x - xa) / (xb - xa)
+    return top[0][1]
+
+
+def build_backwall():
+    y0, y1 = 31.0, 35.0
+    prof = [(-21, FLOOR), (21, FLOOR), (21, 30), (16, 33), (11, 38.5), (8, 48), (5.5, 56),
+            (-5.5, 56), (-8, 48), (-11, 38.5), (-16, 33), (-21, 30)]
+    prism_xz(prof, y0, y1, stone_var)
+    # pasy ciosów (poziome gzymsy) na czole ściany
+    for z, xa in ((16.0, 21.0), (23.0, 21.0), (30.5, 16.0), (38.5, 11.0)):
+        blk((0, y0 - 0.25, z), (2 * xa, 0.7, 0.6), 'kamien_ciemny', snow=0.6)
+    for k in range(18):
+        x = R.uniform(-19, 19)
+        z = R.uniform(FLOOR + 2, 29)
+        if abs(x) < 8 and z > FLOOR + 2:
+            continue
+        blk((x, y0 - 0.2, z), (R.uniform(2.5, 4.5), 0.5, R.uniform(1.6, 2.6)), R.choice(['kamien_ciemny', 'kamien_jasny']), snow=0.8)
+    # przypory / pilastry
+    for x in (-21.5, -12.5, 12.5, 21.5):
+        h = 30.0 if abs(x) > 20 else 37.5
+        blk((x, y0 - 0.6, (FLOOR + h) / 2), (2.8, 2.0, h - FLOOR), 'kamien_ciemny', snow=0.8)
+        blk((x, y0 - 0.9, h + 0.4), (3.4, 2.8, 0.9), 'kamien_jasny', snow=0.6)
+    # wnęka za jajem
+    prism_xz([(-7, FLOOR + 3), (7, FLOOR + 3), (7, 31), (4.5, 35.5), (0, 37.5), (-4.5, 35.5), (-7, 31)],
+             y0 - 0.5, y0, 'kamien_ciemny')
+    sigil(V(0, y0 - 0.55, 29.5), V(0, -1, 0), Z, 3.2, width=0.13, mat='sigil_bursztyn')
+    for x in (-5.3, 5.3):
+        sigil(V(x, y0 - 0.55, 18.0), V(0, -1, 0), Z, 1.2, mat='sigil_lod')
+    # szyja i głowa nad salą, patrzy w stronę schodów
+    hp = V(0, 27.6, 58.6)
+    F = V(0, -0.86, -0.51)
+    U = V(0, -0.51, 0.86)
+    neck = [V(0, 33.5, 52.0), V(0, 32.0, 56.5), V(0, 29.6, 58.8)]
+    v, f = tube(neck + [hp - F * 0.2], [5.0, 4.2, 3.6], sides=8, tip=True, roll=math.pi / 8)
+    MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.72 else ('kamien_ciemny' if n.z < -0.4 else 'kamien'))
+    for k, p in enumerate(neck):
+        spike(p + V(0, 0.6, 3.6 - k * 0.4), V(0, 0.5, 1), 2.6 - k * 0.3, 0.7, 'kamien')
+    head(hp, F, U, 3.0, jaw=0.32, mat='kamien', eyes='sigil_bursztyn')
+    # skrzydła: ramię, palce, kamienne błony (lewe złamane)
+    for s in (-1, 1):
+        sh = V(s * 7.5, 33.0, 49.0)
+        el = V(s * 17.5, 33.6, 62.0)
+        wr = V(s * 28.5, 34.2, 59.0)
+        t1 = V(s * 37.0, 34.6, 45.0)
+        t2 = V(s * 33.0, 34.6, 31.0)
+        wc = V(s * 21.0, 33.0, 30.0)
+        broken = s < 0
+        v, f = tube([sh, el, wr], [1.5, 1.2, 1.0], sides=6, tip=False)
+        MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.6 else 'kamien')
+        spike(el, V(s * 0.3, 0, 1), 2.6, 0.6, 'kamien_jasny')
+
+        def memb(pts):
+            P = []
+            for p in pts:
+                P += [p + V(0, -0.35, 0), p + V(0, 0.35, 0)]
+            MODEL.add(*hull(P), lambda fi, n, c: 'snieg' if n.z > 0.6 else ('kamien_ciemny' if abs(n.y) > 0.5 else 'kamien'))
+        memb([sh + V(0, 0, -2), el - V(0, 0, 1.2), wr - V(0, 0, 1.0), wc])
+        if not broken:
+            memb([wr - V(0, 0, 0.6), t1, wc])
+            memb([wr - V(0, 0, 0.6), t1, t2, wc])
+            for t in (t1, t2):
+                v, f = tube([wr, (wr + t) / 2 + V(s * 0.8, 0, 0.5), t], [0.75, 0.55], sides=5, tip=True)
+                MODEL.add(v, f, 'kamien_jasny')
+            for k in range(4):
+                p = t2 + (wc - t2) * (0.15 + 0.2 * k)
+                icicle(p - V(0, 0, 0.3), R.uniform(0.8, 2.2), 0.28)
+        else:
+            memb([wr - V(0, 0, 0.6), wr + (t2 - wr) * 0.45 + V(s * 1.5, 0, 0), wc])
+            v, f = tube([wr, wr + (t1 - wr) * 0.4], [0.75, 0.65], sides=5, tip=False)
+            MODEL.add(v, f, 'kamien_jasny')
+            jag(wr + (t1 - wr) * 0.4, (0.9, 0.9, 0.9), 'kamien_ciemny', seed=5)
+            # odłamek skrzydła na śniegu za platformą
+            P = []
+            for p in (V(-30, 40, 0.8), V(-37, 43, 0.5), V(-33, 47, 2.6)):
+                P += [p, p + V(0.2, 0.3, 0.8)]
+            MODEL.add(*hull(P), lambda fi, n, c: 'snieg' if n.z > 0.6 else 'kamien_ciemny')
+            rubble(V(-34, 42, 0), 2.0, 'kamien', n=4, spread=3)
+    # sople pod koroną ściany
+    for x in (-18, -14, -9.5, -6.5, 6.5, 9.5, 14, 18):
+        icicle(V(x, y0 - 0.15, crown_z(prof, abs(x)) - 0.3), R.uniform(1.0, 2.5), 0.3)
+
+
+# ---------------------------------------------------------------- podwyższenie i jajo
+EGG_C = None
+
+
+def build_dais():
+    global EGG_C
+    cx, cy = EGG.x, EGG.y
+    tiers = [(9.2, FLOOR, FLOOR + 1.0, 'kamien'), (7.2, FLOOR + 1.0, FLOOR + 2.0, 'kamien_jasny'),
+             (5.3, FLOOR + 2.0, FLOOR + 3.2, 'kamien')]
+    for r, za, zb, m in tiers:
+        cyl((cx, cy), r, za, zb, sides=14, mat=m, rot=0.1)
+    cyl((cx, cy), 9.6, FLOOR + 0.82, FLOOR + 1.05, sides=14, mat='kamien_jasny', rot=0.1)
+    cyl((cx, cy), 5.55, FLOOR + 3.1, FLOOR + 3.45, sides=14, mat='braz', rot=0.1)
+    # stopnie na podwyższenie od strony alei
+    for k, (r0, z) in enumerate(((9.2, FLOOR + 1.0), (7.2, FLOOR + 2.0))):
+        blk((cx, cy - r0 - 0.55, z - 0.5), (5.0, 1.4, 1.0), 'kamien_jasny', snow=0.99)
+    # bursztynowe runy w kręgu
+    for k in range(10):
+        a = TAU * k / 10 + 0.3
+        c = V(cx + 8.2 * math.cos(a), cy + 8.2 * math.sin(a), FLOOR + 1.02)
+        tg = V(-math.sin(a), math.cos(a), 0)
+        rd = V(math.cos(a), math.sin(a), 0)
+        for (p, q) in ((rd * -0.5, rd * 0.5), (rd * 0.5 - tg * 0.35, rd * 0.5 + tg * 0.35),
+                       (rd * -0.1 + tg * (0.3 if k % 2 else -0.3), rd * 0.2)):
+            v, f = beam(c + p, c + q, 0.16, 0.08)
+            MODEL.add(v, f, 'sigil_bursztyn')
+    # świecące pęknięcia w posadzce rozchodzące się od podwyższenia
+    for k in range(7):
+        a = TAU * k / 7 + 0.5
+        p = V(cx + 9.4 * math.cos(a), cy + 9.4 * math.sin(a), FLOOR + 0.03)
+        if p.y > 29:
+            continue
+        d = V(math.cos(a), math.sin(a), 0)
+        for j in range(4):
+            dd = (d + V(-d.y, d.x, 0) * R.uniform(-0.6, 0.6)).normalized()
+            q = p + dd * R.uniform(1.4, 2.4)
+            v, f = beam(p, q, 0.22 - 0.04 * j, 0.06)
+            MODEL.add(v, f, 'pekniecie' if j < 2 else 'sigil_bursztyn')
+            p = q
+    # jajo: kryształowa skorupa z wyłamaną dziurą, świecący bursztynowy rdzeń
+    E = V(cx, cy, FLOOR + 3.2 + 5.5)
+    EGG_C = E
+    rx, rz = 4.0, 5.6
+    nu, nv = 12, 9
+
+    def ep(th, ph, k=1.0):
+        rr = rx * math.cos(ph) * (1 - 0.16 * math.sin(ph)) * k
+        return E + V(rr * math.cos(th), rr * math.sin(th), rz * math.sin(ph) * k)
+    vs = []
+    for j in range(nv + 1):
+        ph = -math.pi / 2 + math.pi * j / nv
+        for i in range(nu):
+            th = TAU * i / nu + (0.13 if j % 2 else 0)
+            vs.append(ep(th, ph))
+    fs = []
+    hole_dir = V(0.5, -0.62, 0.6).normalized()
+    shell_faces = []
+    for j in range(nv):
+        for i in range(nu):
+            a = j * nu + i
+            b = j * nu + (i + 1) % nu
+            q = [a, b, b + nu, a + nu]
+            c = sum((vs[k] for k in q), Vector()) / 4
+            if (c - E).normalized().dot(hole_dir) > 0.76:
+                continue
+            fs.append(q)
+    MODEL.add(vs, orient_out(vs, fs, E), 'krysztal')
+    # wewnętrzna strona skorupy (żeby dziura miała grubość)
+    vs_in = [E + (p - E) * 0.93 for p in vs]
+    MODEL.add(vs_in, [ff[::-1] for ff in orient_out(vs_in, fs, E)], 'krysztal')
+    v, f = ellipsoid(E + V(0, 0, -0.3), (2.9, 2.9, 4.1), nu=10, nv=6)
+    MODEL.add(v, f, 'jajo_rdzen')
+    # świecące pęknięcia na skorupie
+    rr = random.Random(9)
+    for k in range(6):
+        th = math.atan2(hole_dir.y, hole_dir.x) + rr.uniform(-1.2, 1.2)
+        ph = math.asin(hole_dir.z) - 0.35 + rr.uniform(-0.15, 0.15)
+        p = ep(th, ph, 1.03)
+        for j in range(4):
+            th += rr.uniform(-0.35, 0.35)
+            ph -= rr.uniform(0.2, 0.38)
+            q = ep(th, ph, 1.03)
+            v, f = beam(p, q, 0.24 - 0.03 * j, 0.14, up=(p - E).normalized())
+            MODEL.add(v, f, 'pekniecie')
+            p = q
+    # odłamki skorupy na podwyższeniu
+    for k in range(5):
+        a = rr.uniform(-2.4, -0.6)
+        d = rr.uniform(4.0, 5.0)
+        c = V(cx + d * math.cos(a), cy + d * math.sin(a), FLOOR + 3.45)
+        pts = [c + V(rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(0, 0.25)) * rr.uniform(0.9, 1.5) for _ in range(5)]
+        pts += [c + V(0, 0, 0.9)]
+        MODEL.add(*hull(pts), 'krysztal')
+    # brązowe szpony kołyski
+    for k in range(4):
+        a = TAU * k / 4 + math.pi / 4
+        d = V(math.cos(a), math.sin(a), 0)
+        path = [E + d * 4.9 + V(0, 0, -5.4), E + d * 5.0 + V(0, 0, -3.0), E + d * 4.4 + V(0, 0, 0.6),
+                E + d * 3.0 + V(0, 0, 3.0)]
+        v, f = tube(path, [0.75, 0.6, 0.38], sides=5, tip=True)
+        MODEL.add(v, f, 'braz')
+        spike(E + d * 4.9 + V(0, 0, -2.0), d + V(0, 0, 0.6), 1.3, 0.3, 'braz')
+    LIGHTS.append((E + V(0, 0, 0.2), 1500, (1.0, 0.55, 0.15)))
+    LIGHTS.append((E + V(0, -6.5, 1.0), 4500, (1.0, 0.58, 0.2)))
+    LIGHTS.append((E + V(0, 0, 14.0), 6000, (1.0, 0.6, 0.25)))
+    LIGHTS.append((V(0, 30.0, 26.0), 1200, (1.0, 0.6, 0.25)))
+
+
+# ---------------------------------------------------------------- paleniska z zimnym ogniem
+def brazier(pos, big=1.0):
+    s = big
+    top = pos + V(0, 0, 5.2 * s)
+    for k in range(3):
+        a = TAU * k / 3 + 0.4
+        foot = pos + V(math.cos(a) * 1.7 * s, math.sin(a) * 1.7 * s, 0)
+        v, f = beam(foot, top - V(0, 0, 0.6 * s) + V(math.cos(a) * 0.5 * s, math.sin(a) * 0.5 * s, 0), 0.4 * s, 0.4 * s)
+        MODEL.add(v, f, 'zelazo')
+        spike(foot + V(0, 0, 0.2), V(math.cos(a), math.sin(a), -0.6), 0.8 * s, 0.25 * s, 'zelazo')
+    bowl = ellipsoid(top, (2.0 * s, 2.0 * s, 0.9 * s), nu=8, nv=4)
+    MODEL.add(*bowl, 'zelazo')
+    cyl(top, 2.15 * s, top.z + 0.3 * s, top.z + 0.65 * s, sides=8, mat='braz')
+    # języki płomienia: wygięte, skręcone, różnej wysokości (nie stożki)
+    for k, (dx, dy, h) in enumerate(((0, 0, 5.0), (0.9, 0.3, 3.0), (-0.8, 0.5, 3.6), (0.1, -0.9, 2.8), (-0.4, -0.5, 2.2))):
+        b = top + V(dx * s, dy * s, 0.4 * s)
+        sw = V(-dy, dx, 0) * 0.5 if k else V(0.4, -0.3, 0)
+        r0 = (1.2 if k == 0 else 0.62) * s
+        path = [b, b + V(dx * 0.2, dy * 0.2, h * 0.3 * s) + sw * 0.3 * s, b + V(dx * 0.1, dy * 0.1, h * 0.62 * s) - sw * 0.6 * s,
+                b + V(dx * 0.35, dy * 0.35, h * s) + sw * s]
+        v, f = tube(path, [r0, r0 * 0.85, r0 * 0.5], sides=5, tip=True, roll=k)
+        MODEL.add(v, f, 'ogien_zimny')
+    LIGHTS.append((top + V(0, 0, 3.5 * s), 2600 * s, (0.62, 0.82, 1.0)))
+
+
+def build_braziers():
+    for s in (-1, 1):
+        brazier(V(s * 12.6, -38.6, 0.0), 1.0)
+        brazier(V(s * 10.5, -13.0, FLOOR), 0.95)
+        brazier(V(s * 11.5, EGG.y + 1.5, FLOOR), 0.9)
+
+
+def build_statues():
+    statue(-22.8, -27.5, math.radians(-68), broken=False, seed=1)
+    statue(22.8, -27.5, math.radians(-112), broken=True, seed=2)
+    # głowa prawego posągu leży w śniegu, na wpół zasypana
+    P = V(21.5, -39.3, 1.1)
+    F = V(-0.55, -0.62, -0.42)
+    U = V(0.55, -0.15, 0.82)
+    head(P, F, U, 1.62, jaw=0.55, mat='posag', eyes='posag_ciemny', ice=False)
+    drift(V(22.5, -37.0, -0.2), (5.2, 3.4, 1.6))
+    drift(V(19.0, -40.5, -0.3), (3.0, 2.4, 1.0))
+    for k in range(5):
+        rubble(V(26.5 + R.uniform(-3, 3), -36 + R.uniform(-3, 3), 0), 1.2, 'posag')
+    jag(V(24.5, -33.5, 0.6), (1.4, 1.2, 0.8), 'posag_ciemny', seed=31)
+
+
+# ---------------------------------------------------------------- tło do renderów
+def terrain_h(x, y):
+    h = 1.2 * noise.noise(Vector((x / 40, y / 40, 2.2)))
+    # półka pod świątynią
+    dx = max(0.0, abs(x) - 48)
+    dyb = max(0.0, y - 150) + 0.15 * max(0.0, y - 60)
+    dyf = max(0.0, -y - 95)
+    h += min(70.0, 0.012 * dx ** 1.9) + min(95.0, 0.9 * dyb ** 1.25) * (1 + 0.3 * noise.noise(Vector((x / 60, y / 60, 5))))
+    h -= min(60.0, 0.25 * dyf ** 1.15)
+    h += 10 * noise.noise(Vector((x / 140, y / 140, 3.1))) * min(1.0, (dx + dyb + dyf) / 60)
+    return h - 0.6
+
+
+def build_backdrop():
+    S, G = 1800, 90
+    verts, faces = [], []
+    for j in range(G + 1):
+        for i in range(G + 1):
+            x = -S / 2 + S * (i / G) ** 1.0
+            y = -S / 2 + S * j / G + 300
+            verts.append(Vector((x, y, terrain_h(x, y))))
+    for j in range(G):
+        for i in range(G):
+            a = j * (G + 1) + i
+            faces.append([a, a + 1, a + G + 2, a + G + 1])
+    TLO.add(verts, faces, lambda fi, n, c: 't_snieg' if n.z > 0.6 else 't_skala')
+    # szczyty
+    peaks = [(-330, 560, 230, 190), (300, 620, 260, 210), (-40, 900, 330, 300), (700, 820, 420, 300),
+             (-760, 860, 460, 320), (850, 260, 330, 260), (-850, 220, 300, 260), (180, 1300, 520, 420),
+             (-460, -380, 120, 160), (540, -440, 150, 180), (-1200, 600, 420, 360), (1250, 700, 420, 360)]
+    for k, (px, py, h, br) in enumerate(peaks):
+        far = py > 650
+        rings = []
+        NRp = 14
+        levels = [0, 0.3, 0.55, 0.75, 0.9]
+        for L in levels:
+            ring = []
+            for i in range(NRp):
+                a = TAU * i / NRp
+                n = noise.noise(Vector((math.cos(a) * 2 + k, math.sin(a) * 2, L * 3)))
+                rr = br * (1 - L) ** 1.1 * (1 + 0.3 * n)
+                ring.append(Vector((px + rr * math.cos(a), py + rr * math.sin(a), -60 + h * L + n * 8)))
+            rings.append(ring)
+        v, f = loft(rings)
+        t = len(v)
+        v.append(Vector((px + R.uniform(-12, 12), py, h - 60)))
+        base = (len(levels) - 1) * NRp
+        for i in range(NRp):
+            f.append([base + i, base + (i + 1) % NRp, t])
+        sn, sk = ('t_daleki_snieg', 't_daleka_skala') if far else ('t_snieg', 't_skala')
+        TLO.add(v, f, lambda fi, n, c, sn=sn, sk=sk, h=h: sn if (n.z > 0.45 or c.z > h * 0.6 - 60) else sk)
+    # wychodnie skalne wokół półki
+    for i in range(55):
+        a = R.uniform(0, TAU)
+        d = R.uniform(75, 260)
+        x, y = d * math.cos(a), d * math.sin(a) + 10
+        if abs(x) < 22 and y < 0:
+            continue
+        sz = R.uniform(5, 16)
+        v, f = box((x, y, terrain_h(x, y) + sz * 0.1), (sz, sz * R.uniform(0.6, 1.3), sz * R.uniform(0.6, 1.4)),
+                   rot_z=R.uniform(0, TAU), tilt=(R.uniform(-.4, .4), R.uniform(-.4, .4)), taper=R.uniform(0.3, 0.6))
+        TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.5 else 't_skala')
+    # rzadkie sosny po bokach podejścia
+    for i in range(46):
+        x = R.uniform(-260, 260)
+        y = R.uniform(-260, 40)
+        if abs(x) < 52 or (abs(x) < 70 and y > -60):
+            continue
+        hgt = R.uniform(12, 22)
+        zb = terrain_h(x, y) - 1
+        for t, (rr, z0, z1) in enumerate([(5.5, 0.15, 0.55), (4.2, 0.4, 0.8), (2.8, 0.65, 1.0)]):
+            v, f = tube([Vector((x, y, zb + hgt * z0)), Vector((x, y, zb + hgt * z1))], [rr * hgt / 24], sides=6,
+                        tip=True)
+            TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.55 else 't_sosna')
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    build_platform()
+    build_stairs()
+    build_statues()
+    build_colonnade()
+    build_hall()
+    build_backwall()
+    build_dais()
+    build_braziers()
+
+    coll = bpy.data.collections.new('Smocza_Swiatynia')
+    sc.collection.children.link(coll)
+    objs = realize(MODEL, coll, 'Swiatynia_', smooth=())
+    tris = tri_count(objs)
+    bb = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    zmax = max(v.z for v in bb)
+    xs = (min(v.x for v in bb), max(v.x for v in bb))
+    ys = (min(v.y for v in bb), max(v.y for v in bb))
+    print(f'TRIS {tris}  ZMAX {zmax:.1f}  X {xs[0]:.0f}..{xs[1]:.0f}  Y {ys[0]:.0f}..{ys[1]:.0f}  obiekty {len(objs)}')
+    for o in objs:
+        print('  ', o.name, tri_count([o]))
+
+    glb = os.path.join(HERE, f'{VER}.glb')
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True,
+                              export_apply=True)
+    with open(os.path.join(HERE, 'stats.txt'), 'w') as fh:
+        fh.write(f'{VER} tris={tris} zmax={zmax:.1f} x={xs[0]:.0f}..{xs[1]:.0f} y={ys[0]:.0f}..{ys[1]:.0f}\n')
+        for o in objs:
+            fh.write(f'{o.name} {tri_count([o])}\n')
+    if not RENDER:
+        return
+
+    tlo = bpy.data.collections.new('Tlo')
+    sc.collection.children.link(tlo)
+    build_backdrop()
+    realize(TLO, tlo, 'Tlo_')
+    setup_world()
+    add_point_lights(coll)
+    setup_render()
+    sc.world.mist_settings.start = 120
+    sc.world.mist_settings.depth = 1400
+
+    # 1: podejście po schodach
+    c1 = camera('podejscie', (8.0, -86.0, 9.0), (0.0, 0.0, 28.0), 25)
+    # 2: trzy czwarte z góry
+    c2 = camera('trzy_czwarte', (72.0, -96.0, 62.0), (0.0, 4.0, 20.0), 28)
+    # 3: z oczu gracza przy jaju
+    hp = V(3.0, 7.6, FLOOR)
+    human(hp, math.atan2(EGG.y - hp.y, EGG.x - hp.x))
+    realize(TLO_H, tlo, 'Tlo_czlowiek_')
+    c3 = camera('gracz', (14.5, -6.5, FLOOR + 5.5), (-1.5, 20.0, FLOOR + 13.5), 18)
+    sc.render.resolution_percentage = PCT
+    for i, cam in enumerate((c1, c2, c3), 1):
+        if i in CAMS:
+            render(cam, os.path.join(HERE, f'{VER}_{i}.png' if PCT == 100 else f'prev_{i}.png'))
+
+
+main()

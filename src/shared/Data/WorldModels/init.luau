@@ -59,6 +59,10 @@
 --   * the Fisher's Haven (role "landmark"): the fisher's place on Toad Pond's north shore (sites fisher and jetty),
 --     on the pond's water level, the land raised to it by pads; the fisher on the porch, the jetty's four fishing
 --     spots (Logic/MeadowsGen.fishingSpots), the road from the merchant road ending at the wagon stop.
+-- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (role "landmark"): Frostpeak's second terrace north of
+-- the main road where the generated sanctuary stood (site sanctuary), the stairs and the path with its waymark posts
+-- south towards the road; the quest's place before the colossus (temple_colossus) between the baskets of cold fire at
+-- the stairs' foot; stands for the sanctuary and the top terrace's north retaining wall under the platform's east side.
 
 local Types = require("@self/Types")
 
@@ -93,6 +97,7 @@ local GEO: { [string]: Geo } = {
 	world_dead_oasis_01 = require("@self/Models/world_dead_oasis_01") :: any,
 	world_harpy_rocks_01 = require("@self/Models/world_harpy_rocks_01") :: any,
 	world_fisher_haven_01 = require("@self/Models/world_fisher_haven_01") :: any,
+	world_dragon_temple_01 = require("@self/Models/world_dragon_temple_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -574,6 +579,33 @@ local PLACEMENTS: { Placement } = {
 			deck = 3,
 			spots = { { -11, 32, 0, 1 }, { 1.5, 32, 0, 1 }, { 11.5, 32, 0, 1 }, { 5.4, 16.8, 1, 0 } },
 		},
+	},
+	-- the Ruins of the Dragon Temple (swiat.smocza-swiatynia v01): on the second terrace north of the main road, where
+	-- the generated sanctuary stood, its stairs and path south towards the road
+	{
+		id = "dragon_temple",
+		model = "world_dragon_temple_01",
+		map = "frostpeak",
+		role = "landmark",
+		-- the snow before the stairs; the quest's anchor before the sanctuary's colossus (temple_colossus, 610, -98.4)
+		-- comes between the two baskets of cold fire at the stairs' foot
+		at = { x = 614, z = -136 },
+		rot = 180, -- the stairs and the path (to Blender y -64) south towards the main road, the back wall north
+		-- the terrace's flat top (42, x 580 .. 642): its east edge climbs to the top terrace under the platform's side
+		ground = {
+			samples = { { 0, -40 }, { -20, -40 }, { 20, -40 }, { 0, 0 }, { -25, 10 }, { 0, 20 }, { -25, 30 } },
+			sink = 0.3,
+		},
+		-- the snow before the stairs and along the path levelled
+		pads = {
+			{ x = 0, y = -42, rIn = 14, rOut = 20, h = 0, material = "Snow" },
+			{ x = 0, y = -58, rIn = 8, rOut = 12, h = 0, material = "Snow" },
+		},
+		clear = 66, -- the path's end 64 before the origin, the back corners 60 behind (a cult camp's traces stay outside)
+		persistent = false,
+		-- the generated sanctuary and the retaining wall of the top terrace under the platform's east side
+		replacesBuilds = { "sanctuary", "TerraceWall_3_-1" },
+		sites = { "sanctuary" },
 	},
 }
 
