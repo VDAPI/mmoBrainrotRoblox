@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R13",
+ "tytul": "Otwarty świat: wyrobisko v2, jaskinia, farma i postój kupców",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "Poprawione wyrobisko i 3 nowe modele.",
+ "karty": [
+  {
+   "id": "swiat.stare-wyrobisko",
+   "dzial": "Świat",
+   "tytul": "Stare Wyrobisko",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Poprawka po Twojej uwadze (68: „wyżej, więcej klifów”). Kamieniołom jest prawie dwa razy wyższy: cztery pionowe cięte lica po 8 studów, nad nimi dzikie skalne urwisko do 44–49 z nawisami, skalna ostroga na dnie i strumyk spadający kaskadą po tarasach. Rusztowania, sztolnia, wózki, chata i pusty plac zostały.",
+   "gdzie": "Szepczące Łąki, Stare Wyrobisko.",
+   "obrazy": [
+    "stare-wyrobisko.png"
+   ]
+  },
+  {
+   "id": "swiat.urwisko-jaskini",
+   "dzial": "Świat",
+   "tytul": "Urwisko z Jaskinią",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Ciemne, 58-studowe urwisko z ogromnym wylotem jaskini, oplecione korzeniami olbrzymich drzew, z zasłonami mchu, świecącymi grzybami i kryształami, rozbitą palisadą i pajęczynami, a przed nim skalny dziedziniec dla potworów.",
+   "gdzie": "Mroczny Bór, Wilcza Nora (zastąpi wejście między korzeniami martwego dębu).",
+   "obrazy": [
+    "urwisko-jaskini.png"
+   ]
+  },
+  {
+   "id": "swiat.farma-lak",
+   "dzial": "Świat",
+   "tytul": "Farma na Łąkach",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Duże gospodarstwo Bartosza: dom z muru pruskiego pod strzechą, stodoła, spichlerz na kamiennych grzybkach, kurnik, chlew, ogród ze strachami na wróble, pola, sad z pasieką i stratowany kąt, gdzie króliki, dziki i gobliny niszczą plony. 128×124 st.",
+   "gdzie": "Szepczące Łąki, farma Bartosza.",
+   "obrazy": [
+    "farma-lak.png"
+   ]
+  },
+  {
+   "id": "swiat.woz-kupiecki",
+   "dzial": "Świat",
+   "tytul": "Postój Kupców",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Postój przy Kupieckim Trakcie: dwa kryte wozy z towarem, koniowiąz i zagroda z końmi, dwupiętrowa karczma „Pod Złotym Kuflem”, kramy, ognisko i latarnie wokół szerokiego, bezpiecznego placu. Ciepła przeciwwaga dla obozu bandytów dalej przy drodze; odrodzenie wypada na placu.",
+   "gdzie": "Szepczące Łąki, Kupiecki Trakt.",
+   "obrazy": [
+    "woz-kupiecki.png"
+   ]
+  }
+ ]
+}
