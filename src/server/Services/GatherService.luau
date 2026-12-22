@@ -377,12 +377,25 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 	end
 	local uid = HttpService:GenerateGUID(false)
 	local seed = Rng.seedOf(`{kind.id}:{mapId}:{math.floor(x)}:{math.floor(z)}`)
-	local model = buildModel(
-		kind,
-		at,
-		seed,
-		if kind.category == "fishing" then fishingBuoys(map, x, z, at, deck and deck.face) else nil
-	)
+	local buoys = if kind.category == "fishing" then fishingBuoys(map, x, z, at, deck and deck.face) else nil
+	-- R10: a spot fishing through an ice hole (the trappers' camp): the three buoys bob in the hole, just under the ice
+	local hole = deck and deck.hole
+	if buoys and hole then
+		buoys = {}
+		for i = 1, 3 do
+			local a = i * 2.1
+			local r = hole.r * 0.35
+			table.insert(
+				buoys,
+				Vector3.new(
+					map.offset.x + hole.x + math.cos(a) * r,
+					at.Y - 0.2,
+					map.offset.z + hole.z + math.sin(a) * r
+				)
+			)
+		end
+	end
+	local model = buildModel(kind, at, seed, buoys)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("Kind", kind.id)
 	model:SetAttribute("Uid", uid)

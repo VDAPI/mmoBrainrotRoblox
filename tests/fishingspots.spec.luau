@@ -37,7 +37,7 @@ local MAPS: { { id: string, T: any, spots: () -> { Spot }, builds: () -> { any }
 		T = RegionTerrain.get("frostpeak"),
 		spots = FrostpeakGen.fishingSpots,
 		builds = FrostpeakGen.all,
-		count = 2,
+		count = 2 + 4, -- R10: the four stools by the trappers' camp's ice holes
 	},
 }
 
@@ -50,7 +50,15 @@ describe("Fishing spots (studio review 2026-10-21)", function()
 				-- R09: a spot on a model's deck over the water (Data/WorldModels `fishing`): water under it, its own
 				-- turn of the buoys, all three on water
 				local deck = WorldModels.deckSpotAt(map.id, s.x, s.z)
-				if deck then
+				local hole = deck and deck.hole
+				if hole then
+					-- R10: a stool by a model's ice hole (the trappers' camp): the stool and the hole on the frozen
+					-- lake's ice, the hole a step ahead, the buoys in it (GatherService)
+					expect(map.T.ice(s.x, s.z) ~= nil and map.T.ice(hole.x, hole.z) ~= nil).toBe(true)
+					local d = math.sqrt((hole.x - s.x) ^ 2 + (hole.z - s.z) ^ 2)
+					expect(d > hole.r and d < 4).toBe(true)
+					continue
+				elseif deck then
 					expect(TerrainLayers.voxelWater(map.T.height, map.T.water, s.x, s.z) ~= nil).toBe(true)
 					for _, b in FishingSpots.buoys(s.x, s.z, deck.face) do
 						expect(TerrainLayers.voxelWater(map.T.height, map.T.water, b[1], b[2]) ~= nil).toBe(true)

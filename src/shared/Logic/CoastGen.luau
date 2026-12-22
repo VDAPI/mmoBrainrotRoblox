@@ -236,10 +236,15 @@ end
 
 -- The R10 sites' placeholders ------------------------------------------------------------------------------------
 
+-- the cove's placeholder: this far north of the site (the model's origin on the water) on the beach
+local COVE_BACK = 30
+
 local function crabCove(e: Env, out: { Build })
+	-- R10: the site is the model's origin on the water at the shore line; the placeholder stands on the beach behind
 	local s = e.sites.crabCove
-	clear(e, s.x, s.z, 20)
-	local b = Kit.build(e.ctx, "crabCove", "camp", s.x, s.z, s.rot)
+	local x, z = s.x, s.z - COVE_BACK
+	clear(e, x, z, 20)
+	local b = Kit.build(e.ctx, "crabCove", "camp", x, z, s.rot)
 	local bp = b.bp
 	local rng = Rng.new(8801)
 	for i = 1, 6 do
@@ -265,7 +270,7 @@ local function crabCove(e: Env, out: { Build })
 	end
 	bp:add("cyl", 9, 0.9, 0.9, -8, Kit.gy(e.ctx, b, -8, 2) + 0.4, 2, 0, 30, 0, o(Kit.deadBark, "detail"))
 	table.insert(out, b)
-	Kit.circle(e.ctx, "building", s.x, s.z, 6)
+	Kit.circle(e.ctx, "building", x, z, 6)
 end
 
 local function smugglerWreck(e: Env, out: { Build })
@@ -376,6 +381,10 @@ function CoastGen.all(): { Build }
 		clear(e, g.position.x, g.position.z, 9)
 	end
 	clear(e, Areas.sites.watchpost.x, Areas.sites.watchpost.z, 26) -- the wagon stop (Data/Outposts coast_port)
+	-- R10: no tree, rock or prop in the world models' clearings (the wreck, the cove; Logic/WorldModels.clearings)
+	for _, c in WorldModels.clearings("coast") do
+		clear(e, c[1], c[2], c[3])
+	end
 	local out: { Build } = {}
 	port(e, out)
 	lighthouse(e, out)

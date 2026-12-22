@@ -133,12 +133,13 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are thirty, each with its generated model, and none with the open world off", function()
+	it("are thirty-four, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
-		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town)
-		expect(#WorldModelsData.placements).toBe(30)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2)
+		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
+		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags
+		expect(#WorldModelsData.placements).toBe(34)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -654,8 +655,9 @@ describe("World models: R05 outposts and landmarks", function()
 end)
 
 describe("World models: R08 monster camps", function()
-	-- the camp groups standing in a camp's plaza (Ashen's packs at their home: Logic/AshenGen/Grounds)
-	local CAMP_HOME: { [string]: number } = { orc_camp = 2 }
+	-- the camp groups standing in a camp's plaza (Ashen's packs at their home: Logic/AshenGen/Grounds; R10: the crags'
+	-- five packs over four homes, two at the first, as the warcamp's)
+	local CAMP_HOME: { [string]: number } = { orc_camp = 2, wyvern_crags = 2 }
 	local camps: { any } = {}
 	for _, entry in active do
 		if entry.placement.role == "camp" then
@@ -712,9 +714,10 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand eight camps at their hunting grounds, each for its generator's camp", function()
-		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks
-		expect(#camps).toBe(8)
+	it("stand eleven camps at their hunting grounds, each for its generator's camp", function()
+		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
+		-- cove, the wyvern crags
+		expect(#camps).toBe(11)
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -735,7 +738,10 @@ describe("World models: R08 monster camps", function()
 			expect(x > r[1] and x < r[3] and z > r[2] and z < r[4]).toBe(true)
 			-- R09: the harpies' rocks stand for no generated camp (the spires' forest and the Queen's nest stay round
 			-- them; their own site, Data/Areas frostpeak harpyRocks)
-			expect((#(p.replacesBuilds or {}) > 0 or p.id == "harpy_rocks") and #(p.sites or {}) > 0).toBe(true)
+			-- R10: nor do the wyvern crags (they stand where a terrain spire stood, Data/Terrain ashen; their own site,
+			-- Data/Areas ashen wyvernCrags)
+			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags"
+			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)
 			if not p.ground.y then
@@ -1317,6 +1323,107 @@ describe("World models: the Ruins of the Dragon Temple", function()
 				end
 			end
 			expect(`{other.placement.id} {near > 10}`).toBe(`{other.placement.id} true`)
+		end
+	end)
+end)
+
+describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags)", function()
+	local byId: { [string]: any } = {}
+	for _, entry in active do
+		byId[entry.placement.id] = entry
+	end
+	local IDS = { "smuggler_wreck", "crab_cove", "trapper_camp", "wyvern_crags" }
+
+	it("stand at their sites, the coast's two for the generator's placeholders", function()
+		for _, w in
+			{
+				{ "smuggler_wreck", "coast", "camp", "coast_wreck" },
+				{ "crab_cove", "coast", "camp", "coast_crabcove" },
+				{ "trapper_camp", "frostpeak", "landmark" },
+				{ "wyvern_crags", "ashen", "camp", "ashen_crags" },
+			}
+		do
+			local entry = assert(byId[w[1]], w[1])
+			local p = entry.placement
+			expect(p.map).toBe(w[2])
+			expect(p.role).toBe(w[3])
+			if w[4] then
+				expect(assert(p.camp).area).toBe(w[4])
+			end
+			local ox, oz = squareOf(p.map)
+			for _, name in p.sites do
+				local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
+				local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
+				expect(`{w[1]} {name} {d < 1}`).toBe(`{w[1]} {name} true`)
+			end
+		end
+		expect(table.find(byId.smuggler_wreck.placement.replacesBuilds, "smugglerWreck") ~= nil).toBe(true)
+		expect(table.find(byId.crab_cove.placement.replacesBuilds, "crabCove") ~= nil).toBe(true)
+		-- the crags stand where a terrain spire stood (Data/Terrain ashen: its entry kept, flat, for the others' seeds)
+		local crags = byId.wyvern_crags
+		local ox, oz = squareOf("ashen")
+		for _, s in (Terrain.byMap :: any).ashen.spires do
+			if s.r > 0 then
+				local bx, by = WorldModels.toLocal(crags.place, s.x + ox, s.z + oz)
+				local box = crags.geo.box
+				local inBox = bx > box.min[1] + s.r
+					and bx < box.max[1] - s.r
+					and by > box.min[2] + s.r
+					and by < box.max[2] - s.r
+				expect(`{s.x},{s.z} {inBox}`).toBe(`{s.x},{s.z} false`)
+			end
+		end
+	end)
+
+	it("keep the camp groups' plazas at WPISY's open ground", function()
+		-- the wreck's beach before the bow, the sand by the cove's west burrow, the crags' foot plaza
+		for id, q in { smuggler_wreck = { 30, -36 }, crab_cove = { -38, -20 }, wyvern_crags = { 8, -40 } } do
+			local entry = byId[id]
+			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
+			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local ox, oz = squareOf(entry.placement.map)
+			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
+				true
+			)
+		end
+	end)
+
+	it("give the trappers' camp its four stools by the ice holes (WPISY A..D)", function()
+		local camp = byId.trapper_camp
+		local spots = WorldModels.fishingSpots("frostpeak")
+		expect(#spots).toBe(4)
+		local ox, oz = squareOf("frostpeak")
+		local holes = { { -22, 16 }, { 2, 25 }, { 22, 14 }, { 38, 30 } }
+		for i, s in spots do
+			expect(s.kind).toBe("fishing_frostpeak")
+			expect(s.y).toBe(22) -- on the ice (Data/Terrain/frostpeak ICE_Y)
+			local hole = assert(s.hole)
+			expect(hole.r).toBe(1.3)
+			local bx, by = WorldModels.toLocal(camp.place, hole.x + ox, hole.z + oz)
+			expect(math.abs(bx - holes[i][1]) < 0.3 and math.abs(by - holes[i][2]) < 0.3).toBe(true)
+			-- no collision over the stool or the hole
+			for _, pt in { { s.x, s.z }, { hole.x, hole.z } } do
+				expect(offCollision(camp, pt[1] + ox, pt[2] + oz, 0.5)).toBe(true)
+			end
+		end
+	end)
+
+	it("keep clear of every other model and its pads", function()
+		for _, id in IDS do
+			local entry = byId[id]
+			local mine = outline(entry, true)
+			for _, other in active do
+				if other == entry or other.placement.map ~= entry.placement.map then
+					continue
+				end
+				local near = math.huge
+				for _, a in mine do
+					for _, b in outline(other, true) do
+						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
+					end
+				end
+				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+			end
 		end
 	end)
 end)

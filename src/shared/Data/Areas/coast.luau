@@ -19,8 +19,12 @@ local SITES: { [string]: Site } = {
 	-- face (the quay at z 260, the land town north of it, the piers south over the sea)
 	port = { x = 0, z = 300, rot = 0 },
 	lighthouse = { x = 500, z = 392, rot = 225 }, -- on the cape's rocky table, its door to the path from the wreck
-	crabCove = { x = -440, z = 104, rot = 160 }, -- R10 model: rocks, rock pools and nets in the bay past the river
-	smugglerWreck = { x = 352, z = 300, rot = 300 }, -- R10 model: the smugglers' hull on its side, half in the surf
+	-- R10: Zatoka Krabów (Data/WorldModels crab_cove): the model's origin, the water's level on the cove's axis at the
+	-- middle of its beach's shore line; the gully north to the cove road's end, the cove open south to the bay
+	crabCove = { x = -440, z = 146, rot = 0 },
+	-- R10: Wrak Przemytników (Data/WorldModels smuggler_wreck): the model's origin, the water's level at the bow's break;
+	-- the beach north-east, the cliff with the sea cave east-south-east where the cape begins
+	smugglerWreck = { x = 366, z = 344, rot = 333 },
 	bridge = { x = -251, z = 118, rot = 74 }, -- the stone bridge of the cove road over the river (Data/Terrain crossings)
 	traktCairn = { x = 334, z = -538, rot = 250 }, -- the trakt's milestone cairn where the road leaves the canyon
 	watchpost = { x = -20, z = 152, rot = 180 }, -- the port's wagon stop by the trakt above the town (its plaza)
@@ -68,16 +72,18 @@ local data: Types.MapAreas = {
 			width = 14,
 			material = "Ground",
 		},
-		-- 2 the cove road west over the river's stone bridge to Zatoka Krabów
+		-- 2 the cove road west over the river's stone bridge to Zatoka Krabów (R10: it ends before the gully down into
+		-- the cove, Data/WorldModels crab_cove)
 		{
-			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -350, 96, -420, 84 },
+			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -350, 96, -400, 76, -434, 60 },
 			width = 10,
 			material = "Ground",
 		},
 		-- 3 the beach road east to the wreck
 		{ points = { 0, 192, 24, 192, 60, 188, 140, 176, 250, 196, 318, 246 }, width = 10, material = "Ground" },
-		-- 4 the cape path from the wreck to the lighthouse
-		{ points = { 318, 246, 400, 300, 462, 350, 486, 376 }, width = 6, material = "Ground" },
+		-- 4 the cape path from the wreck to the lighthouse (R10: behind the wreck's beach and round the land end of its
+		-- cliff, Data/WorldModels smuggler_wreck)
+		{ points = { 318, 246, 364, 258, 436, 286, 476, 340, 486, 376 }, width = 6, material = "Ground" },
 	},
 	-- the sea: circles past the shore (their union reaches the south edge everywhere)
 	lakes = {
@@ -129,6 +135,8 @@ local data: Types.MapAreas = {
 		{ x = 318, z = -560, r = 35 }, -- the respawn point where the trakt leaves the canyon
 		at("lighthouse", 40),
 		at("bridge", 24),
+		at("crabCove", 84), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
+		at("smugglerWreck", 100), -- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck)
 		at("traktCairn", 10),
 	},
 	caves = {},
@@ -155,9 +163,9 @@ local data: Types.MapAreas = {
 			lv = { 14, 20 },
 			-- TODO(swiat): smugglers of their own; the Meadows' bandits and goblin scouts stand in
 			kinds = { "bandit", "goblinScout" },
-			rect = { 200, 100, 470, 320 },
+			rect = { 200, 100, 470, 352 }, -- R10: the wreck's model stands at its south-east (sites.smugglerWreck)
 			groups = 5,
-			arrive = { x = 216, z = 190 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 244, z = 195 }, -- S22: portal / map stone arrival (Logic/AreaArrival; R10: regenerated)
 			profile = "loot", -- the smugglers' crates in the surf
 			landmark = { x = SITES.smugglerWreck.x, z = SITES.smugglerWreck.z },
 			decor = "wreck",

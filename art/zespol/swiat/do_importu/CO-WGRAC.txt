@@ -97,3 +97,32 @@ modele stoją od razu na brzegu Wybrzeża Mgieł (na południe od Doliny Młyńs
 Bez plików stoi zastępczy port z generatora (nabrzeże, 3 mola, statki z klocków, 4 domy); z plikami
 znika. Łowiska na końcu mola B i na głowicy mola C są na pomostach: bez pliku stoją na zastępczych
 pomostach. Teren pod miasteczkiem wyrównuje się do bruku tylko z plikiem miasteczka.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, R10: Wrak Przemytników, Zatoka Krabów, Obóz Traperów, Turnie Wywern)
+
+Import 3D w Studio (wszystkie naraz; każdy poniżej 30 tys. trójkątów, siatki połączone po
+materiale, każda poniżej limitu jednej siatki, bez dzielenia):
+  world_smuggler_wreck_01.glb  Wrak Przemytników (Wybrzeże Mgieł, expowisko 14–20): przełamany
+                               kadłub na plaży, pokłady i trapy (da się wejść), klif z jaskinią,
+                               przystań w jaskini, schody i most linowy, rafa; 28 862 trójkątów,
+                               45 siatek
+  world_crab_cove_01.glb       Zatoka Krabów (Wybrzeże Mgieł, expowisko 10–16): plaża-półksiężyc
+                               w pierścieniu klifów, wąwóz od lądu, 7 nor, kopce muszli, wielki
+                               pancerz, opuszczony obóz rybaków, molo, sadzawki; 22 322 trójkątów,
+                               51 siatek
+  world_trapper_camp_01.glb    Obóz Traperów nad Zamarzniętym Jeziorem (Lodowe Szczyty): chata
+                               z przybudówką, dwie chatki, spiżarnia na palach, psiarnie, sanie,
+                               wieża czatownicza, 4 przeręble ze stołkami na lodzie; 26 457
+                               trójkątów, 44 siatki
+  world_wyvern_crags_01.glb    Turnie Wywern (Spalone Pustkowia, Turnie): bazaltowy płaskowyż
+                               z turniami, półki i ścieżki-rampy na górę, gniazda wywern, lawa
+                               w szczelinach, kominy z dymem; 29 794 trójkątów, 36 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu. Bez plików na wybrzeżu zostają zastępczy wrak i zastępcza zatoka
+z generatora; z plikami znikają. Teren (podesty z piasku i śniegu) zmienia się tylko z plikiem.
+Grupy (przemytnicy, kraby, wywerny) stoją na placach modeli. Łowiska traperów (A–D) są przy
+przeręblach w modelu: bez pliku stoją na gołym lodzie, a spławiki pływają w pustym miejscu
+(trzeba wgrać ten plik razem z resztą). Turnie stoją tam, gdzie była jedna iglica terenu
+(już jej nie ma, z plikiem i bez).

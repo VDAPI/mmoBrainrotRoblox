@@ -42,6 +42,9 @@ local SITES: { [string]: Site } = {
 	thrones = { x = 196, z = 104, rot = 0 }, -- the Hall of Thrones round the giants' fire
 	boulderField = { x = 10, z = 130, rot = 0 }, -- a field of boulders and craters of the giants' throws
 	-- Frozen Lake
+	-- R10: the trappers' camp on the lake's north shore (Data/WorldModels trapper_camp): the model's origin, the shore at
+	-- the ice's level, the camp north on the land, its fishing holes south on the ice
+	trapperLodge = { x = 126, z = 516, rot = 0 },
 	frozenBoat = { x = 196, z = 566, rot = 30 }, -- a boat frozen into the ice by the ice hole
 	frozenFalls = { x = 22, z = 352, rot = 180 }, -- the Frozen Falls on the South Ridge's wall
 	crystals = { x = 300, z = 640, rot = 0 }, -- the garden of crystals growing out of the ice
@@ -256,6 +259,7 @@ local data: Types.MapAreas = {
 		at("yetiBoulders", 16),
 		at("harpyQueen", 34),
 		at("harpyRocks", 96), -- R09: the rock's plateau, ramp and spires
+		at("trapperLodge", 72), -- R10: the trappers' camp, a safe place (Data/WorldModels trapper_camp)
 		at("climbersCamp", 22),
 		at("giantsGate", 36),
 		at("thrones", 30),

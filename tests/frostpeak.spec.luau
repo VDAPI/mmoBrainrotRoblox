@@ -28,6 +28,7 @@ local DATA = Areas.byMap.frostpeak
 local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 local WorldBossArena = require("../src/shared/Logic/WorldGen/WorldBossArena") -- S149b
 local WorldBossData = require("../src/shared/Data/WorldBoss")
+local WorldModels = require("../src/shared/Logic/WorldModels") -- R10: the trappers' camp's ice holes
 local SITES = assert(DATA.sites, "frostpeak sites")
 local MAP = assert(Maps.get("frostpeak"))
 local MAX_SLOPE = math.tan(math.rad(15))
@@ -637,40 +638,46 @@ describe("Frost Peaks: generator", function()
 		end
 	end)
 
-	it("places gathering nodes by the areas' character (11 mithril, 11 adamantite, 26 frostleaf, 2 fishing)", function()
-		local per: { [string]: number } = {}
-		local nodes = FrostpeakGen.nodes()
-		for i, n in nodes do
-			-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec)
-			local inLair = Lairs.at(DATA, n.x, n.z) ~= nil
-			if not inLair then
-				per[n.kind] = (per[n.kind] or 0) + 1
-			end
-			if n.kind ~= "fishing_frostpeak" then
-				expect(T.walkable(n.x, n.z)).toBe(true)
-				expect(T.roadDistance(n.x, n.z) > 3).toBe(true)
-				expect(T.ice(n.x, n.z)).toBe(nil)
-			end
-			expect(T.crevasseDistance(n.x, n.z) > RegionTerrain.CREVASSE_CLEARANCE).toBe(true)
-			for k, other in nodes do
-				if k > i and (n.x - other.x) ^ 2 + (n.z - other.z) ^ 2 < 24 * 24 then
-					error(`nodes {n.kind} and {other.kind} closer than 24 studs`)
+	it(
+		"places gathering nodes by the areas' character (11 mithril, 11 adamantite, 26 frostleaf, 2 + 4 fishing)",
+		function()
+			local per: { [string]: number } = {}
+			local nodes = FrostpeakGen.nodes()
+			for i, n in nodes do
+				-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec)
+				local inLair = Lairs.at(DATA, n.x, n.z) ~= nil
+				if not inLair then
+					per[n.kind] = (per[n.kind] or 0) + 1
+				end
+				if n.kind ~= "fishing_frostpeak" then
+					expect(T.walkable(n.x, n.z)).toBe(true)
+					expect(T.roadDistance(n.x, n.z) > 3).toBe(true)
+					expect(T.ice(n.x, n.z)).toBe(nil)
+				end
+				expect(T.crevasseDistance(n.x, n.z) > RegionTerrain.CREVASSE_CLEARANCE).toBe(true)
+				for k, other in nodes do
+					-- R10: the trappers' camp's four stools stand by their holes, 20+ apart (Data/WorldModels trapper_camp)
+					local stools = WorldModels.deckSpotAt("frostpeak", n.x, n.z) ~= nil
+						and WorldModels.deckSpotAt("frostpeak", other.x, other.z) ~= nil
+					if k > i and not stools and (n.x - other.x) ^ 2 + (n.z - other.z) ^ 2 < 24 * 24 then
+						error(`nodes {n.kind} and {other.kind} closer than 24 studs`)
+					end
+				end
+				local theme = T.themeAt(n.x, n.z)
+				if inLair then
+					continue
+				elseif n.kind == "vein_adamantite" then
+					expect(theme ~= "snowforest" and theme ~= "harpyrocks").toBe(true)
+				elseif n.kind == "vein_mithril" then
+					expect(theme ~= "dragontemple" and theme ~= "icefort" and theme ~= "wyrmpeak").toBe(true)
 				end
 			end
-			local theme = T.themeAt(n.x, n.z)
-			if inLair then
-				continue
-			elseif n.kind == "vein_adamantite" then
-				expect(theme ~= "snowforest" and theme ~= "harpyrocks").toBe(true)
-			elseif n.kind == "vein_mithril" then
-				expect(theme ~= "dragontemple" and theme ~= "icefort" and theme ~= "wyrmpeak").toBe(true)
-			end
+			expect(per.vein_mithril).toBe(11)
+			expect(per.vein_adamantite).toBe(11)
+			expect(per.bush_frostleaf).toBe(26)
+			expect(per.fishing_frostpeak).toBe(2 + 4) -- R10: the trappers' camp's ice holes
 		end
-		expect(per.vein_mithril).toBe(11)
-		expect(per.vein_adamantite).toBe(11)
-		expect(per.bush_frostleaf).toBe(26)
-		expect(per.fishing_frostpeak).toBe(2)
-	end)
+	)
 
 	it("gives the client life to animate and the map a sketch with ice, glaciers and ridges", function()
 		local kinds: { [string]: number } = {}
@@ -845,8 +852,8 @@ describe("Frost Peaks: story places (S105)", function()
 			end
 		end
 		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
-		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks)
-		expect(#DATA.avoid).toBe(39)
+		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's)
+		expect(#DATA.avoid).toBe(39 + 1)
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1002,7 +1009,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- (studio review 2026-10-21: one fishing spot moved 4 studs west and 2 south, Logic/FishingSpots: -4773 / 814)
 		-- (2026-12-08: the free edge's cliffs took the places of a few nodes by the old border, Logic/MapRim)
 		-- (2026-12-17, one world: the passes' floors and the homes moved a few nodes: -4929 / 976 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6126, 1179, 2719, 169
+		-- R10: the trappers' camp's four stools by the ice holes, two frostleaf bushes out of its avoid circle (108, 478
+		-- and 65, 509 rolled anew)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5834, 3584, 2719, 169
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1012,7 +1021,7 @@ describe("Frost Peaks: story places (S105)", function()
 				table.insert(nodes, n)
 			end
 		end
-		expect(#nodes).toBe(50)
+		expect(#nodes).toBe(50 + 4)
 		local sx, sz = 0, 0
 		for _, n in nodes do
 			sx += n.x
@@ -1271,8 +1280,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 				end
 			end
 		end
-		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks')
-		expect(#DATA.avoid).toBe(39)
+		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's)
+		expect(#DATA.avoid).toBe(39 + 1)
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()

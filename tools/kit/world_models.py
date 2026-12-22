@@ -2039,6 +2039,349 @@ R09 = {
 
 
 
+# ------------------------------------------------------------------------------------------------ R10 models
+# R10 (2026-12-18 art, owner-accepted 100/100, wired 2026-12-22): the smugglers' wreck and the crab cove (Wybrzeże
+# Mgieł's two hunting grounds), the trappers' camp by the Frozen Lake (Frostpeak) and the wyvern crags (Ashen). Built
+# as the camps (one mesh per material under the one-mesh budget); collision from the art's build scripts where they
+# lay the pieces out (the wreck's two hull halves through their section frames, the cove's cliff lines, the crags'
+# rock as ray columns with the ramp's wedges, as the harpies' rocks) and by hand from WPISY.
+R10_MAT = {
+    # the wreck
+    'pakla': 'SmoothPlastic', 'butelka': 'Glass', 'butelka2': 'Glass', 'jaskinia': 'Rock', 'glony': 'Grass',
+    'glony2': 'Grass', 'skala_m': 'Slate', 'jezowiec': 'SmoothPlastic', 'rozgwiazda': 'SmoothPlastic',
+    'rozgwiazda2': 'SmoothPlastic', 'kaluza': 'SmoothPlastic', 'jedwab': 'Fabric', 'jedwab2': 'Fabric',
+    'jedwab3': 'Fabric', 'zagiel': 'Fabric', 'zagiel2': 'Fabric', 'muszla': 'SmoothPlastic', 'przyprawa': 'SmoothPlastic',
+    'herbata': 'SmoothPlastic', 'plachta': 'Fabric',
+    # the crab cove
+    'muszla_c': 'SmoothPlastic', 'muszla2': 'SmoothPlastic', 'muszla3': 'SmoothPlastic', 'dno': 'Sand',
+    'pancerz_b': 'SmoothPlastic', 'pancerz_c': 'SmoothPlastic', 'pancerz2': 'SmoothPlastic', 'anemon': 'Neon',
+    'anemon2': 'Neon', 'anem_baza': 'SmoothPlastic', 'piasek2': 'Sand', 'piasek_m': 'Sand', 'diuna': 'Sand',
+    'kelp': 'Grass', 'kelp2': 'Grass', 'murawa': 'Grass', 'murawa2': 'Grass', 'dryf': 'Wood', 'dryf2': 'Wood',
+    'nora': 'SmoothPlastic', 'nora2': 'Sand', 'sadzawka': 'SmoothPlastic',
+    # the trappers' camp
+    'log': 'Wood', 'log2': 'Wood', 'log3': 'Wood', 'rysa': 'SmoothPlastic', 'sosna': 'Grass', 'sosna2': 'Grass',
+    'snieg2': 'Snow', 'futro2': 'Fabric', 'futro3': 'Fabric', 'futro4': 'Fabric',
+    # the wyvern crags
+    'bazalt3': 'Basalt', 'bazalt_r': 'Basalt', 'zuzel': 'Slate', 'lawa': 'Neon', 'jajo_l': 'SmoothPlastic',
+    'jajo_w': 'SmoothPlastic', 'siarka': 'SmoothPlastic', 'plotno_s': 'Fabric', 'tarcza_r': 'SmoothPlastic',
+}
+
+
+def plane_ramp(corners, thick=1.0):
+    """A walkable plane through the corner points (Blender (x, y, z), a tilted deck or a stair flight) as a ramp along
+    its slope: the plane's own heights along the fall line, its outline the corners' bounding rectangle in that frame
+    (a level plane: a box `thick` under its top)."""
+    n = len(corners)
+    cx = sum(p[0] for p in corners) / n
+    cy = sum(p[1] for p in corners) / n
+    cz = sum(p[2] for p in corners) / n
+    # least squares z = cz + b (x - cx) + c (y - cy)
+    sxx = sum((p[0] - cx) ** 2 for p in corners)
+    syy = sum((p[1] - cy) ** 2 for p in corners)
+    sxy = sum((p[0] - cx) * (p[1] - cy) for p in corners)
+    sxz = sum((p[0] - cx) * (p[2] - cz) for p in corners)
+    syz = sum((p[1] - cy) * (p[2] - cz) for p in corners)
+    det = sxx * syy - sxy * sxy
+    b = (sxz * syy - syz * sxy) / det
+    c = (syz * sxx - sxz * sxy) / det
+    g = math.hypot(b, c)
+    if g < 0.03:
+        xs, ys = [p[0] for p in corners], [p[1] for p in corners]
+        return box((round(min(xs), 2), round(max(xs), 2)), (round(min(ys), 2), round(max(ys), 2)),
+                   (round(cz - thick, 2), round(cz, 2)))
+    ux, uy = b / g, c / g  # uphill
+    vx, vy = -uy, ux
+    us = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in corners]
+    vs = [(p[0] - cx) * vx + (p[1] - cy) * vy for p in corners]
+    u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
+    mx = cx + ux * (u0 + u1) / 2 + vx * (v0 + v1) / 2
+    my = cy + uy * (u0 + u1) / 2 + vy * (v0 + v1) / 2
+    zlo, zhi = cz + g * u0, cz + g * u1
+    half, length = (v1 - v0) / 2, u1 - u0
+    yaw = math.degrees(math.atan2(uy, ux)) - 90
+    return ramp((round(mx - half, 2), round(mx + half, 2)), (round(my - length / 2, 2), round(my + length / 2, 2)),
+                (round(zlo, 2), round(zhi, 2)), round(zlo - thick, 2), round(yaw, 1))
+
+
+def flight(a, b_, w):
+    """A stair flight or a gangway from a to b (Blender points, the art's own) `w` wide, as a plane ramp."""
+    dx, dy = b_[0] - a[0], b_[1] - a[1]
+    ln = math.hypot(dx, dy)
+    sx, sy = -dy / ln * w / 2, dx / ln * w / 2
+    return plane_ramp([(a[0] + sx, a[1] + sy, a[2]), (a[0] - sx, a[1] - sy, a[2]), (b_[0] + sx, b_[1] + sy, b_[2]),
+                       (b_[0] - sx, b_[1] - sy, b_[2])], 0.8)
+
+
+def game_quad(pts):
+    """WPISY's walking surfaces are given in the game's model frame (x, up, z) with z = -Blender y."""
+    return [(x, -z, y) for (x, y, z) in pts]
+
+
+def wreck_collision(objs, spec):
+    """The two hull halves through the art's section frames (wrak-przemytnikow/build.py MS, MB): the sides from the
+    sand to the gunwales (the bow's breach on the land side and both breaks open), the stern castle solid under the
+    poop deck; the walking surfaces of WPISY (in the game's frame) and the art's stair flights, the gangway over the
+    gap, the two plank ramps from the sand; the cliff's strata and the cave (open under its roof, the dock and the
+    landing at its mouth with their stairs), the rope bridge to the poop deck; the reef's big rocks."""
+    ns = art_namespace(spec['art_build'])
+    MS, MB, sec, world_, W, ZG = ns['MS'], ns['MB'], ns['sec'], ns['world'], ns['W'], ns['ZG']
+    ZF, CASTLE, ZP, sand_z = ns['ZF'], ns['CASTLE'], ns['ZP'], ns['sand_z']
+    out = []
+
+    def side(M, x0, x1, s, u, skip=None, step=3.0):
+        x = x0
+        while x < x1 - 0.01:
+            xe = min(x1, x + step)
+            if skip and skip[0] < (x + xe) / 2 < skip[1]:
+                x = xe
+                continue
+            p, q = world_(M, sec(x, u, s)), world_(M, sec(xe, u, s))
+            out.append(seg_box((p.x, p.y), (q.x, q.y), 0.35, (-2.0, round(min(p.z, q.z), 1))))
+            x = xe
+    for s in (-1, 1):
+        side(MS, 0.2, CASTLE, s, 1.26)
+        side(MS, CASTLE, 28.5, s, 1.0)
+        side(MB, 39.5, ns['SL'] - 1.0, s, 1.0, skip=(45.5, 53.5) if s < 0 else None)
+    # the transom and the stern castle under the poop deck (its cabin is shut)
+    pts = [world_(MS, (x, y * W(x) * 0.9, ZF)) for x in (0.4, CASTLE) for y in (-1, 1)]
+    tops = [world_(MS, (x, y * W(x) * 0.9, ZP)) for x in (0.4, CASTLE) for y in (-1, 1)]
+    b = fitted_box(pts, -2.0)
+    b['z'] = (-2.0, round(min(p.z for p in tops) - 0.4, 1))
+    out.append(b)
+    # the walking surfaces (WPISY, the game's frame): stern hold, main deck, poop deck, bow hold, forecastle deck
+    for quad in (
+        [(-25.3, 1.2, -5.0), (1.4, -0.7, 1.1), (4.2, 2.7, -10.1), (-22.5, 4.5, -16.3)],
+        [(-17.6, 7.2, -0.7), (-1.1, 6.0, 3.1), (1.9, 9.7, -9.3), (-14.5, 10.8, -13.0)],
+        [(-26.1, 12.5, -2.1), (-17.5, 11.9, -0.1), (-14.8, 15.1, -11.0), (-23.4, 15.7, -12.9)],
+        [(9.1, -0.3, 5.0), (30.4, 1.5, 20.9), (37.1, 3.9, 11.8), (15.7, 2.1, -4.2)],
+        [(24.6, 9.0, 16.9), (31.4, 9.6, 22.0), (36.5, 11.4, 15.1), (29.7, 10.8, 10.0)],
+    ):
+        out.append(plane_ramp(game_quad(quad)))
+    zd_s, zd_b = ZG(14.0) - 1.4, ZG(58.0) - 1.4
+    for M, a, b_, w in ((MS, (24.2, 0, ZF), (14.2, 0, zd_s), 3.6), (MS, (CASTLE + 6.2, 4.0, zd_s), (CASTLE + 0.3, 4.0, ZP), 2.6),
+                        (MB, (48.0, 3.2, ZF), (57.4, 3.2, zd_b), 3.2)):
+        out.append(flight(tuple(world_(M, a)), tuple(world_(M, b_)), w))
+    # the gangway over the gap and the plank ramps from the sand into the bow
+    out.append(flight(tuple(world_(MB, (38.8, -0.6, ZF))), tuple(world_(MS, (28.0, -0.6, ZF))), 2.8))
+    for (lp, wp) in (((38.5, -3.8, ZF), (33.0, -5.5)), ((49.5, -6.0, ZF + 0.2), (49.5, -13.0))):
+        top = world_(MB, lp)
+        p = world_(MB, (wp[0], wp[1], 0.0))
+        out.append(flight((p.x, p.y, sand_z(p.x, p.y) + 0.1), tuple(top), 2.4))
+    # the cliff (its face at x -44 .. -47, strata of 6.5 along y), the cave under its roof (z 15) for y 20 .. 44
+    cave = ns['CAVE']
+    y = -46.0
+    while y < 52.0:
+        y1 = min(y + 6.5, 52.5)  # the art's cliff ends at y 52.8
+        yc = (y + y1) / 2
+        top = ns['cliff_top'](yc)
+        if cave[0] - 1 < yc < cave[1] + 1:
+            out.append(box((-77.0, -68.0), (y, y1), (-2.0, round(top, 1))))
+            out.append(box((-68.0, -45.0), (y, y1), (cave[2], round(top, 1))))
+        else:
+            out.append(box((-77.0, -45.0), (y, y1), (-2.0, round(top, 1))))
+        y += 6.5
+    # the dock in the cave, the landing at its mouth, the stairs and the rope bridge (WPISY, Blender)
+    out.append(box((-61.0, -39.0), (29.0, 33.0), (0.8, 1.8)))
+    out.append(box((-61.0, -57.0), (22.5, 29.0), (0.8, 1.8)))
+    out.append(box((-45.0, -36.0), (14.0, 25.4), (8.0, 9.0)))
+    out.append(flight((-57.0, 23.8, 1.8), (-44.5, 23.8, 9.0), 2.4))
+    out.append(flight((-40.5, 14.2, 9.0), (-40.5, 1.0, 0.9), 2.4))
+    out.append(flight((-36.4, 19.0, 9.0), (-25.1, 7.6, 14.1), 2.5))
+    # the reef's big rocks (the tide pools, the beach's props and the cargo stay open)
+    out += cluster_boxes(objs, {'names': ['wrak_skaly'], 'gap': 0.3, 'min': 5.0, 'minh': 3.0,
+                                'region': lambda x, y: y > 4.0})
+    return out
+
+
+CRAB_SEGS = 6.0
+
+
+def crab_collision(objs, spec):
+    """The cove's ring of cliffs along the art's foot lines (zatoka-krabow/build.py CLIFF_L, CLIFF_R: the wall about 8
+    deep outward, its collision to 14 over the water: nobody climbs it), the gully's four rock shoulders either side of
+    the sand path in from the land, the sea stacks and the arch's legs, the jetty's deck to its broken span (top 3),
+    the camp's boats, shelter and gear, the shell mounds and the molts (the great one 3 over the sand), the driftwood."""
+    ns = art_namespace(spec['art_build'])
+    gz = ns['gz']
+    out = []
+    for poly in (ns['CLIFF_L'], ns['CLIFF_R']):
+        for a, b_ in zip(poly, poly[1:]):
+            mx, my = (a[0] + b_[0]) / 2, (a[1] + b_[1]) / 2
+            dx, dy = b_[0] - a[0], b_[1] - a[1]
+            ln = math.hypot(dx, dy)
+            nx, ny = dy / ln, -dx / ln
+            if nx * mx + ny * (my + 8) < 0:
+                nx, ny = -nx, -ny
+            off = 4.0
+            out.append(seg_box((a[0] + nx * off, a[1] + ny * off), (b_[0] + nx * off, b_[1] + ny * off), 4.0, (-4.0, 14.0)))
+    for (x, y, h) in ((-17, -60, 7), (-15, -66, 5), (5, -61, 7), (4, -67, 5)):
+        out.append(box((x - 3.0, x + 3.0), (y - 3.5, y + 3.5), (0.0, round(gz(x, y) - 1 + h, 1))))
+    out += [cyl((-41.0, 33.0), 4.6, (-4.0, 24.0)), cyl((-55.0, 44.0), 4.0, (-4.0, 14.0)), cyl((20.0, 43.0), 3.0, (-4.0, 9.0)),
+            cyl((55.0, 27.0), 3.4, (-4.0, 17.5)), cyl((37.0, 40.0), 3.4, (-4.0, 17.5))]
+    out.append(box((19.8, 24.2), (-17.0, 6.0), (2.0, 3.0)))
+    out.append(cyl((-3.0, -30.0), 5.0, (2.0, round(gz(-3, -30) + 3.0, 1))))
+    out += cluster_boxes(objs, {'names': ['kraby_oboz'], 'gap': 0.4, 'min': 2.4, 'minh': 1.0, 'top': 9,
+                                'region': lambda x, y: y < 0})
+    out += cluster_boxes(objs, {'names': ['kraby_muszle'], 'gap': 0.3, 'min': 3.6, 'minh': 1.2, 'top': 7,
+                                'region': lambda x, y: math.hypot(x + 3, y + 30) > 7})
+    # the big uprooted trunk at the path's end (build.py `driftwood`: (-13, -43.5) .. (0, -47), r 1.1, its roots
+    # fanned round the west end) by its own shapes: the cluster's box round it closed the path into the cove
+    trunk = lambda x, y: -16.0 < x < 2.0 and -50.0 < y < -40.0
+    out += cluster_boxes(objs, {'names': ['kraby_drewno'], 'gap': 0.4, 'min': 3.0, 'minh': 1.0, 'top': 6,
+                                'region': lambda x, y: not trunk(x, y)})
+    tz = gz(-6.0, -46.0)
+    out.append(seg_box((-13.0, -43.5), (0.0, -47.0), 1.2, (round(tz - 0.4, 1), round(tz + 2.0, 1))))
+    out.append(cyl((-13.5, -43.5), 2.6, (round(tz - 0.4, 1), round(tz + 3.2, 1))))
+    return out
+
+
+def trapper_collision(objs, spec):
+    """The trappers' camp by WPISY's outlines (chata-traperow/build.py `log_house`, `camp`): the lodge and its wing, the
+    two cabins, the food cache on its stilts (walked under), the porch's floor, the kennels, the woodpiles, the sled,
+    the drying rack, the board, the wagon stop's sign and shelter, the lamp posts, the lookout's legs and deck, the
+    steps down onto the ice, the pines' trunks; on the ice the frozen boat (the holes, the tent and the screens open)."""
+    out = [
+        box((-28.0, 0.0), (-34.5, -19.5), (1.0, 14.0)),  # the lodge (28 x 15, walls 8.3 and the roof)
+        box((-39.1, -28.0), (-32.5, -20.5), (1.0, 11.0)),  # the wing
+        box((-27.5, -0.5), (-19.5, -14.5), (1.55, 2.55)),  # the porch's floor
+        rotated_box(26.0, -30.0, 6.5, 5.0, (1.0, 12.0), 25.8),  # cabin A
+        rotated_box(44.0, -12.5, 6.0, 4.75, (1.0, 12.0), 77.3),  # cabin B
+        rotated_box(-50.0, -40.0, 3.0, 2.4, (9.0, 14.0), 14.3),  # the food cache over its stilts
+    ]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c, s_ = math.cos(0.25), math.sin(0.25)
+            out.append(cyl((round(-50.0 + sx * 2.0 * c - sy * 1.6 * s_, 2), round(-40.0 + sx * 2.0 * s_ + sy * 1.6 * c, 2)),
+                           0.4, (1.0, 9.0)))
+    out += [
+        rotated_box(16.0, -14.0, 5.6, 2.2, (1.0, 5.6), -14.3),  # the kennels
+        rotated_box(10.0, -21.5, 3.0, 1.4, (1.0, 4.4), 11.5),  # the woodpile by the kennels
+        rotated_box(8.0, -5.7, 3.4, 1.4, (1.0, 4.0), 54.4),  # the sled
+        rotated_box(-42.0, -10.5, 4.6, 0.8, (1.0, 7.4), 20.1),  # the drying rack
+        rotated_box(12.0, -30.0, 2.8, 0.6, (1.0, 8.6), -120.3),  # the notice board
+        cyl((40.0, -42.0), 0.6, (1.0, 10.0)),  # the wagon stop's post
+        rotated_box(37.0, -41.0, 2.6, 1.6, (1.0, 6.8), -43.0),  # its bench under the roof
+        box((-30.0, -27.6), (-14.0, -12.2), (1.0, 3.6)),  # crates by the porch
+        cyl((-30.0, -16.0), 0.9, (1.0, 4.2)), cyl((-31.4, -14.8), 0.9, (1.0, 4.2)),  # barrels
+        cyl((-3.0, -8.0), 1.6, (1.0, 2.8)),  # the fire's stones
+        box((-56.0, -50.0), (-12.0, -6.0), (15.5, 16.0)),  # the lookout's deck (no way up: the ladder is a picture)
+    ]
+    for (x, y) in ((26.0, -16.0), (1.0, -21.0), (-20.0, -9.0), (18.0, -40.0), (31.0, -6.0)):
+        out.append(cyl((x, y), 0.4, (1.0, 9.0)))  # the lamp posts
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(cyl((-53.0 + sx * 2.4, -9.0 + sy * 2.4), 0.45, (1.0, 15.5)))  # the lookout's legs
+    out.append(ramp((-8.6, -3.4), (-1.2, -4.8), (0.35, 2.0), 0.0))  # the steps down onto the ice
+    for (x, y, s_) in ((-58, -52, 1.6), (-46, -55, 1.9), (-33, -52, 1.5), (-20, -54, 1.8), (-6, -52, 1.4), (8, -54, 1.7),
+                       (22, -58, 1.3), (54, -24, 1.5), (58, -52, 1.6), (-61, -24, 1.7), (-60, -36, 1.3), (-25, -44, 1.1),
+                       (2, -44, 1.0), (50, 4, 1.2), (54, -40, 1.2), (58, -10, 1.0)):
+        out.append(cyl((x, y), round(0.5 + 0.35 * s_, 2), (0.0 if y > -1 else 1.0, 10.0)))  # the pines' trunks
+    out.append(rotated_box(-40.0, 30.0, 1.6, 4.5, (-0.5, 1.3), 31.5))  # the frozen boat
+    return out
+
+
+WYVERN_RAMP = [(40.0, -25.0, 0.0), (18.0, -18.5, 3.8), (-6.0, -16.0, 7.4), (-25.0, -12.0, 10.4), (-33.0, -2.0, 12.8),
+               (-33.0, 9.0, 15.2), (-23.0, 14.0, 16.0)]
+
+
+def near_wyvern_ramp(x, y, margin=4.4):
+    return any(seg_dist(x, y, a, b) < margin for a, b in zip(WYVERN_RAMP, WYVERN_RAMP[1:]))
+
+
+def wyvern_collision(objs, spec):
+    """The rock as the harpies' (columns over a grid of rays down the plateau with its columns, the crags and the
+    shelves; the ramp's path kept out) and the ramp as wedges along its path (turnie-wywern/build.py RAMP, 6.6 wide)
+    with its landings; the burnt camp's tents and gear, the victim's skeleton low (3) as the oasis's bones, the
+    chimneys' cones."""
+    out = ray_columns(objs, {'names': ['wywerny_plaskowyz', 'wywerny_turnia_', 'wywerny_polka_'],
+                             'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_wyvern_ramp})
+    out += path_ramps(WYVERN_RAMP, 3.3, 3.5)
+    return out
+
+
+R10 = {
+    # Wybrzeże Mgieł, Wrak Przemytników (coast_wreck, 14-20): the smugglers' two-masted ship broken in two on the east
+    # beach, the bow in the sand (the breach in its side towards the land), the stern on the reef in the shallows, the
+    # cliff with the sea cave (the hidden dock, the landing, the rope bridge to the poop deck), the lookout's signal
+    # lantern on top; the beach (A) open towards the land. The origin is the water's level at the bow's break, the
+    # land at -y (the beach 3 over the water, the model has no sand of its own: the terrain's pads).
+    'world_smuggler_wreck_01': {
+        'art': 'wrak-przemytnikow/v01.glb', 'source': 'swiat.wrak-przemytnikow v01', 'prefix': 'wrak',
+        'art_build': 'wrak-przemytnikow/build.py',
+        'drop': ['world_smuggler_wreck_01__ref'],
+        'mats': R10_MAT,
+        'shadowless': ['wrak_ogien', 'wrak_okno', 'wrak_siec', 'wrak_lina', 'wrak_glony', 'wrak_glony2', 'wrak_kaluza'],
+        'lights': [lamp((-50.8, 10.6, 33.8), 60, 2.0, '#FFA857')] + [
+            lamp(p, 18, 1.0) for p in [(-25.2, 5.2, 16.1), (-10.5, 3.2, 5.7), (13.9, -2.7, 5.6), (21.6, -8.7, 6.9),
+                                       (30.8, -15.6, 7.9), (-58.2, 32.6, 6.3), (-45.2, 32.6, 6.3), (-63.0, 26.0, 6.5),
+                                       (-35.4, -9.1, 5.6)]] + [lamp((-37.3, 21.2, 14.5), 22, 1.2)],
+        'collide_fn': wreck_collision,
+    },
+    # Wybrzeże Mgieł, Zatoka Krabów (coast_crabcove, 10-16): the sheltered cove, its crescent beach in a ring of cliffs,
+    # the gully the only way down from the land (-y), the burrows and shell mounds, the great empty molt, the fishermen's
+    # abandoned camp, the broken jetty, the sea stacks, the arch and the tide pools with their glowing anemones. The
+    # origin is the water's level on the cove's axis at the shore line's middle, the beach's back 3 over it.
+    'world_crab_cove_01': {
+        'art': 'zatoka-krabow/v01.glb', 'source': 'swiat.zatoka-krabow v01', 'prefix': 'kraby',
+        'art_build': 'zatoka-krabow/build.py',
+        'drop': ['world_crab_cove_01__ref'],
+        'mats': R10_MAT,
+        'shadowless': ['kraby_anemon', 'kraby_anemon2', 'kraby_kelp', 'kraby_kelp2', 'kraby_siec', 'kraby_lina',
+                       'kraby_ogien', 'kraby_sadzawka'],
+        'lights': [lamp(p, 10, 0.6, '#59FFE0') for p in [(-45, -2, 2.8), (-37, 3.5, 2.8), (-50, 7, 2.8), (-30, -4.5, 2.8),
+                                                         (-43, 11, 2.8)]] + [
+            lamp((22, 18, 1.5), 9, 0.6, '#59FFE0'), lamp((16, -33.5, 7.5), 12, 1.0)],
+        'collide_fn': crab_collision,
+    },
+    # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement): the log lodge with its porch
+    # and wing, two cabins, the food cache on stilts, the fur racks, kennels and sled, the lookout, the fire, the wagon
+    # stop, the board; on the ice the four fishing holes (stool, rod, flag), the hide tent and screens, the frozen boat.
+    # The origin is the shore at the ice's level (the land 2 over it, the ice and the land are the terrain's).
+    'world_trapper_camp_01': {
+        'art': 'chata-traperow/v01.glb', 'source': 'swiat.chata-traperow v01', 'prefix': 'traperzy',
+        'drop': ['world_trapper_lodge_01__ref'],
+        'mats': R10_MAT,
+        'shadowless': ['traperzy_ogien', 'traperzy_okno', 'traperzy_plomien', 'traperzy_zar', 'traperzy_lina',
+                       'traperzy_sosna', 'traperzy_sosna2', 'traperzy_rysa', 'traperzy_woda'],
+        'lights': [fire((-3.0, -8.0, 4.6), 30, 2.0, '#FF8A3D'), fire((2.0, 19.9, 1.4), 12, 0.8, '#FF8A3D')] + [
+            lamp(p, 18) for p in [(-23.8, -14.9, 6.5), (-5.2, -14.9, 6.5), (26.0, -14.2, 7.3), (2.8, -21.0, 7.3),
+                                  (-20.0, -7.2, 7.3), (16.2, -40.0, 7.3), (31.0, -4.2, 7.3), (39.6, -41.6, 8.0)]] + [
+            lamp((-50.1, -6.1, 16.4), 22), lamp((-12.7, -17.9, 6.7), 16), lamp((23.0, -24.2, 6.7), 16),
+            lamp((38.8, -6.9, 6.7), 16)],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#8C8C8C'} for p in [(1.8, -27.0, 22.1), (-23.0, -24.4, 18.8),
+                                                                      (-35.6, -29.0, 14.9), (29.9, -30.1, 15.1),
+                                                                      (44.9, -15.8, 15.0)]] + [
+            {'kind': 'fire', 'p': (-3.0, -8.0, 3.0)}],
+        'collide_fn': trapper_collision,
+    },
+    # Spalone Pustkowia, Turnie Wywern (ashen_crags, 58-66): basalt crags round a mesa, the wyverns' nests on their
+    # tops, the breeding nest on the mesa (the mother), the ramp up the mesa's flank, the burnt prospectors' camp, lava
+    # seeping from the crags' feet; the ash plaza (A) at the foot open towards the way in (-y).
+    'world_wyvern_crags_01': {
+        'art': 'turnie-wywern/v01.glb', 'source': 'swiat.turnie-wywern v01', 'prefix': 'wywerny',
+        'drop': ['world_wyvern_crags_01__ref'],
+        'mats': R10_MAT,
+        'shadowless': ['wywerny_lawa', 'wywerny_zar', 'wywerny_plotno', 'wywerny_plotno_s', 'wywerny_slomka'],
+        'lights': [fire((-6.0, -38.0, 1.0), 14, 1.0, '#FF6A1A')] + [
+            fire(p, 8, 0.6, '#FF6A1A') for p in [(-8.0, -32.0, 2.2), (26.0, -38.0, 1.8), (-44.0, -4.0, 2.4),
+                                                 (-13.0, 28.0, 17.8), (46.0, 24.0, 2.0)]] + [
+            fire(p, 12, 0.9, '#FF6A1A') for p in [(7.6, 66.4, 1.0), (-44.1, 54.4, 1.0), (43.0, 30.0, 1.0),
+                                                  (-46.3, 8.7, 1.0), (56.0, -48.8, 1.0), (-61.4, -37.6, 1.0)]] + [
+            fire(p, 5, 0.5, '#FF8A2A') for p in [(-4.4, 26.2, 19.4), (40.5, 42.5, 45.9)]],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#6E6862'} for p in [(-8.0, -32.0, 2.2), (26.0, -38.0, 1.8),
+                                                                      (-44.0, -4.0, 2.4), (-13.0, 28.0, 17.8),
+                                                                      (46.0, 24.0, 2.0)]],
+        'clusters': [
+            {'names': ['wywerny_oboz'], 'gap': 0.4, 'min': 2.4, 'minh': 1.2, 'top': 6},
+            {'names': ['wywerny_kosci'], 'gap': 1.5, 'min': 8.0, 'minh': 2.0, 'top': 3},
+            {'names': ['wywerny_komin_'], 'gap': 0.5, 'min': 2.0, 'minh': 1.0, 'top': 4},
+        ],
+        'collide_fn': wyvern_collision,
+    },
+}
+
+
+
 if GLB:
     os.makedirs(GLB, exist_ok=True)
 for _name, _spec in SPECS.items():
@@ -2052,5 +2395,9 @@ for _name, _spec in CAMPS.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
 for _name, _spec in R09.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)
+
+for _name, _spec in R10.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
