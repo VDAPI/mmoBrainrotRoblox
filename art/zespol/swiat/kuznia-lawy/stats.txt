@@ -1,0 +1,17 @@
+v01 tris=19980 bbox=[-67.9, -67.7, -4.4]..[77.6, 80.8, 77.0]
+kuznia_dach 324
+kuznia_dym 1008
+kuznia_dziedziniec 2768
+kuznia_formy 840
+kuznia_golem 1948
+kuznia_hala 1788
+kuznia_kanal 2084
+kuznia_kominy 204
+kuznia_kowadlo 2240
+kuznia_most 1002
+kuznia_ruiny 1314
+kuznia_sluza 566
+kuznia_sztolnia 308
+kuznia_tory 1898
+kuznia_tygiel 900
+kuznia_zuzel 788
