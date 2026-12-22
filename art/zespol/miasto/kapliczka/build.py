@@ -17,9 +17,9 @@ and pours mist from a tilted urn. Two tall weathered steles frame it (wreaths ti
 Every output mesh is `<name>__<RobloxMaterial>`; mist meshes start with `mgla_` (Glass, no collision). No point
 lights (Neon only). Front = Blender -Y, Z up, 1 unit = 1 stud, origin = centre of the base at ground level.
 
-python3 build.py 1|2                  -> v1.glb / v2.glb + triangle count, bounds
-python3 build.py 1|2 render N         -> also render shot N (1..3, 4..5 = close-up checks) to vN_N.png
-python3 build.py 1|2 karta            -> montage vN_karta.jpg (1280 x 1080) from vN_1..3.png
+python3 build.py 1|2|3                -> v1.glb / v2.glb / v3.glb (v3 = v2 reworked after the critique) + triangle count, bounds
+python3 build.py 1|2|3 render N        -> also render shot N (1..3, 4..5 = close-up checks) to vN_N.png
+python3 build.py 1|2|3 karta           -> montage vN_karta.jpg (1280 x 1080) from vN_1..3.png
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -57,7 +57,19 @@ for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lig
 MATS, MESH, parts = {}, {}, {}
 
 
+# v3: cool grey stone and statue (no beige), shroud one tone above the robe, darker water mirror, paler mist
+COL3 = {'StoneL': '#979CA2', 'StoneM': '#7C8187', 'StoneD': '#5B5F65', 'StoneDD': '#43464B',
+        'Statue': '#868A90', 'Robe': '#6C7076', 'Shroud': '#7A7E84', 'Bowl': '#4A4E54', 'Soot': '#36383C',
+        'Glow': '#52657D', 'Mist': '#C9CED4'}
+
+
 def mat(name, color, mesh, rough=0.85, metal=0.0, emit=None, strength=0.0, alpha=1.0):
+    if VER == 3 and name in COL3:
+        color = COL3[name]
+        if emit:
+            emit = color
+        if name == 'Mist':
+            alpha = 0.34      # Roblox Transparency ~0.66
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes.get('Principled BSDF')
@@ -95,6 +107,7 @@ mat('FlowerY', '#A08848', 'kwiaty_zolte__SmoothPlastic', 0.9)
 mat('Moss', '#3F6136', 'mech__Grass', 1.0)
 mat('MossD', '#2F4A2B', 'mech_ciemny__Grass', 1.0)
 mat('Soot', '#3A3936', 'sadza__Slate', 0.97)
+mat('Lichen', '#8D977F', 'porosty__SmoothPlastic', 1.0)
 mat('Mist', '#D3D9E2', 'mgla__Glass', 0.1, alpha=0.26)
 mat('MistD', '#B9C2CF', 'mgla_gesta__Glass', 0.1, alpha=0.4)
 
@@ -380,7 +393,7 @@ def wreath(c, R, seed, pitch=0.0, yaw=0.0, n_fl=4, r_tube=0.11):
                 'FlowerR' if k % 2 == 0 else 'FlowerY', rot=(0.4, 0.3, a), jit=0.05, seed=seed + k)
 
 
-def drape(w_top, w_bot, z_top, z_bot, y, m, folds=4, depth=0.09, th=0.08, cols=8, bulge=0.0):
+def drape(w_top, w_bot, z_top, z_bot, y, m, folds=4, depth=0.09, th=0.08, cols=8, bulge=0.0, rag=0.0):
     """Hanging sheet in the XZ plane at y with vertical folds (front at -Y). bulge pushes the middle out."""
     bm = bmesh.new()
     rows = 3
@@ -394,7 +407,8 @@ def drape(w_top, w_bot, z_top, z_bot, y, m, folds=4, depth=0.09, th=0.08, cols=8
             u = k / cols
             x = -w / 2 + w * u
             fy = -depth * (0.4 + t) * math.sin(u * folds * PI) ** 2 - bulge * math.sin(u * PI) * (1 - t * 0.6)
-            row.append((bm.verts.new((x, y + fy, z)), bm.verts.new((x, y + fy + th, z))))
+            zk = z - (rag * math.sin(u * folds * PI) ** 2 if rag and i == rows else 0.0)   # ragged hem: tails
+            row.append((bm.verts.new((x, y + fy, zk)), bm.verts.new((x, y + fy + th, zk))))
         grid.append(row)
     for i in range(rows):
         for k in range(cols):
@@ -741,6 +755,206 @@ def build_v2():
     CAMS[5] = ((0, -26, 14), (0, 0.5, 4.5), 50)
 
 
+# ================================================================ v3: the mist well, reworked after the critique
+URN = {}
+
+
+def guardian3(H=5.9):
+    """v3 Guardian: cool grey stone, robe folds down to the plinth, the shroud is the robe's cloth (one tone lighter)
+    covering the face and falling in 4 ragged tails onto the chest. Arms apart, never joined: the left one hangs in a
+    wide sleeve that drops ~1.3 below the elbow, the right one holds a tipped urn at the side of the body."""
+    s = H / 5.8
+    with xf((0, 0, 0), 0.0, s):
+        lathe([(1.22, 0.0), (1.16, 0.35), (0.98, 1.6), (0.8, 2.9), (0.66, 3.5), (0, 3.5)], 'Robe',
+              segs=14, folds=7, famp=0.13, fz=3.4)
+        ring(0.62, 0.72, 3.25, 3.45, 'Statue', segs=8)                                    # rope belt
+        box((0.12, 0.1, 0.9), (-0.25, -0.7, 2.85), 'Statue', rot=(0.12, 0, -0.05))        # belt end
+        tube([(0, 0.04, 3.4), (0, 0.06, 4.1), (0, 0.04, 4.7)], [(0.66, 0.44), (0.76, 0.46), (0.58, 0.4)], 'Robe',
+             segs=8, side=(1, 0, 0))
+        lathe([(0.35, 4.98), (0.86, 4.78), (1.0, 4.15), (0.92, 3.9), (0.8, 4.0), (0.35, 4.78)],
+              'Robe', segs=8, a0=-PI / 2 + 0.62, a1=1.5 * PI - 0.62, folds=4, famp=0.06)   # open in front
+        drape(1.7, 2.1, 4.5, 0.05, 0.55, 'Robe', folds=3, depth=-0.14, th=0.12, cols=5)   # back of the mantle
+        hz = 5.25
+        ellip((0, 0.1, hz + 0.02), (0.66, 0.72, 0.74), 'Robe', sub=1, rot=(0, 0, 0.3))      # deep hood
+        tube([(0, 0.4, hz + 0.5), (0, 0.7, hz + 0.42), (0, 0.88, hz + 0.18)], [0.22, 0.13, 0.05], 'Robe', segs=5)
+        rim = [(0.55 * math.cos(t), -0.4 - 0.08 * math.sin(t), hz - 0.2 + 0.7 * math.sin(t)) for t in
+               [(-0.2 + (PI + 0.4) * i / 6) for i in range(7)]]
+        tube(rim, [0.12, 0.13, 0.14, 0.15, 0.14, 0.13, 0.12], 'Robe', segs=4)
+        # shroud: cloth over the face (no face), then 4 folds hanging below the chin onto the chest, ragged tails
+        ellip((0, -0.36, hz - 0.12), (0.42, 0.3, 0.52), 'Shroud', sub=1, rot=(0, 0, 0.3), jitter=0.05, seed=3)
+        with xf((0, -0.52, hz - 0.38), 0.0, 1.0, -0.12):
+            drape(0.82, 1.12, 0.0, -0.75, 0.0, 'Shroud', folds=3, depth=0.11, th=0.08, cols=12, bulge=0.08, rag=0.3)
+        # left arm (x -): hangs along the body, wide bell sleeve dropping ~1.3 below the elbow, open hand below
+        tube([(-0.8, 0.0, 4.6), (-1.0, -0.04, 4.05), (-1.08, -0.08, 3.6), (-1.12, -0.1, 2.9), (-1.12, -0.12, 2.35)],
+             [0.25, 0.27, 0.32, 0.42, 0.5], 'Robe', segs=7)
+        ellip((-1.1, -0.14, 2.2), (0.17, 0.19, 0.2), 'Statue', sub=0)
+        # right arm (x +): elbow out, forearm forward to the urn held at the hip; sleeve hangs from the elbow
+        tube([(0.8, 0.0, 4.6), (1.02, -0.04, 4.05), (1.12, -0.12, 3.65)], [0.25, 0.27, 0.32], 'Robe', segs=7)
+        tube([(1.1, -0.1, 3.75), (1.16, -0.22, 3.2), (1.2, -0.3, 2.45)], [0.33, 0.42, 0.48], 'Robe', segs=7)
+        tube([(1.12, -0.25, 3.62), (1.2, -0.62, 3.55), (1.24, -0.86, 3.6)], [0.17, 0.15, 0.13], 'Statue', segs=5)
+        ellip((1.26, -0.95, 3.62), (0.13, 0.17, 0.12), 'Statue', sub=0)
+        with xf((1.45, -1.12, 3.45), 0.0, 1.0, 1.85):     # urn tipped forward and down, beside the body
+            lathe([(0, -0.45), (0.2, -0.45), (0.36, -0.2), (0.38, 0.12), (0.2, 0.36), (0.22, 0.48),
+                   (0.14, 0.48), (0, 0.4)], 'Bowl', segs=8)
+            URN['mouth'] = XF[-1] @ Vector((0, 0, 0.5))
+
+
+def menhir(x, y, h, seed, yaw=0.0, pitch=0.0, roll=0.0, sides=6):
+    """Rough standing stone: irregular 6/7-sided section, slight taper and bulges, top cut at a slant with a worn
+    chamfer. Dark foot, mid-grey body, paler weathered top; moss from the foot up to ~2 studs, lichen higher up."""
+    rr = random.Random(seed)
+    base = [(rr.uniform(0.78, 1.12), 2 * PI * i / sides + rr.uniform(-0.22, 0.22)) for i in range(sides)]
+    RX, RY = 1.0, 0.86
+
+    def pt(i, z, k):
+        r, a = base[i]
+        return (RX * r * k * math.cos(a), RY * r * k * math.sin(a), z)
+
+    cut = (math.cos(rr.uniform(0, 2 * PI)), math.sin(rr.uniform(0, 2 * PI)))
+    levels = [(0.0, 1.04), (0.9, 1.0), (2.0, 0.98), (0.5 * h, 0.9 + rr.uniform(-0.03, 0.03)), (0.8 * h, 0.86)]
+    with xf((x, y, 0), yaw, 1.0, pitch, roll):
+        bm = bmesh.new()
+        rings = [[bm.verts.new(pt(i, z, k)) for i in range(sides)] for z, k in levels[:2]]
+        for r0, r1 in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+        bm.faces.new(rings[0][::-1])
+        bm.faces.new(rings[-1])
+        link(bm, 'StoneD')
+        bm = bmesh.new()
+        rings = [[bm.verts.new(pt(i, z, k)) for i in range(sides)] for z, k in levels[1:]]
+        top, cap = [], []
+        for i in range(sides):    # slanted cut plane, a softer inner ring for the worn edge
+            px, py, _ = pt(i, 0, 0.8)
+            zt = h - 0.5 - 0.5 * (px * cut[0] + py * cut[1])
+            top.append(bm.verts.new((px, py, zt)))
+            px2, py2, _ = pt(i, 0, 0.55)
+            cap.append(bm.verts.new((px2, py2, h - 0.18 - 0.5 * (px2 * cut[0] + py2 * cut[1]))))
+        rings.append(top)
+        for r0, r1 in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+        top_co = [v.co.copy() for v in top]
+        cap_co = [v.co.copy() for v in cap]
+        link(bm, 'StoneM')
+        bm = bmesh.new()
+        t2 = [bm.verts.new(c) for c in top_co]
+        c2 = [bm.verts.new(c) for c in cap_co]
+        for i in range(sides):
+            j = (i + 1) % sides
+            bm.faces.new((t2[i], t2[j], c2[j], c2[i]))
+        bm.faces.new(c2)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        link(bm, 'StoneL')
+        # half-buried footing stones
+        for k in range(2):
+            a = rr.uniform(0, 2 * PI)
+            box((rr.uniform(0.5, 0.8), rr.uniform(0.4, 0.6), 0.35), (0.85 * math.cos(a), 0.7 * math.sin(a), 0.16),
+                'StoneDD', rot=(0, 0, a), jit=0.06, seed=seed + 20 + k)
+        # moss from the foot up to ~2 studs (on the face mid-points), lichen spots higher
+        for k in range(4):
+            i = rr.randrange(sides)
+            j = (i + 1) % sides
+            z = (0.25, 0.7, 1.35, 1.95)[k]
+            p0, p1 = Vector(pt(i, z, 1.0)), Vector(pt(j, z, 1.0))
+            c = (p0 + p1) * 0.5
+            moss(c.x, c.y, z, rr.uniform(0.3, 0.45) * (1.2 if z < 0.8 else 0.85), seed + 40 + k,
+                 'Moss' if k % 2 else 'MossD', 0.55)
+        for k in range(3):
+            i = rr.randrange(sides)
+            j = (i + 1) % sides
+            z = rr.uniform(2.6, 0.75 * h)
+            kk = 0.98 - 0.18 * (z - 2.0) / (0.8 * h - 2.0)
+            p0, p1 = Vector(pt(i, z, kk)), Vector(pt(j, z, kk))
+            c = (p0 + p1) * 0.5
+            n = Vector((c.x, c.y, 0)).normalized()
+            ellip((c.x, c.y, z), (0.26, 0.26, 0.2), 'Lichen', sub=0, jitter=0.25, seed=seed + 60 + k,
+                  rot=(PI / 2, 0, math.atan2(n.y, n.x) + PI / 2))
+        z = 0.42 * h
+        kk = 0.98 - 0.18 * (z - 2.0) / (0.8 * h - 2.0)
+        wreath((0, 0, z), 0.86 * kk / 0.9, seed + 4, pitch=0.1, n_fl=3, r_tube=0.12)
+
+
+def build_v3():
+    G = 0.3              # pavement top
+    WY = -0.55           # well centre y
+    lathe([(4.05, 0), (4.0, G - 0.1), (0, G - 0.1)], 'StoneDD', segs=14, jit=0.03, seed=1)
+    rr = random.Random(11)
+    for k in range(7):    # one ring of worn paving slabs, mixed cool greys
+        a0 = 2 * PI * k / 7
+        a1 = 2 * PI * (k + 1) / 7 - 0.05
+        lathe([(2.64, G - 0.1), (3.86, G - 0.1), (3.86, G), (2.64, G)],
+              ('StoneM', 'StoneD', 'StoneL')[rr.randrange(3)], segs=2, c=(0, WY * 0.3, 0), a0=a0, a1=a1)
+    # front step and a flat landing for the monk (free 4 x 4 field)
+    bb(-2.2, 2.2, -4.55, -3.7, 0.0, 0.18, 'StoneD', bevel=0.05, jit=0.03, seed=3)
+    bb(-2.1, 0.05, -6.6, -4.6, 0.0, 0.12, 'StoneM', jit=0.03, seed=4)
+    bb(0.12, 2.15, -6.5, -4.6, 0.0, 0.1, 'StoneD', jit=0.03, seed=5)
+    sec('pavement')
+    # ---- the well
+    ring(1.35, 2.05, G - 0.1, G + 0.95, 'StoneM', segs=12, c=(0, WY, 0), jit=0.02, seed=4)
+    for k in range(6):
+        a0 = 2 * PI * k / 6 + 0.03
+        a1 = 2 * PI * (k + 1) / 6 - 0.03
+        lathe([(1.28, G + 0.95), (2.15, G + 0.95), (2.12, G + 1.2), (1.32, G + 1.2)],
+              'StoneL' if k % 3 else 'StoneD', segs=2, c=(0, WY, 0), a0=a0, a1=a1)
+    cyl(1.36, 0.04, (0, WY, G + 0.45), 'Glow', segs=12, bottom=False)                     # dim water mirror
+    mist_ring(0.75, 1.38, G + 0.85, 0.1, 'Mist', segs=8, seed=6, c=(0, WY, 0), wob=0.05)  # mist on the rim
+    for k, a in enumerate((-PI / 2 - 0.35,)):   # a tongue of mist spilling over the front rim
+        x, y = math.cos(a), math.sin(a)
+        with xf((x * 2.12, WY + y * 2.12, G), a - PI / 2):
+            drape(0.9, 1.3, 1.25, 0.05, 0.0, 'Mist', folds=2, depth=0.08, th=0.1, cols=4, bulge=-0.25)
+    moss(-1.2, WY - 1.75, G + 0.9, 0.4, 12, 'Moss', 0.4)
+    moss(1.7, WY + 0.9, G + 1.15, 0.35, 13, 'MossD', 0.4)
+    sec('well')
+    # ---- low curved wall behind and the tall plinth
+    ring(3.25, 3.95, G - 0.1, G + 1.7, 'StoneM', segs=8, a0=0.34, a1=PI - 0.37, jit=0.02, seed=7)
+    ring(3.15, 4.05, G + 1.7, G + 2.0, 'StoneL', segs=8, a0=0.34, a1=PI - 0.37)
+    ring(3.2, 4.0, G - 0.1, G + 0.45, 'StoneDD', segs=8, a0=0.34, a1=PI - 0.37)
+    for k in range(3):
+        a = 0.6 + k * (PI - 1.2) / 2
+        moss(3.6 * math.cos(a), 3.6 * math.sin(a), G + 2.0, 0.38, 20 + k, 'Moss' if k % 2 else 'MossD', 0.4)
+    PY = 2.25
+    bb(-1.25, 1.25, PY - 0.95, PY + 1.25, G - 0.1, G + 0.35, 'StoneDD', bevel=0.05)
+    bb(-1.0, 1.0, PY - 0.75, PY + 1.05, G + 0.35, G + 2.05, 'StoneM', bevel=0.06)
+    bb(-1.15, 1.15, PY - 0.9, PY + 1.2, G + 2.05, G + 2.3, 'StoneL', bevel=0.05)
+    for x in (-0.55, 0.55):
+        bb(x - 0.38, x + 0.38, PY - 0.82, PY - 0.75, G + 0.65, G + 1.7, 'StoneD')
+    bb(-1.15, 1.15, PY - 0.92, PY - 0.9, G + 2.05, G + 2.3, 'Soot')
+    sec('wall_plinth')
+    with xf((0, PY + 0.1, G + 2.3), 0.0, 1.0, 0.12):
+        guardian3(H=5.9)
+    m = URN['mouth']
+    # stream of mist from the urn mouth bending down into the well (lands inside the rim)
+    tx, ty = 0.75, WY + 0.55
+    tube([(m.x, m.y, m.z), (m.x + 0.05, m.y - 0.25, m.z - 0.5), ((m.x + tx) / 2, (m.y + ty) / 2 - 0.1, (m.z + G) / 2),
+          (tx, ty, G + 1.6), (tx, ty, G + 0.85)], [0.13, 0.18, 0.26, 0.32, 0.45], 'Mist', segs=5)
+    sec('guardian')
+    menhir(-3.3, 1.1, 9.0, 31, yaw=0.4, pitch=0.03, roll=-0.07, sides=6)
+    menhir(3.35, 1.0, 7.5, 47, yaw=-0.6, pitch=-0.05, roll=0.055, sides=7)
+    sec('menhirs')
+    candle_group(-2.7, -2.1, G, 1, 3, 0.33)
+    candle_group(2.75, -1.95, G, 2, 2, 0.3)          # front cluster: 2 candles
+    candle_group(-1.0, PY - 0.55, G + 2.3, 3, 2, 0.2)
+    candle_group(3.6 * math.cos(2.45), 3.6 * math.sin(2.45), G + 2.0, 5, 2, 0.2)
+    candle_group(-1.0, WY - 1.75, G + 1.2, 9, 2, 0.18)
+    wreath((-2.75, -3.0, G + 0.12), 0.45, 51, pitch=0.1, n_fl=3)
+    wreath((0, PY - 0.75, G + 1.35), 0.5, 53, pitch=PI / 2)
+    sec('candles_wreaths')
+    # ground mist: pale ring d ~11 around the pavement, reaching ~1.5 onto the grass in front
+    mist_ring(3.7, 5.5, 0.03, 0.22, 'Mist', segs=16, seed=8, c=(0, 0, 0), wob=0.06)
+    mist_ring(0.0, 1.5, G + 0.02, 0.14, 'Mist', segs=8, seed=9, c=(-2.0, -2.5, 0), wob=0.25)
+    mist_ring(0.0, 1.2, G + 0.02, 0.14, 'Mist', segs=8, seed=10, c=(2.2, -2.2, 0), wob=0.25)
+    sec('mist')
+    CAMS[1] = ((-10.0, -15.5, 5.6), (0.2, 0.2, 4.4), 34)
+    CAMS[2] = ((15.5, 12.5, 9.0), (0, 0.4, 4.4), 30)
+    CAMS[3] = ((-3.4, -12.5, 5.0), (0, 0.6, 5.0), 34)
+    CAMS[4] = ((0.0, -10.0, 6.5), (0, 2.0, 6.6), 40)
+    CAMS[5] = ((0, -26, 14), (0, 0.5, 4.5), 50)
+    CAMS[6] = ((7.5, -6.5, 7.6), (0.4, 2.4, 7.0), 45)
+
+
 # ================================================================ build, join, export
 CAMS = {}
 def build_test():   # statue study: both poses side by side (not exported as a version)
@@ -753,7 +967,7 @@ def build_test():   # statue study: both poses side by side (not exported as a v
     CAMS[2] = ((-12, -8, 4.5), (0, 0, 3.2), 45)
 
 
-{1: build_v1, 2: build_v2, 9: build_test}[VER]()
+{1: build_v1, 2: build_v2, 3: build_v3, 9: build_test}[VER]()
 sec('end')
 
 bpy.context.view_layer.update()
@@ -917,7 +1131,7 @@ def render(shot):
         render_extras()
     sun_d = bpy.data.lights.new('sun', 'SUN')
     sun_d.energy = float(os.environ.get('SUN', '0.9'))
-    sun_d.color = (1.0, 170 / 255, 120 / 255)
+    sun_d.color = (1.0, 170 / 255, 120 / 255) if VER != 3 else (1.0, 0.8, 0.66)
     sun_d.angle = math.radians(3)
     sun = bpy.data.objects.new('sun', sun_d)
     sc.collection.objects.link(sun)
