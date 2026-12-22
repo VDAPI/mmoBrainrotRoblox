@@ -7,7 +7,7 @@ describe("world", () => {
     const list = mapList().map((m) => m.id);
     expect(list[0]).toBe("city");
     const regions = regionOrder();
-    expect(regions).toEqual(["meadows", "duskwood", "ashen", "frostpeak"]);
+    expect(regions).toEqual(["meadows", "duskwood", "ashen", "frostpeak", "coast"]);
     for (const r of regions) {
       const at = list.indexOf(r);
       const caves = cavesOf(r).map((c) => c.id);

@@ -1750,6 +1750,7 @@ export interface Shop {
   entries: ShopEntry[];
   id: string;
   npcs: string[]; // ids in npcs.json
+  weekly?: number;
 }
 
 export interface ShopEntry {

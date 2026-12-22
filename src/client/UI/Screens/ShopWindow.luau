@@ -52,7 +52,10 @@ local SelectableSlot = require(script.Parent.Parent.Components.SelectableSlot)
 local ShopGroups = require(ReplicatedStorage.Shared.Logic.ShopGroups)
 local ShopPrice = require(ReplicatedStorage.Shared.Logic.ShopPrice)
 local ShopSell = require(ReplicatedStorage.Shared.Logic.ShopSell)
+local ShopStock = require(ReplicatedStorage.Shared.Logic.ShopStock)
 local Shops = require(ReplicatedStorage.Shared.Data.Shops)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
@@ -382,6 +385,8 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 	local bought = State.Value({ "character", "bought" })
 	-- the time "Recently sold" was last filtered at: moved on only when an entry ran out (no rebuild every tick)
 	local now = scope:Value(os.time())
+	-- the week of a weekly stock (Logic/ShopStock): an open window follows the change on Monday
+	local week = scope:Value(Time.weekNumber(Clock.now()))
 	local function liveCount(at: number): number
 		return #ShopSell.live(Fusion.peek(buyback) or {}, at, Shops.BUYBACK_SECONDS)
 			+ #ShopSell.live(Fusion.peek(bought) or {}, at, Shops.REFUND_SECONDS)
@@ -396,6 +401,10 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			local at = os.time()
 			if alive and liveCount(at) ~= liveCount(Fusion.peek(now)) then
 				now:set(at)
+			end
+			local current = Time.weekNumber(Clock.now())
+			if alive and current ~= Fusion.peek(week) then
+				week:set(current)
 			end
 		end
 	end)
@@ -454,7 +463,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		if shop.class then
 			entries = shop.entries
 		else
-			for _, entry in shop.entries do
+			for _, entry in ShopStock.forWeek(shop, use(week)) do
 				if ShopPrice.offered(entry, buyer.classId) then
 					table.insert(entries, entry)
 				end
@@ -893,6 +902,22 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 									end,
 								}),
 							},
+						})
+					)
+				end
+				if shop.weekly then
+					table.insert(
+						rows,
+						s:New("TextLabel")({
+							Name = "WeeklyStock",
+							LayoutOrder = -1,
+							Size = UDim2.new(1, 0, 0, 24),
+							BackgroundTransparency = 1,
+							Text = Text.get(use, "shop.weekly"),
+							FontFace = Theme.Fonts.BodyMedium,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
 						})
 					)
 				end

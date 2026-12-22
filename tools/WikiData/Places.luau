@@ -24,7 +24,8 @@ local arr, map, rec = S.arr, S.map, S.rec
 
 local Places = {}
 
-Places.REGION_MAPS = { "meadows", "duskwood", "ashen", "frostpeak" }
+-- the first four in the order of Data/Quests objectives' `region` (1..4), then the coast (no region number)
+Places.REGION_MAPS = { "meadows", "duskwood", "ashen", "frostpeak", "coast" }
 
 -- Map search queries checked by the wiki's TypeScript copy of MapSearch (same results, same order).
 Places.QUERIES = {

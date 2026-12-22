@@ -350,6 +350,15 @@ local NPCS: { [string]: Npc } = {
 	fisher_wit = npc("worker"),
 	angler_master = npc("worker"), -- owner 2026-12-15
 	captain_maren = npc("noble", { add = { g("cape", "second") }, look = { beard = "beard_short" } }), -- Port Mgieł
+	trader_idris = npc(
+		"merchant",
+		{ add = { g("sash", "trim"), g("cape", "main") }, look = { beard = "beard_goatee" } }
+	),
+	shipwright_gniewko = npc(
+		"worker",
+		{ add = { g("bracers", "leather") }, look = { build = "build_strong", beard = "beard_full" } }
+	),
+	fishmonger_dorota = npc("dress", F),
 	woodcutter_gerwazy = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),
 	merchant_lucjan = npc("merchant"),
 	miner_dobromir = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),

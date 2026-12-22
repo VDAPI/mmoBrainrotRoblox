@@ -96,6 +96,9 @@ Music.BY_BOSS = table.freeze({
 -- Maps with a track of their own over their biome's (the arena server's sand is "grass").
 Music.BY_MAP = table.freeze({
 	arena_pit = "arena",
+	-- Wybrzeże Mgieł (2026-12-22): "grass" gave it the Meadows' theme; the calm travelling piece of the character screen
+	-- until the coast has a track of its own (docs/DZWIEKI.md)
+	coast = "menu",
 } :: { [string]: string })
 
 -- A cutscene's mood (Data/Cutscenes ids): "dark" for threats, deaths and the enemy's lairs, "epic" for chapter cards

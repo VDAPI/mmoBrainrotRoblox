@@ -48,6 +48,7 @@ local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local ShopPrice = require(ReplicatedStorage.Shared.Logic.ShopPrice)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
+local ShopStock = require(ReplicatedStorage.Shared.Logic.ShopStock)
 local Shops = require(ReplicatedStorage.Shared.Data.Shops)
 local Spawns = require(ReplicatedStorage.Shared.Data.Spawns)
 local State = require(script.Parent.Parent.Parent.State)
@@ -110,7 +111,7 @@ local function shopSection(shopId: string, level: number, class: string): Sectio
 	end
 	local usable: { Shops.Entry } = {}
 	local offered: { Shops.Entry } = {}
-	for _, entry in shop.entries do
+	for _, entry in ShopStock.at(shop, Clock.now()) do
 		if ShopPrice.offered(entry, class) then
 			table.insert(offered, entry)
 		end

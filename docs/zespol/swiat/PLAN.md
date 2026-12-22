@@ -84,9 +84,16 @@ nabrzeże portu (wędki z `Data/Rods`), woźniczka Morwen. Expowiska: Zatoka Kra
 *Zastępcze / do zrobienia:* potwory zatoki i wraku to ropuchy i kruki oraz bandyci i goblini zwiadowcy (TODO: kraby
 i przemytnicy); miejsca `crabCove` i `smugglerWreck` mają proste bryły z generatora do podmiany na modele R10;
 latarnia na wschodnim cyplu jest proceduralna (model portu ma też własną latarnię na zachodnim końcu falochronu);
-kupiec zamorski, kupcy kramów i karczmarz bez NPC; brak jaskiń, własnej muzyki (gra muzyka Łąk) i malowanego nieba;
-wybrzeże nie jest jeszcze w wiki (`tools/WikiData/Places`), w kontraktach (`ContractGen.REGION_MAPS`) ani w
-bestiariuszu miejsc; Kamień Mapy i portal z miasta nie prowadzą na wybrzeże (tylko pieszo i wozem).
+karczmarz i pozostałe kramy bez NPC; brak jaskiń i malowanego nieba; wybrzeża nie ma jeszcze w
+kontraktach (`ContractGen.REGION_MAPS`) ani w bestiariuszu miejsc; Kamień Mapy i portal z miasta nie prowadzą na wybrzeże (tylko pieszo i wozem).
+
+**Kupcy w Porcie Mgieł (2026-12-22, gałąź `noc/port-kupcy`):** kupiec zamorski Idris (rynek, kram z tkaninami; 4 z 12
+towarów, zmiana w każdy poniedziałek 00:00 UTC, `Data/Shops overseas` + `Logic/ShopStock`; tylko rzeczy, które stale
+sprzedaje inny NPC, w tej samej cenie), handlarka ryb Dorota (przed targiem rybnym: wędka i mikstury, skup połowu),
+szkutnik Gniewko (przy narożniku warsztatu, tylko rozmowa: statki w naprawie, rejsy wkrótce). Muzyka: „Medieval: Exploration”
+(ta z ekranu postaci) zamiast muzyki Łąk; wiatr na wrzosowiskach, plusk wody przy molach, w zatoce i przy wraku (nagranie
+jeziora; mewy nadal bez dźwięku). Wybrzeże ma mapę i postacie w wiki. *Do decyzji:* prawdziwie unikalne towary (nowe
+przedmioty z ikonami i cenami). Uwaga: przy `rot = 0` x modelu portu jest odbity (x mapy = −x z `WPISY.md`).
 
 **Miejsce na rozwój:** morze (rejsy z Portu Mgieł) i 2 miejsca na brzegach (Zachodnie Bagniska za Borem,
 Wschodnie Stepy za Pustkowiami). Nowa kraina = nowe przejście w istniejącej granicy gór albo nowy rejs, bez
