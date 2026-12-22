@@ -37,6 +37,7 @@ export type Service =
 	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
 	| "angler" -- owner 2026-12-15: the Master Angler, rods and their upgrades (AnglerService)
 	| "wagon" -- open world S2: an outpost's wagon to the other open outposts (Data/Outposts, WagonService; prototype)
+	| "voyage" -- Wybrzeże Mgieł: the captain's voyages over the sea (Data/Voyages; every one "Wkrótce" for now)
 
 export type NpcDef = {
 	id: string,
@@ -460,14 +461,25 @@ meadowsfolk(
 	"≈",
 	{ services = { "talk", "shop" }, shop = "fisher" }
 )
--- Owner 2026-12-15 (round lowienie-R01, AnglerService): sells the port's rods and upgrades every rod; stands by Wit's
--- hut until Port Mgieł exists.
-meadowsfolk(
+-- Owner 2026-12-15 (round lowienie-R01, AnglerService): sells the port's rods and upgrades every rod; since Wybrzeże
+-- Mgieł stands, at his stall by the main pier of Port Mgieł (PLAN §12; Data/Areas/coast npcSpots "angler").
+regionfolk(
+	"coast",
 	"angler_master",
 	"angler",
 	{ body = "#2F4A5A", accent = "#C9A45C" },
 	"≈",
 	{ services = { "talk", "angler" } }
+)
+-- Wybrzeże Mgieł (PLAN §2 v3): the captain at Port Mgieł's main pier; the voyages to the islands over the sea are all
+-- "Wkrótce" (Data/Voyages, disabled buttons in the dialog): the place for the lands beyond the sea.
+regionfolk(
+	"coast",
+	"captain_maren",
+	"captain",
+	{ body = "#1E2A44", accent = "#C9A050" },
+	"⚓",
+	{ services = { "talk", "voyage" } }
 )
 meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "⊥")
 meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")
@@ -628,6 +640,7 @@ local OFFERS: { [string]: boolean } = {
 	miner_dobromir = true,
 	trainer = true,
 	angler_master = true,
+	captain_maren = true,
 }
 for id in OFFERS do
 	local def = byId[id]

@@ -1787,6 +1787,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	farmer_bartosz = { role = "laborer" },
 	fisher_wit = { role = "fisher" },
 	angler_master = { role = "fisher" }, -- owner 2026-12-15
+	captain_maren = { role = "captain", pace = false }, -- Port Mgieł
 	woodcutter_gerwazy = { role = "laborer" },
 	merchant_lucjan = {
 		role = "merchant",
@@ -1822,6 +1823,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	wagoner_mirko = { role = "stablemaster" },
 	wagoner_tamir = { role = "stablemaster" },
 	wagoner_ulfa = { role = "stablemaster" },
+	wagoner_morwen = { role = "stablemaster" }, -- Wybrzeże Mgieł
 	trapper_sigrun = { role = "hunter" },
 	ghost_halgrim = { role = "ghost" },
 	cairn_ingrid = { role = "elder" },

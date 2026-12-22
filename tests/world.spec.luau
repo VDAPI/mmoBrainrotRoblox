@@ -84,6 +84,10 @@ describe("World maps", function()
 
 	it("every region has three caves with an entrance on the region map, away from the border", function()
 		for regionId, data in Areas.byMap do
+			if regionId == "coast" then
+				expect(#data.caves).toBe(0) -- Wybrzeże Mgieł: a small side region, no caves yet (PLAN, TODO)
+				continue
+			end
 			local map = Maps.get(regionId) :: Maps.MapDef
 			expect(#data.caves).toBe(3)
 			local bosses = 0
@@ -155,7 +159,8 @@ describe("World spawns", function()
 		local cave = Areas.caves.get(mapId)
 		return if cave then cave.region else mapId
 	end
-	local REGION_NUMBER = { meadows = 1, duskwood = 2, ashen = 3, frostpeak = 4 }
+	-- (Wybrzeże Mgieł, levels 10-20, takes the Meadows' monsters until its own crabs and smugglers exist)
+	local REGION_NUMBER = { meadows = 1, duskwood = 2, ashen = 3, frostpeak = 4, coast = 1 }
 
 	it("cover every region map and cave", function()
 		for regionId, data in Areas.byMap do
@@ -244,6 +249,9 @@ describe("World spawns", function()
 
 	it("give region maps 45-60 groups, 8-10 kinds and 2-3 kinds per area, spread out and off the roads", function()
 		for mapId, data in Areas.byMap do
+			if mapId == "coast" then
+				continue -- Wybrzeże Mgieł: two hunting grounds of a small side region (tests/coast.spec)
+			end
 			-- S134i: the area groups only (the hideouts' Elite II and guards: tests/lairs.spec)
 			local list = {}
 			for _, spawner in Spawns.byMap[mapId] do

@@ -36,6 +36,9 @@ export type Options = {
 	border: Enum.Material, -- mountains past the edge
 	borderHeight: number,
 	signColor: string?, -- colour of the generic area landmarks (Prefabs.areaFeatures)
+	-- Wybrzeże Mgieł: the rim's walls leave the open neighbours' squares and lands alone (WorldSeam.clipWalls): its north
+	-- edge is Mill Vale's south edge, whose own walls hold the seam
+	clipWalls: boolean?,
 }
 
 function RegionLayout.build(ctx: Build.Context, options: Options)
@@ -82,6 +85,9 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		local segments = rim.walls()
 		if T.passCut then
 			segments = T.passCut(segments)
+		end
+		if options.clipWalls then
+			segments = WorldSeam.clipWalls(mapId, segments)
 		end
 		Build.rimWalls(ctx, segments, Build.tunnelWallBottom(tunnels, T.tunnelFloors))
 	else

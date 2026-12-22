@@ -66,6 +66,28 @@ na redzie, kupcy (co sprzedają: pytanie 5). **Kapitan** przy molo: rejsy na now
 (Zatoka Krabów 10–16, Wrak Przemytników 14–20), latarnia jako punkt orientacyjny, ujście rzeki z Łąk. Rysunek:
 `img/v3/swiat_v3.png`, `img/v3/wybrzeze.png`.
 
+**Wybrzeże Mgieł zbudowane (2026-12-22, gałąź `noc/wybrzeze`):** mapa `coast`, przesunięcie (−200, 2952), kwadrat
+1504 × 1504 (x −952…552, z 2200…3704), północną krawędzią styka się z południową krawędzią Doliny Młyńskiej (szew
+`LandTerrain` jak przy innych ziemiach). Teren na silniku krain (`Data/Terrain/coast`, `Data/Areas/coast`,
+`Logic/CoastGen`, `World/Layouts/coast`): wrzosowiska i sosny na górze, wydmy, klif cypla na zachodzie, plaża, morze
+(koła `lakes` na poziomie −1) do południowej krawędzi, dalej pas morza na horyzoncie (`Data/Horizons coast`).
+Przejście 8 Nadmorski Trakt (`WorldWays nadmorski_trakt`, bez limitu poziomu) idzie od drogi 9 Doliny Młyńskiej
+(spod Kruczego Pola) przez kanion w południowych wzgórzach doliny i wąwóz na wybrzeżu do portu. Odpływ Młyńskiego
+Stawu wpada wąwozem w rzekę wybrzeża, która uchodzi do morza na zachód od portu, pod kamiennym mostem drogi do
+zatoki. Port Mgieł: model swiat.port-mgiel v02 w dwóch plikach Import 3D (`world_fog_harbor_01` = część wodna,
+`world_fog_harbor_town_01` = miasteczko; razem ~47 tys. trójkątów), do czasu wgrania zastępczy port z generatora.
+Posterunek `coast_port` z wozem (zadanie `wagon_coast`: 10 potworów na Kruczym Polu, poziom 8, bo pasmo 1–19 nie
+mieści wyższego zadania wozu w budżecie), punkty odrodzenia przy porcie i u wylotu kanionu. NPC: kapitan Maren
+(rejsy: wszystkie „Wkrótce”, nieaktywne przyciski, `Data/Voyages`), Mistrz Wędkarski przeniesiony spod chaty Wita na
+nabrzeże portu (wędki z `Data/Rods`), woźniczka Morwen. Expowiska: Zatoka Krabów 10–16, Wrak Przemytników 14–20.
+
+*Zastępcze / do zrobienia:* potwory zatoki i wraku to ropuchy i kruki oraz bandyci i goblini zwiadowcy (TODO: kraby
+i przemytnicy); miejsca `crabCove` i `smugglerWreck` mają proste bryły z generatora do podmiany na modele R10;
+latarnia na wschodnim cyplu jest proceduralna (model portu ma też własną latarnię na zachodnim końcu falochronu);
+kupiec zamorski, kupcy kramów i karczmarz bez NPC; brak jaskiń, własnej muzyki (gra muzyka Łąk) i malowanego nieba;
+wybrzeże nie jest jeszcze w wiki (`tools/WikiData/Places`), w kontraktach (`ContractGen.REGION_MAPS`) ani w
+bestiariuszu miejsc; Kamień Mapy i portal z miasta nie prowadzą na wybrzeże (tylko pieszo i wozem).
+
 **Miejsce na rozwój:** morze (rejsy z Portu Mgieł) i 2 miejsca na brzegach (Zachodnie Bagniska za Borem,
 Wschodnie Stepy za Pustkowiami). Nowa kraina = nowe przejście w istniejącej granicy gór albo nowy rejs, bez
 przebudowy reszty.

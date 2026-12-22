@@ -81,7 +81,7 @@ end
 
 local function homes(kind: string): { string }
 	local out = {}
-	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak" } do
+	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak", "coast" } do
 		for _, area in AreaAdvice.sorted(mapId) do
 			if table.find(area.kinds, kind) then
 				table.insert(out, `{T(area.nameKey)} ({mapName(mapId)}) {area.lv[1]}–{area.lv[2]}`)
@@ -104,7 +104,7 @@ local function homes(kind: string): { string }
 		end
 	end
 	-- S134i: the Elite II hideouts (the Elite II in the middle, the guards around)
-	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak" } do
+	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak", "coast" } do
 		local data = Areas.byMap[mapId]
 		for _, lair in (if data then data.lairs or {} else {}) :: { Areas.Lair } do
 			local where: { string } = {}

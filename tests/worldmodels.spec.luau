@@ -133,12 +133,12 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are twenty-seven, each with its generated model, and none with the open world off", function()
+	it("are thirty, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
-		-- the Dragon Temple
-		expect(#WorldModelsData.placements).toBe(27)
-		expect(#active).toBe(10 + 4 * 6 + 11 + 10 + 8 + 5 + 4 + 1)
+		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town)
+		expect(#WorldModelsData.placements).toBe(30)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -419,7 +419,7 @@ describe("World models: placements", function()
 				expect(math.abs(bx) < gate.width / 2 - 2).toBe(true)
 			end
 		end
-		expect(gates).toBe(2 + 4 + 1)
+		expect(gates).toBe(2 + 5 + 1)
 	end)
 
 	it("let players walk the ford: the burnt bridge beside it, its timbers' placeholders replaced", function()
@@ -502,7 +502,7 @@ describe("World models: R05 outposts and landmarks", function()
 			local turn = (assert(rot, "rot missing") - spot.rot) % 360
 			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
 		end
-		expect(count).toBe(4)
+		expect(count).toBe(5)
 	end)
 
 	it("keep the wagoner, the landing, the respawn points, the merchant's stop and every NPC off the pieces", function()

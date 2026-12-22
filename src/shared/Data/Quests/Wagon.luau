@@ -7,9 +7,10 @@
 --
 -- Data/Quests adds these to `npcList` / `npcQuest` (the one world, owner 2026-12-17). Their EXP is a small
 -- fixed share of the quest level's expToNext (EXP_SHARE, like the S96 stable arc's explicit share), outside the band
--- split of Data/Quests/Side, so they never move another quest's reward; tests/outposts.spec keeps the four of them
+-- split of Data/Quests/Side, so they never move another quest's reward; tests/outposts.spec keeps all of them
 -- under 5% of their bands' side budget (open question, PLAN: whether they join Side's budget now the world is live).
 
+local Areas = require("../Areas")
 local Exp = require("../../Logic/Exp")
 local Outposts = require("../Outposts")
 local Types = require("./Types")
@@ -43,7 +44,7 @@ local function wagon(id: string, outpostId: string, level: number, objectives: {
 			exp = math.floor(Exp.expToNext(level) * EXP_SHARE),
 			gold = math.floor((60 + 45 * level) * GOLD_SHARE),
 		},
-		where = { map = outpost.map, area = area },
+		where = { map = select(2, Areas.areaById(area)) or outpost.map, area = area }, -- the area's map
 		category = "side",
 	}
 	assert(outpost.quest == id, `{outpostId} opens with {id}`)
@@ -67,6 +68,9 @@ wagon(
 wagon("wagon_ashen", "ashen_oasis", 46, { kill(5, "duskwood_bloodcliffs"), kill(7, "ashen_flats") }, "ashen_flats")
 -- Frostpeak (from the oasis up Popielne Schody into the valley): the Frost Valley round the trappers' camp.
 wagon("wagon_frostpeak", "frostpeak_camp", 71, { kill(12, "frostpeak_valley") }, "frostpeak_valley")
+-- Wybrzeże Mgieł (from the city through Brama Młyńska, Mill Vale and Nadmorski Trakt down to Port Mgieł): Krucze Pole
+-- where the trakt begins (level 8: the band 1-19's side budget keeps a wagon quest under ~level 9, tests/outposts.spec).
+wagon("wagon_coast", "coast_port", 8, { kill(10, "meadows_crowfield") }, "meadows_crowfield")
 
 return table.freeze({
 	list = list,

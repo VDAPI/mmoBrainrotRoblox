@@ -171,6 +171,15 @@ local BY_MAP: { [string]: Look } = {
 		clouds = { cover = 0.45, density = 0.55, color = "#FFFFFF" },
 		painted = "szczyty",
 	}),
+	-- Wybrzeże Mgieł: a misty sea morning, the sun low over the water, pale clouds (no painted sky yet: TODO)
+	coast = with(OUTDOOR, {
+		clock = 9.2,
+		sunColor = "#F2E6D2",
+		sunRays = 0.06,
+		contrast = 0.1,
+		brightness = 0.01,
+		clouds = { cover = 0.7, density = 0.6, color = "#E4E9EC" },
+	}),
 	-- Underground rooms that stayed too dark with the shared lift (W01, Studio): the Wyvern's roosts, the tomb of
 	-- Morvane and Azgor's furnace (their lamps light the edges only).
 	ashen_lair = with(UNDER, { brightness = 0.08, contrast = 0.12 }),

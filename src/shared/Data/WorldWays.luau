@@ -334,6 +334,35 @@ local WorldWays: { Way } = {
 		blend = { 0.6, 0.95 },
 		seamY = 10,
 	},
+	{
+		-- PLAN §2 pass 8, Nadmorski Trakt (Łąki -> Wybrzeże Mgieł, the main road to the port, no level limit): from Mill
+		-- Vale's watchtower road south of Krucze Pole (Data/Lands millvale road 9, land-relative 380, 400 = world 180,
+		-- 1800) past the east hills, through the canyon in the south hills (Mill Vale's `rim.canyons`, the coast's
+		-- `rim.canyons` on the other side), over the seam at world z 2200 (x 150) and down the coast's uplands to the
+		-- port's wagon stop (Data/Areas/coast road 1). Both ends are a land and a map that touch: no pass terrain or
+		-- strip, the two grounds meet at the seam (Logic/LandTerrain); the way is for the region watcher, the light and
+		-- music blend, Go-to and the map.
+		id = "nadmorski_trakt",
+		minLevel = 1,
+		from = "meadows",
+		to = "coast",
+		pts = {
+			{ 180, 1800 },
+			{ 240, 1870 },
+			{ 252, 1960 },
+			{ 230, 2050 },
+			{ 194, 2130 },
+			{ 162, 2190 },
+			{ 150, 2216 },
+			{ 142, 2272 },
+			{ 112, 2372 },
+			{ 50, 2482 },
+			{ -30, 2602 },
+		},
+		half = 7,
+		-- the light and the sea's mood come in through the canyon
+		blend = { 0.35, 0.75 },
+	},
 }
 
 return WorldWays

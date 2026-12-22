@@ -21,6 +21,7 @@ local byMap: { [string]: Types.MapAreas } = {
 	duskwood = require("@self/duskwood"),
 	ashen = require("@self/ashen"),
 	frostpeak = require("@self/frostpeak"),
+	coast = require("@self/coast"), -- Wybrzeże Mgieł (PLAN §2 v3)
 }
 
 -- Entrance of a cave on its region map.

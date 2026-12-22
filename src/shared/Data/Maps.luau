@@ -216,6 +216,30 @@ local LIGHT = {
 		tint = "#E6F0FF",
 		saturation = 0.02,
 	}),
+	-- Wybrzeże Mgieł: a bright, misty sea morning: cool blue-grey haze over the water, the sun soft through it
+	coast = lighting({
+		clockTime = 10,
+		brightness = 2.4,
+		ambient = "#5E6A72",
+		outdoorAmbient = "#8E9CA6",
+		fogColor = "#C8D6DE",
+		fogEnd = 1100,
+		atmosphere = { density = 0.34, haze = 1.6, glare = 0.4, color = "#C8D6DE", decay = "#7A8E9A" },
+		tint = "#F2F8FF",
+		saturation = 0.06,
+	}),
+	-- Night on the coast: moonlight on the water, a blue sea fog; the port's lanterns and the lighthouse do the rest
+	coastNight = lighting({
+		clockTime = 0,
+		brightness = 0.9,
+		ambient = "#2E3A4C",
+		outdoorAmbient = "#46546E",
+		fogColor = "#1C2838",
+		fogEnd = 700,
+		atmosphere = { density = 0.36, haze = 1.6, glare = 0, color = "#2A3850", decay = "#141C2C" },
+		tint = "#D4E0FF",
+		saturation = -0.1,
+	}),
 	cave = lighting({
 		clockTime = 0,
 		brightness = 0.9,
@@ -542,7 +566,7 @@ map({
 	-- props of W12-W30), a warning only: raised with ~10% headroom (docs/DECYZJE.md).
 	maxParts = 3700,
 	worldMap = { x = 0.42, y = 0.62 },
-	links = { "city", "meadows_hideout", "meadows_burrow", "meadows_cave", "duskwood" },
+	links = { "city", "meadows_hideout", "meadows_burrow", "meadows_cave", "duskwood", "coast" },
 })
 map({
 	id = "meadows_cave",
@@ -685,6 +709,31 @@ map({
 	maxParts = 2600,
 	worldMap = { x = 0.9, y = 0.34 },
 	links = { "ashen", "city", "frostpeak_grotto", "frostpeak_hold", "frostpeak_cave" },
+})
+-- Wybrzeże Mgieł (docs/zespol/swiat/PLAN.md §2 v3): the coast south of Mill Vale, reached on foot by pass 8 Nadmorski
+-- Trakt (no level limit); Port Mgieł on the water, two small hunting grounds (10-20), the open sea to the south.
+map({
+	id = "coast",
+	nameKey = "map.coast.name",
+	zone = "yellow",
+	minLevel = 10,
+	maxLevel = 20,
+	offset = world("coast"), -- the one world (Data/WorldLayout)
+	size = { x = 1504, z = 1504 }, -- the land, its free edge and the sea (Logic/MapRim; Data/Terrain/coast rim)
+	spawn = { x = -10, y = 6, z = 146 }, -- by the port's wagon stop
+	biome = "grass",
+	lighting = LIGHT.coast,
+	dayNight = true,
+	nightLighting = LIGHT.coastNight,
+	-- Creator Store hint: "calm seaside ambient", gulls and soft strings, 2-3 min, loops cleanly.
+	music = "",
+	buildMode = "generated",
+	-- the shaped coast builds in the background; the generator's shell (Logic/CoastGen: the port's placeholder, the
+	-- lighthouse, the cove, the wreck, trees and rocks) + signposts and the outpost (tests/coast.spec)
+	buildLate = true,
+	maxParts = 1800,
+	worldMap = { x = 0.3, y = 0.8 },
+	links = { "meadows" },
 })
 map({
 	id = "frostpeak_cave",

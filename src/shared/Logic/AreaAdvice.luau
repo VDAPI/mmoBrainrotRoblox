@@ -111,7 +111,7 @@ end
 -- Area to send a quest for monster `kind` to: on the given maps (all region maps when nil), the area with that
 -- kind whose range covers the level, the lowest such area otherwise. Returns the map id too.
 function AreaAdvice.forKind(kind: string, level: number, mapIds: { string }?): (Area?, string?)
-	local maps: { string } = mapIds or { "meadows", "duskwood", "ashen", "frostpeak" }
+	local maps: { string } = mapIds or { "meadows", "duskwood", "ashen", "frostpeak", "coast" }
 	local covering: Area?, coveringMap: string? = nil, nil
 	local lowest: Area?, lowestMap: string? = nil, nil
 	for _, mapId in maps do

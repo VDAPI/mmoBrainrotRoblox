@@ -64,7 +64,7 @@ end
 
 describe("Free edge of the shaped regions (MapRim)", function()
 	it("is set on every shaped region", function()
-		expect(#MAPS).toBe(3)
+		expect(#MAPS).toBe(4) -- + Wybrzeże Mgieł (coast)
 	end)
 
 	for _, mapId in MAPS do
@@ -141,7 +141,8 @@ describe("Free edge of the shaped regions (MapRim)", function()
 			expect(map.size.x).toBe(T.HALF * 2)
 			expect(map.size.z).toBe(T.HALF * 2)
 			expect(#rim.walls() > 50).toBe(true)
-			expect(Areas.byMap[mapId].spawnFrame).toBe(1600)
+			-- (the coast was born in the one world: its square never grew, its groups roll in the map's own)
+			expect(Areas.byMap[mapId].spawnFrame).toBe(if mapId == "coast" then nil else 1600)
 		end)
 	end
 end)

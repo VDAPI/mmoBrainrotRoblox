@@ -20,10 +20,13 @@ WorldLayout.PROTO_OFFSETS = table.freeze({
 	--   frostpeak 1984: x -392..1592, z -5244..-3260: north of both (184 to Ashen: Popielne Schody; 332 to Duskwood)
 	ashen = table.freeze({ x = 1700, z = -2100 }),
 	frostpeak = table.freeze({ x = 600, z = -4252 }),
+	-- Wybrzeże Mgieł (PLAN §2 v3, pass 8 Nadmorski Trakt): 1504: x -952..552, z 2200..3704, its north edge Mill Vale's
+	-- south edge (Data/Lands millvale, x -1000..600, z 600..2200), the open sea along its south
+	coast = table.freeze({ x = -200, z = 2952 }),
 })
 
 -- Maps of the one continuous world (walked between; location.map follows the position, server RegionWatcher).
-WorldLayout.PROTO_OPEN = table.freeze({ "city", "meadows", "duskwood", "ashen", "frostpeak" })
+WorldLayout.PROTO_OPEN = table.freeze({ "city", "meadows", "duskwood", "ashen", "frostpeak", "coast" })
 
 -- City gates with no walked way behind them (S2): the gate stays shut, its passage keeps the invisible barrier
 -- (Logic/TownGen/Structures, `gateOpen` false). They open when a way gets their name.
@@ -49,6 +52,8 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	-- S4: the city's west and south gates into Mill Vale, the Meadows' land south of the city (Data/Lands)
 	table.freeze({ id = "brama_wilcza", from = "city", to = "meadows", gate = "west" }),
 	table.freeze({ id = "brama_mlynska", from = "city", to = "meadows", gate = "south" }),
+	-- PLAN §2 pass 8: from Mill Vale's Krucze Pole road over the south hills down to Port Mgieł (no level limit)
+	table.freeze({ id = "nadmorski_trakt", from = "meadows", to = "coast", gate = "" }),
 } :: { Way })
 
 -- Offset of an open map (nil for a map off the one world: caves, dungeons, the arena keep Data/Maps' own).

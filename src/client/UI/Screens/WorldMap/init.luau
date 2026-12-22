@@ -91,7 +91,7 @@ local MENU_SHORT = 160 -- its height without the picker
 local SIDE = 40 -- phone: the small zoom / mark buttons on the right
 local WORLD = WorldMapView.WORLD
 local ROW = 44 -- S3, PC: the row of region buttons over the map
-local JUMPS = { "meadows", "duskwood", "ashen", "frostpeak" } -- S3: the region buttons (city: a click on the world)
+local JUMPS = { "meadows", "duskwood", "ashen", "frostpeak", "coast" } -- S3: the region buttons (city: a click on the world)
 
 -- Services handed in by WorldController.
 export type Services = {

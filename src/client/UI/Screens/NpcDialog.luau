@@ -48,6 +48,7 @@ local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local Voyages = require(ReplicatedStorage.Shared.Data.Voyages)
 local Window = require(script.Parent.Parent.Components.Window)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
@@ -408,14 +409,22 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 
 	-- The services of this NPC. Shop audit 2026-12-15 (P1, P3): a shop's button names what it sells
 	-- (`shop.name.<shop>`); the monk's EXP freeze is one button that opens its own window (NpcController).
-	local services = scope:Computed(function(use): { { id: string, key: string, args: { [string]: any }? } }
+	-- Wybrzeże Mgieł: the captain's "voyage" is one button per voyage (Data/Voyages), disabled with "Wkrótce" while closed.
+	type ServiceRow = { id: string, key: string, args: { [string]: any }?, soon: boolean? }
+	local services = scope:Computed(function(use): { ServiceRow }
 		local d = use(def)
-		local out: { { id: string, key: string, args: { [string]: any }? } } = {}
+		local out: { ServiceRow } = {}
 		if not d then
 			return out
 		end
 		for _, service in d.services do
 			if HIDDEN_SERVICES[service] then
+				continue
+			end
+			if service == "voyage" then
+				for _, voyage in Voyages.list do
+					table.insert(out, { id = `voyage:{voyage.id}`, key = voyage.nameKey, soon = not voyage.open })
+				end
 				continue
 			end
 			local key = `npc.service.{service}`
@@ -526,8 +535,12 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					Text = Text.T(s, service.key, service.args),
 					Variant = if primaryFirst and i == 1 then "primary" else "secondary",
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+					Disabled = service.soon == true,
+					Reason = if service.soon then Text.T(s, Voyages.SOON_KEY) else nil,
 					OnClick = function()
-						props.OnService(service.id)
+						if not service.soon then
+							props.OnService(service.id)
+						end
 					end,
 				})
 			)

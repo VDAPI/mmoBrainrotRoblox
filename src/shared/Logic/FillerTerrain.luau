@@ -37,6 +37,7 @@ local LOOK: { [string]: { base: number, flat: string, steep: string, snow: numbe
 	duskwood = { base = 130, flat = "Ground", steep = "Slate", snow = 205 },
 	ashen = { base = 135, flat = "Basalt", steep = "Basalt", snow = 1e9 },
 	frostpeak = { base = 165, flat = "Snow", steep = "Rock", snow = 120 },
+	coast = { base = 110, flat = "LeafyGrass", steep = "Rock", snow = 1e9 },
 }
 local DEFAULT_LOOK = { base = 125, flat = "Rock", steep = "Slate", snow = 210 }
 

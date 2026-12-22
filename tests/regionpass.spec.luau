@@ -22,7 +22,7 @@ local WorldWays = require("../src/shared/Data/WorldWays")
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local SEAM = 2 -- studs: the ground of two neighbouring terrains meets within this along the way
-local REGIONS = { "duskwood", "ashen", "frostpeak" }
+local REGIONS = { "duskwood", "ashen", "frostpeak", "coast" }
 
 local openT: { [string]: RegionTerrain.Terrain } = {}
 local offT: { [string]: RegionTerrain.Terrain } = {}
