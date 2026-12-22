@@ -9,6 +9,7 @@
 local AshenGen = require("./AshenGen")
 local AshenPatrol = require("./AshenPatrol")
 local CaveDress = require("./CaveDress")
+local CoastGen = require("./CoastGen")
 local DuskwoodGen = require("./DuskwoodGen")
 local FrostpeakGen = require("./FrostpeakGen")
 local MeadowsGen = require("./MeadowsGen")
@@ -44,6 +45,7 @@ local REGISTRY: { [string]: Generator } = {
 	duskwood = DuskwoodGen :: any,
 	ashen = AshenGen :: any, -- S46
 	frostpeak = FrostpeakGen :: any, -- S47
+	coast = CoastGen :: any, -- Wybrzeże Mgieł (PLAN §2 v3)
 }
 -- S48: every cave and boss chamber on the cave engine (Data/CaveShapes) through Logic/CaveDress
 for _, mapId in CaveDress.maps() do

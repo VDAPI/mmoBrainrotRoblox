@@ -38,6 +38,7 @@ local M = {
 		{ path = "Data/Areas/Caves", pick = { "levels", "eliteGroups" } },
 		-- 2026-12-17: `packs` (PLAN §11, the open world layout's packs and patrols)
 		{ path = "Data/Areas/ashen", pick = { "lv", "packs" } },
+		{ path = "Data/Areas/coast", pick = { "lv" } },
 		{ path = "Data/Areas/duskwood", pick = { "lv" } },
 		{ path = "Data/Areas/frostpeak", pick = { "lv" } },
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
@@ -358,6 +359,7 @@ local M = {
 		["Data/Portals"] = "świat",
 		["Data/QuestPlaces"] = "świat", -- Q-otwarty-swiat: named places of the quest steps (map points, no numbers)
 		["Data/Npcs"] = "świat",
+		["Data/Voyages"] = "świat", -- Wybrzeże Mgieł: the captain's voyages (all "Wkrótce", no numbers)
 		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
 		["Data/SettingsTabs"] = "świat", -- audit R01: the settings window's tabs and their setting names
@@ -13956,6 +13958,22 @@ for _, axis in { "x", "z" } do
 	local list = table.clone(M.reasons[key] or {})
 	table.insert(list, R09_OASIS)
 	M.reasons[key] = list
+end
+
+-- Wybrzeże Mgieł (2026-12-22): the new map south of Mill Vale (levels 10-20) with its two hunting grounds, Zatoka
+-- Krabów (10-16) and Wrak Przemytników (14-20), in the Meadows' band (PLAN §2: the coast 10-20)
+local COAST = { session = "2026-12-22", why = "Wybrzeże Mgieł: new map (levels 10-20) and its two hunting grounds" }
+for _, key in
+	{
+		"Maps:byId.coast.minLevel",
+		"Maps:byId.coast.maxLevel",
+		"Areas/coast:areas[coast_crabcove].lv[1]",
+		"Areas/coast:areas[coast_crabcove].lv[2]",
+		"Areas/coast:areas[coast_wreck].lv[1]",
+		"Areas/coast:areas[coast_wreck].lv[2]",
+	}
+do
+	M.reasons[key] = { COAST }
 end
 
 return M

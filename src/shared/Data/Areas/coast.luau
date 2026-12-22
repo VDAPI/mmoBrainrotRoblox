@@ -1,0 +1,168 @@
+--!strict
+-- Wybrzeże Mgieł (Mist Coast, docs/zespol/swiat/PLAN.md §2 v3, `img/v3/wybrzeze.png`): the coast south of Mill Vale
+-- (Data/Lands millvale), map-relative studs (x east, z south; world = local + (-200, 2952), Data/WorldLayout). The
+-- north edge (z -752) is Mill Vale's south edge: pass 8 Nadmorski Trakt comes over the south hills in a canyon at x 350
+-- (Data/WorldWays `nadmorski_trakt`), the Meadows' river (Mill Vale's pond outflow) in a gorge at x -128. The uplands
+-- (heath and seaside pines) fall to the dunes and the beach; Port Mgieł stands on the water in the middle of the shore
+-- (Data/WorldModels `port_mists`, a procedural placeholder until the model is imported: Logic/CoastGen), the river
+-- meets the sea west of it under the stone bridge of the cove road, Zatoka Krabów (10-16) is the bay past the river,
+-- Wrak Przemytników (14-20) the smugglers' wreck on the east beach, the lighthouse stands on the cape in the south-east.
+-- The sea is `lakes`: big circles past the shore, the water out to the map's south edge (lakeLevel, Data/Terrain/coast).
+-- Sites named crabCove and smugglerWreck keep their names: the Blender models of R10 replace the placeholders there.
+
+local Types = require("./Types")
+
+type Site = Types.Site
+
+local SITES: { [string]: Site } = {
+	-- Port Mgieł: the origin of the port model, on the water at the main pier's root, 40 studs out from the quay's
+	-- face (the quay at z 260, the land town north of it, the piers south over the sea)
+	port = { x = 0, z = 300, rot = 0 },
+	lighthouse = { x = 500, z = 392, rot = 225 }, -- on the cape's rocky table, its door to the path from the wreck
+	crabCove = { x = -440, z = 104, rot = 160 }, -- R10 model: rocks, rock pools and nets in the bay past the river
+	smugglerWreck = { x = 352, z = 300, rot = 300 }, -- R10 model: the smugglers' hull on its side, half in the surf
+	bridge = { x = -251, z = 118, rot = 74 }, -- the stone bridge of the cove road over the river (Data/Terrain crossings)
+	traktCairn = { x = 334, z = -538, rot = 250 }, -- the trakt's milestone cairn where the road leaves the canyon
+	watchpost = { x = -20, z = 152, rot = 180 }, -- the port's wagon stop by the trakt above the town (its plaza)
+}
+
+-- NPC places (Data/Npcs regionfolk): on the port's quay street (the land 3 over the water), off the model's collision
+-- and every road's floor; the wagoner by the wagon stop above the town (Data/Outposts coast_port).
+local NPC_SPOTS: { [string]: Types.NpcSpot } = {
+	captain = { x = -12, z = 252, facing = 0 }, -- by the main pier's root, facing the town (voyages: "Wkrótce")
+	angler = { x = 14, z = 252, facing = 0 }, -- the Master Angler's stall by the pier (rods, Data/Rods)
+}
+
+local function at(name: string, r: number): Types.Circle
+	local s = SITES[name]
+	return { x = s.x, z = s.z, r = r }
+end
+
+local data: Types.MapAreas = {
+	map = "coast",
+	roads = {
+		-- 1 Nadmorski Trakt: from the canyon in the north hills (the way's end) down the uplands to the port
+		{
+			points = {
+				350,
+				-744,
+				342,
+				-680,
+				312,
+				-580,
+				250,
+				-470,
+				170,
+				-350,
+				100,
+				-230,
+				50,
+				-100,
+				16,
+				30,
+				0,
+				130,
+				0,
+				192,
+			},
+			width = 14,
+			material = "Ground",
+		},
+		-- 2 the cove road west over the river's stone bridge to Zatoka Krabów
+		{
+			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -350, 96, -420, 84 },
+			width = 10,
+			material = "Ground",
+		},
+		-- 3 the beach road east to the wreck
+		{ points = { 0, 192, 24, 192, 60, 188, 140, 176, 250, 196, 318, 246 }, width = 10, material = "Ground" },
+		-- 4 the cape path from the wreck to the lighthouse
+		{ points = { 318, 246, 400, 300, 462, 350, 486, 376 }, width = 6, material = "Ground" },
+	},
+	-- the sea: circles past the shore (their union reaches the south edge everywhere)
+	lakes = {
+		{ x = 0, z = 1060, r = 800 },
+		{ x = -420, z = 620, r = 480 }, -- Zatoka Krabów, the bay west of the river's mouth
+		{ x = -700, z = 900, r = 600 },
+		{ x = 700, z = 1000, r = 560 },
+	},
+	streams = {
+		{
+			-- the Meadows' river: Mill Vale's pond outflow comes through the gorge in the north hills (Mill Vale's canyon
+			-- runs on into it) and winds over the uplands to its mouth west of the port
+			id = "river",
+			points = {
+				-128,
+				-772,
+				-122,
+				-690,
+				-114,
+				-610,
+				-140,
+				-520,
+				-180,
+				-420,
+				-212,
+				-320,
+				-232,
+				-200,
+				-244,
+				-80,
+				-250,
+				20,
+				-252,
+				118,
+				-248,
+				200,
+				-244,
+				280,
+			},
+			widths = { 20, 20, 22, 22, 24, 24, 26, 26, 28, 28, 32, 36 },
+			bank = 6,
+			depth = 4,
+			into = "lake",
+		},
+	},
+	avoid = {
+		at("port", 120), -- the port town and its piers (the model's footprint)
+		{ x = -20, z = 155, r = 48 }, -- the wagon stop (Data/Outposts coast_port) and the respawn point above the town
+		{ x = 318, z = -560, r = 35 }, -- the respawn point where the trakt leaves the canyon
+		at("lighthouse", 40),
+		at("bridge", 24),
+		at("traktCairn", 10),
+	},
+	caves = {},
+	sites = SITES,
+	npcSpots = NPC_SPOTS,
+	questAnchors = {},
+	areas = {
+		{
+			id = "coast_crabcove",
+			nameKey = "area.coast_crabcove",
+			lv = { 10, 16 },
+			-- TODO(swiat): no crab kind exists yet; the cove's toads and gulls (carrion crows) stand in until a crab
+			-- monster (Data/Monsters) is made
+			kinds = { "swampToad", "carrionCrow" },
+			rect = { -640, -60, -290, 150 },
+			groups = 5,
+			arrive = { x = -306, z = 106 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			landmark = { x = SITES.crabCove.x, z = SITES.crabCove.z },
+			decor = "crabcove",
+		},
+		{
+			id = "coast_wreck",
+			nameKey = "area.coast_wreck",
+			lv = { 14, 20 },
+			-- TODO(swiat): smugglers of their own; the Meadows' bandits and goblin scouts stand in
+			kinds = { "bandit", "goblinScout" },
+			rect = { 200, 100, 470, 320 },
+			groups = 5,
+			arrive = { x = 216, z = 190 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			profile = "loot", -- the smugglers' crates in the surf
+			landmark = { x = SITES.smugglerWreck.x, z = SITES.smugglerWreck.z },
+			decor = "wreck",
+		},
+	},
+}
+
+return data

@@ -283,6 +283,27 @@ local Horizons: { [string]: Horizon } = {
 			{ model = "desert_landmark_01", deg = 90, dist = 1240, height = 270, turn = 0, smoke = true },
 		},
 	},
+	-- Wybrzeże Mgieł: the open sea south to the horizon (the ground band in the sea's colour just under its level: the
+	-- far water past the terrain's own) with the misty islands of the captain's voyages far out; the land north is
+	-- Mill Vale's (the one world).
+	coast = {
+		groundY = -5,
+		ground = { 780, 1500 },
+		groundColor = "#40606E",
+		arcs = {
+			{
+				from = 150,
+				to = 215,
+				kind = "rocks",
+				dist = { 1300, 1460 },
+				height = { 18, 46 },
+				color = "#56646C",
+				color2 = "#7E8C92",
+				step = 9,
+			},
+		},
+		landmarks = {},
+	},
 	-- Frostpeak: a crown of white peaks all round, lower grey ridges toward the Ashen Wastes in the west.
 	frostpeak = {
 		groundY = -4,

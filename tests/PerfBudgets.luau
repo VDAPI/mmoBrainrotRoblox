@@ -129,6 +129,14 @@ local MAPS: { [string]: Budget } = {
 		cellEmitters = 5,
 		lowParts = 230,
 	},
+	["coast"] = { -- 2026-12-22: Wybrzeże Mgieł (the port a placeholder until its two Blender files are imported)
+		shell = 520,
+		cellShell = 30,
+		cellClient = 200,
+		cellLights = 6,
+		cellEmitters = 5,
+		lowParts = 770,
+	},
 	["frostpeak"] = {
 		shell = 1320, -- 2026-12-17: the monsters' homes of the one world (Logic/FrostpeakGen/Homes) (+90)
 		cellShell = 50,

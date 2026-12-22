@@ -11,6 +11,7 @@ local byMap: { [string]: Types.Shape } = {
 	duskwood = require("@self/duskwood"),
 	ashen = require("@self/ashen"), -- S46
 	frostpeak = require("@self/frostpeak"), -- S47
+	coast = require("@self/coast"), -- Wybrzeże Mgieł (PLAN §2 v3)
 }
 
 return {

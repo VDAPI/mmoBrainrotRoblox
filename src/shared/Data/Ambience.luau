@@ -580,6 +580,29 @@ for id, mood in FROST_AREAS do
 	areas[id] = mood
 end
 
+-- Wybrzeże Mgieł (2026-12-22): the surf and the gulls, a misty grey-blue over the cove, the wreck's timbers in the
+-- waves (sounds to find: the ids empty but the hull's; in a block: the chunk is at Luau's 200 locals)
+do
+	local SURF = s("sea surf on a sandy beach loop (gentle waves, foam hiss)", 0.45)
+	local GULLS = s("seagulls calling over the shore loop (sparse, distant)", 0.3)
+	local NIGHT_SEA = s("calm night sea on rocks loop (slow waves, quiet)", 0.35)
+	local HULL_CREAK = s("old wrecked hull creaking in the surf loop (timbers, waves)", 0.35, IDS.TIMBERS)
+	areas.coast_crabcove = {
+		fogColor = "#C8D4DA",
+		fogMix = 0.35,
+		haze = 0.5,
+		sounds = { day = { SURF, GULLS }, night = { NIGHT_SEA } },
+	}
+	areas.coast_wreck = {
+		fogScale = 0.85,
+		fogColor = "#B8C6CE",
+		fogMix = 0.4,
+		tint = "#E8EEF2",
+		tintMix = 0.2,
+		sounds = { day = { SURF, HULL_CREAK }, night = { NIGHT_SEA, HULL_CREAK } },
+	}
+end
+
 -- S48 caves on the engine (sounds to find): loops per room of Data/CaveShapes (index = the room's index in
 -- Logic/CaveTerrain: the plan's rooms, then the extra rooms); caves have no night, the "day" loops play.
 local DRIP_ECHO = s("cave dripping water with echo loop (slow drops, deep cave)", 0.35, IDS.DRIPS)
@@ -1023,6 +1046,9 @@ local maps: { [string]: Mood } = {
 	duskwood_cave = { tint = "#D0F0E8", tintMix = 0.2, sounds = { day = { CRYPT_DRONE }, night = {} } },
 	dungeon_duskwood = { tint = "#DCD0FF", tintMix = 0.3, sounds = { day = { ROYAL_DRONE }, night = {} } },
 }
+
+-- Wybrzeże Mgieł: the cove's surf and gulls over the whole coast, its night sea
+maps.coast = { sounds = { day = areas.coast_crabcove.sounds.day, night = areas.coast_crabcove.sounds.night } }
 
 -- Positional loops (map-relative).
 local points: { [string]: { Point } } = {

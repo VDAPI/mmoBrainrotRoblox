@@ -34,6 +34,7 @@ local NAME_SIGNS: { [string]: { site: string, dx: number, dz: number, rot: numbe
 	duskwood = { site = "duskGate", dx = -8, dz = -14, rot = 90 },
 	ashen = { site = "ribcage", dx = -30, dz = -16, rot = 90 },
 	frostpeak = { site = "entryCairn", dx = 4, dz = 14, rot = 90 },
+	coast = { site = "traktCairn", dx = 0, dz = -9, rot = 250 }, -- by the milestone cairn where the trakt leaves the canyon
 }
 
 -- (lx, lz) in the frame of a prop at (x, z) turned `rot` degrees (World/Prefabs baseAt: CFrame.Angles(0, rad(rot), 0),

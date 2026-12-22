@@ -30,6 +30,7 @@ describe("WorldGen registry", function()
 			"ashen_cave",
 			"ashen_lair",
 			"ashen_mine",
+			"coast",
 			"dungeon_ashen",
 			"dungeon_duskwood",
 			"dungeon_frostpeak",
