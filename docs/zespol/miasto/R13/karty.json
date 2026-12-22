@@ -1,0 +1,24 @@
+{
+ "id": "miasto-R13",
+ "tytul": "Miasto R13: baszty muru, meble ulic, Furtka Królicza",
+ "obszar": "miasto",
+ "data": "2026-12-22",
+ "opis": "Mur i baszty to dziś jeden prosty model powtarzany wszędzie, na skrzyżowaniach brak drogowskazów, a brama przy wzgórzu łowców (Furtka Królicza) jako jedyna nie dostała Bramy Kupieckiej.",
+ "karty": [
+  {"id": "miasto.baszty", "tytul": "Baszty muru", "wersja": "v1",
+   "opis": "Dwie baszty na zmianę wzdłuż muru: okrągła z machikułami, blankami, stożkowym dachem z łupka, lukarną i proporcem oraz czworoboczna z drewnianym gankiem dookoła i daszkiem z czerwonej dachówki. Ciemne strzelnice, ciepłe okienka.",
+   "zmiana": "Pierwsza wersja, przeszła krytyka (4,0). Do dopracowania przy wdrożeniu: brudniejszy kamień i ciemniejsze ramki strzelnic.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R13/baszty/v1_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: wszystkie baszty muru miejskiego (ok. 20), na zmianę."},
+  {"id": "miasto.meble-ulic", "tytul": "Drogowskazy i meble ulic", "wersja": "v1",
+   "opis": "Zestaw 7 modeli: drogowskaz z 4 deskami-strzałkami i latarnią, studnia z daszkiem, poidło dla koni, kamienna ławka, słup ogłoszeniowy z afiszami, beczki na deszczówkę pod daszkiem i wózek handlarza. Ciemne drewno, czerwona dachówka, łamany kamień.",
+   "zmiana": "Pierwsza wersja, przeszła krytyka (4,0); deski drogowskazu na różnych wysokościach, żeby nie dawały krzyża.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R13/meble-ulic/v1_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: drogowskazy na skrzyżowaniach przy bramach i placach, reszta przy ulicach i placach."},
+  {"id": "miasto.furtka", "tytul": "Furtka Królicza", "wersja": "v2",
+   "opis": "Myśliwska brama przy wzgórzu łowców: kamienny łuk, nad nim chata z muru pruskiego z dachem z gontu i dużym porożem w szczycie, fryz z zającami, czworoboczna wieża z gankiem, latarnie, zając na wiatrowskazie.",
+   "zmiana": "Krytyk wybrał wersję z chatą nad łukiem zamiast kamiennej (4,0). Do dopracowania przy wdrożeniu: widoczne wrota, większe zające, brudniejszy kamień.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R13/furtka/v2_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: brama południowo-wschodnia przy wzgórzu łowców."}
+ ]
+}
