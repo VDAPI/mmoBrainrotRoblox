@@ -1,0 +1,92 @@
+{
+  "rzecz": "postac.szlachcic",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1504,
+    "L2_Dublet": 1796,
+    "L3_Bufy": 2872,
+    "L4_Kolnierz": 1624,
+    "L5_Pas": 1166,
+    "L6_Ozdoby": 1688,
+    "L7_Buty": 908
+  },
+  "trojkaty_razem": 11558,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "nogawice, obcisle rekawy przedramion, koronkowe mankiety",
+    "L2_Dublet": "dublet z galonem i brokatem oraz to, co wisi od pasa",
+    "L3_Bufy": "rozcinane bufy: jedwabny balon, aksamitne panele, opaski z perlami",
+    "L4_Kolnierz": "koronkowe skrzydla z okraglymi rozetami i stojka",
+    "L5_Pas": "pas z klamra i cwiekami, sakiewka, rekawiczki",
+    "L6_Ozdoby": "lancuch z medalionem (przod i tyl), pierscienie",
+    "L7_Buty": "buty ze sprzaczka"
+  },
+  "materialy": [
+    "aksamit (kolor glowny)",
+    "jedwab (podszewka buf)",
+    "koronka",
+    "skora",
+    "zloto + kamienie"
+  ],
+  "akcesoria": [
+    "koronkowy kolnierz",
+    "lancuch z medalionem",
+    "wisior na plecach",
+    "pas z klamra",
+    "sakiewka",
+    "rekawiczki",
+    "3 pierscienie",
+    "koronkowe mankiety",
+    "sprzaczki butow"
+  ],
+  "sztywne": [],
+  "neon": [],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.841
+  },
+  "gestosc_px_na_stud": 134.7,
+  "szerokosci_studs": {
+    "barki": 3.366,
+    "talia": 2.396,
+    "dol": 1.28
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 1.792,
+    "talia": 1.594,
+    "dol": 1.28
+  },
+  "przebicia": {
+    "metoda": "wierzcholki wewnatrz czesci ciala, 3 promienie, glebiej niz 0.012",
+    "rest": 2,
+    "walk": 5,
+    "run": 9,
+    "grupy": {
+      "rest": {
+        "bufka_Left>LeftUpperArm": 1,
+        "bufka_Right>RightUpperArm": 1
+      },
+      "walk": {
+        "nogawica>LowerTorso": 2,
+        "nogawice>LeftUpperLeg": 1,
+        "bufka_Left>LeftUpperArm": 1,
+        "bufka_Right>RightUpperArm": 1
+      },
+      "run": {
+        "nogawica>LowerTorso": 2,
+        "nogawice>RightUpperLeg": 1,
+        "nogawice>LeftUpperLeg": 4,
+        "bufka_Left>LeftUpperArm": 1,
+        "bufka_Right>RightUpperArm": 1
+      }
+    }
+  }
+}

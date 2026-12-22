@@ -4,22 +4,23 @@ Brief (Producent, R06): the signature is the doublet with big paned puff sleeves
 lining in a contrasting colour, well past the shoulders, read from behind at 35 studs) and a livery chain with a
 medallion; details: a lace fan collar, rings, a belt with a buckle. Not a half cape (Rycerz Zmierzchu), not a disc
 behind the head (Kaplan Switu): the collar is two pleated lace wings with a dip behind the neck, van Dyck points and
-real eyelet holes. No class marks, nothing on the back where the weapon lies.
+round needle-lace rosettes (v3: painted openings, no cut holes).
+No class marks, nothing on the back where the weapon lies.
 
 Layers (each a layered accessory, one 1024 atlas; nothing rigid lies on a layer):
   L1_Spodnia   hose, tight forearm sleeves, lace wrist ruffles
   L2_Dublet    the doublet (V braids, brocade, buttons) and what hangs from the waist: v1a a short peplum over paned
-               trunk hose, v1b/v2 a flared knee coat skirt with silk gores
+               trunk hose, v1b and later a flared knee coat skirt with silk gores
   L3_Bufy      the paned puffs: the silk balloon, the velvet panes, the bands
   L4_Kolnierz  the lace wings and the neck band
   L5_Pas       belt, buckle, tongue, purse, gloves
   L6_Ozdoby    the livery chain round the shoulders with the medallion, the back pendant, rings
-  L7_Buty      v1a low shoes with buckles, v1b/v2 bucket-top boots
+  L7_Buty      v1a low shoes with buckles, v1b and later bucket-top boots
 
 Versions: v1a emerald + champagne silk, one melon puff, trunk hose; v1b black + scarlet silk, two-tier puffs, coat
-skirt; v2 and later (default): see WPISY.md.
+skirt; v2 emerald on v1b's build; v3 (default): see WPISY.md.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/szlachcic.py --templates DIR --out DIR [--variant v1a|v1b|v2]
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/szlachcic.py --templates DIR --out DIR [--variant v1a|v1b|v2|v3]
      [--no-render] [--fast]     env SZ_LOOK=back,front,player,close (quick shots only)
 The kit (geometry, painter, weights, renders) is Uczen Akademii's, imported, not copied.
 """
@@ -51,20 +52,23 @@ from uczen_akademii_geo import Piece, Z, ss, interp, lerp  # noqa: E402
 from uczen_akademii_kit import w_arm, w_leg, w_foot, w_fixed  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 
 # main velvet (the dyed colour), its dark and light, the silk of the slashes, the silk's shadow
 PALS = {
-    "szmaragd": ("#1F5A45", "#123A2D", "#3C7F62", "#DDBE82", "#A98449"),
+    # v3: the emerald 15% less saturated (v2: #1F5A45, #123A2D, #3C7F62)
+    "szmaragd": ("#285A48", "#183A2F", "#467F67", "#DDBE82", "#A98449"),
     "czern": ("#312B2C", "#1D191A", "#5A4F4D", "#B23A2C", "#7A241D"),
     "granat": ("#243A62", "#16233F", "#43608F", "#E2D6BC", "#AE9E7E"),
-    "burgund": ("#7A2036", "#4C1322", "#A23F55", "#E0B65E", "#A67A33"),
+    "sliwka": ("#56386C", "#352145", "#7B5A92", "#E0C27A", "#A6853F"),
 }
 DYE = "szmaragd"
 LACE, LACE_D = "#E9E0CA", "#B7A888"
 GOLD, GOLD_L, GOLD_D = "#C0924A", "#DDB568", "#7E5C2C"
 LEATHER, LEATHER_L, LEATHER_D = "#4A3022", "#6B4931", "#2C1C14"
 GEM = "#A2442F"
+GEM_RING = "#2F8F68"
+CHEST, CHEST_L, CHEST_D = "#7C5A2B", "#9A743A", "#463216"  # the doublet's braid: darker, so the chain stands out
 
 
 def coat():
@@ -109,18 +113,39 @@ def build_piece(p, size, slot_index):
 
 
 G.build_piece = build_piece
+_grid_uv = G.grid_uv
+
+
+def grid_uv(p, j, i, size, rect):
+    if p.uvmode == "table":
+        return G._uv(rect, float(p.u_col[i]), float(p.v_row[j]), size)
+    return _grid_uv(p, j, i, size, rect)
+
+
+G.grid_uv = grid_uv
+
+
+def table_uv(p, j):
+    """UVs as a table: one u per grid column (spaced as on row j), one v per grid row. For shells whose rows differ a
+    lot in length: G's trapezoid shears everything away from the middle column there."""
+    C = len(p.rows[0]) + (1 if p.closed else 0)
+    cum = np.array(p.row_cum[j][:C])
+    p.uvmode, p.u_col, p.v_row = "table", cum / cum[-1], np.array(p.row_v)
+    p.squeeze = (p.row_v, [max(p.row_len) / r_ for r_ in p.row_len])
+    return p
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # painter layers
 
 
-def lay_damask(period=0.34, amount=0.30, col=None, gold=0.0):
-    """Tone-on-tone brocade: an ogee lattice with a pomegranate in every cell (gold: that share in gold thread)."""
+def lay_damask(period=0.34, amount=0.30, col=None, gold=0.0, cols=None, yper=None, y0=0.0):
+    """Tone-on-tone brocade: an ogee lattice with a pomegranate in every cell (gold: that share in gold thread).
+    cols: that many cells round a closed ring at every height, so the pattern meets itself at the back seam."""
     def f(cv):
         c = P.hexf(col or pal()["ML"])
-        x = cv.su / period
-        y = cv.sv / (period * 1.55)
+        x = cv.su / np.maximum(cv.half, 1e-3) * cols / 2 if cols else cv.su / period
+        y = (cv.sv - y0) / (yper or period * 1.55)
         a = np.cos(2 * math.pi * x) + np.cos(2 * math.pi * y) + 0.16 * np.sin(4 * math.pi * y) * np.sin(
             2 * math.pi * x)
         line = np.clip(1 - np.abs(a) / 0.17, 0, 1)
@@ -157,7 +182,7 @@ def braid(d, pts, w, col=GOLD, dark=GOLD_D, light=GOLD_L):
         acc += ln
 
 
-def lay_braids(lines, width=0.035, knobs=False, **kw):
+def lay_braids(lines, width=0.035, knobs=False, wide=None, **kw):
     """Braids given as polylines of (fraction of the half width at that height, fraction of the height)."""
     def f(cv):
         def draw(d):
@@ -167,7 +192,13 @@ def lay_braids(lines, width=0.035, knobs=False, **kw):
                     for q in np.linspace(0, 1, 16):
                         sv = cv.H * lerp(b0, b1, q)
                         pts.append(cv.px(lerp(a0, a1, q) * cv.half_at(sv), sv))
-                braid(d, pts, width * cv.ppu, **kw)
+                if wide:
+                    svs = [cv.H * (1 - y / cv.h) for _, y in pts]
+                    # sheared rows: the width across a steep line grows with the row's stretch
+                    for m in range(0, len(pts) - 1, 4):
+                        braid(d, pts[m:m + 5], width * cv.ppu * wide(cv, svs[m]), **kw)
+                else:
+                    braid(d, pts, width * cv.ppu, **kw)
                 if knobs:  # a button closes the braid's upper end
                     (x, y), e = pts[-1], width * cv.ppu
                     d.ellipse((x - e * 1.25, y - e * 1.25, x + e * 1.25, y + e * 1.25), fill=P.rgb8(P.hexf(GOLD_D)))
@@ -211,11 +242,33 @@ def lay_ends_dark(amount=0.35, reach=0.12):
     return f
 
 
-def lay_slashes(rows, n, w=0.022, h=0.075, seed=3, tilt=0.35, edges=True):
+def lay_oval_grid(cols, yper, y0, lines, w=0.022, h=0.080, clear=0.045):
+    """Gold-rimmed silk slashes on lay_damask's lattice (every other cell, same `cols` and `yper`): one even grid; a
+    slash that a braid of `lines` would cut in half is left out."""
+    def f(cv):
+        way = [(lerp(a0, a1, q) * cv.half_at(cv.H * lerp(b0, b1, q)), cv.H * lerp(b0, b1, q))
+               for ln in lines for (a0, b0), (a1, b1) in zip(ln, ln[1:]) for q in np.linspace(0, 1, 40)]
+
+        def draw(d):
+            for j in range(int((cv.H * 0.90 - y0) / yper)):
+                sv = y0 + (j + 0.5) * yper
+                half = cv.half_at(sv)
+                for i in range(cols):
+                    su = -half + (i + 0.5) * 2 * half / cols
+                    if min(math.hypot((su - a) * 1.3, sv - b) for a, b in way) < clear or abs(su) < 0.13:
+                        continue
+                    x, y = cv.px(su, sv)
+                    for k, c in ((1.75, P.hexf(pal()["MD"]) * 0.7), (1.40, P.hexf(GOLD)), (0.90, P.hexf(pal()["S"]))):
+                        a, b = w * cv.ppu * k * dub_wide(cv, sv), h / 2 * cv.ppu * (0.45 + 0.55 * k)
+                        d.polygon([(x + math.cos(t) * a * abs(math.cos(t)) ** 0.2, y + math.sin(t) * b)
+                                   for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)], fill=P.rgb8(c))
+        cv.overlay(draw, relief=0.5)
+    return f
+
+
+def lay_slashes(rows, n, w=0.022, h=0.075, tilt=0.35):
     """Small pinked slashes: a leaf-shaped cut showing the silk, a gold-stitched rim; rows = height fractions."""
     def f(cv):
-        r = random.Random(seed)
-
         def leaf(x, y, a, b, t):
             pts = []
             for k in range(14):
@@ -230,9 +283,9 @@ def lay_slashes(rows, n, w=0.022, h=0.075, seed=3, tilt=0.35, edges=True):
                 sv = cv.H * fr
                 half = cv.half_at(sv)
                 for i in range(n):
-                    su = -half + (i + (0.5 if j % 2 else 0.05) + r.uniform(-0.06, 0.06)) * 2 * half / n
-                    x, y = cv.px(su, sv + r.uniform(-0.008, 0.008))
-                    a, b = w * cv.ppu * r.uniform(0.85, 1.15), h * cv.ppu / 2
+                    su = -half + (i + (0.75 if j % 2 else 0.25)) * 2 * half / n
+                    x, y = cv.px(su, sv)
+                    a, b = w * cv.ppu, h * cv.ppu / 2
                     t = tilt * (1 if (i + j) % 2 else -1) * 0.5
                     d.polygon(leaf(x, y, a * 1.6, b * 1.25, t), fill=P.rgb8(P.hexf(pal()["MD"]) * 0.75))
                     d.polygon(leaf(x, y, a, b, t), fill=P.rgb8(P.hexf(pal()["S"])))
@@ -345,6 +398,83 @@ def lay_lace(n, dark=None, band_=0.34, points=True):
     return f
 
 
+LACE_MAP = {}  # the collar's points and their UV table, set by lace_collar(): the painter measures on the cloth itself
+
+
+def lay_lace_collar():
+    """The collar's needle lace. Every texel knows its place in space (LACE_MAP), so a rosette is a circle on the cloth
+    itself, whatever the slant or the length of the wing there."""
+    def f(cv):
+        m = LACE_MAP
+        pos, uc, vr = m["pos"], m["u"], m["v"]
+        n = LACE_N
+        dk = P.hexf(LACE) * 0.30 + P.hexf(pal()["MD"]) * 0.70
+        fi = np.interp(cv.U[0], uc, np.arange(len(uc)))
+        fj = np.interp(cv.V[:, 0], vr, np.arange(len(vr)))
+        i0, j0 = np.clip(fi.astype(int), 0, len(uc) - 2), np.clip(fj.astype(int), 0, len(vr) - 2)
+        a, b = (fi - i0)[None, :, None], (fj - j0)[:, None, None]
+        q = (pos[j0][:, i0] * (1 - a) + pos[j0][:, i0 + 1] * a) * (1 - b) + (
+            pos[j0 + 1][:, i0] * (1 - a) + pos[j0 + 1][:, i0 + 1] * a) * b
+        s = cv.V
+        ph = fi[None, :] / LACE_SUB
+        u = ph - np.floor(ph) - 0.5
+        aa = 1.2 / cv.ppu
+
+        def step(x):
+            return np.clip(x / aa + 0.5, 0, 1)
+        thread, hole = np.zeros_like(s), np.zeros_like(s)
+        near = np.zeros_like(s)
+        for k in range(n):
+            col = pos[:, k * LACE_SUB + LACE_SUB // 2]
+            seg = np.linalg.norm(np.diff(col, axis=0), axis=1)
+            cum = np.concatenate([[0], np.cumsum(seg)])
+            left, right = pos[:, k * LACE_SUB], pos[:, (k + 1) * LACE_SUB]
+            ax, sp = col[5] - col[3], right[4] - left[4]
+            ax = ax / np.linalg.norm(ax)
+            wd = float(np.linalg.norm(sp - ax * sp.dot(ax)))  # across the scallop, not along its slanted edge
+            R = min(0.415 * wd, 0.29 * cum[-1])
+            at = cum[-1] - 1.42 * R
+            c = np.array([np.interp(at, cum, col[:, x]) for x in range(3)])
+            e1 = np.array([np.interp(at + R, cum, col[:, x]) for x in range(3)]) - np.array(
+                [np.interp(at - R, cum, col[:, x]) for x in range(3)])
+            e1 /= np.linalg.norm(e1)
+            jj = int(np.clip(np.searchsorted(cum, at), 1, len(cum) - 1))
+            e2 = right[jj] - left[jj]
+            e2 = e2 - e1 * e2.dot(e1)
+            e2 /= np.linalg.norm(e2)
+            d = q - c
+            y, x = d @ e1, d @ e2
+            r = np.sqrt((d ** 2).sum(-1)) / R
+            mine = (np.abs(ph - k - 0.5) < 0.9)
+            t = np.arctan2(y, x)
+            # eight petal openings
+            pt = np.abs(((t / (2 * math.pi) * 8) % 1.0) - 0.5) * 2 * math.pi / 8  # angle from the petal's axis
+            wide = 0.150 * np.sqrt(np.clip(1 - ((r - 0.60) / 0.235) ** 2, 0, 1))
+            hole = np.maximum(hole, step((wide - r * np.abs(np.sin(pt))) * R) * (np.abs(r - 0.60) < 0.235) * mine)
+            hole = np.maximum(hole, step((0.13 - r) * R) * mine)  # the eye
+            for r0, w in ((1.0, 0.085), (0.28, 0.05)):
+                thread = np.maximum(thread, step((w - np.abs(r - r0)) * R) * mine)
+            near = np.maximum(near, step((1.06 - r) * R) * mine)
+            # picots: a row of small holes outside the ring, only towards the scallop's edge
+            pp = np.abs(((t / (2 * math.pi) * 18) % 1.0) - 0.5) * 2 * math.pi / 18
+            pic = step((0.055 - np.hypot(r - 1.20, 1.2 * np.sin(pp))) * R)
+            hole = np.maximum(hole, pic * mine * (y > -0.2 * R) * (np.abs(ph - k - 0.5) < 0.47))
+        # the net under the rosettes: diamonds that narrow towards the neck, five columns to a scallop
+        g = np.abs(np.sin(math.pi * (ph * 5 + s * 9))) * np.abs(np.sin(math.pi * (ph * 5 - s * 9)))
+        net = np.clip((g - 0.38) / 0.22, 0, 1) * np.clip((s - 0.20) / 0.12, 0, 1) * (s < 0.86) * (1 - near)
+        cv.mul(1 - 0.16 * (np.abs(u) * 2) ** 2.0)
+        cv.mul(1 - 0.30 * np.exp(-s / 0.10))
+        k = np.maximum(net * 0.42, hole)[..., None]
+        cv.img = cv.img * (1 - k) + dk * k
+        cord = np.zeros_like(s)
+        for v_, w in ((0.13, 0.010), (0.20, 0.006), (0.985, 0.012)):
+            cord = np.maximum(cord, np.clip((w - np.abs(s - v_)) * cv.h + 0.5, 0, 1))
+        k = np.maximum(thread, cord * (1 - near))[..., None]
+        cv.img = cv.img * (1 - k) + np.clip(P.hexf(LACE) * 1.05, 0, 1) * k
+        cv.hgt = np.maximum(cv.hgt, k[..., 0] * 0.5) - hole * 0.25
+    return f
+
+
 def lay_gem(col, rim=GOLD):
     """A cabochon in a gold setting on every cell of a solid (the livery chain's plates)."""
     def fn(d, x, y, r):
@@ -386,10 +516,20 @@ def torso_w(p):
     return U.torso_w(p)
 
 
+DUB_SQ = {}
+
+
 def doublet():
     rows = [G.ring(Vector((0, cy, z)), a, b, n, 30) for z, a, b, cy, n in DUB]
-    return [Piece("doublet", "L2_Dublet", "linen", "doublet", torso_w, rows=rows, closed=True,
-                  inside=Vector((0, 0, 1.1)))]
+    p = table_uv(Piece("doublet", "L2_Dublet", "linen", "doublet", torso_w, rows=rows, closed=True,
+                       inside=Vector((0, 0, 1.1))), 5)
+    DUB_SQ["at"] = p.squeeze
+    return [p]
+
+
+def dub_wide(cv, sv):
+    """How much wider a shape on the doublet is drawn at height sv, so that it keeps its shape on the shorter rows."""
+    return float(np.interp(sv / cv.H, *DUB_SQ["at"]))
 
 
 def puff(name, layer, centre, prof, n, wt, share=0.60, bulge=0.05, skip=(), seed=1, phase=0.0, fine=0):
@@ -517,10 +657,11 @@ def sleeves():
                 row.append(Vector((sx * 0.96 + x, -0.01 + y, z - (0.035 * (w * 0.5 + 0.5) if j == 0 else 0.0))))
             rows.append(row)
         rows = rows[::-1]  # the painter's sv = H is the lace's edge
-        pcs.append(Piece("mankiet_" + side, "L1_Spodnia", "linen", "lace_cuff", w_fixed({side + "LowerArm": 1.0}),
+        pcs.append(table_uv(Piece("mankiet_" + side, "L1_Spodnia", "linen", "lace_cuff",
+                                    w_fixed({side + "LowerArm": 1.0}),
                          rows=rows, closed=True, share="mankiet",
                          double={"thick": 0.010, "style": "lace_in", "slot": "linen", "density": 0.4},
-                         inside=Vector((sx * 0.96, 0, 0.10))))
+                         inside=Vector((sx * 0.96, 0, 0.10))), 2))
     return pcs
 
 
@@ -633,9 +774,6 @@ def lace_collar(hb):
     head_c = Vector((0, 0.0, 2.7))
     out = Piece("koronka", "L4_Kolnierz", "linen", "lace", "UpperTorso", rows=rows, closed=False, inside=head_c,
                 share="koronka", double={"thick": 0.014, "rim_only": True})
-    j = 3
-    for k in range(LACE_N):  # two eyelets per scallop, real openings
-        out.holes |= {(j, k * LACE_SUB + 1), (j, k * LACE_SUB + 2)}
     v, f = [q for r_ in rows for q in r_], []
     for a in range(R - 1):
         for b in range(C - 1):
@@ -646,9 +784,18 @@ def lace_collar(hb):
     irows = [[v[a * C + b] - nr[a * C + b] * 0.014 for b in range(C)] for a in range(R)]
     inn = Piece("koronka_in", "L4_Kolnierz", "linen", "lace", "UpperTorso", rows=irows, closed=False, inside=head_c,
                 share="koronka")
-    inn.holes = set(out.holes)
     inn.double = None
     inn.flip = True
+    # v3: one UV column per grid column and one UV row per grid row (v2 centred every row by its own length, so the
+    # rosettes sheared into streaks away from the middle of the back); painted by position, see lay_lace_collar
+    cum = np.concatenate([[0], np.cumsum([(rows[4][i + 1] - rows[4][i]).length for i in range(C - 1)])])
+    hgt = np.concatenate([[0], np.cumsum([sum((rows[a + 1][i] - rows[a][i]).length for i in range(C)) / C
+                                          for a in range(R - 1)])])
+    for p in (out, inn):
+        p.uvmode = "table"
+        p.u_col, p.v_row = cum / cum[-1], hgt / hgt[-1]
+        p.W, p.H = float(cum[-1]), float(hgt[-1])
+    LACE_MAP.update(pos=np.array([[tuple(q) for q in r_] for r_ in rows]), u=out.u_col, v=out.v_row)
     # the velvet neck band that holds the lace
     band_ = []
     for z, a, b in ((1.80, 0.560, 0.390), (1.86, 0.500, 0.390), (1.915, 0.482, 0.392), (1.93, 0.455, 0.370)):
@@ -724,19 +871,35 @@ def belt():
     pcs.append(Piece("sakiewka_chwost", "L5_Pas", "thread", "tassel", wt, rows=G.lathe(q, -Z, [(0.018, 0.0),
                      (0.034, 0.02), (0.022, 0.045), (0.040, 0.13)], 6), closed=True, uvmode="norm",
                      caps=(None, q - Z * 0.13), share="chwost"))
-    # a pair of gloves folded over the belt on the right
-    for k, (t, rot, sty) in enumerate(((-146.0, -8.0, "glove"), (-153.0, 14.0, "glove"))):
+    # a pair of gloves hung on the belt on the right: v3 real volume (a flared cuff, a palm, five stuffed fingers)
+    wt = w_fixed({"LowerTorso": 0.8, "RightUpperLeg": 0.2})
+    for k, (t, rot, off) in enumerate(((-152.0, 9.0, 0.070), (-143.0, -9.0, 0.118))):
         o = U.outward(t)
-        c = waist_pt(t, 0.085 + 0.026 * k + (0.10 if not coat() else 0.0), 0.255)
-        up = (Z + o * -0.42 + Z.cross(o) * math.tan(math.radians(rot))).normalized()
-        shape = [(-0.066, 0.20), (0.066, 0.20), (0.060, 0.03), (0.100, -0.02), (0.108, -0.09), (0.086, -0.10),
-                 (0.068, -0.05), (0.066, -0.19), (0.036, -0.205), (0.030, -0.10), (0.026, -0.225), (-0.004, -0.235),
-                 (-0.008, -0.10), (-0.012, -0.215), (-0.042, -0.205), (-0.044, -0.09), (-0.050, -0.165),
-                 (-0.076, -0.150), (-0.072, -0.02)]
-        rw = G.mat_look(o, up)
-        v, f = G.prism(shape, 0.028, c, rw)
-        pcs.append(Piece(f"rekawiczka_{k}", "L5_Pas", "leather", sty, w_fixed({"LowerTorso": 0.8,
-                         "RightUpperLeg": 0.2}), verts=v, faces=f, inside=c, share="rekawiczka"))
+        up = (Z + o * -0.34 + Z.cross(o) * math.tan(math.radians(rot))).normalized()
+        s = up.cross(o).normalized()
+        n = s.cross(up).normalized()
+        if n.dot(o) < 0:
+            n = -n
+        c = waist_pt(t, off, 0.30)
+
+        def at(x, y, z, s=s, n=n, up=up, c=c):
+            return c + s * x + n * y + up * z
+        rows = []
+        for z, a_, b_, y in ((-0.115, 0.074, 0.030, 0.0), (-0.03, 0.082, 0.040, 0.004), (0.05, 0.060, 0.032, 0.0),
+                             (0.075, 0.066, 0.036, 0.0), (0.20, 0.108, 0.050, 0.006), (0.215, 0.092, 0.036, 0.006)):
+            rows.append([at(math.cos(q) * a_, y + math.sin(q) * b_, z)
+                         for q in np.linspace(0, 2 * math.pi, 10, endpoint=False)])
+        pcs.append(Piece(f"rekawiczka_{k}", "L5_Pas", "leather", "glove", wt, rows=rows, closed=True, inside=c,
+                         caps=(at(0, 0, -0.125), at(0, 0, 0.17)), share="rekawiczka"))
+        for m, (x, dx, ln, r_) in enumerate(((-0.056, -0.018, 0.105, 0.020), (-0.019, -0.004, 0.135, 0.022),
+                                             (0.019, 0.006, 0.128, 0.022), (0.056, 0.020, 0.100, 0.020),
+                                             (0.074, 0.045, 0.085, 0.022))):
+            z0 = -0.10 if m < 4 else -0.015
+            curl = 0.012 + 0.006 * ((m + k) % 3)
+            ax = (at(x + dx, curl, z0 - ln) - at(x, 0, z0)).normalized()
+            pcs.append(Piece(f"rekawiczka_{k}_palec{m}", "L5_Pas", "leather", "glove_finger", wt, rows=G.lathe(
+                at(x, 0, z0), ax, [(r_ * 0.95, 0.0), (r_ * 1.12, ln * 0.55), (r_ * 0.85, ln * 0.9)], 6), closed=True,
+                uvmode="norm", caps=(None, at(x, 0, z0) + ax * ln * 1.06), share="palec"))
     return pcs
 
 
@@ -777,7 +940,7 @@ def livery_chain(under):
     """The livery chain: plates (gem rosettes and gold lozenges by turns) on a cord, over both shoulders, low on the
     back; the medallion on the chest, a small pendant between the shoulder blades."""
     bvh = K.grid_bvh(under)
-    half = [Vector((0.03, -0.60, 0.97)), Vector((0.22, -0.60, 1.14)), Vector((0.42, -0.52, 1.38)),
+    half = [Vector((0.03, -0.60, 1.02)), Vector((0.23, -0.60, 1.17)), Vector((0.42, -0.52, 1.38)),
             Vector((0.565, -0.32, 1.66)), Vector((0.61, 0.0, 1.82)), Vector((0.55, 0.30, 1.70)),
             Vector((0.40, 0.52, 1.46)), Vector((0.20, 0.60, 1.28)), Vector((0.02, 0.60, 1.20))]
     pcs = []
@@ -786,7 +949,7 @@ def livery_chain(under):
         fit = [on_surface(bvh, q, 0.026) for q in path]
         cord = [q for q, _ in fit]
         pcs.append(Piece("lancuch_sznur_" + side, "L6_Ozdoby", "metal", "chainlinks", "UpperTorso",
-                         rows=G.tube_rows(cord, 0.020, 4, closed_path=False), closed=True, uvmode="norm",
+                         rows=G.tube_rows(cord, 0.025, 4, closed_path=False), closed=True, uvmode="norm",
                          inside=cord[6], share="sznur"))
         for k, (q, n) in enumerate(fit):
             if k in (0, len(fit) - 1):
@@ -794,15 +957,15 @@ def livery_chain(under):
             tg = (cord[k + 1] - cord[k - 1]).normalized()
             rose = k % 2 == 1
             if rose:
-                shape = [(0.074 * math.cos(math.radians(a)), 0.074 * math.sin(math.radians(a)))
+                shape = [(0.0925 * math.cos(math.radians(a)), 0.0925 * math.sin(math.radians(a)))
                          for a in range(22, 382, 45)]
             else:
-                shape = [(-0.040, 0.0), (0.0, -0.066), (0.040, 0.0), (0.0, 0.066)]
-            v, f = G.prism(shape, 0.030, q + n * 0.010, G.mat_look(n, tg), dome=0.018)
+                shape = [(-0.050, 0.0), (0.0, -0.0825), (0.050, 0.0), (0.0, 0.0825)]
+            v, f = G.prism(shape, 0.036, q + n * 0.010, G.mat_look(n, tg), dome=0.018)
             pcs.append(Piece(f"lancuch_{side}{k}", "L6_Ozdoby", "metal", "gem_plate" if rose else "gold",
                              "UpperTorso", verts=v, faces=f, inside=q, share="rozeta" if rose else "romb"))
-    for nm, c, r_, o in (("medalion", Vector((0, -0.60, 0.86)), 0.170, Vector((0, -1, 0.10))),
-                         ("medalion_tyl", Vector((0, 0.60, 1.10)), 0.105, Vector((0, 1, 0.12)))):
+    for nm, c, r_, o in (("medalion", Vector((0, -0.60, 0.89)), 0.221, Vector((0, -1, 0.10))),
+                         ("medalion_tyl", Vector((0, 0.60, 1.10)), 0.1365, Vector((0, 1, 0.12)))):
         o.normalize()
         q, n = on_surface(bvh, c, 0.012)
         rows = G.lathe(q, o, [(r_ * 0.96, -0.01), (r_, 0.018), (r_ * 0.90, 0.036), (r_ * 0.62, 0.030),
@@ -818,38 +981,42 @@ def livery_chain(under):
             s = Vector((1, 0, 0))
             p0 = q + s * (math.cos(a) * r_ * 1.02) + Z * (math.sin(a) * r_ * 1.02) + o * 0.012
             pcs.append(Piece(f"{nm}_kropla{m}", "L6_Ozdoby", "bone", "pearl", "UpperTorso", rows=G.lathe(
-                p0, -Z, [(0.008, 0.0), (0.030, 0.045), (0.026, 0.070)], 6), closed=True, uvmode="norm",
-                caps=(None, p0 - Z * 0.088), share="perla"))
+                p0, -Z, [(0.008, 0.0), (0.034, 0.050), (0.029, 0.076)], 6), closed=True, uvmode="norm",
+                caps=(None, p0 - Z * 0.095), share="perla"))
     return pcs
 
 
 def rings(body):
-    """Signet rings: a gold half hoop across the back of the hand with a stone (two on the left, one on the right)."""
+    """Signet rings (v3): a gold hoop right round the hand, standing 0.036 off it, a stone in a gold bezel on the back
+    of the hand (v2's flat half hoops with red stones read as a cut)."""
+    from mathutils.bvhtree import BVHTree
     pcs = []
-    for side, sx, specs in (("Left", 1.0, ((-0.150, -0.125, GEM), (-0.215, -0.02, GEM))),
-                            ("Right", -1.0, ((-0.170, -0.09, GEM),))):
+    N = 18
+    for side, sx, specs in (("Left", 1.0, ((-0.170, "stone_ring", 1.0), (-0.252, "pearl", 0.8))),
+                            ("Right", -1.0, ((-0.180, "stone_ring", 1.0),))):
         ob = body.parts[side + "Hand"]
-        from mathutils.bvhtree import BVHTree
-        bvh = BVHTree.FromPolygons([ob.matrix_world @ v.co for v in ob.data.vertices],
-                                   [tuple(p.vertices) for p in ob.data.polygons])
-        for k, (z, y, _) in enumerate(specs):
-            path = []
-            nm = None
-            for m in range(7):
-                yy = y + (m - 3) * 0.026
-                hit = bvh.ray_cast(Vector((sx * 2.0, yy, z)), Vector((-sx, 0, 0)))
-                if hit[0] is None:
-                    continue
-                path.append(hit[0] + Vector((sx * 0.012, 0, 0)))
-                if m == 3:
-                    nm = (hit[0], hit[1] if hit[1].x * sx > 0 else -hit[1])
-            pcs.append(Piece(f"pierscien_{side}{k}", "L6_Ozdoby", "metal", "gold", side + "Hand",
-                             rows=G.tube_rows(path, 0.015, 4, closed_path=False), closed=True, uvmode="norm",
-                             inside=path[len(path) // 2], share="pierscien"))
-            q, n = nm
-            pcs.append(Piece(f"oczko_{side}{k}", "L6_Ozdoby", "gem", "stone", side + "Hand", rows=G.lathe(
-                q + n * 0.018, n, [(0.036, 0.0), (0.026, 0.020)], 7), closed=True, uvmode="norm",
-                caps=(None, q + n * 0.046), share="kamien"))
+        pts = [ob.matrix_world @ v.co for v in ob.data.vertices]
+        bvh = BVHTree.FromPolygons(pts, [tuple(p.vertices) for p in ob.data.polygons])
+        cx, cy = ((min(q[a] for q in pts) + max(q[a] for q in pts)) / 2 for a in (0, 1))
+        for k, (z, stone, big) in enumerate(specs):
+            hw = 0.026 * big
+            rows = [[] for _ in range(4)]
+            for m in range(N):
+                t = 2 * math.pi * m / N
+                d = Vector((math.cos(t) * sx, math.sin(t), 0))
+                for row, dz, off in zip(rows, (-hw, -hw * 0.75, hw * 0.75, hw), (-0.006, 0.036, 0.036, -0.006)):
+                    hit = bvh.ray_cast(Vector((cx, cy, z + dz)) + d * 2.0, -d)[0]
+                    row.append(hit + d * off)
+            pcs.append(Piece(f"pierscien_{side}{k}", "L6_Ozdoby", "metal", "ring", side + "Hand", rows=rows,
+                             closed=True, inside=Vector((cx, cy, z)), share="pierscien"))
+            q = rows[1][0].lerp(rows[2][0], 0.5)
+            n = Vector((sx, 0, 0))
+            pcs.append(Piece(f"oprawa_{side}{k}", "L6_Ozdoby", "metal", "ring", side + "Hand", rows=G.lathe(
+                q - n * 0.012, n, [(0.050 * big, 0.0), (0.056 * big, 0.024), (0.040 * big, 0.030)], 10), closed=True,
+                uvmode="norm", share="oprawa"))
+            pcs.append(Piece(f"oczko_{side}{k}", "L6_Ozdoby", "gem", stone, side + "Hand", rows=G.lathe(
+                q + n * 0.014, n, [(0.043 * big, 0.0), (0.032 * big, 0.022)], 8), closed=True, uvmode="norm",
+                caps=(None, q + n * 0.044), share="oczko_" + stone))
     return pcs
 
 
@@ -902,6 +1069,16 @@ def boots():
 # styles
 
 
+def _bow(ln, n=8):
+    """A quadratic curve through three (fraction, height) points as a polyline."""
+    (x0, y0), (x1, y1), (x2, y2) = ln
+    out = []
+    for y in np.linspace(y0, y2, n):
+        out.append((x0 * (y - y1) * (y - y2) / ((y0 - y1) * (y0 - y2)) + x1 * (y - y0) * (y - y2) / (
+            (y1 - y0) * (y1 - y2)) + x2 * (y - y0) * (y - y1) / ((y2 - y0) * (y2 - y1)), float(y)))
+    return out
+
+
 def styles():
     pl = pal()
     M, MD, ML, S, SD = (pl[k] for k in ("M", "MD", "ML", "S", "SD"))
@@ -909,15 +1086,19 @@ def styles():
     velvet = dict(col=M, weave=0.02, slub=0.0, mottle=0.09, relief=0.5, ridge=0.5)
     st = {}
     # doublet: su 0 = the front? (rings start at the back, so su 0 is the front and +-1 the back seam)
-    v_back = [[(0.985, 0.10), (0.62, 0.86)], [(0.90, 0.02), (0.50, 0.70)]]
-    v_front = [[(0.035, 0.03), (0.30, 0.90)], [(0.14, 0.03), (0.44, 0.70)]]
+    # v3: the back braids run without a break from the belt into the collar band; the outer pair to the shoulder seam
+    # (the curves pass between the ovals of lay_oval_grid)
+    v_back = [[(0.985, 0.0), (0.898, 0.44), (0.840, 1.0)], [(0.855, 0.0), (0.745, 0.44), (0.600, 0.93)]]
+    v_front = [[(0.030, 0.0), (0.150, 0.44), (0.335, 1.0)], [(0.110, 0.0), (0.285, 0.42), (0.430, 0.80)]]
     lines = []
     for ln in v_back + v_front:
-        lines += [ln, [(-x, y) for x, y in ln]]
+        lines += [_bow(ln)]
+    lines += [[(-x, y) for x, y in ln] for ln in lines]
+    gold_ = dict(col=CHEST, dark=CHEST_D, light=CHEST_L)
     st["doublet"] = dict(velvet, layers=[
-        lay_damask(0.30, 0.50, gold=0.7), U.lay_sewn_seams((-0.5, 0.5), 0.76, 1.12), U.lay_creases(9, 0.2, 5, 0.14),
-        lay_slashes((0.36, 0.52, 0.68), 16, seed=9), lay_braids(lines, 0.030, knobs=True),
-        lay_braids([[(0.955, 0.02), (0.930, 0.80)], [(-0.955, 0.02), (-0.930, 0.80)]], 0.026, knobs=True),
+        lay_damask(0.30, 0.50, gold=0.5, cols=14, yper=0.40, y0=0.10), U.lay_sewn_seams((-0.5, 0.5), 0.76, 1.12),
+        U.lay_creases(9, 0.2, 5, 0.14), lay_oval_grid(14, 0.40, 0.10, lines),
+        lay_braids(lines, 0.030, wide=dub_wide, **gold_),
         lay_buttons(8, 0.10, 0.90), U.lay_ash_dust(0.07, 7, 0.15, ML), cap])
     st["pane"] = dict(velvet, density=1.5, layers=[
         lay_damask(0.20, 0.45), lay_edge_braid(0.026, 0.045), lay_ends_dark(0.30, 0.08), cap])
@@ -933,7 +1114,7 @@ def styles():
     st["cap"] = dict(velvet, col=M, fold_amount=0.0, density=1.4, layers=[
         lay_braids([[(-1, 0.30), (1, 0.30)], [(-1, 0.62), (1, 0.62)]], 0.024), cap])
     st["forearm"] = dict(velvet, col=M, fold_amount=0.0, density=0.9, layers=[
-        lay_damask(0.17, 0.26), lay_slashes((0.18, 0.36, 0.54, 0.72), 8, 0.020, 0.070, 21),
+        lay_damask(0.17, 0.26), lay_slashes((0.18, 0.36, 0.54, 0.72), 8, 0.020, 0.070),
         lay_braids([[(0.55, 0.0), (0.55, 1.0)], [(-0.55, 0.0), (-0.55, 1.0)]], 0.022),
         U.lay_creases(6, 0.4, 23, 0.10), cap])
     st["hose"] = dict(col=SD if coat() else S, weave=0.05, weave_period=0.03, diag=True, mottle=0.07, density=0.7,
@@ -953,20 +1134,20 @@ def styles():
         lay_braids([[(-1 + k / 4, 0.0), (-1 + k / 4, 0.82)] for k in range(9)], 0.026), cap])
     st["lining"] = dict(col=S, weave=0.0, slub=0.0, mottle=0.07, fold_amount=0.2, edge_light=0.0,
                         layers=[lay_silk(0.2, 0.12)])
-    st["lace"] = dict(col=LACE, weave=0.0, slub=0.03, mottle=0.03, fold_amount=0.0, density=1.15, edge_light=0.0,
-                      layers=[lay_lace(LACE_N), cap])
+    st["lace"] = dict(col=LACE, weave=0.0, slub=0.0, mottle=0.03, fold_amount=0.0, density=1.15, edge_light=0.0,
+                      layers=[lay_lace_collar(), cap])
     st["lace_cuff"] = dict(col=LACE, weave=0.0, slub=0.03, mottle=0.03, fold_amount=0.0, edge_light=0.0,
                            density=0.9, layers=[lay_lace(14, band_=0.5), cap])
     st["lace_in"] = dict(col=LACE_D, weave=0.02, slub=0.03, mottle=0.04, fold_amount=0.0, edge_light=0.0, layers=[])
     st["belt"] = dict(kind="leather", col=LEATHER_D, layers=[
         lay_braids([[(-1, 0.09), (1, 0.09)], [(-1, 0.91), (1, 0.91)]], 0.016), U.lay_scuffs(0.10, 69)])
     st["strap"] = dict(kind="leather", col=LEATHER, layers=[U.lay_scuffs(0.08, 71)])
-    st["glove"] = dict(kind="leather", col="#A97B4C", density=1.0, layers=[
-        U.lay_scuffs(0.10, 73), U.cells(lambda d, x, y, r: [
-            d.line((x - r * 0.9, y - r * k, x + r * 0.9, y - r * k), fill=P.rgb8(P.hexf(GOLD_D)),
-                   width=max(1, int(r * .06))) for k in (0.62, 0.74)] + [
-            d.line((x + r * q, y + r * 0.1, x + r * q * 1.1, y + r * 0.95), fill=(96, 74, 48),
-                   width=max(1, int(r * .05))) for q in (-0.22, 0.0, 0.22)])])
+    st["glove"] = dict(kind="leather", col="#8E6238", density=1.3, layers=[
+        U.lay_scuffs(0.10, 73), lay_braids([[(-1, 0.60), (1, 0.60)], [(-1, 0.93), (1, 0.93)]], 0.016),
+        lambda cv: cv.overlay(lambda d: [d.line((*cv.px(su, cv.H * 0.12), *cv.px(su * 0.8, cv.H * 0.36)),
+                                                fill=(92, 62, 36), width=max(2, int(0.008 * cv.ppu)))
+                                         for su in np.arange(-cv.W / 2, cv.W / 2, 0.040)], relief=-0.4)])
+    st["glove_finger"] = dict(kind="leather", col="#8E6238", density=1.2, layers=[U.lay_scuffs(0.10, 75)])
     st["purse"] = dict(velvet, col=S, density=1.2, layers=[lay_silk(0.06, 0.25), lay_damask(0.12, 0.3, SD), cap])
     st["tassel"] = dict(col=GOLD, weave=0.0, mottle=0.05, fold_amount=0.0, layers=[U.lay_lines_v(0.012, GOLD_D)])
     st["gold"] = dict(kind="brass", col=GOLD, patina=0.12, density=1.2)
@@ -976,6 +1157,8 @@ def styles():
     st["medallion"] = dict(kind="brass", col=GOLD_L, patina=0.08, density=1.5, engrave=engrave_medallion())
     st["stone"] = dict(col=GEM, weave=0.0, slub=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, density=1.4, layers=[
         lambda cv: cv.mul(0.75 + 0.85 * np.clip(np.sin(cv.U * 2 * math.pi + 0.8), 0, 1) ** 3 * cv.V)])
+    st["ring"] = dict(kind="brass", col=GOLD_L, patina=0.0, density=1.3)
+    st["stone_ring"] = dict(st["stone"], col=GEM_RING)
     st["pearl"] = dict(col="#EFE7D8", weave=0.0, slub=0.0, mottle=0.03, fold_amount=0.0, layers=[])
     st["chainlinks"] = dict(kind="brass", col=GOLD, patina=0.08, engrave=U.engrave_links(), density=0.6)
     st["boot"] = dict(kind="leather", col=LEATHER if coat() else LEATHER_D, layers=[
@@ -995,6 +1178,7 @@ SILKED = {"silk", "lining", "purse"}
 TITLES = {
     "v1a": "Szlachcic v1a - szmaragd + szampanski jedwab: jedna wielka bufa, bufiaste portki, skrzydla koronki",
     "v1b": "Szlachcic v1b - czern + szkarlatny jedwab: bufy w 2 pietrach, poly do kolan z klinami, buty z wywinieciem",
+    "v3": "Szlachcic v3 - stonowany szmaragd: okragle rozety koronki, galony do stojki, wiekszy lancuch, zlote obraczki",
     "v2": "Szlachcic v2 - szmaragdowy aksamit + szampanski jedwab: bufy w 2 pietrach, skrzydla koronki, poly z klinami, "
           "lancuch z medalionem",
 }
@@ -1273,9 +1457,12 @@ def quick(looks, body, out, path):
         if lk == "player":
             K.player_render(body, out, os.path.basename(path("look_player.png")), 160.0)
             continue
-        if lk in ("close", "closeback", "hand"):
+        if lk in ("close", "closeback", "hand", "handr", "neck", "neckback", "chest"):
             a = {"close": (-38.0, Vector((0, -0.2, 1.3)), 6.4), "closeback": (156.0, Vector((0, 0.2, 1.2)), 7.0),
-                 "hand": (-70.0, Vector((0.9, -0.1, 0.2)), 3.0)}[lk]
+                 "hand": (62.0, Vector((0.96, 0.0, -0.10)), 2.0),
+                 "handr": (-50.0, Vector((-0.96, -0.1, 0.05)), 2.2),
+                 "neck": (-62.0, Vector((0, 0, 2.1)), 4.2), "neckback": (180.0, Vector((0, 0.2, 1.75)), 4.6),
+                 "chest": (0.0, Vector((0, -0.3, 1.1)), 4.0)}[lk]
             K.closeup_render(out, os.path.basename(path(f"look_{lk}.png")), a[0], a[1], a[2])
             continue
         pose, view = lk.split(":") if ":" in lk else ("rest", lk)
@@ -1291,7 +1478,7 @@ def quick(looks, body, out, path):
 LAYER_NAMES = {"L1_Spodnia": "nogawice, obcisle rekawy przedramion, koronkowe mankiety",
                "L2_Dublet": "dublet z galonem i brokatem oraz to, co wisi od pasa",
                "L3_Bufy": "rozcinane bufy: jedwabny balon, aksamitne panele, opaski z perlami",
-               "L4_Kolnierz": "koronkowe skrzydla z dziurkami i stojka",
+               "L4_Kolnierz": "koronkowe skrzydla z okraglymi rozetami i stojka",
                "L5_Pas": "pas z klamra i cwiekami, sakiewka, rekawiczki",
                "L6_Ozdoby": "lancuch z medalionem (przod i tyl), pierscienie",
                "L7_Buty": "buty ze sprzaczka"}
@@ -1319,7 +1506,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
