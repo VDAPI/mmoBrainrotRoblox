@@ -1,4 +1,132 @@
-# Wpisy do plików wspólnych: swiat.stare-wyrobisko v01
+# Wpisy do plików wspólnych: swiat.stare-wyrobisko v02 (i v01 poniżej)
+
+Nie edytowałem plików wspólnych. Do gry wstawiamy **v02**. Sekcja v01 niżej zostaje jako historia i dla tego, co się
+nie zmieniło: `replacesBuilds`, `Zostają`, kolory v01, lista kolizji.
+
+# v02
+
+Ocena v01: 68, uwaga właściciela: „moze byc to troche wyzsze, wiecej klifow, ale takto zayebiste”. W v02 zostało
+wszystko, co się podobało: podkowa otwarta na południe, rusztowania, sztolnia, wózki i tor, stół kamieniarski,
+chata, latarnie, kwiaty i pusty plac na dnie. Zmieniło się to:
+- **Wyżej.** Krawędź jest na ~44–49 zamiast 22–26, czyli 1.8× wyżej.
+- **Cztery tarasy z ciętego kamienia zamiast trzech.** Lica mają po 8 studów i są pionowe, ze ściętych bloków w
+  trzech warstwach skały (tarasy na 8 / 16 / 24 / 32). Półki mają 6 studów szerokości.
+- **Naturalne urwisko nad tarasami.** Nad czwartym tarasem stoi ~12 studów dzikiej skały (32 → 44, poszarpana
+  górna linia do ~46). W każdej kolumnie są trzy ławice skały: dolna często podcięta, górna często wysunięta jako
+  mały okap. Kolumny mają różną szerokość, a skała jest w trzech szarych tonach (`skala`, `skala2`, `skala3`),
+  ciemniejszych od jasnego, ciętego wapienia.
+- **Nawisy.** Cztery skalne półki wysuwają się z urwiska nad górny taras (kąty 140°, 98°, 57° i 18°, wysięg 4.4–8
+  studów, spód 6.5–7 nad półką, więc da się pod nimi przejść). Na wierzchu mają murawę, a z krawędzi zwisa mech.
+- **Ostroga.** Skalny cypel z pięciu pochylonych słupów skalnych (do ~19.5) wysuwa się z zachodniej ściany na dno
+  (kąt 167°). U stóp leżą odłamki.
+- **Skałki na krawędzi.** Dziewięć grup zwietrzałych głazów.
+- **Strumyk.** Źródło wypływa spod nawisu na 57° i spada na górny taras (32) do sadzawki w kamiennym kręgu. Stamtąd
+  strużka spływa kaskadą po czterech licach (z pianą u stóp każdego) i rynienkami przez półki do kałuży na dnie.
+- **Trzecie rusztowanie.** Rusztowania schodzą schodkowo na kątach 128° (dno → 8), 112° (8 → 16) i 142° (16 → 24),
+  każde z dwoma pomostami i drabinami. Siedem drabin prowadzi na kolejne tarasy, w tym jedna na urwisko (122°).
+  Drewniana rampa nadal prowadzi z dna na pierwszy taras.
+- Na tarasach jest więcej stosów bloków (6) i piargu (38 kup).
+
+## Kit / import (v02)
+- Plik `v02.glb` (Y w górę, 1 j. = 1 stud), **29 700 trójkątów** (limit ~30 000, każdy obiekt < 5 000), 15
+  obiektów `wyrob_<element>` + sześcian 1 stud `world_old_quarry_01__ref` w początku sceny. Każdy obiekt ma własne
+  sloty materiałów, a początek obiektu to środek dołu.
+  - `sciany` 2484 (lica i półki tarasów 1–2);
+  - `sciany2` 3456 (lica i półki tarasów 3–4);
+  - `urwisko` 2306 (**nowe**: naturalne urwisko, 4 nawisy, ostroga, skałki na krawędzi, kamienie wokół sadzawki);
+  - `skarpa` 876 (trawiasta krawędź zbocza i skalna warga);
+  - `woda` 380 (**nowe**: spadek, sadzawka, kaskady, rynienki, kałuża);
+  - `dno` 370;
+  - `bloki` 2448;
+  - `sztolnia` 1906;
+  - `rusztowanie` 3738 (3 rusztowania, rampa, 7 drabin);
+  - `chata` 1674;
+  - `latarnie` 600;
+  - `trawa` 3644 (225 kęp);
+  - `kwiaty` 3216 (135 kęp);
+  - `drzewa` 1864 (krzaki i 12 drzew);
+  - `zielen` 738 (mech na licach, nawisach i ostrodze).
+- Obrys jak w v01: x −70…70, y −68…72 = **140 × 140 studów**. Wysokości:
+  - dno 0, tarasy 8 / 16 / 24 / 32;
+  - urwisko do 44 (poszarpane, miejscami ~46–48);
+  - krawędź zbocza 44.6 → 49 (na końcach podkowy schodzi do ~5);
+  - drzewa na krawędzi do **61**;
+  - ściany sięgają do −1.
+- Elipsy o środku (0, 8):
+  - lica tarasów: (35, 29), (41, 35), (47, 41), (53, 47);
+  - podnóże urwiska: (58, 52);
+  - początek trawy na krawędzi: (60.5, 54.5);
+  - zewnętrzny obrys: (69, 63).
+  Łuk podkowy biegnie od −28° do 208°. Dno jest trochę mniejsze niż w v01 (35 × 29 zamiast 38 × 32).
+- Punkty (Blender):
+  - sztolnia: lico (4.9, 36.7), przed nią (4.3, 32.8);
+  - rusztowania: (−20, 29) dno → 8, (−14, 38) 8 → 16, (−35, 32) 16 → 24;
+  - rampa: (31, 12.5) → (24, 27) na +8;
+  - ostroga: ok. (−29, 13);
+  - sadzawka na górnym tarasie: (30, 49) na +32;
+  - kałuża na dnie: (17, 29.5);
+  - nawisy: (−41, 39), (−7.5, 55.5), (29, 48), (51, 23), wszystkie na ~38.5–39 (spód);
+  - chata (41, −27), stół kamieniarski (−24, −2) i droga bez zmian.
+- **Otwarte pole pod spawn**: dno x −20…22, y −40…22 (poza torem i kałużą) oraz półki tarasów (6 studów).
+- Nowe kolory (do `KitColors`):
+  - skała: `skala` #A39D90, `skala2` #8E887C, `skala3` #B5AE9F;
+  - woda: `woda` #8EC3DA (strumień), `woda2` #DCEFF6 (piana), `woda3` #5E92AE (sadzawka, kałuża, rynienki).
+  Wodę warto dać jako `Glass` albo `SmoothPlastic` z Transparency ~0.2. Bez kolizji, ewentualnie z `CanCollide =
+  false` i dźwiękiem strumyka w sadzawce.
+  Reszta kolorów jak w v01.
+- Światła: PointLight #FFA857, Brightness ~1.5, zasięg ~14, w 12 punktach (Blender):
+  - sztolnia (−0.7, 32.5, 3.9) i (9.3, 31.4, 3.9);
+  - rusztowania (−19.3, 27.3, 9.9), (−12, 37.2, 18) i (−32.5, 32, 26);
+  - rampa (28.9, 9.7, 3.7);
+  - chata (33.7, −25.3, 4);
+  - słupy (−8.5, −47, 4.2), (6.5, −36, 4.2), (−32, −14, 4.2), (31, 6, 4.2) i (−12, 26, 4.2).
+
+## Ustawienie w grze (v02)
+- Ustawienie jak w v01: **at = { x = 552, z = −120 }**, **rot = 90** (wylot na zachód), te same `replacesBuilds`,
+  tak samo zostają `MinerShed`, `QuarryTunnel_2` i `QuarryTunnel_3`. Kotwica `tunnel_1` idzie przed sztolnię: Blender
+  (4.3, 32.8) → mapa ok. **(584.8, −124.3)**, y = dno + 1.
+- `avoid`: koło { x = 560, z = −120, r = 72 } jak w v01.
+
+## Teren (v02: krawędź wyżej, zmiana względem v01)
+- Model nadal nie schodzi niżej niż −1. Pod elipsą ((bx)/70)² + ((by − 8)/64)² < 1 (Blender) teren musi być
+  **płaski na wysokości dna modelu**.
+- Proponuję postawić początek modelu **na −12.5** (najgłębszy poziom dawnego dołu), a nie na −7 jak w v01. Wtedy
+  wysokości nad łąką są takie:
+  - plac −12.5;
+  - tarasy −4.5 / +3.5 / +11.5 / +19.5;
+  - urwisko do +31.5;
+  - krawędź +32 → **+36.5**.
+  `Shape.quarry.levels` spłaszczyć do jednego dna, np. `{ e = 1.07, y = nil }, { e = 0.98, y = −12.5 }, { e = 0, y =
+  −12.5 }`. Gdyby model stanął na −7 jak w v01, krawędź wyszłaby na +42 nad łąkę.
+- Za tyłem podkowy (wschód) teren musi wznieść się do krawędzi modelu, wyżej niż w v01. Proponuję nowy pagór w
+  `hills`: `{ x = 645, z = −120, rx = 85, rz = 105, rot = 0, h = 36, flat = 0.35 }` (do strojenia w Studio). Ma
+  sięgać ~+36 przy zewnętrznym obrysie modelu (elipsa 69 × 63) i łagodnie opadać na wschód i na boki. Model ma
+  własną murawę na krawędzi, którą teren może przykryć od zewnątrz.
+- Końce podkowy (północ i południe przy wylocie) schodzą do ~5 nad dnem, czyli ~−7.5 pod łąką. Teren łąki musi tam
+  zejść do krawędzi modelu łagodnym stokiem. Najprościej zrobić to szerszym przejściem `e = 1.07 → 0.98` w
+  `levels`.
+- Rampy `BASE_RAMPS` nr 3 i 4 trzeba usunąć tak jak w v01. Rampę nr 2 trzeba wydłużyć do −12.5, tak żeby kończyła
+  się na dnie przed wylotem (ok. 480, −122). Spadek 12.5 na ~50 studiach to ~14°.
+- Obiekt `dno` można usunąć tak jak w v01, jeśli teren ma żwir.
+
+## Kolizje / rozgrywka (v02, zmiany)
+- Kolizja dla `urwisko` (urwisko, nawisy, ostroga, skałki) i `sciany2` jak dla ścian.
+- Bez kolizji: `woda` (strumień, sadzawka, kałuża są tylko na wierzchu podłogi) i mech na nawisach.
+- Lico tarasu ma 8 studów, więc nie da się go przeskoczyć. Na tarasy wchodzi się:
+  - rampą (dno → 8);
+  - trzema rusztowaniami (dno → 8 → 16 → 24);
+  - drabinami: 68° (8 → 16), 30° i 78° (16 → 24), 14°, 104° i 160° (24 → 32), 122° (32 → 44);
+  - końcami podkowy, gdzie wszystkie półki schodzą do dna.
+  Pod 7 drabin i 3 rusztowania trzeba dodać niewidoczne `TrussPart` (punkty w `ladders()` i `scaffold()` w
+  `build.py`, `--ver v02`).
+- Pod nawisami jest ≥6.5 studa prześwitu nad górnym tarasem, więc da się tam przejść, a potwory mogą się tam
+  schować.
+
+## docs (PROGRESS / SESJE)
+- 2026-12-22 swiat: Stare Wyrobisko v02 (wyżej i więcej klifów: 4 tarasy po 8 st. + urwisko do 44, nawisy, ostroga,
+  strumyk; 29 700 trójkątów, 15 obiektów, 140 × 140 st.), montaż `art/zespol/swiat/stare-wyrobisko/v02_montaz.png`.
+
+# v01 (poprzednia wersja)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja od razu
 duża (lekcja z obozów: małe modele 22–32, duże 100).

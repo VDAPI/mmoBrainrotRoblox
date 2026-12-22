@@ -1,4 +1,4 @@
-"""Stare Wyrobisko v01 (swiat.stare-wyrobisko): the Old Quarry Dig of Szepczące Łąki (lvl 1-20, hunting ground of
+"""Stare Wyrobisko v01/v02 (swiat.stare-wyrobisko): the Old Quarry Dig of Szepczące Łąki (lvl 1-20, hunting ground of
 kobold miners and goblin scouts, area meadows_diggings, lvl 11-15).
 
 An abandoned open-cut stone quarry bitten into a green hillside. A horseshoe of pale stone walls opens to the south
@@ -18,7 +18,13 @@ Units: 1 Blender unit = 1 stud. Origin = the quarry floor at the middle of the m
 (wyrob_<group>), each with its own material slots, object origin = bottom centre; the 1-stud marker cube
 `world_old_quarry_01__ref` sits at the scene origin. No gallows-like frames: no winch, crane or hanging hooks.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234]
+v02 (owner on v01: "could be a bit taller, more cliffs"): four sheer cut-stone faces of 8 studs (8/16/24/32) with
+6-stud ledges, above them a rugged natural rock cliff to ~44 (strata, undercuts, small overhang lips, ragged top),
+four rock shelves overhanging the top ledge, a rock spur jutting onto the floor in the west, tors on the rim, a spring
+falling off one shelf into a pool on the top ledge and trickling down the faces to a puddle on the floor, a third
+scaffold and more ladders. Everything else as v01. `--ver v01` still builds v01 exactly (same geometry, same seeds).
+
+    /tmp/bpyenv/bin/python build.py --ver v01|v02 [--no-render] [--samples 24] [--shots 1234] [--dbg x,y,z,tx,ty,tz,lens]
 """
 import math
 import os
@@ -57,9 +63,12 @@ PAL = {
     # iron, ore, darkness, light
     'metal': '#2A2A2E', 'rdza': '#6E4A36', 'ruda': '#8A6A4A', 'ruda2': '#4A8A6A', 'czern': '#0E0C0A',
     'ogien': '#FFB35C', 'okno': '#F4B862', 'beczka': '#6E5A44', 'obrecz': '#3A3634',
+    # v02: natural weathered rock above the cut faces, spring water
+    'skala': '#A39D90', 'skala2': '#8E887C', 'skala3': '#B5AE9F',
+    'woda': '#8EC3DA', 'woda2': '#DCEFF6', 'woda3': '#5E92AE',
 }
 EMIT = {'ogien': 4.0, 'okno': 1.6}
-ROUGH = {'metal': 0.5, 'rdza': 0.7}
+ROUGH = {'metal': 0.5, 'rdza': 0.7, 'woda': 0.15, 'woda2': 0.3, 'woda3': 0.08}
 METAL = {'metal': 0.5}
 CTX = {'c_grass': '#5F8A40', 'c_grass2': '#6A9446', 'c_hill': '#557E3C', 'c_road': '#7A6650', 'c_tree': '#2E5A34',
        'c_tree2': '#3A6A3A', 'c_far': '#4A5A78', 'c_far2': '#3E4C68', 'c_snow': '#DCE5F0', 'c_man': '#3C4560',
@@ -337,13 +346,26 @@ def strip(m, A, B, closed=True, mats=None):
 
 # ---------------------------------------------------------------- quarry layout
 CX, CY = 0.0, 8.0                        # centre of the horseshoe
-RXS = [38.0, 46.0, 54.0, 62.0]           # faces of tier 0, 1, 2 and the start of the rim (x radius)
-RYS = [32.0, 40.0, 48.0, 56.0]           # (y radius)
+V2 = VER != 'v01'
+if not V2:
+    RXS = [38.0, 46.0, 54.0, 62.0]       # faces of tier 0, 1, 2 and the start of the rim (x radius)
+    RYS = [32.0, 40.0, 48.0, 56.0]       # (y radius)
+    HS = [7.0, 14.0, 21.0]               # tops of the three terraces
+    RIM_IN, RIM_OUT = 21.8, 26.0         # rim top at its inner / outer edge (the hill goes on rising)
+    A0, A1 = -25.0, 205.0                # the horseshoe's arc (degrees), open to the south
+    TAPER = 42.0
+else:
+    # v02: taller and cliffier. Four sheer cut-stone faces of 8 studs (8 / 16 / 24 / 32), 6-stud ledges, and above
+    # them a rugged natural rock cliff (face 4) of ~12 studs up to the rim at ~44, the hill rising on to ~49.
+    RXS = [35.0, 41.0, 47.0, 53.0, 58.0, 60.5]
+    RYS = [29.0, 35.0, 41.0, 47.0, 52.0, 54.5]
+    HS = [8.0, 16.0, 24.0, 32.0, 44.0]
+    RIM_IN, RIM_OUT = 44.6, 49.0
+    A0, A1 = -28.0, 208.0
+    TAPER = 54.0
 ROX, ROY = 69.0, 63.0                    # outer edge of the grassy rim
-HS = [7.0, 14.0, 21.0]                   # tops of the three terraces
-RIM_IN, RIM_OUT = 21.8, 26.0             # rim top at its inner / outer edge (the hill goes on rising)
-A0, A1 = -25.0, 205.0                    # the horseshoe's arc (degrees), open to the south
-TAPER = 42.0
+NT = len(HS)                             # number of faces (v02: the last one is natural rock)
+ROCKK = NT - 1 if V2 else None
 
 
 def smooth(t):
@@ -383,30 +405,30 @@ def ang(x, y, k=0):
 
 def ground_z(x, y):
     """Top of the model under (x, y): floor, terrace ledge or rim."""
-    for k in range(3):
+    for k in range(NT):
         if ((x - CX) / RXS[k]) ** 2 + ((y - CY) / RYS[k]) ** 2 < 1:
             if k == 0:
                 return 0.0
             return HS[k - 1] * fall(ang(x, y, k))
-    if ((x - CX) / RXS[3]) ** 2 + ((y - CY) / RYS[3]) ** 2 < 1:
-        return HS[2] * fall(ang(x, y, 2))
+    if ((x - CX) / RXS[NT]) ** 2 + ((y - CY) / RYS[NT]) ** 2 < 1:
+        return HS[NT - 1] * fall(ang(x, y, NT - 1))
     e = math.sqrt(((x - CX) / ROX) ** 2 + ((y - CY) / ROY) ** 2)
     if e < 1.0:
-        a = ang(x, y, 3)
-        t = (math.sqrt(((x - CX) / RXS[3]) ** 2 + ((y - CY) / RYS[3]) ** 2) - 1) / (ROX / RXS[3] - 1)
+        a = ang(x, y, NT)
+        t = (math.sqrt(((x - CX) / RXS[NT]) ** 2 + ((y - CY) / RYS[NT]) ** 2) - 1) / (ROX / RXS[NT] - 1)
         return (RIM_IN + (RIM_OUT - RIM_IN) * max(0, min(1, t))) * fall(a)
     return 0.0
 
 
 def zone(x, y):
-    """0 floor, 1..3 on a ledge (tier top), 4 rim, -1 outside."""
-    for k in range(4):
+    """0 floor, 1..NT on a ledge (tier top), NT+1 rim, -1 outside."""
+    for k in range(NT + 1):
         if ((x - CX) / RXS[k]) ** 2 + ((y - CY) / RYS[k]) ** 2 < 1:
-            if k > 0 and fall(ang(x, y, min(k, 2))) == 0:
+            if k > 0 and fall(ang(x, y, min(k, NT - 1))) == 0:
                 return 0
             return k
     if ((x - CX) / ROX) ** 2 + ((y - CY) / ROY) ** 2 < 1:
-        return 4 if fall(ang(x, y, 3)) > 0 else 0
+        return NT + 1 if fall(ang(x, y, NT)) > 0 else 0
     return -1
 
 
@@ -434,8 +456,14 @@ def seg_hull(m, rin0, rin1, rout_x, rout_y, a0, a1, z0, zt0, zt1, k):
 def walls():
     global G
     rr = random.Random(11)
-    for k in range(3):
-        G = 'sciany' if k < 2 else 'skarpa'
+    for k in range(NT):
+        if k == ROCKK:
+            rock_cliff(k, rr)
+            continue
+        if V2:
+            G = 'sciany' if k < 2 else 'sciany2'
+        else:
+            G = 'sciany' if k < 2 else 'skarpa'
         rmid = (RXS[k] + RYS[k]) / 2
         n = max(8, int(math.radians(A1 - A0) * rmid / 5.2))
         outx, outy = RXS[k + 1] + 1.2, RYS[k + 1] + 1.2
@@ -450,7 +478,17 @@ def walls():
             split = rr.uniform(0.42, 0.6)
             m1 = 'kamien_c' if rr.random() < 0.3 else rr.choice(STONES)
             m2 = rr.choice(STONES)
-            if top0 > 1.4 and top1 > 1.4:
+            if V2 and top0 > 4.0 and top1 > 4.0:
+                # v02: three bedding layers of a sheer 8-stud face, each a little set back or proud
+                s1 = rr.uniform(0.3, 0.4)
+                s2 = rr.uniform(0.62, 0.72)
+                m3 = rr.choice(STONES)
+                seg_hull(m1, jin, jin, outx, outy, a0, a1, -1.0, top0 * s1, top1 * s1, k)
+                j2 = jin + rr.uniform(-0.25, 0.45)
+                seg_hull(m2, j2, j2, outx, outy, a0, a1, min(top0, top1) * s1 - 0.01, top0 * s2, top1 * s2, k)
+                j3 = jin + rr.uniform(0.0, 0.6)
+                seg_hull(m3, j3, j3, outx, outy, a0, a1, min(top0, top1) * s2 - 0.01, top0, top1, k)
+            elif top0 > 1.4 and top1 > 1.4:
                 seg_hull(m1, jin, jin, outx, outy, a0, a1, -1.0, top0 * split, top1 * split, k)
                 back = rr.uniform(0.25, 0.7)
                 seg_hull(m2, jin + back, jin + back, outx, outy, a0, a1, top0 * split - 0.01, top0, top1, k)
@@ -476,6 +514,8 @@ def walls():
             for a, w in ((a0, widths[i]), (a1, widths[i + 1])):
                 zt = HS[k] * fall(a)
                 w = max(w, 0.4)
+                if V2:
+                    w = min(w * 0.8, RXS[k + 1] - RXS[k] - 1.2)
                 for (rx, ry) in ((RXS[k + 1] - w, RYS[k + 1] - w), (RXS[k + 1] + 0.3, RYS[k + 1] + 0.3)):
                     x, y = ep(rx, ry, a)
                     pts.append((x, y, zt + 0.18))
@@ -483,14 +523,14 @@ def walls():
             hull('trawa' if i % 4 else 'trawa3', pts)
     # the grassy rim
     G = 'skarpa'
-    n = int(math.radians(A1 - A0) * 62 / 5.0)
+    n = int(math.radians(A1 - A0) * RXS[NT] / 5.0)
     for i in range(n):
         a0 = A0 + (A1 - A0) * i / n
         a1 = A0 + (A1 - A0) * (i + 1) / n
         pts = []
         for a in (a0, a1):
             f = fall(a)
-            for (rx, ry, zt) in ((RXS[3] - 0.6, RYS[3] - 0.6, RIM_IN * f), (ROX, ROY, RIM_OUT * f)):
+            for (rx, ry, zt) in ((RXS[NT] - 0.6, RYS[NT] - 0.6, RIM_IN * f), (ROX, ROY, RIM_OUT * f)):
                 x, y = ep(rx, ry, a)
                 pts += [(x, y, -1.0), (x, y, zt + rr.uniform(-0.1, 0.1))]
         hull('trawa' if i % 3 else 'trawa2', pts)
@@ -501,9 +541,218 @@ def walls():
             pts = []
             for a in (a0 + 0.5, a1 - 0.5):
                 for d in (-0.7, 0.4):
-                    x, y = ep(RXS[3] + d, RYS[3] + d, a)
-                    pts += [(x, y, HS[2] * fall(a) - 0.3), (x, y, RIM_IN * fall(a) + 0.05)]
-            hull('ziemia', pts)
+                    x, y = ep(RXS[NT] + d, RYS[NT] + d, a)
+                    pts += [(x, y, HS[NT - 1] * fall(a) - 0.3), (x, y, RIM_IN * fall(a) + 0.05)]
+            hull('ziemia' if not V2 else rr.choice(['skala2', 'ziemia']), pts)
+    if V2:
+        rim_tors()
+
+
+
+# ---------------------------------------------------------------- v02: natural rock cliff, overhangs, spur, water
+ROCKS = ['skala', 'skala2', 'skala3', 'skala']
+
+
+def rock_cliff(k, rr):
+    """Rugged natural rock above the cut faces: per segment three strata, the lowest often undercut, the top one
+    often jutting out as a small overhang; faces lean, tops are ragged."""
+    global G
+    G = 'urwisko'
+    rmid = (RXS[k] + RYS[k]) / 2
+    n = int(math.radians(A1 - A0) * rmid / 4.6)
+    outx, outy = RXS[k + 1] + 1.2, RYS[k + 1] + 1.2
+    # uneven segment widths (columns and cracks of different size)
+    wts = [rr.uniform(0.45, 1.6) for i in range(n)]
+    cum = [0.0]
+    for w_ in wts:
+        cum.append(cum[-1] + w_)
+    angs = [A0 + (A1 - A0) * c / cum[-1] for c in cum]
+    for i in range(n):
+        a0, a1 = angs[i], angs[i + 1]
+        ends = []
+        peak = rr.uniform(2.0, 4.5) if rr.random() < 0.18 else 0.0
+        for a in (a0, a1):
+            f = fall(a)
+            b = HS[k - 1] * f
+            t = b + (HS[k] - HS[k - 1]) * f + (rr.uniform(-1.4, 1.8) + peak * rr.uniform(0.6, 1.0)) * f
+            ends.append((a, b, t))
+        tall = min(e[2] - e[1] for e in ends)
+        if tall < 2.5:
+            pts = []
+            for a, b, t in ends:
+                o = rr.uniform(-0.6, 0.6)
+                for (rx, ry) in ((RXS[k] + o, RYS[k] + o), (outx, outy)):
+                    x, y = ep(rx, ry, a)
+                    pts += [(x, y, b - 1.0), (x, y, max(t, b + 0.4))]
+            hull(rr.choice(ROCKS), pts)
+            continue
+        cuts = [0.0, rr.uniform(0.25, 0.4), rr.uniform(0.58, 0.74), 1.0]
+        offs = [(rr.uniform(-0.2, 1.1), rr.uniform(-0.6, 0.7)),          # band 0: (low edge, high edge) offset
+                (rr.uniform(-0.9, 0.6), rr.uniform(-1.1, 0.5)),
+                (rr.uniform(-0.8, 0.4), rr.uniform(-2.2, 0.2))]          # top band may jut out (overhang lip)
+        for bi in range(3):
+            lo_o, hi_o = offs[bi]
+            pts = []
+            for j, (a, b, t) in enumerate(ends):
+                lo = b + (t - b) * cuts[bi] - (1.0 if bi == 0 else 0.02)
+                hi = b + (t - b) * cuts[bi + 1]
+                tw = rr.uniform(-0.35, 0.35)
+                for (o, z) in ((lo_o + tw, lo), (hi_o + tw, hi)):
+                    x, y = ep(RXS[k] + o, RYS[k] + o, a)
+                    pts.append((x, y, z))
+                x, y = ep(outx, outy, a)
+                pts += [(x, y, lo), (x, y, hi)]
+            # now and then a knob breaks the flat face (at a random height and place)
+            if rr.random() < 0.35:
+                am = a0 + (a1 - a0) * rr.uniform(0.25, 0.75)
+                fm = fall(am)
+                o = min(lo_o, hi_o) - rr.uniform(0.3, 1.0)
+                x, y = ep(RXS[k] + o, RYS[k] + o, am)
+                bm = HS[k - 1] * fm
+                tm = (ends[0][2] + ends[1][2]) / 2
+                pts.append((x, y, bm + (tm - bm) * (cuts[bi] + (cuts[bi + 1] - cuts[bi]) * rr.uniform(0.2, 0.8))))
+            hull(rr.choice(ROCKS) if bi else rr.choice(['skala2', 'skala']), pts)
+
+
+def overhang(a, jut, zb, w, seed, grass=True):
+    """A rock shelf jutting out of the rock cliff at angle a: thick where it leaves the wall, thinning to a ragged lip
+    jut studs out, its underside zb above the ledge below (walkable under it)."""
+    global G
+    G = 'urwisko'
+    rr = random.Random(seed)
+    x, y, rz = frame_at(RXS[ROCKK], RYS[ROCKK], a)
+    f = fall(a)
+    h = (HS[ROCKK] - HS[ROCKK - 1] - zb) * f + 0.4     # the shelf's top is the cliff's top
+    zb = HS[ROCKK - 1] * f + zb
+    top = zb + h
+    with place((x, y, 0), rz=rz):
+        # local: -Y into the pit, +Y into the wall, X along the arc
+        # the shelf: underside rises to the lip, top slopes gently down to it
+        hull('skala2', [(-w / 2, 3.0, zb - 2.5), (w / 2, 3.0, zb - 3.0), (-w / 2, 3.0, top), (w / 2, 3.0, top + 0.3),
+                        (-w * 0.45, -jut * 0.5, zb - 0.4), (w * 0.42, -jut * 0.5, zb - 0.6),
+                        (-w * 0.34, -jut, zb + h * 0.35), (w * 0.3, -jut * 0.95, zb + h * 0.25),
+                        (-w * 0.36, -jut * 0.92, top - h * 0.15), (w * 0.3, -jut * 0.9, top - h * 0.2),
+                        (-w * 0.05, -jut * 1.05, zb + h * 0.55)])
+        # a lighter cap stratum, set back, and a ragged chunk at the lip
+        hull('skala3', [(-w * 0.48, 3.0, top - 0.5), (w * 0.5, 3.0, top - 0.3), (-w * 0.45, 3.0, top + 1.1),
+                        (w * 0.47, 3.0, top + 1.3), (-w * 0.38, -jut * 0.7, top - 0.4), (w * 0.33, -jut * 0.72, top - 0.5),
+                        (-w * 0.3, -jut * 0.62, top + 0.5), (w * 0.28, -jut * 0.6, top + 0.6)])
+        rock('skala', (w * 0.18, -jut * 0.82, zb + h * 0.4), (w * 0.22, jut * 0.2, h * 0.55), seed + 3, 9)
+        if grass:
+            hull('trawa2', [(-w * 0.42, 3.1, top + 1.15), (w * 0.44, 3.1, top + 1.35), (-w * 0.3, -jut * 0.55, top + 0.6),
+                            (w * 0.26, -jut * 0.52, top + 0.65), (-w * 0.42, 3.1, top + 1.45), (w * 0.44, 3.1, top + 1.65),
+                            (-w * 0.3, -jut * 0.55, top + 0.9), (w * 0.26, -jut * 0.52, top + 0.95)])
+            G = 'zielen'
+            for j in range(3):
+                x0 = -w * 0.3 + j * w * 0.25
+                hull(rr.choice(['mech', 'lisc']),
+                     [(x0 - 0.9, -jut * 0.68, top + 0.3), (x0 + 0.8, -jut * 0.66, top + 0.3),
+                      (x0 - 0.2, -jut * 0.74, top - rr.uniform(1.5, 3.0)), (x0, -jut * 0.45, top + 0.5)])
+            G = 'urwisko'
+    return x, y, rz
+
+
+def spur(a, seed):
+    """A jagged natural rock prow jutting out of the lowest faces onto the floor: leaning rock columns of different
+    heights, the tallest against the wall, leaning back on it."""
+    global G
+    G = 'urwisko'
+    rr = random.Random(seed)
+    x, y, rz = frame_at(RXS[0], RYS[0], a)
+    with place((x, y, 0), rz=rz):
+        # (x0, y0) footprint centre, half sizes, height, lean back, material
+        cols = ((0.0, -1.0, 4.2, 4.0, 18.5, 1.2, 'skala2'), (-2.8, -5.0, 3.0, 3.0, 12.0, 0.9, 'skala'),
+                (2.6, -5.6, 2.8, 2.6, 9.5, 0.8, 'skala3'), (-0.4, -8.6, 2.6, 2.0, 5.0, 0.5, 'skala2'),
+                (3.6, 0.2, 2.4, 2.6, 14.0, 1.0, 'skala'))
+        for (cx, cy, hx, hy, hh, lean, m) in cols:
+            tz = [hh + rr.uniform(-1.2, 1.2) for _ in range(4)]
+            pts = []
+            for j, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+                pts.append((cx + sx * hx * rr.uniform(0.85, 1.1), cy + sy * hy * rr.uniform(0.85, 1.1), -0.8))
+                pts.append((cx + sx * hx * 0.7, cy + sy * hy * 0.7 + lean, tz[j] - (1.5 if sy < 0 else 0.0)))
+            hull(m, pts)
+        rock('skala2', (4.5, -10.5, 0.6), (1.8, 1.4, 1.2), seed + 1, 9, flat=0.4)
+        for j in range(5):
+            rock('kamien_c', (rr.uniform(-5, 5), rr.uniform(-12, -9), 0.15), (0.6, 0.5, 0.4), seed + 10 + j, 6, flat=0.3)
+        G = 'zielen'
+        hull('mech', [(-3.6, -6.4, 11.0), (-1.6, -6.4, 11.2), (-3.2, -6.7, 7.0), (-2.0, -6.9, 8.0), (-2.6, -5.2, 11.4)])
+        hull('trawa2', [(-2.4, -1.0, 18.0), (2.4, -1.0, 18.0), (-2.0, 2.4, 18.4), (2.0, 2.4, 18.4),
+                        (-2.4, -1.0, 18.3), (2.4, -1.0, 18.3), (-2.0, 2.4, 18.7), (2.0, 2.4, 18.7)])
+        G = 'urwisko'
+
+
+def rim_tors():
+    """Weathered rock outcrops on the rim and along the top of the rock cliff."""
+    global G
+    G = 'urwisko'
+    rr = random.Random(17)
+    for i, (a, d, s) in enumerate(((-8, 3.0, 2.2), (22, 5.0, 3.2), (48, 2.0, 2.6), (96, 4.5, 3.6), (118, 1.8, 2.4),
+                                   (146, 5.5, 3.0), (172, 2.5, 2.8), (196, 4.0, 2.2), (70, 7.0, 2.0))):
+        x, y = ep(RXS[NT] + d, RYS[NT] + d, a)
+        z = ground_z(x, y)
+        rock(rr.choice(ROCKS), (x, y, z + s * 0.35), (s * 1.5, s * 1.1, s * 1.1), 1700 + i, 11, flat=0.3)
+        rock(rr.choice(ROCKS), (x + rr.uniform(-2, 2), y + rr.uniform(-2, 2), z + s * 0.6), (s * 0.7, s * 0.6, s * 1.2),
+             1750 + i, 9, flat=0.3)
+
+
+AW = 57.0     # angle of the waterfall
+
+
+def waterfall():
+    """A thin spring spills off a rock tongue onto the top ledge into a pool, then trickles down the cut faces in a
+    stream of small falls to a puddle on the floor."""
+    global G
+    k = ROCKK
+    overhang(AW, 4.4, 6.8, 6.5, 1801, grass=True)
+    G = 'woda'
+    x, y, rz = frame_at(RXS[k], RYS[k], AW)
+    base = HS[k - 1] * fall(AW)
+    tip = base + 6.8 + 1.2
+    with place((x, y, 0), rz=rz):
+        # the falling sheet: from a crack at the tongue's tip to the pool, two strands
+        hull('woda', [(-0.9, -3.4, tip), (0.8, -3.4, tip), (-0.9, -3.7, tip), (0.8, -3.7, tip),
+                      (-1.2, -3.4, base + 0.2), (1.1, -3.4, base + 0.2), (-1.2, -3.8, base + 0.2), (1.1, -3.8, base + 0.2)])
+        hull('woda2', [(0.25, -3.6, tip - 0.4), (0.5, -3.6, tip - 0.4), (0.3, -3.85, base + 0.3), (0.6, -3.85, base + 0.3),
+                       (0.25, -3.7, tip - 0.4), (0.5, -3.7, tip - 0.4)])
+        # the pool on the top ledge, a stone ring and foam
+        cyl('woda3', (0, -3.0, base + 0.02), 2.0, 0.25, 9)
+        blob('woda2', (0.0, -3.5, base + 0.3), (0.9, 0.7, 0.3), 1810, 8)
+        for j in range(7):
+            an = math.pi * (0.1 + 0.8 * j / 6) + (math.pi if j % 2 else 0) * 0
+            rock(rr_pick(j), (2.3 * math.cos(an + math.pi), -3.0 + 2.0 * math.sin(an + math.pi), base + 0.25),
+                 (0.6, 0.5, 0.45), 1820 + j, 6, flat=0.3)
+    # the stream down the cut faces: a strip on each face, a runnel across each ledge
+    for j in range(k - 1, -1, -1):
+        zt = HS[j] * fall(AW)
+        zb = HS[j - 1] * fall(AW) if j else 0.0
+        fx, fy, frz = frame_at(RXS[j], RYS[j], AW)
+        with place((fx, fy, 0), rz=frz):
+            hull('woda', [(-0.6, -1.05, zt + 0.25), (0.6, -1.05, zt + 0.25), (-0.6, -0.75, zt + 0.25), (0.6, -0.75, zt + 0.25),
+                          (-0.85, -1.25, zb + 0.1), (0.8, -1.25, zb + 0.1), (-0.85, -0.95, zb + 0.1), (0.8, -0.95, zb + 0.1)])
+            hull('woda2', [(0.1, -1.15, zt + 0.2), (0.35, -1.15, zt + 0.2), (0.15, -1.35, zb + 0.15), (0.45, -1.35, zb + 0.15),
+                           (0.1, -1.25, zt + 0.2), (0.35, -1.25, zt + 0.2)])
+            blob('woda2', (0.0, -1.6, zb + 0.15), (0.8, 0.6, 0.22), 1830 + j, 8)
+        # the runnel across the ledge below this face's top (from the face above to this face's edge)
+        if j < k:
+            p0 = Vector(ep(RXS[j + 1] - 3.0, RYS[j + 1] - 3.0, AW))
+            p1 = Vector(ep(RXS[j] - 0.6, RYS[j] - 0.6, AW + 0.6))
+            if j + 1 == k:
+                p0 = Vector(ep(RXS[k] - 3.0, RYS[k] - 3.0, AW))
+            else:
+                p0 = Vector(ep(RXS[j + 1] - 1.0, RYS[j + 1] - 1.0, AW))
+            beam('woda3', (p0.x, p0.y, zt + 0.24), (p1.x, p1.y, zt + 0.24), 0.12, 1.6)
+    # the puddle on the floor
+    px, py = ep(RXS[0] - 3.4, RYS[0] - 3.4, AW)
+    hull('woda3', [(px + 3.6 * math.cos(t) * (1 + 0.15 * math.sin(3 * t)), py + 2.6 * math.sin(t), zz)
+                   for t in [i * 2 * math.pi / 10 for i in range(10)] for zz in (0.02, 0.14)])
+    rr = random.Random(1840)
+    for j in range(6):
+        t = rr.uniform(0, 2 * math.pi)
+        rock('kamien_c', (px + 3.9 * math.cos(t), py + 2.9 * math.sin(t), 0.15), (0.5, 0.4, 0.3), 1841 + j, 6, flat=0.3)
+
+
+def rr_pick(j):
+    return ['skala', 'kamien_c', 'skala2'][j % 3]
 
 
 def moss():
@@ -511,8 +760,8 @@ def moss():
     global G
     G = 'zielen'
     rr = random.Random(12)
-    for i in range(34):
-        k = rr.randrange(3)
+    for i in range(34 if not V2 else 56):
+        k = rr.randrange(NT)
         a = rr.uniform(A0 + 25, A1 - 25)
         f = fall(a)
         top = HS[k] * f
@@ -597,8 +846,8 @@ def rubble():
     G = 'bloki'
     rr = random.Random(14)
     # fallen boulders and scree at the feet of the faces
-    for i in range(26):
-        k = rr.randrange(3)
+    for i in range(26 if not V2 else 38):
+        k = rr.randrange(NT)
         a = rr.uniform(A0 + 10, A1 - 10)
         if 60 < a < 100 and k == 0:
             continue  # keep the adit's mouth clear
@@ -639,17 +888,28 @@ def block_heap(c, rz, rows, seed):
 def cut_blocks():
     global G
     G = 'bloki'
-    block_heap((-27.0, 22.0, 0), 0.5, (4, 3, 2), 21)
-    block_heap((-33.0, 2.0, 0), -1.2, (3, 2), 22)
+    if V2:
+        block_heap((-20.0, 21.0, 0), 0.9, (3, 2, 1), 21)
+        block_heap((-29.5, 1.0, 0), -1.2, (3, 2), 22)
+    else:
+        block_heap((-27.0, 22.0, 0), 0.5, (4, 3, 2), 21)
+        block_heap((-33.0, 2.0, 0), -1.2, (3, 2), 22)
     block_heap((-38.0, -24.0, 0), 0.3, (3, 2, 1), 23)
     block_heap((27.0, -16.0, 0), 1.4, (2, 1), 24)
     # on the terraces
-    for a, k, rows, sd in ((140, 1, (3, 2), 25), (45, 2, (2, 1), 26), (165, 2, (2,), 27), (110, 1, (2, 1), 28)):
-        x, y, rz = frame_at(RXS[k] - 4.2, RYS[k] - 4.2, a)
+    heaps = ((140, 1, (3, 2), 25), (45, 2, (2, 1), 26), (165, 2, (2,), 27), (110, 1, (2, 1), 28))
+    if V2:
+        heaps = ((152, 1, (3, 2), 25), (38, 2, (2, 1), 26), (172, 2, (2,), 27), (92, 3, (2, 1), 28), (22, 3, (2,), 30),
+                 (132, 4, (2,), 32))
+    for a, k, rows, sd in heaps:
+        x, y, rz = frame_at(RXS[k] - (4.2 if not V2 else 3.4), RYS[k] - (4.2 if not V2 else 3.4), a)
         block_heap((x, y, HS[k - 1] * fall(a)), rz, rows, sd)
     # loose blocks on the plaza edges
     rr = random.Random(29)
-    for (x, y) in ((-18, 30), (16, 33), (-36, -10), (34, -4), (-14, -40), (22, -38), (-30, 30)):
+    loose = ((-18, 30), (16, 33), (-36, -10), (34, -4), (-14, -40), (22, -38), (-30, 30))
+    if V2:
+        loose = ((-16, 29), (13, 30), (-36, -10), (31, -4), (-14, -40), (22, -38), (-30, -34))
+    for (x, y) in loose:
         block(rr.choice(STONES), (x, y, 0), (rr.uniform(2, 3), rr.uniform(2.6, 4), rr.uniform(1.2, 2)), rr.uniform(0, 3), rr)
 
 
@@ -910,7 +1170,10 @@ def ladders():
     global G
     G = 'rusztowanie'
     # top terrace ladders (tier 2 face, 5.5 high), and one from the floor to terrace 1 in the west
-    for a, k in ((95, 2), (150, 2), (30, 2), (172, 0), (60, 1)):
+    lst = ((95, 2), (150, 2), (30, 2), (172, 0), (60, 1))
+    if V2:
+        lst = ((104, 3), (160, 3), (30, 2), (78, 2), (68, 1), (14, 3), (122, 4))
+    for a, k in lst:
         x, y, rz = frame_at(RXS[k], RYS[k], a)
         base = HS[k - 1] * fall(a) if k else 0.0
         top = HS[k] * fall(a)
@@ -1015,7 +1278,10 @@ def hut():
         tool_rack((W / 2 + 3.2, -1.0, 0), math.pi / 2, 61)
     # a second rack under the scaffold
     G = 'chata'
-    x, y, rzz = frame_at(RXS[0] - 7.5, RYS[0] - 7.5, 150)
+    if V2:
+        x, y, rzz = frame_at(RXS[0] - 3.5, RYS[0] - 3.5, 99)
+    else:
+        x, y, rzz = frame_at(RXS[0] - 7.5, RYS[0] - 7.5, 150)
     tool_rack((x, y, 0), rzz, 62)
 
 
@@ -1081,7 +1347,7 @@ def greenery():
     G = 'trawa'
     n = 0
     tries = 0
-    while n < 270 and tries < 6000:
+    while n < (270 if not V2 else 225) and tries < 6000:
         tries += 1
         x, y = rr.uniform(-70, 70), rr.uniform(-62, 72)
         zn = zone(x, y)
@@ -1093,7 +1359,7 @@ def greenery():
             side = abs(x) > 30 or y < -45
             if not (near or side) or (abs(x) < 8 and y < -24):
                 continue
-        elif zn in (1, 2, 3):
+        elif 1 <= zn <= NT:
             if face_dist(x, y, zn) < 0.6:
                 continue
         if math.hypot(x - 41, y + 27) < 9:
@@ -1103,28 +1369,36 @@ def greenery():
     G = 'kwiaty'
     n = 0
     tries = 0
-    while n < 150 and tries < 6000:
+    while n < (150 if not V2 else 135) and tries < 6000:
         tries += 1
         x, y = rr.uniform(-70, 70), rr.uniform(-62, 72)
         zn = zone(x, y)
         if zn <= 0 and not (zn == 0 and (abs(x) > 32 or y < -46) and ((x / 70) ** 2 + ((y - 8) / 64) ** 2) < 1):
             continue
-        if zn in (1, 2, 3) and face_dist(x, y, zn) < 0.8:
+        if 1 <= zn <= NT and face_dist(x, y, zn) < 0.8:
             continue
         if math.hypot(x - 41, y + 27) < 9 or (abs(x) < 8 and y < -24):
             continue
         flower((x, y, ground_z(x, y)), rr)
         n += 1
     G = 'drzewa'
-    for i, (a, k, s) in enumerate(((120, 1, 1.4), (60, 2, 1.2), (175, 2, 1.6), (15, 1, 1.1), (130, 3, 1.8), (40, 3, 1.5),
-                                   (100, 3, 1.4), (190, 1, 1.2), (-10, 2, 1.3), (85, 1, 1.0))):
-        x, y = ep(RXS[k] - 2.5, RYS[k] - 2.5, a) if k < 3 else ep(RXS[3] + 3, RYS[3] + 3, a)
+    bl = ((120, 1, 1.4), (60, 2, 1.2), (175, 2, 1.6), (15, 1, 1.1), (130, 3, 1.8), (40, 3, 1.5),
+          (100, 3, 1.4), (190, 1, 1.2), (-10, 2, 1.3), (85, 1, 1.0))
+    if V2:
+        bl = ((120, 1, 1.4), (70, 2, 1.2), (175, 2, 1.6), (15, 1, 1.1), (130, 5, 1.8), (36, 5, 1.5), (100, 5, 1.4),
+              (190, 1, 1.2), (-10, 2, 1.3), (85, 3, 1.0), (150, 4, 1.3), (25, 4, 1.2), (64, 4, 1.0), (176, 4, 1.2))
+    for i, (a, k, s) in enumerate(bl):
+        x, y = ep(RXS[k] - 2.5, RYS[k] - 2.5, a) if k < NT else ep(RXS[NT] + 3, RYS[NT] + 3, a)
         bush((x, y, ground_z(x, y)), s, 80 + i)
     for (x, y, s) in ((-46, -40, 1.6), (-52, -22, 1.3), (50, -44, 1.5), (55, -14, 1.2), (-40, -50, 1.1), (28, -52, 1.2)):
         bush((x, y, 0), s, int(abs(x * 7 + y)))
-    for i, (a, k, h, birch) in enumerate(((112, 3, 10.5, False), (62, 3, 9.0, True), (150, 3, 11.5, False),
-                                          (178, 1, 7.0, True), (20, 2, 7.5, True), (8, 3, 9.5, False))):
-        x, y = ep(RXS[k] - 3.2, RYS[k] - 3.2, a) if k < 3 else ep(RXS[3] + 3.5, RYS[3] + 3.5, a)
+    tl = ((112, 3, 10.5, False), (62, 3, 9.0, True), (150, 3, 11.5, False),
+          (178, 1, 7.0, True), (20, 2, 7.5, True), (8, 3, 9.5, False))
+    if V2:
+        tl = ((108, 5, 11.0, False), (66, 5, 9.5, True), (156, 5, 12.0, False), (182, 1, 7.0, True), (20, 2, 7.5, True),
+              (6, 5, 10.0, False), (84, 4, 6.5, True), (186, 4, 7.0, True), (132, 5, 9.0, True), (40, 5, 10.5, False))
+    for i, (a, k, h, birch) in enumerate(tl):
+        x, y = ep(RXS[k] - 3.2, RYS[k] - 3.2, a) if k < NT else ep(RXS[NT] + 3.5, RYS[NT] + 3.5, a)
         tree((x, y, ground_z(x, y)), h, 90 + i, birch)
     for (x, y, h, birch) in ((-54, -36, 10.0, False), (52, -50, 8.5, True)):
         tree((x, y, 0), h, int(abs(x + y)), birch)
@@ -1326,6 +1600,16 @@ def render_all():
         ((0.0, 4.0, 300.0), (0.0, 4.0001, 0.0), 0, 'ORTHO'),          # (3) top-down footprint
         ((1.0, -60.0, 5.0), (-2.0, 30.0, 6.5), 19, 'PERSP'),          # (4) player eye on the approach road
     ]
+    if V2:
+        shots = [
+            ((-84.0, -98.0, 78.0), (2.0, 12.0, 8.0), 24, 'PERSP'),
+            ((92.0, -92.0, 36.0), (-6.0, 20.0, 12.0), 22, 'PERSP'),
+            ((0.0, 4.0, 300.0), (0.0, 4.0001, 0.0), 0, 'ORTHO'),
+            ((1.0, -60.0, 5.0), (-2.0, 30.0, 13.0), 19, 'PERSP'),
+        ]
+    if arg('--dbg'):     # scratch close-up: --dbg x,y,z,tx,ty,tz,lens (writes <ver>_dbg.png, not committed)
+        v = [float(c) for c in arg('--dbg').split(',')]
+        shots = [(tuple(v[0:3]), tuple(v[3:6]), v[6], 'PERSP')]
     only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, kind) in enumerate(shots, 1):
         if i not in only:
@@ -1339,7 +1623,7 @@ def render_all():
         else:
             cam.data.lens = lens
         cam.data.clip_end = 4000
-        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
+        sc.render.filepath = os.path.join(HERE, '%s_%s.png' % (VER, 'dbg' if arg('--dbg') else i))
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
 
@@ -1354,8 +1638,18 @@ def main():
     saw_table((-24.0, -2.0, 0.0), math.radians(70))
     ax, ay, arz = adit()
     track(ax, ay, arz)
-    scaffold(128.0, 0, 4, (3.5, HS[0]))
-    scaffold(112.0, 1, 3, (3.5, HS[1] - HS[0]))
+    if V2:
+        scaffold(128.0, 0, 4, (4.0, HS[0]))
+        scaffold(112.0, 1, 3, (4.0, HS[1] - HS[0]))
+        scaffold(142.0, 2, 3, (4.0, HS[2] - HS[1]))
+        spur(167.0, 1901)
+        overhang(140.0, 8.0, 6.5, 12.0, 1902)
+        overhang(98.0, 6.0, 7.0, 9.0, 1904)
+        overhang(18.0, 5.5, 6.5, 8.0, 1903)
+        waterfall()
+    else:
+        scaffold(128.0, 0, 4, (3.5, HS[0]))
+        scaffold(112.0, 1, 3, (3.5, HS[1] - HS[0]))
     timber_ramp(10.0, 44.0)
     ladders()
     hut()
