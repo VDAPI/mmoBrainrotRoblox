@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R14",
+ "tytul": "Otwarty świat: wilki, niedźwiedzie, nietoperze i yeti",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "4 nowe domy potworów, wyższe i z większą liczbą klifów. Potwory i postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.wilcze-legowisko",
+   "dzial": "Świat",
+   "tytul": "Wilcze Legowisko",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Poszarpana turnia z samotną, wygiętą wiatrem sosną na szczycie i Skałą Wycia, na którą prowadzi naturalna rampa. Pod nią trzy ciemne jamy z posłaniami i starymi kośćmi, źródełko z sadzawką i trawiasta kotlina dla watahy. 130×123 st., wysokość 66.",
+   "gdzie": "Szepczące Łąki, Wilcze Wzgórza (poziom 3–7).",
+   "obrazy": [
+    "wilcze-legowisko.png"
+   ]
+  },
+  {
+   "id": "swiat.matecznik-niedzwiedzi",
+   "dzial": "Świat",
+   "tytul": "Niedźwiedzi Jar",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Dzika podkowa klifów do 62 studów z 41-studowym wodospadem, gawrą pod ogromnym nawisem, dębem pełnym rozbitych gniazd i bursztynowego miodu oraz mostem z powalonego świerka nad płytkim strumieniem. 139×132 st.",
+   "gdzie": "Szepczące Łąki, Niedźwiedzi Jar (poziom 16–20).",
+   "obrazy": [
+    "matecznik-niedzwiedzi.png"
+   ]
+  },
+  {
+   "id": "swiat.klify-nietoperzy",
+   "dzial": "Świat",
+   "tytul": "Klify Nietoperzy",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Poszarpane iglice z rdzawej skały i łupku wysokie na 75 studów, wejście pod wielkim skalnym łukiem, zimno świecące dziuple nietoperzy i kręta półka na punkt widokowy nad szeroką niecką. 141×130 st.",
+   "gdzie": "Mroczny Bór, płaskowyż Krwawych Klifów (poziom 40–45).",
+   "obrazy": [
+    "klify-nietoperzy.png"
+   ]
+  },
+  {
+   "id": "swiat.jaskinie-yeti",
+   "dzial": "Świat",
+   "tytul": "Jaskinie Yeti",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "66-studowe urwisko ze skały i lodu z trzema jaskiniami: na dole świecąca niebieska grota pod wargą olbrzymich sopli, wyżej tarasy ze stosami śnieżek i głazów, zamarznięty wodospad, a przy bramie zgniecione sanie i tląca się latarnia zaginionej wyprawy. 148×133 st.",
+   "gdzie": "Lodowe Szczyty, Zbocza Yeti (poziom 71–80).",
+   "obrazy": [
+    "jaskinie-yeti.png"
+   ]
+  }
+ ]
+}
