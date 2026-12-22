@@ -31,7 +31,9 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `kin.py` gubi lewą dłoń. Ostrze 2h sięga 4,8 studa od dłoni: przy ciosach w dół pilnuj, żeby nie weszło w ziemię.
 - Pliki robocze i skrypty trzymaj tylko w `/tmp/<id>_praca/` (inni animatorzy pracują obok, wspólne nazwy się nadpisują).
 - Broń przekręca się między kluczami? Solver zaczyna każdy klucz od nowa. Pomocnicy liczący rękę od poprzedniego klucza:
-  `weaveRune/runa.py` i `chainLightning/seeds.py` (kij), `piercingArrow/ramie.py` (prawa ręka przy strzale), `charge/taran.py`.
+  `weaveRune/runa.py` i `chainLightning/seeds.py` (kij), `piercingArrow/ramie.py` (prawa ręka przy strzale), `charge/taran.py`,
+  `fireball/ramiona.py` (obie ręce naraz), `huntersMark/gest.py` (wolna prawa ręka Łowcy; łuk i kusza są w LEWEJ ręce),
+  `shieldSweep/tarcza.py` (tarcza: środek, lico, przenikanie), `arrowRain/niebo.py` (strzały w niebo), `heal/dlon.py` (lewa dłoń).
 - Z kamery gracza (zza pleców) broń w chwili trafienia nie może się schować za ciałem: to najczęstszy zarzut krytyka.
 - Mag: klucze główne dla różdżki (`<id>#wand`), wariant `staff` dla kija, jak w `firebolt/v1a.spec.py`.
 
