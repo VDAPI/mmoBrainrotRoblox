@@ -30,7 +30,7 @@ local function done(ids: { string }): any
 	return { side = { active = {}, done = out } }
 end
 
-local ALL_QUESTS = { "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak", "wagon_coast" }
+local ALL_QUESTS = { "wagon_meadows", "wagon_haven", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak", "wagon_coast" }
 
 T.describe("Outposts: fares (open world S2)", function()
 	T.it("costs 10 gold near and 60 far, rising with the distance", function()
@@ -114,10 +114,16 @@ T.describe("Outposts: unlock rules (open world S2)", function()
 end)
 
 T.describe("Outposts: places (open world S2)", function()
-	T.it("stands one outpost per map of the open world, on its map's land, clear of monsters and water", function()
+	T.it("stands an outpost on every map of the open world, on its map's land, clear of monsters and water", function()
 		local maps: { [string]: boolean } = {}
 		for _, outpost in Outposts.list do
-			T.expect({ outpost.id, maps[outpost.map] }).toEqual({ outpost.id, nil })
+			-- (a map may have several: the Meadows' merchant post and Fisher's Haven, 2026-12-22); never two at one place
+			for _, other in Outposts.list do
+				if other ~= outpost and other.map == outpost.map then
+					local d = math.sqrt((other.spot.x - outpost.spot.x) ^ 2 + (other.spot.z - outpost.spot.z) ^ 2)
+					T.expect({ outpost.id, other.id, d > 200 }).toEqual({ outpost.id, other.id, true })
+				end
+			end
 			maps[outpost.map] = true
 			T.expect(hasKey(outpost.nameKey)).toBe(true)
 			local map = assert(Maps.get(outpost.map))
@@ -176,6 +182,17 @@ T.describe("Outposts: places (open world S2)", function()
 		for _, mapId in WorldLayout.PROTO_OPEN do
 			T.expect({ mapId, maps[mapId] }).toEqual({ mapId, true })
 		end
+	end)
+
+	T.it("finds the nearest open outpost of a map with several (the guide's wagon offer)", function()
+		local post, haven = Outposts.byId.meadows_post, assert(Outposts.byId.fisher_haven, "fisher_haven")
+		local both = done({ "wagon_meadows", "wagon_haven" })
+		T.expect(Wagon.nearestOn("meadows", both, post.spot.x + 50, post.spot.z)).toBe(post)
+		T.expect(Wagon.nearestOn("meadows", both, haven.spot.x + 50, haven.spot.z)).toBe(haven)
+		-- only the open ones count
+		T.expect(Wagon.nearestOn("meadows", done({ "wagon_meadows" }), haven.spot.x, haven.spot.z)).toBe(post)
+		T.expect(Wagon.nearestOn("meadows", done({}), haven.spot.x, haven.spot.z)).toBeNil()
+		T.expect(Wagon.nearestOn("duskwood", both, 0, 0)).toBeNil()
 	end)
 
 	T.it("has a wagoner at every outpost who offers the wagon", function()

@@ -103,6 +103,12 @@ licznik w trackerze, nagroda: odblokowany wóz + trochę EXP i złota). Potem w�
 posterunkami za drobne złoto. Pierwszy raz zawsze idziesz pieszo. Okno wozu i jego ikony na mapie robi wątek
 „Ulepsz mapę świata i minimapę”; ten plan daje listę posterunków i zadań.
 
+**Przystań Rybaka ma wóz (2026-12-22, gałąź `noc/przystanek`):** drugi posterunek na mapie Łąk (`Data/Outposts
+fisher_haven`). Wóz z zestawu posterunku (bez bramy i stajni, bo przystań ma własną wiatę, `gateless` w
+`Data/WorldModels`) stoi obok końca drogi z traktu do przystani, woźnica Radko między wozem a drogą. Zadanie
+`wagon_haven`: 10 potworów nad Żabim Oczkiem, poziom 6. Mapa może mieć kilka wozów: podpowiedź jazdy w nawigacji
+bierze najbliższy odblokowany (`Wagon.nearestOn`). Z wiosek Łąk bez wozu zostaje Wieś Młyńska.
+
 ## 3. Jak wygląda droga w krainie (zasady dla `dyrektor-swiat` i `teren-kompozytor`)
 
 - Każda kraina ma **szkielet dróg**: główny trakt od przełęczy do przełęczy i 2–4 odnogi do jaskiń, wiosek, ruin.

@@ -110,6 +110,8 @@ export type Placement = {
 	-- (degrees, counter-clockwise from above) on the ground under its own footprint
 	outpost: string?,
 	pieces: { SetPiece }?,
+	-- the set stands without its gate, only its `pieces` round the placement's point (the Fisher's Haven's wagon)
+	gateless: boolean?,
 	piece: string?, -- an expanded piece's own placement (Logic/WorldModels.active)
 	-- R06 the field watch (role "watch"): the site (Data/FieldWatch id) whose tower the set is, the land (Data/Lands id)
 	-- it stands on (nil: the city's square), and for an expanded piece whether it is a wall run of the gate (`wall`):

@@ -5,6 +5,7 @@
 --   Wagon.unlocked(outpost, quests)             open for the character: no quest, or its wagon quest handed in
 --   Wagon.worldPoint(outpost)                   the wagoner's place in world studs
 --   Wagon.distance(a, b) / Wagon.price(a, b)    flat world distance between two outposts and its fare
+--   Wagon.nearestOn(mapId, quests, x, z)        the open outpost of a map nearest a map-relative point, or nil
 --   Wagon.priceFor(distance)                    the fare of a distance (Data/Outposts.PRICE, 10-60 gold)
 --   Wagon.check(from, to, quests, gold)         (ok, errorKey?, price): may the character ride from `from` to `to`
 --   Wagon.offers(from, quests, gold)            every other outpost with its fare and whether it can be taken now
@@ -57,6 +58,21 @@ function Wagon.distance(fromId: string, toId: string): number?
 	end
 	local dx, dz = pa.x - pb.x, pa.z - pb.z
 	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- The outpost open for the character on `mapId` whose wagoner is nearest the map-relative point (x, z), or nil: a map may
+-- have several (the Meadows: the merchant post and the Fisher's Haven).
+function Wagon.nearestOn(mapId: string, quests: any, x: number, z: number): Outposts.Outpost?
+	local best: Outposts.Outpost?, bestD = nil, math.huge
+	for _, outpost in Outposts.list do
+		if outpost.map == mapId and Wagon.unlocked(outpost, quests) then
+			local d = (outpost.spot.x - x) ^ 2 + (outpost.spot.z - z) ^ 2
+			if d < bestD then
+				best, bestD = outpost, d
+			end
+		end
+	end
+	return best
 end
 
 function Wagon.priceFor(distance: number): number

@@ -172,14 +172,18 @@ local function footprintSamples(piece: Piece): { { number } }
 	}
 end
 
--- The pieces of a set's placement, each as its own placement with its place (the gate at the placement itself).
+-- The pieces of a set's placement, each as its own placement with its place (the gate at the placement itself, unless
+-- the placement is `gateless`).
 local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Placement, place: Place, geo: Geo } }
 	local out = {}
 	local pieces = geo.pieces
 	if not pieces then
 		return out
 	end
-	local list: { WorldModelsData.SetPiece } = { { piece = "brama", at = { 0, 0 }, yaw = 0 } }
+	local list: { WorldModelsData.SetPiece } = {}
+	if not p.gateless then
+		table.insert(list, { piece = "brama", at = { 0, 0 }, yaw = 0 })
+	end
 	local extra: { WorldModelsData.SetPiece } = p.pieces or {}
 	for _, item in extra do
 		table.insert(list, item)

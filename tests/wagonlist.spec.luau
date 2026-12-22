@@ -17,7 +17,7 @@ local function done(ids: { string }): any
 	return { side = { active = {}, done = out } }
 end
 
-local ALL = done({ "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak", "wagon_coast" })
+local ALL = done({ "wagon_meadows", "wagon_haven", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak", "wagon_coast" })
 
 local function rowOf(groups: { WagonList.Group }, id: string): WagonList.Row?
 	for _, group in groups do
@@ -147,9 +147,12 @@ T.describe("WagonList: surroundings, route strip, symbols", function()
 
 	T.it("shows outposts on their maps", function()
 		local marks = WagonList.markers("meadows", done({}), true)
-		T.expect(#marks).toBe(1)
+		T.expect(#marks).toBe(2) -- the merchant post and the Fisher's Haven
 		T.expect(marks[1].id).toBe("meadows_post")
 		T.expect(marks[1].open).toBe(false)
+		T.expect(marks[2].id).toBe("fisher_haven")
+		T.expect(marks[2].open).toBe(false)
+		T.expect(WagonList.markers("meadows", done({ "wagon_haven" }), true)[2].open).toBe(true)
 		T.expect(WagonList.markers("city", done({}), true)[1].open).toBe(true)
 	end)
 end)

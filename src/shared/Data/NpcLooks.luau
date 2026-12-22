@@ -378,6 +378,7 @@ local NPCS: { [string]: Npc } = {
 	wagoner_bogna = npc("worker", F),
 	-- open world S2 (Data/Outposts): the outposts' wagoners (they stand only in the prototype, Data/Npcs OUTPOST_NPCS)
 	wagoner_jarek = npc("worker", { add = { g("hood", "trim") } }),
+	wagoner_radko = npc("worker", { old = true, add = { g("bracers", "leather") } }), -- the Fisher's Haven
 	wagoner_mirko = npc("worker", { old = true, add = { g("hood", "main") } }),
 	wagoner_tamir = npc("worker", { add = { g("bracers", "leather") } }),
 	wagoner_ulfa = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),

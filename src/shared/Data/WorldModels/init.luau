@@ -349,6 +349,22 @@ local PLACEMENTS: { Placement } = {
 	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31), -- road -790,0 -> -480,20
 	outpost("outpost_coast", "coast", "coast_port", 0, 126, 180), -- the trakt above Port Mgieł, the plaza south
 	{
+		-- 2026-12-22: the Fisher's Haven has its own roofed stop, signpost and notice board (fisher_haven below): of the
+		-- set only the wagon, beside the end of the haven's road, turned along it
+		id = "outpost_haven",
+		model = "world_outpost_set_01",
+		map = "meadows",
+		role = "outpost",
+		outpost = "fisher_haven",
+		at = { x = -534.4, z = 367.8 },
+		rot = 330.1,
+		ground = { sink = 0.3 },
+		pads = {},
+		persistent = false,
+		gateless = true,
+		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
+	},
+	{
 		id = "witch_hut",
 		model = "world_witch_hut_01",
 		map = "duskwood",

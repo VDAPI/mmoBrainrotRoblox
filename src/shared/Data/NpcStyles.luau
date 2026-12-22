@@ -1820,6 +1820,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	tombwarden_ezra = { role = "elder" },
 	wagoner_bogna = { role = "stablemaster" },
 	wagoner_jarek = { role = "stablemaster" }, -- open world S2 (Data/Outposts)
+	wagoner_radko = { role = "stablemaster" }, -- the Fisher's Haven
 	wagoner_mirko = { role = "stablemaster" },
 	wagoner_tamir = { role = "stablemaster" },
 	wagoner_ulfa = { role = "stablemaster" },

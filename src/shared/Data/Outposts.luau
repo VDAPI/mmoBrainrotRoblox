@@ -1,6 +1,6 @@
 --!strict
--- Open world S2 (docs/zespol/swiat/PLAN.md §2 "Szybka podróż", owner 2026-12-15): one outpost per region with a wagon
--- (stable) and its wagoner. The city stable is open from the start; every other outpost opens for a character when its
+-- Open world S2 (docs/zespol/swiat/PLAN.md §2 "Szybka podróż", owner 2026-12-15): the outposts and villages with a wagon
+-- (stable) and its wagoner, one or more per map (every outpost or village has a wagon, owner 2026-12-22). The city stable is open from the start; every other outpost opens for a character when its
 -- wagoner's quest "Oczyść szlak wozu" (Data/Quests/Wagon: kill monsters on the road from the previous outpost) is handed
 -- in. Reaching the outpost alone opens nothing. Then a wagon takes the character between open outposts for a little
 -- gold by world distance (Logic/Wagon.price, PRICE below), behind a short fade (FADE_SECONDS), through TravelService.
@@ -72,6 +72,20 @@ local LIST: { Outpost } = {
 		from = "city_stable",
 	},
 	{
+		-- Meadows: the Fisher's Haven on Toad Pond (Data/WorldModels fisher_haven): the wagon beside the end of the
+		-- haven's road (-546, 364), before the model's roofed stop, its horses up the road; the wagoner between the
+		-- wagon's back and the road (in the avoid circle of the haven, -506, 421 r 64)
+		id = "fisher_haven",
+		map = "meadows",
+		nameKey = "outpost.fisher_haven.name",
+		npc = "wagoner_radko",
+		spot = { x = -542.4, z = 368.9, facing = 60 },
+		wagon = { x = -534.4, z = 367.8, rot = 330.1 },
+		land = { x = -547, z = 374 },
+		quest = "wagon_haven",
+		from = "meadows_post",
+	},
+	{
 		-- Duskwood: the forest settlement on the main road behind the Dusk Gate (respawn point -700, 52 r 40)
 		id = "duskwood_settlement",
 		map = "duskwood",
@@ -125,6 +139,7 @@ local LIST: { Outpost } = {
 
 local WAGONERS: { Wagoner } = {
 	{ id = "wagoner_jarek", outpost = "meadows_post", colors = { body = "#6B5A3A", accent = "#2E4A2E" }, icon = "Ω" },
+	{ id = "wagoner_radko", outpost = "fisher_haven", colors = { body = "#4F5E4A", accent = "#C9A574" }, icon = "Ω" },
 	{
 		id = "wagoner_mirko",
 		outpost = "duskwood_settlement",
