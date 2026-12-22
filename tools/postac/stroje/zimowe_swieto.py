@@ -53,7 +53,7 @@ LEATHER, LEATHER_L = "#3E2C20", "#5E4330"
 BRASS, BRASS_L = "#B08A4A", "#C9A361"
 # main, dark trim, light thread: the 4 dyes of the main colour (the cloak)
 DYES = {"owies": (OAT, OAT_D, OAT_L), "zmierzch": ("#3A5262", "#22333F", "#9DB0B8"),
-        "jarzebina": ("#6E3438", "#43202A", "#C9A08A"), "szron": ("#8E979E", "#4C565E", "#D3DADD")}
+        "jarzebina": ("#6E3438", "#43202A", "#C9A08A"), "szron": ("#94979A", "#50565B", "#D6DADB")}
 
 
 def early():
@@ -203,8 +203,8 @@ G.build_piece = _lining_cut
 # painter layers
 
 
-SPRIG_GREENS = {"a": ("#2B4A2C", "#4C7844", "#7FA366"), "b": ("#334A24", "#64833F", "#A0B26A"),
-                "c": ("#24423A", "#3E6856", "#7B9F8C")}  # dark middle, needles, tips: plain, young, blue spruce
+SPRIG_GREENS = {"a": ("#345534", "#5C8A4C", "#94B774"), "b": ("#3C5429", "#759447", "#B2C278"),
+                "c": ("#2F4E40", "#54805F", "#8FB295")}  # dark middle, needles, tips: plain, young, blue spruce
 
 
 def lay_sprig(frost=0.35, seed=1, greens=SPRIG_GREENS["a"]):
@@ -404,6 +404,9 @@ def shirt():
     return [p for p in U.shirt() if not p.name.startswith("shirt_sleeve")]
 
 
+COAT_BACK = 0.50  # the coat is shorter under the cloak: its corner came through the cloak in the run
+
+
 def coat():
     pcs = [p for p in U.tunic() if p.name in ("tunic_torso", "tunic_skirt")]
     for p in pcs:
@@ -417,10 +420,10 @@ def coat():
             q.x = s_
     sk = pcs[1]
     n = len(sk.rows[0])
-    for j, row in enumerate(sk.rows):  # the front corners cut away in a curve, the back a little longer
+    for j, row in enumerate(sk.rows):  # the front corners cut away in a curve, the back shorter
         k = 1 - j / (len(sk.rows) - 1)
         for i, q in enumerate(row):
-            q.z -= 0.10 * k * ss(0.0, 0.7, q.y)
+            q.z += COAT_BACK * k * ss(0.0, 0.6, q.y)
             e = min(i, n - 1 - i) / (n - 1)
             q.z += 0.10 * k * max(0, 1 - e / 0.16) ** 2
     sk.measure()
@@ -449,7 +452,7 @@ def coat():
 
 CL_Z = [-1.75, -1.10, -0.60, 0.0, 0.50, 0.90, 1.16, 1.28, 1.42, 1.56, 1.68, 1.77, 1.84, 1.90]
 CL_A = [1.50, 1.40, 1.30, 1.25, 1.33, 1.40, 1.375, 1.320, 1.262, 1.170, 1.040, 0.870, 0.690, 0.52]
-CL_B = [1.44, 1.34, 1.18, 0.98, 0.76, 0.72, 0.700, 0.686, 0.668, 0.640, 0.598, 0.548, 0.488, 0.43]
+CL_B = [1.36, 1.28, 1.14, 0.96, 0.76, 0.72, 0.700, 0.686, 0.668, 0.640, 0.598, 0.548, 0.488, 0.43]
 CL_CY = 0.05
 
 
@@ -514,12 +517,17 @@ def _tri_faces(rows, closed):
     return out
 
 
+PUSH_MAX = 0.10  # at rest the cloak must still hang, not stand off the legs
+
+
 def clear_under(rows, wt, body, under, margin=0.080, cap=0.45, passes=4):
     """The cloak clears what is worn under it in the walk and the run, and in both mirrored: seen from behind, a point
     that a garment of `under` covers (by less than `cap`; a boot swung out further has to pass below the hem) moves back
     in the rest pose, its neighbours with it."""
     from mathutils.bvhtree import BVHTree
     R, C = len(rows), len(rows[0])
+    done = np.zeros((R, C))
+    most = np.array([[PUSH_MAX + 0.30 * ss(-0.15, 0.20, q.z) for q in row] for row in rows])  # more at the elbows
     for _ in range(passes):
         push = np.zeros((R, C))
         for (_, mats) in K.pose_frames(body, ("LeftHand",), ("rest", "walk", "run")):
@@ -544,6 +552,8 @@ def clear_under(rows, wt, body, under, margin=0.080, cap=0.45, passes=4):
         pad = np.pad(push, 1)
         soft = np.max([pad[1 + a:R + 1 + a, 1 + b:C + 1 + b] * k for a, b, k in (
             (0, 0, 1.0), (0, 1, 0.6), (0, -1, 0.6), (1, 0, 0.6), (-1, 0, 0.6))], axis=0)
+        soft = np.minimum(soft, most - done)
+        done += soft
         for j in range(R):
             for i in range(C):
                 if rows[j][i].y >= 0.2:
