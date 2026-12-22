@@ -40,8 +40,8 @@ import najemnik_polnocy_paint as NP  # noqa: E402
 from uczen_akademii import G, K, P, Piece, X, Y, Z, ss, interp, lerp  # noqa: E402,F401
 
 ATLAS = K.ATLAS
-VARIANT = "v4"
-LAST = "v4"
+VARIANT = "v5"
+LAST = "v5"
 DYE = None
 
 OAT, OAT_D, OAT_L = "#B9AA8C", "#8C7C60", "#D6CAAF"
@@ -452,7 +452,7 @@ def coat():
 
 CL_Z = [-1.75, -1.10, -0.60, 0.0, 0.50, 0.90, 1.16, 1.28, 1.42, 1.56, 1.68, 1.77, 1.84, 1.90]
 CL_A = [1.50, 1.40, 1.30, 1.25, 1.33, 1.40, 1.375, 1.320, 1.262, 1.170, 1.040, 0.870, 0.690, 0.52]
-CL_B = [1.36, 1.28, 1.14, 0.96, 0.76, 0.72, 0.700, 0.686, 0.668, 0.640, 0.598, 0.548, 0.488, 0.43]
+CL_B = [1.086, 1.056, 1.009, 0.95, 0.76, 0.72, 0.700, 0.686, 0.668, 0.640, 0.598, 0.548, 0.488, 0.43]
 CL_CY = 0.05
 
 
@@ -474,18 +474,21 @@ def edge_t(z):
 
 
 EDGE_RISE = 0.08
-LEG_SHARE = 0.70
+LEG_SPLIT = 2.1
+LEG_Z = [-1.1, -0.7, -0.35, -0.1, 0.0, 0.30]  # by height at rest: the legs' share of the weight, the shin's part of it
+LEG_K = [0.831, 0.468, 0.416, 0.288, 0.237, 0.0]
+SHIN_K = [0.312, 0.832, 0.338, 0.0, 0.0, 0.0]
 
 
 def cloak_base(p):
-    """UpperTorso, then LowerTorso, then a slow blend into the thighs down to the hem. The legs never get more than
-    LEG_SHARE and left and right mix over more than the whole width, so the hem swings as one wave (v3 gave the thigh
-    0.96: half the hem went after the leg behind and folded up); at the hem the share is the shin's, which lifts the
-    cloth over the boot behind in the run (tuned for 0 crossings of cloak and boots in the walk and the run)."""
+    """UpperTorso, then LowerTorso, then a blend into the legs down to the hem. Left and right mix over more than the
+    whole width, so the hem swings as one wave (v3 gave the thigh 0.96: half the hem went after the leg behind and
+    folded up). The shares were searched for (v5) together with CL_B: the cloak hangs close to the back at rest and
+    still crosses neither the legs nor the coat in the walk and the run."""
     up = ss(0.20, 0.70, p.z)
-    k = LEG_SHARE * ss(0.30, -0.75, p.z)
-    left = ss(-2.4, 2.4, p.x)
-    lo = ss(-0.20, -0.90, p.z)
+    k = interp(p.z, LEG_Z, LEG_K)
+    lo = interp(p.z, LEG_Z, SHIN_K)
+    left = ss(-LEG_SPLIT, LEG_SPLIT, p.x)
     w = {"UpperTorso": up * (1 - k), "LowerTorso": (1 - up) * (1 - k),
          "LeftUpperLeg": k * left * (1 - lo), "RightUpperLeg": k * (1 - left) * (1 - lo),
          "LeftLowerLeg": k * left * lo, "RightLowerLeg": k * (1 - left) * lo}
@@ -504,7 +507,7 @@ def cloak_w():
     return f
 
 
-ZS = [-1.06, -0.86, -0.65, -0.41, -0.12]  # the lower rows: above the boot swung back in the run
+ZS = [-0.82, -0.63, -0.47, -0.29, -0.12]  # the lower rows: above the boot swung back in the run
 
 
 def _tri_faces(rows, closed):
@@ -517,7 +520,7 @@ def _tri_faces(rows, closed):
     return out
 
 
-PUSH_MAX = 0.10  # at rest the cloak must still hang, not stand off the legs
+PUSH_MAX = 0.05  # at rest the cloak must still hang, not stand off the legs
 
 
 def clear_under(rows, wt, body, under, margin=0.080, cap=0.45, passes=4):
@@ -606,102 +609,164 @@ def smooth_path(keys, n):
     return out
 
 
-def garland(name, keys, wt, bvh, seed, sprigs, cones, berries, bulbs, core_n=26, thick=lambda s: 1.0):
-    """keys: (t_deg, z, radius, lift) along the cloak. Core tube + sprigs + cones + berries + bulbs; every small part
-    is rigid with the weights of the cloak right under it. thick(s): how many sprigs along the garland (relative)."""
+class Cloth:
+    """The worn surface under the garland (cloak, coat front), cut into the cloak's own triangles: foot() lays a point
+    on it, weights() gives the blend of the triangle under a point, so whatever lies on it moves exactly with it."""
+
+    def __init__(self, pcs):
+        from mathutils.bvhtree import BVHTree
+        self.vs, self.fs, self.w = [], [], []
+        for p in pcs:
+            b = len(self.vs)
+            pts = [q.copy() for row in p.rows for q in row]
+            self.vs += pts
+            self.w += [p.weights(q) if callable(p.weights) else {p.weights: 1.0} for q in pts]
+            self.fs += [tuple(b + i for i in f) for f in _tri_faces(p.rows, p.closed)]
+        self.bvh = BVHTree.FromPolygons(self.vs, self.fs)
+
+    def weights(self, q):
+        loc, _, i, _ = self.bvh.find_nearest(q)
+        a, b, c = (self.vs[k] for k in self.fs[i])
+        n = (b - a).cross(c - a)
+        d = n.length_squared
+        ks = ((c - b).cross(loc - b).dot(n) / d, (a - c).cross(loc - c).dot(n) / d, (b - a).cross(loc - a).dot(n) / d)
+        out = {}
+        for k, v in zip(ks, self.fs[i]):
+            for bone, x in self.w[v].items():
+                out[bone] = out.get(bone, 0.0) + max(0.0, k) * x
+        top = sorted(out.items(), key=lambda e: -e[1])[:4]
+        t = sum(v for _, v in top)
+        return {k: v / t for k, v in top}
+
+    def foot(self, q, n):
+        """(the point of the cloth under q along n, on the cloth?); past an edge the point hangs lower."""
+        hit = self.bvh.ray_cast(q + n * 0.45, -n, 1.0)
+        if hit[0] is not None:
+            return hit[0], True
+        e = self.bvh.find_nearest(q)[0]
+        out = q - e
+        out -= n * out.dot(n)
+        return e + out - Z * 0.35 * out.length, False
+
+
+def garland(name, keys, cloth, seed, sprigs, cones, berries, bulbs, core_n=26, thick=lambda s: 1.0,
+            short=lambda s: 1.0):
+    """keys: (t_deg, z, radius) along the cloak. The flat core, the sprigs and their tips are laid on the cloth point by
+    point (and weighted by the triangle under each point); cones, berries and bulbs are rigid with the weights of the
+    cloth under them. thick(s): how many sprigs along the garland; short(s): their length and spread (both relative)."""
     r = random.Random(seed)
     pts = smooth_path(keys, core_n)
-    cen, nor, sur = [], [], []
-    for t, z, rad, lift in pts:
-        n = cloak_n(t, z)
-        s = cloak_pt(t, z)
-        hit = bvh.ray_cast(s + n * 0.5, -n, 0.8)
-        if hit[0] is not None:
-            s = hit[0]
-        cen.append(s + n * (rad * 0.60 + lift))
-        nor.append(n)
-        sur.append(s)
-    m = len(cen)
+    nor = [cloak_n(t, z) for t, z, _ in pts]
+    sur = [cloth.foot(cloak_pt(t, z), n)[0] for (t, z, _), n in zip(pts, nor)]
+    m = len(pts)
+    for _ in range(2):  # over the step from the coat to the cloak it bridges, it does not dip
+        for k in range(1, m - 1):
+            up = ((sur[k - 1] + sur[k + 1]) / 2 - sur[k]).dot(nor[k])
+            sur[k] = sur[k] + nor[k] * min(0.10, max(0.0, up))
+    tan = [(sur[min(k + 1, m - 1)] - sur[max(k - 1, 0)]).normalized() for k in range(m)]
+    LOW = 0.36  # the core's height over its half width
 
-    def weights_at(q):
-        k = min(range(m), key=lambda i: (cen[i] - q).length)
-        return wt(sur[k])
+    def lay(q, s, n):
+        """q, built on the flat plane through s, moved onto the cloth, its height over the plane kept."""
+        h = (q - s).dot(n)
+        f, on = cloth.foot(q - n * h, n)
+        gap = (f - s).dot(n)  # a fold's dip or a step under it is bridged
+        return f + n * (h + max(0.0, -gap - 0.16)), on
     rows = []
     for k in range(m):
-        t = (cen[min(k + 1, m - 1)] - cen[max(k - 1, 0)]).normalized()
-        u = t.cross(nor[k]).normalized()
+        u = tan[k].cross(nor[k]).normalized()
         end = min(1.0, 0.35 + min(k, m - 1 - k) * 0.4)
-        rows.append([cen[k] + (u * math.cos(2 * math.pi * i / 5) + nor[k] * math.sin(2 * math.pi * i / 5) * 0.85)
-                     * (pts[k][2] * lerp(0.46, 0.58, ss(0.62, 0.78, k / (m - 1))) * end * r.uniform(0.75, 1.25)) for i in range(5)])
-    pcs = [Piece(name + "_core", "L3_Plaszcz", "linen", "garland_core", weights_at, rows=rows, closed=True,
-                 uvmode="norm", caps=(cen[0], cen[-1]))]
+        hw = pts[k][2] * 0.62 * end
+        row = []
+        for i in range(5):
+            a = 2 * math.pi * (i + 0.0) / 5
+            j = r.uniform(0.80, 1.2)
+            q = sur[k] + u * math.cos(a) * hw * j + nor[k] * (0.02 + LOW * hw * (1 + math.sin(a) * j))
+            row.append(lay(q, sur[k], nor[k])[0])
+        rows.append(row)
+    pcs = [Piece(name + "_core", "L3_Plaszcz", "linen", "garland_core", cloth.weights, rows=rows, closed=True,
+                 uvmode="norm", caps=(sum(rows[0], Vector()) / 5, sum(rows[-1], Vector()) / 5))]
     pcs[0].hidden = lambda j, i: i == 3 and 0.16 < j / (m - 1) < 0.70  # the side on the cloth
 
     def at(s):
         x = s * (m - 1)
         i = min(m - 2, int(x))
         f = x - i
-        return (cen[i].lerp(cen[i + 1], f), nor[i].lerp(nor[i + 1], f).normalized(),
-                (cen[i + 1] - cen[i]).normalized(), lerp(pts[i][2], pts[i + 1][2], f), sur[i].lerp(sur[i + 1], f))
-    # sprigs: density by radius and thick(); each at a random angle round the outer side
-    cum = np.cumsum([p[2] ** 0.8 * thick(k / (m - 1)) * (cen[min(k + 1, m - 1)] - cen[max(k - 1, 0)]).length
+        return (nor[i].lerp(nor[i + 1], f).normalized(), (sur[i + 1] - sur[i]).normalized(),
+                lerp(pts[i][2], pts[i + 1][2], f), sur[i].lerp(sur[i + 1], f))
+    # sprigs along the garland, fanned out by up to ~45 degrees and lying on the cloth: under the core's edge or over it
+    cum = np.cumsum([p[2] ** 0.8 * thick(k / (m - 1)) * (sur[min(k + 1, m - 1)] - sur[max(k - 1, 0)]).length
                      for k, p in enumerate(pts)])
+    q_ = 0
+
+    def twig(b, d, up, ln, s, n, bend, tent=0.30, teeth=5):
+        nonlocal q_
+        p = spray(b, d, up, ln, ln * r.uniform(0.205, 0.255) * 5 / teeth, teeth, r, f"{name}_sprig_{q_}", "L3_Plaszcz",
+                  "sprig_" + r.choice("aaabbccc"), cloth.weights, bend=bend, tent=tent)
+        p.verts = [lay(v, s, n)[0] for v in p.verts]
+        pcs.append(p)
+        q_ += 1
     for k in range(sprigs):
         s = float(np.interp((k + r.random()) / sprigs * cum[-1], cum, np.linspace(0, 1, m)))
-        c, n, t, rad, su = at(s)
+        n, t, rad, su = at(s)
+        side = t.cross(n).normalized() * (1 if k % 2 else -1)
+        sh = short(s)
+        ln = rad * r.uniform(1.35, 2.35) * lerp(0.50, 1.0, sh)
+        low = k % 5 < 2
+        fan = math.radians(r.uniform(22, 50) if low else r.uniform(4, 34)) * lerp(0.45, 1.0, sh)
+        run = 1 if s > 0.90 or (s > 0.06 and r.random() < 0.74) else -1
+        d = t * run * math.cos(fan) + side * math.sin(fan)
+        top = 0.02 + 2 * LOW * rad * 0.62
+        h = 0.035 if low else top * r.uniform(0.75, 1.02)
+        b = su + side * rad * (r.uniform(0.25, 0.5) if low else r.uniform(0.0, 0.3)) + n * h
+        twig(b, d, (n + side * r.uniform(-0.25, 0.5)).normalized(), ln, su, n, 0.0 if low else -(h - 0.07) / ln,
+             teeth=4 if sh < 0.6 else 5)
+    # both ends: crossed twigs, three faces round one stem, so no end is a line edge-on
+    for s, run, cnt in ((0.02, -1, 2), (0.97, 1, 3)):
+        n, t, rad, su = at(s)
         side = t.cross(n).normalized()
-        a = math.radians(r.uniform(-45, 45) if k % 2 else r.choice((-1, 1)) * r.uniform(45, 80))
-        if s > 0.80 and r.random() < 0.45:  # the hanging end is seen from the front too: needles all round
-            a += math.pi
-        o = (n * math.cos(a) + side * math.sin(a)).normalized()
-        along = t * (r.uniform(0.45, 1.0) * (1 if r.random() < 0.72 else -1))
-        if s > 0.95:
-            along = t * 1.2
-        elif s < 0.06:
-            along = t * -1.0
-        d = (along + o * r.uniform(0.28, 0.65) + side * r.uniform(-0.3, 0.3)).normalized()
-        ln = rad * r.uniform(1.35, 2.35)
-        b = c + o * rad * 0.52
-        tip = b + d * ln
-        if tip.z > 1.72 and abs(tip.x) < 1.25:  # by the neck: no twig over the collar (edge-on it read as a wire)
-            d.z = -abs(d.z) * 0.4
-            d.normalize()
-        face = o * 0.8 + n * 0.9
-        pcs.append(spray(b, d, face.normalized(), ln, ln * r.uniform(0.205, 0.255), 5, r,
-                         f"{name}_sprig_{k}", "L3_Plaszcz", "sprig_" + r.choice("aaabbccc"), K.w_fixed(wt(su)),
-                         bend=r.uniform(-0.12, 0.05)))
+        for k in range(cnt):
+            fan = math.radians(lerp(-24, 24, k / (cnt - 1)) + r.uniform(-5, 5))
+            d = t * run * math.cos(fan) + side * math.sin(fan)
+            ln = r.uniform(0.30, 0.40)
+            for a in (0, 120, 240):
+                x = math.radians(a + 20 * k)
+                sd = d.cross(n).normalized()
+                twig(su + n * 0.07, d, n * math.cos(x) + sd * math.sin(x), ln, su, n, 0.0, 0.1)
+
+    def spot(s, ang, k=1.0):
+        """On top of the core, ang degrees off its middle: (point, outward direction, ...)."""
+        n, t, rad, su = at(s)
+        side = t.cross(n).normalized()
+        a = math.radians(ang)
+        hw = rad * 0.62
+        b = lay(su + side * math.sin(a) * hw + n * (0.02 + LOW * hw * (1 + math.cos(a)) * k), su, n)[0]
+        return b, (n * math.cos(a) + side * math.sin(a)).normalized(), n, t, side, su
     for k, (s, ang, ln) in enumerate(cones):
-        c, n, t, rad, su = at(s)
-        side = t.cross(n).normalized()
-        o = (n * math.cos(math.radians(ang)) + side * math.sin(math.radians(ang))).normalized()
-        d = (-Z * 0.9 + o * 0.45 + t * r.uniform(-0.3, 0.3)).normalized()
-        b = c + o * rad * 0.66
-        w = K.w_fixed(wt(su))
+        b, o, n, t, side, su = spot(s, ang)
+        d = -Z * 0.9 + t * r.uniform(-0.3, 0.3)
+        d = (d - n * d.dot(n) + n * 0.10).normalized()  # along the cloth, not off it
         prof = [(ln * 0.13, 0), (ln * 0.29, ln * 0.28), (ln * 0.24, ln * 0.65)]
-        pcs.append(Piece(f"{name}_cone_{k}", "L3_Plaszcz", "wood", "cone", w, rows=G.lathe(b, d, prof, 5),
-                         closed=True, uvmode="norm", caps=(None, b + d * ln), share="cone", inside=b + d * ln * 0.4))
+        pcs.append(Piece(f"{name}_cone_{k}", "L3_Plaszcz", "wood", "cone", K.w_fixed(cloth.weights(su)),
+                         rows=G.lathe(b + n * 0.03, d, prof, 5), closed=True, uvmode="norm",
+                         caps=(None, b + n * 0.03 + d * ln), share="cone", inside=b + d * ln * 0.4))
     for k, (s, ang) in enumerate(berries):
-        c, n, t, rad, su = at(s)
-        side = t.cross(n).normalized()
-        o = (n * math.cos(math.radians(ang)) + side * math.sin(math.radians(ang))).normalized()
-        w = K.w_fixed(wt(su))
+        b0, o, n, t, side, su = spot(s, ang)
+        w = K.w_fixed(cloth.weights(su))
         for q in range(3):
             e = r.uniform(0.036, 0.052)
-            b = c + o * rad * 0.80 + side * r.uniform(-0.06, 0.06) + t * r.uniform(-0.07, 0.07)
+            b = b0 + n * 0.03 + side * r.uniform(-0.06, 0.06) + t * r.uniform(-0.07, 0.07)
             vs = [b + v * e for v in (X, -X, Y, -Y, Z, -Z)]
             fs = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
             pcs.append(Piece(f"{name}_berry_{k}_{q}", "L3_Plaszcz", "gem", "berry", w, verts=vs, faces=fs,
                              share="berry", inside=b))
     lights = []
     for k, (s, ang, sz) in enumerate(bulbs):  # glass drops of uneven size, each in a brass socket
-        c, n, t, rad, su = at(s)
-        side = t.cross(n).normalized()
-        o = (n * math.cos(math.radians(ang)) + side * math.sin(math.radians(ang))).normalized()
-        b = c + o * rad * 0.62
-        d = (o * 0.85 - Z * r.uniform(0.25, 0.8) + t * r.uniform(-0.3, 0.3)).normalized()
-        w = K.w_fixed(wt(su))
-        top = max(wt(su).values())
-        lights.append((b + d * 0.14 * sz, wt(su), sz, top))
+        b, o, n, t, side, su = spot(s, ang, 0.9)
+        d = (n * 0.75 + o * 0.25 - Z * r.uniform(0.35, 0.8) + t * r.uniform(-0.3, 0.3)).normalized()
+        w0 = cloth.weights(su)
+        w = K.w_fixed(w0)
+        lights.append((b + d * 0.14 * sz, w0, sz, max(w0.values())))
         pcs.append(Piece(f"{name}_socket_{k}", "L3_Plaszcz", "metal", "socket", w, rows=G.lathe(
             b, d, [(0.040 * sz, 0.0), (0.062 * sz, 0.035 * sz), (0.056 * sz, 0.078 * sz)], 5), closed=True, uvmode="norm",
             share="socket", inside=b + d * 0.04 * sz))
@@ -780,39 +845,43 @@ def cord(pts, rad, name, layer, wt, style="cord", sides=3):
                  uvmode="norm", inside=pts[len(pts) // 2], share=style)
 
 
-def mantle_layer(hb, body, under=()):
+def mantle_layer(hb, body, under=(), chest=()):
+    """chest: the coat's front, on which the garland lies before it climbs onto the cloak."""
     p, wt = cloak(body, under)
-    bvh = K.grid_bvh([p])
     pcs = [p] + fur_collar(hb, wt)
+    cloth = Cloth([p] + list(chest))
     lights = []
     if swag():
-        k1 = [(196, 1.18, 0.10, 0), (186, 1.52, 0.17, 0), (150, 1.55, 0.15, 0.02), (118, 1.22, 0.15, 0),
-              (88, 1.05, 0.16, 0), (58, 1.20, 0.16, 0), (28, 1.52, 0.19, 0.02), (-8, 1.56, 0.21, 0), (-38, 1.30, 0.12, 0)]
-        k2 = [(24, 1.45, 0.15, 0.03), (36, 1.0, 0.16, 0), (45, 0.5, 0.15, 0), (50, 0.0, 0.14, 0), (45, -0.5, 0.13, 0),
-              (40, -0.95, 0.10, 0), (38, -1.25, 0.07, 0)]
-        g1, l1, _ = garland("garland", k1, wt, bvh, 11, 62, [(0.16, 20, 0.2), (0.5, 0, 0.23), (0.82, 30, 0.22)],
+        k1 = [(196, 1.18, 0.10), (186, 1.52, 0.17), (150, 1.55, 0.15), (118, 1.22, 0.15), (88, 1.05, 0.16),
+              (58, 1.20, 0.16), (28, 1.52, 0.19), (-8, 1.56, 0.21), (-38, 1.30, 0.12)]
+        k2 = [(24, 1.45, 0.15), (36, 1.0, 0.16), (45, 0.5, 0.15), (50, 0.0, 0.14), (45, -0.5, 0.13), (40, -0.95, 0.10)]
+        g1, l1, _ = garland("garland", k1, cloth, 11, 62, [(0.16, 20, 0.2), (0.5, 0, 0.23), (0.82, 30, 0.22)],
                             [(0.3, 10), (0.66, -20)], [(0.1, 30, 1), (0.38, 10, 1), (0.6, -10, 1), (0.76, 40, 1)], 24)
-        g2, l2, _ = garland("tail", k2, wt, bvh, 13, 38, [(0.45, 10, 0.2)], [(0.7, 0)], [(0.3, -20, 1), (0.62, 20, 1)], 16)
+        g2, l2, _ = garland("tail", k2, cloth, 13, 38, [(0.45, 10, 0.2)], [(0.7, 0)], [(0.3, -20, 1), (0.62, 20, 1)], 16)
         pcs += g1 + g2
         lights = l1 + l2
     else:
-        # from the chest under the clasp, over the left shoulder, down the back to the right edge of the hem
-        k1 = [(-77, 0.85, 0.09, -0.05), (-68, 1.02, 0.17, -0.05), (-54, 1.24, 0.22, -0.01), (-32, 1.42, 0.24, 0),
-              (0, 1.50, 0.28, 0.01), (30, 1.44, 0.29, 0.02), (58, 1.10, 0.28, 0.02), (82, 0.68, 0.265, 0),
-              (103, 0.22, 0.25, 0), (118, -0.16, 0.235, 0), (128, -0.46, 0.20, 0), (134, -0.72, 0.15, 0.01),
-              (137, -0.92, 0.09, 0.02)]
+        # from the chest under the clasp, over the left shoulder, down the back to the right edge, and down along it
+        k1 = [(-70, 0.90, 0.10), (-63, 1.10, 0.17), (-50, 1.32, 0.20), (-28, 1.48, 0.21), (0, 1.54, 0.24),
+              (30, 1.46, 0.28), (58, 1.13, 0.285), (82, 0.73, 0.28), (102, 0.32, 0.265), (117, -0.03, 0.245),
+              (125, -0.34, 0.21), (129, -0.60, 0.16), (131, -0.80, 0.10)]
         pcs2, lights, at = garland(
-            "garland", k1, wt, bvh, 11, 120,
+            "garland", k1, cloth, 11, 113,
             [(0.12, 25, 0.19), (0.27, 30, 0.2), (0.385, -10, 0.25), (0.56, 25, 0.22), (0.71, -15, 0.24), (0.87, 10, 0.19)],
             [(0.15, -20), (0.33, 10), (0.46, -25), (0.63, 10), (0.80, 20)],
             [(0.075, 0, 0.85), (0.185, 20, 1.05), (0.30, 5, 0.9), (0.345, 40, 1.15), (0.435, 15, 0.8), (0.50, -25, 1.2),
              (0.60, 30, 0.75), (0.675, 5, 1.15), (0.835, -10, 1.0)], 26,
-            thick=lambda s: 1.35 if s < 0.17 else 0.9 if s < 0.36 else 1.15)
+            thick=lambda s: 1.7 if s < 0.14 else 3.0 if s < 0.40 else 1.0,  # shorter twigs over the shoulder, so more of them
+            short=lambda s: max(0.45 * (1 - ss(0.12, 0.22, s)), ss(0.34, 0.48, s)))
         pcs += pcs2
-        for k, s in enumerate((0.93, 0.99)):  # bells on the hanging end
-            c, n, t, rad, su = at(s)
-            w = K.w_fixed(wt(su))
-            pcs.append(bell(c + n * 0.10 - Z * (0.12 + 0.05 * k), 0.085 - 0.012 * k, f"garland_bell_{k}", "L3_Plaszcz", w))
+        for k, (s, drop) in enumerate(((0.92, 0.17), (0.985, 0.15))):  # bells on cords from the hanging end
+            n, t, rad, su = at(s)
+            w = K.w_fixed(cloth.weights(su))
+            rr = 0.085 - 0.012 * k
+            b = su + n * (0.05 + rad * 0.3)
+            c = su + n * 0.11 - Z * (drop + rr)
+            pcs.append(cord([b, (b + c) / 2 + n * 0.01, c + Z * rr], 0.012, f"garland_cord_{k}", "L3_Plaszcz", w))
+            pcs.append(bell(c, rr, f"garland_bell_{k}", "L3_Plaszcz", w))
     return pcs, lights
 
 
@@ -1095,7 +1164,7 @@ def outfit(body):
     bt, mt = boots(), mittens()
     under = [p for p in pcs + bt + mt if p.kind == "grid" and p.name.startswith(
         ("coat_skirt", "trousers", "sleeve", "boot", "mitten", "cuff"))]
-    ml, lights = mantle_layer(hb, body, under)
+    ml, lights = mantle_layer(hb, body, under, [p for p in pcs if p.name == "coat_torso"])
     pcs += ml + brooch(ml[0]) + belt() + scarf(hb) + mt + bt
     for p in pcs:
         if p.kind == "grid":
@@ -1138,6 +1207,7 @@ TITLES = {
     "v1a": "Zimowe Swieto v1a - owsiana peleryna, girlanda na skos z lewego barku poza prawy brzeg, brazowe futro",
     "v3": "Zimowe Swieto v3 - owsiana peleryna, gruba girlanda swierkowa na skos poza obrys, swiatelka, szyszki, dzwonki",
     "v4": "Zimowe Swieto v4 - girlanda ze swierku od piersi przez lewy bark do prawego brzegu, lampki w oprawkach",
+    "v5": "Zimowe Swieto v5 - girlanda lezy na piersi, barku i plaszczu, opada z jego brzegiem; peleryna blizej plecow",
     "v2": "Zimowe Swieto v2 - gruba girlanda swierkowa na skos, wycieta poza obrys, swiatelka, szyszki, jarzebina, dzwonki",
     "v1b": "Zimowe Swieto v1b - peleryna zmierzch, girlanda zwisajaca przez oba barki, koniec po lewym brzegu",
 }
