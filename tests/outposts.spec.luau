@@ -30,7 +30,7 @@ local function done(ids: { string }): any
 	return { side = { active = {}, done = out } }
 end
 
-local ALL_QUESTS = { "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak" }
+local ALL_QUESTS = { "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak", "wagon_coast" }
 
 T.describe("Outposts: fares (open world S2)", function()
 	T.it("costs 10 gold near and 60 far, rising with the distance", function()
@@ -232,7 +232,7 @@ T.describe("Outposts: wagon quests (open world S2)", function()
 		end
 	)
 
-	T.it("pays a little: the four quests stay under 5% of their bands' side budget", function()
+	T.it("pays a little: the wagon quests stay under 5% of their bands' side budget", function()
 		for _, quest in Quests.Wagon.list do
 			local budget = QuestBudget.bandExp(quest.level) * QuestBudgetData.TARGET.side
 			T.expect({ quest.id, quest.reward.exp < budget * 0.05 }).toEqual({ quest.id, true })

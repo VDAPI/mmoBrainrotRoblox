@@ -309,7 +309,7 @@ describe("Side quest data", function()
 				end
 			end
 		end
-		expect(count).toBe(7) -- owner 2026-12-15: + the Master Angler by Wit's hut
+		expect(count).toBe(6) -- owner 2026-12-15: the Master Angler stood by Wit's hut until Port Mgieł (Wybrzeże Mgieł)
 	end)
 
 	-- S108: every NPC of the Frost Peaks but the scout stands on a place of Areas/frostpeak npcSpots (position, facing)

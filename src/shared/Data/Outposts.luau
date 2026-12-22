@@ -108,6 +108,19 @@ local LIST: { Outpost } = {
 		quest = "wagon_frostpeak",
 		from = "ashen_oasis",
 	},
+	{
+		-- Wybrzeże Mgieł: Port Mgieł's wagon stop on the trakt above the town (the outpost set's gate over the road at
+		-- (0, 126), its plaza south; avoid circle -20, 155 r 48, the respawn point -10, 146)
+		id = "coast_port",
+		map = "coast",
+		nameKey = "outpost.coast_port.name",
+		npc = "wagoner_morwen",
+		spot = { x = -37, z = 168, facing = 270 },
+		wagon = { x = -27, z = 164, rot = 180 },
+		land = { x = -37, z = 154 },
+		quest = "wagon_coast",
+		from = "city_stable",
+	},
 }
 
 local WAGONERS: { Wagoner } = {
@@ -120,6 +133,7 @@ local WAGONERS: { Wagoner } = {
 	},
 	{ id = "wagoner_tamir", outpost = "ashen_oasis", colors = { body = "#8A6A44", accent = "#A3282A" }, icon = "Ω" },
 	{ id = "wagoner_ulfa", outpost = "frostpeak_camp", colors = { body = "#5A4A3E", accent = "#C9C2B0" }, icon = "Ω" },
+	{ id = "wagoner_morwen", outpost = "coast_port", colors = { body = "#2F4652", accent = "#C9A574" }, icon = "Ω" },
 }
 
 local byId: { [string]: Outpost } = {}

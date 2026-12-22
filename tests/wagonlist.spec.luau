@@ -17,7 +17,7 @@ local function done(ids: { string }): any
 	return { side = { active = {}, done = out } }
 end
 
-local ALL = done({ "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak" })
+local ALL = done({ "wagon_meadows", "wagon_duskwood", "wagon_ashen", "wagon_frostpeak", "wagon_coast" })
 
 local function rowOf(groups: { WagonList.Group }, id: string): WagonList.Row?
 	for _, group in groups do

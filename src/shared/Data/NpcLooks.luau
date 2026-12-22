@@ -349,6 +349,7 @@ local NPCS: { [string]: Npc } = {
 	farmer_bartosz = npc("worker", { add = { g("wreath", "trim") } }),
 	fisher_wit = npc("worker"),
 	angler_master = npc("worker"), -- owner 2026-12-15
+	captain_maren = npc("noble", { add = { g("cape", "second") }, look = { beard = "beard_short" } }), -- Port Mgieł
 	woodcutter_gerwazy = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),
 	merchant_lucjan = npc("merchant"),
 	miner_dobromir = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),
@@ -380,6 +381,7 @@ local NPCS: { [string]: Npc } = {
 	wagoner_mirko = npc("worker", { old = true, add = { g("hood", "main") } }),
 	wagoner_tamir = npc("worker", { add = { g("bracers", "leather") } }),
 	wagoner_ulfa = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
+	wagoner_morwen = npc("worker", { female = true, add = { g("hood", "trim") } }), -- Wybrzeże Mgieł
 	-- Frostpeak
 	trapper_sigrun = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
 	ghost_halgrim = npc("monk", { north = true }),
