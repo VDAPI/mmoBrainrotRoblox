@@ -1,9 +1,10 @@
 --!strict
 -- The pet window (owner 2026-12-15, pets variant A, docs/zespol/pety/R01/PROJEKT.md "UI"): on top the pet out
--- (its glyph in a round tile), "Lv N · Category", the PD bar, up to three chips of its bonuses now, "Feed" (the first
--- treat in the backpack that today's limits let through: rusk, honey, bone) and "Change pet" (the wardrobe's pet tab).
--- Two short state lines under them: today's PD and the hunt of the day. The rest (how a pet grows, its fight numbers
--- and skills) is behind the (i). Numbers from Logic/PetProgress and Data/PetBonuses, the same as the server.
+-- (D1 2026-12-22: its head, alive, in a round tile, Components/PetPreview; its PNG on a phone), "Lv N · Category", the
+-- PD bar, up to three chips of its bonuses now, "Feed" (the first treat in the backpack that today's limits let
+-- through: rusk, honey, bone) and "Change pet" (the wardrobe's pet tab). Two short state lines under them: today's PD
+-- and the hunt of the day. The rest (how a pet grows, its fight numbers and skills) is behind the (i). Numbers from
+-- Logic/PetProgress and Data/PetBonuses, the same as the server.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -17,8 +18,10 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
 local PetLevels = require(ReplicatedStorage.Shared.Data.PetLevels)
+local PetPreview = require(script.Parent.Parent.Components.PetPreview)
 local PetProgress = require(ReplicatedStorage.Shared.Logic.PetProgress)
 local PetTreats = require(ReplicatedStorage.Shared.Data.PetTreats)
+local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -170,7 +173,7 @@ local function PetWindow(scope: Scope, props: Props): Fusion.Child
 				Size = UDim2.new(1, 0, 0, TILE),
 				BackgroundTransparency = 1,
 				[Children] = {
-					-- the portrait: the pet's glyph on a round tile of its colour
+					-- the portrait: the pet's head in a round tile of its colour
 					scope:New("Frame")({
 						Name = "Portrait",
 						Size = UDim2.fromOffset(TILE, TILE),
@@ -185,22 +188,11 @@ local function PetWindow(scope: Scope, props: Props): Fusion.Child
 									return if def then Theme.tint(def.color) else Theme.Brass.Line
 								end),
 							}),
-							scope:New("TextLabel")({
-								Size = UDim2.fromScale(1, 1),
-								BackgroundTransparency = 1,
-								Text = scope:Computed(function(use): string
-									local def = Cosmetics.get(use(petId) or "")
-									return if def then def.icon else ""
-								end),
-								TextScaled = true,
-								FontFace = Theme.Fonts.Body,
-								TextColor3 = Theme.Paper.Heading,
-								[Children] = scope:New("UIPadding")({
-									PaddingLeft = UDim.new(0, 14),
-									PaddingRight = UDim.new(0, 14),
-									PaddingTop = UDim.new(0, 14),
-									PaddingBottom = UDim.new(0, 14),
-								}),
+							PetPreview(scope, {
+								Pet = petId,
+								View = "bust",
+								Icon = PhoneLayout.Compact,
+								Corner = UDim.new(0.5, 0),
 							}),
 						},
 					}),

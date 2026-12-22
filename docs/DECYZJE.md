@@ -8352,3 +8352,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dojścia (`WELLS_MOVED`, -362; -118). Podłoga, podest i stopnie to ręczne kolizje, bez NPC i bez szyldu.
 - 2026-12-22 miasto: miejsce bez własnego NPC dostaje tabliczkę przez `signpost = true` w `plan.py` MODELS (`Logic/TownSigns`):
   Plac Próby i Dom Kompanii (jego tabliczka zniknęła, gdy Varek przeszedł na Dziedziniec Chorągwi w R14).
+- 2026-12-22 postac D1 pet_podglad: `scale` w `Data/PetRigs` mnoży model przy budowie (`CosmeticLook.skinnedPet`, atrybut
+  `PetScale`), a długości wpisu zostają w skali modelu (`PetMotion` mnoży je sam); to wygląd, bez wpisu w `balance_reasons`.
+  Odstęp od gracza, krąg spaceru, miejsce przy potworze i wysokość lotu rosną o przyrost bryły (`PetWander.room`), więc
+  luka jest jak przedtem; `Data/PetCombat` i smycz 30 bez zmian.
+- 2026-12-22 postac D1 pet_podglad: na zakładce zwierzaków gracz obraca samego zwierzaka (`PreviewTurn` `Spin`), a kamera i
+  postać za nim stoją; orbita kamery wokół zwierzaka wchodziłaby w postać. Kadr liczy `Logic/PetFrame`: zwierzak mieści się
+  w całości z każdej strony, dlatego długie (lis z ogonem) zajmują ok. 60% szerokości, a nie wysokości.

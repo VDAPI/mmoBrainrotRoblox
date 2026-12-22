@@ -703,7 +703,9 @@ end
 -- Owner 2026-12-11 (pets remade in Blender, tools/pets): a skinned pet: one textured MeshPart on bones and the same
 -- three markers. The markers give the frame and scale; the mesh keeps its texture; an invisible "PetRoot" part at the
 -- pet's lowest point (the feet), front -Z, is the PrimaryPart the client moves and reads the bones from
--- (client/Anim/PetRig, Data/PetRigs by the attribute PetModel). Nil without bones, markers or a rig for `name`.
+-- (client/Anim/PetRig, Data/PetRigs by the attribute PetModel). D1 (2026-12-22): it stands `scale` of its rig times
+-- the model's size (attribute PetScale); PetSize and PetMiddle are its box at rest in the root's space (studs), for the
+-- previews' camera and the room it keeps from its owner. Nil without bones, markers or a rig for `name`.
 local function skinnedPet(template: Model, look: any, name: string): Model?
 	local rig = PetRigs.get(name)
 	if not rig then
@@ -722,7 +724,7 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 	if not boned or not ref or not up or not fwd then
 		return nil
 	end
-	local scale = 1 / math.max(1e-3, ref.Size.X)
+	local scale = rig.scale / math.max(1e-3, ref.Size.X)
 	local yAxis = (up.Position - ref.Position).Unit
 	local zAxis = -(fwd.Position - ref.Position).Unit
 	local frame = CFrame.fromMatrix(ref.Position, yAxis:Cross(zAxis), yAxis, zAxis)
@@ -759,12 +761,19 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		clone:Destroy()
 		return nil
 	end
-	local bottom, top = math.huge, -math.huge
+	local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
 	for _, part in meshes do
 		local cf = frame:ToObjectSpace(part.CFrame)
-		bottom = math.min(bottom, lowestY(cf, part.Size))
-		top = math.max(top, 2 * cf.Position.Y - lowestY(cf, part.Size))
+		local s = part.Size / 2
+		local x, y, z = cf.XVector * s.X, cf.YVector * s.Y, cf.ZVector * s.Z
+		local half = Vector3.new(
+			math.abs(x.X) + math.abs(y.X) + math.abs(z.X),
+			math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
+			math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z)
+		)
+		low, high = low:Min(cf.Position - half), high:Max(cf.Position + half)
 	end
+	local bottom, top = low.Y, high.Y
 	local root = Instance.new("Part")
 	root.Name = "PetRoot"
 	root.Size = Vector3.new(0.2, 0.2, 0.2)
@@ -809,6 +818,9 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		end
 	end
 	clone:SetAttribute("PetModel", name)
+	clone:SetAttribute("PetScale", rig.scale)
+	clone:SetAttribute("PetSize", (high - low) * scale)
+	clone:SetAttribute("PetMiddle", ((low + high) / 2 - Vector3.new(0, bottom, 0)) * scale)
 	return clone
 end
 

@@ -103,11 +103,28 @@ function PreviewOrbit.step(s: State, dt: number)
 	end
 end
 
--- Where the camera stands against the point it looks at, `distance` studs away at zoom 1.
-function PreviewOrbit.eye(s: State, distance: number): (number, number, number)
+-- How far the camera stands from the middle of a thing `halfWidth` x `halfHeight` studs so that it takes at most
+-- `width` of the frame's width and `height` of its height (`fov`: the vertical field of view in radians, `aspect`: the
+-- frame's width over its height).
+function PreviewOrbit.fit(
+	halfWidth: number,
+	halfHeight: number,
+	fov: number,
+	aspect: number,
+	width: number,
+	height: number
+): number
+	local t = math.tan(fov / 2)
+	return math.max(halfHeight / (height * t), halfWidth / (width * t * math.max(aspect, 0.1)))
+end
+
+-- Where the camera stands against the point it looks at, `distance` studs away at zoom 1 (`yaw`: another turn than the
+-- state's, for a preview that turns its model instead of the camera).
+function PreviewOrbit.eye(s: State, distance: number, yaw: number?): (number, number, number)
+	local a = yaw or s.yaw
 	local d = distance * s.zoom
 	local flat = math.cos(s.pitch) * d
-	return flat * math.sin(s.yaw), math.sin(s.pitch) * d, flat * math.cos(s.yaw)
+	return flat * math.sin(a), math.sin(s.pitch) * d, flat * math.cos(a)
 end
 
 return PreviewOrbit

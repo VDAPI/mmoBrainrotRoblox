@@ -35,6 +35,18 @@ local function run(brain: PetWander.Brain, x: number, z: number, seconds: number
 end
 
 describe("PetWander", function()
+	it("a grown pet keeps the gap the model had: to its owner's side and back, and out of the ring", function()
+		local fox = PetWander.room(0.69, 2.02, 3.83, 1.5)
+		-- its near edges stand where the model's stood
+		expect(2.6 + fox.side - 0.69 / 2).toBeNear(2.6 - 0.46 / 2, 1e-9)
+		expect(2.4 + fox.along - 3.83 / 2).toBeNear(2.4 - 3.83 / 1.5 / 2, 1e-9)
+		local tuned = PetWander.tuned(fox)
+		expect(tuned.ringMin).toBeNear(T.ringMin + fox.along, 1e-9)
+		expect({ tuned.ringMax, tuned.leash, tuned.arrive }).toEqual({ T.ringMax, T.leash, T.arrive })
+		expect(PetWander.tuned(PetWander.room(0, 0, 0, 1))).toEqual(table.clone(T))
+		expect(PetWander.tuned(PetWander.room(20, 20, 20, 3)).ringMin < T.ringMax).toBe(true)
+	end)
+
 	it("follows the owner's side while the owner moves", function()
 		local brain = PetWander.new(7)
 		local mode = PetWander.think(brain, 0.1, 10, 10, 0, 0, true, 2.6, 2.4)

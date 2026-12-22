@@ -643,7 +643,7 @@ describe("Town model of round R16", function()
 			for s = 0, len, 0.5 do
 				local x, z = a[1] + (b[1] - a[1]) * s / len, a[2] + (b[2] - a[2]) * s / len
 				local h = TownTerrain.heightAt(x, z)
-				local px, py = ModelFrame.toLocal(m, x, z)
+				local _, py = ModelFrame.toLocal(m, x, z)
 				if py > -22 then
 					h = m.y -- the yard's floor
 				elseif py < -25 then -- (isOpen keeps 1.5 off the footprint)
