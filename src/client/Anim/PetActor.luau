@@ -18,6 +18,13 @@ local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
 
 local PetActor = {}
 
+-- The light of a viewport that shows a pet alone (the wardrobe's)
+PetActor.LIGHT = table.freeze({
+	ambient = Color3.fromRGB(160, 150, 140),
+	color = Color3.fromRGB(255, 240, 220),
+	direction = Vector3.new(-1, -1, -1),
+})
+
 export type Actor = {
 	model: Model,
 	turn: (radians: number) -> (), -- turned about its middle, from where it was put

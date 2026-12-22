@@ -77,9 +77,9 @@ local function PetPreview(scope: Scope, props: Props): Frame
 			Name = "Live",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
-			Ambient = Color3.fromRGB(160, 150, 140),
-			LightColor = Color3.fromRGB(255, 240, 220),
-			LightDirection = Vector3.new(-1, -1, -1),
+			Ambient = PetActor.LIGHT.ambient,
+			LightColor = PetActor.LIGHT.color,
+			LightDirection = PetActor.LIGHT.direction,
 			Active = true, -- a drag here turns the pet, not the game's camera
 			[Children] = if props.Corner then s:New("UICorner")({ CornerRadius = props.Corner }) else nil,
 		}) :: ViewportFrame
