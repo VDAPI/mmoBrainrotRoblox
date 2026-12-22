@@ -1,0 +1,1085 @@
+"""Outfit "Zimowe Święto" (postac.zimowe_swieto): the common winter-feast outfit (every class), on body B v3.
+
+Signature: a wide wool cloak with a thick spruce garland worn on it on a slant, reaching past the outline (from the
+left shoulder over the back, off the right edge above the hem), with cones, rowan berries, brass bells and a few warm
+lights. A serious cool-dusk winter feast, not a Santa costume: no red + white fur.
+
+Layers (one 1024 atlas): L1_Spodnia (shirt, trousers), L2_Kaftan (quilted coat), L3_Plaszcz (cloak, fur collar and
+the WHOLE garland: it lies on the cloak, so it is in the cloak's layer and scales with it), L4_Pas (belt, bells, pouch,
+wooden star), L5_Szal (knitted scarf, brooch), L6_Rekawice (mittens with fur cuffs), L7_Buty (felt boots).
+
+Versions: v1a oat cloak, garland on a slant from the left shoulder to the right hem; v1b dusk-blue cloak, garland as a
+swag over both shoulders with an end down the left edge; v2.. (default) see WPISY.md.
+
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/zimowe_swieto.py --templates DIR --out DIR [--variant V]
+     [--no-render] [--fast] [--dye owies|zmierzch|jarzebina|swierk]
+The kit (geometry, painter, renders, clipping) is uczen_akademii's, imported.
+"""
+
+import json
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "layered"))
+
+import bpy  # noqa: E402,I001
+from mathutils import Vector  # noqa: E402
+
+import numpy as np  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+
+import cialo_b  # noqa: E402
+import lclib  # noqa: E402
+import uczen_akademii as U  # noqa: E402
+import najemnik_polnocy_paint as NP  # noqa: E402
+from uczen_akademii import G, K, P, Piece, X, Y, Z, ss, interp, lerp  # noqa: E402,F401
+
+ATLAS = K.ATLAS
+VARIANT = "v2"
+LAST = "v2"
+DYE = None
+
+OAT, OAT_D, OAT_L = "#B9AA8C", "#8C7C60", "#D6CAAF"
+PETROL, PETROL_D, PETROL_L = "#2F4652", "#1E2F38", "#47626F"
+ROWAN = "#93382A"
+OCHRE, OCHRE_D = "#B07A35", "#7F5424"
+SPRUCE, SPRUCE_D, SPRUCE_L = "#2C4A34", "#16291D", "#5E7F5A"
+LEATHER, LEATHER_L = "#3E2C20", "#5E4330"
+BRASS, BRASS_L = "#B08A4A", "#C9A361"
+# main, dark trim, light thread: the 4 dyes of the main colour (the cloak)
+DYES = {"owies": (OAT, OAT_D, OAT_L), "zmierzch": ("#3A5262", "#22333F", "#9DB0B8"),
+        "jarzebina": ("#6E3438", "#43202A", "#C9A08A"), "swierk": ("#5C6A50", "#38432F", "#BFC4A0")}
+
+
+def early():
+    return VARIANT in ("v1a", "v1b")
+
+
+def swag():
+    return VARIANT == "v1b"
+
+
+def dye():
+    return DYES[DYE or ("zmierzch" if swag() else "owies")]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# flat sprays with their own UVs (fir sprigs, fur locks): the kit's solids are box-projected
+
+_box_solid = G.build_solid
+
+
+def _build_solid(p, size, slot_index):
+    uvs = getattr(p, "own_uv", None)
+    if uvs is None:
+        return _box_solid(p, size, slot_index)
+    return (list(p.verts), list(p.faces), [[G._uv(p.rect, u, v, size) for u, v in f] for f in uvs],
+            [slot_index[p.slot]] * len(p.faces))
+
+
+G.build_solid = _build_solid
+
+
+def spray(base, d, face, ln, wd, teeth, rnd, name, layer, style, wt, slot="linen", bend=0.0, tent=0.22, fwd=1.25):
+    """A tent-shaped spray along d (its face towards `face`): a spine and `teeth` teeth each side of uneven length,
+    each a triangle pointing forward (a fir sprig; with 2 teeth a fur lock). One-sided: teeth * 2 triangles."""
+    d = d.normalized()
+    side = d.cross(face).normalized()
+    up = side.cross(d).normalized()
+    if up.dot(face) < 0:
+        up, side = -up, -side
+    verts, uv = [], []
+
+    def at(s, x, h):
+        q = base + d * (ln * s) + side * x + up * (h + bend * ln * s * s)
+        verts.append(q)
+        uv.append((min(1, max(0, 0.5 + x / (2.2 * wd))), min(1, max(0, s / 1.12))))
+        return len(verts) - 1
+    sp = [at(k / teeth, 0.0, tent * wd * (1 - 0.6 * k / teeth)) for k in range(teeth + 1)]
+    faces, fuv = [], []
+    for sd in (1, -1):
+        for k in range(teeth):
+            t = (k + 0.5) / teeth
+            w = wd * (0.55 + 0.75 * math.sin(math.pi * (0.18 + 0.72 * t))) * rnd.uniform(0.7, 1.15)
+            if k == teeth - 1:
+                w *= 0.5
+            tip = at(min(1.10, (k + fwd * rnd.uniform(0.9, 1.25)) / teeth), sd * w, -tent * wd * 0.5)
+            f = (sp[k], tip, sp[k + 1]) if sd > 0 else (sp[k], sp[k + 1], tip)
+            if G.face_normal(verts, f).dot(up) < 0:
+                f = tuple(reversed(f))
+            faces.append(f)
+            fuv.append([uv[i] for i in f])
+    p = Piece(name, layer, slot, style, wt, verts=verts, faces=faces, share=style, inside=base)
+    p.own_uv = fuv
+    p.W, p.H = 0.30, 0.42
+    return p
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# painter layers
+
+
+def lay_sprig(frost=0.35, seed=1):
+    """Fir needles: a brown twig, two sides of fine forward needles in mixed greens, pale frosted tips."""
+    def f(cv):
+        r = random.Random(seed)
+        lay = Image.new("RGBA", (cv.w, cv.h), P.rgb8(P.hexf(SPRUCE_D)) + (255,))
+        d = ImageDraw.Draw(lay)
+        cols = [P.hexf(c) for c in ("#2C4A34", "#36593C", "#24402E", "#446A47", "#2F5140")]
+        n = int(cv.h * 0.9)
+        for k in range(n):
+            y = cv.h * (1 - k / n) + r.uniform(-1, 1)
+            for sd in (-1, 1):
+                ln = cv.w * r.uniform(0.38, 0.55)
+                x1, y1 = cv.w / 2 + sd * ln, y - ln * r.uniform(0.75, 1.15)
+                c = cols[r.randrange(5)] * r.uniform(0.85, 1.25)
+                xm, ym = cv.w / 2 + sd * ln * 0.62, y + (y1 - y) * 0.62
+                d.line((cv.w / 2, y, xm, ym), fill=P.rgb8(c) + (255,), width=max(1, int(cv.w * 0.035)))
+                tip = c * (1 - frost) + P.hexf("#C6D2CC") * frost
+                d.line((xm, ym, x1, y1), fill=P.rgb8(tip) + (255,), width=max(1, int(cv.w * 0.03)))
+        d.line((cv.w / 2, cv.h, cv.w / 2, cv.h * 0.25), fill=(88, 62, 42, 255), width=max(1, int(cv.w * 0.05)))
+        a = np.asarray(lay, np.float32) / 255.0
+        cv.img = a[..., :3].copy()
+        cv.img *= (0.72 + 0.42 * cv.V)[..., None]
+        cv.hgt = (cv.img.mean(axis=2) - 0.25).astype(np.float32)
+    return f
+
+
+def lay_needles(frost=0.15, seed=3):
+    """The garland's core: a dense mat of dark needles in every direction."""
+    def f(cv):
+        r = random.Random(seed)
+        lay = Image.new("RGBA", (cv.w, cv.h), P.rgb8(P.hexf(SPRUCE_D)) + (255,))
+        d = ImageDraw.Draw(lay)
+        cols = [P.hexf(c) for c in ("#1F3827", "#2C4A34", "#36593C", "#1B3022")]
+        for _ in range(int(cv.w * cv.h / 9)):
+            x, y = r.uniform(0, cv.w), r.uniform(0, cv.h)
+            a = r.gauss(math.pi / 2, 0.9)
+            ln = r.uniform(0.04, 0.09) * cv.ppu
+            c = cols[r.randrange(4)] * r.uniform(0.8, 1.25)
+            if r.random() < frost:
+                c = c * 0.5 + P.hexf("#A9BBB2") * 0.5
+            d.line((x, y, x + math.cos(a) * ln, y - math.sin(a) * ln), fill=P.rgb8(c) + (255,), width=2)
+        a = np.asarray(lay, np.float32) / 255.0
+        cv.img = a[..., :3].copy()
+        cv.hgt = (cv.img.mean(axis=2) - 0.2).astype(np.float32)
+    return f
+
+
+def lay_cone():
+    """A spruce cone: overlapping rows of scales with pale lips, dark between."""
+    def f(cv):
+        n = 7
+        img = np.zeros_like(cv.img)
+        row = cv.V * n
+        j = np.floor(row)
+        fv = row - j
+        fu = (cv.U * 6 + 0.5 * (j % 2)) % 1.0
+        dist = np.sqrt((2 * (fu - 0.5)) ** 2 + (fv - 1.0) ** 2)
+        lit = np.clip(1.15 - np.abs(dist - 0.75) * 3, 0, 1)
+        img = P.hexf("#3A2718") * (1 - lit[..., None]) + P.hexf("#A67C50") * lit[..., None]
+        cv.img = img * (0.75 + 0.35 * fv[..., None])
+        cv.hgt = (lit * 0.8).astype(np.float32)
+    return f
+
+
+def lay_bulb():
+    """A warm glass drop: deep amber rim, a pale core, a brass cap at the root (V 0)."""
+    def f(cv):
+        core = np.clip(1.0 - np.abs(cv.V - 0.62) * 1.7, 0, 1)[..., None]
+        img = P.hexf("#F08A2A") * (1 - core) + P.hexf("#FFDC9A") * core
+        cap = (cv.V < 0.14)[..., None]
+        cv.img = np.where(cap, P.hexf(BRASS), img).astype(np.float32)
+    return f
+
+
+def lay_quilt(cell=0.20, col=None, light=1.16):
+    """Diamond quilting: every cell a soft pillow, stitched grooves."""
+    def f(cv):
+        a = (cv.su / cell + cv.sv / (cell * 1.35))
+        b = (cv.su / cell - cv.sv / (cell * 1.35))
+        da, db = np.abs((a % 1) - 0.5) * 2, np.abs((b % 1) - 0.5) * 2  # 1 on the seams
+        g = np.maximum(da, db)
+        seam = np.clip((g - 0.90) / 0.10, 0, 1)
+        pil = 1 - g ** 2
+        cv.img = cv.img * (0.90 + (light - 0.90) * pil - 0.32 * seam)[..., None]
+        st = (seam > 0.55) & ((np.sin(cv.sv * 2 * math.pi / 0.035) > 0))
+        if col:
+            cv.img = np.where(st[..., None], cv.img * 0.55 + P.hexf(col) * 0.45, cv.img)
+        cv.hgt = cv.hgt + (0.5 * pil - 0.6 * seam).astype(np.float32)
+    return f
+
+
+def lay_knit(stripes, cell=0.05):
+    """Chunky knitting (rows of V stitches across U), with wide colour stripes along V [(v0, v1, colour)]."""
+    def f(cv):
+        for v0, v1, c in stripes:
+            m = ((cv.V >= v0) & (cv.V < v1))[..., None]
+            cv.img = np.where(m, P.hexf(c), cv.img)
+        x = (cv.su / cell) % 1.0
+        y = cv.sv / (cell * 0.8) + np.abs(x - 0.5) * 1.6
+        v = 0.5 + 0.5 * np.cos(2 * math.pi * y)
+        rib = np.clip(np.minimum(x, 1 - x) * 6, 0, 1)
+        mid = np.clip(np.abs(x - 0.5) * 8, 0, 1)
+        k = (0.62 + 0.46 * v) * (0.72 + 0.28 * rib) * (0.82 + 0.18 * mid)
+        cv.img = cv.img * k[..., None]
+        cv.hgt = ((k - 0.6) * 1.2).astype(np.float32)
+    return f
+
+
+def lay_firs(dark, light, sv0=0.20, n=13, seed=5, sizes=(0.22, 0.62), sparse=1.0):
+    """Embroidery over the hem: a wood of stitched spruces of uneven height and spacing, rowan twigs between them,
+    a few stitched frost stars above."""
+    def f(cv):
+        r = random.Random(seed)
+        c, l_ = P.rgb8(P.hexf(dark)), P.rgb8(P.hexf(light))
+        red = P.rgb8(P.hexf(ROWAN))
+
+        def draw(d):
+            su = -cv.W / 2 + r.uniform(0.05, 0.2)
+            while su < cv.W / 2:
+                h = r.uniform(*sizes)
+                b = sv0 + r.uniform(-0.02, 0.05)
+                x, y = cv.px(su, b)
+                px = cv.ppu
+                w_ = max(1, int(0.014 * px))
+                d.line((x, y, x, y - h * px), fill=c + (255,), width=w_ + 1)
+                m = max(4, int(h / 0.055))
+                for k in range(m):
+                    t = k / m
+                    yy = y - (0.05 + t * (h - 0.05)) * px
+                    ww = h * 0.36 * (1 - t) ** 0.85 * r.uniform(0.85, 1.12) * px
+                    for s in (-1, 1):
+                        d.line((x, yy - ww * 0.35, x + s * ww, yy + ww * 0.25), fill=(c if (k + s) % 3 else l_) + (255,),
+                               width=w_)
+                if r.random() < 0.45:
+                    xx = x + r.uniform(0.10, 0.16) * px
+                    d.line((xx, y, xx + 0.03 * px, y - 0.16 * px), fill=c + (255,), width=w_)
+                    for q in range(4):
+                        ex, ey = xx + r.uniform(-0.03, 0.06) * px, y - r.uniform(0.12, 0.21) * px
+                        e = 0.016 * px
+                        d.ellipse((ex - e, ey - e, ex + e, ey + e), fill=red + (255,))
+                su += r.uniform(0.15, 0.40)
+            for _ in range(int(16 * sparse)):
+                su, sv = r.uniform(-0.45, 0.45) * cv.W, sv0 + r.uniform(sizes[1] + 0.05, max(1.0, cv.H * 0.72))
+                if abs(su) > cv.half_at(sv) - 0.12:
+                    continue
+                x, y = cv.px(su, sv)
+                q = r.uniform(0.025, 0.05) * cv.ppu
+                for a in range(3):
+                    t = math.pi * a / 3
+                    d.line((x - math.cos(t) * q, y - math.sin(t) * q, x + math.cos(t) * q, y + math.sin(t) * q),
+                           fill=l_ + (230,), width=max(1, int(0.010 * cv.ppu)))
+        cv.overlay(draw, 0.6)
+    return f
+
+
+def lay_fur(root, mids, tip, along="v", size=(0.16, 0.30), flip=False):
+    def f(cv):
+        NP.fur_clumps(cv, root, mids, tip, along=along, size=size, coverage=2.0, flip=flip, contrast=0.8)
+    return f
+
+
+def lay_toggles(svs, col=BRASS_L, su=0.0):
+    """Braided loops with horn-shaped toggles across the closed front (the piece's edges meet at the front)."""
+    def f(cv):
+        def draw(d):
+            for fv in svs:
+                sv = cv.H * fv
+                h = cv.half_at(sv)
+                for s in (-1, 1):
+                    x0, y = cv.px(s * h, sv)
+                    x1, _ = cv.px(s * (h - 0.20), sv)
+                    w = max(2, int(0.026 * cv.ppu))
+                    d.line((x0, y, x1, y), fill=P.rgb8(P.hexf(OCHRE_D)), width=w + 2)
+                    d.line((x0, y, x1, y), fill=P.rgb8(P.hexf(OCHRE)), width=w)
+                    e = 0.035 * cv.ppu
+                    d.ellipse((x1 - e, y - e, x1 + e, y + e), outline=P.rgb8(P.hexf(OCHRE)), width=w)
+                x0, y = cv.px(-h + 0.05, sv)
+                e = 0.034 * cv.ppu
+                d.ellipse((x0 - e, y - e, x0 + e, y + e), fill=P.rgb8(P.hexf(col)), outline=(60, 44, 24))
+        cv.overlay(draw, 0.8)
+    return f
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# L1, L2
+
+
+def shirt():
+    return [p for p in U.shirt() if not p.name.startswith("shirt_sleeve")]
+
+
+def coat():
+    pcs = [p for p in U.tunic() if p.name in ("tunic_torso", "tunic_skirt")]
+    for p in pcs:
+        p.name = p.name.replace("tunic", "coat")
+        p.layer = "L2_Kaftan"
+        p.style = p.name
+        if p.double:
+            p.double = dict(p.double, style="lining_coat", density=0.35)
+    sk = pcs[1]
+    n = len(sk.rows[0])
+    for j, row in enumerate(sk.rows):  # the front corners cut away in a curve, the back a little longer
+        k = 1 - j / (len(sk.rows) - 1)
+        for i, q in enumerate(row):
+            q.z -= 0.10 * k * ss(0.0, 0.7, q.y)
+            e = min(i, n - 1 - i) / (n - 1)
+            q.z += 0.10 * k * max(0, 1 - e / 0.16) ** 2
+    sk.measure()
+    for side, sx in (("Left", 1.0), ("Right", -1.0)):
+        # a full sleeve: narrow at the shoulder, wide and gathered over the elbow, drawn into the mitten's cuff
+        prof = [(0.17, 0.205, 0.225), (0.24, 0.245, 0.262), (0.36, 0.268, 0.290), (0.52, 0.272, 0.300),
+                (0.70, 0.262, 0.290), (0.90, 0.255, 0.278), (1.12, 0.262, 0.276), (1.30, 0.262, 0.270)]
+        c = [Vector((sx * (0.955 - 0.55 * max(0, z - 1.37)), 0, z)) for z, _, _ in prof]
+        rows = [G.ring(cc, a, b, 2.1, 14) for cc, (z, a, b) in zip(c, prof)]
+        amps = [0.004, 0.016, 0.020, 0.014, 0.008, 0.012, 0.008, 0.004]
+        for z, inner in ((1.43, 0.80), (1.53, 0.79), (1.60, 0.75), (1.645, 0.71)):
+            e = math.sqrt(max(0.0, 1.0 - ((z - 1.36) / 0.33) ** 2))
+            outer = 0.87 + 0.29 * e
+            cc = Vector((sx * (outer + inner) / 2, 0.0, z))
+            rows.append(G.ring(cc, (outer - inner) / 2, 0.255 * e, 2.1, 14))
+            c.append(cc)
+            amps.append(0.0)
+        rows, F = U.fold_rows(rows, c, amps, 5, phase=sx)
+        pcs.append(Piece("sleeve_" + side, "L2_Kaftan", "linen", "sleeve", K.w_arm(side), rows=rows, closed=True,
+                         fold=F, caps=(None, Vector((sx * 0.84, 0, 1.685)))))
+    return pcs
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# L3 the cloak, its fur collar and the garland (one layer)
+
+CL_Z = [-1.75, -1.10, -0.60, 0.0, 0.50, 0.90, 1.16, 1.28, 1.42, 1.56, 1.68, 1.77, 1.84, 1.90]
+CL_A = [1.50, 1.40, 1.30, 1.23, 1.27, 1.37, 1.345, 1.320, 1.262, 1.170, 1.040, 0.870, 0.690, 0.52]
+CL_B = [1.20, 1.06, 0.95, 0.84, 0.76, 0.72, 0.700, 0.686, 0.668, 0.640, 0.598, 0.548, 0.488, 0.43]
+CL_CY = 0.05
+
+
+def cloak_pt(t, z, off=0.0):
+    x, y = G.se(math.radians(t), interp(z, CL_Z, CL_A) + off, interp(z, CL_Z, CL_B) + off, 2.15)
+    return Vector((x, y + CL_CY, z))
+
+
+def cloak_n(t, z):
+    a = cloak_pt(t + 2, z) - cloak_pt(t - 2, z)
+    b = cloak_pt(t, z + 0.05) - cloak_pt(t, z - 0.05)
+    return a.cross(b).normalized()
+
+
+def edge_t(z):
+    """The cloak's front edge (degrees; -90 = front): closed over the chest, then swept back behind the arms."""
+    return interp(z, [-1.75, -1.1, -0.5, 0.0, 0.45, 0.72, 0.92, 1.12, 1.30, 1.9],
+                  [38, 43, 50, 56, 50, 28, 2, -30, -50, -58])
+
+
+def cloak_base(p):
+    up = ss(0.20, 0.70, p.z)
+    base = {"UpperTorso": up, "LowerTorso": 1 - up} if up < 1 else {"UpperTorso": 1.0}
+    k = ss(0.30, -0.40, p.z)
+    if k <= 0:
+        return base
+    out = {b: v * (1 - k) for b, v in base.items()}
+    for b, v in U.w_skirt(p, 0.6, 0.6, 0.3).items():
+        out[b] = out.get(b, 0.0) + v * k
+    return out
+
+
+def cloak_w():
+    return K.w_shoulders(0.70, z0=1.80, z1=1.38, x0=0.68, x1=1.10, base=cloak_base)
+
+
+def cloak():
+    C, R = 31, 12
+    zs = [-1.55, -1.28, -0.98, -0.62, -0.22, 0.20, 0.58, 0.92, 1.22, 1.50, 1.72, 1.89]
+    rows = []
+    for j, z in enumerate(zs):
+        low = 1 - ss(0, 6, j)
+        te = edge_t(z)
+        row = []
+        for i in range(C):
+            f = i / (C - 1)
+            e = abs(2 * f - 1)
+            t = lerp(te, 180 - te, f)
+            dz = low * (0.34 * e ** 2.2 + 0.10 * (f - 0.5) + 0.03 * math.sin(f * 17 + 1))
+            row.append(cloak_pt(t, z + dz))
+        rows.append(row)
+    cents = [Vector((0, CL_CY, z)) for z in zs]
+    amps = [0.085, 0.080, 0.072, 0.062, 0.050, 0.036, 0.022, 0.010, 0.004, 0, 0, 0]
+    rows, F = U.fold_rows(rows, cents, amps, 11, phase=0.8, edge_fade=0.05, second=0.35, closed=False)
+    U.push_out_arms(rows[7:], 0.35, z1=1.28, x=0.955)
+    wt = cloak_w()
+    p = Piece("cloak", "L3_Plaszcz", "linen", "cloak", wt, rows=rows, closed=False, fold=F,
+              double={"thick": 0.028, "style": "lining_cloak", "slot": "linen", "density": 0.35},
+              inside=Vector((0, 0.03, 0.8)))
+    return p, wt
+
+
+def smooth_path(keys, n):
+    """Catmull-Rom through keys (tuples), n samples evenly spread over the parameter."""
+    out = []
+    m = len(keys) - 1
+    for k in range(n):
+        s = k * m / (n - 1)
+        i = min(m - 1, int(s))
+        f = s - i
+        p0, p1, p2, p3 = keys[max(0, i - 1)], keys[i], keys[i + 1], keys[min(m, i + 2)]
+        out.append(tuple(0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f
+                                + (3 * b - a - 3 * c + d) * f ** 3) for a, b, c, d in zip(p0, p1, p2, p3)))
+    return out
+
+
+def garland(name, keys, wt, bvh, seed, sprigs, cones, berries, bulbs, core_n=26):
+    """keys: (t_deg, z, radius, lift) along the cloak. Core tube + sprigs + cones + berries + bulbs; every small part
+    is rigid with the weights of the cloak right under it."""
+    r = random.Random(seed)
+    pts = smooth_path(keys, core_n)
+    cen, nor, sur = [], [], []
+    for t, z, rad, lift in pts:
+        n = cloak_n(t, z)
+        s = cloak_pt(t, z)
+        hit = bvh.ray_cast(s + n * 0.5, -n, 0.8)
+        if hit[0] is not None:
+            s = hit[0]
+        cen.append(s + n * (rad * 0.60 + lift))
+        nor.append(n)
+        sur.append(s)
+    m = len(cen)
+
+    def weights_at(q):
+        k = min(range(m), key=lambda i: (cen[i] - q).length)
+        return wt(sur[k])
+    rows = []
+    for k in range(m):
+        t = (cen[min(k + 1, m - 1)] - cen[max(k - 1, 0)]).normalized()
+        u = t.cross(nor[k]).normalized()
+        end = min(1.0, 0.35 + min(k, m - 1 - k) * 0.4)
+        rows.append([cen[k] + (u * math.cos(2 * math.pi * i / 6) + nor[k] * math.sin(2 * math.pi * i / 6) * 0.85)
+                     * (pts[k][2] * 0.62 * end * r.uniform(0.82, 1.2)) for i in range(6)])
+    pcs = [Piece(name + "_core", "L3_Plaszcz", "linen", "garland_core", weights_at, rows=rows, closed=True,
+                 uvmode="norm", caps=(cen[0], cen[-1]))]
+
+    def at(s):
+        x = s * (m - 1)
+        i = min(m - 2, int(x))
+        f = x - i
+        return (cen[i].lerp(cen[i + 1], f), nor[i].lerp(nor[i + 1], f).normalized(),
+                (cen[i + 1] - cen[i]).normalized(), lerp(pts[i][2], pts[i + 1][2], f), sur[i].lerp(sur[i + 1], f))
+    # sprigs: density by radius (more where the garland is thick); each at a random angle round the outer side
+    cum = np.cumsum([p[2] ** 0.8 for p in pts])
+    for k in range(sprigs):
+        s = float(np.interp((k + r.random()) / sprigs * cum[-1], cum, np.linspace(0, 1, m)))
+        c, n, t, rad, su = at(s)
+        side = t.cross(n).normalized()
+        a = math.radians(r.choice((r.uniform(-60, 60), r.uniform(55, 100), r.uniform(-100, -55))))
+        o = (n * math.cos(a) + side * math.sin(a)).normalized()
+        along = t * (r.uniform(0.35, 1.0) * (1 if r.random() < 0.72 else -1))
+        if s > 0.95:
+            along = t * 1.2
+        d = (along + o * r.uniform(0.35, 0.85) + side * r.uniform(-0.3, 0.3)).normalized()
+        ln = rad * r.uniform(1.15, 2.1)
+        face = (o * 1.0 + n * 0.5 + Y * 0.3).normalized()
+        pcs.append(spray(c + o * rad * 0.42, d, face, ln, ln * r.uniform(0.24, 0.36), r.choice((4, 5, 5)), r,
+                         f"{name}_sprig_{k}", "L3_Plaszcz", "sprig_" + "abc"[k % 3], K.w_fixed(wt(su)),
+                         bend=r.uniform(-0.25, 0.05)))
+    for k, (s, ang, ln) in enumerate(cones):
+        c, n, t, rad, su = at(s)
+        side = t.cross(n).normalized()
+        o = (n * math.cos(math.radians(ang)) + side * math.sin(math.radians(ang))).normalized()
+        d = (-Z * 0.9 + o * 0.45 + t * r.uniform(-0.3, 0.3)).normalized()
+        b = c + o * rad * 0.85
+        w = K.w_fixed(wt(su))
+        prof = [(ln * 0.13, 0), (ln * 0.29, ln * 0.28), (ln * 0.24, ln * 0.65)]
+        pcs.append(Piece(f"{name}_cone_{k}", "L3_Plaszcz", "wood", "cone", w, rows=G.lathe(b, d, prof, 6),
+                         closed=True, uvmode="norm", caps=(None, b + d * ln), share="cone", inside=b + d * ln * 0.4))
+    for k, (s, ang) in enumerate(berries):
+        c, n, t, rad, su = at(s)
+        side = t.cross(n).normalized()
+        o = (n * math.cos(math.radians(ang)) + side * math.sin(math.radians(ang))).normalized()
+        w = K.w_fixed(wt(su))
+        for q in range(3):
+            e = r.uniform(0.036, 0.052)
+            b = c + o * rad * 1.0 + side * r.uniform(-0.06, 0.06) + t * r.uniform(-0.07, 0.07)
+            vs = [b + v * e for v in (X, -X, Y, -Y, Z, -Z)]
+            fs = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+            pcs.append(Piece(f"{name}_berry_{k}_{q}", "L3_Plaszcz", "gem", "berry", w, verts=vs, faces=fs,
+                             share="berry", inside=b))
+    lights = []
+    for k, (s, ang) in enumerate(bulbs):
+        c, n, t, rad, su = at(s)
+        side = t.cross(n).normalized()
+        o = (n * math.cos(math.radians(ang)) + side * math.sin(math.radians(ang))).normalized()
+        b = c + o * rad * 0.95
+        d = (o * 0.8 - Z * 0.5).normalized()
+        w = K.w_fixed(wt(su))
+        prof = [(0.028, 0.0), (0.066, 0.055), (0.062, 0.115)]
+        pcs.append(Piece(f"{name}_bulb_{k}", "L3_Plaszcz", "crystal", "bulb", w, rows=G.lathe(b, d, prof, 6),
+                         closed=True, uvmode="norm", caps=(b, b + d * 0.165), share="bulb", inside=b + d * 0.08))
+        lights.append((b + d * 0.09, wt(su)))
+    return pcs, lights, at
+
+
+def fur_collar(hb, wt, seed=5):
+    """A thick shawl of dark fur round the nape and over both cloak edges (thicker on the wearer's right, the garland
+    is on the left), its outline broken by locks of uneven size."""
+    n = 24
+    path = []
+    for k in range(n):
+        t = lerp(-52, 232, k / (n - 1))
+        b = math.sin(math.radians(t))
+        z = 1.80 + 0.05 * max(b, 0) - 0.16 * max(-b, 0) ** 1.5
+        path.append(cloak_pt(t, min(1.89, z), 0.03) + Z * 0.02)
+
+    def rad(f):
+        e = min(1, min(f, 1 - f) / 0.10)
+        a = lerp(0.150, 0.205, ss(0.3, 0.75, f)) * (0.45 + 0.55 * e)
+        return a, a * 0.78
+    rows = U.fur_tube(path, rad, 7, False, seed, 0.12)
+    U.push_out_head(rows, hb, 0.03)
+    pcs = [Piece("fur_collar", "L3_Plaszcz", "fur", "fur_collar", "UpperTorso", rows=rows, closed=True,
+                 uvmode="norm", caps=(path[0], path[-1]))]
+    r = random.Random(seed + 1)
+    for k in range(34):
+        f = r.uniform(0.03, 0.97)
+        i = min(n - 2, int(f * (n - 1)))
+        c = path[i].lerp(path[i + 1], f * (n - 1) - i)
+        o = Vector((c.x, c.y - 0.03, 0)).normalized()
+        a, _ = rad(f)
+        el = r.uniform(-0.9, 0.55)
+        dr = (o * math.cos(el) + Z * math.sin(el)).normalized()
+        ln = r.uniform(0.13, 0.30)
+        tang = (path[i + 1] - path[i]).normalized()
+        d = (-Z * r.uniform(0.6, 1.0) + dr * 0.5 + tang * r.uniform(-0.5, 0.5)).normalized()
+        base = c + dr * a * 0.72
+        w = K.w_fixed({"UpperTorso": 1.0})
+        pcs.append(spray(base, d, (dr + o * 0.5).normalized(), ln, ln * r.uniform(0.28, 0.42), 2, r, f"fur_lock_{k}",
+                         "L3_Plaszcz", "fur_lock", w, slot="fur", bend=-0.1, tent=0.35, fwd=1.5))
+    return pcs
+
+
+def bell(c, r, name, layer, wt, axis=None):
+    """A brass sleigh bell: a squashed ball with a seam and a slot (painted), a small crown."""
+    a = axis or Z
+    prof = [(r * 0.55, -r * 0.80), (r, -r * 0.1), (r * 0.72, r * 0.68)]
+    return Piece(name, layer, "metal", "bell", wt, rows=G.lathe(c, a, prof, 7), closed=True, uvmode="norm",
+                 caps=(c - a * r * 1.05, c + a * r * 1.05), share="bell", inside=c)
+
+
+def cord(pts, rad, name, layer, wt, style="cord", sides=3):
+    return Piece(name, layer, "linen", style, wt, rows=G.tube_rows(pts, rad, sides, closed_path=False), closed=True,
+                 uvmode="norm", inside=pts[len(pts) // 2], share=style)
+
+
+def mantle_layer(hb):
+    p, wt = cloak()
+    bvh = K.grid_bvh([p])
+    pcs = [p] + fur_collar(hb, wt)
+    lights = []
+    if swag():
+        k1 = [(196, 1.18, 0.10, 0), (186, 1.52, 0.17, 0), (150, 1.55, 0.15, 0.02), (118, 1.22, 0.15, 0),
+              (88, 1.05, 0.16, 0), (58, 1.20, 0.16, 0), (28, 1.52, 0.19, 0.02), (-8, 1.56, 0.21, 0), (-38, 1.30, 0.12, 0)]
+        k2 = [(24, 1.45, 0.15, 0.03), (36, 1.0, 0.16, 0), (45, 0.5, 0.15, 0), (50, 0.0, 0.14, 0), (45, -0.5, 0.13, 0),
+              (40, -0.95, 0.10, 0), (38, -1.25, 0.07, 0)]
+        g1, l1, _ = garland("garland", k1, wt, bvh, 11, 62, [(0.16, 20, 0.2), (0.5, 0, 0.23), (0.82, 30, 0.22)],
+                            [(0.3, 10), (0.66, -20)], [(0.1, 30), (0.38, 10), (0.6, -10), (0.76, 40)], 24)
+        g2, l2, _ = garland("tail", k2, wt, bvh, 13, 38, [(0.45, 10, 0.2)], [(0.7, 0)], [(0.3, -20), (0.62, 20)], 16)
+        pcs += g1 + g2
+        lights = l1 + l2
+    else:
+        k1 = [(-58, 1.22, 0.10, 0), (-32, 1.45, 0.17, 0), (0, 1.52, 0.23, 0.01), (30, 1.46, 0.23, 0.02),
+              (58, 1.12, 0.19, 0.02), (82, 0.68, 0.18, 0), (104, 0.22, 0.17, 0), (122, -0.22, 0.17, 0),
+              (137, -0.62, 0.16, 0.02), (150, -0.95, 0.13, 0.05), (156, -1.25, 0.08, 0.05)]
+        pcs2, lights, at = garland(
+            "garland", k1, wt, bvh, 11, 104,
+            [(0.13, 30, 0.2), (0.27, -10, 0.25), (0.46, 25, 0.22), (0.63, -15, 0.24), (0.84, 10, 0.2)],
+            [(0.2, 10), (0.36, -25), (0.55, 10), (0.74, 20)],
+            [(0.09, 10), (0.22, 35), (0.33, 10), (0.44, -20), (0.57, 25), (0.69, -10), (0.80, 25)], 28)
+        pcs += pcs2
+        for k, s in enumerate((0.91, 0.99)):  # bells on the hanging end
+            c, n, t, rad, su = at(s)
+            w = K.w_fixed(wt(su))
+            pcs.append(bell(c + n * 0.10 - Z * (0.12 + 0.05 * k), 0.085 - 0.012 * k, f"garland_bell_{k}", "L3_Plaszcz", w))
+    return pcs, lights
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# L4 belt and its trinkets, L5 scarf and brooch, L6 mittens, L7 boots
+
+
+def belt():
+    pcs = [p for p in U.belt()]
+    wt = K.w_fixed({"LowerTorso": 1.0})
+    r = random.Random(3)
+    # three bells on cords of different length (the wearer's right hip)
+    for k, (t, dz, rr) in enumerate(((-128, 0.24, 0.072), (-138, 0.36, 0.082), (-149, 0.19, 0.064))):
+        top = U.waist_pt(t, 0.03, 0.44)
+        q = U.on_skirt(t, 0.48 - dz - 0.05, rr + 0.02)
+        pcs.append(cord([top, (top + q) / 2 + U.outward(t) * 0.02, q + Z * rr], 0.012, f"bell_cord_{k}", "L4_Pas", wt))
+        pcs.append(bell(q, rr, f"belt_bell_{k}", "L4_Pas", wt, (Z + X * r.uniform(-0.25, 0.25)).normalized()))
+    # a pouch on the left hip, a wooden star on a ribbon beside it
+    t = -42
+    c = U.waist_pt(t, 0.09, 0.32)
+    v, f = G.rounded_box(c, (0.26, 0.12, 0.25), 0.04, G.mat_look(U.outward(t)))
+    pcs.append(Piece("pouch", "L4_Pas", "leather", "pouch", wt, verts=v, faces=f, inside=c))
+    c2 = c + Z * 0.05 + U.outward(t) * 0.02
+    v, f = G.rounded_box(c2, (0.28, 0.125, 0.14), 0.03, G.mat_look(U.outward(t)))
+    pcs.append(Piece("pouch_flap", "L4_Pas", "leather", "pouch_flap", wt, verts=v, faces=f, inside=c2))
+    t = -63
+    top, q = U.waist_pt(t, 0.03, 0.43), U.on_skirt(t, 0.12, 0.035)
+    pcs.append(cord([top, q + Z * 0.10], 0.011, "star_cord", "L4_Pas", wt))
+    v, f = G.prism(G.star_outline(5, 0.115, 0.05), 0.03, q, G.mat_look(U.outward(t)), dome=0.02)
+    pcs.append(Piece("wood_star", "L4_Pas", "wood", "wood_star", wt, verts=v, faces=f, inside=q))
+    return pcs
+
+
+def scarf(hb):
+    pcs = []
+    UT = "UpperTorso"
+
+    def loop(a, b, z, tilt, rad, name, seed, ph):
+        r = random.Random(seed)
+        path = []
+        for k in range(18):
+            t = 2 * math.pi * k / 18 + ph
+            x, y = G.se(t, a, b, 2.2)
+            path.append(Vector((x, y + 0.02, z + tilt * math.sin(t + 0.5) - 0.05 * max(0, -math.sin(t)))))
+        rows = []
+        for k, q in enumerate(path + [path[0]]):
+            o = Vector((q.x, q.y, 0)).normalized()
+            rr = rad * (1 + 0.10 * math.sin(3.0 * (k % 18) / 18 * 2 * math.pi + seed))
+            rows.append([q + o * math.cos(2 * math.pi * i / 6) * rr * 0.72 + Z * math.sin(2 * math.pi * i / 6) * rr
+                         for i in range(6)])
+        K.push_out_head(rows, hb, 0.02)
+        return Piece(name, "L5_Szal", "linen", "scarf_loop", UT, rows=rows, closed=True, uvmode="norm")
+    pcs.append(loop(0.54, 0.46, 1.86, 0.03, 0.125, "scarf_a", 1, 0.0))
+    pcs.append(loop(0.60, 0.53, 1.73, -0.05, 0.115, "scarf_b", 2, 0.7))
+    # the ends: one long over the left chest, one short beside it
+    for nm, x0, x1, z1, w in (("long", 0.13, 0.25, 0.70, 0.155), ("short", -0.02, -0.10, 1.05, 0.145)):
+        R = 8
+        rows = []
+        for j in range(R):
+            s = j / (R - 1)
+            z = lerp(z1, 1.72, s)
+            x = lerp(x1, x0, s) + 0.015 * math.sin(s * 6)
+            ww = w * lerp(1.0, 0.62, s ** 2)
+            y = -interp(z, [0.36, 0.95, 1.36, 1.55, 1.75], [0.50, 0.52, 0.55, 0.57, 0.56]) - (0.015 if nm == "long" else 0)
+            rows.append([Vector((x + ww * f, y + 0.02 * abs(f) - 0.012 * math.cos(f * 9 + s * 4), z)) for f in
+                         (-1, -0.33, 0.33, 1)])
+        r = random.Random(8)
+        for q in rows[0]:
+            q.z += r.uniform(-0.03, 0.03)
+        pcs.append(Piece("scarf_end_" + nm, "L5_Szal", "linen", "scarf_end", U.torso_w, rows=rows, closed=False,
+                         double={"thick": 0.03, "style": "scarf_back", "slot": "linen", "density": 0.4},
+                         inside=Vector((0, 0, 1.2)), share=None))
+        for k in range(5):  # the fringe: strands of uneven length
+            f = lerp(-0.85, 0.85, k / 4)
+            b = Vector((x1 + w * f, rows[0][1].y - 0.012, z1 + 0.02))
+            ln = r.uniform(0.09, 0.17)
+            pcs.append(cord([b, b - Z * ln + X * r.uniform(-0.02, 0.02)], 0.017, f"fringe_{nm}_{k}", "L5_Szal", U.torso_w,
+                            "fringe"))
+    return pcs
+
+
+def brooch(cl):
+    """The clasp that holds the cloak: two brass discs on the cloak's edges and a chain over the chest."""
+    pcs = []
+    j = 8
+    a, b = cl.rows[j][0], cl.rows[j][-1]
+    w = K.w_fixed({"UpperTorso": 1.0})
+    ends = []
+    for nm, q in (("L", a), ("R", b)):
+        o = (Vector((q.x, q.y, 0)).normalized() * 0.4 - Y).normalized()
+        c = q + o * 0.02 + X * (-0.03 if q.x < 0 else 0.03)
+        rows = G.lathe(c, o, [(0.10, 0), (0.105, 0.02), (0.07, 0.035)], 10)
+        pcs.append(Piece("brooch_" + nm, "L3_Plaszcz", "metal", "brooch", w, rows=rows, closed=True, uvmode="norm",
+                         caps=(None, c + o * 0.06), share="brooch", inside=c))
+        ends.append(c + o * 0.03)
+    pcs += U.chain_tube(ends[0], ends[1], Vector((0, -0.22, -0.16)), "chain_cloak", layer="L3_Plaszcz", wire=0.015,
+                        seg=10)
+    return pcs
+
+
+def mittens():
+    pcs = []
+    for side, sx in (("Left", 1.0), ("Right", -1.0)):
+        w = K.w_fixed({side + "Hand": 1.0})
+        cx = sx * 0.957
+        prof = [(-0.365, 0.075, 0.10, -0.015), (-0.30, 0.125, 0.185, -0.015), (-0.17, 0.145, 0.232, -0.02),
+                (-0.04, 0.150, 0.235, -0.02), (0.08, 0.142, 0.200, -0.005), (0.17, 0.150, 0.190, 0.0)]
+        rows = [G.ring(Vector((cx, y, z)), a, b, 2.2, 12) for z, a, b, y in prof]
+        pcs.append(Piece("mitten_" + side, "L6_Rekawice", "leather", "mitten", w, rows=rows, closed=True,
+                         caps=(Vector((cx, -0.015, -0.38)), None), inside=Vector((cx, -0.02, -0.1))))
+        th = Vector((cx - sx * 0.03, -0.225, 0.0))
+        d = Vector((-sx * 0.10, -0.22, -0.95)).normalized()
+        pcs.append(Piece("thumb_" + side, "L6_Rekawice", "leather", "mitten", w,
+                         rows=G.lathe(th, d, [(0.045, -0.02), (0.066, 0.05), (0.058, 0.13)], 6), closed=True,
+                         uvmode="norm", caps=(None, th + d * 0.18), inside=th + d * 0.05))
+        path = []
+        for k in range(12):
+            t = 2 * math.pi * k / 12
+            path.append(Vector((cx + math.cos(t) * 0.205, math.sin(t) * 0.225, 0.185 + 0.012 * math.sin(3 * t))))
+        rows = U.fur_tube(path, lambda f: (0.055, 0.082), 5, True, 31 if sx > 0 else 33, 0.18)
+        pcs.append(Piece("cuff_fur_" + side, "L6_Rekawice", "fur", "cuff_fur", side + "LowerArm", rows=rows, closed=True,
+                         uvmode="norm"))
+        r = random.Random(41 if sx > 0 else 43)
+        for k in range(9):
+            t = r.uniform(0, 2 * math.pi)
+            o = Vector((math.cos(t), math.sin(t), 0))
+            b = Vector((cx, 0, 0.17)) + Vector((o.x * 0.25, o.y * 0.27, 0))
+            ln = r.uniform(0.09, 0.17)
+            pcs.append(spray(b, (-Z + o * 0.35).normalized(), o, ln, ln * 0.4, 2, r, f"cuff_lock_{side}_{k}",
+                             "L6_Rekawice", "fur_lock", side + "LowerArm", slot="fur", tent=0.35, fwd=1.5))
+    return pcs
+
+
+def boots():
+    out = []
+    for p in U.boots():
+        if p.name.startswith("boot_cuff"):
+            continue
+        p.layer = "L7_Buty"
+        out.append(p)
+    a = cialo_b.J("LeftAnkle")
+    for side, sx in (("Left", 1.0), ("Right", -1.0)):
+        path = []
+        for k in range(12):
+            t = 2 * math.pi * k / 12
+            path.append(Vector((sx * a.x + math.cos(t) * 0.335, a.y + 0.025 + math.sin(t) * 0.345,
+                                -1.39 + 0.015 * math.sin(2 * t + sx))))
+        rows = U.fur_tube(path, lambda f: (0.055, 0.095), 5, True, 51 if sx > 0 else 53, 0.18)
+        out.append(Piece("boot_fur_" + side, "L7_Buty", "fur", "cuff_fur", side + "LowerLeg", rows=rows, closed=True,
+                         uvmode="norm"))
+        r = random.Random(61 if sx > 0 else 63)
+        for k in range(10):
+            t = r.uniform(0, 2 * math.pi)
+            o = Vector((math.cos(t), math.sin(t), 0))
+            b = Vector((sx * a.x, a.y + 0.025, -1.41)) + o * 0.385
+            ln = r.uniform(0.12, 0.22)
+            out.append(spray(b, (-Z + o * 0.28).normalized(), o, ln, ln * 0.38, 2, r, f"boot_lock_{side}_{k}", "L7_Buty",
+                             "fur_lock", side + "LowerLeg", slot="fur", tent=0.35, fwd=1.5))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# styles
+
+FUR_BROWN = ("#2E2119", (("#5B4432", 0.55), ("#6E543E", 0.3), ("#493627", 0.15)), "#A38B6C")
+FUR_ASH = ("#3A3D40", (("#6E7072", 0.55), ("#84857F", 0.3), ("#595B5E", 0.15)), "#B9B6AA")
+
+
+def styles():
+    M, MD, ML = dye()
+    coat_c, coat_d, coat_l = (OAT_D, "#5E5140", OAT_L) if swag() else (PETROL, PETROL_D, PETROL_L)
+    sc, sc2, sc3 = (ROWAN, OAT, "#5E2219") if swag() else (OCHRE, PETROL, OCHRE_D)
+    fr = FUR_ASH if swag() else FUR_BROWN
+    cap = U.lay_highlight_cap(0.90)
+    wear = U.lay_ash_dust(0.10, 11, 0.3, coat_l)
+    st = {}
+    st["shirt"] = dict(col=OAT_L, weave=0.04, slub=0.06, mottle=0.06, density=0.35, layers=[U.lay_linen_folds(0.22, 0.07)])
+    tr = [U.lay_sewn_seams((0.0,), 0.8, 1.08), U.lay_creases(4, 0.4, 25, 0.10), U.lay_hem_wear(0.4, 0.08, 29)]
+    for s in ("Left", "Right"):
+        st["trousers_" + s] = dict(col="#4A3E33", weave=0.05, weave_period=0.028, diag=True, mottle=0.07, density=0.7,
+                                   layers=tr)
+    st["coat_torso"] = dict(col=coat_c, weave=0.02, mottle=0.08, fold_amount=0.12, layers=[
+        lay_quilt(0.19, coat_l), wear, U.lay_band("edges", 0.05, coat_d, OCHRE, motif="dots", motif_col=OCHRE,
+                                                  spacing=0.07, motif_size=0.2, lines=1),
+        lay_toggles((0.16, 0.34, 0.52, 0.70)), cap])
+    st["coat_skirt"] = dict(col=coat_c, weave=0.02, mottle=0.08, fold_amount=0.28, ridge=0.5, layers=[
+        lay_quilt(0.21, coat_l), wear, U.lay_side_fold((-0.6, 0.6), top_frac=0.0),
+        U.lay_band("bottom", 0.13, coat_d, OCHRE, motif="diamonds", motif_col=OCHRE, spacing=0.15, offset=0.03,
+                   motif_size=0.30),
+        U.lay_band("edges", 0.06, coat_d, OCHRE, motif="dots", motif_col=OCHRE, spacing=0.08, motif_size=0.2, lines=1),
+        U.lay_hem_wear(0.4, 0.10, 43), cap])
+    st["lining_coat"] = dict(col=coat_d, weave=0.02, mottle=0.07, fold_amount=0.18, density=0.4, edge_light=0.0, layers=[])
+    st["sleeve"] = dict(col=coat_c, weave=0.02, mottle=0.08, fold_amount=0.30, ridge=0.5, layers=[
+        lay_quilt(0.17, coat_l), wear, U.lay_sewn_seams((0.0,), 0.76, 1.12), U.lay_creases(5, 0.35, 49, 0.12), cap])
+    st["cloak"] = dict(col=M, weave=0.03, slub=0.05, mottle=0.10, fold_amount=0.34, relief=0.5, ridge=0.55, layers=[
+        U.lay_linen_folds(0.42, 0.08), U.lay_ash_dust(0.10, 55, 0.3, ML), U.lay_creases(10, 0.6, 57, 0.14),
+        U.lay_sewn_seams((-0.62, -0.2, 0.2, 0.62), 0.74, 1.12),
+        lay_firs(MD, ML, 0.24, seed=5),
+        U.lay_band("bottom", 0.13, MD, ML, motif="diamonds", motif_col=ML, spacing=0.15, offset=0.04, motif_size=0.30),
+        U.lay_band("bottom", 0.018, OCHRE, OCHRE, motif="dots", motif_col=OCHRE, lines=0, spacing=1, offset=0.185),
+        U.lay_band("edges", 0.075, MD, ML, motif="diamonds", motif_col=ML, spacing=0.12, motif_size=0.26, lines=2),
+        U.lay_band("edges", 0.014, OCHRE, OCHRE, motif="dots", motif_col=OCHRE, lines=0, spacing=1, offset=0.085),
+        U.lay_hem_wear(0.5, 0.12, 59), U.lay_band_shadows([(0.04, 0.20)], edges=0.10), cap])
+    st["lining_cloak"] = dict(col=fr[1][0][0], weave=0.0, mottle=0.1, fold_amount=0.18, edge_light=0.0, layers=[
+        lay_fur(fr[0], fr[1], fr[1][1][0], size=(0.25, 0.4))])
+    for k in "abc":
+        st["sprig_" + k] = dict(col=SPRUCE, fold_amount=0, edge_light=0.0, density=2.2, layers=[
+            lay_sprig(0.42 if swag() else 0.22, ord(k))])
+    st["garland_core"] = dict(col=SPRUCE_D, fold_amount=0, edge_light=0.0, density=0.8, layers=[lay_needles()])
+    st["cone"] = dict(col="#6B4A2E", fold_amount=0, edge_light=0.0, density=2.0, layers=[lay_cone()])
+    st["berry"] = dict(col="#A83A22", weave=0, mottle=0.12, fold_amount=0, edge_light=0.4, density=1.5, layers=[])
+    st["bulb"] = dict(col="#FFB35C", weave=0, fold_amount=0, edge_light=0.0, density=1.5, layers=[lay_bulb()])
+    st["fur_collar"] = dict(col=fr[0], fold_amount=0, edge_light=0.0, density=1.1, layers=[lay_fur(*fr, along="u")])
+    st["fur_lock"] = dict(col=fr[0], fold_amount=0, edge_light=0.0, density=0.7, layers=[
+        lay_fur(*fr, size=(0.2, 0.4), flip=True)])
+    st["cuff_fur"] = dict(col=fr[0], fold_amount=0, edge_light=0.0, density=1.0, layers=[lay_fur(*fr, along="u",
+                                                                                              size=(0.10, 0.18))])
+    st["belt"] = dict(kind="leather", col=LEATHER, layers=[U.lay_scuffs(0.10, 69)])
+    st["pouch"] = dict(kind="leather", col=LEATHER_L, layers=[U.lay_scuffs(0.14, 75)])
+    st["pouch_flap"] = dict(kind="leather", col=LEATHER, layers=[U.lay_scuffs(0.14, 77)])
+    st["mitten"] = dict(kind="leather", col="#6A4A33", density=1.2, layers=[
+        U.lay_scuffs(0.14, 78), U.lay_sewn_seams((-0.5, 0.0, 0.5), 0.7, 1.15)])
+    st["boot"] = dict(kind="leather", col=LEATHER, layers=[U.lay_scuffs(0.14, 79)])
+    st["boot_shaft"] = dict(col="#6B6152" if not swag() else "#54504A", weave=0.0, mottle=0.12, fold_amount=0, layers=[
+        U.lay_scuffs(0.12, 81), U.lay_creases(4, 0.25, 83, 0.12), U.lay_lacing(0.04, 0.62, 0.10, OCHRE, n=6, eyelet=BRASS,
+                                                                              cord=0.014),
+        U.lay_sewn_seams((-0.35, 0.35), 0.72, 1.12)])
+    for k, c in (("lace", OCHRE), ("cord", OCHRE_D), ("fringe", sc)):
+        st[k] = dict(col=c, weave=0.0, mottle=0.08, fold_amount=0, layers=[])
+    st["scarf_loop"] = dict(col=sc, weave=0, mottle=0.08, fold_amount=0, density=1.2, layers=[
+        lay_knit([(0.12, 0.20, sc2), (0.45, 0.53, sc2), (0.78, 0.86, sc2)], 0.055)])
+    st["scarf_end"] = dict(col=sc, weave=0, mottle=0.08, fold_amount=0, density=1.2, layers=[
+        lay_knit([(0.05, 0.13, sc2), (0.17, 0.21, sc3), (0.25, 0.33, sc2)], 0.05)])
+    st["scarf_back"] = dict(col=sc3, weave=0.04, mottle=0.08, fold_amount=0, density=0.4, layers=[])
+    st["brass"] = dict(kind="brass", col=BRASS, patina=0.18)
+    st["brooch"] = dict(kind="brass", col=BRASS_L, patina=0.2, density=1.6)
+    st["bell"] = dict(kind="brass", col="#C79A4B", patina=0.10, density=1.6, layers=[
+        lambda cv: cv.mul((1 - 0.65 * np.exp(-((cv.V - 0.42) / 0.035) ** 2)
+                           - 0.6 * ((np.abs((cv.U * 2) % 1 - 0.5) < 0.05) & (cv.V < 0.40))).astype(np.float32))])
+    st["chainlinks"] = dict(kind="brass", col=BRASS, patina=0.08, engrave=U.engrave_links(), density=0.6)
+    st["wood_star"] = dict(col="#9A6F43", weave=0, mottle=0.12, fold_amount=0, edge_light=0.35, density=1.6, layers=[
+        U.lay_lines_v(0.02, "#6E4C2C", 0.004)])
+    return st
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+
+def outfit(body):
+    hb = K.head_bvh(body)
+    pcs = shirt() + coat()
+    ml, lights = mantle_layer(hb)
+    pcs += ml + brooch(ml[0]) + belt() + scarf(hb) + mittens() + boots()
+    for p in pcs:
+        if p.kind == "grid":
+            p.measure()
+    return pcs, lights
+
+
+def cull_backfaces(mats):
+    """Roblox draws front faces only: the renders must too."""
+    for m in mats.values():
+        nt = m.node_tree
+        out = nt.nodes["Material Output"]
+        geo, mix, tr = (nt.nodes.new("ShaderNode" + n) for n in ("NewGeometry", "MixShader", "BsdfTransparent"))
+        nt.links.new(geo.outputs["Backfacing"], mix.inputs[0])
+        nt.links.new(nt.nodes["Principled BSDF"].outputs[0], mix.inputs[1])
+        nt.links.new(tr.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+TITLES = {
+    "v1a": "Zimowe Swieto v1a - owsiana peleryna, girlanda na skos z lewego barku poza prawy brzeg, brazowe futro",
+    "v1b": "Zimowe Swieto v1b - peleryna zmierzch, girlanda zwisajaca przez oba barki, koniec po lewym brzegu",
+}
+
+
+def build_variant(variant, templates, out, render=True, fast=False, check=True):
+    global VARIANT
+    VARIANT = variant
+    U.VARIANT = "v2"
+    G.ROW_UNIFORM = True
+    lclib.clear()
+    body = cialo_b.build(templates)
+    pcs, lights = outfit(body)
+    sty = styles()
+    K.SLOT_PROPS["leather"] = (0.68, 0.0, 0.0, 0.0)
+    K.SLOT_PROPS["silk"] = (0.8, 0.0, 0.0, 0.0)
+    K.SLOT_PROPS["fur"] = (0.95, 0.0, 0.10, 0.0)
+    K.CFG.update({"bg": dye()[1], "shadow_prefixes": ("chain_", "brooch", "belt_bell", "wood_star", "pouch", "scarf_end"),
+                  "shadow_rims": (), "receivers": ("L1_Spodnia", "L2_Kaftan", "L3_Plaszcz", "L4_Pas"),
+                  "glow": [], "glow_col": (1.0, 0.62, 0.30),
+                  "title_roblox": f"Zimowe Swieto {variant} - tylko mapy Roblox (kolor, normal, MR): bez emisji i Neonow"})
+    K.EMISSION = 3.0  # what the Neon beads over the painted drops give in the game; roblox_render turns it off
+    for p in pcs:
+        p.dens = sty[p.style].get("density", 1.0)
+        if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W:
+            p.dens *= 0.4
+    density = G.pack(pcs, ATLAS, mode="guillotine", pad=4, fill=0.03)
+    albedo, height = K.paint_atlas(pcs, sty, density)
+    mx = albedo.max(axis=2, keepdims=True)
+    albedo = albedo * np.where(mx > 0.92, (0.92 + (mx - 0.92) * 0.3) / np.maximum(mx, 1e-4), 1.0)
+    os.makedirs(out, exist_ok=True)
+    atlas_img = K.to_image("zs_albedo", albedo)
+    ao_img = bpy.data.images.new("zs_ao", ATLAS, ATLAS, alpha=False)
+    ao_img.colorspace_settings.name = "Non-Color"
+    layers = {}
+    for p in pcs:
+        layers.setdefault(p.layer, []).append(p)
+    npath = os.path.join(out, f"{variant}_normal.png")
+    Image.fromarray((np.clip(K.normal_map(height, 5.0), 0, 1) * 255).astype(np.uint8), "RGB").save(npath)
+    nrm = bpy.data.images.load(npath)
+    nrm.colorspace_settings.name = "Non-Color"
+    mr_img = bpy.data.images.new("zs_mr", 8, 8)
+    em_img = bpy.data.images.new("zs_em", 8, 8)
+    mats = K.make_layer_materials(sorted(layers), atlas_img, mr_img, em_img, ao_img, nrm)
+    objs, tris = [], {}
+    for ln in sorted(layers):
+        ob, t = G.make_object(ln, layers[ln], ATLAS, K.SLOTS, [mats[ln]], body.arm)
+        objs.append(ob)
+        tris[ln] = t
+    total = sum(tris.values())
+    print(f"[{variant}] triangles {tris} total {total}  density {density:.1f}")
+    mr, em = K.property_maps(pcs, objs)
+    mrpath, empath = os.path.join(out, f"{variant}_mr.png"), os.path.join(out, "_em.png")
+    Image.fromarray((mr * 255).astype(np.uint8), "RGB").save(mrpath)
+    Image.fromarray((em * 255).astype(np.uint8), "L").convert("RGB").save(empath)
+    em_c = albedo * np.asarray(Image.open(empath).convert("L").resize((ATLAS, ATLAS)), np.float32)[..., None] / 255.0
+    em_all = K.to_image("zs_emc", em_c)
+    for m in mats.values():
+        for n in m.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image is mr_img:
+                n.image = bpy.data.images.load(mrpath, check_existing=True)
+                n.image.colorspace_settings.name = "Non-Color"
+            elif n.type == "TEX_IMAGE" and n.image is em_img:
+                n.image = em_all
+    clip = K.check_clipping(body, objs) if check else {}
+    K.bake_ao(objs, ao_img, 12 if fast else 32)
+    ao = K.read_image(ao_img)[..., 0]
+    aoa = np.where(ao < 0.999, ao, 1.0)
+    shade = 0.58 + 0.42 * np.clip(K.blur(aoa, 1.2), 0, 1) ** 0.9
+    for p in pcs:
+        lite = p.slot in ("linen", "fur") and not p.name.startswith("garland")
+        for rect, k in ((p.rect, lite), (p.rect_in, True)):
+            if rect is not None and k:
+                x, y, w, h = [int(v) for v in rect]
+                sl = (slice(max(0, y - 4), y + h + 4), slice(max(0, x - 4), x + w + 4))
+                shade[sl] = 0.74 + 0.26 * np.clip(K.blur(aoa[sl], 2.0), 0, 1) ** 0.8
+        if p.style in ("bulb", "sprig_a", "sprig_b", "sprig_c"):  # shared texels: the bake would write one part's AO on all
+            x, y, w, h = [int(v) for v in p.rect]
+            shade[max(0, y - 4):y + h + 4, max(0, x - 4):x + w + 4] = 1.0
+    final = albedo * shade[..., None] * (1 - K.contact_shadows(pcs, objs, density))[..., None]
+    apath = os.path.join(out, f"{variant}_atlas.png")
+    Image.fromarray((np.clip(final, 0, 1) * 255).astype(np.uint8), "RGB").save(apath)
+    atlas2 = bpy.data.images.load(apath)
+    for m in mats.values():
+        for n in list(m.node_tree.nodes):
+            if n.type == "TEX_IMAGE" and n.image is atlas_img:
+                n.image = atlas2
+            elif n.type == "TEX_IMAGE" and n.image is ao_img:
+                m.node_tree.nodes.remove(n)
+    # the dye mask: white = the cloak's cloth (its trim, embroidery and berries keep their colour: near the main hue)
+    mask = np.zeros((ATLAS, ATLAS), np.float32)
+    M, MD, ML = (P.hexf(c) for c in dye())
+    for p in pcs:
+        if p.style == "cloak":
+            x, y, w, h = [int(v) for v in p.rect]
+            a = albedo[y:y + h, x:x + w]
+            chroma = a / np.maximum(a.sum(axis=2, keepdims=True), 1e-3)
+            dist = np.min([np.abs(chroma - c / c.sum()).sum(axis=2) for c in (M, MD, ML)], axis=0)
+            mask[y:y + h, x:x + w] = np.clip(1.6 - dist / 0.07, 0, 1)
+    Image.fromarray((mask * 255).astype(np.uint8), "L").save(os.path.join(out, f"{variant}_maska.png"))
+    glb = os.path.join(out, f"{variant}_zimowe_swieto.glb")
+    bpy.ops.object.select_all(action="DESELECT")
+    for name, ob in body.parts.items():
+        if name != "Head":
+            ob.select_set(True)
+    for ob in objs + [body.arm]:
+        ob.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_animations=False)
+    os.remove(empath)
+    cull_backfaces(mats)
+    res = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs],
+           "widths": K.silhouette_widths(objs), "widths_trunk": U.trunk_widths(objs),
+           "lights": [{"poz": [round(c, 3) for c in q], "wagi": {b: round(v, 2) for b, v in w.items() if v > 0.02}}
+                      for q, w in lights],
+           "clip": {pose: sum(v for k, v in clip.items() if k[0] == pose) for pose in ("rest", "walk", "run")},
+           "clip_pieces": {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in clip.items()}}
+    if not render:
+        return res
+    K.sheet_render(body, out, f"{variant}_widoki.png", TITLES.get(variant, f"Zimowe Swieto {variant}"))
+    K.closeup_render(out, f"{variant}_zblizenie_tyl.png", 160.0, Vector((0, 0.2, 0.75)), 9.0)
+    if not os.environ.get("ZS_QUICK"):
+        K.closeup_render(out, f"{variant}_zblizenie.png")
+        K.closeup_render(out, f"{variant}_zblizenie_girlanda.png", 150.0, Vector((0, 0.4, 1.2)), 5.2)
+    K.player_render(body, out, f"{variant}_kamera_gracza.png", 160.0, "kamera gracza: zza plecow, 35 st., 35 studow, chod")
+    if os.environ.get("ZS_QUICK"):
+        return res
+    K.player_render(body, out, f"{variant}_kamera_przod.png", -30.0, "kamera gracza: z przodu, 35 st., 35 studow, chod")
+    sliders_render(body, objs, out, f"{variant}_suwaki.png")
+    K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
+    return res
+
+
+def sliders_render(body, objs, out, name):
+    """Body sliders width 1.1 / depth 1.2: the layers follow the cage (all of them scaled the same way), so anything
+    in the cloak's layer stays on the cloak; rows: 1.0/1.0 and 1.1/1.2, back, 3/4 back, side."""
+    import mathutils
+    sc = bpy.context.scene
+    cam = K.setup_scene((340, 500), 28)
+    root = bpy.data.objects.new("sliders", None)
+    lclib.link(root)
+    ob_all = [o for o in bpy.data.objects if o.type in ("MESH", "ARMATURE") and o.parent is None]
+    for o in ob_all:
+        o.parent = root
+    tmp = os.path.join(out, "_t.png")
+    ims = []
+    for sx, sy, lab in ((1, 1, "1,0 / 1,0"), (1.1, 1.2, "szer. 1,1 / gl. 1,2")):
+        root.scale = mathutils.Vector((sx, sy, 1))
+        bpy.context.view_layer.update()
+        for yaw, vn in ((180, "tyl"), (140, "3/4 tyl"), (90, "bok"), (-35, "3/4")):
+            y = math.radians(yaw)
+            d = Vector((math.sin(y), -math.cos(y), 0.18)).normalized()
+            cam.location = Vector((0, 0, 0.65)) + d * 12
+            cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+            ims.append(K.label(K.render_to(tmp), lab + " " + vn))
+    root.scale = (1, 1, 1)
+    for o in ob_all:
+        o.parent = None
+    bpy.data.objects.remove(root)
+    sheet = Image.new("RGB", (340 * 4, 1000))
+    for i, im in enumerate(ims):
+        sheet.paste(im, (i % 4 * 340, i // 4 * 500))
+    sheet.save(os.path.join(out, name))
+    del sc
+
+
+def measurements(v, r):
+    def n(pre):
+        return sum(1 for q in r["pieces"] if q.startswith(pre))
+    return {"rzecz": "postac.zimowe_swieto", "wersja": v, "cialo": "postac.cialo_b v3", "trojkaty_warstwy": r["tris"],
+            "trojkaty_razem": r["total"], "limity": {"stroj": 11700, "warstwa": 4000},
+            "w_limicie": r["total"] <= 11700 and max(r["tris"].values()) <= 4000,
+            "materialy": ["welna plaszcza", "pikowany kaftan", "futro", "skora", "mosiadz", "swierk", "dzianina szala"],
+            "akcesoria": {"girlanda": 1, "galazki": sum("_sprig_" in q for q in r["pieces"]),
+                          "szyszki": sum("_cone_" in q for q in r["pieces"]),
+                          "jarzebina": sum("_berry_" in q for q in r["pieces"]),
+                          "swiatelka": len(r["lights"]), "dzwoneczki": sum("_bell_" in q for q in r["pieces"]),
+                          "szal": 1, "rekawice": 2, "zapinka z lancuszkiem": 1, "pas z klamra": 1, "sakwa": n(("pouch",)) // 2,
+                          "drewniana gwiazda": 1},
+            "barwienia": {k: list(c) for k, c in DYES.items()}, "neon": r["lights"],
+            "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": f"{v}_maska.png"},
+            "szerokosci_studs": r["widths"], "szerokosci_bez_rak_studs": r["widths_trunk"],
+            "gestosc_tekseli_px_na_stud": round(r["density"], 1),
+            "przebicia": dict(r["clip"], elementy=r["clip_pieces"],
+                              metoda="wierzcholki stroju w ciele glebiej niz 0.012 (rest, walk, run)")}
+
+
+def main():
+    global DYE
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--templates", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--variant", default=LAST)
+    ap.add_argument("--dye", choices=sorted(DYES))
+    ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--fast", action="store_true")
+    args = ap.parse_args()
+    DYE = args.dye
+    r = build_variant(args.variant, args.templates.rstrip("/") + "/", args.out, not args.no_render, args.fast)
+    print({k: r[k] for k in r if k not in ("pieces", "lights")})
+    with open(os.path.join(args.out, f"{args.variant}_pomiary.json"), "w", encoding="utf-8") as fh:
+        json.dump(measurements(args.variant, r), fh, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
