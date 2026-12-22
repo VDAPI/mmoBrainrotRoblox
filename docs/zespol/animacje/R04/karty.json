@@ -1,0 +1,229 @@
+{
+ "id": "animacje-R04",
+ "tytul": "Tarcza, deszcz strzał i kula ognia",
+ "data": "2026-12-22",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.shieldSweep",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Zamach Tarczą",
+   "opis": "A: szeroki, płaski zamach tarczą w lewo, jak zamykane drzwi. B: tarcza zagarnia z przysiadu skosem w górę.",
+   "zmiana": "Tarcza stoi płasko do przeciwnika i to ona gra główną rolę, a miecz nie przelatuje już przed twarzą.",
+   "gdzie": "Miecz z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldSweep@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldSweep@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldSweep.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.sunder",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Rozbicie",
+   "opis": "A: miecz pada z góry w bark celu, potem całe ciało zrywa płytę pancerza. B: długie, niskie pchnięcie oburącz i wydarcie ostrza w bok.",
+   "zmiana": "Cios trafia w przeciwnika, a nie w ziemię, i widać osobny moment zrywania pancerza.",
+   "gdzie": "Miecz dwuręczny.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sunder@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sunder@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sunder.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.arrowRain",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Deszcz Strzał",
+   "opis": "A: krok w tył, sięgnięcie do kołczanu i szeroki strzał w niebo. B: łuk uniesiony nad czoło, wykop nogi i tupnięcie, gdy strzały spadają.",
+   "zmiana": "Łuk celuje w górę przed siebie. Wcześniej strzały poleciałyby za plecy.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arrowRain@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arrowRain@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arrowRain.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arrowRain@v1a_kusza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arrowRain@v1b_kusza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.huntersMark",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Znak Łowcy",
+   "opis": "A: dłoń przy oku, spojrzenie posłane wzdłuż ręki i krótkie skinienie. B: dłoń zatacza koło jak celownik i przybija znak do celu.",
+   "zmiana": "Znak daje wolna ręka, a broń spokojnie czeka nisko.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/huntersMark@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/huntersMark@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/huntersMark.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/huntersMark@v1a_kusza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/huntersMark@v1b_kusza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.radiance",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Światłość",
+   "opis": "A: skulenie nad światłem i nagły wyprost z bronią w niebie. B: szeroki zamach dookoła siebie, jak siewca.",
+   "zmiana": "Berło nie celuje już za plecy, a nogi pracują razem z rękami.",
+   "gdzie": "Berło lub buława, osobny wariant dla Kostura Świętego.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/radiance@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/radiance@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/radiance.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/radiance@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/radiance@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.fireball",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Kula Ognia",
+   "opis": "A: kula rośnie w lewej dłoni i leci od dołu całym ciałem, jak ciężki kamień. B: broń nabiera ognia przy ziemi i wybija kulę w górę, a odrzut cofa maga.",
+   "zmiana": "Widać ciężar kuli: zbieranie, wyrzut od nóg i skutek po rzucie.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fireball@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fireball@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fireball.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fireball@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fireball@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}
