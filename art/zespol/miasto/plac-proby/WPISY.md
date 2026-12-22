@@ -115,3 +115,51 @@ i góry są tylko w scenie renderu (nie w GLB).
   piasku przykrywała rów), deski ścian rowu dochodzą do poziomu piasku.
 - Rendery jaśniejsze (ekspozycja 1.45, słońce ×1.5, wyższe). `v4_c1.png` manekiny z ok. 30 studów (od wejścia),
   `v4_c2.png` stojaki z wejścia.
+
+## v5 „Duży plac” (`v5.glb`, na bazie v4, ocena właściciela v4 = 33 z notatką „Większa”)
+- **10 602 trójkąty** (limit 11 000), 42 siatki, 0 świateł; Neon tylko w 2 koszach ognia (`ogien`, `zar_ciemny`).
+  Źródło: `python3 art/zespol/miasto/plac-proby/build.py --version 5 [--render 1,2,3,c1,c2] [--samples 24]`,
+  montaż `--version 5 --karta`. v1–v4 budują się bez zmian (v4 nadal 6 981).
+- **Wymiary.** Plac 48 × 44 (x −24..24, y −22..22 w Blenderze), murki i palisada na zewnątrz. Obwiednia GLB (Y w górę):
+  x −25.0..25.0, y −0.90..19.04 (gałki chorągwi na masztach), z −24.44..23.73 (z = −y Blendera; brama z przodu na
+  z ≈ +23.7, palisada z tyłu na z ≈ −24.4; osie i eksport jak w v1–v4) → **50.0 × 19.9 × 48.2 studa**.
+- **Pivot** (0, 0, 0) = środek placu na poziomie piasku. Środek obwiedni w pionie 9.07 → **w Roblox przesuń o −9.07
+  w Y**, żeby piasek był na 0 (v4: −5.0; v5 jest wyższy przez maszty 15.5 i wieżyczki ~16.3).
+- Wejście od koszar (front, −Y Blendera): brama między kamiennymi filarami (±6.2), **prześwit 10.6** (między
+  kapturami filarów), chorągwie na filarach powiewają nad bramą (z dala od wieżyczek). Ścieżka z płyt (szer. 2.6) od
+  bramy do schodów podestu.
+- **Dwie wieżyczki strażnicze** przy bramie (±10.2, −19.4): zamknięty, lekko zwężający się pień z desek w dwóch tonach
+  na 4 słupach z kamiennymi stopami (bez zastrzałów, więc z żadnej strony nie ma „X”), drzwi od placu, wąska pionowa
+  szczelina z przodu, wysunięta platforma 5.1 × 5.1 na legarach z pełnym przedpiersiem i tarczą herbową (krokiew /
+  w słup), 4 słupki dachu, stromy czerwony dach namiotowy (`dachowka` #8A3E2C), złota gałka i krótki proporzec
+  wzdłuż drzewca. Platforma na z 8.6–9.9, szczyt dachu ~15.75.
+- **Podest pojedynków**: ośmiokąt, środek (0, 4.6), R 9.6 (17.7 między ścianami, 19.2 między narożami), **wys. 2.2**,
+  trzy warstwy bloków (dolna ciemny cokół), wieniec płyt, piasek; **4 stopnie** od bramy (do y −8.07); lina na 8
+  słupkach na wieńcu, otwarta nad schodami.
+- **Widownia**: ławy na 2 poziomach za podestem: środkowa trybuna 15 szer. (front y 15.4, głęb. 4.4) i dwa skrzydła
+  5.6 szer. pod kątem ±36° (środki ±10.9, 12.6). Rząd 1 ławy na ziemi (siedzisko 0.95), rząd 2 na pomoście 1.5
+  (siedzisko 2.45), poręcz z tyłu na słupkach, stopnie z desek na końcach.
+- **Tor przeszkód** (zachód, piasek x −23..−14.2, y −20.2..20.4): 3 płotki z bali (y −18, −14.6, −11.2, szer. 4.2),
+  4 pieńki, rów x −19.6..−17.4, y −1..11, gł. 0.6 z balem równoważni na kozłach (y −2..12), ścianka do wspinaczki
+  5.6 × 3.8 (y 16).
+- **Pas szarży** (wschód, piasek x 13.6..23.4, y −20.4..−2.4): **4 kwintany** jak v4 (słup kończy się pod ramieniem
+  na obrotnicy, ramię leży na czopie, tarcza na krótkim końcu, worek leży na długim; bez krzyża), na (16, −17),
+  (21, −13.4), (16, −9.6), (21, −5.8), różne obroty, ramię na z 4.6–5.4.
+- **8 manekinów-snopków** w dwóch rzędach (x 15.8: y 1.2 / 4.3 / 7.4 / 10.5; x 20.6: y 2.7 / 5.8 / 8.9 / 12.0),
+  twarzą na zachód (do podestu); jak v4 (snopek na palu z trójnogiem, ramiona-snopki w dół, hełm bez ronda), w v5
+  6-boczne dla budżetu; 4 z gładkim tabardem.
+- **Tarcze do łuku / rzutów**: 3 przy palisadzie (x 14.8 / 18.4 / 22.0, y 19.4): dwie okrągłe słomiane, jedna
+  deskowa, malowane koncentryczne pierścienie, na sztalugach; linia rzutu = bal na ziemi (y ≈ 15.5).
+- **4 wysokie maszty** z dużymi chorągwiami (15.5 wys., płat 3.4 × 6.0, przytroczony wzdłuż drzewca, bez ramienia):
+  (±12.2, −3.4), (±12.6, 8.6).
+- Stojaki z mieczami OSTRZEM W GÓRĘ przy ścieżce: (−5.0, −14.0) +35° i (5.0, −14.6) −35°, po 5 mieczy.
+- Kosze ognia przy schodach podestu: (±5.6, −7.47), płomień z ≈ 4.4 (osie Blendera; opcjonalne PointLight w grze →
+  Roblox (x, z, −y) względem pivota).
+- Palisada z tyłu (y 22.1, 40 pali, wys. ~7.2): w v5 poziome żerdzie są po ZEWNĘTRZNEJ stronie, więc od środka nie
+  przecinają tarcz ani masztów; 8 tarcz herbowych (tylko podziały) na z 4.9–5.25.
+- Bez krzyży (sprawdzone zbliżenia: wieżyczki z przodu i z boku, kwintany od strony szarży, palisada z tarczami,
+  manekiny, tarcze strzeleckie), nic jak szubienica, bez krwi.
+- Rendery: Cycles 24 próbki + OIDN, ekspozycja jak v4, w v5 dodatkowo słabe słońce-wypełnienie bez cienia (tylko w
+  scenie renderu), żeby cień pod wieżyczką nie wyglądał jak dziura. `v5_1` 3/4 z przodu z wysoka, `v5_2` z kamery gry
+  od przodu-wschodu, `v5_3` od bramy na wysokości oczu, `v5_c1` kwintany i manekiny, `v5_c2` widownia, tarcze
+  strzeleckie i palisada.
