@@ -2,7 +2,7 @@
 (tools/postac/cialo_b.py).
 
 Signature (read from the player's camera, behind and above): a battered wide hat, its brim asymmetric (one side turned
-up and pinned with a compass-rose brooch, the other broken down with a hard crease, a torn and sewn edge), the band
+up and pinned with a round pilgrim badge, the other broken down with a hard crease, a torn and sewn edge), the band
 full of keepsakes from the road and its loose ends falling over the brim; under it a long dusty travelling coat (a
 short shoulder cape with the road stitched on it, a back vent, coat tails that go with the legs). It must not read as
 the Pielgrzym (hood on the back, staff and gourd, sun wheel) nor as a wizard's hat: the crown is low and pinched.
@@ -20,7 +20,10 @@ Versions:
   v1a  petrol coat, ochre scarf and lining, tobacco felt hat with the right side turned up
   v1b  slate coat, rust lining, a two-tier cape, a pale straw hat with a frayed edge and the brim broken on both sides
   v2   v1a + a crooked, sagging crown, the brim torn and sewn, the road on the cape bigger, a dustier coat, pockets
-  v3   (default) v2 + the shirt no longer through the sleeves, the straps and the pockets lying on the coat
+  v3   v2 + the shirt no longer through the sleeves, the straps and the pockets lying on the coat
+  v4   (default) less of a cowboy: a round domed crown with a shallow dent, darker and cooler felt, a round pilgrim
+       badge instead of the star, a brick ribbon; a smooth brim edge; the luggage on the back (the roll bent round the
+       waist, a longer map tube slung aslant); a flat, folded scarf in a calmer ochre; a narrower vent
 
 The dye: only the coat, its cuffs and the cape take the main colour (vN_maska.png, white = dyed), DYES lists four.
 
@@ -52,17 +55,19 @@ import uczen_akademii as U  # noqa: E402
 from uczen_akademii import G, K, P, Piece, X, Y, Z, ss, interp, lerp  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v3"
+VARIANT = "v4"
 
 # --- palette ------------------------------------------------------------------------------------------------------
 DYES = {"morski (domyslny)": "#475B5C", "rdzawy": "#7A4630", "lesny": "#53603A", "grafit": "#4C4945"}
 MAIN = {"v1b": "#4C505B"}
-OCHRE = "#C48F3C"
-OCHRE_D = "#94692A"
-OCHRE_L = "#DDB061"
-FELT = "#7C5736"
-FELT_D = "#543822"
-FELT_L = "#A37A50"
+OCHRE = "#A8824A"
+OCHRE_D = "#7B5F33"
+OCHRE_L = "#C1A06B"
+FELT = "#584A41"
+FELT_D = "#393230"
+FELT_L = "#84766A"
+RIBBON = "#96503C"  # the hat's ribbon: its own shade, not the scarf's
+RIBBON_D = "#65342A"
 STRAW = "#CDB27A"
 STRAW_D = "#9C8150"
 STRAW_L = "#E3CE9C"
@@ -138,12 +143,12 @@ def brim_local(t, s):
         R -= 0.16 * tri(t, 150, 8) + 0.10 * up + 0.05 * tri(t, 62, 15)
     else:
         up = bump(t, 186, 58)
-        R = 1.24 + 0.12 * bump(t, 72, 62) + 0.024 * math.sin(math.radians(5 * t + 40)) - 0.24 * up
+        R = 1.24 + 0.12 * bump(t, 72, 62) + 0.024 * math.sin(math.radians(5 * t + 40)) - 0.22 * bump(t, 184, 92)
         z = 0.02 * s - 0.05 * s ** 2 + 0.62 * s ** 1.4 * up
         z -= 0.14 * s ** 2 * bump(t, 18, 55) + 0.06 * s ** 2 * bump(t, 92, 45) + 0.02 * s ** 2 * bump(t, -90, 45)
-        z -= 0.20 * s * tri(t, 48, 14)
-        z += 0.07 * s * tri(t, 70, 14)
-        R -= 0.25 * tri(t, 110, 8.0) + 0.06 * tri(t, 48, 14)
+        z -= 0.17 * s * bump(t, 48, 22)
+        z += 0.06 * s * bump(t, 72, 20)
+        R -= 0.22 * tri(t, 110, 8.0) + 0.04 * bump(t, 48, 22)
     a, b = math.cos(math.radians(t)), math.sin(math.radians(t))
     x0, y0 = G.se(math.radians(t), 0.655, 0.665, 2.7)
     r0 = math.hypot(x0, y0)
@@ -166,25 +171,25 @@ def brim_pt(t, s, lift=0.0):
 
 def crown_rows():
     zs = ([(-0.01, 0.660, 0.670), (0.12, 0.655, 0.662), (0.26, 0.640, 0.645), (0.36, 0.600, 0.600), (0.405, 0.480, 0.480), (0.40, 0.300, 0.300)] if straw() else
-          [(-0.01, 0.660, 0.670), (0.14, 0.648, 0.658), (0.34, 0.615, 0.628),
-           (0.50, 0.580, 0.600), (0.575, 0.450, 0.470), (0.52, 0.210, 0.240)])
+          [(0.13, 0.650, 0.660), (0.32, 0.625, 0.638), (0.47, 0.565, 0.580),
+           (0.575, 0.440, 0.455), (0.645, 0.235, 0.250)])
     rows = []
     for j, (z, a, b) in enumerate(zs):
         row = []
         top = j / (len(zs) - 1)
         for i in range(20):
             t = 90.0 + 360.0 * i / 20
-            x, y = G.se(math.radians(t), a, b, 2.7 if j < 3 else 2.3)
+            x, y = G.se(math.radians(t), a, b, 2.7 if j < 2 else 2.35 if j < 3 else 2.1)
             zz = z
             if not straw():
-                # slumped with age: one crooked dent on top, a deep punch at the back left, a pinch at the front
-                # right, the whole crown sagging back to the wearer's left (no tidy twin pinches: not a cowboy hat)
+                # slumped with age: a round dome with one shallow crooked dent, a soft push at the back left and the
+                # front right, the whole crown sagging back to the wearer's left (no tidy twin pinches: not a cowboy hat)
                 k = ss(0.35, 1.0, top)
-                zz -= 0.13 * k * math.exp(-(((x - 0.10) * 0.9 + (y + 0.05) * 0.35) / 0.20) ** 2)
-                for c, d in ((44, 0.17), (-135, 0.13), (125, 0.06)):
+                zz -= 0.050 * k * math.exp(-(((x - 0.10) * 0.9 + (y + 0.05) * 0.35) / 0.20) ** 2)
+                for c, d in ((44, 0.085), (-135, 0.06), (125, 0.03)):
                     q = 1.0 - d * ss(0.15, 0.75, top) * bump(t, c, 40)
                     x, y = x * q, y * q
-                zz += 0.09 * k * ss(0.2, -0.5, x) - 0.05 * k * ss(0.0, 0.5, y)
+                zz += 0.03 * k * ss(0.2, -0.5, x) - 0.03 * k * ss(0.0, 0.5, y)
                 x, y = x + 0.07 * top, y + 0.06 * top
             else:
                 zz -= 0.05 * ss(0.4, 1.0, top) * bump(t, 30, 70)
@@ -192,7 +197,7 @@ def crown_rows():
                 x, y = x * q, y * q
             row.append(hat_w(Vector((x, y, zz))))
         rows.append(row)
-    pole = hat_w(Vector((0, 0.02, 0.39) if straw() else (0.08, 0.05, 0.41)))
+    pole = hat_w(Vector((0, 0.02, 0.39) if straw() else (0.08, 0.06, 0.635)))
     return rows, pole
 
 
@@ -201,21 +206,22 @@ def hat():
     pcs = []
     slot = "linen"
     # the brim in two halves (each keeps the atlas' full width): the back 0..180, the front 180..360
-    extra = (62, 150, 160) if straw() else (48, 70, 102, 110, 118)
-    ang = [180.0 * i / 21 for i in range(22)]
+    extra = (62, 150, 160) if straw() else (102, 110, 118)
+    nb, nf = 33, 22  # even, fine steps: the edge must read as a curve
+    ang = [180.0 * i / nb for i in range(nb + 1)]
     for c in extra:
-        k = min(range(1, 21), key=lambda i: abs(ang[i] - c))
+        k = min(range(1, nb), key=lambda i: abs(ang[i] - c))
         ang[k] = float(c)
-    half = {"back": ang, "front": [180.0 + 180.0 * i / 13 for i in range(14)]}
+    half = {"back": ang, "front": [180.0 + 180.0 * i / nf for i in range(nf + 1)]}
     r = random.Random(17)
     for nm, an in half.items():
         rows = []
-        for s in (1.0, 0.78, 0.42, 0.0):
+        for s in (1.0, 0.60, 0.0):
             row = []
             for i, t in enumerate(an):
                 q = s
                 if s == 1.0 and 0 < i < len(an) - 1:
-                    q += r.uniform(-0.045, 0.03) if straw() else r.uniform(-0.016, 0.010)
+                    q += r.uniform(-0.045, 0.03) if straw() else r.uniform(-0.004, 0.003)
                 row.append(hat_w(brim_local(t, q)))
             rows.append(row)
         pcs.append(Piece("brim_" + nm, L, slot, "brim_" + nm, "Head", rows=rows, closed=False,
@@ -227,7 +233,7 @@ def hat():
     # the band: a folded strip of cloth, a knot at the back left, two loose ends over the brim and down
     hb = 0.02 if straw() else 0.0
     rows = []
-    for dz, dr in ((0.0, 0.006), (0.02, 0.040), (0.16, 0.036), (0.18, 0.006)):
+    for dz, dr in ((0.0, 0.040), (0.16, 0.036), (0.175, -0.035)):
         row = []
         for i in range(18):
             t = 90.0 + 360.0 * i / 18
@@ -264,18 +270,18 @@ def band_pt(t, z, out):
     return hat_w(Vector((x, y, z)))
 
 
-def disc(c, o, r, name, layer, wt, style, slot="metal", points=0, depth=0.022, dome=0.012, share=None):
+def disc(c, o, r, name, layer, wt, style, slot="metal", points=0, depth=0.022, dome=0.012, share=None, segs=8):
     if points:
         ol = G.star_outline(points, r, r * 0.45)
     else:
-        ol = [(r * math.cos(2 * math.pi * k / 8), r * math.sin(2 * math.pi * k / 8)) for k in range(8)]
+        ol = [(r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)) for k in range(segs)]
     v, f = G.prism(ol, depth, c, G.mat_look(o), dome=dome)
     return Piece(name, layer, slot, style, wt, verts=v, faces=f, inside=c, share=share)
 
 
 def keepsakes(hb):
-    """The band's keepsakes, each different: a tin star badge, an enamelled pilgrim-road token, a holed coin, a
-    folded ticket, a dried sprig, a key; the pinned side's compass-rose brooch; a long pheasant feather."""
+    """The band's keepsakes, each different: a tin badge with a leaf, an enamelled pilgrim-road token, a holed coin, a
+    folded ticket, a dried sprig, a key; the pinned side's round pilgrim badge (a shell); a long pheasant feather."""
     L = "L6_Kapelusz"
     pcs = []
     R = hat_rot()
@@ -284,8 +290,7 @@ def keepsakes(hb):
         return (R @ Vector((math.cos(math.radians(t)), math.sin(math.radians(t)), 0.1))).normalized()
     t0 = 0.0 if not straw() else 24.0
     z0 = 0.11 + hb
-    pcs.append(disc(band_pt(90 + t0, z0, 0.015), o_at(90 + t0), 0.105, "badge_tin", L, "Head", "badge_tin"))
-    pcs.append(disc(band_pt(90 + t0, z0, 0.035), o_at(90 + t0), 0.075, "badge_star", L, "Head", "tin", points=5))
+    pcs.append(disc(band_pt(90 + t0, z0, 0.015), o_at(90 + t0), 0.105, "badge_tin", L, "Head", "badge_tin", segs=10))
     pcs.append(disc(band_pt(112 + t0, z0 + 0.02, 0.015), o_at(112 + t0), 0.082, "badge_enamel", L, "Head", "enamel"))
     pcs.append(disc(band_pt(32 + t0 * 0.3, z0 - 0.01, 0.015), o_at(32 + t0 * 0.3), 0.078, "badge_coin", L, "Head", "coin"))
     # the ticket: a stiff folded paper tucked in the band, standing over it
@@ -306,9 +311,8 @@ def keepsakes(hb):
         if o.x > 0:
             o = -o
         c = c + o * 0.05
-    pcs.append(disc(c, o, 0.135, "brooch", L, "Head", "brooch_disc", depth=0.03, dome=0.0))
-    pcs.append(disc(c + o * 0.024, o, 0.125, "brooch_rose", L, "Head", "brass_plain", points=4, depth=0.014,
-                    dome=0.03))
+    pcs.append(disc(c, o, 0.150, "brooch_rim", L, "Head", "brass_plain", depth=0.026, dome=0.0, segs=12))
+    pcs.append(disc(c + o * 0.016, o, 0.122, "brooch", L, "Head", "brooch_disc", depth=0.018, dome=0.010, segs=12))
     # the feathers, tucked behind the band at the right back, sweeping back over the brim
     tf = 146.0 if not straw() else 52.0
     b = band_pt(tf, z0 - 0.04, 0.012)
@@ -401,7 +405,7 @@ CB = [0.830, 0.780, 0.715, 0.650, 0.592, 0.546, 0.512, 0.492, 0.480]
 CC = [0.10, 0.085, 0.06, 0.04, 0.028, 0.018, 0.01, 0.0, 0.0]
 C_AMP = [0.060, 0.050, 0.040, 0.030, 0.020, 0.012, 0.004, 0.0, 0.0]
 C_FRONT = [44.0, 42.0, 39.0, 36.0, 33.0, 30.0, 28.0, 26.0, 25.0]
-C_VENT = [11.0, 8.5, 6.0, 3.8, 1.6, 0.0, 0.0, 0.0, 0.0]
+C_VENT = [10.5, 7.4, 4.6, 2.5, 1.0, 0.0, 0.0, 0.0, 0.0]
 
 
 def coat_at(z):
@@ -544,9 +548,10 @@ def cape():
 def scarf(under):
     L = "L4_Peleryna"
     pcs = []
-    # two loose loops round the neck: flattened tubes, lumpy, the front one lower
-    for k, (a, b, z, tilt, ra, rz) in enumerate(((0.625, 0.520, 1.885, -0.05, 0.115, 0.105),
-                                                 (0.560, 0.470, 1.985, 0.05, 0.095, 0.085))):
+    # two loose loops round the neck: a flat wide wrap with two or three
+    # folds running round it, and a narrower turn over it, crossing it aslant
+    for k, (a, b, z, tilt, ra, rz) in enumerate(((0.622, 0.510, 1.880, -0.065, 0.074, 0.128),
+                                                 (0.570, 0.462, 1.985, 0.060, 0.058, 0.080))):
         rows = []
         n = 22
         r = random.Random(41 + k)
@@ -554,20 +559,30 @@ def scarf(under):
             t = math.radians(90 + 360.0 * i / n)
             c = Vector((math.cos(t) * a, 0.02 + math.sin(t) * b, z + tilt * -math.sin(t) + 0.02 * math.sin(3 * t + k)))
             o = Vector((math.cos(t), math.sin(t), 0))
-            m = 1 + 0.10 * math.sin(4 * t + 2 * k) + r.uniform(-0.06, 0.06)
-            rows.append([c + o * (math.cos(2 * math.pi * q / 8) * ra * m) + Z * (math.sin(2 * math.pi * q / 8) * rz * m)
-                         for q in range(8)])
+            m = 1 + 0.16 * math.sin(2 * t + 2.2 * k + 0.6) + 0.07 * math.sin(5 * t + k) + r.uniform(-0.05, 0.05)
+            row = []
+            for q in range(10):
+                a_ = 2 * math.pi * q / 10
+                # the folds: the outer face alternates ridge and groove, drifting along the wrap
+                g = 1 + 0.34 * max(0.0, math.cos(a_)) * math.sin(3.2 * a_ + 1.3 * math.sin(t + k) + 0.9)
+                row.append(c + o * (math.cos(a_) * ra * m * g + 0.03 * math.sin(a_) * -1) + Z * (math.sin(a_) * rz * m))
+            rows.append(row)
         rows.append([q.copy() for q in rows[0]])
         pcs.append(Piece(f"scarf_loop_{k}", L, "linen", "scarf_loop", "UpperTorso", rows=rows, closed=True,
                          uvmode="norm", inside=None))
         pcs[-1].inside = Vector((0, 0.02 + b, z + tilt * -1))
+    # the knot the tails hang from (it also hides the loops' seam)
+    c = Vector((-0.075, 0.565, 1.895))
+    v, f = G.rounded_box(c, (0.31, 0.15, 0.25), 0.055, Matrix.Rotation(math.radians(-9), 3, "Y") @ Matrix.Rotation(
+        math.radians(12), 3, "X"), 1)
+    pcs.append(Piece("scarf_knot", L, "linen", "scarf_knot", "UpperTorso", verts=v, faces=f, inside=c))
     bvh = K.grid_bvh(under)
 
     def cast(x, z, prev):
         h = bvh.ray_cast(Vector((x, 3.0, z)), -Y, 4.0)
         return h[0].y if h[0] is not None and h[0].y > 0.2 else prev
     # the tails down the back, lying on the cape, each a little twisted and of its own length
-    for k, (x0, x1, z1, w) in enumerate(((0.04, -0.07, 0.72, 0.150), (-0.14, -0.27, 1.02, 0.125))):
+    for k, (x0, x1, z1, w) in enumerate(((0.02, -0.12, 0.95, 0.150), (-0.18, -0.36, 1.13, 0.120))):
         n = 9 if k == 0 else 7
         rows = []
         prev = 0.6
@@ -600,35 +615,44 @@ def scarf(under):
 ROLL_Z = 0.40
 
 
-def luggage(under):
+def back_y(bvh, x, z, default=0.45):
+    h = bvh.ray_cast(Vector((x, 3, z)), -Y, 2.8)
+    return h[0].y if h[0] is not None else default
+
+
+def luggage(under, cape_, sleeves):
     L = "L5_Bagaz"
     pcs = []
     wl = K.w_fixed({"LowerTorso": 0.65, "UpperTorso": 0.35})
     r0 = 0.165
-    yc = on_coat(90, ROLL_Z).y + 0.035 + r0
+    coat_b = K.grid_bvh(under)
+
+    def roll_y(x):  # bent round the waist, pressed into the coat a little
+        return max(back_y(coat_b, x + e, ROLL_Z + dz) for e in (-0.05, 0.0, 0.05) for dz in (-0.10, 0.0, 0.10)) + r0 - 0.025
+    yc = roll_y(0.0)
     # the blanket roll: lumpy, pinched under its two straps
     rows, r = [], random.Random(7)
     xs = [-0.60, -0.585, -0.42, -0.30, -0.18, 0.0, 0.18, 0.30, 0.42, 0.585, 0.60]
     for k, x in enumerate(xs):
         rr = r0 * (0.80 if k in (0, 10) else 0.88 if k in (3, 7) else 1.0 + 0.05 * math.sin(k * 2.1))
-        c = Vector((x, yc + 0.02 * (abs(x) / 0.6) ** 2 * -1, ROLL_Z - 0.02 * math.cos(x * 2.4)))
+        c = Vector((x, roll_y(x), ROLL_Z - 0.02 * math.cos(x * 2.4)))
         rows.append([c + (Y * math.cos(2 * math.pi * i / 12) + Z * math.sin(2 * math.pi * i / 12)) *
                      rr * (1 + r.uniform(-0.03, 0.03)) for i in range(12)])
     pcs.append(Piece("roll", L, "linen", "roll", wl, rows=rows, closed=True, uvmode="norm",
                      inside=Vector((0, yc, ROLL_Z))))
     for s in (-1, 1):  # the ends: a spiral of the rolled blanket
-        c = Vector((s * 0.61, yc - 0.02, ROLL_Z))
+        c = Vector((s * 0.61, roll_y(s * 0.60), ROLL_Z))
         v, f = G.prism([(r0 * 0.84 * math.cos(2 * math.pi * i / 12), r0 * 0.84 * math.sin(2 * math.pi * i / 12))
                         for i in range(12)], 0.02, c, G.mat_look(X * s))
         pcs.append(Piece(f"roll_end_{s}", L, "linen", "roll_end", wl, verts=v, faces=f, inside=c, share="roll_end"))
         x = s * 0.30
         rows = []
         for dx, rr in ((-0.042, 0.150), (-0.040, 0.166), (0.040, 0.166), (0.042, 0.150)):
-            rows.append([Vector((x + dx, yc, ROLL_Z - 0.015)) + (Y * math.cos(2 * math.pi * i / 12) + Z * math.sin(
+            rows.append([Vector((x + dx, roll_y(x), ROLL_Z - 0.015)) + (Y * math.cos(2 * math.pi * i / 12) + Z * math.sin(
                 2 * math.pi * i / 12)) * rr for i in range(12)])
         pcs.append(Piece(f"roll_strap_{s}", L, "leather", "strap", wl, rows=rows, closed=True, uvmode="norm",
-                         inside=Vector((x, yc, ROLL_Z))))
-        c = Vector((x, yc + 0.172, ROLL_Z - 0.02))
+                         inside=Vector((x, roll_y(x), ROLL_Z))))
+        c = Vector((x, roll_y(x) + 0.172, ROLL_Z - 0.02))
         v, f = G.prism([(-0.05, -0.04), (0.05, -0.04), (0.05, 0.04), (-0.05, 0.04)], 0.018, c, G.mat_look(Y), dome=0.006)
         pcs.append(Piece(f"roll_buckle_{s}", L, "metal", "brass", wl, verts=v, faces=f, inside=c, share="roll_buckle"))
         # the shoulder strap from the roll up under the cape
@@ -643,28 +667,98 @@ def luggage(under):
         pcs.append(Piece(f"back_strap_{s}", L, "leather", "strap", U.torso_w, rows=rows, closed=False,
                          double={"thick": 0.012, "style": "strap", "slot": "leather", "density": 0.4},
                          inside=Vector((0, 0, 0.9))))
-    # the map tube on top of the roll (leaning, its left end past the waist), a rolled map tucked beside it
-    a, b = Vector((-0.50, yc + 0.02, 0.60)), Vector((0.80, yc + 0.03, 0.70))
+    # the map tube slung aslant over the small of the back: from the roll up past the left shoulder's outline (short,
+    # thick and brass-capped: not a staff), a rolled map strapped under it; it moves with the chest, like the cape
+    wt = K.w_fixed({"UpperTorso": 1.0})
+    floor = K.grid_bvh(under + sleeves)
+    back = K.grid_bvh(cape_)
+    r1 = 0.098
+    ends = [(-0.18, 0.700), (1.39, 1.535)]
+
+    def lie(p, q, rad, press=0.13):
+        """The straight line p-q strapped to the back: as close as the coat lets it, pressing the cape in."""
+        n, best = 14, None
+        ys = []
+        for k in range(n + 1):
+            x, z = lerp(p[0], q[0], k / n), lerp(p[1], q[1], k / n)
+            ys.append(max(max(back_y(back, x, z + dz, 0.0) - press, back_y(floor, x, z + dz, 0.0) + 0.05)
+                          for dz in (-rad, 0.0, rad)))
+        for u in range(36):  # the lower end no further out than the roll it rests on
+            y0 = 0.40 + u * 0.01
+            y1 = max(0.20, max((ys[k] - y0 * (1 - k / n)) / (k / n) for k in range(3, n + 1)))
+            if y0 < max(ys[:3]) or (best and y0 + y1 >= best[0]):
+                continue
+            best = (y0 + y1, y0, y1)
+        return (Vector((p[0], best[1] + rad, p[1])), Vector((q[0], best[2] + rad, q[1])))
+    a, b = lie(ends[0], ends[1], r1)
+    print("  tube", a, b, "length", round((b - a).length, 2), "slope", round(math.degrees(math.atan2(b.z - a.z, b.x - a.x)), 1))
     d = (b - a).normalized()
     ln = (b - a).length
-    r1 = 0.088
+    for p in cape_:  # the cape dented under the tube (its verts behind the tube's inner side pushed in)
+        for row in p.rows:
+            for q in row:
+                if q.y < 0.1:
+                    continue
+                k = max(-0.08, min(1.08, (q - a).dot(d) / ln))
+                c = a + d * ln * k
+                dist = math.hypot(q.x - c.x, q.z - c.z)
+                over = q.y - (c.y - r1 - 0.004)
+                if over > 0 and dist < 0.36:
+                    q.y -= over * ss(0.36, 0.14, dist)
+        p.measure()
+    back = K.grid_bvh(cape_)
     rows = G.lathe(a, d, [(r1, 0.0), (r1, ln * 0.33), (r1, ln * 0.66), (r1, ln)], 10)
-    pcs.append(Piece("tube", L, "leather", "tube_map", wl, rows=rows, closed=True, uvmode="norm", inside=a.lerp(b, 0.5)))
+    pcs.append(Piece("tube", L, "leather", "tube_map", wt, rows=rows, closed=True, uvmode="norm", inside=a.lerp(b, 0.5)))
     for k, (q, s) in enumerate(((a, -1), (b, 1))):
-        rows = G.lathe(q - d * s * 0.09, d * s, [(r1 + 0.002, 0.0), (r1 + 0.016, 0.008), (r1 + 0.016, 0.12),
-                                                 (r1 * 0.72, 0.15)], 10)
-        pcs.append(Piece(f"tube_cap_{k}", L, "metal", "brass", wl, rows=rows, closed=True, uvmode="norm",
-                         caps=(None, q + d * s * 0.066), share="tube_cap", inside=q))
-    a, b = Vector((-0.72, yc + 0.13, 0.555)), Vector((0.42, yc + 0.155, 0.60))
-    d = (b - a).normalized()
-    ln = (b - a).length
-    rows = G.lathe(a, d, [(0.058, 0.0), (0.060, ln * 0.5), (0.058, ln)], 8)
-    pcs.append(Piece("map_roll", L, "paper", "map_roll", wl, rows=rows, closed=True, uvmode="norm",
-                     caps=(a + d * 0.02, b - d * 0.02), inside=a.lerp(b, 0.5)))
+        rows = G.lathe(q - d * s * 0.09, d * s, [(r1 + 0.002, 0.0), (r1 + 0.018, 0.008), (r1 + 0.018, 0.13),
+                                                 (r1 * 0.72, 0.165)], 10)
+        pcs.append(Piece(f"tube_cap_{k}", L, "metal", "brass", wt, rows=rows, closed=True, uvmode="norm",
+                         caps=(None, q + d * s * 0.08), share="tube_cap", inside=q))
+    dn = Vector((d.z, 0, -d.x)).normalized()  # square to the tube, down along the back
+    m0, m1 = (a + d * ln * s + dn * 0.156 + Y * 0.02 for s in (0.17, 0.90))
+    dm = (m1 - m0).normalized()
+    lm = (m1 - m0).length
+    rows = G.lathe(m0, dm, [(0.054, 0.0), (0.056, lm * 0.5), (0.054, lm)], 8)
+    pcs.append(Piece("map_roll", L, "paper", "map_roll", wt, rows=rows, closed=True, uvmode="norm",
+                     caps=(m0 + dm * 0.02, m1 - dm * 0.02), inside=m0.lerp(m1, 0.5)))
+    for k, s in enumerate((0.30, 0.80)):  # two straps, each round the tube and the map together
+        c0 = a + d * ln * s
+        t_ = (c0 - m0).dot(dm)
+        c1 = m0 + dm * t_
+        up = (c0 - c1).normalized()
+        out = d.cross(up).normalized()
+        if out.y < 0:
+            out = -out
+        hull = [c0 + (up * math.cos(q) + out * math.sin(q)) * (r1 + 0.012) for q in (math.radians(v) for v in (-70, -25, 20, 65, 105))]
+        hull += [c1 + (-up * math.cos(q) + out * math.sin(q)) * 0.070 for q in (math.radians(v) for v in (80, 25, -40))]
+        rows = [[p + d * e for p in hull] for e in (-0.045, 0.045)]
+        mid = c0.lerp(c1, 0.4)
+        rows = [[p + (mid - p).normalized() * 0.02 - d * 0.002 for p in rows[0]]] + rows + [
+            [p + (mid - p).normalized() * 0.02 + d * 0.002 for p in rows[1]]]
+        pcs.append(Piece(f"tube_strap_{k}", L, "leather", "strap", wt, rows=rows, closed=True, uvmode="norm", inside=mid))
+        c = c0 + out * (r1 + 0.018)
+        v, f = G.prism([(-0.05, -0.04), (0.05, -0.04), (0.05, 0.04), (-0.05, 0.04)], 0.016, c, G.mat_look(out, up), dome=0.006)
+        pcs.append(Piece(f"tube_buckle_{k}", L, "metal", "brass", wt, verts=v, faces=f, inside=c, share="roll_buckle"))
+    # the sling: from the tube's upper strap over the left shoulder under the scarf; a tie down to the blanket roll
+    def ribbon(name, rows):
+        pcs.append(Piece(name, L, "linen", "strap_sling", wt, rows=rows, closed=False,
+                         double={"thick": 0.014, "style": "strap", "slot": "leather", "density": 0.4},
+                         inside=Vector((0, 0, 0.9))))
+    p0 = a + d * ln * 0.80
+    top = Vector((0.50, 0, 1.90))
+    sd = (top - Vector((p0.x, 0, p0.z))).cross(Y).normalized() * 0.052
+    rows = [[p0 + Y * 0.02 - sd, p0 + Y * 0.02 + sd]]
+    for k in range(1, 7):  # each edge cast on the cape
+        c = Vector((p0.x, 0, p0.z)).lerp(top, k / 6)
+        rows.append([Vector((q.x, back_y(back, q.x, q.z, rows[-1][i].y) + 0.03, q.z)) for i, q in enumerate((c - sd, c + sd))])
+    ribbon("tube_sling", rows)
+    p0 = a + d * ln * 0.30
+    ribbon("tube_tie", [[q - X * 0.045, q + X * 0.045] for q in (
+        p0 - Y * 0.02, Vector((0.30, p0.y - 0.10, 0.74)), Vector((0.30, roll_y(0.30) + 0.06, 0.52)))])
     # the satchel at the right of the back, hanging on the coat under the roll, a tin cup on its side
     t = 121.0
     o = U.outward(t)
-    c = on_coat(t, -0.08, 0.125)
+    c = on_coat(t, -0.08, 0.066)
     ws = K.w_fixed(panel_w("Right")(on_coat(t, 0.10)))
     rot = G.mat_look((o + Z * 0.04).normalized())
     v, f = G.rounded_box(c, (0.50, 0.18, 0.40), 0.05, rot, 2)
@@ -830,7 +924,7 @@ def lay_turnback(side, w, h, col, line):
         o = max(2, int(0.02 * cv.ppu))
 
         def shadow(d):
-            d.polygon([(x - side * o, y) for x, y in pts(1.10)], fill=(20, 18, 16, 130))
+            d.polygon([(x - side * o * 0.5, y) for x, y in pts(1.02)], fill=P.rgb8(P.hexf(pal()["main_d"])) + (150,))
         cv.overlay(shadow, relief=0.0)
 
         def draw(d):
@@ -904,14 +998,33 @@ def lay_sutures(su, sv0, sv1, col, n=6, w=0.055):
     return f
 
 
-def lay_knit(period=0.055, amount=0.16):
-    """A knitted rib: V stitches."""
+def lay_knit(period=0.055, amount=0.16, uneven=0.0, seed=71):
+    """A knitted rib: V stitches; `uneven`: hand-knitted, the stitches drift, swell and go slack in places."""
     def f(cv):
-        ph = cv.su / period
+        rng = np.random.default_rng(seed)
+        a = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.22), rng) * uneven
+        b = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.13), rng) * uneven
+        ph = (cv.su + 0.9 * period * a) / period
         fr = np.abs((ph - np.floor(ph)) - 0.5) * 2
-        s = np.sin(2 * math.pi * (cv.sv / (period * 0.8) + fr * 0.8))
-        cv.mul(1 + amount * (0.6 * s + 0.7 * (fr - 0.5)))
-        cv.hgt += (0.25 * s).astype(np.float32)
+        s = np.sin(2 * math.pi * ((cv.sv + 1.3 * period * b) / (period * 0.8) + fr * 0.8))
+        k = np.clip(1 + 0.9 * a, 0.25, 1.6)
+        cv.mul(1 + amount * k * (0.6 * s + 0.7 * (fr - 0.5)))
+        cv.hgt += (0.25 * s * k).astype(np.float32)
+    return f
+
+
+def lay_wrap_folds(folds, col, seed=73):
+    """Folds running along the wrap: soft wandering shadows (centre in U, depth), each with a lit lip."""
+    def f(cv):
+        r = random.Random(seed)
+        for c, dep in folds:
+            p, q = r.uniform(0, 6), r.uniform(0, 6)
+            mid = c + 0.045 * np.sin(cv.V * 7 + p) + 0.025 * np.sin(cv.V * 17 + q)
+            fade = np.clip(0.65 + 0.5 * np.sin(cv.V * 11 + q), 0.15, 1)
+            x = cv.U - mid
+            tint(cv, np.exp(-(x / 0.030) ** 2) * fade, col, dep)
+            cv.mul(1 + 0.13 * np.exp(-((x - 0.065) / 0.035) ** 2) * fade)
+            cv.hgt -= (0.9 * np.exp(-(x / 0.030) ** 2) * fade).astype(np.float32)
     return f
 
 
@@ -959,6 +1072,39 @@ def lay_enamel(ground, col):
         c = P.rgb8(P.hexf(col))
         d.line([(x - r * 0.6, y + r * 0.35), (x - r * 0.2, y - r * 0.35), (x + r * 0.1, y + r * 0.1),
                 (x + r * 0.3, y - r * 0.15), (x + r * 0.62, y + r * 0.35)], fill=c, width=max(2, int(r * 0.17)))
+    return U.cells(fn)
+
+
+def lay_shell(ground, col, line):
+    """The pilgrim badge: a pale scallop shell on dull enamel, a dotted rim."""
+    def fn(d, x, y, r):
+        g, c, ln = (P.rgb8(P.hexf(q)) for q in (ground, col, line))
+        d.ellipse((x - r * 0.97, y - r * 0.97, x + r * 0.97, y + r * 0.97), fill=g)
+        base = (x, y + r * 0.62)
+        fan = []
+        for k in range(7):  # the ribs' round ends make the scalloped edge
+            a = math.radians(-90 + (k - 3) * 22)
+            ex, ey = base[0] + math.cos(a) * r * 1.08, base[1] + math.sin(a) * r * 1.08
+            fan.append((ex, ey))
+            q = r * 0.20
+            d.ellipse((ex - q, ey - q, ex + q, ey + q), fill=c)
+        d.polygon([base] + fan, fill=c)
+        d.rectangle((x - r * 0.26, y + r * 0.46, x + r * 0.26, y + r * 0.68), fill=c)
+        for k in range(6):
+            a = math.radians(-90 + (k - 2.5) * 22)
+            d.line((base[0], base[1] - r * 0.08, base[0] + math.cos(a) * r * 1.12, base[1] + math.sin(a) * r * 1.12), fill=ln,
+                   width=max(1, int(r * 0.07)))
+    return U.cells(fn)
+
+
+def lay_leaf(col):
+    def fn(d, x, y, r):
+        c = P.rgb8(P.hexf(col))
+        pts = [(x + s * r * 0.42 * math.sin(math.pi * k / 8), y - r * 0.66 + r * 1.15 * k / 8)
+               for s, ks in ((1, range(9)), (-1, range(8, -1, -1))) for k in ks]
+        d.polygon(pts, fill=c)
+        d.line((x, y - r * 0.45, x, y + r * 0.78), fill=P.rgb8(P.hexf(TIN)), width=max(1, int(r * 0.09)))
+        d.line((x, y + r * 0.45, x, y + r * 0.78), fill=c, width=max(1, int(r * 0.12)))
     return U.cells(fn)
 
 
@@ -1014,6 +1160,7 @@ def styles(variant):
     st["strap"] = dict(kind="leather", col=LEATHER, layers=[U.lay_scuffs(0.12, 71)])
     st["strap_wide"] = dict(kind="leather", col=LEATHER_L, layers=[U.lay_scuffs(0.12, 73),
                                                                    U.lay_sewn_seams((-0.7, 0.7), 0.7, 1.15)])
+    st["strap_sling"] = dict(col="#6E4C32", weave=0.0, slub=0.0, mottle=0.12, fold_amount=0, relief=0.4)  # narrow: no scuffs or seams
     st["vest"] = dict(col="#6E4C32", weave=0.0, slub=0.0, mottle=0.12, fold_amount=0, relief=0.5, density=0.8, layers=[
         U.lay_scuffs(0.16, 75), U.lay_creases(6, 0.4, 35, 0.14), U.lay_sewn_seams((-0.5, 0.5), 0.7, 1.15),
         U.lay_band("edges", 0.045, LEATHER, AL, motif="dots", motif_col=AL, spacing=0.05, motif_size=0.2, lines=1),
@@ -1069,9 +1216,11 @@ def styles(variant):
                       ridge=0.5, density=1.15, layers=cape_layers + ([] if straw() else [lay_route(AL, route, icons)]) + [
                           lay_top_fade(0.45, 0.20), lay_road_dust(0.30, 0.40, 59)] + trim + [cap])
     st["cape2"] = dict(st["cape"], layers=cape_layers + [lay_top_fade(0.4, 0.2)] + trim + [cap])
-    scarf_l = [lay_knit()]
+    scarf_l = [lay_knit(0.055, 0.12, 0.9), lay_wrap_folds(((0.30, 0.45), (0.68, 0.35)), scale_hex(AD, 0.72), 75)]
     st["scarf_loop"] = dict(col=A, weave=0, slub=0.03, mottle=0.10, fold_amount=0, relief=0.5, density=2.0, layers=[
-        lay_knit(0.06, 0.18), U.lay_ash_dust(0.12, 61, 0.2, AL), cap])
+        lay_knit(0.05, 0.10, 1.0, 77), lay_wrap_folds(((0.06, 0.55), (0.22, 0.45), (0.82, 0.6), (0.94, 0.4)), scale_hex(AD, 0.62)), U.lay_ash_dust(0.12, 61, 0.2, AL), cap])
+    st["scarf_knot"] = dict(col=A, weave=0, slub=0.03, mottle=0.10, fold_amount=0, relief=0.5, density=1.4, layers=[
+        lay_knit(0.05, 0.12, 0.9, 79)])
     st["scarf_tail"] = dict(col=A, weave=0, slub=0.03, mottle=0.10, fold_amount=0, relief=0.5, density=1.1, layers=scarf_l + [
         lay_bars([(0.10, 0.045, LINEN), (0.17, 0.030, RUST_D if not straw() else LEATHER_D), (0.23, 0.030, LINEN)]),
         lay_road_dust(0.25, 0.25, 63), U.lay_frayed(65, 0.07), cap])
@@ -1082,8 +1231,8 @@ def styles(variant):
                   (0.5, 0.05, BLD), (0.455, 0.012, LINEN), (0.545, 0.012, LINEN)]),
         lay_bars([(0.62, 0.022, BLD)], "u"), cap])
     st["roll_end"] = dict(col=BL, weave=0.03, slub=0.03, mottle=0.08, fold_amount=0, layers=[lay_spiral(BLD)])
-    st["tube_map"] = dict(col=LEATHER_L, weave=0, slub=0, mottle=0.12, fold_amount=0, relief=0.5, density=1.2, layers=[
-        U.lay_scuffs(0.18, 89), lay_bars([(0.26, 0.05, LEATHER_D), (0.5, 0.05, LEATHER_D), (0.74, 0.05, LEATHER_D)]),
+    st["tube_map"] = dict(col="#86613E", weave=0, slub=0, mottle=0.12, fold_amount=0, relief=0.5, density=1.2, layers=[
+        U.lay_scuffs(0.18, 89), lay_bars([(0.14, 0.03, LEATHER_D), (0.55, 0.04, LEATHER_D), (0.92, 0.03, LEATHER_D)]),
         U.lay_sewn_seams((0.0,), 0.6, 1.2)])
     st["map_roll"] = dict(col="#C6B184", weave=0, slub=0.02, mottle=0.08, fold_amount=0, density=1.2, edge_light=0.0, layers=[
         U.lay_scroll(91, 0.5, RUST, 0.5)])
@@ -1104,16 +1253,16 @@ def styles(variant):
                             edge_light=0.0, layers=[lay_edge_wear(HL, 0.05, 0.5, 109, edges=False)])
     st["crown"] = dict(fb, density=1.1, layers=[
         U.lay_ash_dust(0.30, 111, 0.4, HL), crown_paint(), cap])
-    st["hat_band"] = dict(col=A if not straw() else RUST, weave=0.05, slub=0.06, mottle=0.10, fold_amount=0, relief=0.5,
-                          density=1.2, layers=[lay_bars([(0.30, 0.05, AD), (0.62, 0.05, AD)]),
-                                               U.lay_ash_dust(0.14, 113, 0.3, AL), cap])
-    st["band_tail"] = dict(col=A if not straw() else RUST, weave=0.05, slub=0.06, mottle=0.10, fold_amount=0, density=1.2, layers=[
-        lay_bars([(0.12, 0.05, AD), (0.2, 0.03, LINEN)]), U.lay_frayed(115, 0.05), cap])
-    st["badge_tin"] = dict(kind="silver", col=TIN, tarnish=0.45, density=1.8)
-    st["enamel"] = dict(kind="brass", col=BRASS, patina=0.1, density=2.0, engrave=lay_enamel("#A2442F" if not straw() else "#2F5E70", LINEN_L))
+    st["hat_band"] = dict(col=RIBBON, weave=0.05, slub=0.06, mottle=0.10, fold_amount=0, relief=0.5,
+                          density=1.2, layers=[lay_bars([(0.30, 0.05, RIBBON_D), (0.62, 0.05, RIBBON_D)]),
+                                               U.lay_ash_dust(0.14, 113, 0.3, "#B98A76"), cap])
+    st["band_tail"] = dict(col=RIBBON, weave=0.05, slub=0.06, mottle=0.10, fold_amount=0, density=1.2, layers=[
+        lay_bars([(0.12, 0.05, RIBBON_D), (0.2, 0.03, LINEN)]), U.lay_frayed(115, 0.05), cap])
+    st["badge_tin"] = dict(kind="silver", col=TIN, tarnish=0.45, density=1.8, engrave=lay_leaf("#3E444A"))
+    st["enamel"] = dict(kind="brass", col=BRASS, patina=0.1, density=2.0, engrave=lay_enamel("#2F5E70", LINEN_L))
     st["coin"] = dict(kind="brass", col=BRASS_L, patina=0.15, density=2.0, engrave=lay_coin())
     st["compass"] = dict(kind="brass", col=BRASS, patina=0.1, density=2.2, engrave=lay_rose(LINEN_L, "#24343A", True, RUST))
-    st["brooch_disc"] = dict(kind="brass", col=BRASS, patina=0.2, density=1.6, engrave=lay_rose(BRASS, "#24343A"))
+    st["brooch_disc"] = dict(kind="brass", col=BRASS, patina=0.2, density=2.2, engrave=lay_shell("#33525A", LINEN_L, "#8E7F62"))
     st["feather"] = dict(col="#8A6644", weave=0, slub=0, mottle=0.05, fold_amount=0, density=1.5, layers=[
         lay_vane(("#A9835A", "#4A3322", "#C49E6C", "#5B3A26"), 117)])
     st["feather_b"] = dict(col=RUST, weave=0, slub=0, mottle=0.05, fold_amount=0, density=1.3, layers=[
@@ -1197,19 +1346,20 @@ def outfit(body, peek=False):
     bt = U.boots()
     for p in bt:
         p.layer = "L7_Buty"
-    return base + vs + ct + cp + scarf(cp) + luggage(trunk) + hat() + bt
+    bags = luggage(trunk, cp, [p for p in ct if p.name.startswith("sleeve_")])  # first: the tube dents the cape
+    return base + vs + ct + cp + scarf(cp) + bags + hat() + bt
 
 
 TITLES = {
     "v1a": "Wedrowiec v1a - filcowy kapelusz z podpietym i zalamanym rondem, plaszcz morski, ochra",
     "v1b": "Wedrowiec v1b - slomkowy kapelusz z postrzepionym rondem, dwupietrowa peleryna, plaszcz lupkowy, rdza",
 }
-TITLES["v2"] = TITLES["v3"] = "Wedrowiec {} - kapelusz z podpietym, zalamanym i zszytym rondem, plaszcz morski, wyszyty szlak"
+TITLES["v4"] = TITLES["v2"] = TITLES["v3"] = "Wedrowiec {} - kapelusz z podpietym, zalamanym i zszytym rondem, plaszcz morski, wyszyty szlak"
 LAYER_NAMES = {"L1_Spodnia": "koszula lniana, bufiaste rekawy, welniane spodnie",
                "L2_Kamizelka": "skorzana kamizelka z guzikami, pas z klamra, sakiewka, kompas na lancuszku",
                "L3_Plaszcz": "dlugi plaszcz: rekawy z wywinietym mankietem, dwie poly, rozciecie z tylu, wywiniete rogi",
                "L4_Peleryna": "krotka pelerynka z wyszytym szlakiem, dziergany szal z 2 koncami na plecach",
-               "L5_Bagaz": "zwiniety koc na paskach, tuba na mapy, zwinieta mapa, torba z kubkiem",
+               "L5_Bagaz": "zwiniety koc na paskach, skosna tuba na mapy na pasie, zwinieta mapa, torba z kubkiem",
                "L6_Kapelusz": "kapelusz (sztywna ozdoba glowy, wagi Head)",
                "L7_Buty": "sznurowane buty z wywinieciem"}
 
@@ -1335,6 +1485,7 @@ def build_variant(variant, templates, out, quick=False, fast=False, no_render=Fa
         return result
     if peek:
         peek_render(body, out, variant)
+        hat_close(out, f"{variant}_kapelusz.png")
         return result
     K.sheet_render(body, out, f"{variant}_widoki.png", TITLES[variant].format(variant))
     K.player_render(body, out, f"{variant}_kamera_gracza.png", 172.0,
@@ -1357,7 +1508,7 @@ def peek_render(body, out, variant):
     sc = bpy.context.scene
     shots = []
     for pose, yaw, pitch, scale, cz in (("rest", 172, 35, 5.2, 0.75), ("rest", 178, 8, 6.0, 0.7), ("walk", 215, 20, 6.0, 0.6),
-                                        ("rest", -30, 8, 6.0, 0.7), ("run", 100, 8, 6.0, 0.7)):
+                                        ("rest", -90, 4, 5.0, 0.8), ("walk", -90, 4, 5.0, 0.8)):
         K.set_pose(body, pose)
         cam.data.ortho_scale = scale
         y, p = math.radians(yaw), math.radians(pitch)
@@ -1462,10 +1613,10 @@ def measurements(variant, r):
                                                                               "ozdoba_glowy": 1500},
         "w_limicie": r["total"] <= 11700 and max(r["tris"].values()) <= 4000 and r["tris"]["L6_Kapelusz"] <= 1500,
         "warstwy": LAYER_NAMES,
-        "materialy": {"welna plaszcza (barwiona)": pl["main"], "podszewka, szal": pl["acc"], "filc/sloma kapelusza": pl["hat"],
+        "materialy": {"welna plaszcza (barwiona)": pl["main"], "podszewka, szal": pl["acc"], "filc/sloma kapelusza": pl["hat"], "wstazka kapelusza": RIBBON,
                       "skora": [LEATHER, LEATHER_L], "len": LINEN, "mosiadz": BRASS, "cyna": TIN},
-        "akcesoria": ["zwiniety koc na paskach", "tuba na mapy", "zwinieta mapa", "torba", "cynowy kubek", "kompas na lancuszku",
-                      "sakiewka", "pas z klamra", "szal", "brosza roza wiatrow", "2 piora", "odznaka z gwiazda", "emalia",
+        "akcesoria": ["zwiniety koc na paskach", "tuba na mapy", "zwinieta mapa", "pas nosny tuby", "torba", "cynowy kubek", "kompas na lancuszku",
+                      "sakiewka", "pas z klamra", "szal", "okragla odznaka pielgrzymia z muszla", "2 piora", "cynowa odznaka z lisciem", "emalia",
                       "moneta", "bilet", "suszona galazka"],
         "barwienia": DYES, "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": 1024, "emisja": "brak"},
         "neon": "brak", "pointlight": "brak",
