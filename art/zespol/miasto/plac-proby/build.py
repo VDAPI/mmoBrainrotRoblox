@@ -122,6 +122,24 @@ mat('tarcza_jasna', 'WoodPlanks', '#B8AE96', 0.88)
 mat('zar_ciemny', 'Neon', '#E0662A', 0.6, 0, '#D85A20', 3.4)
 mat('ogien', 'Neon', '#FF9A45', 0.6, 0, '#FFA040', 5.0)
 
+if VER >= 3:
+    # v3 (critic R15): stone of the kerbs in clearly different shades, darker straw (-25 %), a darker trench bottom,
+    # a softer, more orange fire; extra dirt shades for the yard floor and the sand
+    for _n, _h in (('kamien', '#78716A'), ('kamien_ciemny', '#5C554C'), ('kamien_jasny', '#968E7F'),
+                   ('sloma', '#7E7046'), ('sloma_ciemna', '#5E5032'), ('bloto', '#2F2821'),
+                   ('ogien', '#FF8A38'), ('zar_ciemny', '#C4501E')):
+        _p = MATS[_n].node_tree.nodes['Principled BSDF']
+        _p.inputs['Base Color'].default_value = (*srgb(_h), 1)
+        MATS[_n].diffuse_color = (*srgb(_h), 1)
+    MATS['ogien'].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*srgb('#FF7A2E'), 1)
+    MATS['ogien'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2.8
+    MATS['zar_ciemny'].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*srgb('#B8461A'), 1)
+    MATS['zar_ciemny'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2.4
+    mat('ziemia_ciemna', 'Ground', '#4C4135', 0.98)
+    mat('ziemia_jasna', 'Ground', '#6C5E4B', 0.98)
+    mat('piasek_brudny', 'Sand', '#857B65', 0.98)
+    mat('snop', 'Grass', '#7E7046', 1.0)            # mannequin sheaves (straw darkened ~25 %)
+
 # ------------------------------------------------------------------------------------------------ accumulators
 GEO = {}        # material -> [verts, faces]
 FIRES = []      # warm points for the render's fill lights (render only, the GLB has no lights)
@@ -232,16 +250,18 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
     put_bm(m, bm)
 
 
-def lathe(m, loc, prof, segs=8, cap0=True, cap1=True, a0=0.0, rot=(0, 0, 0), sx=1.0, sy=1.0):
-    """prof: [(r, z)] bottom to top, revolved round local z (optionally squashed by sx, sy)."""
+def lathe(m, loc, prof, segs=8, cap0=True, cap1=True, a0=0.0, rot=(0, 0, 0), sx=1.0, sy=1.0, vj=0.0, vrng=None):
+    """prof: [(r, z)] bottom to top, revolved round local z (optionally squashed by sx, sy); vj: per-vertex radial
+    jitter (uneven lumps, v3 straw sheaves)."""
     bm = bmesh.new()
     rings = []
     for r, z in prof:
         if r < 1e-4:
             rings.append([bm.verts.new((0, 0, z))])
         else:
-            rings.append([bm.verts.new((sx * r * math.cos(a0 + 2 * math.pi * i / segs),
-                                        sy * r * math.sin(a0 + 2 * math.pi * i / segs), z)) for i in range(segs)])
+            q = [r * (1 + (vrng.uniform(-vj, vj) if vj else 0.0)) for i in range(segs)]
+            rings.append([bm.verts.new((sx * q[i] * math.cos(a0 + 2 * math.pi * i / segs),
+                                        sy * q[i] * math.sin(a0 + 2 * math.pi * i / segs), z)) for i in range(segs)])
     for A, B in zip(rings, rings[1:]):
         for i in range(segs):
             j = (i + 1) % segs
@@ -484,12 +504,14 @@ def flagstones(pts, rng, w=2.2):
 
 # ------------------------------------------------------------------------------------------------ props
 def flame_drop(c, r, h, m, lean=(0.0, 0.0), u=5, v=4):
+    if VER >= 3:
+        u, v = 6, 4
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1.0)
     for q in bm.verts:
         x, y, z = q.co
         t = (z + 1.0) / 2.0
-        k = 1.0 - 0.72 * max(0.0, z) ** 1.3
+        k = 1.0 - (0.45 * max(0.0, z) ** 2.0 if VER >= 3 else 0.72 * max(0.0, z) ** 1.3)
         q.co = Vector((c[0] + x * r * k + lean[0] * t * t, c[1] + y * r * k + lean[1] * t * t, c[2] + t * h))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     put_bm(m, bm)
@@ -512,7 +534,10 @@ def fire_basket(x, y, z0=0.0, h=4.0, rng=None, s=1.0):
              (x + math.cos(a) * 1.62 * s, y + math.sin(a) * 1.62 * s, z0 + h + 0.25 * s), 0.06, 3, caps=False)
     lathe('zar_ciemny', (x, y, z0 + h - 0.15 * s), [(1.35 * s, 0), (1.15 * s, 0.22 * s), (0.5 * s, 0.38 * s),
                                                     (0.0, 0.42 * s)], 8, cap0=True, cap1=False)
-    for k, (d, hh, rr_) in enumerate(((0.0, 1.4, 0.58), (0.62, 0.9, 0.4), (0.6, 0.8, 0.38), (0.66, 0.7, 0.32))):
+    tongues = ((0.0, 1.4, 0.58), (0.62, 0.9, 0.4), (0.6, 0.8, 0.38), (0.66, 0.7, 0.32))
+    if VER >= 3:   # softer: one rounded body of flame and three low licks
+        tongues = ((0.0, 1.15, 0.78), (0.7, 0.75, 0.45), (0.7, 0.6, 0.42), (0.72, 0.55, 0.4))
+    for k, (d, hh, rr_) in enumerate(tongues):
         a = 2 * math.pi * k / 3 + 0.5 + rng.uniform(-0.3, 0.3)
         flame_drop((x + math.cos(a) * d * s, y + math.sin(a) * d * s, z0 + h + 0.05 * s), rr_ * s, hh * s,
                    'ogien', (math.cos(a) * 0.12 + jit(rng, 0.08), math.sin(a) * 0.12 + jit(rng, 0.08)))
@@ -530,17 +555,18 @@ def helmet(kind, c, s=1.0, tilt=(0.0, 0.0)):
     """Old helmets on the mannequins: kettle hat (broad brim), conical helm with a low spike, a skull cap with a mail
     skirt. No nasal bar, no face slits (nothing reads as a cross on a face)."""
     rot = (tilt[0], tilt[1], 0.0)
+    G = 6 if VER >= 3 else 7
     if kind == 'kettle':
         lathe('stal', c, [(0.98 * s, -0.02), (0.92 * s, 0.07), (0.52 * s, 0.12), (0.5 * s, 0.42 * s),
-                          (0.36 * s, 0.66 * s), (0.0, 0.74 * s)], 7, cap0=True, cap1=False, rot=rot)
+                          (0.36 * s, 0.66 * s), (0.0, 0.74 * s)], G, cap0=True, cap1=False, rot=rot)
     elif kind == 'cone':
         lathe('stal', c, [(0.52 * s, -0.02), (0.54 * s, 0.12), (0.47 * s, 0.4 * s), (0.22 * s, 0.75 * s),
-                          (0.0, 1.0 * s)], 7, cap0=True, cap1=False, rot=rot)
-        lathe('zelazo', c, [(0.56 * s, 0.0), (0.56 * s, 0.13)], 7, cap0=False, cap1=False, rot=rot)
+                          (0.0, 1.0 * s)], G, cap0=True, cap1=False, rot=rot)
+        lathe('zelazo', c, [(0.56 * s, 0.0), (0.56 * s, 0.13)], G, cap0=False, cap1=False, rot=rot)
     else:   # skull cap + mail skirt
-        lathe('zelazo', (c[0], c[1], c[2] - 0.45 * s), [(0.6 * s, 0.0), (0.53 * s, 0.45 * s)], 7, cap0=False,
+        lathe('zelazo', (c[0], c[1], c[2] - 0.45 * s), [(0.6 * s, 0.0), (0.53 * s, 0.45 * s)], G, cap0=False,
               cap1=False, rot=rot)
-        lathe('stal', c, [(0.52 * s, 0.0), (0.5 * s, 0.25 * s), (0.32 * s, 0.52 * s), (0.0, 0.6 * s)], 7, cap0=True,
+        lathe('stal', c, [(0.52 * s, 0.0), (0.5 * s, 0.25 * s), (0.32 * s, 0.52 * s), (0.0, 0.6 * s)], G, cap0=True,
               cap1=False, rot=rot)
 
 
@@ -627,17 +653,18 @@ def practice_sword(base, lean=(0.0, 0.0), L=2.3):
     a tapered wooden blade with a blunt rounded point."""
     b = Vector(base)
     d = Vector((lean[0], lean[1], 1.0)).normalized()
-    lathe('skora', tuple(b), [(0.13, 0.0), (0.0, 0.17)], 4, cap0=True, cap1=False)
+    if VER < 3:   # v3: the pommel sits hidden in the foot board
+        lathe('skora', tuple(b), [(0.13, 0.0), (0.0, 0.17)], 4, cap0=True, cap1=False)
     tube('skora', b + d * 0.12, b + d * 0.72, 0.07, 4, caps=False)
     g = b + d * 0.72
     rot = d.to_track_quat('Z', 'Y').to_euler()
     lathe('drewno', tuple(g), [(0.26, 0.0), (0.26, 0.08)], 6, cap0=False, cap1=True, rot=tuple(rot))
     tip = g + d * L
-    beam('drewno_jasne', g + d * 0.08, tip - d * 0.25, 0.2, 0.08, up=(0, -1, 0))
+    beam('drewno_jasne', g + d * 0.08, tip - d * 0.25, 0.26 if VER >= 3 else 0.2, 0.09, up=(0, -1, 0))
     tube('drewno_jasne', tip - d * 0.25, tip, 0.09, 4, caps=False, r1=0.03)
 
 
-def sword_rack(rng, w=3.4, n=5):
+def sword_rack(rng, w=3.4, n=5, L=(2.05, 2.4)):
     """Free-standing rack at the origin (front -Y): two low posts on short feet, a foot board with the pommels and
     a slotted board at guard height that hides the grips and the guards; above it only the blades rise (a comb,
     no rail crossing the blades). All swords blade UP."""
@@ -645,11 +672,11 @@ def sword_rack(rng, w=3.4, n=5):
         beam('belki', (xx, 0, -0.05), (xx, 0, 1.55), 0.32, 0.32)
         beam('belki', (xx, -0.55, 0.12), (xx, 0.55, 0.12), 0.28, 0.24)
     bx('deski', -w / 2, w / 2, -0.4, 0.4, 0.2, 0.42, skip=('-z',))
-    bx('deski_ciemne', -w / 2 - 0.2, w / 2 + 0.2, -0.3, 0.25, 0.6, 1.08, skip=())
+    bx('deski_ciemne', -w / 2 - 0.2, w / 2 + 0.2, -0.3, 0.25, 0.6, 0.94 if VER >= 3 else 1.08, skip=())
     for k in range(n):
         x = -w / 2 + w * (k + 0.5) / n + jit(rng, 0.06)
         practice_sword((x, -0.05 + jit(rng, 0.04), 0.42), (jit(rng, 0.04), 0.03 + jit(rng, 0.02)),
-                       L=rng.uniform(2.05, 2.4))
+                       L=rng.uniform(*L))
 
 
 HEATER = [(-1.0, 1.15), (1.0, 1.15), (1.0, 0.2), (0.7, -0.68), (0.0, -1.25), (-0.7, -0.68), (-1.0, 0.2)]
@@ -714,7 +741,8 @@ def palisade(p0, p1, rng, h=7.0, r=0.42, rails=(1.6, 5.2), inner=(0, 0, 1)):
         hh = h + jit(rng, 0.45)
         lean = Vector((jit(rng, 0.05), jit(rng, 0.05), 0))
         rr = r * (1 + jit(rng, 0.1))
-        lathe('pale', tuple(c), [(rr, -0.3), (rr * 0.95, hh), (0.0, hh + 0.85)], 5, cap0=False, cap1=False,
+        lathe('pale', tuple(c), [(rr, -0.3), (rr * 0.95, hh), (0.0, hh + 0.85)], 4 if VER >= 3 else 5, cap0=False,
+              cap1=False,
               a0=rng.uniform(0, 1), rot=(lean.y, -lean.x, 0))
         t += 2 * r * 0.98
         k += 1
@@ -839,7 +867,7 @@ def stump(x, y, h, r):
     lathe('drewno_jasne', (x, y, 0), [(r * 0.97, h), (0.0, h)], 6, cap0=False, cap1=False)
 
 
-def balance_log(x, y0, y1, z, rng, mid=True):
+def balance_log(x, y0, y1, z, rng, mid=True, zb=-1.0):
     """Round balance log along Y over a trench, on A-frame trestles (legs meet UNDER the log, a Lambda, no X)."""
     tube('drewno', (x, y0, z), (x, y1, z + 0.05), 0.3, 8, caps=True)
     for yy in (y0 + 0.4, y1 - 0.4):
@@ -848,7 +876,7 @@ def balance_log(x, y0, y1, z, rng, mid=True):
         bx('belki', x - 0.35, x + 0.35, yy - 0.15, yy + 0.15, z - 0.36, z - 0.22, skip=())
     if mid:
         ym = (y0 + y1) / 2
-        beam('belki', (x, ym, -1.0), (x, ym, z - 0.25), 0.3, 0.3)
+        beam('belki', (x, ym, zb), (x, ym, z - 0.25), 0.3, 0.3)
         bx('belki', x - 0.35, x + 0.35, ym - 0.15, ym + 0.15, z - 0.36, z - 0.22, skip=())
 
 
@@ -1137,13 +1165,238 @@ def build_v2(rng):
     return dict(ring=PC, logs=nlogs)
 
 
+# ================================================================================================ v3 helpers
+def quintain_v3(rng, arm_l=1.6, arm_r=2.2, tilt=math.radians(9), shield_m='tarcza_cz', shield_m2='tarcza_jasna',
+                H=0.0):
+    """v3 quintain at the origin (arm along local X): the post ENDS under the arm on a square pivot (a 1.2 x 1.2
+    iron plate with a wooden turning block); the arm LIES on the block, tilted ~9 deg, with ends of unequal length
+    (shield end 1.6, sack end 2.2). Nothing rises above the arm at the post: no + / T silhouette from any side."""
+    tripod_feet(0.24, 1.35, 1.55, a0=0.5)
+    zp = 4.4 + H
+    beam('belki', (0, 0, -0.1), (0, 0, zp), 0.55, 0.55)
+    for zz in (1.2, zp - 0.5):
+        bx('zelazo', -0.31, 0.31, -0.31, 0.31, zz, zz + 0.16, skip=())
+    bx('zelazo', -0.6, 0.6, -0.6, 0.6, zp, zp + 0.12, skip=())                  # turning plate 1.2 x 1.2
+    bx('belki', -0.45, 0.45, -0.45, 0.45, zp + 0.12, zp + 0.42, skip=('-z',))  # turning block (the pivot)
+    d = Vector((math.cos(tilt), 0.0, math.sin(tilt)))
+    nz = Vector((-math.sin(tilt), 0.0, math.cos(tilt)))
+    c = Vector((0.0, 0.0, zp + 0.42 + 0.2))
+    a0, a1 = c - d * arm_l, c + d * arm_r
+    beam('drewno', a0, a1, 0.4, 0.4, up=(0, 0, 1))
+    for sg in (-1, 1):   # iron cheek plates holding the arm on the block (below the arm's top)
+        bx('zelazo', -0.3, 0.3, sg * 0.21 - 0.03, sg * 0.21 + 0.03, zp + 0.3, zp + 0.78, skip=())
+    for t in (-arm_l + 0.35, arm_r - 0.3):
+        q = c + d * t
+        box('zelazo', tuple(q), (0.16, 0.46, 0.46), (0, -tilt, 0))
+    # shield at the -X end, upright, faces +-Y (the charge comes along Y); centre on the arm end
+    o = [(-0.95, 1.15), (0.95, 1.15), (0.95, 0.2), (0.65, -0.65), (0.0, -1.2), (-0.65, -0.65), (-0.95, 0.2)]
+    sc = 0.78
+    sx0 = a0 + d * 0.3
+    P = lambda x, z, y: (sx0.x + x * sc, y, sx0.z + 0.05 + z * sc)
+    plate('zelazo', [P(x * 1.06, z * 1.05, 0.12) for x, z in o], (0, -1, 0), 0.24)
+    poly(shield_m, [P(x, z, -0.14) for x, z in o], (0, -1, 0))
+    poly(shield_m, [P(x, z, 0.14) for x, z in o], (0, 1, 0))
+    half = [(0.0, 1.15), (0.95, 1.15), (0.95, 0.2), (0.65, -0.65), (0.0, -1.2)]
+    poly(shield_m2, [P(x, z, -0.16) for x, z in half], (0, -1, 0))
+    poly(shield_m2, [P(-x, z, 0.16) for x, z in half], (0, 1, 0))
+    blob('zelazo', P(0.0, 0.2, -0.18), (0.2, 0.08, 0.2), 6, 3)
+    # sand sack LYING on the long (+X) end, following the arm's slope, lashed with two ropes
+    sc_ = c + d * (arm_r - 0.85) + nz * 0.55
+    blob('worek', tuple(sc_), (0.8, 0.58, 0.5), 8, 5, rot=(0, -tilt, 0), jitter=0.07, seed=rng.randrange(999),
+         zcut=-0.66)
+    blob('worek', tuple(sc_ + d * 0.72 + nz * 0.12), (0.22, 0.24, 0.28), 5, 3, jitter=0.1, seed=3)
+    for t in (-0.35, 0.3):
+        q = sc_ + d * t - nz * 0.08
+        box('sznur', tuple(q), (0.1, 1.2, 0.98), (0, -tilt, 0))
+
+
+TABARD_DESIGNS = ('fess', 'chequy', 'lozenge')
+
+
+def tabard_v3(zb, field, charge, design, rng):
+    """Cloth tabard wrapped round the front of the sheaf (4 curved panels, ragged hem) with
+    a plain heraldic charge in red / iron: a fess, chequy 2 x 2 or a lozenge. Never a weapon, never a cross."""
+    z_hem, z_top = zb + 0.45, zb + 1.85
+    rr = lambda z: 0.88 - 0.12 * (z - z_hem) / (z_top - z_hem)
+    SY = 0.85
+    P = lambda a, z, k=0.0: Vector(((rr(z) + k) * math.sin(a), -(rr(z) + k) * SY * math.cos(a), z))
+    angs = [-1.05, -0.52, 0.0, 0.52, 1.05]
+    hem = [z_hem + jit(rng, 0.1) + (0.12 if i in (0, 4) else 0.0) for i in range(5)]
+    for i in range(4):
+        aa, ab = angs[i], angs[i + 1]
+        out = tuple(P((aa + ab) / 2, z_top) - Vector((0, 0, z_top)))
+        poly(field, [P(aa, hem[i]), P(ab, hem[i + 1]), P(ab, z_top), P(aa, z_top)], out)
+
+    def ch(pts):   # charge polygon given in (x along the cloth, z), split in thin vertical strips to follow the curve
+        xs = sorted({x for x, _ in pts})
+        for x0, x1 in zip(xs, xs[1:]):
+            pass
+        Q = []
+        for k in range(len(pts)):
+            (xa, za), (xb, zb_) = pts[k], pts[(k + 1) % len(pts)]
+            n = max(1, int(abs(xb - xa) / 0.2))
+            for j in range(n):
+                t = j / n
+                x, z = xa + (xb - xa) * t, za + (zb_ - za) * t
+                Q.append(P(x / rr(z), z, 0.025))
+        mid = sum(Q, Vector()) / len(Q)
+        poly(charge, Q, tuple(mid - Vector((0, 0, mid.z))))
+
+    zm = (z_hem + z_top) / 2 + 0.1
+    if design == 'fess':
+        ch([(-0.78, zm - 0.2), (0.78, zm - 0.2), (0.76, zm + 0.2), (-0.76, zm + 0.2)])
+    elif design == 'chequy':
+        ch([(-0.44, zm), (0.0, zm), (0.0, zm + 0.5), (-0.44, zm + 0.5)])
+        ch([(0.0, zm - 0.5), (0.44, zm - 0.5), (0.44, zm), (0.0, zm)])
+    else:
+        ch([(0.0, zm - 0.55), (0.34, zm), (0.0, zm + 0.55), (-0.34, zm)])
+
+
+def mannequin_v3(rng, helm='kettle', tabard=None, lean=0.0):
+    """v3 mannequin at the origin, facing -Y: a straw SHEAF on a pole (a lumpy 9-sided cone with uneven bulges,
+    flared straw ends at the bottom, tied with three ropes, a straw knot on top under an old helmet), arms as
+    loose wisps hanging from the shoulder tie, no hands, no elbows. Pole on three slanted feet, no cross bar."""
+    tripod_feet(0.14, 1.1, 1.25, a0=rng.uniform(0, 2))
+    tube('belki', (0, 0, 0.0), (0, 0, 2.0), 0.17, 6, caps=False)
+    zb = 1.35
+    SY = 0.85
+
+    def upper():
+        prof = [(0.84, zb - 0.4), (0.5, zb + 0.35), (0.64, zb + 0.85), (0.68, zb + 1.35),
+                (0.57, zb + 1.85), (0.44, zb + 2.08), (0.49, zb + 2.38), (0.38, zb + 2.72), (0.12, zb + 3.0)]
+        prof = [(r * (1 + jit(rng, 0.05)), z) for r, z in prof]
+        lathe('snop', (0, 0, 0), prof, 8, cap0=True, cap1=True, a0=rng.uniform(0, 1), sy=SY, vj=0.08, vrng=rng)
+        for zz, r in ((zb + 0.35, 0.57), (zb + 1.12, 0.76), (zb + 2.08, 0.51)):
+            lathe('sznur', (0, 0, 0), [(r, zz - 0.07), (r + 0.01, zz + 0.07)], 8, cap0=False, cap1=False, sy=SY)
+        helmet(helm, (0, 0, zb + 2.5), 0.95, (jit(rng, 0.12), jit(rng, 0.15)))
+        for sx in (-1, 1):   # arm wisps: straight bundles hanging from the shoulder tie, a splayed end
+            sh = Vector((sx * 0.5, 0.02, zb + 2.0))
+            en = Vector((sx * (0.86 + jit(rng, 0.06)), -0.06 + jit(rng, 0.08), zb + 0.85 + jit(rng, 0.12)))
+            tube('snop', sh, en, 0.2, 5, caps=False, r1=0.16)
+            dv = (en - sh).normalized()
+            tube('sloma_ciemna', en - dv * 0.05, en + dv * 0.38, 0.16, 5, caps=False, r1=0.24)
+        if tabard:
+            tabard_v3(zb, tabard[0], tabard[1], tabard[2], rng)
+
+    transformed(Matrix.Translation((0, 0, 1.0)) @ Matrix.Rotation(lean, 4, 'X') @ Matrix.Translation((0, 0, -1.0)),
+                upper)
+
+
+def grime(rng, x0, x1, y0, y1, n, mats, z, rmin=0.8, rmax=2.4, avoid=()):
+    """Dirt on the yard floor / sand: n irregular flat patches in a few shades."""
+    k = 0
+    tries = 0
+    while k < n and tries < n * 20:
+        tries += 1
+        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+        if any(a[0] < x < a[1] and a[2] < y < a[3] for a in avoid):
+            continue
+        patch(x, y, rng.uniform(rmin, rmax), rng.uniform(rmin, rmax) * 0.7, mats[k % len(mats)], rng,
+              z=z + 0.002 * (k % 3), yaw=rng.uniform(0, math.pi), n=7)
+        k += 1
+
+
+# ================================================================================================ v3
+def build_v3(rng):
+    """v3 = v2 'Podest i tor' with the critic's R15 notes: quintains on a pivot under the arm (no cross), straw
+    sheaf mannequins with plain tabards, sword racks by the podium steps, a 0.6 deep darker trench, dirtier ground."""
+    TR = (-12.3, -9.3, 1.0, 10.0)
+    yard_floor(-14.0, 14.0, -18.0, 18.0, [TR])
+    grime(rng, -13.8, 13.8, -17.8, 17.8, 13, ('ziemia_ciemna', 'ziemia_jasna', 'bloto'), -0.035, 0.9, 2.6,
+          avoid=((-14, -7.4, -16.7, 16), (7.4, 14, -17.2, -1.4), (-6.5, 9.8, -0.5, 14.5), TR))
+    sec('floor')
+    poly('piasek_ciemny', [(-13.6, -16.5, 0.0), (-7.6, -16.5, 0.0), (-7.6, 15.8, 0.0), (-13.6, 15.8, 0.0)], (0, 0, 1))
+    poly('piasek', [(7.6, -17.0, 0.0), (13.4, -17.0, 0.0), (13.4, -1.6, 0.0), (7.6, -1.6, 0.0)], (0, 0, 1))
+    for k in range(3):
+        x = 9.4 + k * 1.2 + jit(rng, 0.2)
+        poly('piasek_ciemny', [(x - 0.25, -16.5, 0.01), (x + 0.25, -16.5, 0.01), (x + 0.3 + jit(rng, 0.3), -2.0, 0.01),
+                               (x - 0.2, -2.0, 0.01)], (0, 0, 1))
+    grime(rng, 7.9, 13.1, -16.6, -2.0, 5, ('piasek_brudny', 'ziemia_jasna'), 0.012, 0.6, 1.6)
+    grime(rng, -13.3, -7.9, -16.2, 15.5, 6, ('piasek_brudny', 'piasek', 'ziemia_ciemna'), 0.006, 0.6, 1.5,
+          avoid=(TR,))
+    trench(*TR, 0.6, rng)
+    balance_log(-10.8, 0.0, 11.0, 1.0, rng, zb=-0.6)
+    sec('floor lanes + trench')
+    for yy in (-14.0, -10.4):
+        place(-10.6, yy, jit(rng, 0.05), obstacle_hurdle, rng)
+    for k, (dx, yy) in enumerate(((-1.1, -7.2), (0.9, -5.6), (-1.0, -4.0), (1.0, -2.4), (-0.6, -0.9))):
+        stump(-10.6 + dx, yy, 0.55 + 0.25 * (k % 3), 0.48)
+    place(-10.6, 13.2, 0.0, climb_wall, rng)
+    sec('obstacle track')
+    PC = (1.6, 7.0)
+    podium(PC[0], PC[1], 7.1, 1.35, rng)
+    sec('podium')
+    Vr = [(PC[0] + 6.6 * math.cos(math.pi / 8 + i * math.pi / 4), PC[1] + 6.6 * math.sin(math.pi / 8 + i * math.pi / 4))
+          for i in range(8)]
+    rope_posts(Vr, 2.2, 1.4, skip=(5,))
+    sec('rope ring')
+    parapet((-14.45, -18.45), (-14.45, 18.0), rng)
+    parapet((14.45, -18.45), (14.45, 18.0), rng)
+    parapet((-14.9, -18.45), (14.9, -18.45), rng, gap=(14.9 - 4.4, 14.9 + 4.4))
+    sec('parapets')
+    nlogs = palisade((-14.9, 18.1), (14.9, 18.1), rng, h=6.8, r=0.6, inner=(0, -1, 0))
+    sec('palisade')
+    designs = [('heater', 'chevron', 'tarcza_cz', 'tarcza_jasna'), ('round', None, 'tarcza_gran', 'tarcza_jasna'),
+               ('heater', 'pale', 'tarcza_gran', 'tarcza_cz'), ('heater', 'fess', 'tarcza_cz', 'sztandar_zel'),
+               ('heater', 'bordure', 'tarcza_nieb', 'tarcza_cz'), ('round', None, 'tarcza_cz', 'tarcza_nieb')]
+    for k, (kind, des, c1, c2) in enumerate(designs):
+        x = [-12.4, -9.0, -5.6, -2.2, 11.2, 13.0][k]
+        z = 4.3 + (0.35 if k % 2 else 0.0)
+        if kind == 'heater':
+            heater_shield((x, 17.4, z), (0, -1, 0), 0.85, des, c1, c2)
+        else:
+            round_shield((x, 17.4, z), (0, -1, 0), 0.9 if k < 5 else 0.75, c1, c2)
+    sec('shields')
+    lean_to_shed(0.6, 9.6, 17.4, 14.6, 5.9, 4.2, rng)
+    weapon_wall_rack((5.0, 16.0), 0.0, rng)
+    sec('shed')
+    # two sword racks by the podium steps, facing the gate (seen from the entrance), wooden swords blade UP (~2.5)
+    place(-4.9, -1.0, 0.22, sword_rack, rng, 3.4, 6, (2.4, 2.6))
+    place(8.3, -0.6, -0.22, sword_rack, rng, 3.0, 5, (2.4, 2.6))
+    sec('sword racks')
+    ztop = gate_pillar(-5.3, -18.45, 3.4, rng)
+    gate_pillar(5.3, -18.45, 3.4, rng)
+    banner_pole((-5.3, -18.45, ztop), 7.2, (-1, 0, 0), 2.4, 3.8)
+    banner_pole((5.3, -18.45, ztop), 7.2, (1, 0, 0), 2.4, 3.8)
+    for a, dx in ((math.pi / 8 + 2 * math.pi / 4, -1), (math.pi / 8 + 1 * math.pi / 4, 1)):
+        banner_pole((PC[0] + 5.6 * math.cos(a) + dx * 2.2, PC[1] + 5.6 * math.sin(a), 1.4), 9.0,
+                    (dx, 0.2, 0), 2.5, 4.2)
+    sec('pillars + banners')
+    ap = 7.1 * math.cos(math.pi / 8)
+    fire_basket(PC[0] - 3.9, PC[1] - ap - 1.6, 0.0, 3.6, rng, 0.85)
+    fire_basket(PC[0] + 3.9, PC[1] - ap - 1.6, 0.0, 3.6, rng, 0.85)
+    sec('fire baskets')
+    Q1, Q2 = 0.12, 0.12 + math.radians(35)
+    place(10.6, -12.6, Q1, quintain_v3, rng, shield_m='tarcza_cz', shield_m2='tarcza_jasna')
+    place(10.4, -5.9, Q2, quintain_v3, rng, 1.6, 2.2, math.radians(8), shield_m='tarcza_gran',
+          shield_m2='tarcza_jasna', H=-0.5)
+    sec('quintains')
+    helms = ['cone', 'kettle', 'mail', 'kettle']
+    tabs = [('sztandar_cz', 'sztandar_zel', 'fess'), ('sztandar_zel', 'sztandar_cz', 'chequy'), None,
+            ('sztandar_cz', 'sztandar_zel', 'lozenge')]
+    for k in range(4):
+        place(12.0 + jit(rng, 0.2), 1.6 + k * 2.9, -math.pi / 2 + jit(rng, 0.2), mannequin_v3, rng, helms[k], tabs[k],
+              lean=[0.06, -0.04, 0.1, 0.0][k])
+    sec('mannequins')
+    flagstones([(0.0, -18.0), (0.6, -9.0), (1.6, -3.8)], rng)
+    patch(-2.6, -15.8, 2.4, 1.2, 'bloto', rng, yaw=0.2)
+    patch(12.0, 6.0, 1.5, 6.0, 'piasek_brudny', rng)
+    patch(-4.5, 14.5, 2.2, 1.8, 'mech', rng)
+    patch(-6.0, -12.0, 1.8, 2.6, 'mech', rng)
+    place(-5.9, 5.0, math.pi / 2, bench, -1.6, 1.6, 0.0, rng)
+    barrel(-6.0, 9.4, 0.0, 1.8, 0.75, water=True)
+    hay_bale((12.6, -16.4, 0.5), 0.05)
+    sec('props')
+    return dict(ring=PC, logs=nlogs, q=(Q1, Q2))
+
+
 # ================================================================================================ build + export
 col_exp = bpy.data.collections.new('export')
 col_ren = bpy.data.collections.new('render_only')
 scene.collection.children.link(col_exp)
 scene.collection.children.link(col_ren)
 rng = random.Random(1500 + VER)
-INFO = build_v1(rng) if VER == 1 else build_v2(rng)
+INFO = {1: build_v1, 2: build_v2, 3: build_v3}[VER](rng)
 
 allv = [v for (V, F) in GEO.values() for v in V]
 lo = Vector((min(v.x for v in allv), min(v.y for v in allv), min(v.z for v in allv)))
@@ -1162,6 +1415,9 @@ def make_obj(name, m, vf, col):
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.0005)
     bm.to_mesh(me)
     bm.free()
+    if VER >= 3 and m in ('ogien', 'zar_ciemny', 'snop', 'worek'):
+        for pg in me.polygons:   # soft fire and straw (no crystal facets)
+            pg.use_smooth = True
     ob = bpy.data.objects.new(name, me)
     col.objects.link(ob)
     return ob
@@ -1432,6 +1688,19 @@ if RENDERS:
             'c2': dict(loc=(2.0, -17.5, 4.6), target=(7.6, -10.6, 3.6), lens=26),
             'c3': dict(loc=(0.0, 6.0, 4.0), target=(-3.0, 16.2, 2.0), lens=28),
             'd1': dict(loc=(1.0, -15.0, 9.0), target=(1.0, -14.9, 0.0), lens=24),
+        }
+    elif VER == 3:
+        SHOTS = {
+            '1': dict(loc=(-16.0, -30.0, 10.5), target=(2.0, 2.0, 1.5), lens=22),
+            '2': dict(loc=(-36.0, 12.0, 15.0), target=(0.0, 1.0, 1.5), lens=22),
+            '3': dict(loc=(0.5, -21.0, 4.2), target=(3.0, -2.0, 2.6), lens=22),
+            'c1': dict(loc=(10.6 - 9.0 * math.sin(0.12), -12.6 - 9.0 * math.cos(0.12) + 0.6, 5.0),
+                       target=(10.6, -12.6, 4.6), lens=30),
+            'c2': dict(loc=(4.6, 6.0, 4.4), target=(12.0, 6.0, 3.4), lens=26),
+            'q2': dict(loc=(2.0, -11.6, 4.8), target=(10.6, -12.6, 4.4), lens=30),
+            'q3': dict(loc=(0.0, -19.5, 2.0), target=(10.5, -9.0, 4.4), lens=28),
+            'q4': dict(loc=(10.4 + 9 * math.sin(0.73), -5.9 - 9 * math.cos(0.73), 5.0), target=(10.4, -5.9, 4.2), lens=30),
+            'm2': dict(loc=(12.0, -2.5, 4.0), target=(12.0, 6.0, 3.4), lens=28),
         }
     else:
         SHOTS = {

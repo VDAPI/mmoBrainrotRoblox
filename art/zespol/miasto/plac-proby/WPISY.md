@@ -68,3 +68,23 @@ i góry są tylko w scenie renderu (nie w GLB).
   z dziedzińca robi teren-kompozytor (wejście = front, −Y w Blenderze).
 - 3–4 ćwiczących rekrutów z planu NPC-MIEJSCA to dekoracja w grze (nie w GLB): miejsca w kręgu / na podeście i przy
   manekinach.
+
+## v3 „Podest i tor” poprawiony (`v3.glb`, na bazie v2, uwagi krytyka R15)
+- **6 919 trójkątów** (limit 7 000), 38 siatek. Obwiednia x −15.1..15.1, y −19.4..20.4, z −0.9..10.9 (gałka chorągwi).
+  Pivot (0, 0, 0) = środek placu na poziomie piasku; środek obwiedni w pionie 5.0 → w Roblox przesuń o −5.0 w Y.
+- Kwintany: słup kończy się POD ramieniem na obrotnicy (żelazna płyta 1.2×1.2 + drewniany czop), ramię LEŻY na czopie,
+  pochylone 9° / 8°, końce nierówne (tarcza 1.6, worek 2.2); nic nie wystaje nad ramię przy słupie (sprawdzone z
+  przodu, z boku i od wejścia: bez „+” i „T”). Pozycje (10.6, −12.6) obrót 0.12 rad i (10.4, −5.9) obrót 0.73 rad
+  (35° względem pierwszej).
+- Manekiny: snopki słomy (8-boczny stożek z nierównymi zgrubieniami, rozszerzony dół, węzeł-głowa pod hełmem),
+  3 sznury, ramiona = zwisające wiązki bez dłoni i łokci; słoma ciemniejsza o ~25 % (`snop` #7E7046, `sloma`
+  #7E7046, `sloma_ciemna` #5E5032). Tabardy bez broni: czerwony z żelaznym pasem, żelazny z czerwono-żelazną
+  szachownicą 2×2, czerwony z żelaznym rombem; jeden manekin bez tabardu.
+- Dwa stojaki z drewnianymi mieczami OSTRZEM W GÓRĘ przy schodach podestu, widoczne od wejścia: (−4.9, −1.0) 6 mieczy,
+  (8.3, −0.6) 5 mieczy, ostrza 2.4–2.6. Wiata z tyłu ma teraz kozioł z tarczami.
+- Rów pod równoważnią głęb. 0.6, dno ciemniejsze (`bloto` #2F2821). Grunt przybrudzony plamami w 3 odcieniach
+  (`ziemia_ciemna` #4C4135, `ziemia_jasna` #6C5E4B, błoto), piasek w 2–3 (`piasek_brudny` #857B65), kamień obrzeża
+  w wyraźnych 3 odcieniach (#78716A / #5C554C / #968E7F + cokół). Ogień w koszach miękki (gładkie cieniowanie,
+  zaokrąglone języki, Neon #FF8A38 / żar #C4501E, słabsza emisja).
+- Budżet: palisada 25 pali (r 0.6, 4 boki) zamiast 33.
+- Kosze ognia (światła opcjonalne w grze): (−2.3, −1.2, 4.1) i (5.5, −1.2, 4.1) w osiach Blendera.
