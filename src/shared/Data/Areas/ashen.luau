@@ -57,6 +57,9 @@ local SITES: { [string]: Site } = {
 	-- Wyvern Crags
 	wyvernStone = { x = 574, z = -360, rot = 250 }, -- a stone wyvern roaring on a low spire by the road
 	nestMesa = { x = 724, z = -500, rot = 270 }, -- the low mesa with the great nest
+	-- R10: Turnie Wywern (Data/WorldModels wyvern_crags): the model's origin, the ash plaza at the crags' foot, the way
+	-- in east-north-east from the lair road's bend
+	wyvernCrags = { x = 390, z = -540, rot = 300 },
 	stoneArch = { x = 678, z = -590, rot = 339 }, -- natural rock arch over the road
 	-- Ash Road
 	kingsAvenue = { x = 220, z = -153, rot = 293 }, -- colossal kings along the old road
@@ -270,6 +273,7 @@ local data: Types.MapAreas = {
 		at("sarcophagi", 18),
 		at("wyvernStone", 24),
 		at("nestMesa", 60),
+		at("wyvernCrags", 84), -- R10: the crags, the mesa and its ramp (Data/WorldModels wyvern_crags)
 		at("stoneArch", 20),
 		at("kingsAvenue", 30),
 		at("stoneCaravan", 20),

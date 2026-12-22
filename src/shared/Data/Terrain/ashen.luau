@@ -142,7 +142,9 @@ local spires: { Types.Spire } = {
 	{ x = 520, z = -420, r = 14, h = 38, lean = 300, asym = 0.3 },
 	{ x = 470, z = -350, r = 12, h = 32, lean = 20, asym = 0.2 },
 	{ x = 390, z = -430, r = 15, h = 44, lean = 160, asym = 0.3 },
-	{ x = 340, z = -520, r = 13, h = 36, lean = 250, asym = 0.25 },
+	-- R10: the spire at (340, -520) gave way to the wyvern crags' highest crag (Data/WorldModels wyvern_crags); its entry
+	-- stays with no body (r 0) so the spires after it keep their seeds (Logic/RegionTerrain spireHeight)
+	{ x = 340, z = -520, r = 0, h = 0 },
 	{ x = 466, z = -500, r = 11, h = 30, lean = 60, asym = 0.2 },
 	{ x = 560, z = -640, r = 14, h = 48, lean = 120, asym = 0.3 },
 	{ x = 630, z = -704, r = 12, h = 40, lean = 330, asym = 0.25 },

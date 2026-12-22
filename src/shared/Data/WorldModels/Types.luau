@@ -113,7 +113,9 @@ export type Placement = {
 
 -- R09: a model's own fishing spots (Data/GatherNodes `kind`): where the angler stands on the deck (Blender { x, y } at
 -- the deck's top `deck` over the base) and the way the line goes ({ dx, dy }: the buoys float that way, over water).
-export type Fishing = { kind: string, deck: number, spots: { { number } } }
+-- R10 `hole`: the spots fish through ice holes of this radius (the trappers' camp): { dx, dy } reaches the hole's middle
+-- and the buoys float in the hole there (Services/GatherService), not out over open water.
+export type Fishing = { kind: string, deck: number, spots: { { number } }, hole: number? }
 
 -- R08: a monster camp's hunting ground (Data/Areas id) and the kind leading its camp group, the open plazas inside its
 -- walls (Blender { x, y, r }: the camp group stands in the first, nothing collides in any), its gate (the Blender

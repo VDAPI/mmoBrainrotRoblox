@@ -926,7 +926,8 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 				end
 			end
 			-- the S46 data (tests above pin the areas and their 56 groups): the avoid circles stay 52
-			expect(#DATA.avoid).toBe(52)
+			-- (R10: one more, round the Wyvern Crags' world model)
+			expect(#DATA.avoid).toBe(52 + 1)
 			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
@@ -1107,7 +1108,7 @@ describe("Ashen Wastes: side quest places (S107)", function()
 				end
 			end
 		end
-		expect(#DATA.avoid).toBe(52)
+		expect(#DATA.avoid).toBe(52 + 1) -- R10: the Wyvern Crags' circle
 		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 	end)
 
@@ -1141,7 +1142,9 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- S134i: one rock less (Rocks_crags_9 stood in the bone nest hideout)
 			-- 2026-12-08: three tree tiles of the ring past the old square (WorldGen/Flora `outer`)
 			-- 2026-12-17 (one world): four trees and rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
-			expect(others).toBe(527 - 1 + 3 - 4)
+			-- R10: the Wyvern Crags' world model: the spire it stands for (SpireTop_6, 340,-520) and a road brazier in
+			-- its clearing (444,-572)
+			expect(others).toBe(527 - 1 + 3 - 4 - 2)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)

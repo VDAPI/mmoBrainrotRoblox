@@ -33,7 +33,7 @@ local flats: { Types.Flat } = {
 	{ x = 72, z = 230, r = 42, blend = 20, y = SEA + 3 },
 	{ x = sites.watchpost.x, z = sites.watchpost.z, r = 30, blend = 16 },
 	{ x = sites.traktCairn.x, z = sites.traktCairn.z, r = 6, blend = 8 },
-	{ x = sites.crabCove.x, z = sites.crabCove.z, r = 14, blend = 12 },
+	{ x = sites.crabCove.x, z = sites.crabCove.z - 30, r = 14, blend = 12 }, -- R10: the cove's beach (the site is on the water)
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })

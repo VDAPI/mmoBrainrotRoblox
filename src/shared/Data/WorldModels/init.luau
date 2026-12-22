@@ -63,6 +63,17 @@
 -- the main road where the generated sanctuary stood (site sanctuary), the stairs and the path with its waymark posts
 -- south towards the road; the quest's place before the colossus (temple_colossus) between the baskets of cold fire at
 -- the stairs' foot; stands for the sanctuary and the top terrace's north retaining wall under the platform's east side.
+-- R10 (2026-12-22, owner-accepted 100/100):
+--   * the Smugglers' Wreck (role "camp", the coast's coast_wreck ground): the broken hull on the beach, the cliff with
+--     the cave beside it, the reef; at the water's level, the beach raised by pads; stands for the generator's
+--     placeholder wreck (site smugglerWreck), the smugglers' camp group on the beach before the bow;
+--   * the Crab Cove (role "camp", coast_crabcove): the crescent beach in its ring of cliffs, the gully north to the
+--     land; stands for the placeholder cove (site crabCove), the crabs' camp group by the west burrow;
+--   * the Trappers' Camp (role "landmark"): the Frozen Lake's north shore (site trapperLodge), the land 2 over the ice
+--     by pads, the four stools by the ice holes (`fishing.hole`: the buoys bob in the holes, GatherService);
+--   * the Wyvern Crags (role "camp", ashen_crags): the basalt plateau with its crags and ramps in Ashen's crags, where
+--     one terrain spire stood (Data/Terrain ashen keeps its entry flat for the others' seeds); the first home of the
+--     wyverns' packs on its foot plaza.
 
 local Types = require("@self/Types")
 
@@ -100,6 +111,10 @@ local GEO: { [string]: Geo } = {
 	world_dragon_temple_01 = require("@self/Models/world_dragon_temple_01") :: any,
 	world_fog_harbor_01 = require("@self/Models/world_fog_harbor_01") :: any,
 	world_fog_harbor_town_01 = require("@self/Models/world_fog_harbor_town_01") :: any,
+	world_smuggler_wreck_01 = require("@self/Models/world_smuggler_wreck_01") :: any,
+	world_crab_cove_01 = require("@self/Models/world_crab_cove_01") :: any,
+	world_trapper_camp_01 = require("@self/Models/world_trapper_camp_01") :: any,
+	world_wyvern_crags_01 = require("@self/Models/world_wyvern_crags_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -666,6 +681,108 @@ table.insert(
 		},
 	})
 )
+
+-- R10 (owner-accepted 100/100): Wybrzeże Mgieł's two hunting grounds (role "camp"), the trappers' camp by the Frozen
+-- Lake (role "landmark") and the wyvern crags (role "camp")
+table.insert(PLACEMENTS, {
+	id = "smuggler_wreck",
+	model = "world_smuggler_wreck_01",
+	map = "coast",
+	role = "camp",
+	at = { x = 366, z = 344 }, -- Data/Areas/coast sites.smugglerWreck: the water's level at the bow's break
+	rot = 333, -- the beach and its land (Blender -Y) north-east, the cliff east-south-east where the cape begins
+	ground = { y = -1 }, -- the sea's level (Data/Terrain/coast lakeLevel), the beach 3 over it
+	pads = {
+		{ x = 28, y = -36, rIn = 20, rOut = 28, h = 3, material = "Sand" },
+		{ x = -12, y = -34, rIn = 18, rOut = 26, h = 3, material = "Sand" },
+	},
+	clear = 100,
+	persistent = false,
+	replacesBuilds = { "smugglerWreck" },
+	sites = { "smugglerWreck" },
+	camp = {
+		area = "coast_wreck",
+		kind = "bandit",
+		plaza = { { 30, -36, 9 } },
+		gate = { 30, -48 },
+		door = { 30, -62 },
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "crab_cove",
+	model = "world_crab_cove_01",
+	map = "coast",
+	role = "camp",
+	at = { x = -440, z = 146 }, -- Data/Areas/coast sites.crabCove: the water's level at the shore line's middle
+	rot = 0, -- the gully and the land (Blender -Y) north, the cove open south to the bay
+	ground = { y = -1 },
+	pads = {
+		{ x = -14, y = -30, rIn = 22, rOut = 28, h = 3, material = "Sand" },
+		{ x = 22, y = -32, rIn = 20, rOut = 26, h = 3, material = "Sand" },
+		{ x = -5, y = -64, rIn = 6, rOut = 10, h = 3, material = "Sand" },
+		{ x = -37, y = -22, rIn = 8, rOut = 12, h = 3, material = "Sand" }, -- the crabs' plaza by the west burrow
+	},
+	clear = 80,
+	persistent = false,
+	replacesBuilds = { "crabCove" },
+	sites = { "crabCove" },
+	camp = {
+		area = "coast_crabcove",
+		kind = "swampToad",
+		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
+		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
+		plaza = { { -38, -20, 8 } },
+		gate = { -28, -46 },
+		door = { -8, -56 },
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "trapper_camp",
+	model = "world_trapper_camp_01",
+	map = "frostpeak",
+	role = "landmark",
+	at = { x = 126, z = 516 }, -- Data/Areas/frostpeak sites.trapperLodge: the Frozen Lake's north shore at the ice
+	rot = 0, -- the land (Blender -Y) north towards the patrol road, the holes south on the ice
+	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y), the land 2 over it
+	pads = {
+		{ x = -18, y = -30, rIn = 25, rOut = 30, h = 2, material = "Snow" },
+		{ x = 28, y = -28, rIn = 23, rOut = 28, h = 2, material = "Snow" },
+		{ x = -50, y = -22, rIn = 14, rOut = 19, h = 2, material = "Snow" },
+	},
+	clear = 76,
+	persistent = false,
+	sites = { "trapperLodge" },
+	fishing = {
+		kind = "fishing_frostpeak",
+		deck = 0,
+		hole = 1.3,
+		spots = { { -21.2, 13.5, -0.8, 2.5 }, { 2, 22.4, 0, 2.6 }, { 21.1, 11.6, 0.9, 2.4 }, { 36.5, 27.9, 1.5, 2.1 } },
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "wyvern_crags",
+	model = "world_wyvern_crags_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = 390, z = -540 }, -- Data/Areas/ashen sites.wyvernCrags: the ash plaza at the crags' foot
+	rot = 300, -- the plaza and the way in (Blender -Y) east-north-east towards the lair road's bend
+	ground = {
+		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
+		sink = 0.3,
+	},
+	pads = {}, -- the crags' ash is flat here (the plaza's edge is 9 studs off the lair road)
+	clear = 92,
+	persistent = false,
+	replacesBuilds = {},
+	sites = { "wyvernCrags" },
+	camp = {
+		area = "ashen_crags",
+		kind = "wyvern",
+		plaza = { { 8, -40, 12 } },
+		gate = { 8, -56 },
+		door = { 8, -70 },
+	},
+})
 
 return table.freeze({
 	placements = PLACEMENTS,

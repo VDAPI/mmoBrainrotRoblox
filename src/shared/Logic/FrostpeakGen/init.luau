@@ -50,6 +50,7 @@ local TerrainLayers = require("./TerrainLayers")
 local Tundra = require("@self/Tundra")
 local Valley = require("@self/Valley")
 local WorldBossArena = require("./WorldGen/WorldBossArena")
+local WorldModels = require("./WorldModels")
 local Wyrm = require("@self/Wyrm")
 
 local o = Kit.o
@@ -623,7 +624,9 @@ function FrostpeakGen.nodes(): { NodePlacement }
 end
 
 -- Fishing spots: dry ice just north of each ice hole (Logic/FishingSpots, studio review 2026-10-21: no wall over it,
--- all three buoys on the hole's open water as the voxels show it, clear of the builds).
+-- all three buoys on the hole's open water as the voxels show it, clear of the builds); R10: the four stools by the
+-- trappers' camp's fishing holes on the Frozen Lake (Data/WorldModels trapper_camp `fishing`: the buoys bob in the
+-- holes).
 function FrostpeakGen.fishingSpots(): { { x: number, z: number } }
 	local e = envOf()
 	local out = {}
@@ -633,6 +636,9 @@ function FrostpeakGen.fishingSpots(): { { x: number, z: number } }
 		if spot then
 			table.insert(out, spot)
 		end
+	end
+	for _, s in WorldModels.fishingSpots("frostpeak") do
+		table.insert(out, { x = s.x, z = s.z })
 	end
 	return out
 end

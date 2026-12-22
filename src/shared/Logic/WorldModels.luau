@@ -338,7 +338,18 @@ end
 
 -- R09: a model's own fishing spot (Data/WorldModels `fishing`), map-relative: where the angler stands (x, z) at the
 -- deck's height y, the turn of its buoys (Logic/FishingSpots face: degrees, 0 = +Z) and the placement.
-export type DeckSpot = { kind: string, x: number, z: number, y: number, face: number, id: string, model: string }
+-- R10 `hole`: an ice hole's middle (map-relative x, z) and radius when the spot fishes through one (the buoys float in
+-- it: Services/GatherService).
+export type DeckSpot = {
+	kind: string,
+	x: number,
+	z: number,
+	y: number,
+	face: number,
+	id: string,
+	model: string,
+	hole: { x: number, z: number, r: number }?,
+}
 
 local deckCache: { [string]: { DeckSpot } } = {}
 
@@ -369,6 +380,7 @@ function WorldModels.fishingSpots(mapId: string, on: boolean?): { DeckSpot }
 				face = math.deg(math.atan2(ax - x, az - z)),
 				id = p.id,
 				model = p.model,
+				hole = if fishing.hole then { x = ax - offset.x, z = az - offset.z, r = fishing.hole } else nil,
 			})
 		end
 	end

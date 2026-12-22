@@ -240,6 +240,12 @@ i klatki kultystów osobnymi Buildami na podwórzach modeli.
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
 sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia
 u stóp schodów.
+**R10 (2026-12-22, noc/r10):** Wrak Przemytników (`world_smuggler_wreck_01`, Wybrzeże Mgieł, expowisko 14–20) i
+Zatoka Krabów (`world_crab_cove_01`, expowisko 10–16) zastępują zastępcze Buildy `CoastGen` w miejscach
+`smugglerWreck` i `crabCove`, grupy na placach modeli; Obóz Traperów nad Zamarzniętym Jeziorem
+(`world_trapper_camp_01`, Lodowe Szczyty, północny brzeg jeziora, miejsce `trapperLodge`) z 4 łowiskami przy
+przeręblach (`fishing.hole`: spławiki w przerębli); Turnie Wywern (`world_wyvern_crags_01`, Turnie na Pustkowiach,
+miejsce `wyvernCrags`) jako dom expowiska wywern, w miejscu jednej iglicy terenu (wpis zostaje płaski dla ziaren).
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
