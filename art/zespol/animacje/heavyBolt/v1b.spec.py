@@ -1,12 +1,12 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kusza import HIP, Hold, Rig
+from kusza import Hold, Rig
 
 HEADER = """Heavy Bolt v1b (animacje.heavyBolt, R01): from the hip. The crossbow is drawn back past the right hip as the body
 winds up over the bent right leg, the front foot light (0.24); then the hips turn in and ram the weapon forward like a
-battering ram, the left foot stamping down (0.36). At the release (0.42) the crossbow lies level at waist height, the
-butt under the right elbow, low wide stance. The kick (0.46) throws the nose up and the hip back, the right hand pulls
-it down again (0.62), rest. Main keys: a low hip shot with a bow. The crossbow variant is the one played.
+battering ram, the left foot stamping down (0.36), the ram driving on until the shot. At the release (0.42) the crossbow
+lies level at waist height, low wide stance, canted, so its limbs stand out beside the body for the player's camera.
+The kick (0.46) throws the nose up and the hip back, the right hand pulls it down again (0.62), rest. Main keys: a low hip shot with a bow. The crossbow variant is the one played.
 Generated: tools/anim/film/kin.py build v1b.spec.py (the stock on the body: kusza.py)."""
 META = {"recover": 0.28, "release": 0.42, "lock": True}
 MODE = "upright"
@@ -31,18 +31,20 @@ KEYS = Rig().track(rows, 4)
 
 print("== crossbow")
 H = Hold()
-B = HIP
-EL = (1.3, 0.75, 0.75)
+C = -56  # the cant: the limbs stand up beside the body, so the player's camera sees them
+EL = (1.3, 0.7, 0.35)
 xrows = [
- (0.06, "the right foot steps back, the crossbow comes in", "out", (-16, 0, -0.08), (-20, 0), (-0.7, 0.0, -0.8), (6, 0, 0), (0.75, 0.0, -0.4), (1.15, 0.65, 0.2), RU, L0, 0.4),
- H.braced(0.14, "both hands on it, drawn to the hip", "inOut", (-42, 4, -0.3), (-52, 5), B, (8, -20, 0), EL, RF, LK),
- H.braced(0.24, "wound over the back leg, past the hip", "inOut", (-54, 8, -0.44), (-66, 10), B, (8, -20, 0), (1.0, 0.8, 1.0), RF, LK),
- H.braced(0.36, "the hips ram it forward, the foot stamps", "in", (-40, -4, -0.52), (-54, -8), B, (-1, -20, 0), EL, RF, LF, 0.05),
- H.braced(0.42, "RELEASE: level from the hip", "inOut", (-38, -5, -0.55), (-53, -9), B, (-2, -20, 0), EL, RF, LF, 0.05),
- H.braced(0.46, "the kick: the nose up, the hip back", "snap", (-52, 8, -0.46), (-64, 14), B, (-25, -20, 0), (1.05, 0.8, 1.0), RF, LF),
- H.braced(0.53, "held on the back leg", "out", (-50, 7, -0.46), (-61, 12), B, (-17, -20, 0), (1.05, 0.8, 1.0), RF, LF),
- H.braced(0.64, "the right hand pulls it down", "inOut", (-42, 1, -0.38), (-52, 0), B, (5, -20, 0), EL, RF, LF, 0.0),
- (0.76, "steps back in, the crossbow comes down", "inOut", (-20, 0, -0.1), (-24, -2), (-0.55, 0.12, -0.95), (12, 0, 0), (0.8, 0.1, -0.35), (1.15, 0.7, 0.2), RU, LU, 0.3),
+ (0.06, "the right foot steps back, the crossbow comes in", "out", (-22, 0, -0.08), (-24, 4), (-0.55, 0.1, -0.95), (4, -25, 0), (0.75, 0.05, -0.45), (1.15, 0.65, 0.2), RU, L0, 0.4),
+ H.held(0.14, "both hands on it, drawn to the hip", "inOut", (-56, 1, -0.3), (-56, 15), (0.42, 0.55, -0.25), (4, C, 0), EL, RF, LK),
+ H.held(0.24, "wound over the back leg, past the hip", "inOut", (-76, 0, -0.42), (-80, 19), (0.5, 0.58, 0.0), (2, C, 0), (1.0, 0.7, 0.6), RF, LK),
+ H.held(0.30, "the hips start to turn in", "in", (-67, 0, -0.46), (-68, 18), (0.46, 0.55, -0.2), (1, C, 0), (1.15, 0.7, 0.5), RF, LK),
+ H.held(0.36, "the hips ram it forward, the foot stamps", "linear", (-51, 0, -0.52), (-48, 13), (0.42, 0.5, -0.48), (0, C, 0), EL, RF, LF),
+ H.held(0.39, "the ram goes on over the planted foot", "linear", (-43, -2, -0.54), (-38, 11), (0.42, 0.47, -0.61), (0, C, 0), EL, RF, LF),
+ H.held(0.42, "RELEASE: level from the hip, still driving", "out", (-37, -3, -0.55), (-30, 10), (0.42, 0.46, -0.7), (0, C, 0), (1.25, 0.7, 0.1), RF, LF),
+ H.held(0.46, "the kick: the nose up, the hip back", "snap", (-58, 7, -0.46), (-60, 18), (0.44, 0.5, -0.3), (-25, C, 0), (1.1, 0.8, 0.8), RF, LF),
+ H.held(0.53, "held on the back leg", "out", (-56, 6, -0.46), (-58, 15), (0.44, 0.5, -0.32), (-17, C, 0), (1.1, 0.8, 0.8), RF, LF),
+ H.held(0.64, "the right hand pulls it down", "inOut", (-42, 1, -0.38), (-42, 8), (0.4, 0.45, -0.48), (5, -40, 0), EL, RF, LF),
+ (0.76, "steps back in, the crossbow comes down", "inOut", (-22, 0, -0.1), (-26, -2), (-0.55, 0.12, -0.95), (12, 0, 0), (0.8, 0.1, -0.35), (1.15, 0.7, 0.2), RU, LU, 0.3),
  (0.84, "feet home", "inOut", (-5, 0, -0.05), (-6, 0), (-0.92, -0.08, -0.4), (8, 0, 0), (1.02, -0.1, -0.12), (1.05, 0.75, 0.1), R0, L0, 0.6),
 ]
-VARIANTS = [{"weapon": "crossbow", "mode": "forward", "keys": H.track(xrows, 4)}]
+VARIANTS = [{"weapon": "crossbow", "mode": "forward", "keys": H.track(xrows, 6)}]

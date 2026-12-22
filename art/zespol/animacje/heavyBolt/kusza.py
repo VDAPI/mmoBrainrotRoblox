@@ -162,6 +162,15 @@ class Hold(Rig):
         left, right = stock(hips, chest, butt, tip, slide)
         return (t, name, ease, hips, chest, left, tip, right, elbow, rfoot, lfoot, 0, aimw)
 
+    def held(self, t, name, ease, hips, chest, butt, tip, elbow, rfoot, lfoot, aimw=2.0):
+        """Like braced, but the butt is a point of the world (character frame), not of the chest: a stock carried outside
+        the body under the forearm, where the player's camera sees it. Then the ram is simply the way the butt travels."""
+        o = mm(mm(rot("y", tip[2]), rot("x", -tip[0])), rot("z", -tip[1]))
+        fwd, up = [-o[i][2] for i in range(3)], [o[i][1] for i in range(3)]
+        left = [butt[i] + fwd[i] * BUTT for i in range(3)]
+        right = [left[i] - fwd[i] * TRIGGER - up[i] * 0.06 for i in range(3)]
+        return (t, name, ease, hips, chest, left, tip, right, elbow, rfoot, lfoot, 0, aimw)
+
     def track(self, rows, start):
         out = super().track(rows, start)
         for t, name, _, sp in out:

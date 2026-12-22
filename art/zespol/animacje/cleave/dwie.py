@@ -9,6 +9,7 @@ SEED = [40, 20, 0, 40, -50, 0, 50, -20, 20, 60, 0, 0]
 
 
 def arms(body, target, el, yaw, seed=None, keep=6e-6):
+    """keep: how strongly the solution holds on to `seed` (higher near the rest grip, where the arms must hang easy)."""
     r = kin.chain(body, ["rShoulder", "rElbow", "rWrist"])
     l = kin.chain(body, ["lShoulder", "lElbow", "lWrist"])
     want = kin.direction(el, yaw)
@@ -27,14 +28,16 @@ def arms(body, target, el, yaw, seed=None, keep=6e-6):
 
 
 def keys(raw, hit):
-    """raw: (t, name, ease, body pose, (target, el, yaw) or None, right ankle, left ankle); solved from the hit outwards."""
+    """raw: (t, name, ease, body pose, (target, el, yaw[, seed, keep]) or None, right ankle, left ankle); solved from the
+    hit outwards, each key from its neighbour unless it brings its own seed."""
     sol = {}
     at = next(i for i, k in enumerate(raw) if k[0] == hit)
     for order in (range(at, len(raw)), range(at - 1, -1, -1)):
         for i in order:
             if raw[i][4]:
                 near = sol.get(i - 1) if i > at else sol.get(i + 1)
-                sol[i] = arms(raw[i][3], *raw[i][4], near)
+                a = raw[i][4]
+                sol[i] = arms(raw[i][3], *a[:3], *(a[3:] or (near,)))
     out = []
     for i, (t, name, ease, body, arm, r, l) in enumerate(raw):
         pose = dict(body)
