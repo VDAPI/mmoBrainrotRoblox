@@ -14,19 +14,38 @@ LEVEL = 0.8  # how much of the head's sideways tilt the neck takes back
 
 
 class Bow(Arm, Rig):
-    """The bow arm set by angles instead of a hand point: `at` = (elevation of the upper arm, yaw, elbow bend) in the
-    world and tip[0] = minus the elevation of the shot. The wrist folds at most 60 degrees, so the shot stays at least
-    30 above the forearm, and only an arm in the plane of the shot (wrist x alone) keeps the arrow straight ahead:
-    luk.Rig.bow, asked for a higher hand, turned the shot 20-45 degrees aside."""
+    """The bow arm set by angles instead of a hand point: `at` = (elevation of the forearm, yaw, elbow bend[, yaw of the
+    shot (default the arm's)[, cant: + = the upper limb to the left]]) in the world, tip[0] = minus the elevation of the
+    shot. The forearm twists to where the wrist folds least (every axis within 58 degrees). An arm across the chest (yaw to
+    the right) with the shot straight ahead brings the line of the string to where the other hand reaches it."""
+
+    LIM = 58
 
     def bow(self, pose, at, tip, home=0.0, aimw=1.0):
         chest = tuple(r[:3] for r in kin.worlds({j: pose[j] for j in ("root", "waist")})["waist"])
-        up, yaw, bend = at
-        wrist = -tip[0] - (up + bend) - 90
-        pose["lShoulder"] = euler(mm(tr(chest), mm(rot("y", yaw), rot("x", 90 + up))))
-        pose["lElbow"], pose["lWrist"] = [bend, 0, 0], [max(-60, min(60, wrist)), 0, 0]
+        up, yaw, bend = at[:3]
+        hand = mm(mm(rot("y", at[3] if len(at) > 3 else yaw), rot("x", -tip[0])), rot("z", at[4] if len(at) > 4 else 0))
+        arm = mm(rot("y", yaw), rot("x", 90 + up))  # a hanging arm raised to (up, yaw)
+        best = None
+        for n in range(-90, 91, 2):
+            fore = mm(arm, rot("y", n))
+            w = euler(mm(tr(fore), hand))
+            over = sum(max(0, abs(v) - self.LIM) for v in w)
+            c = over * 50 + max(abs(v) for v in w) + abs(n) * .2
+            if best is None or c < best[0]:
+                best = (c, over, fore, w)
+        _, over, fore, w = best
+        pose["lShoulder"] = euler(mm(mm(tr(chest), fore), rot("x", -bend)))
+        pose["lElbow"], pose["lWrist"] = [bend, 0, 0], [max(-self.LIM, min(self.LIM, v)) for v in w]
         self.l = pose["lShoulder"] + [bend] + pose["lWrist"]
-        return 0, (abs(wrist) - 60 if abs(wrist) > 60 else 0, 0)
+        return 0, (over, 0)
+
+    def string(self, pose, grip, elbow, wrist=0, home=0.0):
+        """grip = ("draw", studs): the string hand on the line of the shot, that far behind the bow hand."""
+        if grip[0] == "draw":
+            m, g = kin.worlds(pose)["lWrist"], kin.grip(pose, "l")
+            grip = [g[i] + m[i][2] * grip[1] for i in range(3)]
+        return super().string(pose, grip, elbow, wrist, home)
 
 
 def unwind(rows, joint):
@@ -65,5 +84,5 @@ def keys(rig, rows, start, looks, mode="upright"):
         run = {j: v for j, v in p.items() if j != "root"}
         print(f"  {t:.2f} line up {kin.math.degrees(kin.math.atan2(d[1], kin.math.hypot(d[0], d[2]))):.0f} "
               f"shot {shot(p)} run {shot(run)} neck {[round(a) for a in p['neck']]} lS {[round(a) for a in p['lShoulder']]} "
-              f"rS {[round(a) for a in p['rShoulder']]} clip {clip(p) if mode == 'forward' else ''}")
+              f"rS {[round(a) for a in p['rShoulder']]} clip { {k: v for k, v in clip(p).items() if mode == 'forward' or 'stock' not in k} }")
     return out

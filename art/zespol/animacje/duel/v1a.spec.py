@@ -34,10 +34,10 @@ KEYS = solve_keys([
    "root": (1, 16, -0.06), "chest": (3, 26), "arm": ((1.2, 0.55, -1.5), -6, -32), "flat": True,
    "shield": ((-0.85, 0.05, 0.6), 0, 125), "rAnk": RF, "lAnk": LB}),
  (0.64, "low at the right side", "out", {
-   "root": (1, 12, -0.07), "chest": (3, 18), "arm": ((1.65, 0.2, -0.7), -20, -82), "flat": True,
+   "root": (1, 12, -0.07), "chest": (3, 18), "arm": ((1.65, 0.15, -0.68), -21, -74), "flat": True,
    "shield": ((-0.9, 0.05, 0.5), 0, 120), "rAnk": RF, "lAnk": LB}),
  (0.7, "it stays there", "inOut", {
-   "root": (1, 11, -0.07), "chest": (3, 16), "arm": ((1.65, 0.18, -0.68), -18, -82), "flat": True,
+   "root": (1, 11, -0.07), "chest": (3, 16), "arm": ((1.65, 0.15, -0.66), -20, -74), "flat": True,
    "shield": ((-0.92, 0.05, 0.45), 0, 118), "rAnk": RF, "lAnk": LB}),
  (0.79, "a calm wait, the front foot comes back", "inOut", {
    "root": (0, 6, -0.03), "chest": (1, 9), "arm": ((1.4, 0.05, -0.6), -14, -55),

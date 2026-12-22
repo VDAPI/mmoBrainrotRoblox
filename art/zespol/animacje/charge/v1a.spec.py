@@ -20,7 +20,7 @@ def keys(two):
      (0.06, "push off: the weapon swept out and back, the body falls forward", "out", {
        "root": (16, -8, -0.34), "chest": (30, -22),
        "arm": a(((1.45, -0.05, 0.0), -8, -100), ((0.75, 0.05, -0.75), 0, -85)),
-       "shield": ((-0.75, 0.55, -1.15), 0, 40), "rAnk": (0.36, -1.6, 0.1), "lAnk": (-0.36, -1.9, 0.75)}),
+       "shield": ((-0.75, 0.55, -1.15), 0, 40), "flat": not two, "rAnk": (0.36, -1.6, 0.1), "lAnk": (-0.36, -1.9, 0.75)}),
      (0.15, "EVENT: the flying stride, right leg first, the weapon trails", None, {
        "root": (30, -14, -0.1), "chest": (50, -34),
        "arm": a(((1.2, 0.15, 0.4), -10, -142), ((0.8, 0.12, -0.35), -6, -140)),
@@ -56,16 +56,17 @@ def keys(two):
      (0.58, "planted, the weapon comes round", None, {
        "root": (6, -14, -0.52), "chest": (10, -22),
        "arm": a(((1.4, -0.05, -0.35), 0, -80), ((0.6, 0.1, -0.85), 8, -65)),
-       "shield": ((-0.75, 0.6, -0.95), 0, 25), "rAnk": RB, "lAnk": LF}),
+       "shield": ((-0.75, 0.6, -0.95), 0, 25), "flat": not two, "rAnk": RB, "lAnk": LF}),
      (0.67, "the feet close", None, {
        "root": (3, -4, -0.14), "chest": (4, -6),
        "arm": a(((1.05, 0.0, -0.75), 25, -20), ((0.2, 0.4, -1.05), 34, -10)),
-       "shield": ((-0.9, 0.2, -0.75), 0, 60), "rAnk": (0.38, -1.8, 0.3), "lAnk": (-0.36, -1.92, -0.3)}),
+       "shield": ((-0.9, 0.2, -0.75), 0, 60), "flat": False, "rAnk": (0.38, -1.8, 0.3), "lAnk": (-0.36, -1.92, -0.3)}),
     ]
 
 
 def flat(ks):
-    return [(t, n, e, {**s, "flat": True}) for t, n, e, s in ks]
+    """The flat to the player's camera, unless the key says otherwise (there the blade rolls on, between two flats)."""
+    return [(t, n, e, {"flat": True, **s}) for t, n, e, s in ks]
 
 
 def plain(ks):
@@ -75,7 +76,7 @@ def plain(ks):
 def lead(ks):
     """Both hands: the left one goes round the hips to the grip, not through them."""
     return [(0.03, "the left hand reaches for the grip", "linear", {
-        "root": (8, -4, -0.18), "chest": (15, -11), "arm": ((0.8, 0.2, -0.95), 18, -35), "left": (-0.4, 0.15, -0.85),
+        "root": (8, -4, -0.18), "chest": (15, -11), "arm": ((0.8, 0.2, -0.95), 18, -35), "left": (-0.4, 0.15, -0.85), "flat": False,
         "rAnk": (0.35, -1.75, 0.05), "lAnk": (-0.35, -1.93, 0.38)}), *ks]
 
 
