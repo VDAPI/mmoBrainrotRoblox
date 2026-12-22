@@ -1,23 +1,34 @@
-// Self-check of a mock-up, written to <html data-check>: touch targets (44 real px), cut-off text, targets on top of
-// each other or outside the window, controls over the figure's body.
-addEventListener('load', function () { document.fonts.ready.then(function () {
-  var tel = document.body.classList.contains('tel'), min = tel ? 52 : 44, bad = [];
+// Self-check of a mock-up, written to <html data-check>: touch targets (44 real px), text cut off or wider than its
+// place, targets on top of each other or outside the window, a control on the figure, the tile's rules (picture at
+// least 70% and clear but for one sign up to 28 px, a name in one line of 15 px or more), the phone's second row (at
+// least half of its pictures). <html data-num> carries the measured numbers.
+addEventListener('load', function () { document.fonts.ready.then(function () { return new Promise(function (r) { setTimeout(r, 60); }); }).then(function () {
+  var cl = document.body.classList, touch = cl.contains('tel') || cl.contains('tbl'), min = touch ? 52 : 44, bad = [], num = {};
   function r(e) { return e.getBoundingClientRect(); }
+  function all(s) { return [].slice.call(document.querySelectorAll(s)); }
   function say(e) { return (e.className + ' "' + e.textContent.trim().slice(0, 24) + '"'); }
-  var win = r(document.querySelector('.ow')), hits = [].slice.call(document.querySelectorAll('[data-hit]'));
-  function clip(e) { for (var p = e.parentElement; p; p = p.parentElement) if (/shelf|strip/.test(p.className)) return p; }
-  hits.forEach(function (e, n) { var a = r(e); if (!a.width) return;
+  var win = r(document.querySelector('.ow')), shelf = r(document.querySelector('.shelf')), hits = all('[data-hit]');
+  function seen(e) { var a = r(e), c = e.closest('.shelf') ? shelf : win; return { left: a.left, right: a.right, top: a.top, bottom: Math.min(a.bottom, e.closest('.shelf') ? c.bottom : 1e9), width: a.width, height: a.height }; }
+  function over(a, b) { return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; }
+  hits.forEach(function (e, n) { var a = seen(e);
     if (a.width < min - .5 || a.height < min - .5) bad.push('small ' + say(e) + ' ' + Math.round(a.width) + 'x' + Math.round(a.height));
-    if (!clip(e) && (a.left < win.left - 1 || a.right > win.right + 1 || a.bottom > win.bottom + 1)) bad.push('outside ' + say(e));
-    hits.slice(n + 1).forEach(function (f) { var b = r(f); if (!b.width || e.contains(f) || f.contains(e) || clip(e) !== clip(f) && (clip(e) || clip(f)) && false) return;
-      var ca = clip(e), cb = clip(f), ay = ca ? Math.min(a.bottom, r(ca).bottom) : a.bottom, by = cb ? Math.min(b.bottom, r(cb).bottom) : b.bottom;
-      var w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(ay, by) - Math.max(a.top, b.top);
-      if (w > 1 && h > 1) bad.push('overlap ' + say(e) + ' / ' + say(f)); }); });
-  document.querySelectorAll('[data-fit],.pill,.seg i,.btn,.cap,.picker span,.plq').forEach(function (e) { var a = r(e); if (!a.width) return;
+    if (a.left < win.left - 1 || a.right > win.right + 1 || a.bottom > win.bottom + 1) bad.push('outside ' + say(e));
+    hits.slice(n + 1).forEach(function (f) { if (!e.contains(f) && !f.contains(e) && over(a, seen(f))) bad.push('overlap ' + say(e) + ' / ' + say(f)); }); });
+  all('[data-fit],.pill,.seg i,.btn,.cap,.picker .mt,.plq').forEach(function (e) { var a = r(e);
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') bad.push('cut ' + say(e));
-    var p = e.closest('.det>div:first-child, .tile, .rt, .left, .right, .side, .B .det'); if (p) { var b = r(p); if (a.right > b.right + 1 || a.left < b.left - 1) bad.push('wide ' + say(e)); } });
-  document.querySelectorAll('.det').forEach(function (e) { if (e.scrollHeight > e.clientHeight + 1) bad.push('det high ' + e.scrollHeight + '>' + e.clientHeight); });
-  document.querySelectorAll('.tile .nm').forEach(function (e) { if (r(e).height > 22 + 7 + 37) bad.push('3 lines ' + say(e)); });
-  if (tel) { document.querySelectorAll('.B .det').forEach(function (d) { document.querySelectorAll('.B .pill, .B .seg i, .B .turn, .B .picker').forEach(function (e) { var a = r(e), b = r(d); if (a.right > b.left && a.top < b.bottom && a.left < b.right) bad.push('under det ' + say(e)); }); }); }
-  document.documentElement.dataset.check = bad.length ? bad.join(' | ') : 'ok';
+    var p = e.closest('.det>div:first-child, .bar, .ow-tab, .left, .right'); if (p && (a.right > r(p).right + 1 || a.left < r(p).left - 1)) bad.push('wide ' + say(e)); });
+  all('.det').forEach(function (e) { if (e.scrollHeight > e.clientHeight + 1) bad.push('det high ' + e.scrollHeight + '>' + e.clientHeight); });
+  // the parts of a row must not touch: the wallet, the title and the ×; the kinds and the filter
+  [['.wallet', '.plq'], ['.plq', '.ow-x'], ['.pills', '.seg'], ['.pills', '.picker'], ['.det>div', '.act'], ['.over', '.wallet']].forEach(function (p) { var a = document.querySelector(p[0]), b = document.querySelector(p[1]); if (a && b && over(r(a), r(b))) bad.push('overlap ' + p); });
+  // the figure's body: the feet are +-0.62 stud wide, the shoulders +-1.35, in a frame of 6.6 studs
+  var fig = document.querySelector('.fig'); if (fig) { var f = r(fig), u = f.height / 6.6, cx = (f.left + f.right) / 2; num.figure = Math.round(u * 5.36);
+    all('.left [data-hit]').forEach(function (e) { var a = r(e); if (over(a, { left: cx - .62 * u, right: cx + .62 * u, top: f.top + 5 * u, bottom: f.top + 6.27 * u }) || over(a, { left: cx - 1.35 * u, right: cx + 1.35 * u, top: f.top + u, bottom: f.top + 4.6 * u })) bad.push('on the figure ' + say(e)); }); }
+  var font = 99, share = 1; all('.tile').forEach(function (t) { var p = r(t.querySelector('.pic')), n = t.querySelector('.nm'); share = Math.min(share, p.height / r(t).height); font = Math.min(font, parseFloat(getComputedStyle(n).fontSize));
+    if (r(n).height > 23) bad.push('2 lines ' + say(n)); var g = t.querySelector('.sg'); if (g && r(g).width > 28) bad.push('sign ' + r(g).width); });
+  if (share < .7) bad.push('picture ' + share); if (font < 15) bad.push('font ' + font);
+  num.picture = Math.round(share * 100) + '%'; num.font = font;
+  var t5 = all('.grid:not(.sets5) .tile')[4]; if (t5) { var p5 = r(t5.querySelector('.pic')), v = Math.max(0, Math.min(1, (shelf.bottom - p5.top) / p5.height)); num.row2 = Math.round(v * 100) + '%'; if (v < .5) bad.push('second row ' + num.row2); }
+  var l = r(document.querySelector('.left')), b = r(document.querySelector('.stage')); num.preview = Math.round(l.width) + 'x' + Math.round(b.height);
+  all('img').forEach(function (e) { if (!e.naturalWidth) bad.push('no picture ' + e.getAttribute('src')); });
+  document.documentElement.dataset.check = bad.length ? bad.join(' | ') : 'ok'; document.documentElement.dataset.num = JSON.stringify(num).replace(/"/g, '');
 }); });
