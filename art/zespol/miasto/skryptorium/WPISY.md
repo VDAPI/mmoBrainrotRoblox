@@ -1,7 +1,7 @@
 # Skryptorium Klepsydry (miasto.skryptorium, R14): wpisy dla integracji
 
 Prefab `city_scriptorium_01`, miejsce Mistrza Eldwina (`teacher`, plan: ok. (-165, -160) przy Placu Czterech Ścieżek).
-Jedno źródło: `python3 art/zespol/miasto/skryptorium/build.py --version 1|2 [--render 1,2,3] [--samples 24]`, montaż
+Jedno źródło: `python3 art/zespol/miasto/skryptorium/build.py --version 1|2|3 [--render 1,2,3] [--samples 24]`, montaż
 `--version N --karta`. Rendery Cycles 24 próbki + OIDN, 1280×800: `vN_1` 3/4 z przodu z oczu gracza, `vN_2` bok/tył,
 `vN_3` detal przodu (arkada/loggia, pulpit). Karta `vN_karta.jpg` 1280×1080. Domy, mur, góry i postać Eldwina na
 renderach są tylko w scenie renderu (nie w GLB).
@@ -48,3 +48,28 @@ renderach są tylko w scenie renderu (nie w GLB).
   regały ze zwojami po bokach drzwi i dwie latarnie na niskich żelaznych słupkach.
 - Pulpit (3.4, −8.9), beczka ze zwojami (−4.9, −7.6), latarnia na słupie (−5.4, −9.6). **Miejsce NPC: x −2.2..1.8,
   y −11.0..−7.0** (środek (−0.2, −9.0), twarzą do −Y).
+
+## v3 „Ośmiokątna wieża z latarnią, poprawki krytyka” (`v3.glb`, na bazie v2)
+- **5 880 trójkątów** (limit 6 000), 31 siatek. Obwiednia x −6.7..6.7, y −10.2..8.3, z −0.5..31.4
+  (13.4 × 18.5 × 31.9); środek obwiedni w pionie 15.45 → w Roblox przesuń o −15.45 w Y, żeby próg był na 0.
+  Pivot jak wyżej (środek działki na progu, front −Z w GLB).
+- Klepsydra i latarnia o 25 % większe (skala klepsydry 1.06 zamiast 0.85, latarnia apotema 3.4 zamiast 2.72; szkło
+  6.8 wys., 5.3 średnicy). Piasek czytelny w górę: w dolnej bańce cienki lejek (wklęsły stożek, przy ściankach ok.
+  10 % wysokości bańki), z jego środka gruby strumień Neon (średnica ok. 0.4–0.5) przez szyjkę, w górnej bańce piasek
+  przyklejony do pokrywy z płaską powierzchnią od dołu i kopczykiem czubkiem w dół w miejscu uderzenia strumienia;
+  6 ziaren wydłużonych w pionie. Bez obręczy przy szyjce (pionowy strumień + pozioma obręcz dawały „+”); 8 słupków
+  latarni tylko w narożnikach ośmioboku.
+- Ganek: bez słupów przed drzwiami; dwa narożne słupy z zastrzałami (czołowe do środka, boczne do tyłu), jedna belka
+  przez całą szerokość (8.9), belki boczne wchodzą w mur wieży na kamiennych wspornikach. Lewy regał ze zwojami
+  zostaje, prawy zastąpiony oknem.
+- Po prawej od drzwi (ściana przód-prawo) głębokie okno 2.75 × 3.2 w kamiennym obramieniu (węgary, parapet, nadproże
+  z kluczem), dwa pionowe szczebliny, ciepłe światło (Neon) za niskim regałem: dwie piramidki zwojów i książki,
+  bez półki w połowie (nic nie krzyżuje się ze szczeblinami).
+- Na dachu galerii (niższy niż v2: 3.9 zamiast 4.6) lukarna na froncie (świeci, dwa szczebliny, daszek dwuspadowy)
+  i kamienny komin na stoku przód-prawo (czapa, sadza) — widać z ulicy na tle nieba.
+- Kamień: cokół ciemniejszy (#38342F), więcej zacieków (2–3 na ścianę spod wsporników) i sadza nad cokołem. Mniej
+  belek pod galerią (2 końce legarów na ścianę) dla budżetu.
+- Pulpit (3.4, −8.9), beczka ze zwojami (−4.9, −7.6), latarnia na słupie (−5.4, −9.6), latarnia na żelaznym
+  słupku pod gankiem (−1.15, −6.1). **Miejsce NPC: x −2.2..1.8, y −11.0..−7.0** (środek (−0.2, −9.0), twarzą do −Y).
+- Render: w Cycles piasek nie oświetla szkła (Neon w Roblox też nie świeci na inne części), stąd bańki nie zalewają
+  się światłem jak w v2.

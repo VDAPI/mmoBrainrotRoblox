@@ -12,6 +12,9 @@ v1 "Wieza z klepsydra na koronie": a narrow square stone tower (8.6 x 8.6, walls
 v2 "Osmiokatna wieza z latarnia": an octagonal stone tower with a jettied half-timbered gallery ring, an octagonal
     slate roof that opens into a lantern of eight posts in which the hourglass stands, a small spire on top; in
     front a timber loggia (posts with knee braces, brown lean-to roof) with two scroll racks either side of the door.
+v3 = v2 after the critic: hourglass + lantern 25 % bigger, sand clearly rising (funnel below, thick stream, flat-
+    bottomed sand with a tip-down mound above), loggia on two corner posts, a deep lit window with a scroll rack
+    right of the door, a dormer and a chimney on the roof, darker plinth and more streaks.
 
 Rules (BRIEF R14): no crosses (no X / + battens, windows with two mullions, braces only in corner bays, shelves
 without middle uprights, finials are balls), no gallows shapes (lanterns stand on posts, stone shelves or ledges,
@@ -20,8 +23,8 @@ nothing hangs from a single arm), 0 lights in the GLB (Neon only), <= 6000 trian
 Axes: 1 unit = 1 stud, Z up, front = -Y, pivot = middle of the plot at the threshold (z 0). GLB exported Y up.
 Meshes `skr_<material>__<RobloxMaterial>` (one mesh per material).
 
-    python3 art/zespol/miasto/skryptorium/build.py --version 1|2 [--render 1,2,3] [--samples 24] [--no-glb]
-    python3 art/zespol/miasto/skryptorium/build.py --version 1|2 --karta     (montage vN_karta.jpg from the renders)
+    python3 art/zespol/miasto/skryptorium/build.py --version 1|2|3 [--render 1,2,3] [--samples 24] [--no-glb]
+    python3 art/zespol/miasto/skryptorium/build.py --version 1|2|3 --karta     (montage vN_karta.jpg from the renders)
 
 Helpers (Face / ashlar / timber_wall / lathe / lantern ...) copied from art/zespol/miasto/wartownia/build.py.
 """
@@ -95,7 +98,7 @@ mat('kamien', 'Slate', '#7E776C', 0.9)
 mat('kamien_ciemny', 'Slate', '#6A6359', 0.92)
 mat('kamien_ciemny2', 'Slate', '#5F584F', 0.93)
 mat('kamien_jasny', 'Slate', '#8C857A', 0.9)       # quoins, window frames, string course
-mat('kamien_cokol', 'Slate', '#4A4540', 0.95)   # plinth (two lowest courses)
+mat('kamien_cokol', 'Slate', '#4A4540' if VER < 3 else '#38342F', 0.95)   # plinth (two lowest courses)
 mat('fuga', 'Slate', '#3E3A36', 0.97)              # mortar / wall core behind the blocks
 mat('smuga', 'Slate', '#46413B', 0.96)             # rain streaks, soot
 mat('mech', 'Grass', '#3F5B33', 1.0)
@@ -1143,6 +1146,86 @@ def finial(cx, cy, z, s=1.0):
                                  (0.2 * s, 1.0 * s), (0.0, 1.55 * s)], 8, cap0=True, cap1=False)
 
 
+def hourglass_up(cx, cy, z0, s=1.0, seg=10):
+    """v3 hourglass, built so that the UPWARD flow reads from far away: the lower bulb is nearly empty, its sand
+    a thin funnel (a concave cone, deepest in the middle, at most ~10 % of the sand, a thin skin up the walls); a
+    THICK glowing stream (about 0.4 across) rises from the funnel's mouth through the neck; in the upper bulb the
+    sand clings to the top with a FLAT underside and a small mound hanging tip-down where the stream hits it.
+    No ring round the neck (a vertical stream with a horizontal ring read as a '+'). Returns the top z."""
+    S = lambda v: v * s
+    zd = z0
+    lathe('belki', (cx, cy, zd), [(S(3.15), 0), (S(3.15), S(0.42)), (S(2.85), S(0.62))], 10, cap0=True, cap1=True)
+    lathe('zloto', (cx, cy, zd), [(S(3.22), S(0.12)), (S(3.22), S(0.3))], 10, cap0=False, cap1=False)
+    zg = zd + S(0.62)
+    prof = [(1.75, 0.0), (2.3, 0.35), (2.5, 0.9), (2.35, 1.6), (1.7, 2.3), (0.95, 2.8), (0.42, 3.2)]
+    top = [(r, 6.4 - z) for r, z in reversed(prof[:-1])]
+    lathe('szklo', (cx, cy, 0), [(S(r), zg + S(z)) for r, z in prof + top], seg, cap0=False, cap1=False)
+    lathe('szklo_neon', (cx, cy, 0), [(S(1.85), zg), (S(1.85), zg + S(0.14))], seg, cap0=False, cap1=False)
+    lathe('szklo_neon', (cx, cy, 0), [(S(1.85), zg + S(6.26)), (S(1.85), zg + S(6.4))], seg, cap0=False, cap1=False)
+    # lower bulb: a thin funnel, the sand drains from its middle into the stream
+    low = [(1.68, 0.03), (2.18, 0.33), (2.36, 0.66), (1.75, 0.46), (1.05, 0.26), (0.42, 0.1), (0.0, 0.06)]
+    lathe('piasek', (cx, cy, 0), [(S(r), zg + S(z)) for r, z in low], seg, cap0=True, cap1=False)
+    # the stream: a flared foot sucked out of the funnel, a thick column through the neck, merging into the mound tip
+    lathe('piasek', (cx, cy, 0), [(S(0.5), zg + S(0.1)), (S(0.3), zg + S(0.4)), (S(0.22), zg + S(0.9)),
+                                  (S(0.19), zg + S(2.6)), (S(0.2), zg + S(3.6)), (S(0.24), zg + S(3.95))], 6,
+          cap0=False, cap1=False)
+    # upper bulb: flat underside, mound tip-down in the middle, filling up to the top disc (glass r x 0.95)
+    upm = [(0.0, 3.82), (0.3, 3.98), (0.62, 4.28), (0.98, 4.46), (1.93, 4.46), (2.23, 4.8), (2.38, 5.5),
+           (2.2, 6.05), (1.66, 6.38)]
+    lathe('piasek', (cx, cy, 0), [(S(r), zg + S(z)) for r, z in upm], seg, cap0=False, cap1=True)
+    for k in range(6):   # grains lifting off the funnel round the stream, stretched upward
+        t = k / 5
+        a = k * 2.4 + 0.4
+        rr_ = S(0.45 + 0.5 * (1 - t))
+        c = Vector((cx + rr_ * math.cos(a), cy + rr_ * math.sin(a), zg + S(0.7 + 1.5 * t)))
+        g = S(0.1)
+        box('piasek', tuple(c), (g, g, g * 2.6))
+    zt = zg + S(6.4)
+    lathe('belki', (cx, cy, zt), [(S(2.85), 0), (S(3.15), S(0.2)), (S(3.15), S(0.62))], 10, cap0=True, cap1=True)
+    lathe('zloto', (cx, cy, zt), [(S(3.22), S(0.3)), (S(3.22), S(0.48))], 10, cap0=False, cap1=False)
+    return zt + S(0.62)
+
+
+def scroll_window(F, a, z0, w, h, rng):
+    """v3 ground-floor window (front-right): a deep stone surround built out of the wall (jambs, sill, lintel with
+    a keystone), warm light (Neon) at the back, a low scroll rack in front of it seen as a silhouette (scroll
+    pyramids either side, books in the middle; no middle shelf, so nothing crosses the mullions), TWO vertical
+    oak mullions in front. Returns the hole for ashlar()."""
+    D = 0.95
+    poly('okna', [F.pt(a - w / 2, z0, 0.02), F.pt(a + w / 2, z0, 0.02), F.pt(a + w / 2, z0 + h, 0.02),
+                  F.pt(a - w / 2, z0 + h, 0.02)], F.n)
+    for sg in (-1, 1):   # jambs (two stones each)
+        x0 = a + sg * w / 2
+        xa, xb = sorted((x0, x0 + sg * 0.42))
+        F.blk('kamien_jasny', xa, xb, z0, z0 + h * 0.5, 0.0, D, top=False, sides=True)
+        F.blk('kamien', xa - 0.03, xb + 0.03, z0 + h * 0.5, z0 + h, 0.0, D - 0.05, top=False, sides=True)
+    F.blk('kamien_jasny', a - w / 2 - 0.55, a + w / 2 + 0.55, z0 - 0.45, z0, 0.0, D + 0.2, sides=True, bottom=True)
+    F.blk('kamien', a - w / 2 - 0.5, a + w / 2 + 0.5, z0 + h, z0 + h + 0.6, 0.0, D, sides=True, bottom=True)
+    F.blk('kamien_jasny', a - 0.32, a + 0.32, z0 + h - 0.1, z0 + h + 0.75, D, D + 0.12, sides=True, bottom=True)
+    # the rack inside: bottom board, scroll pyramids, books
+    F.blk('drewno', a - w / 2, a + w / 2, z0, z0 + 0.14, 0.02, 0.62)
+    r = 0.17
+    for (c0, rows) in ((a - w / 2 + 0.12, (3, 2, 1)), (a + w / 6 + 0.08, (3, 2, 1))):
+        for ri, cnt in enumerate(rows):
+            for j in range(cnt):
+                x = c0 + r * (1 + 2 * j + ri) * 1.02
+                z = z0 + 0.14 + r + ri * r * 1.72
+                stick = rng.uniform(0.0, 0.18)
+                scroll('papier', F.pt(x, z, 0.05), F.pt(x, z, 0.6 + stick), r, rng)
+                if (ri + j) % 3 == 1:
+                    tube('tarcza_cz', F.pt(x, z, 0.4 + stick), F.pt(x, z, 0.52 + stick), r + 0.025, 5, caps=False)
+    x = a - w / 6 + 0.05
+    for k, (bw, bh, m) in enumerate(((0.2, 1.05, 'skora'), (0.24, 0.9, 'tarcza_cz'), (0.18, 1.2, 'skora2'),
+                                     (0.22, 0.8, 'okiennice'))):
+        F.blk(m, x, x + bw, z0 + 0.14, z0 + 0.14 + bh, 0.08, 0.55, sides=True)
+        x += bw + 0.03
+    for k in (1, 2):   # two vertical mullions (no transom)
+        xm = a - w / 2 + w * k / 3
+        F.blk('belki', xm - 0.1, xm + 0.1, z0, z0 + h, D - 0.3, D - 0.08, top=False, sides=True)
+    FIRES.append(F.pt(a, z0 + h * 0.6, -0.6))
+    return (a - w / 2 - 0.6, a + w / 2 + 0.6, z0 - 0.6, z0 + h + 0.8)
+
+
 def pulpit(x, y, yaw, rng):
     """Stone lectern (octagonal shaft) with a sloping oak desk, an open book (two pages, leather cover, a red
     ribbon), a small lantern on a side ledge. Faces -Y before yaw (the reader stands behind it, at +Y)."""
@@ -1475,13 +1558,149 @@ def build_v2(rng):
     lamp_post(-5.4, -9.6, 6.0)
     GUARDS.append((-0.2, -9.0, 0.0, 0.0))
     return dict(top=hz + 3.95, npc=(-0.2, -9.0))
+# ================================================================================================ v3
+def build_v3(rng):
+    """v2 reworked after the critic (R14): the hourglass and its lantern 25 % bigger and the sand reading UPWARD
+    (funnel below, thick stream, flat-bottomed sand with a tip-down mound above), lantern posts only at the
+    octagon's corners; the loggia carried on two corner posts with knee braces and one beam across the whole
+    front (no post before the door); right of the door a deep stone window (two mullions) with a scroll rack
+    against warm light; a dormer and a chimney on the gallery roof; darker plinth, more rain streaks."""
+    CX, CY, A = 0.0, 1.6, 4.6
+    SZ, GZ1 = 10.5, 15.0
+    HP = 1.0
+    faces = oct_faces(CX, CY, A)
+    oct_ring('fuga', CX, CY, A, -0.5, SZ, top=False)
+    for k, (F, s) in enumerate(faces):
+        holes = []
+        if k == 0:
+            holes.append(door(F, s / 2, 2.2, 5.0, studs=False))
+        elif k == 1:
+            holes.append(scroll_window(F, s / 2, 1.3, 2.75, 3.2, rng))
+            holes.append(slit(F, s / 2, 7.0, 1.6, True))
+        elif k == 6:
+            holes.append(stone_window(F, s / 2, 2.4, 1.5, 2.6, False))
+            holes.append(slit(F, s / 2, 6.6, 1.8, True))
+        elif k == 2:
+            holes.append(slit(F, s / 2, 6.0, 2.0, True))
+        elif k == 7:
+            holes.append(slit(F, s / 2, 7.0, 1.6, False))
+        else:
+            holes.append(slit(F, s / 2, 4.0 if k == 4 else 6.0, 2.0, k == 3))
+        ashlar(F, lambda za, zb, s=s: (0.0, s), -0.5, SZ - 0.1, rng, holes, quoins=(True, True), size=(2.4, 1.7))
+        corbels(F, 0.0, s, SZ, rng, step=1.6)
+        if k != 0:
+            streaks(F, 0.4, s - 0.4, SZ - 1.0, rng, 2 if k in (1, 7) else 3)
+        streaks(F, 0.3, s - 0.3, 3.4, rng, 1, d=0.5)     # splash soot over the plinth
+    # gallery ring
+    gfaces = oct_faces(CX, CY, A + HP)
+    poly('deski_ciemne', [tuple(F.pt(0, SZ, 0)) for F, s in gfaces], (0, 0, -1))
+    for k, (F, s) in enumerate(gfaces):
+        if k % 2 == 0:
+            timber_wall(F, 0.0, s, SZ, GZ1, [0.0, 0.9, s - 0.9, s], {1}, {0: '/', 2: '\\'}, rng, sill=SZ + 1.35,
+                        head=GZ1 - 0.85, lit={1} if k in (0, 2, 6) else set(), shutters=False)
+        else:
+            timber_wall(F, 0.0, s, SZ, GZ1, [0.0, 1.4, s - 1.4, s], set(), {0: '/', 2: '\\'}, rng, sill=SZ + 1.35,
+                        head=GZ1 - 0.85)
+        for a in (0.6, s - 0.6):   # joist ends (two per face)
+            F.blk('belki', a - 0.17, a + 0.17, SZ - 0.38, SZ, -0.1, 0.22, sides=True, bottom=True)
+    # gallery roof (lower than v2) open at the top for the bigger lantern
+    RZ0 = GZ1 - 0.2
+    RT = RZ0 + 3.9
+    AP_E, AP_B, AP_T = A + HP + 1.1, A + HP + 0.25, 3.45
+    oct_roof(CX, CY, AP_E, RZ0, AP_B, RZ0 + 0.6, AP_T, RT, strips=4)
+    oct_ring('belki', CX, CY, AP_T + 0.15, RT - 0.1, RT + 0.45, top=True)
+    oct_ring('zloto', CX, CY, AP_T + 0.23, RT + 0.12, RT + 0.28, top=False)
+    rz = lambda ap: RZ0 + 0.6 + (AP_B - ap) / (AP_B - AP_T) * (RT - RZ0 - 0.6)   # roof height at apothem ap
+    # dormer on the front slope: lit window with two mullions, little gable roof, barge boards
+    yF, xw = CY - (AP_B - 0.25), 1.05
+    e, rdg = RZ0 + 2.5, RZ0 + 3.35
+    Fd = Face((-xw, yF, 0), (1, 0, 0), (0, -1, 0))
+    z_bot = rz(AP_B - 0.25)
+    poly('tynk', [Fd.pt(0, z_bot - 0.1, 0), Fd.pt(2 * xw, z_bot - 0.1, 0), Fd.pt(2 * xw, e, 0), Fd.pt(0, e, 0)], Fd.n)
+    poly('tynk', [Fd.pt(0, e, 0), Fd.pt(2 * xw, e, 0), Fd.pt(xw, rdg, 0)], Fd.n)
+    for p in (0.15, 2 * xw - 0.15):
+        Fd.wood('belki', p, z_bot, p, e, 0.34, 0.26, rng, ends=False)
+    Fd.wood('belki', -0.1, e, 2 * xw + 0.1, e, 0.34, 0.26, rng)
+    timber_window(Fd, 0.45, 2 * xw - 0.45, z_bot + 0.35, e - 0.3, True, rng, shutters=False)
+    y_back = CY - (AP_B - (e - RZ0 - 0.6) / (RT - RZ0 - 0.6) * (AP_B - AP_T))
+    for sg in (-1, 1):
+        poly('deski', [(sg * xw, yF, z_bot - 0.1), (sg * xw, yF, e), (sg * xw, y_back, e)], (sg, 0, 0))
+    y_r = CY - (AP_B - (rdg - RZ0 - 0.6) / (RT - RZ0 - 0.6) * (AP_B - AP_T))
+    for sg in (-1, 1):
+        ex = sg * (xw + 0.45)
+        ez = e - 0.45 * (rdg - e) / xw
+        pts = [(ex, yF - 0.45, ez), (0, yF - 0.45, rdg), (0, y_r + 0.3, rdg), (ex, y_r + 0.3, ez)]
+        poly('dach', pts, (sg * 0.8, 0, 1))
+        poly('dach', [(x, y, z - 0.25) for x, y, z in pts], (-sg * 0.8, 0, -1))
+        poly('dach', [pts[0], (pts[0][0], pts[0][1], ez - 0.25), (0, yF - 0.45, rdg - 0.25), pts[1]], (0, -1, 0))
+        beam('belki', (ex * 1.02, yF - 0.5, ez - 0.08), (0, yF - 0.5, rdg - 0.02), 0.26, 0.3, up=(0, -1, 0))
+    # chimney on the front-right slope (seen against the sky from the street; dark stone, a cap, soot)
+    chx, chy = CX + 3.9, CY - 2.6
+    q = -math.pi / 4   # turned square to the slope
+    zc0, zc1 = RZ0 + 0.8, RT + 1.3
+    box('kamien_ciemny', (chx, chy, (zc0 + zc1) / 2), (1.3, 1.3, zc1 - zc0), (0, 0, q), bottom=False)
+    box('kamien_jasny', (chx, chy, zc1 + 0.18), (1.7, 1.7, 0.36), (0, 0, q))
+    box('kamien_ciemny2', (chx, chy, zc1 + 0.53), (1.0, 1.0, 0.34), (0, 0, q), bottom=False)
+    n_ = Vector((math.cos(q), math.sin(q), 0))
+    u_ = Vector((-n_.y, n_.x, 0))
+    c_ = Vector((chx, chy, 0))
+    poly('smuga', [c_ - u_ * 0.35 - n_ * 0.35 + Vector((0, 0, zc1 + 0.71)), c_ + u_ * 0.35 - n_ * 0.35 + Vector((0, 0, zc1 + 0.71)),
+                   c_ + u_ * 0.35 + n_ * 0.35 + Vector((0, 0, zc1 + 0.71)), c_ - u_ * 0.35 + n_ * 0.35 + Vector((0, 0, zc1 + 0.71))],
+         (0, 0, 1))
+    for (a0, a1, L) in ((-0.5, -0.1, 1.6), (0.15, 0.4, 0.9)):   # soot streaks under the cap, on the street side
+        poly('smuga', [c_ + n_ * 0.66 + u_ * a0 + Vector((0, 0, zc1 - L)), c_ + n_ * 0.66 + u_ * a1 + Vector((0, 0, zc1 - L)),
+                       c_ + n_ * 0.66 + u_ * a1 + Vector((0, 0, zc1)), c_ + n_ * 0.66 + u_ * a0 + Vector((0, 0, zc1))], n_)
+    # lantern (25 % bigger than v2): 8 posts on the octagon's corners only, the hourglass inside
+    L0 = RT + 0.45
+    hz = hourglass_up(CX, CY, L0, 1.06)
+    AL = 3.4
+    Rv = AL / math.cos(math.pi / 8)
+    for k in range(8):
+        a = -math.pi / 2 - math.pi / 8 + k * math.pi / 4
+        px, py = CX + Rv * math.cos(a), CY + Rv * math.sin(a)
+        beam('belki', (px, py, L0), (px, py, hz + 0.2), 0.42, 0.42, up=(math.cos(a), math.sin(a), 0))
+    oct_ring('belki', CX, CY, AL + 0.2, hz + 0.2, hz + 0.8, top=False, bottom=True)
+    oct_ring('zloto', CX, CY, AL + 0.28, hz + 0.38, hz + 0.56, top=False)
+    oct_roof(CX, CY, AL + 0.95, hz + 0.9, AL + 0.35, hz + 1.3, 0.0, hz + 3.0, strips=3)
+    finial(CX, CY, hz + 2.85, 0.85)
+    # ---------------- loggia: two corner posts with knee braces, one beam across the whole front, side beams into
+    # the tower wall on stone corbels, lean-to roof; a scroll rack left of the door
+    LX, LY0, LY1 = 4.0, -6.6, CY - A
+    PZ = 6.4
+    yw = -4.905 + LX   # the tower's diagonal faces at x = +-LX
+    for x in (-LX, LX):
+        beam('kamien_ciemny', (x, LY0, -0.3), (x, LY0, 0.45), 0.8, 0.8)
+        beam('belki', (x + jit(rng, 0.04), LY0, 0.45), (x + jit(rng, 0.05), LY0, PZ), 0.56, 0.56)
+        beam('belki', (x, LY0 - 0.3, PZ + 0.25), (x, yw + 0.2, PZ + 0.25), 0.42, 0.5)          # side beam
+        bx('kamien_jasny', x - 0.4, x + 0.4, yw - 0.9, yw + 0.3, PZ - 0.45, PZ, skip=())       # its corbel
+        beam('belki', (x, LY0, PZ - 1.6), (x, LY0 + 1.5, PZ + 0.05), 0.3, 0.3, up=(1, 0, 0))   # side knee brace
+    beam('belki', (-LX - 0.45, LY0, PZ + 0.25), (LX + 0.45, LY0, PZ + 0.25), 0.6, 0.68)        # front beam
+    for x, sg in ((-LX, 1), (LX, -1)):   # front knee braces, one inward from each corner post
+        beam('belki', (x + sg * 0.25, LY0, PZ - 2.0), (x + sg * 1.85, LY0, PZ - 0.06), 0.32, 0.32, up=(0, 1, 0))
+    ZE, ZW, YE, YW = PZ + 0.7, PZ + 0.7 + (LY1 + 2.6 - (LY0 - 0.9)) * 0.5, LY0 - 0.9, LY1 + 2.6
+    lean_to(-LX - 0.5, LX + 0.5, YW, YE, ZW, ZE, m='dach_drugi', ml='dach_drugi_listwy', strips=4)
+    Fr_ = Face((-LX + 0.35, LY1 + 0.2, 0), (1, 0, 0), (0, -1, 0))
+    rack(Fr_, 0.0, -1.85 - (-LX + 0.35), 0.0, 0.85, 0.05, 5.0, 4, rng)
+    tube('metal', (-1.15, LY0 + 0.5, 0.0), (-1.15, LY0 + 0.5, 3.2), 0.09, 5, caps=False)   # lantern by the door
+    lathe('metal', (-1.15, LY0 + 0.5, 3.1), [(0.08, 0), (0.36, 0.2), (0.36, 0.28)], 6, cap0=False, cap1=True)
+    lantern_box((-1.15, LY0 + 0.5, 3.75), 0.8)
+    # ---------------- front props
+    pulpit(3.4, -8.9, 0.0, rng)
+    scroll_barrel(-4.9, -7.6, rng)
+    crate(-5.6, -2.6, 0.0, (1.6, 1.4, 1.3), -0.4)
+    barrel(5.6, -3.4, 0.0, 1.8, 0.75)
+    lamp_post(-5.4, -9.6, 6.0)
+    GUARDS.append((-0.2, -9.0, 0.0, 0.0))
+    return dict(top=hz + 4.8, npc=(-0.2, -9.0))
+
+
 # ================================================================================================ build + export
 col_exp = bpy.data.collections.new('export')
 col_ren = bpy.data.collections.new('render_only')
 scene.collection.children.link(col_exp)
 scene.collection.children.link(col_ren)
 rng = random.Random(1400 + VER)
-INFO = build_v1(rng) if VER == 1 else build_v2(rng)
+INFO = {1: build_v1, 2: build_v2, 3: build_v3}[VER](rng)
 
 allv = [v for (V, F) in GEO.values() for v in V]
 lo = Vector((min(v.x for v in allv), min(v.y for v in allv), min(v.z for v in allv)))
@@ -1775,6 +1994,11 @@ if RENDERS:
         return ob
 
     # dusk: low warm sun from behind-left, cool sky fill; warm fills at the Neon lights (Roblox bloom stand-in)
+    if VER >= 3:   # Neon does not light other parts in Roblox: the sand must not flood the glass with light
+        for o in objs:
+            if 'piasek' in o.name or 'szklo_neon' in o.name:
+                o.visible_diffuse = False
+                o.visible_glossy = False
     light('SUN', (0, 0, 60), 1.2, (1.0, 0.66, 0.45), rot=(math.radians(78), 0, math.radians(-130)))
     light('SUN', (0, 0, 60), 0.75, (0.55, 0.62, 0.88), rot=(math.radians(40), 0, math.radians(20)))
     for p in FIRES:
@@ -1819,6 +2043,17 @@ if RENDERS:
             'c1': dict(loc=(-6.0, -15.0, 26.0), target=(0.0, 0.0, 23.5), lens=30),
             'c2': dict(loc=(5.0, -14.0, 11.0), target=(0.0, -4.5, 10.0), lens=24),
             'c3': dict(loc=(-18.0, 12.0, 10.0), target=(-3.0, 2.0, 12.0), lens=22),
+        }
+    elif VER == 3:
+        SHOTS = {
+            '1': dict(loc=(-6.0, -32.0, 6.0), target=(0.5, 0.0, 14.5), lens=18),
+            '2': dict(loc=(24.0, 24.0, 13.0), target=(0.0, 1.5, 15.0), lens=18),
+            '3': dict(loc=(9.5, -18.5, 5.0), target=(1.5, -3.5, 5.0), lens=21),
+            'c1': dict(loc=(-3.5, -17.0, 22.0), target=(0.0, 1.6, 25.0), lens=30),
+            'c2': dict(loc=(6.0, -16.0, 8.0), target=(1.5, -3.0, 6.0), lens=24),
+            'c3': dict(loc=(-18.0, 14.0, 10.0), target=(-2.0, 2.0, 12.0), lens=22),
+            'c4': dict(loc=(2.0, -20.0, 22.0), target=(0.0, 0.0, 18.0), lens=28),
+            'c5': dict(loc=(16.0, -12.0, 21.0), target=(3.0, 0.0, 18.0), lens=30),
         }
     else:
         SHOTS = {
