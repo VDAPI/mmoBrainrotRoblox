@@ -1,0 +1,14 @@
+{
+ "id": "miasto-R16",
+ "tytul": "Miasto R16: większy Plac Próby wojownika",
+ "obszar": "miasto",
+ "data": "2026-12-22",
+ "opis": "Plac Próby po Twojej uwadze „Większa”.",
+ "karty": [
+  {"id": "miasto.plac-proby", "tytul": "Duży Plac Próby", "wersja": "v5",
+   "opis": "Plac szkoleniowy wojownika 48x44: wysoki kamienny podest pojedynków, widownia z ław na dwóch poziomach, 4 kwintany, 8 słomianych manekinów, 3 tarcze strzeleckie, dłuższy tor przeszkód ze ścianką, dwie drewniane wieżyczki przy bramie i wysokie maszty z czerwonymi chorągwiami.",
+   "zmiana": "Na uwagę „Większa”: plac urósł z 30x40 do 48x44 i z 12 do 20 wysokości, ma dwa razy więcej stanowisk do ćwiczeń, widownię i wieżyczki.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R15/plac-proby/v5_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: taras za koszarami wojownika."}
+ ]
+}
