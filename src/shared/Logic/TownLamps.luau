@@ -11,6 +11,7 @@
 
 local Quests = require("../Data/Quests")
 local Town = require("../Data/Town")
+local Furniture = require("./TownGen/Furniture")
 local Greens = require("./TownGen/Greens")
 local Quays = require("./TownGen/Quays")
 local Structures = require("./TownGen/Structures")
@@ -150,6 +151,13 @@ local function makeChecker(city: any)
 				site.z - math.sin(r) * along + math.cos(r) * inward,
 				spec.half * 0.45 + 4,
 			})
+		end
+	end
+	-- miasto R13: the street furniture (Logic/TownFurniture keeps it LAMP_KEEP past its radius off the lamps, so they stay put)
+	for _, f in city.furniture or {} do
+		local spec = Furniture.KINDS[f.kind]
+		if spec then
+			table.insert(points, { f.x, f.z, spec.r + 1 })
 		end
 	end
 	table.insert(points, { city.fountain[1], city.fountain[2], 13 })

@@ -114,6 +114,10 @@ describe("Blender kit models (miasto R03)", function()
 				end
 				for _, v in list :: { Kit.Variant } do
 					used[v.model] = true
+					-- miasto R13: a model standing in for a variant until its import (city_tower_02, city_gate_02)
+					if v.fallback then
+						used[v.fallback.model] = true
+					end
 					if v.anchor then
 						local ok = #v.anchor == 2 and math.abs(v.anchor[1]) < 5 and math.abs(v.anchor[2]) < 5
 						expect(`{key} {v.model} anchor {ok}`).toBe(`{key} {v.model} anchor true`)

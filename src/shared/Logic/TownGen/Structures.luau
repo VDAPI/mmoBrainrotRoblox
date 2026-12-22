@@ -29,15 +29,17 @@ Structures.WALL_HEIGHT = 16
 Structures.WALL_THICK = 6
 Structures.GATE_HALF = 15
 -- miasto R12 (2026-12-22, art/zespol/miasto/brama-kupiecka v3, owner 100/100): the gate tower of the Merchants' Gate
--- stands at every city gate but these (the Rabbit Postern gets its own model in R13 and keeps the old gatehouse). Its
--- wings reach TOWER_GATE_WING from the gate's axis, so the wall stops at TOWER_GATE_HALF (its piece's OVERLAP inside).
-Structures.OLD_GATES = table.freeze({ southeast = true }) :: { [string]: boolean }
+-- stands at every city gate but these: the Rabbit Postern (miasto R13, art/zespol/miasto/furtka v3) has its own hunters'
+-- lodge over a narrower gate (`postern`, kit slot "wall:postern"; the wall stops at GATE_HALF, the model's own stubs
+-- reach that far). The gate tower's wings reach TOWER_GATE_WING from the gate's axis, so the wall stops at
+-- TOWER_GATE_HALF (its piece's OVERLAP inside).
+Structures.POSTERN_GATES = table.freeze({ southeast = true }) :: { [string]: boolean }
 Structures.TOWER_GATE_WING = 16.5
 Structures.TOWER_GATE_HALF = 17
 
--- Whether the gate `id` gets the Blender gate tower (kit slot "wall:gatetower"), else the old gatehouse ("wall:gate").
+-- Whether the gate `id` gets the Blender gate tower (kit slot "wall:gatetower"), else the postern ("wall:postern").
 function Structures.towerGate(id: string): boolean
-	return not Structures.OLD_GATES[id]
+	return not Structures.POSTERN_GATES[id]
 end
 
 -- Half the wall's gap at the gate `id` (along the wall, from the gate's axis).
@@ -179,7 +181,17 @@ local function wallPiece(
 	return { name = "Wall", bp = bp, at = { x = mx, y = 0, z = mz, rot = rot }, tag = "wall" }, top
 end
 
-local function tower(x: number, z: number, ground: Ground, flag: boolean): Build
+-- miasto R13 (2026-12-22, art/zespol/miasto/baszty v3, owner 100/100): the corner towers in turn along the wall, the
+-- round one (city_tower_03, kit slot "wall:tower") and the square one with its timber gallery (city_tower_04,
+-- "wall:towerSquare"); city_tower_02 stands in both slots until they are imported. Each tower turns its outer face
+-- (Blender +Y, the field) out of the city along its corner's bisector (local -Z) and its door, windows and lantern
+-- (Blender -Y) into the city. The generator's pieces in the slot are the stand-in and the collision after import
+-- (Kit.KEEP_PIECES "wall:"): the round body (r 7.5) or the square body (13.2, its gallery deck 16.8 at 19, its core to
+-- 25), in model studs times the slot's scale over the level-ground slot (TOWER_SLOT). The wall's pieces stop
+-- TOWER_INSET from the middle, inside either body (the square's inscribed radius 6.6).
+Structures.TOWER_SLOT = 25.3 -- the slot's height on level ground (the merlons' top + 2.8 over the foot - 0.5)
+Structures.TOWER_SQUARE_HALF = 6.6
+local function tower(x: number, z: number, ground: Ground, square: boolean, rot: number, flag: boolean): Build
 	local bp = Blueprint.new(hash(x, z))
 	local lo, hi = math.huge, -math.huge
 	for _, d in { { 0, 0 }, { 7, 0 }, { -7, 0 }, { 0, 7 }, { 0, -7 } } do
@@ -189,134 +201,151 @@ local function tower(x: number, z: number, ground: Ground, flag: boolean): Build
 	local top = math.max(hi, 0) + Structures.WALL_HEIGHT + 6
 	local base = lo - 3
 	local r = 7.5
-	-- 2026-10-20: asset kit slot "wall:tower" (Data/Kit), from the low ground to the merlons' top; the flag stays
-	bp:beginKit("wall:tower", 0, lo - 0.5, 0, top + 2.8 - (lo - 0.5), "shell")
-	-- vertical cylinder: Roblox cylinders run along local X, turn them up with rz = 90
-	bp:add("cyl", top - base, r * 2, r * 2, 0, (top + base) / 2, 0, 0, 0, 90, o(WALL_STONE, "shell", { q = true }))
-	bp:add("cyl", 0.8, r * 2 + 1, r * 2 + 1, 0, top - 0.4, 0, 0, 0, 90, o(WALL_CAP))
-	bp:add("cyl", 0.6, r * 2 + 0.6, r * 2 + 0.6, 0, top - 9, 0, 0, 0, 90, o(WALL_CAP))
-	for i = 0, 9 do
-		local a = i * 36
-		local ra = math.rad(a)
-		bp:rbox(2, 2.8, 1.2, math.sin(ra) * (r - 0.1), top + 1.4, math.cos(ra) * (r - 0.1), 0, a, 0, o(WALL_STONE))
+	local foot = lo - 0.5
+	local height = top + 2.8 - foot
+	-- 2026-10-20: asset kit slot "wall:tower" (Data/Kit), from the low ground to the merlons' top
+	bp:beginKit(if square then "wall:towerSquare" else "wall:tower", 0, foot, 0, height, "shell")
+	if square then
+		local k = height / Structures.TOWER_SLOT
+		local a = Structures.TOWER_SQUARE_HALF * 2
+		local body = foot + 18.6 * k
+		bp:box(a, body - base, a, 0, (body + base) / 2, 0, o(WALL_STONE, "shell", { q = true }))
+		bp:box(a + 0.8, 0.5, a + 0.8, 0, body - 0.25, 0, o(WALL_CAP))
+		-- the gallery's deck round the stone core, the core and the hipped roof's foot
+		bp:box(a + 3.6, 0.3 * k, a + 3.6, 0, foot + 18.85 * k, 0, o(Palette.planks[1], "shell", { q = true }))
+		bp:box(a, (25 - 18.6) * k, a, 0, foot + 21.8 * k, 0, o(WALL_STONE, "shell", { q = true }))
+		bp:box(a + 6.2, 0.8, a + 6.2, 0, foot + 25.2 * k, 0, o(Palette.tiles[2]))
+		bp:box(a - 2, (33.6 - 26) * k * 0.5, a - 2, 0, foot + 27.9 * k, 0, o(Palette.tiles[2]))
+		for _, sx in { -1, 1 } do
+			bp:box(0.5, 2.6, 0.4, sx * 3, foot + 6 * k, -a / 2 - 0.05, o(SLIT, "detail", { jitter = 0 }))
+		end
+	else
+		-- vertical cylinder: Roblox cylinders run along local X, turn them up with rz = 90
+		bp:add("cyl", top - base, r * 2, r * 2, 0, (top + base) / 2, 0, 0, 0, 90, o(WALL_STONE, "shell", { q = true }))
+		bp:add("cyl", 0.8, r * 2 + 1, r * 2 + 1, 0, top - 0.4, 0, 0, 0, 90, o(WALL_CAP))
+		bp:add("cyl", 0.6, r * 2 + 0.6, r * 2 + 0.6, 0, top - 9, 0, 0, 0, 90, o(WALL_CAP))
+		for i = 0, 9 do
+			local a = i * 36
+			local ra = math.rad(a)
+			bp:rbox(2, 2.8, 1.2, math.sin(ra) * (r - 0.1), top + 1.4, math.cos(ra) * (r - 0.1), 0, a, 0, o(WALL_STONE))
+		end
+		for i = 0, 3 do
+			local ra = math.rad(i * 90 + 45)
+			bp:rbox(
+				0.5,
+				2.6,
+				0.4,
+				math.sin(ra) * (r + 0.05),
+				top - 6,
+				math.cos(ra) * (r + 0.05),
+				0,
+				i * 90 + 45,
+				0,
+				o(SLIT, "detail", { jitter = 0 })
+			)
+		end
 	end
-	for i = 0, 3 do
-		local ra = math.rad(i * 90 + 45)
-		bp:rbox(
-			0.5,
-			2.6,
-			0.4,
-			math.sin(ra) * (r + 0.05),
-			top - 6,
-			math.cos(ra) * (r + 0.05),
-			0,
-			i * 90 + 45,
-			0,
-			o(SLIT, "detail", { jitter = 0 })
-		)
-	end
-	bp:endKit()
-	if flag then
+	if flag and not square then
+		-- the flag on its pole (miasto R13: in the slot, the Blender tower has its own pennant)
 		bp:add("cyl", 9, 0.35, 0.35, 0, top + 4.5, 0, 0, 0, 90, o(Palette.timber[1]))
 		bp:box(4.5, 2.6, 0.12, 2.3, top + 7.4, 0, { c = "#7A2A22", m = "Fabric", lod = "detail", tag = "flag" })
 	end
-	return { name = "Tower", bp = bp, at = { x = x, y = 0, z = z, rot = 0 }, tag = "tower" }
+	bp:endKit()
+	return { name = "Tower", bp = bp, at = { x = x, y = 0, z = z, rot = rot }, tag = "tower" }
 end
 
--- Gatehouse: two square towers with steep roofs, a vaulted passage with a raised portcullis and the portal
--- field inside the passage (tag "portal"; the instantiator copies the gate's portal attributes onto it).
-local function gatehouse(gate: any, ground: Ground): Build
+-- miasto R13 (2026-12-22, art/zespol/miasto/furtka v3, owner 100/100): the Rabbit Postern, the hunters' lodge over the
+-- gate (Structures.POSTERN_GATES). One kit slot "wall:postern" (Data/Kit, 1:1, slot width 34): the model's passage
+-- floor (Blender z 0) POSTERN_FLOOR over the generator's, the wall's axis (Blender y 0) on the gate's, its front
+-- (Blender -Y, the hunters' hill) out of the city (local -Z); Blender (x, y) is (-x, y) here (the slot turns the
+-- template half round). Its own wall stubs run to x +-15 (GATE_HALF: the town wall's pieces meet them there). The
+-- generator's pieces in the slot are the stand-in while the model is not imported and its collision after
+-- (Kit.KEEP_PIECES "wall:"): the stone block over the 12 x 14.2 pointed arch (x +-8.5, y -4.5..4, to 16.2), the
+-- jettied lodge on it (x +-9.5, y -5.5..5, to 23.4) under its roof, the wall stubs with their walk at 16, the square
+-- tower before the wall on the right (here x 10..15.4, y -6.6..-1.2, to 19.6, its gallery at 17.6) and the two lantern
+-- posts before the gate. The lights at the model's lanterns (WPISY v3); city_gate_02 stands in until import (Data/Kit).
+Structures.POSTERN_FLOOR = 0.2
+Structures.POSTERN_PASSAGE = 12 -- the passage's width (its pointed arch 14.2 high)
+local function postern(gate: any, ground: Ground): Build
 	local bp = Blueprint.new(hash(gate.x, gate.z))
-	local hi = -math.huge
 	local lo = math.huge
-	for _, d in { { 0, 0 }, { 12, 0 }, { -12, 0 }, { 0, 8 }, { 0, -8 } } do
+	for _, d in { { 0, 0 }, { 13, 0 }, { -13, 0 }, { 0, 8 }, { 0, -8 } } do
 		local r = math.rad(gate.rot)
 		local wx = gate.x + d[1] * math.cos(r) + d[2] * math.sin(r)
 		local wz = gate.z - d[1] * math.sin(r) + d[2] * math.cos(r)
-		local h = ground(wx, wz)
-		hi, lo = math.max(hi, h), math.min(lo, h)
+		lo = math.min(lo, ground(wx, wz))
 	end
 	local floor = math.max(ground(gate.x, gate.z), 0)
-	local wallTop = math.max(hi, 0) + Structures.WALL_HEIGHT
-	local towerTop = wallTop + 9
+	local f = floor + Structures.POSTERN_FLOOR -- the model's z 0
 	local base = lo - 3
-	local pw = 14 -- passage width
-	local tw = 10 -- tower width
-	local depth = 12
-	local look: Parts.Look = {
-		timber = Palette.timber[1],
-		plaster = Palette.plaster[2],
-		planks = Palette.planks[1],
-		shutter = Palette.shutter[1],
-		door = Palette.door[1],
-		stone = WALL_STONE,
-		roof = Palette.tiles[2],
-	}
-	-- 2026-10-20: asset kit slot "wall:gate" (Data/Kit): both towers, their roofs and the arch, fitted to the full
-	-- width (outer face to local -Z); the passage floor, the portcullis, the portal field and the torches stay
-	bp:beginKit("wall:gate", 0, floor - 0.5, 0, pw + 2 * tw, "shell")
-	for _, s in { -1, 1 } do
-		local cx = s * (pw / 2 + tw / 2)
-		bp:box(tw, towerTop - base, depth, cx, (towerTop + base) / 2, 0, o(WALL_STONE, "shell", { q = true }))
-		bp:box(tw + 0.8, 0.7, depth + 0.8, cx, towerTop - 0.3, 0, o(WALL_CAP))
-		bp:push(cx, 0, 0)
-		Parts.roof(bp, look, {
-			w = tw + 0.4,
-			d = depth + 0.4,
-			zc = 0,
-			y = towerTop,
-			pitch = 58,
-			ridgeAlongZ = false,
-			eave = 0.8,
-			verge = 0.6,
-			thick = 0.6,
-			roof = Palette.tiles[2],
-			gable = WALL_STONE,
-			timber = nil,
-		})
-		bp:pop()
-		for _, y in { towerTop - 6, towerTop - 13 } do
-			bp:box(0.6, 2.8, 0.3, cx, y, -depth / 2 - 0.1, o(SLIT, "detail", { jitter = 0 }))
+	local pw = Structures.POSTERN_PASSAGE
+	local gf, gb = -4.5, 4 -- the stone block's depth (Blender y)
+	local stone = o(WALL_STONE, "shell", { q = true })
+	local function block(x0: number, x1: number, y0: number, y1: number, zz0: number, zz1: number, opt: any)
+		bp:box(x1 - x0, y1 - y0, zz1 - zz0, (x0 + x1) / 2, (y0 + y1) / 2, (zz0 + zz1) / 2, opt)
+	end
+	-- the slot's foot is the model's z 0
+	bp:beginKit("wall:postern", 0, f, 0, 34, "shell")
+	for _, side in { -1, 1 } do
+		local function xs(a: number, b: number): (number, number)
+			return math.min(side * a, side * b), math.max(side * a, side * b)
 		end
-	end
-	-- block over the passage, the arch (two spandrels) and battlements
-	local arch = floor + 14
-	bp:box(pw, wallTop + 2 - arch, depth, 0, (wallTop + 2 + arch) / 2, 0, o(WALL_STONE, "shell", { q = true }))
-	for _, s in { -1, 1 } do
-		bp:add("wedge", depth, 3, 3, s * (pw / 2 - 1.5), arch - 1.5, 0, 0, s * 90, 180, o(WALL_STONE))
-	end
-	for i = 0, 3 do
-		bp:box(1.9, 2.6, 1.3, -pw / 2 + 1.75 + i * 3.5, wallTop + 3.3, -depth / 2 + 0.65, o(WALL_STONE))
-	end
-	-- banner over the passage (inside face); 2026-12-08 in the slot: the Blender gate has its own banner
-	bp:box(4, 6, 0.15, 0, arch + 4, depth / 2 + 0.2, { c = "#6B2A24", m = "Fabric", lod = "detail", tag = "flag" })
-	bp:endKit()
-	for _, s in { -1, 1 } do
-		-- torches beside the inner mouth of the passage
-		bp:box(0.3, 1.2, 0.3, s * (pw / 2 + 1), floor + 7, depth / 2 + 0.6, o(Palette.metal[1]))
-		bp:box(
-			0.6,
-			0.8,
-			0.6,
-			s * (pw / 2 + 1),
-			floor + 7.9,
-			depth / 2 + 0.6,
-			{ c = "#FF9A3A", m = "Neon", lod = "detail", tag = "fire" }
+		-- the passage's side walls, the wall stub with its walk and its front parapet
+		local a, b = xs(pw / 2, 8.5)
+		block(a, b, base, f + 16.2, gf, gb, stone)
+		a, b = xs(8.5, Structures.GATE_HALF)
+		block(a, b, base, f + 16, -3, 3, stone)
+		block(a, b, f + 16, f + 17.6, -3, -1.8, o(WALL_STONE, "shell"))
+		-- the arch's spandrels (a pointed arch springing at 6.5, 14.2 at its apex: the corners of the passage's top)
+		bp:add(
+			"wedge",
+			gb - gf,
+			3,
+			3,
+			side * (pw / 2 - 1.5),
+			f + 12.7,
+			(gf + gb) / 2,
+			0,
+			side * 90,
+			180,
+			o(WALL_STONE, "shell")
 		)
-		bp:light(s * (pw / 2 + 1), floor + 8.2, depth / 2 + 1.2, "#FF9A50", 18, 1, "lamp")
+		-- the lantern posts before the gate (Blender (+-8, -8.9))
+		bp:box(0.9, 4.2, 0.9, side * 8, f + 2.1, -8.9, o(WALL_STONE, "shell"))
 	end
-	-- passage floor and the raised portcullis
-	bp:box(pw, 0.6, depth + 2, 0, floor + 0.3 - 0.4, 0, o(Palette.rubble[1], "shell", { q = true }))
-	for i = 0, 6 do
-		bp:box(0.35, 4, 0.35, -pw / 2 + 1 + i * (pw - 2) / 6, arch + 0.6, -depth / 2 + 1.2, o(Palette.metal[1]))
+	-- the block over the passage, the lodge on it with its gable roof (the ridge across the wall, to 35)
+	block(-pw / 2, pw / 2, f + 14.3, f + 16.2, gf, gb, stone)
+	block(-9.5, 9.5, f + 16.2, f + 23.4, gf - 1, gb + 1, o(Palette.timber[1], "shell", { q = true }))
+	for _, side in { -1, 1 } do
+		bp:add(
+			"wedge",
+			gb - gf + 3,
+			35 - 23.4,
+			10.8,
+			side * 5.4,
+			f + 23.4 + (35 - 23.4) / 2,
+			(gf + gb) / 2,
+			0,
+			if side > 0 then -90 else 90,
+			0,
+			o(Palette.tiles[2], "shell")
+		)
 	end
-	for _, y in { arch - 0.8, arch + 1.6 } do
-		bp:box(pw - 1, 0.35, 0.35, 0, y, -depth / 2 + 1.2, o(Palette.metal[1]))
+	-- the square tower before the wall (Blender x -15.4..-10, y -6.6..-1.2) and its gallery
+	block(10, 15.4, base, f + 19.6, -6.6, -1.2, stone)
+	block(9.2, 16.2, f + 17.6, f + 18, -7.4, -0.4, o(Palette.planks[1], "shell", { q = true }))
+	block(10.4, 15, f + 19.6, f + 24, -6.2, -1.6, o(Palette.timber[1], "shell"))
+	bp:endKit()
+	-- the lanterns (Neon in the model): the posts before the gate, the bracket on the city side
+	for _, side in { -1, 1 } do
+		bp:light(side * 8, f + 4.65, -8.9, "#FFB35C", 16, 1.3, "lamp")
 	end
-	-- invisible barrier at the outer end of the passage of a gate with no walked way behind it (the Rabbit Postern);
-	-- owner 2026-12-17: the gates opening onto a walked way (Data/WorldLayout.gateOpen) have none and no portal field.
+	bp:light(-7.75, f + 6.6, 4.6, "#FFB35C", 16, 1.2, "lamp")
+	-- passage floor (the model's flags lie a little over it)
+	bp:box(pw + 2, 0.6, gb - gf + 4, 0, floor - 0.1, (gf + gb) / 2, o(Palette.rubble[1], "shell", { q = true }))
+	-- invisible barrier at the outer end of a gate with no walked way behind it (as the old gatehouse's)
 	if not WorldLayout.gateOpen(gate.id) then
-		bp:box(pw, arch - floor + 6, 0.4, 0, floor + (arch - floor + 6) / 2, -depth / 2 + 0.6, {
+		bp:box(pw, 20, 0.4, 0, floor + 10, gf + 0.4, {
 			c = "#000000",
 			m = "SmoothPlastic",
 			lod = "shell",
@@ -708,9 +737,31 @@ function Structures.walls(city: any, ground: Ground): { Build }
 			end
 		end
 	end
+	-- miasto R13: the round and the square tower in turn along the wall, each turned out along its corner's bisector
+	local towers = 0
 	for i, corner in wall do
 		if towerAt[i] then
-			table.insert(out, tower(corner[1], corner[2], ground, i % 3 == 0))
+			towers += 1
+			local p, q = wall[(i - 2) % n + 1], wall[i % n + 1]
+			local function unit(ax: number, az: number, bx: number, bz: number): (number, number)
+				local l = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+				return (bx - ax) / l, (bz - az) / l
+			end
+			local u1x, u1z = unit(p[1], p[2], corner[1], corner[2])
+			local u2x, u2z = unit(corner[1], corner[2], q[1], q[2])
+			-- the two runs' normals (either side), summed, then pointed out of the city
+			local ox, oz = u1z + u2z, -u1x - u2x
+			local ol = math.sqrt(ox * ox + oz * oz)
+			if ol < 1e-6 then
+				ox, oz, ol = u1z, -u1x, 1
+			end
+			ox, oz = ox / ol, oz / ol
+			if inside(corner[1] + ox * 12, corner[2] + oz * 12) then
+				ox, oz = -ox, -oz
+			end
+			-- local -Z (the front of rotOf(u) is (uz, -ux)) out of the city
+			local rot = rotOf(-oz, ox)
+			table.insert(out, tower(corner[1], corner[2], ground, towers % 2 == 0, rot, i % 3 == 0))
 		end
 	end
 	-- miasto R11: the stairs up to the walk and the guard posts against the wall's inner face
@@ -719,7 +770,7 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		table.insert(out, Structures.wallSite(site, i, Structures.walkAt(walkPieces, site), ground))
 	end
 	for _, gate in city.gates do
-		table.insert(out, if Structures.towerGate(gate.id) then gateTower(gate, ground) else gatehouse(gate, ground))
+		table.insert(out, if Structures.towerGate(gate.id) then gateTower(gate, ground) else postern(gate, ground))
 	end
 	return out
 end

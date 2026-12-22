@@ -14,6 +14,8 @@ export type TownModelFame = Types.TownModelFame
 export type TownBridgeModel = Types.TownBridgeModel
 
 local city: Types.City = require("@self/city")
+-- miasto R13 (2026-12-22): the street furniture, placed on the finished plan by tools/town_furniture.luau
+city.furniture = require("@self/furniture") :: { Types.Furniture }
 local extra: { [string]: Types.Spot } = require("@self/npcExtra")
 local fame = require("@self/fame")
 local placements: { Types.TownModelPlace } = require("@self/models")

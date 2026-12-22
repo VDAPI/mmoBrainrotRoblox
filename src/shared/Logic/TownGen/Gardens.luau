@@ -6,9 +6,11 @@
 
 local Blueprint = require("./Blueprint")
 local Fill = require("./Fill")
+local Furniture = require("./Furniture")
 local Palette = require("./Palette")
 local Parts = require("./Parts")
 local Structures = require("./Structures")
+local TownGeom = require("../TownGeom")
 
 type BP = Blueprint.Blueprint
 type Build = Structures.Build
@@ -515,12 +517,17 @@ local function prune(bp: BP, clear: { { number } })
 	bp.lights = lights
 end
 
-function Gardens.build(g: any, ground: Ground): Build
+-- `extra`: more circles { x, z, r } in map space the planting keeps off (miasto R13: the street furniture)
+function Gardens.build(g: any, ground: Ground, extra: { { number } }?): Build
 	local cx, cz = Fill.centroid(g.poly)
 	local y0 = ground(cx, cz)
 	local bp = Blueprint.new(g.seed)
 	local clear: { { number } } = {}
 	for _, k in g.clear or {} do
+		table.insert(clear, { k[1] - cx, k[2] - cz, k[3] })
+	end
+	local more: { { number } } = extra or {}
+	for _, k in more do
 		table.insert(clear, { k[1] - cx, k[2] - cz, k[3] })
 	end
 	local c: Ctx = {
@@ -570,8 +577,22 @@ end
 
 function Gardens.all(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
+	-- miasto R13: the street furniture's circles (Logic/TownGen/Furniture), for the gardens they reach into
+	local furniture: { { number } } = {}
+	for _, f in city.furniture or {} do
+		local spec = Furniture.KINDS[f.kind]
+		if spec then
+			table.insert(furniture, { f.x, f.z, spec.r + 1.5 })
+		end
+	end
 	for _, g in city.gardens do
-		local b = Gardens.build(g, ground)
+		local extra: { { number } } = {}
+		for _, k in furniture do
+			if TownGeom.inPoly(g.poly, k[1], k[2]) or TownGeom.edgeDist(g.poly, k[1], k[2]) < k[3] + 3 then
+				table.insert(extra, k)
+			end
+		end
+		local b = Gardens.build(g, ground, extra)
 		-- miasto R11: a sliver under the wall's stairs keeps nothing of its own (all of it `clear`)
 		if #b.bp.pieces > 0 then
 			table.insert(out, b)
