@@ -1,0 +1,29 @@
+{
+ "id": "miasto-R14",
+ "tytul": "Miasto R14: Skryptorium Klepsydry, Dziedziniec Chorągwi, szyldy straganów, Kapliczka Niepamięci",
+ "obszar": "miasto",
+ "data": "2026-12-22",
+ "opis": "Cztery miejsca NPC, które dziś stoją przy gołych propach z generatora: Mistrz Eldwin (zapomnienie ścieżek), Mistrz Gildii Varek, kupcy na targu i Ignacy, Mnich Niepamięci.",
+ "karty": [
+  {"id": "miasto.skryptorium", "tytul": "Skryptorium Klepsydry", "wersja": "v3",
+   "opis": "Ośmiokątna kamienna wieża z galerią z muru pruskiego i latarnią na szczycie, w której stoi wielka klepsydra: piasek płynie w niej W GÓRĘ (zapomnienie = cofnięcie ścieżki). Przed wejściem ganek i pulpit z księgą Mistrza Eldwina, obok okno z regałem zwojów.",
+   "zmiana": "Po krytyku: klepsydra większa o 25%, wyraźny strumień piasku w górę i pusty lejek na dole, ganek bez słupa przed drzwiami, okno ze zwojami, lukarna i komin.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R14/skryptorium/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: przy Placu Czterech Ścieżek, miejsce Mistrza Eldwina."},
+  {"id": "miasto.choragwie", "tytul": "Dziedziniec Chorągwi", "wersja": "v2",
+   "opis": "Murek w kształcie U przed Halą Gildii z 8 masztami: na każdym kolorowa chorągiew (wilk, wieża, drzewo, ryba, gwiazda, szewrony), pod każdą tarcza herbowa. Kosz ognia w środku, stół z ławą i kuflami, filary z latarniami. Później chorągwie mogą nosić herby gildii graczy.",
+   "zmiana": "Krytyk wybrał wersję z murkiem i tarczami (4,2) zamiast samego półkola masztów.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R14/choragwie/v2_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: przed Halą Gildii, miejsce Mistrza Gildii Varka."},
+  {"id": "miasto.szyldy", "tytul": "Szyldy straganów", "wersja": "v3",
+   "opis": "Cztery rzeźbione, malowane szyldy na kalenicach straganów targu: worek, z którego sypie się złoto (kupiec Bogdan), ogromny plecak (Hilda), nożyce przy lustrze (cyrulik Bazyli), srebrna ryba na haku w ramie (Jagna). Z daleka kształt mówi, co sprzedają.",
+   "zmiana": "Po krytyku: sakiewka jako zawiązany worek z monetami, pozioma ryba na haku w ramie, większe zamknięte nożyce, ciemniejsze tablice.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R14/szyldy/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: nad straganami czterech kupców na targu."},
+  {"id": "miasto.kapliczka", "tytul": "Studnia Mgły (Kapliczka Niepamięci)", "wersja": "v3",
+   "opis": "Ciche, chłodne miejsce Ignacego, Mnicha Niepamięci: posąg Strażnika Niepamięci z twarzą zakrytą całunem wylewa mgłę z urny do studni, wokół dwa omszałe menhiry z suchymi wiankami, zgaszone świece i pierścień mgły przy ziemi.",
+   "zmiana": "Krytyk odrzucił wersję z niszą (za bardzo jak przydrożna kapliczka). Ta wersja: nieregularne menhiry zamiast obelisków, szary posąg z fałdami całunu, wyraźniejsza mgła.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R14/kapliczka/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: naprzeciw Kręgu Kamieni Drogi, miejsce Ignacego."}
+ ]
+}
