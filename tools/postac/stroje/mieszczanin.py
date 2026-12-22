@@ -19,7 +19,7 @@ Versions:
   v1b  slashed beret with a brooch, half belt and brass buttons at the back, leather apron, two bolts of cloth
   v2+  see WPISY.md
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/mieszczanin.py --templates DIR --out DIR --variant v1a|v1b|v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/mieszczanin.py --templates DIR --out DIR --variant v1a|v1b|v3
      [--fast] [--no-render]      env MS_SHEET_ONLY / MS_QUICK as in uczen_akademii.py
 The kit and the generic painter layers are the ones of uczen_akademii (imported, not copied).
 """
@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "layered"))
 
 import bpy  # noqa: E402,I001
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -55,6 +55,7 @@ VARIANT = "v1a"
 
 LINEN, LINEN_D, LINEN_L = "#D3C6A6", "#A9986F", "#E6DCC2"
 OCHRE, OCHRE_D = "#B5843A", "#7E5A28"
+APRON, APRON_D, APRON_L = "#817867", "#5F5A50", "#A8A294"  # grey linen, 1.5 tones under the shirt
 LEATHER, LEATHER_L, LEATHER_D = "#4A3222", "#6E4C32", "#2C1F17"
 BREECH = "#3A3436"
 BRASS, BRASS_D, BRASS_L = "#B08A4A", "#8A6D3E", "#CDA763"
@@ -63,9 +64,9 @@ RED = "#A2442F"
 
 # the four dyes: (waistcoat, its dark, its light), (beret, dark, light)
 DYES = {
-    "petrol": (("#294A54", "#182E36", "#4B7079"), ("#833225", "#4E1F18", "#A65440")),
+    "petrol": (("#294A54", "#182E36", "#4B7079"), ("#7C3B2A", "#4A2219", "#A2624A")),
     "sliwka": (("#4A2E41", "#2D1A27", "#6E4C62"), ("#3A586E", "#22384A", "#5A7C94")),
-    "oliwka": (("#4B4F32", "#2C2F1D", "#6E7450"), ("#7A3342", "#4A1D28", "#9A5262")),
+    "oliwka": (("#4B4F32", "#2C2F1D", "#6E7450"), ("#74402A", "#44241A", "#99644A")),
     "tyton": (("#6B482E", "#42291A", "#8F6B4B"), ("#2C5459", "#193337", "#4A777C")),
 }
 DYE = "petrol"
@@ -273,8 +274,8 @@ def lay_plume():
         s = cv.sv - np.abs(cv.su) * 0.9
         per = 0.155 if vnum() == 1 else 0.235
         ph = (s / per) % 1.0
-        bar = np.clip(1.6 - np.abs(ph - 0.5) / 0.13, 0, 1)
-        core = np.clip(1.4 - np.abs(ph - 0.5) / 0.06, 0, 1)
+        bar = np.clip(1.6 - np.abs(ph - 0.5) / 0.17, 0, 1)
+        core = np.clip(1.4 - np.abs(ph - 0.5) / 0.09, 0, 1)
         cv.img = cv.img * (1 - bar[..., None]) + P.hexf("#8E4A28") * bar[..., None]
         cv.img = cv.img * (1 - core[..., None]) + P.hexf("#33231B") * core[..., None]
         tip = np.clip((cv.V - (0.90 if vnum() == 1 else 0.84)) / 0.05, 0, 1)
@@ -390,7 +391,7 @@ def button(c, o, r, name, layer, wt, share="button", style="brass_plain", n=7):
 
 def underwear():
     pcs = []
-    rows = [G.ring(Vector((0, cy, z)), a - 0.034, b - 0.034, n, 16) for z, a, b, cy, n in WPROF[1:]]
+    rows = [G.ring(Vector((0, cy, z)), a - 0.034, b - 0.034, n, 16) for z, a, b, cy, n in WPROF[:3] + WPROF[4:]]
     pcs.append(Piece("shirt_torso", "L1_Spodnia", "linen", "shirt", torso_w, rows=rows, closed=True))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         # the full sleeve: gathered into the shoulder and into a thick roll above the elbow; its inner edge stays off
@@ -472,7 +473,7 @@ def peplum():
         s_ = j / (R - 1)
         row, f2 = [], []
         for i, t in enumerate(ts):
-            z = lerp(pep_hem(t), 0.60, s_)
+            z = lerp(pep_hem(t), 0.475, s_)
             f = math.sin(math.radians(t) * 9 + 0.6) * 0.65 + math.sin(math.radians(t) * 5.0 + 1.7) * 0.35
             amp = skirt_at(z)[3]
             q = on_vest(t, z, 0.004)
@@ -485,6 +486,17 @@ def peplum():
         F.append(f2)
     return Piece("peplum", "L2_Kamizelka", "linen", "peplum", skirt_w, rows=rows, closed=False, fold=F,
                  double={"thick": 0.022, "style": "lining", "slot": "silk", "density": 0.55}, inside=Vector((0, 0, 0)))
+
+
+def w_wing(side):
+    arm = w_arm(side)
+
+    def f(p):
+        k = ss(0.76, 0.67, abs(p.x)) * ss(1.60, 1.70, p.z)
+        w = {b: v * (1 - k) for b, v in arm(p).items()}
+        w["UpperTorso"] = w.get("UpperTorso", 0.0) + k
+        return w
+    return f
 
 
 def waistcoat():
@@ -506,27 +518,30 @@ def waistcoat():
                     p.z += 0.012 * math.sin(i * 2.6)
                 row.append(p)
             rows.append(row)
-        pcs.append(Piece("wing_" + side, "L2_Kamizelka", "linen", "wing", w_arm(side), rows=rows, closed=False,
+        # the cap's root: under the waistcoat's shoulder and held by the torso, so a raised arm opens no hole
+        rows.append([Vector((sx * (0.615 + 0.045 * math.cos(a)), 0.17 * math.sin(a), 1.705))
+                     for a in [math.radians(-112 + 224 * i / 14) for i in range(15)]])
+        pcs.append(Piece("wing_" + side, "L2_Kamizelka", "linen", "wing", w_wing(side), rows=rows, closed=False,
                          double={"thick": 0.02, "style": "lining", "slot": "silk", "density": 0.4},
                          inside=Vector((sx * 0.8, 0, 1.4))))
     # two rows of brass buttons
-    for k, z in enumerate((0.70, 0.86, 1.02, 1.18, 1.34)):
+    for k, z in enumerate((0.555, 0.715, 0.875, 1.035, 1.195, 1.355)):
         for s in (-1, 1):
-            t = -90 + s * (11.0 + 1.6 * k)
+            t = -90 + s * (11.0 + 1.35 * k)
             p = on_vest(t, z, 0.0)
             o = (Vector((p.x * 0.4, p.y, 0))).normalized()
-            pcs.append(button(p, o, 0.034, f"vbutton_{k}_{s}", "L2_Kamizelka", torso_w))
+            pcs.append(button(p, o, 0.049, f"vbutton_{k}_{s}", "L2_Kamizelka", torso_w))
     # pocket flaps on the peplum
     for s in (-1, 1):
         t0 = -90 + s * 66
         rows = []
-        for z, w in ((0.135, 10.5), (0.17, 11.5), (0.29, 11.5)):
-            rows.append([on_skirt(t0 + w * q, z - (0.02 if abs(q) < 0.4 and z < 0.15 else 0), 0.075)
+        for z, w in ((0.015, 10.5), (0.05, 11.5), (0.17, 11.5)):
+            rows.append([on_skirt(t0 + w * q, z - (0.02 if abs(q) < 0.4 and z < 0.03 else 0), 0.075)
                          for q in (-1, -0.33, 0.33, 1)])
         pcs.append(Piece(f"flap_{s}", "L2_Kamizelka", "linen", "flap", skirt_w, rows=rows, closed=False,
                          double={"thick": 0.018, "style": "flap", "slot": "linen", "density": 0.4},
                          inside=Vector((0, 0, 0.2)), share="flap"))
-        p = on_skirt(t0, 0.17, 0.08)
+        p = on_skirt(t0, 0.05, 0.08)
         pcs.append(button(p, outward(t0), 0.030, f"flap_button_{s}", "L2_Kamizelka", w_fixed(skirt_w(p))))
     pcs += back_lacing()
     return pcs
@@ -557,6 +572,11 @@ def back_lacing():
 # L3 the apron and the bow
 
 
+def band_h(t):
+    """The apron's band: low on the belly (the waistcoat's buttons stay clear), a little higher at the back."""
+    return 0.455 + 0.03 * math.sin(math.radians(t))
+
+
 def apron():
     pcs = []
     half, C, R = 47.0, 17, 9
@@ -569,7 +589,7 @@ def apron():
         for i in range(C):
             q = 2 * i / (C - 1) - 1
             hem = -0.96 + 0.16 * max(0.0, abs(q) - 0.55) ** 2 / 0.2
-            z = lerp(hem, 0.53, s_)
+            z = lerp(hem, 0.385, s_)
             f = math.sin(q * 7.0 + 0.7) * 0.7 + math.sin(q * 12.0) * 0.3
             amp = skirt_at(z)[3]
             row.append(on_skirt(-90 + q * half, z, 0.050 + amp * (1.0 + 0.7 * f)))
@@ -603,10 +623,10 @@ def apron():
     for i in range(30):
         t = 90 + 360 * i / 30
         for k, (dr, dz) in enumerate(((-0.02, -0.055), (0.0, -0.060), (0.0, 0.060), (-0.02, 0.055))):
-            p = waist_pt(t, dr - 0.006, 0.575 + dz + 0.01 * math.sin(math.radians(t) * 2))
+            p = waist_pt(t, dr + 0.034 - 0.045 * math.cos(math.radians(t)) ** 2, band_h(t) + dz)
             rows[k].append(p)
     pcs.append(Piece("waistband", "L3_Fartuch", "linen", "band_l", torso_w, rows=rows, closed=True,
-                     inside=Vector((0, 0, 0.575))))
+                     inside=Vector((0, 0, 0.45))))
     if is_b():
         return pcs
     return pcs + bow()
@@ -616,7 +636,7 @@ def bow():
     """The strings tied in a big bow: two loops standing off the back, a knot and two long flaring ends."""
     pcs = []
     big = 1.12 if vnum() == 1 else 1.22
-    kn = Vector((0.02, 0.56, 0.575))
+    kn = Vector((0.02, 0.575, 0.485))
     for s in (-1, 1):
         path, m = [], 11
         L = (0.58 if s > 0 else 0.60) * big
@@ -634,12 +654,15 @@ def bow():
         for k in range(8):
             u = k / 7
             t = 90 - s * (3 + 15 * u + (4 * math.sin(u * 5)))
-            z = lerp(0.56, -0.72 if s > 0 else -0.88, u)
+            z = lerp(0.47, -0.74 if s > 0 else -0.90, u)
             q = on_skirt(t, min(z, 0.5), 0.085 + 2 * skirt_at(z)[3] + 0.03 * math.sin(u * 7 + s) + 0.05 * u)
             q.z = z
             path.append(q)
+        def across(k, s=s):  # the end turns by 18 degrees on its way down: never a paper edge from the side
+            a = math.radians(18.0) * ss(0.15, 0.9, k / 7)
+            return (X * math.cos(a) - Y * (s * math.sin(a)) + Z * (0.12 * s)).normalized()
         pcs.append(strip(f"bow_end_{s}", "L3_Fartuch", "linen", "bow_end", skirt_like, path,
-                         (X * 1.0 + Z * (0.12 * s)).normalized(), lambda u: 0.11 + 0.17 * u, 0.014,
+                         across, lambda u: 0.11 + 0.17 * u, 0.040,
                          Vector((0, 0, -0.1)), 0.6, mid=True))
     v, f = G.rounded_box(kn + Vector((0, 0.05, 0)), (0.17, 0.16, 0.19), 0.055, None, 2)
     pcs.append(Piece("bow_knot", "L3_Fartuch", "linen", "bow_knot", torso_w, verts=v, faces=f, inside=kn))
@@ -651,7 +674,7 @@ def bow():
 
 
 def belt_z(t):
-    return 0.40 + 0.06 * math.cos(math.radians(t) - 0.5)
+    return 0.262 + 0.06 * math.cos(math.radians(t) - 0.5)
 
 
 def belt():
@@ -661,14 +684,14 @@ def belt():
     for i in range(C):
         t = 90.0 + 360.0 * i / C
         for k, (dr, dz) in enumerate(((-0.03, -0.055), (0.0, -0.060), (0.0, 0.060), (-0.03, 0.055))):
-            rows[k].append(waist_pt(t, dr + 0.035, belt_z(t) + dz))
+            rows[k].append(waist_pt(t, dr + 0.072 - 0.03 * math.cos(math.radians(t)) ** 2, belt_z(t) + dz))
     pcs.append(Piece("belt", "L4_Pas", "leather", "belt", torso_w, rows=rows, closed=True, inside=Vector((0, 0, 0.4))))
     t = -76.0
-    c = waist_pt(t, 0.050, belt_z(t))
+    c = waist_pt(t, 0.087, belt_z(t))
     v, f = G.prism([(-0.095, -0.085), (0.095, -0.085), (0.095, 0.085), (-0.095, 0.085)], 0.026, c, G.mat_look(outward(t)),
                    dome=0.008)
     pcs.append(Piece("buckle", "L4_Pas", "metal", "buckle", torso_w, verts=v, faces=f, inside=c))
-    path = [waist_pt(a, 0.058, belt_z(a) - 0.035 * k * k * 0.5) for k, a in enumerate((-90.0, -99.0, -107.0, -113.0))]
+    path = [waist_pt(a, 0.095, belt_z(a) - 0.035 * k * k * 0.5) for k, a in enumerate((-90.0, -99.0, -107.0, -113.0))]
     pcs.append(strip("belt_tongue", "L4_Pas", "leather", "belt", torso_w, path, Z, 0.10, 0.01, Vector((0, 0, 0.4))))
     return pcs
 
@@ -679,7 +702,7 @@ def shears_set():
     t = 44.0
     o = outward(t)
     sd = Z.cross(o).normalized()
-    top = waist_pt(t, 0.10, belt_z(t) - 0.02)
+    top = waist_pt(t, 0.13, belt_z(t) - 0.02)
     d = (-Z + o * 0.24 + sd * 0.10).normalized()  # down, away from the leg
     wt = w_fixed(torso_w(top))
     n = (o - d * o.dot(d)).normalized()
@@ -705,7 +728,7 @@ def shears_set():
     p = path[1] + n * 0.004
     pcs.append(button(p, n, 0.026, "holster_stud", "L4_Pas", wt))
     # the loop over the belt
-    path = [top + n * 0.05 + d * 0.03 + s * 0.07, waist_pt(t + 5, 0.07, belt_z(t) + 0.02), waist_pt(t + 5, 0.01, belt_z(t) + 0.09)]
+    path = [top + n * 0.05 + d * 0.03 + s * 0.07, waist_pt(t + 5, 0.10, belt_z(t) + 0.02), waist_pt(t + 5, 0.045, belt_z(t) + 0.09)]
     pcs.append(strip("holster_loop", "L4_Pas", "leather", "belt", wt, path, s, 0.07, 0.01, Vector((0, 0, 0.4))))
     return pcs
 
@@ -714,7 +737,7 @@ def purse():
     """A drawstring purse of the beret's cloth on the right hip, a brass toggle and a tassel."""
     t = -141.0
     o = outward(t)
-    c = waist_pt(t, 0.20, belt_z(t) - 0.33)
+    c = waist_pt(t, 0.23, belt_z(t) - 0.29)
     wt = w_fixed(skirt_like(c + Z * 0.1))
     prof = [(0.05, -0.155), (0.120, -0.125), (0.158, -0.05), (0.150, 0.03), (0.095, 0.11), (0.056, 0.145),
             (0.085, 0.185), (0.105, 0.215)]
@@ -734,7 +757,7 @@ def purse():
                      caps=(path[-1], path[-1] - Z * 0.15), inside=path[-1] - Z * 0.08, share="tassel"))
     for s in (-1, 1):
         a = c + Z * 0.15 + Z.cross(o) * (0.055 * s)
-        b = waist_pt(t + s * 5, 0.055, belt_z(t) + 0.03)
+        b = waist_pt(t + s * 5, 0.09, belt_z(t) + 0.03)
         pcs.append(Piece(f"purse_hang_{s}", "L4_Pas", "leather", "cord", wt,
                          rows=G.tube_rows([a, (a + b) / 2 + o * 0.02, b], 0.013, 4, closed_path=False), closed=True,
                          uvmode="norm", inside=(a + b) / 2, share="string"))
@@ -781,7 +804,7 @@ def bolts():
 def kerchief():
     """A printed kerchief: a rolled collar round the neck, a triangle down the back, knotted in front."""
     pcs = []
-    C, R = 37, 6
+    C, R = 33, 6
     drop = 0.44 if not is_b() else 0.20
     rows = []
     for j in range(R):
@@ -824,15 +847,23 @@ def guild_chain():
     c = on_vest(-90, 1.12, 0.055)
     a, b = on_vest(-90 - 58, 1.60, 0.02), on_vest(-90 + 58, 1.60, 0.02)
     for nm, p in (("l", a), ("r", b)):
-        pts = []
-        for q in range(9):
-            u = q / 8
-            z = lerp(p.z, c.z + 0.09, u ** 0.8)
+        # real links: flat ovals and links seen on edge by turns, each over the end of the last
+        n = 8
+        for q in range(n):
+            u = (q + 0.5) / n
+            z = lerp(p.z, c.z + 0.10, u ** 0.8)
             t = lerp(-142 if nm == "l" else -38, -90, u)
-            pts.append(on_vest(t, z, 0.052))
-        pcs.append(Piece("chain_" + nm, "L5_Ozdoby", "metal", "chainlinks", torso_w,
-                         rows=G.tube_rows(pts, 0.027, 4, closed_path=False), closed=True, uvmode="norm",
-                         inside=pts[4] + Y * 0.0, share="chain"))
+            m = on_vest(t, z, 0.036)
+            u2 = u + 0.03
+            tg = (on_vest(lerp(-142 if nm == "l" else -38, -90, u2), lerp(p.z, c.z + 0.10, u2 ** 0.8), 0.036) - m)
+            o = Vector((m.x * 0.5, m.y, 0)).normalized()
+            tg = (tg - o * tg.dot(o)).normalized()
+            rot = Matrix((tg, -o, tg.cross(-o))).transposed()
+            hl, hw = (0.082, 0.056) if q % 2 == 0 else (0.070, 0.024)
+            v, f = G.prism([(hl * math.cos(math.pi * i / 3), hw * math.sin(math.pi * i / 3) * 1.15) for i in range(6)],
+                           0.022 if q % 2 == 0 else 0.040, m, rot)
+            pcs.append(Piece(f"chain_{nm}_{q}", "L5_Ozdoby", "metal", "link" if q % 2 == 0 else "brass_plain", torso_w,
+                             verts=v, faces=f, inside=m, share="link_" + "ab"[q % 2]))
     out = [(0.145 * math.cos(2 * math.pi * q / 14), 0.145 * math.sin(2 * math.pi * q / 14)) for q in range(14)]
     v, f = G.prism(out, 0.026, c, G.mat_look(-Y), dome=0.0)
     pcs.append(Piece("medallion", "L5_Ozdoby", "metal", "guild", torso_w, verts=v, faces=f, inside=c))
@@ -934,7 +965,7 @@ def beret(hb):
     cen, rx, ry = Vector((0.23, 0.13, 0)), 1.00 * big, 0.95 * big
     fa, fb = 0.52, 1.35
     if vnum() >= 2:  # tight over the right brow, all the fullness hanging on the left
-        cen, rx, ry, fa, fb = Vector((0.36, 0.15, 0)), 1.06, 0.99, 0.66, 1.12
+        cen, rx, ry, fa, fb = Vector((0.30, 0.15, 0)), 0.99, 0.97, 0.56, 1.10
     b0, b1 = [], []
     for t in ts:
         z = band_z(t)
@@ -953,12 +984,15 @@ def beret(hb):
         x, y = G.se(math.radians(t), rx, ry, 2.1)
         lump = 1 + 0.030 * math.sin(math.radians(t) * 3 + 0.8) + 0.020 * math.sin(math.radians(t) * 7) + rnd.uniform(-.01, .01)
         rim.append(Vector((cen.x + x * lump, cen.y + y * lump, 0)))
+        if vnum() >= 2 and rim[-1].x > 1.02:  # blunt: the hanging end is a round bag
+            rim[-1].x = 1.02 + 0.6 * (rim[-1].x - 1.02)
     rows = [b0, b1]
     for f, dz in ((0.35, 0.05), (0.78, 0.075), (0.96, 0.125)):  # the underside out to the rim
         row = []
         for i, t in enumerate(ts):
-            q = b1[i].lerp(Vector((rim[i].x, rim[i].y, band_z(t) + 0.125)), f)
+            q = b1[i].lerp(Vector((rim[i].x, rim[i].y, band_z(t) + 0.125)), f - (0.10 * ss(0.5, 1.1, rim[i].x) if f == 0.96 else 0.0))
             q.z += dz + 0.02 * math.sin(i * math.pi / 2) * (f < 0.5)
+            q.z -= {0.35: 0.02, 0.78: 0.10, 0.96: 0.08}[f] * ss(0.35, 1.0, q.x)  # a full, round bag, not a brim
             row.append(droop(q))
         rows.append(row)
     H, pw = (0.36, 2.6) if vnum() == 1 else (0.38, 3.8)
@@ -966,39 +1000,44 @@ def beret(hb):
     for f in (1.0, 0.95, 0.82, 0.64, 0.44, 0.22):
         row, fr2 = [], []
         for i, t in enumerate(ts):
-            q = Vector((cen.x, cen.y, 0)).lerp(rim[i], f)
+            q = Vector((cen.x, cen.y, 0)).lerp(rim[i], f - (0.08 * ss(0.5, 1.1, rim[i].x) if f == 0.95 else 0.0))
             zb = band_z(t) * f + 2.76 * (1 - f)
             q.z = zb + 0.125 + 0.21 + H * (1 - f ** pw)
             fv = 0.0
             if vnum() >= 2:  # drapery: folds fanning out of the brooch over the crown, the bag full on the left
                 th = math.atan2(q.y + 0.62, q.x + 0.35)
                 dist = math.hypot(q.y + 0.62, q.x + 0.35)
-                fv = math.sin(th * 7.5 + 0.4) * 0.7 + math.sin(th * 12.0 + 1.9) * 0.3
-                fv *= ss(0.15, 0.6, dist) * (1 - ss(0.96, 1.0, f) * 0.5)
-                q.z += 0.050 * fv + 0.07 * ss(0.5, 1.1, q.x) * math.sin(math.pi * min(1.0, f * 0.8))
+                fv = 0.22 * math.sin(th * 5.0 + 0.4)
+                for t0, wd in ((0.72, 0.13), (0.22, 0.11)):  # two soft folds towards the hanging side
+                    fv -= math.exp(-((th - t0) / wd) ** 2) * ss(0.35, 0.8, dist)
+                q.z += 0.085 * fv * (1 - ss(0.90, 1.0, f) * 0.8) + 0.13 * ss(0.4, 1.0, q.x) * math.sin(math.pi * min(1.0, f)) ** 0.5
             fr2.append(fv)
             a = math.radians(t)
+            q.z -= 0.06 * ss(0.85, 1.25, q.x) * ss(0.90, 1.0, f)  # the bag hangs, its end round
             q.z += 0.045 * math.sin(a * 5 + 0.4) * f * (1 - f) * 4 * 0.5  # soft lumps of the empty crown
             q.z -= 0.07 * math.exp(-((q.x - 0.62) / 0.16) ** 2)  # the crease where it folds over
             row.append(droop(q))
         rows.append(row)
         FF.append(fr2)
     K.push_out_head(rows[2:], hb, 0.035)
+    rows_b = [list(q) for q in rows]
     apex = Vector((cen.x, cen.y, 2.76 + 0.125 + 0.21 + H - 0.01))
     pcs.append(Piece("beret", L, "linen", "beret", "Head", rows=rows, closed=True, caps=(None, apex), fold=FF,
                      inside=Vector((0.1, 0.05, 2.95))))
     # the stalk in the middle
     d = Vector((0.25, 0.1, 1)).normalized()
-    rs = G.lathe(apex - Z * 0.01, d, [(0.040, 0.0), (0.026, 0.05), (0.032, 0.12)], 6)
+    rs = G.lathe(apex - Z * 0.01, d, [(0.036, 0.0), (0.026, 0.03), (0.032, 0.07)], 6)
     pcs.append(Piece("beret_stalk", L, "linen", "piping", "Head", rows=rs, closed=True, uvmode="norm",
-                     caps=(None, apex + d * 0.125), inside=apex))
+                     caps=(None, apex + d * 0.072), inside=apex))
     # the crespine under it: a net of gold cord over dark cloth, full at the nape (the game hides the hair)
     CC = 23
     rows = []
-    for s_, puff in ((0.0, 0.0), (0.10, 0.075), (0.28, 0.125), (0.55, 0.095), (0.8, 0.03), (1.0, 0.0)):
+    for s_, puff in ((0.0, 0.0), (0.07, 0.065), (0.22, 0.12), (0.48, 0.095), (0.75, 0.03), (1.0, 0.0)):
         row = []
         for i in range(CC):
-            t = -90 + 74 + (360 - 148) * i / (CC - 1)
+            # the front edge sweeps back in a round corner under the ear
+            cut = 74 + 52 * (1 - math.sqrt(max(0.0, 1 - (1 - min(1.0, s_ / 0.9)) ** 2)))
+            t = -90 + cut + (360 - 2 * cut) * i / (CC - 1)
             back = max(0.0, math.sin(math.radians(t)))
             z = lerp(2.22 - 0.12 * back, band_z(t) + 0.10, s_)
             r = head_r(hb, t, max(z, 2.24)) + 0.024 + puff * back ** 1.5 + 0.006 * math.sin(i * 2.4) * (0 < s_ < 0.8)
@@ -1015,7 +1054,18 @@ def beret(hb):
     out = [(R * math.cos(2 * math.pi * q / 14), R * math.sin(2 * math.pi * q / 14)) for q in range(14)]
     v, f = G.prism(out, 0.04, c, G.mat_look(o), dome=0.0)
     pcs.append(Piece("brooch", L, "metal", "guild", "Head", verts=v, faces=f, inside=c))
-    pcs += plume(c, o, L)
+    # the plumes grow out of the crown's right side, from a cockade with a brass ferrule: seen from behind as well
+    p, q = rows_b[7][9], rows_b[8][9]
+    e = rows_b[7][10] - rows_b[7][8]
+    n = e.cross(q - p).normalized()
+    n = n if n.z > 0 else -n
+    n = (n + Vector((-0.25, 0.1, 0.1))).normalized()
+    rs = G.lathe(p - n * 0.01, n, [(0.150, 0.0), (0.125, 0.045), (0.05, 0.05)], 8)
+    pcs.append(Piece("cockade", L, "linen", "cockade", "Head", rows=rs, closed=True, uvmode="norm", inside=p))
+    rs = G.lathe(p + n * 0.03, n, [(0.060, 0.0), (0.042, 0.10), (0.052, 0.13)], 6)
+    pcs.append(Piece("ferrule", L, "metal", "brass_plain", "Head", rows=rs, closed=True, uvmode="norm",
+                     caps=(None, p + n * 0.14), inside=p + n * 0.05))
+    pcs += plume(p + n * 0.13, n, L)
     return pcs
 
 
@@ -1028,7 +1078,7 @@ def plume(c, o, L):
     else:
         specs.append(((-0.66, 0.05, 0.62), (-1.10, 0.62, 0.12), 0.15, 1))
     if vnum() >= 2:
-        specs = [((-0.20, 0.42, 1.32), (-1.20, 1.42, 0.62), 0.215, 0), ((-0.50, 0.10, 0.85), (-1.20, 0.80, 0.30), 0.15, 1)]
+        specs = [((-0.26, 0.26, 0.60), (-0.92, 0.84, 0.24), 0.225, 0), ((-0.38, 0.04, 0.36), (-0.88, 0.34, -0.06), 0.16, 1)]
     for p1, p2, wd, k in specs:
         p0 = c - o * 0.03
         a, b = p0 + Vector(p1), p0 + Vector(p2)
@@ -1041,7 +1091,7 @@ def plume(c, o, L):
             tg = (path[min(q + 1, m - 1)] - path[max(q - 1, 0)]).normalized()
             sd = tg.cross(face).normalized()
             nn = sd.cross(tg).normalized()
-            w = wd * ss(0.05, 0.42, u) ** 0.8 * (1 - 0.55 * max(0, (u - 0.80) / 0.2) ** 2) + 0.012
+            w = wd * ss(-0.04, 0.30, u) ** 0.8 * (1 - 0.55 * max(0, (u - 0.80) / 0.2) ** 2) + 0.012
             jag = 1 - 0.16 * (q % 3 == 2)
             back = tg * (0.0 if u < 0.95 else -0.05)
             rows[0].append(path[q] - sd * w * 0.85 * jag - nn * 0.03 * w / wd + back)
@@ -1104,22 +1154,22 @@ def styles():
                                      lay_band("edges", 0.022, OCHRE, OCHRE_D, motif="dots", motif_col=OCHRE_D, lines=0)])
     ap = [lay_linen_folds(0.24, 0.09), lay_creases(10, 0.4, 51, 0.15),
           lay_stripes(M, (0.10, 0.16, 0.19, 0.22, 0.28), 0.022, 0.85), lay_stripes(RED, (0.13, 0.25), 0.012, 0.8),
-          lay_ash_dust(0.16, 53, 0.4, "#8C7A5E"), lay_patch(0.42, 0.55, 0.17, 0.15, "#C0AE84", 41, 9.0, RED),
-          lay_band("edges", 0.030, LINEN_D, LINEN_L, motif="dots", motif_col=LINEN_L, spacing=0.05, lines=1),
+          lay_ash_dust(0.16, 53, 0.4, "#4E463B"), lay_patch(0.42, 0.55, 0.17, 0.15, "#9C8F73", 41, 9.0, RED),
+          lay_band("edges", 0.030, APRON_D, APRON_L, motif="dots", motif_col=APRON_L, spacing=0.05, lines=1),
           lay_hem_wear(0.5, 0.14, 55), cap]
-    st["apron"] = dict(lin, fold_amount=0.30, density=1.0, layers=ap)
-    st["apron_pocket"] = dict(lin, layers=[
-        lay_vstripes(M, 0.10, 0.02, 0.8), lay_ash_dust(0.14, 57, 0.4, "#8C7A5E"),
-        lay_band("top", 0.05, M, LINEN_L, motif="dots", motif_col=LINEN_L, spacing=0.06),
-        lay_band("edges", 0.02, LINEN_D, LINEN_D, lines=0, motif="dots", motif_col=LINEN_D), cap])
+    st["apron"] = dict(lin, col=APRON, fold_amount=0.30, density=1.0, layers=ap)
+    st["apron_pocket"] = dict(lin, col=APRON, layers=[
+        lay_vstripes(M, 0.10, 0.02, 0.8), lay_ash_dust(0.14, 57, 0.4, "#4E463B"),
+        lay_band("top", 0.05, M, APRON_L, motif="dots", motif_col=APRON_L, spacing=0.06),
+        lay_band("edges", 0.02, APRON_D, APRON_D, lines=0, motif="dots", motif_col=APRON_D), cap])
     st["apron_l"] = dict(kind="leather", col=LEATHER_L, layers=[
         lay_scuffs(0.22, 61), lay_creases(9, 0.4, 51, 0.18),
         lay_band("edges", 0.03, LEATHER_L, LINEN_D, motif="dots", motif_col=LINEN_D, spacing=0.05, lines=1),
         lay_band("bottom", 0.05, LEATHER, OCHRE, motif="dots", motif_col=OCHRE, spacing=0.07, lines=2)])
     st["apron_l_pocket"] = dict(kind="leather", col=LEATHER, layers=[
         lay_scuffs(0.2, 63), lay_band("top", 0.05, LEATHER_D, OCHRE, motif="dots", motif_col=OCHRE, spacing=0.06)])
-    st["apron_back"] = dict(col=LINEN_D if not is_b() else LEATHER, weave=0.04, slub=0.05, mottle=0.08, edge_light=0.0)
-    st["band_l"] = dict(lin, layers=[lay_ring(0.25, 0.012, LINEN_D, 0.2), lay_ring(0.75, 0.012, LINEN_D, 0.2),
+    st["apron_back"] = dict(col=APRON_D if not is_b() else LEATHER, weave=0.04, slub=0.05, mottle=0.08, edge_light=0.0)
+    st["band_l"] = dict(lin, col=APRON, layers=[lay_ring(0.25, 0.012, APRON_L, 0.2), lay_ring(0.75, 0.012, APRON_L, 0.2),
                                      lay_linen_folds(0.12, 0.10), cap])
     st["bow"] = dict(lin, density=1.0, layers=[lay_pinch(), lay_linen_folds(0.16, 0.08),
                                                lay_stripes(M, (0.045, 0.085), 0.016, 0.8), cap])
@@ -1164,6 +1214,8 @@ def styles():
     st["buckle"] = dict(kind="brass", col=BRASS_L, patina=0.12, density=1.8, engrave=frame)
     st["steel"] = dict(kind="silver", col=STEEL, tarnish=0.35)
     st["guild"] = dict(kind="brass", col=BRASS, patina=0.10, density=2.4, engrave=lay_guild(MD))
+    st["link"] = dict(kind="brass", col=BRASS_L, patina=0.05, density=2.2, engrave=cells(
+        lambda d, x, y, q: d.ellipse((x - q * .42, y - q * .42, x + q * .42, y + q * .42), fill=P.rgb8(P.hexf(MD) * 0.7))))
     st["chainlinks"] = dict(kind="brass", col=BRASS_L, patina=0.08, engrave=U.engrave_links(), density=0.7)
     slash = [lay_slashes(0.36, 0.56, 14, OCHRE, HD)] if is_b() else []
     if vnum() >= 2:
@@ -1171,14 +1223,15 @@ def styles():
     gores = lay_panels(8, 0.16, OCHRE, 0.46) if vnum() == 1 else lay_panels(6, 0.07, HD, RIM_V)
     st["beret"] = dict(col=H, fold_amount=0.0 if vnum() == 1 else 0.42, ridge=0.55, weave=0.0, slub=0.0, mottle=0.08, relief=0.5, density=1.15, edge_light=0.0, layers=[
         lay_felt(0.13), gores, lay_gather(0.46, HD), lay_ash_dust(0.12, 77, 0.2, HL)]
-        + slash + [lay_ring(RIM_V, 0.050, OCHRE), lay_ring(0.93, 0.03, OCHRE_D, 0.5),
+        + slash + [lay_ring(RIM_V, 0.030, HD, 0.5), lay_ring(0.93, 0.03, OCHRE_D, 0.5),
         lay_band("bottom", 0.125, HD, OCHRE, motif="diamonds", motif_col=OCHRE, spacing=0.13, motif_size=0.32, lines=2), cap])
+    st["cockade"] = dict(col=OCHRE, weave=0.03, slub=0.0, mottle=0.06, layers=[lay_vstripes(OCHRE_D, 0.06, 0.02, 0.8)])
     st["piping"] = dict(col=OCHRE, weave=0.0, slub=0.0, mottle=0.06, layers=[])
     st["coif"] = dict(col="#40291F", weave=0.0, slub=0.0, mottle=0.12, relief=0.5, density=1.0, layers=[
         lay_linen_folds(0.09, 0.16), lay_net(OCHRE, 0.155),
         lay_band("bottom", 0.05, HD, OCHRE, motif="dots", motif_col=BRASS_L, spacing=0.055, lines=2),
         lay_band("edges", 0.05, HD, OCHRE, motif="dots", motif_col=BRASS_L, spacing=0.055, lines=2), cap])
-    st["plume"] = dict(col="#E3D3AE", weave=0.0, slub=0.0, mottle=0.05, density=1.6, edge_light=0.1, layers=[lay_plume()])
+    st["plume"] = dict(col="#D3BC8E", weave=0.0, slub=0.0, mottle=0.05, density=1.6, edge_light=0.1, layers=[lay_plume()])
     st["bolt_a"] = dict(cloth, col=H, layers=[lay_damask(HL, 0.2, 0.6), lay_felt(0.08), lay_sewn_seams((0.6,), 0.5, 1.2), cap])
     st["bolt_b"] = dict(cloth, col="#B5843A", layers=[lay_vstripes("#7E5A28", 0.1, 0.02, 0.8), lay_felt(0.08), cap])
     st["bolt_a_end"] = dict(cloth, col=HL, layers=[lay_spiral()])
@@ -1323,6 +1376,7 @@ def outfit(body):
 
 TITLES = {
     "v2": "Mieszczanin v2 - ceglasty beret z piorami i przypinka cechu, siatka na wlosy, petrolowa kamizelka, duza kokarda fartucha",
+    "v3": "Mieszczanin v3 - okragly beret z kokarda i piorami, szary fartuch nizej, wieksze guziki, lancuch z ogniw",
     "v1a": "Mieszczanin v1a - ceglasty beret z piorem, petrolowa kamizelka, fartuch wiazany w duza kokarde",
     "v1b": "Mieszczanin v1b - turkusowy beret z rozcieciami, tytoniowa kamizelka, bele sukna przy pasie",
 }
@@ -1589,7 +1643,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
