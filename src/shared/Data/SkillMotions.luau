@@ -7,6 +7,7 @@
 --   waist: + x leans back, + y turns the upper body left;
 --   root (whole body, the RootJoint; HumanoidRootPart is not moved): { pitch (+ leans back), yaw (+ left), roll,
 --     lift in studs } — a visual jump or crouch only, the physics body stays where it is;
+--   neck (2026-12-22): the head against the chest, x up, y left: keeps the face on the target while the body turns;
 --   rHip, lHip: x lifts the leg forward, z sideways (+ right); rKnee, lKnee: { bend } (+ the shin folds back).
 -- `keys` are { t, pose, ease } (t = seconds from the start, poses absolute; a joint missing from every key is left
 -- to the default animation, so a motion without legs keeps walking); after the last key the pose returns to rest
@@ -54,6 +55,9 @@ export type Motion = {
 	-- 2026-12-12 (emotes): the keys are joined by a smooth curve (monotone cubic, Logic/SkillPose) instead of easing
 	-- to a stop at every key; a key with its own `ease` still eases into itself (a clap, a snap).
 	smooth: boolean?,
+	-- 2026-12-22: a cast that may be made on the run: while the caster moves, the walk keeps the legs and the root and
+	-- only the upper body plays the motion (standing still, the whole body does).
+	run: boolean?,
 }
 
 local SkillMotions = {}
@@ -72,6 +76,7 @@ SkillMotions.JOINTS = {
 	"lHip",
 	"rKnee",
 	"lKnee",
+	"neck",
 }
 -- Values per joint (root has a lift, knees only bend).
 SkillMotions.SIZE = { root = 4, rKnee = 1, lKnee = 1 }

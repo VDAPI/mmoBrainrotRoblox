@@ -48,6 +48,7 @@ M4 = M3.to_4x4()
 JOINTS = {
     "root": ("Root", "LowerTorso", None),
     "waist": ("Waist", "UpperTorso", "LowerTorso"),
+    "neck": ("Neck", "Head", "UpperTorso"),
     "rShoulder": ("RightShoulder", "RightUpperArm", "UpperTorso"),
     "rElbow": ("RightElbow", "RightLowerArm", "RightUpperArm"),
     "rWrist": ("RightWrist", "RightHand", "RightLowerArm"),
@@ -63,7 +64,7 @@ JOINTS = {
 PART_ORDER = [
     ("LowerTorso", "root", None),
     ("UpperTorso", "waist", "LowerTorso"),
-    ("Head", None, "UpperTorso"),
+    ("Head", "neck", "UpperTorso"),
     ("RightUpperArm", "rShoulder", "UpperTorso"),
     ("RightLowerArm", "rElbow", "RightUpperArm"),
     ("RightHand", "rWrist", "RightLowerArm"),
@@ -79,18 +80,16 @@ PART_ORDER = [
 ]
 
 CLASS_WEAPON = {"Warrior": "sword1h", "Hunter": "bow", "Cleric": "mace1h", "Mage": "staff"}
-CLASS_SHIRT = {"Warrior": "#6E2E2A", "Hunter": "#3E5A34", "Cleric": "#C9B98A", "Mage": "#2E3E6E"}
+CLASS_SHIRT = {"Warrior": "#A8443C", "Hunter": "#5F8A4C", "Cleric": "#D9C99A", "Mage": "#4A66B8"}
 LEFT_HAND = {"bow", "shortbow", "crossbow", "shield"}
-# Data/WeaponLooks.REST_POSES / restOf and AnimationController's RestShare: the held weapon's rest grip, shown before
-# the motion and blended back in over REST_BLEND after it (the game does the same once nothing poses the arm).
+# Data/WeaponLooks.REST_POSES / restOf: the held weapon's rest grip, shown before the motion; it fades out of the
+# motion's arm and back in with its recovery (Logic/SkillPose.withGrip).
 REST_POSES = {
     "ready": {"rShoulder": [12, 0, 8], "rElbow": [55, 0, 0], "rWrist": [-27, 0, 0]},
     "heavy": {"rShoulder": [14, 0, 10], "rElbow": [62, 0, 0], "rWrist": [-24, 0, 0]},
     "upright": {"rShoulder": [8, 0, 10], "rElbow": [82, 0, 0], "rWrist": [-80, 0, 0]},
 }
-REST_OF = {"sword1h": "ready", "mace1h": "ready", "scepter": "ready", "sword2h": "heavy", "staff": "upright"}  # bows: left hand, none
-REST_SHARE = {"rShoulder": 0.65}
-REST_BLEND = 0.3
+REST_OF = {"sword1h": "ready", "mace1h": "ready", "scepter": "ready", "sword2h": "heavy", "staff": "upright", "wand": "ready"}  # bows: left hand, none
 PRE_ROLL = 0.3  # seconds of standing in the rest grip before the cast
 EVENT_LABEL = {"hit": "TRAFIENIE", "release": "WYPUSZCZENIE", "land": "LĄDOWANIE"}
 
@@ -229,6 +228,17 @@ def weapon_object(kind, grip, side):
         s = faces()
         box(bm, g + fwd * 1.5, (0.3, 0.42, 0.3), Matrix.Rotation(math.radians(45), 4, "Y"))
         mark(s, 3)
+    elif kind == "wand":
+        # Data/WeaponLooks.list.wand: a short stick, its tip 1.4 studs ahead of the fist
+        s = faces()
+        cyl(bm, g - fwd * 0.2, g + fwd * 1.3, 0.06)
+        mark(s, 1)
+        s = faces()
+        box(bm, g + fwd * 1.2, (0.2, 0.12, 0.2))
+        mark(s, 2)
+        s = faces()
+        box(bm, g + fwd * 1.42, (0.28, 0.28, 0.28), Matrix.Rotation(math.radians(45), 4, "Y"))
+        mark(s, 3)
     elif kind == "shield":
         # Data/WeaponLooks.MOUNTS.shield: face outwards, along the forearm (left hand)
         s = faces()
@@ -305,7 +315,7 @@ def setup(size):
     me = bpy.data.meshes.new("Ground")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(cialo_b.material("Ground", "#4B5160", 0.9))
+    me.materials.append(cialo_b.material("Ground", "#6A7284", 0.9))
     g = lclib.link(bpy.data.objects.new("Ground", me))
     g.location.z = cialo_b.GROUND - 0.002
     lines = bmesh.new()
@@ -315,7 +325,7 @@ def setup(size):
     lm = bpy.data.meshes.new("Grid")
     lines.to_mesh(lm)
     lines.free()
-    lm.materials.append(cialo_b.material("GridLine", "#5D6475", 0.9))
+    lm.materials.append(cialo_b.material("GridLine", "#7F889C", 0.9))
     gl = lclib.link(bpy.data.objects.new("Grid", lm))
     gl.location.z = cialo_b.GROUND
     cam = lclib.link(bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")))
@@ -376,20 +386,19 @@ def with_rest(motion, kind):
         if not rest or share <= 0:
             return pose
         out = dict(pose)
-        for j, v in rest.items():
-            if j not in pose:
-                out[j] = [x * share * REST_SHARE.get(j, 1) for x in v]
+        for j, v in rest.items():  # Logic/SkillPose.withGrip
+            a = pose.get(j, [0, 0, 0])
+            out[j] = [a[i] + v[i] * share for i in range(3)]
         return out
 
     out = [gripped({}, 1) for _ in range(pre)]
-    done_at = None
     for f, (pose, w) in enumerate(zip(frames, weights)):
-        if w <= 0 and f > 0:
-            done_at = f if done_at is None else done_at
-            share = min(1, (f - done_at + 1) / (REST_BLEND * fps))
-            out.append(gripped({}, share))
-        else:
-            out.append(pose)
+        if rest:
+            pose = {**{j: [0, 0, 0] for j in rest if any(j in p for p in frames)}, **pose}
+            free = {j: v for j, v in rest.items() if not any(j in p for p in frames)}
+            pose = gripped(pose, 1 - w)
+            pose.update(free)  # an arm the motion never moves keeps its grip
+        out.append(pose)
     return out, pre / fps
 
 
@@ -422,6 +431,8 @@ def film(motion, cam, arm, pivots, out, size, label, mp4=True, kind=""):
                 break
     sheet_cells = {}
     for f, pose in enumerate(frames):
+        if not mp4 and f not in picks:
+            continue  # the sheet alone needs only its frames
         apply_pose(arm, pose, pivots)
         row = []
         for view in VIEWS:
@@ -439,7 +450,7 @@ def film(motion, cam, arm, pivots, out, size, label, mp4=True, kind=""):
                 d.rectangle([k, k, size * len(row) - 1 - k, size - 1 - k], outline=(230, 180, 60))
             d.text((size - 190, size - 40), EVENT_LABEL[ev], font=big, fill=(240, 200, 90))
         d.text((12, 10), f"{mid}{('  ' + label) if label else ''}", font=big, fill=(235, 235, 240))
-        d.text((12, 38), f"{t - shift:0.2f} s", font=small, fill=(200, 205, 215))
+        d.text((12, 38), f"{t - shift + motion.get("offset", 0):0.2f} s", font=small, fill=(200, 205, 215))
         im.save(os.path.join(tmp, f"f{f:04d}.png"), compress_level=1)
         if f in picks:
             sheet_cells[f] = ([r.copy() for r in row], ev)
@@ -452,7 +463,7 @@ def film(motion, cam, arm, pivots, out, size, label, mp4=True, kind=""):
         for j, c in enumerate(cells):
             sheet.paste(c.resize((cw, cw)), (i * cw, 30 + j * cw))
         col = (240, 200, 90) if ev else (215, 220, 230)
-        d.text((i * cw + 6, 6), f"{f / fps - shift:0.2f} s" + (f" {EVENT_LABEL[ev]}" if ev else ""), font=small, fill=col)
+        d.text((i * cw + 6, 6), f"{f / fps - shift + motion.get("offset", 0):0.2f} s" + (f" {EVENT_LABEL[ev]}" if ev else ""), font=small, fill=col)
         if ev:
             d.rectangle([i * cw, 30, i * cw + cw - 1, 30 + len(VIEWS) * cw - 1], outline=(230, 180, 60), width=3)
     sheet.save(os.path.join(out, f"{mid}_klatki.png"))
@@ -491,6 +502,16 @@ def main():
     lclib.clear()
     body = cialo_b.build(args.templates.rstrip("/") + "/")
     arm = body.arm
+    # eyes, so the film shows where the face points
+    lo, hi = body.part_boxes["Head"]
+    bm = bmesh.new()
+    for sx in (-1, 1):
+        box(bm, ((lo.x + hi.x) / 2 + sx * 0.2, lo.y - 0.005, lo.z + 0.58 * (hi.z - lo.z)), (0.1, 0.03, 0.2))
+    me = bpy.data.meshes.new("Eyes")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat("W_Eyes", "#1E1A1A"))
+    lclib.skin_whole(lclib.link(bpy.data.objects.new("Eyes", me)), arm, "Head")
     cam = setup(args.size)
     # pivots in Blender world (rest)
     pivots = {k: Vector(v) for k, v in cialo_b.JOINTS.items()}

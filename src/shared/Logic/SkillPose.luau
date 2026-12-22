@@ -346,6 +346,8 @@ function SkillPose.pick(motion: Motion, ctx: PickContext?): Motion
 					loop = motion.loop,
 					lock = motion.lock,
 					trail = variant.trail or motion.trail,
+					smooth = motion.smooth,
+					run = motion.run,
 				}
 				picked[variant] = cached
 			end
@@ -353,6 +355,24 @@ function SkillPose.pick(motion: Motion, ctx: PickContext?): Motion
 		end
 	end
 	return motion
+end
+
+-- 2026-12-22: the skill pose with what is left of the held weapon's rest grip (`grip`, itself `gripWeight` blended in):
+-- the grip fades as the motion takes the joints and comes back with its recovery, so the weapon arm no longer drops to
+-- the side before and after every skill. `weight` = the motion's weight (SkillPose.sample).
+function SkillPose.withGrip(pose: Pose, weight: number, grip: Pose, gripWeight: number): Pose
+	local left = (1 - weight) * gripWeight
+	if left <= 0 then
+		return pose
+	end
+	local out = table.clone(pose)
+	for joint, rest in grip do
+		local a = pose[joint]
+		if a then
+			out[joint] = { (a[1] or 0) + rest[1] * left, (a[2] or 0) + rest[2] * left, (a[3] or 0) + rest[3] * left }
+		end
+	end
+	return out
 end
 
 -- Seconds after the start of an event ("hit" / "release" / "land"), scaled by the speed; nil when absent.

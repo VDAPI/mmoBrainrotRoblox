@@ -97,8 +97,14 @@ for _, id in ids do
 	local frames = {}
 	local weights = {}
 	local n = math.ceil(duration * fps)
+	-- the event falls exactly on a frame: the film starts up to one frame into the motion
+	local event = motion.hit or motion.release or motion.land or 0
+	local offset = event % (1 / fps)
+	if offset > 1 / fps - 1e-4 then
+		offset = 0
+	end
 	for f = 0, n do
-		local pose, weight = SkillPose.sample(motion, f / fps, { loopUntil = loopUntil })
+		local pose, weight = SkillPose.sample(motion, f / fps + offset, { loopUntil = loopUntil })
 		local frame = {}
 		for joint, v in pose do
 			local scaled = {}
@@ -118,9 +124,10 @@ for _, id in ids do
 		variant = motion ~= base,
 		fps = fps,
 		duration = duration,
-		hit = motion.hit,
-		release = motion.release,
-		land = motion.land,
+		offset = offset,
+		hit = motion.hit and motion.hit - offset,
+		release = motion.release and motion.release - offset,
+		land = motion.land and motion.land - offset,
 		loop = motion.loop,
 		trail = motion.trail,
 		clip = motion.clip and motion.clip.id or nil,

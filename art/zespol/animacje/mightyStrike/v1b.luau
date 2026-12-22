@@ -14,6 +14,7 @@ type Variant = { weapon: string?, keys: { Key }, recover: number?, trail: { from
 type Motion = {
 	keys: { Key },
 	recover: number,
+	run: boolean?,
 	hit: number?,
 	trail: { from: number, to: number }?,
 	variants: { Variant }?,
@@ -38,6 +39,7 @@ local motion: Motion = {
 			lHip = { 45.5, 9.6, -4.5 },
 			rKnee = { 46.2 },
 			lKnee = { 69.5 },
+			neck = { 0, 24, 0 },
 		}, "out"),
 		-- coil: hips and waist wound right, blade drawn back flat
 		k(0.19, {
@@ -52,6 +54,7 @@ local motion: Motion = {
 			lHip = { 52.5, 25.6, -9 },
 			rKnee = { 72 },
 			lKnee = { 60.5 },
+			neck = { 6.2, 62.5, 0 },
 		}, "inOut"),
 		-- HIT: hips unwound, level blade at chest height points at the target
 		k(0.3, {
@@ -66,6 +69,7 @@ local motion: Motion = {
 			lHip = { 57.5, -6.4, -5.8 },
 			rKnee = { 70.2 },
 			lKnee = { 46 },
+			neck = { 13.5, -22.5, 0 },
 		}, "in"),
 		-- follow-through: carried round to the left
 		k(0.39, {
@@ -80,6 +84,7 @@ local motion: Motion = {
 			lHip = { 66, -24, -7.5 },
 			rKnee = { 79.2 },
 			lKnee = { 49.2 },
+			neck = { 12.3, -63.7, 0 },
 		}, "snap"),
 		-- hold low, turned left
 		k(0.52, {
@@ -94,6 +99,7 @@ local motion: Motion = {
 			lHip = { 57.8, -19.2, -5.8 },
 			rKnee = { 72.5 },
 			lKnee = { 44.2 },
+			neck = { 8.2, -46.5, 0 },
 		}, "inOut"),
 		-- left foot steps back
 		k(0.64, {
@@ -108,9 +114,11 @@ local motion: Motion = {
 			lHip = { 39.8, -4.8, -2.2 },
 			rKnee = { 39.8 },
 			lKnee = { 57.8 },
+			neck = { 3.9, -12, 0 },
 		}, "inOut"),
 	},
 	recover = 0.3,
+	run = true,
 	hit = 0.3,
 	trail = { from = 0.22, to = 0.42 },
 	variants = {
@@ -131,6 +139,7 @@ local motion: Motion = {
 					lHip = { 45.5, 9.6, -4.5 },
 					rKnee = { 46.2 },
 					lKnee = { 69.5 },
+					neck = { 0, 24, 0 },
 				}, "out"),
 				-- coil: hips and waist wound right, blade drawn back flat
 				k(0.19, {
@@ -146,6 +155,7 @@ local motion: Motion = {
 					lHip = { 53.2, 20.8, -8.2 },
 					rKnee = { 72.8 },
 					lKnee = { 59.5 },
+					neck = { 7.9, 44.5, 0 },
 				}, "inOut"),
 				-- HIT: hips unwound, level blade at chest height points at the target
 				k(0.3, {
@@ -161,6 +171,7 @@ local motion: Motion = {
 					lHip = { 58, 0, -5.8 },
 					rKnee = { 70.2 },
 					lKnee = { 50 },
+					neck = { 14, -2, 0 },
 				}, "in"),
 				-- follow-through: carried round to the left
 				k(0.39, {
@@ -176,6 +187,7 @@ local motion: Motion = {
 					lHip = { 66, -24, -7.5 },
 					rKnee = { 79.2 },
 					lKnee = { 49.2 },
+					neck = { 12.3, -63.7, 0 },
 				}, "snap"),
 				-- hold low, turned left
 				k(0.52, {
@@ -191,6 +203,7 @@ local motion: Motion = {
 					lHip = { 57.8, -19.2, -5.8 },
 					rKnee = { 72.5 },
 					lKnee = { 44.2 },
+					neck = { 8.2, -46.5, 0 },
 				}, "inOut"),
 				-- left foot steps back
 				k(0.64, {
@@ -206,6 +219,7 @@ local motion: Motion = {
 					lHip = { 39.8, -4.8, -2.2 },
 					rKnee = { 39.8 },
 					lKnee = { 57.8 },
+					neck = { 3.9, -12, 0 },
 				}, "inOut"),
 			},
 			trail = { from = 0.22, to = 0.42 },

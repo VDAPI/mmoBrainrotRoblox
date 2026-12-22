@@ -4,7 +4,8 @@ Czytasz najpierw: `docs/zespol/animacje/KARTA.md` (biblia ruchu, twarde reguły)
 górny komentarz `src/shared/Data/SkillMotions.luau` (osie stawów), obecny ruch swojej umiejętności w tym pliku
 (`grep -n "^motions.<id>"`), jej opis w `src/shared/Data/Skills/<Klasa>.luau` i wygląd efektu w
 `src/shared/Data/SkillVfx.luau` (żeby ruch pasował do efektu: pocisk z ręki / kija, obszar pod stopami, skok…),
-oraz klatki stanu obecnego `/mnt/project-files/zespol/animacje/R00/<id>_klatki.png` i notatkę krytyka z audytu.
+oraz klatki stanu obecnego `/mnt/project-files/zespol/animacje/R00/<id>_klatki.png` i swój mini-brief w `docs/zespol/animacje/R00/audyt-<Klasa>.md` (pomysły a i b, poza zdarzenia, pułapki;
+liczby to punkt startu, pomysł możesz ulepszyć, ale sylwetka zdarzenia zostaje tą zarezerwowaną dla Twojej umiejętności).
 
 ## Zadanie
 Dwie wyraźnie różne wersje ruchu jednej umiejętności: `art/zespol/animacje/<id>/v1a.luau` i `v1b.luau`
@@ -18,6 +19,14 @@ gdzie druga dłoń i gdzie kostki stóp; narzędzie liczy kąty, pilnuje zakres�
 Opis pól na górze `kin.py`, gotowy przykład: `art/zespol/animacje/mightyStrike/v1a.spec.py`. Stopa, która stoi, ma ten
 sam cel kostki we wszystkich kluczach. `kin.py report <film.json>` mierzy gotowy ruch klatka po klatce (też między
 kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 wartości.
+- **Twarz patrzy na cel**: `kin.py` sam liczy szyję w każdym kluczu (pole `look`, domyślnie (0, 0) = cel). Czary w niebo,
+  ukłon, spojrzenie na dłoń: podaj własne `look`. Pełne obroty i salta: `look: None` we wszystkich kluczach.
+- **`run = true`** w META, gdy obecny ruch nie ma `lock` (umiejętność rzuca się też w biegu): w biegu nogi i `root` zostają
+  przy chodzie, więc ręce i talia same muszą czytelnie pokazać czar. Nie dawaj `run` skokom, obrotom i ruchom z `lock`.
+- Chwyt spoczynkowy broni sam wygasa na początku i wraca w `recover` (jak na filmie); ostatni klucz niech będzie blisko
+  niego. Ruch, który nie rusza prawej ręki, zostawia broń w chwycie.
+- Łuk i kusza: ramiona licz przez `art/zespol/animacje/aimedShot/luk.py` (pilnuje i dłoni, i kierunku strzału).
+- Mag: klucze główne dla różdżki (`<id>#wand`), wariant `staff` dla kija, jak w `firebolt/v1a.spec.py`.
 
 ## Pętla pracy (min. 2 przebiegi na wersję)
 1. Napisz wersję. 2. `bash tools/anim/film/film.sh /tmp/anim_<id> --no-mp4 --size 320 --views gra,przod,bok -- <id>=art/zespol/animacje/<id>/v1a.luau`
@@ -25,7 +34,7 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
    brak przenikania, stopy, sylwetka z boku i z przodu, różnica a/b. 4. Popraw najsłabszy punkt, powtórz.
    Wariant innej broni: `<id>#sword2h=…/v1a.luau` (albo `#crossbow`, `#spear2h`…). Kilka ruchów naraz w jednym
    poleceniu jest szybsze. Procesor jest wspólny: nie uruchamiaj dwóch renderów naraz.
-5. Na koniec film: ten sam skrypt bez `--no-mp4` i bez `--size`, wynik skopiuj do `/mnt/project-files/zespol/animacje/R01/`
+5. Na koniec film: ten sam skrypt bez `--no-mp4` i bez `--size` (z `--views gra,przod,bok`), wynik skopiuj do `/mnt/project-files/zespol/animacje/R01/`
    (`<id>@v1a.mp4`, `<id>@v1a_klatki.png`, to samo dla b).
 6. `v1a_notatka.md` i `v1b_notatka.md`: 3–5 zdań po polsku (pomysł, co widać w której chwili).
 

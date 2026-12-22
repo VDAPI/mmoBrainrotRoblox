@@ -77,7 +77,15 @@ def main() -> int:
             safe = card["id"].replace(".", "_")
             name = copy_image(path, out / "img" / rid, f"{safe}_{j + 1}", args.max_side)
             imgs.append(f"img/{rid}/{name}")
-        cards.append({**card, "obrazy": imgs})
+        films = []
+        for f in card.get("filmy", []):  # {id, tytul, plik (mp4), wybor?}: copied as they are
+            path = Path(f["plik"])
+            path = path if path.is_absolute() else args.round_dir / path
+            dst = out / "film" / rid / f"{card['id'].replace('.', '_')}_{f['id']}.mp4"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dst)
+            films.append({**f, "plik": dst.relative_to(out).as_posix()})
+        cards.append({**card, "obrazy": imgs, **({"filmy": films} if films else {})})
 
     entry = {
         "id": rid,
@@ -95,7 +103,7 @@ def main() -> int:
     (out / "dane.js").write_text(f"window.RUNDY = {js};\n", encoding="utf-8")
     shutil.copyfile(HERE / "index.html", out / "index.html")
     print(f"round {rid}: {len(cards)} cards -> {out}")
-    print("publish files: index.html, dane.js, dane.json, " + ", ".join(i for c in cards for i in c["obrazy"]))
+    print("publish files: index.html, dane.js, dane.json, " + ", ".join(i for c in cards for i in c["obrazy"] + [f["plik"] for f in c.get("filmy", [])]))
     return 0
 
 

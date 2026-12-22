@@ -1,0 +1,129 @@
+{
+ "id": "animacje-R01",
+ "tytul": "Pierwsze ciosy klas",
+ "obszar": "animacje",
+ "data": "2026-12-22",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Złota ramka to chwila trafienia. Sam ruch, bez efektów świetlnych.",
+ "karty": [
+  {
+   "id": "animacje.mightyStrike",
+   "dzial": "Wojownik",
+   "tytul": "Potężne uderzenie",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "opis": "A: ukośne cięcie znad prawego barku, z tupnięciem przedniej nogi. B: płaskie, poziome cięcie z mocnym obrotem bioder.",
+   "zmiana": "W obecnym ruchu miecz w chwili trafienia celował w niebo. Teraz ostrze idzie w przeciwnika, a stopy stoją na ziemi.",
+   "gdzie": "Umiejętność Wojownika od 1 poziomu. Miecz dwuręczny ma własny wariant.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/tmp/r1a/mightyStrike@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/tmp/r1a/mightyStrike@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/tmp/r1a/mightyStrike.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.aimedShot",
+   "dzial": "Łowca",
+   "tytul": "Celny strzał",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "opis": "A: pewna postawa bokiem i pełny naciąg do policzka. B: daleki krok w stronę celu i strzał z głębokiego wykroku.",
+   "zmiana": "Łuk stoi pionowo i mierzy w cel, wcześniej był zadarty o około 30°. Dłoń odskakuje dopiero po strzale.",
+   "gdzie": "Umiejętność Łowcy od 1 poziomu. Kusza ma własny wariant.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/tmp/r1a/aimedShot@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/tmp/r1a/aimedShot@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/tmp/r1a/aimedShot.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.holyStrike",
+   "dzial": "Kapłan",
+   "tytul": "Święte uderzenie",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "opis": "A: uroczysty cios znad głowy, wolna dłoń wskazuje cel i otwiera się przy trafieniu. B: wahadło od dołu, zakończone buzdyganem uniesionym nad głowę.",
+   "zmiana": "Głowica buzdygana trafia w przeciwnika, a Kapłan stoi prosto i dostojnie zamiast się garbić.",
+   "gdzie": "Umiejętność Kapłana od 1 poziomu, buzdygan.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/tmp/r1a/holyStrike@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/tmp/r1a/holyStrike@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/tmp/r1a/holyStrike.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.firebolt",
+   "dzial": "Mag",
+   "tytul": "Ognisty pocisk",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "opis": "A: pchnięcie kijem z biodra, jak kopią. B: broń idzie łukiem od dołu, jakby Mag odpalał zapałkę.",
+   "zmiana": "Głowica kija mierzy w cel, wcześniej była około 60° w górę. Ruch jest krótki i ostry.",
+   "gdzie": "Umiejętność Maga od 1 poziomu. W biegu nogi biegną dalej, czaruje sama góra ciała.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/tmp/r1a/firebolt@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/tmp/r1a/firebolt@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/tmp/r1a/firebolt.mp4"
+    }
+   ]
+  }
+ ]
+}
