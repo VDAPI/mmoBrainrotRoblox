@@ -1,0 +1,98 @@
+{
+  "rzecz": "postac.wedrowiec",
+  "wersja": "v1b",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 792,
+    "L2_Kamizelka": 950,
+    "L3_Plaszcz": 2928,
+    "L4_Peleryna": 2996,
+    "L5_Bagaz": 1238,
+    "L6_Kapelusz": 2052,
+    "L7_Buty": 952
+  },
+  "trojkaty_razem": 11908,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000,
+    "ozdoba_glowy": 1500
+  },
+  "w_limicie": false,
+  "warstwy": {
+    "L1_Spodnia": "koszula lniana, bufiaste rekawy, welniane spodnie",
+    "L2_Kamizelka": "skorzana kamizelka z guzikami, pas z klamra, sakiewka, kompas na lancuszku",
+    "L3_Plaszcz": "dlugi plaszcz: rekawy z wywinietym mankietem, dwie poly, rozciecie z tylu, wywiniete rogi",
+    "L4_Peleryna": "krotka pelerynka z wyszytym szlakiem, dziergany szal z 2 koncami na plecach",
+    "L5_Bagaz": "zwiniety koc na paskach, tuba na mapy, zwinieta mapa, torba z kubkiem",
+    "L6_Kapelusz": "kapelusz (sztywna ozdoba glowy, wagi Head)",
+    "L7_Buty": "sznurowane buty z wywinieciem"
+  },
+  "materialy": {
+    "welna plaszcza (barwiona)": "#4C505B",
+    "podszewka, szal": "#A2442F",
+    "filc/sloma kapelusza": "#CDB27A",
+    "skora": [
+      "#4A3322",
+      "#6B4A30"
+    ],
+    "len": "#D5C7A4",
+    "mosiadz": "#B08A4A",
+    "cyna": "#9DA3A8"
+  },
+  "akcesoria": [
+    "zwiniety koc na paskach",
+    "tuba na mapy",
+    "zwinieta mapa",
+    "torba",
+    "cynowy kubek",
+    "kompas na lancuszku",
+    "sakiewka",
+    "pas z klamra",
+    "szal",
+    "brosza roza wiatrow",
+    "2 piora",
+    "odznaka z gwiazda",
+    "emalia",
+    "moneta",
+    "bilet",
+    "suszona galazka"
+  ],
+  "barwienia": {
+    "morski (domyslny)": "#3F6468",
+    "rdzawy": "#7A4630",
+    "lesny": "#53603A",
+    "grafit": "#454852"
+  },
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "emisja": "brak"
+  },
+  "neon": "brak",
+  "pointlight": "brak",
+  "szerokosci_studs": {
+    "barki": 2.689,
+    "talia": 2.517,
+    "dol": 1.786
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.49,
+    "talia": 1.676,
+    "dol": 1.786
+  },
+  "gestosc_tekseli_px_na_stud": 95.1,
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012 studa",
+    "rest": 2,
+    "walk": 1,
+    "run": 1,
+    "elementy": {
+      "rest:coat_torso>LeftUpperArm": 1,
+      "rest:coat_torso>UpperTorso": 1,
+      "walk:coat_torso>UpperTorso": 1,
+      "run:coat_torso>UpperTorso": 1
+    }
+  }
+}
