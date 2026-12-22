@@ -41,5 +41,21 @@ renderach są tylko w scenie renderu (nie w GLB).
   ścianie, stojak z 3 halabardami. Kosz ognia (−6.4, −6.4), latarnia na słupie (9.5, −6.9). Latarnia w dzwonnicy
   (−5.7, −2.7, 21.0).
 
+## v3 „Wieża straży, poprawki” (`v3.glb`, poprawki krytyka R12 do v2)
+- **5 144 trójkąty** (limit 6 000), 30 siatek, 0 świateł. Obwiednia x −10.0..10.3, y −7.9..8.1, z −0.5..39.1;
+  środek obwiedni w pionie 19.3 → w Roblox przesuń o −19.3 w Y (jak v2).
+- Stojak z 3 halabardami (7.2 studa, ostrza w górę, topór tylko z jednej strony) pod daszkiem ganku tuż przy lewym
+  słupie (x 1.3..3.2, y −5.4); ganek podniesiony o 0.9, bez zastrzału w lewym przęśle, więc halabardy stoją sylwetką na
+  tle świecącego okna izby (render 1).
+- Okno wieży nad herbem: same 3 pionowe kraty (zacieki przestały wchodzić w okno, nic jak „+”). Latarnia przy drzwiach
+  wieży stoi na kamiennej półce (dwa wysunięte kamienie) zamiast na wsporniku.
+- Kamień: mocniejsza mieszanka 3 odcieni (ok. 20 % ciemny, 16 % ciemniejszy, 12 % jasny), ciemniejszy cokół #4A4540
+  wysunięty o 0.18 do ok. 3 studów, zacieki pod gankiem na froncie izby i niżej na wieży.
+- Izba straży wysunięta o 1.6 w stronę ulicy (front y −2.6) i wyższa o 1.5 (mury do 9.5, szczyt i komin w górę).
+  Nad tablicą z listami gończymi latarnia na wsporniku z dwoma ramionami (Neon). Latarnia na słupie (9.7, −7.3).
+- Światła do dodania w grze (opcjonalnie): latarnia na słupie (9.7, −7.3, 7.6), kosz ognia (−6.4, −6.4, 4.0),
+  latarnia w dzwonnicy (−5.7, −2.7, 21.0), latarnia nad tablicą (4.75, −3.5, 7.5); osie Blendera.
+
 ## Pliki
-`build.py`, `v1.glb`, `v2.glb`, `v1_1..3.png`, `v2_1..3.png`, `v1_karta.jpg`, `v2_karta.jpg`.
+`build.py`, `v1.glb`, `v2.glb`, `v3.glb`, `v1_1..3.png`, `v2_1..3.png`, `v3_1..3.png`, `v1_karta.jpg`, `v2_karta.jpg`,
+`v3_karta.jpg`.

@@ -15,6 +15,9 @@ v2 "Wieza strazy z krużgankiem" (tower house + guard room under a porch):
     whose front bay is open and holds the alarm bell, under a steep pyramid slate roof; next to it a lower stone
     guard room with its gable to the street (half-timbered gable, darker brown roof) and a timber porch in front
     (posts with knee braces, lean-to shingle roof) sheltering the bench, the shields and the wanted board.
+v3 = v2 with the R12 critic's fixes: halberd rack under the (taller) porch by the left post, a tower window with
+    vertical bars only and a shelf lantern by the tower door, a stronger 3-shade stone mix with a darker projecting
+    plinth and streaks under the porch, a deeper and taller guard room, a bracket lantern over the wanted board.
 
 Rules (BRIEF R12): no crosses anywhere (no X / + battens, no single-transom windows, no central cross in the
 half-timbering, the bell and the finials without crosses), no gallows shapes (lanterns stand on posts or on
@@ -23,8 +26,8 @@ two-armed wall brackets, nothing hangs from a single arm), 0 lights in the GLB (
 Axes: 1 unit = 1 stud, Z up, front = -Y, pivot = middle of the footprint at the threshold (z 0). GLB exported Y up.
 Meshes `wrt_<material>__<RobloxMaterial>` (one mesh per material).
 
-    python3 art/zespol/miasto/wartownia/build.py --version 1|2 [--render 1,2,3] [--samples 24] [--no-glb]
-    python3 art/zespol/miasto/wartownia/build.py --version 1|2 --karta     (montage vN_karta.jpg from the renders)
+    python3 art/zespol/miasto/wartownia/build.py --version 1|2|3 [--render 1,2,3] [--samples 24] [--no-glb]
+    python3 art/zespol/miasto/wartownia/build.py --version 1|2|3 --karta     (montage vN_karta.jpg from the renders)
 
 Helpers (Face / ashlar / lathe / fire basket ...) adapted from art/zespol/miasto/baszta-schody/build.py.
 """
@@ -92,7 +95,7 @@ mat('kamien', 'Slate', '#7E776C', 0.9)
 mat('kamien_ciemny', 'Slate', '#6A6359', 0.92)
 mat('kamien_ciemny2', 'Slate', '#5F584F', 0.93)
 mat('kamien_jasny', 'Slate', '#8C857A', 0.9)       # quoins, window frames, string course
-mat('kamien_cokol', 'Slate', '#55504A', 0.95)      # plinth (two lowest courses)
+mat('kamien_cokol', 'Slate', '#55504A' if VER < 3 else '#4A4540', 0.95)   # plinth (two lowest courses)
 mat('fuga', 'Slate', '#3E3A36', 0.97)              # mortar / wall core behind the blocks
 mat('smuga', 'Slate', '#46413B', 0.96)             # rain streaks, soot
 mat('mech', 'Grass', '#3F5B33', 1.0)
@@ -110,6 +113,7 @@ mat('dach_drugi', 'Slate', '#4B3A35', 0.88)
 mat('dach_drugi_listwy', 'Slate', '#362A26', 0.9)
 mat('metal', 'SmoothPlastic', '#1E1E22', 0.45, 0.8)
 mat('zelazo', 'Metal', '#3A3B40', 0.45, 0.85)
+mat('stal', 'Metal', '#A9ADB4', 0.45, 0.25)        # light steel (spare; v3 blades stay dark iron to read against the lit window)
 mat('braz', 'Metal', '#7A5E36', 0.4, 0.8)          # bell bronze
 mat('zloto', 'SmoothPlastic', '#C9A050', 0.35, 0.6)
 mat('sztandar', 'Fabric', '#1E2A44', 0.95)
@@ -325,10 +329,13 @@ def ashlar(F, extent, z0, z1, rng, holes=(), size=(3.3, 1.75), quoins=(False, Fa
                     e1 = s1
                 corner = (quoins[0] and u <= e[0] + 0.01) or (quoins[1] and e1 >= e[1] - 0.01)
                 q = rng.random()
+                pc, p2, pj = (0.12, 0.22, 0.28) if VER < 3 else (0.2, 0.36, 0.48)
                 m = 'kamien_cokol' if course <= 2 else ('kamien_jasny' if corner and course % 2 == 0 else (
-                    'kamien_ciemny' if q < 0.12 else ('kamien_ciemny2' if q < 0.22 else (
-                        'kamien_jasny' if q < 0.28 else 'kamien'))))
+                    'kamien_ciemny' if q < pc else ('kamien_ciemny2' if q < p2 else (
+                        'kamien_jasny' if q < pj else 'kamien'))))
                 d = depth * rng.uniform(0.6, 1.3) + (0.1 if corner else 0.0)
+                if VER >= 3 and course <= 2:
+                    d += 0.18   # a projecting dark plinth
                 F.blk(m, u + GAP / 2, e1 - GAP / 2, za + GAP / 2, zb - GAP / 2, 0.0, d, sides=corner)
                 if course == 1 and rng.random() < 0.3:
                     F.blk('mech', u + 0.3, e1 - rng.uniform(0.3, 1.0), za + GAP / 2, za + 0.55, d, d + 0.09)
@@ -639,6 +646,13 @@ def bracket_lantern(F, a, z, reach=1.1):
     lantern_box(p_end + Vector((0, 0, 0.55)))
 
 
+def shelf_lantern(F, a, z):
+    """Lantern standing on a stepped stone shelf (two corbel courses) built out of the wall face."""
+    F.blk('kamien_jasny', a - 0.45, a + 0.45, z - 1.1, z - 0.55, 0.0, 0.55, sides=True, bottom=True)
+    F.blk('kamien_jasny', a - 0.65, a + 0.65, z - 0.55, z, 0.0, 1.15, sides=True, bottom=True)
+    lantern_box(F.pt(a, z + 0.5, 0.65), 0.95)
+
+
 def lamp_post(x, y, h=6.2):
     """Lantern on an iron post over a stone foot (nothing hangs)."""
     bx('kamien_ciemny', x - 0.6, x + 0.6, y - 0.6, y + 0.6, -0.3, 0.7)
@@ -648,7 +662,7 @@ def lamp_post(x, y, h=6.2):
     lantern_box((x, y, h + 0.7), 1.1)
 
 
-def halberd(p_butt, p_top, side, rng):
+def halberd(p_butt, p_top, side, rng, blade='zelazo'):
     """Shaft + an upward spike + an axe blade on ONE side only (no back hook: nothing reads as a cross).
     side: unit vector of the blade's direction (horizontal), perpendicular to the shaft."""
     a, b = Vector(p_butt), Vector(p_top)
@@ -658,10 +672,11 @@ def halberd(p_butt, p_top, side, rng):
     s.normalize()
     nrm = s.cross(t).normalized()
     spike = [b - t * 0.05 + s * 0.07, b + t * 0.6 + s * 0.1, b + t * 1.3, b + t * 0.6 - s * 0.1, b - t * 0.05 - s * 0.07]
-    poly2('zelazo', spike, nrm, 0.035)
-    blade = [b - t * 1.05 + s * 0.08, b - t * 1.25 + s * 0.55, b - t * 0.95 + s * 1.0, b - t * 0.45 + s * 1.08,
+    poly2(blade, spike, nrm, 0.035)
+    blade_m = blade
+    blade_pts = [b - t * 1.05 + s * 0.08, b - t * 1.25 + s * 0.55, b - t * 0.95 + s * 1.0, b - t * 0.45 + s * 1.08,
              b - t * 0.05 + s * 0.85, b - t * 0.12 + s * 0.08]
-    poly2('zelazo', blade, nrm, 0.04)
+    poly2(blade_m, blade_pts, nrm, 0.04)
     tube('metal', b - t * 1.2, b + t * 0.05, 0.12, 5, caps=True)   # socket / langets
 
 
@@ -762,7 +777,7 @@ def notice_board(cx, cy, yaw, rng, w=3.6, posts=True, z0=2.6):
                        T(1.25 * k_ + 0.2, -0.12, z0 + 1.3), T(1.25 * k_, -0.12, z0 + 1.3)], nrm)
 
 
-def halberd_rack(x0, x1, y, rng, n=4, side=(1, 0, 0), h=8.5):
+def halberd_rack(x0, x1, y, rng, n=4, side=(1, 0, 0), h=8.5, blade='zelazo'):
     """Free-standing rack: two posts, a low slotted rail and a top rail; n halberds (tips at about h) in it."""
     k_ = h / 8.5
     for xx in (x0, x1):
@@ -772,7 +787,7 @@ def halberd_rack(x0, x1, y, rng, n=4, side=(1, 0, 0), h=8.5):
     for k in range(n):
         x = x0 + (x1 - x0) * (k + 0.5) / n + jit(rng, 0.1)
         lean = jit(rng, 0.25)
-        halberd((x, y + 0.05, 0.1), (x + lean, y + 0.32, h - 1.3 + jit(rng, 0.2)), side, rng)
+        halberd((x, y + 0.05, 0.1), (x + lean, y + 0.32, h - 1.3 + jit(rng, 0.2)), side, rng, blade)
 
 
 def firewood(x, y, n_rows=3, length=2.6, r=0.32):
@@ -1038,7 +1053,10 @@ def build_v2(rng):
     TX0, TX1, TY0, TY1, TZ = -8.4, 0.2, -2.6, 6.0, 19.0     # tower house
     HP = 1.0                                                # gallery projection
     GX0, GX1, GY0, GY1, GZ1 = TX0 - HP, TX1 + HP, TY0 - HP, TY1 + HP, TZ + 6.0
+    V3 = VER >= 3
     AX0, AX1, AY0, AY1, AZ = TX1, 9.3, -1.0, 6.4, 8.0       # guard room
+    if V3:   # v3: the guard room comes 1.6 closer to the street and is 1.5 taller (no longer a booth)
+        AY0, AZ = -2.6, 9.5
     W, D = TX1 - TX0, TY1 - TY0
     # ---------------- tower house (stone)
     bx('fuga', TX0, TX1, TY0, TY1, -0.5, TZ, skip=('-z', '+z'))
@@ -1050,8 +1068,14 @@ def build_v2(rng):
     arms_shield(Tf, dc, 10.3, 1.0)
     round_shield(Tf.pt(1.5, 4.9, 0.25), (0, -1, 0), 0.9, 'tarcza_nieb')
     round_shield(Tf.pt(W - 1.2, 4.4, 0.25), (0, -1, 0), 0.85, 'tarcza_cz')
-    bracket_lantern(Tf, W - 2.4, 7.0, 1.0)
-    streaks(Tf, 0.6, W - 0.6, 16.8, rng, 4)
+    if V3:
+        shelf_lantern(Tf, W - 2.3, 6.6)
+        streaks(Tf, 0.4, dc - 2.6, 16.8, rng, 2)      # streaks keep off the arms window
+        streaks(Tf, dc + 2.0, W - 0.6, 16.8, rng, 2)
+        streaks(Tf, 0.4, 2.4, 8.6, rng, 2)
+    else:
+        bracket_lantern(Tf, W - 2.4, 7.0, 1.0)
+        streaks(Tf, 0.6, W - 0.6, 16.8, rng, 4)
     Tl = Face((TX0, TY1, 0), (0, -1, 0), (-1, 0, 0))
     holes = [slit(Tl, D * 0.35, 5.0, 2.0, False), stone_window(Tl, D * 0.55, 12.4, 1.8, 2.6, False)]
     ashlar(Tl, lambda za, zb: (0.0, D), -0.5, TZ, rng, holes, quoins=(True, True))
@@ -1118,6 +1142,10 @@ def build_v2(rng):
     Af = Face((AX0, AY0, 0), (1, 0, 0), (0, -1, 0))
     holes = [stone_window(Af, 1.7, 3.0, 2.0, 3.0, True), stone_window(Af, AW - 1.7, 3.0, 2.0, 3.0, True)]
     ashlar(Af, lambda za, zb: (0.0, AW), -0.5, AZ, rng, holes, quoins=(False, True))
+    if V3:   # damp streaks down from the porch's wall plate
+        streaks(Af, 0.3, AW - 0.3, AZ - 0.3, rng, 5, d=0.36)
+        streaks(Af, 0.3, 1.0, 7.4, rng, 1, d=0.36)
+        streaks(Af, AW - 1.2, AW - 0.4, 7.4, rng, 1, d=0.36)
     Ar = Face((AX1, AY0, 0), (0, 1, 0), (1, 0, 0))
     holes = [stone_window(Ar, AD / 2, 3.0, 2.0, 3.0, True)]
     ashlar(Ar, lambda za, zb: (0.0, AD), -0.5, AZ, rng, holes, quoins=(True, True))
@@ -1127,45 +1155,54 @@ def build_v2(rng):
     ashlar(Ab, lambda za, zb: (0.0, AW), -0.5, AZ, rng, holes, quoins=(True, False), size=(3.8, 1.9))
     # gables (front lit window, back plain) and the roof, ridge along Y
     ridge_x = (AX0 + AX1) / 2
-    RZ2 = 14.6
+    RZ2 = 14.6 + (AZ - 8.0)
     apex = RZ2 - 0.5
-    gable_tri(Af, 0.0, AW, AZ, AW / 2, apex, [AW / 2 - 1.55, AW / 2 + 1.55], (AW / 2 - 1.1, AW / 2 + 1.1, 9.0, 11.4),
-              True, rng)
-    gable_tri(Ab, 0.0, AW, AZ, AW / 2, apex, [AW / 2 - 1.55, AW / 2 + 1.55], (AW / 2 - 1.1, AW / 2 + 1.1, 9.0, 11.4),
-              False, rng)
+    gable_tri(Af, 0.0, AW, AZ, AW / 2, apex, [AW / 2 - 1.55, AW / 2 + 1.55], (AW / 2 - 1.1, AW / 2 + 1.1, 9.0 + AZ - 8.0,
+              11.4 + AZ - 8.0), True, rng)
+    gable_tri(Ab, 0.0, AW, AZ, AW / 2, apex, [AW / 2 - 1.55, AW / 2 + 1.55], (AW / 2 - 1.1, AW / 2 + 1.1, 9.0 + AZ - 8.0,
+              11.4 + AZ - 8.0), False, rng)
     # local roof along X, rotated +90 deg: world (x, y) = (-y_l, x_l)
     half = AW / 2 + 0.7
     s_ = (RZ2 - AZ) / (AW / 2)
     ze = AZ + 0.4 - 0.7 * s_
     transformed(Matrix.Rotation(math.pi / 2, 4, 'Z'), gable_roof, AY0 - 0.7, AY1 + 0.5, -(ridge_x + half),
                 -(ridge_x - half), ze, RZ2, rng, sag=0.3, m='dach_drugi', ml='dach_drugi_listwy', strips=5, segs=2)
-    bx('kamien', 7.2, 8.4, 3.8, 5.0, 9.5, 16.0)
-    bx('kamien_jasny', 7.0, 8.6, 3.6, 5.2, 16.0, 16.4, skip=())
-    bx('smuga', 7.4, 8.2, 4.0, 4.8, 16.41, 16.45, skip=('-z', '-x', '+x', '-y', '+y'))
+    dz = AZ - 8.0
+    bx('kamien', 7.2, 8.4, 3.8, 5.0, 9.5 + dz, 16.0 + dz)
+    bx('kamien_jasny', 7.0, 8.6, 3.6, 5.2, 16.0 + dz, 16.4 + dz, skip=())
+    bx('smuga', 7.4, 8.2, 4.0, 4.8, 16.41 + dz, 16.45 + dz, skip=('-z', '-x', '+x', '-y', '+y'))
     # ---------------- porch: posts with knee braces, lean-to roof
-    PY = AY0 - 4.2
+    PY = AY0 - (3.8 if V3 else 4.2)
+    PZ = AZ if not V3 else 9.2   # where the porch roof meets the wall
+    PH = 0.9 if V3 else 0.0       # v3: a taller porch so the halberds under it read from the street
     posts = [AX0 + 0.7, (AX0 + AX1) / 2, AX1 - 0.4]
     for px in posts:
         bx('kamien_ciemny', px - 0.45, px + 0.45, PY - 0.45, PY + 0.45, -0.3, 0.45)
-        beam('belki', (px, PY, 0.45), (px + jit(rng, 0.06), PY + jit(rng, 0.05), 6.5), 0.55, 0.55)
+        beam('belki', (px, PY, 0.45), (px + jit(rng, 0.06), PY + jit(rng, 0.05), 6.5 + PH), 0.55, 0.55)
         for s in (-1, 1):
-            if (px == posts[0] and s < 0) or (px == posts[-1] and s > 0):
-                continue
-            beam('belki', (px + s * 0.2, PY, 5.0), (px + s * 1.3, PY, 6.35), 0.32, 0.38, up=(0, -1, 0))
-        beam('belki', (px, PY + 0.2, 6.6), (px, AY0 - 0.05, 7.55), 0.36, 0.4, up=(1, 0, 0))   # tie to the wall
-    beam('belki', (AX0 + 0.2, PY, 6.75), (AX1 + 0.1, PY, 6.75), 0.55, 0.6)
-    lean_to(AX0 + 0.05, AX1 + 0.5, AY0, PY - 0.8, 8.0, 6.75, strips=4)
-    beam('belki', (AX0 + 0.1, AY0 - 0.2, 7.6), (AX1 + 0.1, AY0 - 0.2, 7.6), 0.4, 0.4)   # wall plate of the porch
+            if (px == posts[0] and (s < 0 or V3)) or (px == posts[-1] and s > 0):
+                continue   # v3: no brace in the left bay, it would hide the halberd blades
+            beam('belki', (px + s * 0.2, PY, 5.0 + PH), (px + s * 1.3, PY, 6.35 + PH), 0.32, 0.38, up=(0, -1, 0))
+        beam('belki', (px, PY + 0.2, 6.6 + PH), (px, AY0 - 0.05, PZ - 0.45), 0.36, 0.4, up=(1, 0, 0))   # tie to the wall
+    beam('belki', (AX0 + 0.2, PY, 6.75 + PH), (AX1 + 0.1, PY, 6.75 + PH), 0.55, 0.6)
+    lean_to(AX0 + 0.05, AX1 + 0.5, AY0, PY - 0.8, PZ, 6.75 + PH, strips=4)
+    beam('belki', (AX0 + 0.1, AY0 - 0.2, PZ - 0.4), (AX1 + 0.1, AY0 - 0.2, PZ - 0.4), 0.4, 0.4)   # wall plate
     # ---------------- props
     bench(AX1 - 3.6, AX1 - 0.6, AY0 - 0.75, rng)
     transformed(Matrix.Translation((AX0 + AW / 2, AY0 - 0.2, 0)), notice_board, 0.0, 0.0, 0.0, rng, 2.5, False, 2.6)
-    halberd_rack(AX0 + 1.0, AX0 + 3.4, PY + 1.6, rng, 3, (1, 0, 0), h=6.6)
-    fire_basket(-6.4, -6.4, 0.0, 3.8, rng, 0.9)
-    lamp_post(AX1 + 0.2, -6.9)
+    if V3:   # the rack stands under the porch roof by the left post, three 7.5-stud halberds blades up
+        halberd_rack(AX0 + 1.1, AX0 + 3.0, PY + 1.0, rng, 3, (0.8, 0.6, 0), h=7.2, blade='zelazo')
+        bracket_lantern(Af, AW / 2, 6.9, 0.85)   # lantern over the wanted board
+        fire_basket(-6.4, -6.4, 0.0, 3.8, rng, 0.9)
+        lamp_post(AX1 + 0.4, -7.3)
+    else:
+        halberd_rack(AX0 + 1.0, AX0 + 3.4, PY + 1.6, rng, 3, (1, 0, 0), h=6.6)
+        fire_basket(-6.4, -6.4, 0.0, 3.8, rng, 0.9)
+        lamp_post(AX1 + 0.2, -6.9)
     firewood(-4.2, 7.05, 2, 3.4)
     barrel(8.0, 7.3, 0.0, 1.8, 0.75)
     crate(5.4, 7.4, 0.0, (1.8, 1.2, 1.3), -0.1)
-    GUARDS.extend([(-1.8, -5.2, 0.0, 0.25), (3.0, -7.0, 0.0, -0.5)])
+    GUARDS.extend([(-1.8, -5.2, 0.0, 0.25), (-9.0 if V3 else 3.0, -7.4 if V3 else -7.0, 0.0, 0.5 if V3 else -0.5)])
     return dict(tower_top=GZ1 + 11.0 + 3.0)
 
 
@@ -1175,7 +1212,7 @@ col_ren = bpy.data.collections.new('render_only')
 scene.collection.children.link(col_exp)
 scene.collection.children.link(col_ren)
 rng = random.Random(1200 + VER)
-INFO = build_v1(rng) if VER == 1 else build_v2(rng)
+INFO = build_v1(rng) if VER == 1 else build_v2(rng)   # v3 = v2 with the R12 critic's fixes (flags in build_v2)
 
 allv = [v for (V, F) in GEO.values() for v in V]
 lo = Vector((min(v.x for v in allv), min(v.y for v in allv), min(v.z for v in allv)))
@@ -1511,9 +1548,14 @@ if RENDERS:
             '2': dict(loc=(26.0, 26.0, 15.0), target=(1.0, 2.0, 15.0), lens=17),
             '3': dict(loc=(-2.0, -20.0, 5.0), target=(-1.5, -3.0, 5.0), lens=18),
         }
+    elif VER == 3 and '--debug' in argv:
+        SHOTS = {
+            '1': dict(loc=(-2.0, -16.0, 13.0), target=(-4.0, -2.6, 13.0), lens=35),
+            '2': dict(loc=(2.0, -12.0, 5.0), target=(2.0, -5.0, 5.0), lens=24),
+        }
     else:
         SHOTS = {
-            '1': dict(loc=(17.0, -28.0, 6.5), target=(-0.5, 0.0, 15.0), lens=17),
+            '1': dict(loc=(17.0, -28.0, 6.5) if VER == 2 else (10.0, -30.0, 6.5), target=(-0.5, 0.0, 15.0), lens=17),
             '2': dict(loc=(27.0, 27.0, 14.0), target=(0.0, 2.0, 14.0), lens=17),
             '3': dict(loc=(10.0, -18.0, 5.5), target=(3.5, -2.0, 4.6), lens=21),
         }
