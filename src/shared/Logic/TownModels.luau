@@ -122,6 +122,15 @@ function TownModels.corePolys(model: Model): { { { number } } }
 	return out
 end
 
+-- 2026-12-22 (R15 audit): the client behaviour (Fx) of a model's light holder (Util/TownModels): warm lanterns and
+-- fires are "lamp" (on at night, TownFxController), cold and coloured glows "light" (on all day); both go through the
+-- light budget (RegionLightController, Util/LightBudget) and count in tools/PerfCells.
+function TownModels.lightTag(color: string): string
+	local r = tonumber(string.sub(color, 2, 3), 16) or 0
+	local b = tonumber(string.sub(color, 6, 7), 16) or 0
+	return if r >= 0xE0 and b < 0x90 then "lamp" else "light"
+end
+
 -- Map point (x, z) of a model's Blender point.
 function TownModels.point(model: Model, p: { number }): (number, number)
 	return ModelFrame.point(model, p[1], p[2])

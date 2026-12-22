@@ -449,7 +449,19 @@ end
 local FENCE_KEYS: { [string]: string } =
 	{ rail = "prop:fenceRail", wattle = "prop:fenceWattle", picket = "prop:fencePicket" }
 
-function Parts.fence(bp: BP, ax: number, ya: number, az: number, bx: number, yb: number, bz: number, kind: string)
+-- `gy` (R15 audit, the city's gardens): each post's height from the ground under it (the sections between two posts
+-- at their mean), not on the straight line from `ya` to `yb` (long sides over a bump hung or sank 2-3.5 studs).
+function Parts.fence(
+	bp: BP,
+	ax: number,
+	ya: number,
+	az: number,
+	bx: number,
+	yb: number,
+	bz: number,
+	kind: string,
+	gy: ((x: number, z: number) -> number)?
+)
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 	if len < 1 then
 		return
@@ -459,7 +471,8 @@ function Parts.fence(bp: BP, ax: number, ya: number, az: number, bx: number, yb:
 	local key = FENCE_KEYS[kind] or FENCE_KEYS.rail
 	local yaw = math.deg(math.atan2(-(bz - az), bx - ax))
 	local function at(t: number): (number, number, number)
-		return ax + (bx - ax) * t, ya + (yb - ya) * t, az + (bz - az) * t
+		local x, z = ax + (bx - ax) * t, az + (bz - az) * t
+		return x, if gy then gy(x, z) else ya + (yb - ya) * t, z
 	end
 	for i = 0, posts do
 		local t0 = i / posts

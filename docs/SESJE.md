@@ -18172,3 +18172,19 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Testy: `townmodels.spec` (R14: miejsca, NPC w rdzeniu, poza kolizją, przed frontem, dojście z zewnątrz, skryptorium
   zamknięte, ulice / wejścia innych modeli / punkty dojścia wolne, jeden NPC na miejsce), nowy `stallsigns.spec`. Miasto:
   shell 4591, najgorsza komórka 197 / 2925 / 14 świateł (limity 300 / 3650 / 40). Dane wiki.
+
+## 2026-12-22 miasto R15: Stacja Wozów i poprawki audytu statycznego miasta
+- Sztuka `art/zespol/miasto/stacja-wozow/` (`build.py`, `v3.glb`, `WPISY.md`); `tools/kit/town_models.py` SPEC
+  `city_wagonstation_01` → `Data/Town/Models/city_wagonstation_01.luau`, `Data/Town/init` (GEO), `models_geo.json`;
+  paczka `art/zespol/miasto/do_importu/` (`city_wagonstation_01.glb` z `__ref` + `CO-WGRAC-miasto-R15.txt`, R14 usunięta).
+- Plan: `plan.py` (`stacja` z `late` + `post`, `stajnia` bez Zorana, Anzelm na płycie posadzki, ścianki ramp poza
+  ulicami, `WALL_FOOT`, `RETAINING_LAID`), `extras.py` (modele `post` po wypełniaczach i zieleni), `free.py`; regen
+  (`city.luau`, `models.luau`, `furniture.luau` – 1 beczka, 151 lamp). `npcExtra` (Zoran `at = "stacja"`).
+- Audyt: `NpcService` (promień od podłogi), `Data/Town/Models/*` + SPECS (kapłanka za ladą, bankier, sprzedawcy
+  wojownika / maga / łowcy, uzdrowicielka, wdowa młynarza 0,5–1 od kolizji), `Util/TownModels` + `Logic/TownModels.lightTag`
+  (światła modeli z Fx), `tools/PerfCells` (miasto z modelami), `Logic/TownGen/{Parts,Gardens,Fill}` (płoty po gruncie,
+  ogród formalny, skrzynie i beczki na własnym gruncie, kwiaty łąk niżej), `Logic/TownLamps` (latarnie ramp),
+  `Logic/TownTerrain` (stopa muru). Audyt: lewitujące 343 → 6, sloty nad gruntem 66 → 23, ulice 2 → 0, NPC 17 → 12
+  (reszta to zastępcze budowle), latarnie w ulicy 1 → 0, niski mur 1 → 0, ławki w działkach 1 → 0.
+- Testy: `townmodels.spec` (R15), `questplace.spec` (stajnia), nowy `townaudit.spec`. Miasto z modelami: najgorsza
+  komórka 24 świateł (limit 40), świecące L/M/H 12/32/64. Dane wiki.

@@ -944,7 +944,7 @@ return {
 		{ kind = "point", p = { 0, 15.6, 4.6 }, range = 10, brightness = 1.2, color = "#FF9650" },
 	},
 	npcs = {
-		banker = { p = { 0, 4.6, 0 }, look = { 0, -8 } },
+		banker = { p = { 0, 5.6, 0 }, look = { 0, -8 } },
 	},
 	sign = { 16.5, -22.5, -3 },
 	arrive = { 0, -23.5, -3 },

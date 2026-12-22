@@ -1525,7 +1525,7 @@ return {
 		{ kind = "point", p = { 0, 0, 39.8 }, range = 22, brightness = 2, color = "#4FC3FF" },
 	},
 	npcs = {
-		vendor_mage = { p = { 3.9, -11, 4.5 }, look = { 3.9, -20 } },
+		vendor_mage = { p = { 3.9, -10.4, 4.5 }, look = { 3.9, -20 } },
 	},
 	sign = { 8, -34, 0 },
 	arrive = { 0, -35, 0 },

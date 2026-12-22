@@ -261,6 +261,8 @@ def _avoid():
     for wx, wz in P.WELLS:
         occ.append(Point(wx, wz).buffer(14))
     for m in P.MODELS:
+        if m.get("post"):
+            continue  # R15: laid after the fillers (FILLERS drops the ones in its way)
         occ.append(m["core_poly"].buffer(FILL_REACH + 0.5))
         occ.append(m["box_poly"].buffer(2))
         occ.append(m["grid_poly"].buffer(m["blend"] + 2))  # the model's own ground (not in height_at)
@@ -574,6 +576,8 @@ def _green_avoid():
     for wx, wz in P.WELLS:
         occ.append(Point(wx, wz).buffer(6))
     for m in P.MODELS:
+        if m.get("post"):
+            continue  # R15: laid after the greens (GREENS drops the ones in its way)
         occ.append(m["core_poly"].buffer(1))
         occ.append(m["box_poly"].buffer(2))
         occ.append(m["grid_poly"].buffer(m["blend"] + 2))  # the model's own ground (not in height_at)
@@ -748,3 +752,13 @@ def greens():
 
 
 GREENS = greens()
+
+# 2026-12-22 (R15): the `post` models (plan._POST_ZONE) come last: the gardens, fillers and greens in their way are
+# dropped (their ids stay unused), every other one stays where the shared RNG laid it
+if not P._POST_ZONE.is_empty:
+    _post_avoid = P._POST_ZONE.buffer(1)
+    GARDENS = [g for g in GARDENS if not g["_p"].intersects(P._POST_ZONE)]
+    _kept = {g["id"] for g in GARDENS}
+    FILLERS = [f for f in FILLERS if f["garden"] in _kept and Point(f["x"], f["z"]).distance(_post_avoid) > FILL_REACH]
+    GREENS = [g for g in GREENS if g["garden"] in _kept and not (LineString(g["_mods"]).buffer(HEDGE_HALF + 4) if g["kind"] == "hedge"
+                                        else Point(g["x"], g["z"]).buffer(g["_r"])).intersects(_post_avoid)]

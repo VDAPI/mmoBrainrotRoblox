@@ -27,7 +27,7 @@ def occupied(late=True):
         occ.append(Polygon(sq["poly"]).buffer(6 if sq["id"] == "placCzempionow" else 1))
     for r in P.RAMPS:
         occ.append(LineString([(x, z) for x, z, _ in r["pts"]]).buffer(r["w"] / 2 + 3, cap_style=2))
-    for w in P.RETAINING:
+    for w in P.RETAINING_LAID:  # R15: the walls before the audit's ramp fix (the gardens stay as they were)
         occ.append(LineString([(w["x1"], w["z1"]), (w["x2"], w["z2"])]).buffer(3))
     occ.append(P.WATER_POLY.buffer(P.WATER["bank"] + 2))
     occ.append(P.ROCK_POLY.buffer(2))

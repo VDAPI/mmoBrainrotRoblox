@@ -490,3 +490,55 @@ describe("Town models of round R14", function()
 		end
 	end)
 end)
+
+-- 2026-12-22 (R15): the Wagon Station (miasto.stacja-wozow v3) beside the Stable under the Horseshoe: Zoran
+-- (stablemaster) out of the stable onto the station's spot (in the footprint, off the collision, before the front,
+-- reachable), the trainer stays in the stable; the gate's passage walks through; no street, other model or arrival in it.
+describe("Town model of round R15", function()
+	it("places the Wagon Station by the stable with Zoran on its spot", function()
+		local m = Town.model("stacja") :: Town.TownModel
+		expect(m ~= nil).toBe(true)
+		expect(m.geo.model).toBe("city_wagonstation_01")
+		local stable = Town.model("stajnia") :: Town.TownModel
+		expect(math.sqrt((m.x - stable.x) ^ 2 + (m.z - stable.z) ^ 2) < 45).toBe(true)
+		local spot = Town.npcSpot("stablemaster") :: Town.Spot
+		expect(spot.at).toBe("stacja")
+		expect((Town.npcSpot("trainer") :: Town.Spot).at).toBe("stajnia")
+		local floor = m.geo.npcs.stablemaster.p[3]
+		local bx, by = ModelFrame.toLocal(m, spot.x, spot.z)
+		expect(math.abs(bx - 8.0) < 0.1 and math.abs(by + 9.6) < 0.1).toBe(true)
+		expect(inCoreOf(m.geo, bx, by)).toBe(true)
+		for _, c in m.geo.collide do
+			for _, d in { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+				expect({ c, blocks(c, bx + d[1], by + d[2], floor + 0.5, floor + 4.5) }).toEqual({ c, false })
+			end
+		end
+		expect(by < m.geo.box.min[2] + 9).toBe(true)
+		expect(reachable(m.geo, floor, bx, by, {})).toBe(true)
+		-- the passage under the gate (between the pillars, x -1.5..3) walks through to the back
+		expect(reachable(m.geo, 0, 0.7, 8, {})).toBe(true)
+		for _, st in Town.city.streets do
+			for k = 1, #st.pts - 1 do
+				local a, b = st.pts[k], st.pts[k + 1]
+				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+				for s = 0, len, 1 do
+					local t = if len > 0 then s / len else 0
+					local px, py = ModelFrame.toLocal(m, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+					expect({ st.id, inCoreOf(m.geo, px, py) }).toEqual({ st.id, false })
+				end
+			end
+		end
+		for _, other in Town.models do
+			if other ~= m then
+				for _, poly in TownModels.corePolys(other) do
+					for _, c in poly do
+						local px, py = ModelFrame.toLocal(m, c[1], c[2])
+						expect({ other.id, inCoreOf(m.geo, px, py) }).toEqual({ other.id, false })
+					end
+				end
+			end
+		end
+		local ax, az = ModelFrame.point(m, m.geo.arrive[1], m.geo.arrive[2])
+		expect(TownTerrain.isOpen(ax, az)).toBe(true)
+	end)
+end)

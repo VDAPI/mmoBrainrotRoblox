@@ -34,6 +34,7 @@ local smoothstep = TerrainLayers.smoothstep
 -- Open world S1: the passes over the city's outside ground.
 local PASSES: { PassTerrain.Pass } = PassTerrain.forMap("city")
 local NO_PASSES: { PassTerrain.Pass } = {}
+TownTerrain.WALL_FOOT = 0.3 -- R15 audit: how much a plateau's fall-off sinks at the outer wall's foot (plan)
 TownTerrain.PASS_WALL_CLEAR = 20 -- the passes keep off the walls' foot (studs), then fade in over another 40
 
 -- Weight of the city's own ground against a pass at a point outside the walls `dWall` studs from them (0 at the wall).
@@ -196,6 +197,9 @@ local function plan(
 		h = math.max(h, (n.base or 0) + n.amp * TownTerrain.noise(x / n.scale, z / n.scale, n.seed))
 	end
 	local northOpen = (open or OPEN_SIDES).north
+	-- R15 audit (2026-12-22): outside, a plateau's fall-off sinks by up to WALL_FOOT at the wall's foot (gone 20 out,
+	-- where the moat has passed): the castle hill's bank stood 25-28 high before a wall topped at 30 (plan.py height_at)
+	local foot = if inside then 1 else 1 - TownTerrain.WALL_FOOT * (1 - smoothstep(dWall / 20))
 	for _, plateau in T.plateaus do
 		local d = if TownGeom.inPoly(plateau.poly, x, z) then 0 else TownGeom.edgeDist(plateau.poly, x, z)
 		local blend = if inside then plateau.blend else math.max(plateau.blend, T.outside.fade)
@@ -207,7 +211,7 @@ local function plan(
 		if d <= 0 then
 			h = math.max(h, py)
 		elseif d < blend then
-			h = math.max(h, py * (1 - smoothstep(d / blend)))
+			h = math.max(h, py * (1 - smoothstep(d / blend)) * foot)
 		end
 	end
 	if not inside then

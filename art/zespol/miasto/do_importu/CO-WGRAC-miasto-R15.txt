@@ -1,0 +1,10 @@
+Miasto R15: Stacja Wozów (1 model GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+
+  city_wagonstation_01.glb         Stacja Wozów (Brama Wozowa) na zachód od Stajni pod Podkową, brama na północ do
+                                   Karczemnej (Zoran Koniuszy na płytach przed rampą załadunkową)
+
+Do czasu importu: Zoran stoi już na nowym miejscu (teren pod stacją wyrównany), w miejscu stacji jest pusto,
+Treser zostaje w stajni.

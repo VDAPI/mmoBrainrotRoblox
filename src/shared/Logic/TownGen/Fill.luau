@@ -104,6 +104,36 @@ function Fill.scatter(poly: { Vec2 }, rng: Rng.Rng, spacing: number, margin: num
 	return out
 end
 
+-- 2026-12-22 (R15 audit): the point inside `poly` farthest from its edges (sampled every `step`; of equal ones the
+-- nearest to the vertices' mean), for what stands in a plot's middle: the mean of an L-shaped plot's vertices can lie
+-- outside it (a formal garden's sundial and benches stood in a house's lot). The mean when nothing is inside.
+function Fill.innerPoint(poly: { Vec2 }, step: number?): (number, number)
+	local s = step or 1
+	local mx, mz = Fill.centroid(poly)
+	local x1, z1, x2, z2 = math.huge, math.huge, -math.huge, -math.huge
+	for _, p in poly do
+		x1, z1 = math.min(x1, p[1]), math.min(z1, p[2])
+		x2, z2 = math.max(x2, p[1]), math.max(z2, p[2])
+	end
+	local bx, bz, best, near = mx, mz, -1, math.huge
+	local x = x1 + s / 2
+	while x < x2 do
+		local z = z1 + s / 2
+		while z < z2 do
+			if TownGeom.inPoly(poly, x, z) then
+				local d = TownGeom.edgeDist(poly, x, z)
+				local n = (x - mx) ^ 2 + (z - mz) ^ 2
+				if d > best + 1e-6 or (math.abs(d - best) <= 1e-6 and n < near) then
+					bx, bz, best, near = x, z, d, n
+				end
+			end
+			z += s
+		end
+		x += s
+	end
+	return bx, bz
+end
+
 -- The polygon moved so that (cx, cz) is the origin (Blueprint local space of a rot-0 build).
 function Fill.localPoly(poly: { Vec2 }, cx: number, cz: number): { Vec2 }
 	local out = {}

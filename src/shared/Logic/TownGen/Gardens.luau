@@ -49,6 +49,7 @@ local function scatter(c: Ctx, rng: any, spacing: number, margin: number): { Vec
 	return out
 end
 
+-- R15 audit: every post on the plot's ground (Parts.fence `gy`)
 local function fenceAround(c: Ctx, kind: string, gap: boolean)
 	local poly = c.poly
 	local longest, best = 1, -1
@@ -67,10 +68,11 @@ local function fenceAround(c: Ctx, kind: string, gap: boolean)
 			local mx, mz = (ax + bx) / 2, (az + bz) / 2
 			local len = math.sqrt(best)
 			local ux, uz = (bx - ax) / len, (bz - az) / len
-			Parts.fence(c.bp, ax, c.gy(ax, az), az, mx - ux * 2, c.gy(mx - ux * 2, mz - uz * 2), mz - uz * 2, kind)
-			Parts.fence(c.bp, mx + ux * 2, c.gy(mx + ux * 2, mz + uz * 2), mz + uz * 2, bx, c.gy(bx, bz), bz, kind)
+			local ex, ez, fx, fz = mx - ux * 2, mz - uz * 2, mx + ux * 2, mz + uz * 2
+			Parts.fence(c.bp, ax, c.gy(ax, az), az, ex, c.gy(ex, ez), ez, kind, c.gy)
+			Parts.fence(c.bp, fx, c.gy(fx, fz), fz, bx, c.gy(bx, bz), bz, kind, c.gy)
 		else
-			Parts.fence(c.bp, ax, c.gy(ax, az), az, bx, c.gy(bx, bz), bz, kind)
+			Parts.fence(c.bp, ax, c.gy(ax, az), az, bx, c.gy(bx, bz), bz, kind, c.gy)
 		end
 	end
 end
@@ -213,10 +215,35 @@ local function vineyard(c: Ctx)
 	end
 end
 
+-- R15 audit: a bench of length `len` at (x, z) turned `ry` degrees lies inside `poly` (both ends and the middle 1 stud
+-- off its edges) and off every `clear` circle. Pure (tests/gardens).
+function Gardens.benchFits(
+	poly: { Vec2 },
+	clear: { { number } },
+	x: number,
+	z: number,
+	ry: number,
+	len: number
+): boolean
+	local r = math.rad(ry)
+	local ux, uz = math.cos(r), -math.sin(r)
+	for _, t in { -len / 2, 0, len / 2 } do
+		local px, pz = x + ux * t, z + uz * t
+		if not TownGeom.inPoly(poly, px, pz) or TownGeom.edgeDist(poly, px, pz) < 1 then
+			return false
+		end
+		for _, k in clear do
+			if (px - k[1]) ^ 2 + (pz - k[2]) ^ 2 < k[3] * k[3] then
+				return false
+			end
+		end
+	end
+	return true
+end
+
 local function formal(c: Ctx)
 	local bp = c.bp
 	-- clipped hedges just inside the plot border
-	local cx, cz = 0, 0
 	for i, a in c.poly do
 		local b = c.poly[i % #c.poly + 1]
 		local ax, az = a[1] * 0.9, a[2] * 0.9
@@ -230,27 +257,32 @@ local function formal(c: Ctx)
 			bp:beam(mx + ux * 1.8, c.gy(mx, mz) + 1.2, mz + uz * 1.8, bx, c.gy(bx, bz) + 1.2, bz, 1.4, o(HEDGE), 2.4)
 		end
 	end
-	-- topiary on the quarters, a sundial or a statue in the middle
+	-- topiary on the quarters, a sundial or a statue in the middle (R15 audit: the middle is a point inside the plot,
+	-- Fill.innerPoint; the benches beside it only where the whole bench lies inside, off the `clear` circles)
+	local ox, oz = Fill.innerPoint(c.poly)
 	for _, p in scatter(c, bp.rng, 9, 4) do
-		if (p[1] - cx) ^ 2 + (p[2] - cz) ^ 2 > 16 then
+		if (p[1] - ox) ^ 2 + (p[2] - oz) ^ 2 > 16 then
 			local y = c.gy(p[1], p[2])
 			bp:add("cyl", 1.4, 1.4, 1.4, p[1], y + 0.7, p[2], 0, 0, 90, o(Palette.ashlar[1]))
 			bp:add("ball", 2, 2.4, 2, p[1], y + 2.6, p[2], 0, 0, 0, o(HEDGE))
 		end
 	end
-	local y = c.gy(0, 0)
+	local y = c.gy(ox, oz)
 	if bp.rng:chance(0.5) then
-		bp:add("cyl", 2.6, 1.2, 1.2, 0, y + 1.3, 0, 0, 0, 90, o(Palette.ashlar[2]))
-		bp:add("cyl", 0.3, 2.2, 2.2, 0, y + 2.75, 0, 0, 0, 90, { c = "#7A6A40", m = "Metal", lod = "detail" })
-		bp:add("wedge", 0.15, 0.9, 0.9, 0, y + 3.3, 0, 0, 0, 0, { c = "#5A4A30", m = "Metal", lod = "fine" })
+		bp:add("cyl", 2.6, 1.2, 1.2, ox, y + 1.3, oz, 0, 0, 90, o(Palette.ashlar[2]))
+		bp:add("cyl", 0.3, 2.2, 2.2, ox, y + 2.75, oz, 0, 0, 90, { c = "#7A6A40", m = "Metal", lod = "detail" })
+		bp:add("wedge", 0.15, 0.9, 0.9, ox, y + 3.3, oz, 0, 0, 0, { c = "#5A4A30", m = "Metal", lod = "fine" })
 	else
-		bp:box(1.6, 1.8, 1.6, 0, y + 0.9, 0, o(Palette.ashlar[2]))
-		bp:box(0.9, 1.9, 0.6, 0, y + 2.75, 0, o(Palette.ashlar[3]))
-		bp:add("ball", 0.75, 0.8, 0.75, 0, y + 4.05, 0, 0, 0, 0, o(Palette.ashlar[3]))
+		bp:box(1.6, 1.8, 1.6, ox, y + 0.9, oz, o(Palette.ashlar[2]))
+		bp:box(0.9, 1.9, 0.6, ox, y + 2.75, oz, o(Palette.ashlar[3]))
+		bp:add("ball", 0.75, 0.8, 0.75, ox, y + 4.05, oz, 0, 0, 0, o(Palette.ashlar[3]))
 	end
 	for _, a in { 0, 180 } do
 		local ra = math.rad(a)
-		Parts.bench(bp, math.sin(ra) * 4.5, c.gy(math.sin(ra) * 4.5, math.cos(ra) * 4.5), math.cos(ra) * 4.5, a, 4)
+		local bx, bz = ox + math.sin(ra) * 4.5, oz + math.cos(ra) * 4.5
+		if Gardens.benchFits(c.poly, c.clear, bx, bz, a, 4) then
+			Parts.bench(bp, bx, c.gy(bx, bz), bz, a, 4)
+		end
 	end
 end
 
@@ -267,13 +299,14 @@ local function yard(c: Ctx)
 		local pick = rng:int(1, 6)
 		if pick == 1 then
 			Parts.woodpile(bp, x, y, z, rng:float(0, 180), 4)
-			bp:add("cyl", 1.2, 1.4, 1.4, x + 3, y + 0.6, z, 0, 0, 90, o(Palette.timber[2]))
+			bp:add("cyl", 1.2, 1.4, 1.4, x + 3, c.gy(x + 3, z) + 0.6, z, 0, 0, 90, o(Palette.timber[2]))
 		elseif pick == 2 then
 			Parts.cart(bp, x, y, z, rng:float(0, 360))
 		elseif pick == 3 then
+			-- R15 audit: each on the ground at its own point (the crate 2 studs off sank 2.1 on a slope)
 			Parts.barrel(bp, x, y, z)
-			Parts.barrel(bp, x + 2, y, z + 0.4)
-			Parts.crate(bp, x + 0.8, y, z - 2, 1.6)
+			Parts.barrel(bp, x + 2, c.gy(x + 2, z + 0.4), z + 0.4)
+			Parts.crate(bp, x + 0.8, c.gy(x + 0.8, z - 2), z - 2, 1.6)
 		elseif pick == 4 then
 			Parts.haystack(bp, x, y, z, 1.8)
 		elseif pick == 5 then
@@ -453,8 +486,9 @@ local function meadow(c: Ctx, pasture: boolean)
 			{ c = bp:jitter(if kind == "bush" then "#46662F" else "#6E8A3E", 0.1), m = "LeafyGrass", lod = "detail" }
 		)
 		bp:endKit()
+		-- R15 audit: the flower head in the clump's top (was y + 1.3: it hung 1.1 over the ground)
 		if kind ~= "bush" and rng:chance(0.3) then
-			bp:add("ball", 0.4, 0.4, 0.4, p[1] + 0.4, y + 1.3, p[2], 0, 0, 0, {
+			bp:add("ball", 0.4, 0.4, 0.4, p[1] + 0.4, y + 0.8, p[2], 0, 0, 0, {
 				c = ({ "#E8E0D0", "#E0C050", "#C8505A", "#7A8AD0" })[rng:int(1, 4)],
 				m = "SmoothPlastic",
 				lod = "fine",

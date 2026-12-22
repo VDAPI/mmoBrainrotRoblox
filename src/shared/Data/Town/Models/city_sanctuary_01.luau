@@ -877,7 +877,7 @@ return {
 		{ kind = "point", p = { 0, -30.6, 6.6 }, range = 14, brightness = 2, color = "#FFBA6E" },
 	},
 	npcs = {
-		vendor_cleric = { p = { -11, -16.2, 4.1 }, look = { -11, -25 } },
+		vendor_cleric = { p = { -11, -14, 3.4 }, look = { -11, -25 } },
 	},
 	sign = { 10.5, -33, 0 },
 	arrive = { 0, -35, 0 },

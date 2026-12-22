@@ -485,7 +485,7 @@ return {
 		{ kind = "point", p = { -2.7, 10.45, 4.6 }, range = 12, brightness = 1.4, color = "#FFBA6E" },
 	},
 	npcs = {
-		miller_widow = { p = { -0.6, -6.6, 0.55 }, look = { -0.6, -14 } },
+		miller_widow = { p = { -1, -6.9, 0.55 }, look = { -1, -14 } },
 	},
 	sign = { -11.5, -13, 0 },
 	arrive = { -1.8, -12.6, 0 },

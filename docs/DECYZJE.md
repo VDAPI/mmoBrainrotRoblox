@@ -8326,3 +8326,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   i ogrodów (wspólne RNG bez zmian), działki i ogrody na ich drodze odpadają (ogród g052); inaczej 75 domów miasta
   przestawiało się. Szyldy straganów: puste sloty detalu `prop:stallSign<Kind>` na kalenicy (Kit.STALL_RIDGE 11,6, 0,25
   pod szczytem, bo stopy sztuki są pod łagodniejszy dach), mgła bez cienia i lustro Reflectance 0,25 po nazwie w `KitAssets`.
+- 2026-12-22 miasto R15: Stacja Wozów `city_wagonstation_01` (art v3, ocena 82) na zachód od Stajni pod Podkową
+  (385; 92, brama na płn. do Karczemnej), Zoran (stablemaster) ze stajni na płytach przed rampą (o 0,7 dalej niż WPISY,
+  ciało poza stopą rampy); stajnia `npcs = { stablemaster = false }`, Treser zostaje. Nowa flaga planu `post` (z `late`):
+  ogrody, wypełniacze i zieleń kładzie się bez modelu, kolidujące odpadają (g346, g347, g361) – reszta miasta bez zmian.
+- 2026-12-22 miasto R15 (audyt statyczny): NPC z `floor` szuka podłogi promieniem od `floor + 3` (nie od planu + 6:
+  kapłanka stała na belce kramu); światła modeli to „Light” z Fx (`lamp` ciepłe – nocą, `light` zimne – cały dzień) w
+  budżecie świateł i w `PerfCells` (miasto liczone z modelami zamiast zastępczych budowli); płoty ogrodów słupek po
+  gruncie; środek ogrodu formalnego w obrysie (`Fill.innerPoint`), ławki tylko w obrysie; ścianki ramp poza obcymi
+  ulicami (niski uskok: brak, wysoki: 2,5 do środka rampy; ogrody kładzione po starych ścianach `RETAINING_LAID`); latarnie
+  ramp poza ulicami (`TownLamps.rampLanternSpot`); spadek płaskowyżu za murem niższy o 30% przy stopie muru (`WALL_FOOT`).

@@ -14,6 +14,7 @@ local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local ModelFrame = require(ReplicatedStorage.Shared.Logic.ModelFrame)
+local TownModelLogic = require(ReplicatedStorage.Shared.Logic.TownModels)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local WorldModels = require(ReplicatedStorage.Shared.Logic.WorldModels)
 
@@ -186,11 +187,13 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 	end
 end
 
-local function lights(geo: Town.TownModelGeo, frame: CFrame, parent: Instance)
-	for i, l in geo.lights do
+-- 2026-12-22 (R15 audit): every holder is a "Light" with its Fx (Logic/TownModels.lightTag) and Build, so the light
+-- budget (RegionLightController) and the night switch (TownFxController "lamp") take it like the generator's lamps
+local function lights(geo: Town.TownModelGeo, frame: CFrame, parent: Instance, build: string)
+	for _, l in geo.lights do
 		local at = frame * CFrame.new(pos(l.p))
 		local holder = Instance.new("Part")
-		holder.Name = `Light{i}`
+		holder.Name = "Light"
 		holder.Size = Vector3.new(0.2, 0.2, 0.2)
 		holder.Transparency = 1
 		holder.Anchored = true
@@ -241,6 +244,10 @@ local function lights(geo: Town.TownModelGeo, frame: CFrame, parent: Instance)
 			point.Shadows = false
 			point.Parent = holder
 		end
+		local tag = (l :: any).tag -- (a bridge's lights are all lamps, placeBridges)
+		holder:SetAttribute("Fx", tag or if l.kind == "spot" then "light" else TownModelLogic.lightTag(l.color))
+		holder:SetAttribute("Build", build)
+		CollectionService:AddTag(holder, BlueprintBuild.FX_TAG)
 		holder.Parent = parent
 	end
 end
@@ -368,7 +375,7 @@ function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, 
 	}, parent)
 	placedModel.Name = `TownModel_{id}`
 	paint(geo, placedModel)
-	lights(geo, frame, placedModel)
+	lights(geo, frame, placedModel, `TownModel_{id}`)
 	statues(geo, frame, placedModel)
 	dressWheel(id, geo, frame, placedModel)
 	local interior = geo.interior
@@ -410,8 +417,8 @@ function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolea
 	return placed
 end
 
--- R06 (2026-12-16): what the bridge model adds to a placed town model: the import marker hidden, the lanterns and
--- the lights dim by day like the generator's lamps (TownFxController "lamp": the light budget at night), the water
+-- R06 (2026-12-16): what the bridge model adds to a placed town model: the import marker hidden, the lanterns dim by
+-- day like the generator's lamps (TownFxController "lamp"; the lights are lamps since R15, lights()), the water
 -- wheel turned by the client like the mill's ("wheel" round the "wheelAxle" part's local X).
 local function dressBridge(id: string, data: Town.TownBridgeModel, frame: CFrame, placed: Model)
 	local build = `Bridge_{id}`
@@ -429,11 +436,6 @@ local function dressBridge(id: string, data: Town.TownBridgeModel, frame: CFrame
 			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
 		elseif string.find(name, "_anim_wheel", 1, true) then
 			d:SetAttribute("Fx", "wheel")
-			d:SetAttribute("Build", build)
-			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
-		elseif string.match(d.Name, "^Light%d+$") then
-			d.Name = "Light"
-			d:SetAttribute("Fx", "lamp")
 			d:SetAttribute("Build", build)
 			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
 		end
@@ -473,7 +475,7 @@ function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]:
 		for _, l in data.lights do
 			table.insert(
 				lights,
-				{ kind = "point", p = l.p, range = l.range, brightness = l.brightness, color = l.color }
+				{ kind = "point", p = l.p, range = l.range, brightness = l.brightness, color = l.color, tag = "lamp" }
 			)
 		end
 		local geo: any = {

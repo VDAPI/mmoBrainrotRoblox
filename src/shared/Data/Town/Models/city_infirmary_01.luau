@@ -636,7 +636,7 @@ return {
 		{ kind = "point", p = { 20.8, -9.1, 9.5 }, range = 12, brightness = 1.5, color = "#FFBA6E" },
 	},
 	npcs = {
-		healer = { p = { -5, 2.9, 0 }, look = { -5, -5 } },
+		healer = { p = { -5, 2.2, 0 }, look = { -5, -5 } },
 	},
 	sign = { 17.5, -19, -7.3 },
 	arrive = { 12, -21.5, -7.3 },
