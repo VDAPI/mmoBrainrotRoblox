@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R12",
+ "tytul": "Otwarty świat: wyrobisko, olbrzymi, spalone ruiny i rozstaj",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "4 nowe modele do oceny, w dużej skali, z placami dla potworów.",
+ "karty": [
+  {
+   "id": "swiat.stare-wyrobisko",
+   "dzial": "Świat",
+   "tytul": "Stare Wyrobisko",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Opuszczony kamieniołom wcięty w zielone zbocze: podkowa jasnych ścian w trzech tarasach, rusztowania i rampa, zabita deskami sztolnia z torem i wywróconym wózkiem, stół kamieniarski, chata robotnika, latarnie i kwiaty, a pośrodku szeroki plac pod koboldy. 140×140 st.",
+   "gdzie": "Szepczące Łąki, Stare Wyrobisko (zastąpi dzisiejszy dół z rusztowaniami).",
+   "obrazy": [
+    "stare-wyrobisko.png"
+   ]
+  },
+  {
+   "id": "swiat.posagi-olbrzymow",
+   "dzial": "Świat",
+   "tytul": "Posągi Olbrzymów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Dwaj kamienni olbrzymi wykuci w skale grani podtrzymują nad drogą pęknięte nadproże, za nimi leży strzaskany trzeci olbrzym, kopce, kładka nad szczeliną i ośnieżony plac szczytowy. 146×140 st.",
+   "gdzie": "Szlak Olbrzymów (przełęcz Bór → Szczyty, poziom 75), na szczycie przełęczy.",
+   "obrazy": [
+    "posagi-olbrzymow.png"
+   ]
+  },
+  {
+   "id": "swiat.spalone-ruiny",
+   "dzial": "Świat",
+   "tytul": "Spalone Ruiny",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Spalone miasto za połamanymi murami: rozbita brama z runiętą wieżą, na wpół zawalony most nad suchą fosą, okrągły rynek ze spękaną fontanną, przewróconymi kramami i stopionym dzwonem, dziewięć zwęglonych domów, samotny komin i żarzące się pęknięcia w bruku. 133×129 st.",
+   "gdzie": "Spalone Pustkowia, ruiny miasta (chochliki).",
+   "obrazy": [
+    "spalone-ruiny.png"
+   ]
+  },
+  {
+   "id": "swiat.mglisty-rozstaj",
+   "dzial": "Świat",
+   "tytul": "Mglisty Rozstaj",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Mglista niecka w Mrocznym Borze, gdzie schodzą się cztery drogi: rzeźbiony totem-drogowskaz z siedmioma ramionami wkręcającymi się spiralą w górę, olbrzymie sękate drzewo, krąg omszałych menhirów na tarasie, schronienie podróżnych ze studnią i latarnie w mgle. 136×136 st.",
+   "gdzie": "Mroczny Bór, Mglisty Rozstaj (zastąpi dzisiejszy drogowskaz i szubienicę z generatora).",
+   "obrazy": [
+    "mglisty-rozstaj.png"
+   ]
+  }
+ ]
+}
