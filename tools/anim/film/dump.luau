@@ -4,6 +4,7 @@
 -- Usage: lune run tools/anim/film/dump.luau <out.json> [fps] [id ...] [id=path ...]   (no ids = every motion)
 -- `id=path` films a new version of a motion: path (from the repo root, e.g. art/zespol/animacje/x/v1a.luau) is a
 -- module returning a Data/SkillMotions Motion (self-contained; the motion's events must stay the same).
+-- `id#weapon` (also `id#weapon=path`) films it with another weapon and that weapon's variant, e.g. mightyStrike#sword2h.
 -- A channel (`loop`) is played until loop.to + 1.2 s. Joints the motion never moves are left out (rest in the film).
 
 local fs = require("@lune/fs")
@@ -55,7 +56,7 @@ local overrides: { [string]: any } = {}
 local labels: { [string]: string } = {}
 for i = 3, #process.args do
 	local arg = process.args[i]
-	local id, path = string.match(arg, "^([%w_]+)=(.+)$")
+	local id, path = string.match(arg, "^([%w_#]+)=(.+)$")
 	if id and path then
 		local name = (string.match(path, "([^/]+)%.luau$") or path)
 		local key = `{id}@{name}`
@@ -75,7 +76,8 @@ end
 
 local result = {}
 for _, id in ids do
-	local skillId = labels[id] or id
+	local full = labels[id] or id
+	local skillId = string.match(full, "^[^#]+") :: string
 	local base = overrides[id] or SkillMotions.motions[skillId]
 	if not base then
 		error("unknown motion " .. id)
@@ -88,7 +90,7 @@ for _, id in ids do
 			end
 		end
 	end
-	local weapon = weaponOf[skillId]
+	local weapon = string.match(full, "#([%w]+)$") or weaponOf[skillId]
 	local motion = SkillPose.pick(base, { weapon = weapon and AttackMotions.byWeapon[weapon] })
 	local loopUntil = if motion.loop then motion.loop.to + 1.2 else nil
 	local duration = SkillPose.duration(motion, loopUntil) + 0.25

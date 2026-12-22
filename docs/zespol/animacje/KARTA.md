@@ -22,7 +22,7 @@ co robi, w którą stronę, z jaką siłą. Wyczekanie → uderzenie → domkni�
 `bash tools/anim/film/film.sh OUT [--no-mp4] [--label L] -- id ... id=art/zespol/animacje/<id>/vNx.luau`
 - Ciało B w kolorze klasy, broń puli (miecz+tarcza, miecz dwuręczny, łuk, kusza, berło, buzdygan, kij), siatka
   studów na ziemi (widać ślizganie stóp). Przed ruchem 0,3 s chwytu spoczynkowego broni, po ruchu powrót do niego
-  (jak w grze). Dwa widoki: przód 3/4 i bok. Klatka zdarzenia (trafienie / wypuszczenie / lądowanie) w złotej ramce.
+  (jak w grze). Widoki `--views gra,przod,bok`: kamera gracza zza pleców, przód 3/4, bok. Klatka zdarzenia (trafienie / wypuszczenie / lądowanie) w złotej ramce.
 - Matematyka stawów = gra (`Anim/JointPose`, `Logic/SkillPose`, `SkillPose.pick` dla broni puli). Efekty cząsteczkowe
   nie są na filmie: tylko ruch.
 - Czas: ~15–50 s na ruch (Workbench na CPU). Najpierw `--no-mp4` i klatki, film na końcu.

@@ -283,13 +283,14 @@ def setup(size):
     sh.color_type = "MATERIAL"
     sh.show_shadows = True
     sh.shadow_intensity = 0.55
-    sh.show_cavity = True
-    sh.cavity_type = "WORLD"
+    sh.show_cavity = False  # 2x slower on CPU for little gain
     sh.background_type = "VIEWPORT" if hasattr(sh, "background_type") else sh.background_type
     sc.display.light_direction = (0.45, -0.55, 0.7)
     sc.display.shadow_shift = 0.05
     sc.view_settings.view_transform = "Standard"
+    sc.view_settings.exposure = 0.9
     sc.render.resolution_x = sc.render.resolution_y = size
+    sc.render.image_settings.compression = 0
     sc.render.film_transparent = False
     world = bpy.data.worlds.new("w")
     world.color = (0.16, 0.19, 0.27)
@@ -324,12 +325,14 @@ def setup(size):
     return cam
 
 
+ALL_VIEWS = {"gra": 150.0, "przod": -38.0, "bok": -90.0}  # gra: from behind, like the player's camera
+TILT = {"gra": 0.55}
 VIEWS = {"przod": -38.0, "bok": -90.0}
 
 
 def aim(cam, view):
     yaw = math.radians(VIEWS[view])
-    d = Vector((math.sin(yaw), -math.cos(yaw), 0.22)).normalized()
+    d = Vector((math.sin(yaw), -math.cos(yaw), TILT.get(view, 0.22))).normalized()
     centre = Vector((0, -0.6, 0.35))
     cam.location = centre + d * 16
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
@@ -427,31 +430,31 @@ def film(motion, cam, arm, pivots, out, size, label, mp4=True, kind=""):
             row.append(Image.open(p).convert("RGB"))
         t = f / fps
         ev = event_at(motion, t, fps)
-        im = Image.new("RGB", (size * 2, size), (20, 22, 30))
-        im.paste(row[0], (0, 0))
-        im.paste(row[1], (size, 0))
+        im = Image.new("RGB", (size * len(row), size), (20, 22, 30))
+        for i, r in enumerate(row):
+            im.paste(r, (size * i, 0))
         d = ImageDraw.Draw(im)
         if ev:
             for k in range(6):
-                d.rectangle([k, k, size * 2 - 1 - k, size - 1 - k], outline=(230, 180, 60))
-            d.text((size - 90, size - 40), EVENT_LABEL[ev], font=big, fill=(240, 200, 90))
+                d.rectangle([k, k, size * len(row) - 1 - k, size - 1 - k], outline=(230, 180, 60))
+            d.text((size - 190, size - 40), EVENT_LABEL[ev], font=big, fill=(240, 200, 90))
         d.text((12, 10), f"{mid}{('  ' + label) if label else ''}", font=big, fill=(235, 235, 240))
         d.text((12, 38), f"{t - shift:0.2f} s", font=small, fill=(200, 205, 215))
-        im.save(os.path.join(tmp, f"f{f:04d}.png"))
+        im.save(os.path.join(tmp, f"f{f:04d}.png"), compress_level=1)
         if f in picks:
-            sheet_cells[f] = (row[0].copy(), row[1].copy(), ev)
+            sheet_cells[f] = ([r.copy() for r in row], ev)
     # sheet
     cw = size // 2
-    sheet = Image.new("RGB", (cw * len(picks), cw * 2 + 30), (20, 22, 30))
+    sheet = Image.new("RGB", (cw * len(picks), cw * len(VIEWS) + 30), (20, 22, 30))
     d = ImageDraw.Draw(sheet)
     for i, f in enumerate(picks):
-        a, b, ev = sheet_cells[f]
-        sheet.paste(a.resize((cw, cw)), (i * cw, 30))
-        sheet.paste(b.resize((cw, cw)), (i * cw, 30 + cw))
+        cells, ev = sheet_cells[f]
+        for j, c in enumerate(cells):
+            sheet.paste(c.resize((cw, cw)), (i * cw, 30 + j * cw))
         col = (240, 200, 90) if ev else (215, 220, 230)
         d.text((i * cw + 6, 6), f"{f / fps - shift:0.2f} s" + (f" {EVENT_LABEL[ev]}" if ev else ""), font=small, fill=col)
         if ev:
-            d.rectangle([i * cw, 30, i * cw + cw - 1, 30 + 2 * cw - 1], outline=(230, 180, 60), width=3)
+            d.rectangle([i * cw, 30, i * cw + cw - 1, 30 + len(VIEWS) * cw - 1], outline=(230, 180, 60), width=3)
     sheet.save(os.path.join(out, f"{mid}_klatki.png"))
     if mp4:
         # the motion twice, with a short still of rest between
@@ -471,10 +474,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--ids", default="")
     ap.add_argument("--weapon", default="", help="id=kind,... (sword1h, sword2h, mace1h, staff, bow, crossbow)")
-    ap.add_argument("--size", type=int, default=480)
+    ap.add_argument("--size", type=int, default=400)
     ap.add_argument("--label", default="")
     ap.add_argument("--no-mp4", action="store_true")
+    ap.add_argument("--views", default="przod,bok", help="of gra, przod, bok")
     args = ap.parse_args()
+    VIEWS.clear()
+    VIEWS.update({v: ALL_VIEWS[v] for v in args.views.split(",")})
     os.makedirs(args.out, exist_ok=True)
     motions = json.load(open(args.film))
     if args.ids:
@@ -493,7 +499,7 @@ def main():
     for m in motions:
         cls = m.get("class") or "Warrior"
         kind = over.get(m["id"]) or m.get("weapon") or CLASS_WEAPON.get(cls, "sword1h")
-        show = {kind} | ({"shield"} if m.get("pool") == "onehand" else set())
+        show = {kind} | ({"shield"} if m.get("pool") == "onehand" and kind.endswith("1h") else set())
         for k in show:
             if k not in weapons:
                 side = "Left" if k in LEFT_HAND else "Right"
