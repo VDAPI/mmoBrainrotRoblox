@@ -1,6 +1,6 @@
 """Montage card for miasto.szyldy: big render on top, two smaller below (1280 x 1080).
 
-    python3 art/zespol/miasto/szyldy/karta.py 1|2
+    python3 art/zespol/miasto/szyldy/karta.py 1|2|3
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = sys.argv[1] if len(sys.argv) > 1 else '1'
 TITLE = {'1': 'v1: rzeźbione figury na kozłach z zastrzałami',
-         '2': 'v2: malowane tablice-wycinanki w kutej ramie'}[V]
+         '2': 'v2: malowane tablice-wycinanki w kutej ramie',
+         '3': 'v3: worek, ryba w ramie, duże nożyce'}[V]
 W, H, TOP_H = 1280, 1080, 680
 
 

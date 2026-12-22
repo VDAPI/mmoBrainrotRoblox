@@ -75,8 +75,9 @@ mat('drewno', 'Wood', '#5C4433', 0.85)
 mat('brud', 'Wood', '#2A211A', 0.95)             # soot / dirt band at the feet and under the platform
 mat('farba_nieb', 'WoodPlanks', '#2F4652', 0.8)  # painted fascia / board ground (shutter blue)
 mat('farba_gran', 'WoodPlanks', '#1E2A44', 0.8)  # navy (banner colour)
-mat('zloto', 'SmoothPlastic', '#C9A050', 0.35, 0.85)     # gilding
-mat('zloto_ciemne', 'SmoothPlastic', '#8E6E34', 0.45, 0.8)
+GOLD_RBX = 'Metal' if VAR == '3' else 'SmoothPlastic'    # v3: critic asked for Metal (reads as metal in Roblox)
+mat('zloto', GOLD_RBX, '#C9A050', 0.35, 0.85)     # gilding
+mat('zloto_ciemne', GOLD_RBX, '#8E6E34', 0.45, 0.8)
 mat('zelazo', 'Metal', '#2C2D33', 0.5, 0.75)
 mat('metal', 'SmoothPlastic', '#1E1E22', 0.45, 0.8)
 mat('skora', 'SmoothPlastic', '#6E3B30', 0.75)   # painted red-brown leather (purse)
@@ -94,6 +95,10 @@ mat('stal', 'SmoothPlastic', '#4C535B', 0.35, 0.8)
 mat('oko', 'SmoothPlastic', '#141414', 0.4)
 mat('lina', 'Fabric', '#7A6A52', 0.95)
 mat('kremowy', 'SmoothPlastic', '#CFC7B6', 0.8)  # painted highlights on boards
+mat('farba_ciemna', 'WoodPlanks', '#1E2C34', 0.85)  # v3 fascia: shutter blue two tones darker, weathered
+mat('zaciek', 'WoodPlanks', '#46545A', 0.95)        # v3 washed-out rain streaks running down the fascia
+mat('grzbiet_jasny', 'SmoothPlastic', '#8794A0', 0.4, 0.55)  # v3 fish back: silver, two tones lighter than v1
+mat('brzuch', 'SmoothPlastic', '#D9DEE2', 0.35, 0.4)        # v3 fish belly: pale
 mat('lampa', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 4.0)
 
 # ------------------------------------------------------------------------------------------------ accumulators
@@ -455,7 +460,10 @@ def v1_purse():
 
 def v1_backpack():
     trestle(dots_row)
-    z0 = PLAT_Z
+    backpack_figure(PLAT_Z)
+
+
+def backpack_figure(z0):
     # main bag: rounded block
     box('skora_br', (0, 0.1, z0 + 1.3), (2.7, 1.5, 2.6), bevel=0.28)
     # top flap over the front, darker, with two vertical straps and gilt buckles
@@ -618,6 +626,258 @@ def v1_fish():
     # iron straps hold the wave to the platform
     for sx in (-1, 1):
         strap((sx * 1.95, 0.25, z0 + 0.05), (sx * 1.6, 0.25, z0 + 0.3))
+
+
+# ================================================================================================ v3 (v1 reworked)
+# Critic notes on v1: the purse read as a jug, the fish leaping from a wave + gilt wire looked like a gallows, the
+# scissors were too small and the set was unevenly scaled. v3: lower trestle (budget goes to the figures), every
+# figure 4.5-5 studs tall above the platform, darker weathered fascia with rain streaks, gilding as Metal.
+P3_Z = 1.3             # platform top (lower trestle than v1)
+P3_D = 0.8             # half depth of the platform
+
+
+def trestle3(fascia_motif, px):
+    """v1 trestle, lower and wider per sign: saddle feet, two posts, outward braces, platform, dark fascia."""
+    sx_feet = px - 0.85
+    for sx in (-1, 1):
+        saddle(sx * sx_feet, depth=1.7)
+    sill_z = 0.3
+    beam('belki', (-(sx_feet + 0.45), 0, sill_z + 0.14), (sx_feet + 0.45, 0, sill_z + 0.18), 0.34, 0.3)
+    for sx in (-1, 1):
+        x = sx * sx_feet
+        lean = Vector((sx * 0.03, rng.uniform(-0.03, 0.03), 0))
+        beam('belki', (x, 0, sill_z + 0.28), Vector((x, 0, P3_Z - 0.26)) + lean, 0.34, 0.34)
+        beam('belki', (sx * (sx_feet + 0.38), 0, sill_z + 0.3), (sx * (px - 0.12), 0, P3_Z - 0.28), 0.2, 0.22,
+             up=(0, -1, 0))
+    for yy in (-P3_D / 2, P3_D / 2):
+        dz = rng.uniform(-0.02, 0.02)
+        box('drewno', (rng.uniform(-0.04, 0.04), yy, P3_Z - 0.11 + dz), (2 * px, P3_D - 0.02, 0.2),
+            (0, rng.uniform(-0.01, 0.01), 0))
+    box('brud', (0, 0, P3_Z - 0.23), (2 * px - 0.1, 2 * P3_D - 0.06, 0.04), bottom=True)
+    # dark painted fascia with gilt rim, motif, rain streaks dripping from the top rim and a sooty bottom band
+    fy = -P3_D - 0.06
+    fz, fh = P3_Z - 0.42, 0.56
+    box('farba_ciemna', (0, fy, fz), (2 * px - 0.3, 0.1, fh))
+    for zz in (fz + fh / 2 + 0.03, fz - fh / 2 + 0.01):
+        box('zloto', (0, fy - 0.06, zz), (2 * px - 0.2, 0.06, 0.07), bottom=True)
+    for sx in (-1, 1):
+        box('zloto', (sx * (px - 0.12), fy - 0.06, fz), (0.07, 0.06, fh), bottom=True)
+    fascia_motif(fy - 0.09, fz)
+    yd = fy - 0.056        # single-sided quads just in front of the paint (2 tris each)
+    x = -px + 0.3
+    while x < px - 0.3:
+        L, w = rng.uniform(0.14, 0.4), rng.uniform(0.05, 0.09)
+        zt = fz + fh / 2 - 0.02
+        put('zaciek', [(x - w / 2, yd, zt), (x + w / 2, yd, zt), (x + w * 0.2, yd, zt - L), (x - w * 0.2, yd, zt - L)],
+            [[0, 3, 2, 1]])
+        x += rng.uniform(0.3, 0.55)
+    zb = fz - fh / 2 + 0.03
+    put('zaciek', [(-px + 0.2, yd, zb), (px - 0.2, yd, zb), (px - 0.2, yd, zb + 0.12), (-px + 0.2, yd, zb + 0.12)],
+        [[0, 3, 2, 1]])
+    for sx in (-1, 1):
+        lantern(sx * (px - 0.32), 0.05, P3_Z, 0.95)
+
+
+def loft(m, loc, rings, segs, cap0=True, cap1=False, m_inner=None):
+    """Rings (z, rx, ry, pleat_amp, pleat_n, dx) around local z; pleats ripple the radius like gathered cloth."""
+    verts, faces = [], []
+    sd = rng.uniform(0, 100)
+    for ring in rings:
+        z, rx, ry, amp, pn, dx = ring[:6]
+        zamp = ring[6] if len(ring) > 6 else 0.0     # wavy rim (frill edge)
+        for i in range(segs):
+            a = 2 * math.pi * i / segs
+            k = 1.0 + amp * math.cos(pn * a) + 0.06 * noise.noise(Vector((math.cos(a) * 2 + sd, math.sin(a) * 2, z)))
+            verts.append((dx + rx * k * math.cos(a), ry * k * math.sin(a), z + zamp * math.cos(pn * a)))
+    n = len(rings)
+    for r in range(n - 1):
+        for i in range(segs):
+            j = (i + 1) % segs
+            faces.append([r * segs + i, r * segs + j, (r + 1) * segs + j, (r + 1) * segs + i])
+    if cap0:
+        faces.append(list(range(segs))[::-1])
+    with frame(xform(loc)):
+        put(m, verts, faces)
+        if cap1:
+            put(m_inner or m, verts, [[(n - 1) * segs + i for i in range(segs)]])
+
+
+def coin(c, r=0.3, rot=(0, 0, 0), t=0.09):
+    cyl('zloto', tuple(c), r, t, 7, rot=rot)
+
+
+def v3_purse():
+    px = 2.55
+    trestle3(coin_row, px)
+    z0 = P3_Z
+    FY = 0.74               # front-back flattening
+    # sack: flat sagging bottom (widest low down), shoulders, neck ~40% narrower than the body, gathered frill above
+    # the tie; pleats grow towards the neck
+    rings = [(0.0, 1.4, 1.4 * FY, 0.0, 6, 0.0), (0.1, 1.8, 1.8 * FY, 0.0, 6, 0.0),
+             (0.36, 1.92, 1.92 * FY, 0.03, 7, 0.02), (0.9, 1.8, 1.8 * FY, 0.03, 7, 0.04),
+             (1.5, 1.56, 1.56 * 0.76, 0.05, 7, 0.06), (2.05, 1.28, 1.28 * 0.8, 0.08, 7, 0.08),
+             (2.55, 1.1, 1.1 * 0.86, 0.1, 7, 0.1), (2.92, 1.03, 1.03 * 0.9, 0.08, 7, 0.1),   # neck (tie here)
+             (3.18, 1.14, 1.14 * 0.9, 0.16, 7, 0.1), (3.5, 1.34, 1.34 * 0.88, 0.22, 7, 0.12, 0.06),
+             (3.72, 1.4, 1.4 * 0.88, 0.26, 7, 0.14, 0.12)]
+    with frame(xform((0, 0.05, z0), (0, 0.07, 0)) @ Matrix.Diagonal((1, 1, 1.16, 1))):
+        loft('skora', (0, 0, 0), rings, 12, cap0=True)
+        # inside of the frill (dark) and a heap of gold in the mouth
+        loft('skora_ciemna', (0, 0, 0), [(3.7, 1.32, 1.32 * 0.86, 0.26, 7, 0.14, 0.12),
+                                         (3.45, 0.98, 0.84, 0.12, 7, 0.12)], 12, cap0=False, cap1=True)
+        sphere('zloto', (0.12, 0, 3.66), 1.0, 1, scale=(1.05, 0.74, 0.52))
+        # gilt cord tied round the neck, a knot in front and two tassels hanging over the belly
+        torus('zloto', (0.1, 0, 2.92), 1.07, 0.08, 12, 3, scale=(1.0, 0.9, 1.0))
+        kn = Vector((-0.1, -0.98, 2.9))
+        sphere('zloto', tuple(kn), 0.13, 0)
+        for sx in (-1, 1):
+            p1 = kn + Vector((sx * 0.38, -0.2, -0.75))
+            sweep('zloto', [kn, kn + Vector((sx * 0.18, -0.14, -0.35)), p1], 0.05, 3)
+            cyl('zloto', tuple(p1 + Vector((0, 0, -0.18))), 0.12, 0.36, 6, r2=0.04)
+            box('zloto_ciemne', tuple(p1 + Vector((0, 0, -0.03))), (0.16, 0.16, 0.06), bottom=False)
+        # coins pouring out over the right lip, down the flank, onto the plank (7 coins)
+        coin((1.42, -0.35, 3.85), rot=(0.4, -1.0, 0.2))              # tipping over the lip
+        coin((1.3, -0.5, 3.15), rot=(0.9, -1.2, 0.0))                # sliding down the frill
+        coin((1.05, -0.8, 2.3), rot=(1.2, -0.6, 0.3))                # on the shoulder, front
+    # on the plank (world frame of the sign): flat, one standing on edge, one leaning
+    coin((2.12, -0.3, z0 + 0.05))
+    coin((2.2, 0.28, z0 + 0.05), rot=(0, 0, 0.5))
+    coin((2.05, 0.0, z0 + 0.16), rot=(0.0, 0.35, 0.0))
+    coin((1.85, -0.62, z0 + 0.3), rot=(math.pi / 2, 0, 0.5))
+    # side seams and iron straps holding the sack down
+    for sx in (-1, 1):
+        strap((sx * 1.98, -0.05, z0 + 0.06), (sx * 1.8, -0.05, z0 + 0.5))
+
+
+def v3_backpack():
+    px = 2.5
+    trestle3(dots_row, px)
+    z0 = P3_Z
+    with frame(xform((0, 0, z0)) @ Matrix.Scale(1.27, 4) @ xform((0, 0, -z0))):
+        backpack_figure(z0)
+
+
+def v3_barber():
+    px = 2.55
+    trestle3(dots_row, px)
+    z0 = P3_Z
+    MX, MY = -1.0, 0.1              # mirror on the left
+    sz = 1.1
+    mz = z0 + 2.72
+    lathe('zloto_ciemne', (MX, MY, z0), [(0.42, 0.0), (0.34, 0.2), (0.17, 0.32)], 8, cap0=False, cap1=True)
+    lathe('drewno', (MX, MY, z0 + 0.27), [(0.14, 0.0), (0.17, 0.32), (0.13, 0.55), (0.16, 0.64), (0.2, 0.9)], 8)
+    torus('zloto', (MX, MY, mz), 1.18 * sz, 0.16, 16, 4, rot=(math.pi / 2, 0, 0), scale=(1.0, 1.28, 1.0))
+    cyl('lustro', (MX, MY, mz), 1.12 * sz, 0.08, 16, rot=(math.pi / 2, 0, 0), scale=(1.0, 1.28, 1.0))
+    cyl('farba_gran', (MX, MY + 0.08, mz), 1.14 * sz, 0.06, 16, rot=(math.pi / 2, 0, 0), scale=(1.0, 1.28, 1.0))
+    for dx, r in ((-0.42, 0.11), (0.0, 0.19), (0.42, 0.11)):
+        sphere('zloto', (MX + dx, MY, mz + 1.5 * sz - abs(dx) * 0.3 + r * 0.5), r, 0)
+    for dx in (-0.55, -0.3):        # two parallel highlight strokes on the glass (never crossing)
+        beam('kremowy', (MX + dx, MY - 0.06, mz + 0.2 + dx), (MX + dx + 0.3, MY - 0.06, mz + 0.9 + dx), 0.08, 0.02,
+             up=(0, -1, 0))
+    mirror_top = mz + 1.5 * sz + 0.19 * 1.5
+    # scissors standing upright beside the mirror (same plane, not behind it), as tall as the mirror, blades closed
+    # (6 deg total): the two blades lie on each other as one spike, the shanks fan out below the rivet to the rings
+    SX = 1.45
+    piv = Vector((SX, -0.05, z0 + 2.05))
+    L = mirror_top - piv.z - 0.05
+    opn = math.radians(3)
+    for sgn in (-1, 1):
+        a = math.pi / 2 + sgn * opn
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        n = Vector((-math.sin(a), 0, math.cos(a)))
+        bl = [(-0.12, -0.24 * sgn), (L * 0.42, -0.32 * sgn), (L, -0.02 * sgn), (L * 0.6, 0.08 * sgn),
+              (-0.12, 0.12 * sgn)]
+        yoff = -0.05 * sgn
+        plate('srebro', bl, 0.08, origin=piv + Vector((0, yoff, 0)), u=d, v=n)
+        # cutting edge highlight along the blade back (thin bright line, parallel, no crossing)
+        p_ring = piv + Vector((sgn * 0.46, 0, -1.25))
+        beam('stal', piv + Vector((0, yoff, 0)), p_ring + Vector((-sgn * 0.08, yoff, 0.32)), 0.16, 0.08,
+             up=(0, -1, 0))
+        torus('zloto', tuple(p_ring + Vector((0, yoff, 0))), 0.38, 0.11, 10, 3, rot=(math.pi / 2, 0, 0),
+              scale=(0.9, 1.1, 1.0))
+    cyl('zloto', tuple(piv + Vector((0, -0.13, 0))), 0.14, 0.08, 8, rot=(math.pi / 2, 0, 0))
+    # carved block holding the scissors' rings
+    box('drewno', (SX, -0.05, z0 + 0.22), (1.5, 0.6, 0.44), bevel=0.06)
+    box('farba_nieb', (SX, -0.36, z0 + 0.22), (1.1, 0.04, 0.22), bottom=True)
+    for sx in (-1, 1):
+        strap((MX + sx * 0.62, MY, z0 + 0.06), (MX + sx * 0.38, MY, z0 + 0.14))
+    strap((SX, 0.4, z0 + 0.06), (SX, 0.25, z0 + 0.4))
+
+
+def v3_fish():
+    px = 3.05
+    trestle3(dots_row, px)
+    z0 = P3_Z
+    # rigid frame on the platform: two posts, a crossbar on top, knee braces in the upper corners, gilt finials
+    PX, TOP = 2.75, z0 + 4.55
+    for sx in (-1, 1):
+        x = sx * PX
+        box('belki', (x, 0, z0 + 0.06), (0.6, 0.6, 0.12), bottom=False)
+        beam('belki', (x, 0, z0 + 0.1), (x + sx * 0.02, 0, TOP + 0.1), 0.26, 0.26)
+        beam('belki', (x - sx * 0.1, 0, TOP - 0.95), (x - sx * 0.85, 0, TOP - 0.15), 0.16, 0.18, up=(0, -1, 0))
+        sphere('zloto', (x + sx * 0.02, 0, TOP + 0.26), 0.17, 1)
+    beam('belki', (-PX - 0.28, 0, TOP - 0.02), (PX + 0.28, 0, TOP + 0.04), 0.26, 0.3)
+    beam('belki', (-PX, 0, z0 + 0.95), (PX, 0, z0 + 0.92), 0.2, 0.2)     # low rail: a closed rectangle frame
+    # horizontal fish ~5 studs, head right, slight life in the tail
+    zc = z0 + 2.8
+    ctrl = [(-1.5, 0.0, zc + 0.22), (0.1, 0.0, zc - 0.1), (2.15, 0.0, zc + 0.02)]
+    P0, P1, P2 = [Vector(p) for p in ctrl]
+    prof = [0.14, 0.24, 0.38, 0.52, 0.64, 0.71, 0.73, 0.71, 0.66, 0.57, 0.45, 0.3, 0.1]
+    C, T, N = [], [], []
+    npts, segs, thick = len(prof), 10, 0.42
+    for i in range(npts):
+        t = i / (npts - 1)
+        c = (1 - t) ** 2 * P0 + 2 * (1 - t) * t * P1 + t * t * P2
+        d = (2 * (1 - t) * (P1 - P0) + 2 * t * (P2 - P1)).normalized()
+        C.append(c), T.append(d), N.append(Vector((-d.z, 0, d.x)))
+    verts = []
+    for i in range(npts):
+        r = prof[i]
+        for k in range(segs):
+            a = 2 * math.pi * k / segs
+            rz = r * (1.0 if math.cos(a) > 0 else 1.1)
+            verts.append(C[i] + N[i] * (rz * math.cos(a)) + Vector((0, 1, 0)) * (r * thick * math.sin(a)))
+    back, belly = [], []
+    for i in range(npts - 1):
+        for k in range(segs):
+            k2 = (k + 1) % segs
+            f = [i * segs + k, (i + 1) * segs + k, (i + 1) * segs + k2, i * segs + k2]
+            (back if math.cos(2 * math.pi * (k + 0.5) / segs) > 0.1 else belly).append(f)
+    put('grzbiet_jasny', verts, back)
+    put('brzuch', verts, belly + [list(range(segs))] + [[(npts - 1) * segs + k for k in range(segs)][::-1]])
+    # forked tail, dorsal fin, anal fin, pectoral fin (darker silver)
+    c0, t0, n0 = C[0], T[0], N[0]
+    tail = [(0.15, 0.0), (-0.75, 0.82), (-1.0, 0.74), (-0.55, 0.04), (-1.0, -0.7), (-0.75, -0.78)]
+    plate('srebro_ciemne', tail, 0.08, origin=c0, u=t0, v=n0)
+    i = 6
+    plate('srebro_ciemne', [(-0.85, 0.0), (0.6, 0.0), (0.0, 0.62), (-0.6, 0.5)], 0.07, origin=C[i] + N[i] * 0.62,
+          u=T[i], v=N[i])
+    i = 3
+    plate('srebro_ciemne', [(-0.4, 0.0), (0.4, 0.0), (-0.3, -0.42)], 0.07, origin=C[i] - N[i] * 0.5, u=T[i],
+          v=N[i])
+    i = 9
+    plate('srebro_ciemne', [(0.0, 0.0), (-0.7, 0.12), (-0.6, -0.24)], 0.05,
+          origin=C[i] - N[i] * 0.15 + Vector((0, -0.29, 0)), u=T[i], v=N[i])
+    # gill arc, eye, one gilt lateral line
+    i = 10
+    gill = [C[i] + N[i] * (0.42 * math.cos(a)) + T[i] * (0.12 * math.sin(a) - 0.05) + Vector((0, -0.2, 0))
+            for a in (-1.2, -0.6, 0.0, 0.6, 1.2)]
+    sweep('srebro_ciemne', gill, 0.035, 4)
+    eye = C[11] + N[11] * 0.1 + T[11] * 0.02 + Vector((0, -0.13, 0))
+    torus('zloto', tuple(eye), 0.12, 0.04, 8, 3, rot=(math.pi / 2, 0, 0))
+    sphere('oko', tuple(eye + Vector((0, -0.02, 0))), 0.1, 1)
+    pts = [C[j] + N[j] * 0.08 + Vector((0, -prof[j] * thick - 0.02, 0)) for j in range(2, 10)]
+    sweep('zloto_ciemne', pts, 0.03, 4)
+    # iron hook from the crossbar: ring round the bar, a short shank, the J bend under the chin, point through the jaw
+    mouth = C[-1]
+    hx = mouth.x - 0.05
+    torus('zloto', (hx, 0, TOP), 0.21, 0.06, 8, 3, rot=(0, math.pi / 2, 0))
+    hook = [Vector((hx, 0, TOP - 0.2)), Vector((hx + 0.1, 0, mouth.z + 0.55)), Vector((hx + 0.3, 0, mouth.z + 0.1)),
+            Vector((hx + 0.28, 0, mouth.z - 0.25)), Vector((hx + 0.02, 0, mouth.z - 0.38)),
+            Vector((hx - 0.22, 0, mouth.z - 0.22)), Vector((hx - 0.25, 0, mouth.z - 0.02))]
+    sweep('zelazo', hook, 0.09, 5)
+    cyl('zelazo', tuple(hook[-1] + Vector((0, 0, 0.08))), 0.09, 0.2, 5, r2=0.0)
+    for sx in (-1, 1):
+        strap((sx * (PX + 0.3), 0.3, z0 + 0.06), (sx * (PX + 0.12), 0.3, z0 + 0.5))
 
 
 # ================================================================================================ v2 cut-out boards
@@ -867,15 +1127,17 @@ def v2_fish():
 
 # ------------------------------------------------------------------------------------------------ build
 SIGNS = [
-    ('purse', 'Sakiewka ze złotem (Bogdan)', v1_purse, v2_purse),
-    ('backpack', 'Ogromny plecak (Hilda)', v1_backpack, v2_backpack),
-    ('barber', 'Nożyce i lustro (Bazyli)', v1_barber, v2_barber),
-    ('fish', 'Srebrna ryba na haku (Jagna)', v1_fish, v2_fish),
+    ('purse', 'Sakiewka ze złotem (Bogdan)', v1_purse, v2_purse, v3_purse),
+    ('backpack', 'Ogromny plecak (Hilda)', v1_backpack, v2_backpack, v3_backpack),
+    ('barber', 'Nożyce i lustro (Bazyli)', v1_barber, v2_barber, v3_barber),
+    ('fish', 'Srebrna ryba na haku (Jagna)', v1_fish, v2_fish, v3_fish),
 ]
-for key, label, f1, f2 in SIGNS:
+for key, label, f1, f2, f3 in SIGNS:
     GRP[0] = key
     if VAR == '1':
         f1()
+    elif VAR == '3':
+        f3()
     else:
         with frame(Matrix.Scale(V2_SCALE, 4)):     # v2 is drawn at 1/0.78 size, scaled to ~6 studs tall
             f2()
@@ -911,7 +1173,7 @@ def make_obj(name, m, vf):
 
 
 PARENTS, OBJS, STATS = {}, {}, {}
-for i, (key, label, f1, f2) in enumerate(SIGNS):
+for i, (key, label, *_) in enumerate(SIGNS):
     par = bpy.data.objects.new('city_stallsign_%s_01' % key, None)
     par.empty_display_size = 1
     col_exp.objects.link(par)
@@ -940,7 +1202,7 @@ for key, ps in LAMPS.items():
     print('NEON %s %s' % (key, ', '.join('(%.2f, %.2f, %.2f)' % tuple(p) for p in ps)))
 
 if EXPORT:
-    for key, label, f1, f2 in SIGNS:
+    for key, label, *_ in SIGNS:
         par = PARENTS[key]
         saved = par.location.copy()
         par.location = (0, 0, 0)
@@ -1173,7 +1435,7 @@ if RENDERS:
 
     light('SUN', (0, 0, 60), 2.0, (1.0, 0.667, 0.47), rot=(math.radians(74), 0, math.radians(-40)))
     light('SUN', (0, 0, 60), 1.1, (0.55, 0.62, 0.85), rot=(math.radians(35), 0, math.radians(160)))
-    for i, (key, label, f1, f2) in enumerate(SIGNS):
+    for i, (key, label, *_) in enumerate(SIGNS):
         for p in LAMPS.get(key, []):
             light('POINT', tuple(layout(i) + p + Vector((0, -0.25, 0))), 25, WARM, 0.15)
         if VAR == '2':      # v2 has no lanterns: the stall lantern lights the board from below in game anyway
@@ -1219,6 +1481,8 @@ if RENDERS:
         # 3: close-up of the two right signs (detail, mounts, check for crosses/gallows)
         '3': dict(loc=(14.0, -13.0, 10.5), target=(9.0, 0.0, 9.4), lens=30),
     }
+    if VAR == '3':      # v3 fish frame is wider and taller: pull back a little so it is not cut
+        SHOTS['3'] = dict(loc=(15.5, -15.5, 10.8), target=(9.6, 0.0, 9.8), lens=30)
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     for s in RENDERS:
         if s == 'cells':
@@ -1232,7 +1496,7 @@ if RENDERS:
     if 'cells' in RENDERS:
         os.makedirs(os.path.join(HERE, 'cells'), exist_ok=True)
         sc.render.resolution_x, sc.render.resolution_y = 800, 800
-        for i, (key, label, f1, f2) in enumerate(SIGNS):
+        for i, (key, label, *_) in enumerate(SIGNS):
             c = layout(i) + Vector((0, 0, 3.0))
             for tag, off in (('front', Vector((0.0, -11.0, 0.5))), ('q', Vector((6.5, -8.5, 2.5)))):
                 aim(tuple(c + off), tuple(c), 40)
