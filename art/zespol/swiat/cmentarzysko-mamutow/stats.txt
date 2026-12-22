@@ -1,0 +1,13 @@
+tris=29724 objects=12 bbox=[-67.5, -61.5, -2.0]..[72.8, 61.6, 24.2]
+mamuty_brama 1550
+mamuty_czaszka 1886
+mamuty_kosci 2482
+mamuty_lod 1832
+mamuty_oboz 2366
+mamuty_skaly 882
+mamuty_sosny 2464
+mamuty_szkielet_a 3064
+mamuty_szkielet_b 2316
+mamuty_szkielet_c 3352
+mamuty_totemy 4410
+mamuty_zaspy 3120
