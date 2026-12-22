@@ -109,6 +109,11 @@ fisher_haven`). Wóz z zestawu posterunku (bez bramy i stajni, bo przystań ma w
 `wagon_haven`: 10 potworów nad Żabim Oczkiem, poziom 6. Mapa może mieć kilka wozów: podpowiedź jazdy w nawigacji
 bierze najbliższy odblokowany (`Wagon.nearestOn`). Z wiosek Łąk bez wozu zostaje Wieś Młyńska.
 
+**Strachy na wróble (2026-12-22, gałąź `noc/przystanek`):** wszystkie strachy z generatorów (pola, Krucze Pole, ogródki
+miasta, manekin goblinów w jaskini) rysuje jeden plik `Logic/Scarecrow`: pochylona, wypchana postać z opuszczonymi
+rękami, słomianą spódnicą i kapeluszem, nigdy krzyż. Slot `prop:scarecrow` z modelem `common_scarecrow_01` usunięty,
+bo model ma ręce na poprzeczce.
+
 ## 3. Jak wygląda droga w krainie (zasady dla `dyrektor-swiat` i `teren-kompozytor`)
 
 - Każda kraina ma **szkielet dróg**: główny trakt od przełęczy do przełęczy i 2–4 odnogi do jaskiń, wiosek, ruin.

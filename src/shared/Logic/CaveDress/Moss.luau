@@ -21,6 +21,7 @@
 --     maw carved round the dungeon gate. Pure.
 
 local Kit = require("./Kit")
+local Scarecrow = require("../Scarecrow")
 
 local o = Kit.o
 
@@ -304,21 +305,7 @@ local function barracks(env: Env, out: { Build })
 				Kit.torch(bp, 3.4, y, 1, Kit.FIRE)
 			else
 				-- a training dummy (a scarecrow from the Crow Field) and sleeping hides
-				bp:box(0.4, 5, 0.4, 0, y + 2.5, 0, o(Kit.wood, "shell", { q = false }))
-				bp:box(3, 0.4, 0.4, 0, y + 4, 0, o(Kit.wood, "detail", { col = false }))
-				bp:add(
-					"ball",
-					1.4,
-					1.6,
-					1.4,
-					0,
-					y + 5.4,
-					0,
-					0,
-					0,
-					0,
-					o({ c = "#B89A55", m = "Grass" }, "detail", { col = false })
-				)
+				Scarecrow.draw(bp, 0, y, 0, { simple = true, post = o(Kit.wood, "shell", { q = false }) })
 				for m = 0, 2 do
 					bp:rbox(3, 0.2, 2, -3 + m * 3, y + 0.15, 3, 0, m * 20, 0, o(Kit.hide, "fine", { col = false }))
 				end

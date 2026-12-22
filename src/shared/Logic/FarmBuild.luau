@@ -17,6 +17,7 @@ local KitSeat = require("./KitSeat")
 local Palette = require("./TownGen/Palette")
 local Parts = require("./TownGen/Parts")
 local Props = require("./TownGen/Props")
+local Scarecrow = require("./Scarecrow")
 
 local FarmBuild = {}
 
@@ -122,16 +123,12 @@ local function strip(
 				end
 			end
 		end
-		-- now and then a scarecrow among the grain (Data/Kit prop:scarecrow)
-		if s.seed % 6 == 0 and crop.h >= 2 then
+		-- now and then a scarecrow among the grain, looking along the strip (the lean set: half as many, the land's budget)
+		local every = if lean then 12 else 6
+		if s.seed % every == 0 and crop.h >= 2 then
 			local x, z = at(s.l * 0.15, 0)
-			local y = gy(x, z)
-			bp:beginProp("prop:scarecrow", x, y, z, 1, "detail")
-			bp:box(0.4, 5.4, 0.4, x, y + 2.7, z, opt(Palette.timber[1].c, "Wood", "detail"))
-			bp:box(4, 0.3, 0.3, x, y + 4, z, opt(Palette.timber[1].c, "Wood", "detail"))
-			bp:box(2.2, 2, 0.9, x, y + 3.5, z, opt("#6A5A44", "Fabric", "detail"))
-			bp:add("ball", 1.3, 1.3, 1.3, x, y + 5.3, z, 0, 0, 0, opt(STOOK, "Grass", "detail"))
-			bp:endKit()
+			local yaw = math.deg(math.atan2(-ux, -uz))
+			Scarecrow.draw(bp, x, gy(x, z), z, { yaw = yaw, simple = true, mirror = s.seed % (every * 2) == 0 })
 		end
 	elseif crop.stooks then
 		-- harvested: stooks of sheaves in rows across the stubble

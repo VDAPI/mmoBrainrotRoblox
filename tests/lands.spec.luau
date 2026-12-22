@@ -31,7 +31,7 @@ local MAX_SLOPE = 35 -- degrees over STRIDE studs: the roads stay walkable
 local STRIDE = 8
 -- server parts of a land's builds (shell + detail, the trees' shells). Owner 2026-12-17: +1200 for the farmland
 -- between the seam and the village (Logic/FarmBuild's lean set: ~100 strips, hedges, 2 hamlets, a farmstead; its
--- oaks, wells, carts, haystacks and scarecrows are kit models counted by their stand-in pieces), docs/DECYZJE.md
+-- oaks, wells, carts and haystacks are kit models counted by their stand-in pieces), docs/DECYZJE.md
 local PART_BUDGET = 4200
 
 local land = assert(Lands.get("millvale"), "Data/Lands has millvale")
