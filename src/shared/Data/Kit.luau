@@ -278,6 +278,8 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
 	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
+	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
+	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
@@ -339,6 +341,27 @@ Kit.fillerModel = table.freeze({
 	dovecote = "city_fill_golebnik",
 	workshop = "city_fill_warsztat",
 	henhouse = "city_fill_kurnik",
+}) :: { [string]: string }
+
+-- 2026-12-22 (miasto R11, owner 100/100): the quay sets of art/zespol/miasto/nabrzeze v7 (Data/Town city `quays`,
+-- Logic/TownGen/Quays) and the gardens' greens of art/zespol/miasto/ogrody v5 (city `greens`, Logic/TownGen/Greens), 1:1
+-- like the fillers: front (Blender -Y) to the slot's -Z (the water, a green's street), the pivot on the slot's foot
+-- (the pier, the stairs and the barge: the water level; the crane, the bollards and the greens: the ground), `anchor`
+-- the pivot off the box's middle, `sink` the part of the box under it (piles, the stairs' wet step, the hull).
+Kit.quayModel = table.freeze({
+	pier = "city_quay_pier_01",
+	stairs = "city_quay_stairs_01",
+	barge = "city_quay_barge_01",
+	crane = "city_quay_crane_01",
+	bollards = "city_quay_bollards_01",
+}) :: { [string]: string }
+Kit.greenModel = table.freeze({
+	hedge = "city_garden_hedge_01",
+	flowerbed = "city_garden_flowerbed_01",
+	pergola = "city_garden_pergola_01",
+	appletree = "city_garden_appletree_01",
+	beds = "city_garden_beds_01",
+	compost = "city_garden_compost_01",
 }) :: { [string]: string }
 
 -- 2026-12-16 (miasto R05): the kind of a market stall (Data/Town city `stalls` id -> "prop:stall<Kind>" slot); an id
@@ -508,6 +531,19 @@ Kit.slots = {
 	["prop:fillDovecote"] = filler("city_fill_golebnik", 12.74, { 0.28, 0.23 }, 0.006),
 	["prop:fillWorkshop"] = filler("city_fill_warsztat", 5.79, { 0.25, -0.25 }, 0.032),
 	["prop:fillHenhouse"] = filler("city_fill_kurnik", 5.73, { 0.32, -0.04 }, 0.009),
+	-- 2026-12-22 (miasto R11): the quay sets' parts (Kit.quayModel, slot "prop:quay" .. the part with a capital)
+	["prop:quayPier"] = filler("city_quay_pier_01", 9.205, { -0.068, 1.14 }, 0.2179),
+	["prop:quayStairs"] = filler("city_quay_stairs_01", 9.319, { 0, 0.229 }, 0.2361),
+	["prop:quayBarge"] = filler("city_quay_barge_01", 3.168, { 0, 0.345 }, 0.142),
+	["prop:quayCrane"] = filler("city_quay_crane_01", 13.506, { -0.048, -2.201 }, 0.0026),
+	["prop:quayBollards"] = filler("city_quay_bollards_01", 2.509, { 0, -0.213 }, 0.3782),
+	-- the gardens' greens (Kit.greenModel, slot "prop:green" .. the kind with a capital); a hedge per 8-stud module
+	["prop:greenHedge"] = filler("city_garden_hedge_01", 3, { 0, -0.028 }, 0),
+	["prop:greenFlowerbed"] = filler("city_garden_flowerbed_01", 4.562, { -0.01, 0.008 }, 0),
+	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
+	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
+	["prop:greenBeds"] = filler("city_garden_beds_01", 3.573, { 0.099, 0.029 }, 0),
+	["prop:greenCompost"] = filler("city_garden_compost_01", 3.47, { -0.091, -0.091 }, 0),
 	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
 	-- draws (Blueprint.beginProp keeps a tent's or a lantern's turn and a campfire's or a lantern's effect pieces). Sizes
 	-- are the generators' own: the campfire's stone ring, a lantern post of 6 (scaled by its height), a barrel of 2.2,
@@ -687,6 +723,20 @@ Kit.slots = {
 	-- foot (`sink`: the rock foundation under it) and sizes so that on level ground the walkway (model z 16) meets the
 	-- generator's (16.5 over the foot), the round tower and the barbican stand 1:1 (the barbican's passage is the
 	-- generator's 14, its towers reach 3 past the old 34 over the wall's pieces); the collision stays the generator's
+	-- 2026-12-22 (miasto R11, art/zespol/miasto/baszta-schody v4): the switchback stairs with their turret up to the
+	-- wall's walk and the timber guard post, against the wall's inner face (Logic/TownGen/Structures wallStairs), 1:1;
+	-- no turn: the front (Blender -Y, the city) is the template's +Z, the slot's +Z into the city; the pivot (the
+	-- footprint's middle at the first step's sill) on the slot's foot. The collision is the generator's ("wall:").
+	["wall:stairs"] = {
+		fit = "height",
+		size = 32.6,
+		city = { { model = "city_wallstairs_01", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.0123 } },
+	},
+	["wall:guard"] = {
+		fit = "height",
+		size = 13.51,
+		city = { { model = "city_wallguard_01", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.0296 } },
+	},
 	["wall:segment"] = {
 		fit = "height",
 		size = 1.22,

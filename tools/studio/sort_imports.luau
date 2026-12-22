@@ -10,7 +10,8 @@
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
 --   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
 --                     tools/mountgear; named after its mesh `gear_mountskin_<look>`, Util/MountGear fits it)
---   <folder>_<prop>_NN (common_barrel_01, city_wall_01; R10 also city_townhouse_*, city_fill_*)
+--   <folder>_<prop>_NN (common_barrel_01, city_wall_01; R10 also city_townhouse_*, city_fill_*;
+--                  R11 city_quay_*_01, city_garden_*_01, city_wallstairs_01, city_wallguard_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
@@ -84,7 +85,8 @@ local function route(name: string): string?
 	-- miasto R05: a prefab of several words too (`city_stall_bread_01`, `city_market_cart_01` -> Kit/city)
 	local kitFolder = string.match(name, "^(%l+)_[%l_]+_%d%d$")
 		-- miasto R10 (2026-12-18): the townhouses and the fillers keep the art's names (`city_townhouse_3f`,
-		-- `city_fill_studnia`)
+		-- `city_fill_studnia`); miasto R11 (2026-12-22): the quays, the gardens' greens, the wall's stairs and guard
+		-- posts take the plain pattern above (`city_quay_pier_01`, `city_garden_hedge_01`, `city_wallstairs_01`)
 		or string.match(name, "^(city)_townhouse_%w+$")
 		or string.match(name, "^(city)_fill_%l+$")
 	if kitFolder then

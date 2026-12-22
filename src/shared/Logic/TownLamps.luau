@@ -11,6 +11,9 @@
 
 local Quests = require("../Data/Quests")
 local Town = require("../Data/Town")
+local Greens = require("./TownGen/Greens")
+local Quays = require("./TownGen/Quays")
+local Structures = require("./TownGen/Structures")
 local TownGeom = require("./TownGeom")
 local TownModels = require("./TownModels")
 local TownSigns = require("./TownSigns")
@@ -121,6 +124,33 @@ local function makeChecker(city: any)
 	local fillers: { any } = city.fillers or {}
 	for _, f in fillers do
 		table.insert(points, { f.x, f.z, 8 })
+	end
+	-- miasto R11: the greens (each hedge module), the quay sets' parts and the stairs and guard posts at the wall
+	local greens: { any } = city.greens or {}
+	for _, g in greens do
+		for _, spot in Greens.spots(g) do
+			table.insert(points, { spot[1], spot[2], (Greens.R[g.kind] or 4) + 1.5 })
+		end
+	end
+	local quays: { any } = city.quays or {}
+	for _, q in quays do
+		for _, part in q.parts do
+			local x, z = Quays.point(q, part.x, math.max(part.z, 0))
+			table.insert(points, { x, z, 7.5 })
+		end
+	end
+	local sites: { any } = city.wallStairs or {}
+	for _, site in sites do
+		local spec = Structures.WALL_SITE[site.kind]
+		local r = math.rad(site.rot)
+		for _, along in { -spec.half * 0.6, 0, spec.half * 0.6 } do
+			local inward = Structures.WALL_THICK / 2 + spec.face
+			table.insert(points, {
+				site.x + math.cos(r) * along + math.sin(r) * inward,
+				site.z - math.sin(r) * along + math.cos(r) * inward,
+				spec.half * 0.45 + 4,
+			})
+		end
 	end
 	table.insert(points, { city.fountain[1], city.fountain[2], 13 })
 	-- 2026-12-16: the Rynek's furniture (planters, benches, the cart)

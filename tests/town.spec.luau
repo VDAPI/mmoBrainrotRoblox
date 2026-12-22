@@ -6,6 +6,7 @@ local Props = require("../src/shared/Logic/TownGen/Props")
 local Spring = require("../src/shared/Logic/TownGen/Spring")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
+local TownGen = require("../src/shared/Logic/TownGen")
 local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownModels = require("../src/shared/Logic/TownModels")
 local TownSigns = require("../src/shared/Logic/TownSigns")
@@ -363,6 +364,19 @@ T.describe("Town plan", function()
 		-- miasto R10: the fillers' solid bodies (a well, a woodpile, a cart, a henhouse) block the middle of the patch
 		for _, f in city.fillers or {} do
 			disc(f.x, f.z, 4)
+		end
+		-- miasto R11: the hedges' modules and the stairs and guard posts at the wall
+		for _, g in city.greens or {} do
+			if g.kind == "hedge" then
+				for _, spot in TownGen.Greens.spots(g) do
+					disc(spot[1], spot[2], 3.5)
+				end
+			end
+		end
+		for _, site in city.wallStairs or {} do
+			local spec = TownGen.Structures.WALL_SITE[site.kind]
+			local face = TownGen.Structures.WALL_THICK / 2
+			rasterize(TownGeom.rect(site.x, site.z, 2 * spec.half, 2 * (face + 2 * spec.face), site.rot))
 		end
 		for _, w in city.retaining do
 			local ax, az, bx, bz = w.a[1], w.a[2], w.b[1], w.b[2]

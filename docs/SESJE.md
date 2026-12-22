@@ -18112,3 +18112,18 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Testy: nowy `fillers.spec` (liczba, ogrody, ulice, place, mosty, woda, rdzenie, domy, NPC, lampy, znaki, studnie,
   poziom łat, sens rodzaju, ogród bez sadzenia), `kit.spec` (houseFit, wąska tylko na wąskich, narożne), `kitcollision`
   (`closed`), `town.spec` (bryły zapełniaczy w teście przejścia). Części: shell 4337 (+19), detail 34127.
+
+## 2026-12-22 miasto R11: nabrzeża, ogrody i schody na mur z Blendera
+- Sztuka (właściciel 100/100) w repo: `art/zespol/miasto/{nabrzeze (v7),ogrody (v5),baszta-schody (v4)}/`.
+  `tools/kit/town_models.py` KIT: 13 modeli (`city_quay_*`, `city_garden_*`, `city_wallstairs_01`, `city_wallguard_01`),
+  cienkie siatki ogrodów podwojone (`double_thin`); GLB ze znacznikiem `__ref` w `do_wgrania/miasto-R11/`, `Data/KitColors`.
+- `Data/Kit`: sloty `prop:quay*`, `prop:green*` (`Kit.quayModel`, `Kit.greenModel`), `wall:stairs`, `wall:guard`;
+  `KEEP_PIECES` „prop:quay”, „prop:green”.
+- Plan: `plan.py` QUAYS (5 zestawów, przerwy i obniżenia muru oporowego), `extras.py` WALL_STAIRS i GREENS (+ `clear`
+  ogrodów), `export.py` (`greens`, `quays`, `wallStairs`); regen (`city.luau`, 152 lampy).
+- Gra: `Logic/TownGen/Quays.luau`, `Greens.luau` (nowe), `Structures` (`WALL_SITE`, `walkAt`, `sitePivot`, `wallSite`,
+  mur bez przypory przy schodach), `Gardens` (`prune` po `clear`, puste ogrody pominięte), `TownGen/init` (kolejność,
+  zasięg z slotów kitu), `TownLamps` (omija zieleń, nabrzeża, schody), `TownDetailController` (buduje też wpisy z samymi
+  slotami), `Data/Town/Types`, `tools/studio/sort_imports.luau` (komentarz tras R11).
+- Testy: nowe `quays.spec`, `greens.spec`, `wallstairs.spec`; `fillers.spec` (`clear` ≥), `town.spec` (żywopłoty
+  i schody w teście przejścia). Dane wiki odświeżone (zaległe z `main`).

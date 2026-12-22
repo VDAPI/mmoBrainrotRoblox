@@ -147,6 +147,20 @@ lines += block("fillers", [dict(id=f["id"], kind=f["kind"], x=f["x"], z=f["z"], 
                            for f in E.FILLERS],
                "miasto R10: the little scenes in the gardens (Logic/TownGen/Fillers, Data/Kit prop:fill<Kind>), 12 x 12 "
                "patches, front local -Z to the nearest street (docs/miasto/tools/extras.py FILLERS).")
+lines += block("greens", [dict(id=g["id"], kind=g["kind"], x=g["x"], z=g["z"], rot=g["rot"], n=g.get("n"),
+                                garden=g["garden"]) for g in E.GREENS],
+               "miasto R11: the gardens' greens (Logic/TownGen/Greens, Data/Kit prop:green<Kind>): a hedge is a row of n "
+               "8-stud modules along local X round x, z; front local -Z (docs/miasto/tools/extras.py GREENS).")
+lines += block("quays", [dict(id=q["id"], x=q["x"], z=q["z"], rot=q["rot"],
+                              parts=[dict(kind=p_["kind"], x=p_["x"], z=p_["z"], rot=p_["rot"]) for p_ in q["parts"]])
+                         for q in P.QUAYS],
+               "miasto R11: the quay sets (Logic/TownGen/Quays, Data/Kit prop:quay<Part>): origin on the water's edge at "
+               "the water level, local -Z to the water, parts x / z in that frame (docs/miasto/tools/plan.py QUAYS).")
+lines += block("wallStairs", [dict(id=w["id"], kind=w["kind"], x=w["x"], z=w["z"], rot=w["rot"])
+                              for w in E.WALL_STAIRS],
+               "miasto R11: the stairs up the town wall and the guard posts against its inner face (Logic/TownGen/"
+               "Structures wallStairs, Data/Kit wall:stairs / wall:guard): x, z on the wall's centre line, local +Z "
+               "into the city (docs/miasto/tools/extras.py WALL_STAIRS).")
 lines += block("lamps", [dict(id=l["id"], kind=l["kind"], x=l["x"], z=l["z"]) for l in E.LAMPS])
 lines += ["\toutside = {", f"\t\tforestStart = {E.FOREST_START},",
           "\t\twindmill = " + lua(E.WINDMILL) + ",",

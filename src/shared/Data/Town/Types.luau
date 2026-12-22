@@ -103,6 +103,16 @@ export type Retaining = {
 export type Garden = { id: string, kind: string, seed: number, poly: { Vec2 }, clear: { { number } }? }
 -- miasto R10: a little scene in a garden (Logic/TownGen/Fillers, Data/Kit "prop:fill<Kind>"), front local -Z
 export type Filler = { id: string, kind: string, x: number, z: number, rot: number, garden: string }
+-- miasto R11: a green of a garden (Logic/TownGen/Greens, Data/Kit "prop:green<Kind>"), front local -Z; a hedge is a
+-- row of `n` 8-stud modules along local X round (x, z)
+export type Green = { id: string, kind: string, x: number, z: number, rot: number, n: number?, garden: string }
+-- miasto R11: a quay set (Logic/TownGen/Quays): origin on the water's edge at the water level, local -Z to the water;
+-- each part ("pier", "stairs", "barge", "crane", "bollards") at x / z in that frame, turned `rot`
+export type QuayPart = { kind: string, x: number, z: number, rot: number }
+export type Quay = { id: string, x: number, z: number, rot: number, parts: { QuayPart } }
+-- miasto R11: a stairs up the town wall or a guard post against its inner face (Logic/TownGen/Structures): x, z on
+-- the wall's centre line, local +X along the wall, local +Z into the city
+export type WallStair = { id: string, kind: string, x: number, z: number, rot: number }
 export type Lamp = { id: string, kind: "post" | "rampLantern", x: number, z: number, rot: number? } -- W28: rot = arm toward the road
 export type Field = { id: string, crop: string, rows: number, seed: number, poly: { Vec2 } }
 export type OutsideRoad = {
@@ -145,6 +155,9 @@ export type City = {
 	retaining: { Retaining },
 	gardens: { Garden },
 	fillers: { Filler }?,
+	greens: { Green }?,
+	quays: { Quay }?,
+	wallStairs: { WallStair }?,
 	lamps: { Lamp },
 	outside: {
 		forestStart: number,

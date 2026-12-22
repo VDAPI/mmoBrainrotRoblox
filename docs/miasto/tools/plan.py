@@ -948,9 +948,87 @@ def mark_corners(lots):
 mark_corners(LOTS)
 
 
+# ---------------------------------------------------------------- quays (miasto R11, 2026-12-22)
+# The quay sets of art/zespol/miasto/nabrzeze v7 (owner 100/100; Data/Kit "prop:quay<Part>", Logic/TownGen/Quays): a
+# few places along the river in the walls, never on a bridge's end, a street or by an NPC. Each set is the art's
+# montage (build.py LAYOUT v7) in the set's frame: local +X along the bank, local -Z towards the water, the origin on
+# the water's edge at the water level. Its parts by the bank's height: the pier (its abutment 2.15 over the water) only
+# where the bank stands about 3 over it (a step down onto the abutment), the stairs (top step 4 over the water) where it
+# stands 3.6..5.2 (the stairs sit bank - 4 over the water). The pier and the stairs reach far into the water (18.6 and
+# 12.3): the pier only in the wide channels (40 and more). The quay wall loses its parapet along the set (the bollards
+# and the crane stand on its edge) and opens where the stairs and the pier's abutment meet the bank.
+QUAY_LAYOUT = dict(  # part: (x along the bank, z (-: water), turn) from the art's montage (lx = -X, lz = Y)
+    pier=(-15.0, -10.0, 0), stairs=(2.0, -5.5, 0), barge=(15.0, -6.6, 90), crane=(15.0, 1.6, 0),
+    bollards=(27.0, 1.4, 0))
+QUAY_SPAN = dict(pier=4.9, stairs=5.1, barge=7.0, crane=2.9, bollards=5.2)  # half extents along the bank
+QUAY_GAP = dict(pier=3.6, stairs=5.4)  # the quay wall opens this far either side of the part's middle
+QUAY_SPECS = [
+    dict(id="q1", at=(98, 14), parts=("barge", "crane", "bollards"),
+         note="east arm by the Rynek, between the Cloth and the Merchants' Bridge"),
+    dict(id="q2", at=(76, 322), parts=("pier", "barge", "crane", "bollards"),
+         note="the wide south channel's east bank below the Mill Bridge"),
+    dict(id="q3", at=(-30, -16), parts=("stairs", "barge", "bollards"),
+         note="the Isle's west promenade by the Cloth Hall"),
+    dict(id="q4", at=(40, -192), parts=("stairs", "barge", "crane", "bollards"),
+         note="the north channel's east bank by the Castle Bridge"),
+    dict(id="q5", at=(50, 378), parts=("stairs", "barge", "bollards"),
+         note="the south channel's west bank"),
+]
+
+
+def _quay_frame(x, z):
+    """The nearest point of the water's edge to (x, z) and the unit normal there towards the water."""
+    from shapely.ops import nearest_points
+    q = nearest_points(Point(x, z), WATER_POLY.boundary)[1]
+    d = 0.5
+    gx = water_metrics(q.x + d, q.y)[0] - water_metrics(q.x - d, q.y)[0]
+    gz = water_metrics(q.x, q.y + d)[0] - water_metrics(q.x, q.y - d)[0]
+    L = math.hypot(gx, gz)
+    return q.x, q.y, -gx / L, -gz / L
+
+
+def _quays():
+    out = []
+    for spec in QUAY_SPECS:
+        qx, qz, nx, nz = _quay_frame(*spec["at"])
+        rot = rot_for_front(nx, nz)
+        r = math.radians(rot)
+        ux, uz = math.cos(r), -math.sin(r)  # local +X
+        lo = min(QUAY_LAYOUT[k][0] - QUAY_SPAN[k] for k in spec["parts"])
+        hi = max(QUAY_LAYOUT[k][0] + QUAY_SPAN[k] for k in spec["parts"])
+        shift = -(lo + hi) / 2
+        parts = [dict(kind=k, x=round(QUAY_LAYOUT[k][0] + shift, 1), z=QUAY_LAYOUT[k][1], rot=QUAY_LAYOUT[k][2])
+                 for k in spec["parts"]]
+        bank = height_at(qx - nx * 5, qz - nz * 5)
+        out.append(dict(id=spec["id"], x=round(qx, 1), z=round(qz, 1), rot=rot, parts=parts, half=(hi - lo) / 2,
+                        bank=round(bank, 2), u=(ux, uz), n=(nx, nz), note=spec["note"]))
+    return out
+
+
+QUAYS = _quays()
+
+
+def quay_at(px, pz, reach=6.0):
+    """(top, open) for a quay wall sample on the water's edge at (px, pz) inside a quay set: open where the stairs or
+    the pier's abutment meet the bank, else the wall's top without the parapet; None outside every set."""
+    for q in QUAYS:
+        dx, dz = px - q["x"], pz - q["z"]
+        lx = dx * q["u"][0] + dz * q["u"][1]
+        lz = -(dx * q["n"][0] + dz * q["n"][1])
+        if abs(lx) > q["half"] + 2 or abs(lz) > reach:
+            continue
+        for p in q["parts"]:
+            gap = QUAY_GAP.get(p["kind"])
+            if gap and abs(lx - p["x"]) <= gap:
+                return "open"
+        return "low"
+    return None
+
+
 # ---------------------------------------------------------------- retaining walls, cliffs and quays (exported)
-def _merge_samples(samples, kind, max_len=24.0):
-    """samples: list of (x, z, top, bottom, parapet) along a line at ~2 stud spacing, None = gap."""
+def _merge_samples(samples, kind, max_len=24.0, split_flag=False):
+    """samples: list of (x, z, top, bottom, parapet) along a line at ~2 stud spacing, None = gap. `split_flag` (miasto
+    R11, the quays): a new wall where the parapet starts or stops (a quay set's low edge keeps its own top)."""
     segs = []
     run = []
 
@@ -974,6 +1052,10 @@ def _merge_samples(samples, kind, max_len=24.0):
         if s_ is None:
             flush()
         else:
+            if split_flag and run and run[-1][4] != s_[4]:
+                last = run[-1]
+                flush()
+                run.append((last[0], last[1], s_[2], s_[3], s_[4]))
             run.append(s_)
     flush()
     return segs
@@ -1095,11 +1177,17 @@ def compute_quays(city_inner):
                     samples.append(None)
                     continue
                 h_land = height_at(ox, oz)
-                if h_land - WATER["level"] > 1.0:
-                    samples.append((px_ - nx_ * 1.25, pz_ - nz_ * 1.25, h_land + 2.5, WATER["level"] - 1.5, True))
+                # miasto R11: no parapet along a quay set, open where its stairs and its pier meet the bank
+                quay = quay_at(px_, pz_)
+                if quay == "open":
+                    samples.append(None)
+                elif h_land - WATER["level"] > 1.0:
+                    low = quay == "low"
+                    samples.append((px_ - nx_ * 1.25, pz_ - nz_ * 1.25, h_land + (0.3 if low else 2.5),
+                                    WATER["level"] - 1.5, not low))
                 else:
                     samples.append(None)
-        walls += _merge_samples(samples, "retaining")
+        walls += _merge_samples(samples, "retaining", split_flag=True)
     return walls
 
 

@@ -1,15 +1,18 @@
 --!strict
 -- City building generator (S21): plan data in, Blueprints out. Pure and deterministic. See docs/miasto/MIASTO.md.
 
+local Kit = require("../Data/Kit")
 local Blueprint = require("@self/Blueprint")
 local Fill = require("@self/Fill")
 local Fillers = require("@self/Fillers")
 local Gardens = require("@self/Gardens")
+local Greens = require("@self/Greens")
 local Houses = require("@self/Houses")
 local Outside = require("@self/Outside")
 local Palette = require("@self/Palette")
 local Parts = require("@self/Parts")
 local Props = require("@self/Props")
+local Quays = require("@self/Quays")
 local Specials = require("@self/Specials")
 local Structures = require("@self/Structures")
 
@@ -19,11 +22,13 @@ TownGen.Blueprint = Blueprint
 TownGen.Fill = Fill
 TownGen.Fillers = Fillers
 TownGen.Gardens = Gardens
+TownGen.Greens = Greens
 TownGen.Houses = Houses
 TownGen.Outside = Outside
 TownGen.Palette = Palette
 TownGen.Parts = Parts
 TownGen.Props = Props
+TownGen.Quays = Quays
 TownGen.Specials = Specials
 TownGen.Structures = Structures
 
@@ -34,7 +39,7 @@ export type Build = Structures.Build
 export type Ground = Structures.Ground
 
 -- Every Build of the city in a fixed order: houses, walls (with towers and gatehouses), retaining walls, ramps,
--- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), outside. Server and client call it with the same plan and
+-- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), greens and quays (R11), outside. Server and client call it with the same plan and
 -- TownTerrain.heightAt and get identical lists (same names, same pieces), so the client can build the detail
 -- levels of what the server built as shell.
 function TownGen.all(city: any, ground: Ground): { Build }
@@ -48,7 +53,7 @@ function TownGen.all(city: any, ground: Ground): { Build }
 			table.insert(out, b)
 		end
 	end
-	for _, mod in { Specials, Props, Gardens, Fillers, Outside } :: { any } do
+	for _, mod in { Specials, Props, Gardens, Fillers, Greens, Quays, Outside } :: { any } do
 		for _, b in mod.all(city, ground) do
 			table.insert(out, b)
 		end
@@ -63,6 +68,12 @@ function TownGen.radius(build: Build): number
 	for _, piece in build.bp.pieces do
 		local p, size = piece.p, piece.size
 		r = math.max(r, math.sqrt(p[1] * p[1] + p[3] * p[3]) + math.max(size[1], size[2], size[3]) / 2)
+	end
+	-- miasto R11: a kit slot's model reaches past its pieces (a green without stand-in pieces has only its slot)
+	for _, slot in build.bp.kits do
+		local entry = Kit.slots[slot.key]
+		local extent = if entry then math.max(entry.size * slot.s, 6) else 6
+		r = math.max(r, math.sqrt(slot.p[1] * slot.p[1] + slot.p[3] * slot.p[3]) + extent)
 	end
 	return r
 end

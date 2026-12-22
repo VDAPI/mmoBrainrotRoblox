@@ -8285,3 +8285,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-18 miasto R10: zapełniacze na poziomie detail (klient), kolizja tylko z prostych brył generatora
   (`TownGen/Fillers.BODIES`, `Kit.KEEP_PIECES` „prop:fill”); pranie, ogródek i warsztat bez kolizji. Nazwy modeli jak
   w sztuce (`city_townhouse_*`, `city_fill_*`): `sort_imports` kieruje je do `Kit.city`; znacznik `__ref` niewidoczny.
+- 2026-12-22 miasto R11: nabrzeża (5 zestawów `city.quays`: pomost, schody, barka, żuraw, słupki; `plan.py QUAY_SPECS`)
+  przerywają mur oporowy brzegu albo go obniżają (`quay_at`), stoją poza mostami, drogami i NPC; przed importem proste
+  bryły generatora (`TownGen/Quays`, `Kit.KEEP_PIECES` „prop:quay”), po imporcie zostają jako kolizja.
+- 2026-12-22 miasto R11: schody na mur (5) i wartownie (4) przy licu muru od miasta (`extras.py WALL_STAIRS`, slot
+  `wall:stairs`/`wall:guard`): górny podest = chodnik muru kawałka za nim (`Structures.walkAt`), pod biegami niewidzialne
+  rampy (WedgePart) jako kolizja; kawałki muru przy schodach bez przypory.
+- 2026-12-22 miasto R11: zieleń ogrodów (44: 11 rzędów żywopłotu po 2–4 moduły 8 st. wzdłuż brzegu ogrodu od ulicy lub
+  placu, jabłonie/klomby/pergole przy kamienicach, grządki/kompost przy chatach) to detal klienta bez kolizji poza
+  żywopłotem i pniem; ogród nie sadzi nic w kołach `clear` (teraz też rzędy, płoty i ławki: `Gardens.prune`).

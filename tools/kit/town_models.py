@@ -39,6 +39,8 @@ mesh; Util/KitAssets paints the template by it). Models not passed keep their ro
 
 R10 (2026-12-18): the houses and fillers, e.g. `city_townhouse_3f=art/zespol/miasto/kamienice/v3.glb`,
 `city_fill_studnia=art/zespol/miasto/zapelniacze/v3.glb` (one GLB per root empty, out dir zespol/miasto/do_wgrania/miasto-R10).
+R11 (2026-12-22): the quays, greens and wall stairs, e.g. `city_quay_pier_01=art/zespol/miasto/nabrzeze/v7_pomost.glb`
+(one model per file; out dir zespol/miasto/do_wgrania/miasto-R11).
 """
 import math
 import os
@@ -1448,6 +1450,21 @@ KIT = {
     'city_corner_01': 'dom-patrycjusza v3.glb',
     **{'city_fill_%s' % k: 'zapelniacze v3.glb'
        for k in ('studnia', 'pranie', 'drewno', 'ogrodek', 'woz', 'golebnik', 'warsztat', 'kurnik')},
+    # miasto R11 (2026-12-22, owner 100/100): the quays (art miasto.nabrzeze v7), the gardens' greens (ogrody v5) and
+    # the stairs up the town wall with the guard post (baszta-schody v4), one GLB per model (each its own file)
+    'city_quay_pier_01': 'nabrzeze v7_pomost.glb',
+    'city_quay_stairs_01': 'nabrzeze v7_schody.glb',
+    'city_quay_barge_01': 'nabrzeze v7_lodz.glb',
+    'city_quay_crane_01': 'nabrzeze v7_zuraw.glb',
+    'city_quay_bollards_01': 'nabrzeze v7_slupki.glb',
+    'city_garden_hedge_01': 'ogrody v5_zywoplot.glb',
+    'city_garden_flowerbed_01': 'ogrody v5_klomb.glb',
+    'city_garden_pergola_01': 'ogrody v5_pergola.glb',
+    'city_garden_appletree_01': 'ogrody v5_drzewko.glb',
+    'city_garden_beds_01': 'ogrody v5_grzadki.glb',
+    'city_garden_compost_01': 'ogrody v5_kompost.glb',
+    'city_wallstairs_01': 'baszta-schody v4_schody.glb',
+    'city_wallguard_01': 'baszta-schody v4_wartownia.glb',
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
@@ -1470,6 +1487,25 @@ def kit_node(name, objs):
     if name.startswith('city_bridge_'):
         flip_lone_tiles(keep)
     return keep
+
+
+def double_thin(objs):
+    """miasto R11 (the gardens): a mesh of loose single sheets (the wicker strips of the beds, grass blades, flat
+    petals and leaves: at least 1.5 open edges per face) gets each face's back too; Roblox draws one side only and a
+    MeshPart's DoubleSided cannot be set by a script."""
+    for ob in objs:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        faces = list(bm.faces)
+        open_edges = sum(1 for e in bm.edges if e.is_boundary)
+        if faces and open_edges >= 1.5 * len(faces):
+            res = bmesh.ops.duplicate(bm, geom=faces)
+            back = [g for g in res['geom'] if isinstance(g, bmesh.types.BMFace)]
+            bmesh.ops.reverse_faces(bm, faces=back)
+            bm.to_mesh(ob.data)
+            print('DOUBLE', ob.name, len(faces))
+        bm.free()
 
 
 def flip_lone_tiles(objs):
@@ -1525,6 +1561,8 @@ def kit_models(pairs):
     out = kit_existing()
     for name, path in pairs:
         objs = kit_node(name, import_glb(path))
+        if name.startswith('city_garden_'):
+            double_thin(objs)
         colours = {}
         for ob in objs:
             colours.setdefault(base_name(ob.name.split('.')[0]), colour_of(ob))

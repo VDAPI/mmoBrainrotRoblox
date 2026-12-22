@@ -261,6 +261,7 @@ def _avoid():
     for m in P.MODELS:
         occ.append(m["core_poly"].buffer(FILL_REACH + 0.5))
         occ.append(m["box_poly"].buffer(2))
+        occ.append(m["grid_poly"].buffer(m["blend"] + 2))  # the model's own ground (not in height_at)
     for g in P.GATES:
         occ.append(Point(g["x"], g["z"]).buffer(30))
     for st in P.STREETS:
@@ -397,3 +398,351 @@ def fillers():
 from shapely.ops import nearest_points  # noqa: E402
 
 FILLERS = fillers()
+
+
+# ---------------------------------------------------------------- the stairs up the town wall (miasto R11, 2026-12-22)
+# art/zespol/miasto/baszta-schody v4 (owner 100/100; Data/Kit "wall:stairs" / "wall:guard", Logic/TownGen/Structures
+# wallStairs): a few switchback stairs with their turret up to the wall's walk and a few timber guard posts, all
+# against the wall's inner face (the model's wall face, Blender +Y, on it; the front to the city). A site stands on a
+# straight run of the wall away from its towers, gates and the river, on ground within WALL_LEVEL under the wall's
+# highest ground there (the wall's walk is 16.6 over that, the stairs' top landing 16.5 over their foot), off the
+# houses, streets, squares, models, water, fillers and quays. Each stairs gets a guard post on its turret's side where
+# that fits; the sites keep WALL_APART along the wall from each other.
+WALL_FACE = 3.0  # the wall's inner face off its centre line (Structures.WALL_THICK / 2)
+WALL_SITES = dict(stairs=dict(half=15.6, depth=16.4, front=4.0), guard=dict(half=7.5, depth=11.2, front=2.0))
+WALL_LEVEL = 1.0
+WALL_APART = 110
+WALL_STAIRS_MOST = 5
+WALL_GUARDS_MOST = 4
+
+
+def _wall_runs():
+    """The wall's straight runs as Structures.walls draws them: (a, b, u, n_in, towers at a / b) with local -Z out."""
+    n = len(P.WALL)
+    tower = []
+    for i, c in enumerate(P.WALL):
+        tower.append(all(math.hypot(g["x"] - c[0], g["z"] - c[1]) >= 30 for g in P.GATES))
+    runs = []
+    for i in range(n):
+        a, b = P.WALL[i], P.WALL[(i + 1) % n]
+        ta, tb = tower[i], tower[(i + 1) % n]
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if P.WALL_POLY.contains(Point(mx + uz * 8, mz - ux * 8)):
+            a, b, ta, tb = b, a, tb, ta
+            ux, uz = -ux, -uz
+        runs.append(dict(a=a, b=b, L=L, u=(ux, uz), n=(-uz, ux), rot=round(math.degrees(math.atan2(-uz, ux)), 3)))
+    return runs
+
+
+def _wall_rect(run, t, kind):
+    """The site's footprint (with its front's clearance) at `t` along the run."""
+    s = WALL_SITES[kind]
+    (ax, az), (ux, uz), (nx, nz) = run["a"], run["u"], run["n"]
+    cx, cz = ax + ux * t, az + uz * t
+    pts = []
+    for along, inn in ((-s["half"], WALL_FACE), (s["half"], WALL_FACE), (s["half"], WALL_FACE + s["depth"] + s["front"]),
+                       (-s["half"], WALL_FACE + s["depth"] + s["front"])):
+        pts.append((cx + ux * along + nx * inn, cz + uz * along + nz * inn))
+    return Polygon(pts), cx, cz
+
+
+def _wall_ok(run, t, kind, avoid):
+    s = WALL_SITES[kind]
+    (ax, az), (ux, uz), (nx, nz) = run["a"], run["u"], run["n"]
+    if t - s["half"] < 24 or t + s["half"] > run["L"] - 24:  # the corner towers (radius 7.5) and the turns
+        return None
+    rect, cx, cz = _wall_rect(run, t, kind)
+    if rect.intersects(avoid):
+        return None
+    # the wall's highest ground over the run round the site, and the ground under the footprint
+    wall_h = max(P.height_at(ax + ux * k, az + uz * k) for k in range(int(t - 26), int(t + 27), 2))
+    wall_lo = min(P.height_at(ax + ux * k, az + uz * k) for k in range(int(t - 26), int(t + 27), 2))
+    if wall_h - wall_lo > WALL_LEVEL:
+        return None
+    hs = []
+    for along in range(int(-s["half"]), int(s["half"]) + 1, 2):
+        for inn in range(int(WALL_FACE), int(WALL_FACE + s["depth"]) + 1, 2):
+            hs.append(P.height_at(cx + ux * along + nx * inn, cz + uz * along + nz * inn))
+    if max(hs) > wall_h + 0.2 or min(hs) < wall_h - WALL_LEVEL:
+        return None
+    return wall_h - min(hs)
+
+
+def wall_sites():
+    from free import occupied
+    avoid = occupied()
+    for g in P.GATES:
+        avoid = avoid.union(Point(g["x"], g["z"]).buffer(48))
+    for f in FILLERS:
+        avoid = avoid.union(Point(f["x"], f["z"]).buffer(9))
+    for q in P.QUAYS:
+        avoid = avoid.union(Point(q["x"], q["z"]).buffer(q["half"] + 10))
+    avoid = avoid.union(P.WATER_POLY.buffer(12))
+    runs = _wall_runs()
+    cands = []
+    for ri, run in enumerate(runs):
+        t = 0.0
+        while t <= run["L"]:
+            sc = _wall_ok(run, t, "stairs", avoid)
+            if sc is not None:
+                cands.append((sc, ri, t))
+            t += 2.0
+    cands.sort()
+    chosen = []
+
+    def pos(ri, t):
+        run = runs[ri]
+        return run["a"][0] + run["u"][0] * t, run["a"][1] + run["u"][1] * t
+
+    for sc, ri, t in cands:
+        if len([c for c in chosen if c["kind"] == "stairs"]) >= WALL_STAIRS_MOST:
+            break
+        x, z = pos(ri, t)
+        if any(math.hypot(x - c["x"], z - c["z"]) < WALL_APART for c in chosen):
+            continue
+        chosen.append(dict(kind="stairs", x=x, z=z, run=ri, t=t))
+        # its guard post on the turret's side (+X), 3 studs past the turret's end wall
+        tg = t + WALL_SITES["stairs"]["half"] + 3 + WALL_SITES["guard"]["half"]
+        if _wall_ok(runs[ri], tg, "guard", avoid) is not None:
+            gx, gz = pos(ri, tg)
+            chosen.append(dict(kind="guard", x=gx, z=gz, run=ri, t=tg))
+    # more guard posts on their own along the rest of the wall
+    gc = []
+    for ri, run in enumerate(runs):
+        t = 0.0
+        while t <= run["L"]:
+            sc = _wall_ok(run, t, "guard", avoid)
+            if sc is not None:
+                gc.append((sc, ri, t))
+            t += 2.0
+    gc.sort()
+    for sc, ri, t in gc:
+        if len([c for c in chosen if c["kind"] == "guard"]) >= WALL_GUARDS_MOST:
+            break
+        x, z = pos(ri, t)
+        if any(math.hypot(x - c["x"], z - c["z"]) < (WALL_APART if c["kind"] == "guard" else 60) for c in chosen):
+            continue
+        chosen.append(dict(kind="guard", x=x, z=z, run=ri, t=t))
+    out = []
+    for c in chosen:
+        run = runs[c["run"]]
+        out.append(dict(kind=c["kind"], x=round(c["x"], 2), z=round(c["z"], 2), rot=run["rot"]))
+    out.sort(key=lambda c: (c["kind"], c["x"], c["z"]))
+    for i, c in enumerate(out):
+        c["id"] = f"ws{i + 1:02d}"
+    return out
+
+
+WALL_STAIRS = wall_sites()
+
+
+# ---------------------------------------------------------------- the gardens' greens (miasto R11, 2026-12-22)
+# art/zespol/miasto/ogrody v5 (owner 100/100; Data/Kit "prop:green<Kind>", Logic/TownGen/Greens): owner "tylko
+# w sensownych miejscach". On the bare yards behind the houses and the empty corners under the wall, inside a garden,
+# off the streets, squares, water, models, houses, NPCs, wells, fillers, quays and the wall's stairs, on level ground:
+#   hedge: rows of 8-stud modules along a garden's edge that faces a street (the yard's boundary), in the town,
+#   pergola, flowerbed, appletree: behind and beside the townhouses (a burgher's or a patrician's house near),
+#   beds, compost: by the cottages of the outskirts (compost by a craftsman's house too).
+# Each green's ground (its sod plate) has a radius (GREEN_R); the garden's own planting keeps off it (`clear`).
+GREEN_R = dict(pergola=4.8, flowerbed=3.8, appletree=4.3, beds=5.6, compost=3.9)
+GREEN_KINDS = [  # (kind, the most, garden kinds, styles of the house near, the farthest it stands from it)
+    ("pergola", 5, ("backGarden", "formal", "herbs", "yard"), ("burgher", "patrician"), 16),
+    ("flowerbed", 7, ("backGarden", "formal", "herbs", "yard"), ("burgher", "patrician"), 18),
+    ("appletree", 8, ("backGarden", "orchard", "formal", "herbs", "yard"), ("burgher", "patrician"), 20),
+    ("beds", 7, ("meadow", "pasture", "orchard", "vegetables", "backGarden", "yard"), ("cottage",), 18),
+    ("compost", 6, ("meadow", "pasture", "orchard", "vegetables", "yard", "backGarden"), ("cottage", "craft"), 14),
+]
+GREEN_SAME = 55  # two of a kind
+GREEN_SLOPE = 0.8
+HEDGE = 8.0  # one module's length
+HEDGE_HALF = 2.5  # its sod's half depth
+HEDGE_ROWS = 14
+HEDGE_GARDENS = ("backGarden", "formal", "herbs", "yard", "orchard", "vegetables")
+
+
+def _green_avoid():
+    occ = [_lot_foot(l).buffer(1.0) for l in P.LOTS]
+    text, re = _city_points("npcExtra.luau")
+    for m in re.finditer(r"x = ([-\d.]+), z = ([-\d.]+)", text):
+        occ.append(Point(float(m.group(1)), float(m.group(2))).buffer(5))
+    for x, z, _ in P.NPCS.values():
+        occ.append(Point(x, z).buffer(5))
+    for wx, wz in P.WELLS:
+        occ.append(Point(wx, wz).buffer(6))
+    for m in P.MODELS:
+        occ.append(m["core_poly"].buffer(1))
+        occ.append(m["box_poly"].buffer(2))
+        occ.append(m["grid_poly"].buffer(m["blend"] + 2))  # the model's own ground (not in height_at)
+    for g in P.GATES:
+        occ.append(Point(g["x"], g["z"]).buffer(30))
+    for st in P.STREETS:
+        occ.append(P.street_poly(st, 1.5))
+    for sq in P.SQUARES:
+        occ.append(Polygon(sq["poly"]).buffer(1.5))
+    for v in P.PAVING:
+        if "pts" in v:
+            occ.append(LineString(v["pts"]).buffer(v["w"] / 2 + 1.5))
+    occ.append(P.WATER_POLY.buffer(P.WATER["bank"] + 2))
+    for f in FILLERS:
+        occ.append(Point(f["x"], f["z"]).buffer(FILL_REACH + 0.5))
+    for q in P.QUAYS:
+        occ.append(Point(q["x"], q["z"]).buffer(q["half"] + 8))
+    runs = _wall_runs()
+    for w in WALL_STAIRS:
+        run = min(runs, key=lambda r_: abs(r_["rot"] - w["rot"]) + LineString([r_["a"], r_["b"]]).distance(
+            Point(w["x"], w["z"])))
+        t = (w["x"] - run["a"][0]) * run["u"][0] + (w["z"] - run["a"][1]) * run["u"][1]
+        occ.append(_wall_rect(run, t, w["kind"])[0].buffer(1.5))
+    return unary_union(occ)
+
+
+def _level(x, z, r):
+    hs = [P.height_at(x, z)]
+    for k in range(8):
+        a = k * math.pi / 4
+        for rr in (r / 2, r):
+            hs.append(P.height_at(x + math.cos(a) * rr, z + math.sin(a) * rr))
+    return max(hs) - min(hs) <= GREEN_SLOPE
+
+
+def greens():
+    fr = random.Random(1122)
+    avoid = _green_avoid()
+    ways = _streets_line()
+    lots = [(l, _lot_foot(l)) for l in P.LOTS]
+    inner_wall = P.WALL_POLY.buffer(-12)
+    chosen = []
+
+    def front_rot(x, z):
+        p1, p2 = nearest_points(Point(x, z), ways)
+        dx, dz = p2.x - x, p2.y - z
+        return round(P.rot_for_front(dx, dz) / 5) * 5 % 360 if math.hypot(dx, dz) > 0.1 else 0
+
+    def apart(x, z, r, kind):
+        for c in chosen:
+            d = math.hypot(x - c["x"], z - c["z"])
+            if d < r + c["_r"] + 2 or (c["kind"] == kind and d < GREEN_SAME):
+                return False
+        return True
+
+    # hedges first: the long straight edges of the town's yards that face a street
+    rows = []
+    for gd in GARDENS:
+        if gd["kind"] not in HEDGE_GARDENS:
+            continue
+        poly = gd["_p"]
+        c = poly.representative_point()
+        if P.district_of(c.x, c.y)["style"] not in ("burgher", "patrician", "craft"):
+            continue
+        pts = list(poly.exterior.coords)
+        for i in range(len(pts) - 1):
+            (ax, az), (bx, bz) = pts[i], pts[i + 1]
+            L = math.hypot(bx - ax, bz - az)
+            n = min(4, int((L - 4) // HEDGE))
+            if n < 2:
+                continue
+            ux, uz = (bx - ax) / L, (bz - az) / L
+            nx, nz = -uz, ux  # into the garden?
+            mx, mz = (ax + bx) / 2, (az + bz) / 2
+            if not poly.contains(Point(mx + nx * 3, mz + nz * 3)):
+                nx, nz = -nx, -nz
+            if ways.distance(Point(mx - nx * 2, mz - nz * 2)) > 10:
+                continue  # an edge that does not face a street
+            cx, cz = mx + nx * (HEDGE_HALF + 0.3), mz + nz * (HEDGE_HALF + 0.3)
+            mods = [(cx + ux * HEDGE * (k - (n - 1) / 2), cz + uz * HEDGE * (k - (n - 1) / 2)) for k in range(n)]
+            row = LineString([(mods[0][0] - ux * 4, mods[0][1] - uz * 4), (mods[-1][0] + ux * 4, mods[-1][1] + uz * 4)])
+            if not poly.buffer(0.5).contains(row.buffer(HEDGE_HALF, cap_style=2)):
+                continue
+            if row.buffer(HEDGE_HALF + 0.5, cap_style=2).intersects(avoid) or not inner_wall.contains(row):
+                continue
+            hs = [P.height_at(x, z) for x, z in mods] + [P.height_at(x + ux * 4, z + uz * 4) for x, z in mods] + \
+                 [P.height_at(x - ux * 4, z - uz * 4) for x, z in mods]
+            if max(hs) - min(hs) > 1.2:
+                continue
+            rows.append((-n * HEDGE + fr.random(), dict(kind="hedge", x=cx, z=cz, n=n, garden=gd["id"],
+                                                         rot=round(P.rot_for_front(-nx, -nz)) % 360, _r=n * 4,
+                                                         _mods=mods)))
+    rows.sort(key=lambda t: t[0])
+    per_garden = {}
+    for _, row in rows:
+        if len([c for c in chosen if c["kind"] == "hedge"]) >= HEDGE_ROWS:
+            break
+        if per_garden.get(row["garden"], 0) >= 2:
+            continue
+        if any(math.hypot(row["x"] - c["x"], row["z"] - c["z"]) < 36 for c in chosen):
+            continue
+        chosen.append(row)
+        per_garden[row["garden"]] = per_garden.get(row["garden"], 0) + 1
+    hedge_zone = unary_union([LineString(c["_mods"]).buffer(HEDGE_HALF + 4.5, cap_style=1) for c in chosen]) \
+        if chosen else None
+    for kind, most, gkinds, styles, far in GREEN_KINDS:
+        r = GREEN_R[kind]
+        ranked = []
+        for gd in GARDENS:
+            if gd["kind"] not in gkinds:
+                continue
+            inner = gd["_p"].buffer(-r)
+            if inner.is_empty:
+                continue
+            inner = inner.difference(avoid.buffer(r))
+            if hedge_zone is not None:
+                inner = inner.difference(hedge_zone.buffer(r - 2))
+            if inner.is_empty:
+                continue
+            x0, z0, x1, z1 = inner.bounds
+            x = math.floor(x0 / 3) * 3
+            while x <= x1:
+                z = math.floor(z0 / 3) * 3
+                while z <= z1:
+                    pt = Point(x, z)
+                    if inner.contains(pt) and inner_wall.contains(pt):
+                        near = [foot.distance(pt) for l, foot in lots if l["style"] in styles]
+                        d = min(near) if near else 1e9
+                        town = any(foot.distance(pt) < 26 and l["style"] in ("burgher", "patrician")
+                                   for l, foot in lots)
+                        if d <= far and not (styles == ("cottage",) and town) and _level(x, z, r):
+                            ranked.append((d + fr.random() * 4, x, z, gd))
+                    z += 3
+                x += 3
+        ranked.sort(key=lambda t: t[0])
+        n = 0
+        for _, x, z, gd in ranked:
+            if n >= most:
+                break
+            if not apart(x, z, r, kind):
+                continue
+            chosen.append(dict(kind=kind, x=float(x), z=float(z), rot=front_rot(x, z), garden=gd["id"], _r=r))
+            n += 1
+    chosen.sort(key=lambda c: (c["kind"], c["x"], c["z"]))
+    for i, c in enumerate(chosen):
+        c["id"] = f"gr{i + 1:02d}"
+        c["x"], c["z"] = round(c["x"], 1), round(c["z"], 1)
+    # the gardens keep their own planting off the greens (Logic/TownGen/Gardens `clear`)
+    for gd in GARDENS:
+        cl = list(gd.get("clear") or [])
+        for c in chosen:
+            if c["kind"] == "hedge":
+                for mx, mz in c["_mods"]:
+                    if gd["_p"].distance(Point(mx, mz)) < 8:
+                        cl.append([round(mx, 1), round(mz, 1), 6.5])
+            elif gd["_p"].distance(Point(c["x"], c["z"])) < c["_r"] + 4:
+                cl.append([c["x"], c["z"], round(c["_r"] + 3.5, 1)])  # a yard's pieces reach 3 off their point
+        for w in WALL_STAIRS:
+            r_ = 13 if w["kind"] == "stairs" else 9
+            if gd["_p"].distance(Point(w["x"], w["z"])) < r_ + 20:
+                # three circles along the site, from the wall's face into the city
+                rr = math.radians(w["rot"])
+                ux, uz, nx, nz = math.cos(rr), -math.sin(rr), math.sin(rr), math.cos(rr)
+                half = WALL_SITES[w["kind"]]["half"]
+                for along in ((-half * 0.6, 0, half * 0.6) if w["kind"] == "stairs" else (-half * 0.4, half * 0.4)):
+                    inn = WALL_FACE + WALL_SITES[w["kind"]]["depth"] / 2
+                    cx, cz = w["x"] + ux * along + nx * inn, w["z"] + uz * along + nz * inn
+                    if gd["_p"].distance(Point(cx, cz)) < r_:
+                        cl.append([round(cx, 1), round(cz, 1), r_])
+        gd["clear"] = cl or None
+    return chosen
+
+
+GREENS = greens()

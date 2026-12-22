@@ -130,7 +130,14 @@ local function prepare(mapId: string)
 				counts[lod] += 1
 			end
 		end
-		if counts.detail + counts.fine + #build.bp.lights > 0 then
+		-- miasto R11: a kit slot on the client's levels with no detail piece of its own (a green, a guard post)
+		local slots = 0
+		for _, slot in build.bp.kits do
+			if slot.lod ~= "shell" then
+				slots += 1
+			end
+		end
+		if counts.detail + counts.fine + #build.bp.lights + slots > 0 then
 			table.insert(list, {
 				build = build :: any,
 				x = build.at.x,

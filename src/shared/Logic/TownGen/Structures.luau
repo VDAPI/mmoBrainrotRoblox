@@ -20,7 +20,7 @@ export type Build = {
 	name: string,
 	bp: BP,
 	at: { x: number, y: number, z: number, rot: number },
-	tag: string?, -- "wall", "tower", "gate", "retaining", "ramp", "bridge", "lamp"
+	tag: string?, -- "wall", "tower", "gate", "retaining", "ramp", "bridge", "lamp", "wallSite" (miasto R11)
 	gate: any?, -- gate data for gatehouses (portal attributes)
 }
 
@@ -87,8 +87,9 @@ local function wallPiece(
 	bz: number,
 	ground: Ground,
 	water: { bed: number, level: number }?,
-	kitLen: number?
-): Build
+	kitLen: number?,
+	bare: boolean?
+): (Build, number)
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 	local mx, mz = (ax + bx) / 2, (az + bz) / 2
 	local rot = rotOf((bx - ax) / len, (bz - az) / len)
@@ -146,8 +147,8 @@ local function wallPiece(
 		bp:box(0.5, 2.6, 0.3, x, top - 5, -T / 2 - 0.1, o(SLIT, "detail", { jitter = 0 }))
 	end
 	bp:box(len, 0.6, 0.5, 0, top - 8, -T / 2 - 0.2, o(WALL_CAP))
-	-- inner buttress and creeping ivy on the outside
-	if len > 14 then
+	-- inner buttress and creeping ivy on the outside (miasto R11: no buttress where stairs or a guard post stand)
+	if len > 14 and not bare then
 		local bh = top - lo - 3
 		bp:add("wedge", 2.6, bh, 3.4, 0, lo - 0.5 + bh / 2, T / 2 + 1.7, 0, 180, 0, o(WALL_STONE))
 	end
@@ -159,7 +160,7 @@ local function wallPiece(
 		local ih = bp.rng:float(4, 9)
 		bp:box(bp.rng:float(3, 7), ih, 0.3, bp.rng:float(-len / 3, len / 3), lo + ih / 2, -T / 2 - 0.15, o(iv, "fine"))
 	end
-	return { name = "Wall", bp = bp, at = { x = mx, y = 0, z = mz, rot = rot }, tag = "wall" }
+	return { name = "Wall", bp = bp, at = { x = mx, y = 0, z = mz, rot = rot }, tag = "wall" }, top
 end
 
 local function tower(x: number, z: number, ground: Ground, flag: boolean): Build
@@ -319,6 +320,120 @@ local function gatehouse(gate: any, ground: Ground): Build
 	}
 end
 
+-- miasto R11 (2026-12-22, art/zespol/miasto/baszta-schody v4, owner 100/100): a stairs up to the wall's walk (two
+-- flights round a mid landing, a turret on its outer corner) or a timber guard post against the wall's inner face
+-- (Data/Town city `wallStairs`, placed by docs/miasto/tools/extras.py WALL_STAIRS): one kit slot "wall:stairs" /
+-- "wall:guard" (Data/Kit, 1:1) on the client's detail level, the model's wall face (Blender +Y, `face` off its pivot)
+-- on the wall's inner face (WALL_THICK / 2 off the centre line), its front into the city. The generator's shell pieces
+-- are the stand-in while the model is not imported and its collision after (Kit.KEEP_PIECES "wall:"): ramps over the
+-- flights' step noses, the landings, the parapets and the turret. The stairs' top landing (`landing` along the wall,
+-- `rise` over the foot) meets the walk of the wall piece behind it (its top + 0.6, Structures.walkAt).
+Structures.WALL_SITE = table.freeze({
+	stairs = { half = 15.6, face = 8.09, key = "wall:stairs", landing = -11.87, rise = 16.5 },
+	guard = { half = 7.5, face = 5.53, key = "wall:guard", landing = 0, rise = 0 },
+}) :: { [string]: { half: number, face: number, key: string, landing: number, rise: number } }
+Structures.WALK = 0.6 -- the walk (the coping's top) over a wall piece's top
+
+local SITE_STONE: Swatch = { c = "#7A7266", m = "Slate" }
+local SITE_WOOD: Swatch = { c = "#5C4433", m = "WoodPlanks" }
+
+-- The walk's height (map y) behind a site's top landing: the dry wall piece nearest to it; nil without pieces.
+function Structures.walkAt(pieces: { { number } }, site: any): number?
+	local spec = Structures.WALL_SITE[site.kind]
+	local r = math.rad(site.rot)
+	local x, z = site.x + math.cos(r) * spec.landing, site.z - math.sin(r) * spec.landing
+	local best, top = math.huge, nil
+	for _, p in pieces do
+		local d = segDist(p[1], p[2], p[3], p[4], x, z)
+		if d < best then
+			best, top = d, p[5]
+		end
+	end
+	return if top and best < 4 then top + Structures.WALK else nil
+end
+
+-- The model's pivot (the footprint's middle at its foot) in the site's frame: (y, z) with x = 0.
+function Structures.sitePivot(site: any, walk: number?, ground: Ground): (number, number)
+	local spec = Structures.WALL_SITE[site.kind]
+	local oz = Structures.WALL_THICK / 2 + spec.face
+	local r = math.rad(site.rot)
+	local cx, cz = site.x + math.sin(r) * oz, site.z + math.cos(r) * oz
+	if site.kind == "stairs" then
+		return (walk or (ground(cx, cz) + Structures.WALL_HEIGHT + Structures.WALK)) - spec.rise, oz
+	end
+	return KitSeat.seat(ground, cx, cz, 5), oz
+end
+
+function Structures.wallSite(site: any, i: number, walk: number?, ground: Ground): Build
+	local spec = Structures.WALL_SITE[site.kind]
+	local bp = Blueprint.new(13000 + i)
+	local y, oz = Structures.sitePivot(site, walk, ground)
+	local stone = o(SITE_STONE, "shell", { q = true })
+	-- a box of the model (Blender units: x along the wall, y off the pivot to the wall's face at +face, z up)
+	local function m(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, opts: any?)
+		bp:box(x1 - x0, z1 - z0, y1 - y0, (x0 + x1) / 2, y + (z0 + z1) / 2, oz - (y0 + y1) / 2, opts or stone)
+	end
+	-- a ramp along x from zLow to zHigh, rising towards +x (`up` 1) or -x (-1), solid down to the foot
+	local function ramp(x0: number, x1: number, y0: number, y1: number, zLow: number, zHigh: number, up: number)
+		bp:add(
+			"wedge",
+			y1 - y0,
+			zHigh - zLow,
+			x1 - x0,
+			(x0 + x1) / 2,
+			y + (zLow + zHigh) / 2,
+			oz - (y0 + y1) / 2,
+			0,
+			up * 90,
+			0,
+			stone
+		)
+		if zLow > 0.05 then
+			m(x0, x1, y0, y1, 0, zLow)
+		end
+	end
+	bp:beginProp(spec.key, 0, y, oz, 1, "detail")
+	if site.kind == "stairs" then
+		-- flight 1 (outer lane) up to the mid landing (8.25), flight 2 (by the wall) back to the top landing (16.5)
+		ramp(-11.22, 3.18, -2.51, 2.49, 0, 8.25, 1)
+		m(3.18, 9.68, -2.51, 8.09, 0, 8.25)
+		ramp(-9.62, 4.78, 3.09, 8.09, 8.25, 16.5, -1)
+		m(-14.12, -9.62, 3.09, 8.09, 0, 16.5)
+		-- the separating parapet, the outer cheek, the mid landing's end wall, the top landing's end parapet
+		m(-14.92, 3.18, 2.49, 3.09, 0, 19.3)
+		m(-9.62, 9.68, -3.31, -2.51, 0, 11.05)
+		m(9.68, 10.48, -3.31, 8.09, 0, 11.05)
+		m(-14.92, -14.12, 2.49, 8.09, 0, 19.3)
+		-- the turret on the mid landing's outer corner (its stone drum to 17)
+		bp:add("cyl", 17, 7.2, 7.2, 9.88, y + 8.5, oz + 2.91, 0, 0, 90, stone)
+		-- the lantern by the store door under the top landing
+		bp:box(
+			0.6,
+			0.8,
+			0.6,
+			-9.4,
+			y + 5.2,
+			oz - 2.1,
+			{ c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" }
+		)
+		bp:light(-9.4, y + 5.2, oz - 1.4, "#FFBA6E", 16, 0.9, "lamp")
+	else
+		-- the plank floor, the three posts and the lean-to roof (only the floor collides)
+		m(-6.5, 6.5, -1.5, 5.53, 0, 0.4, o(SITE_WOOD, "shell", { q = true }))
+		for _, px in { -6.2, 0, 6.2 } do
+			m(px - 0.25, px + 0.25, -1.55, -1.05, 0.4, 7.6, o(SITE_WOOD, "shell", { col = false }))
+		end
+		m(-6.8, 6.8, -2.1, 5.53, 7.6, 8, o({ c = "#343B47", m = "Slate" }, "shell", { col = false }))
+	end
+	bp:endKit()
+	return {
+		name = `WallSite_{site.id}`,
+		bp = bp,
+		at = { x = site.x, y = 0, z = site.z, rot = site.rot },
+		tag = "wallSite",
+	}
+end
+
 -- Town wall: pieces of at most PIECE studs between the wall corners (shorter on a slope), a round tower on every
 -- corner away from the gates, gatehouses where the gates are and water gates where the river crosses the wall.
 function Structures.walls(city: any, ground: Ground): { Build }
@@ -338,6 +453,18 @@ function Structures.walls(city: any, ground: Ground): { Build }
 			j = i
 		end
 		return c
+	end
+	-- miasto R11: the wall's dry pieces { ax, az, bx, bz, top } (the stairs' walk) and the pieces with no buttress
+	-- (a stairs or a guard post of city.wallStairs stands against them)
+	local walkPieces: { { number } } = {}
+	local function bareAt(x: number, z: number): boolean
+		for _, site in city.wallStairs or {} do
+			local half = Structures.WALL_SITE[site.kind].half
+			if math.sqrt((x - site.x) ^ 2 + (z - site.z) ^ 2) < half + 2 then
+				return true
+			end
+		end
+		return false
 	end
 	-- which corners get a tower (none within TOWER_CLEAR of a gate: the gatehouse stands there)
 	local towerAt: { boolean } = {}
@@ -447,18 +574,21 @@ function Structures.walls(city: any, ground: Ground): { Build }
 				end
 				for _, r in runs do
 					local s0, s1 = r[1], r[2]
-					table.insert(
-						out,
-						wallPiece(
-							ax + ux * s0,
-							az + uz * s0,
-							ax + ux * s1,
-							az + uz * s1,
-							ground,
-							water,
-							s1 - s0 + 2 * Structures.OVERLAP
-						)
+					local pax, paz, pbx, pbz = ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1
+					local build, top = wallPiece(
+						pax,
+						paz,
+						pbx,
+						pbz,
+						ground,
+						water,
+						s1 - s0 + 2 * Structures.OVERLAP,
+						bareAt((pax + pbx) / 2, (paz + pbz) / 2)
 					)
+					table.insert(out, build)
+					if not water then
+						table.insert(walkPieces, { pax, paz, pbx, pbz, top })
+					end
 				end
 			end
 		end
@@ -467,6 +597,11 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		if towerAt[i] then
 			table.insert(out, tower(corner[1], corner[2], ground, i % 3 == 0))
 		end
+	end
+	-- miasto R11: the stairs up to the walk and the guard posts against the wall's inner face
+	local sites: { any } = city.wallStairs or {}
+	for i, site in sites do
+		table.insert(out, Structures.wallSite(site, i, Structures.walkAt(walkPieces, site), ground))
 	end
 	for _, gate in city.gates do
 		table.insert(out, gatehouse(gate, ground))

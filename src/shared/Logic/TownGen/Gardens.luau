@@ -473,6 +473,48 @@ local function meadow(c: Ctx, pasture: boolean)
 	end
 end
 
+-- miasto R11: the layouts that do not draw through scatter (rows, hedges, fences, benches) still keep off `clear`:
+-- a kit slot whose foot stands in a circle goes whole, a loose piece whose centre does goes alone.
+local function inClear(clear: { { number } }, x: number, z: number): boolean
+	for _, k in clear do
+		if (x - k[1]) ^ 2 + (z - k[2]) ^ 2 < k[3] * k[3] then
+			return true
+		end
+	end
+	return false
+end
+
+local function prune(bp: BP, clear: { { number } })
+	for i = #bp.kits, 1, -1 do
+		local p = bp.kits[i].p
+		if inClear(clear, p[1], p[3]) then
+			bp:dropKit(i)
+		end
+	end
+	local kept = {}
+	for _, piece in bp.pieces do
+		if piece.k == nil and inClear(clear, piece.p[1], piece.p[3]) then
+			if piece.lod == "shell" then
+				bp.shell -= 1
+			elseif piece.lod == "fine" then
+				bp.fine -= 1
+			else
+				bp.detail -= 1
+			end
+		else
+			table.insert(kept, piece)
+		end
+	end
+	bp.pieces = kept
+	local lights = {}
+	for _, l in bp.lights do
+		if not inClear(clear, l.p[1], l.p[3]) then
+			table.insert(lights, l)
+		end
+	end
+	bp.lights = lights
+end
+
 function Gardens.build(g: any, ground: Ground): Build
 	local cx, cz = Fill.centroid(g.poly)
 	local y0 = ground(cx, cz)
@@ -511,6 +553,9 @@ function Gardens.build(g: any, ground: Ground): Build
 	else
 		meadow(c, kind == "pasture")
 	end
+	if #clear > 0 then
+		prune(bp, clear)
+	end
 	if #bp.pieces == 0 then
 		-- narrow leftover strips: a few shrubs so no garden is bare
 		for i, p in scatter(c, bp.rng, 4.5, 1.4) do
@@ -526,7 +571,11 @@ end
 function Gardens.all(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	for _, g in city.gardens do
-		table.insert(out, Gardens.build(g, ground))
+		local b = Gardens.build(g, ground)
+		-- miasto R11: a sliver under the wall's stairs keeps nothing of its own (all of it `clear`)
+		if #b.bp.pieces > 0 then
+			table.insert(out, b)
+		end
 	end
 	return out
 end

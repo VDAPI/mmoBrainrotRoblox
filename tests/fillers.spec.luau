@@ -186,7 +186,8 @@ T.describe("City fillers (miasto R10)", function()
 			if not list then
 				continue
 			end
-			T.expect(g.clear ~= nil and #g.clear == #list).toBe(true)
+			-- (miasto R11: the greens and the wall's stairs add their own circles)
+			T.expect(g.clear ~= nil and #g.clear >= #list).toBe(true)
 			local b = TownGen.Gardens.build(g, TownTerrain.heightAt)
 			for _, p in b.bp.pieces do
 				local x, z = b.at.x + p.p[1], b.at.z + p.p[3]
