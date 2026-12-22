@@ -1,0 +1,14 @@
+{
+ "id": "miasto-R17",
+ "tytul": "Miasto R17: nowy mur miejski",
+ "obszar": "miasto",
+ "data": "2026-12-22",
+ "opis": "Zwykłe odcinki muru między basztami.",
+ "karty": [
+  {"id": "miasto.mur", "tytul": "Mur miejski", "wersja": "v2",
+   "opis": "Dwa odcinki muru układane losowo: prosty oraz z przyporą, łatanym kamieniem, niskim bluszczem i pochodnią. Od miasta drewniany ganek na wspornikach. Kamień jak w nowych basztach.",
+   "zmiana": "Dzisiejszy mur ma w blankach strzelnice, które wyglądają jak krzyże. Nowy ma zwykłe pionowe szczeliny. Po krytyku: równe blanki na łączeniach, zacieki jak plamy i niższy bluszcz.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R17/mur/v2_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: cały mur dookoła miasta, między basztami i bramami."}
+ ]
+}
