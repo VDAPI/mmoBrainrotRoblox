@@ -48,6 +48,7 @@ local REGIONS = {
 	{ "duskwood", "duskwood_den", "duskwood_barrow", "duskwood_cave" },
 	{ "ashen", "ashen_mine", "ashen_lair", "ashen_cave" },
 	{ "frostpeak", "frostpeak_grotto", "frostpeak_hold", "frostpeak_cave" },
+	{ "coast" }, -- Wybrzeże Mgieł (no caves yet)
 }
 
 export type ListProps = {

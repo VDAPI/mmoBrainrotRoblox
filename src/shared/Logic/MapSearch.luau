@@ -175,7 +175,7 @@ local function mapEntries(translate: Translate, out: { Entry })
 end
 
 local function areaEntries(translate: Translate, out: { Entry })
-	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak" } do
+	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak", "coast" } do
 		for _, area in AreaAdvice.sorted(mapId) do
 			local x, z = AreaAdvice.centre(area)
 			table.insert(out, {
@@ -230,7 +230,7 @@ end
 
 -- S134i: the Elite II hideouts: their name, the name of their Elite II and the word "hideout" lead to the middle.
 local function lairEntries(translate: Translate, out: { Entry })
-	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak" } do
+	for _, mapId in { "meadows", "duskwood", "ashen", "frostpeak", "coast" } do
 		for _, lair in (Areas.byMap[mapId].lairs or {}) :: { Areas.Lair } do
 			local def = Monsters.get(lair.elite2)
 			table.insert(out, {
