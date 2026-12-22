@@ -63,8 +63,9 @@ local WayDangers = {
 				{ at = { 6, 0.45 }, off = 0, kinds = { "snowLeopard" }, count = 4 },
 				-- on the carved stair
 				{ at = { 8, 0.5 }, off = 0, kinds = { "yeti", "snowLeopard" }, count = 4 },
-				-- the Schronisko: its giant and the yetis round the hut
-				{ at = { 11, 0.05 }, off = 5, kinds = { "frostGiant" }, count = 1, elite = true },
+				-- the Schronisko: its giant and the yetis round the hut; R12: the giant in the middle of the Giants'
+				-- Statues' summit plaza (Data/WorldModels giant_statues), off the plinths between the statues
+				{ at = { 11, 0.45 }, off = 0, kinds = { "frostGiant" }, count = 1, elite = true },
 				{ at = { 11, 0.4 }, off = 0, kinds = { "yeti" }, count = 4 },
 				-- over the descent
 				{ at = { 13, 0.5 }, off = 0, kinds = { "peakHarpy" }, count = 1, elite = true },

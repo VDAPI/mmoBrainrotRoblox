@@ -2775,3 +2775,396 @@ for _name, _spec in R10.items():
 for _name, _spec in R11.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ R12 models
+# R12 (2026-12-22 art, owner-accepted 100/100, wired 2026-12-22): the Giants' Statues on the top of Szlak Olbrzymów
+# (the pass's landmark), the Burnt Ruins (Ashen's burnt town, the ash imps' camp) and the Misty Crossroads (Duskwood's
+# crossroads). Built as R11 (one mesh per material); the collision from WPISY and the art's build scripts: the art's
+# own calls recorded (its crags, cairns and pines; the ruins' wall boxes as it builds them) and the crossroads' bowl
+# from its ground function.
+R12_MAT = {
+    # the giants' statues
+    'granit': 'Slate', 'granit2': 'Slate', 'granit3': 'Slate', 'twarz': 'Slate', 'stopnie': 'Cobblestone',
+    # the burnt ruins
+    'kraweznik': 'Cobblestone', 'patyna': 'Metal', 'plotno3': 'Fabric',
+    # the misty crossroads
+    'droga': 'Ground', 'droga2': 'Ground', 'plac': 'Ground', 'polana': 'Wood', 'malowane': 'Wood', 'mech_k': 'Grass',
+    'ryt': 'Slate', 'dziupla': 'SmoothPlastic', 'drewno2': 'Wood', 'gont': 'WoodPlanks', 'gont2': 'WoodPlanks',
+    'lisc3': 'Grass', 'lisc4': 'Grass', 'paproc': 'Grass', 'paproc2': 'Grass',
+}
+
+
+def record_calls(ns, names, run):
+    """Run the art's functions `run` (names in its namespace) with the art functions `names` wrapped to record their
+    arguments (and the art's current transform `XF`) before they build: {name: [(args, kwargs, XF)]}."""
+    calls = {n: [] for n in names}
+    saved = {n: ns[n] for n in names}
+
+    def wrap(n):
+        def f(*a, **k):
+            calls[n].append((a, k, ns['XF'].copy() if 'XF' in ns else None))
+            return saved[n](*a, **k)
+        return f
+    for n in names:
+        ns[n] = wrap(n)
+    for fn in run:
+        ns[fn]()
+    for n in names:
+        ns[n] = saved[n]
+    return calls
+
+
+def giants_collision(objs, spec):
+    """The statues by WPISY (posagi-olbrzymow/build.py GX, giant, cliffs, steps, bridge): the plinths, the robes and
+    torsos, the hammers and the lantern posts by the road; the crags they were carved from (the art's crag calls);
+    the fallen lintel's pieces, the broken third giant (plinth, robe and stumps, torso, head, its rocks); the cairns
+    (the art's), the summit table with its steps, the pines' trunks; the bridge's deck over the cleft and the
+    invisible rails beside it, the stair's wedge up from the pass's floor and low kerbs along the cleft's lips. The
+    summit plate itself is no collision: the pass's floor (Data/Terrain/Passes `levels`) and the pads carry it."""
+    ns = art_namespace(spec['art_build'])
+    GX = ns['GX']
+    out = []
+    for s in (-1, 1):
+        x0, x1 = sorted((s * (GX - 9.0), s * (GX + 17.0)))
+        out.append(box((x0, x1), (-12.0, 9.0), (-0.6, 3.0)))
+        out.append(cyl((s * GX, 0.3), 7.9, (3.0, 23.0)))
+        x0, x1 = sorted((s * (GX - 8.4), s * (GX + 8.4)))
+        out.append(box((x0, x1), (-4.8, 5.2), (23.0, 36.0)))
+        x0, x1 = sorted((s * (GX + 11.6 - 2.8), s * (GX + 11.6 + 2.8)))
+        out.append(box((x0, x1), (-10.6, 0.6), (3.0, 8.4)))
+        out.append(cyl((s * (GX + 11.6), -5.1), 1.4, (8.4, 20.0)))
+        out.append(cyl((s * (GX - 7.0), -13.6), 1.0, (-0.3, 4.4)))
+    rec = record_calls(ns, ['crag', 'cairn', 'pine'], ['cliffs', 'steps', 'summit', 'cairns', 'pines'])
+    for a, k, _ in rec['crag']:
+        _, c, w, d, h = a[:5]
+        lean = k.get('lean', a[6] if len(a) > 6 else (0.0, 0.0))
+        cx, cy = c[0] + lean[0] * 0.25, c[1] + lean[1] * 0.25
+        out.append(box((round(cx - w * 0.4, 2), round(cx + w * 0.4, 2)), (round(cy - d * 0.4, 2), round(cy + d * 0.4, 2)),
+                       (round(c[2] - 1.5, 1), round(c[2] + h * 0.85, 1))))
+    for a, k, _ in rec['cairn']:
+        x, y, h = a[:3]
+        z0 = k.get('z0', 0.0)
+        out.append(box((round(x - 0.3 * h, 2), round(x + 0.3 * h, 2)), (round(y - 0.3 * h, 2), round(y + 0.3 * h, 2)),
+                       (round(z0 - 0.5, 1), round(z0 + h * 0.95, 1))))
+    for a, k, _ in rec['pine']:
+        x, y, h = a[:3]
+        z0 = k.get('z0', 0.0)
+        out.append(cyl((round(x + 0.04 * h, 2), y), 1.0, (round(z0 - 0.5, 1), round(z0 + h * 0.45, 1))))
+    # the lintel's fallen middle (two pieces) beside the road
+    out.append(rotated_box(round(-15.0 - 0.7 * math.cos(0.42), 2), round(-23.0 - 0.7 * math.sin(0.42), 2), 4.9, 3.1,
+                           (0.0, 5.3), round(math.degrees(0.42), 1)))
+    out.append(rotated_box(-24.5, -17.0, 2.6, 3.0, (0.0, 3.8), round(math.degrees(1.3), 1)))
+    # the broken giant (-38, 40) turned 0.25: its plinth, robe and stumps, the hammer's head; its torso on the plaza
+    # (-50, 20) turned 1.2, the head by the road, the rocks round it
+    c, sn = math.cos(0.25), math.sin(0.25)
+
+    def bg(x, y):
+        return (round(-38.0 + x * c - y * sn, 2), round(40.0 + x * sn + y * c, 2))
+    p = bg(0.0, -0.5)
+    out.append(rotated_box(p[0], p[1], 10.0, 8.5, (-0.6, 3.0), round(math.degrees(0.25), 1)))
+    p = bg(0.0, 0.2)
+    out.append(cyl(p, 7.9, (3.0, 15.0)))
+    p = bg(12.9, -1.2)
+    out.append(rotated_box(p[0], p[1], 2.1, 4.8, (-0.4, 3.8), round(math.degrees(0.25), 1)))
+    c2, s2 = math.cos(1.2), math.sin(1.2)
+    out.append(rotated_box(round(-50.0 + 0.45 * c2, 2), round(20.0 + 0.45 * s2, 2), 9.1, 8.4, (0.0, 7.6),
+                           round(math.degrees(1.2), 1)))
+    out.append(cyl((-19.5, 24.0), 4.6, (0.0, 8.2)))
+    for (x, y, sz) in ((-50.0, 30.0, 2.6), (-27.0, 33.0, 2.0), (-46.0, 54.0, 2.3), (-29.0, 50.0, 1.6), (-52.0, 44.0, 1.5)):
+        out.append(cyl((x, y), round(sz * 1.3, 2), (0.0, round(sz + 0.3, 1))))
+    # the summit table (x 34..56, y 30..52, 3.2) with its steps from the west and the lanterns on it
+    out.append(box((34.0, 56.0), (30.0, 52.0), (-0.5, 3.2)))
+    out.append(ramp((30.8 - 5.0, 30.8 + 5.0), (41.0 - 3.2, 41.0 + 3.2), (0.0, 3.2), -0.5, -90.0))
+    for y in (34.0, 48.0):
+        out.append(cyl((35.6, y), 0.8, (3.0, 5.6)))
+    # the bridge's deck over the cleft (walked on: Placement.gate.deck), the invisible rails beside it, the cleft's
+    # lips past them (low kerbs), the stair's wedge (12 steps from -8.4 to the plate's 0)
+    out.append(box((-6.3, 6.3), (-49.2, -36.8), (-1.0, 0.05)))
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 7.0, sx * 7.6))
+        out.append(box((x0, x1), (-50.0, -36.0), (0.0, 5.0)))
+        x0, x1 = sorted((sx * 7.6, sx * 18.6))
+        out.append(box((x0, x1), (-38.4, -37.6), (-0.5, 1.6)))
+    out.append(ramp((-8.0, 8.0), (-70.0, -48.0), (-8.4, 0.0), -9.0))
+    return out
+
+
+def ruins_record(ns):
+    """The ruins' upright wall boxes as the art builds them (spalone-ruiny/build.py `box` recorded while the gate,
+    the walls, the houses, the town hall and the chimneys are built; rubble's tumbled blocks left out): world plan
+    rectangles { cx, cy, hx, hy, yaw (degrees), z0, z1 }, the chunks of one wall merged (tops within 1.2: the
+    lowest), the parts under 1.8 (plinths, sills under the knee, courses) and over 12 (out of reach) left out."""
+    raw = []
+    rubble0 = ns['rubble']
+    state = {'on': True}
+
+    def rubble(*a, **k):
+        state['on'] = False
+        try:
+            return rubble0(*a, **k)
+        finally:
+            state['on'] = True
+    ns['rubble'] = rubble
+    calls = []
+    box0 = ns['box']
+
+    def box_rec(m, c, s, rot=(0, 0, 0)):
+        if state['on']:
+            calls.append((m, c, s, rot, ns['XF'].copy()))
+        return box0(m, c, s, rot)
+    ns['box'], ns['rubble'] = box_rec, rubble
+    for fn in ('gate', 'walls', 'houses', 'town_hall', 'chimney_stack'):
+        ns[fn]()
+    ns['box'], ns['rubble'] = box0, rubble0
+    for m, c, s, rot, XF in calls:
+        if m not in ('kamien', 'kamien2', 'tynk', 'cegla', 'cegla2', 'sadza'):
+            continue
+        if abs(rot[0]) > 1e-6 or abs(rot[1]) > 1e-6:
+            continue  # tumbled blocks
+        M = XF @ ns['mtx'](c, rot)
+        if M[2][2] < 0.999:
+            continue
+        cz = M.translation.z
+        z0, z1 = cz - s[2] / 2, cz + s[2] / 2
+        if m == 'sadza' and z0 > 2.6:
+            continue  # soot over a wall
+        if z1 < 1.8 or z1 - max(z0, 0.0) < 1.4 or z0 > 12.0:
+            continue
+        if z0 < 2.6:
+            z0 = -0.5  # from the ground (a tower's body over its plinth, a wall's chunk)
+        yaw = math.degrees(math.atan2(M[1][0], M[0][0]))
+        hx, hy = s[0] / 2, s[1] / 2
+        if hy > hx:
+            hx, hy, yaw = hy, hx, yaw + 90.0
+        raw.append([M.translation.x, M.translation.y, hx, hy, yaw % 180.0, z0, min(z1, 14.0)])
+    # merge touching chunks along one line (one wall's run)
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(raw)):
+            a = raw[i]
+            if a is None:
+                continue
+            ua = (math.cos(math.radians(a[4])), math.sin(math.radians(a[4])))
+            for j in range(i + 1, len(raw)):
+                b = raw[j]
+                if b is None or abs(a[3] - b[3]) > 0.05 or abs(a[5] - b[5]) > 0.1 or abs(a[6] - b[6]) > 1.2:
+                    continue
+                dyaw = abs((a[4] - b[4] + 90.0) % 180.0 - 90.0)
+                if dyaw > 0.5:
+                    continue
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                along = dx * ua[0] + dy * ua[1]
+                side = -dx * ua[1] + dy * ua[0]
+                if abs(side) > 0.08 or abs(along) > a[2] + b[2] + 0.1:
+                    continue
+                lo = min(-a[2], along - b[2])
+                hi = max(a[2], along + b[2])
+                mid = (lo + hi) / 2
+                raw[i] = a = [a[0] + ua[0] * mid, a[1] + ua[1] * mid, (hi - lo) / 2, a[3], a[4], a[5], min(a[6], b[6])]
+                raw[j] = None
+                merged = True
+        raw = [r for r in raw if r is not None]
+    out = []
+    for cx, cy, hx, hy, yaw, z0, z1 in raw:
+        if hx < 0.4:
+            continue
+        out.append(rotated_box(round(cx, 2), round(cy, 2), round(hx, 2), round(hy, 2), (round(z0, 1), round(z1, 1)),
+                               round(yaw, 1)))
+    return out
+
+
+def burnt_ruins_collision(objs, spec):
+    """The burnt town by WPISY (spalone-ruiny/build.py): the walls, the gate's towers and jamb, the houses' and the
+    town hall's walls (their doors and breaches open), the belfry, the chimneys as the art builds them; the round
+    corner towers; the bridge's deck (its west half over the moat, the east half's ends) and parapets; the fountain's
+    rim (its cracked segment open) and the snapped column, the toppled bowl, the bell lying west of it, the stalls,
+    the cart and the well. The moat's floor is the terrain (its hole)."""
+    ns = art_namespace(spec['art_build'])
+    out = ruins_record(ns)
+    SW, SE, NE, NW = (-57.0, -50.0), (57.0, -50.0), (55.0, 52.0), (-57.0, 50.0)
+    for c, h in ((SW, 13.0), (SE, 7.0), (NW, 9.0)):
+        out.append(cyl(c, 5.2, (-0.5, h)))
+    out.append(cyl(NE, 5.2, (-0.5, 2.2)))
+    # the bridge (deck 0.35 + paving): the west half whole, the east half's two ends; the parapets
+    out += [box((-4.2, -0.2), (-65.0, -51.2), (-0.6, 0.45)), box((-0.2, 4.2), (-65.0, -62.0), (-0.6, 0.45)),
+            box((-0.2, 4.2), (-54.0, -51.2), (-0.6, 0.45)),
+            box((-4.4, -3.5), (-65.0, -59.5), (0.35, 1.65)), box((-4.4, -3.5), (-57.8, -51.2), (0.35, 1.65)),
+            box((3.5, 4.4), (-65.0, -62.5), (0.35, 1.65)), box((3.5, 4.4), (-53.8, -51.2), (0.35, 1.15))]
+    # the fountain: the rim's segments (the cracked one, k 3, open), the column's stump, the toppled bowl
+    for k in range(8):
+        if k == 3:
+            continue
+        a = k * math.pi / 4
+        out.append(rotated_box(round(6.0 * math.cos(a), 2), round(6.0 * math.sin(a), 2), 2.45, 0.5, (-0.4, 1.7),
+                               round(math.degrees(a + math.pi / 2) % 180.0, 1)))
+    out.append(cyl((0.0, 0.0), 1.6, (-0.4, 4.6)))
+    out.append(cyl((2.4, -1.6), 2.4, (-0.4, 1.6)))
+    out.append(cyl((-12.0, 6.0), 2.8, (-0.4, 5.2)))  # the bell on its side
+    # the stalls, the cart, the well
+    for (x, y, rz, hx, hy, h) in ((13.5, -10.0, 0.6, 2.8, 1.2, 2.3), (-14.5, -11.5, -0.7, 3.0, 1.8, 4.6),
+                                  (15.0, 9.0, 2.2, 3.0, 2.2, 1.9), (8.5, 17.0, 0.3, 2.4, 0.7, 3.0),
+                                  (-17.0, 14.5, 2.5, 2.8, 1.2, 2.3)):
+        out.append(rotated_box(x, y, hx, hy, (-0.2, h), round(math.degrees(rz), 1)))
+    out.append(cyl((21.0, -17.0), 2.5, (-0.4, 1.7)))
+    return out
+
+
+def crossroads_collision(objs, spec):
+    """The crossroads by WPISY (mglisty-rozstaj/build.py H, TX/TY, SHX/SHY): the bowl's ground over the pad (the
+    terrain 0.2 under its plaza) as columns over a 4-stud grid, each to the lowest of its cell's heights (rows of
+    columns within 0.6 merged), the terrace and the tree's mound with it; the signpost's plinth and totem, the
+    standing stones (by clusters, the fallen one too), the hearth, the stair's wedge up the terrace, the giant tree's
+    trunk, the shelter's floor, back and side walls and posts (open to the north), the well and its trough, the
+    lantern posts, the waystones and the rocks by clusters, the trees' trunks and the fallen log."""
+    ns = art_namespace(spec['art_build'])
+    H, RMAX, TX, TY, TERR = ns['H'], ns['RMAX'], ns['TX'], ns['TY'], ns['TERR']
+    step, tol = 4.0, 0.6
+    out = []
+    y = -RMAX - step
+    while y < RMAX:
+        row = []
+        x = -RMAX - step
+        while x < RMAX:
+            pts = [(x + u * step, y + v * step) for u, v in ((0.5, 0.5), (0, 0), (1, 0), (0, 1), (1, 1))]
+            if math.hypot(x + step / 2, y + step / 2) > RMAX - 1.0:
+                row.append(None)
+            else:
+                top = min(H(px, py) if math.hypot(px, py) <= RMAX else 0.0 for px, py in pts)
+                row.append((x, top) if top >= 0.5 else None)
+            x += step
+        i = 0
+        while i < len(row):
+            if row[i] is None:
+                i += 1
+                continue
+            j = i
+            while j + 1 < len(row) and row[j + 1] is not None and abs(row[j + 1][1] - row[i][1]) < tol:
+                j += 1
+            top = min(c_[1] for c_ in row[i:j + 1])
+            out.append(box((row[i][0], row[j][0] + step), (y, y + step), (-1.0, round(top, 1))))
+            i = j + 1
+        y += step
+    # the signpost: its plinth on the island and the totem over it
+    out.append(cyl((0.0, 0.0), 4.5, (-0.5, 2.7)))
+    out.append(cyl((0.0, 0.0), 1.2, (2.7, 29.0)))
+    # the ring of standing stones on the terrace (the hearth, the wall's stones and the steps left to their own)
+    steps_a = math.atan2(-TY, -TX)
+
+    def stones(px, py):
+        d = math.hypot(px - TX, py - TY)
+        off = abs((math.atan2(py - TY, px - TX) - steps_a + math.pi) % (2 * math.pi) - math.pi)
+        return 8.0 < d < 14.0 or (14.0 <= d < 22.0 and off > 0.6)
+    out += cluster_boxes(objs, {'names': ['rozstaj_krag'], 'gap': 0.4, 'min': 1.5, 'minh': 2.5, 'z0': TERR - 0.5,
+                                'region': stones})
+    out.append(cyl((TX, TY), 3.2, (TERR - 0.5, TERR + 0.8)))
+    u = (-TX / math.hypot(TX, TY), -TY / math.hypot(TX, TY))
+    sa = math.degrees(math.atan2(u[1], u[0]))
+    lo_d, hi_d = 22.6, 15.0
+    cx, cy = TX + u[0] * (lo_d + hi_d) / 2, TY + u[1] * (lo_d + hi_d) / 2
+    half = (lo_d - hi_d) / 2
+    # the wedge climbs towards the terrace (-u): its local +y points that way
+    out.append(ramp((round(cx - 3.2, 2), round(cx + 3.2, 2)), (round(cy - half, 2), round(cy + half, 2)), (0.0, TERR),
+                    -1.0, round(sa + 90.0, 1)))
+    # the giant tree's trunk on its mound
+    trx, try_ = ns['TRX'], ns['TRY']
+    out.append(cyl((trx, try_), 6.0, (-0.5, 30.0)))
+    # the shelter (11 x 7 at SHX, SHY; its open front +y): floor, back wall, the side walls (full at the back, low at
+    # the front), the posts
+    sx0, sy0 = ns['SHX'], ns['SHY']
+    fz = max(H(sx0 + dx, sy0 + dy) for dx in (-5.9, 0, 5.9) for dy in (-3.9, 0, 3.9)) + 0.35
+    out.append(box((round(sx0 - 5.9, 2), round(sx0 + 5.9, 2)), (round(sy0 - 3.9, 2), round(sy0 + 3.9, 2)),
+                   (-1.0, round(fz + 0.25, 2))))
+    out.append(box((round(sx0 - 5.5, 2), round(sx0 + 5.5, 2)), (round(sy0 - 3.5, 2), round(sy0 - 3.2, 2)),
+                   (round(fz, 2), round(fz + 4.6, 2))))
+    for s in (-1, 1):
+        x0, x1 = sorted((sx0 + s * 5.0, sx0 + s * 5.5))
+        out.append(box((round(x0, 2), round(x1, 2)), (round(sy0 - 3.5, 2), round(sy0 + 0.6, 2)),
+                       (round(fz, 2), round(fz + 4.4, 2))))
+        out.append(box((round(x0, 2), round(x1, 2)), (round(sy0 + 0.6, 2), round(sy0 + 3.5, 2)),
+                       (round(fz, 2), round(fz + 2.6, 2))))
+        out.append(cyl((round(sx0 + s * 5.2, 2), round(sy0 + 3.2, 2)), 0.4, (round(fz, 2), round(fz + 6.0, 2))))
+    # the well and its trough
+    out.append(cyl((-18.5, -33.0), 3.1, (-0.5, round(H(-18.5, -33.0) + 2.5, 1))))
+    out.append(rotated_box(-14.0, -35.6, 2.0, 0.8, (-0.5, round(H(-14.0, -35.6) + 1.0, 1)), round(math.degrees(0.5), 1)))
+    # the lantern posts (the shelter's by its corner)
+    for (x, y) in ((-17, 6.0), (-44, -14.5), (17, 4.5), (43, -1.0), (-5.5, 17), (19, 40), (0.5, -24), (-10.5, -52),
+                   (sx0 - 6.5, sy0 + 5.1)):
+        out.append(cyl((round(x, 2), round(y, 2)), 0.45, (-0.5, round(H(x, y) + 7.0, 1))))
+    out += cluster_boxes(objs, {'names': ['rozstaj_runy'], 'gap': 0.4, 'min': 1.0, 'minh': 1.0, 'z0': -0.5})
+    out += cluster_boxes(objs, {'names': ['rozstaj_skaly'], 'gap': 0.4, 'min': 2.0, 'minh': 1.2, 'z0': -0.5})
+    # the trees' trunks (firs, the old broadleaves, the dead snags) and the fallen log
+    for (x, y, h) in ((-58, 28, 22), (-62, -26, 20), (-40, -50, 19), (12, -63, 21), (44, -48, 18), (63, 6, 22),
+                      (56, 34, 19), (-30, 58, 21), (36, 58, 20), (-56, 46, 18), (2, 63, 17)):
+        out.append(cyl((x, y), 0.8, (-0.5, round(H(x, y) + h * 0.35, 1))))
+    for (x, y, h) in ((-46, -34, 15), (54, -24, 16), (-18, 58, 15), (60, 44, 14), (22, -58, 11), (-58, 4, 10),
+                      (40, 47, 9)):
+        out.append(cyl((x, y), 1.3, (-0.5, round(H(x, y) + h * 0.55, 1))))
+    a_, b_ = (37.0 - 6.6, -24.0 - 2.4), (37.0 + 6.6, -24.0 + 2.4)
+    out.append(seg_box(a_, b_, 1.2, (-0.5, round(max(H(*a_), H(*b_)) + 2.2, 1))))
+    return out
+
+
+R12 = {
+    # Szlak Olbrzymów's top (the pass's landmark between Duskwood and Frostpeak): two colossal giants carved from the
+    # cliff either side of the road, holding up the halves of a broken stone lintel (its middle fallen beside the
+    # road), a third giant shattered on the summit plaza, the crags they were cut from, six giants' cairns, the summit
+    # table with the tallest cairn, wind-bent pines; the carved stair's last flight and the plank bridge over the cleft
+    # before the plate. The origin is the road's middle between the giants at the plate's top, +y along the way.
+    'world_giant_statues_01': {
+        'art': 'posagi-olbrzymow/v01.glb', 'source': 'swiat.posagi-olbrzymow v01', 'prefix': 'posagi',
+        'art_build': 'posagi-olbrzymow/build.py',
+        'drop': ['world_giant_statues_01__ref'],
+        'mats': dict(R11_MAT, **R12_MAT),
+        'shadowless': ['posagi_ogien', 'posagi_lina'],
+        'lights': [lamp(p, 16, 1.0) for p in [(-10.0, -13.6, 4.2), (10.0, -13.6, 4.2), (-6.7, -49.6, 6.1),
+                                              (6.7, -49.6, 6.1), (-6.7, -36.4, 6.1), (6.7, -36.4, 6.1),
+                                              (35.6, 34.0, 6.2), (35.6, 48.0, 6.2)]],
+        'collide_fn': giants_collision,
+    },
+    # Spalone Pustkowia, the Burnt Ruins (ashen_burntruins, the ash imps' home): the burnt town's walls with their
+    # breaches and corner towers, the gate (its west tower whole, the east one a stump) over the dry moat and its
+    # half-fallen bridge, nine roofless house shells, the town hall with its arcade and empty belfry, the market square
+    # with the dry fountain, the cracked bell and the stalls, the lone chimneys; embers glowing in the cracks and the
+    # cellars. The origin is the square's middle at the ground's level, the gate at -y.
+    'world_burnt_ruins_01': {
+        'art': 'spalone-ruiny/v01.glb', 'source': 'swiat.spalone-ruiny v01', 'prefix': 'ruiny',
+        'art_build': 'spalone-ruiny/build.py',
+        'drop': ['world_burnt_ruins_01__ref'],
+        'mats': dict(R11_MAT, **R12_MAT),
+        'shadowless': ['ruiny_zar', 'ruiny_szczelina', 'ruiny_plotno', 'ruiny_plotno2', 'ruiny_plotno3', 'ruiny_lina'],
+        'lights': [fire(p, 12, 0.8, '#FF7A30') for p in [(-2.0, 1.5, 2.0), (38.8, -12.0, 1.4), (-43.8, -32.2, 1.6),
+                                                       (-39.2, 18.8, 1.6), (38.2, 10.2, 1.6), (15.8, -38.8, 1.6),
+                                                       (6.0, 38.5, 1.5)]] + [
+            fire(p, 10, 0.5, '#FF7A30') for p in [(-3.0, -38.0, 1.0), (12.0, 10.0, 1.0), (-14.0, -6.0, 1.0),
+                                                  (-30.0, 40.0, 1.4)]],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#3E3A3A'} for p in [(36.6, -12.0, 22.6), (47.0, 34.0, 14.2),
+                                                                      (0.0, 50.0, 15.7)]],
+        'collide_fn': burnt_ruins_collision,
+    },
+    # Mroczna Puszcza, the Misty Crossroads (duskwood_crossroads' landmark): the four roads meeting in a misty bowl
+    # in the forest, the owl-topped signpost totem on its island at the junction, the ring of standing stones on its
+    # terrace with the rune hearth, the giant old tree on its mound, the travellers' shelter and the well, lantern
+    # posts along the roads, waystones, rocks, firs and old trees on the bank, mushrooms and ferns. The origin is the
+    # totem's foot at the roads' level; the bowl's own ground over the terrain (the pad 0.2 under it).
+    'world_misty_crossroads_01': {
+        'art': 'mglisty-rozstaj/v01.glb', 'source': 'swiat.mglisty-rozstaj v01', 'prefix': 'rozstaj',
+        'art_build': 'mglisty-rozstaj/build.py',
+        'drop': ['world_misty_crossroads_01__ref'],
+        'mats': dict(R11_MAT, **R12_MAT),
+        'shadowless': ['rozstaj_ogien', 'rozstaj_plomien', 'rozstaj_plomien2', 'rozstaj_runa', 'rozstaj_grzyb_sw',
+                       'rozstaj_oczy', 'rozstaj_lina'],
+        'lights': [lamp(p, 16, 1.0) for p in [(-17.0, 6.0, 7.2), (-44.0, -14.5, 7.3), (17.0, 4.5, 7.3), (43.0, -1.0, 7.2),
+                                              (-5.5, 17.0, 7.3), (19.0, 40.0, 7.4), (0.5, -24.0, 7.2),
+                                              (-10.5, -52.0, 7.6)]] + [
+            lamp(p, 10, 0.8) for p in [(-38.5, -15.4, 7.2), (-33.0, -23.4, 5.5)]] + [
+            lamp(p, 8, 0.6) for p in [(2.9, 2.5, 2.4), (0.7, -3.8, 2.4)]] + [
+            light((34.0, 30.0, 4.2), 8, 0.5, '#8FE0D0', lamp=False)],
+        'collide_fn': crossroads_collision,
+    },
+}
+
+for _name, _spec in R12.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)

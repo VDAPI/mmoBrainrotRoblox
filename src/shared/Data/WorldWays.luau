@@ -206,7 +206,7 @@ local WorldWays: { Way } = {
 			{ 70, -2912 },
 			{ 40, -3000 },
 			{ -10, -3060 },
-			{ -30, -3130 },
+			{ -35, -3130 }, -- R12: on the line 10 -> 12 (the Giants' Statues stand straight along it, Data/WorldModels)
 			{ -60, -3200 },
 			{ -70, -3290 },
 			{ -80, -3372 },

@@ -255,7 +255,6 @@ local SPORES = s("eerie forest drone loop (low hum, magical, unsettling)", 0.25,
 local CULT_CHANT = s("cult chanting night loop (low voices, ritual)", 0.35)
 local CULT_DAY = s("forest clearing camp loop (wind, distant voices, fire)", 0.3)
 local MIST_WIND = s("misty moor wind loop (soft, hollow, eerie)", 0.4, IDS.GODS_WIND)
-local GALLOWS = s("rope creaking loop (gallows, slow sway)", 0.3, IDS.TIMBERS)
 local SWAMP_DAY = s("swamp ambience day loop (bubbles, insects, frogs)", 0.45, IDS.JUNGLE_INSECTS)
 local SWAMP_NIGHT = s("swamp night loop (frogs croaking, bubbling, insects)", 0.45, IDS.CREEK_NIGHT)
 local TROLL_GRUNTS = s("troll grunts distant loop (deep growls, camp)", 0.3, IDS.MONSTER_GEL)
@@ -325,7 +324,7 @@ local DUSKWOOD_AREAS: { [string]: Mood } = {
 		saturation = -0.12,
 		haze = 1.2,
 		density = 0.06,
-		sounds = { day = { MIST_WIND }, night = { MIST_WIND, GALLOWS } },
+		sounds = { day = { MIST_WIND }, night = { MIST_WIND } }, -- R12: no gallows' rope any more (the misty crossroads)
 	},
 	-- green-brown
 	duskwood_swamp = {
@@ -1100,7 +1099,6 @@ local points: { [string]: { Point } } = {
 			sound = s("cult chanting night loop (low voices, ritual)", 0.35),
 			night = true,
 		},
-		{ x = 300, z = -82, radius = 40, sound = s("rope creaking loop (gallows, slow sway)", 0.3) },
 		{ x = 4, z = -586, radius = 120, sound = s("single distant church bell toll loop (long gaps, eerie)", 0.3) },
 		{ x = 702, z = 612, radius = 90, sound = s("big cauldron bubbling loop (thick, slow)", 0.4, IDS.LAB_BUBBLE) },
 		{ x = -66, z = 122, radius = 60, sound = s("bubbling cauldron loop (small, magical)", 0.4, IDS.LAB_BUBBLE) },

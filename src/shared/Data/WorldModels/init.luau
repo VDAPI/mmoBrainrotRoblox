@@ -90,6 +90,21 @@
 --     river (a rect hole keeps the terrain open, the river's lava on), the hall north, the courtyard south; the road to
 --     the ruins runs through it over its bridge (`throughRoad`), which stands for the crossing's stone bridge; the
 --     golems' first home in the courtyard.
+-- R12 (2026-12-22, owner-accepted 100/100):
+--   * the Giants' Statues (role "pass"): the top of Szlak Olbrzymów at its point 11 (straightened onto the line 10 ->
+--     12), the road between the two giants through the gate of their plinths; the pass's hollow as wide as the summit
+--     plate and its floor level with it (Data/Terrain/Passes `levels`), the Schronisko past the plate, the frost giant
+--     Elite on the summit plaza (Data/WayDangers); the cleft under the bridge and the stair's flight are holes in the
+--     terrain, the bridge's deck and the stair's wedge walked floors (`deck`);
+--   * the Burnt Ruins (role "camp", ashen_burntruins): the burnt town round the square (site ruinsSquare), the gate
+--     and the moat's bridge south-south-west to the road from the lava forge (the road through the gate to the
+--     square's kerb, `throughRoad`; site ruinsGate at the bridge's foot), the moat a hole in the terrain; stands for
+--     the generated gate, square and the two houses under its walls; the imps' camp group on the market's south half;
+--   * the Misty Crossroads (role "landmark"): Duskwood's junction moved onto the totem's foot (364, -30), the main road
+--     and the village road through its bowl (`throughRoads`), its ground over the terrain (the pad 0.2 under its
+--     plaza) as walked floors (`deck`); the way shrine's site on the stone ring's terrace (Jorund between the hearth
+--     and the stones), the warden before the shelter; stands for the shrine, the crooked signpost and the gallows
+--     (gone with its site: nothing shaped like a gallows).
 
 local Types = require("@self/Types")
 
@@ -135,6 +150,9 @@ local GEO: { [string]: Geo } = {
 	world_mammoth_graveyard_01 = require("@self/Models/world_mammoth_graveyard_01") :: any,
 	world_desert_tombs_01 = require("@self/Models/world_desert_tombs_01") :: any,
 	world_lava_forge_01 = require("@self/Models/world_lava_forge_01") :: any,
+	world_giant_statues_01 = require("@self/Models/world_giant_statues_01") :: any,
+	world_burnt_ruins_01 = require("@self/Models/world_burnt_ruins_01") :: any,
+	world_misty_crossroads_01 = require("@self/Models/world_misty_crossroads_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -902,6 +920,94 @@ table.insert(PLACEMENTS, {
 		gate = { 0, -40 },
 		door = { 0, -66 },
 	},
+})
+
+-- R12 (owner-accepted 100/100): the Giants' Statues on Szlak Olbrzymów's top (role "pass"), the Burnt Ruins in
+-- Ashen (role "camp") and the Misty Crossroads in Duskwood (role "landmark").
+table.insert(PLACEMENTS, {
+	id = "giant_statues",
+	model = "world_giant_statues_01",
+	map = "frostpeak",
+	role = "pass",
+	-- the road's middle between the giants at point 11 (80 over the sea, the summit plate's top), +y along the way
+	-- towards the Frost Peaks (Data/WorldWays: point 11 on the line 10 -> 12, the giants straight along it)
+	way = { id = "szlak_olbrzymow", at = { 11, 0 } },
+	ground = { samples = { { 0, 0 }, { -4, 0 }, { 4, 0 } }, sink = 0.2 },
+	-- the snow level with the plate's top (its sloping sides buried; the pass's floor is level there already,
+	-- Data/Terrain/Passes `levels`)
+	pads = {
+		{ x = 0, y = 14, rIn = 50, rOut = 58, h = -0.2, material = "Snow" },
+		{ x = -44, y = -22, rIn = 20, rOut = 26, h = -0.2, material = "Snow" },
+		{ x = 44, y = -22, rIn = 20, rOut = 26, h = -0.2, material = "Snow" },
+		{ x = -44, y = 46, rIn = 22, rOut = 28, h = -0.2, material = "Snow" },
+		{ x = 44, y = 46, rIn = 22, rOut = 28, h = -0.2, material = "Snow" },
+	},
+	-- the stair's flight (12 steps from -8.4) and the cleft under the bridge (its snowy floor at -16.5)
+	holes = {
+		{ x = 0, y = -59, rx = 11, ry = 11, depth = 8.8, rect = true },
+		{ x = 0, y = -43, rx = 18, ry = 5, depth = 16.8, rect = true },
+	},
+	persistent = false,
+	-- the road between the plinths (x -8..8), the robes and the torsos over it; the bridge's deck and the stair's
+	-- wedge are its floor
+	gate = { width = 14, height = 30 },
+	deck = 0.1,
+})
+
+table.insert(PLACEMENTS, {
+	id = "burnt_ruins",
+	model = "world_burnt_ruins_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = 0, z = 600 }, -- Data/Areas/ashen sites.ruinsSquare: the market's middle (the dry fountain)
+	rot = 11, -- the gate (Blender -Y) south-south-west down the road from the lava forge's bridge
+	ground = {
+		samples = { { 0, 0 }, { -45, -40 }, { 45, -40 }, { -45, 40 }, { 45, 40 }, { 0, -70 } },
+		sink = 0.2,
+	},
+	-- the terrain's flat (Data/Terrain/ashen; a pad would reach into the chimney alley's circle east of the walls)
+	pads = {},
+	-- the dry moat before the south wall (its straight part and its round ends; the model's own banks and floor)
+	holes = {
+		{ x = 0, y = -58, rx = 60, ry = 5.6, depth = 3.7, rect = true },
+		{ x = -60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 },
+		{ x = 60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 },
+	},
+	clear = 96,
+	persistent = false,
+	-- Logic/AshenGen/Ruins: the gate, the square with its fountain, the two houses under the walls; Details: the
+	-- child's cart (it would stand in the model's collapsed stall)
+	replacesBuilds = { "ruinsGate", "ruinsSquare", "BurntHouse_1", "BurntHouse_4", "Detail_ChildCart" },
+	throughRoad = 9,
+	sites = { "ruinsGate", "ruinsSquare" },
+	camp = {
+		area = "ashen_burntruins",
+		kind = "fireImp",
+		plaza = { { 0, -14, 9 } }, -- the market's south half between the fountain and the main street
+		gate = { 0, -50 },
+		door = { 0, -70 },
+	},
+})
+
+table.insert(PLACEMENTS, {
+	id = "misty_crossroads",
+	model = "world_misty_crossroads_01",
+	map = "duskwood",
+	role = "landmark",
+	at = { x = 364, z = -30 }, -- the roads' junction (Data/Areas/duskwood): the totem's foot
+	rot = 180, -- Blender +Y north: the village road out of its north mouth, the main road west and east
+	ground = { samples = { { 0, 0 }, { 0, -40 }, { -40, 0 }, { 40, 0 }, { 0, 40 } }, sink = 0.2 },
+	-- the terrain 0.2 under the bowl's plaza (its bank, terrace and mound over it are collision: `deck`); out to the
+	-- bowl's edge, short of the Black Stream's banks north of it
+	pads = { { x = 0, y = 0, rIn = 62, rOut = 70, h = -0.2, material = "Ground" } },
+	clear = 72,
+	persistent = false,
+	-- Logic/DuskwoodGen/Crossroads: the way shrine and the crooked signpost (the gallows went with its site)
+	replacesBuilds = { "wayShrine", "CrookedSign" },
+	sites = { "wayShrine" },
+	spots = { "jorund", "warden" },
+	throughRoads = { 1, 4 },
+	deck = 3.5,
 })
 
 return table.freeze({

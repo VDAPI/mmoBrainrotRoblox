@@ -7,6 +7,7 @@
 -- R06: the field watchtower at the three field watch sites (its own checks: tests/fieldwatch.spec).
 -- R08: the five monster camps at their hunting grounds: standing for the generators' camps, the camp group in the
 -- open plaza, the way in from the gate to a road, the roaming groups' avoid circles over their walls.
+-- R12: the giants' statues on Szlak Olbrzymów's top, the burnt ruins, the misty crossroads (their own block below).
 
 local Areas = require("../src/shared/Data/Areas")
 local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
@@ -103,11 +104,28 @@ local function inside(pts: { { number } }, x: number, z: number): boolean
 end
 
 -- Does a world point keep `gap` studs off the placement's collision (outside every piece, `gap` from its outline)?
+-- R12: the pieces of a placement's walked floors (top at most its `deck` over the base) are stood on, not walls.
 local function offCollision(entry: any, x: number, z: number, gap: number): boolean
+	local deck = entry.placement.deck
 	for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		if deck and piece.z[2] <= deck then
+			continue
+		end
 		if inside(piece.pts, x, z) then
 			return false
 		end
+		if deck then
+			local pts = piece.pts
+			for i = 1, #pts do
+				local a, b = pts[i], pts[i % #pts + 1]
+				if TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z) < gap then
+					return false
+				end
+			end
+		end
+	end
+	if deck then
+		return true
 	end
 	for _, pt in outline(entry, false) do
 		if math.sqrt((pt[1] - x) ^ 2 + (pt[2] - z) ^ 2) < gap then
@@ -133,14 +151,14 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are thirty-eight, each with its generated model, and none with the open world off", function()
+	it("are forty-one, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
 		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
 		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags; R11: the cape's lighthouse, the mammoth
-		-- graveyard, the desert tombs, the lava forge
-		expect(#WorldModelsData.placements).toBe(38)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4)
+		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads
+		expect(#WorldModelsData.placements).toBe(41)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -229,8 +247,9 @@ describe("World models: placements", function()
 			end
 			local sites = (data.sites or {}) :: { [string]: any }
 			local function ownCircle(c: any): boolean
-				-- R08: a camp's own circle over its walls (the orcs' camp: its middle)
-				if p.camp and math.abs(c.x - (entry.place.x - ox)) < 1 and math.abs(c.z - (entry.place.z - oz)) < 1 then
+				-- R08: a camp's own circle over its walls (the orcs' camp: its middle); R12: a landmark's too (the misty
+				-- crossroads' bowl round its totem)
+				if math.abs(c.x - (entry.place.x - ox)) < 1 and math.abs(c.z - (entry.place.z - oz)) < 1 then
 					return true
 				end
 				for name in own do
@@ -251,8 +270,10 @@ describe("World models: placements", function()
 			for _, pt in outline(entry, true) do
 				local x, z = pt[1] - ox, pt[2] - oz
 				for i, road in data.roads do
-					-- R11: a road through the model on its own walk (the lava forge's bridge; the R11 block walks it)
-					expect(i == p.throughRoad or flatDist(road.points, x, z) > road.width / 2 + 2).toBe(true)
+					-- R11: a road through the model on its own walk (the lava forge's bridge; the R11 block walks it);
+					-- R12: the burnt ruins' gate, the misty crossroads' two roads (the R12 block walks them)
+					local through = i == p.throughRoad or table.find(p.throughRoads or {}, i) ~= nil
+					expect(through or flatDist(road.points, x, z) > road.width / 2 + 2).toBe(true)
 				end
 				for _, c in data.avoid do
 					expect(ownCircle(c) or math.sqrt((c.x - x) ^ 2 + (c.z - z) ^ 2) > c.r).toBe(true)
@@ -380,6 +401,10 @@ describe("World models: placements", function()
 				return p.way ~= nil or (hi > -16 and lo < 14)
 			end
 			for _, c in entry.geo.collide do
+				-- R12: the walked floors under the passage (the giants' bridge deck and stair: `deck`)
+				if p.deck and math.max(c.z[1], c.z[2]) <= p.deck then
+					continue
+				end
 				local ylo, yhi =
 					if c.kind == "cyl" then c.c[2] - c.r else math.min(c.y[1], c.y[2]),
 					if c.kind == "cyl" then c.c[2] + c.r else math.max(c.y[1], c.y[2])
@@ -422,7 +447,7 @@ describe("World models: placements", function()
 				expect(math.abs(bx) < gate.width / 2 - 2).toBe(true)
 			end
 		end
-		expect(gates).toBe(2 + 5 + 1)
+		expect(gates).toBe(2 + 5 + 1 + 1) -- R12: the giants' statues on Szlak Olbrzymów
 	end)
 
 	it("let players walk the ford: the burnt bridge beside it, its timbers' placeholders replaced", function()
@@ -454,8 +479,8 @@ describe("World models: placements", function()
 		-- R09: the fisher's haven
 		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1)
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
-		-- R09: the haunted ruins
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1)
+		-- R09: the haunted ruins, R12: the misty crossroads
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -660,7 +685,8 @@ describe("World models: R08 monster camps", function()
 	-- the camp groups standing in a camp's plaza (Ashen's packs at their home: Logic/AshenGen/Grounds; R10: the crags'
 	-- five packs over four homes, two at the first, as the warcamp's; R11: the Golem Fields' five packs likewise at the
 	-- lava forge)
-	local CAMP_HOME: { [string]: number } = { orc_camp = 2, wyvern_crags = 2, lava_forge = 2 }
+	-- R12: the Burnt Ruins' four packs over three homes likewise at the burnt ruins
+	local CAMP_HOME: { [string]: number } = { orc_camp = 2, wyvern_crags = 2, lava_forge = 2, burnt_ruins = 2 }
 	local camps: { any } = {}
 	for _, entry in active do
 		if entry.placement.role == "camp" then
@@ -717,10 +743,10 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand fourteen camps at their hunting grounds, each for its generator's camp", function()
+	it("stand fifteen camps at their hunting grounds, each for its generator's camp", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
-		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge
-		expect(#camps).toBe(14)
+		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins
+		expect(#camps).toBe(15)
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -1626,3 +1652,261 @@ describe(
 		end)
 	end
 )
+
+describe("World models: R12 (the giants' statues, the burnt ruins, the misty crossroads)", function()
+	local PassTerrain = require("../src/shared/Logic/PassTerrain")
+	local Passes = require("../src/shared/Data/Terrain/Passes")
+	local WayDangers = require("../src/shared/Data/WayDangers")
+	local byId: { [string]: any } = {}
+	for _, entry in active do
+		byId[entry.placement.id] = entry
+	end
+	local IDS = { "giant_statues", "burnt_ruins", "misty_crossroads" }
+
+	-- The least distance from a world point to the placement's collision rising over 3 studs from under 7 and over its
+	-- walked floors (`deck`) (0 inside).
+	local function wallGap(entry: any, x: number, z: number): number
+		local best = math.huge
+		local deck = entry.placement.deck or -math.huge
+		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+			if piece.z[2] > 3 and piece.z[1] < 7 and piece.z[2] > deck then
+				if inside(piece.pts, x, z) then
+					return 0
+				end
+				local pts = piece.pts
+				for i = 1, #pts do
+					local a, b = pts[i], pts[i % #pts + 1]
+					best = math.min(best, (TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)))
+				end
+			end
+		end
+		return best
+	end
+
+	-- Every stud of a region's road inside the model's bowl or walls (Blender radius `r`), as world points with their
+	-- Blender points.
+	local function roadInside(entry: any, road: any, r: number): { { number } }
+		local ox, oz = squareOf(entry.placement.map)
+		local pts = roadLine(road, ox, oz)
+		local out = {}
+		for i = 1, #pts - 1 do
+			local a, b = pts[i], pts[i + 1]
+			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			for k = 0, math.ceil(len) do
+				local t = k / math.ceil(len)
+				local x, z = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+				local bx, by = WorldModels.toLocal(entry.place, x, z)
+				if math.sqrt(bx * bx + by * by) < r then
+					table.insert(out, { x, z, bx, by })
+				end
+			end
+		end
+		return out
+	end
+
+	it("stand for the generators' builds and places there", function()
+		for _, w in
+			{
+				{ "giant_statues", "frostpeak", "pass", {} },
+				{ "burnt_ruins", "ashen", "camp", { "ruinsGate", "ruinsSquare", "BurntHouse_1", "BurntHouse_4" } },
+				{ "misty_crossroads", "duskwood", "landmark", { "wayShrine", "CrookedSign" } },
+			}
+		do
+			local entry = assert(byId[w[1]], w[1])
+			local p = entry.placement
+			expect(p.map).toBe(w[2])
+			expect(p.role).toBe(w[3])
+			local present: { [string]: boolean } = {}
+			for _, b in WorldGen.get(p.map).all() do
+				present[b.name] = true
+			end
+			for _, name in w[4] do
+				expect(`{w[1]} {name} {table.find(p.replacesBuilds, name) ~= nil}`).toBe(`{w[1]} {name} true`)
+			end
+			for _, name in p.replacesBuilds or {} do
+				expect(`{w[1]} {name} {present[name] == true}`).toBe(`{w[1]} {name} true`)
+			end
+		end
+		-- the gallows went with its site (nothing shaped like a gallows), the signpost's place is the totem's
+		expect((Areas.byMap.duskwood.sites :: any).gallows).toBeNil()
+		for _, b in WorldGen.get("duskwood").all() do
+			expect(b.name ~= "gallows").toBe(true)
+		end
+		-- the burnt ruins' square and gate: the model's origin and its bridge's foot
+		local ruins = byId.burnt_ruins
+		local sites = Areas.byMap.ashen.sites :: any
+		local ox, oz = squareOf("ashen")
+		expect(
+			math.abs(sites.ruinsSquare.x + ox - ruins.place.x) < 1
+				and math.abs(sites.ruinsSquare.z + oz - ruins.place.z) < 1
+		).toBe(true)
+		local gx, gy = WorldModels.toLocal(ruins.place, sites.ruinsGate.x + ox, sites.ruinsGate.z + oz)
+		expect(math.abs(gx) < 3 and math.abs(gy + 66) < 3).toBe(true)
+	end)
+
+	it(
+		"stand the giants on the pass's top: the summit level with its floor, the hut past it, the giant on the plaza",
+		function()
+			local entry = byId.giant_statues
+			local way = wayOf("szlak_olbrzymow")
+			local pass = assert(PassTerrain.get("szlak_olbrzymow"))
+			local shape = Passes.szlak_olbrzymow
+			-- point 11 on the line 10 -> 12: the giants stand straight along the way, the road between them
+			local a, b, c = way.pts[10], way.pts[11], way.pts[12]
+			expect(math.abs((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) < 1).toBe(true)
+			expect(math.abs(entry.place.x - b[1]) < 0.01 and math.abs(entry.place.z - b[2]) < 0.01).toBe(true)
+			local s11 = pass.at({ 11, 0 })
+			-- the floor level with the plate's top (80) from the cleft to past the hut, the hollow as wide as the plate
+			for y = -48, 74, 2 do
+				expect(math.abs(pass.floorAt(s11 + y) - 80) < 0.01).toBe(true)
+			end
+			for y = -36, 66, 2 do
+				expect(pass.halfAt(s11 + y) >= 65).toBe(true)
+			end
+			-- the stair's foot at point 10 within a stud of the model's lowest step (-8.4)
+			expect(math.abs(pass.floorAt(s11 - 70) - (80 - 8.4)) < 1.2).toBe(true)
+			-- the pass's own cairns and the hut keep off the model: none on its plate, the hut past it
+			local box = entry.geo.box
+			local hut = 0
+			for _, prop in pass.props() do
+				for _, pt in { prop.a, prop.b } do
+					local bx, by = WorldModels.toLocal(entry.place, pt[1], pt[3])
+					if prop.kind == "stone" then
+						expect(bx < box.min[1] or bx > box.max[1] or by < box.min[2] or by > box.max[2]).toBe(true)
+					elseif prop.kind == "log" or prop.kind == "roof" or prop.kind == "chimney" then
+						hut += 1
+						expect(by > 64).toBe(true)
+						expect(offCollision(entry, pt[1], pt[3], 2)).toBe(true)
+					end
+				end
+			end
+			expect(hut > 0).toBe(true)
+			expect(shape.hut ~= nil).toBe(true)
+			-- the frost giant Elite and the yetis on the summit plaza, off the statues
+			local guards = 0
+			for _, g in WayDangers.ways.szlak_olbrzymow.guards do
+				if g.at[1] == 11 then
+					guards += 1
+					local x, z, dx, dz = TerrainLayers.pointAt(pass.line, pass.at(g.at))
+					x, z = x - dz * g.off, z + dx * g.off
+					local bx, by = WorldModels.toLocal(entry.place, x, z)
+					expect(by > 21 and by < 64 and math.abs(bx) < 28).toBe(true)
+					expect(offCollision(entry, x, z, 4)).toBe(true)
+				end
+			end
+			expect(guards).toBe(2)
+			-- the stair's flight and the cleft open in the terrain under the model's own
+			local holes = assert(entry.placement.holes)
+			expect(WorldModels.holeDepth(holes[1], 0, -60) >= 8.6).toBe(true)
+			expect(WorldModels.holeDepth(holes[2], 0, -43) >= 16.5).toBe(true)
+		end
+	)
+
+	it("run the road to the burnt ruins through their gate to the market, off the walls; the moat open", function()
+		local entry = byId.burnt_ruins
+		local p = entry.placement
+		expect(p.throughRoad).toBe(9)
+		local road = Areas.byMap.ashen.roads[p.throughRoad]
+		local walked = 0
+		for _, pt in roadInside(entry, road, 90) do
+			walked += 1
+			expect(`{math.floor(pt[3])},{math.floor(pt[4])} {wallGap(entry, pt[1], pt[2]) >= 1.5}`).toBe(
+				`{math.floor(pt[3])},{math.floor(pt[4])} true`
+			)
+			-- through the gate's passage (x -4.4 .. 5)
+			if math.abs(pt[4] + 50) < 5 then
+				expect(pt[3] > -4 and pt[3] < 4.5).toBe(true)
+			end
+		end
+		expect(walked > 60).toBe(true)
+		-- the road ends at the market's kerb
+		local n = #road.points
+		local ox, oz = squareOf("ashen")
+		local _, ey = WorldModels.toLocal(entry.place, road.points[n - 1] + ox, road.points[n] + oz)
+		expect(math.abs(ey + 23) < 1).toBe(true)
+		-- the dry fountain's quest place on the market, off the rim, the bell and the stalls
+		local anchor = assert(Areas.anchorById("ash_dry_fountain"))
+		expect(offCollision(entry, anchor.x + ox, anchor.z + oz, 2)).toBe(true)
+		expect(math.sqrt((anchor.x + ox - entry.place.x) ^ 2 + (anchor.z + oz - entry.place.z) ^ 2) < 12).toBe(true)
+		-- the moat: its straight part and its round ends open in the terrain
+		local holes = assert(p.holes)
+		for _, x in { -60, -30, 0, 30, 60 } do
+			local deepest = 0
+			for _, h in holes do
+				deepest = math.max(deepest, WorldModels.holeDepth(h, x, -58))
+			end
+			expect(deepest >= 3.5).toBe(true)
+		end
+		-- the generator's houses left round the walls keep off them
+		for _, b in WorldGen.get("ashen").all() do
+			if string.sub(b.name, 1, 11) == "BurntHouse_" and table.find(p.replacesBuilds, b.name) == nil then
+				expect(`{b.name} {wallGap(entry, b.at.x + ox, b.at.z + oz) > 12}`).toBe(`{b.name} true`)
+			end
+		end
+	end)
+
+	it("meet the crossroads' roads at the totem and keep them, Jorund and the warden off its walls", function()
+		local entry = byId.misty_crossroads
+		local p = entry.placement
+		local roads = Areas.byMap.duskwood.roads
+		expect(table.concat(assert(p.throughRoads), ",")).toBe("1,4")
+		for _, i in assert(p.throughRoads) do
+			local walked = 0
+			local nearest = math.huge
+			for _, pt in roadInside(entry, roads[i], 68) do
+				walked += 1
+				local r = math.sqrt(pt[3] ^ 2 + pt[4] ^ 2)
+				nearest = math.min(nearest, r)
+				-- round the signpost's island at the junction
+				if r > 7 then
+					expect(`{i} {math.floor(pt[3])},{math.floor(pt[4])} {wallGap(entry, pt[1], pt[2]) >= 1}`).toBe(
+						`{i} {math.floor(pt[3])},{math.floor(pt[4])} true`
+					)
+				end
+			end
+			expect(walked > 60).toBe(true)
+			expect(nearest < 1).toBe(true)
+		end
+		-- the way shrine's site on the stone ring's terrace, the quest's place with it; Jorund between the hearth and
+		-- the stones, the warden under the shelter (clear of the main road)
+		local ox, oz = squareOf("duskwood")
+		local site = (Areas.byMap.duskwood.sites :: any).wayShrine
+		local bx, by = WorldModels.toLocal(entry.place, site.x + ox, site.z + oz)
+		expect(math.abs(bx - 34) < 1 and math.abs(by - 30) < 1).toBe(true)
+		local spots = Areas.byMap.duskwood.npcSpots :: any
+		local jx, jy = WorldModels.toLocal(entry.place, spots.jorund.x + ox, spots.jorund.z + oz)
+		local d = math.sqrt((jx - 34) ^ 2 + (jy - 30) ^ 2)
+		expect(d > 4 and d < 9).toBe(true)
+		local wx, wy = WorldModels.toLocal(entry.place, spots.warden.x + ox, spots.warden.z + oz)
+		expect(math.abs(wx + 32) < 2 and wy > -20 and wy < -12).toBe(true)
+		for _, name in { "jorund", "warden" } do
+			expect(`{name} {wallGap(entry, spots[name].x + ox, spots[name].z + oz) >= 2}`).toBe(`{name} true`)
+		end
+		-- the area's arrival off the bowl's walls
+		for _, area in Areas.byMap.duskwood.areas do
+			if area.id == "duskwood_crossroads" then
+				local a = assert(area.arrive)
+				expect(offCollision(entry, a.x + ox, a.z + oz, 3)).toBe(true)
+			end
+		end
+	end)
+
+	it("keep clear of every other model and its pads", function()
+		for _, id in IDS do
+			local entry = byId[id]
+			local mine = outline(entry, true)
+			for _, other in active do
+				if other == entry or other.placement.map ~= entry.placement.map then
+					continue
+				end
+				local near = math.huge
+				for _, a in mine do
+					for _, b in outline(other, true) do
+						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
+					end
+				end
+				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+			end
+		end
+	end)
+end)

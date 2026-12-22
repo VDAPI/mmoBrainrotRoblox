@@ -158,3 +158,32 @@ grobowcami i kuźnią jest płaski z plikiem i bez; otwór nad aleją grobowców
 most, przed halą i jej zachodnim bokiem. Grupy (mamuty, mumie, golemy) stoją na placach modeli.
 Łowisko głębin pod latarnią (dwa miejsca) jest na głowie pomostu w modelu: bez pliku stoi nad
 wodą bez pomostu (trzeba wgrać ten plik razem z resztą).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, R12: Posągi Olbrzymów, Spalone Ruiny, Mglisty Rozstaj)
+
+Import 3D w Studio (wszystkie naraz; każdy poniżej 30 tys. trójkątów, siatki połączone po
+materiale, każda poniżej limitu jednej siatki, bez dzielenia):
+  world_giant_statues_01.glb    Posągi Olbrzymów (Szlak Olbrzymów, szczyt przełęczy): dwaj
+                                kamienni olbrzymi z młotami po bokach drogi, plac z płyt, stół
+                                na szczycie ze schodami, most nad szczeliną, latarnie, kopce,
+                                strzaskany trzeci olbrzym i nadproże; 13 566 trójkątów, 25 siatek
+  world_burnt_ruins_01.glb      Spalone Ruiny (Spalone Pustkowia, Ruiny): fosa z mostem, brama
+                                z basztami, mury, spalone domy, ratusz z kominami, rynek z suchą
+                                fontanną, dzwon, kramy, wóz, studnia, dymy; 29 196 trójkątów,
+                                32 siatki
+  world_misty_crossroads_01.glb  Mglisty Rozstaj (Mroczna Puszcza, Rozstaje): niecka z wałami
+                                i wylotami czterech dróg, malowany totem na węźle, krąg menhirów
+                                z paleniskiem run na tarasie, olbrzymie stare drzewo, schronienie
+                                podróżnych, studnia, latarnie; 24 276 trójkątów, 53 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu. Bez plików zostają zastępcze: brama i rynek ruin z generatora (dwa spalone
+domy i dziecięcy wózek przy nich), kapliczka i krzywy drogowskaz na rozstaju; z plikami znikają.
+Szubienicy na rozstaju już nie ma (z plikiem i bez). Szczyt Szlaku Olbrzymów jest szerszy i płaski
+(wysokość 80) z plikiem i bez; schronisko stoi teraz za placem, kopiec ze szczytu zniknął, elita
+lodowego olbrzyma stoi na placu. Otwory w terenie (studnia schodów i szczelina pod mostem posągów,
+fosa ruin) robią się tylko z plikiem. Droga do ruin idzie przez most i bramę na rynek; drogi
+rozstaju (główna i do wioski) spotykają się przy totemie. Grupy (impy ognia) stoją na rynku ruin.
+Kapliczka (cel zadania), Jorund i strażnik stoją w modelu rozstaju: bez pliku na gołym terenie
+(trzeba wgrać ten plik razem z resztą).

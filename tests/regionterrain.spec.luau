@@ -312,6 +312,8 @@ describe("Duskwood terrain", function()
 		local C = RegionTerrain.new(SHAPE, DATA, { open = false })
 		for _, p in Fixture.points do
 			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was
+			-- (R12: the misty crossroads moved the roads' junction onto its totem, Data/Areas/duskwood: the fixture's
+			-- three points by the junction, 286 / -37, 368 / -32 and 450 / -27, re-measured)
 			if not C.inside(p[1], p[2], 70) then
 				continue
 			end

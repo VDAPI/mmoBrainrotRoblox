@@ -47,7 +47,9 @@ local SITES: { [string]: Site } = {
 	basaltColumns = { x = 214, z = 330, rot = 0 }, -- field of basalt columns
 	impChimneys = { x = -10, z = 60, rot = 0 }, -- fumaroles and charcoal nests of the imps
 	-- Burnt Ruins
-	ruinsGate = { x = -26, z = 470, rot = 0 }, -- the town gate by the road from the bridge
+	-- R12: Spalone Ruiny (Data/WorldModels burnt_ruins, the model's origin on the square): the gate's site at the
+	-- foot of the moat's bridge (the gate itself 15 studs on, the road from the lava forge's bridge through both)
+	ruinsGate = { x = -12, z = 536, rot = 11 }, -- the town gate by the road from the bridge
 	ruinsSquare = { x = 0, z = 600, rot = 0 }, -- square with the dry fountain full of embers
 	chimneyRow = { x = 96, z = 600, rot = 90 }, -- alley of lone chimneys
 	burntTemple = { x = 196, z = 640, rot = 90 }, -- temple with a fallen dome
@@ -157,7 +159,9 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_hearth_1", 76, 596, 0), -- in the chimney alley, at the foot of a chimney
 	free("ash_hearth_2", 96, 596, 0),
 	free("ash_hearth_3", 106, 604, 0),
-	free("ash_dry_fountain", 10, 600, 0), -- the east rim of the dry fountain on the square
+	-- R12: by the dry fountain's rim in the model's market (Data/WorldModels burnt_ruins, Blender (9.5, 2): west of
+	-- the fountain), off its cracked bell and its stalls
+	free("ash_dry_fountain", -9, 604, 0), -- the rim of the dry fountain on the square
 	free("ash_wyvern_lookout", 590, -352, 250), -- at the foot of the Stone Wyvern's spire
 	-- on the nest mesa's top (its cap is rock: walkable, the rock rule of the other places waived), by the great nest
 	free("ash_great_nest", 712, -492, 270),
@@ -242,8 +246,8 @@ local data: Types.MapAreas = {
 				400,
 				-26,
 				470,
-				0,
-				600,
+				-4.4, -- R12: through the burnt ruins' gate to the market's kerb (Data/WorldModels burnt_ruins)
+				577.4,
 			},
 			width = 10,
 			material = "Cobblestone",
@@ -294,7 +298,7 @@ local data: Types.MapAreas = {
 		at("basaltColumns", 26),
 		at("impChimneys", 20),
 		at("ruinsGate", 22),
-		at("ruinsSquare", 32),
+		at("ruinsSquare", 88), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
 		at("chimneyRow", 30),
 		at("burntTemple", 34),
 		at("belltower", 16),
@@ -383,7 +387,7 @@ local data: Types.MapAreas = {
 			rect = { -280, 440, 280, 780 },
 			groups = 6,
 			profile = "exp", -- S33: swarms of imps
-			arrive = { x = -22, z = 492 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -29, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.belltower.x, z = SITES.belltower.z },
 			decor = "burnt",
 			packs = { homePacks = 4, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)

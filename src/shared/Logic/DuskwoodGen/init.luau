@@ -6,7 +6,7 @@
 --
 --   * Thicket (way in, dusk gate, ravaged camp, Moon Glade, bone tree, Wolf Den), Hollow (fallen giant, lost camp,
 --     bear dens), Ruins (manor, cemetery, chapel, family crypt), Heart (Elder Tree, mushrooms, craters, burrows,
---     rot pools), Cult (village, hall, ritual circle, serpent pond, the Barrow), Crossroads (shrine, gallows,
+--     rot pools), Cult (village, hall, ritual circle, serpent pond, the Barrow), Crossroads (shrine,
 --     signpost), Swamp (sunken tower, troll village, jetty, stilt village, causeways), Witch (hut, hanging tree),
 --     Cliffs (Crypt Gate, overhangs, scree, the black waterfall),
 --   * bridges and the ford (Logic/WorldGen/Structures), cold blue road lanterns, rock outcrops, trees last
