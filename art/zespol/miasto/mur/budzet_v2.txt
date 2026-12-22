@@ -1,0 +1,2 @@
+v2_a: 881 tris (limit 1051, v01_a_odcinek 841) meshes 13 box x -8.353..8.406 y -4.539..4.560 z -2.371..20.850, 57408 B
+v2_b: 1023 tris (limit 1051, v01_a_odcinek 841) meshes 14 box x -8.353..8.406 y -4.539..4.560 z -2.371..20.850, 65928 B

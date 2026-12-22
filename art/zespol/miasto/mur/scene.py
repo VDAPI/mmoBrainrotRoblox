@@ -1,4 +1,4 @@
-"""Render scene for miasto.mur (never exported): six pieces a/b in turn between the towers baszty v3_a and v3_b (read
+"""Render scene for miasto.mur (never exported): five pieces, a and b drawn 2:1 as KitPick does, between the towers baszty v3_a and v3_b (read
 from origin/zespol/miasto/baszty-v1), stretched and overlapped as the generator lays them, ground, a few houses on the
 town side, pines outside, a dusk sky. Cycles (Eevee needs libEGL, missing in the cloud)."""
 import bpy, bmesh, math, os, random, subprocess, tempfile
@@ -116,23 +116,23 @@ def wall_line(kit, p0, p1, n, first, torches):
         sx = (ln + 2 * OVER) / 16
         # 0.002 across: Cycles darkens exactly coincident faces in the overlaps (Roblox draws them as one)
         M = Matrix.Translation((c.x, c.y + 0.002 * (i % 2), 0.002 * (i % 2))) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Diagonal((sx, FIT, FIT, 1))
-        v = 'ab'[(i + first) % 2]
+        v = first[i]
         put(kit[v], M)
         if v == 'b':
             torches += [M @ Vector(p) for p in B_LIGHTS]
 
 
 B_LIGHTS = []
-TB = Vector((118.0, 0.0))      # six pieces of 18 between the towers (they stop 5 from a tower's middle)
+TB = Vector((118.0, 0.0))      # five pieces of 21.6 (median on the real terrain: 21) between the towers (they stop 5 from a tower's middle)
 
 
 def render(B, shots, samples, pct):
     B.reset()
-    B.v1_b()
+    B.var_b()
     B_LIGHTS[:] = B.LIGHTS
     sc = bpy.context.scene
     here = os.path.dirname(os.path.abspath(__file__))
-    kit = {v: glb(os.path.join(here, f'v1_{v}.glb')) for v in 'ab'}
+    kit = {v: glb(os.path.join(here, f'v2_{v}.glb')) for v in 'ab'}
     if os.environ.get('MUR_OLD'):
         kit = {v: glb(os.environ['MUR_OLD']) for v in 'ab'}
     tw = os.environ.get('BASZTY')          # folder with bz_v3_a.glb / bz_v3_b.glb, else from the towers' branch
@@ -144,10 +144,10 @@ def render(B, shots, samples, pct):
     for v, at in (('a', TA), ('b', TB)):
         put(glb(os.path.join(tw, f'bz_v3_{v}.glb')), Matrix.Translation((at.x, at.y, 0)))
     torches = []
-    wall_line(kit, TA + Vector((5, 0)), TB - Vector((5, 0)), 6, 0, torches)
+    wall_line(kit, TA + Vector((5, 0)), TB - Vector((5, 0)), 5, 'abaab', torches)
     da, db = Vector((-math.cos(TURN), -math.sin(TURN))), Vector((math.cos(TURN), -math.sin(TURN)))
-    wall_line(kit, TA + da * 41, TA + da * 5, 2, 0, torches)
-    wall_line(kit, TB + db * 5, TB + db * 41, 2, 1, torches)
+    wall_line(kit, TA + da * 48.2, TA + da * 5, 2, 'aa', torches)
+    wall_line(kit, TB + db * 5, TB + db * 48.2, 2, 'ba', torches)
     outside = shots[0] in '13sego'
 
     # ground
@@ -312,8 +312,8 @@ def render(B, shots, samples, pct):
         '3': ((50.0, 21.0, 16.5), (58.0, 2.0, 16.5), 26),     # merlon loops and slits
         's': ((59.0, 26.0, 9.0), (59.0, 0.0, 10.0), 24),      # a and b square on, outside
         't': ((59.0, -26.0, 9.0), (59.0, 0.0, 10.5), 24),     # the same from the town
-        'e': ((66.0, 13.0, 7.0), (71.0, 3.0, 7.0), 24),       # buttress, ivy
-        'f': ((63.0, -13.0, 7.0), (71.0, -3.0, 9.5), 24),     # torch, joists
+        'e': ((37.0, 15.0, 6.0), (39.0, 3.0, 6.5), 22),       # buttress, ivy
+        'f': ((38.0, -14.0, 7.0), (42.0, -3.0, 9.5), 22),     # torch, joists
         'w': ((41.0, -2.0, 19.8), (60.0, 0.5, 18.5), 20),     # on the walkway
         'o': ((20.0, 60.0, 45.0), (59.0, 0.0, 10.0), 24),     # from above
         'g': ((59.0, 13.0, 3.0), (59.0, 0.0, 17.0), 30),      # up at the corbels
@@ -324,7 +324,8 @@ def render(B, shots, samples, pct):
         cam.location = loc
         cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         cd.lens = lens
+        sc.view_settings.exposure = 0.8 if s == '1' else 0.5 if s in '23' else 0.35
         cd.clip_end = 3000
-        sc.render.filepath = os.path.join(out, f'v1_{s}.png' if s in '123' else f'/tmp/mur_{s}.png')
+        sc.render.filepath = os.path.join(out, f'v2_{s}.png' if s in '123' else f'/tmp/mur_{s}.png')
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)

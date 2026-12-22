@@ -1,12 +1,16 @@
 """miasto.mur (R17): the plain piece of the town wall, kit slot `wall:segment`, two variants of one outline.
 
-    python3 build.py export                       -> v1_a.glb, v1_b.glb, budzet_v1.txt
-    python3 build.py render <shots> [samples] [pct] -> v1_<shot>.png (Cycles)
+    python3 build.py export                       -> v2_a.glb, v2_b.glb, budzet_v2.txt
+    python3 build.py render <shots> [samples] [pct] -> v2_<shot>.png (Cycles)
 
 Replaces mur-brama v01_a_odcinek.glb (city_wall_02), whose merlon loops had a cross bar. Outline, walkway (z 16),
 merlons, roofed wall walk, run ends (x -8..8) and the whole bounding box are that model's, to the hundredth.
 a  plain: two arrow slits, streaks, a relieving arch on the town face.
 b  same outline: a buttress, patched rubble and ivy outside; patched stone and a torch (Neon) on the town face.
+
+v2 (review of v1): the rhythm of corbels, merlons, posts and joists repeats with PERIOD, the distance between two
+neighbouring pieces in model studs, so it runs on over the joints; damp stains instead of tapering streaks; one mesh
+per material and fewer materials (ALIAS): 13 / 14 meshes.
 
 The generator lets neighbouring pieces run 1.2 studs into each other (Structures.OVERLAP), so the first and last
 EDGE studs of every face are identical in both variants and at both ends: same courses, same offsets, same tone per
@@ -27,13 +31,26 @@ kit.MATS.update({
     'k_cokol': ('403E3B', 'Slate', 0.97),
     'k_light': ('8E8B85', 'Slate', 0.9),
     'k_mid': ('817E79', 'Slate', 0.9),
-    'zacieki': ('46443F', 'Slate', 0.97),
-    'zacieki2': ('5B5853', 'Slate', 0.97),
+    'zacieki': ('686560', 'Slate', 0.97),
     'otwor': ('0B0B0B', 'Slate', 1.0),
     'k_flag': ('7E7B76', 'Cobblestone', 0.95),
     'k_lata': ('75695A', 'Slate', 0.95),
 })
 NEON_STRENGTH = kit.NEON_STRENGTH
+
+# A piece of length L is stretched to L + 2 x OVERLAP over the model's 16 studs, so the next piece stands
+# 16 L / (L + 1.2) model studs on: 14.91..15.24 for the 101 pieces of 16.4..24 on the real terrain (14.35..14.54 for
+# the halves of 10.4..12 on slopes); 15.14 at the median 21.
+PERIOD = 15.14
+# materials close enough to share a mesh (one draw call each, the piece stands ~140 times round the city)
+ALIAS = {'deski': 'drewno', 'deski2': 'drewno2', 'listwy': 'dach', 'rock2': 'rock', 'k_flag': 'k_mid', 'mech2': 'mech',
+         'metal': 'otwor'}
+
+
+class Geo(kit.Geo):
+    def poly(self, key, pts):
+        super().poly(ALIAS.get(key, key), pts)
+
 
 HX, HY, H = 8.0, 3.0, 16.0
 BOX = ((-8.3532, 8.4065), (-4.5391, 4.5595), (-2.3708, 20.85))   # measured on v01_a_odcinek.glb
@@ -60,19 +77,50 @@ def R(g, key, side, x0, x1, z0, z1, off, y=HY):
     P(g, key, side, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], off, y)
 
 
-def streak(g, rng, side, x, z, length, off=0.235, w=0.5, y=HY, key='zacieki'):
-    """Rain streak of baszty v3 (one narrow tapering run) with a shorter, paler one beside it."""
-    o, u = fr(side, y)
-    for kx, kl, kw, k in ((0.0, 1.0, 0.95, key), (rng.choice((-1, 1)) * rng.uniform(1.0, 1.3), rng.uniform(0.3, 0.6), 0.6, 'zacieki2')):
-        drip(g, rng, o, u, -(x + kx * w) if side > 0 else x + kx * w, z, length * kl, off, w * kw)
-        if k != 'zacieki':       # kit.drip always writes 'zacieki': move the paler ones to their own tone
-            v, f = g.d['zacieki']
-            face = f.pop()
-            pts = [v[n].copy() for n in face]
-            del v[-len(face):]
-            v2, f2 = g.d.setdefault(k, ([], []))
-            f2.append(list(range(len(v2), len(v2) + len(pts))))
-            v2.extend(pts)
+BLOCKS = []      # (side, face y, x0, x1, z0, z1, offset, key) of every coursed block, filled by ashlar / body
+
+
+def clip(pts, axis, at, sign):
+    out = []
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        a, b = sign * (p[axis] - at), sign * (q[axis] - at)
+        if a >= 0:
+            out.append(p)
+        if (a >= 0) != (b >= 0):
+            t = a / (a - b)
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def on_stone(g, side, pts, y=HY):
+    """Darkens the blocks under the outline `pts`: cut at the joints and laid 0.025 on each stone, so mortar and
+    relief stay and nothing hangs on the wall. The dark stones keep their tone (the stain would be paler)."""
+    for sd, fy, x0, x1, z0, z1, off, key in BLOCKS:
+        if sd != side or fy != y or key == 'k_dark':
+            continue
+        q = pts
+        for ax, at, sg in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)):
+            q = clip(q, ax, at, sg) if q else q
+        if len(q) < 3:
+            continue
+        area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1]))) / 2
+        if area > 0.06:
+            P(g, 'zacieki', side, q, off + 0.025, y)
+
+
+def stain(g, rng, side, x, z, length, w=0.8, y=HY):
+    """Damp stain right under a corbel, the string course or a joist, as wide at the foot as at the head, with a
+    blunt uneven end."""
+    j = lambda a: a + rng.uniform(-0.05, 0.05)
+    m = rng.choice((-1, 1))
+    for sd, fy, x0, x1, z0, z1, _, key in BLOCKS:      # ends at the first dark stone, no scraps below it
+        if sd == side and fy == y and key == 'k_dark' and x0 - 0.2 < x < x1 + 0.2 and z0 < z and z1 > z - length:
+            length = max(0.0, z - z1 - 0.05)
+    if length < 0.8:
+        print('stain hidden', 'out' if side > 0 else 'town', round(x, 2), z)
+        return
+    pts = [(-0.5, 0), (0.5, 0), (j(0.52), -j(0.76)), (j(0.24), -j(0.94)), (-0.16, -1.0), (j(-0.5), -j(0.84))]
+    on_stone(g, side, [(x + m * a * w, z + b * length) for a, b in pts], y)
 
 
 def moss(g, rng, side, x, z, w, h, off=0.33):
@@ -115,12 +163,14 @@ def ashlar(g, rng, side, patches=(), gap=0.11):
             if all(abs(x - p) > 0.4 for x in xs[1:-1] for p in prev):
                 break
         prev = xs
-        R(g, END_KEY[ci], side, -HX, a - gap / 2, za + gap / 2, zb - gap / 2, END_OFF)
-        R(g, END_KEY[ci], side, b + gap / 2, HX, za + gap / 2, zb - gap / 2, END_OFF)
+        def block(key, x0, x1, off):
+            R(g, key, side, x0, x1, za + gap / 2, zb - gap / 2, off)
+            BLOCKS.append((side, HY, x0, x1, za + gap / 2, zb - gap / 2, off, key))
+        block(END_KEY[ci], -HX, a - gap / 2, END_OFF)
+        block(END_KEY[ci], b + gap / 2, HX, END_OFF)
         for k in range(n):
             for p, q in cut(xs[k], xs[k + 1], holes):
-                R(g, shade(rng, za, 2.3, 16), side, p + gap / 2, q - gap / 2, za + gap / 2, zb - gap / 2,
-                  0.11 + rng.uniform(0, 0.09))
+                block(shade(rng, za, 2.3, 16), p + gap / 2, q - gap / 2, 0.11 + rng.uniform(0, 0.07))
     for xa, xb, ca, cb in patches:       # rubble patch: smaller, uneven, warmer stones in fresh mortar
         z0, z1 = COURSES[ca], COURSES[cb]
         rows = max(2, round((z1 - z0) / 1.15))
@@ -134,7 +184,7 @@ def ashlar(g, rng, side, patches=(), gap=0.11):
                 j = lambda: rng.uniform(0.04, 0.16)
                 P(g, 'k_lata' if rng.random() < 0.6 else rng.choice(('k_dark', 'k_mid')), side,
                   [(x + j(), za + j()), (x + w * t - j(), za + j()), (x + w * t - j(), zb - j()), (x + j(), zb - j())],
-                  0.1 + rng.uniform(0, 0.09))
+                  0.1 + rng.uniform(0, 0.08))
                 x += w * t
 
 
@@ -150,6 +200,7 @@ def arrow_slit(g, rng, side, x, z0, h=2.1, off=0.26):
 
 # ---------------------------------------------------------------- the shared body
 def body(g, rng, out_patches=(), town_patches=(), slits=(-4.0, 4.0)):
+    BLOCKS.clear()
     # footing rocks, then fitted to the old model's box (it is what the kit measures)
     r = Geo('r')
     for i in range(3):
@@ -195,7 +246,7 @@ def body(g, rng, out_patches=(), town_patches=(), slits=(-4.0, 4.0)):
             g.poly(key, [(xs[i] + e0, ya + 0.04, H), (xs[i + 1] - e1, ya + 0.04, H), (xs[i + 1] - e1, yb - 0.04, H), (xs[i] + e0, yb - 0.04, H)])
     # corbels (two steps) and the projecting parapet
     for i in range(8):
-        xc = -7.0 + 2.0 * i
+        xc = PERIOD * (2 * i - 7) / 16
         for za, zb, d, key in ((14.4, 15.2, 0.55, 'k_mid'), (15.2, H, 1.25, 'k_light')):
             box(g, key, xc - 0.38, xc + 0.38, HY, HY + d, za, zb, skip=('-y', '+z'))
     g.poly('otwor', [(-HX, HY, H), (-HX, 4.25, H), (HX, 4.25, H), (HX, HY, H)])
@@ -205,12 +256,15 @@ def body(g, rng, out_patches=(), town_patches=(), slits=(-4.0, 4.0)):
     cx = [-HX, -5.9] + sorted(rng.uniform(-1, 1) * 0.5 + c for c in (-3.6, -1.3, 1.2, 3.6)) + [5.9, HX]
     for i in range(7):
         end = i in (0, 6)
-        R(g, 'k_mid' if end else shade(rng), OUT, cx[i] + (0 if i == 0 else 0.05), cx[i + 1] - (0 if i == 6 else 0.05),
-          H + 0.05, 17.65, 0.06 if end else rng.uniform(0.03, 0.09), 4.25)
+        b = ('k_mid' if end else shade(rng), cx[i] + (0 if i == 0 else 0.05), cx[i + 1] - (0 if i == 6 else 0.05),
+             0.06 if end else rng.uniform(0.03, 0.07))
+        R(g, b[0], OUT, b[1], b[2], H + 0.05, 17.65, b[3], 4.25)
+        BLOCKS.append((OUT, 4.25, b[1], b[2], H + 0.05, 17.65, b[3], b[0]))
     # merlons with a plain upright loop and the slate saddle caps
-    for m, xc in enumerate((-6.0, -2.0, 2.0, 6.0)):
+    for m in range(4):
+        xc = PERIOD * (2 * m - 3) / 8
         key = 'k_mid' if m in (0, 3) else rng.choice(('k_mid', 'k_light', 'k_dark'))
-        y0, y1, w = 3.05, 4.25, 1.2
+        y0, y1, w = 3.05, 4.25, 1.15
         box(g, key, xc - w, xc + w, y0, y1, 17.7, 20.1, skip=('-z', '+z'))
         fk = 'k_light' if key != 'k_light' else 'k_mid'
         R(g, fk, OUT, xc - 0.42, xc + 0.42, 18.05, 19.75, 0.04, y1)
@@ -224,7 +278,7 @@ def body(g, rng, out_patches=(), town_patches=(), slits=(-4.0, 4.0)):
     for x in slits:
         arrow_slit(g, rng, OUT, x, 10.75)
     # roofed wall walk: posts with knee braces to both sides, head beam, lean-to
-    for x in (-6.0, 0.0, 6.0):
+    for x in (-PERIOD / 3, 0.0, PERIOD / 3):
         box(g, 'drewno', x - 0.25, x + 0.25, -HY + 0.05, -HY + 0.55, H, 19.3, skip=('-z', '+z'))
         for s in (-1, 1):
             p = [(x + s * 0.25, 17.9), (x + s * 0.25, 18.3), (x + s * 1.25, 19.3), (x + s * 1.65, 19.3)]
@@ -245,7 +299,7 @@ def body(g, rng, out_patches=(), town_patches=(), slits=(-4.0, 4.0)):
     # town face: the walkway's timber edge on joists with struts into the wall (each a closed triangle; the joists
     # stand between the posts, so no post, edge and strut ever line up into a cross)
     box(g, 'deski2', -HX, HX, -HY - 0.55, -HY + 0.06, 15.6, 16.02, skip=('+y', '-x', '+x'))
-    for x in (-4.4, -1.5, 1.5, 4.4):
+    for x in (PERIOD * k / 9 for k in (-4, -2, -1, 1, 2, 4)):
         box(g, 'drewno', x - 0.2, x + 0.2, -HY - 0.8, -HY, 15.15, 15.6, skip=('+y', '+z'))
         w = 0.16
         a, b = (-HY - 0.1, 13.2), (-HY - 0.75, 15.15)
@@ -256,21 +310,28 @@ def body(g, rng, out_patches=(), town_patches=(), slits=(-4.0, 4.0)):
 
 
 def grime(g, rng, side, x, w):
+    """Rising damp: a low band on the ledge with a shallow uneven rim."""
     z = 2.3
-    top = [(0.8, 0.45), (0.35, 0.6), (0.1, 1.05), (-0.35, 0.8), (-0.75, 0.3)]
-    P(g, 'zacieki2', side, [(x - w, z), (x + w, z)] + [(x + w * a, z + h * rng.uniform(0.75, 1.2)) for a, h in top], 0.24)
+    xs = (1.0, 0.62, 0.2, -0.25, -0.68, -1.0)
+    hs = (0.3, 0.75, 0.6, 0.85, 0.55, 0.25)
+    on_stone(g, side, [(x - w, z), (x + w, z)] + [(x + w * a, z + h * rng.uniform(0.85, 1.15)) for a, h in zip(xs, hs)])
 
 
 # ---------------------------------------------------------------- variants
-def v1_a():
+CORB = PERIOD / 16      # corbels stand at the odd multiples, the gaps between them at the even ones
+JOIST = PERIOD / 9
+
+
+def var_a():
     g = Geo('mur')
     rng = random.Random(1701)
-    body(g, rng, slits=(-4.0, 4.0))
-    for x, z, l, w in ((-2.2, 14.4, 3.6, 0.6), (0.9, 14.4, 4.1, 0.7), (1.6, 9.5, 4.6, 0.6),
-                       (-3.6, 9.5, 5.4, 0.65), (4.6, 9.5, 3.4, 0.5)):
-        streak(g, rng, OUT, x, z, l, w=w)
+    body(g, rng, slits=(-CORB * 4, CORB * 4))
+    for k, l in ((-7, 1.6), (-1, 2.4), (1, 1.5), (7, 2.2)):
+        stain(g, rng, OUT, k * CORB, 14.4, l)
+    for x, l, w in ((1.5, 2.6, 0.8),):
+        stain(g, rng, OUT, x, 9.5, l, w)
     for x in (-2.4, 1.7):
-        streak(g, rng, OUT, x, 17.7, 1.4, off=0.14, w=0.5, y=4.25)
+        stain(g, rng, OUT, x, 17.7, 1.2, w=0.6, y=4.25)
     for x, w in ((-4.6, 1.5), (2.6, 1.8)):
         grime(g, rng, OUT, x, w)
     moss(g, rng, OUT, -1.6, 2.5, 1.4, 1.0)
@@ -285,8 +346,10 @@ def v1_a():
     for zz0, zz1, cuts in ((2.35, 3.5, (-2.15, -0.7, 0.8, 2.15)), (3.6, 4.6, (-2.05, -1.0, 0.6, 2.05)), (4.7, 5.5, (-1.3, 0.1, 1.3))):
         for p, q in zip(cuts, cuts[1:]):
             R(g, 'k_lata' if rng.random() < 0.5 else 'k_dark', TOWN, xc + p + 0.05, xc + q - 0.05, zz0, zz1, 0.26)
-    for x, z, l, w in ((-4.4, 13.1, 5.2, 0.6), (1.5, 13.1, 2.6, 0.5), (-1.7, 15.5, 7.6, 0.6), (5.0, 15.5, 6.0, 0.55)):
-        streak(g, rng, TOWN, x, z, l, w=w)
+    for k, l in ((-2, 3.6),):
+        stain(g, rng, TOWN, k * JOIST, 13.2, l, 0.6)
+    for x, l, w in ((-0.75, 3.9, 0.7), (5.05, 3.0, 0.8)):
+        stain(g, rng, TOWN, x, 15.6, l, w)
     grime(g, rng, TOWN, -3.6, 1.8)
     moss(g, rng, TOWN, -5.0, 2.5, 1.1, 0.8)
     return g
@@ -317,9 +380,9 @@ def buttress(g, rng, xc, w=1.15, top=9.45, sh=8.0):
     g.poly('k_dark', [(xc + w + e, y1 + 0.2, sh - 0.12), (xc + w + e, HY, sh - 0.12), (xc - w - e, HY, sh - 0.12), (xc - w - e, y1 + 0.2, sh - 0.12)])
 
 
-def ivy(g, rng, x, z0, z1):
-    """Ivy up the outer face: a few ragged mats, loose leaves standing off them, two bare stems at the foot."""
-    mats = [(x, z0 + 1.0, 1.5, 1.7), (x + 0.6, z0 + 2.9, 1.15, 1.5), (x - 0.5, z0 + 4.6, 0.95, 1.5), (x + 0.2, z1 - 0.8, 0.6, 1.0)]
+def ivy(g, rng, x, z0):
+    """Ivy spread along the plinth and up to z 6.5: a few ragged mats, loose leaves standing off them, two bare stems at the foot."""
+    mats = [(x - 0.2, z0 + 0.75, 2.5, 0.95), (x + 1.2, z0 + 2.0, 1.05, 1.3), (x - 1.2, z0 + 1.75, 0.8, 0.95), (x + 0.75, z0 + 3.5, 0.75, 0.8)]
     for i, (cx, cz, w, h) in enumerate(mats):
         pts = []
         for k in range(10):
@@ -333,8 +396,9 @@ def ivy(g, rng, x, z0, z1):
         px, pz, s = cx + math.cos(a) * w * r, max(cz + math.sin(a) * h * r, z0 + 0.2), rng.uniform(0.24, 0.4)
         y = HY + 0.36
         g.poly(rng.choice(('mech', 'mech2')), [(px, y + 0.22, pz - s * 1.1), (px - s, y + 0.1, pz), (px, y, pz + s * 0.6), (px + s, y + 0.1, pz)])
-    for dx, zt in ((-0.5, z0 + 0.9), (0.45, z0 + 0.7)):
-        P(g, 'drewno2', OUT, [(x + dx - 0.12, 0.2), (x + dx + 0.12, 0.2), (x + dx * 0.5 + 0.06, zt), (x + dx * 0.5 - 0.06, zt)], 0.9)
+    # the foot of it hangs over the plinth down to the ground
+    pts = [(x + a, z) for a, z in ((-2.3, 2.3), (-1.9, 1.3), (-1.2, 1.7), (-0.7, 0.5), (0.0, 0.2), (0.5, 1.1), (1.1, 0.6), (1.7, 1.5), (2.0, 2.3))]
+    g.poly('mech', [(a, HY + 0.7 - 0.3 * (z - 0.2) / 2.1, z) for a, z in pts])
 
 
 LIGHTS = []
@@ -356,28 +420,30 @@ def torch(g, x, z):
     LIGHTS.append((x, y - 0.9, z + 1.5))
 
 
-def v1_b():
+def var_b():
     g = Geo('mur')
     rng = random.Random(1716)
     LIGHTS.clear()
-    body(g, rng, out_patches=((-0.6, 2.9, 1, 3),), town_patches=((-5.6, -2.3, 2, 4),), slits=(0.0, 4.4))
+    body(g, rng, out_patches=((-0.6, 2.9, 1, 3),), town_patches=((-5.6, -2.3, 2, 4),), slits=(0.0, CORB * 4))
     buttress(g, rng, -4.0)
-    ivy(g, rng, 4.9, 2.2, 9.4)
-    for x, z, l, w in ((-3.0, 14.4, 3.6, 0.6), (2.2, 14.4, 4.0, 0.6), (-1.7, 9.5, 5.6, 0.7), (2.6, 9.5, 2.6, 0.5)):
-        streak(g, rng, OUT, x, z, l, w=w)
-    streak(g, rng, OUT, -1.6, 17.7, 1.3, off=0.14, w=0.55, y=4.25)
-    streak(g, rng, OUT, 5.6, 17.7, 1.1, off=0.14, w=0.45, y=4.25)
+    ivy(g, rng, 4.5, 2.2)
+    for k, l in ((-3, 1.5), (7, 1.7)):
+        stain(g, rng, OUT, k * CORB, 14.4, l)
+    for x, l, w in ((-1.7, 3.4, 0.9), (3.6, 1.6, 0.8)):
+        stain(g, rng, OUT, x, 9.5, l, w)
+    stain(g, rng, OUT, -1.6, 17.7, 1.2, w=0.6, y=4.25)
     grime(g, rng, OUT, -1.2, 1.4)
     moss(g, rng, OUT, 1.6, 2.4, 1.2, 0.8)
     torch(g, 3.1, 7.2)
-    for x, z, l, w in ((-1.5, 13.1, 4.4, 0.55), (4.6, 13.1, 3.6, 0.5), (-4.8, 15.5, 6.4, 0.6)):
-        streak(g, rng, TOWN, x, z, l, w=w)
+    for k, l in ((-1, 2.6), (4, 1.8)):
+        stain(g, rng, TOWN, k * JOIST, 13.2, l, 0.6)
+    stain(g, rng, TOWN, -4.3, 15.6, 3.8, 0.8)
     grime(g, rng, TOWN, 0.6, 1.7)
     moss(g, rng, TOWN, 4.6, 2.5, 1.2, 0.8)
     return g
 
 
-VARIANTS = {'a': v1_a, 'b': v1_b}
+VARIANTS = {'a': var_a, 'b': var_b}
 
 
 def reset():
@@ -403,19 +469,19 @@ def export():
         for o in bpy.context.scene.objects:
             o.select_set(o in objs)
         bpy.context.view_layer.objects.active = objs[0]
-        path = os.path.join(HERE, f'v1_{vn}.glb')
+        path = os.path.join(HERE, f'v2_{vn}.glb')
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True,
                                   export_apply=True, export_materials='EXPORT')
         tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
         ext = [(min(v.co[i] for o in objs for v in o.data.vertices), max(v.co[i] for o in objs for v in o.data.vertices)) for i in range(3)]
         for i in range(3):
             assert all(abs(p - q) < 0.002 for p, q in zip(ext[i], BOX[i])), (vn, i, ext[i], BOX[i])
-        lines.append(f'v1_{vn}: {tris} tris (limit {LIMIT}, v01_a_odcinek 841) meshes {len(objs)} box ' +
+        lines.append(f'v2_{vn}: {tris} tris (limit {LIMIT}, v01_a_odcinek 841) meshes {len(objs)} box ' +
                      ' '.join(f'{n} {p:.3f}..{q:.3f}' for n, (p, q) in zip('xyz', ext)) + f', {os.path.getsize(path)} B')
         for o in objs:
             print('   ', o.name, sum(len(p.vertices) - 2 for p in o.data.polygons))
     print('\n'.join(lines))
-    with open(os.path.join(HERE, 'budzet_v1.txt'), 'w') as f:
+    with open(os.path.join(HERE, 'budzet_v2.txt'), 'w') as f:
         f.write('\n'.join(lines) + '\n')
 
 
