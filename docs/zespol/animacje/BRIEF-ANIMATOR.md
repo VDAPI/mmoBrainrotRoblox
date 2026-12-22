@@ -30,6 +30,9 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
 - Miecz dwuręczny: `art/zespol/animacje/brutalStrike/oburacz.py` liczy obie dłonie na jednej rękojeści; samo `TWO` w
   `kin.py` gubi lewą dłoń. Ostrze 2h sięga 4,8 studa od dłoni: przy ciosach w dół pilnuj, żeby nie weszło w ziemię.
 - Pliki robocze i skrypty trzymaj tylko w `/tmp/<id>_praca/` (inni animatorzy pracują obok, wspólne nazwy się nadpisują).
+- Broń przekręca się między kluczami? Solver zaczyna każdy klucz od nowa. Pomocnicy liczący rękę od poprzedniego klucza:
+  `weaveRune/runa.py` i `chainLightning/seeds.py` (kij), `piercingArrow/ramie.py` (prawa ręka przy strzale), `charge/taran.py`.
+- Z kamery gracza (zza pleców) broń w chwili trafienia nie może się schować za ciałem: to najczęstszy zarzut krytyka.
 - Mag: klucze główne dla różdżki (`<id>#wand`), wariant `staff` dla kija, jak w `firebolt/v1a.spec.py`.
 
 ## Pętla pracy (min. 2 przebiegi na wersję)
