@@ -2,11 +2,15 @@
 of tools/faces), transparent, from their game GLB / FBX. One placeholder look for every outfit, so no icon has a bare head.
 
     /path/to/bpy-python render_postaci.py OUT_DIR [--res 680x1000] [--view 34,przod,tyl,gest] [id ...]
+    ... --light POSES.json    the worn light round the figure, one picture per moment: <id>_light_<t>.png, and the light
+                              alone, thicker and with the figure cut out of it, for its tile: <id>_lighticon_<t>.png
+                              (POSES: tools/postac/swiatla/pozy.luau of the worn lights, whose render.py it uses; both as of 99f523298)
 
 Same camera, lights and tone as the review sheets (tools/postac/stroje/*_kit.py setup_scene / shoot). Outfits whose hat
 covers the hair (`hidesHair` in the game) get no hairstyle. The source of the wardrobe icons (ikony.py).
 """
 import glob
+import json
 import math
 import os
 import sys
@@ -31,8 +35,8 @@ GLB = {
     "wyrocznia": "R04/wyrocznia/v4", "wydmowy_biegacz": "R04/wydmowy_biegacz/v3",
     "zelazny_lord": "R05/zelazny_lord/v3", "uczen_akademii": "R05/uczen_akademii/v2",
     "tropiciel": "R05/tropiciel/v3", "pielgrzym": "R05/pielgrzym/v7",
-    "mieszczanin": "R06/mieszczanin/v2", "szlachcic": "R06/szlachcic/v2",
-    "wedrowiec": "R06/wedrowiec/v3", "zimowe_swieto": "R06/zimowe_swieto/v3",
+    "mieszczanin": "R06/mieszczanin/v3", "szlachcic": "R06/szlachcic/v3",
+    "wedrowiec": "R06/wedrowiec/v4", "zimowe_swieto": "R06/zimowe_swieto/v3",
 }
 FROM_FBX = ("straznik_bramy", "astrolog")
 HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec"}
@@ -163,15 +167,42 @@ def scene(res):
     return cam
 
 
+def worn_light(path, out, name, cam):
+    """The pieces of a worn light (Data/CosmeticLights moved by Logic/LightMotion) as the package's own render draws them."""
+    src = os.environ.get("SWIATLA", os.path.join(REPO, "tools", "postac", "swiatla", "render.py"))
+    pkg = {"__file__": src, "__name__": "swiatla"}
+    exec(open(src).read().rsplit("\nmain()", 1)[0], pkg)  # it runs main() when imported
+    data = json.load(open(path))
+    data["light"] = False  # the wardrobe's viewport draws no PointLight
+    bpy.context.scene.cycles.transparent_max_bounces = 12
+    figure = [o for o in bpy.data.objects if o.type == "MESH"]
+    for kind, thick in (("light", 1), ("lighticon", 1.8)):
+        parts = data["parts"]
+        if thick != 1:
+            data["parts"] = [[{**p, "size": [v * thick for v in p["size"]], "at": [v * thick for v in p.get("at", (0, 0, 0))]} for p in piece] for piece in parts]
+            data["tails"] = [t and {**t, "width": t["width"] * thick} for t in data["tails"]]
+            for o in figure:
+                o.is_holdout = True
+        for frame in data["frames"]:
+            made = pkg["light"](data, frame, cam.location)
+            bpy.context.scene.render.filepath = f"{out}/{name}_{kind}_{frame['t']:g}.png"
+            bpy.ops.render.render(write_still=True)
+            for o in made:
+                bpy.data.objects.remove(o)
+
+
 def main():
     args = sys.argv[1:]
     out, res, views, ids = args.pop(0), (680, 1000), ["34"], []
+    lights = None
     while args:
         a = args.pop(0)
         if a == "--res":
             res = tuple(int(v) for v in args.pop(0).split("x"))
         elif a == "--view":
             views = args.pop(0).split(",")
+        elif a == "--light":
+            lights = args.pop(0)
         else:
             ids.append(a)
     os.makedirs(out, exist_ok=True)
@@ -189,7 +220,10 @@ def main():
             cam.location = Vector((0, 0, 0.75)) + d * 12
             cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
             bpy.context.scene.render.filepath = f"{out}/{name}_{view}.png"
-            bpy.ops.render.render(write_still=True)
+            if lights:
+                worn_light(lights, out, name, cam)
+            else:
+                bpy.ops.render.render(write_still=True)
         print("done", name, flush=True)
 
 
