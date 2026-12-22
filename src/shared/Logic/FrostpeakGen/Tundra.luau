@@ -21,7 +21,7 @@ type Build = Kit.Build
 local function graveyard(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local s = env.sites.mammothGraveyard
-	Env.clear(env, s.x, s.z, 34)
+	Env.clear(env, s.x, s.z, 72) -- R11: the model's whole ring (Data/WorldModels mammoth_graveyard)
 	local b = Kit.build(ctx, "mammothGraveyard", "landmark", s.x, s.z, s.rot)
 	local bp = b.bp
 	local ground = function(lx: number, lz: number): number

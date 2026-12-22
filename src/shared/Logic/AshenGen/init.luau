@@ -227,8 +227,12 @@ local function terrainSketch(e: Env.Env)
 		d.rect[4] - d.rect[2],
 		0
 	)
+	-- (R11: the entries of the terrain's own layout only, Data/Terrain/Types `layout`)
+	local function shown(item: { layout: string? }): boolean
+		return item.layout == nil or (item.layout == "open") == e.T.open
+	end
 	for _, b in SHAPE.basins do
-		if b.depth >= 4 then
+		if b.depth >= 4 and shown(b) then
 			Kit.circle(ctx, "basin", b.x, b.z, (b.rx + b.rz) / 2 * 0.8)
 		end
 	end
@@ -242,6 +246,9 @@ local function terrainSketch(e: Env.Env)
 		Kit.line(ctx, "path", road.points, road.width)
 	end
 	for _, ramp in SHAPE.ramps do
+		if not shown(ramp) then
+			continue
+		end
 		local pts = {}
 		for _, q in ramp.pts do
 			table.insert(pts, q[1])

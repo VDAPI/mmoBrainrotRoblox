@@ -65,7 +65,7 @@ local flats: { Types.Flat } = {
 	site("climbersCamp", 14, 10),
 	site("thrones", 28, 18),
 	site("boulderField", 16, 16),
-	site("mammothGraveyard", 30, 20),
+	site("mammothGraveyard", 70, 20), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
 	site("huntingCamp", 26, 16),
 	site("sanctuary", 30, 8),
 	site("offeringAltars", 18, 8),

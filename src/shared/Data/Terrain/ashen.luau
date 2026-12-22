@@ -70,6 +70,11 @@ local flats: { Types.Flat } = {
 	site("stoneCaravan", 14, 12),
 	site("robbedWagons", 12, 12),
 	site("pyramid", 44, 22),
+	-- R11: the desert tombs' model, in the open world only (Data/WorldModels desert_tombs; the frozen heights stay)
+	{ x = 450, z = 178, r = 76, blend = 20, layout = "open" },
+	-- R11: the lava forge's model on the Fire Vein (Data/WorldModels lava_forge; the river cut after it, open over the
+	-- model's channel by its hole)
+	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })
@@ -369,7 +374,9 @@ local shape: Types.Shape = {
 		{ x = -250, z = -570, rx = 22, rz = 20, rot = 0, depth = 2.5, flat = 0.5 }, -- the Blood Ring
 		{ x = -10, z = 60, rx = 18, rz = 15, rot = 0, depth = 1.5, flat = 0.3 }, -- the imps' fumaroles
 		{ x = 120, z = -252, rx = 24, rz = 20, rot = 0, depth = 3, flat = 0.5 }, -- the basilisk's pit
-		{ x = 470, z = 196, rx = 32, rz = 30, rot = 0, depth = 6, flat = 0.6 }, -- sunken courtyards
+		-- sunken courtyards (R11: the west one only off the open world: there the desert tombs' model stands on a flat
+		-- with its own sunken avenue, Data/WorldModels desert_tombs)
+		{ x = 470, z = 196, rx = 32, rz = 30, rot = 0, depth = 6, flat = 0.6, layout = "closed" },
 		{ x = 724, z = 214, rx = 30, rz = 28, rot = 0, depth = 6, flat = 0.6 },
 	},
 	marshes = {},
@@ -381,7 +388,7 @@ local shape: Types.Shape = {
 		-- up the nest mesa from the crags' road
 		{ w = 10, pts = { { 662, -532 }, { 686, -522, 7 }, { 708, -512, 15.5 } } },
 		-- down into the sunken courtyards
-		{ w = 8, pts = { { 470, 150 }, { 470, 184 } } },
+		{ w = 8, pts = { { 470, 150 }, { 470, 184 } }, layout = "closed" }, -- (R11: off the open world, as its courtyard)
 		{ w = 8, pts = { { 724, 170 }, { 724, 202 } } },
 	},
 	crossings = {},

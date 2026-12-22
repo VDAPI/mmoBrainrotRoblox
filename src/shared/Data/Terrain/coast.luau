@@ -141,7 +141,8 @@ local shape: Types.Shape = {
 		-- the headland over Zatoka Krabów: a rock table with cliffs into the bay
 		{ y = 18, cliff = 14, noise = 2, poly = { -752, -150, -580, -150, -540, -10, -580, 150, -752, 180 } },
 		-- the lighthouse's cape
-		{ y = 12, cliff = 8, noise = 1, x = sites.lighthouse.x, z = sites.lighthouse.z, rx = 56, rz = 48, rot = 30 },
+		-- (R11: where it was before the site moved to the lighthouse model's origin, 42 studs south)
+		{ y = 12, cliff = 8, noise = 1, x = 500, z = 392, rx = 56, rz = 48, rot = 30 },
 	},
 	gorges = {
 		-- the river's gorge from the seam (Mill Vale's outflow gorge runs on into it) down to the heath
@@ -198,7 +199,7 @@ local shape: Types.Shape = {
 	themeJitter = 30,
 	patches = {
 		{ x = sites.watchpost.x, z = sites.watchpost.z, r = 12, material = "Ground" },
-		{ x = sites.lighthouse.x, z = sites.lighthouse.z, r = 14, material = "Rock" },
+		{ x = 500, z = 392, r = 14, material = "Rock" }, -- the cape's table (R11: the site moved to the model's origin)
 	},
 	materialRules = {
 		{ minRim = 1, minSlope = 36, minNoise = 0.56, mat = "Slate" },

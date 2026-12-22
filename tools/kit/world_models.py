@@ -2382,6 +2382,376 @@ R10 = {
 
 
 
+# ------------------------------------------------------------------------------------------------ R11 models
+# R11 (2026-12-22 art, owner-accepted 100/100, wired 2026-12-22): the Cape Lighthouse (Wybrzeże Mgieł's landmark), the
+# Mammoth Graveyard (Frostpeak's tundra), the Desert Tombs and the Lava Forge (Ashen's tombs and golem fields). Built
+# as the camps (one mesh per material under the one-mesh budget); the collision by hand from WPISY and the art's
+# build scripts (their layout constants), clusters round the loose props, the rock and snow banks as ray columns.
+R11_MAT = {
+    # the lighthouse
+    'bruk2': 'Cobblestone', 'igly': 'Grass', 'igly2': 'Grass', 'igly3': 'Grass', 'latarnia': 'Neon',
+    'lupek': 'Slate', 'lupek_l': 'Slate', 'miedz2': 'Metal', 'sciezka2': 'Ground', 'wodorost': 'Grass',
+    'wrzos': 'Grass',
+    # the mammoth graveyard
+    'kiel': 'SmoothPlastic', 'kiel2': 'SmoothPlastic', 'kosc3': 'SmoothPlastic', 'krzemien': 'Slate', 'lod3': 'Ice',
+    'lod_tafla': 'Ice', 'ochra': 'Fabric', 'snieg3': 'Snow', 'sosna3': 'Grass',
+    # the desert tombs
+    'alabaster': 'Marble', 'piaskowiec3': 'Sandstone', 'plyta': 'Slate', 'plyta2': 'Slate', 'plyta3': 'Slate',
+    'popiol4': 'Slate', 'tur': 'Neon',
+    # the lava forge
+    'braz2': 'Metal', 'dach2': 'Slate', 'dym': 'SmoothPlastic', 'dym2': 'SmoothPlastic', 'golem': 'Rock',
+    'golem2': 'Rock', 'golem_m': 'CorrodedMetal', 'kamien_k': 'Slate', 'kamien_k2': 'Slate', 'lawa2': 'Neon',
+    'obsydian': 'Glass', 'obsydian2': 'Glass', 'olej': 'SmoothPlastic', 'plyty2': 'Slate', 'ruda': 'Rock',
+    'ruda2': 'Rock', 'runa_c': 'SmoothPlastic', 'skorupa': 'Basalt', 'zar_c': 'Neon', 'zuzel2': 'Basalt',
+}
+R11_MAT = dict(R10_MAT, **R11_MAT)  # the trappers' furs and pines, the crags' basalt
+
+
+def outline_rows(inside, y0, y1, x0, x1, step, z):
+    """Boxes over a plateau's top, one per row of `step` studs (y0 .. y1): each from its row's westmost to its
+    eastmost point inside the outline (sampled every half stud at the row's middle), over the heights `z`."""
+    out = []
+    y = y0
+    while y < y1 - 0.01:
+        ye = min(y1, y + step)
+        ym = (y + ye) / 2
+        xs = [x0 + 0.5 * k for k in range(int((x1 - x0) / 0.5) + 1) if inside(x0 + 0.5 * k, ym)]
+        if xs:
+            out.append(box((round(min(xs) - 0.25, 2), round(max(xs) + 0.25, 2)), (round(y, 2), round(ye, 2)), z))
+        y = ye
+    return out
+
+
+def polyline_boxes(pts, half, z):
+    return [seg_box(a, b_, half, z) for a, b_ in zip(pts, pts[1:])]
+
+
+def lighthouse_collision(objs, spec):
+    """The cape by WPISY (latarnia-cypla/build.py OUTLINE, TX/TY/TZ, STAIRS, YARD): the plateau's top as rows of boxes
+    (the terrain's plateau under it may be cut by the sea's shore), the knoll's terrace (+4) with its parapet open at
+    the stairs and the ramp up them, the tower and the oil store, the cottage with its woodshed, the yard's dry stone
+    walls and gate pillars (the yard's gear by clusters), the fences along the cliffs (low), the pines' trunks and the
+    plateau's outcrops; the sea stairs as ramps along their flights with the landings, the shelf at the waterline,
+    the jetty's deck and the boat, the three sea stacks."""
+    ns = art_namespace(spec['art_build'])
+    TX, TY, TZ = ns['TX'], ns['TY'], ns['TZ']
+    # (the land end's north-west corner past x 28 left to the terrain: it stays out of the wreck's circle)
+    out = outline_rows(ns["inside"], -59.0, -44.0, -56.0, 28.0, 3.0, (-8.0, 0.0))
+    out += outline_rows(ns["inside"], -44.0, 58.0, -56.0, 46.0, 3.0, (-8.0, 0.0))
+    # the knoll's terrace and its parapet (gap for the stairs at -Y), the stairs' ramp, the tower, the oil store
+    out.append(cyl((TX, TY), 16.0, (-2.0, TZ)))
+    out += ring_boxes((TX, TY), 15.1, 28, (TZ - 0.3, TZ + 2.2), 0.5,
+                      lambda a: abs(((a + 90.0 + 180.0) % 360.0) - 180.0) < 14.0)
+    out.append(ramp((TX - 3.2, TX + 3.2), (14.2, TY - 15.4), (0.0, TZ), -1.0))
+    out.append(cyl((TX, TY), 8.0, (TZ - 0.5, 78.0)))
+    a = math.pi + 0.35
+    out.append(rotated_box(round(TX + 9.25 * math.cos(a), 2), round(TY + 9.25 * math.sin(a), 2), 3.4, 3.6,
+                           (TZ - 0.3, TZ + 6.9), round(math.degrees(a), 1)))
+    for p in ((14.2, -2.4), (14.6, 2.6)):  # the oil casks by the store
+        q = (TX + p[0] * math.cos(a) - p[1] * math.sin(a), TY + p[0] * math.sin(a) + p[1] * math.cos(a))
+        out.append(cyl((round(q[0], 2), round(q[1], 2)), 1.0, (TZ, TZ + 1.8)))
+    out.append(rotated_box(TX - 10.0, TY + 3.0, 1.6, 1.4, (TZ, TZ + 5.0), 0.0))  # the fog bell's posts and roof
+    # the cottage (17 x 10.5) with the woodshed on its west gable, turned 0.08
+    CX, CY, CRZ = ns['CX'], ns['CY'], ns['CRZ']
+    c, s_ = math.cos(CRZ), math.sin(CRZ)
+    out.append(rotated_box(round(CX - 2.9 * c, 2), round(CY - 2.9 * s_, 2), 11.8, 5.65, (0.0, 16.0),
+                           round(math.degrees(CRZ), 1)))
+    # the yard's dry stone walls (2 high), the gate pillars (the gate stands open between them)
+    out += polyline_boxes(ns['YARD'], 0.6, (0.0, 2.0))
+    out += polyline_boxes([(-12.5, -12.2), (-12.5, -8.0)], 0.6, (0.0, 2.0))
+    for yy in (-16.5, -12.2):
+        out.append(box((-13.6, -11.4), (yy - 1.1, yy + 1.1), (0.0, 3.4)))
+    out += cluster_boxes(objs, {'names': ['latarnia_podworze'], 'gap': 0.4, 'min': 1.6, 'minh': 0.8, 'top': 4,
+                                'region': lambda x, y: -38.6 < x < -14.0 and -24.4 < y < -10.6})
+    # the fences along the cliffs (low: a step over the rails is no way down)
+    for run in ([(18, -52), (27, -50), (38, -46), (36, -38), (32, -28.5)], [(31.5, -24.5), (29.5, -16), (31, -6),
+                                                                          (27.5, 5)], [(-46, 12), (-38, 21), (-30, 27), (-23, 33)]):
+        out += polyline_boxes(run, 0.3, (0.0, 3.0))
+    for (x, y, h, _) in ns['PINES']:
+        out.append(cyl((x, y), round(0.85 * h / 18.0 + 0.1, 2), (0.0, round(h * 0.5, 1))))
+    for (x, y, s) in ((-6, -46, 3.4), (16, -30, 2.6), (-44, -46, 4.2), (14, 22, 3.0), (-16, 20, 2.6), (24, -8, 2.2),
+                      (-48, -26, 3.0)):
+        out.append(cyl((x, y), round(s * 1.05, 2), (0.0, round(s * 0.8 + 0.2, 1))))
+    # the sea stairs: ramps along the flights, the landings, the shelf at the waterline (WPISY)
+    st = ns['STAIRS']
+    for a_, b_ in zip(st, st[1:]):
+        if abs(a_[2] - b_[2]) > 0.3:
+            out.append(flight(a_, b_, 3.8))
+        else:
+            out.append(seg_box(a_[:2], b_[:2], 1.9, (round(a_[2] - 1.0, 1), a_[2])))
+    for p in ((40.4, -29.0, -2.6), (41.8, -16.5, -6.6)):
+        out.append(cyl((p[0], p[1]), 2.4, (p[2] - 1.0, p[2])))
+    lz = ns['LEDGE_Z']
+    out.append(box((37.5, 50.5), (-7.0, 7.0), (lz - 3.0, lz)))
+    # the jetty's deck, the boat beside it, the sea stacks off the tip
+    zd = lz + 0.05
+    out.append(box((49.0, 71.0), (-2.3, 2.3), (round(zd - 1.0, 2), round(zd, 2))))
+    out.append(box((57.0, 65.0), (-6.0, -3.2), (-15.0, -11.9)))
+    out += [cyl((24.0, 72.0), 5.0, (-16.0, 8.0)), cyl((-22.0, 66.0), 3.6, (-16.0, 0.0)), cyl((32.0, 62.0), 2.6, (-16.0, -6.0))]
+    return out
+
+
+def mammoth_tf(c, rz, s, x, y):
+    cs, sn = math.cos(rz), math.sin(rz)
+    return (round(c[0] + s * (x * cs - y * sn), 2), round(c[1] + s * (x * sn + y * cs), 2))
+
+
+def mammoth_collision(objs, spec):
+    """The graveyard by WPISY (cmentarzysko-mamutow/build.py): the hollow's bank of snow as ray columns (its gaps S,
+    NE, W open; the floor's low drifts walked over), the colossal skull's dome and its arching tusks low near their
+    roots (the walk under the arch open), the jaw; skeleton A's ribs one by one round its tunnel (the missing ribs its
+    ways in), its pelvis and skull; the collapsed B and the sunken C, the loose bones, the hunters' camp, the ice and
+    the rocks by clusters; the gate's tusks with their cairns, the lantern posts, the totems and the chime tripods,
+    the pines on the bank."""
+    ns = art_namespace(spec['art_build'])
+    out = ray_columns(objs, {'names': ['mamuty_zaspy'], 'step': 3.0, 'tol': 1.2, 'zmin': 1.6})
+    # the skull (0, 22) at 1.5, sunk 1: its dome, the tusks' low runs, the jaw lying west
+    out.append(cyl((0.0, 22.5), 10.0, (0.0, 18.0)))
+    for sx in (-1, 1):
+        pts = [(sx * x * 1.5, 22.0 + y * 1.5, z * 1.5 - 1.0) for (x, y, z) in ns['TUSK_ARCH']]
+        for a_, b_ in zip(pts, pts[1:]):
+            lo = min(a_[2], b_[2])
+            if lo < 9.0:
+                out.append(seg_box(a_[:2], b_[:2], 1.8, (0.0, round(max(a_[2], b_[2]) + 1.8, 1))))
+    out.append(cyl((-24.0, 30.0), 5.4, (0.0, 7.0)))
+    # skeleton A (-33, -6), turned 0.12, at 1.12: the ribs round the tunnel, the gaps where they are missing
+    cA, rzA, sA = (-33.0, -6.0), 0.12, 1.12
+    missing = {(1, 4), (1, 5), (-1, 3), (-1, 4)}
+    for i in range(10):
+        y = -8.0 + i * 1.65
+        w = 1.0 - ((y + 0.5) / 10.5) ** 2 * 0.35
+        for sx in (-1, 1):
+            if (sx, i) in missing:
+                continue
+            x0, y0_ = mammoth_tf(cA, rzA, sA, sx * 5.8 * w, y - 0.6)
+            out.append(rotated_box(x0, y0_, 0.6, 0.75, (0.0, 6.0), round(math.degrees(rzA), 1)))
+    px, py = mammoth_tf(cA, rzA, sA, 0.0, -12.0)
+    out.append(rotated_box(px, py, 5.2, 1.9, (0.0, 7.4), round(math.degrees(rzA), 1)))
+    kx, ky = mammoth_tf(cA, rzA, sA, 0.0, 15.4)
+    out.append(cyl((kx, ky), 4.0, (0.0, 7.0)))
+    for name in ('mamuty_szkielet_b', 'mamuty_szkielet_c'):
+        out += cluster_boxes(objs, {'names': [name], 'gap': 0.8, 'min': 2.5, 'minh': 1.5, 'top': 6})
+    out += cluster_boxes(objs, {'names': ['mamuty_kosci'], 'gap': 0.4, 'min': 3.0, 'minh': 1.2, 'top': 5})
+    out += cluster_boxes(objs, {'names': ['mamuty_oboz'], 'gap': 0.5, 'min': 2.5, 'minh': 1.0, 'top': 7})
+    out += cluster_boxes(objs, {'names': ['mamuty_lod'], 'gap': 0.3, 'min': 2.0, 'minh': 2.5, 'top': 16})
+    out += cluster_boxes(objs, {'names': ['mamuty_skaly'], 'gap': 0.3, 'min': 2.0, 'minh': 1.2})
+    out += cluster_boxes(objs, {'names': ['mamuty_sosny'], 'gap': 0.2, 'min': 2.0, 'top': 8})
+    # the gate: the tusks' roots in their cairns (the arch over the passage high), the lanterns on bone posts
+    for sx in (-1, 1):
+        out.append(cyl((sx * 10.6, -50.0), 3.2, (0.0, 8.0)))
+        out.append(cyl((sx * 14.0, -52.0), 0.7, (0.0, 4.5)))
+    for (x, y, s) in ((-20.0, -48.0, 1.1), (21.0, -46.0, 1.0), (-50.0, 30.0, 1.0), (52.0, 32.0, 0.95), (-16.0, 6.0, 1.15)):
+        out.append(cyl((x, y), round(1.9 * s, 2), (0.0, round(7.0 * s, 1))))
+    for (x, y) in ((14.0, 6.0), (35.0, -25.0)):
+        out.append(cyl((x, y), 2.8, (0.0, 7.0)))
+    return out
+
+
+def tombs_collision(objs, spec):
+    """The necropolis by WPISY (grobowce-pustyni/build.py): the sunken avenue's floor 2.4 under the ground with the
+    ramp down from its mouth and the stairs up to the forecourt, its retaining walls (0.9 over the ground: nobody
+    climbs out but by the stairs), the gate posts at the mouth; the sentinels on their plinths, the colonnade, the
+    braziers, the obelisks, the mausolea, the robbers' dig and the rubble by clusters; the great tomb's podium (walked
+    on), its body, the pylon with its sealed doors and the two lying beasts."""
+    ns = art_namespace(spec['art_build'])
+    FLOOR, AVX, AVT = ns['FLOOR'], ns['AVX'], ns['AVT']
+    AV_RAMP, AV_S, AV_N = ns['AV_RAMP'], ns['AV_S'], ns['AV_N']
+    base = FLOOR - 0.8
+    out = [
+        box((-AVX, AVX), (AV_S, AV_N), (base, FLOOR)),
+        ramp((-AVX, AVX), (AV_S, AV_RAMP), (FLOOR, 0.0), base),
+        ramp((-AVX, AVX), (AV_N, -10.0), (FLOOR, 0.0), base),
+    ]
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * AVX, sx * (AVX + AVT)))
+        out.append(box((x0, x1), (AV_RAMP, -10.0), (base, 0.9)))
+        px = sx * (AVX + AVT / 2)
+        out.append(box((round(px - 1.7, 2), round(px + 1.7, 2)), (AV_RAMP - 3.2, AV_RAMP + 0.2), (0.0, 9.0)))
+    # the sentinels on their plinths by the walls; their fallen pieces in the avenue's middle low (jumped over: the walk
+    # down the avenue stays open)
+    for name in ('grob_straznicy_z', 'grob_straznicy_w'):
+        out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 2.0, 'minh': 1.0, 'z0': FLOOR, 'top': 12,
+                                    'region': lambda x, y: abs(x) >= 4.5})
+        out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 1.0, 'minh': 0.5, 'z0': FLOOR, 'top': 0.4,
+                                    'region': lambda x, y: abs(x) < 4.5})
+    for name, opts in (('grob_kolumny', {'gap': 0.3, 'min': 1.5, 'minh': 1.0}),
+                       ('grob_paleniska', {'gap': 0.3, 'min': 1.5, 'minh': 1.0, 'top': 6,
+                                           'region': lambda x, y: y < 30}),
+                       ('grob_obeliski', {'gap': 0.3, 'min': 1.5, 'minh': 2.0}),
+                       ('grob_mauzoleum_z', {'gap': 1.0, 'min': 3.0, 'minh': 1.0}),
+                       ('grob_mauzoleum_w', {'gap': 1.0, 'min': 3.0, 'minh': 1.0}),
+                       ('grob_mauzoleum_pd', {'gap': 0.6, 'min': 2.0, 'minh': 1.0}),
+                       ('grob_wykop', {'gap': 0.4, 'min': 1.5, 'minh': 1.0, 'top': 7}),
+                       ('grob_gruz', {'gap': 0.3, 'min': 2.0, 'minh': 1.0, 'top': 3,
+                                      'region': lambda x, y: not (-19.5 < x < 19.5 and 21.5 < y < 54.5)})):
+        o = dict(opts)
+        o['names'] = [name]
+        out += cluster_boxes(objs, o)
+    # the great tomb: the podium and its front steps (walked on), the body to its crown, the pylon and the doors
+    out += [
+        box((-24.3, 24.3), (11.7, 56.3), (0.0, 1.35)),
+        ramp((-10.0, 10.0), (10.0, 12.0), (0.4, 1.35), 0.0),
+        box((-19.6, 19.6), (21.4, 54.6), (1.2, 25.0)),
+        box((-8.6, 8.6), (19.0, 22.8), (1.2, 16.2)),
+    ]
+    for sx in (-1, 1):
+        out.append(box((round(sx * 14.0 - 2.9, 1), round(sx * 14.0 + 2.9, 1)), (12.0, 22.0), (1.2, 9.0)))
+    return out
+
+
+def forge_collision(objs, spec):
+    """The forge by WPISY (kuznia-lawy/build.py): the channel's stone edges (the lava between them under the ground:
+    the terrain's hole), the bridge's deck and its ramp down to the forecourt, its parapets, the porch; the hall on
+    its plinth (its front open at the gate, the floor 1.8), the anvil, the hearth and the bellows inside; the sluice
+    tower and its chute, the crucible's platform with its steps, pillars and the crucible, the moulds (walked on); the
+    golem's torso, arm and leg, the workshops' walls, the south wall with its gate posts, the braziers, the carts and
+    the slag heaps by clusters."""
+    ns = art_namespace(spec['art_build'])
+    Y0, Y1, X0, X1 = ns['CH_Y0'], ns['CH_Y1'], ns['CH_X0'], ns['CH_X1']
+    HX0, HX1, HY0, HY1, HZ, WT = ns['HX0'], ns['HX1'], ns['HY0'], ns['HY1'], ns['HZ'], ns['WT']
+    bx = 7.5
+    out = [
+        # the channel's edges either side, low (0.7) as the art's kerbs, from the weir to the tower
+        box((X0 - 2.0, -bx), (Y0 - 2.4, Y0), (-4.4, 0.7)),
+        box((bx, X1), (Y0 - 2.4, Y0), (-4.4, 0.7)),
+        box((X0 - 2.0, -bx), (Y1, Y1 + 2.4), (-4.4, 0.7)),
+        box((bx, X1), (Y1, Y1 + 2.4), (-4.4, 0.7)),
+        # the bridge: its deck over the lava, the ramp down south to the forecourt, the parapets (their tops 1.1 over the
+        # deck: low enough to count as no wall over the river's bed)
+        box((-bx, bx), (Y0 - 3.0, Y1 + 2.4), (-0.6, 1.8)),
+        ramp((-bx, bx), (Y0 - 9.5, Y0 - 3.0), (0.0, 1.8), -0.6),
+        box((-bx - 0.8, -bx + 0.3), (Y0 - 3.0, Y1 + 2.4), (1.8, 2.9)),
+        box((bx - 0.3, bx + 0.8), (Y0 - 3.0, Y1 + 2.4), (1.8, 2.9)),
+        # the porch between the bridge and the hall, the hall's plinth (walked on)
+        box((-16.0, 16.0), (Y1 + 2.4, HY0 - 2.4), (0.0, HZ)),
+        box((HX0 - 3.0, HX1 + 3.0), (HY0 - 3.0, HY1 + 3.0), (0.0, HZ)),
+        # the hall's walls: the front either side of the gate and over it, the back, the sides (the east one broken
+        # at the back: the rubble outside is stepped over)
+        box((HX0, -9.0), (HY0, HY0 + 3.0), (HZ, WT)),
+        box((9.0, HX1), (HY0, HY0 + 3.0), (HZ, WT)),
+        box((-9.0, 9.0), (HY0, HY0 + 3.0), (15.0, WT)),
+        box((HX0, HX1), (HY1 - 3.0, HY1), (HZ, WT)),
+        box((HX0, HX0 + 3.0), (HY0, HY1), (HZ, WT)),
+        box((HX1 - 3.0, HX1), (HY0, HY1), (HZ, WT)),
+        # inside: the anvil on its dais, the hearth under its hood, the bellows, the quench trough
+        box((-9.0, 9.0), (41.5, 47.5), (HZ, HZ + 10.0)),
+        box((-8.0, 8.0), (56.0, HY1 - 3.0), (HZ, HZ + 12.0)),
+        # the sluice tower and the chute to the vat by the crucible
+        box((62.0, 69.0), (6.0, 30.0), (-4.2, 23.2)),
+        # the crucible's platform (walked on) with its steps from the west, the pillars and the crucible between them
+        box((34.6, 57.4), (-7.4, 9.9), (0.0, 3.0)),
+        ramp((27.6, 37.6), (-1.4, 3.4), (0.0, 3.0), 0.0, -90.0),
+        box((38.1, 41.9), (0.1, 3.9), (3.0, 14.6)),
+        box((50.1, 53.9), (0.1, 3.9), (3.0, 14.6)),
+        cyl((46.0, 2.0), 3.6, (5.0, 14.0)),
+        # the south wall either side of the road and its gate posts
+        box((-34.0, -9.0), (-64.8, -63.2), (0.0, 4.5)),
+        box((9.0, 16.0), (-64.8, -63.2), (0.0, 4.5)),
+        box((-10.4, -7.6), (-65.4, -62.6), (0.0, 7.1)),
+        box((7.6, 10.4), (-65.4, -62.6), (0.0, 7.1)),
+        # the east wall stub between the moulds and the rails
+        box((61.2, 62.8), (-26.0, -6.0), (0.0, 6.0)),
+    ]
+    # the workshops' walls (SW and NW)
+    for a_, b_, h in (((-62.0, -60.0), (-40.0, -60.0), 6.0), ((-62.0, -60.0), (-62.0, -44.0), 7.5),
+                      ((-62.0, -44.0), (-50.0, -44.0), 7.0), ((-40.0, -60.0), (-40.0, -54.0), 5.0),
+                      ((-40.0, -49.0), (-40.0, -45.0), 4.0), ((-62.0, 36.0), (-40.0, 36.0), 9.0),
+                      ((-62.0, 36.0), (-62.0, 62.0), 11.0), ((-62.0, 62.0), (-44.0, 62.0), 12.0)):
+        out.append(seg_box(a_, b_, 0.9, (0.0, h)))
+    out += cluster_boxes(objs, {'names': ['kuznia_golem'], 'gap': 1.0, 'min': 3.0, 'minh': 1.5, 'top': 14})
+    out += cluster_boxes(objs, {'names': ['kuznia_tory'], 'gap': 0.4, 'min': 2.4, 'minh': 1.4, 'top': 5})
+    # the slag heaps as low mounds (jumped onto; the one by the channel's west bank no wall over its bed)
+    out += cluster_boxes(objs, {'names': ['kuznia_zuzel'], 'gap': 0.6, 'min': 3.0, 'minh': 1.5, 'top': 3.0})
+    out += cluster_boxes(objs, {'names': ['kuznia_sztolnia'], 'gap': 0.6, 'min': 3.0, 'minh': 2.0})
+    out += cluster_boxes(objs, {'names': ['kuznia_formy'], 'gap': 0.4, 'min': 3.0, 'minh': 0.6, 'top': 1.4})
+    # the braziers on their posts (the forecourt's pair by the road, the bridge's, the hall gate's, by the adit)
+    for (x, y) in ((-8.0, -38.0), (8.0, -38.0), (-8.9, 8.4), (8.9, 8.4), (-12.5, 27.8), (12.5, 27.8), (60.0, -42.0)):
+        out.append(cyl((x, y), 1.4, (0.0, 6.0)))
+    return out
+
+
+R11 = {
+    # Wybrzeże Mgieł, the Cape Lighthouse (the region's landmark): the rocky cape's plateau with its heath, pines and
+    # fences, the knoll with the paved terrace and the tower (78 over the plateau, the beacon under its copper dome),
+    # the keeper's cottage and its dry stone yard, the sea stairs down the cliff to the shelf and the jetty with its
+    # boat, the sea stacks off the tip. The origin is the plateau's middle at the height the path arrives (the water's
+    # line 13 under it; the land side, -y, buried in the shore).
+    'world_cape_lighthouse_01': {
+        'art': 'latarnia-cypla/v01.glb', 'source': 'swiat.latarnia-cypla v01', 'prefix': 'latarnia',
+        'art_build': 'latarnia-cypla/build.py',
+        'drop': ['world_cape_lighthouse_01__ref'],
+        'mats': dict(R11_MAT, mokry='Slate', skala='Slate', kamien='Cobblestone', k_dark='Cobblestone'),
+        'shadowless': ['latarnia_latarnia', 'latarnia_okno', 'latarnia_ogien', 'latarnia_siec', 'latarnia_lina',
+                       'latarnia_wodorost'],
+        'lights': [light((4.0, 36.0, 70.4), 60, 5.0, '#FFC773', lamp=False)] + [
+            lamp(p, 14, 1.0) for p in [(7.2, 26.2, 10.5), (0.0, 21.1, 8.5), (8.0, 21.1, 8.5), (-22.1, -8.8, 6.0),
+                                       (-12.5, -16.5, 4.1), (42.2, -29.0, 1.6), (43.7, -16.5, -2.4),
+                                       (70.3, 1.9, -5.7)]],
+        'collide_fn': lighthouse_collision,
+    },
+    # Lodowe Szczyty, the Mammoth Graveyard (frostpeak_tundra, 82-89): the snow hollow in its ring of drifted banks
+    # (gaps S for the road, NE and W), the colossal skull with its arching tusks, three skeletons (A's ribcage a
+    # tunnel), the gate of planted tusks, the tusk hunters' camp, the totems, the ice and the pines. The origin is the
+    # hollow's middle at the ground's level, the gate at -y.
+    'world_mammoth_graveyard_01': {
+        'art': 'cmentarzysko-mamutow/v01.glb', 'source': 'swiat.cmentarzysko-mamutow v01', 'prefix': 'mamuty',
+        'art_build': 'cmentarzysko-mamutow/build.py',
+        'drop': ['world_mammoth_graveyard_01__ref'],
+        'mats': dict(R11_MAT, lod='Ice', lod2='Ice'),
+        'shadowless': ['mamuty_ogien', 'mamuty_lod_blask', 'mamuty_lina', 'mamuty_ochra'],
+        'lights': [fire(p, 12, 1.4, '#FFB35C') for p in [(-14.0, -52.0, 4.1), (14.0, -52.0, 4.1), (25.9, -33.7, 1.4)]] + [
+            fire(p, 8, 0.4, '#9FE4FF') for p in [(-1.2, 54.8, 9.0), (-48.0, -30.0, 1.5), (-20.0, 44.0, 1.5)]],
+        'collide_fn': mammoth_collision,
+    },
+    # Spalone Pustkowia, the Desert Tombs (ashen_tombs, 66-70): the necropolis half buried in ash, the sunken
+    # procession avenue with its ten sentinels (the ramp down from its mouth, the stairs up to the forecourt), the
+    # forecourt with its sealed ring and braziers, the colonnade, the great tomb on its podium (the basalt doors
+    # sealed), three mausolea, the obelisks, the robbers' dig. The origin is the forecourt's middle at the ground's
+    # level, the avenue's mouth at -y (its floor 2.4 under the ground: the terrain's hole).
+    'world_desert_tombs_01': {
+        'art': 'grobowce-pustyni/v01.glb', 'source': 'swiat.grobowce-pustyni v01', 'prefix': 'grob',
+        'art_build': 'grobowce-pustyni/build.py',
+        'drop': ['world_desert_tombs_01__ref'],
+        'mats': dict(R11_MAT, rzezba='Sandstone', popiol='Slate', czern='SmoothPlastic'),
+        'shadowless': ['grob_zar', 'grob_plomien', 'grob_plomien2', 'grob_ogien', 'grob_tur', 'grob_lina',
+                       'grob_plotno', 'grob_plotno2'],
+        'lights': [fire((sx * 19.0, y, 5.9), 16, 1.2, '#FF8C40') for sx in (-1, 1) for y in (-7.5, 7.0)] + [
+            fire((sx * 6.2, 16.4, 5.8), 16, 1.2, '#FF8C40') for sx in (-1, 1)] + [
+            fire((sx * 13.6, -74.6, 5.1), 16, 1.2, '#FF8C40') for sx in (-1, 1)] + [
+            fire((0.0, 40.0, 30.5), 30, 2.0, '#FF8C40'), lamp((37.5, -52.6, 2.8), 10, 0.8),
+            light((0.0, 18.0, 5.6), 10, 0.6, '#6BE0FF', lamp=False)],
+        'fx': [{'kind': 'fire', 'p': (sx * 19.0, y, 3.9)} for sx in (-1, 1) for y in (-7.5, 7.0)],
+        'collide_fn': tombs_collision,
+    },
+    # Spalone Pustkowia, the Lava Forge (ashen_golemfields, 52-60): the dwarves' forge over the stone channel of the
+    # Fire Vein, the hall on its plinth (the east half of its roof burnt), the great anvil and hearth, the sluice
+    # tower feeding the crucible's chute and the moulds, the bridge from the forecourt to the hall's porch, the
+    # chained golem torso on its cradle, the ore carts on their rails, the slag heaps and the workshops' ruins. The
+    # origin is the forecourt's middle at the ground's level, the road in at -y; the lava 2 under the ground (the
+    # terrain's hole over the channel's strip).
+    'world_lava_forge_01': {
+        'art': 'kuznia-lawy/v01.glb', 'source': 'swiat.kuznia-lawy v01', 'prefix': 'kuznia',
+        'art_build': 'kuznia-lawy/build.py',
+        'drop': ['world_lava_forge_01__ref'],
+        'mats': dict(R11_MAT, dach='Slate', bazalt='Basalt', zuzel='Basalt', rdza='CorrodedMetal',
+                     zelazo='CorrodedMetal', plyty='Slate'),
+        'transparent': {'kuznia_dym': 0.35, 'kuznia_dym2': 0.35},
+        'shadowless': ['kuznia_dym', 'kuznia_dym2', 'kuznia_lawa', 'kuznia_lawa2', 'kuznia_zar', 'kuznia_zar_c',
+                       'kuznia_ogien', 'kuznia_plomien', 'kuznia_okno'],
+        'lights': [fire(p, 16, 1.2, '#FF9A4C') for p in [(-8.0, -38.0, 6.6), (8.0, -38.0, 6.6), (-8.9, 8.4, 6.0),
+                                                        (8.9, 8.4, 6.0), (-12.5, 27.8, 7.8), (12.5, 27.8, 7.8),
+                                                        (60.0, -42.0, 5.6)]] + [
+            fire(p, 20, 1.4, '#FF7333') for p in [(0.0, 60.0, 7.8), (0.0, 44.5, 13.1), (0.0, 38.0, 12.0)]] + [
+            fire((46.0, -3.0, 7.0), 16, 1.2, '#FF7333')] + [
+            fire((34.0, y, 3.0), 8, 0.6, '#FF7333') for y in (-11.5, -18.5, -25.5)] + [
+            fire((x, 18.0, 0.0), 16, 1.0, '#FF6A26') for x in (-48.0, -16.0, 16.0, 48.0)],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#4A4448'} for p in [(0.0, 67.0, 51.0), (-19.0, 68.0, 41.0),
+                                                                      (19.0, 68.0, 41.0)]],
+        'collide_fn': forge_collision,
+    },
+}
+
+
 if GLB:
     os.makedirs(GLB, exist_ok=True)
 for _name, _spec in SPECS.items():
@@ -2399,5 +2769,9 @@ for _name, _spec in R09.items():
         build_camp(_name, _spec)
 
 for _name, _spec in R10.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)
+
+for _name, _spec in R11.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)

@@ -345,6 +345,23 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			table.insert(BASINS, b)
 		end
 	end
+	-- R11: the entries of one layout only (Data/Terrain/Types `layout`: the open world's world models reshape the
+	-- ground the frozen engine keeps)
+	local function inLayout(item: { layout: ShapeTypes.Layout? }): boolean
+		return item.layout == nil or (item.layout == "open") == OPEN
+	end
+	local function ofLayout<T>(list: { T }): { T }
+		local out = {}
+		for _, item in list do
+			if inLayout(item :: any) then
+				table.insert(out, item)
+			end
+		end
+		return out
+	end
+	BASINS = ofLayout(BASINS)
+	local FLATS: { ShapeTypes.Flat } = ofLayout(shape.flats)
+	local RAMPS: { ShapeTypes.Ramp } = ofLayout(shape.ramps)
 	local LAKE = shape.lakeLevel
 	local VALLEY = if shape.valley then shape.valley.slope else 0.17
 	local VALLEY_REACH = if shape.valley then shape.valley.reach else 50
@@ -1308,12 +1325,12 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	local flatTargets: { number } = {}
-	for i, flat in shape.flats do
+	for i, flat in FLATS do
 		flatTargets[i] = flat.y or raw(flat.x, flat.z)
 	end
 
 	local function flats(x: number, z: number, h: number): number
-		for i, flat in shape.flats do
+		for i, flat in FLATS do
 			local reach = flat.r + flat.blend
 			local dx, dz = x - flat.x, z - flat.z
 			if math.abs(dx) < reach and math.abs(dz) < reach then
@@ -1457,7 +1474,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- Ramps: explicit heights (nil ends take the ground there before the ramp).
 	type RampData = { line: TerrainLayers.Line, ys: { number }, half: number, box: { number } }
 	local ramps: { RampData } = {}
-	for _, ramp in shape.ramps do
+	for _, ramp in RAMPS do
 		local pts: { { number } } = {}
 		local ys: { number } = {}
 		for _, p in ramp.pts do

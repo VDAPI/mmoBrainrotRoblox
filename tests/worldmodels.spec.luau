@@ -133,13 +133,14 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are thirty-four, each with its generated model, and none with the open world off", function()
+	it("are thirty-eight, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
 		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
-		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags
-		expect(#WorldModelsData.placements).toBe(34)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4)
+		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags; R11: the cape's lighthouse, the mammoth
+		-- graveyard, the desert tombs, the lava forge
+		expect(#WorldModelsData.placements).toBe(38)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -249,8 +250,9 @@ describe("World models: placements", function()
 			end
 			for _, pt in outline(entry, true) do
 				local x, z = pt[1] - ox, pt[2] - oz
-				for _, road in data.roads do
-					expect(flatDist(road.points, x, z) > road.width / 2 + 2).toBe(true)
+				for i, road in data.roads do
+					-- R11: a road through the model on its own walk (the lava forge's bridge; the R11 block walks it)
+					expect(i == p.throughRoad or flatDist(road.points, x, z) > road.width / 2 + 2).toBe(true)
 				end
 				for _, c in data.avoid do
 					expect(ownCircle(c) or math.sqrt((c.x - x) ^ 2 + (c.z - z) ^ 2) > c.r).toBe(true)
@@ -656,8 +658,9 @@ end)
 
 describe("World models: R08 monster camps", function()
 	-- the camp groups standing in a camp's plaza (Ashen's packs at their home: Logic/AshenGen/Grounds; R10: the crags'
-	-- five packs over four homes, two at the first, as the warcamp's)
-	local CAMP_HOME: { [string]: number } = { orc_camp = 2, wyvern_crags = 2 }
+	-- five packs over four homes, two at the first, as the warcamp's; R11: the Golem Fields' five packs likewise at the
+	-- lava forge)
+	local CAMP_HOME: { [string]: number } = { orc_camp = 2, wyvern_crags = 2, lava_forge = 2 }
 	local camps: { any } = {}
 	for _, entry in active do
 		if entry.placement.role == "camp" then
@@ -714,10 +717,10 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand eleven camps at their hunting grounds, each for its generator's camp", function()
+	it("stand fourteen camps at their hunting grounds, each for its generator's camp", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
-		-- cove, the wyvern crags
-		expect(#camps).toBe(11)
+		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge
+		expect(#camps).toBe(14)
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -1427,3 +1430,199 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 		end
 	end)
 end)
+
+describe(
+	"World models: R11 (the cape's lighthouse, the mammoth graveyard, the desert tombs, the lava forge)",
+	function()
+		local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
+		local byId: { [string]: any } = {}
+		for _, entry in active do
+			byId[entry.placement.id] = entry
+		end
+		local IDS = { "cape_lighthouse", "mammoth_graveyard", "desert_tombs", "lava_forge" }
+
+		-- The least distance from a world point to the placement's collision rising over 3 studs from under 7 (0 inside).
+		local function wallGap(entry: any, x: number, z: number): number
+			local best = math.huge
+			for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+				if piece.z[2] > 3 and piece.z[1] < 7 then
+					if inside(piece.pts, x, z) then
+						return 0
+					end
+					local pts = piece.pts
+					for i = 1, #pts do
+						local a, b = pts[i], pts[i % #pts + 1]
+						best = math.min(best, (TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)))
+					end
+				end
+			end
+			return best
+		end
+
+		it("stand at their sites for the generators' builds there", function()
+			for _, w in
+				{
+					{ "cape_lighthouse", "coast", "landmark", nil, "Lighthouse" },
+					{ "mammoth_graveyard", "frostpeak", "camp", "frostpeak_tundra", "mammothGraveyard" },
+					{ "desert_tombs", "ashen", "camp", "ashen_tombs", "courtyardWest" },
+					{ "lava_forge", "ashen", "camp", "ashen_golemfields", "Bridge_1_stone" },
+				}
+			do
+				local entry = assert(byId[w[1]], w[1])
+				local p = entry.placement
+				expect(p.map).toBe(w[2])
+				expect(p.role).toBe(w[3])
+				if w[4] then
+					expect(assert(p.camp).area).toBe(w[4])
+				end
+				expect(table.find(p.replacesBuilds, w[5]) ~= nil).toBe(true)
+				local ox, oz = squareOf(p.map)
+				for _, name in p.sites do
+					local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
+					local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
+					expect(`{w[1]} {name} {d < 1}`).toBe(`{w[1]} {name} true`)
+				end
+			end
+			-- the graveyard stands for the tusk arch over the road too, the tombs for the procession's avenue
+			expect(table.find(byId.mammoth_graveyard.placement.replacesBuilds, "TuskArch") ~= nil).toBe(true)
+			expect(table.find(byId.desert_tombs.placement.replacesBuilds, "ProcessionAvenue") ~= nil).toBe(true)
+		end)
+
+		it("keep the camp groups' plazas at WPISY's open ground", function()
+			-- the graveyard's field inside the gate, the tombs' forecourt, the forge's courtyard
+			for id, q in { mammoth_graveyard = { -5, -30 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
+				local entry = byId[id]
+				local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
+				local x, z = WorldModels.point(entry.place, q[1], q[2])
+				local ox, oz = squareOf(entry.placement.map)
+				expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
+					true
+				)
+			end
+		end)
+
+		it("give the lighthouse's jetty head its two deep-water spots over the sea", function()
+			local lighthouse = byId.cape_lighthouse
+			local ox, oz = squareOf("coast")
+			local T = RegionTerrain.get("coast")
+			local mine = 0
+			for _, s in WorldModels.fishingSpots("coast") do
+				if s.id == "cape_lighthouse" then
+					mine += 1
+					expect(s.kind).toBe("fishing_coast_deep")
+					expect(T.isWater(s.x, s.z)).toBe(true)
+					local bx, by = WorldModels.toLocal(lighthouse.place, s.x + ox, s.z + oz)
+					expect(bx > 66 and bx < 71 and math.abs(by) < 2).toBe(true)
+					-- on the deck, nothing over it
+					for _, piece in WorldModels.footprint(lighthouse.geo, lighthouse.place) do
+						if inside(piece.pts, s.x + ox, s.z + oz) then
+							expect(piece.z[2] <= lighthouse.placement.fishing.deck + 0.5).toBe(true)
+						end
+					end
+				end
+			end
+			expect(mine).toBe(2)
+		end)
+
+		it("keep the graveyard's carver by the road outside its rim, the tusk quest's place by its gate", function()
+			local entry = byId.mammoth_graveyard
+			local ox, oz = squareOf("frostpeak")
+			local gunnar = assert((Areas.byMap.frostpeak.npcSpots :: any).bonecarver)
+			local near = math.huge
+			for _, pt in outline(entry, true) do
+				near = math.min(near, math.sqrt((pt[1] - ox - gunnar.x) ^ 2 + (pt[2] - oz - gunnar.z) ^ 2))
+			end
+			expect(near > 20).toBe(true)
+			-- the gate faces the tundra road east: Gunnar stands between them
+			local gx, gz = WorldModels.point(entry.place, 0, -50)
+			expect(gx - ox < gunnar.x).toBe(true)
+			expect(math.abs(gz - oz - gunnar.z) < 4).toBe(true)
+			local anchor = assert(Areas.anchorById("fp_tusk_arch"))
+			expect(offCollision(entry, anchor.x + ox, anchor.z + oz, 2)).toBe(true)
+			expect(math.sqrt((anchor.x + ox - gx) ^ 2 + (anchor.z + oz - gz) ^ 2) < 20).toBe(true)
+		end)
+
+		it(
+			"run the road to the ruins over the forge's bridge, off its walls, and keep the Fire Vein open under it",
+			function()
+				local entry = byId.lava_forge
+				local p = entry.placement
+				expect(p.throughRoad).toBe(9)
+				local ox, oz = squareOf("ashen")
+				local T = RegionTerrain.get("ashen")
+				-- the road's one crossing of the lava is at the bridge's middle (Blender (0, 18))
+				local crossings = 0
+				for _, c in T.crossings() do
+					if c.road == p.throughRoad then
+						crossings += 1
+						local bx, by = WorldModels.toLocal(entry.place, c.x + ox, c.z + oz)
+						expect(math.abs(bx) < 3 and math.abs(by - 18) < 3).toBe(true)
+					end
+				end
+				expect(crossings).toBe(1)
+				-- every stud of the road inside the model keeps a stud off its walls
+				local pts = roadLine(Areas.byMap.ashen.roads[p.throughRoad], ox, oz)
+				local box = entry.geo.box
+				local walked = 0
+				for i = 1, #pts - 1 do
+					local a, b = pts[i], pts[i + 1]
+					local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+					for k = 0, math.ceil(len) do
+						local t = k / math.ceil(len)
+						local x, z = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+						local bx, by = WorldModels.toLocal(entry.place, x, z)
+						if bx > box.min[1] and bx < box.max[1] and by > box.min[2] and by < box.max[2] then
+							walked += 1
+							expect(`{math.floor(bx)},{math.floor(by)} {wallGap(entry, x, z) >= 1}`).toBe(
+								`{math.floor(bx)},{math.floor(by)} true`
+							)
+						end
+					end
+				end
+				expect(walked > 150).toBe(true)
+				-- the lower Fire Vein through the channel: lava on the map, the model's hole open over it
+				local hole = assert(p.holes)[1]
+				local found = false
+				for i, river in assert((Terrain.byMap :: any).ashen.lava).rivers do
+					if river.id ~= "fireVeinLow" then
+						continue
+					end
+					found = true
+					local line = T.lavaLine(i)
+					local s = 0
+					while s <= line.length do
+						local x, z = TerrainLayers.pointAt(line, s)
+						local bx, by = WorldModels.toLocal(entry.place, x + ox, z + oz)
+						if bx > -60 and bx < 56 then
+							expect(T.lava(x, z) ~= nil).toBe(true)
+							expect(`{math.floor(bx)},{math.floor(by)} {WorldModels.holeDepth(hole, bx, by) > 0}`).toBe(
+								`{math.floor(bx)},{math.floor(by)} true`
+							)
+						end
+						s += 4
+					end
+				end
+				expect(found).toBe(true)
+			end
+		)
+
+		it("keep clear of every other model and its pads", function()
+			for _, id in IDS do
+				local entry = byId[id]
+				local mine = outline(entry, true)
+				for _, other in active do
+					if other == entry or other.placement.map ~= entry.placement.map then
+						continue
+					end
+					local near = math.huge
+					for _, a in mine do
+						for _, b in outline(other, true) do
+							near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
+						end
+					end
+					expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+				end
+			end
+		end)
+	end
+)

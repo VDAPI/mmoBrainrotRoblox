@@ -246,6 +246,18 @@ Zatoka Krabów (`world_crab_cove_01`, expowisko 10–16) zastępują zastępcze 
 (`world_trapper_camp_01`, Lodowe Szczyty, północny brzeg jeziora, miejsce `trapperLodge`) z 4 łowiskami przy
 przeręblach (`fishing.hole`: spławiki w przerębli); Turnie Wywern (`world_wyvern_crags_01`, Turnie na Pustkowiach,
 miejsce `wyvernCrags`) jako dom expowiska wywern, w miejscu jednej iglicy terenu (wpis zostaje płaski dla ziaren).
+**R11 (2026-12-22, noc/r11):** Latarnia na Cyplu (`world_cape_lighthouse_01`, Wybrzeże Mgieł, wschodni cypel,
+miejsce `lighthouse` przesunięte na początek modelu nad morzem; ścieżka z wraku kończy się na skraju lądu modelu,
+zastępcza latarnia `CoastGen` stoi 42 st. na północ na skalnym stole; łowisko głębin na głowie pomostu, dwa miejsca);
+Cmentarzysko Mamutów (`world_mammoth_graveyard_01`, tundra, brama z kłów na wschód do drogi, Gunnar między bramą a
+drogą z własnym kołem `avoid`, miejsce zadania `fp_tusk_arch` przy bramie; zastępuje `mammothGraveyard` i `TuskArch`);
+Grobowce Pustyni (`world_desert_tombs_01`, `ashen_tombs`, wylot zatopionej alei na zachód do przybycia; zastępuje
+`courtyardWest` i `ProcessionAvenue`; zatopiony dziedziniec terenu tylko poza otwartym światem: nowe pole `layout`
+basenów, wypłaszczeń i ramp w Data/Terrain, zamrożone wysokości testów bez zmian; kryjówka `ashen_sunkengrave`
+26 st. na północ); Kuźnia przy Lawie (`world_lava_forge_01`, `ashen_golemfields`, kanał na niższej Ognistej Żyle
+z prostokątnym otworem w terenie; droga do ruin biegnie przez kuźnię, jej most zastępuje `Bridge_1_stone`, nowe
+pole `throughRoad`). Trzy obozy z grupami na placach (14 obozów, 38 wpisów); kontrakty tych expowisk
+przeliczone (`tools/contracts_gen.luau`, nowe udziały rodzajów).
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

@@ -68,6 +68,25 @@ local function slopeAround(x: number, z: number, r: number): number
 	return worst
 end
 
+-- R11: a point of road `ri` on a world model's own walk (Data/WorldModels `throughRoad`: the lava forge's courtyard,
+-- bridge and the hall's front carry the road to the ruins; the ground under them is the model's, not the road's).
+local function onModelWalk(ri: number, x: number, z: number): boolean
+	local WorldLayout = require("../src/shared/Data/WorldLayout")
+	local WorldModels = require("../src/shared/Logic/WorldModels")
+	local off = assert(WorldLayout.offset("ashen", true))
+	for _, entry in WorldModels.active(true) do
+		local p = entry.placement
+		if p.map == "ashen" and p.throughRoad == ri then
+			local bx, by = WorldModels.toLocal(entry.place, x + off.x, z + off.z)
+			local box = entry.geo.box
+			if bx > box.min[1] and bx < box.max[1] and by > box.min[2] and by < box.max[2] then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function nearCrossing(x: number, z: number, extra: number): boolean
 	for _, c in T.crossings() do
 		if math.sqrt((x - c.x) ^ 2 + (z - c.z) ^ 2) < c.span / 2 + extra then
@@ -508,7 +527,12 @@ describe("Ashen Wastes: terrain", function()
 			local s = 0
 			while s <= line.length do
 				local x, z, dx, dz = TerrainLayers.pointAt(line, s)
-				if not nearCrossing(x, z, 4) and math.abs(x) < 790 and math.abs(z) < 790 then
+				if
+					not nearCrossing(x, z, 4)
+					and not onModelWalk(ri, x, z)
+					and math.abs(x) < 790
+					and math.abs(z) < 790
+				then
 					expect(T.rockAt(x, z)).toBe(false)
 					for _, side in { -1, 0, 1 } do
 						local off = side * (road.width / 2 - 1.5)
@@ -926,8 +950,8 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 				end
 			end
 			-- the S46 data (tests above pin the areas and their 56 groups): the avoid circles stay 52
-			-- (R10: one more, round the Wyvern Crags' world model)
-			expect(#DATA.avoid).toBe(52 + 1)
+			-- (R10: one more, round the Wyvern Crags' world model; R11: and the lava forge's)
+			expect(#DATA.avoid).toBe(52 + 1 + 1)
 			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
@@ -989,8 +1013,10 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- (2026-12-08: the free edge's cliffs took the places of a few nodes by the old border, Logic/MapRim)
 			-- (2026-12-17, one world: the passes' floors and ground moved a few nodes: -11581 / 1312 before)
 			-- (R09: the third dry well moved beside the Dead Oasis model's well, Data/Areas/ashen: -11587 / 1341 before)
-			expect(sx).toBe(-11605)
-			expect(sz).toBe(1339)
+			-- (R11: the lava forge's model stands on the Fire Vein where two firebloom bushes grew; the bushes after them
+			-- took other places: -11605 / 1339 before)
+			expect(sx).toBe(-12003)
+			expect(sz).toBe(1008)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then
@@ -1108,7 +1134,7 @@ describe("Ashen Wastes: side quest places (S107)", function()
 				end
 			end
 		end
-		expect(#DATA.avoid).toBe(52 + 1) -- R10: the Wyvern Crags' circle
+		expect(#DATA.avoid).toBe(52 + 1 + 1) -- R10: the Wyvern Crags' circle, R11: the lava forge's
 		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 	end)
 
@@ -1144,7 +1170,9 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- 2026-12-17 (one world): four trees and rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
 			-- R10: the Wyvern Crags' world model: the spire it stands for (SpireTop_6, 340,-520) and a road brazier in
 			-- its clearing (444,-572)
-			expect(others).toBe(527 - 1 + 3 - 4 - 2)
+			-- R11: the lava forge's model: the tree tile in its clearing (Trees_-1_2, -64,320) and a road brazier fewer
+			-- on the road to the ruins rerouted through it
+			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)

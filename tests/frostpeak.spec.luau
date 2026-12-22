@@ -852,8 +852,9 @@ describe("Frost Peaks: story places (S105)", function()
 			end
 		end
 		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
-		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's)
-		expect(#DATA.avoid).toBe(39 + 1)
+		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's; R11:
+		-- Gunnar's, out of the mammoth graveyard's moved circle)
+		expect(#DATA.avoid).toBe(39 + 1 + 1)
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1011,7 +1012,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- (2026-12-17, one world: the passes' floors and the homes moved a few nodes: -4929 / 976 before)
 		-- R10: the trappers' camp's four stools by the ice holes, two frostleaf bushes out of its avoid circle (108, 478
 		-- and 65, 509 rolled anew)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5834, 3584, 2719, 169
+		-- R11: the mammoth graveyard's model and its wider circle: a frostleaf bush (123, -510) and three tundra groups
+		-- (199, -425; 146, -741; 44, -639) rolled anew (-5834 / 3584, groups 2719 / 169 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5537, 3753, 3229, 263
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1280,8 +1283,9 @@ describe("Frost Peaks: side quest places (S108)", function()
 				end
 			end
 		end
-		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's)
-		expect(#DATA.avoid).toBe(39 + 1)
+		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
+		-- Gunnar's by the mammoth graveyard)
+		expect(#DATA.avoid).toBe(39 + 1 + 1)
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
