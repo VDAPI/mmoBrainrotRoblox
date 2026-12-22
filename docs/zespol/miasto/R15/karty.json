@@ -1,0 +1,19 @@
+{
+ "id": "miasto-R15",
+ "tytul": "Miasto R15: Plac Próby wojownika, Stacja Wozów",
+ "obszar": "miasto",
+ "data": "2026-12-22",
+ "opis": "Ostatnie dwa miejsca z planu miasta: plac szkoleniowy wojownika na tarasie za koszarami i stacja wozów przy stajni Zorana (przewóz do posterunków świata).",
+ "karty": [
+  {"id": "miasto.plac-proby", "tytul": "Plac Próby", "wersja": "v4",
+   "opis": "Plac szkoleniowy wojownika: kamienny podest z piaskiem do pojedynków, tor przeszkód z pieńkami i równoważnią nad rowem, pas szarży z dwiema obrotowymi kwintanami, słomiane manekiny w hełmach, stojaki z drewnianymi mieczami, palisada z tarczami herbowymi, kosze ognia i czerwone chorągwie.",
+   "zmiana": "Po dwóch rundach krytyka: kwintany bez kształtu krzyża, manekiny jako snopki słomy (wcześniej wyglądały jak ludzie), stojaki z mieczami przy wejściu, cieplejszy piasek i widoczny rów.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R15/plac-proby/v4_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: taras za Dziedzińcem Żelaznej Przysięgi (koszary wojownika)."},
+  {"id": "miasto.stacja-wozow", "tytul": "Stacja Wozów (Brama Wozowa)", "wersja": "v3",
+   "opis": "Brama-wiata na kamiennych filarach z czerwoną dachówką i szczytem z muru pruskiego ze złotą podkową; przez bramę wyjeżdża kryty wóz. Obok rampa załadunkowa, przybudówka z belami, drogowskaz do posterunków z latarnią, koryto, stóg siana i tablica rozkładu.",
+   "zmiana": "Krytyk wybrał bramę zamiast zwykłej wiaty; wóz wysunięty z bramy, latarnia pod belką, dachówka w kilku odcieniach, ciemniejsza słoma.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R15/stacja-wozow/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: przy stajni, miejsce Zorana Koniuszego."}
+ ]
+}
