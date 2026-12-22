@@ -124,7 +124,7 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 	local hollows: { { number } } = {}
 	local maxHalf = baseHalf
 	for _, h in shape.hollows do
-		table.insert(hollows, { at(h.at), h.half, h.len })
+		table.insert(hollows, { at(h.at), h.half, h.len, h.flat or 0 })
 		maxHalf = math.max(maxHalf, h.half)
 	end
 	local narrows: { { number } } = {}
@@ -132,7 +132,7 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		table.insert(narrows, { at(h.at), h.half, h.len })
 	end
 
-	local function linearFloor(s: number): number
+	local function pointsFloor(s: number): number
 		s = math.clamp(s, 0, line.length)
 		for i = 1, n - 1 do
 			if s <= along[i + 1] or i == n - 1 then
@@ -142,6 +142,24 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 			end
 		end
 		return shape.floor[n]
+	end
+
+	-- R12: the level stretches { s0, s1, y, ease }
+	local levels: { { number } } = {}
+	for _, lv in shape.levels or {} do
+		local c = at(lv.at)
+		table.insert(levels, { c + lv.lo, c + lv.hi, lv.y, lv.ease })
+	end
+
+	local function linearFloor(s: number): number
+		local f = pointsFloor(s)
+		for _, lv in levels do
+			local d = math.max(lv[1] - s, s - lv[2], 0)
+			if d < lv[4] then
+				f += (lv[3] - f) * (1 - smoothstep(d / lv[4]))
+			end
+		end
+		return f
 	end
 
 	-- S2: stairs { s0, s1, f0, stair height (signed), count, riser }: the floor's height between s0 and s1 in whole
@@ -172,7 +190,7 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 	local function halfAt(s: number): number
 		local half = baseHalf
 		for _, h in hollows do
-			local k = 1 - smoothstep(math.abs(s - h[1]) / h[3])
+			local k = 1 - smoothstep(math.max(0, math.abs(s - h[1]) - h[4]) / h[3])
 			if k > 0 then
 				half = math.max(half, baseHalf + (h[2] - baseHalf) * k)
 			end

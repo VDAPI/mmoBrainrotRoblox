@@ -577,7 +577,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_burntruins",
-		objectives = { { type = "kill", n = 34, monster = "desertScorpion", area = "ashen_burntruins" } },
+		objectives = { { type = "kill", n = 10, monster = "desertScorpion", area = "ashen_burntruins" } },
 		reward = { exp = 47692, gold = 240, marks = 7 },
 	},
 	{
@@ -604,7 +604,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_burntruins",
-		objectives = { { type = "kill", n = 35, monster = "desertScorpion", area = "ashen_burntruins" } },
+		objectives = { { type = "kill", n = 10, monster = "desertScorpion", area = "ashen_burntruins" } },
 		reward = { exp = 52752, gold = 252, marks = 7 },
 	},
 	{

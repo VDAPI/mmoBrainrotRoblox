@@ -1015,8 +1015,10 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- (R09: the third dry well moved beside the Dead Oasis model's well, Data/Areas/ashen: -11587 / 1341 before)
 			-- (R11: the lava forge's model stands on the Fire Vein where two firebloom bushes grew; the bushes after them
 			-- took other places: -11605 / 1339 before)
-			expect(sx).toBe(-12003)
-			expect(sz).toBe(1008)
+			-- (R12: the burnt ruins' model keeps its plaza, moat and walls clear of nodes, Data/Areas/ashen avoid
+			-- ruinsSquare r 88: -12003 / 1008 before)
+			expect(sx).toBe(-11803)
+			expect(sz).toBe(875)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then

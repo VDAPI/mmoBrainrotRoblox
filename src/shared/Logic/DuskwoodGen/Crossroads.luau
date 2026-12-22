@@ -2,7 +2,8 @@
 -- Misty Crossroads (30–36, fast EXP) (S45): a bowl full of mist around the junction.
 --   * the wayside shrine (the landmark and lure): a mossy figure under a little roof, a lit lantern, candles; a
 --     violet rag and a carved sign of the cult on it,
---   * the gallows with an empty noose and a crow, the crooked signpost of many arms at the junction,
+--   * the crooked signpost of many arms at the junction (R12: the gallows gone with its site: the misty crossroads'
+--     model, Data/WorldModels misty_crossroads, stands for the shrine and the signpost),
 --   * serpent sheds in the reeds by the Black Stream. Pure.
 
 local Env = require("./Env")
@@ -43,20 +44,6 @@ local function shrine(env: Env.Env, out: { Build })
 	Kit.candle(bp, 0.6, 2.5, -1.3, 0.9)
 	bp:box(0.1, 1.4, 1, -1.85, 5.2, 1.3, o(Kit.violet, "fine", { tag = "flag" }))
 	bp:box(0.7, 0.7, 0.05, 0, 1.6, -1.53, o({ c = "#7A4AA0", m = "SmoothPlastic" }, "fine"))
-	table.insert(out, b)
-end
-
-local function gallows(env: Env.Env, out: { Build })
-	local ctx = env.ctx
-	local b = Env.atSite(env, "gallows", "gallows", 10)
-	local bp = b.bp
-	bp:box(1.2, 12, 1.2, -3, 5.6, 0, o(Kit.darkBark, "shell", { q = true }))
-	bp:box(8, 1, 1, 0.6, 11.2, 0, o(Kit.darkBark, "shell", { q = false }))
-	bp:beam(-3, 8, 0, -0.6, 11, 0, 0.5, o(Kit.darkBark, "detail", { col = false }))
-	bp:box(0.12, 4, 0.12, 3.6, 8.8, 0, o(Kit.rope, "detail", { col = false, tag = "flag" }))
-	bp:add("cyl", 0.3, 1.4, 1.4, 3.6, 6.6, 0, 0, 0, 0, o(Kit.rope, "fine"))
-	bp:box(5, 1.2, 4, 2.4, 0.4, 0, o(Kit.greyPlanks, "detail", { col = false }))
-	Kit.lifeAt(ctx, b, "perch", 4.4, 12, 0)
 	table.insert(out, b)
 end
 
@@ -111,11 +98,10 @@ end
 
 function Crossroads.all(env: Env.Env, out: { Build })
 	shrine(env, out)
-	gallows(env, out)
 	signpost(env, out)
 	sheds(env, out)
-	-- the fog stands in the bowl around the junction and over the stream
-	for _, p in { { 330, -110, 60 }, { 230, -60, 40 }, { 420, -170, 40 }, { 300, -200, 40 } } do
+	-- the fog stands in the bowl around the junction and over the stream (R12: its first source on the junction)
+	for _, p in { { 364, -30, 60 }, { 230, -60, 40 }, { 420, -170, 40 }, { 300, -200, 40 } } do
 		Kit.life(env.ctx, "mist", p[1], env.T.height(p[1], p[2]), p[2], p[3])
 	end
 	for _, p in { { 380, -128 }, { 280, -90 } } do

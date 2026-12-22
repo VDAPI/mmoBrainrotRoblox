@@ -258,6 +258,17 @@ basenów, wypłaszczeń i ramp w Data/Terrain, zamrożone wysokości testów bez
 z prostokątnym otworem w terenie; droga do ruin biegnie przez kuźnię, jej most zastępuje `Bridge_1_stone`, nowe
 pole `throughRoad`). Trzy obozy z grupami na placach (14 obozów, 38 wpisów); kontrakty tych expowisk
 przeliczone (`tools/contracts_gen.luau`, nowe udziały rodzajów).
+**R12 (2026-12-22, noc/r12):** Posągi Olbrzymów (`world_giant_statues_01`, Lodowe Szczyty, szczyt Szlaku
+Olbrzymów, punkt 11 drogi przesunięty na linię 10–12; zagłębienie szczytu szersze (nowe pole `flat`) i płaskie na 80
+(nowe pole `levels` w `Data/Terrain/Passes`), półka do punktu 9, kopiec ze szczytu usunięty, schronisko za placem,
+elita lodowego olbrzyma w `WayDangers` na placu; otwory: studnia schodów i szczelina pod mostem); Spalone Ruiny
+(`world_burnt_ruins_01`, `ashen_burntruins`, (0, 600) rot 11, obóz impów ognia na rynku; zastępuje `ruinsGate`,
+`ruinsSquare`, `BurntHouse_1`, `BurntHouse_4` i dziecięcy wózek; droga 9 przez most i bramę na rynek, prostokątna
+fosa w terenie, `ash_dry_fountain` przy fontannie modelu, wypłaszczenie tylko w otwartym świecie); Mglisty Rozstaj
+(`world_misty_crossroads_01`, Mroczna Puszcza, (364, −30), węzeł dróg przy totemie, drogi przez wyloty niecki
+(nowe pole `throughRoads`, `deck` dla chodzonych tarasów); `wayShrine` na tarczy kręgu (398, −60) z celem zadania
+i Jorundem, strażnik pod schronieniem; zastępuje `wayShrine` i `CrookedSign`, szubienica i jej miejsce usunięte;
+trzy punkty zamrożonych wysokości Mrocznej Puszczy przemierzone). 15 obozów, 41 wpisów; przybycia regenerowane.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

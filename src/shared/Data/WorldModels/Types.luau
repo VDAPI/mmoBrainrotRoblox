@@ -97,6 +97,12 @@ export type Placement = {
 	-- (the lava forge: over its bridge, the crossing's stone bridge it stands for); the roads' distance does not apply
 	-- to it, the road keeps off the model's collision instead (tests/worldmodels.spec R11)
 	throughRoad: number?,
+	-- R12: more such roads (the misty crossroads: the main road and the village road meet at its signpost)
+	throughRoads: { number }?,
+	-- R12: the collision pieces whose top is at most `deck` studs over the base are walked floors, not walls: a gate's
+	-- passage runs over them (the giants' bridge and stair) and the NPC places inside stand on them (the crossroads'
+	-- bowl and terrace; tests/worldmodels.spec)
+	deck: number?,
 	-- R05 outposts (role "outpost"): the outpost (Data/Outposts id) and the set's pieces besides the gate, which stands
 	-- at the placement itself (the road's middle under it): each at the gate frame's Blender point `at` turned by `yaw`
 	-- (degrees, counter-clockwise from above) on the ground under its own footprint

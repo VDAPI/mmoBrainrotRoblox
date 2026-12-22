@@ -34,8 +34,10 @@ local SITES: { [string]: Site } = {
 	cultHall = { x = 600, z = -528, rot = 51 }, -- long hall of the cult
 	serpentPond = { x = 436, z = -640, rot = 0 }, -- fenced pond of the serpents
 	-- Misty Crossroads
-	wayShrine = { x = 392, z = -78, rot = 230 }, -- wayside shrine with a mossy figure and a lantern
-	gallows = { x = 300, z = -82, rot = 180 },
+	-- R12: Mglisty Rozstaj (Data/WorldModels misty_crossroads, its origin the totem's foot at the roads' junction
+	-- (364, -30)): the shrine's site on the middle of the stone ring's terrace (the gallows' site gone with it: nothing
+	-- shaped like a gallows)
+	wayShrine = { x = 398, z = -60, rot = 230 }, -- wayside shrine with a mossy figure and a lantern
 	-- Troll Swamp
 	trollVillage = { x = 702, z = 612, rot = 300 }, -- domed huts of logs, moss and bones on an island
 	sunkenTower = { x = 628, z = 580, rot = 20 }, -- half-sunk leaning watchtower
@@ -81,7 +83,9 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	beekeeper = { x = -494, z = 548, facing = 45 }, -- the gorge's lip at the end of the Fallen Giant
 	gravedigger = spot("cemetery", 6, -22, 200), -- before the gap in the cemetery fence
 	herbalist = { x = 147.4, z = 342.1, facing = 0 }, -- 30 studs before the Elder Tree, between roots
-	warden = { x = 304, z = -66, facing = 180 }, -- between the gallows and the road
+	-- R12: under the misty crossroads' shelter (Data/WorldModels misty_crossroads, Blender (-32, -18)), facing the
+	-- junction, clear of the main road
+	warden = { x = 332, z = -12, facing = 300 },
 	ferryman = { x = 582, z = 496, facing = 135 }, -- on land at the foot of the jetty
 	exorcist = { x = 74, z = 60, facing = 160 }, -- a dry tussock before the hanging tree
 	mason = { x = 668, z = 30, facing = 270 }, -- on the Blood Cliffs plateau, off the Crypt's yard
@@ -222,8 +226,14 @@ local data: Types.MapAreas = {
 				0,
 				230,
 				-24,
-				360,
-				-40,
+				-- R12: through the misty crossroads' bowl (Data/WorldModels misty_crossroads): its west mouth, the
+				-- junction at the totem, its east mouth
+				290,
+				-19,
+				364,
+				-30,
+				438,
+				-12,
 				470,
 				-12,
 				560,
@@ -239,7 +249,12 @@ local data: Types.MapAreas = {
 		-- from the city portal (2026-12-08: through its ravine)
 		{ points = { -888, 166, -850, 160, -790, 160, -620, 92, -480, 20 }, width = 10, material = "Ground" },
 		{ points = { -200, -60, -170, -200, -134, -346 }, width = 10, material = "Ground" }, -- up to the manor
-		{ points = { 360, -40, 392, -150, 446, -330, 500, -462 }, width = 10, material = "Ground" }, -- the village
+		-- the village (R12: from the misty crossroads' totem out of its north mouth to the Black Stream's crossing)
+		{
+			points = { 364, -30, 373, -64, 379, -82, 380.4, -110, 392, -150, 446, -330, 500, -462 },
+			width = 10,
+			material = "Ground",
+		},
 		{ points = { 80, 0, 150, 96, 240, 120, 330, 180, 400, 262, 430, 310 }, width = 8, material = "Mud" }, -- swamp path
 		-- (2026-12-08: up the gorge to the Ashen Wastes' arch)
 		{
@@ -283,8 +298,8 @@ local data: Types.MapAreas = {
 		{ x = SITES.elderTree.x, z = SITES.elderTree.z, r = 40 },
 		{ x = SITES.cultVillage.x, z = SITES.cultVillage.z, r = 88 },
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
-		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 },
-		{ x = SITES.gallows.x, z = SITES.gallows.z, r = 20 },
+		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 }, -- R12: inside the crossroads' circle below
+		{ x = 364, z = -30, r = 70 }, -- R12: the misty crossroads' bowl (Data/WorldModels misty_crossroads)
 		{ x = SITES.trollVillage.x, z = SITES.trollVillage.z, r = 74 }, -- R08: the village's model (Data/WorldModels)
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
@@ -371,7 +386,7 @@ local data: Types.MapAreas = {
 			rect = { 80, -280, 515, -20 },
 			groups = 5,
 			profile = "exp", -- S33: everything passes the crossroads
-			arrive = { x = 415, z = -26 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 416, z = -229 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wayShrine.x, z = SITES.wayShrine.z },
 			decor = "mist",
 		},

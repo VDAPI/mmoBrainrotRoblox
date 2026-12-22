@@ -13976,4 +13976,17 @@ do
 	M.reasons[key] = { COAST }
 end
 
+-- R12 (2026-12-22): the Misty Crossroads' Blender model stands on the roads' junction; the way shrine's site (the
+-- turncoat quest's reach point, Data/QuestPlaces duskwood.wayShrine) moved onto its stone ring's terrace
+local R12_SHRINE = {
+	session = "2026-12-22",
+	why = "R12: the way shrine moved onto the Misty Crossroads model's stone ring (Data/QuestPlaces duskwood.wayShrine)",
+}
+for _, axis in { "x", "z" } do
+	local key = `Quests/Main:byId.turncoat.objectives[1].{axis}`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, R12_SHRINE)
+	M.reasons[key] = list
+end
+
 return M

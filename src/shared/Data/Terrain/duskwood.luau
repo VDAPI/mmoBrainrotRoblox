@@ -46,8 +46,7 @@ local flats: { Types.Flat } = {
 	site("ravagedCamp", 18, 16),
 	site("moonstone", 20, 22),
 	site("lostCamp", 16, 10),
-	site("wayShrine", 9, 12),
-	site("gallows", 8, 10),
+	site("wayShrine", 9, 12), -- R12: on the misty crossroads' terrace (the gallows' flat gone with its site)
 	site("cultVillage", 62, 26),
 	site("cultHall", 16, 14),
 	site("ritualCircle", 16, 14),

@@ -61,7 +61,9 @@ local flats: { Types.Flat } = {
 	{ x = -430, z = 640, r = 22, blend = 14 },
 	site("carrionHeap", 14, 14),
 	site("basaltColumns", 16, 14),
-	site("ruinsGate", 10, 12),
+	-- R12: the old town gate's flat (Areas/ashen `ruinsGate` moved to the burnt ruins' moat bridge, Data/WorldModels
+	-- burnt_ruins); kept where it was so the frozen heights stay (tests/ashen.spec)
+	{ x = -26, z = 470, r = 10, blend = 12 },
 	site("ruinsSquare", 30, 20),
 	site("chimneyRow", 18, 14),
 	site("burntTemple", 24, 16),
@@ -75,6 +77,8 @@ local flats: { Types.Flat } = {
 	-- R11: the lava forge's model on the Fire Vein (Data/WorldModels lava_forge; the river cut after it, open over the
 	-- model's channel by its hole)
 	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
+	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
+	{ x = 0, z = 600, r = 84, blend = 20, layout = "open" },
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })
