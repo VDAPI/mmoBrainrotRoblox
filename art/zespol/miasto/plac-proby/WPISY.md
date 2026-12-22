@@ -88,3 +88,30 @@ i góry są tylko w scenie renderu (nie w GLB).
   zaokrąglone języki, Neon #FF8A38 / żar #C4501E, słabsza emisja).
 - Budżet: palisada 25 pali (r 0.6, 4 boki) zamiast 33.
 - Kosze ognia (światła opcjonalne w grze): (−2.3, −1.2, 4.1) i (5.5, −1.2, 4.1) w osiach Blendera.
+
+## v4 „Podest i tor”, druga poprawka (`v4.glb`, na bazie v3, uwagi krytyka v3 = 3.6)
+- **6 981 trójkątów** (limit 7 000), 41 siatek. Obwiednia x −15.0..15.2, y −19.4..20.4, z −0.9..10.9
+  (30.2 × 39.8 × 11.8 studa). Pivot (0, 0, 0) = środek placu na poziomie piasku; środek obwiedni w pionie 5.0 →
+  w Roblox przesuń o −5.0 w Y.
+- Kwintany bez zmian (jak v3).
+- Manekiny przebudowane: to snopki, nie postacie. Trójnóg z ukośnych nóg (łączy się z palem na 0.75), potem 0.9
+  gołego pala, tułów = stożkowy snopek (dół 1.6, góra 1.0, wys. 2.4) w jasnej słomie `snop` #C8A55A z
+  postrzępionym dołem (`snop_ciemny` #A8884A) i 3 ciemnymi powrósłami (`powroslo` #3A2C1C); ramiona = dwa wąskie
+  snopki zwisające wzdłuż boków (z powrósłem); hełmy bez ronda, maks. 1.1 średnicy (garnczkowy ×2, stożkowy,
+  łebka). Bez dłoni, pasów, poł, nóg, głowy z worka. Dwa mają krótki gładki prostokąt tabardu (czerwony, żelazny),
+  bez wzorów. Pozycje jak w v3 (x ≈ 12, y 1.6 / 4.5 / 7.4 / 10.3).
+- Stojaki mieczy przeniesione do ścieżki od wejścia: (−4.3, −9.0) obrót +35° i (4.5, −9.6) obrót −35° (fronty do
+  ścieżki i bramy). Po 6 mieczy, rozstaw 1.1: ostrze 0.45 × 0.12, długość 2.0–2.6, czubek zaostrzony łukiem, ciemny
+  zbrocz z przodu; jelec 1.1 (gruby w środku, cienkie końce) stoi NAD stojakiem i styka się z sąsiednimi w ciągły
+  rząd; widoczna rękojeść i głowica. Drewno `miecz` #BE9A68, stojak `stojak` #86684A (jaśniejsze niż palisada
+  #4A3828). Jedna niska poprzeczka z przodu na rękojeściach.
+- Piasek ciepły (`piasek` #B39565, plamy `piasek_ciemny` #977A52); cokół murków 0.6 wys., `kamien_cokol` #433E38
+  (2 tony ciemniej niż `kamien_ciemny`); zacieki `zaciek` #3B362F na blokach murków i ścianach podestu; bez kępek mchu
+  na koronach murków, podestu i filarów (płaska łata mchu na ziemi zamieniona na ciemną ziemię). Płyty ścieżki:
+  5–7-kąty, promień ±25 %, rozmiar ±25 %, losowy obrót.
+- Chorągwie (4): bez szarego pasa przy drzewcu (wystawał poza jaskółczy ogon); żelazo jako dolny brzeg płata
+  (0.55, do 0.86 długości).
+- Rów pod równoważnią: 2 szer. (x −11.8..−9.8, y 1..10), 0.6 gł.; piasek toru jest wycięty wokół rowu (w v3 płaszczyzna
+  piasku przykrywała rów), deski ścian rowu dochodzą do poziomu piasku.
+- Rendery jaśniejsze (ekspozycja 1.45, słońce ×1.5, wyższe). `v4_c1.png` manekiny z ok. 30 studów (od wejścia),
+  `v4_c2.png` stojaki z wejścia.
