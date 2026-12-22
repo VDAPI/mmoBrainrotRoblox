@@ -18,8 +18,13 @@ opening (dymnik) in the front half-hip and the hoist beam coming out right under
 A front gallery (podcien) on carved posts with arched braces under a lean-to, a plank ramp for barrows up to the
 gallery, steps, a wagon with sacks, barrels in the shade between the staddles, the cat on a sack at the gallery.
 
-python3 art/zespol/miasto/spichlerz/build.py 1|2              -> v1.glb / v2.glb + triangle count
-python3 art/zespol/miasto/spichlerz/build.py 1|2 render N     -> also renders shot N (1..3) to vN_<shot>.png
+v3 = v1 after the R12 critique: granary read (one lit window on the front storeys, the rest closed plank hatches,
+three narrow vent slits per storey on the long sides), darker three-tone stone base with a 1.5 plinth, brown-green
+weathered blocks and vertical streaks, the hoist sling hauled up level with the door sill under the hood, five sacks
+by the gate on the dock, the wagon 3 studs left of the gate with a dark ginger cat on the top sack, tail hanging.
+
+python3 art/zespol/miasto/spichlerz/build.py 1|2|3            -> v1.glb / v2.glb / v3.glb + triangle count
+python3 art/zespol/miasto/spichlerz/build.py 1|2|3 render N   -> also renders shot N (1..3) to vN_<shot>.png
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -27,6 +32,7 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 VERSION = 'v%d' % VAR
+V3 = VAR == 3          # v3 = v1 reworked after the R12 critique (granary read, stone tones, cat on the wagon)
 rnd = random.Random(11 + VAR)
 
 
@@ -61,15 +67,23 @@ def mat(name, color, mesh, rough=0.85, metal=0.0, emit=None, strength=0.0):
 
 
 # palette: docs/wyglad/STYL.md (direction C)
-mat('StoneL', '#A7A49D', 'spi_kamien_jasny__Slate', 0.9)
-mat('StoneM', '#8E8C88', 'spi_kamien__Slate', 0.92)
-mat('StoneD', '#5E5C59', 'spi_kamien_ciemny__Slate', 0.95)
-mat('StoneX', '#4A4845', 'spi_cokol__Slate', 0.97)
+if V3:   # darker, dirtier base: body two tones down, plinth one more, brown-green weathered blocks, dark streaks
+    mat('StoneL', '#9A968D', 'spi_kamien_jasny__Slate', 0.9)
+    mat('StoneM', '#76736D', 'spi_kamien__Slate', 0.93)
+    mat('StoneD', '#5D5A55', 'spi_kamien_ciemny__Slate', 0.95)
+    mat('StoneX', '#625F59', 'spi_cokol__Slate', 0.97)
+    mat('StoneMoss', '#676246', 'spi_kamien_omszaly__Slate', 0.97)
+    mat('StreakS', '#4A4842', 'spi_zacieki_kamien__Slate', 0.98)
+else:
+    mat('StoneL', '#A7A49D', 'spi_kamien_jasny__Slate', 0.9)
+    mat('StoneM', '#8E8C88', 'spi_kamien__Slate', 0.92)
+    mat('StoneD', '#5E5C59', 'spi_kamien_ciemny__Slate', 0.95)
+    mat('StoneX', '#4A4845', 'spi_cokol__Slate', 0.97)
 mat('Plaster', '#CFC7B6', 'spi_tynk__Plaster', 0.95)
 mat('Grime', '#9A927F', 'spi_zacieki__Plaster', 0.97)
-mat('Roof', '#343B47' if VAR == 1 else '#4B3A35', 'spi_dach__Slate' if VAR == 1 else 'spi_dach__WoodPlanks', 0.9)
-mat('RoofStrip', '#252A33' if VAR == 1 else '#362A26', 'spi_dach_listwy__Slate', 0.92)
-mat('RoofEdge', '#1A1E25' if VAR == 1 else '#241B18', 'spi_dach_okap__Slate', 0.95)
+mat('Roof', '#343B47' if VAR != 2 else '#4B3A35', 'spi_dach__Slate' if VAR != 2 else 'spi_dach__WoodPlanks', 0.9)
+mat('RoofStrip', '#252A33' if VAR != 2 else '#362A26', 'spi_dach_listwy__Slate', 0.92)
+mat('RoofEdge', '#1A1E25' if VAR != 2 else '#241B18', 'spi_dach_okap__Slate', 0.95)
 mat('Wood', '#3B2A1F', 'spi_belki__Wood', 0.85)
 mat('WoodD', '#2A1E16', 'spi_belki_ciemne__Wood', 0.9)
 mat('WoodL', '#5E4A38', 'spi_drewno_jasne__Wood', 0.85)
@@ -84,6 +98,8 @@ mat('SackD', '#8C7C60', 'spi_worki_ciemne__Fabric', 0.97)
 mat('Grain', '#BFA76A', 'spi_ziarno__Sand', 0.95)
 mat('Cat', '#232020', 'spi_kot__Fabric', 0.9)
 mat('CatL', '#8E887E', 'spi_kot_jasny__Fabric', 0.9)
+mat('CatR', '#6B3519', 'spi_kot_rudy__Fabric', 0.9)          # v3: dark ginger cat
+mat('CatRL', '#9A5E35', 'spi_kot_rudy_jasny__Fabric', 0.9)
 mat('Earth', '#5F5242', 'spi_ziemia__Ground', 1.0)
 mat('Cobble', '#7E7B76', 'spi_bruk__Cobblestone', 0.95)
 mat('Moss', '#3F6136', 'spi_mech__Grass', 1.0)
@@ -365,6 +381,8 @@ def stone_face(face, u0, u1, z0, z1, holes, seed, dens=0.32, out=0.0, plinth=1.1
             free = not any(a - 0.35 < mid < b + 0.35 and hz0 - 0.35 < z + h and hz1 + 0.35 > z for a, b, hz0, hz1 in holes)
             if free and (edge or rr.random() < dens):
                 m = 'StoneL' if edge and course % 2 == 0 else rr.choice(('StoneL', 'StoneD', 'StoneD', 'StoneL'))
+                if V3 and rr.random() < 0.18:
+                    m = 'StoneMoss'
                 fbox(face, u + 0.07, ub - 0.07, z + 0.07, z + h - 0.07, out, out + 0.12, m, back=False, ends='z')
             u = ub
         z += h
@@ -459,6 +477,45 @@ def cat(x, y, z, yaw):
         cyl(0.07, 0.55, P(sg * 0.13, -0.3, 0.0), 'Cat', segs=4)
         cbox((0.04, 0.03, 0.03), P(sg * 0.1, -0.5, 1.17), 'Gold')
     torus(0.42, 0.065, P(0.05, 0.05, 0.06), 'Cat', seg=8, ring=4, a0=-2.2, a1=1.2, rot=(0, 0, yaw))
+
+
+def shut_window(face, uc, zc, w, h):
+    """v3: a window closed by ONE plank hatch with two horizontal ledges (no seam, so never a cross)."""
+    fbox(face, uc - w / 2 - 0.25, uc + w / 2 + 0.25, zc - h / 2 - 0.25, zc + h / 2 + 0.25, 0.0, 0.14, 'WoodD', back=False)
+    fbox(face, uc - w / 2, uc + w / 2, zc - h / 2, zc + h / 2, 0.0, 0.24, 'Shutter', back=False, ends='z')
+    for f in (0.2, 0.8):
+        z = zc - h / 2 + h * f
+        fbox(face, uc - w / 2 + 0.1, uc + w / 2 - 0.1, z - 0.11, z + 0.11, 0.0, 0.3, 'WoodD', back=False)
+
+
+def vent_slit(face, uc, zc, w=0.4, h=1.5):
+    """v3: narrow granary ventilation slit: dark frame, black gap, a small sill."""
+    fbox(face, uc - w / 2 - 0.2, uc + w / 2 + 0.2, zc - h / 2 - 0.2, zc + h / 2 + 0.2, 0.0, 0.13, 'WoodD', back=False)
+    fbox(face, uc - w / 2, uc + w / 2, zc - h / 2, zc + h / 2, 0.0, 0.16, 'Hole', back=False, ends='z')
+    fbox(face, uc - w / 2 - 0.3, uc + w / 2 + 0.3, zc - h / 2 - 0.42, zc - h / 2 - 0.2, 0.0, 0.32, 'WoodD', back=False)
+
+
+def cat_v3(x, y, z, yaw, s=0.78):
+    """v3: dark ginger cat (~1.2 studs) sitting on a sack, the tail hanging down over the side (to its right)."""
+    c, sn = math.cos(yaw), math.sin(yaw)
+
+    def P(lx, ly, lz):
+        lx, ly, lz = lx * s, ly * s, lz * s
+        return (x + lx * c - ly * sn, y + lx * sn + ly * c, z + lz)
+    ico(0.42 * s, P(0, 0.05, 0.38), 'CatR', sub=1, scale=(0.75, 1.05, 1.0), rot=(0.25, 0, yaw))
+    ico(0.3 * s, P(0, -0.12, 0.78), 'CatR', sub=1, scale=(0.85, 0.85, 1.0), rot=(0.35, 0, yaw))
+    ico(0.27 * s, P(0, -0.25, 1.12), 'CatR', sub=1, scale=(1.0, 0.95, 0.85), rot=(0, 0, yaw))
+    ico(0.11 * s, P(0, -0.47, 1.06), 'CatRL', sub=1, scale=(1.2, 0.8, 0.7), rot=(0, 0, yaw))
+    ico(0.16 * s, P(0, -0.33, 0.62), 'CatRL', sub=0, scale=(1.0, 0.6, 1.4), rot=(0, 0, yaw))     # pale chest
+    for sg in (-1, 1):
+        prism([(-0.11 * s, 0.0), (0.11 * s, 0.0), (0.0, 0.26 * s)], 0.07, P(sg * 0.15, -0.22, 1.28), 'CatR',
+              rot=(0, sg * -0.25, yaw))
+        cyl(0.07 * s, 0.55 * s, P(sg * 0.13, -0.3, 0.0), 'CatR', segs=4)
+        cbox((0.04, 0.03, 0.03), P(sg * 0.1, -0.5, 1.17), 'Gold')
+    # tail: from the rump out to the cat's right, over the sack edge, then hanging straight down
+    t = [P(-0.2, 0.35, 0.12), P(-0.75, 0.45, 0.05), P(-1.05, 0.4, -0.25), P(-1.12, 0.35, -1.05), P(-1.0, 0.3, -1.35)]
+    for a, b in zip(t, t[1:]):
+        seg_between(a, b, 0.075 * s / 0.78 * 0.8, 'CatR', segs=4)
 
 
 def lantern_bracket(face, u, z):
@@ -562,13 +619,23 @@ def build_1():
     # ---- ground floor: stone faces, gate, slit windows
     front0 = ('y', GY0, -1)
     gate = (-3.2, 3.2, 1.3, 7.0)
-    stone_face(front0, -GX, GX, 0, Z1 - 0.4, [gate], 3, dens=0.3)
+    stone_face(front0, -GX, GX, 0, Z1 - 0.4, [gate], 3, dens=0.3, plinth=1.5 if V3 else 1.1)
+    if V3:   # vertical dark streaks running down from the lantern brackets and the jetty to the plinth
+        for u, w, zt in ((-5.15, 0.35, 3.1), (-4.75, 0.22, 2.6), (4.7, 0.3, 3.1), (5.1, 0.22, 2.4), (-7.6, 0.4, 6.4),
+                         (7.3, 0.35, 6.6)):
+            fbox(front0, u, u + w, 1.45, zt, 0.0, 0.05, 'StreakS', back=False)
     for face, u0, u1, seed in ((('x', GX, 1), GY0, GY1, 5), (('x', -GX, -1), GY0, GY1, 6), (('y', GY1, 1), -GX, GX, 7)):
         slits = [(u0 + (u1 - u0) * f - 0.5, u0 + (u1 - u0) * f + 0.5, 3.0, 5.4) for f in (0.25, 0.75)]
-        stone_face(face, u0, u1, 0, Z1 - 0.4, slits, seed, dens=0.1)
+        stone_face(face, u0, u1, 0, Z1 - 0.4, slits, seed, dens=0.1, plinth=1.5 if V3 else 1.1)
         for a, b, z0, z1 in slits:
-            window(face, (a + b) / 2, 4.2, 0.6, 2.0, (seed + int(a)) % 2 == 0, shutters=False, bars=1, sill=False)
-            fbox(face, (a + b) / 2 - 0.25, (a + b) / 2 + 0.15, 1.4, 2.9, 0.0, 0.05, 'Grime', back=False)
+            lit_g = (seed + int(a)) % 2 == 0 if not V3 else (seed in (5, 6) and a < (u0 + u1) / 2)
+            window(face, (a + b) / 2, 4.2, 0.6, 2.0, lit_g, shutters=False, bars=1, sill=False)
+            if V3:   # rain streaks from the slit sill straight down to the plinth
+                um = (a + b) / 2
+                fbox(face, um - 0.32, um - 0.02, 1.45, 3.2, 0.0, 0.05, 'StreakS', back=False)
+                fbox(face, um + 0.08, um + 0.26, 2.0, 3.2, 0.0, 0.05, 'StreakS', back=False)
+            else:
+                fbox(face, (a + b) / 2 - 0.25, (a + b) / 2 + 0.15, 1.4, 2.9, 0.0, 0.05, 'Grime', back=False)
         for k in range(3):     # rain streaks under the jetty
             u = u0 + (u1 - u0) * (0.12 + 0.38 * k)
             fbox(face, u, u + 0.5, 4.8, Z1 - 0.4, 0.0, 0.04, 'StoneD', back=False)
@@ -628,6 +695,8 @@ def build_1():
             if i == 0:     # street gable: central loading door + a window each side
                 dz0 = z0 + 0.9
                 holes = [(-1.6, 1.6, dz0, dz0 + 4.2), (-6.4, -4.6, zc - 1.0, zc + 1.0), (4.6, 6.4, zc - 1.0, zc + 1.0)]
+            elif i in (1, 2) and V3:     # three narrow vent slits per storey on the long sides
+                holes = [(u0 + (u1 - u0) * f - 0.2, u0 + (u1 - u0) * f + 0.2, zc - 0.75, zc + 0.75) for f in (0.2, 0.5, 0.8)]
             elif i in (1, 2):
                 holes = [(u0 + (u1 - u0) * f - 0.8, u0 + (u1 - u0) * f + 0.8, zc - 1.0, zc + 1.0) for f in (0.3, 0.72)]
             else:
@@ -637,11 +706,20 @@ def build_1():
             for a, b, c, d in holes:
                 if i == 0 and a == -1.6:
                     continue
+                if V3:   # granary: only ONE lit window on the street front (1st floor, left); the rest closed
+                    uc_, zc_ = (a + b) / 2, (c + d) / 2
+                    if i in (1, 2):
+                        vent_slit(face, uc_, zc_)
+                    elif i == 0 and lvl == 0 and a < 0:
+                        window(face, uc_, zc_, b - a, d - c, True, shutters=True)
+                    else:
+                        shut_window(face, uc_, zc_, b - a, d - c)
+                    continue
                 window(face, (a + b) / 2, (c + d) / 2, b - a, d - c, nxt(), shutters=i < 3)
             # grime: soot/rain streaks under some sills
             rr = random.Random(30 + lvl * 4 + i)
             for a, b, c, d in holes[:2]:
-                if rr.random() < 0.7:
+                if rr.random() < 0.7 and not (V3 and i in (1, 2)):
                     fbox(face, (a + b) / 2 - 0.3, (a + b) / 2 + 0.2, z0 + 0.5, c - 0.85, 0.0, 0.03, 'Grime', back=False)
         # loading door on the street gable (closed boards, horizontal ledges, a small lit gap at the top)
         dz0 = z0 + 0.9
@@ -651,7 +729,8 @@ def build_1():
         fbox(f0, -0.05, 0.05, dz0, dz0 + 4.2, 0.0, 0.3, 'WoodD', back=False)
         for zz in (dz0 + 0.6, dz0 + 3.4):
             fbox(f0, -1.4, 1.4, zz, zz + 0.25, 0.0, 0.34, 'Metal', back=False)
-        fbox(f0, -1.3, 1.3, dz0 + 3.95, dz0 + 4.15, 0.0, 0.28, 'Glow', back=False)
+        if not V3:
+            fbox(f0, -1.3, 1.3, dz0 + 3.95, dz0 + 4.15, 0.0, 0.28, 'Glow', back=False)
         fbox(f0, -1.9, 1.9, dz0 - 0.45, dz0 - 0.15, 0.0, 0.55, 'WoodD', back=False)
     sec('timber storeys')
     # ---- roof: ridge along Y, gable jettied 0.4 further at the street
@@ -695,12 +774,21 @@ def build_1():
         fbox(gbk, -half, half, zz, zz + 0.4, 0.0, 0.2, 'WoodD', back=False, ends='u')
     for sx in (-1, 1):
         fbeam(gbk, (sx * (RX - 0.7), Z3 + 0.4), (sx * 4.85, Z3 + 5.4), 0.0, 0.2, 0.4, 'Wood')
-    window(gbk, 0, Z3 + 2.9, 1.4, 1.8, True, shutters=False)
-    window(gbk, 0, Z3 + 7.5, 1.0, 1.3, False, shutters=False, bars=1)
+    if V3:
+        shut_window(gbk, 0, Z3 + 2.9, 1.4, 1.8)
+        vent_slit(gbk, 0, Z3 + 7.5)
+    else:
+        window(gbk, 0, Z3 + 2.9, 1.4, 1.8, True, shutters=False)
+        window(gbk, 0, Z3 + 7.5, 1.0, 1.3, False, shutters=False, bars=1)
     # gable windows (small, lit) and the open hoist door with dark interior and a lit lamp deep inside
-    for sx in (-1, 1):
-        window(gf, sx * 5.8, Z3 + 2.8, 1.2, 1.5, sx > 0)
-    window(gf, 0, Z3 + 12.0, 1.0, 1.2, True, shutters=False)
+    if V3:   # the gable's only light is the lamp deep inside the open hoist door
+        for sx in (-1, 1):
+            shut_window(gf, sx * 5.8, Z3 + 2.8, 1.2, 1.5)
+        vent_slit(gf, 0, Z3 + 12.0, 0.4, 1.3)
+    else:
+        for sx in (-1, 1):
+            window(gf, sx * 5.8, Z3 + 2.8, 1.2, 1.5, sx > 0)
+        window(gf, 0, Z3 + 12.0, 1.0, 1.2, True, shutters=False)
     fbox(gf, door_h[0] - 0.2, door_h[1] + 0.2, door_h[2] - 0.2, door_h[3] + 0.2, 0.0, 0.2, 'WoodD', back=False)
     fbox(gf, door_h[0], door_h[1], door_h[2], door_h[3], 0.0, 0.24, 'Hole', back=False)
     fbox(gf, -0.6, 0.6, door_h[2] + 2.0, door_h[2] + 3.1, 0.0, 0.26, 'Glow', back=False)
@@ -740,7 +828,7 @@ def build_1():
     bb(-0.09, 0.09, py - 0.12, py + 0.12, hz - 0.6, hz, 'Metal')
     torus(0.45, 0.11, (0, py, hz - 0.95), 'WoodL', seg=10, ring=4, rot=(0, math.pi / 2, 0))
     cyl(0.13, 0.5, (0.25, py, hz - 0.95), 'Metal', segs=6, rot=(0, -math.pi / 2, 0))
-    sack_top = door_h[2] - 1.2
+    sack_top = door_h[2] + (2.2 if V3 else -1.2)     # v3: the sling is hauled up level with the door sill
     seg_between((0, py - 0.45, hz - 0.95), (0, py - 0.45, sack_top + 0.1), 0.08, 'Rope', segs=4)
     seg_between((0, py + 0.45, hz - 0.95), (0.5, gy + 0.2, door_h[2] + 1.5), 0.08, 'Rope', segs=4)
     # sling of two fat sacks side by side under a hook: cargo, clearly wider than tall
@@ -776,23 +864,38 @@ def build_1():
     lantern_bracket(('y', GY0, -1), -4.9, 4.6)
     lantern_bracket(('y', GY0, -1), 4.9, 4.6)
     sec('lanterns')
-    for k, (x, y, z, s, m) in enumerate(((-5.5, DY0 + 0.8, 1.35, 1.0, 'Sack'), (-4.4, DY0 + 0.9, 1.35, 0.95, 'SackD'),
-                                          (-5.0, DY0 + 2.0, 1.35, 1.0, 'Sack'), (-3.7, DY0 + 2.2, 1.35, 0.9, 'Sack'))):
-        sack(x, y, z, yaw=k * 0.7, s=s, m=m, seed=10 + k)
-    sack(-4.95, DY0 + 1.4, 2.55, yaw=1.4, s=1.1, lying=True, seed=21)
-    cat(-4.9, DY0 + 1.35, 3.2, 0.35)
-    sec('dock sacks+cat')
+    if V3:   # five sacks on the dock right by the gate leaves (3 left, 2 right), waiting for the hoist
+        for k, (x, y, s, m) in enumerate(((-4.3, DY0 + 2.3, 1.0, 'Sack'), (-3.9, DY0 + 1.1, 0.95, 'SackD'),
+                                          (-5.2, DY0 + 1.7, 0.95, 'Sack'), (4.1, DY0 + 2.2, 1.0, 'SackD'),
+                                          (4.6, DY0 + 1.1, 0.9, 'Sack'))):
+            sack(x, y, 1.35, yaw=k * 0.7, s=s, m=m, seed=10 + k)
+        sec('dock sacks')
+    else:
+        for k, (x, y, z, s, m) in enumerate(((-5.5, DY0 + 0.8, 1.35, 1.0, 'Sack'), (-4.4, DY0 + 0.9, 1.35, 0.95, 'SackD'),
+                                              (-5.0, DY0 + 2.0, 1.35, 1.0, 'Sack'), (-3.7, DY0 + 2.2, 1.35, 0.9, 'Sack'))):
+            sack(x, y, z, yaw=k * 0.7, s=s, m=m, seed=10 + k)
+        sack(-4.95, DY0 + 1.4, 2.55, yaw=1.4, s=1.1, lying=True, seed=21)
+        cat(-4.9, DY0 + 1.35, 3.2, 0.35)
+        sec('dock sacks+cat')
     for x, y, z, s in ((7.6, -9.5, 0, 1.0), (9.1, -8.4, 0, 0.95), (8.35, -8.95, 1.85, 0.9)):
         barrel(x, y, z, s)
-    barrel(9.2, -11.6, 0, 0.95, lie=0.4)
+    if not V3:
+        barrel(9.2, -11.6, 0, 0.95, lie=0.4)
     sec('barrels')
-    for k in range(3):
-        sack(4.6 + (k % 3) * 1.1, DY0 + 0.9 + (k // 3) * 1.0, 1.35, yaw=k * 1.1, s=0.85, m='SackD' if k % 2 else 'Sack',
-             seed=30 + k)
-    wagon(-7.4, -10.2, math.radians(-96), seed=50)
+    if V3:   # wagon 3 studs left of the gate, backed up to the dock; the cat sits on the top sack
+        WX, WY, WYAW = -6.0, -10.4, math.radians(-96)
+        wagon(WX, WY, WYAW, seed=50)
+        c_, s_ = math.cos(WYAW), math.sin(WYAW)
+        lx, ly = -0.6, -0.25
+        cat_v3(WX + lx * c_ - ly * s_, WY + lx * s_ + ly * c_, 1.15 + 0.58 + 0.55 + 0.55, -0.45)
+    else:
+        for k in range(3):
+            sack(4.6 + (k % 3) * 1.1, DY0 + 0.9 + (k // 3) * 1.0, 1.35, yaw=k * 1.1, s=0.85,
+                 m='SackD' if k % 2 else 'Sack', seed=30 + k)
+        wagon(-7.4, -10.2, math.radians(-96), seed=50)
     sec('wagon')
     # grain spill and a yard of cobbles + trampled earth (thin, sits on the terrain)
-    for k in range(3):
+    for k in range(2 if V3 else 3):
         ico(0.6, (-0.8 + k * 0.4, DY0 - 0.6 - k * 0.3, 0.0), 'Grain', sub=0, scale=(1.4, 0.9, 0.25), seed=k, jitter=0.15)
     bb(-11.8, 11.8, -16.8, GY0, -0.3, 0.04, 'Cobble')
     for k in range(6):
@@ -1021,7 +1124,7 @@ def build_2():
 
 # ================================================================ build, join, export
 LIGHTS, CAMS = [], {}
-(build_1 if VAR == 1 else build_2)()
+(build_2 if VAR == 2 else build_1)()
 sec('end')
 
 bpy.context.view_layer.update()

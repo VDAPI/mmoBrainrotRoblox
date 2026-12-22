@@ -51,3 +51,22 @@ Jedno źródło: `python3 build.py 1|2 [render N]`, montaż: `python3 karta.py v
 ## Do importu (laptop właściciela)
 - Pliki: `art/zespol/miasto/spichlerz/v1.glb` albo `v2.glb` (po wyborze) → nazwa importu np.
   `city_granary_01.glb` w `art/zespol/miasto/do_importu/` (robi to integracja; ta gałąź nie rusza `do_importu`).
+
+## v3 „Spichlerz Miejski” po uwagach krytyka (R12)
+- Źródło: `python3 build.py 3 [render N]` (ta sama funkcja co v1, gałęzie `V3`), montaż `python3 karta.py v3`.
+- **6 685 trójkątów** (cel ≤ 6 700, limit 7 000), **32 siatki**. Bounds x −11.9..11.9, y −17.2..15.8, z −0.3..41.0.
+  Nowe siatki: `spi_kamien_omszaly__Slate` (#676246), `spi_zacieki_kamien__Slate` (#4A4842), `spi_kot_rudy__Fabric`
+  (#6B3519), `spi_kot_rudy_jasny__Fabric` (#9A5E35). Bez `spi_zacieki__Plaster`-owych zacieków na kamieniu (te są
+  teraz ciemne, kamienne).
+- Okna: na froncie świecą tylko 4 rzeczy: 2 latarnie przy wrotach parteru, 1 okno na 1. piętrze (lewe), lampa
+  w głębi otwartych drzwi wyciągu w szczycie. Reszta frontu i tylny szczyt: zamknięte jednoskrzydłowe okiennice
+  (dwie poziome listwy, bez szwu, więc bez krzyża), wole oko w szczycie to ciemna szczelina. Boki pięter 1–2:
+  po 3 wąskie szczeliny wentylacyjne 0.4 × 1.5 na piętro. Parter: szczeliny z kratą, po jednej świecącej na
+  bokach (przednia połowa), tył ciemny. Na drzwiach załadunkowych nie ma już świecącej szpary.
+- Kamień: baza #76736D (2 tony ciemniej niż v1), cokół 1.5 studa #625F59, ok. 18% bloków brązowo-zielonych,
+  pionowe ciemne zacieki od szczelin parteru i spod latarń / wysunięcia do cokołu.
+- Wyciąg: temblak z dwoma workami podciągnięty do progu drzwi wyciągu (dół worków ≈ próg), pod daszkiem.
+- Rampa: 5 worków na pomoście przy wrotach (3 z lewej, 2 z prawej). Wóz (−6.0, −10.4), czyli 3 study w lewo od
+  krawędzi wrót, tyłem do pomostu; **kot** ciemnorudy, ok. 1.2 studa, siedzi na górnym worku na wozie, ogon zwisa
+  z worka na bok wozu. Beczki: 3 (bez leżącej).
+- NPC Kazimir jak w v1: stopy (3.0, −9.0, 0) przed schodami pomostu, twarzą do −Y.
