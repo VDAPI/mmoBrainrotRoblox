@@ -12,13 +12,16 @@ v1  "Dwie baszty": two massive rectangular towers (11 x 17) on a battered plinth
 v2  "Wieza bramna": one tall gate tower (20 x 16) over a round arch, a jettied half-timbered toll storey on timber
     struts, a steep hipped roof with dormers and a lit ridge lantern + spire; low crenellated wings either side with
     round corner turrets under slate cones, lantern pillars at the approach, a toll booth on the town side.
+v3  v2 after the R12 critic: dirtier, warmer stone with a darker plinth (z < 3) and rain streaks under the jetty
+    and the shield, unlit slits with darker frames, front banners on the tower either side of the shield, stone
+    machicolations under the jetty, ball-topped finials.
 
 Axes: 1 unit = 1 stud, Z up, wall along X, wall centre line y = 0 (faces y = +-3), front (outside, the Meadows)
 = Blender -Y, town = +Y. Pivot: x = middle of the passage, y = wall centre line, z = 0 = passage floor (threshold).
 GLB exported Y up (Blender (x, y, z) -> GLB (x, z, -y)). Meshes `brk_<material>__<RobloxMaterial>`, 0 PointLight
 (Neon only), no textures, no crosses (portcullis bars off the centre line, no crossed beams, plain slits).
 
-    python3 art/zespol/miasto/brama-kupiecka/build.py --version 1|2 [--render 1,2,3] [--samples 24] [--no-glb]
+    python3 art/zespol/miasto/brama-kupiecka/build.py --version 1|2|3 [--render 1,2,3] [--samples 24] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix, Euler, noise
@@ -32,6 +35,7 @@ def arg(name, default=None):
 
 
 VER = int(arg('--version', '1'))
+V3 = VER >= 3          # v3 = v2 + R12 critic notes (dirty stone, dark slits, banners by the shield, machicolations)
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 EXPORT = '--no-glb' not in argv
@@ -66,12 +70,18 @@ def mat(name, rbx, hexc, rough=0.85, metal=0.0, emit=None, strength=0.0):
 
 # STYL C palette (docs/wyglad/STYL.md); stone = the town wall's (mur-brama v1: #8E8C88 / #5E5C59 / #A7A49D), aged:
 # low contrast between blocks (R11 critic), a dark plinth, two darker shades for ~20 % of blocks, rain streaks.
-mat('kamien', 'Slate', '#8E8C88', 0.9)
+mat('kamien', 'Slate', '#8B867D' if V3 else '#8E8C88', 0.9)
 mat('kamien_ciemny', 'Slate', '#7C7A76', 0.92)
 mat('kamien_ciemny2', 'Slate', '#6F6D69', 0.93)
-mat('kamien_jasny', 'Slate', '#A09D97', 0.88)
+mat('kamien_jasny', 'Slate', '#9C978D' if V3 else '#A09D97', 0.88)
 mat('kamien_cokol', 'Slate', '#5E5C59', 0.94)
 mat('fuga', 'Slate', '#45433F', 0.97)
+# v3: two warmer, dirtier shades for ~22 % of the blocks, a plinth ~25 % darker than the wall, darker rain streaks.
+mat('kamien_brudny', 'Slate', '#7D7366', 0.93)
+mat('kamien_zielony', 'Slate', '#6C7262', 0.95)
+mat('kamien_cokol3', 'Slate', '#625E56', 0.95)
+mat('kamien_cokol_br', 'Slate', '#575148', 0.96)
+mat('zaciek', 'Slate', '#3E3A34', 0.97)
 mat('sadza', 'Slate', '#2A2927', 1.0)
 mat('smuga', 'Slate', '#55534F', 0.96)
 mat('plyty', 'Cobblestone', '#7E7B76', 0.9)
@@ -330,7 +340,15 @@ def ashlar(F, extent, z0, z1, rng, holes=(), size=(3.3, 1.75), keep=1.0, moss=0.
                 pd = dark + (0.35 if low else 0.0)
                 m = 'kamien_jasny' if corner and course % 2 == 0 else (
                     'kamien_ciemny' if q < pd else ('kamien_jasny' if q < pd + light else 'kamien'))
-                if True:   # plinth = two lowest courses; ~20 % of the rest in two darker shades
+                if V3:     # plinth up to z ~3 darker by ~25 %; ~22 % of the rest in two warm/dirty shades
+                    plinth_v3 = za < 3.0 and abs(F.o.z) < 0.01
+                    m = rng.choice(PAL) if PAL else (rng.choice(
+                        ('kamien_cokol3', 'kamien_cokol3', 'kamien_cokol', 'kamien_cokol_br')) if plinth_v3 else (
+                        'kamien_jasny' if corner and course % 2 == 0 and q < 0.6 else (
+                            'kamien_ciemny' if q < 0.1 else ('kamien_ciemny2' if q < 0.17 else (
+                                'kamien_brudny' if q < 0.31 else ('kamien_zielony' if q < 0.41 else (
+                                    'kamien_jasny' if q < 0.45 else 'kamien')))))))
+                else:      # plinth = two lowest courses; ~20 % of the rest in two darker shades
                     m = rng.choice(PAL) if PAL else ('kamien_cokol' if course <= 2 and z0 < 1.0 else ('kamien_jasny' if corner and course % 2 == 0 else (
                         'kamien_ciemny' if q < 0.1 else ('kamien_ciemny2' if q < 0.2 else (
                             'kamien_jasny' if q < 0.27 else 'kamien')))))
@@ -832,13 +850,16 @@ def prism_face(F, pts, d0, d1, m):
 
 
 def slit(F, a, z, h=2.4, glow=False):
-    """Plain arrow slit (vertical only, no cross-piece)."""
+    """Plain arrow slit (vertical only, no cross-piece). v3: never lit, frame two shades darker."""
+    if V3:
+        glow = False
+    jamb, head = ('kamien', 'kamien_ciemny') if V3 else ('kamien_jasny', 'kamien_jasny')
     F.blk('okna' if glow else 'sadza', a - 0.17, a + 0.17, z, z + h, 0.0, 0.03)
     for s in (-1, 1):
-        F.blk('kamien_jasny', a + s * 0.17 - (0.4 if s < 0 else 0), a + s * 0.17 + (0.4 if s > 0 else 0), z - 0.2,
+        F.blk(jamb, a + s * 0.17 - (0.4 if s < 0 else 0), a + s * 0.17 + (0.4 if s > 0 else 0), z - 0.2,
               z + h + 0.2, 0.0, 0.3, sides=True)
-    F.blk('kamien_jasny', a - 0.6, a + 0.6, z + h + 0.2, z + h + 0.65, 0.0, 0.3, sides=True, bottom=True)
-    F.blk('kamien_jasny', a - 0.6, a + 0.6, z - 0.6, z - 0.2, 0.0, 0.36, sides=True)
+    F.blk(head, a - 0.6, a + 0.6, z + h + 0.2, z + h + 0.65, 0.0, 0.3, sides=True, bottom=True)
+    F.blk(head, a - 0.6, a + 0.6, z - 0.6, z - 0.2, 0.0, 0.36, sides=True)
     return (a - 0.8, a + 0.8, z - 0.8, z + h + 0.8)
 
 
@@ -919,11 +940,17 @@ def town_shield(F, a, z0, w=3.6, h=4.4):
 
 
 def finial(x, y, z, h=3.4, pennant=None):
-    """Iron spike with a gilt ball; an optional pennant (direction (dx, dy)) near the top."""
+    """Iron spike with a gilt ball; an optional pennant (direction (dx, dy)) near the top.
+    v3: the ball sits on top of the spike under a short iron point (no mid-shaft knob that reads as a cross-bar)."""
     tube('metal', (x, y, z - 0.6), (x, y, z + h), 0.13, 5)
-    lathe('zloto', (x, y, z + h * 0.42), [(0.0, -0.32), (0.3, -0.18), (0.32, 0.0), (0.3, 0.18), (0.0, 0.32)], 6,
-          False, False)
-    tube('metal', (x, y, z + h), (x, y, z + h + 0.9), 0.14, 4, r1=0.0)
+    if V3:
+        lathe('zloto', (x, y, z + h + 0.3), [(0.0, -0.36), (0.3, -0.22), (0.38, 0.0), (0.3, 0.22), (0.0, 0.36)], 6,
+              False, False)
+        tube('metal', (x, y, z + h + 0.6), (x, y, z + h + 1.5), 0.16, 4, r1=0.0)
+    else:
+        lathe('zloto', (x, y, z + h * 0.42), [(0.0, -0.32), (0.3, -0.18), (0.32, 0.0), (0.3, 0.18), (0.0, 0.32)], 6,
+              False, False)
+        tube('metal', (x, y, z + h), (x, y, z + h + 0.9), 0.14, 4, r1=0.0)
     if pennant:
         dx, dy = pennant
         p0 = Vector((x, y, z + h - 0.2))
@@ -1001,7 +1028,8 @@ def plinth(faces, rng, z1=3.4):
             poly('fuga', [F2.pt(e0, za, 0), F2.pt(e1, za, 0), F2.pt(e1, zb, 0), F2.pt(e0, zb, 0)], F.n)
             poly('kamien_cokol', [F2.pt(e0, zb, 0), F2.pt(e1, zb, 0), F2.pt(e1, zb, -d), F2.pt(e0, zb, -d)],
                  (0, 0, 1))
-            PAL = ['kamien_cokol', 'kamien_cokol', 'kamien_ciemny2']
+            PAL = (['kamien_cokol3', 'kamien_cokol', 'kamien_cokol', 'kamien_cokol_br'] if V3 else
+                   ['kamien_cokol', 'kamien_cokol', 'kamien_ciemny2'])
             ashlar(F2, lambda q, w: (e0, e1), za, zb, rng, size=(3.0, 1.7), depth=0.18, quoins=(ext0, ext1))
             PAL = []
             for s, ext in ((-1, ext0), (1, ext1)):
@@ -1017,13 +1045,18 @@ def plinth(faces, rng, z1=3.4):
             F2.blk('mech', u, u + rng.uniform(0.8, 2.2), 0.0, rng.uniform(0.35, 0.7), 0.15, 0.27, sides=True)
 
 
-def streaks(F, rng, a0, a1, ztop, n=3, d=0.4):
+def streaks(F, rng, a0, a1, ztop, n=3, d=0.4, L=(3.0, 7.0), wr=(0.35, 0.7)):
+    """Rain streaks running down from a ledge: tapered dark quads (v3: darker, wider at the top)."""
     for _ in range(n):
         u = rng.uniform(a0 + 0.5, a1 - 1.0)
-        L = rng.uniform(3.0, 7.0)
-        w = rng.uniform(0.35, 0.7)
-        poly('smuga', [F.pt(u, ztop - L, d), F.pt(u + w * 0.6, ztop - L, d), F.pt(u + w, ztop, d), F.pt(u, ztop, d)],
-             F.n)
+        ln = rng.uniform(*L)
+        w = rng.uniform(*wr)
+        if V3:
+            poly('zaciek', [F.pt(u + w * 0.3, ztop - ln, d), F.pt(u + w * 0.55, ztop - ln, d),
+                            F.pt(u + w, ztop, d), F.pt(u, ztop, d)], F.n)
+        else:
+            poly('smuga', [F.pt(u, ztop - ln, d), F.pt(u + w * 0.6, ztop - ln, d), F.pt(u + w, ztop, d),
+                           F.pt(u, ztop, d)], F.n)
 
 
 def portcullis(cx, hw, spring, r, y, zbot, pitch=1.0):
@@ -1277,6 +1310,8 @@ def turret(c, r, z1, apex, rng, n=8, lit=0):
         if i == (lit + 3) % n:
             holes.append(slit(F, L / 2, 6.5, 2.2))
         ashlar(F, lambda za, zb: (0.0, L), 0.0, z1, rng, holes=holes, size=(2.4, 1.6))
+        if V3 and i % 2 == 0:   # drip from the corbel ring
+            streaks(F, rng, 0.0, L, z1 - 0.1, 1, 0.4, (2.0, 5.5), (0.3, 0.6))
         # corbel ring + parapet band
         corbel(F, L / 2, z1 + 0.6, 0.6, 0.6, 2)
         F.blk('kamien_jasny', -0.08, L + 0.08, z1 + 0.6, z1 + 1.25, 0.0, 0.62, sides=False, bottom=True)
@@ -1310,8 +1345,9 @@ def wing_v2(s, rng):
     am = fa(Ff, s * 13.0, y0)
     holes = [slit(Ff, am, 4.4, 2.0)]
     stone_face(Ff, 0.0, W, 3.4, zt, rng, holes=holes, core=False, quoins=(False, False))
-    banner(Ff, am, 16.0, 3.4, 8.4)
-    streaks(Ff, rng, 0.3, W - 0.3, zt - 0.2, 2)
+    if not V3:   # v3: the front banners hang on the gate tower by the shield (seen from the Meadows)
+        banner(Ff, am, 16.0, 3.4, 8.4)
+    streaks(Ff, rng, 0.3, W - 0.3, zt - 0.2, 4 if V3 else 2)
     ab = fa(Fb, s * 13.25, y1)
     holes = []
     if s > 0:   # toll window under the booth roof
@@ -1394,14 +1430,26 @@ def jetty_storey(rng):
             xx = -x + 0.6 + k * (2 * x - 1.2) / 11
             bx('belki', xx - 0.2, xx + 0.2, min(yy, yy + sg * (o + 0.3)), max(yy, yy + sg * (o + 0.3)), zs + 0.2,
                z0, skip=())
-        for xx in (-x + 0.5, -4.6, 4.6, x - 0.5):
-            beam('belki', (xx, yy + sg * 0.15, zs - 2.6), (xx, yy + sg * (o - 0.1), zs + 0.25), 0.34, 0.34,
-                 up=(1, 0, 0))
+        if not V3:
+            for xx in (-x + 0.5, -4.6, 4.6, x - 0.5):
+                beam('belki', (xx, yy + sg * 0.15, zs - 2.6), (xx, yy + sg * (o - 0.1), zs + 0.25), 0.34, 0.34,
+                     up=(1, 0, 0))
     for xx, sg in ((-x, -1), (x, 1)):
-        for yy in (y0 + 0.5, (y0 + y1) / 2, y1 - 0.5):
-            beam('belki', (xx + sg * 0.15, yy, zs - 2.6), (xx + sg * (o - 0.1), yy, zs + 0.25), 0.34, 0.34,
-                 up=(0, 1, 0))
+        if not V3:
+            for yy in (y0 + 0.5, (y0 + y1) / 2, y1 - 0.5):
+                beam('belki', (xx + sg * 0.15, yy, zs - 2.6), (xx + sg * (o - 0.1), yy, zs + 0.25), 0.34, 0.34,
+                     up=(0, 1, 0))
         bx('belki', min(xx, xx + sg * (o + 0.2)), max(xx, xx + sg * (o + 0.2)), Y0, Y1, zs + 0.2, z0, skip=())
+    if V3:   # stone machicolations instead of timber struts: stepped corbels, dark drop holes between them
+        for F, L in ((Face((-x, y0, 0), (1, 0, 0), (0, -1, 0)), 2 * x), (Face((x, y1, 0), (-1, 0, 0), (0, 1, 0)), 2 * x),
+                     (Face((x, y0, 0), (0, 1, 0), (1, 0, 0)), y1 - y0), (Face((-x, y1, 0), (0, -1, 0), (-1, 0, 0)), y1 - y0)):
+            nc = int(round(L / 2.2))
+            for k in range(nc + 1):
+                corbel(F, 0.4 + (L - 0.8) * k / nc, zs + 0.2, 0.7, o + 0.1, 3, m=('kamien_ciemny', 'kamien'))
+        for (a, b, c, d) in (((-x, y0), (x, y0), (X, Y0), (-X, Y0)), ((x, y1), (-x, y1), (-X, Y1), (X, Y1)),
+                             ((x, y0), (x, y1), (X, Y1), (X, Y0)), ((-x, y1), (-x, y0), (-X, Y0), (-X, Y1))):
+            poly('sadza', [(a[0], a[1], zs + 0.19), (b[0], b[1], zs + 0.19), (c[0], c[1], zs + 0.19),
+                           (d[0], d[1], zs + 0.19)], (0, 0, -1))
     # floor underside ring
     for (a, b, c, d) in (((-X, Y0), (X, Y0), (x, y0), (-x, y0)), ((X, Y1), (-X, Y1), (-x, y1), (x, y1))):
         poly('deski', [(a[0], a[1], zs + 0.2), (b[0], b[1], zs + 0.2), (c[0], c[1], zs + 0.2), (d[0], d[1], zs + 0.2)],
@@ -1477,12 +1525,20 @@ def tower_v2(rng):
     holes += [slit(Ff, 1.5, 9.0), slit(Ff, W - 1.5, 9.0)]
     ashlar(Ff, lambda za, zb: (0.0, W), 0.0, zs, rng, holes=holes, quoins=(True, True))
     arch_ring(Ff, x, hw, sp, r, ring=1.15, depth=0.45, n=5)
-    streaks(Ff, rng, 0.5, W - 0.5, zs - 0.4, 4)
+    if V3:   # streaks under the jetty (machicolation drip) and under the shield plaque, banners by the shield
+        streaks(Ff, rng, 0.5, W - 0.5, zs - 0.1, 12, 0.42, (4.0, 11.0), (0.6, 1.3))
+        streaks(Ff, rng, x - 2.2, x + 2.6, 16.1, 4, 0.5, (1.6, 3.2), (0.35, 0.7))
+        for s in (-1, 1):
+            banner(Ff, x + s * 4.9, 20.0, 3.2, 5.8, d=0.95)
+    else:
+        streaks(Ff, rng, 0.5, W - 0.5, zs - 0.4, 4)
     holes = arch_holes(x, hw, sp, r, 1.15)
     holes += [lancet(Fb, 1.6, 9.5, 1.3, 2.6, lit=True), lancet(Fb, W - 1.6, 9.5, 1.3, 2.6, lit=False)]
     ashlar(Fb, lambda za, zb: (0.0, W), 0.0, zs, rng, holes=holes, quoins=(True, True))
     arch_ring(Fb, x, hw, sp, r, ring=1.15, depth=0.45, n=5)
     banner(Fb, x, 22.0, 3.6, 5.4)
+    if V3:
+        streaks(Fb, rng, 0.5, W - 0.5, zs - 0.1, 6, 0.42, (2.5, 7.0), (0.4, 0.9))
     for s in (-1, 1):
         wheel_guard(s * (hw + 0.7), y0 - 0.6)
         wheel_guard(s * (hw + 0.7), y1 + 0.6)

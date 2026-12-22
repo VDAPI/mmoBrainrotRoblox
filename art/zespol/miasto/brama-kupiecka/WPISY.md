@@ -1,8 +1,8 @@
 # miasto.brama-kupiecka (R12): wpisy dla integracji (dyrektor-tech, teren-kompozytor)
 
 Brama wschodnia (Kupiecka) zamiast `city_gate_02` w slocie `wall:gate` (`Data/Kit.luau`). Jedno źródło:
-`build.py --version 1|2 [--render 1,2,3] [--samples 24] [--no-glb]` (Blender 5.3 bpy, Cycles; Eevee nie startuje bez
-EGL), montaż `karta.py 1|2`.
+`build.py --version 1|2|3 [--render 1,2,3] [--samples 24] [--no-glb]` (Blender 5.3 bpy, Cycles; Eevee nie startuje bez
+EGL), montaż `karta.py 1|2|3`.
 
 ## Wspólne
 - Osie: Blender (x, y, z) → GLB (x, z, −y). Mur wzdłuż X, **oś muru y = 0** (lica y = ±3), **front (Łąki, na
@@ -49,6 +49,27 @@ EGL), montaż `karta.py 1|2`.
 - Latarnie (Neon): słupy (±8,6; −12,2; 5,2), wsporniki od miasta (±1,25; 7; 7,0), budka (11,2; 8,3; 3,7),
   latarnia kalenicy (0; −1; 51).
 
+## v3 „Wieża bramna, stary kamień” (v2 po uwagach krytyka R12)
+| plik | trójkąty | siatki | wymiary x × y × z (studs) |
+|---|---|---|---|
+| `v3.glb` | 10 607 / 12 000 | 30 | 40,2 × 23,1 × 62,9 (x −20,1…20,1; y −13,1…10,0; z 0…62,9) |
+
+- Bryła, osie, pivot, przejazd 14 × 14 i latarnie jak v2 (latarnia kalenicy bez zmian).
+- Kamień cieplejszy i brudniejszy: baza #8B867D, jasny #9C978D, ~24 % bloków w dwóch nowych odcieniach
+  (#7D7366 brudny brąz, #6C7262 zielonkawy) obok dwóch ciemniejszych; cokół wieży, skrzydeł i baszt do z ≈ 3 ciemniejszy
+  o ~25–35 % (#625E56 / #5E5C59 / #575148). Zacieki #3E3A34: 12 pod piętrem celnym od frontu, 6 od miasta, 4 pod
+  herbem, po jednym pod pierścieniem co drugiej ściany baszt, 4 pod koroną skrzydeł.
+- Strzelnice bez Neonu (ciemna szczelina), obramienia o dwa tony ciemniejsze (węgary #8B867D, nadproże/parapet
+  #7C7A76). Neon zostaje tylko w oknach, lukarnach, latarniach.
+- Sztandary od frontu przeniesione ze skrzydeł na lico wieży po obu stronach herbu (x ±4,9, pręt 0,95 przed licem,
+  góra z 20, 3,2 × 5,8); skrzydła od frontu bez sztandarów. Sztandar od miasta bez zmian.
+- Zamiast drewnianych zastrzałów pod piętrem celnym kamienne machikuły: schodkowe wsporniki co ~2,2 na 4 stronach
+  (z 21,6–23,2), między nimi ciemne otwory zrzutowe (podsufitka #2A2927).
+- Iglice baszt i kalenicy: złota kula na szczycie pręta + krótki grot nad nią (bez kuli w połowie pręta, która
+  z daleka czytała się jak poprzeczka). Proporzec na iglicy kalenicy zostaje.
+- Nowe siatki: `brk_kamien_brudny__Slate`, `brk_kamien_zielony__Slate`, `brk_kamien_cokol3__Slate`,
+  `brk_kamien_cokol_br__Slate`, `brk_zaciek__Slate`.
+
 ## Kit (propozycja)
-`["wall:gate"] = { fit = "width", size = 40, city = { { model = "city_gate_03", ... } } }` (v1 albo v2 po ocenie);
+`["wall:gate"] = { fit = "width", size = 40, city = { { model = "city_gate_03", ... } } }` (v3 albo v1 po ocenie);
 krata i pochodnie gry przy bramie do usunięcia (model ma swoje), `sink` 0 (dół = 0).

@@ -1,6 +1,6 @@
 """Montage card for miasto.brama-kupiecka: one big render on top, two smaller below (1280 x 1080).
 
-    python3 art/zespol/miasto/brama-kupiecka/karta.py 1|2
+    python3 art/zespol/miasto/brama-kupiecka/karta.py 1|2|3
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = sys.argv[1] if len(sys.argv) > 1 else '1'
 TITLE = {'1': 'miasto.brama-kupiecka v1  ·  Dwie baszty: brama z gankiem i herbem z kluczem',
-         '2': 'miasto.brama-kupiecka v2  ·  Wieża bramna z piętrem celnym i basztami w skrzydłach'}[V]
+         '2': 'miasto.brama-kupiecka v2  ·  Wieża bramna z piętrem celnym i basztami w skrzydłach',
+         '3': 'miasto.brama-kupiecka v3  ·  Wieża bramna: stary kamień, machikuły, sztandary przy herbie'}[V]
 LABELS = ['Od Łąk (oczy gracza, wieczór)', 'Od strony miasta', 'Wjazd: herb, brona, latarnie']
 W, H, TOP = 1280, 1080, 44
 BIG_H = 640
