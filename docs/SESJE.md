@@ -18215,3 +18215,4 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   ogrodów), `export.py`, `render_top.py`; regen: jedna latarnia więcej, jedna przesunięta o 6, reszta miasta bez zmian.
 - Grunt 0,3 pod piaskiem (rów toru 0,8), kosze ognia jako dwa światła `lamp`. Testy: `townmodels.spec` (R16). Audyt
   statyczny miasta bez nowych znalezisk.
+- Potem: tabliczki Placu Próby i Domu Kompanii (`signpost`, klucz `town.sign.placProby`, test w `townsigns.spec`).

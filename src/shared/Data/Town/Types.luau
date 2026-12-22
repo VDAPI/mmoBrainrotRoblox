@@ -248,6 +248,7 @@ export type TownModelPlace = {
 	blend: number,
 	special: { x: number, z: number, w: number, d: number }?, -- nil: a place with no generator building
 	noSign: boolean?, -- its NPCs get no signpost (the war table)
+	signpost: boolean?, -- a place without an NPC of its own that still gets its signpost (the guildhall, the Trial Yard)
 	sign: { number }?, -- R06: the sign's Blender point instead of the model's own (geo.sign)
 	raise: boolean?, -- 2026-12-16: its ground never below the plan's (Logic/TownModels.ground)
 	-- 2026-12-16: NPC spots instead of the model's own (geo.npcs: { p = { x, y, floor z }, look = { x, y } });

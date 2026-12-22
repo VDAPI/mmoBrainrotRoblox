@@ -439,7 +439,7 @@ MODELS = [
          note="the Courtyard of Banners at the foot of the House of Companies, open south to Ulica Wilcza"),
     # R14: before `gildia`, so its own ground wins where the hall's slope reaches it; Varek leaves the hall (`false`)
     dict(id="gildia", model="city_guildhall_01", x=-336, z=-24, rot=180, blend=8, special=(30, 24, 0, -4.1),
-         sign=(11.2, -44), npcs={"guildmaster": False},
+         sign=(11.2, -44), signpost=True, npcs={"guildmaster": False},
          note="the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza"),
     # 2026-12-22 (R14, owner 100): the Hourglass Scriptorium (miasto.skryptorium v3) north-east of the Square of the Four
     # Paths, its front south to the square's north stairs (Master Eldwin before its door); the Courtyard of Banners
@@ -463,7 +463,7 @@ MODELS = [
     # Courtyard's stairs. NPC-MIEJSCA's terrace (-235, -262) holds Trakt Wawozu and its houses in plan B. No lot in its
     # way; `clip`: the gardens it touches are cut back to it, the scraps dropped.
     dict(id="placProby", model="city_trainingyard_01", x=-400, z=-104, rot=270, blend=6, late=True, post=True,
-         clip=True, noSign=True, note="the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska"),
+         clip=True, signpost=True, note="the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska"),
 ]
 MODEL = {m["id"]: m for m in MODELS}
 for _m in MODELS:

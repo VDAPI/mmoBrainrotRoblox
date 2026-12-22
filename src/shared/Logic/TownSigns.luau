@@ -67,6 +67,14 @@ function TownSigns.list(): { Sign }
 			end
 		end
 	end
+	-- places without an NPC of their own (Data/Town/models `signpost`)
+	for _, model in Town.models do
+		if (model :: any).signpost and not seen[model.id] then
+			local x, z, rot = TownModels.sign(model)
+			table.insert(out, { at = model.id, x = x, z = z, rot = rot, key = `town.sign.{model.id}` })
+			seen[model.id] = true
+		end
+	end
 	return out
 end
 

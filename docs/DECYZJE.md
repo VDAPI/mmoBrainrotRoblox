@@ -8350,3 +8350,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Wąwozu z domami. Bez usuwania domów. Dojście do Rycerskiej = `POST_STREETS` planu (ulice dokładane po zabudowie), flaga
   `clip`: ogrody przy placu przycięte (g014, g016, g028, g041), resztki odpadają (g015, g027), studnia z bramy placu obok
   dojścia (`WELLS_MOVED`, -362; -118). Podłoga, podest i stopnie to ręczne kolizje, bez NPC i bez szyldu.
+- 2026-12-22 miasto: miejsce bez własnego NPC dostaje tabliczkę przez `signpost = true` w `plan.py` MODELS (`Logic/TownSigns`):
+  Plac Próby i Dom Kompanii (jego tabliczka zniknęła, gdy Varek przeszedł na Dziedziniec Chorągwi w R14).

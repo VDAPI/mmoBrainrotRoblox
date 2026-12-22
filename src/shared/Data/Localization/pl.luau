@@ -3892,6 +3892,7 @@ return {
 	["town.sign.tablica"] = "Tablica pod Porożem", -- (the wiki's place of the board and the Huntmaster)
 	["town.sign.skryptorium"] = "Skryptorium Klepsydry", -- miasto R14: Master Eldwin's place
 	["town.sign.choragwie"] = "Dziedziniec Chorągwi", -- miasto R14: Guildmaster Varek's place
+	["town.sign.placProby"] = "Plac Próby", -- miasto R16: the warriors' yard by the barracks
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <miejsce|npc>: miasto startowe",
 	["admin.town.places"] = "Miejsca: {list} (albo id NPC).",
 	["admin.town.notInCity"] = "Ta komenda działa tylko w mieście.",

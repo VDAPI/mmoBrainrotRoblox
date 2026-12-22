@@ -202,6 +202,8 @@ for m in P.MODELS:
         item["npcs"] = m["npcs"]
     if m.get("noSign"):
         item["noSign"] = True
+    if m.get("signpost"):
+        item["signpost"] = True
     if m.get("props"):
         item["props"] = m["props"]
     item["clear"] = {}

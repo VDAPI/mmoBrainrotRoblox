@@ -318,6 +318,7 @@ local models: { any } = {
 		special = { x = -336, z = -19.9, w = 30, d = 24 },
 		sign = { 11.2, -44 },
 		npcs = { guildmaster = false },
+		signpost = true,
 		clear = {},
 	},
 	-- the Hourglass Scriptorium by the Square of the Four Paths, its door south to the square
@@ -344,7 +345,7 @@ local models: { any } = {
 		y = 14.1,
 		rot = 270,
 		blend = 6,
-		noSign = true,
+		signpost = true,
 		clear = {},
 	},
 }
