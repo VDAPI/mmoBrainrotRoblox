@@ -179,17 +179,22 @@ OUTFITS = {
     # postac R04 (owner 2026-12-16, all 100). `extract` with `box` (Blender coordinates): the connected pieces of the
     # layer lying wholly inside it (a piece weighted like its layer, so no bone tells it apart). `pin`: a rigid piece
     # kept whole on one body part (else it is cut by its bones' parts). A glow with `light` None: Neon only.
+    # `cage_skip` (najemnik-fix): a box of the layer's pieces left out of its outer cage's fit (the report's
+    # poza_klatka counts the rest).
     "najemnik_polnocy": {
         "glb": "v6_najemnik_polnocy.glb",
         "maps": {"color": "v6_atlas.png", "normal": "v6_normal.png", "mr": "v6_mr.png"},
         "layers": ["L1_Spodnia", "L2_Lamelka", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
         "loose": ["L3_Plaszcz"],
         "fit": "strict",
-        # WPISY v6: the wolf pelt's head and its ears on the collar behind the head (UpperTorso only): rigid, so the
-        # cloak's skirt cage never bends them; the hatchet and the knife stay in L4_Pas (fixed torso weights, inside
-        # its cage: the report's poza_klatka)
-        "extract": {"L3_Leb": {"from": "L3_Plaszcz", "box": ((-0.5, 0.66, 1.58), (0.5, 1.25, 2.95))}},
-        "rigid": ["L3_Leb"],
+        # The wolf pelt's head and its ears stay in L3_Plaszcz with the fur collar they lie on (owner, after R04: as a
+        # rigid piece, L3_Leb cut out with a box, it stood off the collar in the game: the rigid piece grows with
+        # UpperTorso's size from the part's centre, the layer follows its cage, so any body slider opened a gap).
+        # `cage_skip`: the layer's pieces wholly inside the box are left out of its outer cage's fit (nothing above
+        # wraps over them: the ears would blow the head's cage up ~1.2), so the cage and the layers above stay R04's.
+        # The hatchet and the knife stay in L4_Pas (fixed torso weights, inside its cage: the report's poza_klatka).
+        "cage_skip": {"L3_Plaszcz": ((-0.5, 0.66, 1.58), (0.5, 1.25, 2.95))},
+        "rigid": [],
     },
     "popielny_arcymag": {
         "glb": "v4_popielny_arcymag.glb",
@@ -1257,8 +1262,15 @@ def export_outfit(body, oid, cfg, src, out, report):
         for pname, (pob, part) in cut.items():
             kit_objs.append(pob)
             pieces[pname] = part
+        skip = cfg.get("cage_skip", {}).get(lname)
+        fit_ob = None
+        if skip:
+            rest_faces = set(range(len(me.polygons))) - faces_in_box(me, *skip)
+            fit_ob = skinned_layer(asset + "_Fit", keep_faces(me, rest_faces), gnames, body.arm, mat)
         ob = skinned_layer(asset, me, gnames, body.arm, mat)
-        outer, bad, worst = fit_layer(body, inner, ob, lname in cfg.get("loose", ()), strict)
+        outer, bad, worst = fit_layer(body, inner, fit_ob or ob, lname in cfg.get("loose", ()), strict)
+        if fit_ob is not None:
+            lclib.remove([fit_ob])
         att_src = cialo_b.ATT["BodyFront_Att"]
         att = att_mesh("BodyFront_Att", att_src)
         parent_to_bone(att, body.arm, "UpperTorso")

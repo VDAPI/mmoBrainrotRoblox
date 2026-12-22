@@ -8336,3 +8336,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   gruncie; środek ogrodu formalnego w obrysie (`Fill.innerPoint`), ławki tylko w obrysie; ścianki ramp poza obcymi
   ulicami (niski uskok: brak, wysoki: 2,5 do środka rampy; ogrody kładzione po starych ścianach `RETAINING_LAID`); latarnie
   ramp poza ulicami (`TownLamps.rampLanternSpot`); spadek płaskowyżu za murem niższy o 30% przy stopie muru (`WALL_FOOT`).
+- 2026-12-22 postac najemnik-fix: część sztywna stroju B rośnie z rozmiarem swojej części ciała od jej środka, a
+  warstwa idzie za klatką, więc przy suwakach ciała (szerokość, głębokość) sztywny łeb wilka odstawał od futrzanego
+  kołnierza. Łeb z uszami jest w `L3_Plaszcz`; `cage_skip` w `roblox_b.py` pomija go przy dopasowaniu klatki zewnętrznej
+  (klatki i warstwy nad płaszczem bez zmian). Ozdoby leżące na warstwie robić w tej warstwie, nie jako części sztywne.

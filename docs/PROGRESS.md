@@ -99,9 +99,12 @@
 
 - **4 stroje R04 na ciele B (postac R04, 2026-12-16):** Najemnik Północy, Popielny Arcymag, Wyrocznia, Wydmowy Biegacz
   w kodzie; paczka `do_wgrania/postac-R04` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
-  Studio: koniec zawoju (`swing` na głowie), łeb wilka jako część sztywna, maska Arcymaga a grzywki (włosy nie są
+  Studio: koniec zawoju (`swing` na głowie), maska Arcymaga a grzywki (włosy nie są
   chowane, od R05 `hood`), Neon kamienia księgi na udzie (księga w warstwie idzie w 61% z udem). Welony Wyroczni bez łańcucha kości
   (jedna płyta z tułowiem jak peleryny); buty Najemnika 8 punktów poza klatką (między łydkami i podeszwa, do 0,137).
+  Poprawka najemnik-fix (2026-12-22): łeb wilka z uszami wrócił do warstwy płaszcza (w grze odstawał od kołnierza);
+  paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
+  w grze bez łba wilka.
 
 - **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord (1500), Uczeń Akademii, Tropiciel, Pielgrzym (po 400)
   w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w

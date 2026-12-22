@@ -18188,3 +18188,13 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   (reszta to zastępcze budowle), latarnie w ulicy 1 → 0, niski mur 1 → 0, ławki w działkach 1 → 0.
 - Testy: `townmodels.spec` (R15), `questplace.spec` (stajnia), nowy `townaudit.spec`. Miasto z modelami: najgorsza
   komórka 24 świateł (limit 40), świecące L/M/H 12/32/64. Dane wiki.
+### zespol/postac/najemnik-fix: łeb wilka przylega do kołnierza w grze (2026-12-22)
+- Zgłoszenie właściciela (R04): w garderobie łeb wilka na kapturze dobrze, w grze szczelina między futrem a łbem.
+  Przyczyna: `L3_Leb` (wycięty boksem z `L3_Plaszcz`) był częścią sztywną na `UpperTorso`, przesuwaną w
+  `AvatarBuild.placeOutfitB` o offset × rozmiar części / rozmiar spoczynkowy (od środka tułowia, ~0,9 za nim), a kołnierz
+  (warstwa) idzie za klatką ciała i głowy; podgląd (wszystko sztywne) rośnie jednakowo, gra nie.
+- `tools/postac/roblox_b.py`: najemnik bez `extract`/`rigid`, nowa opcja `cage_skip` (kawałki warstwy w boksie poza
+  dopasowaniem klatki zewnętrznej): płaszcz 3520 trójkątów (było 3280 + łeb 240), klatki wszystkich 6 warstw bajt w bajt
+  jak R04. `Data/OutfitsB.luau`: bez `lb_najemnik_polnocy_leb__UpperTorso`.
+- Paczka `do_wgrania/najemnik-fix` (`LISTA.md`): `lb_najemnik_polnocy_plaszcz.fbx` (Layered) i `kb_najemnik_polnocy.fbx`;
+  rendery bpy z tyłu i z boku na ciele B, spoczynek i suwaki (szer. 1,1, głęb. 1,2) przed / po.

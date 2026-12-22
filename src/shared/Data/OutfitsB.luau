@@ -630,7 +630,6 @@ OutfitsB.outfits = table.freeze({
 			lb_najemnik_polnocy_lamelka__LowerTorso = "LowerTorso",
 			lb_najemnik_polnocy_lamelka__RightUpperLeg = "RightUpperLeg",
 			lb_najemnik_polnocy_lamelka__UpperTorso = "UpperTorso",
-			lb_najemnik_polnocy_leb__UpperTorso = "UpperTorso",
 			lb_najemnik_polnocy_ozdoby__LeftLowerArm = "LeftLowerArm",
 			lb_najemnik_polnocy_ozdoby__LeftUpperArm = "LeftUpperArm",
 			lb_najemnik_polnocy_ozdoby__RightLowerArm = "RightLowerArm",
@@ -657,7 +656,7 @@ OutfitsB.outfits = table.freeze({
 			lb_najemnik_polnocy_spodnia__RightUpperLeg = "RightUpperLeg",
 			lb_najemnik_polnocy_spodnia__UpperTorso = "UpperTorso",
 		},
-		rigid = { lb_najemnik_polnocy_leb__UpperTorso = true },
+		rigid = {},
 	},
 	popielny_arcymag = {
 		layers = {
