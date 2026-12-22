@@ -207,10 +207,11 @@ def weapon_object(kind, grip, side):
         cyl(bm, g - fwd * 0.35, g + fwd * 0.2, 0.07)
         mark(s, 1)
         s = faces()
-        box(bm, g + fwd * 0.26, (0.7, 0.12, 0.12))
+        # Data/WeaponLooks: the blade's width runs up the hand (edge up), its thickness across it
+        box(bm, g + fwd * 0.26, (0.12, 0.12, 0.7))
         mark(s, 2)
         s = faces()
-        box(bm, g + fwd * (0.3 + 1.6 * n), (0.26, 3.2 * n, 0.05))
+        box(bm, g + fwd * (0.3 + 1.6 * n), (0.05, 3.2 * n, 0.26))
         mark(s, 0)
     elif kind == "mace1h":
         s = faces()

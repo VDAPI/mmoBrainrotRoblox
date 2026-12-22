@@ -57,6 +57,10 @@ Obejrzyj gęste klatki (co ok. 0,07 s) z kamery gracza i sprawdź po kolei:
 - stopa stoi płasko (palce nie w górze), z tyłu widać dwie osobne nogi, stopa nie migocze;
 - a i b różnią się także zza pleców, nie tylko z boku; sylwetka nie powtarza gotowych ruchów klasy.
 
+Uwaga (2026-12-22): do rundy 5 `render.py` rysował miecz obrócony o 90° względem gry. Teraz jest jak w grze: szerokość
+ostrza idzie wzdłuż osi Y dłoni (góra pięści), płaz patrzy w osi X dłoni. Krawędź ma prowadzić cięcie. Pole `flat` w
+`charge/taran.py` już to uwzględnia; oceny „kantem / płazem” sprzed poprawki sprawdź na nowych klatkach.
+
 ## RAPORT (ostatnia wiadomość)
 ```
 rzecz: animacje.<id>  wersje: v1a, v1b

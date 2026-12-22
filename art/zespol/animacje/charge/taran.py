@@ -83,7 +83,8 @@ def candidates(pose, s, target, axis, want, flat, extra=()):
 
 
 def facing(d):
-    v = np.cross(d, CAMERA)
+    # the blade's thin side is the hand's X axis (Data/WeaponLooks: width up the hand), so X looks at the camera
+    v = np.array(CAMERA, float) - np.dot(CAMERA, d) * np.array(d, float) / np.dot(d, d)
     return [float(a) for a in v / np.linalg.norm(v)]
 
 
