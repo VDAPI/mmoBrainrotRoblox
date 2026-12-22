@@ -10,13 +10,19 @@ v2  "Lowiecka chata nad brama": a low stone arch block carrying a jettied half-t
     front gable (carved bargeboards, a big antler trophy, a frieze of running hares on the bressumer), a square stone
     watch tower with an overhanging timber hoarding all round under a shingled pyramid roof and a hare weathervane,
     lanterns standing on stone posts at the approach.
+v3  = v2 + critic's fixes: no rain-streak quads across the arch (stains now drawn on block faces only, under the
+    gallery and the window sills), a plinth to z ~3 two tones darker and a little proud, the passage rebated 1 deep
+    behind both arch faces with a wider chamber (half-width 7.5, voussoir courses along the vault in 2 neighbouring
+    shades) holding two plank leaves open ~100 deg (3 horizontal straps each), the 12 x 14 opening clear; the four
+    small frieze hares replaced by two ~2.5 high hare reliefs in stone panels beside the arch; smaller tower
+    overhangs so the model stays inside x -16.8..15.1.
 
 Axes: 1 unit = 1 stud, Z up, wall along X, wall centre line y = 0 (faces y = +-3), front (outside) = Blender -Y,
 town = +Y. Pivot: x = middle of the passage, y = wall centre line, z = 0 = passage floor (threshold). GLB exported
 Y up (Blender (x, y, z) -> GLB (x, z, -y)). Meshes `frt_<material>__<RobloxMaterial>`, 0 PointLight (Neon only), no
 textures, no crosses (no X/+ braces, straps horizontal only, antlers as a V, weathervane without compass arms).
 
-    python3 art/zespol/miasto/furtka/build.py --version 1|2 [--render 1,2,3] [--samples 24] [--no-glb]
+    python3 art/zespol/miasto/furtka/build.py --version 1|2|3 [--render 1,2,3] [--samples 24] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix, Euler, noise
@@ -30,6 +36,7 @@ def arg(name, default=None):
 
 
 VER = int(arg('--version', '1'))
+R3 = VER == 3          # v3 = v2 + the owner's/critic's fixes (stained stone, rebated passage with open leaves, 2 hare panels)
 V3 = True              # brama-kupiecka v3 stone: dirty, warm, dark plinth, dark slits
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
@@ -78,6 +85,8 @@ mat('kamien_zielony', 'Slate', '#6C7262', 0.95)
 mat('kamien_cokol3', 'Slate', '#625E56', 0.95)
 mat('kamien_cokol_br', 'Slate', '#575148', 0.96)
 mat('zaciek', 'Slate', '#3E3A34', 0.97)
+mat('zaciek_v3', 'Slate', '#5E574D', 0.97)      # v3 stains: drawn on the block faces only
+mat('kamien_cokol_d', 'Slate', '#504C46', 0.96)  # v3 plinth: two tones under the v2 plinth
 mat('sadza', 'Slate', '#2A2927', 1.0)
 mat('smuga', 'Slate', '#55534F', 0.96)
 mat('plyty', 'Cobblestone', '#7E7B76', 0.9)
@@ -294,7 +303,7 @@ class Face:
 
 
 def ashlar(F, extent, z0, z1, rng, holes=(), size=(3.3, 1.75), keep=1.0, moss=0.15, quoins=(False, False),
-           dark=0.22, light=0.22, depth=0.2, low_z=2.4):
+           dark=0.22, light=0.22, depth=0.2, low_z=2.4, stains=()):
     """Coursed blocks (front + top faces) over a mortar face. extent(za, zb) -> (a0, a1) or None."""
     z = z0
     course = 0
@@ -343,8 +352,9 @@ def ashlar(F, extent, z0, z1, rng, holes=(), size=(3.3, 1.75), keep=1.0, moss=0.
                 m = 'kamien_jasny' if corner and course % 2 == 0 else (
                     'kamien_ciemny' if q < pd else ('kamien_jasny' if q < pd + light else 'kamien'))
                 if V3:     # plinth up to z ~3 darker by ~25 %; ~22 % of the rest in two warm/dirty shades
-                    plinth_v3 = za < 3.0 and abs(F.o.z) < 0.01
+                    plinth_v3 = ((za + zb) / 2 < 2.9 if R3 else za < 3.0) and abs(F.o.z) < 0.01
                     m = rng.choice(PAL) if PAL else (rng.choice(
+                        ('kamien_cokol_d', 'kamien_cokol_d', 'kamien_cokol_br', 'kamien_cokol') if R3 else
                         ('kamien_cokol3', 'kamien_cokol3', 'kamien_cokol', 'kamien_cokol_br')) if plinth_v3 else (
                         'kamien_jasny' if corner and course % 2 == 0 and q < 0.6 else (
                             'kamien_ciemny' if q < 0.1 else ('kamien_ciemny2' if q < 0.17 else (
@@ -355,10 +365,34 @@ def ashlar(F, extent, z0, z1, rng, holes=(), size=(3.3, 1.75), keep=1.0, moss=0.
                         'kamien_ciemny' if q < 0.1 else ('kamien_ciemny2' if q < 0.2 else (
                             'kamien_jasny' if q < 0.27 else 'kamien')))))
                 d = depth * rng.uniform(0.6, 1.3) + (0.1 if corner else 0.0)
+                if R3 and V3 and plinth_v3 and not PAL:
+                    d = d * 1.4 + 0.06                 # the plinth stands a little proud: a clear line at z ~3
                 F.blk(m, u + GAP / 2, e1 - GAP / 2, za + GAP / 2, zb - GAP / 2, 0.0, d, sides=corner)
+                for st in stains:                      # rain stains clipped to this block's face (never on joints)
+                    q = stain_piece(st, u + GAP / 2, e1 - GAP / 2, za + GAP / 2, zb - GAP / 2)
+                    if q:
+                        poly('zaciek_v3', [F.pt(a_, z_, d + 0.012) for a_, z_ in q], F.n)
                 if low and course == 1 and rng.random() < moss:
                     F.blk('mech', u + 0.3, e1 - rng.uniform(0.3, 1.0), za + GAP / 2, za + 0.5, d, d + 0.09)
                 u = e1
+
+
+def stain_piece(st, u0, u1, z0, z1):
+    """Part of a tapered rain stain (ac, ztop, wtop, length, lean) inside the block rectangle, or None."""
+    ac, zt, wt, L, lean = st
+    lo, hi = max(z0, zt - L), min(z1, zt)
+    if hi - lo < 0.05:
+        return None
+    out = []
+    for z in (lo, hi):
+        c = ac + lean * (zt - z)
+        hw = wt / 2 * (0.22 + 0.78 * (z - (zt - L)) / L)
+        a0, a1 = max(u0, c - hw), min(u1, c + hw)
+        if a1 - a0 < 0.04:
+            return None
+        out.append((a0, a1, z))
+    (l0, r0, za), (l1, r1, zb) = out
+    return [(l0, za), (r0, za), (r1, zb), (l1, zb)]
 
 
 def coping(p0, p1, y0, y1, rng, seg=3.4, th=0.4, mats=('kamien_jasny', 'kamien')):
@@ -691,6 +725,120 @@ def tunnel(cx, hw, spring, r, y0, y1, rng, n=8):
             mid = Vector(((x0 + x1) / 2, 0, (z0 + z1) / 2))
             poly(m, [(x0, ya, z0), (x1, ya, z1), (x1, yb, z1), (x0, yb, z0)],
                  Vector((cx, 0, spring)) - mid)
+
+
+def resample(pts, n):
+    """n + 1 points evenly spaced by length along the polyline pts [(x, z)]."""
+    seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    tot = sum(seg)
+    out, i, acc = [], 0, 0.0
+    for k in range(n + 1):
+        t = tot * k / n
+        while i < len(seg) - 1 and acc + seg[i] < t:
+            acc += seg[i]
+            i += 1
+        f = 0.0 if seg[i] < 1e-9 else min(1.0, (t - acc) / seg[i])
+        out.append((pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f))
+    return out
+
+
+def tunnel3(cx, hw, spring, r, y0, y1, rng, reb=1.0, cw=7.5, czw=8.6, apex=15.4, n=12):
+    """v3 passage: a rebate as deep as `reb` behind each arch face (the arch's own soffit, voussoirs along the arc
+    in two neighbouring shades), and between them a wider chamber (half-width cw, walls to czw, near-round vault to
+    apex) that takes the open leaves, so the 12 x 14 opening stays clear. Returns (ya, yb, chamber outline)."""
+    ya, yb = y0 + reb, y1 - reb
+    P = arc_pts(cx, hw, spring, r, 6)
+    shades = ('kamien_ciemny', 'kamien_ciemny2')
+    for (q0, q1) in ((y0, ya), (yb, y1)):
+        for s in (-1, 1):                     # jambs of the rebate
+            x = cx + s * hw
+            poly('fuga', [(x, q0, 0), (x, q1, 0), (x, q1, spring), (x, q0, spring)], (-s, 0, 0))
+            z, k = 0.0, 0
+            while z < spring - 0.2:
+                hh = min(1.5 * rng.uniform(0.85, 1.1), spring - z)
+                bx(shades[k % 2] if z > 0.5 else 'kamien_cokol_d', min(x, x - s * 0.1), max(x, x - s * 0.1),
+                   q0 + 0.05, q1 - 0.05, z + 0.06, z + hh - 0.06, skip=('-z', '+x' if s > 0 else '-x'))
+                z += hh
+                k += 1
+        for i in range(len(P) - 1):           # soffit voussoirs: one stone per arc step, alternating 2 shades
+            (xa, za, _), (xb, zb, _) = P[i], P[i + 1]
+            mid = Vector(((xa + xb) / 2, 0, (za + zb) / 2))
+            inward = Vector((cx, 0, spring)) - mid
+            poly('fuga', [(xa, q0, za), (xb, q0, zb), (xb, q1, zb), (xa, q1, za)], inward)
+            g = 0.06
+            A = Vector((xa, 0, za)).lerp(Vector((xb, 0, zb)), g)
+            B = Vector((xa, 0, za)).lerp(Vector((xb, 0, zb)), 1 - g)
+            off = inward.normalized() * 0.06
+            poly(shades[i % 2], [(A.x + off.x, q0 + 0.05, A.z + off.z), (B.x + off.x, q0 + 0.05, B.z + off.z),
+                                 (B.x + off.x, q1 - 0.05, B.z + off.z), (A.x + off.x, q1 - 0.05, A.z + off.z)], inward)
+    # chamber outline: walls to czw, then a near-round vault through apex
+    zc = (apex ** 2 - cw ** 2 - czw ** 2) / (2 * (apex - czw))
+    R = apex - zc
+    t0 = math.atan2(czw - zc, -cw)
+    t1 = math.atan2(czw - zc, cw)
+    vault = [(cx + R * math.cos(t0 + (t1 - t0) * k / n), zc + R * math.sin(t0 + (t1 - t0) * k / n)) for k in range(n + 1)]
+    L = yb - ya
+    for s in (-1, 1):                         # chamber walls
+        x = cx + s * cw
+        F = Face((x, ya if s > 0 else yb, 0), (0, 1, 0) if s > 0 else (0, -1, 0), (-s, 0, 0))
+        poly('fuga', [F.pt(0, 0), F.pt(L, 0), F.pt(L, czw), F.pt(0, czw)], F.n)
+        ashlar(F, lambda za, zb: (0.0, L), 0.0, czw, rng, size=(2.6, 1.5), depth=0.12)
+    # vault: courses along the arc, staggered blocks along Y, two neighbouring shades
+    for i in range(n):
+        (xa, za), (xb, zb) = vault[i], vault[i + 1]
+        mid = Vector(((xa + xb) / 2, 0, (za + zb) / 2))
+        inward = Vector((cx, 0, zc)) - mid
+        poly('fuga', [(xa, ya, za), (xb, ya, zb), (xb, yb, zb), (xa, yb, za)], inward)
+        off = inward.normalized() * 0.05
+        g = 0.07
+        A = Vector((xa, 0, za)).lerp(Vector((xb, 0, zb)), g) + off
+        B = Vector((xa, 0, za)).lerp(Vector((xb, 0, zb)), 1 - g) + off
+        y = ya + (0.0 if i % 2 else -1.0)
+        while y < yb - 0.05:
+            yl = y + rng.uniform(1.6, 2.3)
+            q0, q1 = max(y, ya) + 0.05, min(yl, yb) - 0.05
+            if q1 - q0 > 0.3:
+                poly(shades[0] if rng.random() < 0.62 else shades[1],
+                     [(A.x, q0, A.z), (B.x, q0, B.z), (B.x, q1, B.z), (A.x, q1, A.z)], inward)
+            y = yl
+    # step faces between the arch outline and the chamber outline (inside faces of the front / back walls)
+    arch = [(cx - hw, 0.0)] + [(x, z) for x, z, _ in P] + [(cx + hw, 0.0)]
+    cham = [(cx - cw, 0.0)] + vault + [(cx + cw, 0.0)]
+    A, B = resample(arch, 40), resample(cham, 40)
+    for (yy, ny) in ((ya, 1), (yb, -1)):
+        for k in range(40):
+            poly('kamien_ciemny', [(A[k][0], yy, A[k][1]), (B[k][0], yy, B[k][1]), (B[k + 1][0], yy, B[k + 1][1]),
+                                   (A[k + 1][0], yy, A[k + 1][1])], (0, ny, 0))
+    return ya, yb
+
+
+def leaf3(s, hx, yh, L, h, rng, ang=100.0, th=0.34):
+    """v3 leaf: hinged behind the arch jamb at (s * hx, yh), swung open by `ang` degrees into the chamber so it
+    rests against the chamber wall, outside the 12-wide opening. Five dark planks, three horizontal iron straps
+    with pointed ends and nail heads, a ring pull; no diagonal, no cross piece."""
+    t = math.radians(ang - 90.0)
+    u = Vector((s * math.sin(t), math.cos(t), 0))
+    n = Vector((-s * math.cos(t), math.sin(t), 0))     # passage-facing side
+    F = Face((s * hx, yh, 0), u, n)
+    k_ = 5
+    for k in range(k_):
+        a0, a1 = L * k / k_ + 0.03, L * (k + 1) / k_ - 0.03
+        zt = h + rng.uniform(-0.12, 0.05)
+        F.blk('drzwi' if k % 2 else 'deski', a0, a1, 0.05, zt, -th, 0.0, sides=True)
+    for zz in (1.1, h * 0.5, h - 1.1):
+        F.blk('zelazo', 0.05, L - 0.65, zz - 0.18, zz + 0.18, 0.0, 0.07, sides=True, bottom=True)
+        tip = [(L - 0.65, zz - 0.18), (L - 0.1, zz), (L - 0.65, zz + 0.18)]
+        poly('zelazo', [F.pt(a_, z_, 0.07) for a_, z_ in tip], F.n)
+        for j in range(5):
+            aa = 0.4 + j * (L - 1.3) / 4
+            F.blk('metal', aa - 0.08, aa + 0.08, zz - 0.08, zz + 0.08, 0.07, 0.15, sides=True)
+        # hinge knuckle on the jamb side
+        F.blk('metal', -0.28, 0.1, zz - 0.22, zz + 0.22, -th - 0.05, 0.1, sides=True, bottom=True)
+    c = F.pt(L - 0.9, h * 0.42, 0.12)
+    for k in range(6):
+        t0, t1 = 2 * math.pi * k / 6, 2 * math.pi * (k + 1) / 6
+        beam('zelazo', c + u * (0.32 * math.sin(t0)) + Vector((0, 0, -0.32 + 0.32 * math.cos(t0))),
+             c + u * (0.32 * math.sin(t1)) + Vector((0, 0, -0.32 + 0.32 * math.cos(t1))), 0.08, 0.08, up=tuple(n))
 
 
 def corbel(F, a, z, w=0.8, out=0.9, steps=3, m=('kamien', 'kamien_jasny')):
@@ -1117,10 +1265,11 @@ def wheel_guard(x, y):
     lathe('kamien_ciemny', (x, y, 0), [(0.55, 0), (0.55, 0.7), (0.4, 1.1), (0.0, 1.25)], 6, False, False)
 
 
-def stone_face(F, a0, a1, z0, z1, rng, holes=(), quoins=(True, True), core=True, extent=None, size=(3.3, 1.75)):
+def stone_face(F, a0, a1, z0, z1, rng, holes=(), quoins=(True, True), core=True, extent=None, size=(3.3, 1.75),
+               stains=()):
     if core:
         poly('fuga', [F.pt(a0, z0), F.pt(a1, z0), F.pt(a1, z1), F.pt(a0, z1)], F.n)
-    ashlar(F, extent or (lambda za, zb: (a0, a1)), z0, z1, rng, holes=holes, quoins=quoins, size=size)
+    ashlar(F, extent or (lambda za, zb: (a0, a1)), z0, z1, rng, holes=holes, quoins=quoins, size=size, stains=stains)
 
 def octa_face(c, r, i, n=8, a0=math.pi / 8):
     t0, t1 = a0 + 2 * math.pi * i / n, a0 + 2 * math.pi * (i + 1) / n
@@ -1171,10 +1320,16 @@ def hare(F, a, z, h, facing, d0, d1, m, back=False, eye=True):
                  -F.n)
 
 
-def hare_plaque(F, a, z0, w=2.4, h=2.1, facing=1):
+def hare_plaque(F, a, z0, w=2.4, h=2.1, facing=1, fr=0.32, hood=True):
     """Carved sandstone hare on a dark stone panel with a light frame and a hood moulding. Returns the ashlar hole."""
-    F.blk('kamien_jasny', a - w / 2 - 0.32, a + w / 2 + 0.32, z0 - 0.32, z0 + h + 0.32, 0.0, 0.3, sides=True,
+    F.blk('kamien_jasny', a - w / 2 - fr, a + w / 2 + fr, z0 - fr, z0 + h + fr, 0.0, 0.3, sides=True,
           bottom=True)
+    if not hood:
+        F.blk('kamien_ciemny2', a - w / 2, a + w / 2, z0, z0 + h, 0.3, 0.33, top=False)
+        hh = min((h - 0.24) / 1.32, w / 1.5)
+        hare(F, a + facing * 0.08 * hh, z0 + 0.18, hh, facing, 0.33, 0.55, 'piaskowiec')
+        F.blk('piaskowiec', a - w / 2 + 0.12, a + w / 2 - 0.12, z0 + 0.04, z0 + 0.18, 0.33, 0.5)   # ground line
+        return (a - w / 2 - fr - 0.12, a + w / 2 + fr + 0.12, z0 - fr - 0.15, z0 + h + fr + 0.15)
     F.blk('kamien', a - w / 2 - 0.5, a + w / 2 + 0.5, z0 + h + 0.32, z0 + h + 0.7, 0.0, 0.48, sides=True, bottom=True)
     F.blk('kamien_ciemny2', a - w / 2, a + w / 2, z0, z0 + h, 0.3, 0.33, top=False)
     hh = min(h * 0.78, w / 1.5)
@@ -1283,10 +1438,12 @@ def wall_piece(s, x0, x1, rng, merl=True):
     xa, xb = (x0, x1) if s > 0 else (-x1, -x0)
     W = xb - xa
     Ff = Face((xa, -3.0, 0), (1, 0, 0), (0, -1, 0))
-    stone_face(Ff, 0.0, W, 0.0, WALK, rng, quoins=(False, False), size=(3.0, 1.7))
+    st = [(rng.uniform(0.9, W - 1.0), WALK, 1.1, rng.uniform(2.5, 4.0), 0.02) for _ in range(2)] if R3 else ()
+    stone_face(Ff, 0.0, W, 0.0, WALK, rng, quoins=(False, False), size=(3.0, 1.7), stains=st)
     Fb = Face((xb, 3.0, 0), (-1, 0, 0), (0, 1, 0))
     stone_face(Fb, 0.0, W, 0.0, WALK, rng, quoins=(False, False), size=(3.0, 1.7))
-    streaks(Ff, rng, 0.3, W - 0.3, WALK - 0.2, 2)
+    if not R3:
+        streaks(Ff, rng, 0.3, W - 0.3, WALK - 0.2, 2)
     poly('plyty', [(xa, -2.1, WALK + 0.02), (xb, -2.1, WALK + 0.02), (xb, 2.3, WALK + 0.02), (xa, 2.3, WALK + 0.02)],
          (0, 0, 1))
     if merl:
@@ -1522,15 +1679,23 @@ def lodge_v2(rng):
             F = Face((gx, gb, 0), (-1, 0, 0), (0, 1, 0))
         arch_core(F, 0.0, W, 0.0, zs, gx, hw, sp, r)
         holes = arch_holes(gx, hw, sp, r, 1.0)
+        st = []
         if side > 0:
             for s in (-1, 1):
                 al = gx + s * 7.75
                 holes.append((al - 0.8, al + 0.8, 4.4, 9.8))
                 if s < 0:
                     lantern_on_corbel(F, al, 6.2)
-        ashlar(F, lambda za, zb: (0.0, W), 0.0, zs, rng, holes=holes, quoins=(True, True), size=(2.8, 1.6))
+            st = [(2.1, zs - 0.45, 1.1, 3.2, 0.04), (W - 1.6, zs - 0.45, 1.3, 3.8, -0.03)]
+        elif R3:   # two hare reliefs in stone panels in the spandrels, facing the arch (hare ~2.5 high)
+            for (aa, fc) in ((gx - 6.8, 1), (gx + 6.8, -1)):
+                holes.append(hare_plaque(F, aa, 12.4, 2.85, 2.7, fc, fr=0.24, hood=False))
+                st.append((aa + rng.uniform(-0.3, 0.3), 12.4 - 0.24, 1.3, 2.4, 0.03))
+        ashlar(F, lambda za, zb: (0.0, W), 0.0, zs, rng, holes=holes, quoins=(True, True), size=(2.8, 1.6),
+               stains=st if R3 else ())
         arch_ring(F, gx, hw, sp, r, ring=1.0, depth=0.42, n=6)
-        streaks(F, rng, 0.4, W - 0.4, zs - 0.1, 4)
+        if not R3:
+            streaks(F, rng, 0.4, W - 0.4, zs - 0.1, 4)
         F.blk('kamien_jasny', -0.1, W + 0.1, zs - 0.45, zs, 0.0, 0.4, sides=True, bottom=True)   # string course
         for s in (-1, 1):
             wheel_guard(s * (hw + 0.7), gf - 0.6 if side < 0 else gb + 0.6)
@@ -1566,7 +1731,8 @@ def lodge_v2(rng):
     Ffr = Face((-X, Y0, 0), (1, 0, 0), (0, -1, 0))
     Ffr.blk('rzezba', -0.15, 2 * X + 0.15, zs + 0.45, z0, 0.0, 0.3, sides=True, bottom=True)
     for k, (ax, fc) in enumerate(((X - 6.6, 1), (X - 3.4, 1), (X + 3.4, -1), (X + 6.6, -1))):
-        hare(Ffr, ax, zs + 0.5, 1.12 if k in (1, 2) else 1.0, fc, 0.3, 0.42, 'rog', eye=False)
+        if not R3:  # v3: the hares moved down into the two stone panels by the arch
+            hare(Ffr, ax, zs + 0.5, 1.12 if k in (1, 2) else 1.0, fc, 0.3, 0.42, 'rog', eye=False)
     # ---------------- timber storey on four sides
     Ff = Face((-X, Y0 - 0.0, 0), (1, 0, 0), (0, -1, 0))
     half_timber(Ff, 0.0, 2 * X, z0, z1, ['brace_r', 'lit', 'shut', 'lit', 'brace_l'], rng, win_z=1.7, win_h=2.6)
@@ -1623,10 +1789,18 @@ def lodge_v2(rng):
     bx('kamien_jasny', cxm - 0.95, cxm + 0.95, cym - 0.95, cym + 0.95, rz + 1.2, rz + 1.6, skip=())
     bx('sadza', cxm - 0.5, cxm + 0.5, cym - 0.5, cym + 0.5, rz + 1.6, rz + 1.62, skip=('-z',))
     # ---------------- passage
-    tunnel(0.0, hw, sp, r, gf, gb, rng)
-    for s in (-1, 1):
-        leaf(s, hw, gf + 0.8, 5.6, sp + 0.6, rng)
-    paving(-hw, hw, gf, gb, rng)
+    if R3:
+        ya, yb = tunnel3(0.0, hw, sp, r, gf, gb, rng)
+        for s in (-1, 1):
+            leaf3(s, hw + 0.05, ya + 0.15, 5.9, 8.3, rng)
+        paving(-hw, hw, gf, ya, rng)
+        paving(-7.5, 7.5, ya, yb, rng)
+        paving(-hw, hw, yb, gb, rng)
+    else:
+        tunnel(0.0, hw, sp, r, gf, gb, rng)
+        for s in (-1, 1):
+            leaf(s, hw, gf + 0.8, 5.6, sp + 0.6, rng)
+        paving(-hw, hw, gf, gb, rng)
     paving(-gx, gx, gf - 3.8, gf, rng)
     paving(-gx, gx, gb, gb + 3.0, rng)
 
@@ -1643,17 +1817,24 @@ def tower_v2(rng):
         holes = []
         if hide:
             holes.append((hide[0] - 0.1, hide[1] + 0.1, -1.0, WALK + 0.05))
+        # v3 stains: under the gallery struts (drip line) and under the window sills
+        st = [(a_, zt, rng.uniform(1.0, 1.4), rng.uniform(2.4, 3.6), rng.uniform(-0.04, 0.04))
+              for a_ in (L * 0.27, L * 0.71)] if not hide or hide[0] > 0.5 or hide[1] < L - 0.5 else []
         if F.n.y < -0.5:
             holes += [lancet(F, L / 2, 10.5, 1.4, 2.8, lit=True), slit(F, L / 2, 4.2, 2.2), slit(F, L / 2, 15.6, 2.0)]
+            st += [(L / 2, 10.5 - 0.38, 1.9, 2.8, 0.02), (L / 2, 15.0, 1.0, 1.9, -0.02), (L / 2, 3.6, 0.9, 0.9, 0.0)]
         elif F.n.x < -0.5:
             holes += [slit(F, 2.2, 8.0, 2.2)]
+            st += [(2.2, 7.4, 1.0, 1.8, 0.02)]
         poly('fuga', [F.pt(0, 0), F.pt(L, 0), F.pt(L, ze), F.pt(0, ze)], F.n)
-        ashlar(F, lambda za, zb: (0.0, L), 0.0, zt, rng, holes=holes, quoins=(True, True), size=(2.6, 1.6))
+        ashlar(F, lambda za, zb: (0.0, L), 0.0, zt, rng, holes=holes, quoins=(True, True), size=(2.6, 1.6),
+               stains=st if R3 else ())
         h2 = [lancet(F, L / 2, zg + 1.6, 1.3, 1.9, lit=True, pointed=False)] if F.n.y < -0.5 else []
         ashlar(F, lambda za, zb: (0.4, L - 0.4), zt, ze, rng, holes=h2, size=(2.2, 1.4), keep=0.92)
-        streaks(F, rng, 0.2, L - 0.2, zt - 1.6, 2)
+        if not R3:   # v2's long dark strips; v3 draws stains on the blocks instead
+            streaks(F, rng, 0.2, L - 0.2, zt - 1.6, 2)
     # hoarding: struts, plank floor, closed plank apron with battens, corner + middle posts, pyramid roof
-    o = 1.0
+    o = 0.8 if R3 else 1.0      # v3: smaller overhangs keep the whole model inside x >= -17
     X0, X1, Y0, Y1 = x0 - o, x1 + o, y0 - o, y1 + o
     for (px, py, dx, dy) in ((x0, y0, -1, -1), (x1, y0, 1, -1), (x0, y1, -1, 1), (x1, y1, 1, 1),
                              ((x0 + x1) / 2, y0, 0, -1), ((x0 + x1) / 2, y1, 0, 1), (x0, (y0 + y1) / 2, -1, 0),
@@ -1676,7 +1857,7 @@ def tower_v2(rng):
         for j in (0, 1, 2):
             a = 0.15 + j * (L - 0.3) / 2
             F.blk('belki', a - 0.17, a + 0.17, zg + 1.55, ze, -0.32, 0.0, sides=True, top=False)
-    E = 0.8
+    E = 0.45 if R3 else 0.8
     ER = [(X0 - E, Y0 - E, ze), (X1 + E, Y0 - E, ze), (X1 + E, Y1 + E, ze), (X0 - E, Y1 + E, ze)]
     cxr, cyr = (x0 + x1) / 2, (y0 + y1) / 2
     roof_planes(ER, [(cxr, cyr, apex)] * 4, bands=7, lip=0.18,
@@ -1697,13 +1878,13 @@ def build_v2(rng):
     barrel(-11.6, 4.9, 0.0)
     crate(-13.6, 4.6, 0.0, yaw=-0.2)
     sp, r, hw = P2['spring'], P2['r'], P2['hw']
-    return {'passage_w': 2 * hw - 2 * 0.54, 'passage_h': arch_z(0, 0, hw, sp, r)}
+    return {'passage_w': 2 * hw if R3 else 2 * hw - 2 * 0.54, 'passage_h': arch_z(0, 0, hw, sp, r)}
 # ================================================================================================ build + export
 col_exp = bpy.data.collections.new('export')
 col_ren = bpy.data.collections.new('render_only')
 scene.collection.children.link(col_exp)
 scene.collection.children.link(col_ren)
-rng = random.Random(1200 + VER)
+rng = random.Random(1200 + min(VER, 2))
 INFO = build_v1(rng) if VER == 1 else build_v2(rng)
 
 
@@ -2090,8 +2271,12 @@ if RENDERS:
         '1': dict(loc=(-17.0, -31.0, 5.5), target=(0.5, -4.0, 15.0), lens=17),
         '2': dict(loc=(9.0, 27.0, 6.0), target=(-0.5, 2.0, 14.0), lens=17),
         '3': dict(loc=(-3.5, -17.5, 7.0), target=(0.0, -5.0, 15.5), lens=24) if VER == 1 else
-             dict(loc=(-4.0, -20.0, 9.0), target=(0.0, -5.5, 22.0), lens=24),
+             (dict(loc=(-3.0, -21.0, 6.5), target=(0.0, -5.5, 17.5), lens=22) if R3 else
+              dict(loc=(-4.0, -20.0, 9.0), target=(0.0, -5.5, 22.0), lens=24)),
     }
+    if arg('--cam'):                      # ad-hoc check shot: --cam x,y,z,tx,ty,tz,lens  (rendered as shot 'c')
+        q = [float(t) for t in arg('--cam').split(',')]
+        SHOTS['c'] = dict(loc=tuple(q[0:3]), target=tuple(q[3:6]), lens=q[6])
     for s in RENDERS:
         sh = SHOTS[s]
         aim(sh['loc'], sh['target'], sh['lens'])

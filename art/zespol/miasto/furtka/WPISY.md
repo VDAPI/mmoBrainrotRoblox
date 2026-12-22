@@ -54,3 +54,28 @@ do z ≈ 3, zacieki, ciemne strzelnice).
 Slot bramy SE (Furtka Królicza) w `Data/Kit.luau`: model `city_gate_small_01` = wybrana wersja, `fit = "width"`,
 `size = 30`, `sink` 0 (dół = 0); jeśli gra trzyma stare ustawienie bramy z frontem do +Y, obrót o 180°.
 Światła gry (LightBudget) proponuję przy latarniach z tabel wyżej.
+
+## v3 „Łowiecka chata nad bramą” po poprawkach (v2 = 100 u właściciela)
+| plik | trójkąty | siatki | wymiary x × y × z (studs) |
+|---|---|---|---|
+| `v3.glb` | 7 728 / 8 000 | 33 | 31,9 × 16,5 × 37,3 (x −16,8…15,1; y −9,5…7,0; z 0…37,3) |
+
+Pomysł bez zmian (v2). Poprawki krytyka:
+1. Cienkie „pręty” pod sklepieniem to były zacieki v2 rysowane przez otwór łuku: usunięte. Zacieki v3 leżą tylko na
+   licach bloków (przycinane do każdego bloku, nigdy przez fugi ani otwory): pod gankiem wieży, pod parapetami okien
+   i strzelnic, pod płycinami z zającami, pod gzymsem od miasta, na kawałkach muru. Brony nie ma.
+2. Wrota: przejazd ma węgarek 1,0 za łukiem z obu stron (łuk 12 × 14,2 bez zmian), między nimi komora szer. 15
+   (x ±7,5, ściany do z 8,6, sklepienie do z 15,4). Dwa skrzydła z 5 ciemnych desek, 5,9 × 8,3, zawiasy za węgarem
+   (x ±6,05; y −3,35), otwarte 100° pod ściany komory, po 3 poziome okucia z grotami i gwoździami, kołatka-pierścień;
+   bez X, ukosów i poprzeczek. Światło przejazdu 12,0 × 14,2 wolne.
+3. Zające: 4 małe z gzymsu usunięte; 2 płaskorzeźby (piaskowiec, wys. ok. 2,5) w kamiennych płycinach 2,85 × 2,7 po
+   bokach łuku (x ±6,8; z 12,4–15,1), patrzą na łuk.
+4. Kamień: cokół do z ≈ 3 (kursy ze środkiem < 2,9) w odcieniach #504C46 / #575148 / #5E5C59 (dwa tony pod cokołem v2)
+   i lekko wysunięty; pionowe ciemne listwy na wieży usunięte; sklepienie: klińce wzdłuż łuku (węgarki: 1 kamień na
+   odcinek łuku) i rzędy wzdłuż przejazdu z przesunięciem spoin (komora), tylko 2 sąsiednie odcienie
+   (`kamien_ciemny` #7C7A76, `kamien_ciemny2` #6F6D69). Nowe materiały: `zaciek_v3` #5E574D, `kamien_cokol_d` #504C46.
+
+Zasięg wzdłuż muru (oś przejazdu x = 0): kamienny blok bramy x ±8,5, chata z nadwieszeniem ±9,5, okap dachu chaty
+±10,8. Wieża: trzon x −15,4…−10,0 (y −6,6…−1,2; 0,4 poza GATE_HALF, przy ziemi przed licem muru y < −3 i w murze),
+ganek x −16,2…−9,2 (z 17,6–24), okap dachu do x −16,8 (z ≈ 24). Kawałki muru do x ±15. Całość mieści się w ±17.
+Pivot, osie i front bez zmian (front = Blender −Y = GLB +Z, pivot = środek progu na osi muru).

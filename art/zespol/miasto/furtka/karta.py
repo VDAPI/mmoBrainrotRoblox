@@ -1,6 +1,6 @@
 """Montage card for miasto.furtka (Furtka Krolicza): one big render on top, two smaller below (1280 x 1080).
 
-    python3 art/zespol/miasto/furtka/karta.py 1|2
+    python3 art/zespol/miasto/furtka/karta.py 1|2|3
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -8,8 +8,10 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = sys.argv[1] if len(sys.argv) > 1 else '1'
 TITLE = {'1': 'miasto.furtka v1  ·  Baszta z gankiem: kamienna furtka, poroże, zające, wieżyczka z gankiem',
-         '2': 'miasto.furtka v2  ·  Łowiecka chata nad bramą: szczyt z porożem, czworoboczna wieża z gankiem'}[V]
-LABELS = ['Od wzgórza łowców (oczy gracza, wieczór)', 'Od strony miasta', 'Detal: poroże i zające']
+         '2': 'miasto.furtka v2  ·  Łowiecka chata nad bramą: szczyt z porożem, czworoboczna wieża z gankiem',
+         '3': 'miasto.furtka v3  ·  v2 + wrota w przejeździe, zające w płycinach, cokół i zacieki, sklepienie z klińców'}[V]
+LABELS = ['Od wzgórza łowców (oczy gracza, wieczór)', 'Od strony miasta',
+          'Detal: zające w płycinach przy łuku' if V == '3' else 'Detal: poroże i zające']
 W, H, TOP = 1280, 1080, 44
 BIG_H = 640
 SMALL_H = H - TOP - BIG_H
