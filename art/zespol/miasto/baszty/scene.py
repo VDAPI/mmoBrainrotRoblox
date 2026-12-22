@@ -282,6 +282,8 @@ def render(B, ver, shots, samples, pct):
         '3': ((20.0, -40.0, 52.0), (20.0, 0.0, 19.0), 24),     # from above (game camera, high)
         'a': ((-8.0, -24.0, 20.0), (0.0, 0.0, 22.0), 24),      # detail a
         'b': ((32.0, -24.0, 20.0), (40.0, 0.0, 20.0), 24),     # detail b
+        'c': ((6.0, 26.0, 14.0), (0.0, 0.0, 15.0), 26),        # detail a, outside (+Y)
+        'd': ((46.0, 26.0, 12.0), (40.0, 0.0, 12.0), 26),      # detail b, outside (+Y)
     }
     out = os.path.dirname(os.path.abspath(__file__))
     for s in shots.split(','):

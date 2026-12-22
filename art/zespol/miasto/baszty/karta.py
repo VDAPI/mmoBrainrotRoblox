@@ -4,6 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 v = sys.argv[1]
 LABEL = {'1': 'baszty v1   a: okrągła, blanki, stożek z łupka, proporzec   b: czworoboczna, drewniany ganek, daszek',
+         '3': 'baszty v3 (v1 + poprawki)   a: okrągła, okienko na pole   b: czworoboczna, ganek, 2 okna do miasta',
          '2': 'baszty v2   a: ośmioboczna z szachulcowym piętrem, hełm   b: półokrągła otwarta od miasta, stropy, drabiny'}[v]
 card = Image.new('RGB', (1280, 1080), (20, 24, 36))
 top = Image.open(os.path.join(HERE, f'v{v}_1.png')).convert('RGB').crop((0, 0, 1280, 700))

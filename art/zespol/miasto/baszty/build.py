@@ -35,6 +35,26 @@ def neon_at(p, e=120.0):
 
 
 CUR = ['a']
+V3 = [False]               # v3 = v1 + critic fixes (darker plinth, streaks, stone-coloured slit frames, ...)
+DRNG = random.Random(1333)  # streaks under slits / merlons (v3)
+PLINTH = [2.8]
+AVOID = []                 # 2D points (windows) the v3 streaks under the corbels keep clear of             # top of the battered plinth (v3: 2.0)
+
+
+def v3_mats():
+    """v3 tones: plinth ~25 % darker, lightest block tone ~15 % darker, darker streaks, black slit holes,
+    and a one-tone-lighter wood set used by v3_b's gallery."""
+    kit.MATS.update({
+        'k_cokol': ('403E3B', 'Slate', 0.97),
+        'k_light': ('8E8B85', 'Slate', 0.9),
+        'k_mid': ('817E79', 'Slate', 0.9),
+        'zacieki': ('46443F', 'Slate', 0.97),
+        'otwor': ('0B0B0B', 'Slate', 1.0),
+        'drewno_j': ('4D3A2B', 'Wood', 0.85),
+        'drewno2_j': ('5E4A38', 'Wood', 0.88),
+        'deski_j': ('46352A', 'WoodPlanks', 0.85),
+        'deski2_j': ('5C4734', 'WoodPlanks', 0.9),
+    })
 
 
 # ================================================================ small parts
@@ -110,17 +130,20 @@ def stone_body(g, rng, prof, z_top, z_string=None, closed=True, skip_edge=None):
     footing(g, rng, prof, closed)
     off = (lambda p, d: offset(p, d)) if closed else (lambda p, d: open_offset(p, d))
     pb = off(prof, 0.85)
+    pt = PLINTH[0]
     n = len(prof)
     for i in range(n if closed else n - 1):
         j = (i + 1) % n
         key = 'k_cokol' if rng.random() < 0.7 else 'k_dark'
-        g.poly(key, [(*pb[i], -0.6), (*pb[j], -0.6), (*prof[j], 2.8), (*prof[i], 2.8)])
+        if V3[0]:
+            key = 'k_cokol'
+        g.poly(key, [(*pb[i], -0.6), (*pb[j], -0.6), (*prof[j], pt), (*prof[i], pt)])
     ledge = off(prof, 0.25)
-    strip(g, 'k_dark', ledge, 2.55, 3.0, closed)
-    band(g, 'k_dark', prof, ledge, 3.0, True, closed)
-    strip(g, 'fuga', prof, 2.8, z_top, closed)
-    courses = make_courses(3.0, z_top, rng)
-    ashlar_profile(g, prof, courses, rng, closed=closed, skip_edge=skip_edge, zrange=(3.0, z_top))
+    strip(g, 'k_cokol' if V3[0] else 'k_dark', ledge, pt - 0.25, pt + 0.2, closed)
+    band(g, 'k_cokol' if V3[0] else 'k_dark', prof, ledge, pt + 0.2, True, closed)
+    strip(g, 'fuga', prof, pt, z_top, closed)
+    courses = make_courses(pt + 0.2, z_top, rng)
+    ashlar_profile(g, prof, courses, rng, closed=closed, skip_edge=skip_edge, zrange=(pt + 0.2, z_top))
     if z_string:
         sc = off(prof, 0.42)
         strip(g, 'k_light', sc, z_string, z_string + 0.5, closed)
@@ -158,11 +181,29 @@ def parapet(g, rng, prof, zb, out=1.0, closed=True, z_merl=22.0, z_top=24.8, ste
         obox(g, shade(rng), cc, u, 0.8, 0.45, z_merl, hm, skip=('b',))
         obox(g, 'k_light', cc, u, 0.9, 0.55, hm, z_top)
         rect_on(g, 'otwor', c, u, -0.12, 0.12, z_merl + 0.45, hm - 0.45, 0.02)   # loop in the merlon (vertical only)
+    if V3[0]:   # rain streaks: down the breastwork under the merlons, and down the body under the corbels
+        for c, u in samples(po, 3.0, closed):
+            drip(g, DRNG, c, u, DRNG.uniform(-0.5, 0.5), z_merl, DRNG.uniform(0.6, z_merl - zc - 0.1), 0.12,
+                 w=DRNG.uniform(0.35, 0.6))
+        for k, (c, u) in enumerate(samples(prof, 3.0, closed)):
+            if k % 3 == 1 or any(math.dist(c, q) < 2.2 for q in AVOID):
+                continue
+            drip(g, DRNG, c, u, DRNG.uniform(-0.8, 0.8), zb - 0.05, DRNG.uniform(2.5, 6.5), 0.24,
+                 w=DRNG.uniform(0.4, 0.75))
     return po, pi_
 
 
 # ---- openings (no cross bars anywhere: slits are plain, windows have two upright bars)
 def slit(g, o, u, s, z0, h=2.4, off=0.2):
+    if V3[0]:   # frame in the stone's own tone, black slot, a streak running down from the sill
+        rect_on(g, 'k_mid', o, u, s - 0.5, s - 0.15, z0 - 0.3, z0 + h + 0.3, off)
+        rect_on(g, 'k_mid', o, u, s + 0.15, s + 0.5, z0 - 0.3, z0 + h + 0.3, off)
+        rect_on(g, 'k_dark', o, u, s - 0.55, s + 0.55, z0 + h, z0 + h + 0.42, off + 0.03)
+        rect_on(g, 'k_dark', o, u, s - 0.55, s + 0.55, z0 - 0.42, z0, off + 0.03)
+        rect_on(g, 'otwor', o, u, s - 0.15, s + 0.15, z0, z0 + h, off - 0.04)
+        drip(g, DRNG, o, u, s + DRNG.uniform(-0.1, 0.1), z0 - 0.42, DRNG.uniform(1.6, min(4.5, z0 - PLINTH[0] - 0.6)),
+             off + 0.02, w=DRNG.uniform(0.45, 0.65))
+        return
     rect_on(g, 'k_light', o, u, s - 0.5, s - 0.15, z0 - 0.3, z0 + h + 0.3, off)
     rect_on(g, 'k_light', o, u, s + 0.15, s + 0.5, z0 - 0.3, z0 + h + 0.3, off)
     rect_on(g, 'k_light', o, u, s - 0.55, s + 0.55, z0 + h, z0 + h + 0.42, off + 0.03)
@@ -172,21 +213,22 @@ def slit(g, o, u, s, z0, h=2.4, off=0.2):
 
 def window(g, o, u, s, z0, w=1.3, h=2.0, off=0.2, glow=True, shutters=True):
     key = 'ogien' if glow else 'otwor'
+    FR = 'k_mid' if V3[0] else 'k_light'
     rect_on(g, key, o, u, s - w / 2, s + w / 2, z0, z0 + h, off - 0.05)
     face_poly(g, key, o, u, [(s - w / 2, z0 + h), (s + w / 2, z0 + h), (s + w * 0.32, z0 + h + w * 0.34),
                              (s, z0 + h + w * 0.46), (s - w * 0.32, z0 + h + w * 0.34)], off - 0.05)
     for bx_ in (s - w / 6, s + w / 6):
         rect_on(g, 'metal', o, u, bx_ - 0.05, bx_ + 0.05, z0, z0 + h + w * 0.4, off)
-    rect_on(g, 'k_light', o, u, s - w / 2 - 0.35, s - w / 2, z0, z0 + h, off + 0.02)
-    rect_on(g, 'k_light', o, u, s + w / 2, s + w / 2 + 0.35, z0, z0 + h, off + 0.02)
-    rect_on(g, 'k_light', o, u, s - w / 2 - 0.45, s + w / 2 + 0.45, z0 - 0.4, z0, off + 0.12)
+    rect_on(g, FR, o, u, s - w / 2 - 0.35, s - w / 2, z0, z0 + h, off + 0.02)
+    rect_on(g, FR, o, u, s + w / 2, s + w / 2 + 0.35, z0, z0 + h, off + 0.02)
+    rect_on(g, FR, o, u, s - w / 2 - 0.45, s + w / 2 + 0.45, z0 - 0.4, z0, off + 0.12)
     # arched head: three stones round the arch
     r0, r1 = w / 2, w / 2 + 0.45
     for k in range(3):
         a0, a1 = math.pi * k / 3, math.pi * (k + 1) / 3
         pts = [(s + r1 * math.cos(a0), z0 + h + r1 * math.sin(a0) * 0.8), (s + r1 * math.cos(a1), z0 + h + r1 * math.sin(a1) * 0.8),
                (s + r0 * math.cos(a1), z0 + h + r0 * math.sin(a1) * 0.8), (s + r0 * math.cos(a0), z0 + h + r0 * math.sin(a0) * 0.8)]
-        face_poly(g, 'k_light', o, u, pts, off + 0.04)
+        face_poly(g, FR, o, u, pts, off + 0.04)
     if shutters:
         rect_on(g, 'deski2', o, u, s - w / 2 - 1.25, s - w / 2 - 0.4, z0 - 0.05, z0 + h + 0.1, off + 0.1)
         rect_on(g, 'deski2', o, u, s + w / 2 + 0.4, s + w / 2 + 1.25, z0 - 0.05, z0 + h + 0.1, off + 0.1)
@@ -195,8 +237,25 @@ def window(g, o, u, s, z0, w=1.3, h=2.0, off=0.2, glow=True, shutters=True):
         neon_at((o[0] + u[0] * s - n[0] * 1.5, o[1] + u[1] * s - n[1] * 1.5, z0 + h / 2), 90.0)
 
 
+def rect_window(g, o, u, s, z0, w=1.0, h=1.6, off=0.2, outward_light=True):
+    """Small square-headed lit window: Neon pane, two upright iron bars (never a single cross bar), stone jambs,
+    lintel and a projecting sill in the stone's own tones."""
+    rect_on(g, 'ogien', o, u, s - w / 2, s + w / 2, z0, z0 + h, off - 0.05)
+    for bx_ in (s - w / 6, s + w / 6):
+        rect_on(g, 'metal', o, u, bx_ - 0.05, bx_ + 0.05, z0, z0 + h, off)
+    rect_on(g, 'k_mid', o, u, s - w / 2 - 0.32, s - w / 2, z0, z0 + h, off + 0.03)
+    rect_on(g, 'k_mid', o, u, s + w / 2, s + w / 2 + 0.32, z0, z0 + h, off + 0.03)
+    rect_on(g, 'k_dark', o, u, s - w / 2 - 0.4, s + w / 2 + 0.4, z0 + h, z0 + h + 0.45, off + 0.05)
+    n = (u[1], -u[0])
+    c = (o[0] + u[0] * s + n[0] * (off + 0.12), o[1] + u[1] * s + n[1] * (off + 0.12))
+    obox(g, 'k_dark', c, u, w / 2 + 0.4, 0.2, z0 - 0.3, z0)
+    d = 1.4 if outward_light else -1.5
+    neon_at((o[0] + u[0] * s + n[0] * d, o[1] + u[1] * s + n[1] * d, z0 + h / 2), 70.0)
+
+
 def door(g, o, u, s, z0, w=2.8, h=4.4, off=0.2):
     """Arched plank door: vertical boards, two full-width iron straps, voussoirs, a threshold stone."""
+    FR = 'k_mid' if V3[0] else 'k_light'
     rect_on(g, 'otwor', o, u, s - w / 2 - 0.1, s + w / 2 + 0.1, z0, z0 + h, off - 0.02)
     nb = 5
     for k in range(nb):
@@ -211,9 +270,9 @@ def door(g, o, u, s, z0, w=2.8, h=4.4, off=0.2):
     for k in range(5):
         a0, a1 = math.pi * k / 5, math.pi * (k + 1) / 5
         P = lambda r, a: (s + r * math.cos(a), z0 + h + r * math.sin(a) * 0.7)
-        face_poly(g, 'k_light' if k != 2 else 'k_mid', o, u, [P(r1, a0), P(r1, a1), P(r0, a1), P(r0, a0)], off + 0.08)
+        face_poly(g, FR if k != 2 else ('k_dark' if V3[0] else 'k_mid'), o, u, [P(r1, a0), P(r1, a1), P(r0, a1), P(r0, a0)], off + 0.08)
     for side in (-1, 1):
-        rect_on(g, 'k_light', o, u, s + side * (w / 2 + 0.05), s + side * (w / 2 + 0.6), z0, z0 + h, off + 0.08)
+        rect_on(g, FR, o, u, s + side * (w / 2 + 0.05), s + side * (w / 2 + 0.6), z0, z0 + h, off + 0.08)
     n = (u[1], -u[0])
     c = (o[0] + u[0] * s + n[0] * (off + 0.6), o[1] + u[1] * s + n[1] * (off + 0.6))
     obox(g, 'k_dark', c, u, w / 2 + 0.6, 0.6, -0.3, 0.3)
@@ -282,15 +341,16 @@ def pennant(g, c, z, h=4.5, L=5.0, key='proporzec'):
 def stains(g, rng, faces, z_drip, n_moss=8, n_drip=6, off=0.24):
     for _ in range(n_moss):
         o, u = rng.choice(faces)()
-        moss_patch(g, rng, o, u, 0, 3.1 + rng.uniform(0, 1.0), rng.uniform(0.8, 1.5), rng.uniform(0.5, 1.4), off)
+        moss_patch(g, rng, o, u, 0, PLINTH[0] + 0.3 + rng.uniform(0, 1.0), rng.uniform(0.8, 1.5), rng.uniform(0.5, 1.4), off)
     for _ in range(n_drip):
         o, u = rng.choice(faces)()
         drip(g, rng, o, u, rng.uniform(-0.6, 0.6), z_drip, rng.uniform(3, 9.5), off, w=rng.uniform(0.35, 0.7))
     for _ in range(n_moss):     # damp grime over the plinth ledge (old, dirty stone)
         o, u = rng.choice(faces)()
         w = rng.uniform(1.0, 1.8)
-        pts = [(-w, 3.0), (w, 3.0), (w * 0.8, 3.0 + rng.uniform(0.6, 1.6)), (w * 0.2, 3.0 + rng.uniform(1.2, 2.4)),
-               (-w * 0.5, 3.0 + rng.uniform(0.6, 1.8))]
+        zg = PLINTH[0] + 0.2
+        pts = [(-w, zg), (w, zg), (w * 0.8, zg + rng.uniform(0.6, 1.6)), (w * 0.2, zg + rng.uniform(1.2, 2.4)),
+               (-w * 0.5, zg + rng.uniform(0.6, 1.8))]
         face_poly(g, 'zacieki', o, u, pts, off + 0.01)
 
 
@@ -422,7 +482,10 @@ def v1_a():
     window(g, o, u, 0.0, 13.2)
     lantern(g, o, u, 2.6, 4.2)
     # slits round the rest (dark)
-    for k, z in ((4, 6.0), (4, 14.6), (2, 8.5), (6, 8.5), (3, 15.5), (5, 15.5), (0, 10.0), (8, 10.0),
+    if V3[0]:   # one small warm window to the field (+Y) under the merlons, instead of the upper slit there
+        o, u = F(4)
+        rect_window(g, o, u, 0.0, 15.6)
+    for k, z in ((4, 6.0),) + (() if V3[0] else ((4, 14.6),)) + ((2, 8.5), (6, 8.5), (3, 15.5), (5, 15.5), (0, 10.0), (8, 10.0),
                  (14, 15.5), (10, 15.5), (1, 5.0), (7, 5.0)):
         o, u = F(k)
         slit(g, o, u, 0.0, z)
@@ -502,16 +565,23 @@ def v1_b():
     octa(g, 'zloto', (0, 0), apex + 0.2, 0.4, 0.6)
     # gallery: lit window in the core on the town side, dark doorway on +X
     o, u = F(0)
-    window(g, o, u, 0.0, 21.2, w=1.2, h=1.8, off=0.14, shutters=False)
+    if V3[0]:
+        rect_window(g, o, u, 0.0, 21.4, w=1.0, h=1.6, off=0.14, outward_light=False)
+    else:
+        window(g, o, u, 0.0, 21.2, w=1.2, h=1.8, off=0.14, shutters=False)
     o, u = F(1)
     rect_on(g, 'otwor', o, u, -1.0, 1.0, zf, zf + 3.6, 0.02)
     # stone storey: door, lit window, lantern, slits
     o, u = F(0)
     door(g, o, u, 0.0, 0.0)
-    window(g, o, u, 2.6, 12.0)
+    if V3[0]:   # two square-headed lit windows to the town (no spade/keyhole head)
+        rect_window(g, o, u, 2.6, 12.0, outward_light=False)
+        rect_window(g, o, u, -2.6, 12.0, outward_light=False)
+    else:
+        window(g, o, u, 2.6, 12.0)
     lantern(g, o, u, -2.6, 4.2)
     for i, s, z in ((2, -3.0, 6.0), (2, 3.0, 6.0), (2, 0.0, 13.4), (1, -2.5, 7.5), (1, 2.5, 14.0), (3, 2.5, 7.5),
-                    (3, -2.5, 14.0), (0, -3.0, 14.5)):
+                    (3, -2.5, 14.0)) + (() if V3[0] else ((0, -3.0, 14.5),)):
         o, u = F(i)
         slit(g, o, u, s, z)
     stains(g, rng, [lambda: F(rng.choice((1, 2, 3)), rng.uniform(0.15, 0.85))], zb - 0.6, n_moss=10, n_drip=12)
@@ -700,7 +770,34 @@ def v2_b():
     return g
 
 
-VARIANTS = {1: {'a': v1_a, 'b': v1_b}, 2: {'a': v2_a, 'b': v2_b}}
+def _v3(fn, avoid=(), wood=False):
+    """v3 = the v1 shape with the critic's fixes switched on (V3 flag), optionally one-tone-lighter wood."""
+    def run():
+        v3_mats()
+        V3[0], PLINTH[0] = True, 2.0
+        AVOID[:] = list(avoid)
+        DRNG.seed(1333 if fn is v1_a else 1334)
+        try:
+            g = fn()
+        finally:
+            V3[0], PLINTH[0] = False, 2.8
+            AVOID.clear()
+        if wood:
+            for k in ('drewno', 'drewno2', 'deski', 'deski2'):
+                if k in g.d:
+                    v, f = g.d.pop(k)
+                    v2, f2 = g.d.setdefault(k + '_j', ([], []))
+                    base = len(v2)
+                    v2.extend(v)
+                    f2.extend([[i + base for i in ff] for ff in f])
+        return g
+    return run
+
+
+v3_a = _v3(v1_a, avoid=[(0.0, 7.4)])
+v3_b = _v3(v1_b, wood=True)
+
+VARIANTS = {1: {'a': v1_a, 'b': v1_b}, 2: {'a': v2_a, 'b': v2_b}, 3: {'a': v3_a, 'b': v3_b}}
 BUDGET = 3500
 
 

@@ -34,3 +34,23 @@ Dwa warianty w `city = { ... }` z wagami np. 2 : 1, żeby mur nie był monotonny
 - Ciepłe okna i latarnie są Neonem; 0 PointLight w modelu.
 - Rendery pokazują zastępczy mur (te same odcienie i ciosy co mur-brama): w `city_wall_02` (mur-brama v01_a) strzelnice
   w blankach mają poprzeczkę, czyli wyglądają jak krzyż. Do poprawy w murze (osobna rzecz), nie w basztach.
+
+## v3 (= v1 + poprawki krytyka, ocena właściciela v1: 100)
+`build.py export 3` / `render 3`; ten sam kształt co v1 (flaga `V3` w funkcjach v1).
+
+| Plik | Trójkąty (limit 3500) | Siatki | Wymiary X x Y x Z |
+|---|---|---|---|
+| `v3_a.glb` | 2970 | 20 | 19,0 x 18,9 x 47,8 (z −2,4..45,5) |
+| `v3_b.glb` | 1889 | 22 | 19,7 x 19,7 x 36,8 (z −2,4..34,4) |
+
+- Kamień (a i b): cokół do 2,0 studa w jednym tonie `k_cokol` 403E3B (−25 %), najjaśniejszy cios 8E8B85 (−15 %),
+  środkowy 817E79; pionowe zacieki pod każdą strzelnicą, pod blankami (przedpiersie) i pod machikułami; pełny rdzeń
+  (`fuga` za ciosami), w zbliżeniach brak prześwitów.
+- Strzelnice: ramki w tonie kamienia (`k_mid`, parapet i nadproże `k_dark`), szczelina prawie czarna 0B0B0B.
+  Ramki drzwi i okna od miasta też w `k_mid` zamiast jasnego.
+- a: od zewnątrz (+Y) jedno małe prostokątne okienko Neon 1 x 1,6 z dwoma pionowymi szczeblinami na z 15,6
+  (zamiast górnej strzelnicy na tej ścianie).
+- b: okna prostokątne 1 x 1,6 z dwoma pionowymi szczeblinami (koniec kształtu łopaty / dziurki od klucza): w ganku
+  oraz dwa w kamieniu od miasta (z 12, s ±2,6); drewno ganku, drzwi i wsporników o ton jaśniejsze (`*_j`).
+- Osie bez zmian: +Y = zewnątrz miasta, −Y = miasto (drzwi), pivot = oś na gruncie. Wpisy Kit jak v1
+  (`city_tower_03` = v3_a, `city_tower_04` = v3_b, size/sink jak v1, bo wymiary te same).
