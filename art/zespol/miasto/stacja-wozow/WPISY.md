@@ -1,7 +1,7 @@
 # miasto.stacja-wozow (R15): wpisy dla integracji (dyrektor-tech)
 
 Prefab `city_wagonstation_01`, NPC `stablemaster` (Zoran Koniuszy, przewóz do posterunków). Dwie wersje do wyboru,
-jedno źródło: `python3 build.py 1|2 [render N]`, karta: `python3 karta.py 1|2`.
+jedno źródło: `python3 build.py 1|2|3 [render N]`, karta: `python3 karta.py 1|2|3`.
 
 ## Wspólne
 - Siatki `woz_<część>__<MateriałRoblox>` = jedna MeshPart na materiał (kolor w materiale, bez tekstur), paleta STYL.md C
@@ -41,5 +41,24 @@ jedno źródło: `python3 build.py 1|2 [render N]`, karta: `python3 karta.py 1|2
 - **NPC v2**: `stablemaster` stopy (8.0, −8.9, 0) na płytach 4 × 4 przed rampą, twarzą do −Y
   (GLB: (8.0, 0, 8.9)). Przejazd bramy zostaje wolny dla gracza.
 
+## v3 „Brama Wozowa” po krytyce (na bazie v2, ocena 4.0)
+- **5 928 trójkątów** (limit 6 000), 41 siatek. Obrys jak v2: x −16.7..16.6, y −14.4..14.4, z −0.3..16.3
+  (≈ 33 × 29 × 16); GLB min (−16.67, −0.3, −14.41), max (16.63, 16.32, 14.43). Pivot = środek obrysu na progu (z = 0).
+- Wóz wysunięty o 2.8 do przodu (środek y −6.4 przed wyśrodkowaniem): przednie koła i dyszel wychodzą przed
+  kamienne filary, bruk przejazdu wydłużony do przodu. Plandeka złamany krem #D8CCAC (łaty #B5A888), brudny pas u dołu
+  (`woz_plandeka_brud__Fabric`, #7E715B).
+- Jedna latarnia Neon pod belką bramy (siodło z belki na spodzie belki + dwie żelazne taśmy po bokach, nic na ramieniu);
+  na czapie lewego filara latarni już nie ma (zasłaniała ją tablica), prawa została.
+- Dachówka: rzędy w trzech czerwieniach (`woz_dach__ClayRoofTiles` #7A3F2E, `woz_dach_jasna__ClayRoofTiles` #8C4A33,
+  ciemniejszy rząd co 3–4 `woz_dach_listwy__ClayRoofTiles` #582D21), brudny rząd okapowy
+  `woz_dach_okap_brudny__ClayRoofTiles` #45291F; między rzędami ciemne szczeliny płyty. Tak samo dachy przybudówek.
+- Zacieki na czołach filarów o 0.5 niżej.
+- Stóg 20% niższy (5.4 → 4.3), ciemniejsza brązowa słoma (`woz_sloma_stog__Fabric` #8A7043, spód #6A5434), 3 bele
+  u podstawy (dwie na ziemi, jedna na nich). Płyty miejsca NPC w dwóch ciemniejszych odcieniach kamienia (#77756F, #5E5C59).
+  Tablica rozkładu 30% większa (3.4 × 2.5, dolna krawędź z = 2.2).
+- **NPC v3**: bez zmian względem v2: `stablemaster` stopy (8.0, −8.9, 0), twarzą do −Y (GLB: (8.0, 0, 8.9), twarzą do +Z).
+- Ujęcia kontrolne: `build.py 3 render 8` (latarnia w bramie z bliska), `9` (stóg, bele, koryto), `10` (płyty NPC).
+
 ## Pliki
-`build.py`, `karta.py`, `v1.glb`, `v2.glb`, `v1_1..3.png`, `v2_1..3.png`, `v1_karta.jpg`, `v2_karta.jpg`.
+`build.py`, `karta.py`, `v1.glb`, `v2.glb`, `v3.glb`, `v1_1..3.png`, `v2_1..3.png`, `v3_1..3.png`, `v1_karta.jpg`,
+`v2_karta.jpg`, `v3_karta.jpg`.

@@ -1,6 +1,6 @@
 """Montage card for miasto.stacja-wozow: shot 1 large on top, shots 2 and 3 below (1280 x 1080).
 
-    python3 art/zespol/miasto/stacja-wozow/karta.py 1|2
+    python3 art/zespol/miasto/stacja-wozow/karta.py 1|2|3
 """
 import os, sys
 from PIL import Image, ImageDraw

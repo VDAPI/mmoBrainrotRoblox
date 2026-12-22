@@ -19,8 +19,8 @@ Every output mesh is named `woz_<part>__<RobloxMaterial>` (one MeshPart per mate
 1 unit = 1 stud, pivot = centre of the footprint at floor level (the model is re-centred before export).
 No PointLights: lanterns glow as Neon only.
 
-python3 art/zespol/miasto/stacja-wozow/build.py 1|2            -> v1.glb / v2.glb + triangle count
-python3 art/zespol/miasto/stacja-wozow/build.py 1|2 render N   -> also renders shot N (1..3, 4..7 = checks)
+python3 art/zespol/miasto/stacja-wozow/build.py 1|2|3          -> v1.glb / v2.glb / v3.glb + triangle count
+python3 art/zespol/miasto/stacja-wozow/build.py 1|2|3 render N -> also renders shot N (1..3, 4..10 = checks)
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -28,6 +28,7 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = sys.argv[1] if len(sys.argv) > 1 else '1'
 VERSION = 'v' + VAR
+V3 = VAR == '3'      # v3 = v2 'Brama Wozowa' with the critic's fixes (wagon forward, gate lantern, tile rows)
 rnd = random.Random(11 if VAR == '1' else 23)
 
 
@@ -75,12 +76,19 @@ mat('BoardsD', '#35291F', 'woz_deski_ciemne__WoodPlanks', 0.88)
 mat('Shingle', '#5A4335', 'woz_dach__RoofShingles', 0.92)
 mat('ShingleD', '#463A33', 'woz_dach_listwy__RoofShingles', 0.94)
 mat('Tile', '#7A3F2E', 'woz_dach__ClayRoofTiles', 0.85)
+if V3:      # roof rows in three reds (lighter / mid / darker every 3-4 rows) and a dirty eave row
+    mat('TileB', '#8C4A33', 'woz_dach_jasna__ClayRoofTiles', 0.85)
+    mat('TileE', '#45291F', 'woz_dach_okap_brudny__ClayRoofTiles', 0.95)
 mat('TileD', '#582D21', 'woz_dach_listwy__ClayRoofTiles', 0.9)
 mat('RoofEdge', '#2C2119', 'woz_dach_okap__Wood', 0.95)
 mat('Plaster', '#CFC7B6', 'woz_tynk__Plaster', 0.95)
 mat('Grime', '#A69E8C', 'woz_tynk_brudny__Plaster', 0.97)
-mat('Canvas', '#BDB39C', 'woz_plandeka__Fabric', 0.95)
-mat('CanvasD', '#9C927E', 'woz_plandeka_lata__Fabric', 0.97)
+mat('Canvas', '#D8CCAC' if V3 else '#BDB39C', 'woz_plandeka__Fabric', 0.95)     # v3: broken cream
+mat('CanvasD', '#B5A888' if V3 else '#9C927E', 'woz_plandeka_lata__Fabric', 0.97)
+if V3:
+    mat('CanvasG', '#7E715B', 'woz_plandeka_brud__Fabric', 0.98)    # dirty band along the bottom of the canvas
+    mat('StrawH', '#8A7043', 'woz_sloma_stog__Fabric', 0.97)       # haystack: browner, older straw
+    mat('StrawHD', '#6A5434', 'woz_sloma_stog_ciemna__Fabric', 0.98)
 mat('Dark', '#15130F', 'woz_wnetrze__SmoothPlastic', 1.0)
 mat('Metal', '#1E1E22', 'woz_metal__SmoothPlastic', 0.55, 0.3)
 mat('Iron', '#4A4D52', 'woz_zelazo__SmoothPlastic', 0.5, 0.5)
@@ -357,6 +365,7 @@ def wagon(x, y, yaw, seed, tongue='ground', barrel=False, load=()):
         grid = []
         bm = bmesh.new()
         bmd = bmesh.new()
+        bmg = bmesh.new()
         for (ry, sc, lean, hoop) in rows:
             row = []
             for k in range(NS + 1):
@@ -376,6 +385,8 @@ def wagon(x, y, yaw, seed, tongue='ground', barrel=False, load=()):
         for i in range(len(grid) - 1):
             for k in range(NS):
                 tgt = bmd if (i, k) in patches else bm
+                if V3 and k in (0, NS - 1):
+                    tgt = bmg
                 q = [V(tgt, (i, k), grid[i][k]), V(tgt, (i + 1, k), grid[i + 1][k]),
                      V(tgt, (i + 1, k + 1), grid[i + 1][k + 1]), V(tgt, (i, k + 1), grid[i][k + 1])]
                 tgt.faces.new(q)
@@ -388,6 +399,10 @@ def wagon(x, y, yaw, seed, tongue='ground', barrel=False, load=()):
                 bm.faces.new((a, b, cv) if sgn < 0 else (b, a, cv))
         link(bm, 'Canvas')
         link(bmd, 'CanvasD')
+        if V3:
+            link(bmg, 'CanvasG')
+        else:
+            bmg.free()
         # dark openings
         for cy, rxo, rzo, sgn in ((grid[0][0][1] + 0.42, 0.62, 0.72, -1), (grid[-1][0][1] - 0.32, 0.3, 0.35, 1)):
             bm = bmesh.new()
@@ -517,8 +532,9 @@ def haystack(x, y, seed, r=2.7, h=5.6):
     """Field haystack: bulging dome round a pole, darker weathered skirt, loose blades at the foot."""
     prof = [(r * 0.92, 0.0), (r * 1.05, h * 0.22), (r * 0.98, h * 0.48), (r * 0.72, h * 0.7), (r * 0.36, h * 0.88),
             (0.08, h)]
-    lathe(prof, (x, y, 0), 'StrawB', segs=10, jitter=0.06, seed=seed, top=True)
-    lathe([(r * 0.95, 0.0), (r * 1.08, h * 0.12), (r * 1.06, h * 0.2)], (x, y, -0.02), 'StrawC', segs=10, jitter=0.05,
+    sa, sb = ('StrawH', 'StrawHD') if V3 else ('StrawB', 'StrawC')
+    lathe(prof, (x, y, 0), sa, segs=10, jitter=0.06, seed=seed, top=True)
+    lathe([(r * 0.95, 0.0), (r * 1.08, h * 0.12), (r * 1.06, h * 0.2)], (x, y, -0.02), sb, segs=10, jitter=0.05,
           seed=seed + 1, top=False)
     seg_between((x + 0.05, y, h - 0.6), (x + 0.12, y - 0.05, h + 1.3), 0.11, 'WoodG', segs=5)
     bm = bmesh.new()
@@ -526,9 +542,9 @@ def haystack(x, y, seed, r=2.7, h=5.6):
     for k in range(10):
         a = 2 * math.pi * k / 10 + rr.uniform(-0.2, 0.2)
         blades(bm, x + math.cos(a) * r * 1.1, y + math.sin(a) * r * 1.1, 0.0, 2, rr, spread=0.3, hmin=0.3, hmax=0.6)
-    link(bm, 'StrawB')
-    # hay cap on top (lighter, fresh)
-    lathe([(r * 0.5, h * 0.8), (r * 0.25, h * 0.93), (0.1, h * 1.0)], (x, y, 0.03), 'Hay', segs=8, jitter=0.05,
+    link(bm, sa)
+    # hay cap on top (lighter, fresh; v3: the stack's own darker straw)
+    lathe([(r * 0.5, h * 0.8), (r * 0.25, h * 0.93), (0.1, h * 1.0)], (x, y, 0.03), sb if V3 else 'Hay', segs=8, jitter=0.05,
           seed=seed + 2, top=True)
 
 
@@ -675,7 +691,7 @@ def flag_pad(x, y, seed):
         for j in range(3):
             if rr.random() < 0.12:
                 continue
-            m = rr.choice(('StoneM', 'StoneG', 'StoneL', 'StoneM'))
+            m = rr.choice(('StoneG', 'StoneD', 'StoneG') if V3 else ('StoneM', 'StoneG', 'StoneL', 'StoneM'))
             cx, cy = x - 1.33 + i * 1.33 + rr.uniform(-0.05, 0.05), y - 1.33 + j * 1.33 + rr.uniform(-0.05, 0.05)
             cbox((1.22, 1.2, 0.16), (cx, cy, 0.02), m, rot=(0, 0, rr.uniform(-0.06, 0.06)), drop=('-z',))
 
@@ -716,7 +732,8 @@ def rope_coil(x, y, z, yaw):
 
 
 # ================================================================ roofs and frames
-def gable_roof_x(x0, x1, yc, half, z_wall, pitch, over, seed, m='Shingle', ms='ShingleD', courses=5, moss=False):
+def gable_roof_x(x0, x1, yc, half, z_wall, pitch, over, seed, m='Shingle', ms='ShingleD', courses=5, moss=False,
+                 rows=None):
     """Gable roof with the ridge along X: thick slabs, batten courses, dark eave and verge boards, ridge cap, moss
     on the eaves; the ridge sags a little (old timber)."""
     rr = random.Random(seed)
@@ -735,9 +752,16 @@ def gable_roof_x(x0, x1, yc, half, z_wall, pitch, over, seed, m='Shingle', ms='S
         o = cbox((Lx, Ls, 0.45), tuple(c), m, rot=(a, 0, 0))
         for v in o.data.vertices:      # sag the middle of the slab a touch
             v.co.z -= 0.08 * (1 - (2 * v.co.x / Lx) ** 2) * (0.6 + 0.4 * (v.co.y * -sg / Ls + 0.5))
-        for k in range(courses):
-            p = eave + up * (0.9 + k * (Ls - 1.5) / (courses - 0.4)) + nrm * 0.05
-            cbox((Lx + 0.06, 0.38, 0.2), tuple(p), ms, rot=(a + rr.uniform(-0.02, 0.02), 0, 0), drop=('-z',))
+        if rows:       # coloured tile rows from the eave up, thin dark gaps of the slab between them
+            n = len(rows)
+            step = (Ls - 0.45) / n
+            for k, rm in enumerate(rows):
+                p = eave + up * (0.05 + (k + 0.5) * step) + nrm * (0.07 + 0.012 * (k % 2))
+                cbox((Lx + 0.06, step - 0.07, 0.16), tuple(p), rm, rot=(a + rr.uniform(-0.012, 0.012), 0, 0), drop=('-z',))
+        else:
+            for k in range(courses):
+                p = eave + up * (0.9 + k * (Ls - 1.5) / (courses - 0.4)) + nrm * 0.05
+                cbox((Lx + 0.06, 0.38, 0.2), tuple(p), ms, rot=(a + rr.uniform(-0.02, 0.02), 0, 0), drop=('-z',))
         cbox((Lx + 0.15, 0.4, 0.7), tuple(eave + nrm * -0.12), 'RoofEdge', rot=(a, 0, 0))
         for xb in (x0 - 0.05, x1 + 0.05):
             beam3((xb, eave.y + sg * 0.15, eave.z - 0.2), (xb, yc, zr + 0.08), 0.32, 0.7, 'Wood')
@@ -930,7 +954,8 @@ def pier(x, y, w, h, seed):
         c += 1
     bb(x - w / 2 + 0.05, x + w / 2 - 0.05, y - w / 2 + 0.05, y + w / 2 - 0.05, 0.0, h, 'StoneD', drop=('-z', '+z'))
     cbox((w + 0.35, w + 0.35, 0.35), (x, y, h + 0.17), 'StoneL', bevel=0.07)
-    cbox((0.5, 0.08, h * 0.45), (x + w * 0.2, y - w / 2 - 0.05, h * 0.55), 'StoneD', drop=('+y', '-z', '+z'))  # streak
+    cbox((0.5, 0.08, h * 0.45), (x + w * 0.2, y - w / 2 - 0.05, h * 0.55 - (0.5 if V3 else 0.0)), 'StoneD',
+         drop=('+y', '-z', '+z'))  # streak (v3: 0.5 lower)
     cbox((w + 0.1, w + 0.1, 0.18), (x, y, 0.05), 'Moss', drop=('-z',))
 
 
@@ -940,8 +965,11 @@ def build_v2():
     ZP = 3.2             # pier height
     ZW = 10.2            # plate height
     PITCH = math.radians(52)
+    # v3 tile rows from the eave: dirty eave row, then mid/light reds with a darker row every 3-4 rows
+    ROWS_GATE = ['TileE', 'Tile', 'TileB', 'Tile', 'TileD', 'TileB', 'Tile', 'TileB', 'TileD', 'Tile', 'TileB']
+    ROWS_LEAN = ['TileE', 'Tile', 'TileB', 'TileD', 'Tile', 'TileB', 'Tile']
     # roadway: cobbles through the gate, ruts
-    bb(-HX + 0.2, HX - 0.2, -7.5, 7.5, -0.3, 0.04, 'Cobble', drop=('-z',))
+    bb(-HX + 0.2, HX - 0.2, -10.0 if V3 else -7.5, 7.5, -0.3, 0.04, 'Cobble', drop=('-z',))
     ruts(0.0, -6.0, -14.0, 3, track=1.9)
     ruts(0.0, 13.5, 6.5, 4, track=1.9)
     straw_litter(-HX, HX, -6, 6, 16, 4)
@@ -992,7 +1020,8 @@ def build_v2():
             torus(0.5, 0.11, (0, yo - 0.12, zt + 1.35), 'Gold', seg=8, ring=3, a0=math.radians(-55),
                   a1=math.radians(235), rot=(math.pi / 2, 0, 0), flat=0.7)
     with group((0, 0, 0), math.pi / 2):
-        gable_roof_x(YF - 1.6, YB + 1.6, 0.0, HX, ZW, PITCH, 2.0, 81, m='Tile', ms='TileD', courses=6)
+        gable_roof_x(YF - 1.6, YB + 1.6, 0.0, HX, ZW, PITCH, 2.0, 81, m='TileD' if V3 else 'Tile', ms='TileD', courses=6,
+                     rows=ROWS_GATE if V3 else None)
     _sec('gate roof')
     # right lean-to: loading ramp; left lean-to: bales
     LW = 6.0
@@ -1015,12 +1044,21 @@ def build_v2():
         L = math.hypot(LW + over, z_in - z_out + over * math.tan(ang))
         cxr = sg * (HX + (LW + over) / 2 + 0.1)
         czr = (z_in + z_out - over * math.tan(ang)) / 2 + 0.3
-        cbox((L, YB - YF + 2.2, 0.4), (cxr, 0.0, czr), 'Tile', rot=(0, sg * ang, 0))
-        for k in range(4):
-            t = 0.12 + k * 0.24
-            px = sg * (HX + 0.3 + t * (LW + over))
-            pz = z_in - t * (LW + over) * math.tan(ang) + 0.5
-            cbox((0.36, YB - YF + 2.25, 0.18), (px, 0.0, pz), 'TileD', rot=(0, sg * ang, 0), drop=('-z',))
+        cbox((L, YB - YF + 2.2, 0.4), (cxr, 0.0, czr), 'TileD' if V3 else 'Tile', rot=(0, sg * ang, 0))
+        if V3:
+            n = len(ROWS_LEAN)
+            for k, rm in enumerate(ROWS_LEAN):         # k = 0 at the eave
+                t = 1.0 - (k + 0.5) / n * 0.97
+                px = sg * (HX + 0.3 + t * (LW + over))
+                pz = z_in - t * (LW + over) * math.tan(ang) + 0.47 + 0.012 * (k % 2)
+                cbox(((LW + over) / n / math.cos(ang) - 0.07, YB - YF + 2.25, 0.16), (px, 0.0, pz), rm,
+                     rot=(0, sg * ang, 0), drop=('-z',))
+        else:
+            for k in range(4):
+                t = 0.12 + k * 0.24
+                px = sg * (HX + 0.3 + t * (LW + over))
+                pz = z_in - t * (LW + over) * math.tan(ang) + 0.5
+                cbox((0.36, YB - YF + 2.25, 0.18), (px, 0.0, pz), 'TileD', rot=(0, sg * ang, 0), drop=('-z',))
         cbox((0.45, YB - YF + 2.3, 0.65), (sg * (HX + LW + over), 0.0, z_out - over * math.tan(ang) + 0.2), 'RoofEdge',
              rot=(0, sg * ang, 0))
         # back wall of the lean-to
@@ -1065,18 +1103,33 @@ def build_v2():
     bucket(-HX - 4.0, -4.6)
     _sec('bales')
     # the wagon driving out through the gate
-    wagon(0.0, -3.6, 0.0, 3, tongue='ground', barrel=True, load=())
+    WY = -6.4 if V3 else -3.6       # v3: 2.8 further out, front wheels and tongue clear of the front piers
+    wagon(0.0, WY, 0.0, 3, tongue='ground', barrel=True, load=())
     _sec('wagon')
     # yard: signpost at the front right, timetable on the left pier front, trough, haystack, NPC pad
     tp = signpost(13.4, -9.4, [(7.25, 150, 3.0, 6), (6.35, 30, 2.8, -4), (5.45, 278, 2.5, 3), (4.55, 168, 2.3, -6),
                                (3.65, 52, 2.1, 4)], top=9.0)
+    TS = 1.3 if V3 else 1.0          # v3: timetable 30% larger
     with group((-HX, YF - 0.9, 0), 0.0):
-        timetable(0.0, 0.0, 0.0, w=2.6, h=1.9, z0=2.6, legs=False, roof=False)
-        bb(-1.2, 1.2, 0.08, 0.06 + 0.06, 2.7, 4.3, 'Metal', drop=('-z', '+z'))
-    for x in (-HX, HX):          # lanterns standing on the front pier caps (the cap is the seat, nothing hangs)
+        timetable(0.0, 0.0, 0.0, w=2.6 * TS, h=1.9 * TS, z0=2.2 if V3 else 2.6, legs=False, roof=False)
+        bb(-1.2 * TS, 1.2 * TS, 0.08, 0.06 + 0.06, 2.3 if V3 else 2.7, 4.5 if V3 else 4.3, 'Metal', drop=('-z', '+z'))
+    for x in ((HX,) if V3 else (-HX, HX)):   # lanterns standing on the front pier caps (the cap is the seat)
         lantern(x, YF - 0.75, ZP + 0.35, 0.95)
+    if V3:      # one lantern fixed under the gate tie beam: wooden saddle block on the beam, two iron straps
+        zb = ZW - 0.1 - 0.33          # underside of the tie beam
+        bb(-0.45, 0.45, YF - 0.3, YF + 0.3, zb - 0.3, zb, 'WoodD', drop=('+z',))
+        s = 0.9
+        zl = zb - 0.3 - 1.62 * s
+        lantern(0.0, YF, zl, s)
+        for sx in (-1, 1):
+            bb(sx * 0.4 - 0.05, sx * 0.4 + 0.05, YF - 0.06, YF + 0.06, zl, zb - 0.3, 'Iron', drop=('+z', '-z'))
+            bb(min(sx * 0.4, sx * 0.3), max(sx * 0.4, sx * 0.3), YF - 0.06, YF + 0.06, zl, zl + 0.1, 'Iron', drop=('+z',))
     trough(-13.0, -3.0, math.pi / 2)
-    haystack(-14.2, 4.2, 42, r=2.6, h=5.4)
+    haystack(-14.2, 4.2, 42, r=2.6, h=5.4 * (0.8 if V3 else 1.0))     # v3: 20% flatter
+    if V3:      # bales at the foot of the stack
+        bale((-11.0, 2.0, 0.0), 1.25, seed=61, tone='StrawB')
+        bale((-13.7, 0.55, 0.0), 0.12, seed=62, tone='StrawB')
+        bale((-13.3, 0.75, 1.08), 0.32, seed=63, tone='StrawA')
     flag_pad(7.3, -9.8, 78)
     NPC['stablemaster'] = (7.3, -9.8, 0.0)
     _sec('yard')
@@ -1088,6 +1141,9 @@ def build_v2():
         5: ((35.0, -9.4, 6.0), (13.4, -9.4, 5.5), 45),
         6: ((13.4 - 8.0, -31.0, 6.0), (13.4, -9.4, 5.5), 45),
         7: ((0.0, -40.0, 7.0), (0.0, 0.0, 6.0), 32),
+        8: ((3.0, -19.0, 4.5), (0.0, -6.0, 7.0), 40),     # gate lantern and wagon front close-up
+        9: ((-25.0, -9.0, 5.0), (-13.5, 1.5, 2.0), 38),    # haystack, bales, trough
+        10: ((2.0, -20.0, 6.0), (7.3, -9.8, 0.5), 40),    # NPC pad and ramp
     }
 
 
