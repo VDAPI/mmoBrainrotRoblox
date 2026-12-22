@@ -688,6 +688,16 @@ def load(spec):
             continue
         if any(ob.name.startswith(d) for d in spec.get('drop', [])):
             bpy.data.objects.remove(ob)
+            continue
+        # one art file split into two Import 3D files (Port Mgieł: the harbour, the town): only these meshes (by
+        # their exact names, each with its "_swiatlo" lights)
+        only = spec.get('only')
+        if only is not None:
+            base = ob.name.split('.')[0]
+            if base.endswith('_swiatlo'):
+                base = base[:-len('_swiatlo')]
+            if base not in only:
+                bpy.data.objects.remove(ob)
     return [o for o in bpy.data.objects if o.type == 'MESH']
 
 
@@ -1848,6 +1858,51 @@ def oasis_collision(objs, spec):
     return out
 
 
+# Port Mgieł (swiat.port-mgiel v02): the art's keys past MAT / CAMP_MAT / R09_MAT.
+PORT_MATS = {'bruk': 'Cobblestone', 'bruk2': 'Cobblestone', 'lupek': 'Slate', 'lupek_l': 'Slate',
+             'dno': 'WoodPlanks', 'poklad': 'WoodPlanks', 'skala': 'Slate', 'skala2': 'Slate', 'latarnia': 'Neon',
+             'fiolet': 'Fabric', 'glina': 'SmoothPlastic', 'glina2': 'SmoothPlastic', 'koral': 'SmoothPlastic',
+             'perla': 'SmoothPlastic', 'zielen': 'Fabric', 'ochra': 'Fabric', 'morze': 'SmoothPlastic',
+             'piasek': 'SmoothPlastic', 'lod': 'Ice', 'mech': 'Grass', 'zloto': 'Metal', 'szczelina': 'Wood',
+             'smola': 'SmoothPlastic'}
+
+PORT_DECK = (1.8, 3)  # the decks' collision: 1.2 thick, its top on the decks' level 3 (WPISY)
+
+
+def harbor_collision(objs):
+    """The decks (WPISY "Kolizje": the promenade, the platforms of the buildings on piles, the piers A-D with their
+    heads, the fish market's and the cargo platforms) as boxes topped at 3, the buildings and the ships fitted round
+    their pieces (a ship to its deck). The captain's voyage board and the angler's stall stay free (the figures stand
+    at the quay street, Data/Areas/coast npcSpots)."""
+    decks = [
+        ((-106, -62.5), (-40, -33)), ((-46, 85), (-40, -33)),
+        ((-46, -35.5), (-33, -21.5)), ((-34.5, -22), (-33, -21)), ((-15.5, -4.5), (-33, -13.5)),
+        ((4.5, 23), (-33, -17)), ((23.5, 33), (-33, -21.5)), ((33.5, 46), (-33, -20.5)),
+        ((-21, -16), (-33, 15)), ((-3, 3), (-33, 34)), ((-7, 5), (34, 43)), ((-14.5, -3), (-6.5, 8.5)),
+        ((-11, -3), (14, 24)), ((-88, -66), (-33, -19)), ((-102, -96.5), (-33, 18)), ((58, 64), (-33, 30)),
+        ((55, 67), (30, 37)), ((64.5, 84), (-33, -23)),
+    ]
+    out = [box(x, y, PORT_DECK) for x, y in decks]
+    out += cluster_boxes(objs, {'names': ['port_dom1', 'port_dom2', 'port_magazyn1', 'port_magazyn2', 'port_rybak',
+                                          'port_kapitan', 'port_szkutnik', 'port_targ_rybny'],
+                                'gap': 0.4, 'min': 3.0, 'z0': 3.0, 'top': 12})
+    out += cluster_boxes(objs, {'names': ['port_statek', 'port_slup'], 'gap': 1.0, 'min': 4.0, 'z0': -2.0,
+                                'top': 5.5})
+    return out
+
+
+def town_collision(objs):
+    """The buildings on the land, the market's stalls and the well (the paving is the terrain's: the pads level it
+    to 3), the lighthouse on its cape."""
+    out = cluster_boxes(objs, {'names': ['port_dom3', 'port_dom4', 'port_dom5', 'port_dom6', 'port_dom7',
+                                         'port_dom8', 'port_karczma', 'port_kapitanat', 'port_magazyn3',
+                                         'port_magazyn4'],
+                               'gap': 0.4, 'min': 3.0, 'z0': 3.0, 'top': 12})
+    out += cluster_boxes(objs, {'names': ['port_targ'], 'gap': 0.4, 'min': 2.0, 'z0': 3.0, 'top': 6})
+    out += cluster_boxes(objs, {'names': ['port_latarnia'], 'gap': 1.0, 'min': 4.0, 'top': 20})
+    return out
+
+
 R09 = {
     # Mroczny Bór, Nawiedzone Ruiny (duskwood_ruins, the ghosts' ground): the manor's ruin (v01) with its own ground
     # (the edges 1.2 under it), the gate at -Y, the courtyard with the dry fountain, the great hall (its door south,
@@ -1945,6 +2000,40 @@ R09 = {
             cyl((16, -42), 0.6, (2.5, 12.4)),
             cyl((23, -40), 0.4, (2.5, 10)), cyl((8.5, -26), 0.4, (2.5, 10)), cyl((-32, -12), 0.4, (2.5, 10)),
         ],
+    },
+    # Wybrzeże Mgieł, Port Mgieł (swiat.port-mgiel v02, ~47 000 triangles): one art file in two Import 3D files under
+    # the 32 000 budget, both at the same origin (the water's level under pier B's axis, 40 studs out from the quay's
+    # face; the land at -y, the sea at +y; decks, quay and land 3 over the water). The harbour: the quay's stone face,
+    # the promenade and the four piers with their platforms, the buildings on piles, the ships, boats and cranes.
+    'world_fog_harbor_01': {
+        'art': 'port-mgiel/v02.glb', 'source': 'swiat.port-mgiel v02', 'prefix': 'port',
+        'drop': ['world_fog_harbor_01__ref'],
+        'only': ['port_nabrzeze', 'port_pomosty', 'port_szkutnik', 'port_dom1', 'port_dom2', 'port_magazyn1',
+                 'port_magazyn2', 'port_rybak', 'port_kapitan', 'port_wedkarz', 'port_targ_rybny', 'port_statek',
+                 'port_statek2', 'port_statek3', 'port_statek4', 'port_slup', 'port_slup2', 'port_lodzie',
+                 'port_dzwigi'],
+        'mats': PORT_MATS,
+        'shadowless': ['port_ogien', 'port_okno', 'port_lina', 'port_siec'],
+        'lights': [lamp(p, 18) for p in [(66.0, -35.5, 8.0), (-60.0, -35.5, 8.0), (-84.0, -35.5, 8.0),
+                                         (65.3, 0.0, 8.4), (-99.0, 14.0, 8.4), (-6.3, 42.3, 7.0), (4.3, 42.3, 7.0),
+                                         (4.0, -33.6, 8.0)]] + [lamp((-77.0, -26.0, 8.3), 14)],
+        'collide_fn': lambda objs, spec: harbor_collision(objs),
+    },
+    # ... and the town on the land behind the quay street: the paving, the market with its five stalls and the well,
+    # the tavern, the harbourmaster's office, the houses and warehouses, the lighthouse's cape and the breakwater.
+    'world_fog_harbor_town_01': {
+        'art': 'port-mgiel/v02.glb', 'source': 'swiat.port-mgiel v02', 'prefix': 'portmiasto',
+        'drop': ['world_fog_harbor_01__ref'],
+        'only': ['port_bruk', 'port_dom3', 'port_dom4', 'port_dom5', 'port_dom6', 'port_dom7', 'port_dom8',
+                 'port_karczma', 'port_kapitanat', 'port_magazyn3', 'port_magazyn4', 'port_targ', 'port_latarnia',
+                 'port_falochron'],
+        'mats': PORT_MATS,
+        'shadowless': ['portmiasto_ogien', 'portmiasto_okno', 'portmiasto_latarnia', 'portmiasto_lina'],
+        'lights': [light((95.5, -29.0, 34.7), 60, 2.0, '#FFC773', lamp=False), lamp((74.0, 45.0, 9.6), 30)] + [
+            lamp(p, 18) for p in [(-63.5, -47.7, 8.8), (-17.0, -47.7, 8.8), (17.0, -47.7, 8.8), (50.5, -47.7, 8.8),
+                                  (-3.7, -80.0, 8.8)]] + [
+            lamp(p, 14) for p in [(-29.4, -50.5, 6.5), (28.4, -50.5, 6.5), (10.0, -69.4, 6.4)]],
+        'collide_fn': lambda objs, spec: town_collision(objs),
     },
 }
 

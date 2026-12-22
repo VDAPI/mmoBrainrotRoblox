@@ -98,6 +98,8 @@ local GEO: { [string]: Geo } = {
 	world_harpy_rocks_01 = require("@self/Models/world_harpy_rocks_01") :: any,
 	world_fisher_haven_01 = require("@self/Models/world_fisher_haven_01") :: any,
 	world_dragon_temple_01 = require("@self/Models/world_dragon_temple_01") :: any,
+	world_fog_harbor_01 = require("@self/Models/world_fog_harbor_01") :: any,
+	world_fog_harbor_town_01 = require("@self/Models/world_fog_harbor_town_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -272,6 +274,7 @@ local PLACEMENTS: { Placement } = {
 	outpost("outpost_duskwood", "duskwood", "duskwood_settlement", -744, 3.07, 266.19), -- road -790,0 -> -640,10
 	outpost("outpost_ashen", "ashen", "ashen_oasis", -728, 0, 270), -- Spalony Bród's floor out of the canyon
 	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31), -- road -790,0 -> -480,20
+	outpost("outpost_coast", "coast", "coast_port", 0, 126, 180), -- the trakt above Port Mgieł, the plaza south
 	{
 		id = "witch_hut",
 		model = "world_witch_hut_01",
@@ -608,6 +611,61 @@ local PLACEMENTS: { Placement } = {
 		sites = { "sanctuary" },
 	},
 }
+
+-- Wybrzeże Mgieł, Port Mgieł (swiat.port-mgiel v02): one art file in two Import 3D files at the same origin (the
+-- water's level under pier B's axis, 40 studs out from the quay's face), the town on the land north of the quay
+-- street, the piers south over the sea. Without the files the generator's placeholder port stands (Logic/CoastGen).
+local function port(id: string, model: string, extra: { [string]: any }): Types.Placement
+	local p: { [string]: any } = {
+		id = id,
+		model = model,
+		map = "coast",
+		role = "landmark",
+		at = { x = 0, z = 300 }, -- Data/Areas/coast sites.port
+		rot = 0, -- the land (Blender -Y) north, the piers south into the sea
+		ground = { y = -1 }, -- the sea's level (Data/Terrain/coast lakeLevel), the quay, decks and land 3 over it
+		pads = {},
+		clear = 120,
+		persistent = false,
+		sites = { "port" },
+		spots = { "captain", "angler" },
+	}
+	for k, v in extra do
+		p[k] = v
+	end
+	return p :: any
+end
+
+-- the harbour: the quay's face, the promenade, the piers, the buildings on piles, the ships; the fishing places at
+-- the end of pier B (with its bench) and on pier C's head (WPISY "Punkty łowienia")
+table.insert(
+	PLACEMENTS,
+	port("port_mists", "world_fog_harbor_01", {
+		replacesBuilds = { "PortQuay", "PortPiers", "PortShips" },
+		fishing = {
+			kind = "fishing_coast_bay",
+			deck = 3,
+			spots = { { -4, 42, 0, 1 }, { 3, 42, 0, 1 }, { 58, 36, 0, 1 }, { 64, 36, 0, 1 } },
+		},
+	})
+)
+-- the town: the land behind the quay levelled to the quay's 3 over the sea (the street, the market, the houses up
+-- to the road's way in), the lighthouse's cape and the breakwater
+table.insert(
+	PLACEMENTS,
+	port("port_mists_town", "world_fog_harbor_town_01", {
+		replacesBuilds = { "PortHouse_1", "PortHouse_2", "PortHouse_3", "PortHouse_4" },
+		pads = {
+			{ x = -84, y = -62, rIn = 22, rOut = 30, h = 3, material = "Ground" },
+			{ x = -50, y = -62, rIn = 22, rOut = 30, h = 3, material = "Ground" },
+			{ x = -16, y = -64, rIn = 22, rOut = 30, h = 3, material = "Ground" },
+			{ x = 16, y = -64, rIn = 22, rOut = 30, h = 3, material = "Ground" },
+			{ x = 50, y = -62, rIn = 22, rOut = 30, h = 3, material = "Ground" },
+			{ x = 80, y = -60, rIn = 20, rOut = 28, h = 3, material = "Ground" },
+			{ x = 0, y = -82, rIn = 10, rOut = 14, h = 3, material = "Ground" },
+		},
+	})
+)
 
 return table.freeze({
 	placements = PLACEMENTS,

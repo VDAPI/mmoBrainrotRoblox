@@ -79,3 +79,21 @@ Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsc
 model stoi od razu. Bez pliku zostaje stare sanktuarium z kolosem i mur tarasu; z plikiem znikają.
 Miejsce zadania „zgaś niebieskie ognie” przy kolosie (temple_colossus) jest przed schodami, między
 koszami zimnego ognia (bez pliku: przed kolosem jak dotąd).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, Port Mgieł na Wybrzeżu Mgieł, gałąź noc/wybrzeze)
+
+Import 3D w Studio (dwa pliki z jednego modelu swiat.port-mgiel v02, ten sam początek układu):
+  world_fog_harbor_01.glb       Port Mgieł, część wodna: lico nabrzeża, promenada, 4 mola (A–D) z
+                                platformami, domy i magazyny na palach, szkutnik, chata rybaka,
+                                domek kapitana, budka wędkarza, targ rybny, 4 statki przy molo i 2 na
+                                redzie, łodzie, dźwigi; 30 398 trójkątów, 47 siatek (jedna na materiał)
+  world_fog_harbor_town_01.glb  Port Mgieł, miasteczko na lądzie: bruk, rynek z 5 kramami i studnią,
+                                karczma, kapitanat, 6 domów, 2 magazyny, latarnia na cyplu, falochron;
+                                16 438 trójkątów, 44 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu na brzegu Wybrzeża Mgieł (na południe od Doliny Młyńskiej, Nadmorskim Traktem).
+Bez plików stoi zastępczy port z generatora (nabrzeże, 3 mola, statki z klocków, 4 domy); z plikami
+znika. Łowiska na końcu mola B i na głowicy mola C są na pomostach: bez pliku stoją na zastępczych
+pomostach. Teren pod miasteczkiem wyrównuje się do bruku tylko z plikiem miasteczka.
