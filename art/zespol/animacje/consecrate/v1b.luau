@@ -1,7 +1,7 @@
 --!strict
 -- Consecrate v1b "the seal": the right knee comes up with the mace raised like a banner, then the foot stamps the seal at
 -- the hit while the mace head strikes the ground beside it and the left palm presses the light down. The back stays upright;
--- a shorter stamp comes with the second wave (0.75 s).
+-- the eyes go down to the seal; a shorter stamp comes with the second wave (0.75 s).
 
 return {
 	keys = {
@@ -61,7 +61,7 @@ return {
 				lHip = { 38.5, 6.4, 0.2 },
 				rKnee = { 47.2 },
 				lKnee = { 77.2 },
-				neck = { 7.4, 17.4, 0 },
+				neck = { -7.4, 14.8, 0 },
 			},
 			ease = "in",
 		},
@@ -81,7 +81,7 @@ return {
 				lHip = { 45.2, 6.4, 0.2 },
 				rKnee = { 61 },
 				lKnee = { 89.8 },
-				neck = { 10.9, 17.6, 0 },
+				neck = { -5, 15.1, 0 },
 			},
 			ease = "snap",
 		},
@@ -101,7 +101,7 @@ return {
 				lHip = { 25.8, 5.6, -0.2 },
 				rKnee = { 78 },
 				lKnee = { 58.2 },
-				neck = { -1.8, 14.9, 0 },
+				neck = { -9.8, 14.5, 0 },
 			},
 			ease = "inOut",
 		},
@@ -121,7 +121,7 @@ return {
 				lHip = { 43, 6.4, 0.2 },
 				rKnee = { 56 },
 				lKnee = { 84.8 },
-				neck = { 9.6, 17.6, 0 },
+				neck = { -5.2, 15.1, 0 },
 			},
 			ease = "in",
 		},

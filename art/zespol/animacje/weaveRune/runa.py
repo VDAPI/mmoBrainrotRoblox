@@ -25,12 +25,13 @@ def arm(body, s, grip, aim, mode, seed, pull=2e-5):
 
 
 def solve(keys, mode, rseed, lseed):
-    """keys: (t, name, ease, {"pose", "arm", "off", ...}) -> the same with both arms as angles in "pose"."""
+    """keys: (t, name, ease, {"pose", "arm", "off", ...}) -> the same with both arms as angles in "pose".
+    A 4th value of "arm" = the angles to start this key from (else the previous key's)."""
     out = []
     for t, name, ease, sp in keys:
         sp = dict(sp)
         pose = dict(sp["pose"])
-        rseed = arm(pose, "r", sp["arm"][0], sp["arm"][1:3], mode, rseed)
+        rseed = arm(pose, "r", sp["arm"][0], sp["arm"][1:3], mode, sp["arm"][3] if len(sp["arm"]) > 3 else rseed)
         lseed = arm(pose, "l", sp["off"], None, mode, [*lseed[:4], sp.get("lw", 0), 0])
         for s, a in (("r", rseed), ("l", lseed)):
             pose[s + "Shoulder"], pose[s + "Elbow"], pose[s + "Wrist"] = a[:3], [a[3], 0, 0], [a[4], 0, a[5]]
