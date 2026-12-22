@@ -197,7 +197,7 @@ function Grounds.homeOk(e: Env.Env, area: AreaTypes.Area, keep: Keep, x: number,
 			return false
 		end
 	end
-	for _, q in e.areas.questAnchors or {} do
+	for _, q in (e.areas.questAnchors or {}) :: { any } do
 		if (x - q.x) ^ 2 + (z - q.z) ^ 2 < (Grounds.RING + 14) ^ 2 then
 			return false
 		end

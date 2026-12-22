@@ -356,7 +356,7 @@ end
 local function terrainSketch(e: Env)
 	local ctx = e.ctx
 	local areas = Areas
-	for _, st in areas.streams or {} do
+	for _, st in (areas.streams or {}) :: { any } do
 		Kit.line(ctx, "water", st.points, 24)
 	end
 	for _, road in areas.roads do
@@ -385,7 +385,7 @@ function CoastGen.all(): { Build }
 	for _, g in AreaSpawns.region(Areas, if map then map.size else { x = 1504, z = 1504 }) do
 		clear(e, g.position.x, g.position.z, 9)
 	end
-	clear(e, Areas.sites.watchpost.x, Areas.sites.watchpost.z, 26) -- the wagon stop (Data/Outposts coast_port)
+	clear(e, (Areas.sites :: any).watchpost.x, (Areas.sites :: any).watchpost.z, 26) -- the wagon stop (Data/Outposts coast_port)
 	-- R10: no tree, rock or prop in the world models' clearings (the wreck, the cove; Logic/WorldModels.clearings)
 	for _, c in WorldModels.clearings("coast") do
 		clear(e, c[1], c[2], c[3])

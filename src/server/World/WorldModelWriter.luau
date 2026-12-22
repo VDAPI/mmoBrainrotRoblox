@@ -337,7 +337,7 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	for _, pad in p.pads do
 		writePad(pad, frame, base)
 	end
-	for _, hole in p.holes or {} do
+	for _, hole in (p.holes or {}) :: { any } do
 		writeHole(hole, entry.place, base)
 	end
 	local lo, hi = geo.box.min, geo.box.max
