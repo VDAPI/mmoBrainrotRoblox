@@ -47,6 +47,14 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
 
 Nie ruszasz `src/` ani plików innych umiejętności. Nie commitujesz; Producent integruje.
 
+## Zanim oddasz: częste zarzuty krytyka (R02, R03)
+Obejrzyj gęste klatki (co ok. 0,07 s) z kamery gracza i sprawdź po kolei:
+- broń albo czarująca dłoń widoczna obok ciała w chwili zdarzenia, ostrze płazem, a nie kantem do kamery;
+- żaden staw ani broń nie przeskakuje w jednej klatce (zamach w 0,03–0,07 s, puszczenie rękojeści, powrót);
+- pocisk/cios wypada w trakcie ruchu, ręka nie staje przed zdarzeniem; odrzut dopiero po nim;
+- stopa stoi płasko (palce nie w górze), z tyłu widać dwie osobne nogi, stopa nie migocze;
+- a i b różnią się także zza pleców, nie tylko z boku; sylwetka nie powtarza gotowych ruchów klasy.
+
 ## RAPORT (ostatnia wiadomość)
 ```
 rzecz: animacje.<id>  wersje: v1a, v1b
