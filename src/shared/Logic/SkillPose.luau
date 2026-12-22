@@ -253,7 +253,8 @@ function SkillPose.sample(motion: Motion, t: number, options: Options?): (Pose, 
 			end
 		end
 		if not from then
-			weight = math.clamp(time / (keys[1].t * 0.4), 0, 1)
+			-- 2026-12-22: over the whole way in (was the first 40%): the held weapon's grip fades without a jump
+			weight = math.clamp(time / keys[1].t, 0, 1)
 		end
 	elseif time <= last.t then
 		local i = 1

@@ -1,0 +1,90 @@
+{
+ "id": "animacje-R02",
+ "tytul": "Kolejne ciosy i pierwsze czary",
+ "data": "2026-12-22",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Złota ramka to chwila trafienia. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "brutalStrike",
+   "dzial": "Wojownik",
+   "tytul": "Brutalny Cios",
+   "opis": "A: ciężkie uderzenie oburącz znad lewego barku, jak kowal bijący młotem. B: poziome uderzenie całym ciałem, jak pałkarz.",
+   "zmiana": "Obie dłonie trzymają miecz, a ostrze w chwili trafienia idzie w przeciwnika.",
+   "gdzie": "Miecz dwuręczny.",
+   "dodatki": []
+  },
+  {
+   "id": "cleave",
+   "dzial": "Wojownik",
+   "tytul": "Rozpłatanie",
+   "opis": "A: szerokie, płaskie koszenie na wysokości pasa. B: niskie cięcie po nogach z przysiadu, które kończy się na wysokości piersi.",
+   "zmiana": "Łuk obejmuje wszystkich z przodu, a miecz wraca spokojnie, bez szarpnięcia.",
+   "gdzie": "Miecz dwuręczny.",
+   "dodatki": []
+  },
+  {
+   "id": "heavyBolt",
+   "dzial": "Łowca",
+   "tytul": "Ciężki Bełt",
+   "opis": "A: kolba w barku i całe ciało oparte o kuszę. B: niski strzał z biodra z mocnym wypchnięciem.",
+   "zmiana": "Kusza mierzy prosto w cel, a odrzut przychodzi dopiero po strzale. Wcześniej w chwili strzału patrzyła w niebo.",
+   "gdzie": "Kusza.",
+   "dodatki": []
+  },
+  {
+   "id": "lightRay",
+   "dzial": "Kapłan",
+   "tytul": "Promień Światła",
+   "opis": "A: światło napięte jak łuk i wypuszczone z wyprostowanej ręki. B: broń zatacza krąg obok głowy i obie ręce posyłają światło w cel.",
+   "zmiana": "Broń celuje w przeciwnika, a obok głowy widać ją także zza pleców.",
+   "gdzie": "Berło lub buława, osobny wariant dla Kostura Świętego.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  },
+  {
+   "id": "iceShard",
+   "dzial": "Mag",
+   "tytul": "Lodowy Odłamek",
+   "opis": "A: pchnięcie bronią jak bagnetem, ostre i zamrożone na końcu. B: odłamek rzucony lewą ręką jak karta.",
+   "zmiana": "Wcześniej głowica kija w chwili rzutu była za plecami Maga.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "lightningBolt",
+   "dzial": "Mag",
+   "tytul": "Piorun",
+   "opis": "A: podskok i trzask z góry w dół, jak batem. B: ukośne cięcie w powietrzu, jak krzesanie iskry.",
+   "zmiana": "Wcześniej w chwili rzutu wyglądał tak samo jak Ognisty Pocisk.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}
