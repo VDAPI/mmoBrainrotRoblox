@@ -17,7 +17,7 @@ fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
 d.text((14, 9), f'Gawra Czarnych Niedźwiedzi  {V}', font=fb, fill=(230, 236, 250))
 d.text((404, 12), f'Mroczny Bór (21–27) · 138 × 141 st., bryła korzeni ok. 50 st., drzewa do 97 st. · {TRIS} tri',
        font=fs, fill=(170, 182, 210))
-for x, y, t in ((10, 50, '1  parów od wejścia: powalony olbrzym, trzy gawry pod korzeniami, ambona myśliwego'),
+for x, y, t in ((10, 50, '1  parów od wejścia: powalony olbrzym, cztery gawry pod korzeniami, ambona myśliwego'),
                 (10, 690, '2  główna gawra pod bryłą korzeni'),
                 (650, 690, '3  z oczu gracza na podejściu (postać 5 st.)')):
     w = d.textlength(t, font=fs)
