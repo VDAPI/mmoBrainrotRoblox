@@ -99,7 +99,7 @@ turkusowe grzyby) różni się układem (stojący krąg), kolorem (popielate dre
 - Próg (0, −66) leży ok. 1.7 nad terenem: `pads = { { x = 0, y = -72, rIn = 9, rOut = 20, h = 0, material = "Ground" } }`.
 - Boki modelu schodzą do poziomu terenu, spódnica do −3. Tylny brzeg kończy się na ok. 10:
   na środku o 2 nad pagórkiem, przy rogach (±45, 48) o 6–8 nad terenem (widać ziemną ściankę, bez szpary); można tam
-  dosypać `hills` wys. ok. 6 przy (260, 680) i (174, 680).
+  dosypać `hills` wys. ok. 6 przy (261, 657) i (174, 680).
 - Staw i jamy są zrobione **nad** ziemią (0.3–0.5), nie potrzebują otworów.
 - Test „camp”, który wymaga płaskiego terenu pod ścianami (różnica < 4), potrzebuje wyjątku jak `cave_cliff`.
 
