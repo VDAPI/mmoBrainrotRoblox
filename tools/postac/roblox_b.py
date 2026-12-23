@@ -50,6 +50,8 @@ R11 (2026-12-23), three older skins remade (their ids stay, Data/Cosmetics `body
 pogromca.py --variant v3, straz_switu.py --variant v4, built with `--only pan_choragwi,pogromca,straz_switu`.
 R12 (2026-12-23), three more: wilcza_skora.py --variant v4, czarnoksieznik.py --variant v3, gwiezdny_mag.py --variant v3,
 built with `--only wilcza_skora,czarnoksieznik,gwiezdny_mag`.
+R13 (2026-12-23), three more: druid_jesieni.py, cien.py and hrabia.py, all --variant v3, built with
+`--only druid_jesieni,cien,hrabia`.
 """
 
 import itertools
@@ -453,6 +455,42 @@ OUTFITS = {
         "rigid": ["L7_Kapelusz"],
         "hood": True,
         "hair": "low",
+    },
+    # postac R13 (owner 2026-12-23, all 100): outfit_mage_autumn, outfit_lc_shade_night and outfit_lc_tailcoat_count on
+    # body B.
+    "druid_jesieni": {
+        "glb": "v3_druid_jesieni.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L6_Buty", "L5_Pas", "L3_Liscie", "L4_Barki"],
+        "loose": ["L2_Szata", "L3_Liscie"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "cien": {
+        "glb": "v3_cien.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kurta", "L7_Owijki", "L5_Pasy", "L6_Pas", "L4_Szal"],
+        "loose": ["L2_Kurta"],
+        "fit": "strict",
+        # the hood: rigid on the head, no hair under it; the scarf's two ends hang from the knot, each one piece (they
+        # swing little: a weapon on the back starts 0.1 behind them)
+        "extract": {"L4_KoniecL": {"from": "L4_Szal", "bones": ["SzalL1", "SzalL2", "SzalL3"]},
+                    "L4_KoniecR": {"from": "L4_Szal", "bones": ["SzalR1", "SzalR2", "SzalR3"]}},
+        "rigid": ["L3_Kaptur", "L4_KoniecL", "L4_KoniecR"],
+        "swing": {"SzalL1": {"with": ["SzalL2", "SzalL3"], "amp": 0.75, "most": 0.34},
+                  "SzalR1": {"with": ["SzalR2", "SzalR3"], "amp": 0.85, "most": 0.36}},
+        "hood": True,
+        "hair": "none",
+    },
+    "hrabia": {
+        "glb": "v3_hrabia.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L2_Kamizelka", "L3_Frak", "L5_Buty", "L4_Poly"],
+        "loose": ["L4_Poly"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
     },
 }
 

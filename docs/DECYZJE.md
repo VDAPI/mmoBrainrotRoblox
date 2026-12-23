@@ -8709,3 +8709,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   murek (dziś bez kolizji) niczego nie blokują.
 - Strach w polach i ogrodach miasta to model; odbicie to drugi plik (`_01b`), bo siatki nie da się odbić w Roblox.
 - Próg całego miasta: siatki 21,7 → 24,7 tys., trójkąty 2,42 → 2,69 mln; `low` i `high` bez zmian. Zagroda na telefonie +17 tys., brama wschodnia +5 tys.
+
+## 2026-12-23 postac R13: trzy stare stroje na ciele B (Druid Jesieni, Cień, Hrabia)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_mage_autumn`, `outfit_lc_shade_night` i `outfit_lc_tailcoat_count` dostały `bodyB`,
+  dawny wygląd zostaje zastępnikiem do wgrania modeli. Cena 500 za każdy (było 1000, 1200, 1200).
+- Włosy: Cień chowa całą fryzurę (`hood`, `hair = "none"`), Druid i Hrabia z gołą głową (`all`).
+- Końce szala Cienia bujają się mniej niż inne (do ok. 20 stopni), bo broń na plecach zaczyna się 0,1 za nimi.
+- Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
+- Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
+  arkusz czeka na 3 ostatnie stroje.
