@@ -1,0 +1,19 @@
+{
+ "id": "miasto-R24",
+ "tytul": "Miasto R24: pola uprawne za murami",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Pola wokół miasta, które widać z murów i z drogi do bramy. Dziś to płaskie płyty i pudła.",
+ "karty": [
+  {"id": "miasto.pola-uprawy", "tytul": "Zboże, snopy i zaorana ziemia", "wersja": "v3",
+   "opis": "Gęste łany w czterech kolorach (pszenica, żyto, jęczmień, owies), młode zboże, snopy, bele siana i zaorane pole. Przez zboże można przejść.",
+   "zmiana": "Zastąpią płaskie płyty z belkami. Po krytyku: dwa razy gęstsze i węższe kłosy, pochylone w jedną stronę.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R24/pola-uprawy/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: pola za murami miasta."},
+  {"id": "miasto.pola-granice", "tytul": "Żywopłoty, murki i strach na wróble", "wersja": "v3",
+   "opis": "Dziki żywopłot z czerwonymi owocami, murek z polnych kamieni, przejście przez murek, furtka i strach na wróble z wroną.",
+   "zmiana": "Zastąpią pudła wzdłuż pól. Po krytyku: strach ma słomkowy kapelusz, a żywopłot postrzępiony grzbiet. Zboże na tych obrazkach to starsza wersja.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R24/pola-granice/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: granice pól za murami miasta."}
+ ]
+}
