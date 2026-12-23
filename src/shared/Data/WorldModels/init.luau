@@ -1786,10 +1786,13 @@ table.insert(PLACEMENTS, {
 GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any
 table.insert(PLACEMENTS, {
 	id = "crystal_heart",
+	-- 2026-12-23 (owner: no room in the places): the open ice before the cave large enough for the elementals and, on its
+	-- other side, an Elite
+	scale = 1.24,
 	model = "world_crystal_heart_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = 289, z = 634 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
+	at = { x = 303, z = 638 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
 	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y)
 	pads = {},
@@ -1800,9 +1803,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_lake",
 		kind = "iceElemental",
-		plaza = { { 0, -32, 15 } },
+		plaza = { { 13, -36, 19.5 } },
 		gate = { 0, -60 },
 		door = { 0, -72 },
+		elite = { x = -22, y = -40, r = 14.7, variant = "elite" },
 	},
 })
 -- (end krysztaly-jeziora)

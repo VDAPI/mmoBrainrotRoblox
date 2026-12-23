@@ -20,7 +20,7 @@ describe("World models: the Crystal Heart", function()
 	local function walk(points: { { number } }): (number, string?)
 		return ModelWalk.walk(geo, ModelFloor.art(entry, points), ModelFloor.STEP)
 	end
-	local AT = { x = 289, z = 634 }
+	local AT = { x = 303, z = 638 }
 
 	it("lead through the cave under the heart from the plaza to the lake behind", function()
 		local _, stop = walk({
@@ -73,11 +73,12 @@ describe("World models: the Crystal Heart", function()
 
 	it("hold the story's crystals on open ice before the cave, in the clear sight of their scene", function()
 		local anchor = assert(Areas.anchorById("crystal_garden"), "crystal_garden")
-		expect(anchor.x == 289 and anchor.z == 620).toBe(true)
+		expect(anchor.x == 303 and anchor.z == 621).toBe(true)
 		local bx, by = AT.x - anchor.x, anchor.z - AT.z
 		-- three studs round it a player stands free, and walks there from the plaza
 		for _, d in { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 } } do
-			local _, stop = walk({ { 0, -32, 0 }, { bx + d[1], by + d[2], 0 } })
+			local _, stop =
+				ModelWalk.walk(geo, { { 0, -32 * assert(entry.place.scale), 0 }, { bx + d[1], by + d[2], 0 } })
 			expect(stop).toBeNil()
 		end
 		local shot
@@ -102,11 +103,11 @@ describe("World models: the Crystal Heart", function()
 	it("open from the patrol road down a gentle ramp on the lake's steep shore", function()
 		local steepest = 0
 		for z = 444, 572 do
-			local rise = math.abs(MapTerrain.height("frostpeak", 289, z + 1) - MapTerrain.height("frostpeak", 289, z))
+			local rise = math.abs(MapTerrain.height("frostpeak", 303, z + 1) - MapTerrain.height("frostpeak", 303, z))
 			steepest = math.max(steepest, rise)
 		end
 		expect(`{steepest < 0.36}`).toBe("true") -- under 20 degrees
-		expect(math.abs(MapTerrain.height("frostpeak", 289, 562) - 22) < 0.3).toBe(true)
+		expect(math.abs(MapTerrain.height("frostpeak", 303, 562) - 22) < 0.3).toBe(true)
 	end)
 
 	it("leave the trappers' ice holes and the frozen boat out of its circle", function()
@@ -116,7 +117,7 @@ describe("World models: the Crystal Heart", function()
 		local function away(x: number, z: number): number
 			return math.sqrt((x - AT.x) ^ 2 + (z - AT.z) ^ 2)
 		end
-		expect(away(sites.frozenBoat.x, sites.frozenBoat.z) > 90 + 16).toBe(true)
+		expect(away(sites.frozenBoat.x, sites.frozenBoat.z) > 112 + 16).toBe(true)
 		for _, p in WorldModelsData.placements do
 			if p.id == "trapper_camp" then
 				for _, spot in (p :: any).fishing.spots do

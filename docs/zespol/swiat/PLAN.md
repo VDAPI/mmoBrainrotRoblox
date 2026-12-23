@@ -460,6 +460,9 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
   zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
   krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
+  2026-12-23: powiększone 1,24 raza (`scale`), środek (303, 638): żywiołaki w kole 24 na lodzie przed jaskinią, obok
+  Elita (Lodowy Żywiołak) w kole 18; rampa z brzegu i odnoga drogi na x 303, `crystal_garden` (303, 621). Opis:
+  `WIEKSZE-MIEJSCA.md`.
 <!-- (end krysztaly-jeziora) -->
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
