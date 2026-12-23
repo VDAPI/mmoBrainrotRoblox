@@ -29,6 +29,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArenaSign = require(script.Parent.ArenaSign)
 local BossFeats = require(ReplicatedStorage.Shared.Logic.BossFeats)
 local BossMechanics = require(ReplicatedStorage.Shared.Logic.BossMechanics)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
@@ -726,24 +727,6 @@ local LINGER_TICK = 1
 local LINGER_INSIDE = { poison = "#6FAE4E", fire = "#E8862A", ice = "#9FD4F0", lightning = "#C9B8FF" }
 local LINGER_RIM = "#F08A24"
 
-local function disc(radius: number, at: Vector3, color: string, transparency: number): Part
-	local part = Instance.new("Part")
-	part.Name = "BossLinger"
-	part.Shape = Enum.PartType.Cylinder
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-	part.Material = Enum.Material.Neon
-	part.Color = Color3.fromHex(color)
-	part.Transparency = transparency
-	part.Size = Vector3.new(0.2, radius * 2, radius * 2)
-	part.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90))
-	part.Parent = workspace
-	return part
-end
-
 local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
 	local seconds = attack.linger
 	local damage = ((BossTuning.hazards :: any)[self.def.id] or {})[attack.id]
@@ -754,8 +737,9 @@ local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
 	-- bossy.walka: tops at 0.13 / 0.17: over a hall's floor pattern (0.1), under the filled telegraphs (0.26 and up)
 	local at = area.Position + Vector3.new(0, 0.03, 0)
 	local parts: { Instance } = {
-		disc(radius, at, LINGER_RIM, 0.35),
-		disc(
+		ArenaSign.disc("BossLinger", radius, at, LINGER_RIM, 0.35),
+		ArenaSign.disc(
+			"BossLinger",
 			radius - 0.8,
 			at + Vector3.new(0, 0.04, 0),
 			LINGER_INSIDE[attack.element or ""] or LINGER_INSIDE.poison,
