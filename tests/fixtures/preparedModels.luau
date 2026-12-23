@@ -86,11 +86,11 @@ PREPARED.salamander_springs = { home = 2, replaces = false } -- no named build s
 -- (end rowniny-salamander)
 
 -- prepared: jaskinie-yeti
-PREPARED.yeti_caves = { flat = 80, bad = { 0, 40 } } -- its back in the slope behind the shelf
+PREPARED.yeti_caves = { flat = 100, bad = { 0, 40 } } -- its back in the slope behind the shelf
 -- (end jaskinie-yeti)
 
 -- prepared: dolina-wilkow
-PREPARED.ice_wolf_valley = { replaces = false, flat = 70, bad = { 0, 0 } } -- its back in the valley's side; no camp stood there
+PREPARED.ice_wolf_valley = { replaces = false, flat = 105, bad = { 0, 0 } } -- its back in the valley's side; no camp stood there
 -- (end dolina-wilkow)
 
 -- prepared: krysztaly-jeziora

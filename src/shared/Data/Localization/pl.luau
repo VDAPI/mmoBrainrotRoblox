@@ -3529,7 +3529,7 @@ return {
 	["lair.ashen_bonepit.name"] = "Kościany Dół",
 	["lair.ashen_bonenest.name"] = "Gniazdo Kości",
 	["lair.ashen_sunkengrave.name"] = "Zapadły Grób",
-	["lair.frostpeak_frozencamp.name"] = "Zamarznięty Obóz",
+	["lair.frostpeak_frozencamp.name"] = "Lodowe Legowisko",
 	["lair.frostpeak_tuskcamp.name"] = "Obóz Łowców Kłów",
 	["lair.frostpeak_buriedcamp.name"] = "Zasypany Obóz",
 	["area.label"] = "{name} · {range}",

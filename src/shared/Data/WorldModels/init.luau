@@ -719,10 +719,13 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "harpy_rocks",
+		-- 2026-12-23 (owner: no room in the places): the plaza under the rock large enough for the harpies and, on its
+		-- other side, an Elite
+		scale = 1.3,
 		model = "world_harpy_rocks_01",
 		map = "frostpeak",
 		role = "camp",
-		at = { x = -460, z = 510 }, -- south of the Harpy Tarn, where the spire forest opens
+		at = { x = -434, z = 498 }, -- south of the Harpy Tarn, where the spire forest opens
 		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
 		ground = { samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } }, sink = 0.3 },
 		-- the plaza at the foot levelled
@@ -734,9 +737,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "frostpeak_harpyrocks",
 			kind = "peakHarpy",
-			plaza = { { 0, -38, 14 } },
+			plaza = { { -7.5, -37.4, 18.5 } },
 			gate = { 0, -58 },
 			door = { 0, -70 },
+			elite = { x = 25, y = -35, r = 14, variant = "elite" },
 		},
 	},
 	{
@@ -1033,16 +1037,26 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "mammoth_graveyard",
+	-- 2026-12-23 (owner: no room in the places): twice the art's size, the mammoths between the great skull's tusks, the
+	-- tusk hunters' Elite II in the open snow behind the right tusk
+	scale = 2,
+	-- hollows between the ring's mounds and bones a jump does not lead out of at this size (world_audit TRAP): filled up
+	fill = {
+		{ kind = "box", x = { -28.4, -24.9 }, y = { 49.6, 52.4 }, z = { 0, 6.5 } },
+		{ kind = "box", x = { 34.4, 37.2 }, y = { -30.2, -27.5 }, z = { 0, 3.4 } },
+		{ kind = "box", x = { 18.6, 20.6 }, y = { 33.6, 36 }, z = { 0, 4.2 } },
+		{ kind = "box", x = { 20.4, 22 }, y = { 35.6, 38.2 }, z = { 0, 4.6 } },
+	},
 	model = "world_mammoth_graveyard_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = 170, z = -488 }, -- Data/Areas/frostpeak sites.mammothGraveyard: the hollow's middle
+	at = { x = 112, z = -491 }, -- Data/Areas/frostpeak sites.mammothGraveyard: the hollow's middle
 	rot = 270, -- the tusk gate (Blender -Y) east to the tundra road, Gunnar (262, -488) between them
 	ground = {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = 0, rIn = 56, rOut = 70, h = 0, material = "Snow" } },
+	pads = { { x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" } },
 	clear = 80,
 	persistent = false,
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
@@ -1050,9 +1064,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_tundra",
 		kind = "iceMammoth",
-		plaza = { { -5, -30, 8 } }, -- WPISY's open field inside the gate, off the hunters' sled
-		gate = { 0, -50 },
-		door = { 0, -66 },
+		plaza = { { 0.4, -10.6, 12 } }, -- between the great skull's tusks
+		gate = { 5, -50 }, -- (past the calf's skull in the gate's middle)
+		door = { 5, -66 },
+		elite = { x = 25, y = 17, r = 10.5, variant = "elite2" },
 	},
 })
 table.insert(PLACEMENTS, {
@@ -1951,13 +1966,15 @@ table.insert(PLACEMENTS, {
 GEO.world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any
 table.insert(PLACEMENTS, {
 	id = "yeti_caves",
+	-- 2026-12-23 (owner: no room in the places): the bowl large enough for the yeti and, by the gate of ice, an Elite
+	scale = 1.32,
 	model = "world_yeti_caves_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = -168, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
+	at = { x = -166, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
 	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
 	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
-	pads = { { x = 0, y = -30, rIn = 58, rOut = 72, h = 0, material = "Snow" } },
+	pads = { { x = 0, y = -30, rIn = 58, rOut = 70, h = 0, material = "Snow" } },
 	clear = 92,
 	persistent = false,
 	replacesBuilds = { "yetiDen" }, -- Logic/FrostpeakGen/Slopes
@@ -1965,9 +1982,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_slopes",
 		kind = "yeti",
-		plaza = { { 2, -35, 14 } },
+		plaza = { { 5, -35, 18.2 } },
 		gate = { -50, -44 },
-		door = { -76, -46 },
+		door = { -72, -46 },
+		elite = { x = -27, y = -41, r = 13.8, variant = "elite" },
 	},
 })
 -- (end jaskinie-yeti)
@@ -1976,10 +1994,25 @@ table.insert(PLACEMENTS, {
 GEO.world_ice_wolf_valley_01 = require("@self/Models/world_ice_wolf_valley_01") :: any
 table.insert(PLACEMENTS, {
 	id = "ice_wolf_valley",
+	-- 2026-12-23 (owner: no room in the places): the wolves' field large enough for the pack and, before its north dens,
+	-- the valley's Elite II hideout
+	scale = 1.5,
+	-- pits between the columns of the split glacier a jump does not lead out of at this size (world_audit TRAP): filled
+	-- up to the rock round them
+	fill = {
+		{ kind = "box", x = { 32, 34 }, y = { 42, 48 }, z = { 0, 31.5 } },
+		{ kind = "box", x = { 8, 10 }, y = { 24, 30 }, z = { 0, 22.8 } },
+		{ kind = "box", x = { -24, -22 }, y = { 16, 20 }, z = { 0, 16 } },
+		{ kind = "box", x = { 24, 26 }, y = { 60, 65 }, z = { 0, 13.5 } },
+		{ kind = "box", x = { -36, -32 }, y = { 12, 14 }, z = { 0, 13.3 } },
+		{ kind = "box", x = { -32, -28 }, y = { 10, 12 }, z = { 0, 10.8 } },
+		{ kind = "box", x = { 46, 48 }, y = { 28, 30 }, z = { 0, 23.4 } },
+		{ kind = "box", x = { 34, 42 }, y = { 46, 48 }, z = { 0, 19.5 } },
+	},
 	model = "world_ice_wolf_valley_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = -470, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
+	at = { x = -432, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
 	rot = 90, -- the way in (Blender -Y) west to the tarn trail, the glacier's back to the Step
 	ground = { samples = { { 0, -34 }, { -30, -40 }, { 30, -48 }, { 0, -60 }, { 14, -14 } }, sink = 0.2 },
 	-- a shelf cut into the valley's side under the split glacier
@@ -1992,9 +2025,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_valley",
 		kind = "iceWolf",
-		plaza = { { 1, -32, 15 } },
+		plaza = { { 4, -32, 16.3 } },
 		gate = { 0, -61 },
 		door = { 0, -69 },
+		elite = { x = -25, y = -30, r = 12.4, variant = "elite2" },
 	},
 })
 -- (end dolina-wilkow)
@@ -2003,13 +2037,17 @@ table.insert(PLACEMENTS, {
 GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any
 table.insert(PLACEMENTS, {
 	id = "crystal_heart",
+	-- 2026-12-23 (owner: no room in the places): the open ice before the cave large enough for the elementals and, on its
+	-- other side, an Elite
+	scale = 1.28,
 	model = "world_crystal_heart_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = 289, z = 634 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
+	at = { x = 306, z = 638 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
 	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y)
-	pads = {},
+	-- (the shore cut back round the ice blocks of its south-east corner)
+	pads = { { x = -55, y = 48, rIn = 8, rOut = 14, h = 0, material = "Snow" } },
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
@@ -2017,9 +2055,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_lake",
 		kind = "iceElemental",
-		plaza = { { 0, -32, 15 } },
+		plaza = { { 11.6, -36.7, 18.8 } },
 		gate = { 0, -60 },
-		door = { 0, -72 },
+		door = { 0, -67 },
+		elite = { x = -22, y = -40, r = 14.4, variant = "elite" },
 	},
 })
 -- (end krysztaly-jeziora)

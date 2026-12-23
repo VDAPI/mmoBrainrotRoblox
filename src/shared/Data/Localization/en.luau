@@ -3531,7 +3531,7 @@ return {
 	["lair.ashen_bonepit.name"] = "Bone Pit",
 	["lair.ashen_bonenest.name"] = "Bone Nest",
 	["lair.ashen_sunkengrave.name"] = "Sunken Grave",
-	["lair.frostpeak_frozencamp.name"] = "Frozen Camp",
+	["lair.frostpeak_frozencamp.name"] = "Frozen Den",
 	["lair.frostpeak_tuskcamp.name"] = "Tusk Hunters' Camp",
 	["lair.frostpeak_buriedcamp.name"] = "Buried Camp",
 	["area.label"] = "{name} · {range}",

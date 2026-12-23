@@ -187,13 +187,13 @@ end
 -- A wide trail of mammoth tracks across the ice; frozen reeds along the shores.
 local function trails(env: Env.Env, out: { Build })
 	local ctx = env.ctx
-	local b = Kit.build(ctx, "MammothTrail", "traces", 230, 690, 0)
+	local b = Kit.build(ctx, "MammothTrail", "traces", 160, 670, 0) -- (where the first track is: off the crystals)
 	local bp = b.bp
 	local ground = function(lx: number, lz: number): number
 		return Kit.gy(ctx, b, lx, lz)
 	end
 	for k = 0, 2 do
-		Props.tracks(bp, ground, -70 + k * 4, -20 + k * 5, 70, 22, 3, 6)
+		Props.tracks(bp, ground, k * 4, k * 5, 70, 22, 3, 6)
 	end
 	table.insert(out, b)
 end

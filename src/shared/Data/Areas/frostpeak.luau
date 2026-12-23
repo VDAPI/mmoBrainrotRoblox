@@ -15,6 +15,7 @@
 -- S108 (the side arcs): seven more NPC places and 25 fp_* anchors, never added to `avoid` (groups and nodes stay).
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east). Names are unique across all maps (/tparea).
@@ -26,12 +27,12 @@ local SITES: { [string]: Site } = {
 	trapperCamp = { x = -548, z = -168, rot = 200 }, -- the abandoned trappers' camp
 	howlRock = { x = -690, z = 286, rot = 30 }, -- the Howling Rock in a ring of trampled snow
 	-- the Ice Wolves' Valley (Data/WorldModels ice_wolf_valley): the model's origin, its way in west to the tarn trail
-	iceWolfValley = { x = -470, z = 245, rot = 90 },
+	iceWolfValley = { x = -432, z = 245, rot = 90 },
 	leopardLedge = { x = -586, z = -296, rot = 270 }, -- a boulder ledge over the brook with the leopards' leftovers
 	-- Yeti Slopes
 	-- the yeti's den on the top bench (the Yeti Caves, Data/WorldModels yeti_caves: the model's origin, its gate of ice
 	-- west to the spur of the Grotto road)
-	yetiDen = { x = -168, z = -702, rot = 180 },
+	yetiDen = { x = -166, z = -702, rot = 180 },
 	avalanche = { x = -86, z = -560, rot = 160 }, -- the avalanche cone at the mouth of the gully
 	yetiBoulders = { x = -370, z = -520, rot = 30 }, -- heaps of throwing boulders on the middle bench
 	grottoMouth = { x = -300, z = -745, rot = 180 }, -- the Ice Grotto's mouth under icicle fangs
@@ -39,7 +40,7 @@ local SITES: { [string]: Site } = {
 	tarn = { x = -560, z = 612, rot = 0 }, -- the frozen Harpy Tarn with its ice hole (fishing)
 	harpyQueen = { x = -420, z = 650, rot = 270 }, -- the Queen's Spire with the great nest
 	-- R09: the Harpies' Rocks (Data/WorldModels harpy_rocks): the plateau, the ramp and the spires, the plaza north
-	harpyRocks = { x = -460, z = 510, rot = 180 },
+	harpyRocks = { x = -434, z = 498, rot = 180 },
 	climbersCamp = { x = -470, z = 604, rot = 250 }, -- the fallen climbers' camp at its foot
 	-- Giants' Pass
 	giantsGate = { x = 94, z = -14, rot = 90 }, -- two seated colossi on the spurs by the road
@@ -52,13 +53,13 @@ local SITES: { [string]: Site } = {
 	frozenBoat = { x = 196, z = 566, rot = 30 }, -- a boat frozen into the ice by the ice hole
 	frozenFalls = { x = 22, z = 352, rot = 180 }, -- the Frozen Falls on the South Ridge's wall
 	-- the garden of crystals growing out of the ice (the Crystal Heart, Data/WorldModels crystal_heart: its origin)
-	crystals = { x = 289, z = 634, rot = 0 },
+	crystals = { x = 306, z = 638, rot = 0 },
 	iceHoard = { x = 96, z = 660, rot = 0 }, -- things locked in the ice (chests, a shield, a sword)
 	-- Mammoth Tundra
 	-- a field of giant skeletons (R11: Cmentarzysko Mamutów, Data/WorldModels mammoth_graveyard: the model's origin, its
 	-- tusk gate east to the tundra road, Gunnar between the gate and the road)
-	mammothGraveyard = { x = 170, z = -488, rot = 270 },
-	huntingCamp = { x = 100, z = -640, rot = 160 }, -- the giants' hunting camp
+	mammothGraveyard = { x = 112, z = -491, rot = 270 },
+	huntingCamp = { x = 100, z = -690, rot = 160 }, -- the giants' hunting camp (2026-12-23: 50 north of the larger graveyard)
 	holdGate = { x = 300, z = -745, rot = 180 }, -- the gate of the Frozen Hold swallowed by the glacier tongue
 	-- Ruins of the Dragon Temple
 	dragonStairs = { x = 560, z = 0, rot = 90 }, -- the Dragon Stairs climbing the terraces east
@@ -137,7 +138,7 @@ end
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("climbers_camp", "climbersCamp", 0, -6, 1), -- before the torn tent of the fallen climbers
 	anchor("hunting_camp", "huntingCamp", 0, -10, 1), -- the heap of the order's armour, between the giants' huts
-	anchor("crystal_garden", "crystals", 0, -14, 1.5), -- on the lake's open ice before the crystals' cave
+	anchor("crystal_garden", "crystals", 0, -17, 1.5), -- on the lake's open ice before the crystals' cave
 	-- between two offering altars (the brazier stands in the middle, the altars on a ring of 9)
 	anchor("temple_altars", "offeringAltars", -2.2, -5.6, 1.5),
 	-- 4 studs before the colossus's plinth (Logic/FrostpeakGen/Temple: its front at local z -1.6), in the sanctuary
@@ -169,7 +170,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("fp_hoard_3", 84, 651, 1, 230), -- the sword
 	-- by the north cairn outside the graveyard's tusk gate (R11: the model's gate, Data/WorldModels mammoth_graveyard;
 	-- the procedural tusk arch over the road was at 285, -470)
-	free("fp_tusk_arch", 226, -474, 1, 252),
+	free("fp_tusk_arch", 224, -476, 1, 252),
 	free("fp_watch_shield_1", 569, 538, 2, 270), -- the Ice Watch's outer west wall, north of the gate
 	free("fp_watch_shield_2", 569, 600, 2, 270), -- south of the gate
 	free("fp_watch_shield_3", 569, 620, 2, 270), -- further south
@@ -205,9 +206,9 @@ local data: Types.MapAreas = {
 		},
 		{ points = { 290, -560, 420, -540, 540, -522, 624, -500 }, width = 8, material = "Salt" },
 		-- the spur from the Grotto road to the Yeti Caves' gate of ice (Data/WorldModels yeti_caves), on the top bench
-		{ points = { -244, -656, -264, -694, -278, -714, -300, -718 }, width = 8, material = "Salt" },
+		{ points = { -266, -648, -268, -684, -271, -698, -281, -713, -300, -718 }, width = 8, material = "Salt" },
 		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
-		{ points = { 289, 442, 289, 556 }, width = 8, material = "Salt" },
+		{ points = { 306, 445, 306, 547 }, width = 8, material = "Salt" },
 	},
 	-- Only the ice holes: open water in the frozen lakes (Data/Terrain/frostpeak frozenLakes).
 	lakes = {
@@ -267,12 +268,12 @@ local data: Types.MapAreas = {
 		at("trapperCamp", 30),
 		at("howlRock", 16),
 		at("leopardLedge", 14),
-		at("iceWolfValley", 90), -- the ice wolf, the split glacier and the dens (Data/WorldModels ice_wolf_valley)
-		at("yetiDen", 96), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
+		at("iceWolfValley", 135), -- the ice wolf, the split glacier and the dens (Data/WorldModels ice_wolf_valley)
+		at("yetiDen", 125), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
 		at("avalanche", 30),
 		at("yetiBoulders", 16),
 		at("harpyQueen", 34),
-		at("harpyRocks", 96), -- R09: the rock's plateau, ramp and spires
+		at("harpyRocks", 124), -- R09: the rock's plateau, ramp and spires
 		at("trapperLodge", 72), -- R10: the trappers' camp, a safe place (Data/WorldModels trapper_camp)
 		at("climbersCamp", 22),
 		at("giantsGate", 36),
@@ -280,9 +281,9 @@ local data: Types.MapAreas = {
 		at("boulderField", 16),
 		at("frozenBoat", 16),
 		at("frozenFalls", 30),
-		at("crystals", 90), -- the Crystal Heart (Data/WorldModels crystal_heart)
+		at("crystals", 115), -- the Crystal Heart (Data/WorldModels crystal_heart)
 		at("iceHoard", 20),
-		at("mammothGraveyard", 82), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
+		at("mammothGraveyard", 164), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
 		-- R11: Gunnar and his camp between the graveyard's gate and the road (the graveyard's old circle held them)
 		{ x = 260, z = -488, r = 12 },
 		at("huntingCamp", 30),
@@ -417,36 +418,34 @@ local data: Types.MapAreas = {
 	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
 	spawnFrame = 1600,
 	lairs = {
-		{
-			id = "frostpeak_frozencamp", -- a snowed-in camp in a fold of the valley's west side
+		-- 2026-12-23: the snow leopard's den stands in the Ice Wolves' Valley, on the field before its north dens (was a
+		-- snowed-in camp in a fold of the valley's west side, -554, -34)
+		WorldModels.hideout("frostpeak", "ice_wolf_valley", {
+			id = "frostpeak_frozencamp",
 			nameKey = "lair.frostpeak_frozencamp.name",
 			area = "frostpeak_valley",
-			x = -554,
-			z = -34,
-			r = 22,
-			rot = 175,
+			rot = 90,
 			lv = { 73, 75 },
 			elite2 = "snowLeopard",
 			guards = { "snowLeopard", "iceWolf" },
 			guardGroups = 2,
 			nodes = { "vein_mithril", "bush_frostleaf" },
 			theme = "frozencamp",
-		},
-		{
-			id = "frostpeak_tuskcamp", -- the tusk hunters' last camp on the open tundra
+		}),
+		-- 2026-12-23: the tusk hunters' last camp stands in the Mammoth Graveyard, in the open snow behind the great
+		-- skull's right tusk (was on the open tundra at 242, -598)
+		WorldModels.hideout("frostpeak", "mammoth_graveyard", {
+			id = "frostpeak_tuskcamp",
 			nameKey = "lair.frostpeak_tuskcamp.name",
 			area = "frostpeak_tundra",
-			x = 242,
-			z = -598,
-			r = 22,
-			rot = 265,
+			rot = 270,
 			lv = { 83, 85 },
 			elite2 = "iceMammoth",
 			guards = { "iceMammoth", "frostGiant" },
 			guardGroups = 2,
 			nodes = { "vein_adamantite", "bush_frostleaf", "vein_mithril" },
 			theme = "frozencamp",
-		},
+		}),
 		{
 			id = "frostpeak_buriedcamp", -- a buried pilgrims' camp below the temple terraces
 			nameKey = "lair.frostpeak_buriedcamp.name",

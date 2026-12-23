@@ -274,6 +274,10 @@ i klatki kultystów osobnymi Buildami na podwórzach modeli.
   przy (606, 716). „Krąg Topielców” zostaje na swojej wysepce: jego Elita II to wąż, a nie troll.
 - Osada Kultystów 1,58 raza, środek (554, -563): plac kultystów od bramy do ołtarza, Elita (Kapłan Mroku) na placyku wschodniej
   uliczki. Obie klatki stoją teraz na zachodnim podwórzu (przedtem na placu), z nimi miejsca zadania „Klatki w osadzie”.
+
+**Skały Harpii, 2026-12-23:** powiększone 1,3 raza (`scale`), środek (−434, 498): harpie w kole 24 na zachodzie placu,
+Elita (Harpia Burzy) w kole 18 na wschodzie; teren pod skałami wyrównany, iglica (−372, 500) stoi 54 study dalej na
+wschód. Opis: `WIEKSZE-MIEJSCA.md`.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
 sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia
@@ -296,6 +300,9 @@ basenów, wypłaszczeń i ramp w Data/Terrain, zamrożone wysokości testów bez
 z prostokątnym otworem w terenie; droga do ruin biegnie przez kuźnię, jej most zastępuje `Bridge_1_stone`, nowe
 pole `throughRoad`). Trzy obozy z grupami na placach (14 obozów, 38 wpisów); kontrakty tych expowisk
 przeliczone (`tools/contracts_gen.luau`, nowe udziały rodzajów).
+  2026-12-23: Cmentarzysko Mamutów powiększone 2 razy (`scale`), środek (112, −491), mamuty między kłami wielkiej
+  czaszki (koło 24), kryjówka Elity II `frostpeak_tuskcamp` za prawym kłem (koło 21; było (242, −598)); obóz łowiecki
+  olbrzymów 50 studów dalej na północ (100, −690), `fp_tusk_arch` przy nowej bramie.
 **R12 (2026-12-22, noc/r12):** Posągi Olbrzymów (`world_giant_statues_01`, Lodowe Szczyty, szczyt Szlaku
 Olbrzymów, punkt 11 drogi przesunięty na linię 10–12; zagłębienie szczytu szersze (nowe pole `flat`) i płaskie na 80
 (nowe pole `levels` w `Data/Terrain/Passes`), półka do punktu 9, kopiec ze szczytu usunięty, schronisko za placem,
@@ -452,12 +459,17 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
   na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+  2026-12-23: powiększone 1,32 raza (`scale`), środek (−166, −702): yeti w kole 24, przy lodowej bramie Elita (Yeti Starszy) w
+  kole 18; górna półka wyrównana na 92 studach, odnoga drogi przesunięta na zachód od ścian. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end jaskinie-yeti) -->
 <!-- prepared: dolina-wilkow -->
 * Dolina Lodowych Wilków (`world_ice_wolf_valley_01`, (−470, 245) rot 90, obóz `frostpeak_valley`): nic nie zastępuje,
   Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
   Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
   przeliczone.
+  2026-12-23: powiększona 1,5 raza (`scale`), środek (−432, 245): stado w kole 24, przed północnymi jaskiniami kryjówka
+  Elity II `frostpeak_frozencamp` (koło 18, śnieżna pantera; było (−554, −34)), nowa nazwa „Lodowe Legowisko”, bo
+  obozu tu nie ma. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end dolina-wilkow) -->
 <!-- prepared: krysztaly-jeziora -->
 * Kryształowe Serce Jeziora (`world_crystal_heart_01`, (289, 634) rot 0 na lodzie y 22, obóz `frostpeak_lake`):
@@ -465,6 +477,9 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
   zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
   krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
+  2026-12-23: powiększone 1,28 raza (`scale`), środek (306, 638): żywiołaki w kole 24 na lodzie przed jaskinią, obok
+  Elita (Żywiołak Zamieci) w kole 18; rampa z brzegu i odnoga drogi na x 306, `crystal_garden` (306, 621). Opis:
+  `WIEKSZE-MIEJSCA.md`.
 <!-- (end krysztaly-jeziora) -->
 
 **Większe miejsca Pustkowi i Wybrzeża (2026-12-23, gałąź `wieksze/pustkowia`; pliki GLB bez zmian, w Studio nieoglądane).**

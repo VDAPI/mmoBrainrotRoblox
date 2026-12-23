@@ -104,3 +104,16 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 Kamieniołom nie urósł, bo jego dół w terenie (`Data/Terrain/meadows` `quarry`, obrzeże, zbocze, rampa, tunele koboldów) jest
 wycięty pod model i nie skaluje się sam. W `bandit_camp` drugie wolne miejsce w środku ma dojścia szerokie tylko na 6,
 dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolicę kryjówki Elity II (`Logic/WorldEvents`).
+
+## Lodowe Szczyty (2026-12-23)
+
+| miejsce | skala | koła przed | koła po (plac / elita) | elita |
+| --- | --- | --- | --- | --- |
+| `mammoth_graveyard` | 2,0 | 16 / 14, plac 4 | 25 / 22 | Elita II, kryjówka `frostpeak_tuskcamp` |
+| `ice_wolf_valley` | 1,5 | 18 / 14 | 26 / 20 | Elita II, kryjówka `frostpeak_frozencamp` |
+| `yeti_caves` | 1,32 | 20 / 13 | 25 / 18 | Elita |
+| `crystal_heart` | 1,28 | 21 / 15 | 26 / 19 | Elita |
+| `harpy_rocks` | 1,3 | 21 / 18 | 25 / 19 | Elita |
+
+Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II ma tam 9 studów (7 dla środka
+ciała): między prawym kłem a czaszką mamuta. Więcej wymagałoby skali ponad 2.

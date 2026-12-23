@@ -1019,7 +1019,17 @@ describe("Frost Peaks: story places (S105)", function()
 		-- prepared: the Ice Wolves' Valley's circle: the valley's groups and nodes on its field rolled anew (before: nodes
 		-- -5537 / 3753, groups 3270 / 885)
 		-- prepared: the Crystal Heart's circle on the lake: its groups rolled anew (2872 / -47 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5758, 3744, 3089, -210
+		-- (2026-12-23, bigger places: the Mammoth Graveyard twice the size, the hunting camp 50 studs north, the tusk hunters' hideout in it: nodes -5758 / 3744,
+		-- groups 3089 / -210 before)
+		-- (2026-12-23, bigger places: the Ice Wolves' Valley 1.5 times the size, the snow leopard's hideout in it: nodes -5610 / 3024,
+		-- groups 3734 / -530 before)
+		-- (2026-12-23, bigger places: the Yeti Caves 1.32 times the size, an Elite in them, their road spur off the walls: nodes -5610 / 3024,
+		-- groups 3680 / -628 before)
+		-- (2026-12-23, bigger places: the Crystal Heart 1.28 times the size, an Elite on its ice: nodes -5610 / 3024,
+		-- groups 3680 / -628 before)
+		-- (2026-12-23, bigger places: the Harpies' Rocks 1.3 times the size, an Elite on their plaza, a flat under them: nodes -5610 / 3024,
+		-- groups 3414 / -649 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6113, 3287, 3414, -649
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1339,7 +1349,11 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- prepared: one rock fewer round the Yeti Caves' moved den
 			-- prepared: two more, the wolves' homes on ground outside the Ice Wolves' Valley
 			-- prepared: three fewer, the lake's things in the Crystal Heart's circle
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3)
+			-- 2026-12-23, bigger places: four fewer in the graveyard's circle: three erratic boulders, a rock
+			-- 2026-12-23, bigger places: two tree tiles and a run of snow poles fewer in the wolves' circle
+			-- 2026-12-23, bigger places: a tree tile fewer in the Crystal Heart's circle
+			-- 2026-12-23, bigger places: a tree tile and a run of snow poles fewer in the harpies' circle
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)
