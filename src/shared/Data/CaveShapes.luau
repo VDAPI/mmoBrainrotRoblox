@@ -1274,13 +1274,13 @@ byMap.frostpeak_cave = {
 		tunnel({ ax = -65, az = 170, bx = 20, bz = 155, w = 18, h = 18, profile = "bore" }),
 		tunnel({ ax = 60, az = -105, bx = 90, bz = -45, w = 18, h = 18, profile = "bore" }),
 		tunnel({ ax = 60, az = 105, bx = 90, bz = 45, w = 18, h = 18, profile = "bore" }),
-		tunnel({ ax = -35, az = 0, bx = 60, bz = 0, w = 22, h = 24, straight = true }),
+		tunnel({ ax = -35, az = 0, bx = 60, bz = 0, w = 22, h = 34, straight = true }), -- high: the skull is seen from the far threshold
 		tunnel({ ax = 160, az = 0, bx = 200, bz = 0, w = 22, h = 24, straight = true }),
 	},
 	tunnelH = 20,
 	features = {
 		-- the Crevasse: the walls narrow up into a slit of sky along the axis
-		{ kind = "skyhole", points = { -282, 0, -222, 0 }, width = 4 },
+		{ kind = "skyhole", points = { -282, 1, -264, -2, -244, 2, -222, -1 }, width = 4 },
 		-- the Crystal Hall: the four colossal crystals are models now (art/zespol/jaskinie/serce): no rock shafts, the
 		-- entries stay because the number of a feature seeds its noise
 		{ kind = "pillar", x = -60, z = -40, r = 0 },
@@ -1326,6 +1326,14 @@ byMap.frostpeak_cave = {
 		{ kind = "drift", x = 100, z = -32, r = 10, h = 0.7 },
 		{ kind = "drift", x = 212, z = 24, r = 12, h = 0.8 },
 		{ kind = "drift", x = 262, z = -26, r = 12, h = 0.8 },
+		-- the four colossal crystals stand half in the rock: a hollow behind each, so that one looks deep into them; the ship's bow;
+		-- the vault over the dragon's skull and its horns
+		{ kind = "niche", x = -46, z = 40, r = 15, h = 46 },
+		{ kind = "niche", x = -46, z = -40, r = 15, h = 46 },
+		{ kind = "niche", x = -154, z = 40, r = 15, h = 46 },
+		{ kind = "niche", x = -154, z = -40, r = 15, h = 46 },
+		{ kind = "niche", x = 27, z = 184, r = 10, h = 24 },
+		{ kind = "niche", x = 148, z = 0, r = 21, h = 52 },
 	},
 }
 
