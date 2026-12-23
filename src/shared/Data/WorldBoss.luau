@@ -53,10 +53,10 @@ return table.freeze({
 		table.freeze({
 			id = "icewatchPlateau",
 			nameKey = "worldboss.spot.icewatchPlateau",
-			x = 490,
-			z = 360,
-			r = 70,
-			free = 10,
+			x = 680,
+			z = 304,
+			r = 135,
+			free = 0,
 		}),
 	}),
 	-- S149b: the party size the fight is made for (the map card, the HUD, the wiki; the S149 model's 10-20 players)
