@@ -419,6 +419,28 @@
       "frames": null,
       "hash": "9bb429b5f7fd4139",
       "custom": false
+    },
+    {
+      "key": "foil",
+      "file": "foil.png",
+      "w": 1024,
+      "h": 1024,
+      "kind": "particle",
+      "grid": "8x8",
+      "frames": 64,
+      "hash": "7b1d21920a5e0574",
+      "custom": false
+    },
+    {
+      "key": "foilOne",
+      "file": "foil_one.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "ec8dc3139e78e32f",
+      "custom": false
     }
   ]
 }

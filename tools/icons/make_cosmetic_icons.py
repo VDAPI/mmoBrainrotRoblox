@@ -25,8 +25,9 @@ FILES = {
     "feather": "feather.png", "dustRing": "dust_ring.png", "hitStar": "hit_star.png", "rays": "rays.png",
     "swirl": "swirl.png", "ring": "ring.png", "snowflake": "snowflake.png", "petal": "petal.png",
     "leafOne": "leaf_one.png", "flame": "flame.png", "laurel": "laurel.png",
+    "foilOne": "foil_one.png",
 }
-STILL = {"fire": "flame", "smoke": "dust", "leaf": "leafOne", "debris": "dust"}
+STILL = {"fire": "flame", "smoke": "dust", "leaf": "leafOne", "debris": "dust", "foil": "foilOne"}
 _cache = {}
 
 

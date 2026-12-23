@@ -171,7 +171,7 @@ add("outfit_ember", "outfit", 600, "♨", "#7A2A12", { weekly = true, color2 = "
 add("outfit_druid", "outfit", 350, "☘", "#5E7A3A", { weekly = true, color2 = "#A88A5A", parts = { "horns", "hood" } })
 add("outfit_saint", "outfit", 900, "☆", "#F4EFE0", { weekly = true, color2 = "#FFD86A", parts = { "halo", "cape" } })
 -- Auras
-add("aura_gold", "aura", 500, "✽", "#FFD86A", { color2 = "#FFF6D0", weekly = true })
+add("aura_gold", "aura", 500, "✽", "#E3BE64", { color2 = "#FFF6D0", weekly = true })
 add("aura_frost", "aura", 500, "❄", "#6FD6FF", { color2 = "#FFFFFF", weekly = true })
 add("aura_shadow", "aura", 650, "◐", "#7A3AB0", { color2 = "#1E1430", weekly = true })
 add("aura_ember", "aura", 650, "♨", "#FF6A2A", { color2 = "#FFC35C", weekly = true })

@@ -1006,7 +1006,7 @@ def draw_leaf_one(key, w, h):
             right.append(((x + half) * unit, y * unit))
         draw.polygon(left + list(reversed(right)), fill=215)
         rib = [((0.5 + 0.05 * math.sin(math.pi * j / 24)) * unit, (0.08 + 0.84 * j / 24) * unit) for j in range(25)]
-        draw.line(rib, fill=255, width=max(1, int(0.022 * unit)))
+        draw.line(rib, fill=255, width=max(1, int(0.016 * unit)))
         for j in range(3, 21, 4):
             t = j / 24
             x0, y0 = rib[j]
@@ -1056,6 +1056,103 @@ def draw_laurel(key, w, h):
     return supersample(body, w, h)
 
 
+FOIL_SHAPES, FOIL_STEPS = 4, 16  # the flakes of the sheet; the steps of one half-turn (edge-on, face-on, edge-on)
+
+
+def foil_flakes(rng):
+    """FOIL_SHAPES scraps of torn foil: a ragged edge and a few points of a fold down the middle, each (x, y, z) in units
+    of the scrap's half length. Long, pointed, curled: broad bright panes on both sides of the fold, not a cut stone."""
+    flakes = []
+    for _ in range(FOIL_SHAPES):
+        n, slim, skew = rng.randint(6, 7), rng.uniform(0.5, 0.66), rng.uniform(-0.3, 0.3)
+        curl, fold = rng.uniform(0.25, 0.4) * rng.choice((-1, 1)), rng.uniform(0.16, 0.26) * rng.choice((-1, 1))
+
+        def bent(x, y, lift):
+            return x + skew * y * 0.6, y, curl * (y * y - 0.4) + lift
+
+        corners = []
+        for i in range(n):
+            a = (i + rng.uniform(-0.28, 0.28)) / n * TAU + 0.5
+            r = rng.uniform(0.78, 1.0)
+            corners.append((math.cos(a) * r * slim, math.sin(a) * r))
+        edge = []
+        for i, (x, y) in enumerate(corners):
+            x2, y2 = corners[(i + 1) % n]
+            edge.append(bent(x, y, rng.uniform(-0.06, 0.06)))
+            at = sorted(rng.uniform(0.2, 0.8) for _ in range(2))
+            for k, t in enumerate(at):  # a tear: in, then a tooth out again
+                bite = rng.uniform(0.74, 0.86) if k == 0 else rng.uniform(0.95, 1.06)
+                edge.append(bent((x + (x2 - x) * t) * bite, (y + (y2 - y) * t) * bite, rng.uniform(-0.06, 0.06)))
+        spine = [bent(rng.uniform(-0.14, 0.14), y, fold + rng.uniform(-0.07, 0.07)) for y in (0.5, 0.0, -0.5)]
+        flakes.append((edge, spine))
+    return flakes
+
+
+def foil_frame(flake, theta, size, k=4):
+    """A flake turned by `theta` round its long axis: (grey facets, alpha). Dark folds and rim, white where it glints."""
+    u = size * k
+    c, s = math.cos(theta), math.sin(theta)
+
+    def turned(p):
+        return (p[0] * c + p[2] * s, p[1], p[2] * c - p[0] * s)
+
+    edge, spine = flake
+    near = [min(range(len(spine)), key=lambda i, y=p[1]: abs(spine[i][1] - y)) for p in edge]
+    outer, inner = [turned(p) for p in edge], [turned(p) for p in spine]
+    facets = []
+    for i in range(len(outer)):
+        j = (i + 1) % len(outer)
+        facets.append((outer[i], outer[j], inner[near[i]]))
+        if near[i] != near[j]:
+            facets.append((outer[j], inner[near[i]], inner[near[j]]))
+    facets.sort(key=lambda f: f[0][2] + f[1][2] + f[2][2])
+    grey, alpha = Image.new("L", (u, u), 150), canvas(u, u)
+    dg, da = ImageDraw.Draw(grey), ImageDraw.Draw(alpha)
+    light, half = (-0.36, 0.48, 0.8), (-0.19, 0.25, 0.95)
+
+    def at(p):
+        return (0.5 + p[0] * 0.44) * u, (0.5 - p[1] * 0.44) * u
+
+    for a, b, d in facets:
+        e, f = [b[i] - a[i] for i in range(3)], [d[i] - a[i] for i in range(3)]
+        nx, ny, nz = e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]
+        length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+        side = (1 if nz >= 0 else -1) / length  # foil shines on both sides
+        nx, ny, nz = nx * side, ny * side, nz * side
+        diffuse = max(0.0, nx * light[0] + ny * light[1] + nz * light[2])
+        glint = max(0.0, nx * half[0] + ny * half[1] + nz * half[2]) ** 14
+        shade = clamp01(0.44 + 0.46 * diffuse + 0.4 * glint)
+        points = [at(p) for p in (a, b, d)]
+        dg.polygon(points, fill=int(shade * 255))
+        da.polygon(points, fill=255)
+    rim = [at(p) for p in outer]
+    dg.line(rim + rim[:2], fill=96, width=max(1, int(0.016 * u)))
+    da.line(rim + rim[:2], fill=255, width=max(1, int(0.016 * u)))
+    return grey.resize((size, size), Image.Resampling.LANCZOS), alpha.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def shaded(grey, alpha):
+    return Image.merge("RGBA", (grey, grey, grey, alpha))
+
+
+def draw_foil(key, w, h):
+    """Torn foil flakes tumbling: every half-turn starts and ends edge-on, where the next flake takes over unseen, so
+    the sheet played over a particle's life is one flake turning (Data/CosmeticStyles `turns` = FOIL_SHAPES)."""
+    fs = w // 8
+    out = Image.new("RGBA", (w, h), (150, 150, 150, 0))
+    for i, flake in enumerate(foil_flakes(rng_for(key))):
+        for j in range(FOIL_STEPS):
+            theta = ((j + 0.5) / FOIL_STEPS - 0.5) * math.pi
+            f = i * FOIL_STEPS + j
+            out.paste(shaded(*foil_frame(flake, theta, fs)), (f % 8 * fs, f // 8 * fs))
+    return out
+
+
+def draw_foil_one(key, w, h):
+    """One foil flake face-on: the still of the foil flipbook (the wardrobe's preview turns it itself)."""
+    return shaded(*foil_frame(foil_flakes(rng_for("foil"))[0], 0.14, w))
+
+
 TEXTURES = [
     ("glow", "glow.png", 256, 256, "particle", None, None, False, draw_glow),
     ("spark", "spark.png", 128, 128, "particle", None, None, False, draw_spark),
@@ -1097,6 +1194,9 @@ TEXTURES = [
     ("leafOne", "leaf_one.png", 256, 256, "particle", None, None, False, draw_leaf_one),
     ("flame", "flame.png", 256, 256, "particle", None, None, False, draw_flame),
     ("laurel", "laurel.png", 256, 256, "particle", None, None, False, draw_laurel),
+    # 2026-12-23 the Golden Aura: grey facets in the colour channels too (folds, glints), tinted like the rest
+    ("foil", "foil.png", 1024, 1024, "particle", "8x8", 64, False, draw_foil),
+    ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
 ]
 
 
@@ -1104,7 +1204,7 @@ def render(entry):
     key, _file, w, h, _kind, _grid, _frames, _wrap, fn = entry
     mask = fn(key, w, h)
     assert mask.size == (w, h), f"{key}: drawn {mask.size}, expected {(w, h)}"
-    return alpha_to_rgba(mask)
+    return mask if mask.mode == "RGBA" else alpha_to_rgba(mask)
 
 
 def frames_of(img, grid_name):

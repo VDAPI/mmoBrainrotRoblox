@@ -17,6 +17,11 @@
 --   blade  in the held weapon's volume
 -- `flat` lays it on the ground (a ring, a glow spreading over it); `locked` makes it move with the character; `spin`
 -- turns it (degrees per second, either way); `squash` stretches it along its motion (negative: longer).
+-- 2026-12-23 (the Golden Aura): `shift` moves the place in the root's frame (x right, y up, z behind); `hold` keeps the
+-- first transparency until that share of the life (it does not wash out on the way); `vary` studs of size either way;
+-- `turns` half-turns of a flat scrap over its life, flashing to the second colour as it catches the light
+-- (CosmeticStyles.glint); `influence` how much the scene lights it (else 1 - light); `keep` = low graphics leave its rate;
+-- `even` = every particle at the full `speed`.
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local CosmeticStyles = {}
@@ -27,7 +32,7 @@ export type Layer = {
 	rate: number, -- per second
 	life: { number }, -- seconds, the shortest and the longest
 	speed: number, -- studs per second at most (at least half of it)
-	dir: string, -- "up" | "down" | "back" | "out" | "any"
+	dir: string, -- "up" | "down" | "back" | "right" | "out" | "any"
 	spread: number, -- degrees round `dir`
 	size: { number }, -- studs at birth and at the end
 	alpha: { number }, -- transparency at birth and at the end
@@ -42,6 +47,13 @@ export type Layer = {
 	spin: number?,
 	squash: number?,
 	drag: number?,
+	shift: { number }?,
+	hold: number?,
+	vary: number?,
+	turns: number?,
+	influence: number?,
+	keep: boolean?,
+	even: boolean?,
 }
 
 -- The held weapon's own glow (weapon effects): a copy of every part of the weapon, `grow` times bigger, of `material`
@@ -57,7 +69,7 @@ export type Glow = {
 
 export type Style = {
 	layers: { Layer },
-	light: { brightness: number, range: number, color: number }?,
+	light: { brightness: number, range: number, color: number, feet: boolean? }?, -- `feet`: on the ground, not in the body
 	glow: Glow?,
 	run: boolean?, -- only while the character runs (trails)
 }
@@ -92,6 +104,13 @@ local function layer(t: { [string]: any }): Layer
 		spin = t.spin,
 		squash = t.squash,
 		drag = t.drag,
+		shift = if t.shift then table.freeze(t.shift) else nil,
+		hold = t.hold,
+		vary = t.vary,
+		turns = t.turns,
+		influence = t.influence,
+		keep = t.keep,
+		even = t.even,
 	}
 	return table.freeze(out) :: Layer
 end
@@ -111,45 +130,73 @@ end
 
 local STYLES: { [string]: Style } = {
 	-- Auras -----------------------------------------------------------------------------------------------------
-	-- golden glitter drifting round the body under a halo of stars
+	-- torn scraps of gold foil falling round the figure and flashing as they turn over, every 3 s a big one across the
+	-- back, a soft gold light on the ground
 	aura_gold = style({
 		layers = {
 			{
-				at = "head",
-				ring = 0.9,
-				edge = true,
-				texture = "star",
-				rate = 16,
-				life = { 0.6, 1 },
-				speed = 0.1,
-				size = { 0.38, 0 },
+				at = "shell",
+				ring = 1.8,
+				shift = { 0, 0, 1.2 },
+				span = { -0.9, 2.7 },
+				texture = "foil",
+				rate = 6,
+				life = { 1.9, 2.6 },
+				speed = 0.25,
+				size = { 0.66, 0.66 },
+				vary = 0.15,
+				alpha = { 0, 1 },
+				hold = 0.85,
+				light = 0,
+				influence = 0.25,
+				rise = -2.3,
+				drag = 1,
+				turns = 4,
+				spin = 50,
 				locked = true,
 				color = 1,
 			},
 			{
-				at = "shell",
-				ring = 1.5,
-				span = { -2.8, 2.2 },
-				texture = "spark",
-				rate = 20,
-				life = { 1.2, 1.8 },
-				speed = 0.2,
-				size = { 0.32, 0 },
-				rise = 0.5,
-				color = 3,
+				at = "back",
+				shift = { -2.8, 0.2, 0.9 },
+				texture = "foil",
+				rate = 1 / 3,
+				life = { 1.75, 1.75 },
+				speed = 2.7,
+				even = true,
+				dir = "right",
+				spread = 0,
+				size = { 1.45, 1.45 },
+				alpha = { 0, 1 },
+				hold = 0.85,
+				light = 0,
+				influence = 0.25,
+				rise = -1.3,
+				turns = 4,
+				spin = 60,
+				locked = true,
+				keep = true,
+				color = 1,
 			},
 			{
-				at = "core",
+				at = "feet",
+				flat = true,
+				shift = { 0, -0.12, 0 },
 				texture = "glow",
-				rate = 3,
-				life = { 1.2, 1.6 },
-				speed = 0.1,
-				size = { 3, 3.6 },
-				alpha = { 0.75, 1 },
+				rate = 0.5,
+				life = { 2.5, 2.5 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 3.1, 3.4 },
+				alpha = { 0.5, 1 },
+				light = 0.5,
+				influence = 0,
+				locked = true,
 				color = 1,
 			},
 		} :: { any },
-		light = { brightness = 1.4, range = 10, color = 1 },
+		light = { brightness = 0.9, range = 7, color = 1, feet = true },
 	}),
 	-- ice shards hovering round the body, a frosty ring on the ground and a cold mist at the ankles
 	aura_frost = style({
@@ -1922,7 +1969,32 @@ CosmeticStyles.STILL = table.freeze({
 	smoke = "dust",
 	leaf = "leafOne",
 	debris = "dust",
+	foil = "foilOne",
 } :: { [string]: string })
+
+-- How far a turning scrap (`turns` half-turns over its life) flashes from its first colour to its second at `t` (0..1 of
+-- its life): once a half-turn, just past face-on, every other one weaker.
+local FLASH = table.freeze({ from = 0.36, peak = 0.56, to = 0.76, weak = 0.35 })
+function CosmeticStyles.glint(turns: number, t: number): number
+	local n = math.floor(t * turns)
+	local u = t * turns - n
+	local up = (u - FLASH.from) / (FLASH.peak - FLASH.from)
+	local down = (FLASH.to - u) / (FLASH.to - FLASH.peak)
+	return math.max(0, math.min(up, down)) * (if n % 2 == 0 then 1 else FLASH.weak)
+end
+
+-- The same as the moments of a ColorSequence: { t, share of the second colour }, from 0 to 1.
+function CosmeticStyles.glints(turns: number): { { number } }
+	local out = { { 0, 0 } }
+	for n = 0, turns - 1 do
+		for _, u in { FLASH.from, FLASH.peak, FLASH.to } do
+			local t = (n + u) / turns
+			table.insert(out, { t, CosmeticStyles.glint(turns, t) })
+		end
+	end
+	table.insert(out, { 1, 0 })
+	return out
+end
 
 -- How a weapon's glow lives at `t` seconds: its brightness share (0 = dimmest, 1 = brightest) and, for "shift", how far
 -- its colour has gone from the first colour towards the second (0..1; 0 for the others).

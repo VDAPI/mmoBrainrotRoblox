@@ -201,6 +201,7 @@ local DIRECTIONS = {
 	up = Enum.NormalId.Top,
 	down = Enum.NormalId.Bottom,
 	back = Enum.NormalId.Back,
+	right = Enum.NormalId.Right,
 }
 
 -- The texture `key` on an emitter (its uploaded stand-in while it has no id), with its flipbook.
@@ -236,13 +237,17 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	e.Name = name
 	e.Color = colorOf(l.color, c1, c2)
 	e.LightEmission = l.light
-	e.LightInfluence = 1 - l.light
+	e.LightInfluence = l.influence or 1 - l.light
 	e.Rate = l.rate
 	e.Lifetime = NumberRange.new(l.life[1], l.life[2])
-	e.Speed = NumberRange.new(l.speed * 0.5, l.speed)
+	e.Speed = NumberRange.new(if l.even then l.speed else l.speed * 0.5, l.speed)
 	e.SpreadAngle = Vector2.new(l.spread, l.spread)
 	e.EmissionDirection = DIRECTIONS[l.dir] or Enum.NormalId.Top
-	e.Size = NumberSequence.new(l.size[1], l.size[2])
+	local vary = l.vary or 0
+	e.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, l.size[1], vary),
+		NumberSequenceKeypoint.new(1, l.size[2], vary),
+	})
 	if l.flat then
 		e.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
 		e.Transparency = NumberSequence.new({
@@ -251,11 +256,22 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 			NumberSequenceKeypoint.new(1, l.alpha[2]),
 		})
 	else
-		e.Transparency = NumberSequence.new({
+		local fade = {
 			NumberSequenceKeypoint.new(0, math.min(1, l.alpha[1] + 0.4)),
 			NumberSequenceKeypoint.new(0.12, l.alpha[1]),
 			NumberSequenceKeypoint.new(1, l.alpha[2]),
-		})
+		}
+		if l.hold then
+			table.insert(fade, 3, NumberSequenceKeypoint.new(l.hold, l.alpha[1]))
+		end
+		e.Transparency = NumberSequence.new(fade)
+	end
+	if l.turns then
+		local flashes = {}
+		for _, moment in CosmeticStyles.glints(l.turns) do
+			table.insert(flashes, ColorSequenceKeypoint.new(moment[1], c1:Lerp(c2, moment[2])))
+		end
+		e.Color = ColorSequence.new(flashes)
 	end
 	e.Acceleration = Vector3.new(0, l.rise, 0)
 	e.Drag = l.drag or 0
@@ -269,6 +285,9 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	end
 	setTexture(e, l.texture)
 	e:SetAttribute("VaelthornBaseRate", l.rate)
+	if l.keep then
+		e:SetAttribute("OwnRate", true) -- Controllers/SettingsController leaves it alone
+	end
 	return e
 end
 
@@ -293,6 +312,7 @@ end
 local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: BasePart, name: string): BasePart
 	local S = CosmeticStyles
 	local at = l.at
+	local shift = if l.shift then CFrame.new(l.shift[1], l.shift[2], l.shift[3]) else CFrame.identity
 	if at == "core" then
 		return root
 	elseif at == "shell" then
@@ -302,14 +322,14 @@ local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: Bas
 			root,
 			name,
 			Vector3.new(ring * 2, span[2] - span[1], ring * 2),
-			CFrame.new(0, (span[1] + span[2]) / 2, 0)
+			CFrame.new(0, (span[1] + span[2]) / 2, 0) * shift
 		)
 		e.Shape = Enum.ParticleEmitterShape.Cylinder
 		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
 		e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
 		return part
 	elseif at == "back" then
-		return host(root, name, Vector3.new(0.2, 0.2, 0.2), CFrame.new(S.BACK[1], S.BACK[2], S.BACK[3]))
+		return host(root, name, Vector3.new(0.2, 0.2, 0.2), CFrame.new(S.BACK[1], S.BACK[2], S.BACK[3]) * shift)
 	elseif at == "above" then
 		local ring = l.ring or 1.6
 		return host(root, name, Vector3.new(ring * 2, 0.4, ring * 2), CFrame.new(0, S.ABOVE, 0))
@@ -320,9 +340,9 @@ local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: Bas
 	local y = if at == "head" then S.HEAD else S.FEET
 	local ring = l.ring
 	if not ring then
-		return host(root, name, Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, y, 0))
+		return host(root, name, Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, y, 0) * shift)
 	end
-	local part = host(root, name, Vector3.new(ring * 2, 0.1, ring * 2), CFrame.new(0, y, 0))
+	local part = host(root, name, Vector3.new(ring * 2, 0.1, ring * 2), CFrame.new(0, y, 0) * shift)
 	e.Shape = Enum.ParticleEmitterShape.Disc
 	e.ShapeStyle = if l.edge then Enum.ParticleEmitterShapeStyle.Surface else Enum.ParticleEmitterShapeStyle.Volume
 	e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
@@ -373,7 +393,11 @@ local function buildStyle(model: Model, style: CosmeticStyles.Style, c1: Color3,
 		end
 		e.Parent = part
 	end
-	addLight(root, style, c1, c2, name)
+	local lamp = style.light
+	local at = if lamp and lamp.feet
+		then host(root, name, Vector3.one * 0.2, CFrame.new(0, CosmeticStyles.FEET + 0.5, 0))
+		else root
+	addLight(at, style, c1, c2, name)
 end
 
 -- The layers of a style on a character (aura and trail: on its root).

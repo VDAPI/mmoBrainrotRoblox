@@ -359,6 +359,29 @@ local list: { [string]: Texture } = {
 		emission = 0,
 		stand = "leaf",
 	}),
+	-- 2026-12-23 the Golden Aura's torn foil: grey folds and glints in the picture itself; four half-turns, one a scrap,
+	-- played once over a particle's life. Waiting for the upload (docs/ANIMACJE.md §8)
+	foil = t({
+		id = "",
+		file = "foil.png",
+		w = 1024,
+		h = 1024,
+		kind = "particle",
+		grid = "8x8",
+		frames = 64,
+		mode = "oneShot",
+		emission = 0,
+		stand = "iceShard",
+	}),
+	foilOne = t({
+		id = "",
+		file = "foil_one.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "iceShard",
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -401,6 +424,8 @@ local ORDER = {
 	"leafOne",
 	"flame",
 	"laurel",
+	"foil",
+	"foilOne",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

@@ -7,6 +7,8 @@
 --     ones behind it), born where the layer's particles are (round the body, over the head, at the feet, in the
 --     weapon), moving, rising, turning, growing or shrinking and fading as they do; a flipbook texture (fire, smoke,
 --     leaves) shows a single image of it (CosmeticStyles.STILL);
+--   * a scrap of foil (`turns`): a decal cannot play its flipbook, so the square itself narrows and widens as the scrap
+--     turns over and flashes at the same moments as in the world;
 --   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
 --   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
 --     there, the older the farther back;
@@ -48,6 +50,8 @@ type Mote = {
 	drag: number,
 	tint: Color3, -- its colour at birth
 	fade: Color3?, -- its colour at the end (an emitter with a second colour), nil: it keeps the first
+	hold: number?, -- the share of its life before it starts to fade
+	turns: number?, -- a flat scrap's half-turns over its life: `fade` is then the colour it flashes in
 }
 
 type Disc = {
@@ -85,6 +89,7 @@ local MAX_MOTES = 220 -- motes alive at once in the preview
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
 local FEET = 3 -- studs from the root's centre down to the soles
 local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
+local HALF = math.log(2) -- ParticleEmitter.Drag: the speed halves `drag` times a second
 
 -- The image a decal shows for a texture key: its single image when it is a flipbook (CosmeticStyles.STILL), the
 -- uploaded stand-in while it has no id, a soft glow for a flipbook that has no single image.
@@ -252,6 +257,7 @@ function PreviewFx.start(
 		m.roll = rng:NextNumber(0, math.pi * 2)
 		m.turn = math.rad(turn or 0) * (if rng:NextNumber() < 0.5 then -1 else 1) * rng:NextNumber(0.3, 1)
 		m.drag = drag or 0
+		m.hold, m.turns = nil, nil
 		return m
 	end
 
@@ -429,7 +435,13 @@ function PreviewFx.start(
 		if l.dir == "any" or l.spread >= 180 then
 			return within(Vector3.yAxis, math.pi)
 		end
-		local axis = DIRS[l.dir] or (if l.dir == "back" then -root.CFrame.LookVector else Vector3.yAxis)
+		local axis = DIRS[l.dir]
+			or (
+				if l.dir == "back"
+					then -root.CFrame.LookVector
+					elseif l.dir == "right" then root.CFrame.RightVector
+					else Vector3.yAxis
+			)
 		return within(axis, math.rad(l.spread))
 	end
 
@@ -441,7 +453,7 @@ function PreviewFx.start(
 		local cf = root.CFrame
 		local at: Vector3
 		local vel: Vector3
-		local speed = rng:NextNumber(l.speed * 0.5, l.speed)
+		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
 			at, vel = place, direction(l, root) * speed
 		elseif l.at == "shell" then
@@ -491,11 +503,19 @@ function PreviewFx.start(
 			)
 			vel = direction(l, root) * speed
 		end
+		local shift = l.shift
+		if shift then
+			at += cf:VectorToWorldSpace(Vector3.new(shift[1], shift[2], shift[3]))
+		end
 		local life = rng:NextNumber(l.life[1], l.life[2])
 		local c1 = if l.color == 2 then source.c2 else source.c1
 		if l.flat then
 			-- lying on the ground (just over it, a little higher every one so they never flicker into each other)
-			at = Vector3.new(at.X, cf.Position.Y + S.FEET + 0.03 + rng:NextNumber(0, 0.03), at.Z)
+			at = Vector3.new(
+				at.X,
+				cf.Position.Y + S.FEET + (if shift then shift[2] else 0) + 0.03 + rng:NextNumber(0, 0.03),
+				at.Z
+			)
 			disc(
 				at,
 				CosmeticStyles.STILL[l.texture] or l.texture,
@@ -509,6 +529,8 @@ function PreviewFx.start(
 			return
 		end
 		local accel = Vector3.new(0, l.rise, 0)
+		local vary = l.vary or 0
+		local grow = rng:NextNumber(-vary, vary)
 		local m = emit(
 			l.texture,
 			c1,
@@ -517,12 +539,15 @@ function PreviewFx.start(
 			vel,
 			accel,
 			life,
-			l.size,
+			if l.vary then { l.size[1] + grow, l.size[2] + grow } else l.size,
 			l.alpha,
-			if l.color == 3 then source.c2 else nil,
+			if l.color == 3 or l.turns then source.c2 else nil,
 			l.spin,
 			l.drag
 		)
+		if m then
+			m.hold, m.turns = l.hold, l.turns
+		end
 		if m and age and age > 0 then
 			m.born = clock - math.min(age, m.life * 0.9)
 			m.vel += accel * age
@@ -581,25 +606,28 @@ function PreviewFx.start(
 			else
 				m.vel += m.accel * dt
 				if m.drag > 0 then
-					m.vel *= math.max(0, 1 - m.drag * dt)
+					m.vel *= math.max(0, 1 - m.drag * HALF * dt)
 				end
 				m.pos += m.vel * dt
 				m.roll += m.turn * dt
-				local size, alpha = PreviewFxPlan.look(m.size, m.alpha, t)
+				local size, alpha = PreviewFxPlan.look(m.size, m.alpha, t, m.hold)
 				local sz = math.max(0.01, size)
-				m.part.Size = Vector3.new(sz, sz, THIN)
+				local turns = m.turns
+				local wide = if turns then sz * PreviewFxPlan.turned(turns, t) else sz
+				m.part.Size = Vector3.new(wide, sz, THIN)
+				local mix = if turns then CosmeticStyles.glint(turns, t) else t
 				m.part.CFrame = CFrame.lookAt(m.pos, eye) * CFrame.Angles(0, 0, m.roll)
 				local fade = m.fade
 				local decal = m.decal
 				if decal then
 					decal.Transparency = alpha
 					if fade then
-						decal.Color3 = m.tint:Lerp(fade, t)
+						decal.Color3 = m.tint:Lerp(fade, mix)
 					end
 				else
 					m.part.Transparency = alpha
 					if fade then
-						m.part.Color = m.tint:Lerp(fade, t)
+						m.part.Color = m.tint:Lerp(fade, mix)
 					end
 				end
 			end
