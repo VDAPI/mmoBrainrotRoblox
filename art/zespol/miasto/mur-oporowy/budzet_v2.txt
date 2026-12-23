@@ -1,0 +1,6 @@
+v2_niski_22: 447 tris (limit 450), 8 meshes, box x -11.000..11.000 y -1.986..1.550 z -1.500..8.000
+v2_sredni_22: 611 tris (limit 650), 8 meshes, box x -11.000..11.000 y -2.213..1.550 z -1.500..12.000
+v2_wysoki_22: 898 tris (limit 900), 8 meshes, box x -11.000..11.000 y -2.265..1.550 z -1.500..18.000
+v2_niski_9: 224 tris (limit 225), 7 meshes, box x -4.500..4.500 y -1.877..1.550 z -1.500..8.000
+v2_sredni_9: 316 tris (limit 325), 7 meshes, box x -4.500..4.500 y -2.176..1.550 z -1.500..12.000
+v2_wysoki_9: 437 tris (limit 450), 7 meshes, box x -4.500..4.500 y -2.258..1.550 z -1.500..18.000
