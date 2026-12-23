@@ -373,7 +373,7 @@ return {
 		{ 696, -278, 21.5174, false, "Ground" },
 		{ 703, -196, 20.4870, false, "Rock" },
 		{ 710, -114, 21.5726, false, "Ground" },
-		{ 696, -32, 20.9551, false, "LeafyGrass" },
+		{ 696, -32, 20.5961, false, "LeafyGrass" },
 		{ 703, 50, 20.6618, false, "Ground" },
 		{ 710, 132, 20.2994, false, "Ground" },
 		{ 696, 214, 8.9859, false, "LeafyGrass" },

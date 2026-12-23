@@ -175,18 +175,6 @@ local GEO: { [string]: Geo } = {
 	world_cave_cliff_01 = require("@self/Models/world_cave_cliff_01") :: any,
 	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
 	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
-	-- prepared: wolf_den
-	world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any,
-	-- prepared: bear_ravine
-	world_bear_ravine_01 = require("@self/Models/world_bear_ravine_01") :: any,
-	-- prepared: toad_mire
-	world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any,
-	-- prepared: crow_field
-	world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any,
-	-- prepared: old_oakwood
-	world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any,
-	-- prepared: rabbit_glade
-	world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1263,7 +1251,7 @@ table.insert(PLACEMENTS, {
 	sites = { "waystation" },
 })
 
--- 2026-12-23: wired before the owner's rating (`prepared`, docs/zespol/swiat/PLAN.md "Przygotowane"): each model's
+-- 2026-12-23: wired before the owner's rating (`prepared`, docs/zespol/swiat/PRZYGOTOWANE.md): each model's
 -- geometry and placement between its own marks, one commit each, so any of them can be dropped alone.
 
 -- prepared: wiszacy-most
@@ -1385,9 +1373,8 @@ table.insert(PLACEMENTS, {
 })
 -- (end stara-sztolnia)
 
--- Prepared, not rated by the owner yet (`prepared`): one block per model, each its own commit.
-
--- prepared: wolf_den
+-- prepared: wilcze-legowisko
+GEO.world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any
 -- The Wolves' Lair on the southern knoll of the Wolf Hills (site wolfTor), the bowl's gate north towards the merchant
 -- road. Not the Wolf Den of the Gloomwood (cave_cliff): that one is a hideout's mouth. The generator's den 3 and the
 -- trail through it give way (Logic/MeadowsGen).
@@ -1414,8 +1401,10 @@ table.insert(PLACEMENTS, {
 		door = { 0, -66 },
 	},
 })
+-- (end wilcze-legowisko)
 
--- prepared: bear_ravine
+-- prepared: matecznik-niedzwiedzi
+GEO.world_bear_ravine_01 = require("@self/Models/world_bear_ravine_01") :: any
 -- The Bears' Ravine in the bowl under the plateau (site waterfall), the merchant road's end through its way in to the
 -- Moss Cave's mouth (Data/Areas caves meadows_cave), which its mossy arch frames. Stands for the generated waterfall;
 -- the upper brook ends in the ground behind the cliffs (the model's fall springs from its own crown).
@@ -1456,8 +1445,10 @@ table.insert(PLACEMENTS, {
 		door = { 4, -66 },
 	},
 })
+-- (end matecznik-niedzwiedzi)
 
--- prepared: toad_mire
+-- prepared: ropuszy-mokradel
+GEO.world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any
 -- The Toads' Mire south-east of Toad Pond (site toadHall), its way in west towards the ground's arrival (-456, 632). Its
 -- own horseshoe pond stands at the lake's level; the lake, its fishing spots and the Fisher's Haven stay as they are.
 table.insert(PLACEMENTS, {
@@ -1484,8 +1475,10 @@ table.insert(PLACEMENTS, {
 		door = { 0, -66 },
 	},
 })
+-- (end ropuszy-mokradel)
 
--- prepared: crow_field
+-- prepared: krucze-pole
+GEO.world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any
 -- The Crows' Field south of the burnt mill (site crowOak), its gate west towards the forest road and the ground's arrival
 -- (-110, 24). Stands for the generator's field round it (with its old scarecrow); the mill and the other fields stay.
 table.insert(PLACEMENTS, {
@@ -1510,8 +1503,10 @@ table.insert(PLACEMENTS, {
 		door = { 0, -70 },
 	},
 })
+-- (end krucze-pole)
 
--- prepared: old_oakwood
+-- prepared: debowy-las
+GEO.world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any
 -- The Old Oakwood on the boars' wallow (site wallow), its gate south-east towards the forest path. Stands for the
 -- generator's wallow, a fallen tree, its rocks and the rooted earth in its outline.
 table.insert(PLACEMENTS, {
@@ -1536,8 +1531,10 @@ table.insert(PLACEMENTS, {
 		door = { 0, -66 },
 	},
 })
+-- (end debowy-las)
 
--- prepared: rabbit_glade
+-- prepared: polana-krolikow
+GEO.world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any
 -- The Rabbits' Glade south of the merchant road (site rabbitHill), its gate north towards the road and the ground's
 -- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
 table.insert(PLACEMENTS, {
@@ -1562,6 +1559,179 @@ table.insert(PLACEMENTS, {
 		door = { 0, -66 },
 	},
 })
+-- (end polana-krolikow)
+
+-- prepared: klify-nietoperzy
+-- Klify Nietoperzy (Duskwood, the bats' ground on the Blood Cliffs' plateau): the bowl's middle, the arch towards the
+-- main road south-west (Data/Areas/duskwood: its own road branch; the Black Stream's head moved out of its corner).
+GEO.world_bat_cliffs_01 = require("@self/Models/world_bat_cliffs_01") :: any
+table.insert(PLACEMENTS, {
+	id = "bat_cliffs",
+	model = "world_bat_cliffs_01",
+	prepared = true,
+	map = "duskwood",
+	role = "camp",
+	at = { x = 738, z = -120 },
+	rot = 160,
+	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
+	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
+	pads = {},
+	clear = 88,
+	persistent = false,
+	sites = { "batCliffs" },
+	camp = {
+		area = "duskwood_bloodcliffs",
+		kind = "bloodBat",
+		plaza = { { 0, -6, 16 } },
+		gate = { 0, -46 },
+		door = { 0, -66 },
+	},
+})
+-- (end klify-nietoperzy)
+
+-- prepared: gawra-czarnych
+-- Gawra Czarnych Niedźwiedzi (Duskwood, the blind end of Bear Hollow's gorge): the floor's middle, the way in towards
+-- the lost camp north-east; stands for the generator's three root-plate dens (the fallen giant's bridge stays).
+GEO.world_bear_hollow_01 = require("@self/Models/world_bear_hollow_01") :: any
+table.insert(PLACEMENTS, {
+	id = "bear_hollow",
+	model = "world_bear_hollow_01",
+	prepared = true,
+	map = "duskwood",
+	role = "camp",
+	at = { x = -736, z = 745.6 },
+	rot = 301.5,
+	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
+	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = 0 },
+	pads = {},
+	clear = 88,
+	persistent = false,
+	sites = { "bearHollow" },
+	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },
+	camp = {
+		area = "duskwood_bearhollow",
+		kind = "blackBear",
+		plaza = { { -2, -26, 14 } },
+		gate = { 0, -48 },
+		door = { 0, -66 },
+	},
+})
+-- (end gawra-czarnych)
+
+-- prepared: zgnily-gaj
+-- Zgniły Gaj (Duskwood, the ghouls' and rotten ents' ground south of the Elder Tree): the grove's floor, its arches to
+-- the north. No generated build stands there; the burrows and craters of Logic/DuskwoodGen/Heart stay on the way.
+GEO.world_rotting_grove_01 = require("@self/Models/world_rotting_grove_01") :: any
+table.insert(PLACEMENTS, {
+	id = "rotting_grove",
+	model = "world_rotting_grove_01",
+	prepared = true,
+	map = "duskwood",
+	role = "camp",
+	at = { x = 205, z = 622 },
+	rot = 15,
+	-- on its flat (Data/Terrain/duskwood, the open world only)
+	ground = { samples = { { 0, -18 }, { 0, -48 }, { 0, 0 } }, sink = 0 },
+	pads = {},
+	clear = 88,
+	persistent = false,
+	sites = { "rottingGrove" },
+	camp = {
+		area = "duskwood_heart",
+		kind = "rotEnt",
+		plaza = { { 0, -19, 14 } },
+		gate = { 0, -46 },
+		door = { 0, -66 },
+	},
+})
+-- (end zgnily-gaj)
+
+-- prepared: gniazda-skorpionow
+-- Gniazda Skorpionów (Ashen, the Scorpion Dunes' western valley): the bowl's middle at the sand, the way in to the
+-- north (its road branch from the dunes' road). The generator's broken columns there (Dunes_column_1) give way to its
+-- avoid circle.
+GEO.world_scorpion_nests_01 = require("@self/Models/world_scorpion_nests_01") :: any
+table.insert(PLACEMENTS, {
+	id = "scorpion_nests",
+	model = "world_scorpion_nests_01",
+	prepared = true,
+	map = "ashen",
+	role = "camp",
+	at = { x = 404, z = 492 },
+	rot = 0,
+	-- on its flat (Data/Terrain/ashen, the open world only)
+	ground = { samples = { { 0, -20 }, { -12, -20 }, { 12, -20 }, { 0, -46 }, { 0, 8 } }, sink = 0 },
+	pads = {},
+	clear = 86,
+	persistent = false,
+	sites = { "dunesNests" },
+	camp = {
+		area = "ashen_dunes",
+		kind = "desertScorpion",
+		plaza = { { 0, -20, 15 } },
+		gate = { 0, -46 },
+		door = { 0, -70 },
+	},
+})
+-- (end gniazda-skorpionow)
+
+-- prepared: leze-bazyliszka
+-- Leże Bazyliszka (Ashen, the Ash Road's basilisks north of the Avenue of Kings): the basin's floor, the way in to the
+-- south (its road from the old royal road); stands for the generator's den and the stone beasts round it.
+GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: any
+table.insert(PLACEMENTS, {
+	id = "basilisk_lair",
+	model = "world_basilisk_lair_01",
+	prepared = true,
+	map = "ashen",
+	role = "camp",
+	at = { x = 118, z = -246 },
+	rot = 203,
+	-- on its flat (Data/Terrain/ashen, the open world only: over the old pit and a cold crack)
+	ground = { samples = { { 0, -45 }, { -40, -20 }, { 40, -20 }, { -30, 30 }, { 30, 35 } }, sink = 0 },
+	pads = {},
+	clear = 78,
+	persistent = false,
+	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
+	sites = { "basiliskDen", "basiliskJaw" },
+	camp = {
+		area = "ashen_ashroad",
+		kind = "basilisk",
+		plaza = { { 0, -12, 16 } },
+		gate = { 0, -47 },
+		door = { 0, -70 },
+	},
+})
+-- (end leze-bazyliszka)
+
+-- prepared: rowniny-salamander
+-- Równiny Salamander (Ashen, the Salamander Flats): the plain's level, the way in to the north (its spur from the town's
+-- road); no named build stood here, only the generator's random grounds.
+GEO.world_salamander_springs_01 = require("@self/Models/world_salamander_springs_01") :: any
+table.insert(PLACEMENTS, {
+	id = "salamander_springs",
+	model = "world_salamander_springs_01",
+	prepared = true,
+	map = "ashen",
+	role = "camp",
+	at = { x = -616, z = 180 },
+	rot = 12,
+	-- on its flat (Data/Terrain/ashen, the open world only: over a cold crack); the plaza's plates lie 0.16 over it
+	ground = { samples = { { 0, 0 }, { 0, -40 }, { -50, -45 }, { 50, -45 }, { -50, 45 }, { 50, 45 } }, sink = 0.05 },
+	pads = {},
+	clear = 92,
+	persistent = false,
+	replacesBuilds = {},
+	sites = { "salamanderSprings" },
+	camp = {
+		area = "ashen_flats",
+		kind = "salamander",
+		plaza = { { 0, -30, 13 } },
+		gate = { 0, -56 },
+		door = { 0, -70 },
+	},
+})
+-- (end rowniny-salamander)
 
 return table.freeze({
 	placements = PLACEMENTS,

@@ -1,0 +1,11 @@
+CO WGRAĆ (przygotowane 2026-12-23, przed oceną: Leże Bazyliszka)
+
+Import 3D w Studio, dopiero po ocenie modelu (plik przenieść wtedy do do_importu/):
+  world_basilisk_lair_01.glb    Leże Bazyliszka (Spalone Pustkowia, Szlak Popiołu): podkowa bazaltowych kolumn,
+                                skalna głowa węża z otwartą paszczą, spirala na punkt widokowy, tarasy, gniazdo
+                                z jajami, skamieniali podróżni i zwierzęta, kominy siarkowe; 26 193 trójkąty,
+                                39 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje stara jama z generatora (skałki,
+wylinka, trzy skamieniałe woły) na wyrównanym gruncie. Teren zmienia się z plikiem i bez: plac na poziomie 1.4, droga od
+starej drogi królewskiej. Cel zadania z lustrem stoi przed paszczą węża. Bazyliszki stoją na placu.

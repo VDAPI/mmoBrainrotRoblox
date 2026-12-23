@@ -376,6 +376,58 @@ Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie �
   hali. Na zachodni balkon pomostu trzeba przeskoczyć stojący wózek. Koło się nie kręci (tak jest w projekcie).
 <!-- (koniec stara-sztolnia) -->
 
+### Przygotowane przed oceną właściciela (2026-12-23)
+
+Modele podpięte na gałęzi, każdy w osobnym commicie „swiat (prepared)”: do gry wchodzą dopiero po ocenie. Ich pliki GLB
+i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/`.
+
+<!-- prepared: klify-nietoperzy -->
+- **Klify Nietoperzy** (`world_bat_cliffs_01`, Mroczna Puszcza, Krwawe Urwiska): (738, -120), obrót 160, poziom 21 na
+  płaskim placu tylko w otwartym świecie. Nie zastępuje żadnej budowli (nawis z gniazdami przy (616, -40) zostaje);
+  grupa nietoperzy stoi w niecce. Źródło Czarnego Strumienia przesunięte na (672, -200), nowa odnoga drogi od traktu
+  (696, 0) do łuku bramy. Półka na wschodniej ścianie wchodzi rampami 9 / 18 / 27 na punkt widokowy.
+<!-- (end klify-nietoperzy) -->
+
+<!-- prepared: gawra-czarnych -->
+- **Gawra Czarnych Niedźwiedzi** (`world_bear_hollow_01`, Mroczna Puszcza, Niedźwiedzi Jar): (-736, 745.6), obrót 301.5,
+  poziom -7.8, ślepy koniec wąwozu. Zastępuje trzy małe legowiska z generatora (`BearDen_1..3`); powalony olbrzym przy
+  pszczelarzu i obóz zaginionych zostają. Dno wyrównane tylko w otwartym świecie, zewnętrzne skarpy modelu wchodzą
+  w zbocza. Siedem ziemnych ramp prowadzi na półki i na pień, drabina na ambonę jest do wspinania. Drogi nie ma:
+  dojście dnem wąwozu od obozu zaginionych.
+<!-- (end gawra-czarnych) -->
+
+<!-- prepared: zgnily-gaj -->
+- **Zgniły Gaj** (`world_rotting_grove_01`, Mroczna Puszcza, Serce Lasu): (205, 622), obrót 15, poziom 7.8 na płaskim
+  placu tylko w otwartym świecie. Nie zastępuje żadnej budowli; nory ghuli (też `GhoulBurrow_3`, cel zadania) i kratery
+  zostają. Nowa wąska ścieżka (22, 488) → (60, 470) → (150, 500) → (188, 558) omija krater. Ziemne rampy na półki, dalej
+  huby co ok. 3 studa zwykłym skokiem na wielki pniak i na drzewo po prawej. Staw żywicy tylko do oglądania.
+<!-- (end zgnily-gaj) -->
+
+<!-- prepared: gniazda-skorpionow -->
+- **Gniazda Skorpionów** (`world_scorpion_nests_01`, Spalone Pustkowia, Wydmy Skorpionów): (404, 492), obrót 0, poziom 10
+  w zachodniej dolinie wydm, wyrównanej tylko w otwartym świecie. Złamane kolumny (`Dunes_column_1`) ustępują przed kręgiem
+  modelu; małe nory przy Spalonych Ruinach i na wydmach zostają. Droga od końca drogi na wydmy (420, 360) do wejścia.
+  Pancerz jest pusty: przechodzi się między kleszczami i wchodzi pod grzbiet do lęgu. Liczba potworów bez zmian (8 stad),
+  ale trzy patrole wylosowały mumie zamiast skorpionów, więc kontrakt na mumie rośnie z 15 do 31.
+<!-- (end gniazda-skorpionow) -->
+
+<!-- prepared: leze-bazyliszka -->
+- **Leże Bazyliszka** (`world_basilisk_lair_01`, Spalone Pustkowia, Szlak Popiołu): (118, -246), obrót 203, poziom 1.4 na
+  miejscu starej jamy (jama i zimna szczelina zasypane tylko w otwartym świecie). Zastępuje build `basiliskDen` i trzy
+  skamieniałe woły wokół niego. Miejsce `basiliskDen` i krąg (78) przesunięte, kotwica `ash_basilisk_den` stoi przed paszczą
+  (114.9, -253.4), lustro patrzy w paszczę (`basiliskJaw`). Droga od starej drogi królewskiej (166.8, -131) do wejścia.
+  Lewym ramieniem wchodzi się rampą na punkt widokowy (18), prawe tarasy to skoki po 3.4.
+<!-- (end leze-bazyliszka) -->
+
+<!-- prepared: rowniny-salamander -->
+- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-616, 180), obrót 12, na
+  wyrównanej równinie nad zimną szczeliną (tylko otwarty świat). Nie zastępuje żadnego nazwanego buildu. Miejsce
+  `salamanderSprings`, krąg 90, odnoga od drogi miasta (-637, 81) - (-631, 111). Baseny są pełne do tafli, po której się
+  brodzi, brzegi 0.6 wyżej; bazaltowe schody to pochyłe rampy aż na najwyższy basen (39.5). W wąskich szczelinach za
+  schodami leżą niewidoczne podłogi, żeby nikt tam nie utknął. Dwie grupy salamander stoją na placu, węzły zbierania
+  przesunęły się poza krąg.
+<!-- (end rowniny-salamander) -->
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z

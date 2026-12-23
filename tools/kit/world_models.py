@@ -4256,7 +4256,7 @@ def near_path(points, margin):
     return f
 
 
-# prepared: wolf_den
+# prepared: wilcze-legowisko
 # Szepczące Łąki, the Wolves' Lair (meadows_wolfhills, 3-7): a tor of leaning fins on the southern knoll of the Wolf Hills,
 # three dens under tilted slabs, the Howling Rock reached by a natural ramp of rock beds, the spring and its pool, the lone
 # pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
@@ -4297,9 +4297,10 @@ PREPARED['world_wolf_den_01'] = {
     'shadowless': ['legowisko_woda', 'legowisko_woda2', 'legowisko_woda3', 'legowisko_oko', 'legowisko_slad'],
     'collide_fn': wolf_collision,
 }
+# (end wilcze-legowisko)
 
 
-# prepared: bear_ravine
+# prepared: matecznik-niedzwiedzi
 # Szepczące Łąki, the Bears' Ravine (meadows_bearridge, 16-20): grey cliffs in a horseshoe round the green bowl, the
 # waterfall, the bears' den under its overhang, the mossy arch over the Moss Cave's real mouth, the honey oak, clawed
 # trunks, the fallen spruce over the stream. The origin is the bowl's floor, the way in at -Y. Its own floor and water stay
@@ -4345,8 +4346,9 @@ PREPARED['world_bear_ravine_01'] = {
                light((31.0, -13.0, 8.5), 12, 0.8, '#FFC060', lamp=False)],
     'collide_fn': bear_collision,
 }
+# (end matecznik-niedzwiedzi)
 
-# prepared: toad_mire
+# prepared: ropuszy-mokradel
 # Szepczące Łąki, the Toads' Mire (meadows_toadmire, 4-8): the horseshoe pond round the toads' trodden island, the hollow
 # stump with the Toad King's hall in it, its roots and the bracket steps up to its broken rim, the giant lily pads to jump
 # on, the crooked boardwalk, four willows, the giant toadstools at the way in, the toad catcher's punt. The origin is the
@@ -4426,8 +4428,9 @@ PREPARED['world_toad_mire_01'] = {
         light((2.0, 32.0, 5.5), 16, 1.0, '#8FF0C4', lamp=False)],
     'collide_fn': toad_collision,
 }
+# (end ropuszy-mokradel)
 
-# prepared: crow_field
+# prepared: krucze-pole
 # Szepczące Łąki, the Crows' Field (meadows_crowfield, 8-12): the gone-wild grain and its leaning fences, the giant dead
 # oak on its rock with the ramp up to it, the nests full of stolen shiny things, the ruined round tower with the shelf
 # winding once round it up to its floor, the crags behind, five slouching scarecrows, the cart, the gate of two stone
@@ -4489,8 +4492,9 @@ PREPARED['world_crow_field_01'] = {
                                                       (-45.2, 11.4, 19.9))],
     'collide_fn': crow_collision,
 }
+# (end krucze-pole)
 
-# prepared: old_oakwood
+# prepared: debowy-las
 # Szepczące Łąki, the Old Oakwood (meadows_oldforest, 6-11): the Grandfather Oak with the arch through its trunk and the
 # brackets up its flank to the owl's hole, the horseshoe of seven mossy knolls walked all along their tops (roots, earth
 # ridges, a log over the outflow), the boars' wallow with its brook, their den under the torn-up root plate, the
@@ -4571,8 +4575,9 @@ PREPARED['world_old_oakwood_01'] = {
     'lights': [light((17.2, -59.6, 1.7), 16, 1.2, '#FF9E4D')],
     'collide_fn': dab_collision,
 }
+# (end debowy-las)
 
-# prepared: rabbit_glade
+# prepared: polana-krolikow
 # Szepczące Łąki, the Rabbits' Glade (meadows_rabbitfields, 1-4, the game's first hunting ground): the burrow hill with its
 # path winding twice round it up to the cherry on the crest, the great burrow at its foot open to walk in, the plundered
 # garden with the gaps in its fence, the spring and its brook with stepping stones, the forgotten picnic, three lesser
@@ -4716,6 +4721,7 @@ PREPARED['world_rabbit_glade_01'] = {
     'lights': [light((5.5, 1.5, 1.6), 18, 1.4, '#FFAD5C')],
     'collide_fn': krolik_collision,
 }
+# (end polana-krolikow)
 
 
 # prepared: wiszacy-most
@@ -5363,6 +5369,724 @@ PREPARED['world_old_adit_01'] = {
     'collide_fn': adit_collision,
 }
 # (end stara-sztolnia)
+
+
+def solid_spans(tree, x, y, gap):
+    """The solid stretches (bottom, top) of a mesh on the vertical line at (x, y), highest first: the faces met on the
+    way down, a top opening and an underside closing it; a stretch nothing closes stands on the ground (bottom None);
+    stretches less than `gap` apart are one (a burrow's niche, a crack)."""
+    z, depth, top, out = 200.0, 0, None, []
+    while True:
+        co, normal, _, _ = tree.ray_cast(Vector((x, y, z)), Vector((0, 0, -1)))
+        if co is None:
+            break
+        if normal.z > 0:
+            if depth == 0:
+                top = co.z
+            depth += 1
+        elif depth > 0:
+            depth -= 1
+            if depth == 0:
+                out.append((co.z, top))
+        z = co.z - 0.01
+    if depth > 0:
+        out.append((None, top))
+    joined = []
+    for low, high in out:
+        if joined and joined[-1][0] is not None and joined[-1][0] - high < gap:
+            joined[-1] = (low, joined[-1][1])
+        else:
+            joined.append((low, high))
+    return joined
+
+
+def mesh_solids(objs, opts):
+    """Boxes filling the named meshes: over a grid of `step` studs each cell takes the spans most of its nine sample
+    lines agree on (columns from `foot` up, and stretches that hang over `head` studs of free room from their
+    underside), equal neighbours joined into rectangles (within `tol` of each other where a player gets, up to `reach`
+    studs; 5 above it). `keep_out` (x, y): cells left to the caller's own shapes (a path); `level` (x, y) -> a height or
+    None: the ground beside a path no higher than that; `solids`: the caller's walked tops { (x, y) -> height or None }
+    for the pits: a cell a player could drop into and not jump out of (over `climb` studs down on every side) is filled
+    up to `climb` under its lowest way out (`over`: a mesh over a walked top counts, a cliff standing in a basin)."""
+    from mathutils.bvhtree import BVHTree
+    trees = []
+    for ob in objs:
+        if any(ob.name.startswith(n) for n in opts['names']):
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+            trees.append(BVHTree.FromBMesh(bm))
+            bm.free()
+    step, head, foot = opts.get('step', 3.0), opts.get('head', 7.0), opts.get('foot', -1.0)
+    reach, tol = opts.get('reach', 22.0), opts.get('tol', 1.2)
+    n = int(math.ceil(opts.get('half', 81.0) / step))
+    keep, level, walked = opts.get('keep_out'), opts.get('level'), opts.get('solids')
+    ground, hanging = {}, {}
+    for i in range(-n, n):
+        for j in range(-n, n):
+            cx, cy = (i + 0.5) * step, (j + 0.5) * step
+            if keep and keep(cx, cy):
+                continue
+            columns, slabs = [], []
+            for dx in (-0.33, 0.0, 0.33):
+                for dy in (-0.33, 0.0, 0.33):
+                    column, slab = None, None
+                    for t in trees:
+                        for low, high in solid_spans(t, cx + dx * step, cy + dy * step, opts.get('gap', 5.0)):
+                            if low is None or low < head:
+                                column = high if column is None else max(column, high)
+                            elif slab is None or low < slab[0]:
+                                slab = (low, high)
+                    if column is not None and column > opts.get('zmin', 0.8):
+                        columns.append(column)
+                    if slab is not None and (column is None or slab[0] > column):
+                        slabs.append(slab)
+            if len(columns) >= 5:
+                top = sorted(columns)[len(columns) // 2]
+                lim = level(cx, cy) if level else None
+                top = top if lim is None else min(top, lim)
+                if top > opts.get('zmin', 0.8):
+                    ground[i, j] = top
+            if len(slabs) >= 5:
+                hanging[i, j] = (sorted(s[0] for s in slabs)[len(slabs) // 2], sorted(s[1] for s in slabs)[len(slabs) // 2])
+    climb = opts.get('climb', 5.5)
+    if climb:
+        import heapq
+        level_of = {}
+        for i in range(-n - 1, n + 1):
+            for j in range(-n - 1, n + 1):
+                h = ground.get((i, j), 0.0)
+                own = walked((i + 0.5) * step, (j + 0.5) * step) if walked else None
+                level_of[i, j] = h if own is None else max(h, own) if opts.get('over') else own
+        out = {}
+        heap = [(level_of[c], c) for c in level_of if c[0] in (-n - 1, n) or c[1] in (-n - 1, n)]
+        heapq.heapify(heap)
+        while heap:
+            h, c = heapq.heappop(heap)
+            if c in out:
+                continue
+            out[c] = h
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (c[0] + d[0], c[1] + d[1])
+                if q in level_of and q not in out:
+                    heapq.heappush(heap, (max(level_of[q], h - climb), q))
+        filled = 0
+        for c, h in out.items():
+            if h > level_of[c] + 0.5 and not (keep and keep((c[0] + 0.5) * step, (c[1] + 0.5) * step)):
+                ground[c] = h
+                filled += 1
+        print('PITS filled', filled)
+    boxes = []
+
+    def join(cells, near, make):
+        left = set(cells)
+        for c in sorted(cells):
+            if c not in left:
+                continue
+            w = 1
+            while (c[0] + w, c[1]) in left and near(cells[c], cells[c[0] + w, c[1]]):
+                w += 1
+            h = 1
+            while all((c[0] + k, c[1] + h) in left and near(cells[c], cells[c[0] + k, c[1] + h]) for k in range(w)):
+                h += 1
+            rect = [(c[0] + k, c[1] + m) for k in range(w) for m in range(h)]
+            left -= set(rect)
+            z = make([cells[q] for q in rect])
+            boxes.append(box((c[0] * step, (c[0] + w) * step), (c[1] * step, (c[1] + h) * step),
+                             (round(z[0], 1), round(z[1], 1))))
+
+    def allowed(top):
+        return tol if top < reach else 5.0
+    join(ground, lambda a, b: abs(a - b) < allowed(min(a, b)),
+         lambda t: (foot, min(t) if min(t) < reach else sum(t) / len(t)))
+    join(hanging, lambda a, b: abs(a[0] - b[0]) < 2.5 and abs(a[1] - b[1]) < 6.0,
+         lambda t: (sum(q[0] for q in t) / len(t), sum(q[1] for q in t) / len(t)))
+    print('SOLIDS', len(ground), 'cells', len(hanging), 'hanging,', len(boxes), 'boxes')
+    return boxes
+
+
+def path_height(paths, extra=0.0):
+    """(x, y) -> the walked height of the climbing paths [(half width, points)] there, None off them."""
+    def f(x, y):
+        best = None
+        for half, pts in paths:
+            for a, b in zip(pts, pts[1:]):
+                d = seg_dist(x, y, a, b)
+                if d <= half + extra and (best is None or d < best[0]):
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+                    best = (d, a[2] + (b[2] - a[2]) * t)
+        return best and best[1]
+    return f
+
+
+def path_shapes(paths):
+    """The climbing paths [(half width, points)] as wedges with a round landing at every inner point and at the ends
+    that stand over the ground."""
+    out = []
+    for half, pts in paths:
+        for a, b in zip(pts, pts[1:]):
+            out.append(ramp_between(a, b, half, a[2], b[2], -1.0))
+        for p in pts:
+            if p[2] > 1.0:
+                out.append(cyl((p[0], p[1]), half, (-1.0, round(p[2], 1))))
+    return out
+
+
+def path_level(paths, margin=0.6, step=3.0):
+    """(x, y) -> how high a grid cell of `step` studs there may stand under and beside the climbing paths: a hair under
+    the lowest walked height over the cell (no slot is left between a path's wedge and its bank), None off them."""
+    near = path_height(paths, margin)
+
+    def f(x, y):
+        z = [near(x + dx * step / 2, y + dy * step / 2) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        z = [q for q in z if q is not None]
+        return min(z) - 0.15 if z else None
+    return f
+
+
+def root_boxes(calls, least=0.9):
+    """The art's `root` limbs (their points, start and end radius) as low walls one walks round or jumps onto: a box
+    along every stretch whose radius is over `least`, from under the ground to the root's back."""
+    out = []
+    for a, _, xf in calls:
+        pts, r0, r1 = a[0], a[1], a[2]
+        n = len(pts) - 1
+        for i in range(n):
+            r = r0 + (r1 - r0) * (i + 0.5) / n
+            p, q = Vector(pts[i]), Vector(pts[i + 1])
+            if r < least or min(p.z, q.z) > 9.0 or (p.xy - q.xy).length < 1.0:
+                continue
+            for k in range(2):
+                u, v = p.lerp(q, k / 2), p.lerp(q, (k + 1) / 2)
+                top = min(u.z, v.z) + r * 0.8
+                b = seg_box(u, v, r * 0.8, (round(min(u.z, v.z) - 3.0, 1), round(top, 1)))
+                out.append(b)
+    return out
+
+
+PREPARED_MATS = dict(R13_MATS)
+# prepared: klify-nietoperzy
+KLIFY_LEGS = [(35.5, -24.0, 0.15), (37.2, 19.5, 9.0)], [(45.2, 20.5, 9.0), (45.2, -22.0, 18.0)], [(52.8, -23.0, 18.0),
+                                                                                                    (52.6, 21.0, 27.0)]
+# the landings and the lookout as rectangles (x, y, top) inside the art's outlines (klify-nietoperzy/build.py `ledge`)
+KLIFY_FLATS = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 57.6), (20.6, 35.6), 27.0)]
+
+
+def klify_collision(objs, spec):
+    """The cliffs' own rock (mesh_solids: the spires, the walls, the gate's arch and the window from their undersides,
+    the shelves with their stalactites over a passer-by) and the bowl's rising floor; the ledge up the east side as
+    three wedges, its two landings and the lookout, a slab over the first landing with its solid back; the rim's stones
+    left out (stepped over), the trees by the way as trunks, the scree's boulders and the witch's stone fitted."""
+    walk = path_height([(3.5, leg) for leg in KLIFY_LEGS])
+
+    def flat(x, y):
+        return [z for (x0, x1), (y0, y1), z in KLIFY_FLATS if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5]
+
+    def walked(x, y):
+        z = flat(x, y)
+        return min(z) if z else walk(x, y)
+
+    def keep(x, y):
+        return walked(x, y) is not None
+    rock = ['klify_iglice_', 'klify_brama', 'klify_okno', 'klify_nawisy', 'klify_polka']
+    near = path_height([(3.5, leg) for leg in KLIFY_LEGS], 2.0)
+    out = mesh_solids(objs, {'names': rock, 'keep_out': keep, 'solids': walked,
+                             'level': lambda x, y: near(x, y) and near(x, y) - 0.3 if x < 50 else None})
+    out += mesh_solids(objs, {'names': ['klify_niecka'], 'zmin': 0.45, 'tol': 0.45, 'climb': None})
+    for leg in KLIFY_LEGS:
+        a, b = leg
+        out.append(ramp_between(a, b, 3.5, a[2], b[2], -1.0))
+    (x0, x1), (y0, y1), z = KLIFY_FLATS[0]
+    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
+    (x0, x1), (y0, y1), z = KLIFY_FLATS[1]
+    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
+    (x0, x1), (y0, y1), z = KLIFY_FLATS[2]
+    out.append(box((x0, x1), (y0, y1), (21.6, z)))
+    out.append(box((50.0, x1), (y0, y1), (-1.0, 21.6)))
+    out.append(box((38.0, 50.0), (y1, 42.0), (-1.0, z - 0.1)))  # the crack behind the lookout: no way out of it
+    for x, y, r, z0, h in ((-21.0, -57.0, 1.0, -1.0, 9.0), (55.0, 31.5, 0.9, 26.0, 9.0)):
+        out.append(cyl((x, y), r, (z0, z0 + h)))
+    return out
+
+
+PREPARED['world_bat_cliffs_01'] = {
+    # Mroczna Puszcza, Klify Nietoperzy (duskwood_bloodcliffs, 40-45): a ring of ragged rust-red and slate spires (17-72)
+    # round a wide flat bowl on the Blood Cliffs' plateau, a natural arch over the way in and a high window between the
+    # two tallest, 143 roosts in the walls, the switchback ledge up the east side to a lookout 27 over the bowl. The
+    # origin is the bowl's middle at its floor; the red is rust, nothing runs down the rock but pale guano.
+    'art': 'klify-nietoperzy/v01.glb', 'source': 'swiat.klify-nietoperzy v01', 'prefix': 'klify',
+    'drop': ['world_bat_cliffs_01__ref'],
+    'mats': dict(PREPARED_MATS, chlod='Neon', dziupla='SmoothPlastic', gardziel='SmoothPlastic', polka='Slate',
+                 rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate', lupek2='Slate', lupek3='Slate',
+                 grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic', guano2='SmoothPlastic',
+                 ziemia3='Ground', nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', glina='SmoothPlastic',
+                 glina2='SmoothPlastic', ziolo='Grass'),
+    'transparent': {'klify_mgla': 0.85, 'klify_chlod': 0.3},
+    'shadowless': ['klify_mgla', 'klify_guano', 'klify_guano2', 'klify_chlod', 'klify_grzyb', 'klify_grzyb2',
+                   'klify_ogien'],
+    'lights': [lamp(p, 12, 1.0) for p in [(31.0, -25.5, 1.7), (41.2, 27.5, 10.5), (55.0, -28.6, 19.6),
+                                          (38.4, 31.0, 28.6)]] + [
+        light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-41.4, 4.3, 5.4), (-26.8, 35.5, 6.0), (1.8, 38.0, 6.8),
+                                                           (19.8, 36.4, 6.2), (-20.3, -38.4, 6.6), (21.0, -40.4, 7.9),
+                                                           (-25.1, 18.9, 5.0)]],
+    'clusters': [
+        {'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0},
+        {'names': ['klify_zakatek'], 'gap': 0.2, 'split': 0.6, 'min': 1.6, 'minh': 0.6},
+    ],
+    'collide_fn': klify_collision,
+}
+# (end klify-nietoperzy)
+
+# prepared: gawra-czarnych
+def gawra_collision(objs, spec):
+    """The gully's banks, shelves, crags and the root plate with its arch and den from the art's meshes; the seven
+    earth ramps as wedges; the fallen giant as a flat-topped trunk one walks along and under; the living giants' boles,
+    the earth over their dens and their outer roots; the hunter's seat with its climbable ladder."""
+    ns = art_namespace('gawra-czarnych/build.py')
+    paths = ns['RAMPS']
+    walk, level = path_height(paths, 0.4), path_level(paths)
+    out = mesh_solids(objs, {'names': ['gawra_grunt', 'gawra_skaly', 'gawra_turnie', 'gawra_bryla', 'gawra_gawra'],
+                             'solids': walk, 'level': level, 'tol': 1.0})
+    out += path_shapes(paths)
+    out += [cyl((x, y), r - 0.4, (-1.0, z)) for x, y, r, z, _ in ns['FLATS'] if z > 1.0]
+    trunk = (ns['FT'][0], ns['FT'][1], ns['PHI'])
+    for k in range(6):
+        s0, s1 = 1.0 + 11.0 * k, 12.0 + 11.0 * k
+        top = 29.1 - 0.027 * (s0 - 3.5)
+        out.append(frame_box(trunk, (s0, s1), (-5.0, 5.0), (13.9, top)))
+        side = 7.8 - 0.2 * k
+        for y0, y1 in ((-side, -5.0), (5.0, side)):
+            out.append(frame_box(trunk, (s0, s1), (y0, y1), (16.5, 26.2)))
+    out.append(frame_box(trunk, (1.0, 7.0), (-4.5, 4.5), (28.0, 30.8)))  # thicker at the root plate
+    # the giants: bole, the earth their roots hold over the den, the outer roots down to the ground
+    calls = record_calls(ns, ['giant'], ['trees'])['giant']
+    for (den, zb, h, r, face, seed), kw, _ in calls:
+        rd = kw.get('rd', 8.2)
+        out.append(cyl((den[0], den[1]), round(r * 1.1, 1), (zb + 0.5, zb + 32.0)))
+        out.append(cyl((den[0], den[1]), round(rd * 0.8, 1), (zb - 2.6, zb + 0.6)))
+        for k in range(13):
+            a = face + 0.42 + (math.tau - 0.84) * k / 12
+            x, y = den[0] + rd * math.cos(a), den[1] + rd * math.sin(a)
+            fz = ns['ground_z'](x, y)
+            if fz < zb - 3 and walk(x, y) is None:
+                out.append(cyl((round(x, 2), round(y, 2)), 0.7, (round(fz - 1.0, 1), round((zb + fz) / 2 + 1.0, 1))))
+    for x, y, h in ns_spruces(ns):
+        out.append(cyl((x, y), 0.9, (round(ns['ground_z'](x, y) - 1.0, 1), round(ns['ground_z'](x, y) + h * 0.5, 1))))
+    # the seat: its pine, the floor, the rails, the ladder up to the floor's front edge
+    z = round(ns['ground_z'](41.0, -43.0), 2)
+    seat = (41.0, -43.0, 0.35)
+    floor = z + 12.68
+    out += [cyl((41.0, -43.0), 1.5, (z - 1.0, z + 24.0)), frame_box(seat, (-4.5, 4.5), (-4.3, 4.4), (floor - 0.5, floor)),
+            frame_box(seat, (-4.4, 4.4), (4.0, 4.4), (floor, floor + 2.0)),
+            frame_box(seat, (4.1, 4.5), (-4.0, 4.4), (floor, floor + 2.0)),
+            frame_box(seat, (-4.5, -4.1), (-3.0, 4.4), (floor, floor + 2.0)),
+            ladder_truss(seat, -1.6, -5.35, z, floor)]
+    return out
+
+
+def ns_spruces(ns):
+    """The spruces on the banks (x, y, height), those on the fallen trunk left out."""
+    calls = record_calls(ns, ['spruce'], ['trees'])['spruce']
+    return [(a[0], a[1], a[3]) for a, _, _ in calls if a[4] < 930]
+
+
+PREPARED['world_bear_hollow_01'] = {
+    # Mroczna Puszcza, Gawra Czarnych Niedźwiedzi (duskwood_bearhollow, 21-27): the gorge's blind end with a fallen
+    # giant tree across it (one walks under it and along its mossy top), the root plate's arch over the main den, three
+    # dens under living giants, earth ramps up to the shelves and the trunk, a hunter's abandoned seat with a ladder.
+    # The origin is the floor's middle, the way in from the front; the bones are old and clean.
+    'art': 'gawra-czarnych/v01.glb', 'source': 'swiat.gawra-czarnych v01', 'prefix': 'gawra',
+    'drop': ['world_bear_hollow_01__ref'],
+    'mats': dict(PREPARED_MATS, grzyb='Neon', grzyb2='Neon', ogien='Neon', deska='WoodPlanks', deska2='WoodPlanks',
+                 kora_s='Wood', kora_z='Wood', korzen2='Wood', drewno_j='Wood', prochno='Wood', liscie3='Grass',
+                 sciolka='Ground', sciolka2='Ground', ciemny='SmoothPlastic', trzon='SmoothPlastic',
+                 jagoda='SmoothPlastic', jagoda2='SmoothPlastic', szyszka='SmoothPlastic', huba='SmoothPlastic'),
+    'shadowless': ['gawra_grzyb', 'gawra_grzyb2', 'gawra_ogien', 'gawra_paproc', 'gawra_paproc2'],
+    'lights': [light((14.0, -40.3, 2.0), 18, 1.2, '#FF9E4D', lamp=False), light((-11.7, 8.9, 9.0), 16, 0.6, '#FFCC94', lamp=False)] + [
+        light(p, 10, 0.8, '#40FFDB', lamp=False) for p in [(-26.0, 3.5, 4.4), (-20.5, 18.5, 4.8), (21.5, 31.0, 5.3),
+                                                           (-7.5, 40.5, 5.0), (29.5, -12.5, 11.6)]],
+    'clusters': [
+        {'names': ['gawra_pnie'], 'gap': 0.2, 'split': 0.8, 'min': 1.6, 'minh': 1.0},
+    ],
+    'collide_fn': gawra_collision,
+}
+# (end gawra-czarnych)
+
+# prepared: zgnily-gaj
+def grove_steps(ns):
+    ns['giants']()
+    ns['stump']()
+
+
+def gaj_collision(objs, spec):
+    """The grove's banks, shelves, crags, burrows and the stump's roots with its sap from the art's meshes; the five
+    earth ramps as wedges; the eight hollow giants as leaning boles (four with an open hollow, a ring of walls round
+    it); the split stump as a ring closed by its sap; the twelve shelf fungi climbed by jumps as flat boxes; the feet
+    of the root arches, the standing slabs and the lantern's post."""
+    ns = art_namespace('zgnily-gaj/build.py')
+    calls = record_steps(ns, ['fungus', 'root'], grove_steps)
+    paths, ground = ns['RAMPS'], ns['ground_z']
+    walk, level = path_height(paths, 0.4), path_level(paths)
+    out = mesh_solids(objs, {'names': ['gaj_grunt', 'gaj_skaly', 'gaj_turnie', 'gaj_nory', 'gaj_pniak_korzenie', 'gaj_zywica'],
+                             'solids': walk, 'level': level, 'tol': 1.0})
+    out += path_shapes(paths)
+    out += [cyl((x, y), r - 0.4, (-1.0, z)) for x, y, r, z, _ in ns['FLATS']]
+    for key, (x, y, h, r, lean, deg, hollow, face) in ns['GIANTS'].items():
+        t = ns['TREES'][key]
+        low = 0.0
+        if hollow:
+            gap, low = math.degrees(hollow[0]) + 4.0, hollow[1] - 1.5
+            c = t.axis(low / 2 / h)
+            out += ring_boxes((c.x, c.y), r * 0.98, 14, (round(t.z - 1.0, 1), round(t.z + low, 1)), r * 0.15,
+                              lambda a, d=deg, g=gap: abs((a - d + 180.0) % 360.0 - 180.0) < g)
+        for a, b in ((0.0, 0.12), (0.12, 0.35), (0.35, 0.6), (0.6, 0.85)):
+            z0, z1 = max(a * h, low), b * h
+            if z1 > z0:
+                c = t.axis((z0 + z1) / 2 / h)
+                out.append(cyl((round(c.x, 2), round(c.y, 2)), round(t.rad((z0 + z1) / 2 / h) * 0.97, 1),
+                               (round(t.z + z0 - (1.0 if z0 == 0 else 0.0), 1), round(t.z + z1, 1))))
+    s = ns['TREES']['pniak']
+    out.append(cyl((0.0, 45.6), 10.6, (0.0, 26.0)))
+    for z0, z1 in ((-1.0, 12.0), (12.0, 31.0)):
+        c = s.axis((z0 + z1) / 2 / s.h)
+        out += ring_boxes((c.x, c.y), s.rad((z0 + z1) / 2 / s.h) * 0.84, 20, (z0, z1), 2.1, lambda a: abs(a - 270.0) < 14.0)
+    for (c, a, r, seed, *_), _, _ in calls['fungus']:
+        if 930 <= seed < 936 or 990 <= seed < 996:
+            u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+            p = [(c[0] + u[0] * k, c[1] + u[1] * k) for k in (-0.4 * r, 0.84 * r)]
+            mid = ((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2)
+            out.append(rotated_box(round(mid[0], 2), round(mid[1], 2), round(0.62 * r, 2), round(0.95 * r, 2),
+                                   (round(c[2] - 1.2, 1), round(c[2], 1)), round(math.degrees(a) % 180.0, 1)))
+    trees = [c for c in calls['root'] if ns['STUMP'][1] - 18 > c[0][0][0][1] or abs(c[0][0][0][0]) > 18]
+    out += root_boxes([c for c in trees if c[0][0][0][2] < 24.0 and c[0][1] < 2.2])
+    for x, y, r, top in ((-18.6, -49.0, 1.9, 11.0), (17.0, -50.4, 1.0, 5.0), (19.9, -43.6, 1.7, 13.0), (-21.8, -41.6, 1.1, 15.0),
+                         (-30.0, -2.6, 1.3, 15.0), (-43.6, -5.0, 1.1, 14.0), (30.2, 8.8, 1.3, 16.0), (45.0, 12.4, 1.1, 14.0),
+                         (13.6, -39.5, 0.6, 8.0)):
+        out.append(cyl((x, y), r, (-1.0, top)))
+    return out
+
+
+PREPARED['world_rotting_grove_01'] = {
+    # Mroczna Puszcza, Zgniły Gaj (duskwood_heart, 26-33): a ring of eight dead hollow giants (45-65) on earth banks, three
+    # with a sleeping gnarled face, the great split stump at the back with thick glowing sap running into a pool, shelf
+    # fungi to climb round it, ghoul burrows and old urns, worn slabs with invented signs (waves, scales, a coil). The
+    # origin is the floor's middle, the way in under two root arches. Sap only, nothing red.
+    'art': 'zgnily-gaj/v01.glb', 'source': 'swiat.zgnily-gaj v01', 'prefix': 'gaj',
+    'drop': ['world_rotting_grove_01__ref'],
+    'mats': dict(PREPARED_MATS, zywica='Neon', zywica2='Neon', ogien='Neon', zywica_c='SmoothPlastic', kora_s='Wood',
+                 kora_z='Wood', korzen2='Wood', prochno='Wood', sciolka='Ground', sciolka2='Ground', sciolka3='Ground',
+                 ciemny='SmoothPlastic', huba='SmoothPlastic', huba2='SmoothPlastic', huba_j='SmoothPlastic',
+                 sluz='SmoothPlastic', glif='Slate', purchawka='SmoothPlastic', purchawka2='SmoothPlastic',
+                 urna='SmoothPlastic', urna2='SmoothPlastic'),
+    'transparent': {'gaj_zywica': 0.15, 'gaj_zywica2': 0.15, 'gaj_sluz': 0.2},
+    'shadowless': ['gaj_zywica', 'gaj_zywica2', 'gaj_zywica_c', 'gaj_ogien', 'gaj_sluz', 'gaj_paproc', 'gaj_paproc2'],
+    'lights': [light((0.5, 15.5, 5.0), 22, 0.9, '#CCF238', lamp=False), light((0.0, 34.0, 20.0), 18, 0.8, '#F2DF40', lamp=False),
+               light((0.0, 45.0, 29.0), 18, 0.8, '#F2DF40', lamp=False), light((14.3, -41.9, 7.4), 18, 1.2, '#FF9E4D', lamp=False)],
+    'clusters': [
+        {'names': ['gaj_plyty'], 'gap': 0.0, 'min': 1.6, 'minh': 1.5, 'z0': -0.5},
+        {'names': ['gaj_uschniete'], 'gap': 0.2, 'split': 0.8, 'min': 0.8, 'minh': 6.0},
+    ],
+    'collide_fn': gaj_collision,
+}
+# (end zgnily-gaj)
+
+# prepared: gniazda-skorpionow
+def skorp_collision(objs, spec):
+    """The wind-cut fins, the low stumps and the stone arch from the art's meshes (the great burrow and the fins' leaning
+    sides open under them); the giant shed shell as two flanks and a back one walks between, its claws' palms and arms,
+    the legs' feet and the tail; the half-buried wagon, crates, the warning stone, the old ribcage."""
+    ns = art_namespace('gniazda-skorpionow/build.py')
+    out = mesh_solids(objs, {'names': ['skorp_pletwa', 'skorp_odlamki'], 'tol': 2.0, 'reach': 9.0})
+    k = ns['HUSK_S']
+    husk = (ns['HUSK'][0], ns['HUSK'][1], ns['HUSK_RZ'])
+
+    def part(x, y, z):
+        return frame_box(husk, (x[0] * k, x[1] * k), (y[0] * k, y[1] * k), (z[0], z[1]))
+
+    def post(x, y, r, z):
+        px, py = frame_pt(husk, x * k, y * k)
+        return cyl((round(px, 2), round(py, 2)), round(r * k, 2), z)
+    for s in (-1, 1):
+        def side(a, b):
+            return (a, b) if s > 0 else (-b, -a)
+        out += [part(side(6.6, 9.4), (-20.5, -7.0), (-1.0, 8.5)), part(side(8.8, 11.6), (-7.0, 14.5), (-1.0, 9.0)),
+                part(side(5.0, 9.4), (-7.0, 14.5), (9.0, 12.4)),
+                post(s * 13.6, -38.0, 4.6, (-1.5, 17.0)), part(side(12.4, 16.9), (-34.0, -20.0), (4.4, 11.5))]
+        for i, (yk, yt, reach) in enumerate(((-18.0, -21.0, 15.5), (-8.0, -7.0, 18.5), (3.0, 7.0, 18.5), (13.0, 20.0, 16.0))):
+            if (i, s) not in ((1, -1), (3, 1)):
+                out.append(post(s * (reach + 6.8), (yk + 3 * yt) / 4 + 0.2, 0.8, (-1.0, 6.0)))
+    out += [part((-5.4, 5.4), (-7.0, 16.5), (12.2, 14.0)), part((-8.0, 8.0), (14.5, 18.5), (-1.0, 12.4)),
+            part((-4.6, 4.6), (18.5, 27.0), (4.0, 14.0)), post(1.0, 30.6, 4.6, (9.0, 42.0))]
+    wagon = (25.0, -35.0, 2.35)
+    for x, lift in (((-6.5, -0.2), 0.8), ((-0.2, 6.2), -0.7)):
+        out.append(frame_box(wagon, x, (-2.8, 2.8), (-2.0, 0.4 + lift)))
+        for y in ((-3.3, -2.8), (2.8, 3.3)):
+            out.append(frame_box(wagon, x, y, (-2.0, 3.0 + lift)))
+    out.append(frame_box(wagon, (-6.6, -6.2), (-2.9, 2.9), (0.0, 4.2)))
+    out += [rotated_box(21.5, -47.5, 1.1, 1.1, (-0.5, 1.9), 23), rotated_box(35.0, -35.0, 1.2, 1.2, (-0.5, 1.8), 57),
+            frame_box((-14.5, -60.0, 0.28), (-3.0, 3.0), (-1.3, 1.3), (-1.0, 11.5)),
+            frame_box((-28.0, -23.0, 0.7), (-5.2, 5.2), (-2.6, 2.6), (-0.5, 4.0))]
+    return out
+
+
+PREPARED['world_scorpion_nests_01'] = {
+    # Spalone Pustkowia, Gniazda Skorpionów (ashen_dunes, 55-63): a flat sandy bowl in a ring of wind-cut sandstone and
+    # basalt fins (37-63) riddled with burrows, a giant's dry shed shell half in the ash (one walks between its raised
+    # claws and into the hollow back), glowing egg clusters, a half-buried wagon by the way in. The origin is the bowl's
+    # middle at the sand, the way in from the front. Old clean bones and empty shell only.
+    'art': 'gniazda-skorpionow/v01.glb', 'source': 'swiat.gniazda-skorpionow v01', 'prefix': 'skorp',
+    'drop': ['world_scorpion_nests_01__ref'],
+    'mats': dict(PREPARED_MATS, jajo='Glass', jajo2='Glass', jajo_rdzen='Neon', ogien='Neon', zar='Neon', nici='Fabric',
+                 glaz='Slate', glaz2='Slate', glif='Slate', turkus='SmoothPlastic', piasek3='Sand', slad='Sand',
+                 popiol='Sand', popiol3='Sand', piask='Sandstone', piask2='Sandstone', piask3='Sandstone',
+                 piask4='Sandstone', warga='Sandstone', warga2='Basalt', pancerz3='SmoothPlastic', staw='SmoothPlastic',
+                 wnetrze='SmoothPlastic', zadlo='SmoothPlastic'),
+    'transparent': {'skorp_jajo': 0.5, 'skorp_jajo2': 0.5},
+    'shadowless': ['skorp_jajo', 'skorp_jajo2', 'skorp_jajo_rdzen', 'skorp_zar', 'skorp_ogien', 'skorp_slad', 'skorp_nici'],
+    'lights': [light(p, 18, 0.8, '#FF9440', lamp=False) for p in [
+        (25.0, 19.0, 8.0), (33.0, -5.0, 7.0), (-38.0, -8.0, 8.0), (-20.0, -28.0, 6.0), (9.0, 38.0, 8.0), (41.0, -29.0, 7.0),
+        (-38.0, 35.0, 8.0)]] + [light((-7.0, 29.0, 7.0), 22, 1.2, '#FF9440', lamp=False),
+                                light((15.6, -52.0, 2.6), 16, 1.2, '#FFA857', lamp=False)] + [
+        light(p, 10, 0.8, '#FF6B29', lamp=False) for p in [(-49.0, -13.0, 1.6), (-33.5, 41.0, 1.6), (53.0, 32.0, 1.6)]],
+    'collide_fn': skorp_collision,
+}
+# (end gniazda-skorpionow)
+
+# prepared: leze-bazyliszka
+def bazyl_collision(objs, spec):
+    """The horseshoe of basalt columns, its terraces, the gate's bundles, the serpent's head with its open jaw and the
+    throat behind it, the fallen columns and the nest's ring from the art's meshes; the spiral up the left arm as low
+    wedges along the art's own walked line; the fangs, the eggs, the vents and the people and beasts turned to stone.
+    The shed skins, thorns, sulphur crust and ash are walked through."""
+    ns = art_namespace('leze-bazyliszka/build.py')
+    for step in ('columns', 'gate', 'head', 'floor', 'marks', 'embers', 'sulphur', 'thorns', 'nest', 'sheds', 'statues'):
+        ns[step]()
+    line = [(p[0], p[1], round(p[2], 2)) for p in ns['WALK']]
+    paths = [(3.4, line[:15]), (3.4, line[14:])]
+    walk = path_height(paths, 0.2)
+    out = mesh_solids(objs, {'names': ['bazyl_kolumny', 'bazyl_tarasy', 'bazyl_brama', 'bazyl_zwaly', 'bazyl_glowa', 'bazyl_gardziel',
+                                       'bazyl_gniazdo'], 'solids': walk, 'level': path_level(paths, 0.3), 'tol': 0.8, 'reach': 15.0})
+    out += path_shapes(paths)
+    for s in (-1, 1):
+        out.append(cyl((8.7 * s, 19.4), 1.1, (5.6, 15.0)))
+    for name, x, y in ns['FIGLIST']:
+        if name.startswith('ko'):
+            out.append(rotated_box(x, y, 1.9, 3.6, (-0.5, 9.5), round(math.degrees(1.05), 1)))
+        elif name.startswith('przewr'):
+            out.append(rotated_box(x, y, 1.4, 1.4, (-0.5, 1.8), 45))
+        elif name == 'hiena':
+            out.append(rotated_box(x, y, 1.0, 2.0, (-0.5, 4.2), round(math.degrees(2.7) % 180, 1)))
+        else:
+            out.append(cyl((x, y), 1.2, (-0.5, 3.6 if name.startswith(('kl', 'z\u0142')) else 5.6)))
+    out += [cyl((22.2, 16.1), 2.0, (0.0, 6.0)), cyl((18.7, 17.3), 1.7, (0.0, 5.0)), cyl((24.9, 18.4), 1.7, (0.0, 5.2)),
+            cyl((25.2, 13.9), 1.6, (0.0, 4.6)), cyl((20.2, 12.8), 1.6, (0.0, 4.4)), cyl((21.4, 19.8), 1.6, (0.0, 4.4))]
+    out += [cyl((x, y), round(1.6 * z / 1.7, 2), (-0.5, round(0.9 * z, 1))) for x, y, z in ns['VENTS']]
+    out.append(cyl((17.9, -23.4), 1.6, (-0.5, 2.2)))
+    return out
+
+
+PREPARED['world_basilisk_lair_01'] = {
+    # Spalone Pustkowia, Leże Bazyliszka (ashen_ashroad, 61-69): a horseshoe of basalt columns (16-65) whose middle is a
+    # stone serpent's head, its open jaw the lair; a spiral of column tops up the left arm to a lookout, terraces on the
+    # right, a nest of crushed stone, travellers and beasts turned to dry grey stone. The origin is the basin's floor, the
+    # way in from the front. No blood and no remains.
+    'art': 'leze-bazyliszka/v01.glb', 'source': 'swiat.leze-bazyliszka v01', 'prefix': 'bazyl',
+    'drop': ['world_basilisk_lair_01__ref'],
+    'mats': dict(PREPARED_MATS, zar='Neon', zielen='Neon', zielen2='Neon', szczyt='Basalt', szczyt_p='Basalt', stopien='Slate',
+                 ciern='Wood', ciern2='Wood', glowa='Basalt', glowa2='Basalt', glowa3='Basalt', luska='Slate', gruz='Slate',
+                 gruz2='Slate', gruz3='Slate', posag='Slate', posag2='Slate', posag3='Slate', zlom='Slate',
+                 jajo_j='SmoothPlastic', siarka2='SmoothPlastic', siarka3='SmoothPlastic', slad='Slate', wal='Slate',
+                 wylinka='SmoothPlastic', wylinka2='SmoothPlastic', wylinka3='SmoothPlastic', zuzel='Basalt'),
+    'transparent': {'bazyl_wylinka': 0.1, 'bazyl_wylinka2': 0.1, 'bazyl_wylinka3': 0.1},
+    'shadowless': ['bazyl_zar', 'bazyl_zielen', 'bazyl_zielen2', 'bazyl_siarka', 'bazyl_siarka2', 'bazyl_siarka3',
+                   'bazyl_slad', 'bazyl_ciern', 'bazyl_ciern2'],
+    'lights': [light((0.0, 47.5, 6.0), 24, 0.8, '#5CFF7A', lamp=False), light((0.0, 40.0, 9.0), 16, 0.5, '#5CFF7A', lamp=False)] + [
+        light(p, 10, 0.6, '#FF6B24', lamp=False) for p in [(30.4, 1.6, 1.6), (-29.4, 15.4, 1.6), (-24.4, -39.4, 1.6),
+                                                           (24.0, -40.4, 1.6), (20.8, 27.0, 1.6), (-20.4, 27.4, 1.6)]],
+    'fx': [{'kind': 'smoke', 'p': p, 'color': '#B8B48A'} for p in [(30.6, 13.6, 2.1), (34.4, -13.0, 1.7), (-33.0, 8.6, 1.9),
+                                                                    (-17.6, -42.6, 1.5), (26.4, -33.4, 1.4)]],
+    'collide_fn': bazyl_collision,
+}
+# (end leze-bazyliszka)
+
+# prepared: rowniny-salamander
+def salamandry_pools(ns):
+    """The terraces' basins: a full cylinder up to the water one wades on and the rim 0.6 over it as a ring of boxes
+    (none where a higher basin covers it); the bowls hanging on the cone as their own short cylinders."""
+    out = []
+    pools = ns['POOLS']
+    for p in pools:
+        if p.group == 'gejzer' and p.h > 8.0:
+            out.append(cyl((round(p.x, 2), round(p.y, 2)), round(p.r, 2), (round(p.h - p.r, 1), round(p.h - 0.1, 1))))
+            continue
+        wide = min(2.0, p.r * 0.27)
+        out.append(cyl((round(p.x, 2), round(p.y, 2)), round(p.r + 0.1, 2), (-1.0, round(p.h - 0.6, 1))))
+        n = 7 if p.r < 5.5 else 10
+        for k in range(n):
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            mid = (a0 + a1) / 2
+            x, y, _ = p.pt(mid, -wide / 2, 0)
+            if any(q is not p and q.h > p.h and q.holds(x, y, -0.3) for q in pools):
+                continue
+            a, b = p.pt(a0, -wide / 2, 0), p.pt(a1, -wide / 2, 0)
+            out.append(seg_box(a[:2], b[:2], wide / 2, (round(p.h - 1.4, 1), round(p.h, 1))))
+    return out
+
+
+def salamandry_bath(ns):
+    """The bathhouse in its own frame: the podium with the front step, the bath at its water, the kerb, the columns and
+    their beam, the side walls, the apse, the rubble and the spout."""
+    f = (ns['BATH'][0], ns['BATH'][1], -math.pi / 2)
+
+    def b(x0, x1, y0, y1, z0, z1):
+        return frame_box(f, (x0, x1), (y0, y1), (z0, z1))
+
+    def c(x, y, r, z0, z1):
+        px, py = frame_pt(f, x, y)
+        return cyl((round(px, 2), round(py, 2)), r, (z0, round(z1, 1)))
+    out = [b(-15, 15, -12.5, -3, -1, 1), b(-15, 15, 7.5, 12, -1, 1), b(-15, -6.5, -3, 7.5, -1, 1), b(6.5, 15, -3, 7.5, -1, 1),
+           b(-12, 10, -14.1, -12.5, -1, 0.5), b(-6.5, 6.5, -3, 7.5, -1, 0.7),
+           b(-6.5, -3.2, -3.6, -2.4, 0.5, 1.6), b(0, 6.5, -3.6, -2.4, 0.5, 1.6), b(-6.5, 6.5, 6.9, 8.1, 0.5, 1.6),
+           b(-7.1, -5.9, -2.4, 6.9, 0.5, 1.6), b(5.9, 7.1, -2.4, 6.9, 0.5, 1.6),
+           b(-15, -1.4, -11.8, -9.2, 12.5, 15.8), b(-1.2, 1.2, 8.2, 11, 1, 3.6)]
+    for i, x in enumerate((-13.0, -8.2, -3.4, 3.4, 8.2, 13.0)):
+        out.append(b(x - 1.5, x + 1.5, -12.0, -9.0, 1.0, 1.6))
+        out.append(c(x, -10.5, 1.1, 1.0, 12.5 if i < 3 else 1.0 + (7.4, 3.8, 5.6)[i - 3]))
+    for sx, prof in ((-1, (9.5, 9.0, 7.4, 6.2)), (1, (3.0, 4.6, 5.2, 7.8))):
+        for i, h in enumerate(prof):
+            out.append(b(sx * 14.2 - 0.85, sx * 14.2 + 0.85, -4 + 4 * i, 4 * i, 1.0, 1.7 + h))
+    # the apse: nine lengths of wall, the first five under the broken half dome
+    for i, h in enumerate((9.6, 9.6, 9.6, 9.6, 9.6, 8.2, 6.0, 4.2, 2.8)):
+        p, q = [frame_pt(f, 8.35 * math.cos(a), 11 + 8.35 * math.sin(a)) for a in (math.pi * (1 - i / 9), math.pi * (1 - (i + 1) / 9))]
+        out.append(seg_box(p, q, 0.65, (-0.5, round(1.0 + h + (3.0 if i < 5 else 0), 1))))
+    for x, y, s in ((6.0, 9.4, 1.5), (9.0, 12.6, 1.8), (11.2, 9.0, 1.2), (16.8, 14.0, 1.6), (17.4, 3.0, 1.1), (12.5, 16.2, 1.4)):
+        out.append(c(x, y, round(s * 0.9, 2), -0.5, (1.0 if x < 14 and y < 12 else 0) + s))
+    for x, y, half, a in ((5.6, -17.5, 1.3, 0.25), (9.2, -16.6, 1.2, 0.05), (12.4, -17.6, 1.0, 0.6)):
+        u, v = half * math.cos(a), half * math.sin(a)
+        out.append(seg_box(frame_pt(f, x - u, y - v), frame_pt(f, x + u, y + v), 0.8, (-0.5, 1.8)))
+    out.append(b(13.4, 16.4, -14.9, -12.3, -0.5, 1.4))
+    return out
+
+
+def salamandry_collision(objs, spec):
+    """The basins (salamandry_pools), the stair of basalt columns as sloped wedges along the art's own path, the cone,
+    its twin spire and the vents as stacked cylinders after their profiles, the basalt cliffs and the hyenas' shelter
+    from their meshes, the slabs over the embers with their real tops, the gate's columns with the stone salamanders,
+    the burrows, clutches and big obsidian; the bathhouse in salamandry_bath. The falls, the creek, the mosaic, reeds,
+    sulphur, bones, shed skins, ash drifts and embers are walked through."""
+    ns = art_namespace('rowniny-salamander/build.py')
+    cones = record_calls(ns, ['cone_mesh'], ['terraces', 'geyser', 'cliffs'])['cone_mesh']
+    tops = record_calls(ns, ['hull'], ['basking'])['hull']
+    small = record_calls(ns, ['burrow', 'clutch', 'shards'], ['life'])
+    gate = record_calls(ns, ['hexcol'], ['gate'])['hexcol']
+    # the walked line up the stair: the middle of its two columns abreast, from the ground up onto the top basin's rim
+    line = []
+    for x, y, h in ns['STAIR']:
+        a = math.atan2(y - ns['TY'], x - ns['TX'])
+        line.append((round(x + 1.65 * math.cos(a), 2), round(y + 1.65 * math.sin(a), 2), round(h, 2)))
+    a = math.atan2(line[1][1] - line[0][1], line[1][0] - line[0][0])
+    line = [(round(line[0][0] - 3.0 * math.cos(a), 2), round(line[0][1] - 3.0 * math.sin(a), 2), 0.0)] + line
+    peak = max(ns['POOLS'], key=lambda p: p.h)
+    d = math.atan2(peak.y - line[-1][1], peak.x - line[-1][0])
+    line.append((round(line[-1][0] + 3.4 * math.cos(d), 2), round(line[-1][1] + 3.4 * math.sin(d), 2), round(peak.h, 2)))
+    paths = [(3.5, line)]
+    path = path_height(paths, 0.2)
+    pools = [p for p in ns['POOLS'] if p.group != 'gejzer' or p.h <= 8.0]
+
+    def walked(x, y):
+        z = [p.h - 0.6 for p in pools if p.holds(x, y)]
+        s = path(x, y)
+        return max(z + [s]) if s is not None else max(z) if z else None
+    out = mesh_solids(objs, {'names': ['salamandry_klif_tyl', 'salamandry_klif_boki', 'salamandry_hieny'], 'solids': walked,
+                             'level': path_level(paths, 0.3), 'tol': 1.2, 'reach': 40.0, 'over': True})
+    for p, q in zip(line, line[1:]):
+        out.append(ramp_between(p, q, 3.5, p[2], q[2], -1.0))
+        if p[2] > 1.0:      # closes the wedge-shaped gap between two lengths, under both
+            out.append(cyl(p[:2], 3.4, (-1.0, round(p[2] - 1.9, 1))))
+    # the narrow cleft between the stair and the back cliff: a floor one gets out of over the cliff (12 and up there)
+    for x, y, h in ns['STAIR']:
+        if 22.0 < h < 36.0:
+            a = math.atan2(y - ns['TY'], x - ns['TX'])
+            out.append(cyl((round(x + 6.0 * math.cos(a), 2), round(y + 6.0 * math.sin(a), 2)), 2.4, (-1.0, 8.0)))
+    # and the slits a stud wide between the stair's inner edge and the columns beside it
+    out += [box((27.8, 32.2), (47.6, 49.2), (-1.0, 17.0)), box((35.8, 38.2), (44.8, 47.2), (-1.0, 13.0)),
+            box((13.8, 15.2), (44.8, 46.2), (-1.0, 13.0)), box((10.8, 12.2), (39.8, 42.2), (-1.0, 30.0))]
+    out += salamandry_pools(ns)
+    kx, ky = ns['KX'], ns['KY']
+    for z0, z1, r in ((-1.0, 3.0, 16.4), (3.0, 8.6, 12.6), (8.6, 14.5, 9.6), (14.5, 23.0, 7.6), (23.0, 34.6, 5.6), (34.6, 48.8, 4.1), (48.8, 58.2, 3.3)):
+        t = ((z0 + z1) / 2 / 58.2) ** 2
+        out.append(cyl((round(kx + 4.0 * t, 2), round(ky - 1.5 * t, 2)), r, (z0, z1)))
+    for a, k, _ in cones:
+        cx, cy, prof = a[0], a[1], a[2]
+        if prof[-1][0] > 50:
+            continue
+        lean, top = k.get('lean', (0.0, 0.0)), prof[-1][0]
+        cuts = (0.0, 0.3, 0.55, 0.8, 1.0) if top > 20 else (0.0, 0.35, 1.0)
+        for u, v in zip(cuts, cuts[1:]):
+            m, t = (u + v) / 2 * top, ((u + v) / 2) ** 2
+            r = next(r0 + (r1 - r0) * (m - z0) / (z1 - z0) for (z0, r0), (z1, r1) in zip(prof, prof[1:]) if z0 <= m <= z1)
+            out.append(cyl((round(cx + lean[0] * t, 2), round(cy + lean[1] * t, 2)), round(r, 2), (round(u * top, 1) if u else -0.5, round(v * top, 1))))
+    for a, _, _ in tops:
+        pts = [Vector(p) for p in a[1]]
+        high = max(p.z for p in pts)
+        rim = pts[-(len(pts) // 3):]
+        cx, cy = sum(p.x for p in rim) / len(rim), sum(p.y for p in rim) / len(rim)
+        reach = sorted(math.hypot(p.x - cx, p.y - cy) for p in rim)
+        out.append(cyl((round(cx, 2), round(cy, 2)), round(sum(reach) / len(reach) * 0.92, 2), (-0.5, round(high - 0.05, 2))))
+    for a, _, _ in gate:
+        out.append(cyl((round(a[0], 2), round(a[1], 2)), round(a[3] * 0.93, 2), (-0.5, round(a[2], 1))))
+    for s in (-1, 1):
+        f = (s * 15.0, -54.8, s * -0.95)
+        out.append(seg_box(frame_pt(f, 0, 2.4), frame_pt(f, 0, -3.4), 1.4, (6.8, 10.4)))
+        out.append(seg_box(frame_pt(f, 0, -4.6), frame_pt(f, 0, -7.0), 0.9, (8.8, 10.8)))
+        out.append(cyl((s * 8.8, -61.5), 1.1, (-0.5, 4.3)))
+    f = (ns['BATH'][0], ns['BATH'][1], -math.pi / 2)
+    for x, y, z in ((-10.6, -14.6, 4.1), (10.2, -5.6, 4.5)):
+        out.append(cyl(tuple(round(v, 2) for v in frame_pt(f, x, y)), 1.1, (-0.5, z)))
+    out += salamandry_bath(ns)
+    for a, _, _ in small['burrow']:
+        x, y, s, rz = a[:4]
+        out.append(frame_box((x, y, rz), (-2.5 * s, 2.5 * s), (-0.7 * s, 4.0 * s), (-0.5, 2.7 * s)))
+    for a, _, _ in small['clutch']:
+        x, y, s = a[:3]
+        out.append(cyl((x, y), round(3.5 * s, 2), (-0.5, 0.6)))
+        out.append(cyl((x, y), round(2.1 * s, 2), (0.0, round(2.3 * s, 1))))
+    for a, _, _ in small['shards']:
+        x, y, s = a[:3]
+        if s >= 1.9:
+            out.append(cyl((x, y), round(s * 0.65, 2), (-0.5, round(s * 1.7, 1))))
+    for x, y, rz, length in ((-22, 2, 0.5, 8), (50, -3.5, 2.7, 7), (-49, -21, 1.2, 6)):
+        u, v = length * math.cos(rz), length * math.sin(rz)
+        out.append(seg_box((x + 1.5 * math.cos(rz), y + 1.5 * math.sin(rz)), (x + u - 1.5 * math.cos(rz), y + v - 1.5 * math.sin(rz)), 1.5, (-0.5, 3.2)))
+    return out
+
+
+PREPARED['world_salamander_springs_01'] = {
+    # Spalone Pustkowia, Równiny Salamander (ashen_flats, 45-50): a hill of travertine basins (3-39.5) with falls from one
+    # to the next, a leaning geyser cone (59) beside it, basalt cliffs whose lower columns are a stair to the top basin,
+    # warm slabs over embers with burrows and clutches, a ruined bathhouse with a mosaic, the hyenas' corner; the way in
+    # between two stone salamanders. The origin is the plain's level, the way in from the front.
+    'art': 'rowniny-salamander/v01.glb', 'source': 'swiat.rowniny-salamander v01', 'prefix': 'salamandry',
+    'drop': ['world_salamander_springs_01__ref'],
+    'mats': dict(PREPARED_MATS, kafel3='Slate', kafel4='Slate', zar2='Neon', siarka2='SmoothPlastic', trawertyn='Limestone',
+                 trawertyn2='Limestone', trawertyn3='Limestone', woda_g='SmoothPlastic', woda_o='SmoothPlastic',
+                 woda_t='SmoothPlastic', woda_z='SmoothPlastic', woda_s='SmoothPlastic', jajo2='SmoothPlastic',
+                 wylinka='SmoothPlastic', wylinka2='SmoothPlastic', glina='Slate', glina2='Slate', glina3='Slate', ochra='Limestone', rdza='Limestone'),
+    'transparent': {'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
+    'shadowless': ['salamandry_zar', 'salamandry_zar2', 'salamandry_siarka', 'salamandry_siarka2', 'salamandry_szczelina',
+                   'salamandry_woda_s', 'salamandry_piana', 'salamandry_trzcina', 'salamandry_trzcina2'],
+    'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
+        light(p, 10, 0.6, '#FF8C40', lamp=False) for p in [(-57.0, 15.0, 13.8), (-12.5, 8.5, 9.3), (57.0, 36.0, 11.8),
+                                                           (-60.0, 41.0, 17.8), (-49.1, -23.0, 1.8), (-47.1, -9.7, 2.4),
+                                                           (-48.9, 2.2, 1.5), (-12.9, 38.6, 2.1), (-42.0, 6.0, 4.6)]] + [
+        light(p, 16, 0.8, '#FF7330', lamp=False) for p in [(-34.0, -9.0, 3.0), (-31.0, 9.0, 3.0)]] + [
+        lamp(p, 14, 1.0) for p in [(27.4, -17.4, 5.6), (36.4, -38.2, 6.0), (8.8, -61.5, 5.8), (-8.8, -61.5, 5.8)]],
+    'fx': [{'kind': 'smoke', 'p': p, 'color': '#EDE8DC'} for p in [(-31.0, 32.5, 58.0), (-57.0, 15.0, 13.2), (-52.0, 7.5, 7.2),
+                                                                    (-12.5, 8.5, 8.7), (57.0, 36.0, 11.2), (-60.0, 41.0, 17.2)]],
+    'collide_fn': salamandry_collision,
+}
+# (end rowniny-salamander)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

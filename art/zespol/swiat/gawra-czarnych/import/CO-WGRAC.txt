@@ -1,0 +1,11 @@
+CO WGRAĆ (przygotowane 2026-12-23, przed oceną: Gawra Czarnych Niedźwiedzi)
+
+Import 3D w Studio, dopiero po ocenie modelu (plik przenieść wtedy do do_importu/):
+  world_bear_hollow_01.glb      Gawra Czarnych Niedźwiedzi (Mroczna Puszcza, Niedźwiedzi Jar): parów z powalonym
+                                olbrzymem w poprzek, bryła korzeni z główną gawrą, trzy gawry pod żywymi
+                                olbrzymami, półki i rampy z ziemi, ambona z drabiną, grzyby; 29 597 trójkątów,
+                                47 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostają trzy małe legowiska z generatora.
+Teren zmienia się z plikiem i bez: ślepy koniec wąwozu ma równe dno (-7.8). Niedźwiedzie stoją na placu przed gawrą.
+Drabina ambony ma niewidoczny TrussPart (da się po niej wejść).

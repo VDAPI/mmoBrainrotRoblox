@@ -20,6 +20,7 @@ local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
+local PREPARED = require("./fixtures/preparedModels")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
 local Spawns = require("../src/shared/Data/Spawns")
 local Terrain = require("../src/shared/Data/Terrain")
@@ -40,11 +41,13 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 local active = WorldModels.active(true)
 
 -- The placements wired before the owner rated them (Data/WorldModels `prepared`), on one map or on all, one role or
--- any: they come and go one by one, so the counts below are of the accepted models plus these.
-local function prepared(mapId: string?, role: string?): number
+-- any, `clearing`: those the generators of their map keep off: they come and go one by one, so the counts below are of
+-- the accepted models plus these.
+local function prepared(mapId: string?, role: string?, clearing: boolean?): number
 	local n = 0
 	for _, p in WorldModelsData.placements do
-		if p.prepared and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
+		local counts = not clearing or (p.clear ~= nil and p.land == nil)
+		if p.prepared and counts and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
 			n += 1
 		end
 	end
@@ -172,7 +175,7 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are forty-seven, each with its generated model, and none with the open world off", function()
+	it("are forty-seven (and the prepared), each with its generated model, none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
 		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
@@ -271,7 +274,8 @@ describe("World models: placements", function()
 					end
 					-- clear of the square's rim (its mountains take the outer ~200 studs); R13: the cave cliff is the
 					-- rim's own cliff at the Wolf Den's mouth (its back in the edge's rock, Data/Terrain/duskwood)
-					local margin = if p.id == "cave_cliff" then 100 else 200
+					local rim = p.id == "cave_cliff" or (PREPARED[p.id] ~= nil and PREPARED[p.id].rim == true)
+					local margin = if rim then 100 else 200
 					expect(`{p.id} {reach < half - margin}`).toBe(`{p.id} true`)
 				elseif p.role == "outpost" then
 					-- R05: by the region's west entry, inside its square, on its outpost's map; 2026-12-22: or on the
@@ -554,10 +558,10 @@ describe("World models: placements", function()
 		expect(sails >= 2).toBe(true)
 		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
 		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation, the haven's wagon
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1 + prepared("meadows"))
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1 + prepared("meadows", nil, true))
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood"))
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood", nil, true))
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -777,6 +781,9 @@ describe("World models: R08 monster camps", function()
 	-- lava forge)
 	-- R12: the Burnt Ruins' four packs over three homes likewise at the burnt ruins
 	local CAMP_HOME: { [string]: number } = { orc_camp = 2, wyvern_crags = 2, lava_forge = 2, burnt_ruins = 2 }
+	for id, p in PREPARED do
+		CAMP_HOME[id] = p.home or 1
+	end
 	local camps: { any } = {}
 	for _, entry in active do
 		if entry.placement.role == "camp" then
@@ -833,7 +840,7 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand seventeen camps at their hunting grounds, each for its generator's camp", function()
+	it("stand the camps (seventeen, the prepared) at their grounds, each for its generator's camp", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
 		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins,
 		-- R13: the old quarry, the cave cliff
@@ -860,7 +867,8 @@ describe("World models: R08 monster camps", function()
 			-- them; their own site, Data/Areas frostpeak harpyRocks)
 			-- R10: nor do the wyvern crags (they stand where a terrain spire stood, Data/Terrain ashen; their own site,
 			-- Data/Areas ashen wyvernCrags)
-			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags"
+			local ready = PREPARED[p.id]
+			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags" or (ready ~= nil and ready.replaces == false)
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)
@@ -881,11 +889,14 @@ describe("World models: R08 monster camps", function()
 						if p.id == "old_quarry" and MeadowsTerrain.quarryRadius(pt[1] - ox, pt[2] - oz) > 0.9 then
 							continue
 						end
-						-- the ravine's cliffs stand in its own rock walls: only the feet on the bowl's floor (Blender: round
-						-- (0, -10), 40 x 45) on the flat
-						if p.id == "bear_ravine" then
+						-- a prepared model's outer rock in the slopes round its flat (tests/fixtures/preparedModels)
+						local flat, floor = ready and ready.flat, ready and ready.floor
+						if flat and math.sqrt((pt[1] - entry.place.x) ^ 2 + (pt[2] - entry.place.z) ^ 2) > flat then
+							continue
+						end
+						if floor then
 							local bx, by = WorldModels.toLocal(entry.place, pt[1], pt[2])
-							if (bx / 40) ^ 2 + ((by + 10) / 45) ^ 2 > 1 then
+							if ((bx - floor[1]) / floor[3]) ^ 2 + ((by - floor[2]) / floor[4]) ^ 2 > 1 then
 								continue
 							end
 						end
@@ -955,13 +966,12 @@ describe("World models: R08 monster camps", function()
 					end
 				end
 			end
-			if best >= 130 then
-				-- no road comes near (the Toadmire): from the ground's own arrival, where its map stone sends a player
-				local arrive = assert(Areas.areaById(p.camp.area), p.camp.area).arrive
-				target = { arrive.x + ox, arrive.z + oz }
-				best = math.sqrt((target[1] - door[1]) ^ 2 + (target[2] - door[2]) ^ 2)
+			local way = PREPARED[p.id] and PREPARED[p.id].way
+			if way then
+				target = { way[1] + ox, way[2] + oz }
+			else
+				expect(`{p.id} {best < 130}`).toBe(`{p.id} true`)
 			end
-			expect(`{p.id} {best < 130}`).toBe(`{p.id} true`)
 			-- a flood over a 4-stud grid (the warcamp's ramp down the plateau's edge is narrow) from the door to the
 			-- road's nearest point
 			local G, M = 4, 60
