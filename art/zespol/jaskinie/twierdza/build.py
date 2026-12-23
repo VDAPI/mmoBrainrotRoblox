@@ -174,14 +174,14 @@ def flowerpetal(M, L, W, out, curl, tones, seed, th=.1, seg=6):
 
 def flower():
     """the Frost Flower: a bell of ice hanging head down from the crack in the glacier, brightest in the cup, its petals fading to navy tips; four thick crystals grow out of the cup"""
-    hull('glow', [(math.cos(a) * q, math.sin(a) * q, z) for i in range(9) for a, q, z in ((i * .7, 3.6, 49.4), (i * .7 + .2, 5.8, 53.2), (i * .7 + .4, 4.4, 57))]); BIAS[0] = -.05
+    hull(lambda n, t, c: 'ice3' if n.z < .1 and R.random() < .5 else 'ice2', [(math.cos(a) * q, math.sin(a) * q, z) for i in range(9) for a, q, z in ((i * .7, 3.6, 49.4), (i * .7 + .2, 5.8, 53.2), (i * .7 + .4, 4.4, 57))]); BIAS[0] = -.05
     for i in range(5):  # the twisted stem: five strands
         a = i * 2 * pi / 5; tube('ICE', [(math.cos(a + z * .09) * q, math.sin(a + z * .09) * q, z) for z, q in ((54, 2.4), (60, 2.0), (65, 3.4), (71, 7), (78, 11))], [2.3, 1.8, 2.0, 2.6, 2.6], 5)
     BIAS[0] = 0
     A, B, IN = ('glow', 'glow', 'ice3', 'ice3', 'ice2', 'ice2', 'ice1'), ('glow', 'glowd', 'ice2', 'ice2', 'ice2', 'ice1', 'ice1'), ('glow', 'glow', 'glowd', 'ice2', 'ice1', 'ice1')
     for i in range(8): flowerpetal(at(0, 0, 53, rz=45 * i + 8 + 4 * (i % 2)), 28 + 2.6 * (i % 3), 5.9, 21, 1.35, (A, B, IN, IN), i, seg=7)
     for i in range(7): flowerpetal(at(0, 0, 51.5, rz=51.4 * i + 30), 28.5 + 2 * (i % 2), 4.7, 10.5, .5, (A, B, IN, IN), 20 + i, seg=7)
-    for d, L, w, s in (((.1, -.08, -1), 27, 2.9, 5), ((.36, .2, -1), 20.5, 2.3, 6), ((-.34, .24, -1), 22, 2.4, 7), ((-.02, -.4, -1), 17.5, 2.1, 8)): crystal((d[0] * 5, d[1] * 5, 49.5), d, L, w, s, None, ('lil', 'core', 'lil', 'glow', 'core', 'lil'))
+    for d, L, w, s in (((.1, -.08, -1), 24, 3.0, 5), ((.36, .2, -1), 17.5, 2.4, 6), ((-.34, .24, -1), 19.5, 2.5, 7), ((-.02, -.4, -1), 14.5, 2.2, 8)): crystal((d[0] * 7, d[1] * 7, 46), d, L, w, s, None, ('lil', 'core', 'lil', 'glow', 'core', 'lil'))
 
 
 def roots():
@@ -296,7 +296,7 @@ def flame(m, c, h, w, seed, M=None):
     """a flame: three or four tongues of different height licking up from one root, each bent its own way"""
     r = random.Random(seed); k = 4 if w > 1.4 else 3
     for i in range(k):
-        a = i * 2 * pi / k + r.uniform(-.3, .3) + .5; l = h * (1, .55, .76, .4)[i]; q = w * (.5, .42, .4, .36)[i]; o = w * (.1, .55, .55, .62)[i]; X, Y = math.cos(a), math.sin(a) * .7; b = (1 if i % 2 else -1) * l * r.uniform(.05, .11)
+        a = (1.6, .1, 3.2, 4.6)[i] + r.uniform(-.3, .3); l = h * (1, .52, .74, .4)[i]; q = w * (.56, .46, .46, .4)[i]; o = w * (.08, .66, .62, .6)[i]; X, Y = math.cos(a), math.sin(a) * .7; b = (1 if i % 2 else -1) * l * r.uniform(.03, .075)
         tube(m, [(c[0] + X * o * .7, c[1] + Y * o * .7, c[2] - .08 * h), (c[0] + X * o * 1.15, c[1] + Y * o * 1.15, c[2] + l * .2), (c[0] + X * o * 1.3 - b, c[1] + Y * o, c[2] + l * .48), (c[0] + X * o * 1.1 + b * .8, c[1] + Y * o, c[2] + l * .76), (c[0] + X * o * 1.3 + b * 2, c[1] + Y * o, c[2] + l)], [q * .8, q, q * .62, q * .3, .03], 5, M, r.uniform(0, 1))
 
 
@@ -359,7 +359,7 @@ def window(poses, seed, cols):
                 if inside(m): q = math.hypot(m[0] - cols[0][0], (m[2] - cols[0][1]) * .8) / 13 + r.uniform(-.16, .16); add(cols[1][min(len(cols[1]) - 1, max(0, int(q * len(cols[1]))))], tri, [(0, 1, 2)], open_=(0, -1, 0))
     for x, z0, z1, l in ((-2.6, 2, 24.6, .5), (2.9, 2, 24.2, -.6)): tube('steel', [(x, 3.6, z0), (x + l, 3.4, 13), (x, 3.6, z1)], .3, 4)
     for z in (8.6, 15.4): tube('steel', [(-7.2, 3.6, z), (0, 3.2, z + .7), (7.2, 3.6, z)], .28, 4)
-    for k, p in zip((-1, 1), poses): block('slate', (k * 10.4, -2.6, .6), (6.6, 6.4, 2.6), 4 + k); knight(at(k * 10.4, -2.4, 1.9, s=1.82), p, 'trim', 'trim', 'slate', cloak=p.get('cloak', True)); (p.get('extra') or (lambda M: 0))(at(k * 10.4, -2.4, 1.9, s=1.82))
+    for k, p in zip((-1, 1), poses): block('slate', (k * 10.4, -2.6, .6), (6.6, 6.4, 2.6), 4 + k); T = knight(at(k * 10.4, -2.4, 1.9, s=1.82), p, 'trim', 'trim', 'slate', cloak=p.get('cloak', True)); p.get('crack') and cracks(T, p['crack']); (p.get('extra') or (lambda M: 0))(at(k * 10.4, -2.4, 1.9, s=1.82))
     fringe(-9, 9, .6, 28.6, 5, seed, None, 2.4, 6)
 
 
@@ -370,17 +370,21 @@ def mantle(M, k=-1, L=5.6, w=2.3):
     hull('slate', [(k * a, b, c) for a, b, c in ((.1, -.95, 7.7), (.3, -1.0, 8.5), (1.6, -1.1, 8.5), (2.7, -.7, 7.7), (2.6, .7, 7.8), (1.4, .9, 8.7), (.2, .8, 8.7), (1.4, -.2, 8.95))], M); rock('trim', (k * .35, -1.15, 8.1), (.3, .2, .3), 2, 8, M)
 
 
-def cracks(M, seed, x0=-.7, z0=7.4, z1=2.2):
-    """a crack down the front of a statue with two side branches: thin dark wedges"""
-    r = random.Random(seed); P = [(x0 + (1.3 * i / 5) + r.uniform(-.42, .42), z0 + (z1 - z0) * i / 5) for i in range(6)]; n = len(P); Q = [(x - .09 * (1 - i / n), z) for i, (x, z) in enumerate(P)] + [(x + .07 * (1 - i / n), z + .06) for i, (x, z) in reversed(list(enumerate(P)))]; plate('void', Q, -1.32, -.55, M)
-    for i, d in ((1, 1), (3, -1)): x, z = P[i]; plate('void', [(x, z + .08), (x + d * .55, z + .4), (x + d * 1.0, z + .3), (x + d * .55, z + .27), (x, z - .08)], -1.3, -.5, M)
+def cracks(T, seed):
+    """a crack down the front of a statue, flush with the stone: a thin crooked dark line and two side branches; T = the frame of the torso"""
+    r = random.Random(seed); front = ((2.95, -.74), (2.35, -.9), (1.9, -1.0), (1.45, -.87), (1.14, -.77), (.3, -.67), (-.2, -.7), (-.9, -.81), (-1.45, -.91)); x = r.uniform(-.3, .3); P = []
+    for z, y in front: P.append((x, y, z)); x = max(-.42, min(.42, x + r.choice((-1, 1)) * r.uniform(.14, .34)))
+    def line(Q, w):
+        n = len(Q); V = [(x + d * w * (1 - i / n), y + o, z + d * .04) for i, (x, y, z) in enumerate(Q) for d, o in ((-1, -.035), (1, -.035), (1, .2), (-1, .2))]; add('void', V, [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j) for i in range(n - 1) for j in range(4)] + [(0, 3, 2, 1), (4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1)], T)
+    line(P, .085)
+    for i in (1, 6): x, y, z = P[i]; d = -1 if x > 0 else 1; line([(x, y, z), (x + d * .3, y, z + .16), (x + d * .62, y + .1, z + .1)], .06)
 
 
 KN = {  # the poses of the stone knights; left hand at -x. 'bear' holds the arch up, 'shoulder' leans his side on the window, 'kneel' is down on one knee behind his shield, 'watch' has set his foot on a stone and looks out
-    'bear': {'legs': [((-.9, -.8, 2.5), (-1.25, .1, 0)), ((.9, -.3, 2.6), (1.3, .7, 0))], 'arms': [((-2.2, -.2, 8.9), (-1.3, .3, 10.9)), ((2.2, -.3, 8.8), (1.3, .2, 10.8))], 'head': (24, 10), 'cloak': True, 'sweep': .5, 'extra': lambda M: cracks(M, 3)},
-    'shoulder': {'hip': 4.7, 'legs': [((-.9, -.4, 2.6), (-2.3, -.1, 0)), ((.3, -1.0, 2.5), (-.5, -1.1, 0))], 'arms': [((-1.0, -1.2, 5.6), (.7, -1.7, 6.2)), ((2.7, -1.0, 5.8), (.8, -1.6, 5.7))], 'head': (22, 30), 'lean': (4, 17, 10), 'extra': lambda M: (mantle(M @ at(-.1, -.1, 0, ry=8), -1, 6.4), cracks(M @ at(.7, 0, 0), 8, -.4, 7.2, 3.4))},
-    'kneel': {'hip': 3.0, 'legs': [((-.9, -2.0, 3.0), (-1.0, -1.9, 0)), ((.9, -.5, .5), (1.0, 1.7, .3))], 'arms': [((-2.1, -1.2, 4.6), (-1.2, -2.5, 3.6)), ((2.1, -.8, 4.2), (1.0, -2.1, 3.2))], 'head': (34, -8), 'lean': (16, 0, 6), 'footrx': (0, 60), 'extra': lambda M: (heater(M @ at(1.3, -2.7, 2.1, rx=-14, rz=8, ry=5), 1.6, 'slate', 'trim'), mantle(M @ at(0, -.75, -1.7, rx=12), -1, 4.6, 2.6))},
-    'watch': {'hip': 4.9, 'legs': [((-.9, -1.9, 3.7), (-1.0, -1.7, 1.5)), ((.8, 0, 2.6), (1.0, .5, 0))], 'arms': [((-2.0, -1.4, 5.6), (-.9, -2.0, 4.4)), ((2.4, .1, 6.3), (2.3, -1.3, 7.2))], 'head': (0, 38), 'lean': (8, 0, 12), 'extra': lambda M: (block('slate', (-1.0, -1.9, .5), (2.2, 2.6, 2.0), 4, M), halberd((2.3, -1.5, 0), (2.35, -1.3, 8.8), M, 'trim', 'trim', 1.25), mantle(M, -1, 6.0), cracks(M, 5, .2, 7.0, 3.4))},
+    'bear': {'legs': [((-.9, -.8, 2.5), (-1.25, .1, 0)), ((.9, -.3, 2.6), (1.3, .7, 0))], 'arms': [((-2.2, -.2, 8.9), (-1.3, .3, 10.9)), ((2.2, -.3, 8.8), (1.3, .2, 10.8))], 'head': (24, 10), 'cloak': True, 'sweep': .5, 'crack': 3},
+    'shoulder': {'hip': 4.7, 'legs': [((-.9, -.4, 2.6), (-2.3, -.1, 0)), ((.3, -1.0, 2.5), (-.5, -1.1, 0))], 'arms': [((-1.0, -1.2, 5.6), (.7, -1.7, 6.2)), ((2.7, -1.0, 5.8), (.8, -1.6, 5.7))], 'head': (22, 30), 'lean': (4, 17, 10), 'extra': lambda M: mantle(M @ at(-.1, -.1, 0, ry=8), -1, 6.4), 'crack': 8},
+    'kneel': {'hip': 3.0, 'legs': [((-.9, -2.0, 3.0), (-1.0, -1.9, 0)), ((.9, -.5, .5), (1.0, 1.7, .3))], 'arms': [((-2.1, -1.2, 4.6), (-1.2, -2.5, 3.6)), ((2.1, -.8, 4.2), (1.0, -2.1, 3.2))], 'head': (34, -8), 'lean': (16, 0, 6), 'footrx': (0, 60), 'extra': lambda M: (heater(M @ at(1.3, -2.7, 2.1, rx=-14, rz=8, ry=5), 1.6, 'slate', 'trim'), mantle(M @ at(0, -.75, -1.7, rx=12), -1, 3.0, 2.4))},
+    'watch': {'hip': 4.9, 'legs': [((-.9, -1.9, 3.7), (-1.0, -1.7, 1.5)), ((.8, 0, 2.6), (1.0, .5, 0))], 'arms': [((-2.0, -1.4, 5.6), (-.9, -2.0, 4.4)), ((2.4, .1, 6.3), (2.3, -1.3, 7.2))], 'head': (0, 38), 'lean': (8, 0, 12), 'extra': lambda M: (block('slate', (-1.0, -1.9, .5), (2.2, 2.6, 2.0), 4, M), halberd((2.3, -1.5, 0), (2.35, -1.3, 8.8), M, 'trim', 'trim', 1.25), mantle(M, -1, 6.0)), 'crack': 5},
 }
 
 

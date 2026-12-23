@@ -2,7 +2,7 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_portgate_01.glb",
 "p": [
--289,
+-290.2,
 0,
 0
 ],
@@ -1070,7 +1070,7 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_standards_01.glb",
 "p": [
--98,
+-94.5,
 0,
 -151.5
 ],
@@ -1084,7 +1084,7 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_truss_01.glb",
 "p": [
--182,
+-184,
 0,
 -89.02
 ],
@@ -1098,7 +1098,7 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_truss_01.glb",
 "p": [
--114,
+-108,
 0,
 -89.02
 ],
