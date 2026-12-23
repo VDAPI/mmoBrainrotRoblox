@@ -1,0 +1,119 @@
+{
+ "id": "animacje-R20",
+ "tytul": "Sokół, odprawa i rozkaz",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.falcon",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Sokół",
+   "opis": "A: unosi przedramię jak żerdź i z wykroku wyrzuca sokoła w górę. B: opada z ptakiem nisko, wypuszcza go wspięty na palce, a potem osłania oczy i śledzi lot.",
+   "zmiana": "Ptaka wypuszcza wolna ręka. Dotąd w niebo leciał łuk.",
+   "gdzie": "Łuk, osobny wariant dla kuszy. Sokoła na filmie nie ma.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falcon@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falcon@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falcon.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falcon@v1a_kusza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falcon@v1b_kusza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.rebuke",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Upomnienie",
+   "opis": "A: pcha broń przed sobą jak belkę bramy i odpycha wrogów całym ciałem. B: jednym szerokim odmachem dłoni odprawia cały stożek wrogów.",
+   "zmiana": "Widać odepchnięcie. Dotąd broń była zadarta w górę.",
+   "gdzie": "Buława.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/rebuke@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/rebuke@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/rebuke.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.advanceOrder",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Rozkaz Natarcia",
+   "opis": "A: wbija broń w ziemię i drugą ręką wskazuje wroga, a potem jeszcze raz rzuca „naprzód”. B: odwraca się do drużyny, zagarnia ją ręką, bije bronią w ziemię i rusza na wroga.",
+   "zmiana": "Jest uderzenie w ziemię z opisu, a rozkaz wskazuje wroga, nie niebo.",
+   "gdzie": "Miecz jednoręczny, osobne filmy z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/advanceOrder@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/advanceOrder@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/advanceOrder.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/advanceOrder@v1a_tarcza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/advanceOrder@v1b_tarcza.mp4"
+    }
+   ]
+  }
+ ]
+}

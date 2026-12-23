@@ -96,7 +96,7 @@ return {
 			pose = {
 				root = { -5, -12, -5, -0.38 },
 				waist = { 0, -20, -4 },
-				rShoulder = { 40.2, 80.1, 136.2 },
+				rShoulder = { 37.8, 97.5, 156.7 },
 				rElbow = { 16.3, 0, 0 },
 				rWrist = { -24, 0, 0 },
 				lShoulder = { -51.3, -6.6, -22.8 },
@@ -116,7 +116,7 @@ return {
 			pose = {
 				root = { -4, -14, -6, -0.42 },
 				waist = { 4, -25, -3 },
-				rShoulder = { 39, 105.5, 151.6 },
+				rShoulder = { 32.7, 114.2, 161.8 },
 				rElbow = { 9.1, 0, 0 },
 				rWrist = { -40, 0, 0 },
 				lShoulder = { -62.9, -3.1, -22.8 },
@@ -136,7 +136,7 @@ return {
 			pose = {
 				root = { -4, -11, -5, -0.38 },
 				waist = { 2, -18, -3 },
-				rShoulder = { 41.1, 77.4, 136.2 },
+				rShoulder = { 30.8, 89.5, 144.5 },
 				rElbow = { 23.1, 0, 0 },
 				rWrist = { -30, 0, 0 },
 				lShoulder = { -52.3, -8.2, -23.8 },
@@ -284,7 +284,7 @@ return {
 					pose = {
 						root = { -5, -12, -5, -0.38 },
 						waist = { 0, -20, -4 },
-						rShoulder = { 40.2, 80.1, 136.2 },
+						rShoulder = { 37.8, 97.5, 156.7 },
 						rElbow = { 16.3, 0, 0 },
 						rWrist = { -24, 0, 0 },
 						lShoulder = { -30.9, 33.9, -42 },
@@ -304,7 +304,7 @@ return {
 					pose = {
 						root = { -4, -14, -6, -0.42 },
 						waist = { 4, -25, -3 },
-						rShoulder = { 39, 105.5, 151.6 },
+						rShoulder = { 32.7, 114.2, 161.8 },
 						rElbow = { 9.1, 0, 0 },
 						rWrist = { -40, 0, 0 },
 						lShoulder = { -35.9, 46.5, -52.8 },
@@ -324,7 +324,7 @@ return {
 					pose = {
 						root = { -4, -11, -5, -0.38 },
 						waist = { 2, -18, -3 },
-						rShoulder = { 41.1, 77.4, 136.2 },
+						rShoulder = { 30.8, 89.5, 144.5 },
 						rElbow = { 23.1, 0, 0 },
 						rWrist = { -30, 0, 0 },
 						lShoulder = { -29.8, 35.3, -42.2 },

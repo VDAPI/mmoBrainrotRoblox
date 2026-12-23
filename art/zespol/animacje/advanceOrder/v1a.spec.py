@@ -30,7 +30,7 @@ def keys(shield):
             "root": (5, 0, -0.26), "chest": (12, 0), "arm": ((1.5, 0.3, -0.7), 2, -60), "rElb": (1.7, 0.8, 0), "flat": .2,
             "left": (-0.95, 0.4, -0.75), "lElb": (-1.4, 0.7, 0), **face(0, 75), "rFoot": dict(air=(0.45, -1.8, 0.35)), "lFoot": L0, "look": (-4, 0)}),
         (0.25, "halt: both hands go up, the weapon turns point down", "linear", {
-            "root": (-2, -8, -0.02), "chest": (-4, -10), "arm": ((2.05, 1.75, -0.1), -46, -85), "rElb": (1.7, 1.6, 0.1), "flat": .7,
+            "root": (-2, -8, -0.02), "chest": (-4, -10), "arm": ((2.05, 1.75, -0.1), -46, -85), "rElb": (1.7, 1.6, 0.1), "flat": 1,
             "left": (-1.2, 2.4, -0.45), "lElb": (-1.4, 1.9, -0.1), **face(0, 90), "rFoot": R, "lFoot": dict(air=(-0.36, -1.85, -0.1)), "look": (4, 0)}),
         (0.4, "held high on the back leg, the left knee up", "out", {
             "root": (-7, -12, 0.0), "chest": (-12, -20), "arm": ((1.75, 2.6, 0.2), -70, -80), "rElb": (1.5, 2.1, 0.2), "flat": .8,
@@ -40,21 +40,21 @@ def keys(shield):
             "left": (-1.1, 2.55, -0.95), "lElb": (-1.25, 1.95, -0.5), **face(0, 95), "rFoot": R, "lFoot": dict(air=(-0.5, -1.35, -0.9)), "look": (3, 0)}),
         (0.54, "HIT: the weapon in the ground, the left arm falls at the enemy", "linear", {
             "root": (9, -12, -0.5), "chest": (16, -28), "arm": down, **post,
-            "left": (-1.2, 0.95, -2.3), "lElb": (-1.0, 0.9, -1.2), **face(-15, 88), "rFoot": R, "lFoot": L}),
+            "left": (-1.0, 1.3, -2.3), "lElb": (-1.0, 1.15, -1.2), **face(-15, 88), "rFoot": R, "lFoot": L}),
         (0.61, "the weight sinks after it", "out", {
             "root": (13, -12, -0.58), "chest": (24, -28), "arm": sunk, **post,
-            "left": (-1.2, 0.72, -2.4), "lElb": (-1.0, 0.7, -1.25), **face(-15, 88), "rFoot": R, "lFoot": L}),
+            "left": (-1.0, 1.12, -2.4), "lElb": (-1.0, 1.0, -1.25), **face(-15, 88), "rFoot": R, "lFoot": L}),
         (0.71, "the arm swings back low, the chest opens", "inOut", {
             "root": (0, -4, -0.36), "chest": (0, 10), "arm": sunk, **post,
             "left": (-1.85, 0.05, 0.55), "lElb": (-1.6, 0.6, 0.35), **face(0, 110), "rFoot": R, "lFoot": L, "look": (4, 0)}),
         (0.81, "FORWARD: thrown out again, the body after it", "in", {
-            "root": (15, -14, -0.58), "chest": (28, -32), "arm": sunk, **post,
+            "root": (18, -14, -0.6), "chest": (37, -32), "arm": sunk, **post,
             "left": (-1.25, 0.85, -2.7), "lElb": (-1.0, 0.75, -1.45), **face(-15, 88), "rFoot": R, "lFoot": L, "look": (3, 0)}),
         (0.88, "held", "out", {
-            "root": (15, -14, -0.6), "chest": (29, -33), "arm": sunk, **post,
+            "root": (18, -14, -0.62), "chest": (38, -33), "arm": sunk, **post,
             "left": (-1.25, 0.95, -2.7), "lElb": (-1.0, 0.8, -1.45), **face(-15, 88), "rFoot": R, "lFoot": L, "look": (3, 0)}),
         (0.94, "the weapon torn out of the ground", "linear", {
-            "root": (9, -9, -0.42), "chest": (18, -22), "arm": ((2.05, 1.15, -0.2), -48, -72), "rElb": (1.65, 1.0, 0.1), "flat": .5,
+            "root": (9, -9, -0.42), "chest": (18, -22), "arm": ((2.05, 1.15, -0.2), -48, -72), "rElb": (1.65, 1.0, 0.1), "flat": .9,
             "left": (-1.15, 0.65, -1.7), "lElb": (-1.2, 0.7, -0.9), **face(-5, 87), "rFoot": dict(air=(0.6, -1.75, 0.65)), "lFoot": L, "look": (2, 0)}),
         (1.0, "the feet close", "linear", {
             "root": (5, -4, -0.24), "chest": (9, -12), "arm": ((1.65, 0.7, -0.6), -12, -58), "rElb": (1.6, 0.85, 0), "flat": .2,

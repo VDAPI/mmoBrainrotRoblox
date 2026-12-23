@@ -6,7 +6,7 @@ import zapora  # noqa: E402
 
 HEADER = """Rebuke v1a (animacje.rebuke, R01): "the bar of the gate". 0.05-0.11: the mace comes up level
 across the ribs, the left palm on its shaft below the head, the weight is on the right foot, set far back. From 0.155 the body tips
-first. 0.20 (hit): the left foot stamps, the bar is shoved out level at the cone, the right leg is one long line with the back. 0.265: the
+first. 0.20 (hit): the left foot stamps, the bar is shoved out at the cone, the right elbow wide, the right leg is one long line with the back. 0.265: the
 arms run out. 0.30: they resist, the elbows give; 0.37: the second shove, the longest reach. Then he stands up and the
 left hand lets go. `run`: on the move the arms and the waist carry the shove.
 Arms by zapora.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions."""
@@ -34,9 +34,10 @@ ROWS = [
     (0.56, "stands", "inOut", [-1, 0, 0, -0.03], [-1, 0, 0], (0, 0), R0, dict(air=(-0.38, -1.76, -0.2), out=8)),
 ]
 ROWS = [(*r[:6], *(f(r[3]) if callable(f) else f for f in r[6:8])) for r in ROWS]
-RIGHT = [dict(hand=(0.92, 0.1, -0.68), aim=(16, 34)), dict(hand=(0.6, 0.55, -0.6), aim=(5, 86)), dict(hand=(0.56, 0.6, -1.2), aim=(5, 88)),
-         dict(hand=(0.5, 0.45, -2.0), aim=(5, 90)), dict(hand=(0.48, 0.2, -2.2), aim=(5, 91)), dict(hand=(0.5, 0.25, -1.86), aim=(5, 91)), dict(hand=(0.46, 0.12, -2.24), aim=(5, 91)),
-         dict(hand=(0.8, 0.2, -1.5), aim=(12, 55)), dict(hand=(1.02, 0.0, -0.6), aim=(18, 8))]
-LEFT = [dict(hand=(-0.75, 0.22, -0.75))] + [zapora.bar(r) for r in RIGHT[1:7]] + [dict(hand=(-0.9, 0.3, -1.45)), dict(hand=(-1.05, -0.05, -0.4))]
-ARMS = {'r': [(15.0, 44.7, 18.5, 28.4, -31.8, -1.8), (-6.5, 85.5, 46.2, 60.3, -40.2, -1.8), (-0.4, 83.1, 68.1, 60.5, -45.6, 2.4), (4.6, 93.6, 94.6, 28.0, -28.9, 2.1), (4.5, 91.2, 102.4, 27.7, -26.8, 1.3), (4.2, 79.0, 91.1, 55.2, -41.3, -1.0), (8.5, 81.5, 107.2, 47.3, -36.2, 3.2), (24.0, 61.7, 52.5, 36.4, -39.8, 1.2), (9.6, 7.2, 6.2, 26.0, -15.5, -3.1)], 'l': [(-12.7, -8.6, -0.3, 64.2, 1.4, 0.1), (-11.6, -25.4, 9.3, 88.8, 1.8, 0.3), (18.4, -24.4, -3.7, 83.8, -0.2, 0.3), (75.8, -19.8, 0.0, 36.3, -0.8, -0.4), (91.6, -20.2, 2.9, 22.2, -0.8, -0.6), (65.8, -23.8, 0.0, 47.3, 1.2, -0.4), (91.3, -23.3, 2.5, 32.5, -0.9, -0.4), (40.4, -5.6, -2.4, 44.9, 0.0, 0.4), (-2.0, 0.5, -3.7, 29.3, 0.1, 0.1)]}
+E = dict(elb=(2.0, 0.85, -0.75))  # the right elbow wide: from behind it reads as a push
+RIGHT = [dict(hand=(1.0, 0.1, -0.68), aim=(16, 34)), dict(hand=(0.75, 0.62, -0.6), aim=(8, 84)), dict(hand=(0.8, 0.8, -1.1), aim=(10, 86), **E),
+         dict(hand=(0.85, 0.95, -1.75), aim=(10, 88), **E), dict(hand=(0.82, 0.78, -1.95), aim=(10, 88), **E), dict(hand=(0.85, 0.82, -1.62), aim=(10, 88), **E), dict(hand=(0.8, 0.72, -2.02), aim=(10, 88), **E),
+         dict(hand=(0.95, 0.4, -1.4), aim=(16, 55)), dict(hand=(1.02, 0.0, -0.6), aim=(18, 8))]
+LEFT = [dict(hand=(-0.75, 0.22, -0.75))] + [dict(zapora.bar(r, 0.85), elb=(-1.1, 0.3, -0.85)) for r in RIGHT[1:7]] + [dict(hand=(-0.9, 0.3, -1.45)), dict(hand=(-1.05, -0.05, -0.4))]
+ARMS = {'r': [(13.0, 43.6, 20.2, 29.2, -30.4, -0.4), (-11.4, 73.8, 49.4, 68.9, -37.0, -1.2), (-2.6, 50.2, 73.9, 95.4, -48.2, -3.3), (25.0, 38.7, 96.5, 100.2, -46.2, 1.4), (35.6, 30.8, 98.4, 108.9, -47.0, -0.2), (28.3, 18.1, 88.2, 126.2, -53.7, -1.5), (44.0, 28.6, 100.7, 114.2, -49.4, 2.3), (10.9, 36.7, 51.9, 76.3, -49.1, -5.3), (1.7, 6.3, 6.0, 40.8, -21.9, -2.4)], 'l': [(-13.0, -21.3, -8.2, 63.4, 0.8, -0.3), (4.2, -58.0, -24.7, 75.1, 0.4, 0.6), (25.2, -65.7, -44.8, 77.3, 1.1, -0.7), (54.7, -105.4, -80.5, 55.9, -1.5, 0.1), (54.7, -125.1, -96.3, 50.4, -1.0, -0.0), (45.0, -105.9, -79.8, 66.6, -0.7, -0.3), (42.6, -132.0, -108.5, 50.8, -1.2, -0.9), (16.9, -45.9, -49.1, 51.5, 0.8, 0.5), (-8.6, -23.0, -10.9, 34.7, -0.0, 0.1)]}
 KEYS = zapora.keys(ROWS, ARMS, LEFT)

@@ -30,17 +30,17 @@ def keys(shield):
             "root": (-2, 28, -0.3), "chest": (-3, 56), "arm": ((0.8, 2.45, -0.8), 74, -80), "rElb": (1.0, 1.8, -0.9), "flat": .3,
             "left": (-1.95, 0.9, 0.0), "lElb": (-1.5, 0.8, 0.5), **face(0, 150), "rFoot": dict(air=(0.45, -1.75, -0.2)), "lFoot": L, "look": (3, 105)}),
         (0.43, "whipped round to the enemy, the right knee high, the weapon over the top", "linear", {
-            "root": (-4, 6, -0.06), "chest": (-8, 6), "arm": ((1.05, 2.75, -0.3), 78, 30), "rElb": (1.35, 2.0, -0.2), "flat": .2,
+            "root": (-4, 6, -0.06), "chest": (-8, 6), "arm": ((1.05, 2.75, -0.3), 78, 30), "rElb": (1.35, 2.0, -0.2), "flat": .8,
             "left": (-1.9, 1.1, -0.5), "lElb": (-1.6, 1.0, 0.1), **face(0, 115), "rFoot": dict(air=(0.6, -1.05, -0.8)), "lFoot": L}),
         (0.49, "falling", "linear", {
             "root": (8, 8, -0.32), "chest": (16, 12), "arm": ((0.8, 1.7, -1.5), 32, 38), "rElb": (1.3, 1.5, -0.8), "flat": .2,
             "left": (-1.85, 1.3, -1.0), "lElb": (-1.6, 1.0, -0.2), **face(0, 95), "rFoot": dict(air=(0.75, -1.5, -1.0)), "lFoot": L}),
         (0.54, "HIT: the weapon into the ground ahead, the right foot stamps", "linear", {
-            "root": (24, 8, -0.66), "chest": (50, 14), "arm": ((0.3, -0.98, -1.45), el, 38), "rElb": (0.9, -0.2, -1.3), "flat": .3,
-            "left": (-1.8, 1.15, -1.45), "lElb": (-1.5, 0.8, -0.7), **face(0, 90), "rFoot": R, "lFoot": L}),
+            "root": (24, 8, -0.66), "chest": (40, 14), "arm": ((0.3, -0.98, -1.45), el, 38), "rElb": (0.9, -0.2, -1.3), "flat": .3,
+            "left": (-1.3, 1.2, -2.0), "lElb": (-1.35, 1.0, -1.1), **face(0, 90), "rFoot": R, "lFoot": L, "look": (6, 0)}),
         (0.61, "the weight goes in after it", "out", {
-            "root": (27, 8, -0.72), "chest": (56, 16), "arm": ((0.25, -1.05, -1.45), el, 40), "rElb": (0.9, -0.3, -1.3), "flat": .3,
-            "left": (-1.8, 1.1, -1.55), "lElb": (-1.5, 0.7, -0.8), **face(0, 90), "rFoot": R, "lFoot": L}),
+            "root": (27, 8, -0.72), "chest": (46, 16), "arm": ((0.25, -1.05, -1.45), el, 40), "rElb": (0.9, -0.3, -1.3), "flat": .3,
+            "left": (-1.3, 1.15, -2.1), "lElb": (-1.35, 0.95, -1.2), **face(0, 90), "rFoot": R, "lFoot": L, "look": (6, 0)}),
         (0.72, "FORWARD: along the ground and out at the enemy, the whole body behind the point", "inOut", {
             "root": (20, 14, -0.45), "chest": (38, 24), "arm": ((0.2, 0.15, -1.95), 5, 10), "rElb": (0.7, 0.2, -1.6), "flat": .5,
             "left": (-2.0, 0.25, -1.1), "lElb": (-1.6, 0.4, -0.5), **face(0, 100), "rFoot": R, "lFoot": L, "look": (3, 0)}),

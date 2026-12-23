@@ -4,45 +4,38 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../stormArmor"))
 import burza  # noqa: E402
 
-HEADER = """Combustion v1b (animacje.combustion, R01): the linstock. A gunner lights the charge that is already there. 0.06-0.12: side
-on, the left leg planted straight far behind, the weapon raised high like a slow match. 0.19: held above the fuse, the front
-foot feels its way out. 0.26 (hit): the weapon lowered level at the target at arm's length, the body leaning well away from
-it on stiff legs. 0.31: the touch holds. 0.35-0.42: it goes off: the weapon kicked up, the mage ducks behind the left
-forearm. 0.51: looks over the arm; 0.62: stands.
-Main keys = wand (FORWARD mount, on the outstretched arm); variant staff (UPRIGHT mount, level at the ribs).
+HEADER = """Combustion v1b (animacje.combustion, R01): the linstock. A gunner lights the charge that is already there. 0.06-0.12: the
+right foot steps back and out, both legs wide astride, the weapon held out to the right like a slow match. 0.19: swung round
+over the fuse, the front foot feels its way out. 0.26 (hit): the head of the weapon put down low in front, its other end up behind
+the right shoulder; the body leans away, the left forearm is up before the face, the face turned from the target. 0.31: the touch
+holds. 0.35-0.42: it goes off: the weapon kicked up, the mage ducks deep. 0.51: looks over the arm; 0.62: stands.
+Main keys = wand (FORWARD mount, low across the body); variant staff (UPRIGHT mount, head down, butt over the right shoulder).
 `run`: on the move the arms and the waist play it alone.
 Arms by wovenShields/splot.py (stormArmor/burza.py), then tools/anim/film/kin.py from v1b.spec.py; joints as in
 Data/SkillMotions."""
 META = {"recover": 0.25, "hit": 0.26, "run": True}
 R0, L0 = dict(at=(0.36, 0.0), out=6), dict(at=(-0.36, 0.0), out=6)
-R = dict(at=(-0.25, -0.9), out=4)
-
-
-def back(y):
-    """The left foot behind on a straight leg (y: its ankle, so the sole stands on the ground)."""
-    return dict(air=(0.0, y, 1.22), out=105)
-
-
+R, L = dict(at=(0.85, 0.6), out=55), dict(at=(-0.6, -0.95), out=8)
 ROWS = [
-    (0.06, "side on, the left foot goes back, the weapon rises", "linear", [2, 12, 0, -0.08], [2, 12, 0], (0, 0), R0, dict(air=(-0.22, -1.5, 0.55), out=50)),
-    (0.12, "the weapon high like a gunner's match, the left leg planted straight behind", "out", [5, 28, 2, -0.14], [5, 24, 0], (0, 0), dict(air=(0.22, -1.68, -0.25), out=2), back(-1.77)),
-    (0.19, "held above the fuse, the front foot feels its way out", "inOut", [7, 36, 4, -0.18], [8, 26, 5], (0, 0), dict(air=(-0.05, -1.68, -0.65), out=2), back(-1.84)),
-    (0.26, "HIT: the match lowered to the fuse at arm's length, on stiff legs, the body leaning away", "in", [9, 38, 6, -0.22], [14, 24, 10], (0, 0), R, back(-1.83)),
-    (0.31, "the touch holds", "linear", [9, 38, 6.5, -0.23], [15, 24, 11], (0, 0), R, back(-1.83)),
-    (0.35, "it goes off: the weapon kicked up first", "in", [4, 31, 4, -0.32], [4, 18, 7], (-1, 0), R, back(-1.75)),
-    (0.42, "ducks deep behind the arm", "out", [-2, 20, 0, -0.56], [-12, 8, 0], (-4, 0), R, back(-1.64)),
-    (0.51, "looks over the arm, the front foot comes back", "inOut", [1, 12, 1, -0.3], [-5, 6, 1], (0, 0), dict(air=(0.1, -1.72, -0.5), out=4), back(-1.68)),
-    (0.62, "stands", "inOut", [0, 3, 0, -0.07], [-1, 2, 0], (0, 0), R0, dict(air=(-0.32, -1.58, 0.25), out=22)),
+    (0.06, "the right foot steps back and out, the match tips out to the right", "linear", [2, -6, 0, -0.1], [2, -6, 0], (0, 0), dict(air=(0.62, -1.62, 0.35), out=35), L0),
+    (0.12, "astride the charge, the match held out to the right, the left hand already up", "out", [4, -8, 0, -0.26], [5, -10, 0], (0, 0), R, dict(air=(-0.5, -1.66, -0.3), out=8)),
+    (0.19, "swung round over the fuse, the front foot feels its way out", "inOut", [5, -4, 1, -0.28], [6, 8, 2], (0, -6), R, dict(air=(-0.58, -1.72, -0.75), out=8)),
+    (0.26, "HIT: the match put down to the fuse, the body leaning away, the face turned from it", "in", [8, 6, 3, -0.34], [10, 30, 5], (0, -24), R, L),
+    (0.31, "the touch holds", "linear", [8, 6, 3, -0.36], [12, 30, 6], (0, -28), R, L),
+    (0.35, "it goes off: the weapon kicked up first", "in", [4, 3, 3, -0.42], [4, 18, 4], (-4, -22), R, L),
+    (0.42, "ducks deep behind the arm", "out", [-2, -4, 2, -0.66], [-14, 0, 2], (-8, -14), R, L),
+    (0.51, "looks over the arm, the front foot comes back", "inOut", [0, -3, 1, -0.36], [-6, 0, 1], (0, 0), R, dict(air=(-0.5, -1.74, -0.5), out=8)),
+    (0.62, "stands", "inOut", [0, 0, 0, -0.07], [-1, 0, 0], (0, 0), dict(air=(0.5, -1.72, 0.2), out=20), L0),
 ]
-RS = [dict(hand=(1.2, 0.35, -0.8), aim=(82, 0)), dict(hand=(1.05, 0.95, -1.1), aim=(76, 0)), dict(hand=(0.95, 1.2, -1.2), aim=(60, 5)),
-      dict(hand=(0.95, 0.3, -1.0), aim=(-4, 14)), dict(hand=(0.95, 0.28, -1.0), aim=(-6, 14)), dict(hand=(1.15, 0.45, -0.85), aim=(30, 2)), dict(hand=(1.45, 0.6, -0.5), aim=(66, -40)),
-      dict(hand=(1.35, 0.2, -0.6), aim=(74, -25)), dict(hand=(1.12, 0.0, -0.55), aim=(84, 0))]
-RW = [dict(hand=(1.05, 0.4, -0.9), aim=(45, 0)), dict(hand=(0.8, 1.6, -1.6), aim=(80, 0)), dict(hand=(0.45, 1.9, -1.75), aim=(75, 5)),
-      dict(hand=(0.15, 0.75, -1.65), aim=(6, 6)), dict(hand=(0.15, 0.72, -1.63), aim=(3, 6)), dict(hand=(0.75, 0.95, -1.45), aim=(38, -8)), dict(hand=(1.5, 0.9, -0.6), aim=(70, -30)),
-      dict(hand=(1.35, 0.35, -0.7), aim=(40, -20)), dict(hand=(1.08, -0.06, -0.43), aim=(8, -8))]
-LS = LW = [dict(hand=(-1.15, 0.3, -0.3)), dict(hand=(-1.45, 0.4, 0.4)), dict(hand=(-1.6, 0.5, 0.7)), dict(hand=(-1.45, 0.45, 0.95)),
-           dict(hand=(-1.45, 0.45, 0.95)), dict(hand=(-1.55, 0.95, 0.3)), dict(hand=(-0.95, 1.55, -0.7), elb=(-1.65, 1.05, -0.25)),
+RS = [dict(hand=(1.4, 0.2, -0.55), aim=(76, -45)), dict(hand=(1.4, 0.6, -0.6), aim=(54, -98)), dict(hand=(1.3, 0.6, -0.3), aim=(16, 0)),
+      dict(hand=(1.28, 0.85, -0.3), aim=(-30, 44)), dict(hand=(1.28, 0.82, -0.3), aim=(-32, 44)), dict(hand=(1.25, 0.7, -0.3), aim=(0, 20)), dict(hand=(1.55, 0.5, -0.3), aim=(58, -55)),
+      dict(hand=(1.55, 0.2, -0.45), aim=(78, -45)), dict(hand=(1.12, 0.0, -0.55), aim=(84, 0))]
+RW = [dict(hand=(1.35, 0.4, -0.6), aim=(40, -40)), dict(hand=(1.75, 1.25, -0.55), aim=(50, -55)), dict(hand=(1.05, 1.2, -1.2), aim=(18, -5)),
+      dict(hand=(-0.2, 0.45, -0.95), aim=(-20, 40)), dict(hand=(-0.2, 0.43, -0.95), aim=(-21, 40)), dict(hand=(0.55, 0.65, -1.3), aim=(15, -5)), dict(hand=(1.6, 1.0, -0.65), aim=(60, -55)),
+      dict(hand=(1.4, 0.35, -0.55), aim=(40, -35)), dict(hand=(1.08, -0.06, -0.43), aim=(8, -8))]
+LS = LW = [dict(hand=(-1.25, 0.45, -0.7)), dict(hand=(-1.5, 0.95, -0.75)), dict(hand=(-1.6, 1.25, -0.5)), dict(hand=(-1.0, 1.95, -0.5), elb=(-1.7, 1.35, -0.05)),
+           dict(hand=(-0.98, 1.95, -0.5), elb=(-1.7, 1.37, -0.05)), dict(hand=(-0.95, 1.85, -0.6), elb=(-1.7, 1.25, -0.1)), dict(hand=(-0.95, 1.55, -0.75), elb=(-1.65, 1.05, -0.25)),
            dict(hand=(-1.3, 0.95, -0.7)), dict(hand=(-1.08, -0.05, -0.1))]
-ARMS = {'W': {'r': [(-23.0, -31.4, 6.8, 88.2, -23.3, 5.2), (48.5, -51.2, 10.5, 86.7, -60.0, -0.7), (79.5, -47.2, 7.5, 39.7, -60.0, 4.3), (41.3, -70.3, -15.5, 0.5, -59.9, -13.4), (37.7, -67.4, -12.3, 0.6, -59.9, -18.4), (21.7, -58.4, 11.7, 66.6, -59.9, -59.4), (7.7, -119.4, 5.7, 128.6, -59.9, 6.6), (-27.3, -56.4, 11.7, 107.6, -36.9, 3.6), (-13.5, -14.2, 3.5, 50.7, -28.0, -1.7)], 'l': [(-6.0, -16.1, -10.5, 63.0, 1.1, 0.3), (1.7, -11.4, -23.3, 62.6, 0.1, 0.6), (15.7, -14.4, -32.3, 56.6, -0.9, -0.4), (-0.3, -3.4, -40.3, 80.6, 0.1, -0.4), (-3.4, -5.3, -46.2, 83.9, -0.6, -0.2), (4.3, -27.3, -83.5, 88.5, 2.1, -0.4), (38.3, -84.5, -126.5, 80.9, -1.2, -0.1), (12.6, -18.3, -56.2, 98.9, 0.4, -0.2), (-27.3, -10.4, -7.3, 53.6, 0.1, -0.4)]}, 'S': {'r': [(-85.6, 92.0, 26.3, 85.4, 8.8, -9.9), (-144.6, 83.3, 23.3, 114.1, 44.8, 2.7), (-140.9, 57.9, 55.6, 101.4, 59.9, 10.4), (-146.6, -10.7, 149.3, 89.1, 59.8, 1.7), (-146.9, -16.1, 149.6, 88.4, 59.9, -4.6), (-131.6, 1.3, 123.3, 78.1, 59.8, 9.7), (-143.8, 38.2, 31.9, 100.9, 59.5, 15.7), (-93.6, 79.0, 30.3, 89.4, 18.8, -0.9), (-55.6, 106.0, 24.3, 60.4, 0.8, -16.9)], 'l': [(-6.0, -16.1, -10.5, 63.0, 1.1, 0.3), (1.7, -11.4, -23.3, 62.6, 0.1, 0.6), (15.7, -14.4, -32.3, 56.6, -0.9, -0.4), (-0.3, -3.4, -40.3, 80.6, 0.1, -0.4), (-3.4, -5.3, -46.2, 83.9, -0.6, -0.2), (4.3, -27.3, -83.5, 88.5, 2.1, -0.4), (38.3, -84.5, -126.5, 80.9, -1.2, -0.1), (12.6, -18.3, -56.2, 98.9, 0.4, -0.2), (-27.3, -10.4, -7.3, 53.6, 0.1, -0.4)]}}
+ARMS = {'W': {'r': [(14.6, -23.4, -5.7, 55.8, -33.3, -4.9), (78.6, -38.2, -11.6, 25.4, -60.0, -23.0), (75.6, -37.2, -24.6, 0.4, -60.0, -39.0), (23.6, -31.2, -33.6, 0.4, -60.0, -60.0), (21.6, -31.2, -33.6, 0.4, -60.0, -60.0), (44.6, -42.2, -23.6, 20.4, -60.0, -58.0), (52.1, -77.9, -15.4, 78.3, -59.4, -59.2), (-9.4, -39.2, 2.4, 103.4, -50.0, -14.0), (-8.6, -8.8, 2.8, 49.2, -31.7, -1.9)], 'l': [(-28.3, 30.8, -14.7, 93.2, 2.6, 0.5), (-7.7, 58.4, -16.3, 116.2, 1.4, 0.1), (28.4, 38.0, 16.3, 100.8, 0.6, 0.0), (108.4, 15.0, 40.3, 9.8, -1.4, 1.0), (128.0, 45.9, 66.9, 8.9, -1.8, 0.5), (150.7, 76.8, 64.3, 39.2, -0.4, 0.5), (122.2, 123.9, 11.4, 98.6, 0.5, -0.0), (-8.9, 29.9, 9.4, 137.6, 1.6, 0.3), (-33.2, 21.6, -3.5, 60.6, -0.6, -0.3)]}, 'S': {'r': [(-30.7, 73.4, 48.7, 32.2, 26.4, -51.9), (-49.6, 61.3, 82.3, 53.1, 59.8, -16.3), (-115.6, 82.3, 79.3, 108.1, 59.8, -11.3), (-141.6, 57.3, 137.3, 122.1, 55.8, -15.3), (-142.5, 59.1, 143.2, 119.5, 59.8, -12.0), (-136.6, 77.3, 101.3, 117.1, 58.8, -2.3), (-145.5, 99.1, 13.2, 111.5, 59.8, 12.0), (-87.6, 83.3, 45.3, 63.1, 34.8, 1.7), (-46.6, 99.3, 30.3, 50.1, 3.8, -24.3)], 'l': [(-28.3, 30.8, -14.7, 93.2, 2.6, 0.5), (-7.7, 58.4, -16.3, 116.2, 1.4, 0.1), (28.4, 38.0, 16.3, 100.8, 0.6, 0.0), (108.4, 15.0, 40.3, 9.8, -1.4, 1.0), (128.0, 45.9, 66.9, 8.9, -1.8, 0.5), (150.7, 76.8, 64.3, 39.2, -0.4, 0.5), (122.2, 123.9, 11.4, 98.6, 0.5, -0.0), (-8.9, 29.9, 9.4, 137.6, 1.6, 0.3), (-33.2, 21.6, -3.5, 60.6, -0.6, -0.3)]}}
 KEYS = burza.keys(ROWS, ARMS.get("W"))
 VARIANTS = [{"weapon": "staff", "mode": "upright", "keys": burza.keys(ROWS, ARMS.get("S"))}]
