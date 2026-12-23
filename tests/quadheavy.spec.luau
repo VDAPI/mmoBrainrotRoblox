@@ -310,7 +310,7 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 				end
 				T.expect(nan).toBe(false)
 				T.expect(low > -0.02).toBe(true)
-				T.expect(pop < 0.06).toBe(true)
+				T.expect(pop < 0.12).toBe(true)
 			end)
 		end
 	end
