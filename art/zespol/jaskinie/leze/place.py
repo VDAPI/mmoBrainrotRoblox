@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 OUT = []
-FINE = {'hang', 'litter', 'scales', 'rock_boulders_01', 'rock_boulders_02', 'rock_rubble_01', 'rock_spikes_01'}  # low graphics leave them out
+FINE = {'hang', 'causeway', 'litter', 'scales', 'rock_boulders_01', 'rock_boulders_02', 'rock_rubble_01', 'rock_spikes_01'}  # low graphics leave them out
 P = {k: [v['kolor'], v['material']] for k, v in json.load(open(os.path.join(HERE, '../skaly/palety.json')))['palety']['bazalt'].items()}
 
 
@@ -65,14 +65,14 @@ def door(a, b, want=30, h_=None):
             c = abs(m - m2) * 4 + abs(hi - lo - (22 if (a, b) == (2, 4) else want)) + max(0, -free) * 6
             if best is None or c < best[0]:
                 best = (c, x, z, m2, hi - lo, max(inner, tw / 2 - .4))
-    _, x, z, m, w, inner = best; c = cell(x, z); s = [num((inner + .5) / 10.6), 1.1, num(max(.72, min(1.3, (c[1] - c[0] - 5) / 19.6)))]
+    _, x, z, m, w, inner = best; c = cell(x, z); s = [num((inner + .5) / 10.6), 1.1, num(max(.72, min(1.3, (c[1] - c[0] - 1) / 24)))]
     if (a, b) == (2, 3):  # a low passage: wider, so that the shoulders of the arch stay out of it
         s[0], s[2] = 1.34, .92
     print(f'  door {a}-{b} at {x:.0f},{z:.0f}: width {w}, off {m:.1f}, height {c[1] - c[0]:.0f}, scale {s}')
     put('arch_01', x - uz * m, z + ux * m, math.degrees(math.atan2(ux, uz)), s, y=c[0])
 
 
-DAY, LAVA, EGG, ASH = '#F3DDB4', '#FF6A24', '#FF9440', '#CBC4C0'
+DAY, LAVA, EGG, ASH, COOL = '#F3DDB4', '#FF6A24', '#FF9440', '#CBC4C0', '#9FB0C8'
 V = lambda a, d: (R[6]['x'] + math.cos(math.radians(a)) * d, R[6]['z'] + math.sin(math.radians(a)) * d)
 
 
@@ -89,6 +89,7 @@ def wall(glb, room, b, out=2, turn=0, s=1, lights=(), fine=False):
 
 def ceil(glb, room, b, d, turn=0, s=1):
     x, z, rot = polar(room, b, d); put(glb, x, z, rot + turn, s, hang=True)
+    e = OUT[-1]; low = 15 if d - 8 < R[room]['core'] else 9; e['s'] = [s, s, num(max(.35, min(s, (e['p'][1] - cell(x, z)[0] - low) / 21)))]
 
 
 # the lit shafts over the holes
@@ -102,8 +103,8 @@ for a, b in ((1, 2), (2, 3), (3, 4), (2, 5), (4, 6), (2, 4)):
 
 # 1 the way in: the hunters' ballista ---------------------------------------------------------------------------------
 wall('organ_01', 1, 32, 2); wall('organ_02', 1, 206, 2, lights=[((3, -16, 13), ASH, 36, 1.3)]); wall('organ_02', 1, 100, 2, s=[1, 1, .8]); wall('organ_03', 1, 262, 3); wall('organ_01', 1, 296, 3, s=[.9, 1, .75]); wall('organ_03', 1, 140, 3)
-ring('ballista', 1, 22, 38, turn=70, s=1.5, lights=[((-13, -9, 15), DAY, 40, 2.6)])
-ceil('hang', 1, 300, 34); ceil('hang', 1, 70, 36, 80)
+ring('ballista', 1, 22, 38, turn=70, s=1.5, lights=[((-9, -9, 8), DAY, 38, 2.0)])
+put('gate', -284.85, 0, 90, y=0); ceil('hang', 1, 300, 34); ceil('hang', 1, 70, 36, 80)
 ring('scales', 1, 230, 40); ring('litter', 1, 30, 14, s=[1.4, 1.4, 1])
 
 # 2 the chimneys -------------------------------------------------------------------------------------------------------
@@ -120,7 +121,7 @@ put('sandfall', 17.5, 158, 180, [1.05, 1.05, 1], y=2, lights=[((0, -13, 20), DAY
 put('shaft', 17.5, 157, 0, [1.05, 1.05, .9], y=2)
 ring('ribs', 3, 61, 67.6, turn=0, s=[1.3, 1.1, .92], lights=[((-12, -13, 13), DAY, 40, 2.0)])
 ring('sandnest', 3, 118, 67, s=1.15); ring('sandnest', 3, 350, 73, s=1.2); ring('sandnest', 3, 196, 67, turn=40, s=1.0)
-wall('organ_01', 3, 178, 2, lights=[((0, -13, 14), DAY, 36, 1.2)]); wall('organ_01', 3, 20, 2); wall('organ_02', 3, 286, 2); wall('organ_02', 3, 136, 2, s=1.1); wall('organ_02', 3, 2, 2)
+wall('organ_01', 3, 178, 2, lights=[((0, -13, 14), DAY, 36, 1.2)]); wall('organ_01', 3, 20, 2); wall('organ_02', 3, 286, 2); wall('organ_02', 3, 136, 2, s=1.1, lights=[((4, -14, 14), COOL, 38, 1.4)]); wall('organ_02', 3, 2, 2)
 for b, d in ((30, 60), (150, 58)):
     ceil('hang', 3, b, d, b, 1.3)
 ring('litter', 3, 200, 30, s=[1.6, 1.6, 1])
@@ -142,10 +143,14 @@ put('shaft', -129.6, -278, 0, [.6, .6, .62], y=-4)
 put('wagon', -131, -268, polar(5, 258, 60)[2], 1.4, [((-2, -14, 13), DAY, 40, 2.0)], y=-4)
 wall('carcass', 5, 300, 2, s=1.45, lights=[((0, -10, 12), DAY, 32, 1.0)]); wall('stash', 5, 218, 3, s=1.4, lights=[((0, -10, 11), DAY, 30, .9)])
 wall('stash', 5, 4, 5, s=1.3)
-wall('organ_02', 5, 236, 2, s=[.8, 1, .9]); wall('organ_01', 5, 324, 2, s=[.8, 1, .75]); wall('organ_02', 5, 150, 2, s=[1, 1, .75]); wall('organ_03', 5, 56, 2); wall('organ_01', 5, 108, 3, s=[.6, 1, .7])
+wall('organ_02', 5, 236, 2, s=[.8, 1, .9]); wall('organ_01', 5, 324, 2, s=[.8, 1, .75]); wall('organ_02', 5, 150, 2, s=[1, 1, .75]); wall('organ_03', 5, 56, 2, lights=[((0, -12, 13), COOL, 38, 1.4)]); wall('organ_01', 5, 108, 3, s=[.6, 1, .7])
 for b, d in ((282, 44), (40, 48)):
     ceil('hang', 5, b, d, b, 1.1)
 ring('litter', 5, 270, 24, s=[1.5, 1.5, 1]); ring('litter', 5, 160, 24, s=[1.5, 1.5, 1])
+
+# worn heads of columns level with the ground, before the walls
+for room, b, d in ((1, 220, 34), (2, 214, 48), (2, 96, 49), (4, 110, 56), (4, 256, 56), (5, 146, 47), (5, 48, 47), (6, 222, 53), (6, 158, 53), (6, 262, 53)):
+    ring('causeway', room, b, d, turn=b % 14 - 7, s=[1.2, 1.1, 1])
 
 # curtains of columns on the plain walls
 for room, bs in ((1, (64, 122, 168, 226)), (2, (222,)), (3, (42, 100, 262)), (4, (76,)), (5, (196, 268, 344)), (6, (60, 180, 232, 268))):
@@ -161,10 +166,10 @@ put('dragon_wing_01', NX, NZ, NEST, y=-6)
 put('dragon_wing_02', NX, NZ, NEST, y=-6)
 put('queennest', NX, NZ, NEST, 1.1, [((-2, -9, 11), EGG, 30, 2.4)], y=-3)
 put('shaft', NX + 8.7, NZ - 5, 0, [.95, .95, 1.0], y=-5)  # behind the nest: it stands before the light
-wall('organ_01', 6, 330, 2, s=[.75, 1, 1.15]); wall('organ_01', 6, 289, 2, s=1.0); wall('organ_02', 6, 280, 2, s=[1.1, 1, 1.2]); wall('organ_01', 6, 250, 2, s=[1.1, 1, 1.1]); wall('organ_02', 6, 215, 2, s=1.1); wall('organ_01', 6, 194, 2, s=1.1)
+wall('organ_01', 6, 330, 2, s=[.75, 1, 1.15]); wall('organ_01', 6, 289, 2, s=1.0); wall('organ_02', 6, 280, 2, s=[1.1, 1, 1.2]); wall('organ_01', 6, 250, 2, s=[1.1, 1, 1.1]); wall('organ_02', 6, 215, 2, s=1.1, lights=[((4, -16, 16), COOL, 40, 1.5)]); wall('organ_01', 6, 194, 2, s=1.1)
 wall('organ_02', 6, 168, 2, s=1.1); wall('organ_01', 6, 122, 2, s=[.8, 1, 1]); wall('organ_02', 6, 36, 2, s=[1, 1, 1.2]); wall('organ_01', 6, 146, 2)
 for b, d in ((300, 56), (250, 62), (200, 58), (330, 50)):
-    ceil('hang', 6, b, d, b, 1.5)
+    ceil('hang', 6, b, d, b, 1.25)
 wall('stash', 6, 236, 5, s=1.3); ring('scales', 6, 160, 59); ring('litter', 6, 320, 34, s=[1.6, 1.6, 1]); ring('litter', 6, 200, 34, s=[1.6, 1.6, 1])
 
 json.dump(OUT, open(os.path.join(HERE, 'place.json'), 'w'), indent=0)

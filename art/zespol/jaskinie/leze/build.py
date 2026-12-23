@@ -10,15 +10,15 @@ pi = math.pi
 D = json.load(open(sys.argv[1])); half, st, FL, CE = D['half'], D['step'], D['floor'], D['ceiling']
 # colour: hex, Roblox material, glow (Neon), alpha
 C = {
-    'bas': ('#57535A', 'Basalt'), 'bas_d': ('#252329', 'Basalt'), 'dust': ('#9A8A70', 'Slate'), 'ash': ('#77706C', 'Slate'),
+    'bas': ('#55565E', 'Basalt'), 'bas_d': ('#34343B', 'Basalt'), 'dust': ('#9A8A70', 'Slate'), 'ash': ('#77706C', 'Slate'),
     'bone': ('#C2B79E', 'SmoothPlastic'), 'bone_d': ('#857865', 'SmoothPlastic'), 'hole': ('#141114', 'SmoothPlastic'),
     'hide': ('#5E4A3C', 'Fabric'), 'hide_l': ('#93725A', 'Fabric'),
     'char': ('#40342D', 'Wood'), 'char_l': ('#84664A', 'Wood'), 'plank': ('#594636', 'WoodPlanks'),
     'iron': ('#55575E', 'Metal'), 'shield': ('#5B4A44', 'Metal'), 'brass': ('#8C7040', 'Metal'), 'cloth': ('#6E614E', 'Fabric'),
-    'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF7420', 'Neon', 1.5), 'eggshell': ('#3A2A26', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
-    'crust': ('#564F4D', 'Slate'), 'stone': ('#8A8078', 'Slate'), 'stone_d': ('#5A5150', 'Slate'), 'stone_w': ('#6A5E58', 'Slate'),
-    'scale': ('#4A504C', 'SmoothPlastic'), 'sulfur': ('#9C8E58', 'Slate'), 'steam': ('#CFC8C0', 'SmoothPlastic', 0, .05),
-    'beam': ('#FFDDA2', 'Neon', 1.0, .032), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#A88C60', 'Neon', .6), 'sign': ('#4F86B4', 'Neon', .55), 'fall': ('#D8B478', 'Sand'),
+    'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF7420', 'Neon', 1.5), 'eggshell': ('#33282A', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
+    'crust': ('#564F4D', 'Slate'), 'stone': ('#6E635C', 'Slate'), 'stone_d': ('#443D3D', 'Slate'), 'stone_w': ('#5A4A44', 'Slate'),
+    'scale': ('#4A504C', 'SmoothPlastic'), 'sulfur': ('#7F785C', 'Slate'), 'steam': ('#CFC8C0', 'SmoothPlastic', 0, .05),
+    'beam': ('#FFDDA2', 'Neon', 1.0, .032), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'sign': ('#4F86B4', 'Neon', .55), 'fall': ('#D8B478', 'Sand'),
 }
 G = {}
 NOW = ['']
@@ -201,7 +201,7 @@ def organ(fn, w, d, r, seed, cap='dust', z0=-3, dark=.22):
             h = fn(x, y, q)
             if h is None or h < z0 + .8:
                 continue
-            hexcol(x, y, r * .985, z0, h, q, cap, 'bas_d' if q.random() < dark else 'bas', 0 if h < 5 else 1 if h < 17 else 2, base=-13); n += 1
+            hexcol(x, y, r * .985, z0, h, q, cap, 'bas_d' if q.random() < dark else 'bas', 0 if h < 13 else 1, base=-13); n += 1
     return n
 
 
@@ -243,27 +243,56 @@ def perch():  # a stump of columns with a flat broken head at 17: a wyvern's per
     organ(f, 18, 16, 1.95, 41)
 
 
-def hang():  # broken columns hanging out of the ceiling like the pipes of an organ; origin = the ceiling
-    q = random.Random(5); r = 1.55
-    for i in range(-4, 5):
-        for j in range(-4, 5):
-            x, y = i * r * 1.5, j * r * 1.732 + (r * .866 if i % 2 else 0); k = math.hypot(x, y * 1.35)
-            if k < 8.6:
-                hexcol(x, y, r * .985, 6, -max(.8, 15 * (1 - k / 9) ** .9 + q.uniform(-2.4, 2.6)), q, 'bas', 'bas_d' if q.random() < .4 else 'bas', 0 if k > 5 else 1)
+def hang():  # broken columns hanging out of the ceiling, a slanting curtain: long on one side; origin = the ceiling
+    q = random.Random(5); r = 1.6
+    for i in range(-6, 7):
+        for j in range(-3, 4):
+            x, y = i * r * 1.5, j * r * 1.732 + (r * .866 if i % 2 else 0); k = math.hypot(x / 13, y / 5.6)
+            if k < 1:
+                L = (15.5 * (1 - k) ** .8 + 1.2) * (1.12 - x / 30) * q.uniform(.62, 1.12)
+                hexcol(x, y, r * .985, 7, -max(1, L), q, 'bas_d', 'bas_d' if q.random() < .28 else 'bas', 0)
 
 
-def arch():  # the mouth of a passage: two bundles of columns and a fan of bent ones over it; free 20 x 17
-    q = random.Random(9)
-    for s in (-1, 1):
-        for i in range(3):
-            for j in range(3):
-                x = s * (12.6 + i * 2.7); y = (j - 1) * 3.1 + (1.5 if i % 2 else 0); h = (12, 17, 21)[i] + q.uniform(-2, 1.5) - (2.5 if j == 0 else 0)
-                hexcol(x, y, 1.75, -3, h, q, m='bas_d' if (i + j) % 3 == 0 else 'bas')
-    for k in range(9):
-        a = pi * (k + .5) / 9; R0, R1 = 12.4 + q.uniform(-.3, .9), 20 + q.uniform(-.6, 1.6); u = Vector((math.cos(a), 0, math.sin(a) * 1.0)); y = q.uniform(-.7, .7)
-        z0 = 7.2; w = 2.35; t = Vector((-u.z, 0, u.x)); A = Vector((0, y, z0)) + u * R0 * (1 if abs(u.x) > .5 else 1.0); B = Vector((0, y, z0)) + u * R1
-        vs = [p + t * math.cos(pi / 3 * j) * w * f + Vector((0, math.sin(pi / 3 * j) * 3.0, 0)) for p, f in ((A, 1.1), (B, 1.72)) for j in range(6)]
-        add('bas' if k % 2 else 'bas_d', vs, [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)] + [tuple(reversed(range(6))), tuple(range(6, 12))])
+def arch():
+    """the mouth of a passage in the columns: whole ones at the sides, broken off over the way, all up into the rock;
+    free 20 x 17, the broken ends make a rough vault"""
+    q = random.Random(9); r = 1.95; dx, dy = r * 1.5, r * 1.732
+    for i in range(-7, 8):
+        for j in (-1, 0, 1):
+            x, y = i * dx, j * dy + (dy / 2 if i % 2 else 0); a = abs(x)
+            if a > 12.8:  # whole, or a stump in front of them
+                front = j == -1 or (j == 1 and i % 2 == 0)
+                h = 36 if not front else q.uniform(7, 21) - (a < 15) * 3
+                hexcol(x, y, r * .985, -3, h, q, m='bas_d' if q.random() < .25 else 'bas', cuts=1, base=-9)
+            else:
+                z = 18.6 + 3.6 * math.sqrt(max(0, 1 - (a / 13) ** 2)) - (2.6 if a > 10 else 0) + (q.uniform(0, 3.4) if j else q.uniform(-.8, 1.4))
+                hexcol(x, y, r * .985, 36, z, q, 'bas_d', 'bas_d' if q.random() < .3 else 'bas', 0)
+
+
+def gate():
+    """the way out: the ribs of a dead wyvern bowed over the portal, its spine under the ceiling; free 24 x 20; origin = the portal"""
+    V = along([(0, 13, 25.5), (0, 6, 24.4), (0, 0, 23.6), (0, -5, 23.2), (.4, -9, 21.6)], 2.4)
+    for i, (p, t, f) in enumerate(V):
+        u, w = vertebra(p, t, 1.5 - .3 * f, 2.2, 1.0, wing=.8)
+        if i in (3, 5, 7):
+            k = {3: 1.12, 5: 1.06, 7: 1.0}[i]
+            for e in (-1, 1):
+                P = [p + Vector((e * .8, 0, -.2)), Vector((e * 7.4 * k, p.y - .4, p.z - 1.2)), Vector((e * 12.6 * k, p.y - 1, 17.5)), Vector((e * 14.4 * k, p.y - 1.6, 9.5)), Vector((e * 13.4 * k, p.y - 2.2, 2.4)), Vector((e * 12.6 * k, p.y - 2.4, -2))]
+                P = spline(P, 2); tube('bone' if i != 5 else 'bone_d', P, [(.62 + .42 * math.sin(pi * min(1, .12 + j / (len(P) - 1)))) * (1.1 if j == 0 else 1) for j in range(len(P))], 6)
+
+
+def causeway():  # the heads of columns level with the floor, worn flat: the ground at the foot of the walls; 24 x 12
+    q = random.Random(31); r = 1.9
+    for i in range(-5, 6):
+        for j in range(-3, 4):
+            x, y = i * r * 1.53, j * r * 1.77 + (r * .885 if i % 2 else 0); k = math.hypot(x / 13.5, y / 6.6)
+            if k < 1 and q.random() > k * .45:
+                R_ = r * q.uniform(.9, .99); z = q.uniform(.12, .44)
+                O = [(math.cos(pi / 3 * n) * R_, math.sin(pi / 3 * n) * R_) for n in range(6)]
+                vs = [(x + a, y + b, -2.5) for a, b in O] + [(x + a, y + b, z - .16) for a, b in O] + [(x + a * .86, y + b * .86, z) for a, b in O]
+                m = 'ash' if q.random() < .3 else 'bas'
+                add('bas_d' if m == 'bas' and q.random() < .3 else 'bas', vs[:12], [(n, (n + 1) % 6, 6 + (n + 1) % 6, 6 + n) for n in range(6)])
+                add(m, vs[6:], [(n, (n + 1) % 6, 6 + (n + 1) % 6, 6 + n) for n in range(6)] + [tuple(range(6, 12))])
 
 
 def chimney(v):
@@ -421,7 +450,7 @@ def ribpair(p, t, u, w, R, H, r, ground, seed, sides=(-1, 1), open_=1.0, m='bone
 
 
 DG = 3.0  # height of the floor round the ring over the model's origin (the ring itself is lower)
-SPINE = [(-31.5, -11.5, .9), (-35, -4.5, 1.8), (-33.5, 3, 4.5), (-28, 16, 12), (-17, 24.5, 20.5), (-2, 27, 24), (13, 24.5, 24), (25.5, 16, 21.5), (30.5, 5, 21.5), (30, -4, 22.5)]
+SPINE = [(-31.5, -11.5, .9), (-35, -4.5, 1.8), (-33.5, 3, 4.5), (-28, 16, 12), (-17, 24.5, 20.5), (-2, 27, 24), (13, 24.5, 24), (25, 17, 22), (30.5, 8, 22)]
 
 
 def dragon_body():
@@ -454,7 +483,7 @@ def dragon_body():
         a = -2.3 + j * .5; tube('bone', [f, f + Vector((math.cos(a) * 1.9, math.sin(a) * 1.9, .6)), f + Vector((math.cos(a) * 4.2, math.sin(a) * 4.2, -1.2))], [.55, .48, .04], 5)
 
 
-HEAD = (27, -6.2, 10.4)
+HEAD = (29, -6.4, 10.4)
 
 
 def dragon_head():
@@ -464,8 +493,8 @@ def dragon_head():
         for j in range(-3, 4):
             x, y = i * 2.55, j * 2.95 + (1.47 if i % 2 else 0); k = math.hypot(x, y * .9)
             if k < 7.6:
-                hexcol(26 + x, -5.4 + y, 1.68, -3, (10.6 if k < 4.6 else q.uniform(4, 9.6)) + q.uniform(-.5, .3), q)
-    V = along([(30, -3.4, 22.5), (33.5, -8, 22), (34, -7.5, 18.6), (32.5, -2.6, 16.8), (29, -3.4, 16.4)], 2.3)
+                hexcol(28 + x, -5.4 + y, 1.68, -3, (10.6 if k < 4.6 else q.uniform(4, 9.6)) + q.uniform(-.5, .3), q)
+    V = along([(30.5, 8, 22), (34, 5.4, 25.4), (38, 2.6, 25.6), (40, .6, 21.6), (38, -.6, 17.8), (34.6, -2, 16.4)], 2.4)
     for p, t, f in V[1:]:
         vertebra(p, t, 1.75 - .3 * f, 2.1, 1.1, wing=.8)
     dragonskull(at(*HEAD, rz=-52, rx=3, s=1.22), gape=13)
@@ -499,8 +528,10 @@ def dragon_wing_02():  # the near wing: fallen to the right along the wall
 
 # ----------------------------------------------------------------------------------------------------- eggs and nests
 def plates():
-    """42 plates of a ball (the dual of an icosahedron divided once): [(centre, [corners])]"""
-    b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=1); out = []
+    """42 uneven plates of a ball (the dual of a shaken icosphere, so no honeycomb): [(centre, [corners])]"""
+    b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=1); out = []; q = random.Random(17)
+    for v in b.verts:
+        v.co = (v.co + Vector([q.uniform(-.21, .21) for _ in range(3)])).normalized()
     for v in b.verts:
         P = [f.calc_center_median().normalized() for f in v.link_faces]; c = v.co.normalized(); e = c.orthogonal().normalized(); w = c.cross(e)
         out.append((c.copy(), sorted(P, key=lambda p: math.atan2(p.dot(w), p.dot(e)))))
@@ -517,7 +548,8 @@ def egg(c, s, tilt=0, rz=0, glow=True, broken=False, seed=0):
         p = T @ p; P = [T @ x for x in P]
         if broken and p.z > .15 + .25 * math.sin(math.atan2(p.y, p.x) * 2 + seed):
             continue
-        g = min(.95, .8 + .13 * abs(p.z) + q.uniform(-.06, .05)) if glow else .97; n = len(P); L = [p.lerp(x, g).normalized() for x in P]
+        g = min(.965, .9 - .11 * p.z + q.uniform(-.07, .05)) if glow else .97  # the cracks open towards the crown
+        n = len(P); L = [p.lerp(x, g).normalized() for x in P]
         m = 'eggshell' if glow else 'pale' if q.random() < .78 else 'pale_d'
         vs = [f(x) for x in L] + [f(p, 1.05 if glow else 1.0)]
         add(m, vs, [(i, (i + 1) % n, n) for i in range(n)] + ([((i + 1) % n, i, n) for i in range(n)] if broken else []), False, M)
@@ -559,10 +591,12 @@ def queennest():
     q = random.Random(12)
     for k, a in enumerate((-105, -62, -22, 30, 100, 160, 205, 238)):  # shields caught in the wall, turned out
         t = math.radians(a); shield(at(math.cos(t) * 11, math.sin(t) * 11, 2.4 + q.uniform(-.7, 1.2), rz=a + 90, rx=68 + q.uniform(-14, 10)) @ Matrix.Rotation(q.uniform(-.7, .7), 4, 'Z'), q.uniform(1.7, 2.2), k % 3 == 1, k)
-    for k in range(9):  # great ribs in the wall, points up and out
+    for k in range(9):  # great ribs in the wall, points up and out; none before the eggs
+        if k in (6, 7):
+            continue
         a = 2 * pi * k / 9 + .2; c = Vector((math.cos(a), math.sin(a), 0)); tube('bone', [c * 9.4 + Vector((0, 0, .5)), c * 12 + Vector((0, 0, 4)), c * 12.2 + Vector((0, 0, 7.4)), c * 10.6 + Vector((0, 0, 9.6 + (k % 3)))], [.42, .5, .36, .04], 5)
-    ball('char', (0, 0, .4), (9, 9, 1.5), 12, 3); ball('hide', (0, 0, 1.0), (7.6, 7.4, 1.4), 11, 3)
-    for k, (x, y, s, t, z) in enumerate(((.2, 1.4, 4.9, 4, 1.4), (-5.0, -1.0, 3.7, 10, 1.4), (4.7, -1.6, 4.0, -8, 1.4), (-.6, -4.7, 3.2, 14, 1.4), (5.4, 4.6, 3.4, -6, 1.4), (-4.8, 5.0, 3.7, 6, 1.4))):
+    ball('char', (0, 0, .4), (9, 9, 1.5), 12, 3); ball('hide', (0, 0, 1.8), (8.4, 8.2, 2.0), 11, 3)
+    for k, (x, y, s, t, z) in enumerate(((.2, 2.2, 6.3, 4, 2.4), (-5.9, -1.0, 4.7, 10, 2.4), (5.6, -1.2, 5.0, -8, 2.4), (-.7, -4.9, 3.9, 14, 2.4), (6.0, 5.6, 4.0, -6, 2.4), (-5.6, 6.0, 4.6, 6, 2.4))):
         egg((x, y, z), s, t, k * 57, seed=k)
 
 
@@ -653,9 +687,10 @@ def sandfall():
 
 
 def shaft():
-    """daylight from a hole: two cones, 50 high; scale them to the hole (radius 10)"""
-    for a, b in ((9.4, 14), (6.6, 9)):
-        lathe('beam', [(b, 0), (a, 50)], 18)
+    """daylight from a hole: a few leaning rays, wider at the ground, 50 high; scale them to the hole (radius 10)"""
+    for x, y, a, b, u, v in ((-4.6, 1.5, 2.6, 3.6, -5.6, 2.2), (2.4, 3.2, 3.6, 5.0, 1.0, 4.4), (5.6, -2.4, 1.7, 2.6, 7.6, -2.6), (-1.0, -3.8, 2.2, 3.4, -2.6, -4.6), (-7.4, -2.6, .9, 1.5, -10, -2.2)):
+        n = 9; vs = [(cx + math.cos(2 * pi * j / n) * r, cy + math.sin(2 * pi * j / n) * r, z) for cx, cy, r, z in ((u, v, b, 0), (x, y, a, 50)) for j in range(n)]
+        add('beam', vs, [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)], True)
 
 
 HOLES = {'sky_nest': (272.7, -218.7, 16.2), 'sky_roosts': (234.9, -18.9, 18.9), 'sky_sands': (17.55, 156.6, 13.5), 'sky_larder': (-129.6, -278.1, 6.75)}
@@ -671,6 +706,10 @@ def sky(name):
     for f, k in ((0, 1.16), (.4, 1.1), (1, .9)):
         P += [(math.cos(2 * pi * j / n) * r * k, math.sin(2 * pi * j / n) * r * k, lo[j] + (top_ - lo[j]) * f) for j in range(n)]
     q = lambda i: [((j + 1) % n + i * n, j + i * n, j + (i + 1) * n, (j + 1) % n + (i + 1) * n) for j in range(n)]
+    Q = random.Random(int(r * 10)); w = 2.1 if r > 10 else 1.5; m = int(2 * pi * r / (w * 1.62))  # the rim: columns broken off all round the hole
+    for i in range(m):
+        a = 2 * pi * i / m; z = max(lo[int(a / 2 / pi * n) % n], lo[(int(a / 2 / pi * n) + 1) % n]); d = r + 1.2 + Q.uniform(-.5, .5)
+        hexcol(math.cos(a) * d, math.sin(a) * d, w, z + 9, z - Q.uniform(.6, 1.6 + r * .16), Q, 'bas', 'bas_d' if Q.random() < .3 else 'bas', 0)
     add('sky_d', P, q(0)); add('sky', P, q(1) + [tuple(reversed(range(2 * n, 3 * n)))])
 
 
@@ -824,7 +863,7 @@ def scales():  # shed scales as big as shields, stuck in the ground and leaning
         onescale(at(x, y, z, rz=rz, rx=rx), s)
 
 
-NAMES = 'organ_01 organ_02 organ_03 organ_04 perch hang arch dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest roostnest sandnest sentinel ribs sandfall shaft carcass wagon stash harness ballista litter scales'
+NAMES = 'organ_01 organ_02 organ_03 organ_04 perch hang arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest roostnest sandnest sentinel ribs sandfall shaft carcass wagon stash harness ballista litter scales'
 MODELS = {k: globals()[k] for k in NAMES.split()} | {'chimney_01': lambda: chimney(1), 'chimney_02': lambda: chimney(2)} | {k: (lambda k=k: sky(k)) for k in HOLES}
 
 

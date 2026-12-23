@@ -1,9 +1,9 @@
 {
- "ambient": "#78736F",
- "outdoorAmbient": "#5C565A",
- "fogColor": "#1A1718",
- "atmosphere": { "color": "#2E2828", "decay": "#141012", "density": 0.24, "haze": 0.3, "glare": 0 },
- "tint": "#FFF2E0",
- "saturation": 0.05,
- "colors": { "Basalt": "#3D3B40", "Slate": "#5A5450", "Sand": "#A98B5C", "Rock": "#4A464A" }
+ "ambient": "#83868D",
+ "outdoorAmbient": "#5F6169",
+ "fogColor": "#15171C",
+ "atmosphere": { "color": "#272A31", "decay": "#101216", "density": 0.22, "haze": 0.3, "glare": 0 },
+ "tint": "#FFF6EA",
+ "saturation": 0.1,
+ "colors": { "Basalt": "#3A3B42", "Slate": "#55534F", "Sand": "#A98B5C", "Rock": "#45464C" }
 }
