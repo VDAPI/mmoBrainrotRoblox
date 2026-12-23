@@ -40,7 +40,7 @@ for i, n in NAMES.items():
     sheet(f"{n}: przed (góra) i po (dół)", [[(f"{i}/pp_{w}_{v}", f"{t}, {k}") for w, t in W] for v, k in (("stara", "PRZED"), ("nowa", "PO"))],
           f"{o}/v1_przed_po.png", 0.8)
     sheet(f"{n}: zamach (pierwszy cios z gry, 60 klatek/s)", [
-        [(f"{i}/zam_sword1h_{k}", f"miecz, {t} s") for k, t in enumerate(("0,10", "0,15", "0,18 trafienie", "0,25"))],
+        [(f"{i}/zam_sword1h_{k}", f"miecz, {t} s") for k, t in enumerate(("0,10", "0,15", "0,18", "0,25"))],
         [(f"{i}/zam_axe2h_{k}", f"topór dwuręczny, {t} s") for k, t in enumerate(("0,15", "0,20", "0,25", "0,33"))]], f"{o}/v1_zamach.png")
     sheet(f"{n}: kamera gracza, 35 studów, 1080p (powiększone 2x)", [
         [(f"{i}/gra_sword1h_{s}_{v}", f"{a}, {b}") for s, a in (("noc", "noc"), ("dzien", "dzień")) for v, b in (("stara", "PRZED"), ("nowa", "PO"))],

@@ -74,7 +74,7 @@ function WeaponFxMotion.heart(sign: WeaponFx.Sign, seat: WeaponFx.Seat, long: nu
 		elseif form == "spear" then
 			return { 0, long - 1.45, 0 }, { 0, 1, 0 }
 		end
-		return { 0, 0.42 + long * 0.05, 0 }, { 0, 1, 0 }
+		return { 0, if form == "blade" then 0.36 + long * 0.17 else 0.42 + long * 0.05, 0 }, { 0, 1, 0 }
 	end
 	return { 0, if form == "bow" then 0 else long * 0.6, 0 }, { 0, 1, 0 }
 end
@@ -226,7 +226,7 @@ local function feather(
 	-- the feathers overlap like roof tiles and are left a little behind by a swing
 	place = add(place, face, (k - 2) * 0.05 * side)
 	up = unit(add(up, way, -0.35 * swing))
-	return { at = place, up = up, face = square(up, face), size = seat.size }
+	return { at = place, up = up, face = square(up, face), size = seat.size * s.scale }
 end
 
 -- Piece number `i` of `sign` on a weapon `long` studs from the palm to its tip.

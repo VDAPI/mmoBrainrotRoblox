@@ -1,0 +1,27 @@
+{
+ "trojkaty": {
+  "wfx_grot_lod": 80,
+  "wfx_grot_zyla": 104,
+  "wfx_grot_brzeg": 56,
+  "wfx_sopel_a_lod": 78,
+  "wfx_sopel_a_rdzen": 48,
+  "wfx_sopel_b_lod": 84,
+  "wfx_sopel_b_rdzen": 48,
+  "wfx_pioro_a_pioro": 112,
+  "wfx_pioro_a_blask": 40,
+  "wfx_pioro_a_brzeg": 32,
+  "wfx_pioro_b_pioro": 112,
+  "wfx_pioro_b_blask": 40,
+  "wfx_pioro_b_brzeg": 32,
+  "wfx_pioro_c_pioro": 112,
+  "wfx_pioro_c_blask": 40,
+  "wfx_pioro_c_brzeg": 32
+ },
+ "caly_podpis": {
+  "weapon_thorn_head": 720,
+  "weapon_s2_iceedge": 774,
+  "weapon_holy": 1104
+ },
+ "limit": 1500,
+ "atlas": 512
+}

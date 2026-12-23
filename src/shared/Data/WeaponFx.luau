@@ -72,6 +72,7 @@ export type Wings = {
 	rise: number, -- degrees the wings are lifted off the flat of the two sides
 	breath: number, -- share of the spread the breathing takes
 	breathe: number, -- seconds of a breath
+	scale: number, -- of the feathers against the seat's size
 	still: number, -- the moment (seconds) it stands at while nobody moves it
 	tails: { number }, -- the pieces that leave a ribbon behind in a swing
 	tail: Tail,
@@ -175,13 +176,14 @@ local SIGNS: { [string]: Sign } = {
 	weapon_holy = {
 		kind = "wings",
 		models = { "wfx_pioro_a", "wfx_pioro_b", "wfx_pioro_c" },
-		open = { 24, 50, 78 },
+		open = { 27, 54, 82 },
 		shut = { 7, 13, 20 },
 		every = 4.2,
 		beat = 0.9,
-		rise = 40,
+		rise = 26,
 		breath = 0.14,
 		breathe = 2.1,
+		scale = 1.2,
 		still = 2.2,
 		tails = { 1, 4 },
 		tail = { color = "#FFE08A", width = 0.24, at = 1.3 },

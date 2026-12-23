@@ -151,6 +151,7 @@ def solid(name, points, faces, mat, matrix):
     o = bpy.data.objects.new(name, me)
     o.matrix_world = matrix
     bpy.context.scene.collection.objects.link(o)
+    o.visible_shadow = False  # CastShadow is off for the weapon and its effect
     # every closed part wound outwards
     import bmesh
     bm = bmesh.new()
@@ -213,6 +214,7 @@ def draw(job, info, data, files, out, tools):
         for w in list(coll):
             coll.remove(w)
     yaw, rise, far, target, scale, res = VIEWS[job["view"]]
+    scale *= job.get("zoom", 1)
     kind, length, grip = SHORT.get(job["weapon"], (job["weapon"], info["length"], info["grip"]))
     icon = job["view"] == "ikona"
     if info["hand"] == "left":  # seen from the hand that holds it
