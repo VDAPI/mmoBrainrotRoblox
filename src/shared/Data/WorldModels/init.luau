@@ -620,7 +620,7 @@ local PLACEMENTS: { Placement } = {
 		rot = 164.3, -- the gate towards the warcamp's own gate over the ramp (-300, -478)
 		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.3 },
 		-- the plateau levelled under the palisade, the Blood Ring's hollow filled
-		pads = { { x = 0, y = -4, rIn = 42, rOut = 54, h = 0.3, material = "Ground" } },
+		pads = { { x = 0, y = -4, rIn = 42, rOut = 51.5, h = 0.3, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = { "bloodPit", "OrcTent_2", "OrcFire_2" },
@@ -1042,7 +1042,7 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = -5, rIn = 62, rOut = 76, h = 0, material = "Ground" } },
+	pads = { { x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" } },
 	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
 	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp)
 	holes = { { x = 0, y = -40, rx = 11.6, ry = 30, depth = 3.2, rect = true } },

@@ -425,7 +425,7 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
 <!-- (end leze-bazyliszka) -->
 
 <!-- prepared: rowniny-salamander -->
-- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-616, 180), obrót 12, na
+- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-618.5, 180), obrót 12, na
   wyrównanej równinie nad zimną szczeliną (tylko otwarty świat). Nie zastępuje żadnego nazwanego buildu. Miejsce
   `salamanderSprings`, krąg 90, odnoga od drogi miasta (-637, 81) - (-631, 111). Baseny są pełne do tafli, po której się
   brodzi, brzegi 0.6 wyżej; bazaltowe schody to pochyłe rampy aż na najwyższy basen (39.5). W wąskich szczelinach za
@@ -473,7 +473,8 @@ Skala w `Data/WorldModels`, koła w studach (największe / drugie); opis metody:
 
 - `ashen_bonepit` zostaje na swoim miejscu: przez dziedziniec kuźni idzie droga, a kryjówka musi stać 14 studów od niej.
 - Kuźnia orków stoi teraz po zachodniej stronie płaskowyżu; iglica (390, -430) przy turniach jest usunięta.
-- W Zatoce Krabów przejście z wąwozu na plac ma tylko 6 studów (było 4): zwężają je kopiec muszli i kłoda z modelu.
+- W Zatoce Krabów przejście z wąwozu na plac ma tylko 6 studów (było 4): zwężają je kopiec muszli i kłoda z modelu. W Grobowcach Pustyni między placem
+  a kryjówką jest 8 studów.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

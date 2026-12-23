@@ -1707,7 +1707,7 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 
 	it("keep the camp groups' plazas at WPISY's open ground", function()
 		-- the wreck's beach before the bow, the sand by the cove's west burrow, the crags' foot plaza
-		for id, q in { smuggler_wreck = { 46, -35 }, crab_cove = { -28.5, -27.6 }, wyvern_crags = { 29, -40.5 } } do
+		for id, q in { smuggler_wreck = { 46, -35 }, crab_cove = { -28.7, -27.4 }, wyvern_crags = { 29, -40.5 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
 			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
