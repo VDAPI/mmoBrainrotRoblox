@@ -284,8 +284,8 @@ def skirt():
 # L3 the cape: a bat's wing
 
 CP = [(-1.95, 1.500, 1.050, 0.06), (-1.20, 1.420, 0.985, 0.05), (-0.60, 1.345, 0.925, 0.05), (0.00, 1.285, 0.870, 0.05), (0.50, 1.255, 0.825, 0.05),
-      (0.90, 1.240, 0.790, 0.05), (1.20, 1.215, 0.765, 0.05), (1.42, 1.165, 0.745, 0.05), (1.58, 1.085, 0.745, 0.05), (1.70, 0.985, 0.745, 0.05),
-      (1.80, 0.850, 0.735, 0.04)]
+      (0.90, 1.240, 0.790, 0.05), (1.20, 1.215, 0.765, 0.05), (1.42, 1.145, 0.755, 0.05), (1.58, 1.065, 0.750, 0.05), (1.70, 0.980, 0.745, 0.05),
+      (1.80, 0.885, 0.735, 0.04)]
 CAPE_V = [0.0, 0.045, 0.11, 0.19, 0.28, 0.37, 0.46, 0.55, 0.64, 0.73, 0.81, 0.88, 0.94, 1.0]
 CAPE_RIBS, CAPE_MID = [], []  # for the painter: the ribs as (su, sv) lines, and the middle of every scallop
 
@@ -301,7 +301,7 @@ def cape_cfg():
 def cape_pt(t, z, out=0.0):
     zs = [q[0] for q in CP]
     a, b, cy = (sum(interp(z + d, zs, [q[k] for q in CP]) for d in (-0.08, -0.04, 0.0, 0.04, 0.08)) / 5 for k in (1, 2, 3))
-    x, y = G.se(math.radians(t), a + out, b + out, 2.35 + 0.75 * ss(1.25, 1.55, z))  # squarer under the collar: long hair hangs inside
+    x, y = G.se(math.radians(t), a + out, b + out, 2.35 + 0.65 * ss(0.60, 1.70, z))  # squarer under the collar: long hair hangs inside
     return Vector((x, y + cy, z))
 
 
@@ -326,7 +326,7 @@ def cape(sx=1.0):
             u = lerp(ribs[k], ribs[k + 1], s)
             low = lerp(cfg["low"][k], cfg["low"][k + 1], s) + cfg["arch"][k] * (1 - abs(2 * s - 1) ** 2.3)
             z = lerp(low, 1.80, v)
-            t = lerp(lerp(*cfg["span"][0], u), lerp(*cfg["span"][1], u), v ** 1.3) - 9.0 * (1 - 2 * u) * ss(0.92, 1.0, v)
+            t = lerp(lerp(*cfg["span"][0], u), lerp(*cfg["span"][1], u), v ** 1.3) - 5.0 * (1 - 2 * u) * abs(1 - 2 * u) * ss(0.80, 1.0, v)
             # ridges on the ribs, the cloth between them sinks in and carries one smaller fold of its own, off the middle
             m = 0.5 + 0.22 * math.sin(k * 2.4 + 0.6) + lean[k] * (1 - v)
             f = math.cos(2 * math.pi * s) + 0.95 * math.exp(-((s - m) / 0.13) ** 2) * (0.55 + 0.45 * math.sin(k * 1.9 + 1.0 + 2 * v))
@@ -394,7 +394,7 @@ def collar_pt(e, h, H):
     k = abs(e)
     o = interp(k, *cfg["out"]) * (0.35 * h + 0.65 * h ** 2)
     x, y = G.se(t, 0.805 + 0.06 * ss(0, 0.25, h) + o, 0.745 + 0.09 * ss(0, 0.25, h) + o * 0.9, 2.25)
-    return Vector((x, y + 0.03 - 0.10 * ss(0.75, 1.0, k) * h, 1.765 + 0.055 * ss(0.36, 0.52, k) * (1 - ss(0.80, 0.98, k)) * (1 - h) + H * h))
+    return Vector((x, y + 0.03 - 0.10 * ss(0.75, 1.0, k) * h, 1.765 + 0.030 * ss(0.36, 0.52, k) * (1 - ss(0.80, 0.98, k)) * (1 - h) + H * h))
 
 
 def big_collar():
@@ -414,7 +414,7 @@ def big_collar():
         t = math.radians(90 + e * (180 - cfg["open"]))
         for j, (z, a, b) in enumerate(((1.800, 0.555, 0.415), (1.752, 0.720, 0.610))):
             x, y = G.se(t, a, b, 2.2)
-            rows[j].append(Vector((x, y + 0.02, z + 0.04 * j * ss(0.36, 0.52, abs(e)) * (1 - ss(0.80, 0.98, abs(e))))))
+            rows[j].append(Vector((x, y + 0.02, z + 0.02 * j * ss(0.36, 0.52, abs(e)) * (1 - ss(0.80, 0.98, abs(e))))))
     for h in (0.0, 0.16, 0.38, 0.62, 0.84, 1.0):
         rows.append([collar_pt(e, h, H) for e, H in zip(es, Hs)])
         for i, q in enumerate(rows[-1]):  # the ribs stand out of the cloth
@@ -759,9 +759,9 @@ def lay_bats(col, edge=None, px=0.34, py=0.27, size=0.115, seed=3, relief=0.35):
         items = []
         for j in range(-1, int(cv.H / py) + 2):
             for i in range(-int(cv.W / px / 2) - 1, int(cv.W / px / 2) + 2):
-                if r.random() < 0.12 or not 0.16 < j * py < cv.H - 0.14:
+                if r.random() < 0.12 or not size * 0.55 < j * py < cv.H - size * 0.6:
                     continue
-                items.append(((i + 0.5 * (j % 2) + r.uniform(-0.17, 0.17)) * px, (j + r.uniform(-0.17, 0.17)) * py, size * r.choice((0.62, 0.8, 1.0, 1.2)), r.uniform(-0.5, 0.5),
+                items.append(((i + 0.5 * (j % 2) + r.uniform(-0.17, 0.17)) * px, (j + r.uniform(-0.12, 0.12)) * py, size * r.choice((0.62, 0.8, 1.0, 1.2)), r.uniform(-0.5, 0.5),
                               r.random()))
 
         def draw(d):
@@ -1005,7 +1005,7 @@ def styles():
     st["collar"] = dict(vel, fold_amount=0.34, density=1.25, layers=[
         lay_velvet(0, 0, 0.18, 23), lay_smooth, lay_ribs(COLLAR_RIBS[1:-1], 0.021, GOLD, GOLD_L, 0.45), lay_piping(0.050, 0.010, bottom=False, top=True, seed=9), lay_sheen(), cap])
     st["collar_lining"] = dict(silk, fold_amount=0.36, layers=[
-        lay_silk(0.12, 9), lay_bats("#2A1013", GOLD, 0.44, 0.34, 0.185, 23), lay_ribs(COLLAR_RIBS[1:-1], 0.013, RED_D, RED, 0.3), lay_depth(-0.45, 0.0, 0.5),
+        lay_silk(0.12, 9), lay_bats("#2A1013", GOLD, 0.40, 0.27, 0.165, 23), lay_ribs(COLLAR_RIBS[1:-1], 0.013, RED_D, RED, 0.3), lay_depth(-0.45, 0.0, 0.5),
         lay_piping(0.026, 0.0, bottom=False, top=True, col=GOLD, seed=11), cap])
     st["sleeve"] = dict(vel, fold_amount=0.42, ridge=0.8, density=1.0, layers=[
         lay_velvet(0.110, 0.24, seed=17), U.lay_creases(9, 0.4, 49, 0.17), lay_cords([[(0.0, 0.16), (0.0, 0.92)]], 0.013, RED), lay_sheen(), cap])
