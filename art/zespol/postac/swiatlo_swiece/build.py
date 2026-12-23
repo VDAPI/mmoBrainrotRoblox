@@ -135,7 +135,7 @@ def column(m, cd, i):
         low = [(p[0] * 0.55, p[1] * 0.55, -0.032 - 0.012 * math.sin(2 * a)) for a, p in zip(angles, rings[0])]
         grid([low, rings[0]], lambda k, j: (x0 + 2 + (w - 4) * j / n, y0 + h - 2 - 10 * k), m)
         m.add(low[:n], [tuple(range(n))[::-1]], [(px, py)] * n)
-    return centre
+    return centre, rim
 
 
 def drips(m, cd):
@@ -231,11 +231,13 @@ def paper(m, cd, rings):
     grid([[q - o for q in r] for r, o in zip(rows, thick)], uv, m, flat=True, tri=True)
 
 
-def wick(m, cd, centre):
+def wick(m, cd, centre, rim):
     x0, y0, w, h = farba.WICK
     o = Vector(centre)
     b = cd.c["wick"]
-    pts = [o - Vector((0, 0, 0.01)), o + Vector((b[0] * 0.35, b[1] * 0.35, 0.07)), o + Vector((b[0], b[1], 0.125))]
+    # the flame stands on the wax's highest point, not behind its rim: seen from the side its round foot is whole
+    foot = max(p[2] for p in rim) - o.z - 0.015
+    pts = [o - Vector((0, 0, 0.01)), o + Vector((b[0] * 0.35, b[1] * 0.35, foot)), o + Vector((b[0], b[1], foot + 0.1))]  # its end hides in the flame until a gust lays it down
     rad = (0.02, 0.017, 0.02)
     rings = [[p + Vector((math.cos(TAU * j / 3), math.sin(TAU * j / 3), 0)) * r for j in range(4)] for p, r in zip(pts, rad)]
     uv = lambda i, j: (x0 + 2 + (w - 4) * j / 3, y0 + h - 3 - (h - 6) * i / 2)  # noqa: E731
@@ -253,10 +255,12 @@ def flame(o, size, seg, rows, lean):
     for u, r in rows:
         c = pt(u)
         rings.append([c + Vector((math.cos(TAU * j / seg), math.sin(TAU * j / seg), 0)) * w / 2 * r for j in range(seg + 1)])
-    grid(rings, lambda i, j: (2, 2), m)
+    x0, y0, fw, fh = farba.FIRE  # bright below, amber at the tip: seen only where Neon shows a texture (WPISY 1)
+    uv = lambda u: (x0 + fw / 2, y0 + 3 + (fh - 6) * (1 - u))  # noqa: E731
+    grid(rings, lambda i, j: uv(rows[i][0]), m)
     top, low = pt(1), pt(0)
-    m.add(rings[-1][:seg] + [top], [(j, (j + 1) % seg, seg) for j in range(seg)], [(2, 2)] * (seg + 1))
-    m.add(rings[0][:seg] + [low], [((j + 1) % seg, j, seg) for j in range(seg)], [(2, 2)] * (seg + 1))
+    m.add(rings[-1][:seg] + [top], [(j, (j + 1) % seg, seg) for j in range(seg)], [uv(rows[-1][0])] * seg + [uv(1)])
+    m.add(rings[0][:seg] + [low], [((j + 1) % seg, j, seg) for j in range(seg)], [uv(rows[0][0])] * seg + [uv(0)])
     return m
 
 
@@ -339,13 +343,13 @@ def main():
     wax, tris, report = [], [], []
     for i, c in enumerate(candles):
         cd, m = Candle(c, i), Mesh()
-        centre = column(m, cd, i)
+        centre, rim = column(m, cd, i)
         drips(m, cd)
         if c.get("dish"):
             rings = dish(m, cd)
         if c.get("paper"):
             paper(m, cd, rings)
-        o = wick(m, cd, centre)
+        o = wick(m, cd, centre, rim)
         fh = c["flame"]
         fire = flame(o + Vector((0, 0, 0.0)), (fh * 0.46, fh * 1.04), 5,
                      ((0.035, 0.44), (0.12, 0.80), (0.25, 1.0), (0.41, 0.93), (0.60, 0.65), (0.80, 0.31)), c["flick"])
@@ -361,7 +365,7 @@ def main():
     atlas = image("swiece_atlas", color, f"{out}/{ver}_atlas.png")
     mr_im = image("swiece_mr", mr, f"{out}/{ver}_mr.png", raw=True)
     wm = mat("Swiece_Wosk", atlas=atlas, mr=mr_im)
-    neon = mat("Swiece_Plomien", dane.FLAME, glow=1.6)
+    neon = mat("Swiece_Plomien", atlas=atlas, mr=mr_im)
     mark = mat("Znacznik", "#808080")
     for i, (_, fire, o) in enumerate(wax):
         name = f"light_swiece_{i + 1}"

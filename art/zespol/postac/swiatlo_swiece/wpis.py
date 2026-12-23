@@ -6,11 +6,11 @@ import dane as d
 
 rows = []
 for i, at in enumerate(d.seats(json.load(open(sys.argv[1]))["swiece"])):
-    rows.append(f"\t\t\tcandle({i}, {{ {at[0]}, {at[1]}, {at[2]} }}),")
+    rows.append(f"\t\t\tcandle({i}, {{ {at[0]}, {at[1]}, {at[2]} }}, {d.FOLLOW[i]}),")
 g = d.GUST
 print(f"""-- One of the five candles: they rise and sink one after another, and once in six seconds a gust runs along the row and
 -- lays the flames down in turn (the glowing meshes of the model shrink with the beat).
-local function candle(i: number, at: {{ number }}): Piece
+local function candle(i: number, at: {{ number }}, follow: number): Piece
 	return {{
 		model = `light_swiece_{{i + 1}}`,
 		motion = {{
@@ -21,7 +21,7 @@ local function candle(i: number, at: {{ number }}): Piece
 			sway = {d.SWAY},
 			bob = {d.BOB},
 			bobPeriod = {d.BOB_PERIOD},
-			follow = {d.FOLLOW},
+			follow = follow,
 			tilt = {d.TILT},
 			beat = {{ every = {g['every']}, of = {g['of']}, turn = i, hold = {g['hold']}, glow = {g['glow']} }},
 		}},

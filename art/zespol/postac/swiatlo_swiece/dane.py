@@ -1,6 +1,7 @@
 """The numbers of the five candles (studs, degrees) and of their arc; no bpy. Order: left shoulder -> over the head ->
 right shoulder as seen from behind."""
 import math
+import os
 
 FLAME = "#FFC070"  # one Neon part; Neon whitens it by itself towards the #FFC878 of the light
 LIGHT = "#FFC878"
@@ -31,9 +32,9 @@ VARIANTS = {
         dict(h=0.72, r=0.14, foot=0.02, rough=0.035, lean=(-0.05, 0.02), melt=20, dip=0.14, seg=9, levels=L5,
              wick=(-0.02, 0.02), flame=0.52, flick=(-0.05, 0.0), tone=2, mark="godziny",
              drips=[(20, 1, -0.045, 0.12, 0.045), (120, 1, 0.3, 0.1, 0.04), (205, 1, 0.04, 0.10, 0.04), (285, 1, 0.12, 0.11, 0.045)]),
-        dict(h=0.9, r=0.155, foot=0.12, rough=0.03, lean=(0.03, 0.02), melt=232, dip=0.13, seg=8, levels=L4,
+        dict(h=0.74, r=0.155, foot=0.12, rough=0.03, lean=(0.03, 0.02), melt=232, dip=0.13, seg=8, levels=L4,
              wick=(0.02, -0.02), flame=0.58, flick=(0.04, 0.0), tone=0, mark="slonce",
-             drips=[(232, 1, 0.20, 0.12, 0.045), (30, 1, 0.42, 0.1, 0.04), (140, 1, 0.12, 0.12, 0.05)],
+             drips=[(232, 1, 0.18, 0.12, 0.045), (30, 1, 0.36, 0.1, 0.04), (140, 1, 0.12, 0.12, 0.05)],
              dish=_dish(0.31, 2.1, CUP, seg=8), paper=_paper(1, 303.96, 0.36, 0.05, 0.25, w=0.18)),
         dict(h=0.58, r=0.16, foot=0.02, rough=0.04, lean=(0.06, 0.0), melt=160, dip=0.2, seg=9, levels=L5,
              wick=(0.02, 0.02), flame=0.5, flick=(0.05, 0.0), tone=1, mark="",
@@ -45,11 +46,14 @@ VARIANTS = {
     ],
 }
 
-# The arc: where the flames stand (studs in the game's root frame: x right, y up, z back). A steep arch from shoulder to
-# shoulder: from the game's camera (35 degrees down) a candle right behind the head hides it, so the third one stands high
-# and close; the second and fourth clear the Iron Lord's horns.
-FLAMES = ((-2.15, 1.36, 1.5), (-1.58, 3.12, 1.5), (0.03, 4.1, 1.05), (1.6, 3.1, 1.5), (2.1, 1.42, 1.4))
-BOB, BOB_PERIOD, SWAY, SWAY_PERIOD, FOLLOW, TILT = 0.12, 3.6, 3, 5.2, 0.4, 12
+# The arc: where the flames stand (studs in the game's root frame: x right, y up, z back). A wide half-ellipse from shoulder
+# to shoulder as the game's camera sees it from behind (35 degrees down: a stud back looks like 0.7 studs lower), so the
+# third candle hangs close over the head and high: sky shows between its dish and the hair, a helmet, a turban.
+FLAMES = ((-2.2, 1.45, 1.5), (-1.9, 3.7, 1.35), (0.03, 4.67, 0.4), (1.9, 3.64, 1.35), (2.15, 1.52, 1.4))
+if os.environ.get("SWIECE_LUK") == "b":  # tried in v4: the third candle beside the head's axis
+    FLAMES = ((-2.2, 1.45, 1.5), (-1.9, 3.05, 1.4), (-0.62, 4.35, 0.75), (1.35, 3.85, 1.2), (2.15, 1.75, 1.4))
+BOB, BOB_PERIOD, SWAY, SWAY_PERIOD, TILT = 0.12, 3.6, 3, 5.2, 12
+FOLLOW = (0.4, 0.25, 0.15, 0.25, 0.4)  # the top of the arc falls back less, or a run would sink it behind the head
 GUST = dict(every=0.5, of=12, hold=0.48, glow=-0.9)  # one candle after another, once in six seconds
 
 
@@ -66,4 +70,4 @@ def pose(i, seat, t, vx=0.0, vz=0.0):
     glow = 0.0
     if int(t // GUST["every"]) % GUST["of"] == i and t % GUST["every"] < GUST["hold"]:
         glow = GUST["glow"] * math.sin(math.pi * (t % GUST["every"]) / GUST["hold"]) ** 2
-    return seat[0] - vx * FOLLOW, y, seat[2] - vz * FOLLOW, -vz * math.radians(TILT), roll, glow
+    return seat[0] - vx * FOLLOW[i], y, seat[2] - vz * FOLLOW[i], -vz * math.radians(TILT), roll, glow

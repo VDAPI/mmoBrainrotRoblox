@@ -5,6 +5,7 @@
     bpy-python -I render.py kamera  LIGHT.glb OUT.png OUTFIT.glb IRON_LORD.glb
     bpy-python -I render.py bieg    LIGHT.glb OUT.png OUTFIT.glb ...      (at a full run)
     bpy-python -I render.py proba   LIGHT.glb OUT.png OUTFIT.glb          (small quick frames)
+    bpy-python -I render.py rytm    LIGHT.glb OUT.png OUTFIT.glb          (0 / 0.5 / 1 / 2 / 4 s and the gust)
     bpy-python -I render.py zaslona LIGHT.glb OUT.json OUTFIT.glb ...     (what the game's camera sees of the head)
     bpy-python -I render.py odstepy LIGHT.glb OUT.json OUTFIT.glb ...     (gaps to the outfit, standing and running)
 Root frame of the game -> Blender: x right -> -x, y up -> z + 1, z back -> +y.
@@ -101,7 +102,18 @@ def candles(glb):
             o.visible_shadow = False
             m = o.data.materials[0]
             b = m.node_tree.nodes["Principled BSDF"]
+            if not b.inputs["Base Color"].links:
+                continue  # the five share it
+            nt = m.node_tree
+            paint = b.inputs["Base Color"].links[0].from_socket
+            for k in ("Base Color", "Roughness", "Metallic"):
+                for ln in list(b.inputs[k].links):
+                    nt.links.remove(ln)
+            b.inputs["Metallic"].default_value = 0
             b.inputs["Emission Strength"].default_value = 1.0  # Neon: its own colour, whatever the light
+            b.inputs["Emission Color"].default_value = (*hp.hex_rgb(dane.FLAME), 1)
+            if os.environ.get("SWIECE_NEON") == "tekstura":  # as painted (whether Neon shows it: to be seen in Studio)
+                nt.links.new(paint, b.inputs["Emission Color"])
             b.inputs["Base Color"].default_value = (0, 0, 0, 1)
             b.inputs["Specular IOR Level"].default_value = 0
     return sorted(roots, key=lambda o: o.name)
@@ -216,8 +228,9 @@ def setup(sky, light, outfit=None, hair=True, t=0.6, samples=48):
 
 def shade_check(light, glb):
     """The player's camera from behind (35 degrees down) as a colour-coded render at 4x the game's size: which rows the head
-    (with its hair, the outfit off),
-    the third candle's dish and its flame take. Rows as a share of the head's height, 0 = its top, 1 = its chin."""
+    (with its hair and what the outfit puts on it), the third candle's dish and its flame take. Rows as a share of the
+    head's height, 0 = its top in the columns under the dish, 1 = its chin; below 0 = clear of the head."""
+    import bmesh
     import numpy as np
     fb.clear()
     character(glb, hair_shows(glb))
@@ -244,8 +257,17 @@ def shade_check(light, glb):
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         of3 = o.parent == roots[2]
         mt = blue if of3 and "glow" in o.name else none if of3 or o.parent in roots else red
-        o.hide_render = o in outfit or (mt is none and not of3)
+        o.hide_render = (mt is none and not of3)
         o.data = o.data.copy()
+        if o in outfit:  # what rides on the head stays, the rest goes
+            k = o.vertex_groups.find("Head")
+            on = {v.index for v in o.data.vertices if any(g.group == k and g.weight > 0.5 for g in v.groups)}
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in on], context="VERTS")
+            bm.to_mesh(o.data)
+            bm.free()
+            o.hide_render = not on
         uv = o.data.uv_layers.active
         o.data.materials.clear()
         o.data.materials.append(mt)
@@ -254,31 +276,43 @@ def shade_check(light, glb):
             for p in o.data.polygons:
                 u, v = uv.data[p.loop_start].uv
                 p.material_index = int(bx <= u <= bx + bw and by <= 1 - v <= by + bh)
-    span = {}
-    worst = [9.0, 9.0]
-    for t in (None, 0.0, 0.45, 0.9, 1.35, 1.8, 2.25, 2.7, 3.15):
+    def frame(t, vz=0.0):
         for o in roots:
             for c in o.children:
                 c.hide_render = t is None or o != roots[2]
         if t is not None:
-            place(roots, seats, t)
-        shot(cam, (7680, 4320), 180, 35, (0, 0, 0.8), reach=35, fov=70, crop=(700, 1100))
-        px = np.asarray(Image.open(TMP).convert("RGB")).astype(int)
-        rows = [np.nonzero((px[..., k] > 128).any(1))[0] for k in range(3)]
-        if t is None:
+            place(roots, seats, t, 0, vz)
+        shot(cam, (7680, 4320), 180, 35, (0, 0, 0.8), reach=35, fov=70, crop=(700, 1300))
+        return np.asarray(Image.open(TMP).convert("RGB")).astype(int) > 128
+
+    bare = frame(None)[..., 0]
+    span = {}
+    for label, vz in (("postoj", 0.0), ("bieg", -1.0)):
+        worst = [-9.0] * 3
+        for k in range(12):
+            px = frame(0.3 * k, vz)
+            cols = np.nonzero(px[..., 1].any(0))[0]
+            rows = [np.nonzero(m.any(1))[0] for m in (bare[:, cols[0]:cols[-1] + 1], px[..., 1], px[..., 2])]
             top, bot = rows[0][0], rows[0][-1]
-            area = (px[..., 0] > 128).sum()
-            continue
-        dish, fire = (rows[1][-1] - top) / (bot - top), (rows[2][-1] - top) / (bot - top)
-        hid = 1 - (px[..., 0] > 128).sum() / area
-        if t == 0.0:
-            span = {"glowa_px_4x": int(bot - top)}
-            worst = [dish, fire, hid]
-        worst = [max(a, b) for a, b in zip(worst, (dish, fire, hid))]
-    span.update({"spodek_dol": round(float(worst[0]), 2), "plomien_dol": round(float(worst[1]), 2),
-                 "glowa_zaslonieta": round(float(worst[2]), 3)})
+            now = ((rows[1][-1] - top) / (bot - top), (rows[2][-1] - top) / (bot - top), 1 - px[..., 0].sum() / bare.sum())
+            worst = [max(a, b) for a, b in zip(worst, now)]
+        span[label] = {"glowa_px_w_grze": round(float(bot - top) / 4, 1), "spodek_dol": round(float(worst[0]), 2),
+                       "przerwa_px_w_grze": round(float(-worst[0] * (bot - top) / 4), 1),
+                       "plomien_dol": round(float(worst[1]), 2), "glowa_zaslonieta": round(float(worst[2]), 3)}
     print(os.path.basename(glb), span, flush=True)
     return span
+
+
+def heights(cam, img, seats):
+    """Short level lines at the candles' middles at rest: what the bob is read against."""
+    from bpy_extras.object_utils import world_to_camera_view
+    dr = ImageDraw.Draw(img)
+    for x, y, z in seats:
+        p = world_to_camera_view(bpy.context.scene, cam, Vector((-x, z, y + 1)))
+        px, py = p.x * img.width, (1 - p.y) * img.height
+        for s in (-1, 1):
+            dr.line((px + s * 17, py, px + s * 30, py), fill=(150, 165, 190), width=1)
+    return img
 
 
 def main():
@@ -294,6 +328,13 @@ def main():
         for label, yaw, rise in names:
             for i in range(5):
                 cells.append((f"świeca {i + 1}, {label}", shot(cam, (380, 520), yaw, rise, (i * 5, 0, -0.06), scale=2.1)))
+        os.environ["SWIECE_NEON"] = "tekstura"
+        cam, roots, _ = setup("dzien", light)
+        bpy.context.scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.10, 0.12, 0.17, 1)
+        for i, o in enumerate(roots):
+            o.matrix_world = Matrix.Translation((i * 5, 0, 0))
+        for i in range(5):
+            cells.append((f"{i + 1}: płomień z teksturą (próba w Studio)", shot(cam, (380, 520), 180, 8, (i * 5, 0, -0.06), scale=2.1)))
         board(cells, 5, out)
     elif mode == "odstepy":
         from mathutils.bvhtree import BVHTree
@@ -341,11 +382,21 @@ def main():
         views = (("przód", 0, 6), ("3/4", 32, 14), ("tył", 180, 10), ("3/4 z tyłu", 215, 20))
         for sky in ("noc", "dzien"):
             cam, _, _ = setup(sky, light, outfits[0])
-            cells += [(f"{ {'noc': 'noc', 'dzien': 'dzień'}[sky]}: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.45), scale=8.3))
+            cells += [(f"{ {'noc': 'noc', 'dzien': 'dzień'}[sky]}: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.9), scale=9.1))
                       for n, y, r in views]
         cam, _, _ = setup("noc", light, outfits[1], hair=False)
-        cells += [(f"Żelazny Lord: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.45), scale=8.3)) for n, y, r in views]
+        cells += [(f"Żelazny Lord: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.9), scale=9.1)) for n, y, r in views]
         board(cells, 4, out)
+    elif mode == "rytm":
+        cam, roots, seats = setup("noc", light, outfits[0])
+        for t in (0, 0.5, 1, 2, 4):  # between the gusts' peaks: the bob alone
+            place(roots, seats, t)
+            cells.append((f"{t} s".replace(".", ","), heights(cam, shot(cam, (380, 420), 180, 14, (0, 0, 3.15), scale=6.6), seats)))
+        for i in range(5):
+            place(roots, seats, 0.24 + 0.5 * i)
+            p = shot(cam, (380, 420), 180, 14, (0, 0, 3.15), scale=6.6)
+            cells.append((f"podmuch, świeca {i + 1}: {0.24 + 0.5 * i:.2f} s".replace(".", ","), p))
+        board(cells, 5, out)
     elif mode == "bieg":
         views = (("3/4 z tyłu", 215, 20), ("bok", 90, 8))
         for glb in outfits:
@@ -353,7 +404,7 @@ def main():
             stride("run")
             place(roots, seats, 0.6, 0, -1)
             name = os.path.basename(glb)[3:-4]
-            cells += [(f"bieg, {name}: {n}", shot(cam, (440, 560), y, r, (0, 0.3, 1.45), scale=8.3)) for n, y, r in views]
+            cells += [(f"bieg, {name}: {n}", shot(cam, (440, 560), y, r, (0, 0.3, 1.9), scale=9.1)) for n, y, r in views]
         board(cells, 4, out)
     elif mode == "kamera":
         for sky, glb, hair, name in (("noc", outfits[0], True, "noc"), ("dzien", outfits[0], True, "dzień"),
@@ -362,13 +413,13 @@ def main():
             for n, yaw in (("tył", 180), ("przód", 0)):
                 p = shot(cam, (1920, 1080), yaw, 35, (0, 0, 0.8), reach=35, fov=70, crop=(300, 240))
                 cells.append((f"{name}, {n}: 1x", p))
-                cut = p.crop((75, 14, 225, 134))
+                cut = p.crop((75, 6, 225, 126))
                 cells.append(("wycinek x2", cut.resize((300, 240), Image.NEAREST)))
         board(cells, 4, out)
     else:
         cam, _, _ = setup("noc", light, outfits[0], samples=24)
         for n, y, r in (("przód", 0, 6), ("tył", 180, 10), ("3/4", 32, 14)):
-            cells.append((n, shot(cam, (420, 540), y, r, (0, 0, 1.45), scale=8.3)))
+            cells.append((n, shot(cam, (420, 540), y, r, (0, 0, 1.9), scale=9.1)))
         for yaw in (180, 0):
             p = shot(cam, (1920, 1080), yaw, 35, (0, 0, 0.8), reach=35, fov=70, crop=(210, 270))
             cells.append(("gra x2", p.resize((420, 540), Image.NEAREST)))

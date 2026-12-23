@@ -7,7 +7,8 @@ PAPER = [(342 + 57 * k, 210, 55, 146) for k in range(3)]
 BRASS = (342, 358, 170, 58)
 POOL = [(37 + 74 * k, 416 + 37, 35) for k in range(5)]
 DRIP = (372, 418, 96, 92)
-WICK = (470, 418, 40, 92)
+WICK = (470, 418, 24, 92)
+FIRE = (496, 418, 14, 92)
 
 
 def lin(c):
@@ -192,11 +193,16 @@ def paint(candles, variant, ao):
     k = mix(k, rgb("#6A5238"), step(0.16, 0.0, v) * 0.7)
     img[y:y + h, x:x + w] = k
     rough[y:y + h, x:x + w] = 0.9
+    v = np.linspace(1, 0, FIRE[3])[:, None] * np.ones((1, FIRE[2]))
+    k = mix(np.ones((FIRE[3], FIRE[2], 3), np.float32) * rgb("#FFF0BC"), rgb("#FFC868"), step(0.12, 0.5, v))
+    fire = mix(k, rgb("#FF9A3C"), step(0.55, 1.0, v))
     # the baked shade, warm rather than grey, never black
     s = np.clip(ao, 0, 1)
     for x, y, w, h in PAPER:  # a sheet has no thickness to shade
         s[y:y + h, x:x + w] = 0.55 + 0.45 * np.clip(np.linspace(0, 6, h), 0, 1)[:, None]
     s = s[..., None]
     img = img * (0.5 + 0.5 * s) + (1 - s) * rgb("#3A1E08") * 0.18
+    fx, fy, fw, fh = FIRE
+    img[fy:fy + fh, fx:fx + fw] = fire
     mr = np.stack([np.ones((N, N)), rough, metal], -1).astype(np.float32)
     return np.clip(img, 0, 1).astype(np.float32), np.clip(mr, 0, 1)
