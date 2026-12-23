@@ -282,7 +282,8 @@ end
 local function applySpeed(self: Boss)
 	local haste = (self.def.haste or {})[self.phase] or 1
 	self.monster.stats.attackInterval = self.baseInterval / haste
-	self.monster:RefreshSpeed(haste)
+	self.monster.haste = haste
+	self.monster:RefreshSpeed(self.monster.speedFactor) -- a slow on it stays
 	self.monster.stats.attack = self.baseAttack
 		* (if self.enraged then self.def.enrageDamage else 1)
 		* (self.fewDamage or 1)

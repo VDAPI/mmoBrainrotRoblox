@@ -220,12 +220,19 @@ local function startFlight(boss: any, now: number)
 	local humanoid = monster.humanoid :: Humanoid
 	local plan = VaelgrathFight.flightPlan(FLIGHT_PASSES, PASS_GAP, LAND_WARN)
 	plan.total = math.min(plan.total, FLIGHT_SECONDS)
-	state(boss).flight = { start = now, plan = plan, hip = humanoid.HipHeight, step = 0, done = 0, landing = false }
+	state(boss).flight = {
+		start = now,
+		plan = plan,
+		hip = humanoid.HipHeight,
+		step = 0,
+		done = 0,
+		landing = false,
+		speed = FLIGHT_SPEED,
+	}
 	monster.invulnerable = true
 	monster.model:SetAttribute("Flying", true)
 	hold(monster)
 	humanoid.HipHeight += FLIGHT_HEIGHT
-	humanoid.WalkSpeed = FLIGHT_SPEED
 end
 
 local function land(boss: any, spot: Vector3)
@@ -243,7 +250,7 @@ local function land(boss: any, spot: Vector3)
 	monster.model:SetAttribute("Flying", nil)
 	monster.invulnerable = #boss.shielded > 0
 	release(monster)
-	monster:RefreshSpeed((boss.def.haste or {})[boss.phase] or 1)
+	monster:RefreshSpeed(monster.speedFactor)
 	boss.nextGlobal = math.max(boss.nextGlobal, os.clock() + 1.5)
 	boss.services.announce("boss.vaelgrath.landed", nil)
 end
@@ -279,12 +286,13 @@ local function pass(boss: any)
 			return
 		end
 		boss.services.resolve(monster, ability, area, nil)
+		st.flight.speed = PASS_SPEED
 		humanoid.WalkSpeed = PASS_SPEED
 		humanoid:MoveTo(b)
 		task.delay((b - a).Magnitude / PASS_SPEED, function()
 			if st.flight then
 				st.flight.passing = false
-				humanoid.WalkSpeed = FLIGHT_SPEED
+				st.flight.speed = FLIGHT_SPEED
 			end
 		end)
 	end)
@@ -315,6 +323,9 @@ local function stepFlight(boss: any, now: number): boolean
 	end
 	local monster = boss.monster
 	monster.invulnerable = true
+	-- every tick: any status on the dragon (a burn, a slow) sets its walking pace again
+	local humanoid = monster.humanoid :: Humanoid
+	humanoid.WalkSpeed = flight.speed
 	local t = now - flight.start
 	local plan = flight.plan
 	if flight.landing then
@@ -339,7 +350,7 @@ local function stepFlight(boss: any, now: number): boolean
 			flight.step += 1
 			point = groundAt(boss, VaelgrathFight.lapPoint(FLIGHT_RADIUS, flight.step, 12))
 		end
-		(monster.humanoid :: Humanoid):MoveTo(point)
+		humanoid:MoveTo(point)
 	end
 	return true
 end
