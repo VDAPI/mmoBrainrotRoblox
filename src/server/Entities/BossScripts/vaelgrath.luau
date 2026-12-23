@@ -4,11 +4,12 @@
 -- "fire and ice" (the glacial ring, Absolute Zero, a second shield wave). The script adds (audit lochy 2026-12-15,
 -- Logic/VaelgrathFight):
 --   * phase 2: a real flight of FLIGHT_SECONDS: the dragon rises FLIGHT_HEIGHT studs, circles the arena, makes
---     FLIGHT_PASSES breath runs across it along a strip through a fighter (a line to step out of) and lands on a
+--     FLIGHT_PASSES breath runs across it along a strip through a fighter (a line to step out of), the hail of ice after each, and lands on a
 --     random spot with a shock wave; it cannot be hit in the air,
---   * phase 3: the frost storm. The braziers flare and get a blue rim (blue = a safe place); every STORM_TICK seconds a
---     fighter farther than WARM_RADIUS from a brazier gets one more chill mark (shown over the character, attribute
---     Chill); only the CHILL_PIPS-th mark freezes (the full blow), and every tick out there after it; warmth clears
+--   * phase 3: the frost storm. Two neighbouring braziers burn with a blue rim (blue = a safe place), the others are
+--     frozen over; every few seconds the older fire freezes and the next one round the hall flares up
+--     (Data/BossTuning.braziers); every STORM_TICK seconds a fighter farther than WARM_RADIUS from a burning brazier
+--     gets one more chill mark (shown over the character, attribute Chill); only the CHILL_PIPS-th mark freezes (the full blow), and every tick out there after it; warmth clears
 --     the marks,
 --   * the finisher: at FINISH_AT of its health the dragon falls (it cannot be hurt) and every fighter may drive the
 --     Thorn of Vael in for FINISH_WINDOW seconds (Net BossFinisher); the fall is short when every fighter has won it
@@ -19,11 +20,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
+local HallSign = require(script.Parent.Parent.HallSign)
 local VaelgrathFight = require(ReplicatedStorage.Shared.Logic.VaelgrathFight)
 
 local Vaelgrath = {}
 
 local BRAZIERS = { Vector3.new(-32, 0, -22), Vector3.new(32, 0, -22), Vector3.new(-32, 0, 38), Vector3.new(32, 0, 38) }
+local ROUND = { 1, 2, 4, 3 } -- BRAZIERS in the order round the hall
 local WARM_RADIUS = 9
 local STORM_TICK = 3
 local CHILL_PIPS = 3
@@ -33,6 +36,10 @@ local FLIGHT_PASSES = 2
 local FLIGHT_HEIGHT = 14
 local FLIGHT_RADIUS = 36
 local FLIGHT_SPEED = 34
+-- bossy-R06: a run's breath reaches the rim of the floor; the dragon itself (14 studs from its middle to its wing tips and
+-- head, 33 up) turns short of the ancestor's ribs, which come under 45 studs only past 80 from the middle
+local FLIGHT_EDGE = 64
+local BREATH_EDGE = 74
 local PASS_GAP = 7
 local PASS_WARN = 2.2
 local PASS_WIDTH = 12
@@ -47,26 +54,40 @@ local FINISH_AGAIN = 20
 
 local RIM = "#6FC8FF" -- blue rim = a safe place (the telegraph colours)
 local FLARE = "#FFB45A"
+local FROZEN = "#A8D8F0"
+
+-- bossy-R06: the hall's own braziers (Data/CaveModels, sign "brazier": the bowl and the ring of wet rock under it). A dead
+-- fire is frozen mid-flame over an iced ring; a dying one sinks to dark embers and back.
+local BRAZIER_NEAR = 4
+local LOOKS: { [string]: { [string]: HallSign.Look } } = {
+	ice = {
+		ogien = { color = FROZEN, material = Enum.Material.Ice },
+		ogien_j = { color = "#DDF2FF", material = Enum.Material.Ice },
+		mokra = { color = "#3A4650", material = Enum.Material.Ice }, -- greyish: pale blue would read as a safe place
+		Flame = { color = FROZEN },
+	},
+	dim = { ogien = { color = "#7A2E08" }, ogien_j = { color = "#B4560E" }, Flame = { color = FLARE } },
+}
 
 local function flat(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
+local function state(boss: any): any
+	if not boss.vg then
+		boss.vg = { frozen = 0, chill = {}, parts = {}, baskets = {} }
+	end
+	return boss.vg
+end
+
 local function warm(boss: any, position: Vector3): boolean
 	local centre = boss.centre.Position
-	for _, offset in BRAZIERS do
-		if flat(position, centre + offset) <= WARM_RADIUS then
+	for _, basket in state(boss).baskets do
+		if basket.lit and flat(position, centre + basket.offset) <= WARM_RADIUS then
 			return true
 		end
 	end
 	return false
-end
-
-local function state(boss: any): any
-	if not boss.vg then
-		boss.vg = { frozen = 0, chill = {}, parts = {} }
-	end
-	return boss.vg
 end
 
 local function groundY(boss: any): number
@@ -101,7 +122,9 @@ end
 
 -- The braziers --------------------------------------------------------------------------------------------------------
 
-local function rimAt(st: any, at: Vector3)
+-- The signs of one brazier: its rim, its light and the ice over a dead fire (setBasket shows them).
+local function basketAt(st: any, offset: Vector3, at: Vector3)
+	local rim: { Part } = {}
 	local segments = 24
 	local length = 2 * WARM_RADIUS * math.sin(math.pi / segments) + 0.3
 	for k = 1, segments do
@@ -118,10 +141,18 @@ local function rimAt(st: any, at: Vector3)
 		part.Size = Vector3.new(length, 0.25, 0.6)
 		local p = at + Vector3.new(math.cos(a) * WARM_RADIUS, 0.2, math.sin(a) * WARM_RADIUS)
 		part.CFrame = CFrame.lookAt(p, at + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, math.pi / 2, 0)
+		part.Transparency = 1
 		part.Parent = Workspace
+		table.insert(rim, part)
 		table.insert(st.parts, part)
 	end
-	-- the flare: a burst of warm light that settles into a steady glow
+	local real = HallSign.near("brazier", at, BRAZIER_NEAR)
+	local lamp = HallSign.lamps(real)[1]
+	if lamp then
+		-- the hall's Blender brazier burns and freezes itself: no lamp and no ball of ice of the script's over it
+		table.insert(st.baskets, { offset = offset, rim = rim, real = real, light = lamp, glow = lamp.Brightness })
+		return
+	end
 	local holder = Instance.new("Part")
 	holder.Name = "VaelgrathFlare"
 	holder.Anchored = true
@@ -133,23 +164,99 @@ local function rimAt(st: any, at: Vector3)
 	holder.Position = at + Vector3.new(0, 4, 0)
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromHex(FLARE)
-	light.Range = 30
-	light.Brightness = 8
+	light.Range = 18
+	light.Enabled = false
 	light.Parent = holder
 	holder.Parent = Workspace
 	table.insert(st.parts, holder)
-	task.delay(1.5, function()
-		if light.Parent then
-			light.Brightness = 3
-			light.Range = 18
-		end
-	end)
+	local ice = Instance.new("Part")
+	ice.Name = "VaelgrathFrozenFire"
+	ice.Shape = Enum.PartType.Ball
+	ice.Anchored = true
+	ice.CanCollide = false
+	ice.CanQuery = false
+	ice.CanTouch = false
+	ice.CastShadow = false
+	ice.Material = Enum.Material.Ice
+	ice.Color = Color3.fromHex(FROZEN)
+	ice.Transparency = 1
+	ice.Size = Vector3.one * 7
+	ice.Position = at + Vector3.new(0, 4, 0)
+	ice.Parent = Workspace
+	table.insert(st.parts, ice)
+	table.insert(st.baskets, { offset = offset, rim = rim, light = light, ice = ice, glow = 3 })
+end
+
+-- The hall's own brazier: "lit" (as it stands before the storm), "dim" (dying) or "ice".
+local function dress(basket: any, look: string)
+	if not basket.real or basket.look == look then
+		return
+	end
+	basket.look = look
+	if basket.sign then
+		basket.sign.restore()
+	end
+	basket.sign = if LOOKS[look] then HallSign.show(basket.real, LOOKS[look]) else nil
+end
+
+-- Lights a brazier or freezes it over.
+local function setBasket(basket: any, lit: boolean)
+	basket.lit = lit
+	dress(basket, if lit then "lit" else "ice")
+	if basket.ice then
+		basket.ice.Transparency = if lit then 1 else 0.1
+		basket.light.Enabled = lit
+	end
+	for _, part in basket.rim do
+		part.Transparency = if lit then 0 else 1
+	end
+	-- the flare: a burst of warm light that settles into a steady glow
+	basket.light.Brightness = if lit then basket.glow * 2.7 else 0
+	if lit then
+		task.delay(1.5, function()
+			if basket.lit then
+				basket.light.Brightness = basket.glow
+			end
+		end)
+	end
 end
 
 local function flareBraziers(boss: any)
 	local st = state(boss)
-	for _, offset in BRAZIERS do
-		rimAt(st, ground(boss, offset.X, offset.Z))
+	for _, index in ROUND do
+		local offset = BRAZIERS[index]
+		basketAt(st, offset, ground(boss, offset.X, offset.Z))
+	end
+end
+
+-- The fires of the storm move round the hall; a dying one blinks.
+local function stepBraziers(boss: any, now: number)
+	local st = state(boss)
+	local storm = st.storm
+	if not storm then
+		return
+	end
+	local elapsed = math.max(0, now - storm.startedAt)
+	for i, basket in st.baskets do
+		local slot = i - 1 + storm.first
+		local lit, fading = VaelgrathFight.brazier(slot, #st.baskets, elapsed, BossTuning.braziers)
+		if lit ~= basket.lit then
+			setBasket(basket, lit)
+		end
+		if fading then
+			local low = math.floor(now * 4) % 2 == 0
+			for _, part in basket.rim do
+				part.Transparency = if low then 0.75 else 0
+			end
+			if basket.real then
+				dress(basket, if low then "dim" else "lit")
+				basket.light.Brightness = basket.glow * (if low then 0.25 else 1)
+			end
+			if not storm.told then
+				storm.told = true
+				boss.services.announce("boss.vaelgrath.fireDies", nil)
+			end
+		end
 	end
 end
 
@@ -226,6 +333,7 @@ local function startFlight(boss: any, now: number)
 		hip = humanoid.HipHeight,
 		step = 0,
 		done = 0,
+		hailed = 0,
 		landing = false,
 		speed = FLIGHT_SPEED,
 	}
@@ -267,7 +375,8 @@ local function pass(boss: any)
 	local root = monster.root :: BasePart
 	local angle = math.atan2(root.Position.Z - centre.Z, root.Position.X - centre.X)
 	local through = if target then { x = target.X - centre.X, z = target.Z - centre.Z } else nil
-	local from, to = VaelgrathFight.passLine(FLIGHT_RADIUS + 4, angle, through)
+	local from, to = VaelgrathFight.passLine(FLIGHT_RADIUS + 4, angle, through, BREATH_EDGE)
+	local _, turn = VaelgrathFight.passLine(FLIGHT_RADIUS + 4, angle, through, FLIGHT_EDGE)
 	local a, b = groundAt(boss, from), groundAt(boss, to)
 	local ability = blow(
 		"flightBreath",
@@ -277,7 +386,8 @@ local function pass(boss: any)
 		PASS_WARN
 	)
 	local area = CFrame.lookAt(a, b)
-	boss.services.telegraph(monster, ability, area, { mechanic = "avoid" })
+	local travel = (b - a).Magnitude / PASS_SPEED
+	boss.services.telegraph(monster, ability, area, { mechanic = "avoid", travel = travel })
 	local humanoid = monster.humanoid :: Humanoid
 	humanoid:MoveTo(a)
 	st.flight.passing = true
@@ -285,11 +395,12 @@ local function pass(boss: any)
 		if not monster:IsAlive() or not st.flight then
 			return
 		end
-		boss.services.resolve(monster, ability, area, nil)
+		-- bossy.pomysly A5: the blow travels under the dragon (stepSweep), it no longer lands on the whole line at once
+		st.flight.sweep = { ability = ability, area = area, start = os.clock(), from = 0, hit = {} }
 		st.flight.speed = PASS_SPEED
 		humanoid.WalkSpeed = PASS_SPEED
-		humanoid:MoveTo(b)
-		task.delay((b - a).Magnitude / PASS_SPEED, function()
+		humanoid:MoveTo(groundAt(boss, turn))
+		task.delay(travel, function()
 			if st.flight then
 				st.flight.passing = false
 				st.flight.speed = FLIGHT_SPEED
@@ -315,6 +426,27 @@ local function startLanding(boss: any)
 	end)
 end
 
+-- The part of the strip the dragon has flown over since the last tick.
+local function stepSweep(boss: any, flight: any, now: number)
+	local sweep = flight.sweep
+	if not sweep then
+		return
+	end
+	local length = sweep.ability.length
+	local to = (now - sweep.start) * PASS_SPEED
+	local last = to >= length
+	boss.services.resolve(
+		boss.monster,
+		sweep.ability,
+		sweep.area,
+		{ sweep = { from = sweep.from, to = if last then length + 1 else to, hit = sweep.hit, last = last } }
+	)
+	sweep.from = to
+	if last then
+		flight.sweep = nil
+	end
+end
+
 local function stepFlight(boss: any, now: number): boolean
 	local st = state(boss)
 	local flight = st.flight
@@ -327,6 +459,7 @@ local function stepFlight(boss: any, now: number): boolean
 	-- every tick: any status on the dragon (a burn, a slow) sets its walking pace again
 	local humanoid = monster.humanoid :: Humanoid
 	humanoid.WalkSpeed = flight.speed
+	stepSweep(boss, flight, now)
 	local t = now - flight.start
 	local plan = flight.plan
 	if flight.landing then
@@ -342,6 +475,12 @@ local function stepFlight(boss: any, now: number): boolean
 		flight.done += 1
 		pass(boss)
 		return true
+	end
+	-- bossy.pomysly B3: the hail of ice (its own attack) falls in the lap between two runs
+	local hail = plan.hails[flight.hailed + 1]
+	if hail and t >= hail then
+		flight.hailed += 1
+		boss:CastNow("blizzard")
 	end
 	if not flight.passing and t >= plan.rise then
 		-- the lap: on to the next point of the circle once near the current one
@@ -410,6 +549,12 @@ function Vaelgrath.onFinisher(boss: any, player: Player)
 	if not fin or not fin.open or os.clock() > fin.closesAt + 0.5 then
 		return
 	end
+	-- bossy.pomysly A7: the client's prompt is no proof of being there
+	local at = boss.services.position(player)
+	local reach = BossTuning.thorn.range + BossTuning.thorn.slack
+	if not at or (at - (monster.root :: BasePart).Position).Magnitude > reach then
+		return
+	end
 	state(boss).finisher = nil
 	monster.invulnerable = false
 	monster.model:SetAttribute("FinisherUntil", nil)
@@ -434,7 +579,8 @@ function Vaelgrath.onPhase(boss: any, phase: number)
 	if phase == 2 then
 		startFlight(boss, os.clock())
 	elseif phase == 3 and not st.storm then
-		st.storm = { nextTick = os.clock() + STORM_TICK }
+		local now = os.clock()
+		st.storm = { nextTick = now + STORM_TICK, startedAt = now, first = boss.random:NextInteger(0, 3), told = false }
 		flareBraziers(boss)
 	end
 end
@@ -443,6 +589,7 @@ function Vaelgrath.onTick(boss: any, now: number): boolean?
 	if stepFinisher(boss, now) then
 		return true
 	end
+	stepBraziers(boss, now)
 	stepStorm(boss, now)
 	return stepFlight(boss, now)
 end
@@ -464,6 +611,15 @@ function Vaelgrath.onDestroy(boss: any)
 		part:Destroy()
 	end
 	st.parts = {}
+	for _, basket in st.baskets do
+		basket.lit = false -- no late flare
+		if basket.real then
+			dress(basket, "lit")
+			basket.light.Brightness = basket.glow
+		end
+	end
+	st.baskets = {}
+	st.storm = nil
 	local model = boss.monster.model
 	if model then
 		model:SetAttribute("FinisherUntil", nil)

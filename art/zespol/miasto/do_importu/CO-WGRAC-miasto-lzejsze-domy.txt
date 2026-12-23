@@ -1,0 +1,15 @@
+Miasto lżejsze domy: te same domy z mniejszą liczbą siatek i trójkątów (7 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+Każdy model działa osobno. Starych modeli nie kasuj: są zapasem.
+
+  city_workshop_lt_01.glb           dom rzemieślnika z warsztatem (49 w mieście)
+  city_cottage_lt_01.glb            chata (43, także w zagrodach)
+  city_patrician_lt_01.glb          dom patrycjusza (22)
+  city_corner_lt_01.glb             dom narożny z wieżyczką (8)
+  city_townhouse_3f_lt_01.glb       kamienica trzypiętrowa (7)
+  city_townhouse_2f_lt_01.glb       kamienica dwupiętrowa
+  city_townhouse_narrow_lt_01.glb   wąska kamienica
+
+Do czasu importu: stoją dotychczasowe domy, nic nie znika.

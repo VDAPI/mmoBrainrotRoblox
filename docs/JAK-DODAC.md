@@ -90,6 +90,12 @@
   `Logic/CaveDress`) i `SOLID` (części z kolizją), uruchomienie skryptu, `stylua src/shared/Data/CaveModels`, dwa `require` w
   `Data/CaveModels/init.luau`. Zmiana kształtu jaskini: `lune run tools/maps/fixture_caveshapes.luau`. Pola `place.json`: `p`,
   `rot`, `s`, `paint`, `lights`, `lod: "fine"` (ozdoba klienta), `posts` (niewidzialne filary w studach mapy).
+- **Sala bossa z Blendera** (bossy-R06, 2026-12-23): jeden GLB i jeden JSON rozmieszczenia w `art/zespol/bossy/sala-<boss>/`, wpis w
+  `HALLS` w `tools/kit/boss_halls.py` (mapa, materiały slotów, zastąpione Buildy, kolizja, lampy, światło), uruchomienie skryptu, `stylua
+  src/shared/Data/CaveModels`, dwa `require` w `Data/CaveModels/init.luau`, teren w `Data/CaveShapes`, `lune run
+  tools/maps/fixture_caveshapes.luau`, mapa w `tests/bosshalls.spec`. Element świecący w walce: `sign` + `HallSign` w skrypcie bossa;
+  lampa przy każdej kopii: `lamps`; cząsteczki dressingu do wyłączenia: `still`.
+  Podgląd: `lune run tools/maps/caveview.luau <mapa> v.json 2 models`, `caveview.py v.json out --pack <paczka> --cam …`.
 - **Rzeźba mapy w oknie M** (2026-12-08): mapa z terenem w `Logic` dostaje ją sama, gdy nie ma malowanego obrazu w
   swoim aktualnym kadrze. Nowa rodzina terenu: źródło w `MapRelief.source` (`sample`, `materialAt`, `waterOf`; brzeg
   krainy z `info.rim`). Kolory materiałów z `MapLooks.terrainColorsOf`; nowy rodzaj kształtu szkicu, który rysuje ziemię
@@ -642,7 +648,8 @@
      kolorze), `parts` (druga tkanina: `level`, `hold`), `fold` (głębsze fałdy), `pleats` (fałdy na płaskiej spódnicy), `calm` (plamy), `outline` (obrys haftu), `dust` (kurz u dołu).
   3. `maps --only <id> --peek plik.png` (różowe = barwione), potem `board` z barwą ciemną, jasną i czerwoną, przód i tył.
   4. Wydrukowany średni kolor do `Data/OutfitDyes.cloth`; tkanina tylko na plecach: także `OutfitDyes.back` (garderoba pokazuje barwę od tyłu).
-  5. `pack --only <id>,... --name dyes_rNN`: po jednym kwadracie `dye_<id>` na strój. W Studio Import 3D i `tools/studio/import_dyes.luau`.
+  5. `pack --only <id>,... --name dyes_rNN`: po jednym kwadracie `dye_<id>` na strój; pliki już przekazane do importu zostają, nowy
+     dostaje kolejny numer (`dyes_7.fbx`). W Studio Import 3D i `tools/studio/import_dyes.luau`.
   Blokady nie trzeba zdejmować: strój przyjmuje barwniki (`BodyB.takesDye`), gdy jest `Assets.BodyB.dye_<id>` z teksturą, a do tego czasu
   serwer i okno odmawiają. Gra: `Util/BodyB.dye`, kolor z `Logic/OutfitDye.tint`. Próbka barwnika w oknie: `BodyB.dyeColor` (pokazany
   strój) albo `UI/DyeLook` (noszony), nie `def.color`. `OutfitDye.same(bodyB, dye)` = barwa prawie taka jak tkanina stroju.
@@ -791,3 +798,5 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   `Data/ClassLooks`, role `HeadB.ROLES`), eksport do jednego z trzech plików `face_b_*`, Import 3D i `sort_imports`. Nowe
   id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
   `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`.
+- **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
+  `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.

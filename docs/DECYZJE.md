@@ -8527,6 +8527,20 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
 - Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
 - Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
+- 2026-12-23 bossy pomysly: przerywanie zaklęć solo `FEW[1].channel` 1,4 → 0,7 (tylko Requiem i Zero Absolutne); HP i ciosy solo bez zmian.
+  Odwraca regułę S134 „w pojedynkę nie do przerwania” (`S134.*.channel.solo`: teraz 3,5–4,5 s).
+- Zegar stania w miejscu stoi przy złotym kręgu na ziemi i gdy boss jest zachwiany, skuty albo leży. Kajdany wstrzymują następną fazę i lawę.
+- Telegrafy bossów idą do 240 studów (`Combat.bossFxRadius`). Cierń: serwer sprawdza 30 + 8 studów (`BossTuning.thorn`). „Szybki smok” 4,5 min.
+- Przelot smoka: `ResolveOpts.sweep` (część linii, każdy gracz raz). Między przelotami `Boss.CastNow("blizzard")`.
+- Kosze Vaelgratha: palą się 2 z 4 sąsiednich, co 10 s przejście (`BossTuning.braziers`).
+- Grimrok faza 3 bez tarczy: `Summon.drums` i `BossTuning.drums`; bęben milknie, gdy gracz do niego dobiegnie (bez uderzenia, żeby nie
+  robić z niego potwora).
+- Morvane: Żniwo Dusz od fazy 2 z sarkofagu bliższego celowi (`BossTuning.sarcophagi`), co 20 s zamiast 16.
+- 2026-12-23 bossy efekty: Własny efekt ataku bossa to pole `fx` w `Data/BossMotions` (albo `events` dla ciosów skryptu: `fury`,
+  `flightBreath`, `landing`); rysuje go `client/Vfx/BossFx`, a wspólne ładowanie, pociski, pierścienie i odłamki skał są
+  wtedy wyłączone. Przed ciosem unikalnym ubrany jest tylko brzeg strefy; telegraf i bezpieczny krąg zostają czyste.
+- 2026-12-23 bossy efekty: Szał (`a = "fury"`) ma pierwszy raz obraz, dźwięk ataku i wstrząs u każdego gracza w pobliżu.
+- 2026-12-23 bossy efekty: Budżet w `BossFx.LIMITS`, sprzątanie `BossFx.MAX_AFTER` = 3 s; pilnuje `tests/bossfx.spec.luau`.
 
 ## 2026-12-23 miasto R22: skała zamkowa, ogrody, gospodarstwo (gałąź `r22-do-gry`, przed oceną)
 - Skała: 10 ścian `cliff` to 4 proste ciągi z 15 modułów (rozciąganie 0,94–1,10), narożnik na załamaniu i 6 końcach; kolizja to gładkie pudła
@@ -8554,6 +8568,23 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
 - Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
 - Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
+- 2026-12-23 bossy R06 (właściciel: 100 za sale Grimroka, Morvane, Azgora): sale idą mechanizmem jaskiń (`Data/CaveModels`), jedna
+  paczka na salę (`cave_pack_<boss>_01`), bez paczki skał. Potok `tools/kit/boss_halls.py`: jeden GLB sali cięty po slotach.
+- 2026-12-23 bossy R06: znaki walki to świecące elementy modelu (`HallSign`: skóry bębnów, rycerz na wieku i światło pod nim, zgaszona
+  lawa Paszczy i rozbłysłe runy Kajdan); bez paczki zostaje `ArenaSign`. Złoty krąg pod galerią stoi zawsze (pokazuje, dokąd biec).
+- 2026-12-23 bossy R06: sala Grimroka i Azgora wyższa niż 56 z karty (komin 70, Paszcza 78). Nisza pieca to (0, -116) r 50 zamiast
+  (0, -124), żeby skała domykała się w zapisanym terenie (±182); nisze sięgające areny nie mają falowania podłogi (`still`).
+- 2026-12-23 bossy R06: lawa fosy Azgora świeci samym terenem (`LavaMoat_*` z 14 lampami zastąpiony), żeby sala trzymała 10 lamp.
+- 2026-12-23 bossy ruchy (właściciel: ruchów nie ocenia, po krytyku prosto do gry): każdy boss ma styl w osobnym pliku
+  (`Data/{Grimrok,Morvane,Azgor,Vaelgrath,Hrimvald}Style`), `Data/BossStyles` to tylko rejestr. Chwile ciosów serwera bez zmian.
+- 2026-12-23 bossy ruchy: ruchy pisane pod zmierzoną broń i kości prawdziwych siatek (Grimrok: topór w lewej dłoni; Morvane nie ma berła);
+  zwykły wyvern zostaje przy swoim stylu.
+- 2026-12-23 bossy R06 (właściciel: 100 za Leże Vaelgratha): kosze sali to kosze walki (`sign = brazier`, `HallSign`): w burzy płomień i
+  krąg zamarzają, lampa gaśnie jasnością (`Enabled` pod ziemią należy do klienta), stary błysk, kula lodu i ognisko tylko bez paczki.
+- 2026-12-23 bossy R06: absyda czaszki to (0, -100) r 74 h 92 ze stromą ścianą (`ExtraRoom.edge` 3) zamiast (0, -104) r 70: szersza na
+  rogi, ta sama północna granica (-175 z zapisanych -184). `VaultIcicles` też zastąpione (wisiały w powietrzu nad półką).
+- 2026-12-23 bossy R06: przelot smoka zawraca 64 studów od środka (dotąd nawet 89, w żebrach i ścianie), zionięcie sięga brzegu posadzki
+  (74). Kolizja kosza ma 2,5 studa wysokości: gracz go omija, smok przechodzi nad nią jak nad dawnym ogniskiem.
 
 ## 2026-12-23 miasto: płynność (gałąź miasto-plynnosc, pomiar statyczny bez Studio)
 - Kolizje budynków i mostów pokrywają tę samą bryłę mniejszą liczbą pudeł (15 995 → 8 497): żadnej dziury, a dołożone są tylko szpary do
@@ -8576,6 +8607,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
 - 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
   Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.
+## 2026-12-23 miasto: lżejsze modele (gałąź `miasto-lzejsze`)
+- Nowy model ma nową nazwę (`_lt_01`) i stoi od razu po imporcie, do tego czasu stary: w slotach `fallback` (`Data/Kit`), dla areny pole
+  `lighter`, dla posągów w niszach `statueModels.<klasa>.small` (`Util/TownModels`). Osiem posągów przed bramami (8,6 studa) zostaje pełnych.
+- Żywopłot 774 → 446 trójkątów i 10 → 4 siatki (bez korzeni i sześciu liści pod nim); latarnia 766 → 453 i 5 → 4; posąg w niszy ok. 2470 →
+  500–805 (bez pleców, stoi w murze); arena 155,8 → 89,0 tys. i 29 → 24 siatki. Celów 350 (latarnia) i 60–70 tys. (arena) nie da się
+  dotrzymać bez zmiany sylwetki i łuków.
+- Przy okazji: posadzka podium areny leżała w płaszczyźnie kamienia pod nią (migotanie), cokół przejścia był odwrócony tyłem; w lżejszym poprawione.
+- Całe miasto: siatki 21 732 → 20 391, trójkąty 2,46 → 2,20 mln, stale u klienta 549 → 483 tys. Progi `townperf.spec` obniżone.
 
 ## 2026-12-23 efekty umiejętności od nowa (właściciel: „wow, nie takie proste”, bez rund ocen)
 - Jedna umiejętność = jeden plik danych `Data/SkillFx/<id>` i jeden plik kawałków `Vfx/SkillFx/<id>`; stare `Sg<Klasa>`, `Lm*` i wpisy
@@ -8625,3 +8664,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zestaw `kit_*` zostaje zastępnikiem do wgrania modeli (przepis z R11). Cena 500, 600, 600 (było 650, 900, 1300).
 - Ikony `<id>_b` w tym samym arkuszu `ui_shop_09.png` (nie miał jeszcze id): plik podmieniony, 6 pól, wgrywa się raz.
 - Włosy: Gwiezdny Mag tylko pod rondem (`hood`, `hair = "low"`), dwa pozostałe z gołą głową (`all`).
+
+## 2026-12-23 postac R12: ikony i barwniki trzech strojów
+- `ui_shop_09.png` wrócił do wersji z 3 polami R11, bo tę wgrał właściciel (id 118795682586240). Pola R12 są w `ui_shop_10.png` (bez id);
+  nowe ikony dochodzą do tego arkusza, dopóki nie ma id. Arkusza oddanego do wgrania nie podmienia się w miejscu.
+- Barwi się: Wilcza Skóra koszula i szarfa (szarfa ciemniejsza, inaczej zlewa się z koszulą), Czarnoksiężnik szata i rękawy, Gwiezdny Mag
+  szata, kołnierz i kapelusz. Na dwóch magach plamy tkaniny osłabione (`calm`), bo jasna barwa je wyciągała.
+
+## 2026-12-23 miasto: lżejsze domy (gałąź `miasto-lzejsze-domy`)
+- Siedem domów ma nowe modele `city_*_lt_01`: 8 siatek (warsztat), 10 (chata, patrycjusz, narożny, wąska) i 11 (dwie kamienice)
+  zamiast 14, trójkąty −11 do −19%. Celu 6–8 siatek i −20% nie da się dotrzymać bez zmiany wyglądu: jedna siatka = jeden kolor, więc zieleń,
+  kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
+- Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
+- W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.

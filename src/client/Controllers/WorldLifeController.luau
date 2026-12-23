@@ -43,6 +43,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local CaveModels = require(ReplicatedStorage.Shared.Util.CaveModels)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -1430,7 +1431,7 @@ local function enter(mapId: string)
 	clearAll()
 	activeMap = mapId
 	local gen = WorldGen.get(mapId)
-	points = if gen then gen.life() else {}
+	points = if gen then CaveModels.life(mapId, gen.life()) else {}
 	local map = Maps.get(mapId)
 	if map and not SKIP[mapId] then
 		spawnOrigin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)

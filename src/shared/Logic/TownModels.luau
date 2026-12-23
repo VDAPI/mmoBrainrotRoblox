@@ -14,6 +14,14 @@ local TownModels = {}
 
 type Model = Town.TownModel
 
+-- 2026-12-23 (miasto-lzejsze): a statue lower than this stands in a wall's niche and takes its class's `small` figure
+TownModels.SMALL_STATUE = 6
+
+-- The figure for a spot `height` studs tall: the class's small one (nil when it has none or the spot is a big one).
+function TownModels.smallStatue(kind: Town.ModelStatueKind, height: number)
+	return if height < TownModels.SMALL_STATUE then kind.small else nil
+end
+
 -- 2026-12-16 (miasto-R03): a node the model does not shape (Data/Town/Models, tools/kit/town_models.py NONE)
 local NONE = -900
 

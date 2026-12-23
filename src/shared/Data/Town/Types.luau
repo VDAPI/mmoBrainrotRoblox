@@ -203,6 +203,9 @@ export type TownModelGeo = {
 	npcs: { [string]: { p: { number }, look: { number } } },
 	sign: { number },
 	arrive: { number },
+	-- 2026-12-23 (miasto-lzejsze): the same building with fewer triangles (same box, mesh names and colours): it stands
+	-- in `model`'s place once it is imported (Util/TownModels)
+	lighter: string?,
 	-- 2026-12-16 (the arena, tools/kit/arena_model.py): statues cloned from one Blender model per class
 	statueModels: { [string]: ModelStatueKind }?,
 	statueColors: { [string]: string }?, -- statue mesh name (without "__<Material>") -> colour
@@ -235,7 +238,15 @@ export type TownModelFame = {
 }
 -- one statue model (Assets.Kit.city.<model>): its box height, the figure height it was built at, and its box's bottom
 -- centre from the figure's feet (Blender frame of the statue)
-export type ModelStatueKind = { model: string, height: number, built: number, centre: { number } }
+-- (2026-12-23, miasto-lzejsze: `small` = a figure with fewer triangles, its back open, for the spots in a wall's niche
+-- under Logic/TownModels.SMALL_STATUE)
+export type ModelStatueKind = {
+	model: string,
+	height: number,
+	built: number,
+	centre: { number },
+	small: { model: string, height: number, centre: { number } }?,
+}
 -- a statue spot: Blender point of the feet, turn about z (degrees), figure height (studs)
 export type ModelStatue = { class: string, p: { number }, rot: number, height: number }
 export type TownModelPlace = {

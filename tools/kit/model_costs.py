@@ -20,6 +20,9 @@ OUT = os.path.join(ROOT, 'tools/kit/town_model_costs.json')
 GAME = 'art/zespol/pvp/arena/game/%s.glb'
 FIXED = {n: GAME % n for n in ('city_arena_01', 'city_arenacleric_01', 'city_arenahunter_01', 'city_arenamage_01',
                                'city_arenawarrior_01')}
+FIXED.update({n: 'art/zespol/miasto/do_importu/%s.glb' % n for n in (  # miasto-lzejsze
+    'city_arena_lt_01', 'city_arenacleric_lt_01', 'city_arenahunter_lt_01', 'city_arenamage_lt_01',
+    'city_arenawarrior_lt_01')})
 
 
 def git(*args):
@@ -94,6 +97,8 @@ def measure(name, data):
 
 def main():
     files = set(git('log', '--all', '--format=', '--name-only', '--diff-filter=AM', '--', '*.glb').decode().split('\n'))
+    # the exports not committed yet
+    files |= set(git('ls-files', '-co', '--exclude-standard', '--', '*.glb').decode().split('\n'))
     rows = []
     for name, tail in sorted(sources().items()):
         ends = ('/do_importu/%s.glb' % name, tail)
