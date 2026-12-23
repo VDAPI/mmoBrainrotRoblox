@@ -1,0 +1,25 @@
+{
+ "id": "jaskinie-R01",
+ "tytul": "Jaskinie, runda 1: wnętrza jaskiń na Łąkach",
+ "obszar": "jaskinie",
+ "data": "2026-12-23",
+ "opis": "Nowe wnętrza trzech jaskiń na Łąkach i wspólny zestaw skał do wszystkich jaskiń. U góry każdej karty jest porównanie z tym, co jest dziś. To podglądy z Blendera na prawdziwym kształcie jaskiń z gry.",
+ "karty": [
+  {"id": "jaskinie.kryjowka", "dzial": "Świat", "tytul": "Kryjówka Przemytników", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Podziemna osada przemytników: strażnica przy wejściu, przystań z łodzią i żurawiem, sala rady z galeriami i mostami linowymi, komnata herszta.",
+   "zmiana": "Dziś w wielkich salach stoi kilka drobnych rekwizytów. Środek sal zostaje wolny do walki.",
+   "gdzie": "Łąki, jaskinia Kryjówka Przemytników.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R01/kryjowka_karta.jpg"]},
+  {"id": "jaskinie.kopiec", "dzial": "Świat", "tytul": "Gobliński Kopiec", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Wioska goblinów z beczek i wozów, wykopy koboldów z rusztowaniem i torami, tron ze złomu i jama pająków z wielką wylinką.",
+   "zmiana": "Dziś jednolicie zielone, prawie puste sale. Teraz każda sala ma swój temat i światło.",
+   "gdzie": "Łąki, jaskinia Gobliński Kopiec.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R01/kopiec_karta.jpg"]},
+  {"id": "jaskinie.mchy", "dzial": "Świat", "tytul": "Jaskinia Mchów", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Wielka Grota ze świecącym wodospadem i olbrzymimi grzybami, gniazdo pajęczej królowej, koszary goblinów, kapliczka szamanów i aleja do bramy Grimroka.",
+   "zmiana": "Dziś małe grzybki na pustej podłodze. Sali samego bossa ta karta nie zmienia.",
+   "gdzie": "Łąki, Jaskinia Mchów.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R01/mchy_karta.jpg"]},
+  {"id": "jaskinie.skaly", "dzial": "Świat", "tytul": "Zestaw skał do jaskiń", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "13 brył: filary, ściany, łuk, nawisy ze stropu, półki, głazy i kamienie na podłogę, w 6 malowaniach na różne krainy.",
+   "zmiana": "Dziś ściany jaskiń to goły teren. Skały stają przy ścianach i pod stropem.",
+   "gdzie": "Docelowo wszystkie 12 jaskiń.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R01/skaly_karta.jpg"]}
+ ]
+}

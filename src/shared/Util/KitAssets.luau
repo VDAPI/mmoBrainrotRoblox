@@ -29,6 +29,7 @@ export type Slot = {
 	skirt: number?,
 	ry: number?, -- 2026-12-08: a prop's frame turn (Blueprint.beginProp)
 	fx: boolean?,
+	tilt: number?, -- miasto R19: degrees about the slot's local Z (a ramp's paving on its slope)
 }
 export type Placement = {
 	template: Model,
@@ -327,6 +328,13 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 				math.rad(choice.yaw + (slot.ry or 0)),
 				0
 			)
+		-- miasto R19: a slot lying on a slope: the model sinks and is stretched along the tilted frame
+		local frame = base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)
+		local tilt = slot.tilt
+		if tilt then
+			frame *= CFrame.Angles(0, 0, math.rad(tilt))
+			cframe = CFrame.new(foot) * frame * CFrame.new(0, -drop, 0) * CFrame.Angles(0, math.rad(choice.yaw), 0)
+		end
 		local anchor = choice.variant.anchor
 		if anchor then
 			-- 2026-12-16: the model's anchor point (not its box centre) on the slot's foot
@@ -341,7 +349,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			persistent = string.sub(slot.key, 1, 9) == "landmark:" and choice.size >= Config.Kit.persistentSize,
 			stretch = stretch,
 			-- along the slot's own X: the build's, turned by a prop's frame (a bridge runs along the build's Z)
-			axis = if stretch then (base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)).XVector else nil,
+			axis = if stretch then frame.XVector else nil,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
 			plan = choice.variant.plan,

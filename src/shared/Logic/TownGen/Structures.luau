@@ -60,8 +60,20 @@ Structures.TOWER_INSET = 5
 -- half the kit wall's depth (its parapet and footing rocks), for the run on at a corner without a tower
 Structures.KIT_HALF_DEPTH = 4.7
 
+-- miasto R19 (2026-12-23, art/zespol/miasto/brama-wodna v3, owner 100/100): where the river passes under the wall one
+-- piece WATER_GATE long is the kit slot "wall:watergate" (three barred arches, the winch house on the walk), its z 0 the
+-- water's level. The walk beside it starts level with its own (WALL_HEIGHT over the water) and climbs by at most
+-- WALK_STEP a piece to the wall's natural height; not where a terrace lifts the wall more than WALK_GRADE over that
+-- (the 14-high terrace west of the north gate, the 5-high one west of the south gate: a step as before).
+Structures.WATER_GATE = 32
+Structures.WATER_ARCH = 8.5 -- the arches' keystones over the water: the wall's collision starts here
+Structures.WALK_STEP = 1.2
+Structures.WALK_GRADE = 3
+
 local WALL_STONE: Swatch = { c = "#67625B", m = "Cobblestone" }
 local WALL_CAP: Swatch = { c = "#7A746B", m = "Slate" }
+local GATE_ROOF: Swatch = { c = "#5A2F23", m = "Slate" }
+local GATE_WINDOW: Swatch = { c = "#FFB35C", m = "Neon" }
 local SLIT: Swatch = { c = "#1E1C1A", m = "SmoothPlastic" }
 
 local function rotOf(ux: number, uz: number): number
@@ -98,6 +110,47 @@ local function crossing(ax: number, az: number, bx: number, bz: number, pts: { {
 	return nil
 end
 
+-- miasto R19: the water gate's collision (the look before the import but for the grate's plate, art/zespol/miasto/brama-wodna/WPISY.md; x along the wall, outwards is
+-- local -Z): one plate over the whole grate, from under the bed up into the arches (nobody swims out of the city), the
+-- two piers and the abutments, the walk's outer parapet, and the winch house over the river: its floor past the wall's
+-- face, its walls and the winch.
+local function waterGateCollision(bp: BP, len: number, water: { bed: number, level: number })
+	local w, bed, walk = water.level, water.bed - 1, Structures.WALL_HEIGHT
+	local wall = o(WALL_STONE, "shell", { q = true })
+	-- x0..x1 along the wall, out0..out1 outwards from its axis, y0..y1 up
+	local function m(x0: number, x1: number, out0: number, out1: number, y0: number, y1: number, opts: any?)
+		bp:box(x1 - x0, y1 - y0, out1 - out0, (x0 + x1) / 2, (y0 + y1) / 2, -(out0 + out1) / 2, opts or wall)
+	end
+	m(
+		-len / 2,
+		len / 2,
+		1.4,
+		2,
+		bed,
+		w + Structures.WATER_ARCH + 0.5,
+		o(WALL_STONE, "shell", { t = 1, tag = "barrier", q = false, jitter = 0 })
+	)
+	for _, side in { -1, 1 } do
+		local function mirrored(a: number, b: number, out0: number, out1: number, y0: number, y1: number)
+			m(math.min(side * a, side * b), math.max(side * a, side * b), out0, out1, y0, y1)
+		end
+		mirrored(3.8, 6.4, -6, 6, bed, w + 4.5)
+		mirrored(13.1, len / 2, -3.6, 3.9, bed, w + Structures.WATER_ARCH)
+		mirrored(5.1, len / 2, 3, 4.25, walk, walk + 1.7)
+		mirrored(5.1, 5.3, 3, 6.5, walk, walk + 7)
+	end
+	m(-5.3, 5.3, 3, 6.5, walk - 0.8, walk)
+	m(-5.3, 5.3, 6.3, 6.5, walk, walk + 7)
+	m(-3.7, 3.2, 3.9, 5.5, walk, walk + 2.6)
+	-- the winch house's roof and lit windows until the model is imported
+	for _, side in { -1, 1 } do
+		bp:add("wedge", 11.6, 4, 2.6, 0, walk + 9, -4.6 - side * 1.3, 0, if side > 0 then 0 else 180, 0, o(GATE_ROOF))
+	end
+	for _, x in { -3, 0, 3 } do
+		bp:box(1.4, 2, 0.2, x, walk + 4.2, -6.55, o(GATE_WINDOW, "detail", { jitter = 0 }))
+	end
+end
+
 -- One straight piece of the town wall between two points; local +X along the wall, local -Z faces outwards.
 local function wallPiece(
 	ax: number,
@@ -107,7 +160,9 @@ local function wallPiece(
 	ground: Ground,
 	water: { bed: number, level: number }?,
 	kitLen: number?,
-	bare: boolean?
+	bare: boolean?,
+	walk: number?, -- miasto R19: the wall's top, when it is lowered towards a water gate
+	shore: boolean? -- miasto R19: the piece beside a water gate (its model's foot on the water's level)
 ): (Build, number)
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 	local mx, mz = (ax + bx) / 2, (az + bz) / 2
@@ -120,7 +175,7 @@ local function wallPiece(
 		lo, hi = math.min(lo, h), math.max(hi, h)
 	end
 	local T = Structures.WALL_THICK
-	local top = math.max(hi, 0) + Structures.WALL_HEIGHT
+	local top = walk or math.max(hi, 0) + Structures.WALL_HEIGHT
 	local base = lo - 3
 	-- 2026-10-20: a dry piece is one asset kit slot "wall:segment" (Data/Kit): the model from the low ground to the
 	-- merlons' top, stretched to the piece's length (outer face to local -Z); the water gates keep their pieces.
@@ -128,11 +183,18 @@ local function wallPiece(
 	if not water then
 		-- 2026-12-23 (miasto R17): behind stairs or a guard post always the plain model (the other has a torch there)
 		local key = if bare then "wall:segmentPlain" else "wall:segment"
-		bp:beginKit(key, 0, lo - 0.5, 0, top + 3.2 - (lo - 0.5), "shell", kitLen or len)
+		local foot = (if shore then math.max(lo, 0) else lo) - 0.5
+		if foot > lo then
+			-- miasto R19: the river's bed falls away under a piece beside the water gate: its footing under the model
+			local under = foot - 1.9
+			bp:box(len, under - base, T - 0.4, 0, (under + base) / 2, 0, o(WALL_STONE, "shell", { q = true }))
+		end
+		bp:beginKit(key, 0, foot, 0, top + 3.2 - foot, "shell", kitLen or len)
 	end
 	if water then
 		-- water gate: the wall rests on an arch over the river, an iron grate closes the opening
-		local springY = water.level + 6.5
+		bp:beginKit("wall:watergate", 0, water.level, 0, 37.22, "shell", kitLen or len)
+		local springY = water.level + Structures.WATER_ARCH
 		bp:box(len, top - springY, T, 0, (top + springY) / 2, 0, o(WALL_STONE, "shell", { q = true }))
 		local bars = math.floor(len / 1.4)
 		for i = 0, bars do
@@ -143,13 +205,14 @@ local function wallPiece(
 				0.35,
 				x,
 				(springY + water.bed - 1) / 2,
-				-T / 2 + 1,
-				o(Palette.metal[1], "shell", { q = false })
+				-1.7,
+				o(Palette.metal[1], "shell", { col = false })
 			)
 		end
 		for _, y in { water.level + 1, springY - 1.5 } do
-			bp:box(len, 0.35, 0.35, 0, y, -T / 2 + 1, o(Palette.metal[1], "shell", { q = false }))
+			bp:box(len, 0.35, 0.35, 0, y, -1.7, o(Palette.metal[1], "shell", { col = false }))
 		end
+		waterGateCollision(bp, len, water)
 		for _, side in { -1, 1 } do
 			bp:add("wedge", T, 3.5, 4, side * (len / 2 - 2), springY + 1.75, 0, 0, side * 90, 180, o(WALL_STONE))
 		end
@@ -167,20 +230,14 @@ local function wallPiece(
 		local x = -len / 2 + i * len / (math.floor(len / 9) + 1)
 		bp:box(0.5, 2.6, 0.3, x, top - 5, -T / 2 - 0.1, o(SLIT, "detail", { jitter = 0 }))
 	end
-	bp:box(len, 0.6, 0.5, 0, top - 8, -T / 2 - 0.2, o(WALL_CAP))
+	bp:box(len, 0.6, 0.5, 0, top - (if water then 7 else 8), -T / 2 - 0.2, o(WALL_CAP))
 	-- inner buttress and creeping ivy on the outside (miasto R11: no buttress where stairs or a guard post stand)
-	if len > 14 and not bare then
+	if len > 14 and not bare and not water then
 		local bh = top - lo - 3
 		bp:add("wedge", 2.6, bh, 3.4, 0, lo - 0.5 + bh / 2, T / 2 + 1.7, 0, 180, 0, o(WALL_STONE))
 	end
-	if not water then
-		-- the models have their own moss and ivy (miasto R17)
-		bp:endKit()
-	elseif bp.rng:chance(0.4) then
-		local iv = Palette.pick(bp.rng, Palette.moss)
-		local ih = bp.rng:float(4, 9)
-		bp:box(bp.rng:float(3, 7), ih, 0.3, bp.rng:float(-len / 3, len / 3), lo + ih / 2, -T / 2 - 0.15, o(iv, "fine"))
-	end
+	-- the models have their own moss and ivy (miasto R17)
+	bp:endKit()
 	return { name = "Wall", bp = bp, at = { x = mx, y = 0, z = mz, rot = rot }, tag = "wall" }, top
 end
 
@@ -683,11 +740,14 @@ function Structures.walls(city: any, ground: Ground): { Build }
 			table.insert(cuts, { cur, stop })
 		end
 		local riverAt = crossing(ax, az, bx, bz, river.pts)
+		-- the line's pieces in order: { from, to, water gate (1) or not (0) }
+		local line: { { number } } = {}
 		for _, c in cuts do
 			local from, to = c[1], c[2]
 			local spans: { { number } } = {}
 			if riverAt and riverAt > from and riverAt < to then
-				local w0, w1 = math.max(from, riverAt - 16), math.min(to, riverAt + 16)
+				local half = Structures.WATER_GATE / 2
+				local w0, w1 = math.max(from, riverAt - half), math.min(to, riverAt + half)
 				if w0 > from + 1 then
 					table.insert(spans, { from, w0, 0 })
 				end
@@ -700,43 +760,80 @@ function Structures.walls(city: any, ground: Ground): { Build }
 			end
 			for _, sp in spans do
 				local L = sp[2] - sp[1]
-				local water = if sp[3] == 1 then { bed = river.bed, level = river.water } else nil
+				if sp[3] == 1 then
+					table.insert(line, sp) -- the water gate is one piece
+					continue
+				end
 				-- equal pieces of at most PIECE studs, each halved while the ground under it varies by more than STEP
-				local runs: { { number } } = {}
 				local function split(s0: number, s1: number)
 					if
-						not water
-						and s1 - s0 >= 2 * Structures.PIECE_MIN
+						s1 - s0 >= 2 * Structures.PIECE_MIN
 						and range(ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1) > Structures.STEP
 					then
 						split(s0, (s0 + s1) / 2)
 						split((s0 + s1) / 2, s1)
 					else
-						table.insert(runs, { s0, s1 })
+						table.insert(line, { s0, s1, 0 })
 					end
 				end
 				local pieces = math.max(1, math.ceil(L / Structures.PIECE))
 				for k = 0, pieces - 1 do
 					split(sp[1] + L * k / pieces, sp[1] + L * (k + 1) / pieces)
 				end
-				for _, r in runs do
-					local s0, s1 = r[1], r[2]
-					local pax, paz, pbx, pbz = ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1
-					local build, top = wallPiece(
-						pax,
-						paz,
-						pbx,
-						pbz,
-						ground,
-						water,
-						s1 - s0 + 2 * Structures.OVERLAP,
-						bareAt((pax + pbx) / 2, (paz + pbz) / 2)
-					)
-					table.insert(out, build)
-					if not water then
-						table.insert(walkPieces, { pax, paz, pbx, pbz, top })
+			end
+		end
+		-- miasto R19: the walk's height beside a water gate
+		local walks: { [number]: number } = {}
+		local shore: { [number]: boolean } = {}
+		for g, r in line do
+			if r[3] == 1 then
+				for _, dir in { -1, 1 } do
+					for k = 1, #line do
+						local at = g + dir * k
+						local p, q = line[at], line[at - dir]
+						-- the next piece on the same run (no gate between), its natural top against the walk's climb
+						if not p or p[3] == 1 or math.abs((if dir > 0 then p[1] - q[2] else q[1] - p[2])) > 0.01 then
+							break
+						end
+						local hi = 0
+						for i5 = 0, 4 do
+							local d = p[1] + (p[2] - p[1]) * i5 / 4
+							hi = math.max(hi, ground(ax + ux * d, az + uz * d))
+						end
+						local natural = hi + Structures.WALL_HEIGHT
+						local top = river.water + Structures.WALL_HEIGHT + (k - 1) * Structures.WALK_STEP
+						if natural - top > Structures.WALK_GRADE then
+							break
+						end
+						shore[at] = k == 1
+						if natural > top then
+							walks[at] = top
+						elseif k > 1 then
+							break
+						end
 					end
 				end
+			end
+		end
+		for at, r in line do
+			local s0, s1 = r[1], r[2]
+			local water = if r[3] == 1 then { bed = river.bed, level = river.water } else nil
+			local pax, paz, pbx, pbz = ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1
+			local build, top = wallPiece(
+				pax,
+				paz,
+				pbx,
+				pbz,
+				ground,
+				water,
+				s1 - s0 + 2 * Structures.OVERLAP,
+				bareAt((pax + pbx) / 2, (paz + pbz) / 2),
+				walks[at],
+				shore[at]
+			)
+			table.insert(out, build)
+			if not water then
+				table.insert(walkPieces, { pax, paz, pbx, pbz, top })
 			end
 		end
 	end
@@ -843,7 +940,8 @@ function Structures.retainPosts(city: any, ground: Ground): { RetainPost }
 	local found: { RetainPost } = {}
 	local walls = {}
 	for _, w in city.retaining do
-		if w.kind ~= "cliff" then
+		-- miasto R19: a ramp's side walls end at the ramp's own posts and under its balustrades
+		if w.kind == "retaining" then
 			table.insert(walls, w)
 		end
 	end
@@ -1099,7 +1197,93 @@ function Structures.retaining(city: any, ground: Ground): { Build }
 	return out
 end
 
--- Paved surfaces of the ramps and the steps of the grand stairs.
+-- miasto R19 (2026-12-23, art/zespol/miasto/zejscia v3, owner 100/100): the city's descents by ramp id (art WPISY).
+-- `posts` and `rails` are distances up the run from its low end (both sides alike), `postOff` / `railOff` how far the
+-- posts' and the balustrades' axes stand past the ramp's edge, `paving` the number of paving slots up the run, `scale`
+-- their size (the models are PAVING_W wide; the Western Ramp's stones are its lane's, two thirds as big). A stairs is one
+-- model with its own cheeks and four posts. Every slot's pieces are the look before the import and the collision after
+-- it ("ramp:" is in Kit.KEEP_PIECES).
+export type RampLook = {
+	scale: number,
+	paving: number,
+	posts: { number },
+	postOff: number,
+	rail: string,
+	railLen: number,
+	rails: { number },
+	railOff: number,
+	fill: { number }?,
+}
+Structures.PAVING_W = 18
+-- the paving's top over the ground's slope, a stairs' foot over its low end: the drawn ground (4-stud columns) lies up
+-- to 0.18 over the slope where a run starts and came through the first stones
+Structures.RAMP_LIFT = 0.25
+Structures.STAIR_LIFT = 0.15
+Structures.RAMPS = (
+	table.freeze({
+		krolewska = {
+			scale = 1,
+			paving = 6,
+			posts = { 2, 22.667, 43.333, 64 },
+			postOff = 0.9,
+			rail = "ramp:railRoyal",
+			railLen = 9.833,
+			rails = { 7.417, 17.25, 28.083, 37.917, 48.75, 58.583 },
+			railOff = 0.7,
+		},
+		zachodnia = {
+			scale = 2 / 3,
+			paving = 7,
+			posts = { 2, 12, 22, 48 },
+			postOff = 0.9,
+			rail = "ramp:railWest",
+			railLen = 10,
+			rails = { 7, 17 },
+			railOff = 0.7,
+			-- the corner between the terrace's wall (rw012, rw013) and the side wall that starts at the post on 22: from, to
+			-- up the run, from, to past the ramp's edge, the top's height
+			fill = { 19.8, 21.7, 1.45, 2.45, 16.95 },
+		},
+	}) :: any
+) :: { [string]: RampLook }
+Structures.STAIR_CHEEK = { 6.2, 7.6 } -- a stairs model's cheeks from its axis (6 + 0.2 .. 1.6)
+local RAMP_FLAME: Swatch = { c = "#FFB35C", m = "Neon" }
+local POST_FLAME = 4.87 -- the flame's foot over a post's pivot
+
+-- The fire baskets on the ramps' and the stairs' posts: { x, y (the flame's foot), z }.
+function Structures.rampFlames(city: any): { { x: number, y: number, z: number } }
+	local out = {}
+	for _, ramp in city.terrain.ramps do
+		local a, b = ramp.pts[1], ramp.pts[#ramp.pts]
+		local run = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		local ux, uz = (b[1] - a[1]) / run, (b[2] - a[2]) / run
+		local function add(t: number, off: number, y: number)
+			for _, side in { -1, 1 } do
+				table.insert(out, { x = a[1] + ux * t - uz * off * side, y = y, z = a[2] + uz * t + ux * off * side })
+			end
+		end
+		local look = Structures.RAMPS[ramp.id]
+		if look then
+			for _, t in look.posts do
+				local y = a[3] + (b[3] - a[3]) * t / run + Structures.RAMP_LIFT
+				add(t, ramp.w / 2 + look.postOff, y + POST_FLAME)
+			end
+		elseif ramp.stairs then
+			add(0.1, 6.95, a[3] + Structures.STAIR_LIFT + POST_FLAME)
+			add(run + 0.3, 6.95, b[3] + Structures.STAIR_LIFT + POST_FLAME)
+		end
+	end
+	return out
+end
+
+-- A post `h` high (without its fire basket) with the generator's stand-in flame; its foot at (x, y, z).
+local function rampPost(bp: BP, x: number, y: number, z: number)
+	bp:box(1.6, 4, 1.6, x, y + 1.6, z, o(RETAIN_STONE, "shell", { q = true }))
+	bp:box(1.8, 0.5, 1.8, x, y + 3.85, z, o(WALL_CAP, "shell", { q = true }))
+	bp:box(0.9, 1, 0.9, x, y + POST_FLAME, z, o(RAMP_FLAME, "detail", { jitter = 0 }))
+end
+
+-- The ramps' paving with their sills, balustrades and posts, the steps and cheeks of the grand stairs.
 function Structures.ramps(city: any): { Build }
 	local out: { Build } = {}
 	for _, ramp in city.terrain.ramps do
@@ -1111,29 +1295,136 @@ function Structures.ramps(city: any): { Build }
 			local mx, mz, my = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2
 			local bp = Blueprint.new(hash(mx, mz))
 			local stone = Palette.rubble[2]
+			local look = Structures.RAMPS[ramp.id]
+			local pitch = math.deg(math.atan2(dy, run))
+			local slant = math.sqrt(run * run + dy * dy)
+			local over = 0 -- how far the run's own top reaches past its end
 			if ramp.stairs then
+				over = 1.25
+				local foot = a[3] + Structures.STAIR_LIFT
+				bp:beginKit("ramp:stairs", -run / 2, foot, 0, 1, "shell")
 				local steps = math.max(2, math.floor(math.abs(dy) / 0.4 + 0.5))
 				local tread = run / steps
 				for k = 1, steps do
-					local top = a[3] + dy * k / steps
-					local x = -run / 2 + (k - 0.5) * tread
+					local top = foot + dy * k / steps
+					local x0 = -run / 2 + (k - 1) * tread
+					local x1 = if k == steps then run / 2 + over else x0 + tread + 0.05
 					bp:box(
-						tread + 0.05,
+						x1 - x0,
 						top - a[3] + 1,
-						ramp.w,
-						x,
+						ramp.w + 0.4,
+						(x0 + x1) / 2,
 						(top + a[3] - 1) / 2,
 						0,
 						o(Palette.ashlar[1], "shell", { q = true })
 					)
 				end
+				-- the cheeks: 3.2 over the steps' slope, from the foot posts to the top ones
+				local c0, c1 = Structures.STAIR_CHEEK[1], Structures.STAIR_CHEEK[2]
+				for _, side in { -1, 1 } do
+					local z, w = side * (c0 + c1) / 2, c1 - c0
+					local low = foot + 3.2
+					local x0, x1 = -run / 2 - 0.8, run / 2 + over
+					bp:box(x1 - x0, 4.2, w, (x0 + x1) / 2, low - 2.1, z, o(RETAIN_STONE, "shell", { q = true }))
+					bp:add("wedge", w, dy, run, 0, low + dy / 2, z, 0, 90, 0, o(RETAIN_STONE, "shell", { q = true }))
+					bp:box(over, dy, w, run / 2 + over / 2, low + dy / 2, z, o(RETAIN_STONE, "shell", { q = true }))
+					-- the fires' stands and flames, until the model is imported
+					for _, end_ in { { -run / 2 + 0.1, foot }, { run / 2 + 0.3, foot + dy } } do
+						bp:box(1.4, 1.8, 1.4, end_[1], end_[2] + 3.6, side * 6.9, o(RETAIN_STONE))
+						bp:box(
+							0.9,
+							1,
+							0.9,
+							end_[1],
+							end_[2] + POST_FLAME,
+							side * 6.95,
+							o(RAMP_FLAME, "detail", { jitter = 0 })
+						)
+					end
+				end
+				bp:endKit()
+			elseif look then
+				local s = look.scale
+				local lift = Structures.RAMP_LIFT
+				-- the height of the paving's top `t` studs up the run
+				local function at(t: number): number
+					return a[3] + dy * t / run + lift
+				end
+				local each = slant / look.paving
+				for k = 1, look.paving do
+					local t = (k - 0.5) * run / look.paving
+					bp:beginKit("ramp:paving", t - run / 2, at(t), 0, s, "shell", each, nil, pitch)
+					bp:push(t - run / 2, at(t), 0, 0, 0, pitch)
+					bp:box(each, 0.8, ramp.w, 0, -0.4, 0, o(stone, "shell", { q = true }))
+					bp:pop()
+					bp:endKit()
+				end
+				bp:beginKit("ramp:sill", -run / 2, a[3] + lift - 0.05, 0, s, "shell")
+				bp:box(1, 0.6, ramp.w, -run / 2 - 0.5, a[3] + lift - 0.35, 0, o(stone, "shell", { q = true }))
+				bp:endKit()
+				for _, side in { -1, 1 } do
+					local pz, rz = side * (ramp.w / 2 + look.postOff), side * (ramp.w / 2 + look.railOff)
+					for _, t in look.posts do
+						bp:beginKit("ramp:post", t - run / 2, at(t), pz, 1, "shell")
+						rampPost(bp, t - run / 2, at(t), pz)
+						bp:endKit()
+						-- the pier under the post, down into the ground beside the ramp
+						bp:box(
+							1.6,
+							at(t) - 0.3 - (a[3] - 1),
+							1.6,
+							t - run / 2,
+							(at(t) - 0.3 + a[3] - 1) / 2,
+							pz,
+							o(RETAIN_STONE, "shell", { q = true })
+						)
+					end
+					local f = look.fill
+					if f then
+						bp:box(
+							f[2] - f[1],
+							f[5] - a[3] + 1,
+							f[4] - f[3],
+							(f[1] + f[2] - run) / 2,
+							(f[5] + a[3] - 1) / 2,
+							side * (ramp.w + f[3] + f[4]) / 2,
+							o(RETAIN_STONE, "shell", { q = true })
+						)
+					end
+					for _, t in look.rails do
+						bp:beginKit(look.rail, t - run / 2, at(t), rz, 1, "shell")
+						bp:push(t - run / 2, at(t), rz, 0, 0, pitch)
+						bp:box(
+							look.railLen / math.cos(math.rad(pitch)),
+							3.4,
+							1,
+							0,
+							1.25,
+							0,
+							o(RETAIN_STONE, "shell", { q = true })
+						)
+						bp:pop()
+						bp:endKit()
+						-- the sloping course that carries the balustrade, down past the stepped side walls' tops
+						bp:push(t - run / 2, at(t), rz, 0, 0, pitch)
+						bp:box(
+							look.railLen / math.cos(math.rad(pitch)),
+							2,
+							1.3,
+							0,
+							-1.35,
+							0,
+							o(RETAIN_STONE, "shell", { q = true })
+						)
+						bp:pop()
+					end
+				end
 			else
-				local len = math.sqrt(run * run + dy * dy)
-				local pitch = math.deg(math.atan2(dy, run))
-				bp:rbox(len + 1, 0.8, ramp.w, 0, my - 0.3, 0, 0, 0, pitch, o(stone, "shell", { q = true }))
+				bp:rbox(slant + 1, 0.8, ramp.w, 0, my - 0.3, 0, 0, 0, pitch, o(stone, "shell", { q = true }))
 			end
-			-- landing slab at the top of every segment
-			bp:box(ramp.w, 0.8, ramp.w, run / 2, b[3] - 0.35, 0, o(stone, "shell", { q = true }))
+			-- landing slab past the top of every segment (miasto R19: it lay half over the last steps, 1.6 over them)
+			local reach = ramp.w / 2 - over
+			bp:box(reach, 0.8, ramp.w, run / 2 + over + reach / 2, b[3] - 0.35, 0, o(stone, "shell", { q = true }))
 			table.insert(out, {
 				name = `Ramp_{ramp.id}`,
 				bp = bp,
@@ -1301,11 +1592,28 @@ local LAMP_RANGE = 26
 local LAMP_BRIGHTNESS = 1.15
 function Structures.lamps(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
+	local flames = Structures.rampFlames(city)
 	for _, l in city.lamps do
+		if l.kind == "rampLantern" then
+			-- miasto R19: the light of a fire basket on a ramp's post (Structures.ramps draws the post and its flame)
+			for _, p in flames do
+				if (p.x - l.x) ^ 2 + (p.z - l.z) ^ 2 < 0.25 then
+					local bp = Blueprint.new(hash(l.x, l.z))
+					-- a speck in the flame, so the Build has a reach for the client's culling
+					bp:box(0.2, 0.2, 0.2, 0, 0.6, 0, o(RAMP_FLAME, "detail", { t = 1, jitter = 0 }))
+					bp:light(0, 0.6, 0, "#FFB860", LAMP_RANGE, LAMP_BRIGHTNESS, "lamp")
+					table.insert(
+						out,
+						{ name = "Lamp", bp = bp, at = { x = p.x, y = p.y, z = p.z, rot = 0 }, tag = "lamp" }
+					)
+				end
+			end
+			continue
+		end
 		-- 2026-11-01: the post's base on the drawn ground (a level spot where it is uneven, Logic/LotPads)
 		local y = KitSeat.seat(ground, l.x, l.z, KitSeat.LAMP)
 		local bp = Blueprint.new(hash(l.x, l.z))
-		local hgt = if l.kind == "rampLantern" then 7 else LAMP_HEIGHT
+		local hgt = LAMP_HEIGHT
 		-- W12: the post, the arm and the lantern are one asset kit slot (Data/Kit "prop:lamp": the painted street lamp);
 		-- the light stays
 		bp:beginKit("prop:lamp", 0, 0, 0, hgt / 9, "shell")

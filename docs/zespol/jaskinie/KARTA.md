@@ -1,6 +1,6 @@
 # Obszar: wnętrza jaskiń (`jaskinie`)
 
-Wątek (Producent): „Dopracuj wygląd jaskiń w środku” · start 2026-12-23 · stan: runda R01
+Wątek (Producent): „Dopracuj wygląd jaskiń w środku” · start 2026-12-23 · stan: R01 na stronie odbioru, R02 w robocie
 
 ## Cel
 Właściciel 2026-12-23: „dopracować grafikę jaskiń w środku”. Gracz wchodzi do jaskini i ma poczuć, że trafił do miejsca, w
@@ -42,10 +42,10 @@ przestrzenią do walki w środku sal.
 ## Rzeczy
 | Id | Pliki | Stan |
 |---|---|---|
-| `jaskinie.skaly` | `art/zespol/jaskinie/skaly/` | R01 |
-| `jaskinie.kryjowka` (meadows_hideout, 7–12) | `art/zespol/jaskinie/kryjowka/` | R01 |
-| `jaskinie.kopiec` (meadows_burrow, 12–16) | `art/zespol/jaskinie/kopiec/` | R01 |
-| `jaskinie.mchy` (meadows_cave, 16–20) | `art/zespol/jaskinie/mchy/` | R01 |
+| `jaskinie.skaly` | `art/zespol/jaskinie/skaly/` | R01, v2 do oceny |
+| `jaskinie.kryjowka` (meadows_hideout, 7–12) | `art/zespol/jaskinie/kryjowka/` | R01, v2 do oceny |
+| `jaskinie.kopiec` (meadows_burrow, 12–16) | `art/zespol/jaskinie/kopiec/` | R01, v2 do oceny |
+| `jaskinie.mchy` (meadows_cave, 16–20) | `art/zespol/jaskinie/mchy/` | R01, v2 do oceny |
 | `jaskinie.nora`, `kurhan`, `krypta` (Mroczny Bór) | – | R02 |
 | `jaskinie.kopalnia`, `leze`, `kuznia` (Pustkowia) | – | R03 |
 | `jaskinie.grota`, `twierdza`, `serce` (Szczyty) | – | R04 |

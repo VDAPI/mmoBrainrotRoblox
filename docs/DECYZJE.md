@@ -8441,3 +8441,36 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`Structures.retainSteps`), żeby ich lica i gzymsy nie leżały w jednej płaszczyźnie (migotanie).
 - 2026-12-23 miasto R18 słupki: 6 naroży 75-105 stopni (`Structures.retainPosts`); przy wylocie rampy słupek odsuwa się o 0,65
   od jezdni; naroże w schodach placu (rw131/rw132) bez słupka. W planie są tylko średnie, więc tylko taki model idzie do importu.
+
+- 2026-12-23 postac barwniki, blokada: strój na ciele B ma kolory namalowane w teksturach, więc barwnik nic na nim nie zmienia.
+  Serwer odmawia kupna (Odłamki, wędrowny kupiec, Łowczy) i założenia barwnika, gdy noszony strój go nie przyjmuje
+  (`CosmeticService.DyeRefusal`, `Util/BodyB.takesDye`); garderoba pokazuje to jednym zdaniem. Dopóki modelu stroju nie ma w
+  miejscu, nosi się zestaw zastępczy, który barwnik przyjmuje. Barwnik założony wcześniej zostaje zapisany.
+- 2026-12-23 postac okno garderoby (R03, właściciel: 100): 1240×720 z własną skalą na małych ekranach PC (`WindowFrame.zoom`), jedna
+  scena bez ramki podglądu, działy Strój, Efekty, Towarzysze, Wyróżnienia, Gesty. Kliknięcie zestawu go pokazuje, zakłada „Załóż”;
+  „Zapisz” stoi zawsze przy zestawach. Awatar Roblox jest kafelkiem, nie przełącznikiem. Reszta różnic: `docs/zespol/postac/OKNO.md`.
+- Nowe stroje rozpoznaje przedrostek id `outfit_b_` (`WardrobeShelf.isNew`): stoją przed starymi, stare pod „Starsze stroje”.
+- Nazwa na kafelku ma najwyżej 17 znaków (`TextCaps` `wardrobeTile`); dłuższa rzecz dostaje `cosmetic.<id>.short`.
+- 2026-12-23 miasto R19 Brama Wodna (właściciel: 100): w dwóch miejscach, gdzie rzeka przechodzi pod murem, jeden element 32
+  (`wall:watergate`, z 0 = woda). Chodnik obok zaczyna się na jej wysokości i rośnie najwyżej o 1,2 na odcinek; zostają progi
+  tarasów (14 na zachód od bramy północnej, 5 na zachód od południowej, jeden odcinek dalej). Krata to pełna płyta do dna.
+- 2026-12-23 miasto R19 zejścia (właściciel: 100): sloty `ramp:*` z rozmieszczenia `Structures.RAMPS`. Rampa Zachodnia ma bruk i próg
+  w skali 2/3 (7 rzędów), nie ściśnięty tylko wszerz. Bruk leży 0,25, a schody 0,15 nad gruntem, bo teren z wokseli przebijał
+  pierwsze kamienie. Pudło i `sink` bruku i progu liczą znacznik importu (sięga 1 nad z 0; `WPISY.md` go pomija).
+- 2026-12-23 miasto R19 murki ramp: pod balustradą krótkie odcinki z górą tuż pod brukiem (`plan.py ramp_flanks`); cztery słupki
+  naroży R18 przy rampach odpadły. Latarnie l001-l006 to teraz światła koszy na słupach (bez masztów, ta sama liczba świateł);
+  pozostałe latarnie liczą odstępy od dawnych miejsc (`TownLamps.RAMP_SPOTS`), więc żadna się nie przesunęła.
+- 2026-12-23 miasto R20 cmentarz (gałąź `r20-do-gry`, czeka na ocenę właściciela): wklęsła działka 109 x 44 z odnogą na aleję urn. Dom
+  `h042`, drzewo `gr05` i ogrody `g111`, `g138` wypadły, `g110`, `g154`, `g155` przycięte, latarnia `l077` stoi po drugiej stronie
+  Katedralnej. Ogrody i domy liczą się dalej od dawnej działki (`plan.py CEMETERY_LAID`), więc reszta miasta się nie przesunęła.
+- 2026-12-23 miasto R20 żwir cmentarza to `paving` planu (`Ground`); teren ma kolumny co 4, więc ścieżki węższe od 4 są malowane na 4.
+  Nagrobki starej kwatery chylą się tylko na bok (`tilt` slotu); pochylenie w przód (do 3 stopni) z projektu pominięte.
+- 2026-12-23 miasto R20: 5 świateł (dwie latarnie bramy, krypta, mauzoleum, koniec alei urn); 17 latarni nagrobnych świeci samym
+  Neonem i gaśnie za dnia. Bez importu stoją proste bryły bez poprzeczek; `common_gravestone_*`, `common_gravestele_01` i
+  `common_gravewood_01` nie są już używane.
+- 2026-12-23 miasto, stare rzeczy na modele z oceną 100: 6 studni w murach, ławka Rynku, ławki ogrodów, kurniki, pranie, żywopłoty ogrodów
+  formalnych, część grządek (do 3 na ogród) i jabłoni (do 2 na sad). Model stoi tylko tam, gdzie mieści się cały 1,2 studa od granicy
+  działki, na równym gruncie, poza ulicami, latarniami i resztą ogrodu. Studnie farm i wsi zostają stare (`prop:well`).
+- Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
+- Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
+  rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.

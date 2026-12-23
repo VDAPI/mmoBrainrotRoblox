@@ -58,6 +58,11 @@ R17 (2026-12-23): the town wall `city_wall_03=art/zespol/miasto/mur/v2_a.glb`, `
 dir art/zespol/miasto/do_importu).
 R18 (2026-12-23): the terraces' retaining walls `city_retain_<low|mid|high>_01/_02=art/zespol/miasto/mur-oporowy/v3_<...>.glb`
 with their corner post (kit; out dir art/zespol/miasto/do_importu).
+R19 (2026-12-23): the water gate `city_watergate_01=art/zespol/miasto/brama-wodna/v3.glb` and the descents
+`city_stairs_healer_01`, `city_ramprail_01/_02`, `city_ramppost_01`, `city_ramppaving_01`, `city_rampsill_01` =
+art/zespol/miasto/zejscia/v3_<...>.glb (kit; out dir art/zespol/miasto/do_importu).
+R20 (2026-12-23): the graveyard `city_grave_<part>_<03|04|05>=art/zespol/miasto/cmentarz/v<3|4|5>_<...>.glb` (KIT below; kit;
+out dir art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1596,6 +1601,21 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
+    # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
+    'city_watergate_01': 'brama-wodna v3.glb',
+    'city_stairs_healer_01': 'zejscia v3_schody.glb',
+    'city_ramprail_01': 'zejscia v3_balustrada_krolewska.glb',
+    'city_ramprail_02': 'zejscia v3_balustrada_zachodnia.glb',
+    'city_ramppost_01': 'zejscia v3_slup.glb',
+    'city_ramppaving_01': 'zejscia v3_nawierzchnia.glb',
+    'city_rampsill_01': 'zejscia v3_prog.glb',
+    # miasto R20 (2026-12-23): the graveyard (Data/Kit "prop:grave*", Logic/TownGen/Graveyard)
+    **{'city_grave_%s_%s' % (k, n): 'cmentarz v%s_%s.glb' % (n[1], pl)
+       for k, n, pl in (('gate', '05', 'brama'), ('wall', '05', 'mur'), ('corner', '05', 'naroznik'),
+                        ('mausoleum', '05', 'mauzoleum'), ('columbarium', '05', 'kolumbarium'),
+                        ('lantern', '05', 'latarnia'), ('oak', '04', 'drzewo'), ('fence', '04', 'plotek'),
+                        ('crypt', '03', 'krypta'), ('watcher', '03', 'aniol'), ('a', '03', 'grob_a'),
+                        ('b', '03', 'grob_b'), ('c', '03', 'grob_c'), ('d', '03', 'grob_d'), ('e', '03', 'grob_e'))},
     'city_tower_02': 'mur-brama v01_c_baszta.glb',
     'city_gate_02': 'mur-brama v01_e_brama.glb',
     # miasto R05 (2026-12-16): the market stalls and props, all nodes of one file (stragany v03_b.glb): each model

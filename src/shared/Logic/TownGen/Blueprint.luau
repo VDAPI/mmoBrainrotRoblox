@@ -52,6 +52,7 @@ export type KitSlot = {
 	skirt: number?,
 	ry: number?,
 	fx: boolean?,
+	tilt: number?, -- miasto R19: degrees about the slot's local Z (its +X end up): a ramp's paving lies on its slope
 }
 
 export type Light = { p: { number }, color: string, range: number, brightness: number, tag: string? }
@@ -275,7 +276,8 @@ function Blueprint.beginKit(
 	s: number,
 	lod: Lod,
 	stretch: number?,
-	skirt: number?
+	skirt: number?,
+	tilt: number?
 )
 	self.kitDepth += 1
 	if self.kitDepth > 1 then
@@ -283,10 +285,15 @@ function Blueprint.beginKit(
 	end
 	local top = self.frames[#self.frames]
 	local dx, dy, dz = apply(top.r, x, y, z)
-	table.insert(
-		self.kits,
-		{ key = key, p = { top.o[1] + dx, top.o[2] + dy, top.o[3] + dz }, s = s, lod = lod, x = stretch, skirt = skirt }
-	)
+	table.insert(self.kits, {
+		key = key,
+		p = { top.o[1] + dx, top.o[2] + dy, top.o[3] + dz },
+		s = s,
+		lod = lod,
+		x = stretch,
+		skirt = skirt,
+		tilt = tilt,
+	})
 	self.slot = #self.kits
 end
 

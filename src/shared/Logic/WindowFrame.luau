@@ -69,8 +69,28 @@ WindowFrame.BACKPACK = table.freeze({ w = 560, h = 660 })
 -- Windows outside the classes: the character window's three columns need 1240 (Logic/CharacterSections.LAYOUT:
 -- 260 + 500 + the statistics' 380 and two gutters), the companion backpack (BACKPACK) and the admin overlay.
 -- The pet's window stays smaller than S (owner 2026-12-15: "it never hides much of the world", PetController).
-WindowFrame.FIXED =
-	table.freeze({ character = true, inventory = true, dev = true, pet = true }) :: { [string]: boolean }
+-- The wardrobe (mock-up R03, owner 100): a window to look through, not to fight beside; the figure on its dais and two
+-- rows of four tiles need WARDROBE, and on a small PC screen it grows by `zoom`.
+WindowFrame.WARDROBE = table.freeze({ w = 1240, h = 720 })
+WindowFrame.FIXED = table.freeze({
+	character = true,
+	inventory = true,
+	dev = true,
+	pet = true,
+	wardrobe = true,
+}) :: { [string]: boolean }
+
+-- The extra scale of a WARDROBE-sized window on PC, over the UI scale `k` of a `w` x `h` screen (real pixels): at the
+-- plain scale it would be 827 x 480 on a 1280 x 720 screen. It takes up to ZOOM_H of the screen's height and ZOOM_W of
+-- its width, never grows past its own size (1 virtual pixel = 1 real) and never gets smaller than the UI scale.
+WindowFrame.ZOOM_H = 0.85
+WindowFrame.ZOOM_W = 0.92
+
+function WindowFrame.zoom(w: number, h: number, k: number): number
+	local size = WindowFrame.WARDROBE
+	local fit = math.min(1, WindowFrame.ZOOM_H * h / size.h, WindowFrame.ZOOM_W * w / size.w)
+	return math.clamp(fit, k, math.max(1, k)) / k
+end
 
 -- The size of a class ("S", "M", "L"); an unknown class is an error (a typo in a registration).
 function WindowFrame.size(class: SizeClass): Size

@@ -8,9 +8,9 @@
 -- checks at the end). Adoption stage (2026-11-10): the services (blacksmith, auction, alchemist, appearance, trade) put
 -- their main buttons in Components/Window's Footer, so their views are measured in the body above it
 -- (WindowFrame.body) and their buttons in the footer row; GearLayout's sizes are the window frame's and Theme's.
--- Review 2026-11-11: the wardrobe keeps its saved looks with "Załóż" / "Zapisz obecny" on every phone (the preview
--- gives up height, the hint goes behind an (i)) and 2 rows of its list under the balance row; the NPC shop's Buy list
--- takes the drop strip's room on touch while no backpack item is picked; the skills window's PC directions header
+-- 2026-12-23 (mock-up R03): the wardrobe lays itself out under its title band: two full rows of four tiles on PC, one
+-- and a part of the next on a phone, its sets always in view.
+-- Review 2026-11-11: the NPC shop's Buy list takes the drop strip's room on touch while no backpack item is picked; the skills window's PC directions header
 -- (the set switch, the points, the leading direction) fits for every direction, the capstone under the switch.
 
 local fs = require("@lune/fs")
@@ -51,7 +51,6 @@ local WINDOWS: { [string]: Size } = {
 	look = WindowFrame.NPC,
 	backpacks = WindowFrame.NPC,
 	trade = { w = 640, h = 660 }, -- audit handel 2026-12-15 (SocialController)
-	wardrobe = { w = 980, h = 640 },
 	shop = WindowFrame.NPC,
 }
 
@@ -1046,47 +1045,86 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		T.expect(string.find(string.sub(source, 1, at), 'Name = "Why"', 1, true)).toBeNil()
 	end)
 
-	T.it("the wardrobe: the saved looks and their buttons on the screen, 2 list rows on a phone", function()
+	T.it("the wardrobe: two full rows on PC, a row and a part of the next on a phone, the sets in view", function()
 		local W = GearLayout.WARDROBE
-		for _, case in cases("wardrobe") do
-			local phone = case.touch
-			local l = GearLayout.wardrobe(case.area, case.touch, phone)
-			local left: { [string]: Rect } = { preview = l.preview, outfits = l.outfits }
-			if l.hint then
-				left.hint = l.hint
-			end
-			check(case, left)
-			T.expect({ case.name, l.outfits.bottom - l.outfits.top }).toEqual({ case.name, W.outfits })
-			T.expect({ case.name, l.preview.bottom - l.preview.top >= W.minPreview }).toEqual({ case.name, true })
-			-- PC keeps today's column: the 370-px preview with the hint line under the saved looks
-			if not phone then
-				T.expect({ case.name, l.hint ~= nil, l.preview.bottom }).toEqual({ case.name, true, W.previewH })
-			end
-			-- the right column: the balance row's parts and the filter side by side, the list under them
-			local width = l.right.right - l.right.left
-			local column: Case = { name = `{case.name} right`, area = { w = width, h = case.area.h }, touch = phone }
-			check(column, { balance = l.balance, topUp = l.topUp, filter = l.filter })
-			T.expect({ case.name, l.topUp.bottom - l.topUp.top >= (if phone then GearLayout.TOUCH else 36) })
-				.toEqual({ case.name, true })
-			T.expect({ case.name, l.filter.right - l.filter.left >= (if phone then 150 else 400) })
-				.toEqual({ case.name, true })
-			for _, top in { l.listTop, l.listTopPlain } do
-				T.expect({ case.name, top >= l.filter.bottom or top >= l.topUp.bottom }).toEqual({ case.name, true })
-				local rows = math.floor((case.area.h - top + GearLayout.GAP) / (GearLayout.ROW_TALL + GearLayout.GAP))
-				T.expect({ case.name, rows >= (if phone then 2 else 4) }).toEqual({ case.name, true })
-			end
-			-- the label of the saved looks' one button fits the column (Small, the button's padding); owner 2026-12-13:
-			-- no Wear button beside it (a click on a saved look's tile puts it on)
-			for _, lang in { "pl", "en" } do
-				local key = "wardrobe.outfit.save"
-				T.expect({ case.name, lang, key, TextCaps.width(Locale.T(key, nil, lang), 17) + 28 <= W.preview })
-					.toEqual({ case.name, lang, key, true })
+		-- under the title band, the window's whole width (it lays out the wood round the board too)
+		type Screen = { name: string, area: Size, touch: boolean, compact: boolean }
+		local frame = WindowFrame.WARDROBE
+		local screens: { Screen } = {
+			{ name = "PC", area = { w = frame.w, h = frame.h - WindowFrame.HEADER }, touch = false, compact = false },
+			{ name = "tablet", area = { w = 1210, h = 850 }, touch = true, compact = false }, -- 1024 x 768
+		}
+		for _, device in PhoneHud.DEVICES do
+			local w, h = PhoneHud.area(device)
+			for _, bar in BARS do
+				table.insert(screens, {
+					name = `{device.name} bar {bar}`,
+					area = { w = w, h = h - bar / PhoneHud.SCALE - WindowFrame.HEADER_COMPACT },
+					touch = true,
+					compact = true,
+				})
 			end
 		end
-		-- the window reads it, and the hint's text is behind the (i) when its line has no room
-		local source = fs.readFile("src/client/UI/Screens/Wardrobe.luau")
-		for _, needle in { "GearLayout.wardrobe(", 'Name = "HintInfo"', "use(hinted)", "l.listTopPlain" } do
-			T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
+		for _, screen in screens do
+			local l = GearLayout.wardrobe(screen.area, screen.touch, screen.compact)
+			local case: Case = { name = `wardrobe {screen.name}`, area = screen.area, touch = screen.touch }
+			local parts: { [string]: Rect } = {
+				depts = l.depts,
+				preview = l.preview,
+				control = l.control,
+				shelf = l.shelf,
+				card = l.card,
+			}
+			if l.sets then
+				parts.sets = l.sets
+			end
+			check(case, parts)
+			local over: { [string]: Rect } = { turn = l.turn, swatches = l.swatches }
+			if l.setsButton then
+				over.setsButton = l.setsButton
+			end
+			check(case, over) -- they lie over the preview
+			for name, r in over do
+				T.expect({ case.name, name, inside(r, screen.area) and r.right <= l.preview.right + 0.001 })
+					.toEqual({ case.name, name, true })
+			end
+			T.expect({ case.name, l.sets ~= nil, l.setsButton ~= nil })
+				.toEqual({ case.name, not screen.compact, screen.compact })
+			-- touch targets: 44 real pixels at the touch scale
+			local hit = if screen.touch then W.touch else GearLayout.TOUCH
+			T.expect({ case.name, l.hit, l.control.bottom - l.control.top, l.turn.right - l.turn.left })
+				.toEqual({ case.name, hit, hit, hit })
+			-- the tiles fill the shelf, their frames and the scroll bar inside it
+			local shelfW, shelfH = l.shelf.right - l.shelf.left, l.shelf.bottom - l.shelf.top
+			local used = 2 * W.room + W.bar + l.columns * l.tile.w + (l.columns - 1) * l.tile.gapX
+			T.expect({ case.name, used <= shelfW, l.tile.w >= W.tileMin, l.tile.picture < l.tile.h })
+				.toEqual({ case.name, true, true, true })
+			if screen.compact then
+				T.expect({ case.name, l.columns >= 3 }).toEqual({ case.name, true })
+				-- a whole row, and the start of the next says that there is more
+				T.expect({ case.name, shelfH >= W.room + l.tile.h + l.tile.gapY + 20 }).toEqual({ case.name, true })
+				local five = GearLayout.wardrobeColumns(shelfW, 5, W.setMin, l.tile.gapX)
+				T.expect({ case.name, five }).toEqual({ case.name, 5 })
+				-- five departments and the sets button in reach
+				T.expect({ case.name, l.depts.bottom - l.depts.top >= 5 * (GearLayout.TOUCH + 4) - 4 })
+					.toEqual({ case.name, true })
+			else
+				T.expect({ case.name, l.columns }).toEqual({ case.name, 4 })
+				local rows = math.floor((shelfH - W.room + l.tile.gapY) / (l.tile.h + l.tile.gapY))
+				T.expect({ case.name, rows >= 2 }).toEqual({ case.name, true })
+			end
+		end
+		local parts = {
+			["init"] = { "GearLayout.wardrobe(", "WindowFrame.zoom(", "Sets.row(" },
+			["Shelf"] = { "WardrobeShelf.place(", "WardrobeShelf.near(", "WardrobeTransmog(" },
+			["Preview"] = { "PreviewOrbit.stand(", "l.swatches", "PreviewTurn(" },
+			["Sets"] = { "m.saveSet(" },
+		}
+		for name, needles in parts do
+			local source = fs.readFile(`src/client/UI/Screens/Wardrobe/{name}.luau`)
+			for _, needle in needles do
+				T.expect({ name, needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ name, needle, true })
+			end
 		end
 	end)
 
@@ -1232,7 +1270,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			"src/client/UI/Screens/AlchemyWindow.luau",
 			"src/client/UI/Screens/LookWindow.luau",
 			"src/client/UI/Components/VendorShop.luau",
-			"src/client/UI/Screens/Wardrobe.luau",
+			"src/client/UI/Screens/Wardrobe/init.luau",
 		}
 		for _, path in readers do
 			local source = fs.readFile(path)

@@ -119,7 +119,9 @@ describe("Blender kit models (miasto R03)", function()
 						used[v.fallback.model] = true
 					end
 					if v.anchor then
-						local ok = #v.anchor == 2 and math.abs(v.anchor[1]) < 5 and math.abs(v.anchor[2]) < 5
+						-- miasto R19: the Healing Stairs stand on their lowest step's edge, 14.2 off their middle
+						local most = if key == "ramp:stairs" then 15 else 5
+						local ok = #v.anchor == 2 and math.abs(v.anchor[1]) < most and math.abs(v.anchor[2]) < most
 						expect(`{key} {v.model} anchor {ok}`).toBe(`{key} {v.model} anchor true`)
 					end
 				end

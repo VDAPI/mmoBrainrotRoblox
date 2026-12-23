@@ -127,6 +127,7 @@ describe("TextCaps", function()
 			cutscene = 140,
 			placeholder = 20,
 			keyName = 18,
+			wardrobeTile = 17,
 		}
 		for id, chars in caps do
 			expect(TextCaps.SURFACES[id] and TextCaps.SURFACES[id].chars).toBe(chars)
