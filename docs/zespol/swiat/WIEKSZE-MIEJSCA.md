@@ -66,6 +66,8 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 - **Brzeg mapy.** Obrys modelu kończy się co najmniej 200 studów od krawędzi kwadratu (`rim`: 100). `bear_hollow`
   trzeba było przesunąć o 3,6 studa. Nowe `at` wpisz też w `SITES` (`Data/Areas`) i w `flats` terenu.
 - **Odległości od sąsiadów** (10 studów od innego modelu, drogi, NPC, miejsca zadań) licz od nowa.
+- **Testy ze ścieżkami** (`tests/world_<model>.spec`, części `worldmodels.spec`) mają punkty przepisane ze sztuki. Po
+  powiększeniu modelu owiń je: `ModelFloor.walk(geo, ModelFloor.art(entry, { … }), od * skala)`. Droga musi przejść dalej.
 - **Nie skaluj** ról `hall` (doły wycina `World/TunnelWriter`) i modelu związanego z wejściem do jaskini
   (`cave_cliff`) bez sprawdzenia tunelu: wejście ma stały rozmiar.
 

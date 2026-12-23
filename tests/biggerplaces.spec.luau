@@ -118,6 +118,7 @@ describe("enlarged world models (2026-12-23)", function()
 			expect(near(x, x1) and near(z, z1)).toBe(true)
 			local bx, by = WorldModels.artLocal(place, x, z)
 			expect(near(bx, 10) and near(by, -20)).toBe(true)
+			expect(ModelFloor.art(entry, { { 1, -2, 3 } })).toEqual({ { s, -2 * s, 3 * s } })
 			-- the outline of its walls: the art's, `scale` times as far from the middle and as high
 			local small = WorldModels.footprint(art, place)
 			local big = WorldModels.footprint(entry.geo, place)
