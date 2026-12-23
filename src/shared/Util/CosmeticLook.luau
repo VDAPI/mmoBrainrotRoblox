@@ -19,7 +19,6 @@ local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
 local RibbonLook = require("./RibbonLook")
 local VfxTextures = require("../Data/VfxTextures")
-local WeaponFx = require("../Data/WeaponFx")
 local WeaponFxLook = require("./WeaponFxLook")
 local WornLight = require("./WornLight")
 
@@ -246,7 +245,7 @@ end
 local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, name: string): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Name = name
-	e.Color = colorOf(l.color, c1, c2)
+	e.Color = if l.tone then ColorSequence.new(Color3.fromHex(l.tone)) else colorOf(l.color, c1, c2)
 	e.LightEmission = l.light
 	e.LightInfluence = l.influence or 1 - l.light
 	e.Rate = l.rate
@@ -280,7 +279,7 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	e.Acceleration = Vector3.new(0, l.rise, 0)
 	e.Drag = l.drag or 0
 	e.LockedToPart = l.locked == true
-	e.Rotation = NumberRange.new(0, 360)
+	e.Rotation = if l.tilt then NumberRange.new(-l.tilt, l.tilt) else NumberRange.new(0, 360)
 	if l.spin then
 		e.RotSpeed = NumberRange.new(-l.spin, l.spin)
 	end
@@ -585,6 +584,9 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 		return out
 	end
 	local c1, c2 = colorsOf(def)
+	if glow.tone then
+		c1 = Color3.fromHex(glow.tone)
+	end
 	local color = if glow.color == 2 then c2 else c1
 	local material = (Enum.Material :: any)[glow.material] or Enum.Material.Neon
 	for _, source in weaponParts(weapon) do
@@ -708,14 +710,15 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		light:SetAttribute("GlowColor2", c2)
 		CollectionService:AddTag(light, CosmeticLook.GLOW_TAG)
 	end
-	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours
+	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours;
+	-- a weapon with its signature on leaves curved ribbons instead (Controllers/CosmeticFxController)
 	local size = weapon.Size
 	local axis = if size.Y >= size.X and size.Y >= size.Z
 		then Vector3.yAxis
 		elseif size.X >= size.Z then Vector3.xAxis
 		else Vector3.zAxis
 	local length = math.max(size.X, size.Y, size.Z)
-	if length >= 1.2 then
+	if length >= 1.2 and not WeaponFxLook.ready(def.id) then
 		local tip = Instance.new("Attachment")
 		tip.Name = WEAPON_FX
 		tip.Position = axis * (length * 0.45)
@@ -731,8 +734,7 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		trail.Lifetime = SWING.life
 		trail.LightEmission = 1
 		trail.Color = ColorSequence.new(c1, c2)
-		local sheet = if WeaponFxLook.ready(def.id) then WeaponFx.SHEET_ALPHA else SWING.alpha[1]
-		trail.Transparency = NumberSequence.new(sheet, SWING.alpha[2])
+		trail.Transparency = NumberSequence.new(SWING.alpha[1], SWING.alpha[2])
 		trail.MinLength = 0.1
 		trail.Parent = weapon
 	end

@@ -170,39 +170,18 @@ function WeaponFxLook.resize(piece: Piece, size: number)
 	end
 end
 
--- The ribbon a piece leaves in a swing; the game switches it on (Controllers/CosmeticFxController).
-local function addTail(root: BasePart, name: string, spec: { color: string, width: number, at: number }, size: number)
-	local ends: { Attachment } = {}
-	for i, side in { 1, -1 } do
-		local a = Instance.new("Attachment")
-		a.Name = name
-		a.Position = Vector3.new(side * spec.width / 2, spec.at * size, 0)
-		a.Parent = root
-		ends[i] = a
-	end
-	local trail = Instance.new("Trail")
-	trail.Name = name
-	trail.Attachment0, trail.Attachment1 = ends[1], ends[2]
-	trail.FaceCamera = true
-	trail.Enabled = false
-	trail.Lifetime = WeaponFx.TAIL.life
-	trail.MinLength = 0.05
-	trail.LightEmission = WeaponFx.TAIL.emission
-	trail.LightInfluence = 0
-	trail.Color = ColorSequence.new(Color3.fromHex(spec.color))
-	trail.Transparency = NumberSequence.new(WeaponFx.TAIL.alpha, 1)
-	trail.WidthScale = NumberSequence.new(1, 0.2)
-	trail.Parent = root
-end
-
 -- The signature of `id` on the held `weapon`, welded to it where it stands at rest and tagged for the clients.
 function WeaponFxLook.attach(weapon: BasePart, id: string, name: string)
 	local sign, hold = WeaponFx.get(id), WeaponFxLook.hold(weapon)
 	if not sign or not hold then
 		return
 	end
+	local fixed = WeaponFx.fixedOf(sign)
 	for i, piece in WeaponFxLook.build(id, name) do
 		local pose = WeaponFxMotion.pose(sign, hold.seat, hold.long, i, sign.still)
+		if i > fixed then
+			pose.size = WeaponFxMotion.GONE -- in the air only where a client moves it
+		end
 		local at = WeaponFxLook.cframe(hold, pose)
 		piece.root.CFrame = weapon.CFrame * at
 		local seat = Instance.new("Weld")
@@ -219,9 +198,6 @@ function WeaponFxLook.attach(weapon: BasePart, id: string, name: string)
 			weld.Parent = entry.part
 		end
 		WeaponFxLook.resize(piece, pose.size)
-		if table.find(sign.tails, i) then
-			addTail(piece.root, name, sign.tail, pose.size)
-		end
 		CollectionService:AddTag(piece.root, WeaponFxLook.TAG)
 		piece.root.Parent = weapon
 	end

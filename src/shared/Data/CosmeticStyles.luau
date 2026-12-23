@@ -24,6 +24,8 @@
 -- `even` = every particle at the full `speed`; `deep` = the shell's radius front to back (else `ring`): scraps at both sides,
 -- none before the chest.
 -- `sign` (blade) = born at the heart of the weapon's signature (Data/WeaponFx) instead of all over the weapon.
+-- `tilt` = it is born upright, at most that many degrees off (else turned any way): a picture with its own up and down.
+-- `tone` = a colour of its own instead of the cosmetic's.
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
@@ -60,6 +62,8 @@ export type Layer = {
 	keep: boolean?,
 	even: boolean?,
 	sign: boolean?,
+	tilt: number?,
+	tone: string?,
 }
 
 -- The held weapon's own glow (weapon effects): a copy of every part of the weapon, `grow` times bigger, of `material`
@@ -71,6 +75,7 @@ export type Glow = {
 	grow: number,
 	pulse: string, -- "steady" | "breathe" | "flicker" | "beat" | "shift"
 	color: number, -- 1 or 2
+	tone: string?, -- its own colour instead (Data/WeaponFx signatures)
 }
 
 export type Style = {
@@ -121,6 +126,8 @@ local function layer(t: { [string]: any }): Layer
 		keep = t.keep,
 		even = t.even,
 		sign = t.sign,
+		tilt = t.tilt,
+		tone = t.tone,
 	}
 	return table.freeze(out) :: Layer
 end
@@ -1291,36 +1298,50 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 2, range = 9, color = 1 },
 	}),
-	-- a blade of clear ice: glassy blue, cold mist sinking from it, glints
+	-- the frozen weapon: a great snowflake in two layers turns round it and locks (Data/WeaponFx); white glints jump from its
+	-- heart, frost dust drifts over the pale glowing blade
 	weapon_frost = style({
-		glow = { material = "Glass", alpha = 0.3, dim = 0.3, grow = 1.08, pulse = "steady", color = 1 },
+		glow = { material = "Neon", alpha = 0.32, dim = 0.55, grow = 1.05, pulse = "breathe", color = 1 },
 		layers = {
 			{
 				at = "blade",
-				texture = "dust",
-				rate = 8,
-				life = { 1, 1.4 },
-				speed = 0.2,
-				size = { 0.4, 1 },
-				alpha = { 0.5, 1 },
-				light = 0.4,
-				rise = -1,
+				texture = "star",
+				rate = 7,
+				life = { 0.4, 0.7 },
+				speed = 0.3,
+				size = { 0.55, 0 },
+				spin = 60,
+				color = 2,
+			},
+			{
+				at = "blade",
+				sign = true,
+				texture = "star",
+				rate = 5,
+				life = { 0.6, 0.9 },
+				speed = 2.4,
+				size = { 0.32, 0 },
+				drag = 2,
 				color = 1,
 			},
 			{
 				at = "blade",
-				texture = "star",
-				rate = 6,
-				life = { 0.4, 0.6 },
-				speed = 0.05,
-				size = { 0.4, 0 },
-				color = 2,
+				sign = true,
+				texture = "glow",
+				rate = 2,
+				life = { 1, 1.2 },
+				speed = 0.01,
+				size = { 1.3, 1.9 },
+				alpha = { 0.62, 1 },
+				locked = true,
+				color = 1,
 			},
 		} :: { any },
-		light = { brightness = 1.2, range = 7, color = 1 },
+		light = { brightness = 2, range = 9, color = 1 },
 	}),
-	-- a holy blade: two wings of light at the guard (Data/WeaponFx) that breathe and beat once every four seconds, long rays
-	-- behind them; the light over the blade is thin enough to leave its carving to see
+
+	-- a holy blade: two wings of light at the guard (Data/WeaponFx) that fold, and beat wide open every four seconds; a small
+	-- warm sun behind them; the light over the blade is thin enough to leave its carving to see
 	weapon_holy = style({
 		glow = { material = "Neon", alpha = 0.35, dim = 0.62, grow = 1.05, pulse = "breathe", color = 1 },
 		layers = {
@@ -1331,17 +1352,19 @@ local STYLES: { [string]: Style } = {
 				rate = 1,
 				life = { 2, 2 },
 				speed = 0.01,
-				size = { 2.8, 3.8 },
-				alpha = { 0.3, 1 },
+				size = { 1.7, 2.3 },
+				alpha = { 0.45, 1 },
+				light = 0.55,
 				spin = 24,
 				locked = true,
 				keep = true,
-				color = 2,
+				color = 1,
+				tone = "#FFC45A",
 			},
 			{
 				at = "blade",
 				texture = "feather",
-				rate = 2.5,
+				rate = 2,
 				life = { 1.2, 1.7 },
 				speed = 0.5,
 				size = { 0.42, 0.3 },
@@ -1363,6 +1386,7 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1.8, range = 10, color = 1 },
 	}),
+
 	-- starlight: a moving night-sky shimmer over the blade and twinkling stars
 	weapon_vip_starlight = style({
 		glow = { material = "ForceField", alpha = 0, dim = 0, grow = 1.07, pulse = "steady", color = 1 },
@@ -1389,36 +1413,37 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1.4, range = 8, color = 1 },
 	}),
-	-- red-hot bronze beating like a heart, sparks grinding off and falling
+	-- the gladiator's edge: a duel of bronze blades at white heat beside the weapon (Data/WeaponFx): they circle and strike;
+	-- sparks from the blow, embers off the hot metal
 	weapon_gladiator = style({
-		glow = { material = "Neon", alpha = 0.3, dim = 0.65, grow = 1.05, pulse = "beat", color = 1 },
+		glow = { material = "Neon", alpha = 0.28, dim = 0.55, grow = 1.05, pulse = "beat", color = 1 },
 		layers = {
 			{
 				at = "blade",
+				sign = true,
 				texture = "spark",
-				rate = 14,
-				life = { 0.4, 0.7 },
-				speed = 2.5,
-				dir = "down",
-				spread = 60,
-				size = { 0.3, 0 },
-				rise = -12,
+				rate = 16,
+				life = { 0.35, 0.65 },
+				speed = 5,
+				size = { 0.42, 0 },
+				rise = -14,
 				color = 2,
 			},
 			{
 				at = "blade",
-				texture = "dust",
-				rate = 3,
-				life = { 0.8, 1 },
-				speed = 0.3,
-				size = { 0.5, 1.2 },
-				alpha = { 0.6, 1 },
-				light = 0,
+				texture = "glow",
+				rate = 8,
+				life = { 0.7, 1.2 },
+				speed = 0.5,
+				size = { 0.26, 0 },
+				rise = 1.6,
 				color = 1,
+				tone = "#FF7A24",
 			},
 		} :: { any },
-		light = { brightness = 1.6, range = 8, color = 1 },
+		light = { brightness = 2, range = 9, color = 1 },
 	}),
+
 	-- a star blade: its glow shifting between gold and sky blue, stars popping round it
 	weapon_arenastar = style({
 		glow = { material = "Neon", alpha = 0.3, dim = 0.45, grow = 1.06, pulse = "shift", color = 1 },
@@ -1923,21 +1948,41 @@ local STYLES: { [string]: Style } = {
 			},
 		} :: { any },
 	}),
-	-- glacier: a blade of clear ice breathing cold light, shards chipping off it
+	-- glacier: the weapon stands in blocks of old ice (Data/WeaponFx) that grind apart over a blue light, slam shut and shed
+	-- lumps; powder snow falls from them
 	weapon_s1_glacier = style({
-		glow = { material = "Ice", alpha = 0.15, dim = 0.45, grow = 1.12, pulse = "breathe", color = 1 },
+		glow = {
+			material = "Neon",
+			alpha = 0.2,
+			dim = 0.5,
+			grow = 1.08,
+			pulse = "breathe",
+			color = 1,
+			tone = "#2FC4FF",
+		},
 		layers = {
 			{
 				at = "blade",
-				texture = "iceShard",
-				rate = 8,
-				life = { 0.6, 1 },
-				speed = 1.2,
-				dir = "out",
-				spread = 60,
-				size = { 0.3, 0.1 },
-				rise = -4,
+				texture = "debris",
+				rate = 5,
+				life = { 0.6, 0.9 },
+				speed = 0.8,
+				size = { 0.24, 0.12 },
+				light = 0.3,
+				rise = -7,
 				spin = 160,
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 7,
+				life = { 0.9, 1.3 },
+				speed = 0.35,
+				size = { 0.35, 0.9 },
+				alpha = { 0.6, 1 },
+				light = 0.4,
+				rise = -1.6,
 				color = 1,
 			},
 			{
@@ -1946,15 +1991,17 @@ local STYLES: { [string]: Style } = {
 				rate = 4,
 				life = { 0.8, 1.2 },
 				speed = 0.05,
-				size = { 0.8, 1.2 },
+				size = { 0.8, 1.3 },
 				alpha = { 0.6, 1 },
-				color = 2,
+				color = 1,
+				tone = "#2FA8FF",
 			},
 		} :: { any },
-		light = { brightness = 1.2, range = 7, color = 1 },
+		light = { brightness = 1.8, range = 9, color = 1 },
 	}),
-	-- ice edge: a row of crystals grows along the edge from the grip to the tip and breaks off (Data/WeaponFx), big flakes
-	-- drift down from them and a cold mist pours over the edge
+
+	-- ice edge: a row of crystals grows along the edge from the grip to the tip and snaps, big pieces fly (Data/WeaponFx),
+	-- flakes drift down and a thin torn mist pours off the weapon
 	weapon_s2_iceedge = style({
 		glow = { material = "ForceField", alpha = 0.1, dim = 0.4, grow = 1.08, pulse = "shift", color = 1 },
 		layers = {
@@ -1971,14 +2018,16 @@ local STYLES: { [string]: Style } = {
 			},
 			{
 				at = "blade",
-				texture = "dust",
+				texture = "mist",
 				rate = 8,
-				life = { 1, 1.4 },
-				speed = 0.25,
-				size = { 0.5, 1.3 },
-				alpha = { 0.45, 1 },
-				light = 0.4,
-				rise = -2,
+				life = { 1.1, 1.5 },
+				speed = 0.12,
+				size = { 0.9, 2 },
+				alpha = { 0.72, 1 },
+				light = 0.35,
+				rise = -1.1,
+				tilt = 14,
+				spin = 5,
 				color = 2,
 			},
 		} :: { any },
@@ -2076,6 +2125,92 @@ local BEFORE: { [string]: Style } = {
 			},
 		} :: { any },
 		light = { brightness = 1.4, range = 8, color = 1 },
+	}),
+	-- a blade of clear ice: glassy blue, cold mist sinking from it, glints
+	weapon_frost = style({
+		glow = { material = "Glass", alpha = 0.3, dim = 0.3, grow = 1.08, pulse = "steady", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 8,
+				life = { 1, 1.4 },
+				speed = 0.2,
+				size = { 0.4, 1 },
+				alpha = { 0.5, 1 },
+				light = 0.4,
+				rise = -1,
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "star",
+				rate = 6,
+				life = { 0.4, 0.6 },
+				speed = 0.05,
+				size = { 0.4, 0 },
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 1.2, range = 7, color = 1 },
+	}), -- red-hot bronze beating like a heart, sparks grinding off and falling
+	weapon_gladiator = style({
+		glow = { material = "Neon", alpha = 0.3, dim = 0.65, grow = 1.05, pulse = "beat", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "spark",
+				rate = 14,
+				life = { 0.4, 0.7 },
+				speed = 2.5,
+				dir = "down",
+				spread = 60,
+				size = { 0.3, 0 },
+				rise = -12,
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 3,
+				life = { 0.8, 1 },
+				speed = 0.3,
+				size = { 0.5, 1.2 },
+				alpha = { 0.6, 1 },
+				light = 0,
+				color = 1,
+			},
+		} :: { any },
+		light = { brightness = 1.6, range = 8, color = 1 },
+	}), -- glacier: a blade of clear ice breathing cold light, shards chipping off it
+	weapon_s1_glacier = style({
+		glow = { material = "Ice", alpha = 0.15, dim = 0.45, grow = 1.12, pulse = "breathe", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "iceShard",
+				rate = 8,
+				life = { 0.6, 1 },
+				speed = 1.2,
+				dir = "out",
+				spread = 60,
+				size = { 0.3, 0.1 },
+				rise = -4,
+				spin = 160,
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 4,
+				life = { 0.8, 1.2 },
+				speed = 0.05,
+				size = { 0.8, 1.2 },
+				alpha = { 0.6, 1 },
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 1.2, range = 7, color = 1 },
 	}),
 }
 

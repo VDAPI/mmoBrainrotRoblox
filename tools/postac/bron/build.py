@@ -1,7 +1,7 @@
 """The solids of the weapon signatures (Data/WeaponFx): meshes with one painted 512 atlas a file, and the three markers.
 
     bpy-python -I build.py OUT_DIR
-Writes wfx_grot.glb, wfx_sople.glb, wfx_piora.glb (+ PNG atlases) and pomiary.json.
+Writes wfx_grot, wfx_sople, wfx_piora, wfx_lodowiec, wfx_gladiator, wfx_platek .glb (+ PNG atlases) and pomiary.json.
 A piece's frame = the game's (Data/WeaponFx): +Y its length from the root, Z square to its face, -X away from the weapon.
 Blender: (x, y, z) -> (x, -z, y), so the exported file is in the game's axes.
 """
@@ -153,14 +153,14 @@ def grot():
             [(-0.5, 0.5, 0), (-0.49, 0.42, 0.045), (-0.44, 0.36, 0), (-0.49, 0.42, -0.045)]], (-0.62, 0.2, 0), (-0.15, 0.62, 0))
     s.outward()
     z = vein(s, [(-0.12, -0.3), (-0.27, -0.06), (-0.17, 0.2), (-0.25, 0.42), (-0.1, 0.74), (-0.07, 1.08)],
-             [0.03, 0.065, 0.055, 0.05, 0.04, 0.02])
-    side = vein(s, [(-0.24, 0.14), (-0.4, 0.05), (-0.55, -0.12), (-0.7, -0.44)], [0.045, 0.04, 0.03, 0.015])
+             [0.018, 0.039, 0.033, 0.03, 0.024, 0.012])
+    side = vein(s, [(-0.24, 0.14), (-0.4, 0.05), (-0.55, -0.12), (-0.7, -0.44)], [0.027, 0.024, 0.018, 0.009])
     n = len(z.v)
     z.v += side.v
     z.f += [tuple(i + n for i in f) for f in side.f]
     # the broken inner side burns: seen when the shards fly apart
     n = len(z.v)
-    z.blade([(-0.2, -0.05, 0.008, -0.01, 0.045), (0.2, -0.05, 0.012, -0.01, 0.06), (0.7, -0.04, 0.012, -0.01, 0.045)], (0.012, 1.2, 0), (-0.01, -0.4, 0))
+    z.blade([(-0.2, -0.03, 0.006, -0.01, 0.027), (0.2, -0.03, 0.01, -0.01, 0.036), (0.7, -0.024, 0.01, -0.01, 0.027)], (0.012, 1.2, 0), (-0.01, -0.4, 0))
     edge = join(rim([(-0.48, -0.05), (-0.53, 0.22), (-0.35, 0.62), (-0.175, 1.0), (0.0, 1.45)]),
                 rim([(-0.33, 0.26), (-0.63, -0.02), (-0.8, -0.38), (-0.85, -0.9)], 0.019))
     return {"lod": s, "zyla": z.outward(), "brzeg": edge}
@@ -183,6 +183,148 @@ def sopel(which):
     return {"lod": s.outward(), "rdzen": c.outward()}
 
 
+def odlam():
+    """The piece that flies when a crystal snaps."""
+    s, c = Solid(), Solid()
+    crystal(s, (-0.02, -0.3, 0), (0.08, 0.62, 0.02), 0.17, 5, 23)
+    crystal(c, (0.0, -0.1, 0.1), (0.05, 0.4, 0.09), 0.04, 4, 6)
+    return {"lod": s.outward(), "rdzen": c.outward()}
+
+
+def bryla(which):
+    """A block of old ice, a hand thick: the inner side (x = 0) burns blue, the outer one is broken in ledges."""
+    seed, rows, ledge = {
+        "a": (31, [(-0.14, 0.24, 0.17), (0.06, 0.4, 0.25), (0.42, 0.5, 0.27), (0.44, 0.36, 0.25), (0.8, 0.3, 0.2)], (0.3, 0.62)),
+        "b": (37, [(-0.12, 0.3, 0.2), (0.12, 0.5, 0.27), (0.36, 0.46, 0.28), (0.66, 0.5, 0.24), (0.9, 0.24, 0.15)], (0.05, 0.46)),
+        "c": (41, [(-0.12, 0.34, 0.2), (0.2, 0.42, 0.25), (0.52, 0.38, 0.24), (0.55, 0.27, 0.22), (1.06, 0.13, 0.1)], (0.12, 0.6)),
+    }[which]
+    rng = random.Random(seed)
+    s, rings = Solid(), []
+    for y, wide, deep in rows:
+        j = lambda k: rng.uniform(-k, k)  # noqa: E731
+        rings.append([(-0.01, y + j(0.03), deep * 0.7), (-wide * 0.55, y + j(0.05), deep * (1 + j(0.12))),
+                      (-wide * (1 + j(0.1)), y + j(0.05) - 0.03, deep * 0.45), (-wide * (1 + j(0.1)), y + j(0.05) - 0.03, -deep * 0.45),
+                      (-wide * 0.55, y + j(0.05), -deep * (1 + j(0.12))), (-0.01, y + j(0.03), -deep * 0.7)])
+    top, low = rows[-1], rows[0]
+    s.loft(rings, (-top[1] * 0.35, top[0] + 0.1, 0.02), (-low[1] * 0.4, low[0] - 0.09, 0))
+    # a splinter standing off the ledge
+    crystal(s, (-0.3, ledge[0], 0.05), (-0.62, ledge[1] + 0.12, 0.1), 0.13, 4, seed)
+    s.outward()
+    glow = Solid()
+    glow.loft([[(-0.03, y, d * 0.52), (0.02, y, d * 0.5), (0.02, y, -d * 0.5), (-0.03, y, -d * 0.52)] for y, _, d in (rows[0], rows[2], rows[4])],
+              (-0.01, top[0] + 0.06, 0), (-0.01, low[0] - 0.05, 0))
+    w = rows[2][1]
+    crack = vein(s, [(-0.05, rows[1][0] + 0.02), (-0.4 * w, rows[1][0] + 0.12), (-0.55 * w, rows[2][0] - 0.02), (-0.95 * w, rows[2][0] - 0.08)], [0.06, 0.045, 0.035, 0.015])
+    return {"lod": s, "szczelina": join(glow, crack).outward()}
+
+
+def kra():
+    s, c = Solid(), Solid()
+    crystal(s, (-0.05, -0.22, 0), (0.1, 0.26, 0.03), 0.2, 5, 51, waist=0.9)
+    crystal(c, (0.0, -0.12, 0.13), (0.06, 0.16, 0.12), 0.05, 4, 3)
+    return {"lod": s.outward(), "szczelina": c.outward()}
+
+
+def sierp(big):
+    """A forged half-moon axe blade with three broken teeth; the edge is at white heat."""
+    c, R, w = (0.16, 0.95, 0.56) if big else (0.1, 0.62, 0.38)
+    angles = [-86, -64, -40, -34, -12, 12, 34, 40, 64, 86] if big else [-86, -52, -20, 20, 52, 86]
+    # the notches: the edge steps in behind every tooth
+    cut = {-34: 0.89, 12: 0.92, 40: 0.9} if big else {20: 0.88}
+
+    def at(a, r):
+        return c - r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+    rows, edge = [], []
+    for a in angles:
+        k = math.cos(math.radians(a * 0.98)) ** 0.62
+        r = R * cut.get(a, 1.0) * (1.05 if abs(a) > 60 else 1)
+        o, m, i = at(a, r), at(a, r - 0.42 * w * k), at(a, r - w * k)
+        h = 0.085 * k + 0.012
+        rows.append([(*o, 0), (*m, h), (*i, h * 0.4), (*i, -h * 0.4), (*m, -h)])
+        edge.append(o)
+    s = Solid().loft(rows, (*at(99, R * 1.1), 0), (*at(-99, R * 1.1), 0))
+    if big:
+        # the socket towards the weapon, and a spike on its back
+        s.loft([[(-0.3, -0.13, 0.07), (-0.3, 0.13, 0.07), (-0.3, 0.13, -0.07), (-0.3, -0.13, -0.07)],
+                [(-0.1, -0.09, 0.09), (-0.1, 0.09, 0.09), (-0.1, 0.09, -0.09), (-0.1, -0.09, -0.09)]], (0.06, 0, 0), (-0.5, 0, 0))
+    s.outward()
+    line = [at(-99, R * 1.1), *edge, at(99, R * 1.1)]
+    r = 0.021 if big else 0.018
+    # flat round the edge, wider over the faces: heat that eats into the bronze
+    heat = Solid().loft([[(x - r, y, 0), (x + r * 2.6, y, r * 1.35), (x + r * 2.6, y, -r * 1.35)] for x, y in line[1:-1]],
+                        (line[-1][0] - 0.02, line[-1][1], 0), (line[0][0] - 0.02, line[0][1], 0)).outward()
+    if big:
+        q = [at(-52, R - 0.3 * w), at(-26, R - 0.5 * w), at(2, R - 0.48 * w), at(26, R - 0.62 * w), at(56, R - 0.3 * w)]
+        heat = join(heat, vein(s, q, [0.012, 0.05, 0.06, 0.045, 0.012], 0.014))
+    return {"braz": s, "zar": heat}
+
+
+def zuzel():
+    s, c = Solid(), Solid()
+    crystal(s, (0, -0.12, 0), (0.05, 0.16, 0), 0.075, 4, 61)
+    crystal(c, (0, -0.16, 0), (0.05, 0.22, 0), 0.05, 4, 61)
+    c.v = [(x + 0.035, y, z) for x, y, z in c.v]
+    return {"braz": s.outward(), "zar": c.outward()}
+
+
+def spoke(s, a, r0, r1, wide, deep, mid=0.6):
+    """A bar of ice from radius r0 to r1 on the angle `a` (degrees), a diamond in section, pointed at its end."""
+    c, n = math.cos(math.radians(a)), math.sin(math.radians(a))
+
+    def p(r, t, z):
+        return c * r - n * t, n * r + c * t, z
+
+    def ring(r, w, d):
+        return [p(r, w, 0), p(r, 0, d), p(r, -w, 0), p(r, 0, -d)]
+    m = r0 + (r1 - r0) * mid
+    return s.loft([ring(r0, wide * 0.8, deep), ring(m, wide, deep)], p(r1, 0, 0), p(r0 - 0.03, 0, 0))
+
+
+def twig(s, a, r, side, long, wide, deep):
+    """A side needle of a spoke, 60 degrees off it."""
+    x, y = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+    b = math.radians(a + 60 * side)
+    c, n = math.cos(b), math.sin(b)
+    m = long * 0.45
+    ring = [(x + c * m - n * wide, y + n * m + c * wide, 0), (x + c * m, y + n * m, deep), (x + c * m + n * wide, y + n * m - c * wide, 0), (x + c * m, y + n * m, -deep)]
+    return s.loft([ring], (x + c * long, y + n * long, 0), (x, y, 0))
+
+
+def platek(which):
+    s, c = Solid(), Solid()
+    if which == "a":
+        for k in range(6):
+            a = 60 * k + 90
+            spoke(s, a, 0.3, 1.2, 0.075, 0.075, 0.74)
+            for r, n in ((0.52, 0.32), (0.8, 0.27)):
+                for q in (1, -1):
+                    twig(s, a, r, q, n, 0.045, 0.05)
+        s.outward()
+        for k in range(6):
+            a = math.radians(60 * k + 90)
+            pts = [(math.cos(a) * r, math.sin(a) * r) for r in (0.36, 0.7, 1.02)]
+            c = join(c, vein(s, pts, [0.03, 0.06, 0.015], 0.016))
+    elif which == "b":
+        for k in range(6):
+            spoke(s, 60 * k + 120, 0.3, 0.72, 0.13, 0.085, 0.3)
+        hexes = [(math.cos(math.radians(60 * k + 120)), math.sin(math.radians(60 * k + 120))) for k in range(6)]
+        for r, d in ((0.31, 0.12),):
+            rows = [[(x * r, y * r, d), (x * (r + 0.07), y * (r + 0.07), 0), (x * r, y * r, -d), (x * (r - 0.07), y * (r - 0.07), 0)] for x, y in [*hexes, hexes[0]]]
+            c.loft(rows)
+        n = len(c.v)
+        c.v += [(x * 0.17, y * 0.17, 0) for x, y in hexes] + [(0, 0, 0.15), (0, 0, -0.15)]
+        c.f += [t for k in range(6) for t in ((n + k, n + (k + 1) % 6, n + 6), (n + (k + 1) % 6, n + k, n + 7))]
+    else:
+        for k in range(6):
+            a = 60 * k + 90
+            spoke(s, a, 0.08, 0.52, 0.05, 0.05, 0.6)
+            for q in (1, -1):
+                twig(s, a, 0.24, q, 0.19, 0.035, 0.035)
+        c.v += [(math.cos(math.radians(60 * k + 120)) * 0.13, math.sin(math.radians(60 * k + 120)) * 0.13, 0) for k in range(6)] + [(0, 0, 0.1), (0, 0, -0.1)]
+        c.f += [t for k in range(6) for t in ((k, (k + 1) % 6, 6), ((k + 1) % 6, k, 7))]
+    return {"szron": s.outward(), "swiatlo": c.outward()}
+
+
 def quill(long, wide, back, bow, step=1):
     """A feather: the shaft bows by `bow` towards the axis (+x), the vane is wider on the outer side, `back` = its lean."""
     def shaft(u):
@@ -197,6 +339,10 @@ def quill(long, wide, back, bow, step=1):
 
 
 def pioro(which):
+    if which == "d":  # the one that falls: a single light feather
+        s, shaft = quill(1.2, 0.48, 0, 0.15, 2)
+        mid = [(shaft(u)[0] - 0.02, shaft(u)[1]) for u in (0.03, 0.45, 0.95)]
+        return {"pioro": s.outward(), "blask": vein(s, mid, [0.04, 0.17, 0.02], 0.016)}
     long, wide, bow = {"a": (2.1, 0.56, 0.32), "b": (1.65, 0.54, 0.24), "c": (1.2, 0.48, 0.15)}[which]
     s, shaft = quill(long, wide, 0, bow)
     # a shorter covert feather over it, on both faces
@@ -232,7 +378,9 @@ def mask_of(solids, slot):
 
 
 def place(v, slot):
-    return slot[0] + v[0] * PX, slot[1] - v[1] * PX
+    """`slot` = where the piece's origin lies in the atlas, and its scale there (1 = PX)."""
+    k = PX * (slot[2] if len(slot) > 2 else 1)
+    return slot[0] + v[0] * k, slot[1] - v[1] * k
 
 
 def mix(a, b, k):
@@ -240,7 +388,7 @@ def mix(a, b, k):
     return a * (1 - k) + b * k
 
 
-def paint_ice(shapes, deep_color, mid, pale, rime, gold=None, seed=1):
+def paint_ice(shapes, deep_color, mid, pale, rime, gold=None, seed=1, radial=False, snow=0.0):
     """Old clear ice: dark in the depth of the root, pale at the point, white rime on the edges, cracks and trapped air."""
     img = np.tile(rgb(mid), (N, N, 1))
     yy, xx = np.mgrid[0:N, 0:N].astype(float)
@@ -248,20 +396,25 @@ def paint_ice(shapes, deep_color, mid, pale, rime, gold=None, seed=1):
     cloud = noise(seed + 1, 46)
     for solid, slot in shapes:
         mask, inner = mask_of(solid, slot)
-        ys = [slot[1] - v[1] * PX for v in solid.v]
+        ys = [place(v, slot)[1] for v in solid.v]
         low, high = max(ys), min(ys)
         up = np.clip((low - yy) / (low - high), 0, 1)
+        if radial:  # a flake grows from its middle
+            r = np.hypot(xx - slot[0], yy - slot[1])
+            up = np.clip(r / max(math.dist(place(v, slot), slot[:2]) for v in solid.v), 0, 1)
         c = mix(np.tile(rgb(deep_color), (N, N, 1)), np.tile(rgb(mid), (N, N, 1)), up * 1.9 + (cloud - 0.5) * 0.7)
         c = mix(c, np.tile(rgb(pale), (N, N, 1)), (up - 0.5) * 1.7 + (streak - 0.5) * 0.55)
         c = mix(c, np.tile(rgb(rime), (N, N, 1)), (1 - inner) ** 1.5 * (0.6 + 0.55 * cloud))
         c *= (0.84 + 0.3 * streak)[:, :, None]
+        if snow:  # lying on its top
+            c = mix(c, np.tile(rgb("#FFFFFF"), (N, N, 1)), (up - 1 + snow + (cloud - 0.5) * 0.25) * 9)
         region = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(13)), float) / 255
         img = mix(img, c, region)
         # cracks: thin white lines with a dark side
         im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
         d = ImageDraw.Draw(im)
         rng = random.Random(seed + int(slot[0]))
-        inside = np.argwhere(inner > 0.55)
+        inside = np.argwhere(inner > min(0.55, inner.max() * 0.7))
         for _ in range(9):
             y, x = inside[rng.randrange(len(inside))]
             a = rng.uniform(-0.6, 0.6) + math.pi / 2
@@ -281,7 +434,32 @@ def paint_ice(shapes, deep_color, mid, pale, rime, gold=None, seed=1):
         for solid, slot in gold[1]:
             mask, _ = mask_of(solid, slot)
             halo = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)), float) / 255
-            img = mix(img, np.tile(rgb(gold[0]), (N, N, 1)), halo * 0.85)
+            img = mix(img, np.tile(rgb(gold[0]), (N, N, 1)), halo * gold[2])
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+
+
+def paint_bronze(shapes):
+    """Old bronze hammered by hand, dark in its grooves, worn bright on its ridges, red-hot towards the edge."""
+    img = np.tile(rgb("#6B3F1E"), (N, N, 1))
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    cloud, dents = noise(71, 38), noise(72, 9)
+    for solid, slot, arc in shapes:
+        mask, inner = mask_of(solid, slot)
+        c = mix(np.tile(rgb("#4A2812"), (N, N, 1)), np.tile(rgb("#A8662A"), (N, N, 1)), 0.25 + inner * 0.6 + (cloud - 0.5) * 0.9)
+        c = mix(c, np.tile(rgb("#E9B466"), (N, N, 1)), (dents - 0.62) * 2.2)
+        c = mix(c, np.tile(rgb("#2E1809"), (N, N, 1)), (0.3 - dents) * 2.4)
+        if arc:
+            (cx, cy), R, w = place((arc[0], 0), slot), arc[1] * PX, arc[2] * PX
+            r = np.hypot(xx - cx, yy - cy)
+            for off, wide in ((0.6, 2.2), (0.72, 1.5)):  # two engraved lines along the blade
+                d = np.abs(r - (R - off * w))
+                c = mix(c, np.tile(rgb("#24120A"), (N, N, 1)), (1.6 - d / wide) * 0.8)
+                c = mix(c, np.tile(rgb("#F0C077"), (N, N, 1)), (1 - np.abs(d - wide * 1.8) / 1.4) * 0.5)
+            heat = np.clip((r - (R - 0.36 * w)) / (0.3 * w) + (cloud - 0.5) * 0.8, 0, 1)
+            c = mix(c, np.tile(rgb("#D8431A"), (N, N, 1)), heat * 1.1)
+            c = mix(c, np.tile(rgb("#FF9A2E"), (N, N, 1)), (heat - 0.55) * 2)
+        region = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(11)), float) / 255
+        img = mix(img, c, region)
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 
@@ -292,7 +470,7 @@ def paint_feather(shapes, glow):
     cloud = noise(4, 40)
     for k, (solid, slot) in enumerate(shapes):
         mask, inner = mask_of(solid, slot)
-        ys = [slot[1] - v[1] * PX for v in solid.v]
+        ys = [place(v, slot)[1] for v in solid.v]
         low, high = max(ys), min(ys)
         up = np.clip((low - yy) / (low - high), 0, 1)
         c = mix(np.tile(rgb("#B8791F"), (N, N, 1)), np.tile(rgb("#EBCB80"), (N, N, 1)), up * 3.2 + (cloud - 0.5) * 0.4)
@@ -374,18 +552,35 @@ def main():
     g, slot = grot(), (260, 330)
     report.update(write(out, "wfx_grot", {"wfx_grot": (g, slot)},
                         paint_ice([(g["lod"], slot)], "#2450B0", "#4F90F2", "#BFE0FF", "#F2FAFF",
-                                  gold=("#C98F2C", [(g["zyla"], slot)])), {"zyla": "#F0B23C", "brzeg": "#8FC4FF"}))
-    a, b, sa, sb = sopel("a"), sopel("b"), (130, 330), (360, 330)
-    report.update(write(out, "wfx_sople", {"wfx_sopel_a": (a, sa), "wfx_sopel_b": (b, sb)},
-                        paint_ice([(a["lod"], sa), (b["lod"], sb)], "#1D6C9C", "#56B4E2", "#C9ECFF", "#FFFFFF", seed=20),
+                                  gold=("#8F7434", [(g["zyla"], slot)], 0.5)), {"zyla": "#E8C25A", "brzeg": "#8FC4FF"}))
+    a, b, d, sa, sb, sd = sopel("a"), sopel("b"), odlam(), (130, 270), (360, 270), (256, 440)
+    report.update(write(out, "wfx_sople", {"wfx_sopel_a": (a, sa), "wfx_sopel_b": (b, sb), "wfx_odlam": (d, sd)},
+                        paint_ice([(a["lod"], sa), (b["lod"], sb), (d["lod"], sd)], "#1D6C9C", "#56B4E2", "#C9ECFF", "#FFFFFF", seed=20),
                         {"rdzen": "#7FD6FF"}))
-    f = {k: pioro(k) for k in "abc"}
-    s = {"a": (105, 470), "b": (260, 470), "c": (415, 470)}
-    report.update(write(out, "wfx_piora", {f"wfx_pioro_{k}": (f[k], s[k]) for k in "abc"},
-                        paint_feather([(f[k]["pioro"], s[k]) for k in "abc"], [(f[k]["blask"], s[k]) for k in "abc"]), {"blask": "#FFE7AC", "brzeg": "#FFB53A"}))
-    whole = {"weapon_thorn_head": 3 * sum(v for k, v in report.items() if "grot" in k),
-             "weapon_s2_iceedge": 3 * sum(v for k, v in report.items() if "sopel" in k),
-             "weapon_holy": 2 * sum(v for k, v in report.items() if "pioro" in k)}
+    f = {k: pioro(k) for k in "abcd"}
+    s = {"a": (95, 470), "b": (225, 470), "c": (350, 470), "d": (460, 470)}
+    report.update(write(out, "wfx_piora", {f"wfx_pioro_{k}": (f[k], s[k]) for k in "abcd"},
+                        paint_feather([(f[k]["pioro"], s[k]) for k in "abcd"], [(f[k]["blask"], s[k]) for k in "abcd"]), {"blask": "#FFE7AC", "brzeg": "#FFB53A"}))
+    bl = {f"wfx_bryla_{k}": (bryla(k), at) for k, at in (("a", (150, 270)), ("b", (315, 270)), ("c", (480, 270)))}
+    bl["wfx_kra"] = (kra(), (256, 440))
+    report.update(write(out, "wfx_lodowiec", bl, paint_ice([(m["lod"], at) for m, at in bl.values()], "#0A2A66", "#1B6FC0", "#5CC6EE", "#D6F4FF", seed=44, snow=0.2),
+                        {"szczelina": "#35C8FF"}))
+    gl = {"wfx_sierp": (sierp(True), (210, 225)), "wfx_sierp_maly": (sierp(False), (430, 225)), "wfx_zuzel": (zuzel(), (256, 475))}
+    report.update(write(out, "wfx_gladiator", gl, paint_bronze([(m["braz"], at, arc) for (m, at), arc in zip(gl.values(), ((0.16, 0.95, 0.56), (0.1, 0.62, 0.38), None))]),
+                        {"zar": "#FFB43A"}))
+    pl = {"wfx_platek_a": (platek("a"), (130, 130, 0.5)), "wfx_platek_b": (platek("b"), (385, 130, 0.8)), "wfx_platek_maly": (platek("m"), (256, 385, 0.95))}
+    report.update(write(out, "wfx_platek", pl, paint_ice([(m["szron"], at) for m, at in pl.values()], "#2FA2E6", "#8FDDFB", "#E8FBFF", "#FFFFFF", seed=63, radial=True),
+                        {"swiatlo": "#8FF0FF"}))
+
+    def sum_of(*names):
+        return sum(v for n in names for k, v in report.items() if k.rsplit("_", 1)[0] == n)
+    p, k = "wfx_pioro_", "wfx_bryla_"
+    whole = {"weapon_thorn_head": 3 * sum_of("wfx_grot"),
+             "weapon_s2_iceedge": 3 * sum_of("wfx_sopel_a", "wfx_sopel_b") + 4 * sum_of("wfx_odlam"),
+             "weapon_holy": 2 * sum_of(p + "a", p + "b", p + "c") + 4 * sum_of(p + "d"),
+             "weapon_s1_glacier": 2 * sum_of(k + "a", k + "b", k + "c") + 4 * sum_of("wfx_kra"),
+             "weapon_gladiator": 2 * sum_of("wfx_sierp", "wfx_sierp_maly") + 4 * sum_of("wfx_zuzel"),
+             "weapon_frost": sum_of("wfx_platek_a", "wfx_platek_b") + 2 * sum_of("wfx_platek_maly")}
     json.dump({"trojkaty": report, "caly_podpis": whole, "limit": 1500, "atlas": N}, open(f"{out}/pomiary.json", "w"), indent=1)
     print(report, whole)
 

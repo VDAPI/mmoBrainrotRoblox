@@ -174,6 +174,9 @@ class Particles(aura.Aura):
         self.layers, self.c = layers, (aura.rgb(entry["color"]), aura.rgb(entry["color2"]))
         self.f, self.box, self.heart, self.seed, self.stand = frame, box, heart, seed, {}
 
+    def tint(self, l, u, painted, preview):
+        return aura.rgb(l["tone"]) if l.get("tone") else super().tint(l, u, painted, preview)
+
     def alive(self, t, run=False, preview=False):
         out, r3 = [], self.f.to_3x3()
         for i, l in enumerate(self.layers):
@@ -194,7 +197,8 @@ class Particles(aura.Aura):
                 pos = self.f @ p + r3 @ v * age + Vector((0, l["rise"], 0)) * age * age / 2
                 u = age / life
                 size = l["size"][0] + (l["size"][1] - l["size"][0]) * u
-                roll = rng.uniform(0, math.tau) + math.radians((l.get("spin") or 0) * rng.uniform(-1, 1)) * age
+                tilt = l.get("tilt")
+                roll = (math.radians(rng.uniform(-tilt, tilt)) if tilt else rng.uniform(0, math.tau)) + math.radians((l.get("spin") or 0) * rng.uniform(-1, 1)) * age
                 out.append((l, u, pos, size, roll))
         return out
 
@@ -206,6 +210,29 @@ def ribbon(name, rows, color, alpha, light):
         cover = (1 - alpha) * (1 - (u + v) / 2)
         me = shader(f"{name}{k}", lin(color), emit=1.0 if light > 0.5 else 0.8, alpha=max(0.01, cover))
         ghost(solid(f"{name}{k}", [a, b, d, c], [(0, 1, 2, 3)], me, ROOT))
+
+
+def bands(name, lines, to, dt, tools, steps):
+    """The ribbons of a swing as the game's curved beams; `lines` = [(places, newest first, width, colour, alpha)]."""
+    ask = [{"arc": [list(p) for p in places], "dt": dt} for places, *_ in lines]
+    for n, (row, (_, width, color, alpha)) in enumerate(zip(tools(ask)["jobs"], lines)):
+        rows = []
+        for bow in row["bows"]:
+            a, b, da, db = (Vector(bow[k]) for k in ("a", "b", "da", "db"))
+            c, d = a + da * bow["reach"], b - db * bow["reach"]
+            for j in range(steps + 1):
+                k = j / steps
+                if j == 0 and rows:
+                    continue
+                q = a * (1 - k) ** 3 + c * 3 * k * (1 - k) ** 2 + d * 3 * k * k * (1 - k) + b * k ** 3
+                rows.append((q, bow["ua"] + (bow["ub"] - bow["ua"]) * k))
+        out = []
+        for k, (q, u) in enumerate(rows):
+            way = rows[min(k + 1, len(rows) - 1)][0] - rows[max(0, k - 1)][0]
+            side = way.cross(to)
+            side = side.normalized() * width / 2 * (1 - 0.92 * u) if side.length > 1e-6 else Vector()
+            out.append((q + side, q - side, u))
+        ribbon(f"{name}{n}", out, color, alpha, 0.6)
 
 
 def draw(job, info, data, files, out, tools):
@@ -244,7 +271,8 @@ def draw(job, info, data, files, out, tools):
     long = (1 - grip) * length
     new, entry = job["ver"] == "nowa", data["styles"][job["id"]]
     style = entry["style"] if job["ver"] != "stara" or not entry.get("before") else entry["before"]
-    ask = [{"id": job["id"], "weapon": job["weapon"], "long": long, "t": job["t"], "dt": dt, "path": path}]
+    ask = [{"id": job["id"], "weapon": job["weapon"], "long": long, "t": job["t"], "dt": dt, "path": path,
+            "down": list(frames[-1].to_3x3().transposed() @ Vector((0, -1, 0)))}]
     row = tools(ask)["jobs"][0]
     frame = frames[-1]
     at = ROOT @ frame
@@ -258,7 +286,7 @@ def draw(job, info, data, files, out, tools):
     if job["ver"] != "goly":
         glow = style["glow"]
         share, mix = entry["pulses"][int(job["t"] * 60) % 600]
-        c1, c2 = np.array(lin(entry["color"])), np.array(lin(entry["color2"]))
+        c1, c2 = np.array(lin(glow.get("tone") or entry["color"])), np.array(lin(entry["color2"]))
         if glow["color"] == 2:
             c1, c2 = c2, c1
         color = tuple(c1 + (c2 - c1) * mix)
@@ -275,13 +303,13 @@ def draw(job, info, data, files, out, tools):
             tlo.lamp({"at": list(p), "brightness": lamp["brightness"] * (0.4 + 0.6 * share if glow["pulse"] != "steady" else 1),
                       "range": lamp["range"], "color": entry["color2" if lamp["color"] == 2 else "color"]})
         # the swing's ribbon (Util/CosmeticLook SWING): from 0.45 to -0.1 of the length round the weapon's middle
-        if blow is not None:
+        if blow is not None and not new:
             rows = []
             for k in range(0, min(len(frames), 14)):
                 g = frames[-1 - k]
                 rows.append((g @ Vector((0, mid[1] + 0.45 * length, 0)), g @ Vector((0, mid[1] - 0.1 * length, 0)), k * dt / 0.22))
             if (rows[0][0] - rows[-1][0]).length > 0.3:
-                ribbon("zamach", [r for r in rows if r[2] <= 1], entry["color"], data["sheet"] if job["ver"] != "stara" and entry.get("sign") else 0.3, 1)
+                ribbon("zamach", [r for r in rows if r[2] <= 1], entry["color"], 0.3, 1)
     if job["ver"] == "B":
         for k, ((v, f), color, neon) in enumerate(szkice.ALL[job["id"]](long)):
             solid(f"szkic{k}", v, f, shader(f"szkic{k}", lin(color), 0.3, emit=float(bool(neon))), at)
@@ -290,22 +318,19 @@ def draw(job, info, data, files, out, tools):
             poses = [f["poses"][i] for f in row["frames"]]
             p = poses[-1]
             put(files, data["models"][name], at @ matrix(p), i)
-            sign = entry["sign"]
-            if blow is not None and (i + 1) in sign["tails"] and row["swing"] > data["tailsFrom"]:
-                tail, rows = sign["tail"], []
-                for k in range(0, min(len(frames), 15)):
-                    g, q = frames[-1 - k], poses[-1 - k]
-                    c = g @ matrix(q) @ Vector((0, tail["at"], 0))
-                    rows.append((c, k * dt / data["tail"]["life"]))
-                rows = [r for r in rows if r[1] <= 1]
-                line = [r[0] for r in rows]
-                for k in range(len(rows)):
-                    a, b = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
-                    to = view_dir(yaw, rise)
-                    side = (b - a).cross(to)
-                    side = side.normalized() * tail["width"] / 2 * (1 - rows[k][1] * 0.8) if side.length > 1e-6 else Vector()
-                    rows[k] = (rows[k][0] + side, rows[k][0] - side, rows[k][1])
-                ribbon(f"wstega{i}", rows, tail["color"], data["tail"]["alpha"], 0.6)
+        sign, R, past = entry["sign"], data["ribbon"], list(range(min(len(frames), 14)))
+        swings = [f["swing"] for f in row["frames"]]
+        past = [k for k in past if swings[-1 - k] > data["tailsFrom"]]
+        if blow is not None and past and past[0] == 0:
+            sheet, tail = R["sheet"], sign["tail"]
+            lines = [([frames[-1 - k] @ Vector((0, sheet["at"] * long, 0)) for k in past], sheet["width"], entry["color"], sheet["alpha"])]
+            for i in sign["tails"]:
+                places = []
+                for k in past:
+                    q = row["frames"][-1 - k]["poses"][i - 1]
+                    places.append(frames[-1 - k] @ matrix(q) @ Vector((0, tail["at"], 0)))
+                lines.append((places, tail["width"], tail["color"], R["alpha"]))
+            bands("wstega", lines, view_dir(yaw, rise), dt, tools, R["segments"])
     sc = bpy.context.scene
     d = Vector((math.sin(math.radians(yaw)) * math.cos(rise), -math.cos(math.radians(yaw)) * math.cos(rise), math.sin(rise)))
     d.x = -d.x  # the weapon hand is on the figure's right, Blender's -x

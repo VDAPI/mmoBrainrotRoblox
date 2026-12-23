@@ -8,7 +8,7 @@
 --     their weld from Logic/LightMotion at the server's time, so everyone sees the same moment (Config.WornLights: the
 --     characters near the camera only, fewer and without tails on a phone or at low quality);
 --   * the signature of a weapon effect (Util/WeaponFxLook.TAG, 2026-12-23) moves round its weapon by Logic/WeaponFxMotion,
---     which feels how the weapon is swung, and leaves its ribbons in a swing (Data/WeaponFx.MOVING: the nearest only);
+--     which feels how the weapon is swung, and leaves round ribbons in a swing (Data/WeaponFx.MOVING: the nearest only);
 --   * the limit of the PointLights one player carries, the pet's among them (Logic/WornLights).
 
 local CollectionService = game:GetService("CollectionService")
@@ -21,6 +21,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
+local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
@@ -210,12 +211,25 @@ local function moveLights(dt: number, frame: number, low: boolean)
 	end
 end
 
+-- A ribbon of a swing: where its end has been (the newest first) and the curved beams through those places.
+type Band = {
+	piece: number?, -- nil: the weapon's own
+	at: number, -- studs up the piece, or the share of the weapon
+	width: number,
+	alpha: number,
+	color: Color3,
+	points: { { number } },
+	times: { number },
+	beams: { Beam },
+	shown: number,
+}
 -- A weapon with a signature: its pieces by number, its hold, and how it is swung now.
 type Signed = {
 	id: string,
 	hold: WeaponFxLook.Hold,
 	pieces: { [number]: WeaponFxLook.Piece },
-	tails: { Trail },
+	free: { [number]: CFrame }, -- the weapon's frame when a loose piece left it
+	bands: { Band },
 	tip: Vector3?, -- last frame, from the character's root
 	swing: number,
 	way: Vector3, -- in the weapon's frame
@@ -224,6 +238,121 @@ type Signed = {
 local signed: { [BasePart]: Signed } = setmetatable({}, { __mode = "k" }) :: any
 local near: { BasePart } = {}
 local phases = Random.new()
+
+local function bandsOf(id: string): { Band }
+	local out: { Band } = {}
+	local sign, def = WeaponFx.get(id), Cosmetics.get(id)
+	if not sign then
+		return out
+	end
+	local R = WeaponFx.RIBBON
+	local function band(piece: number?, at: number, width: number, alpha: number, color: string)
+		table.insert(out, {
+			piece = piece,
+			at = at,
+			width = width,
+			alpha = alpha,
+			color = Color3.fromHex(color),
+			points = {},
+			times = {},
+			beams = {},
+			shown = 0,
+		})
+	end
+	band(nil, R.sheet.at, R.sheet.width, R.sheet.alpha, if def then def.color else sign.tail.color)
+	local tails: { number } = sign.tails
+	for _, i in tails do
+		band(i, sign.tail.at, sign.tail.width, R.alpha, sign.tail.color)
+	end
+	return out
+end
+
+local function dropBands(bands: { Band })
+	for _, band in bands do
+		for _, beam in band.beams do
+			for _, a in { beam.Attachment0, beam.Attachment1 } :: { any } do
+				a:Destroy()
+			end
+			beam:Destroy()
+		end
+		table.clear(band.beams)
+		table.clear(band.points)
+		table.clear(band.times)
+		band.shown = 0
+	end
+end
+
+local function newBeam(color: Color3): Beam
+	local terrain = Workspace.Terrain
+	local beam = Instance.new("Beam")
+	beam.Name = "WeaponRibbon"
+	beam.FaceCamera = true
+	beam.Segments = WeaponFx.RIBBON.segments
+	beam.LightEmission = WeaponFx.RIBBON.emission
+	beam.LightInfluence = 0
+	beam.Color = ColorSequence.new(color)
+	local ends: { Attachment } = {}
+	for i = 1, 2 do
+		local a = Instance.new("Attachment")
+		a.Name = "WeaponRibbon"
+		a.Parent = terrain
+		ends[i] = a
+	end
+	beam.Attachment0, beam.Attachment1 = ends[1], ends[2]
+	beam.Parent = terrain
+	return beam
+end
+
+local function vec(v: { number }): Vector3
+	return Vector3.new(v[1], v[2], v[3])
+end
+
+-- X along the way of the ribbon: a beam's handles run along its attachments' X axes.
+local function along(at: { number }, way: { number }): CFrame
+	local x = vec(way)
+	local other = if math.abs(x.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis
+	local z = x:Cross(other).Unit
+	return CFrame.fromMatrix(vec(at), x, z:Cross(x), z)
+end
+
+-- Remembers where the ribbon's end is now (`place` nil: it leaves none) and lays its beams.
+local function drawBand(band: Band, place: Vector3?, now: number)
+	local R = WeaponFx.RIBBON
+	local points, times = band.points, band.times
+	while #times > 0 and now - times[#times] > R.life do
+		table.remove(times)
+		table.remove(points)
+	end
+	if place then
+		table.insert(points, 1, { place.X, place.Y, place.Z })
+		table.insert(times, 1, now)
+	elseif #times == 0 and band.shown == 0 then
+		return
+	end
+	local ages = {}
+	for i, at in times do
+		ages[i] = now - at
+	end
+	local bows = WeaponFxMotion.arc(points, ages, R.life, R.beams)
+	for i, bow in bows do
+		local beam = band.beams[i]
+		if not beam then
+			beam = newBeam(band.color)
+			band.beams[i] = beam
+		end
+		local a0, a1 = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
+		a0.WorldCFrame, a1.WorldCFrame = along(bow.a, bow.da), along(bow.b, bow.db)
+		beam.CurveSize0, beam.CurveSize1 = bow.reach, bow.reach
+		beam.Width0, beam.Width1 = band.width * (1 - 0.92 * bow.ua), band.width * (1 - 0.92 * bow.ub)
+		local cover = 1 - band.alpha
+		beam.Transparency = NumberSequence.new(1 - cover * (1 - bow.ua), 1 - cover * (1 - bow.ub))
+		beam.Enabled = true
+	end
+	for i = #bows + 1, band.shown do
+		band.beams[i].Enabled = false
+	end
+	band.shown = #bows
+end
 
 -- The weapons whose signatures move now: the nearest ones to the camera.
 local function pickSigned(low: boolean)
@@ -254,9 +383,7 @@ local function pickSigned(low: boolean)
 	for _, weapon in before do
 		local old = signed[weapon]
 		if old and not table.find(near, weapon) then
-			for _, tail in old.tails do
-				tail.Enabled = false
-			end
+			dropBands(old.bands)
 		end
 	end
 	for i = #near, 1, -1 do
@@ -273,6 +400,9 @@ local function pickSigned(low: boolean)
 		if not fresh then
 			continue
 		end
+		if old then
+			dropBands(old.bands)
+		end
 		local hold = WeaponFxLook.hold(weapon)
 		if type(id) ~= "string" or not hold then
 			signed[weapon] = nil
@@ -283,7 +413,8 @@ local function pickSigned(low: boolean)
 			id = id,
 			hold = hold,
 			pieces = {},
-			tails = {},
+			free = {},
+			bands = bandsOf(id),
 			swing = 0,
 			way = Vector3.zero,
 			phase = if old then old.phase else phases:NextNumber(0, 60),
@@ -292,11 +423,6 @@ local function pickSigned(low: boolean)
 			local n = root:GetAttribute("FxPiece")
 			if type(n) == "number" then
 				entry.pieces[n] = WeaponFxLook.read(root)
-			end
-			for _, child in root:GetChildren() do
-				if child:IsA("Trail") then
-					table.insert(entry.tails, child)
-				end
 			end
 		end
 		signed[weapon] = entry
@@ -323,19 +449,46 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 			end
 		end
 		local way = { s.way.X, s.way.Y, s.way.Z }
+		local now = clock + s.phase
+		local fixed = WeaponFx.fixedOf(sign)
+		local on = s.swing > WeaponFx.SWING.tails
+		local ends: { [number]: Vector3 } = {}
 		for i, piece in s.pieces do
 			local seat = piece.root:FindFirstChild(WeaponFxLook.SEAT)
-			if seat and seat:IsA("Weld") then
-				local pose = WeaponFxMotion.pose(sign, s.hold.seat, s.hold.long, i, clock + s.phase, s.swing, way)
-				seat.C0 = WeaponFxLook.cframe(s.hold, pose)
-				WeaponFxLook.resize(piece, pose.size)
+			if not seat or not seat:IsA("Weld") then
+				continue
+			end
+			local from = frame
+			if i > fixed then
+				-- a loose piece flies from where the weapon was when it left it
+				if WeaponFxMotion.flying(sign, i - fixed, now) then
+					from = s.free[i] or frame
+					s.free[i] = from
+				else
+					s.free[i] = nil
+				end
+			end
+			local down = from:VectorToObjectSpace(-Vector3.yAxis)
+			local pose =
+				WeaponFxMotion.pose(sign, s.hold.seat, s.hold.long, i, now, s.swing, way, { down.X, down.Y, down.Z })
+			local at = WeaponFxLook.cframe(s.hold, pose)
+			if from ~= frame then
+				at = weapon.CFrame:ToObjectSpace(from * s.hold.frame:Inverse()) * at
+			end
+			seat.C0 = at
+			WeaponFxLook.resize(piece, pose.size)
+			if on then
+				ends[i] = weapon.CFrame * at * Vector3.new(0, sign.tail.at * pose.size, 0)
 			end
 		end
-		local on = not low and s.swing > WeaponFx.SWING.tails
-		for _, tail in s.tails do
-			if tail.Enabled ~= on then
-				tail.Enabled = on
+		for _, band in s.bands do
+			local place: Vector3? = nil
+			if on and band.piece then
+				place = if low then nil else ends[band.piece]
+			elseif on then
+				place = frame * Vector3.new(0, band.at * s.hold.long, 0)
 			end
+			drawBand(band, place, clock)
 		end
 	end
 end

@@ -1,24 +1,35 @@
-# Wpisy: podpisy efektów broni (`postac.bron_podpis` v1)
+# Wpisy: podpisy efektów broni (`postac.bron_podpis` v2)
+
+Sześć efektów: Święta Broń, Cierń Vaela: Grot, Lodowe Ostrze, Lodowcowe Ostrze, Ostrze Gladiatora, Zamarznięta Broń.
+Pliki do wgrania są w `v2/`; pliki v1 obok zostają tylko do porównania (**nie wgrywać**).
 
 ## Wgranie (właściciel, Studio w trybie Edit)
-1. Import 3D (zwykły model, bez rigu): `wfx_grot.glb`, `wfx_sople.glb`, `wfx_piora.glb`. Tekstury są w plikach; `*_color.png` to kopie.
-2. Cała treść `tools/studio/import_weapon_fx.luau` do paska poleceń, Enter. Ma napisać „made 6 weapon signature models". Zapisać miejsce.
-3. Ikony `weapon_*.png` do folderu właściciela `tylko_2d/kosmetyki`, potem `import_ui.py --only kosmetyki` i wgranie atlasu `shop`.
+1. Import 3D (zwykły model, bez rigu) z `v2/`: `wfx_grot.glb`, `wfx_sople.glb`, `wfx_piora.glb`, `wfx_lodowiec.glb`,
+   `wfx_gladiator.glb`, `wfx_platek.glb`. Tekstury są w plikach; `*_color.png` to kopie.
+2. Cała treść `tools/studio/import_weapon_fx.luau` do paska poleceń, Enter. Ma napisać „made 18 weapon signature models". Zapisać miejsce.
+3. Ikony `v2/weapon_*.png` (6) do folderu właściciela `tylko_2d/kosmetyki`, potem `import_ui.py --only kosmetyki` i wgranie atlasu `shop`.
+4. Tekstura `art/vfx/mist.png` (mgła Lodowego Ostrza): wgrać jak pozostałe tekstury efektów, id wpisać w `Data/VfxTextures.mist`.
+   Do tego czasu mgłę rysuje `dust` (miękkie krążki).
 
 Bez modeli w `ReplicatedStorage.Assets.CosmeticWeapons` gra i garderoba rysują stary wygląd (`CosmeticStyles.before`), osobno dla każdego efektu.
 
 ## docs/DECYZJE.md
 - 2026-12-23 postac.bron_podpis: efekt broni może mieć podpis z brył (`Data/WeaponFx`), poruszany jedną funkcją
   (`Logic/WeaponFxMotion`) w grze, garderobie i na renderach. Grot = trzy odłamki co 2,6 s pękają i się zatrzaskują; Lodowe
-  Ostrze = grzebień kryształów rosnący od chwytu; Święta Broń = para skrzydeł przy jelcu. Kopia Neon Świętej Broni 0,12 → 0,35.
-- Arkusz smugi zamachu pod podpisem ma przezroczystość 0,7 zamiast 0,3 (`WeaponFx.SHEET_ALPHA`); ruch niosą cienkie wstęgi brył.
+  Ostrze = grzebień kryształów na ostrzu; Święta Broń = para skrzydeł przy jelcu; Lodowcowe = bryły zamykające broń w kliny
+  z niebieskim światłem w szczelinie; Gladiator = pojedynek brązowych półksiężyców; Zamarznięta = dwuwarstwowa śnieżynka.
+- Smugę zamachu pod podpisem rysuje klient łukami Bezier przez poprzednie miejsca broni (`WeaponFxMotion.arc`), nie Trail:
+  przy każdej liczbie klatek jest okrągła. Ma 0,5 studa przy czubku i nie zasłania hełmu; słabe urządzenia rysują tylko ją.
+- Kawałki odpadające (`loose`) lecą w świecie, nie za ręką.
 
 ## docs/MAPA-KODU.md (przy `Data/CosmeticStyles`)
 - podpisy broni: `Data/WeaponFx`, `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `CosmeticFxController`; rendery `tools/postac/bron`.
 
 ## docs/PROGRESS.md
-- Podpisy broni czekają na import trzech GLB; w Studio niesprawdzone (wielkość na prawdziwych modelach broni, bloom, telefon).
+- Podpisy broni (6 efektów) czekają na import sześciu GLB i tekstury `mist`; w Studio niesprawdzone (wielkość na prawdziwych
+  modelach broni, bloom, telefon, kolejność klatek łuków zamachu).
 
 ## Już zmienione poza plikami rzeczy
 - `tools/balance_reasons.luau`: jedna linia `Data/WeaponFx` na liście „wygląd" (bez niej pada test Balance ledger).
 - `tools/postac/aury/tlo.py`: `main()` tylko przy uruchomieniu, żeby dało się go zaimportować.
+- `src/shared/Data/VfxTextures.luau`, `art/vfx/manifest.json`, `tools/vfx/make_textures.py`: tekstura `mist`.

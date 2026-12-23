@@ -1,19 +1,23 @@
-"""The review sheets of the weapon signatures from the frames of render.py: python3 plansze.py FRAMES OUT"""
+"""The review sheets of the weapon signatures from the frames of render.py (klatki_lista.py lists them):
+    python3 plansze.py FRAMES OUT VERSION [FRAMES_OF_V1]
+The effects of round one stand beside their v1, the others beside the look they had."""
 import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-SRC, OUT = sys.argv[1:3]
+SRC, OUT, VER = sys.argv[1:4]
+OLD = sys.argv[4] if len(sys.argv) > 4 else None
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-NAMES = {"weapon_thorn_head": "Cierń Vaela: Grot", "weapon_s2_iceedge": "Lodowe Ostrze", "weapon_holy": "Święta Broń"}
+NAMES = {"weapon_holy": "Święta Broń", "weapon_thorn_head": "Cierń Vaela: Grot", "weapon_s2_iceedge": "Lodowe Ostrze",
+         "weapon_s1_glacier": "Lodowcowe Ostrze", "weapon_gladiator": "Ostrze Gladiatora", "weapon_frost": "Zamarznięta Broń"}
 NOTE = "Broń na planszy to makieta o długości i chwycie z gry (modele są tylko w Studio). Bez bloomu."
 
 
 def sheet(title, rows, path, zoom=1.0, note=NOTE):
     """rows: [[(file, label)]] of equal length."""
     f, small = ImageFont.truetype(FONT, 26), ImageFont.truetype(FONT, 17)
-    cells = [[(Image.open(f"{SRC}/{p}.png").convert("RGB"), t) for p, t in row] for row in rows]
+    cells = [[(Image.open(p if p.startswith("/") else f"{SRC}/{p}.png").convert("RGB"), t) for p, t in row] for row in rows]
     w, h = (int(v * zoom) for v in cells[0][0][0].size)
     top, cap = 52, 28
     S = Image.new("RGB", (max(map(len, rows)) * (w + 6) + 6, top + len(rows) * (h + cap) + 34), (24, 24, 30))
@@ -29,29 +33,31 @@ def sheet(title, rows, path, zoom=1.0, note=NOTE):
     print(path, S.size)
 
 
-W = [("sword1h", "miecz"), ("axe1h", "topór"), ("staff", "kostur"), ("bow", "łuk"), ("crossbow", "kusza"),
-     ("hammer2h", "młot"), ("dagger", "sztylet (nie ma go w grze)")]
+W = [("sword1h", "miecz"), ("axe1h", "topór"), ("hammer2h", "młot"), ("staff", "kostur"), ("bow", "łuk"), ("crossbow", "kusza")]
 RHYTHM = {"weapon_thorn_head": ("grot cały", "pęka", "odłamki krążą", "zatrzask"),
-          "weapon_s2_iceedge": ("kikuty, rośnie od chwytu", "fala wzrostu", "pełny grzebień", "odpryska"),
-          "weapon_holy": ("rozłożone", "zwijają się", "uderzenie skrzydeł", "z powrotem")}
+          "weapon_s2_iceedge": ("kikuty, rośnie od chwytu", "fala wzrostu", "pełny grzebień", "odpryska: 4 duże kawałki"),
+          "weapon_holy": ("spoczynek", "zwinięte, 15°", "uderzenie, 70°", "otwarte, pióra opadają"),
+          "weapon_s1_glacier": ("zwarty lodowiec", "bryły zgrzytają, szczelina", "otwarty, widać światło", "zatrzask, lecą kry"),
+          "weapon_gladiator": ("krążą", "pół obrotu", "wzięły zamach", "zderzenie, iskry"),
+          "weapon_frost": ("warstwy w przeciwne strony", "obrót", "zatrzask i skok", "stoi zamrożony")}
 for i, n in NAMES.items():
-    o = f"{OUT}/{i}"
+    o, old = f"{OUT}/{i}", i in ("weapon_holy", "weapon_thorn_head", "weapon_s2_iceedge")
     os.makedirs(o, exist_ok=True)
-    sheet(f"{n}: przed (góra) i po (dół)", [[(f"{i}/pp_{w}_{v}", f"{t}, {k}") for w, t in W] for v, k in (("stara", "PRZED"), ("nowa", "PO"))],
-          f"{o}/v1_przed_po.png", 0.8)
+
+    def was(name):
+        return (f"{OLD}/{i}/{name}_nowa.png", "V1") if old else (f"{i}/{name}_stara", "PRZED")
+    sheet(f"{n}: {'v1' if old else 'przed'} (góra) i {VER if old else 'po'} (dół)",
+          [[(was(f"pp_{w}")[0], f"{t}, {was('')[1]}") for w, t in W], [(f"{i}/pp_{w}_nowa", f"{t}, {VER.upper() if old else 'PO'}") for w, t in W]],
+          f"{o}/{VER}_przed_po.png", 0.8)
     sheet(f"{n}: zamach (pierwszy cios z gry, 60 klatek/s)", [
-        [(f"{i}/zam_sword1h_{k}", f"miecz, {t} s") for k, t in enumerate(("0,10", "0,15", "0,18", "0,25"))],
-        [(f"{i}/zam_axe2h_{k}", f"topór dwuręczny, {t} s") for k, t in enumerate(("0,15", "0,20", "0,25", "0,33"))]], f"{o}/v1_zamach.png")
+        [(f"{i}/zam_sword1h_{k}", f"miecz, {t} s") for k, t in enumerate(("0,10", "0,15", "0,18", "0,25"))]
+        + [(f"{i}/zam_axe2h_{k}", f"topór dwuręczny, {t} s") for k, t in enumerate(("0,20", "0,25"))]], f"{o}/{VER}_zamach.png", 0.8)
     sheet(f"{n}: kamera gracza, 35 studów, 1080p (powiększone 2x)", [
-        [(f"{i}/gra_sword1h_{s}_{v}", f"{a}, {b}") for s, a in (("noc", "noc"), ("dzien", "dzień")) for v, b in (("stara", "PRZED"), ("nowa", "PO"))],
-        [(f"{i}/gra_bok_sword1h_{s}_{v}", f"{a}, z boku, {b}") for s, a in (("noc", "noc"), ("dzien", "dzień")) for v, b in (("stara", "PRZED"), ("nowa", "PO"))],
-        [(f"{i}/gra_staff", "kostur, PO"), (f"{i}/gra_bow", "łuk, PO")]], f"{o}/v1_kamera_gracza.png", 2)
+        [(was("gra_bok_sword1h_noc")[0], f"noc, z boku, {was('')[1]}"), (f"{i}/gra_bok_sword1h_noc_nowa", "noc, z boku, PO"), (f"{i}/gra_bok_sword1h_dzien_nowa", "dzień, z boku, PO")],
+        [(f"{i}/gra_sword1h_noc_nowa", "noc, zza pleców"), (f"{i}/gra_staff", "kostur, zza pleców"), (f"{i}/gra_bow", "łuk")]], f"{o}/{VER}_kamera_gracza.png", 2)
     sheet(f"{n}: rytm w spoczynku i dzień", [[(f"{i}/rytm_{k}", t) for k, t in enumerate(RHYTHM[i])] + [(f"{i}/dzien", "dzień, jasny strój")]],
-          f"{o}/v1_rytm.png")
-    sheet(f"{n}: dwa kierunki", [[(f"{i}/pp_sword1h_nowa", "A: wybrany"), (f"{i}/kier_B", "B: szkic, odrzucony")]], f"{o}/v1_kierunki.png")
-    Image.open(f"{SRC}/{i}/ikona.png").convert("RGB").save(f"{o}/{i}.png")
-O = [("flame", "Płonąca Broń"), ("frost", "Zamarznięta Broń"), ("vip_starlight", "Gwiezdne Ostrze"), ("gladiator", "Ostrze Gladiatora"), ("arenastar", "Gwiazda Areny"),
-     ("arena_grandmaster", "Oręż Arcymistrza"), ("s1_rime", "Szadź na Ostrzu"), ("thorn_shaft", "Cierń: Drzewce"), ("thorn_whole", "Cierń: Przysięga"), ("s1_glacier", "Lodowcowe Ostrze")]
-if os.path.exists(f"{SRC}/inne/s1_glacier_gra.png"):
-    sheet("Pozostałe 10 efektów broni, jak dziś w grze", [[(f"inne/{i}_bok", n) for i, n in O[k:k + 5]] for k in (0, 5)], f"{OUT}/przeglad_pozostale.png")
-    sheet("Pozostałe 10 efektów broni z kamery gracza (2x)", [[(f"inne/{i}_gra", n) for i, n in O[k:k + 5]] for k in (0, 5)], f"{OUT}/przeglad_pozostale_kamera.png", 2)
+          f"{o}/{VER}_rytm.png")
+    Image.open(f"{SRC}/{i}/ikona.png").convert("RGB").save(f"{o}/{VER}_{i}.png")
+ICE = ("weapon_s2_iceedge", "weapon_s1_glacier", "weapon_frost")
+sheet("Trzy efekty lodu obok siebie", [[(f"{i}/pp_sword1h_nowa", NAMES[i]) for i in ICE], [(f"{i}/gra_bok_sword1h_noc_nowa", "z 35 studów (powiększone)") for i in ICE]],
+      f"{OUT}/{VER}_trzy_lody.png")

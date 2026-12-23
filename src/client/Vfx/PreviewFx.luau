@@ -592,7 +592,7 @@ function PreviewFx.start(
 			at += cf:VectorToWorldSpace(Vector3.new(shift[1], shift[2], shift[3]))
 		end
 		local life = rng:NextNumber(l.life[1], l.life[2])
-		local c1 = if l.color == 2 then source.c2 else source.c1
+		local c1 = if l.tone then Color3.fromHex(l.tone) elseif l.color == 2 then source.c2 else source.c1
 		if l.flat then
 			-- lying on the ground (just over it, a little higher every one so they never flicker into each other)
 			at = Vector3.new(
@@ -632,6 +632,9 @@ function PreviewFx.start(
 		)
 		if m then
 			m.hold, m.turns = l.hold, l.turns
+			if l.tilt then
+				m.roll = math.rad(rng:NextNumber(-l.tilt, l.tilt))
+			end
 		end
 		if m and age and age > 0 then
 			m.born = clock - math.min(age, m.life * 0.9)
@@ -734,8 +737,10 @@ function PreviewFx.start(
 		local hold = if weapon then WeaponFxLook.hold(weapon) else nil
 		local sign = if signId then WeaponFx.get(signId) else nil
 		if weapon and hold and sign then
+			local down = (weapon.CFrame * hold.frame):VectorToObjectSpace(-Vector3.yAxis)
 			for i, piece in pieces do
-				local pose = WeaponFxMotion.pose(sign, hold.seat, hold.long, i, clock)
+				local pose =
+					WeaponFxMotion.pose(sign, hold.seat, hold.long, i, clock, 0, nil, { down.X, down.Y, down.Z })
 				local cf = weapon.CFrame * WeaponFxLook.cframe(hold, pose)
 				piece.root.CFrame = cf
 				WeaponFxLook.resize(piece, pose.size)

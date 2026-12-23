@@ -11,10 +11,17 @@
 --
 -- kind:
 --   broadhead : three shards round one axis make a huge three-bladed spearhead over the tip; every `every` seconds they
---               burst apart, turn over once in the air and slam shut
+--               burst apart, turn over once in the air and slam shut (on a bow: one on each limb's end, one at the riser)
 --   spines    : crystals along the cutting edge (round a head, on the limbs) grow one after another from the grip to the
---               tip, stand, and break off
---   wings     : two wings of three feathers at the guard, breathing, with one strong beat every `every` seconds
+--               tip, stand, and snap: stubs stay, big pieces fly
+--   wings     : two wings of three feathers at the guard: half open, folded shut, thrown wide open in a beat
+--   slabs     : six blocks of old ice shut round the weapon into one great cleaver; they grind apart in three jerks over the
+--               light inside, slam shut, and lumps break off
+--   crescents : two great bronze blades and two small ones stand at both sides of the weapon like duellists: they circle
+--               half a turn and strike together, hot scraps flying
+--   flakes    : a great snowflake in two layers that turn against each other and lock, and two small ones up the weapon;
+--               in a swing they lie in its plane like saws
+-- `loose` = pieces that leave the weapon: after their release they fly in the world, not with the hand.
 
 local WeaponFx = {}
 
@@ -25,10 +32,28 @@ export type Model = { name: string, parts: { Mesh } }
 -- The ribbon: `at` = studs up the piece.
 export type Tail = { color: string, width: number, at: number }
 
+-- `count` pieces of `model`, the first released at `from` of the round, the others `step` later each.
+export type Loose = {
+	model: string,
+	count: number,
+	from: number,
+	step: number,
+	life: number,
+	throw: number, -- studs per second away from the weapon
+	fall: number, -- studs per second squared
+	drag: number, -- share of its fall lost a second (a feather sinks, a stone does not)
+	spin: number, -- degrees per second
+	size: number, -- of its model against the seat's size
+}
+
 export type Broadhead = {
 	kind: "broadhead",
+	every: number, -- seconds of a round
+	still: number, -- the moment (seconds) it stands at while nobody moves it
+	loose: Loose?,
+	tails: { number }, -- the pieces that leave a ribbon behind in a swing
+	tail: Tail,
 	model: string,
-	every: number,
 	shut: number, -- seconds it stands whole
 	burst: number, -- seconds of the burst
 	slam: number, -- seconds of the way back
@@ -39,53 +64,115 @@ export type Broadhead = {
 	stagger: number, -- seconds between the shards
 	drag: number, -- studs they stay behind a swing
 	past: number, -- studs of the axis' origin over the weapon's tip
-	still: number, -- the moment (seconds) it stands at while nobody moves it
-	tails: { number }, -- the pieces that leave a ribbon behind in a swing
-	tail: Tail,
+	foot: number, -- studs of the model under its origin
+	over: number, -- studs its foot stands over a wide head
+	small: number, -- its share of the size there
+	limb: { number }, -- on a bow: their sizes, at the limbs' ends and at the riser
+	near: number, -- studs it may leave a bow's wood
 }
 
 export type Spines = {
 	kind: "spines",
+	every: number,
+	still: number,
+	loose: Loose?,
+	tails: { number },
+	tail: Tail,
 	models: { string }, -- in turn
 	sizes: { number }, -- share of the model's size; as many as there are crystals
-	every: number,
 	grow: number, -- seconds one grows
 	step: number, -- seconds between two
-	fall: number, -- seconds of the breaking off, the end of `every`
+	fall: number, -- seconds from the first snap to the end of the round
+	snap: number, -- seconds one takes to break
 	stub: number, -- share of its size it never goes under
-	fly: number, -- studs it is thrown out
 	rake: number, -- degrees they lean towards the tip
+	last: number, -- more of `rake` for the two at the tip: away from the wearer's head
 	fan: number, -- degrees they turn off the edge, in turn to both sides
 	lay: number, -- more degrees of `rake` in a swing
-	still: number, -- the moment (seconds) it stands at while nobody moves it
-	tails: { number }, -- the pieces that leave a ribbon behind in a swing
-	tail: Tail,
 }
 
 export type Wings = {
 	kind: "wings",
+	every: number,
+	still: number,
+	loose: Loose?,
+	tails: { number },
+	tail: Tail,
 	models: { string }, -- the feathers of a wing, the longest first
 	open: { number }, -- degrees off the axis, spread
 	shut: { number }, -- folded
-	every: number,
-	beat: number, -- seconds of the strong beat
-	rise: number, -- degrees the wings are lifted off the flat of the two sides
+	rest: number, -- the share of the spread they stand at between two beats
+	beat: { number }, -- seconds of the folding, of the folded pose, of the blow and of the open pose
+	round: number, -- degrees the pair is turned round the weapon, so that both show from the side and from behind
 	breath: number, -- share of the spread the breathing takes
 	breathe: number, -- seconds of a breath
 	scale: number, -- of the feathers against the seat's size
-	still: number, -- the moment (seconds) it stands at while nobody moves it
-	tails: { number }, -- the pieces that leave a ribbon behind in a swing
-	tail: Tail,
+	out: number, -- studs of the roots off the weapon's axis
 }
 
-export type Sign = Broadhead | Spines | Wings
+export type Slabs = {
+	kind: "slabs",
+	every: number,
+	still: number,
+	loose: Loose?,
+	tails: { number },
+	tail: Tail,
+	models: { string },
+	sizes: { number },
+	shut: number, -- seconds it stands whole
+	jerk: number, -- seconds of each of the three jerks
+	hold: number, -- seconds it stands open
+	slam: number, -- seconds of the way back: the end of the round
+	apart: number, -- studs from the weapon, open
+	slide: number, -- studs along it, in turn up and down
+	drag: number,
+}
+
+export type Crescents = {
+	kind: "crescents",
+	every: number,
+	still: number,
+	loose: Loose?,
+	tails: { number },
+	tail: Tail,
+	models: { string }, -- the great one, the small one
+	sizes: { number },
+	circle: number, -- seconds of the half turn
+	wind: number, -- seconds of the drawing back, the end of the circle
+	strike: number, -- seconds of the blow: the end of the round
+	gap: number, -- studs off the weapon at rest
+	back: number, -- studs more, drawn back
+	round: number, -- degrees the pair is turned round the weapon
+	sway: number, -- degrees they sway at rest
+	drag: number,
+}
+
+export type Flakes = {
+	kind: "flakes",
+	every: number,
+	still: number,
+	loose: Loose?,
+	tails: { number },
+	tail: Tail,
+	models: { string }, -- the great one's two layers, the small one twice
+	sizes: { number },
+	turn: number, -- degrees of a round (a whole number of sixths, so the layers lock)
+	spin: number, -- seconds they turn; locked for the rest of the round
+	round: number, -- degrees their planes are turned round the weapon
+	lean: number, -- degrees they lean over the tip
+	kick: number, -- share of its size it jumps by when it locks
+	whirl: number, -- more degrees in a swing
+	slide: number, -- share of the weapon they fly up in a swing
+}
+
+export type Sign = Broadhead | Spines | Wings | Slabs | Crescents | Flakes
 
 -- How a type of weapon carries a signature. `form` = where the pieces go (Logic/WeaponFxMotion), `size` = their size, `wide`
 -- / `deep` = half of the weapon there along X / Z, studs (Data/WeaponLooks).
 export type Seat = { form: string, size: number, wide: number, deep: number }
 
 WeaponFx.FOLDER = "CosmeticWeapons" -- under ReplicatedStorage.Assets
-WeaponFx.MAX_PIECES = 6
+WeaponFx.MAX_PIECES = 10 -- the loose ones too
 WeaponFx.MAX_TAILS = 3
 WeaponFx.MAX_TRIANGLES = 1500 -- a whole signature
 WeaponFx.MAX_ALIVE = 25 -- particles of the whole effect
@@ -95,17 +182,24 @@ WeaponFx.MOVING = table.freeze({ count = 16, countLow = 5, radius = 110 })
 -- A swing: the tip's speed in studs per second against the character, from which the pieces feel it and at which wholly;
 -- how fast they take it up and let go (share per second); the ribbons show from the share `tails`.
 WeaponFx.SWING = table.freeze({ from = 14, full = 42, take = 22, letGo = 5, tails = 0.3 })
-WeaponFx.TAIL = table.freeze({ life = 0.24, alpha = 0.25, emission = 0.6 })
-
--- The weapon's own ribbon (Util/CosmeticLook SWING) under a signature: thin, or a sheet of colour hides the fight.
-WeaponFx.SHEET_ALPHA = 0.7
+-- The ribbons of a swing (Controllers/CosmeticFxController): `beams` curved beams (Logic/WeaponFxMotion.arc) laid through
+-- where a piece has been for `life` seconds, so they stay round at any frame rate. `sheet` = the one the weapon itself
+-- leaves, `at` = the share of its length: narrow, so it never covers the wearer's helmet.
+WeaponFx.RIBBON = table.freeze({
+	life = 0.2,
+	beams = 6,
+	segments = 16,
+	alpha = 0.3,
+	emission = 0.6,
+	sheet = table.freeze({ width = 0.5, at = 0.88, alpha = 0.6 }),
+})
 
 local MODELS: { [string]: Model } = {
 	wfx_grot = {
 		name = "wfx_grot",
 		parts = {
 			{ mesh = "lod", material = "SmoothPlastic" },
-			{ mesh = "zyla", material = "Neon", color = "#F0B23C" },
+			{ mesh = "zyla", material = "Neon", color = "#E8C25A" },
 			{ mesh = "brzeg", material = "Neon", color = "#8FC4FF" },
 		},
 	},
@@ -124,15 +218,27 @@ local MODELS: { [string]: Model } = {
 		},
 	},
 }
+-- `name`: painted `mesh`es and glowing ones with their colours.
+local function model(name: string, painted: string, lights: { { string } })
+	local parts: { Mesh } = { { mesh = painted, material = "SmoothPlastic" } }
+	for _, l in lights do
+		table.insert(parts, { mesh = l[1], material = "Neon", color = l[2] })
+	end
+	MODELS[name] = { name = name, parts = parts }
+end
+model("wfx_odlam", "lod", { { "rdzen", "#7FD6FF" } })
 for _, name in { "wfx_pioro_a", "wfx_pioro_b", "wfx_pioro_c" } do
-	MODELS[name] = {
-		name = name,
-		parts = {
-			{ mesh = "pioro", material = "SmoothPlastic" },
-			{ mesh = "blask", material = "Neon", color = "#FFE7AC" },
-			{ mesh = "brzeg", material = "Neon", color = "#FFB53A" },
-		},
-	}
+	model(name, "pioro", { { "blask", "#FFE7AC" }, { "brzeg", "#FFB53A" } })
+end
+model("wfx_pioro_d", "pioro", { { "blask", "#FFE7AC" } })
+for _, name in { "wfx_bryla_a", "wfx_bryla_b", "wfx_bryla_c", "wfx_kra" } do
+	model(name, "lod", { { "szczelina", "#35C8FF" } })
+end
+for _, name in { "wfx_sierp", "wfx_sierp_maly", "wfx_zuzel" } do
+	model(name, "braz", { { "zar", "#FFB43A" } })
+end
+for _, name in { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly" } do
+	model(name, "szron", { { "swiatlo", "#8FF0FF" } })
 end
 WeaponFx.models = table.freeze(MODELS)
 
@@ -152,41 +258,151 @@ local SIGNS: { [string]: Sign } = {
 		stagger = 0.07,
 		drag = 0.7,
 		past = 0.42,
+		foot = 0.52,
+		over = 0.3,
+		small = 0.8,
+		limb = { 0.7, 0.7, 0.42 },
+		near = 0.3,
 		still = 0.5,
-		tails = { 1, 2, 3 },
-		tail = { color = "#6FB0FF", width = 0.2, at = 0.1 },
+		tails = { 1, 2 },
+		tail = { color = "#6FB0FF", width = 0.14, at = 0.1 },
 	},
+	-- the Ice Edge: a comb of crystals on one edge
 	weapon_s2_iceedge = {
 		kind = "spines",
 		models = { "wfx_sopel_a", "wfx_sopel_b" },
-		sizes = { 0.72, 0.95, 1.12, 1.2, 1, 0.78 },
+		sizes = { 0.72, 0.95, 1.12, 1.2, 1.25, 0.98 },
 		every = 4.8,
 		grow = 0.55,
 		step = 0.2,
-		fall = 0.5,
-		stub = 0.42,
-		fly = 0.7,
+		fall = 0.75,
+		snap = 0.13,
+		stub = 0.3,
 		rake = 38,
+		last = 16,
 		fan = 48,
 		lay = 26,
 		still = 3,
-		tails = { 3, 5 },
-		tail = { color = "#DDF2FF", width = 0.24, at = 0.6 },
+		loose = {
+			model = "wfx_odlam",
+			count = 4,
+			from = 4.05,
+			step = 0.05,
+			life = 0.75,
+			throw = 1.5,
+			fall = 5,
+			drag = 0,
+			spin = 260,
+			size = 1.15,
+		},
+		tails = { 5 },
+		tail = { color = "#DDF2FF", width = 0.16, at = 0.6 },
 	},
+	-- the Holy Weapon: a pair of wings that folds and beats
 	weapon_holy = {
 		kind = "wings",
 		models = { "wfx_pioro_a", "wfx_pioro_b", "wfx_pioro_c" },
-		open = { 27, 54, 82 },
-		shut = { 7, 13, 20 },
+		open = { 32, 52, 72 },
+		shut = { 2, 8, 14 },
 		every = 4.2,
-		beat = 0.9,
-		rise = 26,
-		breath = 0.14,
+		beat = { 0.45, 0.4, 0.16, 1.2 },
+		rest = 0.6,
+		round = 40,
+		breath = 0.1,
 		breathe = 2.1,
-		scale = 1.2,
-		still = 2.2,
-		tails = { 1, 4 },
-		tail = { color = "#FFE08A", width = 0.24, at = 1.3 },
+		scale = 0.9,
+		out = 0.26,
+		still = 3.2,
+		loose = {
+			model = "wfx_pioro_d",
+			count = 4,
+			from = 0.95,
+			step = 0.07,
+			life = 1.5,
+			throw = 1.1,
+			fall = 4,
+			drag = 3,
+			spin = 70,
+			size = 0.62,
+		},
+		tails = {},
+		tail = { color = "#FFD27A", width = 0.11, at = 1.3 },
+	},
+	-- the Glacier Edge: the weapon stands in a glacier, a cleaver of blocks over a blue light
+	weapon_s1_glacier = {
+		kind = "slabs",
+		models = { "wfx_bryla_a", "wfx_bryla_b", "wfx_bryla_c" },
+		sizes = { 1, 1.08, 1.05, 0.95, 1.12, 1 },
+		every = 3.8,
+		shut = 1.1,
+		jerk = 0.4,
+		hold = 0.45,
+		slam = 0.14,
+		apart = 0.34,
+		slide = 0.13,
+		drag = 0.3,
+		still = 0.6,
+		loose = {
+			model = "wfx_kra",
+			count = 4,
+			from = 0,
+			step = 0.05,
+			life = 0.8,
+			throw = 1.6,
+			fall = 9,
+			drag = 0,
+			spin = 220,
+			size = 1,
+		},
+		tails = { 5, 6 },
+		tail = { color = "#35A8FF", width = 0.2, at = 0.5 },
+	},
+	-- the Gladiator's Edge: a duel of bronze blades at white heat
+	weapon_gladiator = {
+		kind = "crescents",
+		models = { "wfx_sierp", "wfx_sierp_maly" },
+		sizes = { 1.1, 1.1, 1, 1 },
+		every = 2.8,
+		circle = 1.1,
+		wind = 0.45,
+		strike = 0.12,
+		gap = 0.16,
+		back = 0.5,
+		round = -50,
+		sway = 9,
+		drag = 0.4,
+		still = 0.9,
+		loose = {
+			model = "wfx_zuzel",
+			count = 4,
+			from = 0,
+			step = 0,
+			life = 0.55,
+			throw = 4,
+			fall = 14,
+			drag = 0,
+			spin = 500,
+			size = 1,
+		},
+		tails = { 1, 2 },
+		tail = { color = "#FFB43A", width = 0.2, at = 0.6 },
+	},
+	-- the Frozen Weapon: a great snowflake that turns and locks
+	weapon_frost = {
+		kind = "flakes",
+		models = { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly", "wfx_platek_maly" },
+		sizes = { 1.12, 1.12, 1.1, 0.85 },
+		every = 3.6,
+		turn = 120,
+		spin = 2.3,
+		round = -50,
+		lean = 14,
+		kick = 0.16,
+		whirl = 260,
+		slide = 0.22,
+		still = 2.9,
+		tails = { 4 },
+		tail = { color = "#C9F6FF", width = 0.18, at = 0 },
 	},
 }
 WeaponFx.list = table.freeze(SIGNS)
@@ -225,22 +441,40 @@ function WeaponFx.seatOf(weaponType: string?): Seat
 	return (if weaponType then WeaponFx.SEATS[weaponType] else nil) or WeaponFx.SEATS.sword1h
 end
 
--- The model of every piece of a signature, in the order of its pieces.
-function WeaponFx.modelsOf(sign: Sign): { string }
+-- The models of the pieces that stay on the weapon, in their order.
+local function fixed(sign: Sign): { string }
 	if sign.kind == "broadhead" then
 		return { sign.model, sign.model, sign.model }
-	elseif sign.kind == "spines" then
+	elseif sign.kind == "wings" then
 		local out = {}
-		for i in sign.sizes do
-			out[i] = sign.models[(i - 1) % #sign.models + 1]
+		for side = 0, 1 do
+			for i, name in sign.models do
+				out[side * #sign.models + i] = name
+			end
 		end
 		return out
+	elseif sign.kind == "crescents" then
+		return { sign.models[1], sign.models[1], sign.models[2], sign.models[2] }
 	end
 	local out = {}
-	for side = 0, 1 do
-		for i, name in sign.models do
-			out[side * #sign.models + i] = name
-		end
+	local sizes: { number } = sign.sizes
+	for i in sizes do
+		out[i] = sign.models[(i - 1) % #sign.models + 1]
+	end
+	return out
+end
+
+-- How many pieces stay on the weapon: the loose ones have the numbers after them.
+function WeaponFx.fixedOf(sign: Sign): number
+	return #fixed(sign)
+end
+
+-- The model of every piece of a signature, in the order of its pieces.
+function WeaponFx.modelsOf(sign: Sign): { string }
+	local out = fixed(sign)
+	local loose = sign.loose
+	for _ = 1, if loose then loose.count else 0 do
+		table.insert(out, (loose :: Loose).model)
 	end
 	return out
 end

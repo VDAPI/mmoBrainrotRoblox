@@ -2,7 +2,8 @@
 -- The weapon signatures at given moments, from the game's own data and functions, as JSON for render.py.
 --   lune run tools/postac/bron/klatki.luau IN.json OUT.json
 -- IN: { { id, weapon, long, t, dt?, path? = { { speed, x, y, z } } } }: `path` = the speed of the weapon's tip and its way
--- in the weapon's frame, frame after frame `dt` seconds apart, the last one at `t`. OUT: `jobs` with the pieces' poses at every
+-- in the weapon's frame, frame after frame `dt` seconds apart, the last one at `t`; `down` = the world's down there. Or
+-- { arc = { { x, y, z } } }: the places a ribbon went through, the newest first, `dt` apart -> its beams (`bows`). OUT: `jobs` with the pieces' poses at every
 -- frame of the path (only the last without one), and what the renders need of the data (`styles`, `weapons`, `attacks`).
 
 local fs = require("@lune/fs")
@@ -21,6 +22,14 @@ local WeaponMount = require("../../../src/shared/Logic/WeaponMount")
 local jobs = serde.decode("json", fs.readFile(process.args[1])) :: { any }
 local out = {}
 for n, job in jobs do
+	if job.arc then
+		local ages = {}
+		for k in job.arc do
+			ages[k] = (k - 1) * job.dt
+		end
+		out[n] = { bows = WeaponFxMotion.arc(job.arc, ages, WeaponFx.RIBBON.life, WeaponFx.RIBBON.beams) }
+		continue
+	end
 	local sign = WeaponFx.get(job.id)
 	local seat = WeaponFx.seatOf(job.weapon)
 	local row: any = { frames = {}, swing = 0 }
@@ -35,7 +44,8 @@ for n, job in jobs do
 			local poses = {}
 			for i in names do
 				local way = { step[2], step[3], step[4] }
-				poses[i] = WeaponFxMotion.pose(sign, seat, job.long, i, job.t + (k - #path) * dt, swing, way)
+				local t = job.t + (k - #path) * dt
+				poses[i] = WeaponFxMotion.pose(sign, seat, job.long, i, t, swing, way, job.down)
 			end
 			row.frames[k] = { swing = swing, poses = poses }
 		end
@@ -96,8 +106,7 @@ fs.writeFile(
 		styles = styles,
 		weapons = weapons,
 		models = WeaponFx.models,
-		tail = WeaponFx.TAIL,
-		sheet = WeaponFx.SHEET_ALPHA,
+		ribbon = WeaponFx.RIBBON,
 		tailsFrom = WeaponFx.SWING.tails,
 	})
 )
