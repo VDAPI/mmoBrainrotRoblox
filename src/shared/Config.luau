@@ -573,6 +573,9 @@ local Config = {
 	-- parts are created per frame.
 	TownDetailRadius = { low = 120, mid = 220, high = 400 },
 	TownFineRadius = { low = 60, mid = 90, high = 120 },
+	-- 2026-12-23 (miasto-plynnosc): the city's small props (flowers, fences, headstones, beds, barrels: Data/Kit.NEAR);
+	-- at these distances 3 studs are about 2 % of the screen's height. No other map has slots of this level.
+	TownNearRadius = { low = 80, mid = 140, high = 240 },
 	TownDetailHysteresis = 40,
 	TownDetailPartsPerFrame = 400,
 	-- S46: lights of the region's lava (and later of the caves) on at once, nearest to the camera first, per

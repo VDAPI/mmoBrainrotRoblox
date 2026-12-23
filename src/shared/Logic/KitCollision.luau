@@ -33,6 +33,41 @@ function KitCollision.modelCollides(key: string): boolean
 	return true
 end
 
+-- 2026-12-23 (miasto-plynnosc): the meshes of a Blender model (`<part>__<Material>`) that never collide when the model
+-- collides by itself: skins, panes, flowers, gilt and small goods over a wall, a post or a box that does. Each was one
+-- more collision body of every city house and street lamp. Water, cloth, boards, metal and stone keep theirs.
+local TRIM: { [string]: boolean } = {
+	brud = true,
+	mech = true,
+	fugi = true,
+	okna = true,
+	szyba = true,
+	szklo = true,
+	ogien = true,
+	kwiaty = true,
+	liscie = true,
+	zloto = true,
+	lina = true,
+	kreda = true,
+	chleb = true,
+	jablka = true,
+	gruszki = true,
+}
+
+-- Does the mesh `name` of a model that collides by itself collide? A name without a material always does.
+function KitCollision.meshCollides(name: string): boolean
+	local base = string.match(name, "^(.-)__%a+$")
+	if not base then
+		return true
+	end
+	for word in string.gmatch(base, "[^_]+") do
+		if TRIM[word] then
+			return false
+		end
+	end
+	return true
+end
+
 -- Does a hidden shell piece with the world box `piece` keep its collision under a placed model with the world box
 -- `model`? Its top must stay under the model's top and its centre within the model's footprint (both with slack).
 function KitCollision.keepPiece(piece: Box, model: Box): boolean

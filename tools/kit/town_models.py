@@ -969,6 +969,10 @@ def generic(name, art, spec):
                 cells[(i, j)] = runs
     smooth_floors(cells, deep)
     col = merge_boxes(cells, deep)
+    if name.startswith('city_'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import collide_merge  # 2026-12-23 (miasto-plynnosc): the same solid in about half the boxes
+        col = collide_merge.merge(col)
     # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)

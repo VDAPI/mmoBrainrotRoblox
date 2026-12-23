@@ -8555,6 +8555,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
 - Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
 
+## 2026-12-23 miasto: płynność (gałąź miasto-plynnosc, pomiar statyczny bez Studio)
+- Kolizje budynków i mostów pokrywają tę samą bryłę mniejszą liczbą pudeł (15 995 → 8 497): żadnej dziury, a dołożone są tylko szpary do
+  1 studa szerokości albo do 2 studów wysokości między bryłami (`tools/kit/collide_merge.py`, sprawdza sam siebie). Świat poza miastem bez zmian.
+- Drobiazgi miasta (`Data/Kit.NEAR`: kwiaty, płoty, nagrobki, grządki, beczki, ławki) klient stawia w `Config.TownNearRadius` 80 / 140 / 240,
+  nie w 120 / 220 / 400. Drzewa, żywopłoty, latarnie i budynki zostają przy starych promieniach; inne mapy też.
+- Bez cienia: siatki leżące na innych (mech, sadza, zacieki, napisy: `Logic/KitShadow`) i krótsze niż 2 study w modelach `city_*`, grzbiety zboża
+  i bruzdy. Szyby, kwiaty i złocenia modeli, które kolidują same, już nie kolidują (`KitCollision.meshCollides`).
+- Budynki miasta niższe niż 30 studów i trzy niskie mosty nie są już `Persistent` (widać je do 512 studów). 56 posągów areny stawia klient w promieniu detali.
+- Budżet pilnuje `tests/townperf.spec.luau`; więcej = świadomie podniesiona liczba z powodem tutaj.
 ## 2026-12-23 postac R11: trzy stare stroje na ciele B (Pan Chorągwi, Pogromca, Straż Świtu)
 - Id, źródło (sklep i oferta tygodnia) i posiadacze bez zmian; `outfit_warrior_bannerlord`, `outfit_cleric_inquisitor` i
   `outfit_cleric_dawnguard` dostały `bodyB`, a zestaw `kit_*` zostaje zastępnikiem do wgrania modeli. Nazwy bez zmian (en „Slayer”).
