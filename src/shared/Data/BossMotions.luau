@@ -144,7 +144,8 @@ local BY_BOSS: { [string]: BossMotion } = {
 			sound = "boss.morvane.roar", -- lochy-R01: her wail (was the blizzard's wind)
 			intro = true,
 		},
-		death = { style = "dissolve", light = "#B48CFF", hold = 1.5, seconds = 3.5 },
+		-- (the reach and the fold over her gown last 2.5-4.8 s: the shade breaks up over their end)
+		death = { style = "dissolve", light = "#B48CFF", hold = 3.4, seconds = 2.4 },
 	}),
 	azgor = boss({
 		attacks = {
