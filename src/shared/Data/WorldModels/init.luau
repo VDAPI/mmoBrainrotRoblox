@@ -1189,6 +1189,8 @@ table.insert(PLACEMENTS, {
 		plaza = { { 1, -10, 14 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
 		gate = { 0, -30 }, -- between the horseshoe's ends
 		door = { -1, -66 }, -- on the model's road, at the ramp's foot (Data/Terrain/meadows ramps)
+		-- (2026-12-23: not enlarged, its pit is cut to the model: Data/Terrain/meadows quarry; the Elite left of the way in)
+		elite = { x = -34, y = -49, r = 20.5, variant = "elite" },
 	},
 })
 
