@@ -71,7 +71,7 @@ def styles():
     st["spine"] = dict(kind="cloth", col="#3A3A32", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[
         L.lay_grad([(0, "#22261F"), (0.25, "#3D4234"), (0.6, "#8C8062"), (1, "#E2D6B8")]), L.lay_ridges(7, 4, 0.26, 4)])
     st["tusk"] = dict(none, col="#8A8066", mottle=0.12, layers=[  # the wings' long spines: pale, to tell from the riders
-        L.lay_grad([(0, "#4A4636"), (0.14, "#8C8062"), (0.45, "#CDBF9C"), (1, "#EFE6CF")]), L.lay_ridges(7, 4, 0.22, 4)])
+        L.lay_grad([(0, "#4A4636"), (0.10, "#9A8E6E"), (0.35, "#D8CBA8"), (1, "#F4ECD8")]), L.lay_ridges(7, 4, 0.12, 4)])
     st["horn"] = dict(kind="cloth", col="#4A4034", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[
         L.lay_grad([(0, "#1E1A16"), (0.3, "#4A3E30"), (0.75, "#8A7759"), (1, "#C2AF8A")]),
         L.lay_ridges(13, 8, 0.42, 5)])
@@ -140,7 +140,7 @@ def lay_scale(rim, seed, worn=False):
         k = lip * np.clip(0.45 + 0.45 * n + 0.35 * low, 0, 1)
         side = P.hexf(rim) * 0.66
         cv.img = L.mix(cv.img, side, k)
-        cv.img = L.mix(cv.img, rim, lip * low * np.clip(0.55 + 0.6 * n, 0, 1))
+        cv.img = L.mix(cv.img, rim, lip * low * np.clip(0.75 + 0.6 * n, 0, 1))
         cv.hgt = cv.hgt + 0.7 * lip
         if worn:
             for _ in range(7):  # short scuffs, all the way a branch or a boot would drag: down the scale
@@ -348,8 +348,9 @@ class Horse:
             s = self.lab == c
             if not main[s][0] and gr[s][0] == "head":
                 loose |= s
-        self.coat = ~tail & ~stir & ~self.mane & ~ear & ~rein & ~loose & ~ow
-        self.coat |= stir | lea  # the flank skirt hides the old stirrups and their leathers
+        self.coat = ~tail & ~stir & ~self.mane & ~ear & ~rein & ~loose & ~(lea & (p[:, 1] < 2.95) & (np.abs(p[:, 0]) > 0.84)) & ~ow
+        # (the flank skirt hides the old stirrups and the ends of their leathers: lux_board.old_stirrups checks that)
+        self.hidden = stir | (lea & (p[:, 1] < 2.85) & (np.abs(p[:, 0]) > 0.84))
         self.b_croup = L.surface_bind(st, self.croup_skin, 8)
         self.b_chest = L.surface_bind(st, self.chest_skin, 8)
         self.b_saddle = L.point_bind(st, V(0, 3.6, -0.35), self.barrel_skin & (np.abs(p[:, 0]) < 0.4), 40)
@@ -391,7 +392,7 @@ class Horse:
         b = unit(back - n * (back @ n))
         s = np.cross(n, b)
         rows = []
-        for a, ww, tt in ((-0.10, 1.0, 1.25), (0.22, 0.86, 1.0), (0.62, 0.50, 0.7), (0.90, 0.20, 0.4)):
+        for a, ww, tt in ((-0.04 if style == "tusk" else -0.10, 1.0, 1.25), (0.22, 0.86, 1.0), (0.62, 0.50, 0.7), (0.90, 0.20, 0.4)):
             c = p + n * h * a + b * h * hook * a * a
             e = c - b * w * ww * 0.5
             # three-sided: a sharp outer edge, a flat inner one
@@ -402,8 +403,8 @@ class Horse:
 
     def cloak(self):
         st, r = self.st, np.random.default_rng(5)
-        vs = np.concatenate([[0.0], np.linspace(0.12, 1.0, 8)])
-        ts = np.linspace(-1, 1, 17)
+        vs = np.concatenate([[0.0], np.linspace(0.12, 1.0, 7)])
+        ts = np.linspace(-1, 1, 13)
         P0, N = self.cr(vs[:, None], ts[None, :], 0.018)
         st.plate("hide", P0, "hide", "hide", self.b_croup, "Plaszcz", N, thick=0.02, dens=0.35, uv="norm")
         # scales: rows across, laid from the tail forward, so every row covers the roots of the one behind it
@@ -528,9 +529,9 @@ class Horse:
 
     # the ruff's wings by plate: tip of the lower edge (x, y, z); its spines from the lower corner up: how far out the tip
     # goes (|x|, never past 1.8: the whole set stays within 3.6 studs), the angle above level, the hook
-    WINGS = {1: ((1.12, 3.92, -2.00), ((1.78, 24, 0.22),)),
-             2: ((1.13, 4.14, -1.98), ((1.79, 34, 0.24), (1.72, 50, 0.22))),
-             3: ((1.02, 4.45, -2.02), ((1.62, 54, 0.22), (1.36, 68, 0.18)))}
+    WINGS = {1: ((1.13, 3.76, -2.00), ((1.78, 7, 0.36),)),
+             2: ((1.14, 4.00, -1.98), ((1.79, 13, 0.36), (1.77, 25, 0.34))),
+             3: ((1.04, 4.33, -2.02), ((1.70, 33, 0.32), (1.44, 48, 0.28)))}
 
     def spike(self, i, root, out, up, h, bind, part):
         """A long spine set in a socket: a riveted iron ferrule grips it where it leaves the edge of the plate."""
@@ -540,18 +541,17 @@ class Horse:
         w, th, hook = 0.24, 0.045, i[2]
         self.spine_blade(i[0], root, a, b, h, w, bind, part, th, hook, "tusk")
         rows = []
-        for o, k in ((-0.13, 0.72), (-0.03, 1.0), (0.075, 0.96)):
+        for o, k in ((-0.11, 0.86), (0.075, 1.0)):
             c = root + a * o + b * hook * h * max(o / h, 0) ** 2
             rows.append([c + b * math.cos(t) * 0.145 * k + s * math.sin(t) * 0.082 * k
-                         for t in np.linspace(0, 2 * math.pi, 7)[:-1]])
+                         for t in np.linspace(0, 2 * math.pi, 6)[:-1]])
         self.st.grid(f"socket{i[0]}", np.array(rows), "plate", "clamp", bind, part, closed=True, inside=root, share="clamp",
                      caps=(root - a * 0.15, None))
         for f in (-1, 1):  # the rivet, front and back
             c = root - a * 0.005 + s * f * 0.062
-            ring = np.array([[c + (a * x + b * y) * 0.036 for x, y in ((1, 0), (0, 1), (-1, 0), (0, -1))]])
-            self.st.grid(f"rivet{i[0]}{f}", np.concatenate([ring, ring * 0.45 + c * 0.55 + s * f * 0.028]), "nail", "nail",
-                         bind, part, closed=True, uv="norm", inside=root - s * f * 0.2, share="rivet",
-                         caps=(None, c + s * f * 0.032))
+            v = [c + (a * x + b * y) * 0.042 for x, y in ((1, 0), (0, 1), (-1, 0), (0, -1))] + [c + s * f * 0.034]
+            self.st.solid(f"rivet{i[0]}{f}", v, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "nail", "nail", bind, part,
+                          inside=root - s * f * 0.2, share="rivet")
 
     def crinet(self):
         """Six plates round the crest. The three that a rider's back does not hide end in wings: they leave the neck at
@@ -564,7 +564,7 @@ class Horse:
             s0 = 0.06 + k * 0.152
             s1 = s0 + 0.225
             wing = self.WINGS.get(k)
-            wd = 0.74 if k == 0 else 0.80 - 0.10 * k / n
+            wd = 0.60 if k == 0 else 0.80 - 0.10 * k / n
             ts = np.linspace(-1, 1, 15)
             cusp = 0.045 * (1 - np.abs(ts) ** 1.5) - 0.03 * np.abs(ts) ** 2
             rows, nn = [], []
@@ -602,7 +602,7 @@ class Horse:
                     st.grid(f"lameback{k}{e}", (rows - nn * 0.035)[sl][:, ::-1], "plate", "wingback", bind, "Kryza",
                             inside=rows[sl].reshape(-1, 3).mean(0) + V(0, 3, 4), share="wingback", dens=0.7)
             # scale showing from under the plate, the ruff's second layer
-            for j, t in enumerate(np.linspace(-0.88, 0.88, 7) * min(wd, 0.70)):
+            for j, t in enumerate(np.linspace(-0.62, 0.62, 5) * min(wd, 0.70)):
                 c = 0.045 * (1 - abs(t / wd) ** 1.5) - 0.03 * abs(t / wd) ** 2
                 p, q = self.nk(s0 + 0.03 - c * 1.2, t, 0.060)
                 p2, _ = self.nk(s0 - 0.05 - c * 1.2, t, 0.060)
@@ -610,7 +610,7 @@ class Horse:
             # the crest: a spine on every plate
             p, q = self.nk(s0 + 0.09, 0.0, 0.07)
             dn = unit(self.nk(s0, 0.0)[0] - self.nk(s0 + 0.1, 0.0)[0])
-            self.spine_blade(80 + k, p, q + dn * 0.1, dn, 0.36 - 0.035 * k, 0.22, bind, "Kryza", 0.04)
+            self.spine_blade(80 + k, p, q + dn * 0.1, dn, (0.27, 0.22, 0.18, 0.22, 0.22, 0.18)[k], 0.20, bind, "Kryza", 0.04)
             if wing:
                 for e, sd in ((0, -1), (-1, 1)):
                     a, b = rows[0][e], rows[-1][e]
@@ -618,7 +618,7 @@ class Horse:
                     c = [1, 2, 3] if e == 0 else [-2, -3, -4]
                     path = np.concatenate([rows[0][c[::-1]], rows[:, e], rows[-1][c[:2]]]) - np.concatenate(
                         [nn[0][c[::-1]], nn[:, e], nn[-1][c[:2]]]) * 0.022
-                    st.tube(f"rim{k}{sd}", path, 0.036, "plate", "clamp", bind, "Kryza", sides=4, share="rim")
+                    st.tube(f"rim{k}{sd}", path, 0.036, "plate", "clamp", bind, "Kryza", sides=3, share="rim")
                     m = len(wing[1])
                     for j, (x, el, hook) in enumerate(wing[1]):
                         q = 0.42 if m == 1 else (0.06, 0.94)[j]
@@ -642,7 +642,7 @@ class Horse:
             # it and only a low tail runs back under the sole
             f = np.linspace(0, 1, 7)
             rows, nn = [], []
-            for lo, hi, back, off in ((2.62, 2.47, 79, 0.09), (2.84, 2.575, 66, 0.07), (3.12, 2.96, 57, 0.06), (3.42, 3.38, 54, 0.05)):
+            for lo, hi, back, off in ((2.62, 2.42, 74, 0.09), (2.84, 2.60, 69, 0.07), (3.12, 2.96, 57, 0.06), (3.42, 3.38, 54, 0.05)):
                 p, q = self.ch(lo + (hi - lo) * f ** 1.5, (30 + (back - 30) * f) * sd, off)
                 rows.append(p)
                 nn.append(q)
@@ -877,14 +877,20 @@ class Horse:
     def sk(self, y, z, off=0.0):
         """Flank skirt point (the +X side): x by height, bulging over the horse's own stirrup, closed fore and aft."""
         y, z = np.broadcast_arrays(np.asarray(y, float), np.asarray(z, float))
-        x = np.interp(y, [2.12, 2.40, 2.58, 2.78, 2.96], [1.25, 1.24, 1.13, 1.00, 0.88])
-        g = smooth(-1.52, -1.33, z) * smooth(-0.66, -0.85, z)
-        base = np.interp(z, [-1.5, -1.0, -0.7], [0.74, 0.80, 0.82])
-        return np.stack([base + (x + off - base) * g, y, z], -1)
+        x = np.interp(y, [2.12, 2.45, 2.60, 2.70, 2.77, 2.81], [1.25, 1.22, 1.15, 1.06, 1.03, 0.60])
+        g = smooth(-1.58, -1.32, z) * smooth(-0.55, -0.85, z)
+        g = g * np.where(y > 2.73, smooth(-0.84, -0.92, z), 1.0)  # near the flap only the old leather's own width
+        a = np.arange(60.0, 140.0, 4.0)
+        base = np.zeros(y.shape)
+        for i in np.ndindex(y.shape):  # the horse's side at this height
+            w = self.br(max(z[i], -1.33), a)[0]
+            base[i] = np.interp(-y[i], -w[:, 1], w[:, 0]) + (0.025 if y[i] < 2.73 else -0.01 if y[i] < 2.8 else -0.05)
+        return np.stack([base + (np.maximum(x + off, base + off) - base) * g, y, z], -1)
 
     def skirt(self):
-        """The flank skirt between the breastplate and the girth: hide with two rows of scale, hung from under the flap. It
-        hides the horse's own stirrup, so its lower half moves with that one and never lets it out."""
+        """The flank skirt between the breastplate and the girth: a leather panel hung from under the flap, with a row of
+        scale and torn lining like the breastplate's. It hides the horse's own stirrup, so its lower half moves with that
+        one and never lets it out."""
         st, r = self.st, np.random.default_rng(8)
         for sd in (-1, 1):
             m = V(sd, 1, 1)
@@ -894,27 +900,27 @@ class Horse:
             def bind(pos, hang=hang):
                 k = smooth(2.86, 2.60, pos[:, 1])[:, None]
                 return self.b_barrel(pos) * (1 - k) + hang(pos) * k
-            y = np.array([2.14, 2.28, 2.42, 2.58, 2.76, 2.95])
-            z = np.array([-1.50, -1.41, -1.32, -1.09, -0.86, -0.77, -0.68])
+            y = np.array([2.20, 2.34, 2.48, 2.60, 2.69, 2.77, 2.83])
+            z = np.array([-1.58, -1.45, -1.32, -1.09, -0.85, -0.70, -0.55])
             P0 = self.sk(y[:, None], z[None])
             N = L.grid_normals(P0, V(1, 0.2, 0))
-            st.plate(f"skirt{sd}", (P0 * m)[:, ::sd], "hide", "hide", bind, "Fartuch", (N * m)[:, ::sd], thick=0.03, sides="blr",
-                     dens=0.5)
-            for j, (y0, zs) in enumerate(((2.44, (-1.36, -1.19, -1.00, -0.82)), (2.66, (-1.28, -1.09, -0.90)))):
+            st.plate(f"skirt{sd}", (P0 * m)[:, ::sd], "hide", "flap", bind, "Fartuch", (N * m)[:, ::sd], thick=0.03, sides="blr",
+                     dens=0.8)
+            for j, (y0, zs) in enumerate(((2.25, (-1.42, -1.20, -0.98, -0.76)),)):
                 for q, z0 in enumerate(zs):
-                    p = self.sk(y0, z0, 0.01)
+                    p = self.sk(y0, z0, -0.05)
                     n = unit(np.cross(self.sk(y0, z0 + 0.04) - self.sk(y0, z0 - 0.04), self.sk(y0 - 0.04, z0) - self.sk(y0 + 0.04, z0)))
                     n = n * np.sign(n[0])
                     w = bind((p * m)[None])
-                    self.add_scale(560 + j * 10 + q + 5 * (sd > 0), p * m, n * m, V(0, -1, 0), 0.27, 0.31, 0.05,
+                    self.add_scale(560 + j * 10 + q + 50 * (sd > 0), p * m, n * m, V(0, -1, 0), 0.30, 0.27, 0.0,
                                    lambda pos, w=w: np.repeat(w, len(pos), 0), "Fartuch", int(r.choice(5, p=MIX)))
-            z = np.linspace(-1.46, -0.72, 13)
-            p = self.sk(2.24, z, -0.02)
-            n = unit(self.sk(2.24, z, 0.1) - p + V(1e-3, 0, 0))
+            z = np.linspace(-1.50, -0.66, 8)
+            p = self.sk(2.20, z, -0.07)
+            n = unit(self.sk(2.20, z, 0.1) - p + V(1e-3, 0, 0))
             self.hem(f"skirthem{sd}", p * m, n * m, np.broadcast_to(V(0, -1, 0), p.shape), bind, "Fartuch", 0.16, 0.02, 4, 11 + sd, 0.16)
 
     # ------------------------------------------------------------------------------------------------ baggage
-    def ringed(self, name, c, ax, radii, slot, style, bind, part, cols=12, share=None, y=1.0):
+    def ringed(self, name, c, ax, radii, slot, style, bind, part, cols=10, share=None, y=1.0):
         """A short barrel along a curved line of centres."""
         rows = []
         for q, (p, r) in enumerate(zip(c, radii)):
@@ -938,8 +944,8 @@ class Horse:
             a = unit(c[i] - c[i + sd * -1])
             u = unit(np.cross(V(0, 0, 1), a))
             w = np.cross(a, u)
-            ring = [e + (u * math.cos(t) + w * math.sin(t)) * 0.155 for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
-            ring2 = [e + a * 0.02 + (u * math.cos(t) + w * math.sin(t)) * 0.12 for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+            ring = [e + (u * math.cos(t) + w * math.sin(t)) * 0.155 for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
+            ring2 = [e + a * 0.02 + (u * math.cos(t) + w * math.sin(t)) * 0.12 for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
             p = st.grid(f"rollend{sd}", np.array([ring, ring2]), "felt", "rollend", b, "Juki", closed=True, uv="norm",
                         inside=e - a * 2, caps=(None, e + a * 0.012), share="rollend")
             del p
@@ -949,7 +955,7 @@ class Horse:
             a = unit(a)
             u = unit(np.cross(V(0, 0, 1), a))
             w = np.cross(a, u)
-            rows = [[c[j] + a * o + (u * math.cos(t) + w * math.sin(t)) * rr for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+            rows = [[c[j] + a * o + (u * math.cos(t) + w * math.sin(t)) * rr for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
                     for o, rr in ((-0.045, 0.19), (-0.04, 0.212), (0.04, 0.212), (0.045, 0.19))]
             st.grid(f"rollstrap{sd}", np.array(rows), "hide", "strap", b, "Juki", closed=True, uv="norm", inside=c[j],
                     share="rollstrap")
@@ -990,24 +996,19 @@ class Horse:
         self.st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
 
     def chain(self):
-        """The chain that held the beast: a coil on a hook on the left flank, its end hanging loose. The outer turn
-        is real links, every other one edge-on; the two under it are painted ropes of chain."""
+        """The chain that held the beast: a coil on a hook on the left flank, its end hanging loose. Two turns
+        of real links, every other one edge-on, nothing filled in behind them."""
         st, b = self.st, self.rigid(V(-0.7, 3.2, 0.62), self.croup_skin)
         p, n = self.cr(0.20, -0.50, 0.14)
         self.hook = p
         dn = unit(V(0, -1, 0) - n * (V(0, -1, 0) @ n))
         x = np.cross(dn, n)
-        for k, (rx, ry, tl, o, m) in enumerate(((0.15, 0.24, 0.1, 0.03, 0), (0.205, 0.31, -0.22, 0.0, 0),
-                                                (0.235, 0.34, 0.26, 0.060, 12))):
+        for k, (rx, ry, tl, o, m, v) in enumerate(((0.155, 0.245, -0.25, 0.035, 8, 4), (0.235, 0.34, 0.26, 0.060, 11, 5))):
             t = np.linspace(0, 2 * math.pi, 200)
             dx, dd = x * math.cos(tl) + dn * math.sin(tl), dn * math.cos(tl) - x * math.sin(tl)
 
             def turn(q):
                 return p + n * (o + 0.02 * math.sin(3 * q)) + dd * ry + dx * rx * math.cos(q) + dd * ry * math.sin(q)
-            if not m:
-                st.tube(f"coil{k}", [turn(q) for q in np.linspace(0, 2 * math.pi, 10)[:-1]], 0.050, "plate", "links", b,
-                        "Lancuch", sides=4, closed_path=True, share="coil")
-                continue
             pts = np.array([turn(q) for q in t])  # links at even steps of the turn's length
             ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
             for j in range(m):
@@ -1015,12 +1016,12 @@ class Horse:
                 tan = unit(turn(q + 0.02) - turn(q - 0.02))
                 side = np.cross(tan, n)
                 self.link(f"turn{k}_{j}", turn(q), tan, n + side * 0.35 if j % 2 else side + n * 0.35,
-                          ln[-1] / m * 0.86, b, "Lancuch", m=5, wire=0.20)
+                          ln[-1] / m * 0.86, b, "Lancuch", m=v, wire=0.20)
         q = p + n * 0.12 + dn * 0.66 - x * 0.05
-        for k in range(4):
+        for k in range(3):
             self.link(f"link{k}", q, dn + x * 0.12 * (-1) ** k, n if k % 2 else x, 0.100, b, "Lancuch", m=4)
             q = q + dn * 0.120 + x * 0.008
-        self.link("hook", p + n * 0.04 - dn * 0.02, dn, x, 0.10, b, "Lancuch")
+        self.link("hook", p + n * 0.04 - dn * 0.02, dn, x, 0.10, b, "Lancuch", m=4)
 
     def fangs(self, c):
         """Two fangs on thongs from the ends of the roll: long, pale, uneven."""

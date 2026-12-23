@@ -44,7 +44,7 @@ def old_stirrups(h, baked, gear, tri, f):
     m = h.st.m
     P = m.pos if f is None else L.pose_points(m, f, m.pos, m.W)
     bv = [BVHTree.FromPolygons([Vector(q) for q in p.tolist()], t.tolist()) for p, t in ((gear, tri), (P, m.faces))]
-    seen, at = 0, np.nonzero(h.stir)[0]
+    seen, at = 0, np.nonzero(h.hidden)[0]
     for i in at:
         o = Vector(P[i].tolist())
         for yaw in range(0, 360, 30):
@@ -171,7 +171,8 @@ def run(h, baked, paths, a, frames, info):
         info["przebicia"] = clipping(h, baked, frames, rider("tropiciel"), rider("zelazny_lord"))
         info["rozpietosc"] = round(float(np.ptp(baked.rest[:, 0])), 2)
         for k, x in info["przebicia"].items():
-            print(k, {i: (j if i != "gdzie" else j[:3]) for i, j in x.items()})
+            print(k, {i: (j if i != "gdzie" else j[:3]) for i, j in x.items() if "jezdzcu" not in i},
+                  {i: j for i, j in {**x["rzad_w_jezdzcu"], **x["rzad_w_jezdzcu_2"]}.items() if "But" in i})
         for n in riders.values():
             n.show(False)
         pose(h, baked, body, None)

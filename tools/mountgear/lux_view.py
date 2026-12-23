@@ -35,7 +35,7 @@ def scene(res, samples=24, sky=(0.55, 0.6, 0.68), strength=0.75, flat=False):
     bg = bpy.context.scene.world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (*sky, 1)
     bg.inputs[1].default_value = strength
-    bpy.context.scene.render.threads = 1
+    bpy.context.scene.render.threads = int(os.environ.get("MG_THREADS", 1))
     if flat:  # like Studio at noon: one sun and the sky
         for ob in list(bpy.data.objects):
             if ob.type == "LIGHT" and not ob.name.startswith("Key"):
