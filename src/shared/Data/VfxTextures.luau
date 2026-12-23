@@ -416,12 +416,17 @@ local list: { [string]: Texture } = {
 	pawShade = t({ id = "", file = "paw_shade.png", w = 128, h = 128, kind = "beam", emission = 0 }),
 	nightVeil = t({ id = "", file = "night_veil.png", w = 512, h = 256, kind = "beam", emission = 1, wrap = true }),
 	snowTrack = t({ id = "", file = "snow_track.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	snowCrest = t({ id = "", file = "snow_crest.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	snowCrest = t({ id = "", file = "snow_crest.png", w = 512, h = 256, kind = "beam", emission = 0 }),
 	meltPatch = t({ id = "", file = "melt_patch.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	springDrops = t({ id = "", file = "spring_drops.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	springCrocus = t({ id = "", file = "spring_crocus.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	mistPool = t({ id = "", file = "mist_pool.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	mistShade = t({ id = "", file = "mist_shade.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	-- v4: what lies between two steps (they tile along the run) and a splinter of hot stone, +U = the way it flies
+	snowBand = t({ id = "", file = "snow_band.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	meltStream = t({ id = "", file = "melt_stream.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	mistRiver = t({ id = "", file = "mist_river.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	sparkShard = t({ id = "", file = "spark_shard.png", w = 256, h = 64, kind = "beam", emission = 1 }),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -480,6 +485,10 @@ local ORDER = {
 	"springCrocus",
 	"mistPool",
 	"mistShade",
+	"snowBand",
+	"meltStream",
+	"mistRiver",
+	"sparkShard",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

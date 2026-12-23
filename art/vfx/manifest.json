@@ -527,18 +527,18 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "d7304e650a245368",
+      "hash": "f3a4c529dd6e295e",
       "custom": false
     },
     {
       "key": "snowCrest",
       "file": "snow_crest.png",
-      "w": 256,
+      "w": 512,
       "h": 256,
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "ff79715534e92646",
+      "hash": "154ea4c26b4aee49",
       "custom": false
     },
     {
@@ -549,7 +549,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "dfa8b302fd94c051",
+      "hash": "ca9c145737ef71c9",
       "custom": false
     },
     {
@@ -560,7 +560,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "99b8f2310ed9e9ff",
+      "hash": "020967dea69c5c2f",
       "custom": false
     },
     {
@@ -571,7 +571,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "d73dd711b6f7768a",
+      "hash": "2664b230c68d90a4",
       "custom": false
     },
     {
@@ -582,7 +582,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "aeba463e9e2ae97d",
+      "hash": "8c7d1947ad250f1d",
       "custom": false
     },
     {
@@ -593,7 +593,51 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "37f6feafd5568d20",
+      "hash": "f7e487e586f563c2",
+      "custom": false
+    },
+    {
+      "key": "snowBand",
+      "file": "snow_band.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "3ff660f354098281",
+      "custom": false
+    },
+    {
+      "key": "meltStream",
+      "file": "melt_stream.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "7e2ed1c9933ea606",
+      "custom": false
+    },
+    {
+      "key": "mistRiver",
+      "file": "mist_river.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "b91d976270553ee7",
+      "custom": false
+    },
+    {
+      "key": "sparkShard",
+      "file": "spark_shard.png",
+      "w": 256,
+      "h": 64,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "e5b33f808e556316",
       "custom": false
     }
   ]

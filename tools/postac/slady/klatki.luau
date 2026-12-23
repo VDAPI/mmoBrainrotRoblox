@@ -153,8 +153,8 @@ local function draw()
 		for _, piece in TrailPieces.list(state, paths, 16) do
 			local a, b = piece.a, piece.b
 			lying += if piece.kind == "ground" then 1 else 0
-			splinters += if piece.neon then 1 else 0
-			ties += if piece.kind == "line" and not piece.neon and not piece.soft then 1 else 0
+			splinters += if piece.shard then 1 else 0
+			ties += if piece.kind == "line" and not piece.shard and not piece.soft then 1 else 0
 			if piece.kind == "line" and a and b then
 				add({
 					k = "line",
@@ -162,7 +162,8 @@ local function draw()
 					to = rel(b.x, b.y, b.z),
 					width = piece.width,
 					soft = piece.soft,
-					neon = piece.neon,
+					shard = piece.shard,
+					tex = piece.texture,
 					tip = piece.tip,
 					color = piece.color,
 					seen = piece.seen,
@@ -174,7 +175,8 @@ local function draw()
 				standing += if piece.kind == "stand" then 1 else 0
 				add({
 					face = piece.kind == "stand",
-					ends = piece.ends,
+					rims = piece.rims,
+					over = piece.over,
 					k = if piece.kind == "star" then "bill" elseif ribbon then "line" else "quad",
 					tex = piece.texture,
 					p = rel(piece.x, piece.y, piece.z),

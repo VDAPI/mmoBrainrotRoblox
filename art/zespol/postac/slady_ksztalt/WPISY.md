@@ -1,21 +1,22 @@
-# postac.slady_ksztalt v3: wpisy do plików wspólnych (runda R14)
+# postac.slady_ksztalt v4: wpisy do plików wspólnych (runda R14)
 
 ## Do wgrania (właściciel albo operator Studio)
-Tekstury z `art/vfx/`, id wpisać w `src/shared/Data/VfxTextures.luau`:
+Komplet w `/mnt/project-files/zespol/postac/R14/slady_ksztalt/do_wgrania_v4/` (starsze foldery nieaktualne). Źródła
+w `art/vfx/`, id wpisać w `src/shared/Data/VfxTextures.luau`:
 
 | Plik | Klucz | Kto używa |
 | --- | --- | --- |
-| `paw.png` 256 | `paw` | `trail_s2_pawprints` |
-| `paw_shade.png` 128 | `pawShade` | `trail_s2_pawprints` (nowe w v3) |
-| `hot_step.png` 256 | `hotStep` | `trail_spark` (przerysowane w v3: stara wersja nieaktualna) |
+| `paw.png` 256, `paw_shade.png` 128 | `paw`, `pawShade` | `trail_s2_pawprints` |
 | `aurora.png` 512x256 | `aurora` | `trail_s1_aurora` |
-| `night_veil.png` 512x256 | `nightVeil` | `trail_s2_aurora` (nowe w v3) |
-| `snow_track.png`, `snow_crest.png` 256 | `snowTrack`, `snowCrest` | `trail_s1_snowdrift` |
-| `melt_patch.png`, `spring_drops.png`, `spring_crocus.png` 256 | `meltPatch`, `springDrops`, `springCrocus` | `trail_vip_thaw` |
-| `mist_pool.png`, `mist_shade.png` 256 | `mistPool`, `mistShade` | `trail_mist` |
+| `night_veil.png` 512x256 | `nightVeil` | `trail_s2_aurora` |
+| `hot_step.png` 256, `spark_shard.png` 256x64 | `hotStep`, `sparkShard` (nowe) | `trail_spark` |
+| `snow_track.png` 256, `snow_band.png` 512x256, `snow_crest.png` 512x256 | `snowTrack`, `snowBand` (nowe), `snowCrest` | `trail_s1_snowdrift` |
+| `melt_patch.png` 256, `melt_stream.png` 512x256, `spring_drops.png`, `spring_crocus.png` 256 | `meltPatch`, `meltStream` (nowe), `springDrops`, `springCrocus` | `trail_vip_thaw` |
+| `mist_pool.png` 256, `mist_river.png` 512x256, `mist_shade.png` 256 | `mistPool`, `mistRiver` (nowe), `mistShade` | `trail_mist` |
 
+Bez zmian od v3: `paw`, `paw_shade`, `aurora`, `night_veil`, `hot_step`. Reszta przerysowana albo nowa.
 Ślad przełącza się na nowy wygląd sam, gdy jego tekstura ma id; do tej chwili rysuje stare `layers`.
-Ikony kafelków: `v3_ikona_<id>.png` w tym folderze (7 sztuk; `ikona_<id>.png` to v2), wgrać razem z teksturami (nie wcześniej: ikona pokazuje nowy wygląd).
+Ikony kafelków: `v4_ikona_<id>.png` w tym folderze (7 sztuk; starsze nieaktualne), wgrać razem z teksturami (nie wcześniej: ikona pokazuje nowy wygląd).
 
 ## docs/DECYZJE.md
 - R14 ślady: ślad może mieć `walk` (`Data/CosmeticStyles`): kroki, znaki na ziemi, iskry, gwiazdozbiór, kurtyny. Ruch
@@ -24,19 +25,26 @@ Ikony kafelków: `v3_ikona_<id>.png` w tym folderze (7 sztuk; `ikona_<id>.png` t
 - R14 zorza: pasma to pionowe kurtyny 1,55 i 1,3 studa zamiast wstęg do 0,5 (wstęga z 35 studów ma ok. 7 pikseli i jest
   zwykłą smugą); kolana i ciało zostają odsłonięte, bo kurtyna stoi za łydkami.
 
-- R14 ślady v3: `stands` = obraz, który wyrasta z ziemi przy kroku i stoi przodem do kamery (fala śniegu, kwiaty, zjawa).
-  Zawieja, Roztopy i Mglisty mają `walk`. Najwyższy obraz: zjawa 2,3 studa, za biegnącym, nie na postaci.
-- R14 ślady: żywe cząstki liczy `TrailWalk.particles` (najgorszy przypadek, bieg i jazda), limit 30 pilnuje test.
+- R14 ślady: `stands` = obraz, który wyrasta z ziemi przy kroku i stoi przodem do kamery (pióropusz śniegu, kwiaty, zjawa).
+  Zawieja, Roztopy i Mglisty mają `walk`.
+- R14 ślady v4, wysokość: brief „nic wyżej niż kolano” (1,35 studa) ma dwa wyjątki, bo te obrazy stoją za biegnącym i nie
+  zasłaniają stroju: zjawy Mglistego Śladu (2,3 studa, z unoszeniem do 3,4) i kwiaty Roztopów (1,75, przy wyrastaniu do 2,4).
+  Zawieja mieści się pod 1,35. Pilnuje `tests/trailwalk.spec.luau`.
+- R14 ślady v4: `bands` = pas ziemi między dwoma krokami (zaspa, strużka, rzeka mgły); jego końce gasną razem ze swoimi krokami.
+  Iskry to odłamki z obrazka (Beam), nie kule Neon.
+- R14 ślady: żywe cząstki liczy `TrailWalk.particles` (najgorszy przypadek, bieg i jazda), limit 30 pilnuje test; obrazy leżące,
+  pasy i stojące liczą się razem, też najwyżej 30.
 
 ## docs/JAK-DODAC.md
 - **Ślad z własnym kształtem**: `walk` w `Data/CosmeticStyles` (wzór: `trail_spark`), `layers` zostają jako wygląd do
-  wgrania tekstur i `needs` = lista ich kluczy. Limity pilnuje `tests/trailwalk.spec.luau` (30 cząstek, 30 znaków,
-  15 Neonów). Podgląd: `tools/postac/slady/klatki.sh`, potem `plansza.py` (tła: `tlo.py`).
+  wgrania tekstur i `needs` = lista ich kluczy. Limity pilnuje `tests/trailwalk.spec.luau` (30 cząstek, 30 obrazów leżących
+  i stojących razem, 15 odłamków). Podgląd: `tools/postac/slady/klatki.sh`, potem `plansza.py` (tła: `tlo.py`).
 
 ## docs/ANIMACJE.md (tabela tekstur efektów)
 - `paw` odcisk wilczej łapy, `hotStep` promieniste pęknięcia ziemi, `aurora` promienie zorzy (kafelkuje się wzdłuż U).
-- `pawShade` miękki cień łapy, `nightVeil` welon nocnej zorzy (kafelkuje się), `snowTrack` zaspa z odciskiem buta, `snowCrest`
-  fala śniegu, `meltPatch` roztopiona polana, `springDrops` przebiśniegi, `springCrocus` krokusy, `mistPool` wir mgły,
+- `pawShade` miękki cień łapy, `nightVeil` welon nocnej zorzy (kafelkuje się), `snowTrack` zaspa z odciskiem buta, `snowBand`
+  zaspa między krokami (kafelkuje się), `snowCrest` pióropusz zwiewanego śniegu, `meltStream` strużka (kafelkuje się),
+  `mistRiver` rzeka mgły (kafelkuje się), `sparkShard` odłamek iskry, `meltPatch` roztopiona polana, `springDrops` przebiśniegi, `springCrocus` krokusy, `mistPool` wir mgły,
   `mistShade` zjawa. Rysuje je `tools/vfx/trail_draw.py`; śnieg, kwiaty i zjawa mają własne kolory.
 
 ## docs/MAPA-KODU.md
@@ -46,4 +54,7 @@ Ikony kafelków: `v3_ikona_<id>.png` w tym folderze (7 sztuk; `ikona_<id>.png` t
 ## Do obejrzenia w Studio po wgraniu
 - Jasny brzeg zorzy ma być na dole. Jeśli jest na górze: `BEAM_TOP` (Nocna Zorza) albo `TOP_END` (Zorza) w `Vfx/TrailFx`.
 - Znaki na ziemi nie migają na zboczu; jasność gwiazd i pękniętej ziemi z bloomem.
-- Fale, kwiaty i zjawy stoją głową do góry i nie są odwrócone lewo-prawo; to samo `BEAM_TOP` odwraca je w pionie.
+- Pas między krokami nie ma szwu ani twardego końca (`Segments = 12` w `Vfx/TrailFx`, bez tego przezroczystość liczy się tylko
+  na dwóch końcach) i nie przykrywa odcisku buta ani kałuży.
+- Odłamek leci ostrzem do przodu.
+- Pióropusze, kwiaty i zjawy stoją głową do góry i nie są odwrócone lewo-prawo; to samo `BEAM_TOP` odwraca je w pionie.

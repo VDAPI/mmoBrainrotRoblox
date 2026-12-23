@@ -93,6 +93,12 @@ describe("TrailWalk", function()
 			for _, stand in walk.stands do
 				table.insert(used, stand.texture)
 			end
+			for _, band in walk.bands do
+				table.insert(used, band.texture)
+			end
+			if walk.sparks then
+				table.insert(used, walk.sparks.texture)
+			end
 			for _, curtain in walk.curtains do
 				table.insert(used, curtain.texture)
 			end
@@ -236,7 +242,7 @@ describe("TrailWalk", function()
 	end)
 
 	it(
-		"the budget: 30 particles, 30 pictures on the ground, 15 Neon parts, running and riding, less at low quality",
+		"the budget: 30 particles, 30 pictures lying or standing, 15 splinters, running and riding, less at low quality",
 		function()
 			for _, entry in walks() do
 				local walk = entry.walk
@@ -244,14 +250,14 @@ describe("TrailWalk", function()
 					local most = { 0, 0 }
 					for k, low in { false, true } do
 						run(walk, speed, 6, low, function(state, _, paths)
-							local lying, neon = 0, 0
+							local lying, splinters = 0, 0
 							for _, piece in TrailPieces.list(state, paths) do
-								lying += if piece.kind == "ground" then 1 else 0
-								neon += if piece.neon then 1 else 0
+								lying += if piece.kind == "ground" or piece.kind == "stand" then 1 else 0
+								splinters += if piece.shard then 1 else 0
 							end
-							expect(lying <= 30).toBe(true)
-							expect(neon <= 15).toBe(true)
-							most[k] = math.max(most[k], lying + neon)
+							expect({ entry.id, speed, lying, lying <= 30 }).toEqual({ entry.id, speed, lying, true })
+							expect(splinters <= 15).toBe(true)
+							most[k] = math.max(most[k], lying + splinters)
 						end)
 					end
 					if most[1] > 0 then
@@ -265,6 +271,96 @@ describe("TrailWalk", function()
 			end
 		end
 	)
+
+	it("what stands is under the knee, but the shades and the flowers, which are behind the runner", function()
+		-- art/zespol/postac/slady_ksztalt/WPISY.md: they hide nothing of the outfit
+		local taller = { trail_mist = 3.4, trail_vip_thaw = 2.4 }
+		for _, entry in walks() do
+			local loose = entry.walk.loose
+			local size = 1 + (if loose then loose.size else 0)
+			for _, stand in entry.walk.stands do
+				local high = 0
+				for k = 0, 60 do
+					local tall, _, seen, float = TrailWalk.stand(stand, entry.walk.life, entry.walk.life * k / 60)
+					high = math.max(high, if seen > 0.05 then tall * stand.height * size + float else 0)
+				end
+				expect({ entry.id, high, high <= (taller[entry.id] or KNEE) }).toEqual({ entry.id, high, true })
+			end
+		end
+	end)
+
+	it("a band joins every two steps, each end as seen as its step, and never a gap or a teleport", function()
+		for _, entry in walks() do
+			local walk = entry.walk
+			if #walk.bands == 0 then
+				continue
+			end
+			run(walk, 16, 4, false, function(state, came)
+				if #came > 0 and state.n > 1 then
+					expect(came[1].before == nil).toBe(false)
+				end
+				local kept = 0
+				for _, step in state.steps do
+					kept += if step.before then 1 else 0
+					-- nothing hangs on to more than one step that is gone
+					local before = step.before
+					if before and not table.find(state.steps, before) then
+						expect(before.before).toBe(nil)
+					end
+				end
+				expect(kept <= #state.steps).toBe(true)
+			end)
+			for _, band in walk.bands do
+				expect({ TrailWalk.lies(band, walk.life, 0), TrailWalk.lies(band, walk.life, walk.life) }).toEqual({
+					0,
+					0,
+				})
+				expect(TrailWalk.reach(band, band.draw)).toBe(1)
+			end
+		end
+		local state = TrailWalk.new((CosmeticStyles.list.trail_mist :: any).walk, 1)
+		for i = 1, 60 do
+			TrailWalk.advance(state, 1 / 60, 0, -i / 4, 0, -16, flat)
+		end
+		TrailWalk.cut(state)
+		local came = TrailWalk.advance(state, 1 / 60, 0, -300, 0, -16, flat)
+		expect(#came).toBe(1)
+		expect(came[1].before).toBe(nil)
+	end)
+
+	it("a piece cut for the wardrobe covers the same ground and thins out at its ends", function()
+		local piece = {
+			kind = "ground",
+			x = 0,
+			y = 0,
+			z = -2,
+			a = { x = 0, y = 0, z = -4 },
+			b = { x = 1, y = 0, z = 0 },
+			u = { 0, 1 },
+			seen = 1,
+			over = { 0.5, 1 },
+			rims = { 0.25, 0.25, 0, 0 },
+		} :: any
+		local parts = TrailPieces.cut(piece, 8)
+		expect(#parts).toBe(8)
+		expect(math.abs(parts[1].z + 0.25) < 1e-6 and math.abs(parts[8].z + 3.75) < 1e-6).toBe(true)
+		expect(parts[1].seen < parts[3].seen and parts[8].seen < parts[6].seen).toBe(true)
+	end)
+
+	it("the end of a veil still on its way goes out over half a stud", function()
+		local rims = TrailPieces.rims(4, 0.12)
+		expect({ rims[2] * 4, rims[4] }).toEqual({ TrailPieces.EDGE, 0 })
+		expect(math.abs(TrailPieces.rims(4, 1)[4] - TrailPieces.ENDS[2]) < 1e-6).toBe(true)
+	end)
+
+	it("the mist shows no glow at low quality", function()
+		local walk = (CosmeticStyles.list.trail_mist :: any).walk
+		run(walk, 16, 3, true, function(state, _, paths)
+			for _, piece in TrailPieces.list(state, paths) do
+				expect(piece.texture == "glow").toBe(false)
+			end
+		end)
+	end)
 
 	it("a stand grows out of the ground beside the run and is gone at the end of its step", function()
 		for _, entry in walks() do

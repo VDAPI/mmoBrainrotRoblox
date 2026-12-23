@@ -20,6 +20,7 @@ local SPEED = 7 -- studs per second: slower than in the world, so that the trail
 local BEND = -1.1 -- radians per second, to the figure's right: the trail comes out beside it, not hidden behind
 local THIN = 0.05
 local MOST = 160 -- pieces at once
+local CUT = 8 -- parts of a strip that is not evenly seen along its length
 PreviewTrail.LENGTH = 5 -- studs behind the figure along which its plain particles are born
 
 type Shown = { part: Part, face: Decal? }
@@ -118,7 +119,13 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 			table.insert(list, item.piece)
 		end
 		table.clear(shown)
+		local pieces: { TrailPieces.Piece } = {}
 		for _, piece in TrailPieces.list(state, paths) do
+			for _, part in TrailPieces.cut(piece, CUT) do
+				table.insert(pieces, part)
+			end
+		end
+		for _, piece in pieces do
 			if #shown >= MOST then
 				break
 			elseif piece.seen <= 0.02 then
@@ -144,7 +151,9 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 				local along = to - from
 				local across = along:Cross(eye - here)
 				if across.Magnitude > 1e-4 then
-					if texture then
+					if piece.shard then
+						along = to - from
+					elseif texture then
 						-- the round glow drawn out: a little longer, so the pieces run into each other
 						along *= 1.8
 					end

@@ -29,9 +29,11 @@ export type Piece = {
 	seen: number, -- 0..1
 	light: number,
 	bright: number,
-	neon: boolean?, -- a solid splinter
+	shard: boolean?, -- a line: a splinter, its picture's +U towards `b`
 	tip: number?, -- a line: the share of its width and light at `b`
-	ends: number?, -- a wall: how much of it is seen at its two ends
+	-- along U: it thins out over these shares of its length at its start and its end, to these shares of what is seen
+	rims: { number }?,
+	over: { number }?, -- how much of `seen` is left at its start and its end
 }
 
 -- Where the curtains ran: a point a frame, the oldest first.
@@ -45,6 +47,7 @@ TrailPieces.LEAD = 0.35 -- how far ahead of a splinter's middle its tail starts,
 TrailPieces.STAR_NEAR = 0.5 -- studs a star is drawn nearer to the camera: the ground does not cut its glow
 TrailPieces.VEIL_UP = 0.33 -- a veil's middle over its line, share of its height: its hem lies on the line
 TrailPieces.ENDS = { 0.12, 0.2 } -- a veil thins out by its stars: over that share of its length, to that much of it
+TrailPieces.EDGE = 0.5 -- studs over which the end of a veil still on its way goes out to nothing
 TrailPieces.BRANCH = 0.6 -- a star aside is that much smaller
 
 local parsed: { [string]: { number } } = {}
@@ -86,6 +89,46 @@ function TrailPieces.lay(step: TrailWalk.Step, spin: number?): (Point, Point)
 	}
 end
 
+-- How a veil `long` studs long thins out at its two ends (Piece.rims); `thin` = TrailWalk.tie's.
+function TrailPieces.rims(long: number, thin: number): { number }
+	local near, left = TrailPieces.ENDS[1], TrailPieces.ENDS[2]
+	return { near, math.clamp(TrailPieces.EDGE / math.max(long, 0.01), near, 0.85), left, left * (thin - 0.12) / 0.88 }
+end
+
+-- How much of a piece's `seen` is left at `t` (0..1) of its length.
+function TrailPieces.along(piece: Piece, t: number): number
+	local much = 1
+	local over, rims = piece.over, piece.rims
+	if over then
+		much = over[1] + (over[2] - over[1]) * t
+	end
+	if rims then
+		much *= rims[3] + (1 - rims[3]) * math.min(1, t / rims[1])
+		much *= rims[4] + (1 - rims[4]) * math.min(1, (1 - t) / rims[2])
+	end
+	return much
+end
+
+-- A piece that is not evenly seen along its length, cut into `n` that are (a viewport's picture has one transparency).
+function TrailPieces.cut(piece: Piece, n: number): { Piece }
+	local a, u = piece.a, piece.u
+	if not a or not u or not (piece.over or piece.rims) then
+		return { piece }
+	end
+	local out: { Piece } = {}
+	for i = 1, n do
+		local t = (i - 0.5) / n
+		local part = table.clone(piece)
+		part.x, part.y, part.z = piece.x + a.x * (t - 0.5), piece.y + a.y * (t - 0.5), piece.z + a.z * (t - 0.5)
+		part.a = { x = a.x / n, y = a.y / n, z = a.z / n }
+		part.u = { u[1] + (u[2] - u[1]) * (i - 1) / n, u[1] + (u[2] - u[1]) * i / n }
+		part.seen = piece.seen * TrailPieces.along(piece, t)
+		part.over, part.rims = nil, nil
+		out[i] = part
+	end
+	return out
+end
+
 -- Whether `mark` is left by `step`.
 function TrailPieces.leaves(mark: TrailWalk.Mark, step: TrailWalk.Step, low: boolean): boolean
 	return not (mark.soft and (low or step.runner > 0))
@@ -115,6 +158,47 @@ local function marks(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 			seen = seen * step.seen,
 			light = mark.light,
 			bright = bright * step.dull,
+		})
+	end
+end
+
+-- The strips of ground from the step before to this one.
+local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Step)
+	local spec, before = state.spec, step.before
+	if not before then
+		return
+	end
+	local age, old = state.clock - step.born, state.clock - before.born
+	for _, band in spec.bands do
+		local s0, s1 = TrailWalk.lies(band, spec.life, old), TrailWalk.lies(band, spec.life, age)
+		local most, reach = math.max(s0, s1), TrailWalk.reach(band, age)
+		if most <= 0.02 or reach <= 0.02 or (band.soft and state.low) then
+			continue
+		end
+		local x0, y0, z0 = TrailWalk.middle(spec, before)
+		local x1, y1, z1 = TrailWalk.middle(spec, step)
+		local ax, ay, az = (x1 - x0) * reach, (y1 - y0) * reach, (z1 - z0) * reach
+		local nx, ny, nz = (step.nx + before.nx) / 2, (step.ny + before.ny) / 2, (step.nz + before.nz) / 2
+		-- along x normal: to the right of the run
+		local bx, by, bz = ay * nz - az * ny, az * nx - ax * nz, ax * ny - ay * nx
+		local size = band.width / math.max(1e-6, math.sqrt(bx * bx + by * by + bz * bz))
+		table.insert(out, {
+			kind = "ground" :: any,
+			texture = band.texture,
+			x = x0 + ax / 2 + nx * band.lift,
+			y = y0 + ay / 2 + ny * band.lift,
+			z = z0 + az / 2 + nz * band.lift,
+			a = { x = ax, y = ay, z = az },
+			b = { x = bx * size, y = by * size, z = bz * size },
+			n = { x = nx, y = ny, z = nz },
+			u = { 0, reach },
+			width = band.width,
+			over = { s0 / most, s1 / most },
+			rims = { band.ends, band.ends, 0, 0 },
+			color = TrailPieces.tint(band.colors, (age + old) / 2 / spec.life),
+			seen = most,
+			light = band.light,
+			bright = 1,
 		})
 	end
 end
@@ -237,7 +321,7 @@ local function constellation(out: { Piece }, state: TrailWalk.State, step: Trail
 			b = { x = 0, y = -veil.height, z = 0 },
 			u = { 0, long / veil.tile },
 			width = veil.height,
-			ends = TrailPieces.ENDS[2],
+			rims = TrailPieces.rims(long, thin),
 			color = rgb(veil.color),
 			seen = (1 - veil.alpha) * much,
 			light = veil.light,
@@ -266,9 +350,9 @@ local function splinters(out: { Piece }, state: TrailWalk.State, spec: TrailWalk
 				z = (pz + qz) / 2,
 				a = { x = px, y = py, z = pz },
 				b = { x = qx, y = qy, z = qz },
-				width = spec.tail.width * (1 - 0.9 * u),
+				width = spec.tail.width * (1 - u),
 				color = rgb(spec.tail.color),
-				seen = (1 - spec.tail.alpha) * (1 - u),
+				seen = (1 - spec.tail.alpha) * (1 - u) * left,
 				light = 1,
 				bright = 1,
 			})
@@ -280,17 +364,18 @@ local function splinters(out: { Piece }, state: TrailWalk.State, spec: TrailWalk
 			local half = spec.size[2] / 2 / math.max(0.1, math.sqrt(vx * vx + vy * vy + vz * vz))
 			table.insert(out, {
 				kind = "line" :: any,
-				neon = true,
+				shard = true,
+				texture = spec.texture,
 				x = x - vx * half * (1 - before),
 				y = y - vy * half * (1 - before),
 				z = z - vz * half * (1 - before),
 				-- it hangs back in its tail (LEAD), so the two make one drop
 				a = { x = x - vx * half * behind, y = y - vy * half * behind, z = z - vz * half * behind },
 				b = { x = x + vx * half * before, y = y + vy * half * before, z = z + vz * half * before },
-				width = spec.size[1] * flare * left,
+				width = spec.size[1] * flare,
 				color = TrailPieces.tint(spec.colors, age / spark.life),
-				seen = 1,
-				light = 0,
+				seen = left,
+				light = 0.8, -- by day too it is brighter than the grass
 				bright = 1,
 			})
 		end
@@ -370,6 +455,7 @@ end
 function TrailPieces.list(state: TrailWalk.State, paths: { Path }, fine: number?): { Piece }
 	local out: { Piece } = {}
 	for _, step in state.steps do
+		bands(out, state, step)
 		marks(out, state, step)
 		stands(out, state, step)
 		constellation(out, state, step)

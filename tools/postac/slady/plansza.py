@@ -2,7 +2,7 @@
 
     python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR
 PLATES_DIR: plates of tlo.py. FRAMES_DIR: files of klatki.luau, <id>_<mode or variant>.json (see klatki.sh). Also writes
-v3_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
+v4_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
 Every name starts with PRE (the version): older sheets stay.
 """
 import json
@@ -18,7 +18,7 @@ plates, frames, out = sys.argv[1:4]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, MID, LOW = (ImageFont.truetype(FONT % f, n) for f, n in (("-Bold", 30), ("-Bold", 19), ("", 16)))
 BACK, INK, DIM = (24, 24, 30), (240, 236, 224), (176, 172, 164)
-PAD, PRE = 14, "v3_"
+PAD, PRE = 14, "v4_"
 TRAILS = {
     "trail_s2_pawprints": ("Wilczy Trop", "tropiciel", "samotny", 3, 1, 0, [
         "Srebrne odciski wilczych łap, lewa i prawa na zmianę, gasną po 1,5 s.",
@@ -33,19 +33,19 @@ TRAILS = {
         "Za liniami niski różowo-fioletowy welon o falującym brzegu i opadający gwiezdny pył."],
         "A: dwie wstęgi przy ziemi (odrzucone: bliźniak Śladu Zorzy)", "B: gwiazdozbiór z kroków (wybrany)"),
     "trail_spark": ("Iskrzący Ślad", "lord", "same", 3, 1, 3, [
-        "Pod krokiem ziemia pęka promieniście i wyrzuca cztery iskry, które raz odbijają się od ziemi.",
-        "Pęknięcia stygną od bieli przez bursztyn do popiołu i gasną."],
-        "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i iskry (wybrane)"),
+        "Pod krokiem ziemia pęka do białości i wyrzuca cztery ostre odłamki, które raz odbijają się od ziemi.",
+        "Pęknięcia żarzą się bursztynem, a potem zostaje po nich wypalona ziemia."],
+        "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i odłamki (wybrane)"),
     "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 3, [
-        "Bieg rozcina zaspę: każdy krok wyrzuca na bok falę śniegu, która zawija się, kruszy i opada.",
-        "Na ziemi zostaje przetarta wiatrem ścieżka z odciskiem buta, w powietrzu płatki i śnieżny pył."],
-        "A: sama ścieżka w śniegu (odrzucona: płaska)", "B: fale śniegu po bokach (wybrane)"),
+        "Za biegnącym ciągnie się jedna zaspa przeczesana wiatrem, z odciskami butów we wgłębieniach.",
+        "Przy każdym kroku wiatr zrywa z niej niski, poszarpany pióropusz śniegu i zwiewa go do tyłu."],
+        "A: sama zaspa (odrzucona: płaska)", "B: zaspa i zrywany śnieg (wybrane)"),
     "trail_vip_thaw": ("Roztopy", "pielgrzym", "plaski", 3, 4, 4, [
-        "Pod każdym krokiem topnieje śnieg i wychodzi wiosna: woda, trawa, a z nich wyrastają kwiaty.",
-        "Lewa stopa zostawia przebiśniegi, prawa krokusy. Po wodzie idzie krąg, z gasnącej kępy lecą płatki."],
-        "A: same roztopione polany (odrzucone: za skromne)", "B: polany z kwiatami (wybrane)"),
+        "Pod każdym krokiem topnieje śnieg: mokra ziemia, kałuża, trawa, a z nich wyrastają kwiaty.",
+        "Polany łączy strużka wody. Lewa stopa zostawia przebiśniegi, prawa krokusy, z gasnącej kępy lecą płatki."],
+        "A: same polany i strużka (odrzucone: za skromne)", "B: polany z kwiatami (wybrane)"),
     "trail_mist": ("Mglisty Ślad", "rycerz", "plaski", 3, 3, 3, [
-        "Za biegnącym płynie rzeka mgły, która powoli się skręca.",
+        "Za biegnącym płynie rzeka mgły, przy każdym kroku zwija się w wir.",
         "Z niej po obu stronach wstają zakapturzone zjawy, suną za graczem z wyciągniętą ręką i rozpływają się."],
         "A: sama rzeka mgły (odrzucona: znów tylko mgła)", "B: zjawy z mgły (wybrane)"),
 }
@@ -116,7 +116,7 @@ def main():
         small += [(name, shot(who, "noc", "gra", new[pick], near, 1.8))]
     rows("Dwa kierunki na każdy ślad", [], pairs).save(f"{out}/{PRE}kierunki.png")
     half = (len(small) + 1) // 2
-    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v3.png")
+    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v4.png")
 
 
 if __name__ == "__main__":

@@ -87,7 +87,7 @@ def shape(plate, piece):
         n = np.linalg.norm(side)
         if n < 1e-6:
             return None
-        if piece.get("tex") or piece.get("soft"):  # one band in pieces: they overlap where it bends
+        if (piece.get("tex") and not piece.get("shard")) or piece.get("soft"):  # one band in pieces: they overlap where it bends
             along = along * 1.4
         return (a + b) / 2, along, side / n * piece["width"], piece.get("u") or (0, 1), (0, 1)
     size, roll = piece["size"], piece.get("roll") or 0
@@ -142,7 +142,7 @@ def paint(plate, frame, only=None):
         if not inside.any():
             continue
         cover = piece["seen"]
-        if piece.get("tex") and piece["k"] != "line":
+        if piece.get("tex") and (piece["k"] != "line" or piece.get("shard")):
             levels = mips(piece["tex"])
             wide = max(np.hypot(px[1] - px[0], py[1] - py[0]), np.hypot(px[2] - px[3], py[2] - py[3])) / max(1e-6, abs(u1 - u0))
             tall = max(np.hypot(px[3] - px[0], py[3] - py[0]), np.hypot(px[2] - px[1], py[2] - py[1]))
@@ -167,16 +167,16 @@ def paint(plate, frame, only=None):
             elif piece.get("tip") is not None:  # it narrows and goes out towards its end
                 share = 1 + (piece["tip"] - 1) * s
                 edge = (np.abs(t * 2 - 1) < share) * share
-            elif piece.get("neon"):  # a splinter: a ball drawn out
-                edge = ((s * 2 - 1) ** 2 + (t * 2 - 1) ** 2 < 1).astype(np.float32)
             texel = np.dstack([edge, edge, edge, edge]).astype(np.float32)
-        if piece.get("ends"):  # TrailPieces.ENDS
-            e = np.clip(np.minimum(s, 1 - s) / 0.12, 0, 1)
-            texel = texel * (piece["ends"] + (1 - piece["ends"]) * e)[:, :, None]
+        if piece.get("over") or piece.get("rims"):  # TrailPieces.along
+            s0, s1 = piece.get("over") or (1, 1)
+            e0, e1, r0, r1 = piece.get("rims") or (1, 1, 1, 1)
+            much = (s0 + (s1 - s0) * s) * (r0 + (1 - r0) * np.clip(s / e0, 0, 1)) * (r1 + (1 - r1) * np.clip((1 - s) / e1, 0, 1))
+            texel = texel * much[:, :, None]
         light = piece["infl"] * SCENE[plate.sky] + (1 - piece["infl"])
         alpha = (texel[:, :, 3] * inside * cover)[:, :, None]
         color = texel[:, :, :3] * (inside * cover)[:, :, None] * lin(piece["color"]) * light * piece["bright"]
-        if piece.get("soft") or (piece["k"] == "line" and piece.get("tex")):  # one Trail in pieces: where two of them meet the light does not add up
+        if piece.get("soft") or (piece["k"] == "line" and piece.get("tex") and not piece.get("shard")):  # one Trail in pieces: where two of them meet the light does not add up
             np.maximum(tails[y0:y1, x0:x1], color, out=tails[y0:y1, x0:x1])
             continue
         area = img[y0:y1, x0:x1]
