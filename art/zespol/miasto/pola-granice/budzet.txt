@@ -1,0 +1,22 @@
+wersja model tris/limit siatki/limit pudlo (Blender, study)
+v1 furtka       198/200 tris 3/3 siatki   x  -3.37.. 3.39  y -1.54..0.34  z -0.91..4.35
+v1 murek_a      244/260 tris 3/3 siatki   x -12.35..12.35  y -2.53..1.20  z -0.80..2.09
+v1 murek_b      244/260 tris 3/3 siatki   x -12.35..12.35  y -2.31..2.38  z -0.80..2.21
+v1 przelaz      102/200 tris 3/3 siatki   x  -2.05.. 1.97  y -2.79..2.78  z -0.82..4.23
+v1 strach       496/500 tris 5/5 siatki   x  -1.65.. 2.05  y -1.39..1.74  z -0.88..6.40
+v1 zywoplot_a   220/220 tris 3/3 siatki   x -12.80..12.80  y -1.43..1.56  z -0.80..4.10
+v1 zywoplot_b   214/220 tris 3/3 siatki   x -12.80..12.80  y -1.48..1.36  z -0.80..4.30
+v2 furtka       182/200 tris 3/3 siatki   x  -3.37.. 3.39  y -1.40..0.34  z -0.91..4.20
+v2 murek_a      256/260 tris 3/3 siatki   x -12.30..12.30  y -2.77..1.14  z -0.80..2.08
+v2 murek_b      256/260 tris 3/3 siatki   x -12.30..12.30  y -1.14..2.82  z -0.80..2.07
+v2 przelaz      116/200 tris 3/3 siatki   x  -2.15.. 2.55  y -2.72..2.70  z -0.82..4.31
+v2 strach       496/500 tris 5/5 siatki   x  -2.16.. 1.67  y -1.49..1.74  z -0.88..6.17
+v2 zywoplot_a   208/220 tris 3/3 siatki   x -12.70..12.70  y -1.44..1.41  z -0.81..4.20
+v2 zywoplot_b   211/220 tris 3/3 siatki   x -12.70..12.70  y -1.37..1.44  z -0.82..4.10
+v3 furtka       166/200 tris 3/3 siatki   x  -3.37.. 3.39  y -1.54..0.34  z -0.91..4.35
+v3 murek_a      260/260 tris 3/3 siatki   x -12.35..12.35  y -2.53..1.18  z -0.80..2.20
+v3 murek_b      260/260 tris 3/3 siatki   x -12.35..12.35  y -2.31..2.38  z -0.80..2.26
+v3 przelaz      102/200 tris 3/3 siatki   x  -2.05.. 1.97  y -2.79..2.78  z -0.82..3.41
+v3 strach       492/500 tris 5/5 siatki   x  -1.65.. 2.26  y -1.46..1.74  z -0.88..6.17
+v3 zywoplot_a   260/260 tris 3/3 siatki   x -12.80..12.80  y -1.47..1.50  z -0.80..3.80
+v3 zywoplot_b   259/260 tris 3/3 siatki   x -12.80..12.80  y -1.48..1.50  z -0.80..3.80

@@ -91,7 +91,7 @@ local function addBuild(b: any, ox: number, oz: number)
 	local c, s = math.cos(r), math.sin(r)
 	local R = { c, 0, s, 0, 1, 0, -s, 0, c }
 	for _, p in b.bp.pieces do
-		if mode == "shell" and p.lod ~= "shell" then
+		if mode == "shell" and p.lod ~= "shell" and p.lod ~= "far" then
 			continue
 		end
 		local lx, ly, lz = p.p[1], p.p[2], p.p[3]

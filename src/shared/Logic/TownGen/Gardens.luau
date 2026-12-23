@@ -258,7 +258,7 @@ local function vegetables(c: Ctx)
 		local p = pts[bp.rng:int(1, #pts)]
 		-- turned by its place (no extra draw)
 		local turn = (p[1] * 7 + p[2] * 13) % 360
-		Scarecrow.draw(bp, p[1], c.gy(p[1], p[2]), p[2], { yaw = turn, simple = true, mirror = turn > 180 })
+		Scarecrow.place(bp, p[1], c.gy(p[1], p[2]), p[2], { yaw = turn, simple = true, mirror = turn > 180 })
 	end
 	fenceAround(c, "wattle", true)
 end

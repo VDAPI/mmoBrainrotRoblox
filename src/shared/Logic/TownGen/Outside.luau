@@ -6,6 +6,7 @@
 -- on, so its deck collides, and the forest keeps off that way's cutting (Logic/TownWays).
 
 local Blueprint = require("./Blueprint")
+local Crossings = require("../../Data/Town/crossings")
 local FarmBuild = require("../FarmBuild")
 local Houses = require("./Houses")
 local KitSeat = require("../KitSeat")
@@ -552,6 +553,7 @@ function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 		FarmBuild.all("city", ground, on, {
 			tags = { field = "farmland", home = "outside", yard = "outside" },
 			free = farmFree(city, on),
+			crossings = Crossings,
 		})
 	do
 		table.insert(out, b :: any)

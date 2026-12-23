@@ -71,6 +71,8 @@ R22 B (2026-12-23): the gardens' six = art/zespol/miasto/ogrody-zamkowe/v3_<...>
 R22 C (2026-12-23): `city_barn_01`, `city_forgewheel_01`, `city_alchemy_cauldron_01` = art/zespol/miasto/gospodarstwo/v3_<...>.glb (kit).
 R23 (2026-12-23): the yards' eleven = art/zespol/miasto/podworka/v3_<...>.glb, the flowers, boulders, reeds and lilies =
 art/zespol/miasto/kwiaty-glazy/v3_<...>.glb (kit; KIT below).
+R24 (2026-12-23): the fields outside the walls = art/zespol/miasto/pola-uprawy/v3_<...>.glb and pola-granice/v3_<...>.glb
+(kit; the scarecrow leaning the other way, `city_scarecrow_01b`, is mirrored here).
 """
 import math
 import os
@@ -172,7 +174,8 @@ def split(ob, keep, prefix, suffix_name):
 
 # miasto R23: models thinner than the 1-stud marker cube: a cube that stays inside their box (side, height of its middle),
 # so the box is the model's own and Util/KitAssets drops the cube from every placed copy
-MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2)}
+MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2), 'city_furrows_01': (0.9, 0.09),  # R24
+          'city_fieldgate_01': (0.6, 0.5)}
 
 
 def export(objs, name, path):
@@ -1725,6 +1728,14 @@ KIT = {
                      ('fencewattle_04', 'plot_wiklina_a'), ('fencewattle_04b', 'plot_wiklina_b'),
                      ('fencepost_04', 'slupek'), ('cart_04', 'woz'), ('woodpile_04', 'drewno'),
                      ('haystack_04', 'stog'), ('signpost_04', 'drogowskaz'))},
+    # miasto R24 (2026-12-23): the crops of the fields outside the walls and their bounds (Logic/FarmBuild)
+    **{'city_%s_01' % k: 'pola-uprawy v3_%s.glb' % pl
+       for k, pl in (('grain_a', 'zboze_a'), ('grain_b', 'zboze_b'), ('youngcrop', 'mlode'), ('stook', 'mendel'),
+                     ('haybale', 'bela'), ('furrows', 'bruzdy'))},
+    **{'city_%s' % k: 'pola-granice v3_%s.glb' % pl
+       for k, pl in (('hedge_a_01', 'zywoplot_a'), ('hedge_b_01', 'zywoplot_b'), ('fieldwall_a_01', 'murek_a'),
+                     ('fieldwall_b_01', 'murek_b'), ('scarecrow_01', 'strach'), ('scarecrow_01b', 'strach'),
+                     ('stile_01', 'przelaz'), ('fieldgate_01', 'furtka'))},
     # miasto R23 (2026-12-23): the meadow flowers, the pond's boulders, reeds and lilies
     **{'city_%s_01' % k: 'kwiaty-glazy v3_%s.glb' % pl
        for k, pl in (('flowers_white', 'biale'), ('flowers_yellow', 'zolte'), ('flowers_violet', 'fiolet'),
@@ -1822,12 +1833,23 @@ def kit_existing():
     return out
 
 
+def mirrored(objs):
+    """miasto R24: the model seen in a mirror (left and right swapped), its faces still looking outwards."""
+    for ob in objs:
+        ob.data = ob.data.copy()
+        ob.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)) @ ob.matrix_world)
+        ob.matrix_world = Matrix.Identity(4)
+        ob.data.flip_normals()
+
+
 def kit_models(pairs):
     out = kit_existing()
     for name, path in pairs:
         objs = kit_node(name, import_glb(path))
         if name.startswith('city_garden_'):
             double_thin(objs)
+        if name == 'city_scarecrow_01b':
+            mirrored(objs)
         colours = {}
         for ob in objs:
             colours.setdefault(base_name(ob.name.split('.')[0]), colour_of(ob))

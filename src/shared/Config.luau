@@ -576,6 +576,9 @@ local Config = {
 	-- 2026-12-23 (miasto-plynnosc): the city's small props (flowers, fences, headstones, beds, barrels: Data/Kit.NEAR);
 	-- at these distances 3 studs are about 2 % of the screen's height. No other map has slots of this level.
 	TownNearRadius = { low = 80, mid = 140, high = 240 },
+	-- miasto R24: the plain look of the fields outside the walls (the "far" level), as far as the shell streams; it goes when
+	-- a furlong's models stand (the detail level)
+	TownFarRadius = 512,
 	TownDetailHysteresis = 40,
 	TownDetailPartsPerFrame = 400,
 	-- S46: lights of the region's lava (and later of the caves) on at once, nearest to the camera first, per

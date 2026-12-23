@@ -144,7 +144,8 @@ function PerfCells.analyse(mapId: string, builds: { any }): Report
 		}
 		table.insert(summary, sum)
 		for _, piece in bp.pieces do
-			local lodKey = piece.lod :: string
+			-- miasto R24: the fields' plain look ("far", the client's) reaches as far as the shell and is counted with it
+			local lodKey = if piece.lod == "far" then "shell" else piece.lod :: string
 			if lodKey == "shell" or lodKey == "detail" or lodKey == "fine" then
 				(sum :: any)[lodKey] += 1
 			end
@@ -158,7 +159,7 @@ function PerfCells.analyse(mapId: string, builds: { any }): Report
 			end
 			local x, z = place(build.at, piece.p)
 			local cell = cellAt(x, z)
-			local lod = piece.lod :: string
+			local lod = lodKey
 			if lod == "shell" then
 				cell.shell += 1
 				totals.shell += 1

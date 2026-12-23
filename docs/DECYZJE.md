@@ -8710,6 +8710,22 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
   wychodzić z komina nowego modelu.
 
+## 2026-12-23 miasto: chaty siół pod murami to domy z miasta
+- Sześć chat `ringHamlet*_Cottage` to jeden slot `house:cottage:<piętra>` (ocenione `city_cottage_lt_01`, zapas jak w mieście) zamiast 519 klocków.
+  Działka 8 × 8–9 → ok. 9,4–10,2 × 12,6–13,2, żeby dom stał w swojej skali; najbliższy sąsiad 16 studów, łan 2, miedza 7. Zagrody przy fosie i
+  krainy bez zmian. Jedna chata (`ringHamletE_Cottage2`) stoi na skarpie: przed progiem 1,2 studa kamiennej podmurówki.
+
+## 2026-12-23 miasto R24: pola uprawne za murami (gałąź `r24-do-gry`, przed oceną)
+- Tylko miasto (sloty `field:*` w `Data/Kit` mają samą listę `city`, zestaw `lean` ich nie rysuje); Mill Vale i inne krainy bez zmian co do klocka.
+- Nowy poziom klienta `far`: płyty łanów, żywopłoty i murki z daleka (`Config.TownFarRadius` 512, tyle co dotąd strumień serwera) rysuje klient i
+  zdejmuje je, gdy staną modele z poziomu `detail`. Szachownica pól widać z murów za 0 trójkątów modeli, nic nie stoi podwójnie. Bez importu zostają bryły.
+- Moduł leży na płaszczyźnie gruntu (pochylenie wzdłuż i w poprzek), wysokość `crop.h / 2.4`, szerokość do pasa. Dzielenie: pas do 25 studów na
+  moduł (0,72–1,25 długości), granica do 28. Kolory czterech zbóż: `Variant.colors` w `Data/Kit`, bez osobnych modeli.
+- Furtki i przełazy (3 + 2) są w `Data/Town/crossings`, ustawione ręcznie: wygenerowane granice nigdzie nie przecinają drogi. Tak jak żywopłot i
+  murek (dziś bez kolizji) niczego nie blokują.
+- Strach w polach i ogrodach miasta to model; odbicie to drugi plik (`_01b`), bo siatki nie da się odbić w Roblox.
+- Próg całego miasta: siatki 21,7 → 24,7 tys., trójkąty 2,42 → 2,69 mln; `low` i `high` bez zmian. Zagroda na telefonie +17 tys., brama wschodnia +5 tys.
+
 ## 2026-12-23 postac R13: trzy stare stroje na ciele B (Druid Jesieni, Cień, Hrabia)
 - Id, źródło, posiadacze i nazwy bez zmian; `outfit_mage_autumn`, `outfit_lc_shade_night` i `outfit_lc_tailcoat_count` dostały `bodyB`,
   dawny wygląd zostaje zastępnikiem do wgrania modeli. Cena 500 za każdy (było 1000, 1200, 1200).
@@ -8718,3 +8734,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
 - Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
   arkusz czeka na 3 ostatnie stroje.
+
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
+  Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
