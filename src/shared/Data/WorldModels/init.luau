@@ -1254,6 +1254,28 @@ table.insert(PLACEMENTS, {
 -- geometry and placement between its own marks, one commit each, so any of them can be dropped alone.
 
 -- prepared: wiszacy-most
+GEO.world_hanging_bridge_01 = require("@self/Models/world_hanging_bridge_01") :: any
+-- the Hanging Bridge over Wiszący Most's chasm (PLAN §1 pass 5): its origin where the way crosses the stream, +Y along
+-- the way to Ashen, z 0 the deck's ends (Data/Terrain/Passes `bridge`, the same arc); the pinnacle half-way is reached
+-- through the opening of its own east rail
+table.insert(PLACEMENTS, {
+	id = "hanging_bridge",
+	model = "world_hanging_bridge_01",
+	map = "duskwood",
+	role = "pass",
+	prepared = true,
+	way = { id = "wiszacy_most", river = true },
+	-- the terraces before both ends (the pass's hollow there: level across it)
+	ground = { samples = { { 0, -44 }, { 0, 44 } }, sink = 0 },
+	pads = {},
+	persistent = false,
+	walk = 7,
+	deck = 0.1,
+	replaces = {
+		folder = "Pass_wiszacy_most",
+		names = { "BridgePlank", "BridgeTimber", "BridgeRope", "BridgePier", "BridgeRail" },
+	},
+})
 -- (end wiszacy-most)
 
 -- prepared: wies-mlynska

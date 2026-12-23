@@ -345,6 +345,11 @@ Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie �
 `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/`.
 
 <!-- przygotowane: wiszacy-most -->
+- **Wiszący Most** (`wiszacy-most` v01, `world_hanging_bridge_01`, na `wiszacy_most` nad potokiem): most 62 × 14 na linach,
+  wieże strażników, iglice bazaltu, skalna iglica z placem i ogniem, chata myta. Zastępuje most z `PassTerrain.props`
+  (z poręczami: `BridgeRail`). Kanion przy moście ma tarasy ±44 (`hollows`), także bez modelu. Wschodnia poręcz ma
+  przerwę na iglicę, brzegi przepaści i iglica mają niewidzialne ściany (z dna nie ma wyjścia). Elity obu przyczółków
+  stoją na tarasach (liczby bez zmian). Na iglicy nie ma grupy.
 <!-- (koniec wiszacy-most) -->
 
 <!-- przygotowane: wies-mlynska -->

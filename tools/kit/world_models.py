@@ -4004,6 +4004,109 @@ for _name, _spec in R13.items():
 PREPARED = {}
 
 # prepared: wiszacy-most
+def bridge_collision(objs, spec):
+    """The hanging bridge (its build.py: deck, towers, spires, pinnacle, toll_hut, duskwood, ashen): the deck's eight
+    tilted planks on the sagging arc, the rails with the opening to the pinnacle, the pinnacle's plateau, steps and
+    lookout inside their invisible ring, the towers' and spires' feet, the hut, the trunks and the big rocks."""
+    out = []
+    span, sag = 31.0, 3.6
+
+    def deck(y):
+        u = (y + span) / (2 * span)
+        return -sag * 4 * u * (1 - u)
+    ys = [-span + 7.75 * i for i in range(9)]
+    for a, b in zip(ys[:-1], ys[1:]):
+        lo, hi = (a, b) if deck(a) <= deck(b) else (b, a)
+        out.append(ramp_between((0.0, lo), (0.0, hi), 7.75, deck(lo), deck(hi), round(deck(lo) - 0.6, 2)))
+    for s in (-1, 1):
+        out.append(box((-7.0, 7.0), tuple(sorted((s * 31.0, s * 43.0))), (-0.6, 0.05)))
+    # the rails: 14 high, outside the ropes; the east one open to the pinnacle at y -6..10
+    out.append(box((-8.7, -7.7), (-33.0, 33.0), (-4.5, 9.5)))
+    for (a, b) in ((-33.0, -6.0), (10.0, 33.0)):
+        out.append(box((7.7, 8.7), (a, b), (-4.5, 9.5)))
+    # the pinnacle: the plank apron, the plateau, the steps along its south rim and the lookout on its horn
+    px, py, plat = 21.5, 2.5, -3.55
+    lx, ly = 34.7, -3.0
+    out.append(box((7.75, 16.0), (-6.0, 10.0), (-4.4, -3.45)))
+    out.append(cyl((px, py), 12.0, (-9.0, plat)))
+    out.append(ramp_between((19.4, -7.9), (31.2, -4.2), 2.1, plat, 2.6, -4.5))
+    out.append(cyl((lx, ly), 4.5, (-6.0, 2.9)))
+    r = 12.4
+    out += ring_boxes((px, py), r, 60, (-5.0, 9.0), 0.4,
+                      lambda a: -40.0 < (a + 180.0) % 360.0 - 180.0 < -6.0 or abs(a - 180.0) < 37.0)
+    for a in (math.radians(143.0), math.radians(217.0)):  # from the ring to the rails' ends
+        q = (px + r * math.cos(a), py + r * math.sin(a))
+        out.append(seg_box((8.2, 10.0 if q[1] > py else -6.0), (round(q[0], 2), round(q[1], 2)), 0.4, (-5.0, 9.0)))
+
+    def over_plateau(deg):
+        a = math.radians(deg)
+        return math.hypot(lx + 4.7 * math.cos(a) - px, ly + 4.7 * math.sin(a) - py) < r - 0.6
+    out += ring_boxes((lx, ly), 4.7, 24, (0.0, 12.0), 0.3, over_plateau)
+    # its needles and the watch fire's drum
+    out += [cyl((33.4, 12.0), 4.2, (-5.0, 14.0)), cyl((26.3, 14.9), 2.7, (-5.0, 9.0)), cyl((36.3, -1.8), 1.0, (2.8, 5.2))]
+    # the watcher towers and the basalt spires, to 25 up (they lean off above it)
+    for s in (-1, 1):
+        out.append(cyl((s * 15.5, -39.3), 6.0, (-1.0, 25.0)))
+        out.append(cyl((s * 15.6, 39.8), 7.0, (-1.0, 25.0)))
+    # the toll hut with its counter, barrel and firewood; the two boards
+    hut = (-28.5, -54.0, math.radians(78.0))
+    out.append(frame_box(hut, (-5.9, 5.9), (-4.7, 4.7), (-0.6, 16.0)))
+    out.append(frame_box(hut, (-3.1, 3.3), (-6.0, -4.6), (-0.3, 3.9)))
+    out.append(cyl(tuple(round(v, 2) for v in frame_pt(hut, -6.9, -4.6)), 1.15, (-0.3, 3.0)))
+    out.append(frame_box(hut, (6.5, 9.4), (-3.2, 0.2), (-0.3, 2.5)))
+    out.append(frame_box((-17.5, -63.0, math.radians(24.0)), (-3.6, 3.6), (-0.8, 0.4), (-0.5, 9.0)))
+    out.append(frame_box((17.0, -66.0, math.radians(-20.0)), (-0.5, 0.6), (-0.7, 0.5), (-0.5, 6.0)))
+    # the warning bells: the tripods' legs, the bell between them over head height
+    for (x, y, h) in ((18.5, -58.5, 9.0), (-18.0, 57.0, 9.4)):
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 0.5
+            out.append(cyl((round(x + 2.9 * math.cos(a), 2), round(y + 2.9 * math.sin(a), 2)), 0.8, (-0.5, 4.0)))
+        out.append(cyl((x, y), 1.7, (round(h - 4.9, 1), round(h, 1))))
+    # the lantern posts, the spruces' trunks, the fallen one
+    for (x, y) in ((-14.8, -50.5), (14.6, -50.5), (14.4, -72.0), (-14.4, -75.0), (14.4, 50.0), (-14.6, 70.0)):
+        out.append(cyl((x, y), 0.4, (-0.3, 5.6)))
+    out.append(cyl((12.5, 11.1), 0.4, (-3.8, 1.9)))
+    for (x, y, h) in ((-40, -38.5, 37), (-37.5, -66, 44), (-22, -73, 34), (39, -37.5, 34), (31, -45, 43), (39.5, -53, 38),
+                      (27.5, -61, 33), (30.5, -71, 41), (19.5, -76, 30), (-40.5, -49.5, 28)):
+        out.append(cyl((float(x), float(y)), round(0.026 * h + 0.2, 2), (-0.5, round(h * 0.5, 1))))
+    out.append(seg_box((21.0, -34.5), (36.0, -31.5), 1.1, (-0.5, 2.2)))
+    # the basalt organ pipes, the burnt trees, the big rocks and the boulders the back stays hold to
+    for (x, y, n, h) in ((-39, 41, 7, 17), (40, 45, 8, 20), (-36, 62, 8, 23), (34, 62, 7, 18), (24.5, 76, 6, 15)):
+        out.append(cyl((float(x), float(y)), round(2.0 * math.sqrt(n - 1) + 1.0, 1), (-0.5, round(h * 0.7, 1))))
+    for (x, y, s) in ((-29, 47, 3), (30, 37.5, 3.2), (21.5, 56, 2.6), (-24, 58, 2.4), (-31, 38, 2.6), (18, 72, 2.2),
+                      (-18, 74, 2.6), (28, 50, 2)):
+        out.append(cyl((float(x), float(y)), round(s * 0.8, 1), (-0.5, round(s * 0.8 + 0.2, 1))))
+    for (x, y, h) in ((-28, 53.5, 22), (26, 69, 25), (37, 37.5, 19), (-20, 66, 15)):
+        out.append(cyl((float(x), float(y)), round(0.055 * h, 2), (-0.5, round(h * 0.45, 1))))
+    for sx in (-1, 1):
+        for y in (-63.0, 63.0):
+            out.append(cyl((sx * 23.5, y), 2.3, (-0.5, 2.6)))
+    return out
+
+
+# Mroczna Puszcza -> Spalone Pustkowia, the Hanging Bridge on Wiszący Most: the great bridge of whole trunks and ropes
+# over the chasm (its deck the pass's own arc, Data/Terrain/Passes `bridge`), the two leaning watcher towers on
+# Duskwood's side, the basalt spires on Ashen's, the rock pinnacle half-way (a plateau level with the deck, steps up to
+# the watch fire's lookout), the terraces with the toll hut, the bells, spruces and scorched rock; under it the torn
+# old bridge and the wrecked cart. The origin is the way over the stream, z 0 the deck's ends.
+PREPARED['world_hanging_bridge_01'] = {
+    'art': 'wiszacy-most/v01.glb', 'source': 'swiat.wiszacy-most v01', 'prefix': 'most',
+    'art_build': 'wiszacy-most/build.py',
+    'drop': ['world_hanging_bridge_01__ref'],
+    'mats': dict(R13_MATS, **{
+        'lupek2': 'Slate', 'lupek3': 'Slate', 'rzezba2': 'Wood', 'ciern': 'Wood', 'deski_m': 'WoodPlanks',
+        'deski_p': 'WoodPlanks', 'deski_w': 'WoodPlanks', 'lina2': 'Fabric', 'mosiadz': 'Metal'}),
+    'shadowless': ['most_lina', 'most_lina2', 'most_p_ziel', 'most_p_nieb', 'most_p_krem', 'most_p_rdza', 'most_ogien',
+                   'most_plomien', 'most_zar'],
+    'lights': [lamp(p, 16, 1.2) for p in [(-14.7, -50.5, 5.9), (14.7, -50.5, 5.9), (14.4, -72.0, 5.9), (-14.4, -75.0, 5.9),
+                                          (14.4, 50.0, 5.9), (-14.6, 70.0, 5.9), (12.5, 11.1, 2.3), (-23.0, -55.1, 6.4)]] + [
+        fire((36.3, -1.8, 6.8), 24, 1.6, '#FF8F42')] + [
+        light(p, 8, 0.8, '#FF6B29', lamp=False) for p in [(-10.0, 35.0, 3.0), (10.0, 35.0, 3.0), (-24.0, 43.0, 1.6),
+                                                          (25.0, 44.0, 1.6), (20.5, 67.0, 1.6), (-26.0, 68.0, 1.6),
+                                                          (33.0, 54.0, 1.6)]],
+    'fx': [{'kind': 'fire', 'p': (36.3, -1.8, 5.2)}],
+    'collide_fn': bridge_collision,
+}
 # (end wiszacy-most)
 
 # prepared: wies-mlynska
