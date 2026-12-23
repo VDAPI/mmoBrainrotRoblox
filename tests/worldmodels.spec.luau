@@ -2312,6 +2312,27 @@ describe("the ground under the world's models", function()
 		expect(found).toBe(true)
 	end)
 
+	it("the wyvern crags' columns leave no hollow a body falls into and cannot jump out of", function()
+		-- the highest solid over a cell of the collision's 3-stud grid
+		local function top(x: number, y: number): number
+			local high = 0
+			for _, c in WorldModelsData.geo.world_wyvern_crags_01.collide do
+				if c.kind == "box" and not c.yaw and x > c.x[1] and x < c.x[2] and y > c.y[1] and y < c.y[2] then
+					high = math.max(high, c.z[2])
+				end
+			end
+			return high
+		end
+		for _, at in { { -10.5, -7.5 }, { 25.5, 4.5 } } do
+			local out = math.huge
+			for _, d in { { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 } } do
+				out = math.min(out, top(at[1] + d[1], at[2] + d[2]))
+			end
+			-- a jump is 6.5 in the audit (tools/world_audit.luau), 7.2 at the very most
+			expect(`{at[1]}, {at[2]}: {out - top(at[1], at[2]) <= 6}`).toBe(`{at[1]}, {at[2]}: true`)
+		end
+	end)
+
 	it("the deep fishing place by the smugglers' wreck stands clear of its hull", function()
 		local wreck
 		for _, entry in active do
