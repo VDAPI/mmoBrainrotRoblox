@@ -40,9 +40,11 @@ GLB = {
     "baza_wojownik": "R10/baza_wojownik/v5", "baza_mag": "R10/baza_mag/v5",
     "baza_kaplan": "R10/baza_kaplan/v5", "baza_lowca": "R10/baza_lowca/v3",
     "pan_choragwi": "R11/pan_choragwi/v3", "pogromca": "R11/pogromca/v3", "straz_switu": "R11/straz_switu/v4",
+    "wilcza_skora": "R11/wilcza_skora/v4", "czarnoksieznik": "R12/czarnoksieznik/v3", "gwiezdny_mag": "R12/gwiezdny_mag/v3",
 }
 FROM_FBX = ("straznik_bramy", "astrolog")
-HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca"}
+HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca", "gwiezdny_mag"}
+TALL = {"gwiezdny_mag": 1.0}  # studs of hat over the usual picture: the camera steps back and up
 HAIR, FACE, HAIR_HEX, SKIN = "hair_short", "calm", "#6A4428", "#DDB08C"
 YAW = {"przod": 0, "34": -38, "tyl": 180, "gest": -25}  # gest: 3/4 with the greeting's raised arm (the Gestures tab)
 HEAD_Z = 2.54  # centre of the head on body B (1.2 studs, as the kits)
@@ -220,7 +222,9 @@ def main():
             if view == "gest":
                 greet()
             d = Vector((math.sin(yaw), -math.cos(yaw), 0.18)).normalized()
-            cam.location = Vector((0, 0, 0.75)) + d * 12
+            tall = TALL.get(name, 0.0)
+            cam.data.ortho_scale = 6.6 + tall
+            cam.location = Vector((0, 0, 0.75 + tall / 2)) + d * 12
             cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
             bpy.context.scene.render.filepath = f"{out}/{name}_{view}.png"
             if lights:

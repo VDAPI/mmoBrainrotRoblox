@@ -8619,3 +8619,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   hafty, więc jej tkaninę wybiera kolor z atlasu, tak jak w strojach R10 bez masek.
 - Garderoba pokazuje przymierzaną barwę od tyłu, gdy tkanina wisi na plecach (`OutfitDyes.back`: Zimowe Święto, Rekrut Straży).
 - Blokada barwników znika osobno dla każdego stroju (`BodyB.dyeMap`: jest mapa i ma teksturę); strój bez wpisu w `OutfitDyes.cloth` jest dozwolony.
+
+## 2026-12-23 postac R12: trzy stare stroje na ciele B (Wilcza Skóra, Czarnoksiężnik, Gwiezdny Mag)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_hunter_wolfpelt`, `outfit_mage_warlock` i `outfit_lc_wizard_star` dostały `bodyB`,
+  zestaw `kit_*` zostaje zastępnikiem do wgrania modeli (przepis z R11). Cena 500, 600, 600 (było 650, 900, 1300).
+- Ikony `<id>_b` w tym samym arkuszu `ui_shop_09.png` (nie miał jeszcze id): plik podmieniony, 6 pól, wgrywa się raz.
+- Włosy: Gwiezdny Mag tylko pod rondem (`hood`, `hair = "low"`), dwa pozostałe z gołą głową (`all`).

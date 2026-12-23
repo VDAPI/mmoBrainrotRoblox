@@ -4170,6 +4170,12 @@
    "i": 112,
    "src": "tylko_2d/kosmetyki/outfit_hunter_wolfpelt.png"
   },
+  "kosmetyki/outfit_hunter_wolfpelt_b": {
+   "atlas": "shop",
+   "h": "0cff481eab35",
+   "i": 515,
+   "src": "tylko_2d/kosmetyki/outfit_hunter_wolfpelt_b.png"
+  },
   "kosmetyki/outfit_lc_dread_black": {
    "atlas": "shop",
    "h": "48688760013b",
@@ -4404,6 +4410,12 @@
    "i": 221,
    "src": "tylko_2d/kosmetyki/outfit_lc_wizard_star.png"
   },
+  "kosmetyki/outfit_lc_wizard_star_b": {
+   "atlas": "shop",
+   "h": "25159eeb9c01",
+   "i": 517,
+   "src": "tylko_2d/kosmetyki/outfit_lc_wizard_star_b.png"
+  },
   "kosmetyki/outfit_lc_wizard_witch": {
    "atlas": "shop",
    "h": "8f4fc5c92bb4",
@@ -4463,6 +4475,12 @@
    "h": "6ed1604e5e4a",
    "i": 204,
    "src": "tylko_2d/kosmetyki/outfit_mage_warlock.png"
+  },
+  "kosmetyki/outfit_mage_warlock_b": {
+   "atlas": "shop",
+   "h": "27455c28b591",
+   "i": 516,
+   "src": "tylko_2d/kosmetyki/outfit_mage_warlock_b.png"
   },
   "kosmetyki/outfit_paladin": {
    "atlas": "shop",
@@ -7301,7 +7319,7 @@
   "ui_shop_06.png": "4ad7578cf2e1",
   "ui_shop_07.png": "747121fa3d95",
   "ui_shop_08.png": "99c270c6c6bb",
-  "ui_shop_09.png": "aaf8e3253c77",
+  "ui_shop_09.png": "b3552b643f89",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

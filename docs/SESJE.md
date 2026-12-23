@@ -18456,3 +18456,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   (sklep premium, wędrowny kupiec, Łowczy), kafelki barwników w garderobie (`LookTile` `swatch`), komentarze przy `BodyB.takesDye`.
 - W grze (po ocenie 100): 3 barwy w `BODY_B_DYES`, 7 nowych strojów w `barwniki.py` i `OutfitDyes`, `DyeLook` w przepustce i arenie
   (`SeasonPass`, `ArenaWindow/Shop`, `RewardChips`), widok od tyłu w `Wardrobe/Preview`. Paczka: 6 plików `dyes_*.fbx`. Bez Studio.
+
+## 2026-12-23 postac R12: Wilcza Skóra, Czarnoksiężnik, Gwiezdny Mag w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wilcza_skora.py` v4, `czarnoksieznik.py` v3, `gwiezdny_mag.py` v3, każdy poniżej
+  11 000 trójkątów); `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), 3 pola dołożone do `ui_shop_09.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`,
+  test `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R12-stroje` + `CO-WGRAC-R12-stroje.txt`. Bez Studio.

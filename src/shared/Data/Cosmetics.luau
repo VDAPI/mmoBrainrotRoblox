@@ -1116,8 +1116,9 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
--- R11 (owner 2026-12-23, accepted at 100): three older class outfits remade on body B: the ids and the owners stay, the
--- price is 600 (the remade ones are the cheaper ones, 400-600). Their kit and garments stand in until the models are in.
+-- R11 and R12 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
+-- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
+-- Their kits and garments stand in until the models are in.
 classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
 	main = "#1E1C20",
 	second = "#A8AEB6",
@@ -1171,7 +1172,7 @@ classOutfit("outfit_hunter_tracker", "Hunter", 400, "↗", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_hunter_wolfpelt", "Hunter", 650, "↗", {
+classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	main = "#6A6660",
 	second = "#4A3A2A",
 	trim = "#8A8278",
@@ -1184,7 +1185,7 @@ classOutfit("outfit_hunter_wolfpelt", "Hunter", 650, "↗", {
 	wear("quiver_back", "leather"),
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
-})
+}, { bodyB = "wilcza_skora" })
 classOutfit("outfit_hunter_nightstalker", "Hunter", 900, "↗", {
 	main = "#1E1E22",
 	second = "#2E2A2A",
@@ -1451,7 +1452,7 @@ classOutfit("outfit_hunter_dunerunner", "Hunter", 1000, "☀", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_mage_warlock", "Mage", 900, "★", {
+classOutfit("outfit_mage_warlock", "Mage", 600, "★", {
 	main = "#2A1E2E",
 	second = "#141018",
 	trim = "#8A4AC8",
@@ -1461,7 +1462,7 @@ classOutfit("outfit_mage_warlock", "Mage", 900, "★", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "czarnoksieznik" })
 classOutfit("outfit_mage_voidcaller", "Mage", 1200, "★", {
 	main = "#141A2A",
 	second = "#0A0E18",
@@ -1953,14 +1954,14 @@ sheetOutfit("outfit_lc_wizard_witch", "kit_lc_wizard", 1200, "★", {
 	metal = "#6A5A7A",
 	gilt = "#B8A0D8",
 }, ROBE_BODY, WIZARD_GEAR)
-sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 1300, "★", {
+sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 600, "★", {
 	main = "#1E2A5A",
 	second = "#E8D9A0",
 	trim = "#FFF1A8",
 	leather = "#2A2030",
 	metal = "#8A8AA0",
 	gilt = "#E2C25A",
-}, ROBE_BODY, WIZARD_GEAR)
+}, ROBE_BODY, WIZARD_GEAR, "gwiezdny_mag")
 
 -- priest's robe (kit_lc_priest: tabards from the belt, a chest plate with a sun, shoulder plates, a round collar)
 sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "☀", {

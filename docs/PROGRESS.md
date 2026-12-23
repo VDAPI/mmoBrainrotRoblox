@@ -129,6 +129,10 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **3 kolejne stare stroje na ciele B (postac R12, 2026-12-23):** Wilcza Skóra (500), Czarnoksiężnik i Gwiezdny Mag (600) w kodzie;
+  paczka `garderoba/do_importu/R12-stroje` czeka na wgranie, ikony są w podmienionym `ui_shop_09.png` (6 pól). Do tego czasu stary wygląd.
+  Nieobejrzane w Studio: ogon wilka w biegu (buja tylko przód-tył) a futro buta, pióra Czarnoksiężnika przy krawędzi klatki, długie włosy
+  a ciernie, włosy pod rondem Gwiezdnego Maga. Maski do barwników zapisane przy renderach rundy, barwniki tych strojów jeszcze nie działają.
 - **3 stare stroje przerobione na ciało B (postac R11, 2026-12-23):** Pan Chorągwi, Pogromca, Straż Świtu (po 600) w kodzie; paczka
   `garderoba/do_importu/R11-stroje` i arkusz ikon `ui_shop_09.png` czekają na wgranie, do tego czasu stary wygląd i stare obrazy.
   Nieobejrzane w Studio: ruch chorągwi i jej wysokość a tabliczka z imieniem, włosy pod rondem Pogromcy, rogi jego kołnierza przy

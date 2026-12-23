@@ -1,0 +1,151 @@
+{
+  "rzecz": "postac.czarnoksieznik",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 734,
+    "L2_Szata": 2932,
+    "L3_Ciernie": 1295,
+    "L4_Piora": 1543,
+    "L5_Peleryna": 1322,
+    "L6_Pas": 1674,
+    "L7_Buty": 1466
+  },
+  "trojkaty_razem": 10966,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-11000",
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "popielata chusta, waskie rekawy, spodnie, haftowany pas z przodu z osmioramienna gwiazda",
+    "L2_Szata": "sliwkowa szata: zakladany przod z fioletowa lamowka, poszarpany dol, rozszerzane rekawy",
+    "L3_Ciernie": "kolnierz z trzech splecionych galezi z cierniami, owiniety fioletowym sznurem (sztywny)",
+    "L4_Piora": "naramiennik z kruczych pior na lewym barku, pasek, kruczy czerep z kosci, naszyjnik z pazurow",
+    "L5_Peleryna": "czarna pelerynka z haftem galazki ciernia, trzy chwosty (kosci Cape1, Cape2)",
+    "L6_Pas": "pas z fioletowym sznurem, swieca, talizmany z kosci, chwosty, mieszek, czarne strzepy na biodrach",
+    "L7_Buty": "buty z owijkami, rekawice bez palcow, pierscienie, bransoleta z ciernia"
+  },
+  "materialy": {
+    "sliwkowa welna (barwiona)": "#47384B",
+    "czarne sukno": "#322F37",
+    "popielaty len": "#8B8488",
+    "fiolet (lamowka, chwosty)": "#764F9C",
+    "ciernie": "#241D21",
+    "krucze piora": "#20222B",
+    "kosc": "#D2C5A6",
+    "skora": "#4A342A",
+    "stary mosiadz": "#94783F",
+    "wosk": "#D9C9A0"
+  },
+  "akcesoria": [
+    "kruczy czerep",
+    "naszyjnik z pazurow",
+    "swieca przy pasie",
+    "4 talizmany na sznurkach",
+    "2 chwosty przy pasie",
+    "3 chwosty peleryny",
+    "mieszek",
+    "rekawice bez palcow",
+    "2 pierscienie z kamieniem",
+    "bransoleta z ciernia",
+    "czarne strzepy na biodrach"
+  ],
+  "piora": 32,
+  "ciernie": 38,
+  "miejsce_na_glowe": {
+    "do_glowy_1_2": 0.001,
+    "najdalej_w_tyl_y": 0.788,
+    "w_glowie_1_2": 0
+  },
+  "neon": "brak",
+  "pointlight": "brak",
+  "kosci_peleryny": [
+    "Cape1",
+    "Cape2"
+  ],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.829
+  },
+  "gestosc_px_na_stud": 99.7,
+  "szerokosci_studs": {
+    "barki": 3.549,
+    "talia": 3.0,
+    "dol": 2.423
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 3.549,
+    "talia": 2.354,
+    "dol": 2.423
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, bieg",
+    "rest": 11,
+    "walk": 0,
+    "run": 0,
+    "elementy": {
+      "rest:rag_2>LeftHand": 7,
+      "rest:rag_2>LeftLowerArm": 2,
+      "rest:rag_3>LeftHand": 1,
+      "rest:rag_4>RightHand": 1
+    }
+  },
+  "warstwa_w_warstwe": {
+    "metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych)",
+    "rest": 514,
+    "walk": 394,
+    "run": 314,
+    "pary": {
+      "rest:bell_Leftxbelt": 23,
+      "rest:bell_Leftxrag": 33,
+      "rest:bell_Leftxrobe_skirt": 28,
+      "rest:bell_Leftxrobe_torso": 14,
+      "rest:bell_Rightxbelt": 30,
+      "rest:bell_Rightxpouch": 8,
+      "rest:bell_Rightxrag": 10,
+      "rest:bell_Rightxrobe_skirt": 14,
+      "rest:bell_Rightxrobe_torso": 12,
+      "rest:bell_Rightxstrap": 20,
+      "rest:capexfe": 54,
+      "rest:capexsleeve_Right": 26,
+      "rest:glove_Leftxrag": 28,
+      "rest:glove_Leftxrobe_skirt": 40,
+      "rest:glove_Rightxrag": 16,
+      "rest:glove_Rightxrobe_skirt": 40,
+      "rest:ragxrobe_skirt": 102,
+      "rest:ragxtal_2": 8,
+      "rest:sleeve_Rightxstrap": 8,
+      "walk:bell_Leftxcape": 58,
+      "walk:bell_Rightxcandle": 4,
+      "walk:bell_Rightxstrap": 40,
+      "walk:boot_shaft_Rightxrobe_skirt": 16,
+      "walk:capexfe": 28,
+      "walk:capexsleeve_Right": 42,
+      "walk:panelxrobe_skirt": 45,
+      "walk:panelxtal_0": 10,
+      "walk:ragxrobe_skirt": 108,
+      "walk:ragxtal_2": 12,
+      "walk:robe_skirtxtal_0": 4,
+      "walk:robe_skirtxtrousers_Right": 4,
+      "walk:robe_skirtxwrap_Right": 11,
+      "walk:sleeve_Rightxstrap": 12,
+      "run:capexfe": 10,
+      "run:capexsleeve_Right": 52,
+      "run:glove_Leftxrag": 8,
+      "run:panelxrobe_skirt": 37,
+      "run:panelxtal_0": 7,
+      "run:panelxtrousers_Left": 10,
+      "run:ragxrobe_skirt": 122,
+      "run:ragxtal_2": 15,
+      "run:robe_skirtxtal_0": 14,
+      "run:robe_skirtxtrousers_Right": 28,
+      "run:robe_skirtxwrap_Left": 4,
+      "run:sleeve_Rightxstrap": 7
+    }
+  }
+}
