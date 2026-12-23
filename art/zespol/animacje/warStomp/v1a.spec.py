@@ -31,11 +31,14 @@ KEYS = solve([
  (0.3, "HIT: the right foot alone hits the ground, far ahead", "linear", {
    "root": (10, 0, -0.56, -2), "chest": (24, 0, -5), **BAR, "rFoot": R, "lFoot": L}),
  (0.36, "the whole weight and the iron sink into it", "out", {
-   "root": (15, 0, -0.8, -3), "chest": (34, 0, -7), **BAR, "rFoot": R, "lFoot": L, "look": (-6, 0)}),
+   "root": (16, 0, -0.87, -3), "chest": (35, 0, -7), **BAR, "rFoot": R, "lFoot": L, "look": (-6, 0)}),
  (0.48, "he pushes the bar up again", "inOut", {
    "root": (3, 0, -0.44, 1), "chest": (2, 0, 2), **BAR, "rFoot": R, "lFoot": L, "look": (4, 0)}),
- (0.57, "the sword leaves the neck, the right foot comes back", "in", {
-   "root": (2, 0, -0.3), "chest": (2, -6), "arm": ((1.35, 1.9, 0.3), 40, 110), "left": (-1.2, 1.4, -0.2), "soft": True,
+ (0.53, "the bar is lifted off the neck, the left hand lets go", "linear", {
+   "root": (3, 0, -0.38, 1), "chest": (2, -2, 1), "arm": ((1.3, 1.75, 0.6), 25, 100), "left": (-1.25, 1.5, 0.2), "soft": True,
+   "rFoot": R, "lFoot": L}),
+ (0.57, "the sword leaves the neck, the right foot comes back", "linear", {
+   "root": (2, 0, -0.3), "chest": (2, -6), "arm": ((1.4, 1.7, 0.7), 40, 110), "left": (-1.2, 1.3, -0.2), "soft": True,
    "rFoot": air(1.1, -1.6, -0.3, 28), "lFoot": L}),
  (0.67, "over the shoulder", "linear", {
    "root": (0, 0, 0.0), "chest": (1, -8), "arm": ((1.15, 1.1, -0.55), 82, -60), "left": (-1.05, 0.5, -0.5), "soft": True,

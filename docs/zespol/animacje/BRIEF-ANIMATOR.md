@@ -53,6 +53,8 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `immolate/slup.py` (dłonie w układzie postaci, lewa na broni), `lightningLance/lanca.py` (broń dokładnie w cel, dłoń oparta o ziemię, pomiar w biegu),
   `warStomp/tup.py` (przechył ciała na bok, broń na karku), `resurrection/dzwig.py` (pięta przy ziemi, start bez zapadania palców),
   `pyroblast/pozoga.py` (skupienie z krótką pętlą, głowa prosto), `sanctuary/krag_ziemi.py` (jedne klucze dla berła i Kostura, `between()` przeciw zapadaniu stóp),
+  `windstep/wiatr.py` (obrót liczony jak poza stojąca, `between()` i `unwind()` dla nóg), `divineIntervention/zaslona.py` (`toes()`: długa tylna noga, nie klęk),
+  `meteor/ciezar.py` (lewa dłoń na broni w podanej odległości od prawej),
   `judgement/wyrok.py` (ręce z buławą), `wovenShields/splot.py` (szybsza wersja `burza.py`),
   `doubleShot/serie.py` (serie strzałów, oburęczny chwyt kuszy, `flow()`: ręka nie leci przez głowę ani żebra).
 - `frostTrap/noga.py`: przy udzie uniesionym poziomo podaj `knee=(0.1, 1, -1)`, bo goleń potrafi się odwrócić. Płaska stopa na koniec: `air=(±0.36, -1.948, 0)`.

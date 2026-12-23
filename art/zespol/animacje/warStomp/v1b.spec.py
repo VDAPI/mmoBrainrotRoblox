@@ -1,7 +1,7 @@
 HEADER = """War Stomp v1b "nożyce" (animacje.warStomp, R01): the leg and the sword pass each other like scissors. The sword drops low to the
-left while the right leg swings high out to the right; at the hit (0.3) the foot crashes down far to the front right and the sword is
-torn up over the left shoulder: one long slant from the stamping foot to the point. The weight rolls onto the foot, he shoves
-himself off it and the sword comes down in front into its guard.
+left while the right leg swings high out to the right; at the hit (0.3) the foot crashes down far to the front right and both fists
+are rammed down before the belly with it, the blade snaps upright beside the head. The weight rolls onto the foot and the fists sink
+with it, he shoves himself off and the sword tips forward into its guard.
 Solved by tools/anim/film/kin.py and tup.py from v1b.spec.py; joints as in Data/SkillMotions."""
 META = {"recover": 0.33, "hit": 0.3, "lock": True}
 import sys
@@ -25,17 +25,17 @@ KEYS = solve([
  (0.235, "the leg at its highest", "out", {
    "root": (-12, 2, -0.38, 14), "chest": (-8, 34, 18), "arm": ((-0.05, 0.05, -1.05), -8, 104), "flat": 1, "blade": 0.7,
    "rFoot": air(1.75, -0.45, -0.95, 52, UP), "lFoot": L0}),
- (0.3, "HIT: the foot down on the front right, the sword torn up over the left shoulder", "in", {
-   "root": (8, -16, -0.6, -4), "chest": (14, 8, -14), "arm": ((0.1, 1.2, -1.05), 34, 102), "flat": 1, "blade": 0.7,
+ (0.3, "HIT: the foot down on the front right, the fists rammed down with it, the blade upright", "in", {
+   "root": (8, -16, -0.6, -4), "chest": (14, 8, -14), "arm": ((-0.2, -0.25, -1.25), 79, 65), "flat": 1, "blade": 0.7,
    "rFoot": R, "lFoot": L}),
  (0.37, "the weight rolls onto the foot", "out", {
-   "root": (12, -20, -0.78, -6), "chest": (22, 2, -19), "arm": ((0.18, 1.0, -1.15), 40, 106), "flat": 1, "blade": 0.7,
+   "root": (12, -20, -0.78, -6), "chest": (22, 2, -19), "arm": ((-0.2, -0.45, -1.3), 80, 65), "flat": 1, "blade": 0.7,
    "rFoot": R, "lFoot": L}),
  (0.5, "he stands on it", "inOut", {
-   "root": (4, -17, -0.52, -2), "chest": (5, 6, -9), "arm": ((0.06, 1.35, -1.05), 41, 103), "flat": 1, "blade": 0.7,
+   "root": (4, -17, -0.52, -2), "chest": (5, 6, -9), "arm": ((-0.2, -0.3, -1.2), 79, 65), "flat": 1, "blade": 0.7,
    "rFoot": R, "lFoot": L}),
- (0.6, "shoves himself off, the sword comes over the front", "in", {
-   "root": (2, -6, -0.42), "chest": (6, 4), "arm": ((0.2, 0.95, -1.2), 56, 80), "flat": 1, "blade": 0.7, "soft": True,
+ (0.6, "shoves himself off, the sword tips forward", "in", {
+   "root": (2, -6, -0.42), "chest": (6, 4), "arm": ((0.1, -0.1, -1.25), 70, 40), "flat": 1, "blade": 0.7, "soft": True,
    "rFoot": air(1.05, -1.6, -0.5, 34), "lFoot": L}),
  (0.68, "the foot comes in", "linear", {
    "root": (0, -1, 0.0), "chest": (3, 0), "arm": ((0.55, 0.6, -1.1), 54, 24), "flat": 1, "soft": True, "left": (-0.6, 0.6, -0.8),
