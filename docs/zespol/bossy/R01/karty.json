@@ -1,0 +1,21 @@
+{
+ "id": "bossy-R01",
+ "tytul": "Sale bossów: Grimrok, Morvane, Azgor",
+ "obszar": "bossy",
+ "data": "2026-12-23",
+ "opis": "Nowe sale z Blendera zamiast okrągłych jaskiń. Boss i gracze na obrazkach to zastępcze bryły, prawdziwe modele bossów zostają. Światło w grze może wyglądać trochę inaczej. Sala Vaelgratha dojdzie po ostatnich poprawkach.",
+ "karty": [
+  {"id": "bossy.sala-grimrok", "dzial": "Sale bossów", "tytul": "Komnata Grimroka (poziom 20)", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Tron-Bestia: czaszka z żebrami i łapami złożona ze zdobycznego złomu, za nią wachlarz włóczni. Po bokach galerie bębnów wojennych, pomosty, wieża i totemy z czaszek. Środek jest pusty i spokojny, żeby było widać ataki.",
+   "zmiana": "Po krytyku: zdjęte kolorowe proporce, groźniejsza czaszka, zawalona jedna z wież.",
+   "gdzie": "Jaskinia Mchów, sala Grimroka. Po ocenie trafi do gry.", "obrazy": ["/mnt/project-files/zespol/bossy/R01/sala-grimrok/v2_karta.jpg"]},
+  {"id": "bossy.sala-morvane", "dzial": "Sale bossów", "tytul": "Grobowiec Morvane (poziom 45)", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Królewska krypta: wielki posąg królowej z pękniętą twarzą w świetle księżyca, pod nim rozłupany sarkofag i morze świec. Dookoła galeria dawnych królów i ich sarkofagi.",
+   "zmiana": "Po krytyku: jaśniejsze wnęki, chłodne sklepienie, inne berło, każda wnęka trochę inna.",
+   "gdzie": "Krypta Zapomnianych, sala Morvane. Po ocenie trafi do gry.", "obrazy": ["/mnt/project-files/zespol/bossy/R01/sala-morvane/v2_karta.jpg"]},
+  {"id": "bossy.sala-azgor", "dzial": "Sale bossów", "tytul": "Palenisko Azgora (poziom 70)", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Krasnoludzki piec w kształcie wielkiej twarzy z ogniem w paszczy, wokół areny fosa lawy. Na murach skuci łańcuchami kamienni kowale, koła zębate i małe piece.",
+   "zmiana": "Po krytyku: groźniejsza Paszcza, lawa w wąskich strugach, chłodne ściany. Przy wdrożeniu poprawimy jeszcze brodę i twarze kowali.",
+   "gdzie": "Kuźnia Głębin, sala Azgora. Po ocenie trafi do gry.", "obrazy": ["/mnt/project-files/zespol/bossy/R01/sala-azgor/v2_karta.jpg"]}
+ ]
+}
