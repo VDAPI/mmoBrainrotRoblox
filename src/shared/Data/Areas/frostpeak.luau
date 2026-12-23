@@ -25,6 +25,8 @@ local SITES: { [string]: Site } = {
 	entryCairn = { x = -646, z = -26, rot = 90 }, -- the stone cairn with horns and ribbons by the road
 	trapperCamp = { x = -548, z = -168, rot = 200 }, -- the abandoned trappers' camp
 	howlRock = { x = -690, z = 286, rot = 30 }, -- the Howling Rock in a ring of trampled snow
+	-- the Ice Wolves' Valley (Data/WorldModels ice_wolf_valley): the model's origin, its way in west to the tarn trail
+	iceWolfValley = { x = -470, z = 245, rot = 90 },
 	leopardLedge = { x = -586, z = -296, rot = 270 }, -- a boulder ledge over the brook with the leopards' leftovers
 	-- Yeti Slopes
 	-- the yeti's den on the top bench (the Yeti Caves, Data/WorldModels yeti_caves: the model's origin, its gate of ice
@@ -262,6 +264,7 @@ local data: Types.MapAreas = {
 		at("trapperCamp", 30),
 		at("howlRock", 16),
 		at("leopardLedge", 14),
+		at("iceWolfValley", 90), -- the ice wolf, the split glacier and the dens (Data/WorldModels ice_wolf_valley)
 		at("yetiDen", 96), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
 		at("avalanche", 30),
 		at("yetiBoulders", 16),

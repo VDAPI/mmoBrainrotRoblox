@@ -44,6 +44,7 @@ local PREPARED: { string } = {
 	-- prepared: jaskinie-yeti
 	"yeti_caves",
 	-- prepared: dolina-wilkow
+	"ice_wolf_valley",
 	-- prepared: twierdza-olbrzymow
 	-- prepared: krysztaly-jeziora
 }
@@ -806,7 +807,7 @@ describe("World models: R08 monster camps", function()
 			-- them; their own site, Data/Areas frostpeak harpyRocks)
 			-- R10: nor do the wyvern crags (they stand where a terrain spire stood, Data/Terrain ashen; their own site,
 			-- Data/Areas ashen wyvernCrags)
-			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags"
+			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags" or p.id == "ice_wolf_valley"
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)

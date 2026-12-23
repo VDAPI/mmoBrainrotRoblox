@@ -4346,6 +4346,64 @@ PREPARED['world_yeti_caves_01'] = {
 
 
 # ---- prepared: dolina-wilkow
+def wolves_collision(objs, spec):
+    """The ice wolf, the split glacier, its slate and the dens' slabs from their meshes (solid_boxes: the crevasse's
+    floor, the dens and the hollow under the bridge open), the snow ramp as wedges, the way over the bridge to the
+    shelf by the wolf's neck; the leopard's perch, the trail stones, the ice boulders, the pines' trunks, the trapper's
+    cache (its rock, chest and barrels; the hides overhead have none). No collision: drifts, bones, tracks, spikes."""
+    ns = art_namespace(spec['art_build'])
+    RAMP, BY, BZ, split = ns['RAMP'], ns['BY'], ns['BZ'], ns['split']
+    mid = split(BY)
+    top = [RAMP[-2], RAMP[-1], (33.0, 32.0, BZ), (mid + 6.0, BY, BZ), (mid - 6.0, BY, BZ), (6.0, 32.0, BZ), (1.5, 25.0, BZ),
+           (2.6, 19.0, BZ)]
+    ways = [{'pts': RAMP[:-1], 'half': 5.6}, {'pts': top, 'half': 4.6}]
+    rock = ['wilki_wilk_szyja', 'wilki_wilk_skala', 'wilki_wilk_futro', 'wilki_lodowiec_', 'wilki_szczelina', 'wilki_rampa',
+            'wilki_most', 'wilki_legowiska', 'wilki_czatownia']
+    out = solid_boxes(objs, {'names': rock, 'step': 2.0, 'tol': 4.0, 'high': (28.0, 14.0), 'thin': 1.0, 'zmin': 1.6, 'below': 34.0,
+                             'level': lambda x, y: path_level(ways, x, y)})
+    out += path_ramps(RAMP[:-1], 5.0, 3.0)
+    out += thin_way(top, 4.2, 1.4)
+    # nooks between the rock's blocks a player could drop into and not jump out of: filled to their lower rim
+    for x0, x1, y0, y1, z in ((-2, 6, 32, 38, 23.4), (-28, -26, -2, 4, 10.0), (-32, -28, -2, 4, 7.9), (48, 50, -26, -18, 5.5),
+                              (50, 52, -12, -4, 12.2), (46, 50, -8, -2, 8.0), (50, 56, 36, 42, 19.0),
+                              (-22, -10, 16, 22, 31.0), (10, 24, 60, 62, 28.0), (-20, -10, 54, 56, 30.5), (-60, -58, -22, -20, 4.0),
+                              (-32, -24, 14, 20, 9.0)):
+        out.append(box((x0, x1), (y0, y1), (0.0, z)))
+    out += pit_fill(out, 2.0, 5.0, lambda x, y: path_level(ways, x, y))
+    rec = record_steps(ns, ['ice_boulder', 'pine'], lambda n: n['build_scene']())
+    for a, kw, _ in rec['ice_boulder']:
+        x, y, s_ = a[:3]
+        out.append(cyl((x, y), round(s_ * 0.95, 2), (-0.3, round(s_ * 1.05, 1))))
+    for a, kw, _ in rec['pine']:
+        x, y, h = a[:3]
+        out.append(cyl((x, y), 0.6, (-0.4, round(h * 0.4, 1))))
+    out += piece_posts(objs, ['wilki_drogowskazy'], 5.0, 0.9)
+    out.append(frame_box((-15.5, -47.5, 0.5), (-3.0, 4.2), (-1.0, 1.0), (0.0, 1.8)))  # the fallen stone
+    f = (29.5, -34.5, -0.55)
+    out += [frame_box(f, (-3.7, 4.7), (2.4, 7.2), (0.0, 6.0)), frame_box(f, (-3.5, -0.1), (-0.5, 1.7), (0.0, 2.1))]
+    for lx, ly, h in ((1.6, 0.9, 2.7), (3.4, -0.3, 2.3), (0.6, -3.6, 1.4)):
+        p = frame_pt(f, lx, ly)
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.95, (0.0, h)))
+    return out
+
+
+PREPARED['world_ice_wolf_valley_01'] = {
+    # Lodowe Szczyty, the Ice Wolves' Valley (frostpeak_valley, 70-75): the wolf of ice 61 high howling over the pack's
+    # field, the split glacier behind it (its floor walked to the crystals at the blind end), the snow ramp and the ice
+    # bridge over the split, three dens under slate slabs, the leopard's perch, a trapper's lost cache with its lantern,
+    # the old trail stones. The origin is the model's middle at the snow's level, the way in at -Y.
+    'art': 'dolina-wilkow/v01.glb', 'source': 'swiat.dolina-wilkow v01', 'prefix': 'wilki',
+    'art_build': 'dolina-wilkow/build.py',
+    'drop': ['world_ice_wolf_valley_01__ref'],
+    'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),
+    'shadowless': ['wilki_lod_blask', 'wilki_ogien', 'wilki_slad', 'wilki_udeptany', 'wilki_lina'],
+    'lights': [light((23.6, 24, 9), 30, 1.8, '#52ADFF', lamp=False), light((19.7, 46, 10), 30, 2.0, '#52ADFF', lamp=False),
+               light((22, 9, 6), 16, 1.2, '#52ADFF', lamp=False), light((-33, -8, 40), 24, 0.9, '#73CCFF', lamp=False),
+               light((-14, -14, 24), 24, 0.9, '#73CCFF', lamp=False), lamp((27.5, -39, 3.2), 16, 1.2, '#FF9947')],
+    'collide_fn': wolves_collision,
+}
+
+
 # ---- prepared: twierdza-olbrzymow
 # ---- prepared: krysztaly-jeziora
 # ---- prepared: end

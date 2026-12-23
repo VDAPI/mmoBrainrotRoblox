@@ -345,6 +345,10 @@ piętrami (`solid_boxes` w `tools/kit/world_models.py`), chodzenie sprawdza `tes
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
   na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+* Dolina Lodowych Wilków (`world_ice_wolf_valley_01`, (−470, 245) rot 90, obóz `frostpeak_valley`): nic nie zastępuje,
+  Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
+  Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
+  przeliczone.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

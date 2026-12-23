@@ -174,6 +174,7 @@ local GEO: { [string]: Geo } = {
 	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
 	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
 	world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any,
+	world_ice_wolf_valley_01 = require("@self/Models/world_ice_wolf_valley_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1274,6 +1275,29 @@ table.insert(PLACEMENTS, {
 	},
 })
 -- prepared: dolina-wilkow
+table.insert(PLACEMENTS, {
+	id = "ice_wolf_valley",
+	model = "world_ice_wolf_valley_01",
+	map = "frostpeak",
+	role = "camp",
+	at = { x = -470, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
+	rot = 90, -- the way in (Blender -Y) west to the tarn trail, the glacier's back to the Step
+	ground = { samples = { { 0, -34 }, { -30, -40 }, { 30, -48 }, { 0, -60 }, { 14, -14 } }, sink = 0.2 },
+	-- a shelf cut into the valley's side under the split glacier
+	pads = { { x = 2, y = 6, rIn = 62, rOut = 78, h = 0, material = "Snow" } },
+	clear = 90,
+	persistent = false,
+	-- stands for no generated Build: the Howling Rock and the trappers' cabin stay, the homes find a place outside
+	replacesBuilds = {},
+	sites = { "iceWolfValley" },
+	camp = {
+		area = "frostpeak_valley",
+		kind = "iceWolf",
+		plaza = { { 1, -32, 15 } },
+		gate = { 0, -61 },
+		door = { 0, -69 },
+	},
+})
 -- prepared: twierdza-olbrzymow
 -- prepared: krysztaly-jeziora
 -- prepared: end
