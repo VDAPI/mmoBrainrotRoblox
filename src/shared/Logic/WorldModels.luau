@@ -430,6 +430,10 @@ function WorldModels.holeDepth(hole: Hole, bx: number, by: number): number
 	if q >= 1 then
 		return 0
 	end
+	local bank = hole.bank
+	if bank then
+		return hole.depth * math.clamp((hole.x + hole.rx - bx) / bank, 0, 1)
+	end
 	local edge = hole.edge or 0
 	if edge <= 0 or q <= 1 - edge then
 		return hole.depth

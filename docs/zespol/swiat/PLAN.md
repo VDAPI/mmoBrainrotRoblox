@@ -319,6 +319,15 @@ schody strażnicy polnej pod pomostem, piasek w ładowniach Wraku Przemytników,
 Mgieł, skraj trawy i skały przy latarni, trawa Kręgu Szeptów, łowisko we wraku. Do zrobienia w modelach: drabiny
 strażnic bandytów i goblinów oraz klifu przy wraku to tylko obraz (brak `truss`).
 
+**Audyt chodzenia (2026-12-23, noc/audyt-b: Puszcza, Pustkowia, Szczyty i ich przełęcze; statycznie, bez gry):**
+Skały Harpii i Turnie Wywern: szczelina bez kolizji między końcem rampy a płaskowyżem (gracz wpadał przez widoczną
+skałę do dołu bez wyjścia) zamknięta, skała rampy stoi do samych jej brzegów, łuk harpii ma kolizję od spodu; krypta
+Nawiedzonych Ruin: wycięcie zaczyna się pod schodami, nie przed nimi; Posągi Olbrzymów: z rozpadliny pod mostem wychodzi się
+śnieżnym nasypem (nowe pole `bank` w `Hole`), zaspa w ślepym kącie za torsem, drzwi schroniska na wysokość gracza;
+Osada Kultystów: teren podniesiony pod wzniesieniem na tyłach; Kuźnia Lawy, Grobowce, Turnie, Oaza, Cmentarzysko:
+niewidzialne bryły wokół torów, kości, rusztowań i gruzu rozbite na ciasne pudła (`split`, `low`, `tier`
+w `cluster_boxes`). Nowe głazy i szkielety: grupować tylko z `split`. Do sprawdzenia w grze: nic z tego nie było jeszcze oglądane w Studio.
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z

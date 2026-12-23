@@ -552,8 +552,22 @@ local PLACEMENTS: { Placement } = {
 		at = { x = 560, z = -560 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
 		rot = 148.5, -- the gate towards the end of the village road (500, -462)
 		ground = { samples = { { 0, -25 }, { -40, -10 }, { 40, -10 }, { 0, 7 }, { 0, -50 } }, sink = 0.2 },
-		-- the clearing just under the model's own ground (its edges sink 1.2 under it)
-		pads = { { x = 0, y = 0, rIn = 50, rOut = 72, h = -0.4, material = "Ground" } },
+		-- the clearing just under the model's own ground (its edges sink 1.2 under it), and under the rise of that ground
+		-- towards the barrow at the back (2 .. 6 over the clearing: its meshes do not collide, players waded in the grass)
+		pads = {
+			{ x = 0, y = 0, rIn = 50, rOut = 72, h = -0.4, material = "Ground" },
+			{ x = -26, y = 24, rIn = 7, rOut = 12, h = 1.5, material = "Ground" },
+			{ x = 24, y = 25, rIn = 7, rOut = 12, h = 1.6, material = "Ground" },
+			{ x = -34, y = 54, rIn = 8, rOut = 16, h = 4.6, material = "Ground" },
+			{ x = 40, y = 54, rIn = 8, rOut = 16, h = 3.8, material = "Ground" },
+			{ x = 0, y = 55, rIn = 8, rOut = 14, h = 1.7, material = "Ground" },
+			{ x = -22, y = 40, rIn = 8, rOut = 14, h = 2.9, material = "Ground" },
+			{ x = -46, y = 38, rIn = 14, rOut = 24, h = 3.2, material = "Ground" },
+			{ x = -58, y = 46, rIn = 7, rOut = 14, h = 4.8, material = "Ground" },
+			{ x = 28, y = 40, rIn = 8, rOut = 14, h = 2.1, material = "Ground" },
+			{ x = 46, y = 34, rIn = 12, rOut = 20, h = 2.4, material = "Ground" },
+			{ x = 58, y = 44, rIn = 7, rOut = 14, h = 4.4, material = "Ground" },
+		},
 		clear = 80,
 		persistent = false,
 		-- the village with its hall and ritual circle (the model's own assembly house and altar circle stand for them)
@@ -603,8 +617,9 @@ local PLACEMENTS: { Placement } = {
 		},
 		-- the rise levelled just under the model's own ground (its edges sink 1.2 under it)
 		pads = { { x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" } },
-		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground
-		holes = { { x = 42, y = 33, rx = 5, ry = 8, depth = 5, rect = true } },
+		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground: from 27, a stud into the stairs'
+		-- wedge (a column of ground is 4 wide: from 25 a ditch 4 deep opened before the first step)
+		holes = { { x = 42, y = 35, rx = 5, ry = 8, depth = 5, rect = true } },
 		clear = 84,
 		persistent = false,
 		replacesBuilds = { "manor" },
@@ -1024,11 +1039,14 @@ table.insert(PLACEMENTS, {
 		{ x = 44, y = -22, rIn = 20, rOut = 26, h = -0.2, material = "Snow" },
 		{ x = -44, y = 46, rIn = 22, rOut = 28, h = -0.2, material = "Snow" },
 		{ x = 44, y = 46, rIn = 22, rOut = 28, h = -0.2, material = "Snow" },
+		-- a drift in the nook behind the fallen giant's torso (8 deep, no way out for who climbed over it)
+		{ x = -39.5, y = 17.5, rIn = 4, rOut = 7, h = 2.5, material = "Snow" },
 	},
-	-- the stair's flight (12 steps from -8.4) and the cleft under the bridge (its snowy floor at -16.5)
+	-- the stair's flight (12 steps from -8.4) and the cleft under the bridge (its snowy floor at -16.5; a bank of snow
+	-- up its +x end: whoever falls off the bridge walks out)
 	holes = {
-		{ x = 0, y = -59, rx = 11, ry = 11, depth = 8.8, rect = true },
-		{ x = 0, y = -43, rx = 18, ry = 5, depth = 16.8, rect = true },
+		{ x = 0, y = -59, rx = 11, ry = 11, depth = 8.8, rect = true } :: Types.Hole,
+		{ x = 0, y = -43, rx = 18, ry = 5, depth = 16.8, rect = true, bank = 12 } :: Types.Hole,
 	},
 	persistent = false,
 	-- the road between the plinths (x -8..8), the robes and the torsos over it; the bridge's deck and the stair's
