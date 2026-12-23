@@ -250,7 +250,12 @@ end
 
 Kit.toWorld = WK.toWorld
 Kit.life = WK.life
-Kit.lifeAt = WK.lifeAt
+-- (jaskinie R03: the point knows its Build, so the cave's Blender models can take its particles away with it)
+function Kit.lifeAt(ctx: WK.Ctx, b: Build, kind: string, lx: number, ly: number, lz: number, r: number?)
+	WK.lifeAt(ctx, b, kind, lx, ly, lz, r)
+	local last = ctx.life[#ctx.life] :: any
+	last.build = b.name
+end
 Kit.rect = WK.rect
 Kit.circle = WK.circle
 Kit.line = WK.line
