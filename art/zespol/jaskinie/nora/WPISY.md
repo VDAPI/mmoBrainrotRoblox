@@ -1,0 +1,53 @@
+# jaskinie.nora v2: wpisy do integracji
+
+## Pliki
+- `build.py <view.json>` (bpy) → 28 GLB `cave_den_*`, `feet.json`; `place.py <view.json>` → `place.json`; `light.json`; `montage.py`.
+- `vault_*` (5 modeli) to korzenie stropu zrobione pod konkretną salę z eksportu stropu: stoją w środku sali, `rot` 0, y = 0. **Po każdej
+  zmianie terenu tej mapy**: eksport (`caveview.luau`) → `build.py` → `place.py`. Reszta modeli jest zwykła (początek = podłoga).
+- Skały zestawu mają `paint` (paleta `granat`); `"lod": "fine"`: `litter`, `floorroots`, `ferns`, `antlers`, `fungi_02`, `bed`, głazy
+  i stalagmity zestawu, co drugi `wallroots`.
+
+## Teren: `CaveShapes.byMap.duskwood_den` (zmienione w tej gałęzi)
+- bez mchu z szumu, malowane pasy błota / trawy / skały; wyższe sale 2, 3, 5; 4 nowe nisze poza rdzeniami (kamień księżycowy × 2, gniazdo,
+  szkielet), większa nisza źródła, 6 półek ziemi.
+- **Dziura w stropie Sali Księżyca przeniesiona** ze środka sali nad kamień: `skyhole` (181, −98), r 12. Środek sali jest wolny do walki.
+- **Odświeżyć `tests/fixtures/caveShapes.luau`**: `lune run tools/maps/fixture_caveshapes.luau` (plik spoza briefu, więc nie ruszany). Do tego czasu
+  pada jeden test („matches the frozen shapes”); po odświeżeniu 69/69 (sprawdzone i cofnięte).
+
+## Inne pliki do poprawy przy wstawianiu
+- `Data/Ambience` (punkty dźwięku `duskwood_den`): BEES (25, −49) → (82, 10); wiatr z dziury (134, −70) → (181, −98).
+- `Data/Maps` → `LIGHT.caveDen` i kolory terenu mapy z `light.json` (w granicach testu).
+- `tests/PerfBudgets` `duskwood_den.lowParts` 230: modeli bez `fine` jest 192 siatek (v1: 252); z rudami i ramą wyjścia mieści się
+  w limicie albo tuż nad nim, sprawdzić przy wstawianiu.
+
+## Co zastępuje które buildy (`CaveDress/Den`)
+| Nowe | Zamiast |
+|---|---|
+| vault_threshold / feeding / bear / moon / wet, wallroots, door | Roots_1–4, korzenie-słupy z FeedingPit |
+| camp | HuntersBivouac |
+| beast, wagon, comblet, claws, bed (sala 2) | FeedingPit |
+| nest, taproot, bed (sala 3) | GreatDen, DenBed_1–4, FallenTrunk |
+| moonstone, wolf, beam, phase_01–03, antlers | MoonChamber, MoonTrophies |
+| spring, fungi, ferns | WetDen |
+
+Zostają: RootArch (rama wyjścia), OreVeins, życie (`Kit.life`: krople, nietoperze). `Kit.lifeAt … dustBeam` z MoonChamber przenieść na nowy
+snop (244, −132). **Sekret W22**: stary „frost rune” (trzy przecięte kreski) w
+`src/shared/Logic/CaveDress/Den.luau` ok. linii 362 (`MoonChamber`) znika razem ze starym buildem i nie wolno go przenosić, bo układ kresek
+przypomina historyczną runę Hagal. Nowy, wymyślony znak: **pojedynczy sopel pod wygiętym łukiem**, wyryty na ciemnej stronie kamienia (część
+`rock_d` w `moonstone`). Taki sam znak powinien dostać Kamień Księżycowy w Wilczych Zagajnikach (komentarz w kodzie mówi, że to ten sam motyw);
+to plik innego obszaru, nie ruszany. Drugi sekret: róg myśliwski na
+kamieniu przy źródle (część `bark` w `spring`).
+
+## Kolizje
+- `vault_*`: **bez kolizji** (jedna siatka na całą salę). Pnie przy ścianach dostają niewidzialne walce z pola `posts` w `place.json`
+  (`[x, z, promień]` w studiach gry, wysokość 16).
+- Pełne (Hull/Box): skały, `claws`, `phase_*`, `moonstone`, `wagon`, `nest`, `door` (dwa słupy po bokach, nie Hull całości), `spring`, `camp` (skrzynia, płótno).
+- Bez kolizji: `wolf`, `beam`, `litter`, `floorroots`, `ferns`, `wallroots`, `antlers`, `bed`, `comblet`, kapelusze grzybów, woda, ogień.
+- `beast`: żebra i kręgosłup bez kolizji; **czaszka pełna**: niewidzialny Box ok. 11 × 14 × 9 studów (szer. × dł. × wys.) w punkcie modelu
+  (−18, −1, 3), obrót −24° (przed skalą z `place.json`), kły bez kolizji.
+- `nest`: kolizja z niskiego wału (Box / Hull części `bark`, `bark_l`), sześć wystających pni i skóry (`fur`, `pelt`) bez kolizji.
+- Woda (`water`, `foam`): tag `waterfall` / `foam`; `honey`, `moon_g`, `moon_s`, `gill`: tag `glow`; `fire`: tag ognia.
+
+## Ryzyka
+- `beam` to 3 przezroczyste stożki (0,13): przy słabym sprzęcie zostawić jeden.
+- `wallroots` i korzenie stropu wchodzą w skałę do 3 st.; w grze strop z wokseli jest grubszy o ok. 1–2 st., więc końce schowają się bardziej.

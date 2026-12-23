@@ -55,12 +55,18 @@ local MODELS: { { [string]: Model } } = {
 	require("@self/Models/smugglers") :: any,
 	require("@self/Models/warren") :: any,
 	require("@self/Models/moss") :: any,
+	require("@self/Models/den") :: any, -- R02
+	require("@self/Models/barrow") :: any,
+	require("@self/Models/crypt") :: any,
 }
 
 CaveModels.maps = {
 	meadows_hideout = require("@self/Maps/meadows_hideout") :: any,
 	meadows_burrow = require("@self/Maps/meadows_burrow") :: any,
 	meadows_cave = require("@self/Maps/meadows_cave") :: any,
+	duskwood_den = require("@self/Maps/duskwood_den") :: any, -- R02
+	duskwood_barrow = require("@self/Maps/duskwood_barrow") :: any,
+	duskwood_cave = require("@self/Maps/duskwood_cave") :: any,
 } :: { [string]: Map }
 
 CaveModels.models = {} :: { [string]: Model }

@@ -564,7 +564,11 @@
 
 - **Jaskinie R01** (2026-12-23): modele Kryjówki, Kopca i Mchów czekają na import 4 paczek
   (`art/zespol/jaskinie/do_importu/`) i przegląd w Studio (strony modeli, kolizja, światło, koszt ok. 420–490 siatek na jaskinię).
-  Pomost w Kryjówce nie ma kolizji pokładu (gracz brodzi). Pozostałe jaskinie: rundy R02–R04.
+  Pomost w Kryjówce nie ma kolizji pokładu (gracz brodzi). Pozostałe jaskinie: rundy R03–R04.
+- **Jaskinie R02** (2026-12-23): modele Nory, Kurhanu i Krypty czekają na import 3 paczek (i skał z R01) oraz przegląd w Studio.
+  Płachty i sztandary bez ruchu, wir Studni Dusz się nie obraca. Do importu: ołtarz Kurhanu stoi w wodzie nowej apsydy,
+  Ossuarium i Krypta Rodowa bez półek z czaszkami, snop w Norze pada w środek sali (dziura jest już nad niszą). Stara runa zostaje na
+  Kamieniu Księżycowym w Wilczych Zagajnikach (inny obszar).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona
