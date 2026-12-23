@@ -230,3 +230,148 @@ T.describe("Corner towers", function()
 		end
 	end)
 end)
+
+-- miasto R18 (2026-12-23, art/zespol/miasto/mur-oporowy v3): the terraces' retaining walls
+T.describe("Retaining walls (miasto R18)", function()
+	local function ground(x: number, z: number): number
+		return TownTerrain.heightAt(x, z)
+	end
+	local walls: { [string]: any } = {}
+	local plan = {}
+	for _, w in city.retaining do
+		walls[w.id] = w
+		local len = math.sqrt((w.b[1] - w.a[1]) ^ 2 + (w.b[2] - w.a[2]) ^ 2)
+		if len >= 0.5 then
+			table.insert(plan, { w = w, len = len })
+		end
+	end
+	local builds = Structures.retaining(city, ground)
+	local posts = Structures.retainPosts(city, ground)
+
+	T.it("covers every piece's whole length with its models, none sticking out past it", function()
+		local plain = 0
+		for i, item in plan do
+			local bd = builds[i]
+			if item.w.kind == "cliff" then
+				T.expect(#bd.bp.kits).toBe(0)
+				continue
+			end
+			if #bd.bp.kits == 0 then
+				-- too short for a model: the generator's box over the whole length
+				plain += 1
+				T.expect(item.len < 5).toBe(true)
+				T.expect(bd.bp.pieces[1].size[1] >= item.len).toBe(true)
+				continue
+			end
+			local reach = -item.len / 2
+			for _, slot in bd.bp.kits do
+				local size, kind = string.match(slot.key, "^retain:(%l+)(%u%l+)$")
+				local height = ({ low = 8, mid = 12, high = 18 } :: any)[size]
+				local v = variant(slot.key)
+				local length = (if kind == "Long" then 22 else 9) * slot.s / height
+				local _, body = KitSeat.stretch(slot.x, length, v.span)
+				T.expect(slot.p[1] - body / 2 <= reach + 0.01).toBe(true)
+				T.expect(slot.p[1] - body / 2 >= -item.len / 2 - 0.75).toBe(true)
+				reach = slot.p[1] + body / 2
+				-- the coping on the generator's cap (3 studs over the terrace), the foot on the plan's bottom
+				T.expect(slot.p[2]).toBe(item.w.bottom)
+				T.expect(math.abs(slot.p[2] + slot.s - item.w.top - Structures.RETAIN_CAP) < 0.01).toBe(true)
+			end
+			T.expect(reach >= item.len / 2 - 0.01 and reach <= item.len / 2 + 0.75).toBe(true)
+		end
+		T.expect(plain).toBe(8)
+	end)
+
+	T.it("turns every front to the low side and closes every back with a lining under the coping", function()
+		for i, item in plan do
+			local bd = builds[i]
+			local r = math.rad(bd.at.rot)
+			local nx, nz = -math.sin(r), -math.cos(r)
+			for _, d in { 4, 6 } do
+				local low = ground(bd.at.x + nx * d, bd.at.z + nz * d)
+				T.expect({ item.w.id, low < ground(bd.at.x - nx * d, bd.at.z - nz * d) }).toEqual({ item.w.id, true })
+			end
+			if #bd.bp.kits > 0 then
+				local lining = bd.bp.pieces[#bd.bp.pieces]
+				T.expect({ lining.k, lining.lod, lining.col }).toEqual({ nil, "shell", false })
+				-- behind the front, inside the box and the cap that stand before the import
+				T.expect(lining.p[3] > 0 and lining.p[3] + lining.size[3] / 2 < 1.25).toBe(true)
+				local top = lining.p[2] + lining.size[2] / 2
+				T.expect(top > item.w.top - 0.1 and top < item.w.top + 0.5).toBe(true)
+			end
+		end
+	end)
+
+	T.it("steps walls that meet apart, so that their overlapping faces do not flicker", function()
+		local steps = Structures.retainSteps(city)
+		local met = 0
+		for i, item in plan do
+			local v = item.w
+			if v.kind ~= "cliff" then
+				T.expect(steps[v.id] >= 0 and steps[v.id] <= 3 * Structures.RETAIN_STEP).toBe(true)
+				T.expect(builds[i].at.y).toBe(-steps[v.id])
+				for j = i + 1, #plan do
+					local w = plan[j].w
+					if w.kind ~= "cliff" and v.b[1] == w.a[1] and v.b[2] == w.a[2] then
+						met += 1
+						T.expect({ v.id, w.id, steps[v.id] ~= steps[w.id] }).toEqual({ v.id, w.id, true })
+					end
+				end
+			end
+		end
+		T.expect(met > 60).toBe(true)
+	end)
+
+	T.it("stands posts only in square corners, their bonded sides to the low sides, off the ways", function()
+		T.expect(#posts).toBe(6)
+		T.expect(#builds).toBe(#plan + #posts)
+		for i, p in posts do
+			local bd = builds[#plan + i]
+			T.expect({ bd.at.x, bd.at.z, bd.bp.kits[1].key }).toEqual({ p.x, p.z, "retain:midPost" })
+			local v, w = walls[p.walls[1]], walls[p.walls[2]]
+			local function dir(q: any): (number, number)
+				local dx, dz = q.b[1] - q.a[1], q.b[2] - q.a[2]
+				local len = math.sqrt(dx * dx + dz * dz)
+				return dx / len, dz / len
+			end
+			local ax, az = dir(v)
+			local bx, bz = dir(w)
+			T.expect(math.abs(ax * bx + az * bz) < 0.27).toBe(true)
+			T.expect(p.top).toBe(math.max(v.top, w.top))
+			for _, q in { v, w } do
+				local d = math.min(
+					math.sqrt((q.a[1] - p.x) ^ 2 + (q.a[2] - p.z) ^ 2),
+					math.sqrt((q.b[1] - p.x) ^ 2 + (q.b[2] - p.z) ^ 2)
+				)
+				T.expect(d < 2.6).toBe(true)
+				-- the wall's low side is the post's -Z or -X
+				local qx, qz = dir(q)
+				local mx, mz = (q.a[1] + q.b[1]) / 2, (q.a[2] + q.b[2]) / 2
+				local nx, nz = qz, -qx
+				if ground(mx + nx * 4, mz + nz * 4) > ground(mx - nx * 4, mz - nz * 4) then
+					nx, nz = -nx, -nz
+				end
+				local r = math.rad(p.rot)
+				local front = math.max(-math.sin(r) * nx - math.cos(r) * nz, -math.cos(r) * nx + math.sin(r) * nz)
+				T.expect(front > 0.95).toBe(true)
+			end
+			-- off the roadways, the lamps, the street furniture and the NPCs
+			local half = Structures.POST_HALF * 14 / 12
+			for _, c in TownGeom.rect(p.x, p.z, 2 * half, 2 * half, p.rot) do
+				T.expect(Structures.onWay(city, c[1], c[2])).toBe(false)
+			end
+			local function clear(what: string, x: number, z: number, d: number)
+				T.expect({ what, (x - p.x) ^ 2 + (z - p.z) ^ 2 > d * d }).toEqual({ what, true })
+			end
+			for _, l in city.lamps do
+				clear(l.id, l.x, l.z, half + 1)
+			end
+			for _, f in city.furniture or {} do
+				clear(f.id, f.x, f.z, half + 3)
+			end
+			for id, spot in Town.allNpcSpots() do
+				clear(id, spot.x, spot.z, half + 2)
+			end
+		end
+	end)
+end)

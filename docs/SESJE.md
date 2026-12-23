@@ -18307,3 +18307,10 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   ciosy `target = "self"` (Wir ostrzy, pierścienie, Uderzenie skrzydeł, Tąpnięcie) nigdy nie padały (`Boss.targetsFor`
   zwracało `{ nil }`), teraz `BossMechanics.aimPoints`. Walki są przez to trudniejsze, zgodnie z modelem balansu.
 - `Monster.haste` (osobno od `speedFactor`), `Monster.arenaFighters` (boss lochu nie wraca z pełnym HP, póki ktoś walczy).
+
+## 2026-12-23 miasto R18: mury oporowe
+- Sztuka `art/zespol/miasto/mur-oporowy/` (`build.py`, GLB v3, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`retain`).
+- `Logic/TownGen/Structures`: `retainSlot`, `retainPosts`, `retainSteps`, `onWay`, `retaining`. Reszta miasta bez zmian.
+- Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R18.txt`); do importu stoją bryły generatora. Testy:
+  `townwall.spec`. Bez Studio.

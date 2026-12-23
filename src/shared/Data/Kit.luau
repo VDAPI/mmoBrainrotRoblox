@@ -276,6 +276,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"tree:",
 	"under:",
 	"wall:",
+	"retain:", -- miasto R18: a terrace's retaining wall and its corner post (the generator's plain box)
 	"prop:woodBridge",
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
@@ -329,6 +330,31 @@ local function wallPiece(model: string, weight: number): Variant
 	local out = piece(model)
 	out.fallback = piece("city_wall_02")
 	return out
+end
+
+-- 2026-12-23 (miasto R18, art/zespol/miasto/mur-oporowy v3): a terrace's retaining wall `height` studs high over its
+-- z 0 (1.5 more under it), stretched to its length (Logic/TownGen/Structures retaining; the slot's scale is its height
+-- with the coping); `anchor` the wall's axis off its box's middle. Its front (Blender -Y) is the template's +Z: a half
+-- turn puts it on the slot's -Z, the low side. The generator's boxes stand until it is imported. A corner post stands
+-- 0.08 over the coping and is never stretched.
+local function retain(model: string, height: number, anchor: number, post: boolean?): Entry
+	local box = height + (if post then 1.58 else 1.5)
+	return {
+		fit = "height",
+		size = box / height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 1.5 / box,
+				span = if post then nil else 1,
+				anchor = { 0, anchor },
+			},
+		},
+	}
 end
 
 -- 2026-12-18 (miasto R10, art/zespol/miasto/zapelniacze v3): the city's little scenes in gardens, yards and the
@@ -795,6 +821,16 @@ Kit.slots = {
 		size = 1.22,
 		city = { wallPiece("city_wall_03", 1) },
 	},
+	-- 2026-12-23 (miasto R18): the terraces' retaining walls by height (8, 12, 18) and length (22, 9), with the posts
+	-- of their square corners (Logic/TownGen/Structures retainSlot, retainPosts; all six are of the middle height today,
+	-- a post of another height would keep the generator's box: its models wait in the art folder)
+	["retain:lowLong"] = retain("city_retain_low_01", 8, -0.229),
+	["retain:lowShort"] = retain("city_retain_low_02", 8, -0.22),
+	["retain:midLong"] = retain("city_retain_mid_01", 12, -0.34),
+	["retain:midShort"] = retain("city_retain_mid_02", 12, -0.229),
+	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
+	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
+	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/baszty v3, owner 100/100): the corner towers in turn along the wall
 	-- (Logic/TownGen/Structures tower), the round one (v3_a, 47.84 high with its rocks 2.39 under its z 0) and the
 	-- square one with the timber gallery (v3_b, 36.76, 2.36 under), each 1:1 on level ground (the slot 25.3 high,

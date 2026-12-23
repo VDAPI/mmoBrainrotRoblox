@@ -8433,3 +8433,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   głąb, 0,8 za środkiem. Z podpowiedzi krytyka (koło 2,1 cofnięte o 1,0) przód koła wychodził 1,1 studa przed pierś i twarz.
 - 2026-12-23 postac Aura Cienia: plama pod nogami żyje 7 s (4 naraz, krycie jednej 0,45) i ma `keep`: łączna ciemność
   0,64–0,72 zamiast skoków 0,38–0,92, a na niskiej jakości 0–0,9.
+- 2026-12-23 miasto R18 mury oporowe (właściciel: 100): 124 ze 132 odcinków to modele `retain:*` (wysokość do 9 / do 14 / wyżej,
+  długość 22 / 9, rozciąganie 0,6-1,6; dwa za długie mają po dwa sloty), 8 krótszych niż 5 studów zostaje pudłem w kolorze
+  modeli. Slot sięga 0,5 nad `top` planu (jak dotychczasowy gzyms, ok. 3 nad tarasem). Modele nie mają tyłu, więc za każdym
+  stoi kamienna okładzina generatora. Kolizja: pudło generatora (`retain:` w `Kit.KEEP_PIECES`), bez przypór.
+- 2026-12-23 miasto R18 zakładki murów: stykające się odcinki cofają się i obniżają o różne wielokrotności 0,04 studa
+  (`Structures.retainSteps`), żeby ich lica i gzymsy nie leżały w jednej płaszczyźnie (migotanie).
+- 2026-12-23 miasto R18 słupki: 6 naroży 75-105 stopni (`Structures.retainPosts`); przy wylocie rampy słupek odsuwa się o 0,65
+  od jezdni; naroże w schodach placu (rw131/rw132) bez słupka. W planie są tylko średnie, więc tylko taki model idzie do importu.

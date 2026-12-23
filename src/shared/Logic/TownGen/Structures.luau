@@ -6,6 +6,7 @@ local Blueprint = require("./Blueprint")
 local KitSeat = require("../KitSeat")
 local Palette = require("./Palette")
 local Parts = require("./Parts")
+local TownGeom = require("../TownGeom")
 local WorldLayout = require("../../Data/WorldLayout")
 
 type BP = Blueprint.Blueprint
@@ -777,20 +778,217 @@ function Structures.walls(city: any, ground: Ground): { Build }
 	return out
 end
 
--- Retaining walls, castle cliffs and ramp side walls from the plan (Data/Town retaining).
+-- miasto R18 (2026-12-23, art/zespol/miasto/mur-oporowy v3): the terraces' retaining walls and the ramps' side walls are
+-- kit slots "retain:<size><Long|Short>" (Data/Kit) stretched to the piece's length, by the piece's height (up to 9, up to
+-- 14, over it) and its length in model studs (the models are 22 and 9 long). The slot is as high as the generator's
+-- piece with its cap (RETAIN_CAP over `top`: the plan's `top` is already the parapet 2.5 over the terrace), its front to
+-- local -Z, the low side. A piece too long for one model gets two slots; one too short (the model would stick out past
+-- its ends) keeps the generator's box in the models' stone. The box is the collision either way ("retain:" is in
+-- Kit.KEEP_PIECES).
+Structures.RETAIN_CAP = 0.5
+Structures.RETAIN_LONG = 22
+Structures.RETAIN_SHORT = 9
+Structures.RETAIN_SLACK = 0.25 -- model studs the shortest model may stick out past a piece's ends in all
+Structures.RETAIN_SPLIT = 14 -- model studs from which the long model is nearer than the short one
+Structures.RETAIN_SIZES = table.freeze({
+	{ key = "low", height = 8, upTo = 9 },
+	{ key = "mid", height = 12, upTo = 14 },
+	{ key = "high", height = 18, upTo = math.huge },
+}) :: { { key: string, height: number, upTo: number } }
+local RETAIN_STONE: Swatch = { c = "#75726D", m = "Slate" }
+
+local function retainSize(h: number): { key: string, height: number, upTo: number }
+	for _, size in Structures.RETAIN_SIZES do
+		if h <= size.upTo then
+			return size
+		end
+	end
+	return Structures.RETAIN_SIZES[#Structures.RETAIN_SIZES]
+end
+
+-- The slot key of a retaining wall `h` high and `L` long and how many slots share its length (0: too short, no model).
+function Structures.retainSlot(h: number, L: number): (string, number)
+	local size = retainSize(h)
+	local length = L * size.height / (h + Structures.RETAIN_CAP)
+	if length < Structures.RETAIN_SHORT * KitSeat.STRETCH_MIN - Structures.RETAIN_SLACK then
+		return "", 0
+	end
+	local long = length >= Structures.RETAIN_SPLIT
+	local most = Structures.RETAIN_LONG * KitSeat.STRETCH_MAX
+	return `retain:{size.key}{if long then "Long" else "Short"}`, math.max(1, math.ceil(length / most))
+end
+
+-- The unit vector along a retaining wall whose piece's local -Z faces its low side, and that side's normal.
+local function retainFacing(w: any, ground: Ground): (number, number, number, number)
+	local ax, az, bx, bz = w.a[1], w.a[2], w.b[1], w.b[2]
+	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+	local ux, uz = (bx - ax) / len, (bz - az) / len
+	local mx, mz = (ax + bx) / 2, (az + bz) / 2
+	if ground(mx + uz * 4, mz - ux * 4) > ground(mx - uz * 4, mz + ux * 4) then
+		ux, uz = -ux, -uz
+	end
+	return ux, uz, uz, -ux
+end
+
+-- miasto R18: the corners of the retaining walls: two pieces about square to each other whose ends meet. A post stands
+-- on the crossing of their axes, as high as the taller of the two, its bonded sides (local -Z and -X) to the walls' low
+-- sides. None on a street, a ramp or a bridge (past the walls themselves), before a door, or over a taller post.
+export type RetainPost = { x: number, z: number, rot: number, top: number, bottom: number, walls: { string } }
+Structures.POST_REACH = 2.5 -- a wall's end from the crossing
+Structures.POST_SQUARE = 0.26 -- cosine of the angle between the two (about 75..105 degrees)
+Structures.POST_HALF = 1.55 -- half the post's shaft at scale 1
+Structures.POST_DOOR = 6
+Structures.POST_NUDGE = 0.65
+function Structures.retainPosts(city: any, ground: Ground): { RetainPost }
+	local found: { RetainPost } = {}
+	local walls = {}
+	for _, w in city.retaining do
+		if w.kind ~= "cliff" then
+			table.insert(walls, w)
+		end
+	end
+	for i, v in walls do
+		local ux, uz, vnx, vnz = retainFacing(v, ground)
+		for j = i + 1, #walls do
+			local w = walls[j]
+			local tx, tz, wnx, wnz = retainFacing(w, ground)
+			local den = ux * tz - uz * tx
+			if math.abs(ux * tx + uz * tz) > Structures.POST_SQUARE then
+				continue
+			end
+			local s = ((w.a[1] - v.a[1]) * tz - (w.a[2] - v.a[2]) * tx) / den
+			local x, z = v.a[1] + ux * s, v.a[2] + uz * s
+			local function reach(p: any): number
+				return math.min(
+					math.sqrt((p.a[1] - x) ^ 2 + (p.a[2] - z) ^ 2),
+					math.sqrt((p.b[1] - x) ^ 2 + (p.b[2] - z) ^ 2)
+				)
+			end
+			if reach(v) > Structures.POST_REACH or reach(w) > Structures.POST_REACH then
+				continue
+			end
+			-- local +X against one low side so that +Z (= +X turned a quarter) is against the other
+			local rot = if vnz * wnx - vnx * wnz < 0 then rotOf(-vnx, -vnz) else rotOf(-wnx, -wnz)
+			local tall = if w.top > v.top then w else v
+			table.insert(
+				found,
+				{ x = x, z = z, rot = rot, top = tall.top, bottom = tall.bottom, walls = { v.id, w.id } }
+			)
+		end
+	end
+	table.sort(found, function(p, q)
+		if p.top ~= q.top then
+			return p.top > q.top
+		end
+		return if p.x ~= q.x then p.x < q.x else p.z < q.z
+	end)
+	local out: { RetainPost } = {}
+	for _, p in found do
+		local h = p.top - p.bottom
+		local half = Structures.POST_HALF * (h + Structures.RETAIN_CAP) / retainSize(h).height
+		local ok = true
+		for _, q in out do
+			if (p.x - q.x) ^ 2 + (p.z - q.z) ^ 2 < (2 * half) ^ 2 then
+				ok = false
+			end
+		end
+		for _, lot in city.lots do
+			local dx, dz = TownGeom.door(lot.x, lot.z, lot.d, lot.rot)
+			ok = ok and (dx - p.x) ^ 2 + (dz - p.z) ^ 2 > Structures.POST_DOOR ^ 2
+		end
+		for _, sp in city.specials do
+			local dx, dz = TownGeom.door(sp.x, sp.z, sp.d, sp.rot)
+			ok = ok and (dx - p.x) ^ 2 + (dz - p.z) ^ 2 > Structures.POST_DOOR ^ 2
+		end
+		if not ok then
+			continue
+		end
+		-- at a ramp's mouth the post moves a little off the roadway (its walls stand on the very edge)
+		local r = math.rad(p.rot)
+		local cos, sin = math.cos(r), math.sin(r)
+		local nudge = Structures.POST_NUDGE
+		for _, d in { { 0, 0 }, { nudge, 0 }, { -nudge, 0 }, { 0, nudge }, { 0, -nudge } } do
+			local clear = true
+			for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+				local lx, lz = d[1] + c[1] * half, d[2] + c[2] * half
+				clear = clear and not Structures.onWay(city, p.x + lx * cos + lz * sin, p.z - lx * sin + lz * cos)
+			end
+			if clear then
+				p.x, p.z = p.x + d[1] * cos + d[2] * sin, p.z - d[1] * sin + d[2] * cos
+				table.insert(out, p)
+				break
+			end
+		end
+	end
+	return out
+end
+
+-- Is (x, z) on the roadway of a street or a ramp, or on a bridge?
+function Structures.onWay(city: any, x: number, z: number): boolean
+	for _, street in city.streets do
+		if TownGeom.lineDist(street.pts, x, z) < street.w / 2 then
+			return true
+		end
+	end
+	for _, ramp in city.terrain.ramps do
+		if TownGeom.lineDist(ramp.pts, x, z) < ramp.w / 2 then
+			return true
+		end
+	end
+	for _, b in city.bridges do
+		if TownGeom.inPoly(TownGeom.rect(b.x, b.z, b.w, b.len, b.rot), x, z) then
+			return true
+		end
+	end
+	return false
+end
+
+-- How far each retaining wall (by id) steps back from its low side and down, in studs: neighbours overlap by 1.2 studs
+-- with the same faces and copings, so no two walls that meet share a step (else their planes would flicker).
+Structures.RETAIN_STEP = 0.04
+function Structures.retainSteps(city: any): { [string]: number }
+	local steps: { [string]: number } = {}
+	local before: { any } = {}
+	for _, w in city.retaining do
+		if w.kind == "cliff" then
+			continue
+		end
+		local taken: { [number]: boolean } = {}
+		for _, v in before do
+			for _, pair in { { v, w }, { w, v } } do
+				local seg = pair[1]
+				for _, e in { pair[2].a, pair[2].b } do
+					if TownGeom.segDist(seg.a[1], seg.a[2], seg.b[1], seg.b[2], e[1], e[2]) < 1.3 then
+						taken[steps[v.id]] = true
+					end
+				end
+			end
+		end
+		local step = 0
+		while taken[step] do
+			step += 1
+		end
+		steps[w.id] = step
+		table.insert(before, w)
+	end
+	for id, step in steps do
+		steps[id] = step * Structures.RETAIN_STEP
+	end
+	return steps
+end
+
+-- Retaining walls, castle cliffs and ramp side walls from the plan (Data/Town retaining), then the walls' corner posts.
 function Structures.retaining(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
+	local steps = Structures.retainSteps(city)
 	for _, w in city.retaining do
 		local ax, az, bx, bz = w.a[1], w.a[2], w.b[1], w.b[2]
 		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 		if len >= 0.5 then
-			local ux, uz = (bx - ax) / len, (bz - az) / len
 			local mx, mz = (ax + bx) / 2, (az + bz) / 2
 			-- local -Z must face the low side
-			local nx, nz = uz, -ux
-			if ground(mx + nx * 4, mz + nz * 4) > ground(mx - nx * 4, mz - nz * 4) then
-				ux, uz = -ux, -uz
-			end
+			local ux, uz, nx, nz = retainFacing(w, ground)
+			local back = steps[w.id] or 0
 			local bp = Blueprint.new(hash(mx, mz))
 			local h = w.top - w.bottom
 			local L = len + 1.2
@@ -813,35 +1011,90 @@ function Structures.retaining(city: any, ground: Ground): { Build }
 					)
 				end
 			else
-				bp:box(L, h, 2.5, 0, (w.top + w.bottom) / 2, 0, o(WALL_STONE, "shell", { q = true }))
-				bp:box(L + 0.3, 0.5, 3.1, 0, w.top + 0.25, 0, o(WALL_CAP))
-				if h > 7 then
-					for i = 1, math.floor(L / 8) do
-						local x = -L / 2 + i * L / (math.floor(L / 8) + 1)
-						bp:add("wedge", 1.8, h - 3, 2, x, w.bottom + (h - 3) / 2, -2.25, 0, 0, 0, o(WALL_STONE))
+				local key, parts = Structures.retainSlot(h, L)
+				local modelled = parts > 0
+				local run = L / math.max(parts, 1)
+				for k = 1, math.max(parts, 1) do
+					local x0 = (k - 0.5) * run - L / 2
+					local cap = if parts > 1 then run else L + 0.3
+					if modelled then
+						local s = h + Structures.RETAIN_CAP
+						bp:beginKit(key, x0, w.bottom, 0, s, "shell", run)
 					end
-				end
-				if bp.rng:chance(0.35) then
-					local iv = Palette.pick(bp.rng, Palette.moss)
-					local ih = bp.rng:float(2, math.max(2.5, h * 0.6))
 					bp:box(
-						bp.rng:float(2, 5),
-						ih,
-						0.3,
-						bp.rng:float(-L / 3, L / 3),
-						w.top - ih / 2,
-						-1.4,
-						o(iv, "fine")
+						run,
+						h,
+						2.5,
+						x0,
+						(w.top + w.bottom) / 2,
+						0,
+						o(if modelled then WALL_STONE else RETAIN_STONE, "shell", { q = true })
+					)
+					bp:box(cap, 0.5, 3.1, x0, w.top + 0.25, 0, o(if modelled then WALL_CAP else RETAIN_STONE))
+					if h > 7 then
+						local n = math.floor(run / 8)
+						for i = 1, n do
+							local x = x0 - run / 2 + i * run / (n + 1)
+							bp:add("wedge", 1.8, h - 3, 2, x, w.bottom + (h - 3) / 2, -2.25, 0, 0, 0, o(WALL_STONE))
+						end
+					end
+					-- the generator's flat ivy only stands in for the model's own
+					if modelled and bp.rng:chance(0.35) then
+						local iv = Palette.pick(bp.rng, Palette.moss)
+						local ih = bp.rng:float(2, math.max(2.5, h * 0.6))
+						bp:box(
+							bp.rng:float(2, 5),
+							ih,
+							0.3,
+							x0 + bp.rng:float(-run / 3, run / 3),
+							w.top - ih / 2,
+							-1.4,
+							o(iv, "fine")
+						)
+					end
+					bp:endKit()
+				end
+				if modelled then
+					-- the models have no back (art WPISY) and the parapet stands 2.5 over the terrace: a stone lining
+					-- behind them up to their coping's underside, inside the generator's box and cap before the import
+					local scale = (h + Structures.RETAIN_CAP) / retainSize(h).height
+					local top = w.top + Structures.RETAIN_CAP - 0.45 * scale
+					local depth = math.min(1.2, 1.25 * scale - 0.05)
+					bp:box(
+						L - 0.1,
+						top - w.bottom,
+						depth - 0.4,
+						0,
+						(top + w.bottom) / 2,
+						(depth + 0.4) / 2,
+						o(RETAIN_STONE, "shell", { q = false, col = false })
 					)
 				end
 			end
 			table.insert(out, {
 				name = "Retaining",
 				bp = bp,
-				at = { x = mx, y = 0, z = mz, rot = rotOf(ux, uz) },
+				at = { x = mx - nx * back, y = -back, z = mz - nz * back, rot = rotOf(ux, uz) },
 				tag = "retaining",
 			})
 		end
+	end
+	for _, p in Structures.retainPosts(city, ground) do
+		local bp = Blueprint.new(hash(p.x, p.z))
+		local h = p.top - p.bottom
+		local size = retainSize(h)
+		local s = h + Structures.RETAIN_CAP
+		local side = 2 * Structures.POST_HALF * s / size.height
+		bp:beginKit(`retain:{size.key}Post`, 0, p.bottom, 0, s, "shell")
+		bp:box(side, h, side, 0, (p.top + p.bottom) / 2, 0, o(WALL_STONE, "shell", { q = true }))
+		bp:box(side + 0.4, 0.55, side + 0.4, 0, p.top + 0.275, 0, o(WALL_CAP))
+		bp:endKit()
+		table.insert(out, {
+			name = "RetainPost",
+			bp = bp,
+			at = { x = p.x, y = 0, z = p.z, rot = p.rot },
+			tag = "retaining",
+		})
 	end
 	return out
 end
