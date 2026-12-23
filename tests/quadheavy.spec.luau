@@ -212,6 +212,8 @@ local IMPACTS: { [string]: { { name: string, hit: number, feet: { string }, high
 	},
 }
 local MODEL_OF = { bear = "brownBear", boar = "boar", mammoth = "iceMammoth" }
+-- the walking bear in the game since 2026-11-01: its deaths (2026-12-23) are laid out on this skeleton
+local DEATH_DUMP: { [string]: string } = { bear = "brownBear_v3" }
 
 T.describe("Heavy quadrupeds: what the model shows", function()
 	for styleId, impacts in IMPACTS do
@@ -257,7 +259,8 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 	end
 
 	for styleId, model in MODEL_OF do
-		local skel = assert((QuadRigFk.skeleton(model)), model)
+		local living = assert((QuadRigFk.skeleton(model)), model)
+		local dying = assert((QuadRigFk.skeleton(model, nil, DEATH_DUMP[styleId])), model)
 		local style = assert(QuadStyles.get(styleId))
 		local names: { string } = {}
 		for name in style.actions do
@@ -267,6 +270,7 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 		for _, name in names do
 			T.it(`{styleId} {name}: no NaN, nothing through the ground, no pop where it starts or ends`, function()
 				local action = style.actions[name]
+				local skel = if string.sub(name, 1, 5) == "death" then dying else living
 				local hit = windupOf(style, name)
 				local inst = assert(QuadMotion.new(skel, styleId, 6))
 				local look = { 0, 0, -5 * skel.L }
