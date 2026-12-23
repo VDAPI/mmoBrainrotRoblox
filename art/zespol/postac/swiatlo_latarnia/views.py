@@ -3,6 +3,7 @@ zespol/postac/swiatla-v1 until it is on main; --tools DIR points at it).
 
     bpy-python -I views.py --glb LANTERN.glb --ver v2 --out DIR [--outfit OUTFIT.glb] [--only widoki,postac,gracz]
                            [--at -2.2,2.45,1.2] [--yaw -15] [--tag NAME]
+    ... --only odstep --outfits A.glb,B.glb,... [--follow 0.9] [--tilt 24]
 """
 import math
 import os
@@ -21,6 +22,7 @@ exec(compile(src[:src.rindex("\ndef main()")], R["__file__"], "exec"), R)
 VER, OUT = opt["--ver"], opt["--out"]
 AT = [float(v) for v in opt.get("--at", "-2.2,2.45,1.2").split(",")]
 YAW = float(opt.get("--yaw", -15))
+FOLLOW = float(opt.get("--follow", 0.9))
 TMP = f"/tmp/lat/tmp_{VER}{opt.get('--tag', '')}"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -51,7 +53,7 @@ def scene(sky, res):
     """The light renderer's scene (night = direction C), kept here: that one still changes."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.render.threads_mode, sc.render.threads = "FIXED", 2
+    sc.render.threads_mode, sc.render.threads = "FIXED", 1
     sc.cycles.use_denoising, sc.cycles.transparent_max_bounces, sc.cycles.max_bounces = True, 24, 4
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.view_settings.view_transform = "Standard"
@@ -260,38 +262,100 @@ def gracz():
     out.save(f"{OUT}/{VER}_kamera_gracza{opt.get('--tag', '')}.png")
 
 
+RUN_POSES = {
+    # degrees about the figure's own axes: x + = a hanging limb swings back, a trunk leans forward; z = a twist
+    "spoczynek": {},
+    "bieg, lewa reka z tylu": {"UpperTorso": (12, 12), "LeftUpperArm": (48, 0), "LeftLowerArm": (-75, 0), "RightUpperArm": (-45, 0),
+                               "RightLowerArm": (-85, 0), "LeftUpperLeg": (-55, 0), "LeftLowerLeg": (60, 0), "RightUpperLeg": (32, 0),
+                               "RightLowerLeg": (35, 0)},
+    "bieg, lewa reka z przodu": {"UpperTorso": (12, -12), "RightUpperArm": (48, 0), "RightLowerArm": (-75, 0), "LeftUpperArm": (-45, 0),
+                                 "LeftLowerArm": (-85, 0), "RightUpperLeg": (-55, 0), "RightLowerLeg": (60, 0), "LeftUpperLeg": (32, 0),
+                                 "LeftLowerLeg": (35, 0)},
+}
+LOOSE = ("Cape", "Cape1", "ScarfTailL", "ScarfTailR", "TurbanTailL", "HoodTail", "Lantern")  # stream back in a run
+
+
+def set_pose(arm, pose, stream):
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    turns = dict(pose)
+    if stream:
+        turns.update({n: (stream, 0) for n in LOOSE if n in arm.pose.bones})
+    for name, (x, z) in turns.items():
+        rest = arm.data.bones[name].matrix_local.to_3x3()
+        turn = rest.inverted() @ (Matrix.Rotation(math.radians(z), 3, "Z") @ Matrix.Rotation(math.radians(x), 3, "X")) @ rest
+        arm.pose.bones[name].matrix_basis = turn.to_4x4()
+    bpy.context.view_layer.update()
+
+
+def hangs(vx=0.0, vz=0.0):
+    """Every extreme of Logic/LightMotion.at for light_latarnia (bob 0.14, angle 5, follow 0.9, tilt 24) at this speed, a share
+    of the full run in the character's own frame (z back)."""
+    x, y, z = AT
+    yaw, tilt = math.radians(YAW), math.radians(float(opt.get("--tilt", 24)))
+    lx, lz = vx * math.cos(yaw) - vz * math.sin(yaw), vx * math.sin(yaw) + vz * math.cos(yaw)
+    to_game = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    for bob in (-0.14, 0, 0.14):
+        for roll in (-5, 0, 5):
+            for pitch in (-2.25, 0, 2.25):
+                p = (x - vx * FOLLOW, y + bob, z - vz * FOLLOW, math.radians(pitch) + lz * tilt, yaw, math.radians(roll) - lx * tilt)
+                yield R["AXES"] @ R["pose"](p) @ to_game
+
+
 def odstep():
-    """The nearest the lantern comes to an outfit at rest, over its whole swing (no movement of the player)."""
+    """The nearest the lantern comes to each outfit over its whole swing: at rest, and in both halves of a run stride with
+    the capes and tails hanging (0) or streaming (30 deg), the player running ahead, sideways (shift lock) or back."""
     import json
+    import numpy as np
     from mathutils.bvhtree import BVHTree
+    moves = {"stoi": (0, 0), "bieg w przod": (0, -1), "bokiem w lewo": (-1, 0), "bokiem w prawo": (1, 0), "tylem": (0, 1)}
     rep = {}
     for path in opt["--outfits"].split(","):
         R["fb"].clear()
-        bpy.ops.import_scene.gltf(filepath=path)
-        dg = bpy.context.evaluated_depsgraph_get()
-        vs, fs = [], []
-        for o in bpy.data.objects:
-            if o.type == "MESH" and not o.name.startswith("Icosphere"):
-                me = o.evaluated_get(dg).to_mesh()
-                n = len(vs)
-                vs += [o.matrix_world @ v.co for v in me.vertices]
-                fs += [tuple(n + i for i in f.vertices) for f in me.polygons]
-        tree = BVHTree.FromPolygons(vs, fs)
-        at = place()
-        low, where = 9.0, None
+        lamp_v, lamp_f = [], []
         for o in lantern(Matrix.Identity(4)):
-            for v in o.data.vertices:
-                for bob in (-0.14, 0.14):
-                    for roll in (-5, 0, 5):
-                        for pitch in (-2.25, 2.25):
-                            q = (at.translation + Vector((0, 0, bob))) + (Matrix.Rotation(math.radians(-YAW), 3, "Z")
-                                 @ Matrix.Rotation(math.radians(pitch), 3, "X") @ Matrix.Rotation(math.radians(roll), 3, "Y")) @ v.co
-                            d = tree.find_nearest(q)[3]
-                            if d < low:
-                                low, where = d, [round(c, 2) for c in q]
-        rep[os.path.basename(path)] = {"odstep_studow": round(low, 3), "gdzie": where}
-    print("odstep", json.dumps(rep), flush=True)
-    json.dump(rep, open(f"{TMP}/odstep.json", "w"), indent=1)
+            n = len(lamp_v)
+            lamp_v += [v.co.copy() for v in o.data.vertices]
+            lamp_f += [tuple(n + i for i in f.vertices) for f in o.data.polygons]
+        ltree = BVHTree.FromPolygons(lamp_v, lamp_f)
+        R["fb"].clear()
+        bpy.ops.import_scene.gltf(filepath=path)
+        arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+        row = {m: (9.0, None) for m in moves}
+        for name, pose in RUN_POSES.items():
+            for stream in ((0,) if not pose else (0, 30)):
+                set_pose(arm, pose, stream)
+                dg = bpy.context.evaluated_depsgraph_get()
+                vs, fs = [], []
+                for o in bpy.data.objects:
+                    if o.type == "MESH" and not o.name.startswith("Icosphere"):
+                        me = o.evaluated_get(dg).to_mesh()
+                        n = len(vs)
+                        vs += [o.matrix_world @ v.co for v in me.vertices]
+                        fs += [tuple(n + i for i in f.vertices) for f in me.polygons]
+                tree = BVHTree.FromPolygons(vs, fs)
+                pts = np.array(vs)
+                for move, v in moves.items():
+                    if (move == "stoi") != (not pose):
+                        continue
+                    for m in hangs(*v):
+                        near = [(tree.find_nearest(m @ q)[3], m @ q) for q in lamp_v]
+                        d, q = min(near, key=lambda e: e[0])
+                        # and the outfit's own points against the lantern's big flat faces
+                        c = m @ Vector((0, 0, -0.55))
+                        close = pts[np.linalg.norm(pts - np.array(c), axis=1) < 0.72 + d]
+                        back = m.inverted()
+                        for o_ in close:
+                            e = ltree.find_nearest(back @ Vector(o_))[3]
+                            if e < d:
+                                d, q = e, Vector(o_)
+                        if tree.overlap(BVHTree.FromPolygons([m @ w for w in lamp_v], lamp_f)):
+                            d = 0.0
+                        if d < row[move][0]:
+                            row[move] = (d, [name, stream, [round(w, 2) for w in q]])
+        rep[os.path.basename(path)[:-4]] = {m: {"odstep": round(d, 3), "przy": w} for m, (d, w) in row.items()}
+        print("odstep", os.path.basename(path), {m: round(d, 3) for m, (d, _) in row.items()}, flush=True)
+    json.dump(rep, open(f"{OUT}/{VER}_odstepy{opt.get('--tag', '')}.json", "w"), indent=1, ensure_ascii=False)
 
 
 def zakon():

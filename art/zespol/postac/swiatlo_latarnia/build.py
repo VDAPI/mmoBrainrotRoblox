@@ -1,6 +1,6 @@
 """The Guide's Lantern (postac.swiatlo_latarnia, worn light light_latarnia): geometry, baked atlas, GLB, measures.
 
-    bpy-python -I build.py --variant v1a|v1b|v2 --out DIR
+    bpy-python -I build.py --variant v5 --out DIR   (older variants: their shapes, painted as v5; as they were in git)
 
 Origin = the hook (top of the hanging ring), Z up, the front to -Y; markers __ref / __up / __fwd (Util/MarkerFrame).
 Meshes, each one MeshPart in the game:
@@ -126,6 +126,21 @@ def flame(z0, height, r, n=8):
     k = m.loft(rings, 0, (True, False), True)
     base = len(m.v) - n
     m.add([(0.03, 0.01, z0 + height)], [])
+    m.f += [(base + i, base + (i + 1) % n, len(m.v) - 1) for i in range(n)]
+    m.m += [0] * n
+    m.s += [True] * n
+    return m
+
+
+def soft_flame(z0, height, r, n=12):
+    """v5: a slim smooth tongue whose tip bends over; it leans to the diagonal, so all four sides see the bend."""
+    m = Mesh()
+    prof = ((0.0, 0.46), (0.05, 0.74), (0.13, 0.93), (0.24, 1.0), (0.37, 0.93), (0.52, 0.71), (0.68, 0.44), (0.84, 0.2))
+    bend = lambda u: -0.022 * math.sin(u * math.pi * 0.95) + 0.062 * max(0.0, u - 0.42) ** 1.5 / 0.58 ** 1.5
+    rings = [disc(r * w, z0 + u * height, n, bend(u), -bend(u)) for u, w in prof]
+    m.loft(rings, 0, (True, False), True)
+    base = len(m.v) - n
+    m.add([(bend(1), -bend(1), z0 + height)], [])
     m.f += [(base + i, base + (i + 1) % n, len(m.v) - 1) for i in range(n)]
     m.m += [0] * n
     m.s += [True] * n
@@ -304,7 +319,15 @@ def chapel_b(p):
             mid_z = zb + 0.24
             n_, zm, h_ = 13, zb + 0.23, 0.2
             tear = [(math.sin(a), -math.cos(a)) for a in (math.tau * j / n_ for j in range(n_))]
-            if p.get("dark"):  # a glow drawn out upwards, like the flame it is of
+            if p.get("halo"):  # v5: a smooth drop of light, 24 sides
+                hw, z0_, hh = p["halo"]
+                drop = []
+                for j in range(24):
+                    a = math.tau * j / 24
+                    up = (1 - math.cos(a)) / 2
+                    drop.append((hw * math.sin(a) * (1.08 - .42 * up ** 1.6), zb + z0_ + hh * up))
+                blaze.add([q(x, y + .045, z) for x, z in drop], [tuple(range(23, -1, -1))])
+            elif p.get("dark"):  # a glow drawn out upwards, like the flame it is of
                 blaze.add([q(x * w * (.8 - .12 * max(0, z)), y + .045, zm + z * h_ * (1.32 if z > 0 else .95)) for x, z in tear],
                           [tuple(range(n_ - 1, -1, -1))])
             else:
@@ -332,6 +355,12 @@ def chapel_b(p):
             x0, z0 = rnd.uniform(-w * .8, w * .5), rnd.uniform(zb + .06, p["spring"] - .04)
             a, ln = rnd.uniform(0.5, 1.1), rnd.uniform(.06, .13)
             dx, dz = math.cos(a) * ln, math.sin(a) * ln
+            if p.get("halo"):  # v5: longer and broader, a lens instead of a sliver
+                dx, dz, t_ = dx * 1.15, dz * 1.15, .0046
+                nx, nz = -math.sin(a) * t_, math.cos(a) * t_
+                k.add([q(x0, y - .004, z0), q(x0 + dx * .4 - nx, y - .004, z0 + dz * .4 - nz), q(x0 + dx, y - .004, z0 + dz),
+                       q(x0 + dx * .4 + nx, y - .004, z0 + dz * .4 + nz)], [(0, 1, 2, 3)], SCRATCH)
+                continue
             k.add([q(x0, y - .004, z0), q(x0 + dx * .5 + .006, y - .004, z0 + dz * .5 - .004), q(x0 + dx, y - .004, z0 + dz)],
                   [(0, 1, 2)], SCRATCH)
     ember.loft([square(b - .05, zb + .004), square(b - .06, zb + .006)], 0, (False, True))
@@ -339,7 +368,10 @@ def chapel_b(p):
     if p["shell"]:
         shell(k, Matrix.Translation((0, -b - 0.045, zb - 0.036)), p["shell"], BRASS)
         shell(k, side(2) @ Matrix.Translation((0, -b - 0.045, zb - 0.036)), p["shell"], BRASS)
-    chain(k, p["chain_at"], p["links"], p["link"][0], p["link"][1], p["link"][2], p["sway"], seg=p["seg"])
+    chain(k, p["chain_at"], p["links"], p["link"][0], p["link"][1], p["link"][2], p["sway"], seg=p["seg"],
+          sides=p.get("sides", 3))
+    if p.get("halo"):
+        return k, panes, ember, soft_flame(zb + 0.097, *p["flame"]), blaze
     return k, panes, ember, flame(zb + 0.105, p["flame"][0], p["flame"][1], p.get("tongue", 8)), blaze
 
 
@@ -353,7 +385,10 @@ V3 = dict(V2, dark=True, scratches=3)
 # v4: more window, less roof for the camera above: steeper gables, a lower foot, no eaves to speak of
 V4 = dict(V3, body=0.302, lip=0.02, win=0.25, foot=-0.872, eave=-0.515, ridge=-0.178, ring=0.05, links=3, link=(0.028, 0.041, 0.0105),
           chain_at=(0, 0, -0.962), flame=(0.4, 0.1))
-VARIANTS = {"v4": lambda: chapel_b(V4), "v3": lambda: chapel_b(V3), "v2": lambda: chapel_b(V2), "v1a": cage_a, "v1b": lambda: chapel_b(B)}
+# v5: the roof 14% lower and the panes taller by as much, a smooth slim flame in a smaller smooth glow, a stouter chain
+V5 = dict(V4, eave=-0.468, flame=(0.375, 0.08), halo=(0.150, 0.05, 0.445), link=(0.031, 0.043, 0.0132), scratches=4,
+          chain_at=(0, 0, -0.960))
+VARIANTS = {"v5": lambda: chapel_b(V5), "v4": lambda: chapel_b(V4), "v3": lambda: chapel_b(V3), "v2": lambda: chapel_b(V2), "v1a": cage_a, "v1b": lambda: chapel_b(B)}
 
 
 # ---------------------------------------------------------------------------------------------------------------- bake
@@ -417,10 +452,19 @@ def paint(kind):
     dirt = ramp(ao.outputs["AO"], 0.85, 0.35)
     big, fine = noise(5.0), noise(26.0)
     worn = math_("MULTIPLY", edge, ramp(fine, 0.36, 0.56))
-    soot = math_("MULTIPLY", ramp(sep.outputs["Z"], -0.62, -0.2), ramp(big, 0.3, 0.52))
+    # soot: round the smoke hood, and in a tongue over the peak of each window
+    ax, ay = math_("ABSOLUTE", sep.outputs["X"], clamp=False), math_("ABSOLUTE", sep.outputs["Y"], clamp=False)
+    near, far = math_("MINIMUM", ax, ay, clamp=False), math_("MAXIMUM", ax, ay, clamp=False)
+    hyp = math_("SQRT", math_("ADD", math_("MULTIPLY", ax, ax), math_("MULTIPLY", ay, ay)))
+    hood = math_("MULTIPLY", ramp(math_("ADD", hyp, math_("MULTIPLY", big, 0.12)), 0.27, 0.12), ramp(sep.outputs["Z"], -0.36, -0.24))
+    peak = math_("MULTIPLY", ramp(math_("ADD", near, math_("MULTIPLY", big, 0.08)), 0.125, 0.055), ramp(far, 0.2, 0.26))
+    peak = math_("MULTIPLY", peak, ramp(sep.outputs["Z"], -0.34, -0.25))
+    soot = math_("MAXIMUM", hood, math_("MULTIPLY", peak, 0.85))
     rough = 0.5
     if kind == STEEL:
         col = mix(ramp(big, 0.3, 0.7), lin("#33383E"), lin("#565D66"))
+        roof = mix(ramp(big, 0.3, 0.7), lin("#3D434B"), lin("#5F6771"))  # the roof a tone lighter, clear of a night sky
+        col = mix(ramp(sep.outputs["Z"], -0.52, -0.44), col, roof)
         col = mix(math_("MULTIPLY", ramp(fine, 0.56, 0.7), 0.55), col, lin("#5E4632"))  # old dry rust, brown
         col = mix(dirt, col, lin("#17171A"))
         col = mix(math_("MULTIPLY", soot, 0.9), col, lin("#121110"))
@@ -482,7 +526,7 @@ def paint(kind):
 def bake(ob, out, ver):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.render.threads_mode, sc.render.threads = "FIXED", 2
+    sc.render.threads_mode, sc.render.threads = "FIXED", 1
     sc.cycles.samples = 32
     kinds = [paint(i) for i in range(4)]
     for i, (m, _, _) in enumerate(kinds):
