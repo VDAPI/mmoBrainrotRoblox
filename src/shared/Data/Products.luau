@@ -17,6 +17,8 @@
 -- S134d: Auto Potions (autopotion_*, comfort) and Auto Hunt (hunt_*, the third exception: faster farming without
 -- playing, x0.7 EXP and gold, daily cap, never in the weekly ranking), see tests/paywall.spec.luau.
 
+local PortalShop = require("./PortalShop")
+
 export type ShardPack = { key: string, productId: number, shards: number, robux: number }
 export type Pass = {
 	key: string,
@@ -32,7 +34,7 @@ export type Pass = {
 -- the Creator Hub, not here; paste the id (EXP-...) into subscriptionId. Empty id: simulated in Studio, "coming soon" on
 -- live servers.
 export type Subscription = { key: string, subscriptionId: string, enabled: boolean }
-export type ShopCat = "scroll" | "service" | "consumable" | "backpack" | "gold"
+export type ShopCat = "scroll" | "service" | "travel" | "consumable" | "backpack" | "gold"
 export type ShopEntry = {
 	key: string,
 	-- how the server grants it (S122: "lure" = Cloak of Luring time; S134d: "autoPotion" = Auto Potions time or forever,
@@ -148,7 +150,24 @@ local SHOP: { ShopEntry } = {
 		random = true,
 	},
 	{ key = "rename", kind = "rename", cat = "service", price = 400 },
-	-- 2026-10-10: big backpacks without the level requirement.
+	-- 2026-12-23 (owner left the choice to us): the Portal Master's everlasting stones on the shop's shelf too, at his
+	-- price (Data/PortalShop is the only place it is set); nothing new to balance, only easier to find
+	{
+		key = "stone_return_perm",
+		kind = "item",
+		cat = "travel",
+		itemId = "stone_return_perm",
+		price = PortalShop.byItem.stone_return.perm,
+	},
+	{
+		key = "stone_map_perm",
+		kind = "item",
+		cat = "travel",
+		itemId = "stone_map_perm",
+		price = PortalShop.byItem.stone_map.perm,
+	},
+	-- 2026-10-10: big backpacks without the level requirement. 2026-12-23: refused when the character already has one at
+	-- least as big (Logic/Premium.canBuy, `backpack`).
 	{ key = "backpack_premium_100", kind = "item", cat = "backpack", itemId = "backpack_premium_100", price = 300 },
 	{ key = "backpack_premium_150", kind = "item", cat = "backpack", itemId = "backpack_premium_150", price = 600 },
 	{ key = "backpack_premium_200", kind = "item", cat = "backpack", itemId = "backpack_premium_200", price = 1000 },
@@ -171,9 +190,11 @@ local SHOP: { ShopEntry } = {
 	-- 2026-12-10 (owner: "buy gold for Robux"; the fourth DESIGN-17 §0.2 exception, tests/paywall.spec): gold for the
 	-- active character, x its level so every level gets the same share of its income. Small limits on purpose: at
 	-- level 70 the daily packs give ~28,000 gold (about 0.8 of one level's income, Data/ItemValue), the weekly ~70,000.
-	{ key = "gold_small", kind = "gold", cat = "gold", goldPerLevel = 100, price = 50, dailyLimit = 2 },
-	{ key = "gold_medium", kind = "gold", cat = "gold", goldPerLevel = 300, price = 100, dailyLimit = 1 },
-	{ key = "gold_large", kind = "gold", cat = "gold", goldPerLevel = 1000, price = 300, weeklyLimit = 1 },
+	-- 2026-12-23 (owner: "gold too dear"): 50 / 100 / 300 -> 20 / 50 / 120 shards. Only the price fell: the gold and the
+	-- limits (4,500 x level a week, tests/paywall.spec) stay, so nobody can bring more gold into the game than before.
+	{ key = "gold_small", kind = "gold", cat = "gold", goldPerLevel = 100, price = 20, dailyLimit = 2 },
+	{ key = "gold_medium", kind = "gold", cat = "gold", goldPerLevel = 300, price = 50, dailyLimit = 1 },
+	{ key = "gold_large", kind = "gold", cat = "gold", goldPerLevel = 1000, price = 120, weeklyLimit = 1 },
 }
 
 -- S97: disabled until the owner decides (price in Robux, product id from the Creator Hub). No pay2win: its tier in
@@ -219,7 +240,7 @@ for _, pass in PASSES do
 	passByKey[pass.key] = pass
 end
 -- Sections of the "Items" tab in order (S120; S122 fills `consumable` with the Elixir of Wholeness).
-local SHOP_CATS: { ShopCat } = { "gold", "scroll", "service", "consumable", "backpack" }
+local SHOP_CATS: { ShopCat } = { "gold", "scroll", "service", "travel", "consumable", "backpack" }
 
 local shopByKey: { [string]: ShopEntry } = {}
 local shopByCat: { [string]: { ShopEntry } } = {}

@@ -93,11 +93,13 @@ local function buyItem(player: Player, key: string): (boolean, string?)
 	if not data or not entry or entry.kind ~= "item" or not entry.itemId then
 		return false, "error.badRequest"
 	end
-	if not PlayerStateService.GetCharacter(player) then
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not char then
 		return false, "error.wrongPhase"
 	end
 	local now = os.time()
-	local ok, err = Premium.canBuy(entry, data, now, PlayerPolicyService.PaidRandomRestricted(player))
+	local owned = Premium.backpackOf(char.equipment, char.inventory)
+	local ok, err = Premium.canBuy(entry, data, now, PlayerPolicyService.PaidRandomRestricted(player), owned)
 	if not ok then
 		return false, err
 	end

@@ -1,0 +1,186 @@
+{
+ "pet_pup_snow": {
+  "trojkaty": 6766,
+  "czesci": {
+   "cialo": 3800,
+   "oczy": 196,
+   "powieki": 192,
+   "futro": 1362,
+   "pas_lub_szalik": 904,
+   "metal": 264,
+   "pazury": 48
+  },
+  "wymiary_studs_szer_wys_dl": [
+   0.916,
+   1.713,
+   2.386
+  ],
+  "kosci": 36,
+  "glb_KB": 2022,
+  "atlas": 1024,
+  "spoczynek_cialo_przez_plyty": "76/886",
+  "spoczynek_futro_w_ciele": "5/858",
+  "ruch": {
+   "jog": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.011,
+    "wierzcholki_osprzetu_w_ciele": "0/726",
+    "najglebiej": 0.0,
+    "plyty_przebite": "81/886",
+    "futro_w_ciele_nowe": "6/858",
+    "lapy_najnizej": -0.011
+   },
+   "run": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.018,
+    "wierzcholki_osprzetu_w_ciele": "1/726",
+    "najglebiej": -0.022,
+    "plyty_przebite": "84/886",
+    "futro_w_ciele_nowe": "22/858",
+    "lapy_najnizej": -0.018
+   },
+   "sit": {
+    "klatek": 7,
+    "najnizszy_punkt": -0.039,
+    "wierzcholki_osprzetu_w_ciele": "0/726",
+    "najglebiej": 0.0,
+    "plyty_przebite": "78/886",
+    "futro_w_ciele_nowe": "0/858",
+    "lapy_najnizej": -0.012
+   },
+   "stand": {
+    "klatek": 6,
+    "najnizszy_punkt": -0.012,
+    "wierzcholki_osprzetu_w_ciele": "0/726",
+    "najglebiej": 0.0,
+    "plyty_przebite": "79/886",
+    "futro_w_ciele_nowe": "0/858",
+    "lapy_najnizej": -0.012
+   },
+   "trot": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.018,
+    "wierzcholki_osprzetu_w_ciele": "1/726",
+    "najglebiej": -0.024,
+    "plyty_przebite": "84/886",
+    "futro_w_ciele_nowe": "23/858",
+    "lapy_najnizej": -0.018
+   },
+   "walk": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.009,
+    "wierzcholki_osprzetu_w_ciele": "0/726",
+    "najglebiej": 0.0,
+    "plyty_przebite": "80/886",
+    "futro_w_ciele_nowe": "5/858",
+    "lapy_najnizej": -0.009
+   }
+  },
+  "kepki_w_ciele_w_siadzie": [],
+  "kepki_na_bokach_L_P": [
+   9,
+   9
+  ],
+  "grubosc_nogi_w_zgieciu_do_spoczynku": {
+   "przedramie_min": 0.86,
+   "podudzie_min": 0.99,
+   "v3": {
+    "przedramie_min": 0.62,
+    "podudzie_min": 0.86
+   }
+  }
+ },
+ "pet_pup_wolf": {
+  "trojkaty": 6358,
+  "czesci": {
+   "cialo": 3700,
+   "oczy": 196,
+   "powieki": 192,
+   "futro": 1704,
+   "pas_lub_szalik": 270,
+   "metal": 106,
+   "pazury": 48,
+   "drewno": 118,
+   "liscie": 24
+  },
+  "wymiary_studs_szer_wys_dl": [
+   1.443,
+   1.713,
+   2.393
+  ],
+  "kosci": 36,
+  "glb_KB": 1876,
+  "atlas": 1024,
+  "spoczynek_cialo_przez_plyty": "0/124",
+  "spoczynek_futro_w_ciele": "3/1056",
+  "ruch": {
+   "jog": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.011,
+    "wierzcholki_osprzetu_w_ciele": "4/367",
+    "najglebiej": -0.037,
+    "plyty_przebite": "10/124",
+    "futro_w_ciele_nowe": "5/1056",
+    "lapy_najnizej": -0.011
+   },
+   "run": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.018,
+    "wierzcholki_osprzetu_w_ciele": "6/367",
+    "najglebiej": -0.044,
+    "plyty_przebite": "13/124",
+    "futro_w_ciele_nowe": "25/1056",
+    "lapy_najnizej": -0.018
+   },
+   "sit": {
+    "klatek": 7,
+    "najnizszy_punkt": -0.057,
+    "wierzcholki_osprzetu_w_ciele": "0/367",
+    "najglebiej": 0.0,
+    "plyty_przebite": "0/124",
+    "futro_w_ciele_nowe": "0/1056",
+    "lapy_najnizej": -0.012
+   },
+   "stand": {
+    "klatek": 6,
+    "najnizszy_punkt": -0.012,
+    "wierzcholki_osprzetu_w_ciele": "0/367",
+    "najglebiej": 0.0,
+    "plyty_przebite": "0/124",
+    "futro_w_ciele_nowe": "0/1056",
+    "lapy_najnizej": -0.012
+   },
+   "trot": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.018,
+    "wierzcholki_osprzetu_w_ciele": "6/367",
+    "najglebiej": -0.044,
+    "plyty_przebite": "11/124",
+    "futro_w_ciele_nowe": "26/1056",
+    "lapy_najnizej": -0.018
+   },
+   "walk": {
+    "klatek": 28,
+    "najnizszy_punkt": -0.009,
+    "wierzcholki_osprzetu_w_ciele": "2/367",
+    "najglebiej": -0.026,
+    "plyty_przebite": "7/124",
+    "futro_w_ciele_nowe": "5/1056",
+    "lapy_najnizej": -0.009
+   }
+  },
+  "kepki_w_ciele_w_siadzie": [],
+  "kepki_na_bokach_L_P": [
+   10,
+   10
+  ],
+  "grubosc_nogi_w_zgieciu_do_spoczynku": {
+   "przedramie_min": 0.86,
+   "podudzie_min": 0.99,
+   "v3": {
+    "przedramie_min": 0.62,
+    "podudzie_min": 0.82
+   }
+  }
+ }
+}

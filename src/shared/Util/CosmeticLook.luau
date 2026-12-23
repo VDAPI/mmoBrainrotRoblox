@@ -819,6 +819,7 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 	end
 	clone:SetAttribute("PetModel", name)
 	clone:SetAttribute("PetScale", rig.scale)
+	clone:SetAttribute("PetRoom", rig.room or rig.scale)
 	clone:SetAttribute("PetSize", (high - low) * scale)
 	clone:SetAttribute("PetMiddle", ((low + high) / 2 - Vector3.new(0, bottom, 0)) * scale)
 	return clone

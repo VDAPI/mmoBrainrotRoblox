@@ -40,6 +40,9 @@ wydmowy_biegacz.py --variant v3 (GLB and maps from art/zespol/postac/<id>/ on th
 R05 (2026-12-17): zelazny_lord.py --variant v3, uczen_akademii.py --variant v2, tropiciel.py --variant v3,
 pielgrzym.py --variant v7 (GLB and maps from art/zespol/postac/<id>/ on the round's branches; the Pilgrim's normal and
 MR maps from the round's renders), built with `--only zelazny_lord,uczen_akademii,tropiciel,pielgrzym`.
+R06 (2026-12-23): mieszczanin.py --variant v3, szlachcic.py --variant v3, wedrowiec.py --variant v4,
+zimowe_swieto.py --variant v5 (GLB and maps from the round's renders, <round>/<id>/), built with
+`--only mieszczanin,szlachcic,wedrowiec,zimowe_swieto`.
 """
 
 import itertools
@@ -288,6 +291,50 @@ OUTFITS = {
         "extract": {"L6_Ogon": {"from": "L6_Kaptur", "bones": ["HoodTail", "HoodTailEnd"]}},
         "rigid": ["L5_Kij", "L6_Ogon"],
         "swing": {"HoodTail": {"with": ["HoodTailEnd"], "amp": 1.6, "most": 0.6}},
+    },
+    # postac R06 (owner 2026-12-23, all 100): the outfits every class may wear.
+    "mieszczanin": {
+        "glb": "v3_mieszczanin.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kamizelka", "L3_Fartuch", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        "fit": "strict",
+        # the beret with its net and feathers: rigid on the head; the net covers the nape, so the hair is not drawn
+        "rigid": ["L7_Beret"],
+        "hood": True,
+    },
+    "szlachcic": {
+        "glb": "v3_szlachcic.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Dublet", "L3_Bufy", "L4_Kolnierz", "L5_Pas", "L6_Ozdoby", "L7_Buty"],
+        "fit": "strict",
+        "rigid": [],
+    },
+    "wedrowiec": {
+        "glb": "v4_wedrowiec.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kamizelka", "L3_Plaszcz", "L4_Peleryna", "L5_Bagaz", "L7_Buty"],
+        "loose": ["L3_Plaszcz", "L4_Peleryna"],
+        "fit": "strict",
+        # the felt hat sits 0.05 over the skull: rigid on the head, it hides the hair
+        "rigid": ["L6_Kapelusz"],
+        "hood": True,
+    },
+    "zimowe_swieto": {
+        "glb": "v5_zimowe_swieto.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kaftan", "L3_Plaszcz", "L4_Pas", "L5_Szal", "L6_Rekawice", "L7_Buty"],
+        "loose": ["L3_Plaszcz"],
+        "fit": "strict",
+        "rigid": [],
+        # WPISY v5: the garland's three upper bulbs lit, Neon only (positions and sizes: v5_pomiary.json `neon`)
+        "glows": [
+            {"at": (0.547, -0.618, 1.078), "part": "UpperTorso", "color": "#FFA23C", "light": None, "size": 0.145,
+             "range": 0.0, "brightness": 0.0},
+            {"at": (0.86, -0.525, 1.291), "part": "UpperTorso", "color": "#FFA23C", "light": None, "size": 0.179,
+             "range": 0.0, "brightness": 0.0},
+            {"at": (0.784, 0.934, 1.154), "part": "UpperTorso", "color": "#FFA23C", "light": None, "size": 0.204,
+             "range": 0.0, "brightness": 0.0},
+        ],
     },
 }
 

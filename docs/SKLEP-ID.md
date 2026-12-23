@@ -126,6 +126,8 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 | `effect_stone` | scroll | 100 | - | 71,41 | 99 | 10/dzień |
 | `transmute_scroll` | scroll | 240 | - | 171,39 | 237,60 | 1/dzień |
 | `rename` | service | 400 | - | 285,66 | 396 | - |
+| `stone_return_perm` | travel | 250 | - | 178,54 | 247,50 | - |
+| `stone_map_perm` | travel | 400 | - | 285,66 | 396 | - |
 | `backpack_premium_100` | backpack | 300 | - | 214,24 | 297 | - |
 | `backpack_premium_150` | backpack | 600 | - | 428,49 | 594 | - |
 | `backpack_premium_200` | backpack | 1 000 | - | 714,14 | 990 | - |
@@ -139,16 +141,16 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 | `hunt_1h` | service | 100 | - | 71,41 | 99 | - |
 | `hunt_5h` | service | 420 | - | 299,94 | 415,80 | - |
 | `hunt_24h` | service | 1 500 | - | 1 071,21 | 1 485 | - |
-| `gold_small` | gold | 50 | - | 35,71 | 49,50 | 2/dzień |
-| `gold_medium` | gold | 100 | - | 71,41 | 99 | 1/dzień |
-| `gold_large` | gold | 300 | - | 214,24 | 297 | 1/tydzień |
+| `gold_small` | gold | 20 | - | 14,28 | 19,80 | 2/dzień |
+| `gold_medium` | gold | 50 | - | 35,71 | 49,50 | 1/dzień |
+| `gold_large` | gold | 120 | - | 85,70 | 118,80 | 1/tydzień |
 | `season_pass` | season | 550 | - | 392,78 | 544,50 | 1/sezon |
 
 ### Kosmetyki za Smoczą Walutę (przedziały cen wg rodzaju)
 
 | Rodzaj | Sztuk | Min | Mediana | Max | Max w R$ (najdrożej) |
 |---|---|---|---|---|---|
-| outfit | 76 | 300 | 1 000 | 1 500 | 1 485 |
+| outfit | 96 | 300 | 1 100 | 1 800 | 1 782 |
 | aura | 4 | 500 | 500 | 650 | 643,50 |
 | trail | 2 | 250 | 250 | 250 | 247,50 |
 | weapon | 3 | 400 | 400 | 500 | 495 |

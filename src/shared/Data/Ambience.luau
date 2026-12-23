@@ -1320,6 +1320,15 @@ local Ambience = {
 	points = points,
 	seasons = seasons, -- S105
 	MAX_LOOPS = 3,
+	-- loops with a beat (drums, hammers, a heart): two copies out of step are heard as an echo, so a spot's copy keeps
+	-- quiet while the area plays it (AmbienceController)
+	BEATS = {
+		[IDS.KODO] = true,
+		[IDS.ANVIL] = true,
+		[IDS.CHISEL] = true,
+		[IDS.CHISEL_B] = true,
+		[IDS.HEARTBEAT] = true,
+	} :: { [string]: boolean },
 	BLEND = 2.5, -- seconds to blend from one mood to the next
 }
 

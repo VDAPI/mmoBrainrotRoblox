@@ -984,6 +984,13 @@ Sfx.applyUploads(defs, AudioIds)
 -- (tests/sfx.spec: rewards and alarms are not heard in combat).
 export type Fallback = { from: string, pitch: { number }? }
 Sfx.FALLBACK = table.freeze({
+	-- 2026-12-23 (sound check): skills that were silent at a moment the player waits for: the draw of the two long
+	-- shots, the angel's call and save, the phoenix's return
+	["skill.aimedShot.cast"] = { from = "vs_w_bow_draw_1", pitch = { 0.92, 0.96 } },
+	["skill.heartseeker.cast"] = { from = "vs_w_bow_draw_1", pitch = { 0.86, 0.9 } },
+	["skill.guardianAngel.cast"] = { from = "skill.guardianAngel", pitch = { 0.86, 0.9 } },
+	["skill.guardianAngel.save"] = { from = "skill.guardianAngel", pitch = { 1.1, 1.15 } },
+	["skill.phoenixHeart"] = { from = "skill.combustion", pitch = { 0.9, 0.95 } },
 	["watch.horn"] = { from = "vs_ui_worldboss_spawn_1", pitch = { 1.08, 1.12 } },
 	["ui.loot.rare"] = { from = "vs_ui_achievement_1", pitch = { 1.08, 1.08 } },
 	["ui.loot.legendary"] = { from = "vs_ui_worldboss_victory_1" },

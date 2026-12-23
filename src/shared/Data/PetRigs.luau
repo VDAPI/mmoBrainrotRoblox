@@ -22,6 +22,9 @@ export type Rig = {
 	-- D1 (2026-12-22): how many times the imported model's size the pet stands in the game (Util/CosmeticLook builds it
 	-- so, attribute PetScale). Every length of this table (`ground`, MOTION.wispBob) is the model's own, at scale 1.
 	scale: number,
+	-- A pet modelled at its game size: how many times a small pet's length it is, so it keeps a small pet's gap to its
+	-- owner and its target (Logic/PetWander.room, attribute PetRoom); `scale` without it.
+	room: number?,
 	style: string?, -- quad: Data/QuadStyles
 	map: QuadRigs.Rig?, -- quad: the bone roles
 	sit: { [string]: number }?, -- quad: QuadPose controls of the sit (added with the sit's weight)
@@ -127,6 +130,53 @@ end
 
 local QUAD_BLINK = rad(125)
 
+-- (leg lengths from the paw's joint to where its toes meet the ground)
+local WOLF_TOES = { front = { 0, -0.0312, -0.13 }, hind = { 0, -0.0312, -0.12 } }
+-- The season passes' wolves (postac.pet_wilk, tools/pets/spec_wolf.py): one skeleton, two coats, modelled at its game
+-- size. Its feet are planted at the toes and kept flat (style `wolf`), in the sit too.
+local function wolf(): Rig
+	local map = quadMap()
+	for leg, joints in map.legs do
+		local paw = joints[#joints]
+		paw.level = true
+		if string.sub(leg, 1, 1) == "F" then
+			-- a folding foreleg shortens at once: the elbow bends the forearm forward, the wrist hangs back
+			joints[2].fold, joints[3].fold, joints[4].fold = -0.45, 1, -1.1
+		end
+		paw.tip = if string.sub(leg, 1, 1) == "F" then WOLF_TOES.front else WOLF_TOES.hind
+	end
+	local sit = sitPose({ 41, 40, 11, -2, -8 }, { 12, 16, 20, 22, 22 }, -30, -30)
+	sit.by = 0.02 -- longer, straighter front legs than the fox's: the chest stays higher
+	return {
+		kind = "quad",
+		scale = 1,
+		room = 1.8,
+		style = "wolf",
+		map = map,
+		sit = sit,
+		sitAfter = 7,
+		ground = tailGround({ 0, -0.1931, 0.0966 }, 0.15),
+		lids = lids(0.928, 0.371),
+		blink = QUAD_BLINK,
+	}
+end
+
+-- The wolf's pup (postac.pet_szczenie, tools/pets/spec_pup.py): the same bones and motion on short legs and big paws.
+local PUP_TOES = { front = { 0, -0.0336, -0.219 }, hind = { 0, -0.0307, -0.231 } }
+local function pup(): Rig
+	local rig = wolf()
+	for leg, joints in (rig.map :: QuadRigs.Rig).legs do
+		joints[#joints].tip = if string.sub(leg, 1, 1) == "F" then PUP_TOES.front else PUP_TOES.hind
+	end
+	rig.room = 1.25
+	local sit = sitPose({ 14, 32, 22, 2, -18 }, { 12, 18, 24, 24, 22 }, -30, -30)
+	sit.by = 0.02
+	rig.sit = sit
+	rig.ground = tailGround({ 0, -0.0598, 0.0949 }, 0.12)
+	rig.lids = lids(0.922, 0.388)
+	return rig
+end
+
 local RIGS: { [string]: Rig } = {
 	pet_fox = {
 		kind = "quad",
@@ -172,7 +222,15 @@ local RIGS: { [string]: Rig } = {
 		lids = lids(0.972, 0.234),
 		blink = QUAD_BLINK,
 	},
+	-- postac.pet_wilk 2026-12-23: the wolves of the season passes
+	pet_wolf_ice = wolf(),
+	pet_wolf_dusk = wolf(),
+	-- postac.pet_szczenie 2026-12-23: and their pups
+	pet_pup_snow = pup(),
+	pet_pup_wolf = pup(),
 	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
+	-- postac.pet_nocna_sowa 2026-12-23: the season pass's night owl (its lids rest a little closed)
+	pet_nightowl = { kind = "owl", scale = 1.5, lids = lids(0.981, 0.196), blink = rad(104) },
 	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
 	pet_frog = {
 		kind = "frog",

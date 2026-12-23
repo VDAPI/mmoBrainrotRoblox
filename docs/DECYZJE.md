@@ -8359,3 +8359,32 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-22 postac D1 pet_podglad: na zakładce zwierzaków gracz obraca samego zwierzaka (`PreviewTurn` `Spin`), a kamera i
   postać za nim stoją; orbita kamery wokół zwierzaka wchodziłaby w postać. Kadr liczy `Logic/PetFrame`: zwierzak mieści się
   w całości z każdej strony, dlatego długie (lis z ogonem) zajmują ok. 60% szerokości, a nie wysokości.
+- 2026-12-23 miasto R17: mur miejski to `city_wall_03` / `city_wall_04` (2:1, slot `wall:segment`), bo strzelnice
+  `city_wall_02` wyglądały jak krzyże; `city_wall_02` zostaje tylko jako `fallback` do importu. Odcinki ze schodami lub
+  wartownią mają slot `wall:segmentPlain` (bez pochodni). Suche odcinki nie dostają już płaskich płyt bluszczu z generatora.
+- 2026-12-23 postac R09: zwierzaki przepustek mają własne modele (`pet_wolf_ice`, `pet_wolf_dusk`, `pet_pup_snow`,
+  `pet_pup_wolf`, `pet_nightowl`), id kosmetyków bez zmian; przed importem `PetModels.FALLBACK` daje dotychczasowego
+  Charta lub Sowę. Wilki i szczenięta stoją w `scale` 1, więc odstęp od gracza i potwora liczy im `room` w `Data/PetRigs`
+  (ile razy są dłuższe od małego zwierzaka: 1,8 i 1,25; atrybut `PetRoom`).
+- 2026-12-23 postac R09: ikony tych zwierzaków mają własny arkusz `ui_shop_06.png`, choć `ui_shop_05` ma wolne komórki:
+  zmiana arkusza czyści jego id, a wgrane ikony z 05 zniknęłyby do czasu wgrania.
+- 2026-12-23 postac R06 (integracja): Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto jako `outfit_b_*` wspólne dla klas
+  (`sheetOutfit` z `bodyB`); zastępnik do importu: `kit_lc_tailcoat` / `_wanderer` / `_winter` w kolorach stroju. Zimowe
+  Święto w zwykłej ofercie (sezonowość do decyzji). Stary „Wędrowiec” (`outfit_lc_wanderer_rust`) zostaje, nazwa się powtarza.
+- 2026-12-23 postac, cennik strojów B (właściciel: nowe dopracowane rzadsze i droższe, 1200–1800 Odłamków; stare stroje bez
+  zmian): 1200 Uczeń Akademii, Tropiciel, Pielgrzym; 1300 Mieszczanin; 1400 Strażnik Bramy, Strażnik Lasu, Wędrowiec;
+  1500 Astrolog, Najemnik Północy, Wydmowy Biegacz, Szlachcic; 1600 Kapłan Świtu, Mag Szronu, Łowca Nocy, Zimowe Święto;
+  1700 Rycerz Zmierzchu, Zakon Lampy; 1800 Popielny Arcymag, Wyrocznia, Żelazny Lord. `Data/Cosmetics` to wygląd, nie
+  balans (`balance_reasons` NOT_BALANCE), więc bez wpisu powodu.
+- 2026-12-23 postac R06: beret i kapelusz sztywne na głowie z `hood`; girlanda w warstwie płaszcza + 3 Neony bez światła;
+  bufy i koronkowy kołnierz Szlachcica bez `cage_skip` (0 i 3 punkty poza klatką, warstwy nad nimi mieszczą się w klatkach).
+- 2026-12-23 sklep za Odłamki (właściciel: „rozważ dodanie czegoś, ale to twój wybór”): bez nowych mechanik. Dwa Wieczne
+  Kamienie Teodora stoją też w Smoczym Sklepie (sekcja `travel`), cena czytana z `Data/PortalShop`, więc zawsze ta sama.
+- 2026-12-23 sklep: plecak nie większy od noszonego lub niesionego jest zablokowany (`Premium.backpackOf`,
+  `premium.error.backpack`); opisy mówią, czego nie odwiąże Zwój Rozwiązania i że poniżej 20. poziomu reset jest darmowy.
+- 2026-12-23 (właściciel: „złoto za drogie”) paczki złota 50 / 100 / 300 → 20 / 50 / 120 ◆; ilość złota i limity bez zmian,
+  więc tygodniowy limit złota z zakupów (4 500 × poziom) zostaje.
+- 2026-12-23 dźwięki jaskiń: sale mieszają się wagą z odległości od ściany (moc, nie liniowo), a tło jaskini gra zawsze
+  (`Logic/CaveAmbience`, `Logic/SoundMix`). Współrzędne `Ambience.points` jaskiń zostają w jednostkach planu, skaluje je
+  `CavePlan.point`. Pętla, którą ma tylko jej sala, gra z miejsca i sięga całej sali; wspólna dla kilku sal gra bez miejsca.
+  Pętle z rytmem (`Ambience.BEATS`) nie grają w dwóch kopiach: na mapach krain cichnie źródło, przy bramie bossa serce bramy.

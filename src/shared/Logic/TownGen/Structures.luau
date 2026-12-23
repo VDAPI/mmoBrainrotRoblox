@@ -125,7 +125,9 @@ local function wallPiece(
 	-- merlons' top, stretched to the piece's length (outer face to local -Z); the water gates keep their pieces.
 	-- 2026-12-16: `kitLen` (the piece and its overlaps) is the length the model's body is stretched to
 	if not water then
-		bp:beginKit("wall:segment", 0, lo - 0.5, 0, top + 3.2 - (lo - 0.5), "shell", kitLen or len)
+		-- 2026-12-23 (miasto R17): behind stairs or a guard post always the plain model (the other has a torch there)
+		local key = if bare then "wall:segmentPlain" else "wall:segment"
+		bp:beginKit(key, 0, lo - 0.5, 0, top + 3.2 - (lo - 0.5), "shell", kitLen or len)
 	end
 	if water then
 		-- water gate: the wall rests on an arch over the river, an iron grate closes the opening
@@ -171,9 +173,9 @@ local function wallPiece(
 		bp:add("wedge", 2.6, bh, 3.4, 0, lo - 0.5 + bh / 2, T / 2 + 1.7, 0, 180, 0, o(WALL_STONE))
 	end
 	if not water then
+		-- the models have their own moss and ivy (miasto R17)
 		bp:endKit()
-	end
-	if bp.rng:chance(0.4) then
+	elseif bp.rng:chance(0.4) then
 		local iv = Palette.pick(bp.rng, Palette.moss)
 		local ih = bp.rng:float(4, 9)
 		bp:box(bp.rng:float(3, 7), ih, 0.3, bp.rng:float(-len / 3, len / 3), lo + ih / 2, -T / 2 - 0.15, o(iv, "fine"))

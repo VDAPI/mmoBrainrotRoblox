@@ -60,6 +60,8 @@
 
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
   Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.
+- **Zwierzaki z przepustek (postac R09, 2026-12-23):** dwa wilki, dwa szczenięta i Nocna Sowa w kodzie; do importu 5 GLB i
+  do wgrania `ui_shop_06.png` (`CO-WGRAC-zwierzaki.txt`). Do tego czasu Chart / Sowa i glify. Nieobejrzane w Studio.
 
 - **Straż pól (2026-12-17, noc/straznicy, PLAN §14):** 3 strażnice na krawędzi pól (Kupiecki Trakt z miejscem Kamienia
   Mapy, droga do Wilczego Wąwozu, Wilczy Trakt), 9 strażników (posterunki + patrole chodzone po stronie klienta),
@@ -109,7 +111,12 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
-- **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord (1500), Uczeń Akademii, Tropiciel, Pielgrzym (po 400)
+- **4 wspólne stroje R06 na ciele B (postac R06, 2026-12-23):** Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto w
+  kodzie; paczka `garderoba/do_importu/R06-stroje` i arkusz ikon `ui_shop_07.png` czekają na wgranie. Nieobejrzane w Studio:
+  bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
+  (3–7 punktów poza klatką, do 0,25), Neony girlandy przy suwakach. Brak: barwienia (maski gotowe w rundzie), sezonowość.
+
+- **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym
   w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
   Studio: kołysanie ogona kaptura Pielgrzyma (łańcuch HoodTail+HoodTailEnd jako jedna część, bez zgięcia w węźle),
   kolce Lorda w warstwach. Hełm Lorda nie jest osobnym elementem garderoby (WPISY chciały zdejmowany); buty Ucznia 24

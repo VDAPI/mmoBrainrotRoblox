@@ -1,0 +1,29 @@
+{
+ "runda": "postac-R09",
+ "oceny": [
+  {
+   "rzecz": "postac.pet_nocna_sowa",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.pet_szczenie",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.aura_cien",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.aura_zlota",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}

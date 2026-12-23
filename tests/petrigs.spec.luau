@@ -307,6 +307,7 @@ T.describe("Pets: their size in the game", function()
 			pet_snowfox = 1.5,
 			pet_hound = 1.5,
 			pet_owl = 1.5,
+			pet_nightowl = 1.5,
 			pet_wisp = 1.5,
 			pet_cat = 1.4,
 			pet_dragon = 1.75,
@@ -343,8 +344,19 @@ T.describe("Pets: their size in the game", function()
 		end
 	end)
 
+	T.it("a quad's room takes in its whole length: its gap to the owner stays a small pet's", function()
+		for _, model in PetRigs.models() do
+			local rig = PetRigs.get(model) :: PetRigs.Rig
+			if rig.kind == "quad" then
+				local file = fs.readFile(`tools/anim/rigs/{model}.json`)
+				local length = serde.decode("json", file).size[3] * rig.scale
+				T.expect(length / (rig.room or rig.scale) <= 2.6).toBe(true)
+			end
+		end
+	end)
+
 	T.it("a walking quad's planted feet do not slide: they go back at the ground speed", function()
-		for _, model in { "pet_fox", "pet_hound", "pet_cat" } do
+		for _, model in { "pet_fox", "pet_hound", "pet_cat", "pet_wolf_ice", "pet_pup_snow" } do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 3)
 			run(m, 2, 3, false)
@@ -368,7 +380,18 @@ end)
 
 T.describe("Pets: what the motions do", function()
 	T.it("a quad sits after standing: hips low, paws flat, tail along the ground; it gets up when it moves", function()
-		for _, model in { "pet_fox", "pet_snowfox", "pet_hound", "pet_cat" } do
+		for _, model in
+			{
+				"pet_fox",
+				"pet_snowfox",
+				"pet_hound",
+				"pet_cat",
+				"pet_wolf_ice",
+				"pet_wolf_dusk",
+				"pet_pup_snow",
+				"pet_pup_wolf",
+			}
+		do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 9)
 			local stand = joints(rig, run(makeMotion(model, 9), 1, 0, false))
@@ -388,8 +411,8 @@ T.describe("Pets: what the motions do", function()
 		end
 	end)
 
-	T.it("the owl and the dragon beat their wings up and down", function()
-		for model, wing in { pet_owl = "Wing2R", pet_dragon = "WingA2R" } do
+	T.it("the owls and the dragon beat their wings up and down", function()
+		for model, wing in { pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R" } do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 4)
 			local hi, lo = -math.huge, math.huge

@@ -34,6 +34,7 @@ local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
 local Products = require(ReplicatedStorage.Shared.Data.Products)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -49,7 +50,8 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local Items = {}
 
 -- S122: arguments of the card descriptions (premium.shop.potion_full_*.desc reads the elixir rules from Config).
-local DESC_ARGS = { min = Config.FullElixir.cooldown // 60, n = Config.FullElixir.dailyLimit }
+local DESC_ARGS =
+	{ min = Config.FullElixir.cooldown // 60, n = Config.FullElixir.dailyLimit, lvl = Progression.freeRespecLevel }
 
 -- The account branches the purchase rule reads (the window replicates them separately).
 type Branches = {
@@ -57,6 +59,8 @@ type Branches = {
 	limits: Fusion.Value<any>,
 	old: Fusion.Value<any>,
 	autoPotion: Fusion.Value<any>, -- S134d: owned forever = no more Auto Potions entries
+	equipment: Fusion.Value<any>, -- 2026-12-23: the active character's backpacks (Premium.backpackOf)
+	inventory: Fusion.Value<any>,
 	-- 2026-12-09: PlayerPolicyService's attribute (nil while unknown = restricted, like the server)
 	restricted: Fusion.Value<boolean>,
 }
@@ -166,7 +170,9 @@ end
 local function itemCard(scope: Scope, entry: Products.ShopEntry, itemId: string, order: number, b: Branches): Instance
 	local def = ItemData.get(itemId)
 	local err = scope:Computed(function(use): string?
-		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time(), use(b.restricted))
+		-- only a backpack card follows the character's backpacks
+		local backpack = if entry.cat == "backpack" then Premium.backpackOf(use(b.equipment), use(b.inventory)) else nil
+		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time(), use(b.restricted), backpack)
 		return if ok then nil else e
 	end)
 	local function spec(shards: number): PremiumConfirm.Spec
@@ -471,6 +477,8 @@ function Items.build(scope: Scope, ctx: Cards.Ctx): { any }
 		limits = State.Value({ "account", "shopLimits" }),
 		old = State.Value({ "account", "dailyLimits" }),
 		autoPotion = State.Value({ "account", "autoPotion" }),
+		equipment = State.Value({ "character", "equipment" }),
+		inventory = State.Value({ "character", "inventory" }),
 		restricted = scope:Value(true),
 	}
 	local player = Players.LocalPlayer

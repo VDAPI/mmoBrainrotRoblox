@@ -1,0 +1,83 @@
+{
+  "rzecz": "postac.mieszczanin",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1910,
+    "L2_Kamizelka": 3418,
+    "L3_Fartuch": 1512,
+    "L4_Pas": 971,
+    "L5_Ozdoby": 1590,
+    "L6_Buty": 808,
+    "L7_Beret": 1448
+  },
+  "trojkaty_razem": 11657,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "lniana koszula z podwinietymi rekawami, bryczesy pod kolano, ponczochy z podwiazka",
+    "L2_Kamizelka": "kamizelka we wzor adamaszku: 2 rzedy guzikow, sznurowane plecy, skrzydelka na barkach, baskinka rozcieta z tylu na 2 poly z cieplym podszyciem, patki kieszeni",
+    "L3_Fartuch": "fartuch z kieszenia (kreda, koscianka, miara), pas fartucha, kokarda z tylu",
+    "L4_Pas": "pas z klamra, nozyce krawieckie w pochwie, sakiewka",
+    "L5_Ozdoby": "drukowana chustka, lancuch cechu z medalionem, poduszeczka na szpilki, miara na nadgarstku",
+    "L6_Buty": "trzewiki z klamra",
+    "L7_Beret": "beret z czepcem, piorami i przypinka cechu (sztywna ozdoba glowy)"
+  },
+  "materialy": [
+    "sukno adamaszkowe (kamizelka)",
+    "filc (beret)",
+    "len (koszula, fartuch, kokarda, czepiec)",
+    "skora (pas, pochwa, trzewiki)",
+    "mosiadz i stal"
+  ],
+  "akcesoria": [
+    "beret z przypinka cechu",
+    "piora",
+    "kokarda fartucha",
+    "nozyce w pochwie",
+    "sakiewka z fredzlem",
+    "chustka",
+    "lancuch z medalionem",
+    "poduszeczka na szpilki",
+    "miara krawiecka (2)",
+    "kreda i koscianka",
+    "klamry trzewikow"
+  ],
+  "neon_poza_warstwami": [],
+  "pointlight": "brak",
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": "R kamizelka, G beret",
+    "wykorzystanie_atlasu": 0.824
+  },
+  "gestosc_px_na_stud": 108.6,
+  "szerokosci_studs": {
+    "barki": 2.663,
+    "talia": 2.442,
+    "dol": 1.323
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 1.809,
+    "talia": 1.66,
+    "dol": 1.323
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele (3 promienie, glebiej niz 0.012)",
+    "rest": 2,
+    "walk": 2,
+    "run": 2,
+    "elementy": {
+      "rest:shoe_strap_Left>LeftFoot": 1,
+      "rest:shoe_strap_Right>RightFoot": 1,
+      "walk:shoe_strap_Left>LeftFoot": 1,
+      "walk:shoe_strap_Right>RightFoot": 1,
+      "run:shoe_strap_Left>LeftFoot": 1,
+      "run:shoe_strap_Right>RightFoot": 1
+    }
+  }
+}

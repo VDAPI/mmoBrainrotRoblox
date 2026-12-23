@@ -18,17 +18,22 @@ PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pi
 -- skinned model (tools/pets); until it is imported it wears the fox's (FALLBACK).
 PetModels.MODEL = table.freeze({
 	pet_s1_snowfox = "pet_snowfox",
-	-- powroty/przepustka 2026-12-15: the pass's new pets wear an existing rig in their own colours
-	pet_s1_snowpup = "pet_hound",
-	pet_s1_icewolf = "pet_hound",
-	pet_s2_wolfpup = "pet_hound",
-	pet_s2_duskwolf = "pet_hound",
-	pet_s2_nightowl = "pet_owl",
+	-- the season passes' pets (postac R09, 2026-12-23): their own models; until imported they wear the FALLBACK's
+	pet_s1_snowpup = "pet_pup_snow",
+	pet_s1_icewolf = "pet_wolf_ice",
+	pet_s2_wolfpup = "pet_pup_wolf",
+	pet_s2_duskwolf = "pet_wolf_dusk",
+	pet_s2_nightowl = "pet_nightowl",
 } :: { [string]: string })
 
 -- A model name -> the model used while it is not in Assets.Pets.
 PetModels.FALLBACK = table.freeze({
 	pet_snowfox = "pet_fox",
+	pet_wolf_ice = "pet_hound",
+	pet_wolf_dusk = "pet_hound",
+	pet_pup_snow = "pet_hound",
+	pet_pup_wolf = "pet_hound",
+	pet_nightowl = "pet_owl",
 } :: { [string]: string })
 
 -- Colours no look sets (look colours win when the look has the key).
