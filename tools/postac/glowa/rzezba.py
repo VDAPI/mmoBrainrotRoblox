@@ -253,12 +253,23 @@ def head_grid(s, cols=COLS, rows=ROWS):
     side = np.where(back, np.sign(A) * 0.548, P[..., 0])
     uv = np.stack([0.5 - side / (2 * FACE_HALF), np.clip(0.5 + P[..., 2] / (2 * FACE_HALF), 0.004, 0.996)], -1)
     n, m = len(az), rows
+    P, N, uv = P.reshape(-1, 3), N.reshape(-1, 3), uv.reshape(-1, 2)
+    behind, back = np.abs(az) > math.radians(97), back.ravel()
+    twins = {}  # the neck's points on the seam once more, with the bare edge's UV: no strip runs across the painting
+
+    def seam(p):
+        if back[p] or P[p, 2] > -0.36:
+            return p
+        return twins.setdefault(p, len(P) + len(twins))
+
     quads = []
     for i in range(n - 1):
         for j in range(m - 1):
-            a, b, c, d = i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j
-            quads.append((d, c, b, a))
-    return P.reshape(-1, 3), N.reshape(-1, 3), uv.reshape(-1, 2), quads, az
+            q = ((i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1, i * m + j)
+            quads.append(tuple(seam(p) for p in q) if behind[i] != behind[i + 1] else q)
+    own = list(twins)
+    edge = np.stack([0.5 - np.sign(P[own, 0]) * 0.548 / (2 * FACE_HALF), uv[own, 1]], -1)
+    return np.vstack([P, P[own]]), np.vstack([N, N[own]]), np.vstack([uv, edge]), quads, az
 
 
 class Ear:
