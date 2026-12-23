@@ -8698,3 +8698,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Sześć chat `ringHamlet*_Cottage` to jeden slot `house:cottage:<piętra>` (ocenione `city_cottage_lt_01`, zapas jak w mieście) zamiast 519 klocków.
   Działka 8 × 8–9 → ok. 9,4–10,2 × 12,6–13,2, żeby dom stał w swojej skali; najbliższy sąsiad 16 studów, łan 2, miedza 7. Zagrody przy fosie i
   krainy bez zmian. Jedna chata (`ringHamletE_Cottage2`) stoi na skarpie: przed progiem 1,2 studa kamiennej podmurówki.
+
+## 2026-12-23 miasto R24: pola uprawne za murami (gałąź `r24-do-gry`, przed oceną)
+- Tylko miasto (sloty `field:*` w `Data/Kit` mają samą listę `city`, zestaw `lean` ich nie rysuje); Mill Vale i inne krainy bez zmian co do klocka.
+- Nowy poziom klienta `far`: płyty łanów, żywopłoty i murki z daleka (`Config.TownFarRadius` 512, tyle co dotąd strumień serwera) rysuje klient i
+  zdejmuje je, gdy staną modele z poziomu `detail`. Szachownica pól widać z murów za 0 trójkątów modeli, nic nie stoi podwójnie. Bez importu zostają bryły.
+- Moduł leży na płaszczyźnie gruntu (pochylenie wzdłuż i w poprzek), wysokość `crop.h / 2.4`, szerokość do pasa. Dzielenie: pas do 25 studów na
+  moduł (0,72–1,25 długości), granica do 28. Kolory czterech zbóż: `Variant.colors` w `Data/Kit`, bez osobnych modeli.
+- Furtki i przełazy (3 + 2) są w `Data/Town/crossings`, ustawione ręcznie: wygenerowane granice nigdzie nie przecinają drogi. Tak jak żywopłot i
+  murek (dziś bez kolizji) niczego nie blokują.
+- Strach w polach i ogrodach miasta to model; odbicie to drugi plik (`_01b`), bo siatki nie da się odbić w Roblox.
+- Próg całego miasta: siatki 21,7 → 24,7 tys., trójkąty 2,42 → 2,69 mln; `low` i `high` bez zmian. Zagroda na telefonie +17 tys., brama wschodnia +5 tys.

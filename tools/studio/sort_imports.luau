@@ -28,6 +28,8 @@
 --                  city_barn_01, city_forgewheel_01, city_alchemy_cauldron_01;
 --                  R23 city_fence*_04/_04b, city_cart_04, city_woodpile_04, city_haystack_04, city_signpost_04,
 --                  city_flowers_*_01, city_grass_ears_01, city_boulder_*_01, city_reeds_01, city_lilies_01;
+--                  R24 city_grain_a/b_01, city_youngcrop_01, city_stook_01, city_haybale_01, city_furrows_01,
+--                  city_hedge_a/b_01, city_fieldwall_a/b_01, city_scarecrow_01/_01b, city_stile_01, city_fieldgate_01;
 --                  city_garden_hedge_lt_01, city_streetlamp_lt_01, city_arena_lt_01, city_arena<class>_lt_01,
 --                  city_townhouse_<3f|2f|narrow>_lt_01, city_<cottage|workshop|patrician|corner>_lt_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
@@ -71,6 +73,8 @@ local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fer
 -- World models with single blades and leaves (Data/WorldModels): their meshes drawn from both sides, by the start of the
 -- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
 local BOTH_SIDES: { [string]: { string } } = {
+	city_grain_a_01 = { "upr_zboze_a_lan", "upr_zboze_a_klosy" }, -- the city's grain (miasto R24): one-faced ears
+	city_grain_b_01 = { "upr_zboze_b_lan", "upr_zboze_b_klosy" },
 	world_crow_field_grain_01 = { "lany_" },
 	cave_pack_morvane_01 = { "cave_morvane_choragiew_01_tkanina" }, -- the banners of Vael (bossy-R06)
 	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },

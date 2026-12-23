@@ -59,6 +59,8 @@ export type Variant = {
 	-- the least studs to the nearest building the variant is picked for (Logic/KitPick, the slot's `room`)
 	reach: number?,
 	minRoom: number?,
+	-- 2026-12-23 (miasto R24): the colours of the meshes named `<...>_<word>__<Material>` by their word, over Data/KitColors
+	colors: { [string]: string }?,
 }
 
 export type Entry = {
@@ -566,6 +568,47 @@ local function clump(
 	}
 end
 
+-- 2026-12-23 (miasto R24, art/zespol/miasto/pola-uprawy and pola-granice v3): a module of the fields outside the walls
+-- (Logic/FarmBuild), 1:1 at slot scale 1: `height` its box, `sink` the share of it under its z 0, `anchor` its pivot off
+-- the box's middle, `pitch` the studs it covers along the slot's X out of its box's `long`. No `default`: the generator's
+-- slabs stay on every other map, and in the city until the import.
+local function field(
+	model: string,
+	height: number,
+	sink: number,
+	anchor: { number },
+	pitch: number?,
+	long: number?,
+	colors: { [string]: string }?
+): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 0,
+				sink = sink,
+				anchor = anchor,
+				span = if pitch and long then pitch / long else nil,
+				colors = colors,
+			},
+		},
+	}
+end
+
+-- The standing grain: two modules in turn, one colour of the stalks (a fifth darker than Logic/Farmland.CROPS `c`) and one of
+-- the ears (its `top`) per crop.
+local GRAIN: { [string]: { lan: string, klosy: string } } = {
+	wheat = { lan = "#9E7D3A", klosy = "#DDB860" },
+	rye = { lan = "#8B774D", klosy = "#C9B07A" },
+	barley = { lan = "#A4945D", klosy = "#E2D08E" },
+	oats = { lan = "#828046", klosy = "#B9B46C" },
+}
+
 -- the kinds of the plan's fillers (docs/miasto/tools/extras.py FILLERS) and their models
 Kit.fillerModel = table.freeze({
 	well = "city_fill_studnia",
@@ -877,6 +920,46 @@ Kit.slots = {
 	["prop:boulderC"] = filler("city_boulder_c_01", 9.602, { 0.42, -0.02 }, 0.702),
 	["prop:reeds"] = filler("city_reeds_01", 6.3, { 0.22, -0.01 }, 0.349),
 	["prop:lilies"] = filler("city_lilies_01", 0.475, { -0.04, 0.13 }, -0.063),
+	-- miasto R24: the fields outside the walls (Logic/FarmBuild; the grain's keys are added below)
+	["field:green"] = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59),
+	["field:furrows"] = field("city_furrows_01", 0.98, 0.4083, { 0, -0.039 }, 20, 20),
+	["field:stook"] = {
+		fit = "height",
+		size = 3,
+		city = {
+			{
+				model = "city_stook_01",
+				weight = 1,
+				scale = { 0.9, 1.05 },
+				yaw = true,
+				sink = 0.1,
+				anchor = { 0.05, 0 },
+			},
+		},
+	},
+	["field:bale"] = {
+		fit = "height",
+		size = 2.564,
+		city = {
+			{
+				model = "city_haybale_01",
+				weight = 1,
+				scale = { 0.95, 1.05 },
+				yaw = true,
+				sink = 0.04,
+				anchor = { 0, -0.03 },
+			},
+		},
+	},
+	["field:hedge"] = field("city_hedge_a_01", 4.6, 0.1739, { 0, 0.012 }, 24, 25.6),
+	["field:hedgeB"] = field("city_hedge_b_01", 4.6, 0.1739, { 0, 0.008 }, 24, 25.6),
+	["field:wall"] = field("city_fieldwall_a_01", 3, 0.2667, { 0, -0.674 }, 24, 24.7),
+	["field:wallB"] = field("city_fieldwall_b_01", 3.055, 0.2618, { 0, 0.036 }, 24, 24.7),
+	["field:gate"] = field("city_fieldgate_01", 5.258, 0.1724, { -0.011, -0.6 }),
+	["field:stile"] = field("city_stile_01", 4.231, 0.1933, { 0.044, -0.003 }),
+	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
+	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
+	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),
@@ -1479,5 +1562,13 @@ Kit.slots = {
 		snow = { painted(v("snow_deadtree_01", 1, 0.9, 1.15), "#7E8A96", "Wood") },
 	},
 } :: { [string]: Entry }
+
+-- miasto R24: the standing grain's two modules per crop
+for crop, colors in GRAIN do
+	Kit.slots[`field:{crop}`] =
+		field("city_grain_a_01", 3.745, 0.267, { -0.12, 0 }, 20, 20.62, colors :: { [string]: string })
+	Kit.slots[`field:{crop}B`] =
+		field("city_grain_b_01", 3.75, 0.2667, { -0.203, 0 }, 20, 20.58, colors :: { [string]: string })
+end
 
 return Kit

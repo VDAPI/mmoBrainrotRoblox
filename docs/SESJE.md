@@ -18519,3 +18519,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
 - `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
   i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.
+## 2026-12-23 miasto R24: pola uprawne za murami i chaty siół
+- `Logic/FarmBuild` (moduły `lay`, furtki i przełazy), `Logic/Scarecrow.place`, `Data/Town/crossings`, `Data/Kit` (`field:*`, `colors`), poziom `far` w
+  `TownGen/Blueprint`, `Util/BlueprintBuild` i `TownDetailController`, `Util/KitAssets` (`roll`, `high`, `wide`, `colors`), `KitShadow`.
+- Sztuka `art/zespol/miasto/{pola-uprawy,pola-granice}/` (v3 z poprawkami krytyka), `town_models.py`, 14 GLB i `CO-WGRAC-miasto-R24.txt`;
+  `sort_imports` (`BOTH_SIDES` dla zboża). Testy `townfields` (nowy), `townperf`. Chaty siół osobnym commitem. Bez Studio.
