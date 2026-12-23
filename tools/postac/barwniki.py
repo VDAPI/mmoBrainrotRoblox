@@ -94,6 +94,9 @@ OUTFITS = {
                                (862, 920, 900, 1002)], 0.55)]},
     "czarnoksieznik": {"name": "Czarnoksiężnik", "mask": 0, "calm": 0.55},
     "gwiezdny_mag": {"name": "Gwiezdny Mag", "mask": 0, "calm": 0.35, "fold": 0.8},
+    "druid_jesieni": {"name": "Druid Jesieni", "mask": 0, "calm": 0.55},
+    "cien": {"name": "Cień", "mask": 0},
+    "hrabia": {"name": "Hrabia", "mask": 0, "calm": 0.55},
 }
 ORDER = list(OUTFITS)
 
