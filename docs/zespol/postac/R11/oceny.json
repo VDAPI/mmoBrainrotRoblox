@@ -1,0 +1,23 @@
+{
+ "runda": "postac-R11",
+ "oceny": [
+  {
+   "rzecz": "postac.pan_choragwi",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.pogromca",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.straz_switu",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}

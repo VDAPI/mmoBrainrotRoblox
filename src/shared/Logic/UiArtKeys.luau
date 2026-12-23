@@ -121,6 +121,9 @@ function UiArtKeys.ids(): Ids
 	for _, def in Cosmetics.list do
 		cosmetics[def.id] = true
 	end
+	for id in classes do
+		cosmetics[`outfit_class_{id}`] = true -- R10: UiArt.classOutfit
+	end
 	local shop: { [string]: boolean } = { respawn = true, rename = true, wardrobe = true } -- respawn: the death screen's shard button
 	for _, pack in Products.shardPacks do
 		shop[pack.key] = true

@@ -351,6 +351,11 @@ function UiArt.cosmetic(id: string): string
 	return `kosmetyki/{id}`
 end
 
+-- R10: the class's own outfit (the wardrobe's "class outfit" tile).
+function UiArt.classOutfit(classId: string): string
+	return UiArt.cosmetic(`outfit_class_{string.lower(classId)}`)
+end
+
 function UiArt.boss(id: string): string
 	return `bossowie/boss_{id}`
 end

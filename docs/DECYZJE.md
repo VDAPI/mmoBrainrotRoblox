@@ -8509,3 +8509,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
 - Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
 - Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+
+## 2026-12-23 postac R10: podstawowe stroje klas na ciele B
+- `Data/ClassLooks` stroje klas mają `bodyB` (`baza_wojownik`, `baza_mag`, `baza_kaplan`, `baza_lowca`) obok `kit`: do wgrania
+  modeli, i przy braku choć jednej warstwy, zostaje dzisiejszy strój z klasycznym ubraniem i dodatkami z katalogu.
+- Na ciele B opis postaci nie bierze klasycznej koszuli i spodni ani dodatków zastąpionych strojem (`AvatarBuild.description`);
+  klucz wyglądu dostaje `|B<strój>`, więc przejście między strojami zawsze nakłada opis od nowa.
+- Figura poza Workspace (podglądy, aktorzy filmowi) dostaje przy zamianie ciała stawy (`BodyB.join`, `AnimationConstraint` między
+  zaczepami `*RigAttachment`): bez nich podgląd stał sztywno, a broń, oddech, gesty i pokaz ataku nie działały.
+- NPC zostają w zestawach `kit_*`: mają własne kolory, a stroje B są malowane. Posągi Sali Sławy też (pozy i podział na
+  marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
+- Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
+- Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
