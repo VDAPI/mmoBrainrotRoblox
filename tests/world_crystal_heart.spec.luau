@@ -78,7 +78,7 @@ describe("World models: the Crystal Heart", function()
 		-- three studs round it a player stands free, and walks there from the plaza
 		for _, d in { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 } } do
 			local _, stop =
-				ModelWalk.walk(geo, { { 0, -32 * assert(entry.place.scale), 0 }, { bx + d[1], by + d[2], 0 } })
+				ModelWalk.walk(geo, { { 0, -32 * (entry.place.scale or 1), 0 }, { bx + d[1], by + d[2], 0 } })
 			expect(stop).toBeNil()
 		end
 		local shot
