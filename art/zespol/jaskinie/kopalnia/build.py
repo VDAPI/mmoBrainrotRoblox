@@ -10,7 +10,7 @@ pi = math.pi
 C = {
     'wood': ('#7D5D42', 'Wood'), 'dark': ('#4A372B', 'Wood'), 'iron': ('#33373D', 'Metal'), 'steel': ('#6F767E', 'Metal'), 'rust': ('#85502F', 'CorrodedMetal'),
     'old': ('#5B4A3C', 'Wood'), 'grey': ('#40352D', 'Wood'), 'stone': ('#5C5B60', 'Slate'), 'ore': ('#3E3D44', 'Slate'), 'void': ('#0B0B0D', 'SmoothPlastic'), 'leather': ('#5E3E2C', 'Fabric'),
-    'canvas': ('#A29076', 'Fabric'), 'cloth': ('#47484D', 'Fabric'), 'crust': ('#2B2629', 'Basalt'), 'melt': ('#E8521C', 'Neon', 1.15), 'straw': ('#94804E', 'Grass'), 'bone': ('#A79E88', 'Limestone'), 'skull': ('#79705D', 'Limestone'), 'paper': ('#C0AC84', 'Fabric'),
+    'canvas': ('#A29076', 'Fabric'), 'cloth': ('#47484D', 'Fabric'), 'crust': ('#1E1B1E', 'Basalt'), 'melt': ('#C63E12', 'Neon', .95), 'hot': ('#FF8226', 'Neon', 1.25), 'straw': ('#94804E', 'Grass'), 'bone': ('#A79E88', 'Limestone'), 'skull': ('#79705D', 'Limestone'), 'paper': ('#C0AC84', 'Fabric'),
     'brass': ('#9C7436', 'Metal'), 'lamp': ('#FFB35C', 'Neon', 1.25), 'fire': ('#FF7A2E', 'Neon', 1.3), 'mith': ('#6FAFDB', 'Neon', .62),
     'ice': ('#5F9CC4', 'Glass'), 'ray': ('#CFDDE4', 'Neon', .6, .02),
     'day': ('#C9D6DC', 'Neon', .85), 'beam': ('#CFDDE4', 'Neon', .6, .035),
@@ -774,7 +774,6 @@ def bone(c, L, rz, M=None):
             rock('bone', (k * L / 2, j * L * .08, .05), (L * .12, L * .1, L * .1), j + k, 6, q)
 
 
-GLOW = 24
 
 
 def bulkhead():
@@ -814,25 +813,64 @@ def bulkhead():
     for i, (x, y, z, s) in enumerate(((-6, -4.4, .2, 1.8), (9.6, -4.6, .2, 1.7), (4.4, -3.6, .1, 1.3), (-3, -7, 0, 1.0))):
         rock('stone', (x, y, z), (s, s * .9, s * .75), i, 10)
     beam('dark', (-13, -3, 0), (-4, -6.4, 1.4), 1.3)
-    # behind the pool of lava: the end wall, cracked, the melt showing between its plates
-    r = random.Random(12); Y = lambda x, z: GLOW - .018 * (x + 4) ** 2 - .12 * max(0, z - 6); X0, X1, Z0, Z1 = -15, 9, -3, 25
-    gx = [X0 + (X1 - X0) * i / 6 for i in range(7)]; gz = [Z0 + (Z1 - Z0) * i / 5 for i in range(6)]
-    add('melt', [(x, Y(x, z), z) for z in gz for x in gx], [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(5) for i in range(6)])
-    S = [(r.uniform(X0, X1), r.uniform(Z0, Z1)) for _ in range(24)]
+    lavawall()
+
+
+def lavawall():
+    """behind the pool of lava: a cooled flow that fills the hole from side to side. Rough plates of very different size and thickness; the melt lies deep between them,
+    yellow at the foot, red above, dead near the top"""
+    r = random.Random(5); K = [Vector(p) for p in ((-19, 5), (-17.5, 12), (-14.5, 19.5), (-9, 23.6), (-3, 24.6), (1.6, 21.4), (4.6, 15.8), (9, 12.4), (16, 10.6), (21, 10))]; H0, H1 = -2.5, 28
+    wave = lambda x, z, k: math.sin(x * .9 + z * .5 + k) * .5 + math.sin(z * 1.3 - x * .6 + k * 2.3) * .35 + math.sin(x * 2.3 + z * 2.9 + k * 4.1) * .3
+    path = []
+    for a, b, c, d in zip([K[0]] + K, K, K[1:], K[2:] + [K[-1]]):  # a smooth curve through K, then steps of equal length
+        path += [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for t in [i / 12 for i in range(12)]]
+    run = [0]
+    for a, b in zip(path, path[1:]): run.append(run[-1] + (b - a).length)
+    W = run[-1]
+
+    def on(x, z, d):
+        """x along the wall, z up, d out of the rock towards the gate"""
+        i = max(0, min(len(run) - 2, sum(1 for v in run if v <= x) - 1)); a, b = path[i], path[i + 1]; t = (b - a).normalized(); q = a + t * (x - run[i])
+        lo, hi = path[max(i - 5, 0)], path[min(i + 6, len(path) - 1)]; t = (hi - lo).normalized(); d += 1.1 * math.sin(x * .33 + z * .2) + .9 * max(0, 1 - z / 5) ** 2
+        return (q.x + t.y * d, q.y - t.x * d, z)
+    nx, nz = int(W / 1.9), 18  # the bed of the cracks: hot, red or dead
+    for i in range(nx):
+        for k in range(nz):
+            u = [(W * (i + a) / nx, H0 + (H1 - H0) * (k + b) / nz) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]; x, z = u[0]; h = z + 5 * wave(x * .5, z * .3, 1)
+            dead = wave(x * .42, z * .42, 7) + (z - 11) * .055 > .28 or x < 7
+            add('crust' if dead else 'hot' if h < 5.5 else 'melt', [on(*q, .5 if dead else 0) for q in u], [(0, 1, 2, 3)])
+    S = []  # seeds: a few big plates, crumbs crowding between them
+    for rad, n in ((4.6, 9), (3.0, 22), (1.7, 60), (1.05, 60)):
+        for _ in range(n * 6):
+            q = (r.uniform(0, W), r.uniform(H0, H1), rad)
+            if n and all(math.hypot(q[0] - b[0], (q[1] - b[1]) * 1.25) > (rad + b[2]) * .92 for b in S): S.append(q); n -= 1
+    gaps = {}
     for a in S:
-        P = [(X0, Z0), (X1, Z0), (X1, Z1), (X0, Z1)]; gap = r.choice((.05, .08, .12, .25, .75)) * (1.3 - a[1] / 34)
+        P = [(0, H0), (W, H0), (W, H1), (0, H1)]
         for b in S:
-            if a == b: continue
-            n = Vector((b[0] - a[0], b[1] - a[1])); L = n.length; n /= L; lim = L / 2 - gap; out = []; f = lambda p: (p[0] - a[0]) * n.x + (p[1] - a[1]) * n.y - lim
+            n = Vector((b[0] - a[0], b[1] - a[1])); L = n.length
+            if a == b or L > 16: continue
+            n /= L; g = gaps.setdefault((min(a, b), max(a, b)), r.choice((.05, .06, .1, .16, .25, .36, .5)))
+            lim = (L * L + a[2] ** 2 - b[2] ** 2) / 2 / L - g / 2; out = []; f = lambda p: (p[0] - a[0]) * n.x + (p[1] - a[1]) * n.y - lim
             for p, q in zip(P, P[1:] + P[:1]):
                 u, v = f(p), f(q)
                 if u <= 0: out.append(p)
                 if u * v < 0: t = u / (u - v); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
             P = out
         if len(P) < 3: continue
-        m = (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)); d = r.uniform(.8, 3.2); tx, tz = r.uniform(-.25, .25), r.uniform(-.25, .25)
-        hull('crust', [(x, Y(x, z) + .5, z) for x, z in P] + [(m[0] + (x - m[0]) * .8, Y(*m) - d - (x - m[0]) * tx - (z - m[1]) * tz, m[1] + (z - m[1]) * .8) for x, z in P])
-
+        E = []  # broken edges: neighbours share the same bends, so a crack winds but stays a crack
+        for p, q in zip(P, P[1:] + P[:1]):
+            L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, round(L / 1.9)) if L > .25 else 0
+            E += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
+        if len(E) < 3: continue
+        E = [(x + .5 * wave(x, z, 2), z + .5 * wave(x, z, 5)) for x, z in E]; N = len(E); c = (sum(e[0] for e in E) / N, sum(e[1] for e in E) / N); R = sum(math.dist(e, c) for e in E) / N
+        d = r.choice((.5, .8, 1.3, 2.0, 2.8)) + R * r.uniform(.05, .3); tx, tz = r.uniform(-.34, .34), r.uniform(-.2, .36); V = []
+        for cut, up in ((0, -.4), (min(.16 + d * .07, R * .2), .8), (min(.5 + d * .16, R * .42), 1)):
+            for x, z in E:
+                k = 1 - cut / R * r.uniform(.75, 1.25) if cut else 1; x, z = c[0] + (x - c[0]) * k, c[1] + (z - c[1]) * k
+                V.append(on(x, z, up if up < 0 else d * up * r.uniform(.84, 1.08) + ((x - c[0]) * tx - (z - c[1]) * tz) * up))
+        V.append(on(*c, d * r.uniform(.92, 1.12)))
+        add('crust', V, [(k * N + i, k * N + (i + 1) % N, k * N + N + (i + 1) % N, k * N + N + i) for k in range(2) for i in range(N)] + [(2 * N + i, 2 * N + (i + 1) % N, 3 * N) for i in range(N)])
 
 def tent():
     """a lean-to of patched canvas on old props, open to the front, 18 wide, 11 high: bedding, a crate, a cask, a lamp"""

@@ -4,7 +4,7 @@
 - `place.py <view.json> lines` → `lines.json` (drogi torów z podłogi jaskini i żyły mitrylu ze ściany); `build.py` (bpy) → 34 GLB `cave_mine_*.glb` (`track_1…4` i `vein_1/2` są już
   w studiach tej mapy: pozycja [0, 0, 0], obrót 0); `place.py <view.json>` → `place.json` (126 ustawień); `light.json`; `montage.py` (karta).
 - Kolejność po zmianie terenu: `caveview.luau` → `place.py … lines` → `build.py` → `place.py` → `cavespots.py --check` (dziś 0 złych).
-- Liczby: 446 siatek (331 bez `fine`), 116,6 tys. trójkątów (49,0 tys. unikalnych).
+- Liczby: 447 siatek (332 bez `fine`), 121,2 tys. trójkątów (54,8 tys. unikalnych).
 - `"lod": "fine"` (115 siatek): `rack`, `supplies`, `pipes`, `orepile`, `wagon_02`, płaski rumosz i stalaktyty z zestawu skał.
 
 ## Co zastępuje które buildy (`CaveDress/Mine`)
@@ -39,7 +39,7 @@ wokół portalu: jeśli łuk ma ją zachować, zostawić sam Adit (nic nowego ta
   `winder` (cokół 32 × 15 i pudło bębna z kołem), nogi `trestle*` (słupy 1,3 st.; pokład na 19,5 bez kolizji), `tipple` (6 słupów, zsyp, wagonik; światło 20 × 16),
   `gateway` (2 słupy i kamień po bokach; światło 19 × 16), `props` (światło 17 × 15), `pump` (cokół 41 × 15, dwa miechy śr. 12, kocioł śr. 11, nogi),
   `office` (**podest 37 × 16 i trzy stopnie od frontu, na prawo od środka, muszą być pełne, wchodzi się do środka**; ściany, biurko, sejf, skrzynie, słupy), `stamps` (pudło 25 × 9 × 28 i koło),
-  `pens` (ściany i kraty; środkowy kojec otwarty, wejście 9 st.; dach pełny, legowisko, miski i kości przed kojcem bez kolizji), `bulkhead` (pierścień z 8 brył, światło 19 st.; drzwi pełne; ściana z żarem 24 st. za nim, za lawą z silnika), `crib`, `crib_02`, `wagon*`, `vein_1/2` (albo bez: leżą na skale), `rack` (ściana 17 × 2), `orepile`, skały.
+  `pens` (ściany i kraty; środkowy kojec otwarty, wejście 9 st.; dach pełny, legowisko, miski i kości przed kojcem bez kolizji), `bulkhead` (pierścień z 8 brył, światło 19 st.; drzwi pełne; ściana zastygłej lawy łukiem 10–25 st. za nim, za lawą z silnika), `crib`, `crib_02`, `wagon*`, `vein_1/2` (albo bez: leżą na skale), `rack` (ściana 17 × 2), `orepile`, skały.
 - Bez kolizji: `track_*`, `turntable` (≤ 0,5 st.), `shaftlight`, `airshaft`, `pipes`, `tent` (tylko słupki), `adit`, `firepit` (tylko kosz), `lamppost` (słupek), rumosz, stalaktyty.
 - Przezroczystość do ustawienia ręcznie: `shaftlight_beam` 0,965, `airshaft_ray` 0,98, bez cienia. Ruch, jeśli będzie chęć: koła `headframe`, belka `pump`.
 
