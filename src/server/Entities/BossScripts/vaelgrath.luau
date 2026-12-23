@@ -277,7 +277,8 @@ local function pass(boss: any)
 		PASS_WARN
 	)
 	local area = CFrame.lookAt(a, b)
-	boss.services.telegraph(monster, ability, area, { mechanic = "avoid" })
+	local travel = (b - a).Magnitude / PASS_SPEED
+	boss.services.telegraph(monster, ability, area, { mechanic = "avoid", travel = travel })
 	local humanoid = monster.humanoid :: Humanoid
 	humanoid:MoveTo(a)
 	st.flight.passing = true
@@ -285,11 +286,12 @@ local function pass(boss: any)
 		if not monster:IsAlive() or not st.flight then
 			return
 		end
-		boss.services.resolve(monster, ability, area, nil)
+		-- bossy.pomysly A5: the blow travels under the dragon (stepSweep), it no longer lands on the whole line at once
+		st.flight.sweep = { ability = ability, area = area, start = os.clock(), from = 0, hit = {} }
 		st.flight.speed = PASS_SPEED
 		humanoid.WalkSpeed = PASS_SPEED
 		humanoid:MoveTo(b)
-		task.delay((b - a).Magnitude / PASS_SPEED, function()
+		task.delay(travel, function()
 			if st.flight then
 				st.flight.passing = false
 				st.flight.speed = FLIGHT_SPEED
@@ -315,6 +317,27 @@ local function startLanding(boss: any)
 	end)
 end
 
+-- The part of the strip the dragon has flown over since the last tick.
+local function stepSweep(boss: any, flight: any, now: number)
+	local sweep = flight.sweep
+	if not sweep then
+		return
+	end
+	local length = sweep.ability.length
+	local to = (now - sweep.start) * PASS_SPEED
+	local last = to >= length
+	boss.services.resolve(
+		boss.monster,
+		sweep.ability,
+		sweep.area,
+		{ sweep = { from = sweep.from, to = if last then length + 1 else to, hit = sweep.hit, last = last } }
+	)
+	sweep.from = to
+	if last then
+		flight.sweep = nil
+	end
+end
+
 local function stepFlight(boss: any, now: number): boolean
 	local st = state(boss)
 	local flight = st.flight
@@ -327,6 +350,7 @@ local function stepFlight(boss: any, now: number): boolean
 	-- every tick: any status on the dragon (a burn, a slow) sets its walking pace again
 	local humanoid = monster.humanoid :: Humanoid
 	humanoid.WalkSpeed = flight.speed
+	stepSweep(boss, flight, now)
 	local t = now - flight.start
 	local plan = flight.plan
 	if flight.landing then

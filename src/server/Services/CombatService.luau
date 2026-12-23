@@ -3135,6 +3135,7 @@ export type TelegraphOpts = {
 	lethal: boolean?,
 	warn: Player?,
 	interruptible: boolean?, -- walka-telegrafy P2: a stun breaks it (the clients' lightning sign, field `ip`)
+	travel: number?, -- bossy.pomysly A5: seconds the blow travels after the windup (ResolveOpts.sweep)
 }
 
 local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: TelegraphOpts?)
@@ -3155,7 +3156,7 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 			monster = monster,
 			ability = ability,
 			area = area,
-			endsAt = os.clock() + ability.windup + Combat.redZoneGrace,
+			endsAt = os.clock() + ability.windup + Combat.redZoneGrace + (if opts then opts.travel or 0 else 0),
 			aimed = aimed,
 		})
 	end
@@ -3207,7 +3208,11 @@ export type ResolveOpts = {
 	all: boolean?,
 	-- owner 2026-12-09 (boss fury, Data/Bosses.FURY): each target loses this share of its max HP (no defence, no dodge)
 	maxHpPct: number?,
+	-- bossy.pomysly A5: a `line` that travels (the dragon's flight): only its part `from`-`to` studs out lands now, each
+	-- fighter once in the whole sweep (`hit`); the red zone closes with the `last` part
+	sweep: Sweep?,
 }
+export type Sweep = { from: number, to: number, hit: { [Player]: boolean }, last: boolean }
 
 -- Audit lochy R01 (P3, ping): a fighter on its way out whose position Combat.areaGrace s ahead at its current pace lies
 -- outside the area (the step out the server has not seen yet) is spared.
@@ -3251,6 +3256,11 @@ monsterStatus = function(monster: any, ability: MonsterAbilities.Ability, player
 	end
 end
 
+local function sweepReaches(sweep: Sweep, area: CFrame, position: Vector3): boolean
+	local out = -area:PointToObjectSpace(position).Z
+	return out >= sweep.from and out < sweep.to
+end
+
 local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
 	local params: Damage.Params = {
 		kind = ability.damageKind or monster.stats.damageKind,
@@ -3260,6 +3270,7 @@ local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Abilit
 		canCrit = ability.canCrit, -- S134e: a lethal blow never crits (nil = may)
 	}
 	local o: ResolveOpts = opts or {}
+	local sweep = o.sweep
 	local inside: { Player } = {}
 	local fighters: { Player } = o.fighters or {}
 	if o.all then
@@ -3278,7 +3289,11 @@ local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Abilit
 				and position
 				and insideArea(ability, area, position)
 				and (o.split or not stepsOut(player, ability, area, position))
+				and (not sweep or sweepReaches(sweep, area, position) and not sweep.hit[player])
 			then
+				if sweep then
+					sweep.hit[player] = true
+				end
 				table.insert(inside, player)
 			end
 		end
@@ -3351,6 +3366,15 @@ local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Abilit
 			if taken > 0 then
 				monsterStatus(monster, ability, player)
 			end
+		end
+	end
+	if sweep then
+		if not sweep.last then
+			return
+		end
+		targets = {}
+		for player in sweep.hit do
+			table.insert(targets, player)
 		end
 	end
 	for i, zone in redZones do
