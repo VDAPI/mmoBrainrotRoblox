@@ -32,6 +32,8 @@ export type Outfit = {
 	glow: Glow?,
 	glows: { Glow }?,
 	hood: boolean?, -- a hood among the layers: the hair is not drawn
+	-- the hair under its headwear (head B: Logic/HeadPieces.hairMode); nil = Data/HeadB.OUTFIT_HAIR, else by `hood`
+	hair: ("all" | "low" | "none")?,
 }
 
 local OutfitsB = {}

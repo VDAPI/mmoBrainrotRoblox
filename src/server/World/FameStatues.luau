@@ -124,10 +124,10 @@ local function petrify(model: Model)
 				item.Material = Enum.Material.Metal
 				item.Color = GILT
 			else
-				item.Color = if BODY[item.Name] and item.Parent == model
-					then MARBLE
-					elseif ARMOUR[item.Material] then MARBLE_ARMOUR
-					else MARBLE_SHADE
+				-- (2026-12-23: a sculpted head's skin is body too, Data/HeadB)
+				local body = (BODY[item.Name] and item.Parent == model)
+					or item:GetAttribute(AvatarBuild.HEAD_SKIN) == true
+				item.Color = if body then MARBLE elseif ARMOUR[item.Material] then MARBLE_ARMOUR else MARBLE_SHADE
 				item.Material = Enum.Material.Marble
 			end
 			item.Transparency = if item.Name == "HumanoidRootPart" then 1 else item.Transparency

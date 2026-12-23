@@ -18356,3 +18356,10 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   Efekty dopasowane do nowej dłoni: `SgMage`, `SgHunter`, `SkillVfx.launch`; sztandar `SkillController`, `SkillService`.
 - Narzędzia `tools/anim/film` (filmy ruchów w chmurze, solver póz `kin.py`), źródła `art/zespol/animacje/`, wybór wersji i reszta prac
   `docs/zespol/animacje/INTEGRACJA.md`. Bez Studio.
+## 2026-12-23 kreator: głowa B w grze
+**Kreator, głowa B: kod** (2026-12-23). `Data/HeadB` (modele, role, przesunięcia twarzy, zastępstwa, włosy pod
+nakryciem), `Logic/HeadPieces` (nazwy siatek, tryb włosów, wybór zastępczy), `Util/AvatarBuild` (`headModel`, `headFace`,
+`headHair`, `placeHeadGroup`; `seatOnHead` wspólne z `face_kit`), `World/FameStatues` (skóra głowy = marmur ciała),
+`tools/studio/sort_imports.luau` (`face_b_*`), test `tests/headb.spec`.
+Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eksport.py`), dokumenty `docs/zespol/kreator/`. Paczka
+`art/zespol/kreator/do_importu/` (2 GLB + `CO-WGRAC-kreator-glowy.txt`). Bez Studio.
