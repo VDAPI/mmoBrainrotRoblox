@@ -14,11 +14,11 @@ Layers (one 1024 atlas; L6_Mata and L8_Kapelusz are rigid, the sash's tails hang
   L6_Mata        the rolled rush mat on a rope
   L7_Nogi        leg wraps, split-toed socks, straw sandals
   L8_Kapelusz    the hat (rigid, Head)
-  L9_Drobiazgi   the medicine box on its cord, a gourd, spare straw sandals, a bamboo flute
+  L9_Drobiazgi   the medicine box on its cord, a gourd, spare straw sandals
 
 Versions:
-  v1a  a low wide hat with a broken rim, the mat across the shoulder blades, a knee-long robe, tails down the middle
-  v1b  a deep bell-shaped hat, the mat hanging at the right hip, a robe to the shins, one big loop, tails to one side
+  v1a  a low wide hat with a broken rim, the mat across the shoulder blades, tails down the middle (built like v2 today)
+  v1b  a deep bell-shaped hat, the mat hanging at the right hip, one big loop, tails to one side
   v2   (default) v1a developed
 
 The dye mask (vN_maska.png, white = dyed) is the indigo cloth: robe, sleeves and vest.
@@ -58,12 +58,13 @@ ATLAS = K.ATLAS
 VARIANT = "v2"
 
 # --- palette: greyed indigo, bone-white cotton, old straw; one accent (madder red); wood ---------------------------
-INDIGO0, INDIGO0_D, INDIGO0_L = "#34436A", "#1C2540", "#64779A"
+INDIGO0, INDIGO0_D, INDIGO0_L = "#3B435A", "#1F2637", "#717B8C"
 WHITE, WHITE_D = "#CFC7B2", "#8E8672"
-GREY, GREY_D = "#8F8F92", "#5C5E68"  # the pale under-robe
+STITCH = "#B4B5AF"
+GREY, GREY_D = "#5E626E", "#3C404C"  # the pale under-robe
 TROUSER = "#343643"
-RED, RED_D, RED_L = "#8C332B", "#4E1C1C", "#B25A48"
-STRAW = ("#3E2E1C", "#A5895A", "#CDB687", "#77603C")  # seam, body, bleached, old
+RED, RED_D, RED_L = "#86342C", "#481C1B", "#AC5C4B"
+STRAW = ("#3A3021", "#968A6C", "#C4BA9C", "#6B604A")  # seam, body, bleached, old
 RUSH = ("#3A3420", "#928A5E")
 WOOD, WOOD_D = "#6E4A30", "#3E2819"
 MUD = "#7B6F62"
@@ -80,7 +81,7 @@ for s_, r_ in (("straw", 0.90), ("wood", 0.62)):
 # the sash's tails: two bones
 TAIL = [("PasTail", Vector((0.0, 0.56, 0.42)), Vector((0.0, 0.74, -0.42))),
         ("PasTailEnd", Vector((0.0, 0.74, -0.42)), Vector((0.0, 0.88, -1.40)))]
-SWING = {"rest": {}, "walk": {"PasTail": (15, 3), "PasTailEnd": (10, -4)}, "run": {"PasTail": (40, 5), "PasTailEnd": (14, -7)}}
+SWING = {"rest": {}, "walk": {"PasTail": (15, 3), "PasTailEnd": (10, -4)}, "run": {"PasTail": (62, 5), "PasTailEnd": (-30, -9)}}
 
 
 def _shade(k):
@@ -114,8 +115,8 @@ SK_CY = [0.0, 0.0, 0.01, 0.02, 0.03, 0.04, 0.05]
 SK_AMP = [0.0, 0.010, 0.022, 0.036, 0.050, 0.062, 0.070]
 SK_N = 2.3
 # the crossed front: the outer edge (the wearer's left panel over the right) and the inner one, degrees
-SK_T0 = [-116, -115, -113, -111, -109, -108, -107]
-SK_T1 = [286, 284, 278, 268, 256, 246, 238]
+SK_T0 = [-116, -112, -106, -99, -93, -89, -86]
+SK_T1 = [286, 283, 278, 272, 267, 264, 261]
 
 
 def skirt_at(z):
@@ -129,11 +130,15 @@ def on_skirt(t, z, out=0.0):
     return Vector((x, y + cy, z))
 
 
-skirt_w = U.skirt_like
-
-
-def under_w(p):
-    return U.w_trunk(p, 0.26, 0.15)
+def skirt_w(p):
+    """The skirt goes with the thighs: in front, where it opens, each side with nearly all of its own leg's swing (a
+    narrow blend at the slit), softer and blended wide behind."""
+    up = ss(0.32, 0.64, p.z)
+    f = ss(0.45, -0.45, p.y / max(1e-3, math.hypot(p.x, p.y)))
+    leg = (1 - up) * ss(0.12, -0.42, p.z) * lerp(0.56, 0.97, f)
+    left = ss(-1.0, 1.0, p.x / lerp(0.62, 0.05, f ** 0.6))
+    w = {"UpperTorso": up, "LowerTorso": 1 - up - leg, "LeftUpperLeg": leg * left, "RightUpperLeg": leg * (1 - left)}
+    return {k: v for k, v in w.items() if v > 1e-4}
 
 
 def radial(q):
@@ -141,8 +146,8 @@ def radial(q):
 
 
 # the trunk of the robe: z, a, b, cy, n and half the opening (degrees)
-BODY = [(0.36, 0.722, 0.446, 0.00, 2.45, 3.0), (0.66, 0.690, 0.436, 0.00, 2.45, 3.0), (0.95, 0.780, 0.460, -0.012, 2.45, 5.0),
-        (1.18, 0.866, 0.470, -0.02, 2.5, 13.0), (1.36, 0.900, 0.464, -0.015, 2.5, 22.0), (1.52, 0.886, 0.442, -0.01, 2.5, 31.0),
+BODY = [(0.36, 0.722, 0.446, 0.00, 2.45, 3.0), (0.66, 0.690, 0.436, 0.00, 2.45, 3.0), (0.95, 0.780, 0.460, -0.012, 2.45, 3.0),
+        (1.18, 0.866, 0.470, -0.02, 2.5, 9.0), (1.36, 0.900, 0.464, -0.015, 2.5, 22.0), (1.52, 0.886, 0.442, -0.01, 2.5, 31.0),
         (1.66, 0.794, 0.402, 0.00, 2.4, 40.0), (1.76, 0.640, 0.352, 0.01, 2.3, 48.0), (1.86, 0.470, 0.312, 0.01, 2.1, 58.0)]
 
 
@@ -160,16 +165,20 @@ def under():
             (1.85, 0.440, 0.288, 0.01, 2.1), (1.95, 0.392, 0.300, 0.01, 2.0)]
     rows = [G.ring(Vector((0, cy, z)), a, b, n, 14) for z, a, b, cy, n in prof]
     pcs.append(Piece("under_body", L, "linen", "under_body", torso_w, rows=rows, closed=True))
-    rows = []
-    for z in (-1.32, -1.06, -0.76, -0.42, -0.08, 0.26, 0.48):
-        a, b, cy, _ = skirt_at(z)
-        row = G.ring(Vector((0, cy, z)), a - 0.04, b - 0.03, SK_N, 15, -98 - 60, -98 + 66)
-        for q in row:
-            q -= radial(q) * 0.055 * ss(26.0, 48.0, abs(math.degrees(math.atan2(q.x, -q.y)))) * ss(0.40, 0.10, z)
-        rows.append(row)
-    cents = [Vector((0, 0.02, r_[0].z)) for r_ in rows]
-    rows, F = K.fold_rows(rows, cents, [0.026, 0.022, 0.016, 0.010, 0.004, 0.0, 0.0], 11, phase=0.9, closed=False)
-    pcs.append(Piece("under_front", L, "linen", "under_front", under_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0.3, -0.4))))
+    for side, sx in (("Left", 1), ("Right", -1)):  # the under-robe's two front panels, one a leg, crossed at the middle
+        rows = []
+        for z in (-1.30, -1.04, -0.72, -0.36, 0.0, 0.44):
+            a, b, cy, amp = skirt_at(z)
+            k = 0.018 if sx > 0 else 0.0
+            row = [Vector((*G.se(math.radians(-90 + sx * (i * 66 / 8 - 7)), a - 0.02 - 1.25 * amp + k, b - 0.03 - 1.25 * amp + k, SK_N), z)) + Y * cy for i in range(9)]
+            for q in row:
+                q -= radial(q) * 0.055 * ss(26.0, 48.0, abs(math.degrees(math.atan2(q.x, -q.y)))) * ss(0.40, 0.10, z)
+            rows.append(row if sx > 0 else row[::-1])
+        rows, F = K.fold_rows(rows, [Vector((0, 0.02, r_[0].z)) for r_ in rows], [0.018, 0.015, 0.010, 0.006, 0.0, 0.0], 10, phase=0.4, closed=False)
+        leg = {side + "UpperLeg": 0.97, "LowerTorso": 0.03}
+        pcs.append(Piece("under_front_" + side, L, "linen", "under_front",
+                         lambda p, leg=leg: {b_: v for b_, v in ((b_, leg.get(b_, 0) * ss(0.12, -0.42, p.z) + (b_ == "LowerTorso") * ss(-0.42, 0.12, p.z)) for b_ in ("LowerTorso", *leg)) if v > 1e-4},
+                         rows=rows, closed=False, fold=F, inside=Vector((0, 0.3, -0.4))))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         prof = [(-0.05, 0.196, 0.258), (-0.03, 0.204, 0.264), (0.10, 0.204, 0.258), (0.24, 0.206, 0.240), (0.40, 0.212, 0.234), (0.56, 0.206, 0.220)]
         rows = [G.ring(Vector((sx * 0.96, -0.01, z)), a, b, 2.2, 12) for z, a, b in prof]
@@ -195,7 +204,7 @@ def bell_row(sx, j, off=0.0, n=16):
     for q in row:
         s_ = (q.y - c.y) / b
         q.z += k * (-0.34 * s_ if s_ > 0 else -0.10 * s_)
-        lim = interp(q.z, [-0.1, 0.0, 0.25, 0.45, 0.62, 0.75], [0.90, 0.870, 0.800, 0.760, 0.746, 0.74]) - off
+        lim = interp(q.z, [-0.1, 0.0, 0.25, 0.45, 0.62, 0.75], [0.90, 0.870, 0.805, 0.780, 0.765, 0.745]) - off
         q.x = sx * max(sx * q.x, lim)
     return row, c
 
@@ -222,7 +231,7 @@ def robe():
         w = (wav[i] + wav[max(0, i - 1)] + wav[min(n_ - 1, i + 1)]) / 3
         dz = 0.03 * F[0][i] - 0.07 * ss(0.2, 0.8, p.y / max(1e-3, math.hypot(p.x, p.y))) + 0.040 * w
         e = min(i, n_ - 1 - i) / (n_ - 1)
-        p.z += dz + 0.12 * max(0.0, 1.0 - e / 0.09) ** 2
+        p.z += dz + 0.07 * max(0.0, 1.0 - e / 0.09) ** 2
         rows[1][i].z += dz * 0.45
     pcs.append(Piece("robe_skirt", L, "linen", "robe_skirt", skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.3)),
                      double={"thick": 0.024, "style": "lining", "slot": "linen", "density": 0.40}))
@@ -247,7 +256,7 @@ def robe():
                          double={"thick": 0.022, "style": "bell_in", "slot": "linen", "density": 0.5}))
     # the crossed white collar: two bands from the nape, the wearer's left one over the right one
     for nm, s, lift, keys in (
-            ("collar_r", -1, 0.012, [(90, 1.985), (120, 1.975), (150, 1.945), (184, 1.90), (206, 1.840), (222, 1.745), (237, 1.60), (249, 1.40), (258, 1.18), (268, 0.95), (277, 0.70)]),
+            ("collar_r", -1, 0.012, [(90, 1.985), (120, 1.975), (150, 1.945), (184, 1.90), (206, 1.840), (222, 1.745), (237, 1.60), (249, 1.40), (258, 1.18), (264, 1.04)]),
             ("collar_l", 1, 0.040, [(90, 1.985), (60, 1.975), (30, 1.945), (-4, 1.90), (-26, 1.840), (-42, 1.745), (-57, 1.60), (-70, 1.39), (-81, 1.16), (-94, 0.93), (-107, 0.70), (-114, 0.52)])):
         cs, nn = [], []
         for t, z in keys:
@@ -289,7 +298,7 @@ def vest():
     pcs.append(Piece("vest", L, "linen", "vest", torso_w, rows=rows, closed=False, inside=Vector((0, 0, 1.1)),
                      double={"thick": 0.020, "style": "vest_in", "slot": "linen", "density": 0.25}))
     # the skirts of the vest under the sash: the back and the two front flaps, slit at the sides
-    for nm, t0, t1, n, hem in (("vest_back", 22, 158, 13, -0.40), ("vest_front_l", -66, 8, 7, -0.30), ("vest_front_r", 172, 236, 7, -0.30)):
+    for nm, t0, t1, n, hem in (("vest_back", 22, 158, 13, -0.40), ("vest_front_l", -66, -8, 6, -0.30), ("vest_front_r", 188, 236, 6, -0.30)):
         rows, F = [], []
         for v in (0.0, 0.33, 0.68, 1.0):
             row = []
@@ -309,12 +318,13 @@ def vest():
             row = []
             for i in range(11):
                 ph = math.radians(lerp(-22, 202, i / 10))
-                x = lerp(0.60, 1.34, u)
+                x = lerp(0.60, 1.27, u)
                 b = lerp(0.40, 0.375, u) + 0.028
-                top = lerp(1.735, 1.700, u) + 0.05 * u * math.sin(ph) + 0.012 * math.sin(i * 1.9)
-                zc = lerp(1.32, 1.36, u)
+                top = 1.735 - 0.115 * u ** 2.2 + 0.012 * math.sin(i * 1.9)
+                zc = lerp(1.32, 1.28, u) + 0.10 * u * abs(math.cos(ph)) ** 4
                 q = Vector((sx * x, -math.cos(ph) * b, zc + math.sin(ph) * (top - zc) * (1.0 if math.sin(ph) > 0 else 1.6)))
-                q.x -= sx * 0.10 * u * (1 - max(0.0, math.sin(ph))) ** 2
+                q.x -= sx * u * (0.05 + 0.17 * (1 - max(0.0, math.sin(ph))) ** 1.6)
+                q.z += 0.10 * u * max(0.0, -math.sin(ph)) ** 0.5
                 row.append(q)
             rows.append(row[::int(1)])
             F.append([0.0] * 11)
@@ -389,8 +399,8 @@ def tails():
             z = lerp(hem, 0.38, v)
             q = 1 - v
             x = kc.x + s * 0.05 + dx * q ** 0.8 * 1.25 + 0.055 * q * math.sin(4.6 * q + ph)
-            y0 = on_skirt(90, min(z, 0.30), 0.0).y + 0.135 + 0.03 * k
-            y = max(y0, lerp(y0, kc.y + 0.05, ss(0.5, 1.0, v))) + 0.050 * math.sin(6.2 * q + ph) * ss(0.0, 0.35, q)
+            y0 = on_skirt(90, min(z, 0.30), 0.0).y + 0.150 + 0.075 * k
+            y = max(y0, lerp(y0, kc.y + 0.05, ss(0.5, 1.0, v))) + 0.050 * math.sin(6.2 * q + 0.3) * ss(0.0, 0.35, q)
             tw = 0.55 * math.sin(3.4 * q + ph * 1.7) * ss(0.05, 0.4, q)
             sd = Vector((math.cos(tw), math.sin(tw), 0.10 * s))
             nr = Vector((-math.sin(tw), math.cos(tw), 0))
@@ -399,7 +409,7 @@ def tails():
             for i, e in enumerate((-1, -0.55, 0.0, 0.5, 1)):
                 f_ = 0.040 * math.cos(e * 5.2 + 0.8 * ph) * ss(1.05, 0.2, v) + 0.02 * (1 - abs(e))
                 p = Vector((x, y, z)) + sd * (w * e) + nr * f_
-                p.y = max(p.y, on_skirt(math.degrees(math.atan2(0.75, p.x)), min(p.z, 0.3), 0.065 + 0.02 * k).y)
+                p.y = max(p.y, on_skirt(math.degrees(math.atan2(0.75, p.x)), min(p.z, 0.3), 0.085 + 0.075 * k).y)
                 if j == 0:
                     p.z += 0.07 * e * s + r.uniform(-0.015, 0.015)
                 row.append(p)
@@ -428,7 +438,7 @@ def mat(under_pcs):
         c, ax, ln, rr = on_skirt(t, -0.02, 0.30), (Z + Vector((-0.10, 0.22, 0))).normalized(), 1.02, 0.170
     else:
         wt = K.w_fixed({"UpperTorso": 1.0})
-        c, ax, ln, rr = Vector((0.02, 0.700, 1.340)), Vector((1.0, 0.0, 0.17)).normalized(), 1.52, 0.178
+        c, ax, ln, rr = Vector((0.02, 0.700, 1.340)), Vector((1.0, 0.0, 0.20)).normalized(), 1.66, 0.190
     a = c - ax * ln / 2
     prof = [(rr * 0.30, 0.020), (rr * 0.70, 0.004), (rr * 0.98, 0.0), (rr * 1.03, 0.05), (rr * 0.99, ln * 0.21), (rr * 0.90, ln * 0.245), (rr * 1.01, ln * 0.29),
             (rr * 1.03, ln * 0.5), (rr * 1.0, ln * 0.71), (rr * 0.90, ln * 0.755), (rr, ln * 0.80), (rr * 1.03, ln - 0.05), (rr * 0.98, ln), (rr * 0.70, ln - 0.004), (rr * 0.30, ln - 0.02)]
@@ -441,11 +451,14 @@ def mat(under_pcs):
             if not is_b():
                 q.y += 0.05 * max(0.0, -d.y / rr)
     pcs.append(Piece("mat", L, "straw", "mat", wt, rows=rows, closed=True, caps=(a + ax * 0.026, a + ax * (ln - 0.026)), inside=c, uvmode="norm"))
-    # the outer end of the rolled mat, lifted: a loose lip along the roll
+    # the outer end of the rolled mat, lifted: a loose lip along the roll, below and behind
     rws = []
+    e1 = (Y - ax * Y.dot(ax)).normalized() if not is_b() else (o - ax * o.dot(ax)).normalized()
+    e2 = ax.cross(e1)
+    e2 = e2 if e2.z >= 0 else -e2
     for k in range(5):
         d = ax * (0.05 + k * (ln - 0.10) / 4)
-        rws.append([a + d + (u * math.cos(q) + v * math.sin(q)) * rr * e for q, e in ((2.35, 1.03), (2.75, 1.12), (3.10, 1.24 + 0.05 * math.sin(k * 2.0)))])
+        rws.append([a + d + (e1 * math.cos(q) + e2 * math.sin(q)) * rr * e for q, e in ((0.55, 1.03), (0.05, 1.10), (-0.38, 1.25 + 0.06 * math.sin(k * 2.0)))])
     pcs.append(Piece("mat_lip", L, "straw", "mat_lip", wt, rows=rws, closed=False, inside=c, double={"thick": 0.024, "style": "mat_lip", "slot": "straw", "density": 0.4}))
     for k, f_ in enumerate((0.245, 0.755)):
         q0 = a + ax * (ln * f_)
@@ -470,11 +483,11 @@ def mat(under_pcs):
         an = math.radians(ph)
         d = Vector((0.0, math.cos(an), math.sin(an)))
         pts.append(cast(Vector((0.50 - 0.05 * math.sin(an), 0.02, 1.40)), d))
-    f0, end = pts[-1], Vector((-0.70, -0.30, 0.86))
+    f0, end = pts[-1], Vector((-0.80, -0.30, 0.87))
     for k in range(1, 6):
         q = f0.lerp(end, k / 6)
         pts.append(cast(Vector((q.x, -0.2, q.z)), -Y))
-    for t_, z in ((214, 0.90), (196, 0.98), (176, 1.05), (158, 1.10)):
+    for t_, z in ((205, 0.93), (184, 1.00), (164, 1.09)):
         d = U.outward(t_)
         pts.append(cast(Vector((0, 0, z)), d, 0.022))
     pts.append(pR - Z * rr * 0.9 - Y * 0.03)
@@ -506,10 +519,8 @@ def feet():
         # the sandal: a thick plaited sole wider than the foot, a rope over the instep and round the ankle
         cx = sx * (a.x + 0.01)
         ol = [(-0.655, 0.10), (-0.60, 0.215), (-0.42, 0.272), (-0.12, 0.246), (0.14, 0.236), (0.28, 0.190), (0.325, 0.08)]
-        ring_ = [(x, y) for y, x in ol] + [(-x, y) for y, x in reversed(ol)]
-        rows = [[Vector((cx + x * k, a.y + y * (1 + (k - 1) * 0.5), g + z)) for x, y in ring_] for z, k in ((-0.004, 0.97), (0.030, 1.03), (0.070, 1.03), (0.082, 0.95))]
-        pcs.append(Piece("sole_" + side, L, "straw", "sole", K.w_fixed({side + "Foot": 1.0}), rows=rows, closed=True, caps=(Vector((cx, a.y - 0.15, g - 0.004)), None),
-                         inside=Vector((cx, a.y - 0.1, g + 0.04)), share="sole"))
+        v, f = G.prism([(x, y) for y, x in ol] + [(-x, y) for y, x in reversed(ol)], 0.086, Vector((cx, a.y, g + 0.040)), G.mat_look(Z, Y))
+        pcs.append(Piece("sole_" + side, L, "straw", "sole", K.w_fixed({side + "Foot": 1.0}), verts=v, faces=f, inside=Vector((cx, a.y - 0.1, g + 0.04)), share="sole"))
         ft = K.w_fixed({side + "Foot": 1.0})
         bv = K.grid_bvh([p for p in pcs if p.name == "sock_" + side])
         for k, s in enumerate((-1, 1)):
@@ -520,7 +531,7 @@ def feet():
                 pts.append((h[0] if h[0] else p0) + Z * 0.022)
             pts.append(Vector((cx + 0.268 * s, a.y - 0.06, g + 0.09)))
             pcs.append(tube(pts, 0.024, 4, f"thong_{side}_{k}", L, "straw", "rope", ft, share="thong"))
-        path = [sc + Vector((math.cos(2 * math.pi * i / 10) * 0.268, 0.01 + math.sin(2 * math.pi * i / 10) * 0.282, a.z + 0.02 + 0.05 * math.sin(2 * math.pi * i / 10))) for i in range(10)]
+        path = [sc + Vector((math.cos(2 * math.pi * i / 10) * 0.284, 0.01 + math.sin(2 * math.pi * i / 10) * 0.298, a.z + 0.02 + 0.05 * math.sin(2 * math.pi * i / 10))) for i in range(10)]
         pcs.append(tube(path, 0.022, 4, "ankle_rope_" + side, L, "straw", "rope", K.w_foot(side), closed=True, inside=sc + Z * a.z, share="arope"))
     return pcs
 
@@ -539,7 +550,7 @@ def medicine_box():
     L, pcs, t = "L9_Drobiazgi", [], -52.0
     o = U.outward(-60)
     c = on_skirt(t, -0.05, 0.215)
-    wt = hang_w(t, 0.0)
+    wt = hang_w(t, -0.24)
     rot = Matrix.Rotation(math.radians(30), 3, "Z") @ Matrix.Rotation(0.06, 3, "Y")
     w, d, h = 0.135, 0.082, 0.40
     prof = [(0.0, 0.86), (0.02, 1.0), (0.095, 1.0), (0.100, 0.93), (0.106, 1.0), (0.190, 1.0), (0.195, 0.93), (0.201, 1.0), (0.285, 1.0), (0.290, 0.93), (0.296, 1.0), (0.375, 1.0), (0.40, 0.84)]
@@ -564,7 +575,7 @@ def gourd():
     L, pcs, t = "L9_Drobiazgi", [], -132.0
     o = U.outward(-128)
     c = on_skirt(t, 0.0, 0.215)
-    wt = hang_w(t, 0.0)
+    wt = hang_w(t, -0.24)
     pcs.append(Piece("gourd", L, "wood", "gourd", wt, rows=G.lathe(c - Z * 0.22, Z, [(0.075, 0.0), (0.142, 0.06), (0.145, 0.13), (0.085, 0.215), (0.080, 0.235), (0.105, 0.29), (0.080, 0.35), (0.036, 0.385)], 10),
                      closed=True, caps=(c - Z * 0.232, None), inside=c - Z * 0.1, uvmode="norm"))
     pcs.append(Piece("gourd_cork", L, "wood", "bead", wt, rows=G.lathe(c + Z * 0.155, Z, [(0.040, 0.0), (0.044, 0.05)], 6), closed=True, uvmode="norm", caps=(None, c + Z * 0.215), inside=c + Z * 0.18, share="med_bead"))
@@ -577,12 +588,12 @@ def gourd():
 
 def spare_sandals():
     """A spare pair of straw sandals tied by their thongs, hanging behind the left hip."""
-    L, pcs, t = "L9_Drobiazgi", [], 44.0
-    o = U.outward(48)
+    L, pcs, t = "L9_Drobiazgi", [], 57.0
+    o = U.outward(66)
     u = Z.cross(o).normalized()
     top = belt_pt(t, 0.055, 0.36)
     wt = hang_w(t, -0.05)
-    for k, (dz, tilt, du) in enumerate(((0.0, 0.18, -0.05), (-0.07, -0.20, 0.07))):
+    for k, (dz, tilt, du) in enumerate(((0.0, 0.26, -0.07), (-0.13, -0.16, 0.08))):
         c = on_skirt(t, -0.10, 0.165 + 0.055 * k) + Z * dz + u * du
         up = (Z + u * tilt + o * -0.10).normalized()
         sd = up.cross(o).normalized()
@@ -591,29 +602,20 @@ def spare_sandals():
             nn = -nn
         ol = [(-0.26, 0.05), (-0.21, 0.095), (0.0, 0.095), (0.16, 0.115), (0.25, 0.075), (0.275, 0.0)]
         pts = ol + [(y, -x) for y, x in reversed(ol[:-1])]
-        rows = [[c + up * y + sd * x + nn * d for y, x in pts] for d in (-0.022, 0.022)]
-        pcs.append(Piece(f"spare_{k}", L, "straw", "sole", wt, rows=rows, closed=True, caps=(c - nn * 0.022, c + nn * 0.026), inside=c, share="spare", uvmode="norm"))
+        v, f = G.prism([(x * 1.12, y * 1.12) for y, x in pts], 0.050, Vector(), Matrix.Identity(3))
+        v = [c + sd * q.x + up * q.z - nn * q.y for q in v]
+        pcs.append(Piece(f"spare_{k}", L, "straw", "sole", wt, verts=v, faces=f, inside=c, share="spare"))
         for s in (-1, 1):
-            pcs.append(tube([c + up * 0.15 + nn * 0.03, c + up * 0.03 + sd * s * 0.055 + nn * 0.045, c - up * 0.09 + sd * s * 0.095 + nn * 0.02], 0.015, 3, f"spare_thong_{k}_{s}", L, "straw", "rope", wt, share="sthong"))
+            pcs.append(tube([c + up * 0.15 + nn * 0.03, c + up * 0.03 + sd * s * 0.055 + nn * 0.045, c - up * 0.09 + sd * s * 0.095 + nn * 0.02], 0.020, 3, f"spare_thong_{k}_{s}", L, "silk", "thong", wt, share="sthong"))
         pcs.append(tube([c + up * 0.24 + nn * 0.02, top.lerp(c + up * 0.27, 0.4) + o * 0.03, top], 0.016, 3, f"spare_cord_{k}", L, "straw", "rope", wt, share="scord"))
     return pcs
-
-
-def flute():
-    """A bamboo flute pushed through the sash at the left."""
-    L = "L9_Drobiazgi"
-    a, b = Vector((0.66, -0.52, 0.30)), Vector((0.86, 0.42, 0.72))
-    wt = K.w_fixed({"LowerTorso": 0.5, "UpperTorso": 0.5})
-    ax, ln = (b - a).normalized(), (b - a).length
-    prof = [(0.040, 0.0), (0.046, 0.02), (0.042, ln * 0.30), (0.050, ln * 0.32), (0.042, ln * 0.34), (0.042, ln * 0.66), (0.050, ln * 0.68), (0.042, ln * 0.70), (0.044, ln)]
-    return [Piece("flute", L, "wood", "flute", wt, rows=G.lathe(a, ax, prof, 7), closed=True, uvmode="norm", caps=(a + ax * 0.02, b - ax * 0.02), inside=a + ax * 0.4)]
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # L8 the hat
 
 HAT_O = Vector((0.0, 0.02, 2.80))
-HAT_ROW = 0.0415  # one braid, in units of s (tip 0 .. rim 1)
+HAT_ROW = 0.0340  # one braid, in units of s (tip 0 .. rim 1)
 
 
 def hat_rot():
@@ -639,7 +641,7 @@ def hat_pt(t, s):
         z += 0.05 * w1 * s ** 3
         return Vector((c * r + 0.05 * (1 - s), d * r + 0.03 * (1 - s), z))
     R = 1.44 + 0.030 * w1 + 0.018 * math.sin(math.radians(11 * t))
-    R -= 0.24 * bump(t, 50, 30) ** 1.2 + 0.09 * bump(t, 196, 20) + 0.07 * bump(t, -40, 16)  # the rim broken off
+    R -= 0.41 * bump(t, 52, 40) ** 1.1 + 0.09 * bump(t, 196, 20) + 0.07 * bump(t, -40, 16)  # the rim broken off
     r = R * s
     z = interp(s, [0, 0.07, 0.16, 0.30, 0.46, 0.62, 0.80, 1.0], [0.985, 0.955, 0.870, 0.735, 0.545, 0.345, 0.135, -0.065])
     e = ss(0.25, 1.0, s)
@@ -701,16 +703,18 @@ def hat():
     pcs.append(Piece("hat_under", L, "straw", "hat_under", "Head", rows=rows, closed=True, caps=(None, hat_w(hat_pt(0, 0) - Z * 0.17)), inside=HAT_O + Z * 3))
     # broken straws standing out of the rim, in tufts where it is worn
     k = 0
-    for i in range(112):
+    for i in range(150):
         t = r.uniform(-180, 180)
-        b = max(bump(t, 50, 40), bump(t, 196, 30), bump(t, -40, 26))
+        b = max(0.5 * bump(t, 52, 40), bump(t, 196, 30), bump(t, -40, 26))
         if r.random() > 0.50 + 0.6 * b:
             continue
         s = 0.975 + r.uniform(-0.03, 0.0)
         q = hat_w(hat_pt(t, s)) - Z * 0.012
         o = (hat_w(hat_pt(t, 1.0)) - hat_w(hat_pt(t, 0.85))).normalized()
         sd = Z.cross(o).normalized()
-        d = (o + sd * r.uniform(-0.75, 0.75) + Z * r.uniform(-0.45, 0.30)).normalized() * r.uniform(0.08, 0.17) * (1 + 0.8 * b)
+        d = (o + sd * r.uniform(-0.75, 0.75) + Z * r.uniform(-0.45, 0.30)).normalized() * r.uniform(0.09, 0.22) * (1 + 0.8 * b)
+        if abs(t - 52) < 20:  # a staff on the back passes the broken rim here
+            d *= 0.40
         w = r.uniform(0.012, 0.020)
         tri = [q + sd * w - Z * 0.004, q - sd * w - Z * 0.004, q + Z * w]
         pcs.append(Piece(f"straw_{k}", L, "straw", "straw", "Head", rows=[tri], closed=True, uvmode="norm", caps=(None, q + d), inside=q, share="straw") if False else
@@ -721,12 +725,15 @@ def hat():
     up = hat_rot() @ Vector((0.10, 0.12, 1)).normalized()
     pcs.append(Piece("hat_tip", L, "straw", "hat_tip", "Head", rows=G.lathe(c, up, [(0.120, -0.03), (0.082, 0.045), (0.070, 0.085), (0.118, 0.165)], 8), closed=True, uvmode="norm",
                      caps=(None, c + up * 0.13), inside=c))
+    for i, q in enumerate(pcs[-1].rows[-1]):  # straw ends, cut by eye
+        q += up * (0.05 * math.sin(i * 2.4) - 0.01) + (q - c - up * (q - c).dot(up)) * 0.30 * math.sin(i * 4.1)
+    pcs[-1].measure()
     pcs.append(tube([c + up * 0.066 + (G.frame(up)[0] * math.cos(2 * math.pi * i / 8) + G.frame(up)[1] * math.sin(2 * math.pi * i / 8)) * 0.080 for i in range(8)], 0.020, 3,
                     "hat_tip_cord", L, "silk", "cord", "Head", closed=True, inside=c))
     # the chin cord
     for s in (-1, 1):
         a = Vector((s * 0.655, -0.10, 2.98))
-        pts = [a, Vector((s * 0.668, -0.16, 2.42)), Vector((s * 0.600, -0.36, 1.99)), Vector((s * 0.30, -0.60, 1.895)), Vector((0.0, -0.665, 1.885))]
+        pts = [a, Vector((s * 0.632, -0.14, 2.42)), Vector((s * 0.585, -0.30, 2.03)), Vector((s * 0.30, -0.52, 1.915)), Vector((0.0, -0.570, 1.905))]
         pcs.append(tube(pts, 0.020, 3, f"chin_{s}", L, "silk", "cord", "Head", share="chin", ends=False))
     return pcs
 
@@ -777,7 +784,7 @@ def styles():
     lin = dict(weave=0.05, slub=0.05, mottle=0.08, relief=0.5, ridge=0.4)
     st["under_body"] = dict(lin, col=WHITE, density=0.55, layers=[U.lay_linen_folds(0.22, 0.10), Q.lay_grime("#6B6250", 0.3, 0.2, 3, 0.2), cap])
     st["under_front"] = dict(lin, col=GREY, fold_amount=0.4, density=0.9, layers=[
-        U.lay_linen_folds(0.22, 0.12), E.lay_streaks(GREY_D, "#A9A9A8", 9, 4, 0.35), E.lay_piping(WHITE, GREY_D, 0.040, 5, edges=False),
+        U.lay_linen_folds(0.22, 0.12), E.lay_streaks(GREY_D, "#858995", 9, 4, 0.35), E.lay_piping("#9A978C", GREY_D, 0.028, 5, edges=False),
         W.lay_road_dust(0.40, 0.45, 17, MUD), U.lay_frayed(19, 0.03), cap])
     st["trousers"] = dict(lin, col=TROUSER, diag=True, density=0.6, fold_amount=0.35, layers=[U.lay_creases(6, 0.5, 17, 0.16), W.lay_road_dust(0.35, 0.35, 18, MUD)])
     st["wrap_arm"] = dict(lin, col=WHITE_D, density=1.0, layers=[E.lay_wraps(6, 0.35, "#4B463C", 21), Q.lay_grime("#5C5344", 0.4, 0.2, 22), cap])
@@ -797,24 +804,24 @@ def styles():
     st["bell_in"] = dict(col="#8B8878", weave=0.05, slub=0.05, mottle=0.10, fold_amount=0.4, edge_light=0.0, layers=[U.lay_linen_folds(0.2, 0.12)])
     st["collar"] = dict(lin, col=WHITE, density=1.0, layers=[
         lambda cv: cv.mul(1 - 0.35 * np.exp(-((cv.V - 0.5) / 0.06) ** 2)), U.lay_linen_folds(0.06, 0.10), Q.lay_grime("#7C7058", 0.35, 0.05, 43, 0.2), cap])
-    deep = "#28324E" if not dye else _shade(0.74)
+    deep = "#2D354A" if not dye else _shade(0.74)
     vest = dict(blue, col=deep, ridge=0.6)
     st["vest"] = dict(vest, density=1.15, layers=[
         U.lay_linen_folds(0.26, 0.08), dyed("vest", 45, 0.85), U.lay_sewn_seams((0.0,), 0.6, 1.2),
-        E.lay_sashiko("vest", WHITE, 0.150, yoke, 46), E.lay_sashiko("vest", "#8E97A8", 0.20, lambda p: 1 - yoke(p), 47, "rows"),
+        E.lay_sashiko("vest", STITCH, 0.165, yoke, 46), E.lay_sashiko("vest", "#7C8596", 0.22, lambda p: 1 - yoke(p), 47, "rows"),
         lay_yoke_edge, lay_vest_patches, E.lay_piping(WHITE, ND, 0.045, 48, bottom=False), cap])
     for k, n in enumerate(("vest_back", "vest_front_l", "vest_front_r")):
         st[n] = dict(vest, density=1.05, fold_amount=0.35, layers=[
-            U.lay_linen_folds(0.26, 0.10), dyed(n, 45 + k, 0.85), E.lay_sashiko(n, WHITE if k == 0 else "#A9ABA6", 0.150, None, 49 + k, "diamond" if k == 0 else "rows"),
+            U.lay_linen_folds(0.26, 0.10), dyed(n, 45 + k, 0.85), E.lay_sashiko(n, "#99A0A6" if k == 0 else "#8E959E", 0.185 if k == 0 else 0.18, None, 49 + k, "diamond" if k == 0 else "rows"),
             W.lay_road_dust(0.2, 0.25, 50 + k, MUD), E.lay_piping(WHITE, ND, 0.045, 51 + k), cap])
     st["vest_in"] = dict(col=ND, weave=0.05, mottle=0.1, edge_light=0.0)
-    st["flap"] = dict(vest, density=1.05, layers=[dyed("flap", 55, 0.9), E.lay_sashiko("flap", WHITE, 0.150, None, 56), E.lay_piping(WHITE, ND, 0.050, 57, bottom=True), cap])
+    st["flap"] = dict(vest, density=1.05, layers=[dyed("flap", 55, 0.9), E.lay_sashiko("flap", STITCH, 0.165, None, 56), E.lay_piping(WHITE, ND, 0.050, 57, bottom=True), cap])
     # the red silk
     red = dict(col=RED, weave=0.05, slub=0.06, mottle=0.12)
     st["sash"] = dict(red, fold_amount=0, density=0.95, layers=[
         E.lay_dye("sash", RED_D, RED_L, 61, 0.45), W.lay_wrap_folds(((0.20, 0.25), (0.48, 0.45), (0.80, 0.25)), RED_D), lay_rows_folds((0.18, 0.36, 0.52, 0.70, 0.86), RED_D, RED_L), cap])
     st["knot"] = dict(red, density=1.1, layers=[E.lay_streaks(RED_D, RED_L, 40, 62, 0.45)])
-    st["loop"] = dict(red, density=0.95, layers=[E.lay_streaks(RED_D, RED_L, 12, 63, 0.40), lambda cv: cv.mul(1 - 0.45 * np.exp(-np.minimum(cv.V, 1 - cv.V) / 0.10))])
+    st["loop"] = dict(red, density=0.95, layers=[E.lay_streaks(RED_D, RED_L, 20, 63, 0.50), W.lay_edge_wear(RED_L, 0.012, 0.5, 60), lambda cv: cv.mul(1 - 0.45 * np.exp(-np.minimum(cv.V, 1 - cv.V) / 0.10))])
     for k in (0, 1):
         n = f"tail_{k}"
         st[n] = dict(red, density=1.15, layers=[
@@ -825,33 +832,33 @@ def styles():
     st["cord"] = dict(col="#B9A67C", weave=0, slub=0, mottle=0.1, layers=[U.lay_cord_twist(0.05, "#B9A67C")])
     st["rope"] = dict(col="#A08A5C", weave=0, slub=0, mottle=0.14, layers=[U.lay_cord_twist(0.06, "#A08A5C")])
     # straw
-    bands = ((0.985, 0.030, "#5A452B", 0.75), (0.80, 0.045, "#7A6038", 0.45), (0.50, 0.035, "#6E5532", 0.55), (0.10, 0.09, "#5A452B", 0.50))
-    dyed_ring = (0.625, 0.745, "#3C4A66")
+    bands = ((0.975, 0.045, "#54452F", 0.90), (0.80, 0.035, "#75634A", 0.40), (0.47, 0.050, "#66563C", 0.75), (0.08, 0.10, "#54452F", 0.65))
+    dyed_ring = (0.625, 0.745, "#3A4152")
     for g in range(GORES):
         n = f"hat_{g}"
-        lay = [E.lay_straw(hat_local, n, STRAW, HAT_ROW, bands, dyed_ring, (0.249, 0.6225, 0.7470, 0.913), 71)]
+        lay = [E.lay_straw(hat_local, n, STRAW, HAT_ROW, bands, dyed_ring, (0.306, 0.612, 0.748, 0.918), 71)]
         if not is_b():
             lay += [E.lay_break(hat_local, n, 50, 0.74, 0.30, 0.018, STRAW[0], 1), E.lay_break(hat_local, n, 63, 0.84, 0.20, 0.014, STRAW[0], 2),
                     E.lay_break(hat_local, n, 196, 0.80, 0.24, 0.016, STRAW[0], 3), E.lay_break(hat_local, n, -40, 0.82, 0.22, 0.014, STRAW[0], 4),
                     E.lay_break(hat_local, n, 118, 0.30, 0.18, 0.010, STRAW[0], 5)]
-        lay += [E.lay_mended(hat_local, n, 128, 0.47, 0.40, 0.33, ("#3E3018", "#B49C62"), RED, 73), lay_hat_shade]
+        lay += [E.lay_mended(hat_local, n, 128, 0.47, 0.40, 0.33, ("#3A3021", "#A59674"), RED, 73), lay_hat_shade]
         st[n] = dict(col=STRAW[1], weave=0, slub=0, mottle=0.0, fold_amount=0, edge_light=0.0, density=1.50, layers=lay)
-    st["hat_lip"] = dict(col="#7D6640", weave=0, slub=0, mottle=0.14, density=0.55, edge_light=0.0, layers=[U.lay_cord_twist(0.07, "#7D6640")])
+    st["thong"] = dict(col="#4A4F60", weave=0, slub=0, mottle=0.1)
+    st["hat_lip"] = dict(col="#6B5838", weave=0, slub=0, mottle=0.14, density=0.55, edge_light=0.0, layers=[U.lay_cord_twist(0.07, "#6B5838")])
     st["hat_under"] = dict(col="#5F4C30", weave=0.0, slub=0.05, mottle=0.14, density=0.40, edge_light=0.0, layers=[
         lambda cv: cv.mul(1 - 0.35 * (np.abs((cv.sv / 0.075) % 1 - 0.5) < 0.12)), lambda cv: E.blend(cv, (np.abs((cv.U * 24) % 1 - 0.5) < 0.09) * 0.8, "#8A7146")])
     st["straw"] = dict(col="#C0A671", weave=0, slub=0, mottle=0.16, edge_light=0.0)
     st["hat_tip"] = dict(col="#A98F5E", weave=0, slub=0, mottle=0.12, density=1.2, layers=[E.lay_streaks(STRAW[0], STRAW[2], 26, 74, 0.6)])
     st["mat"] = dict(col=RUSH[1], weave=0, slub=0, mottle=0, fold_amount=0, edge_light=0.0, density=1.05, layers=[E.lay_mat(RUSH, "#5C3A2C"), lay_box_ends, cap])
     st["mat_lip"] = dict(col=RUSH[1], weave=0, slub=0, mottle=0, fold_amount=0, edge_light=0.0, density=0.9, layers=[E.lay_mat(RUSH, "#5C3A2C")])
-    st["sole"] = dict(col="#98814F", weave=0, slub=0, mottle=0.12, density=0.9, edge_light=0.0, layers=[lay_plait_flat])
-    st["sock"] = dict(lin, col="#A39C8A", density=0.7, layers=[W.lay_road_dust(0.5, 0.45, 81, MUD), U.lay_creases(5, 0.5, 82, 0.15)])
+    st["sole"] = dict(col="#A8905C", weave=0, slub=0, mottle=0.12, density=0.65, edge_light=0.0, layers=[lay_plait_flat])
+    st["sock"] = dict(lin, col="#8D8675", density=0.7, layers=[W.lay_road_dust(0.5, 0.45, 81, MUD), U.lay_creases(5, 0.5, 82, 0.15)])
     st["wrap_leg"] = dict(lin, col="#4A5064", density=0.95, layers=[E.lay_wraps(7, 0.40, "#23283A", 83, "#A6987A"), W.lay_road_dust(0.35, 0.45, 84, MUD), cap])
     # wood
     wd = dict(col=WOOD, weave=0, slub=0, mottle=0.10)
     st["med_box"] = dict(wd, col="#59301F", density=1.5, layers=[lay_grain(WOOD_D, 91), lay_box_paint, cap])
     st["bead"] = dict(wd, col="#8A6A44", density=1.2, layers=[lay_grain(WOOD_D, 92)])
-    st["gourd"] = dict(wd, col="#A67C45", density=1.0, layers=[lay_grain("#6A4822", 93), lambda cv: cv.mul(1 - 0.25 * np.clip(E.noise(cv, 0.10, 94), 0, 1))])
-    st["flute"] = dict(wd, col="#8E7A48", density=0.9, layers=[lay_grain("#54431F", 95), lambda cv: cv.mul(1 - 0.5 * np.maximum(np.exp(-((cv.V - 0.32) / 0.010) ** 2), np.exp(-((cv.V - 0.68) / 0.010) ** 2)))])
+    st["gourd"] = dict(wd, col="#8C683B", density=1.0, layers=[lay_grain("#6A4822", 93), lambda cv: cv.mul(1 - 0.25 * np.clip(E.noise(cv, 0.10, 94), 0, 1))])
     for v in st.values():
         v.setdefault("layers", [])
     return st
@@ -889,12 +896,12 @@ def lay_hat_shade(cv):
 
 
 def lay_plait_flat(cv):
-    x = cv.su / 0.075
-    y = cv.sv / 0.070
+    """A sandal's sole: straw wound across it, ridge by ridge."""
+    y = cv.sv / 0.052 + 0.22 * E.noise(cv, 0.10, 3)
     k = np.floor(y)
-    q = x + np.where(k % 2 == 0, 1, -1) * (y - k)
-    s = np.sin(np.pi * (q % 1)) ** 0.6 * np.sin(np.pi * (y % 1)) ** 0.5
-    cv.mul((0.35 + 0.75 * s) * (0.85 + 0.3 * E.rnd(np.floor(q), k, 4)))
+    s = np.sin(np.pi * (y - k)) ** 0.7
+    f = 0.5 + 0.5 * np.sin(cv.su * 2 * math.pi / 0.045 + k * 1.9)
+    cv.mul((0.38 + 0.72 * s) * (0.84 + 0.16 * f) * (0.85 + 0.3 * E.rnd(k, 1, 4)))
     cv.hgt = cv.hgt + 0.9 * s.astype(np.float32)
 
 
@@ -953,7 +960,6 @@ def outfit(body):
     for n in ("under_body", "robe_body"):
         push(n, ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), reach=0.16, tol=0.01)
     legs = ("LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg")
-    push("under_front", legs, radial, reach=0.2, tol=0.008)
     sk = al["robe_skirt"]
     sk.rows = [[q - radial(q) * 0.034 for q in row] for row in sk.rows]
     push("robe_skirt", legs, radial, reach=0.2, tol=0.004)
@@ -961,7 +967,7 @@ def outfit(body):
     ve = vest()
     for p in base + ve:
         p.measure()
-    pcs = base + ve + sash() + tails() + mat(ve + [al["sleeve_Left"], al["sleeve_Right"], al["robe_body"]]) + feet() + medicine_box() + gourd() + spare_sandals() + flute() + hat()
+    pcs = base + ve + sash() + tails() + mat(ve[:1] + [al[n] for n in ("robe_body", "under_body", "collar_l", "collar_r")]) + feet() + medicine_box() + gourd() + spare_sandals() + hat()
     for p in pcs:
         for sd in ("_Left", "_Right"):  # the two sides are cut alike: one place in the atlas for both, so finer texels
             if p.name.endswith(sd) and not p.share:
@@ -972,7 +978,7 @@ def outfit(body):
     return pcs
 
 
-TITLES = {"v1a": "Wedrowiec zmierzchu v1a - niski szeroki kapelusz ze zlamanym rondem, mata na lopatkach, pas ze srodka",
+TITLES = {"v1a": "Wedrowiec zmierzchu v1a - niski szeroki kapelusz ze zlamanym rondem, mata na lopatkach, wezel posrodku",
           "v1b": "Wedrowiec zmierzchu v1b - gleboki kapelusz-dzwon, mata przy biodrze, jedna petla pasa z boku",
           "v2": "Wedrowiec zmierzchu v2 - pleciony slomkowy kapelusz, dlugi czerwony pas, indygo w fale"}
 LAYER_NAMES = {
@@ -984,7 +990,7 @@ LAYER_NAMES = {
     "L6_Mata": "zwinieta mata na sznurze (sztywna)",
     "L7_Nogi": "owijki na lydkach, skarpety, slomiane sandaly",
     "L8_Kapelusz": "slomkowy kapelusz (sztywna ozdoba glowy, wagi Head)",
-    "L9_Drobiazgi": "pojemnik na lekarstwa, tykwa, zapasowe sandaly, flet"}
+    "L9_Drobiazgi": "pojemnik na lekarstwa, tykwa, zapasowe sandaly"}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1082,12 +1088,12 @@ def paint(pcs, density, mask=True):
 def check_layers(body, objs):
     """Cloth through cloth: pairs of pieces whose triangles cut each other in the rest, the walk and both halves of the
     run (pieces sewn, strapped or pinned together on purpose are left out)."""
-    big = ("robe_", "sleeve_", "bell_", "collar_", "vest", "flap_", "under_front", "trousers_", "sash", "tail_", "loop_", "knot", "mat", "med_box", "gourd", "spare_0", "spare_1", "flute", "hat_",
+    big = ("robe_", "sleeve_", "bell_", "collar_", "vest", "flap_", "under_front", "trousers_", "sash", "tail_", "loop_", "knot", "mat", "med_box", "gourd", "spare_0", "spare_1", "hat_",
            "wrap_", "sole_")
     sewn = [("robe_body", "robe_skirt"), ("robe_body", "sleeve_"), ("robe_body", "collar_"), ("collar_", "collar_"), ("collar_", "sash"), ("sleeve_", "bell_"), ("sash", "robe_"),
             ("sash", "under_front"), ("sash", "vest"), ("vest_", "vest"), ("knot", "sash"), ("knot", "loop_"), ("knot", "tail_"), ("loop_", "tail_"), ("loop_", "sash"), ("tail_", "sash"),
-            ("mat", "mat"), ("hat_", "hat_"), ("wrap_leg", "trousers_"), ("wrap_tie", "wrap_leg"), ("wrap_tie", "trousers_"), ("sole_", "wrap_leg"), ("flute", "sash"), ("sash", "sash_cord"),
-            ("vest", "collar_"), ("robe_body", "vest"), ("sleeve_", "sleeve_"), ("mat_sling", "sash"), ("mat_strap", "vest"), ("mat_strap", "collar_")]
+            ("mat", "mat"), ("hat_", "hat_"), ("wrap_leg", "trousers_"), ("wrap_tie", "wrap_leg"), ("wrap_tie", "trousers_"), ("sole_", "wrap_leg"), ("sash", "sash_cord"),
+            ("vest", "collar_"), ("robe_body", "vest"), ("sleeve_", "sleeve_"), ("mat_sling", "sash"), ("mat_strap", "vest"), ("flap_", "vest"), ("flap_", "robe_body"), ("flap_", "collar_"), ("sleeve_", "vest"), ("flap_", "sleeve_"), ("mat_strap", "flap_"), ("mat_strap", "robe_body"), ("mat_strap", "sleeve_"), ("under_front", "under_front"), ("under_front", "sash"), ("mat_strap", "collar_")]
     out = {}
     for pose in ("rest", "walk", "run", "run2"):
         K.set_pose(body, pose)
@@ -1178,7 +1184,7 @@ def build(variant, templates, out, a):
     add_tail_bones(body)
     K.set_pose = set_pose
     pcs = outfit(body)
-    K.CFG.update({"bg": INDIGO0_D, "shadow_prefixes": ("med_", "gourd", "spare_", "flute", "knot", "loop_", "mat", "chin_"),
+    K.CFG.update({"bg": INDIGO0_D, "shadow_prefixes": ("med_", "gourd", "spare_", "knot", "loop_", "mat", "chin_"),
                   "shadow_rims": (), "receivers": ("L1_Spodnia", "L2_Szata", "L3_Kamizela", "L4_Szarfa"),
                   "title_roblox": f"Wedrowiec zmierzchu {variant} - tylko mapy Roblox (kolor, normal, MR)"})
     sty = styles()
@@ -1315,7 +1321,7 @@ def measurements(variant, r):
         "warstwy": LAYER_NAMES,
         "materialy": {"indygo (barwione)": INDIGO0, "biala bawelna": WHITE, "czerwony jedwab": RED, "slomka": STRAW[1], "sitowie": RUSH[1], "drewno": WOOD},
         "akcesoria": ["sznur pod broda", "wiazany czub kapelusza", "latka na kapeluszu", "zwinieta mata na sznurze", "pojemnik na lekarstwa z koralikiem i kolkiem", "tykwa",
-                      "zapasowe slomiane sandaly", "bambusowy flet", "owijki na rekach i nogach", "sznur na pasie", "laty"],
+                      "zapasowe slomiane sandaly", "owijki na rekach i nogach", "sznur na pasie", "laty"],
         "neon": "brak", "pointlight": "brak", "kosci_dodatkowe": ["PasTail", "PasTailEnd"],
         "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": 1024, "wykorzystanie_atlasu": r["use"]},
         "gestosc_px_na_stud": round(r["density"], 1), "szerokosci_studs": r["widths"], "szerokosci_bez_rak_studs": r["trunk"],

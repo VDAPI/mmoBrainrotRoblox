@@ -158,7 +158,7 @@ def rnd(a, b=0, c=0):
 # straw
 
 
-def plait(cv, r, t, rowf, pal, tick=0.082, seed=1, wander=0.0):
+def plait(cv, r, t, rowf, pal, tick=0.058, seed=1, wander=0.0):
     """Sewn straw braid: r = radius (studs), t = angle (radians), rowf = the row coordinate (one braid a unit).
     Every braid is a chain of slanted strands, light on its back and dark in the seams; strands differ in age."""
     rowf = rowf + wander
@@ -172,12 +172,12 @@ def plait(cv, r, t, rowf, pal, tick=0.082, seed=1, wander=0.0):
     q = x - i
     tone = rnd(i, k, seed)
     round_ = np.sin(np.pi * q) ** 0.6 * np.sin(np.pi * np.clip(f, 0.0, 1.0)) ** 0.5
-    fib = 0.5 + 0.5 * np.sin((q * 3.2 + tone * 5) * 2 * math.pi)
+    fib = 0.5 + 0.5 * np.sin((q * 2.6 + tone * 5 + 0.5 * np.sin(f * 5)) * 2 * math.pi)
     dark, mid, light, old = (P.hexf(c)[None, None, :] for c in pal)
     c = mid * (1 - tone[..., None] ** 2) + light * tone[..., None] ** 2
-    a = (rnd(i, k, seed + 5) < 0.10)[..., None]
+    a = (rnd(i, k, seed + 5) < 0.16)[..., None]
     c = np.where(a, old, c)
-    c = c * (0.88 + 0.12 * fib)[..., None] * (0.92 + 0.16 * rnd(k, 1, seed + 2))[..., None]
+    c = c * (0.76 + 0.26 * fib)[..., None] * (0.92 + 0.16 * rnd(k, 1, seed + 2))[..., None]
     s = np.clip(round_, 0, 1)[..., None]
     img = dark * (1 - s) + c * s
     gone = rnd(i, k, seed + 9) < 0.018  # a strand worn out
@@ -203,16 +203,16 @@ def lay_straw(local_of, name, pal, row, bands=(), dye=None, seams=(), seed=1):
         if dye:
             s0, s1, col = dye
             ks = (k + 0.5) * row
-            m = ((ks > s0) & (ks < s1)) * (0.78 + 0.45 * mid)
+            m = ((ks > s0) & (ks < s1)) * (0.72 + 0.50 * mid + 0.28 * big)
             lum = cv.img.mean(axis=2, keepdims=True) / 0.42
             blend(cv, np.clip(m, 0, 0.92), P.hexf(col)[None, None, :] * lum)
         for sk in seams:  # every few braids a binding cord sewn over the seam
             d = (s - sk) / row
             m = np.exp(-(d / 0.20) ** 2)
             cv.mul(1 - 0.70 * m)
-            n = np.maximum(8, np.round(2 * math.pi * sk * 1.45 / 0.115))
-            st = (np.abs((t / (2 * math.pi) * n) % 1 - 0.5) < 0.17) & (np.abs(d) < 0.46)
-            blend(cv, st * 0.95, pal[2], 1.0)
+            n = np.maximum(8, np.round(2 * math.pi * sk * 1.45 / 0.125))
+            st = (np.abs((t / (2 * math.pi) * n) % 1 - 0.5) < 0.13) & (np.abs(d) < 0.44)
+            blend(cv, st * 0.80, P.hexf(pal[1]) * 1.12, 1.0)
     return f
 
 

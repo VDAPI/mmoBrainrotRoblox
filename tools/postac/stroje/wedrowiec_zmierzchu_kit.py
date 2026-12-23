@@ -481,8 +481,11 @@ def hair_weapon_render(body, objs, out, name):
                        Vector((-0.50, 0, 0.87)).normalized(), Vector((0.85, 0, -0.45)))}
     cam = K.setup_scene((420, 560), 24)
     shots, info = [], {}
+    hat = next(ob for ob in objs if ob.name == "L8_Kapelusz")
+    hat_pts = [v.co.copy() for v in hat.data.vertices] + [hat.data.vertices[p.vertices[0]].co.lerp(p.center, 0.9) for p in hat.data.polygons]
     for wname, (parts, ax, at) in looks.items():
         side = Vector((ax.z, 0, -ax.x)) * (-1 if wname == "kostur" else 1)
+        hat.hide_viewport = True  # the weapon lies on the clothes; the hat is measured against it below
         for pose in ("rest", "run"):
             K.set_pose(body, pose)
             dg = bpy.context.evaluated_depsgraph_get()
@@ -496,7 +499,15 @@ def hair_weapon_render(body, objs, out, name):
                             top = max(top, hit[1].y + size[0] / 2)
             info[f"{wname}:{pose}"] = round(top, 3)
         K.set_pose(body, "rest")
+        hat.hide_viewport = False
         y = info[wname + ":rest"] + 0.02
+        gap = 9.0  # how far the hat stays from the weapon (< 0: inside it)
+        for size, pos, _ in parts:
+            c = at + ax * -pos[2] + side * pos[1] + Y * y
+            for q in hat_pts:
+                d = q - c
+                gap = min(gap, max(abs(d.dot(ax)) - size[2] / 2, abs(d.dot(side)) - size[1] / 2, abs(d.y) - size[0] / 2))
+        info[wname + ":luz_od_ronda"] = round(gap, 3)
         tmp = []
         for size, pos, mat in parts:
             c = at + ax * -pos[2] + side * pos[1] + Y * y
