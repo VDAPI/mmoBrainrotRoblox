@@ -8576,3 +8576,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
 - 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
   Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.
+
+## 2026-12-23 postac R11: barwniki na strojach B
+- 2026-12-23 postac barwniki na strojach B (R11): `SurfaceAppearance` z `AlphaMode.TintMask` (creator-docs
+  `art/modeling/surface-appearance.md`, „Tint mask”): `Color` mnoży tylko teksele z alfą. Skrypt gry może zmieniać `Color` i
+  `AlphaMode`, ale nie mapy (zapis `PluginSecurity`), więc mapa barwienia jest gotowym `SurfaceAppearance` w `Assets.BodyB`,
+  klonowanym na warstwy i części. Jedna nowa tekstura na strój; normal, metal i rough bez zmian. Bez barwnika strój
+  nosi swój pierwotny atlas.
+- Odrzucone: sam `Color` na obecnym atlasie (barwi też skórę, metal i haft, a ciemnej tkaniny nie rozjaśni), `EditableImage`
+  w grze (domyślnie wyłączone w opublikowanych grach, nie replikuje się z serwera, limit pamięci klienta), osobna tekstura na każdy barwnik
+  (26 × 20 plików).
+- Barwnik barwi tylko główną tkaninę swoim pierwszym kolorem; drugi kolor barwnika działa dalej tylko na strojach z zestawów.
+  Tkanina jest odrobinę mniej nasycona niż próbka (`OutfitDyes.SOFT`, `DEPTH`).
