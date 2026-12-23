@@ -18508,3 +18508,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
   `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
 - Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
+
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135
+- Dane: `HazardPatterns` (hv_*), `BossTuning`, `Bosses`, `WorldBoss` (`barReach` 80, `reengage`, `antechamber`), `Combat.bossFxRadius` 340,
+  powody w `balance_reasons`. Kod: `Hazards` (`gaps` fal, `waveBlocks`, `after`), `HazardGesture`, `HazardFx` (ściana z bloków dokładnie między
+  przerwami, gęstsze duże pierścienie, pełna linia oszczepów), `Monster.reengage`, `WorldBoss.antechamberAt`, `DuelSpot`, `WorldBossService`.
+- Teksty karty zagrożeń (pl, en), wiki (treść i `bosses.json`; reszta `npm run data` po scaleniu z terenem). Nowy `hrimvaldplaza.spec`. Bez Studio.

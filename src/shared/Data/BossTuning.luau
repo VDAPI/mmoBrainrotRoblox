@@ -138,8 +138,8 @@ return table.freeze({
 	-- A dodgeable hit of an add / ambient pattern counts like a big blow to dodge (Balance model: dodged);
 	-- tests/hazards.spec keeps one hit at most HAZARD_HIT_MAX of a Mage's HP at the boss's level.
 	-- The bounce circle of the dungeon arenas (the flat floor is 74 studs, nothing collidable within 50) and of the
-	-- world boss's barrow.
-	arenaRadius = table.freeze({ dungeon = 46, world = 64 }),
+	-- world boss's plaza (Data/WorldBoss.spots r 135, 10 studs inside its edge).
+	arenaRadius = table.freeze({ dungeon = 46, world = 125 }),
 	patterns = table.freeze({
 		grimrok = table.freeze({
 			replace = table.freeze({ groundSplitter = "gr_fissure" }),
@@ -230,7 +230,7 @@ return table.freeze({
 					pattern = "hv_iceVolley",
 					phases = { 1, 2, 3 },
 					every = 30,
-					count = 2,
+					count = 3,
 					centre = false,
 					damage = 3,
 				}),

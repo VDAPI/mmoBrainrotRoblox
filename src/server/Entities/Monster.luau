@@ -177,6 +177,8 @@ export type Monster = typeof(setmetatable(
 		isBoss: boolean?,
 		-- S149: a world boss walks home at its current HP and stays hittable (the party may regroup in the open)
 		keepHp: boolean?,
+		-- kurhan R07: a boss going home takes up the fight again when hit within this many studs of home (nil: never)
+		reengage: number?,
 		-- Boss helpers (2026-10-10): no items and no gold when they die.
 		summoned: boolean?,
 		-- S149: the world boss's helpers: no EXP either (CombatService gives nothing)
@@ -375,6 +377,7 @@ function Monster.new(
 		home = nil,
 		isBoss = nil,
 		keepHp = nil,
+		reengage = nil,
 		summoned = nil,
 		noReward = nil,
 		levelCap = nil,
@@ -1108,11 +1111,16 @@ local function engage(self: Monster, player: Player)
 		end
 	end
 	-- S22: a monster going home turns back when hit within the hard leash.
+	-- kurhan R07: a boss only within its own `reengage` (the world boss on his wide plaza)
+	local distHome = distanceFlat(self.root.Position, homeOf(self))
 	if
 		self.state == "return"
-		and not self.isBoss
 		and not self.evading -- S162e: an evading monster goes home whatever happens
-		and Leash.canReengage(distanceFlat(self.root.Position, homeOf(self)), Combat :: any)
+		and (
+			if self.isBoss
+				then self.reengage ~= nil and distHome <= self.reengage
+				else Leash.canReengage(distHome, Combat :: any)
+		)
 	then
 		self.state = "idle"
 		self.model:SetAttribute("Returning", nil)

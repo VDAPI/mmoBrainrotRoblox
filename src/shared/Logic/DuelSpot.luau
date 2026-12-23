@@ -6,6 +6,7 @@
 -- knows the answer (the city, a dungeon). All positions are flat world X / Z in studs.
 
 local Config = require("../Config")
+local WorldBoss = require("./WorldBoss")
 local WorldBossData = require("../Data/WorldBoss")
 
 local DuelSpot = {}
@@ -95,10 +96,10 @@ function DuelSpot.worldBossCircles(mapId: string, offsetX: number, offsetZ: numb
 		return {}
 	end
 	local out: { Circle } = {}
-	local a = WorldBossData.antechamber
 	for _, spot in WorldBossData.spots do
 		table.insert(out, { x = offsetX + spot.x, z = offsetZ + spot.z, r = spot.r + WorldBossData.fighterReach })
-		table.insert(out, { x = offsetX + spot.x, z = offsetZ + spot.z - (spot.r + a.d), r = a.r })
+		local x, z = WorldBoss.antechamberAt(spot)
+		table.insert(out, { x = offsetX + x, z = offsetZ + z, r = WorldBossData.antechamber.r })
 	end
 	return out
 end
