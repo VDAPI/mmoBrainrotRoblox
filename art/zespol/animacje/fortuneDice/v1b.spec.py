@@ -1,5 +1,5 @@
 HEADER = """Roll of the Dice v1b (animacje.fortuneDice, R01): the low roll. 0.08: the left fist drops behind the left hip; 0.12 and 0.17: it rattles
-the dice there while the body sinks. 0.25 (release): a deep step onto the left leg, the back knee just above the ground, and the long arm swings
+the dice there (up to the ribs, down behind the hip) while the body sinks. 0.25 (release): a deep step onto the left leg, the back knee just above the ground, and the long arm swings
 under and rolls the dice along the ground, palm up. 0.34: the open hand runs on, low, out to the left; 0.50: he stays down and
 watches the dice, the palm open; then he rises. The weapon lies level behind the right side as the counterweight.
 One set of keys for every weapon: the right hand stays level, so a mace lies flat and a holy staff stands upright.
@@ -17,13 +17,13 @@ KEYS = solve([
     key(0.08, "SINK: the fist goes behind the left hip", "out", ((1.25, 0.05, -0.5), 6, -16), [-3, 8, 0, -0.14], [-5, 14, 0],
         (-1.6, 0.05, 0.35), (1, 0, 0), (-1.55, 0.75, 0.4), dict(air=(0.6, -1.54, 0.6)), dict(at=(-0.36, 0.0), out=8), (-4, 0)),
     key(0.12, "RATTLE up", "inOut", ((1.32, 0.08, -0.4), 4, -28), [-5, 13, 0, -0.3], [-9, 20, 0],
-        (-1.85, 0.6, 0.5), (1, 0, 0), (-1.65, 0.9, 0.55), R, dict(air=(-0.42, -1.68, -0.1)), (-8, 0)),
+        (-1.85, 0.95, 0.4), (1, 0, 0), (-1.75, 0.6, 0.65), R, dict(air=(-0.42, -1.68, -0.1)), (-8, 0)),
     key(0.17, "RATTLE down and back: the arm drawn, the front foot in the air", "inOut", ((1.42, 0.1, -0.42), 2, -42),
         [-8, 18, 0, -0.48], [-14, 26, 0], (-1.8, 0.0, 0.95), (1, 0, 0), (-1.65, 0.6, 0.75), R, dict(air=(-0.66, -1.74, -0.6)), (-12, 0)),
     key(0.21, "the arm swings under, past the hip", "in", ((1.6, 0.1, -0.04), 0, -66), [-12, 8, 4, -0.68], [-20, 8, 3],
         (-1.65, -0.95, -0.1), (0.6, 0.3, -1), (-1.5, -0.2, 0.0), R, dict(air=(-0.72, -1.84, -0.82)), (-14, 0)),
     key(0.25, "RELEASE: the dice roll from the open palm, low past the front leg", "linear", ((1.68, 0.08, 0.26), 0, -84),
-        [-15, -4, 6, -0.8], [-26, -12, 5], (-1.35, -1.12, -1.7), (0.2, 1, -0.6), (-1.35, -0.4, -1.05), R, L, (-12, 0)),
+        [-15, -4, 6, -0.8], [-26, -12, 5], (-1.22, -1.5, -1.38), (0.2, 1, -0.6), (-1.3, -0.7, -0.9), R, L, (-12, 0)),
     key(0.34, "the open hand runs on, low, out to the left", "out", ((1.58, 0.08, 0.2), 0, -84),
         [-15, 0, 8, -0.82], [-24, 2, 6], (-2.05, -0.75, -1.6), (0.2, 1, -0.2), (-1.7, -0.2, -1.05), R, L, (-10, 6)),
     key(0.50, "WATCH: still down, the palm open for the result", "inOut", ((1.66, 0.08, 0.22), 0, -76),

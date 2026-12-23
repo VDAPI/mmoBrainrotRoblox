@@ -6,7 +6,7 @@ HEADER = """Net Shot v1a (animacje.netShot, R13): the mortar. Two stamps into a 
 crossbow held in both hands at the belt: tall with the left knee up (0.14), the left foot stamps and the nose swings up (0.23), and the
 body is already sinking under the weapon at the release (0.30, the nose 43 degrees up and straight ahead, never past plumb). The heavy
 thunk sits him down a storey lower and lifts the nose (0.35); he holds the squat, then both arms follow the falling net down (0.57).
-Main keys: the same stance with a bow. The crossbow variant is the one played (Hunter's crossbow pool).
+Main keys: the same stance with a bow held flat across the shot (74 degrees to the left), clear of the head and wide on the player's side. The crossbow variant is the one played (Hunter's crossbow pool).
 Generated: tools/anim/film/kin.py build v1a.spec.py (arms and legs: ../pinningShot/gwozdz.py)."""
 META = {"recover": 0.27, "release": 0.3, "hit": 0.3, "run": True}
 MODE = "upright"
@@ -17,12 +17,12 @@ ON = ("stock", -.36, -.06)
 
 rows = [
  (0.06, "a small dip, the right foot leaves, the bow low", "out", (-4, -2, -.12), (-14, -7, 0), ("arm", -56, 2, 12), (14, 5, 0), (.45, .3, -.8), (1.2, .7, -.2), A(.6, -1.72, .2), S(-.34, 0, 6)),
- (0.14, "tall, the left knee up, the bow in front", "out", (-8, 0, .02), (-14, 0, 0), ("arm", 0, -20, 8), (-20, 6, 0), ("draw", .55, 0), (1.4, 1.1, -.5), S(1.0, .06, 50), A(-.8, -1.25, -.4, (-.5, .3, -1))),
- (0.23, "stamps wide, drawing low from the ribs", "in", (-10, 4, -.3), (-6, 3, 0), ("arm", 18, -26, 6), (-39, 6, 0), ("draw", .92, 0), (1.5, .9, -.3), RF, LF),
- (0.3, "RELEASE, sinking", "linear", (-10, 6, -.5), (-4, 5, 0), ("arm", 21, -26, 6), (-42, 6, 0), ("draw", 1.05, 0), (1.5, .8, -.2), RF, LF),
- (0.35, "the shot sits him down, the string hand springs out", "snap", (-12, 7, -.84), (-18, 11, 0), ("arm", 26, -18, 6), (-48, 6, 0), (1.35, .25, .4), (1.5, .7, .3), RF, LF),
- (0.45, "low and wide", "out", (-12, 3, -.82), (-20, 5, 0), ("arm", 14, -10, 6), (-36, 8, 0), (1.55, .1, .3), (1.5, .6, .3), RF, LF),
- (0.57, "the bow follows the net down", "inOut", (-10, -4, -.6), (-18, -12, 0), ("arm", -34, 4, 10), (8, 12, 0), (1.35, .1, -.1), (1.3, .7, .1), RF, LF),
+ (0.14, "tall, the left knee up, the bow in front", "out", (-8, 0, .02), (-14, 0, 0), ("arm", 0, -20, 8), (-20, -52, 0), ("draw", .55, 0), (1.4, 1.1, -.5), S(1.0, .06, 50), A(-.8, -1.25, -.4, (-.5, .3, -1))),
+ (0.23, "stamps wide, drawing low from the ribs", "in", (-10, 4, -.3), (-6, 3, 0), ("arm", 18, -26, 6), (-39, -74, 0), ("draw", .92, 0), (1.5, .9, -.3), RF, LF),
+ (0.3, "RELEASE, sinking", "linear", (-10, 6, -.5), (-4, 5, 0), ("arm", 21, -26, 6), (-42, -76, 0), ("draw", 1.05, 0), (1.5, .8, -.2), RF, LF),
+ (0.35, "the shot sits him down, the string hand springs out", "snap", (-12, 7, -.84), (-18, 11, 0), ("arm", 26, -18, 6), (-48, -76, 0), (1.35, .25, .4), (1.5, .7, .3), RF, LF),
+ (0.45, "low and wide", "out", (-12, 3, -.82), (-20, 5, 0), ("arm", 14, -10, 6), (-36, -68, 0), (1.55, .1, .3), (1.5, .6, .3), RF, LF),
+ (0.57, "the bow follows the net down", "inOut", (-10, -4, -.6), (-18, -12, 0), ("arm", -26, 4, 10), (5, -30, 0), (1.35, .1, -.1), (1.3, .7, .1), RF, LF),
  (0.65, "the left foot comes home", "inOut", (-6, -2, -.22), (-9, -5, 0), ("arm", -58, 5, 14), (12, 8, 0), (1.18, -.05, -.05), (1.15, .75, .1), A(.8, -1.8, .3), A(-.5, -1.72, -.35)),
  (0.73, "up", "inOut", (-2, 0, -.03), (-4, 0, 0), (-.92, -.06, -.45), (6, 0, 0), (1.05, -.08, 0), (1.05, .8, .1), R0, L0, .6),
 ]

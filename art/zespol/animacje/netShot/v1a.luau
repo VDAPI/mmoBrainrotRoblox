@@ -3,7 +3,7 @@
 -- crossbow held in both hands at the belt: tall with the left knee up (0.14), the left foot stamps and the nose swings up (0.23), and the
 -- body is already sinking under the weapon at the release (0.30, the nose 43 degrees up and straight ahead, never past plumb). The heavy
 -- thunk sits him down a storey lower and lifts the nose (0.35); he holds the squat, then both arms follow the falling net down (0.57).
--- Main keys: the same stance with a bow. The crossbow variant is the one played (Hunter's crossbow pool).
+-- Main keys: the same stance with a bow held flat across the shot (74 degrees to the left), clear of the head and wide on the player's side. The crossbow variant is the one played (Hunter's crossbow pool).
 -- Generated: tools/anim/film/kin.py build v1a.spec.py (arms and legs: ../pinningShot/gwozdz.py).
 
 return {
@@ -34,12 +34,12 @@ return {
 			pose = {
 				root = { 0, -8, 0, 0.02 },
 				waist = { 0, -6, 0 },
-				rShoulder = { 27.6, 137.9, 70.1 },
+				rShoulder = { 27.4, 134.7, 71.7 },
 				rElbow = { 9.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { 82, -6, 0 },
 				lElbow = { 8, 0, 0 },
-				lWrist = { -58, 43.2, -52.8 },
+				lWrist = { -58, 43.2, 5.2 },
 				rHip = { 14, -39.2, 11.6 },
 				lHip = { 63.7, 15.4, -24.3 },
 				rKnee = { 2.6 },
@@ -54,12 +54,12 @@ return {
 			pose = {
 				root = { 3.9, -10, -0.7, -0.3 },
 				waist = { -1, 4, 0.1 },
-				rShoulder = { -7.3, 153.5, 74.2 },
-				rElbow = { 8.6, 0, 0 },
+				rShoulder = { 3.3, 112.9, 69.4 },
+				rElbow = { 63.4, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { 99.4, -27.9, -8.1 },
 				lElbow = { 6, 0, 0 },
-				lWrist = { -58, 41.7, -58 },
+				lWrist = { -58, 41.7, 19.5 },
 				rHip = { 44.4, -27.5, 24.7 },
 				lHip = { 43, 39.6, -14.4 },
 				rKnee = { 53.2 },
@@ -74,12 +74,12 @@ return {
 			pose = {
 				root = { 5.9, -10.1, -1, -0.5 },
 				waist = { -1, 6, 0.1 },
-				rShoulder = { -3.7, 155.9, 70.9 },
-				rElbow = { 8.6, 0, 0 },
+				rShoulder = { -16.3, 116.9, 81.9 },
+				rElbow = { 70.5, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { 100.7, -33.6, -11.8 },
 				lElbow = { 6, 0, 0 },
-				lWrist = { -58, 40.2, -58 },
+				lWrist = { -58, 40.2, 21.8 },
 				rHip = { 56.8, -9.4, 40.5 },
 				lHip = { 59, 27, -25.4 },
 				rKnee = { 78 },
@@ -94,12 +94,12 @@ return {
 			pose = {
 				root = { 6.8, -12.1, -1.5, -0.84 },
 				waist = { 3.8, -6, -1.2 },
-				rShoulder = { -167.8, 137.6, 47.5 },
+				rShoulder = { -170.1, 135.2, 40.7 },
 				rElbow = { 146.8, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { 100.1, -19, -19.6 },
 				lElbow = { 6, 0, 0 },
-				lWrist = { -58, 28, -45.1 },
+				lWrist = { -58, 28, 36.9 },
 				rHip = { 63.8, 34.6, 78.2 },
 				lHip = { 72.4, -13.9, -65.7 },
 				rKnee = { 102.6 },
@@ -119,7 +119,7 @@ return {
 				rWrist = { 0, 0, 0 },
 				lShoulder = { 93.2, -5.7, -15.8 },
 				lElbow = { 6, 0, 0 },
-				lWrist = { -58, 20.4, -32.7 },
+				lWrist = { -58, 20.4, 43.3 },
 				rHip = { 67.8, 34.3, 78.5 },
 				lHip = { 75.7, -17.4, -69.5 },
 				rKnee = { 101.1 },
@@ -137,9 +137,9 @@ return {
 				rShoulder = { -121.8, 139.6, 14.5 },
 				rElbow = { 118.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
-				lShoulder = { 56.4, 3.8, -16.3 },
+				lShoulder = { 63.9, -1.1, -22 },
 				lElbow = { 10.2, 0, 0 },
-				lWrist = { -58, 2.3, -5.2 },
+				lWrist = { -58, 0.3, 39.2 },
 				rHip = { 70.3, -4.7, 43.6 },
 				lHip = { 75.3, 22.9, -28.4 },
 				rKnee = { 85.5 },

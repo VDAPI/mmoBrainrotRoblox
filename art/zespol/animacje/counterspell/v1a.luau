@@ -1,0 +1,263 @@
+--!strict
+-- Counterspell v1a (animacje.counterspell, R01): "Enough!". 0.085: the shoulders turn left, the
+-- weapon stands upright, the left palm is drawn back to the ribs, the front foot lifts. 0.16 (release): the foot stamps, the
+-- body turns side on and the open left palm (fingers up) shoots out at the caster's face; the weapon snaps down level beside
+-- the hip and fires. 0.20-0.27: a stop, the palm pressed a little further. 0.335: the spell is put out: the hand is wrenched
+-- down past the hip, the knees give, the weapon comes up. 0.41: straightens.
+-- Main keys = wand (FORWARD mount); variant staff (UPRIGHT mount). `run`: on the move the arms and the waist play it alone.
+-- Arms by palm.py (stormArmor/burza.py), then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
+
+return {
+	keys = {
+		-- windup: the palm drawn to the shoulder, the weapon upright, the front foot up
+		{
+			t = 0.085,
+			pose = {
+				root = { 2, 12, 0, -0.06 },
+				waist = { 3, 20, 0 },
+				rShoulder = { -20.5, -130.9, 20.2 },
+				rElbow = { 126.5, 0, 0 },
+				rWrist = { -15.2, 0, -9 },
+				lShoulder = { -17.9, -13.1, -47.4 },
+				lElbow = { 101.4, 0, 0 },
+				lWrist = { 30, 0, 0 },
+				rHip = { 35.8, -36.7, 8.8 },
+				lHip = { 43, -9.9, -2.7 },
+				rKnee = { 72.6 },
+				lKnee = { 65.5 },
+				neck = { -4.5, -32.1, 0 },
+			},
+			ease = "out",
+		},
+		-- RELEASE: stamp, the palm stops the caster, the weapon snaps level under it
+		{
+			t = 0.16,
+			pose = {
+				root = { -1, -20, 0, -0.03 },
+				waist = { 0, -32, 0 },
+				rShoulder = { 23.1, 46, 42.4 },
+				rElbow = { 47.4, 0, 0 },
+				rWrist = { -49.1, 0, -0.2 },
+				lShoulder = { 36.7, 2.6, -103 },
+				lElbow = { 17.6, 0, 0 },
+				lWrist = { 31.5, 0, -60 },
+				rHip = { 36.3, -21.9, 10.5 },
+				lHip = { 21.3, 21.1, -2.5 },
+				rKnee = { 64 },
+				lKnee = { 16.1 },
+				neck = { 0.9, 52, 0 },
+			},
+			ease = "in",
+		},
+		-- pressed a hand further
+		{
+			t = 0.2,
+			pose = {
+				root = { -3, -21, 0, -0.06 },
+				waist = { -4, -33, 0 },
+				rShoulder = { 30.1, 56.1, 48.3 },
+				rElbow = { 40.4, 0, 0 },
+				rWrist = { -51.5, 0, 1.8 },
+				lShoulder = { 39.2, -1.9, -111 },
+				lElbow = { 5.6, 0, 0 },
+				lWrist = { 31.5, 0, -60 },
+				rHip = { 40.9, -20.8, 10 },
+				lHip = { 26.4, 22.3, -1.9 },
+				rKnee = { 68 },
+				lKnee = { 21.9 },
+				neck = { 5.1, 54.3, 0 },
+			},
+			ease = "out",
+		},
+		-- the stop: nothing moves
+		{
+			t = 0.27,
+			pose = {
+				root = { -4, -21, 0, -0.07 },
+				waist = { -5, -33, 0 },
+				rShoulder = { 23.2, 48, 45.1 },
+				rElbow = { 55.2, 0, 0 },
+				rWrist = { -55.3, 0, 2 },
+				lShoulder = { 39.7, -1.9, -112.5 },
+				lElbow = { 3.1, 0, 0 },
+				lWrist = { 31, 0, -60 },
+				rHip = { 42.7, -20.9, 9.7 },
+				lHip = { 28.2, 22.4, -1.6 },
+				rKnee = { 69.5 },
+				lKnee = { 23.5 },
+				neck = { 6.7, 54.4, 0 },
+			},
+			ease = "linear",
+		},
+		-- snuffed: the hand wrenched down past the hip
+		{
+			t = 0.335,
+			pose = {
+				root = { -3, 2, 3, -0.25 },
+				waist = { -9, 14, 4 },
+				rShoulder = { -31.2, -57, 19 },
+				rElbow = { 88.4, 0, 0 },
+				rWrist = { -9.6, 0, 8.4 },
+				lShoulder = { -21.6, -10.8, -39.4 },
+				lElbow = { 78.9, 0, 0 },
+				lWrist = { -15, 0, 0 },
+				rHip = { 48.6, -40.8, 12.2 },
+				lHip = { 53.2, -7.3, -9.2 },
+				rKnee = { 89.6 },
+				lKnee = { 59.7 },
+				neck = { 10.4, -17.2, 0 },
+			},
+			ease = "inOut",
+		},
+		-- straightens
+		{
+			t = 0.41,
+			pose = {
+				root = { 0, 1, 0, -0.1 },
+				waist = { -3, 4, 0 },
+				rShoulder = { -19.8, -14, 6.1 },
+				rElbow = { 61.2, 0, 0 },
+				rWrist = { -24.3, 0, -1 },
+				lShoulder = { -18.3, -9.3, -9 },
+				lElbow = { 44.3, 0, 0 },
+				lWrist = { 0, 0, 0 },
+				rHip = { 40.9, -21.2, 5.8 },
+				lHip = { 40.5, 2.9, -0.2 },
+				rKnee = { 76.5 },
+				lKnee = { 59.9 },
+				neck = { 3, -5, 0 },
+			},
+			ease = "inOut",
+		},
+	},
+	recover = 0.2,
+	release = 0.16,
+	run = true,
+	variants = {
+		{
+			weapon = "staff",
+			keys = {
+				-- windup: the palm drawn to the shoulder, the weapon upright, the front foot up
+				{
+					t = 0.085,
+					pose = {
+						root = { 2, 12, 0, -0.06 },
+						waist = { 3, 20, 0 },
+						rShoulder = { -92.7, 41.4, 27.7 },
+						rElbow = { 82.2, 0, 0 },
+						rWrist = { 18.4, 0, -13.9 },
+						lShoulder = { -17.9, -13.1, -47.4 },
+						lElbow = { 101.4, 0, 0 },
+						lWrist = { 30, 0, 0 },
+						rHip = { 35.8, -36.7, 8.8 },
+						lHip = { 43, -9.9, -2.7 },
+						rKnee = { 72.6 },
+						lKnee = { 65.5 },
+						neck = { -4.5, -32.1, 0 },
+					},
+					ease = "out",
+				},
+				-- RELEASE: stamp, the palm stops the caster, the weapon snaps level under it
+				{
+					t = 0.16,
+					pose = {
+						root = { -1, -20, 0, -0.03 },
+						waist = { 0, -32, 0 },
+						rShoulder = { -112.1, 103.4, 73.8 },
+						rElbow = { 72.8, 0, 0 },
+						rWrist = { 59.7, 0, -28.7 },
+						lShoulder = { 36.7, 2.6, -103 },
+						lElbow = { 17.6, 0, 0 },
+						lWrist = { 31.5, 0, -60 },
+						rHip = { 36.3, -21.9, 10.5 },
+						lHip = { 21.3, 21.1, -2.5 },
+						rKnee = { 64 },
+						lKnee = { 16.1 },
+						neck = { 0.9, 52, 0 },
+					},
+					ease = "in",
+				},
+				-- pressed a hand further
+				{
+					t = 0.2,
+					pose = {
+						root = { -3, -21, 0, -0.06 },
+						waist = { -4, -33, 0 },
+						rShoulder = { -116.1, 111.4, 70.8 },
+						rElbow = { 74.8, 0, 0 },
+						rWrist = { 59.7, 0, -25.7 },
+						lShoulder = { 39.2, -1.9, -111 },
+						lElbow = { 5.6, 0, 0 },
+						lWrist = { 31.5, 0, -60 },
+						rHip = { 40.9, -20.8, 10 },
+						lHip = { 26.4, 22.3, -1.9 },
+						rKnee = { 68 },
+						lKnee = { 21.9 },
+						neck = { 5.1, 54.3, 0 },
+					},
+					ease = "out",
+				},
+				-- the stop: nothing moves
+				{
+					t = 0.27,
+					pose = {
+						root = { -4, -21, 0, -0.07 },
+						waist = { -5, -33, 0 },
+						rShoulder = { -116.1, 111.4, 70.8 },
+						rElbow = { 74.8, 0, 0 },
+						rWrist = { 59.7, 0, -25.7 },
+						lShoulder = { 39.7, -1.9, -112.5 },
+						lElbow = { 3.1, 0, 0 },
+						lWrist = { 31, 0, -60 },
+						rHip = { 42.7, -20.9, 9.7 },
+						lHip = { 28.2, 22.4, -1.6 },
+						rKnee = { 69.5 },
+						lKnee = { 23.5 },
+						neck = { 6.7, 54.4, 0 },
+					},
+					ease = "linear",
+				},
+				-- snuffed: the hand wrenched down past the hip
+				{
+					t = 0.335,
+					pose = {
+						root = { -3, 2, 3, -0.25 },
+						waist = { -9, 14, 4 },
+						rShoulder = { -81.1, 71, 19.1 },
+						rElbow = { 79.9, 0, 0 },
+						rWrist = { 24.7, 0, -30.3 },
+						lShoulder = { -21.6, -10.8, -39.4 },
+						lElbow = { 78.9, 0, 0 },
+						lWrist = { -15, 0, 0 },
+						rHip = { 48.6, -40.8, 12.2 },
+						lHip = { 53.2, -7.3, -9.2 },
+						rKnee = { 89.6 },
+						lKnee = { 59.7 },
+						neck = { 10.4, -17.2, 0 },
+					},
+					ease = "inOut",
+				},
+				-- straightens
+				{
+					t = 0.41,
+					pose = {
+						root = { 0, 1, 0, -0.1 },
+						waist = { -3, 4, 0 },
+						rShoulder = { -41.7, 70.1, 34.1 },
+						rElbow = { 57.2, 0, 0 },
+						rWrist = { -8.1, 0, -35.2 },
+						lShoulder = { -18.3, -9.3, -9 },
+						lElbow = { 44.3, 0, 0 },
+						lWrist = { 0, 0, 0 },
+						rHip = { 40.9, -21.2, 5.8 },
+						lHip = { 40.5, 2.9, -0.2 },
+						rKnee = { 76.5 },
+						lKnee = { 59.9 },
+						neck = { 3, -5, 0 },
+					},
+					ease = "inOut",
+				},
+			},
+		},
+	},
+}

@@ -20,11 +20,21 @@ import ramiona
 from kin import ap, chain, d2, descend
 
 
+def upright(root, waist, el, yaw):
+    """The neck that faces (el, yaw) and also keeps the head from tipping to a side, however the body leans."""
+    w = kin.worlds({"root": root, "waist": waist})["waist"]
+    h = kin.local("waist", [el, yaw, 0])
+    m = [[sum(w[k][i] * h[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return [round(math.degrees(a), 1) for a in (math.asin(-m[1][2]), math.atan2(m[0][2], m[2][2]), math.atan2(m[1][0], m[1][1]))]
+
+
 def keys(rows, col, arms):
-    """rows: (t, name, ease, root, waist, rAnk, lAnk, look); col: ((right grip, elevation, yaw), left) per row."""
+    """rows (look: a third value = head upright, see upright()): (t, name, ease, root, waist, rAnk, lAnk, look); col: ((right grip, elevation, yaw), left) per row."""
     out = []
     for i, (t, n, e, root, waist, rank, lank, look) in enumerate(rows):
-        sp = {"pose": {"root": root, "waist": waist}, "rAnk": rank, "lAnk": lank, "look": look}
+        sp = {"pose": {"root": root, "waist": waist}, "rAnk": rank, "lAnk": lank, "look": look[:2]}
+        if len(look) > 2:
+            sp["pose"]["neck"] = upright(root, waist, *look[:2])
         if arms:
             for s in "rl":
                 a = arms[s][i]
@@ -60,7 +70,7 @@ def near(ks, arms, mode, rows):
             return (d2(ap(m, (.96, -.16, -.01)), sp["arm"][0]) + 2 * d2(ap(m, kin.AXIS[mode], 0), want) + 1e-5 * d2(p, was)
                     + .3 * ramiona.clip(put("r", p), "r", mode))
 
-        lim = [(-90, 180), (-90, 90), (-150, 150), (0, 140), (-60, 60), (-60, 60)]
+        lim = [(-90, 180), (-140, 140), (-150, 150), (0, 140), (-60, 60), (-60, 60)]
         a, c = descend(right, was, lim)
         put("r", a)
         arms["r"][i] = tuple(round(v, 1) for v in a)

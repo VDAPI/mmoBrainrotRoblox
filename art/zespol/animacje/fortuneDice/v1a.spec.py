@@ -1,5 +1,5 @@
 HEADER = """Roll of the Dice v1a (animacje.fortuneDice, R01): the gambler's throw. 0.08: the left fist is up beside the ear; 0.12 and 0.17: it rattles
-the dice (down, then up and back), the weight falls onto the left leg. 0.25 (release): the right foot lands wide, the trunk comes over it and
+the dice (down, then up and back), the weight falls onto the left leg. 0.25 (release): the right foot lands wide to the side, the hips drop, the trunk comes over it and
 the hand lets go high in front, beside the head. 0.33: the arm follows through down; 0.46: the hand closes into a raised fist before the
 shoulder (luck held). The weapon stays low at the right side and swings back as the counterweight.
 One set of keys for every weapon: the right hand stays level, so a mace lies flat and a holy staff stands upright.
@@ -11,23 +11,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kosci import key, solve  # noqa: E402
 
 META = {"recover": 0.27, "release": 0.25, "run": True}
-L = dict(air=(-0.78, -1.74, 0.86), out=20); R = dict(at=(1.2, -0.62), out=14)
+L = dict(air=(-0.96, -1.82, 0.62), out=24); R = dict(at=(1.42, -0.3), out=20)
 
 KEYS = solve([
     key(0.08, "LISTEN: the fist beside the left ear", "out", ((1.22, 0.0, -0.5), 6, -14), [1, 8, 2, -0.08], [1, 12, 2],
         (-1.5, 2.1, -0.5), (0.5, 0, -1), (-1.85, 1.3, -0.35), dict(at=(0.36, 0.0), out=8), dict(air=(-0.6, -1.68, 0.6), out=14), (0, 6)),
     key(0.12, "RATTLE down", "inOut", ((1.25, 0.03, -0.45), 4, -20), [2, 12, 3, -0.18], [3, 16, 4],
-        (-1.66, 1.62, -0.55), (0.5, 0, -1), (-1.95, 0.95, -0.25), dict(air=(0.48, -1.65, -0.1)), L, (0, 10)),
+        (-1.7, 1.25, -0.6), (0.5, 0, -1), (-1.95, 0.8, -0.2), dict(air=(0.48, -1.65, -0.1)), L, (0, 10)),
     key(0.17, "RATTLE up and COCK: the fist behind the ear, weight on the left leg", "inOut", ((1.32, 0.06, -0.3), 2, -30),
         [7, 20, 5, -0.2], [10, 22, 7], (-1.6, 2.1, 0.2), (0.3, 0.2, -1), (-1.95, 1.35, 0.35), dict(air=(0.8, -1.62, -0.3), out=12), L),
     key(0.21, "the hips turn first, the elbow leads", "in", ((1.4, 0.12, 0.05), 0, -40), [-2, 4, 2, -0.24], [2, 2, 2],
-        (-1.45, 2.4, -0.6), (0.2, 0, -1), (-1.65, 1.6, -0.5), dict(air=(1.08, -1.74, -0.52), out=14), L),
+        (-1.45, 2.4, -0.6), (0.2, 0, -1), (-1.65, 1.6, -0.5), dict(air=(1.25, -1.74, -0.28), out=18), L),
     key(0.25, "RELEASE: the dice leave the open hand, the right foot down", "linear", ((1.48, 0.16, 0.34), 0, -50),
-        [-12, -12, 0, -0.42], [-12, -24, 0], (-1.05, 1.5, -2.0), (0.1, -0.5, -1), (-1.15, 1.3, -1.1), R, L),
+        [-12, -12, 0, -0.56], [-12, -24, 0], (-1.05, 1.5, -2.0), (0.1, -0.5, -1), (-1.15, 1.3, -1.1), R, L),
     key(0.33, "FOLLOW through: the hand goes on down, the trunk over the front leg", "out", ((1.45, 0.18, 0.42), 0, -54),
-        [-16, -18, -1, -0.52], [-20, -28, 0], (-1.05, 0.0, -1.9), (0.1, -1, 0.1), (-1.05, 0.45, -1.2), R, L, (-4, 0)),
+        [-16, -18, -1, -0.66], [-20, -28, 0], (-1.1, -0.15, -1.9), (0.1, -1, 0.1), (-1.05, 0.35, -1.2), R, L, (-4, 0)),
     key(0.47, "LUCK: the closed fist comes up before the shoulder", "inOut", ((1.5, 0.1, 0.1), 0, -46),
-        [-1, 2, 0, -0.36], [2, 8, 0], (-1.35, 1.3, -0.85), (0.9, 0, 0.4), (-1.55, 0.6, -0.4), R, L),
+        [-1, 2, 0, -0.46], [2, 8, 0], (-1.35, 1.3, -0.85), (0.9, 0, 0.4), (-1.55, 0.6, -0.4), R, L),
     key(0.63, "the fist sinks, the foot steps back", "inOut", ((1.16, -0.05, -0.55), 20, -6), [0, 0, 0, -0.06], [1, 2, 0],
         (-1.15, 0.08, -0.55), (1, 0, 0), (-1.25, 0.7, 0.05), dict(air=(0.6, -1.75, -0.25)), dict(air=(-0.5, -1.71, 0.4), out=12)),
 ], [0, 0, 8, 40, -30, 0], [60, 0, -20, 90, 0, 0, 0])
