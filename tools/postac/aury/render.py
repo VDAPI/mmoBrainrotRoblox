@@ -1,13 +1,15 @@
 """Review frames of an aura on a dressed character: klatki.luau (the game's own data and motion) in Cycles. Only what the
 engine draws, and no bloom:
-  * a Beam of the ribbons = a strip turned as its attachments (FaceCamera off), opaque, lit by nothing (LightInfluence 0),
-    seen from both sides;
+  * a Beam of the ribbons = a strip turned as its attachments (FaceCamera off) with its texture from art/vfx, lit by
+    nothing (LightInfluence 0), seen from both sides;
   * a ParticleEmitter layer = squares facing the camera (or lying on the ground, `flat`) with art/vfx's own texture,
     blended by LightEmission, born, moving, growing and fading as in Util/CosmeticLook.layerEmitter;
-  * `--sky garderoba` = the wardrobe's viewport: the ribbons as the small parts of Vfx/PreviewRibbons.
+  * `--sky garderoba` = the wardrobe's viewport: the ribbons as the soft strokes of Vfx/PreviewRibbons.
 
     bpy-python -I render.py FRAMES.json OUTFIT.glb OUT_DIR PREFIX [--sky noc|dzien|garderoba] [--view przod,tyl,gra,garderoba]
-        [--res 420x560] [--samples 24] [--run 1]
+        [--res 420x560] [--samples 24] [--run 1] [--zapas 1] [--niska 1]
+
+--zapas 1 = before the upload of the ribbons' textures (their stand-in), --niska 1 = low quality.
 
 Root frame of the game -> Blender: x right -> -x, y up -> z + 1 (the root's centre on body B), z back -> +y.
 After tools/postac/swiatla/render.py (branch zespol/postac/swiatla-v1).
@@ -32,12 +34,11 @@ SKIN, HAIR, HAIR_HEX = "#DDB08C", "hair_short", "#6A4428"
 HEAD_Z, SOLE_Z = 2.54, -2.223
 SOLE = SOLE_Z - 1  # the soles in the root's frame (body B: HipHeight 2.22)
 FEET, HEAD, ABOVE = -2.85, 2.9, 4.6  # Data/CosmeticStyles
-SEGMENTS = 12  # of a Beam (Util/RibbonLook)
-PIECES, LAP = ((18, 10, 18), 9), 0.1  # parts of a curve in the preview, of the ribbon and of a strand (Vfx/PreviewRibbons)
+SEGMENTS = 20  # of a Beam (Util/RibbonLook); 14 at low quality
 LIT = {"noc": 0.3, "dzien": 1.0, "garderoba": 0.9}  # how bright the scene shows a thing lit by it (by eye)
 # yaw, rise, what it shows (studs)
-VIEWS = {"przod": (0, 0.28, 7.8), "tyl": (180, 0.28, 7.8), "gra": (165, 0.42, 35), "garderoba": (-28.6, 0.118, 13.09)}
-SKY = "noc"
+VIEWS = {"przod": (0, 0.28, 7.8), "tyl": (180, 0.28, 7.8), "gra": (165, 0.42, 35), "garderoba": (-28.6, 0.118, 13.89)}
+SKY, STAND, RATE = "noc", False, 1.0
 
 
 def lin(hexa):
@@ -68,7 +69,7 @@ def flat(color, alpha, texture=None, emission=0.0):
         img = nt.nodes.new("ShaderNodeTexImage")
         img.image = bpy.data.images.load(texture, check_existing=True)
         img.image.colorspace_settings.name = "Non-Color"
-        img.extension = "CLIP"
+        img.extension = "EXTEND"
         cover = math_node("MULTIPLY", cover, img.outputs["Alpha"])
     emit = nt.nodes.new("ShaderNodeEmission")
     emit.inputs[0].default_value = (*color, 1)
@@ -89,7 +90,7 @@ def show(verts, faces, mat, uvs=None):
     if uvs:
         layer = me.uv_layers.new(name="uv")
         for loop in me.loops:
-            layer.data[loop.index].uv = uvs[loop.vertex_index % len(uvs)]
+            layer.data[loop.index].uv = uvs[loop.vertex_index]
     me.materials.append(mat)
     ob = bpy.data.objects.new("fx", me)
     # nothing here lights or shades what is round it
@@ -236,34 +237,39 @@ def between(a, b, s):
 def ribbons(data, frame, cam):
     eye, made = cam.location, []
     core, edge = lin(data["colors"][int(data["core"]) - 1]), lin(data["colors"][int(data["edge"]) - 1])
-    rim = 2 * frame["rim"]
-    bands = [(n, g, z, c) for n in frame["ribbons"] for g, z, c in ((rim, 0, edge), (0, 0.06, core))]
-    bands += [(n, g, z, c) for n in frame.get("forks", ()) for g, z, c in ((rim * 0.8, -0.02, edge), (0, 0.06, core))]
-    for nodes, grow, near, color in bands:
-        verts, faces = [], []
-        for i, (a, b) in enumerate(zip(nodes, nodes[1:])):
-            wide = [dict(x, width=x["width"] and x["width"] + grow) for x in (a, b)]
-            if SKY == "garderoba":
-                pieces = PIECES[0][i] if len(nodes) > 2 else PIECES[1]
-                for k in range(pieces):
-                    (p, w, f), (q, v, g) = (between(*wide, (k + e) / pieces) for e in (0, 1))
-                    along, mid = q - p, (p + q) / 2
-                    side = along.cross(f + g).normalized() * (w + v) / 4
-                    mid += (eye - mid).normalized() * near
-                    half, n = along / 2 + along.normalized() * (w + v) / 4 * LAP, len(verts)
-                    verts += [mid - half - side, mid + half - side, mid + half + side, mid - half + side]
-                    faces.append((n, n + 1, n + 2, n + 3))
-                continue
-            for k in range(SEGMENTS + 1):
-                p, w, f = between(*wide, k / SEGMENTS)
-                along = between(*wide, min(1, k / SEGMENTS + 1e-3))[0] - between(*wide, max(0, k / SEGMENTS - 1e-3))[0]
-                side = along.cross(f).normalized() * w / 2
-                p = p + (eye - p).normalized() * near  # ZOffset
-                n = len(verts)
-                verts += [p - side, p + side]
-                if k:
-                    faces.append((n - 2, n - 1, n + 1, n))
-        made.append(show(verts, faces, flat(color, 0)))
+    if SKY == "garderoba":  # Vfx/PreviewRibbons: a decal of the glow on every stroke
+        srgb = [tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) for c in data["colors"]]
+        dark, violet = srgb[int(data["core"]) - 1], srgb[int(data["edge"]) - 1]
+        for s in frame["strokes"]:
+            p = AXES @ Vector((s["x"], s["y"] + SOLE, s["z"]))
+            p += (eye - p).normalized() * 0.06 * s["tone"]
+            along, face = (AXES.to_3x3() @ Vector([s[k + c] for c in "xyz"]) for k in "dn")
+            x, y = along * s["long"] / 2, along.cross(face) * s["wide"] / 2
+            color = lin("#%02X%02X%02X" % tuple(round(255 * (a + (b - a) * s["tone"])) for a, b in zip(dark, violet)))
+            made.append(show([p - x - y, p + x - y, p + x + y, p - x + y], [(0, 1, 2, 3)],
+                             flat(color, 1 - s["seen"], f"{REPO}/art/vfx/glow.png"), [(0, 0), (1, 0), (1, 1), (0, 1)]))
+        return made
+    # the rim over the smoke; while the textures wait for their upload the soft band stands in, the violet one under
+    own = not STAND
+    looks = ((core, "shadow_body" if own else "trail_soft", 0.0, 1.0 if own else 2.0, 1.0),
+             (edge, "shadow_rim" if own else "trail_soft", 0.04 if own else -0.04, 1.0 if own else 2.0, frame["rim"] * (1.0 if own else 0.6)))
+    for color, texture, near, wider, seen in looks:
+        for ribbon in frame["ribbons"]:
+            for half in ribbon:
+                verts, faces, uvs = [], [], []
+                a, b = half["a"], half["b"]
+                for k in range(SEGMENTS + 1):
+                    s = k / SEGMENTS
+                    p, w, f = between(a, b, s)
+                    along = between(a, b, min(1, s + 1e-3))[0] - between(a, b, max(0, s - 1e-3))[0]
+                    side = along.cross(f).normalized() * w * wider / 2 * half["side"]
+                    p = p + (eye - p).normalized() * near  # ZOffset
+                    n = len(verts)
+                    verts += [p - side, p + side]
+                    uvs += [(s, 1), (s, 0)]  # the outer edge of the picture is its bottom
+                    if k:
+                        faces.append((n - 2, n - 1, n + 1, n))
+                made.append(show(verts, faces, flat(color, 1 - seen, f"{REPO}/art/vfx/{texture}.png"), uvs))
     return made
 
 
@@ -275,6 +281,7 @@ def particles(data, t, cam):
     c1, c2 = (lin(c) for c in data["colors"])
     vx, vz = data["run"]
     for layer in data["layers"]:
+        layer = dict(layer, rate=layer["rate"] * RATE)
         for n in range(int(layer["rate"] * layer["life"][1]) + 1):
             age = (n + rng.random()) / layer["rate"]
             life = rng.uniform(*layer["life"])
@@ -318,10 +325,13 @@ def particles(data, t, cam):
 
 
 def main():
-    global SKY
+    global SKY, STAND, RATE, SEGMENTS
     frames, glb, out, prefix = sys.argv[1:5]
     opt = dict(zip(sys.argv[5::2], sys.argv[6::2]))
     SKY = opt.get("--sky", "noc")
+    STAND = opt.get("--zapas") == "1"
+    if opt.get("--niska") == "1":  # low quality: a third of the particles, coarser beams
+        RATE, SEGMENTS = 1 / 3, 14
     data = json.load(open(frames))
     res = tuple(int(v) for v in opt.get("--res", "420x560").split("x"))
     fb.clear()

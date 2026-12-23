@@ -419,6 +419,28 @@
       "frames": null,
       "hash": "9bb429b5f7fd4139",
       "custom": false
+    },
+    {
+      "key": "shadowBody",
+      "file": "shadow_body.png",
+      "w": 512,
+      "h": 128,
+      "kind": "trail",
+      "grid": null,
+      "frames": null,
+      "hash": "207dc6e144255743",
+      "custom": false
+    },
+    {
+      "key": "shadowRim",
+      "file": "shadow_rim.png",
+      "w": 512,
+      "h": 128,
+      "kind": "trail",
+      "grid": null,
+      "frames": null,
+      "hash": "4e62ce72d4e818d2",
+      "custom": false
     }
   ]
 }

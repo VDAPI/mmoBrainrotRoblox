@@ -28,6 +28,7 @@ type Mover = {
 	humanoid: Humanoid?,
 	pose: RibbonLook.Pose,
 	velocity: Vector3,
+	low: boolean?, -- how fine its curves were last drawn
 }
 
 function RibbonController.Init(_registry) end
@@ -80,7 +81,12 @@ function RibbonController.Start()
 		local low = Pool.isTouch() or State.Get({ "account", "settings", "quality" }) == "low"
 		moving = {}
 		for i = 1, math.min(#near, if low then MOST_LOW else MOST) do
-			moving[i] = near[i].mover
+			local m = near[i].mover
+			moving[i] = m
+			if m.low ~= low then
+				m.low = low
+				RibbonLook.detail(m.host, low)
+			end
 		end
 	end
 

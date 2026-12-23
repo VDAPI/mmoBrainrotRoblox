@@ -8,7 +8,7 @@
 --     weapon), moving, rising, turning, growing or shrinking and fading as they do; a flipbook texture (fire, smoke,
 --     leaves) shows a single image of it (CosmeticStyles.STILL);
 --   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
---   * the ribbons of an aura: small parts along the same curves as in the world (Vfx/PreviewRibbons);
+--   * the ribbons of an aura: soft strokes along the same curves as in the world (Vfx/PreviewRibbons);
 --   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),

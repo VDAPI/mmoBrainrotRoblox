@@ -23,17 +23,15 @@ local spec = if process.args[4] then serde.decode("json", fs.readFile(process.ar
 local frames = {}
 for _, text in string.split(process.args[2], ",") do
 	local t = tonumber(text) :: number
-	local ribbons, forks = {}, {}
+	local ribbons, strokes = {}, {}
 	if spec then
 		for i in spec.list do
-			ribbons[i] = RibbonMotion.nodes(spec, i, t, vx, vz)
-			for _, strand in RibbonMotion.forks(spec, i, t, vx, vz) do
-				table.insert(forks, strand)
-			end
+			ribbons[i] = RibbonMotion.halves(RibbonMotion.nodes(spec, i, t, vx, vz))
+			table.move(RibbonMotion.strokes(spec, i, t), 1, 1000, #strokes + 1, strokes)
 		end
 	end
 	local rim = if spec then RibbonMotion.rim(spec, RibbonMotion.clench(spec, t)) else 0
-	table.insert(frames, { t = t, ribbons = ribbons, forks = forks, rim = rim })
+	table.insert(frames, { t = t, ribbons = ribbons, strokes = strokes, rim = rim })
 end
 local textures = {}
 for _, l in style.layers do

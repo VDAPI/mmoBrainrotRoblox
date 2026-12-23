@@ -1,23 +1,39 @@
 --!strict
 -- The ribbons of an aura (Data/CosmeticStyles `ribbons`) on a character in the world: flat Beams on an invisible part
--- welded to its root, every curve twice (the wider violet one is the rim, the dark one over it the band). The server
--- builds them lying at rest; Controllers/RibbonController moves their attachments on every client by Logic/RibbonMotion.
--- A viewport draws no beams: Vfx/PreviewRibbons lays small parts along the same curves.
+-- welded to its root. A ribbon is two halves laid out from its middle, each two beams: the dark smoke (texture
+-- shadowBody) and over it the broken violet rim with the paler wisps (shadowRim): 12 beams for three ribbons. While the
+-- textures wait for their upload their stand-in, the soft band, draws both: wider, the violet one under the dark. The
+-- server builds them lying at rest; Controllers/RibbonController moves their attachments on every client by
+-- Logic/RibbonMotion. A viewport draws no beams: Vfx/PreviewRibbons paints strokes along the same curves.
 
 local CollectionService = game:GetService("CollectionService")
 
 local CosmeticStyles = require("../Data/CosmeticStyles")
 local RibbonMotion = require("../Logic/RibbonMotion")
+local VfxTextures = require("../Data/VfxTextures")
 
 local RibbonLook = {}
 
 RibbonLook.TAG = "VaelthornRibbons" -- the host part, with the attribute OWNER = the cosmetic's id
 RibbonLook.OWNER = "RibbonsOf"
 local REST = 3 -- a moment of the beat when they are let go
-local SEGMENTS = 12
--- A beam's ZOffset brings it nearer to the camera (above 0), so the band always lies over its own rim. Turn the signs
--- over if the ribbons ever show violet whole.
-local OVER, UNDER = 0.06, -0.02
+local BODY, RIM = "shadowBody", "shadowRim"
+local SEGMENTS, SEGMENTS_LOW = 20, 14
+-- A beam's ZOffset brings it nearer to the camera (above 0): the layer that lies over the other.
+local OVER, UNDER = 0.04, 0
+-- Which edge of a flat beam gets the bottom of its picture (the rim's side): 1 or -1, turn it over if the violet rim
+-- ever shows on the side at the legs.
+local SIDE = 1
+-- The stand-in is a narrow soft band: how much wider the smoke and the violet under it are drawn with it, and how much
+-- of that violet is seen.
+local STAND_BODY, STAND_RIM, STAND_SEEN = 2, 2, 0.6
+local FADE_STEP = 0.02 -- the rim's transparency changes by no less
+
+local function drawn(key: string): boolean
+	local entry = VfxTextures.get(key)
+	return entry ~= nil and entry.id ~= ""
+end
+
 -- How far under the root the ground is (the soles): the root's half and HipHeight, a rider's legs no lower than that.
 local HIP = { 1.6, 2.6 }
 
@@ -26,10 +42,11 @@ function RibbonLook.ground(root: BasePart, humanoid: Humanoid?): number
 	return -(root.Size.Y / 2 + hip)
 end
 
--- The frame of a node, `ground` = the height of the ground: X along the band, Y out of its face.
-function RibbonLook.frame(node: RibbonMotion.Node, ground: number): CFrame
+-- The frame of a node, `ground` = the height of the ground: X along the band, Y out of one of its faces, so that the
+-- picture's bottom comes to the outer edge (`side` of RibbonMotion.halves).
+function RibbonLook.frame(node: RibbonMotion.Node, ground: number, side: number): CFrame
 	local x = Vector3.new(node.dx, node.dy, node.dz).Unit
-	local y = Vector3.new(node.nx, node.ny, node.nz)
+	local y = Vector3.new(node.nx, node.ny, node.nz) * side * SIDE
 	return CFrame.fromMatrix(Vector3.new(node.x, node.y + ground, node.z), x, y, x:Cross(y))
 end
 
@@ -62,32 +79,29 @@ function RibbonLook.build(root: BasePart, humanoid: Humanoid?, id: string, c1: C
 		a.Parent = host
 		return a
 	end
-	local function band(label: string, from: Attachment, to: Attachment)
-		for _, rim in { true, false } do
-			local beam = Instance.new("Beam")
-			beam.Name = label .. (if rim then "e" else "c")
-			beam.Attachment0, beam.Attachment1 = from, to
-			beam.FaceCamera = false
-			beam.Segments = SEGMENTS
-			beam.LightEmission = 0
-			beam.LightInfluence = 0 -- its own colours at noon and at night
-			beam.Color = ColorSequence.new(if (if rim then spec.edge else spec.core) == 1 then c1 else c2)
-			beam.Transparency = NumberSequence.new(0)
-			beam.ZOffset = if rim then UNDER else OVER
-			beam.Parent = host
-		end
-	end
+	local own = drawn(BODY) and drawn(RIM)
 	for i in spec.list do
-		local points = {}
-		for k = 1, RibbonMotion.SPANS + 1 do
-			points[k] = point(`{i}n{k}`)
+		for h = 1, 2 do
+			local from, to = point(`{i}a{h}`), point(`{i}b{h}`)
+			for _, key in { BODY, RIM } do
+				local rim = key == RIM
+				local beam = Instance.new("Beam")
+				beam.Name = `{i}{key}{h}`
+				beam.Attachment0, beam.Attachment1 = from, to
+				beam.FaceCamera = false
+				beam.Segments = SEGMENTS
+				beam.Texture = VfxTextures.idOf(key) or ""
+				beam.TextureMode = Enum.TextureMode.Stretch
+				beam.TextureLength = 1
+				beam.TextureSpeed = 0
+				beam.LightEmission = 0
+				beam.LightInfluence = 0 -- its own colours at noon and at night
+				beam.Color = ColorSequence.new(if (if rim then spec.edge else spec.core) == 1 then c1 else c2)
+				beam.Transparency = NumberSequence.new(0)
+				beam.ZOffset = if rim == own then OVER else UNDER
+				beam.Parent = host
+			end
 		end
-		for k = 1, RibbonMotion.SPANS do
-			band(`{i}s{k}`, points[k], points[k + 1])
-		end
-		-- the torn strands leave the ribbon at its second node and at its last but one
-		band(`{i}f1`, point(`{i}t1`), points[2])
-		band(`{i}f2`, points[RibbonMotion.SPANS], point(`{i}t2`))
 	end
 	local pose = RibbonLook.bind(host)
 	if pose then
@@ -112,49 +126,52 @@ function RibbonLook.bind(host: BasePart): Pose?
 	if not spec then
 		return nil
 	end
-	-- every curve of a ribbon: its two beams (rim, band)
-	local curves: { { { Beam } } } = {}
-	local points: { { Attachment } } = {}
+	type Half = { from: Attachment, to: Attachment, body: Beam, rim: Beam }
+	local halves: { { Half } } = {}
 	for i in spec.list do
-		curves[i], points[i] = {}, {}
-		for _, label in { "s1", "s2", "s3", "f1", "f2" } do
-			local rim, core = host:FindFirstChild(`{i}{label}e`), host:FindFirstChild(`{i}{label}c`)
-			if not rim or not core then
+		halves[i] = {}
+		for h = 1, 2 do
+			local from, to = host:FindFirstChild(`{i}a{h}`), host:FindFirstChild(`{i}b{h}`)
+			local body, rim = host:FindFirstChild(`{i}{BODY}{h}`), host:FindFirstChild(`{i}{RIM}{h}`)
+			if not from or not to or not body or not rim then
 				return nil
 			end
-			table.insert(curves[i], { rim :: Beam, core :: Beam })
-		end
-		for _, label in { "n1", "n2", "n3", "n4", "t1", "t2" } do
-			local at = host:FindFirstChild(`{i}{label}`)
-			if not at then
-				return nil
-			end
-			table.insert(points[i], at :: Attachment)
+			halves[i][h] = { from = from :: Attachment, to = to :: Attachment, body = body :: Beam, rim = rim :: Beam }
 		end
 	end
-	local function lay(pair: { Beam }, a: RibbonMotion.Node, b: RibbonMotion.Node, rim: number)
-		for k, beam in pair do
-			local more = if k == 1 then rim * 2 else 0
-			beam.CurveSize0, beam.CurveSize1 = arm(a), arm(b)
-			beam.Width0 = if a.width > 0 then a.width + more else 0
-			beam.Width1 = if b.width > 0 then b.width + more else 0
-		end
-	end
+	local own = drawn(BODY) and drawn(RIM)
+	local seen = -1
 	return function(t: number, vx: number, vz: number, ground: number)
 		local rim = RibbonMotion.rim(spec, RibbonMotion.clench(spec, t))
+		local fade = if math.abs(rim - seen) >= FADE_STEP
+			then NumberSequence.new(1 - (if own then rim else rim * STAND_SEEN))
+			else nil
+		if fade then
+			seen = rim
+		end
 		for i in spec.list do
-			local nodes = RibbonMotion.nodes(spec, i, t, vx, vz)
-			local forks = RibbonMotion.forks(spec, i, t, vx, vz)
-			for k, node in nodes do
-				points[i][k].CFrame = RibbonLook.frame(node, ground)
+			for h, half in RibbonMotion.halves(RibbonMotion.nodes(spec, i, t, vx, vz)) do
+				local on = halves[i][h]
+				on.from.CFrame = RibbonLook.frame(half.a, ground, half.side)
+				on.to.CFrame = RibbonLook.frame(half.b, ground, half.side)
+				for _, beam in { on.body, on.rim } do
+					local wider = if own then 1 elseif beam == on.rim then STAND_RIM else STAND_BODY
+					beam.CurveSize0, beam.CurveSize1 = arm(half.a), arm(half.b)
+					beam.Width0, beam.Width1 = half.a.width * wider, half.b.width * wider
+				end
+				if fade then
+					on.rim.Transparency = fade
+				end
 			end
-			points[i][5].CFrame = RibbonLook.frame(forks[1][1], ground)
-			points[i][6].CFrame = RibbonLook.frame(forks[2][2], ground)
-			for k = 1, RibbonMotion.SPANS do
-				lay(curves[i][k], nodes[k], nodes[k + 1], rim)
-			end
-			lay(curves[i][4], forks[1][1], forks[1][2], rim)
-			lay(curves[i][5], forks[2][1], forks[2][2], rim)
+		end
+	end
+end
+
+-- Coarser curves at low quality.
+function RibbonLook.detail(host: BasePart, low: boolean)
+	for _, child in host:GetChildren() do
+		if child:IsA("Beam") then
+			child.Segments = if low then SEGMENTS_LOW else SEGMENTS
 		end
 	end
 end

@@ -202,27 +202,29 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1.2, range = 9, color = 1 },
 	}),
-	-- three dark ribbons crawling over the ground and winding up to the knees, violet only at their rims; every four
-	-- seconds they clench. A dark pool under the feet, few wisps off the ribbons, nothing over the knees
+	-- three ribbons of dark smoke, torn at their ends, crawling over the ground and winding up to the knees, violet only
+	-- in their broken outer rims; every four seconds they snap shut and slowly let go. A dark pool under the feet, few
+	-- wisps off the ribbons, nothing over the knees
 	aura_shadow = style({
 		ribbons = {
 			list = {
-				{ from = 90, turn = 330, outer = 2.9, knee = 1.55 },
-				{ from = 210, turn = 330, outer = 3, knee = 1.2 },
-				{ from = 330, turn = 330, outer = 2.8, knee = 0.95 },
+				{ from = 90, turn = 285, outer = 3.1, knee = 1.55 },
+				{ from = 210, turn = 285, outer = 3.25, knee = 1.4 },
+				{ from = 330, turn = 285, outer = 3, knee = 1.25 },
 			},
-			inner = { 1.45, 1.18 },
-			low = 0.62,
-			flat = 0.85,
-			width = 0.5,
-			rim = { 0.035, 0.065 },
-			wave = 0.35,
+			inner = 2.15,
+			shut = 0.7,
+			low = 0.6,
+			flat = 0.92,
+			width = 0.62,
+			rim = { 0.6, 1 },
+			wave = 0.3,
 			creep = 90,
 			every = 4,
-			close = 0.5,
-			hold = 0.6,
-			open = 1.6,
-			drag = 1.6,
+			close = 0.4,
+			hold = 0.4,
+			open = 2,
+			drag = 1.4,
 			core = 2,
 			edge = 1,
 		},

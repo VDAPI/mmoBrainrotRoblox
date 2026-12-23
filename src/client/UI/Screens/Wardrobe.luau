@@ -124,7 +124,7 @@ export type Props = {
 local OUTFIT_TILE = 44
 -- the content on PC (GearLayout.area of the 980 x 640 window), until the view has measured its own
 local AREA_PC = GearLayout.area({ w = 1920, h = 1080 }, { w = 980, h = 640 }, false)
-local RIBBON_ORBIT = 13 -- an aura whose ribbons lie wide round the feet (CosmeticStyles `ribbons`): none is cut
+local RIBBON_ORBIT = 13.8 -- an aura whose ribbons lie wide round the feet (CosmeticStyles `ribbons`): none is cut
 local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
 local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
