@@ -18532,3 +18532,4 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
 - `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
   i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.
+- Łowiska obok kurhanu mają inne grupy, więc lista zleceń łowieckich przeliczona (`tools/contracts_gen.luau`: L87–98, Świątynia i Strażnica).
