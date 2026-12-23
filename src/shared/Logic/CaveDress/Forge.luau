@@ -21,9 +21,8 @@
 --   7 the Heart of the Forge ("wow"): the Heart, a ball of molten rock in a cage of chains under the dome, dripping
 --     sparks over the Elite II; the First Smith's anvil on its dais with the hammer and runes, the bowl of metal,
 --     four kings raising their hammers to the Heart,
---   8 the Antechamber of the Furnace ("wow"): Azgor's horned flame over the gate with lava in its grooves and a small
---     fall into a bowl, kneeling chained kings by the gate, a row of fire baskets, a pile of dwarven helmets and broken
---     hammers as an offering, shimmering air before the gate,
+--   8 the Antechamber of the Furnace: kneeling chained kings by the gate, a row of fire baskets, a pile of dwarven
+--     helmets and broken hammers as an offering, shimmering air before the gate,
 --   S104 (story chapter III): the posts of the chained captives by the cave's quest anchors (Data/Areas/Caves
 --     ashen_cave questAnchors: the Smelter, the Armoury, the Heart, under the cage of chains that the story calls the
 --     Chains of Winter): an iron post with two hoops, a chain hanging to the floor and a wooden bowl; detail only,
@@ -426,8 +425,8 @@ end
 
 local function smelter(env: Env, out: { Build })
 	local r = env.T.rooms[4]
-	-- the tilted crucible on its scaffold over the pool (-100, 230), pouring the lava fall
-	local c = Kit.build(env, "SmelterCrucible", "forge", Kit.at(env, -100), Kit.at(env, 244), 0)
+	-- the tilted crucible on its scaffold over the lava fall (-78, 238)
+	local c = Kit.build(env, "SmelterCrucible", "forge", Kit.at(env, -78), Kit.at(env, 240), 0)
 	local y = Kit.gy(env, c, 0, 0)
 	for _, s in { -1, 1 } do
 		c.bp:box(1.4, 22, 1.4, s * 9, y + 11, 0, o(Kit.wood, "shell", { q = false }))
@@ -696,7 +695,7 @@ local function heart(env: Env, out: { Build })
 	Kit.lifeAt(env.ctx, h, "sparks", 0, y - 4, 0, 2)
 	Kit.lifeAt(env.ctx, h, "embers", 0, y - 3, 0, 3)
 	table.insert(out, h)
-	-- the First Smith's anvil on its dais (110, -58) with the hammer and runes; the bowl of metal (110, 60)
+	-- the First Smith's anvil on its dais (110, -58) with the hammer and runes; the bowl of metal (110, 54)
 	local a = Kit.build(env, "FirstSmithAnvil", "landmark", Kit.at(env, 110), Kit.at(env, -60), 0)
 	local ay = Kit.gy(env, a, 0, 0)
 	anvil(a.bp, 0, ay, 0, 1.8, 0)
@@ -730,7 +729,7 @@ local function heart(env: Env, out: { Build })
 	)
 	Kit.clear(env, a.at.x, a.at.z, 4)
 	table.insert(out, a)
-	local w = Kit.build(env, "MetalBowl", "forge", Kit.at(env, 110), Kit.at(env, 60), 0)
+	local w = Kit.build(env, "MetalBowl", "forge", Kit.at(env, 110), Kit.at(env, 54), 0) -- R03: round the pool
 	local wy = Kit.gy(env, w, 0, 0)
 	for k = 0, 7 do
 		local t = k * math.pi / 4
@@ -768,20 +767,7 @@ local function heart(env: Env, out: { Build })
 end
 
 local function antechamber(env: Env, out: { Build })
-	-- Azgor's horned flame over the gate (282, 0) with lava in its grooves and a small fall into a bowl
-	-- W28: in the gate's own frame, 3-4 studs behind its door, facing the way in (it stood 10 behind it, facing away)
-	local s = Kit.atPortal(env, "AzgorSign", "landmark", Kit.gateOf(env), false)
-	local y = Kit.gy(env, s, 0, 0)
-	local bp = s.bp
-	bp:box(16, 14, 1, 0, y + 22, 4, o(STONE, "detail", { col = false }))
-	glowBox(bp, 1.2, 9, 0.2, 0, y + 22, 3.4, Kit.LAVA, "lava")
-	for _, side in { -1, 1 } do
-		bp:rbox(1, 6, 0.2, side * 3, y + 25, 3.4, 0, 0, side * -30, Kit.lavaOpts(Kit.LAVA, 0, "lava"))
-		bp:rbox(1, 5, 0.2, side * 5.6, y + 28, 3.4, 0, 0, side * 20, Kit.lavaOpts(Kit.LAVA, 0, "lava")) -- the horns
-	end
-	bp:box(0.8, 14, 0.2, 0, y + 10.5, 3.3, Kit.lavaOpts(Kit.LAVA, 0.2, "lavafall"))
-	bp:light(0, y + 20, 1, AZGOR, 40, 1.8, "lava")
-	table.insert(out, s)
+	-- (jaskinie R03: Azgor's sign over the gate is gone, its shape read as a rune)
 	-- kneeling chained kings by the gate, a row of fire baskets, the offering of helmets and broken hammers
 	local k = Kit.build(env, "ChainedKings", "landmark", Kit.at(env, 272), 0, 270)
 	for _, side in { -1, 1 } do

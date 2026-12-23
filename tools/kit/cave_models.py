@@ -32,6 +32,7 @@ DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
 # theme -> the art's folder (its cave_*.glb files)
 PACKS = {
     'rocks': 'skaly',
+    'forge': 'kuznia',
     'smugglers': 'kryjowka',
     'warren': 'kopiec',
     'moss': 'mchy',
@@ -45,6 +46,13 @@ PACKS = {
 # map -> the art's folder with place.json and light.json, the pack of its own models, and the dressing's Builds
 # (Logic/CaveDress) the models stand for; a name ending in * is a prefix (the art's WPISY.md, "Co zastepuje")
 MAPS = {
+    # R03 (Ashen Wastes). Left standing: the exit's portal, the gate of the deep, the bridges, all of the engine's lava, the
+    # ore veins and the captives' posts of the story
+    'ashen_cave': ('kuznia', 'forge', [
+        'GateKings', 'DwarfPacks', 'Runes_*', 'GreatCrucible', 'ForgeBay_*', 'ChiselledKings', 'BasaltColumns_*',
+        'GulletLake', 'RoomTorch_*', 'SmelterCrucible', 'IngotMoulds', 'SmelterProps_*', 'SmelterChimney', 'GolemFrame_*',
+        'FoundryCrane', 'CastingPit', 'Armoury_*', 'TornBanners', 'ArmouryLantern_*', 'ForgeHeart', 'FirstSmithAnvil',
+        'MetalBowl', 'HeartKings', 'ChainedKings', 'FireBaskets', 'HelmetOffering', 'LavaFace_*']),
     'meadows_hideout': ('kryjowka', 'smugglers', [
         'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
         'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
@@ -81,6 +89,8 @@ MAPS = {
 # Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
 # only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
 SOLID = {
+    'forge': (r'dark|stone|iron|steel|wood|brass',
+              r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
@@ -154,7 +164,32 @@ BOXES = {
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # Deepforge
+    # Deepforge: the giants' plinths and legs, the frames of the ways (clear 21 and 30 wide), the cheeks of the hearths
+    'cave_forge_kneeler_01': [(-8.5, -8, -1, 8.5, 8, 1.4), (-7, -6.5, 1, 7, 7.5, 14)],
+    'cave_forge_hearth_01': [(-13.2, -4.6, -1, -7, 5.5, 14), (7, -4.6, -1, 13.2, 5.5, 14), (-7, -3.5, -1, 7, 5.5, 14),
+                             (14.2, -8.6, -1, 19.2, -4.4, 5)],
+    'cave_forge_furnace_01': [(-7.8, -7.8, -1, 7.8, 7.8, 20), (-5.8, -11.6, -1, 5.8, -7.8, 10), (9.8, -0.2, -1, 12.2, 2.2, 14)],
+    'cave_forge_tiltpot_01': [(-20.8, -6.2, -1, -13.2, 7.2, 25), (13.2, -6.2, -1, 20.8, 7.2, 25)],
+    'cave_forge_bossframe_01': [(-25, -4.4, -1, -15, 5, 31), (15, -4.4, -1, 25, 5, 31)],
+    'cave_forge_gantry_01': [(-16.2, -2.2, -1, -9.8, 4.2, 22), (9.8, -2.2, -1, 16.2, 4.2, 22)],
+    'cave_forge_mould_01': [(-15, 0, -1, 15, 8.3, 28)],
+    'cave_forge_shieldwall_01': [(-14.5, -2.5, -1, 14.5, 5.5, 22)],
+    'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
+    'cave_forge_golem_01': [(-13.5, -8.5, -1, 13.5, 8.5, 1.4), (-8.5, -4, 1, 8.5, 6, 14)]
+    + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19, 19) for y in (-8.6, 6.4)],
+    # the steps, the anvil, the head of the hammer; the rim round the pool of metal (its middle is lava), the spout's wall
+    'cave_forge_firstanvil_01': [(-12.5, -8, -1, 14.5, 8, 1.2), (-10, -6, 1, 12, 6, 3.6), (-6.5, -4.4, 3.5, 7, 4.4, 13.6),
+                                 (14.5, -9.5, -1, 24.5, 1.5, 9)],
+    'cave_forge_basin_01': [(-10, 11.5, -1, 10, 17, 25)]
+    + [(x - 1.4, -4.5, -1, x + 1.4, 4.5, 2.4) for x in (-8, 8)] + [(-4.5, y - 1.4, -1, 4.5, y + 1.4, 2.4) for y in (-8, 8)]
+    + [(x - 1.5, y - 1.5, -1, x + 1.5, y + 1.5, 2.4) for x in (-5.8, 5.8) for y in (-5.8, 5.8)],
 }
+for n in ('atlant', 'atlantb'):
+    BOXES[f'cave_forge_{n}_01'] = [(-8, -6.5, -1, 8, 6.5, 3.7), (-5.5, -4.5, 3, 5.5, 5, 20)]
+for n in ('gateway', 'gatewayb'):
+    BOXES[f'cave_forge_{n}_01'] = [(-17.4, -4.4, -1, -10.6, 3.6, 22), (10.6, -4.4, -1, 17.4, 3.6, 22)]
+for n in ('armor', 'armorb', 'armorx'):
+    BOXES[f'cave_forge_{n}_01'] = [(-9, -3.6, -1, 9, 6, 22)]
 
 # Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
 # which wins (0 / '' = none)
@@ -170,6 +205,7 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
       'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
+      'forge:hot': 'glow', 'forge:ember': 'glow',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
       'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
@@ -185,6 +221,7 @@ STILL = {
     # the Wyvern Lair
     'ashen_lair': ['ImpNest_*'],
     # Deepforge
+    'ashen_cave': ['ForgeBay_*', 'SmelterChimney', 'Armoury_*'],
 }
 LIFE = {
     # the Abandoned Mine
@@ -197,6 +234,7 @@ LIFE = {
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
 FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
+    'cave_forge_brazier_01': [(0, 0, 8.2)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],
     'cave_mine_office_01': [(-15.4, -11.8, 3)],
