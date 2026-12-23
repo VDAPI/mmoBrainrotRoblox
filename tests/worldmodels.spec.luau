@@ -84,12 +84,23 @@ local function flatDist(points: { number }, x: number, z: number): number
 	return best
 end
 
+-- A placement's footprint, worked out once: every distance below asks for it again and again.
+local footprints: { [any]: any } = {}
+local function footprint(entry: any): { any }
+	local known = footprints[entry]
+	if not known then
+		known = WorldModels.footprint(entry.geo, entry.place)
+		footprints[entry] = known
+	end
+	return known
+end
+
 -- World points round a placement: its collision outline (edges sampled every 2 studs) and its pads' outer circles.
 -- (`walls`: without the walked floors of its `deck`: a bridge the way runs over).
 local function outline(entry: any, padsToo: boolean, walls: boolean?): { { number } }
 	local out: { { number } } = {}
 	local deck = walls and entry.placement.deck
-	for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+	for _, piece in footprint(entry) do
 		if deck and piece.z[2] <= deck then
 			continue
 		end
@@ -116,6 +127,29 @@ local function outline(entry: any, padsToo: boolean, walls: boolean?): { { numbe
 	return out
 end
 
+-- Whether two placements' outlines (their pads too) keep more than `gap` studs apart. The other's points lie in
+-- squares of `gap`: only those round a point can be that near.
+local function apart(entry: any, other: any, gap: number): boolean
+	local squares: { [string]: { { number } } } = {}
+	for _, b in outline(other, true) do
+		local key = `{b[1] // gap} {b[2] // gap}`
+		squares[key] = squares[key] or {}
+		table.insert(squares[key], b)
+	end
+	for _, a in outline(entry, true) do
+		for i = -1, 1 do
+			for j = -1, 1 do
+				for _, b in squares[`{a[1] // gap + i} {a[2] // gap + j}`] or {} do
+					if math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= gap then
+						return false
+					end
+				end
+			end
+		end
+	end
+	return true
+end
+
 -- Is (x, z) inside the polygon `pts`?
 local function inside(pts: { { number } }, x: number, z: number): boolean
 	local c = false
@@ -134,7 +168,7 @@ end
 -- R12: the pieces of a placement's walked floors (top at most its `deck` over the base) are stood on, not walls.
 local function offCollision(entry: any, x: number, z: number, gap: number): boolean
 	local deck = entry.placement.deck
-	for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+	for _, piece in footprint(entry) do
 		if deck and piece.z[2] <= deck then
 			continue
 		end
@@ -732,7 +766,7 @@ describe("World models: R05 outposts and landmarks", function()
 						end
 					end
 					for _, entry in entries do
-						for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+						for _, piece in footprint(entry) do
 							for _, pt in points do
 								-- (rock hanging over a Build does not touch it: the Moss Cave's veil, 16 high, under
 								-- the arch of the bears' ravine)
@@ -801,9 +835,14 @@ describe("World models: R08 monster camps", function()
 
 	-- What a monster or a player cannot walk through: a collision piece rising over 3 studs from under 7 (a floor, a
 	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under).
+	local known: { [any]: { { { number } } } } = {}
 	local function obstacles(entry: any): { { { number } } }
+		if known[entry] then
+			return known[entry]
+		end
 		local out = {}
-		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		known[entry] = out
+		for _, piece in footprint(entry) do
 			if piece.z[2] > 3 and piece.z[1] < 7 then
 				table.insert(out, piece.pts)
 			end
@@ -1180,7 +1219,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 	-- inside one).
 	local function clearance(entry: any, x: number, z: number): number
 		local best = math.huge
-		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		for _, piece in footprint(entry) do
 			if piece.z[2] > 3 and piece.z[1] < 7 then
 				if inside(piece.pts, x, z) then
 					return 0
@@ -1286,7 +1325,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		expect(basin.x == 0 and basin.y == 6 and basin.rx == 26 and basin.ry == 19).toBe(true)
 		expect(basin.depth >= 2.4 and basin.depth < 3).toBe(true)
 		-- no collision in the basin (the dried pond is walked over its cut terrain)
-		for _, piece in WorldModels.footprint(oasis.geo, oasis.place) do
+		for _, piece in footprint(oasis) do
 			for _, pt in piece.pts do
 				local bx, by = WorldModels.toLocal(oasis.place, pt[1], pt[2])
 				expect(WorldModels.holeDepth(basin, bx, by) < 1).toBe(true)
@@ -1492,7 +1531,6 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 	it("keep clear of every other model and its pads", function()
 		for _, id in { "haunted_ruins", "dead_oasis", "harpy_rocks", "fisher_haven" } do
 			local entry = byId[id]
-			local mine = outline(entry, true)
 			for _, other in active do
 				if other == entry or other.placement.map ~= entry.placement.map then
 					continue
@@ -1500,13 +1538,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 				if id == "fisher_haven" and other.placement.outpost == "fisher_haven" then
 					continue -- its own wagon by its road's end (the wagon stop's test above)
 				end
-				local near = math.huge
-				for _, a in mine do
-					for _, b in outline(other, true) do
-						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
-					end
-				end
-				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+				expect(`{id} {other.placement.id} {apart(entry, other, 10)}`).toBe(`{id} {other.placement.id} true`)
 			end
 		end
 		-- the quests' places moved with them: the caravan's chest in the oasis's caravan rest, the third dry well
@@ -1535,7 +1567,7 @@ describe("World models: the Ruins of the Dragon Temple", function()
 	-- pieces rising over it from under `top` (0 inside one).
 	local function clearance(x: number, z: number, ground: number, top: number): number
 		local best = math.huge
-		for _, piece in WorldModels.footprint(temple.geo, temple.place) do
+		for _, piece in footprint(temple) do
 			if piece.z[2] > ground + 0.5 and piece.z[1] < top then
 				if inside(piece.pts, x, z) then
 					return 0
@@ -1605,18 +1637,11 @@ describe("World models: the Ruins of the Dragon Temple", function()
 	end)
 
 	it("keeps clear of every other model and its pads", function()
-		local mine = outline(temple, true)
 		for _, other in active do
 			if other == temple or other.placement.map ~= "frostpeak" then
 				continue
 			end
-			local near = math.huge
-			for _, a in mine do
-				for _, b in outline(other, true) do
-					near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
-				end
-			end
-			expect(`{other.placement.id} {near > 10}`).toBe(`{other.placement.id} true`)
+			expect(`{other.placement.id} {apart(temple, other, 10)}`).toBe(`{other.placement.id} true`)
 		end
 	end)
 end)
@@ -1713,18 +1738,11 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 	it("keep clear of every other model and its pads", function()
 		for _, id in IDS do
 			local entry = byId[id]
-			local mine = outline(entry, true)
 			for _, other in active do
 				if other == entry or other.placement.map ~= entry.placement.map then
 					continue
 				end
-				local near = math.huge
-				for _, a in mine do
-					for _, b in outline(other, true) do
-						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
-					end
-				end
-				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+				expect(`{id} {other.placement.id} {apart(entry, other, 10)}`).toBe(`{id} {other.placement.id} true`)
 			end
 		end
 	end)
@@ -1743,7 +1761,7 @@ describe(
 		-- The least distance from a world point to the placement's collision rising over 3 studs from under 7 (0 inside).
 		local function wallGap(entry: any, x: number, z: number): number
 			local best = math.huge
-			for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+			for _, piece in footprint(entry) do
 				if piece.z[2] > 3 and piece.z[1] < 7 then
 					if inside(piece.pts, x, z) then
 						return 0
@@ -1813,7 +1831,7 @@ describe(
 					local bx, by = WorldModels.toLocal(lighthouse.place, s.x + ox, s.z + oz)
 					expect(bx > 66 and bx < 71 and math.abs(by) < 2).toBe(true)
 					-- on the deck, nothing over it
-					for _, piece in WorldModels.footprint(lighthouse.geo, lighthouse.place) do
+					for _, piece in footprint(lighthouse) do
 						if inside(piece.pts, s.x + ox, s.z + oz) then
 							expect(piece.z[2] <= lighthouse.placement.fishing.deck + 0.5).toBe(true)
 						end
@@ -1908,18 +1926,11 @@ describe(
 		it("keep clear of every other model and its pads", function()
 			for _, id in IDS do
 				local entry = byId[id]
-				local mine = outline(entry, true)
 				for _, other in active do
 					if other == entry or other.placement.map ~= entry.placement.map then
 						continue
 					end
-					local near = math.huge
-					for _, a in mine do
-						for _, b in outline(other, true) do
-							near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
-						end
-					end
-					expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+					expect(`{id} {other.placement.id} {apart(entry, other, 10)}`).toBe(`{id} {other.placement.id} true`)
 				end
 			end
 		end)
@@ -1941,7 +1952,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 	local function wallGap(entry: any, x: number, z: number): number
 		local best = math.huge
 		local deck = entry.placement.deck or -math.huge
-		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		for _, piece in footprint(entry) do
 			if piece.z[2] > 3 and piece.z[1] < 7 and piece.z[2] > deck then
 				if inside(piece.pts, x, z) then
 					return 0
@@ -2183,18 +2194,11 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 	it("keep clear of every other model and its pads", function()
 		for _, id in IDS do
 			local entry = byId[id]
-			local mine = outline(entry, true)
 			for _, other in active do
 				if other == entry or other.placement.map ~= entry.placement.map then
 					continue
 				end
-				local near = math.huge
-				for _, a in mine do
-					for _, b in outline(other, true) do
-						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
-					end
-				end
-				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+				expect(`{id} {other.placement.id} {apart(entry, other, 10)}`).toBe(`{id} {other.placement.id} true`)
 			end
 		end
 	end)
@@ -2213,7 +2217,7 @@ describe("World models: R13 (the old quarry, the cave cliff, the meadow farm, th
 	-- The least distance from a world point to the placement's collision rising over 3 studs from under 7 (0 inside).
 	local function wallGap(entry: any, x: number, z: number): number
 		local best = math.huge
-		for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		for _, piece in footprint(entry) do
 			if piece.z[2] > 3 and piece.z[1] < 7 then
 				if inside(piece.pts, x, z) then
 					return 0
@@ -2419,18 +2423,11 @@ describe("World models: R13 (the old quarry, the cave cliff, the meadow farm, th
 	it("keep clear of every other model and its pads", function()
 		for _, id in IDS do
 			local entry = byId[id]
-			local mine = outline(entry, true)
 			for _, other in active do
 				if other == entry or other.placement.map ~= entry.placement.map then
 					continue
 				end
-				local near = math.huge
-				for _, a in mine do
-					for _, b in outline(other, true) do
-						near = math.min(near, math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2))
-					end
-				end
-				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
+				expect(`{id} {other.placement.id} {apart(entry, other, 10)}`).toBe(`{id} {other.placement.id} true`)
 			end
 		end
 	end)
