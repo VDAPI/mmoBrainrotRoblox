@@ -1,9 +1,11 @@
 """miasto.kwiaty-glazy (R23 no. 2, prefix kwi): meadow clumps, the pond's boulders, reeds and lilies.
 
-    python3 build.py [v1|v2]      -> <v>_<model>.glb, <v>.glb (side by side), budzet_<v>.txt
+    python3 build.py [v1|v2|v3]   -> <v>_<model>.glb, <v>.glb (side by side), budzet_<v>.txt
 
 v1  low full clumps, rounded split boulders, bulrush, white lilies.
 v2  tall sparse stems over a few bent leaves, tilted slabs, plumed reed, yellow pond lilies.
+v3  the mix after the critic: v1's low clumps, bulrush and lilies, v2's lupins (lower) and slabs, all touched up;
+    collide.py fits the boulders' collision boxes.
 
 1 unit = 1 stud, Z up, front -Y. Clumps: z 0 = the ground, stems start 0.15 under it. Boulders, reeds and lilies:
 z 0 = the water level (the wet band stays on it at any scale). Every blade and flower is a closed or two-faced piece:
@@ -23,6 +25,8 @@ COL = {
 }
 LIMIT = {'biale': (60, 2), 'zolte': (60, 2), 'fiolet': (60, 2), 'maki': (60, 2), 'klosy': (60, 2),
          'glaz_a': (250, 4), 'glaz_b': (250, 4), 'glaz_c': (250, 4), 'trzciny': (120, 3), 'lilie': (120, 3)}
+COL_V3 = {'mak': ('#7A3E36', 'SmoothPlastic'), 'porost': ('#6B6E4B', 'Grass')}
+VER = 'v1'
 UP = Vector((0, 0, 1))
 
 
@@ -97,6 +101,26 @@ class Geo:
         R = [c + M @ Vector((r0 * math.cos(a), r0 * math.sin(a), h * self.r.uniform(0.75, 1.2))) for a in (ph + 2 * math.pi * k / n for k in range(n))]
         for k in range(n):
             self.tri(key, c, R[(k + 1) % n], R[k])
+        for k in range(1, n - 1):
+            self.tri(key, R[0], R[k], R[k + 1])
+
+    def bowl(self, key, c, r0, h, tilt, yaw, n=5):
+        """Poppy: a round bowl, 3-sided at its foot, n petals at the rim, a sunk lid (2 n + 1 triangles)."""
+        M, c = self.frame(tilt, yaw), Vector(c)
+        ph = self.r.uniform(0, 6.28)
+        at = lambda a, q, z: c + M @ Vector((q * math.cos(a), q * math.sin(a), z))
+        A = [2 * math.pi * k / n for k in range(n)]
+        B = [2 * math.pi * k / 3 for k in range(3)]
+        R = [at(ph + a, r0 * self.r.uniform(0.92, 1.08), h * self.r.uniform(0.82, 1.12)) for a in A]
+        F = [at(ph + b, r0 * 0.6, h * 0.22) for b in B]
+        i = j = 0
+        while i < n or j < 3:       # stitch the two rings
+            if j == 3 or (i < n and (i + 1) / n <= (j + 1) / 3 + 1e-6):
+                self.tri(key, F[j % 3], R[(i + 1) % n], R[i % n])
+                i += 1
+            else:
+                self.tri(key, F[j % 3], F[(j + 1) % 3], R[i % n])
+                j += 1
         for k in range(1, n - 1):
             self.tri(key, R[0], R[k], R[k + 1])
 
@@ -179,6 +203,10 @@ class Geo:
         """Ragged patch on the face-th most upward dry facet of rock i, `at` in its plane."""
         dry = sorted((f for f in self.rocks[i][1] if not f[0]), key=lambda f: -f[1].z)
         _, nrm, P = dry[face]
+        rough, low = 0.15, 0.62
+        if VER == 'v3':     # rounder patches, on the tops only
+            n, rough, low = n + 2, 0.1, 0.82
+            assert nrm.z > 0.8, nrm
         c = sum(P, Vector()) / len(P)
         u = nrm.cross(Vector((0, 1, 0))).normalized()
         v = nrm.cross(u)
@@ -187,7 +215,7 @@ class Geo:
         for k in range(n):
             a = ph + 2 * math.pi * k / n
             d = u * math.cos(a) + v * math.sin(a)
-            q = r0 * (1.0 if k % 2 else 0.62) * self.r.uniform(0.85, 1.15)
+            q = r0 * (1.0 if k % 2 else low) * self.r.uniform(1 - rough, 1 + rough)
             for p, w in zip(P, P[1:] + P[:1]):      # stay on the facet
                 o = (w - p).cross(nrm)
                 if d.dot(o) > 1e-6:
@@ -217,7 +245,7 @@ class Geo:
         bpy.context.scene.collection.objects.link(root)
         out = []
         for key, T in self.f.items():
-            hexc, mat = COL[key]
+            hexc, mat = (COL_V3 if VER == 'v3' else {}).get(key) or COL[key]
             bm = bmesh.new()
             for t in T:
                 bm.faces.new([bm.verts.new(v) for v in t])
@@ -359,12 +387,15 @@ def v1_trzciny():
         q = 0.28 * math.sqrt(k)
         h = g.r.uniform(2.3, 3.6) * (1 - 0.13 * q)
         g.spike('trzcina' if k % 3 else 'trzcina_ciemna', pol(a, q, -2.2), pol(a + g.r.uniform(-20, 20), q + g.r.uniform(0.2, 0.95), h), 0.21)
-    for a, q, h in ((20, 0.3, 4.1), (110, 0.75, 3.5), (190, 0.5, 3.8), (255, 0.95, 3.2), (320, 0.85, 3.6)):
+    for i, (a, q, h) in enumerate(((20, 0.3, 4.1), (110, 0.75, 3.5), (190, 0.5, 3.8), (255, 0.95, 3.2), (320, 0.85, 3.6))):
         t = pol(a, q + 0.2, h)
         b = pol(a, q, -2.2)
         g.spike('trzcina_ciemna', b, t, 0.055, 1)
         d = (t - b).normalized()
-        g.cattail('palka', t - d * 1.0, t - d * 0.25, 0.125)
+        if VER == 'v3':
+            g.cattail('palka', t - d * (0.775 if i in (1, 3) else 1.0), t - d * 0.25, 0.1)
+        else:
+            g.cattail('palka', t - d * 1.0, t - d * 0.25, 0.125)
     return g
 
 
@@ -506,13 +537,55 @@ def v2_lilie():
     return g
 
 
+# ---------------------------------------------------------------- v3: the mix
+def v3_fiolet():
+    """v2's lupins, as low as v1's clumps, on thicker stems"""
+    g = Geo(15)
+    for a, r, z, h in ((20, 0.4, 0.52, 1.02), (150, 0.5, 0.4, 0.84), (265, 0.55, 0.45, 0.66)):
+        p = pol(a, r, z)
+        g.spike('lisc', pol(a, r * 0.4, -0.15), p + UP * 0.2, 0.08, 1)
+        for t0, t1, w in ((0, 0.62, 0.18), (0.45, 1.05, 0.12)):
+            g.spindle('fiolet', p + UP * h * t0, p + pol(a, 0.08 * t1, h * t1), w, at=0.28, turn=a + 60 * t0)
+    leaves(g, 'lisc', 3, 0.95, 0.5, 0.17, 80)
+    g.spike('lisc', pol(200, 0.2, -0.15), pol(205, 0.75, 0.75), 0.15)
+    return g
+
+
+def v3_maki():
+    """v1's poppies with narrower, deeper bowls"""
+    g = Geo(12)
+    for a, r, z, s in ((35, 0.5, 0.95, 0.28), (130, 0.62, 0.65, 0.25), (215, 0.38, 1.06, 0.3), (310, 0.7, 0.6, 0.245)):
+        g.spike('lisc', pol(a, r * 0.3, -0.15), pol(a, r, z + 0.16), 0.055, 1)
+        g.bowl('mak', pol(a, r, z), s, 0.42, g.r.uniform(4, 13), a, 4)
+    ring(g, 'lisc', 4, 0.25, 0.9, 0.5, 0.85, 0.16, 80)
+    return g
+
+
+def v3_glaz_a():
+    """v2's leaning slabs, the big one's top edge broken off aslant, a step of 0.4 beside it"""
+    g = Geo(6)
+    t = ('kamien', 'jasny')
+    g.rock((0.4, 0.5, -0.45), (2.6, 4.7, 9.0), SLAB + [(-0.25, 0.1, 1, 0.88), (0.05, -0.4, 1, 0.87)], 14, (4, 20), 0.44, tones=t)
+    g.rock((-1.45, -0.1, -1.9), (2.0, 3.9, 7.8), SLAB + [(0.2, -0.4, 1, 0.93)], 6, (-4, 22), 0.4, tones=t)
+    g.rock((2.4, -1.1, -2.6), (2.2, 2.6, 6.8), SLAB, 40, (3, 14), 0.34, tones=t)
+    g.lichen(0, 0, (0, 0.2), 0.8)
+    g.lichen(1, 0, (0, 0), 0.7, 5)
+    return g
+
+
+v3_glaz_b, v3_glaz_c = v2_glaz_b, v2_glaz_c
+
+
 V2 = {k[3:]: f for k, f in list(globals().items()) if k.startswith('v2_') and k != 'v2_flowers'}
 V1 = {k[3:]: f for k, f in list(globals().items()) if k.startswith('v1_') and k != 'v1_flowers'}
+V3 = {**V1, **{k[3:]: f for k, f in list(globals().items()) if k.startswith('v3_')}}
 ORDER = ['biale', 'zolte', 'fiolet', 'maki', 'klosy', 'glaz_a', 'glaz_b', 'glaz_c', 'trzciny', 'lilie']
 
 
 def main(v):
-    models = {'v1': V1, 'v2': V2}[v]
+    global VER
+    VER = v
+    models = {'v1': V1, 'v2': V2, 'v3': V3}[v]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lines, roots, bad, x = [], [], 0, 0.0
     for n in ORDER:

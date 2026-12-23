@@ -1,0 +1,10 @@
+v3_biale: 58 tris, 2 meshes, x -0.97..0.82, y -0.77..0.76, z -0.15..1.40, box 1.546, sink 0.097, anchor { 0.08, -0.01 }
+v3_zolte: 58 tris, 2 meshes, x -0.87..0.63, y -0.78..0.95, z -0.15..1.36, box 1.505, sink 0.100, anchor { 0.12, 0.09 }
+v3_fiolet: 60 tris, 2 meshes, x -0.70..0.65, y -0.72..0.72, z -0.15..1.59, box 1.741, sink 0.086, anchor { 0.03, -0.00 }
+v3_maki: 60 tris, 2 meshes, x -1.01..0.92, y -0.91..0.83, z -0.15..1.54, box 1.686, sink 0.089, anchor { 0.04, -0.04 }
+v3_klosy: 60 tris, 2 meshes, x -1.06..0.89, y -0.81..0.89, z -0.15..1.54, box 1.690, sink 0.089, anchor { 0.08, 0.04 }
+v3_glaz_a: 152 tris, 4 meshes, x -3.82..4.36, y -3.22..3.17, z -6.36..3.63, box 9.984, sink 0.637, anchor { -0.27, -0.03 }
+v3_glaz_b: 153 tris, 4 meshes, x -4.26..3.24, y -3.13..2.83, z -6.14..2.97, box 9.112, sink 0.674, anchor { 0.51, -0.15 }
+v3_glaz_c: 160 tris, 4 meshes, x -4.17..3.33, y -2.95..2.91, z -6.74..2.86, box 9.602, sink 0.702, anchor { 0.42, -0.02 }
+v3_trzciny: 120 tris, 3 meshes, x -1.86..1.41, y -1.67..1.64, z -2.20..4.10, box 6.300, sink 0.349, anchor { 0.22, -0.01 }
+v3_lilie: 99 tris, 3 meshes, x -2.79..2.86, y -2.03..2.29, z 0.03..0.50, box 0.475, sink -0.063, anchor { -0.04, 0.13 }
