@@ -115,7 +115,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_floe_01.glb",
 "p": [
 -112,
-0.05,
+0.03,
 8
 ],
 "rot": 20,
@@ -125,9 +125,9 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_floe_02.glb",
 "p": [
--88,
--0.3,
--4
+-94,
+0.03,
+2
 ],
 "rot": -160,
 "s": 1.1
@@ -136,7 +136,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
 "p": [
 -128,
-0.05,
+0.03,
 -8
 ],
 "rot": 70,
@@ -147,7 +147,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
 "p": [
 -100,
-0.05,
+0.03,
 24
 ],
 "rot": 130,
@@ -436,7 +436,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
 "p": [
 -150,
-0.05,
+0.03,
 34
 ],
 "rot": 60,
@@ -705,7 +705,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
 "p": [
 -240,
-0.05,
+0.03,
 3
 ],
 "rot": 90,
@@ -716,7 +716,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
 "p": [
 -212,
-0.05,
+0.03,
 -2
 ],
 "rot": 80,
@@ -1063,7 +1063,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_floe_01.glb",
 "p": [
 20,
-0.05,
+0.03,
 60
 ],
 "rot": 10,
@@ -1096,7 +1096,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
 "p": [
 -14,
-0.05,
+0.03,
 52
 ],
 "rot": 60,
@@ -1468,7 +1468,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
 "p": [
 140,
-4.05,
+4.03,
 6
 ],
 "rot": 100,
@@ -1806,7 +1806,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
 "p": [
 26,
--2.95,
+-2.97,
 -112
 ],
 "rot": 110,

@@ -14,12 +14,12 @@ def put(n, x, y, w, t, h=None):
 
 
 y = 50
-for row in ((('o_q', 'DZIŚ: Gniazdo Wywerny'), ('f_q', 'NOWE: ta sama kamera')), (('f_w', 'Gniazdo Wywerny: pradawny smok owinięty wokół świecących jaj'),),
-            (('o_ro', 'DZIŚ: Grzędy'), ('f_ro', 'NOWE: kamienna wywerna pod wielką dziurą')), (('f_e', 'Gniazdo: jaja, żebra, wał z pni i tarcz'), ('f_sa', 'Piaskowe Gniazda: żebra w wydmie, piasek ze stropu')),
-            (('f_la', 'Spiżarnia: spalony wóz zrzucony na bazalt'), ('f_ch', 'Kominy: iglice i nisza lawy')), (('f_in', 'Wejście: porzucona balista łowców'), ('f_ga', 'Wyjście: brama z żeber wywerny'))):
+for row in ((('o_falls', 'DZIŚ: Lodospady'), ('f_falls', 'NOWE: ta sama kamera')), (('f_falls', 'Lodospady: trzy zamarznięte wodospady, łuk lodu, jezioro z przeręblem'),),
+            (('o_king', 'DZIŚ: Leże Króla Yeti'), ('f_king', 'NOWE: tron i ściana z mamutem')), (('f_mam', 'Mamut w lodzie i trzej zaginieni traperzy'), ('f_throne', 'Tron z ciosów i lodu, zrabowane latarnie')),
+            (('f_chim', 'Komin Harpii: iglice z gniazdami pod szybem'), ('f_needle', 'Wiszący obóz wspinaczy')), (('f_den', 'Wilcze Legowisko: nora watahy, strumień'), ('f_in', 'Wejście: obóz traperów'))):
     for i, (n, t) in enumerate(row):
         put(n, i * 640, y, 1280 if len(row) == 1 else 640, t, 510 if len(row) == 1 else None)
     y += 510 if len(row) == 1 else 360
 dr.text((16, 2368), sys.argv[2], '#C9C2B0', f(16)); im.save(os.path.join(here, 'v02_karta.jpg'), quality=90)
-for k, n in enumerate('q w e ro sa la ch in ga'.split(), 1):
+for k, n in enumerate('falls lake king mam throne chim needle wolf den in exit'.split(), 1):
     Image.open(f'{d}/f_{n}.jpg').save(os.path.join(here, f'v02_{k}.jpg'), quality=88)

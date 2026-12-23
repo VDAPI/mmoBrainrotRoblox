@@ -401,17 +401,17 @@ def floe(v):
     q = random.Random(70 + v); R = (15, 11, 7)[v]; n = 24; P = []; f0 = q.uniform(0, 6)
     for k in range(n):
         a = 2 * pi * k / n; r = R * (.86 + .16 * math.sin(2 * a + f0) + .1 * math.sin(5 * a + f0 * 2) + q.uniform(-.05, .05)); P.append((math.cos(a) * r * 1.25, math.sin(a) * r * .85))
-    add('ice_d', [(x, y, .09) for x, y in P], [tuple(range(n))]); add('abyss', [(x * .62 + .6, y * .58, .14) for x, y in P], [tuple(range(n))])
+    add('ice_d', [(x, y, .05) for x, y in P], [tuple(range(n))]); add('abyss', [(x * .62 + .6, y * .58, .08) for x, y in P], [tuple(range(n))])
     if v == 1:  # the shadow of an old pike in the depth
         O = [(8, 0), (7.4, .55), (5.6, 1.0), (3, 1.3), (0, 1.35), (-2.6, 1.05), (-3.4, 1.9), (-4.6, 1.75), (-5, .7), (-6.4, .5), (-8.6, 1.9), (-8, .1), (-8.7, -1.7), (-6.4, -.4), (-4, -.75), (-4.8, -1.9), (-3.2, -1.6), (-2, -1.15), (1.6, -1.3), (2.2, -2.3), (3.4, -1.25), (5.6, -.9), (7.4, -.4)]
-        O = [Vector((x * 1.05, y * 1.15 + .03 * x * x - 1, .2)) for x, y in O]; add('shade', O, [t for t in tessellate_polygon([O])])
+        O = [Vector((x * 1.05, y * 1.15 + .03 * x * x - 1, .1)) for x, y in O]; add('shade', O, [t for t in tessellate_polygon([O])])
     for k in range((5, 5, 3)[v]):  # cracks: from a rim into the middle, forked, thin to nothing
-        a = 2 * pi * k / 5 + q.uniform(-.4, .4); p = Vector((math.cos(a) * R * 1.3, math.sin(a) * R * .9)); d = -p.normalized(); w = q.uniform(.16, .5)
+        a = 2 * pi * k / 5 + q.uniform(-.4, .4); p = Vector((math.cos(a) * R * .95, math.sin(a) * R * .66)); d = -p.normalized(); w = q.uniform(.12, .38)
         for j in range(q.choice((3, 4, 5))):
             g = q.uniform(-.65, .65); e = Vector((d.x * math.cos(g) - d.y * math.sin(g), d.x * math.sin(g) + d.y * math.cos(g))); z = p + e * q.uniform(2, 5); s = Vector((-e.y, e.x)); w2 = w * q.uniform(.45, .85)
-            add('ice_l', [(*(p - s * w), .24), (*(p + s * w), .24), (*(z + s * w2), .24), (*(z - s * w2), .24)], [(0, 3, 2, 1)])
+            add('ice_l', [(*(p - s * w), .12), (*(p + s * w), .12), (*(z + s * w2), .12), (*(z - s * w2), .12)], [(0, 3, 2, 1)])
             if j == 1:
-                f = p + (e + s * q.choice((-1, 1))).normalized() * q.uniform(2, 4); add('ice_l', [(*(p - s * w * .5), .24), (*(p + s * w * .5), .24), (*f, .24)], [(0, 1, 2), (2, 1, 0)])
+                f = p + (e + s * q.choice((-1, 1))).normalized() * q.uniform(2, 4); add('ice_l', [(*(p - s * w * .5), .12), (*(p + s * w * .5), .12), (*f, .12)], [(0, 1, 2), (2, 1, 0)])
             p, w = z, w2
 
 
@@ -572,7 +572,10 @@ def stack(c, h, r0, r1, seed, z0=-13):
     while z < h - 1:
         th = min(q.uniform(7, 11), h - z); th = h - z if h - z - th < 3 else th
         for j in range(3):  # three pillars side by side make the shaft of it
-            a = 2 * pi * j / 3 + k * .9 + seed; e = r((z + th) if z > 0 else 0) * .5; ra = r(z) * .62; rb = r(z + th) * .6; top = z + th - (q.uniform(.8, 3) if j and z + th < h else 0); P = []
+            a = 2 * pi * j / 3 + k * .9 + seed; e = r((z + th) if z > 0 else 0) * .5; ra = r(z) * .62; rb = r(z + th) * .6;
+            if z < 0:  # the foot: wide and in one line down to the ground
+                e, ra, rb = r0 * .62, r0 * .9, r0 * .8
+            top = z + th - (q.uniform(.8, 3) if j and z + th < h else 0); P = []
             for f, g, zz in ((0, ra, z - 1.5), (.5, (ra + rb) / 2 * 1.08, z + th * .45), (1, rb, top)):
                 for i in range(6):
                     b = 2 * pi * i / 6 + j + seed; m = g * q.uniform(.86, 1.14); P.append((x + lean * max(0, z + th * f) / h + math.cos(a) * e + math.cos(b) * m, y + math.sin(a) * e + math.sin(b) * m, zz + (q.uniform(-.7, .7) if f == .5 else 0)))
