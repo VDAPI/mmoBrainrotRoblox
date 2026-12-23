@@ -171,7 +171,7 @@ describe("the elites' places in the camps (2026-12-23)", function()
 			-- a shore's model has its base on the water and its beach over it (ground.y): there the circle is level with its
 			-- own middle, and the middle is dry and no higher than the beach (3 in the art)
 			local level = 0
-			if entry.placement.ground.y then
+			if entry.placement.map == "coast" and entry.placement.ground.y then
 				level = ground(own.x, own.y)
 				local beach = 3 * (entry.place.scale or 1) + 0.5
 				expect(`{e.placement} dry {level > 0.5 and level <= beach}`).toBe(`{e.placement} dry true`)
