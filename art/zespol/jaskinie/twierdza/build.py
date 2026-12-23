@@ -147,14 +147,12 @@ def arcadex():
 
 
 def truss():
-    """a tie beam and king posts under the roof, 100 long (scale x), foot of the beam at 22, ends in the walls; hoar on top"""
+    """hammer beams under the roof, 100 long (scale x): short beams out of both walls, braces and a high arch over them; the middle of the hall is open to 29"""
     for k in (-1, 1):
-        tube('timber', [(k * 50, 0, 20), (k * 34, 0, 26.4), (k * 14, 0, 30.6), (0, 0, 31.6)], [1.2, 1.15, 1.05, 1.05], 4, None, pi / 4); tube('timber', [(k * 49, 0, 12.5), (k * 38.5, 0, 22.2)], .95, 4, None, pi / 4)
-        block('timber', (k * 20, 0, 25.8), (1.6, 1.5, 7.6), k + 4); tube('timber', [(k * 20, 0, 23.6), (k * 31, 0, 26.8)], .62, 4, None, pi / 4); block('dark', (k * 49, 0, 11.4), (5, 3.4, 3), 3)
-        for x in (12, 37): box('iron', (k * x, 0, 22.3), (1.0, 2.2, 2.6))
-    box('timber', (0, 0, 22.3), (100, 1.7, 2.1)); block('timber', (0, 0, 27), (1.8, 1.7, 9), 2); r = random.Random(3)
-    for x in (-41, -27, -6, 9, 28, 42):
-        w = r.uniform(3, 6); hull('snow', [(x + a * w, b, 23.3) for a in (-1, 1) for b in (-.95, .95)] + [(x + r.uniform(-1, 1), 0, 24.3), (x - w * .6, 0, 24)])
+        tube('timber', [(k * 50.5, 0, 21), (k * 40, 0, 25.4), (k * 27, 0, 29.4), (k * 13, 0, 31.4), (0, 0, 31.8)], [1.25, 1.2, 1.1, 1.05, 1.05], 4, None, pi / 4)
+        box('timber', (k * 42.5, 0, 19.6), (18, 1.7, 2.0)); tube('timber', [(k * 49.4, 0, 9.5), (k * 46, 0, 14), (k * 35.6, 0, 19)], .95, 4, None, pi / 4); tube('timber', [(k * 35, 0, 20), (k * 32, 0, 24), (k * 24, 0, 29.6)], .7, 4, None, pi / 4)
+        block('timber', (k * 34.6, 0, 19.6), (2.0, 2.3, 3.6), k + 4); block('dark', (k * 49, 0, 9), (5, 3.4, 3), 3); box('iron', (k * 40, 0, 19.6), (1.0, 2.2, 2.6))
+        hull('snow', [(k * 42 + a, b, 20.6) for a in (-7, 6) for b in (-.95, .95)] + [(k * 44, 0, 21.8), (k * 39, 0, 21.4)])
 
 
 # --------------------------------------------------------------------------------------------- the frost flower
@@ -175,18 +173,15 @@ def flowerpetal(M, L, W, out, curl, tones, seed, th=.1, seg=6):
 
 
 def flower():
-    """the Frost Flower: a giant bloom of ice hanging head down from the crack in the glacier; tips at 17, cup at 50, stem to 66"""
-    hull('ICE', [(math.cos(a) * q, math.sin(a) * q, z) for i in range(9) for a, q, z in ((i * .7, 3.4, 50), (i * .7 + .2, 5.4, 53.5), (i * .7 + .4, 4.4, 57))]); BIAS[0] = -.1
+    """the Frost Flower: a bell of ice hanging head down from the crack in the glacier, brightest in the cup, its petals fading to navy tips; four thick crystals grow out of the cup"""
+    hull('glow', [(math.cos(a) * q, math.sin(a) * q, z) for i in range(9) for a, q, z in ((i * .7, 3.6, 49.4), (i * .7 + .2, 5.8, 53.2), (i * .7 + .4, 4.4, 57))]); BIAS[0] = -.05
     for i in range(5):  # the twisted stem: five strands
-        a = i * 2 * pi / 5; tube('ICE', [(math.cos(a + z * .09) * q, math.sin(a + z * .09) * q, z) for z, q in ((54, 2.2), (60, 1.9), (65, 3.2), (71, 7))], [2.2, 1.7, 1.9, 2.6], 5)
+        a = i * 2 * pi / 5; tube('ICE', [(math.cos(a + z * .09) * q, math.sin(a + z * .09) * q, z) for z, q in ((54, 2.4), (60, 2.0), (65, 3.4), (71, 7), (78, 11))], [2.3, 1.8, 2.0, 2.6, 2.6], 5)
     BIAS[0] = 0
-    A, B, IN = ('deep', 'ice1', 'ice1', 'ice2', 'ice2', 'ice3', 'ice3'), ('deep', 'deep', 'ice1', 'ice1', 'ice2', 'ice2', 'ice3'), ('deep', 'glowd', 'glowd', 'glowd', 'ice2', 'ice3')  # every petal goes from navy to a light tip
-    for i in range(8): flowerpetal(at(0, 0, 53, rz=45 * i + 8 + 4 * (i % 2)), 30 + 2.5 * (i % 3), 7.2, 25, 1.25, (A, B, ('deep', 'deep', 'ice1', 'ice2'), ('deep', 'ice1', 'ice1', 'ice2')), i, seg=7)
-    for i in range(7): flowerpetal(at(0, 0, 51.5, rz=51.4 * i + 30), 31 + 2 * (i % 2), 5.4, 14, .62, (A, B, IN, IN), 20 + i, seg=7)
-    for i in range(5): flowerpetal(at(0, 0, 50.5, rz=72 * i + 12), 30, 3.3, 7.2, .3, (A, B, IN, IN), 40 + i, seg=7)
-    crystal((0, 0, 47), (0, 0, -1), 31.5, 3.4, 5, None, ('glow', 'glowd', 'ice3'))
-    for i in range(6):  # stamens
-        a = i * pi / 3 + .3; p = (math.cos(a) * 6.4, math.sin(a) * 6.4, 23 + 2.2 * (i % 3)); tube('ice3', [(math.cos(a) * 2.2, math.sin(a) * 2.2, 46), (math.cos(a) * 5.4, math.sin(a) * 5.4, 34), p], .16, 3); rock('core', p, (.62, .62, 1.0), i, 7)
+    A, B, IN = ('glow', 'glow', 'ice3', 'ice3', 'ice2', 'ice2', 'ice1'), ('glow', 'glowd', 'ice2', 'ice2', 'ice2', 'ice1', 'ice1'), ('glow', 'glow', 'glowd', 'ice2', 'ice1', 'ice1')
+    for i in range(8): flowerpetal(at(0, 0, 53, rz=45 * i + 8 + 4 * (i % 2)), 28 + 2.6 * (i % 3), 5.9, 21, 1.35, (A, B, IN, IN), i, seg=7)
+    for i in range(7): flowerpetal(at(0, 0, 51.5, rz=51.4 * i + 30), 28.5 + 2 * (i % 2), 4.7, 10.5, .5, (A, B, IN, IN), 20 + i, seg=7)
+    for d, L, w, s in (((.1, -.08, -1), 27, 2.9, 5), ((.36, .2, -1), 20.5, 2.3, 6), ((-.34, .24, -1), 22, 2.4, 7), ((-.02, -.4, -1), 17.5, 2.1, 8)): crystal((d[0] * 5, d[1] * 5, 49.5), d, L, w, s, None, ('lil', 'core', 'lil', 'glow', 'core', 'lil'))
 
 
 def roots():
@@ -249,44 +244,60 @@ def well():
 
 # --------------------------------------------------------------------------------------------------- the Breach
 def wave():
-    """the frozen wave of the glacier: it broke the corner of the Hold and stands over the hall mid-fall; 80 wide, 38 high"""
-    P = [(13, -4), (12, 20), (10, 33), (5, 38), (-2, 39.5), (-10, 37.6), (-16.4, 33), (-20, 27.0), (-15, 28.6), (-8.4, 29), (-1.6, 26), (2.6, 19), (4.2, 12), (2.6, 6), (-3, 2.6), (-10, .8), (-16, -3)]; n = len(P) - 1
+    """the frozen wave of the glacier, breaking over the hall: a hooked crest 50 high thrown 20 studs over the floor, its right shoulder falls and runs
+    out as a tongue on the paving; the torn curtain wall leans away from it on both sides; 100 wide"""
+    A = [(14, -4), (14.5, 18), (13, 33), (8, 43.5), (0, 49), (-9, 51), (-18, 49), (-26, 43.6), (-31.6, 36), (-33.4, 27), (-29.4, 31.6), (-25, 36.6), (-18, 40), (-9, 39.4), (-1.6, 33), (3, 23), (3.4, 12), (-1, 4.6), (-14, -1.5)]
+    B = [(14, -4), (14, 5), (12, 10), (8, 13), (3, 14.6), (-3, 14.2), (-10, 12), (-17, 8.4), (-23, 4), (-26.5, -.8), (-25, -2), (-22, -2.6), (-18, -3), (-13, -3), (-8, -3), (-4, -3), (0, -3), (2, -3.4), (4, -4)]; n = len(A) - 1
+    sm = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x)))
     def f(u, v):
-        x = -40 + 80 * u; k = (.8 + .28 * min(1, u / .3) ** 1.5 if u < .3 else 1.08 - .66 * ((u - .3) / .7) ** 1.7) + .045 * math.sin(u * 19); i = min(n - 1, int(v * n)); t = v * n - i; y, z = (P[i][q] + (P[i + 1][q] - P[i][q]) * t for q in (0, 1))
-        y = (y * (.62 + .4 * min(1, u * 2.4)) if y < 0 else y) + 1.3 * math.sin(u * 17 + z * .06); return (x + 2.2 * math.sin(z * .12 + u * 6) + max(0, z - 20) * .35, y, z * k if z > 0 else z)
-    r = random.Random(9); cols = [r.random() for _ in range(27)]  # the ice falls in ribs: one shade from top to foot, not a mosaic
-    rib = lambda c, w=.3: (1 - w) * cols[max(0, min(26, int((c.x + 40) / 80 * 26)))] + w * r.random()
-    g = lambda u, v: tuple(q + .55 * math.sin(u * a + v * b) for q, a, b in zip(f(u, v), (97, 61, 83), (53, 71, 37)))
-    part = lambda a, b, nv, tone: grid(lambda u, v: g(u, (a + (b - a) * v) / n), 26, nv, tone, 0, 7, None, 'uv')
-    part(0, 5, 5, lambda nn, t, c: 'snow' if nn.z > .5 and rib(c) < .55 else 'ice2' if rib(c) < .75 else 'ice1')   # its back
-    part(5, 7, 2, lambda nn, t, c: 'ice3' if rib(c, .5) < .5 else 'ice2')                                             # the face of the crest
-    part(7, 9, 2, lambda nn, t, c: 'ice2' if rib(c) < .5 else 'ice1')                                              # light through the thin ice under it
-    part(9, 13, 4, lambda nn, t, c: 'ice1' if rib(c, .15) > .74 else 'deep')                                       # the hollow
-    part(13, 16, 3, lambda nn, t, c: 'ice2' if rib(c) < .3 else 'ice1' if rib(c) < .75 else 'snow')
-    for u, d in ((0, -1), (1, 1)): e = [Vector(g(u, q / n)) for q in range(n + 1)]; m = sum(e, Vector()) / len(e); add('ice1', e + [m], [(q, q + 1, n + 1) for q in range(n)] + [(n, 0, n + 1)], open_=(d, 0, 0))  # its ends are closed
+        i = min(n - 1, int(v * n)); t = v * n - i; s = sm((u - .47) / .45); y, z = ((A[i][q] + (A[i + 1][q] - A[i][q]) * t) * (1 - s) + (B[i][q] + (B[i + 1][q] - B[i][q]) * t) * s for q in (0, 1))
+        k = 1 - .17 * (1 - min(1, u / .22)) ** 2 + .035 * math.sin(u * 23); low = 1 - .3 * (1 - min(1, u / .22)); y = y * low if y < 0 else y
+        rip = 1.0 * math.sin(u * 31 + z * .05) + .55 * math.sin(u * 67 + z * .09); return (-41 + 74 * u + 13 * s * u + 2.4 * math.sin(z * .09 + u * 5) + (2.6 if y < -22 else 0) * math.sin(u * 19), y + rip * (.6 if v > .52 else 1), z * k if z > 0 else z)
+    r = random.Random(9); cols = [r.random() for _ in range(34)]; rib = lambda c, w=.2: (1 - w) * cols[max(0, min(33, int((c.x + 41) / 90 * 33)))] + w * r.random()
+    g = lambda u, v: tuple(q + .5 * math.sin(u * a + v * b) for q, a, b in zip(f(u, v), (97, 61, 83), (53, 71, 37)))
+    part = lambda a, b, nv, tone: grid(lambda u, v: g(u, (a + (b - a) * v) / n), 28, nv, tone, 0, 7, None, 'uv')
+    part(0, 5, 5, lambda nn, t, c: 'snow' if nn.z > .55 and rib(c) < .6 else 'ice2' if rib(c) < .6 else 'ice1')     # its back
+    part(5, 7, 2, lambda nn, t, c: 'snow' if rib(c) < .22 else 'ice2' if rib(c) < .8 else 'ice3')                     # the brow of the crest
+    part(7, 9, 2, lambda nn, t, c: 'ice3')                                                                         # its bright edge
+    part(9, 12, 3, lambda nn, t, c: 'ice3' if rib(c) < .24 else 'ice2')                                                # light through the thin ice under it
+    part(12, 16, 4, lambda nn, t, c: 'ice2' if rib(c, .08) < .42 else 'ice1' if rib(c, .08) < .9 else 'deep')          # the hollow: ribs from the roof to the foot
+    part(16, 18, 2, lambda nn, t, c: 'ice2' if rib(c) < .5 else 'ice1')
+    for u, d in ((0, -1), (1, 1)):  # the ends: a thick section of the curl
+        e = [Vector(g(u, q / n)) for q in range(n + 1)]; h = n // 2
+        for q in range(h): add('ice3' if q < 2 else 'ice2' if q < 5 else 'ice1', [e[h - q], e[h - q - 1], e[h + q + 1], e[h + q]], [(0, 1, 2, 3)] if q else [(0, 1, 2)], open_=(d, 0, 0))
     s = random.Random(4)
-    for u0, L0, n0 in ((.07, 8, 3), (.21, 14, 4), (.4, 5, 2), (.52, 11, 4), (.74, 5, 3)):  # the torn edge: a few heavy clusters of icicles, bare ice between them
-        x, y, z = f(u0, 7.2 / n); hull('ICE', [(x + a, y + b, z + c) for a, b, c in ((-3, 3, 3), (3.4, 3, 2.4), (-2.4, -1.4, 2.2), (2.2, -1.6, 2.6), (-1.8, .2, -2.4), (1.6, .6, -1.8), (.2, -1.8, .2))]) if n0 > 2 else None
-        for q in range(n0): L = L0 * (1, .45, .7, .25)[q]; icicle((x + (0, 1.9, -1.8, 3.2)[q], y + s.uniform(-.8, .8), z - .6), L, .8 + L * .1, q + n0, None, 5)
-    for i, (x, y, z, w) in enumerate(((-30, -6, 5, 5), (-22, -11, 1.4, 4), (-9, -14, .8, 3.6), (7, -15.5, 1.2, 5), (19, -11, 1.6, 4), (30, -7, 4.4, 5.4), (26, -14, .6, 2.6), (-15, 4.2, 15, 4.2), (13, 4.6, 11, 4.8), (-2, -16.5, .5, 2.2))):  # stones of the wall carried by it
-        block('slate' if i % 3 else 'trim', (x, y, z), (w * 1.4, w, w * .9), i, None, (17 * i, 23 * i, 41 * i), .09)
-    for k in (-1, 1):  # the ends of the torn wall, a slab of its battlement caught in the ice
-        plate('slate', [(k * 45, -3), (k * 37, -3), (k * 36, 6), (k * 38.6, 10), (k * 37, 15), (k * 41, 20), (k * 45, 20)], -1, 5); [block('trim', (k * (37.4 + (i % 2) * 1.4), 1, 2.5 + 4 * i), (4, 7, 2.4), i, None, (0, 8 * k * (i % 3 - 1), 0)) for i in range(5)]
-    M = at(-12, -2, 33.5, rx=24, ry=-13); box('slate', (0, 0, 0), (15, 4, 4), M); merlons(-7.5, 7.5, 2, 0, 3, 5, M)
+    for u, L, w in ((.02, 9, 2.0), (.085, 5, 1.5), (.15, 11.5, 2.4), (.235, 6, 1.7), (.3, 13, 2.6), (.385, 7.5, 1.9), (.45, 10, 2.2), (.53, 5.5, 1.6), (.6, 7, 1.8), (.67, 4, 1.4)):  # the claws of the crest, hooked back under it
+        x, y, z = f(u, 8.6 / n); b = s.uniform(-1.4, 1.4); tube('ice3' if L > 6 else 'ice2', [(x, y + 2.6, z + 3.4), (x, y - .4, z + .6), (x + b * .5, y + .3, z - L * .5), (x + b, y + 2.4 + L * .12, z - L)], [w * 1.25, w, w * .55, .05], 5, None, s.uniform(0, 1))
+    for u, v, L in ((.1, 11.4, 6), (.2, 12.4, 9), (.27, 11, 4), (.42, 12, 7), (.5, 11.4, 4.5)): x, y, z = f(u, v / n); icicle((x, y, z), L, .5 + L * .09, L, None, 5, 'ice2')
+    # the wall it tore: pushed out over the floor on both sides; its stones in front
+    stump(at(-47, -31, 0, rz=45) @ at(0, 0, 0, rx=11, ry=5), 16, 27, 1, 3, (1,)); stump(at(46, -24, 0, rz=-38) @ at(0, 0, 0, rx=15, ry=-9), 15, 24, -1, 8, (2,))
+    M = at(35, -11, 11.6, rx=-24, ry=17, rz=-14); box('slate', (0, 0, 0), (13, 4, 5), M); block('trim', (0, 0, 2.9), (13.6, 4.8, 1), 4, M, j=.02); merlons(-6.5, 6.5, 3.4, -.4, 3, 5, M)  # a length of battlement carried on the tongue
+    for i, (x, y, z, w) in enumerate(((-36, -27, 1.2, 4.2), (-29, -20, .8, 3.2), (-40, -33, .6, 2.4), (-23, -20.5, .5, 2.2), (12, -21, .8, 3.0), (46, -36, 1.0, 3.6), (36, -31, .5, 2.4))): block('trim' if i % 3 else 'slate', (x, y, z), (w * 1.5, w * 1.1, w * .95), i, None, (17 * i, 23 * i, 41 * i), .1)
+    SNOW[0] = .8; mound(-34, -10, 9, 5, 3.4, 2, None, 9, .9); mound(20, -12, 8, 6, 2.4, 6, None, 9, .7); SNOW[0] = 0
 
 
 def seat():
-    """the giants' seat: the commander's statue lies on its side, hides thrown over its waist, its shield is the back of the seat; 24 wide"""
-    M = at(-14, 1.6, 3.2, ry=90, s=2.8); knight(M, {'legs': [((-.8, -.5, 2.6), (-.7, .3, 0)), ((.7, -.2, 2.6), (.9, -.3, 0))], 'arms': [((-2.0, -.5, 6.2), (-.9, -1.4, 6.0)), ((2.0, -.6, 6.0), (.7, -1.4, 5.2))], 'head': (6, -16)}, 'trim', 'trim', 'slate', cloak=False)
-    hull('fur', [(x, y, z) for x, y, z in ((-2.6, -1.6, 6.6), (5.0, -1.8, 6.6), (-2.2, 4.6, 6.4), (4.6, 4.6, 6.4), (1, 1, 7.4), (-1.6, -2.6, 5.0), (3.6, -2.9, 5.2), (-.6, -3.0, 2.4), (2.6, -3.2, 1.6), (1.2, -3.0, .6))]); hull('hide', [(-4.6, 0, 6.2), (-1.6, -1.8, 6.9), (-4, 4, 6.2), (-1.4, 4, 7), (-3, 1, 7.6), (-4.4, -2.2, 4.0), (-2.6, -2.8, 3.4)])
-    TT = at(.6, 6.6, 12.6, rx=-12, ry=9); heater(TT, 5.6); sign('silver', (0, .8), 3.4, -1.0, -.4, TT)
-    for x, y, s, q in ((-14, -7, 1.7, 1), (15, -6, 2.2, 2), (11.5, -8, 1.2, 3)): rock('slate', (x, y, s * .4), (s * 1.3, s, s), q)
-    tube('wood', [(14.6, 4, -2), (13.2, 2.4, 9), (12.4, 1.6, 15)], [.5, .75, 1.7], 6); [hull('iron', [(12.6 + math.cos(a) * 1.2, 1.8 + math.sin(a) * 1.2, z - .5), (12.6 + math.cos(a) * 1.2, 1.8 + math.sin(a) * 1.2, z + .5), (12.6 + math.cos(a + .6) * 1.3, 1.8 + math.sin(a + .6) * 1.3, z), (12.5 + math.cos(a + .3) * 2.7, 1.7 + math.sin(a + .3) * 2.7, z + .2)]) for a, z in ((0, 13), (2.1, 13.6), (4.2, 12.6), (1, 14.4))]
-    mound(-9, 3, 8, 4, 2.2, 4, None, 9, .9)
+    """the giants' seat: the commander's statue thrown on its back, 37 long, helmet and shoulder to the hall, its great shield set up behind as the back of the
+    seat, one hide over the waist; the club beside it"""
+    a = math.radians(38); Z, Y = Vector((-1, 0, 0)), Vector((0, math.cos(a), -math.sin(a))); X = Y.cross(Z); s = 3.7; T = Matrix((X, Y, Z)).transposed().to_4x4()
+    M = Matrix.Translation((17, 1.0, 3.9)) @ T @ Matrix.Scale(s, 4)
+    knight(M, {'hip': 4.9, 'legs': [((-.75, -1.2, 2.7), (-.9, -.1, .3)), ((.85, -.3, 2.6), (1.0, -.1, .1))], 'arms': [((-2.35, -.1, 6.2), (-1.3, -1.45, 5.4)), ((2.3, .3, 6.2), (2.2, .1, 4.1))], 'head': (4, -52)}, 'trim', 'trim', 'slate', cloak=False, bigvisor=True)
+    plate('slate', [(-.5, 7.6), (.3, 6.9), (.05, 6.2), (.62, 5.4), (.44, 5.35), (-.2, 6.15), (.1, 6.9), (-.62, 7.5)], -1.16, -.8, M)  # a crack over the breastplate
+    pelt('hide', [(0, -5.4, 4.0), (0, -4.6, 6.0), (0, -2.8, 7.7), (0, 0, 8.4), (0, 3.0, 8.6), (0, 5.4, 9.8)], 9.5, .6, at(3.2, .2, -.3, rz=-7), 3)
+    TT = at(4.0, 6.4, 15.2, rx=-9, ry=8); heater(TT, 8.2); sign('silver', (0, 1.2), 4.9, -1.5, -.6, TT)
+    for x, y, q, sd in ((-14, 5, 2.6, 1), (22.5, -4, 3.0, 2), (24.5, 0, 2.2, 3), (-6, -7.8, 1.4, 4), (-22, -3, 1.3, 5)): block('slate' if sd % 2 else 'trim', (x, y, q * .4), (q * 1.6, q * 1.3, q), sd, None, (13 * sd, 9, 37 * sd), .1)
+    c = [(20.4, 7.4, -2), (19.2, 5.6, 8), (18.6, 4.6, 13), (18.2, 4.0, 18.4), (18.1, 3.8, 20.4)]; tube('wood', c, [.8, 1.0, 1.5, 2.3, 1.3], 7)  # the club: iron spikes hammered in where they fitted
+    for z, d, q in ((12.2, 200, 1.5), (13.6, 335, 1.8), (14.4, 262, 1.2), (15.6, 158, 1.9), (16.4, 298, 2.0), (17.6, 228, 1.4), (18.2, 20, 1.7), (18.8, 320, 1.2), (20.4, 250, 1.3)):
+        b = math.radians(d); w = 1.35 + (z - 12) * .14; p = Vector((18.75 - (z - 12) * .08, 4.75 - (z - 12) * .1, z)); o = Vector((math.cos(b), math.sin(b), .35 if z > 17 else .1)); tube('iron', [p + o * w * .6, p + o * (w + q)], [.42, .04], 4)
+    mound(-13, 4, 8, 5, 2.4, 4, None, 9, .9)
 
 
 def flame(m, c, h, w, seed, M=None):
-    r = random.Random(seed); hull(m, [(c[0] + math.cos(a) * w * q, c[1] + math.sin(a) * w * q, c[2] + z * h) for i in range(6) for a, q, z in ((i * 1.05, .6, 0), (i * 1.05 + .4, 1.0, .24 + r.uniform(-.06, .06)))] + [(c[0] + r.uniform(-.3, .3) * w, c[1] + r.uniform(-.3, .3) * w, c[2] + h), (c[0] + .4 * w, c[1], c[2] + h * .62), (c[0] - .35 * w, c[1] + .3 * w, c[2] + h * .7)], M)
+    """a flame: three or four tongues of different height licking up from one root, each bent its own way"""
+    r = random.Random(seed); k = 4 if w > 1.4 else 3
+    for i in range(k):
+        a = i * 2 * pi / k + r.uniform(-.3, .3) + .5; l = h * (1, .55, .76, .4)[i]; q = w * (.5, .42, .4, .36)[i]; o = w * (.1, .55, .55, .62)[i]; X, Y = math.cos(a), math.sin(a) * .7; b = (1 if i % 2 else -1) * l * r.uniform(.05, .11)
+        tube(m, [(c[0] + X * o * .7, c[1] + Y * o * .7, c[2] - .08 * h), (c[0] + X * o * 1.15, c[1] + Y * o * 1.15, c[2] + l * .2), (c[0] + X * o * 1.3 - b, c[1] + Y * o, c[2] + l * .48), (c[0] + X * o * 1.1 + b * .8, c[1] + Y * o, c[2] + l * .76), (c[0] + X * o * 1.3 + b * 2, c[1] + Y * o, c[2] + l)], [q * .8, q, q * .62, q * .3, .03], 5, M, r.uniform(0, 1))
 
 
 def bonfire():
@@ -352,20 +363,33 @@ def window(poses, seed, cols):
     fringe(-9, 9, .6, 28.6, 5, seed, None, 2.4, 6)
 
 
-KN = {  # the poses of the stone knights; left hand at -x
-    'bear': {'legs': [((-.8, -.5, 2.6), (-.95, .1, 0)), ((.8, -.1, 2.6), (1.0, .4, 0))], 'arms': [((-2.1, -.2, 9.0), (-1.2, .3, 10.9)), ((2.1, -.3, 8.8), (1.2, .2, 10.8))], 'head': (14, 0), 'cloak': True},
-    'kneel': {'hip': 3.3, 'legs': [((-.8, -1.7, 3.2), (-.9, -1.6, 0)), ((.8, -.5, .5), (.9, 1.7, .3))], 'arms': [((-2.0, -.9, 7.2), (-.9, .8, 9.6)), ((2.0, -.6, 4.4), (.9, -1.9, 3.9))], 'head': (18, 12), 'lean': (6, 0, 0), 'footrx': (0, 60), 'extra': lambda M: heater(M @ at(1.6, -2.3, 2.3, rx=-12, rz=10), 1.45, 'slate', 'trim')},
-    'turn': {'legs': [((-.8, -.6, 2.6), (-1.0, -.5, 0)), ((.8, .1, 2.6), (1.1, .7, 0))], 'arms': [((-2.3, .2, 6.3), (-2.0, -1.3, 7.4)), ((1.9, .4, 9.1), (.6, .6, 10.9))], 'head': (4, -34), 'lean': (0, 0, -16), 'extra': lambda M: halberd((-2.0, -1.5, 0), (-2.0, -1.2, 10.2), M, 'trim', 'trim', 1.25)},
-    'lean': {'legs': [((-.6, -.2, 2.6), (-.7, .1, 0)), ((.9, -.7, 2.6), (1.5, -.5, 0))], 'arms': [((-1.9, .5, 9.2), (-1.5, .9, 10.8)), ((2.1, -.7, 6.1), (1.0, -1.5, 5.5))], 'head': (24, 20), 'lean': (4, 4, 8), 'extra': lambda M: heater(M @ at(1.1, -1.9, 4.2, rx=-4), 1.6, 'slate', 'trim')},
+def mantle(M, k=-1, L=5.6, w=2.3):
+    """a cloak worn over one shoulder: it falls in front of the arm in heavy folds; k = the shoulder"""
+    V = [(k * (.55 + w * i / 6 + .25 * j / 3), -1.0 - (.42 if i % 2 else 0) * (.4 + j / 4) - .32 * j / 3 + (.9 * max(0, i - 3) / 3), 8.35 - .16 * i - (L + (.5 if i % 2 else 0) - .22 * i) * j / 3) for j in range(4) for i in range(7)]
+    F = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(3) for i in range(6)]; add('slate', V, F, M, open_=(0, -1, 0)); add('slate', [(x, y + .25, z) for x, y, z in V], F, M, open_=(0, 1, 0))
+    hull('slate', [(k * a, b, c) for a, b, c in ((.1, -.95, 7.7), (.3, -1.0, 8.5), (1.6, -1.1, 8.5), (2.7, -.7, 7.7), (2.6, .7, 7.8), (1.4, .9, 8.7), (.2, .8, 8.7), (1.4, -.2, 8.95))], M); rock('trim', (k * .35, -1.15, 8.1), (.3, .2, .3), 2, 8, M)
+
+
+def cracks(M, seed, x0=-.7, z0=7.4, z1=2.2):
+    """a crack down the front of a statue with two side branches: thin dark wedges"""
+    r = random.Random(seed); P = [(x0 + (1.3 * i / 5) + r.uniform(-.42, .42), z0 + (z1 - z0) * i / 5) for i in range(6)]; n = len(P); Q = [(x - .09 * (1 - i / n), z) for i, (x, z) in enumerate(P)] + [(x + .07 * (1 - i / n), z + .06) for i, (x, z) in reversed(list(enumerate(P)))]; plate('void', Q, -1.32, -.55, M)
+    for i, d in ((1, 1), (3, -1)): x, z = P[i]; plate('void', [(x, z + .08), (x + d * .55, z + .4), (x + d * 1.0, z + .3), (x + d * .55, z + .27), (x, z - .08)], -1.3, -.5, M)
+
+
+KN = {  # the poses of the stone knights; left hand at -x. 'bear' holds the arch up, 'shoulder' leans his side on the window, 'kneel' is down on one knee behind his shield, 'watch' has set his foot on a stone and looks out
+    'bear': {'legs': [((-.9, -.8, 2.5), (-1.25, .1, 0)), ((.9, -.3, 2.6), (1.3, .7, 0))], 'arms': [((-2.2, -.2, 8.9), (-1.3, .3, 10.9)), ((2.2, -.3, 8.8), (1.3, .2, 10.8))], 'head': (24, 10), 'cloak': True, 'sweep': .5, 'extra': lambda M: cracks(M, 3)},
+    'shoulder': {'hip': 4.7, 'legs': [((-.9, -.4, 2.6), (-2.3, -.1, 0)), ((.3, -1.0, 2.5), (-.5, -1.1, 0))], 'arms': [((-1.0, -1.2, 5.6), (.7, -1.7, 6.2)), ((2.7, -1.0, 5.8), (.8, -1.6, 5.7))], 'head': (22, 30), 'lean': (4, 17, 10), 'extra': lambda M: (mantle(M @ at(-.1, -.1, 0, ry=8), -1, 6.4), cracks(M @ at(.7, 0, 0), 8, -.4, 7.2, 3.4))},
+    'kneel': {'hip': 3.0, 'legs': [((-.9, -2.0, 3.0), (-1.0, -1.9, 0)), ((.9, -.5, .5), (1.0, 1.7, .3))], 'arms': [((-2.1, -1.2, 4.6), (-1.2, -2.5, 3.6)), ((2.1, -.8, 4.2), (1.0, -2.1, 3.2))], 'head': (34, -8), 'lean': (16, 0, 6), 'footrx': (0, 60), 'extra': lambda M: (heater(M @ at(1.3, -2.7, 2.1, rx=-14, rz=8, ry=5), 1.6, 'slate', 'trim'), mantle(M @ at(0, -.75, -1.7, rx=12), -1, 4.6, 2.6))},
+    'watch': {'hip': 4.9, 'legs': [((-.9, -1.9, 3.7), (-1.0, -1.7, 1.5)), ((.8, 0, 2.6), (1.0, .5, 0))], 'arms': [((-2.0, -1.4, 5.6), (-.9, -2.0, 4.4)), ((2.4, .1, 6.3), (2.3, -1.3, 7.2))], 'head': (0, 38), 'lean': (8, 0, 12), 'extra': lambda M: (block('slate', (-1.0, -1.9, .5), (2.2, 2.6, 2.0), 4, M), halberd((2.3, -1.5, 0), (2.35, -1.3, 8.8), M, 'trim', 'trim', 1.25), mantle(M, -1, 6.0), cracks(M, 5, .2, 7.0, 3.4))},
 }
 
 
 def oathwin():
-    window((KN['bear'], KN['turn']), 3, ((1.5, 17), ('core', 'lil', 'ice3', 'lil', 'vio', 'ice1', 'vio', 'deep')))
+    window((KN['shoulder'], KN['watch']), 3, ((1.5, 17), ('core', 'lil', 'ice3', 'lil', 'vio', 'ice1', 'vio', 'deep')))
 
 
 def oathwinb():
-    window((KN['lean'], KN['kneel']), 8, ((-2, 12), ('glow', 'ice3', 'ice2', 'lil', 'ice2', 'ice1', 'vio', 'deep')))
+    window((KN['bear'], KN['kneel']), 8, ((-2, 12), ('glow', 'ice3', 'ice2', 'lil', 'ice2', 'ice1', 'vio', 'deep')))
 
 
 def bigshield():
@@ -455,22 +479,32 @@ def rack():
 
 
 def breakout():
-    """the north wall of the barracks, kicked in by giants: torn courses, a slope of rubble, the glacier's blue gut behind; 54 wide, 30 high"""
+    """the north wall of the barracks, kicked in by giants: torn courses, a slope of rubble, two bunks thrown over, the glacier's blue gut behind and its brow
+    resting on both arms of the wall; 54 wide, 33 high"""
     for k in (-1, 1):
-        P = [(27, -3), (13, -3), (11.6, 3), (14.4, 7), (12.4, 11), (15.8, 15), (14, 19.6), (18.6, 23), (17.4, 28), (27, 28)] if k < 0 else [(27, -3), (11, -3), (12.6, 4), (10.4, 8.4), (13.6, 12), (12, 17), (16.4, 20), (15.4, 25), (20, 28), (27, 28)]; plate('slate', [(k * x, z) for x, z in P], -1, 6)
+        P = [(27, -3), (13, -3), (11.6, 3), (14.4, 7), (12.4, 11), (15.8, 15), (14, 19.6), (17.6, 23), (27, 23)] if k < 0 else [(27, -3), (11, -3), (12.6, 4), (10.4, 8.4), (13.6, 12), (12, 17), (15.4, 20), (16.4, 24.4), (27, 24.4)]; plate('slate', [(k * x, z) for x, z in P], -1, 6)
         for i, (x, z) in enumerate(P[1:8]): block('trim' if i % 2 else 'slate', (k * (x + 1.2), -.4, z + 1), (4.4, 3.4, 2.6), i + 7 * k, None, (0, (i % 3 - 1) * 9, 0), .08)
-        stones('slate', *((-26, -18) if k < 0 else (18, 26)), 1, 26, -1.1, 8, 3 + k, None, 'dark'); hull('dark', [(k * x, y, z) for x in (14, 27) for y, z in ((-3, -3), (6, -3), (-3, 1), (-1.2, 3), (6, 3))])
+        stones('slate', *((-26, -18) if k < 0 else (18, 26)), 1, 21, -1.1, 8, 3 + k, None, 'dark'); hull('dark', [(k * x, y, z) for x in (14, 27) for y, z in ((-3, -3), (6, -3), (-3, 1), (-1.2, 3), (6, 3))])
     SNOW[0] = .35; r = random.Random(2)
-    def tone(n, t, c): q = math.hypot(c.x * .8, c.z - 11) / 17 + r.uniform(-.2, .2); return 'ice2' if q < .42 else 'ice1' if q < .8 else 'deep'
-    grid(lambda u, v: (-19 + 38 * u, 13 - 3.5 * abs(2 * u - 1) ** 2 + 1.8 * math.sin(u * 13 + v * 5), -3 + 33 * v), 11, 9, tone, 1.0, 5); fringe(-13, 13, 6, 27, 11, 12, None, 5, 11, 4)
-    hull('ICE', [(-13, 9, -3), (12, 9, -3), (-10, -6, -3), (10, -8, -3), (-8, 7, 7), (4, 8, 5), (9, 4, 3.6), (-3, -2, 3), (-11, 2, 4.6)]); SNOW[0] = 0
+    def tone(n, t, c): q = math.hypot(c.x * .8, c.z - 11) / 17 + r.uniform(-.2, .2); return 'ice2' if q < .5 else 'ice1' if q < .95 else 'deep'
+    grid(lambda u, v: (-19 + 38 * u, 13 - 3.5 * abs(2 * u - 1) ** 2 + 1.8 * math.sin(u * 13 + v * 5), -3 + 33 * v), 11, 9, tone, 1.0, 5); q = random.Random(9); SNOW[0] = .75
+    for x, w, z0, h, y0 in ((-19, 6.4, 22.4, 8, -4.6), (-11, 6.6, 20.6, 10.6, -5.8), (-2.4, 6.8, 23, 9, -4.4), (6.4, 6.4, 21.4, 10, -6.2), (15.6, 6.2, 23.4, 8.6, -5.0), (22, 4.6, 24.6, 6, -3.4)):  # the brow: lumps grown into one another, the outer ones sit on the arms
+        hull('ICE', [(x + a * w * q.uniform(.85, 1.1), y, z) for a in (-1, 1) for y, z in ((11, z0 + 2), (11, z0 + h), (y0 * .5, z0 + h * .85), (y0, z0 + h * .45), (y0 * .7, z0 + 1.4))] + [(x + q.uniform(-1.5, 1.5), y0 * .8, z0 - 1.2), (x + q.uniform(-2, 2), 4, z0 - 1.6), (x, y0 * 1.15, z0 + h * .5)])
+    SNOW[0] = 0
+    for x, y, z, L in ((-20.4, -3.6, 23, 5), (-14.6, -4.6, 21.6, 8.5), (-12.0, -4.4, 20.8, 4.4), (-9, -4.8, 20.6, 11.5), (-4.4, -3.6, 22.4, 6), (-1, -3.4, 22.6, 3), (3.8, -4.8, 21.6, 7), (6.6, -5.2, 21, 12.5), (9.4, -4.8, 21.4, 5), (13.4, -4, 22.6, 8), (19.6, -3.6, 24, 4.4)): icicle((x, y, z), L, .55 + L * .085, x)
+    SNOW[0] = .35; hull('ICE', [(-13, 9, -3), (12, 9, -3), (-10, -6, -3), (10, -8, -3), (-8, 7, 7), (4, 8, 5), (9, 4, 3.6), (-3, -2, 3), (-11, 2, 4.6)]); SNOW[0] = 0
     for i in range(12): s = r.uniform(1.8, 4.4); block(('slate', 'trim', 'slate', 'dark')[i % 4], (r.uniform(-12, 12), -2.5 - r.uniform(0, 7), s * .3 + (1.6 if i % 3 == 0 else 0)), (s * 1.6, s * 1.1, s), i, None, (r.uniform(-30, 30), r.uniform(-30, 30), r.uniform(0, 180)), .1)
-    tube('timber', [(-15, -8, -.6), (-5, 1, 9)], .8, 4); tube('wood', [(10, -11, .4), (17, -3, 6)], .7, 4)
+    for M, sd in ((at(-18.5, -4.4, 3.6, rz=20) @ at(ry=-68, rx=-9), 1), (at(16.5, -5.0, 2.2, rz=-31) @ at(rx=68, ry=9), 2)):  # two bunks of two floors, thrown over
+        for x in (-4.2, 4.2):
+            for y in (-3.6, 3.6): box('timber', (x, y, 4), (.9, .9, 13.4 if (x + y) * (1.5 - sd) > 0 else 10.6), M)
+        for z in (.6, 6.4): box('timber', (0, 0, z), (8.2, 7.4, .6), M, (0, 4 * sd - 6, 0)); box('timber', (0, -3.8, z + .9), (8, .5, 1.4), M)
+        pelt('cloth', [(0, -3.4, 7.6), (0, -.4, 7.4), (0, 2.6, 7.8), (0, 4.6, 5.4), (0, 5.2, 2.2)], 6, .5, M, sd)
+    tube('timber', [(-7, -9, -.6), (-2, 0, 8)], .8, 4)
 
 
 def torch():
-    """a giant's torch jammed between fallen stones: a young pine bound with pitch; 13 high, the one warm light of its hall"""
-    tube('wood', [(0, 0, -2), (.6, -.3, 5), (1.8, -.6, 10.4)], [.62, .55, .8], 6); tube('iron', [(1.5, -.55, 9.2), (1.95, -.65, 11.2)], [1.05, 1.25], 7); flame('fire', (2.1, -.7, 10.8), 5.0, 1.7, 1); flame('fire2', (2.0, -.7, 10.7), 2.9, 1.8, 2)
+    """a giant's torch jammed between fallen stones: a young pine bound with pitch; 16 high, the one warm light of its hall"""
+    tube('wood', [(0, 0, -2), (.6, -.3, 5), (1.8, -.6, 10.4)], [.62, .55, .8], 6); tube('iron', [(1.5, -.55, 9.2), (1.95, -.65, 11.2)], [1.05, 1.25], 7); flame('fire', (2.1, -.7, 10.9), 6.4, 1.9, 6); flame('fire2', (2.0, -.9, 10.9), 3.4, 1.35, 11)
     for x, y, s, q in ((-1.8, -.6, 1.9, 1), (1.5, 1.4, 2.1, 2), (.6, -2.0, 1.3, 3)): block('slate' if q % 2 else 'trim', (x, y, s * .35), (s * 1.4, s * 1.2, s), q, None, (10, 14, 40 * q), .1)
 
 
@@ -487,15 +521,18 @@ def highchair():
     block('trim', (0, 1.5, -.9), (15, 10, 4.0), 1, None, j=.02); hull('slate', [(x, y, z) for x in (-3.8, 3.8) for y, z in ((-2.2, .9), (4.6, .9), (-2.2, 4.4), (4.6, 4.4))])
     plate('slate', [(-4.2, 1), (4.2, 1), (4.2, 14), (2.6, 17.4), (0, 19), (-2.6, 17.4), (-4.2, 14)], 2.6, 4.8); plate('cloth', [(-2.9, 4.6), (2.9, 4.6), (2.9, 12.8), (0, 15), (-2.9, 12.8)], 2.2, 2.7); sign('silver', (0, 10), 2.1, 1.9, 2.3)
     for k in (-1, 1): block('trim', (k * 4.0, .8, 4), (1.7, 7, 6.2), k + 2); hull('trim', [(k * 4 + a, y, z) for a in (-.8, .8) for y, z in ((-3, 6.4), (3.4, 6.4), (-3.4, 7.4), (3.4, 7.6))]); rock('silver', (k * 4, -3, 7.6), (.8, .9, .8), 2, 9)
-    hull('fur', [(-2.9, -2.6, 4.5), (2.9, -2.6, 4.5), (-2.9, 2.2, 4.6), (2.9, 2.2, 4.6), (-2.6, -2, 5.1), (2.6, -2, 5.1), (0, 1, 5.3), (-2, -3.2, 2.6), (1.6, -3.2, 3.2)]); tube('steel', [(-8.4, .8, -3), (-8.4, .6, 31)], .42, 6); rock('silver', (-8.4, .6, 31.6), (.8, .8, 1.3), 3, 8)
-    def f(u, v):  # the standard: it streams to the right from its pole, a great S of cloth
-        x = -8.4 + 27 * u - 5 * u ** 7 * (1 - abs(2 * v - 1)); return (x, .6 - 2.3 * math.sin(u * 6.6 + v * .8) * u ** .6, 30.6 - 12.4 * v * (1 - .16 * u) + 1.9 * math.sin(u * 6.2 + .3) - 2.2 * u)
-    V = [f(i / 12, j / 5) for j in range(6) for i in range(13)]; F = [(j * 13 + i, j * 13 + i + 1, j * 13 + i + 14, j * 13 + i + 13) for j in range(5) for i in range(12)]; B = [q for q in F if (q[0] // 13) in (0, 4)]
-    N = [q for q in F if q not in B]; add('cloth', V, N, open_=(0, -1, 0)); add('cloth2', V, B, open_=(0, -1, 0)); add('cloth2', [Vector(v) + Vector((0, .15, 0)) for v in V], F, open_=(0, 1, 0))
-    for (u, v), (u2, v2), w in (((.42, .86), (.42, .1), 1.7), ((.39, .84), (.2, .3), 1.4), ((.45, .84), (.65, .28), 1.4)):  # its sign, laid on the cloth
-        A, Q = Vector(f(u, v)), Vector(f(u2, v2)); d = Q - A; s = Vector((d.z, 0, -d.x)).normalized() * w; o = Vector((0, -.45, 0)); mid = Vector(f(u + (u2 - u) * .55, v + (v2 - v) * .55)); add('silver', [A + o, mid + s + o, Q + o, mid - s + o, mid + o * 2.2], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], open_=(0, -1, 0))
-    s = random.Random(3)
-    for i in range(12): u = .08 + .9 * i / 12 + s.uniform(-.02, .02); x, y, z = f(u, .98); icicle((x, y, z + .3), s.uniform(1, 2.4) if i % 3 else s.uniform(3, 5.4), .36 + .1 * (i % 3), i)
+    pelt('hide', [(.5, 2.3, 9.4), (.3, 1.8, 7.2), (.1, .9, 5.3), (0, -.8, 4.8), (.1, -2.5, 4.7), (.3, -3.5, 3.7), (.5, -3.7, 2.5)], 5.4, .5, None, 7)
+    tube('steel', [(-8.4, .8, -3), (-8.4, .6, 31)], .42, 6); rock('silver', (-8.4, .6, 31.6), (.8, .8, 1.3), 3, 8); w = lambda u: u * 21 + .13 * 8.4
+    def f(u, v):  # the standard: it streams to the right from its pole; hard folds hang slantwise across it, each a light and a dark side
+        i = u * 20; w = abs((i / 5) % 1 * 2 - 1) * 2 - 1; return (-8.4 + 24 * u + 2.6 * v * min(1, u * 4) - 2.2 * u * u * v, .4 - 1.15 * w * min(1, u * 5) - 2.6 * math.sin(u * 3.4) * u, 30.8 - 13.2 * v * (1 - .1 * u) + 1.5 * math.sin(u * 5.6 + .4) - 3.4 * u * u + .35 * w * v)
+    U, W = 20, 7; r = random.Random(12); hole = {(19, 1), (19, 2), (18, 2), (19, 4), (19, 5), (18, 5), (19, 6), (18, 6), (17, 6), (16, 6), (12, 6), (13, 6), (13, 5), (5, 6), (15, 3), (14, 4), (15, 4)}
+    V = [Vector(f(i / U, j / W)) + Vector((r.uniform(-.2, .2), 0, r.uniform(-.9, .1) * (j == W))) for j in range(W + 1) for i in range(U + 1)]; F = [(j * (U + 1) + i, j * (U + 1) + i + 1, (j + 1) * (U + 1) + i + 1, (j + 1) * (U + 1) + i) for j in range(W) for i in range(U) if (i, j) not in hole]
+    def frost(n, t, c): return 'ice2' if t < .3 and r.random() < .4 - t else 'cloth2' if n.x < 0 else 'cloth3'
+    add(frost, V, F, open_=(0, -1, 0)); add('cloth3', [v + Vector((0, .2, 0)) for v in V], F, open_=(0, 1, 0))
+    for (u, v), (u2, v2), wd in (((.37, .8), (.38, .12), 1.6), ((.34, .78), (.17, .32), 1.3), ((.41, .78), (.6, .3), 1.3)):  # its sign, laid on the folds, dull with frost
+        for a, b, x0, x1 in ((0, .5, 0, wd), (.5, 1, wd, 0)): A, Q = (Vector(f(u + (u2 - u) * t, v + (v2 - v) * t)) for t in (a, b)); d = (Vector(f(u2, v2)) - Vector(f(u, v))); s = Vector((d.z, 0, -d.x)).normalized(); o = Vector((0, -.55, 0)); add('silver', [A + o - s * x0, A + o + s * x0, Q + o + s * x1, Q + o - s * x1], [(0, 1, 2, 3)] if False else [(0, 1, 3), (1, 2, 3)], open_=(0, -1, 0))
+    for a, b, k in ((.02, .24, 5), (.3, .6, 6), (.7, .8, 3)): tube('ice2', [Vector(f(a + (b - a) * i / k, .985)) for i in range(k + 1)], [.2] + [.42 + .2 * (i % 2) for i in range(k - 1)] + [.12], 5)  # the hem, thick with ice
+    for i, (u, L) in enumerate(((.06, 3.2), (.15, 8.2), (.35, 1.9), (.43, 6.0), (.53, 9.6), (.745, 4.4))): x, y, z = f(u, .985); tube('ice2', [(x, y, z + 1.3), (x, y, z + .2), (x + .2, y, z - L * .4), (x + .3 * (i % 3 - 1), y, z - L)], [.15, .62 + L * .03, .3 + L * .02, .03], 5)
     SNOW[0] = .7; hull('ICE', [(5, 6, -3), (12, 6, -3), (5.6, -2, -3), (11, -3, -3), (6, 5, 9), (9, 5, 11), (6.6, -.6, 5), (10, -.8, 4)]); SNOW[0] = 0
 
 
@@ -503,19 +540,21 @@ def fallen():
     """the Wall of the Fallen: the last fight of the Hold, a giant and five knights shut in the glacier; 68 wide, 33 high, 17 deep. The shapes are
     bodies in three navy tones behind crossing facets, the ice behind them glows only over the giant's shoulder"""
     r = random.Random(11)
-    def back(n, t, c): q = math.hypot((c.x - 2) * .72, (c.z - 17)) / 15 + r.uniform(-.22, .22); return 'ice2' if q < .52 else 'ice1' if q < 1.15 else 'deep'
-    grid(lambda u, v: (-33 + 66 * u, 11 + 1.6 * math.sin(u * 15 + v * 4) - 5 * abs(2 * u - 1) ** 3, -3 + 37 * v), 15, 9, back, 1.0, 3)
+    def back(n, t, c): q = math.hypot((c.x + 1) * .62, (c.z - 15)) / 15 + r.uniform(-.22, .22); return 'ice3' if q < .3 else 'ice2' if q < .75 else 'ice1' if q < 1.25 else 'deep'
+    grid(lambda u, v: (-33 + 66 * u, 12 + 1.6 * math.sin(u * 15 + v * 4) - 5 * abs(2 * u - 1) ** 3, -3 + 37 * v), 15, 9, back, 1.0, 3)
     TONE[0] = K.shade
     giant(at(5, 4, 0, s=2.05, rz=12), {'legs': [((-1.4, -1.5, 2.5), (-1.9, -1.4, 0)), ((1.4, .3, 2.3), (2.2, 1.0, 0))], 'arms': [((-3.6, -1.6, 7.0), (-4.0, -2.6, 4.7)), ((3.7, .3, 10.2), (2.6, .6, 13.2))], 'lean': (13, -5, 10), 'head': (16, 22)})
     tube('wood', [(5 + 6.6, 4.6, 24.2), (5 + 1.4, 5.2, 29.4), (5 - 4.6, 5.6, 31.6)], [.9, 1.3, 2.6], 7)  # the club behind his head
     knight(at(-7.4, .6, 0, s=1.5, rz=66), {'hip': 4.3, 'legs': [((-.8, -1.6, 2.7), (-.9, -1.7, 0)), ((.8, .7, 2.3), (.9, 2.4, .1))], 'arms': [((-1.6, -1.9, 6.6), (-.6, -2.9, 7.9)), ((1.8, -.6, 5.7), (.7, -1.3, 5.9))], 'lean': (12, 0, 0), 'head': (-14, 0), 'sweep': 1.6}); halberd((-14.6, .6, 5.4), (.6, 1.6, 18.6), None, 's', 's', 1.7)
-    knight(at(-17.6, 5.4, 0, s=1.42, rz=56), {'hip': 4.6, 'legs': [((-.9, -1.1, 2.5), (-1.1, -.9, 0)), ((.8, .4, 2.4), (1.1, 1.4, 0))], 'arms': [((-1.9, -1.2, 6.2), (-.7, -2.1, 6.9)), ((2.1, .5, 8.9), (1.0, .6, 10.8))], 'lean': (4, 0, -14), 'head': (-10, -8), 'sweep': .8}); heater(at(-15.0, 2.4, 9.8, rz=48, rx=-6), 2.5, 's', 's'); halberd((-13.4, 6.2, 11), (-21.6, 4.4, 20.6), None, 's', 's', 1.3)
     knight(at(-26, 2.0, 0, s=1.45, rz=40), {'hip': 3.1, 'legs': [((-.8, -1.7, 3.0), (-.9, -1.7, 0)), ((.8, -.4, .5), (.9, 1.8, .3))], 'arms': [((-1.8, -1.3, 5.2), (-.7, -2.3, 5.7)), ((1.8, -.8, 4.0), (1.4, -2.0, 2.4))], 'lean': (20, 6, 0), 'head': (22, 0), 'footrx': (0, 55)}); heater(at(-23.8, -1.6, 6.6, rz=36, rx=-10), 2.4, 's', 's')
     knight(at(18.6, 1.4, 0, s=1.5, rz=-70), {'hip': 4.7, 'legs': [((-.9, -.9, 2.6), (-1.0, -1.4, 0)), ((.8, .5, 2.4), (.9, 1.7, 0))], 'arms': [((-1.8, .6, 9.0), (-.5, .9, 10.8)), ((1.9, .5, 9.1), (.5, .7, 10.4))], 'lean': (-10, 0, 0), 'head': (-6, 0), 'sweep': 1.2}); halberd((14.4, 1.6, 14.0), (25.6, 2.2, 21.0), None, 's', 's', 1.8)
-    knight(at(27.4, 5.4, 0, s=1.35, rz=-46), {'hip': 4.8, 'legs': [((-.8, -.6, 2.6), (-.9, -.2, 0)), ((.8, -.2, 2.5), (1.0, .7, 0))], 'arms': [((-2.0, -.8, 6.3), (-1.0, -1.9, 7.2)), ((2.0, -.2, 6.0), (1.6, -1.6, 5.4))], 'lean': (8, 0, 10), 'head': (4, 6)}); heater(at(24.6, 3.0, 8.6, rz=-50, rx=-4), 2.3, 's', 's')
+    TONE[0] = lambda n, t, c: 'sh1'  # two more, deep in the wall: only their shadows
+    F1, F2 = at(-17, 9.4, 2.6) @ at(s=(1.55, .22, 1.55)) @ at(rz=48), at(27, 9.2, 3.4) @ at(s=(1.5, .22, 1.5)) @ at(rz=-52)
+    knight(F1, {'hip': 4.6, 'legs': [((-.9, -1.1, 2.5), (-1.1, -.9, 0)), ((.8, .4, 2.4), (1.1, 1.4, 0))], 'arms': [((-1.9, -1.2, 6.2), (-.7, -2.1, 6.9)), ((2.1, .5, 8.9), (1.0, .6, 10.8))], 'lean': (4, 0, -14), 'head': (-10, -8), 'sweep': 2.6}); halberd((-12.6, 9.2, 13), (-21.4, 9.0, 23), None, 's', 's', 1.4)
+    knight(F2, {'hip': 4.4, 'legs': [((-.8, -1.4, 2.6), (-.9, -1.6, 0)), ((.8, .6, 2.3), (1.0, 1.9, 0))], 'arms': [((-2.0, -1.6, 7.6), (-1.0, -2.9, 8.8)), ((2.0, -.4, 5.8), (1.4, -1.8, 5.4))], 'lean': (14, 0, 10), 'head': (4, 6), 'sweep': 2.2}); heater(at(22.6, 9.0, 16.4, rz=-20), 2.7, 's', 's')
     TONE[0] = None
     # dark ice over the feet, facets that cross the shapes, a heavy ragged frame rooted in the rock
-    def foot(u, v): x = -33 + 66 * u; h = 4.2 + 1.6 * math.sin(x * .33) + 1.1 * math.sin(x * .8 + 2) + 5 * abs(2 * u - 1) ** 4; return (x, -4 + 8.6 * v ** 1.6 + .8 * math.sin(x * .6), -3 + (h + 3) * v ** .8)
+    def foot(u, v): x = -33 + 66 * u; h = 6.2 + 1.9 * math.sin(x * .33 + .6) + 1.3 * math.sin(x * .8 + 2) + 5 * abs(2 * u - 1) ** 4; return (x, -4 + 8.6 * v ** 1.6 + .8 * math.sin(x * .6), -3 + (h + 3) * v ** .8)
     grid(foot, 17, 3, lambda n, t, c: 'deep' if t > .5 or r.random() < .45 else 'ice1', .6, 5)
     for x, z, w, h, a, y in ((-21.6, 4.6, 4.4, 7, 24, -2.2), (-12.6, 3.6, 3.4, 6.4, -20, -2.6), (-1.6, 5.4, 3.4, 10, 12, -1.6), (11.6, 4.8, 4.2, 8, -26, -1.2), (23, 4.6, 3.8, 7, 18, -1.6)):
         M = at(x, y, z, ry=a); q = random.Random(int(x * 7)); O = [(-w * .5, -h * .4), (w * .2, -h * .55), (w * .55, -h * .1), (w * .3, h * .45), (-w * .15, h * .56), (-w * .55, h * .15)]; V = [(u, q.uniform(-.2, .2), v) for u, v in O] + [(q.uniform(-.4, .4), -1.2, q.uniform(-1, 1))] + [(u * .9, 1.4, v * .9) for u, v in O]
@@ -525,20 +564,32 @@ def fallen():
         q = random.Random(4 + k)  # the sides: ribs of ice of uneven height, one before another
         for x, y, w, h in ((34.5, 4, 5.2, 37), (29.6, 1.6, 4.0, 24 + 5 * k), (33.6, -3.4, 4.2, 17 - 4 * k), (27.6, -4.2, 3.0, 9 + 3 * k), (31, -7, 3.2, 5.4)):
             hull('ICE', [(k * x + math.cos(a) * w * g * q.uniform(.82, 1.14), y + math.sin(a) * w * g * q.uniform(.8, 1.1), z * q.uniform(.94, 1.04)) for a in [n * 1.05 + g_ for n in range(6) for g_ in (0,)] for g, z in ((1.05, -3), (.92, h * .45), (.5, h * .86))] + [(k * x + q.uniform(-1, 1), y + 1, h)])
-    for x, w, h, s_ in ((-24, 6, 25, 1), (-13, 7, 28, 2), (-1, 7, 30.4, 3), (11, 7, 29, 4), (22, 7, 26, 5)): q = random.Random(s_); hull('ICE', [(x + a * w * q.uniform(.85, 1.15), y + q.uniform(-.6, .6), z + q.uniform(-1, 1)) for a in (-1, -.35, .4, 1) for y, z in ((10, 35), (-3 - s_ % 2 * 1.6, 34.6), (-4.6 - s_ % 2 * 1.4, 31.4), (-1.6, h + abs(a) * 2.2), (6, h + 2))])
-    SNOW[0] = 0; fringe(-24, 24, .4, 28.6, 9, 21, None, 4, 15, 4); BIAS[0] = 0
+    for x, w, h, d, s_ in ((-27, 5.4, 22.4, 5.0, 1), (-18.4, 5.6, 26.6, 3.2, 2), (-9.4, 6.2, 28.8, 6.2, 3), (17.6, 5.0, 29.8, 3.8, 4), (25.4, 6.0, 24.6, 6.0, 5)):  # the brow of the ice, broken through over the fight
+        q = random.Random(s_); hull('ICE', [(x + a * w * q.uniform(.8, 1.2), y + q.uniform(-.8, .8), z + q.uniform(-1.4, 1.4)) for a in (-1, -.35, .4, 1) for y, z in ((11, 35.5), (-d * .7, 35), (-d, 31.4), (-1.0, h + abs(a) * 2.6), (6, h + 2))])
+    hull('ICE', [(-3, 11, 35.6), (13, 11, 35.6), (-2.4, 5, 35), (12.4, 4, 35), (0, 6, 32.6), (9, 6, 31.8), (4.6, 9, 31)])  # thin ice left in the gap
+    BIAS[0] = -.06
+    for x, y, w, h, tilt, s_ in ((-28.5, -5.4, 3.6, 7.4, 14, 1), (-23.4, -5.6, 3.4, 9.4, -20, 2), (-19.4, -4.2, 2.4, 5.4, 26, 3), (-10.4, -4.4, 3.2, 5.6, -28, 4), (-6.6, -6.0, 2.0, 3.4, 20, 8), (3.8, -4.8, 3.4, 6.6, 24, 5), (8.6, -4.2, 2.8, 7.6, -16, 9), (19.0, -4.6, 3.2, 6.0, -24, 6), (24.0, -5.6, 3.6, 9.8, 17, 7)):
+        q = random.Random(s_ + 30); M = at(x, y, 0, ry=tilt, rx=q.uniform(-14, 4), rz=q.uniform(-40, 40)); hull('ICE', [(a * w * g * q.uniform(.7, 1.1), c * w * .55 * g * q.uniform(.7, 1.1), z * q.uniform(.9, 1.1)) for a, c in ((-1, -1), (1, -.7), (.8, 1), (-.9, .8)) for g, z in ((1, -4), (1, h * .62))] + [(w * q.uniform(-.7, .1), w * -.2, h), (w * .3, w * .2, h * .9)], M)  # broken blocks of the glacier before them: knees and waists are lost behind
+        q = random.Random(s_ + 30); M = at(x, y, 0, ry=tilt, rx=q.uniform(-9, 4)); hull('ICE', [(math.cos(a + z_) * w * g * q.uniform(.85, 1.15), math.sin(a + z_) * w * .66 * g * q.uniform(.85, 1.15), z) for a in [i * 1.05 for i in range(6)] for g, z, z_ in ((1.02, -4, 0), (1, h * .5, .3), (.66, h * .88, .1))] + [(q.uniform(-1, 1), 0, h)], M)
+    M = at(9.5, -8.2, 1.2, ry=24, rz=20); hull('ICE', [(a * 5 * k, b * 2 * k, c * 1.9) for a in (-1, .2, 1) for b in (-1, 1) for c, k in ((-1, .9), (1, 1))], M)  # the piece that fell out of the brow
+    SNOW[0] = 0; BIAS[0] = -.12; fringe(-26, -4, .4, 28.0, 10, 21, None, 4, 8, 4); fringe(15, 28, .4, 28.4, 8, 5, None, 4, 5, 4); BIAS[0] = 0
 
 
 def maptable():
-    """the table of the campaign: the Peaks carved in stone and snow, little towers and pennons; 19 wide"""
+    """the table of the campaign: the Peaks carved in stone and snow as one crooked range, little towers and pennons; 19 wide"""
     box('timber', (0, 0, 3.9), (18, 12, .8)); box('wood', (0, 0, 4.5), (19, 13, .7)); [box('wood', (x, y, 1.4), (1.5, 1.5, 5)) for x in (-7.6, 7.6) for y in (-4.6, 4.6)]; box('paper', (0, 0, 4.95), (17.6, 11.6, .3)); r = random.Random(6)
-    for x, y, w, h in ((-5, 2.4, 3.6, 6), (-1.4, 3.2, 3, 7.6), (2.6, 2.6, 3.4, 5.4), (5.4, 3.8, 1.8, 3.4), (-7, -.8, 1.8, 2.6)):
-        n = 7; O = [(x + math.cos(i * 2 * pi / n) * w * r.uniform(.75, 1.1), y + math.sin(i * 2 * pi / n) * w * .72 * r.uniform(.8, 1.1)) for i in range(n)]; top = (x + r.uniform(-.4, .4), y, 5 + h); mid = [(x + (a - x) * .42 * r.uniform(.8, 1.2), y + (b - y) * .42, 5 + h * r.uniform(.45, .62)) for a, b in O]
-        add('slate', [(a, b, 4.9) for a, b in O] + mid, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], open_=None if False else (0, 0, 1)); add('snow', mid + [top], [(i, (i + 1) % n, n) for i in range(n)], open_=(0, 0, 1))
+    peak = ((-8.6, 0, .4), (-7.2, 2.6, 2.1), (-5.6, 3.8, 1.4), (-4.2, 3.2, 3.9), (-2.4, 2.2, 6.9), (-1.0, 3.4, 4.2), (.8, 3.9, 5.2), (2.2, 2.6, 2.6), (4.0, 3.2, 3.8), (5.6, 4.2, 2.2), (7.0, 3.4, 2.9), (8.6, 4.4, .5))
+    n = len(peak); rows = []
+    for e, h, j in ((-1, 0, 0), (-.52, .42, .5), (0, 1, 0), (.5, .4, .4), (1, 0, 0)):
+        rows.append([Vector((x + r.uniform(-.35, .35) * (0 < i < n - 1), y - .4 + e * (1.0 + .5 * z ** .8 * (1.15 if i % 3 else .75)) + r.uniform(-j, j), 5 + z * h * (1 + r.uniform(-.25, .25) * (e != 0)))) for i, (x, y, z) in enumerate(peak)])
+    V = [p for w in rows for p in w]; F = []
+    for j in range(4):
+        for i in range(n - 1): a = j * n + i; F += [(a, a + 1, a + n + 1), (a, a + n + 1, a + n)] if (i + j) % 2 else [(a, a + 1, a + n), (a + 1, a + n + 1, a + n)]
+    add(lambda nn, t, c: 'snow' if c.z > 7.0 + .5 * math.sin(c.x * 2.1) or (c.z > 6.2 and nn.x < -.2) else 'slate', V, F, open_=(0, 0, 1))
     tube('ice2', [(-8, -4, 5.0), (-3, -2.6, 5.0), (1, -3.6, 5.0), (8, -2.4, 5.0)], .5, 4)
-    for x, y, m in ((-3.4, -1.2, 'cloth'), (1.6, -1.2, 'cloth'), (4.4, -4.2, 'fire'), (6.4, -3.6, 'fire'), (-6, -3.4, 'cloth')): tube('silver', [(x, y, 5), (x, y, 7.4)], .09, 3); add(m if m == 'cloth' else 'hide', [(x, y, 7.4), (x + 1.4, y - .2, 7.0), (x, y, 6.5), (x + .3, y + .12, 7)], [(0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)])
-    for x, y in ((0, -3), (-1.2, 0)): block('trim', (x, y, 5.6), (.9, .9, 1.4), 2); block('trim', (x, y, 6.5), (1.2, 1.2, .4), 3)
-    box('lamp', (7.4, 1.2, 6.2), (1.1, 1.1, 1.7)); box('wood', (7.4, 1.2, 5.3), (1.6, 1.6, .3)); hull('wood', [(7.4 + a, 1.2 + b, z) for a, b, z in ((-.9, -.9, 7), (.9, -.9, 7), (.9, .9, 7), (-.9, .9, 7), (0, 0, 7.8))])
+    for x, y, m in ((-3.4, -1.9, 'cloth'), (1.6, -1.7, 'cloth'), (4.4, -4.2, 'fire'), (6.4, -3.6, 'fire'), (-6, -3.4, 'cloth')): tube('silver', [(x, y, 5), (x, y, 7.4)], .09, 3); add(m if m == 'cloth' else 'hide', [(x, y, 7.4), (x + 1.4, y - .2, 7.0), (x, y, 6.5), (x + .3, y + .12, 7)], [(0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)])
+    for x, y in ((0, -3.2), (-1.2, -1.4)): block('trim', (x, y, 5.6), (.9, .9, 1.4), 2); block('trim', (x, y, 6.5), (1.2, 1.2, .4), 3)
+    box('lamp', (7.6, -.4, 6.2), (1.1, 1.1, 1.7)); box('wood', (7.6, -.4, 5.3), (1.6, 1.6, .3)); hull('wood', [(7.6 + a, -.4 + b, z) for a, b, z in ((-.9, -.9, 7), (.9, -.9, 7), (.9, .9, 7), (-.9, .9, 7), (0, 0, 7.8))])
     ringbody('wood', [(0, 0), (1.5, 0), (1.5, .5), (0, .5)], 8, at(-11.4, -2, 2.4)); [tube('wood', [(-11.4 + math.cos(a) * 1.2, -2 + math.sin(a) * 1.2, -.4), (-11.4 + math.cos(a) * .6, -2 + math.sin(a) * .6, 2.5)], .2, 4) for a in (0, 2.1, 4.2)]
 
 
@@ -561,14 +612,19 @@ def brazier():
 
 # ---------------------------------------------------------------------------------------------- the gate, and small things
 def portgate():
-    """the inner face of the Hold's gate over the way out: two flanking towers, the portcullis drawn up and frozen there; 46 wide, 31 high, 24 clear"""
+    """the inner face of the Hold's gate over the way out: two flanking towers, a high arch, the portcullis drawn up into it and frozen there with a cold day behind; 46 wide, 34 high, clear 24 x 15"""
     for k in (-1, 1):
         M = at(k * 18, 1, 0); ringbody('dark', [(0, -3), (7.6, -3), (7.2, 1), (6, 3.6), (0, 3.6)], 8, M @ at(rz=22.5)); ringbody('slate', [(0, 3.6), (6, 3.6), (5.9, 22), (0, 22)], 8, M @ at(rz=22.5)); ringbody('trim', [(0, 21), (6, 21), (7.2, 23), (7.2, 24.2), (0, 24.2)], 8, M @ at(rz=22.5)); slit(0, 9, -5.6, M, 4.6); slit(0, 17, -5.55, M, 3.4)
         for a in (-45, 0, 45): merlons(-2.4, 2.4, 24.2, -5.6, 1, 6 + k, M @ at(rz=a), 3.4, 3.4, 2.2); stones('slate', -2, 2, 4, 21, -5.7, 3, 40 + a + k, M @ at(rz=a), 'dark')
-    box('slate', (0, 4, 25), (25, 5, 6)); archstones('trim', 24.6, 15.4, -1.6, 6, 9, 2.8, None, .5); merlons(-10, 10, 28, 1, 4, 7, None, 3, 3, 2.4, (1,))
-    for x in range(-10, 11, 4): box('iron', (x, .4, 22), (.95, .95, 11 - abs(x) * .16)); hull('iron', [(x + a, .4 + b, 16.6 + abs(x) * .08) for a in (-.4, .4) for b in (-.4, .4)] + [(x, .4, 15.0 + abs(x) * .08)])
-    for z in (19.2, 22.6): box('iron', (0, .2, z), (22, .6, .8))
-    SNOW[0] = .3; hull('ICE', [(x, y, z) for x, y, z in ((-11, -1.2, 24.4), (4, -1.6, 24.8), (-11.6, 2, 26), (6, 2, 26), (-9, -2.4, 21), (-3, -2.0, 22.4), (-11.4, 0, 19.4), (2, -1.0, 23))]); fringe(-11.4, 11.4, -.4, 20.6, 4.2, 14, None, 2.8, 9, 2); SNOW[0] = 0
+        block('trim', (k * 12.4, 1.6, 20.2), (2.6, 7.2, 1.5), 4 + k)
+    plate('slate', [(-12.6, 20.4), (-10, 23.4), (-5, 25.4), (0, 26), (5, 25.4), (10, 23.4), (12.6, 20.4), (12.6, 29.4), (-12.6, 29.4)], 1.4, 6.4); archstones('trim', 24.6, 20.6, -1.4, 6, 9, 2.6, None, .42); block('trim', (0, 3, 29.6), (24, 5, 1.1), 3, None, j=.01); merlons(-10, 10, 30, 1, 4, 7, None, 3, 3, 2.4, (1,))
+    for x in range(-10, 11, 4): t = 15.2 + abs(x) * .06 + (.7 if x == 2 else 0); box('iron', (x, 1.8, (t + 26.4) / 2 + .8), (1.0, 1.0, 26.4 - t - 1.6)); hull('iron', [(x + a, 1.8 + b, t + 1.7) for a in (-.5, .5) for b in (-.5, .5)] + [(x, 1.8, t)])
+    for z in (18.2, 21.4, 24.6): box('iron', (0, 1.6, z), (23.6, .6, .85))
+    q = random.Random(3); grid(lambda u, v: (-13 + 26 * u, 6 - .8 * math.sin(u * 9 + v * 4), -3 + 30 * v), 6, 6, lambda n, t, c: 'ice2' if math.hypot(c.x * .9, c.z - 13) < 9 + q.uniform(-3, 3) else 'ice1', .7, 4)  # the way out behind it is walled with ice, the day comes through
+    SNOW[0] = .3; hull('ICE', [(-12.4, 0, 20.4), (-12.4, 3, 20), (-6.6, .4, 24.8), (-8, 3, 25.6), (-12, .2, 25), (-11.6, 3, 26), (-10.4, -.9, 18.4), (-9.0, -.4, 20.6), (-11.6, .6, 15.8)]); hull('ICE', [(12.4, 0, 21.4), (12.4, 3, 21), (8.4, .4, 24.4), (8, 3, 25.4), (12, .2, 25), (11, -.7, 19.6), (10.2, 0, 21.4), (11.8, .6, 17.4)])
+    q = random.Random(14)
+    for x, L in ((-9.6, 4.4), (-8.0, 2.2), (-5.9, 3.0), (-3.0, 1.4), (1.3, 2.4), (4.9, 1.6), (7.6, 3.4), (9.4, 4.2)): z = 25.6 - .045 * x * x - .8; icicle((x, .2, z), L, .42 + L * .09, x)
+    SNOW[0] = 0
 
 
 def sentinel():
@@ -579,11 +635,14 @@ def sentinel():
 
 
 def windlass():
-    """the windlass of the portcullis with its chain, and a sled of the watch; 14 wide"""
+    """the windlass of the portcullis: its chain runs from the drum unbroken up the wall and into the vault; 14 wide"""
     for x in (-3.6, 3.6): hull('timber', [(x + a, y, z) for a in (-.6, .6) for y, z in ((-2.6, -1), (3, -1), (-.8, 6), (1.2, 6))])
-    ringbody('wood', [(0, -3.4), (1.5, -3.4), (1.5, 3.4), (0, 3.4)], 8, at(0, .2, 4.8, ry=90)); ringbody('iron', [(1.5, -1), (1.9, -1), (1.9, 1), (1.5, 1)], 8, at(0, .2, 4.8, ry=90))
+    ringbody('wood', [(0, -3.4), (1.5, -3.4), (1.5, 3.4), (0, 3.4)], 8, at(0, .2, 4.8, ry=90)); [ringbody('iron', [(1.5, c - .5), (2.0, c - .5), (2.0, c + .5), (1.5, c + .5)], 8, at(0, .2, 4.8, ry=90)) for c in (-1.4, 0, 1.4)]
     for a in (20, 110): box('timber', (5.2, .2, 4.8), (.6, .6, 9), None, (a, 0, 0))
-    for i in range(6): box('iron', (0, .8 + .55 * i, 6.6 + 3 * i), (.4 if i % 2 else 1.1, .9 if i % 2 else .4, 2.4), None, (-10, 0, 0))
+    A, B = Vector((0, 1.9, 5.2)), Vector((0, 4.6, 33)); d = (B - A).normalized(); n = 17; s = (B - A).length / n
+    for i in range(n):  # links, every second one turned
+        c = A + d * s * (i + .5); T = Matrix.Translation(c) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ at(rz=90 * (i % 2)); h, w, t = s * .72, .62, .2
+        for q in (-1, 1): box('iron', (q * w, 0, 0), (t * 2, t * 2, h * 2 - .5), T); box('iron', (0, 0, q * (h - .1)), (w * 2, t * 2, t * 2), T)
     mound(-4, 3, 4.6, 3, 1.8, 3, None, 8, .9)
 
 
@@ -601,35 +660,116 @@ def hang():
     BIAS[0] = 0
 
 
-def floe():
-    """a sheet of frozen melt on the floor, 24 across, with drifted snow at one edge (fine)"""
-    r = random.Random(5); n = 13; O = [(math.cos(2 * pi * i / n) * 12 * r.uniform(.72, 1.12), math.sin(2 * pi * i / n) * 8.4 * r.uniform(.75, 1.1)) for i in range(n)]; I = [(x * .5 * r.uniform(.8, 1.2), y * .5 * r.uniform(.8, 1.2)) for x, y in O]
-    V = [(x, y, -.4) for x, y in O] + [(x * .96, y * .96, .2) for x, y in O] + [(x, y, .3) for x, y in I] + [(0, 0, .3)]; F = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n + (i + 1) % n, 2 * n + i) for i in range(n)] + [(2 * n + i, 2 * n + (i + 1) % n, 3 * n) for i in range(n)]
-    add(lambda nn, t, c: ('deep', 'ice1', 'ice1', 'ice2')[r.randrange(4)], V, F, open_=(0, 0, 1)); add('snow', [(-12, -2, -.3), (-6, -8, -.3), (0, -7.6, -.3), (-3, -4, .42), (-8, 0, .42), (-11, 4, -.3)], [(0, 1, 3, 4), (1, 2, 3), (0, 4, 5)], open_=(0, 0, 1))
+def floe(seed=5, n=13, a=12, b=8.4, dent=()):
+    """a sheet of frozen melt on the floor, about 24 across, its rim broken into plates (fine)"""
+    r = random.Random(seed); q = [r.uniform(.78, 1.12) * (.62 if i in dent else 1) for i in range(n)]; O = [(math.cos(2 * pi * i / n) * a * q[i], math.sin(2 * pi * i / n) * b * q[i]) for i in range(n)]; I = [(x * .52 * r.uniform(.75, 1.2), y * .52 * r.uniform(.75, 1.2)) for x, y in O]
+    V = [(x, y, -.4) for x, y in O] + [(x * .95, y * .95, .16) for x, y in O] + [(x, y, r.uniform(.3, .46)) for x, y in I] + [(0, 0, .46)]; F = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n + (i + 1) % n, 2 * n + i) for i in range(n)] + [(2 * n + i, 2 * n + (i + 1) % n, 3 * n) for i in range(n)]
+    p = seed % 3 + 2; add('ice1', V, [f for i, f in enumerate(F[:2 * n]) if i < n or i % 5 != p] + [f for i, f in enumerate(F[2 * n:]) if i % 6 == p], open_=(0, 0, 1)); add('ice2', V, [f for i, f in enumerate(F[:2 * n]) if i >= n and i % 5 == p] + [f for i, f in enumerate(F[2 * n:]) if i % 6 != p], open_=(0, 0, 1))  # clear in the middle, dark at the rim
+    for i in range(n):  # broken plates round it
+        if r.random() < .55: x, y = O[i]; k = r.uniform(1.12, 1.3); m = r.uniform(.8, 1.7); w = [(x * k + math.cos(t + i) * m * r.uniform(.7, 1.2), y * k + math.sin(t + i) * m * r.uniform(.6, 1)) for t in (0, 1.6, 3.1, 4.6)]; add('ice2' if i % 2 else 'ice1', [(u, v, -.4) for u, v in w] + [(u, v, .1 + r.uniform(0, .3)) for u, v in w], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], open_=None)
 
 
-def snowfield():
-    """blown snow on the floor, two long tongues, 46 x 22, 0.4 high in the middle (fine)"""
-    r = random.Random(12)
-    for cx, cy, a, b, n, rz in ((-3, 0, 20, 8.5, 19, 6), (13, 7, 11, 4, 13, -14)):
-        M = at(cx, cy, 0, rz=rz); q = [r.uniform(.9, 1.06) * (1 + .13 * math.sin(4 * pi * i / n + a) + .08 * math.sin(6 * pi * i / n)) for i in range(n)]; O = [(math.cos(2 * pi * i / n) * a * q[i], math.sin(2 * pi * i / n) * b * q[i]) for i in range(n)]
-        V = [(x, y, -.45) for x, y in O] + [(x * .93, y * .9, .1) for x, y in O] + [(x * .5, y * .45, r.uniform(.28, .42)) for x, y in O] + [(0, 0, .4)]; add('snow', V, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n + (i + 1) % n, 2 * n + i) for i in range(n)] + [(2 * n + i, 2 * n + (i + 1) % n, 3 * n) for i in range(n)], M, open_=(0, 0, 1))
+def snowfield(seed=12, w=23, d=9, h=2.4, lobes=3.4, lean_=0):
+    """a drift against a wall: 46 long, its back (+Y) up to 2.4 high, the front run out thin and torn into tongues; origin at the wall's foot"""
+    r = random.Random(seed); n = 14; rows = []; ph = r.uniform(0, 6)
+    reach = [max(.16, (.62 + .3 * math.sin(lobes * 2 * pi * i / n + ph) + r.uniform(-.2, .16)) * min(1, 3.4 * min(i, n - i) / n + .12)) for i in range(n + 1)]
+    for t, z in ((1, -.5), (.93, .1), (.62, .24), (.3, .56), (0, 1), (-.4, 1.05)):
+        rows.append([Vector((-w + 2 * w * i / n + r.uniform(-.7, .7) + lean_ * t * reach[i] * d, 1.5 - (d + 1.5) * reach[i] * t if t >= 0 else 4.6, z if z <= .1 else max(.2, z * h * (.45 + .55 * math.sin(pi * min(1, max(0, i / n * 1.04)))) * r.uniform(.72, 1.2)))) for i in range(n + 1)])
+    V = [p for q in rows for p in q]; F = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(5) for i in range(n)]; F = [t for f in F for t in ((f[0], f[1], f[2]), (f[0], f[2], f[3]))]; add('snow', V, F, open_=(0, -.3, 1))
+    for i in range(5):  # crumbs blown before it
+        x = r.uniform(-.8, .8) * w; k = reach[int((x + w) / (2 * w) * n)]; y = 1.5 - (d + 1.5) * k - r.uniform(.6, 2.6); a, b = r.uniform(.8, 2.4), r.uniform(.4, .9); add('snow', [(x + math.cos(q) * a, y + math.sin(q) * b, -.3) for q in (0, 1.1, 2.3, 3.5, 5)] + [(x, y, .3)], [(0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 4, 5), (4, 0, 5)], open_=(0, 0, 1))
+
+
+def stump(M, w, h, k, seed, gone=()):
+    """a torn end of the curtain wall, w wide, h high, still with its battlement; k = the side that is torn (-1 left, 1 right)"""
+    r = random.Random(seed); s = [(0, -5), (w * .72, -5), (w * .92, 1), (w * .7, h * .24), (w * .98, h * .42), (w * .74, h * .6), (w * 1.02, h * .8), (w * .86, h), (0, h)]
+    plate('slate', [(k * x, z) for x, z in s], -.6, 5, M)
+    for i, (x, z) in enumerate(s[2:8]): block('trim' if i % 2 else 'slate', (k * (x - .8), -.3, z), (4.2, 3.0, 2.5), i + seed, M, (0, r.uniform(-15, 15), 0), .08)
+    stones('slate', *((.5, w * .6) if k > 0 else (-w * .6, -.5)), 2, h - 2, -.75, 6, seed, M, 'trim')
+    n = max(2, round(w / 4.6)); [hull('trim', [(k * (1.2 + (w - 3) * i / n) + a, y, z) for a in (-.6, .6) for y, z in ((-.4, h - 3), (-1.8, h - .6), (-1.8, h), (1, h), (1, h - 3))], M) for i in range(n + 1)]
+    block('trim', (k * w * .46, .2, h + .6), (w * .94, 4.8, 1.2), seed, M, j=.01); merlons(*((0, w * .9) if k > 0 else (-w * .9, 0)), h + 1.2, -.6, n, seed, M, 3.2, 3.8, 2.6, gone)
+
+
+def pelt(m, path, w, th=.5, M=None, seed=0):
+    """a fur with body: a strip along path [(x, y, z)] w wide (across = +X of M), thick in the middle, its edge in tufts"""
+    r = random.Random(seed); P = [Vector(p) for p in path]; V = []; k = len(P); X = Vector((1, 0, 0))
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, k - 1)] - P[max(i - 1, 0)]).normalized(); nn = X.cross(t).normalized(); nn = -nn if nn.z < 0 or (abs(nn.z) < .2 and nn.y > 0) else nn; e = .5 if i in (0, k - 1) else 1
+        a, b = (w * .5 * (1.06 if i % 2 else .9) * r.uniform(.94, 1.06) * (.8 if e < 1 else 1) for _ in (0, 1)); q = th * e * r.uniform(.8, 1.25)
+        V += [p - X * a - nn * .25 * th, p - X * a * .62 + nn * q * .9, p + nn * q * 1.25, p + X * b * .6 + nn * q * .9, p + X * b - nn * .25 * th, p - nn * .35 * th]
+    F = [(i * 6 + j, i * 6 + (j + 1) % 6, i * 6 + 6 + (j + 1) % 6, i * 6 + 6 + j) for i in range(k - 1) for j in range(6)] + [tuple(range(6)), tuple(reversed(range(6 * k - 6, 6 * k)))]; add(m, V, F, M)
+    for i, d in ((0, -1), (k - 1, 1)):  # tufts of its short ends
+        t = (P[i] - P[i - d]).normalized()
+        for q in (-.3, -.08, .16, .34): c = P[i] + X * q * w; tube(m, [c - t * .8, c + t * r.uniform(.3, .8) * (w / 7) + X * r.uniform(-.3, .3)], [w * .13, .05], 4, M)
+
+
+def floeb():
+    """a long crooked sheet, as if it had run out of the wall (fine)"""
+    floe(11, 15, 17, 5.2, (2, 3, 9, 10))
+
+
+def floec():
+    """a sheet in two lobes with a bite out of it (fine)"""
+    floe(23, 14, 10, 9.6, (0, 5, 6, 7))
+
+
+def snowfieldb():
+    """a long low drift, 60 x 7 (fine)"""
+    snowfield(31, 30, 7.5, 1.5, 4.6, .5)
+
+
+def snowfieldc():
+    """a short deep drift for a corner, 26 x 12, 3.4 high (fine)"""
+    snowfield(47, 13, 12, 3.4, 1.6, -.3)
+
+
+def lane():
+    """a paved way 48 x 15 over the hall's floor: worn slabs in uneven courses, some gone, some cracked; 0.4 high (fine)"""
+    r = random.Random(17); y = -24
+    while y < 23.5:
+        h = r.uniform(3.2, 4.8); n = r.choice((3, 3, 4)); c = sorted(r.uniform(-.4, .4) + i for i in range(1, n)); xs = [-7.5 + r.uniform(-1.4, .6)] + [-7.5 + 15 * q / n for q in c] + [7.5 + r.uniform(-.6, 1.4)]
+        for a, b in zip(xs, xs[1:]):
+            if r.random() < .1: continue
+            z = r.uniform(.14, .42); g = .16; P = [(a + g + r.uniform(0, .25), y + g), (b - g, y + g + r.uniform(0, .25)), (b - g - r.uniform(0, .25), y + h - g), (a + g, y + h - g - r.uniform(0, .25))]
+            if r.random() < .3: P[r.randrange(4)] = ((a + b) / 2 + r.uniform(-1, 1), y + h / 2 + r.uniform(-.6, .6))  # a corner broken off
+            add(r.choice(('slate', 'slate', 'trim')), [(u, v, -.6) for u, v in P] + [(u, v, z + r.uniform(-.05, .05)) for u, v in P], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)])
+        y += h
+
+
+def dado():
+    """the plinth of a hall: a low wall 44 wide and 8 high, broken down at one end, under three pilasters of slate 25 high, a blind arch in one bay"""
+    r = random.Random(8); plate('slate', [(-22, -3), (22, -3), (22, 7.4), (6, 7.4), (3.6, 6.2), (1.2, 6.6), (-1.6, 4.2), (-5, 4.8), (-7, 7.4), (-22, 7.4)], -.4, 5); hull('trim', [(x, y, z) for x in (-22, 22) for y, z in ((-1.8, -3), (3, -3), (-1.8, 1.2), (-.5, 2.2), (3, 2.2))])
+    for a, b in ((-22, -7.4), (6.4, 22)): block('trim', ((a + b) / 2, .3, 7.9), (b - a, 3.4, 1.1), int(b), None, j=.01)
+    stones('trim', -21, 21, 2.4, 7, -.5, 6, 5, None, 'slate')
+    for x, h in ((-20, 25), (6.8, 25), (20, 19.6)):  # the third pilaster has lost its head
+        hull('trim', [(x + a, y, z) for a in (-2.1, 2.1) for y, z in ((-2.6, -3), (4, -3), (-2.6, 1.4), (4, 1.4))] + [(x + a, y, 2.6) for a in (-1.6, 1.6) for y in (-1.9, 4)]); plate('slate', [(x - 1.5, 2), (x + 1.5, 2), (x + 1.5, h - (3 if h < 20 else 1.6)), (x + .2, h - 1.6), (x - 1.5, h - 1.6)], -1.5, 5)
+        for z in (9.6, 15.2): block('trim', (x, .6, z), (3.5, 4.8, 1.2), int(z) + int(x), None, j=.03)
+        if h > 20: hull('trim', [(x + a * q, y, z) for z, q, y0 in ((22.8, 1.5, -1.6), (25, 2.5, -2.7), (26.2, 2.5, -2.7)) for a in (-1, 1) for y in (y0, 5)])
+    archstones('trim', 9.4, 13.6, -.7, 3, 7, 1.6, at(13.4, 0, 0), .8); plate('void', [(8.8, 8.6), (18, 8.6), (18, 13.6), (16.6, 16.4), (13.4, 17.4), (10.2, 16.4), (8.8, 13.6)], 1.3, 3)
+    for x, y, q in ((-1, -2.6, 1.7), (2.4, -3.4, 1.1), (-3.6, -4.0, 1.3)): block('slate', (x, y, q * .3), (q * 1.6, q * 1.2, q), int(q * 9), None, (11 * q, 14, 60 * q), .1)
+
+
+def pennantb():
+    """a plain pennon with a pale band and a split tail, one corner torn off (fine)"""
+    f = lambda u, v: ((u - .5) * 3.9, -2.3 - .4 * math.sin(u * 5 + .4) * (.3 + v), 16.6 - v * (11.4 if u < .5 else 8.2) + (2.8 * (1 - abs(2 * u - 1)) if v > .99 else 0)); V = [f(a / 4, b / 4) for b in range(5) for a in range(5)]; F = [(b * 5 + a, b * 5 + a + 1, b * 5 + a + 6, b * 5 + a + 5) for b in range(4) for a in range(4) if (a, b) != (3, 3)]
+    tone = lambda n, t, c: 'silver' if 12.2 < c.z < 14.4 and c.y > -9 and abs(c.x) > 9 else 'cloth'; add(tone, V, F, open_=(0, -1, 0)); add('cloth', V, F, open_=(0, 1, 0)); box('silver', (0, -2.2, 16.8), (4.6, .9, .4))
+    V = [(x, y - .12, z) for x, y, z in (f(a / 4, b) for b in (.3, .46) for a in range(5))]; add('silver', V, [(a, a + 1, a + 6, a + 5) for a in range(4)], open_=(0, -1, 0))
 
 
 _ICE1 = {'deep': 'ice1', 'ice3': 'ice2'}; _HOAR = {'ice1': 'snow', 'ice2': 'snow', 'ice3': 'snow', 'deep': 'snow'}
 MERGES = {  # close colours share one mesh: model -> {colour: the colour it is drawn with}
     'curtain': {'void': 'slate', 'dark': 'slate'}, 'curtainb': {'void': 'slate', 'dark': 'slate', 'silver': 'trim'}, 'curtainx': {'void': 'slate', 'dark': 'slate', **_ICE1}, 'tower': {'void': 'dark'}, 'towerx': {'void': 'slate', 'dark': 'slate', **_ICE1},
-    'gate': {'void': 'slate', 'dark': 'slate'}, 'gatex': {'void': 'slate', 'dark': 'slate', **_ICE1}, 'portgate': {'void': 'void', 'dark': 'slate', **_ICE1}, 'arcade': {'dark': 'void', 'silver': 'trim'}, 'arcadex': {'dark': 'void', **_ICE1}, 'truss': {'dark': 'timber', 'iron': 'timber'},
-    'roots': _ICE1, 'rosette': {'dark': 'slate', **_ICE1}, 'keep': {'void': 'dark', 'ice3': 'snow'}, 'well': {'slate': 'trim', 'snow': 'ice2', **_ICE1}, 'hang': _ICE1, 'floe': {'deep': 'ice1', 'ice2': 'ice1', 'ice3': 'ice1'}, 'rubble': {'dark': 'slate', **_HOAR},
-    'wave': {}, 'seat': {'dark': 'slate', 'iron': 'silver', 'steel': 'silver', 'wood': 'hide', **_HOAR}, 'lean': {'iron': 'wood', 'cloth': 'fur'},
-    'oathwin': {'silver': 'trim', 'dark': 'slate', 'steel': 'slate'}, 'oathwinb': {'silver': 'trim', 'dark': 'slate', 'steel': 'slate'}, 'bigshield': {'dark': 'slate', 'snow': 'ice2', **_ICE1}, 'oathsword': {'snow': 'ice3', 'cloth': 'steel'}, 'oathring': {'dark': 'slate'}, 'standards': {'iron': 'timber', **_HOAR},
+    'gate': {'void': 'slate', 'dark': 'slate', 'snow': 'trim'}, 'gatex': {'void': 'slate', 'dark': 'slate', 'snow': 'trim', **_ICE1}, 'portgate': {'void': 'iron', 'dark': 'slate', **_ICE1}, 'arcade': {'dark': 'void', 'silver': 'trim'}, 'arcadex': {'dark': 'void', **_ICE1}, 'truss': {'dark': 'timber', 'iron': 'timber'},
+    'roots': _ICE1, 'rosette': {'dark': 'slate', **_ICE1}, 'keep': {'void': 'dark', 'ice3': 'snow'}, 'well': {'slate': 'trim', 'snow': 'ice2', **_ICE1}, 'hang': _ICE1, 'floe': {'deep': 'ice1'}, 'rubble': {'dark': 'slate', **_HOAR},
+    'wave': {}, 'floeb': {'deep': 'ice1'}, 'floec': {'deep': 'ice1'}, 'dado': {'void': 'slate'}, 'bonfire': {'timber': 'wood', 'hide': 'wood', 'trim': 'slate'}, 'flower': {}, 'seat': {'iron': 'silver', 'steel': 'silver', 'snow': 'trim', 'ice1': 'trim', 'ice2': 'trim', 'ice3': 'trim', 'deep': 'trim'}, 'lean': {'iron': 'wood', 'cloth': 'fur'},
+    'oathwin': {'silver': 'trim', 'dark': 'void', 'steel': 'slate', 'deep': 'void', 'ice2': 'ice3', 'snow': 'ice3'}, 'oathwinb': {'silver': 'trim', 'dark': 'void', 'steel': 'slate', 'deep': 'void', 'vio': 'ice1', 'snow': 'ice3'}, 'bigshield': {'dark': 'slate', 'snow': 'ice2', **_ICE1}, 'oathsword': {'snow': 'ice3', 'cloth': 'steel'}, 'oathring': {'dark': 'slate'}, 'standards': {'iron': 'timber', 'silver': 'snow', **_HOAR},
     'bunks': {'timber': 'wood', 'cloth2': 'cloth', **_HOAR}, 'bunksx': {'timber': 'wood', 'cloth2': 'cloth', **_HOAR}, 'armourstand': {'void': 'wood', 'timber': 'wood', 'silver': 'steel', **_HOAR}, 'rack': {'timber': 'wood', 'silver': 'steel', **_HOAR}, 'mess': {'timber': 'wood', **_HOAR},
     'breakout': {'dark': 'slate', 'wood': 'timber', 'ice3': 'snow'}, 'torch': {'trim': 'slate', 'iron': 'wood'},
-    'highchair': {'steel': 'silver', 'snow': 'ice2', **_ICE1}, 'fallen': {'snow': 'ice3'}, 'maptable': {'trim': 'slate', 'ice1': 'ice2', 'deep': 'ice2', 'ice3': 'snow', 'timber': 'wood', 'hide': 'paper'}, 'archive': {'void': 'wood', 'dark': 'wood', 'timber': 'wood', **_HOAR},
+    'highchair': {'steel': 'silver', 'snow': 'ice2', 'ice1': 'ice2', 'deep': 'ice2', 'ice3': 'ice2'}, 'fallen': {'snow': 'ice3'}, 'maptable': {'trim': 'slate', 'ice1': 'ice2', 'deep': 'ice2', 'ice3': 'snow', 'timber': 'wood', 'hide': 'paper'}, 'archive': {'void': 'wood', 'dark': 'wood', 'timber': 'wood', **_HOAR},
     'windlass': {'timber': 'wood', **_HOAR}, 'lantern': {'iron': 'wood', 'hide': 'wood', **_HOAR}, 'sentinel': {'snow': 'ice2', **_ICE1},
 }
 MODELS = {f.__name__: f for f in (curtain, curtainb, curtainx, tower, towerx, gate, gatex, arcade, arcadex, truss, flower, roots, rosette, keep, well, wave, seat, bonfire, lean, rubble, steps, oathwin, oathwinb, bigshield, oathsword, oathring, standards,
-                                  bunks, bunksx, armourstand, rack, breakout, torch, mess, highchair, fallen, maptable, archive, brazier, portgate, sentinel, windlass, lantern, hang, floe, snowfield, pennant, crest)}
+                                  bunks, bunksx, armourstand, rack, breakout, torch, mess, highchair, fallen, maptable, archive, brazier, portgate, sentinel, windlass, lantern, hang, floe, floeb, floec, snowfield, snowfieldb, snowfieldc, lane, dado, pennantb, pennant, crest)}
 
 
 def lin(h):

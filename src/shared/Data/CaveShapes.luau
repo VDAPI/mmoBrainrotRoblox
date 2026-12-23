@@ -1186,7 +1186,7 @@ byMap.frostpeak_hold = {
 	materials = { wall = "Slate", floor = "Cobblestone", accent = "Slate", bed = "Salt" },
 	rooms = {
 		room({ role = "gatehouse", decor = "fortress", plan = "rect", hx = 36, hz = 30, ceil = "vault", h = 30 }),
-		room({ role = "breach", decor = "fortress", plan = "rect", hx = 52, hz = 50, ceil = "vault", h = 42 }),
+		room({ role = "breach", decor = "fortress", plan = "rect", hx = 52, hz = 50, ceil = "vault", h = 52 }),
 		room({ role = "courtyard", decor = "crystal", plan = "octagon", h = 56, floor = "Pavement" }),
 		room({
 			role = "chapel",
@@ -1245,13 +1245,13 @@ byMap.frostpeak_hold = {
 		-- R04 (last, the number of a feature seeds its noise): the glacier behind the broken walls. The giants' wave, the
 		-- swallowed keep of the courtyard, the shield wall and the sword in the chapel, the breach of the barracks, the
 		-- Wall of the Fallen (south wall of the commandery), the giants' camp
-		{ kind = "niche", x = -51, z = 103, r = 34, h = 42, plan = "rect", hx = 31, hz = 14, rot = 45, ceil = "vault" },
+		{ kind = "niche", x = -51, z = 103, r = 34, h = 50, plan = "rect", hx = 31, hz = 14, rot = 45, ceil = "vault" },
 		{ kind = "niche", x = 48, z = -46, r = 26, h = 48, plan = "rect", hx = 24, hz = 14, rot = -45, ceil = "vault" },
 		{ kind = "niche", x = 177, z = -26, r = 42, h = 40, plan = "rect", hx = 10, hz = 42, ceil = "vault" },
 		{ kind = "niche", x = 130, z = -84, r = 22, h = 34, plan = "rect", hx = 20, hz = 8, ceil = "vault" },
 		{ kind = "niche", x = -110, z = -115, r = 22, h = 30, plan = "rect", hx = 21, hz = 10, ceil = "vault" },
 		{ kind = "niche", x = 158, z = 146, r = 32, h = 34, plan = "rect", hx = 31, hz = 10, dy = 2, ceil = "vault" },
-		{ kind = "niche", x = -101, z = 114, r = 21, h = 26, plan = "rect", hx = 21, hz = 10, ceil = "vault" },
+		{ kind = "niche", x = -105, z = 114, r = 26, h = 28, plan = "rect", hx = 23, hz = 12, rot = 9, ceil = "vault" },
 	},
 }
 

@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 pi = math.pi
 C = {  # colour: hex, Roblox material, glow (Neon; .5 in the preview = the plain colour)
     'slate': ('#515B6B', 'Slate'), 'trim': ('#7D8899', 'Slate'), 'dark': ('#2C333F', 'Slate'), 'void': ('#0F1626', 'Slate'),
-    'silver': ('#A9B8CC', 'Metal'), 'steel': ('#5F6E86', 'Metal'), 'iron': ('#485468', 'Metal'), 'cloth': ('#263C78', 'Fabric'), 'cloth2': ('#1B2A56', 'Fabric'),
+    'silver': ('#A9B8CC', 'Metal'), 'steel': ('#5F6E86', 'Metal'), 'iron': ('#485468', 'Metal'), 'cloth': ('#263C78', 'Fabric'), 'cloth2': ('#1B2A56', 'Fabric'), 'cloth3': ('#121C3B', 'Fabric'),
     'wood': ('#5C4A3E', 'Wood'), 'timber': ('#7B6350', 'Wood'), 'hide': ('#7D6552', 'Fabric'), 'fur': ('#A8937C', 'Fabric'), 'paper': ('#B9A67E', 'Fabric'),
     'deep': ('#12294A', 'Ice'), 'ice1': ('#1E4E74', 'Ice'), 'ice2': ('#2F7E9E', 'Ice'), 'ice3': ('#63B4C9', 'Ice'), 'snow': ('#A3B6CC', 'Snow'),
     'vio': ('#46489C', 'Ice'), 'lil': ('#7F7CCB', 'Ice'), 'pane': ('#4FA3C0', 'Glass', None, .14),
@@ -222,7 +222,7 @@ def heater(M, s, face='cloth', rim='silver', th=.12):
     add(face, V[2 * n:], [(i, (i + 1) % n, n) for i in range(n)], M, open_=(0, -1, 0))
 
 
-def knight(M, p, body='trim', plate_='trim', cloth='slate', dark='dark', cloak=True, visor=True):
+def knight(M, p, body='trim', plate_='trim', cloth='slate', dark='dark', cloak=True, visor=True, bigvisor=False):
     """a knight 10 high (scale by M). p: lean (rx, ry, rz of the torso), hip z, legs [(knee, foot)], arms [(elbow, hand)] left (-x), right; head (rx, rz)"""
     hz = p.get('hip', 4.9); T = M @ at(*p.get('at', (0, 0)), hz, *[p.get('lean', (0, 0, 0))[i] for i in (2, 0, 1)])
     for k, leg in zip((-1, 1), p['legs']):
@@ -237,7 +237,7 @@ def knight(M, p, body='trim', plate_='trim', cloth='slate', dark='dark', cloak=T
         S = T @ Vector((k * 1.42, 0, 2.7)); S = M.inverted() @ S; e, h = Vector(arm[0]), Vector(arm[1])
         tube(body, [S, S.lerp(e, .5), e], [.46, .44, .36], 6, M); tube(plate_, [e, e.lerp(h, .35), h], [.4, .42, .26], 6, M); rock(plate_, h, (.32, .32, .34), 5, 8, M)
         d = (e - S).normalized(); rock(plate_, S + Vector((k * .1, 0, .12)) + d * .1, (.78, .74, .62), 9 + sh, 10, M)
-    H = T @ at(0, -.12, 3.5, rx=p.get('head', (0, 0))[0], rz=p.get('head', (0, 0))[1])
+    H = T @ at(0, -.12, 3.5, rx=p.get('head', (0, 0))[0], rz=p.get('head', (0, 0))[1], s=1.22 if bigvisor else 1)
     if visor:
         loft(plate_, [(0, 0, .04, .5, .52), (.5, 0, 0, .62, .68), (1.15, 0, .02, .6, .68), (1.62, 0, .1, .36, .42), (1.95, 0, .16, .06, .06)], 8, H)
         hull(plate_, [(-.5, -.36, 1.0), (.5, -.36, 1.0), (0, -.98, .62), (0, -.78, 1.02), (-.44, -.4, .2), (.44, -.4, .2), (0, -.62, .1)], H); box(dark, (0, -.66, .98), (.86, .5, .1), H)

@@ -3,7 +3,7 @@ import json, math, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, CE = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
-FINE = {'pennant', 'crest', 'armourstand', 'windlass', 'snowfield', 'steps', 'rosette', 'oathring', 'floe', 'hang', 'rubble', 'mess', 'rack', 'well'}  # low graphics leave them out (never a model with lights)
+FINE = {'pennant', 'crest', 'armourstand', 'windlass', 'snowfield', 'steps', 'rosette', 'oathring', 'floe', 'hang', 'rubble', 'mess', 'rack', 'well', 'floeb', 'floec', 'snowfieldb', 'snowfieldc', 'lane', 'pennantb'}  # low graphics leave them out (never a model with lights)
 TEAL, VIOLET, COLD, BLUE, WARM, FIRE = '#4CB2E6', '#8C78FF', '#B4CCF0', '#6A96FF', '#FFB35C', '#FF8A3A'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x, N = smallest z)
@@ -43,51 +43,49 @@ def light(x, y, z, c, r, b):
 
 
 # 1 the Gate under the Ice ------------------------------------------------------------------------------------------
-put('portgate', -295, 0, W)
+put('portgate', -289, 0, W, 1, [((0, 1.0, 12), COLD, 32, 2.0)])
 put('curtainx', -252, -36, N, [1.0, 1, 1.05], [((0, -9, 9), TEAL, 34, 2.4)]); put('sentinel', -221, -33, N - 12, 1.1); put('sentinel', -282, -33, N + 24, 1.0)
 put('curtain', -203.5, -14, E, [.8, 1, 1.05]); put('curtainb', -256, 36.5, S, [1, 1, 1.05]); put('windlass', -284, 33, S + 20)
-put('lantern', -228, 32, S, 1.1, [((1.8, -1, 7), WARM, 32, 2.0)])
-ring('crest', 1, 33.6, 56); put('truss', -264, 0, 90, [.8, 1, .97]); put('truss', -232, 0, 90, [.8, 1, .97]); put('floe', -250, -20, 10, [1.2, .7, 1]); hang(-272, -26, .8); hang(-214, 14, .7, 50)
-light(-276, 13, 2, COLD, 38, 2.4)
+put('lantern', -280, 21.5, S + 30, 1.1, [((1.8, -1, 7), WARM, 34, 2.4)])
+ring('crest', 1, 33.6, 56); put('truss', -268, 0, 90, [.8, 1, .97]); put('truss', -236, 0, 90, [.8, 1, .97]); hang(-272, -26, .8); hang(-214, 14, .7, 50)
 
 # 2 the Giants' Breach ----------------------------------------------------------------------------------------------
-ring('wave', 2, 45, 78, s=[1.05, 1, 1.12], lights=[((16, -5, 5), TEAL, 26, 1.6), ((0, -38, 24), COLD, 40, 3.0)])
-put('bonfire', -126, 151, S, .95, [((0, -3, 7), FIRE, 40, 3.6)]); ring('lean', 2, 161, 63, turn=8, s=.9); ring('seat', 2, 131, 77, turn=-4, s=1.1)
-put('curtain', -174, 18.5, N, [1, 1, 1.1]); put('curtainb', -88, 18.5, N, [1.0, 1, 1.1]); put('curtainx', -57.8, 82, E, [1.0, 1, 1.12]); put('curtainb', -192.5, 77, W, [1.0, 1, 1.12]); light(-158, 11, 132, FIRE, 38, 2.6)
-for x, z, t in ((-100, 118, 40), (-86, 104, 160)): put('steps', x, z, t)
-put('rubble', -157, 160, S, 1.0); ring('rubble', 2, 153, 67, turn=0); hang(-150, 40, 1.2); hang(-92, 60, 1.0, 70)
+ring('wave', 2, 45, 83, lights=[((-8, -10, 13), TEAL, 38, 4.0), ((-6, -44, 30), COLD, 40, 3.2)])
+put('bonfire', -128, 150, S, .95, [((0, -3, 7), FIRE, 40, 3.6)]); put('lean', -163.5, 157.5, S - 6, .97); put('seat', -185, 125, W + 8, 1.05)
+put('curtain', -174, 18.5, N, [1, 1, 1.1]); put('curtain', -88, 18.5, N, [1.0, 1, 1.1]); put('curtainx', -57.8, 70, E, [.76, 1, 1.12]); put('curtainb', -192.5, 73, W, [.95, 1, 1.12]); light(-158, 11, 132, FIRE, 38, 2.6)
+hang(-150, 40, 1.2); hang(-92, 60, 1.0, 70)
 
 # 3 the Courtyard under the Glacier ---------------------------------------------------------------------------------
 X, Z = R[3]['x'], R[3]['z']
-put('flower', X, Z, 20, 1, [((0, 0, 13), TEAL, 40, 3.0), ((0, -30, 26), COLD, 40, 2.6)]); put('roots', X, Z, 0); put('rosette', X, Z, 0)
+put('flower', X, Z, -56, .88, [((0, 0, 38), TEAL, 36, 3.0), ((0, -33, 36), '#7ED4F2', 40, 5.0)], y=2); put('roots', X, Z, 0); put('rosette', X, Z, 0)
 ring('keep', 3, 315, 74, lights=[((-14, -24, 14), TEAL, 40, 2.2), ((8, -16, 32), COLD, 40, 2.8)])
 for b, k, g, w in ((0, 16.8, 'arcade', .88), (45, -14, 'arcade', 1), (45, 14, 'arcadex', 1), (90, -17.6, 'arcade', .8), (90, 7.2, 'arcade', 1), (135, -12.4, 'arcadex', .8), (180, -11, 'arcade', 1), (225, 8.5, 'arcade', .8), (270, -10, 'arcade', 1), (270, 16.6, 'arcadex', 1)):  # (gaps for the ore)
     ring(g, 3, b, 60.5, k, s=[w, 1, 1])
 ring('lantern', 3, 45, 60, -9.5, s=1.0); OUT[-1]['lod'] = 'fine'; light(X + 38.5, 7, Z + 47, WARM, 30, 2.6)
 ring('well', 3, 180, 63, 14)
 for b, k, w in ((0, 16.8, .88), (45, -14, 1), (180, -11, 1), (270, -10, 1)):
-    ring('pennant', 3, b, 60.5, k + 4.5 * w)
+    ring('pennant' if b in (0, 180) else 'pennantb', 3, b, 60.5, k + 4.5 * w)
 
 # 4 the hall of oaths -----------------------------------------------------------------------------------------------
 put('bigshield', 236.5, -35, E, 1.25, [((0, -13, 22), COLD, 34, 2.4)]); put('oathwin', 236.5, -72, E, 1.25, [((0, -9, 17), VIOLET, 34, 4.2)]); put('oathwinb', 236.5, 2, E, 1.25, [((0, -9, 14), TEAL, 32, 3.0)])
 put('oathsword', 175, -114, N, 1.1, [((-4, -14, 16), COLD, 38, 2.6)]); put('oathring', R[4]['x'], R[4]['z'], 0)
-put('tower', 125, -98, W, 1.0); put('curtainb', 117.5, -66, W, [.9, 1, 1.15]); put('curtain', 146, 39, S, [1.0, 1, 1.2]); put('standards', 119, 18, W, 1.0); put('towerx', 227, 34, S + 40, .95); put('standards', 219, -107, N, 1.0)
+put('tower', 125, -98, W, 1.0); put('curtainb', 117.5, -66, W, [.9, 1, 1.15]); put('curtain', 146, 39, S, [1.0, 1, 1.2]); put('dado', 117.5, 18, W, [.8, 1, 1.1]); put('towerx', 227, 34, S + 40, .95); put('standards', 219, -107, N, 1.0)
 for x, z in ((160, 8), (196, -72)): hang(x, z, .9, x)
 ring('brazier', 4, 222, 66, s=1.0, lights=[((0, -1, 9), BLUE, 32, 2.4)])
 
 # 5 the Barracks ----------------------------------------------------------------------------------------------------
-put('breakout', -148.5, -157.5, N, 1, [((0, -2, 15), TEAL, 38, 2.2)]); put('torch', -119, -146.5, N, 1.0, [((2, -3, 13), WARM, 38, 3.0)])
-put('bunks', -208, -104, W); put('bunks', -208, -76, W); put('bunksx', -208, -48, W); put('bunksx', -89.5, -128, E, fine=True); put('rack', -83.5, -86, E)
+put('breakout', -148.5, -157.5, N, 1, [((0, -3, 13), TEAL, 40, 3.2)]); put('torch', -119, -146.5, N, 1.0, [((2, -3, 13), WARM, 38, 3.0)])
+put('bunks', -205.2, -104, W + 3); put('bunks', -204.6, -75, W - 3); put('bunksx', -198.5, -45.5, W - 16); put('bunksx', -94.5, -126, E + 8, fine=True); put('rack', -83.5, -86, E)
 for i, x in enumerate((-206, -198.5, -191)): put('armourstand', x, -147, N + (i - 1) * 9, 1.1, fine=i == 1)
 put('curtain', -183, -28, S, [1.05, 1, 1.05]); put('curtainx', -102, -28, S, [.95, 1, 1.05]); put('mess', -198, -133, N + 48); put('standards', -197, -152, N, [1, 1, 1.1]); put('standards', -98, -151.5, N, [1, 1, 1.1])
-for x in (-184, -112): put('truss', x, R[5]['z'], 90, [1.3, 1.1, 1.08])
+for x in (-182, -114): put('truss', x, R[5]['z'], 90, [1.3, 1.1, 1.08])
 for x, z, t in ((-143, -134, 6), (-150, -108, 170)): put('steps', x, z, t)
 light(-190, 20, -96, COLD, 40, 1.8); hang(-150, -60, .8)
 
 # 6 the Commander's Hall --------------------------------------------------------------------------------------------
-put('fallen', 213, 197, S, 1, [((8, 6.5, 19), TEAL, 34, 3.6), ((0, -22, 24), COLD, 40, 1.8)], y=2)
-put('highchair', 281.5, 129, E, 1.35, [((-4, -14, 16), COLD, 38, 2.8)], y=2.6); ring('maptable', 6, 44, 70, y=2, s=1.15, lights=[((6, -2, 9), WARM, 32, 2.4)]); ring('brazier', 6, 24, 66, y=2, lights=[((0, -1, 9), BLUE, 36, 3.0)])
-put('archive', 141, 128, W, 1.05, y=2); put('curtainb', 141, 163, W, [.9, 1, 1.25], y=2); put('curtain', 247, 73.5, N, [1.05, 1, 1.15], y=2); put('tower', 145, 87, W, 1.0, y=2); put('curtain', 285, 92, E, [.8, 1, 1.25], y=2)
+put('fallen', 213, 197, S, 1, [((-2, 5, 15), TEAL, 34, 3.8), ((0, -22, 24), COLD, 40, 1.8)], y=2)
+put('highchair', 281.5, 129, E, 1.35, [((-4, -14, 16), COLD, 38, 2.8)], y=2.6); ring('maptable', 6, 44, 70, y=2, s=1.15, lights=[((6, -2, 9), WARM, 32, 2.4)]); put('archive', 284.5, 160, E, [.86, 1, 1], y=2); put('dado', 159, 188.5, S, [.72, 1, 1.05], y=2); put('dado', 268, 188.5, S, [.7, 1, 1.05], y=2); ring('brazier', 6, 24, 60, y=2, lights=[((0, -1, 9), BLUE, 36, 3.0)])
+put('archive', 141, 128, W, 1.05, y=2); put('dado', 141, 163, W, [.86, 1, 1.15], y=2); put('curtain', 247, 73.5, N, [1.05, 1, 1.15], y=2); put('tower', 145, 87, W, 1.0, y=2); put('curtain', 285, 92, E, [.8, 1, 1.25], y=2)
 for x in (174,): put('truss', x, R[6]['z'], 90, [1.26, 1.1, 1.14], y=2)
 hang(160, 170, 1.1); put('armourstand', 152, 186, S - 35, 1.2, y=2)
 
@@ -97,11 +95,16 @@ gate('gatex', 2, 5, 70); gate('gate', 5, 2, 66); gate('gate', 4, 6, 79); gate('g
 
 for a, b, d in ((3, 4, 71), (2, 3, 86), (4, 6, 79)):
     gate('crest', a, b, d)
-# blown snow and frozen melt on the floors
-for x, z, t, k in ((-100, 106, 48, 1.1), (-150, 74, 20, .6), (-266, -12, 8, .7), (-150, -124, 84, 1.0), (-112, -62, 60, .55), (50, -46, 42, 1.1), (172, -88, 80, .8), (238, 176, 24, .7)):
-    put('snowfield', x, z, t, [k, k, 1], y=2 if z > 150 and x > 150 else 0)
-for x, z, t, k in ((150, -50, 40, 1.2), (206, -8, 10, 1.1), (190, 150, 60, 1.1), (246, 112, 20, 1.0), (-104, -112, 30, .9), (-166, 104, 15, 1.0), (-22, 24, 60, 1.0)):
-    put('floe', x, z, t, [k, k, 1], y=2 if z > 100 and x > 150 else 0)
+# paved ways from the thresholds, drifts at the feet of the walls, frozen melt that ran out from under them
+for x, z, t, k in ((-141.6, -58, 4, 1.05), (-146.2, -108.5, 4, 1.07), (-262, 0, 90, 1), (203, 98, 13, 1), (131, -27.5, 80, .62)):
+    put('lane', x, z, t, [1, k, 1], y=2 if x > 200 else 0)
+for g, x, z, t, k in (('b', -252, -33, N, .72), ('', -254, 33.5, S, .8), ('', -174, 21.5, N, .8), ('b', -88, 21.5, N, .7), ('c', -61, 78, E, .8), ('b', 146, 36, S, .7), ('c', 158, -108, N, .9), ('', -186, -31, S, .8), ('c', -101, -31.5, S, 1.0),
+                      ('c', 145, 107, W, .9), ('', 250, 77, N, .8), ('c', 281, 111, E, .8)):
+    put('snowfield' + g, x, z, t, [k, 1, 1], y=2 if z > 70 and x > 130 else 0)
+for b_, d_, k in ((180, 61, .42), (90, 61, .6), (52, 60, .4)):
+    ring('snowfieldb', 3, b_, d_, s=[k, .8, 1])
+for g, x, z, t, k in (('b', -246, -21, 8, 1.0), ('c', 141, -62, 40, 1.2), ('b', 212, 14, 60, 1.0), ('', 168, 158, 60, 1.1), ('c', 256, 96, 20, 1.0), ('', -104, -106, 30, .9), ('b', -108, 108, -40, 1.1), ('c', 40, -46, 60, 1.2)):
+    put('floe' + g, x, z, t, [k, k, 1], y=2 if z > 90 and x > 150 else 0)
 
 json.dump(OUT, open(os.path.join(HERE, 'place.json'), 'w'), indent=0)
 per, mesh, fine = {}, 0, 0
