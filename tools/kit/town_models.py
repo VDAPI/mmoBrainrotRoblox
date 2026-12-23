@@ -69,6 +69,8 @@ R21 C (2026-12-23): `city_fame_03`, `city_planter_a_03`, `city_planter_b_03` = a
 R22 A (2026-12-23): `city_cliff_a/b/c_01`, `city_cliff_post_01` = art/zespol/miasto/skala-zamkowa/v3_<...>.glb (kit).
 R22 B (2026-12-23): the gardens' six = art/zespol/miasto/ogrody-zamkowe/v3_<...>.glb (kit).
 R22 C (2026-12-23): `city_barn_01`, `city_forgewheel_01`, `city_alchemy_cauldron_01` = art/zespol/miasto/gospodarstwo/v3_<...>.glb (kit).
+R23 (2026-12-23): the yards' eleven = art/zespol/miasto/podworka/v3_<...>.glb, the flowers, boulders, reeds and lilies =
+art/zespol/miasto/kwiaty-glazy/v3_<...>.glb (kit; KIT below).
 """
 import math
 import os
@@ -168,14 +170,20 @@ def split(ob, keep, prefix, suffix_name):
     ob2.name = me2.name = '%sdach_%s__%s' % (prefix, part[len(prefix):], mat)
 
 
+# miasto R23: models thinner than the 1-stud marker cube: a cube that stays inside their box (side, height of its middle),
+# so the box is the model's own and Util/KitAssets drops the cube from every placed copy
+MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2)}
+
+
 def export(objs, name, path):
+    side, mid = MARKER.get(name, (1.0, 0.5))
     cube = bpy.data.meshes.new(name + '__ref')
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.create_cube(bm, size=side)
     bm.to_mesh(cube)
     bm.free()
     marker = bpy.data.objects.new(name + '__ref', cube)
-    marker.location = (0, 0, 0.5)
+    marker.location = (0, 0, mid)
     bpy.context.scene.collection.objects.link(marker)
     bpy.ops.object.select_all(action='DESELECT')
     for o in list(objs) + [marker]:
@@ -1707,6 +1715,18 @@ KIT = {
     # miasto R14 (2026-12-22, owner 100/100): the carved signs on the ridges of four market stalls (art miasto.szyldy v3,
     # one root empty per file, its pivot the ridge's apex; Data/Kit "prop:stallSign<Kind>")
     **{'city_stallsign_%s_01' % k: 'szyldy v3_%s.glb' % k for k in ('purse', 'backpack', 'barber', 'fish')},
+    # miasto R23 (2026-12-23): the yards' fences, cart, woodpile, haystack and the service signpost (World/Prefabs)
+    **{'city_%s' % k: 'podworka v3_%s.glb' % pl
+       for k, pl in (('fencerail_04', 'plot_zerdzie_a'), ('fencerail_04b', 'plot_zerdzie_b'),
+                     ('fencepicket_04', 'plot_deski_a'), ('fencepicket_04b', 'plot_deski_b'),
+                     ('fencewattle_04', 'plot_wiklina_a'), ('fencewattle_04b', 'plot_wiklina_b'),
+                     ('fencepost_04', 'slupek'), ('cart_04', 'woz'), ('woodpile_04', 'drewno'),
+                     ('haystack_04', 'stog'), ('signpost_04', 'drogowskaz'))},
+    # miasto R23 (2026-12-23): the meadow flowers, the pond's boulders, reeds and lilies
+    **{'city_%s_01' % k: 'kwiaty-glazy v3_%s.glb' % pl
+       for k, pl in (('flowers_white', 'biale'), ('flowers_yellow', 'zolte'), ('flowers_violet', 'fiolet'),
+                     ('flowers_poppy', 'maki'), ('grass_ears', 'klosy'), ('boulder_a', 'glaz_a'),
+                     ('boulder_b', 'glaz_b'), ('boulder_c', 'glaz_c'), ('reeds', 'trzciny'), ('lilies', 'lilie'))},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
