@@ -1,20 +1,18 @@
 --!strict
--- Character creator. Start-R02 "kreator" (audit start-R01, owner 2026-12-15) rebuilt it as one screen with nothing of
--- the page scrolling (Logic/WorldLayout.characterSelect `creator`):
---   * PC / tablet: the four class portraits on the left (no veil over them; a line of how the class plays, the full
---     description and statistics behind the (i)), the class scene in the middle (ClassScene: the hero with the
---     starting weapon, breathing, "▶ Show attack") with a strip under it: one sentence of how it plays and three bars
---     (damage, survival, difficulty, Data/ClassIntro), the look panel on the right (Components/LookPicker on wood,
---     scrolling inside), the footer row under all three;
---   * phone (landscape): the scene pinned on the left at full height, on the right the class icons (the class's name,
---     its (i) with the sentence and the bars, "Back") over the look panel, the footer row under the panel.
--- The footer: the field's name and its status (checking, free, the error) over the name field, 🎲 (a free name rolled
--- by the server, CharacterService "SuggestName"), "Back" (PC) and "Create and play" (the new character enters the
--- world at once: props.OnCreated). Over the scene "Game outfit | My avatar" (owner 2026-12-11's switch, the account's
--- setting robloxAvatar; the scene shows the avatar as the server dresses it). Each class starts in its own look
--- (Data/ClassIntro.look; a look the player has not touched follows the class picked), "Default" in the picker brings
--- it back. A paid look choice at "Create" asks "Remove the paid options and create?" [Yes] [Buy] (Buy shows the
--- choice's tab, where the picker's buy row is).
+-- "Nowy bohater": the character creator (2026-12-23, docs/zespol/kreator/okno/OKNO.md, accepted by the owner). A
+-- wooden window with two boards, the same on PC, a tablet and a phone (only tighter there; owner 2026-12-23); every
+-- part stands where Logic/LookLayout puts it.
+--   * the left board: the four classes (a picture and a name; a phone shows the picked one's name over the figure),
+--     their (i) with how the class plays, its three bars and the description; "Strój gry | Mój awatar" (owner
+--     2026-12-11's switch, the account's setting robloxAvatar); the hero with the class's starting weapon
+--     (Components/LookPreview) with "Losuj", "Cofnij", the attack and the half turn over it;
+--   * the right board: the face, the hair, the beard, the extras and the body (Components/LookPicker);
+--   * the wood under them: the name with its status inside the field (checking, free, the error), the dice (a free
+--     name rolled by the server, CharacterService "SuggestName") and "Utwórz i graj" (the new character enters the
+--     world at once: props.OnCreated). "‹ Wróć" stands in the title band.
+-- Each class starts in its own look (Data/ClassIntro.look; a look the player has not touched follows the class
+-- picked). A paid look choice at "Utwórz i graj" asks "Remove the paid options and create?" [Yes] [Buy] (Buy shows
+-- the choice's tab, where its price stands).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,38 +23,39 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ClassIntro = require(ReplicatedStorage.Shared.Data.ClassIntro)
 local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
-local ClassScene = require(script.Parent.ClassScene)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
+local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookPicker = require(script.Parent.Parent.Parent.Components.LookPicker)
+local LookPreview = require(script.Parent.Parent.Parent.Components.LookPreview)
 local NameRules = require(ReplicatedStorage.Shared.Logic.NameRules)
 local Net = require(ReplicatedStorage.Shared.Net)
+local RectPlace = require(script.Parent.Parent.Parent.RectPlace)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
+local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
-local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
+local Window = require(script.Parent.Parent.Parent.Components.Window)
 local Wood = require(script.Parent.Parent.Parent.Wood)
-local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
-type Rect = WorldLayout.Rect
+type Rect = LookLayout.Rect
 
 export type Props = {
 	Slot: number,
 	-- after a successful creation: the new character's name (the screen enters the world with it)
 	OnCreated: (name: string) -> (),
 	OnBack: () -> (),
-	-- the screen's layout (its `creator` part)
-	Layout: Fusion.UsedAs<WorldLayout.CharacterSelect>,
 	ShowModal: (spec: any) -> (),
 	Preview: ((model: Model, skillId: string) -> ())?,
 }
@@ -64,27 +63,11 @@ export type Props = {
 local CHECK_DELAY = 0.45
 local AVATAR_FOLDER = "VaelCreatorAvatars" -- CharacterService's figures of the players' own avatars
 local AVATAR_WAIT = 10 -- seconds the figure may take to replicate after the server built it
-local TOGGLE = Vector2.new(130, 36) -- one half of "Game outfit | My avatar"
-local SEGMENTS = ClassIntro.BAR_MAX
+local EMBLEM, EMBLEM_COMPACT = 40, 42
+local SWITCH, SWITCH_ON = 36, 30 -- the drawn switch and its lit half; the target is the layout's `hit`
 
 -- Name error messages carry the configured limits.
 local NAME_ARGS = { min = Config.CharacterName.MinLength, max = Config.CharacterName.MaxLength }
-
--- The picker's tab of a look field (P7: "Buy" opens the tab of the paid choice).
-local TAB_OF: { [string]: string } = {
-	face = "face",
-	eyes = "face",
-	brows = "face",
-	beard = "face",
-	detail = "face",
-	hair = "hair",
-	hairColor = "hair",
-	skin = "body",
-	build = "body",
-	body = "body",
-	paint = "paint",
-	paintColor = "paint",
-}
 
 -- P9: the class's starting look (Data/ClassIntro over ClassLooks.DEFAULT_LOOK); a hairstyle the place cannot show
 -- falls back to the default one.
@@ -111,31 +94,16 @@ local function sameLook(a: any, b: any): boolean
 	return true
 end
 
-local function size(rect: Rect): UDim2
-	return UDim2.fromOffset(rect.right - rect.left, rect.bottom - rect.top)
-end
-
-local function at(rect: Rect): UDim2
-	return UDim2.fromOffset(rect.left, rect.top)
-end
-
--- "■■■□□" for the (i) on a phone
+-- "■■■□□"
 local function barText(value: number): string
-	return string.rep("■", value) .. string.rep("□", SEGMENTS - value)
+	return string.rep("■", value) .. string.rep("□", ClassIntro.BAR_MAX - value)
 end
 
-local function difficultyKey(value: number): string
-	if value <= 2 then
-		return "charSelect.create.difficulty.easy"
-	end
-	return if value == 3 then "charSelect.create.difficulty.medium" else "charSelect.create.difficulty.hard"
-end
-
--- The (i) of a class: how it plays, the three bars (on a phone; PC shows them under the scene) and the description.
-local function infoText(use: Fusion.Use, class: Classes.ClassDef, bars: boolean): string
+-- The (i) beside the classes: how the picked one plays, the three bars and the description.
+local function infoText(use: Fusion.Use, class: Classes.ClassDef): string
 	local lines = { Text.get(use, `class.{class.id}.play`) }
 	local intro = ClassIntro.get(class.id)
-	if bars and intro then
+	if intro then
 		for _, bar in ClassIntro.BARS do
 			local value = (intro.bars :: any)[bar] :: number
 			table.insert(lines, `{Text.get(use, `charSelect.create.bar.{bar}`)} {barText(value)}`)
@@ -145,34 +113,36 @@ local function infoText(use: Fusion.Use, class: Classes.ClassDef, bars: boolean)
 	return table.concat(lines, "\n")
 end
 
--- PC: one class portrait (the picture whole, a shade only under the texts at its bottom).
-local function classCard(
+local function classButton(
 	scope: Scope,
 	class: Classes.ClassDef,
 	index: number,
 	selected: Fusion.Value<string>,
-	height: Fusion.Computed<number>,
-	gap: Fusion.Computed<number>
+	layout: Fusion.StateObject<LookLayout.Window>
 ): Instance
 	local isSelected = scope:Computed(function(use): boolean
 		return use(selected) == class.id
 	end)
 	local hovered = scope:Value(false)
-	local color = Theme.tint(class.color)
-	local portrait = UiArt.classPortrait(class.id)
-	UiArtState.ensureKey(portrait)
-	return scope:New("TextButton")({
+	local named = scope:Computed(function(use): boolean
+		return use(layout).classNames
+	end)
+	local at, extent = RectPlace.new(scope, function(use): Rect
+		return use(layout).classes[index]
+	end)
+	local button = scope:New("TextButton")({
 		Name = class.id,
-		Position = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(0, (index - 1) * (use(height) + use(gap)))
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, 0, 0, use(height))
-		end),
+		Position = at,
+		Size = extent,
 		AutoButtonColor = false,
 		Text = "",
-		BackgroundColor3 = Theme.mix(Theme.Iron.Sunken, color, 0.45),
-		ClipsDescendants = true,
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			if use(isSelected) then
+				return Theme.mix(Theme.Paper.Raised, Theme.Paper.Border, 0.3)
+			end
+			return if use(hovered) then Theme.Paper.Raised else Theme.Paper.Surface
+		end),
+		ZIndex = 3,
 		[OnEvent("MouseEnter")] = function()
 			hovered:set(true)
 		end,
@@ -184,255 +154,163 @@ local function classCard(
 			selected:set(class.id)
 		end,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = scope:Computed(function(use): number
-					return if use(isSelected) then Theme.Stroke.Thick + 1 else Theme.Stroke.Normal
-				end),
+				Thickness = Theme.Stroke.Thin,
 				Color = scope:Computed(function(use): Color3
-					if use(isSelected) then
-						return Theme.Brass.Bright
-					end
-					return if use(hovered) then Theme.Brass.Frame else Theme.Wood.Edge
+					return if use(isSelected) then Theme.Accent.Top else Theme.Paper.Rule
 				end),
 			}),
-			ArtIcon.Image(scope, {
-				Name = "Portrait",
-				Key = portrait,
-				ScaleType = Enum.ScaleType.Crop,
-				Corner = Theme.Corner.Medium, -- P1: no veil, the picked one shows by its frame
-			}),
-			-- the emblem when the portrait is missing
+			Wood.stoneLight(scope),
 			ArtIcon(scope, {
-				Name = "Emblem",
 				Key = UiArt.classEmblem(class.id),
 				Glyph = class.icon,
 				GlyphColor = Theme.readable(class.color, "iron"),
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 8),
-				Size = UDim2.fromOffset(44, 44),
-				Visible = scope:Computed(function(use): boolean
-					return not UiArtState.ready(use, use(portrait))
+				Position = UDim2.new(0.5, 0, 0, 5),
+				Size = scope:Computed(function(use): UDim2
+					local side = if use(named) then EMBLEM else EMBLEM_COMPACT
+					return UDim2.fromOffset(side, side)
 				end),
-				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
-			}),
-			-- the shade under the texts only (the picture stays clear above it)
-			scope:New("Frame")({
-				Name = "TextShade",
-				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.fromScale(0, 1),
-				Size = UDim2.new(1, 0, 0, 64),
-				BackgroundColor3 = Theme.Shade,
-				BorderSizePixel = 0,
-				[Children] = {
-					scope:New("UIGradient")({
-						Rotation = 90,
-						Transparency = NumberSequence.new({
-							NumberSequenceKeypoint.new(0, 1),
-							NumberSequenceKeypoint.new(0.45, 0.35),
-							NumberSequenceKeypoint.new(1, 0.15),
-						}),
-					}),
-				},
-			}),
+				Transparency = scope:Computed(function(use): number
+					return if use(isSelected) or use(hovered) then 0 else 0.35
+				end),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
+			}) :: any,
 			scope:New("TextLabel")({
 				Name = "ClassName",
 				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 12, 1, -26),
-				Size = UDim2.new(1, -24, 0, 28),
+				Position = UDim2.new(0, 2, 1, -4),
+				Size = UDim2.new(1, -4, 0, 20),
 				BackgroundTransparency = 1,
+				Visible = named,
 				Text = Text.T(scope, class.nameKey),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large + 2,
-				TextColor3 = Theme.Brass.Bright,
-				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = 0.4,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
-			scope:New("TextLabel")({
-				Name = "Short",
-				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 12, 1, -6),
-				Size = UDim2.new(1, -24, 0, 20),
-				BackgroundTransparency = 1,
-				Text = Text.T(scope, `class.{class.id}.short`),
-				FontFace = Theme.Fonts.BodyMedium,
+				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Text,
-				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = 0.5,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(isSelected) then Theme.Paper.Heading else Theme.Paper.TextMuted
+				end),
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
-			InfoTip.new(scope, {
-				Name = "Info",
-				Surface = "iron",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, -8, 0, 8),
-				Title = Text.T(scope, class.nameKey),
-				Text = scope:Computed(function(use): string
-					return infoText(use, class, false)
-				end),
-			}),
-		},
-	})
-end
-
--- Phone: one class icon in the row over the panel.
-local function classIcon(scope: Scope, class: Classes.ClassDef, index: number, selected: Fusion.Value<string>): Instance
-	local isSelected = scope:Computed(function(use): boolean
-		return use(selected) == class.id
-	end)
-	local icon = WorldLayout.CREATOR.classIcon
-	return scope:New("TextButton")({
-		Name = class.id,
-		LayoutOrder = index,
-		Size = UDim2.fromOffset(icon, icon),
-		AutoButtonColor = false,
-		Text = "",
-		BackgroundColor3 = Theme.mix(Theme.Iron.Sunken, Theme.tint(class.color), 0.35),
-		[OnEvent("Activated")] = function()
-			Sounds.play("click")
-			selected:set(class.id)
-		end,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = scope:Computed(function(use): number
-					return if use(isSelected) then Theme.Stroke.Thick else Theme.Stroke.Thin
-				end),
-				Color = scope:Computed(function(use): Color3
-					return if use(isSelected) then Theme.Brass.Bright else Theme.Wood.Edge
-				end),
-			}),
-			ArtIcon(scope, {
-				Key = UiArt.classEmblem(class.id),
-				Glyph = class.icon,
-				GlyphColor = Theme.readable(class.color, "iron"),
-				ImageScale = 0.8,
-				Size = UDim2.fromScale(1, 1),
-				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
-			}),
-		},
-	})
-end
-
--- PC: the strip under the scene: how the class plays and its three bars.
-local function infoStrip(scope: Scope, selected: Fusion.Value<string>): { Instance }
-	local intro = scope:Computed(function(use): ClassIntro.Intro?
-		return ClassIntro.get(use(selected))
-	end)
-	local rows: { Instance } = {
-		scope:New("UIListLayout")({
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 4),
-		}),
-		scope:New("UIPadding")({
-			PaddingTop = UDim.new(0, 8),
-			PaddingBottom = UDim.new(0, 8),
-			PaddingLeft = UDim.new(0, 14),
-			PaddingRight = UDim.new(0, 14),
-		}),
-		scope:New("TextLabel")({
-			Name = "Play",
-			LayoutOrder = 0,
-			Size = UDim2.new(1, 0, 0, 24),
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				return `„{Text.get(use, `class.{use(selected)}.play`)}”`
-			end),
-			FontFace = Theme.Fonts.BodyMedium,
-			TextSize = Theme.TextSize.Body,
-			TextColor3 = Theme.Paper.Heading,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-		}),
-	}
-	for i, bar in ClassIntro.BARS do
-		local value = scope:Computed(function(use): number
-			local it = use(intro)
-			return if it then (it.bars :: any)[bar] else 0
-		end)
-		local segments: { Instance } = {
-			scope:New("UIListLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0, 4),
-			}),
-		}
-		for n = 1, SEGMENTS do
-			table.insert(
-				segments,
-				scope:New("Frame")({
-					Name = `Segment{n}`,
-					LayoutOrder = n,
-					Size = UDim2.fromOffset(34, 12),
-					BorderSizePixel = 0,
-					BackgroundColor3 = scope:Computed(function(use): Color3
-						return if use(value) >= n then Theme.Brass.Bright else Theme.Paper.Rule
-					end),
-					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
-				})
-			)
-		end
-		if bar == "difficulty" then
-			table.insert(
-				segments,
-				scope:New("TextLabel")({
-					Name = "Word",
-					LayoutOrder = SEGMENTS + 1,
-					Size = UDim2.fromOffset(90, 22),
-					BackgroundTransparency = 1,
-					Text = scope:Computed(function(use): string
-						return "  " .. Text.get(use, difficultyKey(use(value)))
-					end),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				})
-			)
-		end
-		table.insert(
-			rows,
+			-- the picked one's amber edge
 			scope:New("Frame")({
-				Name = bar,
-				LayoutOrder = i,
-				Size = UDim2.new(1, 0, 0, 22),
+				Name = "Mark",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = UDim2.new(1, 0, 0, 3),
+				BackgroundColor3 = Wood.Tokens.Amber,
+				BorderSizePixel = 0,
+				Visible = isSelected,
+				[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 2) }),
+			}),
+		},
+	}) :: GuiObject
+	Tooltip.attach(scope, button, Text.T(scope, class.nameKey))
+	return button
+end
+
+-- "Strój gry | Mój awatar": one pill, a touch target round each half.
+local function avatarSwitch(
+	scope: Scope,
+	layout: Fusion.StateObject<LookLayout.Window>,
+	avatarOn: Fusion.Value<boolean>,
+	set: (on: boolean) -> ()
+): Instance
+	local at, extent = RectPlace.new(scope, function(use): Rect
+		return use(layout).switch :: Rect
+	end)
+	local keys = { "charSelect.create.outfitGame", "charSelect.create.outfitAvatar" }
+	local half = scope:Computed(function(use): number
+		local widest = 0
+		for _, key in keys do
+			local words = Text.get(use, key)
+			widest = math.max(widest, TextMeasure.width(use, words, Theme.Fonts.BodyBold, Theme.TextSize.Small))
+		end
+		return math.min(widest + 38, math.floor(use(extent).X.Offset / 2))
+	end)
+	local halves: { Instance } = {}
+	for i, key in keys do
+		local lit = scope:Computed(function(use): boolean
+			return use(avatarOn) == (i == 2)
+		end)
+		table.insert(
+			halves,
+			scope:New("TextButton")({
+				Name = if i == 1 then "GameOutfit" else "MyAvatar",
+				AnchorPoint = Vector2.new(if i == 1 then 1 else 0, 0),
+				Position = UDim2.fromScale(0.5, 0),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(0, use(half), 1, 0)
+				end),
 				BackgroundTransparency = 1,
+				Text = "",
+				ZIndex = 2,
+				[OnEvent("Activated")] = function()
+					set(i == 2)
+				end,
 				[Children] = {
 					scope:New("TextLabel")({
-						Size = UDim2.new(0, 130, 1, 0),
-						BackgroundTransparency = 1,
-						Text = Text.T(scope, `charSelect.create.bar.{bar}`),
-						FontFace = Theme.Fonts.Body,
+						Name = "Label",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.new(1, -6, 0, SWITCH_ON),
+						BackgroundColor3 = Theme.mix(Theme.Paper.Raised, Theme.Paper.Border, 0.3),
+						BackgroundTransparency = scope:Computed(function(use): number
+							return if use(lit) then 0 else 1
+						end),
+						Text = Text.T(scope, key),
+						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					}),
-					scope:New("Frame")({
-						Position = UDim2.fromOffset(130, 0),
-						Size = UDim2.new(1, -130, 1, 0),
-						BackgroundTransparency = 1,
-						[Children] = segments,
+						TextColor3 = scope:Computed(function(use): Color3
+							return if use(lit) then Theme.Paper.Heading else Theme.Paper.TextMuted
+						end),
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						ZIndex = 2,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+							scope:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								Color = Theme.Accent.Top,
+								Transparency = scope:Computed(function(use): number
+									return if use(lit) then 0.4 else 1
+								end),
+							}),
+						},
 					}),
 				},
 			})
 		)
 	end
-	return rows
+	return scope:New("Frame")({
+		Name = "AvatarSwitch",
+		Position = at,
+		Size = extent,
+		BackgroundTransparency = 1,
+		ZIndex = 5,
+		[Children] = {
+			scope:New("Frame")({
+				Name = "Groove",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(2 * use(half), SWITCH)
+				end),
+				BackgroundColor3 = Theme.Paper.Sunken,
+				ZIndex = 1,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
+				},
+			}),
+			halves :: any,
+		},
+	})
 end
 
 local function Creator(scope: Scope, props: Props): Instance
-	local creatorLayout = scope:Computed(function(use): WorldLayout.Creator
-		return use(props.Layout).creator
-	end)
-	local phone = scope:Computed(function(use): boolean
-		return use(creatorLayout).phone
-	end)
+	local frame = LookPicker.frame(scope, true)
+	local layout = frame.layout
 	local selected = scope:Value(Classes.order[1] :: string)
 	local name = scope:Value("")
 	local errorKey = scope:Value(nil :: string?)
@@ -543,20 +421,6 @@ local function Creator(scope: Scope, props: Props): Instance
 	end)
 
 	-- P4: a free name rolled by the server
-	-- R02b (owner: no colour emoji): the dice button's picture, "⁂" until it loads
-	local DICE_ART = UiArt.hudIcon("dice")
-	local diceShown = ArtIcon.Shown(scope, DICE_ART)
-	local function withDice(button: Instance): Instance
-		local picture = ArtIcon.Image(scope, {
-			Key = DICE_ART,
-			Size = UDim2.fromScale(0.7, 0.7),
-			Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			ScaleType = Enum.ScaleType.Fit,
-		})
-		picture.Parent = button
-		return button
-	end
 	local function roll()
 		if Fusion.peek(rolling) or Fusion.peek(busy) then
 			return
@@ -637,263 +501,115 @@ local function Creator(scope: Scope, props: Props): Instance
 			-- "Buy": the paid choice's tab, where the picker's buy row names it with its price
 			OnCancel = function()
 				local first = locked[1]
-				local where = first and TAB_OF[first.field]
-				if where then
-					tab:set(where)
+				if first then
+					tab:set(LookLayout.tabOf(first.field))
 				end
 			end,
 		})
 	end
 
-	-- the classes ------------------------------------------------------------------------------------------------
-	local cardGap = scope:Computed(function(use): number
-		return use(creatorLayout).gap
-	end)
-	local cardHeight = scope:Computed(function(use): number
-		local c = use(creatorLayout)
-		return math.max(0, (c.classes.bottom - c.classes.top - 3 * c.gap) / 4)
-	end)
-	local cards: { Instance } = {}
-	local icons: { Instance } = {
-		scope:New("UIListLayout")({
-			FillDirection = Enum.FillDirection.Horizontal,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			VerticalAlignment = Enum.VerticalAlignment.Center,
-			Padding = UDim.new(0, 6),
-		}),
-	}
+	-- the left board ---------------------------------------------------------------------------------------------------
+	local parts: { Instance } = {}
 	for index, classId: Types.ClassId in Classes.order do
 		local class = Classes.get(classId)
 		if class then
-			table.insert(cards, classCard(scope, class, index, selected, cardHeight, cardGap))
-			table.insert(icons, classIcon(scope, class, index, selected))
+			table.insert(parts, classButton(scope, class, index, selected, layout))
 		end
 	end
 	local selectedClass = scope:Computed(function(use): Classes.ClassDef?
 		return Classes.get(use(selected))
 	end)
+	local className = scope:Computed(function(use): string
+		local class = use(selectedClass)
+		return if class then Text.get(use, class.nameKey) else ""
+	end)
 	table.insert(
-		icons,
-		scope:New("TextLabel")({
-			Name = "ClassName",
-			LayoutOrder = #Classes.order + 1,
-			Size = UDim2.fromOffset(0, 44),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				local class = use(selectedClass)
-				return if class then "  " .. Text.get(use, class.nameKey) else ""
-			end),
-			FontFace = Theme.Fonts.Display,
-			TextSize = Theme.TextSize.Large,
-			TextColor3 = Theme.Brass.Bright,
-		})
-	)
-	table.insert(
-		icons,
+		parts,
 		InfoTip.new(scope, {
 			Name = "Info",
-			LayoutOrder = #Classes.order + 2,
-			Surface = "iron",
-			Title = scope:Computed(function(use): string
-				local class = use(selectedClass)
-				return if class then Text.get(use, class.nameKey) else ""
+			Size = 24,
+			ZIndex = 3,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = scope:Computed(function(use): UDim2
+				local r = use(layout).info :: Rect
+				return UDim2.fromOffset((r.left + r.right) / 2, (r.top + r.bottom) / 2)
 			end),
+			Title = className,
 			Text = scope:Computed(function(use): string
 				local class = use(selectedClass)
-				return if class then infoText(use, class, true) else ""
+				return if class then infoText(use, class) else ""
 			end),
 		})
 	)
+	table.insert(parts, avatarSwitch(scope, layout, avatarOn, setAvatar))
+	-- a phone's class buttons are pictures only: the picked one's name stands over the figure
+	table.insert(
+		parts,
+		scope:New("TextLabel")({
+			Name = "PickedClass",
+			Position = scope:Computed(function(use): UDim2
+				local l = use(layout)
+				return UDim2.fromOffset(l.preview.left + 6, (l.switch :: Rect).bottom - 2)
+			end),
+			Size = UDim2.fromOffset(120, 22),
+			BackgroundTransparency = 1,
+			Visible = scope:Computed(function(use): boolean
+				return not use(layout).classNames
+			end),
+			Text = className,
+			FontFace = Theme.Fonts.Display,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.Heading,
+			TextStrokeColor3 = Theme.Shade,
+			TextStrokeTransparency = 0.5,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 4,
+		})
+	)
+	table.insert(
+		parts,
+		LookPreview(scope, {
+			Window = layout,
+			Tab = tab,
+			ClassId = selected,
+			Look = look,
+			Hero = { Avatar = avatarOn, AvatarFigure = avatarFigure, Preview = props.Preview },
+		})
+	)
 
-	local classesFrame = scope:New("Frame")({
-		Name = "Classes",
-		Position = scope:Computed(function(use): UDim2
-			return at(use(creatorLayout).classes)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return size(use(creatorLayout).classes)
-		end),
-		BackgroundTransparency = 1,
-		[Children] = {
-			-- PC: the portraits
-			scope:New("Frame")({
-				Name = "Cards",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Visible = scope:Computed(function(use): boolean
-					return not use(phone)
-				end),
-				[Children] = cards,
-			}),
-			-- phone: the icons, the class's name and (i), "Back" at the right end
-			scope:New("Frame")({
-				Name = "Icons",
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, -(use(creatorLayout).classBack + 6), 1, 0)
-				end),
-				BackgroundTransparency = 1,
-				Visible = phone,
-				[Children] = icons,
-			}),
-			Button(scope, {
-				Name = "BackPhone",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(0, use(creatorLayout).classBack, 1, 0)
-				end),
-				Visible = phone,
-				Variant = "ghost",
-				Surface = "iron",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(scope, "charSelect.create.back"),
-				Disabled = busy,
-				OnClick = props.OnBack,
-			}),
-		},
-	})
-
-	-- the scene ----------------------------------------------------------------------------------------------------
-	local sceneFrame = ClassScene(scope, {
-		ClassId = selected,
+	-- the right board ----------------------------------------------------------------------------------------------------
+	local model = LookPicker.model(scope, {
 		Look = look,
-		Avatar = avatarOn,
-		AvatarFigure = avatarFigure,
-		Focus = scope:Computed(function(use): string?
-			local t = use(tab)
-			return if (t == "face" or t == "paint") and not use(avatarOn) then "face" else nil
-		end),
-		Preview = props.Preview,
-		Phone = phone,
-		Position = scope:Computed(function(use): UDim2
-			return at(use(creatorLayout).preview)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return size(use(creatorLayout).preview)
-		end),
+		Tab = tab,
+		-- owner 2026-12-11: the body's choices are off while the account shows its Roblox avatar
+		BodyLocked = avatarOn,
 	})
-	-- "Game outfit | My avatar" over the scene
-	local toggleWidth = scope:Computed(function(use): number
-		local p = use(creatorLayout).preview
-		return math.min(TOGGLE.X, (p.right - p.left - 16) / 2)
+	for _, part in LookPicker.new(scope, { Model = model, Window = layout }) do
+		table.insert(parts, part)
+	end
+
+	-- the name row --------------------------------------------------------------------------------------------------------
+	local nameLabel = Text.T(scope, "charSelect.create.name")
+	local row = scope:Computed(function(use): LookLayout.NameRow
+		local l = use(layout)
+		local words = TextMeasure.width(use, use(nameLabel), Theme.Fonts.BodyBold, Theme.TextSize.Small)
+		return LookLayout.nameRow(l.row.right - l.row.left, l, words)
 	end)
-	local toggle = scope:New("Frame")({
-		Name = "AvatarSwitch",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = scope:Computed(function(use): UDim2
-			local p = use(creatorLayout).preview
-			return UDim2.fromOffset((p.left + p.right) / 2, p.top + 8)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(2 * use(toggleWidth), TOGGLE.Y)
-		end),
-		BackgroundTransparency = 1,
-		ZIndex = 3,
-		[Children] = {
-			Button(scope, {
-				Name = "GameOutfit",
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(use(toggleWidth), TOGGLE.Y)
-				end),
-				Variant = scope:Computed(function(use): Button.Variant
-					return if use(avatarOn) then "secondary" else "primary"
-				end) :: any,
-				Surface = "iron",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(scope, "charSelect.create.outfitGame"),
-				OnClick = function()
-					setAvatar(false)
-				end,
-			}),
-			Button(scope, {
-				Name = "MyAvatar",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(use(toggleWidth), TOGGLE.Y)
-				end),
-				Variant = scope:Computed(function(use): Button.Variant
-					return if use(avatarOn) then "primary" else "secondary"
-				end) :: any,
-				Surface = "iron",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(scope, "charSelect.create.outfitAvatar"),
-				OnClick = function()
-					setAvatar(true)
-				end,
-			}),
-		},
-	})
-	local strip = scope:New("Frame")({
-		Name = "HowItPlays",
-		Position = scope:Computed(function(use): UDim2
-			local c = use(creatorLayout)
-			return UDim2.fromOffset(c.preview.left, c.preview.bottom + c.gap)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			local c = use(creatorLayout)
-			return UDim2.fromOffset(c.preview.right - c.preview.left, c.info)
-		end),
-		Visible = scope:Computed(function(use): boolean
-			return use(creatorLayout).info > 0
-		end),
-		BackgroundColor3 = Theme.Paper.Surface,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Wood.Edge, Thickness = Theme.Stroke.Normal }),
-			infoStrip(scope, selected) :: any,
-		},
-	})
-
-	-- the look panel (wood, scrolling inside) ---------------------------------------------------------------------------
-	local panel = scope:New("Frame")({
-		Name = "LookPanel",
-		Position = scope:Computed(function(use): UDim2
-			return at(use(creatorLayout).panel)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return size(use(creatorLayout).panel)
-		end),
-		BackgroundColor3 = Theme.Wood.Base, -- R02: flat wood (the grain gradient left Wood with family A)
-		BorderSizePixel = 0,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Wood.Edge, Thickness = Theme.Stroke.Normal }),
-			Wood.board(scope, { Top = Wood.INSET, Inset = Wood.INSET, Bottom = Wood.INSET }),
-			scope:New("ScrollingFrame")({
-				Name = "Scroll",
-				Position = UDim2.fromOffset(Wood.INSET, Wood.INSET),
-				Size = UDim2.new(1, -2 * Wood.INSET, 1, -2 * Wood.INSET),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				CanvasSize = UDim2.new(),
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				ScrollingDirection = Enum.ScrollingDirection.Y,
-				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
-				ZIndex = 2,
-				[Children] = {
-					scope:New("UIPadding")({
-						PaddingTop = UDim.new(0, Theme.Stroke.Room + 6),
-						PaddingBottom = UDim.new(0, 10),
-						PaddingLeft = UDim.new(0, Theme.Stroke.Room + 6),
-						PaddingRight = UDim.new(0, 14),
-					}),
-					LookPicker(scope, {
-						Look = look,
-						Tab = tab,
-						Default = defaultLook,
-						-- owner 2026-12-11: the body editor is off while the account shows its Roblox avatar
-						BodyLocked = avatarOn,
-						Size = UDim2.fromScale(1, 0),
-					}),
-				},
-			}),
-		},
-	})
-
-	-- the footer ---------------------------------------------------------------------------------------------------
+	local rowAt, rowSize = RectPlace.new(scope, function(use): Rect
+		return use(layout).row
+	end)
+	local labelAt, labelSize = RectPlace.new(scope, function(use): Rect
+		return use(row).label
+	end)
+	local fieldAt, fieldSize = RectPlace.new(scope, function(use): Rect
+		return use(row).field
+	end)
+	local diceAt, diceSize = RectPlace.new(scope, function(use): Rect
+		return use(row).dice
+	end)
+	local createAt, createSize = RectPlace.new(scope, function(use): Rect
+		return use(row).button
+	end)
 	local statusText = scope:Computed(function(use): string
 		local key = use(errorKey)
 		if key then
@@ -905,188 +621,145 @@ local function Creator(scope: Scope, props: Props): Instance
 		end
 		return ""
 	end)
+	-- one line beside the typed name, a longer error in two small ones
+	local statusLong = scope:Computed(function(use): boolean
+		return TextMeasure.width(use, use(statusText), Theme.Fonts.BodyMedium, Theme.TextSize.Small) > use(row).status
+	end)
+	-- R02b (owner: no colour emoji): the dice button's picture, "⁂" until it loads
+	local DICE_ART = UiArt.hudIcon("dice")
+	local diceShown = ArtIcon.Shown(scope, DICE_ART)
+	local dice = Button(scope, {
+		Name = "Roll",
+		Position = diceAt,
+		Size = diceSize,
+		Text = scope:Computed(function(use): string
+			return if use(diceShown) then "" else "⁂"
+		end),
+		Variant = "secondary",
+		Disabled = scope:Computed(function(use): boolean
+			return use(rolling) or use(busy)
+		end),
+		OnClick = roll,
+	}) :: GuiObject
+	ArtIcon.Image(scope, {
+		Key = DICE_ART,
+		Size = UDim2.fromScale(0.7, 0.7),
+		Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ScaleType = Enum.ScaleType.Fit,
+	}).Parent =
+		dice
+	Tooltip.attach(scope, dice, Text.T(scope, "charSelect.create.roll"))
+	table.insert(
+		parts,
+		scope:New("Frame")({
+			Name = "NameRow",
+			Position = rowAt,
+			Size = rowSize,
+			BackgroundTransparency = 1,
+			ZIndex = 3,
+			[Children] = {
+				scope:New("TextLabel")({
+					Name = "NameLabel",
+					Position = labelAt,
+					Size = labelSize,
+					BackgroundTransparency = 1,
+					Visible = scope:Computed(function(use): boolean
+						return use(labelSize).X.Offset > 0
+					end),
+					Text = nameLabel,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Iron.Text,
+					TextStrokeColor3 = Theme.Shade,
+					TextStrokeTransparency = 0.5,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}),
+				TextInput(scope, {
+					Name = "NameInput",
+					Position = fieldAt,
+					Size = fieldSize,
+					Text = name,
+					MaxLength = Config.CharacterName.MaxLength,
+					Placeholder = Text.T(scope, "charSelect.create.namePlaceholder", NAME_ARGS),
+					-- the error stands inside the field at its right; the box's stroke turns red
+					Error = scope:Computed(function(use): string?
+						local key = use(errorKey)
+						return if key then Text.get(use, key, NAME_ARGS) else nil
+					end),
+					ErrorLine = false,
+					OnSubmit = function()
+						create()
+					end,
+				}),
+				scope:New("TextLabel")({
+					Name = "Status",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = scope:Computed(function(use): UDim2
+						local f = use(row).field
+						return UDim2.fromOffset(f.right - LookLayout.NAME.pad, f.top)
+					end),
+					Size = scope:Computed(function(use): UDim2
+						local r = use(row)
+						return UDim2.fromOffset(r.status, r.field.bottom - r.field.top)
+					end),
+					BackgroundTransparency = 1,
+					Text = statusText,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = scope:Computed(function(use): number
+						return if use(statusLong) then Theme.TextSize.Caption else Theme.TextSize.Small
+					end),
+					TextWrapped = statusLong,
+					TextColor3 = scope:Computed(function(use): Color3
+						if use(errorKey) then
+							return Theme.Paper.Danger
+						end
+						return if use(checking) then Theme.Paper.TextMuted else Theme.Paper.Success
+					end),
+					TextXAlignment = Enum.TextXAlignment.Right,
+					ZIndex = 5,
+				}),
+				dice :: any,
+				Button(scope, {
+					Name = "Create",
+					Position = createAt,
+					Size = createSize,
+					Text = Text.T(scope, "charSelect.create.submit"),
+					Variant = "primary",
+					Disabled = scope:Computed(function(use): boolean
+						return not use(canCreate)
+					end),
+					OnClick = create,
+				}),
+			},
+		})
+	)
 
-	local footer = scope:New("Frame")({
-		Name = "Footer",
-		Position = scope:Computed(function(use): UDim2
-			return at(use(creatorLayout).footer)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return size(use(creatorLayout).footer)
-		end),
-		BackgroundTransparency = 1,
-		[Children] = {
-			-- the field's name on the left, its status on the right
-			scope:New("Frame")({
-				Name = "StatusLine",
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, use(creatorLayout).statusTop)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, use(creatorLayout).status)
-				end),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("TextLabel")({
-						Name = "NameLabel",
-						Size = UDim2.fromScale(0, 1),
-						AutomaticSize = Enum.AutomaticSize.X,
-						BackgroundTransparency = 1,
-						Text = Text.T(scope, "charSelect.create.name"),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Iron.Text,
-						TextStrokeColor3 = Theme.Shade,
-						TextStrokeTransparency = 0.5,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					}),
-					scope:New("TextLabel")({
-						Name = "Status",
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = statusText,
-						FontFace = Theme.Fonts.BodyMedium,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = scope:Computed(function(use): Color3
-							if use(errorKey) then
-								return Theme.Iron.Danger
-							end
-							return if use(checking) then Theme.Iron.TextMuted else Theme.Iron.Success
-						end),
-						TextStrokeColor3 = Theme.Shade,
-						TextStrokeTransparency = 0.5,
-						TextXAlignment = Enum.TextXAlignment.Right,
-						TextTruncate = Enum.TextTruncate.AtEnd,
-					}),
-				},
-			}),
-			-- the name field, 🎲, "Wróć" (PC) and "Utwórz i graj" in one row
-			scope:New("Frame")({
-				Name = "Row",
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, use(creatorLayout).rowTop)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, use(creatorLayout).row)
-				end),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-						Padding = scope:Computed(function(use): UDim
-							return UDim.new(0, use(creatorLayout).gap)
-						end),
-					}),
-					TextInput(scope, {
-						Name = "NameInput",
-						LayoutOrder = 1,
-						Size = scope:Computed(function(use): UDim2
-							local c = use(creatorLayout)
-							return UDim2.fromOffset(c.input, c.row)
-						end),
-						Text = name,
-						MaxLength = Config.CharacterName.MaxLength,
-						Placeholder = Text.T(scope, "charSelect.create.namePlaceholder", NAME_ARGS),
-						-- the error shows on the status line over the row; the box's stroke turns red
-						Error = scope:Computed(function(use): string?
-							local key = use(errorKey)
-							return if key then Text.get(use, key, NAME_ARGS) else nil
-						end),
-						ErrorLine = false,
-						OnSubmit = function()
-							create()
-						end,
-					}),
-					withDice(Button(scope, {
-						Name = "Roll",
-						LayoutOrder = 2,
-						Text = scope:Computed(function(use): string
-							return if use(diceShown) then "" else "⁂"
-						end),
-						Variant = "secondary",
-						Surface = "iron",
-						Size = scope:Computed(function(use): UDim2
-							local c = use(creatorLayout)
-							return UDim2.fromOffset(c.dice, c.row)
-						end),
-						Disabled = scope:Computed(function(use): boolean
-							return use(rolling) or use(busy)
-						end),
-						OnClick = roll,
-					})),
-					Button(scope, {
-						Name = "Back",
-						LayoutOrder = 3,
-						Text = Text.T(scope, "charSelect.create.back"),
-						Variant = "ghost",
-						Surface = "iron",
-						Visible = scope:Computed(function(use): boolean
-							return use(creatorLayout).back > 0
-						end),
-						Size = scope:Computed(function(use): UDim2
-							local c = use(creatorLayout)
-							return UDim2.fromOffset(c.back, c.row)
-						end),
-						Disabled = busy,
-						OnClick = props.OnBack,
-					}),
-					Button(scope, {
-						Name = "Create",
-						LayoutOrder = 4,
-						Text = Text.T(scope, "charSelect.create.submit"),
-						Variant = "primary",
-						Surface = "iron",
-						Size = scope:Computed(function(use): UDim2
-							local c = use(creatorLayout)
-							return UDim2.fromOffset(c.submit, c.row)
-						end),
-						Disabled = scope:Computed(function(use): boolean
-							return not use(canCreate)
-						end),
-						OnClick = create,
-					}),
-				},
-			}),
-		},
-	})
-
-	-- PC: the heading over the classes ("Nowy bohater")
-	local heading = scope:New("TextLabel")({
-		Name = "Heading",
-		Position = scope:Computed(function(use): UDim2
-			local c = use(creatorLayout)
-			return UDim2.fromOffset(0, c.headingTop - c.top)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(0.5, 0, 0, use(creatorLayout).heading)
-		end),
-		Visible = scope:Computed(function(use): boolean
-			return use(creatorLayout).heading > 0
-		end),
-		BackgroundTransparency = 1,
-		Text = Text.T(scope, "charSelect.create.heading"),
-		FontFace = Theme.Fonts.Display,
-		TextSize = Theme.TextSize.Title,
-		TextColor3 = Theme.Brass.Bright,
-		TextStrokeColor3 = Theme.Shade,
-		TextStrokeTransparency = 0.4,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-
-	return scope:New("Frame")({
+	local content = scope:New("Frame")({
 		Name = "Creator",
-		Position = scope:Computed(function(use): UDim2
-			local c = use(creatorLayout)
-			return UDim2.fromOffset(c.left, c.top)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			local c = use(creatorLayout)
-			return UDim2.fromOffset(c.width, c.height)
-		end),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		[Children] = { heading, classesFrame, sceneFrame, toggle, strip, panel, footer },
+		[Children] = { frame.view.ruler, parts :: any },
+	})
+	frame.view.watch(content)
+	return Window(scope, {
+		Name = "CreatorWindow",
+		Title = Text.T(scope, "charSelect.create.heading"),
+		Size = Vector2.new(LookLayout.CREATOR.w, LookLayout.CREATOR.h),
+		Scene = frame.scene,
+		Zoom = frame.zoom,
+		HeaderAction = {
+			Name = "Back",
+			Text = scope:Computed(function(use): string
+				return `‹ {Text.get(use, "charSelect.create.back")}`
+			end),
+			OnClick = function()
+				if not Fusion.peek(busy) then
+					props.OnBack()
+				end
+			end,
+		},
+		[Children] = content,
 	})
 end
 

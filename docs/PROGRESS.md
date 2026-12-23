@@ -60,9 +60,10 @@
 
 - **Ruch potworów (2026-12-23):** nowe szkielety 7 modeli i ruchy 14 potworów są w kodzie (`docs/zespol/potwory/WYBOR.md`), nieobejrzane w
   Studio. Czeka import 7 FBX (tam lista i kroki); do tego czasu te modele grają po staremu.
-- **Kreator, głowa B (2026-12-23):** 8 rzeźbionych twarzy i 15 fryzur w kodzie, działają po imporcie `face_b_heads.glb` i
-  `face_b_hair.glb`. Do importu `face_b_beards` (zarost czeka na ocenę) nowe głowy są bez zarostu. Nieobejrzane w Studio:
-  malunek (Decal) na siatce z teksturą, podglądy w `ViewportFrame`, włosy pod nakryciami. Brak: okno wg makiety, 7 ozdób, malunki.
+- **Kreator, głowa B (2026-12-23):** 8 rzeźbionych twarzy i 15 fryzur w kodzie i w miejscu gry; 13 zarostów czeka na import
+  `face_b_beards.glb`. Okno kreatora i „Wygląd” w kodzie (PC i telefon). Brak: wgranie atlasu miniatur (`Data/LookTiles`, id w
+  `UiArtSheets`; do tego czasu kafle z nazwą), 7 ozdób, 9 malunków, 2 zarosty (runda 3). Nieobejrzane w Studio: światło, kadr i
+  przejście podglądu, pokaz ataku z kamerą 9,4, szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. Kółka barw przy podglądzie są puste (`Wardrobe/Model.tones`), „Wygląd broni” ma dawne
   kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).

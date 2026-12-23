@@ -1,7 +1,7 @@
 --!strict
 -- Slider (owner 2026-12-07, the body editor): a track with a knob over whole numbers Min..Max. Mouse or finger: press
 -- anywhere on the track and drag; the value snaps to whole steps and OnChange runs only when it changes. The hit area
--- is Theme.Size.MinTouch high, the drawn track thin. A mark shows `Mid` (the standard value) when given. Owner
+-- is Theme.Size.MinTouch high, the drawn track thin. A mark shows `Mid` (the standard value) when given, and the fill runs from it. Owner
 -- 2026-12-11: `Disabled` greys the track and the knob out and takes no input (the body sliders with the Roblox avatar).
 -- R02 F0b-2 (hud.kontrolki P3, family A): a sunken groove (ticks every 10% with `Ticks`), an amber fill, a brass knob
 -- with a lamp-hot centre that glows while hovered and grows while held; `ShowValue` puts the value in a box on the
@@ -52,6 +52,7 @@ local function Slider(scope: Scope, props: Props): Instance
 	local function fraction(use: Fusion.Use): number
 		return math.clamp(((use(props.Value) :: number) - props.Min) / span, 0, 1)
 	end
+	local middle = if props.Mid then (props.Mid - props.Min) / span else 0
 	local dragging: InputObject? = nil
 	local last: number? = nil
 	local track: GuiObject
@@ -115,7 +116,7 @@ local function Slider(scope: Scope, props: Props): Instance
 			scope:New("Frame")({
 				Name = "Mid",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale((props.Mid - props.Min) / span, 0.5),
+				Position = UDim2.fromScale(middle, 0.5),
 				Size = UDim2.fromOffset(2, TRACK + 8),
 				BackgroundColor3 = Theme.Paper.Label,
 				BackgroundTransparency = 0.3,
@@ -138,8 +139,13 @@ local function Slider(scope: Scope, props: Props): Instance
 			scope:New("UIStroke")({ Color = Theme.Shade, Thickness = Theme.Stroke.Thin, Transparency = fade }),
 			scope:New("Frame")({
 				Name = "Fill",
+				-- from the left end, with a standard value from there to the knob
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromScale(math.min(fraction(use), middle), 0)
+				end),
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromScale(fraction(use), 1)
+					local share = fraction(use)
+					return UDim2.fromScale(math.max(share, middle) - math.min(share, middle), 1)
 				end),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(off) then Theme.Paper.Rule else Theme.Accent.Top

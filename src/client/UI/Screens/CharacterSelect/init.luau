@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Creator = require(script.Creator)
+local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LanguageToggle = require(script.Parent.Parent.Components.LanguageToggle)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -257,7 +258,7 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 					return UDim2.new(1, -320, 0, use(layout).title)
 				end),
 				BackgroundTransparency = 1,
-				-- start-R02 kreator: the creator has its own heading row
+				-- the creator has its own title
 				Visible = scope:Computed(function(use): boolean
 					return use(creating) == nil
 				end),
@@ -290,9 +291,6 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 					if use(loading) then
 						return Text.get(use, if use(stalled) then "charSelect.stalled" else "charSelect.loading")
 					end
-					if use(creating) then
-						return Text.get(use, "charSelect.create.title", { slot = use(creating) })
-					end
 					return Text.get(use, "charSelect.subtitle")
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
@@ -304,14 +302,14 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				TextStrokeColor3 = Theme.Shade,
 				TextStrokeTransparency = 0.4,
 			}),
-			-- start-R02 kreator: on a phone the creator takes the header's room
+			-- on a touch screen the creator's window covers the whole layer
 			scope:Hydrate(LanguageToggle(scope, {
 				Surface = "iron",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -Theme.Padding.Large, 0, Theme.Padding.Large),
 			}))({
 				Visible = scope:Computed(function(use): boolean
-					return use(creating) == nil or not use(PhoneLayout.Compact)
+					return use(creating) == nil or not use(Device.Touch)
 				end),
 			}),
 
@@ -333,7 +331,7 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				[Children] = slotList,
 			}),
 
-			-- start-R02 kreator (P1-P3): the creator on the whole layer (its rects are from WorldLayout's `creator`)
+			-- the creator: a window of its own on the whole layer
 			scope:New("Frame")({
 				Name = "CreatorLayer",
 				Size = UDim2.fromScale(1, 1),
@@ -348,7 +346,6 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 					end
 					return Creator(innerScope, {
 						Slot = slot,
-						Layout = layout,
 						ShowModal = props.ShowModal,
 						Preview = props.Preview,
 						OnBack = function()

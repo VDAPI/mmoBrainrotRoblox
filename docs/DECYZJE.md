@@ -8533,3 +8533,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
   światło; nowy kształt terenu trzech jaskiń działa od razu.
 - 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.
+
+## 2026-12-23 okno kreatora (runda kreator-R01, ocena 100)
+- „Nowy bohater” i „Wygląd” to jedno okno z tych samych części (`UI/Components/LookPicker`). Telefon ma ten sam wygląd co komputer,
+  tylko ciaśniejszy układ (uwaga właściciela do rundy 1).
+- Miniatury to warstwy z atlasu (`Data/LookTiles`: skóra, włosy i farba barwione osobno), nie okienka 3D: jedna lista ma do 16 kafli.
+  Bez wgranego atlasu kafel pokazuje nazwę.
+- Sylwetka to trzy suwaki (wzrost, budowa, głowa). Stare zapisane wartości zostają, dopóki gracz nie ruszy budowy albo nie wybierze
+  gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
+- Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
+- Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
