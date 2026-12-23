@@ -1604,6 +1604,9 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
+    # miasto R22 (2026-12-23): the castle rock's cliff modules and their buttress (Data/Kit "cliff:*")
+    **{'city_cliff_%s_01' % k: 'skala-zamkowa v3_%s.glb' % pl
+       for k, pl in (('a', 'a'), ('b', 'b'), ('c', 'c'), ('post', 'naroznik'))},
     # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
     'city_watergate_01': 'brama-wodna v3.glb',
     'city_stairs_healer_01': 'zejscia v3_schody.glb',

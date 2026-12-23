@@ -307,6 +307,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"under:",
 	"wall:",
 	"retain:", -- miasto R18: a terrace's retaining wall and its corner post (the generator's plain box)
+	"cliff:", -- miasto R22: the castle rock's modules (their run's own plain boxes collide)
 	"ramp:", -- miasto R19: a ramp's paving, posts and balustrades, a stairs' steps and cheeks (the generator's boxes)
 	"prop:woodBridge",
 	"prop:stoneBridge",
@@ -387,6 +388,28 @@ local function retain(model: string, height: number, anchor: number, post: boole
 				sink = 1.5 / box,
 				span = if post then nil else 1,
 				anchor = { 0, anchor },
+			},
+		},
+	}
+end
+
+-- 2026-12-23 (miasto R22, art/zespol/miasto/skala-zamkowa v3): a module of the castle rock's cliffs (Logic/TownGen/
+-- Structures cliffRuns), 1:1 in height, `height` its box, 1.5 of it under its z 0, 12 long and stretched to its share of
+-- the run; the front (Blender -Y) to the slot's -Z, `anchor` the run's axis off the box's middle.
+local function cliff(model: string, height: number, anchor: { number }, post: boolean?): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 1.5 / height,
+				span = if post then nil else 1,
+				anchor = anchor,
 			},
 		},
 	}
@@ -976,6 +999,11 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
+	-- 2026-12-23 (miasto R22): the castle rock (three modules in the runs' order) and its buttress
+	["cliff:a"] = cliff("city_cliff_a_01", 22, { 0, -1.277 }),
+	["cliff:b"] = cliff("city_cliff_b_01", 22, { 0, -1.45 }),
+	["cliff:c"] = cliff("city_cliff_c_01", 22.097, { 0, -1.402 }),
+	["cliff:post"] = cliff("city_cliff_post_01", 22.08, { -0.006, -1.09 }, true),
 	-- 2026-12-23 (miasto R19, art/zespol/miasto/brama-wodna v3, owner 100/100): the water gate, one piece 32 long over
 	-- the river, its z 0 the water's level (the slot is 37.22 high from there), 8 more under it; no turn: the field
 	-- side (Blender +Y) is the slot's -Z. The generator's wall on a grate stands until it is imported.
