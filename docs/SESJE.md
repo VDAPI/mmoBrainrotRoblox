@@ -18252,5 +18252,5 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   skrypty `tools/postac/stroje/{mieszczanin,szlachcic,wedrowiec,zimowe_swieto}.py`, `art/zespol/postac/<id>/` (WPISY, pomiary).
 - Trójkąty 11657 / 11558 / 11404 / 9660. Punkty poza klatką: buty Mieszczanina 7 (do 0,22), Szlachcica 3 (0,25), Zimowego
   Święta 24 (0,06), płaszcz Wędrowca 7 (0,08), reszta najwyżej 3 (0,04).
-- Ikony garderoby 20 strojów B (z planszy okna R03, Zimowe Święto wyrenderowane z v5): arkusz `ui_shop_07.png`.
+- Ikony garderoby 20 strojów B (z planszy okna R03, Zimowe Święto wyrenderowane z v5): osobny arkusz `ui_shop_07.png` (jak zwierzaki 06: wgrane arkusze zostają).
 - Paczka: `/mnt/project-files/garderoba/do_importu/R06-stroje/` + `CO-WGRAC-R06-stroje.txt`.

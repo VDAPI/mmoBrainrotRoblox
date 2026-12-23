@@ -3888,6 +3888,126 @@
    "i": 300,
    "src": "tylko_2d/kosmetyki/mountskin_warg_shadow.png"
   },
+  "kosmetyki/outfit_b_astrolog": {
+   "atlas": "shop",
+   "h": "b80f30bef7c6",
+   "i": 384,
+   "src": "tylko_2d/kosmetyki/outfit_b_astrolog.png"
+  },
+  "kosmetyki/outfit_b_kaplan_switu": {
+   "atlas": "shop",
+   "h": "278fe0413ec5",
+   "i": 385,
+   "src": "tylko_2d/kosmetyki/outfit_b_kaplan_switu.png"
+  },
+  "kosmetyki/outfit_b_lowca_nocy": {
+   "atlas": "shop",
+   "h": "acbd4413680d",
+   "i": 386,
+   "src": "tylko_2d/kosmetyki/outfit_b_lowca_nocy.png"
+  },
+  "kosmetyki/outfit_b_mag_szronu": {
+   "atlas": "shop",
+   "h": "219d1308ae06",
+   "i": 387,
+   "src": "tylko_2d/kosmetyki/outfit_b_mag_szronu.png"
+  },
+  "kosmetyki/outfit_b_mieszczanin": {
+   "atlas": "shop",
+   "h": "5a264dbd972d",
+   "i": 388,
+   "src": "tylko_2d/kosmetyki/outfit_b_mieszczanin.png"
+  },
+  "kosmetyki/outfit_b_najemnik_polnocy": {
+   "atlas": "shop",
+   "h": "cba8d2b4364c",
+   "i": 389,
+   "src": "tylko_2d/kosmetyki/outfit_b_najemnik_polnocy.png"
+  },
+  "kosmetyki/outfit_b_pielgrzym": {
+   "atlas": "shop",
+   "h": "e162ac1db8c6",
+   "i": 390,
+   "src": "tylko_2d/kosmetyki/outfit_b_pielgrzym.png"
+  },
+  "kosmetyki/outfit_b_popielny_arcymag": {
+   "atlas": "shop",
+   "h": "92dd48a0e245",
+   "i": 391,
+   "src": "tylko_2d/kosmetyki/outfit_b_popielny_arcymag.png"
+  },
+  "kosmetyki/outfit_b_rycerz_zmierzchu": {
+   "atlas": "shop",
+   "h": "3a8961642128",
+   "i": 392,
+   "src": "tylko_2d/kosmetyki/outfit_b_rycerz_zmierzchu.png"
+  },
+  "kosmetyki/outfit_b_straznik_bramy": {
+   "atlas": "shop",
+   "h": "fe267dd93134",
+   "i": 393,
+   "src": "tylko_2d/kosmetyki/outfit_b_straznik_bramy.png"
+  },
+  "kosmetyki/outfit_b_straznik_lasu": {
+   "atlas": "shop",
+   "h": "fed9a61ed7b9",
+   "i": 394,
+   "src": "tylko_2d/kosmetyki/outfit_b_straznik_lasu.png"
+  },
+  "kosmetyki/outfit_b_szlachcic": {
+   "atlas": "shop",
+   "h": "1c2401f01f81",
+   "i": 395,
+   "src": "tylko_2d/kosmetyki/outfit_b_szlachcic.png"
+  },
+  "kosmetyki/outfit_b_tropiciel": {
+   "atlas": "shop",
+   "h": "86fe562f22fa",
+   "i": 396,
+   "src": "tylko_2d/kosmetyki/outfit_b_tropiciel.png"
+  },
+  "kosmetyki/outfit_b_uczen_akademii": {
+   "atlas": "shop",
+   "h": "91db1bed7ee2",
+   "i": 397,
+   "src": "tylko_2d/kosmetyki/outfit_b_uczen_akademii.png"
+  },
+  "kosmetyki/outfit_b_wedrowiec": {
+   "atlas": "shop",
+   "h": "7f6b986be653",
+   "i": 398,
+   "src": "tylko_2d/kosmetyki/outfit_b_wedrowiec.png"
+  },
+  "kosmetyki/outfit_b_wydmowy_biegacz": {
+   "atlas": "shop",
+   "h": "c201ade4d900",
+   "i": 399,
+   "src": "tylko_2d/kosmetyki/outfit_b_wydmowy_biegacz.png"
+  },
+  "kosmetyki/outfit_b_wyrocznia": {
+   "atlas": "shop",
+   "h": "7080a6541e16",
+   "i": 400,
+   "src": "tylko_2d/kosmetyki/outfit_b_wyrocznia.png"
+  },
+  "kosmetyki/outfit_b_zakon_lampy": {
+   "atlas": "shop",
+   "h": "ad5876fef5f0",
+   "i": 401,
+   "src": "tylko_2d/kosmetyki/outfit_b_zakon_lampy.png"
+  },
+  "kosmetyki/outfit_b_zelazny_lord": {
+   "atlas": "shop",
+   "h": "691f9e440812",
+   "i": 402,
+   "src": "tylko_2d/kosmetyki/outfit_b_zelazny_lord.png"
+  },
+  "kosmetyki/outfit_b_zimowe_swieto": {
+   "atlas": "shop",
+   "h": "da9c4b7126b4",
+   "i": 403,
+   "src": "tylko_2d/kosmetyki/outfit_b_zimowe_swieto.png"
+  },
   "kosmetyki/outfit_cleric_ashen": {
    "atlas": "shop",
    "h": "362fdbe4d01a",
@@ -7137,6 +7257,7 @@
   "ui_shop_04.png": "2016d070a36d",
   "ui_shop_05.png": "6d50ab447c92",
   "ui_shop_06.png": "4ad7578cf2e1",
+  "ui_shop_07.png": "747121fa3d95",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",
