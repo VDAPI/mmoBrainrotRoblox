@@ -5,7 +5,7 @@ local A = require("../../../../src/shared/Data/Areas/frostpeak")
 local T = RegionTerrain.new(S, A)
 for z = 60, 660, 6 do
 	local r = {}
-	for x = 190, 850, 6 do
+	for x = -50, 850, 6 do
 		table.insert(r, string.format("%.1f", T.height(x, z)))
 	end
 	print(table.concat(r, ","))
