@@ -120,9 +120,10 @@ pieces.flameWave_stubble = function(ctx: Fx.Ctx)
 				drag = 3,
 				life = { 0.32, 0.52 },
 				sizeSeq = ns(0, size * 0.35, 0.35, size, 0.7, size * 0.7, 1, size * 0.15),
-				alphaSeq = ns(0, 0.05, 0.5, 0.2, 1, 1),
+				alphaSeq = ns(0, 0.05, 0.75, 0.15, 1, 1),
 				rot = { 5, 25 },
 				zOffset = -0.8,
+				emission = 0.3,
 			})
 		end)
 	end
@@ -139,10 +140,10 @@ pieces.flameWave_stubble = function(ctx: Fx.Ctx)
 			drag = 2.2,
 			life = { 0.3, 0.5 },
 			size = { 1.8, 0.4 },
-			alpha = { 0.1, 1 },
+			alphaSeq = ns(0, 0.1, 0.7, 0.25, 1, 1),
 			rot = { 0, 360 },
 			rotSpeed = { -200, 200 },
-			emission = 0.55,
+			emission = 0.25,
 		})
 	end)
 	Fx.spray(ctx, at(0.5, 0.8).Position + UP * 2.4, "spark", c.HEAT, 34, {
@@ -161,28 +162,33 @@ end
 
 pieces.flameWave_embers = function(ctx: Fx.Ctx)
 	local at, r = field(ctx)
-	-- the true edge, glowing on the ground, going out in the order it was cut
 	-- the true edge and an inner swath
 	for i, out in { 0.95, 0.42 } do
-		SgKit.ribbon(
-			function(u: number): Vector3?
-				return at(u, out).Position + UP * 0.15
-			end,
-			SWEEP,
-			c.HEAT,
-			{
-				width = if i == 1 then 0.9 else 0.8,
-				life = 1.5,
-				to = c.FIRE,
-				white = 0.25,
-				emission = 0.75,
-				brightness = 1.3,
-				beams = 2,
-				band = 0,
-				pre = PRE,
-				simple = ctx.simple,
-			}
-		)
+		-- two halves, wide where they meet and drawn out to nothing at both ends
+		for half = 0, 1 do
+			local wide = if i == 1 then 1 else 0.85
+			SgKit.after(math.max(0, (half / 2) * SWEEP - PRE), function()
+				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.HEAT, {
+					core = true,
+					width = if half == 0 then 0.03 else wide,
+					width1 = if half == 0 then wide else 0.03,
+					seconds = 1.5,
+					trail = 1.5,
+					to = c.FIRE,
+					white = 0.25,
+					emission = 0.75,
+					brightness = 1.3,
+					path = {
+						fn = function(u: number): Vector3?
+							return at(u, out).Position + UP * 0.15
+						end,
+						u0 = half / 2,
+						u1 = (half + 1) / 2,
+						grow = SWEEP / 2,
+					},
+				})
+			end)
+		end
 		if ctx.simple then
 			break
 		end

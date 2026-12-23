@@ -34,8 +34,8 @@ local function jet(ctx: Fx.Ctx, from: Vector3, dir: Vector3, long: number, thick
 		grow = 0.03,
 		hold = 0.7,
 		alpha = 0.1,
-		emission = 0.7,
-		brightness = 1.3,
+		emission = 0.5,
+		brightness = 1.35,
 	})
 	if bare then
 		return
@@ -49,11 +49,11 @@ local function jet(ctx: Fx.Ctx, from: Vector3, dir: Vector3, long: number, thick
 		life = { 0.24, 0.44 },
 		-- (full on the frame the hand opens, not when the jet is already dying)
 		sizeSeq = ns(0, thick * 2, 0.12, thick * 2.6, 0.5, thick * 2.2, 1, thick * 0.4),
-		alphaSeq = ns(0, 0.05, 0.6, 0.3, 1, 1),
+		alphaSeq = ns(0, 0.05, 0.75, 0.2, 1, 1),
 		rot = { 0, 360 },
 		rotSpeed = { -160, 160 },
 		accel = V(0, 5, 0),
-		emission = 0.55,
+		emission = 0.3, -- (more turns pink against the sky)
 	})
 end
 

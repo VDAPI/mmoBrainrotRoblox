@@ -19,7 +19,7 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		holyChains_link = spec("body", "cast", { 2, 0, 0, 1 }), -- one great link over the fist
 		holyChains_throw = spec("body", "impact", { 3, 2, 0, 0 }), -- the chain flies, hangs, is yanked taut, breaks into links; the last ground chain takes its place
-		holyChains_seize = spec("trail", "impact", { 3, 6, 0, 1 }), -- the hoop of links and two chains from the ground, as long as it is held
+		holyChains_seize = spec("trail", "impact", { 3, 4, 0, 1 }), -- the hoop of forged links and two chains from the ground, as long as it is held
 		holyChains_bite = spec("core", "impact", { 6, 0, 1, 0 }), -- stone and dust of the pegs, links and sparks burst off with each pull
 	},
 }

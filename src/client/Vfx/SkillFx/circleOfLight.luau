@@ -13,9 +13,9 @@ local pieces: { [string]: Fx.Piece } = {}
 
 local ARM = 4 -- studs the foot draws at
 local DRAW = 0.25 -- seconds the turn takes
-local LEAP = 0.16 -- seconds the line takes from there to the true edge
+local LEAP = 0.34 -- seconds the line takes from there to the true edge
 local RISE = 0.95 -- seconds the hoop climbs
-local HIGH = 6.5
+local HIGH = 5.6
 local LAP = 0.02 -- share of the hoop its pieces overlap by, each way
 
 local GREEN = c.HEAL
@@ -31,6 +31,12 @@ local function clock(seconds: number): () -> number
 	return function(): number
 		return now
 	end
+end
+
+-- How far from the middle the wave is `t` seconds after it was let go.
+local function reached(t: number, r: number): number
+	local a = math.clamp(t / LEAP, 0, 1)
+	return ARM + (r - ARM) * (1 - (1 - a) ^ 1.6)
 end
 
 pieces.circleOfLight_compass = function(ctx: Fx.Ctx)
@@ -106,9 +112,10 @@ pieces.circleOfLight_hoop = function(ctx: Fx.Ctx)
 		return nil
 	end)
 	local function size(): (number, number)
-		local a = math.clamp(now / LEAP, 0, 1)
-		local b = math.clamp((now - LEAP * 0.8) / RISE, 0, 1)
-		return ARM + (r - ARM) * (1 - (1 - a) * (1 - a)) - r * 0.08 * b, 0.4 + HIGH * b * (2 - b)
+		local b = math.clamp((now - LEAP * 0.85) / RISE, 0, 1)
+		-- (a wave on its way out: a crest over the ground, which the edge throws up)
+		return reached(now, r) - r * 0.06 * b,
+			0.5 + 0.9 * math.sin(math.clamp(now / LEAP, 0, 1) * math.pi) + HIGH * b * (2 - b)
 	end
 	-- the hoop: a wide soft band and a bright line in it, a lifted cloth of light
 	local function hoop(width: number, color: Color3, alpha: number, emission: number, under: number)
@@ -117,7 +124,7 @@ pieces.circleOfLight_hoop = function(ctx: Fx.Ctx)
 				core = true,
 				width = width,
 				seconds = whole,
-				hold = 0.45,
+				hold = 0.55,
 				ends = 2 * LAP / (1 / 3 + 2 * LAP), -- (each fades out over the next: no seam)
 				alpha = alpha,
 				brightness = 1.2,
@@ -135,9 +142,9 @@ pieces.circleOfLight_hoop = function(ctx: Fx.Ctx)
 			})
 		end
 	end
-	hoop(0.42, PALE, 0, 0.8, 0)
+	hoop(0.5, PALE, 0, 0.7, 0)
 	if not ctx.simple then
-		hoop(2, GREEN, 0.45, 0.4, 0.9)
+		hoop(1.7, GREEN, 0.3, 0.35, 0.8)
 	end
 	-- threads of the cloth hanging from it down to the ground
 	SgKit.after(LEAP * 0.8, function()
@@ -187,45 +194,44 @@ end
 pieces.circleOfLight_spring = function(ctx: Fx.Ctx)
 	local r = ctx.radius
 	local g = SgKit.ground(ctx.at or Fx.feetOf(ctx))
-	-- the true edge stays on the ground
-	SgKit.disc(
-		g,
-		"ring",
-		r * 1.04,
-		PALE,
-		{ seconds = 1.6, from = ARM / r, grow = LEAP / 1.6, fadeIn = 0.02, alpha = 0.3 }
-	)
-	SgKit.disc(
-		g,
-		"glow",
-		r * 1.25,
-		GREEN,
-		{ seconds = 1.3, from = 0.4, grow = 0.2, fadeIn = 0.03, alpha = 0.5, lift = 0.1 }
-	)
-	-- light wells up under everybody in it
-	SgKit.after(LEAP * 0.6, function()
-		Fx.stream(
-			ctx,
-			function(): CFrame?
-				local a = SgKit.rng:NextNumber(0, math.pi * 2)
-				local d = r * 0.92 * math.sqrt(SgKit.rng:NextNumber(0.03, 1))
-				return CFrame.new(g + V(math.cos(a) * d, 0.6, math.sin(a) * d))
-			end,
-			"glow",
-			GREEN,
-			70,
-			0.8,
-			{
-				colorSeq = Fx.cs(PALE, GREEN, GREEN, 0.4),
-				speed = { 4, 8 },
-				spread = 5,
-				life = { 0.6, 1 },
-				size = { 1.3, 0.2 },
-				alpha = { 0.1, 0.9 },
-				emission = 0.7,
-			}
+	-- the true edge glows as the wave gets there, then only the wave is left (the ground inside stays clear: a circle
+	-- that is filled is Sanctuary's)
+	SgKit.after(LEAP * 0.9, function()
+		SgKit.disc(
+			g,
+			"ring",
+			r,
+			PALE,
+			{ seconds = 0.7, from = 0.97, fadeIn = 0.04, alpha = 0.35, hold = 0.3, edge = true }
 		)
 	end)
+	-- light wells up behind the wave, for a moment, wherever it has just gone by
+	local now = clock(LEAP + 0.12)
+	Fx.stream(
+		ctx,
+		function(): CFrame?
+			local a = SgKit.rng:NextNumber(0, math.pi * 2)
+			local d = math.max(2, reached(now() * (LEAP + 0.12), r) - SgKit.rng:NextNumber(0.3, 3.2))
+			return CFrame.new(g + V(math.cos(a) * d, 0.5, math.sin(a) * d))
+		end,
+		"spark",
+		GREEN,
+		260,
+		LEAP + 0.1,
+		{
+			colorSeq = Fx.cs(PALE, GREEN, GREEN, 0.4),
+			dir = UP,
+			spread = 8,
+			speed = { 5, 11 },
+			drag = 2,
+			life = { 0.4, 0.75 },
+			sizeSeq = ns(0, 1.2, 0.3, 2.8, 1, 0.6),
+			alphaSeq = ns(0, 0.2, 0.5, 0.25, 1, 1),
+			squash = -0.3,
+			parallel = true,
+			emission = 0.6,
+		}
+	)
 end
 
 return { pieces = pieces }

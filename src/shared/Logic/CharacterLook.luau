@@ -13,6 +13,7 @@ local Config = require("../Config")
 local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local HairTint = require("./HairTint")
+local OutfitDye = require("./OutfitDye")
 
 type Def = Cosmetics.Def
 type OutfitSpec = ClassLooks.OutfitSpec
@@ -673,6 +674,7 @@ export type LookSpec = {
 	kitDrop: { [number]: boolean }?,
 	-- owner 2026-12-16: the outfit's body B look (Data/OutfitsB id; Util/AvatarBuild wears it once it is in the place)
 	bodyB: string?,
+	bodyBTint: string?, -- R11: the worn dye on its main cloth (Logic/OutfitDye.tint; drawn once its dye map is in the place)
 }
 
 local function int(n: any): number
@@ -926,12 +928,14 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 
 	-- colours of the roles, the dye over main and second (S123 rule, CosmeticRules.dyed)
 	local colors: ClassLooks.Colors = { main = "#808080", second = "#808080" }
+	local dyeMain: string? = nil
 	if spec then
 		colors = table.clone(spec.colors)
 		local dyeDef = if type(input.dye) == "string" then Cosmetics.get(input.dye) else nil
 		local main, second =
 			CosmeticRules.dyed({ kind = "outfit", color = colors.main, color2 = colors.second } :: any, dyeDef)
 		if main then
+			dyeMain = if dyeDef and dyeDef.dye then OutfitDye.colorOf(dyeDef.dye) else main
 			colors.main = main
 			colors.second = second or colors.second
 			-- owner 2026-12-12 ("can every outfit be dyed?"): armour kits wear little cloth, so a dye also tints the
@@ -1084,6 +1088,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	end
 	if spec and not bare and spec.bodyB then
 		out.bodyB = spec.bodyB
+		out.bodyBTint = if dyeMain then OutfitDye.tint(dyeMain) else nil
 	end
 	-- the head, lashes and brows come from the description too: a change re-applies it
 	out.catalogKey = CharacterLook.catalogKey(out)

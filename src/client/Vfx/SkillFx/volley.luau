@@ -15,7 +15,7 @@ local pieces: { [string]: Fx.Piece } = {}
 local STEP = 0.06 -- seconds between two arrows (as the server's)
 local FLY = 0.16
 local STAND = 1.1 -- seconds an arrow stands in the ground
-local LENGTH = 3.4
+local LENGTH = 4
 local PALE = c.WIND:Lerp(SgKit.WHITE, 0.3)
 local EARTH = c.WOOD:Lerp(c.DUST, 0.35)
 local CLOD = Color3.fromHex("#5A432C")
@@ -30,17 +30,17 @@ end
 
 -- One arrow of plain parts, held by its point; frame looks the way it flies.
 local function arrow(vanes: number): ((point: CFrame, alpha: number) -> (), () -> ())
-	local shaft = Pool.part("Cylinder", c.WOOD:Lerp(c.HOT, 0.25), V(LENGTH, 0.34, 0.34), Enum.Material.Wood, 0)
+	local shaft = Pool.part("Cylinder", c.WOOD:Lerp(c.HOT, 0.45), V(LENGTH, 0.42, 0.42), Enum.Material.Wood, 0)
 	local feathers = {}
 	for i = 1, vanes do
-		feathers[i] = Pool.part("Wedge", c.LEAF:Lerp(PALE, 0.5), V(0.12, 0.75, 1.3), Enum.Material.SmoothPlastic, 0)
+		feathers[i] = Pool.part("Wedge", CREAM, V(0.14, 0.95, 1.5), Enum.Material.SmoothPlastic, 0)
 	end
 	return function(point: CFrame, alpha: number)
 		shaft.CFrame = point * CFrame.new(0, 0, LENGTH / 2) * CFrame.Angles(0, math.pi / 2, 0)
 		shaft.Transparency = alpha
 		for i, vane in feathers do
 			vane.CFrame = point
-				* CFrame.new(0, 0, LENGTH - 0.9)
+				* CFrame.new(0, 0, LENGTH - 0.85)
 				* CFrame.Angles(0, 0, math.pi * 2 / vanes * i)
 				* CFrame.new(0, 0.5, 0)
 			vane.Transparency = alpha
@@ -166,7 +166,7 @@ pieces.volley_arrows = function(ctx: Fx.Ctx)
 			local goal = SgKit.ground(at + out * (r - 0.6))
 			-- it comes in low and stands leaning back at the bow
 			local sunk = goal - UP * 0.25
-			local stood = CFrame.lookAt(sunk, sunk + out * 0.45 - UP)
+			local stood = CFrame.lookAt(sunk, sunk + out * 0.35 - UP)
 			local put, free = arrow(if ctx.simple then 2 else 3)
 			SgKit.over(FLY + STAND, function(_u: number, t: number)
 				if t < FLY then
@@ -183,7 +183,7 @@ pieces.volley_arrows = function(ctx: Fx.Ctx)
 				return nil
 			end, free)
 			SgKit.after(FLY, function()
-				clods({ { at = goal, out = out } }, 1.8, STAND - 0.3)
+				clods({ { at = goal, out = out } }, 1.3, STAND - 0.3)
 			end)
 		end)
 	end
@@ -336,16 +336,31 @@ pieces.volley_mown = function(ctx: Fx.Ctx)
 				flown = u
 				return nil
 			end)
-			SgKit.spike(
-				function(): Vector3?
-					return from + out * (1.6 + (r * 0.3) * (1 - (1 - flown) ^ 2))
-				end,
-				out,
-				5.6,
-				1.45 * k,
-				PALE:Lerp(c.LEAF, 0.45 - 0.13 * beat),
-				{ seconds = 0.16, hold = 0.45, shoulder = 0.6, alpha = 0.2, emission = 0.5, brightness = 1.15 }
-			)
+			local long = 4 + 2 * beat / 3
+			local camera = workspace.CurrentCamera
+			local away = if camera then (from - camera.CFrame.Position).Unit else -UP
+			-- the dark wedge under the pale one is its edge
+			for layer = if ctx.simple then 2 else 1, 2 do
+				local edge = layer == 1
+				SgKit.spike(
+					function(): Vector3?
+						local root = from + out * (1.6 + (r * 0.3) * (1 - (1 - flown) ^ 2))
+						-- (behind it from the camera's side)
+						return if edge then root - out * 0.4 + away * 0.9 else root
+					end,
+					out,
+					if edge then long + 1 else long,
+					(if edge then 2.3 else 1.4) * k,
+					if edge then MOSS else PALE:Lerp(c.LEAF, 0.3 - 0.1 * beat),
+					{
+						seconds = 0.12,
+						hold = 0.7,
+						alpha = 0,
+						emission = if edge then 0 else 0.5,
+						brightness = 1.15,
+					}
+				)
+			end
 			Fx.spray(ctx, from + out * 2.4, "spark", PALE, 6 + beat * 4, {
 				dir = out,
 				spread = 14,

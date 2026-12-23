@@ -13,7 +13,8 @@ local rng = SgKit.rng
 local pieces: { [string]: Fx.Piece } = {}
 local flights: { [string]: Fx.Flight } = {}
 
-local TONGUES = 7
+local PILLARS = 4
+local HIGH = 7 -- studs of the tallest (at the skill's own radius)
 
 -- What the splash is made of: the look of a lump of it (`key`, turned, how glowing) and its colours from birth to death.
 type Matter = { key: string, pale: Color3, body: Color3, deep: Color3, emission: number, rot: { number }, size: number }
@@ -242,50 +243,58 @@ end
 pieces.elementalBurst_slap = function(ctx: Fx.Ctx)
 	local m = matterOf(ctx)
 	local g, r = sizes(ctx)
-	Fx.pop(ctx, g + UP * 0.8, "rays", m.pale, r * 1.1, 0.07)
+	Fx.pop(ctx, g + UP * 0.8, "rays", m.pale, r * 1.7, 0.09)
 	Fx.light(ctx, g + UP * 2.5, ctx.color, r * 2.4, 2, 0.35)
 end
 
--- Tongue `i` of the crown: its bearing and its height; the ones on the far side (where the splash was going) stand higher.
-local function tongueOf(ctx: Fx.Ctx, r: number, i: number): (Vector3, number)
+-- Pillar `i`: its foot (from the middle), its height; the ones on the far side (where the splash was going) stand higher.
+local function pillarOf(ctx: Fx.Ctx, r: number, i: number): (Vector3, number)
 	local look = Fx.look(ctx)
-	local a = math.atan2(look.Z, look.X) + (i - 0.5) / TONGUES * math.pi * 2
+	local a = math.atan2(look.Z, look.X) + (i - 0.5) / PILLARS * math.pi * 2 + 0.3
 	local out = V(math.cos(a), 0, math.sin(a))
-	return out, r * (0.72 + 0.26 * out:Dot(look)) * (if i % 2 == 0 then 0.86 else 1.05)
+	return out, math.max(5, HIGH * r / 4.5) * (0.92 + 0.14 * out:Dot(look))
 end
 
--- A tongue of liquid: a wide root, a thin curling tip; it leaps from the root and drains from the root.
-local function tongue(
-	g: Vector3,
-	out: Vector3,
-	r: number,
-	h: number,
-	m: Matter,
-	frozen: boolean,
-	ragged: boolean
-): (u: number) -> Vector3
-	local line = if frozen
-		then SgKit.curve({ g + out * r * 0.45, g + out * r * 0.72 + UP * h * 0.55, g + out * r * 0.98 + UP * h * 1.1 })
-		else SgKit.curve({
-			g + out * r * 0.4,
-			g + out * r * 0.66 + UP * h * 0.62,
-			g + out * r * 0.95 + UP * h,
-			g + out * r * 1.2 + UP * h * 0.72,
+-- A pillar of the element: a ragged twisting body leaping up from its foot (ice: a standing crystal).
+local function pillar(foot: Vector3, out: Vector3, h: number, m: Matter, frozen: boolean)
+	if frozen then
+		SgKit.spike(foot - UP * 0.3, UP + out * 0.22, h, 1.9, m.body, {
+			seconds = 0.8,
+			hold = 0.75,
+			grow = 0.08,
+			alpha = 0.12,
+			emission = 0.25,
 		})
-	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if frozen then m.body else m.pale, {
-		core = true,
-		width = r * (if frozen then 0.3 elseif ragged then 0.2 else 0.34),
-		width1 = 0.08,
-		seconds = if frozen then 0.75 elseif ragged then 0.36 else 0.5,
-		hold = 0.6,
-		alpha = if frozen then 0.18 elseif ragged then 0.35 else 0.12,
-		emission = if frozen then 0.3 else 0.5,
-		brightness = 1.1,
-		to = m.deep,
-		trail = if frozen then nil else 0.42,
-		path = { fn = line, u0 = 0, u1 = 1, grow = if frozen then 0.07 else 0.13 },
+		return
+	end
+	local born = 0
+	SgKit.over(0.6, function(_u: number, t: number): boolean?
+		born = t
+		return nil
+	end)
+	local side = out:Cross(UP)
+	local sway = rng:NextNumber(0.35, 0.6) * (if rng:NextNumber() < 0.5 then -1 else 1)
+	local root = foot - UP * 1.2 -- (its square foot stays under the ground)
+	SgKit.beam(root, root + UP, "shadowBody", m.body, {
+		width = 1.7,
+		width1 = 2.3,
+		ends = 0.22, -- (the texture's own edge shows as a thin frame at night)
+		seconds = 0.6,
+		hold = 0.5,
+		emission = 0.35,
+		brightness = 1.15,
+		path = {
+			-- (the texture is whole at the path's end: the foot)
+			fn = function(u: number): Vector3?
+				local g = 1 - math.exp(-(born + 0.03) * 32) + born * 0.25
+				local y = 1 - u
+				return root + UP * ((h * 1.2 + 1.2) * g * y) + out * (0.9 * y * y) + side * (sway * math.sin(y * 5))
+			end,
+			u0 = 0,
+			u1 = 1,
+			grow = 0,
+		},
 	})
-	return line
 end
 
 -- Lightning does not splash, it forks: a kinked prong of the crown, never the same twice.
@@ -315,66 +324,63 @@ pieces.elementalBurst_crown = function(ctx: Fx.Ctx)
 		-- 0.06 s of dark between the strikes, the second brighter
 		for k = 0, 2 do
 			SgKit.after(k * 0.14, function()
-				local n = if ctx.simple then 2 else 4 - k // 2
+				local n = if ctx.simple then 2 else 3 - k // 2
 				for i = 1, n do
-					local out, h = tongueOf(ctx, r, ((i - 1) * TONGUES // n + k) % TONGUES + 1)
-					fork(g, out, r, h, m)
+					local out, h = pillarOf(ctx, r, (i + k) % PILLARS + 1)
+					fork(g, out, r, h * 0.85, m)
 				end
 			end)
 		end
 	else
-		local lines = {}
-		for i = 1, TONGUES do
-			if ctx.simple and i % 2 == 0 then
-				continue
-			end
-			local out, h = tongueOf(ctx, r, i)
-			table.insert(lines, tongue(g, out, r, h, m, school == "ice", school == "fire"))
-		end
-		if school == "fire" then
-			-- fire has no smooth edge: flames run up every tongue and tear off it
-			local t, n = 0, 0
-			SgKit.over(0.34, function(_u: number, now: number): boolean?
-				t = now
-				return nil
-			end)
-			for k = 1, 2 do
+		for i = 1, PILLARS do
+			local out, h = pillarOf(ctx, r, i)
+			local foot = g + out * r * 0.68
+			-- one after another, away from the mage last
+			SgKit.after(0.012 * ((i * 3) % PILLARS), function()
+				pillar(foot, out, h, m, school == "ice")
+				if school == "ice" then
+					return
+				end
+				-- the element itself runs up it, again and again, and tears off its top
+				local t = 0
+				SgKit.over(0.4, function(_u: number, now: number): boolean?
+					t = now
+					return nil
+				end)
 				Fx.stream(
 					ctx,
 					function(): CFrame?
-						n += 1
-						local u = math.clamp(t / 0.13, 0.1, 1) * SgKit.rng:NextNumber(0.1, 1)
-						return CFrame.new(lines[n * 3 % #lines + 1](u))
+						return CFrame.new(foot + UP * h * 0.85 * ((t + 0.02) / 0.1 % 1))
 					end,
-					"fire",
+					m.key,
 					m.body,
-					if k == 1 then 190 else 120,
-					if k == 1 then 0.16 else 0.34,
+					85,
+					0.4,
 					{
-						colorSeq = Fx.cs(m.pale, m.body, m.deep, 0.3),
-						spread = 14,
-						speed = { 2, 7 },
-						life = { 0.2, 0.42 },
-						sizeSeq = ns(0, r * 0.26, 0.3, r * 0.42, 1, r * 0.1),
-						alphaSeq = ns(0, 0.1, 0.6, 0.35, 1, 1),
-						rot = { -30, 30 },
-						rotSpeed = { -80, 80 },
-						emission = 0.5,
+						colorSeq = Fx.cs(m.pale, m.body, m.deep, 0.25),
+						area = V(0.7, 0.4, 0.7),
+						spread = 6,
+						speed = { 3, 9 },
+						life = { 0.2, 0.36 },
+						sizeSeq = ns(0, 1 * m.size, 0.3, 1.6 * m.size, 1, 0.3),
+						alphaSeq = ns(0, 0.1, 0.6, 0.3, 1, 1),
+						rot = if school == "fire" then { -20, 20 } else m.rot,
+						emission = if school == "fire" then 0.35 else m.emission,
 					}
 				)
-			end
+			end)
 		end
 	end
 	local frozen = school == "ice"
-	-- the crown's body between the tongues, thrown up and out and falling over the edge (ice stops in mid-air)
-	Fx.ring(ctx, g + UP * 0.5, m.key, m.body, 26, r * 2, {
+	-- the low splash between the pillars, thrown out to the edge (ice stops in mid-air)
+	Fx.ring(ctx, g + UP * 0.4, m.key, m.body, 20, r * 2, {
 		colorSeq = tint(m),
-		spread = 26,
+		spread = 10,
 		speed = if frozen then { r * 7, r * 9 } else { r * 1.7, r * 2.4 },
 		drag = if frozen then 11 else 2,
-		accel = if frozen then Vector3.zero else V(0, if school == "fire" then 7 else -14, 0),
-		life = if frozen then { 0.6, 0.85 } else { 0.35, 0.6 },
-		sizeSeq = ns(0, r * 0.14 * m.size, 0.3, r * 0.34 * m.size, 1, r * 0.08),
+		accel = if frozen then Vector3.zero else V(0, -10, 0),
+		life = if frozen then { 0.6, 0.85 } else { 0.22, 0.38 },
+		sizeSeq = ns(0, r * 0.12 * m.size, 0.3, r * 0.24 * m.size, 1, r * 0.06),
 		alphaSeq = ns(0, 0.1, 0.65, 0.3, 1, 1),
 		rot = m.rot,
 		emission = m.emission,

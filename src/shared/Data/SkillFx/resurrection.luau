@@ -1,6 +1,6 @@
 --!strict
--- Resurrection (E00 efekty-Cleric): two hands of light, their fingers of different lengths, close round the fallen; a figure
--- of light is lifted out of them and comes down into the body; the hands open into a wave and long streaks of light.
+-- Resurrection (E00 efekty-Cleric): ribbons of light wind up round the fallen; a figure of light is lifted out of the
+-- ground and comes down into the body; the ribbons are let go into a golden wave and long streaks of light.
 -- Pieces: client/Vfx/SkillFx/resurrection.
 
 local SkillFxTypes = require("../SkillFxTypes")
@@ -18,8 +18,8 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		resurrection_reach = spec("body", "impact", { 3, 0, 1, 1 }), -- a stamp, light runs from the hands under the body
-		resurrection_cradle = spec("body", "impact", { 2, 7, 0, 0 }), -- five fingers round him, the figure of light rising and sinking into the body
-		resurrection_dawn = spec("core", "impact", { 4, 0, 1, 1 }), -- a hard flash, a wave to 9 studs, streaks going up
+		resurrection_cradle = spec("body", "impact", { 6, 7, 0, 0 }), -- five ribbons round him, the figure of light rising and sinking into the body
+		resurrection_dawn = spec("core", "impact", { 4, 0, 1, 1 }), -- a hard flash, a golden wave to 8 studs, streaks going up
 		resurrection_warmth = spec("trail", "impact", { 1, 0, 0, 1 }), -- warm ground, light rising from it
 	},
 }

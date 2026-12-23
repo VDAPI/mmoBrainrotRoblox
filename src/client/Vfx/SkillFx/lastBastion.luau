@@ -307,7 +307,7 @@ pieces.lastBastion_hold = function(ctx: Fx.Ctx)
 		for k = 1, n do
 			swords[k] = forge(size)
 		end
-		local function put(u: number, t: number): boolean?
+		local function put(_u: number, t: number): boolean?
 			if not root.Parent then
 				return false
 			end

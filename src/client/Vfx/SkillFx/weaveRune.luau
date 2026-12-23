@@ -105,14 +105,16 @@ pieces.weaveRune_draw = function(ctx: Fx.Ctx)
 			},
 		})
 	end)
-	-- closed: the rune kindles in it
+	-- closed: glowing threads wind up inside it
 	SgKit.after(TO - 0.06, function()
-		SgKit.standDisc(body:PointToWorldSpace(CENTRE), "runeMage", DRAWN * 0.92, ink.body, {
+		SgKit.standDisc(body:PointToWorldSpace(CENTRE), "swirl", DRAWN, ink.body, {
 			normal = body.LookVector,
 			seconds = math.max(0.05, ctx.seconds - TO + 0.06),
-			alpha = 0.1,
+			alpha = 0,
+			hold = 0.95,
 			from = 0.6,
 			grow = 0.7,
+			roll = 9,
 			live = function(): boolean
 				return not Fx.cut(ctx)
 			end,
@@ -123,14 +125,19 @@ end
 pieces.weaveRune_stamp = function(ctx: Fx.Ctx)
 	local ink = inkOf(ctx)
 	local g = SgKit.ground((Fx.body(ctx) * CFrame.new(-1.3, 0, -1.8)).Position)
-	SgKit.disc(g, "runeMage", 2.8, ink.body, {
-		seconds = 0.6,
-		from = 1.25,
-		grow = 0.2,
+	SgKit.disc(g, "swirl", 3.4, ink.body, {
+		seconds = 0.7,
+		from = 0.5,
+		grow = 0.25,
 		fadeIn = 0.01,
-		alpha = 0.05,
+		alpha = 0,
+		spin = 5,
+		to = ink.deep,
 	})
-	Fx.pop(ctx, g + UP * 0.8, "glow", ink.pale, 5.5, 0.09, { emission = 0.7 })
+	-- the blow itself, at the palm
+	local palm = SgKit.point(ctx.caster, "l") or g
+	Fx.pop(ctx, palm + UP * 0.5, "glow", ink.pale, 4.5, 0.1, { emission = 0.8, zOffset = 3 })
+	Fx.pop(ctx, g + UP * 0.8, "glow", ink.body, 6.5, 0.12, { emission = 0.6 })
 	Fx.dust(ctx, CFrame.new(g + UP * 0.4), c.DUST, 12, 1.7, { spread = 75, speed = { 4, 9 } })
 	Fx.ring(ctx, g + UP * 0.3, "spark", ink.pale, 14, 13, {
 		life = { 0.15, 0.3 },
@@ -170,14 +177,15 @@ pieces.weaveRune_press = function(ctx: Fx.Ctx)
 	SgKit.after(FALL, function()
 		Fx.pop(ctx, g + UP * 0.7, "glow", ink.pale, r * 1.9, 0.11, { emission = 0.7 })
 		Fx.light(ctx, g + UP * 2, ctx.color, r * 2.8, 2.2, 0.5)
-		-- the flash runs along the lines
-		SgKit.disc(g, "runeMage", r, ink.pale:Lerp(SgKit.WHITE, 0.4), {
-			seconds = 0.9,
+		-- the flash runs round the rim
+		SgKit.disc(g, "ring", r, ink.pale, {
+			seconds = 1,
 			fadeIn = 0.01,
 			alpha = 0,
-			hold = 0.15,
+			hold = 0.3,
 			to = ink.deep,
 			lift = 0.35,
+			edge = true,
 		})
 	end)
 	-- it breathes for as long as it lies there: a ring swelling from the middle to the rim
@@ -229,7 +237,7 @@ pieces.weaveRune_seal = function(ctx: Fx.Ctx)
 		function(): Vector3?
 			return g + UP * (0.2 + 5 * (1 - fallen * fallen))
 		end,
-		"runeMage",
+		"swirl",
 		r,
 		ink.body,
 		{
@@ -239,31 +247,34 @@ pieces.weaveRune_seal = function(ctx: Fx.Ctx)
 			hold = 1,
 			from = 1.35,
 			grow = 1,
-			alpha = 0.05,
+			alpha = 0,
+			roll = 14,
 		}
 	)
 	SgKit.after(FALL, function()
-		-- the rim: four quarters, one after another
+		-- the weave: threads winding out of the middle to the rim, four one way over three the other
 		local lists = {}
-		local look = Fx.look(ctx)
-		local base = math.atan2(look.Z, look.X) + math.rad(135)
-		for q = 0, 3 do
+		for i = 0, 6 do
+			local way = if i % 2 == 0 then 1 else -1
+			local base = if way > 0 then i / 8 * math.pi * 2 else (i // 2 + 0.5) / 3 * math.pi * 2
 			local list = {}
-			for k = 0, 4 do
-				local a = base + math.rad(q * 90 + 4 + 82 * k / 4)
-				list[k + 1] = V(math.cos(a) * r, 0.45, math.sin(a) * r)
+			for k = 0, 5 do
+				local u = k / 5
+				local a = base + way * math.rad(150) * u
+				local out = r * (0.1 + 0.86 * u)
+				list[k + 1] = V(math.cos(a) * out, 0.4 + (if way > 0 then 0.12 else 0), math.sin(a) * out)
 			end
-			lists[q + 1] = list
+			lists[i + 1] = list
 		end
-		SgKit.shell(g, lists, ink.pale:Lerp(ink.body, 0.35), {
-			width = 0.5,
-			seconds = 0.95,
-			grow = 0.08,
-			step = 0.04,
-			hold = 0.35,
-			brightness = 1.3,
-			emission = 0.75,
-			simple = false,
+		SgKit.shell(g, lists, ink.pale:Lerp(ink.body, 0.6), {
+			width = 0.38,
+			seconds = 1.15,
+			grow = 0.16,
+			step = 0.015,
+			hold = 0.45,
+			brightness = 1.25,
+			emission = 0.6,
+			simple = ctx.simple,
 		})
 	end)
 end

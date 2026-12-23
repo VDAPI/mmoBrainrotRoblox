@@ -14,8 +14,9 @@ Kod: `UI/Screens/Wardrobe/` (`init` składa okno, `Model` wie i robi wszystko, `
 - **Zestawy na PC** mają podpis, pięć kafelków i zawsze widoczny „Zapisz” (makieta: „Zapisz obecny” dopiero w karcie). Zapis idzie
   do wybranego zestawu, bez wyboru do pierwszego pustego; nadpisanie pyta. Kliknięcie zestawu pokazuje go na podglądzie, zakłada
   „Załóż” w karcie (dawniej zakładało samo kliknięcie). Na tablecie bez podpisu. Po angielsku „Sets”.
-- **Barwniki** są nadal rodzajem w dziale Strój. Kółka barw stroju mają miejsce z lewej strony podglądu (`Model.tones`), ukryte,
-  dopóki lista jest pusta.
+- **Barwniki** są nadal rodzajem w dziale Strój. Kółka barw stoją z lewej strony podglądu na półce strojów (`Model.tones`),
+  posiadane pierwsze i większe; klik przymierza barwę i pokazuje jej kartę (kup, załóż, zdejmij albo skąd jest). Strój, który
+  barwników nie przyjmuje, i awatar Roblox kółek nie mają.
 - **Awatar Roblox** to kafelek wśród strojów (dawniej przełącznik nad podglądem), obok kafelka „Strój klasy”.
 - **Filtr** ma dwie pozycje; dawnego przeglądania każdej klasy osobno nie ma, cudze stroje są w „Wszystkie” na końcu.
 - **Telefon**: nagłówek 44 (jak każde okno), nie 52; 844×390 i mniejsze mają 3 kolumny, bo okno omija wycięcie ekranu. Rząd

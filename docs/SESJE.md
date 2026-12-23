@@ -18467,3 +18467,27 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Data/CaveModels/{Models,Maps}`.
 - `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
   snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.
+
+## 2026-12-23 efekty umiejętności: 113 nowych, bez Studio
+- `Data/SkillFx/*`, `Vfx/SkillFx/*`, narzędzia `Vfx/SkillFxKit`, `Vfx/SkillBolt`, `Vfx/SgKit`; indeks `lune run tools/vfx/skillfx_index.luau`.
+- Podgląd ruchu z efektem w chmurze: `bash tools/vfx/film/film.sh` (README obok). Zasady i projekty: `docs/zespol/animacje/EFEKTY.md`,
+  `BRIEF-EFEKTY.md`, `E00/`; krytyka `E01`–`E03`, przegląd końcowy `E03/przeglad-koncowy.md`.
+- Usunięty stary kod efektów (ok. 17 tys. linii); testy `sgvfx`, `skillmotion`, `skilljuice`, `lmvfx`, `wkfx` dopasowane.
+- `VfxController`: zdarzenie o nazwie umiejętności (`shatter`) gra `extras`, `dieFace` ma własny kawałek, leżąca runa bez trójkątów.
+
+## 2026-12-23 postac: barwniki na strojach B (R11, gałąź `zespol/postac/barwniki`)
+- `tools/postac/barwniki.py` (maski z atlasu albo gotowe, mapy, paczka 4 FBX, plansza), `tools/studio/import_dyes.luau`,
+  `Data/OutfitDyes`, `Logic/OutfitDye`, `BodyB.dyeMap` / `takesDye` / `dye`, `AvatarBuild.placeOutfitB` (`tint`),
+  `CharacterLook` (`bodyBTint`). Test `outfitdyes.spec`. Przepis w `docs/JAK-DODAC.md` („Barwnik na stroju B”).
+- v2: `BODY_B_DYES` (19 barwników), nowe mapy, `Wardrobe/Model` (`tones`, `tone`, `pickTone`, ostrzeżenie `wardrobe.dye.same`),
+  `Preview` (kolumna kółek przewijana, pod paskiem przymiarki), klucz `wardrobe.dye.refused` scalony z `wardrobe.error.noDye`.
+- v3: `tools/postac/barwniki.py` (`calm`, `outline`, nowy `dusty`), nowe mapy, 4 barwy w `BODY_B_DYES`, `BodyB.dyeColor`, `UI/DyeLook`
+  (sklep premium, wędrowny kupiec, Łowczy), kafelki barwników w garderobie (`LookTile` `swatch`), komentarze przy `BodyB.takesDye`.
+- W grze (po ocenie 100): 3 barwy w `BODY_B_DYES`, 7 nowych strojów w `barwniki.py` i `OutfitDyes`, `DyeLook` w przepustce i arenie
+  (`SeasonPass`, `ArenaWindow/Shop`, `RewardChips`), widok od tyłu w `Wardrobe/Preview`. Paczka: 6 plików `dyes_*.fbx`. Bez Studio.
+
+## 2026-12-23 postac R12: Wilcza Skóra, Czarnoksiężnik, Gwiezdny Mag w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wilcza_skora.py` v4, `czarnoksieznik.py` v3, `gwiezdny_mag.py` v3, każdy poniżej
+  11 000 trójkątów); `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), 3 pola dołożone do `ui_shop_09.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`,
+  test `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R12-stroje` + `CO-WGRAC-R12-stroje.txt`. Bez Studio.

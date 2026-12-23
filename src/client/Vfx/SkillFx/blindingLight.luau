@@ -12,7 +12,6 @@ local pieces: { [string]: Fx.Piece } = {}
 
 local OPEN = 0.08 -- seconds the fan opens, right to left
 local WARM = c.HOLY_PALE:Lerp(c.HOLY_CREAM, 0.45)
-local SOFT = 2.8 -- studs over which a blade ends
 local SEEN = 1.2 -- seconds the bars stay before the eyes
 local MOST = 5 -- enemies who get one
 
@@ -70,27 +69,28 @@ end
 pieces.blindingLight_fan = function(ctx: Fx.Ctx)
 	local frame, r, angle = Fx.cone(ctx)
 	local floor = frame.Rotation + SgKit.ground(frame.Position)
-	-- six blades low over the ground, from right to left; a wider fan (a breakpoint) opens the same six wider
+	-- six blades at the height of the hips, from right to left; a wider fan (a breakpoint) opens the same six wider
 	local n = if ctx.simple then 3 else 6
 	local step = angle / n
-	local reach = r + SOFT * 0.35 -- (half gone at the true edge)
-	local wide = 2 * reach * math.tan(math.rad(step / 2)) * 0.92
+	local reach = r * 1.42 -- (the image's last third is its clear tail: the light ends at the true edge)
+	local wide = 2 * reach * math.tan(math.rad(step / 2)) * 0.78
 	for i = 1, n do
 		-- + is left: the first blade is the right one
 		local deg = -angle / 2 + (i - 0.5) * step
 		local near, far =
-			floor:PointToWorldSpace(Fx.polar(deg, 0.8, 1)), floor:PointToWorldSpace(Fx.polar(deg, reach, 0.7))
+			floor:PointToWorldSpace(Fx.polar(deg, 0.8, 1.9)), floor:PointToWorldSpace(Fx.polar(deg, reach, 1.6))
 		SgKit.after((i - 1) / n * OPEN, function()
-			SgKit.beam(near, far, "trailSoft", if i % 2 == 0 then c.HOLY_PALE else c.HOLY_CREAM, {
-				core = true,
-				width = 0.3,
-				width1 = wide,
+			SgKit.beam(far, near, "trailSoft", if i % 2 == 0 then c.HOLY_PALE else c.HOLY_CREAM, {
+				-- (one image of the soft trail over the whole blade: bright at the hand, melting away sideways and at the end)
+				wrap = reach,
+				width = wide * 1.3,
+				width1 = 0.6,
 				seconds = 0.55,
 				hold = 0.35,
-				alpha = if i % 2 == 0 then 0.52 else 0.4,
-				ends = SOFT / reach,
+				alpha = if ctx.simple then 0.3 else 0,
+				ends = 0.06,
 				emission = 0.5,
-				brightness = 1.15,
+				brightness = 1.4,
 			})
 		end)
 	end

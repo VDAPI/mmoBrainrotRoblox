@@ -64,8 +64,10 @@
   bohater” i „Wygląd” (PC i telefon), miniatury. Nieobejrzane w Studio: światło, kadr i przejście podglądu, pokaz ataku z kamerą 9,4,
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
-  (1280×720 i większe), telefon, tablet. Kółka barw przy podglądzie są puste (`Wardrobe/Model.tones`), „Wygląd broni” ma dawne
-  kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
+  (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (27 strojów), do importu 6 plików `dyes_*.fbx`
+  (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
+  Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
   Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.
 - **Zwierzaki z przepustek (postac R09, 2026-12-23):** dwa wilki, dwa szczenięta i Nocna Sowa w kodzie; do importu 5 GLB i
@@ -127,6 +129,10 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **3 kolejne stare stroje na ciele B (postac R12, 2026-12-23):** Wilcza Skóra (500), Czarnoksiężnik i Gwiezdny Mag (600) w kodzie;
+  paczka `garderoba/do_importu/R12-stroje` czeka na wgranie, ikony są w podmienionym `ui_shop_09.png` (6 pól). Do tego czasu stary wygląd.
+  Nieobejrzane w Studio: ogon wilka w biegu (buja tylko przód-tył) a futro buta, pióra Czarnoksiężnika przy krawędzi klatki, długie włosy
+  a ciernie, włosy pod rondem Gwiezdnego Maga. Maski do barwników zapisane przy renderach rundy, barwniki tych strojów jeszcze nie działają.
 - **3 stare stroje przerobione na ciało B (postac R11, 2026-12-23):** Pan Chorągwi, Pogromca, Straż Świtu (po 600) w kodzie; paczka
   `garderoba/do_importu/R11-stroje` i arkusz ikon `ui_shop_09.png` czekają na wgranie, do tego czasu stary wygląd i stare obrazy.
   Nieobejrzane w Studio: ruch chorągwi i jej wysokość a tabliczka z imieniem, włosy pod rondem Pogromcy, rogi jego kołnierza przy
@@ -222,14 +228,10 @@
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
   Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
   `ach.*` okna zostały w Locale.
-- **Nowe ruchy umiejętności (2026-12-23):** wszystkie 113 w `Data/SkillKeys` (`docs/zespol/animacje/INTEGRACJA.md`); nieobejrzane w Studio.
-  Trwa etap 2: efekty, dźwięk, siła uderzenia i reakcja wroga dopasowane do nowych ruchów.
-- **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
-  `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
-  Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po
-  przeglądzie). Wspólne efekty opcji przełomów (`splash`, `echo`, `stunBurst`, `pull`, `splitImpact`, `lingering`)
-  dalej z `Library`. Runy Wojownika, Maga i Kapłana przerysowane bez symboli religijnych (`art/vfx/rune_warrior.png`,
-  `rune_mage.png`, `rune_cleric.png`) wgrane 2026-12-09 (ID w `Data/VfxTextures`); nieobejrzane w Play.
+- **Ruchy i efekty umiejętności (2026-12-23):** wszystkie 113 mają nowy ruch (`Data/SkillKeys`), własny efekt
+  (`Data/SkillFx/<id>` + `Vfx/SkillFx/<id>`), dźwięk i siłę uderzenia; obejrzane tylko na filmie z chmury (`tools/vfx/film`),
+  nie w Studio. Do obejrzenia: kierunek poszarpanych końców wiązek (`shadowBody`), jasność przy bloomie, ptak Łowcy, ściana
+  Zamieci, liczba części na telefonie (`arrowRain`, `snarefield`, `holyChains`, `netShot`), dobór dźwięków.
 - **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `loot_pouch` i `loot_chest` zaimportowane do `Assets.Loot`
   (2026-12-09, razem z nowym `ClassLooks.kit_parts` i `FaceLooks.face_kit` z fryzurami). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,

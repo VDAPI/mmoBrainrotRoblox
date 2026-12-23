@@ -1,5 +1,5 @@
 --!strict
--- Holy Nova (E00 efekty-Cleric): for a blink the Cleric is a star: uneven spikes of light burst out of his body, gold burns,
+-- Holy Nova (E00 efekty-Cleric): the Cleric bursts into bloom: a low crown of uneven petals of light, gold burns,
 -- green heals. Pieces: client/Vfx/SkillFx/holyNova.
 
 local SkillFxTypes = require("../SkillFxTypes")
@@ -18,7 +18,7 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		holyNova_breath = spec("body", "cast", { 3, 0, 0, 0 }), -- light drawn into the chest, then only a spark
-		holyNova_star = spec("core", "impact", { 2, 7, 1, 0 }), -- seven uneven spikes and splinters between them
+		holyNova_star = spec("core", "impact", { 2, 7, 1, 0 }), -- seven uneven petals bowing to the edge, small ones flying between them
 		holyNova_edge = spec("body", "impact", { 2, 0, 0, 2 }), -- gold edge at the true radius, green inside, dust
 		holyNova_rain = spec("trail", "impact", { 2, 0, 0, 0 }), -- light hangs a moment, then sinks
 	},

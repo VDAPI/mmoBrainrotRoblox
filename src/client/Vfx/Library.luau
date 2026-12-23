@@ -2818,7 +2818,7 @@ end
 -- S77: the Falcon (Scout). A bird circling over its hunter; `strike` flies to the target and back with a small claw
 -- slash and a burst, a dive starts high above the target, faster and bigger. Not a character: no collisions, no
 -- queries. Ends on `stop`, when the hunter's model leaves, or when `keep` runs out (no event from the server).
--- Owner 2026-12-08 ("nie kwadraty"): the bird is made of light, no longer a block with two wedge wings (falconLight);
+-- Owner 2026-12-08 ("nie kwadraty"): the bird is drawn by beams, no longer a block with two wedge wings (falconLight);
 -- the skills window's preview (a ViewportFrame draws no particles or trails) keeps the three plain parts.
 export type Falcon = {
 	keep: (seconds: number) -> (),
@@ -2832,24 +2832,31 @@ local FALCON_HEIGHT = 8
 local FALCON_SPEED = 1.4 -- rad/s around the hunter
 local FALCON_FLAP = math.rad(25)
 local FALCON_REACH = 0.06 -- S115: seconds from beside the target to it (the damage came with the event)
-local FALCON_SPAN = 1.7 -- the bird of light: studs from the body to a wingtip
+local FALCON_SPAN = 2.1 -- the drawn bird: studs from the body to a wingtip (about 3.5 across in flight)
+local FALCON_RISE = 0.45 -- seconds a new bird climbs from its hunter to the circle
+local FALCON_HATCH = 0.14 -- of these it is still hidden in the light of the cast
+local FALCON_RAKE = 0.18 -- seconds it hangs over the prey with its wings up after the blow
 local FALCON_LIGHT_FLAP = math.rad(40) -- its wingbeat, up and down
 local FALCON_BEAT = 9 -- rad/s of the wingbeat (the parts' bird: 12)
 
 type Leg = { from: Vector3, to: () -> Vector3?, start: number, dur: number, done: (() -> ())? }
 
--- How the bird is drawn: `place` puts it at `frame` with its wings at `flap` (radians, + up), `release` takes it down.
-type FalconLook = { place: (frame: CFrame, flap: number) -> (), release: () -> () }
+-- How the bird is drawn: `place` puts it at `frame` with its wings at `flap` (radians, + up), `shown` 0..1; `release` takes
+-- it down.
+type FalconLook = { place: (frame: CFrame, flap: number, shown: number) -> (), release: () -> () }
 
--- Owner 2026-12-08: the bird of light. One invisible carrier with a glowing body (the glow texture locked to it), two
--- wings drawn by trails from the shoulder to the beating wingtip (as it flies they sweep a wing of light), a tail
--- streak and, near the camera, a few feathers shed as it goes; once released its light goes out and the last feathers
--- drift down before the carrier goes. Nil in a viewport or without the textures (the parts' bird then).
+-- The bird (2026-12-23, a white dot from the game's camera before): a dark falcon with light in it. Two sickle wings swept
+-- back to a point, a body from the fanned tail to the pale head, all drawn by beams on one invisible carrier: the wide dark
+-- ones keep the outline readable on grass and on the sky, the narrow warm ones light it from inside (left out when
+-- `simple`). A faint halo and, near the camera, a few feathers shed as it goes. Once released it fades at once and the last
+-- feathers drift down before the carrier goes. Nil in a viewport or without the textures (the parts' bird then).
 local function falconLight(color: Color3, simple: boolean): FalconLook?
-	if Pool.inViewport() or not Textures.id("glow") or not Textures.id("trailSoft") then
+	if Pool.inViewport() or not Textures.id("glow") then
 		return nil
 	end
 	local white = Color3.new(1, 1, 1)
+	local dark = color:Lerp(Color3.fromHex("#2A1C10"), 0.8)
+	local lit = color:Lerp(Color3.fromHex("#FFD070"), 0.65)
 	local body = Instance.new("Part")
 	body.Name = "VaelthornFalcon"
 	body.Anchored = true
@@ -2860,49 +2867,84 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 	body.Transparency = 1
 	body.Size = Vector3.new(0.3, 0.3, 0.3)
 	local core = Instance.new("ParticleEmitter")
-	core.Rate = if simple then 14 else 34
-	core.Lifetime = NumberRange.new(0.12, 0.22)
+	core.Rate = if simple then 5 else 10
+	core.Lifetime = NumberRange.new(0.25, 0.35)
 	core.Speed = NumberRange.new(0, 0)
 	core.LockedToPart = true
-	core.Size = NumberSequence.new({ kp(0, 1.25), kp(1, 0.45) })
-	core.Transparency = NumberSequence.new({ kp(0, 0.2), kp(1, 1) })
-	core.Color = ColorSequence.new(color:Lerp(white, 0.6), color)
-	core.Rotation = NumberRange.new(0, 360)
+	core.Size = NumberSequence.new({ kp(0, 2.6), kp(1, 3.6) })
+	core.Transparency = NumberSequence.new({ kp(0, 1), kp(0.4, 0.75), kp(1, 1) })
+	core.Color = ColorSequence.new(lit)
 	Textures.particle(core, "glow")
-	core.LightEmission = 1
+	core.LightEmission = 0.4
 	core.LightInfluence = 0
+	core.ZOffset = -1.5
 	core.Parent = body
 	Clock.track(core)
-	local trails: { Trail } = {}
-	local function trail(a: Vector3, b: Vector3, life: number, alpha: number): Attachment
+
+	local beams: { Beam } = {}
+	local function feather(
+		from: Color3,
+		to: Color3,
+		w0: number,
+		w1: number,
+		emission: number,
+		z: number
+	): (Attachment, Attachment)
 		local a0 = Instance.new("Attachment")
-		a0.Position = a
 		a0.Parent = body
 		local a1 = Instance.new("Attachment")
-		a1.Position = b
 		a1.Parent = body
-		local t = Instance.new("Trail")
-		t.Attachment0 = a0
-		t.Attachment1 = a1
-		t.FaceCamera = false
-		t.Lifetime = life
-		t.MinLength = 0.02
-		t.LightEmission = 1
-		t.LightInfluence = 0
-		t.Color = ColorSequence.new(color:Lerp(white, 0.45), color)
-		t.Transparency = NumberSequence.new({ kp(0, alpha), kp(0.45, 0.55 + alpha * 0.4), kp(1, 1) })
-		t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0.35) })
-		Textures.trail(t, "trailSoft")
-		t.Parent = body
-		Clock.track(t)
-		table.insert(trails, t)
-		return a1
+		local b = Instance.new("Beam")
+		b.Attachment0 = a0
+		b.Attachment1 = a1
+		b.FaceCamera = true
+		b.Width0 = w0
+		b.Width1 = w1
+		b.Segments = if simple then 6 else 10
+		b.Color = ColorSequence.new(from, to)
+		b.Transparency = NumberSequence.new(0)
+		b.LightEmission = emission
+		b.LightInfluence = 0
+		b.Brightness = 1.1
+		b.ZOffset = z
+		b.Parent = body
+		table.insert(beams, b)
+		return a0, a1
 	end
-	local tips: { Attachment } = {}
+	type Wing = { side: number, inset: number, a0: Attachment, a1: Attachment }
+	local wings: { Wing } = {}
 	for side = -1, 1, 2 do
-		table.insert(tips, trail(Vector3.new(side * 0.2, 0, 0.1), Vector3.new(side * FALCON_SPAN, 0, 0.35), 0.24, 0.1))
+		local a0, a1 = feather(dark, dark, 1.05, 0.12, 0, 0)
+		table.insert(wings, { side = side, inset = 0, a0 = a0, a1 = a1 })
+		if not simple then
+			local l0, l1 = feather(lit:Lerp(white, 0.3), color, 0.32, 0.05, 0.3, 0.15)
+			table.insert(wings, { side = side, inset = 0.3, a0 = l0, a1 = l1 })
+		end
 	end
-	trail(Vector3.new(-0.16, 0, 0.45), Vector3.new(0.16, 0, 0.45), 0.32, 0.35) -- the tail
+	local tail, head = feather(dark, dark:Lerp(lit, 0.75), 0.66, 0.46, 0, 0.25)
+	tail.CFrame = CFrame.fromMatrix(Vector3.new(0, 0, 1.35), -Vector3.zAxis, Vector3.yAxis)
+	head.CFrame = CFrame.fromMatrix(Vector3.new(0, 0.05, -0.95), -Vector3.zAxis, Vector3.yAxis)
+	-- the wing leaves the body forward and out and ends swept back
+	local function pose(wing: Wing, flap: number)
+		local side = wing.side
+		local c, up = math.cos(flap), math.sin(flap)
+		local reach = FALCON_SPAN - wing.inset
+		local out = Vector3.new(side * c, up, 0)
+		local lift = Vector3.new(-side * up, c, 0)
+		local d0 = (out - Vector3.zAxis * 0.75).Unit
+		local d1 = (out * 0.75 + Vector3.zAxis - lift * 0.25).Unit
+		wing.a0.CFrame = CFrame.fromMatrix(Vector3.new(side * 0.1, 0.05, -0.1), d0, lift)
+		wing.a1.CFrame = CFrame.fromMatrix(out * reach + Vector3.zAxis * 0.55, d1, d1:Cross(out).Unit)
+	end
+	for i, b in beams do
+		local bend = if i == #beams then 0 else FALCON_SPAN * 0.42
+		b.CurveSize0 = bend
+		b.CurveSize1 = bend
+	end
+	for _, wing in wings do
+		pose(wing, 0)
+	end
+
 	local feathers: ParticleEmitter? = nil
 	if not simple and Textures.id("feather") then
 		local f = Instance.new("ParticleEmitter")
@@ -2912,13 +2954,13 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 		f.SpreadAngle = Vector2.new(180, 180)
 		f.Acceleration = Vector3.new(0, -3, 0)
 		f.Drag = 1
-		f.Size = NumberSequence.new({ kp(0, 0.4), kp(1, 0.3) })
+		f.Size = NumberSequence.new({ kp(0, 0.8), kp(1, 0.6) })
 		f.Transparency = NumberSequence.new({ kp(0, 0.1), kp(0.7, 0.3), kp(1, 1) })
 		f.Rotation = NumberRange.new(0, 360)
 		f.RotSpeed = NumberRange.new(-120, 120)
-		f.Color = ColorSequence.new(color:Lerp(white, 0.55))
+		f.Color = ColorSequence.new(color:Lerp(white, 0.35))
 		Textures.particle(f, "feather")
-		f.LightEmission = 0.3
+		f.LightEmission = 0.2
 		f.Parent = body
 		Clock.track(f)
 		feathers = f
@@ -2926,13 +2968,16 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 	body.Parent = Pool.folder()
 	local released = false
 	return {
-		place = function(frame: CFrame, flap: number)
+		place = function(frame: CFrame, flap: number, shown: number)
 			body.CFrame = frame
-			local c, up = math.cos(flap), math.sin(flap)
-			for i, tip in tips do
-				local side = if i == 1 then -1 else 1
-				tip.Position = Vector3.new(side * FALCON_SPAN * c, FALCON_SPAN * up, 0.35)
+			for _, wing in wings do
+				pose(wing, flap)
 			end
+			for _, b in beams do
+				b.Enabled = shown > 0
+				b.Transparency = NumberSequence.new(1 - math.clamp(shown, 0, 1))
+			end
+			core.Enabled = shown > 0
 		end,
 		release = function()
 			if released then
@@ -2940,8 +2985,8 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 			end
 			released = true
 			core.Enabled = false
-			for _, t in trails do
-				t.Enabled = false
+			for _, b in beams do
+				b.Enabled = false
 			end
 			if feathers then
 				feathers.Enabled = false
@@ -2973,7 +3018,9 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 	local legs: { Leg } = {}
 	local leaving: { from: Vector3, start: number }? = nil
 	local finished = false
-	local position = centre(caster) + Vector3.new(FALCON_RADIUS, FALCON_HEIGHT, 0)
+	local position = centre(caster) + Vector3.new(0.5, 3, 0)
+	local struck = -10 -- when it last reached a prey
+	local hatched = false -- (a strike shows it at once)
 	local heading = Vector3.new(0, 0, -1)
 	local connection: RBXScriptConnection? = nil
 
@@ -2983,6 +3030,18 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 		end
 		local a = (t - born) * FALCON_SPEED
 		return centre(caster) + Vector3.new(math.cos(a) * FALCON_RADIUS, FALCON_HEIGHT, math.sin(a) * FALCON_RADIUS)
+	end
+
+	if lightBird then
+		-- up from the hunter's raised hand
+		table.insert(legs, {
+			from = position,
+			to = function(): Vector3?
+				return circlePoint(born + FALCON_RISE)
+			end,
+			start = born,
+			dur = FALCON_RISE,
+		})
 	end
 
 	local function release()
@@ -3016,7 +3075,14 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 		local ahead = if heading.Magnitude > 0.01 then heading.Unit else Vector3.new(0, 0, -1)
 		local frame = CFrame.lookAt(position, position + ahead)
 		if lightBird then
-			lightBird.place(frame, FALCON_LIGHT_FLAP * math.sin(FALCON_BEAT * t))
+			-- over the prey its wings stand up, braking; else it beats them, never deep below the level
+			local braking = 1 - math.clamp((t - struck - FALCON_RAKE) / 0.1, 0, 1)
+			local flap = FALCON_LIGHT_FLAP * (0.25 + 0.75 * math.sin(FALCON_BEAT * t))
+			local shown = if hatched then 1 else (t - born - FALCON_HATCH) / 0.06
+			if leaving then
+				shown = 1 - (t - leaving.start - 0.2) / 0.2
+			end
+			lightBird.place(frame, flap + (math.rad(48) - flap) * braking, shown)
 			return
 		end
 		if body then
@@ -3095,6 +3161,8 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 			end
 			local now = Clock.now()
 			table.clear(legs)
+			hatched = true
+			struck = now
 			local start = position
 			-- S115: the server deals the damage with the event and the controller flashes the core then; the bird
 			-- appears right by the target (a dive just above it) and reaches it within FALCON_REACH, its claws a trail
@@ -3137,6 +3205,18 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 					end
 				end,
 			})
+			if lightBird then
+				-- it hangs there, claws in, lifting a little
+				table.insert(legs, {
+					from = start,
+					to = function(): Vector3?
+						local hit = at()
+						return if hit then hit + Vector3.new(0, 1.6, 0) else nil
+					end,
+					start = now,
+					dur = FALCON_RAKE,
+				})
+			end
 			table.insert(legs, {
 				from = start,
 				to = function(): Vector3?
@@ -3145,6 +3225,10 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 				start = now,
 				dur = 0.35,
 			})
+			if hitAt then
+				heading = hitAt - start
+			end
+			place(now) -- on the blow's own frame
 		end,
 		stop = leave,
 		alive = function(): boolean

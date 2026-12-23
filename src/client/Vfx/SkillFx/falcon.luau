@@ -277,7 +277,7 @@ pieces.falcon_claws = function(ctx: Fx.Ctx)
 			face + off + side * 0.7 + UP * 0.9 - look * 0.7,
 			face + off - side * 0.9 - UP * 2.6,
 		})
-		SgKit.beam(Vector3.zero, UP, "trailSoft", if i == 0 then GOLDEN else AMBER, {
+		local rake = SgKit.beam(Vector3.zero, UP, "trailSoft", if i == 0 then GOLDEN else AMBER, {
 			core = true,
 			width = 0.85,
 			width1 = 0.08,
@@ -285,8 +285,13 @@ pieces.falcon_claws = function(ctx: Fx.Ctx)
 			hold = 0.35,
 			emission = 0.5,
 			brightness = 1.25,
+			age = 0.05, -- (torn open on the blow's own frame)
 			path = { fn = path, u0 = 0, u1 = 1, grow = 0.06 },
 		})
+		local beam = if rake then rake:FindFirstChildWhichIsA("Beam") else nil
+		if beam then
+			beam.Transparency = NumberSequence.new(0) -- (a pooled beam waits a frame otherwise)
+		end
 	end
 	Fx.pop(ctx, face, "hitStar", GOLDEN, 5, 0.09)
 	Fx.spray(ctx, face, "feather", GOLDEN, 9, {
