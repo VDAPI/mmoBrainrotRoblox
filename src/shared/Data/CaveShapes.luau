@@ -1195,7 +1195,7 @@ byMap.frostpeak_hold = {
 			hx = 45,
 			hz = 56,
 			ceil = "vault",
-			h = 40,
+			h = 47,
 			floor = "Pavement",
 		}),
 		room({ role = "barracks", decor = "fortress", plan = "rect", hx = 50, hz = 48, ceil = "vault", h = 34 }),
@@ -1223,13 +1223,13 @@ byMap.frostpeak_hold = {
 			kind = "ring",
 			x = 7,
 			z = -5,
-			bands = { band(4, 8, "Slate") }, -- R04: the frost flower of the floor is a model (cave_hold_rosette)
+			bands = { band(4, 8, "Pavement") }, -- R04: the frost flower of the floor is a model (cave_hold_rosette)
 		},
 		-- the Chapel of Eternal Winter: the ice windows, the order's sign in the paving (R04: no dais, a worldly hall of oaths)
 		{ kind = "drift", x = 141, z = -80, r = 6, h = 1.6 },
 		{ kind = "window", x = 130, z = -81, w = 10, h = 16, yaw = 0 },
 		{ kind = "window", x = 173, z = -12, w = 10, h = 16, yaw = 270 },
-		{ kind = "ring", x = 130, z = -26, bands = { band(6, 10, "Slate") } },
+		{ kind = "ring", x = 130, z = -26, bands = { band(6, 10, "Pavement") } },
 		-- the Barracks: the north wall broken by the giants into the glacier
 		{ kind = "icewall", x = -110, z = -111, r = 6, h = 1 },
 		-- the Commander's Hall: the high chair on its dais, the Wall of the Fallen (half the hall swallowed by ice)
@@ -1247,7 +1247,7 @@ byMap.frostpeak_hold = {
 		-- Wall of the Fallen (south wall of the commandery), the giants' camp
 		{ kind = "niche", x = -51, z = 103, r = 34, h = 42, plan = "rect", hx = 31, hz = 14, rot = 45, ceil = "vault" },
 		{ kind = "niche", x = 48, z = -46, r = 26, h = 48, plan = "rect", hx = 24, hz = 14, rot = -45, ceil = "vault" },
-		{ kind = "niche", x = 174, z = -26, r = 42, h = 40, plan = "rect", hx = 6, hz = 42, ceil = "vault" },
+		{ kind = "niche", x = 177, z = -26, r = 42, h = 40, plan = "rect", hx = 10, hz = 42, ceil = "vault" },
 		{ kind = "niche", x = 130, z = -84, r = 22, h = 34, plan = "rect", hx = 20, hz = 8, ceil = "vault" },
 		{ kind = "niche", x = -110, z = -115, r = 22, h = 30, plan = "rect", hx = 21, hz = 10, ceil = "vault" },
 		{ kind = "niche", x = 158, z = 146, r = 32, h = 34, plan = "rect", hx = 31, hz = 10, dy = 2, ceil = "vault" },

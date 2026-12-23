@@ -6,12 +6,12 @@ from mathutils import Vector, Matrix
 pi = math.pi
 C = {  # colour: hex, Roblox material, glow (Neon; .5 in the preview = the plain colour)
     'slate': ('#515B6B', 'Slate'), 'trim': ('#7D8899', 'Slate'), 'dark': ('#2C333F', 'Slate'), 'void': ('#0F1626', 'Slate'),
-    'silver': ('#A9B8CC', 'Metal'), 'steel': ('#5F6E86', 'Metal'), 'iron': ('#2C3444', 'Metal'), 'cloth': ('#263C78', 'Fabric'), 'cloth2': ('#1B2A56', 'Fabric'),
+    'silver': ('#A9B8CC', 'Metal'), 'steel': ('#5F6E86', 'Metal'), 'iron': ('#485468', 'Metal'), 'cloth': ('#263C78', 'Fabric'), 'cloth2': ('#1B2A56', 'Fabric'),
     'wood': ('#5C4A3E', 'Wood'), 'timber': ('#7B6350', 'Wood'), 'hide': ('#7D6552', 'Fabric'), 'fur': ('#A8937C', 'Fabric'), 'paper': ('#B9A67E', 'Fabric'),
     'deep': ('#12294A', 'Ice'), 'ice1': ('#1E4E74', 'Ice'), 'ice2': ('#2F7E9E', 'Ice'), 'ice3': ('#63B4C9', 'Ice'), 'snow': ('#A3B6CC', 'Snow'),
     'vio': ('#46489C', 'Ice'), 'lil': ('#7F7CCB', 'Ice'), 'pane': ('#4FA3C0', 'Glass', None, .14),
     'sh1': ('#081328', 'Ice'), 'sh2': ('#112542', 'Ice'), 'sh3': ('#23496A', 'Ice'),
-    'glow': ('#2BAFCF', 'Neon', .5), 'glowd': ('#1C6FA8', 'Neon', .5), 'core': ('#8A7BFF', 'Neon', .5), 'blue': ('#4C7DFF', 'Neon', .5), 'blue2': ('#8FB4FF', 'Neon', .5),
+    'glow': ('#3FA6DC', 'Neon', .5), 'glowd': ('#2263A6', 'Neon', .5), 'core': ('#8A7BFF', 'Neon', .5), 'blue': ('#4C7DFF', 'Neon', .5), 'blue2': ('#8FB4FF', 'Neon', .5),
     'fire': ('#F0661C', 'Neon', .5), 'fire2': ('#FFB04A', 'Neon', .5), 'lamp': ('#FFB35C', 'Neon', .5),
 }
 G = {}
@@ -26,7 +26,7 @@ R = random.Random(5)
 def ice(n, t):
     if n.z > .72 and R.random() < SNOW[0]:
         return 'snow'
-    s = .5 * n.z - .24 * n.x + .34 * (t - .5) + R.uniform(-.26, .26) + BIAS[0]
+    s = .5 * n.z - .24 * n.x + .34 * (t - .5) + R.uniform(-.17, .17) + BIAS[0]
     return 'ice3' if s > .56 else 'ice2' if s > .2 else 'ice1' if s > -.2 else 'deep'
 
 
