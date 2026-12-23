@@ -2,7 +2,7 @@
 -- Frozen Orb v1b (animacje.frozenOrb, R01): the slap shot.
 -- 0.06-0.14: turns to the left, the feet step out wide one after the other, the weapon climbs on the left. 0.22: the top of the
 -- swing, tall. 0.30: the hips turn, the back goes down, the head falls to the ice on the left. 0.38 (hit, release): the head skims
--- the ice straight at the target, the back almost level, the left arm thrown up behind. 0.46: it goes on after the ball.
+-- the ice straight at the target, the back almost level, the left arm thrown up behind (with the staff: low and out to the side, clear of the shaft). 0.46: it goes on after the ball.
 -- 0.57-0.78: comes up, still pointing down the line, the feet gather. `run`: on the move the arms and the waist play it alone.
 -- Main keys = wand (FORWARD mount), variant staff (UPRIGHT mount).
 -- Arms by immolate/slup.py, then tools/anim/film/kin.py from v1b.spec.py; joints as in Data/SkillMotions.
@@ -351,9 +351,9 @@ return {
 						rShoulder = { -117.2, 169.9, 13.6 },
 						rElbow = { 96, 0, 0 },
 						rWrist = { 60, 0, -7.7 },
-						lShoulder = { 15.9, 60.1, -24.5 },
-						lElbow = { 83, 0, 0 },
-						lWrist = { 2, 0, -0.4 },
+						lShoulder = { 35.3, 31.8, -7.9 },
+						lElbow = { 49.1, 0, 0 },
+						lWrist = { 0.3, 0, -0.4 },
 						rHip = { 82.4, -101.2, -65.5 },
 						lHip = { 82.5, -81.8, -96.1 },
 						rKnee = { 68 },
@@ -370,9 +370,9 @@ return {
 						rShoulder = { -136.1, 175.5, -1 },
 						rElbow = { 103.2, 0, 0 },
 						rWrist = { 60, 0, -3.7 },
-						lShoulder = { 11.5, 89.5, -39.1 },
-						lElbow = { 64.2, 0, 0 },
-						lWrist = { 1.7, 0, -0.5 },
+						lShoulder = { 46.1, 42.6, -6.1 },
+						lElbow = { 0.5, 0, 0 },
+						lWrist = { -1.9, 0, -0.5 },
 						rHip = { 99.7, 5.2, 35.1 },
 						lHip = { 96, 12.4, -7.6 },
 						rKnee = { 68.1 },
@@ -389,9 +389,9 @@ return {
 						rShoulder = { -142.6, 180, -8.1 },
 						rElbow = { 106.7, 0, 0 },
 						rWrist = { 60, 0, -7.3 },
-						lShoulder = { 11.2, 86.1, -45.5 },
-						lElbow = { 58.2, 0, 0 },
-						lWrist = { 1.6, 0, -0.5 },
+						lShoulder = { 37.7, 49, -7.7 },
+						lElbow = { 0, 0, 0 },
+						lWrist = { -2.1, 0, -0.5 },
 						rHip = { 94.6, -19.3, 7.4 },
 						lHip = { 87, 91.4, 68.5 },
 						rKnee = { 64.8 },
@@ -427,7 +427,7 @@ return {
 						rShoulder = { -66.1, 118.7, 39.7 },
 						rElbow = { 42.6, 0, 0 },
 						rWrist = { 39.2, 0, -21.8 },
-						lShoulder = { -34.4, 51.2, -28.5 },
+						lShoulder = { -36.2, 55.6, -29.9 },
 						lElbow = { 90.9, 0, 0 },
 						lWrist = { 2.4, 0, -0.5 },
 						rHip = { 52.8, -7.7, 17.3 },

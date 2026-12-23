@@ -10,6 +10,9 @@ Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions
 - **frozenOrb a:** kulę toczy lewa dłoń: w `sgmFrozenOrbCast` (`SgMage.luau`) `k.at("r")` → lewa (b zostaje).
 - **holyNova a:** bez `run`, bo to skok (gra tylko z buławą i cepem: pula `hammer`).
 - **frozenOrb b:** kula w `castFx` ok. 1,1 studa nad ziemią. **shieldBash b:** `sgwShieldBashBurst` skierować w górę (a: poziomo, jak dziś).
+- **evocation:** warianty w kolejności `{staff, move}`, `{staff}`, `{move}`; `loop.to = 1.7` dałoby dwa równe obiegi w 3 s (zmienia fixtures).
+- **disengage:** serwer przenosi postać jednym `PivotTo`, salto gra w miejscu lądowania; obejrzeć w Studio.
+- **thunderStrike:** grom spada 0,5 s po trafieniu (`delay`), gdy mag już wstaje; obejrzeć w Studio.
 - **windstep:** bez `run`, bo to skok; sprawdzić w Studio przejście w bieg.
 - **Kierunek cięcia w efekcie slash:** rend a odwrócony, rend b pchnięcie; execute b pchnięcie; vindicate a pchnięcie.
 - **judgement:** klucze związane z `fall = 0.13` w `SgCleric`.
@@ -20,5 +23,5 @@ Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions
 - **titansWrath b, stormArrow b, circleOfLight, bladeWhirl:** kończą obrotem `root` 360° (720°); sprawdzić powrót w Studio.
 - Nie wybierać razem (podobne pozy): heal a + lightRay a, brutalStrike b + mightyStrike b, fireball a + iceShard b, lightningBolt b + firebolt a,
   rebuke a + brandOfLight a, tempest b + wovenShields a, sanctuary a + holyChains a, warStomp b + warBanner a, advanceOrder b + titansWrath b,
-  meteor b + fireball a, windstep a + stormArrow b, meteorStorm b + tempest b, manaShield a + elementalVortex, shieldBash a + shieldSweep a.
+  meteor b + fireball a, windstep a + stormArrow b, meteorStorm b + tempest b, manaShield a + elementalVortex, shieldBash a + shieldSweep a, blizzard b + tempest a.
 - Po wstawieniu: pełny `scripts/check.sh`, `tools/wikidump.luau --check`, przegląd w Studio (także rzucanie w biegu, `run = true`).

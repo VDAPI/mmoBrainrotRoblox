@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zaslona  # noqa: E402
 
 HEADER = """Mana Shield v1a (animacje.manaShield, R01): the veil. 0.12: coils low, the left palm down by the thighs. 0.205: unwinds,
-the palm paints the edge of an oval out wide to the left. 0.28 (hit): the oval stands: the open palm up before the brow,
+the palm paints the edge of an oval out wide to the left. 0.28 (hit): the oval stands: the open palm braces it at arm's length out on the left,
 the weapon passed behind the hips, the feet closed, the slim body leaning back like a drawn bow. 0.50-0.62: the palm closes
 the oval across the face and seals it over the heart. 0.70-0.78: the feet step out one after the other.
 Main keys = wand (FORWARD mount: prolongs the lowered right arm); variant staff (UPRIGHT mount: a slant behind the hips).
@@ -20,7 +20,7 @@ ROWS = [
     (0.06, "softens, the right foot lifts", None, [-1, -5, 0, -0.06], [-3, -6, 0], (-4, 0), air(0.32, -1.82, -0.04), dict(at=(-0.36, 0.0), out=6)),
     (0.12, "coils low to the right over the closing right foot, the palm by the right hip", None, [-5, -14, -3, -0.26], [-12, -16, -4], (-12, -10), RL, dict(at=(-0.36, 0.0), out=10)),
     (0.205, "unwinds, the palm out wide to the left", None, [-1, -2, -4, -0.1], [-2, -4, -2], (-4, 10), dict(at=(0.21, -0.05), out=16), air(-0.36, -1.72, 0.12, 26)),
-    (0.28, "HIT: the palm up before the brow, the staff behind the hips, the feet closed, the body one slim bow", None, [4, 8, -5, 0.03], [9, 2, 10], (2, 0), R, L),
+    (0.28, "HIT: the palm braces the veil out on the left, the staff behind the hips, the feet closed, the body one slim bow", None, [4, 8, -5, 0.03], [9, 2, 10], (2, 0), R, L),
     (0.38, "the veil stands, the bow draws a little further", None, [5, 9, -5, 0.04], [12, 3, 12], (4, 0), R, L),
     (0.50, "the palm closes the oval across the face", None, [2, 2, -2, 0.02], [2, -2, 2], (0, 0), R, L),
     (0.62, "and seals it over the heart", None, [-1, -4, 0, -0.02], [-5, -8, 0], (-8, 0), R, L),
@@ -42,8 +42,8 @@ L_ = [
     dict(at=(-0.9, 0.1, -0.7)),
     dict(at=(-0.35, 0.05, -1.1)),
     dict(at=(-1.7, 0.9, -1.05)),
-    dict(at=(-1.05, 2.2, -0.75)),
-    dict(at=(-1.05, 2.2, -0.72)),
+    dict(at=(-1.5, 1.8, -0.74)),
+    dict(at=(-1.52, 1.78, -0.68)),
     dict(at=(-0.35, 1.9, -1.2)),
     dict(at=(-0.35, 0.7, -1.05)),
     dict(at=(-0.8, 0.1, -0.65)),

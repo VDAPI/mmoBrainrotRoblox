@@ -1,6 +1,6 @@
 """Pose helper of the manaShield specs: tempest/nawalnica.py (both arms, seconds) with the hands given as points of the
 character frame ("at", "atS" for the staff) instead of offsets from the shoulder, and the left hand on the weapon ("on" =
-its distance along the weapon from the right grip).
+its distance along the weapon from the right grip; "onS" with "at": only on the staff, the wand's left hand is free).
 
     python3 art/zespol/animacje/manaShield/zaslona.py SPEC.py...    solves ARMS into the spec; then tools/anim/film/kin.py build"""
 import os
@@ -24,7 +24,7 @@ def column(rows, col, s, kind, right=None):
     for i, (pose, a) in enumerate(zip(burza.bodies(rows), col)):
         W = nawalnica.world(pose)["waist"]
         sh = W @ np.array([.95 * kin.side_x(s), 1.37, 0, 1])
-        if "on" in a and right:
+        if right and ("on" in a or "on" + kind in a):
             v = right[i]
             p = dict(pose, rShoulder=list(v[:3]), rElbow=[v[3], 0, 0], rWrist=[v[4], 0, v[5]])
             on = a["on" + kind] if "on" + kind in a else a["on"]

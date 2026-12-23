@@ -1,7 +1,7 @@
 --!strict
 -- Mana Shield v1b (animacje.manaShield, R01): the thought. 0.15: breathes in, the chest and both arms wide open. 0.21: the hands
--- sweep in, the feet close. 0.28 (hit): turned aside, both hands on the upright weapon, one above the other, the brow bowed to
--- its head: the mana flows out of the mind. Until 0.42 sinks a little deeper. 0.56: the head comes up. 0.67-0.78: lets go, stands.
+-- sweep in, the feet close. 0.28 (hit): turned aside, the brow bowed to the head of the upright weapon: the mana flows
+-- out of the mind. The staff is in both hands, one above the other; with the wand the left palm lies at the temple, the elbow out. Until 0.42 sinks a little deeper. 0.56: the head comes up. 0.67-0.78: lets go, stands.
 -- Main keys = wand (FORWARD mount: upright before the brow); variant staff (UPRIGHT mount: almost on the ground, leaning away).
 -- `run`: on the move the arms and the waist play it alone.
 -- Arms by zaslona.py (tempest/nawalnica.py), then tools/anim/film/kin.py from the spec; joints as in Data/SkillMotions.
@@ -65,7 +65,7 @@ return {
 				neck = { -5, 6, 0 },
 			},
 		},
-		-- HIT: both hands on the upright weapon, one above the other, the brow bowed to its head, the feet closed
+		-- HIT: the weapon upright (staff: both hands on it, wand: the left palm at the temple), the brow bowed to its head, the feet closed
 		{
 			t = 0.28,
 			pose = {
@@ -74,9 +74,9 @@ return {
 				rShoulder = { 64.3, 50.1, 14.5 },
 				rElbow = { 46.1, 0, 0 },
 				rWrist = { -16.9, 0, -0.3 },
-				lShoulder = { 31.2, 41.9, 79.5 },
-				lElbow = { 0.8, 0, 0 },
-				lWrist = { -2, 0, -0.1 },
+				lShoulder = { 120, 70.7, 16.1 },
+				lElbow = { 92.5, 0, 0 },
+				lWrist = { 6.4, 0, 2.2 },
 				rHip = { 11.1, -8.4, -5.8 },
 				lHip = { 12.1, 4.4, 4.3 },
 				rKnee = { 7 },
@@ -93,9 +93,9 @@ return {
 				rShoulder = { 96.5, 11, -21.5 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { 2.6, 0, -31 },
-				lShoulder = { 30.1, 47.6, 84.6 },
-				lElbow = { 1.2, 0, 0 },
-				lWrist = { -1.8, 0, 0 },
+				lShoulder = { 120.4, 67.2, 12.3 },
+				lElbow = { 92.2, 0, 0 },
+				lWrist = { 7.4, 0, 2 },
 				rHip = { 11.9, -9.4, -6 },
 				lHip = { 13.3, 3.4, 4.3 },
 				rKnee = { 7 },
@@ -112,9 +112,9 @@ return {
 				rShoulder = { 72.3, 5.6, -27.6 },
 				rElbow = { 1.8, 0, 0 },
 				rWrist = { 1.3, 0, 0 },
-				lShoulder = { 27.3, 34.5, 64.7 },
-				lElbow = { 0.1, 0, 0 },
-				lWrist = { -2.3, 0, -0.3 },
+				lShoulder = { 30.6, -2.5, -39.9 },
+				lElbow = { 81.6, 0, 0 },
+				lWrist = { 4.5, 0, 0.1 },
 				rHip = { 9.3, 3.1, -4.8 },
 				lHip = { 5.6, 16.4, 3.1 },
 				rKnee = { 17.7 },
@@ -226,7 +226,7 @@ return {
 						neck = { -5, 6, 0 },
 					},
 				},
-				-- HIT: both hands on the upright weapon, one above the other, the brow bowed to its head, the feet closed
+				-- HIT: the weapon upright (staff: both hands on it, wand: the left palm at the temple), the brow bowed to its head, the feet closed
 				{
 					t = 0.28,
 					pose = {
