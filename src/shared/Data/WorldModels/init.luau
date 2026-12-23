@@ -1603,7 +1603,7 @@ table.insert(PLACEMENTS, {
 		kind = "carrionCrow",
 		plaza = { { -30, 4, 24 }, { 50, -46, 14 }, { 78, 47, 11 }, { -80, -80, 13 } }, -- (Data/MeadowsGrounds posts)
 		gate = { -89, -1 },
-		door = { -103, -2 },
+		door = { -101, -2 },
 		elite = { x = -66, y = 78, r = 20, variant = "elite" }, -- the end of the north track
 	},
 })

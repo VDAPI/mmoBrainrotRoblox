@@ -59,7 +59,7 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 	it("lets a player walk its tracks: from the road to the oak, the tower, the barn, behind the oak, north", function()
 		for _, way in
 			{
-				{ { -103, -2 }, { -89, -1 }, { -60, 2 }, { -30, 4 } },
+				{ { -101, -2 }, { -89, -1 }, { -60, 2 }, { -30, 4 } },
 				{ { -30, 4 }, { -22, -12 }, { -10, -38 }, { 0, -56 }, { 3, -68 } },
 				{ { -10, -38 }, { 14, -42 }, { 36, -44 }, { 52, -46 }, { 78, -50 } },
 				{ { 52, -46 }, { 54, -35 }, { 68, -22 }, { 75, -4 }, { 74, 20 }, { 78, 44 } },
