@@ -780,7 +780,8 @@ local function audit(list: { any })
 					end
 				end
 			end
-			-- over the edge of a ledge: the cell beside its wall holds no body, the next one does (a jump up, a fall)
+			-- 2026-12-23: over the edge of a ledge: no body stands within its radius of the wall under it, so the floor below
+			-- is a cell further out: whoever steps off slides past the wall onto it, and a jump goes up the same way
 			for side = 1, if up > STEP then 4 else 0 do
 				local da = if side == 1 then 1 elseif side == 2 then -1 else 0
 				local db = if side == 3 then 1 elseif side == 4 then -1 else 0
@@ -790,13 +791,26 @@ local function audit(list: { any })
 				end
 				for _, other in cells[a * nz + b + 1] do
 					local rise = if back then y - nodeY[other] else nodeY[other] - y
+					if seen[other] or rise > up or rise < -fall then
+						continue
+					end
+					-- `lower` is the first floor under the ledge's height in its cell, free of walls up to there
+					local high = math.max(y, nodeY[other])
+					local lower, lx, lz = other, x1 + a + 0.5, z1 + b + 0.5
+					if nodeY[other] > y then
+						lower, lx, lz = node, x1 + i + 0.5, z1 + k + 0.5
+					end
+					local first = true
+					for _, q in cells[nodeCell[lower] + 1] do
+						first = first and not (nodeY[q] > nodeY[lower] and nodeY[q] <= high)
+					end
 					if
-						not seen[other]
-						and rise <= up
-						and rise >= -fall
-						and not blocked(x1 + i + da + 0.5, z1 + k + db + 0.5, math.max(y, nodeY[other]), RADIUS)
+						first
+						and not blocked(x1 + i + da + 0.5, z1 + k + db + 0.5, high, 0.3)
+						and not blocked(lx, lz, high, RADIUS)
 					then
 						seen[other] = true
+						came[other] = node
 						table.insert(queue, other)
 					end
 				end

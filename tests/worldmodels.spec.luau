@@ -20,6 +20,7 @@ local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
+local DrawnGround = require("./DrawnGround")
 local PREPARED = require("./fixtures/preparedModels")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
 local Spawns = require("../src/shared/Data/Spawns")
@@ -561,7 +562,9 @@ describe("World models: placements", function()
 		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1 + prepared("meadows", nil, true))
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood", nil, true))
+		expect(#WorldModels.clearings("duskwood", true)).toBe(
+			1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood", nil, true)
+		)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -868,11 +871,14 @@ describe("World models: R08 monster camps", function()
 			-- R10: nor do the wyvern crags (they stand where a terrain spire stood, Data/Terrain ashen; their own site,
 			-- Data/Areas ashen wyvernCrags)
 			local ready = PREPARED[p.id]
+			-- (a prepared camp has its entry in the fixture: its ground is held to the drawn-ground rule below)
+			expect(`{p.id} {not p.prepared or ready ~= nil}`).toBe(`{p.id} true`)
 			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags" or (ready ~= nil and ready.replaces == false)
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
-			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)
-			if not p.ground.y then
+			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts;
+			-- 2026-12-23: the later models' ground is judged as the server draws it, in the next spec)
+			if not p.ground.y and not ready then
 				local lo, hi = math.huge, -math.huge
 				for _, pts in obstacles(entry) do
 					for _, pt in pts do
@@ -889,22 +895,75 @@ describe("World models: R08 monster camps", function()
 						if p.id == "old_quarry" and MeadowsTerrain.quarryRadius(pt[1] - ox, pt[2] - oz) > 0.9 then
 							continue
 						end
-						-- a prepared model's outer rock in the slopes round its flat (tests/fixtures/preparedModels)
-						local flat, floor = ready and ready.flat, ready and ready.floor
-						if flat and math.sqrt((pt[1] - entry.place.x) ^ 2 + (pt[2] - entry.place.z) ^ 2) > flat then
-							continue
-						end
-						if floor then
-							local bx, by = WorldModels.toLocal(entry.place, pt[1], pt[2])
-							if ((bx - floor[1]) / floor[3]) ^ 2 + ((by - floor[2]) / floor[4]) ^ 2 > 1 then
-								continue
-							end
-						end
 						local h = assert(MapTerrain.height(p.map, pt[1] - ox, pt[2] - oz))
 						lo, hi = math.min(lo, h), math.max(hi, h)
 					end
 				end
 				expect(`{p.id} {hi - lo < 4}`).toBe(`{p.id} true`)
+			end
+		end
+	end)
+
+	-- What is wrong with a camp's ground as the server draws it (tests/DrawnGround: pads, own relief and holes in it),
+	-- nil: nothing. A foot that stands on the ground hangs at most 1.5 over it; the ground rises at most 4 over the base
+	-- round the walls inside `flat` studs of the middle (past them the rock may stand in a slope; the model's own mounds
+	-- are the art's); the walk plaza, gate, door stays within 1 of the base.
+	local function groundFault(entry: any, flat: number, place: any?): string?
+		local p, at = entry.placement, place or entry.place
+		local ox, oz = squareOf(p.map)
+		local base, ground = DrawnGround.of(entry, ox, oz, at)
+		local relief = entry.geo.relief
+		for _, piece in WorldModels.footprint(entry.geo, at) do
+			if piece.z[2] <= 3 or piece.z[1] >= 7 then
+				continue
+			end
+			for _, pt in piece.pts do
+				local bx, by = WorldModels.toLocal(at, pt[1], pt[2])
+				local h = ground(bx, by)
+				if piece.z[1] <= 1 and h < piece.z[1] - 1.5 then
+					return string.format("hangs %.1f over the ground at (%.0f, %.0f)", piece.z[1] - h, bx, by)
+				end
+				local own = relief and WorldModels.reliefHeight(relief, bx, by)
+				if h > 4 and not own and bx * bx + by * by < flat * flat then
+					return string.format("the ground %.1f over the base %.1f at (%.0f, %.0f)", h, base, bx, by)
+				end
+			end
+		end
+		local line = { p.camp.plaza[1], p.camp.gate, p.camp.door }
+		for i = 1, 2 do
+			for k = 0, 20 do
+				local t = k / 20
+				local h = ground(
+					line[i][1] + (line[i + 1][1] - line[i][1]) * t,
+					line[i][2] + (line[i + 1][2] - line[i][2]) * t
+				)
+				if math.abs(h) > 1 then
+					return string.format("the walk in %.1f off the base", h)
+				end
+			end
+		end
+		return nil
+	end
+
+	it("stand on the ground as it is drawn, and the check catches a camp on a wrong place (2026-12-23)", function()
+		for _, entry in camps do
+			local ready = PREPARED[entry.placement.id]
+			if ready then
+				local fault = groundFault(entry, ready.flat or math.huge)
+				expect(`{entry.placement.id}: {fault or "stands"}`).toBe(`{entry.placement.id}: stands`)
+			end
+			-- the same camp 40 studs off, in the slope beside its place, or without its pads (`bad`)
+			if ready and ready.bad then
+				local place = table.clone(entry.place)
+				place.x += ready.bad[1]
+				place.z += ready.bad[2]
+				local other = table.clone(entry)
+				if ready.bad[1] == 0 and ready.bad[2] == 0 then
+					other.placement = table.clone(entry.placement)
+					other.placement.pads = {}
+				end
+				local fault = groundFault(other, ready.flat or math.huge, place)
+				expect(`{entry.placement.id} {fault ~= nil}`).toBe(`{entry.placement.id} true`)
 			end
 		end
 	end)
@@ -969,9 +1028,9 @@ describe("World models: R08 monster camps", function()
 			local way = PREPARED[p.id] and PREPARED[p.id].way
 			if way then
 				target = { way[1] + ox, way[2] + oz }
-			else
-				expect(`{p.id} {best < 130}`).toBe(`{p.id} true`)
+				best = math.sqrt((target[1] - door[1]) ^ 2 + (target[2] - door[2]) ^ 2)
 			end
+			expect(`{p.id} {best < 130}`).toBe(`{p.id} true`)
 			-- a flood over a 4-stud grid (the warcamp's ramp down the plateau's edge is narrow) from the door to the
 			-- road's nearest point
 			local G, M = 4, 60

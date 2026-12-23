@@ -25,6 +25,7 @@ World/WorldModelWriter with the open-world prototype on.
 
     /tmp/bpyenv/bin/python tools/kit/world_models.py --art art/zespol/swiat --glb <out dir> [name ...]
 """
+import heapq
 import math
 import os
 import sys
@@ -5371,6 +5372,23 @@ PREPARED['world_old_adit_01'] = {
 # (end stara-sztolnia)
 
 
+def raise_pits(levels, seeds, climb):
+    """The levels {cell: z} with every pit filled: from the `seeds` (open ground) inwards no cell lies more than `climb`
+    under its lowest way out, so whoever drops in jumps out again (mesh_solids, pit_fill)."""
+    out, heap = {}, [(levels[c], c) for c in seeds]
+    heapq.heapify(heap)
+    while heap:
+        h, c = heapq.heappop(heap)
+        if c in out and out[c] <= h:
+            continue
+        out[c] = h
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (c[0] + d[0], c[1] + d[1])
+            if q in levels and max(levels[q], h - climb) < out.get(q, math.inf):
+                heapq.heappush(heap, (max(levels[q], h - climb), q))
+    return out
+
+
 def solid_spans(tree, x, y, gap):
     """The solid stretches (bottom, top) of a mesh on the vertical line at (x, y), highest first: the faces met on the
     way down, a top opening and an underside closing it; a stretch nothing closes stands on the ground (bottom None);
@@ -5451,25 +5469,13 @@ def mesh_solids(objs, opts):
                 hanging[i, j] = (sorted(s[0] for s in slabs)[len(slabs) // 2], sorted(s[1] for s in slabs)[len(slabs) // 2])
     climb = opts.get('climb', 5.5)
     if climb:
-        import heapq
         level_of = {}
         for i in range(-n - 1, n + 1):
             for j in range(-n - 1, n + 1):
                 h = ground.get((i, j), 0.0)
                 own = walked((i + 0.5) * step, (j + 0.5) * step) if walked else None
                 level_of[i, j] = h if own is None else max(h, own) if opts.get('over') else own
-        out = {}
-        heap = [(level_of[c], c) for c in level_of if c[0] in (-n - 1, n) or c[1] in (-n - 1, n)]
-        heapq.heapify(heap)
-        while heap:
-            h, c = heapq.heappop(heap)
-            if c in out:
-                continue
-            out[c] = h
-            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                q = (c[0] + d[0], c[1] + d[1])
-                if q in level_of and q not in out:
-                    heapq.heappush(heap, (max(level_of[q], h - climb), q))
+        out = raise_pits(level_of, [c for c in level_of if c[0] in (-n - 1, n) or c[1] in (-n - 1, n)], climb)
         filled = 0
         for c, h in out.items():
             if h > level_of[c] + 0.5 and not (keep and keep((c[0] + 0.5) * step, (c[1] + 0.5) * step)):
@@ -6087,6 +6093,605 @@ PREPARED['world_salamander_springs_01'] = {
     'collide_fn': salamandry_collision,
 }
 # (end rowniny-salamander)
+
+
+def mesh_spans(objs, names, step):
+    """{(i, j): [(z0, z1), ...]}: the solid heights of the named objects over each cell of `step` studs (a ray down the
+    cell's middle through every connected piece on its own: inside from a face that looks up to the face that looks
+    down under it)."""
+    from mathutils.bvhtree import BVHTree
+    cells = {}
+    down = Vector((0, 0, -1))
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in names):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
+        bm.verts.index_update()
+        seen = set()
+        for start in bm.verts:
+            if start.index in seen:
+                continue
+            seen.add(start.index)
+            stack, verts, faces = [start], [], set()
+            while stack:
+                v = stack.pop()
+                verts.append(v)
+                faces.update(v.link_faces)
+                for e in v.link_edges:
+                    w = e.other_vert(v)
+                    if w.index not in seen:
+                        seen.add(w.index)
+                        stack.append(w)
+            if not faces:
+                continue
+            at = {v.index: k for k, v in enumerate(verts)}
+            tree = BVHTree.FromPolygons([v.co for v in verts], [[at[v.index] for v in f.verts] for f in faces])
+            xs, ys = [v.co.x for v in verts], [v.co.y for v in verts]
+            for i in range(math.floor(min(xs) / step), math.ceil(max(xs) / step)):
+                for j in range(math.floor(min(ys) / step), math.ceil(max(ys) / step)):
+                    p = Vector(((i + 0.5) * step + 0.0137, (j + 0.5) * step + 0.0071, 200.0))
+                    depth, top, last = 0, None, None
+                    while True:
+                        hit, normal, _, _ = tree.ray_cast(p, down)
+                        if hit is None:
+                            break
+                        last = hit.z
+                        if normal.z > 0:
+                            depth += 1
+                            top = hit.z if depth == 1 else top
+                        elif depth > 0:
+                            depth -= 1
+                            if depth == 0:
+                                cells.setdefault((i, j), []).append((hit.z, top))
+                        p = hit + down * 1e-3
+                    if depth > 0:  # two faces in one place: down to the last of them
+                        cells.setdefault((i, j), []).append((last, top))
+        bm.free()
+    return cells
+
+
+def way_level(paths, x, y):
+    """The walked height of the nearest of `paths` ({'pts': (x, y, z) points, 'half': its half-width}) over (x, y), None
+    off them all."""
+    best = None
+    for path in paths:
+        for a, b in zip(path['pts'], path['pts'][1:]):
+            d = seg_dist(x, y, a, b)
+            if d < path['half'] and (best is None or d < best[0]):
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+                best = (d, a[2] + (b[2] - a[2]) * t)
+    return best and best[1]
+
+
+def storey_boxes(objs, opts):
+    """Boxes over the solid heights of the named objects (mesh_spans at `step`), cells alike within `tol` taken as one
+    box. Openings lower than `head` are closed; a solid whose foot is under `foot` stands on the ground; pieces under
+    `zmin` high or thinner than `thin` are walked over or through. Where `level` (x, y) gives a walked height, nothing
+    stands in the walker's way: the rock ends 0.3 under it and starts again over a head. `clip` (x, y) -> False leaves
+    a cell out. `high` (z, tol): tops over z, where nobody gets to, are taken together within the wider tol."""
+    high = opts.get('high', (1e9, 0.0))
+    step, tol, head = opts['step'], opts.get('tol', 1.2), opts.get('head', 5.0)
+    items, walked = {}, set()
+    for (i, j), spans in mesh_spans(objs, opts['names'], step).items():
+        x, y = (i + 0.5) * step, (j + 0.5) * step
+        if opts.get('clip') and not opts['clip'](x, y):
+            continue
+        out = []
+        for z0, z1 in sorted(spans):
+            z0 = 0.0 if z0 < opts.get('foot', 2.0) else z0
+            if out and z0 - out[-1][1] < head:
+                out[-1][1] = max(out[-1][1], z1)
+            else:
+                out.append([z0, z1])
+        level = opts['level'](x, y) if opts.get('level') else None
+        if level is not None:
+            walked.add((i, j))
+            cut_ = []
+            for z0, z1 in out:
+                if z0 < level - 0.3:
+                    cut_.append([z0, min(z1, level - 0.3)])
+                if z1 > level + 6.0:
+                    cut_.append([max(z0, level + 6.0), z1])
+            out = cut_
+        keep = [s for s in out if s[1] >= opts.get('zmin', 1.2) and s[1] - s[0] >= opts.get('thin', 0.6)
+                and s[0] < opts.get('below', 1e9)]
+        if keep:
+            items[(i, j)] = keep
+    boxes = []
+    while items:
+        (i, j) = min(items)
+        z0, z1 = items[(i, j)][0]
+        lo, hi = [z0, z0], [z1, z1]
+
+        def near(low, top):
+            return top - low < (high[1] if low >= high[0] else tol)
+
+        def match(cell):
+            for s in items.get(cell, ()):
+                if (near(min(hi[0], s[1]), max(hi[1], s[1]))
+                        and (s[0] == z0 or max(lo[1], s[0]) - min(lo[0], s[0]) < max(tol, 2.0)) and (s[0] == 0) == (z0 == 0)):
+                    return s
+            return None
+
+        def take(cells):
+            got = [match(c) for c in cells]
+            if any(s is None for s in got):
+                return False
+            tops, feet = hi + [s[1] for s in got], lo + [s[0] for s in got]
+            if not near(min(tops), max(tops)) or max(feet) - min(feet) >= max(tol, 2.0):
+                return False
+            for c, s in zip(cells, got):
+                items[c].remove(s)
+                if not items[c]:
+                    del items[c]
+            hi[:] = [min(tops), max(tops)]
+            lo[:] = [min(feet), max(feet)]
+            return True
+        take([(i, j)])
+        w, d = 1, 1
+        grow = [True, True]
+        while any(grow):
+            if grow[0]:
+                grow[0] = take([(i + w, j + k) for k in range(d)])
+                w += grow[0]
+            if grow[1]:
+                grow[1] = take([(i + k, j + d) for k in range(w)])
+                d += grow[1]
+        # under a way the lowest of the taken tops: no edge stands up through it
+        under = any((i + k, j + m) in walked for k in range(w) for m in range(d))
+        if lo[1] >= (hi[0] if under else (hi[0] + hi[1]) / 2) - 0.2:
+            continue  # a sliver under a wide tolerance
+        boxes.append(box((round(i * step, 2), round((i + w) * step, 2)), (round(j * step, 2), round((j + d) * step, 2)),
+                         (round(lo[1] if lo[1] else 0.0, 1), round(hi[0] if under else (hi[0] + hi[1]) / 2, 1))))
+    return boxes
+
+
+def pit_fill(boxes, step, jump=5.0, level=None, head=5.0):
+    """Fills for the hollows of storey_boxes a body could drop into and not jump out of (every way out higher than
+    `jump`; raise_pits). A body (2 studs wide) stands on the corners of the grid of `step`, over the highest of the four cells
+    round it; from the open ground at the grid's edge inwards, a hollow nobody leaves is raised until its lowest way
+    out is a jump, under a walked way (`level`) no higher than 0.3 under it. Once over the floors under the overhangs
+    at least `head` high (a cave open at its ends stays as it is), once over the tops; each time the single cells
+    too, slots a body just drops into."""
+    spans = {}
+    for b in boxes:
+        if b['kind'] != 'box' or b.get('yaw'):
+            continue
+        for i in range(math.ceil(b['x'][0] / step - 0.5), math.ceil(b['x'][1] / step - 0.5)):
+            for j in range(math.ceil(b['y'][0] / step - 0.5), math.ceil(b['y'][1] / step - 0.5)):
+                spans.setdefault((i, j), []).append(b['z'])
+    i0, i1 = min(i for i, _ in spans) - 2, max(i for i, _ in spans) + 2
+    j0, j1 = min(j for _, j in spans) - 2, max(j for _, j in spans) + 2
+    out, settled = [], {}
+    for wide, floors in ((1, True), (0, True), (1, False), (0, False)):
+        cells, foot = {}, {}
+        for i in range(i0, i1 + 1):
+            for j in range(j0, j1 + 1):
+                z, z0 = 0.0, 0.0
+                for lo, hi in sorted(spans.get((i, j), ())):
+                    if lo > z + head:
+                        if floors:
+                            break
+                        z0 = lo
+                    z = max(z, hi)
+                cells[(i, j)], foot[(i, j)] = z, z0
+
+        def around(c):
+            return [(c[0] - a, c[1] - b) for a in range(wide + 1) for b in range(wide + 1)]
+        spots = {(i, j): max(cells[c] for c in around((i, j))) for i in range(i0 + 1, i1 + 1) for j in range(j0 + 1, j1 + 1)}
+        seeds = [c for c, z in spots.items() if c[0] in (i0 + 1, i1) or c[1] in (j0 + 1, j1) or settled.get((wide, c)) == z]
+        raised, fills = raise_pits(spots, seeds, jump), {}
+        for c, z in raised.items():
+            for q in around(c) if z > spots[c] else ():
+                at = level((q[0] + 0.5) * step, (q[1] + 0.5) * step) if level else None
+                zq = z if at is None else min(z, at - 0.3)
+                if zq > max(cells[q], fills.get(q, (0.0, 0.0))[1]):
+                    fills[q] = (round(foot[q], 1), round(zq, 1))
+        spots = raised
+        settled.update({(wide, c): z for c, z in spots.items()})
+        for c, z in fills.items():
+            spans.setdefault(c, []).append(z)
+        while fills:
+            (i, j) = min(fills)
+            (z0, z), n = fills.pop((i, j)), 1
+            while (i, j + n) in fills and fills[(i, j + n)][0] == z0 and abs(fills[(i, j + n)][1] - z) < 1.0:
+                z = max(z, fills.pop((i, j + n))[1])
+                n += 1
+            out.append(box((round(i * step, 2), round((i + 1) * step, 2)), (round(j * step, 2), round((j + n) * step, 2)), (z0, z)))
+    return out
+
+
+def thin_way(pts, half, thick=1.2, seg=6.0, landing=None):
+    """A walked way through the points (x, y, z) as short thin ramps (`thick` under their low end), open below; a round
+    landing at every inner point (its radius `landing`, default the half-width)."""
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / seg)) if abs(b[2] - a[2]) > 0.05 else 1
+        for k in range(n):
+            p, q = [tuple(a[i] + (b[i] - a[i]) * t / n for i in range(3)) for t in (k, k + 1)]
+            if abs(q[2] - p[2]) < 0.05:
+                c = seg_box(p, q, half, (round(p[2] - thick, 2), round(p[2], 2)))
+                length = math.hypot(q[0] - p[0], q[1] - p[1])
+                mx = (c['x'][0] + c['x'][1]) / 2
+                c['x'] = (round(mx - length / 2, 2), round(mx + length / 2, 2))
+                c['y'] = tuple(round(v, 2) for v in c['y'])
+                c['yaw'] = round(c['yaw'], 1)
+                out.append(c)
+            else:
+                lo, hi = (p, q) if p[2] < q[2] else (q, p)
+                out.append(ramp_between(lo, hi, half, lo[2], hi[2], round(max(lo[2] - thick, -0.6), 2)))
+    for p in pts[1:-1]:
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), landing or half, (round(p[2] - thick, 2), round(p[2], 2))))
+    return out
+
+
+def piece_posts(objs, names, minh, shrink=0.8):
+    """Every connected piece of the named objects at least `minh` tall (a leaning prism, a post) as a cylinder round its
+    middle, `shrink` of its half-width in radius."""
+    out = []
+    for _, pts in island_list(objs, names):
+        xs, ys, zs = [p.x for p in pts], [p.y for p in pts], [p.z for p in pts]
+        if max(zs) - min(zs) < minh:
+            continue
+        r = (max(xs) - min(xs) + max(ys) - min(ys)) / 4 * shrink
+        out.append(cyl((round((min(xs) + max(xs)) / 2, 2), round((min(ys) + max(ys)) / 2, 2)), round(r, 2),
+                       (round(min(zs), 1), round(max(zs) - r * 0.3, 1))))
+    return out
+
+
+# prepared: jaskinie-yeti
+def yeti_collision(objs, spec):
+    """The cliff from its mesh (storey_boxes: the grotto's hall and the two high caves open, the ledge thin over the
+    grotto's mouth), the terraces as thin ramps over the art's own segments, the snow ramp as wedges, the caves'
+    floors; the giant snowballs, the boulders, the stone stacks, the ice pillars, the firs' trunks. No collision:
+    icicles, tracks, drifts, bones, nests, the torn tent and the sled (its snowball has)."""
+    ns = art_namespace(spec['art_build'])
+    path_z, y_low, y_up, RAMP = ns['path_z'], ns['y_low'], ns['y_up'], ns['RAMP']
+    ramp_way = [{'pts': RAMP, 'half': 5.6}]
+    caves = ((ns['CAVE_B'], ns['T_B']), (ns['CAVE_C'], ns['T_C']))
+
+    def level(x, y):
+        z = path_z(x)
+        if -50.5 < x < 63.5 and y_low(x, z) < y < y_up(x, z) - 0.6:
+            return z
+        for (a, b), tz in caves:
+            if a + 0.4 < x < b - 0.4 and y < y_up((a + b) / 2, tz) + 9.0 and y > 0:
+                return tz
+        return way_level(ramp_way, x, y)
+    rock = ['yeti_skala_dol', 'yeti_skala_gora', 'yeti_grota', 'yeti_ostrogi', 'yeti_wodospad', 'yeti_rampa']
+    out = storey_boxes(objs, {'names': rock, 'step': 2.0, 'tol': 3.0, 'thin': 1.2, 'zmin': 1.6, 'level': level})
+    # the snowfield behind the cliff, coarse: nobody walks there but by going round
+    out += storey_boxes(objs, {'names': ['yeti_grzbiet'], 'step': 4.0, 'tol': 4.0, 'zmin': 1.6,
+                              'clip': lambda x, y: y > 30})
+    # two slots in the rock a body could drop into
+    out += [box((-58, -52), (-18, -14), (0.0, 11.0)), box((-10, -6), (12, 18), (0.0, 15.2))]
+    out += pit_fill(out, 2.0, 5.0, level)
+    xs = [-50.5, -44, -38, -32, -26, -20, -14, -8, -2, 4, 10, 16, 22, 28, 34, 40, 46, 52, 57, 63.5]
+    for a, b in zip(xs, xs[1:]):
+        za, zb = path_z(a), path_z(b)
+        ya = min(y_low(a, za), y_low(b, zb)) - 0.6
+        yb = max(y_up(a, za), y_up(b, zb)) + 1.0
+        if za == zb:
+            out.append(box((a, b), (round(ya, 2), round(yb, 2)), (za - 1.2, za)))
+        else:
+            # it falls towards +x: the low end at b
+            out.append(ramp_between((b, (ya + yb) / 2), (a, (ya + yb) / 2), round((yb - ya) / 2, 2), zb, za,
+                                    round(zb - 1.2, 2)))
+    for (a, b), tz in caves:
+        yb = y_up((a + b) / 2, tz)
+        out.append(box((a, b), (round(yb - 1.0, 2), round(yb + 10.0, 2)), (tz - 1.0, tz)))
+        out.append(box((a - 0.5, b + 0.5), (round(yb + 9.5, 2), round(yb + 11.0, 2)), (tz - 0.6, tz + 12.0)))
+    out += path_ramps(RAMP, 5.0, 3.0)
+    rec = record_steps(ns, ['ball', 'rock', 'stone_stack', 'fir'], lambda n: n['build_scene']())
+    for a, kw, XF in rec['ball']:
+        c, r = XF @ Vector(a[1]), a[2]
+        out.append(cyl((round(c.x, 2), round(c.y, 2)), round(r * 0.85, 2), (round(c.z - r, 1), round(c.z + r * 0.85, 1))))
+    for a, kw, XF in rec['rock']:
+        m, c, s_ = a[:3]
+        # the boulder heaps and the loose boulders (`ammunition`: seeds 640..665 and the heaps' seed * 17)
+        if m in ('kamien', 'kamien2', 'skala2') and (660 <= a[3] < 670 or 640 * 17 <= a[3] <= 643 * 17 + 9):
+            out.append(cyl((round(c[0], 2), round(c[1], 2)), round((s_[0] + s_[1]) * 0.44, 2),
+                           (round(c[2] - s_[2], 1), round(c[2] + s_[2] * 0.85, 1))))
+    for a, kw, _ in rec['stone_stack']:
+        c, n, s_ = a[:3]
+        out.append(cyl((c[0], c[1]), round(s_ * 0.85, 2), (round(c[2] - 0.2, 1), round(c[2] + n * s_ * 0.25, 1))))
+    for a, kw, _ in rec['fir']:
+        x, y, h = a[:3]
+        z = a[4] if len(a) > 4 else kw.get('z', 0.0)
+        out.append(cyl((x, y), 0.6, (round(z - 0.4, 1), round(z + h * 0.5, 1))))
+    out += piece_posts(objs, ['yeti_slupy'], 5.0)
+    # the nook between the snowball pile and the cliff: a body on the lower balls would not get out of it
+    out.append(box((-23.0, -17.0), (-14.8, -12.0), (0, 6.0)))
+    return out
+
+
+PREPARED['world_yeti_caves_01'] = {
+    # Lodowe Szczyty, the Yeti Caves (frostpeak_slopes, 71-80): a slate cliff with its crown of horns to 66, three caves
+    # on three levels (the ice grotto at the bowl's floor, the den on the terrace at 14, the lookout at 31), one broad
+    # way up over the grotto's mouth, giant snowballs and boulders to throw, the frozen fall, the expedition's torn
+    # camp by the gate of ice in the west. The origin is the bowl's middle at the snow's level.
+    'art': 'jaskinie-yeti/v01.glb', 'source': 'swiat.jaskinie-yeti v01', 'prefix': 'yeti',
+    'art_build': 'jaskinie-yeti/build.py',
+    'drop': ['world_yeti_caves_01__ref'],
+    'mats': dict(PREPARED_MATS, sciezka='Snow', slad='Snow', lod_g='Ice', lod_g2='Ice'),
+    'shadowless': ['yeti_lod_blask', 'yeti_ogien', 'yeti_slad', 'yeti_sciezka', 'yeti_lina'],
+    'lights': [light((0, 11.5, 9.0), 30, 2.0, '#4CADFF', lamp=False), light((-3, -1, 11), 22, 1.4, '#4CADFF', lamp=False)] + [
+        light(p, 10, 0.9, '#66CCFF', lamp=False) for p in [(-41.6, 8, 32.8), (48, 6, 15.9), (-49, -18, 2.3)]] + [
+        lamp((-37.3, -29.9, 2.3), 12, 0.7, '#FF9E4C')],
+    'collide_fn': yeti_collision,
+}
+# (end jaskinie-yeti)
+
+# prepared: dolina-wilkow
+def wolves_collision(objs, spec):
+    """The ice wolf, the split glacier, its slate and the dens' slabs from their meshes (storey_boxes: the crevasse's
+    floor, the dens and the hollow under the bridge open), the snow ramp as wedges, the way over the bridge to the
+    shelf by the wolf's neck; the leopard's perch, the trail stones, the ice boulders, the pines' trunks, the trapper's
+    cache (its rock, chest and barrels; the hides overhead have none). No collision: drifts, bones, tracks, spikes."""
+    ns = art_namespace(spec['art_build'])
+    RAMP, BY, BZ, split = ns['RAMP'], ns['BY'], ns['BZ'], ns['split']
+    mid = split(BY)
+    top = [RAMP[-2], RAMP[-1], (33.0, 32.0, BZ), (mid + 6.0, BY, BZ), (mid - 6.0, BY, BZ), (6.0, 32.0, BZ), (1.5, 25.0, BZ),
+           (2.6, 19.0, BZ)]
+    ways = [{'pts': RAMP[:-1], 'half': 5.6}, {'pts': top, 'half': 4.6}]
+    rock = ['wilki_wilk_szyja', 'wilki_wilk_skala', 'wilki_wilk_futro', 'wilki_lodowiec_', 'wilki_szczelina', 'wilki_rampa',
+            'wilki_most', 'wilki_legowiska', 'wilki_czatownia']
+    out = storey_boxes(objs, {'names': rock, 'step': 2.0, 'tol': 4.0, 'high': (28.0, 14.0), 'thin': 1.0, 'zmin': 1.6, 'below': 34.0,
+                             'level': lambda x, y: way_level(ways, x, y)})
+    out += path_ramps(RAMP[:-1], 5.0, 3.0)
+    out += thin_way(top, 4.2, 1.4)
+    # nooks between the rock's blocks a player could drop into and not jump out of: filled to their lower rim
+    for x0, x1, y0, y1, z in ((-2, 6, 32, 38, 23.4), (-28, -26, -2, 4, 10.0), (-32, -28, -2, 4, 7.9), (48, 50, -26, -18, 5.5),
+                              (50, 52, -12, -4, 12.2), (46, 50, -8, -2, 8.0), (50, 56, 36, 42, 19.0),
+                              (-22, -10, 16, 22, 31.0), (10, 24, 60, 62, 28.0), (-20, -10, 54, 56, 30.5), (-60, -58, -22, -20, 4.0),
+                              (-32, -24, 14, 20, 9.0)):
+        out.append(box((x0, x1), (y0, y1), (0.0, z)))
+    out += pit_fill(out, 2.0, 5.0, lambda x, y: way_level(ways, x, y))
+    rec = record_steps(ns, ['ice_boulder', 'pine'], lambda n: n['build_scene']())
+    for a, kw, _ in rec['ice_boulder']:
+        x, y, s_ = a[:3]
+        out.append(cyl((x, y), round(s_ * 0.95, 2), (-0.3, round(s_ * 1.05, 1))))
+    for a, kw, _ in rec['pine']:
+        x, y, h = a[:3]
+        out.append(cyl((x, y), 0.6, (-0.4, round(h * 0.4, 1))))
+    out += piece_posts(objs, ['wilki_drogowskazy'], 5.0, 0.9)
+    out.append(frame_box((-15.5, -47.5, 0.5), (-3.0, 4.2), (-1.0, 1.0), (0.0, 1.8)))  # the fallen stone
+    f = (29.5, -34.5, -0.55)
+    out += [frame_box(f, (-3.7, 4.7), (2.4, 7.2), (0.0, 6.0)), frame_box(f, (-3.5, -0.1), (-0.5, 1.7), (0.0, 2.1))]
+    for lx, ly, h in ((1.6, 0.9, 2.7), (3.4, -0.3, 2.3), (0.6, -3.6, 1.4)):
+        p = frame_pt(f, lx, ly)
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.95, (0.0, h)))
+    return out
+
+
+PREPARED['world_ice_wolf_valley_01'] = {
+    # Lodowe Szczyty, the Ice Wolves' Valley (frostpeak_valley, 70-75): the wolf of ice 61 high howling over the pack's
+    # field, the split glacier behind it (its floor walked to the crystals at the blind end), the snow ramp and the ice
+    # bridge over the split, three dens under slate slabs, the leopard's perch, a trapper's lost cache with its lantern,
+    # the old trail stones. The origin is the model's middle at the snow's level, the way in at -Y.
+    'art': 'dolina-wilkow/v01.glb', 'source': 'swiat.dolina-wilkow v01', 'prefix': 'wilki',
+    'art_build': 'dolina-wilkow/build.py',
+    'drop': ['world_ice_wolf_valley_01__ref'],
+    'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),
+    'shadowless': ['wilki_lod_blask', 'wilki_ogien', 'wilki_slad', 'wilki_udeptany', 'wilki_lina'],
+    'lights': [light((23.6, 24, 9), 30, 1.8, '#52ADFF', lamp=False), light((19.7, 46, 10), 30, 2.0, '#52ADFF', lamp=False),
+               light((22, 9, 6), 16, 1.2, '#52ADFF', lamp=False), light((-33, -8, 40), 24, 0.9, '#73CCFF', lamp=False),
+               light((-14, -14, 24), 24, 0.9, '#73CCFF', lamp=False), lamp((27.5, -39, 3.2), 16, 1.2, '#FF9947')],
+    'collide_fn': wolves_collision,
+}
+# (end dolina-wilkow)
+
+# prepared: twierdza-olbrzymow
+def giants_hold_collision(objs, spec):
+    """The hall's megaliths, the ring's boulders, the gate, the crag, the throne and the woodpile from their meshes
+    (storey_boxes), the giants' five steps and the throwing ledge flat, the snow ramp as wedges; the table and the
+    benches with the way under them open, the hearth's ring of stones round its embers, the cauldron, the club rack,
+    the great tusks' feet, the boulders, the pines' trunks. No collision: the skull, the nests, the ice on the walls,
+    the snow-shoes, the clubs, the axe, bones, tankards, tracks, drifts."""
+    ns = art_namespace(spec['art_build'])
+    HX, HY0, HY1, HW, RAMP, LZ, TX, TY = (ns[k] for k in ('HX', 'HY0', 'HY1', 'HW', 'RAMP', 'LZ', 'TX', 'TY'))
+    ledge = [(-62.5, -7), (-38, -6), (-29, -3.5), (-28, 9), (-33, 20.5), (-46, 24.5), (-60, 22), (-65, 9)]
+    ledge = [(-47 + (x + 47) * 0.96, 8 + (y - 8) * 0.96) for x, y in ledge]
+    stones = [(-63, 2, 3.0), (-63.5, 11, 3.4), (-60, 20, 3.1), (-51, 24, 2.8), (-41, 23, 2.6), (-32.5, 18.5, 2.4)]
+
+    def on_ledge(x, y):
+        return all((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0 for a, b in zip(ledge, ledge[1:] + ledge[:1]))
+
+    def on_steps(x, y):
+        return -56.5 < x < -38.2 and -44 < y < -4
+    ways = [{'pts': RAMP, 'half': 4.6}]
+
+    def level(x, y):
+        z = way_level(ways, x, y)
+        return LZ if z is None and on_ledge(x, y) else z
+    # the hall's walls between their middle lines (the megaliths 6 thick, the trunks in their gaps), the jambs, the lintel
+    hall = [box((HX + s_ * HW - 3.1, HX + s_ * HW + 3.1), (HY0 + 4.0, HY1 + 3.2), (0.0, 49.0)) for s_ in (-1, 1)]
+    hall += [box((HX - HW + 3.1, HX + HW - 3.1), (HY1 - 3.2, HY1 + 3.2), (0.0, 56.0)),
+             box((HX - 29.6, HX - 13.3), (HY0 - 4.5, HY0 + 4.0), (0.0, 50.0)), box((HX + 13.3, HX + 29.6), (HY0 - 4.5, HY0 + 4.0), (0.0, 48.0)),
+             box((HX - 13.3, HX + 13.3), (HY0 - 4.5, HY0 + 4.0), (47.2, 57.0))]
+
+    def outside(x, y):
+        # (the wedge stones in the alley between the hall and the crag, a way out, are left out)
+        return not on_steps(x, y) and not (38 < x < 42 and 24 < y < 56) and not any(b['x'][0] < x < b['x'][1] and b['y'][0] < y < b['y'][1] for b in hall)
+    walls = ['twierdza_sciana_', 'twierdza_mur_', 'twierdza_brama', 'twierdza_turnia', 'twierdza_stos', 'twierdza_rampa']
+    out = hall + storey_boxes(objs, {'names': walls, 'step': 2.0, 'tol': 4.0, 'high': (9.0, 14.0), 'thin': 1.0, 'zmin': 1.6,
+                                    'below': 10.0, 'level': level, 'clip': outside})
+    out += storey_boxes(objs, {'names': ['twierdza_tron'], 'step': 2.0, 'tol': 4.0, 'zmin': 1.6, 'below': 20.0,
+                              'high': (22.0, 30.0)})
+    for k in range(5):
+        out.append(box((-59.0, -38.3), (round(-43.8 + 7.5 * k, 2), -13.8 if k < 4 else -4.0), (0.0, 5.0 * (k + 1) - 0.2)))
+    out += pit_fill(out, 2.0, 5.0, level)
+    out += path_ramps(RAMP, 4.0, 1.2)
+    out += outline_rows(on_ledge, -7.0, 24.5, -66.0, -27.0, 3.5, (0.0, LZ - 0.1))
+    out += [cyl((x, y), round(s_ * 0.92, 2), (LZ - 1.0, round(LZ + 1.0 + s_ * 0.9, 1))) for x, y, s_ in stones]
+    for x, y, z, s_ in ((-55, 11.5, 0, 3.5), (-48.4, 14.2, 0, 3.3), (-54, 17.6, 0, 3.0), (-52, 13.6, 4.9, 3.1), (-57, 3.5, 0, 2.7),
+                        (-41.5, 14.5, 0, 2.2)):
+        out.append(cyl((x, y), round(s_ * 0.92, 2), (LZ + z - 0.2, round(LZ + s_ * 1.7 + z, 1))))
+    # the table 15 up on four legs, the benches 8 up on their stones: walked under
+    out.append(box((TX - 6.8, TX + 6.8), (TY - 18.0, TY + 18.0), (13.0, 15.2)))
+    out += [cyl((TX + sx * 4.9, TY + sy * 13.6), 1.6, (0.0, 13.2)) for sx in (-1, 1) for sy in (-1, 1)]
+    for s_ in (-1, 1):
+        x = TX + s_ * 11.0
+        out.append(box((x - 2.5, x + 2.5), (TY - 15.6, TY + 15.6), (5.3, 7.95)))
+        out += [box((x - 1.9, x + 1.9), (TY + dy - 2.4, TY + dy + 2.4), (0.0, 5.4)) for dy in (-10, 10)]
+    # the hearth: a ring of stones a body jumps over, the embers, the cauldron
+    out.append(cyl((HX, 26.0), 9.0, (0.0, 1.1)))
+    out += [cyl((HX + 10.0 * math.cos(2 * math.pi * k / 13), 26.0 + 10.0 * math.sin(2 * math.pi * k / 13)), 2.4, (0.0, 3.3))
+            for k in range(13)]
+    out.append(cyl((HX - 4.6, 27.4), 5.0, (0.0, 10.3)))
+    out += [cyl((HX + s_ * 14.6, -4.4), 2.3, (0.0, 11.0)) for s_ in (-1, 1)]
+    out += [cyl((31.5 + s_ * 7.4, -4.6), 2.5, (0.0, 5.6)) for s_ in (-1, 1)]
+    out.append(box((22.6, 40.4), (-5.8, -3.5), (5.6, 7.9)))
+    for x, y, s_ in ((-27, -60, 3.4), (33, -62, 3.0), (20.5, -51.0, 2.0), (-20, -52, 1.8)):
+        out.append(cyl((x, y), round(s_ * 0.92, 2), (0.0, round(s_ * 1.42, 1))))
+    out += [cyl((x, y), 0.7, (0.0, h)) for x, y, h in ((-63, -59, 6.0), (58, -62, 6.4), (47, -64, 4.4), (-52, -64, 4.4))]
+    return out
+
+
+PREPARED['world_giants_hold_01'] = {
+    # Lodowe Szczyty, the Frost Giants' Hold (frostpeak_pass, 78-86; the Hall of Thrones): a roofless hall of megaliths
+    # and whole pines 45-60 high, its doorway 26 x 47 under a mammoth's skull, the hearth a room wide, the throne 45, the
+    # yard with a table 15 up, the throwing ledge at 25 with five giants' steps and a snow ramp beside them, the ring of
+    # boulders and ice, the crag of 60 with a frozen fall. The origin is the model's middle, the way in at -Y.
+    'art': 'twierdza-olbrzymow/v01.glb', 'source': 'swiat.twierdza-olbrzymow v01', 'prefix': 'twierdza',
+    'art_build': 'twierdza-olbrzymow/build.py',
+    'drop': ['world_giants_hold_01__ref'],
+    'mats': dict(PREPARED_MATS, megalit='Slate', megalit2='Slate', megalit3='Slate', plyta='Slate', plyta2='Slate',
+                 runa='Slate', udeptany='Snow', slad='Snow', lod_g='Ice', sloj='Wood', metal2='Metal', ser='SmoothPlastic',
+                 chleb='SmoothPlastic', piana='SmoothPlastic', zupa='SmoothPlastic', pioro='SmoothPlastic', jajo='SmoothPlastic',
+                 wegiel='Slate', zar='Neon', ogien2='Neon'),
+    'shadowless': ['twierdza_zar', 'twierdza_ogien', 'twierdza_ogien2', 'twierdza_slad', 'twierdza_udeptany', 'twierdza_runa',
+                   'twierdza_lina'],
+    'lights': [fire((12, 25, 9.5), 45, 2.0, '#FF8033'), fire((12, 32, 25), 45, 1.0, '#FF8033'), fire((-20, -69, 14), 24, 1.4, '#FF8033'),
+               fire((24, -69, 14), 24, 1.4, '#FF8033'), light((45, 13, 9), 24, 1.2, '#59ADFF', lamp=False)],
+    'collide_fn': giants_hold_collision,
+}
+# (end twierdza-olbrzymow)
+
+# prepared: krysztaly-jeziora
+def crystal_heart_collision(objs, spec):
+    """The great crystals, the cave's shell, the piers, the leaning plates, the gate and the unborn from their meshes
+    (storey_boxes: the cave open from mouth to mouth, the ways over it cut free), the loop over the plates as thin ramps
+    along the art's own points with the platforms, the ship's deck as strips along its tilted keel line with its
+    bulwarks, deckhouse and mast; the pillars' shards. No collision: the heart and its claws, small crystals, the
+    windows, drifts, icicles, the sail on the deck."""
+    ns = art_namespace(spec['art_build'])
+    V, SHIP, DK, ST = ns['Vector'], ns['SHIP'], ns['DK'], ns['ST']
+    inv = SHIP.inverted()
+    bendw, prow, s_in, s_out = (tuple(ns[k]) for k in ('BENDW', 'PROW', 'SHIP_IN', 'SHIP_OUT'))
+
+    def at(u, v, w=DK):
+        return tuple(round(c, 2) for c in SHIP @ V((u, v, w)))
+
+    def half(u):
+        for a, b in zip(ST, ST[1:]):
+            if a[0] <= u <= b[0]:
+                return a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])
+        return 0.0
+    end = tuple(prow[i] + (prow[i] - (42, 27.5, 17)[i]) * 0.09 for i in range(3))  # the lookout's tip
+    ways = [([(21.5, -26, 0.05), (42, -13.2, 8), (49, -9, 8), (49.7, -1.5, 8), (47.3, 21.5, 17), (45, 29.5, 17)], 4.6),
+            ([(42, 27.5, 17), (31.0, 6.2, 22.7), prow, end], 4.2),
+            ([(45, 29.5, 17), (41.5, 34, 17), (10, 53.5, 22), (4, 53.5, 22), (-3.5, 53, 22), bendw], 4.4),
+            ([bendw, s_in], 4.2), ([(-30, -34, 0.05), s_out], 4.2)]
+    plates = [(49, -9, 8.0, 8.2), (45, 29.5, 17.0, 8.7), (-33, 42, 14.6, 5.2), (4, 53.5, 22.0, 7.8)]
+    paths = [{'pts': p, 'half': h + 0.6} for p, h in ways]
+
+    def deck(x, y):
+        # the deck's height over (x, y): along the plane's normal by the tilt
+        n = SHIP.to_3x3() @ V((0, 0, 1))
+        o = SHIP @ V((0, 0, DK))
+        z = o.z - (n.x * (x - o.x) + n.y * (y - o.y)) / n.z
+        p = inv @ V((x, y, z))
+        return z if -15.2 < p.x < 14.0 and abs(p.y) < half(max(-14.5, min(p.x, 15.1))) + 0.6 else None
+
+    def level(x, y):
+        z = deck(x, y)
+        if z is not None:
+            return z
+        for px, py, pz, r in plates:
+            if math.hypot(x - px, y - py) < r:
+                return pz
+        return way_level(paths, x, y)
+    rock = ['krysztal_wielkie_przod', 'krysztal_srednie', 'krysztal_filary', 'krysztal_kra', 'krysztal_brama',
+            'krysztal_pod_statkiem', 'krysztal_nienarodzone', 'krysztal_dziob', 'krysztal_statek']
+    out = storey_boxes(objs, {'names': rock, 'clip': lambda x, y: deck(x, y) is None, 'step': 2.0, 'tol': 4.0, 'high': (26.0, 40.0), 'thin': 1.4, 'zmin': 1.6,
+                             'below': 10.0, 'foot': 6.0, 'level': level})
+    out += storey_boxes(objs, {'names': ['krysztal_kopiec', 'krysztal_wielkie_tyl'], 'step': 2.0, 'tol': 4.0, 'high': (26.0, 40.0),
+                              'thin': 0.8, 'zmin': 1.6, 'below': 18.0, 'level': level})
+    # the ship's belly on its crystals and broken ice: solid from the ice to under the deck
+    for j in range(-6, 14):
+        row = [(i * 2, deck(i * 2 + 1, j * 2 + 1)) for i in range(-36, -10)]
+        row = [(x, z) for x, z in row if z is not None]
+        for k in range(0, len(row), 3):
+            part = row[k:k + 3]
+            out.append(box((part[0][0], part[-1][0] + 2), (j * 2, j * 2 + 2), (0.0, round(min(z for _, z in part) - 0.7, 1))))
+    # the mound and the crystals' feet as one block 15 high round the cave: from the ground a wall, over it a roof to run
+    # off, no crevices between them to fall into
+    for b in out:
+        cx, cy = (b['x'][0] + b['x'][1]) / 2, (b['y'][0] + b['y'][1]) / 2
+        if math.hypot(cx, cy - 20) < 27.0 and 5.5 <= b['z'][1] < 15.0 and level(cx, cy) is None:
+            b['z'] = (b['z'][0], 15.0)
+    out += [box((-20, -12), (4, 32), (0.0, 15.0)), box((12, 20), (4, 32), (0.0, 15.0)), box((-54, -50), (-34, -28), (0.0, 9.0)),
+            box((-24, -20), (8, 12), (0.0, 15.0))]
+    # the hollows between the mound, the crystals and the plates; not the cave (open at both ends under its roof)
+    out += pit_fill(out, 2.0, 5.0, level)
+    for pts, h in ways:
+        # solid to the ice where nobody stands upright under them
+        for w in thin_way(pts, h, 1.4, 8.0, 3.0):
+            if w['kind'] == 'ramp' and w['base'] < 5.5:
+                w['base'] = 0
+            elif w['kind'] != 'ramp' and w['z'][0] < 5.5:
+                w['z'] = (0.0, w['z'][1])
+            out.append(w)
+    out += [cyl((x, y), r, (0.0 if z < 9 else z - 2.0, z)) for x, y, z, r in plates]
+    # the deck: three strips along the keel line, each at its own height, as wide as the hull lets them
+    for v0, v1, u0, u1 in ((-1.7, 1.7, -14.8, 12.6), (1.7, 5.0, -10.5, 7.5), (-5.0, -1.7, -10.5, 7.5)):
+        vm = (v0 + v1) / 2
+        out += thin_way([at(u0, vm), at(u1, vm)], (v1 - v0) / 2 * 1.25 + 0.05, 1.2, 10.0)
+    for s_ in (-1, 1):
+        for i, (a, b) in enumerate(zip(ST, ST[1:])):
+            if s_ > 0 and i == 3 or i == 6:
+                continue
+            p, q = at(a[0], s_ * (a[1] - 0.2)), at(b[0], s_ * (b[1] - 0.2))
+            top = max(at(a[0], s_ * a[1], a[3])[2], at(b[0], s_ * b[1], b[3])[2])
+            out.append(seg_box(p[:2], q[:2], 0.45, (round(min(p[2], q[2]) - 1.0, 1), round(top, 1))))
+    p, q = at(6.0, -0.35), at(10.8, -0.35)
+    out.append(seg_box(p[:2], q[:2], 2.9, (round(q[2] - 1.5, 1), round(p[2] + 7.0, 1))))
+    p = at(1.1, -1.3)
+    out.append(cyl(p[:2], 0.8, (round(p[2] - 0.5, 1), round(p[2] + 15.0, 1))))
+    # the shards on their pillars
+    for x, y, h, s_ in ((-37, -50, 13, 2.9), (-31, -59, 8, 2.0), (52, -58, 11, 2.5), (62, -10, 15, 3.0), (-63, 3, 12, 2.6),
+                        (-56, 46, 14, 3.0), (62, 28, 10, 2.3), (-64, -16, 8, 1.9)):
+        out.append(cyl((x, y), round(s_ * 0.6 + 0.6, 2), (0.0, float(h))))
+    return out
+
+
+PREPARED['world_crystal_heart_01'] = {
+    # Lodowe Szczyty, the Crystal Heart of the Frozen Lake (frostpeak_lake, 82-90): great crystals burst through the ice
+    # to 76, the pale heart (28) in claws of ice over a cave from the plaza to the lake behind, the loop over the thrown
+    # up plates (8 / 17 / the lookout at 25.5 / 22) to the fishing boat lifted out of the ice and back down, the unborn
+    # elementals, shards on pillars, clear windows with fish. The origin is the middle at the ice's level.
+    'art': 'krysztaly-jeziora/v01.glb', 'source': 'swiat.krysztaly-jeziora v01', 'prefix': 'krysztal',
+    'art_build': 'krysztaly-jeziora/build.py',
+    'drop': ['world_crystal_heart_01__ref'],
+    'mats': dict(PREPARED_MATS, tafla='Ice', tafla2='Ice', lod2='Ice', lod3='Ice', grota='Ice', grota2='Ice', zar_lodu='Ice',
+                 zyw='Ice', zyw2='Ice', zyw3='Ice', babel='Ice', nieb='Glass', nieb2='Glass', nieb3='Glass', turk='Glass',
+                 turk2='Glass', turk3='Glass', fiol='Glass', fiol2='Glass', fiol3='Glass', krawedz='Glass', glebia='Glass',
+                 serce='Neon', serce2='Neon', swiatlo='Neon', ryba='SmoothPlastic', mrok='SmoothPlastic', burta='WoodPlanks',
+                 pas='WoodPlanks', zagiel='Fabric', siec='Fabric'),
+    'shadowless': ['krysztal_serce', 'krysztal_serce2', 'krysztal_swiatlo', 'krysztal_ogien', 'krysztal_ryba', 'krysztal_babel',
+                   'krysztal_glebia'],
+    'lights': [light((0, 8, 27), 60, 2.2, '#8CD9FF', lamp=False), light((-9, 18, 46), 40, 1.0, '#8CD9FF', lamp=False),
+               light((9, 26, 44), 40, 1.0, '#8CD9FF', lamp=False), light((0, 20, 9), 24, 1.6, '#59B8FF', lamp=False),
+               light((0, 4, 7), 14, 1.0, '#59B8FF', lamp=False), light((0, 38, 7), 14, 1.0, '#59B8FF', lamp=False),
+               lamp((-64.5, -7.8, 25.1), 18, 1.3, '#FF9947'), lamp((-55.1, -2.7, 14.8), 8, 0.9, '#FF9947')],
+    'collide_fn': crystal_heart_collision,
+}
+# (end krysztaly-jeziora)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

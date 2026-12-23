@@ -1,0 +1,11 @@
+CO WGRAĆ (przygotowane 2026-12-23, po ocenie właściciela): Jaskinie Yeti
+
+Import 3D w Studio (jeden plik, siatki połączone po materiale, bez dzielenia):
+  world_yeti_caves_01.glb       Jaskinie Yeti (Lodowe Szczyty, Zbocza Yeti): łupkowe urwisko z koroną
+                                rogów, lodowa grota i dwie wysokie jaskinie, śnieżna rampa na oba
+                                tarasy, śnieżki i głazy, zamarznięty wodospad, rozbity obóz wyprawy
+                                przy lodowej bramie; 22 549 trójkątów, 36 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar. Zapisać miejsce. Bez pliku stoi wygenerowane
+Legowisko Yeti (w nowym miejscu, w środku niecki); z plikiem znika. Od drogi do Lodowej Groty odchodzi
+krótka ścieżka do lodowej bramy (z plikiem i bez). Grupa yeti stoi na placu przed grotą.

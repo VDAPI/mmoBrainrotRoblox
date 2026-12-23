@@ -1733,6 +1733,127 @@ table.insert(PLACEMENTS, {
 })
 -- (end rowniny-salamander)
 
+-- prepared: jaskinie-yeti
+GEO.world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any
+table.insert(PLACEMENTS, {
+	id = "yeti_caves",
+	model = "world_yeti_caves_01",
+	prepared = true,
+	map = "frostpeak",
+	role = "camp",
+	at = { x = -168, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
+	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
+	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
+	pads = { { x = 0, y = -30, rIn = 58, rOut = 72, h = 0, material = "Snow" } },
+	clear = 92,
+	persistent = false,
+	replacesBuilds = { "yetiDen" }, -- Logic/FrostpeakGen/Slopes
+	sites = { "yetiDen" },
+	camp = {
+		area = "frostpeak_slopes",
+		kind = "yeti",
+		plaza = { { 2, -35, 14 } },
+		gate = { -50, -44 },
+		door = { -76, -46 },
+	},
+})
+-- (end jaskinie-yeti)
+
+-- prepared: dolina-wilkow
+GEO.world_ice_wolf_valley_01 = require("@self/Models/world_ice_wolf_valley_01") :: any
+table.insert(PLACEMENTS, {
+	id = "ice_wolf_valley",
+	model = "world_ice_wolf_valley_01",
+	prepared = true,
+	map = "frostpeak",
+	role = "camp",
+	at = { x = -470, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
+	rot = 90, -- the way in (Blender -Y) west to the tarn trail, the glacier's back to the Step
+	ground = { samples = { { 0, -34 }, { -30, -40 }, { 30, -48 }, { 0, -60 }, { 14, -14 } }, sink = 0.2 },
+	-- a shelf cut into the valley's side under the split glacier
+	pads = { { x = 2, y = 6, rIn = 62, rOut = 78, h = 0, material = "Snow" } },
+	clear = 90,
+	persistent = false,
+	-- stands for no generated Build: the Howling Rock and the trappers' cabin stay, the homes find a place outside
+	replacesBuilds = {},
+	sites = { "iceWolfValley" },
+	camp = {
+		area = "frostpeak_valley",
+		kind = "iceWolf",
+		plaza = { { 1, -32, 15 } },
+		gate = { 0, -61 },
+		door = { 0, -69 },
+	},
+})
+-- (end dolina-wilkow)
+
+-- prepared: twierdza-olbrzymow
+GEO.world_giants_hold_01 = require("@self/Models/world_giants_hold_01") :: any
+table.insert(PLACEMENTS, {
+	id = "giants_hold",
+	model = "world_giants_hold_01",
+	prepared = true,
+	map = "frostpeak",
+	role = "camp",
+	at = { x = 222, z = 106 }, -- the hold's middle; Data/Areas/frostpeak sites.thrones is its yard (220, 78)
+	rot = 0, -- the gate (Blender -Y) north to the pass road, the hall's back to the South Ridge
+	ground = {
+		samples = { { 0, 0 }, { 0, -40 }, { -40, -20 }, { 40, -20 }, { -40, 40 }, { 40, 40 }, { 2, -66 } },
+		sink = 0,
+	},
+	pads = { { x = 0, y = 0, rIn = 68, rOut = 78, h = 0, material = "Snow" } },
+	clear = 90,
+	persistent = false,
+	replacesBuilds = {
+		"giantsFire",
+		"thrones",
+		"Throne_1",
+		"Throne_2",
+		"GiantsMeal",
+		"RuneStone_0",
+		"RuneStone_1",
+		"RuneStone_2",
+		"RuneStone_3",
+		"RuneStone_4",
+		"RuneStone_5",
+	},
+	sites = { "thrones" },
+	camp = {
+		area = "frostpeak_pass",
+		kind = "frostGiant",
+		plaza = { { 2, -28, 16 } },
+		gate = { 2, -62 },
+		door = { 2, -76 },
+	},
+})
+-- (end twierdza-olbrzymow)
+
+-- prepared: krysztaly-jeziora
+GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any
+table.insert(PLACEMENTS, {
+	id = "crystal_heart",
+	model = "world_crystal_heart_01",
+	prepared = true,
+	map = "frostpeak",
+	role = "camp",
+	at = { x = 289, z = 634 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
+	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
+	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y)
+	pads = {},
+	clear = 90,
+	persistent = false,
+	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
+	sites = { "crystals" },
+	camp = {
+		area = "frostpeak_lake",
+		kind = "iceElemental",
+		plaza = { { 0, -32, 15 } },
+		gate = { 0, -60 },
+		door = { 0, -72 },
+	},
+})
+-- (end krysztaly-jeziora)
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,

@@ -338,11 +338,11 @@ rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plu
 23 małe `pads` dopasowane do siatki gruntu (brodzenie z ok. 3000 kratek do 29, najgłębiej 1,4). Pilnuje tego
 `tests/worldmodels.spec`. Do sprawdzenia w grze: wchodzenie po drabinach i zejście na pokład.
 
-### Przygotowane przed oceną właściciela: skróty i wieś (2026-12-23)
+### Przygotowane przed oceną właściciela (2026-12-23)
 
-Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie „swiat (prepared)” (`prepared = true` w
-`Data/WorldModels`): do gry wchodzą dopiero po ocenie. Pliki GLB i opis wgrywania leżą w
-`art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/`.
+Dwadzieścia modeli podpiętych na gałęzi `przygotowane/razem`, każdy w osobnym commicie „swiat (prepared)” (`prepared = true`
+w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisywanie jednego i wydanie po ocenie:
+`docs/zespol/swiat/PRZYGOTOWANE.md`. Modele Łąk są opisane niżej, przy swoich expowiskach.
 
 <!-- przygotowane: wiszacy-most -->
 - **Wiszący Most** (`wiszacy-most` v01, `world_hanging_bridge_01`, na `wiszacy_most` nad potokiem): most 62 × 14 na linach,
@@ -375,11 +375,6 @@ Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie �
   modelem (`Hall.shafts`); ma ścianę 6 wysokości i drabinę na zewnątrz. Zastępuje rekwizyty, szyny, wózek i kryształy
   hali. Na zachodni balkon pomostu trzeba przeskoczyć stojący wózek. Koło się nie kręci (tak jest w projekcie).
 <!-- (koniec stara-sztolnia) -->
-
-### Przygotowane przed oceną właściciela (2026-12-23)
-
-Modele podpięte na gałęzi, każdy w osobnym commicie „swiat (prepared)”: do gry wchodzą dopiero po ocenie. Ich pliki GLB
-i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/`.
 
 <!-- prepared: klify-nietoperzy -->
 - **Klify Nietoperzy** (`world_bat_cliffs_01`, Mroczna Puszcza, Krwawe Urwiska): (738, -120), obrót 160, poziom 21 na
@@ -427,6 +422,25 @@ i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/
   schodami leżą niewidoczne podłogi, żeby nikt tam nie utknął. Dwie grupy salamander stoją na placu, węzły zbierania
   przesunęły się poza krąg.
 <!-- (end rowniny-salamander) -->
+
+Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tools/kit/world_models.py`):
+
+* Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
+  `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
+  na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+* Dolina Lodowych Wilków (`world_ice_wolf_valley_01`, (−470, 245) rot 90, obóz `frostpeak_valley`): nic nie zastępuje,
+  Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
+  Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
+  przeliczone.
+* Twierdza Lodowych Olbrzymów (`world_giants_hold_01`, (222, 106) rot 0, obóz `frostpeak_pass`): zastępuje Salę Tronów
+  (`giantsFire`, trony, kamienie runiczne, kości); miejsce `thrones` to teraz podwórze (220, 78), tam prowadzi zadanie
+  `side_fp_thrones`, krąg 94, odnoga od traktu do bramy, dźwięk ognia przy palenisku. Pas między półką a dworem ma
+  4,4 studa przy jednym głazie wysokości 2, dalej 7 i więcej: wychodzi się na podwórze.
+* Kryształowe Serce Jeziora (`world_crystal_heart_01`, (289, 634) rot 0 na lodzie y 22, obóz `frostpeak_lake`):
+  zastępuje `crystals` (trzy małe kryształy przy brzegu ustępują kręgowi 90); kotwica zadania `crystal_garden`
+  („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
+  zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
+  krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

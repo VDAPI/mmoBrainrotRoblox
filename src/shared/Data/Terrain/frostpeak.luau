@@ -339,6 +339,8 @@ local shape: Types.Shape = {
 				{ -299, -712 },
 			},
 		},
+		-- the lake's steep shore on the way to the Crystal Heart (Data/WorldModels crystal_heart)
+		{ w = 12, pts = { { 289, 504 }, { 289, 514, 29.3 }, { 289, 552, 22 }, { 289, 560, 22 } } },
 	},
 	crossings = {},
 	themes = {
