@@ -947,7 +947,9 @@ describe("World models: R08 monster camps", function()
 	end)
 
 	-- What is wrong with a camp's ground as the server draws it (tests/DrawnGround: pads, own relief and holes in it),
-	-- nil: nothing. A foot that stands on the ground hangs at most 1.5 over it; the ground rises at most 4 over the base
+	-- nil: nothing. A foot that stands on the ground hangs at most 1.5 over it
+	-- (2026-12-23: in the art's size, so times the model's scale: a toads' root corner over the pond's bed, 1.43 there); the
+	-- ground rises at most 4 over the base
 	-- round the walls inside `flat` studs of the middle (past them the rock may stand in a slope; the model's own mounds
 	-- are the art's); the walk plaza, gate, door stays within 1 of the base.
 	local function groundFault(entry: any, flat: number, place: any?): string?
@@ -962,7 +964,7 @@ describe("World models: R08 monster camps", function()
 			for _, pt in piece.pts do
 				local bx, by = WorldModels.toLocal(at, pt[1], pt[2])
 				local h = ground(bx, by)
-				if piece.z[1] <= 1 and h < piece.z[1] - 1.5 then
+				if piece.z[1] <= 1 and h < piece.z[1] - 1.5 * (at.scale or 1) then
 					return string.format("hangs %.1f over the ground at (%.0f, %.0f)", piece.z[1] - h, bx, by)
 				end
 				local own = relief and WorldModels.reliefHeight(relief, bx, by)

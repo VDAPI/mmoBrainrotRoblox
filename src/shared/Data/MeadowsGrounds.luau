@@ -59,7 +59,7 @@ local GROUNDS: { [string]: Ground } = {
 		sizes = BIG,
 		-- the sounder at home in the oakwood's gate (Data/WorldModels old_oakwood: its plaza); one sounder as before, so
 		-- the ground's kinds keep their share (contracts)
-		camp = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, at = "wallow", dx = 42.4, dz = 38.9 },
+		camp = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, at = "wallow", dx = 43.2, dz = 37.9 },
 	},
 	meadows_crowfield = {
 		groups = 6,

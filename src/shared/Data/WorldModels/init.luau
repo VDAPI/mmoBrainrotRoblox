@@ -485,7 +485,7 @@ local PLACEMENTS: { Placement } = {
 		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
 		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
 		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 3, y = -4, rIn = 44, rOut = 52, h = 0.2, material = "Ground" } },
+		pads = { { x = 3, y = -4, rIn = 42, rOut = 50, h = 0.2, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = {
@@ -514,7 +514,7 @@ local PLACEMENTS: { Placement } = {
 		at = { x = 665, z = -410 }, -- the goblins' flat (site goblinCamp)
 		rot = 60, -- the gate and its traps west towards the road from the Wolf Hills (591, -455)
 		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 0, y = -5, rIn = 48, rOut = 56, h = 0.2, material = "Ground" } },
+		pads = { { x = 0, y = -5, rIn = 40, rOut = 45, h = 0.2, material = "Ground" } },
 		clear = 84,
 		persistent = false,
 		replacesBuilds = { "GoblinCamp", "GoblinLoot", "Ground_hoard_meadows_goblincamp_1" },
@@ -1401,7 +1401,7 @@ table.insert(PLACEMENTS, {
 	rot = 0,
 	ground = { samples = { { 0, -20 }, { 0, -45 }, { -45, -20 }, { 45, -20 }, { 0, 30 } }, sink = 0 },
 	-- just under the edge of the lair's grass (inside it the ground follows the grass: Geo.relief)
-	pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = -0.4, material = "Grass" } },
+	pads = { { x = 0, y = 0, rIn = 64, rOut = 72, h = -0.3, material = "Grass" } },
 	clear = 76,
 	persistent = false,
 	replacesBuilds = { "WolfDen_3" },
@@ -1522,7 +1522,7 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "meadows_oldforest",
 		kind = "boar",
-		plaza = { { -2, -46, 15 } },
+		plaza = { { -1, -46, 14.6 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
 		elite = { x = -1, y = -11, r = 19, variant = "elite2" },
