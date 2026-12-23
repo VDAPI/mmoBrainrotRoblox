@@ -8474,3 +8474,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
 - Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
   rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.
+
+## 2026-12-23 kreator: głowa B (runda 1, wszystko 100)
+- Głowa B (2026-12-23): część Head zostaje (hitbox, klatka, zaczepy) i jest niewidoczna, gdy `Assets.FaceLooks.face_b_heads`
+  ma twarz z wyglądu, a `face_b_hair` choć jedną fryzurę; bez włosów zostaje cały stary wygląd (nikt nie jest łysy).
+  Zapisane id bez zmian.
+- Brak nowej fryzury = najbliższa nowa (`Data/HeadB.nearest`), potem dowolna nowa; brak brody = najbliższa albo żadna;
+  brak detalu = stary detal z `face_kit`. Kreator oferuje wtedy tylko fryzury, które mają nowy model.
+- Włosy pod nakryciem: `hair = "all" | "low" | "none"` w wpisie stroju (`Data/OutfitsB`), a dopóki go nie ma,
+  `HeadB.OUTFIT_HAIR`, potem `hood`. Stara fryzura (bez podziału) przy „low” znika, tak jak przy `hood`.
+- Ozdoba czubka głowy (`top`: opaska, pióro, diadem) nie jest rysowana pod nakryciem stroju B (tylko na nowej głowie).
+- Zarost skaluje się wszerz do szczęki (`HeadB.faces`: przód, góra, szerokość; generuje `eksport.py`). Kilkudniowy zarost ma siatkę na
+  każdą twarz (`beard_stubble_<twarz>`, `HeadB.PER_FACE`), nie jest przesuwany, a barwę niesie `SurfaceAppearance.Color`.
+- Brwi są w pliku głów (`face_b_heads`), żeby twarz była cała, zanim wejdzie zarost (`face_b_beards`, po ocenie rundy 2).

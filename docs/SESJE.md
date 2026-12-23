@@ -18350,3 +18350,11 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   (`Fillers`, `Greens`, `Furniture`), `Gardens.all` dokłada je do listy. `Greens.hedgeRow`, `Furniture.draw`; `Props` (studnie, ławka
   Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
 - Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.
+
+## 2026-12-23 kreator: głowa B w grze
+**Kreator, głowa B: kod** (2026-12-23). `Data/HeadB` (modele, role, przesunięcia twarzy, zastępstwa, włosy pod
+nakryciem), `Logic/HeadPieces` (nazwy siatek, tryb włosów, wybór zastępczy), `Util/AvatarBuild` (`headModel`, `headFace`,
+`headHair`, `placeHeadGroup`; `seatOnHead` wspólne z `face_kit`), `World/FameStatues` (skóra głowy = marmur ciała),
+`tools/studio/sort_imports.luau` (`face_b_*`), test `tests/headb.spec`.
+Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eksport.py`), dokumenty `docs/zespol/kreator/`. Paczka
+`art/zespol/kreator/do_importu/` (2 GLB + `CO-WGRAC-kreator-glowy.txt`). Bez Studio.
