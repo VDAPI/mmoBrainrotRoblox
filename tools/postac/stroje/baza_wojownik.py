@@ -21,10 +21,10 @@ Directions:
   v1a "Warta"    a cape slung over the shoulder and arm, long tail at the outer back; a round pauldron with 3 lames
   v1b "Zaciag"   a narrow cape hanging straight down the left half of the back to the knee; a two-plate pauldron with
                  a neck guard; a short breastplate with a keel
-  v3             v1a developed (the only variant kept up to date; v2 as rendered: commit 1d5318249); see
+  v4             v1a developed (the only variant kept up to date; as rendered: v2 commit 1d5318249, v3 469391803); see
                  art/zespol/postac/baza_wojownik/WPISY.md
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_wojownik.py --templates DIR --out DIR --variant v3
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_wojownik.py --templates DIR --out DIR --variant v4
      [--fast] [--no-render] [--no-check]   env BW_ONLY=sheet,close,player,front,roblox,sliders,hair picks the renders
 The kit and generic painter layers come from uczen_akademii / zelazny_lord (imported, not copied).
 """
@@ -63,7 +63,7 @@ VARIANT = "v1a"
 
 CREAM, CREAM_D, CREAM_L = "#968E7D", "#5F594E", "#B5AD9B"
 LINEN, LINEN_D = "#C9BD9F", "#968A6C"
-RED, RED_D, RED_L = "#73312B", "#461D1A", "#8E6459"
+RED, RED_D, RED_L = "#80342E", "#4C201C", "#96625A"
 STEEL, STEEL_D, STEEL_L = "#8C9298", "#4B5058", "#B9BFC5"
 LEATHER, LEATHER_D, LEATHER_L = "#5A3F2A", "#34241A", "#7D5B3E"
 WOOL, WOOL_D = "#45413F", "#2C2A2A"
@@ -79,7 +79,7 @@ K.SLOT_PROPS["leather"] = (0.62, 0.0, 0.0, 0.0)
 
 CAPE_CHAIN = [("Cape1", Vector((0.45, 0.46, 1.45)), Vector((0.55, 0.62, 0.60))),
               ("Cape2", Vector((0.55, 0.62, 0.60)), Vector((0.62, 0.78, -0.50)))]
-CAPE_SWING = {"rest": (0.0, 0.0), "walk": (9.0, 8.0), "run": (18.0, 13.0)}
+CAPE_SWING = {"rest": (0.0, 0.0), "walk": (9.0, 8.0), "run": (15.0, 19.0)}
 
 
 def is_b():
@@ -210,6 +210,55 @@ def lay_fade(seed=5, amount=0.42, col=RED_L):
         n = noise(cv, 0.4, seed) * 0.5 + noise(cv, 0.1, seed + 1) * 0.3
         m = np.clip((r - 1.05) * 3.0 + 0.20 * n, 0, 1) * amount
         mix(cv, m, col)
+    return f
+
+
+def lay_front_light(amount=0.1):
+    """The cape's front flap (the first third of every row) a touch lighter: in the game's light it read as wine."""
+    def f(cv):
+        fr = np.clip((cv.su + cv.half) / np.maximum(1e-4, 2 * cv.half), 0, 1)
+        cv.mul(1 + amount * np.clip((0.52 - fr) / 0.20, 0, 1))
+    return f
+
+
+def lay_side_seam(fracs, w=0.030):
+    """The trousers' outer seam: a felled ridge with a dark ditch behind it and a pale running stitch on each side."""
+    def f(cv):
+        for fr in fracs:
+            d = cv.su - fr * cv.half + 0.010 * noise(cv, 0.3, 7)
+            cv.mul(1 + 0.30 * np.exp(-((d - 0.004) / (w * 0.42)) ** 2))
+            cv.mul(1 - 0.52 * np.exp(-((d + w * 0.85) / 0.009) ** 2) - 0.20 * np.exp(-((d - w * 1.0) / 0.012) ** 2))
+            cv.hgt = cv.hgt + 0.7 * np.exp(-(d / (w * 0.6)) ** 2)
+            s = (np.abs(np.abs(d) - w * 1.75) < 0.0065) & (np.sin(cv.sv * 2 * math.pi / 0.070) > -0.1)
+            mix(cv, s * 0.75, LINEN_D, False)
+    return f
+
+
+def lay_rubbed(spots, col="#857B6C", amount=0.72, seed=3):
+    """Cloth rubbed thin: pale threadbare spots (su, sv, half width, half height), ragged, the weave showing."""
+    def f(cv):
+        n = noise(cv, 0.09, seed) * 0.6 + noise(cv, 0.03, seed + 1) * 0.5
+        th = 0.75 + 0.25 * np.sin((cv.su + cv.sv) * 2 * math.pi / 0.030)
+        for su, sv, a, b in spots:
+            q = np.sqrt(((cv.su - su) / a) ** 2 + ((cv.sv - sv) / b) ** 2)
+            m = np.clip((1.0 - q + 0.55 * n) * 1.6, 0, 1) * np.clip(1.25 - q, 0, 1) * th * amount
+            mix(cv, m, col, False)
+            cv.hgt = cv.hgt - 0.25 * m
+    return f
+
+
+def lay_flat_rivets(n=4, inset=0.050, r_=0.021):
+    """n flat hammered rivets along the lower (back) edge: a disc with a dark ring and one soft light, no dome."""
+    def f(cv):
+        def draw(d):
+            h = cv.half_at(inset)
+            for k in range(n):
+                x, y = cv.px(h * (2 * (k + 0.5) / n - 1) * 0.86, inset)
+                q = r_ * cv.ppu
+                d.ellipse((x - q * 1.35, y - q * 1.35, x + q * 1.35, y + q * 1.35), fill=(40, 40, 42, 170))
+                d.ellipse((x - q, y - q, x + q, y + q), fill=P.rgb8(P.hexf("#858B92")))
+                d.ellipse((x - q * .6, y - q * .7, x + q * .5, y + q * .2), fill=P.rgb8(P.hexf("#A3A9AF")))
+        cv.overlay(draw, relief=0.25)
     return f
 
 
@@ -573,8 +622,8 @@ def gambeson():
 
 def trousers():
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
-            ((-0.19, 0.648, 0.345), (-0.10, 0.676, 0.388), (0.04, 0.700, 0.430), (0.20, 0.680, 0.430), (0.36, 0.665, 0.412))]
-    pcs = [Piece("trousers_seat", "L2_Spodnie", "linen", "trousers_r", U.w_trunk, rows=rows, closed=True,
+            ((-0.17, 0.655, 0.355), (0.04, 0.700, 0.430), (0.20, 0.680, 0.430), (0.36, 0.665, 0.412))]
+    pcs = [Piece("trousers_seat", "L2_Spodnie", "linen", "trousers_seat", U.w_trunk, rows=rows, closed=True,
                  caps=(Vector((0, 0, -0.14)), None))]
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         prof = [(-1.52, 0.268, 0.274, 0.025), (-1.40, 0.292, 0.300, 0.02), (-1.28, 0.318, 0.326, 0.015),
@@ -801,7 +850,7 @@ def belt():
     u = Z.cross(o).normalized()
     ring_ = [rc + (u * math.cos(2 * math.pi * k / 10) + Z * math.sin(2 * math.pi * k / 10)) * 0.100 for k in range(10)]
     wt = w_fixed(gam_w(rc + Z * 0.03))
-    pcs.append(tube(ring_, 0.021, 5, "weapon_ring", L, "iron", "iron", wt, closed=True, inside=rc))
+    pcs.append(tube(ring_, 0.022, 4, "weapon_ring", L, "iron", "iron", wt, closed=True, inside=rc))
     pcs.append(stud(a[1] + o * 0.012, o, 0.030, "frog_stud", L, torso_w))
     # the pouch: right front hip
     t = -139.0
@@ -869,7 +918,7 @@ def vambraces():
         wt = side + "LowerArm"
         cc = Vector((sx * 0.962, 0, 0))
         rows = []
-        for z, r in ((0.182, 0.200), (0.165, 0.243), (0.172, 0.264), (0.38, 0.276), (0.60, 0.300), (0.625, 0.304),
+        for z, r in ((0.178, 0.205), (0.168, 0.262), (0.38, 0.276), (0.60, 0.300), (0.625, 0.304),
                      (0.63, 0.284)):
             row = G.ring(cc + Z * z, r * 0.97, r, 2.1, 14)
             for q in row:  # a point over the outside of the forearm at the elbow end
@@ -882,7 +931,7 @@ def vambraces():
             ring_ = [cc + Z * z + Vector((math.cos(a) * r * 0.97, math.sin(a) * r, 0)) for a in
                      [2 * math.pi * q / 14 for q in range(15)]]
             rows = [[q + Z * dz + (q - cc - Z * z).normalized() * dr for q in ring_[:-1]]
-                    for dz, dr in ((-0.036, 0.0), (-0.030, 0.016), (0.030, 0.016), (0.036, 0.0))]
+                    for dz, dr in ((-0.036, 0.004), (0.0, 0.019), (0.036, 0.004))]
             pcs.append(Piece(f"vam_strap_{side}_{k}", L, "leather", "vstrap", wt, rows=rows, closed=True,
                              inside=cc + Z * z, share="vstrap"))
             o = Vector((sx * 0.72, -0.70, 0)).normalized()
@@ -892,7 +941,7 @@ def vambraces():
     h = cialo_b.J("RightWrist")
     rows = [G.ring(Vector((h.x, h.y - 0.005, h.z + dz)), a, b, 2.4, 12) for dz, a, b in
             ((-0.185, 0.090, 0.140), (-0.205, 0.128, 0.182), (-0.16, 0.148, 0.204), (-0.07, 0.176, 0.224),
-             (0.03, 0.194, 0.228), (0.075, 0.186, 0.216), (0.075, 0.120, 0.150))]
+             (0.03, 0.194, 0.228), (0.080, 0.150, 0.180))]
     pcs.append(Piece("palm_wrap", L, "linen", "palm", "RightHand", rows=rows, closed=True, inside=h - Z * 0.1))
     return pcs
 
@@ -909,20 +958,20 @@ CP = [(-1.20, 1.18, 1.02, 0.06), (-0.60, 1.22, 0.90, 0.06), (0.00, 1.30, 0.80, 0
 
 def cape_pt(t, z, off=0.0):
     zs = [q[0] for q in CP]
-    a, b, cy = (interp(z, zs, [q[k] for q in CP]) for k in (1, 2, 3))
+    a, b, cy = (smooth_interp(z, zs, [q[k] for q in CP]) for k in (1, 2, 3))
     x, y = G.se(math.radians(t), a + off, b + off, 2.15)
     return Vector((x, y + cy, z))
 
 
 def cape_cfg():
     if is_b():
-        return dict(C=17, R=13, top=(-66.0, 100.0), hem=(12.0, 98.0), z_top=1.90, folds=6.0, amp=0.085, swing=0.35,
+        return dict(C=17, top=(-66.0, 100.0), hem=(12.0, 98.0), z_top=1.90, folds=6.0, amp=0.085, swing=0.35,
                     hem_ts=[12.0, 50.0, 98.0], hem_zs=[-0.70, -0.86, -0.80])
     if vnum() >= 2:  # ends at the spine (the cream back and the crossed straps show), a pointed tail at the outer back
-        return dict(C=27, R=11, top=(-93.0, 98.0), hem=(-84.0, 87.0), z_top=1.90, folds=7.0, amp=0.120, swing=1.0,
+        return dict(C=27, top=(-93.0, 98.0), hem=(-84.0, 87.0), z_top=1.90, folds=7.0, amp=0.125, swing=1.0,
                     hem_ts=[-84.0, -68.0, -44.0, -10.0, 14.0, 28.0, 40.0, 50.0, 60.0, 70.0, 87.0],
                     hem_zs=[1.02, 0.86, 0.74, 0.65, 0.54, 0.24, -0.12, -0.33, -0.39, -0.24, 0.12])
-    return dict(C=25, R=12, top=(-88.0, 112.0), hem=(-66.0, 104.0), z_top=1.90, folds=7.0, amp=0.080, swing=1.0,
+    return dict(C=25, top=(-88.0, 112.0), hem=(-66.0, 104.0), z_top=1.90, folds=7.0, amp=0.080, swing=1.0,
                 hem_ts=[-66.0, -40.0, -8.0, 14.0, 34.0, 52.0, 68.0, 84.0, 104.0],
                 hem_zs=[1.12, 0.94, 0.80, 0.70, 0.36, -0.14, -0.44, -0.34, 0.02])
 
@@ -933,39 +982,59 @@ def cape_w(p):
     arm = ss(0.62, 1.02, p.x) * ss(1.80, 1.38, p.z) * 0.78 * (1 - back * ss(1.15, 0.70, p.z))
     # what hangs behind the arm goes back with it (or the elbow came through the cloth), the tail less
     arm = max(arm, 0.80 * back * ss(0.42, 0.86, p.x) * ss(1.55, 1.25, p.z) * ss(-0.45, 0.45, p.z))
-    c1 = back * ss(1.35, 0.95, p.z)
-    c2 = back * ss(0.62, 0.20, p.z)
+    # long blends round the two joints, so the running cape hangs in one arc instead of two straight boards
+    c1 = back * ss(1.50, 0.80, p.z)
+    c2 = back * ss(0.95, -0.20, p.z)
     k = 1 - arm
     return {b: v for b, v in {"LeftUpperArm": arm, "UpperTorso": k * (1 - c1), "Cape1": k * (c1 - c2 * c1),
                               "Cape2": k * c1 * c2}.items() if v > 1e-4}
 
 
+def smooth_interp(x, xs, ys):
+    """interp() with rounded corners: the mean over a window, or the shoulder's outline broke at every profile row."""
+    return sum(interp(x + d, xs, ys) for d in (-0.09, -0.06, -0.03, 0.0, 0.03, 0.06, 0.09)) / 7
+
+
+CAPE_FOLDS = 2.5  # deep folds across the back tail at the hem
+
+
+def cape_fold(t, z):
+    """-1 (valley) .. 1 (ridge): two and a half deep folds in the tail, one shallow in the front flap. They lean as they
+    climb, so the edge seen from the side runs in a wave too."""
+    ub = (t - 2.0) / 85.0
+    f = math.cos(2 * math.pi * (CAPE_FOLDS * ub + 0.42 * (z + 0.3)) + math.pi) * ss(-0.06, 0.14, ub)
+    return f + 0.45 * math.sin(math.radians(t) * 4.2 + 0.6) * ss(0.06, -0.12, ub)
+
+
+# height of every row, 0 hem .. 1 neck: closer together over the shoulder's arc, where they make the outline
+CAPE_ROWS = [0.0, 0.10, 0.22, 0.33, 0.425, 0.51, 0.59, 0.66, 0.725, 0.785, 0.845, 0.91, 1.0]
+
+
 def cape(body):
     L = "L5_Peleryna"
     cfg = cape_cfg()
-    C, R = cfg["C"], cfg["R"]
+    C = cfg["C"]
     rows, F = [], []
     r = random.Random(17)
     jit = [r.uniform(-1, 1) for _ in range(C)]
-    for j in range(R):
-        s_ = j / (R - 1)
+    for v_ in CAPE_ROWS:
+        s_ = v_ ** (1 / 0.86)
         row, f2 = [], []
         for i in range(C):
-            u = i / (C - 1)
+            u = (i / (C - 1)) ** 0.86  # more columns in the folded tail than in the flat front flap
             th = lerp(*cfg["hem"], u)
             t = lerp(th, lerp(*cfg["top"], u), s_ ** cfg["swing"] if cfg["swing"] < 1 else s_)
-            z = lerp(interp(th, cfg["hem_ts"], cfg["hem_zs"]), cfg["z_top"], s_ ** 0.86)
+            z = lerp(interp(th, cfg["hem_ts"], cfg["hem_zs"]), cfg["z_top"], v_)
             low = 1 - ss(0.35, 1.55, z)
-            f = 0.62 * math.sin(2 * math.pi * cfg["folds"] * 0.5 * u + 0.8) + 0.45 * math.sin(
-                2 * math.pi * cfg["folds"] * 0.5 * 1.63 * u + 2.1)
-            amp = cfg["amp"] * (0.15 + 0.85 * low) * ss(1.80, 1.35, z)
-            q = cape_pt(t, z, amp * f + 0.02 * jit[i] * low)
+            f = cape_fold(th, z)
+            amp = cfg["amp"] * (0.10 + 0.90 * low) * ss(1.70, 1.10, z)
+            q = cape_pt(t, z, amp * f + 0.006 * jit[i] * low)
             row.append(q)
             f2.append(f * ss(1.75, 1.2, z))
         rows.append(row)
         F.append(f2)
     for i, q in enumerate(rows[0]):
-        q.z += 0.05 * F[0][i] + 0.025 * jit[i]
+        q.z += 0.045 * F[0][i] + 0.010 * jit[i]
     p = Piece("cape", L, "linen", "cape", cape_w, rows=rows, closed=False, fold=F, inside=Vector((0.2, 0, 1.0)),
               double={"thick": 0.030, "style": "cape_lining", "slot": "linen", "density": 0.45})
     for row in rows:  # clear of the padded sleeve
@@ -976,21 +1045,12 @@ def cape(body):
                     d = d.normalized() if d.length > 1e-4 else X
                     q.x, q.y = 0.965 + d.x * 0.36, d.y * 0.36
     pcs = [p]
-    # the patch, a real piece of other cloth lying on the cape (square, a little askew)
-    bvh = K.grid_bvh([p])
-    pr = []
-    for b in (-0.5, -0.25, 0.0, 0.25, 0.5):
-        row = []
-        for a in (0.5, 0.25, 0.0, -0.25, -0.5):  # left to right as seen from behind
-            x, z = 0.52 + (a * 0.99 - b * 0.16) * 0.34, 0.50 + (b * 0.99 + a * 0.16) * 0.31
-            hits = [bvh.ray_cast(Vector((x + dx, 3, z + dz)), -Y, 4)[0] for dx in (-0.04, 0, 0.04) for dz in (-0.04, 0, 0.04)]
-            row.append(Vector((x, max([h.y for h in hits if h is not None] or [0.75]) + 0.020, z)))  # over the folds
-        pr.append(row)
-    pcs.append(Piece("cape_patch", L, "linen", "patch", cape_w, rows=pr, closed=False, inside=Vector((0.3, 0, 0.5))))
-    pcs[-1].cloth = p  # rides on the cape's own skinning (see outfit)
+    # the patch, a real piece of other cloth (laid on the finished cape in outfit(), see lay_patch_on)
+    pcs.append(Piece("cape_patch", L, "linen", "patch", cape_w, rows=[[q.copy() for q in row[:5]] for row in rows[:4]],
+                     closed=False, inside=Vector((0.3, 0, 0.5))))
     # the rolled neck: the cape's top turned over into a thick fold round the left of the collar
     t0, t1 = cfg["top"]
-    path, n = [], 15
+    path, n = [], 13
     for k in range(n):
         u = k / (n - 1)
         t = lerp(t0 - 4, t1 + 2, u)
@@ -1000,8 +1060,8 @@ def cape(body):
         path.append(q)
     rad = lambda u: 0.052 + 0.040 * math.sin(math.pi * min(1, max(0, u))) ** 0.6 + 0.008 * math.sin(u * 23)  # noqa: E731
     pcs.append(Piece("cape_roll", L, "linen", "cape_roll", w_fixed({"UpperTorso": 1.0}),
-                     rows=G.tube_rows(path, rad, 8, closed_path=False), closed=True, uvmode="norm",
-                     caps=(path[0], path[-1]), inside=path[7]))
+                     rows=G.tube_rows(path, rad, 7, closed_path=False), closed=True, uvmode="norm",
+                     caps=(path[0], path[-1]), inside=path[6]))
     # a strap round the right side of the collar holds the cape's back corner to the clasp
     pth = [path[-1]] + [on_gam(t, z, o) for t, z, o in ((128, 1.80, 0.05), (150, 1.83, 0.055), (180, 1.84, 0.06),
                                                       (212, 1.82, 0.055), (238, 1.74, 0.06))] + [path[0] + Vector((-0.02, 0, 0))]
@@ -1032,12 +1092,17 @@ def cape(body):
                     share="cord"))
     out = [(0.070 * math.cos(a), 0.070 * math.sin(a)) for a in [2 * math.pi * k / 10 for k in range(10)]]
     vv, ff = G.prism(out, 0.022, t, G.mat_look(o), dome=0.004)
-    pcs.append(Piece("token", L, "metal", "token", wt, verts=vv, faces=ff, inside=t))
+    pcs.append(Piece("token", L, "iron", "token", wt, verts=vv, faces=ff, inside=t))
     return pcs
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # L6 boots
+
+
+# (y from the ankle, half width, top, lower edge) over the ground: the cap's plan is a half ellipse, its lower edge the lip
+TOE = [(-0.352, 0.248, 0.250, 0.066), (-0.354, 0.268, 0.272, 0.066), (-0.450, 0.262, 0.250, 0.066),
+       (-0.560, 0.226, 0.218, 0.074), (-0.645, 0.163, 0.182, 0.082), (-0.698, 0.088, 0.142, 0.090)]
 
 
 def boots():
@@ -1061,23 +1126,26 @@ def boots():
         sc = Vector((sx * a.x, a.y + 0.025, 0))
         z = a.z + 0.20
         rows = [G.ring(sc + Z * (z + dz), 0.302 + dr, 0.310 + dr, 2.0, 12) for dz, dr in
-                ((-0.045, 0.0), (-0.038, 0.020), (0.038, 0.020), (0.045, 0.0))]
+                ((-0.044, 0.004), (0.0, 0.024), (0.044, 0.004))]
         pcs.append(Piece("boot_strap_" + side, "L6_Buty", "leather", "vstrap", side + "LowerLeg", rows=rows, closed=True,
                          inside=sc + Z * z, share="bstrap"))
         o = Vector((sx * 0.80, -0.60, 0)).normalized()
         pcs += buckle(sc + Z * z + o * 0.303, o, 0.105, 0.110, "boot_buckle_" + side, "L6_Buty", side + "LowerLeg", 0.014)
-    # iron toe caps, scuffed
+    # toe caps: one smooth forged plate each, bent round the toe over the sole's lip, flat rivets along its back edge
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         cx = sx * (a.x + 0.01)
-        secs = [s for s in cialo_b.BOOT_SECTIONS if s[0] < -0.30]
         rows = []
-        for y, zb, zs, zt, w in secs:
-            sec = cialo_b.boot_section(0.0, a.y + y, g + zb + 0.02, g + zs + 0.02, g + zt + 0.040, w + 0.038)
-            rows.append([Vector((cx + q.x, q.y, q.z)) for q in sec])
-        if len(rows) >= 2:
-            tip = Vector((cx, a.y + cialo_b.BOOT_TIP[0] - 0.042, g + cialo_b.BOOT_TIP[1] + 0.02))
-            pcs.append(Piece("toe_cap_" + side, "L6_Buty", "iron", "toe", side + "Foot", rows=rows, closed=True,
-                             uvmode="norm", caps=(None, tip), inside=Vector((cx, a.y - 0.45, g + 0.1)), share="toe"))
+        for y, w, zt, zb in TOE:
+            row = []
+            for i in range(9):
+                t = math.pi * i / 8
+                c, s = math.cos(t), math.sin(t)
+                e = 2 / 2.5
+                row.append(Vector((cx + math.copysign(abs(c) ** e, c) * w, a.y + y, g + zb + (zt - zb) * s ** e)))
+            rows.append(row)
+        pcs.append(Piece("toe_cap_" + side, "L6_Buty", "iron", "toe", side + "Foot", rows=rows, closed=False,
+                         caps=(None, Vector((cx, a.y - 0.722, g + 0.100))), inside=Vector((cx, a.y - 0.45, g + 0.08)),
+                         share="toe"))
     return pcs
 
 
@@ -1104,10 +1172,12 @@ def styles():
     st["gam_lining"] = dict(col="#5E5648", weave=0.05, slub=0.05, mottle=0.08, edge_light=0.0)
     st["shirt"] = dict(col=LINEN, weave=0.02, slub=0.05, mottle=0.06, density=0.7, layers=[lay_linen_folds(0.12, 0.10), cap])
     st["trousers"] = dict(col=WOOL, weave=0.07, weave_period=0.03, diag=True, mottle=0.09, fold_amount=0.32, layers=[
-        lay_linen_folds(0.2, 0.09), lay_sewn_seams((-0.48, 0.48), 0.72, 1.12), lay_creases(8, 0.4, 21, 0.18),
+        lay_linen_folds(0.2, 0.09), lay_creases(8, 0.4, 21, 0.18),
         lay_patch(0.0, 0.55, 0.36, 0.30, "#5B4C3C", 5, -4.0, LINEN_D), lay_ash_dust(0.18, 23, 0.0, "#6E655A"),
-        lay_grime("#5A4A38", 0.5, 0.35, 25)])
-    st["trousers_r"] = dict(st["trousers"], layers=[q for k, q in enumerate(st["trousers"]["layers"]) if k != 3])
+        lay_grime("#5A4A38", 0.5, 0.35, 25), lay_side_seam((SEAM,)), lay_rubbed(((-0.02, 0.93, 0.17, 0.17), (0.20, 0.62, 0.10, 0.20)), seed=5)])
+    st["trousers_r"] = dict(st["trousers"], layers=[q for k, q in enumerate(st["trousers"]["layers"]) if k != 2][:-2]
+                            + [lay_side_seam((-SEAM,)), lay_rubbed(((0.0, 0.66, 0.17, 0.26), (-0.18, 0.95, 0.10, 0.12)), seed=8)])
+    st["trousers_seat"] = dict(st["trousers"], layers=st["trousers"]["layers"][:2])
     pl = dict(kind="steel", col=STEEL, rim_col="#A4AAB0")
     st["breast"] = dict(pl, rim_w=0.034, density=1.2, bright=0.0, layers=[
         lay_hammer(3, 0.035, 0.17), lay_wear(4, 26), lay_dent(DENT_UV[0], DENT_UV[1], 0.17),
@@ -1133,9 +1203,9 @@ def styles():
         lay_stitches(LINEN_D, 0.045), lay_lacing(0.0, 0.08, 0.46, 5, 0.055)])
     st["vstrap"] = dict(kind="leather", col="#422E20", layers=[lay_scuffs(0.14, 46)])
     st["palm"] = dict(col=LINEN, weave=0.03, slub=0.05, mottle=0.08, layers=[lay_wrap(0.075), lay_grime("#6C5B45", 0.4, 0.12, 47), cap])
-    st["cape"] = dict(col=RED, weave=0.09, weave_period=0.03, diag=True, slub=0.02, mottle=0.13, fold_amount=0.27, ridge=0.6,
+    st["cape"] = dict(col=RED, weave=0.09, weave_period=0.03, diag=True, slub=0.02, mottle=0.13, fold_amount=0.20, ridge=0.6,
                       relief=0.5, density=1.15, layers=[
-        lay_linen_folds(0.28, 0.05), lay_creases(8, 0.4, 51, 0.10), lay_fade(53, 0.42),
+        lay_linen_folds(0.28, 0.035), lay_creases(8, 0.4, 51, 0.09), lay_fade(53, 0.36), lay_front_light(0.03),
         lay_stripe(0.155, 0.060, "#B7A88C", 0.62), lay_ash_dust(0.14, 55, 0.0, "#A5806F"),
         lay_threads(), lay_grime("#4A2A22", 0.5, 0.30, 59),
         lay_edge(RED_D, 0.040, 0.7, stitch="#C9A98C"), cap])
@@ -1145,7 +1215,7 @@ def styles():
     st["cape_roll"] = dict(col=RED, weave=0.05, diag=True, mottle=0.08, density=2.0, layers=[lay_roll(), lay_fade(61, 0.25)])
     st["iron"] = dict(kind="silver", col="#7F858C", tarnish=0.45)
     st["clasp"] = dict(kind="silver", col="#767C84", tarnish=0.40, density=1.4)
-    st["toe"] = dict(kind="steel", col="#565B61", rims=False, grime=0.9, layers=[lay_hammer(63, 0.1, 0.06), lay_wear(64, 14)])
+    st["toe"] = dict(kind="steel", col="#6A6F75", rims=False, grime=0.5, density=1.3, layers=[lay_hammer(63, 0.05, 0.10), lay_wear(64, 5, 0.3), lay_flat_rivets()])
     st["brass"] = dict(kind="brass", col=BRASS, patina=0.25)
 
     def stamp(d, x, y, q):
@@ -1154,7 +1224,8 @@ def styles():
         d.ellipse((x - q * .82, y - q * .82, x + q * .82, y + q * .82), outline=c, width=w)
         for k in (-0.34, 0.0, 0.34):  # a tally: recruit no. three
             d.line((x + q * k, y - q * .38, x + q * k, y + q * .42), fill=c, width=w)
-    st["token"] = dict(kind="brass", col="#B58F4B", patina=0.18, density=2.2, engrave=cells(stamp))
+    st["token"] = dict(kind="brass", col="#7D6A48", patina=0.42, density=2.2, engrave=cells(stamp),
+                       layers=[lambda cv: mix(cv, np.full_like(cv.sv, 0.85), "#99835A")])
     st["boot"] = dict(kind="leather", col="#4A3323", layers=[lay_scuffs(0.24, 65)])
     st["boot_shaft"] = dict(kind="leather", col="#4F3725", layers=[lay_scuffs(0.22, 67), lay_creases(9, 0.6, 68, 0.2),
                                                                  lay_grime("#3A2A1C", 0.5, 0.2, 69)])
@@ -1173,6 +1244,7 @@ def lay_roll():
 
 
 DENT_UV = [0.0, 0.5]
+SEAM = 0.5  # the leg ring starts at the back and runs counter-clockwise: its quarter points are the sides
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1185,7 +1257,7 @@ _build_piece = G.build_piece
 def build_piece_tri(p, size, slot_index):
     """Quads of double-sided pieces split along the same diagonal outside and inside."""
     v, f, uv, sl = _build_piece(p, size, slot_index)
-    if not p.double or p.kind != "grid":
+    if p.kind != "grid" or not (p.double or p.name == "cape_patch"):  # the patch bends like the cape under it
         return v, f, uv, sl
     nv = len(p.rows) * len(p.rows[0])
     f2, uv2, sl2 = [], [], []
@@ -1255,14 +1327,35 @@ def surf_weights(cloth):
     return f
 
 
-def ride_on(patch, cloth, lift=0.022):
-    """Lays the patch on the cloth's triangles; it keeps their skinning, so it stays on the cloth in every pose."""
-    f = surf_weights(cloth)
-    for row in patch.rows:
-        for k, q in enumerate(row):
-            h = f.bvh.ray_cast(Vector((q.x, 4.0, q.z)), -Y, 8.0)[0]
-            row[k] = Vector((q.x, max(h.y + lift, q.y - 0.02), q.z))
-    patch.weights = f
+def lay_patch_on(patch, cloth, centre=(0.36, 0.42), size=(0.36, 0.33), lift=0.017):
+    """Cuts the patch from the cloth's own cells, lifted off it: with the same points and the same skinning the cloth's
+    folds cannot come through it in any pose."""
+    rows, R, C = cloth.rows, len(cloth.rows), len(cloth.rows[0])
+    best = None
+    for j in range(1, R - 4):
+        for i in range(1, C - 6):
+            for h in (2, 3):
+                for w in (3, 4, 5):
+                    if j + h > R - 2 or i + w > C - 2:
+                        continue
+                    a, b, c, d = rows[j][i], rows[j][i + w], rows[j + h][i], rows[j + h][i + w]
+                    m = (a + b + c + d) / 4
+                    e = (2 * math.hypot(m.x - centre[0], m.z - centre[1]) + abs((a - b).length - size[0])
+                         + abs((c - d).length - size[0]) + abs((a - c).length - size[1]) + abs((b - d).length - size[1]))
+                    if m.y > 0 and (best is None or e < best[0]):
+                        best = (e, j, i, h, w)
+    _, j0, i0, h, w = best
+    out, wt = [], []
+    for j in range(j0, j0 + h + 1):
+        row = []
+        for i in range(i0, i0 + w + 1):
+            n = (rows[j][i + 1] - rows[j][i - 1]).cross(rows[j + 1][i] - rows[j - 1][i]).normalized()
+            row.append(rows[j][i] + n * (lift if n.y > 0 else -lift))
+            wt.append(cloth.weights(rows[j][i]))
+        out.append(row)
+    patch.rows = out
+    pts = [q for row in out for q in row]
+    patch.weights = lambda q: wt[min(range(len(pts)), key=lambda k: (pts[k] - q).length)]
 
 
 def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step=0.01):
@@ -1289,8 +1382,8 @@ def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step
             if (d - c).length < (h - c).length + margin * 0.7 and (dist < margin or (d - c).length < (h - c).length):
                 return False
         return True
-    n = 0
-    for row in rows:
+    push = np.zeros((len(rows), len(rows[0])))
+    for j, row in enumerate(rows):
         for k, q in enumerate(row):
             if q.x < 0.45 or q.z < 0.5:
                 continue
@@ -1298,10 +1391,17 @@ def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step
             a = 0
             while a * step < reach and not ok(q + o * (a * step)):
                 a += 1
-            if a:
-                row[k] = q + o * (a * step)
-                n += 1
-    return n
+            push[j, k] = a * step
+    # single points pushed out dented the outline: the push fades out over the neighbours instead
+    need = push.copy()
+    for _ in range(6):
+        p = np.pad(push, 1, mode="edge")
+        push = np.maximum(need, (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4)
+    for j, row in enumerate(rows):
+        for k, q in enumerate(row):
+            if push[j, k] > 1e-4:
+                row[k] = q + (q - centre).normalized() * float(push[j, k])
+    return int((need > 0).sum())
 
 
 def outfit(body):
@@ -1336,12 +1436,12 @@ def outfit(body):
     fr = K.pose_frames(body, ())
     n = clear_of(al["cape"].rows, cape_w, [al["gam_sleeve_Left"]], fr, Vector((0.85, 0.0, 1.25)))
     print("cape points moved off the sleeve:", n)
-    ride_on(al["cape_patch"], al["cape"])
+    lay_patch_on(al["cape_patch"], al["cape"])
     fr = K.pose_frames(body, ("RightHand", "RightLowerArm"), ("rest",))
     h = cialo_b.J("RightWrist")
     K.push_out_body(al["palm_wrap"].rows, fr, w_fixed({"RightHand": 1.0}),
                     lambda q: Vector((q.x - h.x, q.y - h.y, 0)).normalized(), reach=0.1, tol=0.0)
-    for row in al["palm_wrap"].rows[1:6]:  # the wound linen's own thickness over the skin
+    for row in al["palm_wrap"].rows[1:5]:  # the wound linen's own thickness over the skin
         for k, q in enumerate(row):
             row[k] = q + Vector((q.x - h.x, q.y - h.y, 0)).normalized() * 0.016
     DENT_UV[:] = grid_su_sv(al["breast"], on_gam(-115, 0.98, 0.08))
@@ -1361,6 +1461,7 @@ def outfit(body):
 
 
 TITLES = {
+    "v4": "Rekrut Strazy v4 - faldy peleryny w geometrii, gladkie okucia butow, jasniejsza czerwien",
     "v3": "Rekrut Strazy v3 - peleryna do kregoslupa z ogonem na zewnatrz, szersza klapa na piersi",
     "v2": "Rekrut Strazy v2 - kierunek 'Warta': peleryna do kregoslupa z ogonem na zewnatrz, widac kremowe plecy i paski",
     "v1a": "Rekrut Strazy v1a 'Warta' - krotka peleryna przez lewy bark i ramie, ogon na zewnatrz; okragly naramiennik z 3 folgami",
@@ -1389,7 +1490,8 @@ _render_to = ZK.render_to
 def make_render_to(fast):
     def f(path):
         sc = bpy.context.scene
-        sc.render.threads = 2
+        sc.render.threads_mode = "FIXED"
+        sc.render.threads = 1
         if fast:
             sc.cycles.samples = 10
         return _render_to(path)
@@ -1672,7 +1774,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3")
+    ap.add_argument("--variant", default="v4")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
