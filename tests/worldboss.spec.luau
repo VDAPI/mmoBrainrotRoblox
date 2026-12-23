@@ -616,7 +616,11 @@ T.describe("World boss: the arena is a reserved place (S149b)", function()
 		local def = Areas.byMap[Data.map]
 		local reach = spot.r + AreaSpawns.LAIR_CLEARANCE
 		local circles = AreaSpawns.reservedCircles(def)
-		T.expect(#circles).toBe(#AreaSpawns.lairCircles(def) + 1)
+		-- (2026-12-23: and the Elites' own places in the monster camps' models)
+		local function elites(d: any): number
+			return #AreaSpawns.placeElites(d)
+		end
+		T.expect(#circles).toBe(#AreaSpawns.lairCircles(def) + 1 + elites(def))
 		local found = false
 		for _, c in circles do
 			if c.x == spot.x and c.z == spot.z then
@@ -625,10 +629,10 @@ T.describe("World boss: the arena is a reserved place (S149b)", function()
 			end
 		end
 		T.expect(found).toBe(true)
-		-- other maps: only their hideouts
+		-- other maps: only their hideouts and Elites
 		for _, mapId in { "meadows", "duskwood", "ashen" } do
 			local other = Areas.byMap[mapId]
-			T.expect(#AreaSpawns.reservedCircles(other)).toBe(#AreaSpawns.lairCircles(other))
+			T.expect(#AreaSpawns.reservedCircles(other)).toBe(#AreaSpawns.lairCircles(other) + elites(other))
 			T.expect(AreaSpawns.reservedAt(other, spot.x, spot.z)).toBe(AreaSpawns.lairAt(other, spot.x, spot.z) ~= nil)
 		end
 		local map = assert(Maps.get(Data.map), Data.map)

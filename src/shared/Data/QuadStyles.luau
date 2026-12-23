@@ -14,6 +14,14 @@
 
 local MotionTimeline = require("../Logic/MotionTimeline")
 
+local BasiliskStyle = require("./MonsterStyles/Basilisk") :: any
+local BearStyle = require("./MonsterStyles/Bear") :: any
+local BoarStyle = require("./MonsterStyles/Boar") :: any
+local FelidStyle = require("./MonsterStyles/Felid") :: any
+local HareStyle = require("./MonsterStyles/Hare") :: any
+local MammothStyle = require("./MonsterStyles/Mammoth") :: any
+local ToadStyle = require("./MonsterStyles/Toad") :: any
+
 local QuadStyles = {}
 
 export type Gait = {
@@ -5959,6 +5967,17 @@ local STYLES: { [string]: Style } = {
 	horse = HORSE,
 	lion = LION,
 }
+
+-- the kinds given a skeleton on 2026-12-23, a file each
+for id, made in
+	{ felid = FelidStyle, hopper = HareStyle, toadling = ToadStyle, basilisk = BasiliskStyle } :: { [string]: any }
+do
+	STYLES[id] = made
+end
+-- the heavy ones with some of their actions made anew on 2026-12-23
+for id, make in { bear = BearStyle, boar = BoarStyle, mammoth = MammothStyle } :: { [string]: any } do
+	STYLES[id] = make(STYLES[id], mirrored)
+end
 
 function QuadStyles.get(id: string): Style?
 	return STYLES[id]

@@ -36,6 +36,8 @@ export type Spawner = {
 	}?,
 	-- S5 tunnel ways (Logic/TunnelWay.spawners): the group waits under the rock; MonsterService stands its members on
 	-- the floor by a short ray down (the map's height function is the mountain over the tunnel)
+	-- 2026-12-23: also a group on the upper floor of a prepared place (Logic/SpawnerPlan, camp.upper): the height
+	-- function is the ground under it
 	under: boolean?,
 	tunnel: string?, -- the tunnel way's id (Data/WorldWays)
 }

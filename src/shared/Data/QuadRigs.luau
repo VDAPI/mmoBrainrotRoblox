@@ -356,6 +356,11 @@ local RIGS: { [string]: Rig } = {
 	},
 }
 
+local BasiliskRig = require("./MonsterRigs/basilisk") :: any
+local LynxRig = require("./MonsterRigs/lynx") :: any
+local RabbitRig = require("./MonsterRigs/rabbit") :: any
+local SwampToadRig = require("./MonsterRigs/swampToad") :: any
+
 local QuadRigs = {}
 
 function QuadRigs.get(model: string): Rig?
@@ -388,6 +393,11 @@ local function hoofed(collarL: string, collarR: string): { [string]: { Joint } }
 end
 
 local REMODELS: { [string]: { marker: { string }, rig: Rig } } = {
+	-- the models that had no bones until 2026-12-23 (tools/anim/rigskin), a file each
+	lynx = LynxRig,
+	rabbit = RabbitRig,
+	swampToad = SwampToadRig,
+	basilisk = BasiliskRig,
 	-- the walking bear of 2026-11-01: Head_0 and Spine_0..1 are the back, bone_4..6 the neck and head, the left fore leg
 	-- hangs on Spine_2..3 with the export's "right" names, the right one is the export's "left"; the hind legs on the root
 	brownBear = {
