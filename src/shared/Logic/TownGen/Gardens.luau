@@ -15,7 +15,9 @@ local Palette = require("./Palette")
 local Parts = require("./Parts")
 local Scarecrow = require("../Scarecrow")
 local Structures = require("./Structures")
+local Town = require("../../Data/Town")
 local TownGeom = require("../TownGeom")
+local TownModels = require("../TownModels")
 
 type BP = Blueprint.Blueprint
 type Build = Structures.Build
@@ -889,7 +891,37 @@ function Gardens.build(
 	return { name = g.id, bp = bp, at = { x = cx, y = y0, z = cz, rot = 0 }, tag = "garden" }, models
 end
 
+-- miasto R21 (2026-12-23): the studs from a map point to the nearest wall: a lot, a special building, a whole Blender
+-- building or the inner face of the town wall (0 inside one)
+function Gardens.room(city: any): (x: number, z: number) -> number
+	local polys: { { Vec2 } } = {}
+	for _, l in city.lots do
+		table.insert(polys, TownGeom.rect(l.x, l.z, l.w, l.d, l.rot))
+	end
+	for _, s in city.specials do
+		if not Town.model(s.id) then
+			table.insert(polys, TownGeom.rect(s.x, s.z, s.w, s.d, s.rot))
+		end
+	end
+	for _, m in Town.models do
+		for _, poly in TownModels.corePolys(m) do
+			table.insert(polys, poly)
+		end
+	end
+	return function(x: number, z: number): number
+		local near = math.max(0, TownGeom.edgeDist(city.wall, x, z) - Structures.WALL_THICK / 2)
+		for _, poly in polys do
+			if TownGeom.inPoly(poly, x, z) then
+				return 0
+			end
+			near = math.min(near, TownGeom.edgeDist(poly, x, z))
+		end
+		return near
+	end
+end
+
 function Gardens.all(city: any, ground: Ground): { Build }
+	local room = Gardens.room(city)
 	local out: { Build } = {}
 	-- miasto R13: the street furniture's circles (Logic/TownGen/Furniture), for the gardens they reach into
 	local furniture: { { number } } = {}
@@ -937,6 +969,12 @@ function Gardens.all(city: any, ground: Ground): { Build }
 			return false
 		end
 		local b, models = Gardens.build(g, ground, extra, taken)
+		-- miasto R21: the trees and bushes know their room (Data/Kit `town` lists, Logic/KitPick)
+		for _, slot in b.bp.kits do
+			if string.sub(slot.key, 1, 5) == "tree:" or slot.key == "under:bush" then
+				slot.room = room(b.at.x + slot.p[1], b.at.z + slot.p[3])
+			end
+		end
 		-- miasto R11: a sliver under the wall's stairs keeps nothing of its own (all of it `clear`)
 		if #b.bp.pieces > 0 then
 			table.insert(out, b)

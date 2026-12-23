@@ -1721,7 +1721,11 @@ end
 -- ribbons spiral up after it and feathers drift down. (Its strikes keep Vfx/Library's flash and feathers.)
 
 pieces.sghFalconPerch = function(ctx: Ctx)
-	local follow = handFollow(ctx)
+	-- 2026-12-23: the bird sits on the right hand (the bow or crossbow is in the left)
+	local function follow(): CFrame?
+		local p = if live(ctx) then SgKit.point(ctx.caster, "r") else nil
+		return if p then CFrame.new(p) else nil
+	end
 	SgKit.gather(
 		follow,
 		"spark",
@@ -1742,7 +1746,7 @@ end
 
 pieces.sghFalconLift = function(ctx: Ctx)
 	local caster = ctx.caster
-	local arm = SgKit.point(caster, "l") or selfAt(ctx)
+	local arm = SgKit.point(caster, "r") or selfAt(ctx)
 	if not arm then
 		return
 	end

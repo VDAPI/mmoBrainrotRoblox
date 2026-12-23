@@ -30,6 +30,7 @@ export type Slot = {
 	ry: number?, -- 2026-12-08: a prop's frame turn (Blueprint.beginProp)
 	fx: boolean?,
 	tilt: number?, -- miasto R19: degrees about the slot's local Z (a ramp's paving on its slope)
+	room: number?, -- miasto R21: studs to the nearest building (a tree or a bush inside the city's walls)
 }
 export type Placement = {
 	template: Model,
@@ -245,7 +246,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 	end
 	return function(slot: Slot, base: CFrame): Placement?
 		local foot = base * Vector3.new(slot.p[1], slot.p[2], slot.p[3])
-		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x)
+		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x, slot.room)
 		if not picked then
 			return nil
 		end
@@ -260,7 +261,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 				variant = fallback,
 				fit = choice.fit,
 				size = choice.size * fallback.scale[1] / choice.variant.scale[1],
-				yaw = fallback.turn or 0,
+				yaw = if fallback.yaw then choice.yaw else fallback.turn or 0,
 				sink = fallback.sink or 0,
 			}
 		end

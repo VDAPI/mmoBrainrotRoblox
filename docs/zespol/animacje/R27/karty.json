@@ -1,0 +1,149 @@
+{
+ "id": "animacje-R27",
+ "tytul": "Tarcza, odskok, młot niebios i zamieć",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.shieldBash",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Uderzenie Tarczą",
+   "opis": "A: długi wypad i prosty cios płazem tarczy w twarz, z drugim dociskiem. B: podbródkowy krawędzią tarczy z głębokiego przysiadu.",
+   "zmiana": "Zza pleców widać, że bije tarcza, a nie miecz.",
+   "gdzie": "Miecz jednoręczny i tarcza.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldBash@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldBash@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldBash.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.disengage",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Odskok",
+   "opis": "A: wysokie salto w tył i lądowanie z bronią wycelowaną we wroga. B: niski przerzut przez jedną dłoń i ślizg bokiem.",
+   "zmiana": "Ruch kończy się gotowością do strzału, bo następny strzał jest mocniejszy.",
+   "gdzie": "Kusza, osobne filmy z łukiem.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/disengage@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/disengage@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/disengage.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/disengage@v1a_luk.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/disengage@v1b_luk.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.hammerOfHeaven",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Młot Niebios",
+   "opis": "A: wyskakuje z buławą w obu rękach i wbija ją w ziemię. B: młot ciągnie go za sobą w górę, a ląduje całym ciężarem na jednej nodze.",
+   "zmiana": "Lądowanie trafia dokładnie w moment uderzenia, a stopy nie chowają się pod ziemię.",
+   "gdzie": "Buława.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/hammerOfHeaven@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/hammerOfHeaven@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/hammerOfHeaven.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.blizzard",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Zamieć",
+   "opis": "A: trzy coraz szersze podmuchy rzucają magiem na boki. B: zapiera się i kładzie całym ciałem na wichurze, za każdym razem głębiej.",
+   "zmiana": "Widać wiatr i narastanie fal zamiast jednego ciosu.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blizzard@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blizzard@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blizzard.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blizzard@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blizzard@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}

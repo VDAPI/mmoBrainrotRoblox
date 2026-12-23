@@ -18351,6 +18351,19 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
 - Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.
 
+## 2026-12-23 nowe ruchy wszystkich 113 umiejętności
+- `Data/SkillKeys/*` (113), `Data/SkillMotionTypes`, `Data/SkillMotions` (spis), `Logic/SkillPose` (`withGrip`, `neck`, `run`), `AnimationController`.
+  Efekty dopasowane do nowej dłoni: `SgMage`, `SgHunter`, `SkillVfx.launch`; sztandar `SkillController`, `SkillService`.
+- Narzędzia `tools/anim/film` (filmy ruchów w chmurze, solver póz `kin.py`), źródła `art/zespol/animacje/`, wybór wersji i reszta prac
+  `docs/zespol/animacje/INTEGRACJA.md`. Bez Studio.
+## 2026-12-23 miasto R21: drzewa, mosty zwodzone, dodatki Rynku (gałąź `r21-do-gry`, nie na `main`)
+- Trzy zestawy w osobnych commitach. Sztuka: `art/zespol/miasto/{drzewa-miejskie,mosty-zwodzone,rynek-dodatki}` (v3, `WPISY.md`);
+  `tools/kit/town_models.py` KIT → `Data/KitColors`; paczka `do_importu/` (12 GLB + `CO-WGRAC-miasto-R21.txt`).
+- A: `Data/Kit` listy `town`, `Logic/KitPick` (`room`), `TownGen/Gardens.room`. Test `towntrees.spec`.
+- B: `TownGen/Outside` `drawbridge` (sloty `outside:drawbridge`, `outside:drawbridgeSmall`), droga na osi: `extras.py` `ROAD_AXIS`,
+  `Data/WorldWays`. Test `drawbridge.spec` (bez progów, nic w przejeździe, droga na osi).
+- C: `TownGen/Props` `pavilion` i donice (`prop:fameHall`, `prop:plazaPlanterA/B`), `FameBoardController` (kremowe wiersze). Test
+  `plazadress.spec`. Bez Studio.
 ## 2026-12-23 kreator: głowa B w grze
 **Kreator, głowa B: kod** (2026-12-23). `Data/HeadB` (modele, role, przesunięcia twarzy, zastępstwa, włosy pod
 nakryciem), `Logic/HeadPieces` (nazwy siatek, tryb włosów, wybór zastępczy), `Util/AvatarBuild` (`headModel`, `headFace`,
@@ -18358,3 +18371,11 @@ nakryciem), `Logic/HeadPieces` (nazwy siatek, tryb włosów, wybór zastępczy),
 `tools/studio/sort_imports.luau` (`face_b_*`), test `tests/headb.spec`.
 Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eksport.py`), dokumenty `docs/zespol/kreator/`. Paczka
 `art/zespol/kreator/do_importu/` (2 GLB + `CO-WGRAC-kreator-glowy.txt`). Bez Studio.
+
+## 2026-12-23 potwory R01 i R02: ruch zwykłych potworów
+- Przegląd 50 potworów na filmach z prawdziwych rigów gry (`tools/anim/film/mobs`), karta i krytyka w `docs/zespol/potwory`.
+- R01: szkielety siedmiu modeli bez kości (`art/zespol/potwory`, `tools/anim/rigs/*_v2.json`, mapy `Data/MonsterRigs`, style
+  `Data/MonsterStyles`), śmierć wyrma, mapa leśnej zjawy. R02: śmierć niedźwiedzia, ciosy dzika i mamuta, chód i śmierć wywerny.
+- Silniki, tylko nowe pola opcjonalne: `Logic/RigidLimbs` (nowy), `RigidMotion` (`limbs`, `flinch.nP`, `stun.nP`), `client/Anim/RigidRig`
+  (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
+- Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).

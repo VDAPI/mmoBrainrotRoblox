@@ -1,0 +1,72 @@
+{
+ "id": "animacje-R11",
+ "tytul": "Prowokacja, Błysk i aura",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "taunt",
+   "dzial": "Wojownik",
+   "tytul": "Prowokacja",
+   "opis": "A: wybuch w szeroką pozę z wystawioną piersią i dwa uderzenia pięścią w pierś. B: broń trzy razy wali w tarczę, a z dwuręcznym płazem w dłoń.",
+   "zmiana": "Miecz nie przechodzi już przez głowę, a prowokacja trwa w rytmie.",
+   "gdzie": "Miecz dwuręczny, osobno z tarczą.",
+   "dodatki": [
+    [
+     "v1a_tarcza",
+     "A z tarczą"
+    ],
+    [
+     "v1b_tarcza",
+     "B z tarczą"
+    ]
+   ]
+  },
+  {
+   "id": "pinningShot",
+   "dzial": "Łowca",
+   "tytul": "Przyszpilenie",
+   "opis": "A: wyskok i strzał z góry w stopy celu, potem ciężkie lądowanie. B: kolano i broń idą w górę, a ciało spada w krok i strzela w dół.",
+   "zmiana": "Widać, że strzał idzie w dół. Dotąd łuk stał pionowo.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  },
+  {
+   "id": "auraOfEndurance",
+   "dzial": "Kapłan",
+   "tytul": "Aura Wytrwałości",
+   "opis": "A: tupnięcie, buława jak drzewce sztandaru i dwa uderzenia pięścią w pierś. B: dźwiga z ziemi niewidzialny ciężar i wypycha go wyżej.",
+   "zmiana": "Ruch obwieszcza wzmocnienie drużyny. Dotąd był to zwykły półprzysiad.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "blink",
+   "dzial": "Mag",
+   "tytul": "Błysk",
+   "opis": "A: zwija się w kłębek i wypada w nowym miejscu jak z nurkowania. B: owija się połą płaszcza w wąski słup i rozrywa ją po drugiej stronie.",
+   "zmiana": "Przed zniknięciem jest zwinięcie, a po nim lądowanie z rozpędem.",
+   "gdzie": "Kij, osobny wariant dla różdżki. Film nie pokazuje samego przeniesienia.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

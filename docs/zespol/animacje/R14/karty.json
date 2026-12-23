@@ -1,0 +1,109 @@
+{
+ "id": "animacje-R14",
+ "tytul": "Egzekucja, kajdany i burza",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.execute",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Egzekucja",
+   "opis": "A: miecz zatacza koło, zawisa nad głową i spada z opadnięciem na kolano. B: Wojownik mierzy, robi długi wypad i wbija ostrze z góry, a potem dociska je drugi raz.",
+   "zmiana": "Cios trafia w korpus celu. Dotąd ostrze szło obok niego, przy ziemi.",
+   "gdzie": "Miecz dwuręczny. Kamera jest trochę dalej.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/execute@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/execute@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/execute.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.holyChains",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Kajdany Światła",
+   "opis": "A: wolna ręka wbija łańcuch pod nogi celu i szarpie go do biodra. B: ręce zatrzaskują się na krzyż jak okowy i rozrywają się do bioder.",
+   "zmiana": "Moment trafienia nie wygląda już jak Promień Światła, a szarpnięcie jest mocniejsze.",
+   "gdzie": "Buława.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyChains@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyChains@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyChains.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.stormArmor",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Pancerz Burzy",
+   "opis": "A: broń spada na barki jak naramienniki, a nogi wypychają ciężar w górę. B: mag kuli się wokół ładunku i wyskakuje z rozrzuconymi rękami, potem ciężko ląduje.",
+   "zmiana": "Zniknęło odchylenie w tył, które wyglądało jak utrata równowagi.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/stormArmor@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/stormArmor@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/stormArmor.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/stormArmor@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/stormArmor@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}

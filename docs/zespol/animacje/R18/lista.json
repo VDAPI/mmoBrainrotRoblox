@@ -1,0 +1,117 @@
+{
+ "id": "animacje-R18",
+ "tytul": "Rzeź, klatka i pułapka",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "carnage",
+   "dzial": "Wojownik",
+   "tytul": "Rzeź",
+   "opis": "A: zbiera furię przy brzuchu i wyrzuca ręce w tył jak skrzydła, a potem skrada się jak drapieżnik. B: cała furia idzie w pięść, która bije w ziemię, a ostrze staje za plecami jak ogon skorpiona.",
+   "zmiana": "Koniec z pozą z rękami w górze. Widać wybuch furii całym ciałem.",
+   "gdzie": "Miecz dwuręczny, osobne filmy z tarczą.",
+   "dodatki": [
+    [
+     "v1a_tarcza",
+     "A z tarczą"
+    ],
+    [
+     "v1b_tarcza",
+     "B z tarczą"
+    ]
+   ]
+  },
+  {
+   "id": "prayer",
+   "dzial": "Kapłan",
+   "tytul": "Modlitwa",
+   "opis": "A: czuwa przy świetle na jednym kolanie, z wyciągniętą otwartą dłonią. B: siada po turecku i unosi dłonie ze spokojnym oddechem.",
+   "zmiana": "Bez złożonych dłoni i bez skłonu głowy. Skupienie oddycha i nie przeskakuje.",
+   "gdzie": "Buława, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  },
+  {
+   "id": "sealCage",
+   "dzial": "Mag",
+   "tytul": "Klatka Pieczęci",
+   "opis": "A: ręce zatrzaskują się jak brama, a broń zapada jak rygiel. B: łapie niewidzialny łańcuch i szarpnięciem zaciska klatkę.",
+   "zmiana": "Ma własny ruch. Dotąd był kopią Lodowej Novy.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "elementalBurst",
+   "dzial": "Mag",
+   "tytul": "Rozprysk Żywiołu",
+   "opis": "A: nabiera żywiołu nisko przy kolanie i chlusta nim w przód. B: zdejmuje żywioł z broni i ciska go lewą ręką z góry.",
+   "zmiana": "Zamach i rzut idą w stronę celu. Dotąd broń odchylała się do tyłu.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "frostTrap",
+   "dzial": "Łowca",
+   "tytul": "Pułapka Lodowa",
+   "opis": "A: dłonią i całym ciężarem wciska pułapkę w ziemię, a potem szybko cofa rękę. B: podrzuca pułapkę pod nogi i wbija ją obcasem.",
+   "zmiana": "Widać zakładanie pułapki, a dłoń lub stopa naprawdę sięga ziemi.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "dodatki": [
+    [
+     "v1a_luk",
+     "A z łukiem"
+    ],
+    [
+     "v1b_luk",
+     "B z łukiem"
+    ]
+   ]
+  },
+  {
+   "id": "renew",
+   "dzial": "Kapłan",
+   "tytul": "Odnowa",
+   "opis": "A: zbiera liście światła w dłonie i wydmuchuje je do sojusznika. B: odkręca się i rośnie jak pęd, a dłoń wije się po spirali.",
+   "zmiana": "Leczenie ma własny, spokojny gest.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  }
+ ]
+}

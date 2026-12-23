@@ -1,0 +1,199 @@
+{
+ "id": "animacje-R05",
+ "tytul": "Pojedynek, wiry i sokół",
+ "data": "2026-12-22",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.duel",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Pojedynek",
+   "opis": "A: salut szermierza, broń przed twarzą, potem sztych wskazuje przeciwnika. B: miecz na bark, tupnięcie i ręka: „ty, tutaj!”, dwa razy w ziemię przed sobą.",
+   "zmiana": "Wyzwanie jest skierowane do konkretnego wroga. Wcześniej ostrze stało pionowo i na nikogo nie wskazywało.",
+   "gdzie": "Każda broń Wojownika.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/duel@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/duel@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/duel.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/duel@v1a_tarcza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/duel@v1b_tarcza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.bladeWhirl",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Wir Ostrzy",
+   "opis": "A: trzy obroty z poziomym mieczem, ciało odchylone jak u miotacza młota. B: spirala schodząca od barków do głębokiego przysiadu.",
+   "zmiana": "Miecz tnie poziomo w obu dłoniach. Wcześniej sterczał prawie w górę. Widać rozkręcenie i wyhamowanie.",
+   "gdzie": "Miecz dwuręczny.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/bladeWhirl@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/bladeWhirl@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/bladeWhirl.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.falconDive",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Nurkuj",
+   "opis": "A: ręka w niebo znajduje sokoła i spada z całym ciałem na cel. B: Łowca rozkłada ręce jak skrzydła i sam nurkuje na jednej nodze.",
+   "zmiana": "Ma własny ruch, z góry na dół. Dotąd był kopią Sokoła z ręką w niebo.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falconDive@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falconDive@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falconDive.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falconDive@v1a_kusza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/falconDive@v1b_kusza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.shieldOfFaith",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Tarcza Wiary",
+   "opis": "A: światło zdjęte z broni staje na przedramieniu jak tarcza, w niskim wykroku. B: obie ręce rozciągają szklaną taflę przed sobą.",
+   "zmiana": "Broń i ręce nie zasłaniają już twarzy, a gest idzie w stronę sojusznika.",
+   "gdzie": "Berło lub buława, osobny wariant dla Kostura Świętego.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldOfFaith@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldOfFaith@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldOfFaith.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldOfFaith@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldOfFaith@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.elementalVortex",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Wir Żywiołów",
+   "opis": "A: pełny piruet, w którym ciało rozkręca wir. B: niskie cięcie wokół bioder i wykręcenie się w górę jak korkociąg.",
+   "zmiana": "Mag naprawdę wprawia wir w ruch. Dotąd stał nieruchomo z kijem odwróconym do góry nogami.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalVortex@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalVortex@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalVortex.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalVortex@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalVortex@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}

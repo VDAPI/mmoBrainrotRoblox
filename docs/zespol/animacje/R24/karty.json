@@ -1,0 +1,149 @@
+{
+ "id": "animacje-R24",
+ "tytul": "Pożoga, roztrzaskanie, sidła i sanktuarium",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.pyroblast",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Pożoga",
+   "opis": "A: jak młociarz trzyma ciężką kulę ognia na wyprostowanej ręce, ciska nią i ląduje w niskim wypadzie. B: jak działo ściska kulę przy biodrze, a odrzut po strzale podrywa go z ziemi.",
+   "zmiana": "Widać ciężar kuli w czasie skupienia i siłę wyrzutu.",
+   "gdzie": "Kij.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pyroblast@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pyroblast@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pyroblast.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.shatter",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Roztrzaskanie",
+   "opis": "A: rozbija lód jednym ciosem jak kilofem, a potem go wyłamuje. B: łamie lód bronią o własne kolano.",
+   "zmiana": "Jeden mocny moment pęknięcia, po którym ręce odskakują.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shatter@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shatter@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shatter.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shatter@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shatter@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.snarefield",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Pole Sideł",
+   "opis": "A: rozdaje sidła trzema rzutami, w lewo, w przód i w prawo. B: robi niski obrót na jednej nodze i sam zakreśla krąg, rozsypując sidła.",
+   "zmiana": "Widać, że sideł jest wiele i leżą dookoła.",
+   "gdzie": "Kusza.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/snarefield@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/snarefield@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/snarefield.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.sanctuary",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Sanktuarium",
+   "opis": "A: podrywa i rozściela na ziemi wielkie płótno światła. B: rysuje brzeg kręgu bronią, jednym długim pociągnięciem.",
+   "zmiana": "Ruch pokazuje krąg na ziemi, na którym stanie drużyna.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sanctuary@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sanctuary@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sanctuary.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sanctuary@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sanctuary@v1b_kostur.mp4"
+    }
+   ]
+  }
+ ]
+}

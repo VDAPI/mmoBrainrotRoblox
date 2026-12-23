@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R13",
+ "tytul": "Tarcza, sieć, lód i kości",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.intercept",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Przechwycenie",
+   "opis": "A: skok, ciężkie lądowanie na kolanie i tarcza wypchnięta w górę jak daszek nad sojusznikiem. B: niski wślizg i długi wykrok pod tarczą trzymaną w poprzek.",
+   "zmiana": "Lądowanie ma ciężar, a tarcza naprawdę zasłania. Dotąd była to zamrożona garda.",
+   "gdzie": "Miecz z tarczą. Film nie pokazuje samego przeniesienia.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/intercept@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/intercept@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/intercept.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.netShot",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Sieć",
+   "opis": "A: tupnięcie i strzał spod pasa skośnie w górę, a odrzut sadza Łowcę niżej. B: klęk i kusza zaparta kolbą o ziemię.",
+   "zmiana": "Sieć leci do przodu na cel. Dotąd broń była przechylona do tyłu.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/netShot@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/netShot@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/netShot.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/netShot@v1a_luk.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/netShot@v1b_luk.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.iceBarrier",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Lodowa Bariera",
+   "opis": "A: broń zatrzaskuje się pionowo po lewej jak ściana, a ciało się o nią zapiera. B: nogi wypychają poziomą belkę nad głowę jak strop z lodu.",
+   "zmiana": "Broń i ciało budują osłonę. Dotąd kij wisiał głowicą w dół.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceBarrier@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceBarrier@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceBarrier.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceBarrier@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceBarrier@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.fortuneDice",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Rzut Kośćmi",
+   "opis": "A: grzechocze kośćmi przy uchu i rzuca je z góry. B: grzechocze za biodrem i puszcza kości nisko po ziemi w głębokim wypadzie.",
+   "zmiana": "Kości rzuca wolna ręka. Dotąd rzucała ręka z buławą i wyglądało to jak drapanie po karku.",
+   "gdzie": "Buława, ten sam ruch z kosturem.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fortuneDice@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fortuneDice@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fortuneDice.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fortuneDice@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/fortuneDice@v1b_kostur.mp4"
+    }
+   ]
+  }
+ ]
+}

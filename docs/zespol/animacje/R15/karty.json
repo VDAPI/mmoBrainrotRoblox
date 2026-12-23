@@ -1,0 +1,119 @@
+{
+ "id": "animacje-R15",
+ "tytul": "Wyrok, kontra i salwa",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.vindicate",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Wyrok",
+   "opis": "A: tarcza przyjmuje cios, a długi wypad wbija miecz nad nią prosto w cel. B: tarcza otwiera się jak brama, ostrze tnie z lewej na prawą i ruch staje w pozie wagi.",
+   "zmiana": "Miecz trafia w cel. Dotąd celował w niebo i przypominał Potężne uderzenie.",
+   "gdzie": "Miecz z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/vindicate@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/vindicate@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/vindicate.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.counterspell",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Kontrzaklęcie",
+   "opis": "A: tupnięcie i otwarta dłoń zatrzymuje wroga, potem szarpnięcie w dół gasi jego czar. B: skrzyżowane ręce rozcinają się na boki jak u dyrygenta.",
+   "zmiana": "Ma własny ruch. Dotąd był kopią Ognistego Pocisku.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/counterspell@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/counterspell@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/counterspell.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/counterspell@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/counterspell@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.volley",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Salwa",
+   "opis": "A: szeroki rozkrok, łuk poziomo, a ciało kosi wachlarz w czterech uderzeniach. B: trzy razy do kołczanu i trzy strzały, każdy z niższego kroku.",
+   "zmiana": "Zza pleców widać osobne strzały. Dotąd wyglądało to jak jeden obrót.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/volley@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/volley@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/volley.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/volley@v1a_kusza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/volley@v1b_kusza.mp4"
+    }
+   ]
+  }
+ ]
+}

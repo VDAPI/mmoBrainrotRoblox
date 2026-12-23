@@ -1,0 +1,249 @@
+{
+ "id": "animacje-R18",
+ "tytul": "Rzeź, klatka i pułapka",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.carnage",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Rzeź",
+   "opis": "A: zbiera furię przy brzuchu i wyrzuca ręce w tył jak skrzydła, a potem skrada się jak drapieżnik. B: cała furia idzie w pięść, która bije w ziemię, a ostrze staje za plecami jak ogon skorpiona.",
+   "zmiana": "Koniec z pozą z rękami w górze. Widać wybuch furii całym ciałem.",
+   "gdzie": "Miecz dwuręczny, osobne filmy z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/carnage@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/carnage@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/carnage.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/carnage@v1a_tarcza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/carnage@v1b_tarcza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.prayer",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Modlitwa",
+   "opis": "A: czuwa przy świetle na jednym kolanie, z wyciągniętą otwartą dłonią. B: siada po turecku i unosi dłonie ze spokojnym oddechem.",
+   "zmiana": "Bez złożonych dłoni i bez skłonu głowy. Skupienie oddycha i nie przeskakuje.",
+   "gdzie": "Buława, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/prayer@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/prayer@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/prayer.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/prayer@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/prayer@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.sealCage",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Klatka Pieczęci",
+   "opis": "A: ręce zatrzaskują się jak brama, a broń zapada jak rygiel. B: łapie niewidzialny łańcuch i szarpnięciem zaciska klatkę.",
+   "zmiana": "Ma własny ruch. Dotąd był kopią Lodowej Novy.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sealCage@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sealCage@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sealCage.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sealCage@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/sealCage@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.elementalBurst",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Rozprysk Żywiołu",
+   "opis": "A: nabiera żywiołu nisko przy kolanie i chlusta nim w przód. B: zdejmuje żywioł z broni i ciska go lewą ręką z góry.",
+   "zmiana": "Zamach i rzut idą w stronę celu. Dotąd broń odchylała się do tyłu.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalBurst@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalBurst@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalBurst.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalBurst@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/elementalBurst@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.frostTrap",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Pułapka Lodowa",
+   "opis": "A: dłonią i całym ciężarem wciska pułapkę w ziemię, a potem szybko cofa rękę. B: podrzuca pułapkę pod nogi i wbija ją obcasem.",
+   "zmiana": "Widać zakładanie pułapki, a dłoń lub stopa naprawdę sięga ziemi.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostTrap@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostTrap@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostTrap.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostTrap@v1a_luk.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostTrap@v1b_luk.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.renew",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Odnowa",
+   "opis": "A: zbiera liście światła w dłonie i wydmuchuje je do sojusznika. B: odkręca się i rośnie jak pęd, a dłoń wije się po spirali.",
+   "zmiana": "Leczenie ma własny, spokojny gest.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/renew@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/renew@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/renew.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/renew@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/renew@v1b_kostur.mp4"
+    }
+   ]
+  }
+ ]
+}

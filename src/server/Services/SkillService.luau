@@ -1103,7 +1103,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			local targetPosition = target and EntityService.Position(target)
 			-- S74 (ROZWOJ 10.5): a banner with no aim and no target stands at the caster's feet
 			local ahead = if skill.type == "banner"
-				then root.Position
+				then root.CFrame:PointToWorldSpace(Vector3.new(1.45, 0, -0.6)) -- 2026-12-23: SkillKeys/warBanner
 				else root.Position + root.CFrame.LookVector * math.min(skill.range or 10, 10)
 			point = targetPosition or ahead
 		end

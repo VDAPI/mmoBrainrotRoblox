@@ -1,0 +1,63 @@
+{
+ "id": "animacje-R17",
+ "tytul": "Sztandar, serce, sąd i osłony",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "warBanner",
+   "dzial": "Wojownik",
+   "tytul": "Sztandar Wojenny",
+   "opis": "A: dźwiga drzewce nad głowę i oburącz wbija je w ziemię przed sobą. B: zatacza drzewcem szeroki łuk, wbija je obok siebie i klęka przy nim, a potem otwiera tarczę do drużyny.",
+   "zmiana": "Widać wbijanie ciężkiego drzewca. Samego sztandaru na filmie nie ma, dołączy go gra.",
+   "gdzie": "Miecz z tarczą.",
+   "dodatki": []
+  },
+  {
+   "id": "heartseeker",
+   "dzial": "Łowca",
+   "tytul": "Strzał w Serce",
+   "opis": "A: strzelec w niskiej pozycji, spokojnie mierzy i strzela między uderzeniami serca. B: rozciągnięty nisko przy ziemi, celuje z ukosa.",
+   "zmiana": "Podczas skupienia widać oddech i bicie serca, a strzał idzie prosto w cel.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  },
+  {
+   "id": "judgement",
+   "dzial": "Kapłan",
+   "tytul": "Sąd",
+   "opis": "A: wznosi broń wysoko i sprowadza wyrok z góry na wroga. B: dłonią dociska spadający wyrok do ziemi i sam opada nisko razem z nim.",
+   "zmiana": "Od razu widać, na kogo spada wyrok. Bez gestów religijnych.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "wovenShields",
+   "dzial": "Mag",
+   "tytul": "Splecione Osłony",
+   "opis": "A: naciąga nić osłony jednym długim ściegiem i oddaje ją drużynie otwartą dłonią. B: nawija nić na broń, wyciąga ją wysoko nad głowę i rozkłada jak tkaninę nad drużyną.",
+   "zmiana": "Ma własny ruch. Dotąd był kopią Lodowej Bariery.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R25",
+ "tytul": "Meteor, kulisty piorun, zasłona i krok wiatru",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.meteor",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Meteor",
+   "opis": "A: zahacza bronią o skałę na niebie i ściąga ją całym ciężarem ciała. B: niebo spada mu na barki, dźwiga skałę i ciska nią w cel.",
+   "zmiana": "Widać ogromny ciężar meteoru i moment, w którym rusza w dół.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteor@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteor@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteor.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteor@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteor@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.ballLightning",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Kulisty Piorun",
+   "opis": "A: dźwiga kulę na głowicy broni i przelewa na nią cały ciężar. B: spycha kulę nisko przed sobą jak głaz.",
+   "zmiana": "Kula ma wagę, a jej wypuszczenie widać zza pleców.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/ballLightning@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/ballLightning@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/ballLightning.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/ballLightning@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/ballLightning@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.divineIntervention",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Zasłona Światła",
+   "opis": "A: wyskakuje, chwyta zasłonę wysoko i ściąga ją na ziemię przed drużynę. B: podnosi zasłonę z ziemi i podpiera ją własnym ciałem, gdy uderza w nią wróg.",
+   "zmiana": "Ruch mówi teraz, że to osłona dla drużyny.",
+   "gdzie": "Buława, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/divineIntervention@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/divineIntervention@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/divineIntervention.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/divineIntervention@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/divineIntervention@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.windstep",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Krok Wiatru",
+   "opis": "A: raz obraca się w powietrzu jak mały wir i ląduje już w kroku. B: ślizga się skosem tuż nad ziemią jak na łyżwach.",
+   "zmiana": "Końcówka przechodzi prosto w bieg. Samego biegu na filmie nie ma.",
+   "gdzie": "Łuk.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/windstep@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/windstep@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/windstep.mp4"
+    }
+   ]
+  }
+ ]
+}
