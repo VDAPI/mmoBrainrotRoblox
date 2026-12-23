@@ -1,0 +1,62 @@
+{
+  "rzecz": "postac.baza_kaplan",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Tunika": 1972,
+    "L2_Szata": 2436,
+    "L3_Pelerynka": 1416,
+    "L4_Stula": 1096,
+    "L5_Pas": 1732,
+    "L6_Sandaly": 426
+  },
+  "trojkaty_razem": 9078,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Tunika": "szaroblekitna tunika (kolnierz, waskie rekawy, spod spodnicy), bandaz na lewym przedramieniu, owijki na lydkach",
+    "L2_Szata": "kremowa welniana szata z rozcieciami po bokach i rekawami 3/4",
+    "L3_Pelerynka": "krotka pelerynka z ciemniejsza lamowka, plaski kaptur na plecach, zapinka na sznurek",
+    "L4_Stula": "zloto-ochrowa stula skrzyzowana na plecach, fredzle, mosiezny medalion slonca",
+    "L5_Pas": "podwojny sznur z wezlami, dzwonek modlitewny, ksiega w plotnie, trzy rolki bandazy",
+    "L6_Sandaly": "sandaly na owijkach, rzemienie, mosiezne guziki"
+  },
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "emisja": "brak",
+    "wykorzystanie_atlasu": 0.785
+  },
+  "gestosc_tekseli_px_na_stud": 108.9,
+  "szerokosci_studs": {
+    "barki": 2.636,
+    "talia": 2.681,
+    "dol": 1.415
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.462,
+    "talia": 1.533,
+    "dol": 1.415
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w czesci ciala glebiej niz 0.012 studa; spoczynek, chod, bieg",
+    "rest": 3,
+    "walk": 3,
+    "run": 3,
+    "elementy": {
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "rest:robe_torso>LeftUpperArm": 1,
+      "rest:robe_torso>RightUpperArm": 1,
+      "walk:trousers_Left>LowerTorso": 1,
+      "walk:robe_torso>LeftUpperArm": 1,
+      "walk:robe_torso>RightUpperArm": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:robe_torso>LeftUpperArm": 1,
+      "run:robe_torso>RightUpperArm": 1
+    }
+  }
+}
