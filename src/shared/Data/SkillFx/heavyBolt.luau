@@ -21,12 +21,12 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		heavyBolt_brace = spec("body", "cast", { 1, 0, 0, 1 }), -- a glint of iron at the string, the air before the crossbow packed into a small disc
-		heavyBolt_kick = spec("body", "release", { 2, 0, 0, 0 }), -- sparks off the lock, down and aside; dust kicked back from the right heel
-		heavyBolt_flight = spec("body", "flight", { 0, 1, 0, 0 }), -- a big bolt with a thick dark tail, sagging a little
-		heavyBolt_blow = spec("core", "impact", { 1, 0, 1, 0 }), -- one short warm flash
-		heavyBolt_press = spec("body", "impact", { 2, 0, 0, 2 }), -- the disc of pressure standing across the shot, dust and iron thrown out from its rim
-		heavyBolt_ruts = spec("trail", "impact", { 1, 2, 0, 0 }), -- two ruts under the target's feet, pushed back
+		heavyBolt_brace = spec("body", "cast", { 3, 0, 0, 1 }), -- sparks drawn to the bolt, the air before the crossbow packed into a disc, dust at the feet
+		heavyBolt_kick = spec("body", "release", { 3, 0, 1, 0 }), -- a tongue of fire at the lock, sparks, dust kicked back from the right heel
+		heavyBolt_flight = spec("body", "flight", { 2, 2, 0, 1 }), -- a big bolt with a glowing head and tail, shoving a swelling shield of air ahead
+		heavyBolt_blow = spec("core", "impact", { 1, 0, 1, 0 }), -- one hot flash
+		heavyBolt_press = spec("body", "impact", { 3, 6, 0, 0 }), -- the shield of air broken into a ring of sharp splinters flying apart, dust, iron thrown on past the target
+		heavyBolt_ruts = spec("trail", "impact", { 3, 2, 0, 0 }), -- a crooked gash with embers in it torn on behind the target, dust and smoke over it
 	},
 }
 

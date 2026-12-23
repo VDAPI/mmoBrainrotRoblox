@@ -20,12 +20,12 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		firebolt_strike = spec("body", "cast", { 1, 2, 0, 0 }), -- a few sparks at the tip, then the line of ember along its real course
-		firebolt_kindle = spec("body", "release", { 2, 0, 0, 0 }), -- the little flame that catches at the line's end
-		firebolt_flight = spec("body", "flight", { 1, 2, 0, 0 }), -- a slim teardrop of flame, flakes of fire behind it
+		firebolt_strike = spec("body", "cast", { 2, 2, 0, 0 }), -- flame and sparks at the tip, then the line of ember along its real course
+		firebolt_kindle = spec("body", "release", { 3, 0, 1, 0 }), -- the flame that catches at the line's end
+		firebolt_flight = spec("body", "flight", { 3, 2, 0, 0 }), -- a comet with a ragged head and a six stud tail, flakes and sparks behind it
 		firebolt_catch = spec("core", "impact", { 1, 0, 1, 0 }), -- one frame of pale heat inside the tongue
-		firebolt_tongue = spec("body", "impact", { 3, 0, 0, 0 }), -- one tongue of fire leaning with the blow, small licks, sparks flying on
-		firebolt_ember = spec("trail", "impact", { 1, 0, 0, 0 }), -- the struck place smoulders on
+		firebolt_tongue = spec("body", "impact", { 4, 0, 0, 0 }), -- one tall tongue of fire leaning with the blow, its torn edge, a skirt of flame, sparks
+		firebolt_ember = spec("trail", "impact", { 2, 0, 0, 2 }), -- the scorched ground with embers in it, small flames, smoke
 	},
 }
 

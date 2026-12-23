@@ -20,12 +20,12 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		lightningBolt_scrape = spec("body", "cast", { 1, 2, 0, 0 }), -- two sparks, then the scratch of the stroke on the air
-		lightningBolt_spark = spec("body", "release", { 2, 0, 0, 0 }), -- the spark struck where the stroke stops
-		lightningBolt_flight = spec("body", "flight", { 0, 3, 0, 0 }), -- a zigzag leaping in jumps, a dark frame between them
-		lightningBolt_crack = spec("core", "impact", { 1, 0, 1, 0 }), -- a frame of light in the body
-		lightningBolt_fork = spec("body", "impact", { 1, 6, 0, 0 }), -- three prongs out of the target's back, struck twice
-		lightningBolt_static = spec("trail", "impact", { 1, 2, 0, 0 }), -- two late snaps on the body
+		lightningBolt_scrape = spec("body", "cast", { 1, 2, 0, 0 }), -- sparks drawn to the tip, then the scratch of the stroke on the air
+		lightningBolt_spark = spec("body", "release", { 2, 0, 1, 0 }), -- the burst where the stroke stops
+		lightningBolt_flight = spec("body", "flight", { 1, 4, 0, 0 }), -- a thick zigzag, white in a violet rim, leaping in jumps, a dark frame between them
+		lightningBolt_crack = spec("core", "impact", { 1, 0, 1, 0 }), -- a frame of white light in the body
+		lightningBolt_fork = spec("body", "impact", { 2, 6, 0, 1 }), -- the whole way of the bolt lit at once with a net of branches; a dark moment; three thick prongs
+		lightningBolt_static = spec("trail", "impact", { 2, 0, 0, 2 }), -- the forked burn on the ground, smoke, three late snaps on the body
 	},
 }
 

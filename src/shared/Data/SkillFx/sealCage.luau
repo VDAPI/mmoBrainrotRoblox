@@ -20,7 +20,7 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		sealCage_wings = spec("body", "cast", { 1, 4, 0, 0 }), -- the two wings on the ground and over it, swinging open and shut with the arms
 		sealCage_slam = spec("core", "impact", { 3, 0, 2, 0 }), -- the wings meet: a flash at both seams, dust off the rim
-		sealCage_bars = spec("body", "impact", { 1, 8, 0, 0 }), -- eight spears of light shooting up from the seams round, sinking at the end
+		sealCage_bars = spec("body", "impact", { 1, 7, 0, 0 }), -- seven spears of light shooting up from the seams round, sinking at the end
 		sealCage_bolt = spec("trail", "impact", { 2, 0, 0, 1 }), -- the hoop falling round the bars and holding, sparks off it, the element at the bars' feet
 	},
 }

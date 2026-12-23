@@ -21,11 +21,11 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		hailstorm_handful = spec("body", "cast", { 1, 0, 0, 0 }), -- lumps of hail closing in the raised left hand
-		hailstorm_throw = spec("body", "cast", { 3, 0, 0, 0 }), -- the cloud drawn together over the circle, the first fall
+		hailstorm_throw = spec("body", "cast", { 7, 4, 0, 0 }), -- the cloud drawn together over the circle, the first fall: great lumps dragging tails, small hail
 		hailstorm_glints = spec("core", "impact", { 1, 0, 1, 0 }), -- one frame of white where each lump strikes
 		hailstorm_bounce = spec("body", "impact", { 2, 0, 0, 0 }), -- the lumps bounce once and scatter; the last wave's are big
-		hailstorm_cloud = spec("body", "impact", { 4, 1, 0, 0 }), -- the cloud, the falls of the later waves, the thread that pulls it down
-		hailstorm_white = spec("trail", "impact", { 1, 0, 0, 0 }), -- hail lying white on the ground, melting
+		hailstorm_cloud = spec("body", "impact", { 8, 5, 0, 0 }), -- the cloud, the falls of the later waves, the last with the cloud itself
+		hailstorm_white = spec("trail", "impact", { 2, 0, 0, 0 }), -- splinters of the great lumps, hail lying white on the ground, melting
 	},
 }
 

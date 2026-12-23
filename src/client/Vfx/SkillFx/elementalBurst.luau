@@ -255,7 +255,15 @@ local function tongueOf(ctx: Fx.Ctx, r: number, i: number): (Vector3, number)
 end
 
 -- A tongue of liquid: a wide root, a thin curling tip; it leaps from the root and drains from the root.
-local function tongue(g: Vector3, out: Vector3, r: number, h: number, m: Matter, frozen: boolean)
+local function tongue(
+	g: Vector3,
+	out: Vector3,
+	r: number,
+	h: number,
+	m: Matter,
+	frozen: boolean,
+	ragged: boolean
+): (u: number) -> Vector3
 	local line = if frozen
 		then SgKit.curve({ g + out * r * 0.45, g + out * r * 0.72 + UP * h * 0.55, g + out * r * 0.98 + UP * h * 1.1 })
 		else SgKit.curve({
@@ -266,17 +274,18 @@ local function tongue(g: Vector3, out: Vector3, r: number, h: number, m: Matter,
 		})
 	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if frozen then m.body else m.pale, {
 		core = true,
-		width = r * (if frozen then 0.3 else 0.34),
+		width = r * (if frozen then 0.3 elseif ragged then 0.2 else 0.34),
 		width1 = 0.08,
-		seconds = if frozen then 0.75 else 0.5,
+		seconds = if frozen then 0.75 elseif ragged then 0.36 else 0.5,
 		hold = 0.6,
-		alpha = if frozen then 0.18 else 0.12,
+		alpha = if frozen then 0.18 elseif ragged then 0.35 else 0.12,
 		emission = if frozen then 0.3 else 0.5,
 		brightness = 1.1,
 		to = m.deep,
 		trail = if frozen then nil else 0.42,
 		path = { fn = line, u0 = 0, u1 = 1, grow = if frozen then 0.07 else 0.13 },
 	})
+	return line
 end
 
 -- Lightning does not splash, it forks: a kinked prong of the crown, never the same twice.
@@ -314,12 +323,46 @@ pieces.elementalBurst_crown = function(ctx: Fx.Ctx)
 			end)
 		end
 	else
+		local lines = {}
 		for i = 1, TONGUES do
 			if ctx.simple and i % 2 == 0 then
 				continue
 			end
 			local out, h = tongueOf(ctx, r, i)
-			tongue(g, out, r, h, m, school == "ice")
+			table.insert(lines, tongue(g, out, r, h, m, school == "ice", school == "fire"))
+		end
+		if school == "fire" then
+			-- fire has no smooth edge: flames run up every tongue and tear off it
+			local t, n = 0, 0
+			SgKit.over(0.34, function(_u: number, now: number): boolean?
+				t = now
+				return nil
+			end)
+			for k = 1, 2 do
+				Fx.stream(
+					ctx,
+					function(): CFrame?
+						n += 1
+						local u = math.clamp(t / 0.13, 0.1, 1) * SgKit.rng:NextNumber(0.1, 1)
+						return CFrame.new(lines[n * 3 % #lines + 1](u))
+					end,
+					"fire",
+					m.body,
+					if k == 1 then 190 else 120,
+					if k == 1 then 0.16 else 0.34,
+					{
+						colorSeq = Fx.cs(m.pale, m.body, m.deep, 0.3),
+						spread = 14,
+						speed = { 2, 7 },
+						life = { 0.2, 0.42 },
+						sizeSeq = ns(0, r * 0.26, 0.3, r * 0.42, 1, r * 0.1),
+						alphaSeq = ns(0, 0.1, 0.6, 0.35, 1, 1),
+						rot = { -30, 30 },
+						rotSpeed = { -80, 80 },
+						emission = 0.5,
+					}
+				)
+			end
 		end
 	end
 	local frozen = school == "ice"

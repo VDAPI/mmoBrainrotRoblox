@@ -7,6 +7,7 @@ local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
+local ns = Fx.ns
 local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
@@ -15,6 +16,8 @@ local GIRTH = 2.1 -- radius of the lattice round a body
 local LOW, HIGH = -2.6, 2.2 -- its lower and upper edge, from the root
 local LACE = 0.16 -- seconds a thread takes round the body
 local STEP = 0.07 -- between one ally and the next
+local CLOSE = 0.5 -- from the hit: the weave draws tight
+local PULLED = 5 -- studs the threads are drawn in from while he sews
 
 -- The thread in the weapon's element: its colours and what it sheds.
 type Yarn = { pale: Color3, body: Color3, key: string, size: number, fall: number }
@@ -61,6 +64,36 @@ pieces.wovenShields_thread = function(ctx: Fx.Ctx)
 				grow = 0.08,
 			},
 		})
+		-- loose threads run in from all round to the weapon's head
+		local body = Fx.body(ctx)
+		for i = 1, if ctx.simple then 2 else 4 do
+			local a = math.rad(i * 90 - 30)
+			local far = body:PointToWorldSpace(V(math.cos(a) * PULLED, -2.4, math.sin(a) * PULLED))
+			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", yarn.body, {
+				core = true,
+				width = 0.06,
+				width1 = 0.26,
+				seconds = live,
+				hold = 0.95,
+				alpha = 0.15,
+				emission = 0.6,
+				brightness = 1.2,
+				path = {
+					fn = function(u: number): Vector3?
+						local to = tip()
+						if not to then
+							return nil
+						end
+						local from = far:Lerp(to.Position, 0.55 * (1 - slack))
+						return from:Lerp(to.Position, u)
+							+ body.RightVector * math.sin(u * math.pi * 2 + i) * 0.8 * slack
+					end,
+					u0 = 0,
+					u1 = 1,
+					grow = 0.1,
+				},
+			})
+		end
 		-- the needle's eye
 		Fx.stream(ctx, tip, "glow", yarn.pale, 60, live, {
 			speed = { 0, 0.4 },
@@ -124,14 +157,13 @@ pieces.wovenShields_pluck = function(ctx: Fx.Ctx)
 		return
 	end
 	local at = root.Position + Fx.look(ctx) * 1.4 + UP * 0.6
-	Fx.pop(ctx, at, "hitStar", yarn.pale, 2.8, 0.08)
+	Fx.pop(ctx, at, "hitStar", yarn.pale, 4, 0.08)
 	Fx.light(ctx, at, ctx.color, 13, 1.6, 0.35)
 end
 
--- A lattice round `model`: `n` threads each way, laced from below, crossing in diamonds; the pair on opposite sides stays
--- `seconds`,
--- the rest let go once it has been seen.
-local function lattice(model: Model?, yarn: Yarn, n: number, seconds: number, simple: boolean, turn: number)
+-- A weave round `model`: `n` threads each way, laced from below and crossing in diamonds, and (`pane`) a sheet of clear light
+-- that fills its fields; it stands dimmed for `seconds`.
+local function lattice(model: Model?, yarn: Yarn, n: number, pane: boolean, seconds: number, turn: number)
 	local root = SgKit.root(model)
 	if not root then
 		return
@@ -140,31 +172,66 @@ local function lattice(model: Model?, yarn: Yarn, n: number, seconds: number, si
 		local r = SgKit.root(model)
 		return if r then CFrame.new(r.Position) else nil
 	end
-	for i = 1, n do
-		for _, way in { 1, -1 } do
-			-- (the threads of the two ways start apart, so that one of each lies on opposite sides)
-			local shift = if way < 0 and n % 2 == 1 then 180 / n else 0
-			local list = {}
-			for k = 0, 4 do
-				local u = k / 4
-				local a = turn + math.rad((i - 1) / n * 360 + shift + way * (u - 0.5) * 165)
-				local r = GIRTH * (0.86 + 0.24 * math.sin(u * math.pi))
-				list[k + 1] = V(math.cos(a) * r, LOW + (HIGH - LOW) * u, math.sin(a) * r)
-			end
-			local stays = i == (if way > 0 then 1 else (n + 2) // 2)
-			SgKit.shell(at, { list }, if way > 0 then yarn.pale:Lerp(yarn.body, 0.45) else yarn.body, {
-				width = if stays then 0.3 else 0.22,
-				seconds = if stays then seconds else math.min(seconds, 1.1),
-				grow = LACE,
-				hold = if stays then 0.9 else 0.6,
-				alpha = 0.08,
-				brightness = 1.25,
-				emission = 0.65,
-			})
-			if simple and not stays then
-				break
-			end
+	local function line(share: number, way: number, wide: number): { Vector3 }
+		-- (the threads of the two ways start apart, so that one of each lies on opposite sides)
+		local shift = if way < 0 and n % 2 == 1 then 180 / n else 0
+		local list = {}
+		for k = 0, 4 do
+			local u = k / 4
+			local a = turn + math.rad(share * 360 + shift + way * (u - 0.5) * 165)
+			local r = GIRTH * wide * (0.82 + 0.34 * math.sin(u * math.pi))
+			list[k + 1] = V(math.cos(a) * r, LOW + (HIGH - LOW) * u, math.sin(a) * r)
 		end
+		return list
+	end
+	for _, way in { 1, -1 } do
+		for i = 1, n do
+			SgKit.shell(
+				at,
+				{ line((i - 1) / n, way, 1) },
+				if way > 0 then yarn.pale:Lerp(yarn.body, 0.5) else yarn.body,
+				{
+					width = 0.27,
+					seconds = seconds,
+					grow = LACE,
+					hold = 0.96,
+					alpha = 0.25,
+					brightness = 1.2,
+					emission = 0.6,
+				}
+			)
+		end
+	end
+	if not pane then
+		return
+	end
+	-- two halves of a kite, widest at the waist, always turned to the camera
+	local grown = 0
+	SgKit.over(LACE * 1.6, function(u: number): boolean?
+		grown = u
+		return nil
+	end)
+	for _, half in { { LOW, 0, 0.5, GIRTH * 1.95 }, { 0, HIGH + 0.3, GIRTH * 1.95, 0.5 } } do
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", yarn.body, {
+			core = true,
+			width = half[3],
+			width1 = half[4],
+			seconds = seconds,
+			hold = 0.96,
+			alpha = 0.6,
+			brightness = 1,
+			emission = 0.35,
+			follow = function(): (Vector3?, Vector3?)
+				local f = at()
+				if not f then
+					return nil, nil
+				end
+				local function up(y: number): Vector3
+					return f.Position + UP * (LOW + (y - LOW) * math.max(0.05, grown))
+				end
+				return up(half[1]), up(half[2])
+			end,
+		})
 	end
 end
 
@@ -177,9 +244,63 @@ local function around(model: Model?): SgKit.Follow
 end
 
 pieces.wovenShields_lattice = function(ctx: Fx.Ctx)
-	-- one lasting thread slants over the back (what his own camera sees), the other over the chest
+	-- one thread slants over the back (what his own camera sees), another over the chest
 	local look = Fx.look(ctx)
-	lattice(ctx.caster, yarnOf(ctx), 3, ctx.seconds, ctx.simple, math.atan2(-look.Z, -look.X))
+	lattice(
+		ctx.caster,
+		yarnOf(ctx),
+		if ctx.simple then 2 else 3,
+		not ctx.simple,
+		ctx.seconds,
+		math.atan2(-look.Z, -look.X)
+	)
+end
+
+pieces.wovenShields_close = function(ctx: Fx.Ctx)
+	local yarn = yarnOf(ctx)
+	SgKit.after(CLOSE - 0.12, function()
+		local root = SgKit.root(ctx.caster)
+		if not root then
+			return
+		end
+		local g = SgKit.ground(root.Position)
+		-- the whole weave lights up at once...
+		Fx.spray(ctx, root.Position, "glow", yarn.body, 1, {
+			speed = { 0, 0 },
+			life = { 0.4, 0.4 },
+			sizeSeq = ns(0, 6, 0.3, 9.5, 1, 10),
+			alphaSeq = ns(0, 0.5, 0.2, 0.2, 1, 1),
+			colorSeq = Fx.cs(yarn.pale, yarn.body, yarn.body, 0.3),
+			exact = true,
+			emission = 0.55,
+			locked = false,
+		})
+		Fx.light(ctx, root.Position + UP, ctx.color, 20, 2, 0.5)
+		-- ...and a wave of it runs over the ground to the drawn-in threads and past them
+		SgKit.disc(g, "ring", 8, yarn.body, {
+			seconds = 0.6,
+			from = 0.2,
+			grow = 0.75,
+			fadeIn = 0.02,
+			alpha = 0.1,
+			hold = 0.35,
+			edge = true,
+		})
+		Fx.ring(ctx, g + UP * 0.6, yarn.key, yarn.body, 16, 22, {
+			life = { 0.4, 0.65 },
+			sizeSeq = ns(0, yarn.size * 1.6, 0.4, yarn.size * 2, 1, 0.1),
+			drag = 3,
+			rot = { -30, 30 },
+			emission = 0.5,
+		})
+		Fx.dust(ctx, CFrame.new(g + UP * 0.4), c.DUST:Lerp(yarn.body, 0.2), 14, 2, {
+			shape = "cylinder",
+			surface = true,
+			area = V(5, 0.1, 5),
+			spread = 65,
+			speed = { 6, 12 },
+		})
+	end)
 end
 
 pieces.wovenShields_lint = function(ctx: Fx.Ctx)
@@ -197,7 +318,7 @@ pieces.wovenShields_lint = function(ctx: Fx.Ctx)
 			area = V(GIRTH * 2, 3.6, GIRTH * 2),
 			speed = { 0, 0 },
 			life = { 0.12, 0.3 },
-			sizeSeq = Fx.ns(0, 0.3, 0.35, 1.3, 1, 0.1),
+			sizeSeq = ns(0, 0.3, 0.35, 2, 1, 0.1),
 			rot = { 0, 360 },
 			to = yarn.body,
 			emission = 0.8,
@@ -263,8 +384,8 @@ pieces.wovenShields_stitch = function(ctx: Fx.Ctx)
 		})
 		SgKit.after(0.1, function()
 			local look = SgKit.facing(ally)
-			-- (one pair only: a full party at once would pass a phone's beams)
-			lattice(ally, yarn, 1, math.max(0.6, ctx.seconds - STEP * n), ctx.simple, math.atan2(-look.Z, -look.X))
+			-- (one pair only and no sheet: a full party at once would pass a phone's beams)
+			lattice(ally, yarn, 1, false, math.max(0.6, ctx.seconds - STEP * n), math.atan2(-look.Z, -look.X))
 			local at = around(ally)()
 			if at then
 				Fx.spray(ctx, at, "hitStar", yarn.pale, 6, {

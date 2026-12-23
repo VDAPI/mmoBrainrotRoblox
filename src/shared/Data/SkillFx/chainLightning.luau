@@ -17,10 +17,10 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		chainLightning_draw = spec("body", "cast", { 1, 1, 0, 0 }), -- the lash trailing slack behind the weapon's head
-		chainLightning_crack = spec("core", "impact", { 1, 0, 1, 0 }), -- the crack of the whip at its tip
-		chainLightning_lash = spec("body", "impact", { 0, 4, 0, 0 }), -- the bent lash: a violet band and its broken bright core
-		chainLightning_coil = spec("trail", "impact", { 1, 0, 0, 1 }), -- a loop drawn tight round the body, sparks shaken out of it
+		chainLightning_draw = spec("body", "cast", { 2, 2, 0, 0 }), -- the lash trailing slack behind the weapon, sparks drawn to its head
+		chainLightning_crack = spec("core", "impact", { 1, 0, 1, 0 }), -- a white burst in the body, larger with every leap
+		chainLightning_lash = spec("body", "impact", { 0, 6, 0, 0 }), -- the link, a line of hard kinks; after the last leap the whole chain burns at once
+		chainLightning_coil = spec("trail", "impact", { 2, 0, 0, 1 }), -- forks bursting out of the body, sparks, smoke, a late crackle
 	},
 }
 

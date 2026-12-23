@@ -11,7 +11,7 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local BARS = 8
+local BARS = 7
 local TALL = 7 -- studs
 local HOOP = 3.6 -- height the bolt stops at
 local DROP = 0.18 -- seconds from the hit to the bolt's fall...
@@ -185,8 +185,8 @@ pieces.sealCage_bars = function(ctx: Fx.Ctx)
 		SgKit.after(wait, function()
 			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", m.body, {
 				core = true,
-				width = 0.62,
-				width1 = 0.07, -- a spear, not a post
+				width = 0.85,
+				width1 = 0.08, -- a spear, not a post
 				seconds = seconds - wait,
 				hold = 0.97,
 				alpha = 0.05,

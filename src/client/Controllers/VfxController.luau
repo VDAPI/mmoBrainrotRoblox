@@ -1832,7 +1832,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			else
 				SkillSounds.phase(skill, "wave", at, caster, data)
 			end
-		else
+		elseif not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
 			Library.lightning(at + Vector3.new(0, 28, 0), at, ELEMENT_COLORS.lightning, 0.5, simple)
 			Library.shockwave(at, radius, ELEMENT_COLORS.lightning, 0.35, simple)
 		end
@@ -2248,15 +2248,20 @@ local function watchRune(model: Instance)
 		local element = model:GetAttribute("Element")
 		local color = if skill then colorOf(skill, SkillVfx[skill.id], element) else Color3.new(1, 1, 1)
 		local simple = simpleAt(anchor.Position, nil)
-		local stops = {
-			Library.magicCircle(
-				anchor.Position,
-				radius,
-				color,
-				seconds,
-				{ key = "magicCircle", spin = 0.4, simple = simple }
-			),
-		}
+		local stops: { () -> () } = {}
+		-- 2026-12-23: Sealing Cage draws its own floor and bars (SkillFx/sealCage)
+		if model:GetAttribute("Kind") ~= "cage" then
+			table.insert(
+				stops,
+				Library.magicCircle(
+					anchor.Position,
+					radius,
+					color,
+					seconds,
+					{ key = "magicCircle", spin = 0.4, simple = simple }
+				)
+			)
+		end
 		if model:GetAttribute("Kind") == "weave" and not simple then
 			table.insert(
 				stops,

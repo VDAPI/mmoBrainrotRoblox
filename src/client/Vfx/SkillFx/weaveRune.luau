@@ -2,6 +2,8 @@
 -- Weave Rune's pieces (Data/SkillFx/weaveRune). The motion: the left hand reaches low across the body (0.09), sweeps over
 -- the head and round on the left (0.27) and is stamped flat to the ground ahead at the hit (0.34).
 
+local Workspace = game:GetService("Workspace")
+
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
 
@@ -121,7 +123,15 @@ end
 pieces.weaveRune_stamp = function(ctx: Fx.Ctx)
 	local ink = inkOf(ctx)
 	local g = SgKit.ground((Fx.body(ctx) * CFrame.new(-1.3, 0, -1.8)).Position)
-	SgKit.disc(g, "runeMage", 2.1, ink.body, { seconds = 0.45, from = 1.25, grow = 0.2, fadeIn = 0.01, alpha = 0.05 })
+	SgKit.disc(g, "runeMage", 2.8, ink.body, {
+		seconds = 0.6,
+		from = 1.25,
+		grow = 0.2,
+		fadeIn = 0.01,
+		alpha = 0.05,
+	})
+	Fx.pop(ctx, g + UP * 0.8, "glow", ink.pale, 5.5, 0.09, { emission = 0.7 })
+	Fx.dust(ctx, CFrame.new(g + UP * 0.4), c.DUST, 12, 1.7, { spread = 75, speed = { 4, 9 } })
 	Fx.ring(ctx, g + UP * 0.3, "spark", ink.pale, 14, 13, {
 		life = { 0.15, 0.3 },
 		size = { 0.7, 0.1 },
@@ -137,12 +147,72 @@ end
 
 local FALL = 0.09 -- seconds the seal drops
 
+-- Whether the rune itself (the server's object) still lies at `g`.
+local function lies(g: Vector3): boolean
+	local folder = Workspace:FindFirstChild("Vaelthorn_Runes")
+	for _, model in if folder then folder:GetChildren() else {} do
+		local anchor = model:FindFirstChild("Anchor")
+		if anchor and anchor:IsA("BasePart") then
+			local d = anchor.Position - g
+			if V(d.X, 0, d.Z).Magnitude < 1.5 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local BREATH = 0.8 -- seconds between two breaths of the lying rune
+
 pieces.weaveRune_press = function(ctx: Fx.Ctx)
 	local ink = inkOf(ctx)
 	local g, r = sizes(ctx)
 	SgKit.after(FALL, function()
-		Fx.pop(ctx, g + UP * 0.7, "glow", ink.pale, r * 1.2, 0.09, { emission = 0.7 })
-		Fx.light(ctx, g + UP * 2, ctx.color, r * 2.2, 1.8, 0.4)
+		Fx.pop(ctx, g + UP * 0.7, "glow", ink.pale, r * 1.9, 0.11, { emission = 0.7 })
+		Fx.light(ctx, g + UP * 2, ctx.color, r * 2.8, 2.2, 0.5)
+		-- the flash runs along the lines
+		SgKit.disc(g, "runeMage", r, ink.pale:Lerp(SgKit.WHITE, 0.4), {
+			seconds = 0.9,
+			fadeIn = 0.01,
+			alpha = 0,
+			hold = 0.15,
+			to = ink.deep,
+			lift = 0.35,
+		})
+	end)
+	-- it breathes for as long as it lies there: a ring swelling from the middle to the rim
+	local count = math.min(40, math.floor((math.max(1, ctx.seconds) - 1.6) / BREATH))
+	local function breathe(n: number)
+		if n > count or not lies(g) then
+			return
+		end
+		SgKit.disc(g, "ring", r, ink.body, {
+			seconds = BREATH * 0.95,
+			from = 0.35,
+			grow = 0.8,
+			fadeIn = 0.25,
+			alpha = 0.35,
+			hold = 0.45,
+			edge = true,
+		})
+		Fx.spray(ctx, g + UP * 0.3, "spark", ink.pale, 7, {
+			shape = "cylinder",
+			surface = true,
+			area = V(r * 1.9, 0.1, r * 1.9),
+			spread = 4,
+			speed = { 3, 6 },
+			life = { 0.5, 0.8 },
+			size = { 1.1, 0.2 },
+			to = ink.body,
+			parallel = true,
+			squash = -0.5,
+		})
+		SgKit.after(BREATH, function()
+			breathe(n + 1)
+		end)
+	end
+	SgKit.after(1.4, function()
+		breathe(1)
 	end)
 end
 
@@ -164,9 +234,11 @@ pieces.weaveRune_seal = function(ctx: Fx.Ctx)
 		ink.body,
 		{
 			normal = UP,
-			seconds = 1.3,
+			-- (the flash takes over its place, then the rune the server laid)
+			seconds = FALL,
+			hold = 1,
 			from = 1.35,
-			grow = FALL / 1.3,
+			grow = 1,
 			alpha = 0.05,
 		}
 	)
@@ -201,12 +273,12 @@ pieces.weaveRune_wax = function(ctx: Fx.Ctx)
 	local g, r = sizes(ctx)
 	SgKit.after(FALL, function()
 		-- squeezed out from under the rim
-		Fx.dust(ctx, CFrame.new(g + UP * 0.4), c.DUST:Lerp(ink.body, 0.25), 22, 1.8, {
+		Fx.dust(ctx, CFrame.new(g + UP * 0.4), c.DUST:Lerp(ink.body, 0.25), 26, 2.4, {
 			shape = "cylinder",
 			surface = true,
 			area = V(r * 1.9, 0.1, r * 1.9),
 			spread = 40,
-			speed = { 2, 6 },
+			speed = { 3, 8 },
 		})
 		-- the element runs round with the light
 		local t = 0
@@ -238,6 +310,33 @@ pieces.weaveRune_wax = function(ctx: Fx.Ctx)
 				emission = if ink.key == "iceShard" then 0.25 else 0.55,
 			}
 		)
+		-- eight tongues of the element leap up on the rim, one after another with the light
+		for q = 0, 1 do
+			local k = 0
+			Fx.stream(
+				ctx,
+				function(): CFrame?
+					k += 1
+					local a = ((k * 3 % 8 + 0.5) / 8 + q / 16) * math.pi * 2
+					return CFrame.new(g + V(math.cos(a) * r, 0.9, math.sin(a) * r))
+				end,
+				ink.key,
+				ink.body,
+				if q == 0 then 95 else 40,
+				if q == 0 then 0.3 else 0.75,
+				{
+					colorSeq = Fx.cs(ink.pale, ink.body, ink.deep, 0.3),
+					spread = 6,
+					speed = { 2, 5 + ink.rise },
+					drag = 2,
+					life = { 0.28, 0.5 },
+					sizeSeq = ns(0, ink.size * 0.8, 0.3, ink.size * (if q == 0 then 2.1 else 1.4), 1, ink.size * 0.3),
+					alphaSeq = ns(0, 0.1, 0.6, 0.3, 1, 1),
+					rot = ink.rot,
+					emission = if ink.key == "iceShard" then 0.25 else 0.5,
+				}
+			)
+		end
 		-- the middle lights up last and breathes upward
 		SgKit.after(0.16, function()
 			Fx.spray(ctx, g + UP * 0.3, "spark", ink.pale, 16, {

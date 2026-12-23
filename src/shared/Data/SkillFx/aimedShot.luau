@@ -20,12 +20,12 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		aimedShot_draw = spec("body", "cast", { 2, 1, 0, 0 }), -- leaves sinking to the front foot, dust at its stamp, a line of light along the drawn arrow
-		aimedShot_loose = spec("body", "release", { 0, 1, 0, 1 }), -- one flat ring of wind across the shot, a flash down the string
-		aimedShot_flight = spec("body", "flight", { 0, 1, 0, 0 }), -- the arrow and one long thin needle, dead straight
-		aimedShot_point = spec("core", "impact", { 1, 0, 1, 0 }), -- a small flash where it goes in
-		aimedShot_exit = spec("body", "impact", { 2, 5, 0, 0 }), -- the needle out of the back, streaks and splinters flaring round it
-		aimedShot_wake = spec("trail", "impact", { 1, 0, 0, 0 }), -- dust drawn out along the ground behind the target
+		aimedShot_draw = spec("body", "cast", { 4, 1, 0, 1 }), -- wind and leaves drawn in from round the whole body, a wheel of wind closing on the arrow, dust at the stamp
+		aimedShot_loose = spec("body", "release", { 2, 0, 1, 1 }), -- a burst of wind across the shot, leaves thrown out round the archer
+		aimedShot_flight = spec("body", "flight", { 1, 3, 0, 0 }), -- the arrow, a white needle with a long green tail, the grass lying down and leaves torn up under it
+		aimedShot_point = spec("core", "impact", { 1, 0, 1, 0 }), -- one bright frame where it goes in
+		aimedShot_exit = spec("body", "impact", { 3, 8, 0, 1 }), -- four long tapered blades of wind with dark edges out of the back, a ring of air, feathers, splinters, streaks
+		aimedShot_wake = spec("trail", "impact", { 2, 0, 0, 0 }), -- dust and leaves fanned out over the ground behind the target
 	},
 }
 

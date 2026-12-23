@@ -18,30 +18,50 @@ local PALE = c.DUST:Lerp(c.HOT, 0.6)
 
 pieces.heavyBolt_brace = function(ctx: Fx.Ctx)
 	local look = Fx.look(ctx)
+	local hand = Fx.point(ctx, "l")
+	local function nose(): Vector3?
+		local p = hand()
+		return if p then p + look * 1.6 else nil
+	end
+	Fx.gather(
+		ctx,
+		function(): CFrame?
+			local p = nose()
+			return if p then CFrame.new(p) else nil
+		end,
+		"spark",
+		c.HEAT,
+		3.6,
+		46,
+		math.max(0.1, ctx.seconds - 0.08),
+		{
+			life = { 0.18, 0.28 },
+			size = { 1.8, 0.6 },
+			parallel = true,
+			squash = -0.3,
+		}
+	)
+	-- the air packed before the crossbow, tighter and tighter
+	SgKit.standDisc(nose, "dustRing", 3.2, PALE, {
+		normal = look,
+		seconds = math.max(0.1, ctx.seconds - 0.04),
+		fadeIn = 0.12,
+		alpha = 0.2,
+		roll = 7,
+		hold = 0.9,
+	})
 	Fx.beat(ctx, 0.15, function()
-		local hand = Fx.point(ctx, "l")
 		local at = hand()
 		if at then
-			Fx.pop(ctx, at + UP * 0.2, "hitStar", c.STEEL, 2.4, 0.09)
+			Fx.pop(ctx, at + UP * 0.2, "hitStar", c.HOT, 3.4, 0.09)
+			Fx.dust(ctx, Fx.feetOf(ctx) + UP * 0.5, c.DUST, 14, 2.2, {
+				dir = look,
+				yawSpread = 180,
+				spread = 5,
+				speed = { 8, 14 },
+				life = { 0.3, 0.5 },
+			})
 		end
-		SgKit.standDisc(
-			function(): Vector3?
-				local p = hand()
-				return if p then p + look * 1.6 else nil
-			end,
-			"dustRing",
-			1.1,
-			PALE,
-			{
-				normal = look,
-				seconds = 0.15,
-				from = 3,
-				grow = 0.95,
-				fadeIn = 0.03,
-				alpha = 0.05,
-				roll = 6,
-			}
-		)
 	end)
 end
 
@@ -51,20 +71,23 @@ pieces.heavyBolt_kick = function(ctx: Fx.Ctx)
 		return
 	end
 	local body = Fx.body(ctx)
-	Fx.sparks(ctx, at - UP * 0.2, c.SPARK, 10, 15, {
-		dir = -UP + body.RightVector * 0.7,
-		spread = 35,
-		life = { 0.2, 0.35 },
-		size = { 0.6, 0.1 },
+	local look = body.LookVector
+	Fx.pop(ctx, at + look * 1.2, "flame", c.HEAT, 4.6, 0.09, { rot = { -20, 20 } })
+	Fx.light(ctx, at, c.HEAT, 14, 1.8, 0.16)
+	Fx.sparks(ctx, at, c.SPARK, 16, 26, {
+		dir = body.RightVector * 0.7 + UP * 0.4,
+		spread = 50,
+		life = { 0.25, 0.45 },
+		size = { 1.4, 0.2 },
 	})
 	SgKit.after(0.04, function()
 		local heel = SgKit.ground((body * CFrame.new(0.7, 0, 1.6)).Position) + UP * 0.5
-		Fx.dust(ctx, heel, c.DUST, 11, 2.2, {
-			dir = -body.LookVector + UP * 0.2,
-			yawSpread = 30,
+		Fx.dust(ctx, heel, c.DUST, 15, 2.9, {
+			dir = -look + UP * 0.25,
+			yawSpread = 45,
 			spread = 7,
-			speed = { 8, 15 },
-			life = { 0.35, 0.6 },
+			speed = { 10, 20 },
+			life = { 0.4, 0.7 },
 		})
 	end)
 end
@@ -78,24 +101,74 @@ flights.heavyBolt_flight = function(from, target, _color, o)
 		return if typeof(target) == "Vector3" then target else SgKit.centre(target :: Model)
 	end
 	local seconds = math.clamp((goal() - from).Magnitude / o.speed, 0.05, o.maxTime)
-	SgKit.ribbon(
-		function(u: number): Vector3?
-			return sag(from, goal())(u)
+	local function tail(width: number, tint: Color3, to: Color3, alpha: number, emission: number, life: number)
+		SgKit.ribbon(
+			function(u: number): Vector3?
+				return sag(from, goal())(u)
+			end,
+			seconds,
+			tint,
+			{
+				beams = 1,
+				band = alpha,
+				width = width,
+				life = life,
+				to = to,
+				emission = emission,
+				brightness = 1.2,
+				simple = o.simple,
+			}
+		)
+	end
+	if not o.simple then
+		tail(1.7, IRON, RUT, 0.25, 0, 0.26)
+	end
+	tail(1, c.HEAT, c.FIRE_DEEP, 0, 0.6, 0.18)
+	SgKit.arrowFlight(sag, {
+		color = IRON,
+		size = 1.5,
+		ride = function(at: SgKit.Follow, time: number, _tint: Color3, _size: number, simple: boolean)
+			local dir = (goal() - from).Unit
+			-- the shield of air it shoves ahead, swelling all the way
+			SgKit.standDisc(
+				function(): Vector3?
+					local f = at()
+					return if f then f.Position + dir * 0.6 else nil
+				end,
+				"dustRing",
+				3,
+				PALE,
+				{
+					normal = dir,
+					seconds = time + 0.05,
+					from = 0.3,
+					grow = 0.9,
+					alpha = 0.05,
+					hold = 1,
+					roll = 10,
+				}
+			)
+			-- the glowing head
+			SgKit.stream(at, "glow", c.HEAT, 40, time, {
+				speed = { 0, 0 },
+				life = { 0.1, 0.14 },
+				size = { 2.2, 1.6 },
+				alpha = { 0.1, 0.6 },
+				locked = true,
+				emission = 0.8,
+				simple = simple,
+			})
+			SgKit.stream(at, "smoke", c.DUST, 60, time, {
+				speed = { 1, 3 },
+				life = { 0.35, 0.55 },
+				size = { 1, 2 },
+				alpha = { 0.4, 1 },
+				rot = { 0, 360 },
+				emission = 0,
+				simple = simple,
+			})
 		end,
-		seconds,
-		IRON,
-		{
-			beams = 1,
-			band = 0.05,
-			width = 0.85,
-			life = 0.22,
-			to = c.DUST_DARK,
-			emission = 0,
-			brightness = 1,
-			simple = o.simple,
-		}
-	)
-	SgKit.arrowFlight(sag, { color = IRON, size = 1.3 })(from, target, IRON, o)
+	})(from, target, IRON, o)
 end
 
 pieces.heavyBolt_blow = function(ctx: Fx.Ctx)
@@ -103,8 +176,8 @@ pieces.heavyBolt_blow = function(ctx: Fx.Ctx)
 	if not at then
 		return
 	end
-	Fx.pop(ctx, at - Fx.look(ctx) * 0.8, "hitStar", c.HOT, 4.6, 0.09)
-	Fx.light(ctx, at, c.HOT, 11, 1.5, 0.16)
+	Fx.pop(ctx, at - Fx.look(ctx) * 0.8, "rays", c.HOT, 8, 0.1)
+	Fx.light(ctx, at, c.HOT, 17, 2.2, 0.25)
 end
 
 pieces.heavyBolt_press = function(ctx: Fx.Ctx)
@@ -114,48 +187,67 @@ pieces.heavyBolt_press = function(ctx: Fx.Ctx)
 	end
 	local look = Fx.look(ctx)
 	local face = at - look * 0.9
-	SgKit.standDisc(face, "dustRing", 3.4, PALE, {
-		normal = look,
-		seconds = 0.34,
-		from = 0.4,
-		grow = 0.35,
-		alpha = 0.05,
-	})
-	-- the pressed air itself, a filled shield for a moment
-	SgKit.standDisc(face, "glow", 4, PALE, {
-		normal = look,
-		seconds = 0.18,
-		from = 0.45,
-		grow = 0.5,
-		alpha = 0.3,
-	})
-	-- thrown out in the disc's own plane (the frame's up = the shot)
+	local frame = CFrame.lookAt(face, face + look)
+	-- the shield of air breaks: a ring of sharp uneven splinters standing across the shot, flying apart
+	local out = 0
+	SgKit.over(0.34, function(u: number)
+		out = 1 - (1 - u) ^ 3
+		return nil
+	end)
+	local n = if ctx.simple then 3 else 6
+	for i = 1, n do
+		local a = 360 / n * i + SgKit.rng:NextNumber(-10, 10)
+		local wide = 360 / n * SgKit.rng:NextNumber(0.7, 1.05)
+		local reach = SgKit.rng:NextNumber(3.3, 4.3)
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if i % 2 == 0 then c.HEAT else c.HOT, {
+			core = true,
+			width = 0.85,
+			width1 = 0.05,
+			seconds = 0.34,
+			hold = 0.45,
+			emission = 0.5,
+			brightness = 1.15,
+			follow = function(): (Vector3?, Vector3?)
+				local r = reach * (0.45 + 0.6 * out)
+				local p = Fx.polar(a, r)
+				local q = Fx.polar(a + wide, r * 1.22)
+				return frame:PointToWorldSpace(V(p.X, p.Z, 0)), frame:PointToWorldSpace(V(q.X, q.Z, 0))
+			end,
+		})
+	end
+	-- dust pressed out in the ring's own plane (the frame's up = the shot)
 	local plane = CFrame.fromMatrix(face, look:Cross(UP).Unit, look)
 	Fx.spray(ctx, plane, "smoke", c.DUST:Lerp(c.HOT, 0.3), 26, {
 		normal = Enum.NormalId.Front,
 		yawSpread = 180,
-		spread = 4,
-		speed = { 22, 27 },
-		drag = 8,
-		life = { 0.35, 0.55 },
-		sizeSeq = ns(0, 0.8, 0.3, 1.7, 1, 2.3),
-		alphaSeq = ns(0, 0.25, 0.4, 0.5, 1, 1),
+		spread = 5,
+		speed = { 26, 34 },
+		drag = 7,
+		life = { 0.45, 0.75 },
+		sizeSeq = ns(0, 1, 0.3, 2.3, 1, 3.2),
+		alphaSeq = ns(0, 0.2, 0.4, 0.5, 1, 1),
 		rot = { 0, 360 },
 		emission = 0,
 	})
-	Fx.spray(ctx, plane, "debris", IRON, 12, {
-		normal = Enum.NormalId.Front,
-		yawSpread = 180,
-		spread = 8,
-		speed = { 20, 30 },
-		drag = 3,
-		life = { 0.4, 0.65 },
-		size = { 0.85, 0.6 },
-		alpha = { 0, 0.5 },
-		accel = V(0, -35, 0),
+	-- iron thrown on past the target
+	Fx.spray(ctx, at + look * 0.8, "debris", IRON, 11, {
+		dir = look + UP * 0.6,
+		spread = 46,
+		speed = { 16, 28 },
+		drag = 1.5,
+		life = { 0.7, 1.1 },
+		size = { 1.8, 1.2 },
+		alphaSeq = ns(0, 0, 0.8, 0.1, 1, 1),
+		accel = V(0, -42, 0),
 		rot = { 0, 360 },
 		rotSpeed = { -400, 400 },
 		emission = 0,
+	})
+	Fx.sparks(ctx, at, c.SPARK, 18, 40, {
+		dir = look + UP * 0.5,
+		spread = 60,
+		life = { 0.3, 0.6 },
+		size = { 1.7, 0.3 },
 	})
 end
 
@@ -165,37 +257,40 @@ pieces.heavyBolt_ruts = function(ctx: Fx.Ctx)
 		return
 	end
 	local look = Fx.look(ctx)
-	local side = look:Cross(UP).Unit
-	for _, x in { -0.65, 0.65 } do
-		local a = SgKit.ground(at + side * x - look * 0.6) + UP * 0.1
-		local b = SgKit.ground(at + side * x * 1.25 + look * 3.8) + UP * 0.1
-		SgKit.ribbon(
-			function(u: number): Vector3?
-				return a:Lerp(b, u)
-			end,
-			0.14,
-			RUT,
-			{
-				beams = 1,
-				band = 0.1,
-				width = 0.85,
-				life = 0.95,
-				to = RUT,
-				emission = 0,
-				brightness = 1,
-				simple = ctx.simple,
-			}
-		)
+	local g = SgKit.ground(at - look * 0.4)
+	-- a crooked gash: one beam of three straight segments per layer, the ember lying in the dark
+	local function gash(width: number, tint: Color3, seconds: number, emission: number, up: number)
+		SgKit.beam(g + UP * up, g + look * 6.5 + UP * up, "trailSoft", tint, {
+			core = true,
+			segments = 3,
+			curve0 = 2.4,
+			curve1 = 2.4,
+			width = width,
+			width1 = 0.1,
+			seconds = seconds,
+			hold = 0.45,
+			emission = emission,
+			brightness = 1.2,
+		})
 	end
-	local g = SgKit.ground(at + look * 1.8) + UP * 0.5
-	Fx.dust(
-		ctx,
-		g,
-		c.DUST,
-		8,
-		1.6,
-		{ dir = look + UP * 0.15, yawSpread = 25, spread = 8, speed = { 6, 12 }, life = { 0.5, 0.8 } }
-	)
+	if not ctx.simple then
+		gash(1.9, RUT, 1.4, 0, 0.1)
+	end
+	gash(0.85, c.EMBER, 1.1, 0.7, 0.2)
+	Fx.embers(ctx, g + look * 3 + UP * 0.4, c.HEAT, 14, 4.5, { life = { 0.7, 1.2 }, size = { 0.7, 0.1 } })
+	Fx.dust(ctx, g + look * 1.5 + UP * 0.5, c.DUST, 16, 3, {
+		dir = look + UP * 0.35,
+		yawSpread = 50,
+		spread = 9,
+		speed = { 10, 22 },
+		life = { 0.7, 1.2 },
+	})
+	SgKit.after(0.1, function()
+		Fx.smoke(ctx, CFrame.new(g + look * 3 + UP * 0.6), c.DUST_DARK, 7, 2.2, {
+			area = V(2, 0.3, 2),
+			life = { 0.8, 1.3 },
+		})
+	end)
 end
 
 return { pieces = pieces, flights = flights }

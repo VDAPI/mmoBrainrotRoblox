@@ -12,7 +12,7 @@ local pieces: { [string]: Fx.Piece } = {}
 local flights: { [string]: Fx.Flight } = {}
 
 local PALM = 1.7 -- radius of the hoop round the palm
-local EYE = 3.6 -- half the width of the lids on the enemy
+local EYE = 4 -- half the width of the lids on the enemy
 
 pieces.counterspell_open = function(ctx: Fx.Ctx)
 	local hand = Fx.follow(ctx, "l")
@@ -135,10 +135,18 @@ local SHUT = 0.09 -- seconds the lids take
 local HOLD = 0.08 -- the shut line, whole
 local LINE = c.ARC_PALE:Lerp(c.ARC_VIOLET, 0.55) -- (paler, it was white under bloom)
 
+-- The pieces the line breaks into: from, to (shares of half the eye), the width at both ends, how they fly: up, away, turning.
+local BITS = {
+	{ -1, -0.5, 0.08, 0.7, 3, 2, -5 },
+	{ -0.5, 0, 0.8, 0.35, 7, -3, 4 },
+	{ 0, 0.55, 0.4, 0.85, 6, 2, -7 },
+	{ 0.55, 1, 0.8, 0.08, 3, -2, 6 },
+}
+
 pieces.counterspell_snap = function(ctx: Fx.Ctx)
 	local at = eyeOf(ctx)
 	SgKit.after(SHUT, function()
-		Fx.pop(ctx, at, "hitStar", c.ARC_PALE, 3.6, 0.07)
+		Fx.pop(ctx, at, "hitStar", c.ARC_PALE, 5, 0.08)
 		Fx.light(ctx, at, ctx.color, 14, 2, 0.25)
 	end)
 end
@@ -162,7 +170,7 @@ pieces.counterspell_lid = function(ctx: Fx.Ctx)
 	for _, side in { 1, -1 } do
 		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", LINE, {
 			core = true,
-			width = 0.42,
+			width = 0.68,
 			seconds = SHUT + 0.02,
 			hold = 1,
 			brightness = 1.4,
@@ -178,27 +186,33 @@ pieces.counterspell_lid = function(ctx: Fx.Ctx)
 		})
 	end
 	SgKit.after(SHUT, function()
-		-- the line; after HOLD it breaks in the middle and each half turns over as it drops
+		-- the line; after HOLD it breaks into uneven pieces, each turning over its own way as it drops
 		local fell = 0
 		SgKit.after(HOLD, function()
-			SgKit.over(0.5, function(_u: number, t: number): boolean?
+			SgKit.over(0.6, function(_u: number, t: number): boolean?
 				fell = t
 				return nil
 			end)
 		end)
-		for _, side in { 1, -1 } do
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", LINE, {
+		for _, bit in BITS do
+			local from, to = bit[1], bit[2]
+			local centre, half = (from + to) / 2, (to - from) / 2 * EYE
+			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", LINE:Lerp(c.ARC_VIOLET, 0.4), {
+
 				core = true,
-				width = 0.55,
-				width1 = 0.08,
-				seconds = HOLD + 0.46,
-				hold = 0.45,
+				width = bit[3],
+				width1 = bit[4],
+				seconds = HOLD + 0.56,
+				hold = 0.6,
 				brightness = 1.2,
-				emission = 0.65,
+				emission = 0.6,
 				follow = function(): (Vector3?, Vector3?)
-					local mid = at + right * side * (EYE * 0.62 + fell * 2.5) - UP * (15 * fell * fell)
-					local turn = side * fell * 3.4
-					local along = (right * math.cos(turn) - UP * math.sin(turn)) * side * EYE * 0.6
+					local mid = at
+						+ right * EYE * centre * (1 + fell * 1.1)
+						+ look * bit[6] * fell
+						+ UP * (bit[5] * fell - 17 * fell * fell)
+					local turn = bit[7] * fell
+					local along = (right * math.cos(turn) - UP * math.sin(turn)) * half
 					return mid - along, mid + along
 				end,
 			})
@@ -216,19 +230,104 @@ pieces.counterspell_shards = function(ctx: Fx.Ctx)
 		simple = ctx.simple,
 	})
 	SgKit.after(SHUT + HOLD, function()
-		Fx.spray(ctx, CFrame.lookAt(at, at + look), "iceShard", c.ARC_VIOLET, 16, {
+		Fx.spray(ctx, CFrame.lookAt(at, at + look), "iceShard", c.ARC_VIOLET, 12, {
 			colorSeq = Fx.cs(c.ARC_PALE, c.ARC_VIOLET, c.ARC_DEEP, 0.3),
 			area = V(EYE * 1.7, 0.3, 0.6),
 			spread = 70,
-			speed = { 1, 5 },
+			speed = { 3, 9 },
 			accel = V(0, -26, 0),
-			life = { 0.4, 0.65 },
-			size = { 0.95, 0.35 },
+			life = { 0.5, 0.85 },
+			size = { 1.7, 1 },
 			alphaSeq = Fx.ns(0, 0.1, 0.6, 0.3, 1, 1),
 			rot = { 0, 360 },
 			rotSpeed = { -320, 320 },
 			emission = 0.4,
 		})
+	end)
+end
+
+-- The sign of a shut eye before the enemy's face for `seconds`: the closed lid bent down, three lashes under it.
+local function shutEye(ctx: Fx.Ctx, at: () -> Vector3?, right: Vector3, size: number, seconds: number)
+	local function lid(points: { Vector3 }, width: number, color: Color3)
+		SgKit.shell(
+			function(): CFrame?
+				local p = at()
+				return if p then CFrame.fromMatrix(p, right, UP) else nil
+			end,
+			{ points },
+			color,
+			{
+				width = width,
+				seconds = seconds,
+				grow = 0.05,
+				hold = 0.75,
+				alpha = 0.05,
+				emission = 0.6,
+				brightness = 1.2,
+			}
+		)
+	end
+	lid(
+		{ V(-size, 0.35, 0), V(-size * 0.5, -0.25, 0), V(0, -0.45, 0), V(size * 0.5, -0.25, 0), V(size, 0.35, 0) },
+		0.5,
+		LINE
+	)
+	if ctx.simple then
+		return
+	end
+	for _, x in { -0.6, 0, 0.6 } do
+		lid({ V(x * size, -0.35, 0), V(x * size * 1.35, -1.35, 0) }, 0.32, c.ARC_VIOLET)
+	end
+end
+
+pieces.counterspell_mark = function(ctx: Fx.Ctx)
+	local at, right, look = eyeOf(ctx)
+	SgKit.after(SHUT + HOLD + 0.05, function()
+		local head = SgKit.follow(ctx.target, "head")
+		shutEye(ctx, function(): Vector3?
+			local h = head()
+			return (if h then h.Position else at) + UP * 2.6 - look * 0.4
+		end, right, 1.9, 0.8)
+	end)
+end
+
+-- It broke a cast: the spell shatters like a window, the shut eye stays over the enemy.
+pieces.counterspell_broken = function(ctx: Fx.Ctx)
+	local target = ctx.target
+	local chest = SgKit.point(target, "chest") or ctx.at
+	if not chest then
+		return
+	end
+	local look = Fx.look(ctx)
+	local right = look:Cross(UP)
+	local pane = chest - look * 1.2
+	Fx.light(ctx, pane, c.ARC_VIOLET, 18, 2.2, 0.4)
+	Fx.pop(ctx, pane, "rays", c.ARC_VIOLET, 7.5, 0.09)
+	-- cracks run over the pane, then it falls
+	SgKit.standDisc(pane, "cracks", 4, c.ARC_PALE, { normal = look, seconds = 0.3, from = 0.4, grow = 0.2, hold = 0.5 })
+	SgKit.after(0.06, function()
+		for k = 1, 2 do
+			Fx.spray(ctx, CFrame.lookAt(pane, pane + look), "iceShard", c.ARC_VIOLET, if k == 1 then 14 else 10, {
+				colorSeq = Fx.cs(c.ARC_PALE, c.ARC_VIOLET, c.ARC_DEEP, 0.3),
+				area = V(5.5, 5.5, 0.4),
+				spread = 60,
+				speed = if k == 1 then { 2, 7 } else { 7, 14 },
+				accel = V(0, -30, 0),
+				life = { 0.5, 0.9 },
+				size = if k == 1 then { 2, 1.2 } else { 1.2, 0.6 },
+				alphaSeq = Fx.ns(0, 0.05, 0.65, 0.25, 1, 1),
+				rot = { 0, 360 },
+				rotSpeed = { -360, 360 },
+				emission = 0.35,
+			})
+		end
+	end)
+	SgKit.after(0.12, function()
+		local head = SgKit.follow(target, "head")
+		shutEye(ctx, function(): Vector3?
+			local h = head()
+			return if h then h.Position + UP * 2.8 - look * 0.4 else nil
+		end, right, 2.6, 1.6)
 	end)
 end
 

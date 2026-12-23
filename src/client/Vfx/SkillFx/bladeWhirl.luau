@@ -56,6 +56,7 @@ local function comet(ctx: Fx.Ctx, path: (u: number) -> Vector3?, seconds: number
 		white = 0.1,
 		brightness = 1.1,
 		beams = o.beams,
+		head = 0.2,
 		band = 0.25,
 		simple = ctx.simple,
 	})
@@ -67,6 +68,7 @@ local function comet(ctx: Fx.Ctx, path: (u: number) -> Vector3?, seconds: number
 		brightness = 1.2,
 		beams = o.beams,
 		coreOnly = true,
+		head = 0.2,
 		simple = ctx.simple,
 	})
 end
@@ -96,9 +98,9 @@ pieces.bladeWhirl_glint = function(ctx: Fx.Ctx)
 	local share = progress(ctx)
 	local at = round(ctx)(0, reach(ctx, share), HEIGHT)
 	if at then
-		Fx.pop(ctx, at, "star", c.STEEL:Lerp(c.HOT, share), 2.2 + 1.8 * share, 0.07, { rot = { 0, 0 } })
-		if ctx.wave == 1 then
-			Fx.light(ctx, at, c.STEEL, 12, 1.2, 0.2)
+		Fx.pop(ctx, at, "star", c.STEEL:Lerp(c.HOT, share), 2.8 + 2.4 * share, 0.07, { rot = { 0, 0 } })
+		if ctx.wave == 1 or share >= 1 then
+			Fx.light(ctx, at, if share >= 1 then c.HOT else c.STEEL, 14, 1.3 + 0.6 * share, 0.22)
 		end
 	end
 end
@@ -116,12 +118,36 @@ pieces.bladeWhirl_comet = function(ctx: Fx.Ctx)
 		return place(360 * u, reach(ctx, share + u / (waves - 1)), HEIGHT)
 	end
 	comet(ctx, path, if last then 0.18 else turn, {
-		width = 1.3 + 0.4 * share,
-		edge = 0.65 + 0.2 * share,
-		life = if last then 0.32 else 0.15,
+		width = if last then 2.8 else 1.7 + 0.3 * share,
+		edge = if last then 1.15 else 0.7 + 0.2 * share,
+		life = if last then 0.36 else 0.15,
 		beams = if last then 2 else 3,
 		heat = share,
 	})
+	if last then
+		-- the last one is painted: a crescent of hot steel over the left half of the circle
+		local yaw = math.deg(math.atan2(-Fx.look(ctx).X, -Fx.look(ctx).Z))
+		SgKit.standDisc(
+			function(): Vector3?
+				return place(0, 0, HEIGHT - 0.2)
+			end,
+			"slashBold",
+			ctx.radius * 1.04,
+			c.STEEL:Lerp(c.HOT, 0.55),
+			{
+				normal = UP,
+				mirror = true,
+				seconds = 0.46,
+				alpha = 0.05,
+				hold = 0.4,
+				to = c.STEEL_DEEP,
+				turn = function(t: number): number
+					local u = math.min(1, t / 0.18)
+					return yaw - 180 + BRAKE * u * (1.6 - 0.6 * u)
+				end,
+			}
+		)
+	end
 	-- sparks fly off the head, straight on
 	local seconds = if last then 0.18 else turn
 	local now = 0
@@ -148,18 +174,85 @@ end
 
 pieces.bladeWhirl_floor = function(ctx: Fx.Ctx)
 	local r = ctx.radius
-	local _, last = progress(ctx)
-	local g = SgKit.ground(Fx.body(ctx).Position) + UP * 0.5
-	-- (drag 4: a particle covers about speed x 0.2 in this time) it dies at the true edge
-	Fx.ring(ctx, g, "smoke", c.DUST, if last then 34 else 22, r * 4.6, {
-		drag = 4,
-		spread = 3,
-		life = { 0.35, 0.5 },
-		sizeSeq = Fx.ns(0, 0.9, 0.5, 1.7, 1, 2.1),
-		alphaSeq = Fx.ns(0, 0.2, 0.5, 0.35, 1, 1),
+	local share, last = progress(ctx)
+	local waves = wavesOf(ctx)
+	local turn = tonumber(ctx.skill and ctx.skill.interval) or 0.2
+	local place = round(ctx)
+	-- the whirl itself: one half-clear wheel of wind for the whole cast, lifted off the ground as it lets go
+	if ctx.wave == 1 then
+		local spins = turn * (waves - 1)
+		local now = 0
+		SgKit.over(spins + 0.4, function(_u: number, t: number): boolean?
+			now = t
+			return nil
+		end)
+		SgKit.standDisc(
+			function(): Vector3?
+				return place(0, 0, HEIGHT - 0.5 + 3.5 * math.clamp((now - spins) / 0.4, 0, 1))
+			end,
+			"swirl",
+			r * 0.85,
+			c.STEEL:Lerp(c.STEEL_DEEP, 0.3),
+			{
+				normal = UP,
+				seconds = spins + 0.4,
+				from = 0.45,
+				grow = 0.45,
+				alpha = 0.6,
+				hold = 0.6,
+				roll = 16,
+				mirror = true,
+			}
+		)
+	end
+	-- dust and mown grass torn along with it, sideways round the circle
+	local n = 0
+	local function rim(): CFrame?
+		n += 1
+		local deg = n * 50 -- (step by step round: the emitter draws a line between its places)
+		local a, b = place(deg, r * SgKit.rng:NextNumber(0.55, 0.85), -2.1), place(deg + 12, r * 0.85, -1.9)
+		return if a and b and (b - a).Magnitude > 1e-3 then CFrame.lookAt(a, b) else nil
+	end
+	local size = 2 + 0.5 * share + (if last then 0.8 else 0)
+	Fx.stream(ctx, rim, "smoke", c.DUST:Lerp(c.STEEL, 0.4), if last then 170 else 90, 0.12, {
+		normal = Enum.NormalId.Front,
+		spread = 7,
+		speed = { r * 2, r * 3.4 },
+		drag = 3,
+		life = { 0.4, if last then 0.9 else 0.6 },
+		sizeSeq = Fx.ns(0, size * 0.5, 0.4, size, 1, size * 1.4),
+		alphaSeq = Fx.ns(0, 0.15, 0.5, 0.35, 1, 1),
 		rot = { 0, 360 },
+		rotSpeed = { -90, 90 },
+		accel = UP * (if last then 9 else 2),
 		emission = 0,
 	})
+	Fx.stream(ctx, rim, "leaf", c.LEAF, if last then 130 else 70, 0.12, {
+		normal = Enum.NormalId.Front,
+		spread = 14,
+		speed = { r * 2, r * 3.6 },
+		drag = 2.4,
+		life = { 0.45, if last then 1 else 0.6 },
+		size = { 1.3, 0.9 },
+		alphaSeq = Fx.ns(0, 0, 0.7, 0.1, 1, 1),
+		colorSeq = Fx.cs(c.LEAF, c.LEAF_DEEP, c.LEAF_DEEP, 0.5),
+		rot = { 0, 360 },
+		rotSpeed = { -400, 400 },
+		accel = UP * (if last then 12 else 4),
+		emission = 0,
+	})
+	if last and not ctx.simple then
+		-- the wind of the last one runs out to the true edge (drag 4: about speed x 0.2 in this time)
+		Fx.ring(ctx, SgKit.ground(Fx.body(ctx).Position) + UP * 0.6, "smoke", c.DUST:Lerp(c.STEEL, 0.4), 28, r * 4.6, {
+			drag = 4,
+			spread = 3,
+			life = { 0.4, 0.6 },
+			sizeSeq = Fx.ns(0, 1, 0.5, 2.3, 1, 2.8),
+			alphaSeq = Fx.ns(0, 0.2, 0.5, 0.35, 1, 1),
+			rot = { 0, 360 },
+			emission = 0,
+		})
+	end
 end
 
 return { pieces = pieces }

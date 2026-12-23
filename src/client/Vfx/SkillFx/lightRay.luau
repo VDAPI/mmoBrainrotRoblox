@@ -11,7 +11,9 @@ local pieces: { [string]: Fx.Piece } = {}
 local flights: { [string]: Fx.Flight } = {}
 
 local NEEDLE = 6 -- studs
-local THROUGH = 3.5 -- studs it comes out behind the enemy
+local FAN = 6 -- studs of the fan it breaks into on the enemy
+local UP = Vector3.yAxis
+local ns = Fx.ns
 local LIMB = 3 -- half the bow
 
 pieces.lightRay_draw = function(ctx: Fx.Ctx)
@@ -81,9 +83,9 @@ pieces.lightRay_draw = function(ctx: Fx.Ctx)
 			end)
 		end
 	end)
-	Fx.gather(ctx, hand, "spark", c.HOLY_PALE, 2.4, 60, math.max(0.05, ctx.seconds - 0.16), {
+	Fx.gather(ctx, hand, "spark", c.HOLY_PALE, 3.6, 70, math.max(0.05, ctx.seconds - 0.16), {
 		life = { 0.12, 0.16 },
-		size = { 0.3, 0.6 },
+		size = { 1.4, 0.6 },
 		parallel = true,
 	})
 end
@@ -94,17 +96,18 @@ pieces.lightRay_loose = function(ctx: Fx.Ctx)
 		return
 	end
 	local aim = ctx.aim or at + Fx.look(ctx)
-	Fx.spray(ctx, at, "spark", c.HOLY_PALE, 9, {
+	Fx.spray(ctx, at, "spark", c.HOLY_PALE, 14, {
 		dir = if (aim - at).Magnitude > 0.1 then aim - at else Fx.look(ctx),
 		spread = 24,
 		speed = { 12, 24 },
 		drag = 5,
 		life = { 0.12, 0.22 },
-		size = { 0.8, 0.1 },
-		squash = -0.4,
+		size = { 2.2, 0.3 },
+		squash = -0.45,
 		parallel = true,
 	})
-	Fx.pop(ctx, at, "rays", c.HOLY_CREAM, 3.4, 0.07)
+	Fx.pop(ctx, at, "rays", c.HOLY_PALE, 6, 0.09)
+	Fx.pop(ctx, at, "glow", c.HOLY_CREAM, 3.4, 0.1)
 	Fx.light(ctx, at, c.HOLY_PALE, 10, 1.4, 0.14)
 end
 
@@ -144,19 +147,19 @@ flights.lightRay_flight = SgKit.flight(nil, {
 				end,
 			})
 		end
-		line(NEEDLE, 1, 0.1, 1.2, c.HOLY, 0.35, 0.6)
-		line(1, -0.8, 1.2, 0.05, c.HOLY, 0.35, 0.6)
-		line(NEEDLE * 0.8, -0.4, 0.05, 0.42, c.HOLY_CREAM, 0, 1)
+		line(NEEDLE, 1, 0.1, 2, c.HOLY, 0.35, 0.6)
+		line(1, -1, 2, 0.05, c.HOLY, 0.35, 0.6)
+		line(NEEDLE * 0.8, -0.5, 0.05, 0.9, c.HOLY_CREAM, 0, 1)
 		-- the ray: its whole way stays lit a moment after it struck
 		if not simple then
 			local head = from + first.LookVector * 0.3
 			SgKit.beam(from, head, "trailSoft", c.HOLY_PALE, {
 				core = true,
-				width = 0.2,
-				width1 = 0.45,
-				seconds = seconds + 0.25,
-				hold = seconds / (seconds + 0.25),
-				alpha = 0.3,
+				width = 0.5,
+				width1 = 1.2,
+				seconds = seconds + 0.3,
+				hold = seconds / (seconds + 0.3),
+				alpha = 0.25,
 				emission = 0.6,
 				follow = function(): (Vector3?, Vector3?)
 					local f = at()
@@ -167,11 +170,26 @@ flights.lightRay_flight = SgKit.flight(nil, {
 				end,
 			})
 		end
-		SgKit.stream(at, "spark", c.HOLY_PALE, 110, seconds, {
-			spread = 180,
-			speed = { 0.5, 2 },
-			life = { 0.2, 0.35 },
-			size = { 0.5, 0 },
+		-- its halo, and long streaks of light torn off along the way
+		SgKit.stream(at, "glow", c.HOLY_PALE, 40, seconds, {
+			speed = { 0, 0 },
+			life = { 0.1, 0.14 },
+			size = { 3.4, 2.4 },
+			alpha = { 0.4, 1 },
+			locked = true,
+			emission = 0.6,
+			simple = simple,
+		})
+		SgKit.stream(at, "spark", c.HOLY_PALE, 90, seconds, {
+			dir = first.LookVector,
+			area = V(1.8, 1.8, 0.5),
+			spread = 5,
+			speed = { 8, 26 },
+			life = { 0.22, 0.4 },
+			size = { 3, 0.6 },
+			squash = -0.5,
+			parallel = true,
+			colorSeq = Fx.cs(c.HOLY_CREAM, c.HOLY_PALE, c.HOLY, 0.35),
 			simple = simple,
 		})
 	end,
@@ -182,8 +200,8 @@ pieces.lightRay_flash = function(ctx: Fx.Ctx)
 	if not at then
 		return
 	end
-	Fx.pop(ctx, at, "hitStar", c.HOLY_CREAM, 3.6, 0.09)
-	Fx.light(ctx, at, c.HOLY_PALE, 11, 1.5, 0.2)
+	Fx.pop(ctx, at, "glow", c.HOLY_CREAM, 5, 0.1)
+	Fx.light(ctx, at, c.HOLY_PALE, 18, 2, 0.5)
 end
 
 pieces.lightRay_pierce = function(ctx: Fx.Ctx)
@@ -192,36 +210,44 @@ pieces.lightRay_pierce = function(ctx: Fx.Ctx)
 		return
 	end
 	local look = Fx.look(ctx)
-	-- the needle goes on through him and thins out
-	local function run(width: number, color: Color3, alpha: number, emission: number)
-		local tip, tail = at + look * THROUGH, at - look * 1.5
-		local out = 0
-		SgKit.over(0.2, function(u: number): boolean?
-			out = u
+	local right = look:Cross(UP)
+	-- it breaks on him as on a prism: a fan of broad shafts opens behind and over him, soft at the far ends
+	-- (a frame later than the needle, whose beams end now)
+	SgKit.after(0.02, function()
+		local open = 0
+		SgKit.over(0.4, function(_u: number, t: number): boolean?
+			open = math.min(1, (t + 0.045) / 0.09)
 			return nil
 		end)
-		SgKit.beam(tail, tip, "trailSoft", color, {
-			core = true,
-			width = width,
-			width1 = 0.05,
-			seconds = 0.2,
-			hold = 0.35,
-			alpha = alpha,
-			emission = emission,
-			follow = function(): (Vector3?, Vector3?)
-				return tail:Lerp(tip, out * 0.8), tip + look * out * 1.5
-			end,
-		})
-	end
-	run(1, c.HOLY, 0.4, 0.6)
-	run(0.4, c.HOLY_CREAM, 0, 1)
-	Fx.spray(ctx, at + look * 0.8, "spark", c.HOLY_PALE, 12, {
-		dir = look,
-		spread = 26,
-		speed = { 16, 30 },
-		drag = 5,
-		life = { 0.18, 0.32 },
-		size = { 1.3, 0.2 },
+		for i = -2, 2 do
+			if ctx.simple and i % 2 ~= 0 then
+				continue
+			end
+			local long = FAN * (if i % 2 == 0 then 1 else 0.8)
+			SgKit.beam(at, at + UP, "trailSoft", if i % 2 == 0 then c.HOLY_PALE else c.HOLY, {
+				core = true,
+				width = 0.2,
+				width1 = 1.9,
+				seconds = 0.4,
+				alphaSeq = ns(0, 0, 0.5, 0.2, 1, 1),
+				emission = 0.55,
+				brightness = 1.2,
+				follow = function(): (Vector3?, Vector3?)
+					local a = math.rad(i * 38 * open)
+					local dir = (right * math.sin(a) + UP * math.cos(a) + look * 0.55).Unit
+					return at, at + dir * long * (0.3 + 0.7 * open)
+				end,
+			})
+		end
+	end)
+	Fx.spray(ctx, at + look * 0.8, "spark", c.HOLY_PALE, 22, {
+		dir = look + UP * 0.8,
+		spread = 60,
+		speed = { 16, 38 },
+		drag = 4,
+		life = { 0.25, 0.5 },
+		sizeSeq = ns(0, 1.4, 0.3, 2.6, 1, 0.3),
+		alphaSeq = ns(0, 0, 0.6, 0.15, 1, 1),
 		squash = -0.45,
 		parallel = true,
 		colorSeq = Fx.cs(c.HOLY_CREAM, c.HOLY_PALE, c.HOLY, 0.4),
@@ -234,33 +260,45 @@ pieces.lightRay_mote = function(ctx: Fx.Ctx)
 		return
 	end
 	local target = ctx.target
-	Fx.stream(
-		ctx,
-		function(): CFrame?
-			return CFrame.new(if target and target.Parent then SgKit.centre(target) else at)
-		end,
-		"glow",
-		c.HOLY_PALE,
-		16,
-		0.35,
-		{
-			speed = { 0, 0 },
-			life = { 0.14, 0.18 },
-			size = { 1.3, 0.8 },
-			alpha = { 0.45, 1 },
-			locked = true,
-			emission = 0.7,
-		}
-	)
+	local function on(): CFrame?
+		return CFrame.new(if target and target.Parent then SgKit.centre(target) else at)
+	end
+	-- he stays lit from within for a while, light flaking off him
+	Fx.stream(ctx, on, "glow", c.HOLY, 24, 0.55, {
+		speed = { 0, 0 },
+		life = { 0.16, 0.24 },
+		size = { 5, 5.6 },
+		alpha = { 0.55, 1 },
+		locked = true,
+		emission = 0.6,
+	})
+	Fx.stream(ctx, on, "glow", c.HOLY_PALE, 34, 0.5, {
+		area = V(3, 5, 3),
+		spread = 20,
+		speed = { 2, 6 },
+		life = { 0.45, 0.8 },
+		size = { 0.95, 0.15 },
+		alpha = { 0.05, 0.9 },
+		colorSeq = Fx.cs(c.HOLY_CREAM, c.HOLY_PALE, c.HOLY, 0.4),
+		emission = 0.8,
+	})
+	SgKit.disc(SgKit.ground(at), "glow", 4.6, c.HOLY, {
+		seconds = 0.9,
+		from = 0.5,
+		grow = 0.12,
+		fadeIn = 0.02,
+		alpha = 0.35,
+		hold = 0.35,
+	})
 	if not ctx.simple then
 		-- a quarter of the blow heals somebody (values.rayHeal): the only green in it
 		Fx.embers(
 			ctx,
 			at,
 			c.HEAL:Lerp(c.HOLY_PALE, 0.3),
-			6,
-			2,
-			{ life = { 0.5, 0.8 }, size = { 0.45, 0.05 }, speed = { 2, 5 } }
+			8,
+			3,
+			{ life = { 0.6, 0.9 }, size = { 1.1, 0.2 }, speed = { 3, 6 } }
 		)
 	end
 end
