@@ -15,6 +15,7 @@ LIM = [(-60, 175), (-80, 80), (-100, 100), (4, 140), (-59, 58), (-45, 45), (-56,
 REST = {"r": [12, 0, 8, 55, -27, 0, 0], "l": [0, 0, 0, 5, 0, 0, 0]}
 JOINTS = ("Shoulder", "Elbow", "Wrist")
 GROUND = -2.16
+SOLE = -2.215  # the sole of a standing foot
 
 
 def unit(v):
@@ -93,6 +94,30 @@ def leg(pose, s, target, hy):
     return math.dist(kin.ankle(pose, s), target)
 
 
+def sole(pose, s):
+    """Height of the sole's lowest corner (toes and heel, both edges)."""
+    m = kin.worlds(pose)[s + "Knee"]
+    return min(kin.ap(m, (.34 * kin.side_x(s) + dx, -2.22, z))[1] for z in (-.6, .3) for dx in (-.24, .24))
+
+
+def ball(pose, s, spot, hy):
+    """The leg that stands on the ball of its foot (toes on `spot` = (x, z), the heel as the shin leaves it): the point of a turn."""
+    f = kin.chain(pose, [s + "Hip", s + "Knee"])
+    k = kin.side_x(s)
+
+    def cost(p):
+        m = f([[p[0], hy, p[1]], [p[2]]])
+        low = min(kin.ap(m, (.34 * k + dx, -2.22, z))[1] for z in (-.6, .3) for dx in (-.24, .24))
+        at = kin.ap(m, (.34 * k, -2.22, -.4))
+        return (at[0] - spot[0]) ** 2 + (at[2] - spot[1]) ** 2 + 4 * (low - SOLE) ** 2 + 1e-5 * (p[1] - 4 * k) ** 2
+
+    x, _ = min((kin.descend(cost, st, [(-60, 120), (-70, 70), (0, 120)], (8, 4, 2, 1, .5, .25))
+                for st in ([30, 4 * k, 60], [60, 4 * k, 100], [60, -20 * k, 90], [20, 20 * k, 80])), key=lambda r: r[1])
+    pose[s + "Hip"], pose[s + "Knee"] = [x[0], hy, x[1]], [x[2]]
+    at = kin.ap(kin.worlds(pose)[s + "Knee"], (.34 * k, -2.22, -.4))
+    print(f"  {s} on its ball: misses by {math.hypot(at[0] - spot[0], at[2] - spot[1]):.2f}, sole {sole(pose, s) - SOLE:+.2f}, knee {x[2]:.0f}")
+
+
 def cands(pose, s, sp, n, keep):
     f = kin.chain(pose, [s + j for j in JOINTS])
     k = kin.side_x(s)
@@ -162,7 +187,9 @@ def path(poses, s, lists):
 
 def solve(keys, n=120, keep=26):
     """keys: (t, name, ease, spec), spec: yaw, tilt (pitch, roll), lift, waist, neck or look, grip, aim, roll, off, palm (normal of the
-    left palm), rAnk, lAnk, all in the hips' yaw frame; "reach": (length, elevation, yaw) of the left hand from its shoulder instead of "off"; "stand": the feet named there have world targets; "turnout": (r, l) hip yaw."""
+    left palm), rAnk, lAnk, all in the hips' yaw frame; "reach": (length, elevation, yaw) of the left hand from its shoulder instead of "off"; "stand": the feet named there have world targets; "turnout": (r, l) hip yaw;
+    "flat": the feet named there stand with the sole on the ground (the target's height is only a start);
+    "ball": the feet that stand on the ball, their toes at the target's x, z."""
     random.seed(7)
     keys = [(t, name, ease, dict(sp)) for t, name, ease, sp in keys]
     poses, right, left = [], [], []
@@ -176,11 +203,19 @@ def solve(keys, n=120, keep=26):
             pose["neck"] = list(sp["neck"])
         for i, s in enumerate("rl"):
             tg, hy = sp[s + "Ank"], sp.get("turnout", (0, 0))[i]
+            if s in sp.get("ball", ""):
+                ball(pose, s, (tg[0], tg[2]), hy)
+                continue
             if s in sp.get("stand", ""):
                 a = math.radians(-yaw)
                 tg = (tg[0] * math.cos(a) + tg[2] * math.sin(a), tg[1], -tg[0] * math.sin(a) + tg[2] * math.cos(a))
                 hy = max(-45, min(45, hy - near * .8))
             e = leg(pose, s, tg, hy)
+            if s in sp.get("flat", ""):  # body B has no ankle: the foot tilts with the shin, so the ankle goes up until the sole's
+                for _ in range(6):  # lowest edge is on the ground
+                    tg = (tg[0], tg[1] + SOLE - sole(pose, s), tg[2])
+                    e = leg(pose, s, tg, hy)
+                print(f"  {t} {s} ankle {tg[1]:.2f}, sole {sole(pose, s) - SOLE:+.2f}")
             if e > .06:
                 print(f"  !! {t} {name}: {s} foot misses by {e:.2f}")
         if "reach" in sp:  # the left hand as (length, elevation, yaw) from its shoulder
