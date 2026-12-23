@@ -374,6 +374,11 @@ i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/
 <!-- (end gniazda-skorpionow) -->
 
 <!-- prepared: leze-bazyliszka -->
+- **Leże Bazyliszka** (`world_basilisk_lair_01`, Spalone Pustkowia, Szlak Popiołu): (118, -246), obrót 203, poziom 1.4 na
+  miejscu starej jamy (jama i zimna szczelina zasypane tylko w otwartym świecie). Zastępuje build `basiliskDen` i trzy
+  skamieniałe woły wokół niego. Miejsce `basiliskDen` i krąg (78) przesunięte, kotwica `ash_basilisk_den` stoi przed paszczą
+  (114.9, -253.4), lustro patrzy w paszczę (`basiliskJaw`). Droga od starej drogi królewskiej (166.8, -131) do wejścia.
+  Lewym ramieniem wchodzi się rampą na punkt widokowy (18), prawe tarasy to skoki po 3.4.
 <!-- (end leze-bazyliszka) -->
 
 <!-- prepared: rowniny-salamander -->

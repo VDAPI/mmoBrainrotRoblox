@@ -1361,6 +1361,31 @@ table.insert(PLACEMENTS, {
 -- (end gniazda-skorpionow)
 
 -- prepared: leze-bazyliszka
+-- Leże Bazyliszka (Ashen, the Ash Road's basilisks north of the Avenue of Kings): the basin's floor, the way in to the
+-- south (its road from the old royal road); stands for the generator's den and the stone beasts round it.
+GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: any
+table.insert(PLACEMENTS, {
+	id = "basilisk_lair",
+	model = "world_basilisk_lair_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = 118, z = -246 },
+	rot = 203,
+	-- on its flat (Data/Terrain/ashen, the open world only: over the old pit and a cold crack)
+	ground = { samples = { { 0, -45 }, { -40, -20 }, { 40, -20 }, { -30, 30 }, { 30, 35 } }, sink = 0 },
+	pads = {},
+	clear = 78,
+	persistent = false,
+	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
+	sites = { "basiliskDen", "basiliskJaw" },
+	camp = {
+		area = "ashen_ashroad",
+		kind = "basilisk",
+		plaza = { { 0, -12, 16 } },
+		gate = { 0, -47 },
+		door = { 0, -70 },
+	},
+})
 -- (end leze-bazyliszka)
 
 -- prepared: rowniny-salamander

@@ -70,7 +70,10 @@ local SITES: { [string]: Site } = {
 	stoneCaravan = { x = 352, z = -168, rot = 290 }, -- a wagon, oxen and people turned to stone
 	robbedWagons = { x = 450, z = -196, rot = 250 }, -- robbed and burnt wagons, scattered coins
 	-- prepared: basilisk_lair
-	basiliskDen = { x = 120, z = -252, rot = 0 }, -- the basilisk's rocky pit
+	-- the basilisks' lair (2026-12-23, prepared: Leże Bazyliszka, Data/WorldModels basilisk_lair, open to the south; the
+	-- rocky pit at 120, -252 before) and the inside of its serpent's jaw
+	basiliskDen = { x = 118, z = -246, rot = 203 },
+	basiliskJaw = { x = 106, z = -274, rot = 203 },
 	-- prepared: salamander_springs
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
@@ -177,7 +180,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_wagon_1", 445, -184, 250), -- by the robbed wagons
 	free("ash_wagon_2", 460, -204, 250),
 	free("ash_wagon_3", 444, -206, 250),
-	free("ash_basilisk_den", 146, -246, 0), -- the east rim of the basilisk's pit, by its rocks
+	free("ash_basilisk_den", 114.9, -253.4, 0), -- before the jaw of the basilisks' lair (2026-12-23; 146, -246 before)
 }
 
 local data: Types.MapAreas = {
@@ -262,6 +265,8 @@ local data: Types.MapAreas = {
 		-- 2026-12-23 (prepared): from the dunes' road's end to the scorpions' nests (Data/WorldModels scorpion_nests)
 		{ points = { 420, 360, 414, 385, 404, 422 }, width = 10, material = "Sand" },
 		-- prepared: basilisk_lair
+		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
+		{ points = { 166.8, -131, 145.4, -181.6 }, width = 10, material = "Ground" },
 		-- prepared: salamander_springs
 	},
 	lakes = {
@@ -324,7 +329,7 @@ local data: Types.MapAreas = {
 		at("robbedWagons", 20),
 		-- prepared: salamander_springs
 		-- prepared: basilisk_lair
-		at("basiliskDen", 30),
+		at("basiliskDen", 78), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
 		at("pyramid", 56),
 		at("courtyardWest", 92), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
 		at("lavaBridge", 97), -- R11: the lava forge's model (Data/WorldModels lava_forge)

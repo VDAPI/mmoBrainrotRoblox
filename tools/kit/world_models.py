@@ -4484,6 +4484,60 @@ PREPARED['world_scorpion_nests_01'] = {
 # (end gniazda-skorpionow)
 
 # prepared: leze-bazyliszka
+def bazyl_collision(objs, spec):
+    """The horseshoe of basalt columns, its terraces, the gate's bundles, the serpent's head with its open jaw and the
+    throat behind it, the fallen columns and the nest's ring from the art's meshes; the spiral up the left arm as low
+    wedges along the art's own walked line; the fangs, the eggs, the vents and the people and beasts turned to stone.
+    The shed skins, thorns, sulphur crust and ash are walked through."""
+    ns = art_namespace('leze-bazyliszka/build.py')
+    for step in ('columns', 'gate', 'head', 'floor', 'marks', 'embers', 'sulphur', 'thorns', 'nest', 'sheds', 'statues'):
+        ns[step]()
+    line = [(p[0], p[1], round(p[2], 2)) for p in ns['WALK']]
+    paths = [(3.4, line[:15]), (3.4, line[14:])]
+    walk = path_height(paths, 0.2)
+    out = mesh_solids(objs, {'names': ['bazyl_kolumny', 'bazyl_tarasy', 'bazyl_brama', 'bazyl_zwaly', 'bazyl_glowa', 'bazyl_gardziel',
+                                       'bazyl_gniazdo'], 'solids': walk, 'level': path_level(paths, 0.3), 'tol': 0.8, 'reach': 15.0})
+    out += path_shapes(paths)
+    for s in (-1, 1):
+        out.append(cyl((8.7 * s, 19.4), 1.1, (5.6, 15.0)))
+    for name, x, y in ns['FIGLIST']:
+        if name.startswith('ko'):
+            out.append(rotated_box(x, y, 1.9, 3.6, (-0.5, 9.5), round(math.degrees(1.05), 1)))
+        elif name.startswith('przewr'):
+            out.append(rotated_box(x, y, 1.4, 1.4, (-0.5, 1.8), 45))
+        elif name == 'hiena':
+            out.append(rotated_box(x, y, 1.0, 2.0, (-0.5, 4.2), round(math.degrees(2.7) % 180, 1)))
+        else:
+            out.append(cyl((x, y), 1.2, (-0.5, 3.6 if name.startswith(('kl', 'z\u0142')) else 5.6)))
+    out += [cyl((22.2, 16.1), 2.0, (0.0, 6.0)), cyl((18.7, 17.3), 1.7, (0.0, 5.0)), cyl((24.9, 18.4), 1.7, (0.0, 5.2)),
+            cyl((25.2, 13.9), 1.6, (0.0, 4.6)), cyl((20.2, 12.8), 1.6, (0.0, 4.4)), cyl((21.4, 19.8), 1.6, (0.0, 4.4))]
+    out += [cyl((x, y), round(1.6 * z / 1.7, 2), (-0.5, round(0.9 * z, 1))) for x, y, z in ns['VENTS']]
+    out.append(cyl((17.9, -23.4), 1.6, (-0.5, 2.2)))
+    return out
+
+
+PREPARED['world_basilisk_lair_01'] = {
+    # Spalone Pustkowia, Leże Bazyliszka (ashen_ashroad, 61-69): a horseshoe of basalt columns (16-65) whose middle is a
+    # stone serpent's head, its open jaw the lair; a spiral of column tops up the left arm to a lookout, terraces on the
+    # right, a nest of crushed stone, travellers and beasts turned to dry grey stone. The origin is the basin's floor, the
+    # way in from the front. No blood and no remains.
+    'art': 'leze-bazyliszka/v01.glb', 'source': 'swiat.leze-bazyliszka v01', 'prefix': 'bazyl',
+    'drop': ['world_basilisk_lair_01__ref'],
+    'mats': dict(PREPARED_MATS, zar='Neon', zielen='Neon', zielen2='Neon', szczyt='Basalt', szczyt_p='Basalt', stopien='Slate',
+                 ciern='Wood', ciern2='Wood', glowa='Basalt', glowa2='Basalt', glowa3='Basalt', luska='Slate', gruz='Slate',
+                 gruz2='Slate', gruz3='Slate', posag='Slate', posag2='Slate', posag3='Slate', zlom='Slate',
+                 jajo_j='SmoothPlastic', siarka2='SmoothPlastic', siarka3='SmoothPlastic', slad='Slate', wal='Slate',
+                 wylinka='SmoothPlastic', wylinka2='SmoothPlastic', wylinka3='SmoothPlastic', zuzel='Basalt'),
+    'transparent': {'bazyl_wylinka': 0.1, 'bazyl_wylinka2': 0.1, 'bazyl_wylinka3': 0.1},
+    'shadowless': ['bazyl_zar', 'bazyl_zielen', 'bazyl_zielen2', 'bazyl_siarka', 'bazyl_siarka2', 'bazyl_siarka3',
+                   'bazyl_slad', 'bazyl_ciern', 'bazyl_ciern2'],
+    'lights': [light((0.0, 47.5, 6.0), 24, 0.8, '#5CFF7A', lamp=False), light((0.0, 40.0, 9.0), 16, 0.5, '#5CFF7A', lamp=False)] + [
+        light(p, 10, 0.6, '#FF6B24', lamp=False) for p in [(30.4, 1.6, 1.6), (-29.4, 15.4, 1.6), (-24.4, -39.4, 1.6),
+                                                           (24.0, -40.4, 1.6), (20.8, 27.0, 1.6), (-20.4, 27.4, 1.6)]],
+    'fx': [{'kind': 'smoke', 'p': p, 'color': '#B8B48A'} for p in [(30.6, 13.6, 2.1), (34.4, -13.0, 1.7), (-33.0, 8.6, 1.9),
+                                                                    (-17.6, -42.6, 1.5), (26.4, -33.4, 1.4)]],
+    'collide_fn': bazyl_collision,
+}
 # (end leze-bazyliszka)
 
 # prepared: rowniny-salamander

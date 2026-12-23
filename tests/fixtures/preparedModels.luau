@@ -26,6 +26,7 @@ PREPARED.scorpion_nests = { home = 2, replaces = false } -- the dunes' five pack
 -- (end gniazda-skorpionow)
 
 -- prepared: leze-bazyliszka
+PREPARED.basilisk_lair = {}
 -- (end leze-bazyliszka)
 
 -- prepared: rowniny-salamander
