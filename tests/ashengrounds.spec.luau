@@ -279,7 +279,7 @@ describe("Ashen hunting grounds: packs", function()
 			end
 			local groups = 0
 			for _, s in Spawns.byMap.ashen do
-				if s.areaId == area.id then
+				if s.areaId == area.id and s.variant == "normal" then -- (2026-12-23: the camps' Elites roam nowhere)
 					groups += 1
 				end
 			end

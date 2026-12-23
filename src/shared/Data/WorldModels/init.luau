@@ -661,23 +661,27 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "dead_oasis",
+		-- 2026-12-23 (owner: no room in the places): enlarged, and moved 25 studs east off the last pond and the old jetty;
+		-- the Elite lies behind the dry basin
+		scale = 1.42,
 		model = "world_dead_oasis_01",
 		map = "ashen",
 		role = "camp",
-		at = { x = -465, z = 610 }, -- the dry lake's bed east of the last pond (the caravans' graveyard)
+		at = { x = -440, z = 614 }, -- the dry lake's bed east of the last pond (the caravans' graveyard)
 		rot = 15, -- the open south field towards the end of the caravan trail (-548, 480)
 		ground = { samples = { { 0, -40 }, { -45, 0 }, { 45, -25 }, { 0, 45 }, { 40, 40 } }, sink = 0.2 },
 		-- the bed levelled to the model's ground, the basin cut into it (its floor 2.4 under, the rim easing up)
 		pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = 0, material = "Ground" } },
 		holes = { { x = 0, y = 6, rx = 26, ry = 19, depth = 2.5, edge = 0.25 } },
-		clear = 86,
+		clear = 81,
 		persistent = false,
 		replacesBuilds = { "caravanGrave" },
 		sites = { "caravanGrave", "caravanChest" },
 		camp = {
 			area = "ashen_oasis",
 			kind = "wasteHyena",
-			plaza = { { 5, -42, 11 } },
+			plaza = { { 6, -36, 17 } },
+			elite = { x = 10, y = 52, r = 13.5, variant = "elite" },
 			gate = { 5, -56 },
 			door = { 5, -70 },
 		},
@@ -1123,7 +1127,7 @@ table.insert(PLACEMENTS, {
 		{ x = -60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 } :: Types.Hole,
 		{ x = 60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 } :: Types.Hole,
 	},
-	clear = 96,
+	clear = 82,
 	persistent = false,
 	-- Logic/AshenGen/Ruins: the gate, the square with its fountain, the two houses under the walls; Details: the
 	-- child's cart (it would stand in the model's collapsed stall)

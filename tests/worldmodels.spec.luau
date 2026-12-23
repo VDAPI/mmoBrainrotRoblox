@@ -1322,8 +1322,11 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		-- the oasis: the hole is WPISY's ellipse round the basin's middle, as deep as the basin's floor
 		local oasis = byId.dead_oasis
 		local basin = assert(oasis.placement.holes)[1]
-		expect(basin.x == 0 and basin.y == 6 and basin.rx == 26 and basin.ry == 19).toBe(true)
-		expect(basin.depth >= 2.4 and basin.depth < 3).toBe(true)
+		local s = oasis.place.scale or 1 -- (2026-12-23: enlarged; WPISY's numbers are the art's)
+		for key, v in { x = 0, y = 6, rx = 26, ry = 19 } do
+			expect(`{key} {math.abs((basin :: any)[key] - v * s) < 1e-6}`).toBe(`{key} true`)
+		end
+		expect(basin.depth >= 2.4 * s and basin.depth < 3 * s).toBe(true)
 		-- no collision in the basin (the dried pond is walked over its cut terrain)
 		for _, piece in footprint(oasis) do
 			for _, pt in piece.pts do
@@ -1418,10 +1421,10 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 
 	it("keep the camp groups in the open plazas and every group out of the haven", function()
 		-- the plazas: the ruins' courtyard, the oasis's south field, the rocks' plaza A (WPISY)
-		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 5, -42 }, harpy_rocks = { 0, -38 } } do
+		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 6, -36 }, harpy_rocks = { 0, -38 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true
@@ -1548,7 +1551,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		local chest = assert(Areas.anchorById("caravan_chest"))
 		expect(clearance(oasis, chest.x + ox, chest.z + oz) >= 2).toBe(true)
 		local well = assert(Areas.anchorById("ash_well_3"))
-		local w = world(oasis, 31, 3)
+		local w = { WorldModels.artPoint(oasis.place, 31, 3) }
 		local d = math.sqrt((well.x + ox - w[1]) ^ 2 + (well.z + oz - w[2]) ^ 2)
 		expect(d > 3.3 and d < 9).toBe(true)
 	end)
@@ -1707,7 +1710,7 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 		for id, q in { smuggler_wreck = { 30, -36 }, crab_cove = { -38, -20 }, wyvern_crags = { 8, -40 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true
@@ -1810,7 +1813,7 @@ describe(
 			for id, q in { mammoth_graveyard = { -5, -30 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
 				local entry = byId[id]
 				local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-				local x, z = WorldModels.point(entry.place, q[1], q[2])
+				local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 				local ox, oz = squareOf(entry.placement.map)
 				expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 					true

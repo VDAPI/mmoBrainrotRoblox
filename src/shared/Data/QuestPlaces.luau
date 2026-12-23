@@ -123,7 +123,7 @@ local PLACES: { [string]: Place } = {
 	["ashen.scoutPost"] = { map = "ashen", x = -684, z = -26 },
 	["ashen.kesraCamp"] = { map = "ashen", spot = "runesmith", dx = 14, dz = 12 },
 	-- R09: in the Dead Oasis's open south field, between its well and the caravan trail (Data/WorldModels dead_oasis)
-	["ashen.caravanRemains"] = { map = "ashen", anchor = "ash_well_3", dx = 8, dz = -25 },
+	["ashen.caravanRemains"] = { map = "ashen", anchor = "ash_well_3", dx = 5, dz = -34 },
 	["ashen.orcCages"] = { map = "ashen", anchor = "orc_cage" },
 	["ashen.kasparThreshold"] = { map = "ashen", spot = "hermit" },
 	["ashen.mithrilVein"] = { map = "ashen", x = 31, z = 169 },

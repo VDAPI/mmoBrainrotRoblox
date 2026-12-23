@@ -83,6 +83,10 @@ local flats: { Types.Flat } = {
 	{ x = -36, z = 605, r = 142, blend = 20, layout = "open" },
 	-- 2026-12-23: the enlarged wyvern crags on the crags' rough floor (Data/WorldModels wyvern_crags)
 	{ x = 362, z = -515, r = 80, blend = 12, layout = "open" },
+	-- 2026-12-23: the enlarged dead oasis out to the dry lake's rim (Data/WorldModels dead_oasis)
+	{ x = -440, z = 614, r = 94, blend = 14, layout = "open" },
+	-- the bank under its south-east ruin, on the bed's level (a wider circle would fill the last pond)
+	{ x = -372, z = 655, r = 38, blend = 14, y = -1.2, layout = "open" },
 	-- prepared: scorpion_nests
 	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
 	{ x = 404, z = 492, r = 98, blend = 16, y = 10, layout = "open" },

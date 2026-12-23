@@ -27,9 +27,9 @@ local SITES: { [string]: Site } = {
 	strandedBoat = { x = -652, z = 650, rot = 30 }, -- a boat stranded on the dry bed far from the water
 	oasisJetty = { x = -560, z = 536, rot = 0 }, -- the old jetty running over the dry bed to the last pond
 	-- R09: the caravan rest of the Dead Oasis (Data/WorldModels dead_oasis, Blender (43, -27)): its carts and awnings
-	caravanGrave = { x = -512, z = 596, rot = 200 }, -- torn tents, overturned wagons, pack animal skeletons
+	caravanGrave = { x = -507, z = 594, rot = 200 }, -- torn tents, overturned wagons, pack animal skeletons
 	-- R09: in the caravan rest of the Dead Oasis (Data/WorldModels dead_oasis), off its carts and walls
-	caravanChest = { x = -512, z = 588, rot = 160 }, -- the chest in the middle of the bed the vultures circle
+	caravanChest = { x = -507, z = 583, rot = 160 }, -- the chest in the middle of the bed the vultures circle
 	-- Ash Orc Warcamp
 	warcampGate = { x = -300, z = -480, rot = 205 }, -- gate of tusks and logs over the ramp
 	bloodPit = { x = -250, z = -570, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
@@ -161,7 +161,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_stranded_boat", -640, 642, 30), -- beside the stranded boat's hull
 	free("ash_well_1", -662, 636, 30), -- the boat's side of the dry bed
 	free("ash_well_2", -584, 548, 0), -- by the old jetty
-	free("ash_well_3", -495, 616, 200), -- R09: beside the Dead Oasis's well (Data/WorldModels dead_oasis)
+	free("ash_well_3", -483, 622, 200), -- R09: beside the Dead Oasis's well (Data/WorldModels dead_oasis)
 	free("ash_spring_stones", -646, 286, 270), -- the Hot Spring's sulphur rim, south of Ghasha
 	free("ash_war_drum", -240, -631, 180), -- before the war drum's dais
 	free("ash_chief_tent", -350, -618, 135), -- before the warchief's tent
@@ -302,7 +302,7 @@ local data: Types.MapAreas = {
 		at("oasisJetty", 30),
 		-- R09: the Dead Oasis (Data/WorldModels dead_oasis) over the caravans' graveyard: its palms, walls, carts and
 		-- the gate's ruin (the graveyard's own circle before)
-		{ x = -465, z = 610, r = 92 },
+		{ x = -440, z = 614, r = 122 },
 		at("caravanChest", 14),
 		at("warcampGate", 30),
 		-- R08: the orcs' camp (Data/WorldModels orc_camp) over the Blood Ring: its palisade and yurts
