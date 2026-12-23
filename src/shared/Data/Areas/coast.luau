@@ -29,7 +29,7 @@ local SITES: { [string]: Site } = {
 	smugglerWreck = { x = 356, z = 344, rot = 333 },
 	-- (2026-12-23: the two back corners of that cliff, past the wreck's own avoid circle)
 	wreckCliffSouth = { x = 405, z = 427, rot = 333 },
-	wreckCliffNorth = { x = 448, z = 330, rot = 333 },
+	wreckCliffNorth = { x = 446, z = 333, rot = 333 },
 	bridge = { x = -251, z = 118, rot = 74 }, -- the stone bridge of the cove road over the river (Data/Terrain crossings)
 	traktCairn = { x = 334, z = -538, rot = 250 }, -- the trakt's milestone cairn where the road leaves the canyon
 	watchpost = { x = -20, z = 152, rot = 180 }, -- the port's wagon stop by the trakt above the town (its plaza)
@@ -169,7 +169,7 @@ local data: Types.MapAreas = {
 			kinds = { "swampToad", "carrionCrow" },
 			rect = { -640, -60, -290, 150 },
 			groups = 5,
-			arrive = { x = -306, z = 106 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -304, z = 94 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.crabCove.x, z = SITES.crabCove.z },
 			decor = "crabcove",
 		},

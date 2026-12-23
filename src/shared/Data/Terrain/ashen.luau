@@ -95,7 +95,7 @@ local flats: { Types.Flat } = {
 	{ x = 118, z = -246, r = 97, blend = 14, y = 1.4, layout = "open" },
 	-- prepared: salamander_springs
 	-- 2026-12-23 (prepared): the Salamander Springs over the plain's cold crack (Data/WorldModels salamander_springs)
-	{ x = -616, z = 180, r = 103, blend = 14, layout = "open" },
+	{ x = -618.5, z = 180, r = 103, blend = 14, layout = "open" },
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })

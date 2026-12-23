@@ -1268,7 +1268,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			for _, name in p.sites do
 				local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
 				local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
-				expect(`{id} {name} {d < 60}`).toBe(`{id} {name} true`)
+				expect(`{id} {name} {d < 60 * (entry.place.scale or 1)}`).toBe(`{id} {name} true`)
 			end
 		end
 		-- one procedural spire gave way to the rocks: no terrain spire stands in their footprint
@@ -1870,13 +1870,14 @@ describe(
 				expect(p.throughRoad).toBe(9)
 				local ox, oz = squareOf("ashen")
 				local T = RegionTerrain.get("ashen")
+				local scale = entry.place.scale or 1 -- (2026-12-23: enlarged; the numbers below are the art's)
 				-- the road's one crossing of the lava is at the bridge's middle (Blender (0, 18))
 				local crossings = 0
 				for _, c in T.crossings() do
 					if c.road == p.throughRoad then
 						crossings += 1
 						local bx, by = WorldModels.toLocal(entry.place, c.x + ox, c.z + oz)
-						expect(math.abs(bx) < 3 and math.abs(by - 18) < 3).toBe(true)
+						expect(math.abs(bx) < 3 and math.abs(by - 18 * scale) < 3).toBe(true)
 					end
 				end
 				expect(crossings).toBe(1)
@@ -1913,7 +1914,7 @@ describe(
 					while s <= line.length do
 						local x, z = TerrainLayers.pointAt(line, s)
 						local bx, by = WorldModels.toLocal(entry.place, x + ox, z + oz)
-						if bx > -60 and bx < 56 then
+						if bx > -60 * scale and bx < 56 * scale then
 							expect(T.lava(x, z) ~= nil).toBe(true)
 							expect(`{math.floor(bx)},{math.floor(by)} {WorldModels.holeDepth(hole, bx, by) > 0}`).toBe(
 								`{math.floor(bx)},{math.floor(by)} true`

@@ -616,7 +616,7 @@ local PLACEMENTS: { Placement } = {
 		model = "world_orc_camp_01",
 		map = "ashen",
 		role = "camp",
-		at = { x = -218, z = -547 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
+		at = { x = -217, z = -545 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
 		rot = 164.3, -- the gate towards the warcamp's own gate over the ramp (-300, -478)
 		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.3 },
 		-- the plateau levelled under the palisade, the Blood Ring's hollow filled
@@ -911,7 +911,7 @@ table.insert(PLACEMENTS, {
 		kind = "swampToad",
 		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
 		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
-		plaza = { { -28.5, -27.6, 12.6 } },
+		plaza = { { -28.7, -27.4, 12.3 } },
 		elite = { x = -8, y = 18, r = 17, variant = "elite" },
 		gate = { -28, -46 },
 		door = { -8, -56 },
@@ -1749,7 +1749,7 @@ GEO.world_salamander_springs_01 = require("@self/Models/world_salamander_springs
 table.insert(PLACEMENTS, {
 	id = "salamander_springs",
 	-- 2026-12-23 (owner: no room in the places): enlarged; the Elite basks west of the plaza
-	scale = 1.25,
+	scale = 1.2,
 	-- hollows between the rocks of the cliffs and the cone a jump does not lead out of at this size (world_audit TRAP)
 	fill = {
 		{ kind = "box", x = { 15, 21 }, y = { 45, 48 }, z = { 18, 28.5 } },
@@ -1760,7 +1760,7 @@ table.insert(PLACEMENTS, {
 	model = "world_salamander_springs_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = -616, z = 180 },
+	at = { x = -618.5, z = 180 },
 	rot = 12,
 	-- on its flat (Data/Terrain/ashen, the open world only: over a cold crack); the plaza's plates lie 0.16 over it
 	ground = { samples = { { 0, 0 }, { 0, -40 }, { -50, -45 }, { 50, -45 }, { -50, 45 }, { 50, 45 } }, sink = 0.05 },
@@ -1773,7 +1773,7 @@ table.insert(PLACEMENTS, {
 		area = "ashen_flats",
 		kind = "salamander",
 		plaza = { { 2, -29, 18.8 } },
-		elite = { x = -32, y = -32, r = 14.6, variant = "elite" },
+		elite = { x = -32, y = -32, r = 15.1, variant = "elite" },
 		gate = { 0, -56 },
 		door = { 0, -70 },
 	},

@@ -32,7 +32,7 @@ local SITES: { [string]: Site } = {
 	caravanChest = { x = -507, z = 583, rot = 160 }, -- the chest in the middle of the bed the vultures circle
 	-- Ash Orc Warcamp
 	warcampGate = { x = -300, z = -480, rot = 205 }, -- gate of tusks and logs over the ramp
-	bloodPit = { x = -218, z = -547, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
+	bloodPit = { x = -217, z = -545, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
 	orcForge = { x = -345, z = -575, rot = 90 }, -- forge with an ember hearth, anvils, racks of axes
 	warDrum = { x = -250, z = -640, rot = 180 }, -- the great war drum on its dais
 	orcCages = { x = -350, z = -520, rot = 90 }, -- cages with the bones of captives
@@ -78,7 +78,7 @@ local SITES: { [string]: Site } = {
 	basiliskJaw = { x = 101, z = -285, rot = 203 },
 	-- prepared: salamander_springs
 	-- the Salamander Springs (2026-12-23, prepared: Równiny Salamander, Data/WorldModels salamander_springs, open north)
-	salamanderSprings = { x = -616, z = 180, rot = 12 },
+	salamanderSprings = { x = -618.5, z = 180, rot = 12 },
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
 	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
@@ -306,7 +306,7 @@ local data: Types.MapAreas = {
 		at("caravanChest", 14),
 		at("warcampGate", 30),
 		-- R08: the orcs' camp (Data/WorldModels orc_camp) over the Blood Ring: its palisade and yurts
-		{ x = -218, z = -547, r = 84 },
+		{ x = -217, z = -545, r = 84 },
 		at("orcForge", 22),
 		at("warDrum", 16),
 		at("orcCages", 16),
@@ -337,7 +337,7 @@ local data: Types.MapAreas = {
 		at("salamanderSprings", 113), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
 		-- prepared: basilisk_lair
 		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
-		at("pyramid", 56),
+		at("pyramid", 46), -- (its walls end 38 out; 2026-12-23: 56 before, the enlarged tombs reach to 47)
 		at("courtyardWest", 134), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
 		at("lavaBridge", 119), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
@@ -411,7 +411,7 @@ local data: Types.MapAreas = {
 			rect = { -280, 440, 280, 780 },
 			groups = 6,
 			profile = "exp", -- S33: swarms of imps
-			arrive = { x = -29, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -58, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.belltower.x, z = SITES.belltower.z },
 			decor = "burnt",
 			packs = { homePacks = 4, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
