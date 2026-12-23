@@ -696,6 +696,12 @@ return table.freeze({
 		cme_posag = "#4C525B",
 		cme_posag2 = "#5F666F",
 	}),
+	city_herbbed_01 = table.freeze({ -- ogrody-zamkowe v3_rabata.glb
+		ozk_rabata_kamien_ciemny = "#706C65",
+		ozk_rabata_lawenda = "#6E6390",
+		ozk_rabata_szalwia_ciemna = "#66735A",
+		ozk_rabata_ziola_ciemne = "#3E4A2C",
+	}),
 	city_market_applebasket_01 = table.freeze({ -- stragany v03_b.glb
 		apples_drewno_jasne = "#6A5240",
 		apples_gruszki = "#D9B44A",
@@ -1002,6 +1008,13 @@ return table.freeze({
 		opo_k_light = "#8E8B85",
 		opo_k_mid = "#817E79",
 		opo_mech_c = "#36522E",
+	}),
+	city_stag_01 = table.freeze({ -- ogrody-zamkowe v3_posag.glb
+		ozk_posag_braz = "#5E5138",
+		ozk_posag_kamien = "#86827A",
+		ozk_posag_kamien_brud = "#57534D",
+		ozk_posag_mech = "#4A5E34",
+		ozk_posag_patyna = "#54705F",
 	}),
 	city_stairs_healer_01 = table.freeze({ -- zejscia v3_schody.glb
 		zej_fuga = "#3F3D3A",
@@ -1394,6 +1407,23 @@ return table.freeze({
 		metal = "#1E1E22",
 		szklo = "#FFB35C",
 	}),
+	city_sundial_01 = table.freeze({ -- ogrody-zamkowe v3_zegar.glb
+		ozk_zegar_kamien = "#86827A",
+		ozk_zegar_kamien_brud = "#57534D",
+		ozk_zegar_mech = "#4A5E34",
+		ozk_zegar_mosiadz = "#8F7844",
+		ozk_zegar_mosiadz_ciemny = "#4A3B22",
+	}),
+	city_topiary_cone_01 = table.freeze({ -- ogrody-zamkowe v3_krzew_b.glb
+		ozk_krzew_b_kamien = "#86827A",
+		ozk_krzew_b_lisc_ciemny = "#34482F",
+		ozk_krzew_b_lisc_jasny = "#567148",
+	}),
+	city_topiary_double_01 = table.freeze({ -- ogrody-zamkowe v3_krzew_a.glb
+		ozk_krzew_a_kamien = "#86827A",
+		ozk_krzew_a_kora = "#4B3A35",
+		ozk_krzew_a_lisc = "#4A633F",
+	}),
 	city_tower_02 = table.freeze({ -- mur-brama v01_c_baszta.glb
 		c_baszta_dach = "#343B47",
 		c_baszta_deski = "#2E2017",
@@ -1536,6 +1566,12 @@ return table.freeze({
 		drz_wierzba_wierzba_ciemna = "#3B4E2E",
 		drz_wierzba_wierzba_jasna = "#879352",
 		drz_wierzba_wierzba_srednia = "#62763F",
+	}),
+	city_vinerow_01 = table.freeze({ -- ogrody-zamkowe v3_winorosl.glb
+		ozk_winorosl_grona = "#4A3A5A",
+		ozk_winorosl_lisc = "#4A633F",
+		ozk_winorosl_lisc_ciemny = "#34482F",
+		ozk_winorosl_tyczki = "#5A4838",
 	}),
 	city_wall_02 = table.freeze({ -- mur-brama v01_a_odcinek.glb
 		a_mur_dach = "#343B47",

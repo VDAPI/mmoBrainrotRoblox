@@ -751,6 +751,14 @@ Kit.slots = {
 	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
 	["prop:greenBeds"] = filler("city_garden_beds_01", 3.573, { 0.099, 0.029 }, 0),
+	-- 2026-12-23 (miasto R22, art/zespol/miasto/ogrody-zamkowe v3): what stands in the formal gardens, the vineyards and
+	-- the herb gardens (Logic/TownGen/Parterre), a vine row per module of about 6 studs
+	["prop:greenTopiaryDouble"] = filler("city_topiary_double_01", 4.864, { 0, 0 }, 0.0621),
+	["prop:greenTopiaryCone"] = filler("city_topiary_cone_01", 4.624, { 0.006, -0.008 }, 0.0657),
+	["prop:greenSundial"] = filler("city_sundial_01", 3.129, { 0, 0.005 }, 0.0968),
+	["prop:greenStag"] = filler("city_stag_01", 5.57, { 0.005, -0.012 }, 0.0544),
+	["prop:greenVinerow"] = filler("city_vinerow_01", 4.122, { 0, -0.015 }, 0.0733),
+	["prop:greenHerbbed"] = filler("city_herbbed_01", 1.828, { -0.012, 0.008 }, 0.1313),
 	["prop:greenCompost"] = filler("city_garden_compost_01", 3.47, { -0.091, -0.091 }, 0),
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/meble-ulic v3, owner 100/100): the street furniture (Data/Town
 	-- `furniture`, Logic/TownGen/Furniture), 1:1 like the greens: its height, the pivot (the middle of its base on the

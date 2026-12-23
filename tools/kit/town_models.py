@@ -1669,6 +1669,10 @@ KIT = {
     'city_garden_appletree_01': 'ogrody v5_drzewko.glb',
     'city_garden_beds_01': 'ogrody v5_grzadki.glb',
     'city_garden_compost_01': 'ogrody v5_kompost.glb',
+    # miasto R22 (2026-12-23): the formal gardens' topiary, sundial and statue, the vineyards' rows, the herb beds
+    **{'city_%s_01' % k: 'ogrody-zamkowe v3_%s.glb' % pl
+       for k, pl in (('topiary_double', 'krzew_a'), ('topiary_cone', 'krzew_b'), ('sundial', 'zegar'),
+                     ('stag', 'posag'), ('vinerow', 'winorosl'), ('herbbed', 'rabata'))},
     'city_wallstairs_01': 'baszta-schody v4_schody.glb',
     'city_wallguard_01': 'baszta-schody v4_wartownia.glb',
     # miasto R12 (2026-12-22, owner 100/100): the Merchants' Gate (art miasto.brama-kupiecka v3), the gatehouse of every
