@@ -30,7 +30,7 @@ import lclib  # noqa: E402
 
 HEAD_Z = 2.54  # the head's centre on body B; the hair kit's origin
 HAIR = {"hair": (0.105, 0.045, 0.020), "hairdark": (0.055, 0.024, 0.012), "hairlight": (0.17, 0.075, 0.032)}
-SHOWN = (("hair_straight", "długie proste"), ("hair_mane", "szeroka grzywa"))
+SHOWN = (("hair_straight", "długie proste"), ("hair_mane", "szeroka grzywa"), ("hair_short", "krótkie"))
 RES = (400, 540)
 
 

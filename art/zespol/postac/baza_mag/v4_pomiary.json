@@ -1,0 +1,113 @@
+{
+  "rzecz": "postac.baza_mag",
+  "wersja": "v4",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 960,
+    "L2_Szata": 3296,
+    "L3_Kolnierz": 2548,
+    "L4_Szarfa": 1428,
+    "L5_Pas": 1328,
+    "L6_Buty": 748
+  },
+  "trojkaty_razem": 10308,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "materialy": {
+    "welna winna": [
+      "#562226",
+      "#3A1417",
+      "#5F272B"
+    ],
+    "welna grafitowa": [
+      "#3A3D47",
+      "#282A32"
+    ],
+    "jedwab blekitny (szarfa)": [
+      "#7189A7",
+      "#495E78"
+    ],
+    "podszewka fioletowa": "#544882",
+    "mosiadz": "#B8A060",
+    "skora": [
+      "#3B2B22",
+      "#5C4331"
+    ],
+    "len (mankiety)": "#C9BFA6"
+  },
+  "akcesoria": [
+    "ksiega na lancuszku",
+    "zakladka",
+    "fiolka x2",
+    "kreda w petelce",
+    "przypinka adepta",
+    "pas z klamra i jezykiem",
+    "fredzle szarfy",
+    "guzy kolnierza",
+    "lata",
+    "plamy atramentu"
+  ],
+  "neon": "brak",
+  "pointlight": "brak",
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "wykorzystanie_atlasu": 0.811
+  },
+  "szerokosci_studs": {
+    "barki": 2.532,
+    "talia": 2.797,
+    "dol": 2.459
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 1.814,
+    "talia": 1.564,
+    "dol": 2.459
+  },
+  "gestosc_tekseli_px_na_stud": 112.5,
+  "przebicia_wierzcholki": {
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "elementy": {}
+  },
+  "szarfa_koniec": {
+    "kosci": [
+      {
+        "nazwa": "SashTail",
+        "zawias": [
+          0.0,
+          0.5,
+          0.46
+        ],
+        "rodzic": "LowerTorso",
+        "wychylenie_st": {
+          "walk": 18.0,
+          "run": 27.0
+        }
+      },
+      {
+        "nazwa": "SashEnd",
+        "zawias": [
+          0.0,
+          0.66,
+          -0.42
+        ],
+        "rodzic": "SashTail",
+        "wychylenie_st": {
+          "walk": 16.0,
+          "run": 38.0
+        }
+      }
+    ],
+    "zakryte_punkty": {
+      "rest:szata": 1,
+      "walk:szata": 3,
+      "run:szata": 2
+    }
+  }
+}
