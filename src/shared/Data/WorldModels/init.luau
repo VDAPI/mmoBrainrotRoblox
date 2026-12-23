@@ -1500,7 +1500,7 @@ table.insert(PLACEMENTS, {
 	rot = 230,
 	ground = { samples = { { 0, -24 }, { -40, -40 }, { 40, -40 }, { -40, 30 }, { 40, 30 } }, sink = 0 },
 	pads = { { x = 0, y = 0, rIn = 70, rOut = 84, h = 0, material = "Grass" } },
-	clear = 76,
+	clear = 84,
 	persistent = false,
 	replacesBuilds = { "BoarWallow" },
 	sites = { "wallow" },
@@ -1520,23 +1520,29 @@ GEO.world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any
 -- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
 table.insert(PLACEMENTS, {
 	id = "rabbit_glade",
+	-- 2026-12-23 (owner: no room in the places): the rabbits on the glade by the gate, a wolf Elite (rabbits have
+	-- none) between the garden and the hill
+	scale = 1.2,
+	-- a ledge under the brook's water between the stepping stones: from the bed they are too high a step at this size
+	fill = { { kind = "box", x = { -36, -25.5 }, y = { -23, -19 }, z = { -2.2, -0.6 } } },
 	model = "world_rabbit_glade_01",
 	map = "meadows",
 	role = "camp",
 	at = { x = -625, z = 190 },
 	rot = 0,
 	ground = { samples = { { 0, -27 }, { -45, -45 }, { 45, -55 }, { -30, 60 }, { 40, 60 } }, sink = 0 },
-	pads = { { x = 0, y = 0, rIn = 72, rOut = 88, h = 0, material = "Grass" } },
-	clear = 76,
+	pads = { { x = 0, y = 0, rIn = 66, rOut = 74, h = 0, material = "Grass" } },
+	clear = 82,
 	persistent = false,
 	replacesBuilds = { "Warren_3", "Warren_5", "PastureBasket" },
 	sites = { "rabbitHill" },
 	camp = {
 		area = "meadows_rabbitfields",
 		kind = "rabbit",
-		plaza = { { 0, -27, 15 } },
+		plaza = { { 0, -38, 19 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
+		elite = { x = 43.7, y = -7.5, r = 15.1, variant = "elite", kind = "wolf" },
 	},
 })
 -- (end polana-krolikow)

@@ -151,7 +151,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: old_oakwood
 		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 86 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade
-		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 80 },
+		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 100 },
 	}
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })

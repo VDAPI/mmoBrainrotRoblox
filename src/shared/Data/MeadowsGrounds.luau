@@ -37,7 +37,7 @@ local GROUNDS: { [string]: Ground } = {
 		groups = 10,
 		sizes = MID,
 		-- the rabbits at home on the glade before their hill (Data/WorldModels rabbit_glade: its plaza)
-		camp = { kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 0, dz = -27 },
+		camp = { kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 0, dz = -45.6 },
 		-- young wolves that broke the pasture fence, one pack (no Elite: the ground starts below packLeader.fromLevel)
 		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 1 },
 	},
