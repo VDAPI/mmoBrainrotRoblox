@@ -1,6 +1,6 @@
 # Obszar: kreator wyglądu (`kreator`)
 
-Wątek (Producent): „Dopracuj kreator, twarze i fryzury” · start 2026-12-23 · stan: runda R01 w pracy
+Wątek (Producent): „Dopracuj kreator, twarze i fryzury” · start 2026-12-23 · stan: R01 i R02 ocenione na 100 i na main, R03 na stronie odbioru
 
 ## Cel
 Głowa, twarze, włosy, zarost, malunki i detale na poziomie nowych strojów na smukłym ciele B, a kreator pokazuje je tak,
@@ -23,10 +23,17 @@ Głowa, twarze, włosy, zarost, malunki i detale na poziomie nowych strojów na 
 | Brwi | ≤ 300 | te same pasma |
 
 ## Rzeczy
-| Id | Pliki | Wersja | Ocena | Stan |
-|---|---|---|---|---|
-| `kreator.glowa` | `rzezba.py`, `malarz.py`, `scena.py` | v1 | – | w pracy |
-| `kreator.twarze` | `twarze.py` | v1 | – | w pracy |
-| `kreator.<hair_id>` | `fryzury/<id>.py` | v1 | – | w pracy, jeden agent na fryzurę |
-| `kreator.<beard_id>` | `zarost/<id>.py` | – | – | po fryzurach |
-| `kreator.okno` | `UI/Components/LookPicker`, `LookPreview`, `CharacterSelect` | – | – | po modelach |
+| Id | Pliki | Ocena | Stan |
+|---|---|---|---|
+| 8 twarzy, 15 fryzur | `rzezba.py`, `malarz.py`, `twarze.py`, `fryzury/` | R01: 100 | w grze i zaimportowane |
+| `kreator.okno` | `UI/Components/LookPicker`, `LookPreview`, `CharacterSelect`, `LookWindow` | R01: 100 | na main (9025dd061), nieobejrzane w Studio |
+| 13 zarostów | `zarost/` | R02: 100 | `face_b_beards.glb` na main, czeka na import |
+| kozia bródka, broda wzdłuż żuchwy | `zarost/` | R03: – | na stronie |
+| 7 ozdób | `detale/` | R03: – | na stronie |
+| 9 malunków | `malunki.py`, `art/zespol/kreator/malunki/` | R03: – | na stronie |
+| miniatury | `atlas.py`, `art/zespol/kreator/atlas/` | – | 3 arkusze gotowe, do wgrania po R03 |
+
+## Po ocenie R03
+1. `eksport.py --only heads,beards` (bez `--skip`; głowy jeszcze raz: UV karku) → `do_importu/` na main, opis w `CO-WGRAC`.
+2. Wgranie 9 malunków i 3 arkuszy (konto właściciela, za jego zgodą) → id w `BodyLooks.paints` i `UiArtSheets`.
+3. `atlas/LookTiles.luau` → `src/shared/Data/LookTiles.luau`.

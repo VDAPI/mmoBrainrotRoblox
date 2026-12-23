@@ -1,7 +1,7 @@
 """Head B for the game (docs/zespol/kreator/KONTRAKT-GLOWA.md): the heads, the hairstyles and the brows with the facial
 hair as three GLBs for Import 3D, their paint inside, and the numbers of Data/HeadB.faces.
 
-    python -I eksport.py --out DIR [--only heads,hair,beards]
+    python -I eksport.py --out DIR [--only heads,hair,beards] [--skip ID,ID]
         -> DIR/face_b_heads.glb, face_b_hair.glb, face_b_beards.glb, DIR/<model>.json (triangles per mesh),
            DIR/headb_faces.luau (the rows of Data/HeadB.faces)
 
@@ -31,8 +31,12 @@ CUT = 0.14  # Data/HeadB.CUT_HEIGHT
 MAX_TRIS = 8500  # the importer thins a mesh past this
 
 
+SKIP = set()  # what the owner has not rated yet
+
+
 def ids(folder):
-    return sorted(f[:-3] for f in os.listdir(os.path.join(HERE, folder)) if f.endswith(".py") and f[0] != "_")
+    names = (f[:-3] for f in os.listdir(os.path.join(HERE, folder)) if f.endswith(".py") and f[0] != "_")
+    return sorted(i for i in names if i not in SKIP)
 
 
 def clip(v, n, uv, faces, z, keep_top):
@@ -191,7 +195,9 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="heads,hair,beards")
+    a.add_argument("--skip", default="")
     o = a.parse_args()
+    SKIP.update(o.skip.split(","))
     os.makedirs(o.out, exist_ok=True)
     faces_luau(o.out)
     for k in o.only.split(","):
