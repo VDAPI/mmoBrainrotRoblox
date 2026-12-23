@@ -27,6 +27,7 @@ local MonsterMove = require(ReplicatedStorage.Shared.Logic.MonsterMove)
 local OctoMotion = require(ReplicatedStorage.Shared.Logic.OctoMotion)
 local OctoPose = require(ReplicatedStorage.Shared.Logic.OctoPose)
 local OctoRigs = require(ReplicatedStorage.Shared.Data.OctoRigs)
+local RigidLimbs = require(ReplicatedStorage.Shared.Logic.RigidLimbs)
 local RigidMotion = require(ReplicatedStorage.Shared.Logic.RigidMotion)
 local RigidRigs = require(ReplicatedStorage.Shared.Data.RigidRigs)
 
@@ -225,6 +226,34 @@ local function chainsOf(model: string, look: Model, primary: BasePart): (RigidMo
 	return chains, byName
 end
 
+-- The trunk, arms, branches and roots of a rooted kind (Data/RigidRigs `limbs`: the rot ent's skeleton) when the look
+-- has all their bones, from the bones' own offsets (never the animated frames).
+local function limbsOf(
+	model: string,
+	primary: BasePart,
+	body: RigidMotion.Body,
+	bones: { [string]: Bone }
+): RigidLimbs.Limbs?
+	local map = RigidRigs.get(model) :: any
+	if not map or not map.limbs then
+		return nil
+	end
+	local function restOf(item: Instance): CFrame
+		if item:IsA("Bone") then
+			return restOf(item.Parent :: Instance) * item.CFrame
+		end
+		return (item :: BasePart).CFrame
+	end
+	return RigidLimbs.build(map.limbs, body.h, function(name: string): ({ number }?, { number }?)
+		local bone = bones[name]
+		if not bone then
+			return nil, nil
+		end
+		local cf = primary.CFrame:ToObjectSpace(restOf(bone))
+		return toMat(cf), { cf.X, cf.Y, cf.Z }
+	end)
+end
+
 -- A rest value kept on the instance the first time (a rig built again over a look it already moved starts clean).
 local function rest(item: Instance, name: string, now: any): any
 	local kept = item:GetAttribute(name)
@@ -396,6 +425,11 @@ function RigidRig.new(look: Model, styleId: string, seed: number, model: string,
 	end
 	local chains, bones = chainsOf(model, look, primary)
 	local body, parts = measure(look, primary)
+	local limbs = limbsOf(model, primary, body, bones)
+	if limbs then
+		chains = chains or {}
+		(chains :: RigidMotion.Chains).limbs = limbs
+	end
 	local octo = legsOf(model, look, primary, body, seed, bones)
 	local mesh: MeshPart? = nil
 	local size = Vector3.one

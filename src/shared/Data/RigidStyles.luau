@@ -992,49 +992,47 @@ local function deathFall(o: { [string]: any }): Action
 	}
 end
 
--- A serpent's death: the head rears, then it sinks onto its side, the tail stills, a fade begins.
-local function deathSink(o: { [string]: any }): Action
+-- A serpent sinks (its coils stay flat on the ground; 2026-12-23: the whole hoop used to roll over and stood on its
+-- edge): the neck jerks back, holds, loses its strength and falls forward over the coils, the head strikes the ground,
+-- lifts once and lies. (Neither is `sided`: the frostWyrm's neck leans one way at rest, and thrown to the other side
+-- its head ends under the ground.)
+local function deathSink(_o: { [string]: any }): Action
+	local lie: Pose = { nP = deg(172), nY = deg(23), hP = deg(68), calmTail = 1 }
 	return {
-		strike = 0.12,
-		follow = 0.35,
-		recover = 0.33,
+		strike = 0.14,
+		follow = 0.7,
+		recover = 0.6,
 		hold = true,
-		sided = true,
 		keys = {
-			key("S", 1, "out", { rear = deg(10), y = 0.02, nP = -deg(20) }),
-			key("F", 1, "inout", { tip = deg(40), y = -0.02, nP = deg(40), calmTail = 1, ground = 1 }),
-			key(
-				"R",
-				1,
-				"inout",
-				{ tip = o.tip or deg(80), nP = deg(60), calmTail = 1, ground = 1, settle = 1, alpha = 0.3 }
-			),
+			key("S", 1, "out", { nP = -deg(34), hP = deg(4), calmTail = 0.3 }),
+			key("F", 0.25, "inout", { nP = -deg(24), nY = deg(8), calmTail = 0.6 }),
+			key("F", 0.5, "in", { nP = deg(40), nY = deg(14), hP = -deg(6), calmTail = 0.8 }),
+			key("F", 1, "in", lie),
+			key("R", 0.25, "out", from(lie, { nP = deg(160), hP = deg(66) })),
+			key("R", 0.5, "in", lie),
+			key("R", 1, "inout", lie),
 		},
 	}
 end
 
--- A serpent's death throes: it rears, thrashes from side to side (the tail curling), flops onto its side, stills.
-local function deathWrithe(o: { [string]: any }): Action
-	local tip = o.tip or deg(70)
+-- A serpent's death throes: it rears, the neck lashes from side to side (the tail curling), drops aslant over the
+-- coils onto the ground, stills.
+local function deathWrithe(_o: { [string]: any }): Action
+	local lie: Pose = { nP = deg(172), nY = deg(30), hP = deg(68), calmTail = 1 }
 	return {
-		strike = 0.12,
-		follow = 0.5,
-		recover = 0.35,
+		strike = 0.14,
+		follow = 1,
+		recover = 0.55,
 		hold = true,
-		sided = true,
 		keys = {
-			key("S", 1, "out", { rear = deg(14), y = 0.03, nP = -deg(25), tC = deg(20) }),
-			key("F", 0.25, "inout", { rear = deg(8), wig = deg(18), tC = deg(30), nY = deg(20) }),
-			key("F", 0.5, "inout", { rear = deg(5), wig = -deg(14), tC = -deg(20), nY = -deg(15) }),
-			key("F", 0.75, "inout", { rear = deg(3), wig = deg(9), tC = deg(15), nY = deg(10), calmTail = 0.5 }),
-			key("F", 1, "in", { wig = deg(3), tip = tip, nP = deg(50), calmTail = 1, ground = 1, settle = 1 }),
-			key("R", 0.3, "out", { wig = deg(3), tip = tip - deg(6), nP = deg(45), calmTail = 1, ground = 1 }),
-			key(
-				"R",
-				1,
-				"inout",
-				{ wig = deg(3), tip = tip, nP = deg(55), calmTail = 1, ground = 1, settle = 1, alpha = 0.25 }
-			),
+			key("S", 1, "out", { nP = -deg(40), tC = deg(20) }),
+			key("F", 0.22, "inout", { nP = deg(24), nY = -deg(36), tC = deg(30) }),
+			key("F", 0.42, "inout", { nP = -deg(22), nY = deg(34), tC = -deg(16) }),
+			key("F", 0.62, "inout", { nP = deg(28), nY = -deg(16), tC = deg(8), calmTail = 0.5 }),
+			key("F", 1, "in", lie),
+			key("R", 0.3, "out", from(lie, { nP = deg(161), hP = deg(66) })),
+			key("R", 0.55, "in", lie),
+			key("R", 1, "inout", lie),
 		},
 	}
 end

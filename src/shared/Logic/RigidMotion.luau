@@ -22,11 +22,14 @@
 --    (Logic/LegFold) and says how much of it it really draws (`input.fold`); the body's contacts and its lowest point
 --    then come from the folded mesh's box (`body.folds`), so the body sinks as far as the legs stop holding it up and
 --    topples over its own flank, and the squash that stood in for the legs fades out.
+-- 8. a rooted kind with a skeleton (the rot ent: `limbs` in its map and its style, 2026-12-23): Logic/RigidLimbs turns
+--    the trunk, the arms, the branches and the stepping roots over the body's pose.
 -- Pure: client/Anim/RigidRig writes the motor, the mesh and the bones; AnimLab evaluates it at a fixed time. The
 -- functions the game calls have the names of Logic/QuadMotion's (step, pick, death, side, length, mirror).
 
 local MotionTimeline = require("./MotionTimeline")
 local NpcPose = require("./NpcPose")
+local RigidLimbs = require("./RigidLimbs")
 local RigidStyles = require("../Data/RigidStyles")
 
 local RigidMotion = {}
@@ -54,7 +57,7 @@ export type Body = {
 export type Fold = { h: number, lift: number, B: number, W: number, x0: number, z0: number }
 -- A bone chain of a rigid kind with bones (Data/RigidRigs): its bones' rest rotations in the look's frame.
 export type Chain = { names: { string }, rest: { Mat } }
-export type Chains = { tail: Chain?, coil: Chain?, neck: Chain?, head: Chain? }
+export type Chains = { tail: Chain?, coil: Chain?, neck: Chain?, head: Chain?, limbs: RigidLimbs.Limbs? }
 
 export type ActionRun = { name: string, start: number, hit: number, reach: Vec?, mirror: boolean? }
 -- A flight the rig read from the Dash* attributes: the body's offset from the root now (root space, studs) and the
@@ -124,6 +127,8 @@ export type Instance = {
 	lockZ: number,
 	lockD: number,
 	chains: Chains?,
+	cycles: number, -- gait cycles per second this frame (Logic/RigidLimbs steps the roots by it)
+	limbFrame: RigidLimbs.Frame?,
 	-- the pose of the last frame and the one a cut-short action blends from
 	lastC: Controls,
 	lastT: Vec,
@@ -145,6 +150,9 @@ local hash01 = NpcPose.hash01
 -- Keys mirrored on a mirrored run (the other side) and turned to the death side.
 local MIRRORED: { [string]: boolean } =
 	{ x = true, roll = true, yaw = true, wig = true, tip = true, nY = true, spin = true, lean = true, tC = true }
+for _, key in { "tR", "tY", "cR", "cY", "dU", "dS", "dP", "dE", "dF" } do
+	MIRRORED[key] = true -- the limbs' (Logic/RigidLimbs)
+end
 -- How long the flinch rises, holds and falls (s; §1.5), the action's fades.
 local FLINCH_IN, FLINCH_HOLD, FLINCH_OUT = 0.05, 0.03, 0.25
 local ACTION_IN, CHARGED_IN, ACTION_OUT = 0.08, 0.12, 0.18
@@ -232,6 +240,8 @@ function RigidMotion.new(body: Body, styleId: string, seed: number, chains: Chai
 		lockZ = -1,
 		lockD = 0,
 		chains = chains,
+		cycles = 0,
+		limbFrame = nil,
 		lastC = {},
 		lastT = { 0, 0, 0 },
 		fromC = {},
@@ -470,6 +480,7 @@ local function locomotion(inst: Instance, input: Input, dt: number, t: number)
 	end
 	stride = math.max(stride, if cap > 0 then ground / cap else 0, 0.05) * inst.rate
 	inst.stride = stride
+	inst.cycles = ground / stride
 	if hz > 0 then
 		-- a flutter beats in time, a little faster when it flies
 		inst.phase = (inst.phase + dt * hz * (1 + 0.25 * inst.move) / inst.rate) % 1
@@ -837,6 +848,7 @@ function RigidMotion.step(inst: Instance, input: Input): Posed
 	local snap = input.snap == true
 	-- 1. locomotion
 	locomotion(inst, input, dt, now)
+	local limbSpec = (style :: any).limbs :: RigidLimbs.Spec?
 	local spec = style.bones
 	if inst.chains and spec then
 		-- the bones slither: the whole body only follows a little
@@ -1122,6 +1134,15 @@ function RigidMotion.step(inst: Instance, input: Input): Posed
 			end
 			add(c, "y", fl.drop * e)
 			add(c, "sq", fl.squash * e)
+			if inst.chains and inst.chains.limbs and limbSpec then
+				-- the trunk gives to the blow
+				local give = limbSpec.flinch * e
+				if side == "front" or side == "back" then
+					add(c, "tP", if side == "front" then -give else give)
+				else
+					add(c, "tR", if side == "left" then give else -give)
+				end
+			end
 		end
 	end
 	local stunTarget = if input.stun then 1 else 0
@@ -1150,6 +1171,33 @@ function RigidMotion.step(inst: Instance, input: Input): Posed
 	bonesLayer(inst, c, now, dt)
 	local posed = solve(inst, c, tx, ty, tz, input.squash == true and body.squash, input.fold or 0)
 	posed.acting = actionW > 0.01
+	-- 6. the limbs of a rooted kind over that pose
+	local limbs = inst.chains and inst.chains.limbs
+	local bones = posed.bones
+	if limbs and limbSpec and bones then
+		local f: RigidLimbs.Frame = inst.limbFrame
+			or {
+				now = now,
+				dt = dt,
+				snap = snap,
+				phase = 0,
+				rate = 0,
+				v = 0,
+				yawRate = 0,
+				move = 0,
+				acting = 0,
+				stun = 0,
+				weights = inst.weights,
+				seed = inst.seed,
+				m = posed.m,
+				bones = bones,
+			}
+		inst.limbFrame = f
+		f.now, f.dt, f.snap = now, dt, snap
+		f.phase, f.rate, f.v, f.yawRate = inst.phase, inst.cycles, inst.v, input.yawRate
+		f.move, f.acting, f.stun = inst.move, actionW, inst.stunW * (1 - actionW)
+		RigidLimbs.step(limbs, limbSpec, c, f)
+	end
 	return posed
 end
 
