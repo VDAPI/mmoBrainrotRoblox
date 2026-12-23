@@ -8,6 +8,9 @@
 - `"lod": "fine"`: `icicles_*`, `floe_01/03`, `shards`, `tracks`, `bones`, `furbed`, `bankdrift`, `ground_*`.
 - Po zmianie terenu: eksport (`caveview.luau`) → `ground.py` → `build.py ground_lake,ground_brook,ground_pond,ground_path` → `place.py` → `cavespots.py --check`.
 - **Normalne**: modele z `field.py` mają własne normalne w GLB (gładkie przejście przez granicę dwóch kolorów). Przy imporcie ich nie przeliczać.
+- **Poprawki po ocenie (v02)**: `needles`: liny wchodzą prosto na haki (bez zwojów), prawa ma ok. 2 st. zwisu i drugi hak pod gniazdem, wolne końce postrzępione;
+  sople trójkami tylko pod wałkami śniegu na krawędziach czap (`eaves` w `build.py`); jaja w dwóch wyższych gniazdach o 1,3 i 1,1 st. wyżej, nic nie przebija wieńca.
+  `mammoth`: nasada bliższego ciosu ok. 2 st. w głowie, zakryta 4 kosmykami. Stan: 449 siatek, 59 883 unikalne trójkąty, `cavespots.py --check` 0 złych.
 
 ## Lód w grze (materiał, kolor, przezroczystość)
 Cały lód jest **nieprzezroczysty** (Transparency 0): nic nie kosztuje dodatkowo.

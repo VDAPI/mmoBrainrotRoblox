@@ -467,17 +467,27 @@ def icehole():
 
 
 # ------------------------------------------------------------------------------------------------ the Harpies' Chimney
-def nest(M, R, seed, eggs=3):
+def nest(M, R, seed, eggs=3, lift=0):
     q = random.Random(seed)
     for k in range(int(7.4 * R ** .8)):
         a = k * 2.4 + q.uniform(-.3, .3); r = R * q.uniform(.78, 1.05); z = q.uniform(0, R * .42); L = R * q.uniform(.42, .85); t = a + pi / 2 + q.uniform(-.5, .5); c = Vector((math.cos(a) * r, math.sin(a) * r, z)); d = Vector((math.cos(t), math.sin(t), q.uniform(-.25, .35)))
         tube('wood' if k % 3 else 'wood_d', [c - d * L, c + d * L * .2 + Vector((0, 0, .1 * R)), c + d * L], [.24, .22, .04], 3, False, M, False)
     lathe('wood_d', [(R * .95, -.1 * R), (R * .98, .18 * R), (R * .6, .2 * R), (.1, .06 * R)], 9, M)
     for k in range(eggs):
-        a = 2 * pi * k / max(1, eggs) + .6; ball('egg', (math.cos(a) * R * .3, math.sin(a) * R * .3, R * .3), (R * .2, R * .2, R * .28), 8, 5, M)
+        a = 2 * pi * k / max(1, eggs) + .6; ball('egg', (math.cos(a) * R * .3, math.sin(a) * R * .3, R * .3 + lift), (R * .2, R * .2, R * .28), 8, 5, M)
     for k in range(int(R * 2)):
         a = q.uniform(0, 6.3); p = Vector((math.cos(a) * R, math.sin(a) * R, R * .25)); d = Vector((math.cos(a), math.sin(a), q.uniform(-.2, .9))).normalized(); e = Vector((-math.sin(a), math.cos(a), 0)) * R * .1; L = R * q.uniform(.32, .55); m = 'feather' if k % 2 else 'feather_l'
         add(m, [p, p + d * L * .5 + e, p + d * L, p + d * L * .5 - e], [(0, 1, 2, 3), (3, 2, 1, 0)], False, M)
+
+
+def eaves(F, P, T):
+    """a soft roll of snow along the front rim P of a cap, icicles at T (0..1 along it) with their roots in the roll, close to the rock"""
+    P = [Vector(p) for p in P]; k = len(P) - 1; d = P[-1] - P[0]; o = Vector((d.y, -d.x, 0)).normalized(); tube('snow', [p + o * (.3 if 0 < i < k else -.05) for i, p in enumerate(P)], [.2] + [.46] * (k - 1) + [.2], 5)
+    for t, L in T:
+        i = min(k - 1, int(t * k)); p = P[i].lerp(P[i + 1], t * k - i) + o * .42 + Vector((0, 0, -.2))
+        while L > 1 and F.val([p - Vector((0, 0, L))])[0] < -.2:
+            L -= .2
+        icicle(p, L, .27, 'ice', 3 if L < 2.4 else 4, (0, 0), 'ice_l')
 
 
 def needles():
@@ -498,17 +508,19 @@ def needles():
         for j in range(3):  # clefts down its face
             a = -pi / 2 + (j - 1) * .8 + q.uniform(-.2, .2); rr = r0 * .86; F.tube('rock', [(x + math.cos(a) * rr, y + math.sin(a) * rr, -8 + j * 3), (x + math.cos(a + .15) * rr * .86, y + math.sin(a + .15) * rr * .86, h * .3), (x + math.cos(a) * r1 * 1.05, y + math.sin(a) * r1 * 1.05, h * .8)], [.2, .55, .2], .25, cut=True)
         H.append((x, y, h))
-    for x, y, z in ((-1.4, -3.6, 9.4), (4.6, -3.4, 5), (-9.6, -3.8, 2.4), (-13, -2.6, 5.6), (9.4, -5.6, -3)):
-        for i in range(3):
-            F.hang.append(((x + i * .9 - .9, y + .4, z), q.uniform(1.4, 4.2), .36, (0, 0)))
     body(F, 1850, lambda x, y, z: (z > -13) & (y < 9))
+    for P, T in ((((-14.8, -2.3, 5.2), (-12.6, -4.2, 4.7), (-11.0, -4.1, 4.5)), ((.3, 1.5), (.52, 2.9), (.8, 2.1))), (((-4.2, 2.4, 8.1), (-2.7, .4, 7.9), (-1.3, -.3, 8.2)), ((.36, 2.2), (.6, 3.4), (.84, 1.7))),
+                 (((7.4, -6.5, 3.1), (9.0, -7.6, 3.1), (9.9, -7.6, 3.4), (11, -6.3, 3.2)), ((.26, 1.8), (.42, 3.4), (.62, 2.4)))):
+        eaves(F, P, T)
     for (x, y, z), R, s in zip(H, (6.0, 4.8, 4.2), (1, 2, 3)):
-        nest(at(x, y, z + .5, rz=s * 40), R, s, 3 if s < 3 else 2)
-    for a, b, c, d in (((-1.6, -.8, 14.6), (-5.4, -4.6, 8.0), (-8.0, -4.4, 8.6), (-10.4, -3.2, 11.0)), ((5.4, 0, 13.4), (8.4, -4.2, 1.4), (9.4, -6.4, -5), (8.6, -7.4, -10.6))):  # the climbers' ropes: slack, each on its iron hook
-        tube('rope', spline([a, b, c, d], 3), .17, 4); H_ = Vector(a); tube('iron', [H_ + Vector((0, 1.4, .1)), H_ + Vector((0, -.4, 0)), H_ + Vector((0, -.6, .5))], [.2, .2, .1], 4)
-        for k in range(2):
-            tube('rope', [H_ + Vector((math.cos(t) * .5, -.45, -.4 + math.sin(t) * .55 - k * .16)) for t in (0, 1.3, 2.6, 3.9, 5.2, 6.3)], .13, 3, caps=False)
-    tube('iron', [Vector((-10.4, -2.0, 11.2)), Vector((-10.4, -3.5, 11.0))], .2, 4)
+        nest(at(x, y, z + .5, rz=s * 40), R, s, 3 if s < 3 else 2, R * .2 if s < 3 else 0)
+    # the climbers' ropes: slack, straight onto the iron hooks, their loose ends frayed
+    for P in (((-1.6, -.8, 14.6), (-5.4, -4.6, 8.0), (-8.0, -4.4, 8.6), (-10.4, -3.2, 11.0), (-10.6, -3.9, 8.6)), ((5.4, 0, 13.4), (4.9, -3.4, 6.0), (6.8, -6.9, 2.0), (6.85, -7.5, .2))):
+        W = spline(P, 4); W = W[:-4] + W[-1:]; tube('rope', W, .17, 4); e = W[-1]
+        for k in range(3):
+            a = 2.1 * k + .4; tube('rope', [e + Vector((0, 0, .15)), e + Vector((math.cos(a) * .3, math.sin(a) * .3, -.75 - .2 * k))], [.12, .02], 3, caps=False)
+        for h in (P[0], P[-2]):
+            h = Vector(h); tube('iron', [h + Vector((0, 2.0, .1)), h + Vector((0, -.4, 0)), h + Vector((0, -.6, .5))], [.2, .2, .1], 4)
 
 
 def crag():
@@ -641,8 +653,10 @@ def mammoth():
         x = -10.8 + k * 1.35; z = surf(F, x, y=.4)
         if z:
             lock('mam_d' if k % 3 else 'mam_l', (x, .3, z - .5), (1, 0, .3 - k * .03), q.uniform(1.6, 2.8), .55, .6)
-    for s, P in ((-1, [(-11.6, -1.0, 13.0), (-12.8, -2.4, 9.4), (-15.6, -3.8, 6.6), (-19.2, -4.0, 6.8), (-21.0, -3.0, 10.0), (-20.0, -1.8, 13.4)]), (1, [(-11.8, 1.6, 13.2), (-13.8, 2.4, 9.8), (-16.8, 2.0, 8.2), (-19.0, .8, 10.2), (-18.6, -.2, 13.2)])):
+    for s, P in ((-1, [(-11.0, .2, 14.4), (-12.8, -2.4, 9.4), (-15.6, -3.8, 6.6), (-19.2, -4.0, 6.8), (-21.0, -3.0, 10.0), (-20.0, -1.8, 13.4)]), (1, [(-11.8, 1.6, 13.2), (-13.8, 2.4, 9.8), (-16.8, 2.0, 8.2), (-19.0, .8, 10.2), (-18.6, -.2, 13.2)])):
         tuskcurve(P, .98 if s < 0 else .85)
+    for x, z, L, w, m in ((-12.9, 13.9, 2.6, .55, 'mam_d'), (-12.2, 14.3, 3.0, .62, 'mam'), (-11.5, 14.1, 2.7, .6, 'mam_d'), (-10.9, 13.6, 2.4, .5, 'mam')):  # the hair of the cheek over the root of the near tusk
+        lock(m, (x, (fr(x, z) or -1.2) - .02, z), (-.12, -.42, -1), L, w, .3)
     trapper(14.8, -3.4, .9, 7.2, 0); trapper(18.4, -4.6, .9, 7.6, 1); trapper(21.2, -2.8, .9, 8.2, 2)
     # the ice round it: thick rolls over the hollow, jambs, lumps frozen over its feet and its rump
     F = Field((-34, -10, -5), (34, 8, 39), .65, 9); N = 11; P = [(-24.4 * math.cos(pi * k / N) * (1 + .05 * math.sin(k * 2.3)), 1.4 + .8 * math.sin(k * 1.9), -2 + 34 * math.sin(pi * k / N) ** .62) for k in range(N + 1)]
