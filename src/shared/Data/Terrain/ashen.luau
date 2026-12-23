@@ -75,7 +75,7 @@ local flats: { Types.Flat } = {
 	site("robbedWagons", 12, 12),
 	site("pyramid", 44, 22),
 	-- R11: the desert tombs' model, in the open world only (Data/WorldModels desert_tombs; the frozen heights stay)
-	{ x = 450, z = 178, r = 76, blend = 20, layout = "open" },
+	{ x = 480, z = 163, r = 110, blend = 18, layout = "open" },
 	-- R11: the lava forge's model on the Fire Vein (Data/WorldModels lava_forge; the river cut after it, open over the
 	-- model's channel by its hole)
 	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
@@ -425,7 +425,7 @@ local shape: Types.Shape = {
 	patches = {
 		{ x = 0, z = 600, r = 24, material = "Cobblestone" }, -- the old square (its frozen paint, as its flat)
 		{ x = sites.pyramid.x, z = sites.pyramid.z, r = 40, material = "Pavement" },
-		{ x = sites.courtyardWest.x, z = sites.courtyardWest.z, r = 18, material = "Pavement" },
+		{ x = 450, z = 178, r = 18, material = "Pavement" }, -- the old west courtyard (its frozen paint)
 		{ x = sites.courtyardEast.x, z = sites.courtyardEast.z, r = 17, material = "Pavement" },
 		-- sand blown into the burnt town from the dunes
 		{ x = 236, z = 700, r = 46, material = "Sand" },

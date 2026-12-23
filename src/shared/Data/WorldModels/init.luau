@@ -1005,10 +1005,13 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "desert_tombs",
+	-- 2026-12-23 (owner: no room in the places): enlarged, and moved off the dunes' road and the rock tombs; the area's Elite
+	-- II (Data/Areas/ashen ashen_sunkengrave) lies on the open ground north of the avenue
+	scale = 1.48,
 	model = "world_desert_tombs_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = 450, z = 178 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
+	at = { x = 480, z = 163 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
 	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
@@ -1016,7 +1019,8 @@ table.insert(PLACEMENTS, {
 	},
 	pads = { { x = 0, y = -5, rIn = 62, rOut = 76, h = 0, material = "Ground" } },
 	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
-	holes = { { x = 0, y = -41, rx = 11.6, ry = 31, depth = 3.2, rect = true } },
+	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp)
+	holes = { { x = 0, y = -40, rx = 11.6, ry = 30, depth = 3.2, rect = true } },
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
@@ -1024,7 +1028,8 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_tombs",
 		kind = "desertMummy",
-		plaza = { { 0, 0, 9 } }, -- the forecourt before the great tomb's steps
+		plaza = { { 0, 0, 13.4 } }, -- the forecourt before the great tomb's steps
+		elite = { x = 46.5, y = -20.3, r = 16, variant = "elite2" },
 		gate = { 0, -40 }, -- down the avenue (the sentinels' fallen pieces in its middle are jumped over)
 		door = { 0, -80 }, -- out of the ramp's mouth between the obelisks
 	},

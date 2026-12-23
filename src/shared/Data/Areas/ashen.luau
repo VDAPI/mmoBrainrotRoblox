@@ -82,8 +82,8 @@ local SITES: { [string]: Site } = {
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
 	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
-	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east)
-	courtyardWest = { x = 450, z = 178, rot = 90 },
+	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east; 2026-12-23: enlarged, 450, 178 before)
+	courtyardWest = { x = 480, z = 163, rot = 90 },
 	courtyardEast = { x = 724, z = 214, rot = 0 }, -- sunken courtyard with altars
 	rockTombs = { x = 520, z = 286, rot = 0 }, -- tombs carved in the scarp under the dunes
 	-- 2026-12-23 (prepared): Gniazda Skorpionów (Data/WorldModels scorpion_nests), the way in to the north
@@ -338,7 +338,7 @@ local data: Types.MapAreas = {
 		-- prepared: basilisk_lair
 		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
 		at("pyramid", 56),
-		at("courtyardWest", 92), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
+		at("courtyardWest", 134), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
 		at("lavaBridge", 97), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
 		at("rockTombs", 30),
@@ -465,7 +465,8 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_tombs",
 			lv = { 66, 70 },
 			kinds = { "desertMummy", "basilisk" },
-			rect = { 340, 40, 780, 280 },
+			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
+			rect = { 340, -76, 780, 280 },
 			groups = 5,
 			arrive = { x = 346, z = 185 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.pyramid.x, z = SITES.pyramid.z },
@@ -507,14 +508,12 @@ local data: Types.MapAreas = {
 			nodes = { "vein_mithril", "vein_silver", "bush_firebloom" },
 			theme = "bonepit",
 		}),
-		{
-			id = "ashen_sunkengrave", -- a fallen-in grave west of the pyramid
+		-- a fallen-in grave west of the pyramid (2026-12-23: moved into the desert tombs' model, its circle is the model's;
+		-- 546, 112 before)
+		WorldModels.hideout("ashen", "desert_tombs", {
+			id = "ashen_sunkengrave",
 			nameKey = "lair.ashen_sunkengrave.name",
 			area = "ashen_tombs",
-			-- (R11: 26 studs north of where it was, out of the desert tombs' circle, Data/WorldModels desert_tombs)
-			x = 546,
-			z = 112,
-			r = 22,
 			rot = 275,
 			lv = { 67, 69 },
 			elite2 = "desertMummy",
@@ -522,7 +521,7 @@ local data: Types.MapAreas = {
 			guardGroups = 3,
 			nodes = { "vein_mithril", "bush_firebloom" },
 			theme = "bonepit",
-		},
+		}),
 	},
 }
 
