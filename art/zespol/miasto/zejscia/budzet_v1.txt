@@ -1,0 +1,5 @@
+v1_schody: 3347 tris (limit 3500), 11 meshes, box x -7.970..7.970 y -2.610..29.250 z -1.500..15.310
+v1_balustrada_krolewska: 350 tris (limit 350), 5 meshes, box x -5.000..5.000 y -0.750..0.750 z -1.182..3.682
+v1_balustrada_zachodnia: 350 tris (limit 350), 5 meshes, box x -5.000..5.000 y -0.750..0.750 z -1.400..3.900
+v1_slup: 193 tris (limit 400), 6 meshes, box x -0.900..0.900 y -0.900..0.900 z -0.600..6.310
+v1_nawierzchnia: 395 tris (limit 500), 6 meshes, box x -9.000..9.000 y -5.500..5.500 z -0.400..0.000
