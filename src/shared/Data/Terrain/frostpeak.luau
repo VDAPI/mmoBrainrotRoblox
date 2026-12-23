@@ -63,6 +63,8 @@ local flats: { Types.Flat } = {
 	site("yetiDen", 92, 14),
 	site("yetiBoulders", 12, 10),
 	site("climbersCamp", 14, 10),
+	-- 2026-12-23: the ground under the enlarged Harpies' Rocks, out of the slope east of them and off the tarn's shore
+	{ x = -420, z = 498, r = 88, blend = 22, y = 1.7 },
 	site("thrones", 28, 18),
 	site("boulderField", 16, 16),
 	site("mammothGraveyard", 138, 16), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
@@ -79,6 +81,7 @@ end
 
 -- Harpy Rocks: a forest of spires round the tarn (the Queen's Spire first). R09: the spire south of the tarn
 -- (-460, 540) gave way to the Harpies' Rocks model (Data/WorldModels harpy_rocks: its own spires and plateau).
+-- 2026-12-23: the one east of them 54 studs further, off the enlarged rocks.
 local spires: { Types.Spire } = {
 	{ x = -420, z = 650, r = 20, h = 62, lean = 250, asym = 0.25, cap = "Snow" },
 	{ x = -656, z = 500, r = 12, h = 30, lean = 30, asym = 0.2, cap = "Snow" },
@@ -87,7 +90,7 @@ local spires: { Types.Spire } = {
 	{ x = -520, z = 724, r = 13, h = 42, lean = 200, asym = 0.25, cap = "Snow" },
 	{ x = -356, z = 726, r = 14, h = 46, lean = 160, asym = 0.3, cap = "Snow" },
 	{ x = -300, z = 600, r = 12, h = 34, lean = 330, asym = 0.2, cap = "Snow" },
-	{ x = -372, z = 500, r = 10, h = 26, lean = 60, asym = 0.2, cap = "Snow" },
+	{ x = -318, z = 500, r = 10, h = 26, lean = 60, asym = 0.2, cap = "Snow" },
 	{ x = -250, z = 690, r = 12, h = 38, lean = 220, asym = 0.25, cap = "Snow" },
 	{ x = -740, z = 712, r = 12, h = 44, lean = 90, asym = 0.25, cap = "Snow" },
 	{ x = -440, z = 760, r = 11, h = 32, lean = 10, asym = 0.2, cap = "Snow" },

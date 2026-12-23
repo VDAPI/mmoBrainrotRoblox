@@ -1361,12 +1361,13 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		end
 		for id, q in { harpy_rocks = { 21, 14, 14.6 }, wyvern_crags = { -23, 14, 16 } } do
 			local geo = byId[id].geo
+			local s = byId[id].place.scale or 1 -- (the points are the art's)
 			-- towards the plateau (its middle at x 0) and either side along its edge
 			for along = 0, 6 do
 				for side = -4, 2 do
 					local bx = q[1] - math.sign(q[1]) * along
-					local top = topAt(geo, bx, q[2] + side)
-					expect(`{id} {bx} {side} {top > q[3] - 2.2}`).toBe(`{id} {bx} {side} true`)
+					local top = topAt(geo, bx * s, (q[2] + side) * s)
+					expect(`{id} {bx} {side} {top > q[3] * s - 2.2}`).toBe(`{id} {bx} {side} true`)
 				end
 			end
 		end
@@ -1374,6 +1375,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 
 	it("let players climb the harpies' ramp from the plaza to the plateau", function()
 		local rocks = byId.harpy_rocks
+		local s = rocks.place.scale or 1 -- (the heights below are the art's)
 		local ramps = {}
 		for _, c in rocks.geo.collide do
 			if c.kind == "ramp" then
@@ -1383,11 +1385,15 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		expect(#ramps).toBe(6)
 		local plateau = 0
 		for _, c in rocks.geo.collide do
-			if c.kind == "box" and math.abs((c.x[1] + c.x[2]) / 2) < 10 and math.abs((c.y[1] + c.y[2]) / 2 - 8) < 4 then
+			if
+				c.kind == "box"
+				and math.abs((c.x[1] + c.x[2]) / 2) < 10 * s
+				and math.abs((c.y[1] + c.y[2]) / 2 - 8 * s) < 4 * s
+			then
 				plateau = math.max(plateau, c.z[2])
 			end
 		end
-		expect(plateau > 13.5 and plateau < 15.5).toBe(true)
+		expect(plateau > 13.5 * s and plateau < 15.5 * s).toBe(true)
 		local lo, hi = math.huge, -math.huge
 		for _, c in ramps do
 			local run = math.abs(c.y[2] - c.y[1])
@@ -1413,15 +1419,16 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			end
 		end
 		expect(lo).toBe(0)
-		expect(math.abs(hi - 14.6) < 0.2).toBe(true)
+		expect(math.abs(hi - 14.6 * s) < 0.2 * s).toBe(true)
 	end)
 
 	it("keep the camp groups in the open plazas and every group out of the haven", function()
-		-- the plazas: the ruins' courtyard, the oasis's south field, the rocks' plaza A (WPISY)
-		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 5, -42 }, harpy_rocks = { 0, -38 } } do
+		-- the plazas: the ruins' courtyard, the oasis's south field, the rocks' plaza A (WPISY; 2026-12-23: its west
+		-- side, an Elite on the east)
+		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 5, -42 }, harpy_rocks = { -7.5, -37.4 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true
@@ -1707,7 +1714,7 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 		for id, q in { smuggler_wreck = { 30, -36 }, crab_cove = { -38, -20 }, wyvern_crags = { 8, -40 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true

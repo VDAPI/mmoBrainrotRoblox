@@ -684,10 +684,13 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "harpy_rocks",
+		-- 2026-12-23 (owner: no room in the places): the plaza under the rock large enough for the harpies and, on its
+		-- other side, an Elite
+		scale = 1.3,
 		model = "world_harpy_rocks_01",
 		map = "frostpeak",
 		role = "camp",
-		at = { x = -460, z = 510 }, -- south of the Harpy Tarn, where the spire forest opens
+		at = { x = -434, z = 502 }, -- south of the Harpy Tarn, where the spire forest opens
 		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
 		ground = { samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } }, sink = 0.3 },
 		-- the plaza at the foot levelled
@@ -699,9 +702,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "frostpeak_harpyrocks",
 			kind = "peakHarpy",
-			plaza = { { 0, -38, 14 } },
+			plaza = { { -7.5, -37.4, 18.5 } },
 			gate = { 0, -58 },
 			door = { 0, -70 },
+			elite = { x = 25, y = -35, r = 14.3, variant = "elite" },
 		},
 	},
 	{

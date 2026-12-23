@@ -265,6 +265,9 @@ Goblinów (Łąki), Wioska Trolli (Trolle Bagno, na palach, kładka do grobli od
 i kręgiem rytualnym, Bór), Obóz Orków (płaskowyż obozu wojennego nad Krwawym Kręgiem, Pustkowia). Grupa obozu stoi
 na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), liczby grup bez zmian; totem goblinów
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
+**Skały Harpii, 2026-12-23:** powiększone 1,3 raza (`scale`), środek (−434, 502): harpie w kole 24 na zachodzie placu,
+Elita (Szczytowa Harpia) w kole 18 na wschodzie; teren pod skałami wyrównany, iglica (−372, 500) stoi 54 study dalej na
+wschód. Opis: `WIEKSZE-MIEJSCA.md`.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
 sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia

@@ -40,7 +40,7 @@ local SITES: { [string]: Site } = {
 	tarn = { x = -560, z = 612, rot = 0 }, -- the frozen Harpy Tarn with its ice hole (fishing)
 	harpyQueen = { x = -420, z = 650, rot = 270 }, -- the Queen's Spire with the great nest
 	-- R09: the Harpies' Rocks (Data/WorldModels harpy_rocks): the plateau, the ramp and the spires, the plaza north
-	harpyRocks = { x = -460, z = 510, rot = 180 },
+	harpyRocks = { x = -434, z = 502, rot = 180 },
 	climbersCamp = { x = -470, z = 604, rot = 250 }, -- the fallen climbers' camp at its foot
 	-- Giants' Pass
 	giantsGate = { x = 94, z = -14, rot = 90 }, -- two seated colossi on the spurs by the road
@@ -273,7 +273,7 @@ local data: Types.MapAreas = {
 		at("avalanche", 30),
 		at("yetiBoulders", 16),
 		at("harpyQueen", 34),
-		at("harpyRocks", 96), -- R09: the rock's plateau, ramp and spires
+		at("harpyRocks", 124), -- R09: the rock's plateau, ramp and spires
 		at("trapperLodge", 72), -- R10: the trappers' camp, a safe place (Data/WorldModels trapper_camp)
 		at("climbersCamp", 22),
 		at("giantsGate", 36),

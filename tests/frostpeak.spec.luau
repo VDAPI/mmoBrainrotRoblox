@@ -1027,7 +1027,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- groups 3680 / -628 before)
 		-- (2026-12-23, bigger places: the Crystal Heart 1.24 times the size, an Elite on its ice: nodes -5610 / 3024,
 		-- groups 3680 / -628 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5610, 3024, 3414, -649
+		-- (2026-12-23, bigger places: the Harpies' Rocks 1.3 times the size, an Elite on their plaza, a flat under them: nodes -5610 / 3024,
+		-- groups 3414 / -649 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6113, 3287, 3414, -649
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1350,7 +1352,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- 2026-12-23, bigger places: four fewer in the graveyard's circle: three erratic boulders, a rock
 			-- 2026-12-23, bigger places: two tree tiles and a run of snow poles fewer in the wolves' circle
 			-- 2026-12-23, bigger places: a tree tile fewer in the Crystal Heart's circle
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1)
+			-- 2026-12-23, bigger places: a tree tile and a run of snow poles fewer in the harpies' circle
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)
