@@ -17,6 +17,9 @@ local TownModels = require(script.Parent.TownModels)
 
 local CaveModels = {}
 
+-- Placements with a `sign` (attribute Sign): the server's Entities/HallSign finds them near a point of the fight.
+CaveModels.SIGN_TAG = "HallSign"
+
 -- Do the map's models stand here (all of its packs imported, the kit on)?
 function CaveModels.on(mapId: string): boolean
 	local map = Logic.get(mapId)
@@ -113,6 +116,11 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		local id = `CaveModel_{i}`
 		local model = Instance.new("Model")
 		model.Name = place.model
+		if place.sign then
+			model:SetAttribute("Sign", place.sign)
+			model:SetAttribute("At", origin + Vector3.new(place.p[1], place.p[2], place.p[3]))
+			CollectionService:AddTag(model, CaveModels.SIGN_TAG)
+		end
 		local data = Logic.model(place.model)
 		local turn = CFrame.Angles(0, math.rad(Logic.yaw(place)), 0)
 		local function at(p: { number }): CFrame
@@ -149,8 +157,14 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		local lights = {}
 		for _, l in (place.lights or {}) :: { any } do
 			-- TownModels.lights scales nothing: the point goes in scaled
-			local p = { l.p[1] * place.s[1], l.p[2] * place.s[2], l.p[3] * place.s[3] }
-			table.insert(lights, { p = p, color = l.color, range = l.range, brightness = l.brightness })
+			local light = table.clone(l)
+			for _, key in { "p", "to" } do
+				local p = l[key]
+				if p then
+					light[key] = { p[1] * place.s[1], p[2] * place.s[2], p[3] * place.s[3] }
+				end
+			end
+			table.insert(lights, light)
 		end
 		if #lights > 0 then
 			TownModels.lights({ lights = lights } :: any, at({ 0, 0, 0 }), model, id)

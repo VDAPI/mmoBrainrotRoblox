@@ -27,21 +27,21 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v2')
+VER = arg('--ver', 'v2a')
 PREFIX = 'azgor_'
 
 # name: hex, roughness, metallic, emission, Roblox material
 PAL = {      # cool basalt everywhere; orange belongs to the Maw, the moat and the hearths
-    'bazalt': ('#1F222B', .92, 0, 0, 'Basalt'), 'bazalt2': ('#2C303C', .9, 0, 0, 'Basalt'),
-    'bazalt3': ('#3E434F', .88, 0, 0, 'Basalt'), 'twarz': ('#5B5E66', .86, 0, 0, 'Slate'),
-    'twarz2': ('#454850', .88, 0, 0, 'Slate'), 'kolos': ('#62666F', .88, 0, 0, 'Slate'),
-    'kolos2': ('#4E525C', .9, 0, 0, 'Slate'), 'czern': ('#08090C', 1, 0, 0, 'Slate'),
+    'bazalt': ('#212329', .92, 0, 0, 'Basalt'), 'bazalt2': ('#2E313A', .9, 0, 0, 'Basalt'),
+    'bazalt3': ('#41444C', .88, 0, 0, 'Basalt'), 'twarz': ('#5D5F64', .86, 0, 0, 'Slate'),
+    'twarz2': ('#47494E', .88, 0, 0, 'Slate'), 'kolos': ('#64676D', .88, 0, 0, 'Slate'),
+    'kolos2': ('#50535A', .9, 0, 0, 'Slate'), 'czern': ('#08090C', 1, 0, 0, 'Slate'),
     'braz': ('#86643C', .5, .5, 0, 'Metal'), 'braz2': ('#574632', .55, .45, 0, 'Metal'),
     'zelazo': ('#2B2D34', .6, .4, 0, 'CorrodedMetal'), 'zelazo2': ('#41454F', .55, .4, 0, 'CorrodedMetal'),
     'skora': ('#4A372C', .8, 0, 0, 'Fabric'), 'drewno': ('#372B24', .9, 0, 0, 'Wood'),
     'skorupa': ('#15141A', .95, 0, 0, 'Basalt'),
-    'inkrust': ('#24262E', .85, 0, 0, 'Slate'), 'inkrust2': ('#2E3038', .8, 0, 0, 'Slate'),
-    'lawa': ('#FF6A14', 1, 0, 1.0, 'Neon'), 'zar': ('#B8370A', 1, 0, .8, 'Neon'), 'oczy': ('#FF7A1E', 1, 0, 1.15, 'Neon'),
+    'inkrust': ('#25272C', .85, 0, 0, 'Slate'), 'inkrust2': ('#303137', .8, 0, 0, 'Slate'),
+    'lawa': ('#FF6A14', 1, 0, 1.0, 'Neon'), 'zar': ('#B8370A', 1, 0, .8, 'Neon'), 'zar2': ('#E85A14', 1, 0, .8, 'Neon'), 'oczy': ('#FF7A1E', 1, 0, 1.15, 'Neon'),
     'runa': ('#3F78A8', 1, 0, .75, 'Neon'),
 }
 # at most 4 materials on anything placed many times (every material is one part in Roblox)
@@ -51,7 +51,7 @@ JOIN = {
     'kraweznik': {'bazalt3': 'bazalt2'}, 'luk': {'zelazo2': 'zelazo', 'braz2': 'zelazo'}, 'zebro': {'bazalt3': 'bazalt2'},
     'oblicowanie': {'braz2': 'bazalt3'},
     'miech': {'skora2': 'skora', 'braz': 'zelazo2', 'zelazo': 'zelazo2', 'braz2': 'zelazo2'},
-    'piec': {'kolos2': 'bazalt3', 'braz2': 'bazalt2'},
+    'piec': {'zar': 'zar2', 'kolos2': 'bazalt3', 'braz2': 'bazalt2'},
     'slup_kajdan': {'bazalt3': 'bazalt2', 'zelazo': 'zelazo2', 'braz2': 'zelazo2'},
     'slup_kajdan_zlamany': {'bazalt3': 'bazalt2', 'braz2': 'bazalt2'},
     'slup_zaru': {'braz': 'braz2', 'bazalt3': 'bazalt2'},
@@ -286,7 +286,7 @@ def maw():
                        (x - w * .8, d + .9, 6.4 + h * .45), (x + w * .75, d + .7, 6.4 + h * .3), (x + lean, d, 6.4 + h), (x + lean - .5, d - 1, 6.4 + h * .9)],
            both=False)
 
-    # ---- moustache and beard: one mass of stone hair, seven plaits of different length, two clasps
+    # ---- moustache and beard: one mass of stone hair, five thick plaits of different length, two clasps
     G = 'paszcza_broda'
     fh('twarz2', [(0, 16.6, 6), (0, 17.6, -2), (14, 14.6, 6), (24, 9, 9), (25, 10, 3), (20.6, 13.4, -2), (11, 16.2, -9), (0, 17.4, -13), (11, 6, -13),
                   (22, 3, -13), (24, 2, 8)], mid=True)
@@ -295,8 +295,9 @@ def maw():
     lock('twarz2', [(5.4, 21.4, 27.6), (12, 19.6, 26.2), (17.6, 16.9, 20.6), (20.8, 16, 12.6), (21.6, 16.8, 4.6), (20.4, 17.8, -3)],
          [.8, 2.2, 2.8, 2.8, 2.2, .15])
     lock('twarz', [(10, 18.4, 28.6), (16.6, 16.4, 27), (22, 13.4, 20.4), (24.8, 12.4, 12), (27.4, 12.4, 5)], [.5, 1.8, 2.4, 2.1, .15])
-    for x, z1, w, d, c in ((-17.4, -4.0, 2.7, 17, None), (-12.8, -9.4, 3.0, 18.4, .6), (-6.6, -5.6, 2.9, 19.4, None), (-.1, -13.4, 3.3, 19.8, None),
-                           (6.4, -10.2, 2.9, 19.4, None), (12.7, -4.8, 3.0, 18.4, .5), (17.5, -8.4, 2.7, 17, None)):
+    # five thick plaits; between them three gaps for the lava
+    for x, z1, w, d, c in ((-16.6, -6.4, 3.7, 17.2, None), (-8.6, -10.6, 3.9, 19, .6), (.2, -13.6, 4.2, 19.8, None), (8.8, -8.2, 3.9, 19, None),
+                           (16.8, -10.8, 3.7, 17.2, .5)):
         plait(x, 3.6, z1, w, d, clasp=c)
 
     # ---- helm: an iron band that frowns too, a blade over the nose, a crown of broken stacks
@@ -331,10 +332,10 @@ def maw():
         f = (h - 5 - z0) / (h - z0)
         fh('zelazo', [(x + dx * f + r * q * math.cos(t), 1.5 + r * q * math.sin(t), h - 5 + z) for t in a for q, z in ((1.08, 0), (1.04, 1.5))], both=False)
 
-    # ---- lava: four thin streams between the plaits, two fifths of them under black crust
+    # ---- lava: three streams between the plaits, two fifths of them under black crust
     G = 'paszcza_lawa'
     PR = [(10.5, 8.7), (15.6, 9.1), (21.1, 8.5), (21.9, 4.0), (20.4, 0.4), (19.8, -4.6), (19.6, -8.4)]
-    for x0, dx, w in ((-9.7, .1, 1.05), (-3.4, -.2, .85), (3.2, .3, 1.15), (9.6, 0, .8)):
+    for x0, dx, w in ((-12.9, 0, .8), (-4.1, 0, 1.1), (4.6, 0, 1.0)):
         off = -abs(x0) * .13
         q = []
         for i, (d, z) in enumerate(PR):

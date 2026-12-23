@@ -18374,3 +18374,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   (światło i kolory terenu jaskini), `Util/TownModels` (`lights`, `meshName` publiczne).
 - `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`; `tools/PerfCells` liczy jaskinię z modelami. Testy:
   `cavemodels.spec` (ramka bez odbicia, wolne sale, droga od wyjścia do potworów i rud). Bez Studio.
+## 2026-12-23 bossy R06: sale Grimroka, Morvane i Azgora w grze
+- `tools/kit/boss_halls.py` (nowy; pomocnicze z `cave_models.py`) → `art/zespol/bossy/do_importu/` (3 GLB + `CO-WGRAC-bossy-R01.txt`),
+  `Data/CaveModels/{Models/<boss>,Maps/dungeon_*}`. Sztuka: `sala-grimrok` i `sala-azgor` v2a (uwagi krytyka), `sala-morvane` v2.
+- `Data/CaveShapes` trzech sal, `Logic/CaveTerrain` (`terrace.sx/sz`, `chimney.blend`, `ExtraRoom.still`), fixture `caveShapes`;
+  `CaveDress/Tomb` i `Furnace`: napis Morvane i tablica strażnika jako osobne Buildy (zostają z modelami).
+- `server/Entities/HallSign` + skrypty trzech bossów; `Util/CaveModels` (`sign`, światło punktowe i reflektor).
+- `tools/maps/caveview` (`models`, `--pack`, `--solids`) rysuje jaskinię z danych gry i paczek. Testy: `bosshalls.spec`. Bez Studio.

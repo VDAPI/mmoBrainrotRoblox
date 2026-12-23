@@ -119,3 +119,7 @@ albo czaszkę zwierzęcia. Nic nie zwisa z ramienia słupa ani z belek stropu: d
 Kamera 1 stoi w (0, 14, 62), ale ma poziome pole widzenia ok. 74° (w grze jest szersze, więc tron zajmie mniej kadru).
 Rendery mają dodane ziarno materiałów i lekką mgłę (w grze robią to materiały Roblox i Atmosphere); w GLB są czyste kolory.
 W kadrze z góry zdjęte są sufit i belki stropu. Postacie, boss, gobliny i skała to tło (`TLO`), nie ma ich w GLB.
+
+## v2a (R06, wersja w grze)
+Uwagi krytyka: belka stropu y 43–50 stoi 20 bliżej wejścia (nie przecina włóczni), dwa północne totemy przy osi rozsunięte o kolejne 7°
+(łapy tronu odsłonięte). Trójkąty i części bez zmian, kontrakt ok. `uklad.json` opisuje v2a. Do gry: `tools/kit/boss_halls.py`.

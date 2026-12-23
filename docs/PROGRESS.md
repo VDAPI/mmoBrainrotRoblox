@@ -550,6 +550,8 @@
   (znak ☠ zastępczy; plik do `BRAKI-GRAFIK`). Wiki sprawdzona `npm run check` w S148. Łąki mają 2 kryjówki
   (trzecia czeka na decyzję właściciela, `docs/SESJE.md` → S134i).
 
+- **Sale bossów** (2026-12-23): Grimrok, Morvane i Azgor czekają na import 3 paczek (`art/zespol/bossy/do_importu/`) i przegląd w
+  Studio (jasność lamp i Ambient, kolizja, świecenie bębnów, wiek i run). Sala Vaelgratha: v3 czeka na ocenę, wpis do `boss_halls.py`.
 - **Jaskinie R01** (2026-12-23): modele Kryjówki, Kopca i Mchów czekają na import 4 paczek
   (`art/zespol/jaskinie/do_importu/`) i przegląd w Studio (strony modeli, kolizja, światło, koszt ok. 420–490 siatek na jaskinię).
   Pomost w Kryjówce nie ma kolizji pokładu (gracz brodzi). Pozostałe jaskinie: rundy R02–R04.

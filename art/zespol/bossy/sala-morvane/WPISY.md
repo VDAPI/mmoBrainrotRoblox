@@ -117,3 +117,7 @@ gałęzie ze srebra. Brak krzyży, krwi, czaszek i mieczy.
 - Kształt terenu trzeba sprawdzić w silniku: tło w renderach liczy kopułę wzorem z `CaveTerrain`, resztę upraszcza.
 
 Kadry: 1 wejście, 2 kamera walki, 3 półlot, 4 absyda, 5 twarz, 6 Strażnik (te same kamery co v1). Pionowy kąt w 1–2: 59° (gra 70°).
+
+## W grze (R06)
+Wersja v2 bez zmian. Przy zaklęciu z sarkofagu świeci rycerz na wieku (slot `krol`) i światło pod wiekiem (`blask`). Napis „Morvane z rodu
+Vael” leży za sarkofagiem (-8, 4,2, -126,5), bo w (-8, -120) zakryłby go sarkofag. Do gry: `tools/kit/boss_halls.py`.

@@ -30,7 +30,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v2')
+VER = arg('--ver', 'v2a')
 PREFIX = 'grimrok_'
 TAU = 2 * math.pi
 
@@ -1026,8 +1026,8 @@ def roof_beams():
     """Three rough trunks jammed wall to wall under the vault (z 42-50, the ends run into rock). Nothing hangs from them."""
     global G
     G = 'belki_stropu'
-    # the ends sit in rock at radius 104 and keep clear of the gallery mouths (|y| < 30)
-    for y0, z0, y1, z1, r, sp in ((-56, 43.0, -47, 46.0, 2.1, 12), (-37, 47.5, 35, 45.5, 2.4, -9), (40, 44.5, 50, 49.5, 2.5, 14)):
+    # the ends sit in rock at radius 104, over the gallery mouths (their roof is at 40)
+    for y0, z0, y1, z1, r, sp in ((-56, 43.0, -47, 46.0, 2.1, 12), (-37, 47.5, 35, 45.5, 2.4, -9), (20, 44.5, 30, 49.5, 2.5, 14)):
         A, B = Vector((-math.sqrt(104 ** 2 - y0 * y0), y0, z0)), Vector((math.sqrt(104 ** 2 - y1 * y1), y1, z1))
         d = (B - A).normalized()
         M = A + (B - A) * (.5 + sp / 100)
@@ -1147,7 +1147,7 @@ PLACE.update({
     'wieza': [ring(85.5, a) for a in (35, -35)],
     'wieza_niska': [ring(85.5, -145)],
     'wieza_ruina': [ring(86, 145)],
-    'totem': [ring(56, 36 * i + {2: -6, 3: 6, 7: -6, 8: 6}.get(i, 0), 0, (7, -12, 4, -5, 15, -9, 11, -4, 6, -14)[i]) for i in range(10)],
+    'totem': [ring(56, 36 * i + {2: -13, 3: 13, 7: -6, 8: 6}.get(i, 0), 0, (7, -12, 4, -5, 15, -9, 11, -4, 6, -14)[i]) for i in range(10)],
     'kosz_ognia': [(31, 78, 0, 0), (-31, 78, 0, 0)] + [ring(78, a) for a in (24.5, 159, -24.5, -152)] +
                   [(91.5, 24.4, 12, 0), (-91.5, 24.4, 12, 0)],
     'lup_skrzynie': [ring(81.6, 47), ring(81.6, -140), ring(81.6, -60), ring(85, 118)],

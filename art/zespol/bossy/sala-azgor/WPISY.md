@@ -125,3 +125,8 @@ Brak suwnic. Koła mają 6 szprych. Pasy na plecach kowali są równoległe.
 `python3 build.py [--shots 12345678] [--scale 50] [--no-render]`, potem `python3 montage.py v2`. Kadry 1 i 2: FOV 70 jak w Roblox.
 Ściany, kopuła, posadzka, lawa w fosie, gracz (5,5) i boss (16, w środku walki) to TLO, nie ma ich w GLB. Kadry te same co w v1; w kadrze 4 punkt
 celowania jest o 6 wyżej, bo Paszcza się podniosła, a w kadrze 2 gracz stoi 15 studów przed bossem. `build.py` buduje teraz v2; v1 odtwarza commit 38a8a07.
+
+## v2a (R06, wersja w grze)
+Uwagi krytyka: broda z 5 grubych warkoczy, lawa tylko między nimi w 3 strugach, żar bocznych pieców jaśniejszy (`zar2` #E85A14), błękit
+kamieni i inkrustacji o 30 % mniej nasycony (`PAL` w `build.py`). 13 046 trójkątów unikalnych, 34 762 w scenie, 265 części, kontrakt ok.
+Nisza pieca w grze: (0, -116) r 50 h 78. Tablica strażnika stoi w (-106, 12, 3). Do gry: `tools/kit/boss_halls.py`.

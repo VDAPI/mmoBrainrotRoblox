@@ -347,4 +347,5 @@ def main():
         write_map(map_id, known)
 
 
-main()
+if __name__ == '__main__':  # tools/kit/boss_halls.py takes the helpers
+    main()
