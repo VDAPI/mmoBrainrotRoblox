@@ -57,7 +57,7 @@ ATLAS = K.ATLAS
 VARIANT = "v2"
 
 # --- palette: rust wool, amber and brown leaves, bark, oat linen; moss green as the counterweight ---------------------
-RUST, RUST_D, RUST_L = "#6F4634", "#3E271D", "#A28370"
+RUST, RUST_D, RUST_L = "#6C4535", "#3E271D", "#A28370"
 AMBER, AMBER_D, AMBER_L = "#B27B38", "#6B4521", "#DDB876"
 BARK, BARK_D, BARK_L = "#4B3A2E", "#2A2019", "#8C7560"
 MOSS, MOSS_D, MOSS_L = "#5D6242", "#373C28", "#969A6C"
@@ -70,11 +70,11 @@ MUD = "#7A6A56"
 main_override = None
 
 # the leaves: (colour, light, dark)
-LV = {"amber": ("#B47C36", "#DDB36A", "#6A431F"), "gold": ("#A98548", "#D4B880", "#654A26"), "rust": ("#8F4E2D", "#C48657", "#4C2A1B"),
+LV = {"amber": ("#B47C36", "#DDB36A", "#6A431F"), "gold": ("#A47C44", "#D0AE78", "#614425"), "rust": ("#8F4E2D", "#C48657", "#4C2A1B"),
       "wine": ("#73392C", "#AC6F55", "#3C211B"), "umber": ("#66482F", "#A5845C", "#35261A"), "olive": ("#6F6838", "#A9A168", "#3C3A20")}
 
 for _s, _p in (("leaf", (0.78, 0.0, 0.0, 0.0)), ("moss", (0.97, 0.0, 0.0, 0.0)), ("wood", (0.80, 0.0, 0.0, 0.0)), ("mush", (0.55, 0.0, 0.0, 0.0)),
-               ("berry", (0.35, 0.0, 0.0, 0.0)), ("iron", (0.55, 0.60, 0.0, 0.0))):
+               ("berry", (0.50, 0.0, 0.0, 0.0)), ("iron", (0.55, 0.60, 0.0, 0.0))):
     if _s not in K.SLOTS:
         K.SLOTS.append(_s)
     K.SLOT_PROPS[_s] = _p
@@ -186,7 +186,9 @@ def tongue_w(sx):
     def f(p):
         up, hip, lo = ss(0.32, 0.64, p.z), ss(-0.50, 0.08, p.z), ss(-0.82, -1.34, p.z) * 0.92
         k = (1 - up) * (1 - hip)
-        return {b: v for b, v in {"UpperTorso": up, "LowerTorso": (1 - up) * hip, side + "UpperLeg": k * (1 - lo), side + "LowerLeg": k * lo}.items() if v > 1e-4}
+        lag = 0.36 * (1 - 0.5 * lo)  # hangs a little behind the leg: a board otherwise
+        return {b: v for b, v in {"UpperTorso": up, "LowerTorso": (1 - up) * hip + k * lag, side + "UpperLeg": k * (1 - lo) * (1 - lag),
+                                  side + "LowerLeg": k * lo * (1 - lag)}.items() if v > 1e-4}
     return f
 
 
@@ -214,7 +216,7 @@ def under():
         for z in (-1.40, -1.16, -0.94, -0.66, -0.32, 0.02, 0.44):
             a, b, cy, _ = skirt_at(z)
             half = interp(z, [-1.42, 0.46], [36.0, 32.0])
-            t0, t1 = (-93.0, -90 + half) if sx > 0 else (-90 - half, -83.0)
+            t0, t1 = (-93.0, -90 + half) if sx > 0 else (-90 - half, -85.0)
             up = 0.012 + (0.020 if sx < 0 else 0.0)
             row = G.ring(Vector((0, cy, z)), a - 0.055 + up, b - 0.045 + up, SK_N, C, t0, t1)
             for i, q in enumerate(row):
@@ -292,17 +294,17 @@ def robe():
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         wt = K.w_arm(side)
         rows, c = [], []
-        for z, r in ((0.74, 0.250), (0.86, 0.262), (1.00, 0.276), (1.16, 0.280), (1.30, 0.276)):
+        for z, r in ((0.74, 0.250), (0.88, 0.264), (1.08, 0.280), (1.30, 0.276)):
             cc = Vector((sx * (0.955 - 0.05 * max(0.0, z - 1.0)), 0.0, z))
             rows.append(G.ring(cc, min(r, 0.264), r, 2.1, 12))
             c.append(cc)
-        for z in (1.43, 1.53, 1.60, 1.650):
+        for z in (1.45, 1.58, 1.650):
             e = math.sqrt(max(0.0, 1.0 - ((z - 1.36) / 0.33) ** 2))
             outer, inner = 0.875 + 0.30 * e, interp(z, [1.43, 1.53, 1.60, 1.650], [0.80, 0.79, 0.75, 0.71])
             cc = Vector((sx * (outer + inner) / 2, 0.0, z))
             rows.append(G.ring(cc, (outer - inner) / 2, 0.258 * e, 2.1, 12))
             c.append(cc)
-        rows, F = K.fold_rows(rows, c, [0.004, 0.018, 0.018, 0.010, 0.005, 0, 0, 0, 0], 5, phase=1.0 * sx)
+        rows, F = K.fold_rows(rows, c, [0.004, 0.018, 0.016, 0.005, 0, 0, 0], 5, phase=1.0 * sx)
         pcs.append(Piece("sleeve_" + side, L, "linen", "sleeve", wt, rows=rows, closed=True, fold=F,
                          caps=(None, Vector((sx * 0.84, 0, 1.690)))))
         rb = [bell_row(sx, j) for j in range(len(BELL))]
@@ -345,6 +347,8 @@ HEM_T = [-62, -48, -30, -8, 14, 34, 52, 72, 90, 108, 128, 146, 166, 188, 210, 22
 def hem_z(t):
     """The cloth's lower edge: to the chest in front, over the elbow at the sides, to the waist behind (v1b: a tail)."""
     zs = [1.02, 0.96, 0.90, 0.84, 0.80, 0.66, 0.50, 0.40, 0.34, 0.40, 0.50, 0.66, 0.80, 0.84, 0.90, 0.96, 1.02]
+    if VARIANT == "v1a":
+        zs = [1.02, 0.98, 0.94, 0.90, 0.86, 0.80, 0.74, 0.70, 0.68, 0.70, 0.74, 0.80, 0.86, 0.90, 0.94, 0.98, 1.02]
     if is_b():
         zs = [1.06, 1.02, 0.98, 0.96, 0.92, 0.66, 0.16, -0.46, -0.86, -0.46, 0.16, 0.66, 0.92, 0.96, 0.98, 1.02, 1.06]
     return interp(t, HEM_T, zs)
@@ -369,7 +373,7 @@ CLOAK_ROWS = [0.0, 0.15, 0.30, 0.45, 0.60, 0.74, 0.87, 1.0]
 
 def cloak():
     """The cloth under the leaves: open in front, soft deep folds at the lower edge."""
-    C, rows, folds = 29, [], []
+    C, rows, folds = 27, [], []
     r = random.Random(17)
     jit = [r.uniform(-1, 1) for _ in range(C)]
     for v in CLOAK_ROWS:
@@ -388,7 +392,7 @@ def cloak():
         folds.append(f2)
     for row in rows:  # flat on the shoulder blades: the game's long hair hangs at y 0.54 - 0.60 and falls over it
         for q in row:
-            lim = 0.500 + 0.32 * ss(1.35, 0.80, q.z)
+            lim = 0.500 + 0.25 * ss(1.35, 0.80, q.z)
             k = ss(0.95, 0.66, abs(q.x)) * ss(0.85, 1.25, q.z)
             if q.y > lim:
                 q.y = lerp(q.y, lim + 0.10 * (q.y - lim), k)
@@ -420,8 +424,8 @@ def cloak_leaves(cl):
     sf = F.Surf(cl, Vector((0, 0, 1.0)))
     pcs = []
     # (height of the stems as a share of the cloth, leaf length, spacing, height over the cloth, tip lift, closed back)
-    tiers = [(0.15, 0.50, 0.300, 0.020, 0.030, True), (0.36, 0.47, 0.335, 0.038, 0.060, False), (0.57, 0.44, 0.335, 0.046, 0.075, False),
-             (0.77, 0.40, 0.330, 0.050, 0.085, False), (0.935, 0.35, 0.350, 0.048, 0.080, False)]
+    tiers = [(0.15, 0.50, 0.300, 0.020, 0.030, True), (0.36, 0.47, 0.350, 0.038, 0.060, False), (0.57, 0.44, 0.335, 0.046, 0.075, False),
+             (0.77, 0.41, 0.305, 0.050, 0.085, False), (0.935, 0.35, 0.350, 0.048, 0.080, False)]
     last = None
     for m, (v, ln, gap, off, lift, back) in enumerate(tiers):
         c, n = r.uniform(0.0, 0.6), 0
@@ -436,13 +440,18 @@ def cloak_leaves(cl):
             edge = min(u, 1 - u) * (sf.C - 1)
             if edge < 1.6:  # along the front opening the leaves turn out of it
                 turn = abs(turn) * (1 if u < 0.5 else -1)
-            col_h = sum((cl.rows[j + 1][min(int(c), sf.C - 1)] - cl.rows[j][min(int(c), sf.C - 1)]).length for j in range(sf.R - 1))
-            size *= lerp(0.80, 1.05, ss(0.8, 1.45, col_h))
             pcs.append(F.lay_on(sf, f"leaf{m}_{n}", L, STYLES3[(kind, hue)], kind, c, s + r.uniform(-0.055, 0.055), size, turn,
                                 off + 0.014 * (n % 2) + r.uniform(0, 0.008), lift + r.uniform(-0.015, 0.045), r.uniform(0.02, 0.11), r.uniform(-0.04, 0.10),
                                 r.uniform(-0.25, 0.25), r.uniform(0, 6), back))
-            c += gap * (0.72 if kind == "birch" else 1.0) * r.uniform(0.84, 1.20) / sf.step(s)
+            c += gap * (0.72 if kind == "birch" else 1.0) * r.uniform(0.84, 1.20) / sf.scale(c, s)[0]
             n += 1
+    # the cloth is longest over the shoulders: more leaves there
+    for i, (u, v, size, turn) in enumerate(((0.10, 0.70, 0.40, 24), (0.155, 0.83, 0.38, -20), (0.20, 0.68, 0.42, 30), (0.245, 0.86, 0.36, 12), (0.30, 0.74, 0.40, -26),
+                                            (0.70, 0.74, 0.40, 22), (0.755, 0.86, 0.37, -14), (0.80, 0.68, 0.42, -28), (0.845, 0.83, 0.38, 18), (0.90, 0.70, 0.40, -22))):
+        hue = pick(r, last)
+        last = hue
+        kind = ("oak", "maple")[(i * 3 // 2) % 2]
+        pcs.append(F.lay_on(sf, f"leafs_{i}", L, STYLES3[(kind, hue)], kind, u * (sf.C - 1), v * sf.H, size, turn, 0.062, 0.095, 0.06, 0.05, 0.12 * (-1) ** i, i * 0.7, False))
     # leaves that stand off the shoulders and the lower edge and break the outline
     for i, (c, s, size, kind, hue, turn, lift) in enumerate((
             (4.9, 0.72, 0.56, "maple", "amber", 14, 0.20), (7.3, 0.66, 0.54, "oak", "rust", -18, 0.20), (22.4, 0.70, 0.55, "oak", "amber", -12, 0.21),
@@ -483,7 +492,7 @@ def collar():
         s = math.sin(math.radians(t))
         path.append(Vector((x, y + 0.01, 1.835 - 0.12 * ss(0.2, 1.0, -s) + 0.012 * math.sin(i * 1.7))))
     rad = [(0.092 + 0.018 * math.sin(i * 2.3)) * (0.55 + 0.45 * ss(0, 2.5, min(i, n - 1 - i))) for i in range(n)]
-    rows = lumpy(pt_tube(path, rad, 6, up=Z), 8, 0.012)
+    rows = lumpy(pt_tube(path, rad, 5, up=Z), 8, 0.020)
     pcs.append(Piece("moss_roll", L, "moss", "moss", "UpperTorso", rows=rows, closed=True, uvmode="norm", inside=path[n // 2],
                      caps=(path[0] * 1.7 - path[1] * 0.7, path[-1] * 1.7 - path[-2] * 0.7)))
     # two slices of a branch, a cord between them, an acorn on it
@@ -564,7 +573,7 @@ def berries(name, c, r, n, seed, layer, wt, spread=0.10):
         k = math.sqrt((i + 0.4) / n)
         p = c + Vector((math.cos(a) * spread * k, math.sin(a) * spread * k * 0.75, -0.055 * (1 - k) - 0.03 * (i % 2) + q.uniform(-0.015, 0.015)))
         ax = Vector((q.uniform(-0.4, 0.4), q.uniform(-0.6, 0.1), -1)).normalized()
-        rows = G.lathe(p, ax, [(r * 0.80, -r * 0.55), (r * 0.85, r * 0.45)], 5)
+        rows = G.lathe(p, ax, [(r * 0.78, -r * 0.55), (r * 0.82, r * 0.50)], 8)
         pcs.append(Piece(f"{name}_{i}", layer, "berry", "berry", wt, rows=rows, closed=True, uvmode="norm", inside=p, caps=(p - ax * r, p + ax * r), share="berry"))
     return pcs
 
@@ -607,7 +616,7 @@ def belt(skirt):
             q = on_skirt(t0 + dt, min(z, 0.45), 0.075 + 0.02 * math.sin(u * 7 + k)) if i else c - Z * 0.06
             pts.append(q + s_ * (side * u + 0.030 * math.sin(u * 8 + k * 2)))
         rad = [rr * (1 - 0.72 * i / (m - 1)) for i in range(m)]
-        pcs.append(Piece(f"root_end_{k}", L, "wood", "root_s", lambda p, wt=wt: torso_w(p) if p.z > 0.2 else wt(p), rows=pt_tube(pts, rad, 4), closed=True, uvmode="norm",
+        pcs.append(Piece(f"root_end_{k}", L, "wood", "root_s", lambda p, wt=wt: torso_w(p) if p.z > 0.2 else wt(p), rows=pt_tube(pts, rad, 3), closed=True, uvmode="norm",
                          inside=pts[2], caps=(None, pts[-1] + (pts[-1] - pts[-2]) * 0.4), share="root_end"))
         if k < 2:  # a side rootlet
             b = pts[3]
@@ -621,12 +630,12 @@ def belt(skirt):
         pcs.append(cord(f"string_{i}", [top, (top + end) / 2 + o * 0.025, end], lambda p, wt=wt: torso_w(p) if p.z > 0.2 else wt(p), 0.014))
         pcs.append(acorn(f"acorn_{i}", end + Z * 0.01, -Z + o * 0.12 + X * (0.12 * (i - 1)), rr, L, wt))
     # rowan at the left hip: two bunches on one string
-    for i, (t, z1, m) in enumerate(((-30.0, 0.00, 5), (-20.0, -0.26, 6))):
+    for i, (t, z1, m) in enumerate(((-30.0, 0.00, 4), (-20.0, -0.26, 5))):
         wt = hang_w(t, z1 - 0.1)
         o = U.outward(t)
         top, end = belt_pt(t, 0.066, -0.02), on_skirt(t, z1, 0.115)
         pcs.append(cord(f"string_{i + 3}", [top, (top + end) / 2 + o * 0.02, end - Z * 0.05], lambda p, wt=wt: torso_w(p) if p.z > 0.2 else wt(p), 0.014))
-        pcs += berries(f"rowan{i}", end - Z * 0.08, 0.052, m, 5 + i, L, wt)
+        pcs += berries(f"rowan{i}", end - Z * 0.08, 0.056, m, 5 + i, L, wt)
     # the herb bag at the back of the right hip, dried herbs looking out of it
     t = 140.0
     o = U.outward(t)
@@ -643,14 +652,14 @@ def belt(skirt):
     s_ = Z.cross(o).normalized()
     for i, (a, h) in enumerate(((-0.55, 0.30), (0.05, 0.36), (0.60, 0.28))):
         b = c + Z * 0.15 + s_ * (0.05 * a) + o * 0.03
-        pcs.append(F.free(f"herb_{i}", L, "lf_herb", "birch", b, Z + s_ * a * 0.8 + o * 0.35, o - Z * 0.2, h, 0.04, -0.12, 0.2, i, wt))
+        pcs.append(F.free(f"herb_{i}", L, "lf_herb", "birch", b, Z + s_ * a * 0.8 + o * 0.35, o - Z * 0.2, h, 0.04, -0.12, 0.2, i, wt, False))
     # leaves caught in the belt: the cloak thins out over the skirt
     sf = F.Surf(skirt, Vector((0, 0, -0.4)))
     C = len(skirt.rows[0]) - 1
     top = sf.H * 0.945
     for i, (u, s, size, kind, hue, turn) in enumerate(((0.29, 0.02, 0.44, "oak", "amber", 14), (0.355, 0.10, 0.40, "maple", "rust", -20), (0.43, 0.04, 0.46, "maple", "gold", 16),
                                                       (0.50, 0.12, 0.42, "oak", "umber", -10), (0.555, 0.03, 0.46, "oak", "amber", 8), (0.62, 0.09, 0.38, "maple", "amber", 22),
-                                                      (0.80, 0.03, 0.40, "oak", "gold", -16), (0.205, 0.06, 0.36, "maple", "wine", -12))):
+                                                      (0.685, 0.05, 0.38, "oak", "gold", -16))):
         pcs.append(F.lay_on(sf, f"fall_{i}", L, STYLES3[(kind, hue)], kind, u * C, top - s, size, turn, 0.050, 0.055, 0.05, 0.03, 0.1 * (-1) ** i, i * 1.3, False))
     return pcs
 
@@ -676,7 +685,7 @@ def boots_gloves(body):
         ob = body.parts[side + "Hand"]
         vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
 
-        def hand_ring(z, out, n=12):
+        def hand_ring(z, out, n=10):
             cc = Vector((sx * 0.948, -0.03, z))
             pts = [(q.x - cc.x, q.y - cc.y) for q in vs if abs(q.z - z) < 0.110]
             return [cc + Vector((math.cos(q), math.sin(q), 0)) * (max(K.hull_radius(pts, q + dq) for dq in (-0.2, 0.0, 0.2)) + out) for q in
@@ -684,7 +693,7 @@ def boots_gloves(body):
         rows = [hand_ring(-0.170, 0.008), hand_ring(-0.165, 0.026), hand_ring(-0.10, 0.026), hand_ring(0.0, 0.026), hand_ring(0.09, 0.024), hand_ring(0.18, 0.026)]
         for k in (0, 1):
             for i, q in enumerate(rows[k]):
-                q.z += 0.010 * math.sin(i * 2.2 + sx) + 0.018 * (abs(math.cos(2 * math.pi * i / 12)) > 0.8)
+                q.z += 0.010 * math.sin(i * 2.2 + sx) + 0.018 * (abs(math.cos(2 * math.pi * i / 10)) > 0.8)
         pcs.append(Piece("glove_" + side, L, "leather", "glove", side + "Hand", rows=rows, closed=True, inside=Vector((sx * 0.948, -0.03, -0.05))))
     # a twig bracelet on the right wrist, one leaf still on it
     n = 12
@@ -910,13 +919,13 @@ def styles():
         lay_trim(0.078, True, False, seed=10), U.lay_frayed(51, 0.03), cap])
     st["bell_in"] = dict(col="#3A2C22", weave=0.03, slub=0.03, mottle=0.10, fold_amount=0.35, edge_light=0.0)
     # leaves
-    for k, (kind, hue, green) in enumerate((("oak", "amber", "#8E8644"), ("oak", "rust", None), ("oak", "umber", None), ("oak", "gold", "#7C8040"), ("oak", "olive", "#5C6A34"),
-                                            ("maple", "amber", None), ("maple", "rust", "#8A6A34"), ("maple", "gold", "#7E8442"), ("maple", "wine", None),
+    for k, (kind, hue, green) in enumerate((("oak", "amber", "#8E8644"), ("oak", "rust", None), ("oak", "umber", None), ("oak", "gold", "#80803F"), ("oak", "olive", "#5C6A34"),
+                                            ("maple", "amber", None), ("maple", "rust", "#8A6A34"), ("maple", "gold", None), ("maple", "wine", None),
                                             ("birch", "gold", None), ("birch", "umber", None))):
         st[f"lf_{kind}_{hue}"] = dict(col=LV[hue][0], weave=0.0, mottle=0.0, edge_light=0.0, density=1.45, layers=[F.lay_leaf(kind, *LV[hue], 100 + k, 16, green)])
     st["lf_herb"] = dict(col="#76825A", weave=0.0, mottle=0.0, edge_light=0.0, density=0.9, layers=[F.lay_leaf("birch", "#76825A", "#B4BB92", "#434B33", 133, 6)])
     dim = [tuple(P_ for P_ in (scale(c, 0.86), scale(li, 0.78), scale(da, 0.80))) for c, li, da in (LV[k] for k in ("amber", "rust", "umber", "umber", "wine", "olive"))]
-    st["cloak"] = dict(col="#3B2A1E", weave=0.0, mottle=0.1, fold_amount=0.30, density=0.85, layers=[F.lay_litter(dim), cap])
+    st["cloak"] = dict(col="#3B2A1E", weave=0.0, mottle=0.1, fold_amount=0.30, density=0.85, layers=[F.lay_falling(F.litter(FALL["cloak"], dim, (0.27, 0.40), 0.15), 14, 0.35, False, 0.55), cap])
     st["cloak_in"] = dict(col="#5A4632", weave=0.09, weave_period=0.05, slub=0.06, mottle=0.12, fold_amount=0.4, edge_light=0.0)
     # thread, moss, wood, fruit
     st["cord"] = dict(col="#A08A64", weave=0.0, mottle=0.08, density=0.9, layers=[lay_cord(7)])
@@ -996,6 +1005,7 @@ def outfit(body):
     for sd, sx in (("Left", 1.0), ("Right", -1.0)):
         print("  cloak off the sleeve:", Q.clear_sleeve(cl, al["sleeve_" + sd], fr, sx, cape_w))
     cl.measure()
+    FALL["cloak"] = F.Surf(cl, Vector((0, 0, 1.0)))
     pcs = base + rb + [cl] + cloak_leaves(cl) + collar() + shoulder(cl) + belt(sk) + boots_gloves(body)
     for p in pcs:
         p.measure()
@@ -1031,7 +1041,7 @@ SHOTS = {  # pose, yaw, centre z, ortho scale, pitch (z of the view direction)
     "zchest": ("rest", 25, 1.3, 2.6, 0.12), "zbelt": ("rest", 35, 0.0, 2.4, 0.2), "zbelt2": ("rest", -45, 0.0, 2.4, 0.2),
     "zmant": ("rest", 130, 1.4, 2.6, 0.2), "zmantr": ("run", 90, 1.4, 2.6, 0.2), "zmantf": ("rest", 60, 1.4, 2.6, 0.15), "ztop": ("rest", 180, 1.6, 3.6, 1.6),
     "zhem": ("rest", 180, -1.0, 2.8, 0.2), "zrr": ("run", -90, 1.0, 3.0, 0.15), "zrr2": ("run2", -90, 1.0, 3.0, 0.15), "zrb": ("run", 200, 1.0, 3.2, 0.15), "zrl": ("run", 60, 0.9, 3.2, 0.15), "zrl2": ("run2", 60, 0.9, 3.2, 0.15),
-    "zhand": ("rest", -80, 0.1, 1.6, 0.1),
+    "zmantb": ("rest", 180, 1.0, 2.8, 0.3), "zside": ("run", -35, 1.0, 3.0, 0.15), "zside2": ("walk", -35, 1.0, 3.0, 0.15), "zhand": ("rest", -80, 0.1, 1.6, 0.1),
 }
 
 

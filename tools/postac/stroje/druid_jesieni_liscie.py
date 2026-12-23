@@ -161,6 +161,12 @@ class Surf:
         i, j, _, fj = self.cell(1, s)
         return (self.p.row_len[j] * (1 - fj) + self.p.row_len[j + 1] * fj) / (self.C - 1)
 
+    def scale(self, c, s):
+        """(studs per column, studs per unit of s) at a spot: the columns over the shoulders are much longer than the middle one."""
+        s = max(0.08, min(self.H - 0.08, s))
+        c = max(0.5, min(self.C - 1.5, c))
+        return (self.on(c + 0.5, s) - self.on(c - 0.5, s)).length, (self.on(c, s + 0.08) - self.on(c, s - 0.08)).length / 0.16
+
     def weights(self, c, s):
         i, j, fc, fj = self.cell(c, s)
         w = {}
@@ -181,11 +187,12 @@ def lay_on(surf, name, layer, style, kind, c0, s0, L, turn, off, lift, cup, bend
     stem, lift = how much higher the tip lies."""
     a = math.radians(turn)
     ca, sa = math.cos(a), math.sin(a)
-    st = surf.step(max(0.0, s0 - 0.3 * L))
+    st, sk = surf.scale(c0, s0 - 0.3 * L)
     pts, nrm, wts = [], [], []
     for t, w in shape(kind)[0]:
         dn, sd = (t * ca - w * sa) * L, (t * sa + w * ca) * L
-        c, s = c0 + sd / st, s0 - dn
+        c, s = c0 + sd / st, s0 - dn / sk
+        s = s if s > 0 else s * sk
         n = surf.normal(c, s)
         pts.append(surf.at(c, s) + n * max(off * 0.6, off + lift * t + L * curl(seed, t, w, cup, bend, twist)))
         nrm.append(n)
@@ -314,30 +321,27 @@ def stamp(d, cv, kind, su, sv, L, a, col, light, dark, shadow=0.6, veins=True, t
                 d.line([q(t0, 0), q(t0 + (t1 - t0) * 0.85, s * w1 * 0.85)], fill=c, width=max(1, wd - 1))
 
 
-def lay_litter(cols, L=(0.26, 0.40), step=0.17, seed=5):
-    """A bed of painted leaves over the whole cloth, hem first, so the upper ones lie on the lower."""
-    def f(cv):
-        r = random.Random(seed)
-
-        def draw(d):
-            sv = -0.05
-            while sv < cv.H + 0.25:
-                h = cv.half_at(max(0.0, min(cv.H, sv)))
-                su = -h - 0.1 + r.uniform(0, step)
-                while su < h + 0.1:
-                    c, li, da = r.choice(cols)
-                    stamp(d, cv, r.choice(("oak", "oak", "maple", "birch")), su + r.uniform(-0.05, 0.05), sv + r.uniform(-0.05, 0.05) + 0.2, r.uniform(*L),
-                          math.radians(r.uniform(-50, 50)), c, li, da, 0.75)
-                    su += step * r.uniform(0.85, 1.3)
-                sv += step
-        cv.overlay(draw, relief=0.35)
-        cv.mul(1 + 0.10 * noise(cv, 0.3, seed + 1))
-    return f
+def litter(surf, cols, L=(0.26, 0.40), step=0.17, seed=5):
+    """A bed of painted leaves over the whole cloth, hem first, so the upper ones lie on the lower: items for lay_falling."""
+    r = random.Random(seed)
+    out = []
+    s = 0.0
+    while s < surf.H + 0.14:
+        c = r.uniform(0, 0.5)
+        while c < surf.C - 1:
+            w, h = surf.scale(c, s)
+            for q in range(max(1, int(round(h)))):  # a long column takes more leaves
+                a, b = min(surf.C - 1.1, max(0.1, c + r.uniform(-0.1, 0.1))), max(0.06, min(surf.H - 0.06, s + r.uniform(-0.05, 0.05) + q * 0.5 * step))
+                su, sv, M = paint_frame(surf, a, b)
+                out.append((su, sv, r.uniform(*L), r.uniform(-50, 50), r.choice(("oak", "oak", "maple", "birch")), r.choice(cols), M))
+            c += step * r.uniform(0.85, 1.3) / w
+        s += step
+    return out
 
 
-def lay_falling(items, seed=3, wear=0.35, thread=True):
+def lay_falling(items, seed=3, wear=0.35, thread=True, shadow=0.45):
     """Leaves sewn on the cloth (applique): items = [(su, sv, L, turn deg, kind, (col, light, dark), M)]."""
     def f(cv):
-        cv.overlay(lambda d: [stamp(d, cv, k, su, sv, L, math.radians(t), *c, 0.45, True, thread, M) for su, sv, L, t, k, c, M in items], relief=0.55)
+        cv.overlay(lambda d: [stamp(d, cv, k, su, sv, L, math.radians(t), *c, shadow, True, thread, M) for su, sv, L, t, k, c, M in items], relief=0.55 if thread else 0.35)
         cv.mul(1 - wear * 0.25 * np.clip(noise(cv, 0.05, seed), 0, 1))
     return f
