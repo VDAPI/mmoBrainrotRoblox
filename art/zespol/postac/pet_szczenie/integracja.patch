@@ -1,0 +1,83 @@
+diff --git a/src/shared/Data/PetModels.luau b/src/shared/Data/PetModels.luau
+index 27801cf..b8f6397 100644
+--- a/src/shared/Data/PetModels.luau
++++ b/src/shared/Data/PetModels.luau
+@@ -19,9 +19,9 @@ PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pi
+ PetModels.MODEL = table.freeze({
+ 	pet_s1_snowfox = "pet_snowfox",
+ 	-- powroty/przepustka 2026-12-15: the pass's new pets wear an existing rig in their own colours
+-	pet_s1_snowpup = "pet_hound",
++	pet_s1_snowpup = "pet_pup_snow",
+ 	pet_s1_icewolf = "pet_wolf_ice",
+-	pet_s2_wolfpup = "pet_hound",
++	pet_s2_wolfpup = "pet_pup_wolf",
+ 	pet_s2_duskwolf = "pet_wolf_dusk",
+ 	pet_s2_nightowl = "pet_owl",
+ } :: { [string]: string })
+@@ -31,6 +31,8 @@ PetModels.FALLBACK = table.freeze({
+ 	pet_snowfox = "pet_fox",
+ 	pet_wolf_ice = "pet_hound",
+ 	pet_wolf_dusk = "pet_hound",
++	pet_pup_snow = "pet_hound",
++	pet_pup_wolf = "pet_hound",
+ } :: { [string]: string })
+ 
+ -- Colours no look sets (look colours win when the look has the key).
+diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
+index 150b1d5..ed43ff2 100644
+--- a/src/shared/Data/PetRigs.luau
++++ b/src/shared/Data/PetRigs.luau
+@@ -157,6 +157,21 @@ local function wolf(): Rig
+ 	}
+ end
+ 
++-- The wolf's pup (postac.pet_szczenie, tools/pets/spec_pup.py): the same bones and motion on short legs and big paws.
++local PUP_TOES = { front = { 0, -0.0333, -0.225 }, hind = { 0, -0.0305, -0.237 } }
++local function pup(): Rig
++	local rig = wolf()
++	for leg, joints in (rig.map :: QuadRigs.Rig).legs do
++		joints[#joints].tip = if string.sub(leg, 1, 1) == "F" then PUP_TOES.front else PUP_TOES.hind
++	end
++	local sit = sitPose({ 14, 32, 22, 2, -18 }, { 12, 18, 24, 24, 22 }, -30, -30)
++	sit.by = 0.02
++	rig.sit = sit
++	rig.ground = tailGround({ 0, -0.0625, 0.0972 }, 0.12)
++	rig.lids = lids(0.922, 0.387)
++	return rig
++end
++
+ local RIGS: { [string]: Rig } = {
+ 	pet_fox = {
+ 		kind = "quad",
+@@ -205,6 +220,9 @@ local RIGS: { [string]: Rig } = {
+ 	-- postac.pet_wilk 2026-12-23: the wolves of the season passes
+ 	pet_wolf_ice = wolf(),
+ 	pet_wolf_dusk = wolf(),
++	-- postac.pet_szczenie 2026-12-23: and their pups
++	pet_pup_snow = pup(),
++	pet_pup_wolf = pup(),
+ 	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
+ 	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+ 	pet_frog = {
+diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
+index bbd77ac..0fbcb9c 100644
+--- a/tests/petrigs.spec.luau
++++ b/tests/petrigs.spec.luau
+@@ -344,7 +344,7 @@ T.describe("Pets: their size in the game", function()
+ 	end)
+ 
+ 	T.it("a walking quad's planted feet do not slide: they go back at the ground speed", function()
+-		for _, model in { "pet_fox", "pet_hound", "pet_cat", "pet_wolf_ice" } do
++		for _, model in { "pet_fox", "pet_hound", "pet_cat", "pet_wolf_ice", "pet_pup_snow" } do
+ 			local rig = rigOf(model)
+ 			local m = makeMotion(model, 3)
+ 			run(m, 2, 3, false)
+@@ -376,6 +376,8 @@ T.describe("Pets: what the motions do", function()
+ 				"pet_cat",
+ 				"pet_wolf_ice",
+ 				"pet_wolf_dusk",
++				"pet_pup_snow",
++				"pet_pup_wolf",
+ 			}
+ 		do
+ 			local rig = rigOf(model)

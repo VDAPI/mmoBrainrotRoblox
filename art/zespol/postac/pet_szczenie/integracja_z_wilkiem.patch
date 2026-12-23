@@ -1,0 +1,181 @@
+diff --git a/src/shared/Data/PetModels.luau b/src/shared/Data/PetModels.luau
+index 6fb27a7..b8f6397 100644
+--- a/src/shared/Data/PetModels.luau
++++ b/src/shared/Data/PetModels.luau
+@@ -19,16 +19,20 @@ PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pi
+ PetModels.MODEL = table.freeze({
+ 	pet_s1_snowfox = "pet_snowfox",
+ 	-- powroty/przepustka 2026-12-15: the pass's new pets wear an existing rig in their own colours
+-	pet_s1_snowpup = "pet_hound",
+-	pet_s1_icewolf = "pet_hound",
+-	pet_s2_wolfpup = "pet_hound",
+-	pet_s2_duskwolf = "pet_hound",
++	pet_s1_snowpup = "pet_pup_snow",
++	pet_s1_icewolf = "pet_wolf_ice",
++	pet_s2_wolfpup = "pet_pup_wolf",
++	pet_s2_duskwolf = "pet_wolf_dusk",
+ 	pet_s2_nightowl = "pet_owl",
+ } :: { [string]: string })
+ 
+ -- A model name -> the model used while it is not in Assets.Pets.
+ PetModels.FALLBACK = table.freeze({
+ 	pet_snowfox = "pet_fox",
++	pet_wolf_ice = "pet_hound",
++	pet_wolf_dusk = "pet_hound",
++	pet_pup_snow = "pet_hound",
++	pet_pup_wolf = "pet_hound",
+ } :: { [string]: string })
+ 
+ -- Colours no look sets (look colours win when the look has the key).
+diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
+index 9272f2c..ed43ff2 100644
+--- a/src/shared/Data/PetRigs.luau
++++ b/src/shared/Data/PetRigs.luau
+@@ -127,6 +127,51 @@ end
+ 
+ local QUAD_BLINK = rad(125)
+ 
++-- (leg lengths from the paw's joint to where its toes meet the ground)
++local WOLF_TOES = { front = { 0, -0.0312, -0.13 }, hind = { 0, -0.0312, -0.12 } }
++-- The season passes' wolves (postac.pet_wilk, tools/pets/spec_wolf.py): one skeleton, two coats, modelled at its game
++-- size. Its feet are planted at the toes and kept flat (style `wolf`), in the sit too.
++local function wolf(): Rig
++	local map = quadMap()
++	for leg, joints in map.legs do
++		local paw = joints[#joints]
++		paw.level = true
++		if string.sub(leg, 1, 1) == "F" then
++			-- a folding foreleg shortens at once: the elbow bends the forearm forward, the wrist hangs back
++			joints[2].fold, joints[3].fold, joints[4].fold = -0.45, 1, -1.1
++		end
++		paw.tip = if string.sub(leg, 1, 1) == "F" then WOLF_TOES.front else WOLF_TOES.hind
++	end
++	local sit = sitPose({ 41, 40, 11, -2, -8 }, { 12, 16, 20, 22, 22 }, -30, -30)
++	sit.by = 0.02 -- longer, straighter front legs than the fox's: the chest stays higher
++	return {
++		kind = "quad",
++		scale = 1,
++		style = "wolf",
++		map = map,
++		sit = sit,
++		sitAfter = 7,
++		ground = tailGround({ 0, -0.1931, 0.0966 }, 0.15),
++		lids = lids(0.928, 0.371),
++		blink = QUAD_BLINK,
++	}
++end
++
++-- The wolf's pup (postac.pet_szczenie, tools/pets/spec_pup.py): the same bones and motion on short legs and big paws.
++local PUP_TOES = { front = { 0, -0.0333, -0.225 }, hind = { 0, -0.0305, -0.237 } }
++local function pup(): Rig
++	local rig = wolf()
++	for leg, joints in (rig.map :: QuadRigs.Rig).legs do
++		joints[#joints].tip = if string.sub(leg, 1, 1) == "F" then PUP_TOES.front else PUP_TOES.hind
++	end
++	local sit = sitPose({ 14, 32, 22, 2, -18 }, { 12, 18, 24, 24, 22 }, -30, -30)
++	sit.by = 0.02
++	rig.sit = sit
++	rig.ground = tailGround({ 0, -0.0625, 0.0972 }, 0.12)
++	rig.lids = lids(0.922, 0.387)
++	return rig
++end
++
+ local RIGS: { [string]: Rig } = {
+ 	pet_fox = {
+ 		kind = "quad",
+@@ -172,6 +217,12 @@ local RIGS: { [string]: Rig } = {
+ 		lids = lids(0.972, 0.234),
+ 		blink = QUAD_BLINK,
+ 	},
++	-- postac.pet_wilk 2026-12-23: the wolves of the season passes
++	pet_wolf_ice = wolf(),
++	pet_wolf_dusk = wolf(),
++	-- postac.pet_szczenie 2026-12-23: and their pups
++	pet_pup_snow = pup(),
++	pet_pup_wolf = pup(),
+ 	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
+ 	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+ 	pet_frog = {
+diff --git a/src/shared/Data/QuadStyles.luau b/src/shared/Data/QuadStyles.luau
+index 25b6082..3c34ff0 100644
+--- a/src/shared/Data/QuadStyles.luau
++++ b/src/shared/Data/QuadStyles.luau
+@@ -5912,8 +5912,45 @@ local LION: Style = {
+ 	},
+ }
+ 
++---------------------------------------------------------------- the pet wolf (postac.pet_wilk, 2026-12-23)
++
++-- The canine's idle and fidgets on long legs whose feet stay on the ground: planted by the foot solver, the paws kept
++-- flat (Data/PetRigs' wolf map plants the toes, so a paw peels heel first). The canine's own swing and fold put a
++-- running wolf's paws 0.12 studs into it.
++local WOLF_FEET = merge(PLANTED, { FLl = 1, FRl = 1, HLl = 1, HRl = 1 })
++local function planted(gait: Gait, lift: number, liftFront: number, drop: number, level: number, over: any): Gait
++	local out: any = table.clone(gait)
++	out.plant, out.lift, out.liftFront, out.drop, out.level, out.levelIn = true, lift, liftFront, drop, level, 0.6
++	for k, v in over do
++		out[k] = v
++	end
++	return out
++end
++local WOLF: Style = table.clone(CANINE)
++WOLF.gaits = {
++	walk = planted(CANINE.gaits.walk, 0.1, 0.12, 0.02, 1, { bob = 0.01, pawFront = deg(-12), pawHind = deg(-8) }),
++	trot = planted(
++		CANINE.gaits.trot,
++		0.15,
++		0.18,
++		0.03,
++		0.9,
++		{ bob = 0.025, tail = deg(18), pawFront = deg(-20), pawHind = deg(-10) }
++	),
++	gallop = planted(
++		CANINE.gaits.gallop,
++		0.24,
++		0.3,
++		0.05,
++		1,
++		{ bob = 0.05, tail = deg(28), pitch = deg(2), flex = deg(4), pawFront = deg(-30), pawHind = deg(-15) }
++	),
++}
++WOLF.ground = WOLF_FEET
++
+ local STYLES: { [string]: Style } = {
+ 	canine = CANINE,
++	wolf = WOLF,
+ 	bear = BEAR,
+ 	boar = BOAR,
+ 	mammoth = MAMMOTH,
+diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
+index 8a444c6..0fbcb9c 100644
+--- a/tests/petrigs.spec.luau
++++ b/tests/petrigs.spec.luau
+@@ -344,7 +344,7 @@ T.describe("Pets: their size in the game", function()
+ 	end)
+ 
+ 	T.it("a walking quad's planted feet do not slide: they go back at the ground speed", function()
+-		for _, model in { "pet_fox", "pet_hound", "pet_cat" } do
++		for _, model in { "pet_fox", "pet_hound", "pet_cat", "pet_wolf_ice", "pet_pup_snow" } do
+ 			local rig = rigOf(model)
+ 			local m = makeMotion(model, 3)
+ 			run(m, 2, 3, false)
+@@ -368,7 +368,18 @@ end)
+ 
+ T.describe("Pets: what the motions do", function()
+ 	T.it("a quad sits after standing: hips low, paws flat, tail along the ground; it gets up when it moves", function()
+-		for _, model in { "pet_fox", "pet_snowfox", "pet_hound", "pet_cat" } do
++		for _, model in
++			{
++				"pet_fox",
++				"pet_snowfox",
++				"pet_hound",
++				"pet_cat",
++				"pet_wolf_ice",
++				"pet_wolf_dusk",
++				"pet_pup_snow",
++				"pet_pup_wolf",
++			}
++		do
+ 			local rig = rigOf(model)
+ 			local m = makeMotion(model, 9)
+ 			local stand = joints(rig, run(makeMotion(model, 9), 1, 0, false))
