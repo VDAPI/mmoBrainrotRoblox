@@ -1824,6 +1824,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	wagoner_bogna = { role = "stablemaster" },
 	wagoner_jarek = { role = "stablemaster" }, -- open world S2 (Data/Outposts)
 	wagoner_radko = { role = "stablemaster" }, -- the Fisher's Haven
+	wagoner_lubawa = { role = "stablemaster" }, -- the Mill Village
 	wagoner_mirko = { role = "stablemaster" },
 	wagoner_tamir = { role = "stablemaster" },
 	wagoner_ulfa = { role = "stablemaster" },

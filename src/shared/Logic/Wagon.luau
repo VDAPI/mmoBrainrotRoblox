@@ -13,6 +13,7 @@
 local Maps = require("../Data/Maps")
 local Outposts = require("../Data/Outposts")
 local SideQuests = require("./SideQuests")
+local WorldRegions = require("./WorldRegions")
 
 export type Offer = {
 	id: string,
@@ -61,11 +62,18 @@ function Wagon.distance(fromId: string, toId: string): number?
 end
 
 -- The outpost open for the character on `mapId` whose wagoner is nearest the map-relative point (x, z), or nil: a map may
--- have several (the Meadows: the merchant post and the Fisher's Haven).
+-- have several (the Meadows: the merchant post, the Fisher's Haven and the Mill Village). Only the outposts on the
+-- point's own ground (Logic/WorldRegions.groundOf): Mill Vale's wagon is no walk from the Meadows' square, the city lies
+-- between them.
 function Wagon.nearestOn(mapId: string, quests: any, x: number, z: number): Outposts.Outpost?
 	local best: Outposts.Outpost?, bestD = nil, math.huge
+	local ground = WorldRegions.groundOf(mapId, x, z)
 	for _, outpost in Outposts.list do
-		if outpost.map == mapId and Wagon.unlocked(outpost, quests) then
+		if
+			outpost.map == mapId
+			and Wagon.unlocked(outpost, quests)
+			and WorldRegions.groundOf(mapId, outpost.spot.x, outpost.spot.z) == ground
+		then
 			local d = (outpost.spot.x - x) ^ 2 + (outpost.spot.z - z) ^ 2
 			if d < bestD then
 				best, bestD = outpost, d

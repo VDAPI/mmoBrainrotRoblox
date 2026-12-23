@@ -114,7 +114,18 @@ posterunkami za drobne złoto. Pierwszy raz zawsze idziesz pieszo. Okno wozu i j
 fisher_haven`). Wóz z zestawu posterunku (bez bramy i stajni, bo przystań ma własną wiatę, `gateless` w
 `Data/WorldModels`) stoi obok końca drogi z traktu do przystani, woźnica Radko między wozem a drogą. Zadanie
 `wagon_haven`: 10 potworów nad Żabim Oczkiem, poziom 6. Mapa może mieć kilka wozów: podpowiedź jazdy w nawigacji
-bierze najbliższy odblokowany (`Wagon.nearestOn`). Z wiosek Łąk bez wozu zostaje Wieś Młyńska.
+bierze najbliższy odblokowany (`Wagon.nearestOn`).
+
+**Wieś Młyńska ma wóz (2026-12-22, gałąź `noc/woz-wies`):** posterunek `mill_village`, pierwszy w „ziemi” poza kwadratem
+mapy. Woźniczka Lubawa i sam wóz z zestawu (bez bramy i stajni, `gateless`) stoją na zachodnim skraju wsi, na południe od
+drogi do drwala: równa trawa, ok. 95 st. od studni, 150 st. od rzeki. **Miejsce do zostawienia wolnym (model wsi):
+koło o promieniu 20 st. wokół punktu świata (−510,7; 1152,1)**, czyli lokalnie w dolinie (−310,7; −247,9); teren ma
+zostać na obecnej wysokości. Świat: wóz (−511,0; 1154,3), obrót 290 (konie na wschód, ku wsi), Lubawa (−519,6; 1151,1),
+wysiadanie (−526,2; 1153,5). Zadanie `wagon_mill`: 10 potworów na Polanie Królików, poziom 4. W Dolinie Młyńskiej nie ma
+jeszcze żadnych potworów, więc to najbliższe expowisko przy drodze wozu (ok. 2050 st. przez miasto i Bramę Kupiecką); gdy
+dolina dostanie własne, przenieść zadanie tam. Prowadzenie zna teraz ziemie za bramami (`WorldRegions.groundOf`,
+`MapRoute`): z Łąk do wsi i na wybrzeże prowadzi przez miasto i Bramę Młyńską, nie na wprost przez góry. Wszystkie
+wioski Łąk mają wóz.
 
 **Strachy na wróble (2026-12-22, gałąź `noc/przystanek`):** wszystkie strachy z generatorów (pola, Krucze Pole, ogródki
 miasta, manekin goblinów w jaskini) rysuje jeden plik `Logic/Scarecrow`: pochylona, wypchana postać z opuszczonymi

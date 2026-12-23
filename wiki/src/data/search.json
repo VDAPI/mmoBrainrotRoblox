@@ -1259,6 +1259,7 @@
     {"id":"scholar_vigdis","key":"uczona vigdis vigdis the scholar","map":"frostpeak","name":{"en":"Vigdis the Scholar","pl":"Uczona Vigdis"},"type":"npc"},
     {"id":"wagoner_jarek","key":"woznica jarek jarek the wagoner","map":"meadows","name":{"en":"Jarek the Wagoner","pl":"Woźnica Jarek"},"type":"npc"},
     {"id":"wagoner_radko","key":"woznica radko radko the wagoner","map":"meadows","name":{"en":"Radko the Wagoner","pl":"Woźnica Radko"},"type":"npc"},
+    {"id":"wagoner_lubawa","key":"wozniczka lubawa lubawa the wagoner","map":"meadows","name":{"en":"Lubawa the Wagoner","pl":"Woźniczka Lubawa"},"type":"npc"},
     {"id":"wagoner_mirko","key":"woznica mirko mirko the wagoner","map":"duskwood","name":{"en":"Mirko the Wagoner","pl":"Woźnica Mirko"},"type":"npc"},
     {"id":"wagoner_tamir","key":"woznica tamir tamir the wagoner","map":"ashen","name":{"en":"Tamir the Wagoner","pl":"Woźnica Tamir"},"type":"npc"},
     {"id":"wagoner_ulfa","key":"wozniczka ulfa ulfa the wagoner","map":"frostpeak","name":{"en":"Ulfa the Wagoner","pl":"Woźniczka Ulfa"},"type":"npc"},

@@ -515,6 +515,10 @@ local function mapTrip(
 			return placeLanding(mapId, place)
 		end
 	end
+	-- 2026-12-22: a place on a land of the map (the Mill Village's wagoner) waits for the land's ground
+	if x and z and WorldService.IsBuildingAt(mapId, x, z) then
+		return nil, "portal.closed"
+	end
 	-- a place the player already stands at is no trip
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if x and z and root and char.location.map == mapId then

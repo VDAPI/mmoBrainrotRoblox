@@ -11,6 +11,7 @@
 --                                                    (map-relative; the wagon prop's spot, else the wagoner's)
 
 local Areas = require("../Data/Areas")
+local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local Outposts = require("../Data/Outposts")
 local Wagon = require("./Wagon")
@@ -188,7 +189,7 @@ export type View = {
 	points: { [string]: { u: number, v: number } }, -- outpost id -> 0..1 in the box (u east, v south)
 }
 
--- The route strip's geometry: the box round the open world's maps (Data/WorldLayout.PROTO_OPEN).
+-- The route strip's geometry: the box round the open world's maps (Data/WorldLayout.PROTO_OPEN) and their lands.
 function WagonList.view(): View
 	local rects: { { id: string, x0: number, z0: number, x1: number, z1: number } } = {}
 	local x0, z0, x1, z1 = math.huge, math.huge, -math.huge, -math.huge
@@ -207,6 +208,19 @@ function WagonList.view(): View
 			x0, z0 = math.min(x0, r.x0), math.min(z0, r.z0)
 			x1, z1 = math.max(x1, r.x1), math.max(z1, r.z1)
 		end
+	end
+	-- the lands round the city (Data/Lands), in their map's colour: the Mill Village's dot stands on ground too
+	for _, land in Lands.active() do
+		local r = {
+			id = land.map,
+			x0 = land.x - land.hx,
+			z0 = land.z - land.hz,
+			x1 = land.x + land.hx,
+			z1 = land.z + land.hz,
+		}
+		table.insert(rects, r)
+		x0, z0 = math.min(x0, r.x0), math.min(z0, r.z0)
+		x1, z1 = math.max(x1, r.x1), math.max(z1, r.z1)
 	end
 	local w, h = math.max(x1 - x0, 1), math.max(z1 - z0, 1)
 	local maps: { ViewMap } = {}

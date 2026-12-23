@@ -258,6 +258,52 @@ describe("MapRoute in the open world (S3)", function()
 		assert(high, "high")
 		expect((MapRoute.wayLevel(high))).toBe((Maps.get("frostpeak") :: any).minLevel)
 	end)
+
+	it("Mill Vale is a ground of its own: the way there runs through the city and its south gate", function()
+		-- 2026-12-22: the Mill Village's wagoner and a hunting ground on the Meadows' square, both location.map "meadows"
+		local village = { map = "meadows", x = -2130, z = 1150 }
+		local glade = { map = "meadows", x = -640, z = 60 }
+		expect(MapRoute.sameGround(village, glade)).toBe(false)
+		expect(MapRoute.sameGround(village, { map = "meadows", x = -1700, z = 1700 })).toBe(true)
+		expect(MapRoute.sameGround(glade, { map = "meadows", x = 500, z = 0 })).toBe(true)
+		local function ways(from: MapRoute.Place, to: MapRoute.Place): { string }
+			local list = {}
+			local route = assert(MapRoute.route(from, to), "route")
+			expect(route[#route]).toEqual({ map = to.map, x = to.x, z = to.z })
+			for _, point in route do
+				if point.exit then
+					table.insert(list, point.exit.id)
+				end
+			end
+			return list
+		end
+		expect(ways(village, glade)).toEqual({ "brama_mlynska", "city_meadows" })
+		expect(ways(glade, village)).toEqual({ "city_meadows", "brama_mlynska" })
+		expect(ways({ map = "city", x = 0, z = 0 }, village)).toEqual({ "brama_mlynska" })
+		-- the coast lies past Mill Vale: from the village straight on, from the city over the village's road
+		local coast = { map = "coast", x = 0, z = 126 }
+		expect(ways(village, coast)).toEqual({ "nadmorski_trakt" })
+		expect(ways({ map = "city", x = 0, z = 0 }, coast)).toEqual({ "brama_mlynska", "nadmorski_trakt" })
+		expect(MapRoute.path("city", "coast")).toEqual({ "city", "meadows", "coast" })
+		-- from Owcze Pastwiska over the lands' own road, no gate and no way out
+		local downs = { map = "meadows", x = -2508, z = 200 }
+		expect(ways(downs, village)).toEqual({})
+		expect(#assert(MapRoute.route(downs, village), "route")).toBe(3)
+		-- the arrows: the way out from where the character stands
+		local out = assert(MapRoute.wayOut(village, "meadows", glade.x, glade.z), "out")
+		expect({ out.id, out.target }).toEqual({ "brama_mlynska", "city" })
+		expect(MapRoute.wayOut(village, "meadows", -2000, 1200)).toBeNil()
+	end)
+
+	it("the ground holds on the gate roads between a land's edge and the map's change", function()
+		local origin = assert(Maps.origin("meadows"), "meadows")
+		-- on Brama Młyńska's road, still on the city's square but location.map the Meadows' yet
+		expect(WorldRegions.groundOf("meadows", -96 - origin.x, 588 - origin.z)).toBe("millvale")
+		expect(WorldRegions.groundOf("meadows", -590 - origin.x, 60 - origin.z)).toBe("sheepdowns")
+		expect(WorldRegions.groundOf("city", -96, 588)).toBe("city")
+		expect(WorldRegions.groundOf("meadows", 560 - origin.x, 40 - origin.z)).toBe("meadows")
+		expect(WorldRegions.groundOf("meadows_cave", 0, 0)).toBe("meadows_cave")
+	end)
 end)
 
 return nil

@@ -949,7 +949,9 @@ local function step()
 	local npcPosition: Vector3? = nil
 	local exit: MapRoute.Exit? = nil
 	local roadExit: MapRoute.Exit? = nil -- S3: the route's next way out (the leg may end at a road bend before it)
-	if target.map == mapId then
+	-- (2026-12-22: a land of this map behind the city, Mill Vale, is walked to like another map: over its gate)
+	local from = { map = mapId, x = r.Position.X - offset.X, z = r.Position.Z - offset.Z }
+	if MapRoute.sameGround(from, { map = target.map, x = target.x, z = target.z }) then
 		finalGoal = true
 		if target.npc then
 			local stand, position = npcStand(target.npc)

@@ -5,6 +5,7 @@
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local FieldWatch = require("../src/shared/Logic/FieldWatch")
+local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
 local Npcs = require("../src/shared/Data/Npcs")
@@ -422,9 +423,10 @@ describe("NPCs", function()
 					expect(TownTerrain.isOpen(npc.position.x, npc.position.z)).toBe(true)
 				end
 			else
-				expect(math.abs(npc.position.x) < map.size.x / 2 and math.abs(npc.position.z) < map.size.z / 2).toBe(
-					true
-				)
+				-- 2026-12-22: or on a land of the map (the Mill Village's wagoner; tests/outposts.spec checks the place)
+				local land = Lands.at(npc.position.x + map.offset.x, npc.position.z + map.offset.z)
+				local inSquare = math.abs(npc.position.x) < map.size.x / 2 and math.abs(npc.position.z) < map.size.z / 2
+				expect(inSquare or (land ~= nil and land.map == npc.map)).toBe(true)
 			end
 		end
 	end)

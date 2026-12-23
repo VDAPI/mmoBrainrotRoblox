@@ -216,9 +216,15 @@ local function questPoint(entry: Entry, frame: CFrame): { number }?
 	end
 	local offset = Vector3.new(here.offset.x, here.offset.y, here.offset.z)
 	local goal: Vector3? = nil
-	if target.map ~= here.id then
-		local exit = MapRoute.nextExit(here.id, target.map, MapSketch.isBuilt)
-		goal = if exit then offset + Vector3.new(exit.x, 0, exit.z) else nil
+	-- the way out from the NPC: to another map, or to a land of this one behind the city (Mill Vale)
+	local at = frame.Position - offset
+	local exit = if target.map ~= here.id or (target.x and target.z)
+		then MapRoute.wayOut({ map = here.id, x = at.X, z = at.Z }, target.map, target.x, target.z, MapSketch.isBuilt)
+		else nil
+	if exit then
+		goal = offset + Vector3.new(exit.x, 0, exit.z)
+	elseif target.map ~= here.id then
+		return nil
 	elseif target.npc then
 		local model = entry.model.Parent and entry.model.Parent:FindFirstChild(target.npc)
 		if model and model:IsA("Model") then

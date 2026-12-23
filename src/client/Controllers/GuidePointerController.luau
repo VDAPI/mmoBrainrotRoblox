@@ -281,13 +281,19 @@ local function resolve(spec: Spec, from: Vector3): (Vector3?, number)
 		return nil, 0
 	end
 	local offset = Vector3.new(here.offset.x, here.offset.y, here.offset.z)
-	if spec.map ~= here.id then
-		local exit = MapRoute.nextExit(here.id, spec.map, MapSketch.isBuilt)
-		if not exit then
+	-- the way out from here: to another map, or to a land of this one behind the city (Mill Vale)
+	local def = if spec.npc then Npcs.get(spec.npc) else nil
+	local tx = if def then def.position.x else spec.x
+	local tz = if def then def.position.z else spec.z
+	if spec.map ~= here.id or (tx and tz) then
+		local place = { map = here.id, x = from.X - offset.X, z = from.Z - offset.Z }
+		local exit = MapRoute.wayOut(place, spec.map, tx, tz, MapSketch.isBuilt)
+		if exit then
+			local y = groundY(offset.X + exit.x, offset.Z + exit.z, from.Y + 80, 300) or from.Y
+			return Vector3.new(offset.X + exit.x, y, offset.Z + exit.z), GuidePointer.REACH.place
+		elseif spec.map ~= here.id then
 			return nil, 0
 		end
-		local y = groundY(offset.X + exit.x, offset.Z + exit.z, from.Y + 80, 300) or from.Y
-		return Vector3.new(offset.X + exit.x, y, offset.Z + exit.z), GuidePointer.REACH.place
 	end
 	if spec.npc then
 		local world = Workspace:FindFirstChild("World")
@@ -296,7 +302,6 @@ local function resolve(spec: Spec, from: Vector3): (Vector3?, number)
 		if npcModel and npcModel:IsA("Model") then
 			return npcModel:GetPivot().Position, GuidePointer.REACH.npc
 		end
-		local def = Npcs.get(spec.npc)
 		if def and def.map == here.id then
 			local x, z = offset.X + def.position.x, offset.Z + def.position.z
 			return Vector3.new(x, groundY(x, z, from.Y + 80, 300) or from.Y, z), GuidePointer.REACH.npc

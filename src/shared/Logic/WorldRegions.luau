@@ -45,6 +45,8 @@ export type WayGeo = {
 	back: number, -- ... and where walking it back reaches `from`'s square (= switch unless it crosses a land)
 	blend: { number },
 	land: string?, -- S4: the land (Data/Lands) the way enters, not the `to` map's square
+	fromGround: string, -- the ground its first / last point stands on (`groundOf`: a map id or a land id)
+	toGround: string,
 }
 
 -- Where a point is: the map, and the way it stands on (if any) with the distance and fraction along it.
@@ -125,6 +127,24 @@ local function pointAt(pts: { { number } }, cum: { number }, s: number): (number
 	end
 	local p = pts[1]
 	return p[1], p[2]
+end
+
+-- The lands a walked way ends on: grounds of their own for Go-to (`groundOf`), reached over their ways and seams.
+local OWN_GROUND: { [string]: boolean } = {}
+for _, way in WorldWays do
+	if way.land then
+		OWN_GROUND[way.land] = true
+	end
+end
+
+-- The land with a ground of its own on `mapId` under a world point, or nil.
+local function ownLandAt(mapId: string, x: number, z: number): string?
+	for _, sq in landSquares() do
+		if sq.map == mapId and OWN_GROUND[sq.id] and inSquare(sq, x, z) then
+			return sq.id
+		end
+	end
+	return nil
 end
 
 local function buildWay(way: WorldWays.Way): WayGeo
@@ -211,6 +231,8 @@ local function buildWay(way: WorldWays.Way): WayGeo
 		back = back,
 		blend = way.blend,
 		land = way.land,
+		fromGround = ownLandAt(way.from, pts[1][1], pts[1][2]) or way.from,
+		toGround = way.land or way.to,
 	}
 end
 
@@ -284,6 +306,35 @@ function WorldRegions.wayAt(x: number, z: number): (WayGeo?, number)
 		end
 	end
 	return found, foundAlong
+end
+
+-- 2026-12-22: the ground a map-relative point of `mapId` stands on, for Go-to (Logic/MapRoute): the map itself, or a
+-- land of it that a walked way ends on (Mill Vale, Owcze Pastwiska). Their hills shut them off from the map's own
+-- square: the way between the two runs through the city. On a way's corridor past its land's edge (the map there holds
+-- a little longer, HYSTERESIS) the ground is the way's end on that map.
+function WorldRegions.groundOf(mapId: string, x: number, z: number): string
+	local at = Maps.origin(mapId)
+	if not at or not WorldLayout.isOpen(mapId) then
+		return mapId
+	end
+	local wx, wz = at.x + x, at.z + z
+	local land = ownLandAt(mapId, wx, wz)
+	if land then
+		return land
+	end
+	local own = squareOf(mapId)
+	if own and inSquare(own, wx, wz) then
+		return mapId
+	end
+	local geo = WorldRegions.wayAt(wx, wz)
+	if geo then
+		if geo.from == mapId then
+			return geo.fromGround
+		elseif geo.to == mapId then
+			return geo.toGround
+		end
+	end
+	return mapId
 end
 
 -- The open map with the square nearest to (x, z) (S4: a land's square counts for its map).

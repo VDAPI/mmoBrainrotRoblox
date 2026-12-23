@@ -68,6 +68,12 @@ local Lands = {}
 
 Lands.list = table.freeze(LIST)
 
+-- 2026-12-22: where a road runs from one land into the next (world studs on the shared edge): Go-to walks over it
+-- (Logic/MapRoute). Only lands a walked way ends on count there (Logic/WorldRegions.groundOf).
+Lands.SEAMS = table.freeze({
+	table.freeze({ a = "sheepdowns", b = "millvale", x = -760, z = 600 }), -- the Shepherds' Road into the Wolf Road
+})
+
 local byId: { [string]: Land } = {}
 for _, land in LIST do
 	byId[land.id] = land

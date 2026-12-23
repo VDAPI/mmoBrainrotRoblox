@@ -12,6 +12,8 @@ local Areas = require("../src/shared/Data/Areas")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local Items = require("../src/shared/Data/Items")
 local Locale = require("../src/shared/Util/Locale")
+local Lands = require("../src/shared/Data/Lands")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local Maps = require("../src/shared/Data/Maps")
 local Npcs = require("../src/shared/Data/Npcs")
 local StonePlaces = require("../src/shared/Logic/StonePlaces")
@@ -111,6 +113,11 @@ T.describe("Map Stone places (owner 2026-12-09)", function()
 					end
 					local map = Maps.get(mapId) :: Maps.MapDef
 					local inside = math.abs(place.x) <= map.size.x / 2 and math.abs(place.z) <= map.size.z / 2
+					-- 2026-12-22: or on a land of the map (Data/Lands: the Mill Village's wagoner), dry and walkable
+					local land = Lands.at(map.offset.x + place.x, map.offset.z + place.z)
+					if not inside and land and land.map == mapId then
+						inside = MapTerrain.walkable(mapId, place.x, place.z)
+					end
 					T.expect({ place.id, inside }).toEqual({ place.id, true })
 				end
 			end

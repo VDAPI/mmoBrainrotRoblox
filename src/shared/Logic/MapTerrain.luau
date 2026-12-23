@@ -126,6 +126,20 @@ end
 -- and (S46) no lava or glowing crack within RegionTerrain.LAVA_CLEARANCE (region.walkable) or on the ring.
 -- Maps without a height function: always true.
 function MapTerrain.walkable(mapId: string, x: number, z: number, radius: number?): boolean
+	local land, lx, lz = landAt(mapId, x, z)
+	if land then
+		-- a land of the map (Data/Lands): its own ground, dry and not steep on the point and the ring
+		local r = radius or 4
+		for i = 0, 8 do
+			local a = i * math.pi / 4
+			local d = if i == 0 then 0 else r
+			local px, pz = lx + math.cos(a) * d, lz + math.sin(a) * d
+			if land.isWater(px, pz) or land.slope(px, pz, 2) > land.T.WALKABLE_SLOPE then
+				return false
+			end
+		end
+		return true
+	end
 	if mapId == "meadows" then
 		if not MeadowsTerrain.walkable(x, z) then
 			return false

@@ -120,8 +120,8 @@ local GLOW_TRANSPARENCY = 0.6
 -- the background of the led entry
 local LED_TRANSPARENCY = 0.55
 
--- World position the arrow points to (nil = hide the arrow).
-local function aimPoint(target: QuestTrack.Target?): Vector3?
+-- World position the arrow points to for a character at `from` (nil = hide the arrow).
+local function aimPoint(target: QuestTrack.Target?, from: Vector3): Vector3?
 	if not target then
 		return nil
 	end
@@ -130,16 +130,18 @@ local function aimPoint(target: QuestTrack.Target?): Vector3?
 	if not here then
 		return nil
 	end
-	if target.map == here.id then
-		if target.x and target.z then
-			return Vector3.new(here.offset.x + target.x, 0, here.offset.z + target.z)
-		end
+	if target.map == here.id and not (target.x and target.z) then
 		return nil
 	end
-	-- Another map: the next way out on the route there (S25: Logic/MapRoute over Data/Portals).
-	local exit = MapRoute.nextExit(here.id, target.map, MapSketch.isBuilt)
+	-- Another map, or a land of this one behind the city (Mill Vale): the next way out on the route there from here
+	-- (S25: Logic/MapRoute over Data/Portals and the walked ways).
+	local place = { map = here.id, x = from.X - here.offset.x, z = from.Z - here.offset.z }
+	local exit = MapRoute.wayOut(place, target.map, target.x, target.z, MapSketch.isBuilt)
 	if exit then
 		return Vector3.new(here.offset.x + exit.x, 0, here.offset.z + exit.z)
+	end
+	if target.map == here.id and target.x and target.z then
+		return Vector3.new(here.offset.x + target.x, 0, here.offset.z + target.z)
 	end
 	return nil
 end
@@ -303,9 +305,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	table.insert(
 		scope,
 		RunService.RenderStepped:Connect(function()
-			local point = aimPoint(Fusion.peek(QuestTrack.Target))
 			local character = Players.LocalPlayer.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local point = if root then aimPoint(Fusion.peek(QuestTrack.Target), root.Position) else nil
 			local camera = Workspace.CurrentCamera
 			if not point or not root or not camera then
 				arrow:set(nil)

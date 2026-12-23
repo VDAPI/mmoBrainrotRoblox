@@ -12,6 +12,7 @@
 local Areas = require("../src/shared/Data/Areas")
 local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
 local Kit = require("../src/shared/Logic/WorldGen/Kit")
+local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
@@ -152,15 +153,16 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are forty-six, each with its generated model, and none with the open world off", function()
+	it("are forty-seven, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
 		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
 		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags; R11: the cape's lighthouse, the mammoth
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
-		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the Fisher's Haven's wagon
-		expect(#WorldModelsData.placements).toBe(46)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 1)
+		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
+		-- Haven and the Mill Village
+		expect(#WorldModelsData.placements).toBe(47)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -217,7 +219,15 @@ describe("World models: placements", function()
 					local margin = if p.id == "cave_cliff" then 100 else 200
 					expect(`{p.id} {reach < half - margin}`).toBe(`{p.id} true`)
 				elseif p.role == "outpost" then
-					-- R05: by the region's west entry, inside its square, on its outpost's map
+					-- R05: by the region's west entry, inside its square, on its outpost's map; 2026-12-22: or on the
+					-- land of the map it names (the Mill Village), well inside it
+					local land = Lands.at(place.x, place.z)
+					expect(if land then land.id else nil).toBe(p.land)
+					if land then
+						expect(land.map).toBe(p.map)
+						dx, dz =
+							math.abs(place.x - land.x) - land.hx + half, math.abs(place.z - land.z) - land.hz + half
+					end
 					expect(dx < half - 100 and dz < half - 100).toBe(true)
 					expect(Outposts.byId[assert(p.outpost, "p.outpost missing")].map).toBe(p.map)
 				elseif p.role == "backdrop" then
@@ -523,8 +533,9 @@ describe("World models: R05 outposts and landmarks", function()
 				end
 				expect(named).toBe(true)
 			end
-			-- all six pieces; the Fisher's Haven's own model has the stop's roof, board and signpost: only the wagon
-			local want = if outpost.id == "fisher_haven" then 0 else 1
+			-- all six pieces; the Fisher's Haven's own model has the stop's roof, board and signpost, the Mill Village
+			-- gets a model of its own: only the wagon
+			local want = if outpost.id == "fisher_haven" or outpost.id == "mill_village" then 0 else 1
 			for _, name in { "brama", "stajnia", "tablica", "ognisko", "drogowskaz" } do
 				expect(`{outpost.id} {name} {pieces[name] or 0}`).toBe(`{outpost.id} {name} {want}`)
 			end
@@ -537,7 +548,7 @@ describe("World models: R05 outposts and landmarks", function()
 			local turn = (assert(rot, "rot missing") - spot.rot) % 360
 			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
 		end
-		expect(count).toBe(6)
+		expect(count).toBe(7)
 	end)
 
 	it("keep the wagoner, the landing, the respawn points, the merchant's stop and every NPC off the pieces", function()
@@ -585,8 +596,15 @@ describe("World models: R05 outposts and landmarks", function()
 				continue
 			end
 			local ox, oz = squareOf(p.map)
+			local roads = Areas.byMap[p.map].roads
+			-- 2026-12-22: on a land of the map (the Mill Village): the land's own roads
+			local land = if p.land then assert(Lands.get(p.land), p.land) else nil
+			if land then
+				ox, oz = land.x, land.z
+				roads = LandTerrain.data(land.id).areas.roads
+			end
 			for _, pt in outline(entry, false) do
-				for _, road in Areas.byMap[p.map].roads do
+				for _, road in roads do
 					expect(flatDist(road.points, pt[1] - ox, pt[2] - oz) > road.width / 2 + 1).toBe(true)
 				end
 			end

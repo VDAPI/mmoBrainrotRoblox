@@ -426,5 +426,8 @@ describe("Open world S4: the map's height function", function()
 		expect(MapTerrain.height("meadows", wx - at.x, wz - at.z)).toBe(L.height(v.x, v.z))
 		local src = fs.readFile("src/shared/Logic/MapTerrain.luau")
 		expect(string.find(src, "local land, lx, lz = landAt(mapId, x, z)", 1, true) ~= nil).toBe(true)
+		-- 2026-12-22: walkable too: the village green, never the river
+		expect(MapTerrain.walkable("meadows", wx - at.x, wz - at.z, 6)).toBe(true)
+		expect(MapTerrain.walkable("meadows", -50 + land.x - at.x, -280 + land.z - at.z)).toBe(false)
 	end)
 end)

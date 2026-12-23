@@ -365,6 +365,23 @@ local PLACEMENTS: { Placement } = {
 		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
 	},
 	{
+		-- 2026-12-22: the Mill Village (Data/Lands millvale) is getting a model of its own: of the set only the wagon, at
+		-- the village's west edge along the woodcutter's road
+		id = "outpost_mill",
+		model = "world_outpost_set_01",
+		map = "meadows",
+		land = "millvale",
+		role = "outpost",
+		outpost = "mill_village",
+		at = { x = -2119, z = 1154.3 },
+		rot = 290,
+		ground = { sink = 0.3 },
+		pads = {},
+		persistent = false,
+		gateless = true,
+		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
+	},
+	{
 		id = "witch_hut",
 		model = "world_witch_hut_01",
 		map = "duskwood",
