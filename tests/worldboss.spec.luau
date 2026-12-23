@@ -35,6 +35,7 @@ local Schedule = require("../src/shared/Logic/Schedule")
 local T = require("./Test")
 local Time = require("../src/shared/Logic/Time")
 local WorldBoss = require("../src/shared/Logic/WorldBoss")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 local Gather = require("../src/shared/Logic/WorldBossGather")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -616,7 +617,23 @@ T.describe("World boss: the arena is a reserved place (S149b)", function()
 		local def = Areas.byMap[Data.map]
 		local reach = spot.r + AreaSpawns.LAIR_CLEARANCE
 		local circles = AreaSpawns.reservedCircles(def)
-		T.expect(#circles).toBe(#AreaSpawns.lairCircles(def) + 1)
+		-- 2026-12-23: and the circles of the Elites' own places in the monster camps (Data/WorldModels camp.elite), which
+		-- AreaSpawns.reservedCircles keeps free as well; the Elite II places are hideouts, counted in lairCircles
+		local function elitePlaces(mapId: string): number
+			local n = 0
+			for _, place in WorldModels.elites(mapId) do
+				if place.variant == "elite" then
+					n += 1
+					local listed = false
+					for _, c in AreaSpawns.reservedCircles(Areas.byMap[mapId]) do
+						listed = listed or (c.x == place.x and c.z == place.z and c.r == place.r)
+					end
+					T.expect({ place.placement, listed }).toEqual({ place.placement, true })
+				end
+			end
+			return n
+		end
+		T.expect(#circles).toBe(#AreaSpawns.lairCircles(def) + 1 + elitePlaces(Data.map))
 		local found = false
 		for _, c in circles do
 			if c.x == spot.x and c.z == spot.z then
@@ -625,10 +642,10 @@ T.describe("World boss: the arena is a reserved place (S149b)", function()
 			end
 		end
 		T.expect(found).toBe(true)
-		-- other maps: only their hideouts
+		-- other maps: only their hideouts and the Elites' places
 		for _, mapId in { "meadows", "duskwood", "ashen" } do
 			local other = Areas.byMap[mapId]
-			T.expect(#AreaSpawns.reservedCircles(other)).toBe(#AreaSpawns.lairCircles(other))
+			T.expect(#AreaSpawns.reservedCircles(other)).toBe(#AreaSpawns.lairCircles(other) + elitePlaces(mapId))
 			T.expect(AreaSpawns.reservedAt(other, spot.x, spot.z)).toBe(AreaSpawns.lairAt(other, spot.x, spot.z) ~= nil)
 		end
 		local map = assert(Maps.get(Data.map), Data.map)
