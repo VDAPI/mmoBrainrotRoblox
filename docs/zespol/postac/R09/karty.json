@@ -1,0 +1,77 @@
+{
+ "id": "postac-R09",
+ "tytul": "Garderoba od nowa: runda 9, zwierzaki i aury",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Trzy zwierzaki z przepustek, które dotąd pokazywały zwykłego psa albo sowę, i dwie najsłabsze aury zrobione od nowa. Obrazy aur są bez poświaty gry.",
+ "karty": [
+  {
+   "id": "postac.pet_nocna_sowa",
+   "dzial": "Zwierzaki",
+   "tytul": "Zwierzak: Nocna Sowa",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Granatowa płomykówka z twarzą w kształcie serca. Na piersi ma srebrny półksiężyc, przy nodze list, a na skrzydłach gwiazdozbiór. W locie jasne pióra układają się w drugi półksiężyc.",
+   "zmiana": "Przeszła 3 wersje (krytyk 4,0). Wcześniej twarz była kwadratowa, a pióra wyglądały jak liście. W grze sowa zawsze lata, siad jest tylko na obrazku.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi model zwykłej Sowy w nagrodzie Wilczej Nocy (poziom 33).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R09/pet_nocna_sowa/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R09/pet_nocna_sowa/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R09/pet_nocna_sowa/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R09/pet_nocna_sowa/v3_przed_po.png"
+   ]
+  },
+  {
+   "id": "postac.pet_szczenie",
+   "dzial": "Zwierzaki",
+   "tytul": "Zwierzak: Śnieżny Szczeniak i Szczenię Wilka",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Małe tych samych wilków. Śnieżny chodzi w za dużym szaliku z dzwonkiem i łatą, a Szczenię Wilka nosi pas dorosłego i niesie patyk. Jedno ucho im opada.",
+   "zmiana": "Przeszły 4 wersje (krytyk 4,0). Mają szczenięce proporcje, w biegu nie łamią się łapy, a szalik leży na sierści.",
+   "gdzie": "Jeszcze nie w grze. Zastąpią beagle'a w nagrodach z przepustek.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R09/pet_szczenie/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R09/pet_szczenie/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R09/pet_szczenie/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R09/pet_szczenie/v4_przed_po.png"
+   ]
+  },
+  {
+   "id": "postac.aura_cien",
+   "dzial": "Aury",
+   "tytul": "Aura Cienia od nowa",
+   "autor": "Artysta efektów",
+   "etap": "Efekt",
+   "wersja": "v2",
+   "opis": "Trzy smugi ciemnego dymu z fioletowym brzegiem pełzną wokół stóp i owijają nogi do kolan. Co 4 sekundy zaciskają się i powoli puszczają. Strój jest cały widoczny.",
+   "zmiana": "Dwie wersje (krytyk 4,0). Pierwsza wyglądała jak naklejka, teraz to dym z postrzępionymi końcami. Znikł wir, który zasłaniał postać.",
+   "gdzie": "Jeszcze nie w grze. Kto ma Aurę Cienia, dostanie nową wersję. Wymaga wgrania 2 tekstur.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R09/aura_cien/v2_noc.png",
+    "/mnt/project-files/zespol/postac/R09/aura_cien/v2_dzien.png",
+    "/mnt/project-files/zespol/postac/R09/aura_cien/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R09/aura_cien/v2_garderoba.png"
+   ]
+  },
+  {
+   "id": "postac.aura_zlota",
+   "dzial": "Aury",
+   "tytul": "Złota Aura od nowa",
+   "autor": "Artysta efektów",
+   "etap": "Efekt",
+   "wersja": "v2",
+   "opis": "Podarte płatki złotej folii opadają wokół postaci i błyskają na zagięciach. Co 3 sekundy jeden duży płat przelatuje w poprzek pleców.",
+   "zmiana": "Dwie wersje (krytyk 4,2). Znikł zwykły brokat i gwiazdki nad głową, a płatki błyszczą jak metal. Na obrazie „przed i po” z lewej jest dzisiejsza aura.",
+   "gdzie": "Jeszcze nie w grze. Kto ma Złotą Aurę, dostanie nową wersję. Wymaga wgrania 2 tekstur i ikony.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R09/aura_zlota/v2_przed_po.png",
+    "/mnt/project-files/zespol/postac/R09/aura_zlota/v2_blysk.png",
+    "/mnt/project-files/zespol/postac/R09/aura_zlota/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R09/aura_zlota/v2_garderoba.png"
+   ]
+  }
+ ]
+}
