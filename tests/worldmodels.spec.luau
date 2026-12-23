@@ -48,6 +48,7 @@ local PREPARED: { string } = {
 	-- prepared: twierdza-olbrzymow
 	"giants_hold",
 	-- prepared: krysztaly-jeziora
+	"crystal_heart",
 }
 
 local function wayOf(id: string): WorldWays.Way

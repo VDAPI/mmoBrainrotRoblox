@@ -52,7 +52,8 @@ local SITES: { [string]: Site } = {
 	trapperLodge = { x = 126, z = 516, rot = 0 },
 	frozenBoat = { x = 196, z = 566, rot = 30 }, -- a boat frozen into the ice by the ice hole
 	frozenFalls = { x = 22, z = 352, rot = 180 }, -- the Frozen Falls on the South Ridge's wall
-	crystals = { x = 300, z = 640, rot = 0 }, -- the garden of crystals growing out of the ice
+	-- the garden of crystals growing out of the ice (the Crystal Heart, Data/WorldModels crystal_heart: its origin)
+	crystals = { x = 289, z = 634, rot = 0 },
 	iceHoard = { x = 96, z = 660, rot = 0 }, -- things locked in the ice (chests, a shield, a sword)
 	-- Mammoth Tundra
 	-- a field of giant skeletons (R11: Cmentarzysko Mamutów, Data/WorldModels mammoth_graveyard: the model's origin, its
@@ -137,7 +138,7 @@ end
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("climbers_camp", "climbersCamp", 0, -6, 1), -- before the torn tent of the fallen climbers
 	anchor("hunting_camp", "huntingCamp", 0, -10, 1), -- the heap of the order's armour, between the giants' huts
-	anchor("crystal_garden", "crystals", 0, -8, 1.5), -- on the ice among the crystals (the walkable frozen lake)
+	anchor("crystal_garden", "crystals", 0, -14, 1.5), -- on the lake's open ice before the crystals' cave
 	-- between two offering altars (the brazier stands in the middle, the altars on a ring of 9)
 	anchor("temple_altars", "offeringAltars", -2.2, -5.6, 1.5),
 	-- 4 studs before the colossus's plinth (Logic/FrostpeakGen/Temple: its front at local z -1.6), in the sanctuary
@@ -208,6 +209,8 @@ local data: Types.MapAreas = {
 		{ points = { -244, -656, -264, -694, -278, -714, -300, -718 }, width = 8, material = "Salt" },
 		-- the spur from the pass road to the Frost Giants' Hold's gate (Data/WorldModels giants_hold)
 		{ points = { 220, -34, 220, 20 }, width = 10, material = "Salt" },
+		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
+		{ points = { 289, 442, 289, 556 }, width = 8, material = "Salt" },
 	},
 	-- Only the ice holes: open water in the frozen lakes (Data/Terrain/frostpeak frozenLakes).
 	lakes = {
@@ -280,7 +283,7 @@ local data: Types.MapAreas = {
 		at("boulderField", 16),
 		at("frozenBoat", 16),
 		at("frozenFalls", 30),
-		at("crystals", 30),
+		at("crystals", 90), -- the Crystal Heart (Data/WorldModels crystal_heart)
 		at("iceHoard", 20),
 		at("mammothGraveyard", 82), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
 		-- R11: Gunnar and his camp between the graveyard's gate and the road (the graveyard's old circle held them)

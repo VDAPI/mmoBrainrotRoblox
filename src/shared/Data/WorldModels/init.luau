@@ -176,6 +176,7 @@ local GEO: { [string]: Geo } = {
 	world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any,
 	world_ice_wolf_valley_01 = require("@self/Models/world_ice_wolf_valley_01") :: any,
 	world_giants_hold_01 = require("@self/Models/world_giants_hold_01") :: any,
+	world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1337,6 +1338,27 @@ table.insert(PLACEMENTS, {
 	},
 })
 -- prepared: krysztaly-jeziora
+table.insert(PLACEMENTS, {
+	id = "crystal_heart",
+	model = "world_crystal_heart_01",
+	map = "frostpeak",
+	role = "camp",
+	at = { x = 289, z = 634 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
+	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
+	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y)
+	pads = {},
+	clear = 90,
+	persistent = false,
+	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
+	sites = { "crystals" },
+	camp = {
+		area = "frostpeak_lake",
+		kind = "iceElemental",
+		plaza = { { 0, -32, 15 } },
+		gate = { 0, -60 },
+		door = { 0, -72 },
+	},
+})
 -- prepared: end
 
 return table.freeze({

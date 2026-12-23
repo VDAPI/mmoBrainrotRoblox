@@ -353,6 +353,11 @@ piętrami (`solid_boxes` w `tools/kit/world_models.py`), chodzenie sprawdza `tes
   (`giantsFire`, trony, kamienie runiczne, kości); miejsce `thrones` to teraz podwórze (220, 78), tam prowadzi zadanie
   `side_fp_thrones`, krąg 94, odnoga od traktu do bramy, dźwięk ognia przy palenisku. Pas między półką a dworem ma
   4,4 studa przy jednym głazie wysokości 2, dalej 7 i więcej: wychodzi się na podwórze.
+* Kryształowe Serce Jeziora (`world_crystal_heart_01`, (289, 634) rot 0 na lodzie y 22, obóz `frostpeak_lake`):
+  zastępuje `crystals` (trzy małe kryształy przy brzegu ustępują kręgowi 90); kotwica zadania `crystal_garden`
+  („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
+  zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
+  krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
