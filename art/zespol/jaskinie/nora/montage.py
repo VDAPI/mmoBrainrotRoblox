@@ -1,11 +1,11 @@
-"""python3 montage.py renders_dir : the card v01_karta.jpg (o_* = today, n_* = v01, the same cameras)."""
+"""python3 montage.py renders_dir : the card v02_karta.jpg (o_* = today, n_* = v02, the same cameras)."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 d, here = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
 f = lambda s, b='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf', s)
 im = Image.new('RGB', (1280, 56 + 360 * 3 + 720 + 360 + 40), '#10131F')
 dr = ImageDraw.Draw(im)
-dr.text((16, 13), 'Wilcza Nora: wnętrze jaskini, v01', '#F2E6CC', f(24, '-Bold'))
+dr.text((16, 13), 'Wilcza Nora: wnętrze jaskini, v02', '#F2E6CC', f(24, '-Bold'))
 
 
 def put(n, x, y, w, t):
@@ -22,5 +22,5 @@ put('n_moon', 0, 1136, 1280, 'Sala Księżyca: wilk z korzeni wyje do dziury w s
 put('n_in', 0, 1856, 640, 'Wejście: porzucony obóz łowców')
 put('n_wet', 640, 1856, 640, 'Mokra Nora: źródło pod korzeniami')
 dr.text((16, 2226), sys.argv[2], '#C9C2B0', f(16))
-im.save(os.path.join(here, 'v01_karta.jpg'), quality=90)
+im.save(os.path.join(here, 'v02_karta.jpg'), quality=90)
 print(im.size)

@@ -84,8 +84,8 @@
 "s": 1,
 "posts": [
 [
-82.8,
-36.9,
+81.2,
+38.5,
 3.7
 ],
 [
@@ -119,8 +119,8 @@
 4.0
 ],
 [
-101.0,
--13.1,
+100.4,
+-18.8,
 3.7
 ]
 ]
@@ -233,7 +233,7 @@
 ],
 "rot": 126.84,
 "s": [
-1.34,
+1.44,
 1,
 1.2
 ]
@@ -348,7 +348,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -400,7 +401,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
@@ -472,23 +474,13 @@
 "lights": [
 {
 "p": [
--14,
--13,
-10
+-25,
+-11,
+9
 ],
 "c": "#8FA8D8",
 "range": 40,
-"b": 2.0
-},
-{
-"p": [
-6,
--14,
-14
-],
-"c": "#8FA8D8",
-"range": 40,
-"b": 2.0
+"b": 1.5
 }
 ]
 },
@@ -504,13 +496,13 @@
 "lights": [
 {
 "p": [
--2,
+8,
 -10,
-11
+9
 ],
 "c": "#8FA8D8",
-"range": 32,
-"b": 1.5
+"range": 30,
+"b": 0.6
 }
 ]
 },
@@ -537,11 +529,11 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_comblet_01.glb",
 "p": [
--82.37,
--2.15,
--45.88
+-104.52,
+-2.98,
+-148.7
 ],
-"rot": -137.0,
+"rot": -21.0,
 "s": 1.3,
 "lights": [
 {
@@ -578,10 +570,11 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
 "p": [
 -191.38,
 -0.37,
@@ -676,30 +669,6 @@
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
-"p": [
--111.88,
-34.08,
--78.55
-],
-"rot": -135.0,
-"s": 1.0,
-"paint": {
-"skala": [
-"#4C566A",
-"Slate"
-],
-"ciemna": [
-"#262C3A",
-"Basalt"
-],
-"nalot": [
-"#66728A",
-"Slate"
-]
-}
-},
-{
 "glb": "art/zespol/jaskinie/nora/cave_den_nest_01.glb",
 "p": [
 112.26,
@@ -721,13 +690,13 @@
 },
 {
 "p": [
-0,
--9,
-8
+-3,
+-17,
+9
 ],
 "c": "#FFA63C",
 "range": 40,
-"b": 1.6
+"b": 1.7
 },
 {
 "p": [
@@ -794,13 +763,13 @@
 "s": 1.0
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
 "p": [
 -6.48,
 -0.42,
 61.77
 ],
-"rot": 149.0,
+"rot": -111.0,
 "s": [
 1.1,
 1.1,
@@ -843,7 +812,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_02.glb",
@@ -867,7 +837,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -1133,13 +1104,13 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
 "p": [
 222.63,
 7.27,
 -41.32
 ],
-"rot": -142.0,
+"rot": 28.0,
 "s": [
 1.0,
 1.0,
@@ -1161,7 +1132,7 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
 "p": [
 120.95,
 6.06,
@@ -1210,7 +1181,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
@@ -1234,7 +1206,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_claws_01.glb",
@@ -1271,11 +1244,11 @@
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
 "p": [
-140.13,
-5.71,
--42.9
+161.3,
+5.42,
+-34.99
 ],
-"rot": 142.0,
+"rot": 162.0,
 "s": 1,
 "paint": {
 "skala": [
@@ -1290,31 +1263,8 @@
 "#66728A",
 "Slate"
 ]
-}
 },
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
-"p": [
-153.06,
-57.61,
--78.91
-],
-"rot": 120.0,
-"s": 1.2,
-"paint": {
-"skala": [
-"#4C566A",
-"Slate"
-],
-"ciemna": [
-"#262C3A",
-"Basalt"
-],
-"nalot": [
-"#66728A",
-"Slate"
-]
-}
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_litter_01.glb",
@@ -1344,6 +1294,82 @@
 1.4,
 1
 ],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_fungi_01.glb",
+"p": [
+146.85,
+5.69,
+-40.63
+],
+"rot": 140.0,
+"s": [
+1.15,
+0.9,
+1.0
+],
+"lights": [
+{
+"p": [
+-1,
+-6,
+10
+],
+"c": "#86C6DE",
+"range": 34,
+"b": 1.1
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+113.43,
+5.84,
+-85.44
+],
+"rot": 98.0,
+"s": [
+0.9,
+0.8,
+1.1
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_ferns_01.glb",
+"p": [
+152.27,
+5.68,
+-36.48
+],
+"rot": -116.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_ferns_01.glb",
+"p": [
+114.93,
+5.75,
+-90.3
+],
+"rot": 104.0,
+"s": 1.2,
 "lod": "fine"
 },
 {
@@ -1460,14 +1486,78 @@
 ]
 },
 {
+"glb": "art/zespol/jaskinie/nora/cave_den_fungi_01.glb",
+"p": [
+-211.72,
+-4.01,
+74.69
+],
+"rot": 85.0,
+"s": [
+0.85,
+0.7,
+0.75
+]
+},
+{
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_02.glb",
 "p": [
--207.59,
--4.01,
-74.46
+-205.94,
+-4.04,
+65.37
 ],
-"rot": 78.0,
-"s": 1.3,
+"rot": 69.0,
+"s": 1.0,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-89.47,
+-3.3,
+100.69
+],
+"rot": -103.0,
+"s": [
+0.8,
+0.7,
+0.7
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_fungi_02.glb",
+"p": [
+-92.17,
+-4.25,
+74.04
+],
+"rot": -78.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_ferns_01.glb",
+"p": [
+-89.01,
+-2.72,
+90.84
+],
+"rot": -34.0,
+"s": 1.1,
 "lod": "fine"
 },
 {
@@ -1568,16 +1658,17 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
 "p": [
 -195.44,
 -3.88,
 126.67
 ],
-"rot": 132.0,
+"rot": -148.0,
 "s": [
 0.8,
 0.8,
@@ -1620,7 +1711,8 @@
 "#66728A",
 "Slate"
 ]
-}
+},
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_02.glb",
@@ -1692,7 +1784,8 @@
 1.05,
 1,
 1.03
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1734,7 +1827,8 @@
 1.05,
 1,
 1.31
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1776,7 +1870,8 @@
 1.05,
 1,
 1.47
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1818,7 +1913,8 @@
 1.05,
 1,
 1.66
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1837,16 +1933,46 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
 "p": [
-115.4,
-6.92,
--113.65
+143.3,
+6.76,
+-39.36
 ],
-"rot": 68.0,
+"rot": 140.0,
 "s": [
 1.05,
 1,
 1.85
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
+"p": [
+107.49,
+6.14,
+-84.61
+],
+"rot": 103.0,
+"s": [
+1.05,
+1,
+1.8
 ]
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
+"p": [
+115.4,
+6.92,
+-113.65
+],
+"rot": 74.0,
+"s": [
+1.05,
+1,
+1.85
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1855,7 +1981,7 @@
 6.63,
 -136.77
 ],
-"rot": 63.0,
+"rot": 52.0,
 "s": [
 1.05,
 1,
@@ -1869,12 +1995,13 @@
 8.54,
 -162.83
 ],
-"rot": 14.0,
+"rot": 19.0,
 "s": [
 1.05,
 1,
 1.79
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1883,7 +2010,7 @@
 7.27,
 -174.47
 ],
-"rot": -20.0,
+"rot": -14.0,
 "s": [
 1.05,
 1,
@@ -1907,16 +2034,46 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
 "p": [
+-104.36,
+-3.8,
+122.84
+],
+"rot": -123.0,
+"s": [
+1.05,
+1,
+1.04
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
+"p": [
+-130.06,
+-4.23,
+184.33
+],
+"rot": -168.0,
+"s": [
+1.05,
+1,
+1.06
+]
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
+"p": [
 -224.1,
 -0.16,
 116.11
 ],
-"rot": 117.0,
+"rot": 106.0,
 "s": [
 1.05,
 1,
 0.85
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
@@ -1925,12 +2082,27 @@
 -2.98,
 70.92
 ],
-"rot": 78.0,
+"rot": 83.0,
 "s": [
 1.05,
 1,
 0.92
 ]
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_wallroots_01.glb",
+"p": [
+-116.41,
+-4.69,
+31.39
+],
+"rot": -32.0,
+"s": [
+1.05,
+1,
+1.06
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_floorroots_01.glb",
