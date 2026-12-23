@@ -101,6 +101,14 @@ return table.freeze({
 		city_bridge_royal_01_stone_v2 = "#6A6864",
 		city_bridge_royal_01_stone_wet = "#45474A",
 	}),
+	city_bush_01 = table.freeze({ -- drzewa-miejskie v3_krzak_a.glb
+		drz_krzak_a_krzak_ciemny = "#344D2D",
+		drz_krzak_a_krzak_jasny = "#667F47",
+	}),
+	city_bush_02 = table.freeze({ -- drzewa-miejskie v3_krzak_b.glb
+		drz_krzak_b_krzak_kwitnacy = "#48653A",
+		drz_krzak_b_kwiaty = "#98727D",
+	}),
 	city_corner_01 = table.freeze({ -- dom-patrycjusza v3.glb
 		nar_belki = "#3B2A1F",
 		nar_brud = "#857A6A",
@@ -1414,6 +1422,36 @@ return table.freeze({
 		tnw_tynk = "#9AA3A9",
 		tnw_tynk_brud = "#7E868B",
 		tnw_zloto = "#D9B44A",
+	}),
+	city_tree_apple_01 = table.freeze({ -- drzewa-miejskie v3_jablon_b.glb
+		drz_jablon_b_jablka = "#A8402F",
+		drz_jablon_b_jablon_ciemna = "#365530",
+		drz_jablon_b_jablon_jasna = "#688A4A",
+		drz_jablon_b_kora = "#4B3A35",
+	}),
+	city_tree_birch_01 = table.freeze({ -- drzewa-miejskie v3_brzoza.glb
+		drz_brzoza_brzoza_ciemna = "#526B38",
+		drz_brzoza_brzoza_jasna = "#889653",
+		drz_brzoza_kora_jasna = "#BDB6A6",
+		drz_brzoza_kora_plamy = "#2E2A28",
+	}),
+	city_tree_oak_01 = table.freeze({ -- drzewa-miejskie v3_dab_a.glb
+		drz_dab_a_dab_ciemny = "#2A4227",
+		drz_dab_a_dab_jasny = "#6C8A49",
+		drz_dab_a_dab_sredni = "#476638",
+		drz_dab_a_kora = "#4B3A35",
+	}),
+	city_tree_oak_02 = table.freeze({ -- drzewa-miejskie v3_dab_b.glb
+		drz_dab_b_dab_ciemny = "#2A4227",
+		drz_dab_b_dab_jasny = "#6C8A49",
+		drz_dab_b_dab_sredni = "#476638",
+		drz_dab_b_kora = "#4B3A35",
+	}),
+	city_tree_willow_01 = table.freeze({ -- drzewa-miejskie v3_wierzba.glb
+		drz_wierzba_kora = "#4B3A35",
+		drz_wierzba_wierzba_ciemna = "#3B4E2E",
+		drz_wierzba_wierzba_jasna = "#879352",
+		drz_wierzba_wierzba_srednia = "#62763F",
 	}),
 	city_wall_02 = table.freeze({ -- mur-brama v01_a_odcinek.glb
 		a_mur_dach = "#343B47",

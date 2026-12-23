@@ -55,12 +55,16 @@ export type Variant = {
 	closed: boolean?,
 	-- the variant in its place while its model is not in Assets.Kit (the R10 houses: the Quaternius house before)
 	fallback: Variant?,
+	-- 2026-12-23 (miasto R21): how far the crown reaches from the foot (studs at slot scale 1, times the extra scale) and
+	-- the least studs to the nearest building the variant is picked for (Logic/KitPick, the slot's `room`)
+	reach: number?,
+	minRoom: number?,
 }
 
 export type Entry = {
 	fit: "height" | "width",
 	size: number,
-	[string]: any, -- biome -> { Variant }
+	[string]: any, -- biome (or "town": the slots inside the city's walls, KitPick) -> { Variant }
 }
 
 local Kit = {}
@@ -203,6 +207,32 @@ local CITY_BROADLEAF = {
 	v("grass_tree_05", 1, 0.7, 0.8, nil, OAK),
 	v("grass_tree_13", 1, 0.7, 0.8, nil, OAK),
 }
+-- 2026-12-23 (miasto R21, art/zespol/miasto/drzewa-miejskie v3): the trees and bushes inside the city's walls (the
+-- `town` lists: the gardens' slots, which carry their `room`); the farmland and the forest outside keep the `city`
+-- lists. The foot of the trunk stands on the slot (`anchor`, `sink`). The wide oak (_01) only 6 studs off a building, the
+-- narrow one (_02) elsewhere. The model before stands there until the new one is imported.
+local function townTree(
+	model: string,
+	weight: number,
+	scale: { number },
+	sink: number,
+	anchor: { number },
+	reach: number,
+	before: Variant,
+	minRoom: number?
+): Variant
+	return {
+		model = model,
+		weight = weight,
+		scale = scale,
+		yaw = true,
+		sink = sink,
+		anchor = anchor,
+		reach = reach,
+		minRoom = minRoom,
+		fallback = before,
+	}
+end
 -- W17: the same rocks in rust and basalt for the Ashen Wastes (pustkowia.md 1.8)
 local function painted(variant: Variant, color: string, material: string): Variant
 	local out = table.clone(variant)
@@ -468,18 +498,49 @@ Kit.stallSign = table.freeze({
 Kit.STALL_RIDGE = 11.6
 
 Kit.slots = {
-	["tree:oak"] = { fit = "height", size = 17, grass = BROADLEAF, city = CITY_BROADLEAF },
+	["tree:oak"] = {
+		fit = "height",
+		size = 17,
+		grass = BROADLEAF,
+		city = CITY_BROADLEAF,
+		town = {
+			townTree("city_tree_oak_01", 3, { 0.73, 0.84 }, 0.038, { 0.11, 0.16 }, 8.08, CITY_BROADLEAF[1], 6),
+			townTree("city_tree_oak_02", 2, { 0.82, 0.94 }, 0.034, { 0.11, -0.07 }, 6.19, CITY_BROADLEAF[3]),
+		},
+	},
 	["tree:birch"] = {
 		fit = "height",
 		size = 19,
 		grass = { v("grass_tree_16", 3, 0.95, 1.1, nil, BIRCH), v("grass_tree_07", 2, 0.95, 1.05, nil, BIRCH) },
 		city = { v("grass_tree_16", 1, 0.7, 0.8, nil, BIRCH) },
+		town = {
+			townTree(
+				"city_tree_birch_01",
+				1,
+				{ 0.65, 0.74 },
+				0.038,
+				{ -0.06, -0.11 },
+				5.35,
+				v("grass_tree_16", 1, 0.7, 0.8, nil, BIRCH)
+			),
+		},
 	},
 	["tree:willow"] = {
 		fit = "height",
 		size = 15,
 		grass = { v("grass_tree_06", 1, 0.95, 1.05, nil, BIRCH), v("grass_tree_03", 1, 0.95, 1.05, nil, BIRCH) },
 		city = { v("grass_tree_06", 1, 0.75, 0.85, nil, BIRCH) },
+		town = {
+			townTree(
+				"city_tree_willow_01",
+				1,
+				{ 0.74, 0.85 },
+				0.042,
+				{ 0.07, -1.22 },
+				7.29,
+				v("grass_tree_06", 1, 0.75, 0.85, nil, BIRCH)
+			),
+		},
 	},
 	["tree:pine"] = { fit = "height", size = 24, grass = SPRUCE, city = SPRUCE },
 	-- W15: the Duskwood's species (WorldGen/Flora): gnarled oaks and dark pines, the giant oaks, moss willows by water
@@ -519,6 +580,26 @@ Kit.slots = {
 		city = {
 			v("grass_bush_01", 1, 0.8, 1.05, nil, OAK),
 			v("grass_bush_03", 1, 0.8, 1.05, nil, OAK),
+		},
+		town = {
+			townTree(
+				"city_bush_01",
+				3,
+				{ 0.72, 0.83 },
+				0.04,
+				{ 0.08, 0.23 },
+				3.06,
+				v("grass_bush_01", 1, 0.8, 1.05, nil, OAK)
+			),
+			townTree(
+				"city_bush_02",
+				1,
+				{ 0.67, 0.77 },
+				0.026,
+				{ -0.18, 0.15 },
+				3.18,
+				v("grass_bush_03", 1, 0.8, 1.05, nil, OAK)
+			),
 		},
 	},
 	["under:sapling"] = {
@@ -573,6 +654,17 @@ Kit.slots = {
 		fit = "height",
 		size = 9,
 		city = { v("grass_tree_14", 2, 0.9, 1.1, nil, BIRCH), v("grass_tree_03", 1, 0.65, 0.75, nil, BIRCH) },
+		town = {
+			townTree(
+				"city_tree_apple_01",
+				1,
+				{ 0.94, 1.08 },
+				0.055,
+				{ -0.14, 0.3 },
+				3.81,
+				v("grass_tree_14", 1, 0.9, 1.1, nil, BIRCH)
+			),
+		},
 	},
 	["tree:yew"] = {
 		fit = "height",

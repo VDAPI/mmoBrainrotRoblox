@@ -631,6 +631,7 @@ end
 -- 2026-12-16 (Studio, plan B: the Rynek was a bare plain): a piece of the Rynek's furniture (Data/Town `plaza`, the
 -- footprints of TownTerrain.plazaSize): a stone planter with a small oak (shell: seen across the square), a bench (the
 -- kit's, detail), the market set's cart (shell, it collides), barrels and crates (detail).
+Props.PLAZA_ROOM = 20 -- (at least: tests/town.spec keeps the furniture off the buildings)
 local PLANTER = { c = "#9A948A", m = "Cobblestone" }
 local function plazaPiece(p: any, i: number, ground: Ground): Build
 	local bp = Blueprint.new(9300 + i)
@@ -778,7 +779,13 @@ function Props.all(city: any, ground: Ground): { Build }
 		table.insert(out, boulder(b, i, ground))
 	end
 	for i, p in city.plaza or {} do
-		table.insert(out, plazaPiece(p, i, ground))
+		local piece = plazaPiece(p, i, ground)
+		for _, slot in piece.bp.kits do
+			if string.sub(slot.key, 1, 5) == "tree:" then
+				slot.room = Props.PLAZA_ROOM -- miasto R21: a tree of the city (Data/Kit `town`), in the open square
+			end
+		end
+		table.insert(out, piece)
 	end
 	table.insert(out, fountain(city, ground))
 	for i, p in city.wells do
