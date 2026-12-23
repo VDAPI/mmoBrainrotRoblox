@@ -67,7 +67,19 @@ UiWindows.list = table.freeze({
 	stonepicker = win("S136", "paper", { "UI/Screens/StonePicker.luau" }),
 	premium = win("S136", "paper", { "UI/Screens/PremiumShop" }),
 	vip = win("S136", "paper", { "UI/Screens/VipWindow.luau" }),
-	wardrobe = win("S136", "paper", { "UI/Screens/Wardrobe.luau", "UI/Screens/WardrobeTransmog.luau" }), -- S154: the weapon looks tab
+	wardrobe = win("S136", "paper", {
+		"UI/Screens/Wardrobe/init.luau",
+		"UI/Screens/Wardrobe/Model.luau",
+		"UI/Screens/Wardrobe/Obtain.luau",
+		"UI/Screens/Wardrobe/Depts.luau",
+		"UI/Screens/Wardrobe/Pills.luau",
+		"UI/Screens/Wardrobe/Preview.luau",
+		"UI/Screens/Wardrobe/Shelf.luau",
+		"UI/Screens/Wardrobe/Picked.luau",
+		"UI/Screens/Wardrobe/Sets.luau",
+		"UI/Screens/WardrobeTransmog.luau",
+		"UI/Components/LookTile.luau",
+	}), -- S154: the weapon looks tab
 	look = win("S136", "paper", { "UI/Screens/LookWindow.luau" }),
 	pet = win("S136", "paper", { "UI/Screens/PetWindow.luau" }), -- owner 2026-12-15: pet levels (PetController)
 	fightlog = win("S136", "paper", { "UI/Screens/FightLogWindow.luau" }),

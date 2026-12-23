@@ -359,13 +359,13 @@ TextScan.OWNERS = table.freeze({
 			"src/client/UI/Screens/BlacksmithWindow/",
 			"src/client/UI/Screens/AuctionWindow/",
 			"src/client/UI/Screens/PremiumShop/",
+			"src/client/UI/Screens/Wardrobe/",
 		},
 		expandOwners("src/client/UI/Screens/", {
 			"BackpackPanel",
 			"BackpackShop",
 			"MountWindow",
 			"LookWindow",
-			"Wardrobe",
 			"WardrobeTransmog",
 			"AlchemyWindow",
 			"ShopWindow",
@@ -390,6 +390,7 @@ TextScan.OWNERS = table.freeze({
 			"CurrencyIcon",
 			"PathBadge",
 			"VendorShop",
+			"LookTile",
 		}),
 		expandOwners("src/client/UI/", {
 			"SkillInfo",

@@ -2462,13 +2462,15 @@ local KINDS: { Kind } = {
 	"look",
 }
 
--- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec).
+-- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec). Mock-up R03: the
+-- outfit, the effects, the companions, the marks and the gestures (the wardrobe adds "weapon looks" to the first).
 export type Group = { id: string, kinds: { Kind } }
 local GROUPS: { Group } = {
-	{ id = "look", kinds = { "outfit", "dye", "aura", "light", "trail", "weapon", "look" } },
+	{ id = "look", kinds = { "outfit", "dye", "look" } },
+	{ id = "effects", kinds = { "aura", "light", "trail", "weapon", "levelup" } },
 	{ id = "companions", kinds = { "pet", "mountskin" } },
 	{ id = "marks", kinds = { "title", "frame" } },
-	{ id = "gestures", kinds = { "emote", "levelup" } },
+	{ id = "gestures", kinds = { "emote" } },
 }
 
 -- S123, DESIGN-17 §4: four cosmetics a week (Monday 00:00 UTC, Logic/Time.weekNumber), one at -30 %; the same on every

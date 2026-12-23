@@ -8446,3 +8446,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Serwer odmawia kupna (Odłamki, wędrowny kupiec, Łowczy) i założenia barwnika, gdy noszony strój go nie przyjmuje
   (`CosmeticService.DyeRefusal`, `Util/BodyB.takesDye`); garderoba pokazuje to jednym zdaniem. Dopóki modelu stroju nie ma w
   miejscu, nosi się zestaw zastępczy, który barwnik przyjmuje. Barwnik założony wcześniej zostaje zapisany.
+- 2026-12-23 postac okno garderoby (R03, właściciel: 100): 1240×720 z własną skalą na małych ekranach PC (`WindowFrame.zoom`), jedna
+  scena bez ramki podglądu, działy Strój, Efekty, Towarzysze, Wyróżnienia, Gesty. Kliknięcie zestawu go pokazuje, zakłada „Załóż”;
+  „Zapisz” stoi zawsze przy zestawach. Awatar Roblox jest kafelkiem, nie przełącznikiem. Reszta różnic: `docs/zespol/postac/OKNO.md`.
+- Nowe stroje rozpoznaje przedrostek id `outfit_b_` (`WardrobeShelf.isNew`): stoją przed starymi, stare pod „Starsze stroje”.
+- Nazwa na kafelku ma najwyżej 17 znaków (`TextCaps` `wardrobeTile`); dłuższa rzecz dostaje `cosmetic.<id>.short`.

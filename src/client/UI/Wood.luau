@@ -498,6 +498,8 @@ export type BoardProps = {
 	Top: UsedAs<number>, -- from the frame's top (the title band's height)
 	Inset: UsedAs<number>, -- the wood round the board's sides
 	Bottom: UsedAs<number>, -- the wood under it (a footer band is taller)
+	Left: UsedAs<number>?, -- more wood left of it than Inset (a rail of icons)
+	Shade: Instance?, -- a UIGradient over its colour
 	Corner: UsedAs<UDim>?,
 	Color: Color3?, -- default Theme.Paper.Surface (the admin overlay's iron window passes its iron)
 	ZIndex: number?,
@@ -510,11 +512,11 @@ function Wood.board(scope: Scope, props: BoardProps): Instance
 		Name = "Board",
 		Position = scope:Computed(function(use): UDim2
 			local inset: number, top: number = use(props.Inset), use(props.Top)
-			return UDim2.fromOffset(inset, top)
+			return UDim2.fromOffset(inset + (use(props.Left) or 0), top)
 		end),
 		Size = scope:Computed(function(use): UDim2
 			local inset: number, top: number, bottom: number = use(props.Inset), use(props.Top), use(props.Bottom)
-			return UDim2.new(1, -2 * inset, 1, -(top + bottom))
+			return UDim2.new(1, -2 * inset - (use(props.Left) or 0), 1, -(top + bottom))
 		end),
 		BackgroundColor3 = props.Color or Theme.Paper.Surface,
 		BorderSizePixel = 0,
@@ -526,6 +528,7 @@ function Wood.board(scope: Scope, props: BoardProps): Instance
 				Thickness = Theme.Stroke.Thin,
 				Color = T.Ink,
 			}),
+			props.Shade :: any,
 			Wood.rim(scope, props.ZIndex),
 			Wood.boardShadow(scope, props.ZIndex),
 		},

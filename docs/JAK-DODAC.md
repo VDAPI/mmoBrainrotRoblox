@@ -759,3 +759,10 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - W stylu aury w `Data/CosmeticStyles` pole `ribbons`: do 3 wstęg (`from`, `turn`, `outer`, `knee`), wspólne `inner`,
   `shut`, `width`, `rim`, rytm `every` / `close` / `hold` / `open`, `creep`, kolory `core` / `edge` (1 albo 2). Test:
   `tests/ribbonmotion.spec`. Klatki: `tools/postac/aury/klatki.luau` → `render.py` → `plansza_wstegi.py`.
+
+## Rzecz na kafelku garderoby (2026-12-23)
+- Wpis w `Data/Cosmetics` wystarcza: kafelek, karta i przyciski biorą się z niego. Do tego `cosmetic.<id>.sign` (jedno zdanie do 60
+  znaków, co widać; bez niego zdanie rodzaju `wardrobe.sign.<rodzaj>`), a przy nazwie dłuższej niż 17 znaków `cosmetic.<id>.short`.
+- Nowy sposób zdobycia (`obtain.<pole>`): słowo w `WardrobeShelf.from` i `wardrobe.from.<słowo>`, zdanie w `Wardrobe/Obtain`.
+- Barwy stroju przy podglądzie: `tones` i `tone` w `Wardrobe/Model` (lista `{ id, color }`); kółka pokażą się same.
+- Test: `tests/wardrobeshelf.spec`.

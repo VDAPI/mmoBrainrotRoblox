@@ -55,7 +55,7 @@ local ALLOWED: { [string]: { Allowed } } = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the slot card's hero figure" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the slot card's hero figure" },
 	},
-	["UI/Screens/Wardrobe.luau"] = {
+	["UI/Screens/Wardrobe/Preview.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
 	},
