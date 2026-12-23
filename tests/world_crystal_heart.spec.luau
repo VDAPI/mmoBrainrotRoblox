@@ -6,6 +6,7 @@ local Areas = require("../src/shared/Data/Areas")
 local CutsceneData = require("../src/shared/Data/Cutscenes")
 local Cutscenes = require("../src/shared/Logic/Cutscenes")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local ModelFloor = require("./ModelFloor")
 local ModelWalk = require("./ModelWalk")
 local Test = require("./Test")
 local WorldModelsData = require("../src/shared/Data/WorldModels")
@@ -13,11 +14,16 @@ local WorldModelsData = require("../src/shared/Data/WorldModels")
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 describe("World models: the Crystal Heart", function()
-	local geo = WorldModelsData.geo.world_crystal_heart_01
+	-- 2026-12-23: enlarged (Data/WorldModels `scale`): the points below are the art's, walked in the placed size
+	local entry = ModelFloor.entry("crystal_heart")
+	local geo = entry.geo
+	local function walk(points: { { number } }): (number, string?)
+		return ModelWalk.walk(geo, ModelFloor.art(entry, points), ModelFloor.STEP)
+	end
 	local AT = { x = 289, z = 634 }
 
 	it("lead through the cave under the heart from the plaza to the lake behind", function()
-		local _, stop = ModelWalk.walk(geo, {
+		local _, stop = walk({
 			{ 0, -72, 0 },
 			{ 0, -32, 0 },
 			{ 0, -4, 0 },
@@ -35,7 +41,7 @@ describe("World models: the Crystal Heart", function()
 	it(
 		"lead the loop over the plates: the lookout, the back of the cave, the ship's deck and down to the plaza",
 		function()
-			local _, stop = ModelWalk.walk(geo, {
+			local _, stop = walk({
 				{ 14, -31, 0 },
 				{ 21.5, -26, 0 },
 				{ 42, -13.2, 8 },
@@ -71,7 +77,7 @@ describe("World models: the Crystal Heart", function()
 		local bx, by = AT.x - anchor.x, anchor.z - AT.z
 		-- three studs round it a player stands free, and walks there from the plaza
 		for _, d in { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 } } do
-			local _, stop = ModelWalk.walk(geo, { { 0, -32, 0 }, { bx + d[1], by + d[2], 0 } })
+			local _, stop = walk({ { 0, -32, 0 }, { bx + d[1], by + d[2], 0 } })
 			expect(stop).toBeNil()
 		end
 		local shot

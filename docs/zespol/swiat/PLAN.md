@@ -448,6 +448,9 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
   Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
   przeliczone.
+  2026-12-23: powiększona 1,5 raza (`scale`), środek (−432, 245): stado w kole 24, przed północnymi jaskiniami kryjówka
+  Elity II `frostpeak_frozencamp` (koło 18, śnieżna pantera; było (−554, −34)), nowa nazwa „Lodowe Legowisko”, bo
+  obozu tu nie ma. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end dolina-wilkow) -->
 <!-- prepared: krysztaly-jeziora -->
 * Kryształowe Serce Jeziora (`world_crystal_heart_01`, (289, 634) rot 0 na lodzie y 22, obóz `frostpeak_lake`):

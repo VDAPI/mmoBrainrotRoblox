@@ -13,7 +13,9 @@ local span = ModelFloor.span
 -- Walks from the first of `pts` ({ x, y } or { x, y, z }, Blender) to the last every half stud, on the ground (0) and
 -- the pieces at most a step over the feet, its middle never lower than a step under the last footing. Returns the
 -- height it ends at and nil, or what stopped it. A point with a height is reached at that height (within a stud).
-function ModelWalk.walk(geo: any, pts: { { number } }): (number, string?)
+-- `step`: the step of an enlarged model (its joints grow with it): ModelFloor.STEP, the most a player walks up.
+function ModelWalk.walk(geo: any, pts: { { number } }, step: number?): (number, string?)
+	local STEP = step or STEP
 	local feet = pts[1][3] or 0
 	for i = 1, #pts - 1 do
 		local a, b = pts[i], pts[i + 1]

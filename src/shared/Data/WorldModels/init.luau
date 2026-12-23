@@ -1740,10 +1740,25 @@ table.insert(PLACEMENTS, {
 GEO.world_ice_wolf_valley_01 = require("@self/Models/world_ice_wolf_valley_01") :: any
 table.insert(PLACEMENTS, {
 	id = "ice_wolf_valley",
+	-- 2026-12-23 (owner: no room in the places): the wolves' field large enough for the pack and, before its north dens,
+	-- the valley's Elite II hideout
+	scale = 1.5,
+	-- pits between the columns of the split glacier a jump does not lead out of at this size (world_audit TRAP): filled
+	-- up to the rock round them
+	fill = {
+		{ kind = "box", x = { 32, 34 }, y = { 42, 48 }, z = { 0, 31.5 } },
+		{ kind = "box", x = { 8, 10 }, y = { 24, 30 }, z = { 0, 22.8 } },
+		{ kind = "box", x = { -24, -22 }, y = { 16, 20 }, z = { 0, 16 } },
+		{ kind = "box", x = { 24, 26 }, y = { 60, 65 }, z = { 0, 13.5 } },
+		{ kind = "box", x = { -36, -32 }, y = { 12, 14 }, z = { 0, 13.3 } },
+		{ kind = "box", x = { -32, -28 }, y = { 10, 12 }, z = { 0, 10.8 } },
+		{ kind = "box", x = { 46, 48 }, y = { 28, 30 }, z = { 0, 23.4 } },
+		{ kind = "box", x = { 34, 42 }, y = { 46, 48 }, z = { 0, 19.5 } },
+	},
 	model = "world_ice_wolf_valley_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = -470, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
+	at = { x = -432, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
 	rot = 90, -- the way in (Blender -Y) west to the tarn trail, the glacier's back to the Step
 	ground = { samples = { { 0, -34 }, { -30, -40 }, { 30, -48 }, { 0, -60 }, { 14, -14 } }, sink = 0.2 },
 	-- a shelf cut into the valley's side under the split glacier
@@ -1756,9 +1771,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_valley",
 		kind = "iceWolf",
-		plaza = { { 1, -32, 15 } },
+		plaza = { { 4, -32, 16.3 } },
 		gate = { 0, -61 },
 		door = { 0, -69 },
+		elite = { x = -25, y = -30, r = 12.4, variant = "elite2" },
 	},
 })
 -- (end dolina-wilkow)
