@@ -506,13 +506,15 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "goblin_camp",
+		-- 2026-12-23 (owner: no room in the places): the scouts by the gate, the Elite before the chief's throne
+		scale = 1.5,
 		model = "world_goblin_camp_01",
 		map = "meadows",
 		role = "camp",
 		at = { x = 665, z = -410 }, -- the goblins' flat (site goblinCamp)
 		rot = 60, -- the gate and its traps west towards the road from the Wolf Hills (591, -455)
 		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 0, y = -5, rIn = 56, rOut = 70, h = 0.3, material = "Ground" } },
+		pads = { { x = 0, y = -5, rIn = 48, rOut = 56, h = 0.2, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = { "GoblinCamp", "GoblinLoot", "Ground_hoard_meadows_goblincamp_1" },
@@ -520,9 +522,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "meadows_goblincamp",
 			kind = "goblinScout",
-			plaza = { { 0, -18, 15 } },
+			plaza = { { -10, -25, 16 } },
 			gate = { 0, -45 },
 			door = { 0, -64 },
+			elite = { x = 12, y = -5, r = 12.5, variant = "elite" },
 		},
 	},
 	{

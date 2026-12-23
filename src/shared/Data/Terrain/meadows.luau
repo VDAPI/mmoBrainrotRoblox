@@ -57,7 +57,7 @@ local flats: { Flat } = {
 	site("wagon", 12, 14),
 	site("banditCamp", 92, 26),
 	site("minerShed", 14, 16),
-	site("goblinCamp", 56, 30),
+	site("goblinCamp", 84, 30),
 	site("hunterCamp", 15, 14),
 	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
 	-- prepared: wolf_den
@@ -460,7 +460,7 @@ return table.freeze({
 	patches = {
 		{ x = sites.wallow.x, z = sites.wallow.z, r = 18, material = "Mud" }, -- boar wallow
 		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 72, material = "Ground" },
-		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 50, material = "Ground" },
+		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 76, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },
 		-- vegetable plot of the farm (R13: under the meadow farm model's garden west of its yard)
 		{ x = -693, z = -195, r = 13, material = "Ground" },

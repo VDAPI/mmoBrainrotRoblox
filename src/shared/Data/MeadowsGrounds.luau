@@ -83,7 +83,7 @@ local GROUNDS: { [string]: Ground } = {
 	meadows_goblincamp = {
 		groups = 9,
 		sizes = BIG,
-		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -15.6, dz = -9 },
+		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -25, dz = -31.7 },
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
 	},
 	meadows_bearridge = {

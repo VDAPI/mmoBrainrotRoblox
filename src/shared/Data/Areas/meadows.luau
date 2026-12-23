@@ -99,7 +99,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	{ id = "tunnel_2", x = 584.2, z = -125.2 },
 	{ id = "tunnel_3", x = 582.5, z = -107.8 },
 	-- R08: before the totem (Logic/MeadowsGen/Camps GOBLIN_TOTEM), on the yard of the goblin camp's model
-	{ id = "totem_goblin", x = SITES.goblinCamp.x + 2.8, z = SITES.goblinCamp.z - 8.8, y = 2 },
+	{ id = "totem_goblin", x = SITES.goblinCamp.x + 5.4, z = SITES.goblinCamp.z - 15.3, y = 2 },
 	{ id = "bear_den", x = 700, z = 470 },
 	-- S96: the stable arc: open grass at the edge of Bear Ravine where the wild stallion grazes
 	{ id = "wild_stallion", x = 560, z = 200 },
@@ -139,7 +139,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },
 		-- R13: the merchants' waystation (Data/WorldModels merchant_waystation; the respawn point in its yard)
 		{ x = SITES.waystation.x, z = SITES.waystation.z, r = 66 },
-		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 84 },
+		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 124 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
 		-- prepared: wolf_den
