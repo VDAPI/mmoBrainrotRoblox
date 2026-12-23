@@ -1037,35 +1037,51 @@ act({
 	},
 })
 
-local squat = {
-	py = -0.36,
-	pz = 0.04,
-	pyaw = -0.34,
-	ppitch = 0.2,
-	syaw = -0.42,
-	spitch = 0.36,
-	hyaw = 0.6,
-	hpitch = -0.2,
-	cLf = 0.3,
-	R = { 36, 27, 10 },
-	Re = { 0.6, -0.2, 0.6 },
-	L = { 7, 25, -26 },
-	Le = { 0.5, 0.3, -0.6 },
-	fLx = -0.18,
-	fRx = 0.18,
-}
+-- the haul: one path cut into short straight keys (no stop between them, only the last of it slows into a tremble)
+local function haul(k)
+	local function m(a, b)
+		return a + (b - a) * k
+	end
+	return {
+		tremble = 0.02 * k * k,
+		py = m(-0.24, -0.54),
+		pz = m(0, 0.1),
+		pyaw = m(-0.16, -0.52),
+		ppitch = 0.18,
+		syaw = m(-0.18, -0.68),
+		spitch = m(0.28, 0.44),
+		sroll = m(0, -0.13),
+		hyaw = m(0.25, 0.9),
+		hpitch = m(-0.05, -0.2),
+		cLf = 0.3 * k,
+		-- (down past the knee, then back and up behind him)
+		R = { m(30, 33) + 5 * math.sin(math.pi * k), m(30, 47) - 12 * math.sin(math.pi * k), m(-18, 26) },
+		Re = { 0.6, -0.2, 0.6 },
+		L = { m(-8, 18), m(27, 30) - 5 * math.sin(math.pi * k), m(-31, -19) },
+		Le = { 0.5, 0.3, -0.6 },
+		fLx = -0.18,
+		fRx = 0.18,
+	}
+end
 local crash = over(fistsDown, {
 	py = -0.46,
 	pz = -0.1,
+	pyaw = 0.14,
 	ppitch = 0.4,
-	spitch = 0.7,
+	syaw = 0.24,
+	spitch = 0.68,
+	hyaw = -0.2,
 	fLx = -0.18,
 	fRx = 0.18,
 	fLz = -0.16,
-}, both(10, 8, -25, { 0.9, 0.1, 0.3 }))
+	R = { 6, 8, -27 },
+	L = { -14, 9, -24 },
+	Re = { 0.9, 0.1, 0.3 },
+	Le = { 0.9, 0.1, 0.3 },
+})
 act({
 	name = "shatter",
-	what = "the shatter stone (W 3.5, a blow the party shares in one circle): one long haul, never\nstopping: both fists drawn round to his right, lower and farther back, then a ponderous jump, and he lands on his fists",
+	what = "the shatter stone (W 3.5, a blow the party shares in one circle): one long haul, never\nstopping: both fists drawn round to his right, lower and farther back, then a ponderous jump\nwith the back still wrung, and both fists come round and down from his right as he lands",
 	strike = 0.6,
 	follow = 0.9,
 	recover = 1.0,
@@ -1073,66 +1089,48 @@ act({
 	full = true,
 	lag = { head = 0.05 },
 	keys = {
-		{ "A", 0.3, "inout", squat },
+		{ "A", 0.16, "in", haul(0) },
+		{ "A", 0.32, "lin", haul(0.24) },
+		{ "A", 0.48, "lin", haul(0.46) },
+		{ "A", 0.64, "lin", haul(0.66) },
+		{ "A", 0.8, "lin", haul(0.83) },
+		{ "A", 0.92, "lin", haul(0.94) },
+		{ "A", 1, "lin", haul(1) },
 		{
-			"A",
-			0.8,
-			"lin",
-			over(squat, {
-				tremble = 0.008,
-				py = -0.45,
-				pz = 0.08,
-				pyaw = -0.46,
-				syaw = -0.6,
-				spitch = 0.4,
-				sroll = -0.08,
-				hyaw = 0.8,
-				R = { 36, 40, 21 },
-				L = { 14, 27, -23 },
-			}),
-		},
-		{
-			"A",
-			1,
-			"out",
-			over(squat, {
-				tremble = 0.022,
-				py = -0.52,
-				pz = 0.1,
-				pyaw = -0.52,
-				syaw = -0.68,
-				spitch = 0.42,
-				sroll = -0.12,
-				hyaw = 0.9,
-				R = { 33, 47, 26 },
-				L = { 18, 29, -20 },
-			}),
-		},
-		{
+			-- (in the air the fists stay high beside his right shoulder, the back still wrung: no hammer over the crown)
 			"S",
 			0.45,
 			"out",
-			over(fistsUp, {
+			{
 				air = 0.6,
 				py = 0.0,
-				pyaw = -0.14,
-				syaw = -0.2,
-				hyaw = 0.2,
-				spitch = -0.14,
-				R = { 22, 68, 2 },
-				L = { -2, 66, -12 },
+				pz = 0.04,
+				pyaw = -0.42,
+				ppitch = -0.02,
+				syaw = -0.55,
+				spitch = -0.02,
+				sroll = -0.14,
+				hyaw = 0.75,
+				hpitch = 0.1,
+				cRu = 0.35,
+				cLu = 0.35,
+				cLf = 0.35,
+				R = { 33, 60, 14 },
+				Re = { 0.8, -0.3, 0.3 },
+				L = { 20, 60, -12 },
+				Le = { 0.4, 0.5, -0.6 },
 				fLx = -0.18,
 				fRx = 0.18,
 				fLy = 0.14,
 				fRy = 0.2,
 				fLp = -0.4,
 				fRp = -0.45,
-			}),
+			},
 		},
 		{ "S", 1, "in", crash },
-		{ "F", 0.2, "out", over(crash, { py = -0.5, spitch = 0.74 }) },
-		{ "F", 0.75, "inout", over(crash, { py = -0.47, spitch = 0.68, tremble = 0.006 }) },
-		{ "F", 1, "inout", over(crash, { py = -0.42, spitch = 0.6 }, both(9, 12, -26)) },
+		{ "F", 0.2, "out", over(crash, { py = -0.54, spitch = 0.8, hpitch = -0.3 }) },
+		{ "F", 0.6, "inout", over(crash, { py = -0.4, spitch = 0.48, sroll = -0.08, hpitch = 0.15, tremble = 0.008 }) },
+		{ "F", 1, "inout", over(crash, { py = -0.42, spitch = 0.6, R = { 7, 12, -27 }, L = { -13, 13, -24 } }) },
 		{
 			"R",
 			0.55,
@@ -1445,10 +1443,10 @@ local breathe = over({
 	fRz = 0.2,
 	fLx = -0.16,
 	fRx = 0.18,
-}, both(34, 24, 4, { 0.8, 0.2, 0.6 }))
+}, both(25, 20, -13, { 1, 0.1, 0.4 }))
 act({
 	name = "breath",
-	what = "the frost breath (W 1.5, then a cone of frost swept across the front for 2.4 s): the chest swells and rears back with\nthe elbows drawn behind him, then he bows low over the fighters and the breath pours out, turning with the cone",
+	what = "the frost breath (W 1.5, then a cone of frost swept across the front for 2.4 s): the chest swells and rears back with\nthe elbows drawn behind him, then he bows low over the fighters, the hands braced by his knees, and the breath pours out, turning with the cone",
 	strike = 0.24,
 	follow = 0.5,
 	recover = 0.8,
@@ -1525,7 +1523,7 @@ act({
 			over(
 				breathe,
 				{ py = -0.2, spitch = 0.4, hpitch = 0.1, pyaw = 0.06, syaw = 0.14, hyaw = 0 },
-				both(30, 24, -6)
+				both(25, 22, -14)
 			),
 		},
 		{ "R", 1, "inout", "guard" },
