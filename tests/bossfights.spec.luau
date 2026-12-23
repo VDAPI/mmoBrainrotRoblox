@@ -200,6 +200,26 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 	end)
 end)
 
+T.describe("Morvane's sarcophagi (bossy.pomysly B5)", function()
+	T.it("the reap from the sarcophagus nearest to the target reaches every spot and can be left in time", function()
+		local rule = BossTuning.sarcophagi
+		local morvane = Bosses.byId.morvane
+		local anchors = morvane.summons[1].anchors :: { { number } }
+		for deg = 0, 355, 5 do
+			for _, r in { 0, 40, 74 } do
+				local x, z = math.cos(math.rad(deg)) * r, math.sin(math.rad(deg)) * r
+				local best = math.huge
+				for _, a in anchors do
+					best = math.min(best, math.sqrt((a[1] - x) ^ 2 + (a[2] - z) ^ 2))
+				end
+				T.expect(best <= rule.radius).toBe(true)
+				-- half the cone's width there, at the walking pace, within the windup
+				T.expect(best * math.tan(math.rad(rule.angle / 2)) / 16 < 1.8).toBe(true)
+			end
+		end
+	end)
+end)
+
 T.describe("Boss messages (bossy.walka)", function()
 	T.it("every message Entities/Boss announces has its text in both languages", function()
 		for _, def in Bosses.all do

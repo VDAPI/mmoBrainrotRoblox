@@ -40,6 +40,9 @@ return table.freeze({
 	-- `out` studs east and west of the middle; a fighter within `reach` silences it for good; the drums rest while `most`
 	-- called scouts are alive
 	drums = table.freeze({ out = 80, reach = 6, most = 8 }),
+	-- bossy.pomysly B5 (Morvane's soul reap from phase `from` on): the lid of the knights' sarcophagus nearest to the
+	-- target glows for `glow` s, then a long cone comes out of it at the target (the attack's windup, damage and cooldown)
+	sarcophagi = table.freeze({ from = 2, glow = 1.2, radius = 130, angle = 18 }),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged

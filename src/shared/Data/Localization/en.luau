@@ -2077,6 +2077,7 @@ return {
 	["boss.morvane.enrage"] = "Morvane flies into a fury!",
 	["boss.morvane.phase2.tip"] = "Break both Wardens at the sarcophagi",
 	["boss.morvane.phase3.tip"] = "Ring: next to the queen or by the wall",
+	["boss.morvane.grave"] = "A sarcophagus opens!",
 	["boss.morvane.falter"] = "Morvane falters!",
 	["boss.morvane.shieldDown"] = "Morvane is vulnerable!",
 	["boss.azgor.phase1"] = 'Azgor: "Burn!"',

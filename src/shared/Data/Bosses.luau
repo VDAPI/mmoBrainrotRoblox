@@ -341,7 +341,8 @@ boss({
 			damageKind = "magic",
 			avoid = true,
 		},
-		-- S134: a scythe of souls in a cone towards a random fighter (a big blow to dodge)
+		-- S134: a scythe of souls in a cone towards a random fighter (a big blow to dodge); bossy.pomysly B5: from
+		-- phase 2 it comes out of a knight's sarcophagus instead of her (BossScripts/morvane, BossTuning.sarcophagi)
 		{
 			id = "soulReap",
 			shape = "cone",
@@ -350,8 +351,8 @@ boss({
 			angle = 70,
 			windup = 1.8,
 			damage = 6.2,
-			cooldown = 16,
-			phases = { 1, 2 },
+			cooldown = 20,
+			phases = { 1, 2, 3 },
 			damageKind = "magic",
 			avoid = true,
 		},

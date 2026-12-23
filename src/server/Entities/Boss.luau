@@ -104,6 +104,8 @@ export type Script = {
 	stats: ((boss: any) -> { [string]: number })?,
 	-- lochy-R01: a summon wave rose (`helpers` = its monsters, `summon` = its Data/Bosses entry)
 	onSummon: ((boss: any, summon: Bosses.Summon, helpers: { any }) -> ())?,
+	-- bossy.pomysly B5: the script delivers this attack itself (true = done; the boss stands for its windup)
+	onCast: ((boss: any, attack: Bosses.Attack, ability: any) -> boolean)?,
 	-- bossy.pomysly B4: whether a helper may rise at `anchor` now (Grimrok's drums); nil = always
 	calls: ((boss: any, anchor: { number }) -> boolean)?,
 }
@@ -851,6 +853,9 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 		monster.castEnd = os.clock() + attack.windup
 		monster.castArea = nil
 		monster.humanoid:MoveTo(monster.root.Position)
+	end
+	if self.script.onCast and self.script.onCast(self, attack, ability) then
+		return
 	end
 	-- S134: the mark and the channel have their own flow (Step resolves them)
 	if attack.mechanic == "mark" and attack.mark then

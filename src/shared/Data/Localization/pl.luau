@@ -2077,6 +2077,7 @@ return {
 	["boss.morvane.enrage"] = "Morvane wpada w furię!",
 	["boss.morvane.phase2.tip"] = "Rozbij obu Strażników przy sarkofagach",
 	["boss.morvane.phase3.tip"] = "Pierścień: przy królowej albo pod ścianą",
+	["boss.morvane.grave"] = "Sarkofag się otwiera!",
 	["boss.morvane.falter"] = "Morvane się waha!",
 	["boss.morvane.shieldDown"] = "Morvane jest bezbronna!",
 	["boss.azgor.phase1"] = "Azgor: „Płońcie!”",

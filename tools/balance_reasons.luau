@@ -11168,6 +11168,24 @@ local M = {
 				why = "bossy.pomysly B4: the drums stand 80 studs east and west (foot of the galleries), silenced within 6 studs, and rest while 8 called scouts live",
 			},
 		},
+		["Bosses:byId.morvane.attacks[soulReap].cooldown"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B5: 16 -> 20 with the reap in phase 3 too: every attack of phase 3 keeps at least half its rate (G11)",
+			},
+		},
+		["Bosses:byId.morvane.attacks[soulReap].phases[3]"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B5: the soul reap stays in phase 3 (from phase 2 on it comes out of a sarcophagus), a big blow to dodge",
+			},
+		},
+		["BossTuning:sarcophagi*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B5: the reap from the sarcophagus nearest to the target: 1.2 s of glowing lid, a long narrow cone (130 studs, 18 degrees: ~26 studs wide in the middle of the hall, out of it in ~0.8 s of the 1.8 s windup)",
+			},
+		},
 		["Bosses:byId.morvane.attacks[curseField].linger"] = {
 			{
 				session = "2026-12-15",
