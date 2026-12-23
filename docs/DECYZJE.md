@@ -8359,3 +8359,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-22 postac D1 pet_podglad: na zakładce zwierzaków gracz obraca samego zwierzaka (`PreviewTurn` `Spin`), a kamera i
   postać za nim stoją; orbita kamery wokół zwierzaka wchodziłaby w postać. Kadr liczy `Logic/PetFrame`: zwierzak mieści się
   w całości z każdej strony, dlatego długie (lis z ogonem) zajmują ok. 60% szerokości, a nie wysokości.
+- 2026-12-23 miasto R17: mur miejski to `city_wall_03` / `city_wall_04` (2:1, slot `wall:segment`), bo strzelnice
+  `city_wall_02` wyglądały jak krzyże; `city_wall_02` zostaje tylko jako `fallback` do importu. Odcinki ze schodami lub
+  wartownią mają slot `wall:segmentPlain` (bez pochodni). Suche odcinki nie dostają już płaskich płyt bluszczu z generatora.

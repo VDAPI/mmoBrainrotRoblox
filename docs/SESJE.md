@@ -18233,3 +18233,8 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Scalenie do `main` (przegląd): w garderobie ten sam zwierzak w tym samym miejscu zostaje przy przebudowie podglądu
   (`showPet`; konto zmienia się co chwilę i zwierzak wstawał od nowa), a kamera nie trzyma się usuniętego zwierzaka, gdy
   podgląd nie ma postaci.
+
+## 2026-12-23 miasto R17: nowy mur miejski
+- Sztuka `art/zespol/miasto/mur/` (`build.py`, `v2_a.glb`, `v2_b.glb`, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`wallPiece`, `wall:segment`, `wall:segmentPlain`), `Logic/TownGen/Structures.wallPiece`.
+- Paczka `art/zespol/miasto/do_importu/` (2 GLB + `CO-WGRAC-miasto-R17.txt`). Test: `townwall.spec` („Wall pieces”).

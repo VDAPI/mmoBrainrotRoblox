@@ -320,6 +320,17 @@ local function market(model: string, height: number, anchor: { number }, sink: n
 	}
 end
 
+-- miasto R17 (2026-12-23): a piece of the town wall. Its box is city_wall_02's, which stands in until the model is
+-- imported. span: the stone runs 16 of the box's 16.8 (footing rocks and parapet lips past its ends, art budzet_v2.txt)
+local function wallPiece(model: string, weight: number): Variant
+	local function piece(name: string): Variant
+		return { model = name, weight = weight, scale = { 1, 1 }, yaw = false, sink = 0.103, span = 16 / 16.8 }
+	end
+	local out = piece(model)
+	out.fallback = piece("city_wall_02")
+	return out
+end
+
 -- 2026-12-18 (miasto R10, art/zespol/miasto/zapelniacze v3): the city's little scenes in gardens, yards and the
 -- outskirts (Data/Town city `fillers`, Logic/TownGen/Fillers), 1:1 (the model's height incl. what stands in the
 -- ground), each on its own ground patch of at most 12 x 12; front (Blender -Y) to the slot's -Z, the pivot (the
@@ -770,13 +781,19 @@ Kit.slots = {
 		size = 13.51,
 		city = { { model = "city_wallguard_01", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.0296 } },
 	},
+	-- 2026-12-23 (miasto R17, art/zespol/miasto/mur v2, owner 100/100): the plain piece (v2_a) and the one with the
+	-- buttress, ivy and torch (v2_b), plain upright loopholes (city_wall_02's read as crosses). The same box as
+	-- city_wall_02, which stands in until they are imported. "wall:segmentPlain": the pieces with stairs or a guard
+	-- post at their inner face (Logic/TownGen/Structures `bare`), never the torch.
 	["wall:segment"] = {
 		fit = "height",
 		size = 1.22,
-		-- span: the stone runs 16 of the box's 16.8 (footing rocks and parapet lips past its ends, art budzet.txt)
-		city = {
-			{ model = "city_wall_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.103, span = 16 / 16.8 },
-		},
+		city = { wallPiece("city_wall_03", 2), wallPiece("city_wall_04", 1) },
+	},
+	["wall:segmentPlain"] = {
+		fit = "height",
+		size = 1.22,
+		city = { wallPiece("city_wall_03", 1) },
 	},
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/baszty v3, owner 100/100): the corner towers in turn along the wall
 	-- (Logic/TownGen/Structures tower), the round one (v3_a, 47.84 high with its rocks 2.39 under its z 0) and the

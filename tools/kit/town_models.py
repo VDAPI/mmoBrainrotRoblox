@@ -54,6 +54,8 @@ R15 (2026-12-22): the generic `city_wagonstation_01=art/zespol/miasto/stacja-woz
 art/zespol/miasto/do_importu).
 R16 (2026-12-22): the generic `city_trainingyard_01=art/zespol/miasto/plac-proby` (v5.glb; out dir
 art/zespol/miasto/do_importu).
+R17 (2026-12-23): the town wall `city_wall_03=art/zespol/miasto/mur/v2_a.glb`, `city_wall_04=.../mur/v2_b.glb` (kit; out
+dir art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1585,6 +1587,9 @@ KIT = {
     'common_spruceclump_01': 'sosny v01_e.glb',
     'common_deadpine_01': 'sosny v01_d.glb',
     'city_wall_02': 'mur-brama v01_a_odcinek.glb',
+    # miasto R17 (2026-12-23, owner 100/100): the wall's two pieces without cross-shaped loopholes (Data/Kit "wall:segment")
+    'city_wall_03': 'mur v2_a.glb',
+    'city_wall_04': 'mur v2_b.glb',
     'city_tower_02': 'mur-brama v01_c_baszta.glb',
     'city_gate_02': 'mur-brama v01_e_brama.glb',
     # miasto R05 (2026-12-16): the market stalls and props, all nodes of one file (stragany v03_b.glb): each model

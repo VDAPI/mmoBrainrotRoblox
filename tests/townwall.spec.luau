@@ -5,6 +5,7 @@
 
 local T = require("./Test")
 local Kit = require("../src/shared/Data/Kit")
+local KitPick = require("../src/shared/Logic/KitPick")
 local KitSeat = require("../src/shared/Logic/KitSeat")
 local Structures = require("../src/shared/Logic/TownGen/Structures")
 local Town = require("../src/shared/Data/Town")
@@ -124,6 +125,42 @@ T.describe("Town wall", function()
 		local f =
 			KitSeat.stretch(Structures.PIECE + 2 * Structures.OVERLAP, WALL_X * scale, variant("wall:segment").span)
 		T.expect(f < KitSeat.STRETCH_MAX).toBe(true)
+	end)
+end)
+
+-- miasto R17 (2026-12-23): the wall's two models (art miasto.mur v2) share the old one's box, and the one with the
+-- torch never stands behind stairs or a guard post
+T.describe("Wall pieces", function()
+	T.it("use both models, the plain one behind stairs and guard posts", function()
+		for _, key in { "wall:segment", "wall:segmentPlain" } do
+			for _, v in Kit.slots[key].city :: any do
+				T.expect({ v.model, v.span, v.sink }).toEqual({ v.model, 16 / 16.8, 0.103 })
+				T.expect(v.fallback.model).toBe("city_wall_02")
+				T.expect(v.fallback.span).toBe(v.span)
+			end
+			T.expect(Kit.slots[key].size).toBe(Kit.slots["wall:segment"].size)
+		end
+		local builds = Structures.walls(city, function(x: number, z: number): number
+			return TownTerrain.heightAt(x, z)
+		end)
+		local seen: { [string]: number } = {}
+		for _, bd in builds do
+			local slot = bd.bp.kits[1]
+			if bd.tag ~= "wall" or not slot then
+				continue
+			end
+			local pick = KitPick.pick(slot.key, "city", bd.at.x, bd.at.z, slot.s) :: any
+			seen[pick.variant.model] = (seen[pick.variant.model] or 0) + 1
+			if pick.variant.model == "city_wall_04" then
+				for _, st in city.wallStairs :: any do
+					local d = math.sqrt((st.x - bd.at.x) ^ 2 + (st.z - bd.at.z) ^ 2)
+					-- the torch stands about 3 off the piece's middle; the narrowest thing (a guard post) is 7.5 to a side
+					T.expect(d > 10.5).toBe(true)
+				end
+			end
+		end
+		T.expect((seen.city_wall_03 or 0) > (seen.city_wall_04 or 0)).toBe(true)
+		T.expect((seen.city_wall_04 or 0) > 0).toBe(true)
 	end)
 end)
 
