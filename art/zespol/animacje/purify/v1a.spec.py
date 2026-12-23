@@ -11,7 +11,7 @@ from zdjecie import key, solve  # noqa: E402
 
 META = {"recover": 0.3, "hit": 0.3, "smooth": True, "run": True}
 RF = {"at": (0.5, -0.78)}; L1 = {"at": (-0.42, 0.25)}; LB = {"at": (-1.0, 0.95), "out": 25}
-W = {"go": ((1.2, -0.1, -0.2), 10, -30), "grab": ((1.3, -0.15, 0.35), -15, -45), "taut": ((1.3, -0.15, 0.4), -15, -48), "mid": ((1.7, 0.4, -0.35), 25, -50),
+W = {"go": ((1.2, -0.1, -0.2), 10, -30), "grab": ((1.3, -0.15, 0.35), -15, -45), "taut": ((1.3, -0.15, 0.4), -15, -48), "mid": ((1.5, 0.45, -0.85), 30, -48),
      "rip": ((1.6, 1.5, -1.1), 56, -48), "far": ((1.55, 1.65, -1.15), 58, -46), "hold": ((1.55, 1.3, -1.1), 54, -40), "down": ((1.25, 0.3, -0.8), 40, -10),
      "end": ((1.1, -0.02, -0.4), 26, -5)}
 S = {"go": ((1.2, 0.0, -0.3), 84, -20), "grab": ((1.5, 0.1, 0.2), 78, -80), "taut": ((1.5, 0.05, 0.25), 78, -80), "mid": ((1.55, 0.2, -0.3), 82, -60),
@@ -26,12 +26,12 @@ def keys(w):
         key(0.13, "GRAB: over the front foot, the long arm closes on the darkness", w["grab"], [-14, -14, 0, -0.33], [-8, -24, 0], (-1.0, 1.35, -2.1),
             (0, -0.9, -0.4), RF, L1),
         key(0.20, "it holds on: the arm taut, the hips sink back against it", w["taut"], [-6, -8, 2, -0.42], [-8, -26, 0], (-0.95, 1.05, -1.95), (0.3, -0.9, 0), RF, L1),
-        key(0.25, "it gives: the back foot flies, the hand comes past the ribs", w["mid"], [-1, 4, 4, -0.36], [-2, 12, 2], (-1.65, 0.7, -0.75), (0.8, -0.4, 0),
+        key(0.25, "it gives: the back foot flies, the hand comes past the ribs", w["mid"], [-1, 4, 4, -0.36], [-2, 12, 2], (-1.62, 0.35, -0.6), (0.8, -0.4, 0),
             RF, {"air": (-0.85, -1.68, 0.5)}),
         key(0.30, "RIP: out and behind, the back foot planted, the trunk turned after it, the scepter up to the ally", w["rip"], [5, 4, 6, -0.32], [3, 30, 9],
-            (-2.3, 0.75, 0.62), (0.4, -0.3, 1), RF, LB),
-        key(0.38, "the hand opens at the far end and drops it", w["far"], [6, 9, 7, -0.44], [3, 34, 10], (-2.2, 0.72, 1.05), (0, -0.5, 1), RF, LB),
-        key(0.50, "a breath, the light held up", w["hold"], [1, 4, 3, -0.24], [1, 20, 4], (-1.95, 0.05, 0.65), (0.5, -0.4, 0.8), RF, LB),
+            (-2.22, 0.55, 0.78), (0.4, -0.3, 1), RF, LB),
+        key(0.38, "the hand opens at the far end and drops it", w["far"], [6, 9, 7, -0.44], [3, 34, 10], (-2.3, 0.02, 0.62), (0.2, -1, 0.1), RF, LB),
+        key(0.50, "a breath, the light held up", w["hold"], [1, 4, 3, -0.24], [1, 20, 4], (-1.9, -0.15, 0.4), (0.7, -0.6, 0.3), RF, LB),
         key(0.60, "the back foot comes home", w["down"], [-1, 8, 1, -0.16], [0, 8, 0], (-1.3, -0.1, 0.15), (1, 0, 0), RF, {"air": (-0.4, -1.58, 0.35)}),
         key(0.67, "home", w["end"], [0, 2, 0, -0.04], [0, 2, 0], (-1.1, -0.12, -0.05), (1, 0, 0), {"air": (0.36, -1.8, -0.18)}, {"at": (-0.35, 0.02)})]
 

@@ -34,7 +34,7 @@ HIT, PRESS, FLICK = [-13, 8, 7, -0.46], [-15, 9, 8, -0.55], [-6, 4, 4, -0.40]
 def keys(aims, kind, mode, wing):
     """wing: the weapon hand at 0.22, 0.28, 0.34, 0.42, 0.52."""
     K = noga.key
-    back, side = (-2.0, 0.6, 1.6), (-2.2, -0.4, 1.2)
+    back, side, low = (-2.0, 0.6, 1.6), (-2.2, -0.4, 1.2), (-1.2, 0.6, 1.6)
     ks = [
         K(0.07, "the hand swings back past the hip, the left foot strides", "inOut",
           [-10, -14, -2, -0.15], [-12, -28, -2], (-6, 0),
@@ -54,11 +54,11 @@ def keys(aims, kind, mode, wing):
           dict(air=(-0.66, -1.48, 1.04), knee=(0.5, 0, -1)), LF),
         K(0.34, "HIT: crossed and low, the palm pressed over the snare", "in",
           HIT, [-14, 2, 5], (-8, 0),
-          dict(hand=(1.90, 0.42, -0.80), elbow=(3.0, 1.2, 0.8), wrist=(48, 0)), dict(hand=wing[2], elbow=side, aim=aims[4]),
+          dict(hand=(1.66, 0.04, -0.95), elbow=(2.6, 0.8, 0.6), wrist=(40, 0)), dict(hand=wing[2], elbow=low, aim=aims[4]),
           behind(HIT), LF),
         K(0.42, "pressed on", "out",
           PRESS, [-18, 0, 6], (-10, 0),
-          dict(hand=(1.90, 0.20, -0.80), elbow=(3.0, 1.2, 0.8), wrist=(54, 0)), dict(hand=wing[3], elbow=side, aim=aims[5]),
+          dict(hand=(1.66, -0.12, -0.92), elbow=(2.6, 0.7, 0.6), wrist=(46, 0)), dict(hand=wing[3], elbow=low, aim=aims[5]),
           behind(PRESS), LF),
         K(0.51, "the venom flicked off the fingers", "out",
           FLICK, [-6, -8, 0], (-6, 0),
@@ -80,9 +80,9 @@ def keys(aims, kind, mode, wing):
     return noga.solve(ks, 2, mode, kind)
 
 
-KEYS = keys([(76, 20), (72, 40), (70, 40), (70, 40), (70, 40), (70, 40), (72, 40), (74, 30), (86, 20), (64, 50)], "bow", "upright",
-            [(-1.86, 0.92, 0.0), (-1.92, 1.06, 0.04), (-1.94, 0.66, 0.0), (-1.92, 0.54, 0.0), (-1.76, 0.60, 0.0)])
+KEYS = keys([(76, 20), (72, 40), (70, 40), (70, 40), (68, 5), (68, 5), (72, 40), (74, 30), (86, 20), (64, 50)], "bow", "upright",
+            [(-1.86, 0.92, 0.0), (-1.88, 0.92, 0.14), (-1.84, 0.28, 0.40), (-1.82, 0.18, 0.42), (-1.66, 0.36, 0.26)])
 print("== crossbow")
 VARIANTS = [{"weapon": "crossbow", "mode": "forward", "keys": keys(
-    [(-8, 14), (-6, 30), (0, 54), (4, 62), (8, 66), (8, 66), (-6, 44), (-8, 14), (-2, 0), (-8, 28)], "crossbow", "forward",
-    [(-1.86, 0.92, 0.0), (-1.92, 1.06, 0.04), (-1.94, 0.66, 0.0), (-1.92, 0.54, 0.0), (-1.76, 0.60, 0.0)])}]
+    [(-8, 14), (-6, 30), (0, 54), (4, 62), (-10, 30), (-12, 30), (-6, 40), (-8, 14), (-2, 0), (-8, 28)], "crossbow", "forward",
+    [(-1.86, 0.92, 0.0), (-1.90, 0.90, 0.16), (-1.82, 0.07, 0.61), (-1.80, -0.04, 0.64), (-1.72, 0.30, 0.30)])}]

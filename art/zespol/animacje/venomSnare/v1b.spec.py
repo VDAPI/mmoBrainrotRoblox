@@ -28,13 +28,14 @@ def long(root, x=1.52, z=0.10, knee=(0.45, 0.25, -1.0)):
     return dict(air=(x, y, z), knee=knee)
 
 
-HIT, SINK, UNWIND = [-7, 26, 3, -0.62], [-8, 30, 4, -0.72], [-6, 12, 5, -0.36]
+HIT, SINK, UNWIND = [-7, 31, 3, -0.62], [-8, 35, 4, -0.72], [-6, 12, 5, -0.36]
 
 
 def keys(aims, kind, mode, wing):
     """wing: the weapon hand at 0.20, 0.27, 0.34, 0.42, 0.52."""
     K = noga.key
     back, away = (-2.0, 0.6, 1.6), (-2.4, 0.8, 1.0)
+    low = (-1.2, -0.2, 2.6)
     ks = [
         K(0.07, "COILED: low to the right, the hand far out beside the knee", "inOut",
           [-8, -18, -8, -0.19], [-10, -26, -8], (-4, 0),
@@ -53,12 +54,12 @@ def keys(aims, kind, mode, wing):
           dict(hand=(-0.50, 1.24, -1.52), elbow=(0.6, 0.4, -2.4)), dict(hand=wing[1], elbow=away, aim=aims[3]),
           dict(air=(1.44, -1.36, 0.12), knee=(0.6, 0.3, -1)), LF),
         K(0.34, "HIT: the right foot lands long, the arm wrapped far to the left", "in",
-          HIT, [-6, 34, 3], (-6, 0),
-          dict(hand=(-1.14, 0.94, -1.08), elbow=(0.2, 0.6, -2.6), wrist=(-10, 0)), dict(hand=wing[2], elbow=away, aim=aims[4]),
+          HIT, [-6, 35, 3], (-6, 0),
+          dict(hand=(-1.24, 0.94, -1.08), elbow=(0.2, 0.6, -2.6), wrist=(-10, 0)), dict(hand=wing[2], elbow=low, aim=aims[4]),
           long(HIT), LF),
         K(0.42, "the body sinks into it", "out",
-          SINK, [-9, 34, 4], (-8, 0),
-          dict(hand=(-1.24, 0.74, -0.92), elbow=(0.2, 0.6, -2.6), wrist=(-20, 0)), dict(hand=wing[3], elbow=away, aim=aims[5]),
+          SINK, [-9, 35, 4], (-8, 0),
+          dict(hand=(-1.32, 0.74, -0.95), elbow=(0.2, 0.6, -2.6), wrist=(-20, 0)), dict(hand=wing[3], elbow=low, aim=aims[5]),
           long(SINK), LF),
         K(0.52, "unwinds", "inOut",
           UNWIND, [-8, 14, 2], (-4, 0),
@@ -80,4 +81,4 @@ WING = [(-1.60, 0.56, 0.10), (-1.62, 0.40, 0.60), (-1.60, 0.16, 0.92), (-1.60, 0
 KEYS = keys([(76, 10), (70, 50), (62, 70), (54, 80), (48, 84), (48, 84), (62, 60), (78, 30), (86, 20)], "bow", "upright", WING)
 print("== crossbow")
 VARIANTS = [{"weapon": "crossbow", "mode": "forward", "keys": keys(
-    [(-10, 0), (-10, 24), (-8, 50), (-6, 66), (-4, 78), (-4, 80), (-10, 46), (-10, 20), (-2, 0)], "crossbow", "forward", WING)}]
+    [(-10, 0), (-10, 24), (-8, 50), (-8, 42), (-10, 28), (-10, 30), (-10, 34), (-10, 20), (-2, 0)], "crossbow", "forward", WING)}]
