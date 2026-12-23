@@ -1030,7 +1030,8 @@ describe("Frost Peaks: story places (S105)", function()
 		-- (2026-12-23, bigger places: the Harpies' Rocks 1.3 times the size, an Elite on their plaza, a flat under them: nodes -5610 / 3024,
 		-- groups 3414 / -649 before)
 		-- 2026-12-23, the Giants' Hold: its circle moved four bushes and a vein off, the pass's wider ground its groups
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6113, 3287, 3414, -649
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5512, 2909, 3900, -311
+
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1356,7 +1357,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- 2026-12-23, bigger places: a tree tile and a run of snow poles fewer in the harpies' circle
 			-- 2026-12-23, the Giants' Hold: five tree tiles, two camps' traces and a line of poles in its circle gone, one tree tile and one
 			-- rock found new ground beside it (the generator keeps every Build off the circle)
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6)
+			-- (and one more tree tile between the enlarged places)
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

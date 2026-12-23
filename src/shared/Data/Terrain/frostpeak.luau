@@ -304,10 +304,9 @@ local shape: Types.Shape = {
 				-- 2026-12-23: on to the east as a mountain behind the Frost Giants' Hold (Data/WorldModels giants_hold)
 				{ 210, 312, 84, 86 },
 				{ 266, 322, 116, 96 },
-				{ 332, 322, 108, 96 },
-				{ 396, 314, 84, 84 },
-				{ 452, 302, 46, 64 },
-				{ 492, 294, 10, 46 },
+				{ 322, 318, 76, 92 }, -- (short of the world boss's arena at 490, 360)
+				{ 372, 288, 34, 60 },
+				{ 404, 268, 10, 46 },
 			},
 			sharp = 1.35,
 			steep = 1,
