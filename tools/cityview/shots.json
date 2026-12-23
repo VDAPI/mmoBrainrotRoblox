@@ -1,0 +1,20 @@
+{
+	"01_start_gracza": { "eye": [144, 56], "look": [60, 56] },
+	"02_brama_wschodnia_zewnatrz": { "eye": [530, 58], "look": [467, 60], "aim": 14 },
+	"03_brama_wschodnia_od_srodka": { "eye": [402, 61], "look": [467, 60], "aim": 12 },
+	"04_rynek_pomnik_z_zachodu": { "eye": [116, 56], "look": [176, 20], "aim": 9 },
+	"05_rynek_pomnik_z_polnocy": { "eye": [246, -18], "look": [176, 20], "aim": 9 },
+	"06_targ_sukiennice": { "eye": [32, 146], "look": [20, 20] },
+	"07_plac_czterech_sciezek": { "eye": [-236, 24], "look": [-236, -60], "aim": 9 },
+	"08_iglica_maga_staw": { "eye": [-196, -280], "look": [-84, -262], "aim": 14 },
+	"09_koszary_plac_proby": { "eye": [-338, -84], "look": [-362, -150], "aim": 9 },
+	"10_strzelnica_loza_lowcow": { "eye": [264, 214], "look": [320, 252], "aim": 8 },
+	"11_katedra_cmentarz": { "eye": [-62, -76], "look": [-130, -90], "aim": 8 },
+	"12_gorne_miasto_ogrody": { "eye": [-232, -334], "look": [-320, -290] },
+	"13_wielka_kuznia": { "eye": [-200, -318], "look": [-220, -396], "aim": 10 },
+	"14_ulica_kupiecka_kamienice": { "eye": [396, 61], "look": [300, 57], "aim": 8 },
+	"15_ulica_dolna_chaty_warsztaty": { "eye": [-52, 338], "look": [-160, 330] },
+	"16_nabrzeze_most_kupiecki": { "eye": [103, -12], "look": [84, 50] },
+	"17_arena": { "eye": [214, -92], "look": [260, -160], "aim": 12 },
+	"18_pola_za_brama_wschodnia": { "eye": [592, 52], "look": [480, 56], "aim": 8 }
+}
