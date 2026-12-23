@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'mur'))
 import kit                 # noqa: E402
 
 kit.MATS.update({
-    'ciemna': ('55514B', 'Slate', 0.97), 'srednia': ('706B64', 'Slate', 0.95), 'jasna': ('858079', 'Slate', 0.93),
+    'ciemna': ('524E48', 'Slate', 0.97), 'srednia': ('706B64', 'Slate', 0.95), 'jasna': ('8F8980', 'Slate', 0.93),
     'mech': ('3F6136', 'Grass', 1.0), 'bluszcz': ('36522E', 'Grass', 1.0), 'woda': ('6F919B', 'SmoothPlastic', 0.5),
     'korzen': ('3E2E22', 'Wood', 0.95), 
 })
@@ -362,7 +362,7 @@ class Piece:
             for i, z in enumerate(zs):
                 t = i / 3
                 cx = x + dx + drift * t * t
-                ww = w * (1 - 0.95 * t * t)
+                ww = 0.4 * (1 - 0.95 * t * t) * r.uniform(0.75, 1.15)
                 y = lip - 0.03 if i < 2 else min(self.skin(cx, z), self.skin(cx, z - 0.4)) - 0.16
                 row.append((cx - ww, cx + ww, y, z))
             for (a, b, y0, z0), (c, d, y1, z1) in zip(row, row[1:]):
@@ -379,11 +379,12 @@ class Piece:
                 p = lambda u, v: (px + u * c - v * n, y - 0.12 * r.random(), z + u * n + v * c)
                 self.quad(key2 if r.random() < 0.45 else key, p(0, -1.05), p(0.72, 0.1), p(0, 0.75), p(-0.72, 0.1))
 
-    def ribbon(self, key, pts, off=0.07):
+    def ribbon(self, key, pts, off=0.07, probe=0.0):
         """Strip laid down the face: pts (x, z, half width) from the top."""
         row = []
         for x, z, w in pts:
-            y = min(self.skin(x - w, z), self.skin(x, z), self.skin(x + w, z)) - off
+            q = max(w, probe)
+            y = min(self.skin(x - q, z), self.skin(x, z), self.skin(x + q, z)) - off
             row.append((x, y, z, w))
         for (a, y0, z0, w0), (b, y1, z1, w1) in zip(row, row[1:]):
             self.quad(key, (b - w1, y1, z1), (b + w1, y1, z1), (a + w0, y0, z0), (a - w0, y0, z0))
@@ -393,13 +394,15 @@ class Piece:
         z = max((self.ledge(x, -2.9) or 0) for x in (-0.7, -0.4, 0.0))
         top = [(-0.62, 12.9), (-0.2, 12.95), (-0.12, 12.2), (-0.7, 12.1)]
         self.poly('ciemna', [(x, self.skin(-0.4, 12.0) - 0.05, h) for x, h in top[::-1]])
-        self.ribbon('woda', [(-0.42, 12.5, 0.17), (-0.5, 11.2, 0.36), (-0.28, 9.4, 0.27), (-0.48, 7.4, 0.42), (-0.38, 5.6, 0.36), (-0.42, z + 0.05, 0.6)])
-        self.ribbon('woda', [(0.02, 10.4, 0.05), (0.13, 8.2, 0.13), (0.05, 6.6, 0.04)])
+        run = [(-0.42, 12.5, 0.13), (-0.5, 11.2, 0.26), (-0.3, 9.4, 0.18), (-0.47, 7.4, 0.29), (-0.37, 5.6, 0.22), (-0.42, z + 0.05, 0.32)]
+        self.ribbon('ciemna', [(x, h, 0.46) for x, h, _ in run], 0.04)       # wet stone
+        self.ribbon('woda', run, 0.1, 0.46)
         y = min(self.skin(x, z - 1.2) for x in (-0.8, -0.4, 0.0)) - 0.08
-        self.poly('woda', [(-1.0, y, z + 0.06), (0.15, y, z + 0.06), (0.25, -1.7, z + 0.12), (-1.05, -1.7, z + 0.12)])
-        self.poly('woda', [(-0.62, y - 0.12, 2.9), (-0.05, y - 0.12, 2.9), (0.15, y, z + 0.06), (-1.0, y, z + 0.06)])
-        self.poly('woda', [(-1.0, y - 0.35, G - 0.4), (0.35, y - 0.35, G - 0.4), (-0.05, y - 0.12, 2.9), (-0.62, y - 0.12, 2.9)])
-        for x, sx in ((-1.35, 0.45), (0.6, 0.4)):              # stones round the hollow the water runs into
+        self.poly('woda', [(-0.7, y, z + 0.06), (-0.12, y, z + 0.06), (-0.05, -1.7, z + 0.12), (-0.8, -1.7, z + 0.12)])
+        self.poly('woda', [(-0.6, y - 0.1, G - 0.1), (-0.02, y - 0.1, G - 0.1), (-0.12, y, z + 0.06), (-0.7, y, z + 0.06)])
+        f = max(y - 0.75, -YF - 2.95)                          # the puddle at the foot
+        self.poly('woda', [(-1.15, y + 0.2, G + 0.12), (-0.95, f + 0.2, G + 0.12), (-0.25, f, G + 0.12), (0.4, f + 0.25, G + 0.12), (0.6, y + 0.2, G + 0.12)])
+        for x, sx in ((-1.45, 0.45), (0.8, 0.4)):              # stones round it
             self.block(x, y - 0.1, G - 0.7, sx, 0.4, 1.15, 'ciemna', 'mech')
 
     def build(self, coll):
@@ -543,8 +546,11 @@ def arch(p, xc, half, zs, w, y, n):
             p.poly(M if s < 0 else C, f(hi, hi, o, back))
             p.poly(C if s < 0 else M, f(lo, lo, back, o))
             p.poly(key, [(lo, o, b - g), (hi, o, b - g), (hi, back, b - g), (lo, back, b - g)])
+            if i % 2:
+                u, v = sorted((x_out, out))
+                p.poly(C, [(u, back, a), (v, back, a), (v, o, a), (u, o, a)])
         lo, hi = sorted((x_in + s * 0.06, x_out - s * 0.06))
-        p.poly(C, [(lo, y + 0.14, FOOT), (hi, y + 0.14, FOOT), (hi, y + 0.14, zs), (lo, y + 0.14, zs)])
+        p.poly(C, [(lo, y + 0.14, FOOT), (hi, y + 0.14, FOOT), (hi, y + 0.14, zs), (lo, y + 0.14, zs)], True)
     P = lambda a, rr, yy: (xc - rr * math.cos(a), yy, zs + rr * math.sin(a) * 1.08)
     aa = [math.pi * i / n for i in range(n + 1)]
     for i, (a, b) in enumerate(zip(aa, aa[1:])):
@@ -605,7 +611,7 @@ def buttress(p, x, w, z1, d0, d1, courses, cap=1.7):
         p.poly(C, [(hi, ya, a + g), (hi, -1.0, a + g), (hi, -1.0, b - g), (hi, yb, b - g)])
         if i == 0:
             p.poly(C, [(lo, yb, b - g), (hi, yb, b - g), (hi, -1.0, b - g + 0.1), (lo, -1.0, b - g + 0.1)])
-    p.poly(C, [(x - w + 0.08, Y(0) + 0.12, 0), (x + w - 0.08, Y(0) + 0.12, 0), (x + w - 0.08, Y(z1) + 0.12, z1), (x - w + 0.08, Y(z1) + 0.12, z1)])
+    p.poly(C, [(x - w, Y(0) + 0.08, 0), (x + w, Y(0) + 0.08, 0), (x + w, Y(z1) + 0.08, z1), (x - w, Y(z1) + 0.08, z1)], True)
     lo, hi, y = x - w - 0.18, x + w + 0.18, Y(z1) - 0.2
     p.poly(C, [(lo, -YF, z1), (hi, -YF, z1), (hi, y, z1), (lo, y, z1)])
     p.poly(J, [(lo, y, z1), (hi, y, z1), (hi, y, z1 + 0.35), (lo, y, z1 + 0.35)])
@@ -619,7 +625,7 @@ def root(p, pts, w0, w1, key='korzen'):
     """Root draped down the face through pts (x, z): a flat-bellied, three sided strand thinning to its tip."""
     row = []
     for i, (x, z) in enumerate(pts):
-        w = w0 + (w1 - w0) * i / (len(pts) - 1) if i or z > 18 else 0.03
+        w = w0 + (w1 - w0) * i / (len(pts) - 1) if i else w0 * 0.7
         y = min(*(p.skin(x + dx, z + dz) for dx in (-0.15, 0.15) for dz in (-0.7, -0.3, 0, 0.3)), -YF - 0.05) if i else p.skin(x, z) + 0.1
         y = y if z < H - 0.6 else -YF - 0.4
         nx, nz = 1.0, 0.0
@@ -655,10 +661,10 @@ def v2_b():
     buttress(p, 3.3, 1.1, 9.0, 2.75, 1.7, 5)
     p.parapet(5, 4)
     p.ready()
-    root(p, [(-0.9, H - 0.7), (-0.7, 18.6), (-1.1, 16.4), (-0.4, 13.8), (-0.8, 11.2), (0.1, 8.6), (-0.2, 6.2), (0.3, 4.1)], 0.5, 0.08)
+    root(p, [(-0.7, 17.75), (-1.1, 16.2), (-0.4, 13.8), (-0.8, 11.2), (0.1, 8.6), (-0.2, 6.2), (0.3, 4.1)], 0.5, 0.08)
     root(p, [(-0.4, 14.0), (0.9, 12.4), (0.8, 10.2), (1.7, 8.2), (1.5, 6.0)], 0.27, 0.06)
     root(p, [(-1.0, 16.6), (-2.0, 14.9), (-1.7, 12.4), (-2.1, 10.2), (-1.7, 8.7)], 0.27, 0.06)
-    root(p, [(0.5, H - 0.7), (0.6, 18.4), (1.7, 16.2), (1.6, 13.4), (2.4, 11.6)], 0.32, 0.07)
+    root(p, [(1.0, 17.75), (1.7, 16.0), (1.6, 13.4), (2.4, 11.6)], 0.32, 0.07)
     root(p, [(-0.8, 11.0), (-1.4, 9.4), (-1.2, 7.2)], 0.2, 0.05)
     p.beard(-2.2, 0.4, 7.9, 0.9, 3)
     grass(p, [(-0.9, -2.7, 1.0, 4), (1.6, -2.7, 1.1, 5), (-3.3, -2.6, 0.8, 3), (3.6, -2.6, 0.8, 3), (5.2, -2.9, 0.9, 3), (-5.2, -2.9, 0.9, 3)], 15)
@@ -693,10 +699,11 @@ def v2_n():
                 q = [(s * A, y0a, a + g), (s * A, y1, a + g), (s * B, y1, b - g), (s * B, y0b, b - g)]
                 p.poly(key, q if s > 0 else q[::-1])
     a, b = zz[0], top
-    ring = lambda z: [(-HW(z), YB, z), (-HW(z), FY(z), z), (HW(z), FY(z), z), (HW(z), YB, z)]
+    ring = lambda z: [(x * (HW(z) + 0.06), y, z) for x, y in ((-1, YB), (-1, FY(z)), (1, FY(z)), (1, YB))]
     ra, rb = ring(a), ring(b)
     for i in range(3):
-        p.poly(C, [ra[i], ra[i + 1], rb[i + 1], rb[i]])
+        p.poly(C, [ra[i], ra[i + 1], rb[i + 1], rb[i]], True)
+    p.poly(C, [ra[0], ra[3], ra[2], ra[1]], True)
     # the weathered cap up to the parapet's post
     zc = RIM - 0.1
     lo = [(-2.3, YB, top), (-2.3, -3.5, top), (2.3, -3.5, top), (2.3, YB, top)]
