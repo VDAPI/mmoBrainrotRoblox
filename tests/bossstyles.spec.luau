@@ -813,6 +813,14 @@ T.describe("BossStyles: on the boss rigs", function()
 		end
 	)
 
+	-- (hand-written since 2026-12-23, so the heights are named here instead of a clip's `low`: the striking hand over the
+	-- floor in leg lengths; Grimrok's hand stays at the chest and his axe hangs below it)
+	local BLOWS: { [string]: { [string]: number } } = {
+		grimrok = { chop = 1.4, hack = 1.3, overhead = 1.3, splitter = 1.3, sweep = 1.2 },
+		azgor = { hew = 0.8, rend = 1, smash = 0.8, cleave = 0.95 },
+		hrimvald = { fist = 0.65, hammer = 0.75, fistSlam = 0.75, shatter = 0.65 },
+	}
+
 	T.it(
 		"a giant's blow reaches down to a player at the hit, ahead of its body (2026-10-31 Studio re-review)",
 		function()
@@ -823,9 +831,8 @@ T.describe("BossStyles: on the boss rigs", function()
 				local L = rig.skel.legLength
 				local rest = BipedPose.positions(rig.skel, {}, { 0, 0, 0 })
 				local floor = math.min(rest.LeftToeBase[2], rest.RightToeBase[2])
-				for name, action in style.actions do
-					local ref = action.clip
-					local low = ref and ref.low
+				for name in style.actions do
+					local low = (BLOWS[id] or {})[name]
 					if not low then
 						continue
 					end
@@ -859,13 +866,7 @@ T.describe("BossStyles: on the boss rigs", function()
 						local hand = if j.RightHand[3] < j.LeftHand[3] then j.RightHand else j.LeftHand
 						local over = hand[2] - floor
 						-- (the review measured the blades 10-15 studs up at the hit, a giant's fist 64)
-						T.expect({ tag, over < low + 0.15 * L, hand[3] < j.Hips[3] }).toEqual({ tag, true, true })
-						if ref.ahead then
-							-- (onto the spot ahead of the root where a player stands: 2026-10-31 Studio round 3,
-							-- Hrimvald's fist came down 20 studs beyond it)
-							local off = math.sqrt(hand[1] ^ 2 + (hand[3] + ref.ahead * L) ^ 2)
-							T.expect({ tag, off < 0.1 * L }).toEqual({ tag, true })
-						end
+						T.expect({ tag, over < low * L, hand[3] < j.Hips[3] - 0.6 * L }).toEqual({ tag, true, true })
 						tested += 1
 					end
 				end

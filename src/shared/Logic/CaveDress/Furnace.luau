@@ -124,8 +124,8 @@ local function maw(env: Env, out: { Build })
 			})
 		end
 	end
-	Kit.lifeAt(env.ctx, b, "embers", 0, 2, -8, 8)
-	Kit.lifeAt(env.ctx, b, "smokeColumn", 0, 20, -10, 4)
+	Kit.lifeAt(env.ctx, b, "embers", 0, 17, 14, 8)
+	Kit.lifeAt(env.ctx, b, "smokeColumn", 0, 73, 0, 4)
 	table.insert(out, b)
 end
 
@@ -183,32 +183,29 @@ local function ledges(env: Env, out: { Build })
 		end
 		b.bp:box(4, 12, 0.2, 10, y + 8, 2, o(BANNER, "detail", { col = false }))
 		b.bp:box(1.2, 2.4, 0.1, 10, y + 9, 1.85, Kit.lavaOpts(AZGOR, 0, "glow"))
-		if deg == 180 then
-			-- the warden's tablet, facing the arena (local -Z), carved lines and the warden's rune
-			b.bp:box(5, 6, 0.8, -12, y + 3, -1, o(DWARF, "detail", { col = false }))
-			for t = 0, 4 do
-				b.bp:box(
-					3.8 - (t % 2) * 0.6,
-					0.15,
-					0.08,
-					-12,
-					y + 1.4 + t * 0.8,
-					-1.44,
-					o(STONE, "fine", { col = false })
-				)
-			end
-			b.bp:box(0.9, 1.2, 0.08, -12, y + 5.4, -1.45, {
-				c = RUNE,
-				m = "Neon",
-				lod = "fine",
-				col = false,
-				q = false,
-				tag = "glow",
-				jitter = 0,
-			})
-		end
 		table.insert(out, b)
 	end
+end
+
+-- W23 secret: the last furnace warden's tablet on the west ledge, facing the arena (local -Z), carved lines and his rune
+-- (bossy-R06: a Build of its own, between the Blender hall's smith and anvil: it stays with them)
+local function tablet(env: Env, out: { Build })
+	local b = Kit.build(env, "WardenTablet", "traces", -106, 3, 270)
+	local y = Kit.gy(env, b, 0, 0)
+	b.bp:box(5, 6, 0.8, 0, y + 3, 0, o(DWARF, "detail", { col = false }))
+	for t = 0, 4 do
+		b.bp:box(3.8 - (t % 2) * 0.6, 0.15, 0.08, 0, y + 1.4 + t * 0.8, -0.44, o(STONE, "fine", { col = false }))
+	end
+	b.bp:box(0.9, 1.2, 0.08, 0, y + 5.4, -0.45, {
+		c = RUNE,
+		m = "Neon",
+		lod = "fine",
+		col = false,
+		q = false,
+		tag = "glow",
+		jitter = 0,
+	})
+	table.insert(out, b)
 end
 
 function Furnace.all(env: Env, out: { Build })
@@ -216,6 +213,7 @@ function Furnace.all(env: Env, out: { Build })
 	maw(env, out)
 	walls(env, out)
 	ledges(env, out)
+	tablet(env, out)
 end
 
 return Furnace

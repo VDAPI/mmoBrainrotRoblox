@@ -484,6 +484,7 @@ export interface BossSummon {
   anchors?: number[][];
   byParty?: number[];
   count: number;
+  drums?: boolean;
   every?: number;
   level: number;
   monster: string; // id in monsters.json

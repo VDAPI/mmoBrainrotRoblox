@@ -78,7 +78,7 @@ T.describe("City homestead (miasto R22)", function()
 		for _, h in houses do
 			local v = (Kit.slots :: any)[h.bp.kits[1].key]
 			T.expect(string.sub(h.bp.kits[1].key, 1, 14)).toBe("house:cottage:")
-			T.expect(v.city[1].model).toBe("city_cottage_02")
+			T.expect(v.city[1].model).toBe("city_cottage_lt_01")
 		end
 	end)
 

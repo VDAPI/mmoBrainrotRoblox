@@ -5,6 +5,9 @@
         [--place place.json]    extra models: [{ "glb", "p": [x, y, z], "rot": deg, "s": 1, "lights": [...],
                                 "paint": { "skala": ["#hex", "Slate"], ... } }]   (repaints the meshes whose name
                                 before "__" is or ends with "_skala"; the GLB stays as it is)
+        [--pack a.glb,b.glb]    the import packs of the cave's Blender models, for a view exported with `models`: every
+                                mesh by its name, placed and painted from the game's data
+        [--solids]              draw the invisible collision boxes too
         [--drop A,B]            leave out the dressing's Builds whose name starts with A or B
         [--light preset.json]   another light preset (keys of Data/Maps `lighting`, `lampGain`, `colors`)
         [--size 960x540] [--samples 16] [--no-ceiling] [--clip r]
@@ -21,7 +24,7 @@ import numpy as np
 ap = argparse.ArgumentParser()
 ap.add_argument('view'); ap.add_argument('out')
 ap.add_argument('--cam', action='append', default=[])
-ap.add_argument('--room'); ap.add_argument('--place'); ap.add_argument('--drop'); ap.add_argument('--light')
+ap.add_argument('--pack'); ap.add_argument('--solids', action='store_true'); ap.add_argument('--room'); ap.add_argument('--place'); ap.add_argument('--drop'); ap.add_argument('--light')
 ap.add_argument('--size', default='960x540'); ap.add_argument('--samples', type=int, default=16)
 ap.add_argument('--no-ceiling', action='store_true')
 ap.add_argument('--clip', type=float, default=260)
@@ -252,7 +255,7 @@ def lamp(pos, color, rng, bright):
 lamps = [lamp(l['p'], l['c'], l['range'], l['b']) for l in D['lights'] if not (drop and l['build'].startswith(drop))]
 
 # ---------------------------------------------------------------------------------------------------- extra models
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 libs = {}
 
 
@@ -314,6 +317,44 @@ for p in json.load(open(a.place)) if a.place else []:
     for l in p.get('lights', []):
         q = M @ Matrix.Translation(l['p']).to_translation()  # model lights in Blender axes of the model
         lamps.append(lamp((q[0], q[2], -q[1]), l['c'], l['range'], l['b']))
+
+# the game's own placements (Data/CaveModels) out of the import packs
+if a.pack:
+    byname = {}
+    for path in a.pack.split(','):
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        for o in [o for o in bpy.data.objects if o not in before]:
+            if o.type == 'MESH':
+                byname[o.name] = o.data
+            for c in o.users_collection:
+                c.objects.unlink(o)
+    for p in D.get('models', []):
+        M = Matrix.Translation((p['p'][0], -p['p'][2], p['p'][1])) @ Matrix.Rotation(math.radians(p['rot']), 4, 'Z')
+        M = M @ Matrix.Diagonal((*p['s'], 1))
+        for q in p['meshes']:
+            me = byname[q['n']]
+            if not me.get('painted'):
+                r, mt = ROUGH.get(q['m'], (0.95, 0)); neon = q['m'] == 'Neon'
+                me.materials.clear()
+                me.materials.append(shader('m', lin(q['c']), r, mt, emit=1.6 if neon else 0, alpha=1 - (q.get('t') or 0),
+                                           noise=0 if neon else 0.2, scale=0.6, bump=0 if neon else 0.35))
+                me['painted'] = True
+            o = bpy.data.objects.new('x', me); o.matrix_world = M; S.collection.objects.link(o)
+        for l in p.get('lights') or []:
+            at = M @ Vector(l['p'])
+            if l.get('kind') == 'spot':
+                la = bpy.data.lights.new('s', 'SPOT'); la.color = lin(l['color']); la.spot_size = math.radians(l['angle'])
+                la.energy = l['brightness'] * l['range'] ** 2 * 3.2 * GAIN; la.spot_blend = .5
+                o = bpy.data.objects.new('s', la); o.location = at
+                o.rotation_euler = (at - M @ Vector(l['to'])).to_track_quat('-Z', 'Y').to_euler(); S.collection.objects.link(o)
+            else:
+                lamps.append(lamp((at[0], at[2], -at[1]), l['color'], l['range'], l['brightness']))
+if a.solids:
+    for b in D.get('solids', []):
+        bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object
+        o.matrix_world = Matrix.Translation((b['x'], -b['z'], b['y'])) @ Matrix.Rotation(math.radians(b['rot']), 4, 'Z') @ Matrix.Diagonal((b['sx'], b['sz'], b['sy'], 1))
+        o.data.materials.append(shader('solid', (.9, .1, .5), alpha=.45))
 
 # --------------------------------------------------------------------------------------------------------- cameras
 cams = []

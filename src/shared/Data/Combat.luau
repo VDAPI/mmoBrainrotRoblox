@@ -86,6 +86,8 @@ return table.freeze({
 
 	-- Who sees damage numbers / hit effects.
 	fxRadius = 80,
+	-- bossy.pomysly A6: a boss's telegraphs and great blows reach everybody in its hall (the widest is 118 studs in radius)
+	bossFxRadius = 240,
 	-- S159 (owner 2026-10-21, "a blow you can see coming"): a monster's regular blow winds up this long before it lands
 	-- (the clients pose the draw, "aw"); the interval between blows stays. A target farther than reach x windReach +
 	-- windSlack (flat studs) by then is missed: a lag and teleport guard, NOT a dodge rule. walka-ai P4 (2026-12-15, owner):

@@ -3,6 +3,7 @@
 
 local BossScaling = require("../src/shared/Logic/BossScaling")
 local Config = require("../src/shared/Config")
+local BossTuning = require("../src/shared/Data/BossTuning")
 local Bosses = require("../src/shared/Data/Bosses")
 local Exp = require("../src/shared/Logic/Exp")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
@@ -419,16 +420,26 @@ describe("Boss data", function()
 			end
 			expect(#def.summons).toBe(2)
 			for _, summon in def.summons do
+				if summon.drums then
+					continue
+				end
 				expect(summon.count).toBe(if def.id == "azgor" then 4 else 8)
 				expect(summon.shield).toBe(if def.id == "vaelgrath" and summon.phase == 2 then nil else true)
 				expect(summon.every).toBe(nil)
 			end
 		end
-		for _, summon in grimrok.summons do
-			expect(BossScaling.summonCount(summon, 1)).toBe(4)
-			expect(BossScaling.summonCount(summon, 2)).toBe(8)
-			expect(BossScaling.summonCount(summon, 3)).toBe(8)
-			expect(BossScaling.summonCount(summon, 5)).toBe(8)
+		for i, wave in { { 4, 8, 8, 8 }, { 2, 4, 4, 4 } } do
+			for k, party in { 1, 2, 3, 5 } do
+				expect(BossScaling.summonCount(grimrok.summons[i], party)).toBe(wave[k])
+			end
+		end
+		-- bossy.pomysly B4: phase 3 has the war drums instead of a second shield wave; every call has helpers at both
+		-- drums, and the drums stand at the foot of the galleries they come from
+		local drums = grimrok.summons[2]
+		expect({ drums.drums, drums.shield, drums.every }).toEqual({ true, nil, 8 })
+		for i, anchor in drums.anchors or {} do
+			expect(math.abs(anchor[1])).toBe(BossTuning.drums.out)
+			expect(anchor[1] < 0).toBe(i % 2 == 1)
 		end
 		expect(#morvane.summons).toBe(1)
 		local wardens = morvane.summons[1]

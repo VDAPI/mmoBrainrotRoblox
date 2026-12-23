@@ -405,7 +405,7 @@ T.describe("The regular wyvern (Vaelgrath's style on its own rig)", function()
 		T.expect(SpiritMotion.handles("wyvern")).toBe(false)
 	end)
 
-	T.it("its kit: the spit (shot and throw), breath, claw, stomp, pounce; Vaelgrath's actions all there", function()
+	T.it("its kit: the spit (shot and throw), breath, claw, stomp, pounce; those shared with Vaelgrath", function()
 		T.expect(WYVERN.basic[1]).toBe("spit")
 		T.expect(WYVERN.throw).toBe("spit")
 		T.expect(BipedMotion.pick(WYVERN, "fireBreath", nil, 1)).toBe("breath")
@@ -414,8 +414,12 @@ T.describe("The regular wyvern (Vaelgrath's style on its own rig)", function()
 		T.expect(BipedMotion.pick(WYVERN, "pounce", nil, 1)).toBe("pounce")
 		T.expect(BipedMotion.pick(WYVERN, nil, "throw", 1)).toBe("spit")
 		local vaelgrath = BipedStyles.get("wyvern") :: BipedStyles.Style
-		for name in vaelgrath.actions do
-			T.expect(WYVERN.actions[name] ~= nil).toBe(true)
+		-- (R02: Vaelgrath's own new blows, Data/VaelgrathStyle, are his alone)
+		local shared =
+			{ "bite", "claw", "breath", "buffet", "tail", "stomp", "roar", "heavy", "spawnDragon", "deathDragon" }
+		for _, name in shared do
+			T.expect({ name, vaelgrath.actions[name] ~= nil, WYVERN.actions[name] ~= nil })
+				.toEqual({ name, true, true })
 		end
 		-- Vaelgrath's own style is untouched (its rest keeps its pitches)
 		T.expect(vaelgrath.procedural and vaelgrath.procedural.rest.ppitch).toBe(0.5)

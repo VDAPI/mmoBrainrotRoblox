@@ -14,9 +14,9 @@ local FIELDS = { "parts", "meshes", "tris", "shadows", "collide", "lights" }
 
 type Budget = { [string]: number }
 local BUDGETS: { [string]: Budget } = {
-	city = { parts = 41800, meshes = 23900, tris = 2710000, shadows = 15600, collide = 14300, lights = 490 },
-	low = { parts = 21700, meshes = 9600, tris = 1700000, shadows = 7000, collide = 13600, lights = 245 },
-	high = { parts = 23400, meshes = 12000, tris = 1820000, shadows = 7900, collide = 13600, lights = 295 },
+	city = { parts = 39600, meshes = 21700, tris = 2360000, shadows = 14300, collide = 13700, lights = 490 },
+	low = { parts = 20900, meshes = 8750, tris = 1530000, shadows = 6500, collide = 13000, lights = 245 },
+	high = { parts = 22400, meshes = 10350, tris = 1610000, shadows = 7150, collide = 13000, lights = 295 },
 }
 
 local items = TownCells.items()
