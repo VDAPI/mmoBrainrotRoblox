@@ -43,6 +43,9 @@ MR maps from the round's renders), built with `--only zelazny_lord,uczen_akademi
 R06 (2026-12-23): mieszczanin.py --variant v3, szlachcic.py --variant v3, wedrowiec.py --variant v4,
 zimowe_swieto.py --variant v5 (GLB and maps from the round's renders, <round>/<id>/), built with
 `--only mieszczanin,szlachcic,wedrowiec,zimowe_swieto`.
+R10 (2026-12-23), the four class outfits every character starts in (Data/ClassLooks `bodyB`): baza_wojownik.py,
+baza_mag.py and baza_kaplan.py --variant v5, baza_lowca.py --variant v3 (GLB and maps from the round's renders), built
+with `--only baza_wojownik,baza_mag,baza_kaplan,baza_lowca`.
 """
 
 import itertools
@@ -335,6 +338,47 @@ OUTFITS = {
             {"at": (0.784, 0.934, 1.154), "part": "UpperTorso", "color": "#FFA23C", "light": None, "size": 0.204,
              "range": 0.0, "brightness": 0.0},
         ],
+    },
+    # postac R10 (owner 2026-12-23, all 100): the class outfits, worn without a cosmetic. Head bare, the hair drawn.
+    "baza_wojownik": {
+        "glb": "v5_baza_wojownik.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Przeszywanica", "L2_Spodnie", "L3_Napiersnik", "L3_Naramiennik", "L4_Pas", "L5_Karwasze",
+                   "L5_Peleryna", "L6_Buty"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "baza_mag": {
+        "glb": "v5_baza_mag.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Kolnierz", "L4_Szarfa", "L5_Pas", "L6_Buty"],
+        "fit": "strict",
+        "hair": "all",
+        # the sash's end behind on SashTail -> SashEnd (WPISY: run 27+38 deg): one rigid piece round SashTail's hinge;
+        # as one piece the boot touches it in the run at 34 deg and clears it at 42 (0.75 rad)
+        "extract": {"L7_SzarfaKoniec": {"from": "L4_Szarfa", "bones": ["SashTail", "SashEnd"]}},
+        "rigid": ["L7_SzarfaKoniec"],
+        "swing": {"SashTail": {"with": ["SashEnd"], "amp": 2.3, "most": 0.75}},
+    },
+    "baza_kaplan": {
+        "glb": "v5_baza_kaplan.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Tunika", "L2_Szata", "L3_Pelerynka", "L4_Stula", "L5_Pas", "L6_Sandaly"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "baza_lowca": {
+        "glb": "v3_baza_lowca.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
+                 "rough": "v3_rough.png"},
+        "layers": ["Koszula", "Spodnie", "Kaftan", "Buty", "Pas", "Karwasze", "Peleryna"],
+        "loose": ["Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": ["Kolczan"],  # the hip quiver, 100% LowerTorso
     },
 }
 
@@ -1391,7 +1435,7 @@ def export_outfit(body, oid, cfg, src, out, report):
     report[oid] = rep
     lclib.remove(kit_objs)
     return {"layers": names, "kit": kit, "pieces": pieces, "rigid": rigid, "glow": glow, "glows": glows,
-            "swing": swings, "maps": maps, "hood": cfg.get("hood", False)}
+            "swing": swings, "maps": maps, "hood": cfg.get("hood", False), "hair": cfg.get("hair")}
 
 
 def ascii_name(name):
@@ -1508,6 +1552,8 @@ def outfit_lines(oid, o, rest):
         lines.append("\t\t},")
     if o.get("hood"):
         lines.append("\t\thood = true,")
+    if o.get("hair"):
+        lines.append(f'\t\thair = "{o["hair"]}",')
     lines.append("\t},")
     return lines
 

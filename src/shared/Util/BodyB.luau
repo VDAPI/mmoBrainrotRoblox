@@ -4,7 +4,8 @@
 -- body_b.fbx from tools/postac/roblox_b.py, sorted by tools/studio/sort_imports.luau): 15 MeshParts, each with its
 -- WrapTarget cage (layered clothing fits on it) and its attachments. A live character gets the parts through
 -- Humanoid:ReplaceBodyPartR15 (Roblox scales them with the body sliders and joins them by their rig attachments), then
--- a HipHeight measured down its legs; a preview figure (anchored, outside the Workspace) gets them placed by hand.
+-- a HipHeight measured down its legs; a figure outside the Workspace (a preview, a film actor before it is placed)
+-- gets them placed by hand and joined by their rig attachments (R10: Anim/PreviewRig poses it like any other).
 -- The head is never swapped (the block head keeps the faces and the hair). Every block part taken off is kept per
 -- model, so the look can go back to the block body; a model without them takes the mannequin's. Without the asset
 -- (or a part of it) nothing is swapped. Looks only.
@@ -68,6 +69,26 @@ local LEG_CHAIN = {
 		"LeftFoot",
 		"LeftAnkle",
 	},
+}
+
+-- R10: the joints of a figure outside the Workspace, from the root outwards (each held by its child part, named as
+-- Roblox names them: Anim/JointPose.NAMES)
+local RIG: { { joint: string, from: string, to: string, at: string } } = {
+	{ joint = "Root", from = "HumanoidRootPart", to = "LowerTorso", at = "RootRigAttachment" },
+	{ joint = "Waist", from = "LowerTorso", to = "UpperTorso", at = "WaistRigAttachment" },
+	{ joint = "Neck", from = "UpperTorso", to = "Head", at = "NeckRigAttachment" },
+	{ joint = "LeftShoulder", from = "UpperTorso", to = "LeftUpperArm", at = "LeftShoulderRigAttachment" },
+	{ joint = "LeftElbow", from = "LeftUpperArm", to = "LeftLowerArm", at = "LeftElbowRigAttachment" },
+	{ joint = "LeftWrist", from = "LeftLowerArm", to = "LeftHand", at = "LeftWristRigAttachment" },
+	{ joint = "RightShoulder", from = "UpperTorso", to = "RightUpperArm", at = "RightShoulderRigAttachment" },
+	{ joint = "RightElbow", from = "RightUpperArm", to = "RightLowerArm", at = "RightElbowRigAttachment" },
+	{ joint = "RightWrist", from = "RightLowerArm", to = "RightHand", at = "RightWristRigAttachment" },
+	{ joint = "LeftHip", from = "LowerTorso", to = "LeftUpperLeg", at = "LeftHipRigAttachment" },
+	{ joint = "LeftKnee", from = "LeftUpperLeg", to = "LeftLowerLeg", at = "LeftKneeRigAttachment" },
+	{ joint = "LeftAnkle", from = "LeftLowerLeg", to = "LeftFoot", at = "LeftAnkleRigAttachment" },
+	{ joint = "RightHip", from = "LowerTorso", to = "RightUpperLeg", at = "RightHipRigAttachment" },
+	{ joint = "RightKnee", from = "RightUpperLeg", to = "RightLowerLeg", at = "RightKneeRigAttachment" },
+	{ joint = "RightAnkle", from = "RightLowerLeg", to = "RightFoot", at = "RightAnkleRigAttachment" },
 }
 
 local warned: { [string]: boolean } = {}
@@ -295,7 +316,37 @@ local function replaceLive(humanoid: Humanoid, model: Model, parts: { [string]: 
 	return all
 end
 
--- A preview figure (anchored, no physics): the parts placed by hand from where the lower torso stands.
+-- R10: the swapped parts of a figure outside the Workspace joined like the ones they replaced (without joints
+-- PreviewRig left the figure stiff: no weapon grip, breath, gesture or skill). An AnimationConstraint as on the
+-- avatar's own rig: it follows the attachments when the preview sliders scale the parts. A part without its rig
+-- attachment (the block fallback figure) stays where it was put.
+local function join(model: Model)
+	for _, def in RIG do
+		local from, to = model:FindFirstChild(def.from), model:FindFirstChild(def.to)
+		local a0 = from and from:FindFirstChild(def.at)
+		local a1 = to and to:FindFirstChild(def.at)
+		if
+			not (from and from:IsA("BasePart") and to and to:IsA("BasePart"))
+			or not (a0 and a0:IsA("Attachment") and a1 and a1:IsA("Attachment"))
+		then
+			continue
+		end
+		-- the head keeps its part, not its neck on the torso taken off
+		for _, child in to:GetChildren() do
+			if child.Name == def.joint and (child:IsA("JointInstance") or child:IsA("Constraint")) then
+				child:Destroy()
+			end
+		end
+		to.CFrame = from.CFrame * a0.CFrame * a1.CFrame:Inverse()
+		local constraint = Instance.new("AnimationConstraint")
+		constraint.Name = def.joint
+		constraint.Attachment0 = a0
+		constraint.Attachment1 = a1
+		constraint.Parent = to
+	end
+end
+
+-- A figure outside the Workspace: the parts placed by hand from where the lower torso stands, then joined.
 local function replacePreview(model: Model, parts: { [string]: BasePart }, blockFrame: CFrame?)
 	local lower = model:FindFirstChild("LowerTorso")
 	-- body B's lower torso where the old one stands (the block's and body B's are centred alike on the hips)
@@ -314,6 +365,13 @@ local function replacePreview(model: Model, parts: { [string]: BasePart }, block
 			end
 		end
 		if part:GetAttribute(BodyB.ATTRIBUTE) == true then
+			local at: { [string]: OutfitsB.Vec } = OutfitsB.attachments[name] or {}
+			for attachment, position in at do
+				local found = part:FindFirstChild(attachment)
+				if found and found:IsA("Attachment") then
+					found.CFrame = CFrame.new(vec(position))
+				end
+			end
 			part.CFrame = base * CFrame.new(vec(OutfitsB.parts[name].at))
 		elseif blockFrame then
 			part.CFrame = blockFrame * CFrame.new(BLOCK_AT[name])
@@ -321,6 +379,7 @@ local function replacePreview(model: Model, parts: { [string]: BasePart }, block
 		part.Parent = model
 	end
 	stash[model] = kept
+	join(model)
 end
 
 -- Body B on `model` (true when a part changed). Never the head; nothing without the asset.

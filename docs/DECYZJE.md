@@ -8515,3 +8515,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   głosem od 0; gra `Vfx/SkillSounds`, czasy `Config.Sfx.skill`. Ogon tylko własnych ciężkich i popisowych, ogon stali to `vs_block` (`vs_hit_armor` pożycza interfejs).
 - 2026-12-23 nowe efekty: jedna umiejętność = `Data/SkillFx/<id>` + `Vfx/SkillFx/<id>` (brief `docs/zespol/animacje/BRIEF-EFEKTY.md`).
 - 2026-12-23 limit 200 lokalnych zmiennych Luau: `CombatFxController` go przekroczył i się nie kompilował; `tests/data.spec` kompiluje teraz cały `src`.
+
+## 2026-12-23 postac R10: podstawowe stroje klas na ciele B
+- `Data/ClassLooks` stroje klas mają `bodyB` (`baza_wojownik`, `baza_mag`, `baza_kaplan`, `baza_lowca`) obok `kit`: do wgrania
+  modeli, i przy braku choć jednej warstwy, zostaje dzisiejszy strój z klasycznym ubraniem i dodatkami z katalogu.
+- Na ciele B opis postaci nie bierze klasycznej koszuli i spodni ani dodatków zastąpionych strojem (`AvatarBuild.description`);
+  klucz wyglądu dostaje `|B<strój>`, więc przejście między strojami zawsze nakłada opis od nowa.
+- Figura poza Workspace (podglądy, aktorzy filmowi) dostaje przy zamianie ciała stawy (`BodyB.join`, `AnimationConstraint` między
+  zaczepami `*RigAttachment`): bez nich podgląd stał sztywno, a broń, oddech, gesty i pokaz ataku nie działały.
+- NPC zostają w zestawach `kit_*`: mają własne kolory, a stroje B są malowane. Posągi Sali Sławy też (pozy i podział na
+  marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
+- Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
+- Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.

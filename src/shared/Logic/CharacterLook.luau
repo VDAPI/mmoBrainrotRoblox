@@ -745,6 +745,10 @@ function CharacterLook.catalogKey(spec: LookSpec): string
 		end
 		key ..= `|b{table.concat(ids, ".")}`
 	end
+	-- R10: a body B outfit wears none of its kit's classic clothes and catalog pieces (Util/AvatarBuild.description)
+	if spec.bodyB and (spec.shirt ~= 0 or spec.pants ~= 0 or (spec.kitDrop and next(spec.kitDrop) ~= nil)) then
+		key ..= `|B{spec.bodyB}`
+	end
 	return key
 end
 
