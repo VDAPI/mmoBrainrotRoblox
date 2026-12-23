@@ -16,7 +16,7 @@ Weapons (Data/WeaponLooks.MOUNTS): FORWARD (swords, maces, crossbows) point alon
 hangs), UPRIGHT (staffs, bows) along the hand's +Y; bows and crossbows sit in the left hand.
 
     python3 -I tools/anim/film/render.py --film /tmp/film.json --templates DIR --out DIR
-        [--ids a,b] [--weapon id=kind,...] [--size 480] [--no-mp4] [--label "v2"]
+        [--ids a,b] [--weapon id=kind,...] [--size 480] [--no-mp4] [--label "v2"] [--headroom 0]
 
 Fast Workbench renders (shadows, cavity, own colours); the look of the figure is not under review, the motion is.
 """
@@ -339,13 +339,19 @@ def setup(size):
 ALL_VIEWS = {"gra": 150.0, "przod": -38.0, "bok": -90.0}  # gra: from behind, like the player's camera
 TILT = {"gra": 0.55}
 VIEWS = {"przod": -38.0, "bok": -90.0}
+CENTRE = Vector((0, -0.6, 0.35))  # what the camera looks at (see headroom)
+
+
+def headroom(cam, studs):
+    """Pulls the camera back for high jumps: `studs` more above the usual frame, its bottom edge stays (0 = no change)."""
+    cam.data.ortho_scale += studs
+    CENTRE.z += studs / 2
 
 
 def aim(cam, view):
     yaw = math.radians(VIEWS[view])
     d = Vector((math.sin(yaw), -math.cos(yaw), TILT.get(view, 0.22))).normalized()
-    centre = Vector((0, -0.6, 0.35))
-    cam.location = centre + d * 16
+    cam.location = CENTRE + d * 16
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
 
 
@@ -490,6 +496,7 @@ def main():
     ap.add_argument("--label", default="")
     ap.add_argument("--no-mp4", action="store_true")
     ap.add_argument("--views", default="przod,bok", help="of gra, przod, bok")
+    ap.add_argument("--headroom", type=float, default=0.0, help="studs added above the frame, for high jumps")
     args = ap.parse_args()
     VIEWS.clear()
     VIEWS.update({v: ALL_VIEWS[v] for v in args.views.split(",")})
@@ -514,6 +521,7 @@ def main():
     me.materials.append(mat("W_Eyes", "#1E1A1A"))
     lclib.skin_whole(lclib.link(bpy.data.objects.new("Eyes", me)), arm, "Head")
     cam = setup(args.size)
+    headroom(cam, args.headroom)
     # pivots in Blender world (rest)
     pivots = {k: Vector(v) for k, v in cialo_b.JOINTS.items()}
     shirt = bpy.data.materials.get("B_Shirt")

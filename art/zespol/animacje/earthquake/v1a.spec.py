@@ -36,16 +36,16 @@ KEYS = solve_keys([
         "root": (6, -4), "chest": (8, -12), "arm": ((1.9, 1.6, -0.4), 40, -88), "flat": True,
         "shield": ((-1.6, 1.3, -0.75), 0, 100, (.4, -.7, 0)), "rAnk": (0.45, -1.5, 1.0), "lAnk": (-0.55, -1.6, -0.8)})),
     (0.48, "HIT: on the right knee, the sword in the earth, the shield flung high", "linear", {
-        **HIT, "root": (14, -4, -1.0), "arm": ((1.5, -0.98, -0.55), -24, -98), "flat": True,
+        **HIT, "root": (14, -4, -1.0), "arm": ((1.5, -0.55, -0.85), -30, -98), "flat": True,
         "shield": ((-1.85, 1.6, -0.1), 0, 160, (.6, -.8, 0)), "rAnk": RK, "lAnk": LF}),
     (0.54, "the tremor goes through him", "out", {
-        "root": (18, -4, -1.04), "chest": (34, -16), "arm": ((1.5, -1.06, -0.55), -22, -98), "flat": True,
+        "root": (22, -4, -1.08), "chest": (42, -16), "arm": ((1.5, -0.7, -0.95), -26, -98), "flat": True,
         "shield": ((-1.95, 1.3, 0.0), 0, 160, (.7, -.7, 0)), "rAnk": RK, "lAnk": LF}),
     (0.64, "he holds on to it", "inOut", {
-        "root": (12, -4, -1.0), "chest": (22, -12), "arm": ((1.5, -0.98, -0.55), -24, -98), "flat": True,
+        "root": (12, -4, -1.0), "chest": (22, -12), "arm": ((1.5, -0.5, -0.85), -30, -98), "flat": True,
         "shield": ((-1.95, 1.4, -0.05), 0, 155, (.7, -.7, 0)), "rAnk": RK, "lAnk": LF}),
     (0.69, "the shield comes down, he pushes off the knee", "linear", {
-        "root": (10, -2, -0.82), "chest": (17, -8), "arm": ((1.55, -0.55, -0.55), -16, -82), "flat": True,
+        "root": (10, -2, -0.82), "chest": (17, -8), "arm": ((1.55, -0.3, -0.55), -18, -82), "flat": True,
         "shield": ((-2.0, 0.85, -0.05), 0, 125, (.95, -.05, 0)), "rAnk": (0.44, -1.88, 0.8), "lAnk": LF}),
     (0.75, "up: the sword is torn out, the right foot comes in", "linear", {
         "root": (5, 0, -0.4), "chest": (8, -4), "arm": ((1.5, 0.0, -0.65), 4, -50), "flat": True,
