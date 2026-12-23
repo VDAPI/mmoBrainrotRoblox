@@ -65,7 +65,7 @@ T.describe("City street furniture (miasto R13)", function()
 				far(`NPC {id}`, npc.x, npc.z, r + 3)
 			end
 			for _, lamp in city.lamps do
-				far(`lamp {lamp.id}`, lamp.x, lamp.z, r + 1)
+				far(`lamp {lamp.id}`, lamp.x, lamp.z, if lamp.kind == "rampLantern" then r else r + 1)
 			end
 			for j, q in pieces do
 				if j ~= i then

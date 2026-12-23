@@ -40,38 +40,50 @@ local function toWorld(x: number, z: number, rot: number, lx: number, lz: number
 end
 
 -- Lowered drawbridge over the moat in front of each gate, with chains up to the gatehouse.
+-- 2026-12-23 (miasto R21, art/zespol/miasto/mosty-zwodzone v3): one kit slot "outside:drawbridge" (the postern's is
+-- "outside:drawbridgeSmall"), the model's z 0 on the deck's top, 1:1. The generator's pieces stand until the import and
+-- are its collision after (Kit.KEEP_PIECES): the deck, a ramp up from the road and one down into the gate's passage (no
+-- sill at either end), the low walls and the two lantern posts at the road's end. Local -Z is the road's side.
+-- `wide`: the four gate towers' bridge; `inner` the deck's end, `sill` the ramp's end inside the passage, `drop` its fall.
+local BRIDGE = table.freeze({
+	wide = { key = "outside:drawbridge", inner = 3.85, sill = 11.6, half = 6.15, drop = 1.6 },
+	small = { key = "outside:drawbridgeSmall", inner = 8.5, sill = 13.8, half = 4, drop = 2.5 },
+})
+Outside.BRIDGE_DECK = 0.4 -- the deck's top over the Build's foot
+Outside.BRIDGE_ROAD = 15.2 -- the road ramp's foot off the bridge's middle
 local function drawbridge(road: any, ground: Ground): Build
 	local b = road.bridge
 	local bp = Blueprint.new(math.floor(b.x * 3 + b.z * 7) % 9973 + 5)
 	local ax, az = toWorld(b.x, b.z, b.rot, 0, -b.len / 2)
 	local bx, bz = toWorld(b.x, b.z, b.rot, 0, b.len / 2)
 	local y0 = math.max(ground(ax, az), ground(bx, bz), 0) + 0.4
-	local deck = Palette.planks[4]
-	bp:box(
-		b.w,
-		0.8,
-		b.len,
-		0,
-		0,
-		0,
-		if WorldLayout.gateOpen(road.gate) then o(deck, "shell", { col = true, q = true }) else s(deck)
-	)
-	for _, side in { -1, 1 } do
-		bp:box(0.8, 1, b.len, side * (b.w / 2 - 0.4), 0.7, 0, s(Palette.timber[1], "detail"))
-		-- chains from the outer end up to the gatehouse face (7 studs toward the gate)
-		bp:beam(
-			side * (b.w / 2 - 0.6),
-			1,
-			-b.len / 2 + 1,
-			side * (b.w / 2 - 1.2),
-			13,
-			7,
-			0.25,
-			s(Palette.metal[1], "detail")
-		)
+	local spec = if Structures.towerGate(road.gate) then BRIDGE.wide else BRIDGE.small
+	local top, half, foot = Outside.BRIDGE_DECK, b.w / 2, Outside.BRIDGE_ROAD
+	local walked = WorldLayout.gateOpen(road.gate)
+	local function solid(sw: Palette.Swatch): Blueprint.Options
+		return if walked then o(sw, "shell", { col = true, q = true }) else s(sw)
 	end
-	for i = 0, math.floor(b.len / 3) do
-		bp:box(b.w, 0.15, 0.35, 0, 0.45, -b.len / 2 + i * 3, s(Palette.timber[2], "fine"))
+	local deck, stone = solid(Palette.planks[4]), solid({ c = "#575148", m = "Slate" })
+	local outer = -b.len / 2
+	local long, mid = spec.inner - outer, (spec.inner + outer) / 2
+	bp:beginKit(spec.key, 0, top, 0, 1, "shell")
+	bp:box(b.w, 0.8, long, 0, top - 0.4, mid, deck)
+	bp:add("wedge", b.w, 1.15, foot + outer, 0, top - 0.575, (outer - foot) / 2, 0, 0, 0, stone)
+	local run = spec.sill - spec.inner
+	bp:add("wedge", spec.half * 2, spec.drop, run, 0, top - spec.drop / 2, spec.inner + run / 2, 0, 180, 0, deck)
+	for _, side in { -1, 1 } do
+		bp:box(1.55, 3.3, 8.4, side * (half + 0.775), top - 0.35, -9.8, stone)
+		bp:box(1.9, 6.3, 1.9, side * (half + 0.78), top + 1.15, -13.15, stone)
+		bp:box(0.8, 1, long, side * (half - 0.4), 0.7, mid, s(Palette.timber[1], "detail"))
+		-- chains from the outer end up to the gatehouse face (7 studs toward the gate)
+		bp:beam(side * (half - 0.6), 1, outer + 1, side * (half - 1.2), 13, 7, 0.25, s(Palette.metal[1], "detail"))
+	end
+	for i = 0, math.floor(long / 3) do
+		bp:box(b.w, 0.15, 0.35, 0, 0.45, outer + i * 3, s(Palette.timber[2], "fine"))
+	end
+	bp:endKit()
+	for _, side in { -1, 1 } do
+		bp:light(side * (half + 0.78), top + 5, -13.15, "#FFB35C", 16, 1.2, "lamp") -- the model's two lanterns
 	end
 	return {
 		name = "Drawbridge_" .. road.gate,

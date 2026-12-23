@@ -1,0 +1,292 @@
+{
+ "id": "potwory-R01",
+ "tytul": "Nowe szkielety",
+ "opis": "Na filmie od lewej: kamera gracza i widok z boku. Pierwsze osiem modeli dotąd nie miało kości i sunęło jak figurki; teraz ruszają się im nogi, szyje i ogony. Model jest szary, bo film pokazuje sam ruch.",
+ "obszar": "potwory",
+ "data": "2026-12-23",
+ "karty": [
+  {
+   "id": "potwory.lynx",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 3–7",
+   "tytul": "Ryś Leśny",
+   "opis": "A: skrada się jak kot, w biegu mocno się wyciąga, uderza łapą, stając na tylnych nogach. B: inny bieg i cios, a w śmierci najpierw siada.",
+   "zmiana": "Nogi, kark, uszy i ogon pracują; wcześniej cały model przesuwał się w jednej pozie.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/lynx@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/lynx@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/lynx@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.snowLeopard",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 71–78",
+   "tytul": "Śnieżny Lampart",
+   "opis": "Ten sam ruch co u rysia, na modelu lamparta.",
+   "zmiana": "Jak u rysia.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/snowLeopard@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/snowLeopard@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/snowLeopard@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.rabbit",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 1–3",
+   "tytul": "Dziki Królik Polny",
+   "opis": "A: kica, kopie tylnymi nogami i miękko pada. B: boksuje przednimi łapami i kładzie się na bok.",
+   "zmiana": "Prawdziwe skoki zamiast sunięcia po trawie.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/rabbit@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/rabbit@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/rabbit@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.swampToad",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 4–8",
+   "tytul": "Bagienna Ropucha",
+   "opis": "A: ciężki skok, staje i opada na cel, w śmierci przewraca się na grzbiet. B: dłuższy skok, w śmierci opada na bok.",
+   "zmiana": "Skacze, nadyma się i otwiera pysk.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/swampToad@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/swampToad@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/swampToad@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.basilisk",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 61–69",
+   "tytul": "Bazyliszek",
+   "opis": "A: idzie nisko jak waran, kłuje pyskiem i bije ogonem. B: biegnie na tylnych nogach.",
+   "zmiana": "Nogi, szczęka i ogon; ogon w ciosie naprawdę sięga celu.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/basilisk@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/basilisk@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/basilisk@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.salamander",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 45–52",
+   "tytul": "Salamandra",
+   "opis": "A: obrót z ogonem, w śmierci pada na pierś. B: niski skok na cel, w śmierci przewraca się na bok.",
+   "zmiana": "Pełny ruch ciała i ogona zamiast figurki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/salamander@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/salamander@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/salamander@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.bogSerpent",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 30–36",
+   "tytul": "Bagienny Wąż",
+   "opis": "A: szyja odchyla się i uderza jak u kobry, w śmierci opada na zwoje. B: niski, prosty cios i mocniejsze miotanie się przed śmiercią.",
+   "zmiana": "Szyja się zgina, a zwoje falują w ruchu.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/bogSerpent@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/bogSerpent@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/bogSerpent@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.rotEnt",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 26–34",
+   "tytul": "Ent Zgnilizny",
+   "opis": "A: idzie ciężko na korzeniach, uderza gałęzią z góry, pada jak ścięte drzewo. B: zwiera oba ramiona, w śmierci zapada się w sobie.",
+   "zmiana": "Korzenie, pień i ramiona ruszają się osobno.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/potwory/R01/rotEnt@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/potwory/R01/rotEnt@b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/rotEnt@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.frostWyrm",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 95–100",
+   "tytul": "Wyrm Szronu: śmierć",
+   "opis": "Zmieniona jest tylko śmierć, na końcu filmu: szyja traci siłę i opada na zwoje.",
+   "zmiana": "Wcześniej ciało kończyło jako obręcz stojąca na krawędzi.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Nowa",
+     "plik": "/mnt/project-files/zespol/potwory/R01/frostWyrm@a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/potwory/R01/frostWyrm@teraz.mp4"
+    }
+   ],
+   "obrazy": []
+  },
+  {
+   "id": "potwory.forestWraith",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Poziom 23–31",
+   "tytul": "Leśna Zjawa",
+   "opis": "Zjawa płynie nad ziemią i ma własne ciosy.",
+   "zmiana": "Wcześniej przez brak stóp grała po cichu stare, ogólne animacje (nie mam filmu do porównania).",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Nowa",
+     "plik": "/mnt/project-files/zespol/potwory/R01/forestWraith@a.mp4",
+     "wybor": true
+    }
+   ],
+   "obrazy": []
+  }
+ ]
+}

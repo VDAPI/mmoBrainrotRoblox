@@ -12,14 +12,15 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 describe("the Rabbits' Glade (world_rabbit_glade_01, prepared)", function()
 	local entry = ModelFloor.entry("rabbit_glade")
 	local geo, at = entry.geo, entry.placement.at
+	local SCALE = assert(entry.place.scale, "enlarged 2026-12-23")
 
 	local function away(x: number, z: number): number
 		return math.sqrt((x - at.x) ^ 2 + (z - at.z) ^ 2)
 	end
 
 	it("keeps its glade open and the great burrow at the hill's foot to walk in", function()
-		expect(ModelFloor.open(geo, { 0, -27, 14 })).toBe(true)
-		local feet, why = ModelFloor.walk(geo, { { 0, -64 }, { 0, -10 }, { 0, 6 } }, 0)
+		expect(ModelFloor.open(geo, ModelFloor.art(entry, { { 0, -27, 14 } })[1])).toBe(true)
+		local feet, why = ModelFloor.walk(geo, ModelFloor.art(entry, { { 0, -64 }, { 0, -10 }, { 0, 6 } }), 0)
 		expect(why).toBe("walked")
 		expect(math.abs(assert(feet, "the burrow's floor")) < 1).toBe(true)
 	end)
@@ -33,26 +34,29 @@ describe("the Rabbits' Glade (world_rabbit_glade_01, prepared)", function()
 			table.insert(way, { -2 + r * math.cos(a), 26 + 0.85 * r * math.sin(a) })
 		end
 		table.insert(way, { 2, 20 })
-		local feet, why = ModelFloor.walk(geo, way, 0)
+		local feet, why = ModelFloor.walk(geo, ModelFloor.art(entry, way), 0)
 		expect(why).toBe("walked")
-		expect((assert(feet, "the crest")) > 41.5).toBe(true)
+		expect((assert(feet, "the crest")) > 41.5 * SCALE).toBe(true)
 	end)
 
 	it(
 		"lets a player through the gap in the garden's fence, not through its rails, and over the stones in the brook",
 		function()
-			local _, why = ModelFloor.walk(geo, { { 64, -31 }, { 57, -31 }, { 57, -28 } }, 0)
+			local _, why = ModelFloor.walk(geo, ModelFloor.art(entry, { { 64, -31 }, { 57, -31 }, { 57, -28 } }), 0)
 			expect(why).toBe("walked")
-			_, why = ModelFloor.walk(geo, { { 64, -46 }, { 54, -46 } }, 0)
+			_, why = ModelFloor.walk(geo, ModelFloor.art(entry, { { 64, -46 }, { 54, -46 } }), 0)
 			expect(why ~= "walked").toBe(true)
 			local feet
 			feet, why = ModelFloor.walk(
 				geo,
-				{ { -22, -21 }, { -26.6, -21.2 }, { -29.6, -20.6 }, { -32.8, -21.2 }, { -36, -20.8 } },
+				ModelFloor.art(
+					entry,
+					{ { -22, -21 }, { -26.6, -21.2 }, { -29.6, -20.6 }, { -32.8, -21.2 }, { -36, -20.8 } }
+				),
 				0
 			)
 			expect(why).toBe("walked")
-			expect(math.abs((assert(feet, "the last stone")) - 0.35) < 0.1).toBe(true)
+			expect(math.abs((assert(feet, "the last stone")) - 0.35 * SCALE) < 0.1).toBe(true)
 		end
 	)
 

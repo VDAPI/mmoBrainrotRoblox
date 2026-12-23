@@ -23,6 +23,20 @@ function ModelFloor.entry(id: string): Entry
 	error(`{id} stands nowhere`)
 end
 
+-- 2026-12-23: points read off the art ({ x, y } or { x, y, z }, a disc { x, y, r }) of a placed model in the studs of
+-- `entry.geo` (an enlarged one: Data/WorldModels `scale`); a height alone: times `entry.place.scale or 1`.
+function ModelFloor.art(entry: Entry, points: { { number } }): { { number } }
+	local out = {}
+	for i, p in points do
+		local q = {}
+		for k, v in p do
+			q[k] = v * (entry.place.scale or 1)
+		end
+		out[i] = q
+	end
+	return out
+end
+
 -- Its placement's data (Data/WorldModels).
 function ModelFloor.placement(id: string): any
 	for _, p in WorldModelsData.placements do

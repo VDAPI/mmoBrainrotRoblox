@@ -8451,3 +8451,58 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   „Zapisz” stoi zawsze przy zestawach. Awatar Roblox jest kafelkiem, nie przełącznikiem. Reszta różnic: `docs/zespol/postac/OKNO.md`.
 - Nowe stroje rozpoznaje przedrostek id `outfit_b_` (`WardrobeShelf.isNew`): stoją przed starymi, stare pod „Starsze stroje”.
 - Nazwa na kafelku ma najwyżej 17 znaków (`TextCaps` `wardrobeTile`); dłuższa rzecz dostaje `cosmetic.<id>.short`.
+- 2026-12-23 miasto R19 Brama Wodna (właściciel: 100): w dwóch miejscach, gdzie rzeka przechodzi pod murem, jeden element 32
+  (`wall:watergate`, z 0 = woda). Chodnik obok zaczyna się na jej wysokości i rośnie najwyżej o 1,2 na odcinek; zostają progi
+  tarasów (14 na zachód od bramy północnej, 5 na zachód od południowej, jeden odcinek dalej). Krata to pełna płyta do dna.
+- 2026-12-23 miasto R19 zejścia (właściciel: 100): sloty `ramp:*` z rozmieszczenia `Structures.RAMPS`. Rampa Zachodnia ma bruk i próg
+  w skali 2/3 (7 rzędów), nie ściśnięty tylko wszerz. Bruk leży 0,25, a schody 0,15 nad gruntem, bo teren z wokseli przebijał
+  pierwsze kamienie. Pudło i `sink` bruku i progu liczą znacznik importu (sięga 1 nad z 0; `WPISY.md` go pomija).
+- 2026-12-23 miasto R19 murki ramp: pod balustradą krótkie odcinki z górą tuż pod brukiem (`plan.py ramp_flanks`); cztery słupki
+  naroży R18 przy rampach odpadły. Latarnie l001-l006 to teraz światła koszy na słupach (bez masztów, ta sama liczba świateł);
+  pozostałe latarnie liczą odstępy od dawnych miejsc (`TownLamps.RAMP_SPOTS`), więc żadna się nie przesunęła.
+- 2026-12-23 miasto R20 cmentarz (gałąź `r20-do-gry`, czeka na ocenę właściciela): wklęsła działka 109 x 44 z odnogą na aleję urn. Dom
+  `h042`, drzewo `gr05` i ogrody `g111`, `g138` wypadły, `g110`, `g154`, `g155` przycięte, latarnia `l077` stoi po drugiej stronie
+  Katedralnej. Ogrody i domy liczą się dalej od dawnej działki (`plan.py CEMETERY_LAID`), więc reszta miasta się nie przesunęła.
+- 2026-12-23 miasto R20 żwir cmentarza to `paving` planu (`Ground`); teren ma kolumny co 4, więc ścieżki węższe od 4 są malowane na 4.
+  Nagrobki starej kwatery chylą się tylko na bok (`tilt` slotu); pochylenie w przód (do 3 stopni) z projektu pominięte.
+- 2026-12-23 miasto R20: 5 świateł (dwie latarnie bramy, krypta, mauzoleum, koniec alei urn); 17 latarni nagrobnych świeci samym
+  Neonem i gaśnie za dnia. Bez importu stoją proste bryły bez poprzeczek; `common_gravestone_*`, `common_gravestele_01` i
+  `common_gravewood_01` nie są już używane.
+- 2026-12-23 miasto, stare rzeczy na modele z oceną 100: 6 studni w murach, ławka Rynku, ławki ogrodów, kurniki, pranie, żywopłoty ogrodów
+  formalnych, część grządek (do 3 na ogród) i jabłoni (do 2 na sad). Model stoi tylko tam, gdzie mieści się cały 1,2 studa od granicy
+  działki, na równym gruncie, poza ulicami, latarniami i resztą ogrodu. Studnie farm i wsi zostają stare (`prop:well`).
+- Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
+- Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
+  rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.
+- 2026-12-23 miasto R21 A drzewa (gałąź `r21-do-gry`, czeka na ocenę właściciela): nowe drzewa i krzaki mają w `Data/Kit` osobną listę
+  `town`. Bierze ją tylko slot z polem `room` (studia do najbliższej ściany), a nadają je ogrody i Rynek. Lista `city` zostaje dla
+  farm, pól i lasu za murami, bo cały kwadrat miasta ma biom `city`. Łąki mają biom `grass` i klucza `city` nie używają.
+- 2026-12-23 miasto R21 A: szeroki dąb tylko od 6 studów od budynku, bliżej wąski; korona, która by weszła w ścianę, maleje do wolnego
+  miejsca (`KitPick`). Do importu stoją dotychczasowe drzewa (`fallback`), nie kule generatora.
+- 2026-12-23 miasto R21 B mosty: droga skręca dopiero 20 studów za środkiem mostu (przy Bramie Kupieckiej 16: dalej weszłaby w pole i wóz
+  straży). Pas siana przy północnej drodze jest o 6 studów krótszy, wpisany ręcznie w `Data/Farmland`: plik już przed R21 odbiegał od
+  wyniku `farmland_gen.luau`, pełne przeliczenie przestawiłoby pola w całej okolicy. Ten sam punkt jest w `city.outside.roads` i w
+  `Data/WorldWays`, bo teren maluje obie linie, a Go-to prowadzi po drugiej. Wilczy Wąwóz ma przez to o jeden punkt więcej
+  (indeksy w `Terrain/Passes` i wieży wąwozu przesunięte), a skały jego kanionu w Borze drgnęły o najwyżej 0,4 studa.
+- 2026-12-23 miasto R21 B: każdy most ma 2 światła na latarniach; bramy zostają bez ponownego importu, ich latarnie się nie przesuwają.
+- 2026-12-23 miasto R21 C: tablica i tabliczki Sali Sław zostają osobnymi częściami poza slotem pawilonu, więc teksty i posągi działają
+  bez zmian. `anchor` pawilonu to -4,79 (w `WPISY.md` znak był odwrotny). Donica zajmuje 6 x 6.
+
+## 2026-12-23 kreator: głowa B (runda 1, wszystko 100)
+- Głowa B (2026-12-23): część Head zostaje (hitbox, klatka, zaczepy) i jest niewidoczna, gdy `Assets.FaceLooks.face_b_heads`
+  ma twarz z wyglądu, a `face_b_hair` choć jedną fryzurę; bez włosów zostaje cały stary wygląd (nikt nie jest łysy).
+  Zapisane id bez zmian.
+- Brak nowej fryzury = najbliższa nowa (`Data/HeadB.nearest`), potem dowolna nowa; brak brody = najbliższa albo żadna;
+  brak detalu = stary detal z `face_kit`. Kreator oferuje wtedy tylko fryzury, które mają nowy model.
+- Włosy pod nakryciem: `hair = "all" | "low" | "none"` w wpisie stroju (`Data/OutfitsB`), a dopóki go nie ma,
+  `HeadB.OUTFIT_HAIR`, potem `hood`. Stara fryzura (bez podziału) przy „low” znika, tak jak przy `hood`.
+- Ozdoba czubka głowy (`top`: opaska, pióro, diadem) nie jest rysowana pod nakryciem stroju B (tylko na nowej głowie).
+- Zarost skaluje się wszerz do szczęki (`HeadB.faces`: przód, góra, szerokość; generuje `eksport.py`). Kilkudniowy zarost ma siatkę na
+  każdą twarz (`beard_stubble_<twarz>`, `HeadB.PER_FACE`), nie jest przesuwany, a barwę niesie `SurfaceAppearance.Color`.
+- Brwi są w pliku głów (`face_b_heads`), żeby twarz była cała, zanim wejdzie zarost (`face_b_beards`, po ocenie rundy 2).
+- 2026-12-23 potwory (właściciel: „nie musisz mi tego dawać wszystkiego do oceny”): wersję ruchu wybiera krytyk, do gry idzie jedna na
+  potwora, bez wersji zapasowych w kodzie. Skład: `docs/zespol/potwory/WYBOR.md`.
+- Siedem modeli bez kości (ryś i lampart, królik, ropucha, bazyliszek, salamandra, bagienny wąż, ent) ma szkielety z
+  `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
+- Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
+- Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.

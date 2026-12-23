@@ -682,6 +682,33 @@ local function hopControls(out: Controls, hop: any, p: number, duty: number, wgt
 	end
 end
 
+-- A living idle (a procedural style's optional `alive`, 2026-12-23; a style without it is untouched): `waves`, slow
+-- sines { key, amplitude, seconds, phase 0..1 } added to the pose with weight `k`, and with weight `look` a `glance`
+-- once every `every` seconds, at a moment of its own: one of its `poses` (added controls, picked by the instance and
+-- the turn) eased into over `turn` seconds, held for `hold` and eased out half as fast. A pure function of the time.
+local function aliveControls(out: Controls, alive: any, t: number, seed: number, k: number, look: number)
+	if k > 0.005 then
+		for _, wave in alive.waves do
+			local key = wave[1]
+			out[key] = (out[key] or 0) + wave[2] * k * math.sin(2 * math.pi * (t / wave[3] + (wave[4] or 0)))
+		end
+	end
+	local glance = alive.glance
+	if glance and look > 0.005 then
+		local n = math.floor(t / glance.every)
+		local spare = math.max(0, glance.every - glance.hold - 3 * glance.turn)
+		local q = t - n * glance.every - spare * hash01(n + 41, seed)
+		local w = math.clamp(math.min(q / glance.turn, (glance.hold + 3 * glance.turn - q) / (2 * glance.turn)), 0, 1)
+		if w > 0 then
+			w = w * w * (3 - 2 * w) * look
+			local poses = glance.poses
+			for key, v in poses[1 + math.floor(hash01(n + 83, seed) * #poses) % #poses] do
+				out[key] = (out[key] or 0) + v * w
+			end
+		end
+	end
+end
+
 -- A procedural walk and run for a biped without mocap that fits it (dragons on their hind legs): the feet planted in
 -- stance and swung in an arc by leg IK, the pelvis bobbing, swaying and turning with the stride, the chest and head
 -- countering it, the folded wings swinging a little; one phase advanced by distance.
@@ -733,6 +760,9 @@ local function proceduralControls(inst: Instance, input: Input): Controls
 	out.aRo = (out.aRo or 0) + 0.04 * breath
 	out.aLo = (out.aLo or 0) + 0.04 * breath
 	local m = inst.move
+	if gaitDef.alive and not input.flying then
+		aliveControls(out, gaitDef.alive, t, inst.seed, 1 - m, 1 - m)
+	end
 	if m > 0.005 and not gaitDef.float then
 		local duty, lift = mix("duty"), mix("lift")
 		local stride = k * 0.5 -- each foot covers half the cycle's distance
@@ -1282,6 +1312,12 @@ local function guardControls(inst: Instance, now: number): Controls
 	out.px = (out.px or 0) + 0.012 * sway
 	out.syaw = (out.syaw or 0) + 0.04 * sway
 	out.aRp = (out.aRp or 0) + 0.03 * math.sin(t * 2 * math.pi / 2.6)
+	-- (a style's living idle goes on in its stance, without the glances: it watches its target; an action's pose
+	-- replaces it as it fades in)
+	local alive = if inst.style.procedural then inst.style.procedural.alive else nil
+	if alive then
+		aliveControls(out, alive, now + inst.seed * 3.7, inst.seed, 1 - inst.move, 0)
+	end
 	return out
 end
 

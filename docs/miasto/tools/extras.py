@@ -113,20 +113,23 @@ GARDENS = gardens()
 
 # ---------------------------------------------------------------- ramp lanterns
 # W28: the street lamps come from src/shared/Logic/TownLamps.luau (lune run tools/town_lamps.luau writes them into
-# city.luau after an export); the plan keeps only the lanterns at the ramp ends.
+# city.luau after an export); the plan keeps only the lights at the ramp ends. miasto R19: each is the fire basket of one
+# of the ramp's own posts (Logic/TownGen/Structures RAMPS, rampFlames): (ramp, up the run, past the edge, side).
+RAMP_FLAMES = [("krolewska", 2, 0.9, 1), ("krolewska", 64, 0.9, -1), ("zachodnia", 2, 0.9, 1),
+               ("zachodnia", 48, 0.9, -1), ("lecznicza", 0.1, 0.95, 1), ("lecznicza", 28.3, 0.95, -1)]
+
+
 def lamps():
     res = []
-    for r in P.RAMPS:
-        pts = r["pts"]
-        for (ax, az, ay), (bx, bz, by) in ((pts[0], pts[1]), (pts[-1], pts[-2])):
-            L = math.hypot(bx - ax, bz - az)
-            ux, uz = (bx - ax) / L, (bz - az) / L
-            side = r["w"] / 2 + 1.6
-            # R06: the upper end's lantern stands past the ramp's end, on the terrace (beside the ramp's top the
-            # ground falls off the retaining wall)
-            inset = 3 if ay <= by else -3
-            x, z = ax + ux * inset - uz * side, az + uz * inset + ux * side
-            res.append(dict(x=round(x, 1), z=round(z, 1), kind="rampLantern", ramp=r["id"]))
+    ramps = {r["id"]: r for r in P.RAMPS}
+    for rid, t, off, side in RAMP_FLAMES:
+        r = ramps[rid]
+        (ax, az, _), (bx, bz, _) = r["pts"]
+        L = math.hypot(bx - ax, bz - az)
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        d = (r["w"] / 2 + off) * side
+        res.append(dict(x=round(ax + ux * t - uz * d, 1), z=round(az + uz * t + ux * d, 1), kind="rampLantern",
+                        ramp=rid))
     for i, l in enumerate(res):
         l["id"] = f"l{i + 1:03d}"
     return res
@@ -147,6 +150,14 @@ for g in P.GATES:
                                       z=round(g["z"] + oz * P.MOAT["center"], 1), rot=g["rot"],
                                       len=P.MOAT["half"] * 2 + 8, w=14 if g["portal"] else 8)))
 road_zone = unary_union([LineString(r["pts"]).buffer(r["w"] / 2 + 6) for r in ROADS_OUT])
+# 2026-12-23 (miasto R21, mosty-zwodzone v3): the road runs on along its drawbridge's axis to ROAD_AXIS studs past its middle
+# before it turns off (after road_zone, so the fields' RNG keeps the outside as it was; Data/WorldWays has the same points)
+# (the east road turns off at 16, the foot of the ramp: the hay strip and the watch's cart stand close to it)
+ROAD_AXIS = 20
+for r in ROADS_OUT:
+    b, a = r["bridge"], math.radians(r["bridge"]["rot"])
+    axis = 16 if r["gate"] == "east" else ROAD_AXIS
+    r["pts"].insert(1, (round(b["x"] - math.sin(a) * axis, 1), round(b["z"] - math.cos(a) * axis, 1)))
 # R06: the map is 1200 wide; the forest band starts further out (its trees per stud stay those of the 800 map)
 FOREST_START = 560
 outer_zone = box(-FOREST_START, -FOREST_START, FOREST_START, FOREST_START).difference(

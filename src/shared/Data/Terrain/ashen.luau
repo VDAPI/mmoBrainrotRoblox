@@ -64,7 +64,9 @@ local flats: { Types.Flat } = {
 	-- R12: the old town gate's flat (Areas/ashen `ruinsGate` moved to the burnt ruins' moat bridge, Data/WorldModels
 	-- burnt_ruins); kept where it was so the frozen heights stay (tests/ashen.spec)
 	{ x = -26, z = 470, r = 10, blend = 12 },
-	site("ruinsSquare", 30, 20),
+	-- 2026-12-23: the old square's flat (Areas/ashen `ruinsSquare` moved with the enlarged burnt ruins); kept where it was
+	-- so the frozen heights stay
+	{ x = 0, z = 600, r = 30, blend = 20 },
 	site("chimneyRow", 18, 14),
 	site("burntTemple", 24, 16),
 	site("belltower", 10, 10),
@@ -73,21 +75,27 @@ local flats: { Types.Flat } = {
 	site("robbedWagons", 12, 12),
 	site("pyramid", 44, 22),
 	-- R11: the desert tombs' model, in the open world only (Data/WorldModels desert_tombs; the frozen heights stay)
-	{ x = 450, z = 178, r = 76, blend = 20, layout = "open" },
+	{ x = 480, z = 163, r = 110, blend = 18, layout = "open" },
 	-- R11: the lava forge's model on the Fire Vein (Data/WorldModels lava_forge; the river cut after it, open over the
 	-- model's channel by its hole)
-	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
+	{ x = -55.8, z = 302.6, r = 96, blend = 20, layout = "open" },
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
-	{ x = 0, z = 600, r = 84, blend = 20, layout = "open" },
+	{ x = -36, z = 605, r = 142, blend = 20, layout = "open" },
+	-- 2026-12-23: the enlarged wyvern crags on the crags' rough floor (Data/WorldModels wyvern_crags)
+	{ x = 362, z = -515, r = 80, blend = 12, layout = "open" },
+	-- 2026-12-23: the enlarged dead oasis out to the dry lake's rim (Data/WorldModels dead_oasis)
+	{ x = -440, z = 614, r = 94, blend = 14, layout = "open" },
+	-- the bank under its south-east ruin, on the bed's level (a wider circle would fill the last pond)
+	{ x = -372, z = 655, r = 38, blend = 14, y = -1.2, layout = "open" },
 	-- prepared: scorpion_nests
 	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
-	{ x = 404, z = 492, r = 78, blend = 16, y = 10, layout = "open" },
+	{ x = 404, z = 492, r = 98, blend = 16, y = 10, layout = "open" },
 	-- prepared: basilisk_lair
 	-- 2026-12-23 (prepared): the basilisks' lair (Data/WorldModels basilisk_lair)
-	{ x = 118, z = -246, r = 70, blend = 16, y = 1.4, layout = "open" },
+	{ x = 118, z = -246, r = 97, blend = 14, y = 1.4, layout = "open" },
 	-- prepared: salamander_springs
 	-- 2026-12-23 (prepared): the Salamander Springs over the plain's cold crack (Data/WorldModels salamander_springs)
-	{ x = -616, z = 180, r = 84, blend = 16, layout = "open" },
+	{ x = -618.5, z = 180, r = 103, blend = 14, layout = "open" },
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })
@@ -159,7 +167,7 @@ local spires: { Types.Spire } = {
 	{ x = 700, z = -440, r = 12, h = 46, lean = 90, asym = 0.25 },
 	{ x = 520, z = -420, r = 14, h = 38, lean = 300, asym = 0.3 },
 	{ x = 470, z = -350, r = 12, h = 32, lean = 20, asym = 0.2 },
-	{ x = 390, z = -430, r = 15, h = 44, lean = 160, asym = 0.3 },
+	{ x = 390, z = -430, r = 0, h = 0 }, -- (2026-12-23: gave way to the enlarged wyvern crags, as the next one)
 	-- R10: the spire at (340, -520) gave way to the wyvern crags' highest crag (Data/WorldModels wyvern_crags); its entry
 	-- stays with no body (r 0) so the spires after it keep their seeds (Logic/RegionTerrain spireHeight)
 	{ x = 340, z = -520, r = 0, h = 0 },
@@ -419,9 +427,9 @@ local shape: Types.Shape = {
 	defaultTheme = "ash",
 	themeJitter = 36,
 	patches = {
-		{ x = sites.ruinsSquare.x, z = sites.ruinsSquare.z, r = 24, material = "Cobblestone" },
+		{ x = 0, z = 600, r = 24, material = "Cobblestone" }, -- the old square (its frozen paint, as its flat)
 		{ x = sites.pyramid.x, z = sites.pyramid.z, r = 40, material = "Pavement" },
-		{ x = sites.courtyardWest.x, z = sites.courtyardWest.z, r = 18, material = "Pavement" },
+		{ x = 450, z = 178, r = 18, material = "Pavement" }, -- the old west courtyard (its frozen paint)
 		{ x = sites.courtyardEast.x, z = sites.courtyardEast.z, r = 17, material = "Pavement" },
 		-- sand blown into the burnt town from the dunes
 		{ x = 236, z = 700, r = 46, material = "Sand" },

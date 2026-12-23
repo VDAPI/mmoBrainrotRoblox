@@ -49,9 +49,15 @@ local active = WorldModels.active(true)
 local function prepared(mapId: string?, role: string?, clearing: boolean?): number
 	local n = 0
 	for _, p in WorldModelsData.placements do
-		local counts = not clearing or (p.clear ~= nil and p.land == nil)
-		if PREPARED[p.id] and counts and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
-			n += 1
+		-- 2026-12-23: a crooked place (the Crows' Field) has several clearings
+		local counts = if not clearing
+			then 1
+			elseif p.land then 0
+			elseif p.clears then #p.clears
+			elseif p.clear then 1
+			else 0
+		if PREPARED[p.id] and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
+			n += counts
 		end
 	end
 	return n
@@ -364,7 +370,14 @@ describe("World models: placements", function()
 				own[name] = true
 			end
 			local sites = (data.sites or {}) :: { [string]: any }
+			-- 2026-12-23: the circles round a place's own solid things (the Crows' Field's `keep`)
+			local ownKeep = WorldModels.keepOff(p.id)
 			local function ownCircle(c: any): boolean
+				for _, k in ownKeep do
+					if math.abs(k.x - c.x) < 0.01 and math.abs(k.z - c.z) < 0.01 then
+						return true
+					end
+				end
 				-- R08: a camp's own circle over its walls (the orcs' camp: its middle); R12: a landmark's too (the misty
 				-- crossroads' bowl round its totem)
 				if math.abs(c.x - (entry.place.x - ox)) < 1 and math.abs(c.z - (entry.place.z - oz)) < 1 then
@@ -834,7 +847,7 @@ describe("World models: R08 monster camps", function()
 	end
 
 	-- What a monster or a player cannot walk through: a collision piece rising over 3 studs from under 7 (a floor, a
-	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under).
+	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under; an enlarged boardwalk: its `deck`).
 	local known: { [any]: { { { number } } } } = {}
 	local function obstacles(entry: any): { { { number } } }
 		if known[entry] then
@@ -843,7 +856,7 @@ describe("World models: R08 monster camps", function()
 		local out = {}
 		known[entry] = out
 		for _, piece in footprint(entry) do
-			if piece.z[2] > 3 and piece.z[1] < 7 then
+			if piece.z[2] > math.max(3, entry.placement.deck or 0) and piece.z[1] < 7 then
 				table.insert(out, piece.pts)
 			end
 		end
@@ -947,7 +960,9 @@ describe("World models: R08 monster camps", function()
 	end)
 
 	-- What is wrong with a camp's ground as the server draws it (tests/DrawnGround: pads, own relief and holes in it),
-	-- nil: nothing. A foot that stands on the ground hangs at most 1.5 over it; the ground rises at most 4 over the base
+	-- nil: nothing. A foot that stands on the ground hangs at most 1.5 over it
+	-- (2026-12-23: in the art's size, so times the model's scale: a toads' root corner over the pond's bed, 1.43 there); the
+	-- ground rises at most 4 over the base
 	-- round the walls inside `flat` studs of the middle (past them the rock may stand in a slope; the model's own mounds
 	-- are the art's); the walk plaza, gate, door stays within 1 of the base.
 	local function groundFault(entry: any, flat: number, place: any?): string?
@@ -962,7 +977,7 @@ describe("World models: R08 monster camps", function()
 			for _, pt in piece.pts do
 				local bx, by = WorldModels.toLocal(at, pt[1], pt[2])
 				local h = ground(bx, by)
-				if piece.z[1] <= 1 and h < piece.z[1] - 1.5 then
+				if piece.z[1] <= 1 and h < piece.z[1] - 1.5 * (at.scale or 1) then
 					return string.format("hangs %.1f over the ground at (%.0f, %.0f)", piece.z[1] - h, bx, by)
 				end
 				local own = relief and WorldModels.reliefHeight(relief, bx, by)
@@ -1026,7 +1041,15 @@ describe("World models: R08 monster camps", function()
 			local plaza = world(entry, camp.plaza[1][1], camp.plaza[1][2])
 			local gate = world(entry, camp.gate[1], camp.gate[2])
 			local door = world(entry, camp.door[1], camp.door[2])
-			expect(`{entry.placement.id} in {walkClear(plaza, gate, 1.5)}`).toBe(`{entry.placement.id} in true`)
+			-- (2026-12-23: the ruins' plaza lies in the courtyard's west half: straight in through their narrow gate, then
+			-- to it)
+			local bend = plaza
+			if entry.placement.id == "haunted_ruins" then
+				local x, z = WorldModels.artPoint(entry.place, 0, -36)
+				bend = { x, z }
+			end
+			expect(`{entry.placement.id} across {walkClear(plaza, bend, 1.5)}`).toBe(`{entry.placement.id} across true`)
+			expect(`{entry.placement.id} in {walkClear(bend, gate, 1.5)}`).toBe(`{entry.placement.id} in true`)
 			expect(`{entry.placement.id} out {walkClear(gate, door, 1.5)}`).toBe(`{entry.placement.id} out true`)
 			-- the door is outside the walls: further from the middle than every obstacle the walk passed
 			expect(clearance(door[1], door[2]) >= 3).toBe(true)
@@ -1156,6 +1179,10 @@ describe("World models: R08 monster camps", function()
 					if other == entry then
 						continue
 					end
+					-- 2026-12-23: the second file of the same art at the same origin (the giants' keep) is the camp itself
+					if other.place.x == entry.place.x and other.place.z == entry.place.z then
+						continue
+					end
 					local near = math.sqrt((other.place.x - entry.place.x) ^ 2 + (other.place.z - entry.place.z) ^ 2)
 					if near > 400 then
 						continue
@@ -1185,7 +1212,11 @@ describe("World models: R08 monster camps", function()
 					local a = assert(Areas.anchorById(id), id)
 					expect(`{id} {clearance(a.x + ox, a.z + oz, entry) >= 2}`).toBe(`{id} true`)
 					-- inside the camp: nearer its middle than its walls reach
-					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < 50).toBe(true)
+					-- (50 studs of the art: an enlarged camp's walls stand further out)
+					local reach = 50 * (entry.place.scale or 1)
+					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < reach).toBe(
+						true
+					)
 				end
 				for _, name in check[4] do
 					local found = false
@@ -1268,7 +1299,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			for _, name in p.sites do
 				local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
 				local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
-				expect(`{id} {name} {d < 60}`).toBe(`{id} {name} true`)
+				expect(`{id} {name} {d < 60 * (entry.place.scale or 1)}`).toBe(`{id} {name} true`)
 			end
 		end
 		-- one procedural spire gave way to the rocks: no terrain spire stands in their footprint
@@ -1322,8 +1353,11 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		-- the oasis: the hole is WPISY's ellipse round the basin's middle, as deep as the basin's floor
 		local oasis = byId.dead_oasis
 		local basin = assert(oasis.placement.holes)[1]
-		expect(basin.x == 0 and basin.y == 6 and basin.rx == 26 and basin.ry == 19).toBe(true)
-		expect(basin.depth >= 2.4 and basin.depth < 3).toBe(true)
+		local s = oasis.place.scale or 1 -- (2026-12-23: enlarged; WPISY's numbers are the art's)
+		for key, v in { x = 0, y = 6, rx = 26, ry = 19 } do
+			expect(`{key} {math.abs((basin :: any)[key] - v * s) < 1e-6}`).toBe(`{key} true`)
+		end
+		expect(basin.depth >= 2.4 * s and basin.depth < 3 * s).toBe(true)
 		-- no collision in the basin (the dried pond is walked over its cut terrain)
 		for _, piece in footprint(oasis) do
 			for _, pt in piece.pts do
@@ -1361,12 +1395,13 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		end
 		for id, q in { harpy_rocks = { 21, 14, 14.6 }, wyvern_crags = { -23, 14, 16 } } do
 			local geo = byId[id].geo
+			local s = byId[id].place.scale or 1 -- (the points are the art's)
 			-- towards the plateau (its middle at x 0) and either side along its edge
 			for along = 0, 6 do
 				for side = -4, 2 do
 					local bx = q[1] - math.sign(q[1]) * along
-					local top = topAt(geo, bx, q[2] + side)
-					expect(`{id} {bx} {side} {top > q[3] - 2.2}`).toBe(`{id} {bx} {side} true`)
+					local top = topAt(geo, bx * s, (q[2] + side) * s)
+					expect(`{id} {bx} {side} {top > q[3] * s - 2.2}`).toBe(`{id} {bx} {side} true`)
 				end
 			end
 		end
@@ -1374,6 +1409,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 
 	it("let players climb the harpies' ramp from the plaza to the plateau", function()
 		local rocks = byId.harpy_rocks
+		local s = rocks.place.scale or 1 -- (the heights below are the art's)
 		local ramps = {}
 		for _, c in rocks.geo.collide do
 			if c.kind == "ramp" then
@@ -1383,11 +1419,15 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		expect(#ramps).toBe(6)
 		local plateau = 0
 		for _, c in rocks.geo.collide do
-			if c.kind == "box" and math.abs((c.x[1] + c.x[2]) / 2) < 10 and math.abs((c.y[1] + c.y[2]) / 2 - 8) < 4 then
+			if
+				c.kind == "box"
+				and math.abs((c.x[1] + c.x[2]) / 2) < 10 * s
+				and math.abs((c.y[1] + c.y[2]) / 2 - 8 * s) < 4 * s
+			then
 				plateau = math.max(plateau, c.z[2])
 			end
 		end
-		expect(plateau > 13.5 and plateau < 15.5).toBe(true)
+		expect(plateau > 13.5 * s and plateau < 15.5 * s).toBe(true)
 		local lo, hi = math.huge, -math.huge
 		for _, c in ramps do
 			local run = math.abs(c.y[2] - c.y[1])
@@ -1413,15 +1453,16 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			end
 		end
 		expect(lo).toBe(0)
-		expect(math.abs(hi - 14.6) < 0.2).toBe(true)
+		expect(math.abs(hi - 14.6 * s) < 0.2 * s).toBe(true)
 	end)
 
 	it("keep the camp groups in the open plazas and every group out of the haven", function()
-		-- the plazas: the ruins' courtyard, the oasis's south field, the rocks' plaza A (WPISY)
-		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 5, -42 }, harpy_rocks = { 0, -38 } } do
+		-- the plazas: the ruins' courtyard (2026-12-23: its west half, the Elite has the east one), the oasis's south
+		-- field, the rocks' plaza A (WPISY; its west side)
+		for id, q in { haunted_ruins = { -26, -24 }, dead_oasis = { 6, -36 }, harpy_rocks = { -7.5, -37.4 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true
@@ -1548,7 +1589,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		local chest = assert(Areas.anchorById("caravan_chest"))
 		expect(clearance(oasis, chest.x + ox, chest.z + oz) >= 2).toBe(true)
 		local well = assert(Areas.anchorById("ash_well_3"))
-		local w = world(oasis, 31, 3)
+		local w = { WorldModels.artPoint(oasis.place, 31, 3) }
 		local d = math.sqrt((well.x + ox - w[1]) ^ 2 + (well.z + oz - w[2]) ^ 2)
 		expect(d > 3.3 and d < 9).toBe(true)
 	end)
@@ -1704,10 +1745,10 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 
 	it("keep the camp groups' plazas at WPISY's open ground", function()
 		-- the wreck's beach before the bow, the sand by the cove's west burrow, the crags' foot plaza
-		for id, q in { smuggler_wreck = { 30, -36 }, crab_cove = { -38, -20 }, wyvern_crags = { 8, -40 } } do
+		for id, q in { smuggler_wreck = { 46, -35 }, crab_cove = { -28.7, -27.4 }, wyvern_crags = { 29, -40.5 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true
@@ -1806,11 +1847,12 @@ describe(
 		end)
 
 		it("keep the camp groups' plazas at WPISY's open ground", function()
-			-- the graveyard's field inside the gate, the tombs' forecourt, the forge's courtyard
-			for id, q in { mammoth_graveyard = { -5, -30 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
+			-- the graveyard's snow between the great skull's tusks (2026-12-23, twice the size: the field inside the gate,
+			-- -5, -30, holds a circle of 8 at most), the tombs' forecourt, the forge's courtyard
+			for id, q in { mammoth_graveyard = { 0.4, -10.6 }, desert_tombs = { 0, 0 }, lava_forge = { -2, -14 } } do
 				local entry = byId[id]
 				local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-				local x, z = WorldModels.point(entry.place, q[1], q[2])
+				local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 				local ox, oz = squareOf(entry.placement.map)
 				expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 					true
@@ -1851,7 +1893,7 @@ describe(
 			end
 			expect(near > 20).toBe(true)
 			-- the gate faces the tundra road east: Gunnar stands between them
-			local gx, gz = WorldModels.point(entry.place, 0, -50)
+			local gx, gz = WorldModels.artPoint(entry.place, 0, -50)
 			expect(gx - ox < gunnar.x).toBe(true)
 			expect(math.abs(gz - oz - gunnar.z) < 4).toBe(true)
 			local anchor = assert(Areas.anchorById("fp_tusk_arch"))
@@ -1867,13 +1909,14 @@ describe(
 				expect(p.throughRoad).toBe(9)
 				local ox, oz = squareOf("ashen")
 				local T = RegionTerrain.get("ashen")
+				local scale = entry.place.scale or 1 -- (2026-12-23: enlarged; the numbers below are the art's)
 				-- the road's one crossing of the lava is at the bridge's middle (Blender (0, 18))
 				local crossings = 0
 				for _, c in T.crossings() do
 					if c.road == p.throughRoad then
 						crossings += 1
 						local bx, by = WorldModels.toLocal(entry.place, c.x + ox, c.z + oz)
-						expect(math.abs(bx) < 3 and math.abs(by - 18) < 3).toBe(true)
+						expect(math.abs(bx) < 3 and math.abs(by - 18 * scale) < 3).toBe(true)
 					end
 				end
 				expect(crossings).toBe(1)
@@ -1910,7 +1953,7 @@ describe(
 					while s <= line.length do
 						local x, z = TerrainLayers.pointAt(line, s)
 						local bx, by = WorldModels.toLocal(entry.place, x + ox, z + oz)
-						if bx > -60 and bx < 56 then
+						if bx > -60 * scale and bx < 56 * scale then
 							expect(T.lava(x, z) ~= nil).toBe(true)
 							expect(`{math.floor(bx)},{math.floor(by)} {WorldModels.holeDepth(hole, bx, by) > 0}`).toBe(
 								`{math.floor(bx)},{math.floor(by)} true`
@@ -2024,7 +2067,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			math.abs(sites.ruinsSquare.x + ox - ruins.place.x) < 1
 				and math.abs(sites.ruinsSquare.z + oz - ruins.place.z) < 1
 		).toBe(true)
-		local gx, gy = WorldModels.toLocal(ruins.place, sites.ruinsGate.x + ox, sites.ruinsGate.z + oz)
+		local gx, gy = WorldModels.artLocal(ruins.place, sites.ruinsGate.x + ox, sites.ruinsGate.z + oz)
 		expect(math.abs(gx) < 3 and math.abs(gy + 66) < 3).toBe(true)
 	end)
 
@@ -2107,33 +2150,34 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 		local p = entry.placement
 		expect(p.throughRoad).toBe(9)
 		local road = Areas.byMap.ashen.roads[p.throughRoad]
+		local s = entry.place.scale or 1 -- (2026-12-23: enlarged; the numbers below are the art's)
 		local walked = 0
-		for _, pt in roadInside(entry, road, 90) do
+		for _, pt in roadInside(entry, road, 90 * s) do
 			walked += 1
 			expect(`{math.floor(pt[3])},{math.floor(pt[4])} {wallGap(entry, pt[1], pt[2]) >= 1.5}`).toBe(
 				`{math.floor(pt[3])},{math.floor(pt[4])} true`
 			)
 			-- through the gate's passage (x -4.4 .. 5)
-			if math.abs(pt[4] + 50) < 5 then
-				expect(pt[3] > -4 and pt[3] < 4.5).toBe(true)
+			if math.abs(pt[4] / s + 50) < 5 then
+				expect(pt[3] / s > -4 and pt[3] / s < 4.5).toBe(true)
 			end
 		end
 		expect(walked > 60).toBe(true)
 		-- the road ends at the market's kerb
 		local n = #road.points
 		local ox, oz = squareOf("ashen")
-		local _, ey = WorldModels.toLocal(entry.place, road.points[n - 1] + ox, road.points[n] + oz)
+		local _, ey = WorldModels.artLocal(entry.place, road.points[n - 1] + ox, road.points[n] + oz)
 		expect(math.abs(ey + 23) < 1).toBe(true)
 		-- the dry fountain's quest place on the market, off the rim, the bell and the stalls
 		local anchor = assert(Areas.anchorById("ash_dry_fountain"))
 		expect(offCollision(entry, anchor.x + ox, anchor.z + oz, 2)).toBe(true)
-		expect(math.sqrt((anchor.x + ox - entry.place.x) ^ 2 + (anchor.z + oz - entry.place.z) ^ 2) < 12).toBe(true)
+		expect(math.sqrt((anchor.x + ox - entry.place.x) ^ 2 + (anchor.z + oz - entry.place.z) ^ 2) < 12 * s).toBe(true)
 		-- the moat: its straight part and its round ends open in the terrain
 		local holes = assert(p.holes, "p.holes missing")
 		for _, x in { -60, -30, 0, 30, 60 } do
 			local deepest = 0
 			for _, h in holes do
-				deepest = math.max(deepest, WorldModels.holeDepth(h, x, -58))
+				deepest = math.max(deepest, WorldModels.holeDepth(h, x * s, -58 * s))
 			end
 			expect(deepest >= 3.5).toBe(true)
 		end

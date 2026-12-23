@@ -130,7 +130,7 @@ describe("MapSearch", function()
 
 	-- S134i: an Elite II hideout by its name and by its Elite II's name
 	it("finds an Elite II hideout by its name and by its Elite II", function()
-		local results = MapSearch.search(plIndex, "krag wisielcow")
+		local results = MapSearch.search(plIndex, "krag prochna")
 		expect(results[1].kind).toBe("lair")
 		expect(results[1].id).toBe("duskwood_hangedring")
 		expect(ids(plIndex, "serce zgnilizny").duskwood_hangedring).toBe(true)
