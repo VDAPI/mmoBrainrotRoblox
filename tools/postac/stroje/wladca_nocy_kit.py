@@ -220,7 +220,7 @@ def surf_weights(cloth):
     return f
 
 
-def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step=0.01):
+def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step=0.01, z_min=0.5):
     """Pushes the cloth's points away from `centre` until, in every pose, they lie `margin` outside the pieces `under`
     (both skinned like in the game): the swung arm came through the cape's shoulder."""
     bvhs = []
@@ -247,7 +247,7 @@ def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step
     push = np.zeros((len(rows), len(rows[0])))
     for j, row in enumerate(rows):
         for k, q in enumerate(row):
-            if q.x < 0.45 or q.z < 0.5:
+            if q.x < 0.45 or q.z < z_min:
                 continue
             o = (q - centre).normalized()
             a = 0
@@ -306,10 +306,10 @@ def strip_lights():
             bpy.data.objects.remove(ob, do_unlink=True)
 
 
-def clear_sleeve(cp, sleeve, fr, sx, weights):
+def clear_sleeve(cp, sleeve, fr, sx, weights, centre=Vector((0.85, 0.0, 1.25)), **kw):
     """The capelet pushed off the swinging sleeve on one side (clear_of works on the left: mirrored for the right)."""
     if sx > 0:
-        return clear_of(cp.rows, weights, [sleeve], fr, Vector((0.85, 0.0, 1.25)))
+        return clear_of(cp.rows, weights, [sleeve], fr, centre, **kw)
     flip = Matrix.Diagonal((-1, 1, 1))
 
     def sw(w):
@@ -324,7 +324,7 @@ def clear_sleeve(cp, sleeve, fr, sx, weights):
     f4 = flip.to_4x4()
     fr2 = [(b, {k: f4 @ m @ f4 for k, m in sw(mats).items()}) for b, mats in fr]
     rows = [[flip @ q for q in row] for row in cp.rows]
-    n = clear_of(rows, weights, [Twin], fr2, Vector((0.85, 0.0, 1.25)), margin=0.035)
+    n = clear_of(rows, weights, [Twin], fr2, centre, **kw)
     cp.rows = [[flip @ q for q in row] for row in rows]
     return n
 

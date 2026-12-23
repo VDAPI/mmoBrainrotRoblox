@@ -59,13 +59,13 @@ ATLAS = K.ATLAS
 VARIANT = "v2"
 
 # --- palette: three blacks, muted carmine, old gold ------------------------------------------------------------------
-BLACK, BLACK_D, BLACK_L = "#34343D", "#191920", "#6C6A74"
-RED, RED_D, RED_L = "#7F2C35", "#451A20", "#A4585A"
+BLACK, BLACK_D, BLACK_L = "#3B3738", "#1B191D", "#716C70"
+RED, RED_D, RED_L = "#6F2B30", "#3A171B", "#8F4F4C"
 GOLD, GOLD_D, GOLD_L = "#A8854B", "#5B4526", "#D0B071"
-SLATE = "#585761"
+SLATE = "#5C5958"
 BOOT = "#2D2928"
 SUEDE = "#77706A"
-IRON = "#7A6A55"
+IRON = "#8F7A58"
 MUD = "#6B5E50"
 main_override = None
 
@@ -153,12 +153,11 @@ def mirror(p):
 
 def legs():
     L = "L1_Spodnie"
-    pcs = [p for p in U.shirt() if p.name.startswith("trousers_")]
+    pcs = [p for p in U.shirt() if p.name == "trousers_Left"]
     for p in pcs:
-        p.layer, p.style = L, "trousers_" + p.name.split("_")[1]
+        p.layer, p.style = L, "trousers"
         p.rows = p.rows[1:]  # they end in the boots' tops
-        sx = 1.0 if p.name.endswith("Left") else -1.0
-        p.rows.append(G.ring(Vector((sx * 0.335, 0.0, -0.10)), 0.285, 0.285, 2.1, len(p.rows[0])))
+        p.rows.append(G.ring(Vector((0.335, 0.0, -0.10)), 0.285, 0.285, 2.1, len(p.rows[0])))
         p.measure()
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
             ((-0.42, 0.540, 0.260), (-0.27, 0.640, 0.338), (-0.08, 0.674, 0.394), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
@@ -230,13 +229,13 @@ def uniform():
     return pcs
 
 
-BUTTONS = ((0.330, 1.545), (0.300, 1.315), (0.250, 1.085), (0.200, 0.855), (0.160, 0.625))
+BUTTONS = ((0.312, 1.450), (0.285, 1.245), (0.245, 1.040), (0.200, 0.835), (0.160, 0.630))
 
 TZ = [-1.45, -1.10, -0.76, -0.46, -0.16, 0.12, 0.32, 0.48]
-TA = [1.060, 1.000, 0.945, 0.885, 0.832, 0.780, 0.745, 0.708]
+TA = [0.990, 0.925, 0.862, 0.798, 0.746, 0.716, 0.712, 0.700]
 TB = [0.735, 0.715, 0.690, 0.662, 0.624, 0.556, 0.492, 0.450]
 TC = [0.05, 0.05, 0.045, 0.035, 0.02, 0.01, 0.0, 0.0]
-SFRONT = [-46.0, -48.0, -51.0, -55.0, -60.0, -68.0, -76.0, -82.0]
+SFRONT = [-53.0, -56.0, -60.0, -65.0, -71.0, -78.0, -84.0, -87.0]
 
 
 def skirt_fold(u, z):
@@ -269,7 +268,7 @@ def skirt():
         row, f2 = [], []
         for i in range(C):
             u = i / (C - 1)
-            z = lerp(-1.10 + 0.30 * (1 - u) ** 6 - 0.05 * u, 0.46, v)
+            z = lerp(-1.00 + 0.24 * (1 - u) ** 6 + 0.27 * ss(0.38, 0.85, u), 0.46, v)  # short at the back: clear of the kicked-up calf
             q = skirt_pt(u, z)
             if v == 0.0:
                 q.z += 0.02 * skirt_fold(u, z)
@@ -285,8 +284,8 @@ def skirt():
 # L3 the cape: a bat's wing
 
 CP = [(-1.95, 1.500, 1.050, 0.06), (-1.20, 1.420, 0.985, 0.05), (-0.60, 1.345, 0.925, 0.05), (0.00, 1.285, 0.870, 0.05), (0.50, 1.255, 0.825, 0.05),
-      (0.90, 1.240, 0.790, 0.05), (1.20, 1.215, 0.765, 0.05), (1.42, 1.165, 0.745, 0.05), (1.58, 1.085, 0.730, 0.05), (1.70, 0.975, 0.715, 0.05),
-      (1.80, 0.850, 0.700, 0.04)]
+      (0.90, 1.240, 0.790, 0.05), (1.20, 1.215, 0.765, 0.05), (1.42, 1.165, 0.745, 0.05), (1.58, 1.085, 0.745, 0.05), (1.70, 0.985, 0.745, 0.05),
+      (1.80, 0.850, 0.735, 0.04)]
 CAPE_V = [0.0, 0.045, 0.11, 0.19, 0.28, 0.37, 0.46, 0.55, 0.64, 0.73, 0.81, 0.88, 0.94, 1.0]
 CAPE_RIBS, CAPE_MID = [], []  # for the painter: the ribs as (su, sv) lines, and the middle of every scallop
 
@@ -295,14 +294,14 @@ def cape_cfg():
     """ribs: where they are (u), how low each point hangs; arch: how high the scallop between two ribs is cut."""
     if VARIANT == "v1b":
         return dict(span=((13.0, 84.0), (17.0, 89.5)), ribs=[0.0, 0.36, 0.70, 1.0], low=[-1.02, -1.50, -1.90, -1.55], arch=[0.30, 0.36, 0.30], seg=6, halves=True)
-    return dict(span=((13.0, 167.0), (17.0, 163.0)), ribs=[0.0, 0.175, 0.385, 0.615, 0.825, 1.0], low=[-1.12, -1.62, -1.94, -1.90, -1.64, -1.10],
+    return dict(span=((14.0, 166.0), (24.0, 156.0)), ribs=[0.0, 0.175, 0.385, 0.615, 0.825, 1.0], low=[-1.12, -1.62, -1.94, -1.90, -1.64, -1.10],
                 arch=[0.32, 0.42, 0.46, 0.42, 0.32], seg=7, halves=False)
 
 
 def cape_pt(t, z, out=0.0):
     zs = [q[0] for q in CP]
     a, b, cy = (sum(interp(z + d, zs, [q[k] for q in CP]) for d in (-0.08, -0.04, 0.0, 0.04, 0.08)) / 5 for k in (1, 2, 3))
-    x, y = G.se(math.radians(t), a + out, b + out, 2.35)
+    x, y = G.se(math.radians(t), a + out, b + out, 2.35 + 0.75 * ss(1.25, 1.55, z))  # squarer under the collar: long hair hangs inside
     return Vector((x, y + cy, z))
 
 
@@ -327,7 +326,7 @@ def cape(sx=1.0):
             u = lerp(ribs[k], ribs[k + 1], s)
             low = lerp(cfg["low"][k], cfg["low"][k + 1], s) + cfg["arch"][k] * (1 - abs(2 * s - 1) ** 2.3)
             z = lerp(low, 1.80, v)
-            t = lerp(lerp(*cfg["span"][0], u), lerp(*cfg["span"][1], u), v ** 1.3)
+            t = lerp(lerp(*cfg["span"][0], u), lerp(*cfg["span"][1], u), v ** 1.3) - 9.0 * (1 - 2 * u) * ss(0.92, 1.0, v)
             # ridges on the ribs, the cloth between them sinks in and carries one smaller fold of its own, off the middle
             m = 0.5 + 0.22 * math.sin(k * 2.4 + 0.6) + lean[k] * (1 - v)
             f = math.cos(2 * math.pi * s) + 0.95 * math.exp(-((s - m) / 0.13) ** 2) * (0.55 + 0.45 * math.sin(k * 1.9 + 1.0 + 2 * v))
@@ -358,6 +357,21 @@ def mark_cape(p):
     CAPE_MID[:] = [line(i + seg // 2) for i in range(0, C - 1, seg)]
 
 
+def cape_points(p):
+    """An old gold ferrule on every point of the wing, like the claws of the collar."""
+    seg, pcs = cape_cfg()["seg"], []
+    n = len(p.rows[0]) // seg
+    for k in range(n + 1):
+        i = min(k * seg, len(p.rows[0]) - 1)
+        a, b = p.rows[2][i], p.rows[0][i]
+        d = (b - a).normalized()
+        o = Vector((b.x, b.y, 0)).normalized()
+        c = b - o * 0.014 - d * 0.02
+        pcs.append(Piece(f"point_{k}", p.layer, "metal", "gold_plain", U.w_fixed(cape_w(b)), rows=G.lathe(c, d, [(0.036, -0.10), (0.044, -0.02), (0.026, 0.060)], 5),
+                         closed=True, uvmode="norm", caps=(None, c + d * 0.13), inside=c, share="claw"))
+    return pcs
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # L4 the collar
 
@@ -379,8 +393,8 @@ def collar_pt(e, h, H):
     t = math.radians(90 + e * (180 - cfg["open"]))
     k = abs(e)
     o = interp(k, *cfg["out"]) * (0.35 * h + 0.65 * h ** 2)
-    x, y = G.se(t, 0.840 + 0.06 * ss(0, 0.25, h) + o, 0.745 + 0.09 * ss(0, 0.25, h) + o * 0.9, 2.25)
-    return Vector((x, y + 0.03 - 0.10 * ss(0.75, 1.0, k) * h, 1.765 + H * h))
+    x, y = G.se(t, 0.805 + 0.06 * ss(0, 0.25, h) + o, 0.745 + 0.09 * ss(0, 0.25, h) + o * 0.9, 2.25)
+    return Vector((x, y + 0.03 - 0.10 * ss(0.75, 1.0, k) * h, 1.765 + 0.055 * ss(0.36, 0.52, k) * (1 - ss(0.80, 0.98, k)) * (1 - h) + H * h))
 
 
 def big_collar():
@@ -398,9 +412,9 @@ def big_collar():
         Hs.append(interp(abs(e), *cfg["h"]) - cfg["arch"] * (1 - abs(2 * s - 1) ** 2.0))
         F.append(math.cos(2 * math.pi * s))
         t = math.radians(90 + e * (180 - cfg["open"]))
-        for j, (z, a, b) in enumerate(((1.800, 0.555, 0.415), (1.752, 0.740, 0.610))):
+        for j, (z, a, b) in enumerate(((1.800, 0.555, 0.415), (1.752, 0.720, 0.610))):
             x, y = G.se(t, a, b, 2.2)
-            rows[j].append(Vector((x, y + 0.02, z)))
+            rows[j].append(Vector((x, y + 0.02, z + 0.04 * j * ss(0.36, 0.52, abs(e)) * (1 - ss(0.80, 0.98, abs(e))))))
     for h in (0.0, 0.16, 0.38, 0.62, 0.84, 1.0):
         rows.append([collar_pt(e, h, H) for e, H in zip(es, Hs)])
         for i, q in enumerate(rows[-1]):  # the ribs stand out of the cloth
@@ -427,8 +441,8 @@ def big_collar():
 # L5 epaulettes, brooch, chains, sash, key, rings
 
 
-BAT = [(0.0, 0.42), (0.10, 0.30), (0.17, 0.20), (0.42, 0.40), (0.62, 0.62), (1.0, 0.44), (0.90, 0.06), (0.72, 0.14), (0.60, -0.16), (0.42, -0.02),
-       (0.26, -0.34), (0.14, -0.22), (0.0, -0.52)]  # half a bat (ears left out), x to the wing's tip
+BAT = [(0.0, 0.10), (0.06, 0.32), (0.13, 0.14), (0.32, 0.22), (0.60, 0.42), (1.0, 0.12), (0.80, 0.04), (0.68, -0.22), (0.52, -0.04), (0.38, -0.30),
+       (0.23, -0.10), (0.10, -0.36), (0.0, -0.46)]  # half a bat, x to the wing's tip
 
 
 def bat_outline(w, h):
@@ -444,13 +458,15 @@ def epaulette():
         k = 0.45 * ss(1.66, 1.42, p.z) * ss(0.95, 1.2, p.x)
         return {"UpperTorso": 1 - k, "LeftUpperArm": k}
     o = Vector((0.40, 0.0, 0.92)).normalized()
-    c = Vector((0.965, 0.0, 1.685))
+    c = Vector((1.005, 0.0, 1.655))
     ax = Vector((0.92, 0.0, -0.40)).normalized()
 
     def at(t, r, d):
-        return c + ax * (math.cos(t) * r * 0.265 - 0.03) + Vector((0, 1, 0)) * (math.sin(t) * r * 0.265) + o * d
-    rows = [[at(2 * math.pi * i / 14, r, d) for i in range(14)] for r, d in ((0.98, -0.02), (1.10, 0.012), (1.06, 0.052), (0.90, 0.060), (0.84, 0.040), (0.45, 0.062))]
-    pcs = [Piece("epaulette_Left", L, "metal", "epaulette", w, rows=rows, closed=True, uvmode="norm", caps=(None, at(0, 0.113, 0.068)), inside=c - o * 0.05)]
+        return c + ax * (math.cos(t) * r * 0.255 - 0.03) + Vector((0, 1, 0)) * (math.sin(t) * r * 0.232) + o * d
+    rows = [[at(2 * math.pi * i / 14, r, d) for i in range(14)] for r, d in ((0.98, -0.02), (1.10, 0.012), (1.06, 0.052), (0.90, 0.060), (0.84, 0.040))]
+    pcs = [Piece("epaulette_Left", L, "metal", "epaulette", w, rows=rows, closed=True, uvmode="norm", inside=c - o * 0.05)]
+    rows = [[at(2 * math.pi * i / 14, r, d) for i in range(14)] for r, d in ((0.86, 0.040), (0.45, 0.062), (0.05, 0.068))]
+    pcs.append(Piece("moon_Left", L, "linen", "moon", w, rows=rows, closed=True, uvmode="norm", caps=(None, at(0, 0.113, 0.069)), inside=c - o * 0.05, share="moon"))
     rows, C = [], 17
     r = random.Random(5)
     for j, (dz, rr) in enumerate(((-0.265, 1.40), (-0.13, 1.33), (0.0, 1.04))):
@@ -468,25 +484,25 @@ def epaulette():
 
 
 def sash_pt(t, z, out=0.0):
-    q = on_torso(t, max(z, 0.31), 0.045 + out)
+    q = on_torso(t, max(z, 0.31), (0.045 + out) * (0.30 + 0.70 * abs(math.sin(math.radians(t))) ** 0.7))
     q.z = z
     return q
 
 
-def ornaments(coat_w):
+def ornaments():
     L = "L5_Ozdoby"
     pcs = epaulette()
     # the brooch: a bat of old gold with a dull garnet, holding the collar's two chains
-    c = on_front(0.0, 1.62, 0.075)
+    c = on_front(0.0, 1.655, 0.080)
     o = Vector((0, -1, 0.16)).normalized()
-    v, f = G.prism(bat_outline(0.300, 0.235), 0.034, c, G.mat_look(o), dome=0.022)
+    v, f = G.prism(bat_outline(0.400, 0.300), 0.040, c, G.mat_look(o))
     pcs.append(Piece("brooch_bat", L, "metal", "bat", "UpperTorso", verts=v, faces=f, inside=c))
     g = c + o * 0.022 - Z * 0.005
-    pcs.append(Piece("brooch", L, "glass", "brooch", "UpperTorso", rows=G.lathe(g, o, [(0.088, -0.02), (0.092, 0.014), (0.068, 0.036)], 10), closed=True,
+    pcs.append(Piece("brooch", L, "glass", "brooch", "UpperTorso", rows=G.lathe(g, o, [(0.080, -0.02), (0.084, 0.014), (0.060, 0.034)], 10), closed=True,
                      uvmode="norm", caps=(None, g + o * 0.052), inside=g - o * 0.02))
     e = collar_pt(1.0, 0.10, 0.66)
     for sx in (1, -1):
-        a = c + Vector((sx * 0.24, 0.005, 0.06))
+        a = c + Vector((sx * 0.30, 0.0, 0.10))
         b = Vector((sx * (e.x - 0.03), e.y - 0.03, e.z))
         pcs += U.chain_tube(a, b, Vector((0, -0.035, -0.075)), f"chain_{sx}", L, "UpperTorso", 0.017, 8)
         pcs.append(stud(b, Vector((sx * 0.4, -1, 0.1)), 0.050, f"clasp_{sx}", L, "UpperTorso", "gold", "metal", 7, "button"))
@@ -504,12 +520,12 @@ def ornaments(coat_w):
     for j, (z, out) in enumerate(((0.265, 0.004), (0.285, 0.036), (0.355, 0.050), (0.42, 0.034), (0.49, 0.052), (0.545, 0.034), (0.56, 0.002))):
         rows.append([sash_pt(90 + 360 * i / 20, z - 0.055 * math.cos(math.radians(360 * i / 20 - 25)) * 0.5, out) for i in range(20)])
     pcs.append(Piece("sash", L, "silk", "sash", torso_w, rows=rows, closed=True, inside=Vector((0, 0, 0.4))))
-    t0 = -38.0
+    t0 = -48.0
     k0 = sash_pt(t0, 0.40, 0.07)
     kn = Vector((k0.x * 0.7, k0.y, 0)).normalized()
     pcs.append(Piece("sash_knot", L, "silk", "sash_knot", torso_w, rows=G.lathe(k0 - kn * 0.03, kn, [(0.095, 0.0), (0.118, 0.045), (0.080, 0.090)], 8),
                      closed=True, uvmode="norm", caps=(None, k0 + kn * 0.070), inside=k0 - kn * 0.02))
-    for k, (t1, ln, wd) in enumerate(((-50.0, 1.02, 0.115), (-30.0, 0.80, 0.105))):
+    for k, (t1, ln, wd) in enumerate(((-60.0, 1.02, 0.115), (-43.0, 0.80, 0.100))):
         rows = []
         for j in range(6):
             v = j / 5
@@ -518,7 +534,7 @@ def ornaments(coat_w):
             for i in range(5):
                 x = 2 * i / 4 - 1
                 hw = wd * (0.55 + 0.55 * ss(1.0, 0.2, v))
-                u = (lerp(t1, t0, v ** 2) + 82.0) / 173.0
+                u = (lerp(t1, t0, v ** 2) + 84.0) / 175.0
                 q = skirt_pt(u, min(z, 0.30), 0.085 + 0.022 * math.cos(x * 5 + k) - 0.018 * k)
                 d = Vector((-q.y, q.x, 0)).normalized()
                 row.append(q + d * (x * hw) + Z * (z - min(z, 0.30)))
@@ -581,7 +597,7 @@ def boots_gloves(body):
         pts = [(q.x - cc.x, q.y - cc.y) for q in vs if abs(q.z - z) < 0.110]
         rows.append([cc + Vector((math.cos(q), math.sin(q), 0)) * (max(K.hull_radius(pts, q + dq) for dq in (-0.2, 0.0, 0.2)) + 0.024)
                      for q in [2 * math.pi * i / 12 for i in range(12)]])
-    p = Piece("glove_Left", L, "leather", "glove", "LeftHand", rows=rows, closed=True, caps=(Vector((0.948, -0.03, -0.375)), None),
+    p = Piece("glove_Left", L, "leather", "glove", U.w_fixed({"LeftHand": 1.0}), rows=rows, closed=True, caps=(Vector((0.948, -0.03, -0.375)), None),
               inside=Vector((0.948, -0.03, -0.1)))
     pcs += [p, mirror(p)]
     # rings over the gloves: a garnet and a plain gold one on the right hand, a garnet on the left
@@ -737,13 +753,13 @@ def draw_bat(d, x, y, r, rot, c):
 
 
 def lay_bats(col, edge=None, px=0.34, py=0.27, size=0.115, seed=3, relief=0.35):
-    """Bats in flight, embroidered over the silk: every one of another size and tilt, some with a gold outline."""
+    """Bats in flight, embroidered over the silk: every one of another size and tilt, some in worn gold thread."""
     def f(cv):
         r = random.Random(seed)
         items = []
         for j in range(-1, int(cv.H / py) + 2):
             for i in range(-int(cv.W / px / 2) - 1, int(cv.W / px / 2) + 2):
-                if r.random() < 0.12:
+                if r.random() < 0.12 or not 0.16 < j * py < cv.H - 0.14:
                     continue
                 items.append(((i + 0.5 * (j % 2) + r.uniform(-0.17, 0.17)) * px, (j + r.uniform(-0.17, 0.17)) * py, size * r.choice((0.62, 0.8, 1.0, 1.2)), r.uniform(-0.5, 0.5),
                               r.random()))
@@ -751,9 +767,8 @@ def lay_bats(col, edge=None, px=0.34, py=0.27, size=0.115, seed=3, relief=0.35):
         def draw(d):
             for su, sv, q, a, g in items:
                 x, y = cv.px(su, sv)
-                if edge and g < 0.42:
-                    draw_bat(d, x, y, (q + 0.014) * cv.ppu, a, P.rgb8(P.hexf(edge)) + (235,))
-                draw_bat(d, x, y, q * cv.ppu, a, P.rgb8(P.hexf(col)) + (225,))
+                gold = edge and g < 0.38  # some in worn gold thread
+                draw_bat(d, x, y, q * (0.8 if gold else 1.0) * cv.ppu, a, P.rgb8(P.hexf(edge if gold else col)) + (215 if gold else 235,))
         before = cv.img.copy()
         cv.overlay(draw, relief=relief)
         m = np.abs(cv.img - before).sum(axis=2) > 0.04
@@ -818,6 +833,24 @@ def lay_veins(ribs, mids, n=7, amount=0.30, seed=9, sag=0.10):
         cv.mul(1 + amount * lay - 0.22 * np.clip(sh - lay, 0, 1))
         cv.hgt = np.maximum(cv.hgt, lay * 0.55)
     return f
+
+
+def lay_panels(ribs, amount=0.13):
+    """Every panel cut from the cloth in another direction: the nap takes the light differently on both sides of a rib."""
+    def f(cv):
+        k = np.zeros_like(cv.sv)
+        for n, ln in enumerate(ribs[1:-1]):
+            x = np.interp(cv.sv, [q[1] for q in ln], [q[0] for q in ln])
+            k = np.where(cv.su > x, n + 1, k)
+        cv.mul(1 + amount * np.where(k % 2 == 0, 1.0, -0.6))
+        d = np.sin((cv.su * np.where(k % 2 == 0, 1.0, -1.0) + cv.sv) * 2 * math.pi / 0.060)
+        cv.mul(1 + 0.055 * d)
+    return f
+
+
+def lay_smooth(cv):
+    """The nap stays in the colour: in the normal map of these big, grazing-lit pieces it looks like fur."""
+    cv.hgt = cv.hgt * 0.25
 
 
 def lay_tone(k):
@@ -919,14 +952,22 @@ def lay_fringe(cv):
 
 
 def lay_epaulette(cv):
-    """The board from above: a rope edge, a ring of scales, a small crescent moon in the middle."""
-    v = cv.V
-    rope = v < 0.50
-    cv.mul(np.where(rope, 0.74 + 0.42 * (np.sin(cv.U * 2 * math.pi * 26 + v * 9) > 0), 1.0))
-    cv.mul(1 - 0.60 * np.exp(-((v - 0.52) / 0.035) ** 2))
-    k = 12
-    sc = np.abs(((cv.U * k + 0.5 * (np.floor(v * 9) % 2)) % 1) - 0.5)
-    cv.mul(np.where((v > 0.55) & (v < 0.86), 0.72 + 0.7 * sc * (0.5 + (v * 9 % 1)), 1.0))
+    """The board's edge: a rope of gold wire."""
+    cv.mul(0.74 + 0.42 * (np.sin(cv.U * 2 * math.pi * 26 + cv.V * 6) > 0))
+    cv.mul(1 - 0.5 * np.exp(-((cv.V - 0.98) / 0.10) ** 2))
+
+
+def lay_moon(cv):
+    """The board's top: carmine cloth with a crescent moon and three stars worked in gold."""
+    r, t = 1 - cv.V, cv.U * 2 * math.pi
+    x, y = r * np.cos(t), r * np.sin(t)
+    m = (np.hypot(x, y) < 0.74) & (np.hypot(x - 0.32, y) > 0.60)
+    for a, b in ((0.40, 0.0), (0.66, 0.38), (0.66, -0.38)):
+        m = m | (np.hypot(x - a, y - b) < 0.10)
+    g = P.hexf(GOLD)[None, None, :] * (1.05 + 0.18 * np.sin((x + y) * 60))[..., None]
+    cv.img = np.where(m[..., None], g, cv.img)
+    cv.mul(1 - 0.55 * np.exp(-(cv.V / 0.07) ** 2))
+    cv.hgt = np.maximum(cv.hgt, m * 0.8)
 
 
 def lay_garnet(cv):
@@ -939,10 +980,8 @@ def lay_garnet(cv):
 
 
 def lay_bat_plate(cv):
-    """The brooch's wings: engraved bones from the middle, darkened between them."""
-    x, y = cv.U % (1 / 3), cv.V % 0.5
-    a = np.arctan2(y - 0.25, x - 1 / 6)
-    cv.mul(0.80 + 0.35 * (np.abs(np.sin(a * 5)) > 0.35))
+    """The brooch's wings: a brushed plate, a little darker towards its lower edge."""
+    cv.mul(0.88 + 0.22 * (cv.V % 0.5) * 2)
 
 
 def styles():
@@ -959,13 +998,14 @@ def styles():
     silk = dict(col=RED, weave=0.0, mottle=0.08, fold_amount=0.44, ridge=0.45, edge_light=0.0)
     st["skirt_lining"] = dict(silk, layers=[lay_silk(), W.lay_road_dust(0.4, 0.40, 51, MUD), cap])
     st["cape"] = dict(vel, fold_amount=0.50, ridge=1.1, density=1.12, layers=[
-        lay_tone(0.90), lay_velvet(0, 0, 0.16, 21), U.lay_linen_folds(0.30, 0.09), U.lay_creases(9, 0.3, 43, 0.14), lay_veins(CAPE_RIBS, CAPE_MID), lay_depth(0.22, 0.25),
-        W.lay_road_dust(0.45, 0.34, 45, MUD), lay_ribs(CAPE_RIBS[1:-1], 0.030, RED, RED_L), lay_piping(0.062, 0.0115, seed=7), wear, U.lay_frayed(49, 0.015), lay_sheen(None, 0.26), cap])
-    st["cape_lining"] = dict(silk, layers=[lay_silk(0.12, 7), lay_bats(RED_D, GOLD, 0.36, 0.30, 0.125, 13), lay_ribs(CAPE_RIBS[1:-1], 0.016, RED_D, RED), W.lay_road_dust(0.4, 0.40, 53, MUD), cap])
+        lay_tone(0.90), lay_velvet(0, 0, 0.16, 21), lay_smooth, U.lay_linen_folds(0.30, 0.09), U.lay_creases(9, 0.3, 43, 0.14), lay_panels(CAPE_RIBS), lay_veins(CAPE_RIBS, CAPE_MID, 6, 0.50), lay_depth(0.25, 0.25),
+        W.lay_road_dust(0.40, 0.26, 45, MUD),
+        lay_vine(hem_path(0.185, -0.95, 0.95), 0.074, 0.125, seed=15, wear=0.22), lay_ribs(CAPE_RIBS[1:-1], 0.036, RED, RED_L), lay_piping(0.062, 0.0115, seed=7), wear, U.lay_frayed(49, 0.015), lay_sheen(None, 0.20), cap])
+    st["cape_lining"] = dict(silk, layers=[lay_silk(0.12, 7), lay_bats("#2A1013", GOLD, 0.52, 0.42, 0.215, 13), lay_ribs(CAPE_RIBS[1:-1], 0.016, RED_D, RED), W.lay_road_dust(0.4, 0.40, 53, MUD), cap])
     st["collar"] = dict(vel, fold_amount=0.34, density=1.25, layers=[
-        lay_velvet(0, 0, 0.18, 23), lay_ribs(COLLAR_RIBS[1:-1], 0.021, GOLD, GOLD_L, 0.45), lay_piping(0.050, 0.010, bottom=False, top=True, seed=9), lay_sheen(), cap])
+        lay_velvet(0, 0, 0.18, 23), lay_smooth, lay_ribs(COLLAR_RIBS[1:-1], 0.021, GOLD, GOLD_L, 0.45), lay_piping(0.050, 0.010, bottom=False, top=True, seed=9), lay_sheen(), cap])
     st["collar_lining"] = dict(silk, fold_amount=0.36, layers=[
-        lay_silk(0.12, 9), lay_bats(RED_D, GOLD, 0.30, 0.24, 0.105, 23), lay_ribs(COLLAR_RIBS[1:-1], 0.013, RED_D, RED, 0.3), lay_depth(-0.45, 0.0, 0.5),
+        lay_silk(0.12, 9), lay_bats("#2A1013", GOLD, 0.44, 0.34, 0.185, 23), lay_ribs(COLLAR_RIBS[1:-1], 0.013, RED_D, RED, 0.3), lay_depth(-0.45, 0.0, 0.5),
         lay_piping(0.026, 0.0, bottom=False, top=True, col=GOLD, seed=11), cap])
     st["sleeve"] = dict(vel, fold_amount=0.42, ridge=0.8, density=1.0, layers=[
         lay_velvet(0.110, 0.24, seed=17), U.lay_creases(9, 0.4, 49, 0.17), lay_cords([[(0.0, 0.16), (0.0, 0.92)]], 0.013, RED), lay_sheen(), cap])
@@ -979,20 +1019,20 @@ def styles():
     st["sash"] = dict(red, density=1.2, layers=[lay_silk(0.08), lay_sash_folds, cap])
     st["sash_knot"] = dict(red, density=1.3, layers=[lambda cv: cv.mul(1 + 0.25 * np.sin(cv.U * 2 * math.pi * 7 + cv.V * 4)), cap])
     st["sash_end"] = dict(red, density=1.4, layers=[lay_silk(0.08), lay_sash_end, cap])
-    for sd, k in (("Left", 1), ("Right", -1)):
-        side = [[(0.5 * k, 0.0), (0.5 * k, 0.93)]]
-        st["trousers_" + sd] = dict(col=SLATE, weave=0.06, weave_period=0.028, diag=True, mottle=0.10, relief=0.4, layers=[
-            U.lay_linen_folds(0.16, 0.12), U.lay_creases(8, 0.5, 57, 0.18), lay_cords(side, 0.046, RED, 0.5), lay_cords(side, 0.012), U.lay_ash_dust(0.15, 23, 0.0, "#6A5F50"), cap])
-    st["trousers_seat"] = dict(col=SLATE, weave=0.06, weave_period=0.028, diag=True, mottle=0.08, density=0.45, layers=[U.lay_linen_folds(0.16, 0.08)])
+    side = [[(0.5, 0.0), (0.5, 0.93)]]
+    st["trousers"] = dict(col=SLATE, weave=0.06, weave_period=0.028, diag=True, mottle=0.10, relief=0.4, density=0.85, layers=[
+        U.lay_linen_folds(0.16, 0.12), U.lay_creases(8, 0.5, 57, 0.18), lay_cords(side, 0.046, RED, 0.5), lay_cords(side, 0.012), U.lay_ash_dust(0.15, 23, 0.0, "#6A5F50"), cap])
+    st["trousers_seat"] = dict(col=SLATE, weave=0.06, weave_period=0.028, diag=True, mottle=0.08, density=0.60, layers=[U.lay_linen_folds(0.16, 0.08)])
     # metal
     gold = dict(kind="brass", col=GOLD, patina=0.30)
     st["gold"] = dict(gold, density=2.0, layers=[lay_button])
     st["gold_plain"] = dict(gold, density=1.2)
     st["epaulette"] = dict(gold, density=1.3, layers=[lay_epaulette])
+    st["moon"] = dict(col=RED_D, weave=0.0, mottle=0.10, density=1.5, edge_light=0.0, layers=[lay_moon])
     st["fringe"] = dict(gold, density=1.2, layers=[lay_fringe])
     st["brooch"] = dict(gold, density=1.8, layers=[lay_garnet])
     st["ring_gem"] = dict(gold, density=1.8, layers=[lay_garnet])
-    st["bat"] = dict(gold, density=0.9, layers=[lay_bat_plate])
+    st["bat"] = dict(gold, patina=0.10, density=1.3, layers=[lay_bat_plate])
     st["cord"] = dict(gold, density=0.8, layers=[lambda cv: cv.mul(0.72 + 0.45 * (np.sin(cv.U * 2 * math.pi * 1 + cv.V * 2 * math.pi * 22) > 0))])
     st["chainlinks"] = dict(gold, layers=[U.engrave_links()])
     st["key"] = dict(kind="brass", col=IRON, patina=0.45, density=1.0, layers=[lambda cv: cv.mul(1 + 0.25 * noise(cv, 0.03, 5))])
@@ -1026,25 +1066,32 @@ def outfit(body):
     leg = ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg")
     for sd, sx in (("Left", 1.0), ("Right", -1.0)):
         fit(al["sleeve_" + sd], ("UpperTorso", sd + "UpperArm"), Vector((sx, 0, 0)), 0.2, 0.008)
-        fit(al["trousers_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"),
-            lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.12, 0.01)
+    tr = al["trousers_Left"]
+    fit(tr, ("LowerTorso", "LeftUpperLeg", "LeftLowerLeg"), lambda q: Vector((q.x - 0.34, q.y, 0)).normalized(), 0.12, 0.01)
+    base.append(mirror(tr))
     fit(al["coat_torso"], ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
     fit(al["coat_torso"], ("UpperTorso",), rad, 0.10, 0.004, ("rest",))
     fit(al["trousers_seat"], ("LowerTorso",) + leg, rad, 0.12, 0.008)
     fit(al["stand_collar"], ("UpperTorso",), rad, 0.2, 0.004, ("rest",))
     sk = skirt()
     fit(sk, ("LowerTorso", "LeftUpperLeg", "LeftLowerLeg"), rad, 0.24, 0.030)
+    back = lambda q: Vector((q.x * 0.35, 1.0, 0)).normalized() if q.y > 0.1 else rad(q)  # noqa: E731  the calf of the kicked-back leg
+    fit(sk, ("LeftLowerLeg",), back, 0.34, 0.075, ("run", "run2"))
     skirts = [sk, mirror(sk)]
+    boots = boots_gloves(body)
+    gloves = {p.name: p for p in boots if p.name.startswith("glove_")}
     capes = [cape()] if not cape_cfg()["halves"] else [cape(1.0), cape(-1.0)]
     fr = K.pose_frames(body, (), ("rest", "walk", "run", "run2"))
     for cp in capes:
         for sd, sx in (("Left", 1.0), ("Right", -1.0)):
             if cp.name.endswith(FLIP[sd]):
                 continue
-            print("  cape off the sleeve:", Q.clear_sleeve(cp, al["sleeve_" + sd], fr, sx, cape_w), Q.clear_sleeve(cp, al["cuff_" + sd], fr, sx, cape_w))
+            print("  cape off the sleeve:", Q.clear_sleeve(cp, al["sleeve_" + sd], fr, sx, cape_w, margin=0.045, reach=0.24),
+                  Q.clear_sleeve(cp, al["cuff_" + sd], fr, sx, cape_w, Vector((0.80, -0.15, 0.20)), margin=0.075, reach=0.40, z_min=-0.6),
+                  Q.clear_sleeve(cp, gloves["glove_" + sd], fr, sx, cape_w, Vector((0.80, -0.15, 0.0)), margin=0.070, reach=0.40, z_min=-0.9))
         cp.measure()
     mark_cape(capes[0])
-    pcs = base + ct + skirts + capes + big_collar() + ornaments(torso_w) + boots_gloves(body)
+    pcs = base + ct + skirts + capes + big_collar() + ornaments() + cape_points(capes[0]) + boots
     for p in pcs:
         p.measure()
         if p.double and callable(p.weights) and not p.double.get("rim_only"):
@@ -1128,7 +1175,7 @@ def paint(pcs, density, mask=True):
     return albedo, height, np.clip((res[1] / np.maximum(res[0], 0.02) - 1.0) / (0x66 / 0x3A - 1.0), 0, 1)
 
 
-BIG = ("coat_torso", "sleeve_", "cuff_", "plastron", "collar", "cape", "skirt_", "trousers_", "sash", "stand_collar", "glove_", "boot_shaft", "epaulette", "fringe", "key", "brooch_bat")
+BIG = ("coat_torso", "sleeve_", "cuff_", "plastron", "collar", "cape", "skirt_", "trousers_", "sash", "stand_collar", "glove_", "boot_shaft", "epaulette", "moon", "fringe", "key", "brooch_bat")
 
 
 def check_layers(body, objs):
@@ -1136,7 +1183,7 @@ def check_layers(body, objs):
     sewn or pinned together on purpose are left out)."""
     sewn = ({"coat", "sleeve"}, {"coat", "stand"}, {"coat", "plastron"}, {"coat", "skirt"}, {"coat", "collar"}, {"coat", "sash"}, {"cape", "collar"}, {"plastron", "stand"},
             {"plastron", "sash"}, {"plastron", "skirt"}, {"skirt", "sash"}, {"cuff", "sleeve"}, {"cuff", "glove"}, {"sleeve", "glove"}, {"boot", "trousers"}, {"collar", "stand"},
-            {"epaulette", "sleeve"}, {"epaulette", "fringe"}, {"epaulette", "coat"}, {"fringe", "sleeve"}, {"plastron", "brooch"})
+            {"epaulette", "sleeve"}, {"epaulette", "fringe"}, {"epaulette", "moon"}, {"epaulette", "coat"}, {"fringe", "sleeve"}, {"plastron", "brooch"})
 
     def fam(n):
         return n.split("_")[0]

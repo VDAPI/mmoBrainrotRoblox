@@ -121,6 +121,18 @@ def main():
                 if k:
                     n[nm] = n.get(nm, 0) + k
         print(f"  {style}: {n or 'none'}")
+    # the head turned 40 degrees each way: what of the hair above the collar's seam (z 1.95) reaches the collar
+    ct = trees[next(n for n in trees if n.startswith("L4"))]
+    for style, parts in sorted(hair.items()):
+        n = {}
+        for deg in (0, 40, -40):
+            rot = Matrix.Rotation(math.radians(deg), 3, "Z")
+            for vs, fs, _ in parts:
+                v2 = [rot @ v for v in vs]
+                top = [f for f in fs if min(v2[k].z for k in f) > 1.95]
+                if top:
+                    n[deg] = n.get(deg, 0) + len({i for i, _ in BVHTree.FromPolygons(v2, top).overlap(ct)})
+        print(f"  turned {style}: {n}")
     shapes = {}
     mats = {r: mat("hair_" + r, c, 0.55) for r, c in HAIR.items()}
     for style, _ in SHOWN:
