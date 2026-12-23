@@ -2283,8 +2283,8 @@ local function vfxLook(text: string?): (Color3, string)
 end
 
 -- Plays one piece of AnimLab.VFX_PIECES at the floor point `at`, struck from `from`; false when it needs a model and
--- there is none (sparkle, aura, glow, weaponTrail, falcon without the stage). `model` is the target, `caster` the one
--- who glows, swings or keeps the falcon (default: `model`).
+-- there is none (sparkle, aura, weaponTrail, falcon without the stage). `model` is the target, `caster` the one
+-- who swings or keeps the falcon (default: `model`).
 local function playPiece(
 	name: string,
 	at: Vector3,
@@ -2336,14 +2336,12 @@ local function playPiece(
 		else
 			Library.aura(model, color, 2)
 		end
-	elseif name == "glow" or name == "weaponTrail" or name == "falcon" then
+	elseif name == "weaponTrail" or name == "falcon" then
 		local who = caster or model
 		if not who then
 			return false
 		end
-		if name == "glow" then
-			Library.glow(who, "both", color, 1.5)
-		elseif name == "weaponTrail" then
+		if name == "weaponTrail" then
 			-- the streak on the held weapon (a sword when it holds none) over a swing of the whole model and back
 			if not who:FindFirstChild(WEAPON_NAME) then
 				giveWeapon(who, "sword1h", color)
@@ -2382,26 +2380,8 @@ local function playPiece(
 		Library.meteor(at, 6, 0.6, color)
 	elseif string.sub(name, 1, 10) == "lingering:" then
 		Library.lingering(at, 4, string.sub(name, 11), color, 2)
-	elseif name == "shieldArc" then
-		local look = Vector3.new(at.X, from.Y, at.Z)
-		Library.shieldArc(
-			CFrame.lookAt(from, if (look - from).Magnitude > 0.1 then look else from - Vector3.zAxis),
-			6,
-			color
-		)
-	elseif name == "wings" then
-		local who = model or caster
-		if not who then
-			return false
-		end
-		Library.wings(who, color, 1.5)
 	elseif name == "snare" then
 		Library.snare(at, color, 2)
-	elseif name == "stormCloud" then
-		Library.stormCloud(at, 6, color, 2)
-		Clock.after(0.6, function()
-			Library.lightning(at + Vector3.new(0, Config.Vfx.cloudHeight, 0), at, color, 0.5)
-		end)
 	end
 	return true
 end

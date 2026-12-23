@@ -13,8 +13,8 @@ local pieces: { [string]: Fx.Piece } = {}
 
 local rng = SgKit.rng
 
-local R = 1.9 -- the ball
-local HIP = 2.7 -- its middle over the ground: it walks on its legs
+local R = 1.75 -- the ball
+local HIP = 3 -- its middle over the ground: it walks on its legs
 
 -- A broken line a -> b of straight pieces, thrown to one side and the other by `jag`; `wide` at a, `thin` at b.
 local function zigzag(
@@ -68,6 +68,7 @@ type Roll = {
 	off: Vector3,
 	first: Vector3,
 	gone: boolean,
+	step: number, -- the wave whose legs stand
 }
 local rolls: { [any]: Roll } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -117,6 +118,7 @@ local function rollOf(ctx: Fx.Ctx): Roll?
 		off = Vector3.zero,
 		first = g,
 		gone = false,
+		step = 1,
 	}
 	rolls[key] = roll
 	SgKit.over((waves - 1) * interval + 0.05, function(_u: number, t: number): boolean?
@@ -150,9 +152,9 @@ local function leg(hip: () -> Vector3?, foot: Vector3, out: Vector3, seconds: nu
 			width = width,
 			width1 = width1,
 			seconds = seconds,
-			hold = 0.7,
-			brightness = 1.2,
-			emission = 0.7,
+			hold = 0.9,
+			brightness = 1.3,
+			emission = 0.75,
 			follow = function(): (Vector3?, Vector3?)
 				local h = hip()
 				if not h then
@@ -257,34 +259,29 @@ pieces.ballLightning_ball = function(ctx: Fx.Ctx)
 	})
 	-- dark inside
 	Fx.stream(ctx, centre, "smoke", c.SMOKE:Lerp(c.ARC_DEEP, 0.4), 46, all, {
-		speed = { 0, 0.3 },
-		area = Vector3.one * 0.6,
+		speed = { 0, 0.2 },
+		area = Vector3.one * 0.3,
 		life = { 0.2, 0.3 },
-		size = { R * 1.9, R * 1.7 },
+		size = { R * 1.75, R * 1.65 },
 		alphaSeq = ns(0, 0.2, 0.3, 0, 0.6, 0.1, 1, 1),
 		rot = { 0, 360 },
 		locked = true,
 		emission = 0,
+		zOffset = 2,
 	})
-	-- the cracked bright shell
-	SgKit.standDisc(
-		function(): Vector3?
-			local p = middle()
-			local camera = workspace.CurrentCamera
-			-- on the near side of the ball, over its dark inside
-			return if p and camera then p + (camera.CFrame.Position - p).Unit * R * 0.9 else p
-		end,
-		"cracks",
-		R * 1.25,
-		c.STORM_VIOLET,
-		{
-			seconds = all,
-			alpha = 0,
-			turn = function(t: number): number
-				return math.floor(t / 0.09) * 73 -- it never turns, it jumps
-			end,
-		}
-	)
+	-- the bright cracked shell round it, breaking out from behind the dark: the cracks never turn, they jump
+	SgKit.standDisc(middle, "ring", R, c.STORM_WHITE, { seconds = all, alpha = 0, edge = true, hold = 0.98 })
+	Fx.stream(ctx, centre, "cracks", c.STORM_WHITE, if ctx.simple then 60 else 26, all, {
+		speed = { 0, 0 },
+		life = { 0.08, 0.1 },
+		size = { R * 3.3, R * 3.5 },
+		alpha = { 0, 0.2 },
+		rot = { 0, 360 },
+		locked = true,
+		emission = 0.9,
+		brightness = 1.2,
+		zOffset = 0.5,
+	})
 	Fx.stream(ctx, centre, "spark", c.STORM_WHITE:Lerp(c.STORM_VIOLET, 0.5), 60, all, {
 		shape = "sphere",
 		surface = true,
@@ -309,9 +306,12 @@ pieces.ballLightning_step = function(ctx: Fx.Ctx)
 	local waves, interval = times(ctx)
 	local r = math.clamp(ctx.radius, 2, 8)
 	local g = SgKit.ground(at)
-	local seconds = if ctx.wave >= waves then 0.08 else interval * 0.96
+	-- they stand until the next three are set down: the ball is never without legs
+	local step = ctx.wave
+	roll.step = step
+	local seconds = if step >= waves then 0.12 else interval * 1.5
 	local function hip(): Vector3?
-		return if roll.gone then nil else roll.at + UP * HIP
+		return if roll.gone or roll.step ~= step then nil else roll.at + UP * HIP
 	end
 	-- three legs set down on the true edge, ahead and to the sides; the sides change with every step
 	local mirror = if ctx.wave % 2 == 0 then -1 else 1
@@ -322,7 +322,10 @@ pieces.ballLightning_step = function(ctx: Fx.Ctx)
 		end
 		local out = frame:VectorToWorldSpace(Fx.polar(deg * mirror + rng:NextNumber(-10, 10), 1))
 		local foot = SgKit.ground(g + out * r + UP * 3) + UP * 0.15
-		leg(hip, foot, out, seconds, if i == 1 then c.STORM_WHITE else c.STORM_VIOLET)
+		-- (a frame later: the old legs are gone by then)
+		SgKit.after(if step > 1 then 0.02 else 0, function()
+			leg(hip, foot, out, seconds, if i == 1 then c.STORM_WHITE else c.STORM_VIOLET)
+		end)
 		-- the footprint glows on
 		Fx.spray(ctx, foot + UP * 0.2, "glow", c.STORM_VIOLET, 1, {
 			speed = { 0, 0 },
@@ -387,7 +390,13 @@ pieces.ballLightning_burst = function(ctx: Fx.Ctx)
 	end
 	local r = math.clamp(ctx.radius, 2, 8)
 	local p = g + UP * HIP
-	-- it shrinks in on itself
+	-- it shrinks in on itself: the shell, the dark, and everything round it
+	SgKit.standDisc(p, "ring", 0.5, c.STORM_WHITE, { seconds = 0.1, from = R / 0.5, grow = 1, alpha = 0, hold = 1 })
+	Fx.pop(ctx, p, "smoke", c.SMOKE:Lerp(c.ARC_DEEP, 0.4), R * 2, 0.1, {
+		sizeSeq = ns(0, R * 2, 1, 0.5),
+		alphaSeq = ns(0, 0, 1, 0),
+		emission = 0,
+	})
 	Fx.spray(ctx, p, "spark", c.STORM_WHITE, 26, {
 		shape = "sphere",
 		surface = true,
@@ -400,28 +409,30 @@ pieces.ballLightning_burst = function(ctx: Fx.Ctx)
 		squash = -0.4,
 	})
 	SgKit.after(0.1, function()
-		-- all its legs at once, up and out
+		-- six legs at once, flung over and down on the true edge
 		local turn = rng:NextNumber(0, math.pi)
-		local n = if ctx.simple then 3 else 4
+		local n = if ctx.simple then 4 else 6
 		for i = 1, n do
 			local a = turn + i / n * math.pi * 2
 			local out = V(math.cos(a), 0, math.sin(a))
-			leg(
-				function()
-					return p
-				end,
-				SgKit.ground(g + out * r * 1.1 + UP * 3) + UP * 0.1,
-				out,
-				0.24,
-				if i % 2 == 0 then c.STORM_WHITE else c.STORM_VIOLET
-			)
+			local foot = SgKit.ground(g + out * r + UP * 3) + UP * 0.1
+			local over = SgKit.curve({ p, p + out * r * 0.45 + UP * 1.8, p + out * r * 0.85 + UP * 0.6, foot })
+			SgKit.beam(p, foot, "beamLightning", if i % 2 == 0 then c.STORM_WHITE else c.STORM_VIOLET, {
+				width = 3.2,
+				width1 = 2,
+				seconds = 0.3,
+				hold = 0.7,
+				brightness = 1.4,
+				emission = 0.85,
+				path = { fn = over, u0 = 0, u1 = 1, grow = 0.03 },
+			})
 		end
 		SgKit.disc(
 			g,
 			"cracks",
-			r * 1.15,
+			math.max(4, r),
 			c.STORM_VIOLET,
-			{ seconds = 1.2, from = 0.5, grow = 0.05, fadeIn = 0.02, alpha = 0.1 }
+			{ seconds = 1.1, from = 0.5, grow = 0.05, fadeIn = 0.02, alpha = 0 }
 		)
 		Fx.pop(ctx, p, "hitStar", c.STORM_WHITE, 8, 0.08)
 		Fx.sparks(ctx, p, c.STORM_VIOLET, 36, 44, { size = { 2.2, 0.4 }, life = { 0.35, 0.7 } })

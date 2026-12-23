@@ -15,7 +15,8 @@ local Rng = require("../Rng")
 export type Shape = "box" | "wedge" | "cyl" | "ball" | "corner"
 -- shell: always built (server, collision, far silhouette); detail: built by the client near the camera;
 -- fine: small ornaments built only very close (flowers, iron studs, moss, window bars).
-export type Lod = "shell" | "detail" | "fine"
+-- near (2026-12-23, miasto-plynnosc): only kit slots of the city (TownGen.all, Data/Kit.NEAR), built between the two.
+export type Lod = "shell" | "detail" | "near" | "fine"
 
 export type Piece = {
 	s: Shape,
@@ -30,6 +31,7 @@ export type Piece = {
 	t: number?, -- Transparency
 	tag: string?, -- client behaviour: "window", "smoke", "lamp", "flag", "wheel", "sail", "fire", "water"
 	fxColor: string?, -- S45: colour of the flame / glow of a "fire", "candle" or "lamp" piece (part attribute FxColor)
+	shadow: boolean?, -- false = casts no shadow (a low ridge lying on another piece)
 	k: number?, -- W02: index of the kit slot (Blueprint.kits) this piece belongs to
 }
 
@@ -75,6 +77,7 @@ export type Options = {
 	tag: string?,
 	jitter: number?, -- colour jitter override (0..1), default 0.05
 	fxColor: string?, -- S45: flame / glow colour of a "fire", "candle" or "lamp" piece
+	shadow: boolean?, -- false = casts no shadow
 }
 
 type Mat3 = { number }
@@ -208,6 +211,7 @@ function Blueprint.add(
 		t = o.t,
 		tag = o.tag,
 		fxColor = o.fxColor,
+		shadow = o.shadow,
 		k = self.slot,
 	}
 	table.insert(self.pieces, piece)

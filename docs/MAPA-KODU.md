@@ -20,7 +20,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 | `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
 | `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |
 | `src/client/UI/Screens/` | | okna i HUD (`Hud/`, `WorldMap/`, `BlacksmithWindow/`, `SkillsWindow/`, `PremiumShop/`…) |
-| `src/client/Vfx/` | | efekty: `Library` (klocki), `Sg*` (podpisy umiejętności klas), `Lm*`/`WkFx` (starsze klocki, dalej używane przez aury statusów), `GroundTelegraph`, `HazardFx` |
+| `src/client/Vfx/` | | efekty: `Library` (klocki), `SkillFx/<id>` (własne efekty każdej umiejętności, dane `Data/SkillFx/<id>`), `SgKit`/`LmKit`/`SkillFxKit` (narzędzia), `SgExtra` (efekty przełomów), `WkFx` (pętle aur, krytyk), `GroundTelegraph`, `HazardFx` |
 | `src/client/Anim/` | | rigi i klipy kości: gracz (`BipedRig`), potwory (`QuadRig`, `FlyerRig`, `RigidRig`), NPC, pety, podglądy |
 
 ### Gdzie szukać systemu (serwer → klient → dane)
@@ -84,7 +84,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 ## Narzędzia (`tools/`)
 - **W użyciu przez CI / testy**: `balance_report.luau`, `balance_reasons.luau`, `quest_budget.luau` + `QuestBudgetGen`,
   `wiki_keys_diff.luau`, `wikidump.luau` + `WikiData/`, `WikiMaps/`, `WikiLooks.luau`, `lookdump.luau`,
-  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `fontcmap.luau`, `town_lamps.luau`,
+  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `TownCells.luau` + `town_perf.luau` (miasto), `fontcmap.luau`, `town_lamps.luau`,
   `arrivals.luau`, `contracts_gen.luau`, `shop_report.luau`.
 - **Grafika i modele** (Python/Blender, na PC właściciela; biblioteka grafik `D:\Dev\Graphics`, zmienna
   `VAELTHORN_GRAPHICS`): `icons/` (atlasy, `braki.luau` = brakujące grafiki), `layered/` (stroje warstwowe),

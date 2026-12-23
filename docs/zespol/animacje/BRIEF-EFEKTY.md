@@ -86,3 +86,11 @@ Właściciel chce „wow, nie takie proste”; jego typowa uwaga to „wciąż s
 
 ## Raport (krótko, na każdą umiejętność)
 `<id>`: obraz jednym zdaniem · koszt zmierzony (E/W/Ś/O) · klatki (ścieżki) · co inaczej niż w E00 i dlaczego · co sprawdzić w Studio · braki w klockach.
+
+## Dopiski po fali 3
+- `Fx.stream` za skaczącym punktem sypie cząstki po całej linii: punkt ma biec, nie skakać.
+- Suma kosztów kawałków `impact` mieści się w `perCast` także wtedy, gdy grają po sobie.
+- Osłona lub wzmocnienie, które samo pokazuje cały czas działania, idzie do `StatusAuras.own` (wpis robi integrator, podaj go w raporcie).
+- Wspólny efekt dodatkowego zdarzenia (`lightningBurst` i podobne) wyłącza pusta lista w `extras`.
+- Wzory siły: `lastBastion`, `advanceOrder`, `shieldWall`, `hammerOfHeaven`, `radiance`, `execute` (prawdziwy, duży kształt).
+- Pioruny tylko przez `Vfx/SkillBolt` (`stroke`, `shard`). Gładki sierp nie udaje płomienia ani wody: poszarpany brzeg daje tekstura `shadowBody` na wiązce.

@@ -102,7 +102,6 @@ AnimLab.VFX_PIECES = {
 	"rune",
 	"sparkle",
 	"aura",
-	"glow",
 	"weaponTrail",
 	"falcon",
 	"beam",
@@ -111,10 +110,7 @@ AnimLab.VFX_PIECES = {
 	"lingering:burn",
 	"lingering:frost",
 	"lingering:poison",
-	"shieldArc", -- S114
-	"wings", -- S114
 	"snare", -- S115
-	"stormCloud", -- S115
 }
 -- `vfx` sub-commands that are not a piece.
 AnimLab.VFX_TOOLS = { "all", "tex", "stats" }

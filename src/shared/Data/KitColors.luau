@@ -3,6 +3,27 @@
 -- mesh of the Blender kit models (Data/Kit); Util/KitAssets paints a template by it. Do not edit by hand.
 
 return table.freeze({
+	city_alchemy_cauldron_01 = table.freeze({ -- gospodarstwo v3_kociol.glb
+		gos_kociol_ciecz = "#2E6046",
+		gos_kociol_drewno = "#3A2A1F",
+		gos_kociol_kamien = "#827C72",
+		gos_kociol_kamien_ciemny = "#4F4A45",
+		gos_kociol_mosiadz = "#8E6B38",
+		gos_kociol_szklo = "#5F8F9A",
+		gos_kociol_zar = "#FF7A2E",
+		gos_kociol_zeliwo = "#2B2A2E",
+	}),
+	city_barn_01 = table.freeze({ -- gospodarstwo v3_stodola.glb
+		gos_stodola_belki = "#33261C",
+		gos_stodola_deski = "#71604C",
+		gos_stodola_deski_ciemne = "#4D3E30",
+		gos_stodola_kamien = "#827C72",
+		gos_stodola_kamien_ciemny = "#4F4A45",
+		gos_stodola_okna = "#FFB35C",
+		gos_stodola_siano = "#857040",
+		gos_stodola_strzecha = "#8A7350",
+		gos_stodola_strzecha_kalenica = "#574A37",
+	}),
 	city_bridge_castle_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_castle_01_cloth = "#1E2A44",
 		city_bridge_castle_01_gold = "#C9A050",
@@ -108,6 +129,34 @@ return table.freeze({
 	city_bush_02 = table.freeze({ -- drzewa-miejskie v3_krzak_b.glb
 		drz_krzak_b_krzak_kwitnacy = "#48653A",
 		drz_krzak_b_kwiaty = "#98727D",
+	}),
+	city_cliff_a_01 = table.freeze({ -- skala-zamkowa v3_a.glb
+		skz_ciemna = "#46423D",
+		skz_dolna = "#615D56",
+		skz_jasna = "#8C867D",
+		skz_mech = "#3B5B33",
+		skz_srednia = "#757068",
+	}),
+	city_cliff_b_01 = table.freeze({ -- skala-zamkowa v3_b.glb
+		skz_dolna = "#615D56",
+		skz_jasna = "#8C867D",
+		skz_korzen = "#392F28",
+		skz_mech = "#3B5B33",
+		skz_srednia = "#757068",
+	}),
+	city_cliff_c_01 = table.freeze({ -- skala-zamkowa v3_c.glb
+		skz_ciemna = "#46423D",
+		skz_dolna = "#615D56",
+		skz_jasna = "#8C867D",
+		skz_mech = "#3B5B33",
+		skz_srednia = "#757068",
+	}),
+	city_cliff_post_01 = table.freeze({ -- skala-zamkowa v3_naroznik.glb
+		skz_ciemna = "#46423D",
+		skz_dolna = "#615D56",
+		skz_jasna = "#8C867D",
+		skz_mech = "#3B5B33",
+		skz_srednia = "#757068",
 	}),
 	city_corner_01 = table.freeze({ -- dom-patrycjusza v3.glb
 		nar_belki = "#3B2A1F",
@@ -321,6 +370,16 @@ return table.freeze({
 		woz_zelazo = "#2C2D33",
 		woz_ziemia = "#5F5242",
 		woz_ziemia_ciemna = "#4A3F33",
+	}),
+	city_forgewheel_01 = table.freeze({ -- gospodarstwo v3_kolo.glb
+		gos_kolo_belki = "#33261C",
+		gos_kolo_drewno_mokre = "#5A4838",
+		gos_kolo_zelazo = "#1E1E22",
+		gos_podpora_belki = "#33261C",
+		gos_podpora_drewno_mokre = "#5A4838",
+		gos_podpora_kamien = "#827C72",
+		gos_podpora_woda = "#4E9096",
+		gos_podpora_zelazo = "#1E1E22",
 	}),
 	city_garden_appletree_01 = table.freeze({ -- ogrody v5_drzewko.glb
 		ogr_drzewko_brud = "#2E251D",
@@ -668,6 +727,12 @@ return table.freeze({
 		cme_posag = "#4C525B",
 		cme_posag2 = "#5F666F",
 	}),
+	city_herbbed_01 = table.freeze({ -- ogrody-zamkowe v3_rabata.glb
+		ozk_rabata_kamien_ciemny = "#706C65",
+		ozk_rabata_lawenda = "#6E6390",
+		ozk_rabata_szalwia_ciemna = "#66735A",
+		ozk_rabata_ziola_ciemne = "#3E4A2C",
+	}),
 	city_market_applebasket_01 = table.freeze({ -- stragany v03_b.glb
 		apples_drewno_jasne = "#6A5240",
 		apples_gruszki = "#D9B44A",
@@ -974,6 +1039,13 @@ return table.freeze({
 		opo_k_light = "#8E8B85",
 		opo_k_mid = "#817E79",
 		opo_mech_c = "#36522E",
+	}),
+	city_stag_01 = table.freeze({ -- ogrody-zamkowe v3_posag.glb
+		ozk_posag_braz = "#5E5138",
+		ozk_posag_kamien = "#86827A",
+		ozk_posag_kamien_brud = "#57534D",
+		ozk_posag_mech = "#4A5E34",
+		ozk_posag_patyna = "#54705F",
 	}),
 	city_stairs_healer_01 = table.freeze({ -- zejscia v3_schody.glb
 		zej_fuga = "#3F3D3A",
@@ -1366,6 +1438,23 @@ return table.freeze({
 		metal = "#1E1E22",
 		szklo = "#FFB35C",
 	}),
+	city_sundial_01 = table.freeze({ -- ogrody-zamkowe v3_zegar.glb
+		ozk_zegar_kamien = "#86827A",
+		ozk_zegar_kamien_brud = "#57534D",
+		ozk_zegar_mech = "#4A5E34",
+		ozk_zegar_mosiadz = "#8F7844",
+		ozk_zegar_mosiadz_ciemny = "#4A3B22",
+	}),
+	city_topiary_cone_01 = table.freeze({ -- ogrody-zamkowe v3_krzew_b.glb
+		ozk_krzew_b_kamien = "#86827A",
+		ozk_krzew_b_lisc_ciemny = "#34482F",
+		ozk_krzew_b_lisc_jasny = "#567148",
+	}),
+	city_topiary_double_01 = table.freeze({ -- ogrody-zamkowe v3_krzew_a.glb
+		ozk_krzew_a_kamien = "#86827A",
+		ozk_krzew_a_kora = "#4B3A35",
+		ozk_krzew_a_lisc = "#4A633F",
+	}),
 	city_tower_02 = table.freeze({ -- mur-brama v01_c_baszta.glb
 		c_baszta_dach = "#343B47",
 		c_baszta_deski = "#2E2017",
@@ -1508,6 +1597,12 @@ return table.freeze({
 		drz_wierzba_wierzba_ciemna = "#3B4E2E",
 		drz_wierzba_wierzba_jasna = "#879352",
 		drz_wierzba_wierzba_srednia = "#62763F",
+	}),
+	city_vinerow_01 = table.freeze({ -- ogrody-zamkowe v3_winorosl.glb
+		ozk_winorosl_grona = "#4A3A5A",
+		ozk_winorosl_lisc = "#4A633F",
+		ozk_winorosl_lisc_ciemny = "#34482F",
+		ozk_winorosl_tyczki = "#5A4838",
 	}),
 	city_wall_02 = table.freeze({ -- mur-brama v01_a_odcinek.glb
 		a_mur_dach = "#343B47",

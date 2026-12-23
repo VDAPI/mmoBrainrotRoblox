@@ -14,6 +14,7 @@ local ns = Fx.ns
 local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
+local LEAF = Color3.new(c.LEAF.R * 0.7, c.LEAF.G * 0.7, c.LEAF.B * 0.7) -- a leaf in the shade: the plain one glows at night
 
 local ROPE = Color3.fromHex("#D9B273")
 local ROPE_DEEP = Color3.fromHex("#96703E")
@@ -146,7 +147,7 @@ pieces.huntersSnare_lasso = function(ctx: Fx.Ctx)
 			accel = V(0, -8, 0),
 		}
 	)
-	Fx.stream(ctx, hand, "leafOne", c.LEAF, 40, 0.2, {
+	Fx.stream(ctx, hand, "leafOne", LEAF, 40, 0.2, {
 		speed = { 2, 6 },
 		drag = 2,
 		life = { 0.4, 0.7 },
@@ -391,7 +392,7 @@ pieces.huntersSnare_sapling = function(ctx: Fx.Ctx)
 			return CFrame.new(tip())
 		end,
 		"leafOne",
-		c.LEAF,
+		LEAF,
 		170,
 		0.55,
 		{
@@ -443,7 +444,7 @@ pieces.huntersSnare_fray = function(ctx: Fx.Ctx)
 		Fx.sparks(ctx, g + UP * 2.2, AMBER, 34, 55, { spread = 180, size = { 1.2, 0.2 }, life = { 0.3, 0.6 } })
 	end)
 	SgKit.after(0.35, function()
-		Fx.spray(ctx, g + UP * 7, "leafOne", c.LEAF, 16, {
+		Fx.spray(ctx, g + UP * 7, "leafOne", LEAF, 16, {
 			area = V(9, 2, 9),
 			dir = -UP,
 			spread = 30,

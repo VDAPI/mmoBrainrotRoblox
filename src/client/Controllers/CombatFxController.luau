@@ -1112,7 +1112,6 @@ local function holyFlash(target: Model)
 	destroyLater(ball, 0.3)
 end
 
-local HOLY = { holystaff = true, scepter = true }
 local DUST_TINT = Color3.fromHex(HitFx.smashTint) -- S113: the smoke of a smash
 
 -- S111: the entity id of a model (the per-source cooldown of its sounds), else its name.
@@ -1225,7 +1224,7 @@ local function attackFx(
 				WkFx.chips(centre(target), if weaponType == "hammer2h" then 4 else 2)
 			end
 		end
-		if weaponType and HOLY[weaponType] then
+		if weaponType == "holystaff" or weaponType == "scepter" then
 			holyFlash(target)
 			-- walka-wk: a small ring of light facing the Cleric
 			WkFx.holyTap(centre(target), centre(attacker), lowQuality())
@@ -1347,7 +1346,6 @@ local TELE_GROUP = 0.1 -- seconds: telegraphs of one caster and attack within th
 local BOSS_DEATH_SHAKE = 0.5 -- the camera shake when a boss dies (E7)
 local METEOR_FALL = 0.45 -- seconds a boss meteor falls (it lands at the hit)
 local BOLT_FLIGHT = 0.25 -- seconds a boss bolt flies from the hand (it arrives at the hit)
-local ICE = Color3.fromHex("#BDE9FF")
 
 -- The last start of each caster's attack (sound and pose once per attack).
 local teleGroups: { [string]: number } = {}
@@ -1505,7 +1503,7 @@ local function scheduleBossImpact(
 	local r = tonumber(event.r) or 8
 	if motion.impact == "meteor" then
 		local fall = math.min(METEOR_FALL, windup)
-		local tint = if event.el == "ice" then ICE else color
+		local tint = if event.el == "ice" then Color3.fromHex("#BDE9FF") else color
 		Clock.after(windup - fall, function()
 			if casterGone(caster) then
 				return
@@ -1799,15 +1797,6 @@ local function announceCast(
 	SfxController.Ui("ui.boss.danger")
 end
 
--- bossy.efekty: the boss's own effect of this event (Data/BossMotions `fx` / `events`, drawn by Vfx/BossFx), its shake,
--- and the key its wind runs under until the blow or the cancel.
-local function ownFx(event: { [string]: any }, bossId: string?): (string?, number)
-	if bossId and type(event.a) == "string" and typeof(event.cf) == "CFrame" then
-		return BossMotions.fx(bossId, event.a)
-	end
-	return nil, 0
-end
-
 -- One "tele" event (or an AnimLab preview): the ground telegraph, the warning, the blow's sound, effect and shake.
 local function telegraph(event: { [string]: any }, caster: Model?)
 	local area = event.cf
@@ -1850,7 +1839,7 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 				{ mechanic = mechanic },
 				area.Position
 			)
-			local spell = ownFx(event, bossId)
+			local spell = BossFx.of(event, bossId)
 			if spell then
 				BossFx.wind(spell, groupKey(event), BossFx.ctx(event, seconds, caster, farOrLow(area.Position)))
 			end
@@ -1912,7 +1901,7 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	if first then
 		warnSound(event, area)
 	end
-	local fxName, fxShake = ownFx(event, bossId)
+	local fxName, fxShake = BossFx.of(event, bossId)
 	if fxName and first then
 		BossFx.wind(fxName, groupKey(event), BossFx.ctx(event, windup, caster, simpleFx))
 	end
@@ -2097,7 +2086,7 @@ local function channelBlow(event: { [string]: any })
 	end
 	local motion, bossId = attackInfo(event, caster)
 	-- bossy.efekty: the fury too (it is no attack of Data/Bosses, so it showed nothing before)
-	local fxName, fxShake = ownFx(event, bossId)
+	local fxName, fxShake = BossFx.of(event, bossId)
 	if not motion and not fxName then
 		return
 	end

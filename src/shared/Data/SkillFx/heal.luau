@@ -16,11 +16,11 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		heal_scoop = spec("body", "cast", { 2, 0, 0, 0 }), -- a cup of light in the left palm, drops falling back from it
-		heal_glow = spec("core", "impact", { 1, 0, 1, 0 }), -- the healed one lights up from inside at the heal's own moment
-		heal_pour = spec("body", "impact", { 2, 2, 0, 0 }), -- the stream from the palm over his head, drops along it
-		heal_mantle = spec("body", "impact", { 1, 4, 0, 1 }), -- it runs down him in four strands and splashes at his feet
-		heal_motes = spec("trail", "impact", { 1, 0, 0, 0 }), -- a few motes rising
+		heal_scoop = spec("body", "cast", { 3, 0, 0, 0 }), -- a bowl of light in the left palm, leaves of light drawn to it, drops falling back
+		heal_glow = spec("core", "impact", { 2, 0, 1, 0 }), -- the healed one lights up whole at the heal's own moment
+		heal_pour = spec("body", "impact", { 2, 1, 0, 0 }), -- the stream from the palm over his head, drops along it
+		heal_mantle = spec("body", "impact", { 1, 6, 0, 2 }), -- it winds down him in six ribbons and opens round his feet, a flower of light
+		heal_motes = spec("trail", "impact", { 2, 0, 0, 0 }), -- leaves of light floating up round him
 	},
 }
 

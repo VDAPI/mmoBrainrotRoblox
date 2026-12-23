@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
+local Config = require(ReplicatedStorage.Shared.Config)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local ModelFrame = require(ReplicatedStorage.Shared.Logic.ModelFrame)
@@ -276,45 +277,64 @@ end
 
 -- 2026-12-16 (the arena): the statues of a model, cloned from one Blender model per class (Assets.Kit.city), each
 -- scaled to its spot's figure height and turned about its feet. A class whose model is missing is left out.
-local function statues(geo: Town.TownModelGeo, frame: CFrame, parent: Instance): number
+local function statue(geo: Town.TownModelGeo, i: number, frame: CFrame, parent: Instance): Model?
 	local kinds, spots = geo.statueModels, geo.statues
-	if not kinds or not spots then
-		return 0
+	local spot = spots and spots[i]
+	local kind = kinds and spot and kinds[spot.class]
+	if not spot or not kind then
+		return nil
 	end
-	local placed = 0
-	for i, spot in spots do
-		local kind = kinds[spot.class]
-		if not kind then
-			continue
-		end
-		-- 2026-12-16 Studio check: `if kind then KitAssets.model(..) else nil, 0` kept only the first value, so the
-		-- height was always 0 and no statue stood
-		local template, height = KitAssets.model(kind.model)
-		if not template or height <= 0 then
-			continue
-		end
-		local s = spot.height / kind.built
-		-- the template's pivot is its box's bottom centre: from the feet by `centre` (scaled, turned with the statue)
-		local r = math.rad(spot.rot)
-		local cx, cy = kind.centre[1] * s, kind.centre[2] * s
-		local at = {
-			spot.p[1] + cx * math.cos(r) - cy * math.sin(r),
-			spot.p[2] + cx * math.sin(r) + cy * math.cos(r),
-			spot.p[3] + kind.centre[3] * s,
-		}
-		local statue = KitAssets.place({
-			template = template,
-			-- no half turn: Import 3D keeps the GLB's facing (as for the buildings, placeGeo)
-			cframe = frame * CFrame.new(pos(at)) * CFrame.Angles(0, r, 0),
-			scale = s * kind.height / height,
-			extent = height,
-			persistent = true,
-		}, parent)
-		statue.Name = `Statue{i}_{spot.class}`
-		paint(geo, statue, geo.statueColors)
-		placed += 1
+	-- 2026-12-16 Studio check: `if kind then KitAssets.model(..) else nil, 0` kept only the first value, so the
+	-- height was always 0 and no statue stood
+	local template, height = KitAssets.model(kind.model)
+	if not template or height <= 0 then
+		return nil
 	end
+	local s = spot.height / kind.built
+	-- the template's pivot is its box's bottom centre: from the feet by `centre` (scaled, turned with the statue)
+	local r = math.rad(spot.rot)
+	local cx, cy = kind.centre[1] * s, kind.centre[2] * s
+	local at = {
+		spot.p[1] + cx * math.cos(r) - cy * math.sin(r),
+		spot.p[2] + cx * math.sin(r) + cy * math.cos(r),
+		spot.p[3] + kind.centre[3] * s,
+	}
+	local placed = KitAssets.place({
+		template = template,
+		-- no half turn: Import 3D keeps the GLB's facing (as for the buildings, placeGeo)
+		cframe = frame * CFrame.new(pos(at)) * CFrame.Angles(0, r, 0),
+		scale = s * kind.height / height,
+		extent = height,
+		persistent = true,
+	}, parent)
+	placed.Name = `Statue{i}_{spot.class}`
+	paint(geo, placed, geo.statueColors)
 	return placed
+end
+
+-- 2026-12-23 (miasto-plynnosc): the statues of the city's whole models (the arena's 56 figures of 4 studs, some 2500
+-- triangles each, were streamed to every player at any distance): each with its map point and `make`, for the client
+-- to stand near the camera (TownDetailController). None while the building's model is not imported.
+function TownModels.statueSpots(origin: Vector3): { { x: number, z: number, make: (parent: Instance) -> Model? } }
+	local out = {}
+	for _, model in Town.models do
+		local geo = model.geo
+		if not geo.statues or not TownModels.present(geo.model) then
+			continue
+		end
+		local frame = frameOf(model, origin)
+		for i, spot in geo.statues do
+			local x, z = ModelFrame.point(model, spot.p[1], spot.p[2])
+			table.insert(out, {
+				x = x,
+				z = z,
+				make = function(parent: Instance): Model?
+					return statue(geo, i, frame, parent)
+				end,
+			})
+		end
+	end
+	return out
 end
 
 -- The name of a mesh without Import 3D's additions, or of the "<piece>_Node" Model that keeps it.
@@ -366,7 +386,15 @@ end
 
 -- 2026-12-16: one model of `geo` in `frame` (the map point of its Blender origin, its local -Z the front) into
 -- `parent`, with its lights, statues, interior zone and collision (a folder beside it). Nil when it is not imported.
-function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, parent: Instance): Model?
+-- `inCity` (2026-12-23, miasto-plynnosc): the statues are left to the clients (statueSpots), and a building lower than
+-- Config.Kit.persistentSize streams with its surroundings (512 studs) instead of standing on every client always.
+function TownModels.placeGeo(
+	id: string,
+	geo: Town.TownModelGeo,
+	frame: CFrame,
+	parent: Instance,
+	inCity: boolean?
+): Model?
 	if not TownModels.present(geo.model) then
 		return nil
 	end
@@ -384,12 +412,19 @@ function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, 
 		cframe = pivot,
 		scale = scale,
 		extent = height,
-		persistent = true,
+		persistent = not inCity or hi[3] - lo[3] >= Config.Kit.persistentSize,
 	}, parent)
 	placedModel.Name = `TownModel_{id}`
 	paint(geo, placedModel)
 	lights(geo, frame, placedModel, `TownModel_{id}`)
-	statues(geo, frame, placedModel)
+	if not inCity then
+		local spots = geo.statues
+		if spots then
+			for i in spots do
+				statue(geo, i, frame, placedModel)
+			end
+		end
+	end
 	dressWheel(id, geo, frame, placedModel)
 	local interior = geo.interior
 	if interior then
@@ -423,7 +458,7 @@ end
 function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolean }
 	local placed: { [string]: boolean } = {}
 	for _, model in Town.models do
-		if TownModels.placeGeo(model.id, model.geo, frameOf(model, origin), parent) then
+		if TownModels.placeGeo(model.id, model.geo, frameOf(model, origin), parent, true) then
 			placed[model.id] = true
 		end
 	end
@@ -503,7 +538,7 @@ function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]:
 		local place = ModelFrame.bridge(bridge)
 		local frame = CFrame.new(origin + Vector3.new(place.x, place.y, place.z))
 			* CFrame.Angles(0, math.rad(place.rot), 0)
-		local model = TownModels.placeGeo(bridge.id, geo, frame, parent)
+		local model = TownModels.placeGeo(bridge.id, geo, frame, parent, true)
 		if model then
 			model.Name = `TownBridge_{bridge.id}`
 			dressBridge(bridge.id, data, frame, model)

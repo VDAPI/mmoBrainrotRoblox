@@ -8541,6 +8541,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wtedy wyłączone. Przed ciosem unikalnym ubrany jest tylko brzeg strefy; telegraf i bezpieczny krąg zostają czyste.
 - 2026-12-23 bossy efekty: Szał (`a = "fury"`) ma pierwszy raz obraz, dźwięk ataku i wstrząs u każdego gracza w pobliżu.
 - 2026-12-23 bossy efekty: Budżet w `BossFx.LIMITS`, sprzątanie `BossFx.MAX_AFTER` = 3 s; pilnuje `tests/bossfx.spec.luau`.
+
+## 2026-12-23 miasto R22: skała zamkowa, ogrody, gospodarstwo (gałąź `r22-do-gry`, przed oceną)
+- Skała: 10 ścian `cliff` to 4 proste ciągi z 15 modułów (rozciąganie 0,94–1,10), narożnik na załamaniu i 6 końcach; kolizja to gładkie pudła
+  do lica skały. Do importu stoją dzisiejsze skały (`Structures.cliffs`).
+- Ogrody: krzewy, zegar i posąg tylko tam, gdzie zostają wolne koła i ławki; ogród ziół ma najwyżej 8 rabat (`Gardens.HERB_BEDS`),
+  najmniejsze zostają przy starych skrzynkach.
+- Stodoła z modelu tylko w mieście: na Łąkach zagrodę zastępuje model świata, a stodoły `FarmBuild` i `LandKit` to warsztaty 14–15 × 10. Ściany
+  i dach stodoły w mieście mają kolizję. Domy zagród biorą teraz slot domku (`city_cottage_02`, 9,6 × 12), wcześniej stały z klocków.
+- Zagroda północno-zachodnia przesunięta o 15 na zachód (−535, −250): stodoła stała na stoku wzgórza, 13 nad podwórzem.
+- Koło Kuźni kręci się odwrotnie niż inne koła, bo niewidoczna oś slotu jest obrócona o 180°; siatki do kręcenia wskazuje `Kit.SPIN`.
+- Kocioł stoi na (−240, 207,4), obrót 330: stopnie w stronę wolnego placu, 0,8 od muru tarasu, poza ulicą Leczniczą i schodami Apteki.
 - 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
   75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
 - 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
@@ -8574,3 +8585,25 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   rogi, ta sama północna granica (-175 z zapisanych -184). `VaultIcicles` też zastąpione (wisiały w powietrzu nad półką).
 - 2026-12-23 bossy R06: przelot smoka zawraca 64 studów od środka (dotąd nawet 89, w żebrach i ścianie), zionięcie sięga brzegu posadzki
   (74). Kolizja kosza ma 2,5 studa wysokości: gracz go omija, smok przechodzi nad nią jak nad dawnym ogniskiem.
+
+## 2026-12-23 miasto: płynność (gałąź miasto-plynnosc, pomiar statyczny bez Studio)
+- Kolizje budynków i mostów pokrywają tę samą bryłę mniejszą liczbą pudeł (15 995 → 8 497): żadnej dziury, a dołożone są tylko szpary do
+  1 studa szerokości albo do 2 studów wysokości między bryłami (`tools/kit/collide_merge.py`, sprawdza sam siebie). Świat poza miastem bez zmian.
+- Drobiazgi miasta (`Data/Kit.NEAR`: kwiaty, płoty, nagrobki, grządki, beczki, ławki) klient stawia w `Config.TownNearRadius` 80 / 140 / 240,
+  nie w 120 / 220 / 400. Drzewa, żywopłoty, latarnie i budynki zostają przy starych promieniach; inne mapy też.
+- Bez cienia: siatki leżące na innych (mech, sadza, zacieki, napisy: `Logic/KitShadow`) i krótsze niż 2 study w modelach `city_*`, grzbiety zboża
+  i bruzdy. Szyby, kwiaty i złocenia modeli, które kolidują same, już nie kolidują (`KitCollision.meshCollides`).
+- Budynki miasta niższe niż 30 studów i trzy niskie mosty nie są już `Persistent` (widać je do 512 studów). 56 posągów areny stawia klient w promieniu detali.
+- Budżet pilnuje `tests/townperf.spec.luau`; więcej = świadomie podniesiona liczba z powodem tutaj.
+## 2026-12-23 postac R11: trzy stare stroje na ciele B (Pan Chorągwi, Pogromca, Straż Świtu)
+- Id, źródło (sklep i oferta tygodnia) i posiadacze bez zmian; `outfit_warrior_bannerlord`, `outfit_cleric_inquisitor` i
+  `outfit_cleric_dawnguard` dostały `bodyB`, a zestaw `kit_*` zostaje zastępnikiem do wgrania modeli. Nazwy bez zmian (en „Slayer”).
+- Cena 600 za każdy (było 1200, 900, 1200); `Data/Cosmetics` to wygląd, nie balans, więc bez wpisu w `balance_reasons`.
+- „Nowy” strój w garderobie to ten z `bodyB` (`WardrobeShelf.isNew`), nie ten z id `outfit_b_*`: przerobione stare stoją wśród nowych.
+- Obraz przerobionego stroju to osobne pole `kosmetyki/<id>_b` (`UiArt.remadeOutfit`, `UiArtState.cosmetic`): do wgrania
+  arkusza kafelek pokazuje stary obraz. Nowy arkusz `ui_shop_09.png`, bo `ui_shop_08.png` jest już wgrany.
+- Chorągiew Pana Chorągwi: drzewce sztywne na UpperTorso, płótno z chwostami jako jedna część na kości `Banner` (zawias na poprzeczce).
+- 2026-12-23 jaskinie R02 (właściciel: 100 za Wilczą Norę, Kurhan i Kryptę): trzy nowe paczki, skały z R01 wspólne. Model z kolizją nigdy
+  nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
+- 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
+  Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.

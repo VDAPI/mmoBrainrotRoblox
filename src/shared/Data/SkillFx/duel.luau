@@ -16,11 +16,11 @@ local fx: SkillFxTypes.SkillFx = {
 		shake = 0.1,
 	},
 	pieces = {
-		duel_arm = spec("body", "cast", { 1, 0, 0, 0 }), -- embers running down the left arm into the finger
-		duel_point = spec("core", "impact", { 2, 1, 1, 0 }), -- YOU: a thin ray from the finger to the enemy's chest
-		duel_line = spec("body", "impact", { 2, 2, 0, 0 }), -- the line burnt over the ground from one to the other, sparks at his feet
-		duel_circle = spec("body", "impact", { 0, 4, 0, 1 }), -- HERE: the circle catches from two opposite points and closes, following the Warrior
-		duel_rim = spec("trail", "impact", { 2, 0, 0, 0 }), -- low flames along the circle, leaping once more at the second HERE, dying
+		duel_arm = spec("body", "cast", { 2, 0, 0, 0 }), -- embers running down the left arm, the fist catching fire
+		duel_point = spec("core", "impact", { 3, 2, 1, 0 }), -- YOU: the gauntlet, a lump of fire thrown from the hand, bursting on the enemy
+		duel_line = spec("body", "impact", { 1, 2, 0, 0 }), -- two blades of ember crossed over the challenged one's head, dust off his feet
+		duel_circle = spec("body", "impact", { 0, 4, 0, 1 }), -- HERE: the circle catches where it struck and closes, following the Warrior
+		duel_rim = spec("trail", "impact", { 7, 0, 0, 0 }), -- flames evenly along the circle, leaping up at both HEREs, dying to embers
 	},
 }
 

@@ -18,6 +18,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BossMotions = require(ReplicatedStorage.Shared.Data.BossMotions)
 local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
 local Clock = require(script.Parent.Clock)
 local Library = require(script.Parent.Library)
@@ -1411,6 +1412,14 @@ end
 
 -- The winds running now, by the attack ("caster|attack"): the blow or a cancel ends them.
 local winds: { [string]: Stop } = {}
+
+-- The boss's own effect of a telegraph event (Data/BossMotions `fx` / `events`) and its shake.
+function BossFx.of(event: { [string]: any }, bossId: string?): (string?, number)
+	if bossId and type(event.a) == "string" and typeof(event.cf) == "CFrame" then
+		return BossMotions.fx(bossId, event.a)
+	end
+	return nil, 0
+end
 
 function BossFx.wind(name: string, key: string, ctx: Ctx)
 	local piece = BossFx.pieces[name]

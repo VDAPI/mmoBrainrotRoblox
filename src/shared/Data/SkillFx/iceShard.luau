@@ -21,12 +21,12 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		iceShard_facets = spec("body", "cast", { 0, 0, 0, 2 }), -- two facets click onto the weapon's head and stand still
-		iceShard_thrust = spec("body", "release", { 1, 0, 0, 0 }), -- chips of ice knocked off ahead
-		iceShard_flight = spec("body", "flight", { 1, 2, 0, 0 }), -- the needle: a ground blade of ice, frost behind it
-		iceShard_glint = spec("core", "impact", { 1, 0, 1, 0 }), -- one frame of white where it enters
-		iceShard_stuck = spec("body", "impact", { 0, 6, 0, 0 }), -- the needle standing in the body, a crown of three fangs it split off
-		iceShard_break = spec("trail", "impact", { 2, 0, 0, 0 }), -- it cracks after 0.45 s: shards fall, a breath of rime
+		iceShard_facets = spec("body", "cast", { 2, 2, 0, 0 }), -- a bayonet of ice clicks onto the weapon in two steps, flakes drawn to it
+		iceShard_thrust = spec("body", "release", { 2, 0, 1, 0 }), -- a cold flash, chips
+		iceShard_flight = spec("body", "flight", { 2, 3, 0, 0 }), -- a rigid shard, light ahead and shaded behind, its cold wake
+		iceShard_glint = spec("core", "impact", { 1, 0, 1, 0 }), -- one frame of light
+		iceShard_stuck = spec("body", "impact", { 1, 8, 0, 0 }), -- four great two-faced crystals through the body, smaller ones round its feet, dead still
+		iceShard_break = spec("trail", "impact", { 3, 0, 0, 2 }), -- frost over the ground; at 0.8 s they burst and the pieces fly
 	},
 }
 

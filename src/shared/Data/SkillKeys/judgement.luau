@@ -1,7 +1,7 @@
 --!strict
 -- Judgement v1a (animacje.judgement, R01): "the guilty one". 0.08: a dip, the left hand drawn to the hip. 0.24: the hop, the mace
 -- straight at the sky where the sword of light forms. 0.33: it comes down before the body. 0.36 (hit, land): both feet planted very wide, back upright, the
--- left arm stabs out at the enemy, the mace falling past the right side. 0.36-0.49 the sword falls (Vfx/SgCleric): the arm
+-- left arm stabs out at the enemy, the mace falling past the right side. 0.36-0.49 the sword falls (Vfx/SkillFx/judgement): the arm
 -- follows it down and at 0.49 the mace knocks on the ground beside him like a judge's gavel, the knees giving. A held breath, then the feet step home.
 -- Arms by wyrok.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
 

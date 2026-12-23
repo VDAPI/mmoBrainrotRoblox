@@ -267,7 +267,7 @@ describe("Skill juice of every class (owner 2026-11-10)", function()
 	)
 
 	it("later waves shake half as hard, the last blow of Titan's Wrath in full; its caster hardly stops", function()
-		expect(SkillJuice.waveShake("titansWrath", 0.7, 1, 3)).toBe(0.7)
+		expect(SkillJuice.waveShake("titansWrath", 0.7, 1, 3)).toBeNear(0.2625, 1e-9)
 		expect(SkillJuice.waveShake("titansWrath", 0.7, 2, 3)).toBeNear(0.35, 1e-9)
 		expect(SkillJuice.waveShake("titansWrath", 0.7, 3, 3)).toBe(0.7)
 		expect(SkillJuice.waveShake("titansWrath", 0.7, 3, 4)).toBeNear(0.35, 1e-9) -- the fourth blow is the last
@@ -673,14 +673,10 @@ describe("The juice gives way (owner 2026-11-10)", function()
 				end
 			end
 		end
-		-- every look was checked on both devices; a ring is a ground image, cracks and a ground decal real decals (the
-		-- decals limit)
+		-- every look was checked on both devices; the count adds the beams and the ground images of the pieces
 		expect(looks > 100).toBe(true)
-		expect(SkillLooks.beamLoadOf({ impact = { "shockwave", "cracks", "groundDecal", "beam" } } :: any)).toBe(2)
-		for name in SkillLooks.DECAL_PIECES do
-			local cost = SkillLooks.PIECE_COST[name]
-			expect({ name, cost ~= nil and cost.decals > 0 }).toEqual({ name, true })
-		end
+		local piece, cost = next(SkillLooks.PIECE_COST)
+		expect(SkillLooks.beamLoadOf({ impact = { piece, piece } } :: any)).toBe(2 * (cost.beams + cost.decals))
 	end)
 
 	it("the client asks before every layer and cuts a cast short on a fizzle or the caster's death", function()
@@ -699,8 +695,9 @@ describe("The juice gives way (owner 2026-11-10)", function()
 		expect(string.find(vfx, "HealthChanged", 1, true) ~= nil).toBe(true)
 		expect(string.find(vfx, "if cutOff() or", 1, true) ~= nil).toBe(true) -- the release flare
 		expect(string.find(vfx, "cancelled = cutOff", 1, true) ~= nil).toBe(true) -- the gathering's pop
-		local hunterMage = fs.readFile("src/client/Vfx/LmHunterMage.luau")
-		expect(string.find(hunterMage, "ctx.cancelled", 1, true) ~= nil).toBe(true)
+		-- the skills' cast pieces ask the kit
+		local kit = fs.readFile("src/client/Vfx/SkillFxKit.luau")
+		expect(string.find(kit, "local cancelled = ctx.cancelled", 1, true) ~= nil).toBe(true)
 		-- every punch asks its moment (the beat plays as `later`); further targets and a storm's opening only keep the
 		-- beat
 		expect(occurrences(vfx, "SkillJuice.momentPunch(punchMoments,")).toBe(1)

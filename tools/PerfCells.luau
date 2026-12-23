@@ -149,7 +149,7 @@ function PerfCells.analyse(mapId: string, builds: { any }): Report
 				(sum :: any)[lodKey] += 1
 			end
 			local slot = if lodKey == "detail" and piece.k then bp.kits[piece.k] else nil
-			if slot and slot.lod == "detail" then
+			if slot and slot.lod ~= "shell" then
 				if string.sub(slot.key, 1, 5) == "tree:" then
 					sum.slotTree += 1
 				elseif string.sub(slot.key, 1, 6) == "under:" then
@@ -347,7 +347,7 @@ end
 -- props and bridges the models replace left out (Util/TownModels.skip) and the lights of the models and the Blender
 -- bridges in (Util/TownModels lights(): "Light" holders, Fx by Logic/TownModels.lightTag, the bridges' all lamps),
 -- one Build of lights per model (`at` the map origin, the light points in map studs). Their meshes are kit models.
-local function cityBuilds(): { any }
+function PerfCells.cityBuilds(): { any }
 	local replaced: { [string]: boolean } = {}
 	local props: { [string]: boolean } = {}
 	local bridges: { [string]: boolean } = {}
@@ -435,13 +435,18 @@ local function caveBuilds(mapId: string, builds: { any }): { any }
 	return out
 end
 
+-- The horizontal reach of a Build from its `at` point (the client's distances: TownDetailController).
+function PerfCells.reach(build: any): number
+	return TownGen.radius(build)
+end
+
 -- Builds of every generated map: the city, each Logic/WorldGen map (regions, caves, boss chambers) and the arena
 -- server's layouts ("arena_pit:<mode>").
 function PerfCells.maps(): { { id: string, builds: () -> { any } } }
 	local list: { { id: string, builds: () -> { any } } } = {}
 	table.insert(list, {
 		id = "city",
-		builds = cityBuilds,
+		builds = PerfCells.cityBuilds,
 	})
 	for _, mapId in WorldGen.maps() do
 		local gen = WorldGen.get(mapId)

@@ -74,7 +74,7 @@ T.describe("StatusAuraPick", function()
 
 	T.it("a skill's own style wins over the kind's", function()
 		local picks = StatusAuraPick.pick({ "statBuff" }, { statBuff = "auraOfEndurance" }, 2)
-		T.expect(picks[1].style).toBe("holy")
+		T.expect(picks[1].style).toBe("endurance")
 		T.expect(picks[1].skill).toBe("auraOfEndurance")
 		local plain = StatusAuraPick.pick({ "statBuff" }, {}, 2)
 		T.expect(plain[1].style).toBe("empower")

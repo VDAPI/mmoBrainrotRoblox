@@ -146,16 +146,23 @@ describe("WardrobeShelf: the data behind the tiles", function()
 		end
 	end)
 
-	it("the new outfits are known by their ids, and every mount has looks to show", function()
+	it("the outfits made on body B are the new ones, the remade older skins among them (R11)", function()
 		local fresh = 0
 		for _, def in Cosmetics.list do
-			local body = def.kind == "outfit" and def.outfit ~= nil and def.outfit.bodyB ~= nil
-			if WardrobeShelf.isNew(def.id) then
-				fresh += 1
-				expect({ def.id, body }).toEqual({ def.id, true })
+			local new = WardrobeShelf.isNew(def :: any)
+			fresh += if new then 1 else 0
+			if string.sub(def.id, 1, 9) == "outfit_b_" then
+				expect({ def.id, new }).toEqual({ def.id, true })
 			end
 		end
-		expect(fresh >= 16).toBe(true)
+		expect(fresh >= 23).toBe(true)
+		for _, id in { "outfit_warrior_bannerlord", "outfit_cleric_inquisitor", "outfit_cleric_dawnguard" } do
+			local def = Cosmetics.get(id) :: any
+			expect({ id, WardrobeShelf.isNew(def), def.price, def.obtain == nil }).toEqual({ id, true, 600, true })
+		end
+	end)
+
+	it("every mount has looks to show", function()
 		for _, mount in Mounts.list do
 			local looks = 0
 			for _, def in Cosmetics.list do

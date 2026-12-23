@@ -71,6 +71,9 @@ local MODELS: { { [string]: Model } } = {
 	require("@self/Models/morvane") :: any,
 	require("@self/Models/azgor") :: any,
 	require("@self/Models/vaelgrath") :: any,
+	require("@self/Models/den") :: any, -- R02
+	require("@self/Models/barrow") :: any,
+	require("@self/Models/crypt") :: any,
 }
 
 CaveModels.maps = {
@@ -81,6 +84,9 @@ CaveModels.maps = {
 	dungeon_duskwood = require("@self/Maps/dungeon_duskwood") :: any,
 	dungeon_ashen = require("@self/Maps/dungeon_ashen") :: any,
 	dungeon_frostpeak = require("@self/Maps/dungeon_frostpeak") :: any,
+	duskwood_den = require("@self/Maps/duskwood_den") :: any, -- R02
+	duskwood_barrow = require("@self/Maps/duskwood_barrow") :: any,
+	duskwood_cave = require("@self/Maps/duskwood_cave") :: any,
 } :: { [string]: Map }
 
 CaveModels.models = {} :: { [string]: Model }

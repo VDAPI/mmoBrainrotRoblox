@@ -13,19 +13,19 @@ local fx: SkillFxTypes.SkillFx = {
 		projectile = "arrow",
 		launch = "l",
 		flight = "venomArrow_flight",
-		impact = { "venomArrow_splat", "venomArrow_run", "venomArrow_pool" },
+		impact = { "venomArrow_splat", "venomArrow_fangs", "venomArrow_pool" },
 		size = 0.8,
 		castFx = { "venomArrow_dip" },
 		releaseFx = { "venomArrow_flick" },
 		sg = true,
 	},
 	pieces = {
-		venomArrow_dip = spec("body", "cast", { 3, 0, 0, 0 }), -- bubbles and a green glow out of the pouch at the right hip, drops off the wet head
-		venomArrow_flick = spec("body", "release", { 1, 0, 0, 0 }), -- venom flicked off to the right
-		venomArrow_flight = spec("body", "flight", { 1, 2, 0, 0 }), -- the bolt swinging wide to the right and low, a sticky tail that drips
-		venomArrow_splat = spec("core", "impact", { 2, 0, 1, 0 }), -- a splash back toward the side it came from
-		venomArrow_run = spec("body", "impact", { 0, 3, 0, 0 }), -- three thick runs crawling down the body
-		venomArrow_pool = spec("trail", "impact", { 1, 0, 0, 2 }), -- the pool spreading as they reach it, bubbles bursting in it
+		venomArrow_dip = spec("body", "cast", { 4, 1, 0, 0 }), -- bubbles, fumes and a jade glow out of the pouch at the right hip, the wet head drawing its low sweep
+		venomArrow_flick = spec("body", "release", { 2, 0, 0, 0 }), -- a glint and venom flicked off to the right
+		venomArrow_flight = spec("body", "flight", { 2, 4, 0, 0 }), -- the bolt swinging wide to the right and low, a thick jade tail with a dark edge, drops and fumes
+		venomArrow_splat = spec("core", "impact", { 3, 0, 1, 0 }), -- a burst of jade, heavy lumps flung out
+		venomArrow_fangs = spec("body", "impact", { 1, 6, 0, 0 }), -- six poisoned thorns shut on the target out of the ground like jaws
+		venomArrow_pool = spec("trail", "impact", { 2, 0, 0, 2 }), -- the dark pool with light turning on it, bubbles, fumes standing over it
 	},
 }
 

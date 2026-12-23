@@ -19,10 +19,10 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		weaveRune_draw = spec("body", "cast", { 1, 6, 0, 1 }), -- the circle drawn by the left hand, a rune kindling in it once it closes
-		weaveRune_stamp = spec("body", "release", { 1, 0, 0, 1 }), -- the small circle stamped flat under the palm
-		weaveRune_press = spec("core", "impact", { 1, 0, 1, 0 }), -- a low flash as the seal meets the ground
+		weaveRune_stamp = spec("body", "release", { 3, 0, 0, 1 }), -- the small circle stamped flat under the palm
+		weaveRune_press = spec("core", "impact", { 1, 0, 1, 1 }), -- a flash running along the lines as the seal meets the ground; the lying rune breathes
 		weaveRune_seal = spec("body", "impact", { 0, 4, 0, 1 }), -- the great seal falling and pressing in, its rim lit quarter by quarter
-		weaveRune_wax = spec("trail", "impact", { 3, 0, 0, 0 }), -- dust squeezed out from under the rim, the element running round it, motes rising
+		weaveRune_wax = spec("trail", "impact", { 5, 0, 0, 0 }), -- dust squeezed out from under the rim, eight tongues of the element on it, motes rising
 	},
 }
 

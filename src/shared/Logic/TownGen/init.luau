@@ -62,6 +62,14 @@ function TownGen.all(city: any, ground: Ground): { Build }
 			table.insert(out, b)
 		end
 	end
+	-- miasto-plynnosc: the small props wait for the nearer radius (Data/Kit.NEAR, Config.TownNearRadius)
+	for _, build in out do
+		for _, slot in build.bp.kits do
+			if slot.lod == "detail" and Kit.NEAR[slot.key] then
+				slot.lod = "near"
+			end
+		end
+	end
 	return out :: any
 end
 

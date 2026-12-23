@@ -347,11 +347,11 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 			local item: Item = {
 				id = def.id,
 				state = state,
-				new = k ~= "outfit" or WardrobeShelf.isNew(def.id),
+				new = k ~= "outfit" or WardrobeShelf.isNew(def :: any),
 				shared = k == "outfit" and def.class == nil,
 				other = k == "outfit" and def.class ~= nil and def.class ~= mine,
 				name = WardrobeShelf.tileName(nameOf(use, def)),
-				art = UiArt.cosmetic(def.id),
+				art = UiArtState.cosmetic(use, def.id),
 				icon = def.icon,
 				color = def.color,
 				price = if forSale then price else nil,
@@ -542,7 +542,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 						remote = "PremiumBuyCosmetic",
 						arg = def.id,
 						arg2 = price,
-						iconKey = UiArt.cosmetic(def.id),
+						iconKey = UiArtState.cosmetic(peek, def.id),
 					})
 				end,
 			})

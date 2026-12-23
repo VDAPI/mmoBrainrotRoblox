@@ -127,7 +127,7 @@ StatusAuras.styles = table.freeze({
 	invuln = {
 		color = "#FFD86B",
 		shell = { mesh = "fx_shield", radius = 2.9, spin = 0.4, transparency = 0.25 },
-		ground = { mesh = true, rune = "runeCleric", radius = 2.6, spin = 0.9, pulse = 1 },
+		ground = { mesh = true, rune = "magicCircle", radius = 2.6, spin = 0.9, pulse = 1 },
 		motes = {
 			{
 				key = "rays",
@@ -141,6 +141,23 @@ StatusAuras.styles = table.freeze({
 			},
 		},
 		light = { range = 14, beat = "breath", brightness = 2 },
+	},
+	-- Aura of Endurance (2026-12-23): amber sparks round the waist and a heartbeat of light, no rune
+	endurance = {
+		color = "#FFB24A",
+		motes = {
+			{
+				key = "glow",
+				rate = 7,
+				motion = "swirl",
+				where = "body",
+				size = 0.38,
+				life = { 0.9, 1.4 },
+				speed = { 0.4, 1 },
+				white = 0.25,
+			},
+		},
+		light = { range = 9, beat = "heart", brightness = 1.2 },
 	},
 	-- healing over time: green-gold motes and leaves rising, a soft light
 	regen = {
@@ -549,13 +566,25 @@ StatusAuras.skills = table.freeze({
 	lastBastion = "guard",
 	shieldOfFaith = "guard",
 	renew = "holy",
-	auraOfEndurance = "holy",
+	auraOfEndurance = "endurance",
 } :: { [string]: string })
 
 -- 2026-12-23: kinds that take no aura when this skill put them on, because the skill's own pieces already show the whole
 -- effect on everyone it reaches, for as long as it lasts (Woven Shields' crossed threads instead of the glass dome).
 StatusAuras.own = table.freeze({
 	wovenShields = { shield = true },
+	emberShield = { emberShield = true, shield = true },
+	iceBarrier = { iceBarrier = true, shield = true },
+	stormArmor = { stormArmor = true, damageReduction = true },
+	manaShield = { manaShield = true },
+	windstep = { statBuff = true },
+	camouflage = { camouflage = true },
+	drawBead = { sighted = true },
+	renew = { hot = true },
+	deepFreeze = { freeze = true },
+	lastBastion = { damageReduction = true },
+	shieldOfFaith = { shield = true },
+	guardianAngel = { guardianAngel = true },
 } :: { [string]: { [string]: boolean } })
 
 return StatusAuras

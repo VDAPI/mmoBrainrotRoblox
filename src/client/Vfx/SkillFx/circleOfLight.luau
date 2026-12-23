@@ -16,6 +16,7 @@ local DRAW = 0.25 -- seconds the turn takes
 local LEAP = 0.16 -- seconds the line takes from there to the true edge
 local RISE = 0.95 -- seconds the hoop climbs
 local HIGH = 6.5
+local LAP = 0.02 -- share of the hoop its pieces overlap by, each way
 
 local GREEN = c.HEAL
 local PALE = c.HEAL:Lerp(c.HOLY_CREAM, 0.6)
@@ -117,6 +118,7 @@ pieces.circleOfLight_hoop = function(ctx: Fx.Ctx)
 				width = width,
 				seconds = whole,
 				hold = 0.45,
+				ends = 2 * LAP / (1 / 3 + 2 * LAP), -- (each fades out over the next: no seam)
 				alpha = alpha,
 				brightness = 1.2,
 				emission = emission,
@@ -126,8 +128,8 @@ pieces.circleOfLight_hoop = function(ctx: Fx.Ctx)
 						local a = u * math.pi * 2
 						return g + V(math.cos(a) * out, math.max(0.3, up - under), math.sin(a) * out)
 					end,
-					u0 = i / 3,
-					u1 = (i + 1) / 3,
+					u0 = i / 3 - LAP,
+					u1 = (i + 1) / 3 + LAP,
 					grow = 0,
 				},
 			})

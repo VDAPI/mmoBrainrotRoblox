@@ -66,6 +66,9 @@ out dir art/zespol/miasto/do_importu).
 R21 A (2026-12-23): `city_tree_<kind>_01/_02`, `city_bush_01/_02` = art/zespol/miasto/drzewa-miejskie/v3_<...>.glb (kit).
 R21 B (2026-12-23): the drawbridges `city_drawbridge_01/_02` = art/zespol/miasto/mosty-zwodzone/v3.glb, v3_furtka.glb (kit).
 R21 C (2026-12-23): `city_fame_03`, `city_planter_a_03`, `city_planter_b_03` = art/zespol/miasto/rynek-dodatki/v3_<...>.glb (kit).
+R22 A (2026-12-23): `city_cliff_a/b/c_01`, `city_cliff_post_01` = art/zespol/miasto/skala-zamkowa/v3_<...>.glb (kit).
+R22 B (2026-12-23): the gardens' six = art/zespol/miasto/ogrody-zamkowe/v3_<...>.glb (kit).
+R22 C (2026-12-23): `city_barn_01`, `city_forgewheel_01`, `city_alchemy_cauldron_01` = art/zespol/miasto/gospodarstwo/v3_<...>.glb (kit).
 """
 import math
 import os
@@ -966,6 +969,10 @@ def generic(name, art, spec):
                 cells[(i, j)] = runs
     smooth_floors(cells, deep)
     col = merge_boxes(cells, deep)
+    if name.startswith('city_'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import collide_merge  # 2026-12-23 (miasto-plynnosc): the same solid in about half the boxes
+        col = collide_merge.merge(col)
     # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
@@ -1604,6 +1611,9 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
+    # miasto R22 (2026-12-23): the castle rock's cliff modules and their buttress (Data/Kit "cliff:*")
+    **{'city_cliff_%s_01' % k: 'skala-zamkowa v3_%s.glb' % pl
+       for k, pl in (('a', 'a'), ('b', 'b'), ('c', 'c'), ('post', 'naroznik'))},
     # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
     'city_watergate_01': 'brama-wodna v3.glb',
     'city_stairs_healer_01': 'zejscia v3_schody.glb',
@@ -1666,8 +1676,16 @@ KIT = {
     'city_garden_appletree_01': 'ogrody v5_drzewko.glb',
     'city_garden_beds_01': 'ogrody v5_grzadki.glb',
     'city_garden_compost_01': 'ogrody v5_kompost.glb',
+    # miasto R22 (2026-12-23): the formal gardens' topiary, sundial and statue, the vineyards' rows, the herb beds
+    **{'city_%s_01' % k: 'ogrody-zamkowe v3_%s.glb' % pl
+       for k, pl in (('topiary_double', 'krzew_a'), ('topiary_cone', 'krzew_b'), ('sundial', 'zegar'),
+                     ('stag', 'posag'), ('vinerow', 'winorosl'), ('herbbed', 'rabata'))},
     'city_wallstairs_01': 'baszta-schody v4_schody.glb',
     'city_wallguard_01': 'baszta-schody v4_wartownia.glb',
+    # miasto R22 (2026-12-23): the farms' barn, the Forge's water wheel, the alchemists' cauldron (World/Cauldron)
+    'city_barn_01': 'gospodarstwo v3_stodola.glb',
+    'city_forgewheel_01': 'gospodarstwo v3_kolo.glb',
+    'city_alchemy_cauldron_01': 'gospodarstwo v3_kociol.glb',
     # miasto R12 (2026-12-22, owner 100/100): the Merchants' Gate (art miasto.brama-kupiecka v3), the gatehouse of every
     # city gate but the Rabbit Postern (Data/Kit "wall:gatetower")
     'city_gate_03': 'brama-kupiecka v3.glb',

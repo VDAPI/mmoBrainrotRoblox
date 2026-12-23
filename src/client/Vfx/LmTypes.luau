@@ -22,7 +22,6 @@ export type Ctx = {
 	-- 2026-12-23: how many waves (or shots) this cast has, breakpoints included; the skill's own `hits` when unknown (a
 	-- caster whose cast was not seen)
 	waves: number,
-	opts: { [string]: any }, -- SkillVfx.lmOpts[name]
 	launch: (() -> Vector3)?, -- cast: the live point of the gathering hand / tip
 	cancelled: (() -> boolean)?, -- cast: true once the cast was cut short (VfxController: a fizzle, the caster's death)
 }

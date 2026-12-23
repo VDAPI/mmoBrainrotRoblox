@@ -3,6 +3,7 @@
 -- the target's helmet face down at the hit (0.40), pressed below the belt by 0.50 and held there.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
@@ -22,20 +23,29 @@ local function under(ctx: Fx.Ctx): Vector3
 end
 
 -- The iron band round a lid whose middle `where` answers.
-local function band(where: () -> Vector3?, seconds: number, alpha: number, hold: number, high: number)
+local function band(
+	where: () -> Vector3?,
+	seconds: number,
+	alpha: number,
+	hold: number,
+	high: number,
+	color: Color3?,
+	r: number?
+)
+	local reach = r or R
 	for i = 0, 2 do
-		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.STEEL_DARK:Lerp(c.ASH, 0.45), {
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color or c.STEEL_DARK:Lerp(c.ASH, 0.45), {
 			core = true,
 			width = high,
 			seconds = seconds,
 			hold = hold,
 			alpha = alpha,
-			emission = 0,
+			emission = if color then 0.35 else 0,
 			path = {
 				fn = function(u: number): Vector3?
 					local p = where()
 					local a = (i + u) / 3 * math.pi * 2
-					return if p then p + V(math.cos(a) * R, 0, math.sin(a) * R) else nil
+					return if p then p + V(math.cos(a) * reach, 0, math.sin(a) * reach) else nil
 				end,
 				u0 = 0,
 				u1 = 1,
@@ -129,6 +139,27 @@ pieces.crushingBlow_lid = function(ctx: Fx.Ctx)
 	end
 	SgKit.standDisc(seal, "runeWarrior", R, c.GOLD, { normal = UP, seconds = 1.5, alpha = 0 })
 	band(lid, 0.6, 0, 0.5, 1.2)
+	-- its gold rim and the rivets in it
+	if not ctx.simple then
+		band(seal, 0.75, 0, 0.6, 0.32, c.GOLD_DEEP, R * 1.02)
+	end
+	local rivets: { BasePart } = {}
+	for i = 1, if ctx.simple then 6 else 12 do
+		rivets[i] = Pool.part("Ball", c.GOLD, V(0.6, 0.6, 0.6), Enum.Material.Metal, 0)
+	end
+	SgKit.over(0.75, function(u: number): boolean?
+		local p = lid() :: Vector3
+		for i, rivet in rivets do
+			local a = i / #rivets * math.pi * 2
+			rivet.CFrame = CFrame.new(p + V(math.cos(a) * R * 0.86, 0.15, math.sin(a) * R * 0.86))
+			rivet.Transparency = math.clamp((u - 0.7) / 0.3, 0, 1)
+		end
+		return nil
+	end, function()
+		for _, rivet in rivets do
+			Pool.release(rivet)
+		end
+	end)
 	-- the air it dragged down with it
 	Fx.spray(ctx, CFrame.new(g + UP * 9), "spark", c.GOLD, 26, {
 		area = V(R * 1.7, 4, R * 1.7),

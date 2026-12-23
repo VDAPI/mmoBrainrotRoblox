@@ -351,6 +351,11 @@ function UiArt.cosmetic(id: string): string
 	return `kosmetyki/{id}`
 end
 
+-- R11: an older outfit's picture on body B, next to its old one (which stays until the new sheet is uploaded).
+function UiArt.remadeOutfit(id: string): string
+	return UiArt.cosmetic(`{id}_b`)
+end
+
 -- R10: the class's own outfit (the wardrobe's "class outfit" tile).
 function UiArt.classOutfit(classId: string): string
 	return UiArt.cosmetic(`outfit_class_{string.lower(classId)}`)

@@ -307,6 +307,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"under:",
 	"wall:",
 	"retain:", -- miasto R18: a terrace's retaining wall and its corner post (the generator's plain box)
+	"cliff:", -- miasto R22: the castle rock's modules (their run's own plain boxes collide)
 	"ramp:", -- miasto R19: a ramp's paving, posts and balustrades, a stairs' steps and cheeks (the generator's boxes)
 	"prop:woodBridge",
 	"prop:stoneBridge",
@@ -318,11 +319,50 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:fameHall", -- miasto R21: the pavilion's floor, posts, wall and plinths (the generator's boxes)
 	"prop:plazaPlanter", -- miasto R21: a planter's bench, bowl and trunk (the generator's)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
+	"outside:barn", -- miasto R22: a barn's walls and roof (the generator's), not its ladder and hay
+	"prop:forgeWheel", -- miasto R22: the wheel's stone pier alone (the generator's box)
 	"outside:drawbridge", -- miasto R21: a gate's drawbridge (the generator's deck, ramps, low walls and posts)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
 }) :: { string }
+
+-- 2026-12-23 (miasto-plynnosc): the city's kit slots small enough (3 studs over the ground or less, or a thin post) for
+-- the client to build only within Config.TownNearRadius instead of Config.TownDetailRadius (TownGen.all gives them
+-- the "near" level; other maps' slots of the same key keep the detail level).
+Kit.NEAR = table.freeze({
+	["under:wildflowers"] = true,
+	["prop:fencePost"] = true,
+	["prop:fenceRail"] = true,
+	["prop:fencePicket"] = true,
+	["prop:fenceWattle"] = true,
+	["prop:graveA"] = true,
+	["prop:graveB"] = true,
+	["prop:graveC"] = true,
+	["prop:graveD"] = true,
+	["prop:graveE"] = true,
+	["prop:graveFence"] = true,
+	["prop:greenBeds"] = true,
+	["prop:greenFlowerbed"] = true,
+	["prop:greenHerbbed"] = true,
+	["prop:greenCompost"] = true,
+	["prop:barrel"] = true,
+	["prop:crate"] = true,
+	["prop:woodpile"] = true,
+	["prop:bench"] = true,
+	["prop:streetBench"] = true,
+	["prop:streetTrough"] = true,
+	["prop:anvil"] = true,
+	["prop:grindstone"] = true,
+	["prop:quenchTub"] = true,
+	["prop:quiver"] = true,
+}) :: { [string]: boolean }
+
+-- 2026-12-23 (miasto R22): the meshes of a slot's model the client turns round the Build's "wheelAxle" piece
+-- (Util/BlueprintBuild, TownFxController), by the start of their names; and the see-through meshes of the kit models
+-- (Util/KitAssets)
+Kit.SPIN = table.freeze({ ["prop:forgeWheel"] = "gos_kolo_" }) :: { [string]: string }
+Kit.TRANSPARENT = table.freeze({ gos_podpora_woda = 0.35, gos_kociol_szklo = 0.3 }) :: { [string]: number }
 
 Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
 
@@ -387,6 +427,28 @@ local function retain(model: string, height: number, anchor: number, post: boole
 				sink = 1.5 / box,
 				span = if post then nil else 1,
 				anchor = { 0, anchor },
+			},
+		},
+	}
+end
+
+-- 2026-12-23 (miasto R22, art/zespol/miasto/skala-zamkowa v3): a module of the castle rock's cliffs (Logic/TownGen/
+-- Structures cliffRuns), 1:1 in height, `height` its box, 1.5 of it under its z 0, 12 long and stretched to its share of
+-- the run; the front (Blender -Y) to the slot's -Z, `anchor` the run's axis off the box's middle.
+local function cliff(model: string, height: number, anchor: { number }, post: boolean?): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 1.5 / height,
+				span = if post then nil else 1,
+				anchor = anchor,
 			},
 		},
 	}
@@ -728,6 +790,14 @@ Kit.slots = {
 	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
 	["prop:greenBeds"] = filler("city_garden_beds_01", 3.573, { 0.099, 0.029 }, 0),
+	-- 2026-12-23 (miasto R22, art/zespol/miasto/ogrody-zamkowe v3): what stands in the formal gardens, the vineyards and
+	-- the herb gardens (Logic/TownGen/Parterre), a vine row per module of about 6 studs
+	["prop:greenTopiaryDouble"] = filler("city_topiary_double_01", 4.864, { 0, 0 }, 0.0621),
+	["prop:greenTopiaryCone"] = filler("city_topiary_cone_01", 4.624, { 0.006, -0.008 }, 0.0657),
+	["prop:greenSundial"] = filler("city_sundial_01", 3.129, { 0, 0.005 }, 0.0968),
+	["prop:greenStag"] = filler("city_stag_01", 5.57, { 0.005, -0.012 }, 0.0544),
+	["prop:greenVinerow"] = filler("city_vinerow_01", 4.122, { 0, -0.015 }, 0.0733),
+	["prop:greenHerbbed"] = filler("city_herbbed_01", 1.828, { -0.012, 0.008 }, 0.1313),
 	["prop:greenCompost"] = filler("city_garden_compost_01", 3.47, { -0.091, -0.091 }, 0),
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/meble-ulic v3, owner 100/100): the street furniture (Data/Town
 	-- `furniture`, Logic/TownGen/Furniture), 1:1 like the greens: its height, the pivot (the middle of its base on the
@@ -735,6 +805,8 @@ Kit.slots = {
 	["prop:fameHall"] = filler("city_fame_03", 22.75, { 0, -4.79 }, 0), -- miasto R21, rynek-dodatki v3 (as the next two)
 	["prop:plazaPlanterA"] = filler("city_planter_a_03", 8.453, { 0, 0 }, 0),
 	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
+	-- miasto R22 (gospodarstwo v3): the Forge's water wheel with its pier, trestle and chute, z 0 the water's level
+	["prop:forgeWheel"] = filler("city_forgewheel_01", 18.004, { -0.76, -0.208 }, 0.2279),
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),
@@ -976,6 +1048,11 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
+	-- 2026-12-23 (miasto R22): the castle rock (three modules in the runs' order) and its buttress
+	["cliff:a"] = cliff("city_cliff_a_01", 22, { 0, -1.277 }),
+	["cliff:b"] = cliff("city_cliff_b_01", 22, { 0, -1.45 }),
+	["cliff:c"] = cliff("city_cliff_c_01", 22.097, { 0, -1.402 }),
+	["cliff:post"] = cliff("city_cliff_post_01", 22.08, { -0.006, -1.09 }, true),
 	-- 2026-12-23 (miasto R19, art/zespol/miasto/brama-wodna v3, owner 100/100): the water gate, one piece 32 long over
 	-- the river, its z 0 the water's level (the slot is 37.22 high from there), 8 more under it; no turn: the field
 	-- side (Blender +Y) is the slot's -Z. The generator's wall on a grate stands until it is imported.
@@ -1067,6 +1144,9 @@ Kit.slots = {
 			},
 		},
 	},
+	-- 2026-12-23 (miasto R22, art/zespol/miasto/gospodarstwo v3): the thatched barn of the city's farms (TownGen/Outside),
+	-- 1:1, its threshold on the slot's foot, the ladder and the hay at its right gable (the slot's -X)
+	["outside:barn"] = filler("city_barn_01", 20.154, { -1.424, -0.45 }, 3 / 20.154),
 	["outside:drawbridgeSmall"] = {
 		fit = "height",
 		size = 19.3,

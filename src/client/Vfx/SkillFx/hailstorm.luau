@@ -1,7 +1,7 @@
 --!strict
 -- Hailstorm's pieces (Data/SkillFx/hailstorm). The motion: the left hand closes on a handful of hail up in the sky (0.26) and
 -- slams it down (0.42, wave 1); the weapon pecks to the right (0.92, wave 2) and goes home. The third wave needs no
--- hand: a thread from the weapon pulls the cloud down.
+-- hand: the cloud itself comes down.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
@@ -12,10 +12,10 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local HEIGHT = 10.5 -- studs from the ground to the cloud
+local HEIGHT = 11.5 -- studs from the ground to the cloud
 local FALL = 0.28 -- seconds a lump falls: it starts this long before its damage
 local LUMP = c.ICE:Lerp(c.ICE_WHITE, 0.55)
-local CLOUD = c.STEEL_DEEP
+local CLOUD = c.STEEL_DARK
 
 local function ground(at: Vector3?): Vector3
 	return SgKit.ground(at or Vector3.zero)
@@ -43,8 +43,62 @@ local function slant(ctx: Fx.Ctx, wave: number): Vector3
 	return (-UP + right * (if wave % 2 == 1 then 0.42 else -0.42)).Unit
 end
 
--- A fall over the whole circle: lumps with short streaks over them.
+-- The great lumps of a wave: each falls to a place of its own dragging a white tail; a third of the circle apart, so that
+-- they never land in one heap.
+local function boulders(ctx: Fx.Ctx, g: Vector3, wave: number)
+	local r = reach(ctx)
+	local big = wave >= hits(ctx)
+	local dir = slant(ctx, wave)
+	local n = if big then 5 else 4
+	if ctx.simple then
+		n = 3
+	end
+	local turn = SgKit.rng:NextNumber(0, math.pi * 2)
+	for i = 1, n do
+		local a = turn + i / n * math.pi * 2
+		local out = if big and i == 1 then 0.1 else SgKit.rng:NextNumber(0.4, 0.78)
+		local to = g + V(math.cos(a), 0, math.sin(a)) * r * out + UP * 0.9
+		local from = to - dir * (HEIGHT / math.abs(dir.Y))
+		local size = (if big then 4.2 else 3.4) * SgKit.rng:NextNumber(0.85, 1.15)
+		local speed = (to - from).Magnitude / FALL
+		Fx.spray(ctx, from, "debris", LUMP, 1, {
+			dir = dir,
+			spread = 0,
+			speed = { speed, speed },
+			-- (it lies a moment where it struck: the bounce hides the change)
+			life = { FALL + 0.02, FALL + 0.02 },
+			size = { size * 0.8, size },
+			alpha = { 0, 0 },
+			rot = { 0, 360 },
+			rotSpeed = { -260, 260 },
+			emission = 0.3,
+			exact = true,
+		})
+		local now = 0
+		SgKit.over(FALL, function(_u: number, t: number): boolean?
+			now = t
+			return nil
+		end)
+		SgKit.beam(from, to, "trailSoft", c.ICE:Lerp(c.ICE_WHITE, 0.4), {
+			core = true,
+			width = size * 0.42,
+			width1 = 0.05,
+			seconds = FALL + 0.05,
+			hold = 0.8,
+			alpha = 0.6,
+			brightness = 1.1,
+			emission = 0.4,
+			follow = function(): (Vector3?, Vector3?)
+				local head = from + dir * speed * now
+				return head, from + dir * speed * math.max(0, now - 0.075) - dir * 0.3
+			end,
+		})
+	end
+end
+
+-- A fall over the whole circle: the great lumps, small hail between them with short streaks.
 local function fall(ctx: Fx.Ctx, g: Vector3, wave: number)
+	boulders(ctx, g, wave)
 	local r = reach(ctx)
 	local dir = slant(ctx, wave)
 	local big = wave >= hits(ctx)
@@ -56,7 +110,7 @@ local function fall(ctx: Fx.Ctx, g: Vector3, wave: number)
 	-- the frame's Bottom leans with the slant
 	from *= CFrame.fromMatrix(Vector3.zero, (-dir):Cross(Vector3.zAxis).Unit, -dir)
 	local area = V(r * 1.45, 1, r * 1.45)
-	Fx.spray(ctx, from, "debris", LUMP, if big then 26 else 18, {
+	Fx.spray(ctx, from, "debris", LUMP, if big then 22 else 14, {
 		area = area,
 		normal = Enum.NormalId.Bottom,
 		spread = 2,
@@ -68,17 +122,20 @@ local function fall(ctx: Fx.Ctx, g: Vector3, wave: number)
 		rotSpeed = { -400, 400 },
 		emission = 0.35,
 	})
-	Fx.spray(ctx, from, "spark", c.ICE_WHITE, if big then 20 else 14, {
-		area = area,
-		normal = Enum.NormalId.Bottom,
-		spread = 2,
-		speed = { speed * 0.96, speed * 1.04 },
-		life = { FALL, FALL },
-		size = { 1.1, 1.1 },
-		alpha = { 0.6, 0.35 },
-		parallel = true,
-		squash = -0.8,
-	})
+	if not big then
+		Fx.spray(ctx, from, "spark", c.ICE_WHITE, 14, {
+			area = area,
+			normal = Enum.NormalId.Bottom,
+			spread = 2,
+			speed = { speed * 0.96, speed * 1.04 },
+			life = { FALL, FALL },
+			size = { 1.8, 1.8 },
+			alpha = { 0.6, 0.35 },
+			parallel = true,
+			squash = -0.8,
+		})
+	end
+
 	if big then
 		-- the cloud itself comes down with it
 		Fx.spray(ctx, from, "smoke", CLOUD:Lerp(c.MIST, 0.4), 14, {
@@ -119,14 +176,15 @@ pieces.hailstorm_throw = function(ctx: Fx.Ctx)
 		end,
 		"smoke",
 		CLOUD,
-		60,
+		110,
 		ctx.seconds,
 		{
-			area = V(r * 1.5, 0.6, r * 1.5),
+			shape = "cylinder",
+			area = V(r * 2.1, 1.2, r * 2.1),
 			speed = { 0.1, 0.4 },
 			life = { 0.6, 0.8 },
-			sizeSeq = ns(0, r * 0.4, 1, r * 0.75),
-			alphaSeq = ns(0, 1, 0.25, 0.15, 0.7, 0.25, 1, 1),
+			sizeSeq = ns(0, r * 0.45, 1, r * 0.95),
+			alphaSeq = ns(0, 1, 0.2, 0.05, 0.7, 0.15, 1, 1),
 			rot = { 0, 360 },
 			emission = 0.1,
 		}
@@ -168,9 +226,9 @@ pieces.hailstorm_bounce = function(ctx: Fx.Ctx)
 		accel = V(0, -58, 0),
 		emission = 0.35,
 	})
-	if big then
-		-- the burst cloud rolls to the edge of the circle
-		Fx.ring(ctx, g + UP * 0.8, "smoke", c.MIST, 20, r * 2.3, {
+	if big or ctx.wave == 1 then
+		-- the frost of the first blow, then the burst cloud, rolls to the edge of the circle
+		Fx.ring(ctx, g + UP * 0.8, "smoke", if big then c.MIST else c.ICE_WHITE, 20, r * 2.3, {
 			sizeSeq = ns(0, r * 0.25, 1, r * 0.42),
 			alphaSeq = ns(0, 0.35, 0.5, 0.6, 1, 1),
 			life = { 0.5, 0.8 },
@@ -188,12 +246,13 @@ pieces.hailstorm_cloud = function(ctx: Fx.Ctx)
 		return
 	end
 	local top = g + UP * HEIGHT
-	Fx.stream(ctx, SgKit.fixedFrame(top), "smoke", CLOUD, 40, math.max(0.05, last - 0.3), {
-		area = V(r * 1.5, 0.6, r * 1.5),
+	Fx.stream(ctx, SgKit.fixedFrame(top), "smoke", CLOUD, 85, math.max(0.05, last - 0.3), {
+		shape = "cylinder",
+		area = V(r * 2.1, 1.2, r * 2.1),
 		speed = { 0.1, 0.4 },
 		life = { 0.5, 0.7 },
-		sizeSeq = ns(0, r * 0.55, 1, r * 0.75),
-		alphaSeq = ns(0, 1, 0.25, 0.15, 0.7, 0.25, 1, 1),
+		sizeSeq = ns(0, r * 0.55, 1, r * 0.95),
+		alphaSeq = ns(0, 1, 0.2, 0.05, 0.7, 0.15, 1, 1),
 		rot = { 0, 360 },
 		emission = 0.1,
 	})
@@ -202,34 +261,30 @@ pieces.hailstorm_cloud = function(ctx: Fx.Ctx)
 			fall(ctx, g, wave)
 		end)
 	end
-	-- the thread from the weapon that brings the cloud down
-	local tip = SgKit.follow(ctx.caster, "tip")
-	SgKit.after(last - 0.16, function()
-		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.MIST, {
-			core = true,
-			width = 0.12,
-			width1 = 0.22,
-			alpha = 0.3,
-			seconds = 0.18,
-			hold = 0.5,
-			brightness = 1.2,
-			emission = 0.8,
-			follow = function(): (Vector3?, Vector3?)
-				local t = tip()
-				return if t then t.Position else nil, top
-			end,
-		})
-	end)
 end
 
 pieces.hailstorm_white = function(ctx: Fx.Ctx)
 	local g, r = ground(ctx.at), reach(ctx)
+	-- splinters of the great lumps fly up, over the heads
+	Fx.spray(ctx, g + UP * 0.6, "iceShard", c.ICE, if ctx.wave >= hits(ctx) then 18 else 10, {
+		colorSeq = Fx.cs(c.ICE_WHITE, c.ICE, c.ICE_DEEP),
+		area = V(r * 1.3, 0.2, r * 1.3),
+		spread = 26,
+		speed = { 12, 23 },
+		accel = V(0, -50, 0),
+		life = { 0.45, 0.8 },
+		size = { 1.5, 0.9 },
+		alphaSeq = ns(0, 0, 0.7, 0.1, 1, 1),
+		rot = { 0, 360 },
+		rotSpeed = { -400, 400 },
+		emission = 0.25,
+	})
 	SgKit.after(0.3, function()
-		Fx.spray(ctx, g + UP * 0.3, "debris", LUMP, 26, {
+		Fx.spray(ctx, g + UP * 0.45, "debris", LUMP, 20, {
 			area = V(r * 1.45, 0.1, r * 1.45),
 			speed = { 0, 0 },
-			life = { 0.9, 1.3 },
-			sizeSeq = ns(0, 0.9, 0.6, 0.9, 1, 0.3),
+			life = { 0.9, 1.5 },
+			sizeSeq = ns(0, 1.7, 0.6, 1.6, 1, 0.4),
 			alphaSeq = ns(0, 0.6, 0.1, 0, 0.7, 0.1, 1, 1),
 			rot = { 0, 360 },
 			emission = 0.3,

@@ -3,6 +3,7 @@
 -- (0.31), then it drops into the target at the hit (0.40) and its point is in the earth at 0.47, where he kneels.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
@@ -117,7 +118,17 @@ pieces.execute_guillotine = function(ctx: Fx.Ctx)
 	end
 	edge(c.HEAT, c.EMBER, 1.4, back * 0.5, 0.5, 0.62)
 	SgKit.after(0.06, function()
-		edge(c.ASH, c.ASH, 0.6, back, 0, 0.5)
+		-- (a solid slab: two beams at one depth broke into rungs)
+		local slab = Pool.part("Block", c.ASH, V(0.6, TALL, 0.3), Enum.Material.SmoothPlastic, 0)
+		local at = g + back + UP * TALL / 2
+		SgKit.over(0.5, function(u: number): boolean?
+			slab.Size = V(0.6 * (1 - 0.75 * u), TALL, 0.3)
+			slab.CFrame = CFrame.lookAt(at, at + back)
+			slab.Transparency = math.clamp((u - 0.35) / 0.65, 0, 1)
+			return nil
+		end, function()
+			Pool.release(slab)
+		end)
 	end)
 	-- fire runs down both lips of it
 	Fx.spray(ctx, soot + back, "fire", c.HEAT, 26, {

@@ -11,9 +11,10 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local HERE = 0.28 -- the arm strikes down, seconds after the hit...
-local AGAIN = 0.42 -- ...and once more
-local CLOSE = 0.2 -- seconds the circle takes to close
+local THROW = 0.09 -- seconds the ember flies from the hand
+local HERE = 0.1 -- where it struck the circle catches, seconds after the hit...
+local AGAIN = { 0.28, 0.42 } -- ...and leaps up each time the arm is lashed down at the ground
+local CLOSE = 0.26 -- seconds the circle takes to close
 local RIM = 0.883 -- where the light of the ring image lies, a share of its radius
 local GONE = 1.9 -- the circle is out
 
@@ -27,8 +28,8 @@ end
 pieces.duel_arm = function(ctx: Fx.Ctx)
 	local chest, hand = Fx.point(ctx, "chest"), Fx.point(ctx, "l")
 	local run = 0
-	local live = math.max(0.06, ctx.seconds - 0.05 - 0.06)
-	SgKit.after(0.06, function()
+	local live = math.max(0.06, ctx.seconds - 0.05 - 0.03)
+	SgKit.after(0.05, function()
 		SgKit.over(live, function(u: number): boolean?
 			run = u
 			return nil
@@ -47,11 +48,21 @@ pieces.duel_arm = function(ctx: Fx.Ctx)
 				colorSeq = Fx.cs(c.HOT, c.HEAT, c.EMBER, 0.3),
 				speed = { 0, 0.5 },
 				life = { 0.1, 0.16 },
-				size = { 1.8, 0.5 },
+				size = { 2.4, 0.9 },
 				alpha = { 0.2, 1 },
 				emission = 0.8,
 			}
 		)
+		Fx.stream(ctx, Fx.follow(ctx, "l"), "fire", c.HEAT, 70, live, {
+			colorSeq = Fx.cs(c.HOT, c.HEAT, c.FIRE_DEEP, 0.25),
+			spread = 30,
+			speed = { 1, 4 },
+			life = { 0.12, 0.22 },
+			size = { 1.7, 0.4 },
+			alpha = { 0.1, 1 },
+			rot = { -25, 25 },
+			emission = 0.55,
+		})
 	end)
 end
 
@@ -60,17 +71,49 @@ pieces.duel_point = function(ctx: Fx.Ctx)
 	if not hand or not at then
 		return
 	end
-	SgKit.beam(hand, at, "trailSoft", c.SPARK, {
-		core = true,
-		width = 0.5,
-		width1 = 0.2,
-		seconds = 0.18,
-		hold = 0.4,
-		brightness = 1.4,
+	-- the gauntlet: a lump of ember thrown in his face, a tail of fire behind it
+	local path = SgKit.arc(hand, at, 0.7)
+	SgKit.ribbon(path, THROW, c.HEAT, {
+		width = 1.5,
+		life = 0.24,
+		to = c.FIRE_DEEP,
+		emission = 0.5,
+		white = 0.25,
+		beams = 1,
+		pre = 0.03,
+		head = 0.1,
 	})
-	Fx.pop(ctx, hand, "glow", c.HEAT, 1.8, 0.12)
-	Fx.pop(ctx, at, "star", c.SPARK, 3.4, 0.12)
-	Fx.light(ctx, at, c.HEAT, 11, 1.4, 0.2)
+	local now = 0
+	SgKit.over(THROW, function(u: number): boolean?
+		now = u
+		return nil
+	end)
+	Fx.stream(
+		ctx,
+		function(): CFrame?
+			local p = path(now)
+			return if p then CFrame.new(p) else nil
+		end,
+		"fire",
+		c.HEAT,
+		240,
+		THROW,
+		{
+			colorSeq = Fx.cs(c.HOT, c.HEAT, c.FIRE_DEEP, 0.3),
+			spread = 180,
+			speed = { 0, 3 },
+			life = { 0.16, 0.32 },
+			size = { 2.2, 0.4 },
+			alpha = { 0.05, 1 },
+			rot = { 0, 360 },
+			emission = 0.55,
+		}
+	)
+	SgKit.after(THROW - 0.02, function()
+		Fx.pop(ctx, at, "rays", c.SPARK, 6, 0.1)
+		Fx.flames(ctx, at, c.HEAT, 14, 2, { spread = 180, speed = { 6, 15 }, drag = 4, life = { 0.25, 0.45 } })
+		Fx.light(ctx, at, c.HEAT, 16, 1.8, 0.35)
+	end)
 end
 
 pieces.duel_line = function(ctx: Fx.Ctx)
@@ -78,25 +121,36 @@ pieces.duel_line = function(ctx: Fx.Ctx)
 	if not foe then
 		return
 	end
-	local a, b = Fx.feetOf(ctx), SgKit.ground(foe)
-	local away = (b - a).Magnitude
-	if away < 1 then
-		return
-	end
-	local dir = (b - a).Unit
-	SgKit.after(0.05, function()
-		SgKit.furrow(a + dir * 1.2, b, c.EMBER, {
-			pieces = 1,
-			jag = 0,
-			width = 1,
-			run = HERE - 0.09,
-			seconds = 1.3,
-			embers = 40,
-			simple = ctx.simple,
+	local target = ctx.target
+	local g = SgKit.ground(foe)
+	-- the challenged is marked: two blades crossed over his head
+	SgKit.after(THROW, function()
+		local right = SgKit.viewRight(Fx.look(ctx):Cross(UP))
+		local function over(side: number): () -> Vector3?
+			return function(): Vector3?
+				if not target then
+					return foe + UP * 3.6 - right * side
+				end
+				local head = SgKit.point(target, "head")
+				return if head then head + UP * 1.6 - right * side else nil
+			end
+		end
+		for _, side in { -1, 1 } do
+			SgKit.spike(over(side * 1.1), right * side + UP * 1.25, 3.4, 0.55, c.SPARK, {
+				grow = 0.09,
+				seconds = GONE - THROW,
+				hold = 0.75,
+				emission = 0.6,
+				brightness = 1.25,
+			})
+		end
+		Fx.ring(ctx, g + UP * 0.5, "smoke", c.DUST_DARK, 16, 15, {
+			life = { 0.45, 0.75 },
+			sizeSeq = ns(0, 0.9, 0.4, 2.2, 1, 2.8),
+			alphaSeq = ns(0, 0.25, 0.5, 0.45, 1, 1),
+			rot = { 0, 360 },
+			emission = 0,
 		})
-	end)
-	SgKit.after(HERE - 0.04, function()
-		Fx.sparks(ctx, b + UP * 0.3, c.HEAT, 14, 15, { dir = UP, spread = 50, size = { 0.45, 0 } })
 	end)
 end
 
@@ -122,8 +176,9 @@ pieces.duel_circle = function(ctx: Fx.Ctx)
 				{
 					beams = 2,
 					coreOnly = true,
-					width = 0.75,
-					life = 0.3,
+					width = 1.1,
+					head = 0.2,
+					life = 0.34,
 					to = c.EMBER,
 					white = 0.5,
 					brightness = 1.4,
@@ -137,7 +192,9 @@ pieces.duel_circle = function(ctx: Fx.Ctx)
 			SgKit.disc(feet() :: Vector3, "ring", r / RIM, c.EMBER, {
 				seconds = GONE - HERE - CLOSE * 0.5,
 				fadeIn = CLOSE * 0.5,
-				alpha = 0.25,
+				alpha = 0.15,
+				hold = 0.5,
+				to = c.FIRE_DEEP,
 				follow = feet,
 			})
 		end
@@ -150,40 +207,63 @@ pieces.duel_rim = function(ctx: Fx.Ctx)
 	local look = Fx.look(ctx)
 	local first = math.atan2(look.Z, look.X)
 	local closed = 0
-	local side = 0
-	-- one emitter jumping from place to place on what is already burning
-	local function rim(): CFrame?
-		local p = feet()
-		if not p then
-			return nil
+	local now = 0
+	SgKit.over(GONE, function(_u: number, t: number): boolean?
+		now = t
+		closed = math.clamp((t - HERE) / CLOSE, 0.02, 1)
+		return nil
+	end)
+	-- an emitter for each half running to and fro on what already burns (it draws a line between its places, so it may
+	-- never jump across), `lap` seconds from end to end
+	local function half(i: number, lap: number): () -> CFrame?
+		return function(): CFrame?
+			local p = feet()
+			if not p then
+				return nil
+			end
+			local u = math.abs((now / lap) % 2 - 1)
+			local a = first + (i + u * closed) * math.pi
+			return CFrame.new(p + V(math.cos(a) * r, 0, math.sin(a) * r))
 		end
-		side += 1
-		local a = first + (side % 2 + SgKit.rng:NextNumber(0, math.max(0.05, closed))) * math.pi
-		return CFrame.new(p + V(math.cos(a) * r, 0, math.sin(a) * r))
 	end
-	local function burn(rate: number, seconds: number, size: number, speed: number)
-		Fx.stream(ctx, rim, "fire", c.HEAT, rate, seconds, {
-			colorSeq = Fx.cs(c.HOT, c.HEAT, c.FIRE_DEEP, 0.25),
-			area = V(2.4, 0.1, 2.4),
-			spread = 8,
-			speed = { speed * 0.6, speed },
-			life = { 0.32, 0.5 },
-			sizeSeq = ns(0, size * 0.6, 0.35, size, 1, size * 0.2),
-			alphaSeq = ns(0, 0.1, 0.6, 0.4, 1, 1),
-			rot = { -20, 20 },
-			emission = 0.55,
-		})
+	local function burn(rate: number, seconds: number, size: number, speed: number, lap: number)
+		for i = 0, 1 do
+			Fx.stream(ctx, half(i, lap), "fire", c.HEAT, rate, seconds, {
+				colorSeq = Fx.cs(c.HOT, c.HEAT, c.FIRE_DEEP, 0.25),
+				area = V(0.8, 0.1, 0.8),
+				spread = 8,
+				speed = { speed * 0.6, speed },
+				life = { 0.34, 0.55 },
+				sizeSeq = ns(0, size * 0.6, 0.35, size, 1, size * 0.2),
+				alphaSeq = ns(0, 0.1, 0.6, 0.4, 1, 1),
+				rot = { -20, 20 },
+				emission = 0.55,
+			})
+		end
 	end
 	SgKit.after(HERE, function()
-		SgKit.over(CLOSE, function(u: number): boolean?
-			closed = u
-			return nil
+		burn(105, 1.25, 2.2, 3, 0.2)
+	end)
+	for _, at in AGAIN do
+		SgKit.after(at, function()
+			burn(190, 0.12, 3.8, 9, 0.12)
 		end)
-		burn(170, 1.2, 2.1, 3)
-	end)
-	SgKit.after(AGAIN + CLOSE * 0.3, function()
-		burn(260, 0.16, 3.4, 7)
-	end)
+	end
+	if not ctx.simple then
+		-- embers drift up off the ring while it dies
+		SgKit.after(0.6, function()
+			Fx.stream(ctx, half(0, 0.3), "glow", c.EMBER, 45, 1, {
+				colorSeq = Fx.cs(c.SPARK, c.EMBER, c.FIRE_DEEP, 0.3),
+				area = V(1.5, 0.2, 1.5),
+				spread = 15,
+				speed = { 3, 6 },
+				life = { 0.6, 1.1 },
+				size = { 0.8, 0.1 },
+				alpha = { 0.1, 0.9 },
+				emission = 0.8,
+			})
+		end)
+	end
 end
 
 return { pieces = pieces }

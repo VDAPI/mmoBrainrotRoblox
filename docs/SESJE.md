@@ -18398,6 +18398,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Logic/AzgorFight.runeRing`. Bez Studio.
 - bossy.efekty: 12 efektów (`src/client/Vfx/BossFx.luau`), `SgKit.brush`, pola w `Data/BossMotions`, podpięcie w
   `CombatFxController`, scena i podgląd `tools/vfx/bossfx/` (stage, dump, render), test `tests/bossfx.spec.luau`.
+## 2026-12-23 miasto R22: skała zamkowa, ogrody i gospodarstwo w kodzie (gałąź `r22-do-gry`)
+- Trzy niezależne commity. A: `TownGen/Structures` (`cliffRuns`, `cliffPosts`, `cliffs`), sloty `cliff:*`, test `castlecliff.spec`. B: `TownGen/Parterre`
+  (nowy), `Gardens`, sloty `prop:green*`, test `parterre.spec`. C: `Outside` (`barn`, `farm`), `Props.waterWheel`, `Kit.SPIN` i `Kit.TRANSPARENT`
+  (`BlueprintBuild`, `KitAssets`), `Logic/CauldronShape` i `World/Cauldron`, koniec `forgeRace`, test `homestead.spec`.
+- Źródła `art/zespol/miasto/{skala-zamkowa,ogrody-zamkowe,gospodarstwo}`; import 13 GLB: `do_importu/CO-WGRAC-miasto-R22.txt`. Bez Studio.
 ## 2026-12-23 jaskinie R01: wnętrza trzech jaskiń Łąk z Blendera
 - Sztuka `art/zespol/jaskinie/{skaly,kryjowka,kopiec,mchy}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` →
   `art/zespol/jaskinie/do_importu/` (4 GLB + `CO-WGRAC-jaskinie-R01.txt`) i `Data/CaveModels/{Models,Maps}`.
@@ -18436,3 +18441,29 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Logic/CaveModels.life` (iskry i para koszy bez dressingu), `World/Layouts/dungeon_frostpeak`, `TownFxController` (płomień gaśnie z tagiem).
 - `BossScripts/vaelgrath` + `HallSign` (`lamps`, część `Flame`), `Logic/VaelgrathFight.passLine` (`edge`). Testy: `bosshalls`, `bossfights`.
 - `tools/maps/caveview` rysuje też 34 study skały za brzegiem mapy. Podgląd obejrzany; bez Studio.
+
+## 2026-12-23 miasto: płynność, pomiar i odchudzenie (gałąź `miasto-plynnosc`)
+- Pomiar: `lune run tools/town_perf.luau [co]` (`tools/TownCells.luau`, 8 punktów, poziomy low i high); siatki i trójkąty modeli z GLB
+  (też z historii gita): `python3 tools/kit/model_costs.py` → `tools/kit/town_model_costs.json`. Paczki bez GLB (`common_*`, `grass_*`,
+  5 starych `city_*`) liczone jako jedna siatka bez trójkątów (kolumna „?”). Kolumn nie przelicza się na klatki.
+- Najcięższy punkt (targ, high): części 30 998 → 21 245, cienie 9 126 → 7 052, kolizje 20 660 → 12 400, trójkąty 1,79 → 1,62 mln. Całe miasto:
+  47 576 → 38 001 części.
+- Zmiany: `tools/kit/collide_merge.py` (wołany przez `town_models.py` dla `city_*` i `bridge_models.py`), `Data/Town/Models/*`, `BridgeModels`,
+  poziom `near` (`Blueprint`, `TownGen.all`, `Kit.NEAR`, `BlueprintBuild`, `TownDetailController`), `Logic/KitShadow`, `KitAssets.prepare` (cień,
+  niewidoczny znacznik `__ref` usuwany z modeli miasta), `KitCollision.meshCollides`, `TownModels.statueSpots`, `FarmBuild`. Test `townperf.spec`.
+- Zostało (wymaga ponownego importu): arena 155,8 tys. trójkątów stale u klienta i posąg po ok. 2,5 tys.; żywopłot 10 siatek na moduł.
+- Runda 3 (ocena 100): 7 ozdób (`tools/postac/glowa/detale/`), 9 malunków (`malunki.py`), kozia bródka i broda wzdłuż żuchwy. Paczka
+  `art/zespol/kreator/do_importu/` (`face_b_heads`, `face_b_beards`), miniatury `tools/postac/glowa/atlas.py` → `art/ui/ui_looks_*`.
+
+## 2026-12-23 postac R11: Pan Chorągwi, Pogromca, Straż Świtu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/pan_choragwi.py` v3, `pogromca.py` v3, `straz_switu.py` v4); `roblox_b.py`: 3 wpisy,
+  `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny 600), `Logic/WardrobeShelf.isNew`, `Logic/UiArt.remadeOutfit`, `Logic/UiArtKeys`, `UI/UiArtState.cosmetic`,
+  garderoba (`Model`, `Sets`), sklep premium (`Cosmetics`). Ikony: `ui_shop_09.png` (3 pola). Test: `wardrobeshelf.spec`.
+- Paczka: `garderoba/do_importu/R11-stroje` + `CO-WGRAC-R11-stroje.txt`. Bez Studio.
+## 2026-12-23 jaskinie R02: wnętrza trzech jaskiń Mrocznego Boru z Blendera
+- Sztuka `art/zespol/jaskinie/{nora,kurhan,krypta}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `den`, `barrow`, `crypt`; klucze
+  `motyw:część` i `model:część` w `CLEAR` / `FX`, ręczne bryły `BOXES`) → 3 GLB + `CO-WGRAC-jaskinie-R02.txt` w `do_importu/` i
+  `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
+  snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.

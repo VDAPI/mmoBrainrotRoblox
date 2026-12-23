@@ -191,21 +191,16 @@ describe("Data/VfxTextures (S112)", function()
 		expect(Config.AnimLab.vfxEvery > 0).toBe(true)
 	end)
 
-	it("SkillVfx texture keys exist and are of the right kind", function()
-		local function check(id: string, key: string?, kind: string)
-			if key == nil then
-				return
-			end
-			local def = VfxTextures.get(key)
-			if not def or def.kind ~= kind then
-				error(`{id}: {key} is not a {kind} texture`)
-			end
-		end
+	it("SkillVfx texture keys exist and are particle textures", function()
+		local keys = 0
 		for id, entry in SkillVfx do
-			check(id, entry.decal, "decal")
-			check(id, entry.circle, "beam")
-			check(id, entry.sparks, "particle")
+			for name, key in entry.tex or {} do
+				keys += 1
+				local def = VfxTextures.get(key)
+				expect({ id, name, key, def and def.kind }).toEqual({ id, name, key, "particle" })
+			end
 		end
+		expect(keys > 0).toBe(true)
 	end)
 end)
 
@@ -251,7 +246,7 @@ describe("AnimLab vfx (S112)", function()
 			expect(seen[name]).toBe(true)
 		end
 		-- old pieces with a textured layer (D1) can be compared with `vfx tex on/off`
-		for _, name in { "glow", "weaponTrail", "falcon" } do
+		for _, name in { "weaponTrail", "falcon" } do
 			expect(seen[name]).toBe(true)
 		end
 	end)

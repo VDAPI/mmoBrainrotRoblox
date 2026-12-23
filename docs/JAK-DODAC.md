@@ -129,13 +129,13 @@
   "Hit", hitTime? }`, znacznik `Hit`, prędkość z `Logic/ClipFit`, zapas: poza z kodu; `docs/ANIMACJE.md` §6); czas
   trafienia ataku tylko z `AttackMotions.SERVER_HIT`, pozy ataku podgląda `lune run tools/diag/posedump.luau out.json attack:all`.
   Strzały Łowcy (S115): funkcja kluczy na `ShotRig` (`BOW`, `CROSSBOW`, wariant `crossbowOf`), puszczenie w `release`;
-  pola `SkillVfx` `launch` / `strike` / `toss` / `rim`, składniki `snare` / `stormCloud`, dźwięki faz `skill.<id>.trigger` /
+  pola `SkillVfx` `launch` / `strike`, składnik `snare`, dźwięki faz `skill.<id>.trigger` /
   `.wave` (`docs/ANIMACJE.md` §12).
   S114: czasy serwera przypięte w `tests/fixtures/skill_timing.luau` (wiersz nowej umiejętności dopisuje się ręcznie);
   warianty ruchu `SkillMotions.<id>.variants` (`variant({ weapon?, hits?, move?, keys })`, bez zdarzeń, `SkillPose.pick`);
   wpis `SkillVfx` w trzech warstwach i z innym podpisem niż reszta klasy (`tests/SkillLooks`: nowy składnik dostaje
   warstwę i koszt), klucz dźwięku `skill.<id>` w `Data/Sfx`; znaczenie `n` zdarzenia tylko przez `Logic/SkillFxWave`.
-  Podpis umiejętności (2026-12-08/09): kawałki `sg<w|c|h|m>…` w `client/Vfx/Sg<Klasa>` z kosztem w `Data/SgVfx<Klasa>`
+  Podpis umiejętności (2026-12-08/09): kawałki `<id>_…` w `client/Vfx/SkillFx/<id>` z kosztem w `Data/SkillFx/<id>`
   (`tests/sgvfx.spec`), narzędzia w `Vfx/SgKit`; szybki łuk lub spirala (ponad ~10 rad/s, np. zamach, wir) to
   `SgKit.ribbon(…, { beams = n })` (wiązki do pół obrotu każda, gładkie przy każdym FPS; koszt 2 wiązki na kawałek,
   1 z `coreOnly`), wolniejsze i proste smugi zostają na `Trail`. Łuk zamachu, który w chwili trafienia jest już w
@@ -143,8 +143,7 @@
   ku bieli (to róż: `white = 0`, jasny koniec ku `EMBER`/`HOT`; rozjaśnianie przez `SgKit.lighten`, które czerwień
   prowadzi ku złotu), a tekstura `darkSpark` (kropla) nigdy w czerwieni (krew; `sgvfx.spec` pilnuje Wojownika i szkoły
   furii), tak samo ciemna czerwień i czerwono-czarny dym (poświata furii `FURY`, dym `ASH`). Światło kawałka liczy
-  się w jego koszcie: umiejętność z własnym światłem nie dostaje światła `Juice` (`SkillJuice.ownLight`). Pojedynczy zamach Wojownika: `bladeSweep(ctx, look)` w kawałku ciała (łuk z `SkillVfx.slash`), bez `slash`
-  i `trail`; umiejętność `sg` nie dostaje obrysu stożka ani linii. Runa i inny obrazek na ziemi bez symboli religijnych
+  się w jego koszcie: umiejętność z własnym światłem nie dostaje światła `Juice` (`SkillJuice.ownLight`). Runa i inny obrazek na ziemi bez symboli religijnych
   (krzyż, heksagram, oko w trójkącie, cztery jednakowe ramiona); przerysowany obrazek do czasu wgrania: `id = ""`
   i `stand = "<wgrany klucz>"` w `Data/VfxTextures`.
 - **Okno umiejętności** (S139): drzewko puli i szczegóły tylko z `PathView.poolView` / `skillDetails` (rezerwacja przez
@@ -620,6 +619,8 @@
   figurze `rigid` z `AvatarBuild.applyProcedural`: ViewportFrame i posąg bez Humanoida nie dopasowują warstw, surowe
   stały obok ciała) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
   wyłączony: własne wagi). Test `layeredlook.spec`.
+- **Stary strój przerobiony na ciało B** (R11): `{ bodyB = "<id>" }` przy tym samym wpisie w `Data/Cosmetics` (id i źródło bez zmian),
+  wpis w `OutfitsB`, obraz kafelka `kosmetyki/<id kosmetyku>_b` w nowym arkuszu (stary obraz zostaje do jego wgrania).
 - **Podstawowy strój klasy** (R10): `bodyB` przy `kit` w `Data/ClassLooks`, wpis w `OutfitsB`, obraz kafelka `outfit_class_<klasa>`.
 - **Ciało B / strój warstwowy na ciele B** (postac R02, 2026-12-16): strój modelowany na `tools/postac/cialo_b.py`
   (moduł `tools/postac/stroje/<id>.py`, warstwy jako obiekty skórowane na kości R15, GLB + mapy kolor / normal / MR),

@@ -149,6 +149,9 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			part.Transparency = mesh.t or 0
 			if mesh.fx then
 				tag(part, mesh.fx, id)
+				if mesh.fx == "fire" then
+					part:SetAttribute("FxColor", part.Color) -- R02: a modelled flame burns in its own colour
+				end
 			end
 			part.Parent = model
 			made += 1

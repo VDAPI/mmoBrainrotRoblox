@@ -23,7 +23,7 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		crushingBlow_raise = spec("body", "cast", { 2, 0, 0, 1 }), -- the lid forms high over the enemy, grit and gold rise to it
 		crushingBlow_clang = spec("core", "impact", { 1, 0, 1, 0 }), -- it meets the helmet, the light as it lands
-		crushingBlow_lid = spec("body", "impact", { 1, 3, 0, 3 }), -- dark iron, the seal and an iron band fall to the ground
+		crushingBlow_lid = spec("body", "impact", { 1, 6, 0, 3 }), -- dark iron, the seal, an iron band, a gold rim with rivets (parts) fall to the ground
 		crushingBlow_crater = spec("body", "impact", { 4, 0, 0, 1 }), -- cracks, dust and sparks squeezed out flat, stones up
 		crushingBlow_settle = spec("trail", "impact", { 2, 0, 0, 0 }), -- dust and gold embers over the seal in the ground
 	},

@@ -461,6 +461,12 @@ def hud_files(state):
     return sorted(list(hud.get("sheets", {})) + [e["file"] for e in hud.get("singles", {}).values()])
 
 
+def look_files():
+    """The creator's thumbnail sheets, packed by tools/postac/glowa/atlas.py: their rows stay."""
+    ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "art", "ui")
+    return [f for f in os.listdir(ui) if re.fullmatch(r"ui_looks_\d\d\.png", f)]
+
+
 def sheet_files(state):
     out = {}
     for c in state["cells"].values():
@@ -515,7 +521,7 @@ def all_files(state):
     for fs in sheet_files(state).values():
         files += fs
     files += [e["file"] for e in state["singles"].values()]
-    return sorted(files + hud_files(state))
+    return sorted(files + hud_files(state) + look_files())
 
 
 def check_ids(root, write_list=False, quiet=False):

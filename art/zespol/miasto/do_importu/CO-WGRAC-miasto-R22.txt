@@ -1,0 +1,26 @@
+Miasto R22: skała zamkowa, ogrody i gospodarstwo (13 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+Każdy zestaw (A, B, C) działa osobno.
+
+A. Skała pod zamkiem:
+  city_cliff_a_01.glb          ściana skalna, moduł a
+  city_cliff_b_01.glb          ściana skalna, moduł b
+  city_cliff_c_01.glb          ściana skalna, moduł c
+  city_cliff_post_01.glb       narożnik i zakończenie
+
+B. Ogrody:
+  city_topiary_double_01.glb   krzew z dwiema kulami
+  city_topiary_cone_01.glb     krzew w stożek
+  city_sundial_01.glb          zegar słoneczny
+  city_stag_01.glb             posąg jelenia
+  city_vinerow_01.glb          rząd winorośli
+  city_herbbed_01.glb          rabata z ziołami
+
+C. Gospodarstwo:
+  city_barn_01.glb             stodoła przy czterech zagrodach
+  city_forgewheel_01.glb       koło wodne Kuźni (kręci się w grze)
+  city_alchemy_cauldron_01.glb kocioł alchemików przy Aptece
+
+Do czasu importu: stoją dotychczasowe skały, kocioł, koło i stodoła, w ogrodach proste bryły.
