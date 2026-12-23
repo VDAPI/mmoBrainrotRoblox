@@ -1,0 +1,225 @@
+--!strict
+-- Wheel of Fortune v1b (animacje.wheelOfFortune, R01): the capstan. The wheel lies flat and he shoves its bar round from the side.
+-- 0.14: turned to the right, both hands on the bar (right above left), the left foot dug in behind. 0.21-0.33: strain, the body sinks lower and
+-- lower against it, the elbows bent. 0.38: it gives, the front foot leaves the ground. 0.50 (hit): shoved away: the foot lands far ahead, the
+-- arms and the back leg long, one slope from the heel to the hands. 0.57-0.66: he is carried round with it to face the target, arms opening; 0.75 stands.
+-- One set of keys for every weapon (mace = FORWARD, holy staff = UPRIGHT mount).
+-- Arms by kolo.py, then tools/anim/film/kin.py from v1b.spec.py; joints as in Data/SkillMotions.
+
+return {
+	keys = {
+		-- turns to the bar, the left foot goes back
+		{
+			t = 0.06,
+			pose = {
+				root = { -2, -24, 0, -0.06 },
+				waist = { -3, -10, 0 },
+				rShoulder = { 43.7, 2.9, -7.3 },
+				rElbow = { 22.4, 0, 0 },
+				rWrist = { -41, 0, 4 },
+				lShoulder = { -18.7, 3.5, 3.5 },
+				lElbow = { 88.9, 0, 0 },
+				lWrist = { 0.8, 0, -0.1 },
+				rHip = { 39.4, -0.9, 0.2 },
+				lHip = { 35.9, -3.2, -12.7 },
+				rKnee = { 59.7 },
+				lKnee = { 82.9 },
+				neck = { 5, 4, 0 },
+			},
+		},
+		-- HANDS ON: the bar taken before the chest, the drive foot dug in
+		{
+			t = 0.14,
+			pose = {
+				root = { -14, -74, 0, -0.3 },
+				waist = { -6, -14, 0 },
+				rShoulder = { 34.7, 8.9, -6.3 },
+				rElbow = { 101.4, 0, 0 },
+				rWrist = { -60, 0, -32 },
+				lShoulder = { 32.3, -20.6, 8.7 },
+				lElbow = { 52.2, 0, 0 },
+				lWrist = { -2.6, 0, 0.1 },
+				rHip = { 70.7, -8.6, -2.8 },
+				lHip = { 29.7, -4.2, -11.2 },
+				rKnee = { 81.8 },
+				lKnee = { 88.8 },
+				neck = { 11.8, 13.2, 0 },
+			},
+		},
+		-- the shoulders go in
+		{
+			t = 0.21,
+			pose = {
+				root = { -26, -80, 0, -0.42 },
+				waist = { -12, -20, 0 },
+				rShoulder = { 42.9, 23.5, -0.9 },
+				rElbow = { 114.7, 0, 0 },
+				rWrist = { -60, 0, -34.2 },
+				lShoulder = { 30.3, -31.6, -0.3 },
+				lElbow = { 80.2, 0, 0 },
+				lWrist = { 0.4, 0, 0.1 },
+				rHip = { 90.8, -38.5, -38.3 },
+				lHip = { 41.5, 2.5, -10.3 },
+				rKnee = { 90.8 },
+				lKnee = { 95.1 },
+				neck = { 19.5, 16, 0 },
+			},
+		},
+		-- STRAIN: lower and lower, the wheel creeps
+		{
+			t = 0.31,
+			pose = {
+				root = { -37, -80, 0, -0.55 },
+				waist = { -15, -24, 0 },
+				rShoulder = { 71.7, 26.9, 3.7 },
+				rElbow = { 102.4, 0, 0 },
+				rWrist = { -60, 0, -49 },
+				lShoulder = { 40.6, -47.3, -17.2 },
+				lElbow = { 87.9, 0, 0 },
+				lWrist = { 1.4, 0, -0.2 },
+				rHip = { 109.5, -1.5, -1.2 },
+				lHip = { 53.5, 2.1, -11.5 },
+				rKnee = { 100.6 },
+				lKnee = { 102.3 },
+				neck = { 25, 21.1, 0 },
+			},
+		},
+		-- it gives, the front foot leaves the ground
+		{
+			t = 0.38,
+			pose = {
+				root = { -38, -80, 0, -0.4 },
+				waist = { -13, -25, 0 },
+				rShoulder = { 107.7, 17.9, -2.3 },
+				rElbow = { 61.4, 0, 0 },
+				rWrist = { -60, 0, -54 },
+				lShoulder = { 73.6, -43.3, -18.2 },
+				lElbow = { 49.9, 0, 0 },
+				lWrist = { 0.4, 0, -0.2 },
+				rHip = { 109.1, -6.3, -7.3 },
+				lHip = { 53.5, 3.2, -9.1 },
+				rKnee = { 94.4 },
+				lKnee = { 93.9 },
+				neck = { 34.6, 28.2, 0 },
+			},
+		},
+		-- the legs drive through
+		{
+			t = 0.44,
+			pose = {
+				root = { -39, -78, 0, -0.25 },
+				waist = { -10, -26, 0 },
+				rShoulder = { 147.3, 18.8, 1.9 },
+				rElbow = { 11.4, 0, 0 },
+				rWrist = { -59.9, 0, -45.2 },
+				lShoulder = { 108, -43.9, -18.2 },
+				lElbow = { 3.8, 0, 0 },
+				lWrist = { -0.8, 0, -0.2 },
+				rHip = { 97.9, -2.2, 0.3 },
+				lHip = { 53.1, 1, -8.9 },
+				rKnee = { 49.1 },
+				lKnee = { 84.4 },
+				neck = { 39.6, 31.9, 0 },
+			},
+		},
+		-- HIT: the wheel shoved away, one line from the heel to the hands
+		{
+			t = 0.5,
+			pose = {
+				root = { -39, -76, 0, -0.18 },
+				waist = { -8, -27, 0 },
+				rShoulder = { 153.7, 20.9, 2.7 },
+				rElbow = { 0.4, 0, 0 },
+				rWrist = { -60, 0, -38 },
+				lShoulder = { 110, -41.9, -18.2 },
+				lElbow = { 1.8, 0, 0 },
+				lWrist = { -0.8, 0, -0.2 },
+				rHip = { 77.2, 6.1, 7.6 },
+				lHip = { 52.3, -1.7, -10 },
+				rKnee = { 17.1 },
+				lKnee = { 79.4 },
+				neck = { 40, 44.5, 0 },
+			},
+		},
+		-- after it: the arms sweep round with the bar
+		{
+			t = 0.57,
+			pose = {
+				root = { -29, -56, 0, -0.36 },
+				waist = { -8, -4, 0 },
+				rShoulder = { 152.6, 6, 14.8 },
+				rElbow = { 0.4, 0, 0 },
+				rWrist = { -60, 0, -31.8 },
+				lShoulder = { 104, -49.9, -10.2 },
+				lElbow = { 2.8, 0, 0 },
+				lWrist = { -2.8, 0, -0.2 },
+				rHip = { 78.4, -55.6, -37.2 },
+				lHip = { 48.1, -33.7, -28.8 },
+				rKnee = { 46.2 },
+				lKnee = { 96.7 },
+				neck = { 36.2, 43.9, 0 },
+			},
+		},
+		-- it runs by itself, the body comes up and round
+		{
+			t = 0.66,
+			pose = {
+				root = { -6, -18, 0, -0.3 },
+				waist = { -2, 8, 0 },
+				rShoulder = { 71.3, -21.7, 24 },
+				rElbow = { 27.8, 0, 0 },
+				rWrist = { -59.9, 0, -18.8 },
+				lShoulder = { 87.2, -28.3, 0.9 },
+				lElbow = { 5, 0, 0 },
+				lWrist = { -1.9, 0, 0.1 },
+				rHip = { 54.6, -9.3, 23 },
+				lHip = { 45.2, -12.2, -30.3 },
+				rKnee = { 74.1 },
+				lKnee = { 97.8 },
+				neck = { 21.7, 10.7, 0 },
+			},
+		},
+		-- the right foot comes home
+		{
+			t = 0.71,
+			pose = {
+				root = { -1, -5, 0, -0.12 },
+				waist = { 0, 3, 0 },
+				rShoulder = { 17.3, -23.7, 7 },
+				rElbow = { 59.8, 0, 0 },
+				rWrist = { -55.9, 0, -6.8 },
+				lShoulder = { 27, -10.3, -3.9 },
+				lElbow = { 45.5, 0, 0 },
+				lWrist = { -0.4, 0, 0 },
+				rHip = { 41.2, -7.9, 16.9 },
+				lHip = { 44, 10.5, -0.7 },
+				rKnee = { 76 },
+				lKnee = { 73.9 },
+				neck = { 11, 2, 0 },
+			},
+		},
+		-- stands
+		{
+			t = 0.75,
+			pose = {
+				root = { 0, 0, 0, -0.01 },
+				waist = { 0, 0, 0 },
+				rShoulder = { 5.3, -10.7, 4 },
+				rElbow = { 42.8, 0, 0 },
+				rWrist = { -35.9, 0, -3.8 },
+				lShoulder = { -0.2, -1.6, -4.3 },
+				lElbow = { 31.4, 0, 0 },
+				lWrist = { 1, 0, 0 },
+				rHip = { 32.7, -5.7, 0.6 },
+				lHip = { 32.7, 5.7, -0.6 },
+				rKnee = { 56.4 },
+				lKnee = { 56.4 },
+				neck = { 6, 0, 0 },
+			},
+		},
+	},
+	recover = 0.3,
+	hit = 0.5,
+	lock = true,
+	smooth = true,
+}

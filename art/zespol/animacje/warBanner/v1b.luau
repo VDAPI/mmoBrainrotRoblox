@@ -1,8 +1,8 @@
 --!strict
 -- War Banner v1b "przysięga" (animacje.warBanner, R01): an oath by the banner. The right arm swings the shaft (the sword, point up)
 -- out to the right and round in one wide arc over the head (0.30), plants it upright beside him and he drops on the left knee, the
--- fist with the shield on the heart (hit 0.40). The head bows (0.47-0.58), then the face rises to the cloth and the shield opens to the left
--- for the allies (0.70); he gets up along the shaft (0.82).
+-- fist with the shield on the heart (hit 0.40). The head bows (0.47-0.58), then the face rises to the cloth and the shield opens high to the left,
+-- its crest to the allies (0.70); he gets up along the shaft (0.82).
 -- The shaft stands 1.45 studs to the right and 0.6 ahead. Solved by tools/anim/film/kin.py and drzewce.py from v1b.spec.py.
 
 return {
@@ -33,9 +33,9 @@ return {
 			pose = {
 				root = { 0, -6, 0, -0.08 },
 				waist = { 0, -8, 0 },
-				rShoulder = { 49.3, -90, -54.2 },
-				rElbow = { 49.6, 0, 0 },
-				rWrist = { -60, 0, 59.3 },
+				rShoulder = { 51.9, -90, -52.1 },
+				rElbow = { 47.6, 0, 0 },
+				rWrist = { -60, 0, 60 },
 				lShoulder = { -31.3, -19.6, -50.5 },
 				lElbow = { 100.5, 0, 0 },
 				lWrist = { -55, 17.4, 24.8 },
@@ -53,16 +53,16 @@ return {
 			pose = {
 				root = { 3, -4, -0.2, 0.04 },
 				waist = { 3, -6, -0.5 },
-				rShoulder = { 84.3, -78.5, -61.2 },
-				rElbow = { 57.3, 0, 0 },
-				rWrist = { -60, 0, -47.1 },
+				rShoulder = { 88.9, -71, -67.1 },
+				rElbow = { 52.9, 0, 0 },
+				rWrist = { -57.3, 0, 60 },
 				lShoulder = { -12.6, -29.7, -44.1 },
 				lElbow = { 95.3, 0, 0 },
 				lWrist = { -50, 16.2, 35.8 },
 				rHip = { 54.9, 10.2, 14.3 },
-				lHip = { 23, 9.6, -1 },
+				lHip = { 19.1, 6.6, -8.9 },
 				rKnee = { 71.2 },
-				lKnee = { 46.4 },
+				lKnee = { 71.3 },
 				neck = { 12.1, 0.3, 0 },
 			},
 			ease = "out",
@@ -80,7 +80,7 @@ return {
 				lElbow = { 114.5, 0, 0 },
 				lWrist = { -33.4, 11.9, 23.4 },
 				rHip = { 92.6, -6.6, 30.3 },
-				lHip = { -3.6, -30.2, -16 },
+				lHip = { -3.5, -30, -16.3 },
 				rKnee = { 88.7 },
 				lKnee = { 101.9 },
 				neck = { 10, 8, 0 },
@@ -136,9 +136,9 @@ return {
 				rShoulder = { 5.9, -20, 2.2 },
 				rElbow = { 110.9, 0, 0 },
 				rWrist = { -32.3, 0, 60 },
-				lShoulder = { -2.6, 27.5, -119 },
-				lElbow = { 115.9, 0, 0 },
-				lWrist = { -54.8, 47.3, 55 },
+				lShoulder = { -11.5, 23.4, -127.8 },
+				lElbow = { 75.2, 0, 0 },
+				lWrist = { -55, 55, 55 },
 				rHip = { 89.9, -8.8, 28.5 },
 				lHip = { -6.1, -30.5, -14.2 },
 				rKnee = { 88.8 },
@@ -156,9 +156,9 @@ return {
 				rShoulder = { 11.3, -23.9, -12.9 },
 				rElbow = { 130.2, 0, 0 },
 				rWrist = { -55.1, 0, 60 },
-				lShoulder = { -43.6, 51.4, -77.3 },
-				lElbow = { 129.2, 0, 0 },
-				lWrist = { -48, 16.4, 28.1 },
+				lShoulder = { -28.9, 68.2, -78.9 },
+				lElbow = { 129.1, 0, 0 },
+				lWrist = { -55, 27.2, 34.7 },
 				rHip = { 68.1, -33.1, 3.4 },
 				lHip = { 31.9, 5.2, -5.4 },
 				rKnee = { 55.8 },
