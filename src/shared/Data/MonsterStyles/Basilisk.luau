@@ -885,8 +885,8 @@ local LYING: Pose = merge(
 )
 local DEATH_SPRAWL: Action = {
 	strike = 0.12,
-	follow = 1.5,
-	recover = 0.6,
+	follow = 1.0,
+	recover = 0.32,
 	legs = true,
 	full = true,
 	hold = true,
@@ -967,8 +967,8 @@ local ON_SIDE: Pose = merge(LIMP, {
 local DROPPED: Pose = { FLo = deg(-70), FLu = deg(30), HLo = deg(-45), HLu = deg(0) }
 local DEATH_FALL: Action = {
 	strike = 0.12,
-	follow = 1.4,
-	recover = 0.6,
+	follow = 0.98,
+	recover = 0.34,
 	legs = true,
 	full = true,
 	hold = true,

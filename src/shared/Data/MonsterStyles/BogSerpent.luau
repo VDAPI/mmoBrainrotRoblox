@@ -254,8 +254,8 @@ local function actions(o: { [string]: any }): { [string]: any }
 		-- the throes: the neck lashes from side to side, each time lower, and drops aslant over the ring
 		deathWrithe = {
 			strike = 0.14,
-			follow = 0.95,
-			recover = 0.6,
+			follow = 0.85,
+			recover = 0.45,
 			hold = true,
 			sided = true,
 			keys = {

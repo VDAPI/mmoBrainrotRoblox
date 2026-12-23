@@ -1145,9 +1145,9 @@ local function lie(over: Pose): Pose
 	return from(LYING, over)
 end
 local DEATH_SIDE = {
-	strike = 0.18,
-	follow = 1.0,
-	recover = 0.7,
+	strike = 0.16,
+	follow = 0.8,
+	recover = 0.46,
 	legs = true,
 	hold = true,
 	full = true,
@@ -1383,8 +1383,8 @@ local function prone(over: Pose): Pose
 end
 local DEATH_PRONE = {
 	strike = 0.16,
-	follow = 0.85,
-	recover = 0.6,
+	follow = 0.78,
+	recover = 0.5,
 	legs = true,
 	hold = true,
 	full = true,

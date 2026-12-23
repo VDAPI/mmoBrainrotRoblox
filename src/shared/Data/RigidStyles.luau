@@ -1000,8 +1000,8 @@ local function deathSink(_o: { [string]: any }): Action
 	local lie: Pose = { nP = deg(162), nY = deg(16), hP = deg(66), calmTail = 1 }
 	return {
 		strike = 0.14,
-		follow = 0.7,
-		recover = 0.95,
+		follow = 0.65,
+		recover = 0.65,
 		hold = true,
 		keys = {
 			key("S", 1, "out", { nP = -deg(34), hP = deg(4), calmTail = 0.3 }),
@@ -1022,8 +1022,8 @@ local function deathWrithe(_o: { [string]: any }): Action
 	local lie: Pose = { nP = deg(162), nY = deg(20), hP = deg(66), calmTail = 1 }
 	return {
 		strike = 0.14,
-		follow = 1,
-		recover = 0.95,
+		follow = 0.85,
+		recover = 0.45,
 		hold = true,
 		keys = {
 			key("S", 1, "out", { nP = -deg(40), tC = deg(20) }),

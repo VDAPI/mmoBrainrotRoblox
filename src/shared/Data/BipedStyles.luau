@@ -14,6 +14,7 @@
 local BossStyles = require("./BossStyles")
 
 local SalamanderStyle = require("./MonsterStyles/Salamander") :: any
+local WyvernStyle = require("./MonsterStyles/Wyvern") :: any
 
 local BipedStyles = {}
 
@@ -3959,6 +3960,12 @@ end
 -- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
 for id, made in { salamander = SalamanderStyle } :: { [string]: any } do
 	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+end
+do
+	local made = WyvernStyle(REGULAR_WYVERN, function(action: any): any
+		return action
+	end)
+	STYLES.wyvernRegular, STYLES.wyvernRegularB = made.a, made.b
 end
 
 function BipedStyles.get(id: string): Style?

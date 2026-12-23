@@ -1113,7 +1113,7 @@ end
 
 -- The fore legs give way: the left shoulder drops first, the chest and the chin plough the ground, the hind end stands a
 -- moment longer, then goes over after them onto the left flank.
-local DEATH_FOLD: Action = death(0.6, 0.42, 0.85, -0.4, {
+local DEATH_FOLD: Action = death(0.52, 0.36, 0.56, -0.4, {
 	key(
 		"A",
 		1,
@@ -1177,7 +1177,7 @@ local DEATH_FOLD: Action = death(0.6, 0.42, 0.85, -0.4, {
 
 -- (version b) The hind legs give way: the rump drops, it sits, props itself on the fore legs for a moment with the head
 -- sinking, then they slide away too and it rolls over onto the flank.
-local DEATH_SIT: Action = death(0.6, 0.55, 0.85, 0.05, {
+local DEATH_SIT: Action = death(0.5, 0.44, 0.5, 0.05, {
 	key(
 		"A",
 		1,

@@ -822,9 +822,9 @@ end
 -- Felled to its right: a shudder, the roots on the far side tear out, it goes slowly, then all at once; it bounces, and
 -- the branches and the roots fall limp after it.
 local FELLED: any = {
-	strike = 1.0,
-	follow = 0.45,
-	recover = 0.45,
+	strike = 0.76,
+	follow = 0.36,
+	recover = 0.32,
 	hold = true,
 	keys = {
 		key(
@@ -920,9 +920,9 @@ local FELLED: any = {
 
 -- Felled over its back.
 local FELLED_BACK: any = {
-	strike = 1.0,
-	follow = 0.45,
-	recover = 0.45,
+	strike = 0.76,
+	follow = 0.36,
+	recover = 0.32,
 	hold = true,
 	keys = {
 		key("A", 0.45, "out", arms({ tP = deg(14), cP = deg(8), bQ = deg(8), rU = 0.02 }, { S = 30 }, { S = 30 })),
@@ -990,9 +990,9 @@ local FELLED_BACK: any = {
 
 -- Rotten through (b): the roots splay and give way, the trunk folds in the middle and pitches forward onto its crown.
 local ROTTEN: any = {
-	strike = 0.95,
-	follow = 0.5,
-	recover = 0.4,
+	strike = 0.72,
+	follow = 0.4,
+	recover = 0.32,
 	hold = true,
 	keys = {
 		key(
