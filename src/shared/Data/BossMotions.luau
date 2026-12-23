@@ -99,7 +99,7 @@ local BY_BOSS: { [string]: BossMotion } = {
 		roar = {
 			style = "gr_roar",
 			shake = 0.5,
-			seconds = 1.2,
+			seconds = 2.3, -- his own roar on the model (Data/BossStyles GA.roar: roarHit 0.7 + 1.15 + 0.45)
 			byPhase = { [3] = "gr_rage" },
 			sound = "boss.grimrok.roar", -- lochy-R01 (was the Warrior's battle cry)
 			intro = true,
