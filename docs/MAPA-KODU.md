@@ -84,7 +84,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 ## Narzędzia (`tools/`)
 - **W użyciu przez CI / testy**: `balance_report.luau`, `balance_reasons.luau`, `quest_budget.luau` + `QuestBudgetGen`,
   `wiki_keys_diff.luau`, `wikidump.luau` + `WikiData/`, `WikiMaps/`, `WikiLooks.luau`, `lookdump.luau`,
-  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `fontcmap.luau`, `town_lamps.luau`,
+  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `TownCells.luau` + `town_perf.luau` (miasto), `fontcmap.luau`, `town_lamps.luau`,
   `arrivals.luau`, `contracts_gen.luau`, `shop_report.luau`.
 - **Grafika i modele** (Python/Blender, na PC właściciela; biblioteka grafik `D:\Dev\Graphics`, zmienna
   `VAELTHORN_GRAPHICS`): `icons/` (atlasy, `braki.luau` = brakujące grafiki), `layered/` (stroje warstwowe),

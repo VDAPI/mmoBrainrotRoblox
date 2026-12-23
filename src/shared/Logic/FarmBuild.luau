@@ -36,6 +36,14 @@ local function opt(c: string, m: string, lod: Blueprint.Lod, jitter: number?): B
 	return { c = c, m = m, lod = lod, col = false, q = false, jitter = jitter }
 end
 
+-- 2026-12-23 (miasto-plynnosc): a ridge under a stud over the bed or the ground it lies on, over 2000 of them round
+-- the city: it casts no shadow (the bed does).
+local function ridge(c: string, m: string, jitter: number): Blueprint.Options
+	local o = opt(c, m, "detail", jitter)
+	o.shadow = false
+	return o
+end
+
 local HEDGE = "#3B552E"
 local HEDGE_TOP = "#4A6A37"
 local STONE = "#77716A"
@@ -117,7 +125,7 @@ local function strip(
 						tops[k + 1] + 0.3,
 						rbz,
 						1.3,
-						opt(crop.top, "Grass", "detail", 0.06),
+						ridge(crop.top, "Grass", 0.06),
 						1
 					)
 				end
@@ -168,17 +176,7 @@ local function strip(
 				local v = -(s.w - 1) / 2 + (s.w - 1) * (r + 0.5) / ridges
 				local ax, az = at(t0, v)
 				local bx, bz = at(t1, v)
-				bp:beam(
-					ax,
-					gy(ax, az) + 0.1,
-					az,
-					bx,
-					gy(bx, bz) + 0.1,
-					bz,
-					1,
-					opt(FURROW, "Ground", "detail", 0.05),
-					0.6
-				)
+				bp:beam(ax, gy(ax, az) + 0.1, az, bx, gy(bx, bz) + 0.1, bz, 1, ridge(FURROW, "Ground", 0.05), 0.6)
 			end
 		end
 	end

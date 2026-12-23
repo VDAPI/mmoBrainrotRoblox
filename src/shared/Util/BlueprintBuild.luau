@@ -24,7 +24,8 @@ local BlueprintBuild = {}
 -- between the server shell and the client detail models).
 BlueprintBuild.FX_TAG = "TownFx"
 
-export type Lods = { shell: boolean?, detail: boolean?, fine: boolean? }
+-- "near" (2026-12-23, miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR), no pieces of its own.
+export type Lods = { shell: boolean?, detail: boolean?, near: boolean?, fine: boolean? }
 
 export type Build = {
 	name: string,
@@ -118,7 +119,12 @@ end
 function BlueprintBuild.fitCollision(model: Model, solid: boolean, hidden: { BasePart }?)
 	if solid then
 		for _, d in model:GetDescendants() do
-			if d:IsA("BasePart") and d.Name ~= "Skirt" and not KitAssets.isMarker(d) then
+			if
+				d:IsA("BasePart")
+				and d.Name ~= "Skirt"
+				and not KitAssets.isMarker(d)
+				and KitCollision.meshCollides(KitAssets.meshName(d))
+			then
 				d.CanCollide = true
 			end
 		end
@@ -230,7 +236,7 @@ function BlueprintBuild.build(
 		local t = if hidden then 1 else piece.t or 0
 		part.Transparency = t
 		local size = piece.size
-		part.CastShadow = t < 0.5 and math.max(size[1], size[2], size[3]) >= 2
+		part.CastShadow = t < 0.5 and piece.shadow ~= false and math.max(size[1], size[2], size[3]) >= 2
 		if hidden then
 			part.CanQuery = false -- W02: the kit model's collision, never clicked
 			if solidModel[piece.k] then

@@ -18412,3 +18412,14 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Wood`, `PreviewTurn`, `Slider`. Usunięte: stary `LookPicker.luau`, `ClassScene`, `WorldLayout.CREATOR`, `GearLayout.look`.
 - Obrazy układu z prawdziwego kodu: `docs/zespol/kreator/okno/uklad.sh`. Kontrakt atlasu: `docs/zespol/kreator/okno/OKNO.md`.
 - Zarost: 13 ocenionych w `art/zespol/kreator/do_importu/face_b_beards.glb` (bez koziej bródki i brody wzdłuż żuchwy, runda 3).
+
+## 2026-12-23 miasto: płynność, pomiar i odchudzenie (gałąź `miasto-plynnosc`)
+- Pomiar: `lune run tools/town_perf.luau [co]` (`tools/TownCells.luau`, 8 punktów, poziomy low i high); siatki i trójkąty modeli z GLB
+  (też z historii gita): `python3 tools/kit/model_costs.py` → `tools/kit/town_model_costs.json`. Paczki bez GLB (`common_*`, `grass_*`,
+  5 starych `city_*`) liczone jako jedna siatka bez trójkątów (kolumna „?”). Kolumn nie przelicza się na klatki.
+- Najcięższy punkt (targ, high): części 30 998 → 21 245, cienie 9 126 → 7 052, kolizje 20 660 → 12 400, trójkąty 1,79 → 1,62 mln. Całe miasto:
+  47 576 → 38 001 części.
+- Zmiany: `tools/kit/collide_merge.py` (wołany przez `town_models.py` dla `city_*` i `bridge_models.py`), `Data/Town/Models/*`, `BridgeModels`,
+  poziom `near` (`Blueprint`, `TownGen.all`, `Kit.NEAR`, `BlueprintBuild`, `TownDetailController`), `Logic/KitShadow`, `KitAssets.prepare` (cień,
+  niewidoczny znacznik `__ref` usuwany z modeli miasta), `KitCollision.meshCollides`, `TownModels.statueSpots`, `FarmBuild`. Test `townperf.spec`.
+- Zostało (wymaga ponownego importu): arena 155,8 tys. trójkątów stale u klienta i posąg po ok. 2,5 tys.; żywopłot 10 siatek na moduł.

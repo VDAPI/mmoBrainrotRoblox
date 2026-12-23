@@ -327,6 +327,37 @@ Kit.KEEP_PIECES = table.freeze({
 	"landmark:frozenFalls",
 }) :: { string }
 
+-- 2026-12-23 (miasto-plynnosc): the city's kit slots small enough (3 studs over the ground or less, or a thin post) for
+-- the client to build only within Config.TownNearRadius instead of Config.TownDetailRadius (TownGen.all gives them
+-- the "near" level; other maps' slots of the same key keep the detail level).
+Kit.NEAR = table.freeze({
+	["under:wildflowers"] = true,
+	["prop:fencePost"] = true,
+	["prop:fenceRail"] = true,
+	["prop:fencePicket"] = true,
+	["prop:fenceWattle"] = true,
+	["prop:graveA"] = true,
+	["prop:graveB"] = true,
+	["prop:graveC"] = true,
+	["prop:graveD"] = true,
+	["prop:graveE"] = true,
+	["prop:graveFence"] = true,
+	["prop:greenBeds"] = true,
+	["prop:greenFlowerbed"] = true,
+	["prop:greenHerbbed"] = true,
+	["prop:greenCompost"] = true,
+	["prop:barrel"] = true,
+	["prop:crate"] = true,
+	["prop:woodpile"] = true,
+	["prop:bench"] = true,
+	["prop:streetBench"] = true,
+	["prop:streetTrough"] = true,
+	["prop:anvil"] = true,
+	["prop:grindstone"] = true,
+	["prop:quenchTub"] = true,
+	["prop:quiver"] = true,
+}) :: { [string]: boolean }
+
 -- 2026-12-23 (miasto R22): the meshes of a slot's model the client turns round the Build's "wheelAxle" piece
 -- (Util/BlueprintBuild, TownFxController), by the start of their names; and the see-through meshes of the kit models
 -- (Util/KitAssets)
