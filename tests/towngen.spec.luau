@@ -124,7 +124,8 @@ T.describe("Town generator", function()
 		end
 		T.expect(tags.portal).toBe(nil)
 		T.expect(closed >= 1).toBe(true)
-		T.expect(tags.barrier).toBe(closed)
+		-- miasto R19: and the plates over the grates of the two water gates
+		T.expect(tags.barrier).toBe(closed + 2)
 		-- the mill's wheel and (R06 follow-up) the Forge's by the Water Gate
 		T.expect(tags.wheelAxle).toBe(2)
 		T.expect((tags.wheel or 0) > 8).toBe(true)

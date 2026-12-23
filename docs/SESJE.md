@@ -18328,3 +18328,11 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - `Data/Cosmetics` grupy: Efekty osobno (aury, światła, ślady, broń, awans). Localization: podpisy `cosmetic.<id>.sign`, krótkie nazwy
   `.short`, stany, źródła; usunięte 15 nieużywanych kluczy `wardrobe.*` i pomoc „(?)” okna (jest pod (i) karty).
 - Testy: nowy `wardrobeshelf.spec`; `gearlayout`, `uiframe` (zoom), `previewturn` (kadr), `textcaps`. Źródła makiet: `tools/postac/okno/`.
+
+## 2026-12-23 miasto R19: Brama Wodna i zejścia
+- Sztuka `art/zespol/miasto/brama-wodna/`, `art/zespol/miasto/zejscia/` (v3, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`wall:watergate`, `ramp:*`). Slot może leżeć na spadku: `beginKit(..., tilt)`, `Util/KitAssets`.
+- `Logic/TownGen/Structures`: `walls` (chodnik przy bramie), `waterGateCollision`, `RAMPS`, `rampFlames`, `ramps`, `lamps`; płyta u góry
+  ramp nie leży już na ostatnich stopniach. Plan: `plan.py ramp_flanks`, `extras.py RAMP_FLAMES`.
+- Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R19.txt`); do importu stoją bryły generatora. Testy:
+  `townwall.spec` (kolizja bramy, chodnik, zejścia bez dziur), `townaudit.spec`. Bez Studio.

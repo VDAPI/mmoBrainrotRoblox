@@ -1296,7 +1296,46 @@ def compute_quays(city_inner):
     return walls
 
 
-RETAINING = compute_retaining()
+def ramp_flanks(walls):
+    """miasto R19 (2026-12-23, art/zespol/miasto/zejscia v3): the ramps' balustrades and posts and the Healing Stairs'
+    own cheeks (Logic/TownGen/Structures RAMPS) take the place of the computed side walls, which stood 2-5 over the
+    ramps: under a balustrade the wall is now short pieces, each topped (coping 0.5 over `top`) just under the paving at
+    its low end, its axis under the balustrade's inner half; the Western Ramp's cut in the terrace keeps its parapet
+    from the post on 22 up. (ramp, from, to, axis past the ramp's edge, top or None, bottom or None, parapet)"""
+    ramps = {r["id"]: r for r in RAMPS}
+    out = [w for w in walls if w["kind"] != "rampSide"]
+    for w in out:  # the terrace's walls stop inside the stairs' cheeks, not in their hedges
+        for k in ("x1", "x2"):
+            if abs(w["z1"] - 129.2) < 0.05 and abs(w["z2"] - 129.2) < 0.05:
+                w[k] = {-77.2: -78.1, -63.2: -61.9}.get(w[k], w[k])
+    for rid, runs in (
+            ("krolewska", [(12, 22.7), (22.7, 33), (33, 43.3), (43.3, 53.7), (53.7, 62.8)]),
+            ("zachodnia", [(9, 19.4)])):
+        r = ramps[rid]
+        for side in (-1, 1):
+            for t0, t1 in runs:
+                out.append(_flank(r, side, t0, t1, 0.35, None, 3, False))
+            if rid == "zachodnia":
+                out.append(_flank(r, side, 22, 32, 1.2, 16.5, 7.5, True))
+                out.append(_flank(r, side, 32, 42, 1.2, 14.3, 9.8, False))
+    return out
+
+
+def _flank(r, side, t0, t1, off, top, bottom, parapet):
+    (ax, az, ay), (bx, bz, by) = r["pts"]
+    L = math.hypot(bx - ax, bz - az)
+    ux, uz = (bx - ax) / L, (bz - az) / L
+    d = (r["w"] / 2 + off) * side
+    if top is None:
+        top = ay + (by - ay) * t0 / L - 0.6
+    return dict(kind="rampSide", x1=round(ax + ux * t0 - uz * d, 1), z1=round(az + uz * t0 + ux * d, 1),
+                x2=round(ax + ux * t1 - uz * d, 1), z2=round(az + uz * t1 + ux * d, 1),
+                top=math.floor(top * 10) / 10, bottom=bottom, parapet=parapet)
+
+
+RETAINING = ramp_flanks(compute_retaining())
+for _i, _w in enumerate(RETAINING):
+    _w["id"] = f"rw{_i + 1:03d}"
 RETAINING_LAID = compute_retaining(False)  # R15: what the gardens were laid round (free.py)
 
 if __name__ == "__main__":

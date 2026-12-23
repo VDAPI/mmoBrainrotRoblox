@@ -11,6 +11,7 @@ local Parts = require("../src/shared/Logic/TownGen/Parts")
 local KitPick = require("../src/shared/Logic/KitPick")
 local KitSeat = require("../src/shared/Logic/KitSeat")
 local LotPads = require("../src/shared/Logic/LotPads")
+local Structures = require("../src/shared/Logic/TownGen/Structures")
 local Town = require("../src/shared/Data/Town")
 local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownLamps = require("../src/shared/Logic/TownLamps")
@@ -158,19 +159,26 @@ describe("City audit fixes (R15)", function()
 		end
 	end)
 
-	it("keep the ramp lanterns off the streets other than their ramp's own", function()
+	it("keep every ramp lantern on a post of its ramp (miasto R19)", function()
+		local flames = Structures.rampFlames(Town.city)
+		local seen = 0
 		for _, l in Town.city.lamps do
 			if l.kind == "rampLantern" then
-				local x, z = TownLamps.rampLanternSpot(Town.city, l.x, l.z)
-				-- the written lanterns are where the rule puts them (tools/town_lamps.luau)
-				expect({ l.id, x, z }).toEqual({ l.id, l.x, l.z })
+				local near = math.huge
+				for _, p in flames do
+					near = math.min(near, math.sqrt((p.x - l.x) ^ 2 + (p.z - l.z) ^ 2))
+				end
+				expect({ l.id, near < 0.2 }).toEqual({ l.id, true })
+				seen += 1
 			end
 		end
-		-- the Royal Ramp's foot lantern of the plan (-261, 66.6) stood in the Herbalists' Lane: slid up the ramp
-		local x, z = TownLamps.rampLanternSpot(Town.city, -261, 66.6)
-		assert(x and z, "a spot up the ramp")
-		expect(x > -261).toBe(true)
-		expect(z).toBe(66.6)
+		expect(seen).toBe(#TownLamps.RAMP_SPOTS)
+		-- one light a lantern, no pole
+		local lights = 0
+		for _, b in Structures.lamps(Town.city, TownTerrain.heightAt) do
+			lights += #b.bp.lights
+		end
+		expect(lights).toBe(#Town.city.lamps)
 	end)
 
 	it("tag the models' lights: warm ones lamps, cold and coloured ones lights", function()

@@ -8451,3 +8451,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   „Zapisz” stoi zawsze przy zestawach. Awatar Roblox jest kafelkiem, nie przełącznikiem. Reszta różnic: `docs/zespol/postac/OKNO.md`.
 - Nowe stroje rozpoznaje przedrostek id `outfit_b_` (`WardrobeShelf.isNew`): stoją przed starymi, stare pod „Starsze stroje”.
 - Nazwa na kafelku ma najwyżej 17 znaków (`TextCaps` `wardrobeTile`); dłuższa rzecz dostaje `cosmetic.<id>.short`.
+- 2026-12-23 miasto R19 Brama Wodna (właściciel: 100): w dwóch miejscach, gdzie rzeka przechodzi pod murem, jeden element 32
+  (`wall:watergate`, z 0 = woda). Chodnik obok zaczyna się na jej wysokości i rośnie najwyżej o 1,2 na odcinek; zostają progi
+  tarasów (14 na zachód od bramy północnej, 5 na zachód od południowej, jeden odcinek dalej). Krata to pełna płyta do dna.
+- 2026-12-23 miasto R19 zejścia (właściciel: 100): sloty `ramp:*` z rozmieszczenia `Structures.RAMPS`. Rampa Zachodnia ma bruk i próg
+  w skali 2/3 (7 rzędów), nie ściśnięty tylko wszerz. Bruk leży 0,25, a schody 0,15 nad gruntem, bo teren z wokseli przebijał
+  pierwsze kamienie. Pudło i `sink` bruku i progu liczą znacznik importu (sięga 1 nad z 0; `WPISY.md` go pomija).
+- 2026-12-23 miasto R19 murki ramp: pod balustradą krótkie odcinki z górą tuż pod brukiem (`plan.py ramp_flanks`); cztery słupki
+  naroży R18 przy rampach odpadły. Latarnie l001-l006 to teraz światła koszy na słupach (bez masztów, ta sama liczba świateł);
+  pozostałe latarnie liczą odstępy od dawnych miejsc (`TownLamps.RAMP_SPOTS`), więc żadna się nie przesunęła.

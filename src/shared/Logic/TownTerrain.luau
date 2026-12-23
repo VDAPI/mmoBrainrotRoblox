@@ -291,7 +291,10 @@ end
 function TownTerrain.propBases(): { { number } }
 	local out: { { number } } = {}
 	for _, l in city.lamps do
-		table.insert(out, { l.x, l.z, KitSeat.LAMP })
+		-- miasto R19: a ramp lantern is the fire on its ramp's post, nothing on the ground
+		if l.kind ~= "rampLantern" then
+			table.insert(out, { l.x, l.z, KitSeat.LAMP })
+		end
 	end
 	for _, p in city.wells do
 		table.insert(out, { p[1], p[2], KitSeat.WELL })

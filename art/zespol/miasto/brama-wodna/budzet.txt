@@ -1,0 +1,68 @@
+v1: 4174 tris (limit 5000) meshes 16 (limit 16) box x -16.000..16.000 y -6.270..7.750 z -8.000..29.220
+    wod_dach__Slate 48
+    wod_dachowka__Slate 48
+    wod_drewno__Wood 444
+    wod_drewno2__Wood 258
+    wod_fuga__Slate 296
+    wod_glon__Grass 180
+    wod_k_cokol__Slate 118
+    wod_k_dark__Slate 612
+    wod_k_light__Slate 498
+    wod_k_mid__Slate 700
+    wod_krata__CorrodedMetal 688
+    wod_mech__Grass 55
+    wod_mokry__Slate 140
+    wod_ogien__Neon 36
+    wod_tynk__Plaster 8
+    wod_zacieki__Slate 45
+    end x -15.8: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.59, 'glon__Grass'), (-1.0, -1, -4.41, 'k_cokol__Slate')), ((-1.0, 1, 3.856, 'k_cokol__Slate'), (-1.0, 1, 4.386, 'k_cokol__Slate'))]
+    end x -15.1: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.59, 'glon__Grass'), (-1.0, -1, -4.408, 'k_cokol__Slate')), ((-1.0, 1, 3.856, 'k_cokol__Slate'), (-1.0, 1, 4.396, 'k_cokol__Slate'))]
+    end x -14.5: 6 depth, 4 tone differences of 372 rays e.g. [((2.5, -1, -3.31, 'mech__Grass'), (2.5, -1, -3.14, 'k_dark__Slate')), ((2.6, -1, -3.31, 'mech__Grass'), (2.6, -1, -3.14, 'k_dark__Slate'))] tone [((12.5, 1, 3.165, 'zacieki__Slate'), (12.5, 1, 3.14, 'k_mid__Slate')), ((12.600000000000001, 1, 3.165, 'zacieki__Slate'), (12.600000000000001, 1, 3.14, 'k_mid__Slate'))]
+    end x +15.8: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.588, 'glon__Grass'), (-1.0, -1, -4.44, 'k_cokol__Slate')), ((-1.0, 1, 3.856, 'k_cokol__Slate'), (-1.0, 1, 4.431, 'k_cokol__Slate'))]
+    end x +15.1: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.591, 'glon__Grass'), (-1.0, -1, -4.441, 'k_cokol__Slate')), ((-1.0, 1, 3.856, 'k_cokol__Slate'), (-1.0, 1, 4.402, 'k_cokol__Slate'))]
+    end x +14.5: 7 depth, 20 tone differences of 372 rays e.g. [((2.5, 1, 3.31, 'mech__Grass'), (2.5, 1, 3.14, 'k_dark__Slate')), ((2.6, 1, 3.31, 'mech__Grass'), (2.6, 1, 3.14, 'k_dark__Slate'))] tone [((12.3, 1, 3.14, 'k_mid__Slate'), (12.3, 1, 3.165, 'zacieki__Slate')), ((12.4, 1, 3.14, 'k_mid__Slate'), (12.4, 1, 3.165, 'zacieki__Slate'))]
+v2: 4522 tris (limit 5000) meshes 15 (limit 16) box x -16.000..16.000 y -5.650..9.750 z -8.000..29.500
+    wod_dach__Slate 732
+    wod_drewno__Wood 318
+    wod_drewno2__Wood 263
+    wod_fuga__Slate 144
+    wod_glon__Grass 182
+    wod_k_cokol__Slate 196
+    wod_k_dark__Slate 540
+    wod_k_light__Slate 590
+    wod_k_mid__Slate 804
+    wod_krata__CorrodedMetal 506
+    wod_mech__Grass 55
+    wod_mokry__Slate 142
+    wod_ogien__Neon 26
+    wod_tynk__Plaster 3
+    wod_zacieki__Slate 21
+    end x -15.8: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.588, 'glon__Grass'), (-1.0, -1, -4.41, 'k_cokol__Slate')), ((-1.0, 1, 3.856, 'k_cokol__Slate'), (-1.0, 1, 4.386, 'k_cokol__Slate'))]
+    end x -15.1: 6 depth, 0 tone differences of 372 rays e.g. [((20.8, -1, 3.418, 'dach__Slate'), (20.8, -1, None, None)), ((20.8, 1, 6.682, 'dach__Slate'), (20.8, 1, None, None))]
+    end x -14.5: 88 depth, 1 tone differences of 372 rays e.g. [((2.5, -1, -3.31, 'mech__Grass'), (2.5, -1, -3.14, 'k_dark__Slate')), ((2.6, -1, -3.31, 'mech__Grass'), (2.6, -1, -3.14, 'k_dark__Slate'))] tone [((12.8, 1, 3.165, 'zacieki__Slate'), (12.8, 1, 3.14, 'k_mid__Slate'))]
+    end x +15.8: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.589, 'glon__Grass'), (-1.0, -1, -4.44, 'k_cokol__Slate')), ((-1.0, 1, 3.856, 'k_cokol__Slate'), (-1.0, 1, 4.431, 'k_cokol__Slate'))]
+    end x +15.1: 6 depth, 0 tone differences of 372 rays e.g. [((20.8, -1, 3.418, 'dach__Slate'), (20.8, -1, None, None)), ((20.8, 1, 6.682, 'dach__Slate'), (20.8, 1, None, None))]
+    end x +14.5: 86 depth, 15 tone differences of 372 rays e.g. [((2.5, 1, 3.31, 'mech__Grass'), (2.5, 1, 3.14, 'k_dark__Slate')), ((9.600000000000001, 1, 5.897, 'k_mid__Slate'), (9.600000000000001, 1, 3.42, 'k_mid__Slate'))] tone [((12.3, 1, 3.14, 'k_mid__Slate'), (12.3, 1, 3.165, 'zacieki__Slate')), ((12.4, 1, 3.14, 'k_mid__Slate'), (12.4, 1, 3.165, 'zacieki__Slate'))]
+v3: 4351 tris (limit 5000) meshes 16 (limit 16) box x -16.000..16.000 y -6.270..7.750 z -8.000..29.220
+    wod_dach__Slate 48
+    wod_dachowka__Slate 44
+    wod_dachowka2__Slate 20
+    wod_drewno__Wood 444
+    wod_drewno2__Wood 312
+    wod_fuga__Slate 414
+    wod_glon__Grass 180
+    wod_k_dark__Slate 612
+    wod_k_light__Slate 498
+    wod_k_mid__Slate 700
+    wod_krata__CorrodedMetal 688
+    wod_mech__Grass 44
+    wod_mokry__Slate 140
+    wod_ogien__Neon 36
+    wod_tynk__Plaster 8
+    wod_zacieki__Slate 163
+    end x -15.8: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.59, 'glon__Grass'), (-1.0, -1, -4.41, 'fuga__Slate')), ((-1.0, 1, 3.856, 'fuga__Slate'), (-1.0, 1, 4.386, 'fuga__Slate'))]
+    end x -15.1: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.59, 'glon__Grass'), (-1.0, -1, -4.408, 'fuga__Slate')), ((-1.0, 1, 3.856, 'fuga__Slate'), (-1.0, 1, 4.396, 'fuga__Slate'))]
+    end x -14.5: 7 depth, 5 tone differences of 372 rays e.g. [((2.5, -1, -3.31, 'mech__Grass'), (2.5, -1, -3.14, 'k_dark__Slate')), ((2.6, -1, -3.31, 'mech__Grass'), (2.6, -1, -3.14, 'k_dark__Slate'))] tone [((12.9, 1, 3.14, 'k_mid__Slate'), (12.9, 1, 3.165, 'zacieki__Slate')), ((13.0, 1, 3.14, 'k_mid__Slate'), (13.0, 1, 3.165, 'zacieki__Slate'))]
+    end x +15.8: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.588, 'glon__Grass'), (-1.0, -1, -4.44, 'fuga__Slate')), ((-1.0, 1, 3.856, 'fuga__Slate'), (-1.0, 1, 4.431, 'fuga__Slate'))]
+    end x +15.1: 4 depth, 0 tone differences of 372 rays e.g. [((-1.0, -1, -3.591, 'glon__Grass'), (-1.0, -1, -4.441, 'fuga__Slate')), ((-1.0, 1, 3.856, 'fuga__Slate'), (-1.0, 1, 4.402, 'fuga__Slate'))]
+    end x +14.5: 5 depth, 20 tone differences of 372 rays e.g. [((2.5, 1, 3.31, 'mech__Grass'), (2.5, 1, 3.14, 'k_dark__Slate')), ((-1.0, -1, -3.591, 'glon__Grass'), (-1.0, -1, -4.441, 'fuga__Slate'))] tone [((12.3, 1, 3.14, 'k_mid__Slate'), (12.3, 1, 3.165, 'zacieki__Slate')), ((12.4, 1, 3.14, 'k_mid__Slate'), (12.4, 1, 3.165, 'zacieki__Slate'))]

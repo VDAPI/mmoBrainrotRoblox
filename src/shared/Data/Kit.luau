@@ -277,6 +277,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"under:",
 	"wall:",
 	"retain:", -- miasto R18: a terrace's retaining wall and its corner post (the generator's plain box)
+	"ramp:", -- miasto R19: a ramp's paving, posts and balustrades, a stairs' steps and cheeks (the generator's boxes)
 	"prop:woodBridge",
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
@@ -352,6 +353,28 @@ local function retain(model: string, height: number, anchor: number, post: boole
 				sink = 1.5 / box,
 				span = if post then nil else 1,
 				anchor = { 0, anchor },
+			},
+		},
+	}
+end
+
+-- 2026-12-23 (miasto R19, art/zespol/miasto/zejscia v3): a piece of a ramp or a stairs, 1:1 (`height` of its box with
+-- the import's marker cube, which reaches 1 over z 0; `under` of it below z 0), its pivot `anchor` off the box's
+-- middle. The slot's +X is uphill (Logic/TownGen/Structures ramps): the balustrades climb along +X, the stairs, the
+-- paving and the sill along Blender +Y (`turn` -90).
+local function way(model: string, height: number, under: number, anchor: { number }, turn: number?): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = turn,
+				sink = under / height,
+				anchor = anchor,
 			},
 		},
 	}
@@ -831,6 +854,31 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
+	-- 2026-12-23 (miasto R19, art/zespol/miasto/brama-wodna v3, owner 100/100): the water gate, one piece 32 long over
+	-- the river, its z 0 the water's level (the slot is 37.22 high from there), 8 more under it; no turn: the field
+	-- side (Blender +Y) is the slot's -Z. The generator's wall on a grate stands until it is imported.
+	["wall:watergate"] = {
+		fit = "height",
+		size = 1,
+		city = {
+			{
+				model = "city_watergate_01",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				sink = 8 / 37.22,
+				anchor = { 0, 0.74 },
+				span = 1,
+			},
+		},
+	},
+	-- 2026-12-23 (miasto R19, art/zespol/miasto/zejscia v3, owner 100/100): the Healing Stairs and the ramps' parts
+	["ramp:stairs"] = way("city_stairs_healer_01", 16.57, 1.5, { 0, 14.225 }, -90),
+	["ramp:railRoyal"] = way("city_ramprail_01", 4.84, 1.17, { 0, 0 }),
+	["ramp:railWest"] = way("city_ramprail_02", 5.3, 1.4, { 0, 0 }),
+	["ramp:post"] = way("city_ramppost_01", 6.67, 0.6, { 0, 0 }),
+	["ramp:paving"] = way("city_ramppaving_01", 1.4, 0.4, { 0, 0 }, -90),
+	["ramp:sill"] = way("city_rampsill_01", 1.4, 0.4, { 0, 0.115 }, -90),
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/baszty v3, owner 100/100): the corner towers in turn along the wall
 	-- (Logic/TownGen/Structures tower), the round one (v3_a, 47.84 high with its rocks 2.39 under its z 0) and the
 	-- square one with the timber gallery (v3_b, 36.76, 2.36 under), each 1:1 on level ground (the slot 25.3 high,

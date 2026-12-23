@@ -1,0 +1,17 @@
+Miasto R19: Brama Wodna i zejścia (7 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+
+Brama Wodna (dwa miejsca, gdzie rzeka przechodzi pod murem):
+  city_watergate_01.glb            trzy łuki z kratą i domek z kołowrotem
+
+Zejścia (Schody Lecznicze, Rampa Królewska, Rampa Zachodnia):
+  city_stairs_healer_01.glb        schody z żywopłotem i koszami ognia
+  city_ramprail_01.glb             balustrada Rampy Królewskiej
+  city_ramprail_02.glb             balustrada Rampy Zachodniej
+  city_ramppost_01.glb             słup z koszem ognia
+  city_ramppaving_01.glb           bruk
+  city_rampsill_01.glb             próg u stopy rampy
+
+Do czasu importu stoją proste bryły.

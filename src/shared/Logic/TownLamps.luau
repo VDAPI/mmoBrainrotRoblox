@@ -304,50 +304,15 @@ local function makeChecker(city: any)
 	end
 end
 
--- 2026-12-22 (R15 audit): where a ramp lantern of the plan (at a ramp's end, beside it) stands: off every street but
--- the ramp's own, slid up its ramp by 2 studs at a time (up to 10) when it stood in one (l001 at the Royal Ramp's foot
--- stood in the Herbalists' Lane); nil when no spot is free.
-function TownLamps.rampLanternSpot(city: any, x: number, z: number): (number?, number?)
-	local ramp, best = nil, math.huge
-	for _, r in city.terrain.ramps do
-		local pts = {}
-		for _, p in r.pts do
-			table.insert(pts, { p[1], p[2] })
-		end
-		local d = TownGeom.lineDist(pts, x, z)
-		if d < best then
-			ramp, best = r, d
-		end
-	end
-	if not ramp then
-		return x, z
-	end
-	local a, b = ramp.pts[1], ramp.pts[#ramp.pts]
-	local mx, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-	-- up the ramp: from its end nearer the lantern toward the other
-	local da = (x - a[1]) ^ 2 + (z - a[2]) ^ 2
-	local db = (x - b[1]) ^ 2 + (z - b[2]) ^ 2
-	local from, to = if da <= db then a else b, if da <= db then b else a
-	local ux, uz = to[1] - from[1], to[2] - from[2]
-	local len = math.sqrt(ux * ux + uz * uz)
-	ux, uz = ux / len, uz / len
-	local function inStreet(px: number, pz: number): boolean
-		for _, street in city.streets do
-			local own = TownGeom.lineDist(street.pts, mx, mz) < street.w / 2
-			if not own and TownGeom.lineDist(street.pts, px, pz) < street.w / 2 + 0.8 then
-				return true
-			end
-		end
-		return false
-	end
-	for s = 0, 10, 2 do
-		local px, pz = x + ux * s, z + uz * s
-		if not inStreet(px, pz) then
-			return round1(px), round1(pz)
-		end
-	end
-	return nil, nil
-end
+-- miasto R19: where the ramps' lanterns stood on their own poles, in the plan's order.
+TownLamps.RAMP_SPOTS = table.freeze({
+	{ -257, 66.6 },
+	{ -195, 45.4 },
+	{ -404.4, 17 },
+	{ -419.6, -33 },
+	{ -62.4, 149 },
+	{ -77.6, 121 },
+}) :: { { number } }
 
 function TownLamps.place(city: any): { Lamp }
 	local free = makeChecker(city)
@@ -416,13 +381,14 @@ function TownLamps.place(city: any): { Lamp }
 		return false
 	end
 
-	-- 1. the ramp lanterns of the plan stay as they were (low lanterns at the ends of the ramps), off the streets
+	-- 1. the ramp lanterns of the plan stay as they are (miasto R19: the fires on the ramps' posts); the street lamps
+	-- are laid round RAMP_SPOTS, so moving the lanterns onto the posts moved no other lamp of the city
+	local fires: { { number } } = {}
 	for _, l in city.lamps do
 		if l.kind == "rampLantern" then
-			local x, z = TownLamps.rampLanternSpot(city, l.x, l.z)
-			if x and z then
-				table.insert(lamps, { id = "", kind = "rampLantern", x = x, z = z, rot = l.rot or 0 })
-			end
+			table.insert(fires, { l.x, l.z })
+			local spot = TownLamps.RAMP_SPOTS[#fires] or fires[#fires]
+			table.insert(lamps, { id = "", kind = "rampLantern", x = spot[1], z = spot[2], rot = l.rot or 0 })
 		end
 	end
 	-- 2. gates: a lamp on each side of the way in, a little inside the wall
@@ -585,6 +551,10 @@ function TownLamps.place(city: any): { Lamp }
 		end
 	end
 	for i, l in lamps do
+		local fire = fires[i]
+		if fire then
+			l.x, l.z = fire[1], fire[2]
+		end
 		l.id = string.format("l%03d", i)
 	end
 	return lamps
