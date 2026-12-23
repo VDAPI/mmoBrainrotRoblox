@@ -280,7 +280,7 @@ function PetController.Start()
 		local at = pet:GetPivot()
 		local look = at.LookVector
 		local seed = Rng.seedOf(pet.Name) + math.floor(os.clock() * 1000)
-		local size, scale = pet:GetAttribute("PetSize"), pet:GetAttribute("PetScale")
+		local size, scale = pet:GetAttribute("PetSize"), pet:GetAttribute("PetRoom")
 		local room = if typeof(size) == "Vector3" and type(scale) == "number"
 			then PetWander.room(size.X, size.Y, size.Z, scale)
 			else PetWander.room(0, 0, 0, 1)

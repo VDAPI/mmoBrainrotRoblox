@@ -4446,11 +4446,41 @@
    "i": 16,
    "src": "tylko_2d/kosmetyki/pet_owl.png"
   },
+  "kosmetyki/pet_s1_icewolf": {
+   "atlas": "shop",
+   "h": "7d60d8edd70f",
+   "i": 320,
+   "src": "tylko_2d/kosmetyki/pet_s1_icewolf.png"
+  },
   "kosmetyki/pet_s1_snowfox": {
    "atlas": "shop",
    "h": "6d0cb529c78f",
    "i": 127,
    "src": "tylko_2d/kosmetyki/pet_s1_snowfox.png"
+  },
+  "kosmetyki/pet_s1_snowpup": {
+   "atlas": "shop",
+   "h": "e0ce9ab6ba6a",
+   "i": 321,
+   "src": "tylko_2d/kosmetyki/pet_s1_snowpup.png"
+  },
+  "kosmetyki/pet_s2_duskwolf": {
+   "atlas": "shop",
+   "h": "e901ff99111b",
+   "i": 322,
+   "src": "tylko_2d/kosmetyki/pet_s2_duskwolf.png"
+  },
+  "kosmetyki/pet_s2_nightowl": {
+   "atlas": "shop",
+   "h": "ab040f626c46",
+   "i": 323,
+   "src": "tylko_2d/kosmetyki/pet_s2_nightowl.png"
+  },
+  "kosmetyki/pet_s2_wolfpup": {
+   "atlas": "shop",
+   "h": "4005f8c472ce",
+   "i": 324,
+   "src": "tylko_2d/kosmetyki/pet_s2_wolfpup.png"
   },
   "kosmetyki/pet_wisp": {
    "atlas": "shop",
@@ -7106,6 +7136,7 @@
   "ui_shop_03.png": "72fb3aafbcf6",
   "ui_shop_04.png": "2016d070a36d",
   "ui_shop_05.png": "6d50ab447c92",
+  "ui_shop_06.png": "4ad7578cf2e1",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

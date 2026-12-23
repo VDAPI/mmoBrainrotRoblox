@@ -60,6 +60,9 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.uczen_akademii` | modelarz-postaci | `tools/postac/stroje/uczen_akademii*.py`; `zespol/postac/uczen_akademii-v1` (v2) | v2 | 4.0 | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_uczen_akademii`, 400), paczka `postac-R05` czeka na wgranie; pióro i torba ze zwojami sztywne |
 | `postac.tropiciel` | modelarz-postaci | `tools/postac/stroje/tropiciel*.py`; `zespol/postac/tropiciel-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_tropiciel`, 400), paczka `postac-R05` czeka na wgranie; kołczan sztywny |
 | `postac.pielgrzym` | modelarz-postaci | `tools/postac/stroje/pielgrzym*.py`; `zespol/postac/pielgrzym-v7` | v7 | 4.0 (v2–v6 3.6–3.8) | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_pielgrzym`, 400), paczka `postac-R05` czeka na wgranie; ogon kaptura kołysany (HoodTail+HoodTailEnd jako jedna część), kij sztywny |
+| `postac.pet_wilk` (2 wilki) | modelarz-postaci | `tools/pets/spec_wolf.py`; `zespol/postac/pet_wilk-v1` | v4 | 4.0–4.2 | **zaakceptowane 100** (R06); zintegrowane 2026-12-23, paczka `R09-zwierzaki` czeka na import |
+| `postac.pet_szczenie` (2 szczenięta) | modelarz-postaci | `tools/pets/spec_pup.py`; `zespol/postac/pet_szczenie-v1` | v4 | 4.0–4.2 | **zaakceptowane 100** (R09); zintegrowane 2026-12-23, paczka `R09-zwierzaki` czeka na import |
+| `postac.pet_nocna_sowa` | modelarz-postaci | `tools/pets/spec_nightowl.py`; `zespol/postac/pet_nocna_sowa-v1` | v3 | 4.0–4.2 | **zaakceptowane 100** (R09); zintegrowane 2026-12-23, paczka `R09-zwierzaki` czeka na import |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.

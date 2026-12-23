@@ -645,7 +645,8 @@
   czworonóg dziedziczy `quad.py`), budowa `cd /tmp && python <repo>/tools/pets/build.py <id...>` (bpy 5.3.1 jako moduł,
   Python 3.13; wyjście `/tmp/pets_out/build`: `pet_<id>.glb`, tekstury, `pet_<id>.json`, podgląd). GLB do `art/pets/`,
   zrzut do `tools/anim/rigs/`. Ruch: wpis w `Data/PetRigs` (`kind` quad / owl / dragon / frog / wisp; `scale` = ile razy
-  większy od modelu stoi w grze, długości wpisu zostają w skali modelu; `lids` = kierunek
+  większy od modelu stoi w grze, długości wpisu zostają w skali modelu; `room` = odstęp zwierzaka modelowanego od razu w
+  wielkości z gry, ile razy jest dłuższy od małego; `lids` = kierunek
   kości `LidL` / `LidR` ze zrzutu; `ground` = łańcuchy nad ziemią z końcówką ostatniej kości ze zrzutu; czworonóg:
   `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
   `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py

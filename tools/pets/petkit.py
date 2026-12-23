@@ -21,7 +21,7 @@ def reset():
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = os.cpu_count() or 4
+    sc.render.threads = int(os.environ.get('PET_THREADS', 0)) or os.cpu_count() or 4
     # 'Standard' shows the painted colours as they are (closer to the game than AgX's filmic curve)
     sc.view_settings.view_transform = 'Standard'
     return sc

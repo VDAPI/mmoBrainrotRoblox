@@ -18238,3 +18238,11 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Sztuka `art/zespol/miasto/mur/` (`build.py`, `v2_a.glb`, `v2_b.glb`, `WPISY.md`); `tools/kit/town_models.py` KIT →
   `Data/KitColors`; `Data/Kit` (`wallPiece`, `wall:segment`, `wall:segmentPlain`), `Logic/TownGen/Structures.wallPiece`.
 - Paczka `art/zespol/miasto/do_importu/` (2 GLB + `CO-WGRAC-miasto-R17.txt`). Test: `townwall.spec` („Wall pieces”).
+
+## 2026-12-23 postac R09: zwierzaki z przepustek w grze (dwa wilki, dwa szczenięta, Nocna Sowa; właściciel: 100)
+- `art/pets/pet_{wolf_ice,wolf_dusk,pup_snow,pup_wolf,nightowl}.glb`, zrzuty `tools/anim/rigs/`, `Data/PetModels` (`MODEL`,
+  `FALLBACK`), `Data/PetRigs` (`wolf()`, `pup()`, `pet_nightowl`, pole `room`), `Data/QuadStyles` (`wolf`: łapy trzymane na
+  ziemi), `CosmeticLook` (`PetRoom`), `PetController`. Testy: `petrigs.spec` (siad, krok, skrzydła, odstęp).
+- Narzędzia `tools/pets/`: `spec_wolf`, `spec_pup`, `spec_nightowl`, plansze i pomiary; `art/zespol/postac/pet_*/WPISY.md`.
+- Ikony: `ui_shop_06.png` (5 komórek, id do wgrania); Szczenię Wilka w 3/4 z przodu (widać oboje uszu i patyk).
+- Paczka: `/mnt/project-files/garderoba/do_importu/R09-zwierzaki/` + `CO-WGRAC-zwierzaki.txt`. Bez Studio.

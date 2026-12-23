@@ -8362,3 +8362,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 miasto R17: mur miejski to `city_wall_03` / `city_wall_04` (2:1, slot `wall:segment`), bo strzelnice
   `city_wall_02` wyglądały jak krzyże; `city_wall_02` zostaje tylko jako `fallback` do importu. Odcinki ze schodami lub
   wartownią mają slot `wall:segmentPlain` (bez pochodni). Suche odcinki nie dostają już płaskich płyt bluszczu z generatora.
+- 2026-12-23 postac R09: zwierzaki przepustek mają własne modele (`pet_wolf_ice`, `pet_wolf_dusk`, `pet_pup_snow`,
+  `pet_pup_wolf`, `pet_nightowl`), id kosmetyków bez zmian; przed importem `PetModels.FALLBACK` daje dotychczasowego
+  Charta lub Sowę. Wilki i szczenięta stoją w `scale` 1, więc odstęp od gracza i potwora liczy im `room` w `Data/PetRigs`
+  (ile razy są dłuższe od małego zwierzaka: 1,8 i 1,25; atrybut `PetRoom`).
+- 2026-12-23 postac R09: ikony tych zwierzaków mają własny arkusz `ui_shop_06.png`, choć `ui_shop_05` ma wolne komórki:
+  zmiana arkusza czyści jego id, a wgrane ikony z 05 zniknęłyby do czasu wgrania.

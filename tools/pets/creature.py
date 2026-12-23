@@ -62,7 +62,7 @@ def eye(name, centre, radius, gaze, bone, segments=32, rings=24, keep_deg=110.0)
     return obj, PART_EYE, bone, {}
 
 
-def lid(name, centre, radius, gaze, bone, open_deg=125.0, cover=(-80, 80), reach=150.0):
+def lid(name, centre, radius, gaze, bone, open_deg=125.0, cover=(-80, 80), reach=150.0, segs=20, rings=12):
     """An upper eyelid: a shell slightly bigger than the eyeball that, closed, covers its front from the top down to
     `reach` degrees; it rests turned up and back by `open_deg` about the eye's side axis, hidden in the head above the
     eye (PetRig turns the lid bone down to blink). The `rim` float attribute is 1 at the lid's edge (painted dark)."""
@@ -74,7 +74,7 @@ def lid(name, centre, radius, gaze, bone, open_deg=125.0, cover=(-80, 80), reach
     frame = np.stack([side, g, up], axis=1)  # local x = side, y = gaze, z = up
     turn = sdf.euler(rx=open_deg)
     rot = frame @ turn
-    obj = pk.shell(name, (0, 0, 0), radius, rot, 0, reach, cover[0], cover[1], segs=20, rings=12)
+    obj = pk.shell(name, (0, 0, 0), radius, rot, 0, reach, cover[0], cover[1], segs=segs, rings=rings)
     me = obj.data
     co = pk.coords(obj)
     local = co @ rot
@@ -176,7 +176,7 @@ def uv_islands(bm, uv_layer):
     return list(groups.values())
 
 
-def unwrap(obj, face_scale):
+def unwrap(obj, face_scale, own_uv=None, margin=0.006):
     """Smart UV projection, each island scaled by the mean of `face_scale` (per face) over its faces, packed."""
     pk.activate(obj)
     bpy.ops.object.mode_set(mode='EDIT')
@@ -188,6 +188,8 @@ def unwrap(obj, face_scale):
     bm.from_mesh(obj.data)
     bm.faces.ensure_lookup_table()
     uvl = bm.loops.layers.uv.active
+    if own_uv:
+        own_uv(bm, uvl)
     for isl in uv_islands(bm, uvl):
         area = np.array([f.calc_area() for f in isl])
         sc = float((np.array([face_scale[f.index] for f in isl]) * area).sum() / max(area.sum(), 1e-12))
@@ -202,7 +204,7 @@ def unwrap(obj, face_scale):
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
-    bpy.ops.uv.pack_islands(rotate=True, margin=0.006, scale=True)
+    bpy.ops.uv.pack_islands(rotate=True, margin=margin, scale=True)
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
@@ -270,7 +272,7 @@ class Ctx:
 # -------------------------------------------------------------------------------------------------------- material
 
 
-def material(name, albedo_path, normal_path, rough=0.8):
+def material(name, albedo_path, normal_path, rough=0.8, mr_path=None):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -289,6 +291,14 @@ def material(name, albedo_path, normal_path, rough=0.8):
         nt.links.new(nmap.outputs['Normal'], bsdf.inputs['Normal'])
     bsdf.inputs['Roughness'].default_value = rough
     bsdf.inputs['Metallic'].default_value = 0.0
+    if mr_path:  # glTF's packed map: green = roughness, blue = metalness
+        mimg = nt.nodes.new('ShaderNodeTexImage')
+        mimg.image = bpy.data.images.load(mr_path)
+        mimg.image.colorspace_settings.name = 'Non-Color'
+        sep = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(mimg.outputs['Color'], sep.inputs['Color'])
+        nt.links.new(sep.outputs['Green'], bsdf.inputs['Roughness'])
+        nt.links.new(sep.outputs['Blue'], bsdf.inputs['Metallic'])
     return mat
 
 
@@ -403,6 +413,8 @@ def build(spec, out_dir, size=1024, preview=True, views=None, pose=None, export=
     sharp = {names.index(b): its for b, its in getattr(spec, 'SHARP', {}).items()}
     parents = {i: names.index(b.parent) for i, b in enumerate(bones) if b.parent}
     w = skin_weights(me, bone, part, len(bones), spec.SMOOTH, sharp=sharp, parents=parents)
+    if hasattr(spec, 'skin'):  # a species' own touch: soft accessories, per-vertex paint attributes
+        w = spec.skin(pet, bone, part, w)
     log(t0, 'weights')
 
     # UVs: more texels for the head and the eyes
@@ -417,7 +429,7 @@ def build(spec, out_dir, size=1024, preview=True, views=None, pose=None, export=
     vscale = np.where(part == PART_EYE, spec.EYE_DETAIL, detail[bone])
     vscale = np.where(part == PART_LID, detail[names.index('Head')] if 'Head' in names else 1.0, vscale)
     face_scale = vscale[pv].mean(axis=1)
-    unwrap(pet, face_scale)
+    unwrap(pet, face_scale, getattr(spec, 'own_uv', None), getattr(spec, 'UV_MARGIN', 0.006))
     log(t0, 'uv')
 
     # every texel's surface point
@@ -475,12 +487,18 @@ def build(spec, out_dir, size=1024, preview=True, views=None, pose=None, export=
     nimg[mask] = tnorm
     nrm_path = os.path.join(out_dir, f'{spec.ID}_normal.png')
     save_png(nrm_path, nimg * 0.5 + 0.5, mask)
+    mr_path = None
+    if hasattr(spec, 'metal_rough'):
+        mr = np.zeros((size, size, 3))
+        mr[mask] = spec.metal_rough(ctx)
+        mr_path = os.path.join(out_dir, f'{spec.ID}_mr.png')
+        save_png(mr_path, mr, mask)
     log(t0, 'painted')
 
-    mat = material(spec.ID, alb_path, nrm_path, spec.ROUGH)
+    mat = material(spec.ID, alb_path, nrm_path, spec.ROUGH, mr_path)
     me.materials.clear()
     me.materials.append(mat)
-    for a in [a.name for a in me.attributes if a.name in ('own', 'part', 'rim')]:
+    for a in [a.name for a in me.attributes if a.name in ('own', 'part', 'rim') + getattr(spec, 'ATTRS', ())]:
         me.attributes.remove(me.attributes[a])
 
     # studs: the mesh and the skeleton scaled, the feet on z = 0
