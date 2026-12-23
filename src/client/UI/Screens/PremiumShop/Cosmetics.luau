@@ -25,6 +25,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
 local WeeklyOffer = require(ReplicatedStorage.Shared.Logic.WeeklyOffer)
 
@@ -152,7 +153,7 @@ local function row(
 	return Cards.card(scope, {
 		order = order,
 		glyph = def.icon,
-		art = UiArt.cosmetic(def.id),
+		art = UiArtState.cosmetic(Fusion.peek, def.id),
 		tileColor = Theme.tint(def.color),
 		title = Text.T(scope, def.nameKey),
 		subtitle = if price < def.price

@@ -191,9 +191,9 @@ end
 
 -- One antler from the head's crown outwards (x), up (y): the beam and its tines, each with its two widths.
 local ANTLER = {
-	{ { 0.35, 0 }, { 1.3, 0.75 }, { 2.9, 1.5 }, { 3.7, 3 }, { 3.1, 4.9 }, w = { 0.62, 0.14 } },
-	{ { 1.6, 0.95 }, { 1.75, 1.9 }, { 1.35, 3 }, w = { 0.42, 0.1 } },
-	{ { 3.45, 2.3 }, { 4.5, 2.75 }, { 5.2, 3.9 }, w = { 0.42, 0.1 } },
+	{ points = { { 0.35, 0 }, { 1.3, 0.75 }, { 2.9, 1.5 }, { 3.7, 3 }, { 3.1, 4.9 } }, w = { 0.62, 0.14 } },
+	{ points = { { 1.6, 0.95 }, { 1.75, 1.9 }, { 1.35, 3 } }, w = { 0.42, 0.1 } },
+	{ points = { { 3.45, 2.3 }, { 4.5, 2.75 }, { 5.2, 3.9 } }, w = { 0.42, 0.1 } },
 }
 
 -- The middle of the antlers over the target's head, seen from the front by whoever watches; alive to the end.
@@ -229,13 +229,11 @@ pieces.huntersMark_antlers = function(ctx: Fx.Ctx)
 					break
 				end
 				local points = {}
-				for i, p in line do
-					if type(i) == "number" then
-						points[i] = V((p :: any)[1] * s, (p :: any)[2], 0)
-					end
+				for i, p in line.points do
+					points[i] = V(p[1] * s, p[2], 0)
 				end
 				local curve = SgKit.curve(points)
-				local widths = (line :: any).w
+				local widths = line.w
 				SgKit.after((k - 1) * 0.07, function()
 					SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if k == 1 then GLOW:Lerp(LIT, 0.35) else GLOW, {
 						core = true,

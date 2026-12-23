@@ -23,7 +23,9 @@
 --                  R18 city_retain_*_01/_02; R19 city_watergate_01, city_stairs_healer_01, city_ramprail_01/_02,
 --                  city_ramppost_01, city_ramppaving_01, city_rampsill_01; R20 city_grave_*_03/_04/_05;
 --                  R21 city_tree_*_01/_02, city_bush_01/_02,
---                  city_drawbridge_01/_02, city_fame_03, city_planter_a_03, city_planter_b_03)
+--                  city_drawbridge_01/_02, city_fame_03, city_planter_a_03, city_planter_b_03;
+--                  R22 city_cliff_*_01, city_topiary_*_01, city_sundial_01, city_stag_01, city_vinerow_01, city_herbbed_01,
+--                  city_barn_01, city_forgewheel_01, city_alchemy_cauldron_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)

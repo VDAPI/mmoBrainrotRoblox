@@ -11,6 +11,7 @@ local Gardens = require("../src/shared/Logic/TownGen/Gardens")
 local Greens = require("../src/shared/Logic/TownGen/Greens")
 local KitSeat = require("../src/shared/Logic/KitSeat")
 local LotPads = require("../src/shared/Logic/LotPads")
+local Parterre = require("../src/shared/Logic/TownGen/Parterre")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGen = require("../src/shared/Logic/TownGen")
@@ -26,6 +27,11 @@ local BOX: { [string]: GardenKit.Box } = {
 	["prop:fillHenhouse"] = GardenKit.HENHOUSE,
 	["prop:greenBeds"] = GardenKit.BEDS,
 	["prop:greenAppletree"] = GardenKit.APPLETREE,
+	["prop:greenTopiaryDouble"] = Parterre.KINDS.topiaryDouble,
+	["prop:greenTopiaryCone"] = Parterre.KINDS.topiaryCone,
+	["prop:greenSundial"] = Parterre.KINDS.sundial,
+	["prop:greenStag"] = Parterre.KINDS.stag,
+	["prop:greenHerbbed"] = Parterre.KINDS.herbbed,
 	["prop:streetBench"] = Furniture.KINDS.bench.box,
 }
 
@@ -51,6 +57,10 @@ for _, b in Gardens.all(city, TownTerrain.heightAt) do
 			local half = (slot.x :: number) / 2
 			box = { -half, half, -GardenKit.HEDGE_HALF, GardenKit.HEDGE_HALF }
 		end
+		if slot.key == "prop:greenVinerow" then
+			local half = (slot.x :: number) / 2
+			box = { -half, half, -Parterre.VINE_HALF, Parterre.VINE_HALF }
+		end
 		table.insert(things, {
 			garden = gardenOf[id],
 			key = slot.key,
@@ -74,6 +84,11 @@ T.describe("The gardens' Blender models", function()
 		T.expect(n["prop:greenBeds"] >= 20 and n["prop:greenBeds"] <= 60).toBe(true)
 		T.expect(n["prop:greenAppletree"] >= 20 and n["prop:greenAppletree"] <= 50).toBe(true)
 		T.expect(n["prop:streetBench"] >= 20 and n["prop:streetBench"] <= 60).toBe(true)
+		-- miasto R22: about as many clipped bushes as the old balls (41), a middle thing in most formal gardens
+		local bushes = n["prop:greenTopiaryDouble"] + n["prop:greenTopiaryCone"]
+		T.expect(bushes >= 30 and bushes <= 45).toBe(true)
+		T.expect(n["prop:greenSundial"] + n["prop:greenStag"] >= 15).toBe(true)
+		T.expect(n["prop:greenVinerow"] >= 20 and n["prop:greenHerbbed"] >= 20).toBe(true)
 		T.expect(n["prop:greenHedge"] >= 100 and n["prop:greenHedge"] <= 260).toBe(true)
 		for _, b in TownGen.all(city, TownTerrain.heightAt) :: { any } do
 			if b.tag == "well" or b.tag == "plaza" then
@@ -86,7 +101,7 @@ T.describe("The gardens' Blender models", function()
 
 	T.it("lie whole in their plots, off the houses, doors, streets, squares, models and water", function()
 		for _, t in things do
-			local margin = if t.key == "prop:greenHedge" then 0.1 else 1
+			local margin = if t.key == "prop:greenHedge" or t.key == "prop:greenVinerow" then 0.1 else 1
 			for _, p in GardenKit.samples(t.box, t.x, t.z, t.rot) do
 				local x, z = p[1], p[2]
 				local inside = TownGeom.inPoly(t.garden.poly, x, z) and TownGeom.edgeDist(t.garden.poly, x, z) >= margin
@@ -165,7 +180,7 @@ T.describe("The gardens' Blender models", function()
 
 	T.it("keep off each other and off what the garden plants, on level ground", function()
 		for i, t in things do
-			if t.key == "prop:greenHedge" then
+			if t.key == "prop:greenHedge" or t.key == "prop:greenVinerow" then
 				continue
 			end
 			for j, other in things do

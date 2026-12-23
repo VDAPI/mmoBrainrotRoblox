@@ -30,7 +30,7 @@ type Axe = {
 	free: () -> (),
 }
 
-local function axe(simple: boolean): Axe
+local function axe(_simple: boolean): Axe
 	local haft = Pool.part("Cylinder", HAFT, Vector3.one, Enum.Material.SmoothPlastic, 0)
 	local neck = Pool.part("Block", BLADE, Vector3.one, Enum.Material.SmoothPlastic, 0)
 	local horns = {

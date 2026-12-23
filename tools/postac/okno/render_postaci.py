@@ -39,9 +39,10 @@ GLB = {
     "wedrowiec": "R06/wedrowiec/v4", "zimowe_swieto": "R06/zimowe_swieto/v3",
     "baza_wojownik": "R10/baza_wojownik/v5", "baza_mag": "R10/baza_mag/v5",
     "baza_kaplan": "R10/baza_kaplan/v5", "baza_lowca": "R10/baza_lowca/v3",
+    "pan_choragwi": "R11/pan_choragwi/v3", "pogromca": "R11/pogromca/v3", "straz_switu": "R11/straz_switu/v4",
 }
 FROM_FBX = ("straznik_bramy", "astrolog")
-HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec"}
+HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca"}
 HAIR, FACE, HAIR_HEX, SKIN = "hair_short", "calm", "#6A4428", "#DDB08C"
 YAW = {"przod": 0, "34": -38, "tyl": 180, "gest": -25}  # gest: 3/4 with the greeting's raised arm (the Gestures tab)
 HEAD_Z = 2.54  # centre of the head on body B (1.2 studs, as the kits)
