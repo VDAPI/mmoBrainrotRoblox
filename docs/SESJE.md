@@ -18392,6 +18392,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Ikony: `ui_shop_08.png` (4 pola). Paczka `garderoba/do_importu/R10-stroje-klas` + `CO-WGRAC-R10-stroje-klas.txt`. Test:
   `outfitdyes.spec`. Bez Studio.
 
+## 2026-12-23 miasto R22: skała zamkowa, ogrody i gospodarstwo w kodzie (gałąź `r22-do-gry`)
+- Trzy niezależne commity. A: `TownGen/Structures` (`cliffRuns`, `cliffPosts`, `cliffs`), sloty `cliff:*`, test `castlecliff.spec`. B: `TownGen/Parterre`
+  (nowy), `Gardens`, sloty `prop:green*`, test `parterre.spec`. C: `Outside` (`barn`, `farm`), `Props.waterWheel`, `Kit.SPIN` i `Kit.TRANSPARENT`
+  (`BlueprintBuild`, `KitAssets`), `Logic/CauldronShape` i `World/Cauldron`, koniec `forgeRace`, test `homestead.spec`.
+- Źródła `art/zespol/miasto/{skala-zamkowa,ogrody-zamkowe,gospodarstwo}`; import 13 GLB: `do_importu/CO-WGRAC-miasto-R22.txt`. Bez Studio.
 ## 2026-12-23 jaskinie R01: wnętrza trzech jaskiń Łąk z Blendera
 - Sztuka `art/zespol/jaskinie/{skaly,kryjowka,kopiec,mchy}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` →
   `art/zespol/jaskinie/do_importu/` (4 GLB + `CO-WGRAC-jaskinie-R01.txt`) i `Data/CaveModels/{Models,Maps}`.

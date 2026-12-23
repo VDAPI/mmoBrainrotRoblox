@@ -165,7 +165,7 @@ outer_zone = box(-FOREST_START, -FOREST_START, FOREST_START, FOREST_START).diffe
 outer_zone = outer_zone.difference(P.WATER_POLY.buffer(P.WATER["bank"] + 6)).difference(road_zone)
 
 WINDMILL = dict(x=420, z=-330, rot=225)
-FARMS = [dict(x=520, z=250, rot=200), dict(x=-520, z=-250, rot=40), dict(x=300, z=500, rot=180),
+FARMS = [dict(x=520, z=250, rot=200), dict(x=-535, z=-250, rot=40), dict(x=300, z=500, rot=180),
          dict(x=-430, z=420, rot=135)]
 WATCHTOWER_RUIN = dict(x=-330, z=-470)
 

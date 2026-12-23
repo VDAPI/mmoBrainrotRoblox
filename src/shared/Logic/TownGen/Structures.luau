@@ -1075,14 +1075,181 @@ function Structures.retainSteps(city: any): { [string]: number }
 	return steps
 end
 
--- Retaining walls, castle cliffs and ramp side walls from the plan (Data/Town retaining), then the walls' corner posts.
+-- miasto R22 (2026-12-23, art/zespol/miasto/skala-zamkowa v3): the castle rock's cliffs. The plan's `cliff` pieces that
+-- run on in one line are one run, split into modules of about CLIFF_MODULE studs (kit slots "cliff:a" / "b" / "c", three
+-- looks in the art's order, each stretched alike) with a buttress ("cliff:post") on every bend and free end. The models
+-- are 1:1 in height: their z 0 on the plan's `bottom`, their coping's top on its `top`, the parapet over the terrace as
+-- before. They have no backs under the parapet: a rock lining stands behind their faces. The collision is two plain
+-- boxes a run (the rock's face, the parapet), nothing to climb; the plain rock and its boulders are only the look until
+-- the import.
+export type CliffRun = {
+	a: { number },
+	b: { number },
+	len: number,
+	top: number,
+	bottom: number,
+	ids: { string },
+}
+export type CliffPost = { x: number, z: number, rot: number, top: number, bottom: number }
+Structures.CLIFF_MODULE = 12
+Structures.CLIFF_FACE = 3.6 -- the rock's face before the run's axis ...
+Structures.CLIFF_BACK = 1.5
+Structures.CLIFF_LEDGE = 2.9 -- ... up to this under its top, where the parapet's foot is
+Structures.CLIFF_POST = 2.5 -- half a buttress' width
+-- the modules of each run (by its first piece's id) from `a` to `b`; another run repeats CLIFF_ANY
+Structures.CLIFF_ORDER = table.freeze({
+	rw001 = { "c", "a", "b" },
+	rw003 = { "c", "a", "b", "c" },
+	rw006 = { "b", "a", "c" },
+	rw008 = { "b", "c", "a", "b", "c" },
+}) :: { [string]: { string } }
+local CLIFF_ANY = { "c", "a", "b" }
+local CLIFF_ROCK: Swatch = { c = "#5C5752", m = "Rock" }
+
+-- The plan's cliff pieces joined into straight runs.
+function Structures.cliffRuns(city: any): { CliffRun }
+	local out: { CliffRun } = {}
+	for _, w in city.retaining do
+		if w.kind ~= "cliff" then
+			continue
+		end
+		local dx, dz = w.b[1] - w.a[1], w.b[2] - w.a[2]
+		local len = math.sqrt(dx * dx + dz * dz)
+		local last = out[#out]
+		if
+			last
+			and last.b[1] == w.a[1]
+			and last.b[2] == w.a[2]
+			and last.top == w.top
+			and last.bottom == w.bottom
+			and ((last.b[1] - last.a[1]) * dx + (last.b[2] - last.a[2]) * dz) / (last.len * len) > 0.999
+		then
+			last.b = w.b
+			last.len = math.sqrt((w.b[1] - last.a[1]) ^ 2 + (w.b[2] - last.a[2]) ^ 2)
+			table.insert(last.ids, w.id)
+		else
+			table.insert(out, { a = w.a, b = w.b, len = len, top = w.top, bottom = w.bottom, ids = { w.id } })
+		end
+	end
+	return out
+end
+
+-- The buttresses: one on the bend where two runs meet (turned half way between them), one on every free end.
+function Structures.cliffPosts(city: any, ground: Ground): { CliffPost }
+	local runs = Structures.cliffRuns(city)
+	local out: { CliffPost } = {}
+	for i, run in runs do
+		local ux, uz, nx, nz = retainFacing(run, ground)
+		for _, e in { run.a, run.b } do
+			local bend = false
+			for j, other in runs do
+				for _, q in { other.a, other.b } do
+					if j ~= i and (q[1] - e[1]) ^ 2 + (q[2] - e[2]) ^ 2 < 4 then
+						bend = true
+						if j > i then
+							local tx, tz, ox, oz = retainFacing(other, ground)
+							local den = ux * tz - uz * tx
+							local s = ((other.a[1] - run.a[1]) * tz - (other.a[2] - run.a[2]) * tx) / den
+							table.insert(out, {
+								x = run.a[1] + ux * s,
+								z = run.a[2] + uz * s,
+								-- the front (local -Z) between the two low sides
+								rot = rotOf(-(nz + oz), nx + ox),
+								top = run.top,
+								bottom = run.bottom,
+							})
+						end
+					end
+				end
+			end
+			if not bend then
+				table.insert(out, { x = e[1], z = e[2], rot = rotOf(ux, uz), top = run.top, bottom = run.bottom })
+			end
+		end
+	end
+	return out
+end
+
+local function cliffs(city: any, ground: Ground): { Build }
+	local out: { Build } = {}
+	-- the whole collision of a run or a buttress from x0 to x1: never seen (tag "barrier": the audits know it)
+	local function solid(bp: BP, x: number, w: number, bottom: number, top: number)
+		local ledge = top - Structures.CLIFF_LEDGE
+		local face, back = Structures.CLIFF_FACE, Structures.CLIFF_BACK
+		local wall = o(CLIFF_ROCK, "shell", { t = 1, tag = "barrier", q = true, jitter = 0 })
+		bp:box(w, ledge - bottom, face + back, x, (ledge + bottom) / 2, (back - face) / 2, wall)
+		bp:box(w, top - ledge, back * 2, x, (top + ledge) / 2, 0, wall)
+	end
+	local look = o(CLIFF_ROCK, "shell", { col = false, q = false })
+	for _, run in Structures.cliffRuns(city) do
+		local mx, mz = (run.a[1] + run.b[1]) / 2, (run.a[2] + run.b[2]) / 2
+		local ux, uz = retainFacing(run, ground)
+		local along = ux * (run.b[1] - run.a[1]) + uz * (run.b[2] - run.a[2]) > 0
+		local bp = Blueprint.new(hash(mx, mz))
+		local top, bottom = run.top, run.bottom
+		local h = top - bottom
+		local n = math.max(1, math.round(run.len / Structures.CLIFF_MODULE))
+		local order = Structures.CLIFF_ORDER[run.ids[1]] or CLIFF_ANY
+		local len = run.len / n
+		for k = 1, n do
+			local x = (k - 0.5) * len - run.len / 2
+			local kind = order[((if along then k else n + 1 - k) - 1) % #order + 1]
+			bp:beginKit(`cliff:{kind}`, x, bottom, 0, 1, "shell", len)
+			bp:box(len, h, 3, x, (top + bottom) / 2, 0, look)
+			for _ = 1, 2 do
+				local s = bp.rng:float(2.5, 5)
+				bp:rbox(
+					s,
+					s * bp.rng:float(0.6, 1.2),
+					s,
+					x + bp.rng:float(-len / 2, len / 2),
+					bottom + bp.rng:float(1, h * 0.7),
+					-1.5 - s * 0.2,
+					bp.rng:float(-20, 20),
+					bp.rng:float(0, 90),
+					bp.rng:float(-20, 20),
+					o(CLIFF_ROCK, "detail", { col = false, q = false, jitter = 0.08 })
+				)
+			end
+			bp:endKit()
+		end
+		-- behind the models' faces (at least 1.3 before the axis), inside the plain rock before the import
+		local foot = top - Structures.CLIFF_LEDGE
+		bp:box(run.len - 0.1, foot - bottom, 2.6, 0, (foot + bottom) / 2, 0.15, look)
+		solid(bp, 0, run.len, bottom, top)
+		table.insert(out, {
+			name = "Cliff",
+			bp = bp,
+			at = { x = mx, y = 0, z = mz, rot = rotOf(ux, uz) },
+			tag = "retaining",
+		})
+	end
+	for _, p in Structures.cliffPosts(city, ground) do
+		local bp = Blueprint.new(hash(p.x, p.z))
+		local w = Structures.CLIFF_POST * 2
+		bp:beginKit("cliff:post", 0, p.bottom, 0, 1, "shell")
+		bp:box(w, p.top - p.bottom - 0.05, 3.3, 0, (p.top + p.bottom) / 2, -0.2, look)
+		bp:endKit()
+		solid(bp, 0, w, p.bottom, p.top)
+		table.insert(out, {
+			name = "CliffPost",
+			bp = bp,
+			at = { x = p.x, y = 0, z = p.z, rot = p.rot },
+			tag = "retaining",
+		})
+	end
+	return out
+end
+
+-- Retaining walls and ramp side walls from the plan (Data/Town retaining), the walls' corner posts, then the castle
+-- rock's cliffs.
 function Structures.retaining(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	local steps = Structures.retainSteps(city)
 	for _, w in city.retaining do
 		local ax, az, bx, bz = w.a[1], w.a[2], w.b[1], w.b[2]
 		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
-		if len >= 0.5 then
+		if len >= 0.5 and w.kind ~= "cliff" then
 			local mx, mz = (ax + bx) / 2, (az + bz) / 2
 			-- local -Z must face the low side
 			local ux, uz, nx, nz = retainFacing(w, ground)
@@ -1090,84 +1257,64 @@ function Structures.retaining(city: any, ground: Ground): { Build }
 			local bp = Blueprint.new(hash(mx, mz))
 			local h = w.top - w.bottom
 			local L = len + 1.2
-			if w.kind == "cliff" then
-				local rock: Swatch = { c = "#5C5752", m = "Rock" }
-				bp:box(L, h, 3, 0, (w.top + w.bottom) / 2, 0, o(rock, "shell", { q = true }))
-				for _ = 1, 3 do
-					local s = bp.rng:float(2.5, 5)
-					bp:rbox(
-						s,
-						s * bp.rng:float(0.6, 1.2),
-						s,
-						bp.rng:float(-L / 2, L / 2),
-						w.bottom + bp.rng:float(1, h * 0.7),
-						-1.5 - s * 0.2,
-						bp.rng:float(-20, 20),
-						bp.rng:float(0, 90),
-						bp.rng:float(-20, 20),
-						o(rock, "detail", { jitter = 0.08 })
-					)
-				end
-			else
-				local key, parts = Structures.retainSlot(h, L)
-				local modelled = parts > 0
-				local run = L / math.max(parts, 1)
-				for k = 1, math.max(parts, 1) do
-					local x0 = (k - 0.5) * run - L / 2
-					local cap = if parts > 1 then run else L + 0.3
-					if modelled then
-						local s = h + Structures.RETAIN_CAP
-						bp:beginKit(key, x0, w.bottom, 0, s, "shell", run)
-					end
-					bp:box(
-						run,
-						h,
-						2.5,
-						x0,
-						(w.top + w.bottom) / 2,
-						0,
-						o(if modelled then WALL_STONE else RETAIN_STONE, "shell", { q = true })
-					)
-					bp:box(cap, 0.5, 3.1, x0, w.top + 0.25, 0, o(if modelled then WALL_CAP else RETAIN_STONE))
-					if h > 7 then
-						local n = math.floor(run / 8)
-						for i = 1, n do
-							local x = x0 - run / 2 + i * run / (n + 1)
-							bp:add("wedge", 1.8, h - 3, 2, x, w.bottom + (h - 3) / 2, -2.25, 0, 0, 0, o(WALL_STONE))
-						end
-					end
-					-- the generator's flat ivy only stands in for the model's own
-					if modelled and bp.rng:chance(0.35) then
-						local iv = Palette.pick(bp.rng, Palette.moss)
-						local ih = bp.rng:float(2, math.max(2.5, h * 0.6))
-						bp:box(
-							bp.rng:float(2, 5),
-							ih,
-							0.3,
-							x0 + bp.rng:float(-run / 3, run / 3),
-							w.top - ih / 2,
-							-1.4,
-							o(iv, "fine")
-						)
-					end
-					bp:endKit()
-				end
+			local key, parts = Structures.retainSlot(h, L)
+			local modelled = parts > 0
+			local run = L / math.max(parts, 1)
+			for k = 1, math.max(parts, 1) do
+				local x0 = (k - 0.5) * run - L / 2
+				local cap = if parts > 1 then run else L + 0.3
 				if modelled then
-					-- the models have no back (art WPISY) and the parapet stands 2.5 over the terrace: a stone lining
-					-- behind them up to their coping's underside, inside the generator's box and cap before the import
-					local scale = (h + Structures.RETAIN_CAP) / retainSize(h).height
-					local top = w.top + Structures.RETAIN_CAP - 0.45 * scale
-					local depth = math.min(1.2, 1.25 * scale - 0.05)
+					local s = h + Structures.RETAIN_CAP
+					bp:beginKit(key, x0, w.bottom, 0, s, "shell", run)
+				end
+				bp:box(
+					run,
+					h,
+					2.5,
+					x0,
+					(w.top + w.bottom) / 2,
+					0,
+					o(if modelled then WALL_STONE else RETAIN_STONE, "shell", { q = true })
+				)
+				bp:box(cap, 0.5, 3.1, x0, w.top + 0.25, 0, o(if modelled then WALL_CAP else RETAIN_STONE))
+				if h > 7 then
+					local n = math.floor(run / 8)
+					for i = 1, n do
+						local x = x0 - run / 2 + i * run / (n + 1)
+						bp:add("wedge", 1.8, h - 3, 2, x, w.bottom + (h - 3) / 2, -2.25, 0, 0, 0, o(WALL_STONE))
+					end
+				end
+				-- the generator's flat ivy only stands in for the model's own
+				if modelled and bp.rng:chance(0.35) then
+					local iv = Palette.pick(bp.rng, Palette.moss)
+					local ih = bp.rng:float(2, math.max(2.5, h * 0.6))
 					bp:box(
-						L - 0.1,
-						top - w.bottom,
-						depth - 0.4,
-						0,
-						(top + w.bottom) / 2,
-						(depth + 0.4) / 2,
-						o(RETAIN_STONE, "shell", { q = false, col = false })
+						bp.rng:float(2, 5),
+						ih,
+						0.3,
+						x0 + bp.rng:float(-run / 3, run / 3),
+						w.top - ih / 2,
+						-1.4,
+						o(iv, "fine")
 					)
 				end
+				bp:endKit()
+			end
+			if modelled then
+				-- the models have no back (art WPISY) and the parapet stands 2.5 over the terrace: a stone lining
+				-- behind them up to their coping's underside, inside the generator's box and cap before the import
+				local scale = (h + Structures.RETAIN_CAP) / retainSize(h).height
+				local top = w.top + Structures.RETAIN_CAP - 0.45 * scale
+				local depth = math.min(1.2, 1.25 * scale - 0.05)
+				bp:box(
+					L - 0.1,
+					top - w.bottom,
+					depth - 0.4,
+					0,
+					(top + w.bottom) / 2,
+					(depth + 0.4) / 2,
+					o(RETAIN_STONE, "shell", { q = false, col = false })
+				)
 			end
 			table.insert(out, {
 				name = "Retaining",
@@ -1193,6 +1340,9 @@ function Structures.retaining(city: any, ground: Ground): { Build }
 			at = { x = p.x, y = 0, z = p.z, rot = p.rot },
 			tag = "retaining",
 		})
+	end
+	for _, b in cliffs(city, ground) do
+		table.insert(out, b :: any)
 	end
 	return out
 end

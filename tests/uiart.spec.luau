@@ -472,6 +472,7 @@ local UPLOADED: { [string]: { id: string, sha: string } } = {
 	["ui_shop_03.png"] = { id = "rbxassetid://106433066557598", sha = "a3a708d3f75bc463" },
 	["ui_shop_04.png"] = { id = "rbxassetid://125179096569458", sha = "bbc6a498e5212b7b" },
 	["ui_shop_05.png"] = { id = "rbxassetid://111623774106242", sha = "ec0459ce03b3fae6" },
+	-- 2026-12-23: uploaded from the laptop (6be65eb90)
 	["ui_shop_06.png"] = { id = "rbxassetid://115829845610322", sha = "ee9653a329f499b4" },
 	["ui_shop_07.png"] = { id = "rbxassetid://70871770857405", sha = "12cac286e58367f5" },
 	["ui_shop_08.png"] = { id = "rbxassetid://124550880513271", sha = "6768f7e466f542b0" },
