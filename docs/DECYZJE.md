@@ -8576,3 +8576,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
 - 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
   Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.
+## 2026-12-23 miasto: lżejsze modele (gałąź `miasto-lzejsze`)
+- Nowy model ma nową nazwę (`_lt_01`) i stoi od razu po imporcie, do tego czasu stary: w slotach `fallback` (`Data/Kit`), dla areny pole
+  `lighter`, dla posągów w niszach `statueModels.<klasa>.small` (`Util/TownModels`). Osiem posągów przed bramami (8,6 studa) zostaje pełnych.
+- Żywopłot 774 → 446 trójkątów i 10 → 4 siatki (bez korzeni i sześciu liści pod nim); latarnia 766 → 453 i 5 → 4; posąg w niszy ok. 2470 →
+  500–805 (bez pleców, stoi w murze); arena 155,8 → 89,0 tys. i 29 → 24 siatki. Celów 350 (latarnia) i 60–70 tys. (arena) nie da się
+  dotrzymać bez zmiany sylwetki i łuków.
+- Przy okazji: posadzka podium areny leżała w płaszczyźnie kamienia pod nią (migotanie), cokół przejścia był odwrócony tyłem; w lżejszym poprawione.
+- Całe miasto: siatki 21 732 → 20 391, trójkąty 2,46 → 2,20 mln, stale u klienta 549 → 483 tys. Progi `townperf.spec` obniżone.

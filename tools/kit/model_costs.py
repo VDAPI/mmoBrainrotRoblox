@@ -21,7 +21,7 @@ GAME = 'art/zespol/pvp/arena/game/%s.glb'
 FIXED = {n: GAME % n for n in ('city_arena_01', 'city_arenacleric_01', 'city_arenahunter_01', 'city_arenamage_01',
                                'city_arenawarrior_01')}
 FIXED.update({n: 'art/zespol/miasto/do_importu/%s.glb' % n for n in (  # miasto-lzejsze
-    'city_arenacleric_lt_01', 'city_arenahunter_lt_01', 'city_arenamage_lt_01',
+    'city_arena_lt_01', 'city_arenacleric_lt_01', 'city_arenahunter_lt_01', 'city_arenamage_lt_01',
     'city_arenawarrior_lt_01')})
 
 

@@ -5,12 +5,14 @@
 
 return {
 	model = "city_arena_01",
+	lighter = "city_arena_lt_01",
 	box = { min = { -75.05, -75.05, -0.4 }, max = { 75.05, 75.05, 76.75 } },
 	hide = {},
 	interior = nil,
 	colors = {
 		["dach"] = "#343B47",
 		["drewno"] = "#3B2A1F",
+		["kamien"] = "#7C8189",
 		["kamien_1"] = "#7C8189",
 		["kamien_2"] = "#7C8189",
 		["kamien_ciemny"] = "#545961",

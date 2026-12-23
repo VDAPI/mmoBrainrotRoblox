@@ -18438,3 +18438,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Data/CaveModels/{Models,Maps}`.
 - `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
   snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.
+
+## 2026-12-23 miasto: lżejsze modele
+- `art/zespol/miasto/lzejsze/`: `build.py` (żywopłot, latarnia, posągi z `posag.py`), `porownaj.py` (stary i nowy z tej samej kamery),
+  `porownanie_*.png`. Arena: `python3 tools/kit/arena_model.py --lite --glb art/zespol/miasto/do_importu` (mniej segmentów w
+  `pvp/arena/build.py --lite`, `cull` usuwa ściany, których nie widać z żadnej kamery).
+- Gra: `Data/Kit` (`streetLamp`, `filler` z `before`), `KitColors`, `Data/Town/Models/city_arena_01` (`lighter`, `small`),
+  `Logic/TownModels.smallStatue`, `Util/TownModels`; pomiar `TownCells`, `model_costs.py`; `sort_imports`.
+- Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze.txt`. Bez Studio.

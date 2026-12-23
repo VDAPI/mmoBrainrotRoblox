@@ -1,0 +1,16 @@
+Miasto lżejsze: te same modele z mniejszą liczbą trójkątów (7 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+Każdy model działa osobno. Starych modeli nie kasuj: są zapasem, a osiem dużych
+posągów przed bramami areny dalej z nich korzysta.
+
+  city_garden_hedge_lt_01.glb     żywopłot (198 modułów w ogrodach)
+  city_streetlamp_lt_01.glb       latarnia uliczna (miasto i drogi)
+  city_arena_lt_01.glb            budynek areny
+  city_arenawarrior_lt_01.glb     posąg wojownika w niszy areny
+  city_arenamage_lt_01.glb        posąg maga
+  city_arenahunter_lt_01.glb      posąg łowcy
+  city_arenacleric_lt_01.glb      posąg kapłana
+
+Do czasu importu: stoją dotychczasowe modele, nic nie znika.
