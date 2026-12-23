@@ -689,7 +689,7 @@ byMap.ashen_lair = {
 		-- the corner that hid the skull and the nest from the way in
 		{ kind = "niche", x = 188, z = -138, r = 14, h = 34, dy = -6 },
 		-- room for the neck of the skeleton between its shoulders and the skull
-		{ kind = "niche", x = 216, z = -142, r = 12, h = 34, dy = -6 },
+		{ kind = "niche", x = 217, z = -145, r = 13, h = 34, dy = -6 },
 	},
 }
 
