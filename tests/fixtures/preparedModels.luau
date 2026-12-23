@@ -10,6 +10,7 @@ export type Prepared = { home: number?, replaces: boolean?, rim: boolean?, flat:
 local PREPARED: { [string]: Prepared } = {}
 
 -- prepared: klify-nietoperzy
+PREPARED.bat_cliffs = { replaces = false, rim = true } -- no generated camp stood there
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych

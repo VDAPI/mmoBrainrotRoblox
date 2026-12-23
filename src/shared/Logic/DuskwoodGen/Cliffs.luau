@@ -213,7 +213,7 @@ function Cliffs.all(env: Env.Env, out: { Build })
 	Structures.waterfall(env.ctx, env.T, out, 2, 1, RED, "#4E5A66")
 	Env.clear(env, env.sites.blackFall.x, env.sites.blackFall.z, 14)
 	local ctx = env.ctx
-	for _, p in { { 690, -110 }, { 700, 90 }, { 660, -250 } } do
+	for _, p in { { 738, -120 }, { 700, 90 }, { 660, -250 } } do
 		Kit.life(ctx, "bats", p[1], env.T.height(p[1], p[2]) + 8, p[2], 60)
 	end
 	Kit.life(ctx, "mist", 600, env.T.height(590, -140), -140, 20)

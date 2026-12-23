@@ -4197,6 +4197,75 @@ def root_boxes(calls, least=0.9):
 PREPARED_MATS = dict(R13_MATS)
 PREPARED = {}
 # prepared: klify-nietoperzy
+KLIFY_LEGS = [(35.5, -24.0, 0.15), (37.2, 19.5, 9.0)], [(45.2, 20.5, 9.0), (45.2, -22.0, 18.0)], [(52.8, -23.0, 18.0),
+                                                                                                    (52.6, 21.0, 27.0)]
+# the landings and the lookout as rectangles (x, y, top) inside the art's outlines (klify-nietoperzy/build.py `ledge`)
+KLIFY_FLATS = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 57.6), (20.6, 35.6), 27.0)]
+
+
+def klify_collision(objs, spec):
+    """The cliffs' own rock (mesh_solids: the spires, the walls, the gate's arch and the window from their undersides,
+    the shelves with their stalactites over a passer-by) and the bowl's rising floor; the ledge up the east side as
+    three wedges, its two landings and the lookout, a slab over the first landing with its solid back; the rim's stones
+    left out (stepped over), the trees by the way as trunks, the scree's boulders and the witch's stone fitted."""
+    walk = path_height([(3.5, leg) for leg in KLIFY_LEGS])
+
+    def flat(x, y):
+        return [z for (x0, x1), (y0, y1), z in KLIFY_FLATS if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5]
+
+    def walked(x, y):
+        z = flat(x, y)
+        return min(z) if z else walk(x, y)
+
+    def keep(x, y):
+        return walked(x, y) is not None
+    rock = ['klify_iglice_', 'klify_brama', 'klify_okno', 'klify_nawisy', 'klify_polka']
+    near = path_height([(3.5, leg) for leg in KLIFY_LEGS], 2.0)
+    out = mesh_solids(objs, {'names': rock, 'keep_out': keep, 'solids': walked,
+                             'level': lambda x, y: near(x, y) and near(x, y) - 0.3 if x < 50 else None})
+    out += mesh_solids(objs, {'names': ['klify_niecka'], 'zmin': 0.45, 'tol': 0.45, 'climb': None})
+    for leg in KLIFY_LEGS:
+        a, b = leg
+        out.append(ramp_between(a, b, 3.5, a[2], b[2], -1.0))
+    (x0, x1), (y0, y1), z = KLIFY_FLATS[0]
+    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
+    (x0, x1), (y0, y1), z = KLIFY_FLATS[1]
+    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
+    (x0, x1), (y0, y1), z = KLIFY_FLATS[2]
+    out.append(box((x0, x1), (y0, y1), (21.6, z)))
+    out.append(box((50.0, x1), (y0, y1), (-1.0, 21.6)))
+    out.append(box((38.0, 50.0), (y1, 42.0), (-1.0, z - 0.1)))  # the crack behind the lookout: no way out of it
+    for x, y, r, z0, h in ((-21.0, -57.0, 1.0, -1.0, 9.0), (55.0, 31.5, 0.9, 26.0, 9.0)):
+        out.append(cyl((x, y), r, (z0, z0 + h)))
+    return out
+
+
+PREPARED['world_bat_cliffs_01'] = {
+    # Mroczna Puszcza, Klify Nietoperzy (duskwood_bloodcliffs, 40-45): a ring of ragged rust-red and slate spires (17-72)
+    # round a wide flat bowl on the Blood Cliffs' plateau, a natural arch over the way in and a high window between the
+    # two tallest, 143 roosts in the walls, the switchback ledge up the east side to a lookout 27 over the bowl. The
+    # origin is the bowl's middle at its floor; the red is rust, nothing runs down the rock but pale guano.
+    'art': 'klify-nietoperzy/v01.glb', 'source': 'swiat.klify-nietoperzy v01', 'prefix': 'klify',
+    'drop': ['world_bat_cliffs_01__ref'],
+    'mats': dict(PREPARED_MATS, chlod='Neon', dziupla='SmoothPlastic', gardziel='SmoothPlastic', polka='Slate',
+                 rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate', lupek2='Slate', lupek3='Slate',
+                 grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic', guano2='SmoothPlastic',
+                 ziemia3='Ground', nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', glina='SmoothPlastic',
+                 glina2='SmoothPlastic', ziolo='Grass'),
+    'transparent': {'klify_mgla': 0.85, 'klify_chlod': 0.3},
+    'shadowless': ['klify_mgla', 'klify_guano', 'klify_guano2', 'klify_chlod', 'klify_grzyb', 'klify_grzyb2',
+                   'klify_ogien'],
+    'lights': [lamp(p, 12, 1.0) for p in [(31.0, -25.5, 1.7), (41.2, 27.5, 10.5), (55.0, -28.6, 19.6),
+                                          (38.4, 31.0, 28.6)]] + [
+        light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-41.4, 4.3, 5.4), (-26.8, 35.5, 6.0), (1.8, 38.0, 6.8),
+                                                           (19.8, 36.4, 6.2), (-20.3, -38.4, 6.6), (21.0, -40.4, 7.9),
+                                                           (-25.1, 18.9, 5.0)]],
+    'clusters': [
+        {'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0},
+        {'names': ['klify_zakatek'], 'gap': 0.2, 'split': 0.6, 'min': 1.6, 'minh': 0.6},
+    ],
+    'collide_fn': klify_collision,
+}
 # (end klify-nietoperzy)
 
 # prepared: gawra-czarnych

@@ -1251,6 +1251,30 @@ table.insert(PLACEMENTS, {
 
 -- Prepared before the owner's rating (2026-12-23, docs/zespol/swiat/PLAN.md "Przygotowane"): one commit each.
 -- prepared: klify-nietoperzy
+-- Klify Nietoperzy (Duskwood, the bats' ground on the Blood Cliffs' plateau): the bowl's middle, the arch towards the
+-- main road south-west (Data/Areas/duskwood: its own road branch; the Black Stream's head moved out of its corner).
+GEO.world_bat_cliffs_01 = require("@self/Models/world_bat_cliffs_01") :: any
+table.insert(PLACEMENTS, {
+	id = "bat_cliffs",
+	model = "world_bat_cliffs_01",
+	map = "duskwood",
+	role = "camp",
+	at = { x = 738, z = -120 },
+	rot = 160,
+	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
+	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
+	pads = {},
+	clear = 88,
+	persistent = false,
+	sites = { "batCliffs" },
+	camp = {
+		area = "duskwood_bloodcliffs",
+		kind = "bloodBat",
+		plaza = { { 0, -6, 16 } },
+		gate = { 0, -46 },
+		door = { 0, -66 },
+	},
+})
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych

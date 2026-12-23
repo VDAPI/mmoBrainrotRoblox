@@ -53,6 +53,8 @@ local SITES: { [string]: Site } = {
 	blackFall = { x = 612, z = -142, rot = 270 }, -- black waterfall of the Black Stream
 	batRoost = { x = 616, z = -40, rot = 270 }, -- overhang with bat nests in the wall
 	-- prepared: bat_cliffs
+	-- 2026-12-23 (prepared): Klify Nietoperzy (Data/WorldModels bat_cliffs): the bowl's middle, its arch to the south-west
+	batCliffs = { x = 738, z = -120, rot = 160 },
 	-- prepared: bear_hollow
 	-- prepared: rotting_grove
 }
@@ -196,7 +198,8 @@ local STREAMS: { Types.Stream } = {
 	{
 		-- on the Blood Cliffs plateau to the lip of the black waterfall
 		id = "blackStreamHead",
-		points = { 700, -176, 664, -158, 618, -142 },
+		-- (2026-12-23, prepared: from the plateau's north side, off the bat cliffs' model; 700,-176 / 664,-158 before)
+		points = { 672, -200, 650, -170, 618, -142 },
 		widths = { 3, 4, 5 },
 		bank = 3,
 		depth = 1.2,
@@ -271,6 +274,8 @@ local data: Types.MapAreas = {
 		{ points = { -170, -200, 30, -300, 116, -470, 176, -720 }, width = 8, material = "Ground" }, -- the barrow
 		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
 		-- prepared: bat_cliffs
+		-- 2026-12-23 (prepared): from the main road up to the bat cliffs' arch (Data/WorldModels bat_cliffs)
+		{ points = { 696, 0, 707, -35, 714, -54 }, width = 10, material = "Ground" },
 		-- prepared: rotting_grove
 	},
 	lakes = {
@@ -317,6 +322,7 @@ local data: Types.MapAreas = {
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },
 		-- prepared: bat_cliffs
+		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 87 }, -- 2026-12-23 (prepared): the bat cliffs' spires
 		-- prepared: bear_hollow
 		-- prepared: rotting_grove
 	},
