@@ -15,7 +15,7 @@ PERIOD = 2 * EVERY
 PHASE = 0.25 - HOLD / 2 / PERIOD  # the end of the swing falls on the top of the flare
 FOLLOW, BOB, BOB_PERIOD = 0.1, 0.07, 4.4
 BEARING, RISE = 14.0, 35.0      # where the common plane faces (v1): back at the player's camera, a little outwards
-SEED, CORE = "#FFD08A", "#FFF0CC"
+SEED, CORE, DEEP = "#FFD08A", "#FFF0CC", "#D9802B"  # the rays, the grain, the deep side of the rays
 
 SQUARE = 90 + BEARING           # yaw of a level axis at right angles to it
 
@@ -46,6 +46,10 @@ VERSIONS["v2"] = dict(
            dict(r=0.290, t=0.07, w=0.085, seg=22, yaw=100 - 40, sway=180, tone="zloto", rivets=0)],
     seed=dict(r=0.095, spike=0.2, short=0.135), zar="#F0A850",
     halos=[dict(texture="glow", size=1.35, color="#F2A650", alpha=0.62, toward=-0.75, flare=0.3)])
+
+# v3: the same places and motion; a round grain with rays, the wire and the crack of the belt made anew, a smoother dial
+VERSIONS["v3"] = dict(VERSIONS["v2"], seed=dict(r=0.078, spike=0.186, short=0.132))
+VERSIONS["v3"]["rings"] = [dict(VERSIONS["v2"]["rings"][0], seg=40), *VERSIONS["v2"]["rings"][1:]]
 
 
 def plane(spec):

@@ -1,17 +1,18 @@
 {
- "wersja": "v2",
+ "wersja": "v3",
  "wariant": "tarcza gwiazd, pas i obręcz",
  "trojkaty": {
-  "light_sfera_1": 264,
-  "light_sfera_1_zar": 188,
-  "light_sfera_2": 360,
+  "light_sfera_1": 328,
+  "light_sfera_1_zar": 232,
+  "light_sfera_2": 416,
   "light_sfera_2_zar": 56,
   "light_sfera_3": 208,
   "light_sfera_3_zar": 44,
-  "light_sfera_4_glow": 32,
-  "light_sfera_4_jadro_glow": 20
+  "light_sfera_4_glow": 16,
+  "light_sfera_4_cien_glow": 16,
+  "light_sfera_4_jadro": 80
  },
- "trojkaty_razem": 1172,
+ "trojkaty_razem": 1396,
  "limit_trojkaty": 1400,
  "srednica": 1.354,
  "promien_zasiegu": 0.707,
@@ -30,7 +31,27 @@
   ]
  ],
  "atlas": 512,
- "glb_kB": 543,
+ "drut": {
+  "zwoje": 5,
+  "skok": [
+   0.028,
+   0.033,
+   0.101,
+   0.026
+  ],
+  "skos": [
+   0.013,
+   0.017,
+   0.02,
+   0.019,
+   0.012
+  ],
+  "pekniecie": 0.024,
+  "odstep_drutu_max": 0.0051,
+  "promien_z_koncem": 0.54,
+  "wewnatrz_tarczy": 0.547
+ },
+ "glb_kB": 553,
  "miejsce": [
   2.4,
   2.3,

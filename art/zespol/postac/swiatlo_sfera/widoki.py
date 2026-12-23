@@ -61,8 +61,8 @@ def sphere():
             bpy.data.objects.remove(o)
             continue
         base = o.name.split(".")[0]
-        if base.endswith(("_zar", "_glow")):
-            color = SPEC.get("zar", "#E09A48") if base.endswith("_zar") else dane.CORE if "jadro" in base else dane.SEED
+        if base.endswith(("_zar", "_glow", "_jadro")):
+            color = SPEC.get("zar", "#E09A48") if base.endswith("_zar") else dane.CORE if "jadro" in base else dane.DEEP if "cien" in base else dane.SEED
             o.data.materials.clear()
             o.data.materials.append(R["flat"]("neon", R["lin"](color), 0))
             R["camera_only"](o)
@@ -93,7 +93,7 @@ class Lit:
                 axes.translation = (0, 0, 0)
             o.matrix_world = axes @ R["pose"](p) @ TO_GAME @ Matrix.Scale(grow, 4) @ rest
         bpy.context.view_layer.update()
-        c, g = self.parts[-1][0].matrix_world.translation, dane.glow(MOTION[-1], t)
+        c, g = next(o for o, i, *_ in self.parts if i == 3).matrix_world.translation, dane.glow(MOTION[-1], t)
         for h in HALOS:
             now = h["size"] * (1 + h["flare"] * g), min(1, max(0, h["alpha"] - h.get("flash", .3) * g))
             self.made.append(R["halo"]({"textures": {h["texture"]: h["texture"] + ".png"}}, h, now, c, self.cam))

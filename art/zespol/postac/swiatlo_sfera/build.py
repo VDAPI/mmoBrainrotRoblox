@@ -5,7 +5,7 @@
 Pieces (each a model of its own in the game, dane.py has their motion), all with the origin in the middle of the sphere:
   light_sfera_1..3    a ring: SurfaceAppearance (colour, normal, metalness, roughness), one atlas for all
   light_sfera_1..3_zar  the seed's light on the ring's inner side (Neon), always seen past the near half of the ring
-  light_sfera_4_glow, light_sfera_4_jadro_glow  the seed's rays and its brighter grain (Neon; "glow" = flares with the beat)
+  light_sfera_4_glow, _cien_glow, _jadro  the light and the deep sides of the seed's rays, its grain (Neon; "glow" = flares)
 Markers light_sfera__ref / __up / __fwd (Util/MarkerFrame); the import splits the GLB in four models (WPISY.md).
 """
 import json
@@ -15,12 +15,18 @@ import sys
 
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dane  # noqa: E402
 import farba  # noqa: E402
 
 LIMIT, N = 1400, farba.N
+# the broken band (ring 2): where the crack is, how wide it stands open, how far one of its ends has sprung out
+CRACK, OPEN, SPRUNG = math.radians(farba.CRACK_AT / N * 180), .024, .010
+WIRE, COILS = .0105, (-.111, -.083, -.050, .051, .077)  # half the wire's thickness; the coils along the band from the crack
+LEAN = (.013, .017, .020, .019, .012)  # how far askew each coil runs across the band
+WOUND = {}  # measured: how near the wire lies, how far out it reaches
 opt = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 VER = opt["--ver"]
 
@@ -60,12 +66,33 @@ def ring(k, spec, i, normal):
     """The band, its rivets, pivots and the wire that holds the broken one. Returns the inlay of light."""
     r, t, w, seg = spec["r"], spec["t"], spec["w"], spec["seg"]
     ang = [math.tau * j / seg for j in range(seg + 1)]
-    row = lambda rad, z: [np.array((rad * math.cos(a), rad * math.sin(a), z)) for a in ang]
     ri, ro = r - t / 2, r + t / 2
+    if spec.get("wire"):  # the band starts and ends at the crack
+        ang = [CRACK + math.tau * j / seg for j in range(seg + 1)]
+        ang[0], ang[-1] = ang[0] + OPEN / 2 / r, ang[-1] - OPEN / 2 / r
+    slant = lambda a, z: .010 / r * z / (w / 2) if spec.get("wire") and a in (ang[0], ang[-1]) else 0
+
+    def lift(a):
+        u = ((a - CRACK) % math.tau) / math.radians(45)
+        return SPRUNG * (1 - u) ** 2 if spec.get("wire") and u < 1 else 0
+
+    def at(rad, a, z):
+        b = a + slant(a, z)
+        return np.array(((rad + lift(a)) * math.cos(b), (rad + lift(a)) * math.sin(b), z))
+
+    row = lambda rad, z: [at(rad, a, z) for a in ang]
+
+    def face(rad, a):
+        """The distance of the band's own flat side from the middle at the angle `a`."""
+        a = min(max(CRACK + (a - CRACK) % math.tau, ang[0]), ang[-1])
+        j = min(max(int(np.searchsorted(ang, a)) - 1, 0), seg - 1)
+        p, q = at(rad, ang[j], 0)[:2], at(rad, ang[j + 1], 0)[:2]
+        d, e = np.array((math.cos(a), math.sin(a))), q - p
+        return (p[0] * e[1] - p[1] * e[0]) / (d[0] * e[1] - d[1] * e[0])
 
     def uv(face, low):
         top, h = farba.STRIPS[i, face]
-        return [(2 * j / seg, 1 - (top + (h if low else 0)) / N) for j in range(seg + 1)]
+        return [(a / math.pi, 1 - (top + (h if low else 0)) / N) for a in ang]
 
     k.quad_strip(row(ro, -w / 2), row(ro, w / 2), uv("out", True), uv("out", False))
     k.quad_strip(row(ri, w / 2), row(ri, -w / 2), uv("in", True), uv("in", False))
@@ -74,6 +101,22 @@ def ring(k, spec, i, normal):
     zar = Mesh()
     e, z = ri - 0.004, spec.get("zar", 0.36) * w / 2
     zar.quad_strip(row(e, z), row(e, -z), uv("in", True), uv("in", False))
+    if spec.get("wire"):  # both ends of the crack: a tooth on each and the raw metal inside
+        for a, sign in ((ang[0], -1), (ang[-1], 1)):
+            z = sign * w * .16
+            edge = [[at(rad, a, -w / 2), at(rad, a + sign * .014 / r, z), at(rad, a, w / 2)] for rad in (ri, ro)]
+            way = np.array((-math.sin(a), math.cos(a), 0)) * sign
+            for rad, e, f in ((ri, edge[0], "in"), (ro, edge[1], "out")):
+                out = np.array((math.cos(a), math.sin(a), 0)) * (1 if f == "out" else -1)
+                tri = e if np.dot(np.cross(e[1] - e[0], e[2] - e[0]), out) > 0 else e[::-1]
+                top, h = farba.STRIPS[i, f]
+                k.f.append(tuple(range(len(k.v), len(k.v) + 3)))
+                k.v += tri
+                k.uv.append([((math.atan2(p[1], p[0]) % math.tau) / math.pi, 1 - (top + h * (.5 - p[2] / w)) / N) for p in tri])
+                k.s.append(False)
+            for j in (0, 1):
+                q = [edge[0][j], edge[0][j + 1], edge[1][j + 1], edge[1][j]]
+                k.piece(q, [(0, 1, 2, 3)], "raw", centre=np.mean(q, 0) - way)
     flat = spec["t"] > spec["w"] * 1.4
     star = lambda j: math.tau * (j + (.0, .22, -.12, .3, .05, -.2)[j % 6]) / spec["stars"]
     if spec.get("orbit"):  # a thin line of light let into both faces of the dial: the circle that shows at night,
@@ -127,63 +170,103 @@ def ring(k, spec, i, normal):
                  x * out * b + z * .02, x * out * (b + .12) + z * .02], [(0, 1, 3, 2), (1, 4, 5, 3), (4, 0, 2, 5)], "metal")
         tip = [x * out * (b + .1) + (y * p + z * q) * s for p, q in ((1, 0), (0, 1), (-1, 0), (0, -1))]
         k.piece([*tip, x * out * h], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 1, 2, 3)], "metal")
-    if spec.get("wire"):  # steel wire wound five times round the crack: one thread, close to the band
-        a0, turns, gap = math.radians(62), 5, .005
-        pts = []
-        for q in range(turns * 4 + 1):
-            u, vv = ((1, 1), (-1, 1), (-1, -1), (1, -1))[q % 4]
-            a = a0 + (q / 4 * .036 + (.006 if turns % 2 else 0)) / r
-            rad = r + u * (t / 2 + gap)
-            pts.append(np.array((rad * math.cos(a), rad * math.sin(a), vv * (w / 2 + gap))))
-        a1 = a0 + turns * .018 / r
-        mid, along = np.array((r * math.cos(a1), r * math.sin(a1), 0)), np.array((-math.sin(a1), math.cos(a1), 0))
-        out = []
-        for p in pts:
-            d = p - mid - along * np.dot(p - mid, along)
-            out.append(p + d / np.linalg.norm(d) * .011)
-        rows = [[p - along * .012 for p in pts], out, [p + along * .012 for p in pts]]
-        x, y, pw, ph = farba.SMALL["wire"]
-        for low, high in ((0, 1), (1, 2)):
-            for q in range(len(pts) - 1):
-                n = len(k.v)
-                f = [rows[low][q], rows[low][q + 1], rows[high][q + 1], rows[high][q]]
-                if np.dot(np.cross(f[1] - f[0], f[2] - f[0]), (f[0] + f[1]) / 2 + (f[2] + f[3]) / 2 - 2 * mid
-                          + along * (-.2 if low == 0 else .2)) < 0:
-                    f = f[::-1]
-                k.v += f
-                k.f.append((n, n + 1, n + 2, n + 3))
-                k.uv.append([((x + 10 + u * 90) / N, 1 - (y + 10 + v * 40) / N) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))])
-                k.s.append(False)
+    if spec.get("wire"):
+        wire(k, spec, face)
     m = dane.frame(spec, normal)
     for q in (k, zar):
         q.v = [m @ p for p in q.v]
     return zar
 
 
+def wire(k, spec, face):
+    """Steel wire wound round the broken band: tight coils on both sides of the crack, one long step over it, a little askew,
+    its last end sprung loose. `face(rad, a)` = how far from the middle the band's surface really is (it has flat sides)."""
+    r, w = spec["r"], spec["w"]
+    ri, ro = r - spec["t"] / 2, r + spec["t"] / 2
+    pts = []  # (distance from the band's middle radius out, across the band, along it, way out of the band, its size)
+    g = .003
+    for i, c in enumerate(COILS):
+        lean = LEAN[i]
+        low, high = c - lean, c + lean
+        pts += [(ro - .004, -w / 2 - g, low, (.4, -.9), 1), (ro + g, -w / 2 + .004, low, (.9, -.4), 1)]
+        if i < len(COILS) - 1:
+            nxt = COILS[i + 1] - LEAN[i + 1]
+            step = nxt - high
+            pts += [(ro + g, w / 2 - .004, high, (.9, .4), 1), (ro - .004, w / 2 + g, high, (.4, .9), 1),
+                    (ri - g, w / 2 + g, high + step * .25, (-.7, .7), 1.3), (ri - g, -w / 2 - g, high + step * .75, (-.7, -.7), 1.3)]
+        else:  # the loose end
+            pts += [(ro + g, w * .12, c + .004, (1, 0), 1), (ro + .016, w * .30, c + .018, (1, 0), .95),
+                    (ro + .034, w * .36, c + .040, (.8, -.3), .85), (ro + .040, w * .26, c + .062, (.6, -.6), .6)]
+    z, n = np.array((0, 0, 1.0)), len(k.v)
+    x, y, pw, ph = farba.SMALL["wire"]
+    for q, (rad, across, along, out, size) in enumerate(pts):
+        a = CRACK + along / r
+        o, t = np.array((math.cos(a), math.sin(a), 0)), np.array((-math.sin(a), math.cos(a), 0))
+        near = ro if rad > r else ri
+        p, up = o * (face(near, a) + rad - near) + z * across, o * out[0] + z * out[1]
+        k.v += [p - t * WIRE * size, p + up * WIRE * 1.15 * size, p + t * WIRE * size]
+    band = BVHTree.FromPolygons([tuple(p) for p in k.v[:n]], k.f)
+    gaps = [band.find_nearest(tuple(k.v[n + 3 * q + c]))[3] for q in range(len(pts) - 3) for c in (0, 2)]
+    WOUND.update(zwoje=len(COILS), skok=[round(b - a, 3) for a, b in zip(COILS, COILS[1:])], skos=LEAN, pekniecie=OPEN,
+                 odstep_drutu_max=round(max(gaps), 4), promien_z_koncem=round(max(float(np.hypot(*p[:2])) for p in k.v), 3),
+                 wewnatrz_tarczy=round(dane.VERSIONS[VER]["rings"][0]["r"] - dane.VERSIONS[VER]["rings"][0]["t"] / 2, 3))
+
+    def add(f, vs, away):
+        p = [k.v[j] for j in f]
+        if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), away) < 0:
+            f, vs = f[::-1], vs[::-1]
+        k.f.append(tuple(f))
+        k.uv.append([((x + 8 + u * (pw - 16)) / N, 1 - (y + 8 + v * (ph - 16)) / N) for u, v in vs])
+        k.s.append(True)
+
+    for q in range(len(pts) - 1):
+        i, j, u = n + 3 * q, n + 3 * q + 3, q % 2
+        mid = (k.v[i] + k.v[i + 2] + k.v[j] + k.v[j + 2]) / 4
+        for c in (0, 1):
+            f = [i + c, j + c, j + c + 1, i + c + 1]
+            add(f, [(u, c / 2), (1 - u, c / 2), (1 - u, c / 2 + .5), (u, c / 2 + .5)], np.mean([k.v[h] for h in f], 0) - mid)
+        if q >= len(pts) - 4:  # its underside, where it leaves the band
+            add([i, j, j + 2, i + 2], [(u, 0), (1 - u, 0), (1 - u, 1), (u, 1)], mid - (k.v[i + 1] + k.v[j + 1]) / 2)
+    for end, side in ((n, 1), (n + 3 * len(pts) - 3, -1)):
+        add([end, end + 1, end + 2], [(0, 0), (.5, .5), (1, 0)], side * (k.v[end + 1] - k.v[end + 1 + 3 * side]))
+
+
 def seed(spec, n):
-    """A faceted grain with thin rays: a star from any side."""
-    k = Mesh()
-    r, far = spec["r"], spec["spike"]
+    """A round grain with a compass rose of rays: each ray has a light and a deep side, so it reads on a pale ground and on a
+    dark one. The grain does not flare (no "glow" in its name): at the beat the rays grow out of it."""
+    light, deep, core = Mesh(), Mesh(), Mesh()
+    r = spec["r"]
     g = (1 + 5 ** .5) / 2
-    v = np.array([(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1),
-                  (g, 0, 1), (-g, 0, -1), (-g, 0, 1)]) / math.hypot(1, g) * r
+    v = [np.array(p) / math.hypot(1, g) for p in (
+        (-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1),
+        (-g, 0, -1), (-g, 0, 1))]
     f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
          (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
-    core = Mesh() if spec.get("short") else k
-    core.piece(v, f, "metal", True, (0, 0, 0))
+    half, fine = {}, []
+
+    def middle(a, b):
+        key = min(a, b), max(a, b)
+        if key not in half:
+            half[key] = len(v)
+            v.append((v[a] + v[b]) / np.linalg.norm(v[a] + v[b]))
+        return half[key]
+
+    for a, b, c in f:
+        d, e, h = middle(a, b), middle(b, c), middle(c, a)
+        fine += [(a, d, h), (b, e, d), (c, h, e), (d, e, h)]
+    core.piece([p * r for p in v], fine, "metal", True, (0, 0, 0))
     x = np.cross((0, 1.0, 0), n)
     x /= np.linalg.norm(x)
     y = np.cross(n, x)
-    short = spec.get("short")
-    rays = 8 if short else 6
-    for i in range(rays):  # in the plane the rings meet in
-        a = math.tau * i / rays + math.pi / 2
-        tip = short if short and i % 2 else far
+    for i in range(8):  # in the plane the rings meet in
+        a = math.tau * i / 8 + math.pi / 2
+        tip, wide = (spec["short"], .021) if i % 2 else (spec["spike"], .034)
         o, s = x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
-        q = r * (.3 if short else .5)
-        base = [o * r * (.64 if short else .6) + (s * p + n * w) * q for p, w in ((1, 0), (0, 1), (-1, 0), (0, -1))]
-        k.piece([*base, o * tip], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "metal")
-    return k, core
+        base = [o * r * .55 + s * p * wide + n * q * .016 for p, q in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+        c = np.mean([*base, o * tip], 0)
+        light.piece([*base, o * tip], [(0, 1, 4), (2, 3, 4)], "metal", centre=c)
+        deep.piece([*base, o * tip], [(1, 2, 4), (3, 0, 4)], "metal", centre=c)
+    return light, deep, core
 
 
 def make(name, k, mat):
@@ -246,10 +329,8 @@ def main():
         k = Mesh()
         inlay = ring(k, r, i, normal)
         obs += [make(f"light_sfera_{i + 1}", k, metal), make(f"light_sfera_{i + 1}_zar", inlay, zar_mat)]
-    rays, core = seed(spec["seed"], normal)
-    obs.append(make("light_sfera_4_glow", rays, neon("Sfera_Ziarno", dane.SEED)))
-    if core is not rays:
-        obs.append(make("light_sfera_4_jadro_glow", core, neon("Sfera_Jadro", dane.CORE)))
+    for name, k, color in zip(("glow", "cien_glow", "jadro"), seed(spec["seed"], normal), (dane.SEED, dane.DEEP, dane.CORE)):
+        obs.append(make("light_sfera_4_" + name, k, neon("Sfera_" + name.split("_")[0].capitalize(), color)))
     for suffix, at in (("__ref", (0, 0, 0)), ("__up", (0, 0, 2)), ("__fwd", (0, -2, 0))):
         me = bpy.data.meshes.new("light_sfera" + suffix)
         me.from_pydata([(x * .5, y * .5, z * .5) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)], [],
@@ -264,7 +345,7 @@ def main():
     reach = max(np.linalg.norm(v.co) for o in obs for v in o.data.vertices)
     rep = {"wersja": ver, "wariant": spec["name"], "trojkaty": count, "trojkaty_razem": sum(count.values()), "limit_trojkaty": LIMIT,
            "srednica": round(2 * max(r["r"] + r["t"] / 2 for r in spec["rings"]), 3), "promien_zasiegu": round(float(reach), 3),
-           "pierscienie_grubosc_szerokosc": [[r["t"], r["w"]] for r in spec["rings"]], "atlas": N,
+           "pierscienie_grubosc_szerokosc": [[r["t"], r["w"]] for r in spec["rings"]], "atlas": N, "drut": WOUND,
            "glb_kB": round(os.path.getsize(glb) / 1024), "miejsce": dane.AT,
            "ruch": [dane.motion(r) for r in spec["rings"]] + [dane.motion()]}
     json.dump(rep, open(os.path.join(out, f"{ver}_pomiary.json"), "w"), indent=1, ensure_ascii=False)

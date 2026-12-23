@@ -7,11 +7,12 @@ from PIL import Image, ImageDraw, ImageFilter
 
 N = 512
 TONES = {  # base, light (worn edge), dark (grooves), verdigris share
-    "mosiadz": ("#B4803A", "#EBC273", "#33220F", 0.35),
+    "mosiadz": ("#B4803A", "#EBC273", "#33220F", 0.75),
     "braz": ("#855A30", "#D9A25C", "#24170D", 0.7),
     "zloto": ("#CFA358", "#FFE3A4", "#4A3218", 0.12),
 }
 PATINA = "#5F8F7C"
+CRACK_AT = 208  # x of the crack in the strips of the broken band
 # strips from the top: (ring, face) -> (top, height)
 FACES = ("out", "in", "side")
 H = {"out": 44, "in": 36, "side": 32}
@@ -20,7 +21,7 @@ for _i in range(3):
     for _f in FACES:
         STRIPS[_i, _f] = (_y, H[_f])
         _y += H[_f] + 6
-SMALL = {"metal": (4, _y, 120, N - _y - 4), "wire": (132, _y, 120, N - _y - 4)}  # x, y, w, h
+SMALL = {"metal": (4, _y, 120, N - _y - 4), "wire": (132, _y, 120, N - _y - 4), "raw": (260, _y, 60, N - _y - 4)}  # x, y, w, h
 
 
 def rgb(h):
@@ -98,10 +99,12 @@ def strip(rng, ring, face, w, h):
     y = (np.arange(h) + .5)[:, None]
     edge = np.clip(np.minimum(y, h - y) / 4.0, 0, 1)  # a rounded rim
     dents = noise(rng, h, w, 9) * .5 + noise(rng, h, w, 21) * .5
-    if ring == 1:  # cracked through: on one side under the wire, a hair of it on the other
-        x = 208 * 2
+    if ring == 1:  # cracked: hairs that run on from the break (and a trace of it on the other side)
+        x = CRACK_AT * 2
         dr = ImageDraw.Draw(im)
         dr.line([(x + dx, HH * i / 6) for i, dx in enumerate((0, 7, -3, 6, -6, 3, -2))], 255, 4)
+        dr.line([(x, HH * .62), (x + 14, HH * .7), (x + 24, HH * .64), (x + 38, HH * .8)], 255, 3)
+        dr.line([(x, HH * .4), (x - 13, HH * .3), (x - 22, HH * .36), (x - 34, HH * .22)], 255, 3)
         cut = np.asarray(im.resize((w, h), Image.LANCZOS), float) / 255
     return np.sin(edge * math.pi / 2) * .9 + dents * .22 - cut * .5, cut, edge
 
@@ -126,6 +129,13 @@ def paint(tones):
         c = put(c, crust * .7, rgb(PATINA) * .85)
         worn = np.clip((1 - edge) * 1.3 - .1, 0, 1) * np.clip((fine - .25) / .3, .25, 1)
         c = put(c, worn * (1 - crust * .6), rgb(light))
+        # the outline: the edges on the ring's outer rim are darker, not worn bright
+        y = (np.arange(h) + .5)[:, None]
+        far = np.minimum(y, h - y) if face == "out" else h - y if face == "side" else np.full((h, 1), 99.0)
+        rim = np.broadcast_to(np.clip((5.5 - far) / 2, 0, 1), c.shape[:2]) * (.8 + .2 * fine)
+        c = put(c, rim * .78, rgb(base) * .42)
+        if ring == 0:  # the dial faces the sun: a deeper colour, less gloss
+            c = c * .74
         for _ in range(26):  # scratches
             x, y, L, a = rng.integers(N), rng.integers(3, h - 3), rng.integers(8, 34), rng.uniform(-.35, .35)
             for i in range(L):
@@ -135,15 +145,15 @@ def paint(tones):
         s = slice(top, top + h)
         col[s], hgt[s] = c, height
         metal[s] = np.clip(.8 - crust * .7 - cut * .3, .05, 1)
-        rough[s] = np.clip(.46 - worn * .18 + crust * .35 + cut * .25 + (fine - .5) * .1, .2, 1)
+        rough[s] = np.clip(.46 - worn * .18 + crust * .35 + cut * .25 + (fine - .5) * .1 + rim * .2 + (.15 if ring == 0 else 0), .2, 1)
         for pad in (1, 2, 3):  # bleed
             for m in (col, hgt, metal, rough):
                 m[max(0, top - pad)], m[min(N - 1, top + h - 1 + pad)] = m[top], m[top + h - 1]
-    for name, tone in (("metal", "zloto"), ("wire", None)):
+    for name, tone in (("metal", "zloto"), ("wire", None), ("raw", None)):
         x, y, w, h = SMALL[name]
         s = np.s_[y - 2:y + h + 2, x - 2:x + w + 2]
         n = noise(rng, h + 4, w + 4, 12)
-        base = rgb("#A87E40") if tone else rgb("#7F8486")
+        base = rgb({"metal": "#A87E40", "wire": "#7F8486", "raw": "#3A2413"}[name])
         col[s] = base * (.75 + .5 * n)[..., None]
         metal[s], rough[s] = .7, .55
     gx, gy = (np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)) / 2, (np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)) / 2

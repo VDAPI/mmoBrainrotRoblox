@@ -1,4 +1,4 @@
-# postac.swiatlo_sfera v2: wpisy do plików wspólnych
+# postac.swiatlo_sfera v3: wpisy do plików wspólnych
 
 Id w grze `light_sfera` (w DODATKI.md §4 rzecz ma nazwę `light_sphere`). Kontrakt: gałąź `zespol/postac/swiatla-v1`. Cena: do pytania właściciela.
 
@@ -14,7 +14,10 @@ Czego `hover` nie umie (nie jest potrzebne w tej wersji):
   kąt = `360 * n * smooth(u)`, `u` = czas od końca `hold` do następnego `beat`; całkowite `n` samo daje spotkanie.
 
 ## 1. Import (operator-studio)
-`v2_light_sfera.glb` przez Import 3D do `workspace`, zaznaczyć wczytany model i wykonać w pasku poleceń. Skrypt robi cztery modele
+v3 zmienia tylko model i tekstury (dane z §2–§4 są te same co w v2). Model 4 ma teraz trzy części Neon: `glow` (jasne boki promieni),
+`cien_glow` (ciemne boki) i `jadro` (ziarno; bez „glow” w nazwie, więc nie rośnie w błysku: promienie wychodzą zza niego).
+
+`v3_light_sfera.glb` przez Import 3D do `workspace`, zaznaczyć wczytany model i wykonać w pasku poleceń. Skrypt robi cztery modele
 `Assets.CosmeticLights.light_sfera_1..4`, każdy ze swoim kompletem znaczników, i ustawia Neon:
 
 ```lua
@@ -23,7 +26,7 @@ local assets = game.ReplicatedStorage.Assets
 local dir = assets:FindFirstChild("CosmeticLights") or Instance.new("Folder")
 dir.Name = "CosmeticLights"
 dir.Parent = assets
-local NEON = { zar = "#F0A850", glow = "#FFD08A", jadro_glow = "#FFF0CC" }
+local NEON = { zar = "#F0A850", glow = "#FFD08A", cien_glow = "#D9802B", jadro = "#FFF0CC" }
 local all = src:GetDescendants()
 for i = 1, 4 do
 	local name = "light_sfera_" .. i
@@ -50,12 +53,12 @@ for i = 1, 4 do
 		end
 	end
 	m.Parent = dir
-	print(name, #m:GetChildren()) -- 5, 5, 5, 5
+	print(name, #m:GetChildren()) -- 5, 5, 5, 6
 end
 ```
 
-- Pierścienie `light_sfera_1..3`: Material Metal, kolor biały, SurfaceAppearance: `v2_atlas.png`, `v2_normal.png`, `v2_metal.png`,
-  `v2_rough.png` (jeden komplet 512 na wszystkie trzy). `DoubleSided` wyłączone wszędzie.
+- Pierścienie `light_sfera_1..3`: Material Metal, kolor biały, SurfaceAppearance: `v3_atlas.png`, `v3_normal.png`, `v3_metal.png`,
+  `v3_rough.png` (jeden komplet 512 na wszystkie trzy). `DoubleSided` wyłączone wszędzie.
 
 ## 2. `src/shared/Data/CosmeticLights.luau`
 Nad `local LIGHTS`:
@@ -118,6 +121,6 @@ add("light_sfera", "light", 0, "✽", "#FFD08A", { hidden = true, color2 = "#B48
 Definitions, Config, liczby balansu: brak zmian.
 
 ## Odtworzenie
-`python -I build.py --ver v2 --out OUT`; `python -I chmury.py RENDER.py VIEWS.py OUT_CHMURY STRÓJ.glb …` i `python -I odstepy.py OUT_CHMURY
-OUT/v2_pomiary.json`; `python -I widoki.py --glb OUT/v2_light_sfera.glb --ver v2 --out OUT --tools tools/postac/swiatla --outfits
+`python -I build.py --ver v3 --out OUT`; `python -I chmury.py RENDER.py VIEWS.py OUT_CHMURY STRÓJ.glb …` i `python -I odstepy.py OUT_CHMURY
+OUT/v3_pomiary.json`; `python -I widoki.py --glb OUT/v3_light_sfera.glb --ver v3 --out OUT --tools tools/postac/swiatla --outfits
 A.glb,B.glb,C.glb`. `RENDER.py` = `tools/postac/swiatla/render.py`, `VIEWS.py` = `swiatlo_latarnia/views.py` (pozy biegu).
