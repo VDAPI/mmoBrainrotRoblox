@@ -92,4 +92,9 @@ PREPARED.ice_wolf_valley = { replaces = false, flat = 70, bad = { 0, 0 } } -- it
 PREPARED.crystal_heart = { bad = { 0, -40 } }
 -- (end krysztaly-jeziora)
 
+-- prepared: twierdza-olbrzymow
+PREPARED.giants_hold = { flat = 110, bad = { 40, 0 } } -- its back and its west wall stand in the mountain and the gate's spur
+PREPARED.giants_hold_keep = {} -- the second file of the same art, at the same origin
+-- (end twierdza-olbrzymow)
+
 return PREPARED

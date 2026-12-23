@@ -435,6 +435,14 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
 
 Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tools/kit/world_models.py`):
 
+<!-- prepared: twierdza-olbrzymow -->
+* Twierdza Lodowych Olbrzymów (`world_giants_hold_01` + `world_giants_hold_keep_01`, jedna sztuka w dwóch plikach o
+  wspólnym środku, (262, 150) rot 0, obóz `frostpeak_pass`): zastępuje trony; miejsce `thrones` stoi teraz na
+  dziedzińcu u stóp schodów (262, 114), bo towarzysz zadania idzie najwyżej 220. Południowa Grań przedłużona jako góra
+  za twierdzą, obszar przełęczy poszerzony, odnoga drogi do bramy. Dwie grupy olbrzymów: dziedziniec (promień 38) i
+  górny dwór 24 wyżej (nowe pole `camp.upper`: druga grupa obszaru na piętrze), elita przy kuźni. Rampy dla graczy
+  obok schodów olbrzymów i na mury (48).
+<!-- (end twierdza-olbrzymow) -->
 <!-- prepared: jaskinie-yeti -->
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście

@@ -1777,6 +1777,70 @@ table.insert(PLACEMENTS, {
 })
 -- (end krysztaly-jeziora)
 
+-- prepared: twierdza-olbrzymow
+-- 2026-12-23 (owner 98): the Frost Giants' Hold, one art file in two Import 3D files at the same origin (as Port Mgieł):
+-- the gate, the walls and the outer court; the keep, the upper court (24 up), its ramps and the throne hall.
+GEO.world_giants_hold_01 = require("@self/Models/world_giants_hold_01") :: any
+GEO.world_giants_hold_keep_01 = require("@self/Models/world_giants_hold_keep_01") :: any
+local HOLD_AT = { x = 262, z = 150 } -- on the way in, the outer court's level, 136 inside the gate's face
+local HOLD_Y = 33 -- the pass's floor there (Data/Terrain/frostpeak `flats`), one level for both files
+table.insert(PLACEMENTS, {
+	id = "giants_hold",
+	model = "world_giants_hold_01",
+	map = "frostpeak",
+	role = "camp",
+	at = HOLD_AT,
+	rot = 0, -- the gate (Blender -Y) north to the pass road, the keep's back to the South Ridge
+	ground = { y = HOLD_Y },
+	pads = {
+		{ x = 0, y = -60, rIn = 84, rOut = 92, h = 0, material = "Snow" },
+		{ x = -70, y = -50, rIn = 74, rOut = 82, h = 0, material = "Snow" },
+		{ x = 60, y = -50, rIn = 80, rOut = 90, h = 0, material = "Snow" },
+		{ x = 0, y = -148, rIn = 20, rOut = 30, h = 0, material = "Snow" }, -- off the pass road before the gate
+		{ x = -138, y = 112, rIn = 14, rOut = 24, h = 0, material = "Snow" }, -- under the east rock shoulder's foot
+	},
+	throughRoad = 12, -- its own spur from the pass road up to the gate
+	clear = 205,
+	persistent = false,
+	replacesBuilds = {
+		"giantsFire",
+		"thrones",
+		"Throne_1",
+		"Throne_2",
+		"GiantsMeal",
+		"RuneStone_0",
+		"RuneStone_1",
+		"RuneStone_2",
+		"RuneStone_3",
+		"RuneStone_4",
+		"RuneStone_5",
+		"PassNest_4",
+	},
+	sites = { "thrones" },
+	camp = {
+		area = "frostpeak_pass",
+		kind = "frostGiant",
+		plaza = { { 0, -66, 37 } },
+		gate = { 2, -136 },
+		door = { 2, -176 },
+		elite = { x = 73, y = -25, r = 18, variant = "elite" }, -- the smith's yard between the forge and the terrace
+		upper = { 0, 20, 24, 24 }, -- the upper court before the throne hall (the keep's file)
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "giants_hold_keep",
+	model = "world_giants_hold_keep_01",
+	map = "frostpeak",
+	role = "landmark",
+	at = HOLD_AT,
+	rot = 0,
+	ground = { y = HOLD_Y },
+	pads = {},
+	persistent = false,
+	sites = { "thrones" },
+})
+-- (end twierdza-olbrzymow)
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,

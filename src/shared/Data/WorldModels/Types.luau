@@ -179,6 +179,10 @@ export type Camp = {
 	gate: { number },
 	door: { number },
 	elite: CampElite?,
+	-- 2026-12-23: an open place { x, y, r, h } (Blender) on a floor of the model `h` studs over the base (the giants' upper
+	-- court): the area's second own group waits there as the first does in the plaza (Logic/SpawnerPlan). Only for a
+	-- placement on a fixed `ground.y`.
+	upper: { number }?,
 }
 
 -- 2026-12-23: the elite's own place in the camp: the free circle { x, y, r } (Blender) round it. "elite": one Elite of

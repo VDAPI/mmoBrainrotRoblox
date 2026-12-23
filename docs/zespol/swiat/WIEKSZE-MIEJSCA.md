@@ -21,6 +21,7 @@ zostają bez zmian. Powiększa kod, jedną liczbą.
 | `scale = 1.7` | powiększa siatkę, kolizję, drabiny, światła (zasięg do 60), relief, próbki gruntu, pady, dziury, `clear`, bramę, pokład, łowiska, obóz i części zestawu |
 | `fill = { … }` | dodatkowa niewidzialna kolizja w studach sztuki, wpisy jak w `Geo.collide`: rampa przed za wysokim stopniem, skrzynia w dole bez wyjścia |
 | `camp.elite = { x, y, r, variant, kind? }` | wolne koło elity, w studach sztuki |
+| `camp.upper = { x, y, r, h }` | druga grupa obszaru na piętrze `h` nad gruntem sztuki (tylko, gdy jest) |
 
 `variant = "elite"`: jedna Elita więcej (`<id>_elite`). Gatunek obozu albo `kind`, poziom z góry przedziału obszaru,
 odrodzenie 180–300 s jak przywódca stada (Elity w jaskiniach 90–150 s). Stoi na swoim miejscu.

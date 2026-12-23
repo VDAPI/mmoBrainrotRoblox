@@ -1019,7 +1019,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- prepared: the Ice Wolves' Valley's circle: the valley's groups and nodes on its field rolled anew (before: nodes
 		-- -5537 / 3753, groups 3270 / 885)
 		-- prepared: the Crystal Heart's circle on the lake: its groups rolled anew (2872 / -47 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5758, 3744, 3089, -210
+		-- 2026-12-23, the Giants' Hold: its circle moved four bushes and a vein off, the pass's wider ground its groups
+		-- (before: nodes -5758 / 3744, groups 3089 / -210)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5354, 3757, 3575, 128
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1339,7 +1341,9 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- prepared: one rock fewer round the Yeti Caves' moved den
 			-- prepared: two more, the wolves' homes on ground outside the Ice Wolves' Valley
 			-- prepared: three fewer, the lake's things in the Crystal Heart's circle
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3)
+			-- 2026-12-23, the Giants' Hold: five tree tiles, two camps' traces and a line of poles in its circle gone, one tree tile and one
+			-- rock found new ground beside it (the generator keeps every Build off the circle)
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 6)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

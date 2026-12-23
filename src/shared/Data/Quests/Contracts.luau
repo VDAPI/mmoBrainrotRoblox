@@ -794,7 +794,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_pass",
-		objectives = { { type = "kill", n = 36, monster = "frostGiant", area = "frostpeak_pass" } },
+		objectives = { { type = "kill", n = 35, monster = "frostGiant", area = "frostpeak_pass" } },
 		reward = { exp = 92593, gold = 332, marks = 9 },
 	},
 	{
@@ -826,7 +826,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_pass",
-		objectives = { { type = "kill", n = 37, monster = "frostGiant", area = "frostpeak_pass" } },
+		objectives = { { type = "kill", n = 36, monster = "frostGiant", area = "frostpeak_pass" } },
 		reward = { exp = 99474, gold = 344, marks = 10 },
 	},
 	{
@@ -853,7 +853,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_pass",
-		objectives = { { type = "kill", n = 38, monster = "frostGiant", area = "frostpeak_pass" } },
+		objectives = { { type = "kill", n = 37, monster = "frostGiant", area = "frostpeak_pass" } },
 		reward = { exp = 106588, gold = 356, marks = 10 },
 	},
 	{
@@ -880,7 +880,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 29, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 27, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = { exp = 113935, gold = 368, marks = 10 },
 	},
 	{
@@ -907,7 +907,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 30, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 28, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = {
 			exp = 121513,
 			gold = 380,
@@ -934,7 +934,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 30, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 28, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = { exp = 126693, gold = 388, marks = 11 },
 	},
 	{
@@ -961,7 +961,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 31, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 28, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = { exp = 134656, gold = 400, marks = 11 },
 	},
 	{

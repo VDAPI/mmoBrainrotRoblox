@@ -1156,6 +1156,10 @@ describe("World models: R08 monster camps", function()
 					if other == entry then
 						continue
 					end
+					-- 2026-12-23: the second file of the same art at the same origin (the giants' keep) is the camp itself
+					if other.place.x == entry.place.x and other.place.z == entry.place.z then
+						continue
+					end
 					local near = math.sqrt((other.place.x - entry.place.x) ^ 2 + (other.place.z - entry.place.z) ^ 2)
 					if near > 400 then
 						continue
