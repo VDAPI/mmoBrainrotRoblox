@@ -296,8 +296,8 @@ HC = Vector((0.0, 0.0, 2.54))  # the head's middle
 # the line over the crown from the rim to the nape (y, z): it climbs to a point behind the head and breaks under it
 # the line over the crown from the rim to the nape (y, z): the cloth sags behind the crown, climbs once more and falls
 # in a point that breaks sharply over the nape
-CREST = [(-0.815, 2.880), (-0.720, 3.035), (-0.520, 3.170), (-0.260, 3.245), (0.030, 3.265), (0.300, 3.235), (0.520, 3.190), (0.720, 3.215), (0.930, 3.130),
-         (1.090, 2.930), (1.120, 2.720), (0.900, 2.735), (0.715, 2.710), (0.735, 2.470), (0.690, 2.260), (0.680, 2.000)]
+CREST = [(-0.815, 2.880), (-0.720, 3.035), (-0.520, 3.170), (-0.260, 3.245), (0.030, 3.265), (0.290, 3.215), (0.500, 3.120), (0.740, 3.125), (0.980, 3.080),
+         (1.160, 2.900), (1.215, 2.620), (1.010, 2.700), (0.700, 2.700), (0.735, 2.470), (0.690, 2.260), (0.680, 2.000)]
 CREST_B = [(-0.815, 2.880), (-0.720, 3.035), (-0.520, 3.180), (-0.260, 3.270), (0.030, 3.290), (0.300, 3.260), (0.520, 3.170), (0.690, 3.020), (0.780, 2.840),
            (0.820, 2.660), (0.850, 2.500), (0.780, 2.420), (0.720, 2.400), (0.790, 2.280), (0.700, 2.160), (0.680, 2.000)]
 FOOT = [(0.615, -0.640), (0.665, -0.520), (0.690, -0.390), (0.700, -0.250), (0.705, -0.110), (0.705, 0.030), (0.705, 0.170), (0.700, 0.300), (0.680, 0.420),
@@ -317,28 +317,32 @@ def hood_grid():
             e = 1 - abs(i - half) / half
             a = math.radians(90.0 * e)
             u = ss(35.0, 80.0, math.degrees(a))
-            px = lerp(lerp(0.66, 1.12, u), 1.30, flap)
+            px = lerp(lerp(0.66, 1.12, u), 1.45, flap)
             cx, sz = max(0.0, math.cos(a)) ** px, max(0.0, math.sin(a)) ** lerp(0.74, 0.95, flap)
             yh = lerp(yb, min(yc, 0.700), sz ** 0.7)  # where the row would lie without the point
-            y = lerp(yh, yc, sz ** lerp(1.0, 3.4, flap)) if yc > 0.700 else yh
+            y = lerp(yh, yc, sz ** lerp(1.0, 5.5, flap)) if yc > 0.700 else yh
             row.append(Vector((s * b * cx, y, lerp(zb, zc, sz))))
         rows.append(row)
+    if not is_b():  # the point has slumped to the wearer's right
+        for k, row in enumerate(rows):
+            for q in row:
+                q.x -= 0.20 * ss(0.60, 1.15, q.y) * ss(2.35, 2.75, q.z) + 0.05 * ss(-0.2, 0.6, q.y) * ss(2.9, 3.1, q.z)
     return rows
 
 
-HOOD_FOLDS = ((0.20, 0.10, 1.0), (0.42, 0.085, 0.9), (0.63, 0.075, 1.0), (0.84, 0.07, 0.8))  # angle round the point (0 level, 1 straight down), width, height
+HOOD_FOLDS = ((-0.20, 0.11, 0.55), (0.12, 0.15, 0.85), (0.44, 0.17, 1.0), (0.78, 0.14, 0.8))  # angle round the point (0 level, 1 straight down), half width, height
 
 
-def hood_fold(q, k, m, right):
+def hood_fold(q, m, right):
     """The folds fan out from under the point towards the face and the jaw; the two sides differ."""
-    d = q - Vector((0, 0.78, 2.86))
-    ph = math.atan2(-d.z, max(1e-3, -d.y)) / (math.pi / 2) + (0.055 if right else -0.02)
-    ph += 0.045 * math.sin(3.2 * d.length)
-    v = -0.35
+    d = q - Vector((0, 0.72, 2.90))
+    ph = math.atan2(-d.z, max(1e-3, -d.y)) / (math.pi / 2) + (0.05 if right else -0.03)
+    ph += 0.05 * math.sin(3.2 * d.length)
+    v = -0.4
     for c, w, h in HOOD_FOLDS:
         x = (ph - c) / w
-        v = max(v, h * (1 - 1.35 * abs(x)) if abs(x) < 1 else -0.35)  # crisp ridges, soft valleys
-    return v * ss(0.10, 0.45, d.length) * ss(-0.2, 2.0, k) * ss(0.02, 0.26, m)
+        v = max(v, h - (h + 0.4) * abs(x) ** 1.15 if abs(x) < 1 else -0.4)
+    return v * ss(0.10, 0.50, d.length) * ss(0.06, 0.30, m)
 
 
 def hood():
@@ -348,18 +352,23 @@ def hood():
     half = HOOD_C // 2
     for row in rows:  # gathered at the neck, under the scarf
         for q in row:
-            f = lerp(0.86, 1.0, ss(1.92, 2.26, q.z))
+            f = lerp(0.84, 1.0, ss(1.96, 2.34, q.z))
             q.x, q.y = q.x * f, q.y * f
-    K.push_out_head(rows, HEAD["bvh"], 0.070, HC)
+    K.push_out_head(rows, HEAD["bvh"], 0.066, HC)
     F = []
     for k, row in enumerate(rows):
         f = []
         for i, q in enumerate(row):
             m = abs(i - half) / half
-            v = hood_fold(q, k, m, i < half)
-            f.append(max(-1.0, min(1.0, v * 1.1)))
+            v = hood_fold(q, m, i < half) * ss(-0.3, 2.0, k) * lerp(0.35, 1.0, ss(2.02, 2.32, q.z))
+            # the crown: pleats that run together at the point, unlike on the two sides
+            cw = ss(1.2, 4.5, k) * ss(10.5, 7.5, k) * ss(0.02, 0.12, m) * ss(0.62, 0.42, m) * (0 if is_b() else 1)
+            v2 = cw * (math.cos(m * 21.0 - 2.6 + 0.10 * k) if i < half else math.cos(m * 17.0 - 1.4 - 0.12 * k))
+            f.append(max(-1.0, min(1.0, v * 1.1 + 0.95 * v2)))
             out = Vector((q.x, q.y * 0.6, 0)).normalized() if q.z < 2.9 else (q - HC).normalized()
-            row[i] = q + out * (0.082 * max(v, -0.25))
+            row[i] = q + out * (0.115 * max(v, -0.10) + (0.026 + 0.036 * ss(3.5, 6.5, k)) * (v2 + 0.55 * cw))
+            if i == half and not is_b():  # the crest stands clear of the pleats beside it
+                row[i] += Z * (0.050 * ss(0.5, 3.0, k) * ss(8.5, 5.5, k))
             if k > 11:  # the slack at the nape lies in level rolls
                 row[i] += Y * (0.030 * math.sin(k * 2.6 + 3 * m) * ss(0.7, 0.2, m))
             if is_b():
@@ -374,8 +383,10 @@ def hood():
         q.x *= 1 + 0.035 * ss(0.3, 0.7, m)
     pcs.append(Piece("hood", L, "linen", "hood", "Head", rows=rows, closed=False, fold=F, inside=HC))
     # its lining, only as deep as one can look past the face
-    inner = [[q + (HC - q).normalized() * (0.024 if k else 0.0) for q in row] for k, row in enumerate(rows[:5])]
-    K.push_out_head(inner, HEAD["bvh"], 0.030, HC)
+    def to_head(q):
+        h = HEAD["bvh"].find_nearest(q)[0]
+        return (h - q) * min(0.72, 0.060 / max(1e-3, (h - q).length))
+    inner = [[q + (to_head(q) if k else Vector()) for q in row] for k, row in enumerate(rows[:5])]
     p = Piece("hood_in", L, "linen", "hood_in", "Head", rows=inner, closed=False, inside=HC)
     p.flip = True
     pcs.append(p)
@@ -384,7 +395,7 @@ def hood():
     pcs.append(Piece("hood_hem", L, "linen", "hood_hem", "Head", rows=pt_tube(path, [0.042 + 0.008 * math.sin(i * 1.7) for i in range(len(path))], 5, up=-Y),
                      closed=True, uvmode="norm", inside=HC, caps=(path[0], path[-1])))
     # the crest seam: a narrow strip of leather sewn over it from the rim to the point
-    ks = range(1, 11)
+    ks = range(3, 11)
     rr = []
     for k in ks:
         c, a, b = rows[k][half], rows[k][half - 1], rows[k][half + 1]
@@ -478,12 +489,12 @@ def tail_piece(side):
 
 
 def scarf():
-    pcs = [loop("scarf_low", lambda t: ell(t, 0.745, 0.625, 0.01) + Z * (1.835 - 0.20 * ss(0.1, 1.0, -math.sin(math.radians(t + 18))) + 0.03 * math.sin(math.radians(2 * t))),
+    pcs = [loop("scarf_low", lambda t: ell(t, 0.745, 0.625, 0.01) + Z * (1.855 - 0.20 * ss(0.1, 1.0, -math.sin(math.radians(t + 18))) + 0.03 * math.sin(math.radians(2 * t))),
                 lambda t: (0.125, 0.165 + 0.030 * max(0.0, -math.sin(math.radians(t)))), "scarf", 26, 8, 3),
-           loop("scarf_top", lambda t: ell(t, 0.665, 0.655, 0.01) + Z * (2.045 - 0.14 * ss(-0.1, 1.0, -math.sin(math.radians(t - 14))) - 0.03 * math.cos(math.radians(t))),
-                lambda t: (0.100, 0.135), "scarf", 24, 7, 8)]
+           loop("scarf_top", lambda t: ell(t, 0.690, 0.680, 0.01) + Z * (2.045 - 0.14 * ss(-0.1, 1.0, -math.sin(math.radians(t - 14))) - 0.03 * math.cos(math.radians(t))),
+                lambda t: (0.115, 0.135), "scarf", 24, 7, 8)]
     # the knot at the nape
-    c = Vector((0.13, 0.80, 1.88))
+    c = Vector((0.55, 0.62, 1.84)) if is_b() else Vector((0.13, 0.83, 1.88))
     rows = pt_tube([c + X * d for d in (-0.150, -0.105, 0.0, 0.105, 0.150)], [0.075, 0.120, 0.138, 0.118, 0.072], 8, up=Y, flat=0.80)
     pcs.append(Piece("knot", "L4_Szal", "linen", "knot", "UpperTorso", rows=rows, closed=True, uvmode="norm", inside=c, caps=(c - X * 0.155, c + X * 0.155)))
     pcs += [tail_piece("L"), tail_piece("R")]
@@ -549,7 +560,7 @@ def knife(name, c, o, dn, wt, k=1.0, layer="L5_Pasy"):
 
 def belts():
     L = "L5_Pasy"
-    a, b = baldric(1, 0.046), baldric(-1, 0.066)
+    a, b = baldric(1, 0.072), baldric(-1, 0.092)
     pcs = [belt_strip("baldric_a", a, 0.125, "baldric"), belt_strip("baldric_b", b, 0.125, "baldric")]
 
     def spot(pts, z, front=True):
@@ -621,7 +632,7 @@ def gear():
     c = belt_pt(-84, 0.040)
     pcs += Q.buckle(c, U.outward(-84), 0.20, 0.19, "buckle", L, torso_w, 0.018)
     # the sash's knot and short torn ends at the left front
-    t = -58.0
+    t = -70.0
     o = U.outward(t)
     c = belt_pt(t, 0.050)
     for k, (dt, z1, w) in enumerate(((3.0, -0.52, 0.16), (-6.0, -0.36, 0.14))):
@@ -637,7 +648,7 @@ def gear():
     # the pouch on the right front
     t = -132.0
     o, wt = U.outward(t), hang_w(-132.0, -0.12)
-    c = on_skirt(t, -0.04, 0.115)
+    c = on_skirt(t, -0.04, 0.135)
     sd = Z.cross(o).normalized()
     up = Z
     rows = []
@@ -651,16 +662,16 @@ def gear():
     pcs.append(Piece("pouch_flap", L, "leather", "pouch_flap", wt, rows=fl, closed=False, inside=c, double={"thick": 0.014, "rim_only": True, "style": "pouch_flap"}))
     pcs.append(stud(c + o * 0.108 - Z * 0.055, o, 0.026, "pouch_stud", L, wt))
     for k in (-1, 1):
-        pcs.append(strip(f"pouch_sling_{k}", L, "leather", "kloop", wt, [c + sd * (0.085 * k) + Z * 0.13 + o * 0.03, belt_pt(t + 7 * k, 0.050, -0.02), belt_pt(t + 7 * k, 0.046, 0.075)], sd, 0.05, 0.010,
+        pcs.append(strip(f"pouch_sling_{k}", L, "leather", "kloop", wt, [c + sd * (0.085 * k) + Z * 0.13 + o * 0.03, belt_pt(t + 7 * k, 0.070, -0.02), belt_pt(t + 7 * k, 0.050, 0.075)], sd, 0.05, 0.010,
                          c - o * 0.4, share="sling"))
     # the long dagger low across the left hip, its hilt forward
     t = -30.0
-    wt = hang_w(-34.0, -0.1)
-    a, b = on_skirt(-52, 0.16, 0.125), on_skirt(16, -0.36, 0.115)
+    wt = hang_w(-38.0, -0.14)
+    a, b = on_skirt(-55, 0.10, 0.135), on_skirt(-16, -0.52, 0.125)
     d = (b - a).normalized()
-    o = U.outward(-24)
+    o = U.outward(-38)
     o = (o - d * o.dot(d)).normalized()
-    sh = [a + d * x for x in (0.0, 0.03, 0.40, 0.56)]
+    sh = [a + d * x for x in (0.0, 0.03, 0.40, 0.54)]
     pcs.append(Piece("sheath", L, "leather", "sheath", wt, rows=pt_tube(sh, [0.054, 0.060, 0.050, 0.030], 6, up=o, flat=0.55), closed=True, uvmode="norm", inside=sh[1], caps=(a, sh[-1] + d * 0.04)))
     pcs.append(Piece("sheath_tip", L, "iron", "iron", wt, rows=pt_tube([sh[2] + d * 0.06, sh[3], sh[3] + d * 0.05], [0.055, 0.040, 0.016], 6, up=o, flat=0.60), closed=True, uvmode="norm", inside=sh[3], caps=(None, sh[3] + d * 0.06)))
     pcs.append(Piece("hilt", L, "thread", "grip_plum", wt, rows=pt_tube([a - d * 0.03, a - d * 0.13, a - d * 0.23], [0.034, 0.029, 0.036], 6, up=o), closed=True, uvmode="norm", inside=a - d * 0.1))
@@ -669,7 +680,7 @@ def gear():
     pcs.append(Piece("pommel", L, "iron", "iron", wt, rows=G.lathe(a - d * 0.225, -d, [(0.034, 0.0), (0.050, 0.025), (0.030, 0.060)], 6), closed=True, uvmode="norm", inside=a - d * 0.25, caps=(None, a - d * 0.295)))
     for k, x in enumerate((0.08, 0.26)):
         q = a + d * x
-        pcs.append(strip(f"sheath_sling_{k}", L, "leather", "kloop", wt, [q + o * 0.040, q + Z * 0.05 + o * 0.020, belt_pt(-44 + 24 * k, 0.048, 0.02)], d, 0.045, 0.010, q - o * 0.4, share="sling"))
+        pcs.append(strip(f"sheath_sling_{k}", L, "leather", "kloop", wt, [q + o * 0.040, q + Z * 0.05 + o * 0.020, belt_pt(-50 + 20 * k, 0.064, 0.02)], d, 0.045, 0.010, q - o * 0.4, share="sling"))
     # the coil of rope and the grapple, behind the right hip
     t = 150.0
     o, wt = U.outward(t), hang_w(150.0, -0.12)
@@ -788,7 +799,7 @@ def wraps_boots(body):
     pcs.append(Piece("splint", L, "iron", "splint", "LeftLowerArm", rows=rows, closed=False, inside=Vector((0.957, 0, 0.4)), double={"thick": 0.020, "rim_only": True, "style": "splint"}))
     for k, z in enumerate((0.27, 0.56)):
         aa, bb = interp(z, [0.115, 0.74], [0.205, 0.232]) + 0.052, interp(z, [0.115, 0.74], [0.236, 0.250]) + 0.052
-        rows = [[Vector((0.957 + math.cos(q) * (aa + d), -0.008 + math.sin(q) * (bb + d), z + dz)) for q in [2 * math.pi * i / 12 for i in range(12)]] for dz, d in ((-0.032, -0.02), (-0.026, 0.008), (0.026, 0.008), (0.032, -0.02))]
+        rows = [[Vector((0.957 + math.cos(q) * (aa + d - 0.030 * (math.cos(q) < -0.3)), -0.008 + math.sin(q) * (bb + d), z + dz)) for q in [2 * math.pi * i / 12 for i in range(12)]] for dz, d in ((-0.032, -0.02), (-0.026, 0.008), (0.026, 0.008), (0.032, -0.02))]
         pcs.append(Piece(f"splint_strap_{k}", L, "leather", "kloop", "LeftLowerArm", rows=rows, closed=True, inside=Vector((0.957, 0, z)), share="sstrap"))
     for p in pcs:
         p.layer = L
@@ -895,9 +906,22 @@ def lay_hood_shape(cv):
     cv.mul(1 - 0.55 * np.exp(-((cv.V - v[12]) / 0.050) ** 2) * mid)
     mix(cv, np.exp(-((cv.V - v[9]) / 0.035) ** 2) * mid * np.clip(0.6 + 0.6 * n, 0, 1) * 0.60, GRAPH_L, False)
     cv.mul(1 - 0.20 * np.clip((cv.V - t) / (1 - t), 0, 1))
+    # the cross crease where the point folds down behind the crown
+    x = cv.V - v[6] + 0.018 * n - 0.10 * (cv.su / cv.W) ** 2
+    side = np.exp(-(cv.su / (0.20 * cv.W)) ** 2)
+    cv.mul(1 - 0.42 * np.exp(-(x / 0.012) ** 2) * side + 0.22 * np.exp(-((x - 0.030) / 0.018) ** 2) * side)
+    cv.hgt = cv.hgt - 0.6 * np.exp(-(x / 0.014) ** 2) * side
 
 
 HOOD_V, HEAD = [0.0] * 16, {}
+
+
+def lay_panels(cv):
+    """The middle gore is cut from a newer, bluer black than the washed-out sides."""
+    m = np.clip((0.46 - np.abs(cv.su) / np.maximum(cv.half, 1e-3)) / 0.01, 0, 1)
+    n = noise(cv, 0.25, 31)
+    mix(cv, m * 0.70, "#312F38")
+    mix(cv, (1 - m) * np.clip(0.30 + 0.35 * n, 0, 1), "#57535F")
 
 
 def lay_gore(fracs, col=ASH):
@@ -960,8 +984,8 @@ def styles():
     st["lame"] = dict(lea, col="#40332E", density=1.2, layers=[U.lay_scuffs(0.32, 31, LEATHER_L), Q.lay_stitches(ASH, 0.030), W.lay_edge_wear(LEATHER_L, 0.035, 0.8, 32)])
     # the hood
     blk = dict(col=GRAPH, weave=0.10, weave_period=0.032, diag=True, slub=0.05, mottle=0.14, relief=0.5)
-    st["hood"] = dict(blk, fold_amount=0.55, ridge=1.25, density=1.35, layers=[
-        U.lay_linen_folds(0.30, 0.06), fade(53, 0.50), lay_homespun(7, 0.15), lay_hood_shape, lay_gore((-0.46, 0.46)),
+    st["hood"] = dict(blk, fold_amount=0.74, ridge=1.0, density=1.35, layers=[
+        U.lay_linen_folds(0.30, 0.06), fade(53, 0.50), lay_homespun(7, 0.07), lay_hood_shape, lay_panels, lay_gore((-0.46, 0.46)),
         U.lay_patch(0.92, 0.62, 0.24, 0.20, "#544A60", 67, 10.0, ASH), Q.lay_edge("#2A2831", 0.060, 0.6, edges=False, stitch=ASH), cap])
     st["hood_in"] = dict(col="#241F2B", weave=0.05, mottle=0.12, fold_amount=0.3, edge_light=0.0, gradient=(1.15, 0.45))
     st["hood_hem"] = dict(blk, col="#4A4652", density=1.0, layers=[lay_cord(0, ASH) if False else W.lay_wrap_folds(((0.5, 0.2),), GRAPH_D), lay_hem_stitch(), cap])
@@ -1036,6 +1060,7 @@ def outfit(body):
         fit("fore_" + sd, (sd + "UpperArm", sd + "LowerArm", sd + "Hand"), lambda q, sx=sx: Vector((q.x - sx * 0.957, q.y, 0)).normalized(), 0.08, 0.008)
         fit("trousers_" + sd, ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"), lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.12, 0.01)
         fit("shin_" + sd, (sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"), lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y - 0.02, 0)).normalized(), 0.10, 0.008)
+        fit("boot_shaft_" + sd, (sd + "Foot", sd + "LowerLeg"), lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y - 0.02, 0)).normalized(), 0.10, 0.004)
     fit("jacket_torso", ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
     fit("collar", ("UpperTorso",), radial, 0.2, 0.0, ("rest",))
     sk = al["jacket_skirt"]
@@ -1061,7 +1086,7 @@ def head_room(body, pcs):
     for p in pcs:
         if p.layer not in ("L3_Kaptur", "L4_Szal") or p.kind != "grid":
             continue
-        t = p.double["thick"] if p.name == "hood" else 0.0
+        t = 0.024 if p.name == "hood" else 0.0
         for j, row in enumerate(p.rows):
             for q in row:
                 h, n, _, d = bvh.find_nearest(q)
@@ -1231,8 +1256,13 @@ def build(variant, templates, out, a):
     lclib.clear()
     os.makedirs(out, exist_ok=True)
     body = cialo_b.build(templates)
+    if is_b():  # tied on the left shoulder instead of the nape
+        for ch in CHAINS.values():
+            ch[:] = [(n, h + X * 0.34, t + X * (0.34 if i < 2 else 0.26)) for i, (n, h, t) in enumerate(ch)]
     add_scarf_bones(body)
     K.set_pose = set_pose
+    shoot = K.shoot
+    K.shoot = lambda cam, view, tmp, centre=Vector((0, 0.35, 0.65)): shoot(cam, view, tmp, centre)  # room for the ends in the run
     pcs = outfit(body)
     room = head_room(body, pcs)
     K.CFG.update({"bg": PLUM_D, "shadow_prefixes": ("kn_", "buckle", "xring", "pouch_stud", "hilt", "hook", "pellet", "lame_stud"), "shadow_rims": (),
