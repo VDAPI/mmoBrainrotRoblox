@@ -3,7 +3,10 @@
     bpy-python -I render.py widoki  LIGHT.glb OUT.png
     bpy-python -I render.py postac  LIGHT.glb OUT.png OUTFIT.glb IRON_LORD.glb
     bpy-python -I render.py kamera  LIGHT.glb OUT.png OUTFIT.glb IRON_LORD.glb
+    bpy-python -I render.py bieg    LIGHT.glb OUT.png OUTFIT.glb ...      (at a full run)
     bpy-python -I render.py proba   LIGHT.glb OUT.png OUTFIT.glb          (small quick frames)
+    bpy-python -I render.py zaslona LIGHT.glb OUT.json OUTFIT.glb ...     (what the game's camera sees of the head)
+    bpy-python -I render.py odstepy LIGHT.glb OUT.json OUTFIT.glb ...     (gaps to the outfit, standing and running)
 Root frame of the game -> Blender: x right -> -x, y up -> z + 1, z back -> +y.
 """
 import json
@@ -23,6 +26,7 @@ import face_blend as fb  # noqa: E402
 import hair_preview as hp  # noqa: E402
 
 SKIN, HAIR_HEX, HEAD_Z, SOLE_Z = "#DDB08C", "#6A4428", 2.54, -2.223
+HANGS = ("Cape", "HoodTail", "ScarfTail", "TurbanTail")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 TMP = os.environ.get("TMPDIR", "/tmp") + f"/swiece_{os.getpid()}.png"
 
@@ -57,6 +61,23 @@ def character(glb, hair):
     head(hair)
 
 
+def stride(name):
+    """The running stride of the outfits' own tools (tools/postac/stroje/*: set_pose): "run", "run2" (the other half)."""
+    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    a, b = ("Left", "Right") if name == "run" else ("Right", "Left")
+    turns = {a + "UpperLeg": -48, a + "LowerLeg": 25, b + "UpperLeg": 40, b + "LowerLeg": 75, a + "UpperArm": 45,
+             a + "LowerArm": -40, b + "UpperArm": -45, b + "LowerArm": -70}
+    for bone in arm.data.bones:  # what hangs swings back whole from its first bone
+        if bone.name.startswith(HANGS) and not bone.parent.name.startswith(HANGS):
+            turns[bone.name] = 45
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix()
+        if name != "rest" and pb.name in turns:
+            axis = pb.bone.matrix_local.to_3x3().inverted() @ Vector((1, 0, 0))
+            pb.matrix_basis = Matrix.Rotation(math.radians(turns[pb.name]), 4, axis)
+    bpy.context.view_layer.update()
+
+
 def candles(glb):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=glb)
@@ -86,11 +107,11 @@ def candles(glb):
     return sorted(roots, key=lambda o: o.name)
 
 
-def place(roots, seats, t):
+def place(roots, seats, t, vx=0.0, vz=0.0):
     for i, (o, seat) in enumerate(zip(roots, seats)):
-        x, y, z, roll, glow = dane.pose(i, seat, t)
+        x, y, z, pitch, roll, glow = dane.pose(i, seat, t, vx, vz)
         o.rotation_mode = "QUATERNION"
-        o.matrix_world = Matrix.Translation((-x, z, y + 1)) @ Matrix.Rotation(-roll, 4, "Y")
+        o.matrix_world = Matrix.Translation((-x, z, y + 1)) @ Matrix.Rotation(-pitch, 4, "X") @ Matrix.Rotation(roll, 4, "Y")
         for c in o.children:
             if "glow" in c.name:  # LightLook.glow: the part grows and shrinks round its own centre
                 bb = [Vector(b) for b in c.bound_box]
@@ -98,6 +119,10 @@ def place(roots, seats, t):
                 s = 1 + 0.35 * glow
                 c.matrix_parent_inverse = Matrix()
                 c.matrix_basis = Matrix.Translation(mid * (1 - s)) @ Matrix.Scale(s, 4)
+
+
+def hair_shows(glb):
+    return not any(k in glb for k in ("lord", "mieszcz", "wedrow", "wyrocznia", "biegacz"))
 
 
 def lamp(seat):
@@ -111,7 +136,7 @@ def lamp(seat):
 def scene(sky, ground=True, samples=48):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.render.threads_mode, sc.render.threads = "FIXED", 2
+    sc.render.threads_mode, sc.render.threads = "FIXED", 1
     sc.cycles.samples, sc.cycles.use_denoising = samples, True
     sc.cycles.transparent_max_bounces = 12
     sc.view_settings.view_transform = "Standard"
@@ -189,6 +214,73 @@ def setup(sky, light, outfit=None, hair=True, t=0.6, samples=48):
     return cam, roots, seats
 
 
+def shade_check(light, glb):
+    """The player's camera from behind (35 degrees down) as a colour-coded render at 4x the game's size: which rows the head
+    (with its hair, the outfit off),
+    the third candle's dish and its flame take. Rows as a share of the head's height, 0 = its top, 1 = its chin."""
+    import numpy as np
+    fb.clear()
+    character(glb, hair_shows(glb))
+    roots = candles(light)
+    cam = scene("noc", False, 1)
+    seats = dane.seats(json.load(open(light.replace("_light_swiece.glb", "_pomiary.json")))["swiece"])
+    sc = bpy.context.scene
+    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0
+    sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.pixel_filter_type = 1, False, "BOX"
+    sc.cycles.filter_width = 0.01
+
+    def flat(name, rgb):
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        e = m.node_tree.nodes.new("ShaderNodeEmission")
+        e.inputs["Color"].default_value = (*rgb, 1)
+        out = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+        m.node_tree.links.new(e.outputs[0], out.inputs["Surface"])
+        return m
+
+    red, green, blue, none = (flat(n, c) for n, c in (("r", (1, 0, 0)), ("g", (0, 1, 0)), ("b", (0, 0, 1)), ("k", (0, 0, 0))))
+    outfit = {o for o in bpy.data.objects if o.parent and o.parent.type == "ARMATURE"}
+    bx, by, bw, bh = (v / 512 for v in (342, 358, 170, 58))
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        of3 = o.parent == roots[2]
+        mt = blue if of3 and "glow" in o.name else none if of3 or o.parent in roots else red
+        o.hide_render = o in outfit or (mt is none and not of3)
+        o.data = o.data.copy()
+        uv = o.data.uv_layers.active
+        o.data.materials.clear()
+        o.data.materials.append(mt)
+        if of3 and mt is none:  # the brass faces of the wax mesh
+            o.data.materials.append(green)
+            for p in o.data.polygons:
+                u, v = uv.data[p.loop_start].uv
+                p.material_index = int(bx <= u <= bx + bw and by <= 1 - v <= by + bh)
+    span = {}
+    worst = [9.0, 9.0]
+    for t in (None, 0.0, 0.45, 0.9, 1.35, 1.8, 2.25, 2.7, 3.15):
+        for o in roots:
+            for c in o.children:
+                c.hide_render = t is None or o != roots[2]
+        if t is not None:
+            place(roots, seats, t)
+        shot(cam, (7680, 4320), 180, 35, (0, 0, 0.8), reach=35, fov=70, crop=(700, 1100))
+        px = np.asarray(Image.open(TMP).convert("RGB")).astype(int)
+        rows = [np.nonzero((px[..., k] > 128).any(1))[0] for k in range(3)]
+        if t is None:
+            top, bot = rows[0][0], rows[0][-1]
+            area = (px[..., 0] > 128).sum()
+            continue
+        dish, fire = (rows[1][-1] - top) / (bot - top), (rows[2][-1] - top) / (bot - top)
+        hid = 1 - (px[..., 0] > 128).sum() / area
+        if t == 0.0:
+            span = {"glowa_px_4x": int(bot - top)}
+            worst = [dish, fire, hid]
+        worst = [max(a, b) for a, b in zip(worst, (dish, fire, hid))]
+    span.update({"spodek_dol": round(float(worst[0]), 2), "plomien_dol": round(float(worst[1]), 2),
+                 "glowa_zaslonieta": round(float(worst[2]), 3)})
+    print(os.path.basename(glb), span, flush=True)
+    return span
+
+
 def main():
     mode, light, out = sys.argv[1:4]
     outfits = sys.argv[4:]
@@ -208,32 +300,60 @@ def main():
         rows = {}
         for glb in outfits:
             fb.clear()
-            character(glb, not any(k in glb for k in ("lord", "mieszcz", "wedrow")))
+            character(glb, hair_shows(glb))
             skip = ("Cage", "Att", "mask")
-            trees = [BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices for p in o.data.polygons])
-                     for o in bpy.data.objects if o.type == "MESH" and not any(k in o.name for k in skip)]
+            obs = [o for o in bpy.data.objects if o.type == "MESH" and not any(k in o.name for k in skip)]
             roots = candles(light)
             seats = dane.seats(json.load(open(light.replace("_light_swiece.glb", "_pomiary.json")))["swiece"])
-            best = [9.0] * 5
-            for t in range(0, 36, 3):
-                place(roots, seats, t / 2)
-                bpy.context.view_layer.update()
-                for i, o in enumerate(roots):
-                    for c in o.children:
-                        for v in c.data.vertices:
-                            for tree in trees:
-                                best[i] = min(best[i], tree.find_nearest(c.matrix_world @ v.co)[3])
-            rows[os.path.basename(glb)[:-4]] = [round(b, 2) for b in best]
-            print(os.path.basename(glb), rows[os.path.basename(glb)[:-4]], flush=True)
+            name = os.path.basename(glb)[:-4]
+            rows[name] = {}
+            # standing; setting off (the body strides, the candles have not fallen behind yet); a full run ahead; sideways
+            for label, poses, moves in (("postoj", ("rest",), ((0, 0),)), ("start", ("run", "run2"), ((0, 0),)),
+                                        ("bieg", ("run", "run2"), ((0, -1),)), ("bok", ("run", "run2"), ((1, 0), (-1, 0)))):
+                best = [(9.0, "", None)] * 5
+                for pose in poses:
+                    stride(pose)
+                    dg = bpy.context.evaluated_depsgraph_get()
+                    trees = []
+                    for o in obs:
+                        me = o.evaluated_get(dg).to_mesh()
+                        trees.append((o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in me.vertices],
+                                                                   [p.vertices for p in me.polygons])))
+                    for vx, vz in moves:
+                        for t in range(0, 36, 3):
+                            place(roots, seats, t / 2, vx, vz)
+                            bpy.context.view_layer.update()
+                            for i, o in enumerate(roots):
+                                for c in o.children:
+                                    for v in c.data.vertices:
+                                        p = c.matrix_world @ v.co
+                                        for n, tree in trees:
+                                            hit = tree.find_nearest(p, best[i][0])
+                                            if hit[0]:
+                                                best[i] = (hit[3], n, [round(q, 2) for q in (-hit[0].x, hit[0].z - 1, hit[0].y)])
+                rows[name][label] = [round(b[0], 2) for b in best]
+                near = min(range(5), key=lambda i: best[i][0])
+                print(f"{name:22} {label:7}", rows[name][label], "najblizej", near + 1, best[near][1:], flush=True)
         json.dump(rows, open(out, "w"), indent=1)
+    elif mode == "zaslona":
+        json.dump({os.path.basename(g)[:-4]: shade_check(light, g) for g in outfits}, open(out, "w"), indent=1)
     elif mode == "postac":
         views = (("przód", 0, 6), ("3/4", 32, 14), ("tył", 180, 10), ("3/4 z tyłu", 215, 20))
         for sky in ("noc", "dzien"):
             cam, _, _ = setup(sky, light, outfits[0])
-            cells += [(f"{ {'noc': 'noc', 'dzien': 'dzień'}[sky]}: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.2), scale=7.8))
+            cells += [(f"{ {'noc': 'noc', 'dzien': 'dzień'}[sky]}: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.45), scale=8.3))
                       for n, y, r in views]
         cam, _, _ = setup("noc", light, outfits[1], hair=False)
-        cells += [(f"Żelazny Lord: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.2), scale=7.8)) for n, y, r in views]
+        cells += [(f"Żelazny Lord: {n}", shot(cam, (440, 580), y, r, (0, 0, 1.45), scale=8.3)) for n, y, r in views]
+        board(cells, 4, out)
+    elif mode == "bieg":
+        views = (("3/4 z tyłu", 215, 20), ("bok", 90, 8))
+        for glb in outfits:
+            cam, roots, seats = setup("dzien", light, glb, hair_shows(glb))
+            stride("run")
+            place(roots, seats, 0.6, 0, -1)
+            name = os.path.basename(glb)[3:-4]
+            cells += [(f"bieg, {name}: {n}", shot(cam, (440, 560), y, r, (0, 0.3, 1.45), scale=8.3)) for n, y, r in views]
         board(cells, 4, out)
     elif mode == "kamera":
         for sky, glb, hair, name in (("noc", outfits[0], True, "noc"), ("dzien", outfits[0], True, "dzień"),
@@ -242,13 +362,13 @@ def main():
             for n, yaw in (("tył", 180), ("przód", 0)):
                 p = shot(cam, (1920, 1080), yaw, 35, (0, 0, 0.8), reach=35, fov=70, crop=(300, 240))
                 cells.append((f"{name}, {n}: 1x", p))
-                cut = p.crop((75, 25, 225, 145))
+                cut = p.crop((75, 14, 225, 134))
                 cells.append(("wycinek x2", cut.resize((300, 240), Image.NEAREST)))
         board(cells, 4, out)
     else:
         cam, _, _ = setup("noc", light, outfits[0], samples=24)
         for n, y, r in (("przód", 0, 6), ("tył", 180, 10), ("3/4", 32, 14)):
-            cells.append((n, shot(cam, (420, 540), y, r, (0, 0, 1.2), scale=7.8)))
+            cells.append((n, shot(cam, (420, 540), y, r, (0, 0, 1.45), scale=8.3)))
         for yaw in (180, 0):
             p = shot(cam, (1920, 1080), yaw, 35, (0, 0, 0.8), reach=35, fov=70, crop=(210, 270))
             cells.append(("gra x2", p.resize((420, 540), Image.NEAREST)))

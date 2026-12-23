@@ -1,9 +1,9 @@
 """postac.swiatlo_swiece "Wieniec Swiec": five unlike candles that float in an arc behind the shoulders (worn light).
 
-    bpy-python -I build.py VARIANT OUT_DIR VERSION      VARIANT = a (thin tapers) | b (thick pilgrims' candles)
+    bpy-python -I build.py b OUT_DIR VERSION      (b = thick pilgrims' candles; a, thin tapers, went out with v1)
 
 Blender: Z up, the character's front is -Y, studs. Writes VERSION_light_swiece.glb (five groups light_swiece_1..5, each a
-wax mesh, two flame meshes and the __ref/__up/__fwd markers), VERSION_atlas.png, VERSION_mr.png, VERSION_pomiary.json.
+wax mesh, a flame mesh and the __ref/__up/__fwd markers), VERSION_atlas.png, VERSION_mr.png, VERSION_pomiary.json.
 """
 import json
 import math
@@ -132,7 +132,7 @@ def column(m, cd, i):
     m.add(inner + [centre], [(j, j + 1, n + 1) for j in range(n)], [uv(0, j) for j in range(n + 1)] + [(px, py)])
     if not c.get("dish"):
         # the torn-off foot: tapers under the base
-        low = [(p[0] * 0.55, p[1] * 0.55, -0.045 - 0.02 * math.sin(2 * a)) for a, p in zip(angles, rings[0])]
+        low = [(p[0] * 0.55, p[1] * 0.55, -0.032 - 0.012 * math.sin(2 * a)) for a, p in zip(angles, rings[0])]
         grid([low, rings[0]], lambda k, j: (x0 + 2 + (w - 4) * j / n, y0 + h - 2 - 10 * k), m)
         m.add(low[:n], [tuple(range(n))[::-1]], [(px, py)] * n)
     return centre
@@ -196,29 +196,39 @@ def dish(m, cd):
         grid([[p + t for p in ring1], [p - t for p in ring1]], uv, m, flip=False)
         grid([[p - t for p in ring1], [p for p in ring2]], uv, m)
         grid([[p for p in ring2], [p + t for p in ring1]], uv, m)
+    return rings
 
 
-def paper(m, cd):
+def paper(m, cd, rings):
     p = cd.c["paper"]
     x0, y0, w, h = farba.PAPER[p["tile"]]
     a = math.radians(p["at"])
     d, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
     n = p["seg"]
     left, right = [], []
-    top = Vector((0, 0, p["z"])) + d * p["r"]
-    for i in range(n + 1):
+    # its top edge lies on the lip and folds over it, following the lip's straight edge
+    j = round((a - 0.2) / TAU * cd.c["dish"]["seg"] - 0.5) % cd.c["dish"]["seg"]
+    for k, out, up in ((3, -0.004, 0.004), (2, 0.006, 0.003)):
+        q0, q1 = Vector(rings[k][j]), Vector(rings[k][j + 1])
+        mid, along = (q0 + q1) / 2, (q1 - q0).normalized()
+        for row, s in ((left, -1), (right, 1)):
+            row.append(mid + along * (s * p["w"] / 2) + d * out + Vector((0, 0, up)))
+    top = (left[1] + right[1]) / 2
+    for i in range(1, n + 1):
         u = i / n
         # hangs from its seal, blown a little aside, curling at the end
-        c = top + d * (p["blow"] * u * u + 0.03 * math.sin(5 * u + p["at"])) + Vector((0, 0, -p["len"] * u))
+        c = top + d * (p["blow"] * u * u + 0.012 * math.sin(3 * u)) + Vector((0, 0, -p["len"] * u))
         turn = p["twist"] * u
         s = side * math.cos(turn) + d * math.sin(turn)
         left.append(c - s * p["w"] / 2)
         right.append(c + s * p["w"] / 2)
     right[-1].z += 0.05  # torn
     rows = [[a_, b_] for a_, b_ in zip(left, right)]
-    uv = lambda i, j: (x0 + 1 + (w - 2) * j, y0 + 1 + (h - 2) * i / n)  # noqa: E731
-    grid([[q + d * 0.002 for q in r] for r in rows], uv, m, flip=True, flat=True, tri=True)
-    grid([[q - d * 0.002 for q in r] for r in rows], uv, m, flat=True, tri=True)
+    uv = lambda i, j: (x0 + 1 + (w - 2) * j, y0 + 1 + (h - 2) * share[i])  # noqa: E731
+    share = [0.0, 0.03] + [0.03 + 0.97 * i / n for i in range(1, n + 1)]
+    thick = [Vector((0, 0, 0.002)), (d + Vector((0, 0, 1))) * 0.0015] + [d * 0.002] * n  # on the lip it lies, below it hangs
+    grid([[q + o for q in r] for r, o in zip(rows, thick)], uv, m, flip=True, flat=True, tri=True)
+    grid([[q - o for q in r] for r, o in zip(rows, thick)], uv, m, flat=True, tri=True)
 
 
 def wick(m, cd, centre):
@@ -238,11 +248,11 @@ def flame(o, size, seg, rows, lean):
     """A tongue: round below, drawn out and bent at the tip."""
     m = Mesh()
     w, h = size
-    pt = lambda u: o + Vector((lean[0] * u * u + 0.03 * math.sin(4 * u) * h, lean[1] * u * u, h * u))  # noqa: E731
+    pt = lambda u: o + Vector((lean[0] * u * u - 0.035 * math.sin(math.pi * u) * math.copysign(h, lean[0]), lean[1] * u * u, h * u))  # noqa: E731
     rings = []
     for u, r in rows:
         c = pt(u)
-        rings.append([c + Vector((math.cos(TAU * j / seg + u), math.sin(TAU * j / seg + u), 0)) * w / 2 * r for j in range(seg + 1)])
+        rings.append([c + Vector((math.cos(TAU * j / seg), math.sin(TAU * j / seg), 0)) * w / 2 * r for j in range(seg + 1)])
     grid(rings, lambda i, j: (2, 2), m)
     top, low = pt(1), pt(0)
     m.add(rings[-1][:seg] + [top], [(j, (j + 1) % seg, seg) for j in range(seg)], [(2, 2)] * (seg + 1))
@@ -292,7 +302,7 @@ def bake_ao(obs):
     """How much sky each texel sees; every candle alone, as it floats."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.render.threads_mode, sc.render.threads = "FIXED", 2
+    sc.render.threads_mode, sc.render.threads = "FIXED", 1
     sc.cycles.samples = 48
     sc.world = bpy.data.worlds.new("ao")
     sc.world.light_settings.distance = 0.35
@@ -332,15 +342,15 @@ def main():
         centre = column(m, cd, i)
         drips(m, cd)
         if c.get("dish"):
-            dish(m, cd)
+            rings = dish(m, cd)
         if c.get("paper"):
-            paper(m, cd)
+            paper(m, cd, rings)
         o = wick(m, cd, centre)
         fh = c["flame"]
-        big = flame(o + Vector((0, 0, 0.015)), (fh * 0.46, fh), 6, ((0.07, 0.62), (0.25, 1.0), (0.50, 0.80), (0.76, 0.38)), c["flick"])
-        core = flame(o + Vector((0, 0, 0.05)), (fh * 0.27, fh * 0.6), 5, ((0.2, 0.95), (0.5, 0.75)), [v * 0.4 for v in c["flick"]])
-        wax.append((m, big, core, o))
-        n = (m.tris(), big.tris(), core.tris())
+        fire = flame(o + Vector((0, 0, 0.0)), (fh * 0.46, fh * 1.04), 5,
+                     ((0.035, 0.44), (0.12, 0.80), (0.25, 1.0), (0.41, 0.93), (0.60, 0.65), (0.80, 0.31)), c["flick"])
+        wax.append((m, fire, o))
+        n = (m.tris(), fire.tris())
         tris.append(n)
         report.append({"model": f"light_swiece_{i + 1}", "wysokosc_wosku": round(c["h"], 2), "srednica": round(2 * c["r"], 2),
                        "spodek": bool(c.get("dish")), "pasek": bool(c.get("paper")), "trojkaty": sum(n)})
@@ -351,16 +361,15 @@ def main():
     atlas = image("swiece_atlas", color, f"{out}/{ver}_atlas.png")
     mr_im = image("swiece_mr", mr, f"{out}/{ver}_mr.png", raw=True)
     wm = mat("Swiece_Wosk", atlas=atlas, mr=mr_im)
-    outer = mat("Swiece_Plomien", dane.FLAME, glow=1.6, alpha=1 - dane.FLAME_ALPHA)
-    inner = mat("Swiece_Rdzen", dane.CORE, glow=2.6)
+    neon = mat("Swiece_Plomien", dane.FLAME, glow=1.6)
     mark = mat("Znacznik", "#808080")
-    for i, (_, big, core, o) in enumerate(wax):
+    for i, (_, fire, o) in enumerate(wax):
         name = f"light_swiece_{i + 1}"
         root = bpy.data.objects.new(name, None)
         coll.objects.link(root)
         mid = Vector((0, 0, candles[i]["h"] / 2))
         obs[i].data.materials[0] = wm
-        parts = [obs[i], big.build(f"{name}_glow_plomien", outer, coll), core.build(f"{name}_glow_rdzen", inner, coll)]
+        parts = [obs[i], fire.build(f"{name}_glow_plomien", neon, coll)]
         for part in parts:
             for v in part.data.vertices:
                 v.co -= mid
@@ -380,7 +389,7 @@ def main():
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_yup=True, export_apply=True,
                               export_animations=False)
     data = {"wersja": ver, "wariant": variant, "swiece": report, "trojkaty_razem": sum(sum(n) for n in tris),
-            "limit": "5 x 280", "atlas": farba.N, "czesci_w_grze": 15, "glb_kB": round(os.path.getsize(glb) / 1024)}
+            "limit": "5 x 280", "atlas": farba.N, "czesci_w_grze": 10, "glb_kB": round(os.path.getsize(glb) / 1024)}
     json.dump(data, open(f"{out}/{ver}_pomiary.json", "w"), indent=1)
     print(json.dumps(data))
 

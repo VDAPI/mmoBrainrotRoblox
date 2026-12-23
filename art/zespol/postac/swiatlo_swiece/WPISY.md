@@ -1,10 +1,11 @@
-# postac.swiatlo_swiece v2: wpisy do plików wspólnych
+# postac.swiatlo_swiece v3: wpisy do plików wspólnych
 
 Id kosmetyku `light_swiece` (konwencja z gałęzi `zespol/postac/swiatla-v1`; w DODATKI.md §4 rzecz ma nazwę `light_candles`).
-Sprawdzone na kopii tej gałęzi (99f523298): StyLua i testy `cosmetic`, `light`, `locali` przechodzą. Cena: do pytania właściciela.
+Wpis z v2 sprawdzony na kopii tej gałęzi (99f523298): StyLua i testy `cosmetic`, `light`, `locali` przechodzą; v3 zmienia w nim tylko
+miejsca świec i `follow` (testów nie powtarzano). Cena: do pytania właściciela.
 
 ## 1. Import (operator-studio)
-`v2_light_swiece.glb` przez Import 3D do `workspace`, zaznaczyć wczytany model i wykonać w pasku poleceń Studio. Skrypt robi pięć modeli
+`v3_light_swiece.glb` przez Import 3D do `workspace`, zaznaczyć wczytany model i wykonać w pasku poleceń Studio. Skrypt robi pięć modeli
 `Assets.CosmeticLights.light_swiece_1..5` i ustawia płomieniom Neon (import tego nie robi):
 
 ```lua
@@ -27,15 +28,14 @@ for i = 1, 5 do
 				for _, c in p:GetChildren() do if c:IsA("SurfaceAppearance") then c:Destroy() end end
 				p.TextureID = ""
 				p.Material = Enum.Material.Neon
-				local core = string.find(p.Name, "rdzen") ~= nil
-				p.Color = Color3.fromHex(core and "#FFF0C4" or "#FFA840")
-				p.Transparency = core and 0 or 0.35
+				p.Color = Color3.fromHex("#FFC070")
+				p.Transparency = 0
 			end
 		end
 	end
 	m.Name = name
 	m.Parent = dir
-	print(name, #m:GetChildren()) -- 6: wosk, 2 płomienie, 3 znaczniki
+	print(name, #m:GetChildren()) -- 5: wosk, płomień, 3 znaczniki
 end
 ```
 
@@ -56,7 +56,7 @@ local function candle(i: number, at: { number }): Piece
 			sway = 3,
 			bob = 0.12,
 			bobPeriod = 3.6,
-			follow = 0.55,
+			follow = 0.4,
 			tilt = 12,
 			beat = { every = 0.5, of = 12, turn = i, hold = 0.48, glow = -0.9 },
 		},
@@ -70,11 +70,11 @@ W tabeli `LIGHTS`:
 	-- The Wreath of Candles (postac.swiatlo_swiece): five candles in an arc from shoulder to shoulder over the head.
 	light_swiece = {
 		pieces = {
-			candle(0, { -1.9, 1.02, 1.4 }),
-			candle(1, { -1.37, 2.32, 1.5 }),
-			candle(2, { 0.03, 2.8, 1.65 }),
-			candle(3, { 1.41, 2.36, 1.5 }),
-			candle(4, { 1.9, 0.98, 1.4 }),
+			candle(0, { -2.15, 1.01, 1.5 }),
+			candle(1, { -1.58, 2.62, 1.5 }),
+			candle(2, { 0.03, 3.5, 1.05 }),
+			candle(3, { 1.6, 2.69, 1.5 }),
+			candle(4, { 2.1, 0.97, 1.4 }),
 		},
 		layers = CosmeticStyles.style({
 			layers = {
@@ -112,5 +112,5 @@ add("light_swiece", "light", 0, "✽", "#FFC878", { hidden = true, color2 = "#E6
 Definitions, Config, liczby balansu: brak zmian.
 
 ## Odtworzenie
-`python -I build.py b OUT v2`, `python -I render.py widoki|postac|kamera|odstepy OUT/v2_light_swiece.glb …`,
-`python3 wpis.py OUT/v2_pomiary.json` (wpis z punktu 2). Liczby świec i łuku: `dane.py`; atlas: `farba.py`.
+`python -I build.py b OUT v3`, `python -I render.py widoki|postac|kamera|bieg|zaslona|odstepy OUT/v3_light_swiece.glb …`,
+`python3 wpis.py OUT/v3_pomiary.json` (wpis z punktu 2). Liczby świec i łuku: `dane.py`; atlas: `farba.py`.
