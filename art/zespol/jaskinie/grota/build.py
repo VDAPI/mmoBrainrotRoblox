@@ -265,7 +265,7 @@ def icicles(v):
     q = random.Random(40 + v); W, n, L = ((8.4, 14, 17), (5.6, 8, 13))[v]; F = Field((-W * 1.6, -W * 1.5, -L * 1.15 - 3), (W * 1.6, W * 1.5, 6), .42, v + 4)
     F.ball('ice', (0, 0, 3), (W * 1.42, W * 1.25, 3.7), 1, warp=.9, size=5); F.ball('ice', (W * .45, W * .2, .6), (W * .6, W * .55, 3.4), 1.6); F.ball('ice', (-W * .4, -W * .15, 0), (W * .5, W * .5, 3.2), 1.6)
     for k in range(n):
-        a = k * 2.4; d = W * .82 * math.sqrt((k + .3) / n); l = L * (1 - (d / W) ** 1.2 * .7) * q.uniform(.4, 1.1); p = (math.cos(a) * d, math.sin(a) * d * .85, -.4 + 1.2 * (d / W)); r = .5 + l * .085; F.tube('ice', [p, (p[0], p[1], p[2] - 2 - l * .15)], [r * 1.6, r * .85], 1.3); F.hang.append((p, l + 1.4, r, (q.uniform(-.3, .3), q.uniform(-.3, .3))))
+        a = k * 2.4; d = W * .82 * math.sqrt((k + .3) / n); l = L * (1 - (d / W) ** 1.2 * .7) * q.uniform(.4, 1.1); d *= .9; x, y = math.cos(a) * d, math.sin(a) * d * .85; p = (x, y, min(z for z, v in zip(F.ax[2], F.D[int((x - F.lo[0]) / F.h), int((y - F.lo[1]) / F.h)]) if v < 0) + .7); r = .5 + l * .085; F.tube('ice', [p, (p[0], p[1], p[2] - 2 - l * .15)], [r * 1.6, r * .85], 1.3); F.hang.append((p, l + 1.4, r, (q.uniform(-.3, .3), q.uniform(-.3, .3))))
     body(F, (330, 210)[v], lambda x, y, z: z < 4.4)
 
 
@@ -311,12 +311,12 @@ def floe(v):
         O = [(8, 0), (7.4, .55), (5.6, 1.0), (3, 1.3), (0, 1.35), (-2.6, 1.05), (-3.4, 1.9), (-4.6, 1.75), (-5, .7), (-6.4, .5), (-8.6, 1.9), (-8, .1), (-8.7, -1.7), (-6.4, -.4), (-4, -.75), (-4.8, -1.9), (-3.2, -1.6), (-2, -1.15), (1.6, -1.3), (2.2, -2.3), (3.4, -1.25), (5.6, -.9), (7.4, -.4)]
         O = [Vector((x * 1.05, y * 1.15 + .03 * x * x - 1, .1)) for x, y in O]; add('shade', O, [t for t in tessellate_polygon([O])])
     for k in range((5, 5, 3)[v]):  # cracks: from a rim into the middle, forked, thin to nothing
-        a = 2 * pi * k / 5 + q.uniform(-.4, .4); p = Vector((math.cos(a) * R * .95, math.sin(a) * R * .66)); d = -p.normalized(); w = q.uniform(.12, .38)
-        for j in range(q.choice((3, 4, 5))):
-            g = q.uniform(-.65, .65); e = Vector((d.x * math.cos(g) - d.y * math.sin(g), d.x * math.sin(g) + d.y * math.cos(g))); z = p + e * q.uniform(2, 5); s = Vector((-e.y, e.x)); w2 = w * q.uniform(.45, .85)
-            add('ice_l', [(*(p - s * w), .12), (*(p + s * w), .12), (*(z + s * w2), .12), (*(z - s * w2), .12)], [(0, 3, 2, 1)])
+        a = 2 * pi * k / 5 + q.uniform(-.4, .4); p = Vector((math.cos(a) * R * .95, math.sin(a) * R * .66)); d = -p.normalized(); w = q.uniform(.08, .2)
+        for j in range(q.choice((4, 5, 6))):
+            g = q.uniform(-.38, .38); e = Vector((d.x * math.cos(g) - d.y * math.sin(g), d.x * math.sin(g) + d.y * math.cos(g))); z = p + e * q.uniform(1.6, 3.6); s = Vector((-e.y, e.x)); w2 = w * q.uniform(.45, .85)
+            add('ice', [(*(p - s * w), .12), (*(p + s * w), .12), (*(z + s * w2), .12), (*(z - s * w2), .12)], [(0, 3, 2, 1)])
             if j == 1:
-                f = p + (e + s * q.choice((-1, 1))).normalized() * q.uniform(2, 4); add('ice_l', [(*(p - s * w * .5), .12), (*(p + s * w * .5), .12), (*f, .12)], [(0, 1, 2), (2, 1, 0)])
+                f = p + (e + s * q.choice((-1, 1))).normalized() * q.uniform(2, 4); add('ice', [(*(p - s * w * .5), .12), (*(p + s * w * .5), .12), (*f, .12)], [(0, 1, 2), (2, 1, 0)])
             p, w = z, w2
 
 
