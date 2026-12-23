@@ -7,6 +7,7 @@ half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 OUT = []
 WARM, HOT, MOON = '#FFB066', '#FF9A4A', '#A9C4FF'
 random.seed(12)
+PAINT = {'skala': ['#4C566A', 'Slate'], 'ciemna': ['#262C3A', 'Basalt'], 'nalot': ['#66728A', 'Slate']}   # the palette `granat`
 
 
 def cell(x, z):
@@ -23,7 +24,9 @@ def floor(x, z, r=0):
 def put(glb, x, z, rot, y=None, s=1, lights=()):
     path = f'art/zespol/jaskinie/skaly/cave_rock_{glb[1:]}.glb' if glb[0] == '@' else f'art/zespol/jaskinie/kryjowka/cave_smugglers_{glb if glb[-1].isdigit() else glb + '_01'}.glb'
     y = floor(x, z) if y is None else y
-    e = {'glb': path, 'p': [round(x, 1), round(y, 1), round(z, 1)], 'rot': round(rot, 1), 's': s}
+    e = {'glb': path, 'p': [round(x, 1), round(y, 1), round(z, 1)], 'rot': round((rot + 180) % 360 - 180, 1), 's': s}
+    if glb[0] == '@':
+        e['paint'] = PAINT
     if lights:
         e['lights'] = [{'p': list(p), 'c': c, 'range': r, 'b': b} for p, c, r, b in lights]
     OUT.append(e)
@@ -47,16 +50,32 @@ def wall(room, a):
         d += 1
 
 
+def roof(x, z, r):
+    """The highest roof (and floor) within r of a point, leaving out the sinkhole."""
+    c = [cell(x + r * k / 4 * math.cos(t * math.pi / 6), z + r * k / 4 * math.sin(t * math.pi / 6)) for k in range(5) for t in range(12)]
+    c = [v for v in c if v and v[1] < 100]
+    return (max(v[1] for v in c), max(v[0] for v in c)) if c else None
+
+
 def rock(room, a, glb, back=0, turn=0, s=1, y=None):
-    pol(room, a, wall(room, a) + back, '@' + glb, turn, s=s, y=y)
+    d = wall(room, a) + back
+    if 'column' in glb:     # its capital goes 2.5 into the roof (the kit's rule)
+        r = D['rooms'][room - 1]
+        x, z = r['x'] + d * math.cos(math.radians(a)), r['z'] + d * math.sin(math.radians(a))
+        y = floor(x, z) if y is None else y
+        top = roof(x, z, 9 * s)
+        s = [s, s, round(max(.6, min(1.25, (top[0] - y + 2.5) / 40)), 2)]
+    pol(room, a, d, '@' + glb, turn, s=s, y=y)
 
 
 def ceil(room, a, d, glb, turn=0, s=1):
+    """Stalactites: their root in the highest point of the roof under their outline (9 x s round the spot), tips over 15."""
     r = D['rooms'][room - 1]
     q = math.radians(a)
-    c = cell(r['x'] + d * math.cos(q), r['z'] + d * math.sin(q))
-    if c and c[1] < 100:
-        pol(room, a, d, '@' + glb, turn, s=[s, s, s * .62], y=c[1] + 1)
+    x, z = r['x'] + d * math.cos(q), r['z'] + d * math.sin(q)
+    c = roof(x, z, 9 * s)
+    if c:
+        pol(room, a, d, '@' + glb, turn, s=[s, s, round(max(.45, min(s, (c[0] - c[1] - 15) / 14)), 2)], y=c[0])
 
 
 # ------------------------------------------------------------------ 1 the lookout: exit in the west, the way on at 340
@@ -127,12 +146,16 @@ G(258, 'gallery_02', [((0, -9, 10), WARM, 40, 2.6)])
 for a in (22, 72, 170, 258):
     pol(3, a, 0.001, 'bridge', y=0)
 r3 = D['rooms'][2]
-put('hub', r3['x'], r3['z'], math.degrees(math.atan2(-math.cos(math.radians(22)), -math.sin(math.radians(22)))) , y=0)
+put('hub', r3['x'], r3['z'], math.degrees(math.atan2(-math.cos(math.radians(22)), -math.sin(math.radians(22)))), y=0, lights=[((1.6, -1.2, 21), WARM, 30, 1.6)])
 put('moon', -6.75, 97.2, 0, y=0, lights=[((0, 0, 26), MOON, 40, 2.6)])
 pol(3, 32, 68.5, 'bar', y=.2)
 pol(3, 10, 65.5, 'table', y=-.3)
 pol(3, 164, 66, 'loot')
 pol(3, 178, 65, 'table', 180, y=0)
+b = math.radians(178)
+q = math.degrees(math.atan2(-math.cos(b), -math.sin(b))) + 180
+x, z = off((r3['x'] + 65 * math.cos(b), r3['z'] + 65 * math.sin(b)), q, 6.3, .2)
+put('ledger', x, z, q + 172, y=3.3)       # W21's secret, read from the hall's side
 r = r3
 put('floor', r['x'], r['z'], -37, y=floor(r['x'], r['z'], 14))
 for a, d, g, s in ((84, 64, 'cargo_01', 1), (252, 65, 'cargo_02', 1.05), (345, 66, 'cargo_01', 1.2), (135, 62.5, 'cargo_02', 1)):
@@ -147,9 +170,9 @@ for a, d, t in ((113, 46, 0),):
 
 # ------------------------------------------------------------------ 4 the chief: passages 171 and 138, the alcove at 15
 r4 = D['rooms'][3]
-pol(4, 15, 52, 'throne', y=0, s=[1.3, 1.2, 1.22], lights=[((0, -3, 11), WARM, 40, 3.0), ((7, 3, 6), HOT, 30, 2.2)])
+pol(4, 15, 52, 'throne', y=0, s=[1.3, 1.2, 1.22], lights=[((0, -3, 11), WARM, 40, 3.0), ((7, 1, 7), HOT, 28, 1.3)])
 put('chandelier', r4['x'] - 13, r4['z'] + 1, 0, y=0, lights=[((0, 0, 13), WARM, 40, 2.0)])
-pol(4, 62, 55, 'mapwall', lights=[((-9, -4, 9), WARM, 28, 1.4)])
+pol(4, 62, 55, 'mapwall', lights=[((-5, -6.5, 9), WARM, 28, 1.2)])
 pol(4, 327, 53, 'loot')
 pol(4, 43, 51.5, 'banners', y=0, s=1.1)
 pol(4, 348, 51.5, 'banners', y=0, s=1.1)

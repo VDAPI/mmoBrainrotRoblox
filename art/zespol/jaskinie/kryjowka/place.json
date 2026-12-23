@@ -107,7 +107,21 @@
 14.2
 ],
 "rot": -105.0,
-"s": 0.8
+"s": 0.8,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
@@ -117,7 +131,25 @@
 43.3
 ],
 "rot": -152.0,
-"s": 0.75
+"s": [
+0.75,
+0.75,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
@@ -127,7 +159,21 @@
 21.0
 ],
 "rot": 120.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -137,7 +183,21 @@
 -45.9
 ],
 "rot": 28.0,
-"s": 0.8
+"s": 0.8,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
@@ -147,7 +207,21 @@
 -49.5
 ],
 "rot": -18.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
@@ -157,49 +231,105 @@
 30.7
 ],
 "rot": 142.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -229.8,
-26.9,
+25.9,
 16.7
 ],
 "rot": -90.0,
 "s": [
 0.8,
 0.8,
-0.496
+0.78
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
 "p": [
 -264.8,
-26.9,
+25.9,
 26.0
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.8,
 0.8,
-0.496
+0.76
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -234.2,
-26.9,
+25.9,
 -9.0
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.8,
 0.8,
-0.496
+0.78
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_rubble_01.glb",
@@ -209,7 +339,21 @@
 9.0
 ],
 "rot": 140.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_dock_01.glb",
@@ -377,7 +521,21 @@
 -10.5
 ],
 "rot": 130.0,
-"s": 0.75
+"s": 0.75,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
@@ -387,7 +545,21 @@
 -97.5
 ],
 "rot": -30.0,
-"s": 0.8
+"s": 0.8,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
@@ -397,7 +569,25 @@
 -80.3
 ],
 "rot": -56.0,
-"s": 0.7
+"s": [
+0.7,
+0.7,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
@@ -407,7 +597,25 @@
 -27.8
 ],
 "rot": -110.0,
-"s": 0.72
+"s": [
+0.72,
+0.72,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -417,7 +625,21 @@
 13.5
 ],
 "rot": 164.0,
-"s": 0.85
+"s": 0.85,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
@@ -427,7 +649,21 @@
 -111.0
 ],
 "rot": 20.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -437,7 +673,21 @@
 -83.7
 ],
 "rot": 65.0,
-"s": 0.9
+"s": 0.9,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
@@ -447,7 +697,21 @@
 -127.4
 ],
 "rot": 27.0,
-"s": 0.9
+"s": 0.9,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
@@ -457,49 +721,105 @@
 -69.4
 ],
 "rot": 74.0,
-"s": 1.2
+"s": 1.2,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -79.4,
-23.2,
+23.4,
 -35.3
 ],
 "rot": -90.0,
 "s": [
 0.7,
 0.7,
-0.434
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
 "p": [
 -171.9,
-30.0,
+29.2,
 -98.5
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.7,
 0.7,
-0.434
+0.7
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -152.6,
-22.7,
+25.9,
 -94.7
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.7,
 0.7,
-0.434
+0.7
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_rubble_01.glb",
@@ -509,7 +829,21 @@
 -60.7
 ],
 "rot": 160.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_gallery_01.glb",
@@ -647,7 +981,19 @@
 49.2
 ],
 "rot": -112.0,
-"s": 1
+"s": 1,
+"lights": [
+{
+"p": [
+1.6,
+-1.2,
+21
+],
+"c": "#FFB066",
+"range": 30,
+"b": 1.6
+}
+]
 },
 {
 "glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_moon_01.glb",
@@ -708,7 +1054,17 @@
 0,
 51.4
 ],
-"rot": 272.0,
+"rot": -88.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_ledger_01.glb",
+"p": [
+-50.9,
+3.3,
+57.7
+],
+"rot": 84.0,
 "s": 1
 },
 {
@@ -769,7 +1125,21 @@
 20.3
 ],
 "rot": -68.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
@@ -779,7 +1149,25 @@
 137.8
 ],
 "rot": 170.0,
-"s": 1
+"s": [
+1,
+1,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
@@ -789,7 +1177,21 @@
 95.3
 ],
 "rot": 128.0,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
@@ -799,7 +1201,25 @@
 83.2
 ],
 "rot": 120.0,
-"s": 0.85
+"s": [
+0.85,
+0.85,
+0.64
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
@@ -809,7 +1229,25 @@
 -25.4
 ],
 "rot": 35.0,
-"s": 0.9
+"s": [
+0.9,
+0.9,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
@@ -819,7 +1257,25 @@
 -27.5
 ],
 "rot": -27.0,
-"s": 0.9
+"s": [
+0.9,
+0.9,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
@@ -829,49 +1285,105 @@
 124.3
 ],
 "rot": 158.0,
-"s": 1.3
+"s": 1.3,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 52.0,
-31.9,
+34.1,
 81.3
 ],
 "rot": -90.0,
 "s": [
 0.9,
 0.9,
-0.558
+0.9
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
 "p": [
 38.7,
-34.2,
+34.4,
 5.9
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.9,
 0.9,
-0.558
+0.9
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -31.4,
-32.9,
+34.4,
 32.7
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.9,
 0.9,
-0.558
+0.9
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
@@ -884,8 +1396,22 @@
 "s": [
 0.9,
 0.9,
-0.558
+0.9
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_rubble_01.glb",
@@ -899,7 +1425,21 @@
 1.3,
 1.3,
 0.7
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_throne_01.glb",
@@ -928,12 +1468,12 @@
 {
 "p": [
 7,
-3,
-6
+1,
+7
 ],
 "c": "#FF9A4A",
-"range": 30,
-"b": 2.2
+"range": 28,
+"b": 1.3
 }
 ]
 },
@@ -971,13 +1511,13 @@
 "lights": [
 {
 "p": [
--9,
--4,
+-5,
+-6.5,
 9
 ],
 "c": "#FFB066",
 "range": 28,
-"b": 1.4
+"b": 1.2
 }
 ]
 },
@@ -1131,7 +1671,25 @@
 -47.2
 ],
 "rot": -120.0,
-"s": 0.7
+"s": [
+0.7,
+0.7,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -1141,7 +1699,21 @@
 -131.9
 ],
 "rot": -45.0,
-"s": 0.8
+"s": 0.8,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -1151,7 +1723,21 @@
 -117.8
 ],
 "rot": 65.0,
-"s": 0.75
+"s": 0.75,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
@@ -1161,49 +1747,105 @@
 -39.6
 ],
 "rot": 170.0,
-"s": 0.7
+"s": 0.7,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 204.6,
-22.3,
+24.2,
 -74.7
 ],
 "rot": -90.0,
 "s": [
 0.65,
 0.65,
-0.403
+0.65
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
 "p": [
 165.5,
-24.3,
+24.1,
 -129.2
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.65,
 0.65,
-0.403
+0.65
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 202.4,
-22.8,
+23.3,
 -119.5
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.65,
 0.65,
-0.403
+0.58
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_stable_01.glb",
@@ -1353,7 +1995,25 @@
 -274.8
 ],
 "rot": -30.0,
-"s": 0.75
+"s": [
+0.75,
+0.75,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
@@ -1363,7 +2023,25 @@
 -267.0
 ],
 "rot": 30.0,
-"s": 0.75
+"s": [
+0.75,
+0.75,
+0.6
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -1373,7 +2051,21 @@
 -200.6
 ],
 "rot": 102.0,
-"s": 0.75
+"s": 0.75,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
@@ -1383,7 +2075,21 @@
 -168.6
 ],
 "rot": -135.0,
-"s": 0.8
+"s": 0.8,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
@@ -1393,49 +2099,105 @@
 -204.6
 ],
 "rot": -98.0,
-"s": 0.7
+"s": 0.7,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -78.4,
-24.1,
+24.4,
 -186.7
 ],
 "rot": -90.0,
 "s": [
 0.7,
 0.7,
-0.434
+0.67
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
 "p": [
 -109.1,
-24.8,
+24.7,
 -250.4
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.7,
 0.7,
-0.434
+0.7
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -74.4,
-23.8,
+24.0,
 -232.4
 ],
-"rot": 270.0,
+"rot": -90.0,
 "s": [
 0.7,
 0.7,
-0.434
+0.65
+],
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_stable_01.glb",
@@ -1485,7 +2247,21 @@
 0.2
 ],
 "rot": -126.9,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_arch_01.glb",
@@ -1495,6 +2271,20 @@
 -84.4
 ],
 "rot": -81.2,
-"s": 1
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+}
 }
 ]
