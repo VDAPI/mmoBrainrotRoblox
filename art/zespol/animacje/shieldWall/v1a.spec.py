@@ -13,10 +13,10 @@ R0 = dict(at=(0.36, 0.0)); L0 = dict(at=(-0.36, 0.0))
 RF = dict(at=(1.25, -0.6), out=34, knee=(0.75, 1, -1)); LK = dict(kneel=(-0.5, -0.62), ank=(0.05, 0.12))
 
 
-def wall(root, chest, tip, look=(0, 0)):
+def wall(root, chest, tip, look=(0, 0), fist=(0, 0, 0)):
     """The lower edge never leaves its line on the ground; the board tips over it by `tip` degrees, the sword lies along its rim."""
     c, d = math.cos(math.radians(tip)), math.sin(math.radians(tip))
-    return {"root": root, "chest": chest, "arm": ((0.5, -2.2 + 1.86 * c, -1.72 + 1.86 * d), 3, 84), "flat": True,
+    return {"root": root, "chest": chest, "arm": ((0.5 + fist[0], -2.2 + 1.86 * c + fist[1], -1.72 + 1.86 * d + fist[2]), 6, 78), "flat": True, "show": -1,
             "shield": ((-0.8, -2.2 + .95 * c, -1.5 + .95 * d), tip, 4, UP), "rFoot": RF, "lFoot": LK, "look": look}
 
 
@@ -37,8 +37,8 @@ KEYS = solve([
         "root": (6, -2, -0.6), "chest": (22, -6), "arm": ((0.65, 0.95, -1.62), 4, 82), "flat": True,
         "shield": ((-0.88, 0.75, -1.38), 6, 5, (-.5, 1, .1)), "rFoot": dict(air=(1.15, -1.7, -0.5)), "lFoot": dict(air=(-0.3, -1.66, 0.22))}),
     (0.46, "HIT: the edge driven into the ground, down on the knee behind it", "linear", wall((12, -4, -1.18), (44, -12), 8)),
-    (0.54, "the whole weight goes in after it", "out", wall((14, -4, -1.23), (48, -12), 13, (-14, 0))),
-    (0.66, "something hits the wall: it gives, he does not", "inOut", wall((6, -4, -1.22), (35, -18), 19, (-10, 0))),
+    (0.54, "the whole weight goes in after it", "out", wall((14, -4, -1.23), (44, -12), 9, (-14, 0))),
+    (0.66, "something hits the wall: it gives, he does not", "inOut", wall((6, -4, -1.1), (30, -26), 15, (-6, 0), (.12, .12, .12))),
     (0.77, "and he heaves it back", "out", wall((21, -4, -1.08), (54, -8), -1, (4, 0))),
     (0.88, "it stands", "inOut", wall((14, -4, -1.2), (47, -12), 8)),
     (0.93, "the weight leaves the wall", "inOut", {

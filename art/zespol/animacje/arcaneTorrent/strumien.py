@@ -117,13 +117,15 @@ if __name__ == "__main__":
             # near() starts a left arm from these: hanging by the side, or reaching across the chest
             a["l"][0] = a["l"][n] = (10, 0, -5, 60)
             a["l"][h], a["l"][h - 1] = (50, -30, 0, 90), lf[0]
-            order = [(h, tuple(r[0]))] + [(i, i - 1) for i in range(h + 1, n)] + [(n, REST[mode])]
+            # CALM: keys solved from the beam's start, not from the key before (the channel jumps from them to the loop's end)
+            back = {i: h if i in sp.get("CALM", ()) else i - 1 for i in range(h + 1, n)}
+            order = [(h, tuple(r[0]))] + list(back.items()) + [(n, REST[mode])]
             order += [(i, i + 1) for i in range(h - 1, 0, -1)] + [(0, REST[mode])]
             bariera.near(ks, a, mode, order)
             # round the loop twice more: both ends must bend the arms like the keys inside it (the channel may end at any point)
             e = sp["END"]
             for _ in range(2):
-                bariera.near(ks, a, mode, [(h, e - 1)] + [(i, i - 1) for i in range(h + 1, e)])
+                bariera.near(ks, a, mode, [(h, e - 1)] + [(i, back[i]) for i in range(h + 1, e)])
             bariera.near(ks, a, mode, [(h, e - 1), (e, e - 1), (e + 1, e)])
             for i in (1, n - 1, n - 2, n - 1):
                 between(ks, a, mode, i)
