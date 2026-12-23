@@ -21,6 +21,10 @@ export type Piece = {
 	lights: { Light },
 	fx: { Fx }?,
 }
+-- 2026-12-23: the model's own ground mesh as heights (Blender z) at the grid points (x + i * step, y + j * step), row by
+-- row (`nx` points a row, false: no ground there). The terrain under the model is drawn along it (after the pads:
+-- Logic/WorldModels.reliefHeight), so a player walks the model's banks, mounds and pond beds on real ground.
+export type Relief = { x: number, y: number, step: number, nx: number, z: { number | boolean } }
 export type Geo = {
 	model: string, -- ReplicatedStorage.Assets.Kit.world.<model> (Import 3D, sorted by tools/studio/sort_imports)
 	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
@@ -37,6 +41,7 @@ export type Geo = {
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
 	spin: { Spin }?, -- meshes turning about an axis along Blender y (sails, mill wheels)
 	fx: { Fx }?,
+	relief: Relief?,
 	-- R05: a set's pieces (the template holds them all in the art's layout; each piece is placed on its own)
 	pieces: { [string]: Piece }?,
 	-- R05: the geometry of one piece (Logic/WorldModels.pieceGeo): only the meshes named `piece...` stay, the template
@@ -86,8 +91,9 @@ export type Placement = {
 	-- World/TunnelWriter (Data/Terrain/Tunnels Hall.shafts)
 	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall",
 	tunnel: string?, -- role "hall": the tunnel (Data/Terrain/Tunnels id) with the hall whose `model` this is
-	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PLAN.md "Przygotowane"): counted apart in
-	-- tests/worldmodels.spec, so each such model can be dropped alone; the mark goes when the model is accepted
+	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PRZYGOTOWANE.md): its GLB waits in
+	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec, so each such model can
+	-- be dropped alone; the mark goes when the model is accepted (tools/swiat/wydaj_przygotowane.py)
 	prepared: boolean?,
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,

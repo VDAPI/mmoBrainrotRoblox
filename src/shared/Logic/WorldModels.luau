@@ -24,6 +24,7 @@ export type Hole = WorldModelsData.Hole
 export type Piece = WorldModelsData.Piece
 export type Fx = WorldModelsData.Fx
 export type Spin = WorldModelsData.Spin
+export type Relief = WorldModelsData.Relief
 
 -- A resolved placement: the world point of the model's Blender origin and its turn; on a way also the way position
 -- `s` and the direction of travel there.
@@ -457,6 +458,26 @@ end
 function WorldModels.holeFill(hole: Hole, bx: number, by: number, base: number): number?
 	local depth = WorldModels.holeDepth(hole, bx, by)
 	return if depth > 0 then base - depth - TerrainLayers.LIFT else nil
+end
+
+-- The height (Blender z) the ground is drawn at under the model's own ground mesh at the Blender point (bx, by): the
+-- relief's grid between its four points, RELIEF_UNDER below the mesh (the art's grass shows, not the terrain's); nil
+-- where the model has no ground of its own.
+WorldModels.RELIEF_UNDER = 0.35
+function WorldModels.reliefHeight(relief: Relief, bx: number, by: number): number?
+	local fx, fy = (bx - relief.x) / relief.step, (by - relief.y) / relief.step
+	local i, j = math.floor(fx), math.floor(fy)
+	local nx = relief.nx
+	if i < 0 or j < 0 or i > nx - 2 or (j + 2) * nx > #relief.z then
+		return nil
+	end
+	local tx, ty = fx - i, fy - j
+	local at = j * nx + i + 1
+	local a, b, c, d = relief.z[at], relief.z[at + 1], relief.z[at + nx], relief.z[at + nx + 1]
+	if type(a) ~= "number" or type(b) ~= "number" or type(c) ~= "number" or type(d) ~= "number" then
+		return nil
+	end
+	return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty - WorldModels.RELIEF_UNDER
 end
 
 -- The Blender point (bx, by) of the world point (x, z) of a placed model.

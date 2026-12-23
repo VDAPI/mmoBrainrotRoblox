@@ -34,6 +34,16 @@ local SITES: { [string]: Site } = {
 	goblinCamp = { x = 665, z = -410, rot = 0 },
 	hunterCamp = { x = 618, z = 376, rot = 330 }, -- hunter's camp on the plateau south of Bear Ravine
 	waterfall = { x = 742, z = 270, rot = 0 }, -- pool under the waterfall (the lip is north-east of it)
+	-- prepared: wolf_den
+	wolfTor = { x = -365, z = 190, rot = 0 }, -- the Wolves' Lair (Data/WorldModels wolf_den): its trodden bowl's middle
+	-- prepared: bear_ravine
+	-- prepared: toad_mire
+	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
+	-- prepared: crow_field
+	crowOak = { x = 6, z = -16, rot = 100 }, -- the Crows' Field (Data/WorldModels crow_field): the dead oak and its tower
+	-- prepared: old_oakwood
+	-- prepared: rabbit_glade
+	rabbitHill = { x = -625, z = 190, rot = 0 }, -- the Rabbits' Glade (Data/WorldModels rabbit_glade): the burrow hill
 }
 
 -- Point `d` studs in front of a site (its front direction turned by `turn` degrees).
@@ -111,7 +121,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = -60, z = -250, r = 35 },
 		-- (R13: the one at (120, 300) in the merchants' waystation's yard: its circle below)
 		{ x = 395, z = -150, r = 35 },
-		{ x = 680, z = 322, r = 35 },
+		{ x = 590, z = 284, r = 35 }, -- (2026-12-23: from (680, 322), the way into the Bears' Ravine's model)
 		-- buildings and landmarks
 		{ x = SITES.shrine.x, z = SITES.shrine.z, r = 30 },
 		-- R13: the meadow farm's model (Data/WorldModels meadow_farm) reaches ~70 from its yard: its fields and orchard
@@ -134,6 +144,18 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 84 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
+		-- prepared: wolf_den
+		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 78 },
+		-- prepared: bear_ravine
+		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
+		-- prepared: toad_mire
+		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 76 },
+		-- prepared: crow_field
+		{ x = SITES.crowOak.x, z = SITES.crowOak.z, r = 92 },
+		-- prepared: old_oakwood
+		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 86 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
+		-- prepared: rabbit_glade
+		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 80 },
 	}
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })
@@ -245,6 +267,12 @@ local data: Types.MapAreas = {
 		{ points = { 300, 370, 250, 450, 180, 560, 100, 660, 64, 704 }, width = 10, material = "Ground" },
 		-- to the Goblin Warren
 		{ points = { 600, -470, 520, -560, 450, -640, 425, -712 }, width = 10, material = "Ground" },
+		-- prepared: old_oakwood
+		-- off the forest path to the Old Oakwood's gate (Data/WorldModels old_oakwood)
+		{ points = { -28, -363, -62, -420, -100, -475, -133, -502 }, width = 8, material = "Ground" },
+		-- prepared: rabbit_glade
+		-- from the merchant road by the gate to the Rabbits' Glade (Data/WorldModels rabbit_glade)
+		{ points = { -620, 4, -617, 30, -615, 60, -620, 94 }, width = 8, material = "Ground" },
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
@@ -312,7 +340,11 @@ local data: Types.MapAreas = {
 			bank = 5,
 			depth = 2.6,
 			into = "lake",
-			shallows = { { x = 600, z = 264, r = 30, depth = 1.2 }, { x = 125, z = 172, r = 24, depth = 1.4 } },
+			shallows = {
+				{ x = 672, z = 265, r = 34, depth = 1 }, -- a ford along the Bears' Ravine's model (bear_ravine)
+				{ x = 600, z = 264, r = 30, depth = 1.2 },
+				{ x = 125, z = 172, r = 24, depth = 1.4 },
+			},
 		},
 		{
 			id = "forestBrook",

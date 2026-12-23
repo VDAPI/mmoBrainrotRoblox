@@ -66,7 +66,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_rabbitfields",
-		objectives = { { type = "kill", n = 4, monster = "rabbit", area = "meadows_rabbitfields" } },
+		objectives = { { type = "kill", n = 5, monster = "rabbit", area = "meadows_rabbitfields" } },
 		reward = { exp = 0, gold = 24, marks = 2 },
 	},
 	{
@@ -75,7 +75,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_rabbitfields",
-		objectives = { { type = "kill", n = 8, monster = "wolf", area = "meadows_rabbitfields" } },
+		objectives = { { type = "kill", n = 6, monster = "wolf", area = "meadows_rabbitfields" } },
 		reward = { exp = 0, gold = 28, marks = 2 },
 	},
 	{
@@ -120,7 +120,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_toadmire",
-		objectives = { { type = "kill", n = 8, monster = "swampToad", area = "meadows_toadmire" } },
+		objectives = { { type = "kill", n = 7, monster = "swampToad", area = "meadows_toadmire" } },
 		reward = { exp = 984, gold = 48, marks = 2 },
 	},
 	{
@@ -206,7 +206,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_bearridge",
-		objectives = { { type = "kill", n = 10, monster = "brownBear", area = "meadows_bearridge" } },
+		objectives = { { type = "kill", n = 12, monster = "brownBear", area = "meadows_bearridge" } },
 		reward = { exp = 4598, gold = 84, marks = 3 },
 	},
 	{
@@ -224,7 +224,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_bearridge",
-		objectives = { { type = "kill", n = 11, monster = "brownBear", area = "meadows_bearridge" } },
+		objectives = { { type = "kill", n = 12, monster = "brownBear", area = "meadows_bearridge" } },
 		reward = { exp = 5742, gold = 92, marks = 3 },
 	},
 	{
@@ -233,7 +233,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_bearridge",
-		objectives = { { type = "kill", n = 18, monster = "goblinScout", area = "meadows_bearridge" } },
+		objectives = { { type = "kill", n = 16, monster = "goblinScout", area = "meadows_bearridge" } },
 		reward = { exp = 6360, gold = 96, marks = 3 },
 	},
 	{

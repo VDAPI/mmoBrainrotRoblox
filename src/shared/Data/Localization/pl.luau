@@ -6305,7 +6305,7 @@ return {
 	["admin.companion.reset"] = "{name}: towarzysz wrócił do punktu startu.",
 	-- S101b: answers (Wit, Borys) and the page of side_den that remembers side_bears
 	["quest.side_venom.say.where"] = "Gdzie te ropuchy siedzą?",
-	["quest.side_venom.say.where.reply"] = "Na zachód od mojej chaty, przy wodzie. Zaznaczę ci, gdzie kumkają najgłośniej.",
+	["quest.side_venom.say.where.reply"] = "Po drugiej stronie stawu, na południowy wschód stąd. Zaznaczę ci, gdzie kumkają najgłośniej.",
 	["quest.side_venom.say.luck"] = "Podobno ropuchy przynoszą szczęście.",
 	["quest.side_venom.say.luck.reply"] = "Tym, które zostaną w bagnie. Tobie przyniosą wysypkę.",
 	["quest.side_venom.say.jagna"] = "Jagna wyzdrowieje?",

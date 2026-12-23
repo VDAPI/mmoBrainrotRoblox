@@ -528,3 +528,53 @@ chronione przed potworami Łąk. Dane `Data/FieldWatch`, reguły `Logic/FieldWat
   strażnicy nie są potworami (budżet S6 bez zmian).
 - Do zrobienia: wpis modelu wieży w `Data/WorldModels` po imporcie (wtedy wieża zastępcza znika sama); strażnicy na
   platformie widokowej, gdy model ją ma.
+
+## 15. Łąki: modele łowisk przygotowane przed oceną (2026-12-23)
+
+Modele podłączone na gałęzi `przygotowane/laki`, każdy osobnym commitem (`prepared = true` w `Data/WorldModels`, plik GLB
+w `art/zespol/swiat/<nazwa>/import/`). Póki pliku nie ma w grze, stoją budowle z generatora. Grunt pod modelami rysuje
+serwer po siatce trawy modelu (`Geo.relief`, `World/WorldModelWriter`), dokładnie pod nią. Po wycofaniu któregoś commita
+trzeba od nowa wygenerować dane zależne od miejsc (kontrakty, przybycia, zrzut wiki), jeśli test o to poprosi.
+
+<!-- prepared: wolf_den -->
+**Wilcze Legowisko** (`world_wolf_den_01`, Wilcze Wzgórza, (−365, 190), rot 0). Nowe miejsce `wolfTor`; szczyt pagórka
+ścięty do poziomu 14. Zastępuje norę `WolfDen_3`, ścieżka watahy `WolfTrail_3` prowadzi teraz od bramy legowiska.
+Samotne drzewo do wycia stoi tylko w modelu. Jedna z trzech watah łowiska mieszka na placu legowiska, liczba grup i
+wilków bez zmian. Na Skałę Wycia wchodzi się rampą. To nie to samo co Wilcza Jama w Mrocznym Borze (klif z jaskinią).
+
+<!-- prepared: bear_ravine -->
+**Niedźwiedzi Jar** (`world_bear_ravine_01`, (716, 300), rot 90, misa pod wodospadem). Zastępuje `Waterfall`, `FallsLedge`
+i `UpperFalls`; z plikiem modelu gra zasypuje górny strumień za klifami, bez pliku działa stary wodospad. Bez obiektów
+`jar_mrok` (za nim biegnie przejście do Jaskini Mchów), `jar_dno` i `jar_woda` (teren ma własne dno, staw i strumień).
+Punkt odrodzenia przeniesiony z (680, 322) na (590, 284), przed wejście do jaru. Strumień przy jarze jest do przejścia w
+bród. Grupa niedźwiedzi mieszka na dnie misy. Do sprawdzenia w grze: woda wodospadu w modelu jest nieruchoma; styk prawego
+ramienia z rampą od obozu myśliwego; skały czoła przejścia do jaskini przy łuku modelu.
+
+<!-- prepared: toad_mire -->
+**Ropuszy Mokradeł** (`world_toad_mire_01`, (−330, 636), rot 90, za Żabim Oczkiem). Nowe miejsce `toadHall`, własny staw na
+poziomie jeziora (do przejścia w bród), od punktu przybycia prowadzi sucha grobla. Jezioro, łowiska, Przystań Rybaka i jej
+wóz bez zmian (najbliżej 89 studów od jeziora). Ropuchy łowiska mają dom na wyspie. Wskazówka Wita w `side_venom` prowadzi
+teraz przed mokradeł (`meadows.toadHall`), bo tam stoją ropuchy; Król Ropuch z `side_toads` nadal wychodzi graczowi
+naprzeciw w dowolnym miejscu łowiska.
+
+<!-- prepared: crow_field -->
+**Krucze Pole** (`world_crow_field_01`, (6, −16), rot 100, na południe od spalonego młyna). Nowe miejsce `crowOak`,
+zastępuje `WitheredField_3`. Obiekt `krucze_wrony` pominięty (decyzja właściciela z 2026-11-01: bez ozdobnych wron). Rampą
+wchodzi się pod dąb, spiralną półką na strop baszty, drzwi baszty są otwarte. Stado wron łowiska mieszka na placu pod
+dębem zamiast krążyć po polu (dzięki temu udział dzików i bandytów, a z nim kontrakty, bez zmian). Młyn, jego kotwica i
+pozostałe pola bez zmian.
+
+<!-- prepared: old_oakwood -->
+**Dębowy Las** (`world_old_oakwood_01`, (−205, −560), rot 230, na kąpielisku dzików `wallow` w Starym Lesie). Zastępuje
+`BoarWallow`; nowa dróżka od leśnej ścieżki do bramy. Łuk w pniu Dziadka Dębu i nora są otwarte, całą podkowę skałek da
+się obejść górą, po hubach wskakuje się pod dziuplę sowy. Wataha dzików łowiska mieszka na polanie zamiast krążyć po
+lesie (kontrakty bez zmian). Sągi drwala z zadania leżą poza modelem. Do sprawdzenia w grze: skoki po hubach, wodospad
+modelu jest nieruchomy.
+
+<!-- prepared: rabbit_glade -->
+**Polana Królików** (`world_rabbit_glade_01`, (−625, 190), rot 0, na południe od Kupieckiego Traktu). Nowe miejsce
+`rabbitHill`, dróżka od traktu do bramy. Zastępuje `Warren_3`, `Warren_5` i `PastureBasket`. Ścieżką wchodzi się na szczyt
+Kopca, do wielkiej nory da się wejść. Pierwsza godzina bez zmian: przybycie (−672, 0), odrodzenie (−700, 30) i truchło
+`frost_carcass` stoją jak dotąd. Grupa królików mieszka na polanie; liczba grup i potworów łowiska ta sama, królików jest
+teraz mniej więcej tyle, ile wilków, dawniej było ich mniej (dwa kontrakty przeliczone: króliki 4 → 5, wilki 8 → 6). Do sprawdzenia w grze: stoki kopca
+(kolizja to kliny co 15 stopni), źródło w modelu jest nieruchome.

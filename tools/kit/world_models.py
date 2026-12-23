@@ -654,6 +654,19 @@ def write(name, spec, info):
                                                 sorted(spec.get('transparent', {}).items())]))
     lines.append('\tshadowless = %s,' % braces(['"%s"' % s for s in spec.get('shadowless', [])]))
     lines += geo_lines(info['collide'], info['lights'], spec.get('fx'), '\t')
+    relief = info.get('relief')
+    if relief:
+        lines.append('\trelief = {')
+        lines.append('\t\tx = %s,' % tm.num(relief['x']))
+        lines.append('\t\ty = %s,' % tm.num(relief['y']))
+        lines.append('\t\tstep = %s,' % tm.num(relief['step']))
+        lines.append('\t\tnx = %d,' % relief['nx'])
+        lines.append('\t\t-- stylua: ignore')
+        lines.append('\t\tz = {')
+        for row in relief['rows']:
+            lines.append('\t\t\t%s,' % ', '.join('false' if v is None else tm.num(v) for v in row))
+        lines.append('\t\t} :: { any },')
+        lines.append('\t},')
     spin = spec.get('spin')
     spins = [spin] if isinstance(spin, dict) else (spin or [])  # one turning group, or a list of them
     lines.append('\tspin = %s,' % (braces(['{ prefix = "%s", p = %s%s }' % (
@@ -1454,6 +1467,7 @@ def build_camp(name, spec):
         collide += walk_slabs(objs, opts)
     if spec.get('collide_fn'):
         collide += spec['collide_fn'](objs, spec)  # R09
+    relief = ground_relief(objs, spec['relief']) if spec.get('relief') else None
     prefix = spec['prefix']
     for ob in objs:
         ob.name = 'src_' + ob.name  # split_set reads "<prefix>_<piece>" names: any piece goes to one bucket
@@ -1485,7 +1499,7 @@ def build_camp(name, spec):
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
     write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide,
-                       'mesh_max': mesh_max})
+                       'mesh_max': mesh_max, 'relief': relief})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'mesh max', mesh_max, 'lights', len(lights), 'collide',
           len(collide), 'box', [round(v, 1) for v in lo], [round(v, 1) for v in hi])
 
@@ -4004,9 +4018,705 @@ for _name, _spec in R13.items():
         build_camp(_name, _spec)
 
 
-# 2026-12-23: the shortcuts' models and the mill village, wired before the owner's rating (docs/zespol/swiat/PLAN.md
-# "Przygotowane"): each between its own marks, one commit each, so any of them can be dropped alone.
+
+# ------------------------------------------------------------------------------------------------ prepared models
+# 2026-12-23: models wired before the owner rated them (Data/WorldModels `prepared`; docs/zespol/swiat/PRZYGOTOWANE.md),
+# each between its own marks, one commit each, so any of them can be dropped alone. Their GLB and import note wait in
+# art/zespol/swiat/<model>/import (--glb), not in do_importu, until accepted (tools/swiat/wydaj_przygotowane.py).
+# First the readings of the art's own meshes that serve them: the ground's relief (the terrain drawn along the model's
+# grass) and the solids of its rocks (every connected piece's own heights over a grid: arches and caves stay open).
 PREPARED = {}
+
+
+def ray_trees(objs, names, keep=None):
+    """A BVH of every connected piece of the objects named by `names` (prefixes): (tree, plan bounds, lowest, highest)."""
+    from mathutils.bvhtree import BVHTree
+    out = []
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in names):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
+        bm.faces.ensure_lookup_table()
+        left = set(range(len(bm.faces)))
+        while left:
+            first = left.pop()
+            stack, faces = [first], [first]
+            while stack:
+                for e in bm.faces[stack.pop()].edges:
+                    for f in e.link_faces:
+                        if f.index in left:
+                            left.remove(f.index)
+                            stack.append(f.index)
+                            faces.append(f.index)
+            index, verts, polys = {}, [], []
+            for i in faces:
+                poly = []
+                for v in bm.faces[i].verts:
+                    if v.index not in index:
+                        index[v.index] = len(verts)
+                        verts.append(v.co.copy())
+                    poly.append(index[v.index])
+                polys.append(poly)
+            xs, ys, zs = [v.x for v in verts], [v.y for v in verts], [v.z for v in verts]
+            piece = (BVHTree.FromPolygons(verts, polys), (min(xs), max(xs), min(ys), max(ys)), min(zs), max(zs))
+            if keep is None or keep(piece):
+                out.append(piece)
+        bm.free()
+    return out
+
+
+def top_at(trees, x, y, under=200.0):
+    """The highest face of the pieces over the plan point, at most `under`; None beside them."""
+    best = None
+    for tree, (x0, x1, y0, y1), _, _ in trees:
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            hit = tree.ray_cast(Vector((x, y, under)), Vector((0, 0, -1)))[0]
+            if hit is not None and (best is None or hit.z > best):
+                best = hit.z
+    return best
+
+
+def ground_relief(objs, opts):
+    """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
+    the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there."""
+    step = opts.get('step', 4.0)
+    trees = ray_trees(objs, opts['names'])
+    x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
+    x1 = math.floor(max(t[1][1] for t in trees) / step) * step
+    y0 = math.ceil(min(t[1][2] for t in trees) / step) * step
+    y1 = math.floor(max(t[1][3] for t in trees) / step) * step
+    nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
+    rows = []
+    for j in range(ny):
+        row = []
+        for i in range(nx):
+            x, y = x0 + i * step, y0 + j * step
+            z = top_at(trees, x, y)
+            if z is not None and z < opts.get('least', -9.0):
+                z = None
+            cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
+            row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
+        rows.append(row)
+    print('RELIEF', nx, 'x', ny)
+    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
+
+
+def solid_boxes(objs, opts):
+    """Boxes of the pieces `names` read over a grid of `step`: in every cell the heights each piece takes there (its
+    lowest and highest face on the line; a piece open below: from its foot), heights nearer than `fuse` (a body does not
+    fit between) joined; cells alike within `tol` merged into rectangles. `ground` (trees): only what stands `zmin` over
+    it, its foot a stud in it; `keep_out` (x, y, lo, hi): cells left open (a path, a passage); `foot`: every piece
+    under that height stands on the ground; `paths` ((points, half), ...): walked paths over the pieces (walk_path): what
+    lies under one ends 1.5 below it, nothing stands on it."""
+    step, tol = opts.get('step', 3.0), opts.get('tol', 1.5)
+    trees = ray_trees(objs, opts['names'], opts.get('piece'))
+    ground = opts.get('ground')
+    if not trees:
+        return []
+    i0 = math.floor(min(t[1][0] for t in trees) / step)
+    i1 = math.ceil(max(t[1][1] for t in trees) / step)
+    j0 = math.floor(min(t[1][2] for t in trees) / step)
+    j1 = math.ceil(max(t[1][3] for t in trees) / step)
+    subs = ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+    layers = {}  # layer -> {(i, j): (lo, hi)}
+    for j in range(j0, j1):
+        for i in range(i0, i1):
+            spans = []
+            for tree, (x0, x1, y0, y1), zlo, _ in trees:
+                if x1 < i * step or x0 > (i + 1) * step or y1 < j * step or y0 > (j + 1) * step:
+                    continue
+                los, his = [], []
+                for u, v in subs:
+                    x, y = (i + u) * step, (j + v) * step
+                    a = tree.ray_cast(Vector((x, y, 200.0)), Vector((0, 0, -1)))[0]
+                    if a is None:
+                        continue
+                    b = tree.ray_cast(Vector((x, y, -60.0)), Vector((0, 0, 1)))[0]
+                    his.append(a.z)
+                    los.append(b.z if a.z - b.z > 0.05 else zlo)
+                if len(his) >= 2:
+                    spans.append([sum(los) / len(los), sum(his) / len(his)])
+            if not spans:
+                continue
+            cx, cy = (i + 0.5) * step, (j + 0.5) * step
+            base = (top_at(ground, cx, cy) if ground else None) or 0.0
+            spans.sort()
+            joined = []
+            for lo, hi in spans:
+                if lo < base + opts.get('foot', 3.0):
+                    lo = base - 1.0
+                if joined and lo - joined[-1][1] < opts.get('fuse', 5.0):
+                    joined[-1][1] = max(joined[-1][1], hi)
+                else:
+                    joined.append([lo, hi])
+            n = 0
+            for lo, hi in joined:
+                keep = opts.get('keep_out')
+                for points, half in opts.get('paths', ()):
+                    near = near_path(points, half + step * 0.6)(cx, cy)
+                    if near and lo < near[1] + 6.0 and hi > near[1] - 1.5:
+                        if hi < near[1] + 2.5 or near[0] < half + 0.3:
+                            hi = near[1] - 1.5
+                if hi < base + opts.get('zmin', 1.2) or (keep and keep(cx, cy, lo, hi)):
+                    continue
+                layers.setdefault(n, {})[i, j] = (lo, min(hi, opts.get('top', 999.0)))
+                n += 1
+    out = []
+    for n in sorted(layers):
+        left = dict(layers[n])
+        for key in sorted(left, key=lambda k: (k[1], k[0])):
+            if key not in left:
+                continue
+            i, j = key
+            lo, hi = left[key]
+
+            def alike(q):
+                c = left.get(q)
+                return c is not None and abs(c[0] - lo) < tol and abs(c[1] - hi) < tol
+            w = 1
+            while alike((i + w, j)):
+                w += 1
+            h = 1
+            while all(alike((i + k, j + h)) for k in range(w)):
+                h += 1
+            cells = [left.pop((i + a, j + b)) for a in range(w) for b in range(h)]
+            out.append(box((i * step, (i + w) * step), (j * step, (j + h) * step),
+                           (round(sum(c[0] for c in cells) / len(cells), 1),
+                            round(sum(c[1] for c in cells) / len(cells), 1))))
+    return out
+
+
+def walk_path(points, half, thick=1.5, landing=None):
+    """A walked path (Blender (x, y, z) points) as ramps `thick` under its surface, `half` wide either side, with a round
+    landing at every inner point (`landing`, default `half`)."""
+    out = []
+    for a, b in zip(points, points[1:]):
+        lo, hi = (a, b) if a[2] <= b[2] else (b, a)
+        if hi[2] - lo[2] < 0.1:
+            out.append(seg_box(a, b, half, (round(hi[2] - thick, 2), round(hi[2], 2))))
+        else:
+            out.append(ramp_between(lo, hi, half, lo[2], hi[2], round(lo[2] - thick, 2)))
+    for p in points[1:-1]:
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), landing or half, (round(p[2] - thick, 2), round(p[2], 2))))
+    return out
+
+
+def rail_boxes(objs, names, least=3.0, half=0.35, to_ground=0.0):
+    """Fences: every long thin piece (a rail, a board: `least` studs or more along the ground) of the objects `names` as a
+    box along it, from the ground level `to_ground` up to its top, so nobody walks or crawls through."""
+    out = []
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in names):
+            continue
+        up = list(range(len(ob.data.vertices)))
+
+        def root(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+        at = {}
+        for v in ob.data.vertices:
+            key = tuple(round(c, 3) for c in v.co)
+            up[root(v.index)] = root(at.setdefault(key, v.index))
+        for e in ob.data.edges:
+            up[root(e.vertices[0])] = root(e.vertices[1])
+        parts = {}
+        for v in ob.data.vertices:
+            parts.setdefault(root(v.index), []).append(ob.matrix_world @ v.co)
+        for vs in parts.values():
+            a = max(vs, key=lambda q: (q.xy - vs[0].xy).length)
+            b = max(vs, key=lambda q: (q.xy - a.xy).length)
+            long = (a.xy - b.xy).length
+            if long < least:
+                continue
+            d = (b.xy - a.xy) / long
+            wide = max(abs((q.xy - a.xy).x * d.y - (q.xy - a.xy).y * d.x) for q in vs)
+            top = max(q.z for q in vs)
+            if wide < 1.2 and to_ground + 0.8 < top < to_ground + 9.0:
+                out.append(seg_box((round(a.x, 1), round(a.y, 1)), (round(b.x, 1), round(b.y, 1)), half,
+                                   (round(to_ground, 1), round(top, 1))))
+    return out
+
+
+def near_path(points, margin):
+    """(distance, height) of the nearest point of a path within `margin` of a plan point, else None."""
+    def f(x, y):
+        best = None
+        for a, b in zip(points, points[1:]):
+            d = seg_dist(x, y, a, b)
+            if d < margin and (best is None or d < best[0]):
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+                best = (d, a[2] + (b[2] - a[2]) * t)
+        return best
+    return f
+
+
+# prepared: wolf_den
+# Szepczące Łąki, the Wolves' Lair (meadows_wolfhills, 3-7): a tor of leaning fins on the southern knoll of the Wolf Hills,
+# three dens under tilted slabs, the Howling Rock reached by a natural ramp of rock beds, the spring and its pool, the lone
+# pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
+# plaza's bowl at the ground's level, the way in at -Y.
+WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 'slad': 'Ground', 'sloma2': 'Grass',
+             'wygon': 'Grass', 'oko': 'Neon'}
+
+
+def wolf_collision(objs, spec):
+    """The rocks as they stand (solid_boxes: the dens open under their slabs, their dark backs solid), the walk up the
+    ramp and out on the Howling Rock (wilcze-legowisko/build.py RAMP, LR, LT), the oaks' trunks, the fallen one."""
+    grass = ray_trees(objs, ['legowisko_murawa'])
+    up = [(50.0, -7.0, top_at(grass, 50.0, -7.0) + 0.1), (48.5, 9.0, 8.7), (38.5, 20.0, 14.5), (23.0, 23.0, 20.1),
+          (8.0, 21.5, 24.7), (4.0, 22.0, 24.9)]
+    rock = [(4.0, 22.0, 24.9), (-6.0, -0.5, 31.3)]
+    names = ['legowisko_turnia', 'legowisko_skrzydla', 'legowisko_nory', 'legowisko_rampa', 'legowisko_skala_wycia',
+             'legowisko_glazy']
+    out = solid_boxes(objs, {'names': names, 'step': 3.0, 'tol': 2.0, 'ground': grass, 'zmin': 1.8,
+                             'paths': ((up, 4.6), (rock, 4.6))})
+    out += walk_path(up, 4.3) + walk_path(rock, 4.4)
+    out.append(cyl((4.0, 22.0), 4.4, (23.2, 24.9)))
+    out.append(box((0.0, 9.0), (26.0, 30.0), (0.0, 20.0)))  # the cleft behind the ramp's top: a pit without a way out
+    for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -37.0, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0)):
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((x, y), 1.2, (round(z - 1.0, 1), round(z + h, 1))))
+    a, b = (31.5, -22.5), (41.5, -25.5)
+    za, zb = top_at(grass, *a), top_at(grass, *b)
+    out.append(seg_box(a, b, 1.0, (round(min(za, zb) - 0.5, 1), round(max(za, zb) + 1.6, 1))))
+    return out
+
+
+PREPARED['world_wolf_den_01'] = {
+    'art': 'wilcze-legowisko/v01.glb', 'source': 'swiat.wilcze-legowisko v01', 'prefix': 'legowisko',
+    'drop': ['world_wolf_den_01__ref'],
+    'mats': dict(R13_MATS, **WOLF_MATS),
+    'relief': {'names': ['legowisko_murawa'], 'least': -2.0},
+    'transparent': {'legowisko_woda': 0.2, 'legowisko_woda2': 0.35, 'legowisko_woda3': 0.3},
+    'shadowless': ['legowisko_woda', 'legowisko_woda2', 'legowisko_woda3', 'legowisko_oko', 'legowisko_slad'],
+    'collide_fn': wolf_collision,
+}
+
+
+# prepared: bear_ravine
+# Szepczące Łąki, the Bears' Ravine (meadows_bearridge, 16-20): grey cliffs in a horseshoe round the green bowl, the
+# waterfall, the bears' den under its overhang, the mossy arch over the Moss Cave's real mouth, the honey oak, clawed
+# trunks, the fallen spruce over the stream. The origin is the bowl's floor, the way in at -Y. Its own floor and water stay
+# out (the terrain has the bowl, the pond and the stream), and so does the black veil: the cave's passage runs on there.
+BEAR_MATS = {'drewno_j': 'WoodPlanks', 'huba': 'SmoothPlastic', 'jagoda': 'SmoothPlastic', 'jagoda2': 'SmoothPlastic',
+             'kora_s': 'Wood', 'liscie3': 'Grass', 'miod': 'Glass', 'miod2': 'Glass', 'plaster': 'SmoothPlastic',
+             'plaster2': 'SmoothPlastic', 'prochno': 'SmoothPlastic', 'woda_p': 'Glass', 'dno': 'Slate'}
+
+
+def bear_passage(x, y, lo, hi):
+    """The Moss Cave's passage (matecznik-niedzwiedzi/build.py CAVE: the mouth at (30, 29), 45 degrees into the rock, 20 x
+    19.5 clear) from before the arch to past the model's lining: no collision in it."""
+    s, d = (x - 30.0 - (y - 29.0)) * 0.7071, (x - 30.0 + y - 29.0) * 0.7071
+    return abs(s) < 11.5 and -14.0 < d < 32.0 and lo < 17.0
+
+
+def bear_collision(objs, spec):
+    """The cliffs, the den's rock and the arch as they stand (solid_boxes), the honey oak, the clawed trunks and the
+    floor's spruces as cylinders, the fallen spruce, the logs and the bigger boulders."""
+    out = solid_boxes(objs, {'names': ['jar_klif', 'jar_korona', 'jar_gawra', 'jar_jaskinia'], 'step': 3.0, 'tol': 3.0,
+                             'zmin': 1.5, 'keep_out': bear_passage})
+    out += solid_boxes(objs, {'names': ['jar_glazy'], 'step': 2.0, 'tol': 1.0, 'zmin': 1.4, 'keep_out': bear_passage})
+    out.append(box((42.0, 45.0), (-12.0, -9.0), (12.0, 22.0)))  # a slot between two ledges: a pit without a way out
+    out.append(cyl((35.5, -11.0), 4.4, (-1.0, 21.0)))
+    out += [cyl(p, 1.5, (-1.0, h)) for p, h in (((-23.5, -60.0), 9.9), ((31.0, -28.5), 9.3), ((18.5, 27.0), 8.1),
+                                                 ((-44.0, 9.5), 8.7))]
+    out += [cyl(p, 0.9, (-1.0, 9.0)) for p in ((-47.5, -42.0), (-48.0, -8.0), (40.0, 6.0), (41.0, -21.0))]
+    out.append(seg_box((-46.0, -30.5), (-19.8, -24.0), 1.1, (1.6, 3.8)))  # the fallen spruce over the stream
+    out.append(seg_box((24.8, -44.0), (34.6, -31.6), 1.0, (-0.5, 2.1)))
+    out.append(seg_box((-17.4, 28.8), (-11.4, 34.2), 0.9, (-0.5, 1.8)))
+    out += [cyl((14.0, 35.5), 1.7, (-0.5, 1.4)), cyl((-41.5, -50.5), 1.8, (-0.5, 1.6))]
+    return out
+
+
+PREPARED['world_bear_ravine_01'] = {
+    'art': 'matecznik-niedzwiedzi/v01.glb', 'source': 'swiat.matecznik-niedzwiedzi v01', 'prefix': 'jar',
+    'drop': ['world_bear_ravine_01__ref', 'jar_mrok', 'jar_dno', 'jar_woda'],
+    'mats': dict(R13_MATS, **BEAR_MATS),
+    'transparent': {'jar_woda': 0.35, 'jar_woda_p': 0.35, 'jar_woda_j': 0.4, 'jar_piana': 0.2, 'jar_miod': 0.1},
+    'shadowless': ['jar_woda', 'jar_woda_p', 'jar_woda_j', 'jar_piana', 'jar_miod', 'jar_miod2'],
+    'lights': [light((-1.0, 40.0, 8.0), 16, 0.8, '#FFE0B0', lamp=False),
+               light((0.0, 50.0, 7.0), 16, 0.8, '#FFE0B0', lamp=False),
+               light((31.0, -13.0, 8.5), 12, 0.8, '#FFC060', lamp=False)],
+    'collide_fn': bear_collision,
+}
+
+# prepared: toad_mire
+# Szepczące Łąki, the Toads' Mire (meadows_toadmire, 4-8): the horseshoe pond round the toads' trodden island, the hollow
+# stump with the Toad King's hall in it, its roots and the bracket steps up to its broken rim, the giant lily pads to jump
+# on, the crooked boardwalk, four willows, the giant toadstools at the way in, the toad catcher's punt. The origin is the
+# ground's level (the pond's water on -1, the lake's own), the way in at -Y.
+TOAD_MATS = {'belka': 'WoodPlanks', 'deska': 'WoodPlanks', 'deska2': 'WoodPlanks', 'drewno_w': 'Wood', 'drewno_w2': 'Wood',
+             'huba': 'SmoothPlastic', 'huba2': 'SmoothPlastic', 'kapelusz': 'SmoothPlastic', 'kapelusz2': 'SmoothPlastic',
+             'kora_c': 'Wood', 'krem': 'SmoothPlastic', 'kropka': 'SmoothPlastic', 'lisc_s': 'SmoothPlastic',
+             'lisc_w': 'SmoothPlastic', 'lisc_w2': 'SmoothPlastic', 'lisc_z': 'SmoothPlastic', 'platek_b': 'SmoothPlastic',
+             'platek_r': 'SmoothPlastic', 'skrzek': 'Glass', 'slom': 'Wood', 'srodek': 'SmoothPlastic', 'swiecik': 'Neon',
+             'swiecik2': 'Neon', 'swietlik': 'Neon', 'trzon': 'SmoothPlastic', 'wierzba': 'Wood', 'wierzba2': 'Wood',
+             'wit': 'Grass', 'wit2': 'Grass', 'wit3': 'Grass', 'wygon': 'Grass', 'dno': 'Ground'}
+# ropuszy-mokradel/build.py PADS and BRIDGE
+TOAD_PADS = [(-3.5, -3.6, 4.6), (4.2, 3.6, 4.2), (-6.2, 6.6, 5.6), (-17.0, 1.5, 5.0), (-28.5, 6.5, 6.0),
+             (-36.0, -8.5, 4.6), (-38.0, 17.0, 5.0), (-26.0, 24.0, 4.4), (-41.0, -23.5, 4.8), (14.2, -0.6, 3.8),
+             (31.0, -7.0, 5.2), (36.5, -27.0, 4.6), (37.0, 23.5, 5.4), (46.5, -17.0, 4.0), (27.0, 17.8, 4.0)]
+TOAD_BRIDGE = [(14.2, -19.0), (22.5, -14.0), (32.5, -18.5), (41.0, -10.5), (37.5, 1.0), (28.5, 4.5), (20.5, 6.6),
+               (10.2, 13.2)]
+
+
+def catmull_points(pts, step):
+    """The art's own curve through plan points (build.py catmull), a point every `step` studs or so."""
+    P = [Vector((p[0], p[1])) for p in pts]
+    E = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(E) - 2):
+        m = max(2, int((E[i + 1] - E[i]).length / step))
+        for k in range(m):
+            t = k / m
+            a, b, c, d = E[i - 1], E[i], E[i + 1], E[i + 2]
+            q = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            out.append((round(q.x, 2), round(q.y, 2)))
+    return out + [pts[-1]]
+
+
+def toad_collision(objs, spec):
+    """The hollow stump as it stands (its hall and doorway open), its roots, the ramp along the right-hand root's back and
+    the seven brackets as steps, the pads and the boardwalk as floors, the willows', the toadstools' and the rocks'
+    trunks, the punt, the king's seat."""
+    grass = ray_trees(objs, ['mokradel_murawa'])
+    root = [(31.4, 31.4, 0.3), (28.5, 30.9, 2.9), (25.0, 30.4, 4.8), (20.0, 30.4, 7.2), (16.6, 29.6, 9.0)]
+    out = solid_boxes(objs, {'names': ['mokradel_pien'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.6, 'foot': 4.0,
+                             'ground': grass})
+    out += solid_boxes(objs, {'names': ['mokradel_korzenie'], 'step': 2.0, 'tol': 1.5, 'zmin': 1.0, 'foot': 4.0,
+                              'ground': grass, 'paths': ((root, 1.3),)})
+    out += walk_path(root, 1.4)
+    for _, (x0, x1, y0, y1), lo, hi in ray_trees(objs, ['mokradel_huby']):
+        if hi - lo < 0.5 and min(x1 - x0, y1 - y0) > 4.5 and hi > 9.0:  # a bracket's cap (its rim and foot under it)
+            out.append(cyl((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)), round(min(x1 - x0, y1 - y0) / 2, 1),
+                           (round(hi - 0.9, 1), round(hi, 1))))
+    out += [cyl((x, y), round(r - 0.2, 1), (-1.0, -0.6)) for x, y, r in TOAD_PADS]
+    deck = ray_trees(objs, ['mokradel_kladka'])
+    line = catmull_points(TOAD_BRIDGE, 4.0)
+    tops = [[z for z in (top_at(deck, x + a, y + b, 2.4) for a in (-0.7, 0, 0.7) for b in (-0.7, 0, 0.7)) if z]
+            for x, y in line]
+    walk = [(p[0], p[1], round(sorted(t)[len(t) // 2], 2)) for p, t in zip(line, tops) if t]
+    out += walk_path(walk, 2.1, thick=0.6)
+    out += [cyl((x, y), r, (-2.5, h)) for x, y, r, h in ((-51.0, 9.0, 2.7, 12.0), (50.5, 8.5, 2.6, 12.0),
+                                                         (-47.5, -36.0, 2.2, 9.0), (31.0, 47.0, 2.6, 12.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in (
+        (-14.0, -50.5, 1.7, 14.0), (14.2, -49.0, 1.5, 11.0), (19.5, -53.0, 1.0, 5.0), (-20.5, -53.5, 1.0, 5.0),
+        (-13.0, 53.0, 1.0, 8.0), (55.0, -31.0, 1.2, 5.5), (-57.0, -12.0, 1.0, 5.5), (47.5, 30.5, 1.3, 7.0))]
+    out += solid_boxes(objs, {'names': ['mokradel_glazy'], 'step': 3.0, 'tol': 2.5, 'zmin': 1.6, 'ground': grass})
+    out.append(seg_box((-30.3, -17.9), (-23.4, -7.8), 1.9, (-2.0, 0.3)))
+    out += [box((-1.8, 6.4), (33.2, 37.2), (0.0, 2.8)), box((-1.8, 6.4), (35.6, 38.0), (2.8, 6.0))]
+    return out
+
+
+PREPARED['world_toad_mire_01'] = {
+    'art': 'ropuszy-mokradel/v01.glb', 'source': 'swiat.ropuszy-mokradel v01', 'prefix': 'mokradel',
+    'drop': ['world_toad_mire_01__ref'],
+    'mats': dict(R13_MATS, **TOAD_MATS),
+    'relief': {'names': ['mokradel_murawa'], 'least': -2.9},
+    'transparent': {'mokradel_woda': 0.3, 'mokradel_woda2': 0.35, 'mokradel_skrzek': 0.35},
+    'shadowless': ['mokradel_woda', 'mokradel_woda2', 'mokradel_skrzek', 'mokradel_swiecik', 'mokradel_swiecik2',
+                   'mokradel_ogien', 'mokradel_swietlik'],
+    'lights': [lamp(p, 18, 1.2) for p in ((15.9, -22.8, 7.6), (39.4, -15.1, 8.7), (26.6, 8.9, 8.3), (-30.0, -17.4, 5.6))] + [
+        light((2.0, 32.0, 5.5), 16, 1.0, '#8FF0C4', lamp=False)],
+    'collide_fn': toad_collision,
+}
+
+# prepared: crow_field
+# Szepczące Łąki, the Crows' Field (meadows_crowfield, 8-12): the gone-wild grain and its leaning fences, the giant dead
+# oak on its rock with the ramp up to it, the nests full of stolen shiny things, the ruined round tower with the shelf
+# winding once round it up to its floor, the crags behind, five slouching scarecrows, the cart, the gate of two stone
+# posts. The origin is the ground's level, the way in at -Y. The nine still crows stay out (owner 2026-11-01: no
+# decorative crows on the Crow Field).
+CROW_MATS = {'belka': 'WoodPlanks', 'darn': 'Grass', 'darn2': 'Grass', 'deska': 'WoodPlanks', 'deska2': 'WoodPlanks',
+             'kapelusz2': 'Fabric', 'klos': 'Grass', 'kora3': 'Wood', 'mur': 'Cobblestone', 'mur2': 'Cobblestone',
+             'mur3': 'Cobblestone', 'p_granat': 'Fabric', 'p_latka': 'Fabric', 'p_latka2': 'Fabric', 'p_mech': 'Fabric',
+             'p_szary': 'Fabric', 'p_wino': 'Fabric', 'patyk': 'Wood', 'patyk2': 'Wood', 'patyk3': 'Wood',
+             'slad': 'Ground', 'szew': 'Fabric', 'zboze': 'Grass', 'zboze2': 'Grass', 'ziemia3': 'Ground',
+             'klejnot': 'Glass', 'klejnot2': 'Glass', 'gont2': 'RoofShingles', 'dziupla': 'Wood'}
+
+
+def crow_collision(objs, spec):
+    """The oak's rock with its ramp, the oak's trunk and roots, the tower's wall, floor and winding shelf, the crags, the
+    scarecrows, the gate's posts, the cart, the plough, the rubble and the fences."""
+    ramp = [(-14.4, 18.4, 0.2), (-10.0, 16.0, 1.3), (-5.5, 14.2, 2.6), (4.2, 13.7, 5.2), (12.2, 17.2, 7.9),
+            (16.9, 23.4, 10.5), (17.4, 30.0, 12.9), (14.9, 35.5, 14.1)]
+    tx, ty = -42.0, 15.0
+    shelf = []
+    for k in range(25):
+        a = math.radians(-105.0 - 15.0 * k)
+        shelf.append((round(tx + 11.0 * math.cos(a), 2), round(ty + 11.0 * math.sin(a), 2), round(17.0 * k / 24, 2)))
+    inside = [shelf[-1], (-44.2, 9.0, 17.0)]
+
+    def door(x, y, lo, hi):  # the doorway towards the plaza, 4 wide, 8 high
+        a = math.radians(-20.0)
+        far, side = (x - tx) * math.cos(a) + (y - ty) * math.sin(a), (y - ty) * math.cos(a) - (x - tx) * math.sin(a)
+        return 5.0 < far < 13.0 and abs(side) < 2.7 and lo < 7.0
+    out = solid_boxes(objs, {'names': ['krucze_skala_dab'], 'step': 2.0, 'tol': 1.2, 'zmin': 1.2, 'foot': 6.0,
+                             'paths': ((ramp, 2.3),)})
+    out += walk_path(ramp, 2.4)
+    out += solid_boxes(objs, {'names': ['krucze_dab_pien'], 'step': 2.0, 'tol': 2.5, 'zmin': 1.5, 'top': 40.0,
+                              'paths': ((ramp, 2.3),)})
+    out += solid_boxes(objs, {'names': ['krucze_wieza_mur'], 'step': 1.5, 'tol': 2.5, 'zmin': 1.2, 'foot': 4.0,
+                              'fuse': 2.0, 'keep_out': door, 'paths': ((shelf[2:], 1.7), (inside, 1.7))})
+    out += walk_path(shelf, 1.9, thick=1.0) + walk_path(inside, 1.7, thick=1.0)
+    out.append(cyl((tx, ty), 7.8, (16.0, 17.0)))
+    out += solid_boxes(objs, {'names': ['krucze_skalki'], 'step': 3.0, 'tol': 3.0, 'zmin': 1.5})
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((-17.5, -40.5, 2.9, 13.0), (18.0, -41.0, 2.7, 11.0),
+                                                         (41.0, -24.0, 3.6, 17.0), (-41.0, -21.5, 3.1, 14.0),
+                                                         (36.0, 12.0, 2.6, 11.0))]
+    out += [cyl((x, -48.5), 2.1, (-0.5, 12.0)) for x in (-10.2, 10.2)]
+    out.append(seg_box((24.0, -1.6), (32.0, -5.9), 2.9, (-0.5, 5.3)))
+    out.append(seg_box((-28.8, -16.2), (-20.2, -22.4), 1.2, (-0.5, 2.0)))
+    out.append(box((-30.5, -25.9), (3.9, 7.2), (-0.5, 5.0)))
+    out += solid_boxes(objs, {'names': ['krucze_wieza_gruz'], 'step': 2.0, 'tol': 1.0, 'zmin': 1.0, 'top': 2.0,
+                              'keep_out': lambda x, y, lo, hi: -31.0 < x < -25.0 or math.hypot(x - tx, y - ty) < 13.2})
+    out += rail_boxes(objs, ['krucze_ploty'])
+    return out
+
+
+PREPARED['world_crow_field_01'] = {
+    'art': 'krucze-pole/v01.glb', 'source': 'swiat.krucze-pole v01', 'prefix': 'krucze',
+    'drop': ['world_crow_field_01__ref', 'krucze_wrony'],
+    'mats': dict(R13_MATS, **CROW_MATS),
+    'shadowless': ['krucze_ogien', 'krucze_slad'],
+    'lights': [light(p, 16, 1.2, '#FFA352') for p in ((-10.2, -48.5, 11.9), (10.2, -48.5, 12.0), (-31.0, 16.6, 3.0),
+                                                      (-45.2, 11.4, 19.9))],
+    'collide_fn': crow_collision,
+}
+
+# prepared: old_oakwood
+# Szepczące Łąki, the Old Oakwood (meadows_oldforest, 6-11): the Grandfather Oak with the arch through its trunk and the
+# brackets up its flank to the owl's hole, the horseshoe of seven mossy knolls walked all along their tops (roots, earth
+# ridges, a log over the outflow), the boars' wallow with its brook, their den under the torn-up root plate, the
+# forester's forgotten woodpile. The origin is the glade's level, the way in at -Y.
+DAB_MATS = {'drewno_j': 'WoodPlanks', 'dziupla': 'Wood', 'prochno': 'Wood', 'kora_j': 'Wood', 'kora_z': 'Wood',
+            'korzen2': 'Wood', 'dzwonek': 'SmoothPlastic', 'dzwonek2': 'SmoothPlastic', 'huba': 'SmoothPlastic',
+            'huba2': 'SmoothPlastic', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'zloty': 'Grass', 'zloty2': 'Grass',
+            'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'zoladz2': 'SmoothPlastic', 'sciolka': 'Ground',
+            'sciolka2': 'Ground', 'woda_b': 'Glass'}
+# debowy-las/build.py WAYS: the walked roots, earth ridges (the terrain's own) and logs: half width, points
+DAB_ROOTS = [(2.4, [(-14, -47.8, -0.8), (-17, -47, 0.3), (-26, -45, 4.0), (-33, -42, 7.2), (-41, -38, 9.4)]),
+             (2.5, [(-49, 15, 17.4), (-46, 24, 20.8), (-41, 33, 23.6), (-35, 41, 25.4)]),
+             (2.5, [(-26, 47, 25.4), (-17, 51, 28.6), (-8, 53, 30.6), (2, 53, 31.4)]),
+             (2.5, [(13, 52, 31.4), (22, 49, 28.0), (30, 45, 23.6), (38, 41, 20.4)]),
+             (2.2, [(57, 4.2, 11.5), (54.2, -34.6, 11.5)]),
+             (2.1, [(48.4, -40.5, 12.3), (46, -41, 11.3), (20, -47, 0.4)])]
+DAB_EARTH = [(3.4, [(-49, -29, 9.0), (-54, -14, 13.0), (-53, 2, 17.0)]),
+             (3.4, [(49, 32, 20.0), (56, 20, 15.0), (57, 7, 11.0)])]
+
+
+def dab_open(x, y, lo, hi):
+    """The arch through the Grandfather Oak and the den's hollow with its mouth (its curtain of rootlets let through)."""
+    c, s = math.cos(-0.35), math.sin(-0.35)
+    u, v = (x + 34.0) * c + (y + 11.0) * s, (y + 11.0) * c - (x + 34.0) * s
+    return lo < 5.0 and (abs(x + 2.0) < 4.6 and 2.0 < y < 40.0 or abs(v) < 3.6 and -7.0 < u < 9.0)
+
+
+def dab_collision(objs, spec):
+    """The knolls' cliffs, the great trunk with its roots and the den as they stand (solid_boxes: arch and hollow open),
+    the walked roots and logs, the climb up the right-hand root and the nine brackets, the trunks, the woodpile."""
+    grass = ray_trees(objs, ['dab_grunt_p', 'dab_grunt_t'])
+    climb = [(23.0, 27.0, 0.4), (20.0, 25.0, 3.2), (17.0, 23.6, 4.3), (14.0, 21.8, 5.9), (11.6, 20.6, 7.4)]
+    paths = tuple((p, h) for h, p in DAB_ROOTS + DAB_EARTH)
+    out = solid_boxes(objs, {'names': ['dab_klify_l', 'dab_klify_p', 'dab_klify_t'], 'step': 3.0, 'tol': 3.0, 'zmin': 1.6,
+                             'foot': 6.0, 'ground': grass, 'paths': paths})
+    out += solid_boxes(objs, {'names': ['dab_glazy'], 'step': 2.0, 'tol': 1.0, 'zmin': 1.2, 'ground': grass, 'paths': paths})
+    out += solid_boxes(objs, {'names': ['dab_dziadek'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.5, 'foot': 4.0, 'ground': grass,
+                              'keep_out': dab_open})
+    out += solid_boxes(objs, {'names': ['dab_korzenie'], 'step': 2.0, 'tol': 1.5, 'zmin': 1.2, 'foot': 4.0, 'ground': grass,
+                              'keep_out': dab_open, 'paths': ((climb, 1.6),)})
+    out += solid_boxes(objs, {'names': ['dab_nora'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.5, 'foot': 3.0, 'ground': grass,
+                              'keep_out': dab_open})
+    for half, points in DAB_ROOTS + DAB_EARTH:
+        out += walk_path(points, half)
+    out += walk_path(climb, 1.6)
+    # the knolls' flat tops (KN: a terrain voxel rounds their edges off)
+    out += [cyl((x, y), r, (h - 3.0, h)) for x, y, r, h in (
+        (-47, -37, 9.3, 9.0), (-51, 9, 9.8, 17.0), (-33, 46, 9.8, 25.0), (7, 53, 9.3, 31.0), (43, 39, 10.3, 20.0),
+        (52, -40, 9.3, 11.0), (57, 5, 5.3, 11.0))]
+    for _, (x0, x1, y0, y1), lo, hi in ray_trees(objs, ['dab_huby']):
+        if max(x1 - x0, y1 - y0) > 3.7 and hi - lo > 0.5:  # the nine big brackets (their light rims are flat)
+            out.append(cyl((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)), round(min(x1 - x0, y1 - y0) / 2 + 0.2, 1),
+                           (round(hi - 0.9, 1), round(hi, 1))))
+    out += [cyl((x, y), 2.3, (z - 1.0, z + h)) for x, y, z, h in (
+        (-51.7, -40.7, 9.0, 16.0), (-56.6, 11.2, 17.0, 17.0), (-36.4, 51.6, 25.0, 16.0), (8.4, 58.9, 31.0, 16.0),
+        (49.1, 44.5, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.0, -36.0, 1.6, 8.7), (-18.5, -37.5, 1.5, 6.9),
+                                                         (24.0, 12.0, 1.6, 7.8), (-22.0, -1.5, 1.4, 6.0))]
+    out += solid_boxes(objs, {'names': ['dab_drwal'], 'step': 1.5, 'tol': 1.0, 'zmin': 1.2, 'ground': grass})
+    # clefts between the cliff blocks nobody would climb out of
+    out += [box(x, y, (z - 12.0, z)) for x, y, z in (
+        ((29.0, 33.0), (46.4, 51.0), 19.0), ((-14.6, -11.4), (45.5, 48.6), 13.0), ((-21.6, -17.6), (53.6, 57.6), 14.0),
+        ((-42.5, -40.4), (33.6, 38.4), 22.6), ((-12.6, -9.6), (41.6, 45.0), 9.5),
+        ((30.4, 33.8), (33.2, 35.8), 17.6), ((15.4, 18.6), (54.4, 57.0), 28.0))]
+    # the den's trunk running back on to the second oak's knoll
+    c, s = math.cos(-0.35), math.sin(-0.35)
+    out += walk_path([(-34 - 2 * c, -11 - 2 * s, 11.4), (-33 - 23 * c, -10 - 23 * s, 13.2)], 2.3, thick=3.0)
+    return out
+
+
+PREPARED['world_old_oakwood_01'] = {
+    'art': 'debowy-las/v01.glb', 'source': 'swiat.debowy-las v01', 'prefix': 'dab',
+    'drop': ['world_old_oakwood_01__ref'],
+    'mats': dict(R13_MATS, **DAB_MATS),
+    'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4},
+    'transparent': {'dab_woda': 0.25, 'dab_woda_b': 0.1, 'dab_piana': 0.2},
+    'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien'],
+    'lights': [light((17.2, -59.6, 1.7), 16, 1.2, '#FF9E4D')],
+    'collide_fn': dab_collision,
+}
+
+# prepared: rabbit_glade
+# Szepczące Łąki, the Rabbits' Glade (meadows_rabbitfields, 1-4, the game's first hunting ground): the burrow hill with its
+# path winding twice round it up to the cherry on the crest, the great burrow at its foot open to walk in, the plundered
+# garden with the gaps in its fence, the spring and its brook with stepping stones, the forgotten picnic, three lesser
+# mounds, birches. The origin is the glade's level, the way in at -Y. The lesser mounds are the terrain's (Geo.relief),
+# the hill is the collision's.
+KROLIK_MATS = {'brzoza2': 'Wood', 'chaber': 'SmoothPlastic', 'jaskier': 'SmoothPlastic', 'platek': 'SmoothPlastic',
+               'srodek': 'SmoothPlastic', 'kon_k': 'SmoothPlastic', 'kon_k2': 'SmoothPlastic', 'drewno_j': 'WoodPlanks',
+               'gleb': 'Ground', 'grzadka': 'Ground', 'nora': 'Ground', 'nora2': 'Ground', 'gliniany': 'SmoothPlastic',
+               'kapusta3': 'SmoothPlastic', 'marchew2': 'SmoothPlastic', 'nac2': 'Grass', 'koc_k': 'Fabric',
+               'koc_n': 'Fabric', 'korzen2': 'Wood', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'trawa_j': 'Grass',
+               'plot': 'WoodPlanks', 'plot2': 'WoodPlanks'}
+# polana-krolikow/build.py: the hill's middle, its path (HX, HY, SY, A0, RHO0, PITCH, HW, TURN), the great burrow's rings
+# (depth, half width, height)
+KROLIK_RINGS = [(-1.0, 6.1, 11.2), (2.5, 5.7, 10.4), (6.5, 7.6, 11.6), (12.0, 8.6, 12.2), (17.0, 7.2, 10.2),
+                (20.5, 3.6, 5.6)]
+KROLIK_STONES = [(22.5, -9.0, 2.6), (26.0, -11.0, 1.5), (-19.0, -7.5, 2.2), (-49.0, -9.0, 2.4), (-59.0, -30.5, 2.8),
+                 (62.0, 2.0, 2.2), (44.0, 12.0, 2.7), (47.5, 9.5, 1.5), (-12.0, -61.0, 2.0), (12.5, -60.5, 1.6),
+                 (30.0, 58.0, 2.6), (-37.0, 58.0, 2.2), (62.5, 27.0, 1.9), (-61.0, 28.0, 2.4), (24.0, -58.0, 2.1),
+                 (-20.5, -10.5, 1.2)]
+
+
+def krolik_hill(phi, rho):
+    """The plan point `rho` from the hill's middle, `phi` degrees along the winding path."""
+    a = math.radians(phi - 62.0)
+    k = rho * (1 + 0.028 * math.sin(3 * a + 0.5) + 0.02 * math.sin(5 * a + 2))
+    return -2.0 + k * math.cos(a), 26.0 + k * 0.85 * math.sin(a)
+
+
+def krolik_bank(kind, phi, run):
+    """A point of a bank between the path's turns (build.py bank): kind 0 the meadow up to the path (phi 0..360), 1 the
+    path up to its next turn (0..360), 2 the path up to the crest (360..720); `run` 0 its foot, 1 its head."""
+    u = phi / 360.0
+
+    def rho(p, side):
+        return 39.0 - 13.6 * p / 360.0 + 2.9 * side
+    if kind == 0:
+        lo, hi = (rho(0, 1) - 5.8 * u, 0.0), (rho(phi, 1), 21.0 * u)
+    elif kind == 1:
+        lo, hi = (rho(phi, -1), 21.0 * u), (rho(phi + 360, 1), 21.0 * (u + 1))
+    else:
+        lo, hi = (rho(phi, -1), 21.0 * u), (rho(720, 1) - 5.8 * (u - 1), 42.0)
+    rise = {0.0: 0.0, 0.36: 0.66, 1.0: 1.0}[run]
+    x, y = krolik_hill(phi, lo[0] + (hi[0] - lo[0]) * run)
+    return x, y, lo[1] + (hi[1] - lo[1]) * rise
+
+
+def krolik_collision(objs, spec):
+    """The winding path as ramps, the banks between its turns as two wedges every 15 degrees (their cushions' profile), the
+    crest, the great burrow's walls and vault (the burrow open), the fence with its gaps, the garden's beds, carrots and
+    cabbages, the stepping stones, the boulders, the trunks, the carrots' store."""
+    grass = ray_trees(objs, ['krolik_grunt_p', 'krolik_grunt_t'])
+    path = []
+    for k in range(49):
+        x, y = krolik_hill(15.0 * k, 39.0 - 13.6 * 15.0 * k / 360)
+        path.append((round(x, 2), round(y, 2), round(21.0 * 15.0 * k / 360 - (0.15 if 0 < k < 48 else 0.0), 2)))
+
+    def under(phi):
+        """How far down the hill is solid at `phi`: to the ground, over the great burrow only to its vault."""
+        return 17.0 if 308.0 < phi % 360 < 360.0 and phi > 308.0 else -1.0
+    out = []
+    for k, (a, b) in enumerate(zip(path, path[1:])):
+        out.append(ramp_between(a, b, 3.4, a[2], b[2], under(15.0 * k + 7.5)))
+        out.append(cyl(b[:2], 3.4, (max(under(15.0 * k + 15.0), under(15.0 * k + 7.5)), b[2])))
+    out += [cyl((-2.0, 26.0), 7.6, (39.0, 43.0)), cyl((-1.7, 27.3), 2.3, (42.0, 53.0))]
+    for kind, first in ((0, 0), (1, 0), (2, 360)):
+        for k in range(24):
+            phi = first + 15.0 * k + 7.5
+            if kind == 0 and 318.0 < phi < 352.0:
+                continue  # the great burrow's mouth
+            p = [krolik_bank(kind, phi, run) for run in (0.0, 0.36, 1.0)]
+            for a, b in ((p[0], p[1]), (p[1], p[2])):
+                if b[2] - a[2] < 0.3 or p[2][2] - p[0][2] < 1.0:
+                    continue
+                half = round(math.hypot(a[0] + 2.0, (a[1] - 26.0) / 0.85) * math.tan(math.radians(7.5)) * 1.06 + 0.6, 2)
+                out.append(ramp_between(a, b, half, round(a[2], 2), round(b[2], 2), under(phi) if kind else -1.0))
+    # the great burrow: its middle line runs from its mouth's foot straight at the hill's middle
+    mx, my = krolik_hill(335, 41.9 - 5.8 * 335 / 360)
+    ix, iy = krolik_bank(0, 335, 1.0)[:2]
+    n = math.hypot(ix - mx, iy - my)
+    ix, iy = (ix - mx) / n, (iy - my) / n
+
+    def inside(d, s):
+        return round(mx + ix * d - iy * s, 2), round(my + iy * d + ix * s, 2)
+    for (d0, w0, h0), (d1, w1, h1) in zip(KROLIK_RINGS, KROLIK_RINGS[1:]):
+        for side in (-1, 1):
+            out.append(seg_box(inside(d0, side * (w0 + 0.9)), inside(d1, side * (w1 + 0.9)), 1.0, (-1.0, 12.0)))
+        if d1 < 3.0:
+            continue
+        # the vault: across the burrow, so it ends over its mouth
+        roof, half, mid = max(w0, w1) + 1.8, (d1 - d0) / 2, (d1 + d0) / 2
+        a, b = inside(mid, half - roof), inside(mid, roof - half)
+        out.append(seg_box(a, b, round(half, 2), (round(max(h0, h1), 1), 17.0)))
+    for side in (-1, 1):  # the mouth's cheeks, up to the banks beside it
+        out.append(seg_box(inside(4.0, side * 8.6), inside(4.0, side * 10.4), 1.8, (-1.0, 11.0)))
+    out.append(seg_box(inside(21.4, -4.5), inside(21.4, 4.5), 1.0, (-1.0, 12.0)))
+    out += [box((-20.0, 16.0), (15.0, 37.0), (-1.0, 19.0)), box((-13.0, 12.0), (16.5, 35.5), (19.0, 39.0))]  # its heart
+    for k in range(24):  # the crest out to its rim, which runs in from the path's outer edge to its inner one
+        x, y, _ = krolik_bank(2, 367.5 + 15.0 * k, 1.0)
+        far = math.hypot(x + 2.0, y - 26.0)
+        fx, fy = (x + 2.0) / far, (y - 26.0) / far
+        half = round(far * math.tan(math.radians(7.5)) + 0.5, 2)
+        out.append(seg_box((-2.0 + fx * half, 26.0 + fy * half), (x - fx * half, y - fy * half), half, (38.0, 42.0)))
+    # the lesser mounds' round tops (a terrain voxel cuts them off): discs just under their grass
+    for x, y, r in ((-54.0, 4.0, 11.5), (50.0, 38.0, 14.0), (-49.0, 46.0, 14.0), (-26.0, -54.0, 8.5)):
+        n = round(r)
+        tops = {(i, j): top_at(grass, x + i, y + j) or 0.0 for i in range(-n, n + 1) for j in range(-n, n + 1)}
+        high = max(tops.values())
+        for less in (0.3, 1.2, 2.4, 4.0):
+            level = high - less
+            on = [p for p, z in tops.items() if z >= level]
+            cx, cy = sum(p[0] for p in on) / len(on), sum(p[1] for p in on) / len(on)
+            rim = min(math.hypot(p[0] - cx, p[1] - cy) for p, z in tops.items() if z < level) - 0.4
+            if rim > 1.0:
+                out.append(cyl((round(x + cx, 1), round(y + cy, 1)), round(rim, 1),
+                               (round(level - 2.0, 1), round(level, 1))))
+    out += rail_boxes(objs, ['krolik_plotek'])
+    out += solid_boxes(objs, {'names': ['krolik_warzywnik'], 'step': 1.5, 'tol': 0.5, 'zmin': 0.5})
+    out += solid_boxes(objs, {'names': ['krolik_kapusty', 'krolik_marchewki'], 'step': 1.5, 'tol': 2.0, 'zmin': 1.6,
+                              'fuse': 1.0, 'top': 6.0, 'keep_out': lambda x, y, lo, hi: lo > 2.0})
+    out += solid_boxes(objs, {'names': ['krolik_spizarnia'], 'step': 1.5, 'tol': 1.5, 'zmin': 1.3,
+                              'keep_out': lambda x, y, lo, hi: lo > 2.0})
+    out += [cyl((x, y), r, (-1.9, 0.35)) for x, y, r in ((-26.6, -21.2, 1.5), (-29.6, -20.6, 1.6), (-32.8, -21.2, 1.6),
+                                                       (-36.0, -20.8, 1.5))]
+    for x, y, r in KROLIK_STONES:
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((x, y), round(r * 0.95, 1), (round(z - 1.0, 1), round(z + r * 1.15, 1))))
+    for x, y, h in ((-61.0, -9.0, 9.0), (-57.0, 10.0, 10.0), (-49.0, 53.0, 9.0), (-57.5, 45.0, 8.0), (55.0, 44.0, 10.0),
+                    (49.5, 48.0, 8.0), (-41.0, -57.5, 8.0)):
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((x, y), 0.9, (round(z - 1.0, 1), round(z + h, 1))))
+    return out
+
+
+PREPARED['world_rabbit_glade_01'] = {
+    'art': 'polana-krolikow/v01.glb', 'source': 'swiat.polana-krolikow v01', 'prefix': 'krolik',
+    'drop': ['world_rabbit_glade_01__ref'],
+    'mats': dict(R13_MATS, **KROLIK_MATS),
+    'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0},
+    'transparent': {'krolik_woda': 0.3, 'krolik_piana': 0.2},
+    'shadowless': ['krolik_woda', 'krolik_piana', 'krolik_ogien', 'krolik_platki'],
+    'lights': [light((5.5, 1.5, 1.6), 18, 1.4, '#FFAD5C')],
+    'collide_fn': krolik_collision,
+}
+
 
 # prepared: wiszacy-most
 def bridge_collision(objs, spec):

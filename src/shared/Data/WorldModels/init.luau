@@ -132,6 +132,7 @@ export type Fishing = Types.Fishing
 export type Piece = Types.Piece
 export type Fx = Types.Fx
 export type Spin = Types.Spin
+export type Relief = Types.Relief
 export type SetPiece = Types.SetPiece
 
 local GEO: { [string]: Geo } = {
@@ -174,6 +175,18 @@ local GEO: { [string]: Geo } = {
 	world_cave_cliff_01 = require("@self/Models/world_cave_cliff_01") :: any,
 	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
 	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
+	-- prepared: wolf_den
+	world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any,
+	-- prepared: bear_ravine
+	world_bear_ravine_01 = require("@self/Models/world_bear_ravine_01") :: any,
+	-- prepared: toad_mire
+	world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any,
+	-- prepared: crow_field
+	world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any,
+	-- prepared: old_oakwood
+	world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any,
+	-- prepared: rabbit_glade
+	world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1371,6 +1384,184 @@ table.insert(PLACEMENTS, {
 	walk = 8,
 })
 -- (end stara-sztolnia)
+
+-- Prepared, not rated by the owner yet (`prepared`): one block per model, each its own commit.
+
+-- prepared: wolf_den
+-- The Wolves' Lair on the southern knoll of the Wolf Hills (site wolfTor), the bowl's gate north towards the merchant
+-- road. Not the Wolf Den of the Gloomwood (cave_cliff): that one is a hideout's mouth. The generator's den 3 and the
+-- trail through it give way (Logic/MeadowsGen).
+table.insert(PLACEMENTS, {
+	id = "wolf_den",
+	model = "world_wolf_den_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -365, z = 190 },
+	rot = 0,
+	ground = { samples = { { 0, -20 }, { 0, -45 }, { -45, -20 }, { 45, -20 }, { 0, 30 } }, sink = 0 },
+	-- just under the edge of the lair's grass (inside it the ground follows the grass: Geo.relief)
+	pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = -0.4, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "WolfDen_3" },
+	sites = { "wolfTor" },
+	camp = {
+		area = "meadows_wolfhills",
+		kind = "wolf",
+		plaza = { { 0, -20, 16 } },
+		gate = { 0, -49 },
+		door = { 0, -66 },
+	},
+})
+
+-- prepared: bear_ravine
+-- The Bears' Ravine in the bowl under the plateau (site waterfall), the merchant road's end through its way in to the
+-- Moss Cave's mouth (Data/Areas caves meadows_cave), which its mossy arch frames. Stands for the generated waterfall;
+-- the upper brook ends in the ground behind the cliffs (the model's fall springs from its own crown).
+table.insert(PLACEMENTS, {
+	id = "bear_ravine",
+	model = "world_bear_ravine_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = 716, z = 300 },
+	rot = 90, -- the way in west, along the ravine
+	ground = { samples = { { 4, -12 }, { 5, -40 }, { 20, -4 }, { 2, 28 } }, sink = 0 },
+	-- the upper brook's bed level with the plateau
+	pads = {
+		{ x = -74, y = 82.5, rIn = 8, rOut = 9, h = 22, material = "Grass" },
+		{ x = -68, y = 74, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -62, y = 64, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -55, y = 56, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -48, y = 48, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -40, y = 38, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+	},
+	-- the terrain's wall cut back to the model's cliffs: the left side, the corner behind the pond, the den
+	holes = {
+		{ x = -49, y = -14, rx = 8, ry = 46, depth = 0.1, rect = true },
+		{ x = -38, y = 32, rx = 13, ry = 12, depth = 0.1, rect = true },
+		{ x = -1, y = 48, rx = 14, ry = 12, depth = 0.1, rect = true },
+	},
+	clear = 84,
+	persistent = false,
+	replacesBuilds = { "Waterfall", "FallsLedge", "UpperFalls" },
+	sites = { "waterfall" },
+	throughRoad = 1,
+	camp = {
+		area = "meadows_bearridge",
+		kind = "brownBear",
+		plaza = { { 4, -12, 14 } },
+		gate = { 5, -44 },
+		door = { 4, -66 },
+	},
+})
+
+-- prepared: toad_mire
+-- The Toads' Mire south-east of Toad Pond (site toadHall), its way in west towards the ground's arrival (-456, 632). Its
+-- own horseshoe pond stands at the lake's level; the lake, its fishing spots and the Fisher's Haven stay as they are.
+table.insert(PLACEMENTS, {
+	id = "toad_mire",
+	model = "world_toad_mire_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -330, z = 636 },
+	rot = 90,
+	ground = { y = 0 },
+	-- just under the edge of the mire's grass (inside it the ground follows the grass and the pond's bed: Geo.relief)
+	pads = { { x = 0, y = 0, rIn = 60, rOut = 72, h = -0.4, material = "Grass" } },
+	clear = 78,
+	persistent = false,
+	replacesBuilds = { "Ground_toadstools_meadows_toadmire_1" },
+	sites = { "toadHall" },
+	deck = 1.95, -- the boardwalk and the lily pads
+	camp = {
+		area = "meadows_toadmire",
+		kind = "swampToad",
+		plaza = { { 0, -24, 15 } },
+		gate = { 0, -49 },
+		door = { 0, -66 },
+	},
+})
+
+-- prepared: crow_field
+-- The Crows' Field south of the burnt mill (site crowOak), its gate west towards the forest road and the ground's arrival
+-- (-110, 24). Stands for the generator's field round it (with its old scarecrow); the mill and the other fields stay.
+table.insert(PLACEMENTS, {
+	id = "crow_field",
+	model = "world_crow_field_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = 6, z = -16 },
+	rot = 100,
+	ground = { samples = { { 0, -20 }, { -42, -30 }, { 42, -30 }, { -40, 30 }, { 40, 35 } }, sink = 0 },
+	pads = { { x = 0, y = 0, rIn = 74, rOut = 88, h = 0, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "WitheredField_3" },
+	sites = { "crowOak" },
+	camp = {
+		area = "meadows_crowfield",
+		kind = "carrionCrow",
+		plaza = { { 0, -15, 16 } },
+		gate = { 0, -48 },
+		door = { 0, -70 },
+	},
+})
+
+-- prepared: old_oakwood
+-- The Old Oakwood on the boars' wallow (site wallow), its gate south-east towards the forest path. Stands for the
+-- generator's wallow, a fallen tree, its rocks and the rooted earth in its outline.
+table.insert(PLACEMENTS, {
+	id = "old_oakwood",
+	model = "world_old_oakwood_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -205, z = -560 },
+	rot = 230,
+	ground = { samples = { { 0, -24 }, { -40, -40 }, { 40, -40 }, { -40, 30 }, { 40, 30 } }, sink = 0 },
+	pads = { { x = 0, y = 0, rIn = 70, rOut = 84, h = 0, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "BoarWallow" },
+	sites = { "wallow" },
+	camp = {
+		area = "meadows_oldforest",
+		kind = "boar",
+		plaza = { { 0, -24, 15 } },
+		gate = { 0, -44 },
+		door = { 0, -66 },
+	},
+})
+
+-- prepared: rabbit_glade
+-- The Rabbits' Glade south of the merchant road (site rabbitHill), its gate north towards the road and the ground's
+-- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
+table.insert(PLACEMENTS, {
+	id = "rabbit_glade",
+	model = "world_rabbit_glade_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -625, z = 190 },
+	rot = 0,
+	ground = { samples = { { 0, -27 }, { -45, -45 }, { 45, -55 }, { -30, 60 }, { 40, 60 } }, sink = 0 },
+	pads = { { x = 0, y = 0, rIn = 72, rOut = 88, h = 0, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "Warren_3", "Warren_5", "PastureBasket" },
+	sites = { "rabbitHill" },
+	camp = {
+		area = "meadows_rabbitfields",
+		kind = "rabbit",
+		plaza = { { 0, -27, 15 } },
+		gate = { 0, -44 },
+		door = { 0, -66 },
+	},
+})
 
 return table.freeze({
 	placements = PLACEMENTS,
