@@ -12,6 +12,8 @@
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
 --     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
+--   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
+--     the game (Logic/LightMotion), its halos as squares turned to the camera, long ones with the ribbon's texture in place of the ribbons;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
 --     circle, embers, ice shards) again every few seconds while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
@@ -19,10 +21,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
+local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
@@ -124,7 +129,7 @@ local function within(axis: Vector3, spread: number): Vector3
 	return axis * c + (u * math.cos(a) + v * math.sin(a)) * s
 end
 
--- Starts the stand-ins of `equipped` (kind -> cosmetic id: aura, trail, weapon) and of the level-up `levelUp` (a
+-- Starts the stand-ins of `equipped` (kind -> cosmetic id: aura, light, trail, weapon) and of the level-up `levelUp` (a
 -- cosmetic id, or nil) on `model` in `viewport`.
 function PreviewFx.start(
 	viewport: ViewportFrame,
@@ -424,6 +429,46 @@ function PreviewFx.start(
 		end
 	end
 
+	-- the worn light's pieces, anchored, with their halos and the streaks in place of the ribbons
+	type Streak = { spec: CosmeticLights.Tail, part: Part, decal: Decal }
+	type Shown = { spec: CosmeticLights.Halo, part: Part, decal: Decal }
+	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, halos: { Shown }, streaks: { Streak } } } =
+		{}
+	local function square(texture: string, color: string): (Part, Decal)
+		local part = bare()
+		part.Transparency = 1
+		local decal = Instance.new("Decal")
+		decal.Face = Enum.NormalId.Front
+		decal.Texture = imageOf(texture) or ""
+		decal.Color3 = Color3.fromHex(color)
+		decal.Parent = part
+		part.Parent = folder
+		return part, decal
+	end
+	local lightDef = if type(equipped.light) == "string" then Cosmetics.get(equipped.light) else nil
+	local light = if lightDef then CosmeticLights.get(lightDef.id) else nil
+	if light then
+		for i, built in LightLook.build((lightDef :: Cosmetics.Def).id) do
+			local piece = light.pieces[i]
+			local halos: { Shown } = {}
+			for _, spec in (piece.halos or {}) :: { CosmeticLights.Halo } do
+				local part, decal = square(spec.texture, spec.color)
+				table.insert(halos, { spec = spec, part = part, decal = decal })
+			end
+			local streaks: { Streak } = {}
+			for _, spec in (piece.tails or {}) :: { CosmeticLights.Tail } do
+				local part, decal = square(CosmeticLights.PREVIEW_TAIL, spec.color)
+				table.insert(streaks, { spec = spec, part = part, decal = decal })
+			end
+			built.centre.Anchored = true
+			for _, entry in built.parts do
+				entry.part.Anchored = true
+			end
+			built.centre.Parent = folder
+			table.insert(floating, { piece = piece, built = built, halos = halos, streaks = streaks })
+		end
+	end
+
 	-- a direction of a layer's particle: round its `dir` within its spread (any direction for "any")
 	local function direction(l: CosmeticStyles.Layer, root: BasePart): Vector3
 		if l.dir == "any" or l.spread >= 180 then
@@ -556,6 +601,56 @@ function PreviewFx.start(
 					local x, z = PreviewFxPlan.trailPoint(u, clock)
 					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
 					spawn(source, root, place, u * source.layer.life[2] * 0.8)
+				end
+			end
+		end
+		for _, item in floating do
+			if not root then
+				break
+			end
+			local motion = item.piece.motion
+			local base = root.CFrame
+			local seen = base:PointToObjectSpace(eye)
+			local cf = base * LightLook.pose(motion, clock, 0, 0, seen)
+			item.built.centre.CFrame = cf
+			for _, entry in item.built.parts do
+				entry.part.CFrame = cf * entry.offset
+			end
+			local glow = LightMotion.glow(motion, clock)
+			local stands = LightMotion.upright(cf.UpVector.Y)
+			LightLook.glow(item.built.centre, glow, stands)
+			for _, halo in item.halos do
+				local spec = halo.spec
+				local size, alpha = LightMotion.halo(
+					spec.size,
+					spec.alpha,
+					spec.flare,
+					spec.flash,
+					if spec.upright then glow * stands else glow
+				)
+				local to = (eye - cf.Position).Unit
+				halo.part.Size = Vector3.new(size, size, THIN)
+				local facing = CFrame.lookAt(cf.Position + to * spec.toward, eye)
+				halo.part.CFrame = facing + facing.UpVector * (spec.up or 0)
+				halo.decal.Transparency = alpha
+			end
+			for k, streak in item.streaks do
+				local spec = streak.spec
+				local ax, ay, az, bx, by, bz, shown =
+					LightMotion.streak(motion, spec.life, clock, k, spec.up, seen.X, seen.Y, seen.Z)
+				-- from the flame's lick and in its line, like the ribbon it stands for
+				local new, old = base * Vector3.new(ax, ay, az), base * Vector3.new(bx, by, bz)
+				local along, middle = new - old, (new + old) / 2
+				-- its width across the camera's view; flying at the camera it is seen end-on and fades out
+				local to = eye - middle
+				local across = along:Cross(to)
+				local cover = shown * LightMotion.across(along.X, along.Y, along.Z, to.X, to.Y, to.Z)
+				streak.decal.Transparency = 1 - cover * (1 - spec.alpha)
+				if cover > 0.01 then
+					-- the image's left edge (the +X side of the front face) is the ribbon's new, bright end
+					streak.part.Size = Vector3.new(along.Magnitude, spec.width, THIN)
+					local x, y = along.Unit, across.Unit
+					streak.part.CFrame = CFrame.fromMatrix(middle, x, y, x:Cross(y))
 				end
 			end
 		end

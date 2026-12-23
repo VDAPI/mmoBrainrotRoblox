@@ -47,6 +47,7 @@ local NOT_LOOK_NAMES = {
 	VaelthornAura = true,
 	VaelthornTrail = true,
 	VaelthornWeaponFx = true,
+	VaelthornLight = true,
 } :: { [string]: boolean }
 local NOT_LOOK_CLASSES = {
 	"LuaSourceContainer",

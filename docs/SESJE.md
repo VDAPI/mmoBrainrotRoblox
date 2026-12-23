@@ -18268,3 +18268,14 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `BossGateController` (serce bramy), `Data/Ambience.BEATS`.
 - Nieme umiejętności pożyczają plik (`Sfx.FALLBACK`): naciąg Celnego Strzału i Strzału w Serce, Anioł Stróż (wezwanie i
   ratunek), Serce Feniksa. Bez Studio: nieodsłuchane w grze.
+
+## 2026-12-22 postac: światła przy postaci (rodzaj `light`) i Błędne Ogniki
+- Dane `Data/CosmeticLights` (bryły albo model z `Assets.CosmeticLights`, ruch, ogon, warstwy z `CosmeticStyles`, jedno
+  światło), ruch `Logic/LightMotion` (orbit, hover, swing, rytm `beat`), bryły `Util/LightLook`,
+  `CosmeticLook.applyLight` / `offered`, limit `Logic/WornLights` + `Util/WornLight` (oznaczone: aura, broń, poświata
+  rzadkiej broni, strój B, zwierzak), ruch i limit w `CosmeticFxController`, podgląd w `PreviewFx`, `Config.WornLights`.
+- `light_ogniki` „Błędne Ogniki” (3 ogniki z prostych części) i `light_latarnia` „Latarnia Przewodnika” (kształt danych pod
+  model z importu; bez modelu nic się nie rysuje i nie jest oferowana). Obie `hidden`, bez ceny.
+- Garderoba: zakładka „Światła” tylko gdy jest co pokazać; sklep, pula tygodnia i serwer odmawiają ukrytych. Wiki pomija
+  rodzaj bez opublikowanych rzeczy (`WikiData/Basics`).
+- Klatki do oceny: `tools/postac/swiatla/{pozy.luau,render.py}`. Testy: `cosmeticlights.spec`; lint w `townmodels.spec`.

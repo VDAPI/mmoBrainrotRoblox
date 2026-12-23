@@ -8388,3 +8388,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`Logic/CaveAmbience`, `Logic/SoundMix`). Współrzędne `Ambience.points` jaskiń zostają w jednostkach planu, skaluje je
   `CavePlan.point`. Pętla, którą ma tylko jej sala, gra z miejsca i sięga całej sali; wspólna dla kilku sal gra bez miejsca.
   Pętle z rytmem (`Ambience.BEATS`) nie grają w dwóch kopiach: na mapach krain cichnie źródło, przy bramie bossa serce bramy.
+- 2026-12-22 postac światła: nowy rodzaj kosmetyku `light` (slot `equipped.light`, noszony razem z aurą, bez statystyk).
+  Zapis bez migracji (brak pola = nic nie noszone, test starego zapisu). `Cosmetics.hidden = true` = zrobione, niewydane:
+  nigdy w sprzedaży ani w puli tygodnia, poza wiki, w garderobie tylko u konta, które to ma (`/cosmetic give <id>`);
+  zakładka „Światła” znika, gdy nie ma czego pokazać. Id: `light_ogniki`, `light_latarnia` (w planie były angielskie).
+- Ruch świateł to jedna czysta funkcja `Logic/LightMotion` dla gry, podglądu i renderów; `swing` też w niej, nie w
+  `ClothController` (jego panele liczą się od części ciała, a tu wisi rzecz, która sama się unosi, i podgląd musi liczyć tak samo).
+- Najwyżej 2 PointLight na gracza (telefon i niska jakość: 1) w kolejności światło, strój, aura, broń, zwierzak
+  (`Logic/WornLights`, `Config.WornLights`); reszta gaśnie, bryły zostają. Każde nowe światło na postaci: `Util/WornLight.mark`.

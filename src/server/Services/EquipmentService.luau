@@ -23,6 +23,7 @@ local Transmog = require(Shared.Logic.Transmog)
 local Types = require(Shared.Types)
 local WeaponBuild = require(Shared.Util.WeaponBuild)
 local WeaponLooks = require(Shared.Data.WeaponLooks)
+local WornLight = require(Shared.Util.WornLight)
 
 type ItemInstance = Types.ItemInstance
 
@@ -122,6 +123,7 @@ local function updateHeldModel(player: Player, slot: "weapon" | "offhand")
 		light.Color = accent
 		light.Range = 6
 		light.Brightness = 1
+		WornLight.mark(light, "weapon")
 		light.Parent = held
 	end
 end

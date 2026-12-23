@@ -15,6 +15,7 @@ local CosmeticRules = {}
 CosmeticRules.SLOT_KINDS = table.freeze({
 	"outfit",
 	"aura",
+	"light", -- 2026-12-22: worn together with the aura (Data/CosmeticLights)
 	"trail",
 	"weapon",
 	"mountskin",

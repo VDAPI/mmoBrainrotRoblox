@@ -9,13 +9,16 @@
 local Anatomy = require("../Logic/Anatomy")
 local AvatarBuild = require("./AvatarBuild")
 local CharacterLook = require("../Logic/CharacterLook")
+local CosmeticLights = require("../Data/CosmeticLights")
 local CosmeticStyles = require("../Data/CosmeticStyles")
 local Cosmetics = require("../Data/Cosmetics")
+local LightLook = require("./LightLook")
 local LookBuild = require("./LookBuild")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
 local VfxTextures = require("../Data/VfxTextures")
+local WornLight = require("./WornLight")
 
 local CollectionService = game:GetService("CollectionService")
 
@@ -25,6 +28,9 @@ local OUTFIT_FOLDER = "VaelthornOutfit"
 local AURA = "VaelthornAura"
 local TRAIL = "VaelthornTrail"
 local WEAPON_FX = "VaelthornWeaponFx"
+local LIGHT = "VaelthornLight" -- 2026-12-22: the worn light
+-- whose PointLight a named effect's is (Logic/WornLights)
+local LIGHT_SLOTS: { [string]: string } = { [LIGHT] = "light", [AURA] = "aura", [WEAPON_FX] = "weapon" }
 -- S122: the Cloak of Luring cape (applyLure) and the outfit cape it covers. S132 (class looks) keeps this contract:
 -- the outfit cape part is named OUTFIT_CAPE and the model attribute LureCape says the lure cape is on.
 local LURE_FOLDER = "VaelthornLureCape"
@@ -351,6 +357,7 @@ local function addLight(
 	light.Brightness = spec.brightness
 	light.Range = spec.range
 	light.Shadows = false
+	WornLight.mark(light, LIGHT_SLOTS[name] or "other")
 	light.Parent = parent
 	return light
 end
@@ -404,6 +411,108 @@ function CosmeticLook.applyAura(model: Model, id: string?)
 		return
 	end
 	buildLayers(model, def, "aura", AURA)
+end
+
+-- Whether `def` may be shown for sale here: not hidden (Data/Cosmetics) and, for a worn light, its models are in the
+-- place. The server asks before a purchase, the wardrobe before listing it.
+function CosmeticLook.offered(def: Cosmetics.Def): boolean
+	return def.hidden ~= true and (def.kind ~= "light" or LightLook.ready(def.id))
+end
+
+-- The ribbon behind a piece: FaceCamera, so its two ends only give the width.
+local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
+	local ends: { Attachment } = {}
+	for i, side in { 1, -1 } do
+		local a = Instance.new("Attachment")
+		a.Name = "Tail"
+		a.Position = Vector3.new(0, (tail.up or 0) + side * tail.width / 2, 0)
+		a.Parent = centre
+		ends[i] = a
+	end
+	local trail = Instance.new("Trail")
+	trail.Name = "Tail"
+	trail.Attachment0, trail.Attachment1 = ends[1], ends[2]
+	trail.FaceCamera = true
+	trail.Lifetime = tail.life
+	trail.MaxLength = tail.most
+	trail.MinLength = 0.05
+	trail.LightEmission = CosmeticLights.TAIL_EMISSION
+	trail.LightInfluence = 0
+	trail.Color = ColorSequence.new(Color3.fromHex(tail.color))
+	local fade = CosmeticLights.TAIL_IN
+	trail:SetAttribute(LightLook.TAIL_ALPHA, tail.alpha)
+	LightLook.fadeTail(trail, 1)
+	trail.WidthScale = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(fade, 1),
+		NumberSequenceKeypoint.new(1, tail.taper),
+	})
+	trail.Texture = VfxTextures.idOf(tail.texture) or ""
+	trail.Parent = centre
+end
+
+-- 2026-12-22: the worn light (Data/CosmeticLights), next to the aura: its pieces welded to the root, where every client
+-- moves them (Controllers/CosmeticFxController), its layers and its one PointLight. A light whose model is not in the
+-- place draws nothing.
+function CosmeticLook.applyLight(model: Model, id: string?)
+	clear(model, LIGHT)
+	local def = id and Cosmetics.get(id)
+	local light = if def and def.kind == "light" then CosmeticLights.get(def.id) else nil
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not def or not light or not root or not root:IsA("BasePart") then
+		return
+	end
+	local function hold(name: string, to: BasePart, part: BasePart, offset: CFrame)
+		part.CFrame = to.CFrame * offset
+		local w = Instance.new("Weld")
+		w.Name = name
+		w.Part0, w.Part1 = to, part
+		w.C0 = offset
+		w.Parent = part
+	end
+	local built = LightLook.build(def.id)
+	if #built == 0 then
+		return
+	end
+	for i, piece in built do
+		local spec = light.pieces[i]
+		hold(LightLook.SEAT, root, piece.centre, LightLook.pose(spec.motion, 0))
+		for _, entry in piece.parts do
+			hold("Hold", piece.centre, entry.part, entry.offset)
+		end
+		for _, halo in (spec.halos or {}) :: { CosmeticLights.Halo } do
+			LightLook.halo(piece.centre, halo)
+		end
+		for _, tail in (spec.tails or {}) :: { CosmeticLights.Tail } do
+			addTail(piece.centre, tail)
+		end
+		piece.centre.Name = LIGHT
+		piece.centre.Parent = model
+		CollectionService:AddTag(piece.centre, LightLook.TAG)
+	end
+	local c1, c2 = colorsOf(def)
+	-- the piece `on` and the place in it where its light burns
+	local function source(on: number?): (BasePart, Instance)
+		local at = if on then built[on] else nil
+		if not on or not at then
+			return root, root
+		end
+		return at.centre, LightLook.source(at.centre, light.pieces[on].flame)
+	end
+	local layerPart, layerFlame = source(light.layersOn)
+	for _, l in (light.layers or {}) :: { CosmeticStyles.Layer } do
+		local e = layerEmitter(l, c1, c2, LIGHT)
+		local part = placeLayer(e, l, layerPart, LIGHT)
+		e.Parent = if part == layerPart then layerFlame else part
+	end
+	local spec = light.light
+	if spec then
+		local _, flame = source(spec.on)
+		local lamp = addLight(flame, { layers = {}, light = spec }, c1, c2, LIGHT)
+		if lamp then
+			lamp:SetAttribute("GlowBright", lamp.Brightness)
+		end
+	end
 end
 
 function CosmeticLook.applyTrail(model: Model, id: string?)
@@ -693,6 +802,7 @@ local function blenderPet(template: Model, look: any): Model?
 		light.Color = Color3.fromHex(glow)
 		light.Range = 8
 		light.Brightness = 1.2
+		WornLight.mark(light, "pet")
 		light.Parent = first
 	end
 	clone.PrimaryPart = first
@@ -802,6 +912,7 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		light.Range = g.range
 		light.Brightness = g.brightness
 		light.Shadows = false
+		WornLight.mark(light, "pet")
 		light.Parent = at
 		if rig.sparkle then
 			local e = Instance.new("ParticleEmitter")
@@ -907,9 +1018,10 @@ function CosmeticLook.applyAll(model: Model, equipped: { [string]: string })
 	CosmeticLook.applyEffects(model, equipped)
 end
 
--- S132: everything but the outfit and the dye (aura, trail, weapon effect), after the class look.
+-- S132: everything but the outfit and the dye (aura, worn light, trail, weapon effect), after the class look.
 function CosmeticLook.applyEffects(model: Model, equipped: { [string]: string })
 	CosmeticLook.applyAura(model, equipped.aura)
+	CosmeticLook.applyLight(model, equipped.light)
 	CosmeticLook.applyTrail(model, equipped.trail)
 	CosmeticLook.applyWeapon(model, equipped.weapon)
 end
