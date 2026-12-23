@@ -22,6 +22,14 @@ Stylizowana postać dobrej gry fantasy (nie realizm, nie anime, nie kreskówka):
 - Długie włosy leżą na plecach i barkach (kolizja jest w `comb`), nie wiszą sztywno; stroje mają kołnierze i peleryny,
   więc trzymaj 0,06–0,10 luzu od barków. Boki do przodu najwyżej do obojczyka, nie zasłaniają twarzy z 3/4.
 
+- Gotowe klocki z pierwszych fryzur (importuj, nie kopiuj): `fryzury/hair_short.py` `guide()` + `strand()` (pasmo przez
+  punkty azymut/elewacja/uniesienie, brzegi opadają za krzywizną głowy), `hair_long.py` `strand(under=False)` (tanie długie
+  pasma), `hair_ponytail.py` `shell()` + `sweep()` (włosy zbiegające się do węzła), `hair_warrior.py` `heavy_braid()`,
+  `thin_braid()`, `cuff()`. Obejrzyj ich rendery w `/mnt/project-files/zespol/kreator/R01/`: to jest poziom minimum, a Twoja
+  fryzura ma się od nich wyraźnie różnić sylwetką.
+- Pamiętaj o `--face`: męska / żeńska twarz wg koncepcji (Arden face_calm, Bregor face_stern, Robin face_bearded, Rennar
+  face_weary; Ilva face_young, Andra face_scarred, Harva face_freckled, Adelis face_sharp).
+
 ## Budżet i kontrola
 - ≤ 4500 trójkątów (krótkie ≤ 3500, zarost ≤ 1500), `nad_oczami` 0, `w_barkach` 0, `wierzch` ≤ 0,72 (irokez i kok
   mogą wyżej), `poza_glowa_1_2` ≤ 0,10 powyżej uszu (hełmy).

@@ -77,7 +77,7 @@ class Paint:
 def face_texture(s, look=None, size=SIZE):
     """look: blush, lips (colour), lip_k, lash, liner, bags, folds, crow, forehead, freckles, stubble, scar, warm"""
     k = {"blush": 0.16, "lips": LIP, "lip_k": 0.42, "lash": 1.0, "liner": 0.0, "bags": 0.0, "folds": 0.0, "crow": 0.0,
-         "forehead": 0.0, "freckles": 0.0, "stubble": 0.0, "scar": None, "smile": 0.004, "seed": 1}
+         "forehead": 0.0, "freckles": 0.0, "stubble": 0.0, "scar": None, "scar2": None, "smile": 0.004, "seed": 1}
     k.update(look or {})
     p = Paint(size)
     X, Z = p.X, p.Z
@@ -176,10 +176,10 @@ def face_texture(s, look=None, size=SIZE):
                 continue
             r = rng.uniform(0.0035, 0.0085)
             p.lay(p.blob(x, z, r, r * rng.uniform(0.75, 1.0), 0.45), (128, 66, 38), k["freckles"] * rng.uniform(0.35, 0.8))
-    if k["scar"] is not None:  # an old, pale scar: no wound
-        pts = k["scar"]
-        p.lay(p.blur(p.stroke(pts, 0.020), 0.004), SHADE, 0.30)
-        p.lay(p.stroke(pts, [0.003] + [0.0095] * (len(pts) - 2) + [0.003]), (238, 200, 182), 0.72)
+    for pts in (k["scar"], k["scar2"]):  # an old, pale scar: no wound
+        if pts is not None:
+            p.lay(p.blur(p.stroke(pts, 0.018), 0.004), SHADE, 0.26)
+            p.lay(p.stroke(pts, [0.002] + [0.0085] * (len(pts) - 2) + [0.002]), (240, 205, 188), 0.68)
     # the ears' corner: nothing of the face's sides may bleed there, a warm hollow
     corner_m = (X > 0.385) & (Z < -0.385)
     p.a = np.where(corner_m, 0, p.a)

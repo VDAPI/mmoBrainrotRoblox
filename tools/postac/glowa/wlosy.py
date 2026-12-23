@@ -385,8 +385,8 @@ def strands(w=512, h=1024, seed=5):
     root = smooth((vv - 0.62) / 0.38)[:, None]
     tip = smooth((0.45 - vv) / 0.45)[:, None]
     ad = np.clip(0.52 * dark + 0.42 * root * (0.6 + 0.4 * dark), 0, 0.85)
-    al = np.clip((0.17 + 0.16 * tip) * light + 0.07 * tip, 0, 0.6) * (1 - 0.6 * root)
-    dc, lc = np.array([18, 10, 12]) / 255, np.array([255, 232, 200]) / 255
+    al = np.clip((0.13 + 0.14 * tip) * light + 0.07 * tip, 0, 0.6) * (1 - 0.6 * root)
+    dc, lc = np.array([18, 10, 12]) / 255, np.array([255, 222, 178]) / 255
     a = 1 - (1 - ad) * (1 - al)
     rgb = (lc * al[..., None] + dc * (ad * (1 - al))[..., None]) / np.maximum(a, 1e-6)[..., None]
     col = Image.fromarray((np.dstack([rgb, a]) * 255 + 0.5).clip(0, 255).astype(np.uint8), "RGBA")

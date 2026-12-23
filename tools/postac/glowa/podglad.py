@@ -67,7 +67,7 @@ def main():
         scena.brows(s, o.brows, color)
         for n, k in kits.items():
             wlosy.to_blender(k, n, color)
-        _, root = scena.body(TEMPLATES)
+        _, root = scena.body(TEMPLATES, skin)
         if o.outfit:
             load_glb(o.outfit, root)
         scena.studio(res=res, samples=samples)
