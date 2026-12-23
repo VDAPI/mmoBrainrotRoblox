@@ -51,7 +51,7 @@ local function run(
 end
 
 describe("TrailWalk", function()
-	it("the four trails of the brief have one, drawn only once their textures are in the game", function()
+	it("seven trails have one, drawn only once their textures are in the game", function()
 		local ids = {}
 		for _, entry in walks() do
 			table.insert(ids, entry.id)
@@ -66,7 +66,15 @@ describe("TrailWalk", function()
 			end)).toBe(entry.walk)
 			expect(#entry.walk.needs >= 1).toBe(true)
 		end
-		expect(ids).toEqual({ "trail_s1_aurora", "trail_s2_aurora", "trail_s2_pawprints", "trail_spark" })
+		expect(ids).toEqual({
+			"trail_mist",
+			"trail_s1_aurora",
+			"trail_s1_snowdrift",
+			"trail_s2_aurora",
+			"trail_s2_pawprints",
+			"trail_spark",
+			"trail_vip_thaw",
+		})
 	end)
 
 	it("every texture it draws is known, and one that waits for its upload is in `needs`", function()
@@ -81,6 +89,9 @@ describe("TrailWalk", function()
 			end
 			for _, mark in walk.marks do
 				table.insert(used, mark.texture)
+			end
+			for _, stand in walk.stands do
+				table.insert(used, stand.texture)
 			end
 			for _, curtain in walk.curtains do
 				table.insert(used, curtain.texture)
@@ -246,30 +257,52 @@ describe("TrailWalk", function()
 					if most[1] > 0 then
 						expect(most[2] < most[1]).toBe(true)
 					end
-					-- the particles alive at once, on average
-					local steps = speed / TrailWalk.stride(speed)
-					local alive = 0
-					for _, l in walk.layers do
-						alive += l.rate * (l.life[1] + l.life[2]) / 2
-					end
-					for _, burst in walk.bursts do
-						local each = burst.count + #walk.pack * math.floor(burst.count / 2)
-						alive += steps * each * (burst.layer.life[1] + burst.layer.life[2]) / 2
-					end
-					if walk.links then
-						alive += steps * walk.life * 2 * (1 + 1 / walk.links.branch)
-					end
-					if walk.sparks and walk.sparks.hit then
-						alive += steps * walk.sparks.count * walk.sparks.hit.life[2]
-					end
-					expect({ entry.id, speed, alive <= 30 }).toEqual({ entry.id, speed, true })
+					-- the particles alive at once, a splinter counted as one
+					local alive = TrailWalk.particles(walk, speed, false)
+					expect({ entry.id, speed, alive, alive <= 30 }).toEqual({ entry.id, speed, alive, true })
+					expect(TrailWalk.particles(walk, speed, true) < alive).toBe(true)
 				end
 			end
 		end
 	)
 
+	it("a stand grows out of the ground beside the run and is gone at the end of its step", function()
+		for _, entry in walks() do
+			for _, stand in entry.walk.stands do
+				local life = entry.walk.life
+				local tall, _, seen = TrailWalk.stand(stand, life, stand.delay)
+				expect({ tall, seen }).toEqual({ 0, 0 })
+				local _, _, gone = TrailWalk.stand(stand, life, life)
+				expect(math.abs(gone) < 1e-6).toBe(true)
+				local best = 0
+				for k = 0, 40 do
+					best = math.max(best, (TrailWalk.stand(stand, life, life * k / 40)))
+				end
+				expect(best >= 0.99 and best <= 1.25).toBe(true)
+				for _, side in { -1, 1 } do
+					-- up a slope along the run (-z): 1 stud a stud
+					local n = math.sqrt(0.5)
+					local step =
+						{ side = side, x = 0, y = 0, z = 0, nx = 0, ny = n, nz = n, dx = 0, dz = -1, n = 1 } :: any
+					local x, y, z, ux = TrailWalk.place(stand, life, step, life / 2)
+					local out = if stand.across then -side else side
+					expect(x * out > 0).toBe(true)
+					expect(math.abs(y + z) < 1e-6).toBe(true)
+					expect(ux * out * (if stand.inwards then -1 else 1) > 0).toBe(true)
+				end
+			end
+		end
+	end)
+
+	it("the line of a constellation reaches its star within 0.1 s, thin at its tip until then", function()
+		local walk = (CosmeticStyles.list.trail_s2_aurora :: any).walk
+		local half, _, thin = TrailWalk.tie(walk.links, walk.life, 0.05, 0.3)
+		expect(half < 1 and thin < 0.2).toBe(true)
+		expect((TrailWalk.tie(walk.links, walk.life, 0.1, 0.3))).toBe(1)
+	end)
+
 	it("a mark lies in the ground of its slope, square to it", function()
-		local step = { dx = 0, dz = -1, nx = 0, ny = 0.8, nz = 0.6 } :: any
+		local step = { dx = 0, dz = -1, nx = 0, ny = 0.8, nz = 0.6, turn = 0, side = 1 } :: any
 		local a, b = TrailPieces.lay(step)
 		for _, side in { a, b } do
 			expect(math.abs(side.x * step.nx + side.y * step.ny + side.z * step.nz) < 1e-6).toBe(true)

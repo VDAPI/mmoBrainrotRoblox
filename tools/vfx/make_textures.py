@@ -45,6 +45,8 @@ from vfx_draw import (  # noqa: E402
     wrap_blur,
 )
 
+import trail_draw  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT_DIR = os.path.join(ROOT, "art", "vfx")
 MANIFEST = os.path.join(OUT_DIR, "manifest.json")
@@ -1360,34 +1362,9 @@ def draw_paw(key, w, h):
     return multiply(blur(field(w, h, fn), 0.8), edge_window(w, h, 0.01, 0.01))
 
 
-def draw_hot_step(key, w, h):
-    """The ground struck like a flint: it breaks into plates round the step and the heat shows in the gaps, wide and
-    white in the middle, hairlines at the rim; longer along the run (U)."""
-    rng = rng_for(key)
-    seeds = []
-    while len(seeds) < 40:  # the plates: small under the foot, bigger further out
-        r, a = math.sqrt(rng.random()) ** 1.35 * 0.56, rng.uniform(0, TAU)
-        x, y = 0.5 + r * math.cos(a), 0.5 + 0.82 * r * math.sin(a)
-        if all(math.hypot(x - p, y - q) > 0.04 + 0.13 * r for p, q in seeds):
-            seeds.append((x, y))
-    bias = noise_sampler(value_noise(rng, w, h, 5, 2), w, h)
-
-    def fn(px, py):
-        x, y = px / w, py / h
-        near = sorted((math.hypot(x - p, y - q), p, q) for p, q in seeds)[:2]
-        (d1, p1, q1), (d2, p2, q2) = near
-        apart = max(1e-6, math.hypot(p1 - p2, q1 - q2))
-        gap = (d2 * d2 - d1 * d1) / (2 * apart)  # studs to the edge between the two plates
-        out = math.hypot(x - 0.5, (y - 0.5) / 0.8) / (0.36 + 0.2 * bias(px, py))  # a ragged rim
-        if out >= 1:
-            return 0.0
-        wide = 0.034 * (1 - out) ** 1.1 * (0.45 + 1.1 * bias(py * 1.7, px)) + 0.001
-        crack = 1 - smoothstep(0.45 * wide, wide, gap)
-        heat = 0.62 * math.exp(-((gap / (0.05 * (1.1 - out))) ** 2)) * (1 - out)
-        core = 1 - smoothstep(0.12, 0.5, out)
-        return max(crack, heat, core) * (1 - smoothstep(0.45, 0.95, out))
-
-    return multiply(blur(field(w, h, fn), 0.7), edge_window(w, h, 0.03, 0.03))
+def draw_paw_shade(key, w, h):
+    """The soft shadow a print lies in."""
+    return scale(blur(draw_paw("paw", w, h), w * 0.022), 1.35)
 
 
 def draw_aurora(key, w, h):
@@ -1471,8 +1448,17 @@ TEXTURES = [
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
     # 2026-12-23 the trails (Data/CosmeticStyles `walk`)
     ("paw", "paw.png", 256, 256, "beam", None, None, False, draw_paw),
-    ("hotStep", "hot_step.png", 256, 256, "beam", None, None, False, draw_hot_step),
+    ("hotStep", "hot_step.png", 256, 256, "beam", None, None, False, trail_draw.draw_hot_step),
     ("aurora", "aurora.png", 512, 256, "beam", None, None, True, draw_aurora),
+    ("pawShade", "paw_shade.png", 128, 128, "beam", None, None, False, draw_paw_shade),
+    ("nightVeil", "night_veil.png", 512, 256, "beam", None, None, True, trail_draw.draw_night_veil),
+    ("snowTrack", "snow_track.png", 256, 256, "beam", None, None, False, trail_draw.draw_snow_track),
+    ("snowCrest", "snow_crest.png", 256, 256, "beam", None, None, False, trail_draw.draw_snow_crest),
+    ("meltPatch", "melt_patch.png", 256, 256, "beam", None, None, False, trail_draw.draw_melt_patch),
+    ("springDrops", "spring_drops.png", 256, 256, "beam", None, None, False, trail_draw.draw_spring_drops),
+    ("springCrocus", "spring_crocus.png", 256, 256, "beam", None, None, False, trail_draw.draw_spring_crocus),
+    ("mistPool", "mist_pool.png", 256, 256, "beam", None, None, False, trail_draw.draw_mist_pool),
+    ("mistShade", "mist_shade.png", 256, 256, "beam", None, None, False, trail_draw.draw_mist_shade),
 ]
 
 

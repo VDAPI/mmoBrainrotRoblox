@@ -483,7 +483,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "17e8b9d162e18887",
+      "hash": "56f26330fe102975",
       "custom": false
     },
     {
@@ -495,6 +495,105 @@
       "grid": null,
       "frames": null,
       "hash": "8e64b812a2c6c839",
+      "custom": false
+    },
+    {
+      "key": "pawShade",
+      "file": "paw_shade.png",
+      "w": 128,
+      "h": 128,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "421bd13da032f4d9",
+      "custom": false
+    },
+    {
+      "key": "nightVeil",
+      "file": "night_veil.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "eb9e082e2183af6e",
+      "custom": false
+    },
+    {
+      "key": "snowTrack",
+      "file": "snow_track.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "d7304e650a245368",
+      "custom": false
+    },
+    {
+      "key": "snowCrest",
+      "file": "snow_crest.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "ff79715534e92646",
+      "custom": false
+    },
+    {
+      "key": "meltPatch",
+      "file": "melt_patch.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "dfa8b302fd94c051",
+      "custom": false
+    },
+    {
+      "key": "springDrops",
+      "file": "spring_drops.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "99b8f2310ed9e9ff",
+      "custom": false
+    },
+    {
+      "key": "springCrocus",
+      "file": "spring_crocus.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "d73dd711b6f7768a",
+      "custom": false
+    },
+    {
+      "key": "mistPool",
+      "file": "mist_pool.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "aeba463e9e2ae97d",
+      "custom": false
+    },
+    {
+      "key": "mistShade",
+      "file": "mist_shade.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "37f6feafd5568d20",
       "custom": false
     }
   ]

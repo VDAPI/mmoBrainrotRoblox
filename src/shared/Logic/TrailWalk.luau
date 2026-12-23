@@ -7,6 +7,7 @@
 --   marks     a picture laid on the ground at every step, left foot and right foot in turn (a paw, a struck spark)
 --   sparks    bright splinters thrown out by a step; they fall, bounce once off the ground and go out as they land again
 --   links     a line from one step's star to the next, with a low veil of light standing on it (a constellation)
+--   stands    a picture that grows out of the ground at a step (a wave of snow, flowers, a shade) and sinks or drifts away
 --   curtains  bands of light standing behind the calves, waving from side to side; the wave stays where it was drawn, for
 --             it goes by the way run, not by the time
 -- Everything of it is a list of flat pieces (Logic/TrailPieces) for the preview and the renders; the world draws the same
@@ -31,7 +32,33 @@ export type Mark = {
 	lift: number, -- studs over the ground
 	flash: number?, -- how much brighter it lands (Beam.Brightness)
 	soft: boolean?, -- left out at low quality
-	every: number?, -- only every so many steps
+	settle: number?, -- seconds it takes to its size (SETTLE); with a `pop` under 1 it spreads
+	spin: number?, -- degrees it turns over its life, outwards
+}
+
+-- A picture that grows out of the ground and turns about its own height to the camera.
+export type Stand = {
+	texture: string,
+	width: number,
+	height: number,
+	out: number, -- studs from the foot outwards where its middle stands
+	back: number, -- studs behind the foot
+	across: boolean?, -- it stands on the other side of the run than the foot
+	inwards: boolean?, -- its picture looks towards the run, not away from it
+	every: number, -- only every so many steps ...
+	first: number, -- ... of which this one (0 .. every - 1)
+	delay: number, -- seconds after the step
+	grow: number, -- seconds it takes to come up
+	over: number, -- how far it comes up over its height first (share)
+	sink: number, -- share of its height it loses as it goes out
+	rise: number, -- studs it drifts upwards over its life
+	follow: number, -- studs it glides after the runner over its life
+	sway: number, -- studs from side to side
+	colors: { string }, -- over its life
+	alpha: number,
+	light: number,
+	fade: number, -- share of its life at which it starts to go out
+	soft: boolean?, -- left out at low quality
 }
 
 export type Sparks = {
@@ -53,7 +80,7 @@ export type Links = {
 	out: number, -- studs from the foot outwards where its star hangs
 	wander: number, -- how far it strays from there
 	high: number, -- studs over the ground
-	line: { width: number, color: string, alpha: number },
+	line: { width: number, color: string, alpha: number, light: number },
 	veil: { texture: string, height: number, tile: number, color: string, alpha: number, light: number, bright: number }?,
 	draw: number, -- seconds the line takes to reach the new star
 	branch: number, -- every so many steps one more star hangs aside, tied to that one (0 = never)
@@ -75,6 +102,7 @@ export type Curtain = {
 	alpha: number,
 	light: number,
 	life: number, -- seconds
+	clear: number, -- share of its length by the calves that is not seen
 	soft: boolean?,
 }
 
@@ -85,6 +113,7 @@ export type Runner = {
 	after: number, -- steps
 	size: number, -- share of the marks' size
 	seen: number, -- share of how much of them is seen
+	dull: number, -- share of their brightness: their bright rims do not outshine the character's own
 }
 
 export type Walk = {
@@ -92,8 +121,11 @@ export type Walk = {
 	life: number, -- seconds a step lasts
 	side: number, -- studs of a foot from the middle
 	layers: { any }, -- CosmeticStyles.Layer
-	bursts: { { layer: any, count: number, at: string } }, -- at: "step" | "fade"
+	-- at: "step" | "fade"; back = studs behind the foot
+	bursts: { { layer: any, count: number, at: string, back: number } },
+	loose: { turn: number, size: number }?, -- how much a step may turn (degrees) and differ in size (share), either way
 	marks: { Mark },
+	stands: { Stand },
 	sparks: Sparks?,
 	links: Links?,
 	curtains: { Curtain },
@@ -119,6 +151,8 @@ export type Step = {
 	runner: number, -- 0 the character, else the place in `pack` of the one beside that left it
 	size: number, -- its marks' share of their size
 	seen: number,
+	dull: number,
+	turn: number, -- radians its marks are turned from the run
 }
 
 export type Spark = {
@@ -280,7 +314,14 @@ local function plant(state: State, x: number, z: number, side: number, dx: numbe
 		runner = 0,
 		size = 1,
 		seen = 1,
+		dull = 1,
+		turn = 0,
 	}
+	local loose = state.spec.loose
+	if loose then
+		step.turn = math.rad(state.rng:float(-loose.turn, loose.turn))
+		step.size = 1 + state.rng:float(-loose.size, loose.size)
+	end
 	table.insert(state.steps, step)
 	return step
 end
@@ -350,7 +391,8 @@ function TrailWalk.advance(
 			local back = runner.back + state.rng:float(-0.3, 0.3)
 			local step = plant(state, x - dz * across - dx * back, z + dx * across - dz * back, foot, dx, dz, ground)
 			if step then
-				step.runner, step.size, step.seen = i, runner.size, runner.seen
+				step.runner, step.seen, step.dull = i, runner.seen, runner.dull
+				step.size *= runner.size
 				table.insert(came, step)
 			end
 		end
@@ -361,7 +403,7 @@ end
 -- A mark of a step `age` seconds old: its size in studs, how much of it is seen (0..1) and how bright it is.
 function TrailWalk.mark(mark: Mark, life: number, age: number): (number, number, number)
 	local u = age / life
-	local down = 1 - smooth(age / TrailWalk.SETTLE)
+	local down = 1 - smooth(age / (mark.settle or TrailWalk.SETTLE))
 	local seen = (1 - mark.alpha) * (1 - smooth((u - mark.fade) / (1 - mark.fade))) * smooth(age / 0.04)
 	return mark.size * (1 + (mark.pop - 1) * down), seen, 1 + ((mark.flash or 1) - 1) * (1 - smooth(age / 0.35))
 end
@@ -400,10 +442,52 @@ function TrailWalk.fly(
 		1 + 0.7 * near
 end
 
--- A tie `age` seconds after its newer star came, the older one `old` seconds: how far it is drawn (0..1) and how much of
--- it is seen (it goes out with the older star).
-function TrailWalk.tie(spec: Links, life: number, age: number, old: number): (number, number)
-	return smooth(age / spec.draw), (1 - smooth((old / life - 0.5) / 0.5))
+-- Whether `step` leaves `stand`.
+function TrailWalk.stands(stand: Stand, step: Step, low: boolean): boolean
+	return step.runner == 0 and step.n % stand.every == stand.first and not (stand.soft and low)
+end
+
+-- A stand `age` seconds after its step: its height and width as shares of the full ones, how much of it is seen and how
+-- high it floats.
+function TrailWalk.stand(stand: Stand, life: number, age: number): (number, number, number, number)
+	local t = age - stand.delay
+	if t <= 0 then
+		return 0, 0, 0, 0
+	end
+	local u = t / (life - stand.delay)
+	local up = clamp01(t / stand.grow)
+	-- up past its height, then back to it
+	local tall = smooth(up) * (1 + stand.over * math.sin(math.pi * clamp01(t / stand.grow - 0.45)))
+	local gone = smooth((u - stand.fade) / (1 - stand.fade))
+	return tall * (1 - stand.sink * gone),
+		0.6 + 0.4 * smooth(up),
+		(1 - stand.alpha) * smooth(up * 3) * (1 - gone),
+		stand.rise * u * u
+end
+
+-- Where a stand is `age` seconds after its step: the middle of its foot on the ground, and the flat way its picture's +U
+-- goes: away from the run. (It faces the camera and only keeps to that side.)
+function TrailWalk.place(stand: Stand, life: number, step: Step, age: number): (number, number, number, number, number)
+	local side = if stand.across then -step.side else step.side
+	local rx, rz = -step.dz * side, step.dx * side -- outwards
+	local u = clamp01(age / life)
+	local out = stand.out + stand.sway * math.sin(TAU * (age * 0.55 + step.n * 0.37))
+	local on = stand.follow * (1 - (1 - u) * (1 - u)) - stand.back
+	local ox, oz = rx * out + step.dx * on, rz * out + step.dz * on
+	local ux, uz = rx, rz
+	if stand.inwards then
+		ux, uz = -rx, -rz
+	end
+	return step.x + ox, step.y - (step.nx * ox + step.nz * oz) / step.ny, step.z + oz, ux, uz
+end
+
+-- A tie `age` seconds after its newer star came, the older one `old` seconds: how far it is drawn (0..1), how much of it
+-- is seen (it goes out with the older star), and the share of its width and light at its drawn end: a thin tip while it
+-- grows, full soon after it has reached the star.
+function TrailWalk.tie(spec: Links, life: number, age: number, old: number): (number, number, number)
+	return smooth(age / spec.draw),
+		(1 - smooth((old / life - 0.5) / 0.5)),
+		0.12 + 0.88 * smooth((age - spec.draw) / 0.12)
 end
 
 -- A star `age` seconds old: its size share and how much of it is seen: it flares as it comes and twinkles.
@@ -416,7 +500,7 @@ end
 -- How far to the right a curtain stands where the character had run `run` studs.
 function TrailWalk.sway(curtain: Curtain, run: number): number
 	local a = TAU * (run / curtain.wave + curtain.phase)
-	return curtain.side + curtain.sway * (0.8 * math.sin(a) + 0.2 * math.sin(2.7 * a + 1.3))
+	return curtain.side + curtain.sway * (0.92 * math.sin(a) + 0.08 * math.sin(2.7 * a + 1.3))
 end
 
 -- A curtain `u` of its life old (0 = at the character): the share of its height and how much of it is seen. It opens
@@ -424,7 +508,42 @@ end
 function TrailWalk.fold(curtain: Curtain, u: number): (number, number)
 	local open = smooth(u / 0.16)
 	return (0.35 + 0.65 * open) * (1 - 0.45 * smooth((u - 0.5) / 0.5)),
-		(1 - curtain.alpha) * smooth(u / 0.1) * (1 - smooth((u - 0.35) / 0.65))
+		(1 - curtain.alpha) * smooth((u - curtain.clear) / 0.1) * (1 - smooth((u - 0.35) / 0.65))
+end
+
+-- The most particles alive at once behind a character running at `speed` (its Neon splinters too): every layer, burst and
+-- star at its longest life and the last one of each just born.
+function TrailWalk.particles(spec: Walk, speed: number, low: boolean): number
+	local pace = speed / TrailWalk.stride(speed) -- steps a second
+	local function steps(life: number): number
+		return math.floor(pace * life) + 1
+	end
+	local most = 0
+	for _, l in spec.layers do
+		most += math.ceil(l.rate * (if low then 1 / 3 else 1) * l.life[2])
+	end
+	for _, burst in spec.bursts do
+		local pack = if low then 0 else #spec.pack
+		local own = if low then math.floor(burst.count / 2) else burst.count
+		most += steps(burst.layer.life[2]) * (own + pack * math.floor(burst.count / 2))
+	end
+	local links = spec.links
+	if links then
+		most += 2 * steps(spec.life)
+		if links.branch > 0 and not low then
+			most += 2 * math.ceil(steps(spec.life) / links.branch)
+		end
+	end
+	local sparks = spec.sparks
+	if sparks then
+		local count = if low then sparks.low else sparks.count
+		local flight = 2 * sparks.up[2] / sparks.gravity * (1 + sparks.bounce)
+		most += count * steps(flight)
+		if sparks.hit then
+			most += count * steps(sparks.hit.life[2])
+		end
+	end
+	return most
 end
 
 return TrailWalk

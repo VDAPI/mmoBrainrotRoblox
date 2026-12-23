@@ -43,6 +43,7 @@ return {
 				alpha = 0.1,
 				light = 0.8,
 				life = 0.9,
+				clear = 0,
 			}
 		end
 		local out = with(walk, { curtains = list })
@@ -54,5 +55,9 @@ return {
 		local out = with(walk, {})
 		out.marks = {}
 		return out
+	end,
+	-- nothing stands: the snow, the thaw or the mist on the ground alone
+	plaski = function(walk: Any): Any
+		return with(walk, { stands = {} })
 	end,
 } :: { [string]: (walk: Any) -> Any }

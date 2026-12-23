@@ -14,4 +14,7 @@ trail_s2_pawprints samotny
 trail_s1_aurora wstegi
 trail_s2_aurora nisko
 trail_spark same
+trail_s1_snowdrift plaski
+trail_vip_thaw plaski
+trail_mist plaski
 LIST

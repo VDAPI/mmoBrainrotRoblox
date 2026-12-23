@@ -2,7 +2,8 @@
 
     python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR
 PLATES_DIR: plates of tlo.py. FRAMES_DIR: files of klatki.luau, <id>_<mode or variant>.json (see klatki.sh). Also writes
-ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
+v3_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
+Every name starts with PRE (the version): older sheets stay.
 """
 import json
 import os
@@ -17,7 +18,7 @@ plates, frames, out = sys.argv[1:4]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, MID, LOW = (ImageFont.truetype(FONT % f, n) for f, n in (("-Bold", 30), ("-Bold", 19), ("", 16)))
 BACK, INK, DIM = (24, 24, 30), (240, 236, 224), (176, 172, 164)
-PAD = 14
+PAD, PRE = 14, "v3_"
 TRAILS = {
     "trail_s2_pawprints": ("Wilczy Trop", "tropiciel", "samotny", 3, 1, 0, [
         "Srebrne odciski wilczych łap, lewa i prawa na zmianę, gasną po 1,5 s.",
@@ -29,12 +30,24 @@ TRAILS = {
         "A: dwie cienkie wstęgi (odrzucone: z daleka zwykła smuga)", "B: fałdowane kurtyny (wybrane)"),
     "trail_s2_aurora": ("Ślad Nocnej Zorzy", "astrolog", "nisko", 3, 1, 1, [
         "Każdy krok zapala gwiazdę, a cienka linia łączy ją z poprzednią: za biegnącym rysuje się gwiazdozbiór.",
-        "Pod liniami niski różowo-fioletowy welon zorzy i opadający gwiezdny pył."],
+        "Za liniami niski różowo-fioletowy welon o falującym brzegu i opadający gwiezdny pył."],
         "A: dwie wstęgi przy ziemi (odrzucone: bliźniak Śladu Zorzy)", "B: gwiazdozbiór z kroków (wybrany)"),
     "trail_spark": ("Iskrzący Ślad", "lord", "same", 3, 1, 3, [
-        "Krok pęka na żarzące się płyty i wyrzuca cztery iskry, które raz odbijają się od ziemi.",
-        "Płyty stygną od złota do ciemnej czerwieni i gasną."],
+        "Pod krokiem ziemia pęka promieniście i wyrzuca cztery iskry, które raz odbijają się od ziemi.",
+        "Pęknięcia stygną od bieli przez bursztyn do popiołu i gasną."],
         "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i iskry (wybrane)"),
+    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 3, [
+        "Bieg rozcina zaspę: każdy krok wyrzuca na bok falę śniegu, która zawija się, kruszy i opada.",
+        "Na ziemi zostaje przetarta wiatrem ścieżka z odciskiem buta, w powietrzu płatki i śnieżny pył."],
+        "A: sama ścieżka w śniegu (odrzucona: płaska)", "B: fale śniegu po bokach (wybrane)"),
+    "trail_vip_thaw": ("Roztopy", "pielgrzym", "plaski", 3, 4, 4, [
+        "Pod każdym krokiem topnieje śnieg i wychodzi wiosna: woda, trawa, a z nich wyrastają kwiaty.",
+        "Lewa stopa zostawia przebiśniegi, prawa krokusy. Po wodzie idzie krąg, z gasnącej kępy lecą płatki."],
+        "A: same roztopione polany (odrzucone: za skromne)", "B: polany z kwiatami (wybrane)"),
+    "trail_mist": ("Mglisty Ślad", "rycerz", "plaski", 3, 3, 3, [
+        "Za biegnącym płynie rzeka mgły, która powoli się skręca.",
+        "Z niej po obu stronach wstają zakapturzone zjawy, suną za graczem z wyciągniętą ręką i rozpływają się."],
+        "A: sama rzeka mgły (odrzucona: znów tylko mgła)", "B: zjawy z mgły (wybrane)"),
 }
 
 
@@ -47,7 +60,9 @@ def shot(who, sky, view, frame, box=None, scale=1):
     name = f"{who}_garderoba" if view == "garderoba" else f"{who}_{sky}_{view}{foot}"
     if view == "ikona":
         name = f"{who}_garderoba_ikona"
-    img = paint(Plate(f"{plates}/{name}.npz"), frame)
+    # a tile and the wardrobe show no dust: a viewport has no bursts
+    clean = (lambda p: p.get("tex") != "dust") if view in ("ikona", "garderoba") else None
+    img = paint(Plate(f"{plates}/{name}.npz"), frame, clean)
     if box:
         img = img.crop(box)
     if scale != 1:
@@ -84,23 +99,24 @@ def main():
     for id, (name, who, variant, pick, still, tile, lines, a, b) in TRAILS.items():
         new, old, other, low, room = (load(f"{id}_{m}") for m in ("nowy", "stary", variant, "niska", "garderoba"))
         icon = shot(who, "", "ikona", new[tile])
-        icon.save(f"{out}/ikona_{id}.png")
+        icon.save(f"{out}/{PRE}ikona_{id}.png")
         rows(f"{name}: przed i po", lines + ["Kamera gracza, 35 studów zza pleców, powiększenie 2x."], [
             [("Przed, noc", shot(who, "noc", "gra", old[pick], near, 2)), ("Po, noc", shot(who, "noc", "gra", new[pick], near, 2)),
              ("Przed, dzień", shot(who, "dzien", "gra", old[pick], near, 2)), ("Po, dzień", shot(who, "dzien", "gra", new[pick], near, 2))],
-        ]).save(f"{out}/{id}_1_przed_po.png")
+        ]).save(f"{out}/{PRE}{id}_1_przed_po.png")
         run = [(f"{i * 0.13:.2f} s".replace(".", ","), shot(who, "noc", "gra", f, near, 1.5)) for i, f in enumerate(new)]
         day = [("", shot(who, "dzien", "gra", f, near, 1.5)) for f in new]
-        rows(f"{name}: bieg", ["Sześć kolejnych klatek z kamery gracza, 1,5x."], [run, day]).save(f"{out}/{id}_2_bieg.png")
+        rows(f"{name}: bieg", ["Sześć kolejnych klatek z kamery gracza, 1,5x."], [run, day]).save(f"{out}/{PRE}{id}_2_bieg.png")
         rows(f"{name}: z bliska", [], [
             [("17 studów, noc", shot(who, "noc", "blisko", new[still])), ("17 studów, dzień", shot(who, "dzien", "blisko", new[still]))],
             [("Z boku, 35 studów", shot(who, "noc", "bok", new[still])), ("Podgląd w garderobie", shot(who, "", "garderoba", room[2])),
              ("Ikona kafelka", icon.resize((370, 370), Image.LANCZOS)), ("Słaby telefon", shot(who, "noc", "gra", low[pick], (100, 60, 300, 430)))],
-        ]).save(f"{out}/{id}_3_zblizenie.png")
+        ]).save(f"{out}/{PRE}{id}_3_zblizenie.png")
         pairs.append([(a, shot(who, "noc", "blisko", other[still])), (b, shot(who, "noc", "blisko", new[still]))])
-        small += [(name, shot(who, "noc", "gra", new[pick], near, 2))]
-    rows("Dwa kierunki na każdy ślad", [], pairs).save(f"{out}/kierunki.png")
-    rows("Nowe ślady", ["Kamera gracza, 35 studów, 2x. Każdy ma inny kształt, nie tylko kolor."], [small]).save(f"{out}/razem.png")
+        small += [(name, shot(who, "noc", "gra", new[pick], near, 1.8))]
+    rows("Dwa kierunki na każdy ślad", [], pairs).save(f"{out}/{PRE}kierunki.png")
+    half = (len(small) + 1) // 2
+    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v3.png")
 
 
 if __name__ == "__main__":

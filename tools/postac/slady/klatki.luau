@@ -103,7 +103,7 @@ local x, z, yaw, now = 0, 0, 0, 0
 local paths: { TrailPieces.Path } = {}
 local ribbon = process.args[8] == "wstegi" or process.args[8] == "nisko" -- variants of bands turned to the camera
 local frames = {}
-local most = { particles = 0, marks = 0, sparks = 0, ties = 0 }
+local most = { particles = 0, marks = 0, sparks = 0, ties = 0, stands = 0 }
 local FEET = CosmeticStyles.FEET
 
 local function add(piece: any)
@@ -149,8 +149,8 @@ local function draw()
 		})
 	end
 	if state then
-		local lying, splinters, ties = 0, 0, 0
-		for _, piece in TrailPieces.list(state, paths) do
+		local lying, splinters, ties, standing = 0, 0, 0, 0
+		for _, piece in TrailPieces.list(state, paths, 16) do
 			local a, b = piece.a, piece.b
 			lying += if piece.kind == "ground" then 1 else 0
 			splinters += if piece.neon then 1 else 0
@@ -163,6 +163,7 @@ local function draw()
 					width = piece.width,
 					soft = piece.soft,
 					neon = piece.neon,
+					tip = piece.tip,
 					color = piece.color,
 					seen = piece.seen,
 					light = piece.light,
@@ -170,7 +171,10 @@ local function draw()
 					bright = piece.bright,
 				})
 			else
+				standing += if piece.kind == "stand" then 1 else 0
 				add({
+					face = piece.kind == "stand",
+					ends = piece.ends,
 					k = if piece.kind == "star" then "bill" elseif ribbon then "line" else "quad",
 					tex = piece.texture,
 					p = rel(piece.x, piece.y, piece.z),
@@ -192,6 +196,7 @@ local function draw()
 		end
 		most.marks = math.max(most.marks, lying)
 		most.sparks = math.max(most.sparks, splinters)
+		most.stands = math.max(most.stands, standing)
 		most.ties = math.max(most.ties, ties)
 	end
 	most.particles = math.max(most.particles, alive)
@@ -230,7 +235,13 @@ while wanted < count do
 					else not s.faded and state.clock - s.born >= walk.life * TrailWalk.LAST
 				if at then
 					for _ = 1, if low or s.runner > 0 then math.floor(burst.count / 2) else burst.count do
-						emit(burst.layer, { s.x, s.y + 0.15, s.z }, { 0.9, 0.1, 0.9 }, now, { -s.dx, 0, -s.dz })
+						emit(
+							burst.layer,
+							{ s.x - s.dx * burst.back, s.y + 0.15, s.z - s.dz * burst.back },
+							{ 0.9, 0.1, 0.9 },
+							now,
+							{ -s.dx, 0, -s.dz }
+						)
 					end
 				end
 			end
@@ -255,4 +266,8 @@ while wanted < count do
 end
 
 fs.writeFile(out, serde.encode("json", { id = id, mode = mode, frames = frames }))
-print(id, mode, `most alive: {most.particles} particles, {most.marks} marks, {most.sparks} sparks, {most.ties} ties`)
+print(
+	id,
+	mode,
+	`most alive: {most.particles} particles, {most.marks} marks, {most.sparks} sparks, {most.ties} ties, {most.stands} stands`
+)

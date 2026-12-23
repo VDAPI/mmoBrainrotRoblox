@@ -411,6 +411,17 @@ local list: { [string]: Texture } = {
 	paw = t({ id = "", file = "paw.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	hotStep = t({ id = "", file = "hot_step.png", w = 256, h = 256, kind = "beam", emission = 1 }),
 	aurora = t({ id = "", file = "aurora.png", w = 512, h = 256, kind = "beam", emission = 1, wrap = true }),
+	-- v3: the shadow of a print, the veil of the night aurora, snow, the thaw, mist. +U on the ground = the way of the run,
+	-- on a picture that stands = away from it; snow, flowers and shades are painted in their own colours
+	pawShade = t({ id = "", file = "paw_shade.png", w = 128, h = 128, kind = "beam", emission = 0 }),
+	nightVeil = t({ id = "", file = "night_veil.png", w = 512, h = 256, kind = "beam", emission = 1, wrap = true }),
+	snowTrack = t({ id = "", file = "snow_track.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	snowCrest = t({ id = "", file = "snow_crest.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	meltPatch = t({ id = "", file = "melt_patch.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	springDrops = t({ id = "", file = "spring_drops.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	springCrocus = t({ id = "", file = "spring_crocus.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	mistPool = t({ id = "", file = "mist_pool.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	mistShade = t({ id = "", file = "mist_shade.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -460,6 +471,15 @@ local ORDER = {
 	"paw",
 	"hotStep",
 	"aurora",
+	"pawShade",
+	"nightVeil",
+	"snowTrack",
+	"snowCrest",
+	"meltPatch",
+	"springDrops",
+	"springCrocus",
+	"mistPool",
+	"mistShade",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

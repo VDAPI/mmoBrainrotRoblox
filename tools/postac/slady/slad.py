@@ -75,6 +75,9 @@ def turn(v):
 def shape(plate, piece):
     """A piece as a parallelogram: its middle, its sides along U and along V (Blender), the span of U, of V."""
     kind = piece["k"]
+    if kind == "quad" and piece.get("face"):  # it turns about its own height to the camera
+        side = plate.right * (1 if plate.right @ turn(piece["a"]) >= 0 else -1)
+        return world(piece["p"]), side * piece["width"], turn(piece["b"]), (0, 1), (0, 1)
     if kind == "quad":
         return world(piece["p"]), turn(piece["a"]), turn(piece["b"]), piece.get("u") or (0, 1), (0, 1)
     if kind == "line":  # turned to the camera about its own line
@@ -84,7 +87,7 @@ def shape(plate, piece):
         n = np.linalg.norm(side)
         if n < 1e-6:
             return None
-        if piece.get("tex"):  # one band in pieces: they overlap where it bends
+        if piece.get("tex") or piece.get("soft"):  # one band in pieces: they overlap where it bends
             along = along * 1.4
         return (a + b) / 2, along, side / n * piece["width"], piece.get("u") or (0, 1), (0, 1)
     size, roll = piece["size"], piece.get("roll") or 0
@@ -161,9 +164,15 @@ def paint(plate, frame, only=None):
             edge = np.ones_like(s)
             if piece.get("tex") or piece.get("soft"):  # the soft band (trailSoft)
                 edge = np.clip(1 - np.abs(t * 2 - 1), 0, 1) ** 1.3
+            elif piece.get("tip") is not None:  # it narrows and goes out towards its end
+                share = 1 + (piece["tip"] - 1) * s
+                edge = (np.abs(t * 2 - 1) < share) * share
             elif piece.get("neon"):  # a splinter: a ball drawn out
                 edge = ((s * 2 - 1) ** 2 + (t * 2 - 1) ** 2 < 1).astype(np.float32)
             texel = np.dstack([edge, edge, edge, edge]).astype(np.float32)
+        if piece.get("ends"):  # TrailPieces.ENDS
+            e = np.clip(np.minimum(s, 1 - s) / 0.12, 0, 1)
+            texel = texel * (piece["ends"] + (1 - piece["ends"]) * e)[:, :, None]
         light = piece["infl"] * SCENE[plate.sky] + (1 - piece["infl"])
         alpha = (texel[:, :, 3] * inside * cover)[:, :, None]
         color = texel[:, :, :3] * (inside * cover)[:, :, None] * lin(piece["color"]) * light * piece["bright"]

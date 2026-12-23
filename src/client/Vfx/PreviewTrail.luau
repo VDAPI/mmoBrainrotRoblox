@@ -135,6 +135,10 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 			if piece.kind == "star" then
 				local to = CFrame.lookAt(here, eye)
 				lay(s.part, here, -to.RightVector * piece.width, -to.UpVector * piece.width, eye)
+			elseif piece.kind == "stand" and a and b then
+				local right, side = way(a), CFrame.lookAt(here, eye).RightVector
+				right = -side.Unit * piece.width * (if side:Dot(right) > 0 then -1 else 1)
+				lay(s.part, here, right, way(b), eye)
 			elseif piece.kind == "line" and a and b then
 				local from, to = at(a), at(b)
 				local along = to - from
