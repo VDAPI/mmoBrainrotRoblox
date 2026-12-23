@@ -18491,3 +18491,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   11 000 trójkątów); `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
 - `Data/Cosmetics` (`bodyB`, ceny), 3 pola dołożone do `ui_shop_09.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`,
   test `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R12-stroje` + `CO-WGRAC-R12-stroje.txt`. Bez Studio.
+
+## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera (czeka na oceny)
+- Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v1, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
+  `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
+  i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.

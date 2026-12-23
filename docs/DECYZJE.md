@@ -8656,3 +8656,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zestaw `kit_*` zostaje zastępnikiem do wgrania modeli (przepis z R11). Cena 500, 600, 600 (było 650, 900, 1300).
 - Ikony `<id>_b` w tym samym arkuszu `ui_shop_09.png` (nie miał jeszcze id): plik podmieniony, 6 pól, wgrywa się raz.
 - Włosy: Gwiezdny Mag tylko pod rondem (`hood`, `hair = "low"`), dwa pozostałe z gołą głową (`all`).
+
+- 2026-12-23 jaskinie R03 (gałąź, przed oceną właściciela): Kopalnia, Leże i Kuźnia to trzy osobne commity; nieprzyjętą pomija się
+  bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
+- 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
+- 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
+  wychodzić z komina nowego modelu.
