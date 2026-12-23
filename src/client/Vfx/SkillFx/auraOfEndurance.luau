@@ -174,7 +174,7 @@ pieces.auraOfEndurance_beat = function(ctx: Fx.Ctx)
 end
 
 -- A hoop of light closes on the belt and beats twice there, like the heart it answers.
-local function gird(ctx: Fx.Ctx, who: Model?, reach: number)
+local function gird(_ctx: Fx.Ctx, who: Model?, reach: number)
 	local feet = SgKit.follow(who, "feet")
 	local now = timer(1)
 	local function at(a: number): Vector3?
