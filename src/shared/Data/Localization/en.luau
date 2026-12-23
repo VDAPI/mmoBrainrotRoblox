@@ -6307,7 +6307,7 @@ return {
 	["admin.companion.reset"] = "{name}: the companion went back to its start.",
 	-- S101b: answers (Wit, Borys) and the page of side_den that remembers side_bears
 	["quest.side_venom.say.where"] = "Where do these toads sit?",
-	["quest.side_venom.say.where.reply"] = "West of my hut, by the water. I will mark where they croak the loudest.",
+	["quest.side_venom.say.where.reply"] = "Across the pond, south-east of here. I will mark where they croak the loudest.",
 	["quest.side_venom.say.luck"] = "They say toads bring luck.",
 	["quest.side_venom.say.luck.reply"] = "To the ones left in the bog. You they'll give a rash.",
 	["quest.side_venom.say.jagna"] = "Will Jagna get well?",

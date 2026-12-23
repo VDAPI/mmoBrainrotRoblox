@@ -905,6 +905,12 @@ describe("World models: R08 monster camps", function()
 					end
 				end
 			end
+			if best >= 130 then
+				-- no road comes near (the Toadmire): from the ground's own arrival, where its map stone sends a player
+				local arrive = assert(Areas.areaById(p.camp.area), p.camp.area).arrive
+				target = { arrive.x + ox, arrive.z + oz }
+				best = math.sqrt((target[1] - door[1]) ^ 2 + (target[2] - door[2]) ^ 2)
+			end
 			expect(`{p.id} {best < 130}`).toBe(`{p.id} true`)
 			-- a flood over a 4-stud grid (the warcamp's ramp down the plateau's edge is narrow) from the door to the
 			-- road's nearest point

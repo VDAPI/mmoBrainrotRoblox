@@ -38,6 +38,7 @@ local SITES: { [string]: Site } = {
 	wolfTor = { x = -365, z = 190, rot = 0 }, -- the Wolves' Lair (Data/WorldModels wolf_den): its trodden bowl's middle
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
+	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
 	-- prepared: crow_field
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
@@ -146,6 +147,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: bear_ravine
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
+		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 76 },
 		-- prepared: crow_field
 		-- prepared: old_oakwood
 		-- prepared: rabbit_glade

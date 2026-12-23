@@ -120,7 +120,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_toadmire",
-		objectives = { { type = "kill", n = 8, monster = "swampToad", area = "meadows_toadmire" } },
+		objectives = { { type = "kill", n = 7, monster = "swampToad", area = "meadows_toadmire" } },
 		reward = { exp = 984, gold = 48, marks = 2 },
 	},
 	{

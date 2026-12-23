@@ -513,6 +513,11 @@ bród. Grupa niedźwiedzi mieszka na dnie misy. Do sprawdzenia w grze: woda wodo
 ramienia z rampą od obozu myśliwego; skały czoła przejścia do jaskini przy łuku modelu.
 
 <!-- prepared: toad_mire -->
+**Ropuszy Mokradeł** (`world_toad_mire_01`, (−330, 636), rot 90, za Żabim Oczkiem). Nowe miejsce `toadHall`, własny staw na
+poziomie jeziora (do przejścia w bród), od punktu przybycia prowadzi sucha grobla. Jezioro, łowiska, Przystań Rybaka i jej
+wóz bez zmian (najbliżej 89 studów od jeziora). Ropuchy łowiska mają dom na wyspie. Wskazówka Wita w `side_venom` prowadzi
+teraz przed mokradeł (`meadows.toadHall`), bo tam stoją ropuchy; Król Ropuch z `side_toads` nadal wychodzi graczowi
+naprzeciw w dowolnym miejscu łowiska.
 
 <!-- prepared: crow_field -->
 

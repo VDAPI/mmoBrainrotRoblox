@@ -65,6 +65,7 @@ local flats: { Flat } = {
 	-- prepared: bear_ravine
 	{ x = 590, z = 284, r = 10, blend = 12 }, -- the ravine's respawn point, out before the Bears' Ravine (bear_ravine)
 	-- prepared: toad_mire
+	site("toadHall", 64, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
 	-- prepared: crow_field
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
@@ -205,6 +206,8 @@ local BASE_RAMPS: { Ramp } = {
 	-- R13: from the bandit road down to the old quarry's floor before its mouth, where the model's own road starts
 	-- (Data/WorldModels old_quarry, Blender (-1, -68)); the two ramps round the old pit's terraces went with them
 	{ w = 9, pts = { { 428, -126 }, { 454, -124, -6 }, { 484, -121, -12.5 } } },
+	-- the dry causeway from the Toadmire's arrival to the Toads' Mire (Data/WorldModels toad_mire: its way in)
+	{ w = 9, pts = { { -456, 632 }, { -438, 634, 0.3 }, { -400, 636, 0 } } },
 }
 
 export type Variant = {

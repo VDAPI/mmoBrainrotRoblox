@@ -46,7 +46,12 @@ local GROUNDS: { [string]: Ground } = {
 		camp = { kind = "wolf", sizes = PACK, at = "wolfTor", dx = 0, dz = -20 },
 		packs = { kind = "wolf", sizes = PACK, count = 2 },
 	},
-	meadows_toadmire = { groups = 7, sizes = SMALL },
+	meadows_toadmire = {
+		groups = 7,
+		sizes = SMALL,
+		-- the toads at home on their island before the Toad King's hall (Data/WorldModels toad_mire: its plaza)
+		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -24, dz = 0 },
+	},
 	meadows_oldforest = {
 		groups = 10,
 		sizes = BIG,

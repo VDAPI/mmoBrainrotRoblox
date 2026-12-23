@@ -75,6 +75,7 @@ local BEFORE: { [string]: { any } } = {
 	["frostpeak.wyrmspire"] = { "frostpeak", 652, -425 },
 	["meadows.burrowMouth"] = { "meadows", 420, -719 },
 	["meadows.stonecircle"] = { "meadows", -340, -150 },
+	["meadows.toadHall"] = { "meadows", -400, 636 }, -- 2026-12-23: new, before the Toads' Mire (its model prepared)
 	["meadows.toadmire"] = { "meadows", -630, 430 },
 	-- Q-zasadzki: the merchants' wagon of banditRoad (new places, bare x / z of the road)
 	["meadows.mapStoneRoad"] = { "meadows", -40, 128 },

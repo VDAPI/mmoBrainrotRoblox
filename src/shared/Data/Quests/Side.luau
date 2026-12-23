@@ -426,9 +426,9 @@ side({
 	requires = { "side_toads" },
 	objectives = { collect(5, "toadVenom", "swampToad", 0.6) },
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
-	-- S101b: Wit marks where the toads croak loudest (a point on dry land in the marsh, checked in docs/SESJE.md S101b)
+	-- S101b: Wit marks where the toads croak loudest (2026-12-23: before the Toads' Mire across the pond, their home)
 	choices = Talk.onPage(2, {
-		Talk.answer("where", Talk.hintAt("meadows.toadmire", "area.meadows_toadmire")),
+		Talk.answer("where", Talk.hintAt("meadows.toadHall", "area.meadows_toadmire")),
 		Talk.answer("luck"),
 		Talk.answer("jagna"),
 	}),

@@ -4340,6 +4340,85 @@ prepared_model('world_bear_ravine_01', {
 })
 
 # prepared: toad_mire
+# Szepczące Łąki, the Toads' Mire (meadows_toadmire, 4-8): the horseshoe pond round the toads' trodden island, the hollow
+# stump with the Toad King's hall in it, its roots and the bracket steps up to its broken rim, the giant lily pads to jump
+# on, the crooked boardwalk, four willows, the giant toadstools at the way in, the toad catcher's punt. The origin is the
+# ground's level (the pond's water on -1, the lake's own), the way in at -Y.
+TOAD_MATS = {'belka': 'WoodPlanks', 'deska': 'WoodPlanks', 'deska2': 'WoodPlanks', 'drewno_w': 'Wood', 'drewno_w2': 'Wood',
+             'huba': 'SmoothPlastic', 'huba2': 'SmoothPlastic', 'kapelusz': 'SmoothPlastic', 'kapelusz2': 'SmoothPlastic',
+             'kora_c': 'Wood', 'krem': 'SmoothPlastic', 'kropka': 'SmoothPlastic', 'lisc_s': 'SmoothPlastic',
+             'lisc_w': 'SmoothPlastic', 'lisc_w2': 'SmoothPlastic', 'lisc_z': 'SmoothPlastic', 'platek_b': 'SmoothPlastic',
+             'platek_r': 'SmoothPlastic', 'skrzek': 'Glass', 'slom': 'Wood', 'srodek': 'SmoothPlastic', 'swiecik': 'Neon',
+             'swiecik2': 'Neon', 'swietlik': 'Neon', 'trzon': 'SmoothPlastic', 'wierzba': 'Wood', 'wierzba2': 'Wood',
+             'wit': 'Grass', 'wit2': 'Grass', 'wit3': 'Grass', 'wygon': 'Grass', 'dno': 'Ground'}
+# ropuszy-mokradel/build.py PADS and BRIDGE
+TOAD_PADS = [(-3.5, -3.6, 4.6), (4.2, 3.6, 4.2), (-6.2, 6.6, 5.6), (-17.0, 1.5, 5.0), (-28.5, 6.5, 6.0),
+             (-36.0, -8.5, 4.6), (-38.0, 17.0, 5.0), (-26.0, 24.0, 4.4), (-41.0, -23.5, 4.8), (14.2, -0.6, 3.8),
+             (31.0, -7.0, 5.2), (36.5, -27.0, 4.6), (37.0, 23.5, 5.4), (46.5, -17.0, 4.0), (27.0, 17.8, 4.0)]
+TOAD_BRIDGE = [(14.2, -19.0), (22.5, -14.0), (32.5, -18.5), (41.0, -10.5), (37.5, 1.0), (28.5, 4.5), (20.5, 6.6),
+               (10.2, 13.2)]
+
+
+def catmull_points(pts, step):
+    """The art's own curve through plan points (build.py catmull), a point every `step` studs or so."""
+    P = [Vector((p[0], p[1])) for p in pts]
+    E = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(E) - 2):
+        m = max(2, int((E[i + 1] - E[i]).length / step))
+        for k in range(m):
+            t = k / m
+            a, b, c, d = E[i - 1], E[i], E[i + 1], E[i + 2]
+            q = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            out.append((round(q.x, 2), round(q.y, 2)))
+    return out + [pts[-1]]
+
+
+def toad_collision(objs, spec):
+    """The hollow stump as it stands (its hall and doorway open), its roots, the ramp along the right-hand root's back and
+    the seven brackets as steps, the pads and the boardwalk as floors, the willows', the toadstools' and the rocks'
+    trunks, the punt, the king's seat."""
+    grass = ray_trees(objs, ['mokradel_murawa'])
+    root = [(31.4, 31.4, 0.3), (28.5, 30.9, 2.9), (25.0, 30.4, 4.8), (20.0, 30.4, 7.2), (16.6, 29.6, 9.0)]
+    out = solid_boxes(objs, {'names': ['mokradel_pien'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.6, 'foot': 4.0,
+                             'ground': grass})
+    out += solid_boxes(objs, {'names': ['mokradel_korzenie'], 'step': 2.0, 'tol': 1.5, 'zmin': 1.0, 'foot': 4.0,
+                              'ground': grass, 'paths': ((root, 1.3),)})
+    out += walk_path(root, 1.4)
+    for _, (x0, x1, y0, y1), lo, hi in ray_trees(objs, ['mokradel_huby']):
+        if hi - lo < 0.5 and min(x1 - x0, y1 - y0) > 4.5 and hi > 9.0:  # a bracket's cap (its rim and foot under it)
+            out.append(cyl((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)), round(min(x1 - x0, y1 - y0) / 2, 1),
+                           (round(hi - 0.9, 1), round(hi, 1))))
+    out += [cyl((x, y), round(r - 0.2, 1), (-1.0, -0.6)) for x, y, r in TOAD_PADS]
+    deck = ray_trees(objs, ['mokradel_kladka'])
+    line = catmull_points(TOAD_BRIDGE, 4.0)
+    tops = [[z for z in (top_at(deck, x + a, y + b, 2.4) for a in (-0.7, 0, 0.7) for b in (-0.7, 0, 0.7)) if z]
+            for x, y in line]
+    walk = [(p[0], p[1], round(sorted(t)[len(t) // 2], 2)) for p, t in zip(line, tops) if t]
+    out += walk_path(walk, 2.1, thick=0.6)
+    out += [cyl((x, y), r, (-2.5, h)) for x, y, r, h in ((-51.0, 9.0, 2.7, 12.0), (50.5, 8.5, 2.6, 12.0),
+                                                         (-47.5, -36.0, 2.2, 9.0), (31.0, 47.0, 2.6, 12.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in (
+        (-14.0, -50.5, 1.7, 14.0), (14.2, -49.0, 1.5, 11.0), (19.5, -53.0, 1.0, 5.0), (-20.5, -53.5, 1.0, 5.0),
+        (-13.0, 53.0, 1.0, 8.0), (55.0, -31.0, 1.2, 5.5), (-57.0, -12.0, 1.0, 5.5), (47.5, 30.5, 1.3, 7.0))]
+    out += solid_boxes(objs, {'names': ['mokradel_glazy'], 'step': 3.0, 'tol': 2.5, 'zmin': 1.6, 'ground': grass})
+    out.append(seg_box((-30.3, -17.9), (-23.4, -7.8), 1.9, (-2.0, 0.3)))
+    out += [box((-1.8, 6.4), (33.2, 37.2), (0.0, 2.8)), box((-1.8, 6.4), (35.6, 38.0), (2.8, 6.0))]
+    return out
+
+
+prepared_model('world_toad_mire_01', {
+    'art': 'ropuszy-mokradel/v01.glb', 'source': 'swiat.ropuszy-mokradel v01', 'prefix': 'mokradel',
+    'drop': ['world_toad_mire_01__ref'],
+    'mats': dict(R13_MATS, **TOAD_MATS),
+    'relief': {'names': ['mokradel_murawa'], 'least': -2.9},
+    'transparent': {'mokradel_woda': 0.3, 'mokradel_woda2': 0.35, 'mokradel_skrzek': 0.35},
+    'shadowless': ['mokradel_woda', 'mokradel_woda2', 'mokradel_skrzek', 'mokradel_swiecik', 'mokradel_swiecik2',
+                   'mokradel_ogien', 'mokradel_swietlik'],
+    'lights': [lamp(p, 18, 1.2) for p in ((15.9, -22.8, 7.6), (39.4, -15.1, 8.7), (26.6, 8.9, 8.3), (-30.0, -17.4, 5.6))] + [
+        light((2.0, 32.0, 5.5), 16, 1.0, '#8FF0C4', lamp=False)],
+    'collide_fn': toad_collision,
+})
 
 # prepared: crow_field
 

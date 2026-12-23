@@ -179,6 +179,7 @@ local GEO: { [string]: Geo } = {
 	-- prepared: bear_ravine
 	world_bear_ravine_01 = require("@self/Models/world_bear_ravine_01") :: any,
 	-- prepared: toad_mire
+	world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any,
 	-- prepared: crow_field
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
@@ -1331,6 +1332,32 @@ table.insert(PLACEMENTS, {
 })
 
 -- prepared: toad_mire
+-- The Toads' Mire south-east of Toad Pond (site toadHall), its way in west towards the ground's arrival (-456, 632). Its
+-- own horseshoe pond stands at the lake's level; the lake, its fishing spots and the Fisher's Haven stay as they are.
+table.insert(PLACEMENTS, {
+	id = "toad_mire",
+	model = "world_toad_mire_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -330, z = 636 },
+	rot = 90,
+	ground = { y = 0 },
+	-- just under the edge of the mire's grass (inside it the ground follows the grass and the pond's bed: Geo.relief)
+	pads = { { x = 0, y = 0, rIn = 60, rOut = 72, h = -0.4, material = "Grass" } },
+	clear = 78,
+	persistent = false,
+	replacesBuilds = { "Ground_toadstools_meadows_toadmire_1" },
+	sites = { "toadHall" },
+	deck = 1.95, -- the boardwalk and the lily pads
+	camp = {
+		area = "meadows_toadmire",
+		kind = "swampToad",
+		plaza = { { 0, -24, 15 } },
+		gate = { 0, -49 },
+		door = { 0, -66 },
+	},
+})
 
 -- prepared: crow_field
 
