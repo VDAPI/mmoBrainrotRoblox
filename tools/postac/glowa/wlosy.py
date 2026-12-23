@@ -402,7 +402,8 @@ def strands(w=512, h=1024, seed=5):
     return _strands[seed]
 
 
-ROLE_COLORS = {"gold": "#C9A45C", "silver": "#B8BEC6", "leather": "#3A2A1E", "cloth": "#6E2E22", "gem": "#4A8FE7"}
+ROLE_COLORS = {"gold": "#C9A45C", "silver": "#B8BEC6", "leather": "#3A2A1E", "cloth": "#6E2E22", "gem": "#4A8FE7",
+               "quill": "#E8E0CC", "tip": "#4A3A2A", "lens": "#E8F0F4"}
 
 
 def shade(hex_, k):
@@ -424,6 +425,6 @@ def to_blender(kit, name, hair="#5A3A24"):
             m = scena.material(f"{name}-{role}", c, col, nor, rough=0.70)
         else:
             m = scena.material(f"{name}-{role}", ROLE_COLORS[role], rough=0.4 if role in ("gold", "silver") else 0.8,
-                               metal=1.0 if role in ("gold", "silver") else 0.0)
+                               metal=1.0 if role in ("gold", "silver") else 0.0, alpha=0.45 if role == "lens" else 1.0)
         out[role] = scena.wear(ob, m)
     return out

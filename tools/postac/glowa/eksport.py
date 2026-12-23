@@ -128,19 +128,27 @@ def heads():
         scena.wear(obs["oczy"], paint("oko", malarz.eye_texture(), rough=0.25))
 
 
+    s = dopasowanie.MIDDLE  # the brows: with the heads, so a face is whole before the facial hair is imported
+    for b in rz.BROWS:
+        ob = scena.brows(s, b)
+        ob.name = ob.data.name = f"{b}-hair"
+        scena.wear(ob, strand_paint())
+
+
 def hair():
     for i in ids("fryzury"):
         kit_meshes(i, importlib.import_module(f"fryzury.{i}").build(), True)
 
 
 def beards():
-    s = dopasowanie.MIDDLE
-    for b in rz.BROWS:
-        ob = scena.brows(s, b)
-        ob.name = ob.data.name = f"{b}-hair"
-        scena.wear(ob, strand_paint())
     for i in ids("zarost"):
-        kit_meshes(i, importlib.import_module(f"zarost.{i}").build(), False)
+        m = importlib.import_module(f"zarost.{i}")
+        if hasattr(m, "build_face"):  # a see-through mesh for every face, lying where that face lies (not moved)
+            for face in twarze.FACES:
+                v, n, uv, f = m.build_face(face)
+                add(f"{i}_{face}-hairdark", v, n, uv, f, paint(i, m.texture(), rough=0.8))
+        else:
+            kit_meshes(i, m.build(), False)
     if os.path.isdir(os.path.join(HERE, "detale")):
         for i in ids("detale"):
             kit_meshes(i, importlib.import_module(f"detale.{i}").build(), False)
