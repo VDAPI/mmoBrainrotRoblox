@@ -1,0 +1,26 @@
+grimrok_tron_wozy           1552 tris x  1  belki drewno drewno2 drewno3
+grimrok_tron_lapy            856 tris x  1  drewno drewno2 drewno3 futro futro2 kosc lina zelazo
+grimrok_tron_zebra           750 tris x  1  belki drewno2 kosc kosc2 lina
+grimrok_tron_czaszka        1978 tris x  1  kosc kosc2 pustka zar
+grimrok_tron_grzywa          654 tris x  1  belki drewno2 drewno3 futro futro2 ochra rdza rudy stal zielen
+grimrok_tron_ozdoby         1726 tris x  1  belki braz drewno drewno2 drewno3 granat kosc2 ochra patyna pustka rudy stal zelazo zielen
+grimrok_tron_siedzisko       781 tris x  1  belki drewno2 drewno3 futro futro2 kosc rudy zelazo zloto
+grimrok_podest               952 tris x  1  belki drewno drewno2 drewno3
+grimrok_sciana_e            2594 tris x  1  belki drewno drewno2 drewno3 granat kosc2 ochra rdza rudy stal zelazo zielen
+grimrok_sciana_w            2421 tris x  1  belki drewno drewno2 drewno3 granat kosc2 ochra rdza rudy stal zelazo zielen
+grimrok_sztandary            880 tris x  1  belki granat kosc2 ochra rudy szron szron2 zielen
+grimrok_galeria              836 tris x  2  belki drewno drewno2 drewno3 kosc kosc2 lina rudy zelazo
+grimrok_beben                470 tris x  6  belki drewno drewno2 lina rdza rudy skora
+grimrok_pomost               645 tris x  8  belki drewno drewno2 drewno3 futro2 granat plotno zelazo
+grimrok_wieza               1133 tris x  4  belki drewno drewno2 drewno3 granat kosc2 lina ochra plotno zelazo
+grimrok_totem                638 tris x 10  drewno2 drewno3 kamien2 kosc kosc2 lina ochra pustka rudy
+grimrok_kosz_ognia           444 tris x  8  belki drewno drewno2 drewno3 ogien plomien rdza zar zelazo
+grimrok_proporce              98 tris x  8  granat lina ochra plotno rudy zielen
+grimrok_liny_lupow           304 tris x  1  granat lina ochra plotno rudy zielen
+grimrok_lup_skrzynie         812 tris x  4  belki drewno drewno2 drewno3 granat lina ochra plotno rdza skora zelazo zloto
+grimrok_lup_woz              931 tris x  4  belki drewno drewno2 drewno3 plotno rdza zelazo
+grimrok_stojak               164 tris x  1  drewno2 drewno3 kamien kamien2 runa zelazo
+grimrok_kly_wejscia          460 tris x  1  belki kamien kosc lina rudy
+grimrok_posadzka             238 tris x  1  belki drewno2 popiol
+SUMA siatki=24 tris=22317 wstawione=48182 swiatla=10
+KONTRAKT ok
