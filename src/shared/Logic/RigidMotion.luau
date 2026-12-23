@@ -75,6 +75,7 @@ export type Input = {
 	action: ActionRun?,
 	hitAt: number?,
 	hitSide: string?,
+	hitPower: number?, -- 2026-12-23: the reaction's strength (the hit recipe's and the skill's lean; nil = 1)
 	look: Vec?, -- root-space direction to the target
 	snap: boolean?,
 	stun: boolean?,
@@ -1124,7 +1125,7 @@ function RigidMotion.step(inst: Instance, input: Input): Posed
 				local u = (t - FLINCH_IN - FLINCH_HOLD) / FLINCH_OUT
 				e = 1 - smooth(u) - 0.1 * math.sin(math.pi * u)
 			end
-			e *= if charged then 0.3 else 1 - 0.6 * actionW
+			e *= (if charged then 0.3 else 1 - 0.6 * actionW) * (input.hitPower or 1)
 			local side = input.hitSide
 			inst.lastSide = side
 			local push, tilt = fl.push, fl.tilt

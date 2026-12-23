@@ -236,6 +236,9 @@ local M = {
 	},
 	NOT_BALANCE = {
 		["Data/SkillKeys/*"] = "wygląd",
+		["Data/SkillFx/*"] = "wygląd", -- 2026-12-23: the look of one skill (entry, specs of its pieces)
+		["Data/SkillFxIndex"] = "wygląd",
+		["Data/SkillFxTypes"] = "wygląd",
 		["Data/SkillMotionTypes"] = "wygląd",
 		["Data/AdminCommands"] = "sekret",
 		["Data/Codes"] = "sekret",

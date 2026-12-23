@@ -227,7 +227,8 @@ describe("Skill data (S28)", function()
 			).toBe(true)
 			expect(type(entry.sound)).toBe("string") -- S111: the key is checked in sfx.spec
 			expect((entry.shake or 0) >= 0 and (entry.shake or 0) <= 1).toBe(true)
-			expect((entry.hitstop or 0) <= 0.08).toBe(true)
+			-- 2026-12-23: the stop of the bodies is the weight's (Data/SkillJuice), never the look's own
+			expect({ id, (entry :: any).hitstop }).toEqual({ id, nil })
 			-- S74: pieces on allies, their colour and the server object
 			for _, name in entry.allies or {} do
 				if not VFX_PIECES[name] then
@@ -764,8 +765,8 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		end
 		for _, key in Sfx.keys("skill.") do
 			local id, suffix = string.match(key, "^skill%.([%w]+)%.(%a+)$")
-			-- owner 2026-11-10 (skill juice): skill.impact.<style> is a style's blow, not a skill's
-			if id and suffix and id ~= "default" and id ~= "impact" then
+			-- owner 2026-11-10 (skill juice): skill.impact.<style> (2026-12-23: skill.tail.<style>) is a style's, not a skill's
+			if id and suffix and id ~= "default" and id ~= "impact" and id ~= "tail" then
 				local skill = SkillData.get(id)
 				expect({ key, skill ~= nil and skill.type ~= "passive" }).toEqual({ key, true })
 				-- S114 cast, S115 trigger (traps), wave (later waves, storm strikes), strike (the falcon); owner
@@ -775,6 +776,7 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 					or (suffix == "trigger" and skill ~= nil and skill.type == "trap")
 					or suffix == "wave"
 					or key == "skill.falcon.strike"
+					or (suffix == "crossbow" and skill ~= nil and skill.class == "Hunter") -- 2026-12-23: its shot
 					or key == "skill.guardianAngel.save"
 				expect({ key, known }).toEqual({ key, true })
 			end

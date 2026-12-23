@@ -18380,6 +18380,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
 - Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
 
+## 2026-12-23 umiejętności, etap 2: siła uderzenia, dźwięk i podstawa nowych efektów
+- Siła: `Data/SkillJuice`, `Logic/SkillJuice`, `Logic/HitFeel`, `Data/HitFx`, `AnimationController` (`Hitstop`, `CasterStop`), `Vfx/CameraShake` (`Zoom`),
+  `CombatFxController`. Dźwięk: `Vfx/SkillSounds`, `Data/Sfx`, `Logic/SfxRules`. Efekty: `Data/SkillFx/*`, `Vfx/SkillFx/*`, `Vfx/SkillFxKit`, nowe klocki `SgKit`.
+- Narzędzia: `tools/vfx/film` (film efektu z ruchem), `tools/vfx/skillfx_index.luau`. Projekty wszystkich umiejętności: `docs/zespol/animacje/E00/`. Bez Studio.
 ## 2026-12-23 postac R10: podstawowe stroje klas (Rekrut Straży, Adept, Nowicjusz, Gajowy)
 - Szlif modeli przed eksportem (`tools/postac/stroje/baza_*.py`, wariant v5; Gajowy bez zmian, v3); `roblox_b.py`: 4 wpisy, pole
   `hair`; `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/baza_*/WPISY.md`, `v5_pomiary.json`.

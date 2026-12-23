@@ -40,8 +40,8 @@ function HitFeel.recipe(tier: string?): Tier
 	return HitFx.tiers[tier or "normal"] or HitFx.tiers.normal
 end
 
--- Seconds the bodies freeze for a row: the row's `hitstop` (`heavy` for a heavy weapon when the row has one, or the
--- larger of the row's and a skill's own `skillHitstop`), times the option `feel` (0..feelMax) and `share` (a quiet
+-- Seconds the bodies freeze for a row: the row's `hitstop` (`heavy` for a heavy weapon when the row has one; a skill's
+-- own `skillHitstop` instead on an ordinary hit, the larger of the two on a critical or the kill), times the option `feel` (0..feelMax) and `share` (a quiet
 -- kill: HitFx.quietKill), at least HitFx.minFrames frames of `frameSeconds` (the device's frame; nil = 1/30) and at
 -- most HitFx.maxHitstop. 0 when the option or the row gives none.
 function HitFeel.hitstop(
@@ -57,8 +57,9 @@ function HitFeel.hitstop(
 	if weaponType and row.heavy and HitFx.heavyWeapons[weaponType] then
 		base = row.heavy
 	end
-	if skillHitstop and skillHitstop > base then
-		base = skillHitstop
+	if skillHitstop then
+		-- 2026-12-23: a skill's ordinary hit stops for its weight alone (a light one less than a basic attack)
+		base = if tier == "normal" then skillHitstop else math.max(base, skillHitstop)
 	end
 	local seconds = base * feel * (share or 1)
 	if seconds <= 0 then
@@ -68,7 +69,13 @@ function HitFeel.hitstop(
 	return math.min(math.max(seconds, HitFx.minFrames * frame), HitFx.maxHitstop)
 end
 
--- Scales a freeze of a skill's own data (Data/SkillVfx `hitstop`) by the option and the same frame floor.
+-- Whether a body whose last stop began at `last` (nil: never) may stand still again at `now`: once in HitFx.stopEvery s,
+-- a critical or the killing blow (`strong`) always.
+function HitFeel.mayStop(last: number?, now: number, strong: boolean): boolean
+	return strong or last == nil or now - last >= HitFx.stopEvery
+end
+
+-- Scales a freeze by the option and the same frame floor.
 function HitFeel.scaleHitstop(seconds: number, feel: number, frameSeconds: number?): number
 	local scaled = seconds * feel
 	if scaled <= 0 then

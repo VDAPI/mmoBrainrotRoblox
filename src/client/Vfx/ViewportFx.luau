@@ -70,6 +70,10 @@ type Line = {
 	head: Vector2?, -- the part of the image a long wrap shows (a SgKit core beam's sprite), else the whole image
 }
 
+-- Where an image is and how big at `t` seconds of its life (its face up along the frame's Y), instead of a flat disc at a
+-- point (SgKit.standDisc, plate); nil keeps the last.
+export type Pose = (t: number) -> (CFrame?, number, number)
+
 type Disc = {
 	part: BasePart,
 	decal: Decal,
@@ -83,6 +87,8 @@ type Disc = {
 	spin: number,
 	yaw: number,
 	follow: (() -> Vector3?)?,
+	fadeIn: number,
+	pose: Pose?,
 }
 
 type Stream = {
@@ -370,9 +376,18 @@ local function drawDisc(item: Disc, t: number, now: number)
 	local diameter = math.max(0.2, 2 * (item.from + (item.to - item.from) * eased))
 	local base = if item.follow then item.follow() or item.base else item.base
 	item.base = base
-	item.part.Size = Vector3.new(diameter, 0.05, diameter)
-	item.part.CFrame = CFrame.new(base) * CFrame.Angles(0, item.yaw + item.spin * (now - item.born), 0)
-	local fadeIn = math.clamp((now - item.born) / 0.1, 0, 1)
+	local pose = item.pose
+	if pose then
+		local frame, w, h = pose(now - item.born)
+		if frame then
+			item.part.Size = Vector3.new(math.max(0.05, w), 0.05, math.max(0.05, h))
+			item.part.CFrame = frame
+		end
+	else
+		item.part.Size = Vector3.new(diameter, 0.05, diameter)
+		item.part.CFrame = CFrame.new(base) * CFrame.Angles(0, item.yaw + item.spin * (now - item.born), 0)
+	end
+	local fadeIn = math.clamp((now - item.born) / item.fadeIn, 0, 1)
 	local fadeOut = if t > 0.7 then (t - 0.7) / 0.3 else 0
 	local alpha = 1 - (1 - item.alpha) * fadeIn
 	item.decal.Transparency = math.clamp(alpha + (1 - alpha) * fadeOut, 0, 1)
@@ -481,13 +496,13 @@ local function within(axis: Vector3, spread: number): Vector3
 	return axis * c + (u * math.cos(a) + v * math.sin(a)) * s
 end
 
-local NORMALS: { [Enum.NormalId]: Vector3 } = {
-	[Enum.NormalId.Top] = Vector3.new(0, 1, 0),
-	[Enum.NormalId.Bottom] = Vector3.new(0, -1, 0),
-	[Enum.NormalId.Front] = Vector3.new(0, 0, -1),
-	[Enum.NormalId.Back] = Vector3.new(0, 0, 1),
-	[Enum.NormalId.Right] = Vector3.new(1, 0, 0),
-	[Enum.NormalId.Left] = Vector3.new(-1, 0, 0),
+local NORMALS: { [string]: Vector3 } = {
+	Top = Vector3.new(0, 1, 0),
+	Bottom = Vector3.new(0, -1, 0),
+	Front = Vector3.new(0, 0, -1),
+	Back = Vector3.new(0, 0, 1),
+	Right = Vector3.new(1, 0, 0),
+	Left = Vector3.new(-1, 0, 0),
 }
 
 spawnBurst = function(view: View, at: CFrame, key: string, color: Color3, n: number, o: Opts, follow: Follow?): boolean
@@ -515,9 +530,8 @@ spawnBurst = function(view: View, at: CFrame, key: string, color: Color3, n: num
 	local w0, w1 = pair(o.rotSpeed, 0, 0)
 	local area: Vector3 = if typeof(o.area) == "Vector3" then o.area else Vector3.new(0.2, 0.2, 0.2)
 	local shape = if type(o.shape) == "string" then o.shape else "box"
-	local normal = if typeof(o.normal) == "EnumItem" then NORMALS[o.normal :: any] else nil
-	local axis = normal
-		or (if typeof(o.dir) == "Vector3" then NORMALS[Enum.NormalId.Front] else NORMALS[Enum.NormalId.Top])
+	local normal = if typeof(o.normal) == "EnumItem" then NORMALS[(o.normal :: EnumItem).Name] else nil
+	local axis = normal or (if typeof(o.dir) == "Vector3" then NORMALS.Front else NORMALS.Top)
 	local spreadXY = o.spreadXY
 	local spread =
 		math.rad(if typeof(spreadXY) == "Vector2" then math.max(spreadXY.X, spreadXY.Y) else tonumber(o.spread) or 180)
@@ -680,7 +694,8 @@ function ViewportFx.line(
 end
 
 -- A ground image of `key` on a flat invisible part in the preview's world (SgKit.disc in a preview: radius `from` ->
--- `to` over `grow` of its life, `alpha` at full show, `spin` rad/s); false without a preview or the texture.
+-- `to` over `grow` of its life, `alpha` at full show after `fadeIn` seconds, `spin` rad/s; `pose` places a standing image
+-- instead); false without a preview or the texture.
 function ViewportFx.disc(
 	at: Vector3,
 	key: string,
@@ -691,7 +706,9 @@ function ViewportFx.disc(
 	grow: number,
 	alpha: number,
 	spin: number,
-	follow: (() -> Vector3?)?
+	follow: (() -> Vector3?)?,
+	fadeIn: number?,
+	pose: Pose?
 ): boolean
 	local image = Textures.imageId(key)
 	if not ViewportFx.ready() or not image then
@@ -717,6 +734,8 @@ function ViewportFx.disc(
 		spin = spin,
 		yaw = rng:NextNumber(0, math.pi * 2),
 		follow = follow,
+		fadeIn = math.max(0.01, fadeIn or 0.1),
+		pose = pose,
 	}
 	table.insert(discs, item)
 	drawDisc(item, 0, item.born)

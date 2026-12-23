@@ -1326,28 +1326,7 @@ pieces.sgwShieldWallAlly = function(ctx: Ctx)
 	SgKit.disc(p, "ring", 2, GOLD, { seconds = 0.8, from = 0.4, grow = 0.4, alpha = 0.25 })
 end
 
--- Cleave -------------------------------------------------------------------------------------------------------------
--- Steel streams back off the drawn blade; a wide fan of streaks across the cone, a crescent of sparks on its rim.
-
-pieces.sgwCleaveCast = function(ctx: Ctx)
-	stream(ctx, tipOf(ctx), "spark", STEEL, 50, ctx.seconds, {
-		speed = { 1, 3 },
-		life = { 0.15, 0.3 },
-		size = { 0.3, 0 },
-		parallel = true,
-		squash = -0.6,
-		inherit = 0.3,
-	})
-	stream(ctx, partOf(ctx, "feet"), "dust", DUST, 25, ctx.seconds, {
-		area = Vector3.new(2, 0.2, 2),
-		speed = { 1, 3 },
-		spread = 60,
-		life = { 0.4, 0.6 },
-		size = { 0.8, 1.5 },
-		alpha = { 0.5, 1 },
-		emission = 0,
-	})
-end
+-- (Cleave has a file of its own: Vfx/SkillFx/cleave) the cone of an event: its level frame, radius and whole angle
 
 local function coneOf(ctx: Ctx): (CFrame, number, number)
 	local frame = frameOf(ctx)
@@ -1355,102 +1334,6 @@ local function coneOf(ctx: Ctx): (CFrame, number, number)
 	local flat = CFrame.lookAt(origin, origin + flatUnit(frame.LookVector, SgKit.facing(ctx.caster)))
 	local angle = tonumber(ctx.data.a) or (ctx.skill and tonumber(ctx.skill.angle)) or 90
 	return flat, math.max(3, ctx.radius), angle
-end
-
-pieces.sgwCleaveCore = function(ctx: Ctx)
-	local frame, r = coneOf(ctx)
-	heart(ctx, frame.Position + frame.LookVector * r * 0.45, STEEL, 3, "hitStar", 5)
-end
-
--- The blade's sweep across Cleave's cone (Data/SkillMotions cleave): from the far left at 0.2 s to the far right at
--- 0.36 s, crossing the middle at the hit (0.27), so the arc is already CLEAVE_PRE s drawn when the hit's pieces start.
-local CLEAVE_SWEEP = 0.16
-local CLEAVE_PRE = 0.07
-local CLEAVE_OVER = 25 -- degrees the swing runs past the cone at each side
-
-pieces.sgwCleaveFan = function(ctx: Ctx)
-	local frame, r, angle = coneOf(ctx)
-	local half = angle / 2
-	local n = 7
-	for i = 0, n - 1 do
-		local a = half - angle * i / (n - 1)
-		local dir = (frame * CFrame.Angles(0, math.rad(a), 0)).LookVector
-		local lift = UP * (0.3 * math.sin(i * 1.7))
-		SgKit.after(i * 0.018, function()
-			-- (Studio round 12: "a red wedge": the streaks' tails turned the class's red) steel to the tail
-			SgKit.ribbon(
-				SgKit.line(frame.Position + dir * 1.2 + lift, frame.Position + dir * r + lift),
-				0.09,
-				STEEL,
-				{ width = 0.55, life = 0.2, key = "trailStreak", to = STEEL_DEEP, simple = ctx.simple }
-			)
-		end)
-	end
-	-- (round 11: a 0.14 s trail is two or three points at a low frame rate) the swing is drawn by beams bent like arcs.
-	-- (Studio round 12: "at 0.3 s only the hit flash and a red wedge": a thin white line that only began at the far
-	-- edge at the hit, when the blade was already halfway across) a wide crescent of blue steel caught up to the blade
-	-- (`pre`), running past the cone at both sides, its white-hot edge on the outside throwing sparks
-	local reach = half + CLEAVE_OVER
-	local arcs = math.max(1, math.ceil(reach * 2 / 100))
-	SgKit.ribbon(swing(frame, r * 0.78, reach, -reach, 0), CLEAVE_SWEEP, STEEL_DEEP:Lerp(STEEL, 0.3), {
-		width = 2.6,
-		life = 0.3,
-		key = "trailStreak",
-		to = STEEL_DARK,
-		white = 0.35,
-		emission = 0.45,
-		brightness = 1.1,
-		simple = ctx.simple,
-		beams = arcs,
-		pre = CLEAVE_PRE,
-	})
-	SgKit.ribbon(swing(frame, r * 0.9, reach, -reach, 0), CLEAVE_SWEEP, HOT, {
-		width = 0.55,
-		life = 0.2,
-		key = "trailStreak",
-		to = SPARK,
-		white = 0.2,
-		simple = ctx.simple,
-		beams = arcs,
-		coreOnly = true,
-		pre = CLEAVE_PRE,
-		emit = "spark",
-		rate = 320,
-		emitOpts = {
-			speed = { 3, 9 },
-			life = { 0.25, 0.45 },
-			size = { 0.3, 0 },
-			parallel = true,
-			squash = -0.6,
-			drag = 2,
-			accel = Vector3.new(0, -30, 0),
-			simple = ctx.simple,
-		},
-	})
-end
-
-pieces.sgwCleaveDust = function(ctx: Ctx)
-	local frame, r, angle = coneOf(ctx)
-	local g = SgKit.ground(frame.Position)
-	dustPuff(ctx, g + UP * 0.6 + frame.LookVector * 1.5, DUST, 22, 1.8, {
-		dir = frame.LookVector,
-		yawSpread = angle / 2,
-		spread = 8,
-		speed = { r * 0.8, r * 1.4 },
-		drag = 3,
-	})
-	-- stone chips (the droplet texture is never used on this class: Studio round 12)
-	spray(ctx, frame.Position + frame.LookVector * r * 0.5, "debris", ROCK, 20, {
-		dir = frame.LookVector,
-		spread = angle / 2,
-		speed = { 6, 14 },
-		life = { 0.4, 0.7 },
-		size = { 0.3, 0.15 },
-		accel = Vector3.new(0, -40, 0),
-		rot = { 0, 360 },
-		rotSpeed = { -200, 200 },
-		emission = 0,
-	})
 end
 
 -- Rend ---------------------------------------------------------------------------------------------------------------

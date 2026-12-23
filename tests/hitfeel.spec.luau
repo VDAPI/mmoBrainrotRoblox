@@ -33,6 +33,35 @@ describe("HitFeel (walka-B)", function()
 		expect(math.abs(quiet - HitFx.tiers.kill.hitstop * HitFx.quietKill) < 1e-9).toBe(true)
 	end)
 
+	it("a skill's ordinary hit stops for its weight, a critical or the kill for the larger of the two", function()
+		local frame = 1 / 120
+		expect(HitFeel.hitstop("normal", nil, 1, nil, 0.035, frame)).toBeNear(0.035, 1e-9) -- under the row's 0.04
+		expect(HitFeel.hitstop("normal", nil, 1, nil, 0.12, frame)).toBeNear(0.12, 1e-9)
+		expect(HitFeel.hitstop("normal", nil, 1, nil, 0, frame)).toBe(0) -- a helping skill
+		expect(HitFeel.hitstop("strong", nil, 1, nil, 0.035, frame)).toBeNear(HitFx.tiers.strong.hitstop, 1e-9)
+		expect(HitFeel.hitstop("strong", nil, 1, nil, 0.12, frame)).toBeNear(0.12, 1e-9)
+		expect(HitFeel.hitstop("normal", nil, 0, nil, 0.12, frame)).toBe(0) -- the option off
+	end)
+
+	it("a body stops at most once in stopEvery s; a critical and the kill always stop it", function()
+		expect(HitFeel.mayStop(nil, 5, false)).toBe(true)
+		expect(HitFeel.mayStop(5, 5 + HitFx.stopEvery * 0.9, false)).toBe(false)
+		expect(HitFeel.mayStop(5, 5 + HitFx.stopEvery * 0.9, true)).toBe(true)
+		expect(HitFeel.mayStop(5, 5 + HitFx.stopEvery, false)).toBe(true)
+	end)
+
+	it("the flashes of the elements are softer than the white one and never flicker faster than twiceEvery", function()
+		for id, e in HitFx.byElement do
+			expect({ id, e.flash < HitFx.tiers.normal.flash, string.match(e.color, "^#%x%x%x%x%x%x$") ~= nil }).toEqual({
+				id,
+				true,
+				true,
+			})
+			expect({ id, e.seconds > 0 and e.seconds <= 0.3, e.stop > 0, e.lean > 0 }).toEqual({ id, true, true, true })
+		end
+		expect(HitFx.twiceEvery >= 0.4 and HitFx.twiceGap < HitFx.twiceEvery).toBe(true)
+	end)
+
 	it("glows the edge only from minPct of max HP, quieter under the vignette's line", function()
 		expect(HitFeel.hurtEdge(5, 100, 80, 1, 25)).toBe(nil)
 		local light = HitFeel.hurtEdge(HitFx.hurt.minPct, 100, 80, 1, 25)

@@ -918,7 +918,8 @@ pieces.sgmFireboltHit = function(ctx: Ctx)
 	smoke(at, 3, 1.2, s, { life = { 0.6, 1 } })
 end
 
--- Fireball: fire gathered at the hip between both hands over a burning rune, a big flaming orb, a fire mushroom.
+-- Fireball's old look, kept for Elemental Burst only until that has a file of its own (Vfx/SkillFx; Fireball has): fire
+-- gathered at the hip between both hands over a burning rune, a big flaming orb, a fire mushroom.
 pieces.sgmFireballCast = function(ctx: Ctx)
 	local k = castOf(ctx)
 	if not k then

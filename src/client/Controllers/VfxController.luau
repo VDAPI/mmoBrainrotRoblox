@@ -23,11 +23,11 @@
 --       picks the pieces of later waves, `waves` (Cataclysm) gets one event per wave; a pull raises dust. Arcane
 --       Charges circle every player who has them (orbs from the "Effects" attribute).
 -- Pieces come from client/Vfx/Library (pooled parts, Config.Vfx.maxActive at once); effects of other players far
--- away and low graphics quality use the simple versions. Melee impacts freeze both animations for a moment (hitstop)
+-- away and low graphics quality use the simple versions. The bodies stop at the "dmg" event (CombatFxController)
 -- and big skills shake the camera of players nearby (setting "Camera shake"). S110: every delay of an effect runs on
 -- the effect clock (Vfx/Clock, AnimLab freezes it); only the local movement lock stays on task.delay.
 -- S111: the impact (the first wave / tick; a projectile when it leaves) plays the skill's Data/Sfx key through
--- SfxController (Logic/SfxRules.skillKey: SkillVfx.sound, skill.<id>, then the default of the skill's kind).
+-- Vfx/SkillSounds and SfxController (Logic/SfxRules.skillKey: SkillVfx.sound, skill.<id>, then the kind's default).
 -- S112: the new pieces impactFlash, sparks, groundDecal, smokePuff, magicCircle, ringWave (Vfx/Library) and the texture
 -- keys of SkillVfx (decal, circle, sparks); a rune shows the circle of the skill's class (Data/VfxTextures).
 -- S114: what `n` of an impact means comes from Logic/SkillFxWave (a wave only for circleSelf and per-wave
@@ -70,6 +70,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
@@ -86,12 +87,13 @@ local SgKit = require(script.Parent.Parent.Vfx.SgKit)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
+local SkillSounds = require(script.Parent.Parent.Vfx.SkillSounds)
 local Sfx = require(ReplicatedStorage.Shared.Data.Sfx)
-local SfxRules = require(ReplicatedStorage.Shared.Logic.SfxRules)
 local SkillVfx = require(ReplicatedStorage.Shared.Data.SkillVfx)
 local SkillFxWave = require(ReplicatedStorage.Shared.Logic.SkillFxWave)
 local SkillGeom = require(ReplicatedStorage.Shared.Logic.SkillGeom)
 local SkillJuice = require(ReplicatedStorage.Shared.Logic.SkillJuice)
+local SkillJuiceData = require(ReplicatedStorage.Shared.Data.SkillJuice)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local State = require(script.Parent.Parent.UI.State)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
@@ -133,7 +135,7 @@ local falcons: { [string]: Library.Falcon } = {}
 local PREVIEW_FALCON = "preview" -- falcon key of a preview model without an EntityId (skills window)
 
 -- Camera shake handler (CombatFxController.Shake), set in Init.
-local shakeCamera: ((strength: number) -> ())? = nil
+local shakeCamera: ((strength: number, toward: Vector3?) -> ())? = nil
 -- Local movement lock while our own `lock` motion plays (released by the motion's end).
 local lockToken = 0
 -- S80: the running lock (humanoid, speed before it, speed it set), so beamEnd can give the walk back at once.
@@ -186,6 +188,8 @@ local castGlows: { [string]: () -> () } = {}
 -- Owner 2026-11-10 (skill juice, review): the punches each caster's skill is landing now (punch: one in full, a few
 -- beats, then none; Logic/SkillJuice.momentPunch forgets a moment once it passed)
 local punchMoments: SkillJuice.Moments = {}
+-- 2026-12-23: our own signature casts (Data/SkillJuice weight `zoom`) whose blow has not closed the camera in yet (punch)
+local zoomsAwaiting: { [string]: boolean } = {}
 -- S115: the per-wave event's `d` of Offense.circleTarget (Cataclysm: the rock lands with the wave's damage)
 local WAVE_LAND = 0.2
 -- S115: Arrow Rain's arrows fall from this height; the flash plays on every n-th arrow (cost)
@@ -416,7 +420,8 @@ local function inWorld(caster: Model?): boolean
 end
 
 -- A blow of `strength` landing at `at` shakes our camera (Logic/SkillJuice.shakeAt: fading with the distance; our own
--- blows at least ownFloor of it wherever they land, others' half as much).
+-- blows at least ownFloor of it wherever they land, others' half as much). 2026-12-23: it jolts the way the blow goes,
+-- from the caster to `at`; a blow round the caster himself has no way of its own (CameraShake: up and down).
 local function shakeNear(at: Vector3?, strength: number?, caster: Model?)
 	if not strength or strength <= 0 or not shakeCamera or not at or not inWorld(caster) then
 		return
@@ -429,7 +434,8 @@ local function shakeNear(at: Vector3?, strength: number?, caster: Model?)
 	local own = caster ~= nil and caster == character
 	local kick = SkillJuice.shakeAt(strength, (root.Position - at).Magnitude, own)
 	if kick > 0.01 then
-		(shakeCamera :: (number) -> ())(kick)
+		local way = if caster then Library.flat(at - centre(caster)) else Vector3.zero;
+		(shakeCamera :: (number, Vector3?) -> ())(kick, if way.Magnitude > 1.5 then way.Unit else nil)
 	end
 end
 
@@ -470,6 +476,12 @@ local function punch(
 		return
 	end
 	local plan = SkillJuice.plan(skill, entry, data.el)
+	-- 2026-12-23: the first full punch of our own signature cast closes the camera in, once a cast
+	local own = caster ~= nil and caster == player.Character
+	if own and verdict == "full" and zoomsAwaiting[skill.id] then
+		zoomsAwaiting[skill.id] = nil
+		CameraShake.Zoom(SkillJuiceData.WEIGHTS[plan.weight].zoom or 0)
+	end
 	local origin = if caster then centre(caster) else nil
 	local away = if origin and Library.flat(at - origin).Magnitude > 0.5
 		then Library.flat(at - origin).Unit + Vector3.new(0, 0.5, 0)
@@ -479,7 +491,7 @@ local function punch(
 		weight = if lighter then SkillJuice.lighter(plan.weight) else plan.weight,
 		color = color,
 		simple = simple,
-		own = caster ~= nil and caster == player.Character,
+		own = own,
 		support = plan.support,
 		radius = tonumber(data.r) or skill.radius,
 		dir = away,
@@ -503,49 +515,14 @@ local function cutShort(id: string?)
 		return
 	end
 	castTokens[id] = tokenOf(id) + 1
+	local character = player.Character
+	if character and character:GetAttribute("EntityId") == id then
+		table.clear(zoomsAwaiting)
+	end
 	local stop = castGlows[id]
 	if stop then
 		castGlows[id] = nil
 		stop()
-	end
-end
-
--- S111: the skill's sound (Data/Sfx key: SkillVfx.sound, else skill.<id>, else the default of its kind, Logic/SfxRules)
--- at the impact point, or at the caster when there is none. A caster outside Workspace (the skills-window preview)
--- is silent: its points are viewport coordinates, not world ones.
-local function playSound(
-	skill: SkillData.SkillDef,
-	entry: SkillVfx.Entry?,
-	at: Vector3?,
-	caster: Model?,
-	data: { [string]: any }
-)
-	if caster and not caster:IsDescendantOf(Workspace) then
-		return
-	end
-	local key = SfxRules.skillKey(skill, if entry then entry.sound else nil, Sfx.playable)
-	local where: (Vector3 | Model)? = at or caster
-	if key and where then
-		SfxController.Play(key, where, SfxController.WhoOf(caster), casterKey(data))
-	end
-end
-
--- S114 / S115: a phase sound of the skill (skill.<id>.<phase>: cast, trigger, wave; or a full key such as
--- skill.falcon.strike) at `at` or the caster, when it has an id. Silent for the skills-window preview.
-local function phaseSound(
-	skill: SkillData.SkillDef,
-	phase: string,
-	at: Vector3?,
-	caster: Model?,
-	data: { [string]: any }
-)
-	if caster and not caster:IsDescendantOf(Workspace) then
-		return
-	end
-	local key = `skill.{skill.id}.{phase}`
-	local where: (Vector3 | Model)? = at or caster
-	if where and Sfx.playable(key) then
-		SfxController.Play(key, where, SfxController.WhoOf(caster), casterKey(data))
 	end
 end
 
@@ -675,30 +652,29 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 		{ hits = tonumber(data.w), move = tonumber(data.mv) ~= nil }
 	)
 	local simple = simpleAt(centre(caster), caster)
-	-- S114: the wind-up sound of a skill that has one (skill.<id>.cast), at the caster
-	phaseSound(skill, "cast", nil, caster, data)
-	-- owner 2026-11-10 (skill juice): the cast voice of every other skill whose blow or shot does not follow at once
 	local firstAt = if motion then tonumber(data.ct) or motion.release or motion.hit else nil
-	if SkillJuice.voiced(skill.id, firstAt, Sfx.playable) then
-		phaseSound(skill, "voice", nil, caster, data)
-	end
 	-- S115: the waves of this cast for impacts that do not carry them (Volley's fan)
 	local id = casterKey(data)
+	-- owner 2026-11-10: this cast's token; a fizzle or the caster's death bumps it (cutShort)
+	local castToken = tokenOf(id)
+	local function cutOff(): boolean
+		return tokenOf(id) ~= castToken
+	end
+	-- S114, owner 2026-11-10, 2026-12-23: the wind-up in time with the blow (Vfx/SkillSounds)
+	SkillSounds.cast(skill, entry, motion, caster, data, cutOff)
 	if id then
 		castWaves[id] = { skill = skill.id, w = tonumber(data.w) or skill.hits or 1, move = tonumber(data.mv) ~= nil }
 		if entry and entry.strike then
 			SkillJuice.stormCast(stormsAwaiting, id, skill.id) -- owner 2026-11-10: its first strike is still to come
 		end
 	end
+	if caster == player.Character and SkillJuiceData.WEIGHTS[SkillJuice.weightOf(skill.id)].zoom then
+		zoomsAwaiting[skill.id] = true
+	end
 	if not Pool.take() then
 		return
 	end
 	Pool.done(1.5)
-	-- owner 2026-11-10: this cast's token; a fizzle or the caster's death bumps it (cutShort)
-	local castToken = tokenOf(id)
-	local function cutOff(): boolean
-		return tokenOf(id) ~= castToken
-	end
 	if entry and motion then
 		if entry.trail and motion.trail and not simple then
 			Library.weaponTrail(caster, color, motion.trail.from, motion.trail.to)
@@ -1311,7 +1287,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				end
 			end
 			if n == 1 then
-				playSound(skill, entry, at, caster, data)
+				SkillSounds.blow(skill, entry, at, caster, data)
 				punch(skill, entry, data, centre(target), caster, color, simple, true) -- owner 2026-11-10
 			end
 		end
@@ -1341,10 +1317,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				else nil
 			punch(skill, entry, data, landAt, caster, color, simple, laterShot, laterShot)
 			local plan = SkillJuice.plan(skill, entry, data.el)
-			local blow = SkillJuice.impactKey(plan.style, Sfx.playable)
-			if blow and landAt and inWorld(caster) then
-				SfxController.Play(blow, landAt, SfxController.WhoOf(caster), casterKey(data))
-			end
+			SkillSounds.arrive(skill, landAt, caster, data, laterShot)
 			shakeNear(landAt, if own then plan.shake else entry.shake, caster)
 		end
 		-- W30: the release pieces where the shot leaves (SkillVfx releaseFx) and a flight of its own (flight): the
@@ -1378,7 +1351,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 			})
 		end
 		-- the cast sound at the caster when the projectile leaves (the hit's material comes with its dmg event)
-		playSound(skill, entry, nil, caster, data)
+		SkillSounds.launch(skill, entry, nil, caster, data)
 		return
 	end
 	if kind == "chain" then
@@ -1410,7 +1383,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				end
 			end
 		end
-		playSound(skill, entry, at, caster, data)
+		SkillSounds.blow(skill, entry, at, caster, data)
 		return
 	end
 	-- S114 (Logic/SkillFxWave): `n` is a wave only for circleSelf and per-wave circleTarget; for the rest it counts
@@ -1507,46 +1480,39 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 			end
 		end
 	end
-	-- Hitstop on melee blows (with the core: S114 coreDelay) and camera shake for big ones (when the blow lands).
-	local hitstop = entry.hitstop
-	if hitstop and caster then
-		local function stop()
-			AnimationController.Hitstop(caster, hitstop)
-			if target then
-				AnimationController.Hitstop(target, hitstop)
-			end
-		end
-		if coreDelay > 0 then
-			Clock.after(coreDelay, stop)
-		else
-			stop()
-		end
-	end
-	-- S115: later waves shake half as hard; a storm with leadStrike shakes (and sounds) with its first strike. Owner
+	-- Camera shake for big blows, when the blow lands: with the landing (landsAfter) and the core (coreDelay). The bodies'
+	-- stop and lean come with the "dmg" event (2026-12-23: CombatFxController, Logic/SkillJuice.answer).
+	-- S115: later waves shake half as hard (Logic/SkillJuice.waveShake: Titan's Wrath's last one in full); a storm with leadStrike shakes (and sounds) with its first strike. Owner
 	-- 2026-11-10: our own blows kick by their weight (Logic/SkillJuice.ownShake); one kick per event, not per target
 	local base = if caster ~= nil and caster == player.Character
 		then SkillJuice.plan(skill, entry, data.el).shake
 		else entry.shake
-	local shake = if entry.leadStrike or info.target > 1 then nil elseif base and wave > 1 then base * 0.5 else base
-	if landDelay > 0 then
-		Clock.after(landDelay, shakeNear, at, shake, caster)
+	local cast = if id then castWaves[id] else nil
+	local waves = if cast and cast.skill == skill.id then cast.w else skill.hits
+	local shake = if entry.leadStrike or info.target > 1 then nil else SkillJuice.waveShake(skill.id, base, wave, waves)
+	if landDelay + coreDelay > 0 then
+		Clock.after(landDelay + coreDelay, shakeNear, at, shake, caster)
 	else
 		shakeNear(at, shake, caster)
 	end
 	if wave > 1 then
 		-- S115: a later wave's own sound (skill.<id>.wave), when it has one
 		if landDelay > 0 then
-			Clock.after(landDelay, phaseSound, skill, "wave", at, caster, data)
+			Clock.after(landDelay, SkillSounds.phase, skill, "wave", at, caster, data)
 		else
-			phaseSound(skill, "wave", at, caster, data)
+			SkillSounds.phase(skill, "wave", at, caster, data)
 		end
 	end
 	if wave == 1 and info.target == 1 and not entry.leadStrike then
-		local soundDelay = landDelay + coreDelay
+		-- 2026-12-23: a shot is heard when the string lets go, not when its picture lands
+		local soundDelay = if SkillSounds.released(skill) then 0 else landDelay + coreDelay
 		if soundDelay > 0 then
-			Clock.after(soundDelay, playSound, skill, entry, at, caster, data)
+			Clock.after(soundDelay, SkillSounds.blow, skill, entry, at, caster, data)
 		else
-			playSound(skill, entry, at, caster, data)
+			SkillSounds.blow(skill, entry, at, caster, data)
+		end
+		if info.count and not entry.strike then
+			SkillSounds.waves(skill, info.count, soundDelay, at, caster, data)
 		end
 	end
 end
@@ -1684,7 +1650,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				end
 			end
 			if wave == 1 then
-				playSound(skill, entry, centre(target), caster, data)
+				SkillSounds.blow(skill, entry, centre(target), caster, data)
 			end
 		end
 	elseif v == "dieFace" then
@@ -1749,7 +1715,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 					Library.ringWave(hit, 3, color, { simple = far })
 				end
 			end
-			phaseSound(skill, "strike", hit, caster, data)
+			SkillSounds.phase(skill, "strike", hit, caster, data)
 		end
 		local falcon = falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 4)
 		if falcon then
@@ -1832,8 +1798,17 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				piece(name, skill, entry, data, color, caster, nil, simple)
 			end
 			-- owner 2026-11-10: every strike one step lighter, after the first one only its core and ring
-			punch(skill, entry, data, at, caster, color, simple, true, not firstStrike(data, skill))
-			phaseSound(skill, "wave", at, caster, data)
+			local opening = firstStrike(data, skill)
+			punch(skill, entry, data, at, caster, color, simple, true, not opening)
+			-- 2026-12-23: Tempest's first bolt brings its thunder (leadStrike: the opening plays none)
+			if opening and entry.leadStrike then
+				local own = caster ~= nil and caster == player.Character
+				local lead = if own then SkillJuice.plan(skill, entry, data.el).shake else entry.shake
+				shakeNear(at, lead or 0.3, caster)
+				SkillSounds.blow(skill, entry, at, caster, data)
+			else
+				SkillSounds.phase(skill, "wave", at, caster, data)
+			end
 		else
 			Library.lightning(at + Vector3.new(0, 28, 0), at, ELEMENT_COLORS.lightning, 0.5, simple)
 			Library.shockwave(at, radius, ELEMENT_COLORS.lightning, 0.35, simple)
@@ -1858,10 +1833,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 					local own = caster ~= nil and caster == player.Character
 					local lead = if own then SkillJuice.plan(skill, entry, data.el).shake else entry.shake
 					shakeNear(at, lead or 0.3, caster)
-					playSound(skill, entry, at, caster, data)
+					SkillSounds.blow(skill, entry, at, caster, data)
 				else
 					shakeNear(at, 0.3, caster)
-					phaseSound(skill, "wave", at, caster, data)
+					SkillSounds.phase(skill, "wave", at, caster, data)
 				end
 			end)
 		else
@@ -1876,7 +1851,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "trapTrigger" then
 		-- S115: the snare of this trap goes, the trap's own sound plays
 		springSnare(casterKey(data), at, radius)
-		phaseSound(skill, "trigger", at, caster, data)
+		SkillSounds.phase(skill, "trigger", at, caster, data)
 		punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10: the trap springs
 		local trigger = entry and entry.trigger
 		if entry and trigger then
@@ -2352,13 +2327,14 @@ local function watchPlayer(other: Player)
 end
 
 -- Hooked by CombatFxController (camera shake with the setting applied).
-function VfxController.SetShake(fn: (strength: number) -> ())
+function VfxController.SetShake(fn: (strength: number, toward: Vector3?) -> ())
 	shakeCamera = fn
 end
 
 function VfxController.Init(registry)
 	AnimationController = registry.Get("AnimationController")
 	SfxController = registry.Get("SfxController")
+	SkillSounds.bind(SfxController)
 end
 
 function VfxController.Start()

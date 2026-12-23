@@ -11,8 +11,9 @@
 --            lightning), Mage the element of the spell or the weapon (fire embers and flames, ice shards and mist,
 --            lightning sparks and arcs) and arcane stars without one
 --   motions  how particles of a layer move (speed, drag, gravity, life, size, facing)
---   weights  light (support), medium (a normal blow), heavy (finishers and big blows): sizes, particle counts on the
---            high graphics level (Logic/SkillJuice.count scales them down), light, chips and the own camera kick
+--   weights  light, medium, heavy and signature (WEIGHT_OF names every skill's): sizes, particle counts on the high
+--            graphics level (Logic/SkillJuice.count scales them down), light, chips, the own camera kick and zoom, and how
+--            the struck body answers (stop, lean, a boss's flash; CombatFxController on the "dmg" event)
 
 export type Motion = {
 	speed: { number }, -- studs/s { min, max } at weight 1
@@ -53,6 +54,11 @@ export type Weight = {
 	ring: number, -- ground ring radius in studs (also capped by the skill's own radius)
 	light: number, -- PointLight range in studs (0 = none); brightness and time below
 	shake: number, -- our own camera kick (0..1, the strength Vfx/CameraShake takes)
+	stop: number, -- seconds the struck body stands still (Logic/HitFeel.hitstop: never under two frames of the device)
+	lean: number, -- how hard it leans away from the blow (x the plan's flinch, like Data/HitFx.tiers.lean)
+	bossFlash: number?, -- seconds a boss's flash fades (a boss never stands still); nil = the hit recipe's
+	tail: number?, -- low quiet voices after our own blow (Data/Sfx skill.tail.<style>, Vfx/SkillSounds); nil = none
+	zoom: number?, -- degrees our own camera closes in at the blow (Vfx/CameraShake.Zoom); nil = none
 }
 
 local MOTIONS: { [string]: Motion } = {
@@ -279,7 +285,19 @@ local STYLES: { [string]: Style } = {
 
 -- Owner 2026-12-07 ("dynamiczne", hits barely visible on a mid graphics level): bigger and denser than the first pass
 local WEIGHTS: { [string]: Weight } = {
-	light = { flare = 0.95, punch = 0.85, motes = 9, burst = 14, puff = 4, chips = 0, ring = 5, light = 11, shake = 0 },
+	light = {
+		flare = 0.95,
+		punch = 0.85,
+		motes = 9,
+		burst = 14,
+		puff = 4,
+		chips = 0,
+		ring = 5,
+		light = 11,
+		shake = 0,
+		stop = 0.035,
+		lean = 1,
+	},
 	medium = {
 		flare = 1.15,
 		punch = 1.15,
@@ -289,7 +307,9 @@ local WEIGHTS: { [string]: Weight } = {
 		chips = 0,
 		ring = 7,
 		light = 15,
-		shake = 0,
+		shake = 0.15,
+		stop = 0.06,
+		lean = 1.25,
 	},
 	heavy = {
 		flare = 1.4,
@@ -301,6 +321,27 @@ local WEIGHTS: { [string]: Weight } = {
 		ring = 10,
 		light = 22,
 		shake = 0.45,
+		stop = 0.085,
+		lean = 1.6,
+		tail = 1,
+		bossFlash = 0.22,
+	},
+	-- the showpieces (14 skills): the heavy blow's particles, a little bigger, and the camera closes in
+	signature = {
+		flare = 1.5,
+		punch = 1.75,
+		motes = 18,
+		burst = 26,
+		puff = 9,
+		chips = 12,
+		ring = 12,
+		light = 24,
+		shake = 0.65,
+		stop = 0.12,
+		lean = 1.9,
+		tail = 2,
+		bossFlash = 0.22,
+		zoom = 3,
 	},
 }
 
@@ -319,23 +360,131 @@ local SUPPORT: { [string]: boolean } = {
 }
 local HEALS: { [string]: boolean } = { heal = true, groupHeal = true, hot = true, healZone = true, resurrect = true }
 
--- Big blows and finishers beyond the rule of Logic/SkillJuice.weightOf (a strong shake or a finisher is heavy anyway).
-local HEAVY: { [string]: boolean } = {
-	rend = true, -- spends Fury
-	pyroblast = true,
-	glacialSpike = true,
-	stormArrow = true,
-	deadlyBolt = true,
-	lightningLance = true,
-	shatter = true,
+-- The weight of every active skill, set by hand (2026-12-23, docs/zespol/animacje/E00/uderzenie-i-dzwiek.md section 4):
+-- one table feeds the flare and the punch, our camera's kick and zoom, and through the "dmg" event the struck body's
+-- stop, lean and flash. A new active skill needs a row here (tests/skilljuice.spec).
+local WEIGHT_OF: { [string]: string } = {
+	-- Warrior
+	mightyStrike = "medium",
+	charge = "heavy",
+	bladeWhirl = "medium",
+	taunt = "light",
+	bloodlust = "medium",
+	earthquake = "heavy",
+	intercept = "light",
+	lastBastion = "heavy",
+	shieldWall = "signature",
+	cleave = "medium",
+	rend = "heavy",
+	titansWrath = "signature",
+	carnage = "heavy",
+	battleCry = "medium",
+	warBanner = "heavy",
+	crushingBlow = "heavy",
+	advanceOrder = "signature",
+	shieldSweep = "medium",
+	shieldBash = "heavy",
+	vindicate = "heavy",
+	brutalStrike = "medium",
+	sunder = "medium",
+	warStomp = "heavy",
+	execute = "heavy",
+	duel = "light",
+	-- Cleric
+	holyStrike = "medium",
+	heal = "light",
+	radiance = "medium",
+	circleOfLight = "medium",
+	shieldOfFaith = "light",
+	judgement = "heavy",
+	renew = "light",
+	sanctuary = "medium",
+	divineIntervention = "signature",
+	guardianAngel = "signature",
+	resurrection = "heavy",
+	fortuneDice = "light",
+	prayer = "light",
+	wheelOfFortune = "signature",
+	purify = "light",
+	brandOfLight = "light",
+	auraOfEndurance = "medium",
+	hammerOfHeaven = "signature",
+	lightRay = "light",
+	blindingLight = "medium",
+	miracle = "heavy",
+	consecrate = "medium",
+	holyChains = "medium",
+	holyNova = "heavy",
+	rebuke = "heavy",
+	-- Hunter
+	aimedShot = "medium",
+	doubleShot = "light",
+	disengage = "light",
+	arrowRain = "medium",
+	venomArrow = "medium",
+	volley = "medium",
+	piercingArrow = "heavy",
+	drawBead = "light",
+	stormArrow = "heavy",
+	heartseeker = "signature",
+	frostTrap = "medium",
+	venomSnare = "light",
+	camouflage = "light",
+	snarefield = "heavy",
+	falcon = "medium",
+	huntersMark = "light",
+	drive = "signature",
+	pinningShot = "medium",
+	windstep = "light",
+	heavyBolt = "medium",
+	netShot = "medium",
+	deadlyBolt = "heavy",
+	huntersSnare = "light",
+	falconDive = "medium",
+	-- Mage
+	firebolt = "light",
+	fireball = "heavy",
+	iceShard = "light",
+	chainLightning = "medium",
+	blink = "light",
+	frostNova = "heavy",
+	meteor = "signature",
+	firewall = "heavy",
+	flameWave = "heavy",
+	emberShield = "light",
+	pyroblast = "heavy",
+	combustion = "heavy",
+	immolate = "heavy",
+	meteorStorm = "signature",
+	elementalVortex = "medium",
+	cataclysm = "signature",
+	manaShield = "light",
+	evocation = "medium",
+	arcaneDischarge = "medium",
+	arcaneTorrent = "medium",
+	hailstorm = "medium",
+	iceBarrier = "light",
+	glacialSpike = "heavy",
+	frozenOrb = "medium",
+	deepFreeze = "heavy",
+	shatter = "heavy",
+	blizzard = "signature",
+	lightningBolt = "light",
+	staticShock = "medium",
+	stormArmor = "light",
+	thunderStrike = "heavy",
+	ballLightning = "medium",
+	lightningLance = "heavy",
+	tempest = "signature",
+	counterspell = "light",
+	elementalBurst = "medium",
+	weaveRune = "light",
+	wovenShields = "light",
+	sealCage = "heavy",
 }
--- Skills played lighter than their kind says (a mark, a stance).
-local LIGHT: { [string]: boolean } = {
-	drawBead = true,
-	huntersMark = true,
-	brandOfLight = true,
-	holyChains = true,
-}
+
+-- Skills whose last wave shakes our camera in full (later waves shake half as hard): the third blow is the finale.
+local LAST_WAVE_FULL: { [string]: boolean } = { titansWrath = true }
 
 -- The style of a skill of `class` of `kind` with `element` (the skill's, or the weapon's for adaptive looks).
 local function styleOf(class: string?, kind: string, element: string?): string
@@ -363,13 +512,17 @@ end
 -- the middle pitch (0.97..1.03, so every step of Data/Sfx VOICE_STEPS stays in the allowed 0.85..1.15; styles sharing a
 -- file differ by other than a step, 0.025) and the volume of the style. The skills of a style take its ids in turn and move one pitch step after each round, so no two skills
 -- of a class sound the same.
-export type Voice = { ids: { string }, pitch: number, volume: number, hint: string }
+-- `lead` (2026-12-23): the voice starts this many seconds before the blow instead of at the cast's start (a Warrior's
+-- shout or stance, a Hunter's trap or mark: their short files died out before the blow); nil = at the start (spells
+-- gather from the first moment).
+export type Voice = { ids: { string }, pitch: number, volume: number, hint: string, lead: number? }
 local VOICES: { [string]: Voice } = {
 	steel = {
 		ids = { "UNSHEATH", "SWOOSH", "WHOOSH_01" },
 		pitch = 1.02,
 		volume = 0.42,
 		hint = "steel ring blade gleam short",
+		lead = 0.2,
 	},
 	holy = {
 		ids = { "SELECT_02", "SELECT_01", "SWEEP" },
@@ -383,6 +536,7 @@ local VOICES: { [string]: Voice } = {
 		pitch = 1,
 		volume = 0.4,
 		hint = "arrow nock click quick",
+		lead = 0.2,
 	},
 	venom = { ids = { "SWITCH", "SPLAT" }, pitch = 0.97, volume = 0.38, hint = "poison hiss click" },
 	fire = { ids = { "WHOOSH_04", "SWEEP" }, pitch = 0.97, volume = 0.42, hint = "fire ignite whoosh" },
@@ -392,7 +546,7 @@ local VOICES: { [string]: Voice } = {
 }
 
 -- The blow of a projectile arriving (Data/Sfx skill.impact.<style>): spells sound where they land; arrows and steel
--- keep the hit material of their damage only.
+-- keep the hit material and the weapon's hit of their damage (CombatFxController).
 local IMPACT_VOICES: { [string]: Voice } = {
 	fire = { ids = { "BASS" }, pitch = 1.1, volume = 0.45, hint = "small fire explosion pop" },
 	ice = { ids = { "SNAP" }, pitch = 1.12, volume = 0.42, hint = "ice shatter crack" },
@@ -401,6 +555,9 @@ local IMPACT_VOICES: { [string]: Voice } = {
 	holy = { ids = { "SELECT_02" }, pitch = 1.12, volume = 0.4, hint = "holy light impact chime" },
 	venom = { ids = { "SPLAT" }, pitch = 0.95, volume = 0.42, hint = "poison splat burst" },
 }
+-- 2026-12-23: a second layer over that blow (a Data/Sfx key): the pack's magic hit under the chime of a landing arcane
+-- or holy shot.
+local IMPACT_LAYERS: { [string]: string } = { arcane = "weapon.wand.hit", holy = "weapon.wand.hit" }
 
 return table.freeze({
 	MOTIONS = table.freeze(MOTIONS),
@@ -408,9 +565,10 @@ return table.freeze({
 	WEIGHTS = table.freeze(WEIGHTS),
 	SUPPORT = table.freeze(SUPPORT),
 	HEALS = table.freeze(HEALS),
-	HEAVY = table.freeze(HEAVY),
-	LIGHT = table.freeze(LIGHT),
+	WEIGHT_OF = table.freeze(WEIGHT_OF),
+	LAST_WAVE_FULL = table.freeze(LAST_WAVE_FULL),
 	VOICES = table.freeze(VOICES),
 	IMPACT_VOICES = table.freeze(IMPACT_VOICES),
+	IMPACT_LAYERS = table.freeze(IMPACT_LAYERS),
 	styleOf = styleOf,
 })
