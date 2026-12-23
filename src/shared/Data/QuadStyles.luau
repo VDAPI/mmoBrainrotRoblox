@@ -14,6 +14,11 @@
 
 local MotionTimeline = require("../Logic/MotionTimeline")
 
+local BasiliskStyle = require("./MonsterStyles/Basilisk") :: any
+local FelidStyle = require("./MonsterStyles/Felid") :: any
+local HareStyle = require("./MonsterStyles/Hare") :: any
+local ToadStyle = require("./MonsterStyles/Toad") :: any
+
 local QuadStyles = {}
 
 export type Gait = {
@@ -5959,6 +5964,11 @@ local STYLES: { [string]: Style } = {
 	horse = HORSE,
 	lion = LION,
 }
+
+-- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
+for id, made in { felid = FelidStyle, hopper = HareStyle, toadling = ToadStyle, basilisk = BasiliskStyle } :: { [string]: any } do
+	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+end
 
 function QuadStyles.get(id: string): Style?
 	return STYLES[id]

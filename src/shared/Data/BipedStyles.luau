@@ -13,6 +13,8 @@
 
 local BossStyles = require("./BossStyles")
 
+local SalamanderStyle = require("./MonsterStyles/Salamander") :: any
+
 local BipedStyles = {}
 
 export type Key = { seg: string, u: number, ease: string?, pose: { [string]: number } }
@@ -3952,6 +3954,11 @@ local STYLES: { [string]: Style } = {
 -- the humanoid bosses (Data/BossStyles), by the boss's id
 for id, style in BossStyles.STYLES do
 	STYLES[id] = style :: any
+end
+
+-- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
+for id, made in { salamander = SalamanderStyle } :: { [string]: any } do
+	STYLES[id], STYLES[id .. "B"] = made.a, made.b
 end
 
 function BipedStyles.get(id: string): Style?

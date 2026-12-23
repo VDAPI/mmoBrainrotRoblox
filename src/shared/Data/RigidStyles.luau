@@ -28,6 +28,9 @@
 -- `gaits` by speed over body length (`thresholds`), each: stride (B per cycle, a cadence cap `maxRate` Hz makes it
 -- longer), the bob (bumps per cycle), sway, wiggle, rock, pitch and its wave, surge, crouch, hops, a flutter's `hz`.
 
+local BogSerpentStyle = require("./MonsterStyles/BogSerpent") :: any
+local RotEntStyle = require("./MonsterStyles/RotEnt") :: any
+
 local RigidStyles = {}
 
 export type Pose = { [string]: number }
@@ -2182,6 +2185,11 @@ local STYLES: { [string]: Style } = {
 	ent = ENT,
 	cat = CAT,
 }
+
+-- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
+for id, made in { bogSerpent = BogSerpentStyle, rotEnt = RotEntStyle } :: { [string]: any } do
+	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+end
 
 function RigidStyles.get(id: string): Style?
 	return STYLES[id]

@@ -356,6 +356,11 @@ local RIGS: { [string]: Rig } = {
 	},
 }
 
+local BasiliskRig = require("./MonsterRigs/basilisk") :: any
+local LynxRig = require("./MonsterRigs/lynx") :: any
+local RabbitRig = require("./MonsterRigs/rabbit") :: any
+local SwampToadRig = require("./MonsterRigs/swampToad") :: any
+
 local QuadRigs = {}
 
 function QuadRigs.get(model: string): Rig?
@@ -388,44 +393,11 @@ local function hoofed(collarL: string, collarR: string): { [string]: { Joint } }
 end
 
 local REMODELS: { [string]: { marker: { string }, rig: Rig } } = {
-	lynx = {
-		marker = { "HR_Hock", "FR_Elbow" },
-		rig = {
-			body = "Root",
-			spine = {
-				{ bone = "Pelvis", share = 0.3 },
-				{ bone = "Spine", share = 0.35 },
-				{ bone = "Chest", share = 0.35 },
-			},
-			neck = { { bone = "Neck", share = 1 } },
-			head = "Head",
-			tail = { "Tail1" },
-			legs = {
-			FL = {
-				{ bone = "FL_Shoulder", swing = 1, fold = 0.35, spread = 1 },
-				{ bone = "FL_Elbow", fold = -1 },
-				{ bone = "FL_Paw", paw = 1 },
-			},
-			FR = {
-				{ bone = "FR_Shoulder", swing = 1, fold = 0.35, spread = 1 },
-				{ bone = "FR_Elbow", fold = -1 },
-				{ bone = "FR_Paw", paw = 1 },
-			},
-			HL = {
-				{ bone = "HL_Hip", swing = 1, fold = 0.3, spread = 1 },
-				{ bone = "HL_Knee", fold = -1 },
-				{ bone = "HL_Hock", fold = 0.9 },
-				{ bone = "HL_Paw", paw = 1 },
-			},
-			HR = {
-				{ bone = "HR_Hip", swing = 1, fold = 0.3, spread = 1 },
-				{ bone = "HR_Knee", fold = -1 },
-				{ bone = "HR_Hock", fold = 0.9 },
-				{ bone = "HR_Paw", paw = 1 },
-			},
-			},
-		},
-	},
+	-- the models that had no bones until 2026-12-23 (tools/anim/rigskin), a file each
+	lynx = LynxRig,
+	rabbit = RabbitRig,
+	swampToad = SwampToadRig,
+	basilisk = BasiliskRig,
 	-- the walking bear of 2026-11-01: Head_0 and Spine_0..1 are the back, bone_4..6 the neck and head, the left fore leg
 	-- hangs on Spine_2..3 with the export's "right" names, the right one is the export's "left"; the hind legs on the root
 	brownBear = {

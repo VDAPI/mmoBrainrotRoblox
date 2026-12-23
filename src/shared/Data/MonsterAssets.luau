@@ -342,6 +342,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 2.04,
 		walkSpeed = 3.1,
 		motion = "lizard",
+		remodel = { marker = { "HR_Hock", "FR_Elbow" }, motion = "basilisk" }, -- its skeleton of 2026-12-23
 	},
 	desertScorpion = {
 		rig = "static",
@@ -374,6 +375,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 1.60,
 		walkSpeed = 2.4,
 		motion = "serpent",
+		remodel = { marker = { "Neck_2", "Coil_2" }, motion = "bogSerpent" }, -- its skeleton of 2026-12-23
 	},
 	swampToad = {
 		rig = "static",
@@ -382,6 +384,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 2.02,
 		walkSpeed = 3.0,
 		motion = "toad",
+		remodel = { marker = { "HR_Hock", "FR_Elbow" }, motion = "toadling" }, -- its skeleton of 2026-12-23
 	},
 	rotEnt = {
 		rig = "static",
@@ -390,6 +393,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 6.88,
 		walkSpeed = 10.3,
 		motion = "ent",
+		remodel = { marker = { "Trunk_2", "Trunk_3" }, motion = "rotEnt" }, -- its skeleton of 2026-12-23
 	},
 	salamander = {
 		rig = "static",
@@ -398,6 +402,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 1.71,
 		walkSpeed = 2.6,
 		motion = "lizard",
+		remodel = { marker = { "LeftUpLeg", "RightForeArm" }, motion = "salamander" }, -- its skeleton of 2026-12-23
 	},
 	caveSpider = {
 		rig = "static",
@@ -414,7 +419,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 3.61,
 		walkSpeed = 5.4,
 		motion = "cat",
-		remodel = { marker = { "HR_Hock", "FR_Elbow" }, motion = "lion" },
+		remodel = { marker = { "HR_Hock", "FR_Elbow" }, motion = "felid" }, -- its skeleton of 2026-12-23
 	},
 	rabbit = {
 		rig = "static",
@@ -423,6 +428,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 2.96,
 		walkSpeed = 4.4,
 		motion = "hare",
+		remodel = { marker = { "HR_Hock", "FR_Elbow" }, motion = "hopper" }, -- its skeleton of 2026-12-23
 	},
 	-- owner 2026-10-20: the serpent model (first imported as youngFrostDragon) is the Frost Wyrm
 	frostWyrm = {
