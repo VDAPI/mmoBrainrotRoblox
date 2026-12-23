@@ -865,6 +865,9 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "crab_cove",
+	-- 2026-12-23 (owner: no room in the places): enlarged round its water line; the Elite lies on a sandbar in the
+	-- sheltered shallows, where the art keeps no rock
+	scale = 1.46,
 	model = "world_crab_cove_01",
 	map = "coast",
 	role = "camp",
@@ -878,13 +881,19 @@ table.insert(PLACEMENTS, {
 		{ x = -37, y = -22, rIn = 8, rOut = 12, h = 3, material = "Sand" }, -- the crabs' plaza by the west burrow
 		-- the shore's fall to the water under the model's own sand (audit 2026-12-23)
 		{ x = 14, y = 0, rIn = 6, rOut = 14, h = -0.8, material = "Sand" },
-		{ x = -12, y = 0, rIn = 6, rOut = 12, h = -1, material = "Sand" },
+		{ x = -12, y = 0, rIn = 6, rOut = 12, h = 0.8, material = "Sand" },
 		{ x = -14, y = -12, rIn = 4, rOut = 9, h = 1, material = "Sand" },
 		{ x = -1, y = -10, rIn = 4, rOut = 8, h = 0.3, material = "Sand" },
 		{ x = 31, y = -2, rIn = 7, rOut = 12, h = -0.3, material = "Sand" },
 		{ x = -29, y = -4, rIn = 6, rOut = 11, h = 0.6, material = "Sand" },
 		{ x = 50, y = -6, rIn = 8, rOut = 13, h = 2.8, material = "Sand" },
 		{ x = -46, y = -5, rIn = 9, rOut = 15, h = 2.4, material = "Sand" },
+		{ x = -8, y = 18, rIn = 19.5, rOut = 27, h = 0.8, material = "Sand" }, -- the sandbar (2026-12-23)
+		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
+		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		{ x = 20, y = 43, rIn = 6, rOut = 12, h = -3.6, material = "Sand" },
+		{ x = 37, y = 40, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 	},
 	clear = 80,
 	persistent = false,
@@ -895,7 +904,8 @@ table.insert(PLACEMENTS, {
 		kind = "swampToad",
 		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
 		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
-		plaza = { { -38, -20, 8 } },
+		plaza = { { -28.5, -27.6, 12.6 } },
+		elite = { x = -8, y = 18, r = 17, variant = "elite" },
 		gate = { -28, -46 },
 		door = { -8, -56 },
 	},

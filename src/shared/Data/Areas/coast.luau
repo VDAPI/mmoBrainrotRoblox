@@ -85,7 +85,7 @@ local data: Types.MapAreas = {
 		-- 2 the cove road west over the river's stone bridge to Zatoka Krabów (R10: it ends before the gully down into
 		-- the cove, Data/WorldModels crab_cove)
 		{
-			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -350, 96, -400, 76, -434, 60 },
+			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -300, 98, -335, 64, -385, 36, -432, 28 },
 			width = 10,
 			material = "Ground",
 		},
@@ -147,7 +147,7 @@ local data: Types.MapAreas = {
 		{ x = 318, z = -560, r = 35 }, -- the respawn point where the trakt leaves the canyon
 		at("lighthouse", 72), -- R11: the cape, its cliffs, stairs and jetty (Data/WorldModels cape_lighthouse)
 		at("bridge", 24),
-		at("crabCove", 84), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
+		at("crabCove", 115), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
 		-- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck). 2026-12-23: 91 and the
 		-- cliff's two back corners, not one circle of 100, which took the corner of the lighthouse's own table
 		at("smugglerWreck", 91),
