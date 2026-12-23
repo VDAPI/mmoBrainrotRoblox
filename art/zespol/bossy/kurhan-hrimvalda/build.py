@@ -1,19 +1,21 @@
-"""Hrimvald's barrow (bossy.kurhan-hrimvalda) v4: the open-world arena of the world boss on the Frost Peaks.
+"""Hrimvald's barrow (bossy.kurhan-hrimvalda) (bossy.kurhan-hrimvalda) v5: arena of the world boss on the Frost Peaks.
 
 From far away the place is one giant crown lying on the snow: its points are the backs of the empty thrones of the dead
 giant kings. In the east the barrow itself: a cyclopean front whose round lid burst into two halves, a mouth the king can
 walk out of, and over it the highest throne. The king's frozen vassals kneel along every way in.
 v4 (owner: "much bigger, he is a big boss"): the fighting floor is 270 across (was 156), eight thrones instead of six
 round it, the king's rises to 390 (was 216), the mouth is 108 x 120 (was 76 x 66).
+v5: same size and place; the king's throne, the gate and the seats are built of dressed blocks with bands of cut relief
+(paid for by the faces nobody can see and 15 ice clusters), darker cracks, orange fires, the GLB carries its colours.
 
 Units: 1 = 1 stud. Origin = the middle of the fight = game (680, 32, 304), placement rot 112: the main way in (-Y) looks
 down to the lake road (west-south-west), the barrow (+Y) stands in the foot of the map's eastern mountains.
 game x = 680 + 0.375 x + 0.927 y, z = 304 + 0.927 x - 0.375 y. z 0 = the arena's floor.
 Everything repeated is one mesh placed many times. The ground is not in the GLB: `ground()` is the terrain proposal
-(teren_v4.csv, a relief grid), drawn here only for the renders.
+(teren_v5.csv, a relief grid), drawn here only for the renders.
 
     lune run teren.luau > teren.csv; python3 build.py [--ver v4] [--no-render] [--shots 1234567] [--res 50] [--samples 32]
-        [--cam x,y,z,tx,ty,tz,lens] [--fig wejscie|bieg|brama|none]
+        [--cam x,y,z,tx,ty,tz,lens] [--fig plac|bieg|brama|none] [--px 1280,800] [--old v3 --ver v5_v3]
 """
 import csv
 import math
@@ -34,7 +36,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v4')
+VER = arg('--ver', 'v5')
 OUT = arg('--out', HERE)
 PRE = 'kurhan_'
 
@@ -58,10 +60,11 @@ PAL = {
     'plyta_b': ('#3B4758', 0.95, 0, 0, 'Slate'),
     'plyta_j': ('#66758B', 0.95, 0, 0, 'Slate'),
     'lod_p': ('#38708F', 0.85, 0, 0, 'Glacier'),
+    'lod_pc': ('#274E64', 0.85, 0, 0, 'Glacier'),
     'fuga': ('#1B222D', 0.95, 0, 0, 'Slate'),
     'zelazo': ('#1E1E22', 0.6, 0.4, 0, 'CorrodedMetal'),
     'ogien': ('#FF7A18', 0.9, 0, 1.6, 'Neon'),
-    'ogien_j': ('#FFC25C', 0.9, 0, 2.4, 'Neon'),
+    'ogien_j': ('#FFC22E', 0.9, 0, 2.4, 'Neon'),
     # renders only
     'c_man': ('#8A5A3C', 0.8, 0, 0, ''),
     'c_man2': ('#7A8492', 0.6, 0, 0, ''),
@@ -80,6 +83,7 @@ PAL = {
 R = random.Random(100)
 BM = {}
 INST = {}
+BODIES = {}             # mesh: the planes of every convex solid in it
 G = 'x'
 XF = Matrix.Identity(4)
 N3 = noise.noise
@@ -141,7 +145,39 @@ def hull(m, pts):
     bmesh.ops.recalc_face_normals(b, faces=b.faces)
     b.verts.index_update()
     faces(m, [v.co for v in b.verts], [[v.index for v in f.verts] for f in b.faces])
+    P = np.array([XF @ v.co for v in b.verts])
+    mid, pl = P.mean(0), []
+    for f in b.faces:
+        a, n = P[f.verts[0].index], np.array((XF.to_3x3().inverted().transposed() @ f.normal).normalized())
+        n = n if (a - mid) @ n > 0 else -n
+        pl.append((*n, a @ n))
+    BODIES.setdefault(G, []).append(np.array(pl))
     b.free()
+
+
+def cull(name):
+    """Take away the faces that lie wholly inside another solid of the same mesh (nobody can ever see them)."""
+    A = BODIES.pop(name, [])
+    gone = 0
+    for b in BM[name].values():
+        dead = []
+        b.normal_update()
+        for f in b.faces:
+            for sg in (1, -1):                        # both sides: some sheets have no inside
+                P = np.array([(*(v.co * 0.995 + f.calc_center_median() * 0.005 + f.normal * 0.06 * sg), -1) for v in f.verts])
+                if not any((P @ q.T).max() < 0.02 for q in A):
+                    break
+                if sg == 1:
+                    dead.append(f)
+                    break
+        for f in b.faces:                                 # and what looks down or back under the ground
+            if f in dead or f.normal.z > 0.3:
+                continue
+            if name[:5] != 'wieko' and all(v.co.z < -1.4 for v in f.verts) or (INST[name] is None and f.normal.y > 0.5 and all(v.co.z < ground(v.co.x, v.co.y) - 4 for v in f.verts)):
+                dead.append(f)
+        gone += sum(len(f.verts) - 2 for f in dead)
+        bmesh.ops.delete(b, geom=dead, context='FACES')
+    return gone
 
 
 def box(m, c, s, rot=(0, 0, 0)):
@@ -254,10 +290,83 @@ def stone(m, c, s, seed=0, ch=0.9, rot=(0, 0, 0), jit=0.35, taper=1.0):
         hull(m, pts)
 
 
+def chip(m, c, s, seed, ch=0.7, bite=0.34):
+    """A dressed block seen from -Y: a chamfer round its front, one or two of the front's corners knocked off."""
+    rr = random.Random(seed * 13 + 5)
+    x, y, z = s[0] / 2, s[1] / 2, s[2]
+    ch = min(ch, x * 0.4, z * 0.3)
+    pts = [(a, y, b) for a in (-x, x) for b in (0, z)]
+    bad = rr.sample(range(4), rr.choice((0, 1, 1, 2)))
+    for i, (sx, sz) in enumerate(((-1, 0), (1, 0), (-1, 1), (1, 1))):
+        cz, d = z * sz, 1 - 2 * sz
+        if i in bad:
+            q = min(x, z / 2) * rr.uniform(0.6, 1.4) * bite * 2
+            pts += [(sx * (x - q), -y + ch, cz), (sx * x, -y + ch, cz + d * q * rr.uniform(0.6, 1.2)), (sx * x, -y + ch + q, cz)]
+            pts += [(sx * (x - q - ch * 0.5), -y, cz + d * ch), (sx * (x - ch), -y, cz + d * (q + ch * 0.5))]
+        else:
+            pts += [(sx * x, -y + ch, cz), (sx * (x - ch), -y, cz + d * ch)]
+    with place(c):
+        hull(m, pts)
+
+
+def masonry(x0, x1, y, z0, z1, d, seed, rows=3, per=2, ms=('kam', 'kam_c'), gap=0.4):
+    """A wall of dressed blocks, its front at y: `per` and `per` + 1 to a row, the joints shifted, single blocks a little proud."""
+    rr = random.Random(seed)
+    h = (z1 - z0) / rows
+    for r in range(rows):
+        n = per + (r + seed) % 2
+        cut = [x0 + (x1 - x0) * (i + (rr.uniform(-0.14, 0.14) if 0 < i < n else 0)) / n for i in range(n + 1)]
+        for i, (a, b) in enumerate(zip(cut, cut[1:])):
+            e = rr.uniform(0, 0.03) * (x1 - x0)
+            chip(ms[0] if rr.random() < 0.62 else ms[1], ((a + b) / 2, y + (d - e) / 2, z0 + r * h), (b - a - gap, d + e, h - gap), seed + r * 9 + i)
+
+
+def gem(m, x, y, z, rx, rz, dep=0.8, tilt=0.0):
+    """Cut relief on a front: a four-sided point standing `dep` out of the plane y (no back)."""
+    c, q = math.cos(tilt), math.sin(tilt)
+    P = [(-rx, 0), (0, -rz), (rx, 0), (0, rz)]
+    faces(m, [(x + a * c - b * q, y + 0.35, z + a * q + b * c) for a, b in P] + [(x, y - dep, z)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
+
+
+def zigzag(m, x0, x1, y, z, h, n, dep=0.7, down=False):
+    """A band of cut triangles along x."""
+    w = (x1 - x0) / n
+    for i in range(n):
+        a = x0 + w * i
+        t = [(a + 0.06 * w, z), (a + 0.94 * w, z), (a + w / 2, z + h)] if not down else [(a + 0.94 * w, z + h), (a + 0.06 * w, z + h), (a + w / 2, z)]
+        c = (sum(q[0] for q in t) / 3, sum(q[1] for q in t) / 3)
+        faces(m, [(u, y + 0.35, v) for u, v in t] + [(c[0], y - dep, c[1])], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
+
+
+def rune(m, x, y, z, s, dep=0.7):
+    """The kings' sign as cut relief: five strokes on a bent band."""
+    for k in (-2, -1, 0, 1, 2):
+        gem(m, x + s * 0.24 * k, y, z + s * (0.14 - 0.05 * abs(k)), s * 0.1, s * (0.44 - 0.06 * abs(k)), dep, -0.16 * k)
+    for sx in (-1, 1):
+        gem(m, x + sx * s * 0.27, y, z - s * 0.42, s * 0.3, s * 0.075, dep, sx * 0.2)
+
+
+def slabs(m, x, y, z, w, d, h, t0, t1, n, lean=0.0, k=0.72, seed=0, m2=None):
+    """Blocks round the lower part of a spire (same numbers as the spire): it reads as built, not cast."""
+    for i in range(n):
+        a, b = t0 + (t1 - t0) * i / n, t0 + (t1 - t0) * (i + 1) / n - 0.008
+        q = 1.05 if (i + seed) % 2 == 0 else 1.0
+        P = []
+        for t, e in ((a, 0), (b, 0), (a + 0.014, 1), (b - 0.014, 1)):
+            hw, hd, c = w * (0.5 - 0.04 * t / k) * q + 0.25 - e * 0.7, d * (0.5 - 0.08 * t / k) * q + 0.25, x + lean * t
+            side = -1 if (i + seed) % 3 == 0 else 1
+            for sx in (-1, 1):
+                bite = 1.9 if t == b and sx == side else 0.0
+                P += [(c + sx * (hw - bite), y + sy * (hd + (0.6 if e else 0)), z + h * t) for sy in (-1, 1)]
+                if bite:
+                    P += [(c + sx * hw, y + sy * hd, z + h * t - 2.2) for sy in (-1, 1)]
+        hull(m if i % 2 == 0 or not m2 else m2, P)
+
+
 def icicle(m, c, L, r):
     x, y, z = c
     pts = [(x + r * math.cos(a), y + r * math.sin(a), z) for a in (0.4, 2.5, 4.6)] + [(x, y, z - L)]
-    hull(m, pts)
+    faces(m, pts, [(1, 0, 3), (2, 1, 3), (0, 2, 3)])          # its foot is in the stone
 
 
 FINE = 1.0             # < 1 inside the parts that are scaled up: more, smaller icicles (a player's eye reads the size off them)
@@ -266,7 +375,7 @@ FINE = 1.0             # < 1 inside the parts that are scaled up: more, smaller 
 def icicles(m, a, b, n, L, r, seed):
     rr = random.Random(seed)
     if FINE < 1:
-        n, L, r = round(n * 1.45), L * FINE, r * FINE
+        n, L, r = round(n * 1.08), L * FINE, r * FINE
     for i in range(n):
         t = (i + rr.uniform(0.15, 0.85)) / n
         icicle(m, [a[k] + (b[k] - a[k]) * t for k in range(3)], L * rr.uniform(0.35, 1.0), r * rr.uniform(0.7, 1.2))
@@ -368,6 +477,8 @@ def flank(sx, seed):
     ribs = (-16.4, -1.2, 14.6)
     for i, y in enumerate(ribs):
         stone('kam', (X(26.6), y, 6.6), (4.6, 4.2, 30), seed + 41 + i, 0.7, taper=0.94, jit=0.25)
+        with place((X(28.8), y, 0), rz=s * 90):
+            gem('kam_c', 0, 0, 24, 1.5, 4.2, 0.8)
     for a, b in zip(ribs, ribs[1:]):                   # pointed heads of the niches
         a, b = a + 2, b - 2
         for u, v in ((a, a + 5.2), (b, b - 5.2)):
@@ -385,14 +496,18 @@ def flank(sx, seed):
 def seat(kind, seed, ice=True):
     """The lower half all thrones share; the front is -Y, the origin the middle of the foot."""
     stone('kam_c', (0, -1, -3), (50, 42, 6.4), seed, 1.2)
-    stone('kam_c', (0, -23, -3), (34, 12, 9.6), seed + 1, 1.0)                    # the footstool
+    masonry(-17, 17, -29, -3, 6.6, 12, seed + 1, 1, 3, ('kam_c', 'kam'))              # the footstool
     drift('snieg', (6, -23, 6.4), (18, 9, 1.3), seed)
     stone('kam', (0, 0, 3), (37, 32, 23), seed + 2, 1.0)                          # the seat's block
-    hull('kam_c', [(x, -16.7, z) for x, z in ((-13, 6), (13, 6), (13, 21), (-13, 21))] + [(x, -15, z) for x, z in ((-14, 5), (14, 5), (14, 22), (-14, 22))])
+    masonry(-15.8, 15.8, -17.4, 6.4, 19.6, 3, seed + 60, 2, 2, ('kam_c', 'kam'))          # its front: dressed blocks under a cut band
+    zigzag('kam', -15.6, 15.6, -16.2, 20.4, 4.0, 8, 1.0, True)
     stone('kam', (0, -2, 25.6), (40, 36, 4.6), seed + 3, 0.9)                      # the slab one sits on
     drift('snieg', (3, 1, 30), (30, 24, 1.6), seed + 4)
     for sx in (-1, 1):
-        pillar('kam', 'kam_c', sx * 21, -1, 9.4, 34, 43, seed + 5 + sx, 2, 3)            # arms
+        pillar('kam', 'kam_c', sx * 21, -1, 9.4, 34, 43, seed + 5 + sx, 3, 3)            # arms
+        rune('lod', sx * 21, -18.2, 25.5, 6.6, 0.8)
+        for z in (12, 37.4):
+            gem('kam_c', sx * 21, -18.2, z, 3.0, 1.9, 0.9)
         stone('kam_c', (sx * 21, -3, 42.4), (11.5, 34, 5), seed + 7 + sx, 1.0)
         beast('kam', 'kam_c', (sx * 21, -19, 42.5), 1.35, sx)
         drift('snieg', (sx * 21, 0, 47.2), (9.6, 25, 1.7), seed + 9 + sx)
@@ -431,6 +546,7 @@ def behind(h):
 
 def flare(name):
     """The points of a crown open outwards: everything over the seat's back leans away from the ring's middle."""
+    cull(name)
     for b in BM[name].values():
         for v in b.verts:
             q = max(0, v.co.z - 66)
@@ -453,7 +569,7 @@ def cracked_pier(x, y, w, d, seed):
 
 def throne_a(name, inst, broken=False):
     group(name, inst)
-    seat(name, 11 if not broken else 24)
+    seat(name, 11 if not broken else 24, broken)           # (the ice at its foot stood in the main way in)
     if broken:
         # snapped across: the stump of the back, its top lies behind it on the ground
         hull('kam', [(x, y, z) for y in (9, 19) for x, z in ((-20, 24), (20, 24), (-20, 70), (-13, 78), (-5, 66), (6, 60), (12, 50), (20, 47))])
@@ -501,7 +617,8 @@ def throne_b(name, inst):
     group(name, inst)
     seat(name, 52, False)                              # its foot stands at a side way in: kept clear
     # the king's disc on a square back, three points over it between two great horns
-    hull('kam', [(x * k, y, z) for y, k in ((8.8, 0.95), (11, 1.0), (19, 1.0)) for x, z in ((19.5, 24), (19.5, 76), (15, 82), (-15, 82), (-19.5, 76), (-19.5, 24))])
+    masonry(-19.5, 19.5, 8.8, 28, 76, 10, 74, 3, 2)
+    hull('kam', [(x, y, z) for y in (9.4, 19) for x, z in ((19.5, 75), (19.5, 77), (15, 82), (-15, 82), (-19.5, 77), (-19.5, 75))])
     for sx in (-1, 1):
         points(((sx * 12.4, 14, 76, 12, 9.6, 36, sx * 1.8),), 'kam')
     points(((0, 14, 80, 14.5, 11, 43, 0),), 'kam')
@@ -556,7 +673,7 @@ def crowns():
     ring = []
     for q, z in ((7.6, 0), (8.2, 3.6), (7.0, 3.6), (6.6, 0)):
         ring += [(q * math.cos(2 * math.pi * i / 18), q * math.sin(2 * math.pi * i / 18), z) for i in range(18)]
-    faces('zloto', ring, [(a * 18 + i, a * 18 + (i + 1) % 18, (a + 1) % 4 * 18 + (i + 1) % 18, (a + 1) % 4 * 18 + i) for a in range(4) for i in range(18)])
+    faces('zloto', ring, [(a * 18 + i, a * 18 + (i + 1) % 18, (a + 1) % 4 * 18 + (i + 1) % 18, (a + 1) % 4 * 18 + i) for a in range(3) for i in range(18)])
     for i in range(n):
         a = 2 * math.pi * (i + 0.5) / n
         with place((7.6 * math.cos(a), 7.6 * math.sin(a), 3.2), rz=math.degrees(a) - 90):
@@ -601,12 +718,15 @@ def barrow():
     for i, (x, w, h) in enumerate(((-47, 44, 120), (-2, 45, 125), (44, 46, 118))):      # great stones under the throne's back
         courses(x - w / 2, x + w / 2, FY + 66, 10, h, 16, 300 + i * 40, 2)
     for sx in (-1, 1):
-        stone('kam_c', (sx * 73, FY + 48, 10), (20, 46, 112), 310 + sx, 1.8)
-        stone('kam', (sx * 62, FY + 20, 92), (30, 28, 26), 316 + sx, 1.4)                # over the arch's shoulders
-        stone('kam_c', (sx * 58, FY + 22, 117), (36, 30, 17), 319 + sx, 1.4)
+        a, b = sorted((sx * 63, sx * 83))
+        masonry(a, b, FY + 25, 24, 122, 46, 310 + sx, 6, 1)
+        a, b = sorted((sx * 47, sx * 77))
+        masonry(a, b, FY + 6, 91, 118, 28, 317 + sx, 2, 2, gap=0.7)                       # over the arch's shoulders
+        a, b = sorted((sx * 39, sx * 76))
+        masonry(a, b, FY + 7, 118, 134.5, 30, 320 + sx, 1, 3, ('kam_c', 'kam'), gap=0.7)
     # the voussoirs of the mouth
     nv = 13
-    P = arch(1.0, nv)
+    P = P0 = arch(1.0, nv)
     for i, (a, b) in enumerate(zip(P, P[1:])):
         t = 14.0
         c = Vector((0, 48))
@@ -623,6 +743,39 @@ def barrow():
         q = [mid + (v - mid) * 0.965 for v in q]
         y0 = FY - 3 - (3 if big else 0) - (i % 2) * 0.9
         hull('kam_j' if i % 2 else 'kam', [(v.x, y0 + 1.1, v.y) for v in q] + [(mid.x + (v.x - mid.x) * 0.88, y0, mid.y + (v.y - mid.y) * 0.88) for v in q] + [(v.x, FY + 18, v.y) for v in q])
+
+    # three bands of relief round the arch: cut stones on the voussoirs, a moulding with lozenges, a row of teeth
+    c, na = Vector((0, SP)), 15
+    for i in range(na):
+        a0, a1 = (math.pi * (0.055 + 0.89 * (i + e) / na) for e in (0.02, 0.98))
+        am = (a0 + a1) / 2
+        U = lambda a, q, zq=0.0: (q * math.cos(a), SP + (q + zq) * math.sin(a) * 1.02)
+        q0, q1 = MW + 15.2, MW + 21.4
+        if i == na // 2:
+            continue                                     # the keystone
+        P = [U(a0, q0), U(a1, q0), U(a1, q1), U(a0, q1)]
+        m0 = [sum(p[k] for p in P) / 4 for k in (0, 1)]
+        hull('kam_c' if i % 2 else 'kam', [(x, FY + 0.6, z) for x, z in P] + [(m0[0] + (x - m0[0]) * 0.86, FY - 0.6, m0[1] + (z - m0[1]) * 0.8) for x, z in P] + [(x, FY + 12, z) for x, z in P])
+        gem('kam_k', *(lambda p: (p[0], FY - 0.8, p[1]))(U(am, (q0 + q1) / 2)), 4.2, 2.1, 1.3, am - math.pi / 2)
+        for e in (0.27, 0.73):                            # the teeth, pointing outwards
+            a = a0 + (a1 - a0) * e
+            w = (a1 - a0) * 0.22
+            T = [U(a - w, q1 + 0.4), U(a, q1 + 6.4), U(a + w, q1 + 0.4)]
+            hull('kam_j', [(x, y, z) for x, z in T for y in (FY + 2.2, FY + 9)])
+    for i in range(1, nv + 1):                           # a lozenge on every voussoir
+        va, vb = Vector(P0[i]), Vector(P0[i + 1])
+        if i == nv // 2 + 1:
+            continue
+        mid = (va + vb) / 2
+        n = (mid - Vector((0, 48))).normalized()
+        q = mid + n * 7
+        gem('kam_k' if i % 2 == 0 else 'kam_j', q.x, FY - 3 - (i % 2) * 0.9, q.y, 2.6, 4.4, 1.3, math.atan2(n.y, n.x) - math.pi / 2)
+    mark('lod', 0, FY - 6.4, 130, 11, 0.8)               # the kings' sign on the keystone
+    for sx in (-1, 1):                                   # where the arch springs: a cut capital, and bands down the feet
+        chip('kam_k', (sx * (MW + 7.5), FY + 5.5, 63.5), (19, 21, 5.4), 90 + sx, 1.0)
+        zigzag('kam_j', sx * (MW + 7) - 7.4, sx * (MW + 7) + 7.4, FY - 3.2, 56.4, 6.0, 5, 1.0, True)
+        for k in (1, 2, 3):
+            (rune if k == 2 else gem)('kam_k', sx * (MW + 7), FY - 3.4, 4.4 + 13.2 * k, *((9.5, 1.1) if k == 2 else (4.4, 3.4, 1.4)))
 
     # what is behind the mouth: a dark passage narrowing in frames to a heart of blue light
     group('komora')
@@ -755,14 +908,22 @@ def king_parts(part):
     if part == 'oparcie':
         return king_back(B, y0)
     with place((0, y0, 0)):
-        stone('kam_c', (0, 4, B - 3), (92, 40, 8), 91, 1.4)
+        stone('kam_c', (0, 5, B - 3), (90, 38, 7.7), 91, 1.0)
+        masonry(-46, 46, -17, B - 3, B + 5, 5, 91, 1, 7, ('kam', 'kam_c'), gap=0.5)          # the frieze over the arch: a sign on every stone
+        for i in range(8):
+            (rune if i % 2 else gem)('kam_k', -40.2 + 11.5 * i, -17.5, B + 1.1, *((6.6, 1.1) if i % 2 else (3.0, 2.6, 1.3)))
         stone('kam', (0, 5, B + 5), (47, 32, 21), 92, 1.2)
         stone('kam_j', (0, 3, B + 25.6), (52, 38, 5), 93, 1.0)
         hull('wneka', [(x, -12, z + B) for x, z in ((-17, 8), (17, 8), (17, 22), (-17, 22))] + [(x, -10, z + B) for x, z in ((-18.5, 7), (18.5, 7), (18.5, 23.5), (-18.5, 23.5))])
         mark(SIGN, 0, -11.8, B + 15, 9.6, 0.6)
         drift('snieg', (-4, 6, B + 30.2), (38, 24, 2.2), 94)
         for sx in (-1, 1):
-            pillar('kam', 'kam_c', sx * 28, 4, 12.6, 38, B + 42, 95 + sx, 2, B + 5)
+            stone('kam_c', (sx * 28, 5, B + 5), (11.4, 35, 36.6), 95 + sx, 0.6, jit=0.2)
+            masonry(sx * 28 - 6.4, sx * 28 + 6.4, -15.4, B + 5, B + 41.6, 5, 96 + sx, 4, 1)
+            rune('kam_k', sx * 28, -15.9, B + 28, 9.5, 1.1)
+            with place((sx * 34.4, 6, 0), rz=sx * 90):                                       # its outer side
+                masonry(-15, 17, 0, B + 5, B + 41.6, 3, 140 + sx, 3, 2)
+                zigzag('kam_j', -14, 16, -0.6, B + 36, 4.4, 8, 0.9, True)
             stone('kam_c', (sx * 28, 2, B + 41), (15, 40, 6), 97 + sx, 1.2)
             beast('kam', 'kam_j', (sx * 28, -17, B + 41), 2.0, sx)
             drift('snieg', (sx * 28, 6, B + 46.7), (12, 26, 2.2), 99 + sx)
@@ -779,6 +940,14 @@ def king_back(B, y0):
         for sx in (-1, 1):                                # its bright frame
             hull('kam_k', [(sx * x, y, B + z) for x, z in ((17, 33), (20.6, 33), (17, 66.5), (20.6, 68)) for y in (-9.4, -5)])
             hull('kam_k', [(sx * x, y, B + z) for x, z in ((17, 66.5), (20.6, 68), (0, 81.4), (0, 85.6)) for y in (-9.4, -5)])
+        for sx in (-1, 1):                                # cut stones up the frame and along its gable
+            for i in range(5):
+                gem('kam_j', sx * 18.8, -9.6, B + 37 + 6.6 * i, 1.35, 2.6, 0.9)
+            for i in range(4):
+                t = (i + 0.6) / 4.3
+                gem('kam_j', sx * 18.8 * (1 - t), -9.6, B + 67.3 + 16.2 * t, 2.2, 1.2, 0.9, -sx * 0.71)
+            for i in range(4):
+                (rune if i in (1, 2) else gem)('kam_k', sx * 29.5, -10.4, B + 9 + 15.6 * i, *((8.6, 1.0) if i in (1, 2) else (4.0, 3.2, 1.2)))
         with place((0, 6.5, B + 37), rz=180):
             mark('kam_c', 0, 0, 0, 24, 1.1)
         stone('kam_c', (0, 6.4, B + 2), (50, 5, 14), 121, 0.8)
@@ -788,12 +957,19 @@ def king_back(B, y0):
             spire('kam_j', sx * 30, 0, B + 62, 11, 15, 30, lean=sx * 6)
             ice_tip(sx * 30, 0, B + 62, 11, 15, 30, sx * 6, at=0.5)
             spire('kam_c', sx * 43, 2, B - 2, 15, 15, 62, lean=sx * 9)
+            slabs('kam_c', sx * 43, 2, B - 2, 15, 15, 62, 0.1, 0.7, 4, sx * 9, seed=sx + 1, m2='kam')
             spire('kam_j', sx * 19, 0, B + 63, 14, 11, 44, lean=sx * 4)
             ice_tip(sx * 19, 0, B + 63, 14, 11, 44, sx * 4, at=0.6)
+            slabs('kam_j', sx * 19, 0, B + 63, 14, 11, 44, 0.08, 0.6, 3, sx * 4, seed=sx + 1, m2='kam')
             drift('snieg', (sx * 23, -0.5, B + 63.6), (8, 10, 2.4), 109 + sx)
             spike('lod', (sx * 35, -5, B + 6), 46, 7, (sx * 9, -4), 6, 110 + sx)
             spike('lod_c', (sx * 27, -7, B + 40), 30, 4.4, (sx * 2, -5), 5, 113 + sx)
-        spire('kam_k', 0, 0, B + 60, 25, 14, 87)            # the one great point over everything
+        spire('kam_k', 0, 0, B + 60, 25, 14, 87)            # the one great point over everything, built of five courses
+        slabs('kam_k', 0, 0, B + 60, 25, 14, 87, 0.13, 0.66, 5, seed=1, m2='kam_j')
+        zigzag('kam_c', -10.6, 10.6, -7.9, B + 81.6, 4.6, 6, 0.9)
+        for sx in (-1, 1):
+            for i in range(3):
+                gem('kam_j', sx * 10.4, -7.7, B + 91 + 8.6 * i, 1.0, 3.0, 0.8)
         ice_tip(0, 0, B + 60, 25, 14, 84.5, at=0.62)
         hull('kam_c', [(q * a, y, B + 99 + q2 * b) for q, q2, y in ((8.0, 12.0, -7.6), (9.4, 13.6, -4)) for a, b in ((0, 1), (1, 0.1), (0, -1), (-1, 0.1))])
         for sy in (-1, 1):                                # the king's stone, seen from the road and from behind
@@ -1020,9 +1196,6 @@ def rubble():
         lst.append(((x, y, ground(x, y) - dz), rz, (k,) * 3))
 
     for deg, (m, k) in THRONES.items():
-        half = math.degrees(27 * k[0] / rt(k))
-        for sg in (-1, 1):                                    # at a throne's outer corners
-            put(ice, *polar(rt(k) + 27 * k[1], deg + sg * half), deg * 3 + sg * 50, 1.5 * k[0])
         if abs(deg) < 150:
             put(rk, *polar(rt(k) + 58, deg + 7), deg, 2.3, road=26)
     for sx in (-1, 1):                      # the cracks between the thrones: ice, no way in
@@ -1093,11 +1266,12 @@ def floor():
         a0 = a = math.radians(deg)
         p = Vector(p)
         n = int(L / st)
+        z = 0.084 + sd % 6 * 0.004                      # crossing cracks never share a plane
         for i in range(n):
             q = p + Vector((math.cos(a), math.sin(a))) * st
             t = Vector((-math.sin(a), math.cos(a)))
             w0, w1 = w * (1 - i / n) + 0.12, w * (1 - (i + 1) / n) + 0.12
-            faces('lod_p', [(*(p + t * w0), 0.1), (*(p - t * w0), 0.1), (*(q - t * w1), 0.1), (*(q + t * w1), 0.1)], [(0, 1, 2, 3)])
+            faces('lod_pc' if min(p.length, q.length) < 60 else 'lod_p', [(*(p + t * w0), z), (*(p - t * w0), z), (*(q - t * w1), z), (*(q + t * w1), z)], [(0, 1, 2, 3)])
             if i in (2, 5) and w > 1:
                 crack(q, math.degrees(a) + (38 if (i + sd) % 2 else -38), L * 0.3, w * 0.5, sd + 50 + i)
             p = q
@@ -1131,9 +1305,14 @@ def material(name):
     if emit:
         p.inputs['Emission Color'].default_value = c
         p.inputs['Emission Strength'].default_value = emit
-    elif '--no-render' not in argv and name[:3] in ('kam', 'sni', 'lod', 'ply', 'wne', 'zbr'):
-        grain(m, c, 0.12 if name[:3] in ('kam', 'ply', 'wne') else 0.05)
     return m
+
+
+def grains():
+    """After the export: a colour that comes from nodes is not written into the GLB (v1 to v4 left it out: white stone)."""
+    for name in PAL:
+        if name[:3] in ('kam', 'sni', 'lod', 'ply', 'wne', 'zbr'):
+            grain(material(name), (*lin(PAL[name][0]), 1), 0.12 if name[:3] in ('kam', 'ply', 'wne') else 0.05)
 
 
 def grain(m, c, bump, scale=0.35, dark=0.7):
@@ -1152,7 +1331,35 @@ def grain(m, c, bump, scale=0.35, dark=0.7):
     L(bp.outputs[0], p.inputs['Normal'])
 
 
+def old_model(coll, ver):
+    """An earlier GLB with its own ground, for the pair on the card (--old v3)."""
+    global ground, LAMPS
+    rows = [[float(v) for v in q.split(',')] for q in open(os.path.join(HERE, f'teren_{ver}.csv')) if q[0] != '#']
+    T = np.array(rows)
+
+    def ground(x, y):
+        i, j = min(max((x + 240) / 5, 0), T.shape[1] - 1.001), min(max((y + 460) / 5, 0), T.shape[0] - 1.001)
+        a, b = int(i), int(j)
+        u, v = i - a, j - b
+        return float((T[b, a] * (1 - u) + T[b, a + 1] * u) * (1 - v) + (T[b + 1, a] * (1 - u) + T[b + 1, a + 1] * u) * v)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, ver + '.glb'))
+    for m in list(bpy.data.materials):
+        m.name = 'old_' + m.name
+    for o in bpy.context.selected_objects:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        coll.objects.link(o)
+        for sl in o.material_slots:
+            if sl.material.name[:4] != 'old_':
+                continue                                 # the mesh is shared, done already
+            sl.material = material(sl.material.name[4:].split('.')[0])
+    LAMPS = [((-30, -87, 17), '#FFA04A', 48, 2.4, 60000), ((30, -87, 17), '#FFA04A', 48, 2.4, 60000), ((0, 122, 30), '#58C8FF', 60, 3.4, 210000),
+             ((-34, 91, 24), '#58C8FF', 50, 2.6, 60000), ((34, 91, 24), '#58C8FF', 50, 2.6, 60000), ((0, 116, 168), '#7FD6FF', 45, 2.0, 30000)]
+
+
 def make(name, coll, pre=PRE):
+    if pre == PRE:
+        cull(name)
     items = BM[name]
     out = bmesh.new()
     mats = sorted(items)
@@ -1247,7 +1454,7 @@ def world_mesh(coll):
             side = Vector((-t.y, t.x)) * hw
             for i in range(n):
                 q = []
-                for u, w in ((i / n, -1), (i / n, 1), ((i + 1.15) / n, 1), ((i + 1.15) / n, -1)):
+                for u, w in ((i / n, -1), (i / n, 1), ((i + 1) / n, 1), ((i + 1) / n, -1)):
                     g = a + (b - a) * u + side * w * (1 + 0.12 * math.sin(i * 1.7 + w)) - Vector(AT)
                     q.append((-CS * g.x + SN * g.y, SN * g.x + CS * g.y))
                 if all(xs[0] + 60 < x < xs[-1] - 60 and ys[0] + 60 < y < ys[-1] - 60 for x, y in q):
@@ -1257,7 +1464,8 @@ def world_mesh(coll):
     me.from_pydata(V, [], F)
     me.materials.append(road)
     coll.objects.link(bpy.data.objects.new('t_droga', me))
-    neighbours(coll)
+    if not arg('--old') and arg('--shots') != '7':            # the pair stands on two different spots: only the arena itself
+        neighbours(coll)
     # the plain beyond, a rim of peaks
     rr = random.Random(2)
     far = [(3000 * math.cos(2 * math.pi * i / 32), 3000 * math.sin(2 * math.pi * i / 32), -4) for i in range(32)]
@@ -1371,22 +1579,24 @@ def figures(coll, fig):
     names = []
 
     def g(n):
+        BODIES.pop(n, None)
         group(n, [((0, 0, 0), 0, (1, 1, 1))])
         names.append(n)
     ax = lambda r, w, d: (polar(r, d)[0] + w * math.cos(math.radians(d)), polar(r, d)[1] - w * math.sin(math.radians(d)))
     fight = [(9, -44, 180), (-15, -38, 160), (26, -26, 225), (-34, -8, 100), (6, -66, 180), (-27, -72, 160), (42, -58, 215), (58, 6, 270), (-62, -34, 120),
              (-50, 42, 60), (30, 52, 330), (70, -84, 215), (-8, -104, 180), (-74, -78, 140), (22, -96, 190), (-16, 44, 20), (88, 34, 280), (-92, 20, 80), (60, 78, 320), (-66, 84, 40)]
     g('gracze')
-    crowd = {'droga': [(*local(178, 438), 280), (*local(186, 446), 270), (*local(170, 443), 260)],
-             'boczne': [(*ax(r, w, 77), 103 + 180 - 180 + a) for r, w, a in ((214, 4, 0), (209, -8, 6), (203, 11, -5), (197, -2, 0), (190, 7, 8), (184, -11, 0), (178, 1, -6), (171, 12, 0), (165, -6, 5), (157, 5, 0))],
-             'wejscie': fight[:15], 'gora': fight, 'plecy': [(33, -306, 150), (40, -297, 160), (27, -292, 170)], 'brama': [(14, 96, 180), (-20, 104, 175), (34, 88, 190)], 'bieg': [f for f in fight if math.hypot(f[0] + 12, f[1] + 46) > 34]}.get(fig, [])
+    crowd = {'droga': [(*local(388, 461), 160), (*local(402, 455), 170), (*local(404, 447), 175), (*local(412, 440), 170), (*local(419, 433), 175)],
+             'boczne': [(*ax(r, w, 77), 103 + 180 - 180 + a) for r, w, a in ((203, 11, -5), (197, -2, 0), (190, 7, 8), (184, -11, 0), (178, 1, -6), (171, 12, 0), (165, -6, 5), (157, 5, 0))],
+             'plac': [(20, -54, 160), (35, -50, 178), (8, -44, 150), (-30, -32, 130), (24, -22, 220), (-44, -10, 100), (48, 14, 250), (-58, 24, 80), (30, 46, 330), (-28, 60, 30), (66, -14, 260), (-72, -22, 110), (62, 62, 310), (-6, 78, 10)],
+             'para': [f for f in fight if math.hypot(f[0], f[1]) < 72], 'gora': fight, 'plecy': [(33, -306, 150), (40, -297, 160), (27, -292, 170)], 'brama': [(14, 96, 180), (-20, 104, 175), (34, 88, 190)], 'bieg': [f for f in fight if math.hypot(f[0] + 12, f[1] + 46) > 34]}.get(fig, [])
     for i, (x, y, a) in enumerate(crowd):
         player(x, y, max(0, ground(x, y)), a, i, fig in ('bieg', 'boczne') or i % 3 == 1)
     if fig == 'bieg':
         player(-7, -36, 0, 245, 0, True)
     if fig not in ('none', 'plecy'):
         g('hrimvald')
-        boss(0, FY + 6 if fig == 'brama' else 8, 90 if fig == 'boczne' else 0)
+        boss(46 if fig == 'boczne' else 0, FY - 10 if fig == 'brama' else 46 if fig == 'boczne' else 8, 80 if fig == 'boczne' else 0)
     if fig == 'gora':                                 # the floor's edge and v3's old one (radius 78), dashed
         g('miarka')
         for q, n, m, w in ((RA, 200, 't_mroz', 0.7), (78, 44, 't_cios', 0.9)):
@@ -1422,11 +1632,12 @@ def lights(coll):
     assert len(LAMPS) <= 10
     for p, hx, _, _, w in LAMPS:
         add('POINT', p, w * float(arg('--lamps', '0.5')), hx, 4)
-    s = [float(v) for v in arg('--sun', '-105,-120,120').split(',')]
+    s = [float(v) for v in arg('--sun', '-70,-150,185').split(',')]
     add('SUN', s, float(arg('--sunw', '3.6')), '#FFE2CC', 0.02, (0, 0, 0))    # the low evening sun from the west
 
 
 def render_all(tlo):
+    grains()
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -1441,6 +1652,10 @@ def render_all(tlo):
     sc.render.resolution_percentage = int(arg('--res', '100'))
     sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.quality = 92
+    for n, hx, e in (('ogien', '#FF6000', 0.85), ('ogien_j', '#FFB000', 1.15)):      # AgX washes bright orange out: set so that the picture shows the hexes above
+        p = material(n).node_tree.nodes['Principled BSDF']
+        p.inputs['Base Color'].default_value = (0, 0, 0, 1)
+        p.inputs['Emission Color'].default_value, p.inputs['Emission Strength'].default_value = (*lin(hx), 1), e
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = float(arg('--exposure', '0.5'))
@@ -1464,16 +1679,18 @@ def render_all(tlo):
     cam.data.clip_start = 0.5
     sc.collection.objects.link(cam)
     sc.camera = cam
-    lx, ly = local(185, 438)
+    lx, ly = local(330, 472)
     ex, ey = polar(262, 77)
-    shots = [('wejscie', (9, -171, 13), (0, 40, 62), 16.5), ('gora', (0, 30, 900), (0, 30.01, 0), 0), ('droga', (lx, ly, ground(lx, ly) + 9), (10, 40, 118), 31),
-             ('boczne', (ex - 6, ey, ground(ex, ey) + 21), (*polar(20, 77), 40), 20), ('brama', (-34, 8, 11), (2, 160, 72), 19), ('bieg', (-20, -60, 6.5), (20, 6, 25), 17),
-             ('plecy', (18, -345, 15), (74, -190, 74), 24)]
+    # figures, camera, target, lens (0 = the plan), pixels
+    shots = [('plac', (30, -84, 7), (12, 40, 52), 15.6, (1600, 980)), ('gora', (0, 30, 900), (0, 30.01, 0), 0, (1240, 1240)),
+             ('droga', (lx, ly, ground(lx, ly) + 8), (0, 40, 112), 22, (1280, 800)),
+             ('boczne', (ex - 6, ey, ground(ex, ey) + 21), (*polar(20, 77), 40), 20, (1280, 800)), ('brama', (-34, 8, 11), (2, 160, 72), 19, (1280, 800)),
+             ('bieg', (-21, -64, 6.5), (20, 6, 31), 16, (1280, 772)), ('para', (0, -330, 185), (0, 40, 116), 17.2, (1280, 756))]
     if arg('--cam'):
         v = [float(t) for t in arg('--cam').split(',')]
-        shots = [(arg('--fig', 'boss'), v[:3], v[3:6], v[6])]
+        shots = [(arg('--fig', 'boss'), v[:3], v[3:6], v[6], tuple(int(t) for t in arg('--px', '1280,800').split(',')))]
     only = arg('--shots', '1234567')
-    for i, (fig, loc, tg, lens) in enumerate(shots, 1):
+    for i, (fig, loc, tg, lens, px) in enumerate(shots, 1):
         if str(i) not in only:
             continue
         obs = figures(tlo, fig)
@@ -1481,7 +1698,10 @@ def render_all(tlo):
         cam.rotation_euler = (Vector(tg) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         cam.data.lens = lens or 50
         cam.data.type = 'PERSP' if lens else 'ORTHO'
-        sc.render.resolution_x, sc.render.resolution_y = (1280, 720) if lens else (1240, 1240)
+        sc.render.resolution_x, sc.render.resolution_y = px
+        sc.view_settings.exposure = float(arg('--exposure', '0.5')) + {'boczne': 0.7, 'plac': 0.35}.get(fig, 0)
+        for n, e in (('ogien', 0.85), ('ogien_j', 1.15)):
+            material(n).node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = e * (0.5 if fig == 'boczne' else 1)
         if not lens:                                  # 620 studs across: 2 pixels a stud
             cam.data.ortho_scale = 620
             cam.rotation_euler = (0, 0, 0)
@@ -1534,6 +1754,13 @@ def checks(obs):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
+    if arg('--old'):
+        tlo = bpy.data.collections.new('TLO')
+        sc.collection.children.link(tlo)
+        old_model(tlo, arg('--old'))
+        world_mesh(tlo)
+        lights(tlo)
+        return render_all(tlo)
     for f in (thrones, crowns, barrow, lid, high_throne, vassals, gate, rubble, floor):
         f()
     model = bpy.data.collections.new('KURHAN')

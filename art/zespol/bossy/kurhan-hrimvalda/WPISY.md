@@ -1,14 +1,17 @@
-# Wpisy do plików wspólnych: bossy.kurhan-hrimvalda v4
+# Wpisy do plików wspólnych: bossy.kurhan-hrimvalda v5
 
 Nic w `src/` nie zmieniałem. Właściciel o v3 (0): „Znacznie wieksze, bo to duzy boss”. Dane gry z gałęzi `wt/gra` (2026-12-23).
 
 ## Model
-- `v4.glb`: Y w górę, 1 j. = 1 stud, **44 627 trójkątów** z kopiami (unikalnych 18 589), **216 części**, **19 siatek**, największa 2 890. Bez tekstur.
+- `v5.glb`: Y w górę, 1 j. = 1 stud, **44 897 trójkątów** z kopiami (unikalnych 21 205), **205 części**, **19 siatek**, największa 3 523. Bez tekstur.
   Obrys w grze x 408…992, z 62…549 (na wschodzie ostatnie 150 st. to głazy na wzgórzu za kurhanem), wys. 392.
 - Nazwa: `world_hrimvald_barrow_01`, `role = "landmark"`. Nie ma w nim gruntu, bossa, graczy ani sąsiadów z renderów.
-- Budowa: `lune run teren.luau > teren.csv` (w kopii najnowszej gry), `python3 build.py`, `python3 montage.py v4`.
+- Budowa: `lune run teren.luau > teren.csv` (w kopii najnowszej gry), `python3 build.py`, `python3 build.py --old v3 --ver v5_v3 --shots 7`, `python3 montage.py`.
 
-| | v3 | v4 |
+- v5 względem v4: rozmiar, położenie i teren bez zmian. Tron króla, brama i siedziska z ciosanych bloków z reliefem, 20 zamiast 35 `kry`, bez kryształów przy głównym wejściu,
+  ściany niewidoczne z żadnej strony usunięte. **Importować v5: pliki v1–v4 nie miały zapisanych kolorów kamienia, śniegu i lodu** (w GLB były białe).
+
+| | v3 | v4 i v5 |
 |---|---|---|
 | plac (płaski i pusty) | promień 78 | **promień 135, średnica 270** |
 | tron króla / pozostałe | 216 / 93–136 | **392** / 128–240 |
@@ -60,7 +63,7 @@ a przy x < 660 północny krąg nachodzi na Ołtarze Ofiarne (618, 104) i połud
     bez tego grań zakrywa lewe trony aż do ok. 400 st.
   - `flats` + `{ x = 680, z = 304, r = 150, blend = 62, y = 32 }`, z podłogą **31,6** w r 135 (posadzka modelu ma spód −0,15).
   - brzeg gór między (790, −310) a (850, 420) odsunąć spod tronów: ok. 40 st. na wschód przy z 150–400, `calm` + `{ 800, 255, 150, 6 }`.
-  - Dokładny kształt: `teren_v4.csv` (siatka 5 st., Blender x −280…280, y −340…360), funkcja `ground` w `build.py`. Kurhan: wzgórze do 100 st. za frontem, środek (908, 212), półosie 122 × 100.
+  - Dokładny kształt: `teren_v5.csv` (siatka 5 st., Blender x −280…280, y −340…360), funkcja `ground` w `build.py`. Kurhan: wzgórze do 100 st. za frontem, środek (908, 212), półosie 122 × 100.
     W komorze (|bx| < 64, by < 224) terenu nie ma. Materiał Snow, na stokach Rock, pod posadzką Slate.
 - `Data/Ambience`: chór (490, 360, promień 90) → (680, 304, promień 170). Karta mapy, wiki i minimapa czytają punkt z `WorldBoss`.
 - `WorldBossArena.build`: bez dzisiejszych klocków. `clear`: (0, 0, 225) i (0, −245, 85) w układzie modelu.
@@ -92,9 +95,9 @@ Pomocnicy faz 2–3 i czas walki (`tests/Balance` S149) do ponownego przeliczeni
 - Zmierzone na siatkach: w r 135 nic ponad 0,11.
 
 ## Kolory i materiały
-Jak w v3, nowe dwa: `plyta_j` #66758B (Slate: dwa jasne kręgi i znaki królów w posadzce), `lod_p` #38708F (Glacier, matowe pęknięcia).
+Jak w v3, nowe trzy: `lod_pc` #274E64 (Glacier: pęknięcia w promieniu 60, o 30% ciemniejsze), `plyta_j` #66758B (Slate: dwa jasne kręgi i znaki królów w posadzce), `lod_p` #38708F (Glacier, matowe pęknięcia).
 `kam` #66728A, `kam_c` #434D62, `kam_j` #8290A8, `kam_k` #A9B8CE, `wneka` #10151F (Slate); `lod` #8CC4DE, `lod_c` #3E83AD (Ice); `snieg` #DCE5F0 (Snow); `zbroja` #72869F (Metal), `zbroja_c` #50617F (Slate);
-`zloto` #D9A441, `zloto_c` #8A6428 (Metal); `plyta` #303A49, `plyta_b` #3B4758, `fuga` #1B222D (Slate); `zelazo` #1E1E22 (CorrodedMetal); Neon: `blask` #5CCBFF, `blask_c` #2C8FD6, `ogien` #FF7A18, `ogien_j` #FFC25C.
+`zloto` #D9A441, `zloto_c` #8A6428 (Metal); `plyta` #303A49, `plyta_b` #3B4758, `fuga` #1B222D (Slate); `zelazo` #1E1E22 (CorrodedMetal); Neon: `blask` #5CCBFF, `blask_c` #2C8FD6, `ogien` #FF7A18, `ogien_j` #FFC22E.
 Posadzka: osiem kręgów płyt, trzeci i szósty jasne; gwiazda pęknięć od środka i pęknięcia od bramy; przed każdym tronem znak króla. Wszystko płaskie, bez Neonu, żeby kręgi ciosów były najjaśniejsze.
 
 ## Lampy (10, PointLight)
@@ -110,4 +113,4 @@ Posadzka: osiem kręgów płyt, trzeci i szósty jasne; gwiazda pęknięć od ś
 Zasięg lampy w Roblox kończy się na 60, więc środek placu oświetla niebo mapy. Pierwsza do wycięcia: szczyt.
 
 ## docs (PROGRESS / SESJE)
-- 2026-12-23 bossy: Kurhan Hrimvalda v4 (plac 270 st., tron króla 392 st., 44 627 trójkątów, 216 części), propozycja przeniesienia bossa świata na (680, 304), jeszcze nie w grze.
+- 2026-12-23 bossy: Kurhan Hrimvalda v5 (plac 270 st., tron króla 392 st., 44 897 trójkątów, 205 części), propozycja przeniesienia bossa świata na (680, 304), jeszcze nie w grze.
