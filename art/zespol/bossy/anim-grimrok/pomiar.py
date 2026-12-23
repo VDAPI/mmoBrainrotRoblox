@@ -76,7 +76,7 @@ for film in json.load(open(path)):
                     worst[what + " s"] = worst.get(what + " s", 0) + 3 / film["fps"]
         line.append("w ciele " + (", ".join(f"{k} {a[0]:.2f} @{a[1]:.2f} ({worst.get(k + ' s', 0):.2f} s)" for k, a in worst.items() if isinstance(a, tuple)) or "nic"))
         for n, idx in feet.items():
-            y = V[:, idx, 1].min(1); c = V[:, idx].mean(1)[:, [0, 2]]
+            y = V[:, idx, 1].min(1); c = V[:, idx].mean(1)[:, [0, 2]] - np.array([[0, f["travel"]] for f in st["frames"]])
             slide = tot = 0; anchor = None
             for i in range(1, len(V)):
                 if y[i] < 0.18 and y[i - 1] < 0.18:
@@ -86,6 +86,14 @@ for film in json.load(open(path)):
             line.append(f"stopa {n}: slizg {slide:.2f} pod {max(0, -y.min()):.2f}")
         R = np.einsum("fbij,fbkj->fbik", B[1:], B[:-1]); a = np.degrees(np.arccos(np.clip((np.trace(R, axis1=2, axis2=3) - 1) / 2, -1, 1)))
         i, j = np.unravel_index(a.argmax(), a.shape); line.append(f"obrot {a[i, j]:.0f} st/kl {names[j]} @{t[i + 1]:.2f}")
+        # (a stop: nothing of him, the weapon's edge included, goes 0.9 studs, some 5 degrees of the arm, in 0.4 s)
+        groups = [edge, free, np.where(has("Head"))[0], np.where(has("Spine2"))[0], *feet.values()]
+        G = np.stack([V[:, g].mean(1) for g in groups], 1); w = round(0.4 * film["fps"]); stop = []
+        for i in range(len(V) - w):
+            if act[i] and np.linalg.norm(G[i:i + w + 1] - G[i], axis=2).max() < 0.9:
+                if stop and t[i] <= stop[-1][1]: stop[-1][1] = t[i + w]
+                else: stop.append([t[i], t[i + w]])
+        line.append("bezruch: " + (", ".join(f"{a:.2f}-{b:.2f}" for a, b in stop) or "nie ma"))
         st0 = np.where(act)[0][:8]; mv = np.linalg.norm(np.diff(V[st0], axis=0), axis=2).max(1)
         line.append("poczatek: " + " ".join(f"{x:.1f}" for x in mv))
         print("\n    ".join([line[0] + ": " + "; ".join(line[1:4])] + ["; ".join(line[4:7]), "; ".join(line[7:])]), flush=True)
