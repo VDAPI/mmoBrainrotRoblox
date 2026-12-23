@@ -18531,3 +18531,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
 - `Data/Cosmetics` (`bodyB`, ceny), 3 pola w `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`, test `wardrobeshelf.spec`,
   barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_8.fbx`). Paczka: `garderoba/do_importu/R13-stroje` + `CO-WGRAC-R13-stroje.txt`. Bez Studio.
+
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Zgłoszenie właściciela: odcień skóry nie zmieniał twarzy. Przyczyna w imporcie (głowy, oczy, `beard_stubble` bez SurfaceAppearance).
+  `tools/studio/sort_imports.luau` (`headTextures`), ostrzeżenie w `Util/AvatarBuild`, test `headb`. Wymaga uruchomienia `sort_imports`.
