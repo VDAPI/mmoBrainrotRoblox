@@ -12,7 +12,7 @@
    "gdzie": "Jeszcze nie w grze: mury między tarasami i przy rampach w całym mieście."},
   {"id": "miasto.cmentarz", "tytul": "Cmentarz przy katedrze", "wersja": "v3",
    "opis": "Brama pod gontem, kruk na cokole, krypta z klepsydrą i światłem świec, pięć rodzajów nagrobków i mur z niszami na urny.",
-   "zmiana": "Dziś część nagrobków to krzyże. W nowym nie ma żadnych krzyży ani symboli religijnych. Po krytyku: starszy kamień, otwarta krypta i luźniejsze rzędy.",
+   "zmiana": "Dziś mur, brama i krypta to proste bryły ze starego generatora, a na środku nic nie stoi. Bez krzyży i symboli religijnych. Po krytyku: starszy kamień, otwarta krypta i luźniejsze rzędy.",
    "obrazy": ["/mnt/project-files/zespol/miasto/R18/cmentarz/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
    "gdzie": "Jeszcze nie w grze: obok katedry, w miejscu dzisiejszego cmentarza."}
  ]
