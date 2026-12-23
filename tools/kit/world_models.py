@@ -4115,6 +4115,149 @@ PREPARED['world_hanging_bridge_01'] = {
 # (end wiszacy-most)
 
 # prepared: wies-mlynska
+def mill_village_collision(objs, spec):
+    """The Mill Village (its build.py: mill, mill_race, the six cottages, bakery, linden, green, yards, jetty): the
+    houses as turned boxes under their roofs, the outside stair and the jetty's steps as ramps, the quay, the race's wall
+    and sluice in the river, the linden with its round bench, the well, the tables, the walls and hedges. The turning
+    wheels carry none (the race between the quay and its wall is all theirs)."""
+    out = []
+
+    def f(x, y, deg):
+        return (x, y, math.radians(deg))
+
+    def at(fr, lx, ly):
+        p = frame_pt(fr, lx, ly)
+        return (round(p[0], 2), round(p[1], 2))
+    # the mill with its wider storeys and its roof, the lower wing
+    out += [box((-50.0, -28.0), (22.5, 43.5), (-1.5, 13.0)), box((-51.8, -26.2), (20.7, 45.3), (13.0, 34.0)),
+            box((-51.8, -26.2), (26.0, 40.0), (34.0, 44.0)),
+            box((-67.5, -49.5), (26.0, 43.0), (-1.5, 17.0)), box((-68.1, -49.5), (30.0, 39.0), (17.0, 24.0)),
+            box((-26.9, -25.2), (22.9, 30.7), (-0.3, 3.9))]
+    # the quay's top; the bearings, the axles, the race's wall, the sluice with its plank walk
+    out.append(box((-70.0, -25.0), (41.0, 48.6), (-7.2, 0.15)))
+    for x, z in ((-39.0, 4.9), (-60.0, 2.9)):
+        out.append(box((x - 1.6, x + 1.6), (46.8, 48.4), (0.0, z + 0.8)))
+        out.append(box((x - 1.6, x + 1.6), (59.4, 61.0), (-5.0, z + 0.8)))
+    out += [box((-70.0, -25.0), (59.2, 61.4), (-8.6, -2.5)), box((-71.0, -70.0), (49.2, 60.2), (-8.0, 4.6)),
+            box((-73.2, -71.0), (48.4, 61.0), (0.0, 0.55)), box((-73.2, -72.8), (48.4, 61.0), (0.5, 3.4))]
+    for x in (-48.6, -25.8):
+        out.append(box((x - 0.4, x + 0.4), (47.0, 47.9), (0.0, 7.0)))
+    # the cottages: the one with the roof to the ground, the L, the turfed one, the tall one, the round one
+    c = f(58.0, -31.5, -112.0)
+    out += [frame_box(c, (-8.3, 8.3), (-5.8, 8.8), (-0.6, 4.6)), frame_box(c, (-8.3, 8.3), (-6.0, 4.0), (4.6, 10.0)),
+            frame_box(c, (-8.3, 8.3), (-3.5, 1.5), (10.0, 17.0))]
+    c = f(60.5, -3.0, -88.0)
+    out += [frame_box(c, (-8.5, 8.5), (-5.0, 5.0), (-0.6, 9.0)), frame_box(c, (-9.1, 9.1), (-5.6, 5.6), (9.0, 17.0)),
+            frame_box(c, (-9.1, 9.1), (-3.0, 3.0), (17.0, 23.0)), frame_box(c, (2.4, 9.6), (-12.2, -5.0), (-0.6, 8.5))]
+    c = f(-47.0, -31.0, 128.0)
+    out += [frame_box(c, (-8.8, 8.8), (-5.6, 5.6), (-0.6, 8.0)), frame_box(c, (-8.8, 8.8), (-3.2, 3.2), (8.0, 13.0))]
+    c = f(52.0, 25.5, -48.0)
+    out += [frame_box(c, (-5.3, 5.3), (-5.3, 5.3), (-0.6, 7.5)), frame_box(c, (-6.2, 6.2), (-6.2, 6.2), (7.5, 25.0))]
+    c = f(27.5, 31.0, -6.0)
+    out += [cyl((27.5, 31.0), 7.0, (-0.6, 11.0)), cyl((27.5, 31.0), 4.0, (11.0, 18.0))]
+    a = math.radians(255.0)
+    porch = (27.5 + 6.4 * math.cos(a + c[2]), 31.0 + 6.4 * math.sin(a + c[2]), a + c[2] + math.pi / 2)
+    out.append(frame_box(porch, (-2.4, 2.4), (-1.7, 0.6), (-0.3, 7.6)))
+    # the stone one with its outside stair up to the landing
+    c = f(-23.5, -39.0, 80.0)
+    out += [frame_box(c, (-7.5, 7.5), (-5.5, 5.5), (-0.6, 8.5)), frame_box(c, (-8.0, 8.0), (-6.0, 6.0), (8.5, 17.0)),
+            frame_box(c, (-8.0, 8.0), (-3.2, 3.2), (17.0, 23.0)),
+            frame_box(c, (-7.9, -2.6), (-9.1, -5.9), (8.4, 9.1)),
+            ramp_between(at(c, -17.3, -7.55), at(c, -7.7, -7.55), 1.55, 0.0, 9.1, -0.6)]
+    for x in (-7.5, -3.0):
+        out.append(cyl(at(c, x, -8.8), 0.35, (-0.2, 8.4)))
+    # the bakery, its counter, the domed oven with its sill and chimney
+    c = f(-17.5, -9.0, 94.0)
+    out += [frame_box(c, (-8.8, 8.8), (-6.3, 6.3), (-0.6, 9.0)), frame_box(c, (-9.4, 9.4), (-7.0, 7.0), (9.0, 17.0)),
+            frame_box(c, (-9.4, 9.4), (-3.5, 3.5), (17.0, 24.0)), frame_box(c, (0.6, 6.8), (-8.0, -6.0), (-0.2, 3.7)),
+            cyl(at(c, -13.7, 0.0), 5.7, (-0.4, 5.0)), cyl(at(c, -13.7, 0.0), 3.6, (5.0, 8.2)),
+            frame_box(c, (-16.3, -11.1), (-7.2, -4.5), (-0.4, 2.4)), frame_box(c, (-23.0, -17.7), (-0.9, 1.9), (-0.2, 3.4)),
+            cyl(at(c, -13.7, 1.4), 1.2, (8.0, 15.6))]
+    # the linden and its bench, the well, the feast tables with their benches, the poles, the barrel
+    out.append(cyl((40.0, -12.0), 2.8, (-0.3, 14.0)))
+    out += ring_boxes((40.0, -12.0), 5.3, 10, (0.0, 2.1), 0.8, lambda _: False)
+    out += [cyl((27.5, -31.0), 2.8, (-0.3, 2.6)), box((25.0, 30.0), (-35.4, -33.9), (-0.2, 0.4))]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(cyl((round(27.5 + sx * 1.66, 2), round(-31.0 + sy * 1.66, 2)), 0.3, (2.4, 6.8)))
+    for x, y in ((35.6, 5.6), (35.8, 13.2)):
+        t = f(x, y, 1.7)
+        out.append(frame_box(t, (-7.0, 7.0), (-1.5, 1.5), (0.0, 3.2)))
+        for s in (-1, 1):
+            out.append(frame_box(t, (-6.7, 6.7), tuple(sorted((s * 2.35, s * 3.45))), (0.0, 1.9)))
+    for x, y in ((25.5, 1.5), (46.0, 3.0), (45.5, 16.5), (26.0, 17.5)):
+        out.append(cyl((x, y), 0.45, (-0.2, 11.0)))
+    out += [box((46.2, 49.0), (7.7, 10.3), (0.0, 4.2)), cyl((23.8, -0.2), 0.8, (-0.2, 3.0)), cyl((47.6, 4.6), 0.8, (-0.2, 3.0))]
+    # the lamp posts, the notice board
+    for x, y in ((9.2, -42.2), (26.4, -41.6), (0.0, -14.5), (17.0, 9.5), (-7.5, 21.0), (10.5, 34.0)):
+        out.append(cyl((x, y), 0.6, (-0.3, 8.5)))
+    out.append(frame_box(f(6.6, -36.6, 62.0), (-3.4, 3.4), (-0.5, 0.5), (-0.3, 8.0)))
+    # the yards: the flour cart with its sacks, the stacks of hay, the hives, the piles of wood, the fences
+    out += [box((-47.1, -39.2), (13.8, 19.0), (-0.2, 4.4)), box((-53.3, -50.7), (18.9, 21.5), (-0.2, 2.4)),
+            cyl((-29.6, 20.6), 1.15, (-0.2, 3.0)), cyl((-27.4, 21.0), 0.9, (-0.2, 1.6)), cyl((-36.8, 19.7), 1.5, (-0.2, 1.7)),
+            cyl((-49.6, 21.3), 1.4, (-0.2, 1.7)), cyl((-60.0, 2.0), 3.3, (-0.3, 6.0)), cyl((-65.0, 10.0), 2.6, (-0.3, 4.8)),
+            cyl((-52.6, 4.4), 2.0, (-0.3, 3.4)), frame_box(f(-63.0, -10.0, 72.0), (-5.8, 5.8), (-1.6, 1.2), (-0.2, 5.6)),
+            frame_box(f(-13.2, -50.3, 80.0), (-2.8, 2.8), (-1.3, 1.3), (-0.2, 2.7)),
+            frame_box(f(65.6, 5.6, 90.0), (-2.8, 2.8), (-1.3, 1.3), (-0.2, 2.7)), box((-36.6, -34.8), (-39.4, -37.6), (-0.2, 1.5))]
+    for a, b in (((-27.6, -15.5), (-27.0, -3.5)), ((-27.0, -3.5), (-33.0, -2.0)), ((-27.6, -15.5), (-35.0, -16.8)),
+                 ((-35.0, -16.8), (-35.6, -10.0)), ((-62.5, -21.0), (-50.5, -21.0)), ((-50.5, -14.0), (-62.5, -14.0)),
+                 ((-62.5, -14.0), (-62.5, -21.0)), ((58.5, 12.0), (69.0, 12.0)), ((69.0, 12.0), (69.0, 18.0)),
+                 ((69.0, 18.0), (58.5, 18.0))):
+        out.append(seg_box(a, b, 0.2, (-0.3, 1.8)))
+    # the dry-stone walls, the hedges, the orchard's two trees
+    for pts, h in ((((-9.0, -43.4), (6.4, -43.2)), 2.3), (((28.4, -42.4), (43.5, -44.0)), 2.3),
+                   (((-31.5, -51.5), (-43.0, -47.0), (-53.5, -40.5)), 2.3), (((-20.0, 23.5), (-20.4, 38.0)), 2.3),
+                   (((7.6, 26.0), (17.4, 25.6)), 2.1), (((36.6, 37.6), (41.4, 38.4)), 2.0), (((48.4, 38.4), (60.0, 36.6)), 2.0)):
+        for a, b in zip(pts[:-1], pts[1:]):
+            out.append(seg_box(a, b, 0.75, (-0.4, h)))
+    for pts, h in ((((58.0, -45.5), (69.0, -40.0), (70.0, -24.0)), 2.6), (((70.5, -12.0), (70.5, 9.0)), 2.6),
+                   (((70.5, 21.0), (62.0, 34.0)), 2.6), (((-54.5, -39.5), (-61.0, -31.0), (-64.5, -22.5)), 2.6),
+                   (((-70.5, 14.0), (-70.0, 30.0)), 2.6), (((5.6, -28.0), (2.8, -21.0)), 2.0)):
+        for a, b in zip(pts[:-1], pts[1:]):
+            out.append(seg_box(a, b, 0.85, (-0.4, h)))
+    out += [cyl((-65.8, -2.0), 0.6, (-0.3, 6.0)), cyl((64.8, 29.0), 0.7, (-0.3, 6.5))]
+    # the jetty: its steps down the bank, the deck, the wash-house's posts and its boards; the line's posts, the ducks' house
+    out += [ramp_between((45.0, 50.6), (45.0, 38.2), 2.8, -2.9, 0.05, -7.0), box((40.0, 52.0), (50.0, 62.5), (-3.6, -2.9))]
+    for x in (40.6, 51.4):
+        for y in (50.8, 56.4, 62.1):
+            out.append(cyl((x, y), 0.45, (-9.0, -1.4 if y > 60 else -3.0)))
+    for x in (41.0, 51.0):
+        for y in (53.4, 61.4):
+            out.append(cyl((x, y), 0.35, (-3.0, 4.3)))
+    out += [box((42.2, 50.0), (59.2, 61.3), (-3.0, -2.0)), box((40.0, 52.0), (54.0, 60.8), (4.3, 6.0)),
+            cyl((52.0, 41.6), 0.25, (-1.6, 6.0)), cyl((62.6, 40.0), 0.25, (-1.6, 6.0)),
+            frame_box(f(26.5, 44.6, 172.0), (-2.2, 2.2), (-1.8, 1.8), (-4.2, 4.4)),
+            frame_box(f(57.6, 58.6, 11.5), (-3.8, 3.6), (-1.4, 1.4), (-4.4, -3.4))]
+    return out
+
+
+# Szepczące Łąki, the land Dolina Młyńska south of the city: the Mill Village the road to the sea runs through. The
+# watermill on its quay with its two undershot wheels in the race, six crooked cottages, no two alike, the bakery with
+# the domed oven, the green under the old linden (the well, the feast tables, the lantern strings), the jetty with its
+# wash-house. The origin is the village's middle on the ground, the river along +Y (its water 3.9 under it), the
+# crossroads at -Y; the game's road and timber bridge run through and stay the game's.
+PREPARED['world_mill_village_01'] = {
+    'art': 'wies-mlynska/v01.glb', 'source': 'swiat.wies-mlynska v01', 'prefix': 'wies',
+    'art_build': 'wies-mlynska/build.py',
+    'drop': ['world_mill_village_01__ref'],
+    'apart': ['wies_kolo_1', 'wies_kolo_2'],
+    'spin': [{'prefix': 'wies_kolo_1', 'p': (-39.0, 54.5, 4.9), 'speed': 12}, {'prefix': 'wies_kolo_2', 'p': (-60.0, 54.0, 2.9), 'speed': 15}],
+    'mats': dict(R13_MATS, **dict(
+        {k + n: 'RoofShingles' for k in ('lupek', 'sliwka', 'rdza', 'gont') for n in ('', '2', '3')}, **{
+            'tynk_b': 'SmoothPlastic', 'tynk_o': 'SmoothPlastic', 'tynk_r': 'SmoothPlastic', 'tynk_z': 'SmoothPlastic',
+            'chleb2': 'SmoothPlastic', 'drzwi2': 'WoodPlanks', 'okiennice3': 'WoodPlanks', 'ges': 'SmoothPlastic',
+            'kaczka': 'SmoothPlastic', 'kaczka2': 'SmoothPlastic', 'maka': 'Fabric', 'obrus': 'Fabric',
+            'zywoplot': 'Grass', 'zywoplot2': 'Grass'})),
+    'shadowless': ['wies_kwiat', 'wies_kwiat2', 'wies_kwiat3', 'wies_piana', 'wies_ogien', 'wies_okno', 'wies_zar',
+                   'wies_sciezka', 'wies_lina', 'wies_papier'],
+    'lights': [light((-9.2, -22.2, 4.2), 16, 1.5, '#FF7A35')] + [
+        lamp(p, 18, 1.2) for p in [(9.2, -42.2, 7.8), (26.4, -41.6, 7.8), (0.0, -14.5, 7.8), (17.0, 9.5, 7.8),
+                                   (-7.5, 21.0, 7.8), (10.5, 34.0, 7.8)]] + [
+        lamp(p, 16, 1.1) for p in [(34.4, 17.1, 7.6), (25.7, 8.4, 7.8), (45.8, 8.8, 7.8), (-48.6, 47.5, 6.3),
+                                   (-25.8, 47.5, 6.3)]],
+    'fx': [{'kind': 'smoke', 'p': (-45.4, 38.1, 56.2)}, {'kind': 'smoke', 'p': (-18.0, -22.5, 17.2)}],
+    'collide_fn': mill_village_collision,
+}
 # (end wies-mlynska)
 
 # prepared: kryjowka-przemytnikow

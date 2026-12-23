@@ -353,6 +353,11 @@ Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie �
 <!-- (koniec wiszacy-most) -->
 
 <!-- przygotowane: wies-mlynska -->
+- **Wieś Młyńska** (`wies-mlynska` v01, `world_mill_village_01`, ziemia `millvale`, świat (-360, 1142), obrót 45): młyn z dwoma
+  obracającymi się kołami, 6 chat, piekarnia, plac z lipą, pomost z pralnią. Zastępuje `VillageGreen`,
+  `VillageCottage_1..7`, `Watermill`, `MillWheel` (`LandWriter` je pomija, gdy model stoi). Droga i most z gry zostają.
+  Pady z `keep` wyrównują teren bez zmiany materiału; sześć dodatkowych podnosi brzeg za młynem, skrzydłem, okrągłą chatą
+  i murkiem przy pomoście (spadał o 1-2.6). Postój wozu (-510.7, 1152.1) leży 45 studów poza modelem.
 <!-- (koniec wies-mlynska) -->
 
 <!-- przygotowane: kryjowka-przemytnikow -->

@@ -92,6 +92,7 @@ local function millvale(): Gen
 	keep(V.x, V.z, 16)
 	sign(V.x + 48, V.z - 40, "zone.millvale.village")
 	keep(-310.7, -247.9, 22) -- 2026-12-22: the wagon stop at the west edge (Data/Outposts mill_village)
+	keep(-160, -258, 84) -- 2026-12-23: the Mill Village's model (Data/WorldModels mill_village), prepared
 
 	-- seven cottages round the green between the roads, fronts to the well
 	local angles = { 82, 145, 172, 225, 320, 350, 18 }

@@ -1279,6 +1279,57 @@ table.insert(PLACEMENTS, {
 -- (end wiszacy-most)
 
 -- prepared: wies-mlynska
+GEO.world_mill_village_01 = require("@self/Models/world_mill_village_01") :: any
+-- the Mill Village on the land Dolina Młyńska (Data/Lands millvale; PLAN §1): its road and timber bridge are the
+-- land's own, the river's water 3.9 under the origin. Logic/LandGen keeps the trees off it (`clear`)
+table.insert(PLACEMENTS, {
+	id = "mill_village",
+	model = "world_mill_village_01",
+	map = "meadows",
+	land = "millvale",
+	role = "landmark",
+	prepared = true,
+	world = { x = -360, z = 1142 },
+	rot = 45,
+	ground = { y = 3.9 },
+	-- the green, the yards and the mill's side levelled in the ground's own materials (the road stays a road)
+	pads = {
+		{ x = -46, y = 14, rIn = 18, rOut = 26, h = 0, material = "Grass", keep = true },
+		{ x = -24, y = -22, rIn = 24, rOut = 32, h = 0, material = "Grass", keep = true },
+		{ x = -51, y = -24, rIn = 15, rOut = 18.5, h = 0, material = "Grass", keep = true },
+		{ x = -60, y = -8, rIn = 9, rOut = 14, h = 0, material = "Grass", keep = true },
+		{ x = 32, y = -8, rIn = 26, rOut = 34, h = 0, material = "Grass", keep = true },
+		{ x = 56, y = -28, rIn = 14, rOut = 22, h = 0, material = "Grass", keep = true },
+		{ x = 58, y = 14, rIn = 14, rOut = 20, h = 0, material = "Grass", keep = true },
+		{ x = 30, y = 26, rIn = 12, rOut = 16, h = 0, material = "Grass", keep = true },
+		{ x = 5, y = -52, rIn = 14, rOut = 20, h = 0, material = "Grass", keep = true },
+		-- the bank behind the mill, its wing, the round cottage and the jetty's wall: it falls 1 to 2.6 there
+		{ x = -28, y = 34, rIn = 10, rOut = 13, h = 0, material = "Grass", keep = true },
+		{ x = -64, y = 32, rIn = 8, rOut = 12, h = 0, material = "Grass", keep = true },
+		{ x = 46, y = 31, rIn = 8, rOut = 11, h = 0, material = "Grass", keep = true },
+		{ x = 58, y = 32, rIn = 6, rOut = 9, h = 0, material = "Grass", keep = true },
+		{ x = 14, y = 32, rIn = 6, rOut = 9, h = 0, material = "Grass", keep = true },
+		{ x = 26, y = 33, rIn = 8, rOut = 11, h = 0, material = "Grass", keep = true },
+	},
+	clear = 84,
+	-- the village road, from the crossroads over the green to the bridge; the Mill Road's and the fisher's road's ends
+	-- at the crossroads only touch the levelled ground's outer rings
+	throughRoads = { 1, 5, 8 },
+	persistent = false,
+	replacesBuilds = {
+		"VillageGreen",
+		"VillageCottage_1",
+		"VillageCottage_2",
+		"VillageCottage_3",
+		"VillageCottage_4",
+		"VillageCottage_5",
+		"VillageCottage_6",
+		"VillageCottage_7",
+		"Watermill",
+		"MillWheel",
+	},
+	sites = { "village", "mill" },
+})
 -- (end wies-mlynska)
 
 -- prepared: kryjowka-przemytnikow
