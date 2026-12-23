@@ -281,6 +281,9 @@ function Heart.all(env: Env.Env, out: { Build })
 	pools(env, out)
 	Kit.life(env.ctx, "mist", 150, -6, 400, 50)
 	Kit.life(env.ctx, "mist", 90, -4, 330, 34)
+	-- 2026-12-23 (prepared): over the rotting grove's plaza and its puffballs (Data/WorldModels rotting_grove)
+	Kit.life(env.ctx, "mist", 200, 9, 604, 24)
+	Kit.life(env.ctx, "spores", 205, 11, 622, 26)
 end
 
 return Heart

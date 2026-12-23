@@ -59,6 +59,8 @@ local SITES: { [string]: Site } = {
 	-- 2026-12-23 (prepared): Gawra Czarnych (Data/WorldModels bear_hollow): the gorge's blind end, open to the north-east
 	bearHollow = { x = -736, z = 745.6, rot = 301.5 },
 	-- prepared: rotting_grove
+	-- 2026-12-23 (prepared): Zgniły Gaj (Data/WorldModels rotting_grove): the grove's floor, its arches to the north
+	rottingGrove = { x = 205, z = 622, rot = 15 },
 }
 
 -- S103: a point given in a site's local frame (same formula as Logic/WorldGen/Kit.toWorld; tests compare them).
@@ -279,6 +281,8 @@ local data: Types.MapAreas = {
 		-- 2026-12-23 (prepared): from the main road up to the bat cliffs' arch (Data/WorldModels bat_cliffs)
 		{ points = { 696, 0, 707, -35, 714, -54 }, width = 10, material = "Ground" },
 		-- prepared: rotting_grove
+		-- 2026-12-23 (prepared): a narrow path from the Elder Tree's hollow to the rotting grove (rotting_grove)
+		{ points = { 22, 488, 60, 470, 150, 500, 188, 558 }, width = 6, material = "Ground" },
 	},
 	lakes = {
 		{ x = 604, z = 566, r = 42 }, -- open water of the Troll Swamp (jetty, sunken tower)
@@ -328,6 +332,7 @@ local data: Types.MapAreas = {
 		-- prepared: bear_hollow
 		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 87 }, -- 2026-12-23 (prepared): the bears' gully
 		-- prepared: rotting_grove
+		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 86 }, -- 2026-12-23 (prepared): the rotting grove
 	},
 	caves = {
 		{ cave = "duskwood_den", x = -420, z = -745, rot = 180 },

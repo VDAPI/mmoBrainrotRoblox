@@ -4344,6 +4344,81 @@ PREPARED['world_bear_hollow_01'] = {
 # (end gawra-czarnych)
 
 # prepared: zgnily-gaj
+def grove_steps(ns):
+    ns['giants']()
+    ns['stump']()
+
+
+def gaj_collision(objs, spec):
+    """The grove's banks, shelves, crags, burrows and the stump's roots with its sap from the art's meshes; the five
+    earth ramps as wedges; the eight hollow giants as leaning boles (four with an open hollow, a ring of walls round
+    it); the split stump as a ring closed by its sap; the twelve shelf fungi climbed by jumps as flat boxes; the feet
+    of the root arches, the standing slabs and the lantern's post."""
+    ns = art_namespace('zgnily-gaj/build.py')
+    calls = record_steps(ns, ['fungus', 'root'], grove_steps)
+    paths, ground = ns['RAMPS'], ns['ground_z']
+    walk, level = path_height(paths, 0.4), path_level(paths)
+    out = mesh_solids(objs, {'names': ['gaj_grunt', 'gaj_skaly', 'gaj_turnie', 'gaj_nory', 'gaj_pniak_korzenie', 'gaj_zywica'],
+                             'solids': walk, 'level': level, 'tol': 1.0})
+    out += path_shapes(paths)
+    out += [cyl((x, y), r - 0.4, (-1.0, z)) for x, y, r, z, _ in ns['FLATS']]
+    for key, (x, y, h, r, lean, deg, hollow, face) in ns['GIANTS'].items():
+        t = ns['TREES'][key]
+        low = 0.0
+        if hollow:
+            gap, low = math.degrees(hollow[0]) + 4.0, hollow[1] - 1.5
+            c = t.axis(low / 2 / h)
+            out += ring_boxes((c.x, c.y), r * 0.98, 14, (round(t.z - 1.0, 1), round(t.z + low, 1)), r * 0.15,
+                              lambda a, d=deg, g=gap: abs((a - d + 180.0) % 360.0 - 180.0) < g)
+        for a, b in ((0.0, 0.12), (0.12, 0.35), (0.35, 0.6), (0.6, 0.85)):
+            z0, z1 = max(a * h, low), b * h
+            if z1 > z0:
+                c = t.axis((z0 + z1) / 2 / h)
+                out.append(cyl((round(c.x, 2), round(c.y, 2)), round(t.rad((z0 + z1) / 2 / h) * 0.97, 1),
+                               (round(t.z + z0 - (1.0 if z0 == 0 else 0.0), 1), round(t.z + z1, 1))))
+    s = ns['TREES']['pniak']
+    out.append(cyl((0.0, 45.6), 10.6, (0.0, 26.0)))
+    for z0, z1 in ((-1.0, 12.0), (12.0, 31.0)):
+        c = s.axis((z0 + z1) / 2 / s.h)
+        out += ring_boxes((c.x, c.y), s.rad((z0 + z1) / 2 / s.h) * 0.84, 20, (z0, z1), 2.1, lambda a: abs(a - 270.0) < 14.0)
+    for (c, a, r, seed, *_), _, _ in calls['fungus']:
+        if 930 <= seed < 936 or 990 <= seed < 996:
+            u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+            p = [(c[0] + u[0] * k, c[1] + u[1] * k) for k in (-0.4 * r, 0.84 * r)]
+            mid = ((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2)
+            out.append(rotated_box(round(mid[0], 2), round(mid[1], 2), round(0.62 * r, 2), round(0.95 * r, 2),
+                                   (round(c[2] - 1.2, 1), round(c[2], 1)), round(math.degrees(a) % 180.0, 1)))
+    trees = [c for c in calls['root'] if ns['STUMP'][1] - 18 > c[0][0][0][1] or abs(c[0][0][0][0]) > 18]
+    out += root_boxes([c for c in trees if c[0][0][0][2] < 24.0 and c[0][1] < 2.2])
+    for x, y, r, top in ((-18.6, -49.0, 1.9, 11.0), (17.0, -50.4, 1.0, 5.0), (19.9, -43.6, 1.7, 13.0), (-21.8, -41.6, 1.1, 15.0),
+                         (-30.0, -2.6, 1.3, 15.0), (-43.6, -5.0, 1.1, 14.0), (30.2, 8.8, 1.3, 16.0), (45.0, 12.4, 1.1, 14.0),
+                         (13.6, -39.5, 0.6, 8.0)):
+        out.append(cyl((x, y), r, (-1.0, top)))
+    return out
+
+
+PREPARED['world_rotting_grove_01'] = {
+    # Mroczna Puszcza, Zgniły Gaj (duskwood_heart, 26-33): a ring of eight dead hollow giants (45-65) on earth banks, three
+    # with a sleeping gnarled face, the great split stump at the back with thick glowing sap running into a pool, shelf
+    # fungi to climb round it, ghoul burrows and old urns, worn slabs with invented signs (waves, scales, a coil). The
+    # origin is the floor's middle, the way in under two root arches. Sap only, nothing red.
+    'art': 'zgnily-gaj/v01.glb', 'source': 'swiat.zgnily-gaj v01', 'prefix': 'gaj',
+    'drop': ['world_rotting_grove_01__ref'],
+    'mats': dict(PREPARED_MATS, zywica='Neon', zywica2='Neon', ogien='Neon', zywica_c='SmoothPlastic', kora_s='Wood',
+                 kora_z='Wood', korzen2='Wood', prochno='Wood', sciolka='Ground', sciolka2='Ground', sciolka3='Ground',
+                 ciemny='SmoothPlastic', huba='SmoothPlastic', huba2='SmoothPlastic', huba_j='SmoothPlastic',
+                 sluz='SmoothPlastic', glif='Slate', purchawka='SmoothPlastic', purchawka2='SmoothPlastic',
+                 urna='SmoothPlastic', urna2='SmoothPlastic'),
+    'transparent': {'gaj_zywica': 0.15, 'gaj_zywica2': 0.15, 'gaj_sluz': 0.2},
+    'shadowless': ['gaj_zywica', 'gaj_zywica2', 'gaj_zywica_c', 'gaj_ogien', 'gaj_sluz', 'gaj_paproc', 'gaj_paproc2'],
+    'lights': [light((0.5, 15.5, 5.0), 22, 0.9, '#CCF238', lamp=False), light((0.0, 34.0, 20.0), 18, 0.8, '#F2DF40', lamp=False),
+               light((0.0, 45.0, 29.0), 18, 0.8, '#F2DF40', lamp=False), light((14.3, -41.9, 7.4), 18, 1.2, '#FF9E4D', lamp=False)],
+    'clusters': [
+        {'names': ['gaj_plyty'], 'gap': 0.0, 'min': 1.6, 'minh': 1.5, 'z0': -0.5},
+        {'names': ['gaj_uschniete'], 'gap': 0.2, 'split': 0.8, 'min': 0.8, 'minh': 6.0},
+    ],
+    'collide_fn': gaj_collision,
+}
 # (end zgnily-gaj)
 
 # prepared: gniazda-skorpionow

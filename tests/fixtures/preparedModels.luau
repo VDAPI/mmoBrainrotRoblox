@@ -18,6 +18,7 @@ PREPARED.bear_hollow = { rim = true, flat = 60, way = { -626, 664 } } -- from th
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj
+PREPARED.rotting_grove = { replaces = false, flat = 62 } -- no generated camp stood there
 -- (end zgnily-gaj)
 
 -- prepared: gniazda-skorpionow

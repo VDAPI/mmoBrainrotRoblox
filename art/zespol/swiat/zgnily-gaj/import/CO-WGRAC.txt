@@ -1,0 +1,10 @@
+CO WGRAĆ (przygotowane 2026-12-23, przed oceną: Zgniły Gaj)
+
+Import 3D w Studio, dopiero po ocenie modelu (plik przenieść wtedy do do_importu/):
+  world_rotting_grove_01.glb    Zgniły Gaj (Mroczna Puszcza, Serce Lasu): krąg ośmiu martwych olbrzymów, rozłupany
+                                pniak ze stawem świecącej żywicy, huby jak stopnie, łuki korzeni, nory ghuli, urny
+                                i płyty ze znakami; 29 826 trójkątów, 41 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaska polana na końcu ścieżki.
+Teren zmienia się z plikiem i bez: plac na poziomie 7.8, wąska ścieżka od Prastarego Drzewa. Zgniłe enty stoją na
+placu przed stawem.

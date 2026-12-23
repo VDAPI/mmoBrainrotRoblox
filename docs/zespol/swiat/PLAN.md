@@ -359,6 +359,10 @@ i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/
 <!-- (end gawra-czarnych) -->
 
 <!-- prepared: zgnily-gaj -->
+- **Zgniły Gaj** (`world_rotting_grove_01`, Mroczna Puszcza, Serce Lasu): (205, 622), obrót 15, poziom 7.8 na płaskim
+  placu tylko w otwartym świecie. Nie zastępuje żadnej budowli; nory ghuli (też `GhoulBurrow_3`, cel zadania) i kratery
+  zostają. Nowa wąska ścieżka (22, 488) → (60, 470) → (150, 500) → (188, 558) omija krater. Ziemne rampy na półki, dalej
+  huby co ok. 3 studa zwykłym skokiem na wielki pniak i na drzewo po prawej. Staw żywicy tylko do oglądania.
 <!-- (end zgnily-gaj) -->
 
 <!-- prepared: gniazda-skorpionow -->

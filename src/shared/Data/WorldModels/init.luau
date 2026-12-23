@@ -1306,6 +1306,30 @@ table.insert(PLACEMENTS, {
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj
+-- Zgniły Gaj (Duskwood, the ghouls' and rotten ents' ground south of the Elder Tree): the grove's floor, its arches to
+-- the north. No generated build stands there; the burrows and craters of Logic/DuskwoodGen/Heart stay on the way.
+GEO.world_rotting_grove_01 = require("@self/Models/world_rotting_grove_01") :: any
+table.insert(PLACEMENTS, {
+	id = "rotting_grove",
+	model = "world_rotting_grove_01",
+	map = "duskwood",
+	role = "camp",
+	at = { x = 205, z = 622 },
+	rot = 15,
+	-- on its flat (Data/Terrain/duskwood, the open world only)
+	ground = { samples = { { 0, -18 }, { 0, -48 }, { 0, 0 } }, sink = 0 },
+	pads = {},
+	clear = 88,
+	persistent = false,
+	sites = { "rottingGrove" },
+	camp = {
+		area = "duskwood_heart",
+		kind = "rotEnt",
+		plaza = { { 0, -19, 14 } },
+		gate = { 0, -46 },
+		door = { 0, -66 },
+	},
+})
 -- (end zgnily-gaj)
 
 -- prepared: gniazda-skorpionow
