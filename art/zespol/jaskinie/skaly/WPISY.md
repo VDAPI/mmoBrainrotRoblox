@@ -8,7 +8,7 @@
   `p.y` = **najwyższy** punkt stropu pod obrysem (promień 9 × skala), nigdy strop w samym środku.
 - **`column`:** kapitel (od 32 st. w górę, śr. 17–19) wchodzi 2,5 st. w strop. Skala wysokości:
   **`s_z = (strop − p.y + 2,5) / 40`**, strop = najwyższy punkt stropu w promieniu 9 × s; dozwolone 0,6–1,25. Wyższa sala: bez kolumny.
-- **`arch`:** całość 40 × 14,5 × 26 (y −5…+9,5), światło 20 × 17 bez zmian. Front i początek jak w v1; boki szersze o 3 st.,
+- **`arch`:** całość ok. 40 × 14,5 × 26 (y −5…+9,5), światło 20 × 17 bez zmian. Front i początek jak w v1; boki szersze o 3 st.,
   plecy głębiej o 4,5 st. Łuk szerzej = `[s, s, s]`, s = (szerokość przejścia + 2) / 20; najlepiej z żebrem po obu stronach.
 - **Kolor w `place.json`:** `"paint": { "skala": ["#4C566A", "Slate"], "ciemna": [...], "nalot": [...] }`. Klucz pasuje do końcówki nazwy
   siatki przed `__`; `caveview.py` maluje sam, GLB zostają. `ustaw.py` wpisuje to pole z palety.

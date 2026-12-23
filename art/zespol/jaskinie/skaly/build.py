@@ -40,7 +40,9 @@ class Rock:
         hull = bmesh.ops.convex_hull(bm, input=bm.verts)
         junk = {v for v in hull['geom_interior'] + hull['geom_unused'] if isinstance(v, bmesh.types.BMVert)}
         bmesh.ops.delete(bm, geom=list(junk), context='VERTS')
-        for co, no in list(cuts) + self.clear:
+        # every block stops a little further from the opening than the last: faces of two blocks never lie in one plane
+        back = 0.05 * (len(self.solids) % 9)
+        for co, no in list(cuts) + [(co - no * back, no) for co, no in self.clear]:
             g = bm.verts[:] + bm.edges[:] + bm.faces[:]
             c = bmesh.ops.bisect_plane(bm, geom=g, plane_co=co, plane_no=no, clear_outer=True)
             es = [e for e in c['geom_cut'] if isinstance(e, bmesh.types.BMEdge)]
@@ -347,7 +349,8 @@ class Rock:
                         pass
             bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
             bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='BEAUTY')
-            bad = [f for f in bm.faces if f.calc_area() < 0.004]
+            # crumbs and needles
+            bad = [f for f in bm.faces if f.calc_area() < max(0.004, 0.015 * max(e.calc_length() for e in f.edges))]
             bmesh.ops.delete(bm, geom=bad, context='FACES')
             rb = PAL[part]['material']
             me = bpy.data.meshes.new(f'{name}_{part}__{rb}')
@@ -448,8 +451,8 @@ def arch_01():
     a broken heap, and everything runs 4.5 studs deeper than the front needs (y -5 .. 9.5) to melt into the wall."""
     R = Rock(64, 0.55, 0.45, min_pad=17); r = R.r
     #            x     y    half  height blocks (from the opening outwards)
-    sides = {-1: ((12.9, -1.2, 3.7, 19.5, 2), (13.2, 5.0, 4.6, 21, 2), (16.0, 1.0, 4.3, 17, 1), (18.0, -1.0, 3.0, 8.5, 1), (13.2, -3.6, 2.5, 5, 1)),
-             1: ((13.0, -1.4, 3.6, 19.5, 2), (13.4, 5.0, 4.6, 20, 2), (16.4, 0.4, 3.9, 12.5, 1), (17.6, 3.4, 3.4, 19, 2), (13.6, -3.4, 2.6, 7.5, 1))}
+    sides = {-1: ((12.9, -0.6, 3.7, 19.5, 2), (13.2, 5.0, 4.6, 21, 2), (16.0, 1.0, 4.3, 17, 1), (18.0, -1.0, 3.0, 8.5, 1), (13.4, -2.2, 2.5, 5, 1)),
+             1: ((13.0, -0.7, 3.6, 19.5, 2), (13.4, 5.0, 4.6, 20, 2), (16.4, 0.4, 3.9, 12.5, 1), (17.6, 3.4, 3.4, 19, 2), (13.8, -2.0, 2.6, 7.5, 1))}
     for s, piles in sides.items():
         R.clear = [(Vector((s * 10.2, 0, 0)), Vector((-s, 0, 0)))]
         for x, y, k, h, n in piles:
