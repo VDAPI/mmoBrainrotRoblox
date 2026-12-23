@@ -38,7 +38,15 @@ local STANCE: Pose = merge(FEET, {
 
 -- A pose with the feet at places: `f` / `h` = { up, back } of both fore / hind feet from their rest, moved with the
 -- body's own `dz` (+ back); `fl`, `hl` the left foot when it differs; `heel` 0..1 how flat the hind feet are.
-type Spots = { dz: number?, f: { number }?, fl: { number }?, h: { number }?, hl: { number }?, heel: number?, paw: number? }
+type Spots = {
+	dz: number?,
+	f: { number }?,
+	fl: { number }?,
+	h: { number }?,
+	hl: { number }?,
+	heel: number?,
+	paw: number?,
+}
 local function at(spots: Spots, over: Pose): Pose
 	local dz = spots.dz or 0
 	local f, h = spots.f or { 0, 0 }, spots.h or { 0, 0 }
@@ -206,93 +214,117 @@ local BITE: Action = {
 			seg = "A",
 			u = 0.65,
 			ease = "out",
-			pose = at({ dz = 0.3, f = { 0, -0.3 }, h = { 0, -0.3 } }, merge(ears(deg(55)), {
-				by = -0.12,
-				bpitch = deg(6),
-				sflex = deg(18),
-				npitch = deg(18),
-				hpitch = deg(-8),
-			})),
+			pose = at(
+				{ dz = 0.3, f = { 0, -0.3 }, h = { 0, -0.3 } },
+				merge(ears(deg(55)), {
+					by = -0.12,
+					bpitch = deg(6),
+					sflex = deg(18),
+					npitch = deg(18),
+					hpitch = deg(-8),
+				})
+			),
 		},
 		{
 			seg = "A",
 			u = 1,
 			ease = "inout",
-			pose = at({ dz = 0.42, f = { 0.5, -0.35 }, fl = { 0.7, -0.25 }, h = { 0, -0.42 }, paw = 0.3 }, merge(ears(deg(66)), {
-				by = -0.12,
-				bpitch = deg(20),
-				sflex = deg(22),
-				npitch = deg(24),
-				hpitch = deg(-2),
-			})),
+			pose = at(
+				{ dz = 0.42, f = { 0.5, -0.35 }, fl = { 0.7, -0.25 }, h = { 0, -0.42 }, paw = 0.3 },
+				merge(ears(deg(66)), {
+					by = -0.12,
+					bpitch = deg(20),
+					sflex = deg(22),
+					npitch = deg(24),
+					hpitch = deg(-2),
+				})
+			),
 		},
 		{
 			seg = "S",
 			u = 0.3,
 			ease = "out",
-			pose = at({ dz = -0.5, f = { 0.9, -0.7 }, fl = { 1.05, -0.6 }, h = { 0.02, 0.5 }, heel = 0, paw = 0 }, merge(ears(deg(75)), {
-				by = 0.45,
-				bpitch = deg(30),
-				sflex = deg(-22),
-				npitch = deg(12),
-				hpitch = deg(4),
-			})),
+			pose = at(
+				{ dz = -0.5, f = { 0.9, -0.7 }, fl = { 1.05, -0.6 }, h = { 0.02, 0.5 }, heel = 0, paw = 0 },
+				merge(ears(deg(75)), {
+					by = 0.45,
+					bpitch = deg(30),
+					sflex = deg(-22),
+					npitch = deg(12),
+					hpitch = deg(4),
+				})
+			),
 		},
 		{
 			seg = "S",
 			u = 0.68,
 			ease = "lin",
-			pose = at({ dz = -1.5, f = { 1.3, -0.85 }, fl = { 1.5, -0.75 }, h = { 0.55, 0.75 }, heel = 0, paw = 0 }, merge(ears(deg(60)), {
-				by = 0.8,
-				bpitch = deg(26),
-				sflex = deg(-16),
-				npitch = deg(20),
-				hpitch = deg(8),
-			})),
+			pose = at(
+				{ dz = -1.5, f = { 1.3, -0.85 }, fl = { 1.5, -0.75 }, h = { 0.55, 0.75 }, heel = 0, paw = 0 },
+				merge(ears(deg(60)), {
+					by = 0.8,
+					bpitch = deg(26),
+					sflex = deg(-16),
+					npitch = deg(20),
+					hpitch = deg(8),
+				})
+			),
 		},
 		{
 			seg = "S",
 			u = 1,
 			ease = "in",
-			pose = at({ dz = -2.1, f = { 0.35, -0.75 }, fl = { 0.45, -0.7 }, h = { 0.45, 0.1 }, heel = 0.3, paw = 0.4 }, merge(ears(deg(10), deg(-12)), {
-				by = 0.32,
-				bpitch = deg(-14),
-				sflex = deg(20),
-				npitch = deg(22),
-				hpitch = deg(6),
-			})),
+			pose = at(
+				{ dz = -2.1, f = { 0.35, -0.75 }, fl = { 0.45, -0.7 }, h = { 0.45, 0.1 }, heel = 0.3, paw = 0.4 },
+				merge(ears(deg(10), deg(-12)), {
+					by = 0.32,
+					bpitch = deg(-14),
+					sflex = deg(20),
+					npitch = deg(22),
+					hpitch = deg(6),
+				})
+			),
 		},
 		{
 			seg = "F",
 			u = 0.5,
 			ease = "out",
-			pose = at({ dz = -2.2, f = { 0, -0.35 }, h = { 0, -0.3 } }, merge(ears(deg(-5), deg(-20)), {
-				by = -0.12,
-				bpitch = deg(-9),
-				sflex = deg(26),
-				npitch = deg(12),
-			})),
+			pose = at(
+				{ dz = -2.2, f = { 0, -0.35 }, h = { 0, -0.3 } },
+				merge(ears(deg(-5), deg(-20)), {
+					by = -0.12,
+					bpitch = deg(-9),
+					sflex = deg(26),
+					npitch = deg(12),
+				})
+			),
 		},
 		{
 			seg = "F",
 			u = 1,
 			ease = "inout",
-			pose = at({ dz = -2.2, f = { 0, -0.35 }, h = { 0, -0.3 } }, merge(ears(deg(25)), {
-				by = -0.13,
-				bpitch = deg(-2),
-				sflex = deg(18),
-				npitch = deg(10),
-			})),
+			pose = at(
+				{ dz = -2.2, f = { 0, -0.35 }, h = { 0, -0.3 } },
+				merge(ears(deg(25)), {
+					by = -0.13,
+					bpitch = deg(-2),
+					sflex = deg(18),
+					npitch = deg(10),
+				})
+			),
 		},
 		{
 			seg = "R",
 			u = 0.4,
 			ease = "lin",
-			pose = at({ dz = -1.0, f = { 0.4, -0.3 }, h = { 0.3, -0.35 }, heel = 0.5, paw = 0.3 }, merge(ears(deg(5), deg(-10)), {
-				by = 0.25,
-				bpitch = deg(8),
-				sflex = deg(6),
-			})),
+			pose = at(
+				{ dz = -1.0, f = { 0.4, -0.3 }, h = { 0.3, -0.35 }, heel = 0.5, paw = 0.3 },
+				merge(ears(deg(5), deg(-10)), {
+					by = 0.25,
+					bpitch = deg(8),
+					sflex = deg(6),
+				})
+			),
 		},
 		{
 			seg = "R",
@@ -316,92 +348,116 @@ local KICK: Action = {
 			seg = "A",
 			u = 0.55,
 			ease = "out",
-			pose = at({ dz = -0.2, f = { 0, 0.2 }, h = { 0, 0.2 } }, merge(ears(deg(20)), {
-				by = -0.24,
-				bpitch = deg(-12),
-				sflex = deg(12),
-				npitch = deg(-6),
-			})),
+			pose = at(
+				{ dz = -0.2, f = { 0, 0.2 }, h = { 0, 0.2 } },
+				merge(ears(deg(20)), {
+					by = -0.24,
+					bpitch = deg(-12),
+					sflex = deg(12),
+					npitch = deg(-6),
+				})
+			),
 		},
 		{
 			seg = "A",
 			u = 1,
 			ease = "inout",
-			pose = at({ dz = 0.1, f = { 0.25, -0.3 }, h = { 0, -0.1 }, paw = 0.3 }, merge(ears(deg(48)), {
-				by = -0.2,
-				bpitch = deg(12),
-				sflex = deg(20),
-				npitch = deg(14),
-			})),
+			pose = at(
+				{ dz = 0.1, f = { 0.25, -0.3 }, h = { 0, -0.1 }, paw = 0.3 },
+				merge(ears(deg(48)), {
+					by = -0.2,
+					bpitch = deg(12),
+					sflex = deg(20),
+					npitch = deg(14),
+				})
+			),
 		},
 		{
 			seg = "S",
 			u = 0.45,
 			ease = "out",
-			pose = at({ dz = -0.7, f = { 1.3, 0.1 }, h = { 0.7, 0.1 }, heel = 0, paw = 0 }, merge(ears(deg(65)), {
-				by = 0.75,
-				bpitch = deg(38),
-				sflex = deg(26),
-				npitch = deg(26),
-				hpitch = deg(6),
-			})),
+			pose = at(
+				{ dz = -0.7, f = { 1.3, 0.1 }, h = { 0.7, 0.1 }, heel = 0, paw = 0 },
+				merge(ears(deg(65)), {
+					by = 0.75,
+					bpitch = deg(38),
+					sflex = deg(26),
+					npitch = deg(26),
+					hpitch = deg(6),
+				})
+			),
 		},
 		{
 			seg = "S",
 			u = 1,
 			ease = "in",
-			pose = at({ dz = -1.5, f = { 1.5, 0.35 }, h = { 1.0, -2.2 }, heel = 0, paw = 0 }, merge(ears(deg(5), deg(-15)), {
-				by = 0.62,
-				bpitch = deg(56),
-				sflex = deg(-4),
-				npitch = deg(40),
-				hpitch = deg(10),
-				HLp = deg(-18),
-				HRp = deg(-18),
-				tP1 = deg(-12),
-			})),
+			pose = at(
+				{ dz = -1.5, f = { 1.5, 0.35 }, h = { 1.0, -2.2 }, heel = 0, paw = 0 },
+				merge(ears(deg(5), deg(-15)), {
+					by = 0.62,
+					bpitch = deg(56),
+					sflex = deg(-4),
+					npitch = deg(40),
+					hpitch = deg(10),
+					HLp = deg(-18),
+					HRp = deg(-18),
+					tP1 = deg(-12),
+				})
+			),
 		},
 		{
 			seg = "F",
 			u = 0.6,
 			ease = "out",
-			pose = at({ dz = -1.3, f = { 1.2, 0.2 }, h = { 0.75, -1.2 }, heel = 0, paw = 0 }, merge(ears(deg(-8), deg(-20)), {
-				by = 0.62,
-				bpitch = deg(42),
-				sflex = deg(6),
-				npitch = deg(30),
-				hpitch = deg(8),
-			})),
+			pose = at(
+				{ dz = -1.3, f = { 1.2, 0.2 }, h = { 0.75, -1.2 }, heel = 0, paw = 0 },
+				merge(ears(deg(-8), deg(-20)), {
+					by = 0.62,
+					bpitch = deg(42),
+					sflex = deg(6),
+					npitch = deg(30),
+					hpitch = deg(8),
+				})
+			),
 		},
 		{
 			seg = "F",
 			u = 1,
 			ease = "in",
-			pose = at({ dz = -0.9, f = { 0.75, -0.1 }, h = { 0, -0.2 }, heel = 0.8, paw = 0 }, merge(ears(deg(20)), {
-				by = 0.05,
-				bpitch = deg(22),
-				sflex = deg(14),
-				npitch = deg(18),
-			})),
+			pose = at(
+				{ dz = -0.9, f = { 0.75, -0.1 }, h = { 0, -0.2 }, heel = 0.8, paw = 0 },
+				merge(ears(deg(20)), {
+					by = 0.05,
+					bpitch = deg(22),
+					sflex = deg(14),
+					npitch = deg(18),
+				})
+			),
 		},
 		{
 			seg = "R",
 			u = 0.3,
 			ease = "out",
-			pose = at({ dz = -0.85, f = { 0, -0.2 }, h = { 0, -0.2 } }, merge(ears(deg(50)), {
-				by = -0.24,
-				bpitch = deg(-4),
-				sflex = deg(16),
-			})),
+			pose = at(
+				{ dz = -0.85, f = { 0, -0.2 }, h = { 0, -0.2 } },
+				merge(ears(deg(50)), {
+					by = -0.24,
+					bpitch = deg(-4),
+					sflex = deg(16),
+				})
+			),
 		},
 		{
 			seg = "R",
 			u = 0.62,
 			ease = "lin",
-			pose = at({ dz = -0.4, f = { 0.3, -0.1 }, h = { 0.25, -0.1 }, heel = 0.5, paw = 0.3 }, merge(ears(deg(8)), {
-				by = 0.18,
-				bpitch = deg(5),
-			})),
+			pose = at(
+				{ dz = -0.4, f = { 0.3, -0.1 }, h = { 0.25, -0.1 }, heel = 0.5, paw = 0.3 },
+				merge(ears(deg(8)), {
+					by = 0.18,
+					bpitch = deg(5),
+				})
+			),
 		},
 		{
 			seg = "R",
@@ -415,14 +471,17 @@ local KICK: Action = {
 
 -- It has seen a foe: bolt upright, the ears up, then a hind foot drums the ground (the hit).
 local function drum(up: number): Pose
-	return at({ h = { up, 0 }, hl = { 0, 0 }, heel = 1 }, merge(ears(deg(-12), deg(-6)), {
-		by = 0.04,
-		bpitch = deg(16),
-		bpy = 0.6,
-		bpz = 0.7,
-		npitch = deg(8),
-		hpitch = deg(4),
-	}))
+	return at(
+		{ h = { up, 0 }, hl = { 0, 0 }, heel = 1 },
+		merge(ears(deg(-12), deg(-6)), {
+			by = 0.04,
+			bpitch = deg(16),
+			bpy = 0.6,
+			bpz = 0.7,
+			npitch = deg(8),
+			hpitch = deg(4),
+		})
+	)
 end
 local ALERT: Action = {
 	strike = 0.1,
@@ -464,11 +523,14 @@ local SPAWN: Action = {
 			seg = "S",
 			u = 1,
 			ease = "out",
-			pose = at({ f = { 0.6, -0.1 }, h = { 0.45, 0.2 }, heel = 0.2, paw = 0.2 }, merge(ears(deg(40)), {
-				by = 0.6,
-				bpitch = deg(10),
-				sflex = deg(-10),
-			})),
+			pose = at(
+				{ f = { 0.6, -0.1 }, h = { 0.45, 0.2 }, heel = 0.2, paw = 0.2 },
+				merge(ears(deg(40)), {
+					by = 0.6,
+					bpitch = deg(10),
+					sflex = deg(-10),
+				})
+			),
 		},
 		{
 			seg = "F",
@@ -540,27 +602,53 @@ local function deathSide(m: number): Action
 				seg = "S",
 				u = 1,
 				ease = "out",
-				pose = at({ dz = 0.15, f = { 0, -0.15 }, h = { 0, -0.15 } }, merge(ears(deg(10), deg(-15)), {
-					by = 0.05,
-					bpitch = deg(12),
-					hpitch = deg(-16),
-				})),
+				pose = at(
+					{ dz = 0.15, f = { 0, -0.15 }, h = { 0, -0.15 } },
+					merge(ears(deg(10), deg(-15)), {
+						by = 0.05,
+						bpitch = deg(12),
+						hpitch = deg(-16),
+					})
+				),
 			},
 			{
 				seg = "F",
 				u = 0.45,
 				ease = "inout",
-				pose = at({ dz = 0.2, f = { 0, -0.3 }, h = { 0, -0.2 } }, merge(ears(deg(45)), {
-					by = -0.3,
-					bpitch = deg(-4),
-					broll = deg(16) * m,
-					npitch = deg(26),
-					hpitch = deg(8),
-					hroll = deg(12) * m,
-				})),
+				pose = at(
+					{ dz = 0.2, f = { 0, -0.3 }, h = { 0, -0.2 } },
+					merge(ears(deg(45)), {
+						by = -0.3,
+						bpitch = deg(-4),
+						broll = deg(16) * m,
+						npitch = deg(26),
+						hpitch = deg(8),
+						hroll = deg(12) * m,
+					})
+				),
 			},
-			{ seg = "F", u = 0.74, ease = "in", pose = side(m, { by = 0.72, broll = deg(50) * m, nyaw = 0, HLf = deg(8), HRf = deg(8), tY2 = 0, tY3 = 0, kS2 = 0, kS3 = 0 }) },
-			{ seg = "F", u = 1, ease = "lin", pose = side(m, { HLf = deg(4), HRf = deg(8), earL = deg(20), earR = deg(20), tY2 = 0, tY3 = 0 }) },
+			{
+				seg = "F",
+				u = 0.74,
+				ease = "in",
+				pose = side(m, {
+					by = 0.72,
+					broll = deg(50) * m,
+					nyaw = 0,
+					HLf = deg(8),
+					HRf = deg(8),
+					tY2 = 0,
+					tY3 = 0,
+					kS2 = 0,
+					kS3 = 0,
+				}),
+			},
+			{
+				seg = "F",
+				u = 1,
+				ease = "lin",
+				pose = side(m, { HLf = deg(4), HRf = deg(8), earL = deg(20), earR = deg(20), tY2 = 0, tY3 = 0 }),
+			},
 			{ seg = "R", u = 0.18, ease = "out", pose = side(m, { broll = deg(77) * m, nyaw = deg(8) * m, hyaw = 0 }) },
 			{ seg = "R", u = 0.36, ease = "in", pose = side(m, {}) },
 			-- a last slow kick of the hind feet
@@ -580,12 +668,32 @@ local SIT_UP: Action = {
 	legs = true,
 	full = true,
 	keys = {
-		{ seg = "A", u = 1, ease = "inout", pose = at({}, merge(ears(deg(25)), { by = -0.08, bpitch = deg(-4), npitch = deg(10) })) },
+		{
+			seg = "A",
+			u = 1,
+			ease = "inout",
+			pose = at({}, merge(ears(deg(25)), { by = -0.08, bpitch = deg(-4), npitch = deg(10) })),
+		},
 		{ seg = "S", u = 1, ease = "out", pose = upright(deg(38), {}) },
 		{ seg = "F", u = 0.2, ease = "inout", pose = upright(deg(36), { hyaw = deg(4) }) },
-		{ seg = "F", u = 0.35, ease = "inout", pose = upright(deg(37), { hyaw = deg(32), nyaw = deg(12), earR = deg(12) }) },
-		{ seg = "F", u = 0.6, ease = "inout", pose = upright(deg(36), { hyaw = deg(34), nyaw = deg(12), hpitch = deg(16) }) },
-		{ seg = "F", u = 0.75, ease = "inout", pose = upright(deg(37), { hyaw = deg(-26), nyaw = deg(-10), earL = deg(14) }) },
+		{
+			seg = "F",
+			u = 0.35,
+			ease = "inout",
+			pose = upright(deg(37), { hyaw = deg(32), nyaw = deg(12), earR = deg(12) }),
+		},
+		{
+			seg = "F",
+			u = 0.6,
+			ease = "inout",
+			pose = upright(deg(36), { hyaw = deg(34), nyaw = deg(12), hpitch = deg(16) }),
+		},
+		{
+			seg = "F",
+			u = 0.75,
+			ease = "inout",
+			pose = upright(deg(37), { hyaw = deg(-26), nyaw = deg(-10), earL = deg(14) }),
+		},
 		{ seg = "F", u = 1, ease = "inout", pose = upright(deg(36), { hyaw = deg(-24), nyaw = deg(-10) }) },
 		{ seg = "R", u = 0.7, ease = "inout", pose = at({}, merge(ears(deg(18)), { by = -0.08, sflex = deg(6) })) },
 		{ seg = "R", u = 1, ease = "inout", pose = REST },
@@ -594,15 +702,18 @@ local SIT_UP: Action = {
 
 -- Bends down and nibbles: small quick nods.
 local function nibble(d: number): Pose
-	return at({}, merge(ears(deg(14), 0), {
-		by = -0.12,
-		bpitch = deg(-16),
-		bpy = 0.3,
-		bpz = 0.4,
-		sflex = deg(8),
-		npitch = deg(50) + d,
-		hpitch = deg(16) + d,
-	}))
+	return at(
+		{},
+		merge(ears(deg(14), 0), {
+			by = -0.12,
+			bpitch = deg(-16),
+			bpy = 0.3,
+			bpz = 0.4,
+			sflex = deg(8),
+			npitch = deg(50) + d,
+			hpitch = deg(16) + d,
+		})
+	)
 end
 local NIBBLE: Action = {
 	strike = 0.3,
@@ -630,10 +741,30 @@ local LISTEN: Action = {
 	follow = 1.1,
 	recover = 0.4,
 	keys = {
-		{ seg = "S", u = 1, ease = "out", pose = { earL = deg(-12), earR = deg(26), tP3 = deg(-14), hyaw = deg(-6), hroll = deg(-6) } },
-		{ seg = "F", u = 0.35, ease = "inout", pose = { earL = deg(-10), earR = deg(22), hyaw = deg(-22), hroll = deg(-10) } },
-		{ seg = "F", u = 0.5, ease = "out", pose = { earL = deg(24), tP2 = deg(-14), earR = deg(-10), hyaw = deg(-18), hroll = deg(4) } },
-		{ seg = "F", u = 1, ease = "inout", pose = { earL = deg(18), earR = deg(-10), hyaw = deg(20), hroll = deg(8) } },
+		{
+			seg = "S",
+			u = 1,
+			ease = "out",
+			pose = { earL = deg(-12), earR = deg(26), tP3 = deg(-14), hyaw = deg(-6), hroll = deg(-6) },
+		},
+		{
+			seg = "F",
+			u = 0.35,
+			ease = "inout",
+			pose = { earL = deg(-10), earR = deg(22), hyaw = deg(-22), hroll = deg(-10) },
+		},
+		{
+			seg = "F",
+			u = 0.5,
+			ease = "out",
+			pose = { earL = deg(24), tP2 = deg(-14), earR = deg(-10), hyaw = deg(-18), hroll = deg(4) },
+		},
+		{
+			seg = "F",
+			u = 1,
+			ease = "inout",
+			pose = { earL = deg(18), earR = deg(-10), hyaw = deg(20), hroll = deg(8) },
+		},
 		{ seg = "R", u = 1, ease = "inout", pose = {} },
 	},
 }
@@ -660,7 +791,10 @@ local A = {
 	fidgetEvery = { 3.5, 8 },
 	rate = 0.05,
 	flinch = {
-		front = merge(ears(deg(35)), { bz = 0.22, bpitch = deg(12), bpy = 0.2, bpz = 0.9, sflex = deg(10), hpitch = deg(-12), kP1 = deg(-22) }),
+		front = merge(
+			ears(deg(35)),
+			{ bz = 0.22, bpitch = deg(12), bpy = 0.2, bpz = 0.9, sflex = deg(10), hpitch = deg(-12), kP1 = deg(-22) }
+		),
 		back = merge(ears(deg(-10)), { bz = -0.16, by = -0.1, bpitch = deg(-9), sflex = deg(12) }),
 		left = merge(ears(deg(25)), { broll = deg(-10), bx = 0.14, syaw = deg(-10), hyaw = deg(16) }),
 		right = merge(ears(deg(25)), { broll = deg(10), bx = -0.14, syaw = deg(10), hyaw = deg(-16) }),
@@ -702,14 +836,17 @@ local SPRING = gait({
 
 -- Boxing: up on the hind feet, the left paw jabs, the right one lands the blow, and back down.
 local function boxer(dz: number, left: { number }, right: { number }, over: Pose): Pose
-	return at({ dz = dz, h = { 0, 0 }, fl = left, f = right, paw = 0 }, merge(ears(deg(-6), 0), {
-		by = 0.06,
-		bpitch = deg(42),
-		bpy = 0.95,
-		bpz = 0.7,
-		npitch = deg(28),
-		hpitch = deg(8),
-	}, over))
+	return at(
+		{ dz = dz, h = { 0, 0 }, fl = left, f = right, paw = 0 },
+		merge(ears(deg(-6), 0), {
+			by = 0.06,
+			bpitch = deg(42),
+			bpy = 0.95,
+			bpz = 0.7,
+			npitch = deg(28),
+			hpitch = deg(8),
+		}, over)
+	)
 end
 local BOX: Action = {
 	strike = 0.1,
@@ -718,7 +855,12 @@ local BOX: Action = {
 	legs = true,
 	full = true,
 	keys = {
-		{ seg = "A", u = 0.3, ease = "out", pose = at({}, merge(ears(deg(40)), { by = -0.16, bpitch = deg(-8), sflex = deg(12) })) },
+		{
+			seg = "A",
+			u = 0.3,
+			ease = "out",
+			pose = at({}, merge(ears(deg(40)), { by = -0.16, bpitch = deg(-8), sflex = deg(12) })),
+		},
 		{ seg = "A", u = 0.62, ease = "out", pose = boxer(-0.3, { 1.75, 0.35 }, { 1.6, 0.4 }, {}) },
 		{
 			seg = "A",
@@ -761,10 +903,13 @@ local BOX: Action = {
 			seg = "R",
 			u = 0.62,
 			ease = "lin",
-			pose = at({ dz = -0.5, f = { 0.3, 0 }, h = { 0.25, -0.1 }, heel = 0.5, paw = 0.3 }, merge(ears(deg(8)), {
-				by = 0.18,
-				bpitch = deg(5),
-			})),
+			pose = at(
+				{ dz = -0.5, f = { 0.3, 0 }, h = { 0.25, -0.1 }, heel = 0.5, paw = 0.3 },
+				merge(ears(deg(8)), {
+					by = 0.18,
+					bpitch = deg(5),
+				})
+			),
 		},
 		{ seg = "R", u = 0.82, ease = "out", pose = at({}, merge(ears(deg(45)), { by = -0.14 })) },
 		{ seg = "R", u = 1, ease = "inout", pose = STANCE },
@@ -772,20 +917,23 @@ local BOX: Action = {
 }
 
 local function flat(over: Pose): Pose
-	return at({ dz = -1.3, f = { 0.02, -0.55 }, fl = { 0.02, -0.35 }, h = { 0.1, 2.2 }, hl = { 0.1, 2.0 }, heel = 0, paw = 0 }, merge({
-		by = -0.42,
-		bpitch = deg(-27),
-		HLp = deg(75),
-		HRp = deg(80),
-		sflex = deg(-12),
-		npitch = deg(8),
-		hpitch = deg(-4),
-		hroll = deg(16),
-		earL = deg(70),
-		earR = deg(45),
-		tP2 = deg(-26),
-		tP3 = deg(-16),
-	}, over))
+	return at(
+		{ dz = -1.3, f = { 0.02, -0.55 }, fl = { 0.02, -0.35 }, h = { 0.1, 2.2 }, hl = { 0.1, 2.0 }, heel = 0, paw = 0 },
+		merge({
+			by = -0.42,
+			bpitch = deg(-27),
+			HLp = deg(75),
+			HRp = deg(80),
+			sflex = deg(-12),
+			npitch = deg(8),
+			hpitch = deg(-4),
+			hroll = deg(16),
+			earL = deg(70),
+			earR = deg(45),
+			tP2 = deg(-26),
+			tP3 = deg(-16),
+		}, over)
+	)
 end
 local DEATH_FLAT: Action = {
 	strike = 0.12,
@@ -795,20 +943,38 @@ local DEATH_FLAT: Action = {
 	full = true,
 	hold = true,
 	keys = {
-		{ seg = "S", u = 1, ease = "out", pose = at({}, merge(ears(deg(60)), { by = -0.16, bpitch = deg(-6), sflex = deg(16) })) },
+		{
+			seg = "S",
+			u = 1,
+			ease = "out",
+			pose = at({}, merge(ears(deg(60)), { by = -0.16, bpitch = deg(-6), sflex = deg(16) })),
+		},
 		{
 			seg = "F",
 			u = 0.4,
 			ease = "out",
-			pose = at({ dz = -0.7, f = { 0.8, -0.7 }, h = { 0.45, 0.9 }, heel = 0, paw = 0 }, merge(ears(deg(70)), {
-				by = 0.6,
-				bpitch = deg(8),
-				sflex = deg(-18),
-				npitch = deg(-6),
-			})),
+			pose = at(
+				{ dz = -0.7, f = { 0.8, -0.7 }, h = { 0.45, 0.9 }, heel = 0, paw = 0 },
+				merge(ears(deg(70)), {
+					by = 0.6,
+					bpitch = deg(8),
+					sflex = deg(-18),
+					npitch = deg(-6),
+				})
+			),
 		},
-		{ seg = "F", u = 0.85, ease = "in", pose = flat({ by = -0.4, npitch = deg(14), earL = deg(0), earR = deg(-10), tP2 = deg(12), tP3 = deg(12) }) },
-		{ seg = "F", u = 1, ease = "out", pose = flat({ by = -0.36, npitch = deg(-14), earL = deg(20), earR = deg(10) }) },
+		{
+			seg = "F",
+			u = 0.85,
+			ease = "in",
+			pose = flat({ by = -0.4, npitch = deg(14), earL = deg(0), earR = deg(-10), tP2 = deg(12), tP3 = deg(12) }),
+		},
+		{
+			seg = "F",
+			u = 1,
+			ease = "out",
+			pose = flat({ by = -0.36, npitch = deg(-14), earL = deg(20), earR = deg(10) }),
+		},
 		{ seg = "R", u = 0.35, ease = "inout", pose = flat({}) },
 		{ seg = "R", u = 1, ease = "inout", pose = flat({ by = -0.44 }) },
 	},
@@ -817,7 +983,7 @@ local DEATH_FLAT: Action = {
 local B = table.clone(A)
 B.gaits = { walk = LOPE, trot = TROT, gallop = SPRING }
 B.death = { "deathFlat" }
-B.actions = table.clone(A.actions) :: any;
+B.actions = table.clone(A.actions) :: any
 (B.actions :: any).bite = BOX;
 (B.actions :: any).deathFlat = DEATH_FLAT
 

@@ -382,9 +382,11 @@ local RIGS: { [string]: Rig } = {
 }
 
 -- the skeletons of 2026-12-23 beside the `gaze` the boneless model still turns its head by
-for model, chains in { bogSerpent = BogSerpentRig, rotEnt = RotEntRig } do
+local GROWN: { [string]: { [string]: any } } = { bogSerpent = BogSerpentRig, rotEnt = RotEntRig }
+for model, chains in GROWN do
+	local rig = RIGS[model] :: any
 	for key, value in chains do
-		(RIGS[model] :: any)[key] = value
+		rig[key] = value
 	end
 end
 
