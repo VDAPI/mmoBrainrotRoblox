@@ -143,9 +143,12 @@ def buckle(c, o, w, h, name, layer, wt, r=0.016, up=Z, big=False):
 def build_piece_tri(p, size, slot_index):
     """Quads of double-sided pieces split along the same diagonal outside and inside."""
     v, f, uv, sl = _build_piece(p, size, slot_index)
-    if p.kind != "grid" or not (p.double or p.name == "cape_patch"):  # the patch bends like the cape under it
+    if p.kind != "grid" or not p.double:
         return v, f, uv, sl
     nv = len(p.rows) * len(p.rows[0])
+    if p.double.get("shift"):  # the lining set back in one direction: where a stride shears the cloth almost edge-on, points
+        for k in range(nv):  # set back along the pleats' own normals came through the front
+            v[nv + k] = v[k] + p.double["shift"]
     f2, uv2, sl2 = [], [], []
     for q, u, s in zip(f, uv, sl):
         if len(q) == 4:
