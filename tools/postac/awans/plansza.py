@@ -32,11 +32,11 @@ OLD = {
 }
 # the tile: the moment (a share of the way to the climax, or seconds after it), the middle's height, studs across
 ICON = {
-    "levelup_radiance": (0.0, 8, 9.5), "levelup_embers": (0.02, 6.6, 11.5), "levelup_frost": (-0.02, 8, 8),
-    "levelup_gatherer": (0.1, 7.2, 7.5), "levelup_streak": (0.02, 8.3, 6.5), "levelup_s1_hoarfrost": (-0.12, 8.2, 6),
-    "levelup_s1_snowfall": (0.0, 4.8, 10.5), "levelup_s1_aurora": (0.15, 7.6, 9.5), "levelup_s2_aurora": (0.12, 6, 11.5),
-    "levelup_s2_moonglow": (-0.75, 7.4, 9.5), "levelup_s2_moonfire": (0.1, 8.4, 6), "levelup_s2_howl": (0.1, 8.7, 6.5),
-    "levelup_s2_moonrise": (0.1, 7.9, 6.5), "levelup_quarry": (0.1, 8.4, 7.4), "levelup_runes": (0.22, 7.6, 7.5),
+    "levelup_radiance": (0.0, 8, 9.5), "levelup_embers": (0.2, 6, 12.5), "levelup_frost": (-0.02, 8, 8),
+    "levelup_gatherer": (0.1, 7.2, 7.5), "levelup_streak": (0.02, 8.2, 8.2), "levelup_s1_hoarfrost": (-0.12, 8.2, 6),
+    "levelup_s1_snowfall": (0.3, 7.2, 10.5), "levelup_s1_aurora": (0.15, 7.6, 9.5), "levelup_s2_aurora": (0.12, 6, 11.5),
+    "levelup_s2_moonglow": (-0.75, 7.4, 9.5), "levelup_s2_moonfire": (0.1, 8.3, 7.8), "levelup_s2_howl": (0.1, 9, 7.4),
+    "levelup_s2_moonrise": (0.1, 7.9, 8.8), "levelup_quarry": (0.1, 8.4, 8), "levelup_runes": (0.22, 7.6, 7.5),
 }
 
 

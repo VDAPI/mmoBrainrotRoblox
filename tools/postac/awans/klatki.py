@@ -108,6 +108,9 @@ BOX = ([(x, y, z) for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in (-0.5, 0.5)
 SPIKE = ([(-0.5, -0.5, -0.5), (0.5, -0.5, -0.5), (0, 0.5, -0.5), (-0.5, -0.5, 0.5), (0.5, -0.5, 0.5), (0, 0.5, 0.5)],
          [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)])
 _mesh = json.load(open(f"{REPO}/art/zespol/postac/awans_uklady/lu_crystal.json"))
+# one wedge of a spike: the right one, the left one
+HALVES = {1: ([(0, -0.5, -0.5), (0.5, -0.5, -0.5), (0, 0.5, -0.5), (0, -0.5, 0.5), (0.5, -0.5, 0.5), (0, 0.5, 0.5)], SPIKE[1]),
+          2: ([(-0.5, -0.5, -0.5), (0, -0.5, -0.5), (0, 0.5, -0.5), (-0.5, -0.5, 0.5), (0, -0.5, 0.5), (0, 0.5, 0.5)], SPIKE[1])}
 SHAPES = {"ball": ball(), "rod": rod(), "slab": BOX, "spike": SPIKE, "lu_crystal": (_mesh["points"], _mesh["faces"])}
 
 
@@ -181,10 +184,10 @@ class Scene:
         if seen <= 0.004 or min(sx, sy) < 0.01:
             return []
         shape = a["mesh"] if a.get("mesh") and not self.stand else a["shape"]
-        pts, faces = SHAPES[shape]
+        pts, faces = HALVES[a["half"]] if a.get("half") else SHAPES[shape]
         R = turn(pitch, yaw, roll)
         world = [self.p.place(R @ (np.array(p) * (sx, sy, sz)) + (x, y, z)) for p in pts]
-        mid = self.p.place((x, y, z))
+        mid = sum(world) / len(world)
         out, base = [], rgb(a["color"])
         for face in faces:
             q = [world[i] for i in face]
@@ -239,6 +242,8 @@ class Scene:
     def band(self, a, nodes):
         c1, c2 = rgb(a["color"]), rgb(a.get("color2") or a["color"])
         n, fine = len(nodes) - 1, self.d["fine"]
+        if a.get("tip") and not (self.view and not a.get("texture")):
+            nodes = [k[:4] + [k[4] * min(1, (1 - i / n) / a["tip"])] + k[5:] for i, k in enumerate(nodes)]
         pts = [self.p.place(k[:3]) for k in nodes]
         file = self.file(a["texture"]) if a.get("texture") else None
         if self.view and not file:
@@ -285,7 +290,9 @@ class Scene:
             side = side / (np.linalg.norm(side) + 1e-9)
             far = self.far((A + B) / 2)
             tone = lambda u: lin(c1 + (c2 - c1) * u)
-            if a.get("point") and i == n - 1:
+            if a.get("sharp") or a.get("point") and i == n - 1:
+                if q[3] > p[3]:
+                    A, B, p = B, A, q
                 for s, u in ((1, 0.2), (-1, 0.75)):
                     out.append((far, [A, A + side * s * p[3] / 2, B], None, None, [tone(u)] * 3, [seen] * 3, 0.0))
             else:

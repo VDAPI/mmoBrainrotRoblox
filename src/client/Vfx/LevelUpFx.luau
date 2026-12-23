@@ -4,8 +4,8 @@
 --   solid   parts from Vfx/Pool, or the imported mesh (Data/VfxMeshes); the same in a viewport
 --   image   an unlit BillboardGui; in a viewport a square turned to the camera with the picture as a decal
 --   flat    a glowing ground image (Pool "surface"); in a viewport a decal on its top
---   band    a chain of beams (Pool "beam"); in a viewport thin plates with the texture, more of them, a pointed end as two
---           wedges in two tones
+--   band    a chain of beams (Pool "beam"); in a viewport thin plates with the texture, more of them, a pointed end
+--           and the pieces of a sharp one as two wedges in two tones
 --   burst   one Emit of a pooled emitter; in a viewport the caller's own motes (`particles`)
 -- A band past the device's beam limit, or whose texture did not load, is left out: every scene keeps its solids or
 -- images (LevelUpScene `extra` never marks what makes it recognisable).
@@ -138,7 +138,12 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 					end
 				end
 			end
-			local halves = { part("Wedge", a), part("Wedge", a) }
+			local halves: { [number]: BasePart } = {}
+			for i = 1, 2 do
+				if not a.half or a.half == i then
+					halves[i] = part("Wedge", a)
+				end
+			end
 			return function(t, base)
 				local x, y, z, pitch, yaw, roll, sx, sy, sz, seen = pose(t)
 				local cf = base * CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(pitch, yaw, roll)
@@ -310,13 +315,14 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 				then count
 				elseif texture then count * 2
 				else count * 3
+			local tip = a.tip or 0
 			local plates: { { part: BasePart, other: BasePart?, decals: { Decal } } } = {}
 			for i = 1, n do
 				local color = c1:Lerp(c2, (i - 0.5) / n)
 				if texture then
 					local p, decals = sheet(texture, color, { Enum.NormalId.Front, Enum.NormalId.Back })
 					plates[i] = { part = p, decals = decals }
-				elseif a.point and i == n then
+				elseif (a.point and i == n) or a.sharp then
 					local p, other = bare("Wedge"), bare("Wedge")
 					p.Color, p.Material = c1:Lerp(c2, 0.2), Enum.Material.Neon
 					other.Color, other.Material = c1:Lerp(c2, 0.75), Enum.Material.Neon
@@ -336,6 +342,9 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 					local x1, y1, z1, w1, s1, wx, wy, wz = node(t, i / n)
 					local p1 = base * Vector3.new(x1, y1, z1)
 					local along, seen = p1 - p0, (s0 + s1) / 2
+					if tip > 0 and i == n and n > 1 then
+						seen *= 0.45 -- plates fade only as a whole
+					end
 					local on = seen > 0.004 and along.Magnitude > 0.01
 					if on then
 						local mid = (p0 + p1) / 2
@@ -343,11 +352,16 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 						local x = along.Unit
 						local other = plate.other
 						if other then
-							local size = Vector3.new(THIN, math.max(THIN, w0 / 2), along.Magnitude)
+							-- a splinter from its broad end to its thin one
+							local broad = math.max(w0, w1)
+							if w1 > w0 then
+								x = -x
+							end
+							local size = Vector3.new(THIN, math.max(THIN, broad / 2), along.Magnitude)
 							local cf = CFrame.fromMatrix(mid, -up, x, x:Cross(up)) -- +Y along the splinter
 							for k, half in { plate.part, other } do
 								resize(half, size)
-								half.CFrame = cf * CFrame.new((if k == 1 then 1 else -1) * w0 / 4, 0, 0) * WEDGES[k]
+								half.CFrame = cf * CFrame.new((if k == 1 then 1 else -1) * broad / 4, 0, 0) * WEDGES[k]
 							end
 						else
 							plate.part.Size = Vector3.new(along.Magnitude * 1.03, math.max(THIN, (w0 + w1) / 2), THIN)
@@ -402,6 +416,7 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		local points: { Vector3 } = table.create(count + 1, Vector3.zero)
 		local widths, sights = table.create(count + 1, 0), table.create(count + 1, 0)
 		local sides = table.create(count + 1, Vector3.zero)
+		local whole = 1 - (a.tip or 0) -- where it starts to die away
 		return function(t, base)
 			for i = 0, count do
 				local x, y, z, w, seen, wx, wy, wz = node(t, i / count)
@@ -431,7 +446,24 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 				link.beam.FaceCamera = sides[i].Magnitude < 0.01
 				link.beam.CurveSize0, link.beam.CurveSize1 = reach, reach
 				link.beam.Width0, link.beam.Width1 = widths[i], widths[i + 1]
-				link.beam.Transparency = NumberSequence.new(1 - sights[i], 1 - sights[i + 1])
+				-- `tip`: the last share of the band dies to nothing, inside a beam too
+				local a0, a1 = (i - 1) / count, i / count
+				if a1 <= whole then
+					link.beam.Transparency = NumberSequence.new(1 - sights[i], 1 - sights[i + 1])
+				else
+					local s0, s1 = sights[i], sights[i + 1]
+					local function left(u: number): number
+						return math.clamp((1 - u) / (1 - whole), 0, 1)
+					end
+					local k = (whole - a0) / (a1 - a0)
+					link.beam.Transparency = if k > 0.01
+						then NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 1 - s0),
+							NumberSequenceKeypoint.new(k, 1 - (s0 + (s1 - s0) * k)),
+							NumberSequenceKeypoint.new(1, 1 - s1 * left(a1)),
+						})
+						else NumberSequence.new(1 - s0 * left(a0), 1 - s1 * left(a1))
+				end
 			end
 		end
 	end

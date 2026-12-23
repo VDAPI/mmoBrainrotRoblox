@@ -55,28 +55,49 @@ def draw_aurora(key, w, h):
     return field(w, h, fn)
 
 
-def draw_rune_sign(key, w, h):
-    """A carved sign of our own (no real alphabet's letter): a lozenge on a stem, horns over it, a bar under it."""
+# Carved signs of our own, as strokes: points, width. None may look like a letter of a real alphabet: some runes (odal,
+# sig) are signs of hate and forbidden on Roblox
+SIGNS = (
+    (  # a lozenge on a stem, horns over it, a bar under it
+        (((0, 0.36), (0, 0.17)), 0.07), (((0, 0.17), (0.15, 0), (0, -0.17), (-0.15, 0), (0, 0.17)), 0.065),
+        (((0, -0.17), (0, -0.36)), 0.07), (((-0.17, 0.33), (0, 0.24), (0.17, 0.33)), 0.05), (((-0.12, -0.3), (0.12, -0.3)), 0.05),
+    ),
+    (  # a shell: one line winding inwards, two drops under it
+        (tuple((0.21 * (1 - i / 46) * math.sin(i / 36 * 1.55 * TAU + 0.6), 0.1 + 0.21 * (1 - i / 46) * math.cos(i / 36 * 1.55 * TAU + 0.6)) for i in range(37)), 0.055),
+        (((-0.08, -0.22), (-0.08, -0.32)), 0.062), (((0.08, -0.22), (0.08, -0.32)), 0.062),
+    ),
+    (  # three waves, a drop over them, a drop under them
+        *((tuple((0.19 * (i / 12 - 1), y + 0.05 * math.sin(i / 24 * TAU)) for i in range(25)), 0.06) for y in (0.17, 0.0, -0.17)),
+        (((0, 0.33), (0.002, 0.33)), 0.085), (((0, -0.33), (0.002, -0.33)), 0.085),
+    ),
+)
 
+
+def rune_sign(w, h, strokes):
     def body(draw, img, k):
         u = w * k
-
-        def line(points, width):
+        for points, width in strokes:
             pts = [((0.5 + x) * u, (0.5 - y) * u) for x, y in points]
             draw.line(pts, fill=255, width=int(width * u), joint="curve")
             for x, y in pts:
                 r = width * u / 2
                 draw.ellipse((x - r, y - r, x + r, y + r), fill=255)
 
-        line([(0, 0.36), (0, 0.17)], 0.07)
-        line([(0, 0.17), (0.15, 0), (0, -0.17), (-0.15, 0), (0, 0.17)], 0.065)
-        line([(0, -0.17), (0, -0.36)], 0.07)
-        line([(-0.17, 0.33), (0, 0.24), (0.17, 0.33)], 0.05)
-        line([(-0.12, -0.3), (0.12, -0.3)], 0.05)
-
     sign = supersample(body, w, h)
     halo = blur(sign, w * 0.045).point(lambda v: min(255, int(v * 1.1)))
     return multiply(ImageChops.lighter(sign, halo), edge_window(w, h, 0.03, 0.05))
+
+
+def draw_rune_sign(key, w, h):
+    return rune_sign(w, h, SIGNS[0])
+
+
+def draw_rune_sign_b(key, w, h):
+    return rune_sign(w, h, SIGNS[1])
+
+
+def draw_rune_sign_c(key, w, h):
+    return rune_sign(w, h, SIGNS[2])
 
 
 def draw_frost_star(key, w, h):
@@ -198,11 +219,10 @@ OUTLINE = [
     (-0.415, -0.13), (-0.465, -0.19), (-0.43, -0.225), (-0.428, -0.3), (-0.462, -0.37), (-0.4, -0.38), (-0.37, -0.46),
     (-0.3, -0.42), (-0.24, -0.472), (-0.18, -0.42), (-0.1, -0.47), (-0.04, -0.42), (0.03, -0.45), (0.06, -0.39),
     (0.125, -0.38), (0.115, -0.31), (0.155, -0.265), (0.125, -0.21), (0.148, -0.165), (0.118, -0.12),
-    # the cheek and the jaw
-    (0.165, -0.1), (0.2, -0.078), (0.25, -0.07), (0.32, -0.058), (0.375, -0.034), (0.392, -0.008), (0.375, 0.008),
-    (0.3, -0.002), (0.23, 0.006), (0.175, 0.03), (0.24, 0.045), (0.32, 0.047), (0.4, 0.05), (0.432, 0.066),
+    # the cheek, the jaw and the closed lips
+    (0.165, -0.1), (0.2, -0.075), (0.25, -0.052), (0.32, -0.03), (0.375, -0.008), (0.41, 0.022), (0.418, 0.05), (0.432, 0.066),
 ]
-MOUTH = [(0.385, -0.004), (0.3, -0.008), (0.23, 0.0), (0.165, 0.03), (0.24, 0.05), (0.32, 0.052), (0.4, 0.055)]
+LIPS = [(0.42, 0.054), (0.385, 0.036), (0.33, 0.03), (0.27, 0.024), (0.22, 0.012), (0.185, -0.008)]
 
 
 def draw_wolf_howl(key, w, h):
@@ -224,7 +244,7 @@ def draw_wolf_howl(key, w, h):
         ([(0.44, 0.1), (0.4, 0.15), (0.27, 0.17), (0.17, 0.23), (0.05, 0.28), (-0.06, 0.25), (0.05, 0.2), (0.18, 0.14), (0.34, 0.11)], 214),
         ([(0.35, 0.108), (0.18, 0.13), (0.1, 0.07), (0.17, 0.035), (0.3, 0.05), (0.41, 0.055)], 140),
         ([(0.13, 0.08), (0.05, 0.1), (-0.07, 0.05), (-0.05, -0.09), (0.08, -0.1), (0.18, 0.02)], 186),
-        ([(0.39, 0.0), (0.23, 0.0), (0.12, -0.02), (0.11, -0.12), (0.25, -0.07)], 88),
+        ([(0.41, 0.03), (0.3, 0.02), (0.2, -0.01), (0.12, -0.03), (0.11, -0.12), (0.25, -0.06)], 104),
         ([(0.11, -0.12), (-0.04, -0.13), (-0.08, -0.3), (0.04, -0.46), (0.16, -0.34), (0.14, -0.2)], 176),
         ([(-0.22, 0.27), (-0.1, 0.23), (-0.2, 0.05), (-0.3, -0.12), (-0.42, -0.02), (-0.32, 0.16)], 92),
     ):
@@ -266,11 +286,14 @@ def draw_wolf_howl(key, w, h):
             p = [(x - dy * wide, y + dx * wide), (x + dx * n * 0.5 - dy * bend, y + dy * n * 0.5 + dx * bend), (x + dx * n, y + dy * n),
                  (x + dy * wide, y - dx * wide)]
             draw.polygon([at(q) for q in p], fill=int(max(20, min(250, v))))
-    # what the fur does not cover: the mouth, the nose, the eye and its socket, the ear's edge
-    poly(tone, MOUTH, 26)
-    for x, y, d in ((0.375, 0.054, 0.03), (0.33, 0.052, 0.016), (0.295, 0.051, 0.014), (0.26, 0.05, 0.014)):  # the upper teeth
-        poly(tone, [(x - 0.009, y + 0.004), (x + 0.009, y + 0.004), (x + 0.002, y - d)], 245)
-    poly(tone, [(0.345, -0.008), (0.361, -0.006), (0.356, 0.022)], 238)
+    # what the fur does not cover: the lips, the nose, the eye and its socket, the ear's edge
+    # the lips: one dark line, thicker towards its corner, the lower lip's light under it
+    for n, ((x0, y0), (x1, y1)) in enumerate(zip(LIPS, LIPS[1:])):
+        draw.line([at((x0, y0 - 0.013)), at((x1, y1 - 0.013))], fill=168, width=int(0.008 * W))
+        draw.line([at((x0, y0)), at((x1, y1))], fill=22, width=int((0.009 + 0.0016 * n) * W))
+        i, j = at((x1, y1))
+        r = (0.0045 + 0.0008 * n) * W
+        draw.ellipse((i - r, j - r, i + r, j + r), fill=22)
     poly(tone, [(0.438, 0.1), (0.43, 0.131), (0.398, 0.134), (0.395, 0.1), (0.415, 0.078), (0.434, 0.08)], 30)
     poly(tone, [(0.152, 0.165), (0.1, 0.182), (0.045, 0.16), (0.055, 0.122), (0.11, 0.112), (0.15, 0.13)], 46)
     poly(tone, [(0.138, 0.152), (0.1, 0.16), (0.066, 0.136), (0.1, 0.124)], 255)
@@ -297,7 +320,7 @@ def draw_wolf_howl(key, w, h):
 
 # --- fire, the eclipse's crown and the flower (v2) ----------------------------------------------------------------------
 def draw_fire_tongue(key, w, h):
-    """A tongue of fire in three tones: a bright heart, a middle, a dark sharp edge; two licks at its sides. It stands where
+    """A tongue of fire in three tones: a bright heart, a middle, a dark sharp edge; two licks at its sides, its foot fading. It stands where
     `flame` does in its picture, so the one can stand in for the other."""
     rng = rng_for(key)
     n = noise_sampler(value_noise(rng, w, h, 5, 3), w, h)
@@ -317,7 +340,7 @@ def draw_fire_tongue(key, w, h):
         if best <= 0:
             return 0.0, 0.0
         f = best + (n(x, y) - 0.5) * 0.22
-        alpha = smoothstep(0.02, 0.14, f)
+        alpha = smoothstep(0.02, 0.14, f) * smoothstep(0.0, 0.42, up)  # its foot dies away: no round bottom
         low = 1 - clamp01(up / 0.75)
         v = 0.5 + 0.24 * smoothstep(0.24, 0.32, f) + 0.26 * smoothstep(0.62 - 0.14 * low, 0.74 - 0.14 * low, f)
         return v, alpha
@@ -407,3 +430,174 @@ def draw_flower_petal(key, w, h):
     under.paste(out.convert("RGB"), (0, 0), solid)
     rgb = under.resize((w, h), Image.Resampling.BOX)
     return Image.merge("RGBA", (*rgb.split(), a.resize((w, h), Image.Resampling.BOX)))
+
+
+# --- v3: one arm of a snowflake, hoarfrost on the ground, a shaft of light, a voice, a wreath ---------------------------
+def draw_frost_arm(key, w, h):
+    """One arm of a great snowflake, its root at the bottom: a ridge, feathered barbs, a plate at two thirds."""
+    rng = rng_for(key)
+    pairs = [(0.16, 0.07), (0.24, 0.13), (0.32, 0.2), (0.4, 0.27), (0.49, 0.24), (0.57, 0.28), (0.66, 0.2), (0.74, 0.15), (0.81, 0.1), (0.87, 0.06)]
+    pairs = [(at + rng.uniform(-0.008, 0.008), arm) for at, arm in pairs]
+
+    def body(draw, img, k):
+        H = h * k
+
+        def place(x, y):
+            return w * k / 2 + x * H, H * 0.985 - y * H
+
+        def needle(x0, y0, x1, y1, wide, fill=255):
+            dx, dy = x1 - x0, y1 - y0
+            n = math.hypot(dx, dy)
+            nx, ny = -dy / n * wide / 2, dx / n * wide / 2
+            mx, my = x0 + dx * 0.35, y0 + dy * 0.35
+            draw.polygon([place(*q) for q in ((x0 + nx * 0.6, y0 + ny * 0.6), (mx + nx, my + ny), (x1, y1), (mx - nx, my - ny),
+                                              (x0 - nx * 0.6, y0 - ny * 0.6))], fill=fill)
+
+        # the plate, then the barbs over it, then the ridge
+        draw.polygon([place(*q) for q in ((0, 0.3), (0.075, 0.4), (0.055, 0.56), (0, 0.66), (-0.055, 0.56), (-0.075, 0.4))], fill=78)
+        for at, arm in pairs:
+            for side in (-1, 1):
+                x1, y1 = side * arm * math.sin(TAU / 6), at + arm * math.cos(TAU / 6)
+                needle(0, at, x1, y1, 0.02, 235)
+                if arm > 0.12:
+                    for share in (0.3, 0.47, 0.64, 0.8):
+                        bx, by = x1 * share, at + (y1 - at) * share
+                        size = arm * 0.42 * (1.15 - share)
+                        needle(bx, by, bx, by + size * 1.15, 0.011, 195)
+                        needle(bx, by, bx + side * size * 1.05, by - size * 0.08, 0.011, 175)
+        needle(0, 0.0, 0, 0.965, 0.03)
+        # a small crystal by the root and one at the point
+        for y, r in ((0.1, 0.034), (0.925, 0.026)):
+            draw.polygon([place(*q) for q in ((0, y + r * 1.7), (r, y + r * 0.5), (r, y - r * 0.5), (0, y - r * 1.7), (-r, y - r * 0.5), (-r, y + r * 0.5))], fill=245)
+
+    sharp = supersample(body, w, h)
+    halo = blur(sharp, h * 0.012).point(lambda v: int(v * 0.7))
+    return multiply(ImageChops.lighter(sharp, halo), edge_window(w, h, 0.012, 0.02))
+
+
+def draw_rime(key, w, h):
+    """Hoarfrost creeping over the ground: feathers of ice from the middle outwards, uneven, thickest halfway."""
+    rng = rng_for(key)
+
+    def body(draw, img, k):
+        u = w * k
+
+        def stroke(x, y, a, long, wide, fill):
+            x1, y1 = x + math.cos(a) * long, y + math.sin(a) * long
+            nx, ny = -math.sin(a) * wide / 2, math.cos(a) * wide / 2
+            draw.polygon([(x * u - nx * u, y * u - ny * u), (x * u + nx * u, y * u + ny * u), (x1 * u, y1 * u)], fill=fill)
+            return x1, y1
+
+        def feather(x, y, a, long, wide, fill):
+            """A bent quill with barbs both ways."""
+            n = max(4, int(long / 0.017))
+            bend = rng.uniform(-0.9, 0.9)
+            step = long / n
+            for i in range(n):
+                t = i / n
+                b = a + bend * t
+                stroke(x, y, b, step * 1.9, wide * (1 - 0.75 * t), fill)
+                for side in (-1, 1):
+                    stroke(x, y, b + side * rng.uniform(0.75, 1.05), long * 0.3 * math.sin(math.pi * (0.12 + 0.88 * (1 - t))) ** 0.8 + 0.006,
+                           wide * 0.62, int(fill * rng.uniform(0.55, 0.9)))
+                x, y = x + math.cos(b) * step, y + math.sin(b) * step
+
+        for ring, (count, start, lo, hi, fill) in enumerate(
+            ((14, 0.03, 0.07, 0.12, 120), (26, 0.12, 0.07, 0.13, 165), (34, 0.2, 0.07, 0.15, 225), (38, 0.28, 0.06, 0.16, 255))):
+            for i in range(count):
+                a = (i + rng.uniform(-0.4, 0.4)) / count * TAU + ring
+                r = start + rng.uniform(-0.035, 0.035)
+                feather(0.5 + math.cos(a) * r, 0.5 + math.sin(a) * r, a + rng.uniform(-0.8, 0.8), rng.uniform(lo, hi), 0.006, fill)
+
+    sharp = supersample(body, w, h)
+    halo = blur(sharp, w * 0.014).point(lambda v: int(v * 0.62))
+    # the ground between them is white too, in patches with an uneven edge
+    n = noise_sampler(value_noise(rng, w, h, 9, 4), w, h)
+    grain = noise_sampler(value_noise(rng, w, h, 60, 2), w, h)
+
+    def patch(x, y):
+        r = math.hypot(x / w - 0.5, y / h - 0.5) + 0.16 * (n(x, y) - 0.5)
+        return 0.5 * (1 - smoothstep(0.3, 0.4, r)) * (0.45 + 0.9 * grain(x, y)) * (0.6 + 0.4 * smoothstep(0.05, 0.25, r))
+
+    white = ImageChops.lighter(ImageChops.lighter(sharp, halo), field(w, h, patch))
+    return multiply(white, field(w, h, lambda x, y: 1 - smoothstep(0.42, 0.485, math.hypot(x / w - 0.5, y / h - 0.5))))
+
+
+def draw_light_shaft(key, w, h):
+    """Light falling from above: narrow at the top, wide and soft below, even all the way, both its ends dying away."""
+
+    def fn(x, y):
+        t = y / h
+        half = 0.13 + 0.29 * t
+        s = abs(x / w - 0.5) / half
+        across = 0.62 * math.exp(-((s / 0.52) ** 2) * 1.3) + 0.38 * math.exp(-((s / 0.22) ** 2))
+        return across * (1 - smoothstep(0.62, 1.04, s)) * smoothstep(0.02, 0.16, t) * (1 - 0.45 * t) * (1 - smoothstep(0.78, 0.96, t))
+
+    return field(w, h, fn)
+
+
+def draw_voice_arc(key, w, h):
+    """One wave of a voice going to the right: an open arc, thick in its middle, its ends running out to nothing."""
+
+    def fn(x, y):
+        dx, dy = x / w, y / h - 0.5
+        r, a = math.hypot(dx, dy), abs(math.atan2(dy, dx))
+        ends = 1 - smoothstep(0.2, 0.6, a)
+        off = (r - 0.8) / (0.01 + 0.034 * ends)
+        line = math.exp(-(off ** 2)) if off > 0 else math.exp(-((off / 2.4) ** 2))
+        return line * ends * (1 - smoothstep(0.88, 0.95, x / w))
+
+    return field(w, h, fn)
+
+
+def draw_wreath(key, w, h):
+    """A wreath lying on the ground: a wound stem, leaves both ways along it, a few small flowers."""
+    rng = rng_for(key)
+    K = 3
+    W = w * K
+    grey, alpha = Image.new("L", (W, W), 200), Image.new("L", (W, W), 0)
+    g, a_ = ImageDraw.Draw(grey), ImageDraw.Draw(alpha)
+    R = 0.36
+
+    def at(r, a):
+        return (0.5 + r * math.cos(a)) * W, (0.5 + r * math.sin(a)) * W
+
+    def leaf(x, y, way, long, wide, tone):
+        c, s = math.cos(way), math.sin(way)
+        edge = lambda k, side: (x + (c * k * long - s * side * wide * math.sin(math.pi * k ** 0.8)) * W,
+                                y + (s * k * long + c * side * wide * math.sin(math.pi * k ** 0.8)) * W)
+        ks = [i / 14 for i in range(15)]
+        one, two_ = [edge(k, 1) for k in ks], [edge(k, -1) for k in ks]
+        spine = [edge(k, 0) for k in ks]
+        a_.polygon(one + two_[::-1], fill=255)
+        g.polygon(one + spine[::-1], fill=tone)
+        g.polygon(two_ + spine[::-1], fill=int(tone * 0.72))
+        g.line(spine[:-2], fill=min(255, int(tone * 1.25)), width=int(0.0035 * W))
+
+    for phase in (0, math.pi):  # two stems wound round each other
+        pts = [at(R + 0.012 * math.sin(9 * t + phase), t) for t in (i / 240 * TAU for i in range(241))]
+        a_.line(pts, fill=255, width=int(0.011 * W))
+        g.line(pts, fill=120, width=int(0.011 * W))
+    n = 40
+    for i in range(n):
+        t = (i + rng.uniform(-0.2, 0.2)) / n * TAU
+        side = 1 if i % 2 else -1
+        x, y = at(R + 0.01 * side, t)
+        way = t + math.pi / 2 + side * rng.uniform(-1.05, -0.65)
+        leaf(x, y, way, rng.uniform(0.085, 0.118), rng.uniform(0.017, 0.023), rng.randint(150, 225))
+    for i in range(7):
+        t = (i + rng.uniform(-0.15, 0.15)) / 7 * TAU
+        x, y = at(R, t)
+        for p in range(5):
+            b = p / 5 * TAU + t
+            q = (x + math.cos(b) * 0.017 * W, y + math.sin(b) * 0.017 * W)
+            r = 0.0145 * W
+            for d in (a_, g):
+                d.ellipse((q[0] - r, q[1] - r, q[0] + r, q[1] + r), fill=255)
+        r = 0.009 * W
+        g.ellipse((x - r, y - r, x + r, y + r), fill=130)
+    grey, alpha = (m.resize((w, h), Image.Resampling.LANCZOS) for m in (grey, alpha))
+    halo = blur(alpha, w * 0.012).point(lambda v: int(v * 0.4))
+    grey = Image.composite(grey, Image.new("L", (w, h), 215), alpha)
+    alpha = multiply(ImageChops.lighter(alpha, halo), edge_window(w, h, 0.02, 0.02))
+    return Image.merge("RGBA", (grey, grey, grey, alpha))

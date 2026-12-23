@@ -50,12 +50,19 @@ from levelup_textures import (  # noqa: E402
     draw_corona,
     draw_fire_tongue,
     draw_flower_petal,
+    draw_frost_arm,
     draw_frost_star,
+    draw_light_shaft,
     draw_moon_crescent,
     draw_moon_full,
     draw_moon_half,
+    draw_rime,
     draw_rune_sign,
+    draw_rune_sign_b,
+    draw_rune_sign_c,
+    draw_voice_arc,
     draw_wolf_howl,
+    draw_wreath,
 )
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -1389,6 +1396,13 @@ TEXTURES = [
     ("fireTongue", "fire_tongue.png", 256, 256, "particle", None, None, False, draw_fire_tongue),
     ("corona", "corona.png", 512, 512, "beam", None, None, False, draw_corona),
     ("flowerPetal", "flower_petal.png", 256, 512, "particle", None, None, False, draw_flower_petal),
+    ("runeSignB", "rune_sign_b.png", 256, 256, "particle", None, None, False, draw_rune_sign_b),
+    ("runeSignC", "rune_sign_c.png", 256, 256, "particle", None, None, False, draw_rune_sign_c),
+    ("frostArm", "frost_arm.png", 256, 512, "particle", None, None, False, draw_frost_arm),
+    ("rime", "rime.png", 512, 512, "beam", None, None, False, draw_rime),
+    ("lightShaft", "light_shaft.png", 256, 512, "particle", None, None, False, draw_light_shaft),
+    ("voiceArc", "voice_arc.png", 256, 256, "beam", None, None, False, draw_voice_arc),
+    ("wreath", "wreath.png", 512, 512, "beam", None, None, False, draw_wreath),
 ]
 
 

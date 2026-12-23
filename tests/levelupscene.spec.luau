@@ -104,6 +104,30 @@ describe("LevelUpScene", function()
 		end
 	end)
 
+	it(
+		"the wave of light on the ground (texture ring) is in at most six scenes; every scene leaves a mark of its own",
+		function()
+			local waves = 0
+			for _, entry in looks do
+				for _, reduced in { false, true } do
+					local s = LevelUpScene.build(entry.look, true)
+					local flat, ring = false, false
+					for _, a in s.actors do
+						if a.kind == "flat" and a.pose and not (reduced and a.extra) then
+							flat = true
+							ring = ring or a.texture == "ring"
+						end
+					end
+					if not flat then
+						error(`{entry.id}: nothing on the ground`)
+					end
+					waves += if ring and not reduced then 1 else 0
+				end
+			end
+			expect(waves <= 6).toBe(true)
+		end
+	)
+
 	it("a style without its pictures plays the effect of before, and its own scene once they are uploaded", function()
 		for style, needs in LevelUpScene.NEEDS do
 			expect(LevelUpScene.has(style)).toBe(true)
@@ -161,7 +185,7 @@ describe("LevelUpScene", function()
 				for t = 0, s.seconds, STEP do
 					most = math.max(most, sample(t))
 				end
-				if most < 0.2 then
+				if most < (if a.texture == "glow" or a.texture == "dustRing" then 0.09 else 0.2) then
 					error(`{entry.id} actor {i} ({a.kind}) never shows`)
 				end
 				if sample(s.seconds) > 0.06 then

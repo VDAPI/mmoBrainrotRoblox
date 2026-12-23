@@ -549,7 +549,7 @@
       "kind": "particle",
       "grid": null,
       "frames": null,
-      "hash": "17e511969da66eac",
+      "hash": "4e40b78d07f201e8",
       "custom": false
     },
     {
@@ -560,7 +560,7 @@
       "kind": "particle",
       "grid": null,
       "frames": null,
-      "hash": "dc48349971911856",
+      "hash": "086fe470b1073692",
       "custom": false
     },
     {
@@ -583,6 +583,83 @@
       "grid": null,
       "frames": null,
       "hash": "148204dd2b00657b",
+      "custom": false
+    },
+    {
+      "key": "runeSignB",
+      "file": "rune_sign_b.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "266076b6b0ff8f2a",
+      "custom": false
+    },
+    {
+      "key": "runeSignC",
+      "file": "rune_sign_c.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "2e897b2e0e1b774b",
+      "custom": false
+    },
+    {
+      "key": "frostArm",
+      "file": "frost_arm.png",
+      "w": 256,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "5870614e685bb080",
+      "custom": false
+    },
+    {
+      "key": "rime",
+      "file": "rime.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "a9ada7c0067c0401",
+      "custom": false
+    },
+    {
+      "key": "lightShaft",
+      "file": "light_shaft.png",
+      "w": 256,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "f648433ffb16247e",
+      "custom": false
+    },
+    {
+      "key": "voiceArc",
+      "file": "voice_arc.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "5bdcee1fb83fca89",
+      "custom": false
+    },
+    {
+      "key": "wreath",
+      "file": "wreath.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "63d78bdf58c2a41a",
       "custom": false
     }
   ]

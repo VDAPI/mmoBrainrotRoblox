@@ -72,6 +72,8 @@ local function dump(id: string, def: any)
 			count = a.count,
 			point = a.point,
 			sharp = a.sharp,
+			tip = a.tip,
+			half = a.half,
 			extra = a.extra,
 			frames = frames,
 		})

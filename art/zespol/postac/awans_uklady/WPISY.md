@@ -1,20 +1,30 @@
-# Wpisy do plików wspólnych: postac.awans_uklady v2
+# Wpisy do plików wspólnych: postac.awans_uklady v3
 
 ## Wgranie (właściciel albo operator-studio)
-1. Tekstury z `art/vfx/` według `docs/ANIMACJE.md` §8 „Wgranie”, ID do `src/shared/Data/VfxTextures.luau` (`id = "rbxassetid://…"`):
-   `band_soft` → `bandSoft`, `aurora` → `aurora`, `rune_sign` → `runeSign`, `frost_star` → `frostStar`,
-   `moon_crescent` → `moonCrescent`, `moon_half` → `moonHalf`, `moon_full` → `moonFull`, `wolf_howl` → `wolfHowl`.
-   Nowe w v2: `fire_tongue` → `fireTongue`, `corona` → `corona`, `flower_petal` → `flowerPetal`.
-   Najważniejsze: `wolfHowl` i trzy księżyce. Bez nich Wycie, Księżycowy Blask i Wschód Księżyca grają stary efekt
-   (`LevelUpScene.NEEDS`); po wpisaniu ID nowa scena włącza się sama. Potem `corona`, `aurora`, `fireTongue`, `flowerPetal`.
-2. `art/zespol/postac/awans_uklady/lu_crystal.fbx` → `ReplicatedStorage.Assets.Vfx.lu_crystal` (jeden MeshPart, 46 trójkątów,
-   bez tekstury). Bez niego kryształy lodu to dwa kliny.
-3. Ikony `art/zespol/postac/awans_uklady/ikony/*.png` (15 × 512) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`,
-   wgranie atlasu `shop`.
+Komplet leży w `/mnt/project-files/zespol/postac/R14/awans_uklady/v3_do_wgrania/` (zastępuje foldery v1 i v2; żaden plik z nich
+nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
+1. 18 tekstur według `docs/ANIMACJE.md` §8 „Wgranie”, ID do `src/shared/Data/VfxTextures.luau` (`id = "rbxassetid://…"`):
+   `band_soft` → `bandSoft`, `aurora` → `aurora`, `rune_sign` → `runeSign`, `rune_sign_b` → `runeSignB`, `rune_sign_c` → `runeSignC`,
+   `frost_star` → `frostStar`, `frost_arm` → `frostArm`, `rime` → `rime`, `light_shaft` → `lightShaft`, `voice_arc` → `voiceArc`,
+   `wreath` → `wreath`, `moon_crescent` → `moonCrescent`, `moon_half` → `moonHalf`, `moon_full` → `moonFull`, `wolf_howl` → `wolfHowl`,
+   `fire_tongue` → `fireTongue`, `corona` → `corona`, `flower_petal` → `flowerPetal`.
+   Nowe w v3: `rune_sign_b`, `rune_sign_c`, `frost_arm`, `rime`, `light_shaft`, `voice_arc`, `wreath`. Przerysowane: `wolf_howl`
+   (zamknięty pysk), `fire_tongue` (wygaszony dół). Znaki run są własne: celowo nie przypominają odala ani sig (zakaz Roblox).
+2. `lu_crystal.fbx` → `ReplicatedStorage.Assets.Vfx.lu_crystal` (jeden MeshPart, 46 trójkątów, bez tekstury). Używa go Mroźny krąg
+   (kryształy i odłamki) i Żarzące iskry (bryły lawy).
+3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
+
+## Zapas przed wgraniem
+- Bez swoich obrazów trzy style grają **stary efekt** sprzed 2026-12-23 (`LevelUpScene.NEEDS`, funkcja `before`): Awans Wycia
+  (`wolfHowl`) słup i krąg runiczny, Księżycowy Blask (`moonCrescent`, `moonHalf`, `moonFull`) trzy pierścienie, Wschód Księżyca
+  (`moonCrescent`) słup światła. Po wpisaniu ID nowa scena włącza się sama, bez zmiany kodu.
+- Reszta gra nową scenę od razu, a brakujący obraz zastępuje pole `stand` (np. `frostArm` → `snowflake`, `wreath` i `rime` →
+  `dustRing`, `runeSign*` → `star`, `lightShaft` → `glow`). Księżycowy Ogień ma wtedy gładką czarną kulę zamiast tarczy z kraterami.
+  Bez `lu_crystal` kryształy i lawa to pary klinów. Podgląd: `v3_04_przed_wgraniem_tekstur.png`.
 
 ## Zmienione pliki wspólne (już na gałęzi)
 - `Data/Cosmetics.luau`: `LevelUpStyle` ma 16 układów zamiast 5, każdy kosmetyk `levelup_*` ma własny. Ceny i kolory bez zmian.
-- `Data/VfxTextures.luau` (11 wpisów; `petal` i `flame` bez zbędnego `stand`), `Data/VfxMeshes.luau` (`lu_crystal`), `Logic/CosmeticRules.luau` (domyślny `herald`).
+- `Data/VfxTextures.luau` (18 wpisów; `petal` i `flame` bez zbędnego `stand`), `Data/VfxMeshes.luau` (`lu_crystal`), `Logic/CosmeticRules.luau` (domyślny `herald`).
 
 ## docs/DECYZJE.md
 - 2026-12-23 postac Awans: każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste
@@ -25,14 +35,16 @@
 - Zniknął słup światła 80 studów i dysk Neon 26 studów: duże rzeczy stoją nad głową, za plecami albo na ziemi (słup zostaje
   tylko w Wyciu i Wschodzie Księżyca do wgrania ich tekstur).
 - v2: promienie, odłamki i groty to wiązki z gradientem, nie części Neon; limit 15 części Neon na scenę (`BUDGET.neon`, test).
-  Obraz może mieć `color2` (UIGradient od nasady do góry). Każda kulminacja ma falę światła na ziemi (8 studów średnicy).
+  Obraz może mieć `color2` (UIGradient od nasady do góry).
+- v3: fala światła na ziemi (tekstura „ring”) tylko w 3 scenach (bez kosmetyku, Płomień Serii, Awans Wycia), limit 6 pilnuje test;
+  każda inna scena ma własny ślad na ziemi. Nowe pola aktora: `half` (jeden klin szpica) i `tip` (koniec wstęgi gaśnie).
 
 ## docs/SESJE.md
-- postac.awans_uklady v2: `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`,
+- postac.awans_uklady v3: `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`,
   `Wardrobe/Preview`, `tests/levelupscene.spec`, `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`, `tools/postac/awans`.
 
 ## docs/PROGRESS.md
-- Awans: czeka na wgranie 11 tekstur, bryły `lu_crystal` i 15 ikon; w Studio niesprawdzony (góra/dół obrazu zorzy na wiązce, bloom, ostre groty z wiązek o `CurveSize` 0).
+- Awans: czeka na wgranie 18 tekstur, bryły `lu_crystal` i 15 ikon; w Studio niesprawdzony (góra/dół obrazu zorzy na wiązce, bloom, ostre promienie z wiązek o `CurveSize` 0, jasność złotego grota z części Neon).
 
 ## docs/JAK-DODAC.md
 - **Styl awansu**: scena w `Logic/LevelUpScene.scenes`, jej nazwa w `STYLES` i w `Cosmetics.LevelUpStyle`, `levelup.style` kosmetyku.
